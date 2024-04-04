@@ -1,0 +1,71 @@
+<!-- start select_barang_report_penerimaan -->
+<script language="javascript1.2">
+
+$(document).ready(function(){  
+   $('#keyw').focus();  
+});
+
+</script>
+<div class="general-container">
+<table width="100%" align="center"   style="display:none">
+  <tr align="center" onmouseout="this.style.backgroundColor='#F5F5F5'" onmouseover="this.style.backgroundColor='#E0E4E4'" style="BACKGROUND-COLOR:#F5F5F5">
+    <td align="center">{SEARCH} &nbsp;: &nbsp;<input name="key" type="text"  id="key" value="{VSEARCH}" size="30" /> 
+      &nbsp;
+    <input type="button" class="buttons" value="Select" onclick="window.opener.list_cbsatuan({VKODES});input_kode();" /></td>
+  </tr>
+</table>
+<div class="listing">
+<form name="frm" action="" method="get">
+<header>Select Item</header>
+<input type="hidden" name="is_log" id="is_log" value="{IS_LOG}" />
+<input type="hidden" name="mod" id="mod" value="{VMOD}" />
+<input type="hidden" name="cmd" id="cmd" value="{VCMD}" />
+<table width="100%" class="typ2">
+  <tr>
+    <td width="13%" class="label">Search</td>
+    <td width="87%"><label>
+      <input type="text" name="keyw" size="60" id="keyw" value="{VKEY}" />
+      <input name="button" type="submit"   value=" ... " />
+    </label></td>
+  </tr>
+</table>
+</form>
+<br>
+<table width="100%" class="typ2">
+
+  <thead align="center">
+  <th width="11%">Kode Item</th>
+    <th>Nama Item</th>
+    <th width="12%">Satuan</th>
+    <th width="10%">&nbsp;</th>
+  </thead>
+
+<!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr align="center">
+    <td align="left">{VKODE}</td>
+    <td align="left">{VITEM}</td>
+    <td align="center">{VSAT}</td>
+    <td align="center">
+        <input type="button" value="Select" id="pilih_brg" class="btn btn-primary"/>
+        <input type="hidden" name="nama_brg" id="nama_brg" value="{VITEM}" />
+        <input type="hidden" name="kode_brg" id="kode_brg" value="{VKODE}" />
+    </td>
+  </tr>
+<!-- END DYNAMIC BLOCK: row -->
+<tfoot>
+  <td colspan="4" align="center">&nbsp;{PREVNEXT}&nbsp;</td>
+</tfoot>
+</table>
+</div>
+<script type="text/javascript">
+$(document).ready(function() {
+    $("input#pilih_brg").click(function() {
+       window.opener.document.getElementById('nama_brg').value = $(this).siblings("#nama_brg").val();
+       window.opener.document.getElementById('kode_brg').value = $(this).siblings("#kode_brg").val(); 
+       window.close();
+    });
+});
+
+</script>
+
+<!-- end select_barang_report_penerimaan -->

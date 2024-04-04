@@ -1,0 +1,46 @@
+<!-- start select_te -->
+<script language="javascript1.2">
+
+function input_kode(kode)
+{  
+    window.close();
+  
+}
+
+function pesan(namate)
+{
+    alert('User untuk Approval Unit '+namate+' belum di set!');
+    return false;
+}
+</script>
+<div class="listing">
+<table width="100%" >
+  <thead>
+      <th > SELECT TECHNICAL EXPERT </th>
+  </thead>
+</table>
+
+<table width="100%">
+
+  <thead align="center">
+    <th width="10%">NO</th>
+    <th>Unit Name</th>
+    <th width="45%">Employee Name</th>
+    <th width="10%">&nbsp;</th>
+  </thead>
+
+<!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+    <td align="center">{VNO}</td>
+    <td align="left">{VUNIT}</td>
+    <td align="left">{VNAME}</td>
+    <td align="center">{VBUTTON}</td>
+  </tr>
+<!-- END DYNAMIC BLOCK: row -->
+  <tfoot>
+  <td colspan="4" align="center">&nbsp;<!--{PREVNEXT}-->&nbsp;</td>
+  </tfoot>
+
+</table>
+</div>
+<!-- end select_te -->

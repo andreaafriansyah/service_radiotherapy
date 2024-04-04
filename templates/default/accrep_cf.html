@@ -1,0 +1,48 @@
+<!-- start accrep_cf.html -->
+<div class="print_function">
+	<input type="button" value="Print" onClick="window.print();">
+	<input type="button" value="Export XLS" onClick="window.location.replace('?mod=accounting_report_print&cmd=show_report&reptype=cash_flow&xls=yes&ryear={FROM}&rmonth={UNTIL}&{SID}');">
+</div>
+
+<div class="print">
+<h1>
+	Cash Flow Statement -- Direct Method
+    <span>For Period {FROM} To {UNTIL}</span>
+</h1>
+<table width="100%" class="bordered">
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    {ROW}
+    <!-- END DYNAMIC BLOCK: row -->
+    <tr>
+        <td colspan="3" class="label">
+           <b>Net Incerease and Decrease in Cash and Cash Equivalents</b>
+        </td>
+        <td align="right" class="label">
+            <b>{INDEC}</b>
+        </td>
+    </tr>
+    <tr>
+        <td colspan="3" class="label">
+            <b>Cash and Cash Equivalents at Beginning of Period</b>
+        </td>
+        <td align="right" class="label">
+            <b>{CBEGIN}</b>
+        </td>
+    </tr>
+    <!-- BEGIN DYNAMIC BLOCK: row_bbalance_det -->
+    {ROW_BBALANCE_DET}
+    <!-- END DYNAMIC BLOCK: row_bbalance_det -->
+    <tr>
+        <td colspan="3" class="label">
+           <b> Cash and Cash Equivalents at End of period</b>
+        </td>
+        <td align="right" class="label">
+            <b>{CEND}</b>
+        </td>
+    </tr>
+    <!-- BEGIN DYNAMIC BLOCK: row_ebalance_det -->
+    {ROW_EBALANCE_DET}
+    <!-- END DYNAMIC BLOCK: row_ebalance_det -->
+</table>
+</div>
+<!-- end accrep_cf.html -->

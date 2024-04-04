@@ -1,0 +1,40 @@
+<!--start medical_check_up_list.html-->
+
+<h1>{Daftar_Paket_MedicalCheckUp}</h1>
+
+<div>
+<form name="myform" method="post" action="?mod=medical_check_up&cmd=list_paket_mcu&{SID}" >
+	<table width="100%">
+		<tr>
+      <td width="10%" class="listing">{STATUS}</td>
+      <td>{VSTATUS}</td>
+		</tr>
+	</table>
+</form>
+</div>
+
+<div class="listing"> 
+<table width="100%"   >
+  <thead> 
+    <th width="5%" >No</th>
+    <th width="38%" >{Nama_Paket}</th>    
+    <th width="15%" >{Tarif}</th>
+    <th width="2%" >&nbsp;</th>
+  </thead>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr> 
+    	<td align="center">{VNO}</td>
+    	<td><a href="?mod=medical_check_up&cmd=view_paket_mcu&mpid={VMPID}&{SID}">{VNMP}</a></td>
+    	
+    	<td align="center">{VTARIF}&nbsp;&nbsp;</td>
+    	<td align="center">
+    		<img src="images/icon/note.gif" style="cursor:hand" alt="{Detail_Paket}" width="16"  align="absmiddle" onClick="NewWindow('?mod=medical_check_up1&cmd=add_paket_mcu&mpid={VMPID}&edit=1&{SID}', 'mcu_view', 800, 610, 'yes');">&nbsp;<img src="images/icon/cancel_admission.gif" style="cursor:hand" alt="{Hapus_Paket}" width="16"  align="absmiddle" onClick="if(confirm('{Apakah_anda_yakin?}'))window.location.replace('?mod=medical_check_up&cmd=act_paket_mcu&del=yes&mpid={VMPID}&{SID}');">
+	</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+</table>
+</div>
+<br>
+	
+<input name="" type="button" value="{Tambah_Paket}"  onClick="NewWindow('?mod=medical_check_up1&cmd=add_paket_mcu&{SID}', 'mcu_baru', 800, 610, 'yes')">
+<!--end medical_check_up_list.html-->

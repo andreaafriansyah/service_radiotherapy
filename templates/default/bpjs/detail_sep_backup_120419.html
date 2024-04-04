@@ -1,0 +1,191 @@
+<link rel="stylesheet" type="text/css" href="assets/bpjs/css/default2.css"/>
+<style>
+html,body{
+	background: #FFF;	
+	}
+
+.ui-combobox {
+	position: relative;
+	display: inline-block;
+}
+.ui-combobox-toggle {
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	margin-left: -1px;
+	padding: 0;
+	/* adjust styles for IE 6/7 */
+	*height: 1.7em;
+	*top: 0.1em;
+}
+.ui-combobox-input {
+	margin: 0;
+	padding: 0.3em;
+}
+
+.bpjst tr td {
+	padding:7px;
+	font-size:1.1em	
+}
+</style>
+<script language="javascript">
+function update_tglplg() {
+  popFullScreen('?mod=verifikasi_bpjs&cmd=update_tgl_pulang&sep={VNOSEP}');
+}
+
+function hapus_sep(sep){
+		var r = confirm("Yakin Akan Hapus SEP Ini?");
+		if (r == true) {
+			popFullScreen('?mod=verifikasi_bpjs&cmd=hapus_sep_bpjs&sep={VNOSEP}');
+		} else {
+			return false;
+		}
+}
+
+
+function mapping_trans(sep,noreg){
+	if (noreg==''){
+		alert("Belum Ada Registrasi, Untuk SEP Ini!!!");
+		return false;
+	}
+
+	popFullScreen('?mod=verifikasi_bpjs&cmd=mapping_transaksi&sep={VNOSEP}&noreg={VNOREG}');				
+}
+
+
+function print_sep(sep,noreg){
+	if (noreg==''){
+		alert("Belum Ada Registrasi, Untuk SEP Ini!!!");
+		return false;
+	}
+
+	popFullScreen('cetak.php?mod=kasir_controller_popup&cmd=print_bpjs&regpid={REGPID}');
+}
+
+
+function update_sep(sep){
+	window.location.replace('index.php?mod=verifikasi_bpjs_new&cmd=update_data_sep&sep='+sep);
+}
+</script>
+
+<h1>Detail Surat Elegabilitas Peserta BPJS</h1>
+
+<form action="?mod=verifikasi_bpjs_new&cmd=cari_detail_sep" name="form1"  id="form1" method="post" style="width:410px; margin:auto" class="forms">
+
+<table width="100%" border="0">
+  <tr>
+    <td class="label"  style="width:25%; font-weight:bold; font-size:1.5em">No SEP</td>
+    <td>
+			<input type="text" name="cari" id="cari" value="{CARI}" style="width:96%; font-size:2em" />
+			<img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('cari', 'y-mm-dd')" style="display:none" id="tglnya" />
+		</td>
+	</tr>
+</table>
+</form>
+
+<h1 style="text-align:center; color:#F00">{NOFOUNDSEP}</h1>
+
+<div style="display:{DISP}; margin-top:2%">
+	<div style="text-align:right; margin:1%">
+	<form style="text-align:right">
+		<input type="button" value="Tanggal Pulang" style="color:#FFF; background:#0E925C; height:30px; text-shadow:none; font-weight:bold" onclick="update_tglplg();"/>
+		<input type="button" value="Print SEP" style="color:#FFF; text-shadow:none; background:#0E925C; height:30px; font-weight:bold" onclick="print_sep('{VNOSEP}','{VNOREG}')"/>
+		<input type="button" value="Update SEP"  style="color:#FFF; text-shadow:none; background:#39F; height:30px; font-weight:bold" onclick="update_sep('{VNOSEP}')"/>
+		<input type="button" value="Maping SIMRS Ke SEP"  style="display:none;color:#FFF; text-shadow:none; font-weight:bold;background:#0E925C; height:30px; " onclick="mapping_trans('{VNOSEP}','{VNOREG}')"/>
+		<input type="button" value="Hapus SEP" id="buttonsRed" onclick="hapus_sep('{VNOSEP}')" style="height:30px; background:#EC5F00; color:#FFF; text-shadow:none; font-weight:bold;"  />
+	</form>
+	</div>
+
+	<div class="listing" style="display:{DISP}">
+		<table width="100%" border="0" style="" class="bpjst">
+			<thead>
+				<tr>
+					<th colspan="4" style="background:#0E925C;text-shadow:none; color:#FFF">DETAIL SEP </th>
+				</tr>
+			</thead>
+			<tbody style="display:{VDIS}">
+				<!-- BEGIN DYNAMIC BLOCK: last_row -->
+				<tr style="padding:0px; margin:0;">
+					<td width="15%" class="label">No SEP / Tanggal SEP</td>
+					<td width="35%">{VNOSEP} / {TGLSEP}</td>
+					<td width="15%" class="label">Diagnosa Awal</td>
+					<td width="35%">{VDIAG}</td>
+				</tr>
+				<tr style="padding:0px; margin:0;">
+					<td class="label">Jenis Pelayanan</td>
+					<td>{JENISP}</td>
+					<td class="label">Kelas Rawat</td>
+					<td>{KELASRAWAT}</td>
+				</tr>
+				<tr style="padding:0px; margin:0;">
+					<td class="label">Penjamin</td>
+					<td>{PENJAMIN}</td>
+					<td class="label">Poli Tujuan</td>
+					<td>{VPOLY}</td>
+				</tr>
+				<tr style="padding:0px; margin:0;">
+					<td class="label">Poli Eksekutif</td>
+					<td>{poliEksekutif}</td>
+					<td  class="label">Catatan</td>
+					<td>{CATATAN}</td>
+				</tr>
+				
+				<tr style="padding:0px; margin:0;">
+					<tH class="label" colspan="4" style="background:#0E925C;text-shadow:none; color:#FFF">PESERTA</tH>
+				</tr>
+				<tr style="padding:0px; margin:0;">
+					<td class="label">Nama</td>
+					<td>{NAMAPESERTA} ({SEX2})</td>
+					<td class="label">Hak Kelas</td>
+					<td>{HAKKELAS}</td>
+				</tr>
+				<tr style="padding:0px; margin:0;">
+					<td class="label">No Kartu</td>
+					<td>{NOKARTU}</td>
+					<td class="label">Jenis Peserta</td>
+					<td>{JNSPESERTA}</td>
+				</tr>
+				<tr style="padding:0px; margin:0;">
+					<td class="label">No RM</td>
+					<td>{NORM}</td>
+					<td class="label">Tgl Lahir</td>
+					<td>{TGLLAHIR}</td>
+				</tr>
+				<tr style="padding:0px; margin:0;">
+					<td class="label">Asuransi</td>
+					<td>{ASURANSI}</td>
+				</tr>
+				<!-- END DYNAMIC BLOCK: last_row -->
+			</tbody>
+		</table>
+
+		<table width="100%" border="0" style="font-size:.9em;" class="bpjst">
+			<tr>
+				<td colspan="4" class="label"  style="width:25%; font-weight:bold; background:#EC5F00; color:#FFF; text-shadow:none; text-align:center; font-size:1em">INFORMASI REGISTRASI </td>
+			</tr>
+
+			<tr style="display:none;">
+				<td colspan="4" class="label" style="width:25%; font-weight:bold; text-align:center; background:{BG}; color:#FFF; text-shadow:none">{STATUS_MAP}</td>
+			</tr>
+			
+			<tr style="display:{DISPR}">
+				<td class="label"  style="width:25%; font-weight:bold">NAMA</td>
+				<td>{VPASIEN}</td>
+				<td class="label"  style="width:25%; font-weight:bold">NO REGISTRASI</td>
+				<td>{VNOREG}</td>
+			</tr>
+		 <tr style="display:{DISPR}">
+				<td class="label"  style="width:25%; font-weight:bold">NO RM</td>
+				<td>{VRM}</td>
+				<td class="label"  style="width:25%; font-weight:bold">POLY TUJUAN</td>
+				<td>{POLITUJUAN}</td>
+			</tr>
+		 <tr style="display:{DISPR}">
+				<td class="label"  style="width:25%; font-weight:bold">TANGGAL REG</td>
+				<td>{REGDATE}</td>
+				<td class="label"  style="width:25%; font-weight:bold">TANGGAL PULANG</td>
+				<td>{DISDATE}</td>
+			</tr>
+		</table>
+	</div>
+</div>

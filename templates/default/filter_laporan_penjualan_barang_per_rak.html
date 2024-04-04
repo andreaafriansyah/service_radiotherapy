@@ -1,0 +1,346 @@
+<!-- start filter_laporan_penjualan_barang.html --> 
+
+<script>
+function show_hide_filter(myval)
+{
+	$viewpabrik = 'none';
+	$viewpbf = 'none';
+	$viewpenjamin = 'none';
+	$viewgudang = 'none';
+	$viewpoli = 'none';
+	$viewgolongan = 'none';
+	$viewcomodity = 'none';
+	$viewkategori = 'none';
+	$viewdokter = 'none';
+	$viewasalpasien = 'none';
+	$viewnamaobat = 'none';
+	$viewaskes = 'none';
+	$viewgenerik = 'none';
+	$viewrm = 'none';
+	$viewpasien = 'none';
+    $viewregistrasi = 'none';
+    $viewrekap = 'none';
+    $viewdokterpabrik = 'none';
+	
+	if(myval == 'obat') 
+	{
+		$viewgudang = '';
+		$viewpoli = '';
+		$viewasalpasien = '';
+		$viewgolongan = '';
+		$viewkategori = '';
+		$viewnamaobat = '';
+		$viewaskes = '';
+		$viewgenerik = '';
+		$viewrm = '';
+		$viewpasien = '';
+		$viewregistrasi = '';
+		$viewrekap = '';
+	}
+	if(myval == 'pasien')
+	{
+		$viewnamaobat = '';
+		$viewrm = '';
+		$viewpasien = '';
+		$viewregistrasi = '';
+		$viewrekap = '';
+	}
+	if(myval == 'penjamin')
+	{
+		$viewpenjamin = '';
+		$viewasalpasien = '';
+		$viewnamaobat = '';
+		$viewrm = '';
+		$viewpasien = '';
+		$viewregistrasi = '';
+		$viewrekap = '';
+	}
+	if(myval == 'dokter') 
+	{
+		$viewpoli = '';
+		$viewdokter = '';
+		$viewasalpasien = '';
+		$viewnamaobat = '';
+		$viewrm = '';
+		$viewpasien = '';
+		$viewregistrasi = '';
+		$viewrekap = '';
+	}
+	if(myval == 'departemen') 
+	{
+		$viewgudang = '';
+		$viewpoli = '';
+		$viewnamaobat = '';
+		$viewaskes = '';
+		$viewgenerik = '';
+		$viewrm = '';
+		$viewpasien = '';
+		$viewregistrasi = '';
+		$viewrekap = '';
+	}
+	if(myval == 'golongan') 
+	{
+		$viewgolongan = '';
+		$viewnamaobat = '';
+		$viewrm = '';
+		$viewpasien = '';
+		$viewregistrasi = '';
+		$viewrekap = '';
+	}
+	if(myval == 'comodity') 
+	{
+		$viewcomodity = '';
+		$viewnamaobat = '';
+		$viewrm = '';
+		$viewpasien = '';
+		$viewregistrasi = '';
+		$viewrekap = '';
+	}
+	if(myval == 'kategori')
+	{
+		$viewkategori = '';
+		$viewnamaobat = '';
+		$viewrm = '';
+		$viewpasien = '';
+		$viewregistrasi = '';
+		$viewrekap = '';
+	}
+	if(myval == 'psikotropika')
+	{
+		$viewnamaobat = '';
+		$viewrm = '';
+		$viewpasien = '';
+		$viewregistrasi = '';
+		$viewrekap = '';
+	}
+	if(myval == 'narkotika')
+	{
+		$viewnamaobat = '';
+		$viewrm = '';
+		$viewpasien = '';
+		$viewregistrasi = '';
+		$viewrekap = '';
+	}
+	if(myval == 'pabrik')
+	{
+		$viewpabrik = '';
+		$viewnamaobat = '';
+		$viewrekap = '';
+	}
+	if(myval == 'suplier')
+	{
+		$viewpbf = '';
+		$viewnamaobat = '';
+		$viewrekap = '';
+	}
+    
+    if(myval == 'dokter_pabrik')
+	{
+		$viewpoli = '';
+		$viewdokter = '';
+		$viewasalpasien = '';
+		$viewnamaobat = '';
+		$viewrm = '';
+		$viewpasien = '';
+		$viewregistrasi = '';
+		$viewrekap = '';
+        $viewpabrik = '';
+		$viewnamaobat = '';
+		$viewrekap = '';
+	}
+	
+	document.getElementById('pabrik').style.display		=$viewpabrik;
+	document.getElementById('pbf').style.display		=$viewpbf;
+	document.getElementById('penjamin').style.display	=$viewpenjamin;
+	document.getElementById('gudang').style.display		=$viewgudang;
+	document.getElementById('comodity').style.display	=$viewcomodity;
+	document.getElementById('poli').style.display		=$viewpoli;
+	document.getElementById('golongan').style.display	=$viewgolongan;
+	document.getElementById('kategori').style.display	=$viewkategori;
+	document.getElementById('dokter').style.display		=$viewdokter;
+	document.getElementById('asalpasien').style.display	=$viewasalpasien;
+	document.getElementById('namaobat').style.display	=$viewnamaobat;
+	document.getElementById('askes').style.display		=$viewaskes;
+	document.getElementById('generik').style.display	=$viewgenerik;
+	document.getElementById('rm').style.display			=$viewrm;
+	document.getElementById('pasien').style.display		=$viewpasien;
+    document.getElementById('registrasi').style.display	=$viewregistrasi;
+    document.getElementById('rekap').style.display		=$viewrekap;
+    document.getElementById('dokter_pabrik').style.display		=$viewdokterpabrik;
+}
+
+function preview_print(is_excel)
+{
+	myaction = '?mod=print_penjualan_obat&cmd=act_laporan_penjualan_barang_per_rak';
+	myaction +='&tgl1='+document.getElementById('tgl1').value;
+    myaction +='&tgl2='+document.getElementById('tgl2').value;
+    myaction +='&jenis_laporan='+document.getElementById('jenis_laporan').value;
+    myaction +='&kodePabrik='+document.getElementById('kodePabrik').value;
+    myaction +='&kodeSupp='+document.getElementById('kodeSupp').value;
+    myaction +='&kodePenjamin='+document.getElementById('kodePenjamin').value;
+    myaction +='&kodeGk='+document.getElementById('kodeGk').value;
+    myaction +='&kodePoli='+document.getElementById('kodePoli').value;
+    myaction +='&kodeGol='+document.getElementById('kodeGol').value;
+    myaction +='&lokasi='+document.getElementById('lokasi').value;
+    myaction +='&kodeKat='+document.getElementById('kodeKat').value;
+    myaction +='&kodedokter='+document.getElementById('kodedokter').value;
+    myaction +='&asal_pasien='+document.getElementById('asal_pasien').value;
+    myaction +='&item='+document.getElementById('item').value;
+    myaction +='&jenis_obat='+document.getElementById('jenis_obat').value;
+    myaction +='&generik='+document.getElementById('is_generik').value;
+    myaction +='&no_rm='+document.getElementById('no_rm').value;
+    myaction +='&nama_pasien='+document.getElementById('nama_pasien').value;
+    myaction +='&no_reg='+document.getElementById('no_reg').value;
+    myaction +='&is_rekap='+document.getElementById('is_rekap').value;
+    myaction +='&kodeUser='+document.getElementById('kodeUser').value;
+	 myaction +='&rak='+document.getElementById('rak').value;
+	
+	if(is_excel== 'excel')
+	{
+		myaction +='&is_excel=1';
+		window.location.replace(myaction);
+	}
+	else	
+	{
+		myaction +='&is_excel=0';		
+    	popFullScreen('print.php'+myaction,'Window1','menubar=no,,,toolbar=no');
+	}
+}
+
+</script>
+
+<form name="frmMain" method="post" style="width:50%;" class="centered">
+<table width="100%">
+	<tr>
+		<td width='20%' class="label">{Periode} </td>
+		<td>
+            <input type='text' name="tgl1" id="tgl1" size="12" maxlength="10" value="{tgl1}" /> 
+            <a href="#"><img src="images/date_picker.gif" width="16"  align="top" onClick="return showCalendar('tgl1', 'dd-mm-y')" /></a>
+            &nbsp;&nbsp;&nbsp;-&nbsp;&nbsp;&nbsp;
+            <input type='text' name="tgl2" id="tgl2" size="12" maxlength="10" value="{tgl2}" /> 
+            <a href="#"><img src="images/date_picker.gif" width="16"  align="top" onClick="return showCalendar('tgl2', 'dd-mm-y')" /></a>        
+        </td>
+	</tr>
+    <tr>
+		<td class="label">{Jenis Laporan} </td>
+        <td><select name="jenis_laporan" id="jenis_laporan" onchange="show_hide_filter(this.value)">
+                <option value="obat" >{Laporan Penjualan Obat}</option>
+                <option value="pasien" >{Laporan Penjualan Obat Per Pasien}</option>
+                <option value="penjamin" >{Laporan Penjualan Obat Per Penjamin}</option>
+                <option value="dokter" >{Laporan Penjualan Obat Per Dokter}</option>
+                <option value="departemen" >{Laporan Penjualan Obat Per Departemen/Poliklinik}</option>
+                <option value="golongan" >{Laporan Penjualan Obat Per Golongan Barang}</option>
+		<option value="comodity" >{Laporan Penjualan Obat Per Commodity Barang}</option>
+                <option value="kategori" >{Laporan Penjualan Obat Per Kategori Barang}</option>
+                <option value="psikotropika" >{Laporan Penjualan Obat Psikotropika}</option>
+                <option value="narkotika" >{Laporan Penjualan Obat Narkotika}</option>
+                <option value="pabrik">{Laporan Penjualan Obat Per Pabrik}</option>
+                <option value="suplier">{Laporan Penjualan Obat Per Suplier/PBF}</option>
+                <option value="dokter_pabrik">{Laporan Penjualan Obat Per Dokter dan Per Pabrik}</option>
+            </select>        </td>     
+	</tr>
+    <tr id="tduser">
+		<td class="label">User</td>
+        <td>{CB_USER}</td>        
+	</tr>
+	<tr id="pabrik">
+		<td class="label">{Pabrik} </td>
+        <td>{CB_PABRIK}</td>        
+	</tr>
+	<tr id="pbf">
+		<td class="label">{PBF} </td>
+        <td>{CB_PBF}</td>        
+	</tr>
+	<tr id="penjamin">
+		<td class="label">{Penjamin} </td>
+        <td>{CB_PENJAMIN}</td>        
+	</tr>
+	<tr id="gudang">
+		<td class="label">{Gudang} </td>
+        <td>{CB_RUANGAN}</td>        
+	</tr>
+	<tr id="rak_penyimpanan">
+	<td class="label">{Rak}</td>
+	<td>{CB_RAK}
+	</tr>
+    <tr id="poli">
+		<td class="label">{Poliklinik} </td>
+        <td>{CB_POLI}</td>        
+	</tr>
+	<tr id="golongan">
+		<td class="label">{Golongan} </td>
+        <td>{CB_GOL}</td>        
+	</tr>
+	<tr id="comodity">
+		<td class="label">{Comodity} </td>
+        <td>{CB_COM}</td>        
+	</tr>
+    <tr id="kategori">
+      <td class="label">{Kategori}</td>
+      <td>{CB_KAT}</td>
+    </tr>
+    <tr id="dokter">
+      <td class="label">{Dokter}</td>
+      <td>{CB_DOK}</td>
+    </tr>
+    <tr id="asalpasien">
+		<td class="label">{Asal Pasien}</td>
+        <td>
+        <select name="asal_pasien" id="asal_pasien">
+                <option value="1" >{ALL}</option>
+                <option value="2" >{RAWAT JALAN}</option>
+                <option value="3" >{RAWAT INAP}</option>
+                <option value="4" >{OTC}</option>
+            </select>        </td>
+	</tr>
+	<tr id="namaobat">
+		<td class="label">{Nama Obat}</td>
+        <td><input type='text' name='item' id="item" size="43" value="{VITEM}" /></td>
+	</tr>
+	<tr id="askes">
+            <td class="label">{ASKES/NON ASKES}</td>
+            <td><select name="jenis_obat" id="jenis_obat">
+                    <option value="1">{ALL}</option>
+                    <option value="2">{ASKES}</option>
+                    <option value="3">{NON ASKES}</option>
+               </select>           </td>
+        </tr>
+	<tr id="generik">
+		<td class="label">{Kategori Generik Obat}</td>
+        <td>
+                <select name="is_generik" id="is_generik">
+                <option value="1" >{ALL}</option>
+                <option value="2" >{Generik}</option>
+                <option value="3" >{Non Generik}</option>
+            </select>        </td>
+	</tr>
+    <tr id="rm">
+		<td class="label">{Nomor Rekam Medis}</td>
+        <td><input type='text' name='no_rm' id="no_rm" size="43" value="{VRM}" /></td>
+	</tr>
+    <tr id="pasien">
+		<td class="label">{Nama Pasien}</td>
+        <td><input type='text' name='nama_pasien' id="nama_pasien" size="43" value="{VNAMA}" /></td>
+	</tr>
+    <tr id="registrasi">
+		<td class="label">{Nomor Registrasi}</td>
+        <td><input type='text' name='no_reg' id="no_reg" size="43" value="{VREG}" /></td>
+	</tr>
+	<tr id="rekap">
+		<td class="label">{Detail/Rekap}</td>
+        <td><select name="is_rekap" id="is_rekap">
+                <option value="1" >{Detail}</option>
+                <option value="2" >{Rekap}</option>
+            </select></td>
+	</tr>
+	
+</table>
+<input type='button' value=" Preview " name="btnView" onclick="preview_print('')" /> &nbsp; 
+<input type='button' value=" Excel " name="btnExcel" onclick="preview_print('excel')" /> &nbsp; 
+<input type='button' value=" Setting " name="btnSetting" onclick="NewWindow('?mod=setup_penandatangan_report&cmd=setup_penandatangan&{SID}', 'setup_penandatangan', 600, 300, 'yes')" /> 
+</form>
+
+<script>
+	show_hide_filter('obat');
+</script>
+<!-- start filter_laporan_penjualan_barang.html --> 

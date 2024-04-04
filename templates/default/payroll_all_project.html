@@ -1,0 +1,92 @@
+<!-- start all_project -->
+<html>
+<head>
+<title>Project View</title>
+<script language="JavaScript">
+function result1(str)
+{
+  window.open(str ,"Confirmation","width=300,height=250,scrollbars=yes,location=no,menubar=no,toolbar=no,resizable=yes,status=yes,margin=0");
+}
+function result2(str)
+{
+  window.open(str ,"Confirmation","width=500,height=450,scrollbars=yes,location=no,menubar=no,toolbar=no,resizable=yes,status=yes,margin=0");
+}
+</script>
+<link rel=stylesheet href=../../templates/default/biasa.css />
+</head>
+<body>
+	<span class=h3>{TIPE} project view</span>
+<table width="100%">
+  <tr>
+    <td> 
+      <table width="100%">
+        <tr>
+          <th colspan={CPPSTATUS}>Project Stage</th>
+        </tr>
+        <tr> 
+          <!-- BEGIN DYNAMIC BLOCK: stabel -->
+          <td align=center>{PSNOMER}</td>
+          <!-- END DYNAMIC BLOCK: stabel -->
+        </tr>
+        <tr> 
+          <!-- BEGIN DYNAMIC BLOCK: ttabel -->
+          <td>{PSNAME}</td>
+          <!-- END DYNAMIC BLOCK: ttabel -->
+        </tr>
+      </table>
+    </td>
+  </tr>
+</table>
+<br />
+<table width="30%">
+  <tr>
+    <td bgcolor="#666666"> 
+      <table bgcolor=#efefef bordercolor=#000000 width="100%">
+        <tr>
+          <th colspan={CPSSTATUS}>Project Stage Status</th>
+        </tr>
+        <tr> 
+          <!-- BEGIN DYNAMIC BLOCK: utabel -->
+          <td align=center bgcolor={COLSSTATUS}> {SSNAME} </td>
+          <!-- END DYNAMIC BLOCK: utabel -->
+        </tr>
+      </table>
+    </td>
+  </tr>
+</table>
+<br />
+<br />
+{PREV}{BLANK}{NEXT}
+<table cellpadding=0 cellspacing=0 border=0><tr><td bgcolor=#000000>
+      <table bgcolor=#5f5f5f bordercolor=#0000ff cellpadding=2 cellspacing=1 width="827">
+        <tr bgcolor=9f9f9f> 
+          <td>No.</td>
+          <td>Project Name</td>
+          <td>Company</td>
+          <td width=120>Project Manager</td>
+<!-- BEGIN DYNAMIC BLOCK: vtabel -->
+          <td>{TSNUM}</td>
+<!-- END DYNAMIC BLOCK: vtabel -->
+          <td width=75>Start</td>
+          <td width=75>End</td>
+          <td>Tasks</td>
+</tr>
+
+<!-- BEGIN DYNAMIC BLOCK: tabel -->
+<tr>
+          <td>{NOMER}.</td>
+<td>{PROJECT_NAME}</td>
+<td>{PROJECT_COMPANY}</td>
+<td>{PROJECT_OFFICER}</td>
+{wtabel}
+<td>{PROJECT_START}</td>
+<td>{PROJECT_END}</td>
+<td align=center>{PROJECT_TASKS}</td>
+</tr>
+<!-- END DYNAMIC BLOCK: tabel -->
+</table>
+</td></tr></table>
+{PREV}{BLANK}{NEXT}
+</body>
+</html>
+<!-- end all_project -->

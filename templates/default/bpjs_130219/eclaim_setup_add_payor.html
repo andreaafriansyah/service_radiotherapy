@@ -1,0 +1,38 @@
+<div class="general-container">
+    <form action="index.php?mod=verifikasi_bpjs_new&cmd=add_edit_payor_act" method="post" name="frm" id="frm" class="forms">
+        <header>Add Edit Payor</header>
+        <input type="hidden" value="{EPID}" name="epid" />
+        <div class="padding-10 form-bg">
+            <fieldset class="fth">
+                <div>
+                    <label>Payor Id</label>
+                    <input type="text" value="{PAYORID}" name="payorid" />
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>Payor Code</label>
+                    <input type="text" value="{PAYORCODE}" name="payorcode" />
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>Payment Plan Name</label>
+                    <input type="text" value="{PPN}" name="ppn" />
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>Status</label>
+                    <span>
+                        <input type="checkbox" value="1" name="status"  {CH}/> Aktif
+                    </span>
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <input class="btn btn-primary" type="submit" value="SIMPAN" />
+        </footer>
+    </form>
+
+</div>

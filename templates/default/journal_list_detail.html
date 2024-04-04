@@ -1,0 +1,121 @@
+<!-- start manual_journal_list -->
+	<script>
+		$(document).ready(function() {
+			$('form#frm').submit(function() {
+				if($('[name="output"]:checked').val()== "xls") {
+					$('[name="mod"]').val("accounting_noheader");
+				} else {
+					$('[name="mod"]').val("accounting");
+				}
+			});
+		});
+	</script>
+<script language="JavaScript">
+
+function edit_cfgroup(BARIS,DESC){
+		
+	var tbl = document.getElementById("table");whats that 
+	var brs = tbl.rows[BARIS];
+	var cel=brs.cells[7];
+	var data=cel.innerHTML;
+	cel.innerHTML = DESC;
+ 
+}
+</script>
+
+		
+{search_by_date}
+
+	<table width="100%" style="display:{none}" class='typ1 strp'>
+	<thead>
+	<tr>
+		<th>
+			No.
+		</th>
+		<th size="5%">
+			Tgl. Posting
+		</th>
+		<th>
+			GL Code | Voucher Code
+		</th>
+		<th>
+			COA
+		</th>
+		<th>
+			Debet
+		</th>
+		<th>
+			Credit
+		</th>
+		<th size="20%">
+			Keterangan
+		</th>
+		<th size="20%">
+      Keterangan Header
+    </th>
+		<th>
+			Cost Center
+		</th>
+		<th>
+			Trans.Type
+		</th>
+	</tr>
+	</thead>
+	<tbody>
+	<!-- BEGIN DYNAMIC BLOCK: row -->
+	<tr>
+		<td class="{VRC}">
+			{VNO} &nbsp;
+		</td>
+		<td class="{VRC}" width="85" nowrap valign='top'>
+			 {VDATE}
+		</td>
+		<td class="{VRC}">
+			{VGL}
+		</td>
+		<td class="{VRC}">
+			{VCOA}
+		</td>
+		<td class="{VRC}" align="right">
+			 {VDEB}
+		</td>
+		<td class="{VRC}" align="right">
+			 {VCRE}
+		</td>
+		<td class="{VRC}">
+			 {VDESC}
+		</td>
+		<td class="{VRC}">
+       {VDESC2}
+    </td>
+		<td class="{VRC}">
+			 {VCC}
+		</td>
+		<td class="{VRC}">
+			 {VTT}
+		</td>
+	</tr>
+	<!-- END DYNAMIC BLOCK: row -->
+	</tbody>
+	<tfoot>
+	<tr>
+		<td colspan="4" align="right">
+			TOTAL
+		</td>
+		<td align="right">
+			{VDEBET}
+		</td>
+		<td align="right">
+			{VCREDIT}
+		</td>
+		<td colspan ="2" align="right">
+			{VSELISIH}
+		</td>
+		<td colspan ="2" align="right">
+		</td>
+	</tr>
+    </tfoot>
+  </table>
+
+</center>
+<!-- end manual_journal_list -->

@@ -1,0 +1,125 @@
+
+<!-- start operasi_list_tindakan.html -->
+<script type="text/javascript">
+$(document).ready(function(){
+    $(".search-toggle a").click(function(){
+        $("#legend").slideToggle();
+    });
+});
+function countit(){
+    var key = $('#key').val().length;
+    if (key !='' && key < 3){
+        alert('Pencarian berdasar nama minimal harus 3 huruf');
+    }else{
+        document.forms["myform"].submit();
+    }
+    
+}
+</script>
+<div class="general-container">
+
+	<form action="?" method="get" class="forms" name="myform">
+		<input type="hidden" name="mod" value="{mod}" />
+		<input type="hidden" name="cmd" value="operasi_list_tindakan" />
+		<input type="hidden" name="from" value="{from}" />
+		<header>
+			<!-- <div class="search-toggle">
+				<a href="#" class="fas fa-question-circle"></a>
+			</div> -->
+			{TITLE}
+		</header>
+		<div class="padding-10 form-bg">
+			<fieldset class="thd">
+				<div>
+					<label>{KATEGORI}</label>
+					{VORKID}
+				</div>
+			</fieldset>
+			<fieldset class="thd">
+				<div>
+					<label>{JENIS}</label>
+					{VORJID}
+				</div>
+			</fieldset>
+			<!-- <fieldset class="thd">
+				<div>
+					<label>TIPE OPERASI</label>
+					{VTIPE_OPERASI}
+				</div>
+			</fieldset> -->
+			<fieldset class="thd">
+				<div>
+					<label>STATUS</label>
+					{CBSTATUS}
+				</div>
+			</fieldset>
+			<fieldset class="">
+				<div>
+					<label>{NAMA}</label>
+					<input type="text" name="key" id="key" value="{Vkey}" />
+				</div>
+			</fieldset>
+		</div>
+		<footer>
+			<div class="left">
+				<input class="btn btn-default" type="button" name="add_operasi" value="{ADD_OPERASI}" onclick=" window.location.replace('?mod=operasi_jenis&cmd=operasi_tindakan&act=add&{SID}','Operasi','800','400','yes');return false;"/>
+			</div>
+			<input class="btn btn-primary" type="button" name="cari" value="{Cari}" onclick="countit(this);" />
+		</footer>
+	</form>
+
+
+	<table width="100%" class="typ1 strp">
+		<thead> 
+			<tr>
+				
+				<th width="20%" align="center">{JENIS_OPERASI}</th>
+				<!-- <th width="20%" align="center">{{TIPE OPERASI}}</th> -->
+				<th align="center">{TINDAKAN_OPERASI}</th>
+				<th width="20%" align="center">{{Riwayat Terakhir Ubah Tarif}}</th>
+				<th width="12%">&nbsp;</th>
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr> 
+				
+				<td>{VJENIS_OPERASI}</td>
+				<!-- <td>{VTIPE_OPERASI}</td> -->
+				<td align="center"><div align="left">{VTINDAKAN_OPERASI}</div></td>
+				<td align="center"><b>{VHISTORY_EDIT}</b></td>
+				<td align="center" width="25%">{CHECK}{EDIT}{DELETE}</td>
+			</tr>
+		<!-- END DYNAMIC BLOCK: row -->
+		{KOSONG} 
+		</tbody>
+		<tfoot> 
+			<tr><td colspan="3" class="paging">{PREVNEXT}</td></tr>
+		</tfoot>
+		<input name="otdkid" type="hidden" value="{OTDKID}">
+	</table>
+
+	<div id="legend">
+		<div class="legend-container">
+			
+			<table width="100%" class="typ2">
+				<thead>
+					<tr>
+						<th colspan="4">Legend</th>
+					</tr>
+				</thead>
+				<tbody>
+				<tr class="odd">
+					<td width="25%"><img width="16" src="images/icon/rp.gif" align="absmiddle"> Edit Tarif </td>
+					<td width="25%"><img width="16" align="absmiddle" src="images/icon/waiting.gif"> Edit Data</td>
+					<td width="25%"><img width="16" align="absmiddle" src="images/mark4.gif"> Tindakan Operasi Aktif</td>
+					<td width="25%"><img width="16" src="images/mark1.gif" align="absmiddle"> Tindakan Operasi Nonaktif</td>
+				</tr>
+				</tbody>
+			</table>
+			
+		</div>
+	</div>
+
+</div>
+<!-- end operasi_list_tindakan.html -->

@@ -1,0 +1,85 @@
+<!-- START: report_10_pemeriksaan_terbanyak.html -->
+
+<script type="text/javascript">
+    function do_printxls (type) {
+        $link = "cetak.php?mod=radiologi_no_header&cmd=report_10_pemeriksaan_terbanyak";
+        $link += "&tgl1="+frm.tgl1.value;
+        $link += "&tgl2="+frm.tgl2.value;
+        $link += "&rgrid="+frm.rgrid.value;
+        $link += "&is_inp="+frm.is_inp.value;
+        $link += "&ifirm_id="+frm.ifirm_id.value;
+
+        if (type == 1) {
+            $link += "&is_excel=yes";
+            window.location.replace($link);
+        } else {
+            $link += "&is_print=yes";
+            popFullScreen($link);
+        };
+    }
+</script>
+<div class="general-container">
+
+
+    <form name="frm" id="frm" method="POST" action="?mod=radiologi_report&cmd=report_10_pemeriksaan_terbanyak&{SID}" class="forms">
+        <header>{TITLE}</header>
+        <div class="padding-10 form-bg">
+            <fieldset class="fth">
+                <div>
+                    <label class="float-fix">{PERIODE}</label>
+                    <input class="float" style="width: 30%" type="text" name="tgl1" id="tgl1" value="{VTGL1}" readonly="" />
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+                    <span class="float" style="width: 12%; text-align: center;">S/D</span>
+                    <input class="float" style="width: 30%" type="text" name="tgl2" id="tgl2" value="{VTGL2}" readonly="" />
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl2', 'dd-mm-y')"></span>
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{KATE}</label>
+                    {CBKATE}
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{TYPE}</label>
+                    {CBTYPE}
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{FIRM}</label>
+                    {CBFIRM}
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <input class="btn btn-default" type="button" name="xls" id="xls" value="SIMPAN KE EXCEL" onclick="do_printxls(1);" />
+            <input class="btn btn-default" type="button" name="print" id="print" value="CETAK" onclick="do_printxls();" />
+            <input class="btn btn-primary" type="submit" name="view" id="view" value="CARI" />
+        </footer>
+    </form>
+
+    <table width="100%" class="typ1 strp">
+        <thead>
+            <tr>
+                <th width="5%">No</th>
+                <th width="20%">{KATE}</th>
+                <th width="20%">{PARAM}</th>
+                <th width="5%">{JML}</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr>
+                <td align="center">{VNO}</td>
+                <td>{VKATE}</td>
+                <td>{VPARAM}</td>
+                <td align="center">{VJML}</td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+    </table>
+
+</div>
+<!-- END: report_10_pemeriksaan_terbanyak.html -->

@@ -1,0 +1,40 @@
+<script language='javascript'>
+function cek(f)
+{	
+	window.alert('test');
+	if(!checkBlank(f.key)) return false;
+}
+</script>
+<!-- start statistik_search.html -->
+<div class="general-container">
+    <form method="POST" action="?mod={mod_result}&{SID}" name="frm" onSubmit="" class="forms">
+        <header>{Pemeriksaan}</header>
+        <div class="padding-10 form-bg">
+            <input type="hidden" name="inp" value="{vinp}" />
+            <fieldset>
+                <div style="width: 50%; float: left; clear: none;">
+                    <label class="float-fix">{Period_Tanggal}</label>
+                    <select class="float" style="width: 10%;" name="dd" id="dd">{DD}</select>
+                    <select class="float" style="width: 15%;" name="mm" id="mm">{MM}</select>
+                    <select class="float" style="width: 10%;" name="yy" id="yy">{YY}</select>
+                    <span class="float" style="width: 10%; text-align: center;">{Sampai}</span> 
+                    <select class="float" style="width: 10%;" name="dd2" id="dd2">{DD2}</select>
+                    <select class="float" style="width: 15%;" name="mm2" id="mm2">{MM2}</select>
+                    <select class="float" style="width: 10%;" name="yy2" id="yy2">{YY2}</select>
+                </div>
+
+                <div style="width: 30%; float: left; clear: none;">
+                    <label class="float-fix">{{Tipe Registrasi}}</label>
+                    <input type="radio" name="inp" value="f" {ch1}> {{Rawat Jalan}} &nbsp;
+                    <input type="radio" name="inp" value="t" {ch2}> {{Rawat Inap}}
+                    <input type="radio" name="inp" value="all" {ch3}> {{Semua Registrasi}}
+                </div>
+           </fieldset>
+        </div>
+        <footer>
+            {EXCEL}
+            <input class="btn btn-primary" name="doSearch" type="submit"  value="{Lihat}" onClick="">
+        </footer>
+    </form>
+</div>
+<!-- end statistik_search.html -->

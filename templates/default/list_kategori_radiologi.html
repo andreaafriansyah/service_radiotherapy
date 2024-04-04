@@ -1,0 +1,71 @@
+<!-- B:list_kategori_radiologi.html -->
+<script type="text/javascript">
+	function add_edit_kategori(rgrid,act,is_aktif) {
+		if (act == 3) {
+			is_aktif = (is_aktif=='t') ? 'f' : 't';
+			window.location.replace('?mod=radiologi_no_header&cmd=act_add_edit_kategori&act='+act+'&rgrid='+rgrid+'&is_aktif='+is_aktif+'&{SID}');
+		} else {
+			var url = '?mod=radiologi_no_header&cmd=add_edit_kategori&act='+act+'&rgrid='+rgrid+'&{SID}';
+			NewWindow(url,'add_edit_kategori_rad',500,400,'yes');
+		} 
+	}
+</script>
+
+<div class="general-container">
+
+	<form name="frm_src" method="GET" action="?" class="forms">
+		<header>{TITLE}</header>
+		<input type="hidden" name="mod" id="mod" value="radiologi2">
+		<input type="hidden" name="cmd" id="cmd" value="setup_kategori">
+		<input type="hidden" name="from" id="from" value="radiologi">
+		<div class="padding-10 form-bg">
+			<fieldset class="hlf">
+				<div>
+					<label>Nama Kategori</label>
+					<input type="text" name="kategori" id="kategori" value="{KATEGORI}">
+				</div>
+			</fieldset>
+			<fieldset class="hlf">
+				<div>
+					<label>Status</label>
+					{CB_AKTIF}
+				</div>
+			</fieldset>
+		</div>
+		<footer>
+			<input class="btn btn-default" type="submit" name="btn_add" id="btn_add" value="Tambah" onClick="add_edit_kategori(0,1);">
+			<input class="btn btn-primary" type="submit" name="btn_submit" id="btn_submit" value="Tampil">
+		</footer>
+	</form>
+
+	<table width="100%" class="typ1 strp">
+		<thead>
+			<tr>
+				<th width="3%">No.</th>
+				<th>Nama Kategori</th>
+				<th width="15%">Nomor Urut</th>
+				<th width="20%">Fungsi</th>
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr>
+				<td>{VNO}</td>
+				<td>{VKATEGORI}</td>
+				<td align="center">{VNO_URUT}</td>
+				<td align="center">
+					<input class="btn btn-small btn-default" type="button" name="btn_edit" id="btn_edit" value="Ubah" onClick="add_edit_kategori({RGRID},2);">&nbsp;&nbsp;
+					<input class="btn btn-small btn-default" type="button" name="btn_aktif" id="btn_aktif" value="{VAKTIF}" onClick="add_edit_kategori({RGRID},3,'{IS_AKTIF}');">
+				</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+		<tfoot>
+			<tr>
+				<td colspan="4" class="paging">{PREVNEXT}</td>
+			</tr>
+		</tfoot>
+	</table>
+
+</div>
+<!-- E:list_kategori_radiologi.html -->

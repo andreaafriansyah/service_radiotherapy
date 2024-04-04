@@ -1,0 +1,55 @@
+<!-- start poly_add -->
+<style type="text/css">
+<!--
+.box {
+        height17px;
+        widthauto;
+        border1px inset #666666;
+}
+-->
+</style>
+<script language="JavaScript">
+
+function chkform_addform(frm)
+{
+        /*      if ((!checkBlank(frm.dept_code))||(!checkBlank(frm.deptname))||(!checkBlank(frm.deptname_long))||(!checkBlank(frm.iphone))||(!checkBlank(frm.description))||(!checkBlank(frm.work_hours))||(!checkBlank(frm.consult_hours))||(!checkBlank(frm.dept_location))||(!checkBlank(frm.sig_line))||(!checkBlank(frm.sig_stamp))) return false;*/
+        return true;
+}
+</script>
+<div class="general-container">
+<form method="post" action="?mod=poly_sub_add_submit" onSubmit="return chkform_addform(this)" class="forms" style="width:70%;margin:auto;">
+    <header>{TITLE} </header>
+    <input type="hidden" name="sdid" value="{vsdid}" />
+  <table width="100%"    >
+    <tr>
+      <td width="20%" class="label">Departemen</td>
+      <td>{cmb_dept}      </td>
+    </tr>
+    <tr>
+      <td width="20%" class="label">{nama}</td>
+      <td><input name="nama_sub" type="text" class="box" size="40" value="{vnama_sub_spesialis}">      </td>
+    </tr>
+    <tr>
+      <td width="20%" class="label">Kode JKN</td>
+      <td><input name="kode_jkn" type="text" class="box" size="40" value="{vkode_jkn_sub}">      </td>
+    </tr>
+    <tr>
+      <td width="20%" class="label">Keterangan</td>
+      <td><input name="keterangan" type="text" class="box" size="40" value="{vketerangan}">      </td>
+    </tr>
+    <tr>
+      <td width="20%" class="label">Aktif</td>
+      <td><input type="checkbox"  name="is_active" value="t" {vis_aktip} > (Ceklis jika aktif ) </td>
+    </tr>
+
+    <tr>
+    </table>
+  <footer>
+    <input type="submit" name="submitBtn"  value=" OK " class="btn btn-primary">
+    <input type="button" name="Button"  value="BACK" onClick="window.location.replace('?mod=poly_list_sub_spesialis&{SID}')" class="btn">
+  </footer>
+</form>
+</div>
+
+<!-- end poly_add -->
+

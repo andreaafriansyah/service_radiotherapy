@@ -1,0 +1,67 @@
+<link rel="stylesheet" href="templates/v5/js/plugin/select2/css/select2.min.css">
+<script src="templates/v5/js/plugin/select2/js/select2.min.js"></script>
+<style>
+/*.select2-container{
+    width: 75% !important;
+}*/
+form fieldset div span{
+    padding: 0px 0 ;
+    margin:0px 0 ;
+}
+
+.select2-container--default .select2-selection--single{
+    padding-left: 5px !important;
+}
+.select2-results{
+    font-size: 80%;
+}
+</style>
+<script language="javascript">
+		function do_submit_form(frm)
+		{
+		if (!checkBlankText(frm.description)) return false;
+		if (!checkBlankText(frm.is_out)) return false;
+		if (!checkBlankText(frm.coaid)) return false;
+
+		  
+			if (confirm('Save Data ?')) frm.submit();
+		}
+		</script>
+<div class="general-container">
+	<form class="forms" name="auto_frm" id="auto_frm" action="?mod=petty_cash&cmd=act_new_type&{SID}" method="post" enctype="multipart/form-data">
+		<header>PENGAJUAN TRANSAKSI BARU</header>
+		<div class="padding-10 form-bg">
+			<fieldset class="hlf">
+                <div>
+                    <label class="float-fix">Keterangan</label>
+                    <textarea name="description"></textarea>
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <fieldset>
+                    <div>
+                        <label class="float-fix">Tipe</label>
+                        {CBTIPE}
+                    </div>
+                </fieldset>
+                <fieldset>
+                    <div>
+                        <label class="float-fix">C.O.A</label>
+                        {CBCOA}
+                    </div>
+                </fieldset>
+            </fieldset>
+		</div>
+		<footer>
+            <input type="button" value="Simpan" class="btn btn-primary" onclick="do_submit_form(auto_frm);" style="width: 80px"> &nbsp;&nbsp;&nbsp;
+			<input type="button" value="Batal" class="btn btn-default" onclick="window.history.back(-1);" style="width: 80px">
+        </footer>  
+	</form>
+</div>
+<script>
+
+(function(){
+    $('#coaid').select2();
+}());
+
+</script>

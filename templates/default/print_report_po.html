@@ -1,0 +1,55 @@
+<!-- start print_report_po.html-->
+<script type="text/javascript">
+function printPage() 
+{ 	
+	document.getElementById('divButtons').style.display='none'; 
+	window.print();
+    document.getElementById('divButtons').style.display='';
+	return false;
+} 
+
+</script>
+
+
+<div class="print">
+<div class="print_function" id="divButtons">        
+    <input type="button" value="Print" onclick="printPage();" />
+    <input type="button" value="Close" onclick="JavaScript:window.close();" /> 
+</div>
+<h1>
+	{JUDUL}</h1>
+<table width="100%">
+
+<tr>
+	<td>
+            
+<table width="100%" class="bordered" {NONBARANG}>
+	<thead>
+    <tr>
+      <th width="7%">{NO}</th>
+        <th width="15%">{TANGGALPO}</th>
+        <th width="15%">{NOPO}</th>
+        <th>{NAMA SUPPLIER}</th>
+        <th width="15%">{NILAI PO}</th>
+        </tr>
+    </thead>
+    <tbody>
+    <!-- BEGIN DYNAMIC BLOCK: daftar -->    
+    <tr>
+      <td align="center">{URUT}</td>
+        <td>{TGLPO}</td>
+        <td align="center">{NPO}</td>
+        <td>{NMSUP}</td>
+        <td align="right">{TOTALALL}</td>
+        </tr>
+	<!-- END DYNAMIC BLOCK: daftar -->        
+    </tbody>
+    <tfoot>
+        <td colspan="4" align="center"><b>T O T A L</b></td>
+        <td align="right"><b>{GRANDTOTAL}</b></td>
+    </tfoot>
+</table></td>
+</tr>
+</table>
+</div>
+<!-- end print_report_po.html -->

@@ -1,0 +1,257 @@
+<!-- start pharmacy_depot_add_adjustment.html -->
+<script language="javascript" src="assets/base/scripts/system/jquery.layout.min.js"></script>
+<script language="javascript">
+var barLayout; 
+$(document).ready(function () {
+
+	$('body').layout({ 
+		
+			applyDefaultStyles: 	false
+		,	center__paneSelector:	".popwrap" 
+		,	center__onresize:		"middleLayout.resizeAll" 
+
+	});
+
+	$('.popwrap').layout({ 
+		
+			applyDefaultStyles: 	false
+		,	center__paneSelector:	".popcontent" 
+		,	center__onresize:		"middleLayout.resizeAll" 
+		,	north__paneSelector:	".popheader" 
+		,	north__size:			40
+		,	north__resizable:		false
+		,	north__closable:		false
+		,	north__spacing_open:	0
+		,	south__paneSelector:	".popfooter" 
+		,	south__size:			45
+		,	south__resizable:		false
+		,	south__closable:		false
+		,	south__spacing_open: 	0
+	});
+
+});	
+</script>
+<script language="javascript1.2">
+Number.prototype.formatMoney = function(c, d, t){
+	var n = this, c = isNaN(c = Math.abs(c)) ? 2 : c, d = d == undefined ? "," : d, t = t == undefined ? "." : t, s = n < 0 ? "-" : "", i = parseInt(n = Math.abs(+n || 0).toFixed(c)) + "", j = (j = i.length) > 3 ? j % 3 : 0;
+	return s + (j ? i.substr(0, j) + t : "") + i.substr(j).replace(/(\d{3})(?=\d)/g, "$1" + t) + (c ? d + Math.abs(n - i).toFixed(c).slice(2) : "");
+};
+function check_add(frm,jml_line)
+{
+	var changed,adaadj;
+	adaadj=false;
+	//alert (jml_line);
+	for (changed=1;changed <= jml_line;changed++)
+	  	{	
+
+			 if (!checkBlankText(MWJ_findObj('jml' + '[' + changed + ']')))
+				{return false;}
+			 else
+				{
+					objHarga = MWJ_findObj('jml' + '[' + changed + ']');
+					if (objHarga.value<0)
+					{alert('Stock Fisik Tidak Bisa Negatif');
+					document.getElementById('simpanadj').value = 'Simpan';
+					document.getElementById('simpanadj').disabled = false;	
+					 return false;}
+				}
+			objavg = MWJ_findObj('avg' + '[' + changed + ']');
+					if (objavg.value<=0)
+					{alert('Harga Rata-rata Tidak Boleh Kosong');	
+					document.getElementById('simpanadj').value = 'Simpan';
+					document.getElementById('simpanadj').disabled = false;
+					 return false;}
+					 
+			objHarga = MWJ_findObj('jml2' + '[' + changed + ']');
+			objtgl = MWJ_findObj('tgl' + '[' + changed + ']');
+			objtglasli = MWJ_findObj('tglAsli' + '[' + changed + ']');
+			/*
+			objnobatch = MWJ_findObj('nobatch' + '[' + changed + ']');
+			if (objnobatch.value=='')
+				{alert('No Batch Tidak Boleh Kosong !!! Untuk baris ke-'+ changed);	
+				document.getElementById('simpanadj').value = 'Simpan';
+					document.getElementById('simpanadj').disabled = false;
+				return false;}	
+			objnobatchasli = MWJ_findObj('nobatchasli' + '[' + changed + ']');
+			
+			*/
+			if (objHarga.value!=0 || objtgl.value!=objtglasli.value)
+				{
+				 	adaadj=true;
+					if (!checkBlankText(MWJ_findObj('keterangan' + '[' + changed + ']')))
+					{ document.getElementById('simpanadj').value = 'Simpan';
+					document.getElementById('simpanadj').disabled = false;
+						return false;}
+				}
+				
+				
+	  	}
+		
+	objTotasli = MWJ_findObj('totasli');
+	objTotbaru = MWJ_findObj('totjml');
+	
+	if (objTotasli.value!=objTotbaru.value || adaadj==true)
+	{
+		if (confirm('Simpan Data Adjustment ?'))
+		{
+			MWJ_findObj('frm').action = '?mod=farmasi_revaluation&cmd=act_adjustment&{SID}';
+			MWJ_findObj('frm').submit();
+      return true;
+		}
+		else
+		{ document.getElementById('simpanadj').value = 'Simpan';
+					document.getElementById('simpanadj').disabled = false;
+			return false;
+    }
+	}
+	else
+	{
+		alert('Tidak Ada Adjusment');	
+		document.getElementById('simpanadj').value = 'Simpan';
+					document.getElementById('simpanadj').disabled = false;
+		return false;
+	}
+
+}
+
+
+function input_kode(kode)
+{
+  window.close();
+}
+
+function refresh_tot(jml_line)
+  {
+    var changed,tot,jmladj,totaladj;
+    tot = 0;
+	totaladj=0;
+	
+    with (Math)
+    {
+  		for (changed=1;changed <= jml_line;changed++)
+	  	{	
+       		objHarga = MWJ_findObj('jml' + '[' + changed + ']');
+			objJmlAsli= MWJ_findObj('jmlAsli' + '[' + changed + ']');
+			objJmlAdj= MWJ_findObj('jml2' + '[' + changed + ']');
+			jmladj=objHarga.value-objJmlAsli.value;
+			//objJmlAdj.value=jmladj;
+			
+        		//tot = tot + parseInt(objHarga.value);
+			//totaladj= totaladj + parseInt(objJmlAdj.value);
+			objJmlAdj.value=parseFloat(jmladj.formatMoney(5,'.',''));
+			
+	        	tot = tot + parseFloat(objHarga.value);
+			totaladj= totaladj + parseFloat(objJmlAdj.value);
+	  	}
+    }
+
+    objTot =mMWJ_findObj('totjml');
+	//    objTot.value=tot;
+	objTot.value=parseFloat(tot.formatMoney(5,'.',''));
+	objTotAdj = MWJ_findObj('totadj');
+	//objTotAdj.value=totaladj
+	objTotAdj.value=parseFloat(totaladj.formatMoney(5,'.',''))
+	   //alert('objSubtot.value: ' + objSubtot.value + ' objTot.value:' + objTot.value);
+  }
+  
+function chk_number(e)
+{
+    var ank=e.charCode? e.charCode : e.keyCode;
+    if ((ank!=8) && (ank!=46) && (!(ank>=37)||!(ank<=40))){        
+        if (ank<48||ank>57){ 
+            return false;
+        }
+    }
+}
+
+
+</script>
+<div class="popwrap">
+	<div class="popheader">
+		<div style="float: right;"><strong>{Nama_Ruangan} :</strong> {VRUANGAN}</div>
+		<strong>{ADD_ADJ} :</strong> {VNMBRG}
+	</div>
+	<form name="frm" id="frm" method="post" action="?mod=farmasi_revaluation&cmd=act_adjustment&{SID}">
+		<div class="popcontent">
+		
+			<input type="hidden" name="ruangan" id="ruangan" value="{VRUANGAN}" />
+			<input name="ToJmlLine" id="ToJmlLine" type="hidden" value="{VLINE}" />
+			<input name="kode_brg" id="kode_brg" type="hidden" value="{VCODE}" />
+			<input name="referer" id="referer" type="hidden" value="{VREFERER}" />
+			<input name="kode_gk" id="kode_gk" type="hidden" value="{VCODE_GK}" />
+			<input name="kode_satuan" id="kode_satuan" type="hidden" value="{VCODE_SAT}" />
+
+			<table width="100%" class="typ1 strp noborder">
+			<thead align="center"> 
+			    <tr>
+			      <th width="8%" >{KODE}
+			      </td>
+			    
+			      <th width="10%" >{Jumlah}
+			      </td>
+			      </th>
+			      <th width="11%" >{Satuan}</th>
+			      <th width="11%" >TGL Expired
+			        </td>
+			      </th>
+			      <th width="10%" >{Jumlah Baru}
+			      </td>
+			    </th>
+			      <th width="10%" {VHIDE} >{Harga Rata-Rata}</th>
+			      <th width="10%" >{Jumlah ADJ}
+			        </td></th>
+			    <th width="17%" >TGL Expired
+			      </td>
+			    </th>
+			    <th width="34%" >{Keterangan}</th>
+			    </thead>
+			  <!-- BEGIN DYNAMIC BLOCK: row -->
+			  <tr align="center" onmouseout="this.style.backgroundColor='#FEEDF4'" onmouseover="this.style.backgroundColor='#E0E4E4'" style="BACKGROUND-COLOR:#FEEDF4"> 
+			    <td align="left">{VKODE}
+			      <input type="hidden" name="gltdid[{VNO}]" id="gltdid[{VNO}]" size="6" maxlength="6" value="{VGLTDID}" readonly="readonly" /></td>
+			    <td>{VJUMLAH}
+			      <input type="hidden" name="jmlAsli[{VNO}]" id="jmlAsli[{VNO}]" size="6" maxlength="6" value="{VJUMLAH}" readonly="readonly" /></td>
+			    <td>{VCODE_SAT}</td>
+			    
+			    <td>{VEXP}
+			      <input type="hidden" name="tglAsli[{VNO}]" id="tglAsli[{VNO}]" size="6" maxlength="6" value="{VEXP}"  /></td>
+			    <td><input type="text" name="jml[{VNO}]" id="jml[{VNO}]" size="6" maxlength="6" value="{VJUMLAH}" onblur="refresh_tot(frm.ToJmlLine.value);" onkeypress="return chk_number(event);" align="right" /></td>
+			    <td {VHIDE}><input type="text" name="avg[{VNO}]" id="avg[{VNO}]" onkeypress="return chk_number(event);" size="7" value="{VAVG}" align="right" /></td>
+			    <td><input type="text" name="jml2[{VNO}]" id="jml2[{VNO}]" size="6" maxlength="6" value="0" align="right" readonly="readonly" /></td>
+			    <td><input type="text" name="tgl[{VNO}]" id="tgl[{VNO}]" size="11" maxlength="10" value="{VEXP}" style="width: 100px;" />
+			      <img src="images/date_picker.gif" alt="" width="16"  align="top" onclick="return showCalendar('tgl[{VNO}]', 'dd-mm-y')" /></td>
+			    <td><input type="text" name="keterangan[{VNO}]" id="keterangan[{VNO}]" size="55" /></td>
+			    
+			  </tr>
+			  <!-- END DYNAMIC BLOCK: row -->
+			  <tr> 
+			    <td align="left"></td>
+			    <td align="center">{SUMVJUMLAH}
+			      <input type="hidden" name="totasli" id="totasli" size="6" maxlength="6" readonly="readonly" value="{SUMVJUMLAH}"  align="right" /></td>
+			    <td align="center">&nbsp;</td>
+			   
+			    <!--td align="center">&nbsp;</td-->
+			    <td align="center">&nbsp;</td>
+			    <td align="center"><input type="text" name="totjml" id="totjml" size="6" maxlength="6" readonly="readonly" value="{SUMVJUMLAH}"  align="right" /></td>
+			    <td align="center" {VHIDE}>&nbsp;</td>
+			    <td align="center"><input type="text" name="totadj" id="totadj" size="6" maxlength="6" readonly="readonly" value="0"  align="right" /></td>
+			    <!--td align="center">&nbsp;</td-->
+			    <td align="center">&nbsp;</td>
+			    <td align="center">&nbsp;</td>
+			   
+			    <!--<td align="center"><input type=button class=buttons value="delete" onClick="if(window.confirm('Anda akan menghapus item ini ?'))window.location.replace('?mod=pharmacy_depot&cmd=delete_item&strid={VSTRID}&kode_brg={VKODE}&{SID}');"></td>-->
+			  </tr>
+			  
+			  <strong></strong>
+			</table> 
+
+	</div>
+		<div class="popfooter">
+			<input class="btn btn-default" name="close" type="button" onclick="window.opener.location.reload();window.close();" value="{TUTUP}" />
+			<input class="btn btn-primary" name="mysubmit" type="button" id="simpanadj" onclick="return check_add(frm,frm.ToJmlLine.value);" value="{SAVE}" />
+		</div>
+	</form>
+
+</div>
+
+<!-- end pharmacy_depot_add_adjustment.html -->

@@ -1,0 +1,109 @@
+<!-- start crm.reminder_birth_date.html -->
+<script language="javascript">
+function checkAllFields(ref)
+{
+var chkAll = document.getElementById('checkAll');
+var checks = document.getElementsByName('pilih[]');
+var removeButton = document.getElementById('removeChecked');
+var boxLength = checks.length;
+var allChecked = false;
+var totalChecked = 0;
+	if ( ref == 1 )
+	{
+		if ( chkAll.checked == true )
+		{
+			for ( i=0; i < boxLength; i++ )
+			checks[i].checked = true;
+		}
+		else
+		{
+			for ( i=0; i < boxLength; i++ )
+			checks[i].checked = false;
+		}
+	}
+	else
+	{
+		for ( i=0; i < boxLength; i++ )
+		{
+			if ( checks[i].checked == true )
+			{
+			allChecked = true;
+			continue;
+			}
+			else
+			{
+			allChecked = false;
+			break;
+			}
+		}
+		if ( allChecked == true )
+		chkAll.checked = true;
+		else
+		chkAll.checked = false;
+	}
+	for ( j=0; j < boxLength; j++ )
+	{
+		if ( checks[j].checked == true )
+		totalChecked++;
+	}
+	removeButton.value = "Send SMS for ["+totalChecked+"] Selected";
+}
+
+function checkContacs(sendsms)
+{
+    var removeButton = document.getElementById('removeChecked');
+    if (removeButton.value == "Send SMS for [0] Selected")
+    {
+    alert('Error: Minimal harus memilih 1 tujuan.');
+    return false;
+    }
+      sendsms.submit();
+
+}
+</script>
+<div class="listing red">
+<table width="100%" style="display: none;">
+	<thead>
+  		<tr>
+        	<th align="right" colspan="5">DATE : {VDATE}</th>
+        </tr>
+  		<tr>
+            <th width="5%"><input type="checkbox" onclick="checkAllFields(1);" id="checkAll" /></td>
+            <th width="50%">{PATIENT_NAME}</td>
+            <th width="15%">{PHONE}</td>
+            <th width="15%">{MOBILE}</td>
+            <th width="15%">{STATUS}</td>
+  		</tr>
+</thead>
+		<form name="sendsms" method="get" action="?mod=sms&cmd=send_sms&type=1&{SID}" >	
+  		<!-- BEGIN DYNAMIC BLOCK: row2 -->
+  		<tr>
+  			<td>{VOPT}</td>
+				{INPUT_HIDDEN}
+  			<td>{PATIENT_NAME}</td>
+  			<td>{VPHONE}</td>
+				<td>{VMOBILE}</td>
+  			<td align="center">{VSTATUS}</td>
+  		</tr>
+  		<!-- END DYNAMIC BLOCK: row2 --> 
+        <tfoot>
+  		<tr>
+			<td align="left" valign="middle"  colspan="5" >
+			Language&nbsp;&nbsp;
+			<label>
+			<input name="rb" type="radio" value="1" checked/>
+			Indonesian</label>
+			<label>
+			<input name="rb" type="radio" value="2" />
+			English</label>
+			&nbsp;
+			<input type="button"  value="Send SMS for [0] Selected" name="send_sms" id="removeChecked" onClick="checkContacs(sendsms);"/>&nbsp;
+            <!--input type="button"  value="Send Email for [0] Selected" name="send_email" id="removeChecked" onClick="checkContacs(sendsms);"/-->
+            </td>	
+  		</tr>
+        </tfoot>
+</form>
+</table>
+</div>
+<!-- crm.reminder_birth_date.html -->
+

@@ -1,0 +1,326 @@
+<!-- start bloodbank_order.html -->
+<script language="javascript">
+function is_cek(f)
+{
+        if((f.darah.checked == true) && (f.coombtest.checked == false)) {
+			document.all.pesan.style.display = '';		
+			document.all.coomb.style.display = 'none';
+		}
+		if((f.darah.checked == false) && (f.coombtest.checked == true)) {
+			document.all.pesan.style.display = 'none';		
+			document.all.coomb.style.display = '';
+		}
+		if((f.darah.checked == true) && (f.coombtest.checked == true)) {
+			document.all.pesan.style.display = '';		
+			document.all.coomb.style.display = '';
+		} 
+		if((f.darah.checked == false) && (f.coombtest.checked == false)) {
+			document.all.pesan.style.display = 'none';		
+			document.all.coomb.style.display = 'none';
+		}
+		
+}
+function chkform_addform(frm)
+{
+	if((frm.darah.checked == false) && (frm.coombtest.checked == false)) {
+		alert('Pilih Terlebih dahulu Pesan Darah atau Coomb Test atau Kedua-duanya');
+		return false;
+	}
+	
+	if (!checkBlank(GetObjectByName("dr_bag"))) return false;
+	
+	var vjml = 0;
+	for(var i=0;i<GetObjectByName("jml").value;i++)
+	{
+		<!-- BEGIN DYNAMIC BLOCK: rowjs -->
+		if (GetObjectByName("ktg[{VPARAMID}]").value!='') vjml = vjml + 1;
+		/*
+		if((GetObjectByName("cc[{VPARAMID}]").value!='')||(GetObjectByName("ktg[{VPARAMID}]").value!=''))
+		{
+			if (!checkBlankAndNumber(GetObjectByName("cc[{VPARAMID}]"))) return false;
+			if (!checkBlankAndNumber(GetObjectByName("ktg[{VPARAMID}]"))) return false;
+		}
+		*/
+		<!-- END DYNAMIC BLOCK: rowjs -->
+	}
+	
+	if(vjml < 1) {
+		alert('Please fill with data first');
+		return false;
+	}
+	return true;
+}
+</script>
+<body onLoad="document.all.pesan.style.display = 'none';document.all.coomb.style.display = 'none';">
+<form id="form1" name="form1" method="post" action="?mod=bloodbank&cmd=act_bloodbank_order&{SID}" onsubmit="return chkform_addform(this);">
+<input type="hidden" name="regpid" value="{VREGPID}" />
+<table width="100%"   >
+  <tr>
+    <td align="center"><img src="{IMGLOGO}"></td>
+    <td colspan="2" align="center"><font size="+1" face="Times New Roman, Times, serif">UNIT TRANSFUSI DARAH DAERAH <br /> 
+      PALANG MERAH INDONESIA DKI JAKARTA</font><br>
+      <font size="2">Jl. Kramat Raya 47 JAKARTA 10450 Telp. 31927711 - 3909259 - 3906666 Fax.
+    3101107</font></td>
+    <td><img src="images/logo-rshj.jpg"></td>
+  </tr>
+  <tr>
+    <td colspan="4" align="center">
+	<input name="darah" type="checkbox" id="darah" value="darah" onClick="is_cek(this.form);"> Pesan Darah 
+	<input name="coombtest" type="checkbox" id="coombtest" value="coombtest" onClick="is_cek(this.form);"> Coomb Test	</td>
+    </tr>
+  <tr>
+    <td colspan="4" class="garis"><table width="100%"    >
+      <tr>
+        <td colspan="8" bgcolor="#ADC2B3">I. ASAL PEMINTA </td>
+      </tr>
+      <tr>
+        <td bgcolor="EAF6EC">No. Registrasi </td>
+        <td bgcolor="EAF6EC"><div align="center">:</div></td>
+        <td colspan="2" bgcolor="EAF6EC">{V_REG}</td>
+        <td colspan="2" bgcolor="EAF6EC">Rumah Sakit </td>
+        <td bgcolor="EAF6EC"><div align="center">:</div></td>
+        <td width="20%" bgcolor="EAF6EC">{V_RS}</td>
+      </tr>
+      <tr>
+        <td bgcolor="EAF6EC">No. RM</td>
+        <td bgcolor="EAF6EC"><div align="center">:</div></td>
+        <td colspan="2" bgcolor="EAF6EC">{V_REK}</td>
+        <td colspan="2" bgcolor="EAF6EC">Bagian</td>
+        <td bgcolor="EAF6EC"><div align="center">:</div></td>
+        <td bgcolor="EAF6EC">{V_BG}</td>
+      </tr>
+      <tr>
+        <td width="21%" bgcolor="EAF6EC">Nama O.S</td>
+        <td width="1%" bgcolor="EAF6EC"><div align="center">:</div></td>
+        <td colspan="2" bgcolor="EAF6EC">{V_OS}</td>
+        <td colspan="2" bgcolor="EAF6EC">Dokter yang meminta </td>
+        <td width="1%" bgcolor="EAF6EC"><div align="center">:</div></td>
+        <td bgcolor="EAF6EC">{V_DOC}</td>
+      </tr>
+      <tr>
+        <td bgcolor="EAF6EC">Tgl lahir/umur</td>
+        <td bgcolor="EAF6EC"><div align="center">:</div></td>
+        <td colspan="2" bgcolor="EAF6EC">{V_TGL_LAHIR}</td>
+        <td colspan="2" bgcolor="EAF6EC">Tgl. permintaan</td>
+        <td bgcolor="EAF6EC"><div align="center">:</div></td>
+        <td bgcolor="EAF6EC"><select name="dd" >
+          {VDD}
+        
+        </select>
+          /
+          <select name="mm" >
+            {VMM}
+          
+          </select>
+          /
+          <select name="yy" >
+            {VYY}
+          
+          </select></td>
+      </tr>
+      <tr>
+        <td bgcolor="EAF6EC">Alamat rumah </td>
+        <td bgcolor="EAF6EC"><div align="center">:</div></td>
+        <td colspan="2" bgcolor="EAF6EC">{V_ALAMAT}</td>
+        <td colspan="2" bgcolor="EAF6EC">Tgl. diperlukan</td>
+        <td bgcolor="EAF6EC">&nbsp;</td>
+        <td bgcolor="EAF6EC"><select name="dd1" >
+          
+          {VDD1}
+        
+        
+        </select>
+          /
+          <select name="mm1" >
+            
+  {VMM1}
+          
+
+          </select>
+          /
+          <select name="yy1" >
+            
+  {VYY1}
+          
+
+          </select></td>
+      </tr>
+      <tr>
+        <td bgcolor="EAF6EC">Jenis Kelamin</td>
+        <td bgcolor="EAF6EC"><div align="center">:</div></td>
+        <td colspan="2" bgcolor="EAF6EC">{Vkelamin}</td>
+        <td colspan="2" bgcolor="EAF6EC">Dari Bagian</td>
+        <td bgcolor="EAF6EC"><div align="center">:</div></td>
+        <td bgcolor="EAF6EC">{VBAGIAN}</td>
+      </tr>
+      <!-- al;fj aslfjaskljfklasjfklasfjlask fklasjfklasjklfjasklfaskl fklas -->
+      <tr id="pesan">
+        <td colspan="8">
+		
+		<table width="100%"   >
+            <tr>
+              <td colspan="8" bgcolor="#ADC2B3">II. INFO PEMINTA </td>
+            </tr>
+            <tr>
+              <td width="21%" bgcolor="EAF6EC">Diagnosa</td>
+              <td width="1%" bgcolor="EAF6EC"><div align="center">:</div></td>
+              <td width="2%" colspan="2" bgcolor="EAF6EC"><input type="text" name="diag[1]" /></td>
+              <td width="2%" colspan="2" bgcolor="EAF6EC">Apa pernah diperiksa serologi golongan darah (Combo test) ? </td>
+              <td width="1%" bgcolor="EAF6EC"><div align="center">:</div></td>
+              <td bgcolor="EAF6EC"><input name="diag[2]" type="radio" value="y" />
+                Ya
+                <input name="diag[2]" type="radio" value="n" />
+                Tidak </td>
+            </tr>
+            <tr>
+              <td bgcolor="EAF6EC">Alasan transfusi </td>
+              <td bgcolor="EAF6EC"><div align="center">:</div></td>
+              <td colspan="2" bgcolor="EAF6EC"><input type="text" name="diag[3]" /></td>
+              <td colspan="2" bgcolor="EAF6EC">Dimana</td>
+              <td bgcolor="EAF6EC"><div align="center">:</div></td>
+              <td bgcolor="EAF6EC"><input type="text" name="diag[4]" /></td>
+            </tr>
+            <tr>
+              <td bgcolor="EAF6EC">Hb</td>
+              <td bgcolor="EAF6EC"><div align="center">:</div></td>
+              <td colspan="2" bgcolor="EAF6EC"><input type="text" name="diag[5]" /></td>
+              <td colspan="2" bgcolor="EAF6EC">Kapan</td>
+              <td bgcolor="EAF6EC"><div align="center">:</div></td>
+              <td bgcolor="EAF6EC"><input type="text" name="diag[6]" /></td>
+            </tr>
+            <tr>
+              <td bgcolor="EAF6EC">Tranfusi sebelumnya *) </td>
+              <td bgcolor="EAF6EC"><div align="center">:</div></td>
+              <td colspan="2" bgcolor="EAF6EC"><input name="diag[7]" type="radio" value="y" />
+                Ya
+                <input name="diag[7]" type="radio" value="n" />
+                Tidak </td>
+              <td colspan="2" bgcolor="EAF6EC">Hasil</td>
+              <td bgcolor="EAF6EC"><div align="center">:</div></td>
+              <td bgcolor="EAF6EC"><input type="text" name="diag[8]" /></td>
+            </tr>
+            <tr>
+              <td bgcolor="EAF6EC">Kapan</td>
+              <td bgcolor="EAF6EC"><div align="center">:</div></td>
+              <td colspan="2" bgcolor="EAF6EC"><input type="text" name="diag[9]" /></td>
+              <td colspan="4" bgcolor="EAF6EC"><div align="center">Khusus untuk pasien wanita </div></td>
+            </tr>
+            <tr>
+              <td bgcolor="EAF6EC">Reaksi transfusi </td>
+              <td bgcolor="EAF6EC"><div align="center">:</div></td>
+              <td colspan="2" bgcolor="EAF6EC"><input name="diag[10]" type="radio" value="y" />
+                Ya
+                <input name="diag[10]" type="radio" value="n" />
+                Tidak </td>
+              <td width="2%" bgcolor="EAF6EC">1.</td>
+              <td width="26%" bgcolor="EAF6EC">Jumlah kehamilan sebelumnya </td>
+              <td bgcolor="EAF6EC"><div align="center">:</div></td>
+              <td bgcolor="EAF6EC"><input type="text" name="diag[11]" /></td>
+            </tr>
+            <tr>
+              <td bgcolor="EAF6EC">Gejala 2 </td>
+              <td bgcolor="EAF6EC"><div align="center">:</div></td>
+              <td colspan="2" bgcolor="EAF6EC"><input type="text" name="diag[12]" /></td>
+              <td bgcolor="EAF6EC">2.</td>
+              <td bgcolor="EAF6EC">Pernah abortus </td>
+              <td bgcolor="EAF6EC"><div align="center">:</div></td>
+              <td bgcolor="EAF6EC"><input type="text" name="diag[13]" /></td>
+            </tr>
+            <tr>
+              <td bgcolor="EAF6EC">&nbsp;</td>
+              <td bgcolor="EAF6EC">&nbsp;</td>
+              <td colspan="2" bgcolor="EAF6EC">&nbsp;</td>
+              <td bgcolor="EAF6EC">3.</td>
+              <td bgcolor="EAF6EC">Adakah sebelumnya penyakit hemolotik pada bayi (HDN) </td>
+              <td bgcolor="EAF6EC"><div align="center">:</div></td>
+              <td bgcolor="EAF6EC"><input type="text" name="diag[14]" /></td>
+            </tr>
+            <tr>
+              <td colspan="8" bgcolor="#ADC2B3">III. DAFTAR DARAH YANG DIMINTA </td>
+            </tr>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr>
+              <td colspan="4" bgcolor="EAF6EC"><u>{VGROUP}</u> </td>
+              <td colspan="4" bgcolor="EAF6EC">&nbsp;</td>
+            </tr>
+            <!-- BEGIN DYNAMIC BLOCK: row1 -->
+            <tr>
+              <td bgcolor="EAF6EC">{VPARAM}</td>
+              <td bgcolor="EAF6EC"><div align="center">:</div></td>
+              <td width="14%" bgcolor="EAF6EC"><input type="text" name="cc[{VPARAMID}]" size="7" />
+                {VSATUAN} </td>
+              <td width="15%" bgcolor="EAF6EC"><input type="text" name="ktg[{VPARAMID}]" size="7" />
+                kantong </td>
+              <td colspan="4" bgcolor="EAF6EC">&nbsp;</td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row1 -->
+            <tr>
+              <td colspan="4" bgcolor="EAF6EC">&nbsp;</td>
+              <td colspan="4" bgcolor="EAF6EC">&nbsp;</td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+        </table>		</td>
+      </tr>
+      <!-- qopwrui qopruiopqriopqwiroqwop qw rqwroqwopqwir opqoo   iqwopriqwopri  -->      
+      <tr id="coomb">
+        <td colspan="8">
+		<table width="100%"   >         
+          <tr>
+            <td colspan="8" bgcolor="#ADC2B3">COOMB TEST </td>
+          </tr>
+  <td width="21%" bgcolor="EAF6EC">Coomb Test</td>
+      <td width="1%" bgcolor="EAF6EC"><div align="center">:</div></td>
+    <td colspan="2" bgcolor="EAF6EC">{VC}</td>
+  </tr>
+  <tr>
+    <td bgcolor="EAF6EC">Tanggal</td>
+    <td bgcolor="EAF6EC"><div align="center">:</div></td>
+    <td colspan="2" bgcolor="EAF6EC"><select name="ttd" >
+      
+                  {TTD}
+                
+    </select>
+      -
+      <select name="ttm" >
+        
+                    {TTM}
+                  
+      </select>
+      -
+      <select name="tty" >
+        
+                    {TTY}
+                  
+      </select>    </td>
+  </tr>
+  <tr>
+    <td bgcolor="EAF6EC">Catatan</td>
+    <td bgcolor="EAF6EC"><div align="center">:</div></td>
+    <td colspan="2" bgcolor="EAF6EC"><textarea name="diagnosa" rows="5" cols="40" ></textarea></td>
+  </tr>
+        </table></td>        
+      </tr>
+    </table></td>
+  </tr>
+  <tr>
+    <td colspan="4">&nbsp;</td>
+    </tr>
+    </table>
+      </td>
+  </tr>
+  <tr>
+    <td colspan="4">&nbsp;</td>
+  </tr>
+  
+  <tr>
+    <td colspan="4" align="center">
+	<input type="submit" name="Submit" value=" Simpan "  />
+	<input name="jml" type="hidden" id="jml" value="{jml}">
+	&nbsp;&nbsp;
+    <input name="Button" type="button" id="Submit" value=" Tutup "   onClick="window.close();"/>
+	</td>
+  </tr>
+</table>
+    <!-- end bloodbank_order.html -->
+</form>
+ 

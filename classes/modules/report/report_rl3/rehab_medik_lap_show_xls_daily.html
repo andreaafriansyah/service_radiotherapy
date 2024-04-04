@@ -1,0 +1,71 @@
+<!-- start rehab_medik_lap_show_xls_daily.html -->
+<!-- start hendri 07-07-2018 -->
+<style type="text/css">
+  #datesel select { float: left; width: 25%; }
+  #datesel select:nth-child(2) { width: 50%; }
+</style>
+<div class="general-container">
+  <form id="form-rehab-medik" class="forms" name="form1" action="?{sid}" method="post">
+    <header>{TITLE_REPORT}</header>
+    <div class="padding-10 form-bg">
+      <fieldset class="nin">
+        <div>
+          <label class="float-fix">{TIPE_REPORT}</label>
+          <select id="tipe-laporan" name="type">
+            <option value="Daily">{DAILY}</option>
+            <option value="Monthly">{MONTHLY}</option>
+          </select> 
+        </div>
+      </fieldset>
+      <fieldset class="fth">
+        <div id="datesel">
+          <label class="float-fix">{PERIODE}</label>
+          <select id="m" name="m">{CBM}</select> 
+          <select id="y" name="y">{CBY}</select> 
+        </div>
+      </fieldset>
+    </div>
+    <footer>
+      <input class="btn-action btn btn-default" type="button" value="{XLS}" data-id="xls"/>
+      <input class="btn-action btn btn-primary" type="button" value="{FIND}" data-id="view">
+    </footer>
+  </form>
+</div>
+<script type="text/javascript">
+  $(function(){
+    $('#tipe-laporan').change(function(){
+        var tipe_laporan = $(this).val();
+        
+        if(tipe_laporan == 'Monthly') {
+            $('#m').css('display', 'none');
+        } else {
+            $('#m').css('display', 'block');
+        }
+    });
+    $('.btn-action').click(function(e){
+        var link = '?mod=report_rl3_list&cmd=rehab_medik_show';
+
+        var tipe_show       = $(this).attr('data-id');
+        var tipe_laporan    = $('#tipe-laporan').val();
+
+        link += '&tipe_show=' + tipe_show + '&tipe_laporan=' + tipe_laporan;
+
+        if(tipe_laporan == 'Montlhy') {
+            var y = $('#y').val();
+            link += '&y=' + y;
+        } else {
+            var m = $('#m').val();
+            link += '&m=' + m;
+        }
+
+        link += '&{SID}';
+
+        console.log(link);
+
+        NewWindow(link, 'rehabmedikreport', 1024, 768, 'yes');
+        return false;
+    });
+  });
+</script>
+<!-- end hendri 07-07-2018 -->
+<!-- end rehab_medik_lap_show_xls_daily.html -->

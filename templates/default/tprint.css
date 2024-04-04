@@ -1,0 +1,64 @@
+#boundwrap{border:1px solid #723B71; padding:2px; width:740px; margin:auto}
+
+#boundwrap #headerprt{border:1px solid #723B71; border-bottom:none; padding:2px}
+
+#boundwrap #headerprt .numbers{float:right; width:180px; border:1px dashed #723B71; margin:8px 5px 0 5px; padding:3px 3px; font:12px normal Helvetica,Calibri,Arial,sans-serif}
+
+.logomed{text-align:center; width:70px}
+
+.hdrhosptitle{margin:5px 0 0 10px; font:18pt Helvetica,Calibri,Arial,sans-serif; color:#8c598e; padding:0}
+
+.hdrhospaddress{font:11px Helvetica,Calibri,Arial,sans-serif; text-transform:capitalize; margin-left:10px; color:#333}
+
+#contentprt{background:#EEDDED; border:1px solid #723B71; padding:1px}
+
+#contentprt table{border-collapse:collapse; white-space:nowrap}
+
+#contentprt th{}
+
+#contentprt td{padding:2px}
+
+#contentprt td h2{padding:5px 0; margin:0 1px; color:#fff; text-transform:uppercase; background:#B877B7; border:1px solid #723B71; font:bold 18px Helvetica,Calibri,Arial,sans-serif}
+
+#contentprt .patientinfo{padding:2px}
+
+#contentprt .patientinfo table{border-collapse:collapse; font-size:11px; font-family:Helvetica,Calibri,Arial,sans-serif; white-space:nowrap}
+
+#contentprt .patientinfo th{background:#B877B7; color:#fff; padding:5px 5px; border:1px solid #723B71; font-size:11px; font-family:Helvetica,Calibri,Arial,sans-serif; text-transform:uppercase}
+
+#contentprt .patientinfo td{background:#fff; padding-left:5px; padding-right:5px; border:1px solid #723B71; font-size:12px; font-family:Helvetica,Calibri,Arial,sans-serif}
+
+#contentprt .itemlist{padding:2px}
+
+#contentprt .itemlist table{border-collapse:collapse; font-size:11px; font-family:Helvetica,Calibri,Arial,sans-serif; white-space:nowrap}
+
+#contentprt .itemlist th{background:#B877B7; color:#fff; padding:5px 5px; border:1px solid #723B71; font-size:12px; font-family:Helvetica,Calibri,Arial,sans-serif; text-transform:uppercase}
+
+#contentprt .itemlist td{background:#fff; padding-left:5px; padding-right:5px; border-left:1px solid #723B71; border-right:1px solid #723B71; font-size:12px; font-family:Helvetica,Calibri,Arial,sans-serif}
+
+#contentprt .raditem{padding:2px}
+
+#contentprt .raditem table{border-collapse:collapse; font-size:11px; font-family:Helvetica,Calibri,Arial,sans-serif; white-space:nowrap; border:1px solid #723B71}
+
+#contentprt .raditem th{background:#B877B7; color:#fff; padding:5px 5px; border:1px solid #723B71; font-size:12px; font-family:Helvetica,Calibri,Arial,sans-serif; text-transform:uppercase}
+
+#contentprt .raditem td{background:#fff; padding-left:5px; padding-right:5px; font-size:12px; font-family:Helvetica,Calibri,Arial,sans-serif}
+
+#contentprt .receiptinfo{padding:2px}
+
+#contentprt .receiptinfo table{border-collapse:collapse; font-size:11px; font-family:Helvetica,Calibri,Arial,sans-serif; white-space:nowrap}
+
+#contentprt .receiptinfo td{background:#fff; padding:5px; border:1px solid #E8E3E8; font-size:12px; font-family:Helvetica,Calibri,Arial,sans-serif; text-transform:uppercase}
+
+#contentprt .bordertop{border-top:1px solid #723B71}
+
+#contentprt .borderdown{border-bottom:1px solid #723B71}
+
+#contentprt .bordertopdown{border-top:1px solid #723B71; border-bottom:1px solid #723B71}
+
+#contentprt .notes{text-align:left; font-size:12px; font-family:Helvetica,Calibri,Arial,sans-serif}
+
+#contentprt .diagtype{text-align:left; font-size:15px; font-family:Helvetica,Calibri,Arial,sans-serif; font-weight:bold}
+
+a {background:#E8D0E7; font:10px bold Helvetica,Arial; color:#B15DAB; padding:1px 4px; text-transform:uppercase}
+

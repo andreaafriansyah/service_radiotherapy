@@ -1,0 +1,90 @@
+<!--start mcu_person_print.html-->
+<div class="print_function">
+	<input type="button" value="PRINT" onclick="window.print();" />
+	<input type="button" value="Edit Data Pasien OTC" onclick="NewWindow('?mod=edit_data_otc&regpid={REGPID}&from=print&{SID}','yes',700,400,'yes');" style="{DISP}"/>
+</div>
+<!-- B: Print Render -->
+<div class="print">
+
+<h1>
+    <div></div>
+  </h1>
+<h1 align="center">
+	
+    <u>Data Pribadi</u> 
+    <span>Personal Data </span>
+</h1>
+<table width="100%" align="center">
+    <tbody>
+		<tr>
+            <td class="label">
+                No. RM Pasien <span>Medical Record Number</span>            </td>
+            <td colspan="3">
+                {VNOREKMED}             </td>
+        </tr>
+		<tr>
+            <td class="label">
+                Nama Lengkap <span>Full Name</span>            </td>
+            <td colspan="3">
+                {VNAMA_PASIEN}, {NAMA_MARGA}             </td>
+        </tr>
+		<tr>
+            <td class="label">
+                Alamat <span>Addres</span>            </td>
+            <td colspan="3">
+                {VJLN_RUMAH}             </td>
+        </tr>
+		<tr>
+            <td class="label">
+                Jenis Kelamin <span>Sex</span>            </td>
+            <td colspan="3">
+                {VJK}             </td>
+        </tr>
+		<tr>
+            <td class="label">
+                Status Perkawinan <span>Maritial Status</span>            </td>
+            <td colspan="3">
+                {VSTATUS}             </td>
+        </tr>
+		<tr>
+            <td class="label">
+                Kebangsaan <span>Nationality</span>            </td>
+            <td colspan="3">
+                {VKEBANGSAAN}             </td>
+        </tr>
+		<tr>
+            <td width="22%" class="label">Tempat / Tgl Lahir <span>Place /  Date of Birth</span>                </td>
+            <td width="28%">{VTP_LAHIR} / {VTGL_LAHIR}</td>
+            <td width="22%" class="label">Umur<span>Age</span></td>
+            <td width="28%">{VAGE} </td>
+        </tr>
+		<tr>
+            <td class="label">
+                Pekerjaan <span>Occupation</span>            </td>
+            <td colspan="3">
+                {VPEKERJAAN}             </td>
+        </tr>
+		<tr>
+            <td class="label">
+                Check Up Terakhir<span>Last of Medical Check Up</span>            </td>
+            <td colspan="3">
+                {VLAST_CHECK}             </td>
+        </tr>
+		<tr>
+            <td class="label">
+                Jenis Medical Check Up <span>Type of Medical Check Up</span>            </td>
+            <td colspan="3">
+                {VPACKAGE}             </td>
+        </tr>
+		<tr>
+            <td class="label">
+                Tanggal Pemeriksaan <span>Date of Examination</span>            </td>
+            <td colspan="3">
+                {VREG_DATE}             </td>
+        </tr>
+    </tbody>
+</table>
+
+</div>
+<!-- E: Print Render -->
+<!--end mcu_person_print.html-->

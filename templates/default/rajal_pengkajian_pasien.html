@@ -1,0 +1,333 @@
+<!-- START rajal_pengkajian_pasien.html -->
+<script type="text/javascript" src="assets/scripts/tabs.js" language="javascript"></script>
+<script type="text/javascript" src="assets/scripts/ui.layout.js"></script>
+
+<script type="text/javascript" language="javascript">
+    function add_row_anak(){
+        var tblList     = document.getElementById("table_anak");
+        var tblBody     = tblList.tBodies[0];
+        var lastRow     = tblBody.rows.length;  
+        var row         = tblBody.insertRow(lastRow);
+
+        var newCell = row.insertCell(0);
+        newCell.align ="center";
+        newCell.innerHTML = lastRow+1;
+
+        var newCell0 = row.insertCell(1);
+        newCell0.align ="center";
+        newCell0.innerHTML = '<input type="hidden" name="add_anak[]" value="add"><input type="text" style="width:100%; font-size:11px; border-color:#ccc; margin-top:5px" name="keadaan[]" id="keadaan_'+lastRow+'">';
+
+        var newCell1 = row.insertCell(2);
+        newCell1.align ="center";
+        newCell1.innerHTML = '<input type="text" style="width:100%; border-color:#ccc; font-size:11px; margin-top:5px" name="status[]" id="status_'+lastRow+'">';    
+        
+        var newCell2 = row.insertCell(3);
+        newCell2.align ="center";
+        newCell2.innerHTML = '<input type="text" style="width:100%; border-color:#ccc; font-size:11px; margin-top:5px" name="umur[]" id="umur'+lastRow+'">';
+
+        var newCell3 = row.insertCell(4);
+        newCell3.align ="center";
+        newCell3.innerHTML = '<input type="text" style="width:100%; border-color:#ccc; font-size:11px; margin-top:5px" name="penolong_persalinan[]" id="penolong_persalinan_'+lastRow+'">';
+    
+    }  
+	function apa(a){
+	$.post("?mod=rajal_pengkajian_hpht&js=yes&{SID}", { last_date:a }, function(data){
+			document.getElementById('hpl').value = data.tgl_baru;
+		}, "json");
+	
+}
+function cek_cara()
+  {
+     $('#btn_simpan').css('display','');
+     $('#btn_edit').css('display','none');
+    var z = document.querySelectorAll('#check_cara');
+    var y = document.querySelectorAll('.edukasinya');
+    var x = document.querySelectorAll('.edukasinya2');
+
+      for(i=0;i<=z.length;i++)
+      {
+        z[i].disabled=false;
+
+        if(y[0].checked)
+        {
+            y[2].disabled = true;
+        }
+
+        if(x[0].checked)
+        {
+            x[1].disabled = true;
+        }
+      }
+  }
+
+  function edukasinya() {
+    var y = document.querySelectorAll('.edukasinya');
+
+    if (y[0].checked) {
+        y[2].disabled = true;
+    }else{
+        y[2].disabled = false;
+    }
+  }
+
+  function edukasinya2() {
+    var y = document.querySelectorAll('.edukasinya2');
+
+    if (y[0].checked) {
+        y[1].disabled = false;
+    }else{
+        y[1].disabled = true;
+    }
+  }
+</script>
+<style>
+  .vwrap { overflow: hidden; margin: 20px; }
+  .vwrap .vittitle { font-family: 'Montserrat'; padding: 0 5px 10px 5px; text-transform: uppercase; }
+  .vwrap .vittitle .date { float: right; font-size: 12px; margin-top: 5px; letter-spacing: 2px; font-family: 'Open Sans'; }
+  .vwrap .vittitle i { color: #358226; }
+
+  .vwrap .halfb .blocks { margin: 3px; font-family: 'Open Sans'; font-size: 13px; line-height: 1.6em; text-shadow: 0 0 2px rgba(0,0,0,.2); }
+  .vwrap .halfb .blocks .soapblock { min-height: 80px; }
+  .vwrap .halfb .blocks label { border-bottom: 1px solid #DFE8F6; color: #EC102D; font-family: 'Montserrat'; display: block; font-size: 10px; font-weight: normal; text-transform: uppercase; letter-spacing: 2px; padding: 2px 0; margin-bottom: 2px; }
+  .vwrap .header { clear: both; color: #4A8D68; font-family: 'Montserrat'; display: block; font-size: 16px; font-weight: normal; text-transform: uppercase; letter-spacing: 2px; margin: 5px 3px; padding-top: 10px; }
+  .vwrap .header span { color: #358226; display: block; font-family: 'Open Sans'; font-size: 11px; text-transform: capitalize; }
+  .vwrap .vitals { float: left; width: 25%; }
+  .vwrap .vitals div { background: #DFE8F6; border: 1px solid #99BBE8; margin: 3px; font-family: 'Open Sans'; padding: 10px; box-shadow: 0 0 2px rgba(0,0,0,.2); }
+  .vwrap .vitals div .vtitle { font-family: 'Montserrat'; font-weight: normal; font-size: 12px; text-transform: uppercase; }
+  .vwrap .vitals div .vvalue { color: #078574; float: right; font-family: 'Open Sans'; font-weight: bold; font-size: 12px; }
+  .vwrap .vitals div .vvalue span { font-weight: normal; color: #EC102D; text-shadow: 0 0 2px rgba(0,0,0,.2); }
+  .vwrap .vitals div .vvalue sup { vertical-align: top; font-size: 7px; }
+
+    td.group.tits     { background: #99BBE8; padding: 10px; }
+  td.label        { vertical-align: middle; }
+  
+    
+  input[type="text"] {
+    width: 70px;
+	margin-top:-10px;
+	padding:20px 20px 20px 20px;
+    
+}
+  
+</style>
+<form name="frm_soap" method="post" action="?mod=rajal_pengkajian&cmd=rajal_pengkajian_pasien_act&regpid={VREGPID}&pid={VPID}&page=perawat_pengkajian&{SID}" onSubmit="return chkform_addform(this)" style="background:none; border:none; outline: none; padding: 0;">
+<input type="hidden" name="regpid" value="{VREGPID}">
+<input type="hidden" name="mode" value="{vmode}" >
+<input type="hidden" name="genid" value="{VGENID}" >
+<input name="save_soap" type="hidden" id="save_soap" value="" />
+<input type="hidden" value="" name="ket_tubuh">
+    <div class="vwrap">
+		<table width="100%">
+        	<tbody>
+            	<tr>
+                	<td class="group tits">Asesmen Awal Pasien Rawat Jalan</td>
+                	<td class="group tits"></td>
+                </tr>
+				<tr>
+                	<td style="margin-left:20px; padding-left:10px;" width="25%" class="label"> Informasi didapat dari :   </td>
+					<td> 
+					<input type="radio" name ="info" value="t" {CHK_INFO_1}> Pasien 
+					<input type="radio" name ="info" value="f" {CHK_INFO_2}> Alloanamnesa, nama &nbsp;&nbsp;&nbsp; <input type="text" name="nama" value = "{NAMA INFO}" style="width:150px; border:none; border-bottom:1px solid black;"> Hubungan dengan pasien <input type="text" name="hubungan" value = "{HUBUNGAN INFO}" style="width:250px; border:none; border-bottom:1px solid black;">
+                  </td>
+                </tr>
+               <tr>
+				<td style="margin-left:20px; padding-left:10px;" width="25%" class="label">Keluhan Utama : </td>
+					<td><input type="text" name = "keluhan_utama" value="{KELUHAN UTAMA}" style="width:728px; border:none; border-bottom:1px solid black;margin-top:5px">
+				 </td>
+			   </tr>
+			   <tr>
+				<td style="margin-left:20px; padding-left:10px;" width="25%" class="label">Riwayat Penyakit : </td>
+					<td>
+					<textarea name="riwayat_penyakit" cols="58" value="" wrap="physical" id="riwayat_penyakit" class="soap" style="width: 100%; height: 100px;">{RIWAYAT PENYAKIT}</textarea>
+				 </td>
+			   </tr>
+			  <tr>
+				<td style="margin-left:20px; padding-left:10px;" width="25%" class="label">Obat yang dikonsumsi saat ini / dibawa saat ini :</td>
+					<td>
+					<input type="text" name="obat_konsumsi" value="{OBAT_KONSUMSI}"style="width:350px; border:none; border-bottom:1px solid black;margin-top:5px">
+				 </td>
+			   </tr>
+			    <tr>
+				<td style="margin-left:20px; padding-left:10px;" width="25%" class="label">Psikologi : </td>
+					<td>
+					<input type="checkbox" name="is_tenang" value="t" {CHK_PSIKOLOG_1}>Tenang &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+					<input type="checkbox" name="is_cemas" value="t" {CHK_PSIKOLOG_2}>Cemas &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+					<input type="checkbox" name="is_marah" value="t" {CHK_PSIKOLOG_3}>Marah &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+					<input type="checkbox" name="is_takut" value="t" {CHK_PSIKOLOG_4}>Takut &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+					<input type="checkbox" name="is_sedih" value="t" {CHK_PSIKOLOG_5}>Sedih &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+					<input type="checkbox" name="is_kbd" value="t" {CHK_PSIKOLOG_6}>Kecenderungan Bunuh Diri &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+				 </td>
+			   </tr>
+			   <tr>
+				<td style="margin-left:20px; padding-left:10px;" colspan="2" class="group tits">
+					Sosial Ekonomi
+				 </td>
+			   </tr>
+			    <tr>
+				<td style="margin-left:20px; padding-left:10px;" width="25%" class="label">Status Pernikahan :</td>
+				<td>
+					<input type="radio" name="status_pernikahan" value="m" {CHK_SP_1}>Menikah &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+					<input type="radio" name="status_pernikahan" value="b" {CHK_SP_2}>Belum Menikah &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+					<input type="radio" name="status_pernikahan" value="c" {CHK_SP_3}>Cerai &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+				 </td>
+			   </tr>
+			    <tr>
+				<td style="margin-left:20px; padding-left:10px;" width="25%" class="label">Hubungan pasien dengan anggota keluarga  :</td>
+				<td>
+					<input type="radio" name="hubungan_keluarga" value="b" {CHK_HP_1}>Baik &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+					<input type="radio" name="hubungan_keluarga" value="t"{CHK_HP_2}>Tidak Baik &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+				 </td>
+			   </tr>
+			    <tr>
+				<td style="margin-left:20px; padding-left:10px;" width="25%" class="label">Tempat Tinggal :</td>
+				<td>
+					<input type="radio" name="tempat_tinggal" value="s" {CHK_TT_1}>Rumah Sendiri &nbsp;&nbsp;
+					<input type="radio" name="tempat_tinggal" value="k" {CHK_TT_2}>Rumah Keluarga &nbsp;&nbsp;&nbsp;&nbsp;
+					<input type="radio" name="tempat_tinggal" value="l" {CHK_TT_3}>Lainnya, &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+					<input type="text" name="ket_tempattinggal" value = "{keterangan tinggal}" style="width:420px; border:none; border-bottom:1px solid black;">
+				 </td>
+			   </tr>
+			   <tr>
+				<td style="margin-left:20px; padding-left:10px;" width="25%" class="label">Pekerjaan :</td>
+				<td>
+					<input type="text" name="pekerjaan" value = "{pekerjaan}" style="width:280px; border:none; border-bottom:1px solid black;margin-top:5px">
+				</td>
+			  </tr>
+			  <tr>
+				<td style="margin-left:20px; padding-left:10px;" width="25%" class="label">Hasil Pemeriksaan Penunjang  yang sudah ada :</td>
+				<td>
+					<br> <textarea name="hasil_pemeriksaan" cols="58" wrap="physical" id="hasil_pemeriksaan" class="soap" style="width: 100%; height: 100px;">{hasil pemeriksaan}
+                    </textarea>
+				 </td>
+			   </tr>
+			   <tr>
+                	<td class="group tits">Catatan Khusus Pediatrik</td>
+                	<td class="group tits"></td>
+                </tr>
+				 <tr>
+				<td style="margin-left:20px; padding-left:10px;" colspan="2">
+					Anak ke <input type="text" name="anak_ke" value = "{anak ke}" style="width:50px; border:none; border-bottom:1px solid black;"> dari <input type="text" name="jumlah_anak" value = "{jumlah anak}" style="width:50px; border:none; border-bottom:1px solid black;"> anak
+				 </td>
+			   </tr>
+			   <tr>
+				<td style="margin-left:20px; padding-left:10px;" colspan="2">
+					Lahir di<input type="text" name="tempat_lahir" value = "{tempat lahir}" style="width:150px; border:none; border-bottom:1px solid black;"> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+					Ditolong oleh <input type="text" name="ditolong_oleh" value = "{ditolong}" style="width:100px; border:none; border-bottom:1px solid black;"> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+					BB<input type="text" name="berat_badan" value = "{bb}" style="width:30px; border:none; border-bottom:1px solid black;">kg &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+					TB<input type="text" name="tinggi_badan" value = "{tb}" style="width:30px; border:none; border-bottom:1px solid black;">cm
+				 </td>
+			   </tr>
+			    <tr>
+				<td style="margin-left:20px; padding-left:10px;" colspan="2">
+					Periksa pos natal di<input type="text" name="pos_natal" value = "{pos natal}" style="width:91px; border:none; border-bottom:1px solid black;"> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+					Vaksinasi <input type="text" name="vaksinasi" value = "{vaksinasi}" style="width:116px; border:none; border-bottom:1px solid black;"> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+					Lainnya<input type="text" name="lainnya" value = "{lainnya}" style="width:100px; border:none; border-bottom:1px solid black;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+				 </td>
+			   </tr>
+			   <tr>
+                	<td class="group tits" colspan="2">Catatan Khusus Kebidanan :&nbsp;&nbsp;&nbsp;&nbsp; G <input type="text" name ="g" value="{g}" width="25px">&nbsp;&nbsp;&nbsp;&nbsp; P <input type="text" name ="p" value="{p}" width="25px"> &nbsp;&nbsp;&nbsp;&nbsp; A <input type="text" name ="a" value="{a}" width="25px"> &nbsp;&nbsp;&nbsp;&nbsp; 
+					HPHT : <input type="text" name="hpht" id="hpht" value = "{hpht}" style="width:100px; " readonly="readonly" onchange="apa(this.value);">  <img width="16"  align="top" onclick="return showCalendar('hpht', 'dd-mm-y')" src="images/date_picker.gif"/>
+					HPL : <input type="text" name="hpl" id="hpl" value = "{hpl}" style="width:100px; " readonly="readonly"/>
+					Kontrol ANC : <input type="text" name="kontrol_anc" value = "{kontrol anc}" style="width:100px; ">
+					</td>
+                </tr>
+				<tr>
+					<td style="margin-left:20px; padding-left:10px;" colspan="2">
+					 <table width="100%" style="border: 2px solid #99BBE8; font-size:10px" id="table_anak">
+						<thead>
+							<tr>
+								<th>No</th>
+								<th>Keadaan Kehamilan / Persalinan</th>
+								<th width="40%"> Lahir Hidup / Meninggal</th>
+								<th width="5%">Umur</th>
+								<th width="10%">Penolong Persalinan</th>
+							</tr>
+						</thead>
+						<tbody>
+						 <!-- BEGIN DYNAMIC BLOCK: anak -->
+							<tr>
+								 <td align="center" id="no_obat">{VANAK_NO}<input type="text" name="add_anak[]" value="" hidden></td>
+								<td width="200px"><input type="text" name="keadaan[]" value="{VKEADAAN}" style="width:100%; font-size:11px;border-color:#ccc; margin-top:10px"></td>
+								<td width="300px"><input type="text" name="status[]" value="{VSTATUS}" style="width:100%; font-size:11px;border-color:#ccc; margin-top:10px"></td>
+								<td width="100px"><input type="text" name="umur[]" value="{VUMUR}" style="width:100px; font-size:11px;border-color:#ccc; margin-top:10px"></td>
+								<td width="200px"><input type="text" name="penolong_persalinan[]" value="{VPENOLONG}" style="width:200px;font-size:11px; border-color:#ccc; margin-top:10px"></td>
+							</tr>
+						  <!-- END DYNAMIC BLOCK: anak -->
+						</table>
+						 <input type="button" value="Tambah Baris" onclick="add_row_anak();">
+					</td>
+				</tr>
+				<tr>
+					<td style="margin-left:20px; padding-left:10px;" width="25%" class="label">Keadaan umum :</td>
+					<td>
+					<input type="radio" name="keadaan_umum" value="b" {CHK_KU_1}> Baik &nbsp;&nbsp;&nbsp;&nbsp;
+					<input type="radio" name="keadaan_umum" value="l" {CHK_KU_2}> Lemah &nbsp;&nbsp;&nbsp;&nbsp;
+					<input type="radio" name="keadaan_umum" value="k" {CHK_KU_3}> Kesakitan &nbsp;&nbsp;&nbsp;&nbsp;
+					<input type="radio" name="keadaan_umum" value="p" {CHK_KU_4}> Pucat &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+					Lainnya <input type="text" name="ket_keadaanumum" value="{ket keadaanumum}" style="width:360px; border:none; border-bottom:1px solid black">
+					</td>
+				</tr>
+				<tr>
+					<td style="margin-left:20px; padding-left:10px;" width="25%" class="label">Pemeriksaan Fisik :</td>
+					<td>
+						 <textarea name="pemeriksaan_fisik" cols="58" wrap="physical" id="pemeriksaan_fisik" class="soap" style="width: 100%; height: 100px;"> {pemeriksaan fisik}</textarea>
+					</td>
+				</tr>
+				</tr>
+				<td style="margin-left:20px; padding-left:10px;" width="25%" class="label">Informasi Tambahan :  </td>
+				<td>
+					<input type="text" name="informasi_tambahan" value="{info tambahan}" style="width:340px; border:none; border-bottom:1px solid black;margin-top:5px">
+				</tr>
+				<tr>
+					<td style="margin-left:20px; padding-left:10px;" width="25%" class="label">Diagnosa kerja / banding :  </td>
+				<td>
+					<input type="text" name="diagnosa_kerja" value="{diagnosa kerja}" style="width:340px; border:none; border-bottom:1px solid black;margin-top:5px">
+				</tr>
+				<tr>
+					<td style="margin-left:20px; padding-left:10px;" > Daftar Masalah Medis
+					<td style="margin-left:20px; padding-left:10px;" > Intervensi Awal / Terapi
+				</tr>
+				<tr>
+					<td style="margin-left:20px; padding-left:10px;" > <textarea name="masalah_medis" cols="58" wrap="physical" id="masalah_medis" class="soap" style="width: 100%; height: 100px;">{masalah medis}
+                    </textarea>
+					<td style="margin-left:20px; padding-left:10px;" > <textarea name="intervensi_awal" cols="58" wrap="physical" id="intervensi_awal" class="soap" style="width: 35%; height: 100px;">{intervensi awal}
+                    </textarea>
+				</tr>
+				 <tr>
+                	<td class="group tits">Edukasi Pasien</td>
+                	<td class="group tits"></td>
+                </tr>
+				 <tr>
+				<td style="margin-left:20px; padding-left:10px;" colspan="2">
+					Edukasi awal tentang diagnosa, rencana & tujuan terapi / tindakan, diberikan kepada : <br>
+				 </td>
+			   </tr>
+			   <tr>
+				<td style="margin-left:20px; padding-left:10px;" colspan="2">
+					
+					<input type="radio" name="edu_diberikan" value="p" {CHK_PAS_1} id='check_cara' class="edukasinya" onclick="edukasinya();">Pasien
+					<input type="radio" name="edu_diberikan" value="k"{CHK_KEL_2} id='check_cara' class="edukasinya" onclick="edukasinya();">Keluarga : Nama <input type="text" name="edu_nama" value = "{nama_edu}" style="width:150px; border:none; border-bottom:1px solid black;" id='check_cara' class="edukasinya">&nbsp;&nbsp;&nbsp; Hubungan dengan Pasien <input type="text" name="edu_hubungan" value = "{hubungan_edu}" style="width:50px; border:none; border-bottom:1px solid black;" id='check_cara' class="edukasinya"> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; (ttd  <input type="text" name="edu_ttd" value = "{ttd_edu}" style="width:150px; border:none; border-bottom:1px solid black;text-align:center;">)
+				 </td>
+			   </tr>
+			    <tr>
+				<td style="margin-left:20px; padding-left:10px;" colspan="2">
+					<input type="checkbox" name="is_edu" value="t" {CHK_EDU} id='check_cara' class="edukasinya2" onclick="edukasinya2();">Tidak dapat diberikan edukasi karena <input type="text" name="alasan_edu" value = "{edu_alasan}" style="width:200px; border:none; border-bottom:1px solid black;" id='check_cara' class="edukasinya2">
+				 </td>
+			   </tr>
+				<tr>
+					<td></td>
+					<td style="margin-left:20px; padding-left:10px;" > 
+					&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Semarang, {DATENOW} &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+					Jam {HOUR} WIB<br>
+					&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;DPJP &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Perawat<br><br><br><br><br><br>
+					({LSTDOKTER})&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+					({LSTPERAWAT})
+					</td>
+				</tr>
+            </tbody>
+        </table>
+    </div>
+    <input type="submit"  id="btn_submit" name="btn_submit" value="Simpan" style="margin-left:20px">
+	 <input type="button" name="print" value="Print" onclick="popFullScreen('?mod=rajal_pengkajian_print&cmd=perawat_pengkajian&page=perawat_pengkajian&regpid={VREGPID}&pid={VPID}&tipe=1&print=t');return false;" style="display: {diplay_print}" />
+</form>
+<!-- END rajal_pengkajian_pasien.html>>>>>>>>

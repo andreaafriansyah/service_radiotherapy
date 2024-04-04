@@ -1,0 +1,173 @@
+<!-- start report_ar_tanda_terima.html -->
+<script language="javascript">
+
+function print_and_close()
+{
+	/*document.getElementById('pengirim').style.border = 0;
+	document.getElementById('penerima').style.border = 0;
+	document.getElementById('d').style.border = 0;
+	document.getElementById('m').style.border = 0;
+	document.getElementById('y').style.border = 0;
+	document.getElementById('h').style.border = 0;
+	document.getElementById('i').style.border = 0;
+	document.getElementById('tgl').style.border = 0;
+	document.getElementById('jam').style.border = 0;
+	document.getElementById('lain').style.border = 0;
+	document.getElementById('lain').style.overflow = 'hidden';
+	document.getElementById('tombol').style.visibility='hidden';
+	document.getElementById('tombol2').style..visibility='hidden';*/
+	
+	window.print();
+		
+	window.close();
+	
+}
+</script>
+<div class="print">
+<table width="75%">
+  <tr>
+    <td class="hinfo"><!--<img src="{VLOGO}">!-->
+            <div class="hinfo">
+                <h1>{VCOMPANY}</h1>
+                <span>{VADDRESS}</span>
+                <span>Phone/Fax : {COMPANY_PHONE} / {COMPANY_FAX}</span>
+                <span>{VCITY} - {VPROV}</span>
+            </div>
+     </td>
+  </tr>
+</table>
+<br />
+
+<table  width="75%"  align="center"  cellspacing="0"   >
+  <tr>
+  <td align="center" colspan="2"><strong>TANDA TERIMA</strong></td>
+  </tr>
+  <tr>
+    <td width="50%"><table width="90%"  cellspacing="0"   >
+        <tr>
+          <td width="15%">Nomor </td>
+          <td>: {NOK}</td>
+        </tr>
+      </table></td>
+    <td align="center">URAIAN</td>
+  </tr>
+  
+  <tr>
+    <td><table width="90%"  cellspacing="0"   >
+        <tr>
+          <td width="15%">Kepada </td>
+          <td >: {KPD}</td>
+        </tr>
+				<tr>
+          <td width="15%">Bagian </td>
+          <td >: {BAGIAN}</td>
+        </tr>
+				<tr>
+          <td width="15%">Perusahaan </td>
+          <td >: {PERUSAHAAN}</td>
+        </tr>
+      </table></td>
+    <td rowspan="4"><table width="80%"  cellspacing="0"  >
+        <tr>
+          <td width="25%"><nobr>No. Invoice : </td>
+          <td > <textarea name="no_invoice" style="width:80%;" rows="10"  id="no_invoice" >{NI}</textarea> </td>
+        </tr>
+        <tr>
+          <td width="25%">Pasien</td>
+          <td>: Terlampir </td>
+        </tr>
+      </table></td>
+  </tr>
+
+  <tr>
+    <td ><table width="90%"  cellspacing="0"   >
+        <tr>
+          <td "width="10%">Alamat  </td>
+          <td><textarea name="alamat" style="width:90%;" rows="2"  id="alamat">{ALM}</textarea></td>
+        </tr>
+      </table></td>
+    <!--
+     <td rowspan="3"><table width="90%"  cellspacing="0"   >
+        <tr>
+          <td width="15%">Pasien </td>
+          <td>: Terlampir </td>
+        </tr>
+      </table></td> -->
+  </tr>
+  
+  
+  <tr>
+    <td><table width="90%"  cellspacing="0"   >
+        <tr>
+          <td width="15%">Perihal</td>
+          <td>: {HAL}</td>
+        </tr>
+      </table></td>
+      
+     
+  
+  </tr>
+  
+  <tr>
+    <td><table width="90%"  cellspacing="0"   >
+        <tr>
+          <td width="15%">Nominal </td>
+          <td>: {NML} </td>
+        </tr>
+      </table></td>
+      
+      
+    
+  </tr>
+  
+  <tr>
+    <td align="center">PENGIRIM</td>
+    <td align="center">PENERIMA</td>
+  </tr>
+  
+  <tr>
+    <td><p>Dengan ini pengirim menyatakan telah mengirimkan berkas seperti yang tertera di halaman pengantar berkas ini.<br />
+        </p>
+      <p><br />
+      </p>
+      <p><br />
+        <br />
+        
+    <input name="pengirim" type="text"  id="pengirim" size="30" />
+    Nama jelas &amp; TTD <br /><br />
+    Tanggal : {VNOW}</p><br /></td>
+    <td><div align="left">Berkas ini telah diterima dalam keadaan baik dan benar.<br />
+        <br />
+        <br />
+        <br />
+        <br />
+        
+
+    <input name="penerima" type="text"  id="penerima" size="30" />
+    Nama jelas &amp; TTD <br /><br />
+    Tanggal :<br /><br />
+	    </div></td>
+	    
+  </tr>
+
+  <tr>
+    <td colspan="2">Comment : Komplain hanya kami terima dalam waktu 3 x 24 jam setelah penerimaan berkas.<br />
+      Hubungi : telp. 022-6630583 ext. 515 (jam 08.00 s.d. 14.00 WIB) setiap hari kerja </td>
+  </tr>
+  
+ 
+
+</table>
+
+<br />
+<div id="button" align="center">
+  <input name="tombol" type="button"  id="tombol" onClick="document.getElementById('alamat').style.overflow = 'hidden';document.getElementById('alamat').style.border = 0;document.getElementById('tombol').style.visibility='hidden';document.getElementById('tombol2').style.visibility='hidden';print_and_close();" value="Print" />
+<input type="button" name="button" value="Close"  id="tombol2" onClick="window.close();" />
+</div> 
+<!--
+</div>
+<div style="display:{DISPLAY}; border: 1px dashed #fff; padding: 5px; margin: 5px; text-align: left; background: #FAF5FA;">
+<input type="button" name="" OnCLick="window.location.replace('?mod=print_invoice_company_bill&cmd=print_invoice_tanda_terima&inv_num={INV_NUM}&is_excel=1');window.print;" value="Print Tanda Terima"  style="border-width: 3px; border-style: double;">
+<!-- input type="button" name="" OnCLick="window.print();" value="Print Invoice"  style="border-width: 3px; border-style: double;"  !-->
+</div>
+<!-- end report_ar_tanda_terima.html -->

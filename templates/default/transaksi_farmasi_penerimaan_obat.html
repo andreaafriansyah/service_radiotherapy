@@ -1,0 +1,150 @@
+<!-- start transaksi_farmasi_penerimaan_obat.html -->
+<!-- BEGIN DYNAMIC BLOCK: search -->
+<script src="images/calendar2.js" type='text/javascript'></script>
+<script src="images/calendar2-en.js" type='text/javascript'></script>
+<script src="images/calendar2-start.js" type='text/javascript'></script>
+<form action="" method="get" id="frm" name="frm">
+	<input type="hidden" name="mod" value="{mod}">
+	<input type="hidden" name="cmd" value="{cmd}">
+	<input type="hidden" name="xls" value="">
+	<table>
+	<tr>
+		<td width='20%'>
+			{tanggal}
+		</td>
+		<td nowrap>
+			<input type='text' name="tgl1" id="tgl1" size='11' maxlength='10' value="{tgl1}"><img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl1', 'dd-mm-y')"> - <input type='text' name="tgl2" id="tgl2" size='11' maxlength='10' value="{tgl2}"><img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl2', 'dd-mm-y')"> &nbsp;&nbsp;&nbsp;
+		</td>
+		<td class="grayed" nowrap>
+			Receipt Type
+		</td>
+		<td>
+			<select name='rtype'>
+				{option}
+			</select>
+		</td>
+	</tr>
+	<tr>
+		<td>
+			P.B.F
+		</td>
+		<td>
+			<input type='text' name='pbf' value="{pbf}">
+		</td>
+		<td>
+			{barang}
+		</td>
+		<td>
+			<input type='text' name='brg' value="{brg}">
+		</td>
+	</tr>
+	<tr>
+		<td nowrap>
+			Receipt No.
+		</td>
+		<td>
+			<input type='text' name="code" value="{code}">
+		</td>
+		<td class="grayed">
+			PO No.
+		</td>
+		<td>
+			<input type='text' name='po' value="{po}">
+		</td>
+	</tr>
+	<tr>
+		<td colspan='4' align='center'>
+			<input type='submit' name="search" value=" search "> &nbsp; <input type='button' value=" &nbsp; x l s &nbsp; " onclick="frm.xls.value='yes';frm.submit();"> &nbsp; <input type='button' value=" &nbsp; n e w &nbsp; " onclick="frm.cmd.value='tambah_penerimaan';frm.submit();">
+		</td>
+	</tr>
+	</table>
+</form>
+<script>window.parent.MWJ_findObj('curmod').innerHTML = '{TITLE}';</script>
+<!-- END DYNAMIC BLOCK: search -->
+<div class="tableTitle">Penerimaan Obat / Alat Kesehatan</div>
+<div class="listing">
+	<table width="100%">
+	<thead>
+	<th>
+		Date
+	</th>
+	<th align='left'>
+		Receipt No.
+	</th>
+	<th align='left'>
+		 Faktur
+	</th>
+	<th align='left'>
+		 Tanggal Faktur
+	</th>
+	<th align='left'>
+		 P.O No.
+	</th>
+	<th align='left'>
+		 Item
+	</th>
+	<th align='left'>
+		 QTY
+	</th>
+	<th align='left'>
+		 PBF
+	</th>
+	<th align='left'>
+		 @ Price
+	</th>
+	<th align='left'>
+		Note
+	</th>
+	<th align='left'>
+		 BY
+	</th>
+	<th align='left'>
+		&nbsp;
+	</th>
+	</thead>
+	<tbody>
+	<!-- BEGIN DYNAMIC BLOCK: row -->
+	<tr>
+		<td>
+			{tgl}
+		</td>
+		<td>
+			{kode}
+		</td>
+		<td>
+			{faktur}
+		</td>
+		<td>
+			{tglfaktur}
+		</td>
+		<td>
+			{po}
+		</td>
+		<td>
+			{item}
+		</td>
+		<td>
+			{qty}
+		</td>
+		<td>
+			{pbf}
+		</td>
+		<td align='right'>
+			{hrgsat}
+		</td>
+		<td>
+			{descr}
+		</td>
+		<td>
+			{by}
+		</td>
+		<td>
+			{opt}
+		</td>
+	</tr>
+	<!-- END DYNAMIC BLOCK: row -->
+	</tbody>
+	</table>
+	 <div class="tableFoot">{PREVNEXT}</div>
+</div>
+<!-- end transaksi_farmasi_penerimaan_obat.html -->

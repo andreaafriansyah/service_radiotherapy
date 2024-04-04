@@ -1,0 +1,64 @@
+<!-- START: list_mom_child.html -->
+
+<script type="text/javascript">
+	function addData (pid_ibu, regpid_ibu, pid_bayi, regpid_bayi) {
+		window.location.replace('?mod=mom_child&cmd=add_mom_child&pid_ibu='+pid_ibu+'&regpid_ibu='+regpid_ibu+'&pid_bayi='+pid_bayi+'&regpid_bayi='+regpid_bayi+'&{SID}');
+	}
+</script>
+
+<div class="general-container">
+	<form name="frm" id="frm" class="forms" method="POST" action="?mod=mom_child&cmd=list_mom_child&regpid={VREGPID}&pid={VPID}&{SID}" class="centered" style="width: 100%;">
+	<header>{TITLE}</header>
+	<div class="padding-10 form-bg">
+		<fieldset class="hlf">
+            <div>
+                <label>{NORM}</label>
+                <input type="text" name="norm" id="norm" value="{VNORM}" style="width: 100%;" />
+            </div>
+        </fieldset>
+        <fieldset class="hlf">
+            <div>
+                <label>{NAMA}</label>
+                <input type="text" name="nama_pasien" id="nama_pasien" value="{VNAMA}" style="width: 100%;" />
+            </div>
+        </fieldset>
+	</div>
+	<footer>
+		<input type="submit" name="lihat" id="lihat" class="btn btn-primary" value="{LIHAT}" />
+		<input type="button" name="tutup" id="tutup" class="btn btn-default" value="{TUTUP}" onclick="window.close();" />	
+	</footer>
+	</form>
+	<div class="listing">
+		<table width="100%" class="typ1 strp">
+			<thead>
+				<tr>
+					<th width="5%">No</th>
+					<th width="5%">{NORM}</th>
+					<th width="10%">{NAMA}</th>
+					<th width="5%">{NOREG}</th>
+					<th width="5%">{REGDATE}</th>
+					<th width="10%">{DOK}</th>
+					<th width="5%">{CLASS}</th>
+					<th width="5%">{ROOM}</th>
+					<th width="5%">&nbsp;</th>
+				</tr>
+			</thead>
+			<tbody>
+				<!-- BEGIN DYNAMIC BLOCK: row -->
+				<tr>
+					<td align="center">{VNO}</td>
+					<td align="center">{VNO_RM}</td>
+					<td>{VNAMA_PASIEN}</td>
+					<td align="center">{VNOREG}</td>
+					<td align="center">{VREGDATE}</td>
+					<td>{VDOK}</td>
+					<td align="center">{VCLASS}</td>
+					<td align="center">{VROOM}</td>
+					<td align="center"><input type="button" name="pilih" id="pilih" class="btn btn-default" value="{PILIH}" onclick="addData('{VPID_IBU}', '{VREGPID_IBU}', '{VPID}', '{VREGPID}');" /></td>
+				</tr>
+				<!-- END DYNAMIC BLOCK: row -->
+			</tbody>
+		</table>
+	</div>
+</div>
+<!-- END: list_mom_child.html --> 

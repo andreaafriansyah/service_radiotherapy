@@ -1,0 +1,341 @@
+<!-- START patient_create_appointment.html -->
+
+<style>
+	#appointment-action.smart-form footer .btn {
+		width: inherit !important;
+		float: right !important;
+	}
+	.required-label {
+		color: red !important;
+		font-weight: bold !important;
+	}
+	.required-label::after {
+		content: ' *';
+	}
+</style>
+
+<div class="row">
+	<div class="col col-md-12 smart-form form-container">
+		<header class="form-header mp3" style="border-bottom: 1px solid #ddd !important;">
+			Perjanjian Rawat Jalan
+		</header>
+
+		<div id="tab_content" class="tab-content">
+			<div class="in row" id="AddAppointment">
+				<div class="col col-xs-6 smart-form">
+					<div class="row padding-10" id="appointmentForm">
+
+						<div class="col col-4">
+							<label for="tgl" class="font-xs txt-color-blueLight required-label">{{Tanggal Perjanjian}}</label>
+							<label class="input">
+								<i class="icon-append fa fa-calendar"></i>
+								<input type="text" name="tgl" id="tgl" value="{VTGL}" class="datepicker input-sm" data-dateformat="dd-mm-yy" placeholder="{{Tanggal Perjanjian}}" />
+							</label>
+						</div>
+
+						<div class="col col-xs-3">
+							<label class="font-xs txt-color-blueLight"></label>
+							<label class="input">
+								<a id="SelectJadwal" class="btn btn-default btn-sm">
+									<i class="fa fa-edit"></i>
+									{{Pilih Jadwal}}
+								</a>
+							</label>
+						</div>
+
+						<div class="col col-xs-5">
+							<label class="font-xs txt-color-blueLight"></label>
+							<label class="input" {DISP_BPJS}>
+								<a id="RencanaKontrolBPJS" class="btn btn-default btn-sm">
+									<i class="fa fa-edit"></i>
+									{{Rencana Kontrol BPJS}}
+								</a>
+							</label>
+						</div>
+
+						<div class="col col-xs-12">
+							<label for="did" class="font-xs txt-color-blueLight required-label">{{Poliklinik}}</label>
+							<input type="hidden" name="did" id="did">
+							<label class="select">
+								{CB_DEPT}
+								<i></i>
+							</label>
+						</div>
+						<div class="col col-xs-12">
+							<label for="doctor_id" class="font-xs txt-color-blueLight required-label">{{Dokter Pemeriksa}}</label>
+							<input type="hidden" name="doctor_id" id="doctor_id">
+							<label class="select">
+								{CB_DOC}
+								<i></i>
+							</label>
+						</div>
+						<div class="col col-xs-4">
+							<label for="dsid" class="font-xs txt-color-blueLight">{{Waktu Praktek}}</label>
+							<input type="hidden" name="dsid" id="dsid">
+							<label class="input" id="dsid-label">
+								<span id="dsid-label">N/A</span>
+							</label>
+						</div>
+						<div class="col col-xs-4">
+							<label for="nourut" class="font-xs txt-color-blueLight">{{Antrian}}</label>
+							<input type="hidden" name="nourut" id="nourut">
+							<label class="input">
+								<span id="nourut-label">-</span>
+							</label>
+						</div>
+						<div class="col col-xs-4">
+							<label for="h" class="font-xs txt-color-blueLight">{{Jam Masuk Pasien}}</label>
+							<input type="hidden" name="h" id="h">
+							<input type="hidden" name="i" id="i">
+							<label class="input">
+								<span id="jamToPrint-label">-</span>
+							</label>
+						</div>
+						<div class="col col-xs-12" id="doc_cad-container" hidden>
+							<label for="doc_cad" class="font-xs txt-color-blueLight">{{Dokter Pengganti}}</label>
+							<label class="select">
+								<select name="doc_cad" id="doc_cad">
+									<option value=""></option>
+								</select>
+								<i></i>
+							</label>
+						</div>
+						<div class="col col-xs-12">
+							<label for="notes" class="font-xs txt-color-blueLight">{{Catatan}}</label>
+							<label class="textarea">
+								<textarea name="notes" id="notes"></textarea>
+							</label>
+						</div>
+
+					</div>
+				</div>
+				<div class="col col-xs-6 smart-form" style="max-height: 270px; overflow-y: auto;">
+					<label class="table padding-10 col col-xs-12">
+						<table class="table table-hover" id="tbl-vital">
+							<thead>
+								<tr>
+									<th width="20%">{{Tanggal}}</th>
+									<th width="70%">{{Poliklinik}}</th>
+									<th width="10%"></th>
+								</tr>
+							</thead>
+							<tbody>
+								<!-- BEGIN DYNAMIC BLOCK: row -->
+								<tr>
+									<td align="center">{TGL}</td>
+									<td>{DID}</td>
+									<td align="center">
+										<button 
+											class="btn btn-primary padding-5" 
+											id="SelectData"
+											onclick="select_data('{VTXT}', '{VDATA}')"
+										>
+											{{Pilih}}
+										</button>
+										</td>
+								</tr>
+								<!-- END DYNAMIC BLOCK: row -->
+							</tbody>
+						</table>
+					</label>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<div class="col col-lg-12 col-xs-12 smart-form" id="appointment-action">
+		<footer>
+			<button class="btn btn-primary font-xs" id="buttonSubmit"> {{Simpan}} </button>
+			<button class="btn btn-default font-xs" id="buttonCancel"> {{Tutup}} </button>
+		</footer>
+	</div>
+
+</div>
+
+<template id="tplModalLoading"></template>
+
+<script language="javascript">
+	$.fn.serializeObject = function()
+	{
+		 var o = {};
+		 var a = this.serializeArray();
+		 $.each(a, function() {
+			 if (o[this.name]) {
+				 if (!o[this.name].push) {
+					 o[this.name] = [o[this.name]];
+				 }
+				 o[this.name].push(this.value || '');
+			 } else {
+				 o[this.name] = this.value || '';
+			 }
+		 });
+		 return o;
+	};
+
+	$(document).ready(function () {
+		$('#did-label, #doctor_id-label').css('pointer-events', 'none');
+
+		$('#SelectJadwal').off('click').on('click', function () {
+			let d = new Date();
+
+			popFullScreen(`index.php?mod=lihat_jadwal_dokter&pid={PID}&regpid={REGPID}&numday=${d.getDay()}&currYear=${d.getFullYear()}&currMonth=${d.getMonth()+1}&currDay=${d.getDate()}&from=janji&bill_stat=0&mode=pascaranap&{SID}`);
+		});
+
+		$('#buttonCancel').off('click').on('click', function () {
+			closeModal();
+		});
+
+		$('#buttonSubmit').off('click').on('click', submitHandler);
+
+		$('#RencanaKontrolBPJS').off('click').on('click', rencanaKontrolBPJS);
+	});
+
+	function rencanaKontrolBPJS() {
+		NewWindow("index.php?mod=vclaim_spri_nh&cmd=rencana_kontrol_add&jns_kontrol_cari=2&sep_cari={SEP}&{SID}", "tambah rencana kontrol", 850, 500, 'yes');
+		return false;
+	}
+
+	function submitHandler() {
+		let thisBtn = $(this);
+		let blocked = false;
+		$('.required-label').each(function () {
+			let name = $(this).attr('for');
+			let label = $(this).html();
+			if ($(`[name="${name}"]`).val() == '') {
+				$.bigBox({
+					title : label + " tidak boleh kosong!",
+					content: 'Silahkan pilih jadwal untuk mengisi data ' + label,
+					color : "#C46A69",
+					icon : "fa fa-warning shake animated",
+					timeout: 3000,
+				});
+				blocked = true;
+				return false;
+			}
+		});
+		if (blocked) return false;
+
+		let formData = $('#appointmentForm').find('[name]:not([name*="label"])').serializeObject();
+		let dokter = $('#doctor_id-label option:selected').html();
+		let jam = $('#jamToPrint-label').html();
+		let value = `Perjanjian Rawat Jalan pada ${formData.tgl} ${jam} ke dokter ${dokter}`;
+		$.ajax({
+			url     : 'index.php',
+			data    : {
+				mod: 'patient_noheader',
+				cmd: 'patient_save_appointment', 
+				request_type: 'json', 
+				regpid: '{REGPID}', 
+				pid: '{PID}', 
+				...formData,
+			},
+			type    : 'GET', // typena bisana GET uy ga bisa POST
+			dataType: 'JSON',
+			success : function (res) {
+				$.bigBox({
+					title : 'Proses berhasil',
+					content : 'Data perjanjian berhasil disimpan',
+					color : "#65B065",
+					icon : "fa fa-check",
+					timeout: 3000,
+				});
+				let target = $('#intruksi_tindak_lanjut');
+				if (target.length > 0 && !target.val().includes(value)) target.val(value + "\n" + target.val());
+				closeModal();
+			},
+			error		: function (res) {
+				let { message } = JSON.parse(res.responseText);
+				$.bigBox({
+					title : 'Error',
+					content: message || 'Something wrong while retrieving data',
+					color : "#C46A69",
+					icon : "fa fa-warning shake animated",
+					timeout: 3000,
+				});
+			},
+		});
+	}
+
+	async function setJadwal(url) {
+    $('#buttonSubmit').attr('disabled', true);
+    let q = new URLSearchParams(url);
+
+    let dsid = q.get('dsid');
+    let d = q.get('d');
+    let m = q.get('m');
+    let y = q.get('y');
+    let checkDsid = await cekDsidValid(dsid, `${y}-${m}-${d}`);
+    console.log(checkDsid);
+    if (!checkDsid) return false;
+
+    let tgl = `${d}-${m}-${y}`;
+    $('#tgl').val(tgl);
+
+    let did = q.get('did');
+    $('#did').val(did);
+    $('#did-label').val(did);
+
+    let startToPrint = q.get('startToPrint');
+    let finishToPrint = q.get('finishToPrint');
+    $('#dsid').val(dsid);
+    $('#dsid-label').html(startToPrint+' - '+finishToPrint);
+
+    let doctor_id = q.get('doctor_id');
+    $('#doctor_id').val(doctor_id);
+    $('#doctor_id-label').val(doctor_id);
+
+    let nourut = q.get('nourut');
+    $('#nourut').val(nourut);
+    $('#nourut-label').html('{{No. Urut : }}'+nourut);
+
+    let jamToPrint = q.get('jamToPrint');
+    $('#h').val(q.get('h'));
+    $('#i').val(q.get('i'));
+    $('#jamToPrint-label').html(jamToPrint+' {{WIB}}');
+
+    $('#buttonSubmit').attr('disabled', false);
+	}
+
+	async function cekDsidValid(dsid, tgl) {
+    return await $.ajax({
+			url: '?mod=ajax_jadwal_dokter&cmd=cek_jadwal_valid',
+			data: { dsid, tgl },
+			success: function (res) {
+				if (res.valid) {
+					return true;
+				} else {
+					if (!res.list_dokter) {
+						alert('Gagal memilih jadwal karena dokter berhalangan hadir dan tidak ada dokter pengganti!');
+						$.bigBox({
+							title: 'Pilih jadwal gagal',
+							content : 'Gagal memilih jadwal karena dokter berhalangan hadir dan tidak ada dokter pengganti!',
+							color : "#C46A69",
+							icon : "fa fa-warning shake animated",
+							timeout: 3000,
+						});
+						return false;
+					}
+
+					res.list_dokter.forEach(function (dokter, i) {
+						$('#doc_cad').append(`<option value="${dokter.pid}">${dokter.nama}</option>`);
+					});
+					if (res.list_dokter.length === 1) {
+						$('#doc_cad option:first').attr('selected', true);
+					}
+					$('[for="doc_cad"]').addClass('required-label');
+					$('#doc_cad-container').show();
+					return true;
+				}
+			}
+    })
+	}
+
+	function select_data(txt, data_app)
+	{
+		// SetOrder(txt, data_app);	
+		let target = $('#intruksi_tindak_lanjut');
+		if (!target.val().includes(txt)) target.val(txt + "\n" + target.val());
+	}
+</script>
+
+<!-- END patient_create_appointment.html -->

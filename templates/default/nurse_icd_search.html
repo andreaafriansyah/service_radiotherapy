@@ -1,0 +1,129 @@
+<!-- start nurse_icd_search.html -->
+
+<script>
+<!-- tambahan dedy -->
+function print(x){
+
+	if($('#icd_only').is(":checked")){
+		var icd_only = 't';
+	}else{
+		var icd_only = '';
+	}
+
+	if($('#is_soap').is(":checked")){
+    var is_soap = 't';
+  }else{
+		var is_soap = '';
+	}
+
+	if($('#is_discharge').is(":checked")){
+    var is_discharge = 't';
+  }else{
+    var is_discharge = '';
+  }
+
+
+	if (x == 2) {
+    	$link  = 'print.php?mod=nurse_icd_search_result_print&tgl1='+search.tgl1.value+'&tgl2='+search.tgl2.value+'&pid='+search.pid.value+'&name_real='+search.name_real.value+'&did='+search.did.value+'&hcid='+search.hcid.value+'&is_inp='+search.is_inp.value+'&icd_only='+icd_only+'&is_soap='+is_soap+'&is_discharge='+is_discharge+'&print=1&{SID}';
+    	
+    	popFullScreen($link);
+    }else{
+        $link  = 'print.php?mod=nurse_icd_search_result_print&tgl1='+search.tgl1.value+'&tgl2='+search.tgl2.value+'&pid='+search.pid.value+'&name_real='+search.name_real.value+'&did='+search.did.value+'&hcid='+search.hcid.value+'&is_inp='+search.is_inp.value+'&icd_only='+icd_only+'&is_soap='+is_soap+'&is_discharge='+is_discharge+'&print=1&is_excel=t&{SID}';
+        
+        location.replace($link);
+    }
+}
+<!--end dedy-->
+function hal(valuex,roid)
+{   
+	
+   	window.location.replace('?mod=nurse_icd_search&{SID}');
+	//alert (obj);
+}
+</script>
+<style>
+  #date select { float: left; width: 55%; }
+  #date select:nth-child(2) { float: left; width: 20%; }
+  #date select:last-child { float: left; width: 25%; }
+</style>
+<div class="general-container">
+    <form name="search" method="get" action="?" class="forms">
+
+        <header>{TITLE}</header>
+        
+        <div class="padding-10 form-bg">
+            <fieldset class="thd">
+               <div>
+                    <label class="float-fix">{PERIODA} Tgl. Registrasi</label>
+                    <input type="text" name="tgl1" id="tgl1" size="20" maxlength="10" readonly="readonly" value="{tgl1}" class="float" style="width: 37%;"> 
+                    <span class="float fas fa-calendar append" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+                    <span class="float" style="width: 10%; text-align: center;">S/D</span>
+                    <input type="text" name="tgl2" id="tgl2" size="20" maxlength="10" readonly="readonly" value="{tgl2}" class="float" style="width: 37%;"> 
+                    <span class="float fas fa-calendar append" onclick="return showCalendar('tgl2', 'dd-mm-y')"></span>
+               </div>
+            </fieldset>
+            <fieldset class="thd">
+               <div>
+                    <label>{CARI_REGPID}</label>
+                    <input type="text" name="pid" value="{PID}">
+               </div>
+            </fieldset>
+            <fieldset class="thd">
+               <div>
+                    <label>Nama Pasien</label>
+                    <input type="text" name="name_real" value="{NAMEREAL}"  />
+               </div>
+            </fieldset>
+            <fieldset class="thd">
+               <div>
+                    <label>Tipe Kunjungan</label>
+                    {CBTYPE_KUN}
+               </div>
+            </fieldset>   
+            <fieldset class="thd">
+               <div>
+                    <label>Departemen</label>
+                    {VCOMBO_DEPT}
+               </div>
+            </fieldset>
+            <fieldset class="thd">
+               <div>
+                    <label>Kelas</label>
+                    {VCOMBO_KELAS}
+               </div>
+            </fieldset>
+            <fieldset class="thd">
+               <div>
+                    <label>&nbsp;</label>
+                    <span>
+                          <input name="is_soap" id="is_soap" type="checkbox" value="t" size="25" {CHECK_SOAP}/>Hanya Pasien Yang Belum Mempunya Data SOAP
+                    </span>
+               </div>
+            </fieldset>   
+            <fieldset class="thd">
+               <div>
+                    <label>&nbsp;</label>
+                    <span>
+                          <input name="icd_only" id="icd_only" type="checkbox" value="t" size="25" {CHECK}/> {CEK_ICD} 
+                    </span>
+               </div>
+            </fieldset>   
+            <fieldset class="thd">
+                <div>
+                    <label>&nbsp;</label>
+                    <span>
+                          <input name="is_discharge" id="is_discharge" type="checkbox" value="t" size="25" {CHECK_DISCHARGE}/>{IS_DISCHARGE}
+                    </span>
+               </div>
+            </fieldset>
+        </div>
+        <footer>
+            <input type=hidden name="mod" value="nurse_icd_search_result">
+            <input class="btn btn-default" type="button" name="button" value="EXCEL" onclick="print(1);"/>
+            <input class="btn btn-default" type="button" name="button" value="cetak" onclick="print(2);"/>
+            <input class="btn btn-primary" type="submit" name="Submit"  value="{FIND}">
+        </footer>
+
+    </form>
+</div>
+<!-- end nurse_icd_search.html -->

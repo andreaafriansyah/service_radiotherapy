@@ -1,0 +1,51 @@
+<!-- start payroll_listjobtitle.html -->
+<script language="JavaScript">
+function updateForm(){
+	var did = document.all.did.value;
+	document.location="?mod=payroll_jobtitle&cmd=list_jobtitle&did=" + did;
+}
+function addjobtitle(){
+	NewWindow("?mod=payroll_jobtitle_popup&cmd=add_jobtitle",'','300','220');
+}
+function editjobtitle(){
+	NewWindow("?mod=payroll_jobtitle_popup&cmd=edit_delete_jobtitle&dtid={DTID}&code={VCODE}&name={VDESCRIPTION}&dept_code={VDEPARTMENT}",'','500','400');
+}
+</script>
+<h1>Setup Job Tittle</h1>
+<div class="listing">
+<table width="100%">
+        <tr>
+          <th colspan="5" style="text-align:right">
+          {DEPARTEMENT} {DEPARTMENT_MENUITEM} <input type="button" name="Submit32" value="View" onClick="updateForm();"> <input type="submit" name="Submit2222" value="Add" onClick="addjobtitle();">
+          </th>
+        </tr>
+        <tr> 
+          <th width="15%">{CODE} 
+            </th>
+          <th width="32%">{DEPARTEMENT}</th>
+          <th width="48%">{DESCRIPTION}</th>
+          <th width="5%" nowrap>{BASE_SALLARY}</th>
+          <th width="5%"></th>
+        </tr>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <form name="form2" method="post" action="?mod=payroll_jobtitle&cmd=edit_delete_jobtitle&dtid={DTID}&code={VCODE}&name={VDESCRIPTION}&dept_code={VDEPARTMENT}">
+          <tr> 
+            <td>{VCODE}</td>
+            <td>{VDEPARTMENT}</td>
+            <td>{VDESCRIPTION}</td>
+            <td nowrap="nowrap" align="right">{VBASE_SALLARY}</td>
+            <td nowrap="nowrap"> <input type="button" name="Button2" value="Edit" onclick="NewWindow('?mod=payroll_jobtitle_popup&cmd=edit_delete_jobtitle&Submit=E&dtid={DTID}&code={VCODE}&name={VDESCRIPTION}&dept_code={VDEPARTMENT}','','300','220');"> 
+              <input type="button" name="Submit2" value="Delete" onClick="if(window.confirm('Delete Record {VCODE}?'))
+			{document.location='?mod=payroll_jobtitle&cmd=edit_delete_jobtitle&Submit=D&dtid={DTID}';}"> 
+            </td>
+          </tr>
+        </form>
+        <!-- END DYNAMIC BLOCK: row -->
+        <tfoot>
+        	<tr>
+            	<td colspan="5">{PREVNEXT}</td>
+            </tr>
+        </tfoot>
+      </table>
+</div>
+<!-- end payroll_listjobtitle.html -->

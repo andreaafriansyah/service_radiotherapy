@@ -1,0 +1,268 @@
+<!-- start hasil_konsul_gizi_print2.html -->
+<script language="JavaScript">
+function tombol_hide_menu(obj)
+{
+	var val_hide = document.getElementById('val_hide').value;
+	if(val_hide=='t')
+	{
+		obj.value="SHOW MENU MAKAN";
+		document.getElementById('hide_menu').style.display = "none";
+		document.getElementById('val_hide').value='f';
+	}
+	else
+	{
+		obj.value="HIDE MENU MAKAN";
+		document.getElementById('hide_menu').style.display = "";
+		document.getElementById('val_hide').value='t';
+	}
+	
+}
+</script>
+
+<div class="print_function" id="hide_print" style="display:show;"> 
+<input type="button" value = "Print" onClick="window.print();" >
+         
+        <input type="button" value = "{Tutup}" onClick="document.getElementById('hide_print').style.display = 'none';window.close();"  >
+		<input type="hidden" name="val_hide" id="val_hide" value="t">
+		<input type="button" name="menu_hide" value="HIDE MENU MAKAN" onclick="tombol_hide_menu(this);">
+</div>
+
+<div class="print">
+
+<h1>
+    <div>
+        Medical Record Number
+        <span>{NORM}</span>
+    </div>
+    Hasil Konsultasi Gizi Pasien
+    <span>Patient Consultations Diagnose</span>
+</h1>
+
+<table width="100%">
+    <tr>
+		<td>
+        <!-- B: Info Pasien -->
+      <table width="100%">
+            <tr>
+                <td class="label" colspan="4">{Nama Pasien}</td>
+            </tr>
+            <tr>
+                <td class="name" colspan="4">{Bagus Rinaldi}</td>
+            </tr>
+            <tr> 
+                <td class="label" width="20%">{No Registrasi} </td>
+                <td width="30%">{NOREG}</td>
+                <td class="label" width="20%">{Umur} </td>
+                <td width="30%">{USIA}</td>
+            </tr>
+            <tr> 
+                <td class="label">{Jenis Kelamin} </td>
+                <td>{SEX}</td>
+                <td class="label">{Tanggal} </td>
+                <td>{TGL}</td>
+            </tr>
+            <tr>
+                <td class="label">{Ruangan} </td>
+                <td>{R}</td>
+                <td class="label">{Penjamin}</td>
+                <td>{P} </td>
+            </tr>
+        </table>
+        <!-- E: Info Pasien -->
+        </td>
+	</tr>
+	<!--
+    <tr>
+	  <td>
+         //B: Diagnosa 
+        <table width="100%"  cellspacing="0">
+            <tr>
+              <td colspan="5" class="group label">{General_Info}</td>
+            </tr>
+            <tr>
+              <td width="20%" class="label child">{Tinggi_Badan}</td>
+                <td width="30%">{height_21}</td>
+                <td width="20%" class="label child">{Temperatur}</td>
+                <td width="30%">{temperature1}</td>
+            </tr>
+            <tr>
+              <td class="label child">{Berat_Badan}</td>
+                <td>{weight1}</td>
+              <td class="label child">{RR}</td>
+                <td>{rr1}</td>
+            </tr>
+            <tr>
+              <td class="label child">{BMI}</td>
+                <td>{bmi1}</td>
+              <td class="label child">{Alergi}</td>
+                <td>{alergi1}</td>
+            </tr>
+            <tr>
+              <td class="label child">{B/P}</td>
+                <td>{bp1}</td>
+              <td class="label child">{Obat_Alergi}</td>
+                <td>{obat_alergi1}</td>
+            </tr>
+            <tr>
+              <td class="label child">{PR/Min}</td>
+                <td>{pr1}</td>
+              <td class="label child">{Dokter Pengirim}</td>
+                <td>{FROM}</td>
+            </tr>
+        </table>        
+        //E: Diagnosa 
+      </td>
+	</tr>-->
+	<tr id="hide_menu" style="display:show;">
+		<td>
+			<table width="100%">
+				<tr> 
+				  <td rowspan="5" class="label"><br><br><br><br>{PAGI}</td>
+				  <td class="label child">{NASI_PAGI}</td>
+				  <td colspan="2">
+					{VNASI_PAGI}
+				  </td>
+				 </tr>
+				 <tr>
+				  <td class="label child">{TELUR_PAGI}</td>
+				  <td colspan="2">
+					{VTELUR_PAGI}
+				  </td>
+				 </tr>
+				 <tr>
+				  <td class="label child">{SAYURAN_PAGI}</td>
+				  <td colspan="2">
+				    {VSAYURAN_PAGI}
+				  </td>
+				</tr>
+				<tr>
+				  <td class="label child">{MINYAK_PAGI}</td>
+				  <td colspan="2">
+					{VMINYAK_PAGI}
+				  </td>
+				</tr>
+				<tr>
+				  <td class="label child">{GULA_PAGI}</td>
+				  <td colspan="2">
+						{VGULA_PAGI}
+				  </td>
+				</tr>
+				<tr>
+					<td colspan="2" class="label">{PUKUL10}</td>
+					<td>{VPUKUL10}</td>
+				</tr>
+				<tr> 
+				  <td rowspan="5" class="label"><br><br><br><br>{SIANG}</td>
+				  <td class="label child">{NASI_SIANG}</td>
+				  <td colspan="2">
+					{VNASI_SIANG}
+				  </td>
+				 </tr>
+				 <tr>
+				  <td class="label child">{TELUR_SIANG}</td>
+				  <td colspan="2">
+					{VTELUR_SIANG}
+				  </td>
+				 </tr>
+				 <tr>
+				  <td class="label child">{SAYURAN_SIANG}</td>
+				  <td colspan="2">
+					{VSAYURAN_SIANG}
+				  </td>
+				</tr>
+				<tr>
+				  <td class="label child">{PEPAYA_SIANG}</td>
+				  <td colspan="2">
+						{VPEPAYA_SIANG}
+				  </td>
+				</tr>
+				<tr>
+				  <td class="label child">{MINYAK_SIANG}</td>
+				  <td colspan="2">
+						{VMINYAK_SIANG}
+				  </td>
+				</tr>
+				<tr>
+					<td colspan="2" class="label">{PUKUL16}</td>
+					<td>{VPUKUL16}</td>
+				</tr>
+				<tr> 
+				  <td rowspan="5" class="label"><br><br><br><br>{MALAM}</td>
+				  <td class="label child">{NASI_MALAM}</td>
+				  <td colspan="2">
+					{VNASI_MALAM}
+				  </td>
+				 </tr>
+				 <tr>
+				  <td class="label child">{TELUR_MALAM}</td>
+				  <td colspan="2">
+					{VTELUR_MALAM}
+				  </td>
+				 </tr>
+				 <tr>
+				  <td class="label child">{SAYURAN_MALAM}</td>
+				  <td colspan="2">
+					{VSAYURAN_MALAM}
+				  </td>
+				</tr>
+				<tr>
+				  <td class="label child">{MINYAK_MALAM}</td>
+				  <td colspan="2">
+						{VMINYAK_MALAM}
+				  </td>
+				</tr>
+				<tr> 
+				  <td class="label child">{PISANG_MALAM}</td>
+				  <td colspan="2">
+						{VPISANG_MALAM}"
+				  </td>
+				</tr>
+			</table>
+		</td>
+	</tr>
+    <tr>
+	  <td>
+        <!-- B: Diagnosa 2 -->
+        <table width="100%">
+            <tr>
+                <td class="label">{Diagnosa Rujukan}</td>
+            </tr>
+            <tr>
+                <td>{VDIAG_AWAL}</td>
+            </tr>
+			<tr>
+                <td class="label">{HASIL}</td>
+            </tr>
+            <tr>
+            	<td>{DESC}</td>
+            </tr>
+        </table>
+        <!-- E: Diagnosa -->
+      </td>
+	</tr>
+	<tr>
+	  <td><table width="100%">
+            <tr>
+                <td class="label">{TINDAKAN}</td>
+            </tr>
+            <tr>
+                <td>{VTINDAKAN}</td>
+            </tr>
+        </table>
+      </td>
+	</tr>
+</table>
+<table width="100%" class="cleared">
+    <tr>
+        <td>
+            <div style="text-align: center; padding-left: 80%;">
+            {VCITY}, {DATE}<br />
+            Ahli Gizi
+            <span style="display: block; height: 40px;"></span>
+            (<u>{TO}</u>)
+            </div>
+        </td>
+    </tr>
+ </table>
+</div>
+<!-- end hasil_konsul_gizi_print2.html -->

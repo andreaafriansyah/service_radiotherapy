@@ -1,0 +1,171 @@
+<!-- START: lap_radiologi_peritem_new.html -->
+
+<style type="text/css">
+	.print .kop { overflow: hidden; line-height: 1em; border-bottom: 1.6px solid #000; padding-bottom: 6px; }
+	.print .kop .hif { font-family: Arial; padding: 0; }
+	.print .kop .lbr { float: right; font-family: Arial; font-size: .8em; margin: 5px 0; }
+	.print .kop img { max-width: 100px; float: left; margin-right: 10px; }
+	.print .kop span { display: block; }
+	.print .kop span.tit { font-size: .7em; letter-spacing: 1px; }
+	.print .kop span.hnm { font-family: Cambria; font-size: 1em; letter-spacing: 1.5px; margin-bottom: 2px; font-weight: bold; }
+	.print .kop span.addr { font-size: .6em; line-height: 1.3em; }
+	.print .kop .hif2 { float: right; border: 1px solid #ccc; width: 180px; padding: 3px; margin-top: 20px; }
+	.print .kop .hif2 table.cleared td { padding: 0; }
+
+	.print table table td { padding: 1.9px 8px; font-size: 1em; }
+	.print table.cleared td { font-size: 1em; }
+	.print table table td.label .no_foto { margin-right: 20px; font-size: 1em; float: right; display: inline; }
+  	.print table td span { font-size: 15px !important; font-style: normal; font-family: arial; }
+
+  	br { display: block; margin-top: 8px; line-height: 18px; }
+
+  	td.spesial p, td.spesial div { margin-left: 1cm !important; }
+</style>
+
+<style type="text/css" media="print">
+	@page { margin-top: 3.5cm; }
+
+	body { margin: 0; padding: 0; height: 60%; }
+
+    body .print { margin: 0 0 0 1cm; padding: 0; }
+
+	/*.printfooter { width: 100%; position: absolute; bottom: 70px; }*/
+	.printfooter { width: 100%; bottom: 70px; }
+	.print_function { display: none; }
+	br { display:block; margin-top:8px; line-height:18px; }
+</style>
+
+<script type="text/javascript">
+	function printPreview ()
+    {
+        document.all.divButtons.style.visibility = 'hidden';
+        window.print();
+        document.all.divButtons.style.visibility = 'visible';
+    }
+</script>
+
+<!-- print page wrapper start -->
+<div class="print_function" id="divButtons">
+	<input type="button" name="button2" value="Print" onClick="printPreview();" />
+	<input type="button" value="Tutup" onClick="window.close();" />
+</div>
+
+<div class="print" style="margin-left: 1cm;">
+	<div style="padding: 10px">
+			<img src="{RS_LOGO_PRINT}" class="omni" style="width: 120px;height: 110px;float: left;"><br>
+            <div style="font-size: 11px;line-height: 10px;font-size: 'Arial';padding-top: 0px;float: right;">
+                <span  style="font-weight: bold;font-size: 17px;padding-bottom: 10px">RUMAH SAKIT EDELWEISS</span><br>
+                <span style="margin-top: 10px !important">{RS ADDRESS}</span><br>
+                <span>Phone : (022) 860 23 000, Fax : (022) 860 23 000</span><br>
+                <span>{RS CITY} - {RS PROVINSI}</span>
+            </div>
+	</div>
+	<h1 style="text-align: center;"><u>{{HASIL PEMERIKSAAN RADIOLOGI}}</u></h1>
+
+	<!-- print content start -->
+	<table width="100%">
+		<tr>
+			<td colspan="2" style="padding-bottom: 0;">
+				<table width="100%" style="font-size: 1.1em;">
+					<tbody>
+			            <tr>
+				            <td class="label" width="20%">{{Tipe / No. RM}}</td>
+				            <td>: {VTIPE} / {VNORM}</td>
+				            <td class="label" width="20%">{{Dokter Pengirim}}</td>
+				            <td>: {VDRPERUJUK}</td>
+				        </tr>
+				        <tr style="display: {DISP_OTC};">
+				            <td class="label" >{POLI}</td>
+				            <td>: {VPOLI}</td>
+				            <td class="label" >{{Tanggal Lahir}}</td>
+				            <td>: {VTGL_LHR}</td>
+				        </tr>
+				        <tr>
+				            <td class="label">{{No. Registrasi}}</td>
+				            <td>: {VNOREG}</td>
+				            <td class="label" >{{No. Foto}}</td>
+				            <td>: {VNO_FOTO}</td>
+				        </tr>
+				        <tr>
+				            <td class="label">{{Nama Pasien}}</td>
+				            <td>: {VNAMA}</td>
+				            <td class="label" >{{Pemeriksaan}}</td>
+				            <td>: {VPARAM}</td>
+				        </tr>
+				        <tr>
+				            <td class="label">{{Jenis Kelamin / Umur}}</td>
+				            <td>: {VJK} / {VUMUR}</td>
+				            <td class="label" >{{Tanggal Periksa}}</td>
+				            <td>: {VTGL_PERIKSA}</td>
+				        </tr>
+				        <tr>
+				        	<td style="border-bottom: #000 solid 2px;" height="10px" colspan="4"></td>
+				        </tr>
+				    </tbody>
+				</table>
+			</td>
+		</tr>
+		<tr>
+			<td colspan="2">
+				<table width="100%">
+					<tr>
+			            <td colspan="2">
+			            	<div style="float: left;">{{Hasil}} :</div>
+			                <table width="100%" class="cleared">
+			                    <tr>
+			                        <td width="40%" style="vertical-align: bottom;">&nbsp;</td>
+			                        <td align="center">
+			                            <div>{RSCITY}, {VTGL_SELESAI}</div>
+			                        </td>
+			                    </tr>
+			                </table>
+			            </td>
+			        </tr>
+			        <tr>
+			            <!--td colspan="2" class="spesial"><p>{VNOTES}</p></td-->
+			            <td colspan="2"><div style="margin-left: 1cm; font-size: 12px !important; margin-bottom: 10px !important;">{VNOTES}</div></td>
+			        </tr>
+
+					<!--tr>
+						<td class="label" colspan="2">{VNO} {VTEST}</td>
+					</tr>
+					<tr>
+						<td><div style="margin-left: 13; font-size: 12px !important; margin-bottom: 10px !important;">{VDIAGNOSE}</div></td>
+						<td width="5%">
+							<div id="gambar[]" style="display: {DISIMAGES};">
+								<a onclick="NewWindow(this.href, 'rad_list_order_image', '1000', '600', 'yes');return false;" href="?mod=radiologi_upload_img&roid={vroid}&regpid={vregpid}&romid={vromid}&edit=f&{SID}">
+									<img border="0" align="absmiddle" alt="{{Lihat Hasil Radiologi}}" src="images/icons/soap/uploaded_images.png" />
+								</a>
+								&nbsp;
+								<a onclick="NewWindow(this.href, 'rad_item_order_image', '1000', '600', 'yes');return false;" href="?mod=radiologi_no_header&cmd=print_radiologi_peritem&roid={vroid}&{SID}">
+									<img border="0" align="absmiddle" alt="{{Lihat Hasil Radiologi Per Item}}" src="images/icon/bubble-jet-printer-icon.png" />
+								</a>
+							</div>
+						</td>
+					</tr-->
+				</table>
+			</td>
+        </tr>
+	</table>
+
+	<div class="printfooter">
+		<table width="100%" class="cleared">
+			<tr>
+				<td width="70%" style="vertical-align: bottom;">
+
+					<div style="height: 100px;"></div>
+					<div>Terima Kasih Atas Kepercayaan Sejawat</div>
+				
+				</td>
+				<td align="center" style="font-size: 12px !important">
+					<div style="height: 100px;">Salam Sejawat</div>
+					<div>( {VDOCTOR_RAD} )</div>
+				</td>
+			</tr>
+		</table>
+	</div>
+	<!-- print content end -->
+</div>
+<!-- print page wrapper end -->
+
+<!-- END: lap_radiologi_peritem_new.html -->

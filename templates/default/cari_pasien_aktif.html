@@ -1,0 +1,111 @@
+<!-- START: cari_pasien_aktif.html -->
+
+<script type="text/javascript">
+	function doAdmit (id) {
+        var rm = document.getElementById('rm['+id+']').value;
+        var regpid = document.getElementById('regpid['+id+']').value;
+        var hcid = document.getElementById('hcid['+id+']').value;
+        var nama = document.getElementById('nama_pasien['+id+']').value;
+        var reg = document.getElementById('registrasi['+id+']').value;
+        var dept = document.getElementById('dept['+id+']').value;
+
+        window.opener.addPasien(rm, regpid, hcid, nama, reg, dept);
+        window.close();
+	}
+</script>
+
+<div class="general-container">
+    <form name="frm" id="frm" method="POST" action="?mod=inacbg_nh&cmd=cari_pasien_aktif&{SID}" class="forms">
+        <header>{TITLE}</header>
+
+        <div class="padding-10 form-bg">
+            <fieldset class="fth">
+                <div>
+                    <label class="float-fix">{PERIODE}</label>
+                    <input class="float" style="width: 30%;" type='text' name="tgl1" id="tgl1" value="{VTGL1}" readonly="" />
+                    <span class="float fas fa-calendar-alt append mr-10" onclick="return showCalendar('tgl1', 'dd-mm-y');"></span>
+                    <span class="float" style="margin: 5px;">S/D</span>
+                    <input class="float" style="width: 30%;" type='text' name="tgl2" id="tgl2" value="{VTGL2}" readonly="" />
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl2', 'dd-mm-y');"></span>
+                </div>
+            </fieldset>
+
+            <fieldset class="fth">
+                <div>
+                    <label>{RM}</label>
+                    <input type="text" name="norm" id="norm" value="{VRM}" />
+                </div>
+            </fieldset>
+
+            <fieldset class="fth">
+                <div>
+                    <label>{NAMA}</label>
+                    <input type="text" name="nama" id="nama" value="{VNAMA}" />
+                </div>
+            </fieldset>
+
+            <fieldset class="fth">
+                <div>
+                    <label>{REG}</label>
+                    <input type="text" name="noreg" id="noreg" value="{VREG}" />
+                </div>
+            </fieldset>
+
+            <fieldset class="fth" style="display: none;">
+                <div>
+                    <label>{TYPE}</label>
+                    {CBTYPE}
+                </div>
+            </fieldset>
+        </div>
+
+      	<footer>
+            <div class="left">
+                <input class="btn btn-default" type="button" name="close" id="close" value="{CLOSE}" onclick="window.close();" /> 
+            </div>
+
+            <input class="btn btn-primary" type="submit" name="view" id="view" value="{VIEW}" />
+        </footer>
+    </form>
+
+    <table class="typ1 strp" width="100%">
+        <thead>
+            <tr>
+                <th width="5%">No</th>
+                <th width="5%">{RM}</th>
+                <th width="10%">{NAMA}</th>
+                <th width="10%">{PERIODE}</th>
+                <th width="5%">{REG}</th>
+                <th width="10%">{DOC}</th>
+                <th width="5%">{TYPE}</th>
+                <th width="10%">{DEPT}</th>
+                <th width="5%">&nbsp;</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr>
+                <td align="center">{VNO}</td>
+                <td align="center">{VRML}</td>
+                <td>{VNAMAL}</td>
+                <td align="center">{VPERIODE}</td>
+                <td align="center">{VREGL}</td>
+                <td>{VDOC}</td>
+                <td align="center">{VTYPE}</td>
+                <td align="center">{VDEPT}</td>
+                <td align="center">
+                    <input type="hidden" name="rm[]" id="rm[{VNO}]" value="{VRML}" />
+                    <input type="hidden" name="regpid[]" id="regpid[{VNO}]" value="{VREGPID}" />
+                    <input type="hidden" name="hcid[]" id="hcid[{VNO}]" value="{VHCID}" />
+                    <input type="hidden" name="nama_pasien[]" id="nama_pasien[{VNO}]" value="{VNAMAL}" />
+                    <input type="hidden" name="registrasi[]" id="registrasi[{VNO}]" value="{VREGL}" />
+                    <input type="hidden" name="dept[]" id="dept[{VNO}]" value="{VDEPT}" />
+                    <input class="btn btn-default" type="button" name="pilih" id="pilih" value="{PILIH}" onclick="doAdmit('{VNO}');" />
+                </td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+    </table>
+</div>
+
+<!-- END: cari_pasien_aktif.html -->

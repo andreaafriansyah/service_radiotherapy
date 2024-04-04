@@ -1,0 +1,522 @@
+<!-- start rajal_resume_rawat_jalan_print -->
+<script type="text/javascript">
+function toPDF(){
+    // alert(location.href);
+    url = location.href+'&is_pdf=t';
+    window.location.replace(url);
+}
+</script>
+<script type="text/javascript">
+	var list_data   = [];
+    var list_hapus  = [];
+        
+    function add_row(tipe)
+    {
+      addRow('','','','','','','','',tipe,'f','','');
+    }
+
+    function addRow(nama,jk,usia,nik,jabatan,unit,jenis,cedera,tipe,edit='f',bidang,lt)
+    {
+      var table = document.getElementById("table_data");
+        var rowCount = table.querySelectorAll('*[id^="row_data_'+tipe+'"]').length;
+        var target = document.getElementById("btn_row_"+tipe);
+        var row = document.createElement('tr'); row.setAttribute('id', 'row_data_'+tipe+'_'+rowCount);
+        target.parentNode.insertBefore(row, target);
+
+        var no = parseInt(rowCount+1);
+
+        if (jk=='l') {
+          var sel1 = 'selected';
+        }else if (jk=='p') {
+          var sel2 = 'selected';
+        }else{
+          var sel1 = sel2 = '';
+        }
+
+        var cbunit = '<select name="unit[]" id="unit['+rowCount+']" style="width:100%" required="">';
+          cbunit += '<option value=""></option>';
+          cbunit += '{isi_unit}';
+          cbunit += '</select>';
+
+        var cbjenis = '<select name="jenis[]" id="jenis['+rowCount+']" style="width:100%" required="">';
+          cbjenis += '<option value=""></option>';
+          cbjenis += '{isi_jenis}';
+          cbjenis += '</select>';
+
+        var cbbidang = '<select name="bidang[]" id="bidang['+rowCount+']" style="width:100%" required="">';
+          cbbidang += '<option value=""></option>';
+          cbbidang += '{isi_bidang}';
+          cbbidang += '</select>';
+
+        var cell0 = row.insertCell(0);
+            cell0.innerHTML = no;
+
+        var cell1 = row.insertCell(1);
+            cell1.innerHTML = "<input type='text' name='nama["+rowCount+"]' id='nama["+rowCount+"]' class='nama' value='"+nama+"' style='width:100%;'>";
+
+        var cell2 = row.insertCell(2);
+            cell2.innerHTML = "<select name='jk["+rowCount+"]' class='jk'><option value=''></option><option value='l' id='jk1["+rowCount+"]' "+sel1+">L</option><option value='p' id='jk2["+rowCount+"]'"+sel2+">P</option></select>";
+
+    var cell3 = row.insertCell(3);
+            cell3.innerHTML = "<input type='text' name='usia["+rowCount+"]' class='usia' id='usia["+rowCount+"]' value='"+usia+"' style='width:100%;'>";        
+
+        var cell4 = row.insertCell(4);
+            cell4.innerHTML = "<input type='text' name='nik["+rowCount+"]' class='nik' id='nik["+rowCount+"]' value='"+nik+"' style='width:100%;'>";
+
+        var cell5 = row.insertCell(5);
+            cell5.innerHTML = "<input type='text' name='jabatan["+rowCount+"]' class='jabatan' id='jabatan["+rowCount+"]' value='"+jabatan+"' style='width:100%;'>";
+
+
+        if (edit=='t') {
+          var cell6 = row.insertCell(6);
+            cell6.innerHTML = bidang;
+          var cell7 = row.insertCell(7);
+            // cell7.innerHTML = "<input type='text' name='unit["+rowCount+"]' id='unit["+rowCount+"]' value='"+unit+"' style='width:100%;'>";
+            cell7.innerHTML = unit;
+
+          var cell8 = row.insertCell(8);
+            // cell8.innerHTML = "<input type='text' name='jenis["+rowCount+"]' id='jenis["+rowCount+"]' value='"+jenis+"' style='width:100%;'>";
+            cell8.innerHTML = jenis;
+        }else{
+          var cell6 = row.insertCell(6);
+            cell6.innerHTML = cbbidang;
+          var cell7 = row.insertCell(7);
+            // cell7.innerHTML = "<input type='text' name='unit["+rowCount+"]' id='unit["+rowCount+"]' value='"+unit+"' style='width:100%;'>";
+            cell7.innerHTML = cbunit;
+
+          var cell8 = row.insertCell(8);
+            // cell8.innerHTML = "<input type='text' name='jenis["+rowCount+"]' id='jenis["+rowCount+"]' value='"+jenis+"' style='width:100%;'>";
+            cell8.innerHTML = cbjenis;
+        }
+        
+        var cell9 = row.insertCell(9);
+            cell9.innerHTML = "<input type='text' name='cedera["+rowCount+"]' id='cedera["+rowCount+"]' value='"+cedera+"' style='width:100%;'>";
+
+        var cell10 = row.insertCell(10);
+            cell10.innerHTML = "<input type='text' name='lt["+rowCount+"]' id='lt["+rowCount+"]' value='"+lt+"' style='width:100%;'>";
+
+
+    }
+        function checkbox_click(el, tipe, tr_id){
+         if(el.checked){
+         eval(tipe).push(tr_id);
+         list_hapus.push($(el).attr('id'));
+         } else {
+         var index = eval(tipe).indexOf(tr_id);
+         eval(tipe).splice(index, 1);
+
+      var index_hapus = list_hapus.indexOf($(el).attr('id'));
+            list_hapus.splice(index_hapus, 1);
+         }
+   }
+
+   function delete_row(tipe){
+      var arr = 'list_'+tipe;
+      var table = document.getElementById("table_data");
+      for (var i = 0; i < eval(arr).length; i++) {
+         var tr_index = document.getElementById(eval(arr)[i]);
+         table.deleteRow(tr_index.rowIndex);
+      }
+      eval(arr).splice(0, eval(arr).length);
+      document.getElementById("hapus_id").value = list_hapus.toString();
+        list_hapus.splice(0, list_hapus.length);
+   }
+
+   function meh_alus(){
+	  $("input,textarea,select").each(function(){MWJ_findObj($(this).attr("readonly","readonly"))});
+	  $("input,textarea,select").each(function(){MWJ_findObj($(this).css("border","none"))});
+	  $("input,textarea,select").each(function(){MWJ_findObj($(this).css("background-color","white"))});
+	  $("input[type='radio'],input[type='checkbox']").each(function(){MWJ_findObj($(this).attr("disabled","disabled"))});
+	  $('input[type=radio]').each(function () {
+	      var sThisVal = (this.checked ? $(this).replaceWith("<img src='images/ceklist.gif'></img>") : "");
+	  });
+	  $('input[type=radio]').each(function () {
+	      var sThisVal = (this.checked ? $(this).replaceWith("<img src='images/ceklist.gif'></img>") : "");
+	  });
+	  $('input[type=checkbox]').each(function () {
+	      var sThisVal = (this.checked ? $(this).replaceWith("<img src='images/ceklist.gif'></img>") : "");
+	  });
+	  $('input[type=text]').each(function () {
+	      $(this).replaceWith("&nbsp;"+$(this).val()+"");
+	  });
+	  var nama_dok = [];
+	  var x = 1;
+	  var y = 1;
+	  x = parseInt(x);
+	  y = parseInt(y);
+	  $("select").each(function(){
+	    //alert(this.options[this.selectedIndex].text);
+	    var isiNama = this.options[this.selectedIndex].text;
+	    $(this).replaceWith(isiNama);
+	  });
+	  $("input[type='button'],button,input[src='images/mark1.gif']").each(function(){MWJ_findObj($(this).css("display",""))});
+	}
+
+	$(document).ready(function() {
+        {addrow}
+	meh_alus();
+    });
+</script>
+<div class="print_function" id="divButtons">
+  <input type="button" id="print" name="print" value="Print" onclick="window.print();" />
+ <!-- <input type="button" id="show" value="Reload" onclick="window.location.reload();" />-->
+  <input type="button" value="Close" onclick="window.close();" />
+  <!-- <input type="button" value="PDF" onclick="toPDF();" style="float:right;" /> -->
+</div>   
+<!-- BEGIN DYNAMIC BLOCK: row -->
+<!-- END DYNAMIC BLOCK: row -->
+<div class="print" style="margin-top: -20px;">
+<div class="subwrap">
+	<table width="30%" style="">
+        <tr>
+            <!-- <td><img src="images/logoRSDH.png" width="60px"></td> -->
+            <td align="left"><img src="images/logoRSDH.png" width="60px" style="margin-left: -280px; margin-bottom: -40px;"><p align="left" style="margin-left: -210px;"><b>RUMAH SAKIT AL ISLAM BANDUNG</b><br>Jl. Soekarno Hatta  No. 644 Bandung 40286 <br>Telp. 022-7510583 s/d 88 (Hunting) Fax. 022-7500109</p></td>
+        </tr>
+    </table>
+		<table width="100%">
+			<thead>
+				<th colspan="4">
+					A. INSIDEN
+				</th>
+			</thead>
+			<tbody>
+				<tr>
+					<td colspan="2" >
+					Tanggal : 
+					{VTANGGAL}
+				</td>
+					<td colspan="2" >Kronologis</td>
+				</tr>
+				<tr>
+					<td colspan="2" >Waktu &nbsp;&nbsp;: {VWAKTU}</td>
+					<td colspan="2"  rowspan="5">{VCOL1}</td>
+				</tr>
+				<tr>
+					<td colspan="2" >Lokasi &nbsp;&nbsp;: {VCOL2}</td>
+				</tr>
+				<tr>
+					<td colspan="2" >Area &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: {VCOL3}</td>
+				</tr>
+				<tr>
+					<td>Mesin</td>
+					<td>Material</td>
+				</tr>
+				<tr>
+					<td>{VCOL4}</td>
+					<td>{VCOL5}</td>
+				</tr>
+				<tr>
+					<td>Peralatan Kerja</td>
+					<td>Peralatan Medis</td>
+					<td>Kerugian Aset/Material</td>
+					<td>Kerugian Lingkungan</td>
+				</tr>
+				<tr>
+					<td>{VCOL6}</td>
+					<td>{VCOL7}</td>
+					<td>{VCOL8}</td>
+					<td>{VCOL9}</td>
+				</tr>
+			</tbody>
+		</table>
+
+		<!-- <table width="100%">
+			<thead>
+				<th colspan="11">
+					B. KORBAN
+				</th>
+			</thead>
+			<tbody>
+				<tr>
+					<td class="label">No</td>
+					<td class="label">Nama</td>
+					<td class="label">L/P</td>
+					<td class="label">Usia</td>
+					<td class="label">NIK</td>
+					<td class="label">Jabatan</td>
+					<td class="label">Unit</td>
+					<td class="label">Jenis Kejadian</td>
+					<td class="label">Cedera</td>
+					<td class="label">LT</td>
+					<td class="label">Kategori</td>
+				</tr>
+				<tr>
+					<td>1</td>
+					<td>{VCOL10}</td>
+					<td>
+						{ISI_VCBJK1}
+					</td>
+					<td>{VCOL12}</td>
+					<td>{VCOL13}</td>
+					<td>{VCOL14}</td>
+					<td>{ISI_VCOL15}</td>
+					<td>{ISI_CMBJENIS}</td>
+					<td>{VCOL16}</td>
+					<td>{VCOL17}</td>
+					<td>{ISI_CMBKET1}</td>
+				</tr>
+				<tr>
+					<td>2</td>
+					<td>{VCOL19}</td>
+					<td>
+						{ISI_VCBJK2}
+					</td>
+					<td>{VCOL21}</td>
+					<td>{VCOL22}</td>
+					<td>{VCOL23}</td>
+					<td></td>
+					<td></td>
+					<td>{VCOL25}</td>
+					<td>{VCOL26}</td>
+					<td>{ISI_CMBKET2}</td>
+				</tr>
+				<tr>
+					<td>3</td>
+					<td>{VCOL28}</td>
+					<td>
+						{ISI_VCBJK3}
+					</td>
+					<td>{VCOL30}</td>
+					<td>{VCOL31}</td>
+					<td>{VCOL32}</td>
+					<td></td>
+					<td></td>
+					<td>{VCOL34}</td>
+					<td>{VCOL35}</td>
+					<td>{ISI_CMBKET3}</td>
+				</tr>
+				<tr>
+					<td>4</td>
+					<td>{VCOL37}</td>
+					<td>
+						{ISI_VCBJK4}
+					</td>
+					<td>{VCOL39}</td>
+					<td>{VCOL40}</td>
+					<td>{VCOL41}</td>
+					<td></td>
+					<td></td>
+					<td>{VCOL43}</td>
+					<td>{VCOL44}</td>
+					<td>{ISI_CMBKET4}</td>
+				</tr>
+				<tr>
+					<td>5</td>
+					<td>{VCOL46}</td>
+					<td>
+						{ISI_VCBJK5}
+					</td>
+					<td>{VCOL48}</td>
+					<td>{VCOL49}</td>
+					<td>{VCOL50}</td>
+					<td></td>
+					<td></td>
+					<td>{VCOL52}</td>
+					<td>{VCOL53}</td>
+					<td>{ISI_CMBKET5}</td>
+				</tr>
+				<tr>
+					<td colspan="10">
+						<i><strong>*LT</strong>&nbsp;(left time)</i> : Jumlah hari hilang (lebih dari 1x24 jam) |
+					 	<i><strong>* Kategori :Ringan </strong></i>&nbsp;(cedera ringan, tidak ada LT, dapat segera bekerja kembali);
+					 	<i><strong> Sedang </strong></i> &nbsp;(memerlukan pertolongan medis/P3K, tidak ada LT);
+					 	<i><strong> Berat </strong></i>&nbsp; (memerlukan rujukan medis, cacat sementara, terdapat LT);
+					 	<i><strong> Fatal </strong></i> &nbsp;(cacat permanen/kematian)
+					 </td>
+				</tr>
+			</tbody>
+		</table> -->
+
+		<table width="100%" id="table_data">
+		<thead>
+			<th colspan="12">
+				B. KORBAN
+			</th>
+			<tr>
+				<th class="label">No</th>
+				<th class="label">Nama</th>
+				<th class="label">L/P</th>
+				<th class="label">Usia</th>
+				<th class="label">NIK</th>
+				<th class="label">Jabatan</th>
+        <th class="label">Bidang</th>
+				<th class="label">Unit</th>
+				<th class="label">Jenis Kejadian</th>
+				<th class="label">Cedera</th>
+        <th class="label">LT</th>
+			</tr>
+		</thead>
+		<tbody>
+			<tr id="btn_row_data">
+                <td colspan="11">
+                    <input name="hapus_id" type="hidden" id="hapus_id" value="" />
+                </td>
+            </tr>
+		</tbody>
+		</table>
+
+		<table width="100%">
+			<thead>
+				<th colspan="7">
+					C. INVERSTIGASI KECELAKAAN
+				</th>
+			</thead>
+			<tbody>
+				<tr>
+					<td colspan="2" class="label">Penyebab Langsung</td>
+					<td colspan="2" class="label">Penyebab Tidak Langsung</td>
+					<td colspan="3" class="label">Penyebab Dasar</td>
+				</tr>
+				<tr>
+				</tr>
+				<tr>
+					<td class="label">Kondisi Bahaya</td>
+					<td class="label">Tindakan Bahaya</td>
+					<td class="label">Pribadi</td>
+					<td class="label">Pekerjaan</td>
+					<td class="label">Kurang Prosedur</td>
+					<td class="label">Kurang Sarana</td>
+					<td class="label">Kurang Taat</td>
+				</tr>
+				<tr>
+					<td>{VCOL55}</td>
+					<td>{VCOL56}</td>
+					<td>{VCOL57}</td>
+					<td>{VCOL58}</td>
+					<td>{VCOL59}</td>
+					<td>{VCOL60}</td>
+					<td>{VCOL61}</td>
+				</tr>
+			</tbody>
+		</table>
+
+		<table width="100%">
+			<thead>
+				<th colspan="6">
+					D. PERBAIKAN PENCEGAHAN
+				</th>
+			</thead>
+			<tbody>
+				<tr>
+					<td class="label">No</td>
+					<td class="label">Jenis Tindakan</td>
+					<td class="label">Rencana Tindakan (K3/PPI)</td>
+					<td class="label">Target</td>
+					<td class="label">Wewenang</td>
+					<td class="label"></td>
+				</tr>
+				<tr>
+					<td>1</td>
+					<td>{VCOL62}</td>
+					<td>{VCOL63}</td>
+					<td>{VCOL64}</td>
+					<td>{VCOL65}</td>
+					<td></td>
+				</tr>
+				<tr>
+					<td>2</td>
+					<td>{VCOL66}</td>
+					<td>{VCOL67}</td>
+					<td>{VCOL68}</td>
+					<td>{VCOL69}</td>
+					<td></td>
+				</tr>
+				<tr>
+					<td>3</td>
+					<td>{VCOL70}</td>
+					<td>{VCOL71}</td>
+					<td>{VCOL72}</td>
+					<td>{VCOL73}</td>
+					<td></td>
+				</tr>
+				<tr>
+					<td>4</td>
+					<td>{VCOL74}</td>
+					<td>{VCOL75}</td>
+					<td>{VCOL76}</td>
+					<td>{VCOL77}</td>
+					<td></td>
+				</tr>
+				<tr>
+					<td>5</td>
+					<td>{VCOL78}</td>
+					<td>{VCOL79}</td>
+					<td>{VCOL80}</td>
+					<td>{VCOL81}</td>
+					<td></td>
+				</tr>
+				<tr>
+					<td colspan="6">
+						* &nbsp; <i>Isi Kenis Tindakan</i> dengan <strong>(Tindakan Perbaikan/TIndakan Pecengahan)</strong>; 
+						Isi <i>Target</i> dengan <strong>(Tanggal)</strong> Pemenuhan; 
+						Isi <i>Wewenang</i> dengan <strong>(Petugas/Unit Kerja/Bidang)</strong> yang berwanang untuk melasksanakan rencana tindakan.
+					</td>
+				</tr>
+			</tbody>
+		</table>
+		<table width="100%">
+				<tr>
+					<td colspan="3" width="50%">
+						* Dokumentasi dan Catatan <br>
+						{VCOL82}
+					</td>
+					<td colspan="3"  width="50%">
+						* Hasil Rekomendasi Klinik Karyawan <br>
+						{VCOL83}
+					</td>
+				</tr>
+				<tr>
+					<td class="label">Pelapor</td>
+					<td class="label">Menegtahui</td>
+					<td class="label">Diperiksa</td>
+					<td class="label">Diperiksa</td>
+					<td colspan="2" class="label">Ditinjau</td>
+				</tr>
+				<tr>
+					<td height="50px"></td>
+					<td height="50px"></td>
+					<td height="50px"></td>
+					<td height="50px"></td>
+					<td rowspan="4" colspan="2">{VCOL92}</td>
+				</tr>
+				<tr>
+					<td class="label"></td>
+					<td class="label">Atasan Langsung</td>
+					<td class="label">Komite K3</td>
+					<td class="label">Komite PPI</td>
+				</tr>
+				<tr>
+					<td>Nama : &nbsp;&nbsp;&nbsp;{VCOL84}</td>
+					<td>Nama : &nbsp;&nbsp;&nbsp;{VCOL85}</td>
+					<td>Nama : &nbsp;&nbsp;&nbsp;{VCOL86}</td>
+					<td>Nama : &nbsp;&nbsp;&nbsp;{VCOL87}</td>
+				</tr>
+				<tr>
+					<td>
+						Tanggal :
+						{VCOL88}
+					</td>
+					<td>
+						Tanggal : 
+						{VCOL89}
+					</td>
+					<td>
+						Tanggal : 
+						{VCOL90}
+					</td>
+					<td>
+						Tanggal : 
+
+						{VCOL91}
+					</td>
+				</tr>
+				<tr>
+					<td colspan="4">
+						* &nbsp; Detail laporan dilampirkan
+						* &nbsp; Semua Rencana Tindakan Perbaikan & Pencengahan dilaporkan dan di pantau dalam laporan Tindakan Perbaikan dan Pencegahan
+					</td>
+				</tr>
+			</tbody>
+		</table>
+</div>
+</div>

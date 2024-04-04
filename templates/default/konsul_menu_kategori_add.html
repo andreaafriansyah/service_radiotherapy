@@ -1,0 +1,168 @@
+<!-- start konsul_menu_kategori_add.html -->
+<link rel="stylesheet" href="assets/uikit/css/uikit.min.css" />
+<style type="text/css">
+h1 {
+    font: 1.3em Georgia, "Times New Roman", Times, serif;
+    border-bottom: 1px dotted #DEDEDE;
+    padding: 5px 0;
+    margin: 5px;
+    margin-bottom: 10px;
+    text-transform: capitalize;
+}
+h2 {
+    font: 1em Georgia, "Times New Roman", Times, serif;
+    border-bottom: 1px dotted #DEDEDE;
+    padding: 5px 0;
+    margin: 5px;
+    margin-bottom: 10px;
+    text-transform: capitalize;
+}
+.center {
+    margin: auto;
+    width: 60%;
+    border: 1px solid #FCFCFC;
+    padding: 10px;
+}
+</style>
+<script src="assets/uikit/jquery.js"></script>
+<script src="assets/uikit/js/uikit.min.js"></script>
+<script type="text/javascript">
+var j = $.noConflict(true);
+
+$(document).ready(function(){
+
+  $('.row_edit').each(function(index,obj){
+      $('#'+obj.id).click(function(){
+          j.UIkit.modal("#frm-edit").show();
+          $('#s_name').val($('#'+obj.id).attr('data-name'));
+          $('#s_catid').val($('#'+obj.id).attr('data-catid'));
+      });
+  });
+
+  $('#btn_cancel').click(function(){
+      j.UIkit.modal("#frm-edit").hide();
+  });
+
+  // note : bagian save form edit 
+    $('#btn_save').click(function(){
+        var sName     = $('#s_name').val();
+        var sCatId    = $('#s_catid').val();
+     
+         if(sName=='' ){
+            //uk-form-danger
+            alert('Pastikan semua field terisi!');
+            if(sName==''){$('#s_name').addClass("uk-form-danger"); }
+         
+            
+        }else{
+            $('#s_name').removeClass("uk-form-danger");
+         
+            // BEGIN SEND AJAX
+              $.ajax({
+                  type : "POST",
+                  url : "?mod=konsul_gizi_noheader&cmd=ajax_update_katmenu",
+                  async :false,
+                  data: { 
+                    name: sName,
+                    menu_cat_id: sCatId,
+                 
+                  },
+                  dataType: 'json',
+                  success: function(data){
+                      console.log(data);
+                      if(data.success==true){
+                          console.log(data);
+                          //alert(data.message);
+                          window.location.reload();
+                      }else{
+                         alert(data.message);
+                      }
+                  },
+                  error:function(){
+                      alert("fail connection: please contact your administrator\nupdate kategori menu failed!");
+                  }
+                 
+              });
+            // END SEND AJAX
+            j.UIkit.modal("#frm-edit").hide();
+        }
+         
+    });
+
+});
+
+</script>
+<!-- BEGIN form edit oncall -->
+<div class="uk-modal" id="frm-edit" style="display: none;">
+    <div class="uk-modal-dialog" width="100%">
+        <a class="uk-modal-close uk-close" href=""></a>
+        <div class="uk-modal-header"><h1>Edit Kategori Menu</h1>   </div>
+        <div class="listing">
+            <input type="hidden" id="s_catid">
+            <table>
+                <tr>
+                    <td class="label">Kategori Menu</td>
+                    <td><input type="textbox" id="s_name"></td>
+                </tr>
+            </table>
+        </div>
+        <div class="uk-modal-footer uk-text-right">
+            <button type="button" class="uk-button" id="btn_cancel">Cancel</button>
+            <button type="button" class="uk-button uk-button-primary" id="btn_save"  >Save</button>
+        </div>
+    </div>
+</div>
+<!-- END form edit oncall -->
+
+<div class="general-container">
+
+    <form name="frm_main" action="?mod=konsul_gizi_menu&cmd=manage_kategori_act_add&tmp=cari&{SID}" method="get" class="forms">
+    	<input name="mod" type="hidden" value="konsul_gizi_menu" />
+        <input name="cmd" type="hidden" value="manage_kategori_act_add" />
+    	<input name="temp_edit" type="hidden" value="{vedit}" />
+    	<input name="tmp" type="hidden" value="cari" />
+    	<input name="tmp2" type="hidden" value="{tmp2}" />
+        <header>{TAMBAH} {DATA_KATEGORI_MENU}</header>
+        <div class="padding-10 form-bg">
+            <fieldset>
+                <div>
+                    <label>{KATEGORI_MENU}</label>
+                    <input type="text" value="{VKATEGORI}" name="kategori" id="kategori" size="35" maxlength="100">
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <div class="left">
+                <input class="btn btn-default" name="button" type="button"  onClick="window.location.replace('?mod=konsul_gizi_menu&cmd=menu_act_list&{SID}');" value="{Batal}">
+                <input class="btn btn-default" type="button" name="kategori" value=" Tambah Kategori " onClick="window.location.replace('?mod=konsul_gizi_menu&cmd=tambah_kategori&{SID}','','600','200','yes');">
+            </div>
+            <input class="btn btn-primary" type="submit" name="submit" value=" {Simpan} " >
+        </footer>
+    </form>
+
+    <table width="100%" class="typ1 strp">
+    	<thead>
+      <tr>
+        <th width="10%">NO.</th>
+        <th>{KATEGORI_MENU}</th>
+        <th width="20%">{FUNGSI}</th>
+      </tr>
+      </thead>
+      <tbody>
+      <!-- BEGIN DYNAMIC BLOCK: row -->
+      <tr>
+        <td>{NO}</td>
+        <td>{KATEGORI_MENU}</td>
+        <td style="white-space: nowrap;"> {FUNGSI} &bull; <a href="#" class="row_edit" id="edit_{idx}" data-name="{KATEGORI_MENU}" data-catid="{v_cat_id}"> Edit </a></td>
+      </tr>
+      <!-- END DYNAMIC BLOCK: row -->
+      </tbody>
+      <tfoot>
+          <tr>
+              <td colspan="3">{PREVNEXT}</td>
+          </tr>
+      </tfoot>
+    </table>
+
+</div>
+<!-- end konsul_menu_kategori_add.html -->

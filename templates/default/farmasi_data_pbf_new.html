@@ -1,0 +1,329 @@
+<!-- start farmasi_data_pbf -->
+  
+
+<script src="images/adm.js" type="text/javascript"></script>
+<script src="images/calendar2.js" type="text/javascript"></script>
+
+<script src="images/calendar2-en.js" type="text/javascript"></script>
+<script src="images/calendar2-start.js" type="text/javascript"></script>
+
+    <script language="JavaScript" type="text/javascript">
+        function search_d() 
+        {
+               /* $('#listing').fadeOut('5000');	
+                var post = $('#myform').serialize();
+                $('#listing').load('?mod=farmasi_add_data_pbf&cmd=farmasi_data_pbf&'+post);		
+                $('#listing').fadeIn('5000');					
+                return false;*/
+                //alert(url1)'?mod=farmasi_add_data_pbf&cmd=farmasi_data_pbf';
+		document.location.replace('?mod={ADD_DATA_MOD}&cmd=farmasi_data_pbf');
+				document.location.submit();
+                /*my.submit();*/
+                
+        }
+        
+        function add(url) 
+        {
+                /*$('#listing').load(url);			
+                return false;*/
+				if(MWJ_findObj('lab').value=='t')
+				{
+					document.location.replace('?mod=laboratory_set_rujukan&cmd=farmasi_add_data_pbf&act=1&lab=t&is_medis={is_medis}');
+				}
+				else
+				{
+					document.location.replace('?mod={ADD_DATA_MOD}&cmd=farmasi_add_data_pbf&act=1&is_medis={is_medis}');
+				}
+		}
+        
+        function confirm_fungtion(url,type, is_aktif = '0')
+        {
+            //alert(url);
+            if (type=='3')
+            {
+                if(is_aktif == 't') {
+                    var typeAksi = "Mengkatifkan";
+                } else if(is_aktif == "f") {
+                    var typeAksi = "Menonaktifkan";
+                }
+                if(confirm('Apakah Anda Yakin Akan '+typeAksi+' data ini?'))
+                {
+                    //window.location.replace('index.php'+url);
+                    var post = $('#myForm').serialize();
+                    var dataString = post;
+                    $.ajax({
+                        type: "POST",
+                        url: 'index.php'+url,
+                        data: dataString,
+                        dataType: "json",
+                        success: function(res) {
+                            if(res.status=='ok'){
+                                //$('#content').fadeOut('5000');
+                               /* $('#listing').fadeOut('5000');
+                                $('#listing').load('?mod=farmasi_add_data_pbf&cmd=farmasi_data_pbf');
+                                $('#listing').fadeIn('5000');*/
+                                //jAlert(res.message,'info');
+                                alert(res.message);
+				    document.location.replace('?mod={ADD_DATA_MOD}&cmd=farmasi_data_pbf');
+                            }
+                            else{
+                                //jAlert(res.message,'error');
+                                alert(res.message);
+                                return false;
+                            }
+                        }
+                    });
+                return false;
+                }
+            }
+            else
+            {
+               /* $('#listing').fadeOut('5000');
+                $('#listing').load(url);	
+                $('#listing').fadeIn('5000');
+                return false;*/
+                document.location.replace(url);
+            }
+        }
+        
+        function viewDetail(id,x)
+        {
+            for(i=1;i<={JUM};i++)
+            {
+                document.getElementById('detail'+i).style.display='none';
+                document.getElementById('view'+i).style.display='';
+                document.getElementById('hide'+i).style.display='none';
+            }
+            if(x=='0'){
+                document.getElementById('detail'+id).style.display='';
+                document.getElementById('view'+id).style.display='none';
+                document.getElementById('hide'+id).style.display='';
+            }
+            else{
+            document.getElementById('detail'+id).style.display='none';
+            document.getElementById('view'+id).style.display='';
+            document.getElementById('hide'+id).style.display='none';
+            }
+        }
+		
+		function sorting(orderby) 
+        {
+               /* $('#listing').fadeOut('5000');	
+                var post = $('#myform').serialize();
+                $('#listing').load('?mod=farmasi_add_data_pbf&cmd=farmasi_data_pbf&'+post);		
+                $('#listing').fadeIn('5000');					
+                return false;*/
+                //alert(url1)'?mod=farmasi_add_data_pbf&cmd=farmasi_data_pbf';
+		document.location.replace('?mod={ADD_DATA_MOD}&cmd=farmasi_data_pbf&order='+orderby+'&name='+document.getElementById('name').value+'&kode='+document.getElementById('kode').value+'&alamat='+document.getElementById('alamat').value+'&xls=&btn_search=search');
+				document.location.refresh();
+                /*my.submit();*/
+				//var myForm = document.getElementById('myform');
+				//alert(myForm.action);
+				//document.documentElement.refresh;
+                
+        }
+
+
+        $(document).ready(function() {
+            function checkTipeTunai() {
+                if($('[name="tipe_tunai"]:checked').val() == "f") {
+                    $('.coa-nontunai').fadeIn();
+                    $('.coa-tunai').hide();
+                } else if($('[name="tipe_tunai"]:checked').val() == "t") {
+                    $('.coa-nontunai').hide();
+                    $('.coa-tunai').fadeIn();
+                } else if($('[name="tipe_tunai"]:checked').val() == "0") {
+                    $('.coa-nontunai').fadeOut();
+                    $('.coa-tunai').fadeOut();
+                }
+            }
+            checkTipeTunai(); // On Startup Check
+            $('[name="tipe_tunai"]').change(function() {
+                checkTipeTunai();
+            });
+        });
+    </script>
+
+<div class="general-container">
+
+<!-- BEGIN DYNAMIC BLOCK: xlshide -->	
+    <form id="myform" name="myform" method="post" class="forms">
+    	<input type="hidden" name="xls" value="" />
+        <input type="hidden" name="mod" value="" />
+        <input type="hidden" name="lab" value="{LAB}">
+        <input type="hidden" name="is_medis" value="{is_medis}">
+        <header>{Data PBF}</header>
+        <div class="padding-10 form-bg">
+            <fieldset class="thd">
+                <div>
+                    <label>{Kode}</label>
+                    <input type="text" name="kode" id="kode" value="{VKODE}" maxlength="35"/>
+                </div>
+            </fieldset>
+            <fieldset class="thd">
+                <div>
+                    <label>{Nama}</label>
+                    <input type="text" name="name" id="name" value="{VNAMA}"/>
+                </div>
+            </fieldset>
+            <fieldset class="thd">
+                <div>
+                    <label>{Alamat}</label>
+                    <input type="text" name="alamat" id="alamat" value="{Valamat}"/>
+                </div>
+            </fieldset>
+            <!-- <fieldset class="fth">
+                <div>
+                    <label>Tipe Supplier</label>
+                    {CBTIPE}
+                </div>
+            </fieldset> -->
+            
+</div>
+<div class="padding-10 form-bg">
+<!--
+    <fieldset class="fth">
+                <div>
+                    <label>Status</label>
+                    <span>
+                        <input type="radio" name="status" value="0" {VSTATUS0} /> Semua 
+                        <input type="radio" name="status" value="t" {VSTATUS1} /> Aktif 
+                        <input type="radio" name="status" value="f" {VSTATUS2} /> Non Aktif 
+            </span>
+                </div>
+            </fieldset>
+-->
+            <fieldset class="fth">
+                <div>
+                    <label>Tipe Tunai</label>
+                    <span>
+                        <input type="radio" name="tipe_tunai" value="0" {VTIPE_TUNAI0}/> Semua 
+                        <input type="radio" name="tipe_tunai" value="t" {VTIPE_TUNAI1}/> Tunai 
+                        <input type="radio" name="tipe_tunai" value="f" {VTIPE_TUNAI2}/> Non Tunai
+                  </span>
+                </div>
+            </fieldset>
+
+            <fieldset class="fth coa-nontunai" style="display: none;">
+                <div>
+                    <label>COA ID</label>
+                    <span>{VCOAID}</span>
+                </div>
+            </fieldset>
+
+            <fieldset class="fth coa-tunai" style="display: none;">
+                <div>
+                    <label>COA ID</label>
+                    <span>{VCOAID2}</span>
+                </div>
+            </fieldset>
+
+            <fieldset class="fth">
+                <div>
+                    <label>Status</label>
+                    <span>
+                        <input type="radio" name="status" value="0" {VSTATUS0} /> Semua 
+                        <input type="radio" name="status" value="t" {VSTATUS1} /> Aktif 
+                        <input type="radio" name="status" value="f" {VSTATUS2} /> Non Aktif 
+                    </span>
+                </div>
+            </fieldset>
+
+            <fieldset class="fth">
+                <div>
+                    <label>Order by</label>
+                    <span>  
+                        <input type="radio" name="cek" value="kode" {VCEK1} /> Kode 
+                        <input name="cek" type="radio" value="nama_supp" {VCEK2} /> Nama
+                    </span>
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <input class="btn btn-default" type="button" value=" &nbsp; x l s &nbsp; " onclick="myform.xls.value='yes';myform.mod.value='farmasi_data_pbf_nh';myform.submit();" /> 
+            <input class="btn btn-default" onclick="add();"  type="button" name="btn_add" value="{TAMBAH}" />
+            <input class="btn btn-primary" type="submit" id="btn_search" name="btn_search" value="search" onclick="myform.mod.value='farmasi_data_pbf';myform.xls.value='';"/> 
+            <input type="hidden" name="order" value="" />
+        </footer>
+    </form>
+
+    <!-- END DYNAMIC BLOCK: xlshide -->
+
+    <table width="100%" class="typ1 strp">
+        <thead>
+            <tr>
+            <th width="5%">No</th>
+            <th>{Kode PBF} </th>
+            <th>{Nama PBF}</th>
+            <!-- <th>{Alamat}</th> -->
+            <th>Tipe Tunai</th>
+            <th>Tipe Supplier</th>
+            <th>COA</th>
+            <th width="20%">Fungsi</th>
+            </tr>
+            <tr></tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr style="background-color: {bg}"> 
+                <td align="center">{VNO}</td>
+                <td align="">{VKODE}</td>
+                <td align=""><a href="#" id="view{VDET}" onclick="viewDetail('{VDET}','0');">{VNAME}</a><a href="#" style="display:none"  id="hide{VDET}" onclick="viewDetail('{VDET}','1');">{VNAME}</a>
+                    <span style="font: .95em normal Arial, Helvetica, sans-serif; padding: 0; color: #666;">{VALAMAT}</span>
+                </td>
+                <!-- <td align="">{VALAMAT}</td> -->
+                <td align="">{VTIPETUNAI}</td>
+                <td align="">{VTIPE}</td>
+                <td align="">{VCOA}</td>
+                <td align="center">{FUNGSI}</td>
+            </tr>
+            <tr style="display:none" id="detail{VDET}">
+                <td colspan="7" style="padding:0; margin: 0;">
+
+                    <table width="100%">
+                        <thead>
+                            <tr>
+                                <th>Alamat</th>
+                                <th>{Kota}</th>
+                                <th>{Kode Post}</th>
+                                <th>{Telepon}</th>
+                                <th>{Kontak Person}</th>
+                                <th>{HandPhone}</th>
+                                <th>{FAX}</th>
+                                <th>{Keterangan}</th>
+                                <th>{Coa Name}</th>
+                                <th>{Limit Amount}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>{VALAMAT}</td>
+                                <td>{VKOTA}</td>
+                                <td>{VKODE_POS}</td>
+                                <td>{VTELEPONE}</td>
+                                <td>{VKONTAK_PERSON}</td>
+                                <td>{VHP}</td>
+                                <td>{VFAX}</td>
+                                <td>{VKETERANGAN}</td>
+                                <td>{VCOA_NAME}</td>
+                                <td>{VLIMIT_AMOUNT}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                </td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+        <tfoot>
+            <tr>
+            <td colspan="7" class="paging">
+            {PREVNEXT}
+            </td>
+            </tr>
+        </tfoot>
+    </table>
+
+</div>
+<!-- end farmasi_data_pbf -->
+

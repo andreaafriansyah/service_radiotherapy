@@ -1,0 +1,61 @@
+<!-- start updol_principal.html -->
+<script language="JavaScript">
+function plwait(tipe)
+{
+        //kalau upload maka cek file
+        if(tipe=='upload'){
+                var file = $('#file').val();
+                if(file==''){
+                        $('#file').focus();
+                        $('#file').css('backgroundColor', '#f5deb3');
+                        alert('File belum dipilih!');
+                        return false;
+                }else{
+                        var lastFour = file.substr(file.length - 4);
+                        var mustxls  = lastFour.toUpperCase()
+                        if(mustxls!='.XLS'){
+                                alert('File harus berextensi XLS');
+                                return false;
+                        }
+                        $('#btnup').val('Please wait...');
+                        $('#btnup').attr('disabled','true');
+                }
+        }
+        $('#tipe').val(tipe); //isi tipe dengan tipe
+        $('#frm').submit();
+}
+</script>
+<div class="general-container">
+    <form name="frm" id="frm" method="post" action="?mod=migrasi_panel&cmd=act_updol_principal&{SID}" enctype="multipart/form-data" class="centered">
+        <header>Upload Download Data Principal</header> 
+        <div class="container-fluid">
+            <div class="row">
+                    <fieldset>
+                        <div>
+                            <label>File Upload</label>
+                            <input name="file" id="file" type="file" size="40" />&nbsp;(*.XLS)
+                        </div>
+                    </fieldset>
+            </div>
+        </div>
+        <footer>
+            <input type="hidden" name="tipe"   id="tipe" />
+            <input type="button" class="btn btn-primary" name="btnup"  id="btnup"  value="Upload" onClick="plwait('upload');" />
+            <input type="reset"  class="btn btn-primary" name="btnres" id="btnres" value="Reset" />
+            <input type="button" class="btn btn-primary" name="btndl"  id="btndl"  value="Download" style="float:right" onclick="plwait('download');" />        
+        </footer>
+    </form>    
+</div>
+<!-- <h1>Upload Download Data Principal</h1>
+<form name="frm" id="frm" method="post" action="?mod=migrasi_panel&cmd=act_updol_principal&{SID}" enctype="multipart/form-data" style="width: 500px;" class="centered">
+<table width="100%">
+<tr><td class="label" width="80px">File Upload</td>
+    <td><input name="file" id="file" type="file" size="40" />&nbsp;(*.XLS)</td></tr>
+</table>
+<input type="hidden" name="tipe"   id="tipe" />
+<input type="button" name="btnup"  id="btnup"  value="Upload" onClick="plwait('upload');" />
+<input type="reset"  name="btnres" id="btnres" value="Reset" />
+<input type="button" name="btndl"  id="btndl"  value="Download" style="float:right" onclick="plwait('download');" />
+</form> -->
+<div id="msg" style="display:none; visibility:hidden;">Please Wait</div>
+<!-- end updol_principal.html -->

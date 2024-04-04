@@ -1,0 +1,247 @@
+<link rel="stylesheet" href="{RELPATH}/modules/askep_pdf/askep_pdf.css">
+<div>
+  <div class="row">
+    <section id="widget-grid">
+      <div class="col-sm-12" style="margin: 10px 0;">
+        <div class="col-xs-12 col-sm-12 no-padding">
+          <div class="row" id="cp_row">
+            <article class="col-xs-12 col-sm-12 col-lg12">
+              <div class="jarviswidget clear" id="wid-id-ip1"
+                data-widget-colorbutton="false"
+                data-widget-deletebutton="false"
+                data-widget-fullscreenbutton="false"
+                data-widget-editbutton="false"
+                data-widget-togglebutton="true"
+                >
+                <header>
+                  <div class="row">
+                    <div class="col-xs-12 col-sm-12 col-lg12">
+                      <div class="well well-clr no-padding txt-color-red">
+                        <img src="{RELPATH}/img/icons/timeline.png" alt="Setup" class="header-image">
+                        <b class="font-lg">List ASKEP PDF</b>
+                        <span class="legend-icon"><i class="fa fa-question-circle"></i></span>
+                      </div>
+                      <div class="toolbar">
+                        <table style="width: 100%">
+                          <tr style="font-size: 9pt;">
+                            <th>Nama Form</th>
+                            <th>Status</th>
+                            <th>Tipe Dokumen</th>
+                            <th>&nbsp;</th>
+                          </tr>
+                          <tr>
+                            <td><input type="text" class="form-control search-forms"></td>
+                            <td>{STATUS}</td>
+                            <td>{TIPE}</td>
+                            <td align="right">
+                              <div class="dropdown">
+                                <button type="button" class="btn btn-small btn-default show-settings"><i class="fa fa-cogs"></i></button>
+                                <div class="settings-list">
+                                  <form method="post" action="" class="table-settings">
+                                    <input type="hidden" name="only_is_dijamin" value="{only_is_dijamin}">
+                                    <input type="hidden" name="only_wajib_bayar" value="{only_wajib_bayar}">
+                                    <input type="hidden" name="show_all" value="{show_all}">
+                                    <a href="index5.php#m/askep_pdf/?cmd=upload_pdf" class="set-settings" data-parameter="show_all" data-value="true"><i class="fa fa-plus-circle"></i> Upload PDF</a>
+                                    <a href="javascript:void(0);" class="cancel-settings">Batalkan</a>
+                                  </form>
+                                </div>
+                              </div>
+                            </td>
+                          </tr>
+                        </table>
+                        <!-- <div class="toolbar-act"></div> -->
+                      </div>
+                    </div>
+                  </div>
+                </header>
+                <div>
+                  <div id="mytext"></div>
+                  <div class="widget-body" id="cp_content" style="height: 400px;">
+                    <table id="tblpast_visite" class="table table-striped table-hover font-xs" width="100%">
+                      <thead>
+                        <tr>
+                          <th>Kode</th>
+                          <th>Nama</th>
+                          <th>Type</th>
+                          <th style="display:none;">ACTIVE_STATUS</th>
+                          <th>Iform</th>
+                          <th>Kategori</th>
+                          <th>Provider</th>
+                          <th>Tanggal Upload</th>
+                          <th></th>
+                        </tr>
+                      </thead>
+                      <tbody id="table-data">
+                        <!-- BEGIN DYNAMIC BLOCK: row -->
+                        <tr style="{TRSTYLE}" data-status="{STATUS}" data-tipe="{TIPE}" data-used="{USED_STATUS}">
+                          <td>{KODE}</td>
+                          <td>{NAMA}</td>
+                          <td>{TIPE}</td>
+                          <td style="display:none;">{ACTIVE_STATUS}</td>
+                          <td>{IFORM}</td>
+                          <td>{KAT}</td>
+                          <td>{PROV}</td>
+                          <td>{LAST}</td>
+                          <td>{CMD}</td>
+                        </tr>
+                        <!-- END DYNAMIC BLOCK: row -->
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+      <div class="legend" style="display: none;">
+        <div class="inactive"></div>
+        Form Sudah Digunakan Oleh Pasien  &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;     
+        <div class="form-used"></div>
+        Form Nonaktif
+      </div>
+    </section>
+  </div>
+</div>
+
+
+<!-- MODAL TEMPLATE -->
+<div class="modal" tabindex="-1" role="dialog" id="modal-view-pdf">
+  <div class="modal-dialog modal-xl" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title"></h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+        <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+      </div>
+      <div class="modal-footer">
+        <!--
+          <button type="button" class="btn btn-primary">Save changes</button>
+          -->
+        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script type="text/javascript">
+  //pageSetUp();
+  
+  //change this!!
+  var token = "{JWT}";
+  var _PATH = "{RELPATH}";
+  
+  //drawBreadCrumb(["Records","{MRNUMBER}","Summary"]);
+</script>
+
+<script>
+  $(() => {
+    const askepClientUrl = "{ASKEP_CLIENT_URL}";
+    const $viewModal = $('#modal-view-pdf');
+    
+    $(document).on('click', '.toggle-view-modal', (e) => {
+      const $this = $(e.currentTarget);
+      const alid = $this.attr('data-alid');
+      const listname = $this.attr('data-listname');
+      const url = `${askepClientUrl}/view/askep/${alid}?no_toolbar=true`;
+      const $iframe = $('<iframe></iframe>');
+      const $modalBody = $viewModal.find('.modal-body');
+      const $modalTitle = $viewModal.find('.modal-title');
+
+      $modalTitle.html(listname);
+
+      $iframe.attr({
+        src: url,
+        frameborder: 0
+      });
+
+      $iframe.css({
+        'width': '100%',
+        'height': '70vh',
+      });
+
+      $modalBody.html($iframe);
+
+      $viewModal.modal('show');
+    });
+
+    $(document).on('click', '.legend-icon', () => {
+      $('.legend').slideToggle();
+    });
+    
+    $(document).on('click', '.show-settings', () => {
+      $('.settings-list').addClass('showit');
+    });
+  
+    $(document).on('click', '.cancel-settings', () => {
+      $('.settings-list').removeClass('showit');
+    });
+  
+    $(document).on('keyup', '.search-forms', () => {
+      let input = $(".search-forms");
+      let filter = input.val().toUpperCase();
+      let table = document.getElementById("table-data");
+      let tr = table.getElementsByTagName("tr");
+
+      filterRowData({ tr, filter, type: 'name' });
+    });
+
+    $(document).on('change', '[name="status"]', () => {
+      let input = $('[name="status"] > option:selected');
+      let filter = input.val().toUpperCase();
+      let table = document.getElementById("table-data");
+      let tr = table.getElementsByTagName("tr");
+      
+      filterRowData({ tr, filter, type: 'status' });
+    });
+
+    $(document).on('change', '[name="tipe"]', () => {
+      let input = $('[name="tipe"] > option:selected');
+      let filter = input.val().toUpperCase();
+      let table = document.getElementById("table-data");
+      let tr = table.getElementsByTagName("tr");
+
+      filterRowData({ tr, filter, type: 'tipe' });
+    });
+
+    function filterRowData({ tr, filter, type='status' })
+    {
+      let filterIndex = 3;
+      switch (type) {
+        case 'status':
+          filterIndex = 2;
+          break;
+        
+        case 'name':
+          filterIndex = 1;
+          break;
+
+        default:
+          filterIndex = 3;
+      }
+      
+      $(tr).each((_, row) => {
+        let td = row.getElementsByTagName("td")[filterIndex];
+        if (!td) {
+          return true;
+        }
+
+        if (filter === 'SEMUA') {
+          row.style.display = "";
+          return true;
+        }
+        
+        txtValue = td.textContent || td.innerText;
+        if (!(txtValue.toUpperCase().indexOf(filter) > -1)) {
+          row.style.display = "none";
+          return true;
+        }
+
+        row.style.display = "";
+      });
+    }
+  })
+</script>

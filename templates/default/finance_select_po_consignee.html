@@ -1,0 +1,293 @@
+<!-- start finance_select_po_consignee -->
+<link rel="stylesheet" href="assets/autocomplete_cp/css/jquery.ui.all_cp.css">
+<script type="text/javascript" src="assets/scripts/jquery.json-2.2.js"></script>
+<script src="assets/autocomplete_cp/js/jquery.ui.core_cp.js"></script>
+<script src="assets/autocomplete_cp/js/jquery.ui.widget_cp.js"></script>
+<script src="assets/autocomplete_cp/js/jquery.ui.button_cp.js"></script>
+<script src="assets/autocomplete_cp/js/jquery.ui.position_cp.js"></script>
+<script src="assets/autocomplete_cp/js/jquery.ui.autocomplete_cp.js"></script>
+<style>
+.ui-combobox {
+    position: relative;
+    display: inline-block;
+}
+.ui-combobox-toggle {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    margin-left: -1px;
+    padding: 0;
+    /* adjust styles for IE 6/7 */
+    *height: 1.7em;
+    *top: 0.1em;
+}
+.ui-combobox-input {
+    margin: 0;
+    padding: 0.3em;
+}
+</style>
+<script>
+(function( $ ) {
+    $.widget( "ui.combobox", {
+        _create: function() {
+            var input,
+                self = this,
+                select = this.element.hide(),
+                selected = select.children( ":selected" ),
+                value = selected.val() ? selected.text() : "",
+                wrapper = this.wrapper = $( "<span>" )
+                    .addClass( "ui-combobox" )
+                    .insertAfter( select );
+
+            input = $( "<input size='50'>" )
+                .attr( "title", "Silakan ketik nama penjamin yang dicari !" )
+                .appendTo( wrapper )
+                .val( value )
+                .addClass( "ui-state-default ui-combobox-input" )
+                .autocomplete({
+                    delay: 0,
+                    minLength: 0,
+                    source: function( request, response ) {
+                        var matcher = new RegExp( $.ui.autocomplete.escapeRegex(request.term), "i" );
+                        response( select.children( "option" ).map(function() {
+                            var text = $( this ).text();
+                            if ( this.value && ( !request.term || matcher.test(text) ) )
+                                return {
+                                    label: text.replace(
+                                        new RegExp(
+                                            "(?![^&;]+;)(?!<[^<>]*)(" +
+                                            $.ui.autocomplete.escapeRegex(request.term) +
+                                            ")(?![^<>]*>)(?![^&;]+;)", "gi"
+                                        ), "<font style='font-size: 1em; font-weight:bold;'>$1</font>" ),
+                                    value: text,
+                                    option: this
+                                };
+                        }) );
+                    },
+                    select: function( event, ui ) {
+                        ui.item.option.selected = true;
+                        self._trigger( "selected", event, {
+                            item: ui.item.option
+                        });
+                        //alert('cek');
+                        //clearList(); // apabila pilihan sudah di pilih maka panggil fungsi _reload();
+                    },
+                    change: function( event, ui ) {
+                        if ( !ui.item ) {
+                            var matcher = new RegExp( "^" + $.ui.autocomplete.escapeRegex( $(this).val() ) + "$", "i" ),
+                                valid = false;
+                            select.children( "option" ).each(function() {
+                                if ( $( this ).text().match( matcher ) ) {
+                                    this.selected = valid = true;
+                                    clearList();//ketika change, dia reload
+                                    return false;
+                                }
+                            });
+                            if ( !valid ) {
+                                // remove invalid value, as it didn't match anything
+                                $( this ).val( "" );
+                                select.val( "" );
+                                input.data( "autocomplete" ).term = "";
+                                return false;
+                            }
+                        }
+                    }
+                })
+                .addClass( "ui-widget ui-widget-content ui-corner-left" );
+
+            input.data( "autocomplete" )._renderItem = function( ul, item ) {
+                return $( "<li></li>" )
+                    .data( "item.autocomplete", item )
+                    .append( "<a>" + item.label + "</a>" )
+                    .appendTo( ul );
+            };
+
+            $( "<a>" )
+                .attr( "tabIndex", -1 )
+                .attr( "title", "Show All Items" )
+                .appendTo( wrapper )
+                .button({
+                    icons: {
+                        primary: "ui-icon-triangle-1-s"
+                    },
+                    text: false
+                })
+                .removeClass( "ui-corner-all" )
+                .addClass( "ui-corner-right ui-combobox-toggle" )
+                .click(function() {
+                    // close if already visible
+                    if ( input.autocomplete( "widget" ).is( ":visible" ) ) {
+                        input.autocomplete( "close" );
+                        return;
+                    }
+
+                    // work around a bug (likely same cause as #5265)
+                    $( this ).blur();
+
+                    // pass empty string as value to search for, displaying all results
+                    input.autocomplete( "search", "" );
+                    input.focus();
+                });
+        },
+
+        destroy: function() {
+            this.wrapper.remove();
+            this.element.show();
+            $.Widget.prototype.destroy.call( this );
+            clearList();//tes
+        }
+    });
+    
+})( jQuery );
+
+$(function() {
+    $( "#coid" ).combobox();
+});
+
+
+</script>
+<div class="general-container">
+<form name="frm" method="get" id="frm">
+<input type="hidden" name="mod" value="popup_ap_po_consignee" />
+<input type="hidden" name="cmd" value="popup_select_po_consignee" />
+<input type="hidden" name="tampil" id="tampil" />
+<header>Select PO</header>
+<table width="100%" class="typ2">
+    <tr>
+        <td class="label" width="30%">Supplier :</td>
+        <td>{VCB_SUPP}<!--<input type="text"  name="nama_supp" value="{VNAMA_SUPP}" size="50"/>--></td>
+    </tr>
+    <tr>
+        <td class="label">PO Number :</td>
+        <td><input type="text"  name="kode_po" id="kode_po" value="{VKODE_PO}" size="50"/></td>
+    </tr>
+    <tr>
+        <td class="label">{Nama Barang} : </td>
+        <td><input type="text"  name="nama_brg" value="{VNAMA_BRG}" size="50"/></td>
+    </tr>
+    <tr>
+        <td class="label">Status</td><td><input type="checkbox" name="belum_ap" id="belum_ap" value="yes" {checkme}> Belum dibuat AP &nbsp;&nbsp;&nbsp; <input type="checkbox" name="non_aktif" id="non_aktif" value="yes" {CHECK_AKTIF}> Status Item Non Active</td>
+    </tr>
+</table>
+<footer style="float:left">
+<input type="button" class="btn btn-primary"  value="{Search}" onclick="tampil_data();" />
+<input type="button" class="btn btn-primary" value="{Close}" onclick="window.close();" />
+</footer>
+</form>
+<div class="listing">
+<table width="100%" class="typ1">
+<thead>
+  <tr> 
+    <th width="6%">NO</th>
+    <th width="20%">PO Number </th>
+    <th width="10%">PO Date</th>
+    <th>Supplier</th>
+    <th>Nama Obat</th>
+    <th width="15%">Amount</th>
+    <th width="6%">&nbsp;</th>
+  </tr>
+</thead>
+<tbody>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr> 
+    <td>{VNO}</td>
+    <td align="center">{VKODEPO}</td>
+    <td align="center">{VTGL}</td>
+    <td align="left">{VSUPP}</td>
+    <td align="left">{VNAMAOBAT}</td>
+    <td align="right">{VTOTAL2}</td>
+    <td align="center">
+        <input type="button" class="btn btn-primary" id="pilih" name="pilih" value="{Select}" />
+        <input type="hidden" name="kodepo" id="kodepo" value="{VKODEPO}" />
+        <input type="hidden" name="po_id" id="po_id" value="{VPO_ID}" />
+        <input type="hidden" name="coid" id="coid" value="{VCOID}" />
+        <input type="hidden" name="supp" id="supp" value="{VSUPP}" />
+        <input type="hidden" name="ket" id="ket" value="{VKET}" />
+        <input type="hidden" name="total_po" id="total_po" value="{VTOTAL}" />
+        <input type="hidden" name="tgl_po" id="tgl_po" value="{VTGL}" />
+        <input type="hidden" name="gcid" id="gcid" value="{VGCID}" />
+        <input type="hidden" name="curr_rate" id="curr_rate" value="{VCURR_RATE}" />
+        <input type="hidden" name="curr" id="curr" value="{VCURR}" />
+        <input type="hidden" name="fmt_curr" id="fmt_curr" value="{VFMT_CURR}" />
+    </td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+</tbody>
+<tfoot>
+<tr><td colspan="7">{PREVNEXT}</td></tr>
+</tfoot>
+</table>
+</div>
+
+<script type="text/javascript">
+
+$(document).ready(function() {
+    $("input#pilih").click(function() {
+        var kodepo    = $(this).siblings("#kodepo").val();
+        var coid      = $(this).siblings("#coid").val();
+        var gcid      = $(this).siblings("#gcid").val();
+        var curr_rate = $(this).siblings("#curr_rate").val();
+        var ket_po    = $(this).siblings("#ket").val();
+        var nama_supp = $(this).siblings("#supp").val();
+        var tgl_po    = $(this).siblings("#tgl_po").val();
+        var vcurr     = $(this).siblings("#curr").val();
+        var fmt_curr  = $(this).siblings("#fmt_curr").val();
+        var po_id     = $(this).siblings("#po_id").val();
+		var is_konsinyasi = 'yes';
+        
+        this.value ='Please Wait';
+        this.setAttribute('disabled', 'disabled');
+        $.post('?mod=popup_ap_po_consignee&cmd=get_items_po',{kodepo:kodepo,po_id:po_id,is_konsinyasi:is_konsinyasi},
+                function(data) {
+                    var hasil = $.evalJSON(data);
+			console.log($.evalJSON(data));
+        
+                    if(hasil[0].status=='1'){
+                        window.opener.clearList();
+                        window.opener.document.getElementById('kode_po').value        = kodepo;
+                        window.opener.document.getElementById('coid').value           = coid;
+                        window.opener.document.getElementById('gcid').value           = gcid;
+                        window.opener.document.getElementById('curr_rate').value      = curr_rate;
+                        window.opener.document.getElementById('ket_po').value         = ket_po;
+                        window.opener.document.getElementById('nama_supp').innerHTML  = nama_supp;
+                        window.opener.document.getElementById('tgl_po').innerHTML     = tgl_po;
+                        window.opener.document.getElementById('vcurr').innerHTML      = vcurr+' ('+fmt_curr+')';
+                        window.opener.document.getElementById('vcurr_rate').innerHTML = curr_rate;
+                        window.opener.document.getElementById('curr').value           = fmt_curr;
+                        window.opener.document.getElementById('fmt_curr1').innerHTML  = '('+fmt_curr+')';
+                        window.opener.document.getElementById('fmt_curr2').innerHTML  = '('+fmt_curr+')';
+                               
+                        for(var i=1;i<hasil.length;i++) {
+                            var amount = Math.abs(hasil[i].vol_sisa) * hasil[i].harga_satuan; 
+                            window.opener.addItem('-1',hasil[i].coaid,hasil[i].kode_brg,hasil[i].nama_brg,hasil[i].kode_satuan,hasil[i].vol_sisa,amount,hasil[i].harga_satuan,hasil[i].jumpo,hasil[i].vol_telah_ap, hasil[i].discount,hasil[i].ppn);
+                        }
+    					//return false;
+                        window.opener.get_combo_invoice();
+                        window.close();
+
+                    } else {
+                        alert('Belum ada penjualan terhadap item PO atau PO telah dibuat AP');
+                        
+                        this.value ='Please Wait';
+                        this.setAttribute('disabled', 'disabled');
+                    }
+                }
+        );
+        
+    });
+});
+    
+    function tampil_data(){
+
+        document.getElementById('tampil').value='yes';
+
+        if($('#coid').val()==''){
+            alert('Supplier belum dipilih !');
+            return false;
+        }
+
+        $('#frm').submit();
+    }
+    
+</script>
+<!-- end finance_select_po_consignee -->

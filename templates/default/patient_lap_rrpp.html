@@ -1,0 +1,234 @@
+<!--start patient_lap_rrpp.html-->
+<script language="JavaScript"> 
+function printPage() { 
+	if(document.all) { 
+		document.all.divButtons.style.visibility = 'hidden'; 
+		window.print(); 
+		document.all.divButtons.style.visibility = 'visible'; 
+	} else { 
+		document.getElementById('divButtons').style.visibility = 'hidden'; 
+		window.print(); 
+		document.getElementById('divButtons').style.visibility = 'visible'; 
+	} 
+} 
+</script>
+<body onLoad="window.moveTo(0,0);window.resizeTo(1024,740);">
+<table width="762"  align="center"  cellspacing="2">
+  <tr> 
+    <td width="150"><img src="images/logo2.gif" width="150" height="59"></td>
+    <td width="21" class="bg">&nbsp;</td>
+    <td width="589" valign="middle" class="bg"><span  class="font_color"><font size="3">{VCOMPANY}</font><br>
+      <font size="2">{VADDRESS} &nbsp;{PHONEFAX} : {VPHONE}<br>
+      {VCITY} - {VPROV}</font></span></td>
+  </tr>
+  <tr> 
+    <td colspan="3" class="down">&nbsp;</td>
+  </tr>
+</table>
+<table width="760"  align="center"  cellspacing="0">
+  <tr>
+    <td><table width="100%"  align="center"  cellspacing="2">
+        <tr> 
+          <td width="16%" height="17">Nama Lengkap</td>
+          <td width="1%" height="17" align="center">:</td>
+          <td width="32%" height="17">{VNAMA}</td>
+          <td width="18%" height="17">No. Rekam Medis</td>
+          <td width="1%" height="17" align="center">:</td>
+          <td width="32%" height="17">{VNORM}</td>
+        </tr>
+        <tr> 
+          <td height="17">Umur</td>
+          <td height="17" align="center">:</td>
+          <td height="17">{VUMUR}</td>
+          <td height="17">Ru / Lantai</td>
+          <td height="17" align="center">:</td>
+          <td height="17">{VLANTAI}&nbsp;</td>
+        </tr>
+        <tr> 
+          <td height="17">Jenis Kelamin</td>
+          <td height="17" align="center">:</td>
+          <td height="17">{VJK}</td>
+          <td height="17">Tgl. Masuk</td>
+          <td height="17" align="center">:</td>
+          <td height="17">{VTGLIN}</td>
+        </tr>
+        <tr> 
+          <td height="17">Suku Bangsa</td>
+          <td height="17" align="center">:</td>
+          <td height="17">{VSK}&nbsp;</td>
+          <td height="17">Tgl. Keluar</td>
+          <td height="17" align="center">:</td>
+          <td height="17">{VTGLOUT}</td>
+        </tr>
+        <tr> 
+          <td height="17">Agama</td>
+          <td height="17" align="center">:</td>
+          <td height="17">{VAGAMA}&nbsp;</td>
+          <td height="17">Dokter <span class="font_color"><font size="3">{VCOMPANY}</font></span></td>
+          <td height="17" align="center">:</td>
+          <td height="17">{VDOCTOR}&nbsp;</td>
+        </tr>
+        <tr> 
+          <td height="17">Pengirim</td>
+          <td height="17" align="center">:</td>
+          <td height="17">{VWHO}&nbsp;</td>
+          <td height="17">Alamat</td>
+          <td height="17" align="center">:</td>
+          <td rowspan="2">{VADDR}</td>
+        </tr>
+        <tr> 
+          <td height="17">&nbsp;</td>
+          <td height="17" align="center">&nbsp;</td>
+          <td height="17">&nbsp;</td>
+          <td height="17">&nbsp;</td>
+          <td height="17">&nbsp;</td>
+        </tr>
+      </table></td>
+  </tr>
+  <tr>
+    <td align="center"><font size="4">RINGKASAN RIWAYAT PULANG PERINTAL</font></td>
+  </tr>
+  <tr>
+    <td height="21"><table width="100%"  align="center" cellpadding="3"  >
+        <tr > 
+          <td height="18" colspan="4" >&nbsp;</td>
+        </tr>
+        <tr > 
+          <td width="18%" rowspan="3">&nbsp;Diagnosa Akhir</td>
+          <td width="1%" height="18" align="center">:</td>
+          <td height="18" colspan="2">1.</td>
+        </tr>
+        <tr > 
+          <td height="18" align="center">&nbsp;</td>
+          <td height="18" colspan="2">2.</td>
+        </tr>
+        <tr > 
+          <td height="18" align="center">&nbsp;</td>
+          <td height="18" colspan="2">3.</td>
+        </tr>
+        <tr > 
+          <td rowspan="3">&nbsp;Riwayat Kelahiran</td>
+          <td height="18" align="center">:</td>
+          <td width="35%" height="18">G.P.A , Kehamilan ................ minggu</td>
+          <td width="46%">Letak belakang kepala / sungsang</td>
+        </tr>
+        <tr > 
+          <td height="18" align="center">&nbsp;</td>
+          <td height="18">Lahir tgl. : {VTGL_LHR} Jam : {VJAM_LHR}</td>
+          <td>Secara : ..................... ai. ............................</td>
+        </tr>
+        <tr > 
+          <td height="18" align="center">&nbsp;</td>
+          <td height="18">Dengan Apgar score </td>
+          <td>Air Ketuban</td>
+        </tr>
+        <tr > 
+          <td rowspan="4">&nbsp;Pemeriksaan</td>
+          <td height="18" align="center">:</td>
+          <td height="18">Bayi {VSEX_BAYI}</td>
+          <td>Dengan berat : {VBERAT_BAYI} gram </td>
+        </tr>
+        <tr > 
+          <td height="18" align="center">&nbsp;</td>
+          <td height="18">Panjang badan : {VPJG_BAYI} cm</td>
+          <td>Lingkar kepala : {VLK_KEPALA} cm </td>
+        </tr>
+        <tr > 
+          <td height="18" align="center">&nbsp;</td>
+          <td height="18" colspan="2">Laboratorium :</td>
+        </tr>
+        <tr > 
+          <td height="18" align="center">&nbsp;</td>
+          <td height="18" colspan="2">&nbsp;</td>
+        </tr>
+        <tr > 
+          <td rowspan="2">&nbsp;Tindak Lanjut</td>
+          <td height="18" align="center">:</td>
+          <td height="18" colspan="2">&nbsp;</td>
+        </tr>
+        <tr > 
+          <td height="18" align="center">&nbsp;</td>
+          <td height="18" colspan="2">&nbsp;</td>
+        </tr>
+        <tr > 
+          <td rowspan="3">&nbsp;<em>Follow Up</em></td>
+          <td height="18" align="center">:</td>
+          <td height="18" colspan="2">&nbsp;</td>
+        </tr>
+        <tr > 
+          <td height="18" align="center">&nbsp;</td>
+          <td height="18" colspan="2">Berat badan gram hari ke : </td>
+        </tr>
+        <tr > 
+          <td height="18" align="center">&nbsp;</td>
+          <td height="18" colspan="2">Hari ke : ...... Pulang dengan 
+            berat badan ...... gram . Keadaan umum baik .</td>
+        </tr>
+        <tr > 
+          <td height="57" colspan="4">&nbsp;</td>
+        </tr>
+        <tr > 
+          <td height="18" colspan="4"><table width="101%"  cellspacing="2" >
+              <tr> 
+                <td width="15%">Tembusan</td>
+                <td width="30%">: Dr. Koordinator Perinologi</td>
+                <td width="20%">&nbsp;</td>
+                <td width="35%" align="center">Bogor,&nbsp;&nbsp;{VDATE} / {VMONTH}/&nbsp;{VYEAR}</td>
+              </tr>
+              <tr> 
+                <td>Arsip</td>
+                <td>&nbsp;</td>
+                <td>&nbsp;</td>
+                <td align="center">Dokter Penanggung Jawab</td>
+              </tr>
+              <tr> 
+                <td>&nbsp;</td>
+                <td>&nbsp;</td>
+                <td>&nbsp;</td>
+                <td align="center">Ttd</td>
+              </tr>
+              <tr> 
+                <td>&nbsp;</td>
+                <td>&nbsp;</td>
+                <td>&nbsp;</td>
+                <td align="center">&nbsp;</td>
+              </tr>
+              <tr> 
+                <td height="21">&nbsp;</td>
+                <td>&nbsp;</td>
+                <td>&nbsp;</td>
+                <td align="center">&nbsp;</td>
+              </tr>
+              <tr> 
+                <td height="21">&nbsp;</td>
+                <td>&nbsp;</td>
+                <td>&nbsp;</td>
+                <td align="center">&nbsp;</td>
+              </tr>
+              <tr>
+                <td height="21">&nbsp;</td>
+                <td>&nbsp;</td>
+                <td>&nbsp;</td>
+                <td align="center">(.... {VDOKTER}.... )</td>
+              </tr>
+              <tr> 
+                <td height="21">&nbsp;</td>
+                <td>&nbsp;</td>
+                <td>&nbsp;</td>
+                <td align="center">Nama Lengkap</td>
+              </tr>
+            </table></td>
+        </tr>
+      </table></td>
+  </tr>
+</table>
+
+</td>
+</tr> </table> 
+<p>&nbsp;</p>
+<br>
+<div id="divButtons" name="divButtons">
+{BUTTON}
+</div>
+<!--end patient_lap_rrpp.html-->
+

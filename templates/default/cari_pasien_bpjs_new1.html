@@ -1,0 +1,773 @@
+<link rel="stylesheet" type="text/css" href="assets/bpjs/css/default.css"/>
+
+<link rel="stylesheet" href="assets/autocomplete_cp/css/jquery.ui.all_cp.css">
+<script src="assets/autocomplete_cp/js/jquery-1.8.0.js"></script>
+<script type="text/javascript" src="assets/scripts/jquery.json-2.2.js"></script>
+<script src="assets/autocomplete_cp/js/jquery.ui.core_cp.js"></script>
+<script src="assets/autocomplete_cp/js/jquery.ui.widget_cp.js"></script>
+<script src="assets/autocomplete_cp/js/jquery.ui.button_cp.js"></script>
+<script src="assets/autocomplete_cp/js/jquery.ui.position_cp.js"></script>
+<script src="assets/autocomplete_cp/js/jquery.ui.autocomplete_cp.js"></script>
+<style>
+.ui-combobox {
+	position: relative;
+	display: inline-block;
+}
+.ui-combobox-toggle {
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	margin-left: -1px;
+	padding: 0;
+	/* adjust styles for IE 6/7 */
+	*height: 1.7em;
+	*top: 0.1em;
+}
+.ui-combobox-input {
+	margin: 0;
+	padding: 0.3em;
+}
+</style>
+<script>
+(function( $ ) {
+	$.widget( "ui.combobox", {
+		_create: function() {
+			var input,
+				self = this,
+				select = this.element.hide(),
+				selected = select.children( ":selected" ),
+				value = selected.val() ? selected.text() : "",
+				wrapper = this.wrapper = $( "<span>" )
+					.addClass( "ui-combobox" )
+					.insertAfter( select );
+
+			input = $( "<input size='50'>" )
+                .attr( "title", "Silakan ketik nama penjamin yang dicari !" )
+				.appendTo( wrapper )
+				.val( value )
+				.addClass( "ui-state-default ui-combobox-input" )
+				.autocomplete({
+					delay: 0,
+					minLength: 0,
+					source: function( request, response ) {
+						var matcher = new RegExp( $.ui.autocomplete.escapeRegex(request.term), "i" );
+						response( select.children( "option" ).map(function() {
+							var text = $( this ).text();
+							if ( this.value && ( !request.term || matcher.test(text) ) )
+								return {
+									label: text.replace(
+										new RegExp(
+											"(?![^&;]+;)(?!<[^<>]*)(" +
+											$.ui.autocomplete.escapeRegex(request.term) +
+											")(?![^<>]*>)(?![^&;]+;)", "gi"
+										), "<font style='font-size: 1em; font-weight:bold;'>$1</font>" ),
+									value: text,
+									option: this
+								};
+						}) );
+					},
+					select: function( event, ui ) {
+						ui.item.option.selected = true;
+						self._trigger( "selected", event, {
+							item: ui.item.option
+						});
+                        //alert('cek');
+					},
+					change: function( event, ui ) {
+						if ( !ui.item ) {
+							var matcher = new RegExp( "^" + $.ui.autocomplete.escapeRegex( $(this).val() ) + "$", "i" ),
+								valid = false;
+							select.children( "option" ).each(function() {
+								if ( $( this ).text().match( matcher ) ) {
+									this.selected = valid = true;
+                                    _reload();//ketika change, dia reload
+									return false;
+								}
+							});
+							if ( !valid ) {
+								// remove invalid value, as it didn't match anything
+								$( this ).val( "" );
+								select.val( "" );
+								input.data( "autocomplete" ).term = "";
+								return false;
+							}
+						}
+					}
+				})
+				.addClass( "ui-widget ui-widget-content ui-corner-left" );
+
+			input.data( "autocomplete" )._renderItem = function( ul, item ) {
+				return $( "<li></li>" )
+					.data( "item.autocomplete", item )
+					.append( "<a>" + item.label + "</a>" )
+					.appendTo( ul );
+			};
+
+			$( "<a>" )
+				.attr( "tabIndex", -1 )
+				.attr( "title", "Show All Items" )
+				.appendTo( wrapper )
+				.button({
+					icons: {
+						primary: "ui-icon-triangle-1-s"
+					},
+					text: false
+				})
+				.removeClass( "ui-corner-all" )
+				.addClass( "ui-corner-right ui-combobox-toggle" )
+				.click(function() {
+					// close if already visible
+					if ( input.autocomplete( "widget" ).is( ":visible" ) ) {
+						input.autocomplete( "close" );
+						return;
+					}
+
+					// work around a bug (likely same cause as #5265)
+					$( this ).blur();
+
+					// pass empty string as value to search for, displaying all results
+					input.autocomplete( "search", "" );
+					input.focus();
+				});
+		},
+
+		destroy: function() {
+			this.wrapper.remove();
+			this.element.show();
+			$.Widget.prototype.destroy.call( this );
+		}
+	});
+    
+})( jQuery );
+
+$(function() {
+	$( "#combobox" ).combobox();
+	$( "#toggle" ).click(function() {
+		$( "#combobox" ).toggle();
+	});
+});
+
+</script>
+
+<script language="javascript">
+
+function open_diag(){
+popFullScreen('?mod=verifikasi_bpjs&cmd=cari_diagnosa&pid={PID}');
+	}
+
+
+function open_perujuk(){
+popFullScreen('?mod=verifikasi_bpjs&cmd=cari_perujuk_rs&pid={PID}');
+	}
+
+
+function editktp(){
+	popFullScreen('?mod=verifikasi_bpjs&cmd=update_ktp&pid={PID}');
+	}	
+	
+function generate_sep_man(){
+	
+	//alert(document.getElementById('tgl_sep').value);
+var cmanual		= document.getElementById('cmanual').checked;
+
+if(cmanual==true){
+		cmanual		= "ya";
+	}else{
+		cmanual		= "tidak";
+		}
+
+
+var nokartu		= document.getElementById('nokartu').value;
+var diagnosa	= document.getElementById('diagnosa').value;
+var catatan		= document.getElementById('catatan').value;
+var poly		= document.getElementById('poly').value;
+var no_rujukan	= document.getElementById('no_rujukan').value;
+var jp			= document.getElementById('jp').value;
+var pid			= document.getElementById('pid').value;
+var namapeserta = document.getElementById('namapeserta').value;
+var tgl_rujukan = document.getElementById('tgl_rujukan').value;
+var perujuk_rs = document.getElementById('perujuk_rs').value;
+
+
+
+if(perujuk_rs==""){ alert("RS Perujuk Belum Di Isi") ;  	
+	document.getElementById('bsep').value='Generate SEP ( Auto )';
+	document.getElementById('bsep').disabled=false;
+	 return false;}
+
+
+if(no_rujukan==""){ alert("No Rujukan Belum Di Isi"); return false; }
+if(tgl_rujukan==""){ alert("Tanggal Rujukan Belum Di Isi") ;  return false;}
+if(jp==""){ alert("Jenis Pelayanan Belum Di Isi") ; return false;}
+//if(catatan==""){ alert("Catatan Belum Di Isi") ;  return false;}
+if(poly==""){ alert("Poly Tujuan Belum Di Isi") ;return false;}
+if(diagnosa==""){ alert("Diagnosa Belum Di Isi") ; return false;}
+
+
+$.ajax({
+//url : "http://api.asterix.co.id/SepWebRest/peserta/nik/3671010911460005",
+        url: "?mod=verifikasi_bpjs&cmd=get_sep_manual&nokartu="+nokartu+"&diagnosa="+diagnosa+"&catatan="+catatan+"&poly="+poly+"&no_rujukan="+no_rujukan+"&jp="+jp+"&pid="+pid+"&namapeserta="+namapeserta+"&tgl_rujukan="+tgl_rujukan+"&tanpa_verifikasi="+cmanual,
+        type: "GET",
+    success: function(data) {
+		document.getElementById('sep').value=data;
+//		document.getElementById('sepnya').innerHTML=data; 
+	//	document.getElementById('verifikasi').style.display=''; 
+		
+		if(data !=''){
+			document.getElementById('bsep').style.display='none';
+			//document.getElementById('buttonsRed').style.display='none';
+			document.getElementById('is_manual').value='t';
+			 send_bpjs();
+			}
+     },
+     error:function(){
+        alert('ERROR!!!');
+                
+             
+     }
+     });
+	}
+
+function generate_sep(){
+    
+	
+var nokartu		= document.getElementById('nokartu').value;
+var diagnosa	= document.getElementById('diagnosa').value;
+var catatan		= document.getElementById('catatan').value;
+var poly		= document.getElementById('poly').value;
+var no_rujukan	= document.getElementById('no_rujukan').value;
+var jp			= document.getElementById('jp').value;
+var pid			= document.getElementById('pid').value;
+var namapeserta = document.getElementById('namapeserta').value;
+var tgl_rujukan = document.getElementById('tgl_rujukan').value;
+var perujuk_rs  = document.getElementById('perujuk_rs').value;
+var nmkelas	    = document.getElementById('nmkelas').value;
+var ktp			= document.getElementById('vktp').value;
+var nik			= document.getElementById('nik').value;
+var tgl_sep		= document.getElementById('tgl_sep').value;
+	
+if(nmkelas=='KELAS I'){
+	kelas_sep		= 1;
+	}else if (nmkelas == 'KELAS II'){
+	kelas_sep		= 2;
+	}else{
+	kelas_sep		= 3;
+	}
+
+
+
+/*
+if(no_rujukan==""){ 
+	alert("No Rujukan Belum Di Isi");  	
+	document.getElementById('bsep').value='Generate SEP ( Auto )';
+	document.getElementById('bsep').disabled=false;
+	return false; 
+}
+*/
+	if(ktp.trim()!=nik.trim() && nik !=''){
+		alert("NO KTP/NIK Tidak sama, Silahkan Edit No KTP/NIK terlebih dahulu");
+		document.getElementById('bsep').value='Generate SEP ( Auto )';
+		document.getElementById('bsep').disabled=false;
+		return false;
+		}
+
+if(perujuk_rs==""){ alert("RS Perujuk Belum Di Isi") ;  	
+	document.getElementById('bsep').value='Generate SEP ( Auto )';
+	document.getElementById('bsep').disabled=false;
+	 return false;}
+
+
+if(tgl_rujukan==""){ alert("Tanggal Rujukan Belum Di Isi") ;  	
+	document.getElementById('bsep').value='Generate SEP ( Auto )';
+	document.getElementById('bsep').disabled=false;
+	 return false;}
+if(jp==""){ alert("Jenis Pelayanan Belum Di Isi") ;  	
+	document.getElementById('bsep').value='Generate SEP ( Auto )';
+	document.getElementById('bsep').disabled=false;
+	return false;}
+//if(catatan==""){ alert("Catatan Belum Di Isi") ;  return false;}
+if(poly==""){ alert("Poly Tujuan Belum Di Isi") ;  	
+	document.getElementById('bsep').value='Generate SEP ( Auto )';
+	document.getElementById('bsep').disabled=false;
+	return false;}
+if(diagnosa==""){ alert("Diagnosa Belum Di Isi") ;  	
+	document.getElementById('bsep').value='Generate SEP ( Auto )';
+	document.getElementById('bsep').disabled=false;
+	return false;}
+
+
+$.ajax({
+        url: "?mod=verifikasi_bpjs&cmd=get_sep&nokartu="+nokartu+"&diagnosa="+diagnosa+"&catatan="+catatan+"&poly="+poly+"&no_rujukan="+no_rujukan+"&jp="+jp+"&pid="+pid+"&namapeserta="+namapeserta+"&tgl_rujukan="+tgl_rujukan+'&perujuk_rs='+perujuk_rs+'&nmkelas='+kelas_sep+'&tgl_sep='+tgl_sep,
+        type: "GET",
+    success: function(data) {
+		document.getElementById('sep').value=data;
+		document.getElementById('sepnya').innerHTML=data; 
+
+
+    var str = data;
+    var data = str.substring(0, 5);
+		if(data !='gagal'){
+			//document.getElementById('bsep').style.display='none';
+			//document.getElementById('buttonsRed').style.display='none';
+			 send_bpjs();
+
+			}else{
+			//alert("Kesalahan Generate SEP silahkan Cek Kembali Inputan");	
+				document.getElementById('bsep').value='Generate SEP ( Auto )';
+				document.getElementById('bsep').disabled=false;
+			}
+			
+     },
+     error:function(){
+        alert('ERROR!!!');
+                
+             
+     }
+     });
+	 
+	 	}
+		
+function send_bpjs(){
+	
+	var ktp		= document.getElementById('vktp').value;
+	var nik		= document.getElementById('nik').value;
+	
+	if(ktp.trim()!=nik.trim() && nik !=''){
+		alert("NO KTP/NIK Tidak sama, Silahkan Edit No KTP/NIK terlebih dahulu");
+		return false;
+	}
+	var sepnya  = document.getElementById('sep').value;
+		
+	if(sepnya ==''){
+		alert('ERROR !!! SEP Belum Dibuat');
+		return false;
+	}
+	
+	nmjnspeserta 	= document.getElementById('nmjnspeserta').value;
+	namapeserta 	= document.getElementById('namapeserta').value;
+	nmkelas 	= document.getElementById('nmkelas').value;
+	is_manual 	= document.getElementById('is_manual').value;
+	cmanual 	= document.getElementById('cmanual').value;
+
+	var nokartu		= document.getElementById('nokartu').value;
+	var diagnosa	= document.getElementById('diagnosa').value;
+	var catatan		= document.getElementById('catatan').value;
+	var poly		= document.getElementById('poly').value;
+	var no_rujukan	= document.getElementById('no_rujukan').value;
+	var jp			= document.getElementById('jp').value;
+	var tgl_rujukan = document.getElementById('tgl_rujukan').value;
+	var tlahir = document.getElementById('tglLahir').value;
+	var kdProvider = document.getElementById('kdProvider').value;
+	var nmProvider = document.getElementById('nmProvider').value;
+
+//	var kdProvider = document.getElementById('perujuk_rs').value;
+//	var nmProvider = document.getElementById('perujuk_rsname').value;
+
+	var sep      = document.getElementById('sep').value;
+	var tgl_sep      = document.getElementById('tgl_sep').value;
+	var alamat_provider      = document.getElementById('alamat_provider').value;
+
+
+
+
+var parentlocation = window.opener.document.URL;
+	
+if(document.getElementById('tipe').value==10){ //EDIT PENJAMIN
+
+parentlocation = parentlocation.replace('reload=yes','')
+parentlocation = parentlocation+'&ifirm_id={IFIMBPJS}&';
+}
+
+
+
+var fullink = parentlocation +'&verifikasi_bpjs=ok&namapeserta='+namapeserta+'&nmjnspeserta='+nmjnspeserta+'&nokartu='+nokartu+'&nmkelas='+nmkelas+'&nik='+nik+'&is_manual='+is_manual+'&kdProvider='+kdProvider+'&nmProvider='+nmProvider+'&tgl_lahirbpjs='+tlahir+'&no_rujukan='+no_rujukan+'&tgl_rujukan='+tgl_rujukan+'&jenis_pelayanan='+jp+'&diagnosa_awal='+diagnosa+'&catatan_bpjs='+catatan+'&poli_tujuan='+poly+'&bypass='+cmanual+'&status_kepesertaan=Kepesertaan Telah di Verifikasi&no_sjp='+sep+'&dari_bpjs=t&rujukan=4&alamat_provider='+alamat_provider+'&tgl_sep='+tgl_sep;
+//alert(fullink);
+window.opener.document.location.replace(fullink);
+window.close();
+
+
+	window.opener.document.getElementById('no_sjp').readOnly=true;
+
+	window.opener.document.getElementById('kdProvider').value=kdProvider;
+	window.opener.document.getElementById('nmProvider').value=nmProvider;
+	window.opener.document.getElementById('diagnosa_awal').value=diagnosa;
+	window.opener.document.getElementById('catatan').value=catatan;
+	window.opener.document.getElementById('no_rujukan').value=no_rujukan;
+	window.opener.document.getElementById('jenis_pelayanan').value=jp;
+	window.opener.document.getElementById('tgl_rujukan').value=tgl_rujukan;
+	window.opener.document.getElementById('verifikasi_bpjs').value='ok';
+	window.opener.document.getElementById('namapeserta').value=document.getElementById('namapeserta').value;
+	window.opener.document.getElementById('nmjnspeserta').value=document.getElementById('nmjnspeserta').value;
+	window.opener.document.getElementById('nokartu').value=document.getElementById('nokartu').value;
+	window.opener.document.getElementById('nmkelas').value=document.getElementById('nmkelas').value;
+	window.opener.document.getElementById('nik').value=document.getElementById('nik').value;
+	window.opener.document.getElementById('no_sjp').value=document.getElementById('sep').value;
+	window.opener.document.getElementById('is_manual').value=document.getElementById('is_manual').value;
+	window.opener.document.getElementById('tglLahir').value=tlahir;
+	window.opener.document.getElementById('poli_tujuan').value=poly;
+	window.opener.document.getElementById('verifikasi_bpjs_show').innerHTML='Kepesertaan Telah di Verifikasi';
+	
+	
+	if(document.getElementById('tipe').value==2){ // rajal
+		window.opener.document.getElementById('nopeg').value=nokartu;
+
+	}else if(document.getElementById('tipe').value==3){ //ugd
+		window.opener.document.getElementById('nopeg').value=nokartu;
+	}else if(document.getElementById('tipe').value==4){ //lab
+		window.opener.document.getElementById('nopeg2').value=nokartu;
+	}else if(document.getElementById('tipe').value==5){ //RAD
+		window.opener.document.getElementById('nopeg').value=nokartu;
+
+	}else if(document.getElementById('tipe').value==10){ //EDIT PENJAMIN
+		window.opener.document.getElementById('nopeg').value=nokartu;
+
+
+	}else{
+		window.opener.document.getElementById('nopeg').value=nokartu;
+		}
+	
+	
+	if(document.getElementById('cmanual').checked==true){
+		window.opener.document.getElementById("bypass").value=document.getElementById('cmanual').value;
+		}
+
+
+
+	window.close();
+	}
+
+
+function tampilmanual(){
+	
+	if(document.getElementById('cmanual').checked==true){
+			document.getElementById('tampilsepman1').style.display="";
+			document.getElementById('tampilsepman2').style.display="";
+			document.getElementById('tampilsepman3').style.display="";
+			document.getElementById('tampilsepman4').style.display="";
+			document.getElementById('tampilsepman5').style.display="";
+			document.getElementById('tampilsepman6').style.display="";
+			document.getElementById('tampilsepman7').style.display="";
+			document.getElementById('tampilsepman8').style.display="";
+			document.getElementById('hilangmanual1').style.display="none";
+			document.getElementById('hilangmanual2').style.display="none";
+			document.getElementById('hilangmanual3').style.display="none";
+			document.getElementById('hilangmanual4').style.display="none";
+			document.getElementById('hilangmanual5').style.display="none";
+			document.getElementById('hilangmanual6').style.display="none";
+			document.getElementById('hilangmanual7').style.display="none";
+			//document.getElementById('bsep').style.display="none";
+			document.getElementById('no_rujukan').style.border="";
+			document.getElementById('no_rujukan').style.backgroundColor="";
+			document.getElementById('tgl_rujukan').style.border="";
+			document.getElementById('tgl_rujukan').style.backgroundColor="";
+		}else{
+			document.getElementById('tampilsepman1').style.display="none";
+			document.getElementById('tampilsepman2').style.display="none";
+			document.getElementById('tampilsepman3').style.display="none";
+			document.getElementById('tampilsepman4').style.display="none";
+			document.getElementById('tampilsepman5').style.display="none";
+			document.getElementById('tampilsepman6').style.display="none";
+			document.getElementById('tampilsepman7').style.display="none";
+			document.getElementById('tampilsepman8').style.display="none";
+			document.getElementById('hilangmanual1').style.display="";
+			document.getElementById('hilangmanual2').style.display="";
+			document.getElementById('hilangmanual3').style.display="";
+			document.getElementById('hilangmanual4').style.display="";
+			document.getElementById('hilangmanual5').style.display="";
+			document.getElementById('hilangmanual6').style.display="";
+			document.getElementById('hilangmanual7').style.display="";
+			}
+		
+
+	}
+
+function muncul_tanggal(){
+	method   = document.getElementById('method').value;
+	if(method=='rujukan/tglrujuk'){
+		document.getElementById('tglnya').style.display='';
+		}else{
+		document.getElementById('tglnya').style.display='none';
+	}
+	document.getElementById('cari').value='';	
+}
+
+function Hitung(){
+
+	var curText = document.getElementById('no_rujukan').value.length;
+
+	var maxText = 19;
+
+	var sisa = maxText - curText;
+
+	var isi = document.getElementById('sisa_digit');
+	isi.innerHTML = 'sisa digit : '+sisa+' digit';
+
+}
+
+function update_tglplg() {
+	var pid = document.getElementById('pid').value;
+	var tipe = document.getElementById('tipe').value;
+	
+	popFullScreen('?mod=verifikasi_bpjs&cmd=frm_update_tglplg&pid='+pid+'&tipe='+tipe+'&{SID}');
+}
+</script>
+
+
+<div style="float:left; width:100%; border-bottom:#0C6 solid 2px; margin-bottom:5px;">
+<img src="assets/bpjs/img/bpjs_verif.png"  height="40px" style="float:right"/>
+<img src="assets/bpjs/img/teramedik.png"  height="50px" style="float:right; margin-top:-5px;"/>
+
+<h1 style="float:left; margin:0; padding:0; border:none; margin-bottom:-10px;">Verifikasi Kepesertaan BPJS<span style="color:{COLORR}">{VSTATUSSERVER}</span></h1>
+</div>
+
+<div style="clear:both"></div>
+<div class="listing">
+<form action="?mod=verifikasi_bpjs&cmd=data_bpjs" name="form1"  id="form1" method="post">
+<input name="pid" type="hidden" id="pid" value="{PID}" />
+<input name="tipe" type="hidden" id="tipe" value="{TIPE}" />
+
+<table width="100%" border="0" style="font-size:1em">
+  <tr>
+    <td class="label">Jenis Pencarian</td>
+    <td>
+    	<select name="method" onchange="muncul_tanggal();" id="method">
+        		<option value="peserta">Nomor Kartu BPJS</option>
+        		<option value="peserta/nik">NIK / KTP</option>
+        		<option value="rujukan">No. Rujukan</option>
+        		<option value="rujukan/peserta">No. Rujukan Kartu BPJS</option>
+        		<option value="rujukan/tglrujuk">Tanggal Rujukan</option>
+        </select>
+        
+&nbsp;&nbsp;&nbsp;
+<input type="text" name="cari" id="cari" value="{CARI}" />       
+
+<img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('cari', 'y-mm-dd')" style="display:none" id="tglnya" />
+
+&nbsp;&nbsp;&nbsp;
+<input type="submit" name="submit" value="CARI" />        
+    
+    </td>
+    <td>&nbsp;</td>
+  </tr>
+  <tr style="display:none">
+    <td colspan="3" style="color:#F00;"><input type="checkbox" name="cmanual" id="cmanual" value="t" onchange="tampilmanual();" /> 
+    Gunakan SEP MANUAL untuk Pasien yang memiliki kartu BPJS yang belum terdaftar di data BPJS / Koneksi Terputus</td>
+    </tr>
+</table>
+</form>
+    
+<div style="clear:both"></div>
+
+<form action="?mod=verifikasi_bpjs&cmd=data_bpjs_simpan" name="form1"  id="form1" method="post" class="register">
+
+
+<input type="hidden" name="pid" id="pid" value="{PID}" />
+<input type="hidden" name="kdProvider" value="{KDPROV}" id="kdProvider" />
+<input type="hidden" name="nmProvider" value="{NMPROV}" id="nmProvider" />
+<input type="hidden" name="tglLahir" value="{VTGLLAHIR}" id="tglLahir" />
+
+            <fieldset class="row1" style="width:50%">
+                <legend>Data Pasien Rumah Sakit</legend>
+<div style="float:left; width:50%;">
+                <p style="float:left">    
+                    <label>Medical Record</label>
+                    <span class="dalem">{VRM}</span>
+                    <label>Nama Pasien</label>
+                    <span class="dalem">{VPASIEN}</span>
+ 					<input type="hidden" id="pid" value="{PID}" />
+                 </p>
+</div>
+<div style="float:left; width:50%;">
+				
+                <p style="float:left">    
+                    <label>No NIK / KTP </label>
+                    <span id="ktpnya" class="dalem" style="float:left">{VKTP}
+                    
+                    <input type="button" name="editkp" value="Edit KTP" onclick="editktp();" style="float:right; width:60px; margin-top:-10px;" />
+                    
+                    </span>&nbsp;&nbsp;<input type="hidden" name="vktp" id="vktp" value="{VKTP}" style="float:left" />
+                 </p>
+				
+</div>
+
+            </fieldset>
+
+<fieldset class="row3" style="width:45%">
+    <legend>5 (Lima) Riwayat  Kunjungan Terakhir Peserta</legend>
+
+<div class="print" style="margin:auto; padding:0">
+<table width="100%" border="0" style="font-size:.9em">
+<thead>
+  <tr>
+    <th style="background:#090">No</th>
+    <th style="background:#090">Jns Pelayanan</th>
+    <th style="background:#090">Tgl SEP</th>
+    <th style="background:#090"> No SEP</th>
+    <th width="30%" style="background:#090">Poli Tujuan</th>
+    <th style="background:#090">Tgl Pulang</th>
+  </tr>
+</thead>
+<tbody style="display:{VDIS}">
+<!-- BEGIN DYNAMIC BLOCK: last_row -->
+  <tr style="padding:0px; margin:0;">
+    <td>{VNO}</td>
+    <td>{VJNSPELAYANAN}</td>
+    <td>{TGLSEP}</td>
+    <td>{VSEP}</td>
+    <td><span style="color:#000; font-size:.9em; border:none; margin:0; padding:0;; float:left">[{KDPOLY}]</span> <span style="float:left; margin:auto; margin-left:5px; padding:0">{NMPOLY}</span></td>
+    <td>{TGLPLG}</td>
+  </tr>
+<!-- END DYNAMIC BLOCK: last_row -->
+</tbody>
+</table>
+
+</div>
+</fieldset>
+
+<div style="clear:both"></div>
+
+            <fieldset class="row2" style="display:{VDIS}">
+                <legend>Data Kepesertaan BPJS</legend>
+                <p>
+                    <label>Nama Peserta</label>
+					<span class="dalem" style="letter-spacing:5px; font-weight:bold">
+					{NAMAPESERTA}
+					<input type="hidden" name="namapeserta" value="{NAMAPESERTA}" id="namapeserta" />
+                    </span>
+
+                </p>
+
+                <p>
+                    <label>Jenis Kepesertaan</label>
+					<span class="dalem">
+						{NMJNSPESERTA} <input type="hidden" name="nmjnspeserta" value="{NMJNSPESERTA}" id="nmjnspeserta" />
+                    </span>
+                </p>
+                <p>
+<div style="float:left; width:50%">
+                    <label>Nomor Kartu</label>
+					<span class="dalem">
+						{NOKARTU} <input type="hidden" name="nokartu" value="{NOKARTU}" id="nokartu" />
+                    </span>
+</div>
+<div style="float:left; width:50%">
+                    <label>Kelas Tanggungan</label>
+					<span class="dalem">
+						{NMKELAS} <input type="hidden" name="nmkelas" value="{NMKELAS}" id="nmkelas"/>
+                    </span>
+</div>
+
+<p>
+<div style="float:left; width:50%">
+                    <label>No NIK / KTP</label>
+                    <span class="dalem">
+                    {NIK} <input type="hidden" name="nik" value="{NIK}" id="nik" />
+                    </span>
+</div>
+<div style="float:left; width:50%">
+                    <label>Jenis Kelamin</label>
+                    <span class="dalem">
+                    {SEX2} ({SEX}) <input type="hidden" name="sex" value="{SEX}" id="sex" />
+                    </span>
+</div>
+                </p>
+                <p>
+<div style="width:50%; float:left">
+              <label>Tanggal Lahir</label>
+					<span class="dalem">{TLAHIR}</span> <input type="hidden" name="tlahir" id="tlahir" value="{TLAHIR}" />
+</div>
+
+<div style="width:50%; float:left">
+              <label>Tanggal Cetak Kartu</label>
+					<span class="dalem">{VTGLCETAK}</span> <input type="hidden" name="tlahir" id="tlahir" value="{TLAHIR}" />
+</div>
+                </p>
+
+                <p>
+              <label>Fasilitas Kesehatan Peserta</label>
+					<span class="dalem">{KDPROV} | {NMPROV}</span>
+                </p>
+
+
+            </fieldset>
+            <fieldset class="row3" style="display:{VDIS}">
+                <legend >Parameter Pembuatan SEP </legend>
+                <p>
+                    <label>No Rujukan</label>
+		<input type="text" id="no_rujukan" name="no_rujukan" value="{NORUJUK}"  {VREADRUJ} style="width:50%;" onKeyUp='Hitung();' maxlength="19"/>
+		<span id="sisa_digit" style="font-weight:bold;font-style:italic;">sisa digit : 19 digit</span>
+                </p>
+                <p>
+                    <label>Faskes Perujuk</label>
+                    <div style="float:left; width:50%">
+                            <input type="hidden" value="{KDPROV}" id="perujuk_rs" name="perujuk_rs" />
+                            <div id="perujuk_rsname" style="clear:both; font-weight:bold; color:red; margin-left:10px;">{KDPROV} | {NMPROV}</div>
+                            <div id="perujuk_rsalamat" style="clear:both; font-weight:bold; color:green; margin-left:10px;"></div>
+                            <input type="hidden" value="" id="alamat_provider" name="alamat_provider" />
+                    </div>
+                    
+                    <div style="float:left; width:40%; margin-top:-12px; padding-left:5px">
+                            <input type="button" name="prjk" id="prjk" value="..." onclick="open_perujuk();" style="color:#FFF; width:50px" />
+                    </div>
+                </p>
+
+                <p>
+                    <label>Diagnosa Awal</label>
+                        <input type="text" name="diagnosa" id="diagnosa" readonly="readonly"  value="{VDIAG}" style="width:50%"/><input type="button" name="diagnose" value="..." onclick="open_diag();" style="color:#FFF; width:50px" />
+                </p>
+
+            <div style="clear:both"></div>
+            <div  style="float:left; width:50%">
+                            <p>
+                                <label>Jenis Pelayanan</label>
+                                <select name="jp" id="jp">
+                                        <option value="1" {DRANAP}>Rawat Inap</option>
+                                        <option value="2" {DRAJAL}>Rawat Jalan</option>
+                                </select>
+                            </p>
+            </div>
+            <div  style="float:left; width:50%">
+                    <p>
+                        <label>Poli Tujuan</label>
+                        {VPOLY}
+                    </p>
+            </div>
+<div style="clear:both"></div>
+<div  style="float:left; width:50%">
+                <p>
+                    <label>Tanggal Rujukan</label>
+                    <input type="text" id="tgl_rujukan" readonly="readonly" value="{TGLRUJUK}"/> 
+                    <img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl_rujukan', 'y-mm-dd')" />
+                </p>
+</div>
+<div  style="float:left; width:50%;">
+                <p>
+                    <label>Tanggal SEP</label>
+                    <input type="text" name="tgl_sep" id="tgl_sep" size="20" maxlength="10" readonly="readonly" value="{VTGLSEP}" /> 
+                    <img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl_sep', 'y-mm-dd')" />
+
+                </p>
+</div>
+                <p>
+                    <label>Catatan</label>
+					<textarea id="catatan" style="width:100%">{CATATAN}</textarea>
+                </p>
+
+                <span id="sepnya" style="font-size:13px; color:#F00; font-weight:bold"></span> 
+                <input type="hidden" name="sep" id="sep" value="{SEP}" />
+                <input type="hidden" name="is_manual" id="is_manual" />
+                
+             </fieldset>
+
+            <div>
+           <div style="clear:both"></div>
+
+        <div style="width:98%; background:url(assets/bpjs/img/foot.jpg) repeat-x; height:20px; padding:5px; text-align:right; padding-right:2%;">
+<h1 style="float:left; margin:auto; padding:0; font-family:Arial, Helvetica, sans-serif; color:#FFF; font-size:1em; margin-left:10px;">Verifikasi Kepesertaan Pasien BPJS Kesehatan</h1>
+<input type="button" name="bsep" value="Generate SEP ( Auto )" onclick="this.value = 'Please wait...';this.disabled = true;generate_sep();" id="bsep" style="color:#FFF; display:{VDIS}; float:right" />&nbsp;&nbsp;
+<input type="button" name="manualsep" value="Generate SEP ( Manual )" onclick="generate_sep_man();" id="buttonsRed"  style="display:; float:right"/>
+&nbsp;&nbsp;
+<input type="button" name="updatetglplg" value="Update Pulang BPJS" onclick="update_tglplg();" id="buttonsRed"  style="color:#000; display:{VDIS}; float:right"/> 
+        </div>            
+</div>
+        </form>

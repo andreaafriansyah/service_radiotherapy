@@ -1,0 +1,73 @@
+<!-- start update_complain_suportservice.html --> 
+<div align="center"> 
+  <table width="100%"    >    
+    <tr> 
+      <td align="left" ><img src="images/icon/nurse.gif" align="absmiddle"> {TITLE} 
+      </td>
+    </tr>
+  </table>
+   {ERRORMSG}
+<body onLoad="">
+  <form action="?mod=masterdata_suportservice&cmd=complain_finish_save&cssid={VSSID}&{MYSID}" name="addform" method="post" >
+    <br>
+    <table width="100%"    >
+     
+      <tr align="left"> 
+        <td width="3%" align="right">1.</td>
+        <td colspan="2">{DATETIMECOMPLAIN}</td>
+        <td width="54%" >{VDATETIMECOMPLAIN}</td>
+      </tr>
+      <tr align="left"> 
+        <td align="right" width="3%">2.</td>
+        <td colspan="2">{USERCOMPLAIN}</td>
+        <td  width="54%">{VUSERCOMPLAIN}</td>
+      </tr>
+      </tr>
+      <tr align="left"> 
+        <td align="right" width="3%">3.</td>
+        <td colspan="2">{REPORT}</td>
+        <td  width="54%">{VREPORT}</td>
+      </td>
+      </tr>
+      <tr align="left"> 
+        <td align="right" width="3%">4.</td>
+        <td colspan="2">{LOCATION}</td>
+        <td  width="54%">{VLOCATION}</td>
+      </tr>
+      <tr align="left"> 
+        <td align="right" width="3%">5.</td>
+        <td colspan="2">{UNIT}</td>
+        <td  width="54%">{VUNIT}</td>
+      </tr>
+      <tr align="left" > 
+        <td align="right" width="3%">6.</td>
+        <td colspan="2">{CITO}</td>
+        <td  width="54%" >{VCITO} </td>
+      </tr>
+     <tr align="left" > 
+        <td width="3%" height="64" align="right">7.</td>
+        <td colspan="2">{WORK_NOTE}</td>
+        <td  width="54%">
+        <textarea name="WORKNOTE" cols="60" rows="5"  id="WORKNOTE">{VWORKNOTE}</textarea></td>
+      </tr>
+      <tr align="left"> 
+        <td align="right" width="3%">8.</td>
+        <td colspan="2">{FINISH}</td>
+        <td  width="54%"><input name="finish" type="radio" value="true" onClick="NewWindow('?mod=popup_confirm_auth_complan_suportservice&{SID}','popup_auth_lab',350,200,'yes');return false;" {yes_checkedfinish} />
+{YA}
+  <input name="finish" type="radio" value="false"  {no_checkedfinish} />
+{TIDAK}</td>
+      </table>
+    </td>
+      </tr>
+    </table>
+<div align="center"><br>
+	 <input name="kirim" type="submit" id="kirim"  value="{SUBMIT}">
+     <input name="batal" type="button" id="batal" value="{CANCEL}"  onClick="window.close();">
+     <input name="cssid" type="hidden" id="caiid" value="{VSSID}">
+      <br>
+    </div>
+<p>&nbsp;</p>
+ </form>
+<!-- end finish_complain.html -->
+</div>

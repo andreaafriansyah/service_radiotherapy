@@ -1,0 +1,158 @@
+<!-- START: laporan_pasien_ranap_aktif.html -->
+<link rel="stylesheet" type="text/css" href="assets/dataTables/datatables.min.css">
+<script language="javascript" type="text/javascript" src="assets/dataTables/datatables.min.js"></script>
+<style type="text/css">
+  table.dataTable thead th, table.dataTable tfoot th {
+    font-weight : normal;
+  }
+  
+  #list_data_wrapper .dt-buttons {
+    float:right;
+  }
+
+  #list_data_wrapper .dataTables_filter {
+    color : #15428B;
+    float : left;
+    font : .9em Arial, Helvetica, sans-serif;
+    text-align : left;
+    text-shadow: 1px 1px 0 #ccc;
+    margin-right:10px;
+    padding: 10px 15px;
+    border-right : 1px solid #aaa;
+  }
+
+  #list_data_wrapper .dataTables_length {
+    padding: 10px 15px;
+  }
+  
+  #list_data_wrapper .dataTables_filter input {
+    padding: 4px;
+    width : 300px;
+  }
+  
+  #list_data_wrapper .dt-buttons button.dt-button{
+    font-weight : bold;
+    padding : .2em 2em;
+  }
+  
+  #list_data_wrapper .dataTables_length{
+    color : #15428B;
+    font: .9em Arial, Helvetica, sans-serif;
+    text-shadow: 1px 1px 0 #ccc;
+  }
+  #list_data_wrapper .dataTables_length select {
+    font: .8em Arial, Helvetica, sans-serif;
+  }
+</style>
+<script type="text/javascript">
+  $(document).ready( function () {
+    /* dom option : 
+      l - length changing input control
+      f - filtering input
+      t - The table!
+      i - Table information summary
+      p - pagination control
+      r - processing display element
+      B - Buttons
+      R - ColReorder
+      S - Scroller
+      P - SearchPanes
+      Q - SearchBuilder
+    */
+    
+		/*
+    $('#list_data').DataTable({
+      dom : 'flrtip',
+      buttons: [
+        'searchBuilder',
+        {
+          extend: 'excel',
+          title: '{TITLE}',
+          exportOptions: {
+            columns: ':not(.td_fungsi)'
+          }
+        },
+        {
+          extend: 'print',
+          title: '{TITLE}',
+          exportOptions: {
+            columns: ':not(.td_fungsi)'
+          }
+        }
+      ]
+    });
+		*/
+  } );
+</script>
+
+<div class="general-container">
+	<form name="frm" id="frm" method="GET" class="forms">
+		<input type="hidden" name="mod" value="laporan_morning_report" />
+		<header>{TITLE}</header>
+		<div class="padding-10 form-bg">
+			<fieldset class="sxt">
+				<div>
+					<label class="float-fix">{{Tanggal Hari Aktif}}</label>
+					<input class="float" style="width: 70%;" type="text" name="tgl1" id="tgl1" size="20" maxlength="10" readonly="" value="{tgl1}" />
+					<span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+				</div>
+			</fieldset>
+		</div>
+		<footer>
+			<div class="left">
+				<input class="btn btn-default" type="button" name="xls" id="xls" value="Export ke Excel" onclick="submitHandler('xls');" >
+				<input class="btn btn-default" type="button" name="print" id="print" value="Cetak" onclick="submitHandler('prn');" />
+			</div>
+			<input class="btn btn-primary" type="submit" name="tampil_button" value="{{Tampil}}" />
+		</footer>
+	</form>
+
+	<table width="100%" id="list_data" class="typ1 strp">
+		<thead>
+			<tr align="center">
+				<th width="5px">No.</th>
+				<th width="50px">{{RM}}</th> 
+				<th>{{Nama Pasien}}</th>
+				<th>{{Penjamin}}</th>
+				<th>{{Initial Diagnose // diagnosa ICD DOKTER}}</th>
+				<th>{{Coding UPJ}}</th>
+				<th>{{Perubahan Diagnosa}}</th>
+				<th>{{DPJP}}</th>
+				<th>{{Umur}}</th>
+				<th>{{Tanggal Masuk}}</th>
+				<th>{{Lama}}</th>
+				<th>{{Kelas}}</th> <!-- Hak Kelas -->
+				<th>{{Charger Class}}</th> <!-- kelas titipan -->
+				<th>{{Cover Class}}</th> <!-- kelas ditempati -->
+				<th>{{Ket}}</th>
+				<th>{{Total Billing}}</th>
+				<th>{{Sisa Plafon}}</th>
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr>
+				<td align="center">{VNO}</td>
+				<td align="center">{VMRN}</td> 
+				<td>{VNAMA_PASIEN}</td>
+				<td>{VPENJAMIN}</td>
+				<td>{VDIAGNOSA}</td>
+				<td>{VICD10}</td>
+				<td>{VREAL_ICD10}</td>
+				<td>{VNAMA_DOKTER}</td>
+				<td align="center">{VUMUR}</td>
+				<td align="center">{VTGL}</td>
+				<td>{VDAYS}</td>
+				<td>{VKELAS}</td>
+				<td>{VCHARGER_CLASS}</td>
+				<td>{VCOVER_CLASS}</td>
+				<td></td>
+				<td align="right">{VTOTAL_BILLING}</td>
+				<td align="right">{VSISA_PLAFON}</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+	</table>
+
+</div>
+<!-- END: laporan_pasien_ranap_aktif.html -->

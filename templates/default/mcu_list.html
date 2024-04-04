@@ -1,0 +1,59 @@
+<!--start mcu_list.html-->
+<div class="general-container">
+
+    <form name="myform" method="post" action="?mod=mcu_sub_setup&cmd=list_paket_mcu&{SID}" class="forms">
+        <header>{Daftar_Paket_MedicalCheckUp}</header>
+        <div class="padding-10 form-bg">
+            <fieldset class="hlf">
+                <div>
+                    <label>{{Nama Paket}}</label>
+                    <input type="text" name="cari_nama" value="{VCARINAMA}">
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label>{STATUS}</label>
+                    {VSTATUS}
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <input class="btn btn-default" name="" type="button" value="{Tambah_Paket}"  onClick="NewWindow('?mod=mcu1&cmd=add_paket_mcu&mode=add&{SID}', 'mcu_baru', 1000, 600, 'yes')">
+            <input class="btn btn-primary" name="" type="submit" value="{{CARI}}" >
+        </footer>
+    </form>
+
+    <table width="100%" class="typ1 strp">
+        <thead>
+            <tr>
+                <th width="5%" >No</th>
+                <th>{Nama_Paket}</th>    
+                <th width="27%" >&nbsp;</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr {LISTCLASS}> 
+                <td align="center">{VNO}</td>
+                <td><a href="?mod=mcu_sub_setup&cmd=view_paket_mcu&mpid={VMPID}&{SID}">{VNMP}</a></td>
+                <td align="center">
+                    <input type="button" name="btn" value="Penjamin" class="btn btn-default btn-small" onclick="NewWindow('?mod=mcu1&cmd=mcu_paket_penjamin&mpid={VMPID}&{SID}','paket','600','500','yes');return false;">
+                    <input type="button" name="btn" value="Tarif" class="btn btn-default btn-small" onclick="NewWindow('?mod=mcu1&cmd=mcu_tarif&mpid={VMPID}&{SID}','paket','600','500','yes');return false;">
+                    <input type="button" name="btn" value="Edit" class="btn btn-default btn-small" onclick="NewWindow('?mod=mcu1&cmd=add_paket_mcu&mpid={VMPID}&mode=edit&{SID}', 'mcu_edit', 1000, 600, 'yes');">
+                    <input type="button" name="btn" value="Hapus" class="btn btn-default btn-small" onclick="if(confirm('{MODEACTIVEKET}?'))NewWindow('?mod=mcu1&cmd=add_paket_mcu&mpid={VMPID}&mode={MODEACTIVE}&{SID}', 'mcu_edit', 1000, 600, 'yes');">
+                    <!-- <a href="?mod=mcu1&cmd=mcu_paket_penjamin&mpid={VMPID}&{SID}" onclick="NewWindow(this.href,'paket','600','500','yes');return false;"><img src="images/data_medis.gif" width="16" height="16" border="0" align="absmiddle" alt="Tambah Penjamin" title="Tambah Penjamin"></a> -->
+                    <!-- <a href="?mod=mcu1&cmd=mcu_tarif&mpid={VMPID}&{SID}" onclick="NewWindow(this.href,'paket','600','500','yes');return false;"><img src="images/icon/rp.gif" width="16" height="16" border="0" align="absmiddle"></a> -->
+                <!-- <img src="images/icon/note.gif" style="cursor:hand" alt="{Detail_Paket}" width="16"  align="absmiddle" onClick="NewWindow('?mod=mcu1&cmd=add_paket_mcu&mpid={VMPID}&mode=edit&{SID}', 'mcu_edit', 1000, 600, 'yes');">&nbsp; -->
+                <!-- <img src="{IMGHAPUS}" style="cursor:hand" alt="{Hapus_Paket}" width="16"  align="absmiddle" onClick="if(confirm('{Apakah_anda_yakin?}'))NewWindow('?mod=mcu1&cmd=add_paket_mcu&mpid={VMPID}&mode={MODEACTIVE}&{SID}', 'mcu_edit', 1000, 600, 'yes');"> -->
+                <!-- <img src="{IMGHAPUS}" style="cursor:hand" alt="{Hapus_Paket}" width="16"  align="absmiddle" onClick="if(confirm('{MODEACTIVEKET}?'))NewWindow('?mod=mcu1&cmd=add_paket_mcu&mpid={VMPID}&mode={MODEACTIVE}&{SID}', 'mcu_edit', 1000, 600, 'yes');"> -->
+                </td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+      </tbody>
+    </table>
+    
+
+	
+
+</div>
+<!--end mcu_list.html-->

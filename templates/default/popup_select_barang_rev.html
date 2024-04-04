@@ -1,0 +1,237 @@
+<!-- start popup_select_barang_rev.html -->
+<script language="javascript" src="assets/base/scripts/system/jquery.layout.min.js"></script>
+<script language="javascript" src="assets/base/scripts/layout/simple2.search.popup.layout.js"></script>
+
+<script language="javascript">
+
+$(document).ready(function()
+{
+   $("input#keyw").focus(); 
+});
+
+function pushData(id) {
+    
+    var coaid          = document.getElementsByName('coaid[]')[id].value;
+    var coacogs        = document.getElementsByName('coacogs[]')[id].value;
+    var is_cost_center = document.getElementsByName('is_cost_center[]')[id].value;
+    var kode_brg       = document.getElementsByName('kode_brg[]')[id].value;
+    var nama_brg       = document.getElementsByName('nama_brg[]')[id].value;
+    var satuan_default = document.getElementsByName('satuan_default[]')[id].value;
+    var kode_satuan    = document.getElementsByName('kode_satuan[]')[id].value;
+    var kodeBrgList    = window.opener.document.getElementsByName('kode_brg[]');
+	var stok_min       = document.getElementsByName('stok_min[]')[id].value;
+	var stok_max      = document.getElementsByName('stok_max[]')[id].value;
+	var stok_akh       = document.getElementsByName('stok_akh[]')[id].value;
+    var must_stok      = document.getElementsByName('stok_must[]')[id].value;
+    
+    isi_satuan = kode_satuan.split(':');
+
+    if(document.getElementById('kode_gk_tujuan').value=='1' || document.getElementById('is_cost').value=='yes')
+        var stok    = document.getElementsByName('stok_all[]')[id].value;
+    else
+        var stok    = document.getElementsByName('stok[]')[id].value;
+    
+    if(parseFloat(stok)<=0) {
+        alert('Stok item '+nama_brg+' kosong !');
+        return false;
+    }
+    
+    for(var i=0;i<kodeBrgList.length;i++) {
+        if((kode_brg==kodeBrgList[i].value)) {
+            return false;
+        }
+    }
+    
+    if( $('#type_tr').val()==2 )
+    {
+        must_stok = must_stok/isi_satuan[1];
+
+        window.opener.addItem(coaid,coacogs,is_cost_center,kode_brg,nama_brg,isi_satuan[0],satuan_default,'',stok,'','','',stok_min,stok_max,stok_akh,must_stok,isi_satuan[1]);
+    }
+    else
+    {
+        window.opener.addItem(coaid,coacogs,is_cost_center,kode_brg,nama_brg,isi_satuan[0],satuan_default,'',stok,'','','',stok_min,stok_max,stok_akh,'',isi_satuan[1]);
+    }
+}
+
+function input_all()
+{
+    var check = document.querySelectorAll('.pil_data');
+
+    var jum = 0;
+    for(i=0;i<check.length;i++)
+    {
+        if(check[i].checked == true)
+        {
+            var jum = 1;
+            pushData(i);
+            check[i].checked=false;
+            document.getElementById('check_all').checked = false;
+        }
+
+    }
+
+    if(jum==0)
+    {
+        alert('Tidak ada item yang dipilih');
+        return false;
+    }
+}
+
+function cek_stok_kirim(nilai_combo,id,nilai_statis)
+{
+    var satuan = nilai_combo.split(':');
+    var nilai_now = nilai_statis;
+
+    var nilai_akhir = nilai_now/satuan[1];
+
+    document.getElementById('stok_kirim_'+id).innerHTML = nilai_akhir;
+}
+
+function check_semua(id)
+{
+    var check = document.querySelectorAll('.pil_data');
+
+    var jum = 0;
+    if(id.checked==true)
+    {
+        for(i=0;i<check.length;i++)
+        {
+            check[i].checked=true;
+        }
+    }
+    else
+    {
+        for(i=0;i<check.length;i++)
+        {
+            check[i].checked=false;
+        }   
+    }
+}
+
+</script>
+
+<div class="popwrap">
+    
+    <div class="popheader">
+        
+        <!-- <h1>{TITLE}</h1> -->
+        <form name="frm" id="frm" action="?mod=farmasi_list_transfer_gudang&cmd=popup_select_gudang_rev&from={VFROM}&{SID}" method="GET">
+            <input type="hidden" name="mod" value="farmasi_list_transfer_gudang" />
+            <input type="hidden" name="cmd" value="popup_select_barang_rev" />
+            <input type="hidden" name="kode_gk" value="{VKODE_GK}" />
+            <input type="hidden" name="kode_gk_tujuan" id="kode_gk_tujuan" value="{VKODE_GK_TUJU}" />
+            <input type="hidden" name="nama_ruangan" value="{VNAMA_RUANG}" />
+            <input type="hidden" name="is_cost" id="is_cost" value="{VIS_COST}" /> 
+            
+            <fieldset class="fth">
+                <div>
+                    <label>Kategori barang</label>
+                    <span>
+                        <input name="obat" id="obat" type="radio" value="t" {checked}> Obat/Alkes
+                        <input type="radio" name="obat" id="obat" value="f" {checked1}> Logistik
+                    </span>
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>Type Transfer</label>
+                    <select name="type_tr" id="type_tr" class="float" onchange="document.getElementById('delay').style.display='';document.getElementById('frm').submit();">
+                        <option value="1" {VSEL1}>Normal</option>
+                        <option value="2" {VSEL2}>Minimal Stok</option>
+                    </select>
+                    <div id="delay" style="display: none; margin-left: 20px; float: left;"> Please Wait ... <img src="images/ajax-loader.gif" />
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>Kategori Barang</label>
+                    {CKATBARANG}
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>Material Group</label>
+                    {COMB_MATERIAL_GROUP}
+                </div>
+            </fieldset>
+            <fieldset>
+                <div>
+                    <label>{Cari}</label>
+                    <input type="text" name="key" id="key" size="75" value="{VKEY}" placeholder="Contoh : Nama Item" class="float" style="width: 88%" />
+                    <input type="submit" name="button" value="{Cari}" class="float btn btn-small" style="width: 10%; margin: 1px;" />
+                </div>
+            </fieldset>  
+
+        </form>        
+    </div>
+
+    <div class="popcontent">
+
+        <table width="100%" class="typ1 strp noborder">
+          <thead align="center">
+            <tr>
+                <th>{Kode Item}</th>
+                <th>{Nama Item}</th>
+                <th>{Satuan}</th>
+                <th>Stok MIN GD.TUJUAN</th>
+                <th>Stok MAX GD.TUJUAN</th>
+                <th>Stok GD.TUJUAN</th>
+                <th>Stok GD.PENGIRIM</th>
+                <th>{Expired} GD.PENGIRIM</th> 
+                <th>{Sisa Stok} GD.PENGIRIM</th>
+                <th>Qty Kirim</th>
+                <th>{Action} 
+                       <span>
+                         <input type='button' value='Input' class='btn btn-default' onclick='input_all();'/>
+                         <input type='checkbox' id='check_all' name='check_all' onclick='check_semua(this)'/>
+                       </span>
+            </th>
+            </tr> 
+          </thead>
+          <tbody>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr align="left">
+                <td>{VKODE_BRG}</td>
+                <td>{VNAMA_BRG}</td>
+                <td>{VCBSAT}</td>
+                <td align="right">{VMINSTOKT}</td>
+                <td align="right">{VMAXSTOKT}</td>
+                <td align="right">{VAKHSTOKT}</td>
+                <td align="right">{VSTOK}</td>
+                <td align="right">{VEXPIRED}</td>
+                <td align="right">{VSISA}</td>
+                <td align="right"><font id='stok_kirim_{VID}'>{VMUST_ORDER}</font></td>
+                <td align="center">
+                    <!--<input type="button" class="btn btn-small btn-default" value="{Pilih}" name="btn_pilih" id="btn_pilih" onclick="pushData({VID})" />-->
+                    <input type='checkbox' name='pilih_data[]' id='pilih_data[]' class='pil_data' value='{VID}'/>
+                    <input type="hidden" name="coaid[]" id="coaid[]" value="{VCOAID}" />
+                    <input type="hidden" name="coacogs[]" id="coacogs[]" value="{VCOA_COGS}" />
+                    <input type="hidden" name="is_cost_center[]" id="is_cost_center[]" value="{VCOST_CENTER}" />
+                    <input type="hidden" name="kode_brg[]" id="kode_brg[]" value="{VKODE_BRG}" />
+                    <input type="hidden" name="nama_brg[]" id="nama_brg[]" value="{VNAMA_BRG}" />
+                    <input type="hidden" name="satuan_default[]" id="satuan_default[]" value="{VSAT}" />
+                    <input type="hidden" name="stok[]" id="stok[]" value="{VSISA}" />
+                    <input type="hidden" name="stok_all[]" id="stok_all[]" value="{VSTOK}" />
+                    <input type="hidden" name="stok_min[]" id="stok_min[]" value="{VMINSTOKT}" />
+                    <input type="hidden" name="stok_max[]" id="stok_max[]" value="{VMAXSTOKT}" />
+                    <input type="hidden" name="stok_akh[]" id="stok_akh[]" value="{VAKHSTOKT}" />
+                    <input type="hidden" name="stok_must[]" id="stok_must[]" value="{VMUST_ORDER}"/>
+                    
+                </td>
+            </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+            </tbody>
+        </table>
+
+    </div>
+
+    <div class="popfooter">
+        
+        <div class="left">{PREVNEXT}</div>
+        <input class="btn btn-primary" type="button" value="{Tutup}" onclick="window.close();" />        
+        
+    </div>
+
+</div>
+<!-- end popup_select_barang_rev.html -->

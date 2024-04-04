@@ -1,0 +1,110 @@
+<!-- START : tb_dots_notes.html -->
+
+<script language="JavaScript">
+    function chkform_addform (frm)
+    {
+    	if (document.getElementById('illnes_category').value == 0) {
+    		alert('Harap Isi illnes category terlebih dahulu');
+    		return false;
+    	}
+
+    	if (document.getElementById('reg_status_tb_dots').value == '') {
+    		alert('harap isi alasan keluar');
+    		return false;
+    	}
+
+    	document.getElementById('frm').submit();
+    }
+
+    function get_dead (a) {
+    	if (a == 'dead') {
+            document.getElementById('show_dead').style.display = '';
+            document.getElementById('show_dead1').style.display = '';
+    	} else {
+            document.getElementById('show_dead').style.display = 'none';
+            document.getElementById('show_dead1').style.display = 'none';
+    	}
+    }
+</script>
+
+<h1>TB DOTS Notes</h1>
+
+<form>
+    <table width="100%" align="center">
+        <tr>
+            <td width="20%" class="label">{NAME}</td>
+            <td>{VNAME}</td>
+        </tr>
+        <tr>
+            <td class="label">{No. Reg}</td>
+            <td>{VREG}</td>
+        </tr>
+        <tr>
+            <td class="label">{REG DATE}</td>
+            <td>{VREG_DATE}</td>
+        </tr>
+        <tr>
+            <td class="label">{DOC}</td>
+            <td>{VDOC}</td>
+        </tr>
+    </table>
+</form>
+
+<form name="frm" id="frm" action="?mod=tb_dots_popup&cmd=tb_dots_notes_act" method="post" onSubmit="return chkform_addform(this)">
+    <input name="regpid" type="hidden" value="{regpid}" >
+    <input name="pid" type="hidden" value="{pid}" />
+
+    <table width="100%" align="center">
+        <tr>
+            <td class="label">{DISCHARGE_REASON}</td>
+            <td>
+                <select class="textbox" name="reg_status_tb_dots" onchange="get_dead(this.value);" id="reg_status_tb_dots">
+                    <option value=""></option>
+                    <option value="sembuh" {sel_normal}>Sembuh</option>
+                    <option value="lengkap" {sel_lengkap}>Lengkap</option>
+                    <option value="gagal" {sel_gagal}>Gagal</option>
+                    <option value="default" {sel_default}>Default</option>
+    				<option value="pindah" {sel_pindah}>Pindah</option>
+    				<option value="dead" {sel_dead}>Meninggal</option>
+    			</select>
+
+                <input type="hidden" name="is_discharged" value="{is_discharged}" />
+                <input type="hidden" name="discharge_date" value="{discharge_date}" />
+                <input type="hidden" name="discharge_by" value="{discharge_by}" />
+            </td>
+        </tr>
+        <tr id="show_dead" style="display:{VSHOW_DEAD}">
+            <td class="label">{DEAD_TIME}</td>
+            <td>
+                <input type="radio" name="keadaan_keluar_tb_dots" value="4" {sel24} />{Kurang dari} 48 {Jam}&nbsp;&nbsp;
+                <input type="radio" name="keadaan_keluar_tb_dots" value="5" {sel72} />{Lebih dari} 48 {Jam}
+            </td>
+        </tr>
+        <tr id="show_dead1" style="display:{VSHOW_DEAD}">
+            <td class="label">Jenis Kematian</td>
+            <td>
+                <input type="radio" name="js_kematian_tb_dots" value="doa" {doa} />DOA&nbsp;&nbsp;
+                <input type="radio" name="js_kematian_tb_dots" value="dnr" {dnr} />DNR
+            </td>
+        </tr>
+        <tr>
+            <td class="label">Co Infeksi</td>
+            <td>
+                <input type="radio" name="tb_hiv" value="t" {tb_hiv_t} />Ya&nbsp;&nbsp;
+                <input type="radio" name="tb_hiv" value="f" {tb_hiv_f} />Tidak
+            </td>
+        </tr>
+        <tr>
+            <td class="label">{Tindakan}</td>
+            <td><textarea name="treatment_notes_tb_dots" rows="3" id="treatment_notes_tb_dots" style="width:100%;">{VTREAT}</textarea></td>
+        </tr>
+        <tr> 
+            <td colspan="2" class="label">
+                <input type="submit" name="Submit" value="{SAVE}" />&nbsp;&nbsp;
+                <input name="button" type="button" id="button" value="{CLOSE}" onClick="window.close();" />
+            </td>
+        </tr>
+    </table>
+</form>
+
+<!-- END: tb_dots_notes.html -->

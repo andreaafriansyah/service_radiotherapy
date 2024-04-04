@@ -1,0 +1,299 @@
+<!-- start lap_rawat_jln_bln.html -->
+<FORM METHOD=POST action="?mod=sensus_harian_rawat_jalan_bln&{SID}" name="tampil">
+  <table width="50%"  align="center"  >
+    <tr> 
+      <td colspan="3" bgcolor="#677E88"><img src="images/icon/tindakan.gif" width="27" height="17" align="absmiddle"> 
+        <font color="#FFFFFF" size="2">LAPORAN SENSUS HARIAN RAWAT JALAN</font> 
+      </td>
+    </tr>
+    <tr> 
+      <td width="19%" >&nbsp;PERIODA : &nbsp; </td>
+      <td  width="69%"> <!-- <select name="d" >{D}
+        </select>
+ /-->         
+        <select name="m" >{M}
+        </select> - 
+        <!-- / 
+        <select name="y" >{Y}
+        </select> &nbsp;  - &nbsp; <select name="d2" >{D2}
+        </select>
+        / -->
+        <select name="m2" >{M2}
+        </select>
+        &nbsp;&nbsp;&nbsp;
+        <select name="y2" >{Y2}
+        </select> </td>
+      <td width="12%" ><input type="submit" name="login_button"  value="Tampil" onClick="document.tampil.login_button.disabled=true;document.tampil.login_button.bgcolor='#ABB4CC';document.tampil.login_button.value='PLEASE WAIT ....';document.tampil.submit();"></td>
+    </tr>
+  </table>
+</FORM>
+
+<table width="100%"    >
+  <tr align="center" > 
+    <td colspan="10"><font color="#000000">LAPORAN SENSUS 
+      HARIAN RAWAT JALAN : &nbsp; {DATE}</font></td>
+  </tr>
+  <tr bgcolor="#ADC2B3"> 
+    <td width="5%" rowspan="2" align="center" valign="middle" bgcolor="#ADC2B3"><font color="#000000">No.</font></td>
+    <td width="20%" rowspan="2" align="center" valign="middle"><font color="#000000">Department</font></td>
+    <td align="center" colspan="2"><font color="#000000">Jumlah Pasien</font></td>
+    <td align="center" colspan="2"><font color="#000000">Jumlah</font></td>
+    <td width="10%" rowspan="2" align="center" valign="middle"><font color="#000000">ADOA</font></td>
+    <td width="10%" rowspan="2" align="center" valign="middle"><font color="#000000">ADOAD</font></td>
+    <td width="10%" rowspan="2" align="center" valign="middle"><font color="#000000">ADOAPP</font></td>
+  </tr>
+  <tr align="center" bgcolor="#ADC2B3"> 
+    <td width="10%" align="absmiddle"><font color="#000000">Baru</font></td>
+    <td width="10%" align="absmiddle"><font color="#000000">Lama</font></td>
+   <!--  <td align="absmiddle"><font color="#000000">Konsul</font></td>
+	<td align="absmiddle"><font color="#000000">Luar</font></td>
+    <td align="absmiddle"><font color="#000000">Rawat</font></td> -->
+    <td width="10%" align="absmiddle"><font color="#000000">Kunj</font></td>
+    <td width="10%" align="absmiddle"><font color="#000000">Hp</font></td>
+  </tr>
+  <tr > 
+    <td colspan="10">I. <font color="#000000">POLIKLINIK</font></td>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: poli -->
+  <tr > 
+    <td align="right">{NO}.</td>
+    <td>{VDEPT}</td>
+    <td align="center">{V1}</td>
+    <td align="center">{V2}</td>
+	<!--  
+    <td align="center">{V3}</td>
+    <td align="center">{V4}</td>
+    <td align="center">{V5}</td> 
+	-->
+    <td align="center">{V6}</td>
+    <td align="center">{V7}</td>
+    <td align="center">{V8}</td>
+    <td align="center">{V9}</td>
+	<td align="center">{V10}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: poli -->
+  <tr bgcolor="#F0F0F0"> 
+    <td colspan='2'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Sub Total Poliklinik</td>
+    <td align="center">{VTP1}</td>
+    <td align="center">{VTP2}</td>
+	<!--  
+    <td align="center">{V3}</td>
+    <td align="center">{V4}</td>
+    <td align="center">{V5}</td> 
+	-->
+    <td align="center">{VTP6}</td>
+    <td align="center">{VTP7}</td>
+    <td align="center">{VTP8}</td>
+    <td align="center">{VTP9}</td>
+	<td align="center">{VTP10}</td>
+  </tr>
+  <tr > 
+    <td colspan="10">II. <font color="#000000">MEDICAL 
+      CHECK UP</font></td>
+  </tr>
+  <tr > 
+    <td align="right">{NOII}.</td>
+    <td>Medical Check Up</td>
+    <td align="center">{V1II}</td>
+    <td align="center">{V2II}</td>
+    <!-- <td align="center">{V3II}</td>
+    <td align="center">{V4II}</td>
+    <td align="center">{V5II}</td> -->
+    <td align="center">{V6II}</td>
+    <td align="center">{V7II}</td>
+    <td align="center">{V8II}</td>
+    <td align="center">{V9II}</td>
+		<td align="center">{V10II}</td>
+  </tr>
+  <tr bgcolor="#F0F0F0"> 
+    <td colspan='2'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Sub Total Medical Check Up</td>
+    <td align="center">{VMC1}</td>
+    <td align="center">{VMC2}</td>
+	<!--  
+    <td align="center">{V3}</td>
+    <td align="center">{V4}</td>
+    <td align="center">{V5}</td> 
+	-->
+    <td align="center">{VMC6}</td>
+    <td align="center">{VMC7}</td>
+    <td align="center">{VMC8}</td>
+    <td align="center">{VMC9}</td>
+	<td align="center">{VMC10}</td>
+  </tr>
+  <tr > 
+    <td colspan="10">III<font color="#000000">. IGD/UMUM</font></td>
+  </tr>
+  <tr > 
+    <td align="right">{NOIIIA}.</td>
+    <td>Rawat</td>
+    <td align="center">{V1IIIA}</td>
+    <td align="center">{V2IIIA}</td>
+    <!-- <td align="center">{V3IIIA}</td>
+    <td align="center">{V4IIIA}</td>
+    <td align="center">{V5IIIA}</td> -->
+    <td align="center">{V6IIIA}</td>
+    <td align="center">{V7IIIA}</td>
+    <td align="center">{V8IIIA}</td>
+    <td align="center">{V9IIIA}</td>
+		<td align="center">{V10IIIA}</td>
+  </tr>
+  <tr > 
+    <td align="right">{NOIIIB}.</td>
+    <td>Tidak Rawat</td>
+    <td align="center">{V1IIIB}</td>
+    <td align="center">{V2IIIB}</td>
+    <!-- <td align="center">{V3IIIB}</td>
+    <td align="center">{V4IIIB}</td>
+    <td align="center">{V5IIIB}</td> -->
+    <td align="center">{V6IIIB}</td>
+    <td align="center">{V7IIIB}</td>
+    <td align="center">{V8IIIB}</td>
+    <td align="center">{V9IIIB}</td>
+		<td align="center">{V10IIIB}</td>
+  </tr>
+  <tr bgcolor="#F0F0F0"> 
+    <td colspan='2'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Sub Total IGD/Umum</td>
+    <td align="center">{VUM1}</td>
+    <td align="center">{VUM2}</td>
+	<!--  
+    <td align="center">{V3}</td>
+    <td align="center">{V4}</td>
+    <td align="center">{V5}</td> 
+	-->
+    <td align="center">{VUM6}</td>
+    <td align="center">{VUM7}</td>
+    <td align="center">{VUM8}</td>
+    <td align="center">{VUM9}</td>
+	<td align="center">{VUM10}</td>
+  </tr>
+  <tr > 
+    <td colspan="10">IV. <font color="#000000">PENUNJANG 
+      MEDIS</font></td>
+  </tr>
+  <tr > 
+    <td align="right">{NOIVA}.</td>
+    <td>Radiologi</td>
+    <td align="center">{V1IVA}</td>
+    <td align="center">{V2IVA}</td>
+    <!-- <td align="center">{V3IVA}</td>
+    <td align="center">{V4IVA}</td>
+    <td align="center">{V5IVA}</td> -->
+    <td align="center">{V6IVA}</td>
+    <td align="center">{V7IVA}</td>
+    <td align="center">{V8IVA}</td>
+    <td align="center">{V9IVA}</td>
+		<td align="center">{V10IVA}</td>
+  </tr>
+  <tr > 
+    <td align="right">{NOIVB}.</td>
+    <td>Laboratorium</td>
+    <td align="center">{V1IVB}</td>
+    <td align="center">{V2IVB}</td>
+    <!-- <td align="center">{V3IVB}</td>
+    <td align="center">{V4IVB}</td>
+    <td align="center">{V5IVB}</td> -->
+    <td align="center">{V6IVB}</td>
+    <td align="center">{V7IVB}</td>
+    <td align="center">{V8IVB}</td>
+    <td align="center">{V9IVB}</td>
+		<td align="center">{V10IVB}</td>
+  </tr>
+  <tr > 
+    <td align="right">{NOIVC}.</td>
+    <td>Gizi</td>
+    <td align="center">{V1IVC}</td>
+    <td align="center">{V2IVC}</td>
+    <!-- <td align="center">{V3IVC}</td>
+    <td align="center">{V4IVC}</td>
+    <td align="center">{V5IVC}</td> -->
+    <td align="center">{V6IVC}</td>
+    <td align="center">{V7IVC}</td>
+    <td align="center">{V8IVC}</td>
+    <td align="center">{V9IVC}</td>
+		<td align="center">{V10IVC}</td>
+  </tr>
+  <tr > 
+    <td align="right">{NOIVD}.</td>
+    <td>Rehabilitasi Medik</td>
+    <td align="center">{V1IVD}</td>
+    <td align="center">{V2IVD}</td>
+    <!-- <td align="center">{V3IVD}</td>
+    <td align="center">{V4IVD}</td>
+    <td align="center">{V5IVD}</td> -->
+    <td align="center">{V6IVD}</td>
+    <td align="center">{V7IVD}</td>
+    <td align="center">{V8IVD}</td>
+    <td align="center">{V9IVD}</td>
+		<td align="center">{V10IVD}</td>
+  </tr>
+   <tr bgcolor="#F0F0F0"> 
+    <td colspan='2'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Sub Total Penunjang Medis</td>
+    <td align="center">{VPM1}</td>
+    <td align="center">{VPM2}</td>
+	<!--  
+    <td align="center">{V3}</td>
+    <td align="center">{V4}</td>
+    <td align="center">{V5}</td> 
+	-->
+    <td align="center">{VPM6}</td>
+    <td align="center">{VPM7}</td>
+    <td align="center">{VPM8}</td>
+    <td align="center">{VPM9}</td>
+	<td align="center">{VPM10}</td>
+  </tr>
+  
+  <tr > 
+    <td colspan="10">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; TOTAL</td>
+  </tr>
+  <tr bgcolor="#F0F0F0"> 
+    <td align="right">&nbsp;</td>
+    <td>Jumlah Pasien</td>
+    <td align="center">{VTOT1}</td>
+    <td align="center">{VTOT2}</td>
+    <!-- <td align="center">{V3IVD}</td>
+    <td align="center">{V4IVD}</td>
+    <td align="center">{V5IVD}</td> -->
+    <td align="center">{VTOT6}</td>
+    <td align="center">{VTOT7}</td>
+    <td align="center">{VTOT8}</td>
+    <td align="center">{VTOT9}</td>
+		
+    <td align="center">{VTOT10}</td>
+  </tr>
+   <tr > 
+    <td colspan="10" align="center">&nbsp;</td>
+  </tr>
+</table>
+<blockquote>
+  <div align="left">Catatan :
+    <table width="796"   >
+      <tr> 
+        <td width="68">ADOA</td>
+        <td width="721">= Average Daily Out Patient Attendence (kunjungan rata-rata 
+          pasien berobat jalan)</td>
+      </tr>
+      <tr> 
+        <td>ADOAD</td>
+        <td>= Average Daily Out Patient Admission (kunjungan rata-rata pasien 
+          berobat jalan baru)</td>
+      </tr>
+      <tr> 
+        <td>ADOAPP</td>
+        <td>= Average Daily Out Patient Attendence Per Patient (kunjungan rata-rata 
+          seorang pasien berobat jalan)</td>
+      </tr>
+      <tr>
+        <td colspan="2">&nbsp;</td>
+      </tr>
+      <tr> 
+        <td colspan="2">Terakhir Update : {VUPDATE}</td>
+      </tr>
+    </table>
+  </div>
+</blockquote>
+<div align="center">
+  <input name="Input"  type="button" value="Real Time Data" onClick="window.location.replace('?mod=sensus_harian_rawat_jalan&{SID}')">
+  &nbsp; 
+  <input name="Input"  type="button" value="Tutup" onClick="window.close();">
+</div>
+<!-- end lap_rawat_jln_bln.html -->

@@ -1,0 +1,50 @@
+<!-- start list_coa -->
+
+<div class="general-container">
+
+	{ERR}
+
+	<table width="100%" class="typ1 strp">
+		<div class="header">Chart Of Account</div>
+		<thead>
+			<tr>
+				<th colspan="7" style="text-align: left;">
+					<!-- BEGIN DYNAMIC BLOCK: coatype -->
+					<a class="btn btn-default" href="?mod=accounting&cmd=list_coa&coatid={VCOATID}&__submenu=0&{SID}"><span>{VCOATYPE} {VTYPECODE}</span></a>
+					<!-- END DYNAMIC BLOCK: coatype -->
+					<div style="float: right;">
+					<a href="#" onCLick="NewWindow('?mod=accounting_noheader&cmd=add_coa&coatid={VCOATID}&{SID}','add_coa',690,380,'yes');" class="btn btn-default"><span>Add New COA</span></a> 
+					<a href="?mod=accounting&cmd=list_coa&show_invalid=t&coatid={VCOATID}&{SID}" class="btn btn-default"><span>Show Invalid Account</span></a>
+				</div>
+				</th>
+				</tr>
+				<tr>
+				<th>Chart of Account : ({VCOATYPE})</th>
+				<!--td><input type="button" value="(UN)LOCK" onClick="if (confirm('Lock / Unlock Now ?')) {frm_acc.lock_unlock.value='t';frm_acc.submit();}" ></td-->
+				<th>Postable</th>
+				<th>Valid</th>
+				<th>P/L Acc.</th>
+				<th>Mapping RL</th>
+				<th>Mapping Neraca</th>
+				<th>Dr/Cr</th>
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: coarow -->
+			<tr style="background-color:{VBACK};">
+			<td align=left><a href="?mod=accounting_noheader&cmd=edit_coa&coaid={VCOAID}&coatid={VCOATID}&{SID}" onClick="NewWindow('?mod=accounting_noheader&cmd=edit_coa&coaid={VCOAID}&coatid={VCOATID}&{SID}','detail_coa',700,390,'yes');return false;"><font class=fixtext>  {VSPACE}{VCOACODE}</font> {VCOANAME}</a></td>
+			<!--td>{VISLOCKED}</td-->
+			<td>{VISHDR}</td>
+			<td>{VISOKE}</td>
+			<td>{VISPL}</td>
+			<td style="background-color:{VBG_RL}">{VMAPPING_RL}</td>
+			<td style="background-color:{VBG_NA}">{VMAPPING_NA}</td>
+			<td>{VISVAL}</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: coarow -->
+		
+		</tbody>
+	</table>
+</div>
+<!--/form-->
+<!-- end list_coa -->

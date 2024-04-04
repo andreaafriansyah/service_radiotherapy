@@ -1,0 +1,64 @@
+<!-- B:popup_cari_promo.html -->
+
+<script>
+function pilih_ini(mypmid, mycard)
+{
+	window.opener.$("input[id='pmid']").val(mypmid);
+	window.opener.$("input[id='cari_card']").val(mycard);
+	
+	window.close();
+}
+</script>
+
+<div class="general-container">
+<form name="frm" action="?mod=view_bill_controller_popup&cmd=popup_cari_promo&plid={PLID}&pid={PID}&cari=yes&{SID}" method="post" onsubmit="return check_form();" class="forms">
+<header>{{Cari Promo}} </header>
+<table width="100%" border="0">
+    <tr>
+        <td class="label">{{RM}}</td>
+        <td><input id="pmpid" name="pmpid" type="text" value="{pmpid}" style="width:100%" /></td>
+        <td class="label">{{Tanggal Lahir}}</td>
+        <td><input type="text" id="pmlahir" name="pmlahir" value="{pmlahir}" maxlength="10" size="10" style="width:100px" >
+              <span class="float fas fa-calendar-alt append" onclick="return showCalendar('pmlahir', 'dd-mm-y')" ></span></td>
+    </tr>   
+    <tr>
+        <td class="label">{{Nama}}</td>
+        <td><input id="pmowner" name="pmowner" type="text" value="{pmowner}" style="width:100%" /></td>
+        <td class="label">{{Jenis Kelamin}}</td>
+        <td><input id="pmsex_a" name="pmsex" type="radio" value="" {CHKSEMUA} /> {{Semua}}
+        	<input id="pmsex_m" name="pmsex" type="radio" value="m" {CHKLAKI} /> {{Laki-laki}}
+        	<input id="pmsex_f" name="pmsex" type="radio" value="f" {CHKPEREMPUAN} /> {{Perempuan}}
+        </td>
+    </tr>     
+</table>
+<footer>
+<input type="button" name="batal" value="{{Tutup}}" onClick="window.close();" class="btn btn-default">
+<input type="submit" name="simpan" id="simpan" value="{{Cari}}" class="btn btn-primary" />
+</footer>
+</form>
+</div>
+
+<div class="general-container">
+<table width="100%" class="typ1 strp">
+	<tr>
+        <th>{{Card/Voucher}}</th>
+        <th>{{RM}}</th>
+        <th>{{Nama}}</th>
+        <th>{{Jenis Kelamin}}</th>
+        <th>{{Tanggal Lahir}}</th>
+        <th></th>
+    </tr>
+    <!-- BEGIN DYNAMIC BLOCK: row -->      
+    <tr class="{VCLASS}">
+    	<td>{VCard}</td>
+    	<td>{VRM}</td>
+    	<td>{VNama}</td>
+    	<td>{VJenisKelamin}</td>
+    	<td>{VTanggalLahir}</td>
+        <th>{VINPUT}</th>
+    </tr>        
+    <!-- END DYNAMIC BLOCK: row -->  
+</table>
+</div>
+
+<!-- E:popup_cari_promo.html -->

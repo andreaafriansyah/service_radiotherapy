@@ -1,0 +1,447 @@
+<!-- START: bpjs/catatan_terintegrasi.html -->
+
+<!DOCTYPE HTML>
+<html>
+    <head>
+        <title>{resume_title} | teraMedik : Healthcare Informatics</title>
+        <meta http-equiv="content-type" content="text/html; charset=iso-8859-1">
+        <style type="text/css">
+            /*
+            * JAPAR: NEW CSS UNTUK PRINT FORM BUILDER TANPA CSS BAWAAN TERA
+            * PURPOSE: UNTUK NORMALIZE CSS SESUAI YG TELAH DIBANGUN DI LOCAL
+            */
+            body {
+                font-family: Arial;
+            }
+
+            html, body {
+                background: #fff !important;
+            }
+
+            .thead-print {
+                display: table-header-group;
+            }
+
+            .identity tr td {
+                text-align: left;
+            }
+
+            .print-tools {
+                background: #f8f8f8;
+                position: fixed;
+                width: 100%;
+                top: 0;
+                left: 0;
+                z-index: 99999;
+                border-bottom: 3px solid #dadada;
+                padding: 5px 6px;
+                font-size: 12px;
+            }
+
+            .pass-the-tools {
+                margin-top: 3.5%;
+            }
+
+            .a-button {
+                text-decoration: none;
+                border: 1px solid #dadada;
+                padding: 5px;
+                text-transform: uppercase;
+                color: black;
+                box-shadow: 0 0 2px rgb(0 0 0 / 20%);
+                padding: 5px 10px;
+            }
+
+            .inline {
+                display: inline-block;
+            }
+
+            #previews {
+                padding: 6px 6px;
+                position: relative;
+            }
+
+            .line {
+                border-bottom: 1px solid #dadada;
+                margin-bottom: 15px;
+            }
+
+            .primary {
+                background: #1867c0;
+                color: white;
+            }
+
+            .header-table {
+                width: 100%;
+                border-collapse: collapse;
+            }
+
+            .header-table tr td {
+                border: 2px solid black;
+                padding: 5px;
+            }
+
+            [disabled] {
+                background: white !important;
+            }
+
+            .a4 {
+                width   : 100%;
+/*                height  : 33cm;*/
+                margin  : 0mm 0mm 0mm 0mm;
+                float: left;
+            }
+
+            textarea {
+                font-family: Arial !important;
+            }
+
+            .loading-data {
+                position: absolute;
+                background-color: #f4f4f4;
+                z-index: 100;
+                width: 100%;
+                height: 100%;
+                top: 0;
+                left: 0;
+                font-size: 10px;
+                text-align: center;
+                opacity: 85%;
+            }
+
+            textarea {
+                border: 0px;
+                margin: 0px;
+                padding: 0px;
+                width: 95%;
+                rows: 100px;
+                font-size: 12px;
+                font-family: arial;
+                vertical-align: top;
+            }
+
+            .table1 tr td, .table1 tr th {
+                padding: 3px;
+            }
+
+            .table1 td, .table1 th, input {
+                margin: 0px;
+                padding: 0px;
+                color: #333;
+                font-family: arial;
+                font-size: 12px;
+                border-collapse: collapse;
+                border: 0px;
+                vertical-align: top;
+            }
+            .table2 td, .table2 th {
+                margin: 0px;
+                padding: 1px;
+                color: #333;
+                font-family: arial;
+                font-size: 12px;
+                border: 1px solid black;
+                border-collapse: collapse;
+                vertical-align: top;
+            }
+
+            .table2 input {
+                margin: 0px;
+                padding: 1px;
+                color: #333;
+                font-family: arial;
+                font-size: 12px;
+                border: 0px solid black;
+                border-collapse: collapse;
+                vertical-align: top;
+            }
+
+            .table3 td, .table3 th {
+                margin: 0px;
+                padding: 4px;
+                color: #333;
+                font-family: arial;
+                font-size: 12px;
+                border-collapse: collapse;
+                vertical-align: top;
+            }
+
+            input {
+                padding: 1px;
+            }
+
+            .spn_td {
+                display: block;
+                line-height: 1.4em;
+                margin-top: 3px;
+                min-height: 70px;
+            }
+            .table4 {
+                border: 2px solid #dadada !important;
+                border-top: 0px !important;
+                border-collapse: collapse;
+            }
+
+            .table4 tr td, .table4 tr th {
+                border: 2px solid #dadada;
+                border-top: 0px !important;
+                padding: 3px;
+            }
+
+            .table4 td, .table4 th, input {
+                margin: 0px;
+                padding: 0px;
+                color: #333;
+                font-family: arial;
+                font-size: 12px;
+                border-collapse: collapse;
+                border: 0px;
+                vertical-align: top;
+            }
+
+            @media print {
+                .print-tools {
+                    visibility: hidden;
+                    display: none;
+                }
+
+                .no-print {
+                    visibility: hidden;
+                    display: none;
+                }
+
+                #previews {
+                    padding: 0;
+                    margin-left: 0;
+                    border: unset;
+                    width: 100%;
+                }
+
+                .tbody-print {
+                    display: table-row-group;
+                }
+                .a4 {
+                    width:  unset;
+                    height: unset;
+                    margin: unset;
+                }
+            }
+
+            @media screen {
+                .tbody-print {
+                    /*display: table !important;*/
+/*                    margin: 0 auto;*/
+                    box-shadow: 0 2px 5px 1px rgb(64 60 67 / 16%);
+                    border: 1px solid #dadada;
+                    padding: 1vmax 1vmax;
+                }
+
+                .read-only {
+                    display: none;
+                    background: rgb(114 114 114 / 80%);
+                    width: 96.3%;
+                    height: 97%;
+                    position: absolute;
+                    z-index: 99996;
+                    text-align: center;
+                    font-size: 2em;
+                    color: black;
+                    padding: 40% 0;
+                    cursor: no-drop;
+                }
+            }
+
+            .table4 td {
+                border : 2px solid black!important;
+            }
+        </style>
+        <script type="text/javascript" src="{PATH_ASSETS}assets/prints/scripts/jquery.js"></script>
+        <script type="text/javascript" src="{PATH_ASSETS}images/adm.js"></script>
+        <script type="text/javascript" src="{PATH_ASSETS}images/popUp.js"></script>
+        <script type="text/javascript">
+            /***************************************************************
+            CONFIG FORM INI, DAPAT DIRUBAH DIBAWAH:
+            ****************************************************************/
+
+            var defaultValue = 't';
+            // Penjelasan: Jika diset "t" maka 'data yang diambil otomatis' dapat dirubah, jika "f" maka 'data yang diambil otomatis' tidak dapat dirubah
+
+            $(document).ready(function ()
+            {
+                $('.tbody-print').on('mouseover', function ()
+                {
+                    // $('.read-only').fadeIn();
+                });
+
+                $('.tbody-print').on('mouseleave', function ()
+                {
+                    // $('.read-only').fadeOut();
+                });
+
+                $( document ).ajaxStop(function ()
+                {
+                    $("textarea").each(function ()
+                    {
+                        this.setAttribute("style", "height:" + (this.scrollHeight) + "px;overflow-y:hidden;");
+                    });
+                });
+
+                $(document).on("input", "textarea", function ()
+                {
+                    this.style.height = "auto";
+                    this.style.height = (this.scrollHeight) + "px";
+                });
+
+                $('input[id^=paraf_]').each(function ()
+                {
+                    var id = $(this).attr('data-id');
+                    var ttd = $(this).val();
+
+                    $('#image_paraf_' + id).css('display', '');
+                });
+            });
+
+            function copy_resume(){
+                window.location.replace('index.php?mod=verifikasi_bpjs&cmd=resume_cppt&regpid=6575&is_casemix=t&');
+            }
+        </script>
+  <script language="javascript">
+  function exportXLS (type) {
+    $link  = '?mod=kelengkapan_berkas&cmd=catatan_terintegrasi';
+    $link += '&regpid={regpid}';
+
+    if (type == 0) {
+      $link += '&is_excel=yes&{SID}';
+      window.location.replace($link);
+    } else if (type == 1) {
+      $link += '&is_print=yes&{SID}';
+      popFullScreen($link);
+    }
+  }
+</script>
+        <!-- E: Scripts -->
+    </head>
+
+    <body>
+        <div id="previews">
+            <div class="page">
+                    <div class="read-only no-print">READ ONLY DOCUMENT</div>
+
+                    <div class="loading-data" style="display: none;">
+                        <img src="images/loading-animation.gif"><br>
+                        <h5>Please wait while retrieving patient data..</h5>
+                    </div>
+
+                    <div class="a4">
+                        <table class="typ2" style="font-size: 14px!important;border: 0px solid black!important;width: 100%;">
+                            <tr>
+                                <td colspan="8">
+                                    <input type="button" name="cppt" value="PASIEN SELANJUTNYA" onclick="window.location.replace('index.php?mod=kelengkapan_berkas&cmd=dokumen_kelengkapan');" class="btn btn-success" style="float:right;display: {DISP_MERGE};">
+                                <!-- <input class="btn btn-primary" type="button" name="xls" id="xls" value="Edit Excel" onclick="exportXLS(0);" style="display: {DISP_MERGE};" />             -->
+                                </td>
+                            </tr>
+                             <tr>
+                                <td align="center" width="14.20%" style="background: ;display: {DISP_MERGE};"><b><input type="button" name="resume" value="Resume Medis" onclick="window.location.replace('index.php?mod=verifikasi_bpjs&cmd=resume_cppt&regpid={regpid}');" class="btn btn-danger"></b></td>
+                                <td align="center" width="14.20%" style="background: ;display: {DISP_MERGE};"><b><input type="button" name="cppt" value="CPPT" onclick="window.location.replace('index.php?mod=verifikasi_bpjs&cmd=catatan_terintegrasi&regpid={regpid}');" class="btn btn-primary"></b></td>
+                                <td align="center" width="14.20%" style="background: ;display: {DISP_MERGE};"><b><input type="button" name="cppt" value="LAB" onclick="window.location.replace('index.php?mod=verifikasi_bpjs&cmd=hasil_lab&regpid={regpid}');" class="btn btn-update"></b></td>
+                                <td align="center" width="14.20%" style="background: ;display: {DISP_MERGE};"><b><input type="button" name="cppt" value="RAD" onclick="window.location.replace('index.php?mod=verifikasi_bpjs&cmd=hasil_rad&regpid={regpid}');" class="btn btn-success"></b></td>
+                                <td align="center" width="14.20%" style="background: ;display: {DISP_MERGE};"><b><input type="button" name="rm4" value="RM 03.B" onclick="window.location.replace('index.php?mod=verifikasi_bpjs&cmd=form_asmed_igd&regpid={regpid}');" class="btn btn-danger"></b></td>
+                                <td align="center" width="14.20%" style="background: ;display: {DISP_MERGE};"><b><input type="button" name="rm4" value="RM 04" onclick="window.location.replace('index.php?mod=verifikasi_bpjs&cmd=form_spri&regpid={regpid}');" class="btn btn-primary"></b></td>
+                                <td align="center" width="14.20%" style="background: ;display: {DISP_MERGE};"><b><input type="button" name="rm12" value="RM 12.B" onclick="window.location.replace('index.php?mod=verifikasi_bpjs&cmd=form_operasi&regpid={regpid}');" class="btn btn-success"></b></td>
+                                <td align="center" width="14.20%" style="background: ;display: {DISP_MERGE};"><b></b>
+                                    <table width="100%" class="typ1 strp">
+                                        <thead>
+                                            <Tr>
+                                                    <th width="1%">No</th>
+                                                    <!--th>Urutan</th-->
+                                                    <th style="text-align: center;"><input type="button" name="merge_pdf" value="Form Lainnya" onclick="window.location.replace('index.php?mod=kelengkapan_berkas&cmd=mergepdf&is_all=t&regpid={regpid}');" class="btn btn-primary"></th>
+
+                                            </Tr>
+                                        </thead>
+                                            <tbody>
+                                                    {VISI_FILE}
+                                            </tbody>
+                                    </table>
+                                </td>
+                            </tr>
+
+                        </table>
+
+                        <table class="typ2" style="font-size: 14px!important;border: 0px solid black!important;width: 100%;">
+                            <tr>
+                                <td align="center" rowspan="3">
+                                   <img style="width:100px;height:100px;float:none !important;margin-top: 10px " src="{IMG_BANNER}" />
+                                </td>
+                                <td rowspan="3" align="center" style="padding-top: 20px">
+                                    <font color="red" style="font-weight: bolder">{RSNAME}</font>
+                                    <br>
+                                    {RSADDR}
+                                    <br>
+                                    Telpon {RSPHONE}, Fax {RSFAX}<br>
+                                    e-mail: {RSEMAIL},
+                                    website: {RSWEBSITE}
+                                </td>
+                                <td colspan="3" align="center"><b>CATATAN TERINTEGRASI </b></td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <b>Nama</b><br>
+                                    {nama_pasien}
+                                </td>
+                                <td>
+                                    <b>No RM</b><br>
+                                    {no_mrn}
+                                </td>
+                                <td>
+                                    <b>Gender</b><br>
+                                    {gender}
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <b>Ruang</b><br>
+                                    {ruang_rawat}
+                                </td>
+                                <td>
+                                    <b>Tgl Lahir</b><br>
+                                    {tgl_lahir}
+                                </td>
+                                <td>
+                                    <b>UMUR</b><br>
+                                    {umur}
+                                </td>
+                            </tr>
+                            <tr>
+                                <td colspan="7" align="center" style="background: #3276B1;color: #fff;"><b>CATATAN TERINTEGRASI</b></td>
+                            </tr>
+                        </table>
+                        <table width="100%" class="typ1 strp">
+                        <thead>
+                            <tr>
+
+                                <th width="8%" style="text-align: center;">{{Tanggal SOAP}}</th>
+                                <th width="8%" style="text-align: center;">{{Dokter}}</th>
+                                <th width="50%" style="text-align: center;" colspan="">Hasil Asesmen Pasien dan Pemberian Pelayanan</th>                                            <th width="30%" style="text-align: center;" colspan="">Instruksi</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- BEGIN DYNAMIC BLOCK: row -->
+                                <tr>
+                                    <td align="center">{inputdate}</td>
+                                    <td>{docname}</td>
+                                    <td width="25%">{soap_s}</td>
+                                    <!--td width="25%">{soap_o}</td>
+                                    <td width="25%">{soap_a}</td-->
+                                    <td width="25%">{soap_p}</td>
+                                </tr>
+                                <!-- END DYNAMIC BLOCK: row -->
+                            </tbody>
+                        </table>
+                    </div>
+
+
+            </div>
+        </div>
+    </body>
+</html>
+<!-- END: bpjs/catatan_terintegrasi.html -->

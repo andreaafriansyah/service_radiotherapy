@@ -1,0 +1,56 @@
+<!-- start laboratory_biaya_pemeriksaan.html -->
+<script language="javascript">
+function loadSearch(f)
+{
+	f.action = '?mod=laboratory_biaya_pemeriksaan&cmd=act';
+	f.submit();
+}
+
+function saveToExcel(f)
+{
+	f.action = 'print.php?exc=t&mod=laboratory_biaya_pemeriksaan_excel&cmd=act';
+	f.submit();
+}
+</script>
+<h1>{LAPORAN_PEMERIKSAAN_LABORATORIUM}</h1>
+<form action="?mod=laboratory_biaya_pemeriksaan&cmd=act&exc=f" method="post" name="tampil" enctype="multipart/form-data" style="width: 620px;" class="centered">
+  <table width="100%">
+    <tr>
+      <td nowrap class="label" width="20%"> {Periode} </td>
+      <td> {AWAL} &nbsp;{s/d}&nbsp; {AKHIR} &nbsp;
+					{TAMPIL}{EXCEL}         
+          </td>
+    </tr>
+  </table>
+</form>
+
+  <div class="listing" style="width:100%;">
+  <table width="100%">
+  <thead>
+    <tr align="center"> 
+      <th height="18" nowrap="nowrap" >{Jenis_Pemeriksaan}</th>
+      <th width="25%" >{Total}</th>
+      <!-- <td width="53" rowspan="3" align="center" class="TDBorder"><font color="#000000" size="1">LAMA RAWAT<br>
+					(LOS)<br>(dlm. Jam)</font></td> -->
+      </tr>
+	</thead>
+
+	<!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr> 
+      <td height="18" align="left"{class}>&nbsp;{vjenis}</td>
+      <td  align="right"{class}>{vtotal}</td>
+      <!-- <td class="TDBorder" align="right">&nbsp;{VLMRWT}</td> -->
+    </tr>
+	   <!-- END DYNAMIC BLOCK: row -->
+       
+    <tr>
+      <td height="18" align="right" ><b>&nbsp;{Jumlah} {Tes}</b></td>
+      <td  align="right" ><b>{total_all}</b></td>
+    </tr>
+    <tfoot>
+        <tr><td colspan="5">&nbsp;{PREVNEXT}&nbsp;</td></tr>
+    </tfoot> 
+  </table> 
+    <!--input type="button" value="{Tutup}" onClick="window.close();" /-->
+  </div> 
+<!-- end laboratory_biaya_pemeriksaan.html -->

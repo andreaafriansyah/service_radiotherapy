@@ -1,0 +1,132 @@
+<!-- start daftar_aktiva_tetap.html -->
+<script language="JavaScript">
+    $(document).ready(function(){
+        $("#legend-toggle").click(function(){
+            $("#legend").slideToggle();
+        });  
+    });
+</script>
+<script type="text/javascript">
+    function change_tgl(){
+        // alert("masux");
+        var id =  document.getElementById("filter_id").value;
+        if(id == 3){
+            document.getElementById("tgl_id").style.display='';
+            document.getElementById("key_id").style.display='none';
+        }else{
+            document.getElementById("tgl_id").style.display='none';
+            document.getElementById("key_id").style.display='';
+        }
+    }
+
+
+
+</script>
+
+<div id="legend">
+    <div class="legend-container">
+        <table width="100%" class="typ2 sml">
+            <tbody>
+                <tr>
+                    <td colspan="4"><strong>Legenda</strong></td>
+                </tr>
+                <tr>
+                    <td width="25%"><img border="0" src="images/mark2.gif" title="Not Processed"><label> : Not Processed</label></td>
+                    <td width="25%"><img border="0" src="images/mark3.gif" title="Tobe Approved"><label> : Tobe Approved</label></td>
+                    <td width="25%"><img border="0" src="images/mark4.gif" title="Approved"><label> : Approved</label></td>
+                    <td width="25%"><img border="0" src="images/mark5.gif" title="Write Off"><label> : Write Off</label></td>
+                </tr>
+                <!-- <tr>
+                    <td width="25%">{IMG5} {ALT5}</td>
+                    <td width="25%">{IMG6} {ALT6}</td>
+                    <td width="25%">{IMG7} {ALT7}</td>
+                    <td width="25%"><img src="images/print.gif"> Print</td>
+                </tr> -->
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="general-container">
+
+    <form name="search" method="get" action="?" class="forms">
+        <input name="mod" type="hidden" value="list_fa">
+        <header>
+            <div class="search-toggle">
+                <span class="fas fa-info-circle" id="legend-toggle"></span>
+            </div>
+            <img src="img/icons/analyze.png" alt="">List Fixed Asset
+        </header>
+        
+        <div class="padding-10 form-bg">
+            <fieldset class="thd">
+                <div>
+                    <label>Berdasarkan </label>
+                    {CB_FLTER}
+                </div>
+            </fieldset>
+            <fieldset class="thd" id="key_id" style="display:{sty2}">
+                <div>
+                    <label>&nbsp;</label>
+                    <input type="text" name="key" value="{VKEY}">
+                </div>
+            </fieldset>
+            <fieldset class="sxt" id="tgl_id" style="display:{sty1}">
+                <div>
+                    <label>Tgl</label>
+                    <input name="tgl1" type="text" id="tgl1" value="{tgl1}" readonly="" style="width: 80%; display: inline-block;">
+                    <img src="images/date_picker.gif" onclick="return showCalendar('tgl1', 'dd-mm-y')" width="16">
+                </div>
+            </fieldset>
+            <div class="clear-fix"></div>
+
+        </div>
+
+        <footer style="border-top: 1px solid #fff">
+            <div class="padding-5h">
+                <input type="submit" name="Submit" class="btn btn-primary" value="Cari">
+            </div>
+        </footer>
+
+    </form>
+
+    <table width="100%" class="typ1 strp">
+      <thead> 
+      <tr>
+        <th>No</th>
+        <th>Category</th>
+        <th>Kode</th>
+        <th>Nama Aset</th>
+        <th>Taksiran Umur (Thn)</th>
+        <th>Nilai Awal</th>
+        <th>Efektif Mulai</th>
+        <th>Deskrips</th>
+        <th>Status</th>
+      </tr>
+      </thead>
+      <!-- BEGIN DYNAMIC BLOCK: row -->
+      <tr> 
+        <td>{VNO}</td>
+        <td>{VCATEGORY}</td>
+        <td>{VKODE}</td>
+        <td>{VNAMA}</td>
+        <td>{VUMUR}</td>
+        <td>{VTAKSIRAN}</td>
+        <td>{TGL_EFEKTIV}</td>
+        <td>{DESC}</td>
+        <td>{VACTION}</td>
+      </tr>
+      <!-- END DYNAMIC BLOCK: row -->
+    <!--   <tfoot>
+        <tr>
+            <td colspan="13" class="paging">{PREVNEXT}</td>
+        </tr>
+      </tfoot> -->
+    </table>
+
+</div>
+
+<!--
+<script type="text/javascript" language="javascript">soundManagerInit();</script>
+-->
+<!-- end daftar_aktiva_tetap.html -->

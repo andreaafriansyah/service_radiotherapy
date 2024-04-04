@@ -1,0 +1,81 @@
+<!-- start finance_select_po -->
+<script language="javascript">
+function input_kode(kode)
+{
+  window.close();
+}
+</script>
+<div class="general-container">
+
+<form action="?" name="frm" method="get" class="forms">
+    <header>Select PO</header>
+    <table width="100%">
+    <input type="hidden" name="mod" value="finance_ap_noheader" />
+    <input type="hidden" name="cmd" value="popup_select_po" />
+    <input type="hidden" name="{SESSNAME}" value="{RSID}" />
+    <div class="padding-10 form-bg">
+        <fieldset class="thd">
+            <div>
+                <label>PO Number</label>
+                <input type="text"  name="keyw" value="{VCODE}"/>
+            </div>
+        </fieldset>
+        <fieldset class="thd">
+            <div>
+                <label>Minimum Faktur Amount</label>
+                <input type="text"  name="keyamt" value="{VAMT}"/>
+            </div>
+        </fieldset>
+        <fieldset class="thd">
+            <div>
+                <label>Goods Received Status</label>
+                {MYGRN}
+            </div>
+        </fieldset>
+        <fieldset>
+            <div>
+                <label>Supplier</label>
+                <input type="text"  name="keyket" value="{poket}"/>
+            </div>
+        </fieldset>
+    </div>
+    <footer>
+        <div class="left"><input class="btn btn-default" type="button" value="Close" onclick="window.close();" /></div>
+        <input class="btn btn-primary" type="submit"  value="Search" /> 
+    </footer>
+</form>
+
+<table width="100%" class="typ1 strp">
+    <thead>
+  <tr align="center"> 
+    <th width="35%">PO Number </th>
+    <th width="30%">Supplier</th>
+    <th width="10%">PO Date</th>
+    <th width="15%">Amount</th>
+    <!--
+    <td width="30%" class="title">Warehouse</td>
+    -->
+    <th width="10%">&nbsp;</th>
+  </tr>
+  </thead>
+  <tbody>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr align="center" onmouseout="this.style.backgroundColor='#F5F5F5'" onmouseover="this.style.backgroundColor='#E0E4E4'" style="BACKGROUND-COLOR:#F5F5F5"> 
+    <td align="left">{VKODE}</td>
+    <td align="left">{vsupplier}</td>
+    <td align="center">&nbsp;&nbsp;{VTGL}</td>
+    <td align="right">&nbsp;&nbsp;{VTOTAL}</td>
+    <!--
+    <td align="center">{VWH}</td>
+    -->
+    <td align="center"><input type="button" class="btn btn-small btn-default" value="Select" onclick="window.opener.add_po('{VID}');input_kode();" /></td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  </tbody>
+  <tfoot>
+  <tr><td colspan="5" class="paging">{PREVNEXT}</td></tr>
+  </tfoot>
+</table>
+
+</div>
+<!-- end finance_select_po -->

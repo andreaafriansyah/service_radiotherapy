@@ -1,0 +1,88 @@
+<!-- start cancel_ar_receive_payment_list -->
+<div class="general-container">
+
+<form name="frm_main" id="frm_main" action="" method="get" enctype="multipart/form-data" class="forms">
+	<header>{TITLE}</header> 
+	<input type="hidden" name="mod" value="report_company_bill" />
+	<input type="hidden" name="cmd" value="cancel_ar_receive_payment_list" />
+	<input type="hidden" name="xls" value="" />
+	<input type="hidden" name="aksi" id="aksi" value="" />
+	<div class="padding-10 form-bg">
+		<fieldset class="thd">
+			<div>
+				<label>{tgl_awal}</label>
+				<select name="date_id" id="date_id"> 
+				<option value="1" {tgl_cancel}>Tanggal Pembatalan</option> 
+				<option value="2" {tgl_payment}>Tanggal Pembayaran</option>
+				</select>
+			</div>
+		</fieldset>
+		<fieldset class="thd">
+			<div>
+				<label class="float-fix">&nbsp;</label>
+				<input class="float" style="width: 30%; text-align: center;" type="text" name="tgl1" id="tgl1" maxlength="10" value="{tgl1}" readonly="readonly" />
+				<span class="float fas fa-calendar-alt append" onClick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+				<span class="float" style="margin: 5px 20px;">S/D</span>
+				<input class="float" style="width: 30%; text-align: center;" type='text' name="tgl2" id="tgl2" maxlength="10" value="{tgl2}" readonly="readonly" />
+				<span class="float fas fa-calendar-alt append" onClick="return showCalendar('tgl2', 'dd-mm-y')"></span>
+			</div>
+		</fieldset>
+		<fieldset class="thd">
+			<div>
+				<label>{PERUSAHAAN}</label>
+				<i id="cmb">{CBA}</i>
+			</div>
+		</fieldset>
+	</div>
+	<footer>
+		<input class="btn btn-default" type='button' value=" Ekspor Ke Excel " onClick="frm_main.xls.value='yes';frm_main.mod.value='report_company_bill_noheader';frm_main.submit();" />
+		<input class="btn btn-primary" type='submit' value=" Cari " onClick="frm_main.xls.value='';"/>
+	</footer>		
+</form>
+
+<form class="v3" name="flist" id="flist" action="" method="get">
+	<input type="hidden" name="mod" value="finance_ap" />
+	<input type="hidden" name="cmd" value="register_invoice" />
+	<input type="hidden" name="tgl1" id="tgl1" maxlength="10" value="{tgl1}" />
+	<input type="hidden" name="tgl2" id="tgl2" maxlength="10" value="{tgl2}" />
+	<input type="hidden" name="pasien" id="pasien"  value="{nmpasien}" />
+	<input type="hidden" name="norm" id="norm1" maxlength="10" value="{rm}" />
+	<input type="hidden" name="per" id="per" value="{per}" maxlength="10"   />
+	<table width="100%" class="typ1 strp">
+	<thead>
+    <tr>
+      <th colspan="2">No.</th>
+      <th>{No. Bill}</th>
+      <th>{Tanggal}</th>
+      <th>{Nama Pasien}</th>
+      <th>{Tanggal Cancel}</th>
+      <th>{Cancel Oleh}</th>
+      <th>{Jumlah Payment}</th>
+    </tr>
+    </thead>
+    <tbody>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    {MYPAYMENT}
+    <tr>
+      <td>&nbsp;</td>
+      <td>{VNO}</td>
+      <td>{VBill}</td>
+      <td>{VTanggal}</td>
+      <td>{VNamaPasien}</td>
+      <td>{VTglCancel}</td>
+      <td>{VCancelBy}</td>
+      <td align="right">{VJumlahPayment}</td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+    </tbody>
+	<tfoot>
+	<tr>
+		<td colspan="7" align="center"><b>T O T A L</b></td>
+		<td align="right"><b>{VtotJmlPayment}</b></td>
+	</tr>
+	</tfoot>
+  </table>
+</form>
+
+</div>
+<!-- end cancel_ar_receive_payment_list -->

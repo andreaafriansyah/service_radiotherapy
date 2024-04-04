@@ -1,0 +1,254 @@
+<!-- start farmasi_add_retur_potong_utang.html -->
+
+
+<div class="general-container">
+
+    <form class="forms" id="frm_main" name="frm_main" action="?mod={VMOD}&cmd=act_retur_potong_utang&{SID}" method="post">
+        <input type="hidden" name="numitem" value="{NUMVAL}" />
+        <header>
+            <div class="search-toggle">{TGL} : <span name="tgl1" id="tgl1" value="{tgl1}">{tgl1}</span></div>
+            {TITLE}
+        </header>
+    
+        <div class="padding-10 form-bg">
+             <fieldset class="hlf">
+                 <div>
+                    <label>{SUPPLIER}</label>
+                    {COMBOSUPP}
+                 </div>
+                 <div>
+                    <label>Gudang</label>
+                    {VGUDANG_UTAMA}
+                 </div>
+             </fieldset>
+             <fieldset class="hlf">
+                 <div>
+                    <label>{KET}</label>
+                    <textarea id="keterangan" name="keterangan" onkeypress="if(event.keyCode==13){document.frm_main.btnpesan.focus();return false;}">{VKET}</textarea>
+                 </div>
+             </fieldset>
+         </div> 
+        <header>{LISTBRG}</header> 
+        <table width="100%" class="typ1 strp noborder">
+            <thead align="center"> 
+            <tr>
+            <th>No.</th>
+            <th>{KODE_ITEM}</th>
+            <th width="30%">{NAMA_ITEM}</th>
+            <th>{Terima}</th>
+            <th>Telah Diretur</th>
+            <th width="10%">{NO SJ/Faktur}</th>
+            <th>{JUMLAHSEND}</th>
+            <th width="10%">{SATUAN}</th>
+            <th width="10%">{HARGA}</th>
+            <th>SUBTOTAL </th>
+            <th></th>
+            </thead>
+            <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row --> 
+            <tr><td align="center">{VNORM}</td>
+            <td align="left">{VKODEASLI}<input type="hidden" id="kode[{VNUM}]" name="kode[{VNUM}]" value="{VKODEASLI}" /></td>
+            <td align="left">{VITEM}<input type="hidden" id="send{VNUM}nama" value="{VITEM}" /></td>
+            <td align="left">{VTERIMA}<input type="hidden" id="send{VNUM}stok" value="{VTERIMA}"/></td>
+            <td align="left">{VVOLRETUR}<input type="hidden" id="send{VNUM}volretur" value="{VVOLRETUR}"/></td>
+            <td align="left">{VFAKTUR}<input type="hidden" id="faktur[{VNUM}]" name="faktur[{VNUM}]" value="{VFAKTUR}" /><input type="hidden" id="kodegrn[{VNUM}]" name="kodegrn[{VNUM}]" value="{VKODEGRN}" /></td>
+            <!--<td align="left"><input type="text" name="batch[{VNUM}]" class="senditem" id="batch{VNUM}" value="{VBATCH}" style="width: 90%;" /></td>-->
+            <td align="left">
+            <input type="text" name="sendnum[{VNUM}]" class="senditem" id="send{VNUM}" value="{VJUMLAHSEND}" style="width: 90%;" onkeypress="return cek_angka(event)" onchange="update_subtot(this.value,document.getElementById('send{VNUM}harga').value,{VNUM})" />
+            <input type="hidden" id="send{VNUM}hid" value="{VNUM}" /></td>
+            <td align="center">{VSAT}</td>
+            <td align="right">{VHARGA}<input type="hidden" id="send{VNUM}harga" name="vharga[{VNUM}]" value="{VHARGA}" /></td>
+            <td align="right"><input type="text" name="subtot[{VNUM}]" class="senditem" id="subtot{VNUM}" value="0" style="width: 90%;" readonly="readonly" /></td>
+            <td align="center">        
+            <input type="button"  value="del" onClick="remove_item('{VNUM}');">    
+            <input type="hidden" id="gltdid[{VNUM}]" name="gltdid[{VNUM}]" value="{VGLTDID}" />
+            </td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+            </tbody> 
+        </table>
+        <input type="hidden" id="jml_row" value="{VJML_ROW}" />
+        <footer>
+            <input type=hidden name="pesan" value=" Pesan Item ">
+            <input class="btn btn-default" type="button" name="additem" value="ADD ITEM" {ONCLICKADD}>
+            <input class="btn btn-primary" type="button" id="btnpesan" name="btnpesan" value="{SAVE}" onclick="cek_item();"/>    
+        </footer>
+    </form>
+
+
+</div>
+
+<script language="javascript">
+
+function setParam()
+{
+  var param;
+  param  = "&tgl1=" + document.getElementById("tgl1").value;
+  
+  param += "&kode_gk="+document.getElementById("kode_gk").value;
+  
+  param += "&kode_gk_asal=-2" ;
+  
+  param += "&keterangan=" + document.getElementById("keterangan").value;
+  
+	param += "&coid=" + document.getElementById("coid").value;
+	
+  return param;
+}
+
+function remove_item(kode)
+{ 
+  var param = setParam();  
+    
+  window.location.replace('?mod={VMOD}&cmd=add_retur_potong_utang&mode=remove&num='+kode+param+'&from={VFROM}&{SID}');
+}
+
+function insertKdSpbgk(kode, kdgk)
+{
+    var i=0;
+    var opt = document.createElement('option');
+    opt.text = kode;
+    var objKdSpbgk = document.getElementById("kode_spbgk");
+    objKdSpbgk.add(opt, null);
+    objKdSpbgk.selectedIndex=objKdSpbgk.length-1;
+    
+    var param;
+    param  = "&tgl1=" + document.getElementById("tgl1").value;
+    param += "&keterangan=" + document.getElementById("keterangan").value;
+    
+    document.getElementById("kode_gk_asal").value = kdgk;
+    var kode_gk_asal = document.getElementById("kode_gk_asal").value;
+    
+    var objkdgk = document.getElementById("kode_gk").value;
+    //alert(objkdgk.options[3].value);
+    
+    
+    location.replace("?mod={VMOD}&cmd=add_retur_potong_utang&kode_gk="+kdgk+"&kode_spbgk="+kode+"&kode_gk_asal="+kode_gk_asal+"&mode=insert"+param+"&from={VFROM}&{SID}");
+}
+
+function addBrg(kode, stok, faktur, batch,harga,gltdid,volretur,kodegrn)
+{
+    var param = setParam();
+    
+    location.replace("?mod={VMOD}&cmd=add_retur_potong_utang&kode_brg="+kode+"&mode=additem"+param+"&stok="+stok+"&faktur="+faktur+"&batch="+batch+"&harga="+harga+"&gltdid="+gltdid+"&volretur="+volretur+"&kodegrn="+kodegrn+"&from={VFROM}&{SID}");
+
+}
+
+function update_subtot(jml,hrg,id)
+{   
+    var max_retur = parseFloat(document.getElementById('send'+id+'stok').value) - parseFloat(document.getElementById('send'+id+'volretur').value);
+    if(parseFloat(document.getElementById('send'+id).value) > max_retur)
+	{
+	    nama_brg = document.getElementById('send'+id+'nama').value+" (Baris:"+id+")";
+		alert('Maksimal jumlah retur item '+nama_brg+' = '+max_retur);
+        document.getElementById('send'+id).value='';
+		document.getElementById('subtot'+id).value = '';
+        document.getElementById('send'+id).focus();
+        
+		return false;
+	}
+	document.getElementById('subtot'+id).value = jml * hrg;		
+}
+
+function popUpAddBrg()
+{    
+		gk_asal = document.getElementById('kode_gk').value;
+		
+		coid = document.getElementById('coid').value;
+		
+    if (coid == "")
+    {
+        alert("Pilih Supplier terlebih dahulu.");
+    }
+    else
+    {
+        window.open('?mod=farmasi_retur_supplier_no_menu&cmd=popup_select_barang&kode_gk='+gk_asal+'&coid='+coid+'&{SID}','detail_stok','width=600, height=600');
+    }
+}
+
+function cek_angka(e){
+    var ank=e.charCode? e.charCode : e.keyCode;
+    
+    if ((ank!=8) && (ank!=46) && (!(ank>=37)||!(ank<=40))){        
+        if (ank<48||ank>57){
+            return false;
+        }
+    }
+}
+function cek_item()
+{
+			
+    var notvalid     = false;
+    var stoknotvalid = false;
+    var maxrow       = {MAXROW};
+    var i            = 0;
+    var max_retur    = 0;
+    if(maxrow<1) {
+        
+        alert('List Retur Belum diisi !');
+        return false;
+    }
+    
+    for (j=1; j <= maxrow; j++)
+    {			
+		//alert(j);
+		nama_brg  = document.getElementById('send'+j+'nama').value+" (Baris:"+j+")";
+		
+        max_retur = parseFloat(document.getElementById('send'+j+'stok').value) - parseFloat(document.getElementById('send'+j+'volretur').value);
+        
+		if((document.getElementById('send'+j).value=='') || (document.getElementById('send'+j).value=='0')) {
+		 
+            alert('Jumlah retur '+nama_brg+' belum diisi');
+			document.getElementById('send'+j).focus();
+			return false;
+		}
+        
+		if(parseFloat(document.getElementById('send'+j).value) > max_retur)
+		{
+			alert('Maksimal jumlah retur item '+nama_brg+' = '+max_retur);
+            document.getElementById('send'+j).value='';
+            document.getElementById('subtot'+id).value ='';
+			document.getElementById('send'+j).focus();
+			return false;
+		}			
+			
+    }				
+		
+	if (confirm("Pastikan data-data telah diinput dengan benar. Lanjutkan proses Retur ?"))
+    {
+	   document.getElementById('btnpesan').disabled = true;
+       document.getElementById('frm_main').submit();
+    }
+    else
+    {
+        document.getElementById('btnpesan').disabled = false;
+        return false;
+    }
+}
+
+function updateStok()
+{
+    var param = setParam();
+    
+    location.replace("?mod={VMOD}&cmd=farmasi_new_retur_supplier&mode=updatestok"+param+"&from={VFROM}&{SID}");
+}
+
+function getCookie(c_name)
+{
+if (document.cookie.length>0)
+  {
+  c_start=document.cookie.indexOf(c_name + "=");
+  if (c_start!=-1)
+    {
+    c_start=c_start + c_name.length+1;
+    c_end=document.cookie.indexOf(";",c_start);
+    if (c_end==-1) c_end=document.cookie.length;
+    return unescape(document.cookie.substring(c_start,c_end));
+    }
+  }
+return "";
+}
+
+
+</script>
+<!-- end farmasi_add_retur_potong_utang.html -->

@@ -1,0 +1,224 @@
+<!-- START: display_rop_add.html -->
+
+<script type="text/javascript">
+	Number.prototype.formatMoney = function(c, d, t) {
+   		var n = this, c = isNaN(c = Math.abs(c)) ? 2 : c, d = d == undefined ? "," : d, t = t == undefined ? "." : t, s = n < 0 ? "-" : "", i = parseInt(n = Math.abs(+n || 0).toFixed(c)) + "", j = (j = i.length) > 3 ? j % 3 : 0;
+
+   		return s + (j ? i.substr(0, j) + t : "") + i.substr(j).replace(/(\d{3})(?=\d)/g, "$1" + t) + (c ? d + Math.abs(n - i).toFixed(c).slice(2) : "");
+	};
+
+	function cek_angka (e) {
+	    var ank = e.charCode ? e.charCode : e.keyCode;
+
+	    if (ank != 8 && ank != 46 && (!ank >= 37 || !ank <= 40)) {        
+	        if (ank < 48 || ank > 57) 
+	            return false;
+	    }
+	}
+
+	function hitungRop () {
+		var tot_req = (isNaN(parseFloat(frm.tot_req.value))) ? 0 : parseFloat(frm.tot_req.value);
+		var jum_day_work = (isNaN(parseFloat(frm.jum_day_work.value))) ? 0 : parseFloat(frm.jum_day_work.value);
+		var lead_time = (isNaN(parseFloat(frm.lead_time.value))) ? 0 : parseFloat(frm.lead_time.value);
+		var hasil = 0;
+
+		hasil = parseFloat((tot_req / jum_day_work) * lead_time);
+		hasil = (isNaN(parseFloat(hasil))) ? 0 : parseFloat(hasil.formatMoney(4,'.',''));
+
+		$('#rop').val(hasil);
+	}
+
+	function hitungHasil () {
+		var rop = (isNaN(parseFloat(frm.rop.value))) ? 0 : parseFloat(frm.rop.value);
+		var ss = (isNaN(parseFloat(frm.ss.value))) ? 0 : parseFloat(frm.ss.value);
+		var hasil = 0;
+
+		if (rop == '') {
+			alert('ROP Revisi Belum Disetting !!!');
+			return false;
+		}
+
+		hasil = parseFloat(rop + ss);
+		hasil = (isNaN(parseFloat(hasil))) ? 0 : parseFloat(hasil.formatMoney(4,'.',''));
+
+		$('#rop_ss').val(hasil);
+	}
+
+	function doAdmit () {
+		if (frm.kode_brg.value == '') {
+			alert('Barang Belum Dipilih !!!');
+			return false;
+		}
+
+		// if (frm.eoq.value == '') {
+		// 	alert('EOQ Belum Disetting !!!');
+		// 	return false;
+		// }
+
+		// if (frm.eoq_rev.value == '') {
+		// 	alert('EOQ Revisi Belum Disetting !!!');
+		// 	return false;
+		// }
+
+		if (frm.rop.value == '') {
+			alert('ROP Revisi Belum Disetting !!!');
+			return false;
+		}
+
+		// if (!checkBlank(frm.ss)) return false;
+
+		if (confirm('Proses Data ? '))
+            frm.submit();
+
+        return false;
+	}
+</script>
+
+<div class="popwrap">
+
+	<div class="popheader clear">
+		<form name="frm" id="frm" method="POST" action="?mod=farmasi_setup_nh&cmd=display_rop_add&act=yes&{SID}" class="forms clear">
+			<header>{TITLE}</header>
+			<div class="padding-10 form-bg">
+
+				<fieldset style="display: {VDIPS};">
+					<div>
+						<label>Cari Barang</label>
+						<input type="text" name="cari_barang" id="cari_barang"/>
+					</div>
+				</fieldset>
+				<fieldset class="sxt">
+					<div>
+						<label>Kode</label>
+						<input type="text" name="kode_brg" id="kode_brg" value="{VKODE_BRG}" disabled readonly="" />
+					</div>
+				</fieldset>
+				<fieldset class="tsx">
+					<div>
+						<label>Nama</label>
+						<input type="text" name="nama_brg" id="nama_brg" value="{VNAMA_BRG}" disabled readonly="" />
+					</div>
+				</fieldset>
+				<fieldset class="sxt">
+					<div>
+						<label>Satuan</label>
+						<input type="text" name="kode_satuan" id="kode_satuan" value="{VKODE_SATUAN}" disabled readonly="" />
+					</div>
+				</fieldset>
+
+				<fieldset class="hlf">
+					<div>
+						<label>EOQ</label>
+						<font color="red" id="result_eoq"></font>
+						<input type="text" name="eoq" id="eoq" value="{VEOQ}" disabled readonly="" />
+					</div>
+				</fieldset>
+				<fieldset class="hlf">
+					<div>
+						<label>EOQ Revisi</label>
+						<font color="red" id="result_eoq_rev"></font>
+						<input type="text" name="eoq_rev" id="eoq_rev" value="{VEOQ_REV}" disabled readonly="" />
+					</div>
+				</fieldset>
+
+				<fieldset class="thd">
+					<div>
+						<label>Total Permintaan Brg Dalam 1 Tahun</label>
+						<input type="text" name="tot_req" id="tot_req" value="{VTOT_REQ}" onkeypress="return cek_angka(event);" onchange="hitungRop();" />
+					</div>
+				</fieldset>
+				<fieldset class="thd">
+					<div>
+						<label>Jumlah Hari Kerja Dalam 1 Tahun</label>
+						<input type="text" name="jum_day_work" id="jum_day_work" value="{VJUM_DAY_WORK}" onkeypress="return cek_angka(event);" onchange="hitungRop();"/>
+					</div>
+				</fieldset>
+				<fieldset class="thd">
+					<div>
+						<label>Lead Time</label>
+						<input type="text" name="lead_time" id="lead_time" value="{VLEAD_TIME}" onkeypress="return cek_angka(event);" onchange="hitungRop();"/>
+					</div>
+				</fieldset>
+
+				<fieldset class="thd">
+					<div>
+						<label>ROP</label>
+						<font color="red" id="result_rop"></font>
+						<input type="text" name="rop" id="rop" value="{VROP}" disabled="" readonly="" />
+					</div>
+				</fieldset>
+				<fieldset class="thd">
+					<div>
+						<label>Safety Stock</label>
+						<input type="text" name="ss" id="ss" value="{VSS}" onkeypress="return cek_angka(event);" onchange="hitungHasil();"/>
+					</div>
+				</fieldset>
+				<fieldset class="thd">
+					<div>
+						<label>ROP + SS</label>
+						<input type="text" name="rop_ss" id="rop_ss" value="{VROP_SS}" disabled="" readonly="" />
+					</div>
+				</fieldset>
+
+			</div>
+			<footer>
+				<div class="left">
+				  	<input class="btn btn-default" type="button" name="close" id="close" value="Tutup" onclick="window.close();" />
+			  	</div>
+			  	<input class="btn btn-primary" type="button" name="save" id="save" value="Simpan" onclick="doAdmit();" />
+		  	</footer>
+		</form>
+	</div>
+
+</div>
+<script type="text/javascript">
+	$(document).ready(function() {
+	    $("#cari_barang").autocomplete("?mod=farmasi_setup_nh&cmd=search_item", {
+	        minChars: 2,
+	    	width: 350,
+	    	max: 20,
+	    	mustMatch: true
+	    });
+	});
+
+	$("#cari_barang").result(function(event, data, formatted) {	
+		if (data) {
+			var kode_brg = data[1];
+			var cari_barang = $('#cari_barang');
+
+			$.post('?mod=farmasi_setup_nh&cmd=getItem&from=dis_eoq', { kode_brg: kode_brg },
+				function(data) {
+					var hasil = $.evalJSON(data);
+
+					if (hasil[0].status == '1') {
+						$('#kode_brg').val(hasil[1].kode_brg);
+						$('#nama_brg').val(hasil[1].nama_brg);
+						$('#kode_satuan').val(hasil[1].kode_satuan);
+						$('#eoq').val(hasil[1].eoq);
+						$('#eoq_rev').val(hasil[1].eoq_rev);
+						$('#rop').val(hasil[1].rop);
+						$('#ss').val(hasil[1].ss);
+						$('#rop_ss').val(hasil[1].rop_ss);
+
+						if (hasil[1].eoq == '')
+							$('#result_eoq').html('EOQ Belum Disetting');
+
+						// if (hasil[1].eoq_rev == '')
+						// 	$('#result_eoq_rev').html('EOQ Revisi Belum Disetting');
+
+						if (hasil[1].rop == '')
+							$('#result_rop').html('ROP Revisi Belum Disetting');
+
+						cari_barang.val('');
+                    } else {
+                        alert('Obat yang dimaksud tidak tersedia di sistem !');
+						cari_barang.val('');
+						cari_barang.focus('');
+                    }
+	        	}
+	        );  
+		}
+	});
+</script>
+
+<!-- END: display_rop_add.html -->

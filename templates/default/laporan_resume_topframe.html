@@ -1,0 +1,94 @@
+<!-- start laporan_resume_topframe.html-->
+<style type="text/css">
+<!--
+body {
+	margin-left: 0px;
+	margin-top: 0px;
+	margin-right: 0px;
+	margin-bottom: 0px;
+}
+-->
+</style>
+<script language="javascript">
+var started = false;
+function start()
+{
+	started = true;
+}
+function finish()
+{
+	started = false;
+}
+function check_on_exit()
+{
+	if(started)
+	{
+		if(window.confirm('Data Yang Anda Masukkan Belum Di simpan, Klik Submit Untuk Menyimpan'))
+		{
+			return false;
+		}
+		else
+		{
+			started = false;
+			return true;
+		}
+	}
+}
+</script>
+
+<h1>{TITLE}</h1>
+<div class="photodetail" style="position: absolute; margin: 0 10px;">{PHOTO}</div>
+<form style="margin-left: 150px; margin-top: 15px;">      
+<table width="100%">
+<tr>
+  <td width="18%" class="label">{NO_RM}</td>
+  <td>{VNOREG}</td>
+  </tr>
+<tr>
+  <td class="label">{NAME_PATIENT}</td>
+  <td>{NAME_REAL}</td>
+  </tr>
+
+<tr>
+  <td class="label">Sex / {DATE_BIRTH} / {AGE}</td>
+  <td>{VSEX} / {VDATE_BIRTH} / {VAGE}</td>
+  </tr>
+<tr>
+  <td class="label">Address / Phone</td>
+  <td>{VADDRESS} / {VPHONE} / {VMOBILE} </td>
+  </tr>
+</table>
+</form>
+<br />
+<div class="listing">      
+<table width="100%"   align="center">
+  <tr>
+    
+	<th width="11%" height="25" align="center"  >
+	
+	  <a href='print.php?mod=medical_history&id=1&pid={VPID}&regpid={VREGPID}&{SID}0'  onclick="return check_on_exit();">Doctor SOAP</a></th>
+    <th width="11%" align="center"  ><a href="print.php?mod=medical_history&id=2&pid={VPID}&regpid={VREGPID}&{SID}"  onclick="return check_on_exit();">Nurse SOAP</a></th>
+	<th width="11%" align="center"  >
+	<a href="?mod=medical_history&id=3&pid={VPID}&regpid={VREGPID}&{SID}" >OK</a></th>
+	<th width="12%" align="center"  >
+	<a href="?mod=medical_history&id=4&pid={VPID}&regpid={VREGPID}&{SID}" >VK</a></th>
+    
+	<th width="12%" align="center"  >
+	<a href="?mod=medical_history&id=5&regpid={VREGPID}&pid={VPID}&{SID}" >Radiologi</a></th>
+	
+	<th width="12%" align="center"  ><a href="?mod=medical_history&id=6&pid={VPID}&regpid={VREGPID}&{SID}" >Laboratorium</a></th>
+  </tr>
+</table>
+
+<table width="100%"  cellspacing="0">
+  <tr>
+    <td align="center">{ISIAN}</td>
+  </tr>
+  <tfoot>
+  <tr>
+    <td></td>
+  </tr>
+  </tfoot>
+</table>
+</div>
+<!-- end laporan_resume_topframe.html -->

@@ -1,0 +1,160 @@
+<!-- start settlement_add --> 
+<script src="images/calendar2.js" type=text/javascript></script>
+
+<script src="images/calendar2-en.js" type=text/javascript></script>
+<script src="images/calendar2-start.js" type=text/javascript></script>
+
+<Script language="javascript">
+var out = new Array({KEY});
+var tot_amount = new Array({KEY});
+
+{OUT}
+
+for(i=0; i<tot_amount.length;i++)
+{
+	tot_amount[i] = 0;
+}
+
+function checkAmount(id,obj)
+{
+	var tamount = 0;
+	for (i=0; i < {NUMLINE}; i++)
+  {
+		if(MWJ_findObj('pendid['+i+']').value == id)
+			tamount += parseInt(MWJ_findObj('amount['+i+']').value);
+  }
+	if(tamount > this.out[id])
+	{
+		alert('Input Error:\nMelebihi jumlah OUT = '+this.out[id]+' ');
+		obj.value = 0;
+		this.hitung_balance();
+	}	
+}
+
+function hitung_balance()
+{
+  var tmp = Array();
+  var amount;
+	var totamount = 0.0;
+	
+  for (i=0; i < {NUMLINE}; i++)
+  {
+		//sisa = MWJ_findObj('sisa['+i+']');
+		amount = MWJ_findObj('amount['+i+']');
+    if (amount.value=='') amount.value = 0;
+    totamount += parseFloat(amount.value);
+  }
+
+  ret = new Number(Math.round(totamount*100000)/100000);
+  MWJ_findObj('tamount').innerHTML = '<font color=red>' + ret.toLocaleString().replace(/[,\.]00$/, '') + '</font>';
+	MWJ_findObj('tamount2').innerHTML = '<font color=red>' + ret.toLocaleString().replace(/[,\.]00$/, '') + '</font>';
+}
+
+function chek_values()
+{
+  var totamount = 0.0;
+	var ret;
+
+  document.frm.savenow.value = 'Checking ...';
+	//if (!checkBlank(MWJ_findObj('ptj_code'))) return false;
+  for (i=0; i < {NUMLINE}; i++)
+  {
+    if (!checkBlankAndNumber(MWJ_findObj('amount['+i+']'))) return false;
+		if (MWJ_findObj('pendid['+i+']').value != '' && !checkBlank(MWJ_findObj('coaid['+i+']'))) return false;
+    totamount += parseFloat(MWJ_findObj('amount['+i+']').value);
+  }
+  
+  if (totamount == 0) return false
+
+  if (confirm('Save ?')) 
+	{
+		document.frm.savenow.disabled = true;
+		document.frm.action = "?mod=advanced&cmd=settlement_add_act&{SID}";
+		document.frm.submit();
+	}
+
+  document.frm.savenow.value = ' SAVE TRANS ';
+  return false;
+}
+
+function isNumberKey(evt)
+{
+	 var charCode = (evt.which) ? evt.which : evt.keyCode
+	 if (charCode > 31 && (charCode < 48 || charCode > 57))
+			return false;
+
+	 return true;
+}
+
+
+function endis_amount()
+{
+	for (i=0; i < {NUMLINE}; i++)
+	{
+		if(MWJ_findObj('pendid['+i+']').value == '')
+			MWJ_findObj('amount['+i+']').disabled = true;
+	}
+}
+
+window.onload = endis_amount;
+
+</script>
+<h1>Add Settlement</h1>
+
+<form name="frm" id="frm" action="?mod=advanced&cmd={CMD}&{SID}" method="post">
+<table width="100%">
+<tr>
+<td width="15%" class="label">Date</td>
+<td width="15%"> 
+<input type=text class=textbox name="ptj_date" value="{DATE}" size=11 maxlength=10 {DISDATE} />
+<img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('date', 'dd-mm-y')" /></td>
+<td width="15%" class="label">Entry. Date </td>
+<td width="15%"> {EDATE}</td>
+<td width="15%" class="label">Admin</td>
+<td width="15%"> {ADMIN} </td>
+</tr>
+<tr> 
+<td class="label">Cost Center </td>
+<td> 
+{CC}</td>
+<td class="label">Settlement Amount</td>
+<td colspan="3"><span id="tamount" name="tamount">{TAMOUNT}</span> </td>
+</tr>
+<tr> 
+<td class="label">Short Text </td>
+<td colspan="5"> 
+<input type=text size=90 maxlength=90 class=textbox name="ptj_desc" value="{TEXT}" {DISNOTE}></td>
+</tr>
+</table>
+<input type="hidden" name="numline" value="{NUMLINE}">
+<table width="100%"   cellspacing="0">
+<tr>
+<th width="10%" align="center">Pencairan</th>
+<th width="74%" align="center">Description</th>
+<th align="center">Amount </th>
+<th align="center">COA ID </th>
+</tr>
+
+<!-- BEGIN DYNAMIC BLOCK: row -->
+<tr>
+<td width="10%" align="center">{PENCAIRAN}
+</td>
+<td><input type="text" name="desc[{PTJDID}]" value="{DESC}" style="width:100%" {DISDESC}></td>
+<td width="9%">
+<input type="text" name="amount[{PTJDID}]" value="{AMOUNT}" size="15" onkeypress="return isNumberKey(event)" onBlur="hitung_balance(); checkAmount(MWJ_findObj('pendid[{PTJDID}]').value,this)" {DISAMOUNT} ></td>
+<td width="7%">{COA_ID}</td>
+</tr>
+<!-- END DYNAMIC BLOCK: row -->
+<tr>
+<td colspan="2" align="center" class="label">T O T A L</td>
+<td width="9%" class="label"><span id="tamount2" name="tamount2">{TAMOUNT}</span></td>
+<td width="7%" class="label"></td>
+</tr>
+</table>
+<!-- BEGIN DYNAMIC BLOCK: add -->
+<input type="hidden" name="real_addline" value="">
+<input type=button name="addline" value="Add More Line" onClick="MWJ_findObj('real_addline').value='yes';frm.submit();">
+<input type=button name="savenow" value=" SAVE " onCLick="chek_values();">
+<!-- END DYNAMIC BLOCK: add -->
+</form>
+<!-- end settlement_add -->

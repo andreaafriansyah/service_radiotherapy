@@ -1,0 +1,72 @@
+<!-- START setup_keuangan_bank.html -->
+<script language="javascript">
+function check_one_field(f)
+{
+	return true;
+}
+</script>
+<div class="general-container">
+
+	<form method="POST" action="?mod=keuangan_setup&cmd=setup_keuangan_bank" class="forms">
+		<header>{TITLE}</header>
+		<div class="padding-10 form-bg">
+			<fieldset class="hlf">
+				<div>
+					<label>{NAMA_BANK}</label>
+					<input type="text"  id="src_nama_bank" name="src_nama_bank" value="{VSRCNAMA_BANK}" size="55" />
+				</div>
+			</fieldset>
+			<fieldset class="hlf">
+				<div>
+					<label>{ALAMAT}</label>
+					<input type="text"  id="src_alamat_bank" name="src_alamat_bank" value="{VSRCALAMAT}" size="55" />
+				</div>
+			</fieldset>
+		</div>
+		<footer>
+			<div class="left">
+				<input class="btn btn-default" type="button" class="buttons" onclick="location.replace('?mod=keuangan_setup&cmd=edit_keuangan_bank&edit=0&{MYSDI}')" value="{ADDBANK}" />
+			</div>
+		    <input type="hidden" name="show" value="" />    
+		    <input class="btn btn-primary" type="submit" name="Submit" value="{SRC}" onclick="document.form.login_button.disabled=true;document.form.login_button.bgcolor='#ABB4CC';document.form.show.value='t';document.form.login_button.value='PLEASE WAIT ....';document.form.submit();">
+	    </footer>
+	</form>  
+	
+
+	<table width="100%" class="typ1 strp">
+		<thead> 
+		<tr>
+			<th align="center" width="5%">{NO}</th>
+			<th align="center">{NAMA_BANK}</th>
+		    <th align="center">{ALAMAT}</th>
+		    <th align="center">{CONTACT}</th>
+		    <th align="center">{PHONE}</th>
+		    <th align="center">{COA}</th>
+		    <th align="center">{CHEQUE}</th>
+		    <th align="center">{CURRENCY}</th>
+			<th align="center" width="10%">{FUNGSI}</th>
+		</tr>
+		</thead>
+		<tbody>
+		<!-- BEGIN DYNAMIC BLOCK: row -->
+		<tr valign="top" bgcolor="#ffffff">
+			<td align="center"> &nbsp; {VNO} </td>
+			<td align="left">{VNAMA_BANK}</td>
+		    <td align="left">{VALAMAT}</td>
+		    <td align="left">{VCONTACT}</td>
+		    <td align="left">{VPHONE}</td>
+		    <td align="left">{VCOA}</td>
+		    <td align="left">{VCHEQUE}</td>
+		    <td align="left">{VCURRENCY}</td>
+			<td align="center">{VFUNGSI}</td>
+		</tr>
+		<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+		<tfoot>
+		  	<td colspan="9" class="paging">{PREVNEXT}</td>
+		</tfoot>
+	</table>
+</div> 
+
+
+<!-- END setup_keuangan_bank.html -->

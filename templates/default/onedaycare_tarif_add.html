@@ -1,0 +1,56 @@
+<!-- start onedaycare_tarif_add.html -->
+<script language="JavaScript">
+
+function chkform_addform(frm)
+{
+	if (!checkBlank(frm.odjid)) return false;
+	if (!checkBlank(frm.nama)) return false;
+	if (!checkBlankAndNumber(frm.tarif_rs)) return false;
+	if (!checkBlankAndNumber(frm.tarif_peserta)) return false;
+	if (!checkBlankAndNumber(frm.tarif_askes)) return false;
+	if (!checkBlankAndNumber(frm.discount_askes)) return false;
+	return true;
+}
+</script>
+
+<table width="70%"  cellspacing="0" >
+  <tr>
+    <td bgcolor="677E88"><font color="#FFFFFF">&nbsp;{TITLE_ADD}</font></td>
+  </tr>
+	<tr>
+		<td><br><center><font color="red">{ERRORMSG}</font></center></td>
+	</tr>
+</table>
+<form name="addform" method="post" action="?mod=onedaycare_tarif_act" onSubmit="return chkform_addform(this)">
+  <table width="70%"    >
+    <tr> 
+      <td bgcolor="EAF6EC">{ODC_JENIS}</td>
+      <td >{VODC_JENIS}</td>
+    </tr>
+		 <tr> 
+      <td bgcolor="EAF6EC">{NAMA}</td>
+      <td ><input name="nama"  size="50" type="text" value="{VNAMA}"></td>
+    </tr>
+    <tr> 
+      <td bgcolor="EAF6EC">{TARIF_RS}</td>
+      <td ><input name="tarif_rs"  type="text" value="{VTARIF_RS}"></td>
+    </tr>
+    <tr> 
+      <td bgcolor="EAF6EC">{TARIF_PESERTA}</td>
+      <td ><input name="tarif_peserta"  type="text" value="{VTARIF_PESERTA}"></td>
+    </tr>
+    <tr> 
+      <td bgcolor="EAF6EC">{TARIF_ASKES}</td>
+      <td ><input name="tarif_askes"  type="text" value="{VTARIF_ASKES}"></td>
+    </tr>
+    <tr> 
+      <td bgcolor="EAF6EC">{DISCOUNT_ASKES}</td>
+      <td ><input name="discount_askes"  type="text" value="{VDISCOUNT_ASKES}"></td>
+    </tr>
+    </table> 
+  <br>
+	<input name="odctid" type="hidden" value="{VODCTID}">
+	<input name="action" type="hidden" value="{VEDIT}">
+  <input type="submit"  name="Submit" value="{TAMBAH}">&nbsp;&nbsp;  <input type="button" name="batal"  value="{BATAL}" onClick="window.location.replace('?mod=onedaycare_tarif&{SID}')">
+</form>
+<!-- end onedaycare_tarif_add.html -->

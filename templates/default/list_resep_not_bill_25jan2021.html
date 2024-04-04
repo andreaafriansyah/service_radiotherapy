@@ -1,0 +1,150 @@
+<!-- STAR: list_resep_not_bill.html -->
+
+<!-- BEGIN DYNAMIC BLOCK: html -->
+<script src="images/adm.js" type="text/javascript"></script>
+<script src="images/calendar2.js" type="text/javascript"></script>
+<script src="images/calendar2-en.js" type="text/javascript"></script>
+<script src="images/calendar2-start.js" type="text/javascript"></script>
+<Script language="javascript">
+	function mycheck (frm) {
+	  	return true;
+	}
+
+	function save_to_excel () {
+		var url = 'print_no_style.php?mod=pharmacy_depot_nh&cmd=list_not_billed&xls=yes&tgl1='+document.frm1.tgl1.value+'&tgl2='+document.frm1.tgl2.value+'&brg='+document.frm1.brg.value+'&kode_brg='+document.frm1.kodebrg.value+'&no_rm='+document.frm1.no_rm.value+'&nama_pasien='+document.frm1.nama_pasien.value+'&kode_gk='+document.frm1.kode_gk.value+'&ifirm_id='+document.frm1.ifirm_id.value;
+
+		window.location.replace(url);
+	}
+
+	function do_preview () {
+		var url = 'printnew.php?mod=pharmacy_depot_nh&cmd=list_not_billed&print=yes';
+		url += '&tgl1='+document.frm1.tgl1.value+'&tgl2='+document.frm1.tgl2.value+'&kode_gk='+document.frm1.kode_gk.value;
+		url += '&kode_brg='+document.frm1.kodebrg.value+'&brg='+document.frm1.brg.value+'&ifirm_id='+document.frm1.ifirm_id.value;
+		url += '&no_rm='+document.frm1.no_rm.value+'&nama_pasien='+document.frm1.nama_pasien.value;
+		url += '&kat='+document.frm1.kat.value+'&no_reg='+document.frm1.no_reg.value+'&{SID}';
+
+		popFullScreen(url);
+	}
+</script>
+
+<div class="general-container">
+<!-- BEGIN DYNAMIC BLOCK: xlshide -->
+<form method="GET" id="frm1" name="frm1" style="width:100%;" class="centered">
+<header>{TITLE}</header>
+	<input type="hidden" name="mod" value="{MOD}" />
+	<input type="hidden" name="cmd" value="list_not_billed" />
+	<input type="hidden" name="xls" value="" />
+	<input type="hidden" name="tampil" id="tampil" />
+
+	<table width="100%" class="typ1">
+		<tr>
+		    <td width="20%" class="label">{tanggal}</td>
+		    <td>
+		    	<input type="text" name="tgl1" id="tgl1" size="11" maxlength="10" value="{tgl1}" readonly="readonly" />
+		    	<img src="images/date_picker.gif" width="16" align="top" onclick="return showCalendar('tgl1', 'dd-mm-y')" />
+		    	&nbsp;-&nbsp;
+		    	<input type="text" name="tgl2" id="tgl2" size="11" maxlength="10" value="{tgl2}" readonly="readonly" />
+		    	<img src="images/date_picker.gif" width="16" align="top" onclick="return showCalendar('tgl2', 'dd-mm-y')" />
+		    </td>
+		    <td width="20%" class="label">{gudang}</td>
+		  	<td>{combo_gudang}</td>
+		</tr>
+		<tr>
+		  	<td class="label">{KODE BRG}</td>
+		  	<td><input type="text" name="kodebrg" value="{kodebrg}" /></td>
+		  	<td class="label">{barang}</td>
+		  	<td><input type="text" name="brg" value="{brg}" /></td>
+		</tr>
+		<tr>
+			<td class="label">{NO RM}</td>
+		    <td><input type="text" name="no_rm" value="{no_rm}" /></td>
+		  	<td class="label">Nama Pasien</td>
+		  	<td><input type="text" name="nama_pasien" value="{nama_pasien}" /></td>
+		</tr>
+		<tr>
+			<td class="label">Kategori Barang</td>
+			<td>{CMBGOL}</td>
+			<td class="label">{REG}</td>
+			<td><input type="text" name="no_reg" value="{NOREG}"/></td>
+		</tr>
+		<tr>
+			<td class="label">Penjamin</td>
+			<td colspan="3">{CMBFIRM}</td>
+		</tr>
+	</table>
+	<div style="float:left">
+		<footer>
+			<input type="button" class="btn btn-primary" value="Search" name="search" onclick="frm1.xls.value='';frm1.tampil.value='yes';if (mycheck(frm1)) { frm1.submit(); }" />
+			<input type="button" class="btn btn-primary" value="Print Priview" onclick="do_preview();" />
+			<input type="button" class="btn btn-primary" value=" &nbsp; x l s &nbsp; " onclick="save_to_excel();" />
+		</footer>
+	</div>
+</form>
+<!-- END DYNAMIC BLOCK: xlshide -->
+<!-- END DYNAMIC BLOCK: html -->
+
+<div class="listing">
+	<div class="listwrap">
+		<table width="100%" class="typ1">
+			<tr>
+				<th>NO</th>
+				<th width="10%">{TANGGAL}</th>
+				<th width="5%">{RM}</th>
+				<th width="5%">{REG}</th>
+				<th width="10%">{PASIEN}</th>
+				<th width="10%">{UNIT}</th>
+				<th width="10%">Penjamin</th>
+				<th width="5%">{KODE}</th>
+				<th width="10%">{NAMA_BRG}</th>
+		        <th width="10%">{KATEGORI}</th>
+				<th width="5%">{JUMLAH}</th>
+				<th width="5%">WACC</th>
+				<th width="5%">{HARGA}</th>
+				<th width="5%">{SATUAN}</th>
+				<th width="5%">{NO_RESEP}</th>
+				<th width="5%">{GUDANG}</th>
+				<th width="10%">{USER}</th>
+			</tr>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr>
+				<td align="center">{VNO}</td>
+				<td>{VTANGGAL}</td>
+				<td>{VRM}</td>
+				<td>{VNOREG}</td>
+				<td>{VPASIEN}</td>
+				<td align="center">{VUNIT}</td>
+				<td align="center">{VFIRM}</td>
+				<td>{VKODE}</td>
+				<td>{VNAMA_BRG}</td>
+				<td>{VKATEGORI}</td>
+		        	<td align="right">{VJUMLAH}</td>
+				<td align="right">{VWACC}</td>
+				<td align="right">{VHARGA}</td>
+				<td align="center">{VSATUAN}</td>
+				<td>{VNO_RESEP}</td>
+				<td>{VGUDANG}</td>
+				<td>{VUSER}</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+			<tr>
+				<td colspan="11" align="right" valign="middle"><strong>Sub All Total :</strong></td>
+				<td align="right" valign="middle"><strong>{VSUB_TOTAL_WACC}</strong></td>
+				<td align="right" valign="middle"><strong>{VSUB_TOTAL}</strong></td>
+				<td valign="middle" colspan="4"><strong>{R}{VTOT_RESEP}</strong></td>
+			</tr>
+			<tfoot>
+			<tr>
+				<td colspan="17" class="paging">{PREVNEXT}</td>
+			</tr>
+			</tfoot>
+		</table>
+	</div>
+</div>
+</div>
+
+<script>
+	if (typeof tableScroll == 'function') { tableScroll('mainTable'); }
+</script>
+
+<!-- END: list_resep_not_bill.html-->
+

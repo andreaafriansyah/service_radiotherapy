@@ -1,0 +1,32 @@
+<!-- start new_pl_printable.html -->
+
+<div class="print_function">
+  <input type="button" value="Export To Excel" onclick="window.location.replace('print_no_style.php?mod=accounting_report_print&cmd=show_report&reptype=income_statement&ryear={RYEAR}&rmonth={RMONTH}&gpid={GPID}&coaid=&coaid2=&tbtype=group&xls=yes&{SID}')" />
+    <input type="button" value="Print" onclick="window.print('')" />
+    <input type="button" value="Close Window" onclick="window.close()" />
+</div>
+
+<div class="print">
+<h1>
+	Profit And Loss
+	<span>Per : {VPERIOD}</span>
+</h1>
+
+<table width="100%">
+  <tr>
+    <th>Description</th>
+    <th>{VBLN_PREV}</th>
+    <th>{VBLN}</th>
+    <th>Until {VBLN} {VTHN}</th>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr {BGROW}>
+    <td>{VCOA}</td>
+    <td align="right">{SBLN_PREV}</td>
+    <td align="right">{SBLN}{ADD}</td>
+    <td align="right">{STHN}{ADD}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+</table>
+</div>
+<!-- end new_pl_printable.html -->

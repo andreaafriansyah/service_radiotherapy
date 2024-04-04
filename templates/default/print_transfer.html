@@ -1,0 +1,126 @@
+<!-- start print_transfer.html-->
+<script type="text/javascript">
+function printPage() 
+{ 	
+	document.getElementById('divButtons').style.display='none'; 
+	window.print();
+    document.getElementById('divButtons').style.display='';
+	return false;
+} 
+
+</script>
+
+<style type="text/css">
+    .print h1 { border-bottom: 3px double #ccc!important; margin: 0; font-size:1.2em}
+    .print table { font-size: .9em; }
+    .print th { border-right: 1px solid #ccc!important; }    
+    .print th:last-child { border-right: none!important; }    
+    .print table td { padding: 6px !important; }    
+    .print td:last-child { border-right: none!important; }    
+    .print thead { border-bottom: 3px double #ccc!important; border-top: 3px double #ccc!important; }    
+	
+	.print .kop { overflow: hidden; line-height: 1em; }
+	.print .kop .hif {font-family: Arial; padding: 0;}
+	.print .kop .lbr { float: right; font-family: Arial; font-size: .8em; margin: 5px 0; }
+	.print .kop img { max-width: 100px; float: left; margin-right: 10px;}
+	.print .kop span { display: block; }
+	.print .kop span.tit { font-size: .7em; letter-spacing: 1px; }
+	.print .kop span.hnm { font-family: Cambria;font-size: 1.3em; letter-spacing: 1.5px; margin-bottom: 2px;font-weight:bold;}
+	.print .kop span.addr { font-size: .6em; line-height: 1.5em; }
+</style>
+<style type="text/css" media="print">
+    @page {
+        margin: 0; 
+    }
+</style>
+<div class="print_function" id="divButtons" style="margin: 0;">        
+    <input type="button" value="Print" onclick="printPage();" />
+    <input type="button" value="Close" onclick="JavaScript:window.close();" /> 
+</div>
+
+<div class="print" style="width: 90%;">
+
+	<!-- <div class="kop">
+      <img src="{RS_LOGO_PRINT}" style="height: 45px;" />
+      <div class="hif" style="display: ;">
+        <span class="hnm">{RS NAME}</span>
+        <span class="addr">{RS ADDRESS}</span>
+        <span class="addr">Phone. {RS PHONE} | Fax. {RS_FAX} | WEBSITE : {RS_WEBSITE} , {RS CITY} {RS_ZIP} - {RS PROVINSI}.</span>
+      </div>
+	</div>   -->
+	
+	<img style="float:left; height: 42px; margin-right:10px;" src="{LOGO_PRINT}">
+	<h1>
+		<div>
+			{Kode Transfer}
+			<span style="font-style: normal; font-size: 11.5pt; display: block; padding: 4pt;">{VKODE_TRANSFER}</span>
+		</div>
+		{BUKTI TRANSFER BARANG}
+		<span>{Tanggal} : {VTGL_TRANSFER}</span>
+	</h1>
+
+<table width="100%">
+    <tr style="border-bottom: 1px solid #ccc;">
+        <td width="15%">{Ruangan Pengirim}</td>
+        <td width="35%">: {VRUANG_KIRIM}</td>  
+        <td width="15%">{Ruangan Tujuan}</td>
+        <td width="35%">: {VRUANG_TUJUAN}</td>
+    </tr>
+     <tr style="border-bottom: 1px solid #ccc;">
+        <td>{User}</td>
+        <td>: {VUSER}</td>
+        <td>{Keterangan}</td>
+        <td>: {VKETERANGAN}</td>
+    </tr>
+</table>
+
+<table width="100%" class="bordered">
+    <thead>
+    <tr>
+        <th style="color:black;background-color: white !important" width="4%">NO</th>
+        <th style="color:black;background-color: white !important" width="12%">{KODE ITEM}</th>
+        <th style="color:black;background-color: white !important">{NAMA ITEM}</th>
+        <th style="color:black;background-color: white !important;display: {HIDE}" >{NO BATCH}</th>
+        <th style="color:black;background-color: white !important;display: {HIDE}" >{EXPIRED}</th>
+        <th style="color:black;background-color: white !important; display: none;">Rak Gudang Pengirim</th>
+        <th style="color:black;background-color: white !important; display: none;">Locator Pengirim</th>
+        <th style="color:black;background-color: white !important; display: none;">Rak Gudang Penerima</th>
+        <th style="color:black;background-color: white !important; display: none;">Locator Penerima</th>
+        <th style="color:black;background-color: white !important" width="5%">{SATUAN}</th>
+        <th style="color:black;background-color: white !important" width="10%">{JUMLAH}</th>
+    </tr>
+    </thead>
+    <tbody style="border-bottom: 1px solid #ccc;">
+    <!-- BEGIN DYNAMIC BLOCK: list -->
+    <tr>
+        <td align="center">{VNO}</td>
+        <td align="center">{VKODE_ITEM}</td>
+        <td>{VNAMA_ITEM}</td>
+        <td style="display: {HIDE}">{VNO_BATCH}</td>
+        <td style="display: {HIDE}">{VEXPIRED}</td>
+        <td align='center' style="display: none;">{VRAK_GUDANG_KIRIM}</td>
+        <td align='center' style="display: none;">{locator_kirim}</td>
+        <td align="center" style="display: none;">{VRAK_GUDANG_TERIMA}</td>
+        <td align="center" style="display: none;">{locator_terima}</td>
+        <td align="center">{VSATUAN}</td>
+        <td align="right">{VJML}</td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: list -->
+    </tbody>
+</table>
+
+        
+<table width="100%" class="cleared">
+	<tr>
+		<td width="50%" align="center" style="vertical-align: bottom;">
+            (<u> {NAME} </u>)
+             <br /> {PENERIMA}
+        </td>
+		<td width="50%" align="center" style="vertical-align: bottom; height: 70px;">
+            (<u> {NAME} </u>)
+             <br /> {PENGIRIM}
+        </td>
+    </tr>
+</table>
+</div>
+<!-- end print_transfer.html -->

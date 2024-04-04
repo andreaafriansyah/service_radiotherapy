@@ -1,0 +1,47 @@
+<!-- start laboratory_list_param_rujukan_print.html -->
+
+<h1>{Data Obat dan Barang}</h1>
+<div class="tableTitle">Daftar {Obat dan Barang}</div>
+<div class="listing">
+<table width="100%" id="mainTable">
+	<thead>
+    <tr>
+	<th width="4%">No</th>
+	<th>{Kode}</th>
+	<th>{Nama Obat/Alkes}</th>
+    <th>{Satuan}</th>
+    <th>{Kode Golongan}</th>
+	<th>{Golongan Obat/Alkes}</th>
+	<th>{Material Group}</th>
+    <th>{Komoditi}</th>
+	<th>{Harga Standar}</th>
+	
+	<th>{harga_jual}</th>
+	<th>{Principal}</th>
+	
+	</tr>
+    </thead>
+	<tbody>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr {VLEGEND}>
+        <td align="center">{VNO}</td>
+        <td align="center">{VKODE}</td>
+        <td>{VNAME}</td>
+        <td>{VSATUAN}</td>
+        <td>{VGOL}</td>
+        <td>{VGOLONGAN}</td>
+        <td>{VMATERIAL}</td>
+        <td>{VKOMODITI}</td>
+        <td align="right">{VHARGAS}</td>
+       
+        <td align="right">{VJUAL}</td>
+        <td>{VPRINCIPAL}</td>
+       
+    </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+    </tbody>
+    </table>
+    
+</div>
+
+<!-- end laboratory_list_param_rujukan_print.html -->

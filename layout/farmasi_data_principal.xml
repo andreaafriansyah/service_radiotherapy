@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<layout>
+<top>
+<part type="graphical" name="user" sub="auth" /> 
+<part type="graphical" name="medical_depot" sub="medical_depot_menu" />
+</top> 
+<mid>
+
+<part type="graphical" name="masterdata.farmasi.farmasi_data_principal" sub="farmasi_data_principal" />
+</mid>
+<low>
+<part type="graphical" name="blank" sub="" />
+</low>
+</layout>

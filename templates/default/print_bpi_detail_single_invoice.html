@@ -1,0 +1,154 @@
+<!-- start print_bpi_detail.html -->
+<body >
+<style type="text/css">
+  body { overflow: unset !important; }
+    body #previews { overflow: unset !important; }
+</style>
+
+<style media="print">
+  @page { margin: 0; padding: 0; margin: 1cm; margin-top: .5cm; }
+  body { margin: 0; padding: 0; }
+    body #previews { margin: 0; padding: 0; }
+    /*.bdr1 { font-size: .8em !important; }*/
+</style>
+
+<script type="text/javascript">
+	function printDetail(){
+		var url = window.location.href;
+		var xurl = url.replace('&detail=yes','');
+		window.location.replace(xurl);
+	}
+</script>
+
+<div id="functions">
+	<ul>
+		<li><a href="#" onclick="javascript:window.print();">Print</a></li>
+		<li><a href="#" onclick="javascript:window.close();">Close</a></li>
+		<li><a href="#" onclick="printDetail();">Print Rekap</a></li>
+	</ul>
+</div>
+
+<div id="previews">
+
+	<div id="lhd">
+		<div class="lgo"><img src="{RS_LOGO_PRINT}" class="omni"></div>
+		<div class="ttl">
+			<span class="nme">{RS NAME}</span>
+			<span>{RS ADDRESS}</span>
+			<span>Phone. {RS PHONE} | Fax. {RS_FAX} | WEBSITE : {RS_WEBSITE}</span>
+			<span>{RS CITY} {RS_ZIP} - {RS PROVINSI}</span>
+		</div>
+	</div>
+	
+	<h2 class="ctr">Tanda Terima Faktur</h2>	
+
+   <div id="hhr" class="hlf">
+    	<ul>
+        	<li><span>No. Tagihan</span>: {NO_INVOICE}</li>
+        	<li><span>Jatuh Tempo</span>: {DUEDATE}</li>
+        </ul>
+    </div>
+    
+    <div id="hhr" class="hlf">
+    	<ul>
+        	<li><span>Tgl. A/P</span>: {TGL}</li>
+        	<li><span>Supplier</span>: {SPLY}</li>
+        </ul>
+    </div>	
+
+	<table width="100%" class="bdr1 pad">
+		<thead>
+			<tr>
+				<th width="5%">No</th>
+				<th>Nomor PO</th>
+				<th>Supplier Invoice / No Faktur</th>
+				<th>Jumlah</th>
+				<th>Discount</th>
+				<th>Retur</th>
+				<th>Down Payment</th>
+				<th>PPn</th>
+				<th>Ongkos Kirim</th>
+				<!--th>Materai</th-->
+				<th>PPH 23</th>
+				<th>Total Proses</th>
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+				<tr>
+					<td align="center"><b>{VNO}</b></td>
+					<td><b>{VPO}</b></td>
+					<td><b>{VINV}</b></td>
+					<td style="text-align: right;"><b>{VAMOUNT}</b></td>
+					<td style="text-align: right;"><b>{VDISC}</b></td>
+					<td style="text-align: right;"><b>{VRETUR}</b></td>
+					<td style="text-align: right;"><b>{VDP}</b></td>
+					<td style="text-align: right;"><b>{VPPN}</b></td>
+					<td style="text-align: right;"><b>{VONGKIR}</b></td>
+					<!--td style="text-align: right;"><b>{VMATERAI}</b></td-->
+					<td style="text-align: right;"><b>{VPPH}</b></td>
+					<td style="text-align: right;"><b>{VSUB_AMOUNT}</b></td>
+				</tr>
+
+				<!-- BEGIN DYNAMIC BLOCK: data -->
+				<tr style="background: #ffaeea;">
+					<td>&nbsp;</td>
+					<td>{NO_PO}</td>
+					<td>{KET}</td>
+					<td style="text-align: right;">{NILAI}</td>
+					<td style="text-align: right;">&nbsp;</td>
+					<td style="text-align: right;">&nbsp;</td>
+					<td style="text-align: right;">&nbsp;</td>
+					<td style="text-align: right;">&nbsp;</td>
+					<td style="text-align: right;">&nbsp;</td>
+					<td style="text-align: right;">&nbsp;</td>
+					<td style="text-align: right;">{NILAI}</td>
+				</tr>
+				<!-- END DYNAMIC BLOCK: data -->
+
+			<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+		<tfoot>
+			<tr style="font-weight:bold;">
+				<td colspan="3" align="right">Total&nbsp;&nbsp;&nbsp;</td>
+				<td align="right">{VTOTAL}</td>
+				<td align="right">{VTOT_DISC}</td>
+				<td align="right">{VTOT_RETUR}</td>
+				<td align="right">{VTOT_DP}</td>
+				<td align="right">{VTOT_PPN}</td>
+				<td align="right">{VTOT_ONGKIR}</td>
+				<!--td align="right">{VTOT_MATERAI}</td-->
+				<td align="right">{VTOT_PPH}</td>
+				<td align="right">{VSUBTOTAL}</td>
+			</tr>
+		</tfoot>
+	</table>
+	<br>
+	<table width="100%" class="pad">
+
+	  <tr>
+			<td colspan="6">
+				<b>Kwitansi :</b> {vkwitansi} &nbsp; &nbsp; &nbsp; 
+				<b>Faktur Pajak :</b> {vfaktur_pajak} &nbsp; &nbsp; &nbsp; 
+				<b>PO/Kontrak/SPK :</b> {vpo_kontrak} &nbsp; &nbsp; &nbsp; 
+				<b>Berita Acara :</b> {vba} &nbsp; &nbsp; &nbsp; 
+				<b>Surat Jalan :</b> {vlain} &nbsp; &nbsp; &nbsp; 
+				<b>Tanda Terima Barang :</b> {vttb} &nbsp; &nbsp; &nbsp; 
+				<b>Nota Retur :</b> {VNOTA_RETUR}
+			</td>
+	  </tr>
+
+	</table>
+	<br>
+	<table width="100%"  class="pad">
+		<tr>
+			<td align="center" width="50%">Diterima oleh : </td> <td  align="center"> Diserahkan oleh :</td>
+		</tr>
+		<tr>
+			<td align="center" style="padding-top: 1.5cm;">( {VRECEIVE} )</td><td align="center">(__________________________)</td>
+		</tr>
+	</table>
+</div>
+
+</body>
+<!-- end print_bpi_detail.html -->

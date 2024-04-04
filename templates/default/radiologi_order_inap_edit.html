@@ -1,0 +1,40 @@
+<!-- start radiologi_order_inap_edit.html -->
+<script language="JavaScript">
+function chkform_addform(frm)
+{	
+	if (!checkBlank(frm.elements(3))) return false;		
+	return confirm('Data sudah benar?');	
+}
+</script>
+<form name="addform" action="?mod=radiologi_order_inap_act&pid={PID}&regpid={REGPID}" method="post" onSubmit="return chkform_addform(this);">
+<table width="100%" colspan="0" cellspacing="0" >
+	<tr>
+    <td bgcolor="#E5E5F5" colspan="3" class="garis"> <b><img src="images/documents.gif" width="16" height="17" align="absmiddle"> 
+      {TITLE_LIST_ORDER_DETAIL}</b>
+		</td>
+  </tr>	
+</table>
+<tr>
+		<td colspan="3">&nbsp;</td>
+	</tr>
+<table width="100%"    >
+  <tr bgcolor="#ADC2B3">
+    <td align="center">{NO_RADIO}</td>
+    <td align="center">{NAMA_RADIO}</td>
+		<td align="center">{TGL_SELESAI}</td>
+		<td align="center">{CAT_RESULT}</td>
+   </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr bgcolor="#EEEEEE">
+    <td align="center">{VNO_RADIO}</td>
+    <td align="center">{VNAMA_RADIO}</td>
+		<td align="center">{VTGLREG}</td>
+		<td align="center"><textarea  name="result_note" rows="3" cols="40" value="{VRESULT}"></textarea></td>
+		<input type="hidden" name="roid" value="{VROID}">
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+	</table><br>
+	<input type="submit"  name="submit" value="{SUBMIT}">&nbsp;&nbsp;<input name="cancel" type="button" id="cancel" value="{CANCEL}"  onClick="window.history.back(1);">
+	</form>
+	<BR>
+<!-- end radiologi_order_inap_edit.html -->

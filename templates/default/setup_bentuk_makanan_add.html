@@ -1,0 +1,27 @@
+<!-- START: setup_diet_add.html -->
+<div class="general-container">
+  <form name="form1" id="form1" method="POST" action="?mod=konsul_gizi_noheader&cmd=bentuk_makanan_act" class="forms">
+    <input type="hidden" name="mbmid" id="mbmid" value="{mbmid}" />
+    <input type="hidden" name="act" id="act" value="{act}" />
+
+    <header>
+      Data Bentuk Makanan
+    </header>
+
+    <div class="form-bg padding-10">
+        <fieldset>
+            <div>
+              <label>Nama Bentuk Makanan</label>
+              <input type="text" name="bentuk_makanan" id="bentuk_makanan" value="{bentuk_makanan}" />
+            </div>
+        </fieldset>
+    </div>
+
+    <footer>
+    <input type="submit" value="Simpan" class="btn btn-primary" name="btnSimpan"/>
+    <input type="button" value="Batal" class="btn btn-default" name="btnBatal" onclick="window.close();"/>  
+    </footer>
+  </form>
+</div>
+
+<!-- END: setup_diet_add.html -->

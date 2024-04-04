@@ -1,0 +1,6 @@
+<?xml version="1.0"?>
+<layout>
+<top><part type="graphical" name="user" sub="auth" /></top>
+<mid><part type="graphical" name="payroll.ytd2_section" sub="generate_report" /></mid>
+<low><part type="graphical" name="blank" sub="blank" /></low>
+</layout>

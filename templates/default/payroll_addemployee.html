@@ -1,0 +1,91 @@
+<!-- start addemployee.html -->
+<table width="99%">
+  <tr>
+    <td>
+	<form name="form1" method="post" action="?mod=payroll_person&cmd=act_add_person&pid={PID}&status={STATUS}">
+	    <table width="100%">
+          <tr> 
+            <td colspan="4"><img src="images/icon/discharge.gif" width="16" align="absmiddle">Form 
+              Add New Employee</td>
+          </tr>
+          <tr> 
+            <td>{NAME}</td>
+            <td width="26%"><input name="name" type="text" id="name" value="{VNAME}" ></td>
+            <td width="22%">{MOBILE}</td>
+            <td width="26%"><input name="mobile_no" type="text" value="{VMOBILE}" ></td>
+          </tr>
+          <tr> 
+            <td width="26%">{ADDRESS}</td>
+            <td><input name="address" type="text" id="address" value="{VADDRESS}" ></td>
+            <td>{POB}</td>
+            <td><input name="place_of_birth" type="text" value="{VPOB}" ></td>
+          </tr>
+          <tr> 
+            <td>{SEX}</td>
+            <td><select name="sex" id="sex">
+                <option value='m' {M}>Male</option>
+                <option value='f' {F}>Female</option>
+              </select></td>
+            <td>{DOB}</td>
+            <td><select name="dob_tanggal" >
+				{DOB_TANGGAL_MENUITEM}
+              </select> <select name="dob_bulan" >
+			  {DOB_BULAN_MENUITEM}
+              </select> <input name="dob_tahun" type="text" value="{VDOB_TAHUN}" ></td>
+          </tr>
+          <tr> 
+            <td>{TELP}</td>
+            <td><input name="telp_no" type="text" id="telp" value="{VTELP}" ></td>
+            <td></td>
+            <td></td>
+          </tr>
+          <tr> 
+            <td>{EMAIL}</td>
+            <td><input name="email" type="text" value="{VEMAIL}" ></td>
+            <td></td>
+            <td></td>
+          </tr>
+          <tr> 
+            <td>{STATUS_PTKP}</td>
+            <td> {STATUS_PTKP_MENUITEM} </td>
+            <td></td>
+            <td></td>
+          </tr>
+          <tr> 
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+          </tr>
+		  <!-- BEGIN DYNAMIC BLOCK: row -->
+          <tr> 
+            <td>{KOMPONEN}</td>
+            <td><input type="checkbox" name="checkbox[{KOPID}]" value="ON" {CHECKED}>
+              Yes, Nilai : 
+              <input name="Nilai[{KOPID}]" type="text" value="{NILAI}"></td>
+            <td></td>
+            <td></td>
+          </tr>
+		  <!-- END DYNAMIC BLOCK: row -->
+          <tr>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+          </tr>
+          <tr> 
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+          </tr>
+          <tr> 
+            <td colspan="4"> <input type="submit" name="Submit" value="Simpan"> 
+               <input type="submit" name="Submit" value="Batal"> </td>
+          </tr>
+        </table>
+      </form>
+	  </td>
+  </tr>
+</table>
+<!-- end addemployee.html -->

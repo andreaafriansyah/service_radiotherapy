@@ -1,0 +1,132 @@
+<!-- start dept_list -->
+<script src="assets/jquery_select2/select2.full.min.js"></script>
+<script src="assets/jquery_select2/select2-dropdownPosition.js"></script>
+<link rel="stylesheet" href="assets/jquery_select2/select2.css">
+<style type="text/css">
+	.select2-container {
+		width: 100% !important;
+	}
+	form fieldset div span {
+		padding: 0px 0;
+		margin:0px 0;
+	}
+
+	.select2-container--default .select2-selection--single {
+		padding-left: 5px !important;
+	}
+	.select2-results {
+		font-size: 80%;
+	}
+</style>
+
+<script type="text/javascript">
+	$(document).ready(function () {
+		$('[name="dgid"]').select2({
+			dropdownPosition: 'below',
+		});
+	});
+</script>
+
+<div class="general-container">
+
+<form style="width: 100%;" method="post" action="?mod={MOD}&cmd=poly_dept_list&{SID}" class="forms">
+  <header>{LIST}</header>
+  <div class="padding-10 form-bg">
+    <fieldset class="">
+      <div>
+          <label>Department Name</label>
+           <input type="text" name="name" id="name" size="60" value="{VNAMA}" />
+      </div>
+    </fieldset>
+    <fieldset class="fth">
+      <div>
+          <label>{{Active / Inactive}}</label>
+           {CBINACTIVE}
+      </div>
+    </fieldset>
+    <fieldset class="fth">
+      <div>
+          <label>{{Department Types}}</label>
+          {CB_DEPT_TYPE}
+      </div>
+    </fieldset>
+    <!-- <fieldset class="fth">
+      <div>
+          <label>{{Is del}}</label>
+           {CBISDEL}
+      </div>
+    </fieldset> -->
+    <fieldset class="fth">
+      <div>
+          <label>{{List Of Departments Menu}}</label>
+          {CB_DEPT_LIST}
+      </div>
+    </fieldset>
+    <fieldset class="fth">
+      <div>
+          <label>Layanan Mobile APPS</label>
+          <select name="is_mobile" id="is_mobile">
+              <option value="" {sel_mobile}>Semua</option>
+              <option value="f" {sel_f_mobile}>Tidak</option>
+              <option value="t" {sel_t_mobile}>Ya</option>
+          </select>
+      </div>
+    </fieldset>
+    <fieldset class="fth">
+      <div>
+          <label>{{Report Medis}}</label>
+          {CB_DEPT_GROUP}
+      </div>
+    </fieldset>
+  </div>
+    <footer>
+        <div class="left">
+          <input class="btn btn-primary" type="submit" value="{{search}}" />
+        </div>
+        <input class="btn btn-primary" type="button" name="Button"  value="{{Mandatory}}" onClick="NewWindow('?mod=poly_nh&cmd=poly_mandatory&{SID}','morbiditas','600','768','yes');return false;" >
+        <input class="btn btn-primary" type="button" name="Button"  value="{{Tambah}}" onclick="window.location.replace('?mod={MOD}&cmd=poly_edit&{SID}')">
+    </footer>  
+</form>
+</div>
+
+<div class="general-container">
+
+    <form class="forms">
+        <header>{LIST}</header>
+        <table width="100%" class="typ1 strp">
+            <thead>
+                <tr> 
+                    <th width="40%" align="center" >{Nama}</th>
+                    <th width="10%" align="center" >{Telepon}</th>
+                    <!-- <th width="10%" align="center" >{Jml.Pasien_Tunggu}</th>
+                    <th width="15%" align="center" >{Jam_Kerja}</th> -->
+                    <th width="10%" align="center" >{{Report Medis}}</th>
+                    <th width="20%" align="center" >{Lokasi}</th>
+                    <th width="10%" align="center" >Layanan di Mobile Apps</th>
+                    <th width="" align="center" >{FUNGSI}</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr> 
+                <!-- BEGIN DYNAMIC BLOCK: row -->
+                    <td style="vertical-align: middle;">{NAME}</td>
+                    <td style="vertical-align: middle;">{CODE}</td>
+                    <!-- <td style="vertical-align: middle;" align="center">{WAIT}</td>
+                    <td style="vertical-align: middle;" align="center">{START} - {END}</td> -->
+                    <td style="vertical-align: middle;">{GROUP}</td>
+                    <td style="vertical-align: middle;">{LOCATION}</td>
+                    <td style="vertical-align: middle;" align="center">{is_mobile}</td>
+                    <td style="vertical-align: middle;" width="180" align="center">{VFUNGSI}</td>
+		              <!-- <td align="center"><input class="btn btn-default" type="button" name="Button"  value="UBAH" onclick="window.location.replace('?mod=poly_view&did={did}&{SID}')"></td> -->
+                </tr>
+                <!-- END DYNAMIC BLOCK: row -->
+            </tbody>
+        </table>
+        <footer>
+            <!--input class="btn btn-primary" type="button" name="Button"  value="{Tambah}" onclick="window.location.replace('?mod=poly_add&{SID}')"-->
+	       <!-- <input class="btn btn-primary" type="button" name="Button"  value="{Tambah}" onclick="window.location.replace('?mod=poly_ctrl&cmd=poly_edit{SID}')"> -->
+        </footer>
+    </form>
+
+</div> 
+<!-- end dept_list -->

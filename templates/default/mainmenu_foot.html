@@ -1,0 +1,38 @@
+<!-- B: mainmenu_foot.html --> 
+<script type="text/javascript" src="images/adm.js"></script>
+
+<script type="text/javascript">
+    
+    $(document).ready(function () {
+
+        $('div.sidepanel').layout({ 
+                center__paneSelector:   ".panel-menu" 
+            ,   north__paneSelector:    ".panel-head" 
+            ,   north__size:            44 
+            ,   north__spacing_open:    0
+        }); 
+
+        $('.panel-menu').perfectScrollbar();
+
+    });
+
+</script>
+
+<div class="panel-head">
+    
+    <img src="img/system/icons/user-female.png" alt="{USER}">
+    <div>{USER}</div>
+
+</div>     
+
+<div class="panel-menu">
+
+    <ul class="side-menu">
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <li><a href="{MYURL}" target="{MYTARGET}" onclick="outerLayout.toggle('west');"><img src="img/system/icons/{IMG1}"/><span>{ALT}</span></a></li>
+        <!-- END DYNAMIC BLOCK: row -->
+    </ul>
+
+</div>
+<!-- End mainmenu_foot.html --> 
+

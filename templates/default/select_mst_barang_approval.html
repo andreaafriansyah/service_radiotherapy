@@ -1,0 +1,53 @@
+<!-- start select_mst_barang -->
+<script language="javascript1.2">
+
+function windowclose()
+{
+  window.close();
+}
+</script>
+<table width="100%" align="center"   style="display:none">
+  <tr align="center" onmouseout="this.style.backgroundColor='#F5F5F5'" onmouseover="this.style.backgroundColor='#E0E4E4'" style="BACKGROUND-COLOR:#F5F5F5">
+    <td align="center">{SEARCH} &nbsp;: &nbsp;<input name="key" type="text"  id="key" value="{VSEARCH}" size="30"> 
+      &nbsp;
+    <input type=button class=buttons value="Select" onClick="window.opener.list_cbsatuan({VKODES});input_kode();"></td>
+  </tr>
+</table>
+	<center>
+		<span class="pagetitle">Select Item</span>
+	</center>
+<div class="listing">
+<form action="?mod=purchasing_det&cmd=popup_select_item_approval&{SID}&i={VII}" method="post" name="frm_select">
+<table width="100%"   >
+  <tr>
+    <td><div align="right">Items Desc:
+        <input name="keyw" type="textbox" size="17" />
+        <input type="submit" name="Submit" value="search"  />
+    </div></td>
+  </tr>
+</table>
+</form>
+<table width="100%"  >
+  <thead align="center">
+  <th width="11%">Item Code</th>
+      <th>Item Name</th>
+      <th width="12%">UOM</th>
+      <th width="10%">&nbsp;</th>
+  </thead>
+
+<!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr align="center">
+    <td align="left">{VKODE}</td>
+    <td align="left">{VITEM}</td>
+    <td align="center"><div align="left">{VSAT}</div></td>
+    <td align="center"><input type=button class=buttons value="Select" onClick="window.opener.paste_barang('{VKODEBRG}','{VKODEBRGASLI}','{VNAMABRG}',{VHARGA},{VI},'{VKODESAT}');windowclose();">
+	<!--<input type=button class=buttons value="Select" onClick="window.opener.list_cbsatuan({VKODES});windowclose();">-->
+	</td>
+  </tr>
+<!-- END DYNAMIC BLOCK: row -->
+	<tfoot>
+  <td colspan="4" align="center">&nbsp;{PREVNEXT}&nbsp;
+	      </tfoot></td>
+</table>
+</td>
+<!-- end select_mst_barang -->

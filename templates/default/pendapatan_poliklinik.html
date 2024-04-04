@@ -1,0 +1,93 @@
+<!-- start pendapatan_poliklinik -->
+<script language="JavaScript">
+function go_popup(frm)
+{	
+	if (frm.pid.value == '') {
+		alert('{Tidak_Ada_Petugas_Untuk_Perioda_Tanggal_dan_Jam_ini}');
+		return false;
+	}
+	
+	$link  = '?mod=kasir_list_transaksi_print&cmd={JCMD}';
+	$link += '&d='+frm.d.value;
+	$link += '&m='+frm.m.value;
+	$link += '&y='+frm.y.value;	
+	$link += '&h='+frm.h.value;
+	$link += '&i='+frm.i.value;
+	$link += '&h2='+frm.h2.value;
+	$link += '&i2='+frm.i2.value;
+	$link += '&{SID}';
+	popFullScreen($link);
+//alert($link);	
+}
+</script>
+<!-- start list_payment_adv_form -->
+<form method="POST" action="?mod=kasir_list_transaksi&cmd=pendapatan_poliklinik&act={ACT}" name="frm" id="frm">
+  <table width="100%"    >
+    <tr align="left" valign="middle"> 
+      <td height="25" colspan="3" ><img src="images/icon/show-calendar.gif" width="26" height="22" align="absmiddle">{LIST_TRANSAKSI_PEMBAYARAN_PASIEN}</td>
+    </tr>
+    <tr>
+      <td align="left" valign="middle">{Tanggal}</td>
+      <td align="left" valign="middle"><select name="d" >
+        
+{DAYS}
+        
+      </select>
+-
+<select name="m"  >
+  
+{MONTHS}
+        
+</select>
+-
+<select name="y"  >
+  
+{YEARS}
+        
+</select>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td>
+      <td align="left" valign="middle">&nbsp;</td>
+    </tr>
+    <tr> 
+      <td width="20%" align="left" valign="middle">{Dari_Jam} : </td>
+      <td align="left" valign="middle">         <select name="h"  id="h" >
+{HOURS}
+        </select>
+        : 
+        <select name="i"  id="i" >
+{MINUTES}
+        </select>
+       - 
+       <select name="h2"  id="h2" >
+          
+		{HOURS2}
+        
+        </select>
+:
+<select name="i2"  id="i2" >
+  
+		{MINUTES2}
+        
+</select>
+ </td>
+      <td width="10%" align="left" valign="middle"><input type="submit" name="Submit" value="{Petugas}"></td>
+    </tr>
+    <tr> 
+      <td align="left"> 
+        {Petugas_Kasir} </td>
+      <td colspan="3" align="left" valign="middle">{VKASIR}
+      <input name="pid" type="hidden" id="pid" value="{PID}"></td>
+    </tr>
+    <tr> 
+      <td height="5" colspan="3" align="left" valign="middle"><input name="imageField" type="image" src="images/blank_image.gif" width="1" height="1" >
+        </td>
+    </tr>
+    <tr align="center" valign="bottom"> 
+      <td height="30" colspan="3"> <input name="Button" type="button"  value="{Lihat}" onClick="go_popup(this.form);"> 
+        &nbsp;&nbsp;&nbsp; <input name="Reset" type="reset"  value="Reset">      </td>
+    </tr>
+  </table>
+</form>
+<br>
+<br>
+<!-- end pendapatan_poliklinik -->

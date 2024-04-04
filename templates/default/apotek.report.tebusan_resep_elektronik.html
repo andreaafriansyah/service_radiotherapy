@@ -1,0 +1,121 @@
+<!-- START: apotek.report.tebusan_resep_elektronik.html -->
+
+<div class="general-container">
+    <!-- BEGIN DYNAMIC BLOCK: xlshide -->
+    <div id="div_add" name="div_add">
+        <form name="fsearch" id="fsearch" method="GET" action="?{sid}" class="forms">
+            <input type="hidden" name="mod" value="apotek_farmasi_report_stat" />
+            <input type="hidden" name="cmd" value="tebusan_resep_elektronik" />
+            <input type="hidden" name="xls" />
+
+            <header>{{Laporan Status Tebus/ Tidak Tebus Resep}}</header>
+
+            <div class="padding-10 form-bg">
+                <fieldset class="fth">
+                    <div>
+                        <label class="float-fix">{{Periode Tgl. Resep (Elektronik}}</label>
+                        <input type="text" name="tgl1" id="tgl1" value="{tgl1}" readonly="" class="float" style="width: 35%; text-align: center;" />
+                        <a href="#" class="float" style="width: 5%;"><span class="fas fa-calendar append" onclick="return showCalendar('tgl1', 'dd-mm-y');"></span></a>
+                        <span style="float: left; width: 10%; text-align: center;"><!-- s/d --></span>
+                        <input type="text" name="tgl2" id="tgl2" value="{tgl2}" readonly="" class="float" style="width: 35%; text-align: center;" />
+                        <a href="#" class="float" style="width: 5%;"><span class="fas fa-calendar append" onclick="return showCalendar('tgl2', 'dd-mm-y');"></span></a>
+                    </div>
+                </fieldset>
+
+                <fieldset class="fth">
+                    <div>
+                        <label class="float-fix">{{Nama Pasien}}</label>
+                        <input type="text" name="fnama" id="fnama" value="{fnama}" />
+                    </div>
+                </fieldset>
+
+                <fieldset class="fth">
+                    <div>
+                        <label class="float-fix">{{Dokter}}</label>
+                        {cbdoc}
+                    </div>
+                </fieldset>
+
+                <!--
+                <fieldset class="fth">
+                    <div>
+                        <label class="float-fix">{{Status Ditebus}}</label>
+                        {cbstatusditebus}
+                    </div>
+                </fieldset>
+                -->
+            </div>
+
+            <footer>
+                <input class="btn btn-primary" type="submit" name="bsearch" id="bsearch" value="{{Cari}}" onclick="fsearch.xls.value = '';" />
+                <input class="btn btn-default" type="button" name="bexcel" id="bexcel" value="{{Simpan To Excel}}" onclick="fsearch.xls.value = 't';fsearch.submit();" />
+            </footer>
+        </form>
+    </div>
+    <!-- END DYNAMIC BLOCK: xlshide -->
+
+    <div id="toolTipLayer" style="position: absolute; visibility: hidden;"></div>
+
+    <table width="100%" class="typ2 strp">
+        <thead>
+            <tr>
+                <th width="3%">{{No}}</th>
+                <th width="7%">{{No. Reg.}}</th>
+                <th width="7%">{{No Resep}}</th>
+                <th width="7%">{{Tgl. Order Resep}}</th>
+                <th width="7%">{{Tgl. Resep}}</th>
+                <th>{{Nama Pasien}}</th>
+                <th width="25%">{{Dokter}}</th>
+                <th width="5%">{{Informasi Obat}}</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: list -->
+            <tr {VBG}>
+                <td align="center">{no}</td>
+                <td align="center">{no_reg}</td>
+                <td align="center">{no_resep}</td>
+                <td align="center">{tanggal_elektronik}</td>
+                <td align="center">{tanggal}</td>
+                <td>{name_real} ({norm})</td>
+                <td>{docname}</td>
+                <td>
+                    <table width="100%" class="typ2 strp">
+                        <thead>
+                            <tr>
+                                <th>{{Obat}}</th>
+                                <th>R/</th>
+                                <th>{{Ditebus}}</th>
+                                <th>{{Selisih}}</th>
+                                <th>{{Status}}</th>
+                                <th>{{Obat Pengganti}}</th>
+                                <th>{{Notes}}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- BEGIN DYNAMIC BLOCK: list_detail -->
+                            <tr class="{statuscolor}">
+                                <td>{nama_brg}</td>
+                                <td align="center">{jml_obat_elektronik}</td>
+                                <td align="center">{ditebus}</td>
+                                <td align="center">{selisih}</td>
+                                <td align="center">{status}</td>
+                                <td>{obat_diganti}</td>
+                                <td>{notes}</td>
+                            </tr>
+                            <!-- END DYNAMIC BLOCK: list_detail -->
+                        </tbody>
+                    </table>
+                </td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: list -->
+        </tbody>
+        <tfoot>
+            <tr>
+                <td colspan="12" class="paging">{PREVNEXT}</td>
+            </tr>
+        </tfoot>
+    </table>
+</div>
+
+<!-- END: apotek.report.tebusan_resep_elektronik.html -->

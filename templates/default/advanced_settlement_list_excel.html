@@ -1,0 +1,43 @@
+<!-- start advanced_settlement_list.html -->
+<h1>{judul}</h1>
+<div class="listing" style="display: {DTABEL};">
+<table width="100%" border="1">
+<thead>
+<tr><th rowspan="2" width="15px">{no}</th>
+	<th rowspan="2">{nm_pengaju}</th>
+    <th colspan="4">Pencairan</th>
+    <th colspan="5">Settlement</th>
+</tr>
+<tr><th width="145px">{kodecair}</th>
+	<th width="75px">{tglsettle}</th>
+    <th width="75px">{jumlahcair}</th>
+    <th width="75px">{sisasettle}</th>
+    <th width="145px">{kodesettle}</th>
+    <th width="75px">{tglsettle}</th>
+    <th width="75px">{jumlah}</th>
+    <th>{user}</th>
+    <th>{keterangan}</th>
+    </tr>
+</thead>
+<tbody>
+<!-- BEGIN DYNAMIC BLOCK: row -->
+<tr style="background-color:{vwarna}"><td align="center">{vno}</td> 
+    <td align="left">{vnm_pengaju}</td>
+    <td align="center">{vkodecair}</td>
+     <td align="center">{vtglcair}</td>
+    <td align="right">{vjumlahcair}</td>
+    <td align="right">{vsisa}</td>
+    <td align="center">{vkode}</td>
+    <td align="center">{vtanggal}</td>
+    <td align="right">{vjumlah}</td>
+    <td align="left">{vuser}</td>
+    <td align="left">{vketerangan}</td>
+</tr>
+<!-- END DYNAMIC BLOCK: row -->
+</tbody>
+<tfoot>
+<tr><td colspan="11">{PREVNEXT}</td></tr>
+</tfoot>
+</table>
+</div>
+<!-- End advanced_settlement_list.html -->

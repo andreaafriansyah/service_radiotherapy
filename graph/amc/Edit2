@@ -1,0 +1,4 @@
+//so.addVariable("chart_data","
+		//<!-- BEGIN DYNAMIC BLOCK: row -->{TYPE}{QTY}\<!-- END DYNAMIC BLOCK: row -->
+		 //");
+	so.addVariable("chart_data", "First;50\nSecond;80");

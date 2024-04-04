@@ -1,0 +1,87 @@
+<!-- start act_report_morbiditas.html -->
+<!-- body onload="window.resizeTo(500,240);window.moveTo((screen.width - 500)/2,(screen.height - 240)/2);" -->
+<table width="100%"  cellspacing="0" >
+    <tr > 
+    <td colspan="2"></td>
+  </tr>
+    <tr>
+        <td width="2.5%"></td>
+    <td align="left" bgcolor="#F3F3F8">&nbsp;<b><font size="2" color="#000000"><img src="images/icon/waiting.gif" width="16" align="absmiddle"> 
+      {TITLE}</font></b></td>
+    </tr>
+    <tr > 
+    <td colspan="2"></td>
+  </tr>
+</table><br>
+<form action="?mod=morbiditas" method="post" enctype="multipart/form-data">
+<table width="100%"  cellspacing="0" > 
+    <tr>
+        <td width="30%"><table width="100%"  cellspacing="0" ><tr> 
+                    <td height="30"><u>Group ICD&nbsp;:</u><br></td>
+        <td colspan="2">&nbsp;&nbsp;</td>
+    </tr>
+    <tr>
+        <td colspan="3"> &nbsp;&nbsp;
+        <select name="igid[]" multiple size="25">
+                <!-- BEGIN DYNAMIC BLOCK: row1 -->
+                <!--<INPUT TYPE="checkbox" NAME="igid[{IGID}]" value="{IGID}"> {IGNM}<br>-->
+                <option value="{IGID}">{IGNM} &nbsp;&nbsp;&nbsp;</option>
+                <!-- <input type="hidden" name="igid[{IGID}]" value="{IGID}"> -->
+                <!-- END DYNAMIC BLOCK: row1 -->
+        </select>
+        </td>
+  </tr></table></td>
+    <td width="70%" valign=top>
+  <table width="100%"  cellspacing="2" cellpadding="4">
+  
+  <tr> 
+    <td bgcolor="#3D8989"><font color="#FFFFFF">Tipe Report</font></td>
+        <td bgcolor="#3D8989"><font color="#FFFFFF">&nbsp;: </font></td>
+        <td bgcolor="#E0E4E4">
+     <input name=rep type=radio value='monthly' checked onClick="MWJ_findObj('day').style.display='none';MWJ_findObj('mon').style.display='';">&nbsp; Bulanan 
+     <input name=rep type=radio value='daily' onClick="MWJ_findObj('day').style.display='';MWJ_findObj('mon').style.display='none';">&nbsp; Harian      </td>
+    </tr>   
+  
+  <tr id="day" style="display:none" name="day"> 
+    <td bgcolor="#3D8989"><font color="#FFFFFF">Periode</font></td>
+        <td bgcolor="#3D8989"><font color="#FFFFFF">&nbsp;: </font></td>
+        <td nowrap bgcolor="#E0E4E4">Mulai Tanggal &nbsp;&nbsp;
+    {D1} &nbsp;
+    {M1} &nbsp;
+    {Y1}<br>
+    Sampai Tanggal
+    {D2} &nbsp;
+    {M2} &nbsp;
+    {Y2}&nbsp;      </td>
+    </tr>   
+
+
+  
+  <tr id="mon" name="mon"> 
+    <td bgcolor="#3D8989"><font color="#FFFFFF">Periode</font></td>
+        <td bgcolor="#3D8989"><font color="#FFFFFF">&nbsp;: </font></td>
+        <td bgcolor="#E0E4E4">Bulan &nbsp;{BLN} - {BLN2}&nbsp; Tahun {THN}      </td>
+    </tr>   
+
+    <tr> 
+    <td bgcolor="#3D8989"><font color="#FFFFFF">Pasien</font></td>
+        <td bgcolor="#3D8989"><font color="#FFFFFF">&nbsp;: </font></td>
+        <td bgcolor="#E0E4E4">
+        <!-- select name="tipe" >
+        <option value="1">Rawat Jalan</option>
+        <option value="2">Rawat Inap</option>
+        </select -->
+        <input type="hidden" name="tipe" value="{TYPE}"> 
+        {TYPE_TEXT}</td>
+    </tr>
+    <tr> 
+        <td colspan="3" bgcolor="#E0E4E4">
+        <input type="Submit" name="submit" value="{BUTTON}" > 
+        <input type="Submit" name="excell" value="{SAVE}" > 
+        <input type="button" name="close" value="Batal"  onClick="window.close();">            </td>
+    </tr></table></td>
+    </tr> 
+</table> 
+    </form>
+</body>
+<!-- end act_report_morbiditas.html -->

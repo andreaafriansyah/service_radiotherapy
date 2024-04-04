@@ -1,0 +1,45 @@
+<script language='javascript'>
+function cek(f)
+{	
+	window.alert('test');
+	if(!checkBlank(f.key)) return false;
+}
+</script>
+<!-- start statistik_search.html -->
+<h1>{Pemeriksaan}</h1>
+<form method="POST" action="?mod=hemodialisa_statistik_result_all&{SID}" name="frm" onSubmit="" style="width: 500px;" class="centered">
+  <table width="100%">
+    <tr> 
+      <td align="left" valign="middle" class="label" width="20%"> 
+         {Period_Tanggal}
+         </td>
+         <td>
+        <select name="dd"  id="dd">
+{DD}
+        </select>
+        - 
+        <select name="mm"  id="mm" >
+{MM}
+        </select>
+        - 
+        <select name="yy"  id="yy" >
+{YY}
+        </select>
+        {Sampai} 
+        <select name="dd2"  id="dd2" >
+{DD2}
+        </select>
+        - 
+        <select name="mm2"  id="mm2" >
+{MM2}
+        </select>
+        - 
+      <select name="yy2"  id="yy2" >
+{YY2}
+        </select></td>
+    </tr>
+  </table>
+  <input name="doSearch" type="submit"  value="{Lihat}" onClick=""> 
+         <input name="Reset" type="reset"  value="Reset" onClick="window.location.replace('?mod=hemodialisa_detail&cmd=statistik_search&{SID}');"> 
+</form>
+<!-- end statistik_search.html -->

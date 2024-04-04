@@ -1,0 +1,68 @@
+<!-- start pengeluaran_list_print.html --> 
+<script language="JavaScript">
+function go_print()
+{
+	obj = document.getElementById("divbut");
+	obj.style.display = "none";
+	window.print();
+	obj.style.display = "";
+}
+</script>
+
+<div class="print_function">
+	<input type="button" name="Button" value="Print"  onClick="go_print();">
+</div>
+
+<div class="print">
+<h1>
+    {Pengeluaran_Kasir}
+	<span>{VLOC} - {VNOW}</span>
+</h1>
+
+<table width="100%" class="bordered">
+<thead>
+  <tr align="center"> 
+    <th width="5%">No.</th>
+    <th width="5%">ID</th>
+    <th width="11%">{Tanggal}</th>
+    <th width="11%">{Petugas}</th>
+    <th width="11%">{Penerima}</th>
+    <th width="14%">{Jml_keluar}</th>
+    <th width="14%">{Jumlah_Kembali}</th>
+    <th width="14%">{Jumlah}</th>
+    <th width="15%">{Kepentingan}</th>
+  </tr>
+</thead>
+<tbody>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr align="center"> 
+    <td>{VNO}</td>
+    <td>{VNO_KPID}</td>
+    <td>{VTGL}</td>
+    <td>{VOP}</td>
+    <td>{VPEN}</td>
+    <td align="right">{VJUM}</td>
+    <td align="right">{VJUM_KEM}</td>
+    <td align="right">{VJUM_R}</td>
+    <td>{VKET}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  <tr align="center"> 
+    <td colspan="5" align="right" class="label">{Total_halaman_ini}</td>
+    <td align="right">{VTOTKEL}</td>
+    <td align="right">{VTOTKEM}</td>
+    <td align="right">{VTOTR}</td>
+    <td rowspan="2" align="right"></td>
+  </tr>
+  <tr align="center"> 
+    <td colspan="5" align="right" class="label">{Total_hasil_pencarian}</td>
+    <td align="right">{VALLKEL}</td>
+    <td align="right">{VALLKEM}</td>
+    <td align="right">{VALLR}</td>
+  </tr>
+</tbody>
+</table>
+  {PREVNEXT}
+</div>
+<br>
+<!-- end pengeluaran_list_print.html --> 

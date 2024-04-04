@@ -1,0 +1,41 @@
+<!-- START: bpjs_laporan_kunjungan_peserta_xls.html -->
+<div class="general-container">
+
+  <header>{{Laporan Kunjungan Peserta}}</header>
+
+  <table width="100%" class="typ1 strp">
+    <tr>
+      <td colspan="8">Periode Input Tindakan: {tgl1} s/d {tgl2}</td>
+    </tr>
+  </table>
+  <br>
+  <table width="100%" class="typ1 strp" border="1">
+    <thead>
+      <tr>
+        <th>{{No}}</th>
+        <th>{{Nama Pasien}}</th>
+        <th>{{No Reg}}</th>        
+        <th>{{No SEP}}</th>
+        <th>{{No Kartu}}</th>
+        <th>{{Tgl Masuk}}</th>
+        <th>{{Tgl Keluar}}</th>
+        <th>{{Tgl Lahir}}</th>        
+      </tr>
+    </thead>
+    <tbody>
+      <!-- BEGIN DYNAMIC BLOCK: row -->
+      <tr>
+        <td>{no}</td>
+        <td>{name_real}</td>
+        <td>{no_reg}</td>
+        <td>{sep}</td>
+        <td>{no_kartu}</td>
+        <td>{reg_date}</td>
+        <td>{discharge_date}</td>
+        <td>{date_birth}</td>
+      </tr>
+      <!-- END DYNAMIC BLOCK: row -->
+    </tbody>    
+  </table>
+</div>
+<!-- END: bpjs_laporan_kunjungan_peserta_xls.html -->

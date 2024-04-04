@@ -1,0 +1,50 @@
+<!-- START: info_harga_obat_prn.html -->
+
+<!-- BEGIN DYNAMIC BLOCK: XLSHIDE -->
+<style media="print">
+    @page {
+        margin: .3in;
+        padding: 0;
+    }
+
+    .print_function { display: none; }
+</style>
+
+<div class="print_function">
+    <input type="button" value="Print" onClick="window.print();" />
+    <input type="button" value="Close" onClick="window.close();" />
+</div>
+<!-- END DYNAMIC BLOCK: XLSHIDE -->
+
+<div class="print" style="margin: 0;">
+    <h1>{TITLE}</h1>
+
+    <table width="100%">
+        <thead> 
+            <tr>
+                <th width="15%">{KODE OBAT}</th>
+                <th>{NAMA OBAT}</th>
+                <th width="10%">{SATUAN}</th>
+                <th>{GOLONGAN}</th>
+                <th>Harga Jual</th>
+                <th>Kelas</th>
+                <th>Periode</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr> 
+                <td>{VKODE}</td>
+                <td>{VITEM_NAME}</td>
+                <td>{VSATUAN}&nbsp;</td>
+                <td>{VGOL}</td>
+                <td align="right"><strong>{VSELLING}</strong></td>  
+                <td>{VKELAS}</td>
+                <td>{VPERIODE}</td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+    </table>
+</div>
+
+<!-- END: info_harga_obat_prn.html -->

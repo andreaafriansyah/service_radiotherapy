@@ -1,0 +1,171 @@
+<!-- start poly_wait_list.html -->
+<script language="javascript">
+function on_check()
+{	
+	vch = '';
+	if(!select_hour.ch.length) {
+		if(select_hour.ch.checked==true)
+			vch = ':' + select_hour.ch.value;
+	} else {
+		for (var i=0; i<select_hour.ch.length; i++)
+		{			
+			if(select_hour.ch[i].checked==true)
+				vch += ':' + select_hour.ch[i].value;
+		}		
+	}
+		
+	if(vch == '') {
+		alert('{Checklist data pasien-nya terlebih dahulu} !');	
+		return false;
+	}
+	
+	NewWindow('?mod=poly_edit_dokter&cmd=poly_edit_dokter&dsid=' + {DSID} + '&y='+select_hour.y.value+'&m='+select_hour.m.value+'&d='+select_hour.d.value+'&ch=' + vch,'edit_dokter',500,250,'auto');	
+	return false;
+}
+
+function cekAll(frm)
+{	
+	if(select_hour.cekall.checked==true) {
+		if(!select_hour.ch.length) {
+			select_hour.ch.checked = true;
+		} else {
+			for (var i=0; i<select_hour.ch.length; i++)
+			{
+				select_hour.ch[i].checked = true;
+			}
+		}
+	}
+	else
+	{
+		if(!select_hour.ch.length) {
+			select_hour.ch.checked = false;
+		} else {
+			for (var i=0; i<select_hour.ch.length; i++)
+			{
+				select_hour.ch[i].checked = false;
+			}
+		}
+	}
+}
+</script>
+<META http-equiv="refresh" content="30;URL={URL}">
+<body {VSUBMIT}>
+<h1>{MSG}</h1>
+<form action="?mod=poly_wait_list&did={VDID}&{SID}" method="post" name="select_hour" id="select_hour" style="width: 800px;" class="centered">
+<table width="100%"    >
+	<tr> 
+    <td width="17%" class="label">{Pilih tanggal}:</td>
+    <td>{VTGLREG}
+      <input type="submit" name="pilih" value="{Pilih}" /></td>
+	<input type="hidden" name="cek" value="{CEK}" />
+    <td width="17%" class="label">{Jadwal Dokter} :</td>
+    <td>{VWDAY}</td>
+  </tr>
+</table>
+	<!--{EDIT_DOKTER}-->
+   <input type="button"  name="Button" value="{Kembali}" onclick="history.go(-1);" />
+</form>
+<div class="tableLegend">
+<img src="images/icon/i07_1.gif"  width="16" /> {Sudah Diterima Filenya}
+<img src="images/icon/i07_3.gif"  width="16" /> {Dikembalikan Ke Rekam Medis}
+</div>
+<div class="listing">
+    <table width="100%">
+  <thead>
+    <!--th width="78" align="center"><input type="checkbox" name="cekall" onClick="cekAll(select_hour)"></th--> 
+    <th width="78" align="center">{NORED}</th>
+    <th width="88" align="center">{NOREG}</th>
+    <th width="50" align="center">HOUR</th>
+    <th width="50" align="center">{NOPGL}</th>
+    <th width="198" align="center">{PNAME}</th>
+    <th width="100" align="center">{PPENJAMIN}</th>
+    <th width="100" align="center">{PJADWAL}</th>
+    <!-- th align="center">{DOCTOR}</th -->
+    <!--th width="80" align="center">{Dokter Pengganti}</th-->
+    <th width="80" align="center">{PJANJI}</th>
+    <th width="50" align="center">{PSTATUS}</th>
+    <th width="50" align="center">{PTRIMESTERI}</th>
+    <th width="50" align="center">{PTRIMESTERII}</th>
+    <th width="80" align="center">{FUNGSI}</th>
+  </thead>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+    <!--td align="center" class="{plasma}">{C}</td--> 
+    <td class="{plasma}">{REGID}</td>
+    <td class="{plasma_plus}">{NOKUNJ}</td>
+     <td class="{plasma}">{VJAM}</td>
+    <td align="center" class="{plasma}">{NOP}</td>
+    <td class="{plasma}"><a href="{VPTARGET_PAGE}" onclick="{VPON}"><img src="images/icon/{SEXIMG}"  align="absmiddle">{NAME}</a></td>
+    <td align="center" class="{plasma}">{VPENJAMIN}</td>
+    <td align="center" class="{plasma}">{VJADWAL}</td>
+    <!--td align="center" class="{plasma}">{NDOCTOR}</td-->
+    <!--td align="center" class="{plasma}"><!--{NDOC}--><!--{VNEW_DOCTOR}</td-->
+    <td align="center" class="{plasma}">{VPJANJI}</td>
+    <td align="center" class="{plasma}">{VSTATUS}</td>
+    <td align="center" class="{plasma}">{VPTRIMESTERI}</td>
+    <td align="center" class="{plasma}">{VPTRIMESTERII}</td>
+    <td align="center" class="{plasma}">{FUNGSI}<a href="?mod=up_patient_queue&regpid={REGPID}&pid={PID}&doctor_id={doctor_id}&urutan={urutan}&tipe={tipe}&id={vid}&no={no}&tgl={vtgl}&tipe_2={tipe_2}&id_2={vid_2}&no_2={no_2}&tgl_2={vtgl_2}&{SID}" onclick="window.location.replace(this.href);"><img src="images/up.gif" alt="Up Queue"  align="absmiddle" style="display:{none_up};" /></a>
+	</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  <!--  
+    <td > <a href="{AHREF}" onClick="return confirm('{SELESAI} ?');"> [{SELECT}]</a> 
+-->
+  <tr class="lightblue"> 
+    <td colspan="11" align="center">{KOSONG}
+      <!--input type=\"button\" name="Button2" value="{vbreak}" onClick="window.location.replace('?mod=break_patient_queue&is_break={is_break}&dsid={dsid}&doctor_id={doctor_id}&{SID}');" style="display:{break_none}"  /--></td>
+  </tr>
+  <tr style="display:{tr_none};"> 
+	<td colspan="5"><table width="100%"    >
+      <tr>
+        <td width="5%" class="plasma_doctor"></td>
+        <td width="15%">{Plasma}</td>
+        <td width="5%" class="plasma_doctor_appoinment"></td>
+        <td width="15%">{Perjanjian}</td>
+        <!--td width="5%" class="plasma_doctor_consultation"></td>
+        <td width="15%">{Konsul}</td-->
+      </tr>
+    </table></td>
+    <td colspan="6" align="right"><!--input type="button" name="Button" value="{next}" onClick="window.location.replace('?mod=next_patient_queue&regpid={regpid}&doctor_id={doctor_id}&dsid={dsid}&{SID}');"  style="display:{none_next}" /-->
+		  
+		  <!--input type="button" name="Button" value="{break}" onClick="window.location.replace('?mod=break_patient_queue&is_break={is_break}&doctor_id={doctor_id}&dsid={dsid}&{SID}');" style="display:{break_none}"  / --></td>
+  </tr>
+  <tfoot> 
+    <td colspan="12" align="right">{PREVNEXT}</td>
+  </tfoot>
+</table>
+</div>
+
+<br><!--div class="listing">
+<table width="50%"  align="center"  >
+  <thead>
+    <th colspan="2" style="text-align:left">{Legenda} :</th>
+    </thead>
+  <tr>
+    <td width="5%" bgcolor="#FFCC66"></td>
+    <td>{Pasien_Baru}  </td>
+  </tr>
+  <tr>
+    <td width="5%" bgcolor="#FFFFCC"></td>
+    <td>{Pasien_Lama} </td>
+  </tr>
+  <tr>
+    <td width="5%" bgcolor="#CCFFCC"></td>
+    <td>{Dikembalikan_Ke_Rekam_Medis} </td>
+  </tr>
+  <tr>
+    <td width="5%" bgcolor="#99CCFF"></td>
+    <td>{Sudah_Diterima_Dari_Rekam_Medis} </td>
+  </tr>
+  <tr>
+    <td width="5%" bgcolor="#FFC4C4"></td>
+    <td>{Belum_terima_dari_Rekam_Medis} </td>
+  </tr>
+  <tr>
+    <td width="5%" bgcolor="#FF0000"></td>
+    <td>{File_Tidak_Ada_di_Rekam_Medis} </td>
+  </tr>
+</table>
+</div -->
+<!-- end poly_wait_list.html -->
+

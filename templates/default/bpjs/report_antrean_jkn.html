@@ -1,0 +1,250 @@
+<!-- START : bpjs/report_antrean_jkn.html -->
+<link rel="stylesheet" href="templates/v5/js/plugin/select2/css/select2.min.css">
+<script src="templates/v5/js/plugin/select2/js/select2.min.js"></script>
+<link rel="stylesheet" type="text/css" href="assets/dataTables/datatables.min.css">
+<script language="javascript" type="text/javascript" src="assets/dataTables/datatables.min.js"></script>
+<style>
+    .select2-container{
+        width: 100% !important;
+    }
+    form fieldset div span{
+        padding: 0px 0 ;
+        margin:0px 0 ;
+    }
+
+    .select2-container--default .select2-selection--single{
+        padding-left: 5px !important;
+    }
+    .select2-results{
+        font-size: 80%;
+    }
+</style>
+
+<style type="text/css">
+  table.dataTable thead th, table.dataTable tfoot th {
+    font-weight : normal;
+  }
+
+  #list_dokter_wrapper .dt-buttons {
+    float:right;
+  }
+
+  #list_dokter_wrapper .dataTables_filter {
+    color : #15428B;
+    float : left;
+    font : .9em Arial, Helvetica, sans-serif;
+    text-align : left;
+    text-shadow: 1px 1px 0 #ccc;
+    margin-right:10px;
+    padding-right : 15px;
+    border-right : 1px solid #aaa;
+  }
+
+  #list_dokter_wrapper .dataTables_filter input {
+    padding: 4px;
+    width : 300px;
+  }
+
+  #list_dokter_wrapper .dt-buttons button.dt-button{
+    font-weight : bold;
+    padding : .2em 2em;
+  }
+
+  #list_dokter_wrapper .dataTables_length{
+    color : #15428B;
+    font: .9em Arial, Helvetica, sans-serif;
+    text-shadow: 1px 1px 0 #ccc;
+  }
+  #list_dokter_wrapper .dataTables_length select {
+    font: .8em Arial, Helvetica, sans-serif;
+  }
+</style>
+
+<script type="text/javascript">
+  $(document).ready( function () {
+    $( "#tipe_laporan" ).select2();
+    $( "#hari" ).select2();
+    $( "#kode_poli" ).select2();
+    chTipe();
+
+    /* dom option :
+      l - length changing input control
+      f - filtering input
+      t - The table!
+      i - Table information summary
+      p - pagination control
+      r - processing display element
+      B - Buttons
+      R - ColReorder
+      S - Scroller
+      P - SearchPanes
+      Q - SearchBuilder
+    */
+
+    $('#list_dokter').DataTable({
+      dom : 'Bflrtip',
+      buttons: [
+        'searchBuilder',
+        {
+          extend: 'excel',
+          title: 'List Referensi Poli BPJS [Data From WS Vclaim 2.0]',
+          exportOptions: {
+            columns: ':not(.td_fungsi)'
+          }
+        },
+        {
+          extend: 'print',
+          title: 'List Referensi Poli BPJS [Data From WS Vclaim 2.0]',
+          exportOptions: {
+            columns: ':not(.td_fungsi)'
+          }
+        }
+      ]
+    });
+
+  });
+
+function chTipe(){
+  var tipe_lap = $("#tipe_laporan").val();
+  $(".tipef").css("display","none");
+  $(".tipe"+tipe_lap).css("display","");
+
+  if(tipe_lap == '4'){
+    $("#cbdok").html('');
+    $.ajax({
+      url     : '?mod=webservice_jkn_v2_head&cmd=refrensi_data_report&tipe=dokter&kode_poli='+$("#kode_poli").val(),
+      success : function(d){
+        $("#cbdok").html(" "+d);
+        $("#kode_dokter").val('{kode_dokter}');
+        $("#kode_dokter" ).select2();
+        chJam();
+      }
+    });
+  }
+}
+
+function chJam(){
+        $("#cbjam").html('');
+        $.ajax({
+          url     : '?mod=webservice_jkn_v2_head&cmd=refrensi_data_report&tipe=jam&kode_poli='+$("#kode_poli").val()+'&kode_dokter='+$("#kode_dokter").val(),
+          success : function(d){
+            $("#cbjam").html(" "+d);
+            $("#jam_praktek").val('{jam_praktek}');
+            $("#jam_praktek").select2();
+          }
+        });
+}
+
+</script>
+
+<div class="general-container">
+  <form name="frm" method="post" action="?mod=webservice_jkn_v2_head&cmd=report_antrean" style="margin:auto;width:800px;" class="centered forms">
+        <header>{{Report Antrean}}</header>
+        <table width="100%">
+                <tr>
+                        <td width="15%" class="label">Tipe Laporan</td>
+                        <td width="35%">
+                          <select name="tipe_laporan" id="tipe_laporan" onChange="chTipe();">
+                            <option value="1" {seltipe_1}>Per Tanggal</option>
+                            <option value="2" {seltipe_2}>Per Kode Booking</option>
+                            <option value="3" {seltipe_3}>Per Belum Dilayani</option>
+                            <option value="4" {seltipe_4}>Per Poli/Dokter (Belum Dilayani)</option>
+                          </select>
+                        </td>
+
+                        <td width="15%" class="label tipe1 tipef">Tanggal</td>
+                        <td width="35%" class="tipe1 tipef">
+                                <input class="float" style="width: 100px;" type="text" id="tanggal" name="tanggal" value="{tanggal}" maxlength="10" size="10">
+                                <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tanggal', 'dd-mm-y')"></span>
+                        </td>
+
+                        <td width="15%" class="label tipe2 tipef">Kode Booking</td>
+                        <td width="35%" class="tipe2 tipef">
+                                <input style="width: 100%" type="text" id="kode_booking" name="kode_booking" value="{kode_booking}">
+                        </td>
+
+                        <td width="15%" class="label tipe4 tipef">Poli</td>
+                        <td width="35%" class="tipe4 tipef">
+                                {CBPOLI}
+                        </td>
+                </tr>
+                <tr class="tipe4 tipef">
+                  <td class="label">Dokter</td>
+                  <td id="cbdok">{CBDOKTER}</td>
+                  <td class="label">Hari</td>
+                  <td>
+                    <select name="hari" id="hari">
+                            <option value="1" {selhari_1}>SENIN</option>
+                            <option value="2" {selhari_2}>SELASA</option>
+                            <option value="3" {selhari_3}>RABU</option>
+                            <option value="4" {selhari_4}>KAMIS</option>
+                            <option value="5" {selhari_5}>JUM'AT</option>
+                            <option value="6" {selhari_6}>SABTU</option>
+                            <option value="7" {selhari_7}>MINGGU</option>
+                          </select>
+                  </td>
+                </tr>
+                <tr class="tipe4 tipef">
+                  <td class="label">Jam Praktek</td>
+                  <td id="cbjam">{CBJAM}</td>
+                </tr>
+        </table>
+        <footer>
+                <input name="doSearch" class="btn btn-primary" type="submit" value="Lihat">
+        </footer>
+</form>
+<br>
+  <div style="padding:8px; border : 1px solid #CCC;">
+    <table style="width: 100%!important" class="typ1 strp" id="list_dokter">
+        <thead>
+          <tr>
+            <th>No</th>
+            <th>Jenis Kunjungan</th>
+            <th>Nomor Referensi</th>
+            <th>Created Time</th>
+            <th>Kode Booking</th>
+            <th>No. RM</th>
+            <th>NIK</th>
+            <th>No. Kartu</th>
+            <th>No. Antrean</th>
+            <th>Kode Poli</th>
+            <th>Sumber Data</th>
+            <th>Estimasi Dilayani</th>
+            <th>Kode Dokter</th>
+            <th>Nama Dokter</th>
+            <th>Jam Praktek</th>
+            <th>No. HP</th>
+            <th>Tanggal</th>
+            <th>Is Peserta</th>
+            <th>Status</th>
+         </tr>
+        </thead>
+        <tbody>
+          <!-- BEGIN DYNAMIC BLOCK: row -->
+          <tr>
+            <td align="center">{vno}</td>
+            <td>{vjeniskunjungan}</td>
+            <td>{vnomorreferensi}</td>
+            <td>{vcreatedtime}</td>
+            <td>{vkodebooking}</td>
+            <td align="center">{vnorekammedis}</td>
+            <td align="center">{vnik}</td>
+            <td>{vnokapst}</td>
+            <td align="center">{vnoantrean}</td>
+            <td align="center">{vkodepoli}</td>
+            <td>{vsumberdata}</td>
+            <td>{vestimasidilayani}</td>
+            <td>{vkodedokter}</td>
+            <td>{vnamadokter}</td>
+            <td>{vjampraktek}</td>
+            <td>{vnohp}</td>
+            <td>{vtanggal}</td>
+            <td align="center">{vispeserta}</td>
+            <td>{vstatus}</td>
+          </tr>
+         <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+    </table>
+  </div>
+</div>
+<!-- END : bpjs/report_antrean_jkn.html -->

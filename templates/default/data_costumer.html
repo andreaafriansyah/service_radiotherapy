@@ -1,0 +1,226 @@
+<!-- start data_costumer.html -->
+  
+
+<script src="images/adm.js" type="text/javascript"></script>
+<script src="images/calendar2.js" type="text/javascript"></script>
+
+<script src="images/calendar2-en.js" type="text/javascript"></script>
+<script src="images/calendar2-start.js" type="text/javascript"></script>
+
+    <script language="JavaScript" type="text/javascript">
+        function search_d() 
+        {
+               /* $('#listing').fadeOut('5000');	
+                var post = $('#myform').serialize();
+                $('#listing').load('?mod=farmasi_add_data_pbf&cmd=farmasi_data_pbf&'+post);		
+                $('#listing').fadeIn('5000');					
+                return false;*/
+                //alert(url1)'?mod=farmasi_add_data_pbf&cmd=farmasi_data_pbf';
+                document.location.replace('?mod=farmasi_add_data_pbf&cmd=farmasi_data_pbf');
+				document.location.submit();
+                /*my.submit();*/
+                
+        }
+        
+        function add(url) 
+        {
+                /*$('#listing').load(url);			
+                return false;*/
+				document.location.replace('?mod=report_company_bill&cmd=add_costumer&act=1');
+        }
+        
+        function confirm_fungtion(url,type)
+        {
+            //alert(url);
+            if (type=='3')
+            {
+                if(confirm('Apakah Anda Yakin Akan mengahpus data ini?'))
+                {
+                    //window.location.replace('index.php'+url);
+                    var post = $('#myForm').serialize();
+                    var dataString = post;
+                    $.ajax({
+                        type: "POST",
+                        url: 'index.php'+url,
+                        data: dataString,
+                        dataType: "json",
+                        success: function(res) {
+                            if(res.status=='ok'){
+                                //$('#content').fadeOut('5000');
+                               /* $('#listing').fadeOut('5000');
+                                $('#listing').load('?mod=farmasi_add_data_pbf&cmd=farmasi_data_pbf');
+                                $('#listing').fadeIn('5000');*/
+                                //jAlert(res.message,'info');
+                                alert(res.message);
+								document.location.replace('?mod=report_company_bill&cmd=data_costumer');
+                            }
+                            else{
+                                //jAlert(res.message,'error');
+                                alert(res.message);
+                                return false;
+                            }
+                        }
+                    });
+                return false;
+                }
+            }
+            else
+            {
+               /* $('#listing').fadeOut('5000');
+                $('#listing').load(url);	
+                $('#listing').fadeIn('5000');
+                return false;*/
+                document.location.replace(url);
+            }
+        }
+        
+        function viewDetail(id,x)
+        {
+            for(i=1;i<={JUM};i++)
+            {
+                document.getElementById('detail'+i).style.display='none';
+                document.getElementById('view'+i).style.display='';
+                document.getElementById('hide'+i).style.display='none';
+            }
+            if(x=='0'){
+                document.getElementById('detail'+id).style.display='';
+                document.getElementById('view'+id).style.display='none';
+                document.getElementById('hide'+id).style.display='';
+            }
+            else{
+            document.getElementById('detail'+id).style.display='none';
+            document.getElementById('view'+id).style.display='';
+            document.getElementById('hide'+id).style.display='none';
+            }
+        }
+		
+		function sorting(orderby) 
+        {
+               /* $('#listing').fadeOut('5000');	
+                var post = $('#myform').serialize();
+                $('#listing').load('?mod=farmasi_add_data_pbf&cmd=farmasi_data_pbf&'+post);		
+                $('#listing').fadeIn('5000');					
+                return false;*/
+                //alert(url1)'?mod=farmasi_add_data_pbf&cmd=farmasi_data_pbf';
+                document.location.replace('?mod=repor_company_bill&cmd=data_costumer&order='+orderby+'&name='+document.getElementById('name').value+'&kode='+document.getElementById('kode').value+'&alamat='+document.getElementById('alamat').value+'&xls=&btn_search=search');
+				document.location.refresh();
+                /*my.submit();*/
+				//var myForm = document.getElementById('myform');
+				//alert(myForm.action);
+				//document.documentElement.refresh;
+                
+        }
+    </script>
+<div class="general-container">
+
+    <!-- BEGIN DYNAMIC BLOCK: xlshide -->	
+    <form id="myform" name="myform" method="post" class="forms">
+        <header>{Data PBF}</header>
+        <input type="hidden" name="xls" value="" />
+        <input type="hidden" name="mod" value="report_company_bill" />
+        <input type="hidden" name="cmd" value="data_costumer" />
+        <div class="padding-10 form-bg">
+            <fieldset class="fth">
+                <div>
+                    <label>{Kode}</label>
+                    <input type="text" name="kode" id="kode" value="{VKODE}" maxlength="35"/>
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{Nama}</label>
+                    <input type="text" name="name" id="name" value="{VNAMA}"/>
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{Alamat}</label>
+                    <input type="text" name="alamat" id="alamat" value="{Valamat}" />
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>Order by</label>
+                    <span>
+                        <input type="radio" name="cek" value="kode" {VCEK1} /> Kode 
+                        <input name="cek" type="radio" value="nama_supp" {VCEK2} /> Nama 
+                    </span>
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <div class="left">
+                <input class="btn btn-default" type="button" value=" &nbsp;Simpan Ke Excel &nbsp; " style="text-transform: none;" onclick="myform.xls.value='yes';myform.mod.value='report_company_bill_noheader';myform.submit();" />
+                <input class="btn btn-default" onclick="add();"  type="button" name="btn_add" value="{TAMBAH}" style="text-transform: none;" />
+            </div>
+            <input class="btn btn-primary" type="submit" style="text-transform: none;" id="btn_search" name="btn_search" value="Cari" onclick="myform.mod.value='report_company_bill';myform.xls.value='';"/> 
+            <input type="hidden" name="order" value="" />
+        </footer>
+    </form>
+    <!-- END DYNAMIC BLOCK: xlshide -->
+        <table width="100%" class="typ1 strp">
+            <thead>
+                <tr>
+                    <th width="5%">No</th>
+                    <th>{Kode PBF} </th>
+                    <th>{Nama PBF}</th>
+                    <th >{Alamat}</th>
+                    <th width="10%">Fungsi</th>
+                </tr>
+                <tr>          </tr>
+          </thead>
+            <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr> 
+                <td align="center">{VNO}</td>
+                <td align="">{VKODE}</td>
+                <td align="">{VNAME}<!--<a href="#" id="view{VDET}" onclick="viewDetail('{VDET}','0');">{VNAME}</a><a href="#" style="display:none"  id="hide{VDET}" onclick="viewDetail('{VDET}','1');">{VNAME}</a>--></td>
+                <td align="">{VALAMAT}</td>
+                <td align="center">{FUNGSI}</td>
+            </tr>
+            <tr style="display:none" id="detail{VDET}">
+                <td colspan="5" style="padding:0; margin: 0;">
+                    <table width="100%">
+                    <thead>
+                    <tr>
+                        <th>{Kota}</th>
+                        <th>{Kode Post}</th>
+                        <th>{Telepon}</th>
+                        <th>{Kontak Person}</th>
+                        <th>{HandPhone}</th>
+                        <th>{FAX}</th>
+                        <th>{Keterangan}</th>
+                        <th>{Coa Name}</th>
+                        <th>{Limit Amount}</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr>
+                        <td>{VKOTA}</td>
+                        <td>{VKODE_POS}</td>
+                        <td>{VTELEPONE}</td>
+                        <td>{VKONTAK_PERSON}</td>
+                        <td>{VHP}</td>
+                        <td>{VFAX}</td>
+                        <td>{VKETERANGAN}</td>
+                        <td>{VCOA_NAME}</td>
+                        <td>{VLIMIT_AMOUNT}</td>
+                    </tr>
+                    </tbody>
+                    </table>
+                </td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+        <tfoot>
+            <tr>
+                <td colspan="6" class="paging">
+                    {PREVNEXT}
+                </td>
+            </tr>
+        </tfoot>
+    </table>
+
+</div>
+    
+<!-- end data_costumer -->

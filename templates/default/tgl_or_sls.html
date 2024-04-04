@@ -1,0 +1,57 @@
+<!-- start tgl_or_sls.html-->
+<div class='general-container'>
+  <form action="?mod=act_update_or_order&ooid={OOID}&regpid={REGPID}&ruang={RUANG}" method="post" enctype="multipart/form-data" name="frm" class='forms'>
+ 
+  <header>{DATA_OPERASI}</header>
+  <div class='padding-10 form-bg'>
+    <fieldset >
+        <div>
+           <label>{{Tanggal Mulai Operasi}}</label>
+           {VTGL_MULAI}
+        </div>
+    </fieldset>
+    <fieldset >
+        <div>
+           <label class='float-fix'>{TGL_SLS}</label>
+            <select name="dd" id="dd" class='float' style='width:15%;margin-left:3px!important'>
+              {DD}
+            </select>
+            <select name="mm" id="mm" class='float' style='width:30%;margin-left:3px!important'>
+              {MM}    
+            </select>
+            <select name="yy" id="yy" class='float' style='width:20%;margin-left:3px!important'>
+              {YY}  
+            </select>
+        </div>
+    </fieldset>
+     <fieldset >
+        <div>
+           <label class='float-fix'>{JAM_SLS}</label>
+            <select name="hh" id="hh" class='float' style='width:15%;margin-left:3px!important'>
+              {HH}
+            </select>
+            <select name="ii" id="ii" class='float' style='width:15%;margin-left:3px!important'>
+              {II}    
+            </select>
+        </div>
+    </fieldset>
+    <fieldset >
+        <div>
+           <label class='float-fix'>{NP}</label>
+           {VNP}
+        </div>
+    </fieldset>
+    <fieldset >
+        <div>
+           <label class='float-fix'>{ND}</label>
+           {VND}
+        </div>
+    </fieldset>  
+  </div>
+  <footer>
+    <INPUT type="button"  value="{BATAL}" onClick="window.close();" class='btn btn-default'>
+    <INPUT type="submit"  value="{SUBMIT}" class='btn btn-primary'> &nbsp;&nbsp;
+  </footer>
+  </form>
+</div>
+<!-- end tgl_or_sls.html -->

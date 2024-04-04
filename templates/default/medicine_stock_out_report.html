@@ -1,0 +1,90 @@
+<!-- start medicine_stock_out_report -->
+<script src="images/calendar2.js" type=text/javascript></script>
+<script src="images/calendar2-en.js" type=text/javascript></script>
+<script src="images/calendar2-start.js" type=text/javascript></script>
+<script type="text/javascript">
+<!--
+function select_item(kode)
+{
+  frm_main.kode_brg.value = select_item.arguments[0];
+  return;
+}
+-->
+</script>
+<form name="frm_main" id="frm_main" action="" method="get">
+<input name="mod" type="hidden" value="pharmacy_depot" />
+<input name="cmd" type="hidden" value="medicine_stock_out_report" />
+<table width="40%" align="center"   >
+<tr >
+	<td width="1%" align=left nowrap="nowrap" class="rowB">{MULAI} :</td>
+	<td align=left class="rowA"><input type='text' name='start_date' id='start_date' class="formfield" value={VMULAI}>
+	<img width="16"  align="top" onclick="return showCalendar('start_date', 'dd-mm-y')" src="images/date_picker.gif"/> <em>Format: dd-m-yyyy</em> </td>
+  </tr>
+<tr >
+  <td align="left" nowrap="nowrap" class="rowB">{AKHIR} :</td>
+  <td align="left" class="rowA"><input type='text' name='finish_date' id='finish_date' class="formfield" value="{VAKHIR}" />
+      <img width="16"  align="top" onclick="return showCalendar('finish_date', 'dd-mm-y')" src="images/date_picker.gif"/> <em>Format: dd-m-yyyy</em> </td>
+  </tr>
+<tr >
+  <td align="left" nowrap="nowrap" class="rowB">{KODE_ITEM}</td>
+  <td align="left" class="rowA">&nbsp;:
+    <input name="kode_brg" type="text"  id="kode_brg" onkeyup="this.value = this.value.toUpperCase();" value="{VKODE_BRG}" />
+  &nbsp;
+  <input type="button" value=" ... "  onclick="NewWindow('?mod=pharmacy_report_item&cmd=popup_select_item&{SID}&keyw='+kode_brg.value, 'select_item_return', 800, 500, 'yes')" /></td>
+  </tr>
+<tr >
+  <td>{RUANGAN}</td>
+  <td>&nbsp;:
+    {COMBO_RUANGAN} </td>
+  </tr>
+  <tr >
+  <td>&nbsp;</td>
+  <td><input type="submit" name="Submit" value=" {Cari} "  /></td>
+</tr>
+</table>
+</form>
+<br>
+<table width="100%" align="center"   >
+<tr>
+  <td >
+	<img src="images/icon/discharge.gif" width="16" align="absmiddle">
+   {Pengeluaran Obat} {VPERIODE}          </td>
+</tr>
+<tr>
+  <td >
+	{VNAMA_ITEM}
+  </td>
+</tr>
+</table>
+<br />
+<table width="100%"  align="center"   >
+  <tr>
+    <td width="5%" >{No. RM}</td>
+    <td width="5%" >{No. Reg}</td>
+    <td width="7%" >{Tanggal}</td>
+    <td width="20%" >{Nama}</td>
+    <td width="15%" >{Dept}</td>
+    <td width="20%" >{Dokter}</td>
+    <td width="7%"  style="display:{none};">{KODE_ITEM}</td>
+    <td width="10%"  style="display:{none};">{Obat}</td>
+    <td width="3%" >{Jumlah}</td>
+    <td width="3%" >{Satuan}</td>
+    <td >{User}</td>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+    <td>{VRM}</td>
+    <td>{VNo}</td>
+    <td>{VTgl}</td>
+    <td>{VNama}</td>
+    <td>{VDept}</td>
+    <td>{VDokter}</td>
+    <td style="display:{none};">{VKode}</td>
+    <td style="display:{none};">{VObat}</td>
+    <td>{VJumlah}</td>
+    <td>{VSatuan}</td>
+    <td>{VUser}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+</table>
+<!-- end medicine_stock_out_report -->

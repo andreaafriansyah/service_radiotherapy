@@ -1,0 +1,85 @@
+<!-- start pengaju_list.html -->
+<div class="popwrap">
+
+    <div class="popheader clear">
+
+        <form name="pengaju_list" id="pengaju_list" method="GET" action="?mod=advanced_noheader&cmd=pengaju_list" class="forms clear">
+            <header>{TITLE_PENJAMIN_LIST}</header>
+            <div class="padding-10 form-bg">
+                <fieldset class="fth">
+                    <div>
+                        <label>{pengaju}</label>
+                        <input type="text" name="nama" value="{VPENGAJU}">
+                    </div>
+                </fieldset>
+                <fieldset class="fth">
+                    <div>
+                        <label>{kode}</label>
+                        <input type="text" name="kode" value="{VKODE}">
+                    </div>
+                </fieldset>
+                <fieldset class="hlf">
+                    <div>
+                        <label class="float-fix">{tanggal}</label>
+                        <input class="float" style="width: 30%; text-align: center;" type="text" readonly="" value="{SDATE}" name="stanggal_order" size="12">
+                        <span class="float fas fa-calendar-alt append" onclick="return showCalendar('stanggal_order', 'dd-mm-y')"></span>
+                        <span class="float text append">S/D</span>
+                        <input class="float" style="width: 30%; text-align: center; margin-left: 5px;" type="text" readonly="" value="{EDATE}" name="etanggal_order" size="12">
+                        <span class="float fas fa-calendar-alt append" onclick="return showCalendar('etanggal_order', 'dd-mm-y')"></span>
+                    </div>
+                </fieldset>
+            </div>            
+            <input type="hidden" name="mod" value="{VMOD}">
+            <input type="hidden" name="cmd" value="{VCMD}">
+            <input type="hidden" name="pendid" value="{VPENDID}">
+            </table>
+            <footer>
+                <input name="cari" type="submit" value="{CARI}" class="btn btn-primary" />
+            </footer>
+        </form>
+
+    </div>
+
+    <div class="popcontent">
+
+        <table width="100%" class="typ1 strp">
+            <div class="header">{TITLE_PENJAMIN_LIST}</header>
+            <thead>
+                <tr>
+                <th>{NO}</th>
+                <th>{KODE}</th>
+                <th>{TGL}</th>
+                <th>{PENGAJU}</th>
+                <th>{JUMLAH}</th>
+                <th>{BELUM_DICAIRKAN}</th>
+                <th> &nbsp; </th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- BEGIN DYNAMIC BLOCK: row -->
+                <tr>
+                <td align="center">{VNO}</td>
+                <td align="center">{VKODE}</td>
+                <td align="center">{VTGL}</td>
+                <td align="center">{VPENGAJU}</td>
+                <td align="center">{VJUMLAH}</td>
+                <td align="center">{VBELUM_DICAIRKAN}</td>
+                <td align="center">{VFUNGSI}</td>
+
+                </tr>
+                <!-- END DYNAMIC BLOCK: row -->
+            </tbody>
+            <tfoot>
+                <tr>
+                <td colspan="7" class="paging"> {PREVNEXT} </td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+
+    <div class="popfooter">
+        <input type="button" value="Tutup" onclick="javascript:window.close();" class="btn btn-default">
+    </div>
+
+</div>
+<!-- end pengaju_list.html -->

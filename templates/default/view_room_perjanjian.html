@@ -1,0 +1,89 @@
+<!-- start view_room_perjanjian -->
+<script language="javascript">
+function dopilih_kamar(kelas,kamar,hrid,hbid,hcid)
+{
+	var f = window.opener.document.frm;
+	//kls_min.style.display='';
+	f.clname.value = kelas;
+	f.room_nr.value = kamar;
+	f.hrid.value = hrid;
+	f.hbid.value = hbid;
+	//f.bed_nr.value = bed;
+	f.hcid.value=hcid;
+	/*
+	for(i=0;i<f.req_hcid.length;i++)
+	{
+		if(f.req_hcid.options[i].value==hcid)f.req_hcid.options[i].selected=true;
+	}
+	*/
+	return true;
+}
+
+$(document).ready(function()
+{
+   $(window).height("500"); 
+});
+</script>
+<body onLoad="window.moveTo((screen.width - 800)/2,100);">
+<br />
+<form action="?mod={HREF}" method="post" enctype="multipart/form-data">
+<font class="font1"> {KETERSEDIAAN_KAMAR_UNTUK_KELAS} : 
+{ROOM_CLASS} <!-- <input type=submit  name="pilih" value="{PILIH}"> -->
+</font>   
+<input name="exp_date" id="exp_date" type="hidden" value="{exp_date}">
+</form>
+
+<div class="listing">
+    <table width="100%">
+		<input name="exp_date" id="exp_date" type="hidden" value="{exp_date}">
+					<thead>
+            <tr align="center"> 
+              <th width="16%">{RUANG_/_KAMAR}</th>
+              <th width="18%">{NO._TEMPAT_TIDUR}</th>
+              <th>{NAMA_PASIEN}</th>
+              <th>{No. Reg}</th>
+              <th width="7%">{KET}</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <!-- BEGIN DYNAMIC BLOCK: row -->
+          <tr {BGCOL}> 
+            <td align="center">{ROOMNO}</td>
+            <td align="center">{BEDNO}</td>
+            <td width="30%" align="left">{SEXIMG} {NAMA}</td>
+            <td width="14%" align="center">{NOREG}</td>
+            <td align="left">{VKET}</td>
+            <td width="15%" align="center">{STATUS}</td>
+          </tr>
+          <!-- END DYNAMIC BLOCK: row -->          
+      </table>
+     <input style="margin-left: 47%;" name="Button" type="button"  value="{Tutup}" onClick="window.close();">
+</div>
+
+<div class="listing">
+  <table width="100%" align="center" cellspacing="5">
+    <tr> 
+      <td>  	
+        <table width="100%" align="center" cellspacing="5">
+          <tr class="yellow">
+            <td>{Pasien_sudah_masuk_kamar}</td>
+          </tr>   
+          <tr class="pink">
+            <td>{Kamar_tidak_bisa_ditempati}</td>
+          </tr>   
+         </table>   
+      </td>
+      <td>    	
+        <table width="100%" align="center" cellspacing="5">
+          <tr class="green">
+            <td>{Pasien_belum_masuk_kamar}</td>
+          </tr>   
+          <tr class="blue">
+            <td>{Pasien_titipan}</td>
+          </tr>   
+         </table>   
+      </td>
+    </tr>
+  </table>
+</div>
+<!-- start view_room_perjanjian -->

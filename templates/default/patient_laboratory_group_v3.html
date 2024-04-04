@@ -1,0 +1,529 @@
+<!-- start patient_laboratory_group_v3.html -->
+<!--<script type="text/javascript" src="assets/scripts/jquery.js" language="javascript"></script>-->
+<style type="text/css">
+<!--
+#toolTipBox {
+	display: none;
+	padding: 5;
+	font-size: 12px;
+	border: none;
+	font-family: verdana;
+	position: absolute;
+  background-color: #FFFFCC;
+  color: 000000;
+}
+-->
+</style>
+
+<script language="JavaScript">
+
+function cekNil(vgroup,lgdid,obj)
+{
+	var vlpid = new String(vgroup);
+	nlpid = vlpid.split(';');
+
+	if(obj.checked==true)
+	{
+		for (var i = 0; i < nlpid.length; i++)
+		{
+			if(nlpid[i]!='')
+			{
+				document.getElementById('lgdid['+nlpid[i]+']').value = lgdid;
+				document.getElementById('qty['+nlpid[i]+']').value = document.getElementById('gqty['+lgdid+']').value;
+			}
+		}
+	}
+	else
+	{
+		for (var i = 0; i < nlpid.length; i++)
+		{
+			if(nlpid[i]!='')
+			{
+				document.getElementById('lgdid['+nlpid[i]+']').value = '';
+			}
+		}
+	}
+}
+
+function toolTip(text,me) {
+    theObj=me;
+    theObj.onmousemove=updatePos;
+    document.getElementById('toolTipBox').innerHTML=text;
+    document.getElementById('toolTipBox').style.display="block";
+    window.onscroll=updatePos;
+}
+
+function updatePos() {
+    var ev=arguments[0]?arguments[0]:event;
+    var x=ev.clientX;
+    var y=ev.clientY;
+    diffX=24;
+    diffY=0;
+    document.getElementById('toolTipBox').style.top  = y-2+diffY+document.body.scrollTop+ "px";
+    document.getElementById('toolTipBox').style.left = x-2+diffX+document.body.scrollLeft+"px";
+    theObj.onmouseout=hideMe;
+}
+
+function hideMe() {
+  document.getElementById('toolTipBox').style.display="none";
+}
+
+function update_subtotal(nilai){
+	var nilai_exist = $("#subtotal").val();
+	var nilai_tambah;
+	nilai_exist = nilai_exist.replace(/\./g, '');
+	nilai_exist = nilai_exist.replace(/,/g, '');
+	nilai_exist = nilai_exist.replace(/#/g, '');
+	nilai_tambah = parseFloat(nilai_exist) + parseFloat(nilai);
+	var edit_isi = float2FormatMoney(nilai_tambah);
+	$("#subtotal").val(edit_isi);
+}
+
+function up_value_qty(vgroup,obj)
+{
+	var vlpid = new String(vgroup);
+	nlpid = vlpid.split(';');
+
+	for (var i = 0; i < nlpid.length; i++)
+	{
+		if(nlpid[i]!='')
+		{
+			document.getElementById('qty['+nlpid[i]+']').value = obj.value;
+		}
+	}
+}
+
+$(document).ready(function()
+{
+	//reset ceklist begitu change kelas
+    $("select#hcid").change(function(event)
+    {
+        $("input#p_LPID").each(function() {
+            if (this.checked){
+                $(this).attr("checked", false);
+            }
+        })
+    });
+
+    // adam
+    function remove_array_value(arr, del_value) {
+    	var index = arr.indexOf(del_value);
+		if (index >= 0) {
+		  arr.splice( index, 1 );
+		}
+	}
+
+	var arr_data = [];
+	// x adam
+	
+	// cek tarif kelas
+    function cektarif_lab(objek)
+    {
+        var regpid = $("#regpid").val();
+        var ifirm  = $("#ifirm").val();
+        var lpid   = objek.val();
+        var hcid   = $("#hcid").val();
+        var nama   = objek.parent().find("#nm_LPID").val();
+		var qty    = objek.parent().find("#qty_LPID").val();
+        var obj    = objek;
+        var errorexp = "error";
+        var errormsg;        
+		
+		var ds     = document.getElementById("ds").value;
+		var ms     = document.getElementById("ms").value;
+		var ys     = document.getElementById("ys").value;
+		var js     = document.getElementById("defaultEntry").value;
+		
+		var tanggal = ys+'-'+ms+'-'+ds+' '+js+':00';
+				
+        //cek ifirm
+        if(ifirm==""){
+            
+            //jika ga dijamin
+            $.post('?mod=cek_tarif_rad&cmd=cek_tarif_lab',{regpid:regpid,lpid:lpid,fgid:1,hcid:hcid,tgl_input:tanggal},
+                function(data) {
+                    if(data.match(errorexp)){
+                        obj.attr("checked", false);
+                        remove_array_value(arr_data, obj.val()); // adam
+                        errormsg = data.split(".");
+                        alert(errormsg[1]);
+                    }else{
+                        if(data<1){ //data terdeteksi tdk ada harga digrup dan kelasnya
+                            obj.attr("checked", false);
+                            remove_array_value(arr_data, obj.val()); // adam
+                            alert(nama+" {NOSTANDAR}");
+                        }else{
+							obj.parent().find("#harga_cek").val(data);
+							update_subtotal(data);
+						}
+                    }
+                }
+            );
+        
+        }else{
+            
+            //jika dijamin
+            $.post('?mod=cek_tarif_rad&cmd=cek_tarif_lab',{regpid:regpid,lpid:lpid,hcid:hcid,tgl_input:tanggal},
+                function(data) {
+                    if(data.match(errorexp)){
+                        obj.attr("checked", false);
+                        remove_array_value(arr_data, obj.val()); // adam
+                        errormsg = data.split(".");
+                        alert(errormsg[1]);
+                    }else{
+                        
+                        if(data<1){ //data terdeteksi tdk ada harga digrup dan kelasnya
+                            //cek settingan config
+                            $.post('?mod=cek_tarif_rad&cmd=cek_config_lab',{regpid:regpid,lpid:lpid},
+                                function(config) {
+                                    if(config.match(errorexp)){
+                                        obj.attr("checked", false);
+                                        remove_array_value(arr_data, obj.val()); // adam
+                                        errormsg = config.split(".");
+                                        alert(errormsg[1]);
+                                    }else{
+                                        
+                                        if(config=="t"){ //data terdeteksi tdk ada harga digrup dan kelasnya
+                                            obj.attr("checked", false);
+                                            remove_array_value(arr_data, obj.val()); // adam
+                                            alert(nama+" {NOHARGA_ALERT}");                      
+                                        }else{
+                                            if(confirm(nama+" {NOHARGA}")){
+                                                
+                                                //cek harga standar
+                                                $.post('?mod=cek_tarif_rad&cmd=cek_tarif_lab',{regpid:regpid,lpid:lpid,fgid:1,tgl_input:tanggal},
+                                                    function(data) {
+                                                        if(data.match(errorexp)){
+                                                            obj.attr("checked", false);
+                                                            remove_array_value(arr_data, obj.val()); // adam
+                                                            errormsg = data.split(".");
+                                                            alert(errormsg[1]);
+                                                        }else{
+                                                            if(data<1){ //data terdeteksi tdk ada harga digrup dan kelasnya
+                                                                obj.attr("checked", false);
+                                                                remove_array_value(arr_data, obj.val()); // adam
+                                                                alert(nama+" {NOSTANDAR}");
+                                                            }else{
+																obj.parent().find("#harga_cek").val(data);
+																update_subtotal(data);
+															}
+                                                        }
+                                                    }
+                                                );      
+                                                
+                                            }else{
+                                                obj.attr("checked", false);
+                                                remove_array_value(arr_data, obj.val()); // adam
+                                            }
+                                        }
+                                    }
+                                }
+                            );
+                        }else{
+							obj.parent().find("#harga_cek").val(data);
+							update_subtotal(data);
+						}
+                    }
+                }
+            );
+        }
+    }
+		
+		$("input#qty_LPID").keyup(function()
+    {
+				alert($(this).parent().find("#qty_LPID").val());
+				// kepentok alias mentok
+				var objek =  $(this).parent().find("#p_LPID");				
+				cektarif_lab(objek);
+		});
+
+    $("input#p_LPID").click(function(event)
+    {			
+        if(this.checked) {
+        	arr_data.push(this.value); // adam :: tambah ke array data
+            var objek = $(this);
+            cektarif_lab(objek);
+            console.log(arr_data);
+        } else {
+
+        	remove_array_value(arr_data, this.value); // adam :: remove data dari array data
+        	console.log(arr_data);
+
+			//minus subtotal
+			var minus = $(this).parent().find("#harga_cek").val();
+			var nilai_exist = $("#subtotal").val();
+			var nilai_minus;
+			nilai_exist = nilai_exist.replace(/\./g, '');
+			nilai_exist = nilai_exist.replace(/,/g, '');
+			nilai_exist = nilai_exist.replace(/#/g, '');
+			nilai_minus = parseFloat(nilai_exist) - parseFloat(minus);
+			var edit_isi = float2FormatMoney(nilai_minus);
+			$("#subtotal").val(edit_isi);
+			$(this).parent().find("#harga_cek").val(0);
+		}
+    });
+    
+    $("input#p_LGDID").click(function(event)
+    {
+        var ref     = $(this).val();
+       	var valueid = ref.split(';');
+        for (x in valueid)
+    	{	
+    	    if(valueid[x]!=""){
+    	        var objek = $('#id_'+valueid[x]).siblings('#p_LPID');
+                //cek ada objeknya atau kaga
+                if(!objek.val()){
+                    //alert('Objek dengan LPID '+valueid[x]+', tidak terdefinisi');     
+                }else{
+                    if(this.checked){
+						if(objek.attr("checked")==false){
+							objek.attr("checked", true);
+							cektarif_lab(objek);
+						}
+                    }else{
+						//minus subtotal
+						var minus = objek.parent().find("#harga_cek").val();
+						var nilai_exist = $("#subtotal").val();
+						var nilai_minus;
+						nilai_exist = nilai_exist.replace(/\./g, '');
+						nilai_exist = nilai_exist.replace(/,/g, '');
+						nilai_exist = nilai_exist.replace(/#/g, '');
+						nilai_minus = parseFloat(nilai_exist) - parseFloat(minus);
+						var edit_isi = float2FormatMoney(nilai_minus);
+						$("#subtotal").val(edit_isi);
+						objek.parent().find("#harga_cek").val(0);
+                        objek.attr("checked", false);
+                    }   
+                }
+            }
+        }
+    });
+    
+    $("input#tambah_param").click(function(event)
+    {
+        if (confirm('{Tambah baru} ?')){
+            //cek di check ato ngga nya
+            var count = 0;
+            $("input#rsid").each(function() {
+                if (this.checked){
+                    count++;    
+                }
+            })
+            if(count==0){
+                alert('{NOCHECK}');
+                return false;
+            }
+            $("#frm").submit();                        
+        }
+        return false;
+    });
+
+});
+
+function cek_form(obj)
+{
+	/*
+	if((MWJ_findObj('conf_lab_stat').value=='f') || (MWJ_findObj('add_kasir').value=='kasir'))
+	{
+		if(MWJ_findObj('tester_id').value=='null')
+		{
+			alert("Dokter Pemeriksa harap diisi!");
+			return false;
+		}
+		else
+		{
+			return true;
+		}
+	}*/
+	var lab_form = document.getElementById('lab_form');
+	lab_form.submit();
+}
+
+</script>
+<input name="regpid" type="hidden" id="regpid" value="{REGPID}" />
+<input name="ifirm" type="hidden" id="ifirm" value="{IFIRM}" />
+    <div class="tableTitle" style="margin: 0;display:none;" >{SUBTOTAL} : <input type="text" value="0" name="subtotal" id="subtotal" style="border:none; background:none" readonly /></div>  
+
+<table  align="left"  cellspacing="0">
+<tr>
+	<td>
+<table  align="left"  cellspacing="0">
+  <tr id="trd" style="display:">
+  	<td>
+	<table width="200"   >
+	<!-- BEGIN DYNAMIC BLOCK: row_1g -->
+    {DEPT}
+	  <tr>
+		<td class="label"><span class="linebuttom_grey" style="font-size:9px;">
+			<input type="checkbox" name="g[{lgdid}]" id="p_LGDID" value="{valuegroup}" class="small_checkbox"  onmouseover="toolTip('{LP_PARAM}', this);" onclick="cekNil('{valuegroup}','{lgdid}', this);"/>
+            {GROUP_TEXT}<span id='toolTipBox'></span>
+		</span></td>
+		<td><input type="text" id="gqty[{lgdid}]" name="qty[{lgdid}]" value="1" size="2" onchange="up_value_qty('{valuegroup}', this);" /></td>
+		</tr>
+	<!-- END DYNAMIC BLOCK: row_1g -->
+	</table>
+	</td>
+	<td>
+    
+	<table width="200"   >
+	<!-- BEGIN DYNAMIC BLOCK: row_2g -->
+     {DEPT}
+	  <tr>
+		<td colspan="2" class="label"><span class="linebuttom_grey" style="font-size:9px;">
+			<input type="checkbox" name="g[{lgdid}]" id="p_LGDID" value="{valuegroup}" class="small_checkbox"  onmouseover="toolTip('{LP_PARAM}', this);" onclick="cekNil('{valuegroup}','{lgdid}', this);" />
+           {GROUP_TEXT}<span id='toolTipBox'></span>
+		</span></td>
+		<td><input type="text" id="gqty[{lgdid}]" name="qty[{lgdid}]" value="1" size="2" onchange="up_value_qty('{valuegroup}', this);" /></td>
+		</tr>
+	<!-- END DYNAMIC BLOCK: row_2g -->
+	</table>
+	</td>
+	<td>
+	<table width="200"   >
+	<!-- BEGIN DYNAMIC BLOCK: row_3g -->
+     {DEPT}
+	  <tr>
+		<td colspan="2" class="label"><span class="linebuttom_grey" style="font-size:9px;">
+			<input type="checkbox" name="g[{lgdid}]" id="p_LGDID" value="{valuegroup}" class="small_checkbox"  onmouseover="toolTip('{LP_PARAM}', this);" onclick="cekNil('{valuegroup}','{lgdid}', this);"/>
+            {GROUP_TEXT}<span id='toolTipBox'></span>
+		</span></td>
+		<td><input type="text" id="gqty[{lgdid}]" name="qty[{lgdid}]" value="1" size="2" onchange="up_value_qty('{valuegroup}', this);" /></td>
+		</tr>
+	<!-- END DYNAMIC BLOCK: row_3g -->
+	</table>
+	</td>
+	<td>
+	<table width="200"   >
+	<!-- BEGIN DYNAMIC BLOCK: row_4g -->
+     {DEPT}
+	  <tr>
+		<td colspan="2" class="label"><span class="linebuttom_grey" style="font-size:9px;">
+			<input type="checkbox" name="g[{lgdid}]" id="p_LGDID" value="{valuegroup}" class="small_checkbox"  onmouseover="toolTip('{LP_PARAM}', this);" onclick="cekNil('{valuegroup}','{lgdid}', this);" />
+            {GROUP_TEXT}<span id='toolTipBox'></span>
+		</span></td>
+		<td><input type="text" id="gqty[{lgdid}]" name="qty[{lgdid}]" value="1" size="2" onchange="up_value_qty('{valuegroup}', this);" /></td>
+		</tr>
+	<!-- END DYNAMIC BLOCK: row_4g -->
+	</table>
+	</td>
+	<td>
+	<table width="200"   >
+	<!-- BEGIN DYNAMIC BLOCK: row_5g -->
+     {DEPT}
+	  <tr>
+		<td colspan="2" class="label"><span class="linebuttom_grey" style="font-size:9px;">
+			<input type="checkbox" name="g[{lgdid}]" id="p_LGDID" value="{valuegroup}" class="small_checkbox"  onmouseover="toolTip('{LP_PARAM}', this);" onclick="cekNil('{valuegroup}','{lgdid}', this);" />
+            {GROUP_TEXT}<span id='toolTipBox'></span>
+		</span></td>
+		<td><input type="text" id="gqty[{lgdid}]" name="qty[{lgdid}]" value="1" size="2" onchange="up_value_qty('{valuegroup}', this);" /></td>
+		</tr>
+	<!-- END DYNAMIC BLOCK: row_5g -->
+	</table>
+	</td>
+</tr>
+</table>
+</td>
+</tr>
+ <tr > 
+      <td colspan="2" align="left" class="label" >&nbsp;&nbsp;<!--{LIST_TEST_LAB}--></td>
+ </tr>
+<tr>
+<td>
+<table  align="left"  cellspacing="0">
+  <tr id="trd" style="display:">
+  	<td>
+	<table width="200"   >
+	<!-- BEGIN DYNAMIC BLOCK: row_1 -->
+	  {GROUP}
+	  <tr>
+		<td class="label" id="k{LPID}"><span class="linebuttom_grey" style="font-size:9px;">
+			<input type="checkbox" name="p[{LPID}]" id="p_LPID" value="{LPID}" class="small_checkbox" />
+            <input type="hidden" name="harga_cek" id="harga_cek" value="0" />
+			{PARAM_TEXT}
+			<input name="id{LPID}" type="hidden" id="id_{LPID}"/>
+            <input name="gr{LPID}" type="hidden" id="nm_LPID" value="{PARAM_TEXT}"/>
+		</span></td>
+		<td class="label"><input type="text" name="qty[{LPID}]" id="qty[{LPID}]" value="1" size="2" />
+		<input type="hidden" name="lgdid[{LPID}]" id="lgdid[{LPID}]" \></td>
+		</tr>
+	<!-- END DYNAMIC BLOCK: row_1 -->
+	</table>
+	</td>
+	<td>
+	<table width="200"   >
+	<!-- BEGIN DYNAMIC BLOCK: row_2 -->
+	  {GROUP}
+	  <tr>
+		<td class="label" id="k{LPID}"><span class="linebuttom_grey" style="font-size:9px;">
+			<input type="checkbox" name="p[{LPID}]" id="p_LPID" value="{LPID}" class="small_checkbox" />
+            <input type="hidden" name="harga_cek" id="harga_cek" value="0" />
+			{PARAM_TEXT}
+			<input name="id{LPID}" type="hidden" id="id_{LPID}"/>
+            <input name="gr{LPID}" type="hidden" id="nm_LPID" value="{PARAM_TEXT}" />
+		</span></td>
+		<td class="label"><input type="text" name="qty[{LPID}]" id="qty[{LPID}]" value="1" size="2" />
+		<input type="hidden" name="lgdid[{LPID}]" id="lgdid[{LPID}]" \></td>
+		</tr>
+	<!-- END DYNAMIC BLOCK: row_2 -->
+	</table>
+	</td>
+	<td>
+	<table width="200"   >
+	<!-- BEGIN DYNAMIC BLOCK: row_3 -->
+	  {GROUP}
+	  <tr>
+		<td class="label" id="k{LPID}"><span class="linebuttom_grey" style="font-size:9px;">
+			<input type="checkbox" name="p[{LPID}]" id="p_LPID" value="{LPID}" class="small_checkbox" />
+            <input type="hidden" name="harga_cek" id="harga_cek" value="0" />
+			{PARAM_TEXT}
+			<input name="id{LPID}" type="hidden" id="id_{LPID}"/>
+            <input name="gr{LPID}" type="hidden" id="nm_LPID" value="{PARAM_TEXT}"/>
+		</span></td>
+		<td class="label"><input type="text" name="qty[{LPID}]" id="qty[{LPID}]" value="1" size="2" />
+		<input type="hidden" name="lgdid[{LPID}]" id="lgdid[{LPID}]" \></td>
+		</tr>
+	<!-- END DYNAMIC BLOCK: row_3 -->
+	</table>
+	</td>
+	<td>
+	<table width="200"   >
+	<!-- BEGIN DYNAMIC BLOCK: row_4 -->
+	  {GROUP}
+	  <tr>
+		<td class="label" id="k{LPID}"><span class="linebuttom_grey" style="font-size:9px;">
+			<input type="checkbox" name="p[{LPID}]" id="p_LPID" value="{LPID}" class="small_checkbox" />
+            <input type="hidden" name="harga_cek" id="harga_cek" value="0" />
+			{PARAM_TEXT}
+			<input name="id{LPID}" type="hidden" id="id_{LPID}"/>
+            <input name="gr{LPID}" type="hidden" id="nm_LPID" value="{PARAM_TEXT}" />
+		</span></td>
+		<td class="label"><input type="text" name="qty[{LPID}]" id="qty[{LPID}]" value="1" size="2" />
+		<input type="hidden" name="lgdid[{LPID}]" id="lgdid[{LPID}]" \></td>
+		</tr>
+	<!-- END DYNAMIC BLOCK: row_4 -->
+	</table>
+	</td>
+	<td>
+	<table width="200">
+	<!-- BEGIN DYNAMIC BLOCK: row_5 -->
+	  {GROUP}
+	  <tr>
+		<td class="label" id="k{LPID}"><span class="linebuttom_grey" style="font-size:9px;">
+			<input type="checkbox" name="p[{LPID}]" id="p_LPID" value="{LPID}" class="small_checkbox" />
+            <input type="hidden" name="harga_cek" id="harga_cek" value="0" />
+			{PARAM_TEXT}
+			<input name="id{LPID}" type="hidden" id="id_{LPID}"/>
+            <input name="gr{LPID}" type="hidden" id="nm_LPID" value="{PARAM_TEXT}" />
+		</span></td>
+		<td class="label"><input type="text" name="qty[{LPID}]" id="qty[{LPID}]" value="1" size="2" />
+		<input type="hidden" name="lgdid[{LPID}]" id="lgdid[{LPID}]" \></td>
+		</tr>
+	<!-- END DYNAMIC BLOCK: row_5 -->
+	</table>
+	</td>
+</tr>
+</table>
+</td>
+</tr>
+</table>
+<!-- end patient_lab_group_v3.html -->

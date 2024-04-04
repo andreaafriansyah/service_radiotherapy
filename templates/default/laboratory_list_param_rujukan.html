@@ -1,0 +1,120 @@
+<!-- start laboratory_list_param_rujukan.html -->
+<div class="general-container">
+
+	<form method="post" id="myForm" action="?mod=laboratory_setup_rujukan&cmd=laboratory_list_param_rujukan&is_lab=t&is_log=f" class="forms">
+		<header>{DATA PARAM}</header>
+		<input type="hidden" name="is_log" id="is_log" value="{LOG}" />
+		<input type="hidden" name="xls" value="" />
+		<div class="padding-10 form-bg">
+			<fieldset>
+				<div>
+					<label>{Nama}</label>
+					<input type="text" size="67" name="key_name" value="{VKEY}" />
+				</div>
+			</fieldset>
+		</div>
+		<footer>
+			<input class="btn btn-default" onclick="window.location.replace('?mod=laboratory_setup_rujukan&cmd=laboratory_add_param_rujukan&act=1&is_log={LOG}');"  type="button" name="btn_add" value="{TAMBAH}" />
+			<input class="btn btn-primary"  type="submit" id="btn_search" name="btn_search" value="{CARI}" onclick="myForm.xls.value='';this.form.action='?mod=laboratory_setup_rujukan&cmd=laboratory_list_param_rujukan&is_lab=t&is_log=f';myForm.submit();"/>
+		</footer>
+	</form>
+
+	<table width="100%" class="typ1 strp">
+		<thead>
+		    <tr>
+				<th width="5%">No</th>
+				<th width="15%">{Kode}</th>
+				<th width="25%">{Nama Obat/Alkes}</th>
+				<th width="10%">{Harga Standar}</th>
+				<th width="10%">{harga_jual}</th>
+				<th width="10%" align="center">{USERINPUT}</th>
+				<th width="10%" align="center">{USERUPDATE}</th>
+				<th width="15%" align="center">Fungsi</th>
+			</tr>
+	    </thead>
+		<tbody>
+	    <!-- BEGIN DYNAMIC BLOCK: row -->
+	    <tr {VLEGEND}>
+	        <td align="center">{VNO}</td>
+	        <td align="center">{VKODE}</td>
+	        <td>{VNAME}</td>
+	        <td align="right">{VHARGAS}</td>
+	        <td align="right">{VJUAL}</td>
+	        <td align="center">{VUSERINPUT}</td>
+	        <td align="center">{VUSERUPDATE}</td>
+	        <td align="center">{FUNGSI}</td>
+	    </tr>
+	    <!-- END DYNAMIC BLOCK: row -->
+	    </tbody>
+	    <tfoot>
+	    	<tr>
+	    		<td colspan="8" class="paging">{PREVNEXT}</td>
+	    	</tr>
+	    </tfoot>
+    </table>
+
+</div>
+<script language="javascript">
+	function search_d() {
+		$('#content').fadeOut('5000');
+		var post = $('#myForm').serialize();
+		$('#content').load('?mod=laboratory_setup_rujukan&cmd=laboratory_list_param_rujukan&is_lab=t&'+post);
+		$('#content').fadeIn('5000');	
+		return false;
+	}
+
+function removeObat(kode,nama) {
+   if(confirm('Item ini akan dihapus?'))
+   {
+		$.post('?mod=laboratory_setup_rujukan&cmd=cek_barang_rujukan',{id:kode},
+			function(data) {
+				var hasil = data;
+				//alert(data);
+				if((data==null) || (data=='')){
+					window.location.replace("?mod=laboratory_setup_rujukan&cmd=remove_param_rujukan&is_log=f&is_lab=t&kode_brg="+kode);
+				}
+				else
+				{
+					alert("Item ini sudah dipakai!!");
+					return false;
+				}
+			}
+		);
+	}
+}
+
+function confirm_fungtion(url,type)
+{
+	if (type=='3')
+	{
+		if(confirm('Apakah Anda Yakin Akan mengahpus data ini?'))
+		{
+			var post = $('#myForm').serialize();
+			var dataString = post;
+			$.ajax({
+				type: "POST",
+				url: url,
+				data: dataString,
+				dataType: "json",
+				success: function(res) {
+					if(res.status=='ok'){
+						alert(res.message);
+						window.location.replace('?mod=laboratory_setup_rujukan&cmd=laboratory_list_param_rujukan&is_log=f'); 
+					}
+					else{
+						alert(res.message);
+						return false;
+					}
+				}
+			});
+			return false;
+		}
+	}
+	else{
+			$('#content').fadeOut('5000');
+			window.location.replace(url);
+			return false;
+	}
+}
+</script>
+<!-- end laboratory_list_param_rujukan.html -->

@@ -1,0 +1,43 @@
+<!-- START report_haemodialisaparam.html -->
+<script>
+window.close();
+</script>
+<div align="center">
+<h1>LAPORAN PEMERIKSAAN PER PARAMETER
+<span>Perioda : {tgl1} - {tgl2}</span>
+</h1>
+</div>
+<div class="print">
+  <table width="100%" border="0">
+<thead>
+  <tr>
+    <th width="10">No</th>
+    <th>Tanggal</th>
+    <th>No. Registrasi</th>
+    <th>No. Rm</th>
+    <th>Nama Pasien</th>
+    <th>Asal</th>
+    <th>Tarif</th>
+    <th>Qty</th>
+    <th>Total</th>
+  </tr>
+</thead>
+<tbody>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+    <td colspan="9"><strong>{NAMATINDAKAN}</strong></td>
+    </tr>
+{ISI}
+  <tr>
+    <td colspan="8" align="right"><strong>TOTAL TANGGAL</strong></td>
+    <td align="right" style="border-top:#000 solid 2px;"><strong>{SUBTOT}</strong></td>
+    </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+<tr style="display:none">
+<td colspan="8" align="right"><strong>GRAND TOTAL</strong></td>
+<td align="right"><span style="border-top:#000 solid 2px;"><strong>{GRAND}</strong></span></td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- END report_haemodialisaparam.html -->

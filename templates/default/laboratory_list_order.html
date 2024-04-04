@@ -1,0 +1,633 @@
+<!-- start laboratory_list_order.html -->
+<script type="text/javascript" src="soundmanager/script/soundmanager.js"></script>
+
+<script src="assets/jquery_select2/select2.full.min.js"></script>
+<link rel="stylesheet" href="assets/jquery_select2/select2.css">
+
+<style>
+.select2-container{
+    width: 100% !important;
+}
+form fieldset div span{
+    padding: 0px 0 ;
+    margin:0px 0 ;
+}
+
+.select2-container--default .select2-selection--single{
+    padding-left: 5px !important;
+}
+.select2-results{
+    font-size: 80%;
+}
+</style>
+
+<script>
+    function show_tooltip(tipe)
+    {
+        $("#legend1").slideToggle();
+        if (tipe==1) {
+            document.getElementById('notif').innerHTML = 'Fitur selesai masal hanya berlaku untuk registrasi MCU dan sudah di konfirmasi order dan kedatangan';
+        }
+    }
+
+
+</script>
+
+<style type="text/css">
+    .alert-warning {
+        border-color: #dfb56c;
+        color: #826430;
+        background-color: #efe1b3;
+    }
+
+    .alert {
+        margin-bottom: 20px;
+        margin-top: 0;
+        color: #675100;
+        border-width: 0;
+        border-left-width: 5px;
+        padding: 10px;
+        border-radius: 0;
+        -webkit-border-radius: 0;
+        -moz-border-radius: 0;
+    }
+    #legend1 {
+        display: none;
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        width: 100%;
+        z-index: 100000;
+    }
+</style>
+
+<script language="JavaScript">
+function test(locid)
+{
+	popFullScreen("print2.php?mod=laboratory_list_order_search_detail&locid="+locid+"&{SID}");
+}
+
+function get_neworder()
+{
+  setTimeout("get_neworder()", 15000);
+  //alert(1);
+  var url = "?mod=laboratory_list_order_controller&cmd=get_update_list_order";
+  var data = "";
+  $.post(url, data, function(res){   
+    
+    if(res != '')
+    {
+      // soundManager.play('test');
+      alert(res);
+      // window.location.reload();
+      if(($('#status_bill').val()=='t' && $('#konfirmasi').val()=='konfirmasi') || ($('#status_bill').val()=='x' && $('#konfirmasi').val()=='all'))
+      {
+        window.location.reload();
+      }
+    }
+      
+  });
+}
+
+$(document).ready(function(){
+  setTimeout("get_neworder()", 15000);
+  //soundManager.play('test');
+    $("#legend-toggle").click(function(){
+        $("#legend").slideToggle();
+    });  
+});
+
+function export_to_excel()
+{
+    $link = "print.php?mod=laboratory_list_order_excel";
+    $link += "&no_reg="+document.getElementById('no_reg').value;
+    $link += "&locid="+document.getElementById('locid').value;
+    $link += "&nm_rm="+document.getElementById('nm_rm').value;
+    $link += "&list_psn="+document.getElementById('list_psn').value;
+    $link += "&is_inp="+document.getElementById('is_inp').value;
+    $link += "&konfirmasi="+document.getElementById('konfirmasi').value;
+    $link += "&name_real="+document.getElementById('name_real').value;
+    $link += "&stanggal_order="+document.getElementById('stanggal_order').value;
+    $link += "&etanggal_order="+document.getElementById('etanggal_order').value;
+    $link += "&room_id="+document.getElementById('room_id').value;
+    $link += "&status_bill="+document.getElementById('status_bill').value;
+    $link += "&is_inp="+document.getElementById('is_inp').value;
+    $link += "&exc=t";
+    window.location.replace($link);
+}
+
+function otorisasi (id)
+{
+    var datasplit = id.split("_");
+    var baris = datasplit[0];
+    var locid = datasplit[1];
+
+    NewWindow("?mod=authentifikasi&mode=admin&autgid=3&id="+id+"&description=editorderlab_baris"+baris+"_locid"+locid+"&{SID}", "ganti_status", 600, 500, "no");
+    return false;
+}
+
+function set_val(id)
+{
+    var datasplit = id.split("_");
+    var baris = datasplit[0];
+    var locid = datasplit[1];
+
+    window.location.replace('?row='+baris+'&mod=laboratory_list_order_edit_1&locid='+locid+'&action=edit&{SID}');
+    return false;
+}
+
+function cek_all (o)
+  {
+    var new_cek = o.checked ? true : false;
+
+    for (i = 1; i < '{VJML}'; i++)
+    {
+      obj = MWJ_findObj("is_finish" + i);
+      if(obj.className!='none')
+        obj.checked = new_cek;
+    }
+  }
+
+function cek_blank ()
+  {
+    cek = 0;
+
+    for (i = 1; i < '{VJML}'; i++)
+    {
+      obj = MWJ_findObj("is_finish" + i);
+
+      if (obj.checked) cek++;
+    }
+
+    if (cek == 0)
+    {
+      window.alert("Harap Memilih Pasien Terlebih Dahulu");
+      return false;
+    }
+  }
+
+function do_all_finish ()
+  {
+    if (cek_blank() == false) return false;
+
+    var addUrl = '';
+    addUrl += '&locid=';
+
+    var koma = '';
+    started = false;
+    arr = new Array();
+    for (i = 1; i < '{VJML}'; i++)
+    {
+        obj = MWJ_findObj("is_finish" + i);
+
+        if (obj.checked && obj.className!='none')
+        {
+            if (started) koma = ",";
+
+            addUrl += koma + obj.value;
+            started = true;
+        }
+    }
+    // alert(addUrl);
+    var url = "?mod=laboratory_list_order_nh&cmd=finish_all&"+addUrl+"&{SID}";
+
+    NewWindow(url, 'print_etiket_gizi', 810, 1024, 'yes');
+  }
+
+ function otorisasi2 (id)
+{
+    NewWindow("?mod=authentifikasi&mode=group&autgid=3&description=selesai_all_lab&{SID}", "ganti_status", 600, 500, "no");
+    return false;
+}
+
+function advance(){
+    $("#adv_src").slideToggle();
+}
+
+</script>
+
+{JAVA}
+<div id="soundmanager"></div>
+<style type="text/css">
+    .ttl_span {
+        color: #1C3F80;
+        background: #E2EAF7;
+        padding: 10px 0;
+        display: block;
+        font-weight: bold;
+        font-size: 9pt;
+        text-transform: uppercase;
+        border-bottom: 1px solid #E6E6E6;
+    }
+    .num_span{
+        display: block; 
+        padding: 20px 0; 
+        background-color: #fffeee; 
+        color:#216295fa; 
+        font-weight: bold;
+        font-size: 28px; 
+        font-family: Circular Std Black;
+    }
+    .det_span{
+        color: #1C3F80; 
+        background: #F6F8FD; 
+        padding: 10px 0; 
+        display: block; 
+        font-weight: normal; 
+        font-size: 10px; 
+        text-transform: uppercase; 
+        border-top: 1px solid #E6E6E6;
+    }
+    .btnx {
+      background-color: #d54848;
+      border: none;
+      color: white;
+      padding: 8px 8px;
+      font-size: 11px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-right: 10px;
+      float: right;
+      margin-right: -10px;
+      margin-top: -6px;
+      border-top-left-radius: 10px;
+      border-bottom-left-radius: 10px;
+    }
+
+    /* Darker background on mouse-over */
+    .btnx:hover {
+      background-color: #8e3535;
+      color: white;
+    }
+
+    .dropdown {
+      display: inline-block;
+      position: relative;
+    }
+
+    .dd-button {
+      display: inline-block;
+      border: 1px solid gray;
+      border-radius: 4px;
+      padding: 5px 50px 5px 10px;
+      background-color: #2F70A8;
+      color: white;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .dd-button:after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      right: 15px;
+      transform: translateY(-50%);
+      width: 0; 
+      height: 0; 
+      border-left: 5px solid transparent;
+      border-right: 5px solid transparent;
+      border-top: 5px solid white;
+    }
+
+    .dd-button:hover {
+      background-color: #3276B1;
+    }
+
+
+    .dd-input {
+      display: none;
+    }
+
+    .dd-menu {
+      position: inherit;
+      top: 100%;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      padding: 0;
+      margin: 2px 0 0 0;
+      box-shadow: 0 0 6px 0 rgba(0,0,0,0.1);
+      background-color: #ffffff;
+      list-style-type: none;
+    }
+
+    .dd-input + .dd-menu {
+      display: none;
+    } 
+
+    .dd-input:checked + .dd-menu {
+      display: block;
+    } 
+
+    .dd-menu li {
+      padding: 10px 7px;
+      cursor: pointer;
+      white-space: nowrap;
+      text-align: left;
+    }
+
+    .dd-menu li:hover {
+      background-color: #f6f6f6;
+    }
+
+    .dd-menu li a {
+      display: block;
+      margin: -10px -20px;
+      padding: 10px 20px;
+    }
+
+    .dd-menu li.divider{
+      padding: 0;
+      border-bottom: 1px solid #cccccc;
+    }
+</style>
+<div id="legend1" style="display: none;">
+    <div class="legend-container">
+        <table width="100%" class="typ2">
+            <tbody>
+                <tr>
+                    <td>
+                        <div class="alert alert-warning" style="text-align: justify;">
+                          <strong><i class="fa fa-info-circle"></i> Penjelasan Fitur : </strong>
+                          <br>
+                          <br>
+                          <p id="notif"></p>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div id="legend">
+    <div class="legend-container">
+        <table width="100%" class="typ2 sml">
+            <tbody>
+                <tr>
+                    <td colspan="4"><strong>Legenda</strong></td>
+                </tr>
+                <tr>
+                    <td width="33%">{IMG1} {ALT1}</td>
+                    <td width="33%">{IMG2} {ALT2}</td>
+                    <td width="33%">{IMG3} {ALT3}</td>
+                </tr>
+                <tr>
+                    <td width="33%">{IMG4} {ALT4}</td>
+                    <td width="33%">{IMG5} {ALT5}</td>
+                    <td width="33%">{IMG6} {ALT6}</td>
+                </tr>
+                <tr>
+                    <td width="33%">{IMG7} {ALT7}</td>
+                    <td width="33%"><img src="images/print.gif"> Print</td>
+                    <td width="33%"><img src="images/icon/sysmex.png" alt="Tambah\lihat Hasil Lab" width="16" align="absmiddle"> Resend LIS</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="general-container">
+
+
+    <div style="float: left; width: 100%;margin-bottom: 10px;">
+        <div class="card-content">
+            <div style="overflow: hidden;margin-top: -3px; box-shadow: 0 0 2px rgba(0,0,0,.08); font-family: 'Montserrat'; font-weight: normal;">
+                <div style="float: left; width: 25%; text-align: center;">
+                    <div style="border: 1px solid #E6E6E6; border-right: none;">
+                        <span class="ttl_span">ORDER BARU YANG MASUK HARI INI</span>
+                        <span class="num_span">{TOT_NOW}</span>
+                    </div>
+                </div>
+                <div style="float: left; width: 25%; text-align: center;">
+                    <div style="border: 1px solid #E6E6E6; border-right: none;">
+                        <span class="ttl_span">BELUM DIKONFIRMASI KEDATANGAN</span>
+                        <span class="num_span">{TOT_DATANG}</span>
+                    </div>
+                </div>
+                <div style="float: left; width: 25%; text-align: center;">
+                    <div style="border: 1px solid #E6E6E6; border-right: none;">
+                        <span class="ttl_span">BELUM DI KONFIRMASI ORDER</span>
+                        <span class="num_span">{TOT_KONFIR}</span>
+                    </div>
+                </div>
+                <div style="float: left; width: 25%; text-align: center;">
+                    <div style="border: 1px solid #E6E6E6; border-right: none;">
+                        <span class="ttl_span">HASIL PEMERIKSAAN BELUM SELESAI</span>
+                        <span class="num_span">{TOT_BLM_SELESAI}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <form name="search" method="get" action="?" class="forms">
+        <input name="mod" type="hidden" value="laboratory_list_order">
+        <header>
+            <div class="search-toggle">
+                <!-- <i class="fa fa-info-circle" id="legend-toggle" style="color: #3276B1;"></i> -->
+                <!-- <a class="btnx" id="legend-toggle"><i class="fas fa-info-circle"></i> Keterangan Icon</a> -->
+                <!-- <img src="img/info-symbol.png" id="legend-toggle"> -->
+            </div>
+            <!-- <img src="img/icons/analyze.png" alt="">{TITLE_LIST_ORDER} -->
+        </header>
+        
+        <div class="padding-10 form-bg">
+
+            <fieldset class="fth">
+                <div>
+                    <label class="float-fix">{SCARI_TANGGAL}</label>
+                    <input class="float" style="width: 105px; text-align: center;" type="text" id="stanggal_order" name="stanggal_order" value="{VSCARI_TANGGAL}" readonly="">
+                    <span class="float append fas fa-calendar-alt" onclick="return showCalendar('stanggal_order', 'dd-mm-y')"></span>
+                    <span class="float" style="margin: 0 5px;">S/D</span>
+                    <input class="float" style="width: 105px; text-align: center;" type="text" id="etanggal_order" name="etanggal_order" value="{VECARI_TANGGAL}" readonly="">
+                    <span class="float append fas fa-calendar-alt" onclick="return showCalendar('etanggal_order', 'dd-mm-y')"></span>
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{CARI_LOCID}</label>
+                    <input name="locid" type="text" id="locid" onkeyup="if (!checkNumber(this))return false;"  value="{VCARI_LOCID}"/>
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{CARI_RM}</label>
+                    <input name="nm_rm" type="text" id="nm_rm"  value="{VCARI_RM}"/>
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>&nbsp;</label>
+                    <button style="float:right;width: 100%;color: #3276B1;" type="button" id="btn_adv" class="btn btn-default" onclick="advance();">Advance Search <i class="fa fa-plus-circle"></i></button>
+                </div>
+            </fieldset>
+            <div class="clear-fix"></div>
+            <div id="adv_src" style="display:none;">
+            <fieldset class="fth">
+                <div>
+                    <label>{NO_REGISTRASI}</label>
+                    <input name="no_reg" type="text" id="no_reg" onkeyup="if (!checkNumber(this))return false;"  value="{VNOREG}"/>
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{JENIS_PASIEN}</label>
+                    {VLISTPASIEN}
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                      <label>{TYPE_REG}</label>
+                      {CBTYPE_REG}
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{JENIS_KONFIRMASI}</label>
+                    <select name='konfirmasi' id="konfirmasi">
+                    <option value="0" {chk0}>Semua</option>
+                    <option value="1" {chk1}>Belum Konfirmasi Order</option>
+                    <option value="2" {chk2}>Sudah Konfirmasi Order</option>
+                    <option value="3" {chk3}>Belum Konfirmasi Kedatangan</option>
+                    <option value="4" {chk4}>Sudah Konfirmasi Kedatangan</option>
+                    </select>
+                </div>
+            </fieldset>
+            <div class="clear-fix"></div>
+            <fieldset class="fth">
+                <div>
+                    <label>{ROOM}</label>
+                    {CBROOM}
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{{Status Tagihan}}</label>
+                    {CBSTATBILL}
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{CARI_NAMA}</label>
+                    <input name="name_real" type="text" id="name_real"  value="{VCARI_NAMA}"/>
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>Penjamin</label>
+                    {CBFIRM}
+                </div>
+            </fieldset>
+            </div>
+        </div>
+
+        <footer style="border-top: 1px solid #fff">
+            <div class="padding-5h">
+                <div style="float: left">
+                    <input type="button" name="bFinish" class="btn btn-primary" value="Selesaikan masal order mcu" onclick="otorisasi2('all');">
+                    <!-- <a style="font-size: 8pt;" class="fas fa-question-circle" onclick="show_tooltip(1);" > </a> -->
+                </div>
+                <input type="button" name="bExcel" class="btn" value="Simpan Ke Excel" onclick="export_to_excel();">
+                <input type="submit" name="Submit" class="btn btn-primary" value="{FIND}">
+            </div>
+        </footer>
+
+    </form>
+
+    <table width="100%" class="typ1 strp">
+      <thead> 
+        <!-- <tr>
+            <th colspan="14">
+                <img src="images/icon/note.gif" alt="Tambah\lihat Hasil Lab" width="16" align="absmiddle"> : Isi Hasil
+                &nbsp;&nbsp;&nbsp;
+                <img src="images/cancel_admission.gif" border="0"> : Batal Order
+                &nbsp;&nbsp;&nbsp;
+                <img src="images/print.gif"> : Print Label
+                &nbsp;&nbsp;&nbsp;
+                <img src="images/icon/sysmex.png" alt="Tambah\lihat Hasil Lab" width="16" align="absmiddle"> : Resend LIS
+            </th>
+        </tr> -->
+      <tr>
+        <th align="center" width="50">
+            <input type="checkbox" name="cekall" id="cekall" onclick="cek_all(this);">
+            <a style="font-size: 8pt;" class="fas fa-question-circle" onclick="show_tooltip(1);" > </a>
+        </th>
+        <th align="center">{NO}</th>
+        <th align="center" width="10">Is Cito</th>
+        <th align="center" width="100" nowrap><a href="{ACT_BYTGL}">{TGL_ORDER}</a></th>
+        <th align="center" width="82">{TGL_SAMPLING}</th>
+        <!-- <th align="center" width="82"><a href="{ACT_BYNORM}">{NO_RM}</a></th> -->
+        <th align="center" width="200"><a href="{ACT_BYNAMA}">Identitas</a></th>
+        <th align="center" width="100">Info Registrasi</th>
+        <th align="center" width="400">{NO_ORDER}</th>
+        <!-- <th align="center" width="127">{TYPE_KUN}</th> -->
+				<th align="center" width="127">{{Konfirmasi Kedatangan}}</th>
+        <th align="center" width="127">{{Status Tagihan}}</th>
+        <th align="center" width="127">{Penjamin}</th>
+        <th align="center" width="108">Catatan Klinis</th>
+        <th align="center" width="108">Order</th>
+        <th align="center" width="150">{Fungsi}</th>
+      </tr>
+      </thead>
+      {KOSONG} 
+      <!-- BEGIN DYNAMIC BLOCK: row -->
+      <tr class="{cito}"> 
+        <td align="center"><input type="checkbox" name="is_finish{NOO}" id="is_finish{NOO}" class="{DISP}" value="{VLOCID}" style="display: {DISP}"></td>
+        <td align="center">{VNO}</td>
+        <td align="center">{ISCITO}</td>
+        <td align="">{VTGL_ORDER}</td>
+        <td align="">{VTGL_SAMPLING}</td>
+        <!-- <td align="center"></td> -->
+        <!--td><a onclick="window.open('?mod=print_lab_order&locid={VLOCID}&{SID}','print_prewiev_lab','menubar=no,scrollbars=yes,toolbar=no');" href="#">{VNAMA}</a></td-->
+        <td><a href="#" onclick="NewWindow('cetak.php?mod=kasir_controller_popup&cmd=print_pengantar&locid={VLOCID}&regpid={REGPID}&from=lab&{SID}', 'rincian_biaya', 800, 800, 'yes');">{VNAMA}</a> <span style="color: red">[{VNO_RM}]</span></td>
+        <td align="left">{VNO_REGISTRASI} <span style="color: red">{VTYPE_KUN}{VKELAS}{VRUANG}</span></td>
+        <td align="">{VNO_ORDER}<br>
+            {VPARAM}</td>
+        
+        <!-- <td align="left">{VTYPE_KUN} - {VKELAS} - {VRUANG}</td> -->
+				<td align="">{VKONFIRMASI_DATANG}</td>
+        <td align="">{VBILL_STATUS}</td>
+        <td>{VPEN}</td>
+        <td align="left">{ORDER_NOTE}</td>
+        <td align="center">{VORDER}</td>
+        <td align="center">
+        <label class="dropdown">
+          <div class="dd-button">
+            Fungsi
+          </div>
+          <input type="checkbox" class="dd-input" id="test">
+          <ul class="dd-menu">
+            {VFUNGSI2}
+          </ul>
+        </label> 
+           <!--  <a style="{TAMPILANSYSMEX}" onclick="NewWindow(this.href,'resend_sysmex',600,300,'yes');return false;" href="?row={BARIS}&mod=resend_sysmex&locid={VLOCID}&action=edit&{SID}">
+                <img src="images/icon/sysmex.png" alt="{Tambah/Lihat_Hasil_Lab}" width="16"  align="absmiddle">
+            </a>
+            <a href="?row={BARIS}&mod=laboratory_list_order_edit_1&locid={VLOCID}&action=edit&{SID}" {ONCLICK}>
+            <img src="images/icon/note.gif" alt="{Tambah/Lihat_Hasil_Lab}" width="16"  align="absmiddle">
+            </a> -->
+            <!-- {CONF}
+                <a onclick="NewWindow(this.href,'yes');return false;" href="?row={BARIS}&mod=print_label_lab&cmd=print_label_lab&regpid={REGPID}&locid={VLOCID}&{SID}"><img src="images/print.gif">
+                </a>   -->          
+        </td>
+      </tr>
+      <!-- END DYNAMIC BLOCK: row -->
+      <tfoot>
+        <tr>
+            <td colspan="15" class="paging">{PREVNEXT}</td>
+        </tr>
+      </tfoot>
+    </table>
+
+</div>
+
+<script type="text/javascript" language="javascript">
+
+$(function() {
+    $( "#ifirm_id" ).select2();
+});
+
+soundManagerInit();
+</script>
+<!-- end laboratory_list_order.html -->

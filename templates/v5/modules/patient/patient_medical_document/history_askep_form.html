@@ -1,0 +1,27 @@
+<!-- START: history_askep_form.html -->
+
+<!DOCTYPE HTML>
+<html>
+    <head>
+	    <title>{judul} | teraMedik : Healthcare Informatics</title>
+        <meta http-equiv="content-type" content="text/html; charset=iso-8859-1">
+		<link rel="stylesheet" type="text/css" href="{PATH_ASSETS}templates/v5/css/bootstrap.min.css">
+  		<link rel="stylesheet" type="text/css" href="{PATH_ASSETS}templates/v5/css/smartadmin-production.min.css">
+	</head>
+<body class="padding-10">
+<h2>{{History Data Update List}}</h2>
+<table class="table table-bordered">
+	<tr>
+		<th>Tanggal</th><th>Doc. Type</th><th>Replace By</th><th>Create By</th><th> Note</th></tr>
+
+<!-- BEGIN DYNAMIC BLOCK: row -->
+<tr><td>{tanggal}</td><td>{listname}</td><td>{delby}</td><td>{createby}</td><td>{note}</td></tr>
+<!-- END DYNAMIC BLOCK: row -->
+</table>
+
+<input type="button" class="btn btn-primary" onclick="window.close();" value="Close" />
+
+</body>
+</html>
+
+<!-- END: history_askep_form.html -->

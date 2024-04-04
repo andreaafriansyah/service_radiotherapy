@@ -1,0 +1,55 @@
+<!-- start laboratory_list_order_detail_inap.html --> 
+<table width="100%" colspan="0" cellspacing="0"  >
+  <tr> 
+    <td bgcolor="677E88" colspan="3"> <b><font color="#FFFFFF"><img src="images/documents.gif" width="16" height="17" align="absmiddle"> 
+      {TITLE_LIST_ORDER_DETAIL}</font></b> </td>
+  </tr>
+  <tr> 
+    <td colspan="3" align="center"><font color="red">&nbsp;</font></td>
+  </tr>
+  <tr width="70%"> 
+    <td width="12%">{NO_LOCID}</td>
+    <td width="32%">:&nbsp;{VNO_LOCID}</td>
+    <td width="56%" bgcolor="EEEEEE"  >&nbsp;{FINISH_NOTE}&nbsp;:</td>
+  </tr>
+  <tr> 
+    <td width="12%">{TGL_REGISTRASI}</td>
+    <td width="32%">:&nbsp;{VTGL_REGISTRASI}</td>
+    <td rowspan="3" bgcolor="#EEEEEE" >&nbsp;{VFINISH_NOTE}</td>
+  </tr>
+  <tr> 
+    <td width="12%">&nbsp;</td>
+    <td width="32%">&nbsp;</td>
+  </tr>
+</table>
+<br>
+<table width="100%"    >
+  <tr bgcolor="#ADC2B3"> 
+    <td align="center" width="24">{NO}</td>
+    <td align="center">{NAMA_KAT}</td>
+    <td align="center">{NAMA_PARAM}</td>
+    <td align="center">{NORMAL}</td>
+    <td align="center">{RESULT}</td>
+    <!-- <td align="center">{SUMMARY}</td> -->
+    <!-- 		<td align="center">{CAT_RESULT}</td> -->
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr bgcolor="#EEEEEE" align="center" > 
+    <td align="center">{VNO}</td>
+    <td align="center">{VNAMA_KAT}</td>
+    <td align="center">{VNAMA_PARAM}</td>
+    <td align="center">{VNORMAL}</td>
+    <td align="center">{VRESULT}</td>
+    <!-- <td align="center">{VSUMMARY}</td> -->
+    <!-- <td align="center">{VCAT_RESULT}</td> -->
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+</table>
+<br>
+<br>
+	
+	<!-- <input type="button"  name="print" value="{PRINT}" onClick="print(document);return true;">&nbsp;&nbsp; -->
+	<input name="close" type="button" id="cancel" value="{CLOSE}"  onClick="window.history.go(-1);">
+	</form>
+	<BR>
+<!-- end laboratory_list_order_detail_inap.html -->

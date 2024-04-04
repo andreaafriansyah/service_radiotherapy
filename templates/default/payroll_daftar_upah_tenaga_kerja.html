@@ -1,0 +1,60 @@
+<!-- B: payroll_daftar_upah_tenaga_kerja.html -->
+<div class="print_function">
+    <input type="button" name="Button" value="Close" onClick="window.close()">
+    <input name="button" type="button" onclick="window.print()" value = "Print">
+</div>
+
+<div class="print">
+<h1>{TITLE} <span>Periode : {VBLN} {VTHN}</span></h1>
+
+<table class="cleared" width="100%" >
+	<tr>
+  	<td width="15%">Kantor Cabang</td>
+    <td>: K01 - Jakarta Utara</td>
+  </tr>
+  <tr>
+  	<td>NPP - Unit Kerja</td>
+    <td>: KK .............................. - 000</td>
+  </tr>
+  <tr>
+  	<td>Nama Perusahaan</td>
+    <td>: RS. Graha Kedoya</td>
+  </tr>
+</table>
+
+<table width="100%">
+	<tr>
+  	<th>No</th>
+    <th>NIK</th>
+    <th>KPJ</th>
+    <th>Nama</th>
+    <th>Upah TK</th>
+    <th>JHT</th>
+    <th>JKM</th>
+    <th>JKK</th>
+    <th>Iuran</th>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+  	<td>{VNO}</td>
+    <td>{VNIK}</td>
+    <td>{VKPJ}</td>
+    <td>{VNAMA}</td>
+    <td align="right">{VUPAH}</td>
+    <td align="right">{VJHT}</td>
+    <td align="right">{VJKM}</td>
+    <td align="right">{VJKK}</td>
+    <td align="right">{VIURAN}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  <tr>
+  	<td colspan="4" class="label">Total</td>
+    <td align="right" class="label">{VTOT_UPAH}</td>
+    <td align="right" class="label">{VTOT_JHT}</td>
+    <td align="right" class="label">{VTOT_JKM}</td>
+    <td align="right" class="label">{VTOT_JKK}</td>
+    <td align="right" class="label">{VTOT_IURAN}</td>
+  </tr>
+</table>
+</div>
+<!-- E: payroll_daftar_upah_tenaga_kerja.html -->

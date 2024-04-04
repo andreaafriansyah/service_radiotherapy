@@ -1,0 +1,95 @@
+<!-- start report_pemakaian_obat_ruanganrekap.html -->
+<script type="text/javascript">
+function printPage() 
+{ 	
+	document.getElementById('divButtons').style.display='none'; 
+	window.print();
+    document.getElementById('divButtons').style.display='';
+	return false;
+} 
+
+function printPage() 
+{ 	
+	document.getElementById('divButtons').style.display='none'; 
+	window.print();
+    document.getElementById('divButtons').style.display='';
+	return false;
+} 
+
+</script>
+
+
+<div class="print">
+<div class="print_function" id="divButtons">
+<!-- BEGIN DYNAMIC BLOCK: xls -->
+    <form method="get">        
+        <input type="hidden" name="mod" value="farmasi_report_stat" />
+        <input type="hidden" name="cmd" value="print_pemakaian_obat_ruanganrekap" />
+        <input type="hidden" name="tgl1" value="{VTGL1}" />
+        <input type="hidden" name="tgl2" value="{VTGL2}" />
+        <input type="hidden" name="jenis_laporan" value="{VJENIS_LAP}" />
+        <input type="hidden" name="kodeGk" value="{VKODEGK}" />
+        <input type="hidden" name="asal_pasien" value="{VASAL_PASIEN}" />
+        <input type="hidden" name="item" value="{VITEM}" />
+        <input type="hidden" name="pasien" value="{VPASIEN}" />
+        <input type="hidden" name="no_rm" value="{VNO_RM}" />
+        <input type="hidden" name="kode_bentuk" value="{VKODEBENTUK}" />
+        <input type="hidden" name="kodeGol" value="{VKODE_GOL}" />
+        <input type="hidden" name="xls" value="yes" />
+        <input type="button" value="Print" onclick="printPage();" />
+        <input type="submit" value="XLS" />
+        <input type="button" value="Close" onclick="JavaScript:window.close();" />
+    </form>
+<!-- END DYNAMIC BLOCK: xls -->
+</div>
+<h1>
+    Laporan Pemakaian Obat Gudang {TITLE} <br />
+    
+    <span>Periode Tanggal : {VTGL1} s/d {VTGL2}</span>
+</h1>
+
+<table width="100%">
+    <thead>
+    <tr>
+        <th width="6%" >No</th>
+        <th width="48%" >Nama Item</th>
+        <th width="28%"  style="vertical-align: middle;">Satuan</th>
+        <th width="18%"  style="vertical-align: middle;">Qty</th>
+        
+    </tr>
+    
+    </thead>
+    <tbody>
+    <!-- BEGIN DYNAMIC BLOCK: list -->
+    <tr>
+        <td align="center">{VNO}</td>
+        <td><NOBR>{VNAMA_ITEM}</td>
+        <td>{VSATUAN}</td>
+        <td>{VTOT}</td>
+       
+       
+       
+    </tr>
+    <!-- END DYNAMIC BLOCK: list -->
+   
+    </tbody>
+</table>
+
+<table width="100%" class="cleared">
+  <tr>
+		<td width="40%"></td>
+		<td width="30%" align="center" style="vertical-align: bottom;">
+             {KOTA}, {TANGGAL_LENGKAP}
+             <br /><br />
+             PENANGGUNG JAWAB
+             <br />
+             {JABATAN}
+             <br /><br /><br /><br /><br /><br /><br />
+            <u> {NAME} </u>
+            <br />
+            {NIP}
+        </td>
+    </tr>
+</table>
+</div>
+<!-- end report_pemakaian_obat_ruanganrekap.html-->

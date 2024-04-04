@@ -1,0 +1,100 @@
+<!-- START: rujukan.html -->
+
+<div class="general-container">
+    <form action="index.php?mod=vclaim_rujukan&cmd=rujukan&{SID}" method="post" name="form" class="forms">
+        <header>Rujukan</header>
+
+        <div class="form-bg padding-10">
+            <fieldset class="thd">
+                <div>
+                    <label class="float-fix">{{Periode}}</label>
+                    <input class="float" style="width: 32%; text-align: center;" type="text" name="tgl1" id="tgl1" value="{tgl1}" readonly="" />
+                    <span class="float append fas fa-calendar-alt" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+                    <span class="float" style="margin: 0 5px;">S/D</span>
+                    <input class="float" style="width: 32%; text-align: center;" type="text" name="tgl2" id="tgl2" value="{tgl2}" readonly="" />
+                    <span class="float append fas fa-calendar-alt" onclick="return showCalendar('tgl2', 'dd-mm-y')"></span>
+                </div>
+            </fieldset>
+
+            <fieldset class="fot">
+                <div>
+                    <label class="float-fix">{{Tipe Reg}}</label>
+                    <select name="tipe" id="tipe">
+                        <option value=""></option>
+                        <option value="t" {CHTRI}>{{Rawat Inap}}</option>
+                        <option value="f" {CHTRJ}>{{Rawat Jalan}}</option>
+                    </select>
+                </div>
+            </fieldset>
+
+            <fieldset class="fot">
+                <div>
+                    <label class="float-fix">{{Status di Rujuk}}</label>
+                    <select name="strujuk" id="strujuk">
+                        <option value=""></option>
+                        <option value="t" {CHS}>Sudah di Buat</option>
+                        <option value="f" {CHB}>Belum di Buat</option>
+                    </select>
+                </div>
+            </fieldset>
+
+            <fieldset class="fth">
+                <div>
+                  <label class="float-fix">{{No. SEP}}</label>
+                  <input class="float" type="text" name="sep" id="sep" value="{SEP}" />
+                </div>
+            </fieldset>
+        </div>
+
+        <footer>
+            <input class="btn btn-primary" type="submit" name="login_button" value="{{Cari}}" onclick="document.form.login_button.disabled = true;document.form.login_button.bgcolor = '#ABB4CC';document.form.login_button.value = 'PLEASE WAIT ....';document.form.submit();" />
+            <input class="btn btn-default" type="button" name="btn_rjk_khusus" value="{{Daftar Rujukan Khusus}}" onclick="window.location.replace('?mod=vclaim_rujukan&cmd=rujukan_khusus_list&{SID}');" />
+            <input type="button" name="btn_list_sarana" id="btn_list_sarana" value="List Sarana" onClick="list_sarana();" class="btn btn-default" />
+            <input type="button" name="btn_list_spesialistik" id="btn_list_spesialistik" value="List Spesialistik" onClick="list_spesialistik();" class="btn btn-default" />
+        </footer>
+    </form>
+
+    <table width="100%" class="typ1 strp">
+        <thead>
+            <tr>
+                <th>No</th>
+                <th>{{No Rujukan}}</th>
+                <th>{{Nama Pasien}}</th>
+                <th>{{No Kartu BPJS}}</th>
+                <th>{{No SEP}}</th>
+                <th>{{Tanggal Masuk}}</th>
+                <th>{{Tanggal Keluar}}</th>
+                <th "width=10%">{{Fungsi}}</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr>
+                <td>{VNO}</td>
+                <td>{NORUJUKAN}</td>
+                <td>{VNAMA}</td>
+                <td>{VNOKA}</td>
+                <td>{VSEP}</td>
+                <td>{TGLMASUK}</td>
+                <td>{TGLKELUAR}</td>
+                <td align="center">
+                    <img src="bpjs/fill_sep.png" onclick="popFullScreen2('index.php?mod=vclaim_rujukan_nh&cmd=form_rujukan&regpid={REGPID}&{SID}');return false;" title="Klaim Baru" alt="Klaim Baru" height="17px" style="cursor: pointer;" />&nbsp;
+                    <img src="images/documents.gif" onclick="popFullScreen2('index.php?mod=vclaim_rujukan_nh&cmd=form_rujukan_khusus&regpid={REGPID}&{SID}');return false;" title="Rujukan Khusus" alt="Rujukan Khusus" height="17px" style="cursor:pointer; " />
+                    <img src="images/icon/print.gif" onclick="popFullScreen2('print.php?mod=print_sep&cmd=print_rujukan&rujid={RUJID}');return false;" title="Klaim Baru" alt="Klaim Baru" height="17px" style="cursor: pointer; display: {DSP}" />
+                    <img src="images/icon/cancel_admission.gif" onclick="popFullScreen2('print.php?mod=vclaim_rujukan_nh&cmd=hapus_rujukan&rujid={RUJID}&no_rujukan={NORUJUKAN}');return false;" title="Hapus Rujukan" alt="Hapus Rujukan" height="17px" style="cursor: pointer; display: {DSP}" />
+                </td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+    </table>
+</div>
+<script type="text/javascript">
+  function list_sarana() {
+    NewWindow("?mod=vclaim_nm&cmd=list_sarana&{SID}", "list sarana", 800, 800, 'yes');
+  }
+
+  function list_spesialistik() {
+    NewWindow("?mod=vclaim_nm&cmd=list_spesialistik&{SID}", "list spesialistik", 800, 800, 'yes');
+  }
+</script>
+<!-- END: rujukan.html -->

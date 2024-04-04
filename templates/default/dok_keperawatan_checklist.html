@@ -1,0 +1,182 @@
+<!--start dok_keperawatan_checklist.html-->
+<script type="text/javascript">
+
+function cek_enable(me, obj)
+{
+
+	if (me.checked)
+	{
+		eval('frm.' + obj + '.disabled=false' );	
+	}
+	else
+	{
+		eval('frm.' + obj + '.disabled=true' );	
+	}
+}
+
+
+</script>
+<!--h1>{Check_List}</h1-->
+<form name="frm" method="post" action="?mod=check_list&cmd=add_datadasar&{MYSID}">
+<input name="mrn" type="hidden" id="mrn" value="{vmrn}">
+<input name="regpid" type="hidden" id="regpid" value="{vregpid}">
+<input name="mode" type="hidden" id="mode" value="{vmode}">
+<input name="oclid" type="hidden" id="oclid" value="{voclid}">
+<table width="100%">
+   <tr>
+      <th width="3%"align="center" >No</th>
+      <th width="50%" align="center">Komponen</th>
+      <th width="5%" align="center">Ya</th>
+      <th width="5%" align="center" >Tidak</th>
+      <th width="37%" align="center" >Note</th>
+    <tr> 
+      <td valign="top">1.</td>
+      <td>Pasien diantar ke ruang perawatan dengan menggunakan alat transportasi sesuai dengan kondisi pasien<br />			</td>
+<td>
+				<input name="check1" type="radio" value="true" {check1_y}  {check_mode} {VDISABLE}/>
+				</td>
+      <td>
+				<input name="check1" type="radio" value="false" {check1_t}  {check_mode} {VDISABLE}/>
+				</td>
+      <td> <textarea id="note1" name="note1" cols="70" {VDISABLE}>{vnote1}</textarea></td>
+    </tr>
+    <tr>
+      <td valign="top">2.</td>
+      <td>Pasien dibawa	ke	ruang	yang telah ditentukan</td>
+<td>				
+				<input name="check2" type="radio" value="true" {check2_y}  {check_mode} {VDISABLE} />				<br />			</td>
+      <td>
+				<input name="check2" type="radio" value="false" {check2_t}  {check_mode} {VDISABLE}   />
+		    <br />			</td>
+       <td><textarea id="note2" name="note2" cols="70" {VDISABLE}>{vnote2}</textarea></td>
+    </tr>
+     <tr>
+      <td valign="top">3.</td> 
+      <td>Perawat menerima pasien, memperkenalkan kepada pasien yang bersangkutan dan juga memperkenalkan kepada pasien lain yang berada diruangan tersebut, jika ada pasien lain</td>
+      <td>				
+				<input name="check3" type="radio" value="true" {check3_y}  {check_mode} {VDISABLE} />				<br />			</td>
+      <td>
+				<input name="check3" type="radio" value="false" {check3_t}  {check_mode}  {VDISABLE} />
+		    <br />			</td>
+       <td><textarea id="note3" name="note3" cols="70" {VDISABLE} rows="4" >{vnote3}</textarea></td>
+    </tr>
+      <tr>
+      <td valign="top">4.</td>
+      <td>Letakan barang-barang milik pasien ke tempatnya</td>
+      <td>				
+				<input name="check4" type="radio" value="true" {check4_y}  {check_mode} {VDISABLE} />				<br />			</td>
+      <td>
+				<input name="check4" type="radio" value="1" {check4_t}  {check_mode} {VDISABLE} 
+					/>
+		    <br />			</td>
+       <td><textarea id="note4" name="note4" cols="70" {VDISABLE} >{vnote4}</textarea></td>
+    </tr>
+      <tr>
+      <td valign="top">5.</td>
+      <td>Mengingatkan barang-barang berharga milik pasien bahwa RS tidak bertanggung jawab atas kehilangan dan kerusakan barang-barang tersebut</td>
+      <td>				
+				<input name="check5" type="radio" value="true" {check5_y}  {check_mode} {VDISABLE} />				<br />			</td>
+      <td>
+				<input name="check5" type="radio" value="false" {check5_t}  {check_mode} {VDISABLE}  
+					/>
+		    <br />			</td>
+       <td><textarea id="note5" name="note5" cols="70" {VDISABLE} >{vnote5}</textarea></td>
+    </tr>
+      <tr>
+      <td height="85" valign="top">6.</td>
+      <td> <p>Orientasi lingkungan RS mengenai : 
+      <br/>
+        <br/>&nbsp;Fasilitas RS
+        <br/>&nbsp;Denah RS
+        <br/>&nbsp;Tangga Darurat
+        <br/>&nbsp;Nurse Call System
+        <br/>&nbsp;Alat Kesehatan
+        <br/>&nbsp;Jam Kunjungan Keluarga
+        <br/>&nbsp;Cara mengatur tempat tidur, lampu-lampu,&nbsp;air &nbsp;panas
+        <br/>&nbsp;Penggunaan telepon/TV
+        <br/>&nbsp;Makan / Minum</p></td>
+<td>				
+				<input name="check6" type="radio" value="true" {check6_y}  {check_mode} {VDISABLE} />				<br />			</td>
+      <td>
+				<input name="check6" type="radio" value="false" {check6_t}  {check_mode} {VDISABLE}  
+					/>
+		    <br />			</td>
+       <td><textarea id="note6" name="note6" cols="70" {VDISABLE} rows="6" >{vnote6}</textarea></td>
+    </tr>
+      <tr>
+      <td valign="top">7.</td>
+      <td><p>Pemeriksaan fisik :</p>
+        <p>&nbsp;T/S/N dan Pernapasan</p>
+        <p>&nbsp;Timbang berat badan</p>
+        <p>&nbsp;Tanda-tanda vital lainnya</p></td>
+      <td>				
+				<input name="check7" type="radio" value="true" {check7_y}  {check_mode} {VDISABLE} />				<br />			</td>
+      <td>
+				<input name="check7" type="radio" value="false" {check7_t}  {check_mode} {VDISABLE} 
+					/>
+		    <br />			</td>
+       <td><textarea id="note7" name="note7" cols="70" {VDISABLE} rows="7">{vnote7}</textarea></td>
+    </tr>
+	    <tr>
+      <td valign="top">8.</td>
+      <td><p>Melengkapi status pasien :</p>
+        <p>&nbsp;Formulir pengkajian pasien :
+            	 <br/>
+            &nbsp;&nbsp;- Form Grafik
+            <br/>
+            &nbsp;&nbsp;- Catatan Perawat	
+            <br/>
+            &nbsp;&nbsp;- Catatan Dokter
+            <br/>
+            &nbsp;&nbsp;- Form Obstetri
+            <br/>
+            &nbsp;&nbsp;- Form Obat	
+             <br/>
+            &nbsp;&nbsp;- Form Tindakan (Inform Consent)        </p>
+        <p>&nbsp;Surat masuk rawat</p>
+        <p>&nbsp;Formulir pemeriksaan penunjang
+          <br/>
+            &nbsp;&nbsp;- Laboratorium	
+              <br/>
+            &nbsp;&nbsp;- Radiologi	
+              <br/>
+            &nbsp;&nbsp;- USG	
+              <br/>
+            &nbsp;&nbsp;- CT Scaning	
+              <br/>
+            &nbsp;&nbsp;- Hasil EKG	</p></td>
+      <td>				
+				<input name="check8" type="radio" value="true" {check8_y}  {check_mode} {VDISABLE} />				<br />			</td>
+      <td>
+				<input name="check8" type="radio" value="false" {check8_t}  {check_mode} {VDISABLE} 
+					/>
+			  <br />			</td>
+       <td><textarea id="note8" name="note8" cols="70" {VDISABLE} rows="6">{vnote8}</textarea></td>
+    </tr>
+     <tr>
+       <td valign="top" >9.</td>
+       <td > Is Finish</td>
+       <td colspan="3">&nbsp;<input name="is_finish"  type="radio" value="true" {is_finishyes} {VDISABLE}  {check_mode}/> 
+         Yes&nbsp;
+         <input name="is_finish" type="radio" value="false" {is_finishno} {VDISABLE}  {check_mode}/> 
+         No </td>
+    </tr> 
+         <tr>
+       <td valign="top" >10.</td>
+       <td > Shift</td>
+       <td colspan="3">
+        <select id="shift" name="shift" {VDISABLE}>
+        	<option value="0" {sl_shift0}>Pilih</option>
+            <option value="1" {sl_shift1}>Pagi</option>
+            <option value="2" {sl_shift2}>Siang</option>
+            <option value="3" {sl_shift3}>Sore</option>
+        </select>
+        
+       </td>
+    </tr> 
+</table>
+<input type="submit" name="submit"  value="{v_button}">
+<input name="batal" type="button" id="batal" value="{CANCEL}"  onClick="window.close();">
+<input type="button" name="print" value="{print}" onclick="popFullScreen('?mod=print_check_list&cmd=data_dasar&is_print=t&regpid={REGPID}&pid={PID}&{SID}','data_dasar');return false;" />
+</form>
+<!--end dok_keperawatan_checklist.html-->

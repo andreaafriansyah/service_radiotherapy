@@ -1,0 +1,52 @@
+<!-- start monthly_report_concern.html-->
+<table width="100%"  align="center"  >
+    <tr> 
+      <td width="65%" align="center">{RS NAME}<br />
+        {RS ADDRESS}, {RS CITY}<br />
+        {RS PHONE}<br />
+        <br />
+        {TITLE}</td>
+    </tr>
+</table>
+<br/>
+<table width="100%" >
+<thead>
+ <tr>
+    <th width="3%">NO</th>
+    <th width="4%">{DAY/DATE}</th>
+    <th width="4%">{MRN}</th>
+    <th width="10%">{NAME}</th>
+    <th width="7%">{VISIT}</th>
+    <th width="7%">{DOCTOR}</th>
+    <th width="7%">{TYPE}</th>
+	<th width="7%">{CATAGORY}</th>
+	<th width="10%">{FURTHER_FOLLOW_UP}</th>
+    <th width="10%">{SUGGESTION}</th>
+    <th width="10%">{DETAILS_DESCRIPTION}</th>
+    <th width="10%">{ACTION_TAKEN}</th>
+    <th width="6%">{STATUS}</th>
+    <th width="4%">{INTEREST}</th>
+  </tr>
+</thead>
+<tbody>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+    <td >{VNO}</td>
+     <td >{VDAYDATE}</td>
+    <td >{VMRN}</td>
+    <td>{VNAMA}</td>
+    <td >{VVISIT}</td>
+    <td >{VDOCTOR}</td>
+	<td >{VTYPE}</td>
+    <td>{VCATAGORY}</td>
+    <td align="left">{VFFOLLOWUP}</td>
+    <td align="left">{VSUGGESTION}</td>
+    <td align="left">{VDETAILS_DESC}</td>
+    <td align="left">{VACTION_TAKEN}</td>
+    <td align="left">{VSTATUS}</td>
+    <td >{VINTEREST}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+</tbody>
+</table>
+<!-- end monthly_report_concern.html -->

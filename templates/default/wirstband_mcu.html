@@ -1,0 +1,117 @@
+<!-- start wirstband_rm_cover -->
+<style media="print">
+    @page {
+        margin: 0;
+        padding: 0;
+    }
+    body {
+        margin-left: -.4cm !important;
+        margin-top: -1.35cm !important;
+    }
+		#label-wrap .patient-label div.name.cover {
+		  font-size: .9rem;
+		}
+
+		#label-wrap .patient-label div {
+  font-size: .6rem;
+  text-align: center;
+  text-shadow: none;
+  line-height: 1rem;
+}
+
+		#label-wrap .patient-label.cover div.barcode {
+  margin-top: 0px;
+  margin-left: 35%;
+}
+
+		#label-wrap .patient-label.cover div {
+  text-align: left !important;
+  line-height: 1.1rem;
+}
+</style>
+<style>
+#label-wrap .patient-label div.name.cover {
+      font-size: .7rem;
+    }
+
+	#label-wrap .patient-label div {
+  font-size: .6rem;
+  text-align: center;
+  text-shadow: none;
+  line-height: 1rem;
+}
+
+	#label-wrap .patient-label.cover div.barcode {
+  margin-top: 0px;
+  margin-left: 35%;
+}
+
+	#label-wrap .patient-label div.name.cover {
+      font-size: 1rem;
+    }
+
+	#label-wrap .patient-label.cover div {
+  text-align: left !important;
+  line-height: .8rem;
+}
+
+#label-wrap .patient-label div.name.cover {
+  font-size: .7rem;
+}
+
+#label-wrap .patient-label div.def span {
+  display: inline-block;
+  width: 25%;
+}
+
+#label-wrap .patient-label.cover div.barcode {
+  margin-top: 0px;
+  margin-left: 15%;
+	width: 170px !important;
+}
+</style>
+<script type="text/javascript" src="assets/scripts/jquery-barcode.js"></script>
+
+<script type="text/javascript">
+$(document).ready(function(){
+
+
+     $(".barcode").barcode(
+        "{VNO_RM}", // Value barcode (dependent on the type of barcode)
+        "code128" // type (string)
+    );     
+
+});
+</script>
+
+
+<div id="functions">
+    <ul>
+        <li><a href="#" onClick="window.print();">Print</a></li>
+        <li><a href="#" onClick="window.close();">{Tutup}</a></li>
+        <li><a href="#" onClick="window.location.reload();">Refresh</a></li>
+    </ul>
+</div>
+
+<div id='previews'>
+        
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <div id="label-wrap">
+        <div class="patient-label cover">
+            <div class="name cover">{NAMA_LENGKAP} ({JKELAMIN})</div>
+						<div class="name cover">{VNO_RM}</div>
+            <!--<div class="def right">({JKELAMIN})</div>-->
+						<!--div class="def" style="font-size: .5rem;"><span>NO RM </span>: <b>{VNO_RM}</b></div-->
+            <div class="def" style="font-size: .5rem;"><span>TANGGAL LAHIR </span>: {TGL_LAHIR_LENGKAP}</div>
+						<div class="def" style="font-size: .5rem;"><span>TANGGAL PERIKSA </span>: {TGL}</div>
+            <!--<div class="def">{VALAMAT}</div>-->
+            <!--<div class="def"><span>Telp / Hp </span>: {VNOTELP_RUMAH}/{VNOTELP}</div>-->
+            <div class="def" style="font-size: .5rem;"><span>{{PAKET}} </span>: {paket_name}</div>
+            <!--div class="barcode"></div-->
+            
+        </div>
+    </div>
+    <!-- END DYNAMIC BLOCK: row -->
+
+</div>
+<!-- end wirstband_rm_cover -->

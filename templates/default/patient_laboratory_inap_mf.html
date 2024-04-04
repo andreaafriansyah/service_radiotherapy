@@ -1,0 +1,72 @@
+<!-- start patient_laboratory_inap.html -->
+<script language="JavaScript">
+function mindate(objek){
+	var value  = $(objek).val();
+	var regpid = $("#regpid").val();
+	$.ajax({
+        url: "index.php?mod=cek_regdate",
+        type: "POST",
+        data: {
+        regpid: regpid, 
+        tgl1: value,
+        },
+        success: function(hasil){
+            if(hasil=="minus"){
+                alert('Tidak Diperbolehkan Memilih Tanggal Sebelum Tanggal Registrasi');
+                $("#mydate").val('{VTANGGAL}');
+            }
+        }
+    });
+}
+</script>
+
+<body {DISABLE}>
+<form action="?mod={HREF}&pid={PID}&regpid={REGPID}&{SID}" method="post" name="lab">
+  <input type="hidden" value="{diagnosa_s}" name="diagnosa_s" />
+  <input type="hidden" value="{diagnosa_o}" name="diagnosa_o" />
+  <input type="hidden" value="{diagnosa_a}" name="diagnosa_a"  />
+  <input type="hidden" value="{diagnosa_p}" name="diagnosa_p"  />
+  <input type="hidden" value="{height_2}" name="height_2"  />
+  <input type="hidden" value="{weight}" name="weight"  />
+  <input type="hidden" value="{bmi}" name="bmi"  />
+  <input type="hidden" value="{bp}" name="bp"  />
+  <input type="hidden" value="{pr}" name="pr"  />
+  <input type="hidden" value="{c_vr}" name="c_vr" />
+  <input type="hidden" value="{textarea_2}" name="textarea_2"  />
+  <input type="hidden" value="{temp_now}" name="temp_soap_inap" />
+   <div class="tableTitle" style="margin: 0;">LABORATORIUM ORDER</div>
+  <table width="100%"  align="center" style="display:{VDISPLAY}">
+   <tr>
+   	 <td class="Label" width="15%">{class}</td>
+     <td width="35%">{vclass}</td>
+     <td class="Label" width="15%">{tanggal}</td>
+     <td width="35%"><input type="text" id="mydate" name="mydate" value="{VTANGGAL}" maxlength="10" size="10" onChange="mindate(this);">
+     				 <img width="16"  onclick="return showCalendar('mydate', 'dd-mm-y')" src="images/date_picker.gif"/> 
+                     {jam} : {VHH}:{VII}</td>
+   </tr>
+    <tr>
+      <td colspan="4" class="label">{Diagnosis_Klinik}</td>
+    </tr>
+    <tr> 
+      <td colspan="4"><textarea name="diag_klinik" cols="70" rows="4"  id="diag_klinik" style="width:100%"></textarea></td>
+    </tr>
+    <tr>
+      <td colspan="4"><font color=red size=2>{Tipe_Permintaan_Test_Laboratorium}&nbsp;&nbsp;
+        <input type="checkbox" name="cito">
+      CITO</font></td>
+    </tr>
+   </table>
+   
+  <table width="100%">   
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr > 
+    <td colspan="2">
+       {LIST_PARAM}<br>
+      {LIST_PARAM2}
+    </td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+  </table> 
+  <span style="display:block; clear: both;"><input type="submit" name="submitBtn" value="{PESAN}" style="display:{VDISPLAY}"></span>
+</form>			
+<!-- end patient_laboratory_inap.html -->

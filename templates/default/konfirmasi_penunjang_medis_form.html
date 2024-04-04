@@ -1,0 +1,186 @@
+<!--START: konfirmasi_penunjang_medis_form.html -->
+
+<script type="text/javascript">
+	
+	function update_total()
+	{
+		var totharga = 0;
+
+		$('input[class="harga"]').each(function (id) {
+			var harga = restoreMoneyValueFloatFromStr(this.value);
+			totharga  += parseFloat(harga);
+		});	
+
+		$('input[name="totharga"]').val(float2FormatMoney(totharga));
+
+		var totdijamin = 0;
+
+		$('input[class="dijamin"]').each(function (id) {
+			var dijamin = restoreMoneyValueFloatFromStr(this.value);
+			totdijamin  += parseFloat(dijamin);
+		});	
+
+		$('input[name="totdijamin"]').val(float2FormatMoney(totdijamin));
+
+		var totwajib = 0;
+
+		$('input[class="wajib"]').each(function (id) {
+			var wajib = restoreMoneyValueFloatFromStr(this.value);
+			totwajib  += parseFloat(wajib);
+		});	
+
+		$('input[name="totwajib"]').val(float2FormatMoney(totwajib));
+	}
+
+	function ckeck_item(mycheck, myidx)
+	{
+		var harga = $('input[name="harga_ori['+myidx+']"]').val();
+		var chkhapus = $('input[name="chkhapus['+myidx+']"]').prop('checked');
+
+		if(chkhapus==false)
+		{
+			if(mycheck==true)
+			{
+				$('input[name="dijamin['+myidx+']"]').val(harga);
+				$('input[name="wajib['+myidx+']"]').val(0);
+			}
+			else
+			{
+				$('input[name="dijamin['+myidx+']"]').val(0);
+				$('input[name="wajib['+myidx+']"]').val(harga);
+			}
+
+			update_total();
+		}
+	}
+
+	function ckeck_delete(mycheck, myidx)
+	{
+		var harga_ori = $('input[name="harga_ori['+myidx+']"]').val();
+
+		if(mycheck==true)
+		{
+			$("#row_"+myidx).attr('class', 'bg-color-redLight');
+
+			$('input[name="harga['+myidx+']"]').val(0);
+			$('input[name="dijamin['+myidx+']"]').val(0);
+			$('input[name="wajib['+myidx+']"]').val(0);
+		}
+		else
+		{
+			$("#row_"+myidx).attr('class', '');
+
+			var chkjamin = $('input[name="chkdijamin['+myidx+']"]').prop('checked');
+
+			if(chkjamin==true)
+			{
+				$('input[name="harga['+myidx+']"]').val(harga_ori);
+				$('input[name="dijamin['+myidx+']"]').val(harga_ori);
+				$('input[name="wajib['+myidx+']"]').val(0);
+			}
+			else
+			{
+				$('input[name="harga['+myidx+']"]').val(harga_ori);
+				$('input[name="dijamin['+myidx+']"]').val(0);
+				$('input[name="wajib['+myidx+']"]').val(harga_ori);				
+			}
+		}
+
+		update_total();
+	}
+
+</script>
+
+<div class='general-container'>
+	<form name="frm_search" method="POST" action="?mod=kasir_nh&cmd=konfirmasi_penunjang_medis_act&regpid={REGPID}&{SID}" class="forms">
+		<header>{{Form Konfirmasi Penunjang Medis}}</header>
+			
+		<table width="100%" class="typ1 strp">
+			<tr>
+				<td width="15%" class="label">{{Tgl Reg}}</td>
+				<td width="35%">{VTGLREG}</td>
+				<td width="15%" class="label">{{No RM}}</td>
+				<td>{VNORM}</td>
+			</tr>
+			<tr>
+				<td class="label">{{No Reg}}</td>
+				<td>{VNOREG}</td>
+				<td class="label">{{Nama Pasien}}</td>
+				<td>{VNAMAPASIEN}</td>
+			</tr>
+			<tr>
+				<td class="label">{{Kunjungan}}</td>
+				<td>{VKUNJUNGAN}</td>
+				<td class="label">{{Penjamin}}</td>
+				<td>{VPENJAMIN}</td>
+			</tr>
+			<tr>
+				<td class="label">{{Tgl Order}}</td>
+				<td>{VTGL1} s/d {VTGL2}</td>
+				<td class="label">{{Jaminan}}</td>
+				<td>{VJAMINAN}</td>
+			</tr>
+		</table>
+
+		<table width="100%" class="typ1 strp">
+		  <thead align="center">
+		  	<tr> 
+			    <th width="1%">{{No}}</th>
+			    <th>{{Dijamin}}</th>
+				<th>{{Penunjang}}</th>
+				<th>{{Tgl Order}}</th>
+				<th>{{Tindakan}}</th>
+				<th>{{Clinical Notes}}</th>
+				<th width="100">{{Harga}}</th>
+				<th width="100">{{Dijamin}}</th>
+				<th width="100">{{Wajib Bayar}}</td>
+				<th>{{Hapus}}</td>
+		    </tr>
+		  </thead>
+		  <tbody>
+				<!-- BEGIN DYNAMIC BLOCK: row -->
+				<tr id="row_{VNO}" class="{CLSROW}"> 
+					<td align="right">{VNO}
+										<input type="hidden" name="did[{VNO}]" id="did[{VNO}]" value="{VDID}" >
+										<input type="hidden" name="base_id[{VNO}]" id="base_id[{VNO}]" value="{VBASEID}" >
+										<input type="hidden" name="bill_id[{VNO}]" id="bill_id[{VNO}]" value="{VBILLID}" >
+										<input type="hidden" name="bprid[{VNO}]" id="bprid[{VNO}]" value="{VBPRID}" >
+										<input type="hidden" name="order_id[{VNO}]" id="order_id[{VNO}]" value="{VORDERID}" >
+					</td>
+					<td align='center'><input type="checkbox" name="chkdijamin[{VNO}]" id="chkdijamin[{VNO}]" value="t" {CHKDIJAMIN} {DISCHKDIJAMIN} onclick="ckeck_item(this.checked, {VNO})" ></td>
+					<td align="left">{VPENUNJANG}</td>
+					<td align="center">{VTGLORDER}</td>
+					<td align="left">{VTINDAKAN}</td>
+					<td>{VNOTES}</td>
+					<td align="right">
+						<input type="hidden" name="harga_ori[{VNO}]" id="harga_ori[{VNO}]" class="harga_ori" value="{VHARGA}">
+						<input type="text" name="harga[{VNO}]" id="harga[{VNO}]" class="harga" value="{VHARGA}" style="text-align:right;display:{VDISP}" readonly="readonly" ></td>
+					<td align="right"><input type="text" name="dijamin[{VNO}]" id="dijamin[{VNO}]" class="dijamin" value="{VDIJAMIN}" style="text-align:right;display:{VDISP}" readonly="readonly" ></td>
+					<td align='right'><input type="text" name="wajib[{VNO}]" id="wajib[{VNO}]" class="wajib" value="{VWAJIB}" style="text-align:right;display:{VDISP}" readonly="readonly" ></td>
+					<td align='center'><input type="checkbox" name="chkhapus[{VNO}]" id="chkhapus[{VNO}]" value="t" style="text-align:right;display:{VDISP2}" onclick="ckeck_delete(this.checked, {VNO})"></td>
+				</tr>
+				<!-- END DYNAMIC BLOCK: row -->
+			</tbody>
+		  <tfoot>
+				<tr> 
+					<td align="right" colspan="6"> TOTAL </td>
+					<td align="right"><input type="text" name="totharga" id="totharga" value="0" style="text-align:right" readonly="readonly" ></td>
+					<td align="right"><input type="text" name="totdijamin" id="totdijamin" value="0" style="text-align:right" readonly="readonly" ></td>
+					<td align='right'><input type="text" name="totwajib" id="totwajib" value="0" style="text-align:right" readonly="readonly" ></td>
+					<td></td>
+				</tr>
+			</tfoot>
+		</table>
+
+		<footer>
+			<input class="btn btn-default" type="button" name="tutup" id="tutup" value="{{Batal}}" onclick="window.close();">
+			<input class="btn btn-primary" type="submit" name="simpan" id="simpan" value="{{Konfirmasi}}">
+		</footer>
+	</form>
+</div>
+
+<script>
+update_total();
+</script>
+
+<!-- end konfirmasi_penunjang_medis_form.html-->

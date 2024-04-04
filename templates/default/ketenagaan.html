@@ -1,0 +1,74 @@
+<!-- start ketenagaan-->
+<script>
+function hitung(array)
+{
+	
+	document.getElementById('kekurangan_laki_laki['+array+']').value = parseInt(document.getElementById('kebutuhan_laki_laki['+array+']').value) - parseInt(document.getElementById('keadaan_laki_laki['+array+']').value);
+	document.getElementById('kekurangan_perempuan['+array+']').value = parseInt(document.getElementById('kebutuhan_perempuan['+array+']').value) - parseInt(document.getElementById('keadaan_perempuan['+array+']').value);
+}
+</script>
+
+<h1>RL 2 Ketenagaan</h1>
+<form name="search" method="POST" action="?mod=report_rl_list&cmd=ketenagaan" style="width:500px;" class="centered">
+  <table width="100%">
+    <tr>
+      <td class="label" width="40%">&nbsp;&nbsp;{TAHUN}</td>
+      <td >&nbsp;
+				{VCB_YEAR}
+      </td>
+    </tr>
+  </table>
+  <input type="submit" name="Submit"  value="{CARI}">
+  <span class="centered" style="width:500px;">
+  <input type="submit" name="Submit"  value="xls" />
+  </span>
+</form>
+<br>
+<div class="listing"> 
+<table width="100%" id="table_title">
+	<tr><td width="10%">{KODE_RS}</td>
+	<td>{VKODE_RS}<input type="hidden" id="ryear" name="ryear" value="{VTAHUN}" /></td>
+	</tr>
+	<tr><td width="10%">{NAMA_RS}</td><td>{VNAMA_RS}</td></tr>
+	<tr><td width="10%">{TAHUN}</td><td>{VTAHUN}</td></tr>
+</table>
+<table cellspacing="0" cellpadding="0" width="100%">
+<thead>
+  <tr>
+    <th width="6%" rowspan="2" >NO    KODE</th>
+    <th width="37%" rowspan="2" >KUALIFIKASI PENDIDIKAN</th>
+    <th colspan="2">KEADAAN</th>
+    <th colspan="2">KEBUTUHAN</th>
+    <th colspan="2">KEKURANGAN</th>
+  </tr>
+  <tr>
+    <th width="6%" >Laki-laki</th>
+    <th width="11%" >Perempuan</th>
+    <th width="9%" >Laki-laki</th>
+    <th width="11%" >Perempuan</th>
+    <th width="9%">Laki-laki</th>
+    <th width="11%" >Perempuan</th>
+  </tr>
+  </thead>
+  <tbody>
+  <tr align="center">
+    <td colspan="8"><strong>I. TENAGA KESEHATAN</strong></td>
+  </tr>
+    <tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  {DID}
+  {ISI}
+  <!-- END DYNAMIC BLOCK: row -->
+    </tr>
+  <tr>
+    <td colspan="8" align="center"><strong>II. TENAGA    NON KESEHATAN</strong></td>
+  <tr>
+  <!-- BEGIN DYNAMIC BLOCK: row2 -->
+  {DID2}
+  {ISI2}
+  <!-- END DYNAMIC BLOCK: row2 -->
+    </tr>
+ </tbody>
+</table>
+</div>
+<!-- end ketenagaan -->

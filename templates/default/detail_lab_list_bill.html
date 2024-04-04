@@ -1,0 +1,80 @@
+<!-- start laboratorium_list_order_edit.html -->
+<script language="JavaScript">
+function conf(f,bar,lcd)
+{
+	f.action = "?row=" + bar + "&mod=laboratorium_act_confirm&locid=" + lcd;
+	if(window.confirm('Confirm ?'))
+	{
+		f.submit1.disabled = false;	
+		f.submit();
+	}
+}
+function status()
+{
+	 if ((!addform.is_finished[0].checked) && (!addform.is_finished[1].checked))
+  	{
+    	msgFilterErr('Harap memilih status pemeriksaan.',addform.is_finished[0]);
+    	return false;
+  	}
+	return true;
+}
+</script>
+<form name="addform" id="frm" action="?mod=laboratorium_list_order_act&{SID}" method="post" onSubmit="return status();">
+  <table width="100%"   >
+    <tr> 
+      <td colspan="4">&nbsp;</td>
+    </tr>
+    <tr> 
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </table>
+  
+  <table width="100%">
+    <tr> 
+      <td width="100%" align="left"> <table width="100%"    >
+          <tr> 
+            <td width="50" align="center" bgcolor="#ADC2B3">No.</td>
+            <td width="285" align="center" bgcolor="#ADC2B3">Kategori</td>
+            <td width="482" align="center" bgcolor="#ADC2B3">Nama Test</td>
+            <td width="169" align="center" bgcolor="#ADC2B3">Harga</td>
+          </tr>
+          <!-- BEGIN DYNAMIC BLOCK: row -->
+          <tr onmouseout="this.style.backgroundColor='#F5F5F5'" onmouseover="this.style.backgroundColor='#E0E4E4'" style="BACKGROUND-COLOR:#F5F5F5"> 
+            <td align="center">{VNO}</td>
+            <td align="center">{VNAMA_KAT}</td>
+            <td align="center">{VNAMA_PARAM}<BR> <br> </td>
+            <td align="right">{VHRG_RUJ}</td>
+            <input type="hidden" name="lodid[]" value="{VLODID}">
+          </tr>
+          <!-- END DYNAMIC BLOCK: row -->
+          <tr> 
+            <td colspan='2' align="center" >&nbsp;</td>
+            <td align="right" >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Total 
+              Tagihan :</td>
+            <td align="right" >{VTOTAL}</td>
+          </tr>
+          <tr style="display : {DISP_CITO}"> 
+            <td colspan='2' align="center" >&nbsp;</td>
+            <td align="right" >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Total 
+              (Cito) : </td>
+            <td align="right" >{VTOTAL_CITO}</td>
+          </tr>
+          <tr style="display : {DISP_TAGPAS}"> 
+            <td colspan='2' align="center" >&nbsp;</td>
+            <td align="right" >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Tagihan 
+              Pasien :</td>
+            <td align="right" >{VTAGPAS}</td>
+          </tr>
+          <tr> 
+            <td colspan='5'  style="display : {VDISPLAY}">&nbsp;</td>
+          </tr>
+        </table></td>
+    </tr>
+  </table>
+<br>
+  &nbsp; 
+</form>
+<!-- end laboratorium_list_order_edit.html -->

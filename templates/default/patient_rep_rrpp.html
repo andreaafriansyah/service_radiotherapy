@@ -1,0 +1,161 @@
+<!-- start patient_rep_rrpp --> 
+<div class="print">
+<h1>
+    <div>
+        Medical Record Number
+        <span>{VNORM}</span>
+    </div>
+	{RINGKASAN_RIWAYAT_PASIEN_PULANG}
+	<span>( {RESUME_MEDIS} )</span>
+</h1>
+
+<table width="100%">
+    <tr>
+		<td>
+
+<table width="100%" class="bordered">
+  <tbody>
+    <tr>
+      <td class="label" colspan="4">{Nama Lengkap}</td>
+    </tr>
+    <tr>
+      <td class="name" colspan="4">{NAME_REAL}</td>
+    </tr>
+    <tr>
+      <td width="18%" class="label">{Umur}</td>
+      <td width="38%"> {UMUR}</td>
+      <td width="18%" class="label">{Ru/Lantai}</td>
+      <td width="27%"> {ROOM}</td>
+    </tr>
+    
+    <tr>
+      <td class="label">{Jenis Kelamin}</td>
+      <td>{VJK}</td>
+      <td class="label">{Tgl. Masuk}</td>
+      <td>{VTGLIN}</td>
+    </tr>
+    
+    
+    <tr>
+      <td class="label">{Alamat}</td>
+      <td>{ALM_PENGIRIM}</td>
+      <td class="label">{Tgl. Keluar}</td>
+      <td>{VTGLOUT}&nbsp;</td>
+    </tr>
+    <tr>
+      <td class="label">Penjamin</td>
+      <td>{VPENJAMIN}</td>
+      <td class="label">{Dokter Perawat}</td>
+      <td>{DOCTOR}&nbsp;</td>
+    </tr>
+  </tbody>
+</table>
+
+        </td>
+	</tr>
+    <tr>
+        <td>
+
+<table width="100%"  align="center">
+  <tr> 
+    <td valign="top" class="label">Anamnesa</td>
+    </tr>
+  <tr>
+    <td align="left" valign="top" >{ANAMNESA}</td>
+  </tr>
+  <tr>
+    <td valign="top" class="label">{Riwayat Penyakit}</td>
+  </tr>
+  <tr>
+    <td valign="top" >{RIWAYAT}</td>
+  </tr>
+  <tr> 
+  	<td align="left" valign="top" class="label">{Pemeriksaan_Fisik}</td>
+  </tr>
+  <tr>
+  	<td valign="top" >{KEADAAN}</td>
+  </tr>
+  <tr style="display:none"> 
+  	<td align="left" valign="top" class="label">{Pengobatan}</td>
+  </tr>
+  <tr style="display:none"> 
+  	<td valign="top" >{PENGOBATAN}</td>
+  </tr>
+	  <tr> 
+    <td valign="top" class="label">{Laboratorium}</td>
+    </tr>
+  <tr>
+    <td valign="top" >{LAB}</td>
+    </tr>
+  <tr> 
+    <td valign="top" class="label">{Radiologi}</td>
+    </tr>
+  <tr>
+    <td valign="top" >{RADIOLOGI}</td>
+    </tr>
+  
+  <tr> 
+    <td valign="top" class="label">Therapy</td>
+    </tr>
+  <tr>
+    <td valign="top" >{TERAPI}</td>
+    </tr>
+
+  <tr>
+    <td valign="top" class="label">Diagnosa Awal</td>
+  </tr>
+  <tr>
+    <td valign="top">{VDIAGAWAL}</td>
+  </tr>
+  <tr> 
+    <td valign="top" class="label">{Diagnosa_Akhir}</td>
+    </tr>
+  <tr>
+    <td valign="top" >{XDIAG}</td>
+    </tr>
+  <tr> 
+    <td valign="top" class="label">{Tindakan_Yang_Dilakukan}</td>
+    </tr>
+  <tr>
+    <td valign="top" >{TINDAKAN}</td>
+    </tr>
+  <tr> 
+    <td valign="top" class="label">{Pembedahan}</td>
+    </tr>
+  <tr>
+    <td valign="top" >{PEMBEDAHAN}</td>
+    </tr>
+  <tr> 
+    <td valign="top" class="label">{Konsultasi}</td>
+    </tr>
+  <tr>
+    <td valign="top" >{KONSULTASI}</td>
+    </tr>
+  <tr> 
+    <td valign="top" class="label">Follow Up</td>
+    </tr>
+  <tr>
+    <td valign="top" >{FOLLOWUP}</td>
+    </tr>
+    <tr> 
+    <td valign="top" class="label">Keadaan Pulang</td>
+    </tr>
+  <tr>
+    <td valign="top" >{KPLG}</td>
+    </tr>
+</table>
+
+        </td>
+    </tr>
+</table>
+<div style="vertical-align:bottom; text-align:right; height:80; width:90%">
+<span style="margin-right:60px">{VNOW}</span>
+</div>
+<div style="text-align:right; width:90%">(&nbsp;{DOCTOR}&nbsp;)</div>
+</div>
+<div class="print_function"> 
+<input type="button" value = "Print" onClick="window.print()" >
+        &nbsp;&nbsp;
+<input type="button" value = " Edit " onClick="window.location.replace('?mod=patient_ops_edit_r2pp&regpid={REGPID}&pid={PID}&rrppid={RRPPID}&page=pengkajian_dokter_resume');" >
+</div>
+<!-- end patient_rep_rrpp -->

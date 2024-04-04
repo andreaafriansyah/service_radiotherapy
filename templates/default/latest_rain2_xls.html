@@ -1,0 +1,72 @@
+<!-- start rekap_rain2_xls.html -->
+
+<h1>{DATA PASIEN RAWAT INAP}</h1><br>
+Periode : {tgl1} s/d {tgl2}<br>
+
+<table border="1">
+<thead>
+<tr> 
+  <th width="14" rowspan="2" align="center" >{No}</th>
+  <th width="74" rowspan="2" align="center" >{No RM}</th>
+  <th width="160" rowspan="2" align="center" >{Nama Pasien} </th>
+  <th width="92" rowspan="2" align="center" >{Jenis Kelamin}</th>
+  <th rowspan="2" align="center" >{Alamat}</th>
+  <th width="10" rowspan="2" align="center">No Handphone</th>
+  <th width="10" rowspan="2" align="center" >Agama</th>
+  <th width="92" rowspan="2" align="center" >{Penjamin}</th>
+  <th rowspan="2" align="center" >{Kelas-Ruang}</th>
+  <th width="80" rowspan="2" align="center" >{Tanggal Masuk}</th>
+  <th width="80" rowspan="2" align="center" >{Tanggal Keluar}</th>
+  <th colspan="2" align="center" >{Masuk Melalui} </th>
+  <th colspan="2" align="center" >{Kedatangan}</th>
+  <th width="139" rowspan="2" align="center" >Dokter UGD</th>
+  <th width="139" rowspan="2" align="center" >{Dokter Yg Merawat}</th>
+  <th colspan="2" align="center" {VDISP_CRM}>{Diagnosa}</th>
+  <th colspan="3" align="center" {VDISP_CRM}>{Price}</th>
+</tr>
+<tr> 
+  <th width="37" align="center"  >{IGD}</th>
+  <th width="41" align="center" >{Poli}</th>
+  <th width="41" align="center" >{Dtg}
+    <br>
+    {Sendiri} </th>
+  <th width="80" align="center" >{Rujukan}</th>
+  <th width="87" align="center" {VDISP_CRM}>{Awal}</th>
+  <th width="73" align="center" {VDISP_CRM}>{Akhir}</th>
+  <th width="98" align="center" {VDISP_CRM}>{Total}</th>
+  <th width="90" align="center" {VDISP_CRM}>{Uang Muka}</th>
+  <th width="95" align="center" {VDISP_CRM}>{Selisih}</th>
+</tr>
+</thead>
+<tbody>
+<!-- BEGIN DYNAMIC BLOCK: row -->
+<tr > 
+  <td height="18" align="right" >{VNO}</td>
+  <td align="center" >{VNORM}</td>
+  <td >{VNAMA}</td>
+  <td align="center" >{VJK}</td>
+  <td >{VALM}</td>
+  <td >{VHP}</td>
+  <td align="center">{VREL}</td>
+  <td >{VFIRM}</td>
+  <td >{VRK}</td>
+  <td align="center" >{VTGL_M}</td>
+  <td align="center" >{VTGL_K}</td>
+  <td  align="center">{VIGD}</td>
+  <td  align="center" nowrap="nowrap">{VPOLY}</td>
+  <td  align="center">{VSENDIRI}</td>
+  <td  align="left">{VRUJUK}</td>
+  <td >{VDOKTERUGD}</td>
+  <td >{VDOKTER}</td>
+  <td {VDISP_CRM}>{VDIAG_A}</td>
+  <td {VDISP_CRM}>{VDIAG}</td>
+  <td align="right" {VDISP_CRM}>{TOTAL}</td>
+  <td align="right" {VDISP_CRM}>{U_MUKA}</td>
+  <td align="right" {VDISP_CRM}>{SELISIH}</td>
+</tr>
+<!-- END DYNAMIC BLOCK: row -->
+</tbody>
+</table>
+
+  <!-- end rekap_rain2_xls.html -->
+

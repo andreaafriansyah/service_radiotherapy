@@ -1,0 +1,34 @@
+<div class="print_function">
+
+  <input type="button" value="Export To Excel" onclick="window.location.replace('print_no_style.php?mod=accounting_report_print&cmd=show_report&reptype=rugi_laba_baru&ryear={RYEAR}&rmonth={RMONTH}&gpid={GPID}&coaid=&coaid2=&tbtype=group&xls=yes&{SID}')" />
+
+    <input type="button" value="Print" onclick="window.print('')" />
+    <input type="button" value="Close Window" onclick="window.close()" />
+</div>
+
+<div class="print">
+<h1 style="text-align:center;">
+	{RS NAME} <BR>
+	LAPORAN RUGI / LABA <br>
+	Per {tgl_awal} DAN {tgl_akhir}
+	<span>Tgl cetak : {tgl_print}</span>
+</h1>
+
+<table width="100%">
+  <tr>
+    <th>Keterangan</th>
+    <th>{VBLN}</th>
+    <th>{VBLN_PREV}</th>
+    <th>Until {VBLN}</th>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+    <td>{pos_rugi_laba}</td>
+    <td align="right">{SBLN}</td>
+    <td align="right">{SBLN_PREV}</td>
+    <td align="right">{STHN}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+</table>
+</div>
+

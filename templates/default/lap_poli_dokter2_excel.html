@@ -1,0 +1,49 @@
+<!-- start lap_poli_dokter2_excel.html -->
+<script language="javascript">
+
+function printPageFirst() 
+{ 	
+	document.getElementById('divButtons').style.display='none';
+    document.getElementById('loadClass1').className= 'print';
+    document.getElementById('loadClass2').className= 'print';
+	window.print();
+    document.getElementById('loadClass1').className= 'listing';
+    document.getElementById('loadClass2').className= 'listing';
+	window.close();
+} 
+
+</script>
+<div class="print_function" id="divButtons" style="display: {PRINT};">
+  <input type="button" value="Print"  onclick="printPageFirst();" />
+  <input type="button" value="Close" onclick="JavaScript:window.close();" />
+</div>
+<div id="loadClass1" class="tableTitle" style="display: {DTABEL};">{DATE}</div>
+<div id="loadClass2" class="listing">
+<table width="100%" id="scrolled">
+  
+  <thead>
+  <tr > 
+    <th >{Dokter}</th>
+    <th align="center">{Batal Registrasi}</th>
+    <th align="center">{Pasien Teregistrasi}</th>
+    <th align="center">{Pasien Umum}</th>
+    <th>{Pasien Perusahaan}</th>
+  </tr>
+  </thead>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr bgcolor="{VBG}"> 
+    <td>&nbsp;&nbsp;{VDOK}</td>
+    <td align="center">{VJUM_CANCEL}</td>
+    <td align="center">{VJUM_P_ALL}</td>
+    <td align="center">{VJUM_P_UMUM}</td>
+    <td align="center">{VJUM_P_FIRM}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  <tfoot>
+  <tr > 
+    <td colspan="6"></td>
+  </tr>
+  </tfoot>
+</table>
+</div>
+<!-- end lap_poli_dokter2_excel.html -->

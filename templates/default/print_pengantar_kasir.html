@@ -1,0 +1,108 @@
+<!-- START: print_pengantar_kasir.html -->
+
+<style type="text/css">
+	table tr td {vertical-align: middle;}
+</style>
+
+<div id="functions">
+	<ul>
+    	<li><a href="#" onClick="window.print();">Print</a></li>
+    	<li><a href="#" onClick="window.close();">Close</a></li>
+    </ul>
+</div>
+
+<div id="previews" style="width: 8cm; margin: 10px 20px 20px;">
+    <h1 class="bdr" style="font-size: 1.2em; text-align: center;">
+    	{TITLE}
+        <span style="font-size: .5em;">{SUBTITLE}</span>
+    </h1>
+
+    <h3>
+        <span style="font-weight: normal; color: #333;">{NAMA}</span>
+    	{VNAMA} / {VRM} {VNO_ORDER}
+    </h3>
+
+    <!--div id="hhr" class="hlf">
+    	<ul>
+        	<li><span>{SEX}</span>: {VSEX}</li>
+        	<li><span>{ADDR}</span>: {VADDR}</li>
+        	<li><span>{UNIT}</span>: {VUNIT}</li>
+        	<li><span>{FIRM}</span>: {VFIRM}</li>
+        </ul>
+    </div>
+
+    <div id="hhr" class="hrt">
+    	<ul>
+    		<li><span>{AGE}</span>: {VAGE}</li>
+    		<li><span>{REG}</span>: {VREG}</li>
+        	<li><span>{DOC}</span>: {VDOC}</li>
+        </ul>
+    </div-->
+
+    <table width="100%" class="pad">
+        <tr>
+            <td width="10%">{SEX}</td>
+            <td>: {VSEX}</td>
+
+            <td>{REG}</td>
+            <td>: {VREG}</td>
+        </tr>
+        <tr>
+            <td>{ADDR}</td>
+            <td>: {VADDR}</td>
+            <td>{LAHIR}</td>
+            <td>: {VLAHIR}</td>
+        </tr>
+        <tr>
+            <td>{UNIT}</td>
+            <td>: {VUNIT}</td>
+            
+            <td width="10%">{AGE}</td>
+            <td>: {VAGE}</td>
+        </tr>
+        <tr>
+            <td>{FIRM}</td>
+            <td>: {VFIRM}</td>
+            <td>{DOC}</td>
+            <td>: {VDOC}</td>
+        </tr>
+    </table>
+
+    <table width="100%" class="bdr4 pad stp sml">
+    	<thead>
+	        <tr>
+	            <th width="5%">No</th>
+	            <th width="20%">{DESC}</th>
+	            <th width="5%">Qty</th>
+	            <th width="10%">Total</th>
+	        </tr>
+        </thead>
+        <tbody>
+        	<!-- BEGIN DYNAMIC BLOCK: row -->
+        	{TRSUB}
+        	{TRHEAD}
+        	<tr>
+            	<td align="center">{VNO}</td>
+            	<td>
+                	<strong>{VDESC}</strong>
+                    <!-- [21072020] <span>{TGL} {VTGL} - Dokter# : {VDOKTER}</span> -->
+                </td>
+                <td align="center">{VQTY}</td>
+            	<td align="right"><span class="cur">Rp.</span> {VTOTAL}</td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+        <tfoot class="nbr nsp">
+            <tr>
+                <td colspan="3" align="right"><strong>Sub Total {HDRNAME}</strong></td>
+                <td align="right"><strong><span class="cur">Rp.</span> {VSUB_HEAD}</strong></td>
+            </tr>
+            <tr>
+                <td colspan="3" align="right"><span class="big">{TOTAL_TAG}</span></td>
+                <td align="right"><span class="big"><span class="cur">Rp.</span> {VTOTAL_TAG}</span></td>
+            </tr>
+        </tfoot>
+    </table>
+</div>
+
+<!-- END: print_pengantar_kasir.html -->

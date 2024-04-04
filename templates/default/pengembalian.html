@@ -1,0 +1,47 @@
+<!-- start pengembalian.html -->
+<script language="JavaScript">
+function cek_kembali(frm)
+{
+	if(!checkNumber(frm.jumlah_kembali)) return false;
+	
+	var jumlah = {VINT_JUMLAH};
+	var j_kembali =frm.jumlah_kembali.value;
+
+	if(j_kembali > jumlah)
+	{
+		window.alert("Jumlah pengembalian lebih besar dari jumlah pengeluaran");
+		return false;
+	}
+
+	return true;
+}
+</script>
+<h1>{TITLE}</h1>
+<form name="frm" id="frm" method="post" action="{ACTION}" onSubmit="return cek_kembali(frm);">
+<div class="tableTitle" style="margin: 0;">{TITLE_F}</div>
+<table width="100%"    >
+  <tr> 
+    <td width="20%" class="label">{NO_KPID}</td>
+      <td>{VNO_KPID} </td>
+  </tr>
+  <tr> 
+    <td class="label">{JUMLAH}</td>
+    <td>{VJUMLAH}</td>
+  </tr>
+  <tr>
+    <td class="label">{PENERIMA_KEMBALI}</td>
+    <td>{VPENERIMA_KEMBALI}</td>
+  </tr>
+  <tr>
+    <td class="label">{JUMLAH_KEMBALI}</td>
+    <td><input name="amount" type="text"  id="amount" value="{VJUMLAH_KEMBALI}" /></td>
+  </tr>
+  <tr> 
+    <td class="label">{KETERANGAN}</td>
+    <td><textarea name="keterangan" cols="30"  id="keterangan" style="width:100%"></textarea></td>
+  </tr>
+</table>
+<input type="submit" name="do" value="{SAVE}" >
+<input type="button" value="{CLOSE}"  onClick="history.go(-1);">
+</form>
+<!-- end pengembalian.html -->

@@ -1,0 +1,134 @@
+<!--start dok_keperawatan_checklist_prn.html-->
+<script type="text/javascript">
+function printPage() 
+{ 	
+	document.getElementById('divButtons').style.display='none'; 
+	window.print();
+    document.getElementById('divButtons').style.display='';
+	return false;
+} 
+
+</script>
+<div class="print_function" id="divButtons">
+  <input name="button2" type="button"  onclick="printPage();" value = "Print"  />
+  <input type="button" value = "Tutup" onClick="JavaScript:window.close();"  >
+</div>
+
+<div class="print">
+<h1>
+	<div>
+  {V_COMP_CITY}, {V_NOW}
+  	<span>{TITLE}</span>
+  </div>
+  {PASIEN}
+  <!--<span>{JT}</span>-->
+  <span>NORM  : {NORM}</span>
+  <span>NOREG : {NOREG}</span>
+</h1>
+<table width="100%">
+   <tr>
+      <th width="3%"align="center" >No</th>
+      <th width="50%" align="center">Komponen</th>
+      <th width="5%" align="center">Ya / Tidak</th>
+      <th width="37%" align="center" >Note</th>
+    <tr> 
+      <td valign="top">1.</td>
+      <td>Pasien diantar ke ruang perawatan dengan menggunakan alat transportasi sesuai dengan kondisi pasien<br />			</td>
+      <td>{vcheck1}</td>
+      <td>{vnote1}</td>
+    </tr>
+    <tr>
+      <td valign="top">2.</td>
+      <td>Pasien dibawa	ke	ruang	yang telah ditentukan</td>
+      <td>{vcheck2}</td>
+       <td>{vnote2}</td>
+    </tr>
+     <tr>
+      <td valign="top">3.</td> 
+      <td>Perawat menerima pasien, memperkenalkan kepada pasien yang bersangkutan dan juga memperkenalkan kepada pasien lain yang berada diruangan tersebut, jika ada pasien lain</td>
+      <td>{vcheck3}</td>
+       <td>{vnote3}</td>
+    </tr>
+      <tr>
+      <td valign="top">4.</td>
+      <td>Letakan barang-barang milik pasien ke tempatnya</td>
+      <td>{vcheck4}</td>
+       <td>{vnote4}</td>
+    </tr>
+      <tr>
+      <td valign="top">5.</td>
+      <td>Mengingatkan barang-barang berharga milik pasien bahwa RS tidak bertanggung jawab atas kehilangan dan kerusakan barang-barang tersebut</td>
+      <td>{vcheck5}</td>
+       <td>{vnote5}</td>
+    </tr>
+      <tr>
+      <td height="85" valign="top">6.</td>
+      <td> <p>Orientasi lingkungan RS mengenai : 
+      <br/>
+        <br/>&nbsp;Fasilitas RS
+        <br/>&nbsp;Denah RS
+        <br/>&nbsp;Tangga Darurat
+        <br/>&nbsp;Nurse Call System
+        <br/>&nbsp;Alat Kesehatan
+        <br/>&nbsp;Jam Kunjungan Keluarga
+        <br/>&nbsp;Cara mengatur tempat tidur, lampu-lampu,&nbsp;air &nbsp;panas
+        <br/>&nbsp;Penggunaan telepon/TV
+        <br/>&nbsp;Makan / Minum</p></td>
+      <td>{vcheck6}</td>
+       <td>{vnote6}</td>
+    </tr>
+      <tr>
+      <td valign="top">7.</td>
+      <td><p>Pemeriksaan fisik :</p>
+        <p>&nbsp;T/S/N dan Pernapasan</p>
+        <p>&nbsp;Timbang berat badan</p>
+        <p>&nbsp;Tanda-tanda vital lainnya</p></td>
+      <td>{vcheck7}</td>
+       <td>{vnote7}</td>
+    </tr>
+	    <tr>
+      <td valign="top">8.</td>
+      <td><p>Melengkapi status pasien :</p>
+        <p>&nbsp;Formulir pengkajian pasien :
+            	 <br/>
+            &nbsp;&nbsp;- Form Grafik
+            <br/>
+            &nbsp;&nbsp;- Catatan Perawat	
+            <br/>
+            &nbsp;&nbsp;- Catatan Dokter
+            <br/>
+            &nbsp;&nbsp;- Form Obstetri
+            <br/>
+            &nbsp;&nbsp;- Form Obat	
+             <br/>
+            &nbsp;&nbsp;- Form Tindakan (Inform Consent)        </p>
+        <p>&nbsp;Surat masuk rawat</p>
+        <p>&nbsp;Formulir pemeriksaan penunjang
+          <br/>
+            &nbsp;&nbsp;- Laboratorium	
+              <br/>
+            &nbsp;&nbsp;- Radiologi	
+              <br/>
+            &nbsp;&nbsp;- USG	
+              <br/>
+            &nbsp;&nbsp;- CT Scaning	
+              <br/>
+            &nbsp;&nbsp;- Hasil EKG	</p></td>
+      <td>{vcheck8}</td>
+       <td>{vnote8}</td>
+    </tr>
+     <tr>
+       <td valign="top" >9.</td>
+       <td > Is Finish</td>
+       <td colspan="2">{vis_finish}</td>
+    </tr> 
+         <tr>
+       <td valign="top" >10.</td>
+       <td > Shift</td>
+       <td colspan="3">{vshift}
+        
+       </td>
+    </tr> 
+</table>
+</div>
+<!--end dok_keperawatan_checklist_prn.html-->

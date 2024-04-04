@@ -1,0 +1,92 @@
+<!-- start select_mst_barang_rev -->
+<script language="javascript" src="assets/base/scripts/system/jquery.layout.min.js"></script>
+<script language="javascript" src="assets/base/scripts/layout/simple.search.popup.layout.js"></script>
+
+<script language="javascript">
+
+$(document).ready(function()
+{
+   $("input#keyw").focus(); 
+});
+
+
+function pushData(id) {
+    var kode_brg    = document.getElementsByName('kode_brg[]')[id].value;
+    var nama_brg    = document.getElementsByName('nama_brg[]')[id].value;
+    var kode_satuan = document.getElementsByName('kode_satuan[]')[id].value;
+    var status_item = document.getElementsByName('status_item[]')[id].value;
+    var kodeBrgList = window.opener.document.getElementsByName('kode_brg[]');
+
+    for(var i=0;i<kodeBrgList.length;i++) {
+        if((kode_brg==kodeBrgList[i].value)) {
+            return false;
+        }        
+    }
+    window.opener.addItem(kode_brg,nama_brg,kode_satuan,'',status_item,'');
+}
+</script>
+<div class="popwrap">
+    <div class="popheader">
+        <!-- {Select Items} -->
+
+        <form name="frm" action="?mod=medical_depot_get_barang&cmd=popup_select_item_rev&{SID}" method="POST" class="forms clear">
+            <input type="hidden" name="mod" value="medical_depot_get_barang" />
+            <input type="hidden" name="cmd" value="popup_select_item_rev" />
+            <input type="hidden" name="order_type" value="{VORDER_TYPE}" />
+
+            <fieldset>
+                <div>
+                    <label>{Search}</label>
+                    <input type="text" name="key" id="key" value="{VKEY}" placeholder="Contoh : Paracetamol" class="float" style="width: 86%" />
+                    <input type="submit" name="btn_cari" value="{Search}" class="float btn btn-small" style="width: 10%; margin: 1px;" />
+                </div>
+            </fieldset>            
+            <div class="clear-fix"></div>
+
+        </form>
+
+    </div>
+    <div class="popcontent">
+    
+        <table width="100%" class="typ1 strp noborder">
+            <thead>
+                <tr>
+                    <th width="5%">No</th>
+                    <th width="15%">Status</th>
+                    <th width="15%">{Kode Item}</th>
+                    <th>{Nama Item}</th>
+                    <th width="15%">{Satuan}</th>
+                    <th width="10%">&nbsp;</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- BEGIN DYNAMIC BLOCK: row -->
+                <tr>
+                    <td align="center">{VNO}</td>
+                    <td>
+                        <select name="status_item[]" id="status_item[]">
+                            <option value="reguler">Reguler</option>
+                            <option value="urgent">Urgent</option>
+                        </select>
+                    </td>
+                    <td>{VKODE_BRG}</td>
+                    <td>{VNAMA_BRG}</td>
+                    <td>{VSAT}</td>
+                    <td align="center">
+                        <input type="button" class="btn btn-small btn-default" value="{Pilih}" onclick="pushData({VID});" />
+                        <input type="hidden" name="kode_brg[]" id="kode_brg[]" value="{VKODE_BRG}" />
+                        <input type="hidden" name="nama_brg[]" id="nama_brg[]" value="{VNAMA_BRG}" />
+                    </td>
+                </tr>
+                <!-- END DYNAMIC BLOCK: row -->
+            </tbody>
+        </table>
+
+
+    </div>
+    <div class="popfooter">
+        <div class="left">{PREVNEXT}</div>
+        <input type="button" name="btn_tutup" value="{Tutup}" class="btn btn-primary" onclick="window.close();"/>
+    </div>
+</div>
+<!-- end select_mst_barang_rev -->

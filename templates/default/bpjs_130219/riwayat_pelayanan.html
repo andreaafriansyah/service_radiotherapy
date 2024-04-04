@@ -1,0 +1,82 @@
+<style>
+html,body{
+	background: #FFF;	
+	}
+
+.ui-combobox {
+	position: relative;
+	display: inline-block;
+}
+.ui-combobox-toggle {
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	margin-left: -1px;
+	padding: 0;
+	/* adjust styles for IE 6/7 */
+	*height: 1.7em;
+	*top: 0.1em;
+}
+.ui-combobox-input {
+	margin: 0;
+	padding: 0.3em;
+}
+
+.bpjst tr td {
+	padding:7px;
+	font-size:.78em	
+	}
+</style>
+
+<div class="general-container">
+
+    <form action="?mod=verifikasi_bpjs_new&cmd=riwayat_pelayanan" name="form1"  id="form1" method="post" style="display:{DISP};" class="forms">
+        <header>Riwayat Pelayanan Peserta</header>
+        <div class="padding-10 form-bg">
+            <fieldset>
+                <div>
+                    <input type="text" name="cari" id="cari" value="{CARI}" placeholder="Masukkan nomor kartu BPJS lalu tekan enter." style="text-align: center;" />
+                </div>
+            </fieldset>
+        </div>
+    </form>
+
+
+    <table width="100%" class="typ1 strp">
+    <thead class="multi-header">
+      <tr>
+        <th rowspan="2">No</th>
+        <th rowspan="2">Biaya Tagihan</th>
+        <th colspan="2">DIAGNOSA</th>
+        <th rowspan="2">Jenis Pelayanan</th>
+        <th rowspan="2">No SEP</th>
+        <th colspan="2">POLY TUJUAN</th>
+        <th rowspan="2">Tanggal SEP</th>
+        <th rowspan="2">Tanggal Pulang</th>
+        </tr>
+      <tr>
+        <th>Kode Diagnosa</th>
+        <th>Nama Diagnosa</th>
+        <th>Kode Poly</th>
+        <th>Nama Poly</th>
+        </tr>
+    </thead>
+    <tbody>
+    <!-- BEGIN DYNAMIC BLOCK: last_row -->
+      <tr>
+        <td>{VNO}</td>
+        <td>{VTAG}</td>
+        <td>{VDIAG}</td>
+        <td>{VDIAG2}</td>
+        <td>{VJNSPELAYANAN}</td>
+        <td>{VSEP}</td>
+        <td>{KDPOLY}</td>
+        <td>{NMPOLY}</td>
+        <td>{TGLSEP}</td>
+        <td>{TGLPLG}</td>
+      </tr>
+    <!-- END DYNAMIC BLOCK: last_row -->
+    </tbody>
+    </table>
+
+</div>

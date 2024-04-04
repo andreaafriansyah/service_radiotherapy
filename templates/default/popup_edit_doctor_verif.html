@@ -1,0 +1,225 @@
+<!-- popup_edit_doctor.html -->
+<script type="text/javascript" src="assets/scripts/jquery.chainedSelects.js"></script>
+<link rel="stylesheet" type="text/css" media="screen, projection" href="{RELPATH}v5/js/plugin/select2/css/select2.min.css">
+<script src="{RELPATH}v5/js/plugin/select2/js/select2.min.js"></script>
+        <script>
+                $(document).ready(function() {
+                        $('.sel').select2();
+                });
+        </script>
+<style>body{background:#F5F7FA;}</style>
+<script type="text/javascript">
+    function cek_cost(x,y){
+//        if (y.value != x) {
+  var hitung = x - y.value;
+//      if (y.value > x) {//kalo jumlah melebihi harga baru muncul alertnya - isal (25 juli 2019)
+      if (hitung < 0) {
+            alert('Jumlah tidak boleh melebihi harga');
+//            y.value = parseFloat(x);
+        }
+        return false;
+    }
+</script>
+<div class="general-container">
+        <form method="post" name="form1" id="form1" class="forms">
+        <input type="hidden" name="doc_id" id="doc_id" value="{VDOC_ID}" />
+        <input type="hidden" name="regpid" id="regpid" value="{VREGPID}" />
+        <input type="hidden" name="bpid" id="bpid" value="{VBPID}" />
+        <input type="hidden" name="pid" id="pid" value="{VPID}" />
+        <header>Edit Doctor</header>
+        <table style="width: 100%;" class="typ1 noborder noshadow">
+        <thead>
+            <tr>
+                <td width="20%">Identitas Pasien</td>
+                <!-- <th>RM</th>
+                <th>Nama Pasien</th>
+                <th>No Registrasi</th> -->
+                <th width="7%">TGL DIBUAT</th>
+                <th width="20%">Doctor</th>
+                <th>Komponen Biaya</th>
+                <th>Harga Ori</th>
+								<th>INACBG</th>
+                <th width="3%">Unit</th>
+                <th width="3%">Diskon</th>
+                <th>Jumlah</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <tr>
+            <td>
+                {VNAMA_PASIEN}
+                <span class="text-danger">{VNO_RM}</span>
+                <span class="text-danger">{VNO_REG}</span>
+            </td>
+            <!-- <td>{VNO_RM}</td>
+            <td>{VNAMA_PASIEN}</td>
+            <td>{VNO_REG}</td> -->
+            <td>{VCREATE}</td>
+            <td>{VDOC}</td>
+            <td>{VKOMPONEN}</td>
+            <td>
+                {VHARGA}
+                <input type="hidden" name="harga2_{VBPRID}" id="harga2_{VBPRID}" value="{VHARGA2}">
+            </td>
+						<td>
+                {VINACBG}
+                <input type="hidden" name="inacbg2_{VBPRID}" id="inacbg2_{VBPRID}" value="{VINACBG2}">
+            </td>
+            <td>{VUNIT}</td>
+            <td>{VDISKON}</td>
+            <td>
+							  <input type="text" id="persen_{VBPRID}" name="persen_{VBPRID}" value="{VPERSEN}" class="persentase" style="width:20%;float:left" data-id="{VBPRID}"/>&nbsp;% 
+                <input name="cost_dr_{VBPRID}" id="cost_dr_{VBPRID}" type="hidden" value="{VJUMLAH}" class="cost_dr" size="80" data-id="{VBPRID}" onkeypress="return cek_angka(event);" />
+                <input type="hidden" id="cost_dr_ori_{VBPRID}" value="{VJUMLAH}">
+								<input name="cost_dr_new_{VBPRID}" id="cost_dr_new_{VBPRID}" type="text" value="{VJUMLAH_FIX}" class="cost_dr_new" size="80" data-id="{VBPRID}" style="width:60%" onkeypress="return cek_angka(event);" />
+                <input type="hidden" id="cost_dr_new_ori_{VBPRID}" value="{VJUMLAH_FIX}">
+                <input type="hidden" id="amount_{VBPRID}" value="{VAMOUNT}">
+								<input type="hidden" id="paket_{VBPRID}" value="{VPAKET}">
+								<input type="hidden" id="doctor_id_val_{VBPRID}" value="{VDOC_VAL}">
+								<input type="hidden" id="bphid_{VBPRID}" value="{VBPHID}">
+								<input type="hidden" id="ifirm_id_{VBPRID}" value="{VIFIRM_ID}">
+            </td>
+            <td>{VPROSES}</td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+        </table>
+        <footer><input class="btn btn-primary" type="button" value="Close" onclick="window.close();" /></footer>
+    </form>
+</div>
+<script type="text/javascript">
+
+function cek_angka(e,id){
+    var ank=e.charCode? e.charCode : e.keyCode;
+
+    if (ank!=8){
+        if ((ank<48||ank>57) && (ank!=9)){
+            return false;
+        }
+    }
+}
+$('.cost_dr').on('change',function(){
+    let id = $(this).data('id');
+    let amount = document.getElementById('amount_'+id).value;
+		let paket = document.getElementById('paket_'+id).value;
+    if(parseFloat(this.value) > parseFloat(amount) && paket != 't'){
+        alert('Jumlah tidak boleh melebihi harga maksimal '+amount);
+        this.value = document.getElementById('cost_dr_ori_'+id).value;
+        return false;
+    }
+});
+
+$('.cost_dr_new').on('change',function(){
+    let id = $(this).data('id');
+    let amount = document.getElementById('amount_'+id).value;
+		var persen = (document.getElementById('cost_dr_new_'+id).value / document.getElementById('cost_dr_new_ori_'+id).value) * 100;
+	  persen = parseFloat(persen);
+		let paket = document.getElementById('paket_'+id).value;
+		 document.getElementById('persen_'+id).value = persen;
+//		alert(id);
+	//	alert(document.getElementById('persen_'+id).value);
+    if(parseFloat(this.value) > parseFloat(amount)  && paket != 't'){
+        alert('Jumlah tidak boleh melebihi harga maksimal '+amount);
+        this.value = document.getElementById('cost_dr_new_ori_'+id).value;
+				document.getElementById('persen_'+id).value = 100;
+        return false;
+    }
+});
+
+$('.persentase').on('change',function(){
+		
+    let id = $(this).data('id');
+		let ifirm_id = document.getElementById('ifirm_id_'+id).value;
+		let bphid = document.getElementById('bphid_'+id).value;
+		if((bphid == 10 || bphid == 11) && ifirm_id == 1000){
+			var cost_dr_ori = document.getElementById('inacbg2_'+id).value;	
+		}else{
+    	var cost_dr_ori = document.getElementById('cost_dr_new_ori_'+id).value;
+		}
+		var persen = $(this).val();
+//		if(persen <= 100){
+			var nilai = (persen / 100 ) * cost_dr_ori;
+				nilai = Math.ceil(nilai);
+//			nilai = nilai.toFixed(2);
+	  	document.getElementById('cost_dr_new_'+id).value = nilai;
+/*		}else{
+			alert('Persen tidak boleh melebihi 100 %');
+			document.getElementById('cost_dr_new_'+id).value = document.getElementById('cost_dr_new_ori_'+id).value; 
+			$(this).val(100);
+		}
+	*/
+});
+
+$(".persentase").trigger("change");
+
+function update_doctor(myid, bprid){
+
+    var doctor_id = $('#'+myid).val(), bpid = $('#bpid').val();
+  var  cost_dr = $('#cost_dr_'+bprid).val();
+	var  cost_dr_new = $('#cost_dr_new_'+bprid).val();
+    var  harga = $('#harga2_'+bprid).val();
+  var  qty = $('#qty_'+bprid).val();
+    var hitung = (harga*qty) - cost_dr;
+    var amount = $('#amount_'+bprid).val();
+    var cost_dr_ori = $('#cost_dr_ori_'+bprid).val();
+		var paket = $('#paket_'+bprid).val();
+		var doctor_id_val = $('#doctor_id_val_'+bprid).val();
+//		alert(paket);
+//    if (cost_dr > harga) {
+//			alert(parseFloat(amount)+' | '+parseFloat(cost_dr));
+      if ( parseFloat(amount) < parseFloat(cost_dr) && paket != 't') {
+                alert('Jumlah tidak boleh melebihi harga');
+                $('#cost_dr_'+bprid).val(cost_dr_ori);
+                return false;
+    }
+    else{
+
+        $.post('?mod=keuangan_dpay_popup&cmd=act_update_doctor&from=verif',{bprid:bprid,doctor_id:doctor_id,doctor_id_val:doctor_id_val, bpid:bpid, cost_dr:cost_dr, cost_dr_new:cost_dr_new,paket:paket},function(data){
+
+            $('#btn_'+bprid).val('Please Wait');
+
+            $('#btn_'+bprid).attr("disabled", true);
+
+            if(data=='1'){
+
+                alert('Edit Data Dokter Berhasil !');
+
+                window.opener.location.reload();
+
+                window.close();
+            }
+            else if(data=='2'){
+
+                alert('Edit Data Dokter GAGAL !');
+
+                $('#btn_'+bprid).val('Save');
+
+                $('#btn_'+bprid).attr("disabled", false);
+            }else if(data=='4'){
+
+                alert('Proses Sedang Didevelop');
+
+                $('#btn_'+bprid).val('Save');
+
+                $('#btn_'+bprid).attr("disabled", false);
+            }
+            else{
+
+                alert('Telah dibuatkan Hutang Dokter untuk tindakan ini. Edit Dokter Ditolak !');
+
+                $('#btn_'+bprid).val('Save');
+
+                $('#btn_'+bprid).attr("disabled", false);
+
+               // window.opener.location.reload();
+
+               /// window.close();
+            }
+
+        });
+    }
+}
+</script>
+<!-- popup_edit_doctor.html -->

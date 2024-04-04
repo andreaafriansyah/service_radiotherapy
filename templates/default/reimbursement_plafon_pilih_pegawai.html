@@ -1,0 +1,30 @@
+<!-- B: reimbursement_plafon_pilih_pegawai.html -->
+<h1>{TITLE}</h1>
+
+<form action="?mod=plafon_popup&cmd=pilih_pegawai&{SID}" method="post" >
+  <table width="100%">
+    <tr>
+      <td class="label">{Pegawai}</td>
+      <td><input name="carinama" id="carinama" type="text" value="{VCARINAMA}" style="width:100%" /></td>
+    </tr>
+  </table>
+    <input type="submit" name="bt_simpan" value="Cari" />
+    <input type="button" name="bt_cancel" value="Tutup" onclick="window.close();" />
+</form> 
+
+<div class="listing">
+  <table width="100%">
+    <tr>
+      <th>{Pegawai}</th>
+      <th width="10"></th>
+    </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr>
+      <td>{VNAMA}</td>
+      <td><input type="button" name="btnpilih" value="Pilih" onclick="window.opener.document.getElementById('empid').value='{VEMPID}';window.opener.document.getElementById('pegawai').value='{VNAMA}';  window.opener.document.getElementById('sisa_plafon').value='{VSISAPLAFON}'; window.close();" /></td>
+    </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  </table>
+</div>
+
+<!-- E: reimbursement_plafon_pilih_pegawai.html -->

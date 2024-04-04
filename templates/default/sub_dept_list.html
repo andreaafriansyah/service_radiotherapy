@@ -1,0 +1,47 @@
+<!-- start sub_dept_list -->
+<div class="general-container">
+
+<form method="post" action="?mod=poly_list_sub_spesialis"  class="forms" style="width:70%;margin:auto;">
+        <header>{LIST} Sub Spesialis</header>
+        <table width="100%" class="typ1 strp">
+                <tr>
+                        <td class="label" width="20%">Departemen</td>
+                        <td>{VDEPT}</td>
+                </tr>
+        </table>
+	<footer>
+		<input type="submit" value="CARI" class="btn" />
+                <input type="button" value="tambah sub spesialis" onclick="window.location.replace('?mod=sub_poly_add&{SID}')" class="btn" />
+	</footer>
+</form>
+<br>
+<table width="100%" class="typ1 strp">
+    <thead>
+  <tr>
+    <th width="16%" align="center" >Nama Sub Spesialis</th>
+    <th width="14%" align="center" >Departemen</th>
+    <th width="23%" align="center" >Kode JKN</th>
+    <th width="22%" align="center" >Keterangan</th>
+       <th width="" align="center" >{FUNGSI}</th>
+  </tr>
+  </thead>
+  <tbody>
+  <tr>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <td height="18" align="center">
+      &nbsp;{vnama_sub_spesialis}</td>
+       <td>{vdept}</td>
+    <td align="center">{vkode_jkn}</td>
+    <td align="center">{vketerangan}</td>
+       <td class="bfunc">{VFUNGSI}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  </tbody>
+  <tfoot><tr><td colspan="6"></td></tr></tfoot>
+</table>
+
+</div>
+<br>
+<br>
+
+<!-- end sub_dept_list -->

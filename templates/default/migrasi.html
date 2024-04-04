@@ -1,0 +1,23 @@
+<!-- start migrasi -->
+<div id="tableOut">
+	<h2>Migrasi Data</h2>
+	<form action="?mod=migrasi_gltrans&cmd=do_migrate" method="post" enctype="multipart/form-data" id="frm" name="frm" >
+	<table width="100%"    >
+	<tr>
+	  <td>Migrasi Class </td>
+	<td>&nbsp;:&nbsp;{migrasi}</td>
+	</tr>
+	<tr>
+	  <td>CSV file </td>
+	  <td><input type="hidden" name="sid" value="{SID}">&nbsp;:&nbsp;<label>
+	    <input type="file" name="file">
+	  </label></td>
+	  </tr>
+	<tr>
+	  <td>&nbsp;</td>
+	  <td><input type="button" name="Submit" value="Migrate"  onCLick="frm.action='?'+gsid.value;frm.submit();"></td>
+	  </tr>
+	</table>
+  </form>
+</div>
+<!-- end migrasi -->

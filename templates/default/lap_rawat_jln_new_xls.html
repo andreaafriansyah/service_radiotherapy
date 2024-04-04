@@ -1,0 +1,129 @@
+<!-- start lap_rawat_jln_new.html -->
+<h1>{Sensus_Harian_Rawat_Jalan}</h1>
+<div class="tableTitle" style="display: {DTABEL};">{DATE}</div>
+<div class="listing" style="display: {DTABEL};">
+<div class="listwrap">
+  <table width="100%">
+    <thead>
+      <tr>
+    <th width="22" rowspan="3">No.</th>
+    <th colspan="2" rowspan="2">{Nomor_Rekam_Medis} </th>
+    <th width="104" rowspan="3">{Nama_Dokter}</th>
+    <th width="104" rowspan="3">{Nama_Pasien}</th>
+    <th width="104" rowspan="3">{ALM}</th>
+		<th width="104" rowspan="3">{{No. Telp}}</th>
+    <th width="104" rowspan="3">{WIL}</th>
+    <th colspan="6">{Identitas_Pasien}</th>
+    <th width="75" rowspan="3">{Diagnosa}</th>
+    <th width="34" rowspan="3">ICD-X</th>
+    <th colspan="5">{Asal_Pasien} </th>
+    <th width="88" rowspan="3">{DEPT}</th>
+    <!--<th width="88" rowspan="3">{DKT}</th>-->
+    <th width="88" rowspan="3">{PENJAMIN}</th>
+    <th width="88" rowspan="3">{Keterangan}</th>
+    <!--<th colspan="4" rowspan="2" style="display:none">{Dirujuk_Ke}</th>-->
+    </tr>
+  <tr>
+  	<th colspan="2">{Pasien}</th>
+    <th colspan="2">{Umur}</th>
+    <th colspan="2">{Kasus}</th>
+    <th width="31" rowspan="2">DTS</th>
+    <!--<th width="41" rowspan="2">Phone</th>-->
+    <th width="29" rowspan="2">PRJ</th>
+    <!--<th width="35" rowspan="2">COD</th>-->
+    <th colspan="3">{Rujukan}</th>
+    </tr>
+  <tr>
+    <th width="79">{Baru}</th>
+    <th width="85">{Lama}</th>
+	<th width="27">P</th>
+    <th width="28">L</th>
+    <th width="27">P</th>
+    <th width="28">L</th>
+    <th width="24">B</th>
+    <th width="26">L</th>
+    <th width="30">DRS</th>
+    <th width="28">Pol</th>
+    <th width="35">LL</th>
+    <!--<th width="21" style="display:none">Pol</th>
+    <th width="27" style="display:none">RW</th>
+    <th width="20" style="display:none">LL</th>
+    <th width="91" style="display:none">{Keterangan}</th>-->
+    </tr>
+    </thead>
+    <tbody>
+      <!-- BEGIN DYNAMIC BLOCK: row -->
+      <tr>
+    <td>{no}&nbsp;</td>
+    <td>{baru}&nbsp;</td>
+    <td>{lama}&nbsp;</td>
+    <td>{dokter}&nbsp;</td>
+    <td>{pasien}&nbsp;</td>
+    <td>{valm}&nbsp;</td>
+		<td>{vtelp}&nbsp;</td>
+    <td>{vwil}&nbsp;</td>
+    <!--<td>{VBARU}&nbsp;</td>
+    <td>{VLAMA}&nbsp;</td>-->
+    <td>{vpp}&nbsp;</td>
+    <td>{vpl}&nbsp;</td>
+	<td>{up}&nbsp;</td>
+    <td>{lp}&nbsp;</td>
+    <td>{kb}&nbsp;</td>
+    <td>{kl}&nbsp;</td>
+    <td>{diagnosa}&nbsp;</td>
+    <td>{icdx}&nbsp;</td>
+    <td>{dts}&nbsp;</td>
+    <!--<td>{telp}&nbsp;</td>-->
+    <td>{prj}&nbsp;</td>
+    <!--<td>{cod}&nbsp;</td>-->
+    <td>{rdrs}&nbsp;</td>
+    <td>{rpol}&nbsp;</td>
+    <td>{rll}&nbsp;</td>
+    <td>{VDEPT}</td>
+    <!--<td>{VDKT}</td>-->
+    <td>{VPENJAMIN}</td>
+    <td>{ket}&nbsp;</td>
+    <!--<td>{dkpol}&nbsp;</td>
+    <td>{dkrw}&nbsp;</td>
+    <td>{dkll}&nbsp;</td>
+    <td>{dkket}&nbsp;</td>-->
+    </tr>
+	  <!-- END DYNAMIC BLOCK: row -->
+  <tr style="display: {DJML};">
+    <td align="center">{JML}</td>
+    <td align="center">{jbaru}&nbsp;</td>
+    <td align="center">{jlama}&nbsp;</td>
+    <td align="center">&nbsp;</td>
+    <td align="center">&nbsp;</td>
+		<td align="center">&nbsp;</td>
+    <td align="center">&nbsp;</td>
+    <td align="center">&nbsp;</td>
+    <td align="center">{jumpp}&nbsp;</td>
+	<td align="center">{jumpl}&nbsp;</td>
+  	<td align="center">{jup}</td>
+    <td align="center">{jlp}&nbsp;</td>
+    <td align="center">{jkb}&nbsp;</td>
+    <td align="center">{jkl}&nbsp;</td>
+    <td align="center">&nbsp;</td>
+    <td align="center">&nbsp;</td>
+    <td align="center">{jdts}&nbsp;</td>
+    <!--<td>{jtelp}&nbsp;</td>-->
+    <td align="center">{jprj}&nbsp;</td>
+    <!--<td>{jcod}&nbsp;</td>-->
+    <td align="center">{jrdrs}&nbsp;</td>
+    <td align="center">{jrpol}&nbsp;</td>
+    <td align="center">{jrll}&nbsp;</td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+    <!--<td>{jdkpol}&nbsp;</td>
+    <td>{jdkrw}&nbsp;</td>
+    <td>{jdkll}&nbsp;</td>
+    <td>&nbsp;</td>-->
+    </tr>
+    </tbody>
+  </table>
+</div>
+</div>
+<!-- end lap_rawat_jln_new.html -->

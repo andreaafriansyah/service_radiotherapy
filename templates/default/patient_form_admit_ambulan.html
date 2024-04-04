@@ -1,0 +1,352 @@
+
+<!-- start patient_form_admit_ambulan.html -->
+<script language='javascript'> 
+function set_pasien_tipe(tipe_val)
+{
+    //window.alert("{VURL_PASIEN_TIPE}&pasien_tipe=" + tipe_val);
+    var data = $("form").serialize();
+    document.location="{VURL_PASIEN_TIPE}&pasien_tipe=" + tipe_val + "&" +data;
+}
+function cek_data()
+{
+	
+	//tambahan icep untuk ngecek tanggal lahir 27-3-2012
+    // mendapatkan tanggal sekarang
+    var date    = new Date();
+    var d       = date.getDate();
+    var day     = (d < 10)? '0' + d : d;
+    var m       = date.getMonth() + 1;
+    var month   = (m < 10) ? '0' + m : m;
+    var yy      = date.getYear();
+    var year    = (yy < 1000) ? yy + 1900 : yy;
+    var tanggal1 = new Date( );
+    tanggal1.setDate(d);
+    tanggal1.setMonth(m);
+    tanggal1.setYear(yy);
+    
+    //mendapatkan tanggal inputan
+    /*var d_cek = document.getElementById('lahir_bebas_dd');
+    var m_cek = document.getElementById('lahir_bebas_mm');
+    var y_cek = document.getElementById('lahir_bebas_yy');
+    var d_bebas = document.getElementById('lahir_bebas_dd').value;
+    var m_bebas = document.getElementById('lahir_bebas_mm').value;
+    var y_bebas = document.getElementById('lahir_bebas_yy').value;
+    var tanggal2 = new Date( );
+    tanggal2.setDate(d_bebas);
+    tanggal2.setMonth(m_bebas);
+    tanggal2.setYear(y_bebas);*/
+    
+    // pengecekan
+	if (!checkBlank(frm.nama_bebas)) {return false;}
+	else if (!checkBlank(frm.alamat_bebas)) {return false;}
+	//else if (!checkBlank(frm.lahir_bebas_dd)) {return false;}
+	//else if (!checkBlank(frm.lahir_bebas_mm)) {return false;}
+	//else if (!checkBlank(frm.lahir_bebas_yy)) {return false;}
+	if (!checkBlank(frm.lahir_bebas)) return false;
+	else if (frm.sex_bbs.value == '') {alert('Silahkan pilih jenis kelamin'); return false;}
+	
+    /*else if(d_bebas > 31){
+        d_cek.focus();
+        d_cek.style.backgroundColor = "wheat";
+        alert ('Tanggal tidak valid !');
+        return false;
+    }
+    else if(m_bebas > 12){
+        m_cek.focus();
+        m_cek.style.backgroundColor = "wheat";
+        alert ('Bulan tidak valid !');
+        return false;
+    }
+    //new tambah pengecekan tanggal dan bulan 10-4-12
+    else if (m_bebas==2 && y_bebas%4 != 0 ){
+        if(d_bebas > 28){
+            d_cek.focus();
+            d_cek.style.backgroundColor = "wheat";
+            alert ('Tanggal tidak boleh lebih dari 28!');
+            return false;
+        }
+    }
+    else if(m_bebas == 2 && d_bebas >29){
+        d_cek.focus();
+        d_cek.style.backgroundColor = "wheat";
+        alert ('Tanggal tidak boleh lebih dari 29!');
+        return false;
+    }else{
+        d_cek.style.backgroundColor = "";
+    }
+    if((m_bebas == 4 || m_bebas == 6 || m_bebas == 9 || m_bebas == 11) && d_bebas > 30){
+        d_cek.focus();
+        d_cek.style.backgroundColor = "wheat";
+        alert ('Tanggal tidak boleh lebih dari 30!');
+        return false;
+    }
+    else if((m_bebas == 1 || m_bebas == 3 || m_bebas == 5 || m_bebas == 7 || m_bebas == 8 || m_bebas == 10 || m_bebas == 12) && d_bebas > 31){
+        d_cek.focus();
+        d_cek.style.backgroundColor = "wheat";
+        alert ('Tanggal tidak boleh lebih dari 31!');
+        return false;
+    }
+    //end new
+    else if(tanggal2.getTime() > tanggal1.getTime()) {
+        if(y_bebas > year){ //jika tahun lebih besar maka alert
+            y_cek.focus();
+            y_cek.style.backgroundColor = "wheat";
+            alert ('Tahun tidak boleh lebih besar dari tahun sekarang ('+year+')');
+            return false;
+        }
+        //jika tahun lebih kecil atau sama maka cek bulan
+        else if(y_bebas == year && m_bebas > m){
+            m_cek.focus();
+            m_cek.style.backgroundColor = "wheat";
+            alert ('Bulan tidak boleh lebih besar dari bulan sekarang ('+month+'/'+year+')');
+            return false;
+        }
+        //jika tahun sama dengan tahun sekarang dan bulan sama dengan bulan sekarang maka cek tanggal
+        else if(y_bebas == year && m_bebas == m && d_bebas > d){
+            d_cek.focus();
+            d_cek.style.backgroundColor = "wheat";
+            alert ('Tanggal tidak boleh lebih besar dari tanggal sekarang ('+day+'/'+month+'/'+year+')');
+            return false;
+        }
+    } */
+    //end tambahan icep	
+    if (!checkBlank(frm.ptiid)) {return false;}
+	if (prmedis.value > 0){
+		if (description.value == ''){
+			 description.focus();
+			 description.style.backgroundColor = "wheat";
+             alert('Please fill with data first');
+             return false;
+		}
+	}
+		
+	
+	
+    
+    //B : coding icep 15-3-12
+    	
+		
+    
+        var mobile_nr_bebas = document.getElementById('mobile_nr_bebas');
+        var ph_code_bebas = document.getElementById('ph_code_bebas');
+        var ph_nr_bebas = document.getElementById('ph_nr_bebas');
+          if(mobile_nr_bebas.value=='' && ph_code_bebas.value=='' && ph_nr_bebas.value==''){
+            if(mobile_nr_bebas.value==''){
+                mobile_nr_bebas.focus();
+                mobile_nr_bebas.style.backgroundColor = "wheat";
+                alert('Please fill with data first');
+                return false;
+            }else{
+                mobile_nr_bebas.style.backgroundColor = "";
+            }
+            if(ph_code_bebas.value==''){
+                ph_code_bebas.focus();
+                ph_code_bebas.style.backgroundColor = "wheat";
+                alert('Please fill with data first');
+                return false;
+            }else{
+                ph_code_bebas.style.backgroundColor = "";
+            }
+            if(ph_nr_bebas.value==''){
+                ph_nr_bebas.focus();
+                ph_nr_bebas.style.backgroundColor = "wheat";
+                alert('Please fill with data first');
+                return false;
+            }else{
+                ph_nr_bebas.style.backgroundColor = "";
+            }
+        }else{
+            mobile_nr_bebas.style.backgroundColor = "";
+            ph_code_bebas.style.backgroundColor = "";
+            ph_nr_bebas.style.backgroundColor = "";
+        }
+            
+        if ((!document.getElementById('rujukan1').checked)&&(!document.getElementById('rujukan2').checked)&&(!document.getElementById('rujukan3').checked)) {
+            alert('Harap memilih jenis rujukan');
+            return false;
+        } else {
+			return true;
+		}
+        
+		
+	
+	
+} 
+function addcolom(frm)
+{
+	if (confirm('Tambah inputan Doktor / Suster ?')) 
+		{
+      document.frm.addline.disabled = true;
+      document.frm.add.value = 't';
+      document.frm.submit();
+	  }
+    document.frm.addline.value = 'Cek';
+  	return false;
+}
+//tambahan icep
+function checkInput(obj){
+    var pola = "^[0-9]+$";
+    rx = new RegExp(pola);
+    if (!obj.value.match(rx))
+        {
+            if (obj.lastMatched)
+            {
+                //obj.value = obj.lastMatched;
+                obj.value = "";
+            }
+            else
+            {
+                obj.value = "";
+            }
+        }
+        else
+        {
+            obj.lastMatched = obj.value;
+        }
+}
+
+function get_tdk_ambulan_sel(obj) {
+	var did = obj.value;
+	$.post("?mod=patient_admit_ambulance_ctrl&cmd=get_select_tdk_amb&{SID}", {did:did}, 
+		function(data){
+			$("#tujuan_amb").html(data);
+		}
+	);
+}
+</script>
+
+<div style="float: left; width: 75%;">
+    <font color="red" size="2">{ERR_MSG}</font> 
+    <!--?mod=patient_admit_ugd&cmd=act_admit_ugd&is_ambulan=t onsubmit="return cek_data(this);"-->
+    <form  method="POST" enctype="multipart/form-data" action="?mod=patient_admit_ugd&cmd=act_admit_ugd&is_ambulan=t" name="frm" id="frm" onsubmit="return cek_data(this);" >
+    <input type="hidden" name="add" value="f" id="add">
+      <input type="hidden" name="tipe" value="3">
+      <input type="hidden" name="pid" value="{PID}">
+      <input type="hidden" name="did" value="{DID}">
+      <input type="hidden" name="regpid" value="{REGPID}">
+  
+      <input type="hidden" name="dd" value="{DD}">
+      <input type="hidden" name="mm" value="{MM}">
+      <input type="hidden" name="yy" value="{YY}">
+      <input type="hidden" name="ddsid" value="{DDSID}">
+      <input type="hidden" name="ddoctor_id" value="{DDOCTOR_ID}">
+      <input type="hidden" name="ddid" value="{DDID}">
+      <input type="hidden" name="disable_doctor" value="{DISABLE_DOCTOR}">
+      
+      <div class="tableInfo" style="margin:0;">
+        <img src="images/icon/patient1.gif" align="absmiddle"> {REGISTRASI}
+      </div>
+      <table width="100%"  >
+          <tbody> 
+            <td class="label">{NOREG}</td>
+            <td colspan="3"> <font color="#FF0000">{NOTYET}</font></td>
+          </tr>
+	 <tr style="display : {VDISP}" >
+            <td class="label">{PATIENT_TYPE}</td>
+            <td valign="middle" colspan="3"><input type="radio" name="pasien_tipe" id="pasien_tipe" value="umum" onClick="set_pasien_tipe(this.value)" {VCHECK_PT_UMUM}>
+              {Umum} 
+            
+                      <input type="radio" name="pasien_tipe" id="pasien_tipe" value="perusahaan" onClick="set_pasien_tipe(this.value);" {VCHECK_PT_PERUSAHAAN} />
+            {Perusahaan}
+              <!-- <input type="radio" name="pasien_tipe" id="pasien_tipe" value="karyawan" onClick="set_pasien_tipe(this.value);" {VCHECK_PT_KARYAWAN}>
+              {Karyawan}    -->     </td>
+      </tr>
+          <tr style="display : {VDISP}"> 
+            <td class="label">{PENJAMIN}</td>
+            <td colspan="3"><div class="ui-widget">{VPENJAMIN}</div></td>
+          </tr>
+          <tr > 
+            <td colspan="4">&nbsp;</td>
+          </tr>
+          <tr> 
+            <td height="16"  class="label">{NORM}</td>
+            <td>{NOREKMED}</td>
+            <td class="label">{BIRTH} </td>
+            <td nowrap >{VBIRTH}</td>
+          </tr>
+          <tr> 
+            <td class="label">{NAMA_PASIEN} *</td>
+            <td>{VNAMA_PASIEN}</td>
+            <td class="label">{JK} *</td>
+            <td>{VJK} </td>
+          </tr>
+          <tr valign="top" style="display : {VDISPH_NR}"> 
+            <td class="label">{MOBILE_NR} *</td>
+            <td ><input name="mobile_nr_bebas" type="text"  id="mobile_nr_bebas" value="{VMOBILE_NR}" maxlength="16" />
+            <td class="label">{PH_NR}</td>
+            <td><input name="ph_code_bebas" type="text"  id="ph_code_bebas" value="{VPH_CODE}" size="6" maxlength="4">
+            <input name="ph_nr_bebas" type="text"  id="ph_nr_bebas" value="{VPH_NR}" maxlength="10" /></td>
+          </tr>
+          <tr> 
+            <td class="label">{ALAMAT_RUMAH} *</td>
+            <td colspan="3">{VALAMAT_RUMAH} </td>
+          </tr>
+		  {VIP_POSITION}
+		  <tr>
+		    <td colspan="4">&nbsp;</td>
+	      </tr>
+		  <tr>
+		    <td class="label">Departemen</td>
+		    <td colspan="3">{CB_DEPT}</td>
+			</tr>
+			<tr>
+		    <td class="label">{Daerah_Terdekat}</td>
+		    <td colspan="3" id="tujuan_amb">{VTUJUAN_AMB}</td>
+			</tr>
+		  <tr>
+		    <td class="label">{Daerah_Tujuan}</td>
+		    <td colspan="3">{VTUJUAN_REAL}</td>
+	      </tr>
+		  <tr>
+		    <td class="label" >{Kelebihan_Jarak}</td>
+		    <td >{VJRK_LBH}</td>
+	        <td  >{Kelebihan_Waktu}</td>
+             <td  >{VJAM_LBH}</td>
+          </tr>
+          <tr>
+		    <td class="label" >{PARAMEDIS}</td>
+		    <td >{VPARAMEDIS}</td>
+	        <td  >Notes</td>
+             <td  ><textarea cols="50" rows="2" class="textbox" name="description" id="description" >{descripsi}</textarea></b>&nbsp;</td>
+          </tr>
+		  <tr> 
+            <td class="label" > {Antar_Jemput}</td>
+            <td colspan="3" ><input type="radio" name="is_double" value="t">
+            {Ya}&nbsp;(2)&nbsp;&nbsp;
+              <input name="is_double" type="radio" value="f" checked>
+            {Tidak} (1)</td>
+          </tr>
+          <tr align="center"> 
+            <td colspan="4"  class="label">
+        
+            </td>
+          </tr>
+          </tbody>
+          
+      </table>
+      
+       <!--<input type="text" name="numline" value="{NUMLINE}">-->
+      <!--<table width="100%">-->
+     	
+       	<!-- BEGIN DYNAMIC BLOCK: row -->
+        <!--
+      	<tr>
+		    <td class="label" >{Kelebihan_Jarak}</td>
+		    <td >{DOKTOR} Kilometer</td>
+          <td class="label">{Kelebihan_Waktu}</td>
+             <td  ><input type="text" name="jam_lbh[{A}]" id="jam_lbh" value="{VJAM_LBHH}" class="textbox" size="5" maxlength="2"> Jam</td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+      
+      <!--</table>-->
+      <!--<input type=button name="addline" value="Tambah Doktor / Perawat" onclick="{addcolom(frm)}"  />-->
+			<input type=submit name="savenow" value=" SAVE TRANS " onClick="" /> <input name="batal" type="button"  value="{BATAL}" onClick="history.go(-1)">
+    </form>
+</div>
+<div style="float: right; width: 25%;">
+    {MED_MENU}      
+    {ADMIT}
+</div>
+
+
+<!-- end patient_form_admit_ambulan.html -->

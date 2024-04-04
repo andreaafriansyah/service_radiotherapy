@@ -1,0 +1,453 @@
+<!-- start select_mst_barang_po -->
+<script language="javascript" type="text/javascript">
+
+$(document).ready(function() {
+   $('#keyw').focus(); 
+});
+
+Number.prototype.formatMoney = function(c, d, t){
+	var n = this, c = isNaN(c = Math.abs(c)) ? 2 : c, d = d == undefined ? "," : d, t = t == undefined ? "." : t, s = n < 0 ? "-" : "", i = parseInt(n = Math.abs(+n || 0).toFixed(c)) + "", j = (j = i.length) > 3 ? j % 3 : 0;
+	return s + (j ? i.substr(0, j) + t : "") + i.substr(j).replace(/(\d{3})(?=\d)/g, "$1" + t) + (c ? d + Math.abs(n - i).toFixed(c).slice(2) : "");
+};
+
+function cek_angka(e){
+    var ank=e.charCode? e.charCode : e.keyCode;
+    
+    if ((ank!=8) && (ank!=46) && (!(ank>=37)||!(ank<=40))){        
+        if (ank<48||ank>57){ 
+            return false;
+        }
+    }
+}
+
+function checkAll() {
+    
+    if(document.getElementById('asal_barang').value=='manual') { 
+        var kode_brg = document.getElementsByName('kode_brg_nonpr[]');
+        var all      = document.getElementById('all2').checked;
+        var cekList  = document.getElementsByName('cek_nonpr[]');
+        var jumOrder = document.getElementsByName('jum_order_nonpr[]');
+    }
+    else {
+        var kode_brg = document.getElementsByName('kode_brg[]');
+        var all      = document.getElementById('all1').checked;
+        var cekList  = document.getElementsByName('cek[]');
+        var jumOrder = document.getElementsByName('jum_order[]');
+    }
+        
+    for(var i=0;i<kode_brg.length;i++) {
+        if(all) {
+            jumOrder[i].disabled = false;
+            cekList[i].checked = true;
+        }
+        else {
+            jumOrder[i].disabled = true;
+            cekList[i].checked = false;
+        }
+            
+    }
+
+}
+
+function cekInput(cek,id) {
+    
+    if(document.getElementById('asal_barang').value=='reguler')
+        var jum_order = document.getElementsByName('jum_order[]');
+    else
+        var jum_order = document.getElementsByName('jum_order_nonpr[]');
+        
+    if(cek.checked) {
+        jum_order[id].disabled = false;
+        jum_order[id].focus();
+    } else {
+        jum_order[id].disabled = true;
+        jum_order[id].value = '';
+    }
+}
+
+function cekJumlah(jum, id) {
+    
+    var jumOrder = parseInt(jum.value);
+    var jumSisa  = parseInt(document.getElementsByName('jum_sisa[]')[id].value);
+    
+    if(jumOrder>jumSisa){
+        alert('Jumlah item yang diorder tidak boleh lebih dari jumlah approval & jumlah belum diorder !!!');
+        jum.value='';
+        jum.focus();
+        return false;
+    }
+}
+
+function prosesInput() {
+   
+    if(document.getElementById('asal_barang').value=='reguler') { 
+        var jum_order   = document.getElementsByName('jum_order[]');
+        var cek         = document.getElementsByName('cek[]');
+        var apidd       = document.getElementsByName('apidd[]');
+        var nomorpr_d   = document.getElementsByName('nomorpr_d[]');
+        var konsinyasi  = document.getElementsByName('konsinyasi[]');
+        var nama_brg    = document.getElementsByName('nama_brg[]');
+        var kode_brg    = document.getElementsByName('kode_brg[]');
+        var kode_satuan = document.getElementsByName('kode_satuan[]');
+        var jum_sisa    = document.getElementsByName('jum_sisa[]');
+        var harga       = document.getElementsByName('harga[]');
+        var harga_curr  = document.getElementsByName('harga_curr[]');
+        var disc        = document.getElementsByName('disc[]');
+        var diskon_curr = document.getElementsByName('diskon_curr[]');
+        var diskon_rp   = document.getElementsByName('diskon_rp[]');
+    } else {
+        var jum_order   = document.getElementsByName('jum_order_nonpr[]');
+        var cek         = document.getElementsByName('cek_nonpr[]');
+        var konsinyasi  = document.getElementsByName('konsinyasi_nonpr[]');
+        var kode_brg    = document.getElementsByName('kode_brg_nonpr[]');
+        var nama_brg    = document.getElementsByName('nama_brg_nonpr[]');
+        var kode_satuan = document.getElementsByName('kode_satuan_nonpr[]');
+        var harga       = document.getElementsByName('harga_nonpr[]');
+        var harga_curr  = document.getElementsByName('harga_curr_nonpr[]');
+    }
+    
+    var kodeBrgList = window.opener.document.getElementsByName('kode_brg[]');
+    for(var i=0; i<jum_order.length;i++) {
+        if((cek[i].checked) && ((jum_order[i].value=='') || parseInt(jum_order[i].value)==0)) {
+            alert('Jumlah item '+nama_brg[i].value+' belum diisi !');
+            jum_order[i].focus();
+            return false;
+        }
+        for(var j=0;j<kodeBrgList.length;j++) {
+            if((cek[i].checked) && (kode_brg[i].value==kodeBrgList[j].value)) {
+                alert('Item '+nama_brg[i].value+' telah berada dalam list!');
+                jum_order[i].disabled = true;
+                jum_order[i].value = '';
+                cek[i].checked=false;
+            }
+        }
+              
+    }
+    
+    for(var i=0; i<jum_order.length;i++) {
+        if((cek[i].checked) && (jum_order[i].value!='')){
+            if(document.getElementById('asal_barang').value=='reguler') {
+                
+                var subtotalRp   = (parseFloat(jum_order[i].value) * parseFloat(harga[i].value))-(parseFloat(jum_order[i].value)*parseFloat(diskon_rp[i].value));
+                var subtotalCurr = (parseFloat(jum_order[i].value) * parseFloat(harga_curr[i].value))-(parseFloat(jum_order[i].value)*parseFloat(diskon_curr[i].value));
+                var discount     = parseFloat(disc[i].value);     
+                subtotalCurr     = parseFloat(subtotalCurr.formatMoney(5,'.',''));
+                subtotalRp       = parseFloat(subtotalRp.formatMoney(2,'.',''));
+                
+                window.opener.addItem('',apidd[i].value,nomorpr_d[i].value,konsinyasi[i].value,kode_brg[i].value,nama_brg[i].value,kode_satuan[i].value,jum_order[i].value,jum_sisa[i].value,'',harga_curr[i].value,harga_curr[i].value,harga[i].value,harga[i].value,discount,diskon_curr[i].value,diskon_curr[i].value,subtotalRp,subtotalCurr);
+                
+                jum_order[i].disabled = true;
+                jum_order[i].value = '';
+                cek[i].checked=false;   
+            }        
+            else {
+                var subtotalRp   = (parseFloat(jum_order[i].value) * parseFloat(harga[i].value));
+                var subtotalCurr = (parseFloat(jum_order[i].value) * parseFloat(harga_curr[i].value));
+                subtotalCurr     = parseFloat(subtotalCurr.formatMoney(5,'.',''));
+                subtotalRp       = parseFloat(subtotalRp.formatMoney(2,'.',''));
+                
+                window.opener.addItem('','-1','',konsinyasi[i].value,kode_brg[i].value,nama_brg[i].value,kode_satuan[i].value,jum_order[i].value,'-','',harga_curr[i].value,harga_curr[i].value,harga[i].value,harga[i].value,0,0,0,subtotalRp,subtotalCurr);
+                
+                jum_order[i].disabled = true;
+                jum_order[i].value = '';
+                cek[i].checked=false;
+            }
+                
+        }
+    }
+    
+    if(document.getElementById('asal_barang').value=='reguler') {
+        window.close();
+    }
+}
+
+function inputItem(id) {
+    
+    if(document.getElementById('asal_barang').value=='reguler') { 
+        var jum_order   = document.getElementsByName('jum_order[]');
+        var cek         = document.getElementsByName('cek[]');
+        var apidd       = document.getElementsByName('apidd[]');
+        var nomorpr_d   = document.getElementsByName('nomorpr_d[]');
+        var konsinyasi  = document.getElementsByName('konsinyasi[]');
+        var nama_brg    = document.getElementsByName('nama_brg[]');
+        var kode_brg    = document.getElementsByName('kode_brg[]');
+        var kode_satuan = document.getElementsByName('kode_satuan[]');
+        var jum_sisa    = document.getElementsByName('jum_sisa[]');
+        var harga       = document.getElementsByName('harga[]');
+        var harga_curr  = document.getElementsByName('harga_curr[]');
+        var disc        = document.getElementsByName('disc[]');
+        var diskon_curr = document.getElementsByName('diskon_curr[]');
+        var diskon_rp   = document.getElementsByName('diskon_rp[]');
+        var note        = document.getElementsByName('note[]');
+		var lodid        = document.getElementsByName('lodid[]');
+    } else {
+        var jum_order   = document.getElementsByName('jum_order_nonpr[]');
+        var cek         = document.getElementsByName('cek_nonpr[]');
+        var konsinyasi  = document.getElementsByName('konsinyasi_nonpr[]');
+        var kode_brg    = document.getElementsByName('kode_brg_nonpr[]');
+        var nama_brg    = document.getElementsByName('nama_brg_nonpr[]');
+        var kode_satuan = document.getElementsByName('kode_satuan_nonpr[]');
+        var harga       = document.getElementsByName('harga_nonpr[]');
+        var harga_curr  = document.getElementsByName('harga_curr_nonpr[]');
+        var nomorpr_d   = document.getElementsByName('nomorpr_nonpr[]');
+        var note        = document.getElementsByName('note_nonpr[]');
+    }
+    
+    var kodeBrgList  = window.opener.document.getElementsByName('kode_brg[]');
+    var nopr_dList = window.opener.document.getElementsByName('nopr_d[]');
+    for(var j=0;j<kodeBrgList.length;j++) {
+        if((kode_brg[id].value==kodeBrgList[j].value) && (nomorpr_d[id].value==nopr_dList[j].value)) {
+            alert('Parameter pemeriksaan '+nama_brg[id].value+' telah berada dalam list!');
+            return false;
+        }
+    }
+     
+	
+	 
+    if(document.getElementById('asal_barang').value=='reguler') 
+	{
+        window.opener.addItem('',apidd[id].value,nomorpr_d[id].value,'f',kode_brg[id].value,nama_brg[id].value,kode_satuan[id].value,jum_order[id].value,'','',harga_curr[id].value,harga_curr[id].value,harga[id].value,harga[id].value,0,0,0,harga[id].value,harga[id].value,note[id].value,lodid[id].value);
+    }
+	else
+	{
+        window.opener.addItem('','-1','','f',kode_brg[id].value,nama_brg[id].value,kode_satuan[id].value,jum_order[id].value,'-','',harga_curr[id].value,harga_curr[id].value,harga[id].value,harga[id].value,0,0,0,harga[id].value,harga[id].value,note[id].value,'');
+	}
+}
+
+function inputItemAll() {
+    
+    if(document.getElementById('asal_barang').value=='reguler') { 
+        var jum_order   = document.getElementsByName('jum_order[]');
+        var cek         = document.getElementsByName('cek[]');
+        var apidd       = document.getElementsByName('apidd[]');
+        var nomorpr_d   = document.getElementsByName('nomorpr_d[]');
+        var konsinyasi  = document.getElementsByName('konsinyasi[]');
+        var nama_brg    = document.getElementsByName('nama_brg[]');
+        var kode_brg    = document.getElementsByName('kode_brg[]');
+        var kode_satuan = document.getElementsByName('kode_satuan[]');
+        var jum_sisa    = document.getElementsByName('jum_sisa[]');
+        var harga       = document.getElementsByName('harga[]');
+        var harga_curr  = document.getElementsByName('harga_curr[]');
+        var disc        = document.getElementsByName('disc[]');
+        var diskon_curr = document.getElementsByName('diskon_curr[]');
+        var diskon_rp   = document.getElementsByName('diskon_rp[]');
+        var note        = document.getElementsByName('note[]');
+		var lodid        = document.getElementsByName('lodid[]');
+    } else {
+        var jum_order   = document.getElementsByName('jum_order_nonpr[]');
+        var cek         = document.getElementsByName('cek_nonpr[]');
+        var konsinyasi  = document.getElementsByName('konsinyasi_nonpr[]');
+        var kode_brg    = document.getElementsByName('kode_brg_nonpr[]');
+        var nama_brg    = document.getElementsByName('nama_brg_nonpr[]');
+        var kode_satuan = document.getElementsByName('kode_satuan_nonpr[]');
+        var harga       = document.getElementsByName('harga_nonpr[]');
+        var harga_curr  = document.getElementsByName('harga_curr_nonpr[]');
+        var nomorpr_d   = document.getElementsByName('nomorpr_nonpr[]');
+        var note        = document.getElementsByName('note_nonpr[]');
+    }
+
+    var kodeBrgList  = window.opener.document.getElementsByName('kode_brg[]');
+    var nopr_dList = window.opener.document.getElementsByName('nopr_d[]');
+    var ada = false;
+    for(var i=0; i<kode_brg.length;i++) {
+        
+        for(var j=0;j<kodeBrgList.length;j++) {
+            
+            if((kode_brg[i].value==kodeBrgList[j].value) && (nomorpr_d[i].value==nopr_dList[j].value)) {
+                ada = true
+            }
+        }
+        
+        if(!ada) {
+            if(document.getElementById('asal_barang').value=='reguler') 
+                    window.opener.addItem('',apidd[i].value,nomorpr_d[i].value,'f',kode_brg[i].value,nama_brg[i].value,kode_satuan[i].value,jum_order[i].value,'','',harga_curr[i].value,harga_curr[i].value,harga[i].value,harga[i].value,0,0,0,harga[i].value,harga[i].value,note[i].value,lodid[i].value);
+                else
+                    window.opener.addItem('','-1','','f',kode_brg[i].value,nama_brg[i].value,kode_satuan[i].value,jum_order[i].value,'-','',harga_curr[i].value,harga_curr[i].value,harga[i].value,harga[i].value,0,0,0,harga[i].value,harga[i].value,note[i].value,'');
+        }
+              
+    }
+            
+}
+
+</script>
+<h1>Select Item</h1>
+<form name="frm" action="?mod=farmasi_get_barang&cmd=popup_select_order_lab&{SID}" method="GET" id="frm">
+<input type="hidden" name="curr_rate" id="curr_rate" value="{VCURR_RATE}" />
+<input type="hidden" name="is_log" value="{IS_LOG}" />
+<input type="hidden" name="is_lab" value="{IS_LAB}" />
+<input type="hidden" name="kode_supp" id="kode_supp" value="{VKODE_SUPP}" />
+<table width="100%">
+   <tr>
+    <td class="label">{Order Type}</td>
+    <td>
+        <select name="asal_barang" id="asal_barang" onchange="document.getElementById('frm').submit();">
+            <option value="reguler" {VSEL1}>Reguler Order</option>
+            <option value="manual" {VSEL2}>Manual Order</option>
+        </select>
+    </td>
+  </tr>
+  <tr>
+    <td width="30%" class="label">{Parameter Tested} </td>
+    <td>
+        <input type="hidden" name="mod" value="farmasi_get_barang" />
+        <input type="hidden" name="cmd" value="popup_select_order_lab" />
+        <input type="text" name="keyw" size="55" id="keyw" value="{VKEYW}" />
+        <input name="button" type="submit" value="Search" />
+    </td>
+  </tr>
+</table>
+</form>
+<div class="listing">
+<table width="100%">
+<tfoot>
+  <tr>
+    <td colspan="9">
+        <div style="float: left;">{PREVNEXT}</div>
+        <div style="float: right;">
+            <input type="button" value="{Close}" onclick="window.close();" /> &nbsp; 
+            <!--<input type="button" name="proses" value="Input" onclick="prosesInput();" /> -->
+            <input type="button" name="choose_all" id="choose_all" value="{Choose All}" onclick="inputItemAll();" />
+        </div>
+    </td>
+  </tr>  
+  </tfoot>
+</table>
+<table width="100%" {HIDE1}>
+  <thead align="center">
+  <tr><th width="20%">PR Number</th>
+      <th width="10%">{Date}</th>  
+      <th>{Parameter}</th>
+      <th>{Unit}</th>
+      <th>{Note}</th>
+      <th width="5%"></th>
+      <!--<th>Jml APP</th>
+      <th>Jml telah di order</th>
+      <th>Jml belum di order</th>
+      <th>Jml Order</th> 
+      <th width="5%"><input type="checkbox" name="all1" id="all1" onclick="checkAll();" /></th> -->
+  </tr>
+  </thead>
+
+<!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+    <input type="hidden" name="apidd[]" value="{VAPIDD}" />
+    <input type="hidden" name="nomorpr_d[]" value="{VNOPR}" />
+    <input type="hidden" name="konsinyasi[]" value="{VKONSINYASI}" />
+    <input type="hidden" name="kode_brg[]" value="{VKODE_BRG}" />
+    <input type="hidden" name="nama_brg[]" value="{VITEM}" />
+    <input type="hidden" name="kode_satuan[]" value="{VKODE_SAT}" />
+    <input type="hidden" name="jum_sisa[]" value="{JML_BELUM_ORDER}" />
+    <input type="hidden" name="harga[]" value="{VHARGA}" />
+    <input type="hidden" name="harga_curr[]" value="{VHARGA_CURR}" />
+    <input type="hidden" name="disc[]" value="{VDISC}" />
+    <input type="hidden" name="diskon_curr[]" value="{VDISKON_CURR}" />
+    <input type="hidden" name="diskon_rp[]" value="{VDISKON_RP}" />
+    <input type="hidden" name="jum_order[]" id="jum_order[]" value="1"/>
+    <input type="hidden" name="note[]" id="note[]" value="{VNOTE}" />
+	<input type="hidden" name="lodid[]" id="lodid[]" value="{VLODID}" />
+    <td>{VNOPR}</td>
+    <td align="center">{VTGL}</td>
+    <td>{VITEM}</td>
+    <td>{VKODE_SAT}</td>
+    <td>{VNOTE}</td>
+    <td align="center"><input type="button" name="pilih" id="pilih" value="{Choose}" onclick="inputItem({VID});" /></td>
+    <!--<td align="right">{VJML_APP}</td>
+    <td align="right">{VJML_TELAH_ORDER}</td>
+    <td align="right">{JML_BELUM_ORDER}</td> 
+    <td><input type="text" name="jum_order[]" id="jum_order[]" size="8" style="text-align: right;" disabled="disabled" onkeypress="return cek_angka(event);" onkeyup="cekJumlah(this,{VID})"/></td>
+    <td align="center"><input type="checkbox" class="buttons" name="cek[]" id="cek[]" onchange="cekInput(this,'{VID}');" /></td> -->
+  </tr>
+<!-- END DYNAMIC BLOCK: row --> 
+  <tfoot>
+  <tr>
+    <td colspan="9">
+        <div style="float: left;">{PREVNEXT}</div>
+        <div style="float: right;">
+            <input type="button" value="{Close}" onclick="window.close();" /> &nbsp; 
+            <!--<input type="button" name="proses" value="Input" onclick="prosesInput();" /> -->
+            <input type="button" name="choose_all" id="choose_all" value="{Choose All}" onclick="inputItemAll();" />
+        </div>
+    </td>
+  </tr>  
+  </tfoot>
+</table>
+
+<!-- List Tanpa PR -->
+<table width="100%" {HIDE2}>
+  <thead align="center">
+  <tr><th width="5%">No</th> 
+      <th>Nama Item</th>
+      <th width="10%">Satuan</th>
+      <!-- <th>Jml Order</th> -->
+      <th>{Note}</th>
+      <th width="5%"></th>
+  </tr>
+  </thead>
+  <tbody>
+<!-- BEGIN DYNAMIC BLOCK: listTanpaPR -->
+  <tr align="center">
+    <td align="left">{VNO}</td>
+    <td align="left">{VITEM}</td>
+    <td align="left">
+        <input type="hidden" name="konsinyasi_nonpr[]" value="{VKONSINYASI}" />
+        <input type="hidden" name="kode_brg_nonpr[]" value="{VKODE_BRG}" />
+        <input type="hidden" name="kode_brg_non" id="kode_brg_non" value="{VKODE_BRG}" />
+        <input type="hidden" name="nama_brg_nonpr[]" value="{VITEM}" />
+        <input type="hidden" name="harga_nonpr[]" id="harga_nonpr[{VID}]" value="{VHARGA}" />
+        <input type="hidden" name="harga_curr_nonpr[]" id="harga_curr_nonpr[{VID}]" value="{VHARGA_CURR}" />
+        <input type="hidden" name="kode_satuan_nonpr[]" id="kode_satuan_nonpr[{VID}]" value="{VKODE_SATUAN}" />
+        <input type="hidden" name="vid" id="vid" value="{VID}" />
+        <input type="hidden" name="jum_order_nonpr[]" id="jum_order_nonpr[]" value="1" />
+        <input type="hidden" name="nomorpr_nonpr[]" id="nomorpr_nonpr[]" value="" />
+        {VSAT}
+    </td>
+    <!--<td><input type="text" name="jum_order_nonpr[]" id="jum_order_nonpr[]" size="6" style="text-align: right;" disabled="disabled" onkeypress="return cek_angka(event);" /></td> 
+    <td align="center"><input type="checkbox" class="buttons" name="cek_nonpr[]" id="cek_nonpr[]" onchange="cekInput(this,'{VID}');" /></td> -->
+    <td><input type="text" name="note_nonpr[]" id="note_pr[]" style="width: 100%;" /></td>
+    <td><input type="button" name="pilih2" id="pilih2" value="{Choose}" onclick="inputItem({VID});" /></td>
+  </tr>
+<!-- END DYNAMIC BLOCK: listTanpaPR -->
+  </tbody>
+  <tfoot>
+  <tr>
+    <td colspan="9">
+        <div style="float: left;">{PREVNEXT}</div>
+        <div style="float: right;">
+            <input type="button" value="{Close}" onclick="window.close();" /> &nbsp; 
+            <!--<input type="button" name="proses" value="Input" onclick="prosesInput();" /> -->
+            <input type="button" name="choose_all" id="choose_all" value="{Choose All}" onclick="inputItemAll();" />
+        </div>
+    </td>
+  </tr>  
+  </tfoot>
+</table>
+</div>
+
+<script type="text/javascript">
+
+$(document).ready(function() {
+    $("select#kode_satuan_non").change(function() {
+        var vid         = $(this).siblings("#vid").val();
+        var kode_brg    = $(this).siblings("#kode_brg_non").val();
+        var kode_satuan = $(this).val();
+        var curr_rate   = $('#curr_rate').val();
+        
+        document.getElementById('kode_satuan_nonpr['+vid+']').value = kode_satuan;
+        
+        $.post('?mod=farmasi_purchasing&cmd=get_harga',{kode_brg:kode_brg,kode_satuan:kode_satuan, curr_rate:curr_rate},
+                function(data) {
+                    var hasil = $.evalJSON(data);
+                    
+                    if(hasil[0].status=='1'){
+                        document.getElementById('harga_nonpr['+vid+']').value = hasil[1].harga_beli; 
+                        document.getElementById('harga_curr_nonpr['+vid+']').value = hasil[2].harga_beli_curr; 
+                        
+                    } else {
+                        alert('error');
+                    }
+                }
+        );
+    });
+});
+</script>
+<!-- end select_mst_barang_po -->

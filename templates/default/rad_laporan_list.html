@@ -1,0 +1,78 @@
+<!-- start rad_laporan_list.html -->
+<script type="text/javascript" src="assets/scripts/tools.js" language="javascript"></script>
+<script type="text/javascript" language="javascript">
+$(function() { 
+    $("a[rel]").overlay({ 
+        expose: '#F6F8FD',
+        effect: 'apple', 
+        onBeforeLoad: function() { 
+            var wrap = this.getContent().find(".contentWrap"); 
+            wrap.load(this.getTrigger().attr("href")); 
+        } 
+    }); 
+})
+</script>
+<div class="overlay" id="overlay"> 
+    <div class="contentWrap"></div> 
+</div>
+
+<div class="listing">
+<table width="100%">
+<thead>
+<tr>
+	<th width="21%">
+		{NO_REG}	</th>
+	<th width="15%">
+		{ORDER_DATE}	</th>
+	<th width="21%">
+		{DR_PERUJUK}	</th>
+	<th width="25%">
+		{PARAMETER}	</th>	
+	<th width="18%">
+		{HASIL}	</th>
+  <th width="18%" colspan="2">{CETAK}</th>
+</tr>
+</thead>
+<tbody>
+<!-- BEGIN DYNAMIC BLOCK: row -->
+<tr>
+	<td>
+		{VNO_REG}	</td>
+	<td>
+		{VORDER_DATE}	</td>
+	<td>
+		{VDR_PERUJUK}	</td>
+	<td>
+		{Vlist}	</td>
+	<td>
+		{VFUNGSI}
+  </td>
+   <!--td align="center" {DISPACT}>
+        <input name="del[]" type="checkbox" value="{VDEL}"  id="del" class="del_{VDEL}" {DISABLEDEL} />
+        <input type="hidden" value="{ISCONFM}" name="is_confirmed" id="is_confirmed" />
+      </td-->
+      <td width="4%" align="center">
+          <a href="#" onClick="NewWindow('print.php?mod=radiologi_detail_inap_soap_outpatient_noheader&regpid={REGPID}&pid={PID}&print=1','print_rad',800,600,'yes')" title="Print Copy Order Rab">
+          <img src="images/icon/print.gif" alt="Print Copy Order Lab " width="16"  align="absmiddle"></a>
+      </td>
+</tr>
+<!-- END DYNAMIC BLOCK: row -->
+<tr>
+	<td colspan="6">
+		{KET}	</td>
+</tr>
+</tbody>
+<tfoot>
+<tr>
+	<td colspan="4">
+		{PREVNEXT}&nbsp;</td>
+  <td align="right"><a href="{VLINK}">{LINK}</a></td>
+  <td align="right" colspan="2"><input type="button" name"print" value="Print" onClick="NewWindow('print.php?mod=radiologi_detail_inap_soap_outpatient_noheader&regpid={REGPID}&pid={PID}&print=1&type=all','print_rad',800,600,'yes')">
+  </td>
+</tr>
+</tfoot>
+</table>
+</form>
+<!--input type="button" name="close" value="{TUTUP}" onclick="window.close();"-->
+</div>
+<!-- end rad_laporan_list.html -->

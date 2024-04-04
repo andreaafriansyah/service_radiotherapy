@@ -1,0 +1,48 @@
+<!-- start bloodbank_msk_drh.html -->
+<br>
+<table width="100%"   >
+  <tr align="left" valign="middle"> 
+    <td height="25" colspan="4" bgcolor="#677E88"><font color="#FFFFFF"><img src="images/documents.gif" width="16" height="17" align="absmiddle"> Laporan Pemasukan Darah</font></td>
+  </tr>
+  <form method="GET" action="?" name="frm">
+  <input type="hidden" name="mod" value="darah_masuk">
+  <input type="hidden" name="cmd" value="darah_masuk">
+  <input type="hidden" name="dolist" value="yes">
+  <tr> 
+    <td align="left" valign="middle" >
+      Perioda Tanggal </td>
+    <td colspan="3" align="left" valign="middle" > 
+    <select name="d" >
+{DAYS}
+      </select>
+      - 
+      <select name="m"  >
+{MONTHS}
+      </select>
+      - 
+      <select name="y"  >
+{YEARS}
+      </select>
+      Sampai 
+      <select name="d2"  >
+{DAYS2}
+      </select>
+      - 
+      <select name="m2"  >
+{MONTHS2}
+      </select>
+      - 
+      <select name="y2"  >
+{YEARS2}
+      </select></td>
+  </tr>
+    
+  <tr align="center" valign="bottom"> 
+    <td height="30" colspan="4" >
+    <input type="submit" name="login_button"  value="Lihat" onClick="if(!checkBlank(frm.lpgid)) return false;document.frm.login_button.disabled=true;document.frm.login_button.bgcolor='#ABB4CC';document.frm.login_button.value='PLEASE WAIT ....';document.frm.submit();popFullScreen(this.href);return false;">
+    &nbsp;&nbsp;&nbsp; 
+    <input name="Reset" type="reset"  value="Reset">    </td>
+  </tr>
+  </form>
+</table>
+<!-- end bloodbank_msk_drh.html -->

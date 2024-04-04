@@ -1,0 +1,308 @@
+<!-- start medication_chart -->
+
+<!-- row -->
+<style>
+
+.mytable {
+  border-collapse: separate;
+  border-spacing: 0;
+  border-top: 1px solid grey;
+}
+
+td, th {
+  margin: 0;
+/*
+  border: 1px solid grey;
+*/
+  white-space: normal;
+  border-top-width: 0px;
+}
+
+
+.mydiv {
+  width: 70%;
+  overflow-x: scroll;
+  margin-left: 38.5em;
+  overflow-y: visible;
+  padding: 0;
+}
+
+.hdr0 {
+  background-color: #eeeeee;
+}
+
+.headcol {
+  position: absolute;
+  width: 2em;
+  left: 0;
+  top: auto;
+  border-top-width: 1px;
+  margin-top: -1px;
+}
+
+.headcol1 {
+  position: absolute;
+  width: 15.8em;
+  left: 2.8em;
+  top: auto;
+  border-top-width: 1px;
+  margin-top: -1px;
+}
+
+.headcol2 {
+  position: absolute;
+  width: 4em;
+  left: 18.8em;
+  top: auto;
+  border-top-width: 1px;
+  margin-top: -1px;
+}
+
+.headcol3 {
+  position: absolute;
+  width: 20.7em;
+  left: 23em;
+  top: auto;
+  border-top-width: 1px;
+  margin-top: -1px;
+}
+
+.headcol4 {
+  position: absolute;
+  width: 4em;
+  left: 39em;
+  top: auto;
+  border-top-width: 1px;
+  margin-top: -1px;
+}
+
+.headcol5 {
+  position: absolute;
+  width: 5em;
+  left: 34em;
+  top: auto;
+  border-top-width: 1px;
+  margin-top: -1px;
+}
+
+
+
+
+</style>
+
+
+
+<div class="row">
+
+  <section>
+  
+    <div class="col-sm-12" style="margin: 10px 0;">
+
+      
+      <div class="col-xs-12 col-sm-12 no-padding">
+
+        {PROFILE_HEADER}
+
+        <div class="row">
+          <div class="col-xs-12 col-sm-12 col-lg12">
+            <div class="well well-clr no-padding txt-color-red">
+              <img src="{RELPATH}/img/icons/clipboard-checklist.png" alt="Examination Results" class="header-image">
+              <b class="font-lg">{{Medication Chart}}</b><br>
+              <small class="text-muted">&nbsp;click to view or change</small>
+            </div>
+          </div>
+        </div>        
+        
+        <section id="widget-grid">
+
+          <!-- row -->
+          <div class="row">
+
+{HIDE0}
+              <div id="NotBill" class="font-xs ContenedorTabla mydiv">
+                
+                    <table id="tblNotBill" class="table font-xs mytable" >
+                        <tr>
+                          <td class="headcol"> Filter</td>
+                          <td class="headcol1"> : <select id="myfilter"><option>All</option><option value="outstanding" {SEL0} >Outstanding</option></select></td>
+                          <td class="headcol2"> </td>
+                          <td class="headcol3"> </td>
+                          <td> </td>
+                          <td> </td>
+                          <td> </td>
+                          <td> </td>
+                          <td> </td>                          
+                          <td> </td>                          
+<!-- BEGIN DYNAMIC BLOCK: rowtop -->
+                          <td colspan="14" align="center" bgcolor="{WARNA}"><b>{TGL}</b></td>                         
+<!-- END DYNAMIC BLOCK: rowtop -->
+                        </tr>
+                        <tr>
+                          <td class="headcol">&nbsp;</td>
+                          <td class="headcol1">&nbsp;</td>
+                          <td class="headcol2">&nbsp;</td>
+                          <td class="headcol3"></td>
+                          <td></td>
+                          <td> </td>
+                          <td> </td>
+                          <td> </td>
+                          <td> </td>
+                          <td> </td>
+
+<!-- BEGIN DYNAMIC BLOCK: rowhari -->
+                          <td colspan="6" align="center" bgcolor="#e8d3c7">{{PAGI}}</td>
+                          <td colspan="3" align="center" bgcolor="#e2da91">{{SIANG}}</td>
+                          <td colspan="3" align="center" bgcolor="#cca4d8">{{MALAM}}</td>
+                          <td rowspan="2" class="hdr0">{{Sisa}}</td>
+<!-- END DYNAMIC BLOCK: rowhari -->
+                        </tr>
+                        <tr class="hdr0 table-bordered">
+                          <td class="headcol hdr0" align="left">No</td>
+                          <td class="headcol1 hdr0" align="left" >{{Dokter Penulis}}</td>
+                          <td class="headcol2 hdr0">{{Type}}</td>
+                          <td class="headcol3 hdr0">{{Nama Obat}}</td>
+                          <td class="hdr0" style="white-space:wrap">{{Rencana Pemberian}}</td>
+                          <td class="hdr0">{{Durasi (hari)}}</td>
+                          <td class="hdr0">{{Start Date}}</td>
+                          <td class="hdr0">{{End Date}}</td>
+                          <td class="hdr0">{{Unit}}</td>
+                          <td class="hdr0">{{Sudah Disiapkan}}</td>
+
+<!-- BEGIN DYNAMIC BLOCK: rowjam -->
+                          <td class="table-bordered">00.00</td>
+                          <td class="table-bordered">02.00</td>
+                          <td class="table-bordered">04.00</td>
+                          <td class="table-bordered">06.00</td>
+                          <td class="table-bordered">08.00</td>
+                          <td class="table-bordered">10.00</td>
+                          <td class="table-bordered">12.00</td>
+                          <td class="table-bordered">14.00</td>
+                          <td class="table-bordered">16.00</td>
+                          <td class="table-bordered">18.00</td>
+                          <td class="table-bordered">20.00</td>
+                          <td class="table-bordered">22.00</td>
+<!-- END DYNAMIC BLOCK: rowjam -->
+                        </tr>
+
+                      <tbody>
+<!-- BEGIN DYNAMIC BLOCK: row -->
+                        <tr class="table-bordered">
+                          <td class="headcol">{no}</td>
+                          <td class="headcol1">{dr}</td>
+                          <td class="headcol2">{UDD}</td>
+                          <td class="headcol3">{obat}</td>
+                          <td class="table-bordered">{qty}</td>
+                          <td class="table-bordered">{durasi}</td>
+                          <td class="table-bordered">{startdate}</td>
+                          <td class="table-bordered">{enddate}</td>
+                          <td class="table-bordered">{sat}</td>
+                          <td class="table-bordered">{diberi}</td>
+{detail}
+                        </tr>
+<!-- END DYNAMIC BLOCK: row -->
+                      </tbody>
+                    </table>
+
+              </div>
+<table>                    
+<tr>
+<td bgcolor="yellow"> &nbsp;&nbsp;&nbsp; </td><td> &nbsp;{{Sudah Disiapkan}} &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td>
+<td bgcolor="green"> &nbsp;&nbsp;&nbsp; </td><td> &nbsp;{{Sudah Diminum}} &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td>
+<td bgcolor="red"> &nbsp;&nbsp;&nbsp; </td><td> &nbsp;{{Menolak Diminum}} &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td>
+<td bgcolor="blue"> &nbsp;&nbsp;&nbsp; </td><td> &nbsp;{{Retur}} &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td>
+<td bgcolor="grey"> &nbsp;&nbsp;&nbsp; </td><td> &nbsp;{{Di Hentikan}}</td>
+</table>                    
+
+{HIDE1}
+
+</br></br>
+<div class="font-xs">
+<div class="row col-xs-2 col-sm-2">{{Obat Yang Dibawa Pasien}} : </div> <div class="row col-xs-10 col-sm-10" id="pat_notes" name="pat_notes">{PATOBAT}</div><br>
+<div class="row col-xs-2 col-sm-2">Nama Obat: </div> <div class="row col-xs-10 col-sm-10"><input type="text" id="obat" name="obat"> 
+<div class="row col-xs-12" />
+<div id="div_obat" class="row col-xs-12" />
+<input type="button" id="btnNote" value="Tambahkan Obat">
+</div>
+
+      </div>
+          </div>
+
+        </section>      
+
+      </div>
+
+    </div>
+
+  </section>    
+
+</div>
+
+<div class="modal fade" id="myModal" tabindex="-1" role="dialog" aria-labelledby="myModal" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-body">
+<h2>{{Pemberian Obat}}</h2>
+<form id="myfrmsave">
+<input type="hidden" name="regpid" id="regpid">
+<input type="hidden" name="kode_brg" id="kode_brg">
+<input type="hidden" name="kode_trans" id="kode_trans">
+<div class="col-xs-6 col-sm-4 col-lg-4 no-padding">{{Tanggal}}:</div><div class="col-xs-6 col-sm-8 col-lg-8 no-padding" id="mytgl"><input type="text" id="tanggalku" name="tanggalku" readonly> </div>
+<br/><br/>
+<div class="col-xs-6 col-sm-4 col-lg-4 no-padding">{{Jadwal Pemberian}}:</div><div class="col-xs-6 col-sm-8 col-lg-8 no-padding" id="mywaktu0"><input type="text" id="jamku0" name="jamku0" readonly/></div>
+<br/><br/>
+<div class="col-xs-6 col-sm-4 col-lg-4 no-padding">{{Realisasi Pemberian}}:</div><div class="col-xs-6 col-sm-8 col-lg-8 no-padding" id="mywaktu"><input type="text" id="jamku" name="jamku" onkeypress="/*return MedicationChart.isNumber(event)*/" readonly/><i id="currtime"></i></div>
+<br/><br/>
+<div class="col-xs-12 col-sm-12 col-lg-12 no-padding">{{Pasien Menolak Minum}}: <input type="checkbox" onChange="MedicationChart.action_reject();" id="is_reject" name="is_reject" value='t' /> </div>
+<div class="col-xs-6 col-sm-4 col-lg-4 no-padding alasan">{{Alasan Menolak}}:</div><div class="col-xs-6 col-sm-8 col-lg-8 no-padding alasan"><input type="text" id="alasan" name="alasan" size="40"/></div>
+
+<br/><br/>
+<div id="menolak">
+  <div class="col-xs-6 col-sm-4 col-lg-4 no-padding">{{Jumlah}}:</div><div class="col-xs-6 col-sm-8 col-lg-8 no-padding"><input type="text" id="jml" name="jml" /></div>
+</div>
+<br/><br/>
+<br/><br/>
+<div id="mynotes"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-default" id="btnSave" data-dismiss="modal">Save</button>      
+        <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>      
+    </div>
+</form>    
+  </div>
+</div>
+
+<div class="modal fade" id="myModalLoading" tabindex="-1" role="dialog" aria-labelledby="myModalLoading" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content"></div>
+  </div>
+</div>
+
+<!-- MODAL TEMPLATE LOADING -->
+<template id="tplModalLoading">
+  <center>
+    <div class="ajax-loading-animation"><i class="fa fa-refresh fa-spin fa-5x fa-white-large-transparent80"></i></div>
+  </center>
+</template>
+
+<!-- LOAD JS FILE -->
+<!--
+<script src="{RELPATH}/js/plugin/freeze-table/js/jquery.CongelarFilaColumna.js?rnd={RND}" ></script>
+<link href="{RELPATH}/js/plugin/freeze-table/css/ScrollTabla.css" rel="stylesheet" media="screen" />
+-->
+
+
+<script language="javascript">
+$(document).ready(function()
+{
+  drawBreadCrumb(["Patient", "Medication Chart"]);
+  //$('#tblNotBill').CongelarFilaColumna({Columnas:5});
+});
+
+</script>
+
+<script src="{RELPATH}/modules/patient/patient_medication/medication_chart/medication_chart.js?rnd={RND}" ></script>
+<!-- end row -->
+
+
+<!-- end medication_chart -->
+

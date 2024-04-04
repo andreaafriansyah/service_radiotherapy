@@ -1,0 +1,59 @@
+<!-- start user_list --> 
+<div class="general-container">
+
+	<table width="100%" class="typ1 strp">
+		<div class="header">{TITLE}</div>
+<div class="listing">    <br>
+<table width="100%" class="typ1 strp">
+	<thead>
+		<tr>
+			<th width="15%">
+				Login ID
+			</th>
+			<th width="20%">
+				{Nama_Asli}
+			</th>
+			<th width="40%">
+				Group
+			</th>
+			<!-- <th>
+				{Fungsi}
+			</th> -->
+		</tr>
+	</thead>
+		<!-- BEGIN DYNAMIC BLOCK: row -->
+	<tbody>
+		<tr>
+			<td style="text-transform: none !important;">
+				{VNORM}
+			</td>
+			<td align="left">
+				{NAMA} {NAMA2}
+			</td>
+			<td align="left">
+				{VGROUP}
+			</td>
+			<!-- <td>
+		        {UEDIT}
+		        {UAKSES}
+		        {UGROUP}
+		        {UHAPUS}
+		        {UDISABLE}
+			</td> -->
+		</tr>
+	</tbody>
+<!-- END DYNAMIC BLOCK: row -->
+<!-- <tfoot>
+			<tr>
+				<td colspan="4" class="paging">
+					{PREVNEXT}
+				</td>
+			</tr>
+		</tfoot> -->
+</table>
+<!-- <input type="button" class="buttons" name="addb" onClick="NewWindow('?mod=masterdata_useradd&cmd=assign_user&login_id={LOGIN_ID}&{SID}','assignuser','630','470','yes');return false;" value="{TAMBAH}">
+<input type="button" class="buttons" name="addb" onClick="NewWindow('?mod=masterdata_usersearch&amp;cmd=search_user&amp;%7BSID%7D','searchuser','400','130','yes');return false;" value="{CARI}">
+<input type="button" class="buttons" name="addb" onClick="NewWindow('?mod=masterdata_user_nh&amp;cmd={CMD}&amp;pattern={PATTERN}&amp;is_replace={IS_REPLACE}&amp;is_excel=yes&amp;%7BSID%7D','searchuser','400','130','yes');return false;" value="XLS"> -->
+</div>
+<!-- end user_list -->
+

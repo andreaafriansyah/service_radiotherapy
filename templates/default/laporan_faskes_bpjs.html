@@ -1,0 +1,82 @@
+<!-- START laporan_faskes_bpjs.html -->
+<script language="javascript">
+$(document).ready(function() {
+    $("#ppk_perujuk").autocomplete("?mod=report_monthly&cmd=searchppk", {
+        minChars: 2,
+    	width: 350,
+    	mustMatch: true
+    });
+});
+
+</script>
+
+<h1>Laporan Faskes Perujuk BPJS</h1>
+<form id="frm" name="frm" action="index.php?mod=report_monthly&cmd=laporan_faskes" method="POST" style="width: 50%;" class="centered">
+  <table width="100%">
+    <tr>
+    	<td width="10%" class="label">Perioda</td>
+        <td width="30%">
+        <input type="text" name="tgl1" id="tgl1" size="20" maxlength="10" readonly="readonly" value="{tgl1}" /> 
+        <img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl1', 'dd-mm-y')" alt="Tanggal Transaksi"/>
+&nbsp; s/d &nbsp;
+        <input type="text" name="tgl2" id="tgl2" size="20" maxlength="10" readonly="readonly" value="{tgl2}" /> 
+        <img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl2', 'dd-mm-y')" alt="Tanggal Transaksi"/>
+
+        &nbsp;</td>
+    </tr>
+    <tr>
+      <td class="label">Faskes</td>
+      <td>
+<input type="text" id="ppk_perujuk" name="ppk_perujuk" value="{PPK}" size="53" />      
+      </td>
+    </tr>
+    <tr>
+      <td class="label">&nbsp;</td>
+      <td><span class="centered" style="width: 95%;">
+        <input type="submit"  value="VIEW" onclick="frm.xls.value='';frm.tampil.value='yes'"/>
+      </span></td>
+    </tr>
+  </table>
+</form>
+
+<br>
+<div class="listing">
+<table width="100%" border="0">
+<thead>
+  <tr>
+    <th>No</th>
+    <th>Nama Pasien</th>
+    <th>Faskes</th>
+    <th>ICD 10</th>
+    <th>ICD 9</th>
+    <th>Tarif Bill</th>
+    <th>Tarif CBG</th>
+    </tr>
+</thead>
+<tbody style="">
+		<!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+    <td>{VNO}</td>
+    <td>
+    <span style="margin:auto; padding:0; color:#000">
+    {VRM} {VNAMAPASIEN} {VJP} </span>
+    <span style="font-size:.8em;margin:auto; padding:0; font-weight:100; font-family:Verdana, Geneva, sans-serif; color:#090">{VDEPARTMENT}</span>
+    
+    </td>
+    <td>
+    <span style="margin:auto; padding:0; color:#000">{VKODEFASKES} {VFASKES}</span>
+    
+    {VLAMATFASKES}
+    </td>
+    <td>{VICD10}</td>
+    <td>{VICD9}</td>
+    <td align="right">{VDIJAMIN}</td>
+    <td align="right">{VCBG}</td>
+    </tr>
+
+		<!-- END DYNAMIC BLOCK: row -->
+</tbody>
+</table>
+
+</div>
+<!-- end laporan_faskes_bpjs.html -->

@@ -1,0 +1,109 @@
+<!-- start rekap_hemodialisa.html -->
+<script type="text/javascript">
+function go_popup(frm)
+{
+	$link  = 'print.php?mod=hemodialisa_report_nh&cmd=rekap_hemodialisa&is_print=1';
+	$link += '&ds='+frm.ds.value;
+	$link += '&ms='+frm.ms.value;
+	$link += '&ys='+frm.ys.value;
+	$link += '&de='+frm.de.value;
+	$link += '&me='+frm.me.value;
+	$link += '&ye='+frm.ye.value;
+	$link += '&{SID}';
+	
+	popFullScreen($link);
+	
+	//alert($link);	
+}
+</script>
+<div class="general-container">
+
+    <form action="?mod=hemodialisa_report&cmd=rekap_hemodialisa" method="post" name="frm" enctype="multipart/form-data" class="forms">
+        <header>Filter</header>
+        <div class="padding-10 form-bg">
+            <fieldset class="hlf">
+                <div>
+                    <label class="float-fix">{PERIODA}</label>
+                    <select class="float" style="width: 10%;" name="ds" id="ds">{VSD}</select> 
+                    <select class="float" style="width: 10%;" name="ms" id="ms">{VSM}</select>
+                    <select class="float" style="width: 12%;" name="ys" id="ys">{VSY}</select>
+                    <span class="float" style="width: 10%; text-align: center;">S/D</span>  
+                    <select class="float" style="width: 10%;" name="de" id="de">{VED}</select>
+                    <select class="float" style="width: 10%;" name="me" id="me">{VEM}</select>
+                    <select class="float" style="width: 12%;" name="ye" id="ye">{VEY}</select> 
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label>{DIURUT_BERDASARKAN}</label>
+                    {VORDER}
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <input class="btn btn-default" type="button" onclick="go_popup(this.form);" value="CETAK" name="Button"/>
+            <input class="btn btn-primary" type="submit" name="login_button"  value="{Tampil}" onClick="document.tampil.login_button.disabled=true;document.tampil.login_button.bgcolor='#ABB4CC';document.tampil.login_button.value='PLEASE WAIT ....';document.tampil.submit();">
+        </footer>
+    </form>
+
+    <table width="100%" class="typ1 strp">
+        <div class="header">{LAPORAN_KUNJUNGAN_PASIEN_HEMODIALISA}</div>
+        <thead class="multi-header">
+      <tr>
+        <th width="3%" rowspan="2">No</th>
+        <th width="8%" rowspan="2">No.Reg</th>
+        <th width="12%" rowspan="2">{Nama}</th>
+        <th width="8%" rowspan="2">{Dr.P.Jawab}</th>
+        <th width="8%" rowspan="2">{Dr.Konsul}</th>
+        <!-- <th width="8%" rowspan="2">Hemodialisa ke</th> -->
+        <th width="8%" rowspan="2">{Tindakan}</th>
+        <th width="8%" rowspan="2">{Penggunaan Obat/Alkes}</th>    
+        <th colspan="3">{Penggunaan Mesin}</th>
+        <th width="8%" rowspan="2">{Unit/Ruang}</th>
+        <th width="8%" rowspan="2">{Kelas}</th>
+        <th width="8%" rowspan="2">{ROOM}</th>
+        <th width="8%" rowspan="2">{Penjamin}</th>
+        <!-- <th width="11%" rowspan="2">{Catatan}</th> -->
+      </tr>
+      <tr> 
+        <th width="8%">{mesin}</th>
+        <th width="8%">{tgl}</th>
+        <th width="8%">{jam}</th>    
+      </tr>
+      </thead>
+      <tbody>
+      <!-- BEGIN DYNAMIC BLOCK: row -->
+      <tr> 
+        <td>{VNO}</td>
+        <td>{VREGPID}</td>
+        <td>
+            <strong>{VNAMA}</strong>
+            <span>{VPID}</span>
+        </td>
+        <td>{VDRPJ}</td>
+        <td>{VDRK}</td>
+        <!-- <td>{HEMO KE}</td> -->
+        <td>{VTINDAKAN}</td>
+        <td align="center">{VOBAT}</td>
+        <td align="right">{VMESIN}</td>
+        <td align="right">{VTGL}</td>
+        <td align="right">{VJAM}</td>
+        <td>{VRUANG}</td>
+        <td>{VKELAS}</td>
+        <td>{VROOM}</td>
+        <td>{VPENJAMIN}</td>
+        <!-- <td>{VCATATAN}</td> -->
+      </tr>
+      <!-- END DYNAMIC BLOCK: row -->
+      </tbody>
+      <tfoot>
+          <tr>
+              <td colspan="14" class="paging">{PREVNEXT}</td>
+          </tr>
+      </tfoot>
+    </table>
+
+</div>
+
+<!-- End rekap_hemodialisa.html -->
+

@@ -1,0 +1,134 @@
+<!-- start laboratory_parameter_list.html -->
+<script type="text/javascript">
+    $(document).ready(function(){
+        $(".search-toggle a").click(function(){
+            $("#legend").slideToggle();
+        });
+
+        $('select[name="status_test"] > option[value="{STATUS_TEST}"]').attr('selected','selected');
+        $('select[name="status_parameter"] > option[value="{STATUS_PARAMETER}"]').attr('selected','selected');
+    });
+
+    function hapus_pemeriksaan(jns,rsid,old){
+        var txt;
+        // var pemeriksaan = '{VJNS}';
+        var r = confirm("Hapus Parameter "+jns+"?");
+        if (r == true) {
+          window.location.replace('?mod=laboratory_parameter_act&lpid='+rsid+'&old_active='+old+'&action=delete','hapus_pemeriksaan',1000,610,'yes');
+        } else {
+          return false; 
+        } 
+    }
+</script>
+<div class="general-container">
+
+    <form method="get" action='?' onsubmit="submit_cek()" class="forms">
+        <input type='hidden' name='mod' id='mod' value='{mod}'/>
+      <header>
+        <div class="search-toggle"><a href="#" class="fas fa-question-circle"></a></div>
+        {TITLE_LIST}
+      </header>
+        <div class="padding-10 form-bg">
+            <fieldset class="fth">
+            <div>
+                <label>Group Parameter</label>
+                {LPGCB}
+            </div>
+        </fieldset>
+        <fieldset class="fth">
+            <div>
+                <label>Status Test</label>
+                <select name="status_test">
+                    <option></option>
+                    <option value="t">Hanya Status 'Ya' Saja</option>
+                    <option value="f">Hanya Status 'Tidak' Saja</option>
+                </select>
+            </div>
+        </fieldset>
+        <fieldset class="fth">
+            <div>
+                <label>Status Parameter</label>
+                <select name="status_parameter">
+                    <option value="x">All</option>
+                    <option value="t">Aktif</option>
+                    <option value="f">Nonaktif</option>
+                </select>
+            </div>
+        </fieldset>
+
+            <fieldset class="fth">
+                <div>
+                    <label>Parameter</label>
+                    <input class="float" placeholder="{Cari_Parameter}" name="key" type="text" id="key" value="{key}" />
+                    
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+             <input class="append btn" type="submit" value="Cari"> &nbsp; <input class="append btn btn-primary" name="button" type="button" onclick="$('#add_param').click();" value="{TAMBAH}" />
+        </footer>
+    </form>
+    
+    <div id="legend">
+        <div class="legend-container">
+            <table width="100%" class="typ2">
+                <tr>
+                    <td>Legenda</td>
+                </tr>
+                <tr>
+                    <td><span class="block-legend bg-color-red"></span >Non Active</td>
+                </tr>
+            </table>
+        </div>
+    </div>
+
+    <form action="?mod={MOD_ADD}&{SID}" method="post" class="forms">
+
+        <table width="100%" class="typ1 strp noborder">
+        <thead> 
+        <th width="2%">No</th>
+        <th width="5%" align="center">KODE</th>
+        <th width="5%" align="center">GROUP</th>
+        <th align="center">{NAMA_PARAM}</th>
+        <th width="20%" align="center">{KETERANGAN}</th>
+        <th width="2%" align="center">HEADER</th>
+        <th width="2%" align="center">TEST</th>
+        
+        <th align="center">{{Riwayat Terakhir Ubah Tarif}}</th>
+        <th width="20%" colspan="2" align="center">FUNGSI</th>
+        </thead>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <tr {CLASSNONACTIVE}> 
+        <td align="center">{VNO}</td>
+        <td align="left">{VLPID}</td>
+        <td align="left">{VGROUP}</td>
+        <td align="left">{VNAMA_PARAM}</td>
+        <td align="left">{VKETERANGAN}&nbsp;</td>
+        <td align="left">{VIS_HEADER}&nbsp;</td>
+        <td align="left">{VIS_TEST}&nbsp;</td>
+        <td align="center"><b>{VHISTORY_EDIT}</b></td>
+        <td align="center">
+            <!-- <a href="javascript:NewWindow('?mod=laboratory_noheader&cmd=list_tarif&lpid={VLPID}&fgid={FGID}&tdkname={VNAMA_PARAM}&{SID}','Set','1000','550','yes');">{TARIF}</a> 
+            <a href="?mod={MOD_EDIT}&lpid={GID}&action=edit">{EDIT}</a> 
+            <a href="?mod=laboratory_parameter_act&lpid={GID}&old_active={OLDACTIVE}&action=delete" onClick="return confirm('{Hapus} Parameter {VNAMA_PARAM} {ini} ?');">{HAPUS}</a> -->
+            <input type="button" class="btn btn-small btn-primary" value="Tarif" onclick="NewWindow('?mod=laboratory_noheader&cmd=list_tarif&lpid={VLPID}&fgid={FGID}&tdkname={VNAMA_PARAM}&{SID}','tarif_lab',1000,610,'yes');">
+            <input type="button" class="btn btn-small btn-primary" value="Edit" onclick="NewWindow('?mod={MOD_EDIT}&lpid={GID}&action=edit','edit_lab',1000,610,'yes');">
+            <input type="button" class="btn btn-small btn-primary" value="{stat}" onclick="hapus_pemeriksaan('{VNAMA_PARAM}','{GID}','{OLDACTIVE}');">
+        </td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+        <tfoot style="border-bottom: 1px solid #CCC;">
+        <td colspan="5" align="center" class="paging">{PREVNEXT}</td>
+        </tfoot>
+        </table>
+        <footer>
+        <input type="hidden" name="action" value="add" />
+        <input class="btn btn-small btn-primary" id="add_param" name="submit" type="submit" value="{TAMBAH}" />
+        </footer>
+        </form>
+  </div>
+
+</div>
+<!-- end laboratory_parameter_list.html -->
+
+

@@ -1,0 +1,507 @@
+<!-- start finance_ap_register_invoice --> 
+<script type="text/javascript">
+function cek_angka(e){
+    var ank=e.charCode? e.charCode : e.keyCode;
+    
+    if ((ank!=8) && (ank!=46) && (!(ank>=37)||!(ank<=40))){        
+        if (ank<48||ank>57){
+            return false;
+        }
+    }
+}
+
+Number.prototype.formatMoney = function(c, d, t){
+	var n = this, c = isNaN(c = Math.abs(c)) ? 2 : c, d = d == undefined ? "," : d, t = t == undefined ? "." : t, s = n < 0 ? "-" : "", i = parseInt(n = Math.abs(+n || 0).toFixed(c)) + "", j = (j = i.length) > 3 ? j % 3 : 0;
+	return s + (j ? i.substr(0, j) + t : "") + i.substr(j).replace(/(\d{3})(?=\d)/g, "$1" + t) + (c ? d + Math.abs(n - i).toFixed(c).slice(2) : "");
+};
+function showNama(nama,kode_po)
+{
+	//MWJ_findObj('tr_nama',0).style.display='';
+	MWJ_findObj('no_po',0).value=kode_po;
+	//MWJ_findObj('banyak',0).focus();
+	//document.getElementById('kode_satuan_default').value = kode_sat;
+}
+
+function pilih_po(){
+    
+    if(document.getElementById('coid').value==''){
+        
+        alert('Supplier Belum dipilih !');
+    }
+    else{
+        NewWindow('?mod=pilih_po&cmd=pilih_po&coid='+document.getElementById('coid').value+'&pid={VPID}&{SID}','select_formula_item',850,500,'yes');    
+    }
+    
+}
+
+function change_register_type(self){
+    console.log(self.value);
+    if(self.value=='1'){
+        $('.hide1').show();
+        $('.hide2').hide();
+    }
+    else{
+        $('.hide2').show();
+        $('.hide1').hide();
+    }
+}
+
+function change_duedate(){
+	var tgl_tempo = document.getElementById('tgl_tempo');
+	var due_dates = document.getElementsByClassName('due_date');
+	
+	if (due_dates.length > 0) {
+		for (var i=0; i < due_dates.length; i++ ) {
+			due_dates[i].value = tgl_tempo.value;
+		}
+	}	
+	//arr_due_date = documentdue_date[]
+}
+
+</script>
+<div class="general-container">
+
+    <form class="forms" name="frm" id="frm" method="post" action="?mod=finance_ap&cmd=act_register_invoice_rev&{SID}" onsubmit="frm.myamount.value = restoreMoneyValue(frm.myamount);">
+        <input type="hidden" name="hiid" id="hiid" value="{VHIID}" />
+    	<header>Register Supplier's Invoice {NO_TAGIHAN}</header>
+        <div class="padding-10 form-bg">
+            <fieldset class="fth">
+                <div>
+                    <label>Register Type</label>
+                    <select name="register_type" id="register_type" onchange="change_register_type(this);">
+                        <option value="1" {SEL1}>Based On PO</option>
+                        <option value="2" {SEL2}>Not Based On PO</option>
+                    </select>
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label class="float-fix">Tanggal Register</label>
+                    <input class="float" style="width: 80%; text-align: center;" type="text" id="mydate" name="mydate" value="{mydate}" maxlength="10" size="10" readonly="readonly" />
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('mydate', 'dd-mm-y')"></span>
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label class="float-fix">Tanggal Terima Faktur</label>
+                    <span class="float fas fa-calendar-alt prepend" onclick="if ('{read_ap}'=='') return showCalendar('tgl_faktur', 'dd-mm-y')"></span>
+                    <input class="float" style="width: 80%; text-align: center;" type="text" id="tgl_faktur" name="tgl_faktur" value="{faktur_date}" maxlength="10" size="10" readonly="readonly" />
+                    <small class="clear-fix text-danger" style="white-space: normal;">* {invoiced}</small>
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label class="float-fix">Tanggal Jatuh Tempo</label>
+                    <span class="float fas fa-calendar-alt prepend" onclick="if ('{read_ap}'=='') return showCalendar('tgl_tempo', 'dd-mm-y');"></span>
+                    <input class="float" style="width: 80%; text-align: center;" type="text" id="tgl_tempo" name="tgl_tempo" value="{tgl_tempo}" maxlength="10" size="10" readonly="readonly" onChange="change_duedate();"/>
+                    <small class="clear-fix text-danger" style="white-space: normal;">* {invoiced}</small>
+                </div>
+            </fieldset>
+            <style>#supselect select { float: left!important;width: 70%; }</style>
+            <fieldset class="fth">
+                <div id="supselect">
+                    <label class="float-fix">Supplier</label>
+                    {supplier} 
+                    <input class="float fas fa-calendar-alt append text" type="button" name="addnew" value="Lihat PO" onClick="pilih_po();" style="display:{paket}" />
+                </div>
+            </fieldset>
+            <div style="padding: 5px; clear: both;">
+                <table width="100%" class="typ1" id="list_po" style="{VHIDE1}">
+                    <thead>
+                        <tr>
+                            <th width="5%">No</th>
+                            <th>Nomor PO</th>
+                            <th width="15%">Nilai Invoice</th>
+                            <th width="15%">Nomor Invoice</th>
+                            <th width="10%">Due Date</th>
+                            <th width="8%">&nbsp;</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                    <tfoot>
+                        <tr>
+                            <td>&nbsp;</td>
+                            <td style="text-align: right;">Total</td>
+                            <td style="text-align: right;" id="mytotal"><strong>{VTOTAL}</strong></td>
+                            <td>&nbsp;</td>
+                            <td>&nbsp;</td>
+                            <td>&nbsp;</td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+            <fieldset class="trd" style="{VHIDE2}">
+                <div>
+                    <label>Nomor Invoice</label>
+                    <input type="hidden" name="manual_gaaid" id="manual_gaaid" value="{vmanual_gaaid}" />
+                    <input type="text" name="manual_invoice" id="manual_invoice" value="{vmanual_invoice}" size="40" />
+                </div>
+            </fieldset>
+            <fieldset class="trd" style="{VHIDE2}">
+                <div>
+                    <label>Nilai Invoice</label>
+                    <input name="manual_tagihan" type="text" value="{vmanual_tagihan}" id="manual_tagihan" maxlength="15" />
+                </div>
+            </fieldset>
+            <fieldset class="trd" style="{VHIDE2}">
+                <div>
+                    <label class="float-fix">Due date</label>
+                    <input class="float" style="width: 50%; text-align: center;"  name="manual_duedate" type="text" value="{vmanual_duedate}" id="manual_duedate" readonly="readonly" size="10" />
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('manual_duedate', 'dd-mm-y')"></span>
+                </div>
+            </fieldset>
+
+            <fieldset class="fth">
+                <div>
+                    <label>Mata Uang</label>
+                    {curr}
+                </div>
+            </fieldset>
+            <fieldset class="trd">
+                <div>
+                    <label>Dokumen Penyerta</label>
+                    <span>
+                        <input type="checkbox" name="kwitansi" value="t" {check_kwitansi} /> Kwitansi
+                        <input type="checkbox" name="faktur_pajak" value="t" {check_faktur_pajak} /> Faktur Pajak
+                        <input type="checkbox" name="spk" value="t" {check_po_kontrak} /> PO/Kontrak/SPK
+                        <input type="checkbox" name="lain" value="t" {check_lain} /> Surat Jalan
+                        <input type="checkbox" name="ttb" value="t" {check_ttb} /> Tanda Terima barang
+                        <input type="checkbox" name="nota_retur" value="t" {VCHECK_NOTA} /> Nota Retur
+                    </span>
+                </div>
+            </fieldset>
+            <fieldset>
+                <div>
+                    <label>Keterangan</label>
+                    <textarea name="keterangan" cols="30" rows="3">{VKETERANGAN}</textarea>
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <div class="left">
+                <input class="btn btn-default" type="button" value="Back" class="button"  onclick="window.location.replace('?mod=finance_ap&__submenu=5&cmd=list_register_invoice&{SID}','yes');" />
+                <input class="btn btn-default" type="button" value="Print" class="button" style="display:{DSP}" onclick="NewWindow('?mod=finance_ap_noheader&cmd=print_reg_invoice&hiid={VHIID}&{SID}','print_ap', 900, 600,'yes');">
+            </div>
+            <input class="btn btn-default" type="button" value="Delete All" class="button" style="display:{DSP}" onclick="delete_all();" />
+            <input class="btn btn-default" type="button" value="Add Supplier's Invoice" class="button" style="display:{DSP}" onclick="window.location.replace('?mod=finance_ap&cmd=register_invoice&{SID}','print_ap', 900, 600,'yes');">
+            <input class="btn btn-primary" type="button" value="Save" class="button" style="display:{DSV}" onclick="proses_save();" />
+        </footer>
+    </form>
+
+</div>
+<script language="JavaScript">
+	/*this.onload= function()
+	{		
+		entryFormatMoney(GetObjectByName('myamount'));
+	}*/
+
+function delete_all(){
+    
+    var hiid = $('#hiid').val();
+    var coid = $('#coid').val();
+    
+    if(confirm('Semua Invoice dalam list akan dihapus ?'))
+    window.location.replace('?mod=finance_ap&cmd=act_delete_all_reg_invoice&hiid='+hiid+'&coid='+coid);
+}
+function hitungTotal(){
+    
+    var nilai_invoice = document.getElementsByName('nilai_invoice[]');
+    var total         = 0;
+    
+    for(var i=0; i<nilai_invoice.length; i++) {
+        total = total + parseFloat(nilai_invoice[i].value);
+    }
+    
+    document.getElementById('mytotal').innerHTML = total.formatMoney(2,'.',',');
+}
+
+function addListPO(nomor_po,nilai_invoice,nomor_invoice,due_date, gaaid, status,gltid, sjsid,gltid_ap,mystatus_ap)
+{
+	
+	var tblList     = document.getElementById("list_po");
+  var tblBody     = tblList.tBodies[0];
+	var lastRow     = tblBody.rows.length;
+	var row         = tblBody.insertRow(lastRow);
+	
+	var tgl_tempo = document.getElementById('tgl_tempo').value;
+	due_date = (due_date != '' ) ? due_date : tgl_tempo;
+	
+	(lastRow % 2 == 1)?row.setAttribute("class", "odd"):row.setAttribute("class", "even");
+    
+	var newCell0      = row.insertCell(0);
+	newCell0.align  = "center";
+	newCell0.innerHTML = lastRow+1;
+
+	var newCell1 = row.insertCell(1);
+	newCell1.innerHTML =nomor_po+"<input type='hidden' name='no_po[]' id='no_po[]' value='"+nomor_po+"' ><input type='hidden' name='gaaid[]' id='gaaid[]' value='"+gaaid+"' />"+"<input type='hidden' name='sjsid[]' id='sjsid[]' value='"+sjsid+"' />";
+
+	var newCell2 = row.insertCell(2);
+	newCell2.innerHTML = "<input type='text' id='nilai_invoice[]' name='nilai_invoice[]' value='"+nilai_invoice+"' onchange='hitungTotal();' style='text-align:right;' onkeypress='return cek_angka(event);' />";
+		
+	var newCell3 = row.insertCell(3);
+	newCell3.align ="right";
+	newCell3.innerHTML = "<input type='text' name='nomor_invoice[]' id='nomor_invoice[]' value='"+nomor_invoice+"' />";
+    
+	var clickCalender = (status=='4') ? "" : "return showCalendar('due_date["+lastRow+"]', 'dd-mm-y');";
+	clickCalender = "";
+	var newCell = row.insertCell(4);
+	newCell.align ="center";	
+	//newCell.innerHTML = "<input type='text' size='7' maxlength='10' name='due_date[]' id='due_date["+lastRow+"]' {OFF} value='"+due_date+"' onclick=\"return showCalendar('due_date["+lastRow+"]', 'dd-mm-y');\" readonly='true'  />";
+	newCell.innerHTML = "<input type='text' size='7' maxlength='10' name='due_date[]' id='due_date["+lastRow+"]' class='due_date' {OFF} value='"+due_date+"' onclick=\""+clickCalender+"\" readonly='true'  />";
+		
+	if ((parseInt({VHIID}) > 0) && (gaaid>0)) {
+		var url_ap = "?mod=finance_ap_noheader&cmd=input_ap&pocode="+nomor_po+"&__submenu=5&gaaid="+gltid_ap+"&mystatus="+mystatus_ap+"&ref_text="+nomor_invoice+"&id_supp_inv="+gaaid+"&is_shorcut=t&{SID}";
+		var img_ap = "<img src='images/icons/create_ap.png' onClick='popFullScreen2(\""+url_ap+"\");' alt='Create AP' title='Create AP' style='cursor:pointer;'>"
+	} else {
+		var img_ap = "";
+	}
+	var newCell4 = row.insertCell(5);  
+	newCell4.innerHTML ="<img onClick='NewWindow(\"?mod=print_penerimaan_rev&gltid="+gltid+"&from=AP\",\"DaftarDosis\", 1024, 800, \"yes\")' border='0' alt='Print GRN' title='Print GRN' src='images/icon/PrintPreview.gif' style='cursor:pointer;'/> ";		
+	newCell4.innerHTML += img_ap;
+	if(status=='4') {
+		newCell4.innerHTML += "";
+	}
+	else
+	{
+		newCell4.innerHTML += " <img src='images/mark1.gif'  style='cursor:pointer;border:none;display:{HIDE2}' onclick='removeItem(" + lastRow + ");' title='Remove item' />";
+	}
+    
+	hitungTotal();
+}
+
+function updateIndex() {
+    var tblList      = document.getElementById("list_po");
+    var tblBody      = tblList.tBodies[0];
+    
+    for (var i = 0; i < tblBody.rows.length; i++) {
+		tblBody.rows[i].cells[0].innerHTML = i+1;
+        tblBody.rows[i].cells[5].innerHTML = "<img onClick='NewWindow(\"?mod=print_penerimaan_rev&gltid="+gltid+"\",\"DaftarDosis\", 1024, 800, \"yes\")' border='0' alt='Print GRN' title='Print GRN' src='images/icon/PrintPreview.gif' style='cursor:pointer;'/><img src='images/mark1.gif'  style='cursor:pointer;border:none;display:{HIDE2}' onclick='removeItem(" + i + ");' title='Remove item' />";
+    }
+    hitungTotal();
+}
+
+function removeItem(id) {
+ 
+	var tblList = document.getElementById("list_po");
+	var tblBody = tblList.tBodies[0];
+	tblBody.deleteRow(id);
+	updateIndex();
+}
+
+function clearList() {
+	var tblList     = document.getElementById("list_po");
+    var tblBody     = tblList.tBodies[0];
+	var lastRow     = tblBody.rows.length;
+    
+    for(var i=lastRow-1;i>=0;i--) {
+		removeItem(i);
+	}
+    
+}
+
+function proses_save(){
+    
+    var tblList         = document.getElementById("list_po");
+    var tblBody         = tblList.tBodies[0];
+    var no_po           = document.getElementsByName('no_po[]');
+    var nomor_invoice   = document.getElementsByName('nomor_invoice[]');
+    var coid            = document.getElementById('coid').value;
+    var due_date        = document.getElementsByName('due_date[]');
+    var register_type   = document.getElementById('register_type').value;
+    
+    if(register_type=='1'){
+        
+        if(coid==''){
+        
+            alert('Supplier belum dipilih !');
+            return false;
+        }
+        
+        if(tblBody.rows.length<1) {
+            alert('List Invoice belum diisi !');
+            return false;
+        }
+        
+        for(var i=0;i<no_po.length;i++) {
+            
+            if(nomor_invoice[i].value=='') {
+                alert('Nomor Invoice PO '+no_po[i].value+' belum diisi !');
+                nomor_invoice[i].focus();
+                return false;
+            }
+            
+            if(due_date[i].value=='') {
+                alert('Due date PO '+no_po[i].value+' belum diisi !');
+                due_date[i].focus();
+                return false;
+            }
+        }
+    }
+    else{
+        
+        if(document.getElementById('manual_invoice').value==''){
+            alert('Nomor Invoice Belum diisi !');
+            document.getElementById('manual_invoice').focus();
+            return false;
+        }
+    }
+    
+    
+    document.getElementById('frm').submit();
+}
+
+<!-- BEGIN DYNAMIC BLOCK: row -->
+addListPO('{nomor_po}','{nilai_inovice}','{nomor_invoice}','{due_date}','{gaaid}','{status}','{gltid}', '{VSJSID}','{gltid_ap}','{mystatus_ap}');
+<!-- END DYNAMIC BLOCK: row -->
+
+</script>
+
+<!-- START : ICEP 121012 -->
+<link rel="stylesheet" href="assets/autocomplete_cp/css/jquery.ui.all_cp.css">
+<!--<script src="assets/autocomplete_cp/js/jquery-1.8.0.js"></script> -->
+<script type="text/javascript" src="assets/scripts/jquery.json-2.2.js"></script>
+<script src="assets/autocomplete_cp/js/jquery.ui.core_cp.js"></script>
+<script src="assets/autocomplete_cp/js/jquery.ui.widget_cp.js"></script>
+<script src="assets/autocomplete_cp/js/jquery.ui.button_cp.js"></script>
+<script src="assets/autocomplete_cp/js/jquery.ui.position_cp.js"></script>
+<script src="assets/autocomplete_cp/js/jquery.ui.autocomplete_cp.js"></script>
+<style>
+.ui-combobox {
+	position: relative;
+	display: inline-block;
+}
+.ui-combobox-toggle {
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	margin-left: -1px;
+	padding: 0;
+	/* adjust styles for IE 6/7 */
+	*height: 1.7em;
+	*top: 0.1em;
+}
+.ui-combobox-input {
+	margin: 0;
+	padding: 0.3em;
+}
+</style>
+<script>
+(function( $ ) {
+	$.widget( "ui.combobox", {
+		_create: function() {
+			var input,
+				self = this,
+				select = this.element.hide(),
+				selected = select.children( ":selected" ),
+				value = selected.val() ? selected.text() : "",
+				wrapper = this.wrapper = $( "<span>" )
+					.addClass( "ui-combobox" )
+					.insertAfter( select );
+
+			input = $( "<input size='50'>" )
+                .attr( "title", "Silakan ketik nama penjamin yang dicari !" )
+				.appendTo( wrapper )
+				.val( value )
+				.addClass( "ui-state-default ui-combobox-input" )
+				.autocomplete({
+					delay: 0,
+					minLength: 0,
+					source: function( request, response ) {
+						var matcher = new RegExp( $.ui.autocomplete.escapeRegex(request.term), "i" );
+						response( select.children( "option" ).map(function() {
+							var text = $( this ).text();
+							if ( this.value && ( !request.term || matcher.test(text) ) )
+								return {
+									label: text.replace(
+										new RegExp(
+											"(?![^&;]+;)(?!<[^<>]*)(" +
+											$.ui.autocomplete.escapeRegex(request.term) +
+											")(?![^<>]*>)(?![^&;]+;)", "gi"
+										), "<font style='font-size: 1em; font-weight:bold;'>$1</font>" ),
+									value: text,
+									option: this
+								};
+						}) );
+					},
+					select: function( event, ui ) {
+						ui.item.option.selected = true;
+						self._trigger( "selected", event, {
+							item: ui.item.option
+						});
+                      
+					},
+					change: function( event, ui ) {
+						if ( !ui.item ) {
+							var matcher = new RegExp( "^" + $.ui.autocomplete.escapeRegex( $(this).val() ) + "$", "i" ),
+								valid = false;
+							select.children( "option" ).each(function() {
+								if ( $( this ).text().match( matcher ) ) {
+									this.selected = valid = true;
+                                  
+									return false;
+								}
+							});
+							if ( !valid ) {
+								// remove invalid value, as it didn't match anything
+								$( this ).val( "" );
+								select.val( "" );
+								input.data( "autocomplete" ).term = "";
+								return false;
+							}
+						}
+					}
+				})
+				.addClass( "ui-widget ui-widget-content ui-corner-left" );
+
+			input.data( "autocomplete" )._renderItem = function( ul, item ) {
+				return $( "<li></li>" )
+					.data( "item.autocomplete", item )
+					.append( "<a>" + item.label + "</a>" )
+					.appendTo( ul );
+			};
+
+			$( "<a>" )
+				.attr( "tabIndex", -1 )
+				.attr( "title", "Show All Items" )
+				.appendTo( wrapper )
+				.button({
+					icons: {
+						primary: "ui-icon-triangle-1-s"
+					},
+					text: false
+				})
+				.removeClass( "ui-corner-all" )
+				.addClass( "ui-corner-right ui-combobox-toggle" )
+				.click(function() {
+					// close if already visible
+					if ( input.autocomplete( "widget" ).is( ":visible" ) ) {
+						input.autocomplete( "close" );
+						return;
+					}
+
+					// work around a bug (likely same cause as #5265)
+					$( this ).blur();
+
+					// pass empty string as value to search for, displaying all results
+					input.autocomplete( "search", "" );
+					input.focus();
+				});
+		},
+
+		destroy: function() {
+			this.wrapper.remove();
+			this.element.show();
+			$.Widget.prototype.destroy.call( this );
+           
+		}
+	});
+    
+})( jQuery );
+
+$(function() {
+	$( "#coid" ).combobox();
+});
+
+</script>
+<!-- END : ICEP -->
+<!-- end finance_ap_register_invoice --> 

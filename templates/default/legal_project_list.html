@@ -1,0 +1,40 @@
+<!-- start legal_project_list.html -->
+
+<h1>LEGAL PROJECT LIST <a href="?mod=package&cmd=paket_add&{SID}" class="srch"><span>ADD PACKAGE</span></a></h1>
+
+
+	<table width="100%" align="center"     >
+	
+	<tr>
+		<td valign="middle" align="right">
+			
+		</td>
+  </tr>
+	
+</table>
+<div class="listing">
+<table width="100%">
+	<thead>
+  		<tr>
+  			<th width="40%">PROJECT</td>
+  			<th width="40%">DESCRIPTION</td>
+  			<th width="20%" align="center">FUNGSI</td>
+  		</tr>
+	</thead>  		
+  		
+  		<!-- BEGIN DYNAMIC BLOCK: row -->
+  		<tr class="{CLASS}">
+  			<td>&nbsp;&nbsp;{VPROJECT}</td>
+  			<td>{VNOTES}</td>
+  			<td align="center" >{OPEN_DETAIL} <a href="?mod=package&cmd=project_delete&project_id={VPROJECT_ID}&{SID}" onclick="if (! confirm('Are you sure deleting project ->{PAKET}')) return false;" ><image src="images/icon/del.png"  title="Delete Project"></a></td>
+  		</tr>
+  		<!-- END DYNAMIC BLOCK: row -->  		  		
+	
+	<tfoot>
+		<tr>
+			<td align="right" valign="middle" colspan="4" ></td>		
+		</tr>
+	</tfoot> 	
+</table>
+</th>
+<!-- END legal_project_list.html -->

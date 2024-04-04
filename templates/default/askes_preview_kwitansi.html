@@ -1,0 +1,129 @@
+<!-- start askes_preview_kwitansi -->
+<div class="print_function" id="divButtons">
+        
+    <input type="button" value="Print"  onClick="window.print();">
+    <input type="button" value="Close" onClick="JavaScript:window.close();"><input name="id_show" id="id_show" type="hidden" value="n" />
+     
+
+</div>
+
+<div class="print">
+
+<h1>
+    <div>
+    	Medical Record Number
+    	<span>{NOPID}</span>
+    </div>
+	TAGIHAN BIAYA PELAYANAN
+    <span>{VNOTE}</span></h1>
+
+<table width="100%">
+    <tr>
+        <td>
+        <!-- B: Info -->
+        <table width="100%">
+            <tr> 
+                <td colspan="4" class="label">Nama Pasien</td>
+            </tr>
+            <tr>
+              <td colspan="4" class="name">{NAMA}</td>
+            </tr>
+            <tr> 
+                <td width="20%" class="label">Tanggal Masuk</td>
+                <td width="30%">{REGDATE}</td>
+                <td width="20%" class="label">Tanggal Keluar</td>
+                <td width="30%">{VDIS_DATE}</td>
+            </tr>
+            <tr> 
+                <td class="label">No. Registrasi</td>
+                <td>{NOREG}</td>
+                <td class="label">Umur</td>
+                <td>{UMUR}</td>
+            </tr>
+            <tr>
+                <td class="label">Penanggung Jawab</td>
+                <td>{P_JAWAB}</td>
+                <td class="label">Perusahaan</td>
+                <td>{VPENJAMIN}</td>
+            </tr>
+            <tr> 
+                <td class="label">Alamat</td>
+                <td colspan="3">{ADDR}</td>
+            </tr>
+        </table>        
+        <!-- E: Info -->
+		</td>
+    </tr>
+    <tr>
+        <td>
+        <!-- B: Items -->
+        <table width="100%" class="bordered">
+        	<thead>
+            <tr> 
+                <th align="center">No</th>
+                <th>JENIS PELAYANAN</th>
+                <th align="center">JUMLAH</th>
+                <th align="center">TARIF <br>KESEPAKATAN</th>
+                <th align="center">TARIF SKB</th>
+                <th align="center">IUR BIAYA</th>
+            </tr>
+            </thead>
+            <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            {BSUBTITLE} 
+            <tr style="display:{TRDISP};"> 
+                <td align="right">{BNUM}.</td>
+                <td>{BTITLE}</td>
+                <td align="center">{BJUMLAH}</td>
+                <td align="right">{TARIF_K}</td>
+                <td align="right">{BAMOUNT}</td>
+                <td align="right">{AMOUNT}</td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->        
+            <tr> 
+                <td align="right" class="label"></td>
+                <td class="label">JUMLAH</td>
+                <td align="right" class="label"></td>
+                <td align="right" class="label">{VTOTALK}</td>
+                <td align="right" class="label">{VTOTAL}</td>
+                <td align="right" class="label">{VTOTALI}</td>
+            </tr>
+            </tbody>
+        </table>        
+        <!-- E: Items -->
+		</td>
+    </tr>
+    <tr>
+        <td>
+        <!-- B: Summary -->
+        <table width="100%">
+        	<tr>
+            	<td class="label">Terbilang : <em>{VTERBILANG}</em></td>
+            </tr>
+        </table>
+        <!-- E: Summary -->
+		</td>
+    </tr>
+    <tr>
+        <td>
+        <!-- B: Signature -->
+        <table width="100%" class="cleared">
+            <tbody>
+            <tr>
+                <td align="center" width="50%">
+                    <div style="height: 100px;">Penanggung Jawab</div>
+                    <strong><u>{P_JAWAB}</u><br>{NOPEG}</strong>
+                </td>
+                <td align="center">
+                    <div style="height: 100px;">{TANGGAL}<br />Ka. Divisi Keuangan</div>
+                    <strong><u>{KA_SIE_KEUANGAN}</u></strong>
+                </td>
+            </tr>
+            </tbody>
+        </table>         
+        <!-- E: Signature -->
+		</td>
+    </tr>
+</table>
+</div>
+<!-- end askes_preview_kwitansi -->

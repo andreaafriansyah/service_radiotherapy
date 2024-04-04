@@ -1,0 +1,40 @@
+<!-- start laporan_pemesanan_rop.html-->
+<div id="functions">
+    <ul>
+        <li><a href="#" onClick="window.print();">Print</a></li>
+        <li><a href="#" onClick="window.close();">Tutup</a></li>
+    </ul>
+</div>
+
+<div id='previews'>
+	<h1> Laporan Pemesanan ROP</h1>
+<br></br>
+<h3>{tgl1} s/d {tgl2}</h3>
+	<table width="100%" class='bdr1 pad'> 
+	<thead>
+		<tr>
+			<th>No</th>
+			<th>TANGGAL AKSI</th>
+			<th>KODE BARANG</th>
+			<th>NAMA BARANG</th>
+			<th>ROP</th>
+			<th>USER AKSI</th>
+			<th>KETERANGAN</th>
+		</tr>
+	</thead>
+	<tbody>
+	<!-- BEGIN DYNAMIC BLOCK: row -->
+		<tr>
+			<td>{VNO}</td>
+			<td>{VTGL}</td>
+			<td>{VKODE_BRG}</td>
+			<td>{VNAMA_BRG}</td>
+			<td>{VROP}</td>
+			<td>{VUSER}</td>
+			<td>{VKETERANGAN}</td>
+		</tr>
+	<!-- END DYNAMIC BLOCK: row -->
+
+	</tbody></table>
+</div>
+<!-- end laporan_pemesanan_rop.html-->

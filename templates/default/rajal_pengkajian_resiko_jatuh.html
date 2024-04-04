@@ -1,0 +1,86 @@
+ <!--start rajal_pengkajian_resiko_jatuh.html-->
+<style type="text/css">
+	
+	pre {
+		font-family:Arial, Helvetica, sans-serif;
+		font-size: 11px;
+		font-weight:normal;	
+		}
+
+</style>
+<script>
+	function cb_fungsi(){
+	   if(document.getElementById('cb1').checked && document.getElementById('p1').checked )
+	   {
+			document.getElementById('op3').checked = true;
+	   }
+	   else if(document.getElementById('cb1').checked && document.getElementById('p2').checked )
+	   {
+			document.getElementById('op2').checked = true;
+	   }
+	   else if(document.getElementById('cb2').checked && document.getElementById('p1').checked )
+	   {
+			document.getElementById('op2').checked = true;
+	   }
+	    else if(document.getElementById('cb2').checked && document.getElementById('p2').checked )
+	   {
+			document.getElementById('op1').checked = true;
+	   }
+	}
+</script>
+<body {ERRALERT}>
+<div id="daily_dose" >
+<form name="frm_soap" method="post" action="?mod=rajal_pengkajian&cmd=resiko_jatuh_act&pid={VPID}&regpid={VREGPID}&page=pengkajian_resiko_jatuh&mode={vmode}&{SID}" onSubmit="return chkform_addform(this)" style="background:none; border:none; outline: none; padding: 0;">
+<input name="mode" type="hidden" id="mode" value="{vmode}">
+	<div class="listing">
+	<div class="tableTitle" style="margin: 0;">PENGKAJIAN RESIKO JATUH PASIEN RAWAT JALAN / DI POLIKLINIK ( GET UP AND GO )</div>
+	<table width="100%">
+	<tr>
+		<th width="5%">NO</th>
+		<th width="60%">PENGKAJIAN</th>
+		<!-- <th width="30%">{OBAT}</th> -->
+		<th width="15%">YA</th>
+		<th width="20%">TIDAK</th>
+	</tr>
+	<tr>
+		<td>1</td>
+		<td>Cara berjalan pasien ( salah satu atau lebih )<br>
+			a.	Tidak seimbang / sempoyongan / limbung<br>
+			b.	Jalan dengan menggunakan alat bantu ( kruk, tripot, kursi roda, orang lain
+		</td>
+		<td><center><input type="radio" name="cara_berjalan" value="t" id="cb1" onClick="cb_fungsi()" {CHK_CB_1}></center></td>
+		<td><center><input type="radio" name="cara_berjalan" value="f" id="cb2" onClick="cb_fungsi()" {CHK_CB_2}></center></td>
+	</tr>
+	<tr>
+		<td>2</td>
+		<td>Menopang saat akan duduk : tampak memegang pinggiran kursi atau meja / benda lain sebagai penopang saat akan duduk</td>
+		<td><center><input type="radio" name="penopang" value="t" id = "p1" onClick="cb_fungsi()" {CHK_PENOPANG_1}></center></td>
+		<td><center><input type="radio" name="penopang" value="f" id = "p2" onClick="cb_fungsi()" {CHK_PENOPANG_2}></center></td>
+	</tr>
+	<tr>
+		<td colspan="2" width="40%"><center style="font-weight:bold;">HASIL</center></td>
+		<td colspan="2"><center style="font-weight:bold">TINDAKAN</center></td>
+	</tr>
+	<tr>
+		<td colspan="2" style="border-right:1px solid #ccc;"><input type="radio" name="hasil" id="op1" value ="0" {CHK_HASIL_1}>Tidak beresiko  :    Tidak ditemukan no 1 dan 2 </td>
+		<td colspan="2">Tidak ada tindakan</td>
+	</tr>
+	<tr>
+		<td colspan="2" style="border-right:1px solid #ccc;"><input type="radio" name="hasil" id="op2" value="1" {CHK_HASIL_2}>Resiko rendah  :   Ditemukan salah satu dari no 1 atau  2</td>
+		<td colspan="2">Edukasi</td>
+	</tr>
+	<tr>
+		<td colspan="2" style="border-right:1px solid #ccc;"><input type="radio" name="hasil" id="op3" value="2" {CHK_HASIL_3}>Resiko tinggi     :   Ditemukan 1 dan 2</td>
+		<td colspan="2">Pasang pita / gelang kuning & diberi Edukasi</td>
+	</tr>
+	<tfoot>
+		<tr>
+				<td colspan="9"></td>
+		</tr>
+	</tfoot>
+	</table>
+    <input type="submit"  id="btn_submit" name="btn_submit" value="Simpan" style="margin-left:20px">
+	</form>
+  </div>
+</div>
+<!-- end rajal_pengkajian_resiko_jatuh.html>>

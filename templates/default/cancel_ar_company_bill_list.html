@@ -1,0 +1,104 @@
+<!-- start cancel_ar_company_bill_list.html -->
+<div class="general-container">
+
+    <script src="images/calendar2.js" type=text/javascript></script>
+
+    <script src="images/calendar2-en.js" type=text/javascript></script>
+    <script src="images/calendar2-start.js" type=text/javascript></script>
+    <link title=win2k-1 media=all href="images/calendar2-blue.css" type=text/css rel=stylesheet>
+
+    <form method="GET" action="?" name="frm" class="forms">
+    <header>{LIST_OF_AR}</header>
+    <font color="#FF0000">{ERRMSG}</font>
+    <input type="hidden" name="mod" id="mod" value="report_company_bill">
+    <input type="hidden" name="cmd" id="cmd" value="cancel_ar_company_bill_list">
+    <input type="hidden" name="is_excel" value="0">
+    <div class="padding-10 form-bg">
+        <fieldset class="tsx">
+            <div>
+                <label class="float-fix">{PERIODA_TGL}</label>
+                <select class="float" style="width: 22%;" name="date_id" id="date_id"> 
+                    <option value="1" {tgl_cancel}>Tanggal Cancel</option> 
+                    <option value="2" {tgl_invoice}>Tanggal Invoice</option>
+                </select>
+                <select class="float" style="width: 8%;" name="d_s">
+                    {CBO_DAYS_S}
+                </select>
+                <select class="float" style="width: 16%;" name="m_s">
+                    {CBO_MONTHS_S}
+                </select>
+                <select class="float" style="width: 12%;" name="y_s">
+                    {CBO_YEARS_S}
+                </select>
+                <span class="float" style="margin: 5px 10px;">{SAMPAI}</span>
+                <select class="float" style="width: 8%;" name="d_e">
+                    {CBO_DAYS_E}
+                </select>
+                <select class="float" style="width: 16%;" name="m_e">
+                    {CBO_MONTHS_E}
+                </select>
+                <select class="float" style="width: 12%;" name="y_e">
+                    {CBO_YEARS_E}
+                </select>                
+            </div>
+        </fieldset>
+        <fieldset class="thd">
+            <div>
+                <label>{NAMA_PERUSAHAAN}</label>
+                {CBO_FIRM}
+            </div>
+        </fieldset>
+    </div>
+        <footer>
+            <input class="btn btn-default" type="submit" name="excel"  value="{{Ekspor Ke Excel}}" onclick="this.form.is_excel.value='1'; this.form.mod.value='report_company_bill_noheader';">
+            <input class="btn btn-primary" type="submit" name="doList"  value="{Lihat}" onclick="this.form.is_excel.value='0';">
+        </footer>
+    </form>
+
+    <form name="frmx" id="frmx" action="?mod=report_company_bill&cmd=receive_company_bill&{SID}" method="post">
+    <table width="100%" class="typ1 strp">
+    <thead>
+    <tr>
+    <th align="center" />{NO}</td>
+    <th align="center">{NAMA_PASIEN}</th>
+    <th align="center">{CANCEL_DATE}</th>
+    <th align="center">{CANCEL_BY}</th>
+    <th align="center">{PAYMENT_DATE}</th>
+    <th align="center">{DUE_DATE}</th>
+    <th align="center">{TOTAL_HUTANG}</th>
+    </tr>
+    </thead>
+    <tbody>
+    <!-- BEGIN DYNAMIC BLOCK: grp -->
+    <tr>
+    <td align="left" class="label"><b> {FNO} </b></td>
+    <td colspan="6" class="label"><b>{FIRM} (<font size="0.5pt">Ref : {INV_NUM}</font>) (Total Invoice : {INV_AMT})</b></td>
+    </tr>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr >
+    <td align="center">{VNO}</td>
+    <td align="center">{VPATIENT}</td>
+    <td align="center">{VCANCEL_DATE}</td>
+    <td align="center">{VCANCEL_BY}</td>
+    <td align="center">{VPAYMENT_DATE}</td>
+    <td align="center">{VDUE_DATE}</td>
+    <td align="right">{VBILL}</td >
+    </tr>
+    <!-- END DYNAMIC BLOCK: row -->    	
+    <tr >
+    <td align="right" colspan="6" class="label">{Sub_Total} &nbsp; &nbsp; {FIRM} (<font size="0.5pt">Ref : {INV_NUM}</font>) (Total Invoice : {INV_AMT})</td>
+    <td height="25" align="right" nowrap class="label">{VSUBTOTAL}</td>
+
+    <!-- END DYNAMIC BLOCK: grp -->
+    </tbody>
+    <tfoot>
+    <tr>
+    <td colspan="6" align="right" class="label"><b>T O T A L</b></td>
+    <td align="right" nowrap class="label"><b>{totsum}</b></td>
+    </tr>
+    </tfoot>
+    </table>
+    </form>
+
+</div>
+<!-- end ar_company_bill_list.html -->

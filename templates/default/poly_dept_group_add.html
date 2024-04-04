@@ -1,0 +1,42 @@
+<!-- start fa_settings_lantai_save.html -->
+<script type="text/javascript">
+
+function prosesSimpan() {
+    
+    if(document.getElementById('nama_group').value=='') {
+        alert('Nama Group belum diisi !');
+        document.getElementById('nama_group').focus();
+        return false;
+    }
+    
+    if(confirm('Pastikan data-data telah diisi dengan benar. Lanjutkan proses ?')) {
+        document.getElementById('frm_input').submit();
+    }
+    else
+        return false
+
+}
+</script>
+<div class="general-container">
+    <form method="post" action="?mod=poly_ctrl&cmd=poly_dept_group_act" id="frm_input" name="frm_input" class="forms" style="width: 100%">
+        <header>{TITLE}</header>
+        <input type="hidden" name="dgid" id="dgid" value="{DGID}" />
+        <div class="padding-10 form-bg">
+            <fieldset>
+                <div>
+                    <label>{{Nama}}</label>
+                    <input type="text" id="nama_group" name="nama_group" value="{NAMA_GROUP}" style="width: 100%"><br>
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <div class="left">
+                <input class="btn btn-primary" type="button" value="{{Save}}" onclick="prosesSimpan();" />
+                <input class="btn btn-default" type="button" value="{{Back}}" onclick="window.location.replace('?mod=poly_ctrl&cmd=poly_dept_group_list');" />
+            </div>
+        </footer>
+    </form>
+
+</div>
+
+<!-- end fa_settings_lantai_save.html -->

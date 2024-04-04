@@ -1,0 +1,151 @@
+<!-- start report_reg_by_age.html-->
+<FORM METHOD=POST action="" name="login_form">
+  <table width="100%"  align="center"   >
+    <tr> 
+      <td colspan="2" ><img src="images/icon/tindakan.gif" width="27" height="17" align="absmiddle">REGISTRATION REPORT BY AGE</td>
+    </tr>
+    <tr> 
+      <td width="10%">&nbsp;{Periode} : &nbsp; </td>
+      <td width="65%"> <select name="m" >{M}
+        </select> &nbsp;/&nbsp; <select name="y" >{Y}
+        </select> &nbsp;&nbsp; 
+	  <input name="login_button" type="submit"  value=" {Tampil} " onClick="document.login_form.login_button.disabled=true;document.login_form.login_button.bgcolor='#ABB4CC';document.login_form.login_button.value='PLEASE WAIT ....';document.login_form.submit();"></td>
+    </tr>
+  </table>
+</FORM>
+<table width="100%"  align="center"  >
+    <tr> 
+      <td width="65%" align="center">{RS NAME}<br />
+        {RS ADDRESS}, {RS CITY}<br />
+        {RS PHONE}<br />
+        <br />
+        REGISTRATION REPORT BY AGE </td>
+    </tr>
+</table>
+<br>
+<table width="100%"  align="center"   >
+  <tr>
+    <td height="17" width="150" align="center" >Umur</td>
+   <td width="76" align="center"  colspan="2">0 - &lt; 28 hr</td>
+    <td width="90" align="center"  colspan="2">28 hr - &lt; 1 Th</td>
+    <td width="65" align="center"  colspan="2">1 - 5 Th</td>
+    <td width="90" align="center"  colspan="2">6 - 15Th</td>
+    <td width="43" align="center"  colspan="2">16 - 25Th</td>
+    <td width="52" align="center"  colspan="2">26 - 30Th</td>
+    <td width="52" align="center"  colspan="2">31 - 35Th</td>
+    <td width="52" align="center"  colspan="2">36 - 40Th</td>
+	<td width="66" align="center"  colspan="2">41 - 45Th</td>
+    <td width="52" align="center"  colspan="2">46 - 50Th</td>
+    <td width="65" align="center"  colspan="2">51 - 55Th</td>
+    <td width="62" align="center"  colspan="2">56 - 60Th</td>
+    <td width="65" align="center"  colspan="2">61 - 65Th</td>
+    <td width="62" align="center"  colspan="2">>66 Th</td>
+    <td  width="167" align="center" >Total</td>
+  </tr>
+    <tr>
+    <td height="17" width="150" align="center" >{Jkel}</td>
+   <td width="76" align="center" >M</td>
+    <td width="90" align="center" >F</td>
+    <td width="65" align="center" >M</td>
+    <td width="90" align="center" >F</td>
+    <td width="43" align="center" >M</td>
+    <td width="52" align="center" >F</td>
+    <td width="52" align="center" >M</td>
+    <td width="52" align="center" >F</td>
+	<td width="66" align="center" >M</td>
+    <td width="52" align="center" >F</td>
+    <td width="65" align="center" >M</td>
+    <td width="62" align="center" >F</td>
+    <td width="65" align="center" >M</td>
+    <td width="62" align="center" >F</td>
+    <td width="65" align="center" >M</td>
+    <td width="62" align="center" >F</td>
+    <td width="65" align="center" >M</td>
+    <td width="62" align="center" >F</td>
+    <td width="65" align="center" >M</td>
+    <td width="62" align="center" >F</td>
+    <td width="65" align="center" >M</td>
+    <td width="62" align="center" >F</td>
+    <td width="65" align="center" >M</td>
+    <td width="62" align="center" >F</td>
+    <td width="65" align="center" >M</td>
+    <td width="62" align="center" >F</td>
+    <td width="65" align="center" >M</td>
+    <td width="62" align="center" >F</td>
+    <td  width="167" align="center" >Total</td>
+  </tr>
+   <tr>
+    <td align="center">Jumlah</td>
+    <td align="center">{V1M}</td>
+    <td align="center">{V1F}</td>
+    <td align="center">{V2M}</td>
+	<td align="center">{V2F}</td>
+    <td align="center">{V3M}</td>
+    <td align="center">{V3F}</td>
+    <td align="center">{V4M}</td>
+	<td align="center">{V4F}</td>
+    <td align="center">{V5M}</td>
+	<td align="center">{V5F}</td>
+    <td align="center">{V6M}</td>
+    <td align="center">{V6F}</td>
+    <td align="center">{V7M}</td>
+    <td align="center">{V7F}</td>
+    <td align="center">{V8M}</td>
+    <td align="center">{V8F}</td>
+    <td align="center">{V9M}</td>
+    <td align="center">{V9F}</td>
+    <td align="center">{V10M}</td>
+    <td align="center">{V10F}</td>
+    <td align="center">{V11M}</td>
+    <td align="center">{V11F}</td>
+    <td align="center">{V12M}</td>
+    <td align="center">{V12F}</td>
+    <td align="center">{V13M}</td>
+    <td align="center">{V13F}</td>
+    <td align="center">{V14M}</td>
+    <td align="center">{V14F}</td>
+     <td align="center">{VTOT}</td>
+   </tr>
+    <tr>
+    <td align="center">Total</td>
+    <td align="center"  colspan="2">{VT1}</td>
+    <td align="center"  colspan="2">{VT2}</td>
+    <td align="center" colspan="2">{VT3}</td>
+	<td align="center"  colspan="2">{VT4}</td>
+    <td align="center"  colspan="2">{VT5}</td>
+    <td align="center"  colspan="2">{VT6}</td>
+    <td align="center"  colspan="2">{VT7}</td>
+	<td align="center"  colspan="2">{VT8}</td>
+    <td align="center"  colspan="2">{VT9}</td>
+	<td align="center"  colspan="2">{VT10}</td>
+    <td align="center"  colspan="2">{VT11}</td>
+    <td align="center"  colspan="2">{VT12}</td>
+     <td align="center"  colspan="2">{VT13}</td>
+    <td align="center"  colspan="2">{VT14}</td>
+      <td align="center">{VTTOT}</td>
+   </tr>
+</table>
+
+ <br>
+ <table width="100%"  align="center"  >
+    <tr> 
+      <td width="65%" align="left">NB: </td>
+    </tr>
+     <tr> 
+      <td width="65%" align="left">1. This Statistik Exclude OTC (Pharmacy, Lab, Radiologi) </td>
+    </tr>
+     <tr> 
+      <td width="65%" align="left">2. This Statistik Exclude UGD, GIZI </td>
+    </tr>
+     <tr> 
+      <td width="65%" align="left">3. This Statistik Exclude IP </td>
+    </tr>
+    <tr> 
+      <td width="65%" align="left">4. This Statistik Base On Registration Date</td>
+    </tr>
+</table>
+ 
+<br>
+<input type="button" value = "{Tutup}" onClick="JavaScript:window.close();"  >
+&nbsp;{SAVE_TO_EXCEL}
+<!-- end report_reg_by_age.html -->

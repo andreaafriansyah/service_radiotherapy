@@ -1,0 +1,151 @@
+<!-- start medical_treatment_patient_print_tlk.html -->
+<style>
+
+
+.print table td {
+    border-bottom: 0 solid #ccc;
+    padding: 0px;
+    vertical-align: top;
+
+}
+.print h1{
+ font-size:17px;
+}
+</style>
+<body leftmargin="0" topmargin="0" onLoad="window.print();">
+<div class="print" style="padding:0px;width:{VUKURAN}cm;">
+   
+<!--<h1 style="border:none;text-align:center">RUMAH SAKIT UMUM DAERAH
+</h1>
+<h1 style="border:none;margin-top:-20px;text-align:center">KOTA CILEGON</h1>
+
+<table width="100%">
+    	<tr>
+        	<td width="40%">{No. Registrasi}</td>
+            <td width="1%">:</td>
+            <td width="59%">{VNO_REG}</td>
+     </tr>
+        <tr>
+        	<td>{No. RM}</td>
+            <td>:</td>
+            <td>{VNO_RM}</td>
+        </tr>
+        <tr>
+        	<td>{Unit / Poliklinik / Ruangan}</td>
+            <td>:</td>
+            <td>{VPOLI}</td>
+        </tr>
+    </table>
+    <br/>-->
+    <div style="text-align:center"><h1 style="border:none">{DAFTAR PERINCIAN BIAYA TINDAKAN BHP DAN OBAT}</h1></div>
+	<br/>
+    <table width="100%">
+    	<tr>
+        	<td width="40%">{Nama Pasien}</td>
+            <td width="1%">:</td>
+            <td width="59%">{VNAMA}</td>
+      </tr>
+          	<tr>
+        	<td width="40%">{No. Registrasi}</td>
+            <td width="1%">:</td>
+            <td width="59%">{VNO_REG}</td>
+     </tr>
+        <tr>
+        	<td>{No. RM}</td>
+            <td>:</td>
+            <td>{VNO_RM}</td>
+        </tr>
+        <tr>
+        	<td>{Unit / Poliklinik / Ruangan}</td>
+            <td>:</td>
+            <td>{VPOLI}</td>
+        </tr>
+        <tr>
+        	<td>{Jenis Kelamin}</td>
+            <td>:</td>
+            <td>{VJENIS_KELAMIN}</td>
+        </tr>
+        <tr>
+        	<td>{Umur}</td>
+            <td>:</td>
+            <td>{VUMUR}</td>
+        </tr>
+        <tr>
+        	<td>{Alamat}</td>
+            <td>:</td>
+            <td>{VALAMAT}</td>
+        </tr>
+        <tr>
+        	<td>{Dokter}</td>
+            <td>:</td>
+            <td>{VDOKTER}</td>
+        </tr>
+        <tr>
+        	<td>{Status Pembayaran}</td>
+            <td>:</td>
+            <td>{VSTATUSPEMBAYARAN}</td>
+        </tr>
+    </table>
+    <br/>
+    <table width="100%">
+    	<thead>
+        	<tr>
+            	<th width="3%">{No.}</th>
+                <th width="62%">{Jenis Tindakan}</th>
+                <th width="11%">Qty</th>
+                <th width="11%">{Total}</th>
+          </tr>
+        </thead>
+        <tbody>
+        <!-- BEGIN DYNAMIC BLOCK: row -->  
+        	<tr>
+            	<td align="center">{VNO}</td>
+                <td>{VJENISTINDAKAN}
+                	<div style="color:#FF0000"><em>[{VDOKTER_tindakan}]</em></div>
+                </td>
+                <td align="center">{VQTY}</td>
+                <td align="right">{VTOTAL}</td>
+            </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+        {KOMPONEN_TAMBAHAN}      
+        </tbody>
+        <tfoot>
+        	<tr>
+        		<td colspan="2">{Total} Seluruhnya</td>
+            	<td align="center">{TOT_QTY}</td>
+                <td align="right">{TOT_TOTAL}</td>
+            </tr>
+        </tfoot>
+    </table>
+    <br/>
+    <table width="100%">
+    	<tr>
+        	<td width="29%" height="32">Sudah Termasuk PPn 10%</td>
+            <td width="33%">&nbsp;</td>
+          <td width="38%" align="center">Semarang, {Now}</td>
+      </tr>
+        <tr>
+        	<td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+        </tr> 
+   	
+         <tr>
+        	<td>Petugas Kasir</td>
+            <td align="center">Pasien</td>
+            <td align="center">Petugas</td>
+        </tr>
+        <tr>
+        	<td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+        </tr>
+        <tr>
+        	<td>(....................)</td>
+            <td align="center">(....................)</td>
+            <td align="center">({VPETUGAS})</td>
+        </tr>
+    </table>
+</div>
+</body>
+<!-- end medical_treatment_patient_print_tlk.html -->

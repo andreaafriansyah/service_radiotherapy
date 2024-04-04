@@ -1,0 +1,1240 @@
+<!--Start pengkajian_rawat_inap_perawat_kajian_neonatus.html-->
+<script type="text/javascript">
+    $(document).ready(function(){
+        loadScore();
+        show_hide();
+        //select masalah keperawatan
+        var str = '{str_check}';
+        var temp = new Array();
+        temp = str.split(",");
+        $("#masalah_keperawatan").val(temp);
+
+        //select kebutuhan edukasi
+        var str2 = '{str_check2}';
+        var temp2 = new Array();
+        temp2 = str2.split(",");
+        $("#kebutuhan_edukasi").val(temp2);
+
+        //disable input
+        var mode = '{VMODE}';
+        var uid = '{UID}';
+        if (mode == 'update') {
+            $(":input").each(function(){
+                var alt = $(this);
+                if(alt.attr("type")!= "button")
+                    alt.attr("disabled","true");
+            }); 
+            if (uid == 't') {
+                $("#edit").hide();
+            }; 
+        }else{
+            $("#edit").hide();
+        }
+    });
+    function loadScore(){
+        var total = 0;
+        for (var i = 1; i <= 6; i++) {
+            $("#score"+i).val($("#rt"+i).val());
+            total += parseInt($("#rt"+i).val());
+        };
+        $("#scoretot").val(total);
+
+        var total2 = 0;
+        for (var j = 1; j <= 5; j++) {
+            $("#skor"+j).val($("#ds"+j).val());
+            total2 += parseInt($("#ds"+j).val());
+        };
+        $("#skortot").val(total2);
+
+        var total3 = 0;
+        for (var k = 1; k <= 10; k++) {
+            $("#skor_nyeri"+k).val($("#sn"+k).val());
+            total3 += parseInt($("#sn"+k).val());
+        };
+        $("#skor_nyeritot").val(total3);
+    }
+    function tampilScore(no){
+        $("#score"+no).val($("#rt"+no).val());
+        loadScore();
+    }
+    function tampilScore2(no){
+        $("#skor"+no).val($("#ds"+no).val());
+        loadScore();
+    }
+    function tampilScoreNyeri(no){
+        $("#skor_nyeri"+no).val($("#sn"+no).val());
+        loadScore();
+    }
+    function add_row(){
+        var tblList     = document.getElementById("table_riwayat");
+        var tblBody     = tblList.tBodies[0];
+        var lastRow     = tblBody.rows.length;  
+        var row         = tblBody.insertRow(lastRow);
+
+        var newCell = row.insertCell(0);
+        newCell.align ="center";
+        newCell.innerHTML = lastRow+1;
+
+        var newCell0 = row.insertCell(1);
+        newCell0.align ="center";
+        newCell0.innerHTML = '<input type="hidden" name="add_riwayat_persalinan[]" value="add"><input type="text" style="width: 100%;" name="bb_lahir[]" id="bb_lahir_'+lastRow+'">';
+
+        var newCell1 = row.insertCell(2);
+        newCell1.align ="center";
+        newCell1.innerHTML = '<select name="jenis_kelamin[]" id="jenis_kelamin_'+lastRow+'" style="width: 100%;"><option value="l">Perempuan</option><option value="p">Laki Laki</option></select>';    
+        
+        var newCell2 = row.insertCell(3);
+        newCell2.align ="center";
+        newCell2.innerHTML = '<select name="jenis_persalinan_[]" id="jenis_persalinan_'+lastRow+'" style="width: 100%;"><option value="0">Spontan</option><option value="1">Ekstrasi Forcep</option><option value="2">Ekstrasi Vacum</option><option value="3">Sectio Cesaria</option></select>';
+
+        var newCell3 = row.insertCell(4);
+        newCell3.align ="center";
+        newCell3.innerHTML = '<select name="komplikasi_persalinan[]" id="komplikasi_persalinan_'+lastRow+'" style="width: 100%;"><option value="0">KPD</option><option value="1">Infeksi Intrapartum</option><option value="2">CPD</option><option value="3">Pendarahan</option><option value="4">Lainnya</option></select>';
+
+        var newCell4 = row.insertCell(5);
+        newCell4.align ="center";
+        newCell4.innerHTML = '<select name="kondisi_saat_ini[]" id="kondisi_saat_ini_'+lastRow+'" style="width: 100%;"><option value="0">Hidup Sehat</option><option value="1"}>Meninggal 1 Hari</option><option value="2"}>Meninggal 28 Hari</option><option value="3"}>Meninggal &GT; 28 Hari</option></select>';
+        var newCell5 = row.insertCell(6);
+        newCell5.align ="center";
+        newCell5.innerHTML = '<input type="text" style="width: 100%;" id="riwayat_imunisasi[]" name="riwayat_imunisasi_'+lastRow+'">';
+    }  
+    function show_hide(){
+        if (document.getElementById('asal_pengkajian').value =='1') document.getElementById('asal_pengkajian_note').style.display ='';
+        else document.getElementById('asal_pengkajian_note').style.display ='none';
+        if (document.getElementById('tempat_anc').value =='3') document.getElementById('tempat_anc_note').style.display ='';
+        else document.getElementById('tempat_anc_note').style.display ='none';
+        if (document.getElementById('komplikasi_kehamilan').value =='5') document.getElementById('komplikasi_note').style.display ='';
+        else document.getElementById('komplikasi_note').style.display ='none';
+        if (document.getElementById('riwayat_alergi').value =='3') document.getElementById('riwayat_alergi_note').style.display ='';
+        else document.getElementById('riwayat_alergi_note').style.display ='none';
+        if (document.getElementById('reaksi_alergi').value =='f') document.getElementById('reaksi_alergi_note').style.display ='';
+        else document.getElementById('reaksi_alergi_note').style.display ='none';
+        if (document.getElementById('tanda_lahir').value =='0') document.getElementById('tanda_lahir_note').style.display ='';
+        else document.getElementById('tanda_lahir_note').style.display ='none';
+        if (document.getElementById('telinga').value =='1') document.getElementById('telinga_note').style.display ='';
+        else document.getElementById('telinga_note').style.display ='none';
+        if (document.getElementById('hidung').value =='2') document.getElementById('hidung_note').style.display ='';
+        else document.getElementById('hidung_note').style.display ='none';
+        if (document.getElementById('respirasi').value =='2') document.getElementById('respirasi_note').style.display ='';
+        else document.getElementById('respirasi_note').style.display ='none';
+        if (document.getElementById('tali_pusat').value =='3') document.getElementById('tali_pusat_note').style.display ='';
+        else document.getElementById('tali_pusat_note').style.display ='none';
+        if (document.getElementById('genetalia_pr').value =='1') document.getElementById('genitalia_pr_note').style.display ='';
+        else document.getElementById('genitalia_pr_note').style.display ='none';
+        if (document.getElementById('genetalia_lk').value =='1') document.getElementById('genitalia_lk_note').style.display ='';
+        else document.getElementById('genitalia_lk_note').style.display ='none';
+        if (document.getElementById('ekstremitas_bawah').value =='1') document.getElementById('ekstremitas_bawah_note').style.display ='';
+        else document.getElementById('ekstremitas_bawah_note').style.display ='none';
+        if (document.getElementById('ekstremitas_atas').value =='1') document.getElementById('ekstremitas_atas_note').style.display ='';
+        else document.getElementById('ekstremitas_atas_note').style.display ='none';
+        if (document.getElementById('kelainan_tulang').value =='t') document.getElementById('kelainan_tulang_note').style.display ='';
+        else document.getElementById('kelainan_tulang_note').style.display ='none';
+        if (document.getElementById('tulang_belakang').value =='1') document.getElementById('tulang_belakang_note').style.display ='';
+        else document.getElementById('tulang_belakang_note').style.display ='none';
+        if (document.getElementById('tinggal_dengan').value =='1') document.getElementById('pasien_tinggal_note').style.display ='';
+        else document.getElementById('pasien_tinggal_note').style.display ='none';
+        if (document.getElementById('keluarga_merokok').value =='t') document.getElementById('keluarga_perokok').style.display ='';
+        else document.getElementById('keluarga_perokok').style.display ='none';
+        if (document.getElementById('alat_bantu').value =='1' || document.getElementById('alat_bantu').value =='2') document.getElementById('alat_bantu_note').style.display ='';
+        else document.getElementById('alat_bantu_note').style.display ='none';
+        if (document.getElementById('rujukan_komunitas').value =='t') document.getElementById('rujukan_komunitas_note').style.display ='';
+        else document.getElementById('rujukan_komunitas_note').style.display ='none';
+    }
+</script>
+<div class="subwrap">
+    <h1>History Kajian Neonatus</h1>
+    <div class="listing">
+        <table width="100%" id="tableVisit">
+            <thead>
+                <tr>
+                    <th width="10%">Tanggal</th>
+                    <!-- <th width="35%">Dokter</th> -->
+                    <th width="35%">Edited By</th>
+                    <!-- <th width="10%">Tanggal Input</th> -->
+                </tr>
+            </thead>
+            <tbody>
+                  <!-- BEGIN DYNAMIC BLOCK: row -->
+                  <tr> 
+                    <td align="center"><a href="?mod=ranap_pengkajian_perawat_kajian_neonatus&pnnid={VPNNID}&pid={VPID}&mode=tampil&regpid={VREGPID}">{DATE} {TIME}</a></td>
+                    <!-- <td>{VDOKTER}</td> -->
+                    <td align="center">{VUSER}</td>
+                    <!-- <td align="center">{VTANGGAL_INPUT}</td> -->
+                  </tr>
+                  <!-- END DYNAMIC BLOCK: row -->
+            </tbody>
+        </table>
+    </div>
+    <h1>Kajian Neonatus</h1>
+    <form method="post" action="?mod=ranap_pengkajian_perawat_kajian_neonatus_add&pid={VPID}&regpid={VREGPID}&mode={VMODE}&{SID}" name="frm" id="frm">
+        <input type="hidden" name="pnnid" value="{VPNNID}" />
+        <table width="100%">
+            <tbody>
+                <tr>
+                    <td colspan="4" class="group tits">PENGKAJIAN AWAL</td>
+                </tr>
+                <tr>
+                    <td width="20%" class="label">Tiba di Ruangan</td>
+                    <td width="30%"><input type="text" style="width: 60px; text-align: center;" id="tgl_tiba" name="tgl_tiba" value="{vtgl_tiba}"><img width="16" src="images/date_picker.gif" onclick="return showCalendar('tgl_tiba', 'dd-mm-y')" > Pukul : <input type="text" placeholder="00:00" style="width: 40px; text-align: center;" id="jam_tiba" name="jam_tiba" value="{vjam_tiba}"></td>
+                    <td width="20%" class="label">Pengkajian Dilakukan</td>
+                    <td width="30%"><input type="text" style="width: 60px; text-align: center;" id="tgl_pengkajian" name="tgl_pengkajian" value="{vtgl_pengkajian}"> <img width="16" src="images/date_picker.gif" onclick="return showCalendar('tgl_pengkajian', 'dd-mm-y')" > Pukul : <input type="text" placeholder="00:00" style="width: 40px; text-align: center;" id="jam_pengkajian" name="jam_pengkajian" value="{vjam_pengkajian}"></td>
+                </tr>
+                <tr>
+                    <td width="20%" class="label">Asal Masuk</td>
+                    <td>
+                        <select name="asal_masuk" id="asal_masuk" style="width: 100%;">
+                            <option value="0">Admission</option>
+                            <option value="1" {CHKASALMASUK1}>Poliklinik</option>
+                            <option value="2" {CHKASALMASUK2}>Installasi Gawat Darurat</option>
+                            <option value="3" {CHKASALMASUK3}>OK</option>
+                        </select>
+                    </td>
+                    <td width="20%" class="label">Pengkajian diperoleh dari</td>
+                    <td>
+                        <select name="asal_pengkajian" id="asal_pengkajian" onchange="show_hide();">
+                            <option value="0">Pasien</option>
+                            <option value="1" {CHKASALPENGKAJIAN}>Orang Lain</option>
+                        </select>
+                        Hubungan : <input type="text" placeholder="Isi jika dipilih orang lain." style="width: 30%;" id="asal_pengkajian_note" name="asal_pengkajian_note" value="{vasal_pengkajian_note}">
+                    </td>
+                </tr>
+                <tr>
+                    <td colspan="4" class="group tits">PENGKAJIAN</td>
+                </tr>
+                <tr>
+                    <td width="20%" class="label">Diagnosa Dokter Saat Masuk</td>
+                    <td colspan="3"><input type="text" style="width: 100%;" id="diagnosa_masuk" name="diagnosa_masuk" value="{vdiagnosa_masuk}"></td>
+                </tr>
+                <tr>
+                    <td class="label">Alasan Masuk</td>
+                    <td colspan="3"><input type="text" style="width: 100%;" id="alasan_masuk" name="alasan_masuk" value="{valasan_masuk}"></td>
+                </tr>
+                <tr>
+                    <td class="label">Riwayat Penyakit (Mulai, Lama pencetus)</td>
+                    <td colspan="3"><input type="text" style="width: 100%;" id="riwayat_penyakit" name="riwayat_penyakit" value="{vriwayat_penyakit}"></td>
+                </tr>
+                <tr>
+                    <td colspan="4" class="group tits">Riwayat Kelahiran</td>
+                </tr>
+                <tr>
+                    <td class="label">Apgar Score</td>
+                    <td>&bull; 1 Menit <input type="text" style="width: 100px;" id="apgar_1menit" name="apgar_1menit" value="{vapgar_1menit}"> &bull; 5 Menit <input type="text" style="width: 100px;" id="apgar_5menit" name="apgar_5menit" value="{vapgar_5menit}"></td>
+                    <td class="label">Usia Gestasi (Ballard)</td>
+                    <td><input type="text" id="usia_gestasi" name="usia_gestasi" value="{vusia_gestasi}"></td>
+                </tr>
+                <tr>
+                    <td class="label">Berat Badan Lahir</td>
+                    <td><input type="text" id="berat_badan_lahir" name="berat_badan_lahir" value="{vberat_badan_lahir}"> Gr</td>
+                    <td class="label">Panjang Badan Lahir</td>
+                    <td><input type="text" id="panjang_badan_lahir" name="panjang_badan_lahir" value="{vpanjang_badan_lahir}"> Cm</td>
+                </tr>
+                <tr>
+                    <td colspan="4" class="group tits">Riwayat Kehamilan</td>
+                </tr>
+                <tr>
+                    <td colspan="2" style="padding: 0;">
+                        <table width="100%">
+                            <tr>
+                                <td class="label" width="5%">G</td>
+                                <td width="28.33%"><input type="text" style="width: 100%;" id="hamil_g" name="hamil_g" value="{vhamil_g}"></td>
+                                <td class="label" width="5%">P</td>
+                                <td width="28.33%"><input type="text" style="width: 100%;" id="hamil_p" name="hamil_p" value="{vhamil_p}"></td>
+                                <td class="label" width="5%">A</td>
+                                <td width="28.33%"><input type="text" style="width: 100%;" id="hamil_a" name="hamil_a" value="{vhamil_a}"></td>
+                            </tr>
+                        </table>
+                    </td>
+                    <td class="label">Perawatan Antenatal (ANC)</td>
+                    <td>
+                        <select name="perawatan_anc" id="perawatan_anc">
+                            <option value="0">Teratur</option>
+                            <option value="1" {CHKANC}>Tidak Teratur</option>
+                        </select>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="label">Tempat Pemeriksaan ANC</td>
+                    <td>
+                        <select name="tempat_anc" id="tempat_anc" onchange="show_hide();">
+                            <option value="0">Klinik</option>
+                            <option value="1" {CHKTEMPATANC1}>Rumah Sakit</option>
+                            <option value="2" {CHKTEMPATANC2}>Puskesmas</option>
+                            <option value="3" {CHKTEMPATANC3}>Lain-lain</option>
+                        </select>
+                        <input type="text" placeholder="Isi jika dipilih lain-lain" style="width: 50%;" id="tempat_anc_note" name="tempat_anc_note" value="{vtempat_anc_note}">
+                    </td>
+                    <td class="label">Jenis Persalinan</td>
+                    <td>
+                        <select name="jenis_persalinan" id="jenis_persalinan">
+                            <option value="0">Spontan</option>
+                            <option value="1" {CHKJENIS_PERSALINAN1}>Sectio Cesaria</option>
+                            <option value="2" {CHKJENIS_PERSALINAN2}>Vaccum</option>
+                        </select>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="label">Warna Ketuban</td>
+                    <td>
+                        <select name="warna_ketuban" id="warna_ketuban">
+                            <option value="0">Jernih</option>
+                            <option value="1" {CHKWARNAKETUBAN1}>Putih Keruh</option>
+                            <option value="2" {CHKWARNAKETUBAN2}>Hijau</option>
+                        </select>
+                    </td>
+                    <td class="label">Komplikasi Kehamilan</td>
+                    <td>
+                        <select name="komplikasi_kehamilan" id="komplikasi_kehamilan" onchange="show_hide();">
+                            <option value="0">Diabetes</option>
+                            <option value="1" {CHKKOMPLIKASI1}>Toksemi</option>
+                            <option value="2" {CHKKOMPLIKASI2}>Eklampsi</option>
+                            <option value="3" {CHKKOMPLIKASI3}>Jantung</option>
+                            <option value="4" {CHKKOMPLIKASI4}>Hipertensi</option>
+                            <option value="5" {CHKKOMPLIKASI5}>Lain-lain</option>
+                        </select>
+                        <input type="text" placeholder="Isi jika pilih lain-lain" style="width: 60%;" id="komplikasi_note" name="komplikasi_note" value="{vkomplikasi_note}">
+                    </td>
+                </tr>
+                <tr>
+                    <td colspan="4" class="group tits">Riwayat Persalinan Yang Lalu</td>
+                </tr>
+                <tr>
+                    <td colspan="4" style="padding: 0;">
+                        <table width="100%" id="table_riwayat">
+                            <thead>
+                                <tr>
+                                    <th width="2%">No</th>
+                                    <th width="10%">BB Lahir</th>
+                                    <th width="15%">Jenis Kelamin</th>
+                                    <th width="15%">Jenis Persalinan</th>
+                                    <th width="18%">Komplikasi Persalinan</th>
+                                    <th width="15%">Kondisi Saat Ini</th>
+                                    <th>Riwayat Imunisasi</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                            <!-- BEGIN DYNAMIC BLOCK: riwayat -->
+                                <tr>
+                                    <td align="center">{VNO}</td>
+                                    <td>
+                                        <input type="text" style="width: 100%;" name="add_riwayat_persalinan[]" value="{VPRPID}" hidden>
+                                        <input type="text" style="width: 100%;" id="bb_lahir_{VNO}" name="bb_lahir[]" value="{VBB}">
+                                    </td>
+                                    <td>
+                                        <select name="jenis_kelamin[]" id="jenis_kelamin_{VNO}" style="width: 100%;">
+                                            <option value="p">Perempuan</option>
+                                            <option value="l" {CHKJENISKELAMIN}>Laki Laki</option>
+                                        </select>
+                                    </td>
+                                    <td>
+                                        <select name="jenis_persalinan_[]" id="jenis_persalinan__{VNO}" style="width: 100%;">
+                                            <option value="0">Spontan</option>
+                                            <option value="1" {CHKJENISPERSALINAN_1}>Ekstrasi Forcep</option>
+                                            <option value="2" {CHKJENISPERSALINAN_2}>Ekstrasi Vacum</option>
+                                            <option value="3" {CHKJENISPERSALINAN_3}>Sectio Cesaria</option>
+                                        </select>
+                                    </td>
+                                    <td>
+                                        <select name="komplikasi_persalinan[]" id="komplikasi_persalinan_{VNO}" style="width: 100%;">
+                                            <option value="0">KPD</option>
+                                            <option value="1" {CHKKOMLIKASIPERSALINAN1}>Infeksi Intrapartum</option>
+                                            <option value="2" {CHKKOMLIKASIPERSALINAN2}>CPD</option>
+                                            <option value="3" {CHKKOMLIKASIPERSALINAN3}>Pendarahan</option>
+                                            <option value="4" {CHKKOMLIKASIPERSALINAN4}>Lainnya</option>
+                                        </select>
+                                    </td>
+                                    <td>
+                                        <select name="kondisi_saat_ini[]" id="kondisi_saat_ini_{VNO}" style="width: 100%;">
+                                            <option value="0">Hidup Sehat</option>
+                                            <option value="1" {CHKKONDISI1}>Meninggal 1 Hari</option>
+                                            <option value="2" {CHKKONDISI2}>Meninggal 28 Hari</option>
+                                            <option value="3" {CHKKONDISI3}>Meninggal &GT; 28 Hari</option>
+                                        </select>
+                                    </td>
+                                    <td><input type="text" style="width: 100%;" id="riwayat_imunisasi_{VNO}" name="riwayat_imunisasi[]" value="{vriwayat_imunisasi}"></td>
+                                </tr>
+                            <!-- END DYNAMIC BLOCK: riwayat -->    
+                            </tbody>
+                        </table>
+                        <tr>
+                                    <td colspan="7">
+                                        <input type="button" value="Tambah Baris" onclick="add_row();">
+                                    </td>
+                                </tr>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="label">Riwayat Alergi</td>
+                    <td>
+                        <select name="riwayat_alergi" id="riwayat_alergi" onchange="show_hide();">
+                            <option value="0">Tidak Ada</option>
+                            <option value="1" {CHKRIWAYATALERGI1}>Makanan</option>
+                            <option value="2" {CHKRIWAYATALERGI2}>Obat Obatan</option>
+                            <option value="3" {CHKRIWAYATALERGI3}>Lainnya</option>
+                        </select>
+                        <input type="text" placeholder="Isi jika dipilih lainnya" style="width: 60%;" id="riwayat_alergi_note" name="riwayat_alergi_note" value="{vriwayat_alergi_note}">
+                    </td>
+                    <td class="label">Reaksi Alergi</td>
+                    <td>
+                        <select name="reaksi_alergi" id="reaksi_alergi" onchange="show_hide();">
+                            <option value="t">Ya</option>
+                            <option value="f" {CHKREAKSIALERGI}>Tidak, Reaksi</option>
+                        </select>
+                        <input type="text" placeholder="Isi jika dipilih tidak" style="width: 60%;" id="reaksi_alergi_note" name="reaksi_alergi_note" value="{vreaksi_alergi_note}">
+                    </td>
+                </tr>
+                <tr>
+                    <td colspan="4" class="group tits">Riwayat Psikososial Orang Tua - Perkembangan Interpersonal</td>
+                </tr>
+                <tr>
+                    <td class="label">Keterlibatan Orang Tua</td>
+                    <td>
+                        <select name="keterlibatan_ortu" id="keterlibatan_ortu">
+                            <option value="t">Ya</option>
+                            <option value="f" {CHKKETERLIBATAN}>Tidak</option>
+                        </select>
+                    </td>
+                    <td class="label">Berkunjung</td>
+                    <td>
+                        <select name="berkunjung" id="berkunjung">
+                            <option value="0">Ya</option>
+                            <option value="1" {CHKBERKUNJUNG}>Tidak</option>
+                        </select>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="label">Kontak Mata</td>
+                    <td>
+                        <select name="kontak_mata" id="kontak_mata">
+                            <option value="t">Ya</option>
+                            <option value="f" {CHKKONTAKMATA}>Tidak</option>
+                        </select>
+                    </td>
+                    <td class="label">Menyentuh</td>
+                    <td>
+                        <select name="menyentuh" id="menyentuh">
+                            <option value="t">Ya</option>
+                            <option value="f" {CHKMENYENTUH}>Tidak</option>
+                        </select>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="label">PMK</td>
+                    <td>
+                        <select name="pmk" id="pmk">
+                            <option value="t">Ya</option>
+                            <option value="f" {CHKPMK}>Tidak</option>
+                        </select>
+                    </td>
+                    <td class="label">Berbicara</td>
+                    <td>
+                        <select name="berbicara" id="berbicara">
+                            <option value="t">Ya</option>
+                            <option value="f" {CHKBERBICARA}>Tidak</option>
+                        </select>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="label">Menggendong</td>
+                    <td colspan="3">
+                        <select name="menggendong" id="menggendong">
+                            <option value="t">Ya</option>
+                            <option value="f" {CHKMENGGENDONG}>Tidak</option>
+                        </select>
+                    </td>
+                </tr>
+                <tr>
+                    <td colspan="4" class="group tits">Pemeriksaan Fisik Neonatus</td>
+                </tr>
+                <tr>
+                    <td class="label">Panjang Badan</td>
+                    <td><input type="text" style="width: 40px;" id="panjang_badan" name="panjang_badan" value="{vpanjang_badan}"> Cm</td>
+                    <td class="label">Berat Badan</td>
+                    <td><input type="text" style="width: 40px;" id="berat_badan" name="berat_badan" value="{vberat_badan}"> Gram</td>
+                </tr>
+                <tr>
+                    <td colspan="4" class="group tits">Kulit</td>
+                </tr>
+                <tr>
+                    <td class="label">Warna Kulit</td>
+                    <td>
+                        <select name="warna_kulit" id="warna_kulit" style="width:100%;">
+                            <option value="0">Pink</option>
+                            <option value="1" {CHKWARNAKULIT1}>Pucat</option>
+                            <option value="2" {CHKWARNAKULIT2}>Kuning</option>
+                        </select>
+                    </td>
+                    <td class="label">Sianosis</td>
+                    <td>
+                        <select name="sianosis" id="sianosis" style="width:100%;">
+                            <option value="0">Pada Kuku</option>
+                            <option value="1" {CHKSIANOSIS1}>Pada Sekitar Mulut</option>
+                            <option value="2" {CHKSIANOSIS2}>Pada Sekitar Mata</option>
+                            <option value="3" {CHKSIANOSIS3}>Ekstremitas Atas</option>
+                            <option value="4" {CHKSIANOSIS4}>Ekstremitas Bawah</option>
+                            <option value="5" {CHKSIANOSIS5}>Pada Seluruh Tubuh</option>
+                        </select>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="label">Kemerahan (Rash)</td>
+                    <td>
+                        <select name="kemerahan" id="kemerahan" style="width:100%;">
+                            <option value="0">Ada</option>
+                            <option value="1" {CHKKEMERAHAN}>Tidak</option>
+                        </select>
+                    </td>
+                    <td class="label">Tanda Lahir</td>
+                    <td>
+                        <select name="tanda_lahir" id="tanda_lahir" onchange="show_hide();">
+                            <option value="0">Ada</option>
+                            <option value="1" {CHKTANDALAHIR}>Tidak</option>
+                        </select>
+                        <input type="text" placeholder="Sebutkan jika ada" id="tanda_lahir_note" name="tanda_lahir_note" value="{vtanda_lahir_note}">
+                    </td>
+                </tr>
+                <tr>
+                    <td class="label">Turgor Kulit</td>
+                    <td>
+                        <select name="turgor_kulit" id="turgor_kulit" style="width:100%;">
+                            <option value="0">Elastis</option>
+                            <option value="1" {CHKTURGOR1}>Tidak Elastis</option>
+                            <option value="2" {CHKTURGOR2}>Edema</option>
+                        </select>
+                    </td>
+                    <td class="label">Suhu Kulit</td>
+                    <td><input type="text" id="suhu_kulit" name="suhu_kulit" value="{vsuhu_kulit}"> 'C</td>
+                </tr>
+                <tr>
+                    <td colspan="4" class="label">Resiko Trauma Kulit pada Neonatus</td>
+                </tr>
+                <tr>
+                    <td colspan="4" style="padding: 0;">
+                        <table width="100%">
+                            <thead>
+                                <tr>
+                                    <th width="20%">Parameter</th>
+                                    <th>Kriteria</th>
+                                    <th width="10%">Nilai</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td class="label">Usia Gestasi</td>
+                                    <td>
+                                        <select name="usia_genetasi" id="rt1" style="width: 100%;" onchange="tampilScore(1);">
+                                            <option value="0">&LT; 28 Minggu</option>
+                                            <option value="1" {CHKUSIAGENETASI1}>28 Minggu &le; 33 Minggu</option>
+                                            <option value="2" {CHKUSIAGENETASI2}>33 Minggu - 38 Minggu</option>
+                                            <option value="3" {CHKUSIAGENETASI3}>&gt; 38 Minggu</option>
+                                        </select>
+                                    </td>
+                                    <td><input type="text" readonly class="score" id="score1"></td>
+                                </tr>
+                                <tr>
+                                    <td class="label">Status Mental</td>
+                                    <td>
+                                        <select name="status_mental" id="rt2" style="width: 100%;" onchange="tampilScore(2);">
+                                            <option value="0">Tidak berespon terhadap stimulus</option>
+                                            <option value="1" {CHKSTATUSMENTAL1}>Nyeri / Koma</option>
+                                            <option value="2" {CHKSTATUSMENTAL2}>hanya berespon pada nyeri / Sopor</option>
+                                            <option value="3" {CHKSTATUSMENTAL3}>Letargi / Apatis</option>
+                                            <option value="4" {CHKSTATUSMENTAL4}>Sadar & Aktif / Composmentis</option>
+                                        </select>
+                                    </td>
+                                    <td><input type="text" readonly class="score" id="score2"></td>
+                                </tr>
+                                <tr>
+                                    <td class="label">Mobilisasi</td>
+                                    <td>
+                                        <select name="mobilisasi" id="rt3" style="width: 100%;" onchange="tampilScore(3);">
+                                            <option value="0">Tidak mampu bergerak</option>
+                                            <option value="1" {CHKMOBILISASI1}>Bergerak sedikit dengan bantuan</option>
+                                            <option value="2" {CHKMOBILISASI2}>Bergerak sedikit tanpa bantuan</option>
+                                            <option value="3" {CHKMOBILISASI3}>Bergerak aktif</option>
+                                        </select>
+                                    </td>
+                                    <td><input type="text" readonly class="score" id="score3"></td>
+                                </tr>
+                                <tr>
+                                    <td class="label">Aktivitas</td>
+                                    <td>
+                                        <select name="aktivitas_" id="rt4" style="width: 100%;" onchange="tampilScore(4);">
+                                            <option value="0">Dalam radian warmer dengan plastik transparan</option>
+                                            <option value="1" {CHKAKTIVITAS1}>dalam radian warmer tanpa plastik transparan</option>
+                                            <option value="2" {CHKAKTIVITAS2}>Dalam inkubator dengan 2 jendela</option>
+                                            <option value="3" {CHKAKTIVITAS3}>Dalam box terbuka</option>
+                                        </select>
+                                    </td>
+                                    <td><input type="text" readonly class="score" id="score4"></td>
+                                </tr>
+                                <tr>
+                                    <td class="label">Nutrisi</td>
+                                    <td>
+                                        <select name="nutrisi" id="rt5" style="width: 100%;" onchange="tampilScore(5);">
+                                            <option value="0">Nutrisi hanya didapat melalui intra vena</option>
+                                            <option value="1" {CHKNUTRISI1}>Mendapatkan nutrisi melalui gastric (Susu Formulas / ASI) dan cairan intra vena</option>
+                                            <option value="2" {CHKNUTRISI2}>Mendapatkan nutrisi melalui gastric tube</option>
+                                            <option value="3" {CHKNUTRISI3}>Bayi dapat menyusu langsung dan menggunakan botol setiap kali minum</option>
+                                        </select>
+                                    </td>
+                                    <td><input type="text" readonly class="score" id="score5"></td>
+                                </tr>
+                                <tr>
+                                    <td class="label">Kelembaban Kulit</td>
+                                    <td>
+                                        <select name="kelembaban" id="rt6" style="width: 100%;" onchange="tampilScore(6);">
+                                            <option value="0">Kulit bayi selalu lembab, linen selalu ganti minimal tiap shift</option>
+                                            <option value="1" {CHKKELEMBABAN1}>Kulit bayi selalu lembab, linen sering diganti minimal tiap shift </option>
+                                            <option value="2" {CHKKELEMBABAN2}>Kulit bayi selalu lembab membutuhkan pergantian ekstra linen minimal sekali sehari</option>
+                                            <option value="3" {CHKKELEMBABAN3}>Kulit bayi biasanya kering, membutuhkan pergantian linen hanya sekali sehari</option>
+                                        </select>
+                                    </td>
+                                    <td><input type="text" readonly class="score" id="score6"></td>
+                                </tr>
+                                <tr>
+                                    <td colspan="2" class="label">TOTAL</td>
+                                    <td class="label"><input type="text" readonly class="score" id="scoretot"></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </td>
+                </tr>
+                <tr>
+                    <td colspan="4" class="group tits">Kepala</td>
+                </tr>
+                <tr>
+                    <td class="label">Lingkar Kepala</td>
+                    <td><input type="text" style="width: 50px;" id="lingkar_kepala" name="lingkar_kepala" value="{vlingkar_kepala}"> Cm</td>
+                    <td class="label">Fontanel Anterior</td>
+                    <td>
+                        <select name="fontanel" id="fontanel">
+                            <option value="0">Lunak</option>
+                            <option value="1" {CHKFONTANEL1}>Tegas</option>
+                            <option value="2" {CHKFONTANEL2}>Datar</option>
+                            <option value="3" {CHKFONTANEL3}>Menonjol</option>
+                            <option value="4" {CHKFONTANEL4}>Cekung</option>
+                        </select>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="label">Sutura Sagitalis</td>
+                    <td>
+                        <select name="sutura" id="sutura">
+                            <option value="0">Tepat</option>
+                            <option value="1" {CHKSUTURA1}>Terpisah</option>
+                            <option value="2" {CHKSUTURA2}>Menjauh</option>
+                            <option value="3" {CHKSUTURA3}>Tunpang Tindih</option>
+                        </select>
+                    </td>
+                    <td class="label">Gambaran Wajah</td>
+                    <td>
+                        <select name="gambaran_wajah" id="gambaran_wajah">
+                            <option value="0">Simetris</option>
+                            <option value="1" {CHKGAMBARAN_WAJAH}>Asimetris</option>
+                        </select>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="label">Caput Succedaneum</td>
+                    <td>
+                        <select name="caput" id="caput">
+                            <option value="0">Ada</option>
+                            <option value="1" {CHKCAPUT}>Tidak Ada</option>
+                        </select>
+                    </td>
+                    <td class="label">Cephalhematom</td>
+                    <td>
+                        <select name="cephalhematom" id="cephalhematom">
+                            <option value="0">Ada</option>
+                            <option value="1" {CHKCEPHA}>Tidak Ada</option>
+                        </select>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="label">Telinga</td>
+                    <td>
+                        <select name="telinga" id="telinga" onchange="show_hide();">
+                            <option value="0">Normal</option>
+                            <option value="1" {CHKTELINGA}>Abnormal</option>
+                        </select>
+                        <input type="text" placeholder="Sebutkan jika abnormal" id="telinga_note" name="telinga_note" value="{vtelinga_note}">
+                    </td>
+                    <td class="label">Hidung</td>
+                    <td>
+                        <select name="hidung" id="hidung" onchange="show_hide();">
+                            <option value="0">Simetris</option>
+                            <option value="1" {CHKHIDUNG1}>Asimetris</option>
+                            <option value="2" {CHKHIDUNG2}>Keluaran</option>
+                            <option value="3" {CHKHIDUNG3}>Napas Cuping Hidung</option>
+                        </select>
+                        <input type="text" placeholder="Sebutkan Keluaran" style="width: 100px;" id="hidung_note" name="hidung_note" value="{vhidung_note}">
+                    </td>
+                </tr>
+                <tr>
+                    <td class="label"></td>
+                    <td></td>
+                    <td class="label">&nbsp;&nbsp;&nbsp;&nbsp;Frekuensi</td>
+                    <td><input type="text" style="width: 50px;" id="frekuensi" name="frekuensi" value="{vfrekuensi}"> x/mnt</td>
+                </tr>
+                <tr>
+                    <td class="label">Mata</td>
+                    <td>
+                        <select name="mata" id="mata">
+                            <option value="0">Bersih</option>
+                            <option value="1" {CHKMATA1}>Keluaran</option>
+                            <option value="2" {CHKMATA2}>Jarak Interkamus</option>
+                        </select>
+                    </td>
+                    <td class="label">Sklera</td>
+                    <td>
+                        <select name="sklera" id="sklera">
+                            <option value="0">Ikterik</option>
+                            <option value="1" {CHKSKLERA}>Pendarahan</option>
+                        </select>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="label">Mulut</td>
+                    <td>
+                        <select name="mulut" id="mulut">
+                            <option value="0">Bibir Sumbing</option>
+                            <option value="1" {CHKMULUT}>Sumbing Langit-langit / Palatum</option>
+                        </select>
+                    </td>
+                    <td class="label">Mukosa Mulut</td>
+                    <td>
+                        <select name="mukosa" id="mukosa">
+                            <option value="0">Lembab</option>
+                            <option value="1" {CHKMUKOSA}>Kering</option>
+                        </select>
+                    </td>
+                </tr>
+                <tr>
+                    <td colspan="4" class="group tits">Dada & Paru Paru</td>
+                </tr>
+                <tr>
+                    <td class="label">Bentuk</td>
+                    <td>
+                        <select name="bentuk" id="bentuk" style="width: 100%;">
+                            <option value="0">Simetris</option>
+                            <option value="1" {CHKBENTUK}>Asimetris</option>
+                        </select>
+                    </td>
+                    <td class="label">Suara Napas</td>
+                    <td>
+                        <select name="suara_nafas" id="suara_nafas">
+                            <option value="0">Kanan Kiri Sama</option>
+                            <option value="1" {CHKSUARANAFAS1}>Tidak Sama</option>
+                            <option value="2" {CHKSUARANAFAS2}>Bersih</option>
+                            <option value="3" {CHKSUARANAFAS3}>Ronchi</option>
+                            <option value="4" {CHKSUARANAFAS4}>Wheezing</option>
+                        </select>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="label">Respirasi</td>
+                    <td colspan="3">
+                        <select name="respirasi" id="respirasi" onchange="show_hide();">
+                            <option value="0">Spontan</option>
+                            <option value="1" {CHKRESPIRASI1}>Tanpa alat bantu</option>
+                            <option value="2" {CHKRESPIRASI2}>Spontan dengan alat bantu</option>
+                        </select>
+                        <input type="text" placeholder="Isi jika spontan dengan alat bantu" style="width: 75%;" id="respirasi_note" name="respirasi_note" value="{vrespirasi_note}">
+                    </td>
+                </tr>
+                <tr>
+                    <td colspan="4" style="padding: 5px;">
+                        <table width="100%" style="border: 2px solid #99BBE8;">
+                            <tbody>
+                                <tr>
+                                    <td class="group tits" colspan="3">Down Score</td>
+                                </tr>
+                                <tr>
+                                    <td width="20%" class="label">Frekuensi Napas</td>
+                                    <td>
+                                        <select name="frekuensi_nafas" id="ds1" style="width: 100%;" onchange="tampilScore2(1);">
+                                            <option value="0">&lt; 60x / Menit</option>
+                                            <option value="1" {CHKFREKUENSINAFAS1}>60 - 80 x / Menit</option>
+                                            <option value="2" {CHKFREKUENSINAFAS2}>&gt; 80x / Menit</option>
+                                        </select>
+                                    </td>
+                                    <td width="10%"><input type="text" id="skor1" readonly class="score"></td>
+                                </tr>
+                                <tr>
+                                    <td class="label">Retraksi</td>
+                                    <td>
+                                        <select name="retraksi" id="ds2" style="width: 100%;" onchange="tampilScore2(2);">
+                                            <option value="0">Tidak Ada</option>
+                                            <option value="1" {CHKRETRAKSI1}>Retraksi Ringan</option>
+                                            <option value="2" {CHKRETRAKSI2}>Retraksi Berat</option>
+                                        </select>
+                                    </td>
+                                    <td><input type="text" id="skor2" readonly class="score"></td>
+                                </tr>
+                                <tr>
+                                    <td class="label">Sianosis</td>
+                                    <td>
+                                        <select name="sianosis_" id="ds3" style="width: 100%;" onchange="tampilScore2(3);">
+                                            <option value="0">Tidak Ada</option>
+                                            <option value="1" {CHKSIANOSIS_1}>Hilang dengan O2</option>
+                                            <option value="2" {CHKSIANOSIS_2}>Menetap dengan O2</option>
+                                        </select>
+                                    </td>
+                                    <td><input type="text" id="skor3" readonly class="score"></td>
+                                </tr>
+                                <tr>
+                                    <td class="label">Udara Masuk</td>
+                                    <td>
+                                        <select name="udara" id="ds4" style="width: 100%;" onchange="tampilScore2(4);">
+                                            <option value="0">Ada</option>
+                                            <option value="1" {CHKUDARA1}>Menurun</option>
+                                            <option value="2" {CHKUDARA2}>Tidak terdengar</option>
+                                        </select>
+                                    </td>
+                                    <td><input type="text" id="skor4" readonly class="score"></td>
+                                </tr>
+                                <tr>
+                                    <td class="label">Merintih</td>
+                                    <td>
+                                        <select name="merintih" id="ds5" style="width: 100%;" onchange="tampilScore2(5);">
+                                            <option value="0">Tidak Ada</option>
+                                            <option value="1" {CHKMERINTIH1}>Terdengar dengan stetoskop</option>
+                                            <option value="2" {CHKMERINTIH2}>Terdengar tanpa alat bantu</option>
+                                        </select>
+                                    </td>
+                                    <td><input type="text" id="skor5" readonly class="score"></td>
+                                </tr>
+                                <tr>
+                                    <td class="label" colspan="2">TOTAL</td>
+                                    <td class="label"><input type="text" id="skortot" readonly class="score"></td>
+                                </tr>
+                                <tr>
+                                    <td colspan="3">
+                                        <div class="warning">
+                                            <strong>KETERANGAN</strong>
+                                            <ul>
+                                                <li>&bull; Skor &gt; 4 : Gangguan Pernapasan Ringan</li>
+                                                <li>&bull; Skor 4 - 5 : Gangguan Pernapasan Sedang</li>
+                                                <li>&bull; Skor &ge; 6 : Gangguan Pernapasan Berat ( Pemeriksaan AGD harus dilakukan )</li>
+                                            </ul>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="group tits" colspan="4">Jantung</td>
+                </tr>
+                <tr>
+                    <td class="label">Waktu Pengisian Caliper (CRT)</td>
+                    <td><input type="text" style="width: 100%;" id="waktu_pengisian_caliper" name="waktu_pengisian_caliper" value="{vwaktu_pengisian_caliper}"></td>
+                    <td class="label">Frekuensi</td>
+                    <td><input type="text" style="width: 10%;" id="frekuensi_jantung" name="frekuensi_jantung" value="{vfrekuensi_jantung}"> x / mnt</td>
+                </tr>
+                <tr>
+                    <td class="label">Denyut Nadi</td>
+                    <td colspan="3">
+                        <select name="denyut_nadi" id="denyut_nadi">
+                            <option value="0">Kuat</option>
+                            <option value="1" {CHKDENYUT1}>Lemah</option>
+                            <option value="2" {CHKDENYUT2}>Teratur</option>
+                            <option value="3" {CHKDENYUT3}>Tidak teratur</option>
+                        </select>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="group tits" colspan="4">Abdomen</td>
+                </tr>
+                <tr>
+                    <td class="label">Lingkar Perut</td>
+                    <td>
+                        <select name="lingkar_perut" id="lingkar_perut">
+                            <option value="0">Lunak</option>
+                            <option value="1" {CHKLINGKARPERUT1}>Tegas</option>
+                            <option value="2" {CHKLINGKARPERUT2}>Data</option>
+                            <option value="3" {CHKLINGKARPERUT3}>Distensi</option>
+                            <option value="4" {CHKLINGKARPERUT4}>Bising Usus</option>
+                        </select>
+                    </td>
+                    <td class="label">Umbilikus / Tali Pusat</td>
+                    <td>
+                        <select name="tali_pusat" id="tali_pusat" onchange="show_hide();">
+                            <option value="0">Basah</option>
+                            <option value="1" {CHKTALIPUSAT1}>Kering</option>
+                            <option value="2" {CHKTALIPUSAT2}>Bau</option>
+                            <option value="3" {CHKTALIPUSAT3}>Warna</option>
+                        </select>
+                        <input type="text" placeholder="Sebutkan jika Warna" id="tali_pusat_note" name="tali_pusat_note" value="{vtali_pusat_note}">
+                    </td>
+                </tr>
+                <tr>
+                    <td colspan="4" class="group tits">Genitalia</td>
+                </tr>
+                <tr>
+                    <td class="label">Perempuan Normal</td>
+                    <td>
+                        <select name="genetalia_pr" id="genetalia_pr" onchange="show_hide();">
+                            <option value="0">Normal</option>
+                            <option value="1" {CHKGENETALIAPR}>Abnormal</option>
+                        </select>
+                        <input type="text" placeholder="Sebutkan jika Abnormal" id="genitalia_pr_note" name="genitalia_pr_note" value="{vgenitalia_pr_note}">
+                    </td>
+                    <td class="label">Laki Laki Normal</td>
+                    <td>
+                        <select name="genetalia_lk" id="genetalia_lk" onchange="show_hide();">
+                            <option value="0">Normal</option>
+                            <option value="1" {CHKGENETALIALK}>Abnormal</option>
+                        </select>
+                        <input type="text" placeholder="Sebutkan jika Abnormal" id="genitalia_lk_note" name="genitalia_lk_note" value="{vgenitalia_lk_note}">
+                    </td>
+                </tr>
+                <tr>
+                    <td class="label">Pengeluaran Mekonium</td>
+                    <td colspan="3">Hari Ke <input type="text" id="mekonium" name="mekonium" value="{vmekonium}"></td>
+                </tr>
+                <tr>
+                    <td colspan="4" class="group tits">Ekstremitas</td>
+                </tr>
+                <tr>
+                    <td class="label">Extremitas Bawah</td>
+                    <td>
+                        <select name="ekstremitas_bawah" id="ekstremitas_bawah" onchange="show_hide();">
+                            <option value="0">Normal</option>
+                            <option value="1" {CHKEKSTREMB}>Abnormal</option>
+                        </select>
+                        <input type="text" placeholder="Isi jika Abnormal" style="width: 50%;" id="ekstremitas_bawah_note" name="ekstremitas_bawah_note" value="{vekstremitas_bawah_note}">
+                    </td>
+                    <td class="label">Ekstremitas Atas</td>
+                    <td>
+                        <select name="ekstremitas_atas" id="ekstremitas_atas" onchange="show_hide();">
+                            <option value="0">Normal</option>
+                            <option value="1" {CHKEKSTREMA}>Abnormal</option>
+                        </select>
+                        <input type="text" placeholder="Isi jika Abnormal" style="width: 50%;" id="ekstremitas_atas_note" name="ekstremitas_atas_note" value="{vekstremitas_atas_note}">
+                    </td>
+                </tr>
+                <tr>
+                    <td class="label">Gerakan</td>
+                    <td colspan="3">
+                        <select name="gerakan" id="gerakan">
+                            <option value="0">Bebas</option>
+                            <option value="1" {CHKGERAKAN1}>Tidak Terbatas</option>
+                            <option value="2" {CHKGERAKAN2}>Tidak Terkaji</option>
+                        </select>
+                    </td>
+                </tr>
+                <tr>
+                    <td colspan="4" class="group tits">Muskoloskeletal</td>
+                </tr>
+                <tr>
+                    <td class="label">Kelainan Tulang</td>
+                    <td>
+                        <select name="kelainan_tulang" id="kelainan_tulang" onchange="show_hide();">
+                            <option value="f">Tidak Ada</option>
+                            <option value="t" {CHKKELAINANTULANG}>Ada</option>
+                        </select>
+                        <input type="text" placeholder="Isi jika ada" style="width: 50%;" id="kelainan_tulang_note" name="kelainan_tulang_note" value="{vkelainan_tulang_note}">
+                    </td>
+                    <td class="label">Spinal / Tulang Belakang</td>
+                    <td>
+                        <select name="tulang_belakang" id="tulang_belakang" onchange="show_hide();">
+                            <option value="0">Normal</option>
+                            <option value="1" {CHKTULANG}>Abnormal</option>
+                        </select>
+                        <input type="text" placeholder="Isi jika Abnormal" style="width: 50%;" id="tulang_belakang_note" name="tulang_belakang_note" value="{vtulang_belakang_note}">
+                    </td>
+                </tr>
+                <tr>
+                    <td colspan="4" class="group tits">Reflek</td>
+                </tr>
+                <tr>
+                    <td class="label">Moro ( Menggeram )</td>
+                    <td>
+                        <select name="moro" id="moro">
+                            <option value="0">Lemah</option>
+                            <option value="1" {CHKMORO}>Kuat</option>
+                        </select>
+                    </td>
+                    <td class="label">Menghisap</td>
+                    <td>
+                        <select name="mengisap" id="mengisap">
+                            <option value="0">Lemah</option>
+                            <option value="1" {CHKMENGHISAP}>Kuat</option>
+                        </select>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="label">Babinski</td>
+                    <td>
+                        <select name="babinski" id="babinski">
+                            <option value="0" {CHKTONIC}>Tonic Neck</option>
+                        </select>
+                    </td>
+                    <td class="label">Rooting</td>
+                    <td>
+                        <select name="rooting" id="rooting">
+                            <option value="0">Lemah</option>
+                            <option value="1" {CHKROOTING}>Kuat</option>
+                        </select>
+                    </td>
+                </tr>
+                <tr>
+                    <td colspan="4" class="group tits">Tonus Otot</td>
+                </tr>
+                <tr>
+                    <td class="label">Aktivitas</td>
+                    <td>
+                        <select name="aktivitas" id="aktivitas">
+                            <option value="0">Aktif</option>
+                            <option value="1" {CHKAKTIVITAS1}>Tenang</option>
+                            <option value="2" {CHKAKTIVITAS2}>Lethargi</option>
+                            <option value="3" {CHKAKTIVITAS3}>Kejang</option>
+                        </select>
+                    </td>
+                    <td class="label">Menangis</td>
+                    <td>
+                        <select name="menangis" id="menangis">
+                            <option value="0">Keras</option>
+                            <option value="1" {CHKMENANGIS1}>Lemah</option>
+                            <option value="2" {CHKMENANGIS2}>Melengking</option>
+                            <option value="3" {CHKMENANGIS3}>Sulit Menangis</option>
+                        </select>
+                    </td>
+                </tr>
+                <tr>
+                    <td colspan="4" class="group tits">Skala Nyeri</td>
+                </tr>
+                <tr>
+                    <td colspan="4" style="padding: 5px;">
+                        <table width="100%" style="border: 2px solid #99BBE8;">
+                            <tr>
+                                <td colspan="6" class="group tits">Fisik</td>
+                            </tr>
+                            <tr>
+                                <td class="label" width="20%">Postur</td>
+                                <td width="20%">
+                                    <select name="postur" id="sn1" style="width: 100%;" onchange="tampilScoreNyeri(1);">
+                                        <option value="2">Fleksi dan atau tegang</option>
+                                        <option value="1" {CHKPOSTUR}>Ekstensi</option>
+                                    </select>
+                                </td>
+                                <td width="10%"><input type="text" id="skor_nyeri1" class="score" readonly></td>
+                                <td class="label" width="20%">Pola Tidur</td>
+                                <td width="20%">
+                                    <select name="pola_tidur" id="sn2" style="width: 100%;" onchange="tampilScoreNyeri(2);">
+                                        <option value="2">Gelisan atau tidak responsif</option>
+                                        <option value="0" {CHKPOLATIDUR}>tenang</option>
+                                    </select>
+                                </td>
+                                <td width="10%"><input type="text" id="skor_nyeri2" class="score" readonly></td>
+                            </tr>
+                            <tr>
+                                <td class="label">Ekspresi</td>
+                                <td>
+                                    <select name="ekspresi" id="sn3" style="width: 100%;" onchange="tampilScoreNyeri(3);">
+                                        <option value="2">Menangis</option>
+                                        <option value="1" {CHKEKSPRESI}>Mengerutkan dahi</option>
+                                    </select>
+                                </td>
+                                <td><input type="text" id="skor_nyeri3" class="score" readonly></td>
+                                <td class="label">Tangisan</td>
+                                <td>
+                                    <select name="tangisan" id="sn4" style="width: 100%;" onchange="tampilScoreNyeri(4);">
+                                        <option value="2">Ya</option>
+                                        <option value="0" {CHKTANGISAN}>Tidak</option>
+                                    </select>
+                                </td>
+                                <td><input type="text" id="skor_nyeri4" class="score" readonly></td>
+                            </tr>
+                            <tr>
+                                <td class="label">Warna</td>
+                                <td>
+                                    <select name="warna" id="sn5" style="width: 100%;" onchange="tampilScoreNyeri(5);">
+                                        <option value="2">Pucat, Kebiruan / Kemerahan</option>
+                                        <option value="0" {CHKWARNA}>Merah Muda</option>
+                                    </select>
+                                </td>
+                                <td><input type="text" id="skor_nyeri5" class="score" readonly></td>
+                                <td colspan="3"></td>
+                            </tr>
+                            <tr>
+                                <td colspan="6" class="group tits">Fisiologik</td>
+                            </tr>
+                            <tr>
+                                <td class="label">Respirasi</td>
+                                <td>
+                                    <select name="respirasi_" id="sn6" style="width: 100%;" onchange="tampilScoreNyeri(6);">
+                                        <option value="2">Apneu</option>
+                                        <option value="1" {CHKRESPIRASI_}>Takipneu</option>
+                                    </select>
+                                </td>
+                                <td><input type="text" id="skor_nyeri6" class="score" readonly></td>
+                                <td class="label">Denyut Jantung</td>
+                                <td>
+                                    <select name="denyut_jantung" id="sn7" style="width: 100%;" onchange="tampilScoreNyeri(7);">
+                                        <option value="2">Fluktuatif</option>
+                                        <option value="1" {CHKDENYUT}>Takikardia</option>
+                                    </select>
+                                </td>
+                                <td><input type="text" id="skor_nyeri7" class="score" readonly></td>
+                            </tr>
+                            <tr>
+                                <td class="label">Saturasi</td>
+                                <td>
+                                    <select name="saturasi" id="sn8" style="width: 100%;" onchange="tampilScoreNyeri(8);">
+                                        <option value="2">Desaturasi</option>
+                                        <option value="0" {CHKSATURASI}>Normal</option>
+                                    </select>
+                                </td>
+                                <td><input type="text" id="skor_nyeri8" class="score" readonly></td>
+                                <td class="label">Tekanan Darah</td>
+                                <td>
+                                    <select name="tekanan_darah" id="sn9" style="width: 100%;" onchange="tampilScoreNyeri(9);">
+                                        <option value="2">Hipo / Hipertensi</option>
+                                        <option value="0" {CHKTEKANANDARAH}>Normal</option>
+                                    </select>
+                                </td>
+                                <td><input type="text" id="skor_nyeri9" class="score" readonly></td>
+                            </tr>
+                            <tr>
+                                <td colspan="6" class="group tits">Persepsi Perawat</td>
+                            </tr>
+                            <tr>
+                                <td class="label">Persepsi Perawat</td>
+                                <td>
+                                    <select name="persepsi_perawat" id="sn10" style="width: 100%;" onchange="tampilScoreNyeri(10);">
+                                        <option value="2">Nyeri</option>/
+                                        <option value="0" {CHKPERSEPSI}>Tidak Nyeri</option>
+                                    </select>
+                                </td>
+                                <td><input type="text" id="skor_nyeri10" class="score" readonly></td>
+                                <td colspan="3"></td>
+                            </tr>
+                            <tr style="border-top: 2px solid #99BBE8;">
+                                <td colspan="5" class="label"><strong>T O T A L - S K O R</strong></td>
+                                <td class="label"><input type="text" id="skor_nyeritot" class="score" readonly></td>
+                            </tr>
+                        </table>
+                    </td>
+                </tr>
+                <tr>
+                    <td colspan="4" class="group tits">Kebutuhan Edukasi</td>
+                </tr>
+                <tr>
+                    <td class="label">Kebutuhan Pembelajaran <br><span style="color:red">*tekan tombol [CTRL] untuk memilih lebih dari 1 pilihan
+                    </span></td>
+                    <td colspan="3">
+                        <select name="kebutuhan_edukasi[]" id="kebutuhan_edukasi" multiple="multiple" size="6" style="width: 100%;">
+                            <option value="Diagnosa dan Manajemen">Diagnosa dan Manajemen</option>
+                            <option value="Obat obatan">Obat obatan</option>
+                            <option value="Perawatan Luka">Perawatan Luka</option>
+                            <option value="Rehabilitasi">Rehabilitasi</option>
+                            <option value="Manajemen Nyeri">Manajemen Nyeri</option>
+                            <option value="Diet dan Nutrisi">Diet dan Nutrisi</option>
+                        </select>
+                        <input type="text" placeholder=" Isi disini jika penambahan lainnya." style="width: 100%;" id="kebutuhan_edukasi_note" name="kebutuhan_edukasi_note" value="{vkebutuhan_edukasi_note}">
+                    </td>
+                </tr>
+                <tr>
+                    <td colspan="4" class="group tits">Perencanaan Pulang ( Dilengkapi dalam 48 jam pertama pasien masuk ruang rawat )</td>
+                </tr>
+                <tr>
+                    <td class="label">Pasien tinggal dengan siapa</td>
+                    <td>
+                        <select name="tinggal_dengan" id="tinggal_dengan" onchange="show_hide();">
+                            <option value="0">Orang Tua</option>
+                            <option value="1" {CHKTINGGAL}>Lainnya</option>
+                        </select>
+                        <input type="text" placeholder=" Isi jika dipilih lainnya" id="pasien_tinggal_note" name="pasien_tinggal_note" value="{vpasien_tinggal_note}">
+                    </td>
+                    <td class="label">Ada Anggota Keluarga yg Merokok</td>
+                    <td>
+                        <select name="keluarga_merokok" id="keluarga_merokok" onchange="show_hide();">
+                            <option value="f">Tidak</option>
+                            <option value="t" {CHKMEROKOK}>Ya</option>
+                        </select>
+                        <input type="text" placeholder=" Isi jika dipilih ya" id="keluarga_perokok" name="keluarga_perokok" value="{vkeluarga_perokok}">
+                    </td>
+                </tr>
+                <tr>
+                    <td class="label">Kondisi Rumah Pasien</td>
+                    <td>
+                        <select name="kondisi_rumah_air" id="kondisi_rumah_air">
+                            <option value="0">Sumber air bersih</option>
+                            <option value="1" {CHKKONDISIRUMAHA}>Sumber air kotor</option>
+                        </select>
+                        <select name="kondisi_rumah_lingkungan" id="kondisi_rumah_lingkungan">
+                            <option value="0">Lingkungan berpolusi</option>
+                            <option value="1" {CHKKONDISIRUMAHL}>Lingkungan tidak berpolusi</option>
+                        </select>
+                    </td>
+                    <td class="label">Memerlukan alat Bantu Khusus</td>
+                    <td>
+                        <select name="alat_bantu" id="alat_bantu" onchange="show_hide();">
+                            <option value="0">Tidak</option>
+                            <option value="1" {CHKALATBANTU1}>Ya</option>
+                            <option value="2" {CHKALATBANTU2}>PASI / Formula</option>
+                        </select>
+                        <input type="text" placeholder=" Isi jika dipilih ya atau PASI" id="alat_bantu_note" name="alat_bantu_note" value="{valat_bantu_note}">
+                    </td>
+                </tr>
+                <tr>
+                    <td class="label">Memerlukan Rujukan Ke Komunitas</td>
+                    <td>
+                        <select name="rujukan_komunitas" id="rujukan_komunitas" onchange="show_hide();">
+                            <option value="f">Tidak</option>
+                            <option value="t" {CHKKOMUNITAS}>Ya</option>
+                        </select>
+                        <input type="text" placeholder=" Isi jika dipilih ya" id="rujukan_komunitas_note" name="rujukan_komunitas_note" value="{vrujukan_komunitas_note}">
+                    </td>
+                    <td class="label">Masalah Keperawatan<br><span style="color:red">*tekan tombol [CTRL] untuk memilih lebih dari 1 pilihan
+                    </span></td>
+                    <td>
+                        <select name="masalah_keperawatan[]" id="masalah_keperawatan" multiple="multiple" style="width: 100%;">
+                            <option value="Bersihan jalan nafas">Bersihan jalan nafas</option>
+                            <option value="Hipotermi" {CHKMASALAHKEPERAWATAN1}>Hipotermi</option>
+                            <option value="Gangguan integritas kulit" {CHKMASALAHKEPERAWATAN2}>Gangguan integritas kulit</option>
+                            <option value="Pola nafas tidak efektif" {CHKMASALAHKEPERAWATAN3}>Pola nafas tidak efektif</option>
+                            <option value="Gangguan cairan dan elektrolit" {CHKMASALAHKEPERAWATAN4}>Gangguan cairan dan elektrolit</option>
+                            <option value="Resiko Infeksi" {CHKMASALAHKEPERAWATAN5}>Resiko Infeksi</option>
+                            <option value="Hipertermi" {CHKMASALAHKEPERAWATAN6}>Hipertermi</option>
+                            <option value="Gangguan Nutrisi" {CHKMASALAHKEPERAWATAN8}>Gangguan Nutrisi</option>
+                            <option value="Kurang Pengetahuan" {CHKMASALAHKEPERAWATAN9}>Kurang Pengetahuan</option>
+                        </select>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+        <!-- <div class="lastedit"><span>Last Entry / Edited by :</span> {USERNAME} <span>Date :</span> {EDITDATE}</div> -->
+        <input type="submit" value="Simpan">
+        <input type="hidden" id="edit_form" name="edit_form" value="0"/>
+        <input type="button" value="Revisi" id="edit" onclick="open_edit(); if(document.frm.edit_form.value==1) { document.frm.edit_form.value=0; $(this).val('Revisi'); } else { document.frm.edit_form.value=1; $(this).val('Batal Revisi'); }">
+        <!-- <input type="button" value="Cetak"> -->
+    </form>
+        
+</div>
+<script type="text/javascript">
+function open_edit()
+{
+    var edit = $('#edit_form').val();
+    if(edit == 1)
+    {
+        $(":input").each(function(){
+            var alt = $(this);
+            if(alt.attr("type")!= "button")
+                alt.attr("disabled","true");
+        }); 
+    }
+    else
+    {
+        $(":input").each(function(){
+            var alt = $(this);
+            if(alt.attr("type")!= "button")
+                alt.removeAttr("disabled");
+        });
+    }
+}
+</script>
+<!--End pengkajian_rawat_inap_perawat_kajian_neonatus.html

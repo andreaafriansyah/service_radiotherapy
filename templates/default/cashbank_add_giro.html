@@ -1,0 +1,148 @@
+<!-- start cashbank_add_giro --> 
+<script language="JavaScript" type="text/JavaScript">
+function mycheck_input(frm)
+{
+
+	if (!checkBlank(frm.giro_code))
+		return false;
+	else if (!checkBlank(frm.giro_due_date))
+		return false;
+	else if (!checkBlank(frm.coid_bank))
+		return false;
+	else if (!checkBlank(frm.giro_value))
+		return false;
+		
+/*	else if (!checkBlank(frm.jodate))
+		return false;
+	else if (!checkBlank(frm.pm_id))
+		return false;
+	else if (!checkBlank(frm.jostart))
+		return false;
+	else if (!checkBlank(frm.joend))
+		return false;
+	else if (!checkBlank(frm.gcid))
+		return false;	
+	else if (!checkBlank(frm.joamount))
+		return false;
+	else if (!checkBlank(frm.slid))
+		return false;
+	else if (!checkBlank(frm.plid))
+		return false;
+	else if ((frm.gcrid.type!='hidden') && (!checkBlank(frm.gcrid)))
+		return false;
+
+*/
+  if (confirm('Save ?'))
+  {
+  	frm.action="?mod={MOD}&__submenu={sub}&cmd=add_giro_act&{SID}";
+  	frm.giro_value.value = restoreMoneyValue(frm.giro_value);  	
+	frm.act.value = "save";
+	frm.submit();
+  }  
+}
+
+function add_po(poid,supplier_id,giro_code,giro_date,giro_due_date)
+{
+  window.location.replace('?mod=payment&cmd=add_giro&poid='+poid+'&supplier_id='+supplier_id+'&giro_code='+giro_code+'&giro_date='+giro_date+'&giro_due_date='+giro_due_date+'&__submenu=6&{SID}');
+}
+
+function deleteGiro(frm)
+{
+  if (confirm('Hapus Giro ?'))
+  {
+  	frm.action="?mod={MOD}&__submenu={sub}&cmd=add_giro_act&{SID}";
+  	frm.giro_value.value = restoreMoneyValue(frm.giro_value);  	
+	frm.act.value = "delete";
+	frm.submit();
+  }  
+}
+
+function change_bank(frm)
+{	
+	frm.action="?mod={MOD}&__submenu={sub}&cmd=add_giro&{SID}";
+	frm.submit();
+}
+</script>
+<h2>{title} {PRINT}</h2>
+<p><font  color="#FF0000">{MSG}</font></p>
+<div id="tableOut">
+<form action="?" method="post" name="frm" enctype="multipart/form-data">
+  <table width="100%"   >
+    <tr>
+      <td width="17%" class="grayed">Giro # </td>
+      <td width="2%" valign="middle" >&nbsp;:</td>
+      <td width="33%" valign="middle" >
+	  	<input type="text" name="giro_code" value="{giro_code}" />        
+        <input type="hidden" name="glgid" value="{glgid}"/></td>
+      <td class="grayed">Bank</td>
+      <td >&nbsp;:</td>
+      <td >{bank}</td>
+    </tr>
+    <tr>
+      <td class="grayed">Giro Date </td>
+      <td valign="middle" >&nbsp;:</td>
+      <td valign="middle" ><input name="giro_date" id="giro_date" type="text" value="{giro_date}" size="8"/>
+        <a href="#">
+		<img src="images/date_picker.gif" width="16"  align="top" onclick=" return showCalendar('giro_date', 'dd-mm-y')" />		</a>	  </td>
+      <td class="grayed">Currency</td>
+      <td >&nbsp;:</td>
+      <td >{currency}</td>
+    </tr>
+    <tr>
+      <td class="grayed">Giro Type </td>
+      <td valign="middle" >:</td>
+      <td valign="middle" >&nbsp;</td>
+      <td class="grayed">&nbsp;</td>
+      <td >&nbsp;</td>
+      <td >&nbsp;</td>
+    </tr>
+    <tr>
+      <td class="grayed">Due Date </td>
+      <td valign="middle" >&nbsp;:</td>
+      <td valign="middle" ><input name="giro_due_date" id="giro_due_date" type="text" value="{giro_due_date}" size="8"/>
+        <a href="#"> 
+		<img src="images/date_picker.gif" width="16"  align="top" onclick=" return showCalendar('giro_due_date', 'dd-mm-y')" />		</a>	  </td>
+      <td class="grayed">Amount</td>
+      <td >&nbsp;:</td>
+      <td ><input {is_marketing} type="text" name="giro_value" id="giro_value" value="{giro_value}" onkeyup="entryFormatMoney(this)" maxlength="15" style="text-align:right" /></td>
+    </tr>
+    <tr>
+      <td class="grayed">Receipt </td>
+      <td >&nbsp;:</td>
+      <td valign="middle" >&nbsp;</td>
+      <td class="grayed">&nbsp;</td>
+      <td >&nbsp;:</td>
+      <td >&nbsp;</td>
+    </tr>
+		
+    <tr>
+      <td class="grayed">Description</td>
+      <td >&nbsp;:</td>
+      <td valign="middle" ><textarea name="giro_desc" cols="60" rows="7" id="textarea3">{giro_desc}</textarea></td>
+      <td class="grayed">Status</td>
+      <td >&nbsp;:</td>
+      <td >{status}<input type="hidden" name="giro_status" value="{giro_status}"/></td>
+    </tr>
+      <tr> 
+        <td colspan="6"> 		
+		<span style="{save}"> 
+		  <input type="button" id="save" name="save" value=" Save " class="button" onClick="mycheck_input(frm);">
+		</span>
+		
+		<span style="{delete}"> 
+		  <input type="button" id="delete" name="button4" value=" Delete Giro " class="button" onclick="deleteGiro(frm);" />
+		 </span>						
+		<input type="hidden" name="act" value=""/>		</td>
+      </tr>
+  </table>
+  </form>
+<script language="JavaScript">
+	this.onload= function()
+	{
+		entryFormatMoney(GetObjectByName('giro_value'));
+		//entryFormatMoney(GetObjectByName('joamount_add_work_expectation'));		
+	}
+</script>
+</div>
+<!-- end cashbank_add_giro -->
+		  

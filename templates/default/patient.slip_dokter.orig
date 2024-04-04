@@ -1,0 +1,110 @@
+<!-- start: patient.slip_dokter -->
+<div class="print_function" id="divButtons" style="{VIEW_ONLY}">
+  <form name="frmprint" id="frmprint" method="post" action="?mod=print_slip_dokter&pid={PID}&regpid={REGPID}&print=yes&{SID}">        
+    <input name="Submit" type="submit" value="Print">
+    <input type="button" value="Close" onClick="JavaScript:window.close();"><input name="id_show" id="id_show" type="hidden" value="n" />
+  </form> 
+</div>
+<div class="print_spasi_1">
+<table width="400" class="cleared" style="float:left;margin-top: 0;">
+  <tr> 
+    <td>&nbsp;</td>
+    <td align="left">{VIP_POSITION}</td>
+  </tr>
+  <tr> 
+    <td>&nbsp;</td>
+    <td align="left">SLIP DOKTER  {TANDA}</td>
+  </tr>
+  <tr style="display: {SHOW_NOURT};"> 
+    <td>&nbsp;</td>
+    <td align="left">{NO.URUT}:{VNO_URUT}</td>
+  </tr>
+  <tr> 
+    <td>{NO.REG}</td>
+    <td>:{VNO_REG}</td>
+  </tr>
+  <tr> 
+    <td>{NO.RM}</td>
+    <td>:{VNO_MEDICAL_REC}</td>
+  </tr>
+  <tr> 
+    <td>{PRSHN}</td>
+    <td>:{VNO_perusahaan}</td>
+  </tr>
+  <tr> 
+    <td>{NAMA}</td>
+    <td>:{VNM_PASIEN}</td>
+  </tr>
+  <tr> 
+    <td>{TUJUAN}</td>
+    <td>:{VNM_PEMINJAM}</td>
+  </tr>
+  <tr> 
+    <td>{TGL}</td>
+    <td>:{VTERTANGGAL}</td>
+  </tr>
+  <tr> 
+    <td>{DKTR}</td>
+    <td>:{VDOKTER_TITLE}{VDOKTER}{VDOKTER_TITLE2}</td>
+  </tr>
+  <tr> 
+    <td>{RUANGAN}</td>
+    <td>: </td>
+  </tr>
+  <tr> 
+    <td>Konsultasi</td>
+    <td>:</td>
+  </tr>
+  <tr> 
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+  </tr>
+  <tr> 
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+  </tr>
+  <tr> 
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+  </tr>
+  <tr> 
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+  </tr>
+  <tr> 
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+  </tr>
+  <tr> 
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+  </tr>
+  <tr> 
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+  </tr>
+  <tr> 
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+  </tr>
+  <!--<tr> 
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+  </tr>
+  <tr> 
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+  </tr>-->
+  <tr >
+    <td></td>
+    <td align="left">ttd.
+    <br /><br />
+    ({VDOKTER_TITLE}{VDOKTER}{VDOKTER_TITLE2})
+    </td>
+  </tr>
+</table>
+</div>
+<script type="text/javascript">
+{SCRIPT}
+</script>
+<!-- end: patient.slip_dokter -->

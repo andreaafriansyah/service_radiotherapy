@@ -1,0 +1,179 @@
+<!-- start report_ar_aging.html -->
+
+<script language="javascript">
+
+function edit_notes(BARIS,NOTES){
+		
+	var tbl = document.getElementById("table");
+	var brs = tbl.rows[BARIS];
+	var cel=brs.cells[9];
+	var data=cel.innerHTML;
+	cel.innerHTML = NOTES;
+ 
+}
+
+function coba() {
+alert('masuk nih');
+
+}
+
+function validasi_input() {
+	
+	alert('masuk euy');
+	
+	if (document.parameter_form.ifirm_id=='' and document.parameter_form.is_all_invoice =='t'
+	    and document.parameter_form.bill_no == '' and document.parameter_form.mrn==''
+	    and document.parameter_form.nama=='')
+	{
+	 alert ('Pilihan ALL INVOICE tanpa menyertakan parameter lain tidak dapat dilanjutkan');	
+	 return false;
+  }	    
+  else{
+  	document.parameter_form.submit_parameter_button.disabled=true;
+  	document.parameter_form.submit_parameter_button.bgcolor='#ABB4CC';
+  	document.parameter_form.submit_parameter_button.value='PLEASE WAIT ....';
+  	document.parameter_form.submit();
+  }
+	
+}
+
+</script>
+
+
+<FORM METHOD=POST action="?mod=report_company_bill_noheader&cmd=report_invoice_aging&{SID}"  name="parameter_form">
+  <table width="100%"  align="center"   >
+    <tr> 
+      <td colspan="2" ><img src="images/icon/tindakan.gif" width="27" height="17" align="absmiddle"> 
+        AR AGING REPORT</td>
+    </tr>
+    
+    <tr> <td>Guarantor</td> 
+    	   <td>: {CBOFIRM}	</td>  
+    </tr>
+    
+    <tr> 
+    	<td>Paid Status </td> 
+    	<td> :
+		    <select name="is_all_invoice" >
+					<option value=""> UNPAID INVOICE</option>
+				  <option value="t" {SELECT_T} > ALL INVOICE</option>
+				</select>	
+			</td>	
+	  </tr>
+	  
+	  <tr> 
+	  	<td>Bill No</td>
+	  	<td>: <input  size="14" type=text name="bill_no" value="{BILL_NO}"> </td>
+	  </tr>
+	  
+	  <tr> 
+	  	<td>MRN</td>
+	  	<td>: <input  size="14" type=text name="mrn" value="{MRN}"> </td>
+	  </tr>
+	  
+	  <tr> 
+	  	<td>Patient Name</td>
+	  	<td>: <input  size="20" type=text name="nama" value="{NAME}"> </td>
+	  </tr>
+	  
+	  <tr> 
+	  	<td>No. Invoice</td>
+	  	<td>: <input  size="20" type=text name="no_invoice" value="{NO_INVOICE}"> </td>
+	  </tr>
+	  
+		<tr> 
+		  <td align="center" colspan="2"> <input name="submit_parameter_button" type="submit"  value=" SHOW INVOICE LIST" onClick="coba();"></td>
+		</tr>
+   
+    </tr> 
+  </table>
+
+<br>
+<table width="100%"  align="center"   >
+    <tr> 
+      <td width="65%" align="center">{RS NAME}<br />
+        {RS ADDRESS}, {RS CITY}<br />
+        {RS PHONE}<br />
+        <br />
+        AR AGING REPORT </td>
+    </tr>
+</table>
+
+</FORM>
+
+<br>
+{SAVE_TO_EXCEL} <br><br>
+<div class="print">
+<table width="100%"    id="table">
+		<tr>
+      		<td width="3%"  rowspan="2">NO</td>
+      		<td width="7%" align="center"  rowspan="2">INVOICE NO</td>
+      		<td width="5%"  rowspan="2">INV.DATE</td>
+      		<td width="5%"  rowspan="2">DUE DATE</td>
+      		<td width="2%"  rowspan="2">AGE (days)</td>
+      		<td width="5%"  rowspan="2">INVOICE</td>
+      		<td width="5%"  rowspan="2">PAID</td>
+       		<td width="5%" align="center"  rowspan="2">UNPAID</td>
+      		<td colspan="2"width="15%" align="center"  rowspan="2">REMARKS</td>
+      		<td colspan="3"width="20%" align="center"  >AGING</td>
+      	</tr>
+      	
+      	<tr>
+					<td align="center" valign="middle" >0-30</td>
+					<td align="center" valign="middle" >30-60</td>
+					<td align="center" valign="middle" >&gt=60</td>
+				</tr>
+	
+	<!-- BEGIN DYNAMIC BLOCK: grp -->
+     	<tr>
+     		<td colspan="13" >{FIRM} </td>     		
+     		
+     	</tr>
+     
+     	<!-- BEGIN DYNAMIC BLOCK: row -->
+    	<tr >
+      		<td align="left">{VNO}</td>
+      		<td align="left">{VINV_NUM}</td>
+      		<td>{VINV_DATE}</td>
+      		<td align="left">{VDUE_DATE}</td>
+      		<td align="center">{VAGE}</td>
+      		<td align="right">{VT_INVOICE}</td>
+      		<td align="right">{VT_PAID}</td>
+      		<td align="right">{VT_UNPAID}</td>
+      		<td align="center">
+      		    <a href="#" Onclick="NewWindow('?mod=report_company_bill_popup&cmd=display_invoice_bill_and_payment&inv_num={VINV_NUM}&firm_id={VFIRM_ID}&firm_name={FIRM}&inv_date={VINV_DATE}&t_paid={VT_PAID}&t_unpaid={VT_UNPAID}&baris={NO}','bill and payment',1000,600,'yes');return false;"><img src="images/icon/documents.gif" alt="{Print_Invoice}" width="16"  align="absmiddle" /></a>
+      			<!--<a href="#" Onclick="NewWindow('?mod=report_company_bill_popup&cmd=change_bill_notes&gaaid={ID}&inv_num={VINV_NUM}&inv_date={VINV_DATE}&due_date={VDUE_DATE}&inv_amount={VT_INVOICE}&baris={NO}','Changes Invoice Notes',600,350,'yes');return false;"><img src="images/icon/documents.gif" alt="{Print_Invoice}" width="16"  align="absmiddle" /></a> -->
+      		</td>
+      		<td align="left"><font size="0.2">{VREMARKS} </font></td>
+      		<td align="right">{VAG1} </td>
+      		<td align="right">{VAG2} </td>
+      		<td align="right">{VAG3} </td>
+      	   
+      		<input type="hidden" name="idi{NO}" id="idi{NO}" value="{ID}"> 
+      		<input type="hidden" name="vfirm_id{NO}" id="vfirm_id{NO}" value="{VFIRM_ID}"> 
+      	</tr>
+    	<!-- END DYNAMIC BLOCK: row -->
+    	
+    		<tr >
+      		<td align="right" colspan="4">Sub Total</td>
+      		<td height="25" align="center" valign="middle" nowrap>{avg_age}</td>
+      		<td height="25" align="right" valign="middle" nowrap>{jml_inv}</td>
+      		<td height="25" align="right" valign="middle" nowrap>{jml_paid}</td>
+      		<td height="25" align="right" valign="middle" nowrap>{jml_unpaid}</td>
+      		<td colspan="2" height="25" align="right" valign="middle" nowrap></td>
+      		<td height="25" align="right" valign="middle" nowrap>{jml_up1}</td>
+			<td height="25" align="right" valign="middle" nowrap>{jml_up2}</td>
+			<td height="25" align="right" valign="middle" nowrap>{jml_up3}</td>
+					
+      	</tr>
+    	<!-- END DYNAMIC BLOCK: grp --> 
+ 
+</table>
+</div>
+<!--{PREVNEXT} -->
+<br><br>
+<!--<input type="button" value = "{Tutup}" onClick="JavaScript:window.close();"  >-->
+&nbsp;{SAVE_TO_EXCEL}
+
+
+<!-- end report_ar_aging.html -->

@@ -1,0 +1,72 @@
+<!-- start farmasi_add_golongan_obat -->
+<script type="text/javascript">
+
+function add_gol() {
+    
+    if(document.getElementById('kode_gol').value=='') {
+        alert("Kode golongan belum diisi !");
+        document.getElementById('kode_gol').focus();
+        return false;
+    }
+    
+    if(document.getElementById('nama').value=='') {
+        alert("Nama golongan belum diisi !");
+        document.getElementById('nama').focus();
+        return false;
+    }
+
+    if(confirm("Pastikan data-data telah diinput dengan benar. Lanjutkan proses ?")) {
+        document.getElementById('frm_main').submit(); 
+
+    }
+        
+}
+</script>
+<div class="general-container">
+
+    <form class="forms" method="post" id="frm_main" name="frm_main"  action="?mod=farmasi_add_golongan_obat&cmd=farmasi_add_golongan_obat&act={ACT}&main=t">
+        <header>{Data Golongan}</header>
+        <div class="padding-10 form-bg">
+            <fieldset class="sxt">
+                <div>
+                    <label>{Kode Golongan}</label>
+                    <input type="text" name="kode_gol" id="kode_gol" value="{VKODE_GOL}" maxlength="4" size="4" {HIDE} />
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label>{Nama Golongan}</label>
+                    <input type="text"  name="nama" id="nama" value="{VNAMA}"/>
+                    <input type="hidden"  name="namaori" value="{VNAMAORI}"/>
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>{LOGISTIK}</label>
+                    <span>
+                        <input type='radio' value='f' name='logistik' {SELG}>Obat / Alkes
+                        <input type='radio' value='t' name='logistik' {SELNG}>Logistik 
+                        <input type="hidden"  name="islogori" value="{VISLOGORI}" style="width:100%" />
+                    </span>
+                </div>
+            </fieldset>
+            <fieldset class="sxt" {SHOW}>
+                <div>
+                    <label>Is Mims</label>
+                    <span>
+                        <input type='radio' value='t' name='is_mims' {MIMS}> Ya 
+                        <input type='radio' value='f' name='is_mims' {NONMIMS}> Tidak
+                    </span>
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <div class="left">
+                <input class="btn btn-default"  onclick="window.location.replace('?mod=farmasi_golongan_obat');" type="button" name="btn_cancel" value="{Batal}" />
+            </div>
+            <input class="btn btn-primary"  type="button" onclick="add_gol();"  name="tambah" value="{Simpan}" /> 
+        </footer>
+    </form> 
+
+</div>
+<!-- end farmasi_add_golongan_obat -->

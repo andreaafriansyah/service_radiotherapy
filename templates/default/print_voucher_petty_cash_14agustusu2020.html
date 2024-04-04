@@ -1,0 +1,106 @@
+<!-- start print_voucher_petty_cash.html-->
+<style>
+.print table td { padding : 3px 6px}
+.print table.head td { padding : 3px;}
+.bordered td{border: 1px solid #000 !important;}
+.outer {border: 3px double #000 !important; padding: 3px 10px; margin-top:5px;}
+h1{text-align: center; margin: 0;}
+</style>
+<div class="print_function" id="divButtons">        
+    <input type="button" value="Print" onclick="printPage();" />
+    <input type="button" value="Close" onclick="JavaScript:window.close();" />
+</div>
+
+<div class="print">
+	
+	<div style="overflow: hidden;">
+		<div style="float:left;width:39%;">
+			<img src="{RS_LOGO_PRINT}" style="float: left; height: 48px;margin-right:8px;" />
+			<span style="display: block; font-family: Cambria; font-size: 1.2em; ">{RS NAME}</span>
+			<span style="display: block; font-family: Calibri; font-size: .65em;padding-top:3px;">{RS ADDRESS}</span>
+			<span style="display: block; font-family: Calibri; font-size: .65em;padding-top:3px;">Tlp.:{RS PHONE} Fax:{RS_FAX}</span>
+		</div>
+		<div style="float:left;width:60%;text-align:center;padding-top:17px;">
+            <!--h1 style="margin-bottom:0;font-size:1em; padding-bottom:3px;"><b>VOUCHER {TYPE} KAS/BANK</b></h1-->
+			<h1 style="margin-bottom:0;font-size:1em; padding-bottom:3px;"><b>BUKTI KAS {TYPE}</b></h1>
+		</div>
+	</div>
+	
+<div class="outer">
+<table width="100%" class="head">
+    <tr>
+        <!-- <td width="12%"><strong>Nomor</strong></td><td>: {VNO_VOCHER}</td> -->
+        <td><strong>Tanggal</strong></td><td>: {VTANGGAL}</td>
+        <!--<td width="12%"><strong>Department</strong></td><td>: {VPETTY_CASH}</td> -->
+        <td width="12%"><strong>Cash Book</strong></td><td>: {VPETTY_CASH}</td>
+    </tr>
+    <tr>
+        <!-- <td><strong>Tanggal</strong></td><td>: {VTANGGAL}</td> -->
+    </tr>
+</table>
+<table width="100%" class="bordered">
+<tbody>
+<tr>
+    <td align="center" width="30%"><strong>Tipe Transaksi</strong></td>
+    <td align="center"><strong>Keterangan</strong></td>
+    <td align="center" width="15%"><strong>Jumlah</strong></td>
+</tr>
+<!-- BEGIN DYNAMIC BLOCK: list -->
+<tr>
+    <td>{VTYPE_TRANSAKSI}</td>
+    <td>{VKETERANGAN}</td>
+    <td align="right">Rp.{VNOMINAL}</td>
+</tr>
+<!-- END DYNAMIC BLOCK: list -->
+<tr>
+	<td colspan="2" align="right"><b>Total</b></td>
+    <td align="right">
+    	<b>Rp.{VTOTAL}</b>
+    </td>
+</tr>
+<tr>
+    <td colspan="3" style="text-align: center; line-height: 20px; font-weight: bold;">{VTERBILANG}</td>
+</tr>
+</tbody>
+</table>
+<br />
+<table width="100%" class="bordered">
+<tr>
+    <td colspan="2" align="center"><strong>Keuangan</strong></td>
+    <!-- <td align="center"><strong>Acc</strong></td> -->
+    <!-- <td align="center"><strong>Penerima</strong></td> -->
+    <td colspan="2" align="center"><strong>Akunting</strong></td>
+</tr>
+<tr>
+    <td width="25%" align="center"><strong>{VJUDUL1}</strong></td>
+    <td width="25%" align="center"><strong>{VJUDUL2}<br />Bendahara,</strong></td>
+    <!-- <td width="16.66%" align="center"><strong>Disetujui</strong></td> -->
+    <!-- <td width="16.66%" align="center"><strong>Director</strong></td> -->
+    <!-- <td width="16.66%" align="center"><strong>Diterima</strong></td> -->
+    <td width="25%" align="center"><strong>Diperiksa Oleh</strong></td>
+    <td width="25%" align="center"><strong>Mengetahui</strong></td>
+</tr>
+<tr >
+    <td style="vertical-align: bottom; height: 100px; text-align: center;">____________________________________</td>
+    <td style="vertical-align: bottom; height: 100px; text-align: center;">{VKEUANGAN2}</td>
+    <!-- <td align="center" style="vertical-align:bottom;" height="70px" ></td> -->
+
+    <!-- <td></td> -->
+    <!-- <td></td> -->
+    <!-- <td></td> -->
+    <td style="vertical-align: bottom; height: 100px; text-align: center;">{VKA_KEUANGAN}</td>
+    <td style="vertical-align: bottom; height: 100px; text-align: center;">{VKA_AKUNTING}</td>
+</tr>
+</table>
+</div>
+</div>
+<script type="text/javascript">
+function printPage() 
+{ 	
+	document.getElementById('divButtons').style.display='none'; 
+	window.print();
+    document.getElementById('divButtons').style.display='';
+	return false;
+} 
+</script>
+<!-- end print_voucher_petty_cash.html-->

@@ -1,0 +1,39 @@
+<!-- START: cancel_bill_note.html -->
+
+<script language="JavaScript" type="text/javascript">
+	function chkform_addform (frm)
+	{
+		if (!checkBlankAndNumber(frm.note)) return false;
+		return true;
+	}
+</script>
+
+<div class="popwrap">
+	<form name="frm_complain_search" method="POST" action="?mod=save_cancel_kasir_bill&regpid={VREGPID}&bpid={VBPID}&pid={VPID}&{MYSID}" onSubmit="return chkform_addform(this)" class="forms">
+		<input type="hidden" name="regpid" id="regpid" value="{VREGPID}" />
+	    <input type="hidden" name="bpid" id="bpid" value="{VBPID}" />
+	    <input type="hidden" name="pid" id="pid" value="{VPID}" />
+	    <input type="hidden" name="from_cn" id="from_cn" value="{from_cn}" />
+
+		<header>{{Reason Cancel Bill}}</header>
+
+		<div class="padding-10 form-bg">
+			<fieldset>
+				<div>
+					<label>{{Note}}</label>
+					<textarea name="note" id="note">{VNOTE}</textarea>
+				</div>
+			</fieldset>
+		</div>
+
+		<div class="popfooter">
+			<div class="left">
+				<input class="btn btn-default" type="button" name="batal" value="{{Cancel}}" onclick="window.location.replace('?mod=kasir_payment&pid={VPID}&regpid={VREGPID}&{SID}');" />
+			</div>
+
+			<input class="btn btn-primary" type="submit" name="kirim" id="kirim" value="{SUBMIT}" />
+		</div>
+ 	</form>
+</div>
+
+<!-- END: cancel_bill_note.html -->

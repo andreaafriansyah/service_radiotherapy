@@ -1,0 +1,55 @@
+<!--start - itss_location.html-->
+
+<h1>{TITLE}</h1>
+
+<form name="frm" method="post" action="?mod=input_extra_app_setup&cmd=location&{SID}" style="width:600" >
+
+<table width="100%">
+    <tr>
+        <td class="label">{Location}</td>
+        <td><input type="text" name="nama" value="{VCARINAMA}"></td>
+        <td class="label">{Floor}</td>
+        <td>{CMBFLOOR}</td>
+    </tr>    
+    <tr>
+        <td class="label">{Aktif}</td>
+        <td>{CMBAKTIF}</td>
+        <td class="label"></td>
+        <td></td>
+    </tr>
+  </table>
+<input type="submit" name="{cari}" value="{cari}" />
+<input type="button" name="add" value="Add Location" onclick="NewWindow('?mod=input_extra_app_noheader&cmd=location_add&{SID}','SS_Complain','500','500','yes');" />
+</form>
+
+<div class="tableLegend">
+<table width="100%">
+    <tr>
+        <td class="red" width="25"></td>
+        <td>&nbsp;&nbsp;&nbsp; Not Active</td>
+	</tr>
+</table>
+</div>
+
+<div class="listing">
+<table width="100%">
+    <tr>
+      <th width="50">{No}</th>
+      <th>{Location}</th>
+      <th>{Description}</th>
+      <th>{Floor}</th>
+        <th width="50">{Function}</th>
+    </tr>
+    <!-- BEGIN DYNAMIC BLOCK: row -->  
+  <tr {VCLASS}>
+        <td>{VNo}</td>
+        <td>{VLOCATION}</td>
+        <td>{VDESCRIPTION}</td>
+        <td>{VFLOOR}</td>
+        <td align="center"><img align="absmiddle" width="16" alt="Edit Data" src="images/icon/note.gif" onclick="NewWindow('?mod=input_extra_app_noheader&cmd=location_add&lid={LID}&{SID}','SS_Complain','500','500','yes');"></td>
+    </tr>  
+    <!-- END DYNAMIC BLOCK: row -->    
+</table>
+</div>
+
+<!--end - itss_location.html-->

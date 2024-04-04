@@ -1,0 +1,17 @@
+<!-- start paket_pasien_edit_tanggal -->
+
+<h1>{TITLE}</h1>
+
+<form name="frm" action="?mod=kasir_paket_detail&cmd=edit_tgl_paket_act&regpid={REGPID}&ppid={PPID}&{SID}" method="post">
+<table width="100%">
+	<tr><th>{NAMA PAKET}</th></tr>
+	<tr><td class="label"><strong>{TANGGAL}</strong></td></tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+	<tr><td><input name="newtgl[]" type="checkbox" value="{VTGL}" {VCHECKED} />{VTANGGAL}</td></tr>
+  <!-- END DYNAMIC BLOCK: row -->
+</table>
+<input name="submit" type="submit" value="Update" /> 
+<input name="btnclose" type="button" value="Close" onclick="window.close();" /> 
+</form>
+
+<!-- end paket_pasien_edit_tanggal -->

@@ -1,0 +1,43 @@
+<!-- start assign_user.html --> 
+<script language="JavaScript">
+var tmp_sel = window.opener.init_sel;
+</script>
+<div class="general-container">
+	<form method="POST" action="?mod=masterdata_useradd&cmd=assign_user&login_id={login_id}&key={key}&{SID}'">
+  <header>{TITLE}</header>
+    <div class="padding-10 form-bg">
+      <fieldset>
+            <div>
+                <label>Keyword</label>
+                <input name="key" type="text" value="{key}">
+            </div>
+        </fieldset>
+    </div>
+    <footer>
+      <input name="button" type="button" value="Search" class="btn btn-primary"  onClick="window.location.replace('?mod=masterdata_useradd&cmd=assign_user&login_id={login_id}&key=' + document.all('key').value + '&{SID}');">
+    </footer>
+  </form>
+  <table width="100%" class="typ1 strp">
+    <thead align="center"> 
+          <th width="35%" >{Nama_Asli}</th>
+          <th width="18%">Job Title</th>
+        <th width="35%">{Alamat}</th>
+        <th width="12%">{Fungsi}</th>
+      </thead>
+      <tbody>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+      <tr align="center"> 
+        <td align="left" valign="middle">{NAMA}</td>
+          <td align="left" valign="middle">{VJOBTITLE}</td>
+          <td align="left" valign="middle">{VALAMAT}</td>
+          <td>{UASSIGN}</td>
+      </tr>
+      <!-- END DYNAMIC BLOCK: row -->
+      </tbody>
+    <tfoot> 
+        <td align="right" colspan="4" valign="baseline">{PREVNEXT}</td>
+    </tfoot>
+  </table>
+  <div style="float: right;"><input  type="button" name="Button" class="btn btn-default" value="{TUTUP}" onClick="window.close();"></div>
+</div>
+<!-- end assign_user.html -->

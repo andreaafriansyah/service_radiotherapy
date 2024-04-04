@@ -1,0 +1,301 @@
+<!--start general_list_input.html -->
+<script src="images/calendar2.js" type=text/javascript></script>
+<script src="images/calendar2-en.js" type=text/javascript></script>
+<script src="images/calendar2-start.js" type=text/javascript></script>
+<script language="javascript">
+$(document).ready(function(){
+  fungsi_bmi();
+});
+function fungsi_bmi()
+{
+	
+	A=document.frm_soap.height_2.value;
+	B=document.frm_soap.weight.value;
+
+	if(A!='' && B!='')
+	{
+    if(A == 0 && B == 0){
+      document.frm_soap.ket_tubuh.value ='';
+      document.frm_soap.bmi.value= 0;
+    }
+    else{
+      A=A/100; //dibuat ke m
+      B=B/1000; //dibuat ke kg
+      
+      C = B/(A*A);
+      if (C < 18){
+        //alert('Kurus')  ;
+        document.frm_soap.ket_tubuh.value ='Kurus';
+      }else if (C > 24){
+        //alert('Gemuk');
+        document.frm_soap.ket_tubuh.value ='Gemuk';
+      }else {
+        //alert('Normal') ;
+        document.frm_soap.ket_tubuh.value ='Normal';
+      }
+      document.frm_soap.bmi.value= parseFloat(C).toFixed(2);
+    }
+  		
+	}
+  else{
+    document.frm_soap.ket_tubuh.value ='';
+    document.frm_soap.bmi.value='';
+  }
+}
+
+function cek(a)
+{			
+	var c = MWJ_findObj('obt_alergi');		
+	var obt = document.getElementById('obt');
+		
+	if(a=="t")
+	{	
+		obt.style.display="";
+		c.focus();
+	}
+	else
+	{	
+		c.disabled="true";
+		obt.style.display="none";
+	}
+}
+function chkform_addform(frm)
+{
+	
+<!--	if (!checkBlank(frm.bdate)) return false; -->
+<!--	if (!checkBlank(frm.bmonth)) return false; -->
+<!--	if (!checkBlank(frm.byear)) return false; -->
+<!--	if (!checkBlank(frm.bjam)) return false; -->
+<!--	if (!checkBlank(frm.bmenit)) return false; -->
+<!--	if (!checkBlank(frm.alergy)) return false; -->
+<!--	if (!checkBlank(frm.byear)) return false; -->
+ <!--	if (frm.vacctype.value == '0') return false;  -->
+	return true;
+}
+
+
+<!-- mulai add dikdik -->
+   
+function checkInput(obj) 
+{
+	var pola = "^";
+	pola += "[0-9,\.]*";
+	pola += "$";
+	rx = new RegExp(pola);
+
+	if (!obj.value.match(rx))
+	{
+		alert('Tidak Boleh Huruf');
+		if (obj.lastMatched)
+		{
+			obj.value = obj.lastMatched;
+		}
+		else
+		{
+			obj.value = "";
+		}
+	}
+	else
+	{
+		obj.lastMatched = obj.value;
+	}
+}
+<!-- akhir mulai dikdik -->
+
+
+</script>
+  <div align="center" class="listing">
+	<div class="tableTitle" style="margin: 0;">{General_Info}</div>
+  <table width="100%"   >
+    <tr>
+      <td class="label">{B/P}</td>
+      <td >:&nbsp;{bp1} mmHg</td>
+      <td width="24%"  class="label">{Temperatur}</td>
+      <td width="26%" >:&nbsp;{temperature1}</td>
+    </tr>
+    <tr>
+      <td class="label">{PR/Min}&nbsp;</td>
+      <td >:&nbsp;{pr1} x/menit</td>
+      <td  class="label">{RR}</td>
+      <td >:&nbsp;{rr1}</td>
+      </tr>
+    <tr>
+      <td class="label">{Berat_Badan}</td>
+      <td >:&nbsp;{weight1} Gram</td>
+      <td  class="label">Head Circumference </td>
+      <td >: {head_circumference}</td>
+    </tr>
+    <tr>
+      <td width="17%" class="label">{Tinggi_Badan}&nbsp;</td>
+      <td width="29%" >:&nbsp;{height_21} cm</td>
+      <td  class="label">{Alergi}</td>
+      <td >:&nbsp;{alergi1}</td>
+    </tr>
+    <tr>
+      <td class="label">{BMI}</td>
+      <td >:&nbsp;{bmi1} kg/m<sup style="vertical-align: top;font-size:7px; display:inline-block ">2</sup> </td>
+      <td class="label">{keterangan_alergi}</td>
+      <td>: {vketerangan_alergi}</td>
+    </tr>
+     <tr>
+      <td class="label">{Next_Vacc}</td>
+      <td >:&nbsp;{vnextvacc}</td>
+      <td  class="label">{Obat_Alergi}</td>
+      <td >:&nbsp;{obat_alergi1}</td>
+      
+      </tr>
+	<tr style="display:{vnone_haid};">
+      <td class="label">{Haid Pertama}</td>
+      <td >:&nbsp;{vfirst_date_haid}</td>
+      <td  class="label">{Vacc_Type}</td>
+      <td >:&nbsp;{vvacctype}</td>
+      <!--<td ><div style="display:none;">{Haid Terakhir}</div>      </td>
+      <td ><div style="display:none;">:&nbsp;{vfirst_date_haid}</div></td>-->
+    </tr>
+	<tr style="display:{vnone_haid};">
+	  <td class="label">Minum</td>
+	  <td colspan="3" >: {vminum} cc/hari</td>
+    </tr>
+  </table>
+  </div>
+  <br><br>
+  <div align="center">
+<form name="frm_soap" method="post" action="?mod=input_general&{SID}" onSubmit="return chkform_addform(this)" style="width: 850px; margin: 0 auto 10px auto;">
+<input type="hidden" name="regpid" value="{VREGPID}">
+<input type="hidden" name="genid" value="{VGENID}" >
+<div class="tableTitle" style="margin: 0;">{Form_Input_General_Info}</div>
+  <table width="100%"   >
+    <tr>
+      <td width="5%">1.</td>
+      <td width="35%">{B/P}&nbsp;</td>
+      <td width="60%" ><input type="text" name="bp" value="{bp}"  > mmHg</td>
+      </tr>
+    <tr>
+      <td>2.</td>
+      <td>{PR/Min}&nbsp;</td>
+      <td ><input type="text" name="pr" value="{pr}" > x/menit</td>
+      </tr>
+    <tr>
+      <td>3.</td>
+      <td>{Berat_Badan}</td>
+      <td ><input type="text" name="weight" value="{weight}"  onKeyUp="fungsi_bmi(); return checkInput(this);" /> Gram</td>
+      </tr>
+    <tr>
+      <td>4.</td>
+      <td>{Tinggi_Badan}</td>
+      <td ><input type="text" name="height_2" value="{height_2}"  onKeyUp="fungsi_bmi(); return checkInput(this);"  /> cm</td>
+      </tr>
+    <tr>
+    <tr>
+      <td>5.</td>
+      <td>{BMI}</td>
+      <td ><input type="text" name="bmi" value="{bmi}" > kg/m<sup style="vertical-align: top;content: +; font-size:7">2</sup></td>
+      </tr>
+    <tr>
+      <td>6.</td>
+      <td>{KETERANGAN_BADAN}</td>
+      <td ><input type="text" name="ket_tubuh" value="{vket_badan}" ></td>
+      </tr>
+    <tr>
+      <td>7.</td>
+      <td>{RR}</td>
+      <td ><input type="text" name="rr" value="{rr}" ></td>
+      </tr>
+    <tr>
+      <td>8.</td>
+      <td>{Temperatur}</td>
+      <td ><input type="text" name="temperature"  value="{temperature}" ></td>
+      </tr>
+    <tr>
+      <td>9</td>
+      <td>Head Circumference </td>
+      <td ><input type="text" name="head_circumference"  value="{head_circumference}" onKeyUp="return checkInput(this);" /></td>
+    </tr>
+    <tr>
+      <td>10.</td>
+      <td>{Alergi}</td>
+      <td ><input type="radio" name="alergi" value="t" id="alergi" onClick="getElementById('obt').style.display='';getElementById('ket').style.display='';" {CHK1} />
+        {Ya} 
+          <input type="radio" name="alergi" value="f" id="alergi" onClick="getElementById('obt').style.display='none';getElementById('ket').style.display='none';" /><!-- {chk2} />  -->
+        {Tidak} </td>
+      </tr>
+	<tr id="ket"> <!-- style="display:{vshow}"> -->
+    	<td>11.</td>
+    	<td>Keterangan Alergi</td>
+        <td><textarea name="ket_alergi" cols="50" rows="10">{vket_alergi}</textarea></td>
+    </tr>
+    <tr id="obt" style="display:{vshow}">
+      <td>12.</td>
+      <td>{Obat_Alergi}</td>
+      <td ><input type="text" name="obt_alergi" size="20"  value="{obat_alergi}"/></td>
+      </tr>
+	  
+	  <tr style="display:{vnone_haid}">
+      <td>13.</td>
+      <td>{Haid Pertama}</td>
+      <td >
+	  	<input type="text" name="first_date_haid" id="first_date_haid" class="formfield" value="{vfirst_date_haid}" readonly="readonly" />
+			  <img width="16"  align="top" onclick="return showCalendar('first_date_haid', 'dd-mm-y')" src="images/date_picker.gif"/> <em>Format: dd-m-yyyy</em></td>
+      </tr>
+	  <tr style="display:none;">
+      <td>14.</td>
+      <td>{Haid Terakhir}</td>
+      <td ><input type="text" name="last_date_haid" id="last_date_haid" class="formfield" value="{vlast_date_haid}" readonly="readonly">
+	    <img width="16"  align="top" onclick="return showCalendar('last_date_haid', 'dd-mm-y')" src="images/date_picker.gif"/> <em>Format: dd-m-yyyy</em></td></td>
+      </tr>	  
+     <tr style="display:{vnone_vacc}">
+      <td>15.</td>
+      <td>{Next_Vacc}</td>
+      <td >
+	  	<input type="text" name="next_vacc" id="next_vacc" class="formfield" value="{vnext_vacc}" readonly="readonly">
+			  <img width="16"  align="top" onclick="return showCalendar('next_vacc', 'dd-mm-y')" src="images/date_picker.gif"/> <em>Format: dd-m-yyyy</em></td>
+      </tr>
+     <tr style="display:{vnone_vacc}">
+       <td>16. </td>
+       <td>Minum</td>
+       <td ><input type="text" name="minum" id="minum" class="formfield" value="{vminum}" />          cc/hari </td>
+     </tr>
+      <tr style="display:{vnone_vacc}">
+      <td>17. </td>
+      <td>{Vacc_Type}</td>
+      <td >
+	   <!--select id="vacctype" name="vacctype" >
+         <option value="">&nbsp;</option>
+       	 <option value="BCG">BCG</option>
+         <option value="Hepatitis B I">Hepatitis B I</option>
+         <option value="Hepatitis B II">Hepatitis B II</option>
+         <option value="Hepatitis B III">Hepatitis B III</option>
+         <option value="Polio I">Polio I</option>
+         <option value="Polio II">Polio II</option>
+         <option value="Polio III">Polio III</option>
+         <option value="Polio IV">Polio IV</option>
+         <option value="Polio V">Polio V</option>
+         <option value="Polio VI">Polio VI</option>
+         <option value="Polio VI">Polio VI</option>
+         <option value="DPT I">DPT I</option>
+         <option value="DPT II">DPT II</option>
+         <option value="DPT III">DPT III</option>
+         <option value="DPT IV">DPT IV</option>
+         <option value="DPT V">DPT V</option>
+         <option value="DPT VI">DPT VI</option>
+         <option value="DPT VI">DPT VI</option>
+         <option value="Campak I">Campak I</option>
+         <option value="Campak II">Campak II</option>  
+         <option value="HIB I">HIB I</option>
+         <option value="HIB II">HIB II</option>
+         <option value="HIB III">HIB III</option>
+         <option value="HIB IV">HIB IV</option>  
+       </select--> 
+       <label><input type="radio" name="is_anak" id="is_anak" value="t" onclick="getElementById('vacc_anak').style.display='';getElementById('vacc_dewasa').style.display='none';" {CHK_ISANAK1} />{Anak}</label>&nbsp;
+       <label><input type="radio" name="is_anak" id="is_anak" value="f" onclick="getElementById('vacc_anak').style.display='none';getElementById('vacc_dewasa').style.display='';" {CHK_ISANAK2}  />{Dewasa}</label>&nbsp;
+       &nbsp;{VVACC_ANAK} {VVACC_DEWASA}
+	  </td>
+      </tr>
+  </table>
+  <br><Br>
+  <div align="center">
+  <input type="submit"  value="{Simpan}">
+  </div>
+</form>
+</div>
+<!-- end general_list_input.html

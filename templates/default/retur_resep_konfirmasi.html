@@ -1,0 +1,31 @@
+<!-- start retur_resep_konfirmasi.html -->
+<div class="popwrap">
+    
+    <div class="popheader clear">
+        <form id="frm" name="frm" action="?mod=retur_resep_popup&cmd=konfirmasi_retur&act=confirm&no_resep={NORESEP}&regpid={REGPID}&from={VFROM}" method="post" class="forms clear">
+            <header>{Ganti Kelas}</header>
+            <div class="padding-10 form-bg">
+                <fieldset class="hlf">
+                    <div>
+                        <label>User</label>
+                        <span>{USERNAME}</span>
+                    </div>
+                </fieldset>
+                <fieldset class="hlf">
+                    <div>
+                        <label>Password</label>
+                        <input name="pass" type="password" />
+                    </div>
+                </fieldset>
+            </div>
+            <footer>
+                <div class="left">
+                    <input class="btn btn-default" name="submit" type="submit" value="{Batal}" onclick="window.close();" />
+                </div>
+                <input class="btn btn-primary" name="submit" type="submit" value="OK" />
+            </footer>
+        </form>
+    </div>
+
+</div>
+<!-- end retur_resep_konfirmasi.html -->

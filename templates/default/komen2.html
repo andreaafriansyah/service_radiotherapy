@@ -1,0 +1,344 @@
+<script src="\images\njquery.min.js"></script>
+<link href="\images\scrolltop.html" rel="stylesheet" type="text/css">
+
+<script language="javascript">
+function chkfrm3(frm3)
+{
+	if ((!checkBlank(frm3.note))||(!checkBlank(frm3.vjawaban))||(!checkBlank(frm3.COMPLAINNOTE))||(!checkBlank(frm3.lahir3))) 	return false;	
+	return true;
+}
+</script>
+<script language="javascript">
+function chkfrm(frm2)
+{
+	if (!checkBlank(frm2.vkomen)) 	return false;	
+	return true;
+}
+</script>
+
+
+<script type="text/javascript">
+
+/***********************************************
+* Textarea Maxlength script- © Dynamic Drive (www.dynamicdrive.com)
+* This notice must stay intact for legal use.
+* Visit http://www.dynamicdrive.com/ for full source code
+***********************************************/
+
+function ismaxlength(obj){
+var mlength=obj.getAttribute? parseInt(obj.getAttribute("maxlength")) : ""
+if (obj.getAttribute && obj.value.length>mlength)
+obj.value=obj.value.substring(0,mlength)
+}
+
+</script>
+<!-- start module_name -->
+<table width="100%" border="0" cellspacing="0" cellpadding="2" bgcolor="#B15DAB" >
+  <tr>
+    <td height="20" class=linebuttom>
+      &nbsp;&nbsp;<strong><img src="images/icon/module.gif" width="16" height="14" align="absmiddle">&nbsp;<span style="color: #F0E1F0; text-transform: uppercase;">ModulE: complain BWCH online</span></strong>    </td>
+    <td width="180" align="right" class=linebuttom>
+
+ <a href="?mod=masterdata_admin_phone&cmd=list_phone_it" title="complain ke IT"><img src="images/ask.jpeg" width=18 height=14 align="absmiddle" class="buttlink_in"> IT</a>&nbsp;
+      <a href="index.php?mod=messages&{SID}"><img src="images/icon/msg-unread.gif" width="16" height="16" border="0" align="absmiddle">
+      <strong> My Messages</strong></a>&nbsp;&nbsp;    </td>
+  </tr>
+</table>
+<br><br>
+<!-- end module_name -->
+<div align="center"> 
+
+  <table width="54%" border="0" cellspacing='0' cellpadding='0' id="tbl_normal">    
+    <tr> 
+      <td align="left" class="subhead"><img src="images/icon/nurse.gif" align="absmiddle"><strong><a href="?mod=masterdata_admin&cmd=view_flow" title="menu administrator?" class="buttlink_in"> 401 Bwch status... </strong></a> <td align="right" class="subhead"><i> welcome: {user}</strong> </i>
+<br>
+<a href="?mod=telepon&cmd=kecamatan1"> link foto</a>
+<br>
+<font size=1pt>ada <font color=red>{total}</font> user sign in saat ini
+<br><font size=1pt>first login: <font color=blue>{log1}</font> 
+<br><font size=1pt>last login user: <font color=blue>{log2}</font>
+      </td>
+    </tr>
+  </table>
+ 
+
+<body onLoad="on_load('{OL}');">
+<form name="frm3" id="frm3" action="?mod=telepon&cmd=telpon1&{MYSID}" method="post" onsubmit="return chkfrm3(this);" enctype="multipart/form-data">
+    <br>
+    <table width="54%" border="0" cellpadding="0" cellspacing="1" id="tbl_normal">
+
+<tr align="left" valign="top"> 
+        <td colspan="2"> </td>
+        <td class="white" width="54%">
+<textarea name="note" cols="80" rows="3" class="textbox" id="note" maxlength="250" onkeyup="return ismaxlength(this)" placeholder="Enter your complain here,{user}..." title="Enter your complain here,{user}..."></textarea> 
+<select name="vjawaban" id="vjawaban" size="0" title="isi lokasi..">	
+	<option value="">--fill location--</option> 
+        <option value="1">lab basement </option>
+	<option value="2">farmasi basement </option>
+	<option value="3">teknisi basement </option>
+	<option value="4">gizi/kitchen room </option>
+	<option value="5">support services room </option>
+	<option value="6">poly room </option>
+	<option value="7">ns1 room </option>
+	<option value="8">admission room </option>
+	<option value="9">kasir room </option>
+	<option value="10">farmasi lobi room </option>
+	<option value="11">ugd room </option>
+	<option value="12">radiologi room </option>
+	<option value="13">marketing room </option>
+	<option value="14">ns2 room </option>
+	<option value="15">VK/OK/icu room </option>
+	<option value="16">HRD room </option>
+	<option value="17">MCU room </option>
+	<option value="18">finance / legal room </option>
+	<option value="19">MQM room </option>
+	<option value="20">GM / DIR room </option>
+	<option value="21">Dokter room </option>
+	<option value="22">ns3 room </option>
+	<option value="23">ns4 room </option>
+	<option value="24">PJU room </option>
+	<option value="25">ns5 room </option>
+	<option value="26">MR room </option>
+	<option value="27">dokter jaga room </option>
+	<option value="28">RI 2 room </option>
+	<option value="29">RI 3 room </option>
+	<option value="30">RI 4 room </option>
+	<option value="31">RI 5 room </option>
+ 	<option value="32">informasi room </option>
+	<option value="33">billing room </option>
+	<option value="34">admin lab </option>
+	<option value="35">401 IT </option>
+	<option value="36">BWCC-UOB </option>
+	<option value="37">By sms </option>
+</select>
+
+<select name="COMPLAINNOTE" id="COMPLAINNOTE" size="0" title="isi tipe complain..">
+        <option value="" selected>---fill type-- </option> 
+        <option value="1">loading lemot </option>
+        <option value="2">internet tidak koneksi </option>
+        <option value="3">tidak bisa link ke bwcc </option>
+	<option value="4">mozilla tidak bisa dibuka </option>
+	<option value="5">tidak bisa ngeprint </option>
+	<option value="6">plasma mati </option>
+	<option value="7">pc hank/mati </option>
+	<option value="8">email internal error </option>
+	<option value="9">email eksternal error </option>
+	<option value="10">wifii tidak connect</option>
+	<option value="11">install aplikasi </option>
+	<option value="12">keyboard error </option>
+	<option value="13">mouse error </option>
+	<option value="14">print label error </option>
+	<option value="15">print kartu error</option>
+	<option value="16">printer error </option>
+	<option value="17">tidak bisa ngeprint </option>
+	<option value="18">tidak bisa submit </option>
+	<option value="19">lupa password </option>
+	<option value="20">install PC / inul </option>
+	<option value="21">jam server 100 error </option>
+
+	<option value="22">update software teramedik</option>
+<option value="23">edit data teramedik</option>
+<option value="24">error software teramedik</option>
+<option value="25">error software pc</option>
+<option value="26">minta kirim email</option>
+<option value="27">minta scan USB</option>
+<option value="28">create user teramedik</option>
+<option value="29">create user email</option>
+<option value="30">pasang pC / printer</option>
+<option value="31">tdk connect ke bwcc</option>
+<option value="32">request user baru</option>
+<option value="33">sms pasien error</option>
+<option value="34">file word/excel error</option>
+
+
+
+
+        </select> <input type="checkbox" name="smsn" value="smsn" title="mau di sms?"/> sms? 
+<input type="submit" name="Submit" value="Post!" class="buttons" title="publis this complain?"/>
+</td>
+      </tr>
+     
+   </table>
+<img src="http://192.168.1.12/images/icon/respect.gif" width=120 height=20>
+      
+      
+    </div>
+<p>&nbsp;</p>
+ </form>
+<!-- end add_phone_it.html-->
+</div>
+<!--
+<table width="49%" border="0" cellpadding="2" cellspacing="1" id="table2">
+ 
+
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+    <!--<td colspan="3" valign="top" class="textbox"><strong><font color=#FAE97D size=2pt><b><a href="#"  title="{ipad}">{vuserid} {vbg}</a>
+<td valign="top" class="textbox"></td>
+<td valign="top" class="textbox"><a href="#"  title="{ipad}">{vuserid}</a></td>
+<td valign="top" class="textbox">{vbg}
+
+</font></b><font color=#827104>{VPOLI}</font><br><font color='#7AA3CC' size='1pt'><i> posted: {vdate} @{vkamar} </i><a href="?mod=telepon&cmd=komen24&itpid={vitpid}" title="Like this comment?"></i> <img src="images/icon/tumb2.jpg" width="10" height="10" class=textbox> {vlike}</a></strong></td>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row1 
+  <tr>
+   <td></td>
+    <td colspan=2 align="left" valign="top" class='textbox'><font color=#CC9900><b>{vnama}</font></b> <font color=#7AA3CC>{VST}</td>
+  </tr>
+
+  <!-- END DYNAMIC BLOCK: row1 
+ <tr>
+   <td></td>
+    <td colspan=2 align="left" valign="top" class='textbox'>
+
+<form action="?mod=telepon&cmd=komen23&itpid={vitpid}" name="addform2" method="post" name="frm2" id="frm2" onSubmit="return chkfrm(frm2)">
+<textarea class="textbox"  name="vkomen" cols=60 placeholder="coment this?" title="coment this?"></textarea>
+<a href="?mod=telepon&cmd=pesan" onclick="NewWindow(this.href,'pesan','300','200','no');return false;" title="PM to {vnama}?"><img src="\images\icon\msg-unread.gif"></img></a>
+
+<br>&nbsp;&nbsp;<input type=submit value=post name=submit class="buttons" title="publis this comment?"> <a href="?mod=telepon&cmd=dondon1&itpid={vitpid}" onclick="NewWindow(this.href,'Confim','300','200','no');return false;">done?</a></form> 
+
+ </td>
+  </tr>
+ <tr>
+   <td></td>
+    <td colspan=4 align="left" valign="top" class=border_bawah>&nbsp;</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row 
+
+</table>
+=====================================================
+-->
+
+
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+<!--
+  <tr>
+    <td colspan="3" valign="top" class='textbox'><strong><font color=blue><b>{vuserid}</font></b> {VPOLI} <br><font color='#7AA3CC' size='1pt'><i> posted: {vdate} @{vkamar} <a href="?mod=masterdata_admin_phone&cmd=komen24&itpid={vitpid}" title="Like this comment?"></i> <img src="http://192.168.1.12/images/icon/tumb2.jpg" width=10 height=10> {vlike}</a></strong></td>
+  </tr>
+-->
+<!--Begin Msg Number 1610-->
+    <table width='40%' border='0' cellspacing='1' cellpadding='3' class=textbox>
+    <tr>
+      <td valign='middle' class='row4' width="1%"><a name='entry1610'></a><span class='normalname'></span></td>
+        <td class='row4' valign='top' width="90%" bgcolor=''>
+        
+        <!-- POSTED DATE DIV -->
+        
+        <div align='left' class='row4' style='float:left;padding-top:4px;padding-bottom:4px'>
+        <span class='postdetails'><b>Posted:</a></b> {vdate} @{vkamar}</span>
+        </div>
+        
+        <!-- REPORT / DELETE / EDIT / QUOTE DIV -->
+        
+        <div align='right'>
+        </a>
+      </div>
+      
+      </td>
+    </tr>
+    <tr>
+      <td valign='top'>{vuserid}<br><i>{lvl}</i><br>
+        <img src='photo/{foto}' border='0'  title='{user}{pid}' width='50' height='40' style="float:left;margin:2px;-webkit-border-radius: 10em;
+	-moz-border-radius: 10em;
+	border-radius: 10em;"><br /><br />
+        Group: {grup}<br />
+        Posts: {post}<br />
+        Member No.: {member}<br />
+        Joined: {joined}<br /><br />
+         </span><br />
+        <!--$ author[field_1]-->
+        <img src='style_images/1/spacer.gif' alt='' width='160' height='1' /><br /> 
+      </td>
+      <td width='100%' valign='top' class='post2'>
+
+        <!-- THE POST 1610 -->
+        <div class='postcolor'><!--QuoteBegin-admin+May 11 2005, 04:09 AM--></div><table border='0' align='center' width='95%' cellpadding='3' cellspacing='1'><tr><td><b>QUOTE</b> ({vuserid} : {vdate} @{vkamar})</td></tr><tr><td id='QUOTE'><!--QuoteEBegin--> 
+{VPOLI} <!--QuoteEnd--> 
+ <br> 
+  <!-- BEGIN DYNAMIC BLOCK: row1 -->
+  <tr>
+   
+    <td colspan=2 align="left" valign="top" class='textbox'><font color=#CC9900><b>{vnama}</font></b> <font color=#7AA3CC>{VST}<br>&nbsp;&nbsp; &nbsp;{vdate}
+
+</td>
+
+  </tr>
+
+  <!-- END DYNAMIC BLOCK: row1 -->
+
+<br> 
+
+  <tr>
+   
+    <td colspan=2 align="left" valign="top" class='textbox'>
+  <form action="?mod=telepon&cmd=komen23&itpid={vitpid}" name="addform2" method="post" name="frm2" id="frm2" onSubmit="return chkfrm(frm2)">
+<textarea class="textbox"  name="vkomen" cols=60 placeholder="coment this?"></textarea><br>&nbsp;&nbsp;<input type=submit value=post name=submit class="buttons"></form>
+
+</td>
+
+  </tr>
+
+
+    
+
+
+</td></tr></table>
+        
+        <!-- THE POST -->
+      </td>
+    </tr>
+    <tr>
+      <td class='darkrow3' align='left'><b></b></td>
+      <td class='darkrow3' nowrap="nowrap" align='left'>
+      
+        <!-- PM / EMAIL / WWW / MSGR -->
+      
+        <div align='left' class='darkrow3' style='float:left;width:auto'>
+        <a href=''><img src='images/icon/p_pm.gif' border='0'  alt='PM' /></a><a href='?mod=telepon&cmd=email3'><img src='images/icon/p_email.gif' border='0'  alt='Email Poster' /></a> <a href="?mod=telepon&cmd=komen24&itpid={vitpid}" title="Like this comment?"></i> <img src="http://192.168.1.12/images/icon/tumb.png" border='0'> {vlike}</a>
+        </div>
+        
+        <!-- REPORT / UP -->
+         
+        <div align='right'>
+         	
+        </div>
+      </td>
+    </tr>
+    </table>
+
+ <tr>
+   <td></td>
+    <td colspan=4 align="left" valign="top" class=border_bawah>&nbsp;</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+
+</table>
+<a href="#" class="back-to-top">Back to Top</a>
+  
+
+        <script>            
+			jQuery(document).ready(function() {
+				var offset = 220;
+				var duration = 500;
+				jQuery(window).scroll(function() {
+					if (jQuery(this).scrollTop() > offset) {
+						jQuery('.back-to-top').fadeIn(duration);
+					} else {
+						jQuery('.back-to-top').fadeOut(duration);
+					}
+				});
+				
+				jQuery('.back-to-top').click(function(event) {
+					event.preventDefault();
+					jQuery('html, body').animate({scrollTop: 0}, duration);
+					return false;
+				})
+			});
+		</script>
+
+{PREVNEXT}
+<input type="button" value = "{Tutup}" onClick="JavaScript:window.close();"  class="buttons">
+<br>
+{user2}
+<iframe name="printable" src="?mod=auto_refresh&cmd=it_phone&first=t&{SID}" height="1" width="1">
+<!-- end komen2.html -->

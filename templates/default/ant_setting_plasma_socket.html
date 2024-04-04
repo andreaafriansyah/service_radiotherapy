@@ -1,0 +1,256 @@
+<!--start ant_setting_plasma_socket.html -->
+<style>
+	body, html { 
+	    background: #0C043F;
+	    background-size: cover;
+	    height: 100%; 
+	    font-size: 12px;
+	}
+</style>
+
+<script type="text/javascript" src="assets/scripts/jquery.sound.js"></script>
+<script type="text/javascript" src="assets/antrian/script/soundmanager2-nodebug-jsmin.js"></script>
+<script type="text/javascript" src="assets/antrian/script/terbilang.js"></script>
+
+<div class="kiosk-container">
+
+	<input type="hidden" name="akid" id="akid" value="{akid}" />
+	<input type="hidden" name="atid" id="atid" value="{atid}" />
+	<input type="button" value="Panggil" name="call_pasien" id="call_pasien" style="display:none;"  />
+	<input type="hidden" value="" name="kode_antrian" id="kode_antrian" />
+	<input type="hidden" value="" name="nilai_antrian" id="nilai_antrian" />
+	<input type="hidden" value="" name="loket" id="loket" />
+	<input type="hidden" value="" name="akktid" id="akktid" />
+	<input type="hidden" value="" name="clicked" id="clicked" />
+
+	<div style="background:
+				linear-gradient(135deg, #ffffff 21px, #f0f1f2 22px, #f0f1f2 24px, transparent 24px, transparent 67px, #f0f1f2 67px, #f0f1f2 69px, transparent 69px),
+				linear-gradient(225deg, #ffffff 21px, #f0f1f2 22px, #f0f1f2 24px, transparent 24px, transparent 67px, #f0f1f2 67px, #f0f1f2 69px, transparent 69px)0 64px;
+				background-color:#ffffff;
+				background-size: 64px 128px;" class="kiosk-header">
+
+        <div style="font-family: arial; color: #036ca3" class="apptitle">
+            {RSNAME}
+        </div>
+
+        <div style="color: #dc0062;margin-left: 80px; font-size: 32px;" class="appslogan">
+            <div style="color: #dc0062;margin-top: -20px; font-size: 32px;font-family: 'Circular Std Bold'; text-shadow: 0 0 2px rgba(0, 0, 0, 0.8);" align="center">
+            	{nama_plasma}
+                <p id="jam"></p>
+            </div>
+        </div>
+
+        <div class="appdeveloper">
+            <font color="#036ca3">tera</font><span>Medik</span>
+            <span style="color: black" class="appdesc">HOSPITAL INFORMATION SYSTEM</span>
+        </div>
+
+    </div>
+
+    <div class="kiosk-content">
+		
+		<div class="display-left">
+			<div class="vid">
+				<video width="100%" height="100%" autoplay="true" loop="loop" controls muted>
+					<source src="images/upload_videos/{VIDEO}" type='video/mp4; codecs="avc1.42E01E, mp4a.40.2"'/>
+					Video not supported.
+				</video>
+			</div>
+		</div>
+
+		<div class="display-right">
+
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<input type="hidden" id="suara_{aktid}" value="{suara}">
+			<div style="background-color: #036ca3" class="booth">
+				<div style="background-color: #dc0062; font-weight: bold !important;" class="booth-queue" id="no_{aktid}">{vno_antrian}</div>
+				<div id="dtitle_{no}" style="display: none;">{atname}</div>
+				<div id="loket_{no}">{acname}</div>
+			</div>
+			<!-- END DYNAMIC BLOCK: row -->
+
+		</div>
+
+    </div>
+
+    <div style="background-color: #036ca3" class="kiosk-footer">
+		<marquee>{VRTEXT}</marquee>
+    </div>
+
+</div>
+
+<script type="text/javascript">
+	let queue = []
+	let running = false
+
+	window.onload = function() { jam(); }
+
+    function jam() {
+          var e = document.getElementById('jam'),
+          d = new Date(), h, m, s;
+          h = d.getHours();
+          m = set(d.getMinutes());
+          s = set(d.getSeconds());
+
+          e.innerHTML = h +':'+ m +':'+ s;
+
+          setTimeout('jam()', 1000);
+    }
+
+    function set(e) {
+    	e = e < 10 ? '0'+ e : e;
+    	return e;
+    }
+
+	$(document).ready(function () {
+		const NODE_URL = "{ipnodejs}";
+		const initSocket = () => {
+		const socket = io(NODE_URL)
+			socket.on('connect_error', err => {
+				alert('Gagal menghubungkan ke socket.')
+			})
+			return socket
+		}
+
+		const socket = initSocket();
+
+		<!-- BEGIN DYNAMIC BLOCK: row2 -->
+		socket.on('kios.incoming_queue.{aktid}', function(data){
+
+			const aktid   = data.aktid
+			const kode    = data.kode
+			const nilai   = data.nilai
+			const noantri = data.noantri
+
+			$('#no_'+aktid).html(noantri)
+
+			playthemusic(kode, nilai, aktid)
+		})
+		<!-- END DYNAMIC BLOCK: row2 -->
+	});
+
+	function playthemusic(kode, nilai, aktid)
+	{
+		let listAudio = [
+	        "audio/bell.wav",
+	        "audio/no_antrian.mp3",
+	    ]
+
+	    listAudio.push('audio/alfabet/'+kode.toUpperCase()+'.mp3')
+		
+		const no_urut 		= parseInt(nilai)
+		const nPisah  		= no_urut.toString().split('')
+		const panjang 		= nPisah.length
+		const nAkhir  		= nPisah[panjang - 1]
+		const suara_loket 	= $('#suara_'+aktid).val()
+		let panggilAkhir 	= false
+
+		// Set no urut.
+		if (no_urut <= 20)
+		{
+			listAudio.push('audio/'+no_urut+'.mp3');
+		}
+		else
+		{
+			// AWAL: Puluh / Ratus
+			listAudio.push('audio/'+nPisah[0]+''+"0".repeat(panjang - 1)+'.mp3');
+
+			// TENGAH (Ratus)
+			if (panjang === 3 && nPisah[1] != 0)
+			{
+		  		const tengah = parseInt(nPisah[1] + nPisah[2])
+
+		  		if (nAkhir != 0 && tengah >= 20)
+		  		{
+			    	// Puluh
+			    	listAudio.push('audio/'+nPisah[1]+'0.mp3');
+			    	panggilAkhir = true
+		  		}
+		  		else if (tengah <= 20 || tengah % 10 == 0)
+		  		{
+		    		listAudio.push('audio/'+tengah+'.mp3');
+		  		}
+
+		  		if (tengah % 10 != 0 && tengah >= 20) {
+		    		panggilAkhir = true
+		  		}
+			}
+			else
+			{
+		  		panggilAkhir = true
+			}
+
+			// AKHIR
+			if (nAkhir != 0 && panggilAkhir) {
+				listAudio.push('audio/'+nAkhir+'.mp3');
+			}
+		}
+
+		listAudio.push('audio/sambungan/diloket.mp3');
+		listAudio.push('audio/'+suara_loket);
+
+		if (!running) {
+		  	callQueue(listAudio);
+		} else {
+			queue.push(listAudio);
+		}
+	}
+
+	function callQueue(daftarSuara){
+		running = true
+		 playAudio(daftarSuara.shift())
+        .then(() => {
+          if (daftarSuara.length) {
+            callQueue(daftarSuara)
+          } else if (queue.length) {
+            callQueue(queue.shift())
+          } else {
+            running = false
+          }
+        })
+	}
+
+	function playAudio(url) {
+      return new Promise((resolve, reject) => {
+        const audio = new Audio()
+        audio.preload = "auto"
+        audio.autoplay = true
+        audio.onerror = reject
+        audio.onended = resolve
+        audio.src = url
+      })
+    }
+
+	$(document).ready(function () {
+								
+		$('body').layout({
+			  center__paneSelector:		".kiosk-container" 
+		});
+		
+		$('.kiosk-container').layout({
+			  center__paneSelector:		".kiosk-content" 
+			, north__paneSelector:		".kiosk-header" 
+			, north__size:				110
+			, north__spacing_open:		0
+			, south__paneSelector:		".kiosk-footer" 
+			, south__size:				50
+			, south__spacing_open:		0
+		});
+		
+		$('.kiosk-content').layout({
+			  center__paneSelector:		".display-left" 
+			, east__paneSelector:		".display-right"
+			, east__size:				700
+			, east__spacing_open:		0
+		});
+
+		$('.display-left').layout({
+			  center__paneSelector:		".vid" 
+			//, south__paneSelector:		".ads"
+			, south__size:				110
+			, south__spacing_open:		0
+		});
+
+	});
+</script>
+<!-- end ant_setting_plasma_socket.html

@@ -1,0 +1,131 @@
+<!-- start list_input_it --> 
+<style type="text/css">
+	.listing table td span.users {
+		display: inline-block;
+		font-weight: bold;
+		padding: 0;
+		width: 55px;
+	}
+</style>
+
+<h1>{TITLE}</h1>
+<form name="list_input" id="list_input" action="?mod=input_extra_app&cmd=list_input_it&{SID}" method="post" style="width:60%;">
+<input type="hidden" name="is_excel" id="is_excel" />
+<table width="100%">
+<tr>
+    <tr>
+        <td class="label" width="100">{Tanggal}</td>
+        <td colspan="1">
+          <input type=text class=textbox name="tgl1" value="{VTGL1}" size=11 maxlength=10 readonly="">
+          <img src="images/date_picker.gif" width="16" height="16" border="0" align="top" onClick="return showCalendar('tgl1', 'dd-mm-y')"> {Sampai}
+          <input type=text class=textbox name="tgl2" value="{VTGL2}" size=11 maxlength=10 readonly="">
+            <img src="images/date_picker.gif" width="16" height="16" border="0" align="top" onClick="return showCalendar('tgl2', 'dd-mm-y')"></td>
+        <td class="label" width="100">URGENT</td>
+        <td>{CBCITO}</td>
+    </tr>
+<tr>
+  <td class="label">{Lokasi}</td>
+    <td>{CBLOKASI}</td>
+    <td class="label">{Type}</td>
+    <td>{CBTYPE}</td>
+</tr>
+<tr>
+  <td class="label">View</td>
+  <td><label>
+    <input type="radio" name="mycomplain" value="1" {chkall} />
+    ALL </label>
+    <label>
+      <input type="radio" name="mycomplain" value="2" {chkmyc} />
+      Only My Complain </label></td>
+  <td class="label">Status</td>
+  <td>{CBSTATUS}</td>
+</tr>
+<tr style="display:none;">
+  <td class="label">Complain Type</td>
+  <td colspan="3">{CMBCOMPLAINTYPE}</td>
+</tr>
+<tr>
+  <td class="label">{Complain/Request}</td>
+  <td colspan="3"><input style="width:100%;" type="text" name="complain" id="complain" value="{VCOMPLAIN}" /></td>    
+</tr>
+</table>
+<input type="submit" name="bs" id="bs" value="{Cari}" onclick="$('#is_excel').val(''); list_input.action='?mod=input_extra_app&cmd=list_input_it&{MYSID}'; list_input.submit();"  />
+&nbsp;&nbsp;&nbsp;&nbsp;
+<input type="button" name="bInput" id="bInput" value="Add {Complain/Request}" onclick="NewWindow('?mod=extra_app_popup&cmd=input_it&{MYSID}','Confim','700','550','yes');" />
+&nbsp;&nbsp;&nbsp;&nbsp;
+<input type="button" name="to_excel" value="{Save To Excel}" onclick="$('#is_excel').val(1); list_input.action='?mod=input_extra_app_noheader&cmd=list_input_it&{MYSID}'; list_input.submit();"> 
+</form>
+
+<div class="tableLegend">
+<table>
+    <tr>
+        <td class="yellow" width=25><td>
+        <td >UnRead<td>
+        <td width=25><td>
+        <td class="purple" width=25><td>
+        <td >Read<td>
+        <td width=25><td>
+        <td class="blue" width=25><td>
+        <td >Verified<td>
+        <td width=25><td>
+        <td class="pink" width=25><td>
+        <td >Disabled<td>
+        <td width=25><td>
+        <td class="green" width=25><td>
+        <td>Finish<td>
+        <td width=25><td>
+        <td style="background-color:#F00" width=25><td>
+        <td>Urgent<td>
+    </tr>
+</table>
+</div>
+
+<div class="listing">
+  <table width="100%">
+  <thead>
+  <tr>
+    <th width="25">No</th>
+    <th width="100">{Tanggal}</th>
+    <th width="100">{Type}</th>
+    <th width="200">User</th>
+    <th>{Complain/Request}</th>
+    <th>{Respon}</th>
+    <th width="50">Urgent</th> 
+    <th width="50">Status</th>
+    <th width="50" >{Fungsi}</th>
+  </tr>
+</thead>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr {BGCOLOR} valign="top"> 
+    <td>{VNO}</td>
+    <td align="center" >{VDATE}</td>
+    <td align="center">{VTYPE}</td>
+    <td  >
+			<span class="users">User </span>: {VUSER}<br />
+			<span class="users">Floor </span>: {VFLOOR}<br />
+      <span class="users">Location </span>: {VLOC}<br />      
+  </td>
+    <!--<td  ><strong><u><em>{Complain Type} :</em></u></strong> <br />
+      {VCOMPLAIN}<br />
+      <strong><u><em>{Keterangan} : </em></u></strong><br />
+      {VKETERANGAN}</td>-->
+	<td>{VCOMPLAIN}</td>
+    <td  >{VRESPON}</td>
+    <td align="center" {BGCITO}>{VCITO}</td>
+   <td align="center" {BGSTATUS}>{VSTATUS}</td>
+    <td align="center">{VREAD}<br />
+      {VVERIFY}
+      <br />
+        {ARESPONSE}<br />
+        <!-- {AREMINDER} -->
+    </td>
+    </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  <tfoot>
+    <tr>
+      <td colspan="9" align="right" valign="middle">&nbsp;{PREVNEXT}&nbsp;</td>
+    </tr>
+    </tfoot>
+</table>
+</div>
+<!-- end list_input_it -->

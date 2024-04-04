@@ -1,0 +1,68 @@
+<!-- START: farmasi_add_setup_supplier.html -->
+
+<script language="javascript">
+    function btn_back () {
+	    document.location.replace('index.php?mod={LIST_PBF_MOD}&cmd=farmasi_setup_supplier&{MYSID}');
+    }
+
+    function add_data () {
+        var post = $('#myForm').serialize();
+        var dataString = post;
+
+        $.ajax({
+            type: "POST",
+		url: "?mod={LIST_PBF_MOD}&cmd=farmasi_add_setup_supplier&act={ACT}&main=t&{MYSID}",
+            data: dataString,
+            dataType: "json",
+
+            success: function (res) {
+                if (res.status == 'ok')
+                {
+                    alert(res.message);
+
+                    //edit by zuly
+			document.location.replace('index.php?mod={LIST_PBF_MOD}&cmd=farmasi_setup_supplier&{MYSID}');
+                }
+                else
+                {
+                    alert(res.message);
+                    return false;
+                }
+            }
+        });
+
+        return false;
+    }
+</script>
+
+<div class="general-container">
+
+    <form method="post" id="myForm" action="" class="forms">
+    <header>{{Tambah Setup COA Supplier}}</header>
+        <input type="hidden" name="id" value="{ID}" />  
+        <div class="padding-10 form-bg">      
+            <fieldset class="hlf">
+                <div>
+                    <label>COA ID</label>
+                    {VCOAID}
+                    {VVCOAID}
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label>{Pembayaran Tunai}</label>
+                    <input type="radio" name="is_tunai" id="is_tunai1" value="t" onclick="cek_coa('radio');" {VCEK1} /> Yes
+                    <input type="radio" name="is_tunai" id="is_tunai2" value="f" onclick="cek_coa('radio2');" {VCEK2} /> No
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <div class="left">
+                <input class="btn btn-primary" type="button" onclick="add_data();" name="submit" value="{Simpan}" />
+                <input class="btn btn-primary" onclick="btn_back();" type="button" name="btn_cancel" value="{Batal}" />
+            </div>
+        </footer>
+    </form>
+</div>
+
+<!-- END: farmasi_add_setup_supplier.html -->

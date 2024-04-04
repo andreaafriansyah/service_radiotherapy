@@ -1,0 +1,98 @@
+<!-- start setup_tarif_peralatan.html -->
+<script type="text/javascript">
+function cek_upload(obj){
+	var file = $('#file').val();
+	if(file==''){
+		document.fupload.file.focus();
+		document.fupload.file.style.backgroundColor = "#f5deb3";
+		alert('File belum dipilih!');
+		return false;
+	}else{
+		obj.value = 'Please wait...';
+		obj.disabled = true;
+		fupload.submit();
+	}
+}
+
+</script>
+<div class="general-container">
+
+
+    <div style="overflow: hidden;">
+
+        <div style="float: left; width: 50%;">
+
+            <form style="margin: 0; margin-right: 10px;" method="post" action="?mod=upload_peralatan&cmd=act_upload&mode=download&{SID}" class="forms">
+                <header>Download Tarif Peralatan</header>
+                <div class="padding-10 form-bg">
+                    <fieldset>
+                        <div>
+                            <label>{Periode}</label>
+                            {CMBPERIODE}
+                        </div>
+                    </fieldset>
+                    <fieldset>
+                        <div>
+                            <label>{Company Type}</label>
+                            {CTIPE}
+                        </div>
+                    </fieldset>
+                </div>
+                <footer>
+                    <input class="btn btn-primary" type=submit value="Download CSV">
+                </footer>
+            </form>
+
+        </div>
+
+        <div style="float: left; width: 50%;">
+
+            <form style="margin: 0; margin-left: 10px;" method="post" name="fupload" id="fupload" action="?mod=upload_peralatan&cmd=act_upload&mode=upload&{SID}" enctype="multipart/form-data" class="forms">
+                <header>Upload Tarif Peralatan</header>
+                <div class="padding-10 form-bg">
+                    <fieldset>
+                        <div>
+                            <label>{Periode}</label>
+                            {CMBPERIODEUPLOAD}
+                        </div>
+                    </fieldset>
+                    <fieldset>
+                        <div>
+                            <label>CSV</label>
+                            <span style="padding: 2px;"><input type="file" id="file" name="file"></span>
+                        </div>
+                    </fieldset>
+                </div>
+                <footer>
+                    <input class="btn btn-primary" type=button value="Upload CSV" onclick="cek_upload(this);">
+                </footer>
+            </form>
+
+        </div>
+    
+    </div>
+    
+    <br>
+
+    <table width="100%" class="typ2">
+        <div class="header">KETERANGAN</div>
+        <tr>
+          <td width="15">1</td>
+          <td>Kosongkan kolom <font color="#FF0000"><strong>ID</strong></font>, jika ingin menambah Peralatan baru</td>
+        </tr>
+        <tr>
+          <td>2</td>
+          <td>Ganti teks pada kolom <font color="blue"><strong>Shortname</strong></font> dengan teks <font color="#FF0000"><strong>HAPUS</strong></font>, untuk menghapus data Peralatan (kolom <font color="#FF0000"><strong>ID</strong></font> jangan dihapus)</td>
+        </tr>
+        <tr>
+          <td>3</td>
+          <td>Kolom <font color="#FF0000"><strong>TOTAL</strong></font> = DR + RS + JP + BAHP + OTHER</td>
+        </tr>
+        <tr>
+          <td>4</td>
+          <td>Kolom <font color="blue"><strong>KSO</strong></font> berdiri sendiri tidak menambah <font color="#FF0000"><strong>TOTAL</strong></font></td>
+        </tr>
+    </table>
+
+</div>
+<!-- end setup_tarif_peralatan.html -->

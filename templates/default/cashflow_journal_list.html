@@ -1,0 +1,71 @@
+<!-- start manual_journal_list -->
+
+<script language="JavaScript">
+
+function edit_cfgroup(BARIS,DESC){
+		
+	var tbl = document.getElementById("table"); 
+	var brs = tbl.rows[BARIS];
+	var cel=brs.cells[7];
+	var data=cel.innerHTML;
+	cel.innerHTML = DESC;
+ 
+}
+</script>
+
+{MTITLE} {search_by_date}
+<div class="listing">
+	<table width="100%">
+    <thead>
+	<tr>
+		<th>
+			Voucher Code.		</th>
+	  <th size="5%">
+			Posting Date		</th>
+	  <th>
+			COA		</th>
+	  <th>
+			Debet		</th>
+	  <th>
+			Credit		</th>
+	  <th size="20%">
+			Description		</th>
+	  <th colspan="2">
+			Cashflow Group		</th>
+	  <th>
+			Cost Center <br>
+			 [Trans. Type]		</th>
+	</tr>
+    </thead>
+    <tbody>
+	<!-- BEGIN DYNAMIC BLOCK: row -->
+	<tr>
+		<td class="{VRC}">
+			{VVOUCHER}&nbsp;		</td>
+		<td class="{VRC}">
+			 {VDATE}		</td>
+		<td class="{VRC}">
+			{VCOA}		</td>
+		<td class="{VRC}" align="right">
+			 {VDEB}		</td>
+		<td class="{VRC}" align="right">
+			 {VCRE}		</td>
+		<td class="{VRC}">
+			 {VDESC}		</td>
+		<td class="{VRC}">
+			<a href="#" onclick="NewWindow('?mod=accounting_noheader&cmd=change_cashflow&gltdid={VGLTDID}&coa={VCOA2}&cre={VCRE}&deb={VDEB}&cc={VCC2}&baris={VNO}&cf_group_id={VGROUP_ID}','Changes Cash Flow Group',800,230,'yes');return false;"><img src="images/icon/document-open.png" alt="{Print_Invoice}" width="16" align="absmiddle" /></a>		</td>
+		<td class="{VRC}">
+			 {VCF}		</td>
+		<td class="{VRC}">
+			 {VCC}		</td>
+	</tr>
+	<!-- END DYNAMIC BLOCK: row -->
+    </tbody>
+    <tfoot>
+	<tr>
+		<td colspan='9'>&nbsp;		</td>
+	</tr>
+    </tfoot>
+	</table>
+</div>
+<!-- end manual_journal_list -->

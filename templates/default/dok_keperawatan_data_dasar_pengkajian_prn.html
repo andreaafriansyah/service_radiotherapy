@@ -1,0 +1,517 @@
+<!--start dok_keperawatan_data_dasar_pengkajian_prn.html-->
+<script type="text/javascript">
+function printPage() 
+{ 	
+	document.getElementById('divButtons').style.display='none'; 
+	window.print();
+    document.getElementById('divButtons').style.display='';
+	return false;
+} 
+
+</script>
+<div class="print_function" id="divButtons">
+  <input name="button2" type="button"  onclick="printPage();" value = "Print"  />
+  <input type="button" value = "Tutup" onClick="JavaScript:window.close();"  >
+</div>
+
+<div class="print">
+<h1>
+	<div>
+  {V_COMP_CITY}, {V_NOW}
+  	<span>{TITLE}</span>
+  </div>
+  {PASIEN}
+  <!--<span>{JT}</span>-->
+  <span>NORM  : {NORM}</span>
+  <span>NOREG : {NOREG}</span>
+</h1>
+		<table width="100%">
+        	<tr>
+            	<td colspan="4" class="group">Riwayat Kesehatan</td>
+            </tr>
+            <tr>
+                <td width="20%" class="label">Suhu</td>
+                <td>{vsuhu}</td>
+                <td width="20%" class="label">Denyut Nadi</td>
+                <td>{vdenyutnadi}</td>
+            </tr>
+            <tr>
+                <td class="label">Pernapasan</td>
+                <td>{vpernapasan}</td>
+                <td class="label">Tensi</td>
+                <td>{vtensi}</td>
+            </tr>
+            <tr>
+                <td class="label">Alasan datang ke RS</td>
+                <td colspan="3">{vreasonrs}</td>
+            </tr>
+            <tr>
+            	<td colspan="4" class="group">Pertumbuhan dan Perkembangan (Untuk Pasien Balita)</td>
+            </tr>
+            <tr>
+                <td class="label">
+                    Pertumbuhan
+                </td>
+                <td colspan="3">{vpertumbuhan}</td>
+            </tr>
+            <tr>
+                <td class="label">
+                    Lahir Kehamilan
+                </td>
+                <td>{vlahir}&nbsp; bln/mgg</td>
+                <td class="label">
+                    Di
+                </td>
+                <td>{vlahirdi}</td>
+            </tr>
+            <tr>
+                <td class="label">
+                     Anak Ke
+                </td>
+                <td>{vanakke}</td>
+                <td class="label">
+                    Ditolong
+                </td>
+                <td>{vlahirditolong}</td>
+            </tr>
+            <tr>
+                <td class="label">
+                    Kelainan
+                </td>
+                <td colspan="3">{vkelainan}</td>
+            </tr>
+            <tr>
+                <td class="label">
+                    Anak Mendapat
+                </td>
+                <td colspan="3">{vanakmendapat}</td>
+            </tr>
+            <tr>
+                <td rowspan="2" class="label">
+                    Imunisasi
+                </td>
+                <td>
+                    <input name="imunisasidasarcheck" type="checkbox" value="1" {jawaban_imunisasidasarcheck} {check_mode}/>
+                    Dasar
+                </td>
+                <td colspan="2">{vimunisasidasar}</td>
+            </tr>
+            <tr>
+                <td>
+                    <input name="imunisasiulangcheck" type="checkbox" value="1" {jawaban_imunisasiulangcheck} {check_mode}/>
+                    Ulang
+                </td>
+                <td colspan="2">{vimunisasiulang}</td>
+            </tr>
+            <tr>
+                <td class="label">
+                    Perkembangan
+                </td>
+                <td colspan="3">{vperkembangan}</td>
+            </tr>
+            <tr>
+                <td class="label">
+                    Umur Balik Badan
+                </td>
+                <td>{vbalikbadan}</td>
+                <td class="label">
+                    Duduk
+                </td>
+                <td>{vduduk}</td>
+            </tr>
+            <tr>
+                <td class="label">
+                     Berjalan
+                </td>
+                <td>{vberjalan}</td>
+                <td class="label">
+                    Berdiri
+                </td>
+                <td>{vberdiri}</td>
+            </tr>
+            <tr>
+                <td class="label">
+                     Mengoceh
+                </td>
+                <td>{vmengoceh}</td>
+                <td class="label">
+                    Berbicara
+                </td>
+                <td>{vberbicara}</td>
+            </tr>
+            <tr>
+                <td class="label">
+                    Merangkak
+                </td>
+                <td>{vmerangkak}</td>
+                <td></td>
+                <td></td>
+            </tr>
+        	<tr>
+            	<td colspan="4" class="group">Kebiasaan Kesehatan </td>
+            </tr>
+		<tr>
+			<td class="label">
+				Pernapasan Melalui
+			</td>
+			<td>{vpernapasanmelalui}</td>
+			<td class="label">
+				Masalah
+			</td>
+			<td>{vmasalahpernapasan}</td>
+		</tr>
+		<tr>
+			<td class="label">
+				 Makanan
+			</td>
+			<td>{vmakan}&nbsp; X Sehari</td>
+			<td class="label">
+				Jenis
+			</td>
+			<td>{vjenismakan}</td>
+		</tr>
+		<tr>
+			<td class="label">
+				 Masalah
+			</td>
+			<td colspan="3">{vmasalahmakan}</td>
+		</tr>
+		<tr>
+			<td class="label">
+				 Minum Banyaknya
+			</td>
+			<td>{vbanyakminum}</td>
+			<td class="label">
+				 Jenis
+			</td>
+			<td>{vjenisminum}</td>
+		</tr>
+		<tr>
+			<td class="label">
+				 Masalah
+			</td>
+			<td colspan="3">{vmasalahminum}</td>
+		</tr>
+		<tr>
+			<td colspan="4" class="label">
+				 Kesehatan Kulit :
+			</td>
+		</tr>
+		<tr>
+			<td class="label">
+				Warna
+			</td>
+			<td>{vwarnakulit}</td>
+			<td class="label">
+				 Turgor
+			</td>
+			<td>{vturgorkulit}</td>
+		</tr>
+		<tr>
+			<td class="label">
+				 Texture
+			</td>
+			<td>{vtexturekulit}</td>
+			<td class="label">
+				Masalah
+			</td>
+			<td>{vmasalahkulit}</td>
+		</tr>
+		<tr>
+			<td class="label">
+				Kebersihan Kulit
+			</td>
+			<td>{vkebersihankulit}</td>
+			<td class="label">
+				Masalah
+			</td>
+			<td>{vmasalahkebersihankulit}</td>
+		</tr>
+		<tr>
+			<td class="label">
+				 Kebersihan Mulut &amp; Gigi
+			</td>
+			<td>{vmulutgigi}</td>
+			<td class="label">
+				 Masalah
+			</td>
+			<td>{vmasalahmulutgigi}</td>
+		</tr>
+		<tr>
+			<td class="label">
+				 Kebersihan Rambut &amp; Kuku
+			</td>
+			<td>{vrambutkuku}</td>
+			<td class="label">
+				 Masalah
+			</td>
+			<td>{vmasalahrambutkuku}</td>
+		</tr>
+		<tr>
+			<td class="label">
+				 Keadaan Indra
+			</td>
+			<td>{vindra}</td>
+			<td class="label">
+				 Masalah
+			</td>
+			<td>{vmasalahindra}</td>
+		</tr>
+		<tr>
+			<td colspan="4" class="label">
+				 Aktivitas :
+			</td>
+			<tr>
+				<td class="label">
+					 Cara Jalan
+				</td>
+				<td colspan="3">{vcarajalan}</td>
+			</tr>
+			<tr>
+				<td class="label">
+					 Reflek Gerak
+				</td>
+				<td colspan="3">{vreflekgerak}</td>
+			</tr>
+			<tr>
+				<td class="label">
+					 Rekreasi
+				</td>
+				<td>{vrekreasi}</td>
+				<td class="label">
+					 Masalah
+				</td>
+				<td>{vmasalahrekreasi}</td>
+			</tr>
+        	<tr>
+            	<td colspan="4" class="group">Kesehatan Reproduksi ( Pasien Wanita / Ibu Hamil)</td>
+            </tr>
+			<tr>
+				<td colspan="4" class="label">
+					Menstruasi
+				</td>
+			</tr>
+			<tr>
+				<td class="label">
+					 Siklus
+				</td>
+				<td>{vsiklusmens}</td>
+				<td colspan="2">
+				</td>
+			</tr>
+			<tr>
+				<td class="label">
+					Lamanya
+				</td>
+				<td>{vlamamens}</td>
+				<td class="label">
+					Masalah
+				</td>
+				<td>{vmasalahmens}</td>
+			</tr>
+			<tr>
+				<td colspan="4" class="label">
+					 Kehamilan
+				</td>
+			</tr>
+			<tr>
+				<td class="label">
+					 Menstruasi Terakhir
+				</td>
+				<td>{vmensakhir}</td>
+				<td colspan="2">
+				</td>
+			</tr>
+			<tr>
+				<td class="label">
+					 Palpasi
+				</td>
+				<td>
+					 tfu : {vpalpasi}
+				</td>
+				<td class="label">
+					 Auskultasi
+				</td>
+				<td>{vauskultasi}</td>
+			</tr>
+			<tr>
+				<td class="label">
+					Presentasi
+				</td>
+				<td>{vpresentasi}</td>
+				<td class="label">
+					 masuk pap
+				</td>
+				<td>{vmasukpap}</td>
+			</tr>
+			<tr>
+				<td class="label">
+					Keadaan Janin
+				</td>
+				<td>
+					Pergerakan : {vpergerakan}
+				</td>
+				<td class="label">
+					posisi
+				</td>
+				<td>{vposisi}</td>
+			</tr>
+			<tr>
+				<td class="label">
+					 Umur Kehamilan
+				</td>
+				<td>{vumurhamil}</td>
+				<td class="label">
+					 Masalah
+				</td>
+				<td>{vmasalahhamil}</td>
+			</tr>
+        	<tr>
+            	<td colspan="4" class="group">Psikologis</td>
+            </tr>
+			<tr>
+				<td class="label">
+					Perilaku Non Verbal
+				</td>
+				<td>{vprilakunonverbal}</td>
+				<td class="label">
+					Perilaku Verbal
+				</td>
+				<td>{vprilakuverbal}</td>
+			</tr>
+			<tr>
+				<td class="label">
+					Keadaan Emosi
+				</td>
+				<td>{vkeadaanemosi}</td>
+				<td class="label">
+					Masalah
+				</td>
+				<td>{vmasalahemosi}</td>
+			</tr>
+			<tr>
+				<td colspan="4" class="group">
+					Sosial
+				</td>
+			</tr>
+			<tr>
+				<td class="label">
+					Kebiasaan Komunikasi
+				</td>
+				<td>{vkomunikasisosial}</td>
+				<td class="label">
+					Hubungan dengan orang lain
+				</td>
+				<td>{vhuboranglain}</td>
+			</tr>
+			<tr>
+				<td class="label">
+					Lingkungan Keluarga
+				</td>
+				<td>{vlingkungankeluarga}</td>
+				<td class="label">
+					Orang lain yang paling berarti
+				</td>
+				<td>{voranglainberarti}</td>
+			</tr>
+			<tr>
+				<td class="label">
+					Orang lain yang menjadi pelindung
+				</td>
+				<td>{voranglainpelindung}</td>
+				<td class="label">
+					Lingkungan Tempat Tinggal
+				</td>
+				<td>{vlingkungantinggal}</td>
+			</tr>
+			<tr>
+				<td class="label">
+					Lingkungan Pekerjaan
+				</td>
+				<td>{vlingkungankerja}</td>
+				<td class="label">
+					Masalah Sosial
+				</td>
+				<td>{vmasalahsosial}</td>
+			</tr>
+			<tr>
+				<td colspan="4" class="group">
+					Keadaan Spiritual / Keyakinan
+				</td>
+			</tr>
+			<tr>
+				<td class="label">
+					 Keyakinan Agama
+				</td>
+				<td>{vagama}</td>
+				<td class="label">
+					 Keyakinan Berbadah
+				</td>
+				<td>{vibadah}</td>
+			</tr>
+			<tr>
+				<td class="label">
+					 Keyakinan Tentang Penyembuhan
+				</td>
+				<td>{vkeyakinanpenyembuhan}</td>
+                <td colspan="2"></td>
+			</tr>
+        	<tr>
+            	<td colspan="4" class="group">Informasi Penunjang </td>
+            </tr>
+			<tr>
+				<td class="label">
+					 Diagnosis Medik
+				</td>
+				<td>{vdiagnosismedik}</td>
+				<td class="label">
+					 Pemeriksaan Diagnostik
+				</td>
+				<td>{vpemeriksaandiagnostik}</td>
+			</tr>
+			<tr>
+				<td class="label">
+					  Laboratorium
+				</td>
+				<td>{vlaboratorium}</td>
+				<td class="label">
+					  Rontgen
+				</td>
+				<td>{vrontgen}</td>
+			</tr>
+			<tr>
+				<td class="label">
+					  EKG
+				</td>
+				<td>{vekg}</td>
+				<td class="label">
+					 Terapi Medik
+				</td>
+				<td>{vterapimedik}</td>
+			</tr>
+        	<tr>
+            	<td colspan="4" class="group">Lain  Lain / Other / Remark / Request </td>
+            </tr>
+			<tr>
+				<td class="label">
+					 Remark
+				</td>
+				<td colspan="3">{votherremark}</td>
+			</tr>
+        	<tr>
+            	<td colspan="2" class="group">Is Finish </td>
+            	<td colspan="2" class="group">Shift </td>
+            </tr>
+			<tr>
+				<td class="label">
+					 Is Finish
+				</td>
+				<td>{vis_finish}</td>
+				<td class="label">
+					 Shift
+				</td>
+				<td>{vshift}</td>
+			</tr>
+        </table>
+</div>
+<!--end dok_keperawatan_data_dasar_pengkajian_prn.html-->

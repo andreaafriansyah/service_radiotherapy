@@ -1,0 +1,88 @@
+<!-- start list_dp_pasien -->
+
+<script type="text/javascript">
+    function editRDP (bppid)
+    {
+            // body...
+    }
+
+    function hapusRDP (bppid)
+    {
+        if (confirm('Hapus Pengembalian Uang Muka Pasien ? '))
+        {
+            NewWindow('?mod=kasir_down_payment_nh&cmd=delete_refund_down_payment&pid={PID}&regpid={REGPID}&bppid=' + bppid + '&{SID}', 'hapus_refund_dp', 600, 400, 'yes');
+            return true;
+        }
+
+        return false;
+    }
+
+    function editDP (bpdid)
+    {
+            // body...
+    }
+
+    function hapusDP (bpdid)
+    {
+        if (confirm('Hapus Uang Muka Pasien ? '))
+        {
+            NewWindow('?mod=kasir_down_payment_nh&cmd=delete_down_payment&pid={PID}&regpid={REGPID}&bpdid=' + bpdid + '&{SID}', 'hapus_dp', 600, 400, 'yes');
+            return true;
+        }
+
+        return false;
+    }
+</script>
+
+<div class="general-container">
+
+    <form class="forms" method="POST" name="bill">
+        <header>
+            <div class="search-toggle">
+                {VNORM} // <strong>{VNAMA}</strong>
+            </div>
+            {TITLE}
+        </header>
+        <table width="100%" class="typ1 strp noborder">
+            <thead>
+                <tr align="center"> 
+                    <th width="2%"  align="center" >&nbsp;</th>
+                    <th width="12%"  align="left" >{No Kwitansi}</th>
+                    <th width="13%" align="center" >{Tgl Pembayaran}</th>
+                    <th width="15%" align="center" >{Jml Uang}</th>
+                    <th align="center" >{Tipe}</th>
+                    <th width="9%" align="center" >&nbsp;</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- BEGIN DYNAMIC BLOCK: row -->
+                <tr align="center"> 
+                    <td align="right">{VNO}.</td>
+                    <td align="left">{VNKWI}</td>
+                    <td align="right">{VTGLK} </td>
+                    <td align="right">{VJUMLAH}</td>
+                    <td align="left">{VTIPE}</td>
+                    <td width="9%" align="right"> 
+                    {PAYSTATUS}
+                    <input class="btn btn-small btn-default" onClick="popFullScreen('cetak.php?mod=kasir_preview_kwitansi_dp&regpid={REGPID}&pid={PID}&bpdid={BPDID}&bppid={BPPID}&tipe={TIPE}&{SID}');return false;" name="submit2" type="button" class=buttons  value="{Cetak}"> 
+                    {BTN_EDIT}
+                    {BTN_HAPUS}
+                    </td>
+                </tr>
+                <!-- END DYNAMIC BLOCK: row -->
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td colspan="6">Total {Uang Muka Tersisa} : Rp. <strong>{TOTUM}</strong></td>
+                </tr>
+            </tfoot>
+        </table> 
+        <footer>
+            <div class="left">{PAYUM}</div>
+            <input class="btn btn-default" name="button" type="button"  onClick="window.history.back(1);" value="{Kembali}"> 
+            <input class="btn btn-primary" name="button" type="button"  onClick="window.location.replace('?mod=bill_add_dpayment&pid={PID}&regpid={REGPID}&{SID}');" value="{Tambah}"> 
+        </footer>
+    </form>
+
+</div>
+<!-- end list_dp_pasien -->

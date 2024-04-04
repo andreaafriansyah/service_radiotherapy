@@ -1,0 +1,59 @@
+<!-- start medical_depot_order_list.html -->
+<script language="javascript">
+function check_order()
+{
+  obj1=MWJ_findObj('amprah');
+  obj2=MWJ_findObj('pr');
+  if(obj1.checked && obj2.checked)
+   {window.location.replace('?mod=pharmacy_depot&cmd=list&amprah=amprah&is_pr=pr&{SID}');}
+  else if (obj1.checked)
+   {window.location.replace('?mod=pharmacy_depot&cmd=list&amprah=amprah&is_pr=&{SID}');}   
+  else if (obj2.checked)  
+  {window.location.replace('?mod=pharmacy_depot&cmd=list&amprah=&is_pr=pr&{SID}');}   
+  else
+  { obj1.checked;
+    window.location.replace('?mod=pharmacy_depot&cmd=list&amprah=amprah&is_pr=&{SID}');
+  }
+   
+}
+</script>
+<form name="frm_detail" action="?mod=pharmacy_depot&cmd=act_terima&{SID}" method="post" enctype="multipart/form-data" onSubmit="return check_terima(this);">
+<input type="hidden" name="kode_skbgk" value="{KODE_SKGBK}">
+
+
+<table width="100%"   >
+  <tr>
+    <td colspan=2 ><img src="images/icon/discharge.gif" width="16" align="absmiddle"> List Order Setting </td>
+  </tr>
+</table>
+<div class="listing">
+<table width="100%"  >
+
+  <thead align="center"> 
+      <tr>  <th width="14%">Create Time </th>
+        <th>Status</th>
+        <th>Rooms Name</th>
+        <th>Desc</th>
+        <th>Fungsi</th>
+      </thead>
+  
+<!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr align="center"> 
+    <td align="center">{VTGL}</td>
+    <td align="left">{VSTATUS}</td>
+    <td align="left">{VRUANG}</td>
+    <td align="left">{VKET}</td>
+    <td align="left"><div align="center"><a href="?mod=medical_order_setting&cmd=add_medical_depot_order&inp=edit&mabid={VMABID}&{SID}">Edit</a> &nbsp;&nbsp; <a href="?mod=medical_order_setting&cmd=delete_medical_depot_order&mabid={VMABID}&{SID}">Delete</a></div></td>
+  </tr>
+<!-- END DYNAMIC BLOCK: row -->
+  <tfoot align="center"> 
+    <td colspan="5" align="right">&nbsp;{PREVNEXT}&nbsp;</td>
+    </tfoot>
+</table>
+
+</div>
+</form>
+<br />
+  <input name="add" type="button" value="  add  "  onclick=" window.location.replace('?mod=medical_order_setting&cmd=add_medical_depot_order&mabid={VMABID}&{SID}')"/>
+
+<!-- end medical_depot_order_list.html -->

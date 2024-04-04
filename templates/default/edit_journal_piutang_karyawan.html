@@ -1,0 +1,322 @@
+<!-- start edit_journal --> 
+<Script language="javascript">
+function hitung_balance()
+{
+  var totdeb = 0.0;
+  var totcre = 0.0;
+  var unbal = 0.0;
+  var ret;
+  var tmp = Array();
+  var deb;
+  var cre;
+  var oldval;
+
+  {MAP}
+  oldval = MWJ_findObj('unbal').innerHTML;
+
+
+  MWJ_findObj('unbal').innerHTML = '<font color=red>(COUNTING ...)</font>';
+  for (i=0; i < {NUMLINE}; i++)
+  {
+    deb = MWJ_findObj('debet['+tmp[i]+']');
+    cre = MWJ_findObj('credit['+tmp[i]+']');
+    if (deb.value=='') deb.value = 0;
+    if (cre.value=='') cre.value = 0;
+    if (!checkBlankAndNumber(deb)){deb.value=0; MWJ_findObj('unbal').innerHTML = oldval; return false};
+    if (!checkBlankAndNumber(cre)){cre.value=0; MWJ_findObj('unbal').innerHTML = oldval; return false};
+    totdeb += parseFloat(deb.value);
+    totcre += parseFloat(cre.value);
+  }
+
+  unbal = totdeb - totcre;
+  MWJ_findObj('balance').value = unbal;
+
+  ret = new Number(Math.round(unbal*100000)/100000);
+  MWJ_findObj('unbal').innerHTML = '<font color=red>' + ret.toLocaleString().replace(/[,\.]00$/, '') + '</font>';
+
+  ret = new Number(Math.round(totdeb*100000)/100000);
+  MWJ_findObj('tdeb').innerHTML = '<font color=red>' + ret.toLocaleString().replace(/[,\.]00$/, '') + '</font>';
+
+  ret = new Number(Math.round(totcre*100000)/100000);
+  MWJ_findObj('tcre').innerHTML = '<font color=red>' + ret.toLocaleString().replace(/[,\.]00$/, '') + '</font>';
+
+  //MWJ_findObj('unbal').innerHTML = '<font color=red>' + totdeb + '</font>';
+}
+function chek_values()
+{
+  var totdeb = 0.0;
+  var totcre = 0.0;
+  var unbal = 0.0;
+  var ret;
+  var tmp = Array();
+
+  {MAP}
+
+  document.frm.savenow.value = 'Checking ...';
+  for (i=0; i < {NUMLINE}; i++)
+  {
+    if (!checkBlankAndNumber(MWJ_findObj('debet['+tmp[i]+']'))) return false;
+    if (!checkBlankAndNumber(MWJ_findObj('credit['+tmp[i]+']'))) return false;
+    totdeb += parseFloat(MWJ_findObj('debet['+tmp[i]+']').value);
+    totcre += parseFloat(MWJ_findObj('credit['+tmp[i]+']').value);
+  }
+  
+  unbal = totdeb - totcre;
+  if (unbal != 0)
+  {
+    ret = new Number(Math.round(unbal*100000)/100000);
+    alert('INPUT ERROR: Nilai Belum balance = ' + ret.toLocaleString().replace(/[,\.]00$/, ''));
+    document.frm.savenow.value = ' SAVE TRANS ';
+    return false;
+  }
+  if (totdeb == 0)
+  {
+    if (confirm('Nilai transksi kosong. Tetap Simpan ?')) 
+    {
+      document.frm.savenow.disabled = true;
+      document.frm.save.value = 't';
+      document.frm.submit();
+    }
+  }
+  else
+  {
+    if (confirm('Save Transaksi ?')) 
+    {
+      document.frm.savenow.disabled = true;
+      document.frm.save.value = 't';
+      document.frm.submit();
+    }
+  }
+  document.frm.savenow.value = ' SAVE TRANS ';
+  return false;
+}
+
+
+</script>
+<h2>{OPS} Jurnal </h2>
+<div id="tableOut">
+<form name="frm" id="frm" action="?mod=accounting&cmd={CMD}&__submenu=1&gltid={GLTID}&{SID}" method="post">
+
+<input type="hidden" name="save" value="f" id="save">
+<table width="100%"   >
+<tr> 
+  <td valign="middle" class="grayed">Doc. ID#</td>
+  <td valign="middle">:</td>
+  <td width="33%" valign="middle">&nbsp;<b>{DOCID}</b></td>
+  <td width="17%" valign="middle" class="grayed">Currency</td>
+  <td valign="middle">:</td>
+  <td width="36%" valign="middle">&nbsp;{CURR}</td>
+</tr>
+<tr> 
+  <td valign="middle" class="grayed">Doc. Date </td>
+  <td valign="middle">:</td>
+  <td valign="middle"><input type=text class=textbox name="trans_date" value="{TRANS_DATE}" size=11 maxlength=10></b><img src="images/date_picker.gif" width="16"  align="top" onClick="return showCalendar('trans_date', 'dd-mm-y')"></td>
+  <td valign="middle" class="grayed">Currency Rate </td>
+  <td valign="middle">:</td>
+  <td valign="middle">&nbsp;{CRATE}</td>
+</tr>
+<tr> 
+  <td valign="middle" class="grayed">Entry Date </td>
+  <td valign="middle">:</td>
+  <td colspan="1" valign="middle">&nbsp;{EDATE}</td>
+  <td valign="middle" class="grayed"><font color=red>UNBALANCED AMOUNT</font></td>
+  <td valign="middle">:</td>
+  <td valign="middle"><div id="unbal" name="unbal">&nbsp;&nbsp; <font color=red>{UNBAL}</font></div></td>  
+  </tr>
+<tr> 
+	<td width="13%" valign="middle" class="grayed">Short Text </td>
+	<td width="1%" valign="middle">:</td>
+	<td colspan="4" valign="middle"><b><input type=text size=120 maxlength=120 class=textbox name="description" value="{DESC}"></b>&nbsp;</td>
+	</tr>
+<tr> 
+  <td class="grayed">Doc. Type </td>
+  <td>:</td>
+  <td colspan="4">&nbsp;{DTYPE}</td>
+  </tr>
+</table>
+{BHIDE}
+<br />
+<h3>Additional Info (Only If Applicable)</h3>
+{EHIDE}
+<table width="100%"   >
+{BHIDE}
+  <tr>
+    <td width="16%" valign="middle" class="grayed">JO#</td>
+    <td width="1%" valign="middle">:</td>
+    <td width="83%" valign="middle">
+      <input type=text class=textbox id=jocode name=jocode size=45 maxlength=45 value="{JOCODE}">
+      <input type="hidden" name="joid" value="{JOID}">
+      <img src="images/search.gif" 
+       style="border: 1px solid rgb(204, 204, 204);" 
+       onclick="NewWindow('?mod=ppic_noheader&cmd=pop_all_jo&mode=accounting_add_journal&key=' + frm.jocode.value +'&{SID}','searchJoAcc', 600, 500, 'no'); return false();" align="absmiddle" width="16">
+    </td>
+  </tr>
+  <tr>
+    <td valign="middle" class="grayed">Cost Center </td>
+    <td valign="middle">:</td>
+    <td valign="middle">&nbsp;{ACC}</td>
+  </tr>
+{EHIDE}
+  <!--tr>
+    <td valign="middle" class="grayed">Cost Allocation to WIP </td>
+    <td valign="middle">:</td>
+    <td valign="middle">&nbsp;{ACAW}</td>
+  </tr-->
+</table>
+</div>
+<br />
+{ERR}
+<div id="tableIn">
+<input type="hidden" name="numline" value="{NUMLINE}">
+<input type="hidden" name="balance" value="{BALANCE}">
+<center>
+<table width="100%"   cellspacing="0">
+  <tr>
+    <td width="5%" rowspan="3" align="center" valign="middle" class="title">GL Account </td>
+    <td width="37%" rowspan="3" align="center" valign="middle" class="title">Description</td>
+    <td width="7%" rowspan="1" align="center" valign="middle" class="title">{WHO}</td>
+    <td rowspan="2" colspan="2" align="center" valign="middle" class="title">Amount </td>
+<!--    
+    <td colspan="2" align="center" valign="middle" class="title">Amount Original </td>
+-->    
+    </tr>
+  <tr>
+    <td width="7%" align="center" valign="middle" class="title">Cost Center</td>
+  </tr>
+  <tr>
+    <td width="7%" align="center" valign="middle" class="title">J.O #</td>
+    <td width="2%" align="center" valign="middle" class="title">Debet</td>
+    <td width="2%" align="center" valign="middle" class="title">Credit</td>
+<!--    
+    <td width="12%" align="center" valign="middle" class="title">Debet</td>
+    <td width="12%" align="center" valign="middle" class="title">Credit</td>
+-->    
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+    <td width="5%" align="center">
+    <input type="text" name="coacode_detail[{GLTDID}]" size="5" value="{COA}"> &nbsp; 
+<img src="images/search.gif"
+style="border: 1px solid rgb(204, 204, 204);"
+onclick="NewWindow('?mod=accounting_noheader&cmd=pop_coa4piutang_karyawan&gltdid={GLTDID}&key=' + MWJ_findObj('coacode_detail[{GLTDID}]').value +'&{SID}','searchCOA', 600, 500, 'no'); return false;" align="absmiddle" width="16" title="Search COA">
+    </td>
+    <td><textarea name="detailnote[{GLTDID}]" ROWS=2 COLS=34>{DESC}</textarea>{COANAME}</td>
+    <td width="7%" align="center" nowrap>
+	<!--input type="hidden" name="joid_detail[{GLTDID}]" value="{JOID}">
+	<input type="text" name="jocode_detail[{GLTDID}]" value="{JOCODE}" size="35"><br>
+<img src="images/search.gif"
+       style="border: 1px solid rgb(204, 204, 204);"
+       onclick="NewWindow('?mod=ppic_noheader&cmd=pop_all_jo&mode=accounting_detail_journal&varname=jocode_detail&gltid={GLTDID}&key=' + MWJ_findObj('jocode_detail[{GLTDID}]').value +'&{SID}','searchJoAcc', 600, 500, 'no'); return false();" align="absmiddle" width="16" title="Search JO"-->
+{WHO}: {KARYAWAN} <br>
+     Cost Center: {CC} <br>
+     JO# : 
+<input type="hidden" name="joid_detail[{GLTDID}]" value="{JOID}"><input type="text" name="jocode_detail[{GLTDID}]" value="{JOCODE}" size="10"> &nbsp;
+<img src="images/search.gif"
+       style="border: 1px solid rgb(204, 204, 204);"
+       onclick="NewWindow('?mod=ppic_noheader&cmd=pop_all_jo&mode=accounting_detail_journal&varname=jocode_detail&gltid={GLTDID}&key=' + MWJ_findObj('jocode_detail[{GLTDID}]').value +'&{SID}','searchJoAcc', 600, 500, 'no'); return false;" align="absmiddle" width="16" title="Search JO">
+     
+    </td>
+    <td width="2%"><input type="text" name="debet[{GLTDID}]" value="{DEB}" size="15" onBlur="hitung_balance();"><i>{DEBO}</i></td>
+    <td width="2%"><input type="text" name="credit[{GLTDID}]" value="{CRE}" size="15" onBlur="hitung_balance();"><i>{CREO}</i></td>
+<!--    
+    <td width="12%" valign="middle"><input type="text" name="debet_curr[{GLTDID}]" value="{DEBO}" size="20"></td>
+    <td width="12%" valign="middle"><input type="text" name="credit_curr[{GLTDID}]" value="{CREO}" size="20"></td>
+-->    
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  <tr>
+    <td width="5%" valign="middle">&nbsp;</td>
+    <td valign="middle">&nbsp;</td>
+    <td width="7%" valign="middle">&nbsp;</td>
+    <td width="2%" valign="middle">&nbsp;</td>
+    <td width="2%" valign="middle">&nbsp;</td>
+<!--    
+    <td width="12%" valign="middle">&nbsp;</td>
+    <td width="12%" valign="middle">&nbsp;</td>
+-->    
+  </tr>
+  <tr class="rowSum">
+    <td colspan="2" align="center" valign="middle">T O T A L</td>
+    <td width="7%" valign="middle">&nbsp;</td>
+    <td width="2%" valign="middle"><div id="tdeb" name="tdeb">{TDEB}</div></td>
+    <td width="2%" valign="middle"><div id="tcre" name="tcre">{TCRE}</div></td>
+<!--    
+    <td width="12%" valign="middle">{CTDEB}</td>
+    <td width="12%" valign="middle">{CTCRE}</td>
+-->    
+  </tr>
+</table>
+<div align=left>
+  <input type=submit name="addline" value="Tambah Baris Detail Journal" />
+</div>
+<div align=center>
+<input type=button name="savenow" value=" SAVE TRANS " onCLick="chek_values();">
+</div>
+</center>
+</form>
+
+<Script language="javascript">
+
+{ALERT}
+
+</script>
+</div>
+
+<!-- BEGIN DYNAMIC BLOCK: approval -->
+
+<!-- BEGIN DYNAMIC BLOCK: approval_form -->
+
+                                      <br><br>
+                                      <table width="100%" >
+                                        <tr>
+                                          <td width="12%" scope="col">Approval Note : </td>
+                                          <td width="88%" scope="col">
+
+                                          <form name="frm3" id="frm3" action="?mod=accounting&__submenu=1&cmd=act_approve_gl_trans&{SID}" method="post">
+                                          <textarea name="alnote" cols="30"></textarea></td>
+                                        </tr>
+                                        <tr>
+                                          <td colspan="2"><div id="subLk">
+                                          <input type="hidden" name="gltid" value="{GLTID}">
+                                          <input type="hidden" name="alstatus">
+                                            <input name="button3" type="button" class="button" onClick="if (confirm('Approve Now?')) {frm3.alstatus.value=1;frm3.submit();}" value="Approve">
+                                              <input name="Input" type="button" class="button" value="Reject" onClick="if (confirm('Reject ?')) {frm3.alstatus.value=0;frm3.submit();}">
+                                              </form>
+
+                                          </td>
+                                        </tr>
+                                      </table>
+
+<!-- END DYNAMIC BLOCK: approval_form -->
+                                      <br><h4><b>Approval History </b></h4>
+
+                                      <div id="tableIn">
+
+                                      <table width="100%"   >
+                                        <tr>
+                                          <td width="18%" align="center" class="title">Date</td>
+                                          <td width="64%" align="center" class="title">Notes</td>
+                                          <td width="18%" align="center" class="title">By</td>
+                                          <td align="center" class="title">Approval</td>
+                                        </tr>
+
+<!-- BEGIN DYNAMIC BLOCK: riw -->
+
+                                        <tr>
+                                          <td align="center">{TGL}</td>
+                                          <td align="left">{NOTE}</td>
+                                          <td align="left">{BY}</td>
+                                          <td align="left">{STATUS}</td>
+                                        </tr>
+
+<!-- END DYNAMIC BLOCK: riw -->
+
+                                      </table>
+                    </div>
+
+<!-- END DYNAMIC BLOCK: approval -->
+
+
+
+<!-- end edit_journal -->
+		  

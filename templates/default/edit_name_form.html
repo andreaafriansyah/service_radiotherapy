@@ -1,0 +1,29 @@
+<!-- start edit_name_form --> 
+<form action="?mod=edit_name_act&pid={VPID}&regpid={VREGPID}&{SID}" method="post" name="frm_user_search" enctype="multipart/form-data">
+  <table width="100%"    >
+    <tr> 
+      <td colspan="2" >EDIT NAME</td>
+    </tr>
+    <tr> 
+      <td>{NAMA_PASIEN}&nbsp;</td>
+      <td >&nbsp;<input name="nama_real" type="text" id="nama_real" size="50" value="{VNAME_REAL}"></td>
+    </tr>
+     <tr style="display:none"> 
+      <td>Nama Keluarga&nbsp;</td>
+      <td >&nbsp;<input name="name_family" type="text" id="name_family" size="50" value="{VNAME_FAMILY}"></td>
+    </tr>
+     <tr style="display:none"> 
+      <td>Nick Name&nbsp;</td>
+      <td >&nbsp;<input name="name_nick" type="text" id="name_nick" size="50" value="{VNAME_NICK}"></td>
+    </tr>
+
+     <tr style="display:none;">
+       <td>Pernah VIP / Kelas 1</td>
+       <td ><input type="checkbox" value="t" name="vip" {VIP} /></td>
+     </tr>
+  </table>
+  <input name="submit" type="submit"  id="submit" value="{SUBMIT}" />
+  <input  type="button" name="Button2" value="{CANCEL}" onClick="window.close();">
+  <input name="pid" type="hidden" id="pid"  value="{VPID}">
+</form>
+<!-- end edit_name_form -->

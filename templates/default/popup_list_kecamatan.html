@@ -1,0 +1,149 @@
+<!-- start popup_list_kecamatan.html -->
+<script type="text/javascript" src="assets/base/scripts/system/jquery.layout.min.js"></script>
+<script type="text/javascript">
+    var barLayout; 
+    $(document).ready(function () {
+
+        $('body').layout({ 
+            
+                applyDefaultStyles:     false
+            ,   center__paneSelector:   ".popwrap" 
+            ,   center__onresize:       "middleLayout.resizeAll" 
+
+        });
+
+        $('.popwrap').layout({ 
+            
+                applyDefaultStyles:     false
+            ,   center__paneSelector:   ".popcontent" 
+            ,   center__onresize:       "middleLayout.resizeAll" 
+            ,   north__paneSelector:    ".popheader" 
+            ,   north__size:            170
+            ,   north__resizable:       false
+            ,   north__closable:        false
+            ,   north__spacing_open:    0
+            ,   south__paneSelector:    ".popfooter" 
+            ,   south__size:            45
+            ,   south__resizable:       false
+            ,   south__closable:        false
+            ,   south__spacing_open:    0
+        });
+
+        $('.popcontent').perfectScrollbar();
+
+        $(".legend").click(function(){
+            $("#legend").slideToggle();
+        });
+
+    });
+</script>
+<script type="text/javascript">
+
+Number.prototype.formatMoney = function(c, d, t){
+	var n = this, c = isNaN(c = Math.abs(c)) ? 2 : c, d = d == undefined ? "," : d, t = t == undefined ? "." : t, s = n < 0 ? "-" : "", i = parseInt(n = Math.abs(+n || 0).toFixed(c)) + "", j = (j = i.length) > 3 ? j % 3 : 0;
+	return s + (j ? i.substr(0, j) + t : "") + i.substr(j).replace(/(\d{3})(?=\d)/g, "$1" + t) + (c ? d + Math.abs(n - i).toFixed(c).slice(2) : "");
+};
+function _reload()
+{
+	addform.action = "?mod=person_add_kecamatan&cmd=popup_select_kelurahan&reload=yes&{SID}";
+	addform.submit();
+}
+function pushData(id) {
+    var kelurahan          = "";
+    var kecamatan          = document.getElementsByName('kecamatan[]')[id].value;
+    var kabupaten          = document.getElementsByName('kabupaten[]')[id].value;
+    var province           = document.getElementsByName('provinsi[]')[id].value;
+    var kelid              = "";
+    var kecid              = document.getElementsByName('kecid[]')[id].value;
+    var kabid              = document.getElementsByName('kabid[]')[id].value;
+    var provid             = document.getElementsByName('provid[]')[id].value;
+    var keluarga           = document.getElementsByName('keluarga[]')[id].value;
+    var ktp                = document.getElementById('ktp').value;
+    var kode_pos           = document.getElementsByName('kode_pos[]')[id].value;
+
+    //alert('kel : '+kelurahan+' '+kelid+' kec : '+kecamatan+' '+kecid+' kab : '+kabupaten+' '+kabid+' prov : '+provinsi+' '+provid);
+    if (keluarga=='t'){
+        window.opener.addKel_keluarga(kelurahan,kecamatan,kabupaten,province,kelid,kecid,kabid,provid,ktp);
+    }else{
+        window.opener.addKel(kelurahan,kecamatan,kabupaten,province,kelid,kecid,kabid,provid,kode_pos,ktp);
+    }
+    
+    window.close();
+    
+}
+
+</script>
+<div class="popwrap">
+    <div class="popheader clear">
+
+        <form class="forms clear" name="frm" id="addform" action="?mod=person_add_kecamatan&cmd=popup_select_kelurahan&tipe=2&{SID}" method="GET">
+            <header>{TITLE}</header>
+            <div class="padding-10 form-bg">
+                <fieldset class="hlf">
+                    <div>
+                        <label>{Provinsi}</label>
+                        {VCBPROV}
+                    </div>
+                </fieldset>
+                <fieldset class="hlf">
+                    <div>
+                        <label>{Cari}</label>
+                        <input type="hidden" name="mod" value="person_add_kecamatan" />
+                        <input type="hidden" name="cmd" value="popup_select_kelurahan" />
+                        <input type="hidden" name="tipe" id="from" value="2" />
+                        <input type="hidden" name="keluarga" id="keluarga" value="{VKELUARGA}" />
+                        <input type="text" name="key" id="key" size="70" value="{VKEY}" />
+                        <input type="hidden" name="ktp" id="ktp" value="{ktp}" />
+                    </div>
+                </fieldset>
+            </div>
+            <footer>
+                <input class="btn btn-primary" name="button" type="submit"   value="{Cari}" />
+            </footer>
+
+        </form>
+
+    </div>
+    <div class="popcontent">
+ 
+        <table width="100%" class="typ1 strp">
+        <thead>
+            <th>{Kecamatan}</th>
+            <th>{Kabupaten}</th>
+            <th>{Provinsi}</th>
+            <th>&nbsp;</th>
+        </thead>
+        <tbody>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+          <tr>
+            <td align="left">{VKEC}</td>
+            <td align="left">{VKAB}</td>
+            <td align="left">{VPROV}</td>
+            <td align="center">
+                <input type="button" class="btn btn-small btn-default" value="{Pilih}" name="btn_pilih" id="btn_pilih" onclick="pushData({VID})" />
+                <input type="hidden" name="kecamatan[]" id="kecamatan[]" value="{Vkecamatan}" />
+                <input type="hidden" name="kecid[]" id="kecid[]" value="{VKECID}" />
+                <input type="hidden" name="kabupaten[]" id="kabupaten[]" value="{Vkabupaten}" />
+                <input type="hidden" name="kabid[]" id="kabid[]" value="{VKABID}" />
+                <input type="hidden" name="provinsi[]" id="provinsi[]" value="{Vprovinsi}" />
+                <input type="hidden" name="provid[]" id="provid[]" value="{VPROVID}" />
+                <input type="hidden" name="keluarga[]" id="keluarga[]" value="{VKELUARGA}" />
+                <input type="hidden" name="kode_pos[]" id="kode_pos[]" value="{vkode_pos}" />
+            </td>
+          </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+        <tfoot>
+          <tr><td colspan="5" align="center">&nbsp;{PREVNEXT}&nbsp;</td></tr>
+        </tfoot>
+        </table>        
+
+    </div>
+    <div class="popfooter">
+        <input class="btn btn-primary" name="button" type="submit"   value="{Close}" onclick="javascript: window.close();" />
+    </div>
+</div>
+
+
+
+<!-- end popup_list_kecamatan.html -->

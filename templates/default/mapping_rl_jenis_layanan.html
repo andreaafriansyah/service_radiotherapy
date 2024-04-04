@@ -1,0 +1,28 @@
+<!-- start mapping_rl_kelas.html -->
+<h1>{Setup Mapping Layanan}</h1>
+<center>
+<div class="listing"  style="width:69%;">
+<form name="search" method="POST" action="?mod=master_rl_noheader&cmd=mapping_rl_kelas_act&{SID}" class="centered">
+<table width="100%" align="center">
+	<thead>
+		<tr>
+			<th width="18%">{No.}</th>
+			<th width="58%">{Nama_Layanan}</th>
+			<th width="24%">{Fungsi}</th>
+		</tr>
+	 </thead>
+	 
+	 <tbody>
+	   <!-- BEGIN DYNAMIC BLOCK: row -->
+	 	<tr>
+			<td align="center">{VNO}</td>
+			<td>{Vnama_layanan}<input type="hidden" name="Vlrl_id[]" id="Vlrl_id[{Vlrl_id}]" value="{Vlrl_id}" /></td>
+			<td><input id="button" type="button" onclick="NewWindow('print.php?mod=master_rl_noheader&cmd=mapping_rl_jenis_layanan_param&lrl_id={Vlrl_id}','select_formula',925,600,'yes');" name="btnmapping" value="Mapping Layanan" style="width:100%"></td>
+		</tr>
+		 <!-- END DYNAMIC BLOCK: row -->
+	 </tbody>	
+</table>
+</form>
+</div>
+</center>
+<!-- end mapping_rl_kelas.html -->

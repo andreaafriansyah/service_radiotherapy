@@ -1,0 +1,276 @@
+<!-- start rl4ranap.html -->
+<div class="print">
+<table width="100%" border="0" style="border:none;">
+<tr>
+  <tdead>
+  <td class="hinfo" colspan="3">
+	<img src="images/interface/baktihusada.jpg" style="height:90px; width:auto">
+            <div class="hinfo">
+              <h1 style="font-family:Arial, Helvetica, sans-serif">Formulir RL {TITLE}</h1>                
+                <h2 style="font-size:14px">{JUDUL}</h2>
+                <h2 style="font-size:14px">{PENYEBAB}</h2>                
+</div>
+	</td>
+	</thead>
+</tr>
+</table>
+<br>
+
+<table width="100%" border="1" cellspacing="2" cellpadding="5">
+  <tr>
+    <td>
+    
+        <table width="50%" border="0" cellspacing="2" cellpadding="5" align="left">
+          <tr>
+            <td class="label" width="40%">Kode RS</td>
+            <td>{RS KODE}</td>
+          </tr>
+          <tr>
+            <td class="label">Nama RS</td>
+            <td>{RS NAME}</td>
+          </tr>
+          <tr>
+            <td class="label">Tahun</td>
+            <td>{VTAHUN}</td>
+          </tr>
+        </table>
+    
+    </td>
+  </tr>
+  <tr>
+    <td>
+    
+
+<table width="100%" id="scrolled">
+<thead>
+<tr>
+	<th width="2%" rowspan="3">
+		{No. Urut}
+	</th>
+	<th width="5%" rowspan="3">
+		{No. DTD}
+	</th>
+	<th width="3%" rowspan="3">
+		{No. Daftar Terperinci}
+	</th>
+	<th width="20%" rowspan="3">
+		{GOLONGAN SEBAB-SEBAB SAKIT}
+	</th>
+	<th colspan="18">
+		{KASUS BARU MENURUT GOLONGAN U M U R}
+	</th>
+	<th colspan="2" rowspan="2">
+	   {KASUS BARU} <br>
+		 {MENURUT SEX}
+	</th>
+	<th rowspan="2">
+	   {JUMLAH} <br>
+		 {KASUS BARU}
+	</th>
+	<th rowspan="3">
+		{TYPE_PASIEN}
+	</th>
+</tr>
+<tr>
+  <th colspan="2"> 0 - 6 {hr} </th>
+  <th colspan="2">7 - 28 {hr}</th>
+  <th colspan="2"> 28 {hr} - &lt;1 </th>
+  <th colspan="2"> 1 - 4 </th>
+  <th colspan="2"> 5 -14 </th>
+  <th colspan="2"> 15-24 </th>
+  <th colspan="2"> 25-44 </th>
+  <th colspan="2"> 45-65 </th>
+  <th colspan="2"> &gt;65 </th>
+  </tr>
+<tr>
+  <th width="3%">L</th>
+    <th width="3%">P</th>
+    <th width="3%">L</th>
+    <th width="3%">P</th>
+    <th width="3%">L</th>
+    <th width="3%">P</th>
+    <th width="3%">L</th>
+    <th width="3%">P</th>
+    <th width="3%">L</th>
+    <th width="3%">P</th>
+    <th width="3%">L</th>
+    <th width="3%">P</th>
+    <th width="3%">L</th>
+    <th width="3%">P</th>
+    <th width="3%">L</th>
+    <th width="3%">P</th>
+    <th width="3%">L</th>
+    <th width="3%">P</th>
+	<th width="3%">
+		{L}
+	</th>
+	<th width="3%">
+		{P}
+	</th>
+	<th width="6%">
+		{L}+{P}
+	</th>
+</tr>
+
+<tr>
+	<td align="center" class="label">
+		1
+	</td>
+	<td align="center" class="label">
+		2
+	</td>
+	<td align="center" class="label">
+		3
+	</td>
+	<td align="center" class="label">
+		4
+	</td>
+	<td align="center" class="label">5</td>
+	<td align="center" class="label">
+		6
+	</td>
+	<td align="center" class="label">7</td>
+	<td align="center" class="label">8</td>
+	<td align="center" class="label">9</td>
+	<td align="center" class="label">
+		10
+	</td>
+	<td align="center" class="label">11</td>
+	<td align="center" class="label">
+		12
+	</td>
+	<td align="center" class="label">13</td>
+	<td align="center" class="label">
+		14
+	</td>
+	<td align="center" class="label">15</td>
+	<td align="center" class="label">
+		16</td>
+	<td align="center" class="label">17</td>
+	<td align="center" class="label">
+		18
+	</td>
+	<td align="center" class="label">19</td>
+	<td align="center" class="label">
+		20</td>
+	<td align="center" class="label">21</td>
+	<td align="center" class="label">
+		22
+	</td>
+	<td align="center" class="label">
+		23
+	</td>
+	<td align="center" class="label">
+		24
+	</td>
+	<td align="center" class="label">
+		25
+	</td>
+	<td align="center" class="label">
+		26
+	</td>
+</tr>
+</thead>
+<tbody>
+<!-- BEGIN DYNAMIC BLOCK: row -->
+<tr>
+	<td align="center">
+		{no}
+	</td>
+	<td align="center">
+		{dtd}
+	</td>
+	<td align="center" nowrap="nowrap" width="100">
+		{ndt}
+	</td>
+	<td>
+		{diag}
+	</td>
+	<td align="center">{hr_m_0_6}</td>
+	<td align="center">
+	  &nbsp;{hr_f_0_6}
+	  </td>
+	<td align="center">{hr_m_7_28}</td>
+	<td align="center">&nbsp;{hr_f_7_28} </td>
+	<td align="center">{hr_m_28_1}</td>
+	<td align="center">&nbsp;{hr_f_28_1} </td>
+	<td align="center">&nbsp;{bln_m_1_4} </td>
+	<td align="center">
+	  &nbsp;{bln_f_1_4}
+	  </td>
+	<td align="center">&nbsp;{bln_m_5_14} </td>
+	<td align="center">&nbsp;{bln_f_5_14} </td>
+	<td align="center">&nbsp;{bln_m_15_24} </td>
+	<td align="center">&nbsp;{bln_f_15_24} </td>
+	<td align="center">&nbsp;{bln_m_25_44} </td>
+	<td align="center">&nbsp;{bln_f_25_44} </td>
+	<td align="center">&nbsp;{bln_m_45_65} </td>
+	<td align="center">&nbsp;{bln_f_45_65} </td>
+	<td align="center">&nbsp;{bln_m_65} </td>
+	<td align="center">
+	  &nbsp;{bln_f_65}
+	  </td>
+	<td align="center">
+		&nbsp;{kbl}
+	</td>
+	<td align="center">
+		&nbsp;{kbp}
+	</td>
+	<td align="center">
+		&nbsp;{jkb}
+	</td>
+	<td align="center">
+		&nbsp;{tp}
+	</td>
+</tr>
+<!-- END DYNAMIC BLOCK: row -->
+<tr style="display:{DISP_TOTAL};">
+	<td colspan="4">
+		{JUMLAH}
+	</td>
+	<td align="center">{hr_m_0_6}</td>
+	<td align="center">
+	  &nbsp;{hr_f_0_6}
+	  </td>
+	<td align="center">{hr_m_7_28}</td>
+	<td align="center">&nbsp;{hr_f_7_28} </td>
+	<td align="center">{hr_m_28_1}</td>
+	<td align="center">&nbsp;{hr_f_28_1} </td>
+	<td align="center">&nbsp;{bln_m_1_4} </td>
+	<td align="center">
+	  &nbsp;{bln_f_1_4}
+	  </td>
+	<td align="center">&nbsp;{bln_m_5_14} </td>
+	<td align="center">&nbsp;{bln_f_5_14} </td>
+	<td align="center">&nbsp;{bln_m_15_24} </td>
+	<td align="center">&nbsp;{bln_f_15_24} </td>
+	<td align="center">&nbsp;{bln_m_25_44} </td>
+	<td align="center">&nbsp;{bln_f_25_44} </td>
+	<td align="center">&nbsp;{bln_m_45_65} </td>
+	<td align="center">&nbsp;{bln_f_45_65} </td>
+	<td align="center">&nbsp;{bln_m_65} </td>
+	<td align="center">
+	  &nbsp;{bln_f_65}
+	  </td>
+	<td align="center">
+		&nbsp;{kbl}
+	</td>
+	<td align="center">
+		&nbsp;{kbp}
+	</td>
+	<td align="center">
+		&nbsp;{jkb}
+	</td>
+	<td align="center">
+		&nbsp;{tp}
+	</td>
+</tr>
+</tbody>
+</table>
+  
+    
+    </td>
+  </tr>
+</table>
+
+<!-- end sl4ranap.html -->

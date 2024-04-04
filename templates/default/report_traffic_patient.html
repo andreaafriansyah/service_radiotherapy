@@ -1,0 +1,73 @@
+<!-- start report_traffic_patient.html -->
+<script language="JavaScript">
+function stepdown(pid)
+{
+	window.opener.location = "?mod=patient_select&pid="+ pid +"&cmd=view_detail";
+	window.close();
+}
+</script>
+<h1>{REPORT_TRAFFIC_PATIENT}</h1>
+<form method="post" action="?mod=report_traffic_patient&{SID}" name="login_form" style="width: 500px;" class="centered">
+  <table width="100%">
+    <tr> 
+      <td class="label" width="20%">{PERIODA}</td>
+      <td>
+
+        <input type="text" name="tgl1" id="tgl1" size="20" maxlength="10" readonly="readonly" value="{tgl1}" /> 
+        <img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl1', 'dd-mm-y')" />
+        &nbsp; - &nbsp; 
+        <input type="text" name="tgl2" id="tgl2" size="20" maxlength="10" readonly="readonly" value="{tgl2}" /> 
+        <img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl2', 'dd-mm-y')" />
+     
+      </td>
+    </tr>
+  </table>
+  <input name="login_button" type="submit"  value=" {Tampil} " onclick="document.login_form.login_button.disabled=true;document.login_form.login_button.bgcolor='#ABB4CC';document.login_form.login_button.value='PLEASE WAIT ....';document.login_form.submit();">
+</form>
+<div class="listing">
+<table width="100%"    >
+  <tr> 
+    <th colspan="8" >{DATE}</th>
+  </tr>
+  <tr> 
+    <th >UNIT/DEPT</th>
+    <th align="center" ># TRAFFIC </th>
+    <th align="center" ># ADMIT </th>
+    <th align="center" ># UNADMIT </th>
+    <th align="center" ># CANCEL </th>
+    <th align="center" ># TREATED </th>
+    <th align="center" ># UNTREATED </th>
+    <th align="center" ># BILLED </th>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->  
+  <tr> 
+    <td>{POLIKLINIK}</td>
+    <td align="right">{TRAFFIC}</td>
+    <td align="right">{ADMIT}</td>
+    <td align="right">{UNADMIT}</td>
+    <td align="right">{CANCEL}</td>
+    <td align="right">{TREATED}</td>
+    <td align="right">{UNTREATED}</td>
+    <td align="right">{BILLED}</td>
+  </tr>
+	<!-- END DYNAMIC BLOCK: row -->
+  <tr style="background: #DFE8F6; border-top: 2px solid #99BBE8;">
+    <td align="right"><strong>SUM : </strong></td>
+    <td align="right"><strong>{SUMTRAFFIC}</strong></td>
+    <td align="right"><strong>{SUMADMIT}</strong></td>
+    <td align="right"><strong>{SUMUNADMIT}</strong></td>
+    <td align="right"><strong>{SUMCANCEL}</strong></td>
+    <td align="right"><strong>{SUMTREATED}</strong></td>
+    <td align="right"><strong>{SUMUNTREATED}</strong></td>
+    <td align="right"><strong>{SUMBILLED}</strong></td>
+  </tr>
+  <tfoot>
+  <tr> 
+    <td colspan="8"></td>
+  </tr>
+  </tfoot>
+</table>
+<input type="button" value = "{Tutup}" onclick="JavaScript:window.close();"  />
+{SAVE_TO_EXCEL}
+</div>
+<!-- end report_traffic_patient.html -->

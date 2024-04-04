@@ -1,0 +1,6 @@
+<?xml version="1.0"?>
+<layout>
+<top><part type="graphical" name="user" sub="login" /></top>
+<mid><part type="graphical" name="blank" sub="" /></mid>
+<low><part type="graphical" name="blank" sub="" /></low>
+</layout>

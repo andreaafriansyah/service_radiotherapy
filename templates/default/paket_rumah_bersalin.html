@@ -1,0 +1,45 @@
+<!-- start paket_rumah_bersalin.html -->
+<form name="frm" action="?mod=paket_rumah_bersalin&cmd=edit&regpid={REGPID}&{SID}" method="POST" enctype="multipart/form-data" onSubmit="if (!checkBlank(frm.asisten_id)) return false;return (confirm('Simpan data ini ?'));">
+<input type="hidden" name="update" value="yes">
+<table width="100%" >
+<tr>
+<td  colspan="2" bgcolor="#bfbffb"><b>Informasi Paket Rumah Bersalin</b></td>
+</tr>
+<tr>
+<td width="24%">Tanggal Operasi</td>
+<td width="76%">
+<select name="tgl" >{DATENOW}
+        </select>,<select name="bln" >{MONTHNOW}</select>,<select name="thn" >{YEARNOW}</select>
+&nbsp;jam <input type="text" name="jam" value="{VJAM}"  size="6">
+</td>
+</tr>
+<tr>
+<td>Biaya Kamar</td>
+<td><input type="text" name="biaya_kamar" value="{VBIAYA_KAMAR}"  onKeyUp="return checkBlankAndNumber(this);"></td>
+</tr>
+<tr>
+<td>Biaya Asisten Operasi</td>
+<td><input type="text" name="biaya_asisten" value="{VBIAYA_ASST}"  onKeyUp="return checkBlankAndNumber(this);"></td>
+</tr>
+<tr>
+<td>Biaya Obat / AlKes </td>
+<td><input type="text" name="biaya_alkes" value="{VBIAYA_ALKES}"  onKeyUp="return checkBlankAndNumber(this);"></td>
+</tr>
+<tr>
+<td>Nama Asisten Operasi</td>
+<td>{VASST}</td>
+</tr>
+<tr>
+<td>Catatan Sebelum Operasi</td>
+<td><textarea name="note_before" cols="50" rows="8">{BEFORE}</textarea></td>
+</tr>
+<tr>
+<td>Catatan Sesudah Operasi</td>
+<td><textarea name="note_after" cols="50" rows="8">{AFTER}</textarea></td>
+</tr>
+<tr>
+<td colspan="2" align="center"><input type="submit"  value=" Simpan "> &nbsp;&nbsp;&nbsp; <input type="button"  value=" Tutup " onClick="window.close();"></td>
+</tr>
+</table>
+</form>
+<!-- end paket_rumah_bersalin.html -->

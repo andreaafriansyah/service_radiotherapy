@@ -1,0 +1,32 @@
+<!-- start rehab_medik_lap_excel_new.html -->
+<h1>{Pemeriksaan}</h1>
+
+<div class="listing">
+  <table width="100%">
+  <thead> 
+  	<th>Kode Propinsi</th>
+	<th>Kab/Kota</th>
+	<th>Kode RS</th>
+	<th>Nama RS</th>
+	<th>Tahun</th>
+    <th width="2%">No</th>
+    <th width="70%">{NAMA2}</th>
+    <th width="22%">{Jumlah}</th>
+  </thead>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  {DID}
+  {ISI}
+  <!-- END DYNAMIC BLOCK: row -->
+	<tr style='font-size:12px;'>
+		<td style="background: none repeat scroll 0 0 #dfe8f6" colspan="6">&nbsp;</td>
+		<td style="padding:4px;background: none repeat scroll 0 0 #dfe8f6" align=center>Total</td>
+		<td style="padding:4px;background: none repeat scroll 0 0 #dfe8f6" align=center>{VTotal}</td>
+	</tr>
+  <tfoot>
+  <tr> 
+    <td colspan="3"></td>
+    </tr>
+  </tfoot>
+</table>
+</div>
+<!-- end rehab_medik_lap_excel_new.html -->

@@ -1,0 +1,21 @@
+<!-- start edit_icdgroup.html -->
+<script language="JavaScript">
+
+function chkform_addform(frm)
+{
+	if (!checkBlank(frm.nm_igid)) return false;
+	return true;
+}
+</script>
+<h1>{TITLE}</h1>
+<form action="?mod=icdgroup_act&aksi={AKSI}" method="post" onSubmit="return chkform_addform(this)">
+<table width="100%">
+  <tr> 
+    <td width="40%" class="label">{Nama_Grup_ICD}</td>
+		<td><input name="nm_igid" type="text"  size="25" maxlength="64" value="{NM}"></td>
+  </tr>  
+</table>
+<input type="Submit" name="submit" value="{BUTTON}" >
+<input type="button" name="close" value="{Batal}"  onClick="window.close();">
+</form>
+<!-- end edit_icdgroup.html -->

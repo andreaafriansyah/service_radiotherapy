@@ -1,0 +1,43 @@
+<!-- laporan_plafon_pegawaixl.html -->
+<style type="text/css">
+.print table td {padding:4px;}
+.print table th {border: 1px solid #CCCCCC;text-transform:uppercase;}
+.print table td {border: 1px solid #CCCCCC;text-transform:uppercase;}
+</style>
+<div id="divButtons" class="print_function">
+  <input name="doClose" type="button" id="doClose" value="Tutup"  onClick="window.close();">
+  <input type="button" value="Print" onclick="window.print();">
+  <input type="button" name="Button"  value="Export to Excel" onclick="window.location.replace('?{LINK_EXCEL}');" />
+</div>
+<h1>{TITLE}</h1>
+<div class="print">
+  <table   cellspacing="0" width="100%" class="bordered">
+    <tr>
+      <th>No</th>
+      <th>{TGL}</th>
+      <th>{RM}</th>
+      <th>{NamaPasien}</th>
+      <th>{Hubungan}</th>
+      <th>{Pegawai}</th>
+      <th>{BILL}</th>
+      <th>{TAGIHAN}</th>
+    </tr>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr>
+      <td align="right">{VNO}</td>
+      <td>{VTGL}</td>
+      <td align="center">{VRM}</td>
+      <td>{VPASIEN}</td>
+      <td align="center">{VHUBUNGAN}</td>
+      <td>{VPEGAWAI}</td>
+      <td align="center">{VBILL}</td>
+      <td align="right">{VTAGIHAN}</td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+    <tr class="green">
+      <td align="right" colspan="7"><strong>Total Penggunaan {Plafon}</strong></td>
+      <td align="right"><strong>{VTOTAL}</strong></td>
+    </tr>
+  </table>
+</div>
+<!-- E : laporan_plafon_pegawaixl.html -->

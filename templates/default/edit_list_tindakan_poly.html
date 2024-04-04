@@ -1,0 +1,191 @@
+<!-- start edit_list_tindakan_poly.html -->
+<a name="aedit" id="aedit"></a>
+<script language="JavaScript">
+function winconfirm(){
+	question = confirm("{Hapus_Data_Tindakan_?}")
+	if (question != "0"){
+		window.location.replace('?mod=act_edit_list_tindakan&act=delete&did={DID}&ptiid={PTIID}&{SID}');
+	}
+}
+function chkform_addform(frm)
+{
+	if (!checkBlank(frm.nama)) return false;
+	if (!checkBlank(frm.kode)) return false;
+	if (!checkBlankAndNumber(frm.tarif)) return false;
+	if (!checkBlankAndNumber(frm.tarif_p)) return false;
+	return true;
+}
+function angka(ascii)
+{
+	//ascii -> angka0-9 || enter || backspace || titik || tab || keyleft || keyright
+	if((ascii >= 48 && ascii <= 57) || ascii==13 || ascii==8 || ascii==190 || ascii==9 || ascii==37 || ascii==39)
+	{
+		return true;
+	}
+	return false;
+}
+function oppositVal(obj1,obj2)
+{
+	obj = addform.tarif;	
+	if(obj1.value>100)
+	{
+		obj1.value = 100;
+	}
+	obj2.value = 100.00 - obj1.value;	
+}
+function persentase(num)
+{
+	obj1 = addform.tarif;
+	obj2 = addform.doctor_share;
+	obj3 = addform.hospital_share
+	res_val = (num*100)/obj1.value;
+	obj2.value = res_val.toFixed(2);
+	oppositVal(obj2,obj3);
+}
+function persentase2(num)
+{
+	obj1 = addform.tarif;
+	obj2 = addform.doctor_share_m;
+	obj3 = addform.hospital_share_m;
+	res_val = (num*100)/obj1.value;
+	obj2.value = res_val.toFixed(2);
+	oppositVal(obj2,obj3);
+}
+function persentase3(num)
+{
+	obj1 = addform.tarif;
+	obj2 = addform.doctor_share;	
+	obj3 = addform.doctor_share_p;
+	obj4 = addform.doctor_share_k;
+	tarif_dokter = (obj2.value/100)*obj1.value;	
+	res_val = (num*100)/tarif_dokter;
+	obj3.value = res_val.toFixed(2);
+	oppositVal(obj3,obj4);
+}
+function persentase4(num)
+{
+	obj1 = addform.tarif;
+	obj2 = addform.doctor_share_m;	
+	obj3 = addform.doctor_share_p_m;
+	obj4 = addform.doctor_share_k_m;
+	tarif_dokter = (obj2.value/100)*obj1.value;	
+	res_val = (num*100)/tarif_dokter;
+	obj3.value = res_val.toFixed(2);
+	oppositVal(obj3,obj4);
+}
+</script>
+<br><br>
+<form name="addform" action="?mod=act_edit_list_tindakan&ptiid={PTIID}&gctid=4&act=update" method="post" onSubmit="return chkform_addform(this)">
+<input type="hidden" name="did" value="{DID}">
+  <table width="100%"    >
+    <tr> 
+      <td colspan="5" > <b><img src="images/documents.gif" width="16" height="17" align="absmiddle"> 
+        {TITLE}</b> </td>
+    </tr>
+    <tr> 
+      <td width="27%" align="left"> {KATEGORI}</td>
+      <td colspan="4" >&nbsp;&nbsp;{VKATEGORI} 
+      </td>
+    </tr>
+    <tr> 
+      <td width="27%" align="left"> {KODE}</td>
+      <td colspan="4" >&nbsp; <input type="text" name="kode"size="20" maxlength="16"  value="{VKODE}"> 
+      </td>
+    </tr>
+    <tr> 
+      <td width="27%" align="left"> {NAMA}</td>
+      <td colspan="4" > &nbsp; <input type="text" name="nama" size="64" maxlength="64"  value="{VNAMA}"> 
+      </td>
+    </tr>
+    <tr> 
+      <td align="left">{NAMABILL}</td>
+      <td colspan="4" >&nbsp;&nbsp;<input name="billname" type="text"  id="billname" value="{VNAMABILL}" size="64" maxlength="64"></td>
+    </tr>
+    <tr> 
+      <td align="left">{REQDOC}</td>
+      <td colspan="4" >&nbsp;<input type="radio" name="is_req_doctor" value="t" {VREQDOC_T}>
+        {Ya} &nbsp;&nbsp;&nbsp; <input type="radio" name="is_req_doctor" value="f" {VREQDOC_F}>
+        {Tidak}</td>
+    </tr>
+    <!--
+    <tr> 
+      <td width="27%" align="left"> {TARIF}</td>
+      <td colspan="4" > &nbsp; <input type="text" name="tarif" size="20" maxlength="16"  value="{VTARIF}"> 
+        &nbsp;&nbsp;{VTARIF_KHUSUS} </td>
+    </tr>
+    <tr> 
+      <td align="left">{TARIF_P}</td>
+      <td colspan="4" >&nbsp; <input type="text" name="tarif_p" size="20" maxlength="16"  value="{VTARIF_P}"> 
+        &nbsp;&nbsp;{VTARIF_KHUSUS} </td>
+    </tr>
+    <tr> 
+      <td width="27%" align="left"> {CURCOA}</td>
+      <td colspan="4" > &nbsp;&nbsp;{SCURCOA}&nbsp;&nbsp;</td>
+    </tr>
+    <tr> 
+      <td align="left">&nbsp;</td>
+      <td colspan="2">{Pagi}</td>
+      <td colspan="2">{Sore}</td>
+    </tr>
+    <tr> 
+      <td width="27%" height="26" align="left"> 
+        {DSHARE}</td>
+      <td width="14%" nowrap > &nbsp;&nbsp;
+        <input name="satu" type="text"  id="satu" onKeyUp="persentase(this.value);" size="12">
+        =      </td>
+      <td width="12%" >&nbsp;<input name="doctor_share" type=text  value="{VDSHARE}" size=5 maxlength="5" onKeyDown="return angka(event.keyCode);" onKeyUp="oppositVal(this,addform.hospital_share);">
+%&nbsp;</td>
+      <td width="13%" nowrap >&nbsp;&nbsp;
+        <input name="dua" type="text"  id="dua" onKeyUp="persentase2(this.value);" size="12">
+      =</td>
+      <td width="34%" >&nbsp;<input name="doctor_share_m" type=text  id="doctor_share_m2" onKeyDown="return angka(event.keyCode);" onKeyUp="oppositVal(this,addform.hospital_share_m,addform.dua);" value="{VDSHARE_M}" size=5 maxlength="5">
+%&nbsp;</td>
+    </tr>
+    <tr> 
+      <td width="27%" height="25" align="left"> {HSHARE}</td>
+      <td width="14%" >&nbsp; </td>
+      <td width="12%" >&nbsp;<input name="hospital_share" type=text  value="{VHSHARE}" size=5 maxlength="5" onKeyDown="return angka(event.keyCode);" onKeyUp="oppositVal(this,addform.doctor_share);">
+%</td>
+      <td width="13%" >&nbsp;</td>
+      <td width="34%" >&nbsp;
+        <input name="hospital_share_m" type=text  id="hospital_share_m3" onKeyDown="return angka(event.keyCode);" onKeyUp="oppositVal(this,addform.doctor_share_m,addform.dua);" value="{VHSHARE_M}" size=5 maxlength="5">
+      %</td>
+    </tr>
+    <tr style="display:{NONE}">
+      <td align="left">{DSHARE_P}</td>
+      <td >&nbsp;&nbsp;
+        <input name="tiga" type="text"  id="tiga" size="12" onKeyUp="persentase3(this.value);">
+=  </td>
+      <td >&nbsp;<input name="doctor_share_p" type=text  id="doctor_share_p"  value="{VDSHARE_P}" size=5 maxlength="5" onKeyDown="return angka(event.keyCode);" onKeyUp="oppositVal(this,addform.doctor_share_k);">
+  %</td>
+      <td >&nbsp;&nbsp;
+        <input name="empat" type="text"  id="empat" size="12" onKeyUp="persentase4(this.value);">
+=</td>
+      <td >&nbsp;
+          <input name="doctor_share_p_m" type=text  id="doctor_share_p_m"  value="{VDSHARE_P_M}" size=5 maxlength="5" onKeyDown="return angka(event.keyCode);" onKeyUp="oppositVal(this,addform.doctor_share_k_m);">
+  %</td>
+    </tr>
+	<tr style="display:{NONE}">
+      <td align="left">{DSHARE_K}</td>
+      <td >&nbsp; </td>
+      <td >&nbsp;<input name="doctor_share_k" type=text  id="doctor_share_k"  value="{VDSHARE_K}" size=5 maxlength="5" onKeyDown="return angka(event.keyCode);" onKeyUp="oppositVal(this,addform.doctor_share_p);">
+  %</td>
+      <td >&nbsp;</td>
+      <td >&nbsp;
+          <input name="doctor_share_k_m" type=text  id="doctor_share_k_m"  value="{VDSHARE_K_M}" size=5 maxlength="5" onKeyDown="return angka(event.keyCode);" onKeyUp="oppositVal(this,addform.doctor_share_p_m);">
+  %</td>
+    </tr>
+    <tr> 
+      <td width="27%" align="left"> {TARIF_ASK}</td>
+      <td colspan="4" >&nbsp;&nbsp;{VTARIF_KHUSUS_ASK}</td>
+    </tr>
+    -->
+  </table>
+  <br>
+	<input name="ptiid" type="hidden" value="{PTIID}">
+    <input type="submit"  name="submit" value="{RUBAH}">
+	<input name="delete" type="button"  value="{HAPUS}" onClick="winconfirm();return false;">
+	<input type="button" name="batal"  value="{BATAL}" onClick="window.history.back(1);">
+
+</form>
+<!-- end edit_list_tindakan_poly.html -->

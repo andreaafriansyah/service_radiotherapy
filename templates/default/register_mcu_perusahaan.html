@@ -1,0 +1,28 @@
+<!-- start register_mcu_perusahaan -->
+<style>#dates select {float:left;width: 25%;} #dates select:nth-child(3) {width: 50%;}</style>
+<div class="general-container">
+    <form name="frm" id="frm" method="post" action="?mod=mcu_perusahaan&cmd=act_registrasi_perusahaan" onSubmit="return checkBlank(frm.ifirm_id);" class="forms">
+        <header>{Registrasi_MCU_Perusahaan}</header>
+        <div class="padding-10 form-bg">
+            <fieldset class="trd">
+                <div>
+                    <label>{Nama_Perusahaan}</label>
+                    {VIFIRM_ID}
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div id="dates">
+                    <label>{Tanggal}</label>
+                    <select name="d"  id="d">{D}</select>
+                    <select name="m"  id="m">{M}</select>
+                    <select name="y"  id="y">{Y}</select>
+                </div>
+            </fieldset>
+        </div>
+      <footer>
+            <div class="left"><input class="btn btn-default" name="login_button" type="button"  value="{Batal}" onClick="history.go(-1);"></div>
+            <input class="btn btn-primary" name="login_button" type="submit"  value="{Simpan}" onClick="document.login_form.login_button.disabled=true;document.login_form.login_button.bgcolor='#ABB4CC';document.login_form.login_button.value='PLEASE WAIT ....';document.login_form.submit();">
+      </footer>
+    </form> 
+</div>
+<!-- end register_mcu_perusahaan -->

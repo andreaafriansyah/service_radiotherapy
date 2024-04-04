@@ -1,0 +1,47 @@
+<!-- start ptkp.html --> 
+<h1>Setup Pendapatan Tidak Kena Pajak (PTKP)</h1>
+<div class="listing">
+<table width="100%">
+<tr>
+	<!--<th width="7%">
+		{CODE}
+	</th>-->
+	<th>
+		{DESC}
+	</th>
+	<th>
+		{AMOUNT}
+	</th>
+	<th width="4%">
+	</th>
+	<!-- <td width="10%">Pilihan</td> -->
+</tr>
+<!-- BEGIN DYNAMIC BLOCK: row -->
+<form action="" name="form1" method="post">
+	<tr>
+		<!--<td align="center">
+			{VCODE}
+		</td>-->
+		<td>
+			{VDESC}
+		</td>
+		<td align="right">
+			{VAMOUNT}
+		</td>
+		<td>
+			<input type="button" name="Button" value="Edit" onclick="NewWindow('?mod=payroll_setupdata_popup&cmd=edit_delete_ptkp&keyname={KEYNAME}&Submit=E','','450','170');">
+		</td>
+	</tr>
+</form>
+<!-- END DYNAMIC BLOCK: row -->
+<form name="form1" method="post" action="?mod=payroll_ptkp&cmd=add_ptkp">
+</form>
+<tfoot><tr><td colspan="4"></td></tr></tfoot>
+</table>
+<div class="tableFoot">
+<!--<form name="form1" method="post" action="" class="neutralize">
+	<input type="button" name="Add2" value="Add" onclick="NewWindow('?mod=payroll_ptkp_popup&cmd=add_ptkp','','450','150');">
+</form>-->
+</div>
+</div>
+<!-- start ptkp.html -->

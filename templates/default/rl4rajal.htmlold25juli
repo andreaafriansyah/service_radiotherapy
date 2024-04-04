@@ -1,0 +1,477 @@
+<!-- start rl4rajal.html -->
+<script language="javascript">
+
+function print_and_close()
+{
+	/*document.getElementById('pengirim').style.border = 0;
+	document.getElementById('penerima').style.border = 0;
+	document.getElementById('d').style.border = 0;
+	document.getElementById('m').style.border = 0;
+	document.getElementById('y').style.border = 0;
+	document.getElementById('h').style.border = 0;
+	document.getElementById('i').style.border = 0;
+	document.getElementById('tgl').style.border = 0;
+	document.getElementById('jam').style.border = 0;
+	document.getElementById('lain').style.border = 0;
+	document.getElementById('lain').style.overflow = 'hidden';
+	document.getElementById('tombol').style.visibility='hidden';
+	document.getElementById('tombol2').style..visibility='hidden';*/
+	
+	window.print();
+		
+	window.close();
+	
+}
+</script>
+
+<div class="print_function" id="divButtons" style="{VIEW_ONLY}">
+  <form method="post" action=""> 
+    <input name="tombol" type="button"  id="tombol" onClick="print_and_close();" value="Print (Baru)" />
+    <input type="button" value="Tutup" onClick="JavaScript:window.close();"><input name="id_show" id="id_show" type="hidden" value="n" />
+  </form> 
+
+</div>
+
+<form name="search" method="POST" action="{ACTION}" style="width:500px;" class="centered">
+<input type="hidden" name="kecelakaan" value="{VKEC}" id="kecelakaan">
+  <table width="100%">
+    <tr>
+      <td width="40%" class="label">{TAHUN}</td>
+      <td >{VCB_YEAR} </td>
+    </tr>
+    <tr>
+      <td class="label">Bulan</td>
+      <td >{VBULAN}</td>
+    </tr>
+    <tr>
+      <td class="label">&nbsp;</td>
+      <td >
+<input type="submit" name="Submit"  value="{CARI}" style="margin:auto" />&nbsp;<input type="submit" name="xls" value="Ekspor Ke Excel (Baru)">            
+      </td>
+    </tr>
+  </table>
+</form>
+
+<div class="print">
+<table width="100%" border="0" style="border:none;">
+<tr>
+  <tdead>
+  <td class="hinfo" colspan="3">
+	<img src="images/interface/baktihusada.jpg" style="height:90px; width:auto">
+            <div class="hinfo">
+              <h1 style="font-family:Arial, Helvetica, sans-serif">Formulir RL {TITLE}</h1>                
+                <h2 style="font-size:14px">{JUDUL}</h2>
+                <h2 style="font-size:14px">{PENYEBAB}</h2>                
+</div>
+	</td>
+	</thead>
+</tr>
+</table>
+<br>
+
+<table width="100%" border="1" cellspacing="2" cellpadding="5">
+  <tr>
+    <td>
+    
+        <table width="50%" border="0" cellspacing="2" cellpadding="5" align="left">
+          <tr>
+            <td class="label" width="40%">Kode RS</td>
+            <td>{RS KODE}</td>
+          </tr>
+          <tr>
+            <td class="label">Nama RS</td>
+            <td>{RS NAME}</td>
+          </tr>
+          <tr>
+            <td class="label">Tahun</td>
+            <td>{VTAHUN}</td>
+          </tr>
+        </table>
+    
+    </td>
+  </tr>
+  <tr>
+    <td>
+    
+
+<table width="100%" id="scrolled">
+<thead>
+<tr>
+	<th width="2%" rowspan="3">
+		{No. Urut}
+	</th>
+	<th width="5%" rowspan="3">
+		{No. DTD}
+	</th>
+	<th width="3%" rowspan="3">
+		{No. Daftar Terperinci}
+	</th>
+	<th width="20%" rowspan="3">
+		{GOLONGAN SEBAB-SEBAB SAKIT}
+	</th>
+	<th colspan="24">
+		{KASUS BARU MENURUT GOLONGAN U M U R}
+	</th>
+	<th colspan="2" rowspan="2">
+	   {KASUS BARU} <br>
+		 {MENURUT SEX}
+	</th>
+	<th rowspan="2">
+	   {JUMLAH} <br>
+		 {KASUS BARU}
+	</th>
+	<th rowspan="3">
+		{TYPE_PASIEN}
+	</th>
+</tr>
+<tr>
+  <!--th colspan="2"> 0 - 6 {hr} </th>
+  <th colspan="2">7 - 28 {hr}</th>
+  <th colspan="2"> 28 {hr} - &lt;1 </th>
+  <th colspan="2"> 1 - 4 </th>
+  <th colspan="2"> 5 -14 </th>
+  <th colspan="2"> 15-24 </th>
+  <th colspan="2"> 25-44 </th>
+  <th colspan="2"> 45-65 </th>
+  <th colspan="2"> &gt;65 </th-->
+  <th colspan="2">0-7hr</th>
+  <th colspan="2">8-28hr</th>
+  <th colspan="2">&lt;1th</th>
+  <th colspan="2">1-4th</th>
+  <th colspan="2">5-9th</th>
+  <th colspan="2">10-14th</th>
+  <th colspan="2">15-19th</th>
+  <th colspan="2">20-44th</th>
+  <th colspan="2">45-54th</th>
+  <th colspan="2">55-59th</th>
+  <th colspan="2">60-69th</th>
+  <th colspan="2">&gt;70th</th>
+</tr>
+<tr>
+  	<th width="3%">L</th>
+    <th width="3%">P</th>
+    <th width="3%">L</th>
+    <th width="3%">P</th>
+    <th width="3%">L</th>
+    <th width="3%">P</th>
+    <th width="3%">L</th>
+    <th width="3%">P</th>
+    <th width="3%">L</th>
+    <th width="3%">P</th>
+    <th width="3%">L</th>
+    <th width="3%">P</th>
+    <th width="3%">L</th>
+    <th width="3%">P</th>
+    <th width="3%">L</th>
+    <th width="3%">P</th>
+    <th width="3%">L</th>
+    <th width="3%">P</th>
+    <th width="3%">L</th>
+    <th width="3%">P</th>
+    <th width="3%">L</th>
+    <th width="3%">P</th>
+    <th width="3%">L</th>
+    <th width="3%">P</th>
+	<th width="3%">
+		{L}
+	</th>
+	<th width="3%">
+		{P}
+	</th>
+	<th width="6%">
+		{L}+{P}
+	</th>
+</tr>
+
+<tr>
+	<td align="center" class="label">
+		1
+	</td>
+	<td align="center" class="label">
+		2
+	</td>
+	<td align="center" class="label">
+		3
+	</td>
+	<td align="center" class="label">
+		4
+	</td>
+	<td align="center" class="label">5</td>
+	<td align="center" class="label">
+		6
+	</td>
+	<td align="center" class="label">7</td>
+	<td align="center" class="label">8</td>
+	<td align="center" class="label">9</td>
+	<td align="center" class="label">
+		10
+	</td>
+	<td align="center" class="label">11</td>
+	<td align="center" class="label">
+		12
+	</td>
+	<td align="center" class="label">13</td>
+	<td align="center" class="label">
+		14
+	</td>
+	<td align="center" class="label">15</td>
+	<td align="center" class="label">
+		16</td>
+	<td align="center" class="label">17</td>
+	<td align="center" class="label">
+		18
+	</td>
+	<td align="center" class="label">19</td>
+	<td align="center" class="label">
+		20</td>
+	<td align="center" class="label">21</td>
+	<td align="center" class="label">
+		22
+	</td>
+	<td align="center" class="label">
+		23
+	</td>
+	<td align="center" class="label">
+		24
+	</td>
+	<td align="center" class="label">
+		25
+	</td>
+	<td align="center" class="label">
+		26
+	</td>
+	<td align="center" class="label">
+		27
+	</td>
+	<td align="center" class="label">
+		28
+	</td>
+	<td align="center" class="label">
+		29
+	</td>
+	<td align="center" class="label">
+		30
+	</td>
+	<td align="center" class="label">
+		31
+	</td>
+	<td align="center" class="label">
+		32
+	</td>
+</tr>
+</thead>
+<tbody>
+<!-- BEGIN DYNAMIC BLOCK: row -->
+<tr>
+	<td align="center">
+		{no}
+	</td>
+	<td align="center">
+		{dtd}
+	</td>
+	<td align="center" nowrap="nowrap" width="100">
+		{ndt}
+	</td>
+	<td>
+		{diag}
+	</td>
+	<!--td align="center">{hr_m_0_6}</td>
+	<td align="center">
+	  &nbsp;{hr_f_0_6}
+	  </td>
+	<td align="center">{hr_m_7_28}</td>
+	<td align="center">&nbsp;{hr_f_7_28} </td>
+	<td align="center">{hr_m_28_1}</td>
+	<td align="center">&nbsp;{hr_f_28_1} </td>
+	<td align="center">&nbsp;{bln_m_1_4} </td>
+	<td align="center">
+	  &nbsp;{bln_f_1_4}
+	  </td>
+	<td align="center">&nbsp;{bln_m_5_14} </td>
+	<td align="center">&nbsp;{bln_f_5_14} </td>
+	<td align="center">&nbsp;{bln_m_15_24} </td>
+	<td align="center">&nbsp;{bln_f_15_24} </td>
+	<td align="center">&nbsp;{bln_m_25_44} </td>
+	<td align="center">&nbsp;{bln_f_25_44} </td>
+	<td align="center">&nbsp;{bln_m_45_65} </td>
+	<td align="center">&nbsp;{bln_f_45_65} </td>
+	<td align="center">&nbsp;{bln_m_65} </td>
+	<td align="center">
+	  &nbsp;{bln_f_65}
+	  </td-->
+	<td align="center">{bln_m_0_7_hr}</td>
+	<td align="center">{bln_f_0_7_hr}</td>
+	<td align="center">{bln_m_8_28_hr}</td>
+	<td align="center">{bln_f_8_28_hr}</td>
+	<td align="center">{bln_m_1_th}</td>
+	<td align="center">{bln_f_1_th}</td>
+	<td align="center">{bln_m_1_4_th}</td>
+	<td align="center">{bln_f_1_4_th}</td>
+	<td align="center">{bln_m_5_9_th}</td>
+	<td align="center">{bln_f_5_9_th}</td>
+	<td align="center">{bln_m_10_14_th}</td>
+	<td align="center">{bln_f_10_14_th}</td>
+	<td align="center">{bln_m_15_19_th}</td>
+	<td align="center">{bln_f_15_19_th}</td>
+	<td align="center">{bln_m_20_44_th}</td>
+	<td align="center">{bln_f_20_44_th}</td>
+	<td align="center">{bln_m_45_54_th}</td>
+	<td align="center">{bln_f_45_54_th}</td>
+	<td align="center">{bln_m_55_59_th}</td>
+	<td align="center">{bln_f_55_59_th}</td>
+	<td align="center">{bln_m_60_69_th}</td>
+	<td align="center">{bln_f_60_69_th}</td>
+	<td align="center">{bln_m_70_th}</td>
+	<td align="center">{bln_f_70_th}</td>
+	<td align="center">
+		&nbsp;{kbl}
+	</td>
+	<td align="center">
+		&nbsp;{kbp}
+	</td>
+	<td align="center">
+		&nbsp;{jkb}
+	</td>
+	<td align="center">
+		&nbsp;{tp}
+	</td>
+</tr>
+<!-- END DYNAMIC BLOCK: row -->
+<tr style="display:{DISP_TOTAL};">
+	<td colspan="4">
+		{JUMLAH}
+	</td>
+	<!--td align="center">{hr_m_0_6}</td>
+	<td align="center">
+	  &nbsp;{hr_f_0_6}
+	  </td>
+	<td align="center">{hr_m_7_28}</td>
+	<td align="center">&nbsp;{hr_f_7_28} </td>
+	<td align="center">{hr_m_28_1}</td>
+	<td align="center">&nbsp;{hr_f_28_1} </td>
+	<td align="center">&nbsp;{bln_m_1_4} </td>
+	<td align="center">
+	  &nbsp;{bln_f_1_4}
+	  </td>
+	<td align="center">&nbsp;{bln_m_5_14} </td>
+	<td align="center">&nbsp;{bln_f_5_14} </td>
+	<td align="center">&nbsp;{bln_m_15_24} </td>
+	<td align="center">&nbsp;{bln_f_15_24} </td>
+	<td align="center">&nbsp;{bln_m_25_44} </td>
+	<td align="center">&nbsp;{bln_f_25_44} </td>
+	<td align="center">&nbsp;{bln_m_45_65} </td>
+	<td align="center">&nbsp;{bln_f_45_65} </td>
+	<td align="center">&nbsp;{bln_m_65} </td>
+	<td align="center">
+	  &nbsp;{bln_f_65}
+	  </td-->
+	<td align="center">{bln_m_0_7_hr}</td>
+	<td align="center">{bln_f_0_7_hr}</td>
+	<td align="center">{bln_m_8_28_hr}</td>
+	<td align="center">{bln_f_8_28_hr}</td>
+	<td align="center">{bln_m_1_th}</td>
+	<td align="center">{bln_f_1_th}</td>
+	<td align="center">{bln_m_1_4_th}</td>
+	<td align="center">{bln_f_1_4_th}</td>
+	<td align="center">{bln_m_5_9_th}</td>
+	<td align="center">{bln_f_5_9_th}</td>
+	<td align="center">{bln_m_10_14_th}</td>
+	<td align="center">{bln_f_10_14_th}</td>
+	<td align="center">{bln_m_15_19_th}</td>
+	<td align="center">{bln_f_15_19_th}</td>
+	<td align="center">{bln_m_20_44_th}</td>
+	<td align="center">{bln_f_20_44_th}</td>
+	<td align="center">{bln_m_45_54_th}</td>
+	<td align="center">{bln_f_45_54_th}</td>
+	<td align="center">{bln_m_55_59_th}</td>
+	<td align="center">{bln_f_55_59_th}</td>
+	<td align="center">{bln_m_60_69_th}</td>
+	<td align="center">{bln_f_60_69_th}</td>
+	<td align="center">{bln_m_70_th}</td>
+	<td align="center">{bln_f_70_th}</td>
+	<td align="center">
+		&nbsp;{kbl}
+	</td>
+	<td align="center">
+		&nbsp;{kbp}
+	</td>
+	<td align="center">
+		&nbsp;{jkb}
+	</td>
+	<td align="center">
+		&nbsp;{tp}
+	</td>
+</tr>
+<tr style="display:{DISP_TOTAL};">
+	<td colspan="4">Jumlah Seluruh Halaman</td>
+	<!--td align="center">{hr_m_0_6_all}</td>
+	<td align="center">
+	  &nbsp;{hr_f_0_6_all}
+	  </td>
+	<td align="center">{hr_m_7_28_all}</td>
+	<td align="center">&nbsp;{hr_f_7_28_all} </td>
+	<td align="center">{hr_m_28_1_all}</td>
+	<td align="center">&nbsp;{hr_f_28_1_all} </td>
+	<td align="center">&nbsp;{bln_m_1_4_all} </td>
+	<td align="center">
+	  &nbsp;{bln_f_1_4_all}
+	  </td>
+	<td align="center">&nbsp;{bln_m_5_14_all} </td>
+	<td align="center">&nbsp;{bln_f_5_14_all} </td>
+	<td align="center">&nbsp;{bln_m_15_24_all} </td>
+	<td align="center">&nbsp;{bln_f_15_24_all} </td>
+	<td align="center">&nbsp;{bln_m_25_44_all} </td>
+	<td align="center">&nbsp;{bln_f_25_44_all} </td>
+	<td align="center">&nbsp;{bln_m_45_65_all} </td>
+	<td align="center">&nbsp;{bln_f_45_65_all} </td>
+	<td align="center">&nbsp;{bln_m_65_all} </td>
+	<td align="center">
+	  &nbsp;{bln_f_65_all}
+	  </td-->
+	<td align="center">{bln_m_0_7_hr_all}</td>
+	<td align="center">{bln_f_0_7_hr_all}</td>
+	<td align="center">{bln_m_8_28_hr_all}</td>
+	<td align="center">{bln_f_8_28_hr_all}</td>
+	<td align="center">{bln_m_1_th_all}</td>
+	<td align="center">{bln_f_1_th_all}</td>
+	<td align="center">{bln_m_1_4_th_all}</td>
+	<td align="center">{bln_f_1_4_th_all}</td>
+	<td align="center">{bln_m_5_9_th_all}</td>
+	<td align="center">{bln_f_5_9_th_all}</td>
+	<td align="center">{bln_m_10_14_th_all}</td>
+	<td align="center">{bln_f_10_14_th_all}</td>
+	<td align="center">{bln_m_15_19_th_all}</td>
+	<td align="center">{bln_f_15_19_th_all}</td>
+	<td align="center">{bln_m_20_44_th_all}</td>
+	<td align="center">{bln_f_20_44_th_all}</td>
+	<td align="center">{bln_m_45_54_th_all}</td>
+	<td align="center">{bln_f_45_54_th_all}</td>
+	<td align="center">{bln_m_55_59_th_all}</td>
+	<td align="center">{bln_f_55_59_th_all}</td>
+	<td align="center">{bln_m_60_69_th_all}</td>
+	<td align="center">{bln_f_60_69_th_all}</td>
+	<td align="center">{bln_m_70_th_all}</td>
+	<td align="center">{bln_f_70_th_all}</td>
+	<td align="center">
+		&nbsp;{kbl_all}
+	</td>
+	<td align="center">
+		&nbsp;{kbp_all}
+	</td>
+	<td align="center">
+		&nbsp;{jkb_all}
+	</td>
+	<td align="center">
+		&nbsp;{tp_all}
+	</td>
+</tr>
+</tbody>
+</table>
+<div class="tableFoot">{PREVNEXT}</div>    
+    
+    </td>
+  </tr>
+</table>
+
+<!-- end rl4rajal.html -->
+

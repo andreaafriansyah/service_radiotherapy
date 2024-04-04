@@ -1,0 +1,64 @@
+<!-- START: bill_ganti_ots_notes.html -->
+
+<div class="popwrap">
+	<form method="POST" name="changes_notes" class="forms">
+		<input type="hidden" name="mod" value="bill_popup" />
+		<input type="hidden" name="cmd" value="change_ots_notes" />
+		<input type="hidden" name="chg_bpid" value="{VBPID}" />
+		<input type="hidden" name="baris_ganti" value="{VBARIS}" />
+		<input type="hidden" name="act_ganti" value="y" />
+
+		<header>{{CHANGES BILLING NOTES}}</header>
+
+		<div class="form-bg padding-10">
+	        <fieldset class="hlf">
+	            <div>
+	                <label>{{Reg. No}}</label>
+	                <span>{VREG_NO}</span>
+	            </div>
+	        </fieldset>
+
+	        <fieldset class="hlf">
+	            <div>
+	                <label>{{Patient}}</label>
+	                <span>{VPATIENT}</span>
+	            </div>
+	        </fieldset>
+
+	        <fieldset class="hlf">
+	            <div>
+	                <label>{{Reg. date}}</label>
+	                <span>{VCHECK_OUT}</span>
+	            </div>
+	        </fieldset>
+
+	        <fieldset class="hlf">
+	            <div>
+	                <label>{{Bill Amount}}</label>
+	                <span>{VBILL_AMOUNT}</span>
+	            </div>
+	        </fieldset>
+
+	        <fieldset>
+	            <div>
+	                <label>{{Bill Notes}}</label>
+	                <textarea name="txt_notes" rows="3" cols="55">{VNOTES}</textarea>
+	            </div>
+	        </fieldset>
+	    </div>
+
+	    <footer>
+	    	<input class="btn btn-primary" type="submit" name="save" value="{{Change Bill Notes}}" onclick="window.opener.edit_notes({VBARIS}, txt_notes.value);" />
+	    </footer>
+
+		<!--
+		<div style="display: {DISPLAY}; border: 1px dashed #fff; padding: 5px; margin: 5px; text-align: left; background: #FAF5FA;">
+		-->
+
+		<!--
+		<input type="button" OnCLick="window.location.replace('?mod=print_invoice_company_bill&cmd=print_invoice_kwitansi&is_excel=1&gaaid={VGAAID}&inv_num={VINV_NUM}&firm_id={VFIRM_ID}&is_inpatient={IS_INPATIENT}');window.print;" value="Print Kwitansi" class="buttons" style="border-width: 3px; border-style: double;" />
+		<input type="button" name="" OnCLick="window.print();" value="Print Invoice" class="buttons" style="border-width: 3px; border-style: double;"  !-->
+	</form>
+</div>
+
+<!-- END bill_ganti_ots_notes.html -->

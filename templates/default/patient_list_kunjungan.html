@@ -1,0 +1,123 @@
+<!-- start patient_list_kunjungan --> 
+<h1>{TITLE}</h1>
+<div style="float: left; width: 75%;">      
+
+<div class="listing">
+<table width="100%">
+<thead>
+<tr align="center">
+	<th width="15%">
+		{No.Kunjungan}
+	</th>
+	<th width="15%">
+		{Tgl.Masuk}
+	</th>
+	<th>
+		{Tgl.Keluar}
+	</th>
+	<th width="21%">
+		{Tipe_Kunjungan}
+	</th>
+	<th width="19%">
+		{Unit_Layanan}
+	</th>
+	<th width="30%">
+		{Dokter}
+	</th>
+	<th width="30%">
+		{Bill_No}
+	</th>
+	<th width="30%" style="display:none">
+		{Amount}
+	</th>
+	<th width="30%" style="display:none">
+		{Status_Bayar}
+	</th>
+	<th width="30%" style="display:none">
+		{Agunan}
+	</th>
+	<th style="display:none">&nbsp;
+		
+	</th>
+	<th>&nbsp;
+		
+	</th>
+	<th style="display:none;">&nbsp;
+		
+	</th>
+	<th style="display:{vknone};">&nbsp;
+		
+	</th>
+	<th>&nbsp;
+		
+	</th>
+</tr>
+</thead>
+<tbody>
+<!-- BEGIN DYNAMIC BLOCK: row -->
+<tr align="center">
+	<td align="center">
+		<a href="?mod=patient_view_admit&pid={PID}&regpid={REGPID}&{SID}" title="{Lihat} Data">{VNOREG}</a>
+	</td>
+	<td align="center">
+		{VTGL}
+	</td>
+	<td align="center">
+		{VDISC_DATE}
+	</td>
+	<td align="left">
+		<a href="?mod=uploaded_file&cmd=list_uploaded_file&pid={PID}&regpid={REGPID}&{QVT}&{SID}" title="upload" onclick="popFullScreen(this.href);return false;">{VTIPE}</a>
+	</td>
+	<td align="left">
+		{VDEPT}
+	</td>
+	<td align="left">
+		{VDOC}
+	</td>
+	<td align="center">
+		{VBILL_NO}
+	</td>
+	<td style="display:none" align="center">
+		{VAMOUNT}
+	</td>
+	<td style="display:none" align="center">
+		{SB}
+	</td>
+	<td align="left" style="display:none">
+		{AGAN}
+	</td>
+	<td align="center" valign="middle" style="display:none">
+		<a href="?mod=patient_history&pid={PID}&regpid={REGPID}&{SID}" title="{Lihat} {data_bill}"><img src="images/data_medis.gif" width="16"></a>
+	</td>
+	<td align="center" valign="middle">
+		<a href="print.php?{VMOD}&pid={PID}&regpid={REGPID}&{SID}" title="SOAP" onclick="popFullScreen(this.href);return false;">
+		<img src="images/icon/patient_report.gif" width="18" height="18" align="absmiddle" style="display:{none}"></a>
+	</td>
+	<td align="center" valign="middle" style="display:none">
+		<a href="?mod=patient_history&pid={PID}&regpid={REGPID}&{SID}" title="{Lihat} {Data_Tindakan_Medis}"></a>
+		<a href="?mod=patient_diagnosa_history&pid={PID}&regpid={REGPID}&{SID}" title="{Lihat} Data"><img src="images/edit_modify.gif" width="17"></a>
+	</td>
+	<td align="center" valign="middle" style="display:{vknone}">
+		<a href="?mod=person_vkpop&pid={PID}&regpid={REGPID}&{SID}" title="{Lihat Data VK}" onclick="popFullScreen(this.href);return false;">
+		<img src="images/icns/detail.gif" width="17"></a>
+	</td>
+	<td align="center" valign="middle" style="display:{bdnone}">
+		{VBACKDATE}
+	</td>
+</tr>
+<!-- END DYNAMIC BLOCK: row -->
+</tbody>
+<tfoot>
+	<tr><td colspan="15">&nbsp;{PREVNEXT}&nbsp;</td></tr>
+</tfoot>
+</table>
+</div>
+</div>      
+
+<div style="float: right; width: 25%;">      
+      {MED_MENU}
+      {TOADMIT}
+      {ADMIT}
+      {OPS_MENU}
+</div>
+<!-- end patient_list_kunjungan -->

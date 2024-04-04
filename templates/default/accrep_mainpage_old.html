@@ -1,0 +1,420 @@
+<!-- BEGIN: main -->
+<!-- start accrep_mainpage -->
+
+<script src="images/calendar2.js" type=text/javascript></script>
+
+<script src="images/calendar2-en.js" type=text/javascript></script>
+<script src="images/calendar2-start.js" type=text/javascript></script>
+<link title=win2k-1 media=all href="images/calendar2-blue.css" type=text/css rel=stylesheet>
+
+<script type="text/javascript">
+
+  var getrep = '{SVR}';
+  var tes = '{'+'SVR' + '}';
+
+function change_reptype(frm)
+{
+    var o1 = MWJ_findObj('ktgl');
+    var o2 = MWJ_findObj('kftgl');
+    var o3 = MWJ_findObj('trsub');
+    var o4 = MWJ_findObj('kfper');
+    var o5 = MWJ_findObj('trp');
+    var o6 = MWJ_findObj('coaid_range');
+    var o7 = MWJ_findObj('kfper2');
+    var o8 = MWJ_findObj('mymonth');
+    var o9 = MWJ_findObj('fromdate');
+    var o10 = MWJ_findObj('trsubexcel');
+    var o11 = MWJ_findObj('reverse');
+    var o12 = MWJ_findObj('cc_type');
+    var o13 = MWJ_findObj('mrange');
+    var o14 = MWJ_findObj('vformat');
+    var o15 = MWJ_findObj('akun_penunjang');
+
+
+
+
+        o1.style.display='none'; 
+        o2.style.display='none'; 
+        o3.style.display='none';
+        o4.style.display='none';
+        o5.style.display='none';
+        o6.style.display='none';
+        o7.style.display='none';
+        o8.style.display='none';
+        o9.style.display='none';
+        o10.style.display='none';
+        o11.style.display='none';
+        o12.style.display='none';
+        o13.style.display='none';
+        o14.style.display='none';
+        o15.style.display='none';
+    
+    if ((frm.reptype.value == 'trial_balance') || (frm.reptype.value == 'income_statement_cc') || (frm.reptype.value == 'income_statement_cc_budget'))
+    {
+        o3.style.display='';
+        o4.style.display='';
+        o7.style.display='';
+        o8.style.display='';
+        
+    }
+    if (frm.reptype.value == 'trial_balance_range')
+    {
+        o3.style.display='';
+        //o4.style.display='';
+        o7.style.display='';
+        o13.style.display='';
+        
+    }
+  else if (frm.reptype.value == 'overview_ledger')
+    {
+        o3.style.display='';
+        o2.style.display='';
+        o6.style.display='';
+    }
+  else if (frm.reptype.value == 'subledger')
+  {
+    o3.style.display='';
+    o6.style.display='';
+    o7.style.display='';
+    o9.style.display='';
+  }
+    else if ((frm.reptype.value == 'balance_sheet') || (frm.reptype.value == 'balance_sheet_m'))
+    {
+        o3.style.display='';
+        o4.style.display='';
+        o10.style.display='';
+    o7.style.display='';
+    if (frm.reptype.value == 'balance_sheet_m')
+    {
+        o8.style.display='';
+    }
+    o14.style.display='';
+    }
+    else if ((frm.reptype.value == 'income_statement_by_cost_center') || (frm.reptype.value == 'income_statement_by_penunjang_medis'))
+  {
+        o3.style.display='';
+        o4.style.display='';
+        o8.style.display='';
+        o12.style.display='';
+        o15.style.display='';
+  }
+    else if ((frm.reptype.value == 'income_statement') || (frm.reptype.value == 'income_statement_m')  || (frm.reptype.value == 'income_statement_budget') || (frm.reptype.value == 'ratio_analysis_m') || (frm.reptype.value == 'income_statement_by_dept'))
+    {
+        o3.style.display='';
+        o4.style.display='';
+        o8.style.display='';
+    }
+    else if ((frm.reptype.value == 'cash_flow')||(frm.reptype.value == 'cash_flow_new')|| (frm.reptype.value == 'trial_balance_csv_daily'))
+    {
+        o3.style.display='';
+        o2.style.display='';
+        //o11.style.display='';
+    }
+}
+
+function doreport(frm)
+{
+   if (frm.is_excel==1)document.write("?mod=accounting_report_print&cmd=show_report&reptype="+frm.reptype.value+'&is_excel='+frm.is_excel.value+'&ryear='+frm.ryear.value+'&rmonth='+frm.rmonth.value+'&gpid='+frm.gpid.value+'&coaid='+frm.coaid.value+'&coaid2='+frm.coaid2.value+'&tbtype='+frm.tbtype.value+'&startdate='+frm.startdate.value+'&enddate='+frm.enddate.value+'&{SID}'+'&cctype='+frm.cctype.value+'&show_coa='+frm.show_coa.value+'&eyear='+frm.eyear.value+'&emonth1='+frm.emonth1.value+'&emonth2='+frm.emonth2.value+'&is_penunjang='+frm.is_penunjang.value,frm.reptype.value);
+    else popFullScreen("print.php?mod=accounting_report_print&cmd=show_report&reptype="+frm.reptype.value+'&is_excel='+frm.is_excel.value+'&ryear='+frm.ryear.value+'&rmonth='+frm.rmonth.value+'&gpid='+frm.gpid.value+'&coaid='+frm.coaid.value+'&coaid2='+frm.coaid2.value+'&tbtype='+frm.tbtype.value+'&startdate='+frm.startdate.value+'&enddate='+frm.enddate.value+'&{SID}'+'&cctype='+frm.cctype.value+'&show_coa='+frm.show_coa.value+'&eyear='+frm.eyear.value+'&emonth1='+frm.emonth1.value+'&emonth2='+frm.emonth2.value+'&is_penunjang='+frm.is_penunjang.value,frm.reptype.value);
+}
+
+</script>
+<h1>Accounting Reports</h1>
+<form name="frm" id="frm" action="" method="GET" style="width: 700px;">
+    <input type=hidden name=mod value=accounting_report>
+    <input type=hidden name=cmd value=list_manual_journal>
+    <input type=hidden name="{SESSNAME}" value="{RSID}">
+    <input type=hidden name=is_excel value=0>
+    <table width="100%">
+    <tr>
+        <th colspan='4'>
+            Parameter
+        </th>
+    </tr>
+    <tr>
+        <td width="20%" class="label">
+            Report Name: &nbsp;&nbsp;
+        </td>
+        <td colspan='3'>
+            <select name="reptype" onchange="change_reptype(frm);">
+                <option value=''></option>
+                <option value='overview_ledger' style="display:none"> Overview Ledger</option>
+                    <option value='trial_balance' style="display:{DISTR}"> Trial Balance</option>
+                    <option value='trial_balance_range' style="display:{DISTR}"> Trial Balance - Month Ranges</option>
+                    <option value='trial_balance_csv_daily' style="display:{DISTR}"> Trial Balance - Daily</option>
+
+                <option value='income_statement' style="display:{DISIN}"> Income Statement</option>
+                <option value='income_statement_by_cost_center' style="display:{DISIN}"> Income Statement By Profit / Cost Center</option>
+                <option value='income_statement_by_penunjang_medis' style="display:{DISIN}"> Income Statement By Medical Support</option>
+<!--                
+                <option value='income_statement_by_dept'> Income Statement By Cost Category</option>
+-->                
+                <option value='income_statement_budget' style="display:{DISIN}"> Income Statement Real vs. COA Budget</option>
+                <option value='income_statement_cc_budget' style="display:{DISIN}"> Income Statement By Cost Center vs. Budget</option>
+
+<!-- BEGIN DYNAMIC BLOCK: admin -->
+
+                <option value='cash_flow' style="display:{DISCA}"> Cash Flow Direct</option>
+
+<!-- END DYNAMIC BLOCK: admin -->
+
+                <option value='cash_flow_new' style="display:{DISCA}"> Cash Flow Indirect </option>
+
+                <option value='balance_sheet' style="display:none"> Balance Sheet - Yearly</option>
+                <option value='balance_sheet_m'  style="display:none"> Balance Sheet - Monthly</option>
+                <option value='ratio_analysis_m'  style="display:none"> Ratio Analysis</option>
+                <option value='subledger'  style="display:none">Other Subledger</option>
+            </select>
+        </td>
+    </tr>
+    <tr id="kfper" style="display: none">
+        <td width="20%" class="label">
+            Option &nbsp;&nbsp;
+        </td>
+        <td nowrap>
+            Year &nbsp;:&nbsp;
+            <select name="ryear">
+                 {SRYEAR}
+            </select>
+            <div id="mymonth" style="display: none">
+                 &nbsp;&nbsp;&nbsp;Month &nbsp;:&nbsp;
+                <select class='textbox' name="rmonth">
+                     {SRMONTH}
+                </select>
+            </div>
+        </td>
+        <td>
+            &nbsp;&nbsp;&nbsp;&nbsp;
+        </td>
+        <td>&nbsp;
+            
+        </td>
+    </tr>
+    <tr id="mrange" style="display: none">
+        <td width="20%" class="label">
+            Option &nbsp;&nbsp;
+        </td>
+        <td nowrap>
+            Year &nbsp;:&nbsp;
+            <select name="eyear">
+                 {SRYEAR}
+            </select>
+                 &nbsp;&nbsp;&nbsp;Start Month &nbsp;:&nbsp;
+                <select class='textbox' name="emonth1">
+                     {SRMONTH}
+                </select>
+                 &nbsp;&nbsp;&nbsp;End Month &nbsp;:&nbsp;
+                <select class='textbox' name="emonth2">
+                     {SEMONTH}
+                </select>
+
+
+        </td>
+        <td>
+            &nbsp;&nbsp;&nbsp;&nbsp;
+        </td>
+        <td>&nbsp;
+            
+        </td>
+    </tr>
+
+    <tr id="kfper2" style="display: none">
+        <td width="20%" class="label">
+            Report Type &nbsp;&nbsp;
+        </td>
+        <td>
+            <select name="tbtype">
+                <option value="">Detail</option>
+                <option value="group">Group</option>
+            </select>
+        </td>
+        <td>
+            &nbsp;&nbsp;&nbsp;&nbsp;
+        </td>
+        <td>&nbsp;
+            
+        </td>
+    </tr>
+    <tr id="vformat" style="display: none">
+        <td width="20%" class="label">
+            Report Formatting &nbsp;&nbsp;
+        </td>
+        <td>
+        Show COA code : &nbsp;
+            <select name="show_coa">
+                <option value="">yes</option>
+                <option value="no">no</option>
+            </select>
+        </td>
+        <td>
+            &nbsp;&nbsp;&nbsp;&nbsp;
+        </td>
+        <td>&nbsp;
+            
+        </td>
+    </tr>
+
+    <tr id="cc_type" style="display: none">
+        <td width="20%" class="label">
+            Cost Center Type &nbsp;&nbsp;
+        </td>
+        <td>
+            <select name="cctype">
+                <option value="">All</option>
+                <option value="1">Profit Center</option>
+                <option value="2">Cost Center</option>
+            </select>
+        </td>
+        <td>
+            &nbsp;&nbsp;&nbsp;&nbsp;
+        </td>
+        <td>&nbsp;
+            
+        </td>
+    </tr>
+    <tr id="akun_penunjang" style="display: none">
+        <td width="20%" class="label">
+            Akun &nbsp;&nbsp;
+        </td>
+        <td>
+            <select name="is_penunjang" id="is_penunjang">
+                <option value="1">All</option>
+                <option value="0">Tanpa Unit Penunjang</option>
+            </select>
+        </td>
+        <td>
+            &nbsp;&nbsp;&nbsp;&nbsp;
+        </td>
+        <td>&nbsp;
+            
+        </td>
+    </tr>
+    <tr id="reverse" style="display: none">
+        <td width="20%" class="label">
+            Report Type &nbsp;&nbsp;
+        </td>
+        <td>
+            <select name="tbreverse">
+                <option value="">Exclude Reverse</option>
+                <option value="include">Include Reverse</option>
+            </select>
+        </td>
+        <td>
+            &nbsp;&nbsp;&nbsp;&nbsp;
+        </td>
+        <td>&nbsp;
+            
+        </td>
+    </tr>
+    <tr id="coaid_range" style="display: none">
+        <td width="20%" class="label">
+            From C.O.A &nbsp;:&nbsp;<br />
+            To C.O.A &nbsp;:&nbsp;
+        </td>
+        <td>
+             {START_COA} <br />
+             {END_COA}
+        </td>
+        <td>&nbsp;
+            
+        </td>
+        <td>&nbsp;
+            
+        </td>
+    </tr>
+    <tr id="trp" style="display: none">
+        <td width="20%" class="label">
+            Acccounting Period&nbsp;:&nbsp;
+        </td>
+        <td>
+             {SPERIOD}
+        </td>
+        <td>
+            &nbsp;&nbsp;&nbsp;
+        </td>
+        <td>&nbsp;
+            
+        </td>
+    </tr>
+    <tr id="ktgl" style="display: none;">
+        <td>
+        </td>
+        <td>
+            <font size='1'>YYYY-MM-DD</font>
+        </td>
+        <td>
+        </td>
+        <td>
+            <font size='1'>YYYY-MM-DD</font>
+        </td>
+    </tr>
+    <tr id="kftgl" style="display: none">
+        <td width="20%" class="label">
+            Date From &nbsp;:&nbsp;
+        </td>
+        <td>
+            <input type='text' class='textbox' name="startdate" value="{VSTGL}" size='11' maxlength='10'>
+            <img src="images/date_picker.gif" width="16" align="top" onclick="return showCalendar('startdate', 'dd-mm-y')">
+            &nbsp;&nbsp;&nbsp;Until &nbsp;:&nbsp; <input type='text' class='textbox' name="enddate" value="{VETGL}" size='11' maxlength='10'>
+            <img src="images/date_picker.gif" width="16" align="top" onclick="return showCalendar('enddate', 'dd-mm-y')">
+        </td>
+        <td>&nbsp;
+            
+        </td>
+        <td>&nbsp;
+            
+        </td>
+    </tr>
+    <tr id="fromdate" style="display: none">
+        <td width="20%" class="label">
+            Date &nbsp;:&nbsp;
+        </td>
+        <td>
+            <input type='text' class='textbox' name="mydate" value="{VSTGL}" size='11' maxlength='10'>
+            <img src="images/date_picker.gif" width="16" align="top" onclick="return showCalendar('mydate', 'dd-mm-y')">
+        </td>
+        <td>&nbsp;
+            
+        </td>
+        <td>&nbsp;
+            
+        </td>
+    </tr>
+    <tr id="trsub" style="display: none;">
+        <td colspan='4' align='center'>
+            <input type="button" value=" show " onclick="frm.is_excel.value=0;doreport(frm);" />
+        </td>
+    </tr>
+    <tr id="trsubexcel" style="display: none;">
+        <td colspan='4' align='center'>
+            <input type="button" value=" save to excel " onclick="frm.is_excel.value=1;doreport(frm);">
+        </td>
+    </tr>
+    </table>
+</form>
+
+<div id="show_census" style="display:none">
+<h1>Accounting Census Reports</h1>
+<ul class="accordion">
+    <li style="display:{DISPLAY}"><a href="?mod=accounting_report_noheader&cmd=report_billing_sensus" onClick="popFullScreen(this.href);return false;" class="std">Billing Sensus Breakdown By Bill Header</a></li>
+    <li style="display:{DISPLAY}"><a href="?mod=accounting_report_noheader&cmd=report_pregnacy2" onClick="popFullScreen(this.href);return false;" class="std">Pregnancy Billing Sensus (In Finance Style)</a></li>
+    <li style="display:{DISPLAY}"><a href="?mod=accounting_report_noheader&cmd=report_inpatient_sensus" onClick="popFullScreen(this.href);return false;" class="std">Inpatient Sensus Report</a></li>
+</ul>
+</div>
+
+<script language="javascript">
+  if (getrep != tes)
+  {
+    document.frm.reptype.value = getrep;
+    change_reptype(document.frm);    
+  }
+  else
+  {
+    MWJ_findObj('show_census').style.display="";
+  }
+
+</script>
+
+
+<!-- end accrep_mainpage -->
+<!-- END: main -->

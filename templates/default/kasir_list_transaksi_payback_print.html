@@ -1,0 +1,38 @@
+<!-- start kasir_list_transaksi_payback_print -->
+<link href="images/print.css" rel="stylesheet" type="text/css">
+<table width="800"   >
+  <tr> 
+    <td align="center"> <u>DAFTAR PENGEMBALIAN UANG MUKA PASIEN</u><br>
+      {TGL1} - {TGL2} </td>
+  </tr>
+  <tr>
+    <td>{V_COMP_CITY}, {V_NOW}</td>
+  </tr>
+  <tr> 
+    <td><hr></td>
+  </tr>
+  <tr> 
+    <td><TABLE width="800"    bgcolor="#000000" >
+        <TR bgcolor="#C0C0C0"> 
+          <TH width="150" >Tanggal</TH>
+          <TH width="100">No. Rekam Medis</TH>
+          <TH width="400">Nama Pasien</TH>
+          <TH>Jumlah</TH>
+        </TR>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <TR bgcolor="{V_BGCOLOR}"> 
+          <TD  align="center">{VTGL}</TD>
+          <TD align="center">{VPID}</TD>
+          <TD align="left">{VPASIEN}</TD>
+          <TD align="right">{V_AMT}</TD>
+        </TR>
+        <!-- END DYNAMIC BLOCK: row -->
+        <TR > 
+          <TD  colspan="3" align="right" >TOTAL</TD>
+          <td align="right" >{VTOTAL}</td>
+        </TR>
+      </TABLE></td>
+  </tr>
+</table>
+<input name="doClose" type="button" id="doClose" value="Tutup"  onClick="javascript: window.close();">
+<!-- end kasir_list_transaksi_payback_print -->

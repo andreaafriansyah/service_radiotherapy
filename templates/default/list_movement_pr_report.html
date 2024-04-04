@@ -1,0 +1,102 @@
+<!-- start list_movement_pr_report -->
+<script language="JavaScript">
+$(document).ready(function(){
+    $(".search-toggle a").click(function(){
+        $("#legend").slideToggle();
+    });
+});	
+function checkdo(do_it)	{		
+    document.frmmain.action=do_it;
+    document.frmmain.submit;
+}
+ 
+function getCheckedValue(radioObj) {
+	if(!radioObj)
+		return "";
+	var radioLength = radioObj.length;
+	if(radioLength == undefined)
+	if(radioObj.checked)
+		return radioObj.value;
+	else
+		return "";
+	for(var i = 0; i < radioLength; i++) {
+		if(radioObj[i].checked) {
+			return radioObj[i].value;
+		}
+	}
+	return "";
+}
+</script>
+<div class="general-container">
+
+	<form name="frmMain" method="get" class="forms">
+		<input type="hidden" name="mod" value="movement_pr_report" />
+		<input type="hidden" name="xls" value="" />  
+		<header>
+			<div class="search-toggle">
+				<a href="#" class="fas fa-question-circle"></a>
+			</div>
+			{JUDUL_APPROVAL_REPORT}
+		</header>
+		<div class="padding-10 form-bg">
+			<fieldset class="fth">
+				<div>
+					<label class="float-fix">Periode Pembuatan PP</label>
+					<input class="float" style="width: 30%;" type='text' name="tgl1" id="tgl1" size="12" maxlength="10" value="{tgl1}" />
+					<span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span> 
+					<span class="float" style="margin: 5px 8px;"> S/D </span>
+					<input class="float" style="width: 30%;" type='text' name="tgl2" id="tgl2" size="12" maxlength="10" value="{tgl2}" />
+					<span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl2', 'dd-mm-y')"></span> 
+				</div>
+			</fieldset>
+			<fieldset class="fth">
+				<div>
+					<label>Ruangan</label>
+					{CB_RUANGAN}
+				</div>
+			</fieldset>
+			<fieldset class="fth">
+				<div>
+					<label>NO PP</label>
+					<input type='text' name='nomorPR' id="nomorPR" size="43" value="{VNOMORPR}" />
+				</div>
+			</fieldset>
+			<fieldset class="fth">
+				<div>
+					<label>Nama Item</label>
+					<input type='text' name='keySearch' id="keySearch" size="43" value="{VNAMA}" />
+				</div>
+			</fieldset>
+		</div>
+		<footer>
+			<div class="left">
+				<input class="btn btn-default" type='button' value=" Ekspor Ke Excel " onclick="frmMain.xls.value='yes';frmMain.submit();" />
+			</div>
+			<input class="btn btn-primary" type='submit' value=" View " name="btnView" onclick="frmMain.xls.value='';"/>
+		</footer>
+	</form> 
+	
+
+	<div id="tblResult">{VLIST_REPORT}</div>
+
+
+</div>
+
+<div id="legend">
+	<div class="legend-container">
+		<table width="100%" class="typ2">
+			<tr>
+				<td colspan="5"><strong>Legenda</strong></td>
+			</tr>
+		      <tr>
+		        <td width="20%"><img src="images/not_processed.gif" width="16" align="absmiddle" /> Unprocessed</td>
+		        <td width="20%"><img src="images/icon/processed.gif" width="16" align="absmiddle" /> Processed</td>
+		        <td width="20%"><img src="images/icon/approved.gif" width="16" align="absmiddle" /> Approved</td>
+		        <td width="20%"><img src="images/icon/pending.gif" width="16" align="absmiddle" /> Pending</td>
+		        <td width="20%"><img src="images/icon/rejected.gif" width="16" align="absmiddle" /> Rejected</td>
+		      </tr>
+		</table>
+	</div>
+</div>
+
+<!-- end list_movement_pr_report -->  

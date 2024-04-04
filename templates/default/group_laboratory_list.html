@@ -1,0 +1,57 @@
+<!-- start group_lab_list --> 
+<div class="general-container">
+
+    <form class="forms" action="" class="forms" method="GET">
+        <input type="hidden" value="laboratory_group_deases" name="mod" />
+        <header>{TITLE}</header>
+        <div class="padding-10 form-bg">
+            <fieldset class="hlf">
+                <div>
+                    <label>Departemen</label>
+                    {CBDEP} 
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label>Is Display</label>
+                    {CBDISP}
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <input class="btn btn-default" type="button" value="Tambah Grup" onclick="window.location.replace('?mod=laboratory_group_add&mode=add&{MYSID}')" />
+            <input class="btn btn-primary" type="submit" value="Cari" />
+        </footer>
+    </form>
+
+    <table width="100%" class="typ1 strp">
+      <thead>
+      <tr align="center"> 
+        <th width="5%" >NO</th>
+        <th>GROUP NAME</th>
+        <th width="20%">DEPARTMENT</th>
+        <th width="25%" >ITEM</th>
+        <th width="15%" >NOTE</th>
+        <th width="15%">{Fungsi}</th>
+      </tr>
+      </thead>
+      <!-- BEGIN DYNAMIC BLOCK: row -->
+      <tr align="center"> 
+        <td align="center">{VID}</td>
+        <td align="left" >{VGROUPNAME}</td>
+        <td align="left" >{VDEPT}</td>
+        <td align="left">{VITEM}</td>
+        <td align="center">{VNOTE}</td>
+        <td>
+    	 <a href="?mod=laboratory_group_add&mode=edit&lgdid={lgdid}&{sid}" onClick="window.location.replace(this.href,'editgroup','600','600','yes');return false;">Ubah</a> - 
+    	 <a href="?mod=laboratory_group_add&mode=display&param={PARAM}&lgdid={lgdid}&{sid}" onClick="window.location.replace(this.href,'display','600','600','yes');return false;">{SHOW}</a> - 
+    	 <a href="?mod=laboratory_group_add&mode=delete&lgdid={lgdid}&{sid}" onClick="window.location.replace(this.href,'Delete','600','600','yes');return false;">Delete</a></td>
+      </tr>
+      <!-- END DYNAMIC BLOCK: row -->
+      <tfoot>
+      <td colspan="6" align="center" valign="middle" class="paging">&nbsp;{PREVNEXT}&nbsp;</td>
+      </tfoot>
+    </table>
+
+</div>
+<!-- end group_lab_list -->

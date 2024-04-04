@@ -1,0 +1,91 @@
+<!-- start report_outstand_bill_new.html -->
+
+ <table width="100%"  align="center"   >
+    <tr> 
+      <td colspan=12 align="center">{RS NAME}</td>
+    </tr>  
+    <tr> 
+      <td colspan=12 align="center">{RS ADDRESS}, {RS CITY}</td>
+    </tr> 
+    <tr> 
+      <td colspan=12 align="center">{RS PHONE}</td>
+    </tr>
+    
+    <tr> 
+      <td colspan=12 align="center">UNINVOICED BILL {TIPE} REPORT</td>
+    </tr>
+        
+    
+    <tr>
+    	<td></td>
+    	<td></td>
+    	<td></td>
+    	<td></td>
+    	<td></td>
+    	<td></td>
+    	<td></td>
+    	<td></td>
+    </tr>	
+</table>
+<br>
+
+<div >
+<table width="100%"    id="table">
+				<tr>
+      		<td width="5%"  rowspan="2">NO</td>
+      		<td width="5%"  rowspan="2">MRN</td>
+      		<td width="20%" align="center"  rowspan="2">PATIENT NAME</td>
+      		<td width="5%"  rowspan="2">BILL</td>
+      		<td width="5%"  rowspan="2">REGNO</td>
+      		<td width="5%"  rowspan="2">REG.DATE</td>
+      		<td width="5%"  rowspan="2">CHECKOUT</td>
+       		<td width="7%" align="center"  rowspan="2">BILL AMOUNT</td>
+      		<td colspan="2"width="10%" align="center"  rowspan="2">REMARKS</td>
+      		<td colspan="3"width="22%" align="center"  >AGING</td>
+      	</tr>
+      	
+      	<tr>
+					<td align="center" valign="middle" >0-30</td>
+					<td align="center" valign="middle" >30-60</td>
+					<td align="center" valign="middle" >&gt=60</td>
+				</tr>
+	
+	<!-- BEGIN DYNAMIC BLOCK: grp -->
+     	<tr>
+     		<td colspan="12" >{FIRM} </td>     		
+     		
+     	</tr>
+     
+     	<!-- BEGIN DYNAMIC BLOCK: row -->
+    	<tr >
+      		<td align="left">{VNO}</td>
+      		<td align="left">{VMRN}</td>
+      		<td>{VPATIENT}</td>
+      		<td align="left">{VBILLNO}</td>
+      		<td align="left">{VREGNO}</td>
+      		<td align="center">{VREG_DATE}</td>
+      		<td align="center">{VCHECKOUT}</td>
+      		<td align="right">{VBILL}</td>
+      		<td colspan="2" align="left">{TXT_NOTES} </td>
+      		<td align="right">{VAG1} </td>
+      		<td align="right">{VAG2} </td>
+      		<td align="right">{VAG3} </td>
+      	  
+      		
+      	</tr>
+    	<!-- END DYNAMIC BLOCK: row -->
+    	
+    		<tr >
+      		<td align="right" colspan="7">Sub Total</td>
+      		<td height="25" align="right" valign="middle" nowrap>{jml_bill}</td>
+      		<td colspan="2" height="25" align="right" valign="middle" nowrap></td>
+      		<td height="25" align="right" valign="middle" nowrap>{jml_up1}</td>
+					<td height="25" align="right" valign="middle" nowrap>{jml_up2}</td>
+					<td height="25" align="right" valign="middle" nowrap>{jml_up3}</td>
+					
+      	</tr>
+    	<!-- END DYNAMIC BLOCK: grp --> 
+ 
+</table>
+
+<!-- end report_outstand_bill_new.html -->

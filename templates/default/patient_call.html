@@ -1,0 +1,40 @@
+<!-- START: patient_call.html -->
+
+<div align="popwrap">
+	<form name="frm_main" method="POST" action="?mod=patient_act&{SID}" class="forms">
+		<input type="hidden" name="PID_LOGIN" value="{VPID_LOGIN}" />
+		<input type="hidden" name="PEID" value="{VPEID}" />
+
+		<header>{KONFIRMASI_PASIEN}</header>
+		<div class="messages info" style="display: ;">
+			- Halaman ini dipergunakan untuk mengkonfirmasi status reservasi/appointment Pasien
+			<br>
+			- Konfirmasi dapat dilakukan via Telpon/Whatsapp atau media lain yg tersedia di FasKes
+			<br>
+			- Proses ini merupakan tahapan opsional (anda dapat mengabaikan proses ini) apabila kebijakan di FasKes anda tidak membutuhkan proses konfirmasi ulang terkait status reservasi/appointment kepada Pasien
+		</div>
+
+		<div class="form-bg padding-10">
+            <fieldset class="hlf">
+                <div>
+                    <label>{LOGIN_SEBAGAI}</label>
+                    <span>{VLOGIN}</span>
+                </div>
+            </fieldset>
+
+            <fieldset class="hlf">
+                <div>
+                    <label>{NAMA_PENELPON}</label>
+                    <input type="text" name="kategori" maxlength="100" />
+                </div>
+            </fieldset>
+        </div>
+
+		<footer>
+		    <input class="btn btn-primary" type="submit" name="submit" value="{Simpan}" />
+			<input class="btn btn-default" type="button" name="button" value="{Batal}" onclick="window.close();" />
+		</footer>
+	</form>
+</div>
+
+<!-- END: patient_call.html -->

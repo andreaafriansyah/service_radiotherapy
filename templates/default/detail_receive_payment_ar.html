@@ -1,0 +1,32 @@
+<!-- START: detail_receive_payment_ar.html -->
+
+<div class="header">{TITLE}</div>
+
+<table width="100%" class="typ1 strp">
+    <thead>
+        <tr>
+            <th>No.</th>
+            <th>{No. Bill}</th>
+            <th>{Tanggal}</th>
+            <th>{Nama Pasien}</th>
+            <th>{Jumlah Tagihan}</th>
+            <th><!--{Jumlah Payment}-->{{Jumlah Payment AR}}</th>
+        </tr>
+    </thead>
+    <tbody>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        {VPASIEN}
+        {VDISC_PAY}
+        {VDISC_AR}
+        <!-- END DYNAMIC BLOCK: row -->
+    </tbody>
+    <tfoot>
+        <tr>
+            <td colspan="4" align="center"><b>{{T O T A L}}</b></td>
+            <td align="right"><b>{VtotJmlTagihan}</b></td>
+            <td align="right"><!--b>{VtotJmlPayment}</b--></td>
+        </tr>
+    </tfoot>
+</table>
+
+<!-- END detail_receive_payment_ar.html -->

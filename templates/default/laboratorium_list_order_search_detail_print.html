@@ -1,0 +1,46 @@
+<!-- start form_auth --> 
+<script language="JavaScript">
+function go_enter(frm)
+{
+	//window.alert('test...aaaaaa');
+	//frm.submit();
+}
+</script>
+<body onLoad="frm.pass.focus();">
+<form name="frm" id="frm" action="?mod=laboratorium_list_order_search_detail_print&locid={LOCID}&{SID}" method="post" enctype="multipart/form-data">
+	<table width="100%"    bgcolor="#FFCC66">
+		<tr>
+			<td align="center" bgcolor="#FFFFCC"><font color="#FF0000">{ALERTMSG}</td>
+		</tr>
+	</table>
+<!--	<p>{ERRMSG}</p>		-->
+	<!-- BEGIN DYNAMIC BLOCK: out -->
+  <table width="100%">
+    <thead> 
+      <th colspan="2" align="center" >{TITLE}</th>
+    </thead>
+    <tr> 
+      <td>{PASSWORD}</td>
+<!--      <td><input type="password"  name="pass" onKeyPress="if(event.keyCode == 13){go_enter(this.form);}"></td>
+-->		  <td><input type="password"  name="pass" id="pass" onKeyPress="if(event.keyCode == 13){go_enter(this.form);}"></td>
+		  <input type="hidden" name="print" id="print" value="yes">
+		  <td><input type="hidden" name="user" id="user" value="{user}">
+    </tr>
+	<tr>
+		<td>{KET}</td>
+		<td>
+			<textarea cols="30" rows="4" name="print_again"></textarea>
+		</td>
+	</tr>
+    <tr> 
+      <td colspan="2" align="center">
+        <input name="doAuth" type="submit"  id="doAuth" value="{LOGIN}">&nbsp;
+		<input type="button"  name="doclose" value="{CLOSE}" onClick="window.close();return false;">
+        <br><br>
+	  </td>
+    </tr>
+  </table>
+  <!-- END DYNAMIC BLOCK: out -->
+</form>
+</body>
+<!-- end form_auth -->

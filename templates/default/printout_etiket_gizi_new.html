@@ -1,0 +1,143 @@
+<!-- START: printout_etiket_gizi_new.html -->
+
+<!--style type="text/css">
+
+	.print_function { margin: 0; }
+
+	.main_etiket { width: 10.5cm; margin: 5px; font-family: Arial, Helvetica, sans-serif; }
+	.etiket_gizi { height: 5cm; border: 1px solid #000; padding: 10px; page-break-after: always; margin-bottom: 10px; }
+
+	.rsname, .unitname 	{ display: block; font-size: 12px; font-weight: bold; letter-spacing: 5px; text-align: center; padding: 5px; }
+	.unitname 	{ display: block; font-size: 20px; padding-bottom: 10px; border-bottom: 3px double #000; margin-bottom: 10px; }
+
+	.infos 		{ font-size: 10px; line-height: 1.2em;  }
+	.gizi_lahir { float: right; }
+
+	.nocm 		{ font-size: 12px; padding: 5px 0; }
+	.spancm 	{ display: inline-block; width: 80px; }
+
+	.name 		{ font-size: 12px; padding: 5px 0; }
+	.name span  { display: inline-block; width: 80px; }
+
+	.ruang		{ font-size: 12px; padding: 5px 0; }
+	.ruang span { display: inline-block; width: 80px; }
+
+	.gizi_diet	{ text-align: center; font-size: 14px; font-weight: bold; padding: 5px; line-height: 1.2em; }
+
+</style-->
+<style type="text/css">
+
+	.print_function { margin: 0; }
+
+	.main_etiket { width: 10.5cm; margin: 3px; font-family: Arial, Helvetica, sans-serif; }
+	.etiket_gizi { height: 5.5cm; border: 1px solid #000; padding: 5px;padding-top: 0px; page-break-after: always; margin-bottom: 10px; }
+
+	.rsname, .unitname 	{ display: block; font-size: 12px; font-family: times new roman; font-weight: bold; letter-spacing: 1px; text-align: center; padding: 3px; line-height: 1.6; }
+	.unitname 	{ display: block; font-size: 12px; padding-bottom: 5px; border-bottom: 2px solid #000; margin-bottom: 0px; }
+
+	.infos 		{ font-size: 10px; line-height: 1.2em;  }
+	.gizi_lahir { float: right; }
+
+	.nocm 		{ font-size: 16px; padding: 5px 0; }
+	.spancm 	{ display: inline-block; width: 80px; }
+
+	.name 		{ font-size: 16px; padding: 5px 0; }
+	.name span  { display: inline-block; width: 80px; }
+
+	.ruang		{ font-size: 16px; padding: 5px 0; }
+	.ruang span { display: inline-block; width: 80px; }
+
+	.keterangan		{ font-size: 16px; padding: 5px 0; }
+	.keterangan span { display: inline-block; width: 10cm; }
+
+	.gizi_diet	{ text-align: center; font-size: 15px; font-weight: bold; padding: 5px; line-height: 1.2em; }
+	.gizi_diet	{ text-align: center; font-size: 15px; font-weight: bold; padding: 5px; line-height: 1.2em; }
+
+	table.tbl_info_gizi td {
+		font-size:13px;
+		padding : 2px 1px;
+		vertical-align:top;
+	}
+	table.tbl_info_gizi td.isi {
+		text-indent:-8px;
+	}
+</style>
+
+<style media="print">
+	@page 			{ margin: .5cm; }
+	body 			{ padding: 0; margin: 0; }
+	.main_etiket 	{ width: 10.5cm; height: 5cm; }
+	.etiket_gizi	{ margin-bottom: 0; }
+</style>
+
+<script type="text/javascript">
+	function reload_page () {
+		var jml_etiket = document.getElementById('jml_etiket').value;
+		window.location.replace('print.php?mod=konsul_gizi_noheader&cmd=printout_etiket_gizi&regpid={REGPID}&jml_etiket='+jml_etiket+'&{SID}');
+	}
+</script>
+
+<div class="print_function">
+	<form id="frm" name="frm" action="?mod=konsul_gizi_noheader&cmd=printout_etiket_gizi&regpid={REGPID}&regpasien={REGPASIEN}&{SID}" method="POST">
+		<input type="hidden" id="print" name="print" value="yes" />
+		<input type="submit" value="Print" />
+		<input type="button" value="Close" onClick="window.close();" />
+		&nbsp;&nbsp;&nbsp;
+		<span style="{DISP_JML}">Jumlah Etiket Pasien : </span>
+		<input type="text" value="{JML_ETIKET}" name="jml_etiket" id="jml_etiket" size="1px" style="text-align:right;{DISP_JML}" />
+	    <input type="button" value ="Reload"  onClick="reload_page();" style="{DISP_JML}" />
+	</form>
+</div>
+
+<div class="main_etiket">
+	<!-- BEGIN DYNAMIC BLOCK: row -->
+	<div class="etiket_gizi">
+		<!--span class="rsname"><img src='images/logo_roemani.png' width='50' style="float:left;">{RS_NAME}</span-->
+		<span class="rsname" style="text-transform:uppercase;">
+			<img src='{RS_LOGO}' width='50' style="float:left;">
+			{RS_NAME}
+		</span>
+		<span class="unitname">INSTALASI GIZI</span>
+		<div class="infos">
+			<table width="100%" class="tbl_info_gizi">
+				<tr>
+					<td width="23%">NO. RM</td>
+					<td class="isi">: <b>{PID}</b></td>
+					<td align="right">Tgl Lahir</td>
+					<td class="isi" align="right" width="35%">: {TGL_LAHIR}</td>
+				</tr>
+				<tr>
+					<td>Pasien</td>
+					<td colspan="3" class="isi">: {NAMA}</td>
+				</tr>
+				<tr>
+					<td>Ruang</td>
+					<td colspan="3" class="isi">: {RUANG}</td>
+				</tr>
+				<tr>
+					<td>Diet</td>
+					<td colspan="3" class="isi">: {DIET}</td>
+				</tr>
+				<tr>
+					<td>Keterangan</td>
+					<td colspan="3" class="isi">: {VKETERANGAN}</td>
+				</tr>
+			</table>
+			<!--
+			<div class="nocm"><span class="spancm">NO. RM </span>: <c style="font-size:16px;font-weight:bold;">{PID}</c> <span class="gizi_lahir">Tgl Lahir <span>: {TGL_LAHIR}</span></span></div>
+			<div class="name"><span>Pasien </span>: {NAMA}</div>
+			<div class="ruang"><span>Ruang </span>: {RUANG}</div>
+			<div class="ruang"><span>Diet</span>: {DIET}</div>
+			<div class="ruang"><span>Keterangan</span>: </div>
+			<div class="keterangan"><span>{VKETERANGAN}</span></div>
+			-->
+		</div>
+	</div>
+	<!-- END DYNAMIC BLOCK: row -->
+</div>
+
+<script language="javascript">
+  	{VONLOAD}
+</script> 
+
+<!-- END: printout_etiket_gizi_new.html -->

@@ -1,0 +1,80 @@
+<!-- START: cari_jadwal_ok.html -->
+
+<style type="text/css">
+	.listing table tr.late { background: #DFE6EF; color: #AD3030; }
+	.listing table tr.kosong { color: #000; }
+</style>
+
+<script type="text/javascript">
+	function choose_time (id) {
+		var tgl1_pilih = document.getElementById('tgl_choose['+id+']').value;
+		var orrid_pilih = document.getElementById('orrid_choose['+id+']').value;
+		var ruang_choose = document.getElementById('ruang_choose['+id+']').value;
+		var jam = document.getElementById('jam['+id+']').value;
+		var menit = document.getElementById('menit['+id+']').value;
+
+		window.opener.addjadwal(orrid_pilih, tgl1_pilih, jam, menit, '', ruang_choose);
+		window.close();
+	}
+</script>
+
+<h1>List Jadwal Operasi</h1>
+
+<form name="frm" action="" method="GET" id="frm">
+	<input type="hidden" name="mod" value="janji_operasi_nh" />
+	<input type="hidden" name="cmd" value="cari_jadwal" />
+
+	<table width="100%">
+		<tr>
+			<td width="130px" class="label">Ruangan</td>
+			<td>{CBRUANGAN}</td>
+		</tr>
+		<tr>
+			<td width="130px" class="label">Tanggal</td>
+    		<td>
+    			<input type="text" value="{tgl1}" readonly="readonly" maxlength="10" size="20" id="tgl1" name="tgl1" />
+    			<img align="top" width="16" style="cursor: pointer;" onClick="return showCalendar('tgl1', 'dd-mm-y')" src="images/date_picker.gif" />
+    		</td>
+		</tr>
+	</table>
+
+	<input name="button" type="submit" value="Search" />&nbsp;&nbsp;<input type="button" value="Tutup" onClick="window.close();" />
+</form>
+
+<div class="listing" style="display:{VDISLIS}">
+	<table width="100%">
+		<thead>
+			<tr>
+				<th>Nama Pasien</th>
+  				<th>Dokter Operator</th>
+  				<th>Tindakan</th>
+  				<th>Ruangan</th>
+  				<th>Tanggal Mulai</th>
+  				<th>Jam Mulai</th>
+  				<th>&nbsp;</th>
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr class="{VCLASS}">
+			    <td>{VPASIEN}</td>
+			    <td>{VDR_OPR}</td>
+				<td>{VTDK}</td>
+				<td align="center">{VRUANG}</td>
+				<td align="center">{VTGL}</td>
+				<td align="center">{VMULAI}</td>
+				<td align="center">
+					<input type="hidden" name="tgl_choose[]" id="tgl_choose[{VNO}]" value="{VTGLCHOOSE}" />
+					<input type="hidden" name="ruang_choose[]" id="ruang_choose[{VNO}]" value="{VRUANGADD}" />
+					<input type="hidden" name="orrid_choose[]" id="orrid_choose[{VNO}]" value="{VORRID}" />
+					<input type="hidden" name="jam[]" id="jam[{VNO}]" value="{VJAM}" />
+					<input type="hidden" name="menit[]" id="menit[{VNO}]" value="{VMENIT}" />
+					{VACT}
+				</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+	</table>
+</div>
+
+<!-- END: cari_jadwal_ok.html -->

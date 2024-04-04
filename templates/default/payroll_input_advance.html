@@ -1,0 +1,203 @@
+<!-- start input_advance.html -->
+<script language="javascript">
+function remove_ts(kode)
+{
+  var s = '';
+  
+  //s += '&thn=' + document.form1.bln.options[document.form1.thn.selectedIndex].value;
+  //s += '&bln=' + document.form1.thn.options[document.form1.bln.selectedIndex].value;
+
+  window.location.replace('?mod=payroll_advance_popup&cmd=add_advance&ins=remove&pid={PID}&periode={VPERIODE}&periodetahun={VPERIODETAHUN}&num='+kode+s+'&{SID}');
+  //window.alert("asdf");
+}
+function check_input(frm)
+{
+  getDateMonth();
+  if ((!checkBlankAndNumber(frm.durasi)) || (!checkBlank(frm.durasi)))
+  {
+    return false;
+  }
+   return true;
+}
+function check_ts(frm)
+{
+	 if (frm.numitem.value == '0')
+  {
+    alert('Anda Belum Memasukkan Data');
+    return false;
+  }
+  
+  return true;
+}
+function getDateMonth(){
+	var tanggal = document.form1.tgl.value;
+	var tahun = {VPERIODETAHUN};
+	
+	if(tanggal > 15){
+		var bulan = {VPERIODE} - 1;
+		if(bulan < 1){
+			bulan=12;
+			tahun = tahun - 1;
+		}
+	}else{		// tanggal < 16
+		var bulan = {VPERIODE};
+	}
+	
+	//document.form1.tgl.value = tanggal;
+	document.form1.bln.value = bulan;
+	document.form1.thn.value = tahun;
+	//window.alert("bulan = " + bulan);
+	//window.alert("document.form1.bln.value" + bulan);
+}
+</script>
+
+<h1>{TITLE}</h1>
+<form name="form1" method="post" action="?mod=payroll_advance_popup&cmd=add_advance&pid={PID}" onsubmit="return check_input(this);" enctype="multipart/form-data">
+	<table width="100%">
+	<!--DWLayoutTable-->
+	<tr>
+		<td width="30%" class="label">
+			{NIK}
+		</td>
+		<td>
+			{VNIK}
+		</td>
+	</tr>
+	<tr>
+		<td class="label">
+			{NAMA}
+		</td>
+		<td>
+			{VNAMA}
+		</td>
+	</tr>
+	<tr>
+		<td class="label">
+			{TANGGAL}
+		</td>
+		<td>
+			 {TANGGAL_MENUITEM} 
+		</td>
+	</tr>
+	<tr>
+		<td class="label">
+			{BULAN}
+		</td>
+		<td>
+			<!-- SELECT NAME="bln">{VBULAN}</SELECT -->
+			<input type="hidden" value="{VBULAN}" name="bln">
+			{VBULAN2} <input name="periode" type="hidden" id="periode" value="{VPERIODE}">
+			<input name="periodetahun" type="hidden" id="periodetahun" value="{VPERIODETAHUN}">
+		</td>
+	</tr>
+	<tr>
+		<td class="label">
+			{TAHUN}
+		</td>
+		<td>
+			<!-- SELECT NAME="thn">{VTAHUN}</SELECT -->
+			<input type="hidden" value="{VTAHUN}" name="thn">
+			{VTAHUN}
+		</td>
+	</tr>
+	<tr>
+		<td class="label">
+			From C.O.A
+		</td>
+		<td>
+			{COA}
+		</td>
+	</tr>
+	<tr>
+		<td class="label">
+			Note
+		</td>
+		<td>
+			<input name="note" type="text" id="note" value="">
+		</td>
+	</tr>
+	<tr>
+		<td class="label">
+			{JUMLAH}
+		</td>
+		<td>
+			<input name="jumlah" type="text" id="jumlah" value="0">
+		</td>
+	</tr>
+	</table>
+	<input type="submit" name="ins" value="Insert To List" onclick="if((document.form1.jumlah.value=='') || (document.form1.jumlah.value==0) || (isNaN(document.form1.jumlah.value))){window.alert('Field Jumlah Harus berisi Angka dan Lebih Besar dari 0');document.form1.jumlah.focus();return false;}" {disabled}>
+</form>
+<form name="form2" method="post" action="?mod=payroll_advance_popup&cmd=act_add_advance&pid={PID}" enctype="multipart/form-data" onsubmit="return check_ts(this);">
+	<input type="hidden" name="numitem" value="{NUMVAL}">
+	<input type="hidden" name="bln2" value="{BLN}">
+	<input type="hidden" name="thn2" value="{THN}">
+	<input name="periodetahun" type="hidden" id="periodetahun" value="{VPERIODETAHUN}">
+	<input name="periode" type="hidden" id="periode" value="{VPERIODE}">
+	<!-- BEGIN DYNAMIC BLOCK: row0 -->
+    <h2>{TITLE1}</h2>
+	<table width="100%">
+	<tr>
+		<td class="label">
+			{TANGGAL}
+		</td>
+		<td class="label">
+
+		</td>
+		<td class="label">
+			{JUMLAH}
+		</td>
+		<td class="label">
+		</td>
+	</tr>
+  <tr>
+    <td class="label">Total Loan Prev. Month</td>
+    <td class="label"></td>
+    <td class="label">{TOTALV}</td>
+    <td class="label"></td>
+  </tr>
+	<!-- BEGIN DYNAMIC BLOCK: row -->
+	<tr>
+		<td class="label">
+			{VTANGGAL}
+		</td>
+		<td class="label">
+			{MYCOA}
+		</td>
+		<td class="label">
+			{VJUMLAH}
+		</td>
+		<td class="label">
+			<input name="delete" type="button" id="delete" onclick="remove_ts('{VNUM}');" value="Delete" {status}>
+		</td>
+	</tr>
+	<!-- END DYNAMIC BLOCK: row -->
+	<tr>
+		<td class="label">
+			{TOTAL}
+		</td>
+		<td class="label">
+
+		</td>
+		<td class="label">
+			{VTOTAL}
+		</td>
+		<td class="label">
+		</td>
+	</tr>
+	<tr>
+		<td class="label">
+			Total 
+		</td>
+		<td class="label">
+			Rp. {VTOTAD}
+		</td>
+		<td class="label">
+		</td>
+	</tr>
+	</table>
+	<!-- END DYNAMIC BLOCK: row0 -->
+	<input type="submit" name="save" value="Save" {disabled}>
+	<input type="button" name="tutup" value="Close" onclick="window.close()">
+</form>
+
+<!-- end input_advance.html -->

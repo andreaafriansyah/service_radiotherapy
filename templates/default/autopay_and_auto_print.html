@@ -1,0 +1,22 @@
+<!-- start autopay_and_auto_print.html -->
+<iframe name="kwitansi" src="{VSRC_KWITANSI}" width="1" height="1"></iframe><br>
+<iframe name="tagihan" src="{VSRC_TAGIHAN}" width="1" height="1"></iframe>
+<p>&nbsp;</p>
+<p><br>
+</p>
+<iframe name="r2k" src="{VSRC_R2K}" width="1" height="1"></iframe>
+<p align="center"><font size="3"><font size="4">Printing</font></font></p>
+<p align="center"><font size="4"><font color="#FF0000">Please Wait . . 
+  . !</font></font><font size="3"><br>
+  </font>  
+  <script language="JavaScript">
+	//jsPrint(GetObjectByName('kwitansi'), true);
+	//jsPrint(GetObjectByName('tagihan'), true);
+	//jsPrint(GetObjectByName('r2k'), true);
+
+	//window.location.replace('?mod=patient_select&pid={VPID}&regpid={VREGPID}&cmd=view_detail&{SID}');
+	window.location.replace('?mod=patient_admission&{SID}');
+	
+</script>
+</p>
+<!-- start autopay_and_auto_print.html -->

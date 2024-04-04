@@ -1,0 +1,130 @@
+<!-- start farmasi_setup_embalase_pembulatan_harga -->
+<div id="content" align="center">
+<script language="javascript">
+	function simpanData(tipe) {
+		if(tipe=='1') 	var post = $('#form1').serialize();
+		if(tipe=='2') 	var post = $('#form2').serialize();
+		var dataString = post;
+		$.ajax({
+			type: "post",
+			url: '?mod=farmasi_setup_embalase_pembulatan_harga_exec&tipe='+tipe,
+			data: dataString,
+			dataType: "json",
+			success: function(res) {
+				if(res.status=='ok'){
+					window.location.replace('?mod=farmasi_setup_embalase_pembulatan_harga');
+					alert(res.message);
+				}
+				else{
+					alert(res.message);
+					return false;
+				}
+			}
+		});
+		return false;
+	}
+	var rowCount = {JUM};	
+	function addItem(no,min,max,persen,id)
+	{
+		rowCount++;
+		var tbl = document.getElementById("tbl_hrg");
+		var lastRow = tbl.rows.length;
+		var row = tbl.insertRow(lastRow);				
+		var strRoom = "satuan[" + rowCount + "][0]";							
+		
+		row.setAttribute("id", "item" + rowCount);
+		row.setAttribute("class", "odd");
+		if ((rowCount % 2) == 1) {
+			var idx = "td_white";
+		} else {
+			var idx = "";
+		} 
+		del="<a href=\"#bottom\"><img width='10' height='10' src=\"images/mark1.gif\" onclick=\"removeItem(" + rowCount + ")\" border=\"0\" alt=\"Remove this item\" /></a>";		
+		if(no!=''){
+			var newCell = row.insertCell(0);
+			newCell.innerHTML = no+"<input type='hidden' name='default' id='default' value='"+id+"'>";
+			newCell.setAttribute("id", idx);
+		}
+		else{
+			var newCell = row.insertCell(0);
+			newCell.innerHTML = rowCount+"<input type='hidden' name='default' id='default' value='"+id+"'>";
+			newCell.setAttribute("id", idx);
+		}
+		var newCell = row.insertCell(1);
+		newCell.innerHTML = "<input type='text' style=\"text-align:right;\" size=\"7\" name='satuan["+rowCount+"][0]' id='satuan["+rowCount+"][0]' value='"+min+"'>";
+		newCell.setAttribute("id", idx);
+		
+		var newCell = row.insertCell(2);
+		newCell.innerHTML = "<input type='text' style=\"text-align:right;\" size=\"7\" name='satuan["+rowCount+"][1]' id='satuan["+rowCount+"][1]' value='"+max+"'>";
+		newCell.setAttribute("id", idx);
+		
+		var newCell = row.insertCell(3);
+		newCell.innerHTML = "<input type='text' style=\"text-align:right;\" size=\"3\" name='satuan["+rowCount+"][2]' id='satuan["+rowCount+"][2]' value='"+persen+"'>";
+		newCell.setAttribute("id", idx);
+																																																																																											
+		var newCell = row.insertCell(4);
+		newCell.innerHTML = del;
+		newCell.setAttribute("id", idx);
+	}
+	function removeItem(id) {
+		var tbl = document.getElementById("tbl_hrg");
+		if (tbl.rows.length > 1) {
+			var row = document.getElementById('item'+id);
+			var par = row.parentNode;
+			par.removeChild(row);
+		}rowCount--;
+	}
+	function change_Kategori(frm, val){
+		var is_inpatiento=document.getElementById('is_inpatiento').checked;
+		var is_inpatienti=document.getElementById('is_inpatienti').checked;
+		if(val=='betul') val=document.getElementById('kate_brg').value;
+		if(is_inpatiento)
+			is_in='f';
+		else
+			is_in='t';
+		$('#content').fadeOut('5000');
+		frm.action = '?is_in='+is_in+'&mod=farmasi_setup_embalase_pembulatan_harga&kateg='+val;
+		window.location.replace(frm.action);
+		$('#content').fadeIn('5000');
+		return false;
+	}
+	function addHarga(){
+		var id_kateg=document.getElementById('kate_brg').value;
+		if(id_kateg=='') alert('Kategori Barang Masih Kosong...!!!');
+		else	addItem('','','','');
+	}
+</script> 
+<form method="post" id="form1" name="form1" onsubmit="return simpanData('1');" style="width: 700px;"  >
+	asdasdasd
+<table width="100%" align="center"  >
+<tr>
+	<th colspan="2">{Embalase}</th>
+</tr>
+<tr>
+	<td width="40%" class="label">{Biaya Tuslah Obat / Alkes}</td>
+    <td>
+	<input type="text" name="v1" id="v1" value="{V1}" />
+	</td>
+</tr>
+<tr>
+	<td class="label">{Biaya Tuslah Racikan}</td>
+    <td>
+	<input type="text" name="v2" id="v2" value="{V2}" />
+	</td>
+</tr>
+<tr>
+	<td class="label">{Pembulatan Harga Obat / Alkes}</td>
+    <td>
+	<input type="text" name="v3" id="v3" value="{V3}" />
+	</td>
+</tr>
+</table>
+<input type="submit" name="save1" value="{Simpan}" />
+</form>
+<script language="javascript">
+<!-- BEGIN DYNAMIC BLOCK: row -->
+{ADDITEM}
+<!-- END DYNAMIC BLOCK: row -->
+</script>
+</div>
+<!-- end farmasi_setup_embalase_pembulatan_harga -->

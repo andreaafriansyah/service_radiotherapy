@@ -1,0 +1,174 @@
+<!-- B:edit_reg_promo.html -->
+<script>
+
+	function search_card() {
+				
+		var plid =  $("select[name='plid']").val();
+		var pid =  $("input[name='pid']").val();
+		var regpid =  $("input[name='regpid']").val();
+		
+		$("input[id='cari_card']").val('');
+		$("input[id='pmid']").val('');
+
+		$("input[id='cari_card']").autocomplete( "search", "" );
+				
+		if(plid) {
+			
+			get_default_card(plid, pid, regpid);
+				
+			$("input[id='cari_card']").autocomplete("?mod=view_bill_controller&cmd=autocomplete_get_card&plid="+plid+"&regpid="+regpid+"&pid="+pid, {
+				minChars: 2,
+				width: 350,
+				mustMatch: false,
+				cache : false,
+				cacheLength:0
+			});
+	
+			$("input[id='cari_card']").result(function(event, data, formatted) {
+				if (data) {
+					var mytext = data[0];
+					var mypmid = data[1];
+					var mystatus = data[2];
+				
+					$("input[id='cari_card']").val(mytext);
+									
+					if(mystatus=='Active')
+						$("input[id='pmid']").val(mypmid);
+					else
+					{
+						$("input[id='pmid']").val("");	
+						//alert('{{Card/Voucher}} '+mystatus);
+					}
+				}
+			});
+		}  
+	}
+	
+	function get_default_card(myplid, mypid, myregpid)
+	{		
+		$.post('?mod=view_bill_controller&cmd=get_default_card',{ plid:myplid, pid:mypid, regpid:myregpid},
+				function(data) {
+					var hasil = $.evalJSON(data);
+					//alert(hasil.pmname);
+					$("input[id='cari_card']").val(hasil.pmname);
+					$("input[id='pmid']").val(hasil.pmid);
+					
+					if(hasil.disabled=='disabled')
+						$("input[id='cari_card']").prop("disabled",true);
+					else
+						$("input[id='cari_card']").prop("disabled",false);
+										
+					if(hasil.cari=='yes')
+						$("input[id='btn_cari_promo']").show();
+					else
+						$("input[id='btn_cari_promo']").hide();
+				}
+		);   
+	}
+	
+	function popup_promo()
+	{
+		var plid =  $("select[name='promo_plid']").val();
+		var pid =  $("input[name='pid']").val();
+		NewWindow('?mod=view_bill_controller_noheader&cmd=popup_cari_promo&plid='+plid+'&pid='+pid+'&{SID}','popup_promo','750','550','yes');
+	}
+
+	function check_form()
+	{
+		var plid = $("#plid").val();
+		
+		if(plid != '')
+		{
+			var pmid = $("#pmid").val();
+			
+			// -1 untuk yang tidak butuh kartu
+			// > 0 untuk yang butuh kartu
+			// kalau kosong itu harus milih kartu
+			if(pmid=='')
+			{
+				alert('Harap memilih Card/Voucher.');
+				return false;
+			}
+		}
+		
+		return true;
+	}
+
+</script>
+
+
+<div class="general-container">
+<form name="frm" action="?mod=view_bill_controller_popup&cmd=edit_reg_promo_act&regpid={REGPID}&{SID}" method="post" onsubmit="return check_form();" class="forms">
+<input type="hidden" name="pid" id="pid" value="{PID}" />
+<input type="hidden" name="regpid" id="regpid" value="{REGPID}" />
+<header>{TITLE} </header>
+<table width="100%" border="0">
+  <tr>
+    <td class="label" width="120">{{No Reg}}</td>
+    <td>{VNOREG}</td>
+  </tr>
+  <tr>
+    <td class="label">{{No RM}}</td>
+    <td>{VPID}</td>
+  </tr>
+  <tr>
+    <td class="label">{{Nama Pasien}}</td>
+    <td>{VNAMAPASIEN}</td>
+  </tr>
+  <tr>
+    <td class="label">{{Promo}}</td>
+    <td>{CMBPLID}</td>
+  </tr>
+  <tr>
+    <td class="label">{{Card/Voucher}}</td>
+    <td>
+    	<input type="hidden" name="pmid" id="pmid" value="" style="width:50px" />
+		<input type="text" name="cari_card" id="cari_card" value="" style="width:80%" />
+		<input class="btn btn-small btn-default" name="btn_cari_promo" id="btn_cari_promo" type="button"  value="{{Cari}}" onClick="popup_promo();" style="display:none">
+    </td>
+  </tr>
+</table>
+<footer>
+<input type="button" name="tutup" id="tutup" value="{{Tutup}}" onclick="window.close();" class="btn btn-default" />
+<input type="submit" name="simpan" id="simpan" value="{{Simpan}}" class="btn btn-primary" />
+</footer>
+</form>
+</div>
+
+<div class="general-container">
+<table width="100%" class="typ1 strp">
+	<div class="header">{{History Edit Promo}}</div>
+    <thead>
+        <tr>
+          <th rowspan="2">{{Tanggal}}</th>
+          <th colspan="2">{{Dari}}</th>
+          <th colspan="2">{{Menjadi}}</th>
+          <th rowspan="2">{{User}}</th>
+        </tr>
+        <tr>
+            <th>{{Promo}}</th>
+            <th>{{Card}}</th>
+            <th>{{Promo}}</th>
+            <th>{{Card}}</th>
+        </tr>
+    </thead>
+    <tbody>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <tr>
+            <td>{VTANGGAL}</td>
+            <td align="center">{VPROMODARI}</td>
+            <td align="center">{VCARDDARI}</td>
+            <td align="center">{VPROMOKE}</td>
+            <td align="center">{VCARDKE}</td>
+            <td>{VUSER}</td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+    </tbody>
+</table>
+</div>
+
+<script>	
+	{scriptload}
+</script>
+
+<!-- E:edit_reg_promo.html -->

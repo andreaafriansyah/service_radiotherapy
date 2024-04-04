@@ -1,0 +1,78 @@
+<!-- start report_usg -->
+<script src="assets/jquery_select2/select2.full.min.js"></script>
+<script src="assets/jquery_select2/select2-dropdownPosition.js"></script>
+<link rel="stylesheet" href="assets/jquery_select2/select2.css">
+<style type="text/css">
+	.select2-container {
+		width: 100% !important;
+	}
+	form fieldset div span {
+		padding: 0px 0;
+		margin:0px 0;
+	}
+
+	.select2-results__option:not([id]) {
+		min-height: 12.8px;
+	}
+	.select2-container--default .select2-selection--single {
+		padding-left: 5px !important;
+	}
+	.select2-results {
+		font-size: 80%;
+	}
+</style>
+<script type="text/javascript">
+	$(document).ready(function () {
+		$('#autgid').select2({
+			dropdownPosition: 'below',
+		});
+	});
+</script>
+<div class="general-container">
+
+    <form method="POST" action="?mod=otorisasi" name="fcari" class="forms">
+        <header>{JUDUL}</header>
+        <div class="padding-10 form-bg">
+            <fieldset class="hlf">
+                <div>
+                    <label>{GROUP}</label>
+                    {IGROUP}
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label>{USER}</label>
+                    {IUSER}
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <div class="left"><input class="btn btn-default" name="tambah" type="button" value="{Tambah}" onclick="NewWindow('?mod=otorisasi_nh&cmd=tambah_otorisasi&{SID}', 'ganti_status', 800, 200, 'no');"/></div>
+            <input class="btn btn-primary" name="cari" type="submit" value="{Tampil}"/>
+        </footer>
+    </form>
+
+    <table width="100%" class="typ1 strp" style="display:{submit_hide}">
+        <thead>
+          <tr>
+            <th width="5%" align="center" rowspan="2">NO</th>
+            <th align="center">{OTO_GROUP}</th>
+            <th align="center">{USER}</th>
+            <th width="10%" align="center">{FUNGSI}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <!-- BEGIN DYNAMIC BLOCK: row -->
+          <tr>
+            <td align="center">{vno}</td>
+            <td>{vgroup}</td>
+            <td>{vuser}</td>
+            <td align="center">{vfungsi}</td>
+          </tr>
+          <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+        <tfoot><tr><td colspan="10" class="paging">{PREVNEXT}</td></tr></tfoot>
+    </table>
+
+</div>
+<!-- end report_usg -->

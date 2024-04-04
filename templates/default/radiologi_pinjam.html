@@ -1,0 +1,35 @@
+<!-- start radiologi_pinjam.html -->
+<!DOCTYPE html>
+<html>
+<div class="general-container">
+<body>	
+	<form method="post" action="index.php?mod=radiologi_no_header&cmd=act_pinjaman&regpid={REGPID}&romid={ROMID}" name="frm">
+		<header>DETAIL PEMINJAMAN</header>
+		<table width="100%" class="typ1">
+            <tr>
+                <td class="label" width="15%">Tanggal Pinjam</td>
+                <td><input type="text" id="pinjam" name="pinjam" value="{pinjam}" maxlength="10" readonly=""><img width="16"  onclick="return showCalendar('pinjam', 'dd-mm-y')" src="images/date_picker.gif"/></td>
+                <td class="label" width="20%">Peminjam / Petugas Rad.</td>
+                <td><input type="text" name="nm_pinjam" value="{nm_pinjam}"></td>
+            </tr>
+            <tr>
+                <td class="label" width="15%">Tanggal Ambil</td>
+                <td><input type="text" id="ambil" name="ambil" value="{ambil}" maxlength="10" readonly=""><img width="16"  onclick="return showCalendar('ambil', 'dd-mm-y')" src="images/date_picker.gif"/></td>
+                <td class="label" width="20%">Pengambil / No. Telp.</td>
+                <td><input type="text" name="nm_ambil" value="{nm_ambil}"></td>
+            </tr>
+            <tr>
+                <td class="label" width="15%">Tanggal Kembali</td>
+                <td><input type="text" id="kembali" name="kembali" value="{kembali}" maxlength="10" readonly=""><img width="16"  onclick="return showCalendar('kembali', 'dd-mm-y')" src="images/date_picker.gif"/></td>
+                <td class="label" width="20%">Pengembali / Petugas Rad.</td>
+                <td><input type="text" name="nm_kembali" value="{nm_kembali}"></td>
+            </tr>
+        </table>
+	<footer>
+		<input type="submit" name="submit" value="SIMPAN" class="btn btn-primary" style="margin-top: 10px;">
+	</footer>
+	</form>
+</body>
+</div>
+</html>
+<!-- end radiologi_pinjam.html -->

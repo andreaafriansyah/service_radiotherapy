@@ -1,0 +1,12 @@
+<?xml version="1.0"?>
+<layout>
+<top>
+<part type="graphical" name="user" sub="auth" />
+<!-- <part type="graphical" name="person.patient" sub="view_module_name" /> -->
+</top>
+<mid>
+	<part type="graphical" name="person.patient.laboratory" sub="lab_detail_inap_soap_oupatient_new" />
+	<part type="graphical" name="person.patient.laboratory" sub="compare_result_new" />
+</mid>
+<low><part type="graphical" name="blank" sub="blank" /></low>
+</layout>

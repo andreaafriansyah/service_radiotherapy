@@ -1,0 +1,70 @@
+<!-- start add_lokasi_setup.html -->
+<script type="text/javascript">
+	function select_did(x)
+	{
+		window.open("?mod=plasma_socket_nh&cmd=add_dept&plid="+x+"&{SID}", "_blank", "scrollbars=yes,resizable=yes,top=50,left=250,width=900,height=500")
+	}
+	function sel_item(val,did,name)
+	{
+		if(val === true){
+			var data = $("#did").val();
+				data += did+';';
+
+			$("#did").val(data);
+
+			var data2 = $("#did_name").val();
+				data2 += name+';';
+
+			$("#did_name").val(data2);
+
+		}else{
+			var data = $("#did").val();
+				data = data.replace(did+';','');
+
+			$("#did").val(data);
+
+			var data2 = $("#did_name").val();
+				data2 = data2.replace(name+';','');
+
+			$("#did_name").val(data2);
+		}
+	}
+</script>
+<style type="text/css">
+
+</style>
+<div class="general-container">
+	<form action="?mod=plasma_socket_nh&cmd=add_lokasi_save&plid={plid}&{SID}" method="post" id="frm1" name="frm1" class="forms">
+		<header>
+	        Tambah Lokasi Plasma
+	    </header>
+	    <div class="padding-10 form-bg">
+	    	<fieldset class="">
+	    		<div>
+                    <label class="float-fix">Lokasi</label>
+                    <input type="text" name="lokasi" value="{lokasi}" id="lokasi" />
+                </div>
+	    	</fieldset>
+	    	<fieldset class="">
+	    		<div>
+                    <label class="float-fix">Department</label>
+                    <input type="hidden" name="did" value="{did}" id="did" />
+                    <input type="text" name="did_name" value="{did_name}" id="did_name" />
+                    <input type="button" value="Pilih" class="btn btn-success"  name="" onclick="select_did('{plid}');" /> &nbsp;
+                    <!--{CBDEPT}-->
+                </div>
+	    	</fieldset>
+	    	<fieldset class="">
+	    		<div>
+                    <label class="float-fix">Keterangan</label>
+                    <input type="text" name="keterangan" value="{keterangan}" id="keterangan" />
+                </div>
+	    	</fieldset>
+	    </div>
+	    <footer>
+	    	<input type="button" value="Batal" class="btn btn-danger"  name="" onclick="window.close();" /> &nbsp;
+	    	<input type="submit" value="Simpan" class="btn btn-primary"  name="search"/> &nbsp;
+	    </footer>
+	</form>
+</div>
+<!-- end add_lokasi_setup.html -->

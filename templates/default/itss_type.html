@@ -1,0 +1,36 @@
+<!--start - itss_type.html-->
+
+<h1>{TITLE}</h1>
+
+<form name="frm" method="post" action="?mod=input_extra_app_setup&cmd=type&{SID}" style="width:600" >
+
+<table width="100%">
+    <tr>
+        <td class="label">{Tipe}</td>
+        <td><input type="text" name="nama" value="{VCARINAMA}" style="width:100%"></td>
+    </tr>    
+  </table>
+<input type="submit" name="{cari}" value="{cari}" />
+<input type="button" name="add" value="Add Type" onclick="NewWindow('?mod=input_extra_app_noheader&cmd=type_add&{SID}','SS_Complain','500','300','yes');" />
+</form>
+
+<div class="listing">
+<table width="100%">
+    <tr>
+        <th width="50">{No}</th>
+        <th>{Tipe}</th>
+        <th>{Description}</th>
+        <th width="50">{Function}</th>
+    </tr>
+    <!-- BEGIN DYNAMIC BLOCK: row -->  
+  <tr {VCLASS}>
+        <td>{VNo}</td>
+        <td>{VLOCATION}</td>
+        <td>{VDESCRIPTION}</td>
+        <td align="center"><img align="absmiddle" width="16" alt="Edit Data" src="images/icon/note.gif" onclick="NewWindow('?mod=input_extra_app_noheader&cmd=type_add&aitid={AITID}&{SID}','SS_Complain','500','300','yes');"></td>
+    </tr>  
+    <!-- END DYNAMIC BLOCK: row -->    
+</table>
+</div>
+
+<!--end - itss_type.html-->

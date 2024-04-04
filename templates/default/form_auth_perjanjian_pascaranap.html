@@ -1,0 +1,252 @@
+<!-- start form_auth_perjanjian_kontrol.html --> 
+<link rel="stylesheet" type="text/css" href="assets/jquery_select2/select2.css">
+<link rel="stylesheet" href="assets/jquery_select2/select2.css">
+<style type="text/css">
+    .select2-container {
+        width: 100% !important;
+    }
+    form fieldset div span {
+        padding: 0px 0;
+        margin:0px 0;
+    }
+
+    .select2-container--default .select2-selection--single {
+        padding-left: 5px !important;
+    }
+    .select2-results {
+        font-size: 80%;
+    }
+
+    #nourut-label, #dsid-label, #jamToPrint-label {
+        padding: 4px 5px;
+        text-align: center;
+        border: solid 1px #C0C0C0;
+        background: #eeeeee;
+        border-radius: 4px;
+    }
+
+    .d-none {
+        display: none;
+    }
+</style>
+
+<script type="text/javascript" src="assets/jquery_select2/select2.full.min.js"></script>
+
+<script type="text/javascript">
+
+function jadwal()
+{
+    let d = new Date();
+
+    popFullScreen(`?mod=lihat_jadwal_dokter&pid={PID}&regpid={REGPID}&numday=${d.getDay()}&currYear=${d.getFullYear()}&currMonth=${d.getMonth()+1}&currDay=${d.getDate()}&from=janji&bill_stat={BILL_STAT}&mode=pascaranap&{SID}`);
+}
+
+async function cekDsidValid(dsid, tgl) {
+    return await $.ajax({
+        url: '?mod=ajax_jadwal_dokter&cmd=cek_jadwal_valid',
+        data: { dsid, tgl },
+        success: function (res) {
+            if (res.valid) {
+                return true;
+            } else {
+                if (!res.list_dokter) {
+                    alert('Gagal memilih jadwal karena dokter berhalangan hadir dan tidak ada dokter pengganti!');
+                    return false;
+                }
+
+                res.list_dokter.forEach(function (dokter, i) {
+                    $('#doc_cad').append(`<option value="${dokter.pid}">${dokter.nama}</option>`);
+                });
+                if (res.list_dokter.length === 1) {
+                    $('#doc_cad option:first').attr('selected', true);
+                }
+                $('#doc_cad').attr('required', true).select2();
+                $('#doc_cad-container').show();
+                return true;
+            }
+        }
+    })
+}
+
+async function setJadwal(url) {
+    $('#doAuth').attr('disabled', true);
+    let q = new URLSearchParams(url);
+
+    let dsid = q.get('dsid');
+    let d = q.get('d');
+    let m = q.get('m');
+    let y = q.get('y');
+    let checkDsid = await cekDsidValid(dsid, `${y}-${m}-${d}`);
+    console.log(checkDsid);
+    if (!checkDsid) return false;
+
+    let tgl = `${d}-${m}-${y}`;
+    $('#tgl').val(tgl);
+
+    let did = q.get('did');
+    $('#did').val(did);
+    $('#did-label').val(did).select2();
+
+    let startToPrint = q.get('startToPrint');
+    let finishToPrint = q.get('finishToPrint');
+    $('#dsid').val(dsid);
+    $('#dsid-label').html(startToPrint+' - '+finishToPrint);
+
+    let doctor_id = q.get('doctor_id');
+    $('#doctor_id').val(doctor_id);
+    $('#doctor_id-label').val(doctor_id).select2();
+
+    let nourut = q.get('nourut');
+    $('#nourut').val(nourut);
+    $('#nourut-label').html('{{No. Urut : }}'+nourut);
+
+    let jamToPrint = q.get('jamToPrint');
+    $('#h').val(q.get('h'));
+    $('#i').val(q.get('i'));
+    $('#jamToPrint-label').html(jamToPrint+'&nbsp;{{WIB}}');
+    console.log(url);
+    $('#doAuth').attr('disabled', false);
+}
+
+$(document).ready(function () {
+    $('#did-label, #doctor_id-label').select2({ width: '100%', disabled: true });
+});
+</script>
+
+<body onLoad="frm.pass.focus();">
+
+    <div class="general-container" style="margin: 2px;">
+        <form name="frm" id="frm" action="{ACTION}" method="post" enctype="multipart/form-data" class="forms clear">
+            <div>
+                <header hidden>{{Perjanjian Pasca Ranap}}</header>
+                <div class="padding-10 form-bg" hidden>
+                    <div class="messages info">{{Form pembuatan perjanjian untuk kontrol pasca ranap}}</div>
+
+                    <fieldset class="hlf">
+                        <div>
+                            <label>{{No. Rekam Medis}}</label>
+                            <span>{VNORM}</span>
+                        </div>
+                    </fieldset>
+                    <fieldset class="hlf">
+                        <div>
+                            <label>{{Nama}}</label>
+                            <span>{VNAMA}</span>
+                        </div>
+                    </fieldset>
+                    <fieldset class="hlf">
+                        <div>
+                            <label>{{Tanggal Lahir}}</label>
+                            <span>{VTGL_LAHIR}</span>
+                        </div>
+                    </fieldset>
+                    <fieldset class="hlf">
+                        <div>
+                            <label>{{No. Telepon}}</label>
+                            <input class="float" id="no_telp" type="text" value="{VNO_TELP}" name="no_telp">
+                        </div>
+                    </fieldset>
+                    <fieldset class="hlf">
+                        <div>
+                            <label>{{Tgl. Perjanjian}}</label>
+                            <input class="float" id="tgl" style="width: 75%;" type="text" value="{VTGL}" readonly="readonly" name="tgl">
+                            <span class="float fas fa-calendar-alt append" style="cursor: default;"></span>
+                        </div>
+                    </fieldset>
+                    <fieldset class="hlf">
+                        <div>
+                            <label>&nbsp;</label>
+                            <img src="images/icon/dokter.gif" width="15" height="15" align="absmiddle"> 
+                            <a href="#" onClick="jadwal();return false;">{{Pilih Jadwal Dokter}}</a>
+                        </div>
+                    </fieldset>
+                    <div class="clear clear-fix"></div>
+                    <fieldset class="hlf">
+                        <div>
+                            <label>{{Poliklinik}}</label>
+                            <input type="hidden" name="did" id="did">
+                            {CB_DEPT}
+                        </div>
+                    </fieldset>
+                    <fieldset class="hlf">
+                        <div>
+                            <label>{{Dokter Pemeriksa}}</label>
+                            <input type="hidden" name="doctor_id" id="doctor_id">
+                            {CB_DOC}
+                        </div>
+                    </fieldset>
+                    <div class="clear clear-fix"></div>
+                    <fieldset class="hlf">
+                        <div>
+                            <label>{{Waktu Praktek}}</label>
+                            <input type="hidden" name="dsid" id="dsid">
+                            <span id="dsid-label">N/A</span>
+                        </div>
+                    </fieldset>
+                    <fieldset class="hlf">
+                        <div>
+                            <label>{{Antrian}}</label>
+                            <input type="hidden" name="nourut" id="nourut">
+                            <span id="nourut-label">
+                                -
+                            </span>
+                        </div>
+                    </fieldset>
+                    <fieldset class="hlf">
+                        <div>
+                            <label>{{Jam Masuk Pasien}}</label>
+                            <input type="hidden" name="h" id="h">
+                            <input type="hidden" name="i" id="i">
+                            <span id="jamToPrint-label">
+                                -
+                            </span>
+                        </div>
+                    </fieldset>
+                    <fieldset class="hlf d-none" id="doc_cad-container">
+                        <div>
+                            <label>{{Dokter Pengganti}}</label>
+                            <select name="doc_cad" id="doc_cad">
+                                <option value=""></option>
+                            </select>
+                        </div>
+                    </fieldset>
+                    <fieldset>
+                        <div>
+                            <label>{{Catatan}}</label>
+                            <textarea name="notes" id="notes"></textarea>
+                        </div>
+                    </fieldset>
+                </div>
+            </div>
+            <div>
+                <header>{TITLE}</header>
+                <div class="padding-10 form-bg">
+                    <div class="messages warning">
+                        PERHATIAN, {ALERTMSG}, Mohon di cek kembali apakah data rm sumber dan tujuan sudah benar.
+                    </div>
+
+            	<!-- BEGIN DYNAMIC BLOCK: out -->
+                    <fieldset>
+                        <div>
+                            <label>{PASSWD}</label>
+                            <input type="password"  name="pass" id="pass" onKeyPress="if(event.keyCode == 13){go_enter(this.form);}">
+                        </div>
+                    </fieldset>
+                    <fieldset>
+                        <div>
+                            <label>{NOTE}</label>
+                            <textarea name="merge_note" id="merge_note"></textarea>
+                        </div>
+                    </fieldset>
+                <!-- END DYNAMIC BLOCK: out -->
+                </div>
+                <footer>
+                    <div class="left"><input class="btn btn-default" type="button"  name="doclose" value="{CLOSE}" onClick="window.close();return false;"></div>
+                    <input class="btn btn-primary" name="doAuth" type="submit"  id="doAuth" value="{LOGIN}">
+                </footer>
+            </div>
+        </form>
+    </div>
+
+</body>
+<!-- end form_auth_perjanjian_kontrol.html -->

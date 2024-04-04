@@ -1,0 +1,37 @@
+<!-- START: list_aktif_pasien.html -->
+<div class="popwrap">
+    <div class="popcontent">
+        <table width="100%" class="typ1 strp">
+            <div class="header">List Pasien Akitf</div>
+            <thead align="center">
+                <tr>
+                    <th width="5%">No.</th>
+                    <th width="7%">No. RM</th>
+                    <th width="10%">No. Reg</th>
+                    <th>Nama Pasien</th>
+                    <th width="20%">Tgl. Registrasi</th>
+                    <th width="10%" style="display:{DISP}">FUNGSI</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- BEGIN DYNAMIC BLOCK: row -->
+                <tr>
+                    <td>{vno}</td>
+                    <td>{norm}</td>
+                    <td>{noreg}</td>
+                    <td>{nama}</td>
+                    <td>{regdate}</td>
+                    <td style="display:{DISP}">{fungsi}</td>
+                </tr>
+                <!-- END DYNAMIC BLOCK: row -->                    
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td colspan="7" align="right" class="paging">&nbsp;</td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+</div>
+
+<!-- END: list_aktif_pasien.html --> 

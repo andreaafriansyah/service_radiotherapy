@@ -1,0 +1,42 @@
+<!-- s: vk_filter.html -->
+<style>
+  #datesel select { float: left; width: 25%; }
+  #datesel select:nth-child(2) { width: 50%; }
+</style>
+<div class="general-container">
+	<form action="?mod=report_top&cmd=daily_report{sid}" method="get" name="flt" id="flt" class="forms">
+  	<header>Outpatient Attandance (Type Of Patient)</header>
+    <input type="hidden" name="mod" value="report_top">
+    <input type="hidden" name="cmd" value="daily_report">
+  	<div class="padding-10 form-bg">
+  		<fieldset class="egt">
+        <div>
+        	<label class="float-fix">{{Type Report}}</label>
+          <select name="type" id="type">
+          	<option value="Daily" {chk_daily}>{{Daily}}</option>
+          	<option value="Monthly" {chk_monthly}>{{Monthly}}</option>
+        	</select> 
+        </div>
+      </fieldset>
+      <fieldset class="fth">
+        <div id="datesel">
+          <label class="float-fix">{{Periode}}</label>
+          <select name="m" id="m">{cbm}</select> 
+          <select name="y" id="y" style="margin-left: 10px">{cby}</select> 
+        </div>
+      </fieldset>
+    </div>
+    <footer>
+      <!--input class="btn btn-default" value="XLS" onclick="popup('xls');" type="button"-->
+      <input class="btn btn-primary" value="Tampil" onclick="popup('view');" type="submit">
+    </footer>
+  </form>
+
+
+
+</div>
+  {RESULT}
+  {RESULT3}
+  {RESULT2}
+
+<!-- e: vk_filter.html -->

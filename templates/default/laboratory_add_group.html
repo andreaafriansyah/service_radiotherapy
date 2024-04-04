@@ -1,0 +1,171 @@
+<!-- start laboratory_add_group.html -->
+<script language="javascript">
+function remove_item(kode)
+{
+	frm_main.lname.value == '{vname}';
+ 	window.location.replace('?mod=laboratory_group_add&inp=remove&lgdid={lgdid}&did={did}&mode={vmode}&num='+kode+'&{SID}');
+	//window.location.replace('?mod=laboratory_group_add&inp=remove&lgdid={lgdid}&num='+kode+'&{SID}');
+}
+
+function check_input(frm)
+{
+  if(frm.kode.value=='')
+  {
+	alert("Kode masih kosong!");
+	return false;
+  }
+  frm.submit();
+}
+
+function check_pesan(frm)
+{
+
+  if (frm.numitem.value == '0')
+  {
+    alert('Error: No Item.');
+    return false;
+  }
+  
+  frm.submit();
+}
+
+function list_cbsatuan(kode)
+{
+  frm_input.nama.value=list_cbsatuan.arguments[0];
+  frm_input.harga.value=list_cbsatuan.arguments[1];
+  frm_input.kode.value=list_cbsatuan.arguments[2];
+ 
+  frm_input.btninp.disabled=false;
+}
+
+function getCheckedValue(radioObj) {
+	if(!radioObj)
+		return "";
+	var radioLength = radioObj.length;
+	if(radioLength == undefined)
+	if(radioObj.checked)
+		return radioObj.value;
+	else
+		return "";
+	for(var i = 0; i < radioLength; i++) {
+		if(radioObj[i].checked) {
+			return radioObj[i].value;
+		}
+	}
+	return "";
+}
+</script>
+<div class="general-container">
+
+	<form class="forms" name="frm_main" action="?mod=act_add_laboratory_group&mode={vmode}&lgdid={lgdid}&{SID}" method="post" enctype="multipart/form-data">
+		<header>{LIST}</header>
+		<input type="hidden" name="numitem" value="{NUMVAL}">
+		<input type="hidden" name="id" id="id" value="{id}">
+		<input type="hidden" name="mode" id="mode" value="{vmode}">
+
+		<div class="padding-10 form-bg">
+			<fieldset class="thd">
+				<div>
+					<label>{TGL}</label>
+					<span>{VDATE}</span>
+				</div>
+				<div>
+					<label>{NAME}</label>
+					<input type="text" name="lname" value="{vname}" onchange="MWJ_findObj('temp_lname').value=this.value;">
+				</div>
+			</fieldset>
+			<fieldset class="thd">
+				<div>
+					<label>{USER}</label>
+					<span>{VUSER}</span>
+				</div>
+				<div>
+					<label>{DEPARTMENT}</label>
+					{vdept}
+				</div>
+			</fieldset>
+			<fieldset class="thd">
+				<div>
+					<label>{DESCRIPTION}</label>
+					<textarea type="text" name="ldesc">{vdesc} </textarea>
+				</div>
+			</fieldset>
+		</div>
+		
+		<header>{List_Item_Pemeriksaan}</header>
+		<table width="100%" class="typ1 strp">
+			<thead align="center">
+				<tr>
+				<th width="4%">
+					No.
+				</th>
+				<th>
+					{Nama_Item}
+				</th>
+				<th width="15%">
+					{Harga}
+				</th>
+				<th width="10%">&nbsp;
+					
+				</th>
+			</thead>
+			<tbody>
+				<!-- BEGIN DYNAMIC BLOCK: row -->
+				<tr align="center">
+					<td align="center">
+						{VNORM}&nbsp;<input name="{ltpid}" type="hidden" id="{ltpid}" value="{ltpid}">
+					</td>
+					<td align="left">
+						{VITEM}&nbsp;
+					</td>
+					<td align="right">
+						{VHARGA}&nbsp;
+					</td>
+					<td align="center">
+						<input name="ks[{VNUM}]" type="hidden" id="ks[{VNUM}]" value="{KS}">
+						<input type="button" class="btn btn-small btn-default" value="Remove" onclick="remove_item('{VNUM}');">
+					</td>
+				</tr>
+				<!-- END DYNAMIC BLOCK: row -->
+			</tbody>
+		</table>
+
+		<footer>
+			<input type='hidden' name="pesan" value=" pesan item ">
+			<input class="btn btn-primary" type='button' name="btnpesan" value="{submit}" onclick="check_pesan(frm_main);">
+		</footer>
+	</form>
+
+	<form class="forms" name="frm_input" action="?mod=laboratory_group_add&inp=add&id={id}&did={did}&mode={vmode}&{SID}" method="post" enctype="multipart/form-data">
+		<header>{Pilihan_Item}</header>
+		<input type="hidden" name="temp_did" value="{vname}">
+		<input type="hidden" name="temp_lname" value="{did}">
+		<div class="padding-10 form-bg">
+			<fieldset class="thd">
+				<div>
+					<label class="float-fix">{Kode_Item}</label>
+					<input class="float" style="width: 90%" type='text' name='kode' onkeyup="this.value = this.value.toUpperCase();" onblur="if(frm_input.kode.value!='')NewWindow('?mod=laboratory_group_popup&cmd=popup_select_item&{SID}&auto=t&keyw='+kode.value, 'select_item', 680, 550, 'yes');frm_input.btninp.disabled=true;">
+					<input class="float append button" type='button' value=" ... " onclick="NewWindow('?mod=laboratory_group_popup&cmd=popup_select_item&{SID}&auto=t&keyw='+kode.value, 'select_item', 680, 550, 'yes')">
+				</div>
+			</fieldset>
+			<fieldset class="thd">
+				<div>
+					<label>{Nama_Item}</label>
+					<input type='text' name='nama' disabled="disabled">
+				</div>
+			</fieldset>
+			<fieldset class="thd">
+				<div>
+					<label>{Harga_Satuan}</label>
+					<input type='text' name='harga' disabled="disabled">
+				</div>
+			</fieldset>
+		</div>
+		<footer>
+        	<input type='hidden' name='inp' class='buttons' value="{INSERT}">
+        	<input type="button" class="btn btn-primary" name="btninp" value="{INSERT}" onclick="check_input(frm_input);">
+    	</footer>
+	</form>
+
+</div>
+<!-- end laboratory_add_group.html -->

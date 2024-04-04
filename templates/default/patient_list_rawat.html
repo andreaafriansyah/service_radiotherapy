@@ -1,0 +1,350 @@
+<!-- start patient_list_rawat -->
+<style>
+	#periode select {
+		float: left;
+		width: 12%;
+	}
+	#periode span {
+		float: left;
+		width: 10%;
+		text-align: center;
+		font-size: 11px!important;
+		padding: 8px 0;
+	}
+</style>
+<script type="text/javascript">
+$(document).ready(function(){
+    $(".search-toggle a").click(function(){
+        $(".advanced-search").slideToggle();
+    });
+});
+function cetakList() {
+    var dt ='';
+    
+    dt += '&search='+document.getElementById('search').value;
+    dt += '&is_inp='+document.getElementById('is_inp').value;
+    dt += '&is_mcu='+document.getElementById('is_mcu').value;
+    dt += '&xls=';
+    dt += '&d='+document.getElementById('d').value;
+    dt += '&m='+document.getElementById('m').value;
+    dt += '&y='+document.getElementById('y').value;
+    dt += '&d2='+document.getElementById('d2').value;
+    dt += '&m2='+document.getElementById('m2').value;
+    dt += '&y2='+document.getElementById('y2').value;
+    dt += '&no_rm='+document.getElementById('no_rm').value;
+    dt += '&old_rm='+document.getElementById('old_rm').value;
+    dt += '&nama='+document.getElementById('nama').value;
+    dt += '&ortu='+document.getElementById('ortu').value;
+    dt += '&alamat='+document.getElementById('alamat').value;
+    dt += '&nohp='+document.getElementById('nohp').value;
+    dt += '&date_birth='+document.getElementById('date_birth').value;
+    dt += '&did='+document.getElementById('did').value;
+    dt += '&order_by='+document.getElementById('order_by').value;
+    dt += '&cetak=yes';
+    
+    popFullScreen('print.php?mod=print_list_patient'+dt, 'print_list_patient', 1024, 768, false);
+}
+
+function advance(){
+	$(".advanced-search").slideToggle();
+}
+</script>
+<div class="general-container">
+
+<!-- BEGIN DYNAMIC BLOCK: search -->
+	<!-- <h1>Daftar Pasien Rawat Jalan</h1> -->
+
+	<form action="" method="GET" name="frm" id="frm" class="forms">
+		<input name="mod" id="mod" type="hidden" value="{MOD}" />
+		<input name="search" id="search" type="hidden" value="yes" />
+		<input name="is_inp" id="is_inp" type="hidden" value="{is_inp}" />
+		<input name="is_mcu" id="is_mcu" type="hidden" value="{is_mcu}" />
+        <input type="hidden" name="xls" id="xls" value="" />
+        <input type="hidden" name="cetak" id="cetak" value="" />
+
+        <header>
+			<!-- <div class="search-toggle">
+				<a><img src="img/expand-arrow.png" alt=""></a>
+			</div> -->
+	        <img src="img/icons/analyze.png" alt="">
+	        Daftar Pasien Rawat Jalan
+        </header>
+
+        <div class="padding-10 form-bg">  
+
+        	<fieldset class="fth">
+        		<div>
+        			<label>Rekam Medis</label>
+        			<input name="no_rm" type="text"  id="no_rm" value="{VRM}" placeholder="Contoh : 00-00-01-23">
+        		</div>
+        	</fieldset>      	
+        	<fieldset class="fth">
+        		<div>
+        			<label>No. RM Lama</label>
+        			<input name="old_rm" type="text"  id="old_rm" value="{VCOLDRM}" placeholder="Contoh : 00-00-01-23" />
+        		</div>
+        	</fieldset>      	
+        	<fieldset class="fth">
+        		<div>
+        			<label>{Nama}</label>
+        			<input name="nama" type="text"  id="nama" value="{NAMA}" placeholder="Contoh : Adam Hussein">
+        		</div>
+        	</fieldset>  
+        	<fieldset class="fth">
+        		<div>
+        			<label>&nbsp;</label>
+        			<button style="float:right;width: 100%;color: #3276B1;" type="button" id="btn_adv" class="btn btn-default" onclick="advance();">Advance Search <i class="fa fa-plus-circle"></i></button>
+        		</div>
+        	</fieldset>     	
+
+			<div class="advanced-search">
+				<fieldset class="hlf">
+	        		<div id="periode">
+	        			<label style="margin-bottom: 0;">Periode</label>
+						<select name="d" id="d">
+						{D}
+						</select>
+						<select name="m" id="m" style="width: 21%;">
+						{M}
+						</select>
+						<select name="y" id="y">
+						{Y}
+						</select>
+						<span>To</span>
+						<select name="d2" id="d2">
+						{D2}
+						</select>
+						<select name="m2" id="m2" style="width: 21%;">
+						{M2}
+						</select>
+						<select name="y2" id="y2">
+						{Y2}
+						</select>
+	        		</div>
+	        	</fieldset>  
+	        	<fieldset class="hlf">
+	        		<div>
+	        			<label>Status Pasien</label>
+	        			{CB_STATUS}
+	        		</div>
+	        	</fieldset>   
+	        	<fieldset class="fixed"></fieldset>
+	        	<fieldset class="thd">
+	        		<div>
+	        			<label>{Nama Ibu}</label>
+	        			<input name="ortu" type="text"  id="ortu" value="{ORTU}" placeholder="Contoh : Winda Waty">
+	        		</div>
+	        	</fieldset>      	
+	        	<fieldset class="thd">
+	        		<div>
+	        			<label>{Alamat}</label>
+	        			<input name="alamat" type="text"  id="alamat" value="{VALM}" placeholder="Contoh : Jalan Karawitan No. 85">
+	        		</div>
+	        	</fieldset> 
+	        	<fieldset class="thd">
+	        		<div>
+	        			<label>{No.HP}</label>
+	        			<input name="nohp" type="text"  id="nohp" value="{NOHP}" placeholder="Contoh : 081234567890">
+	        		</div>
+	        	</fieldset>  
+	        	<fieldset class="fixed"></fieldset>
+	        	<fieldset class="thd">
+	        		<div>
+	        			<label>{Tgl.Lahir}</label>
+	        			<input name="date_birth" type="text"  id="date_birth" value="{VLHR}" placeholder="Contoh : 01-01-1990">
+	        		</div>
+	        	</fieldset>  
+	        	<fieldset class="thd">
+	        		<div>
+	        			<label>Bagian</label>
+	        			{DEPT}
+	        		</div>
+	        	</fieldset>  
+	        	<fieldset class="thd">
+	        		<div>
+	        			<label>Urutkan Berdasarkan</label>
+	        			{ORDER_BY}
+	        		</div>
+	        	</fieldset>  
+
+			</div>
+
+        </div>
+
+		<footer>
+			<input type="button" value="Simpan ke Excel" onclick="document.getElementById('xls').value='yes'; document.getElementById('cetak').value='yes'; document.getElementById('frm').submit();" class="btn btn-default"/>
+			<input type="button" value="Cetak" onclick="cetakList()" class="btn btn-default" />
+			<input type="submit" name="Submit"  value="{CARI}" onclick="document.getElementById('xls').value=''; document.getElementById('cetak').value='';" class="btn btn-primary" />
+		</footer>
+
+	</form>
+
+	<ul class="pages-tab four">
+		{LIST_MENU}
+	</ul>
+
+        <!-- END DYNAMIC BLOCK: search -->
+
+		<table width="100%" class="typ1 strp">
+		<thead>
+		<tr align="center">
+			<th width="2%" rowspan="3" valign="middle">
+				{No.Urut}
+			</th>
+			<th width="10%" rowspan="3" valign="middle">
+				{No.RM}
+	    </th>
+			<th width="20%"  rowspan="3" valign="middle">
+				<a href="{ACT_BYNAMA}" onclick="document.locationClick=this.href;return false;">{Nama}</a>
+	    </th>
+			<!-- <th width="18%" rowspan="2" valign="middle">
+				{Alamat}
+	    </th> -->
+			<th width="5%" rowspan="3" valign="middle" style="display : none">
+				{Tipe_Kunjungan}
+	    </th>
+			<th width="20%" rowspan="3" valign="middle">
+				{Keterangan}
+	    </th>
+			<!-- <th width="13%" rowspan="2" valign="middle">
+				{Dokter}
+	    </th> -->
+			<th width="10%" rowspan="3" valign="middle">
+				<a href="{ACT_BYTGL}" onclick="document.locationClick=this.href;return false;">{Tgl.Masuk}</a>
+	    </th>
+			<th colspan="2">
+				{Perusahaan}
+		  </th			><!-- <td width="10%">Pilihan</td> -->
+		  <!-- <th width="2%" rowspan="3" valign="middle">
+				{{Assesment Perawat}}
+			</th> -->
+			<th colspan="9" style="display:{DISP_INP};text-align: center;" >
+                        Monitoring
+          </th>
+		</tr>
+		<tr align="center">
+			<th rowspan="2" colspan="2">
+				{Nama}
+			</th>
+			<!-- <th>
+				{Surat_Jaminan}
+			</th> -->			
+			<th rowspan="2" style="display:{DISP_INP}">
+                {Registrasi}
+            </th>
+            <th rowspan="2" style="display:{DISP_INP}">
+                {Info}
+            </th>
+            <th rowspan="2" style="display:{DISP_INP}">
+                {SOAP}
+            </th>
+            <th rowspan="2" style="display:{DISP_INP}">
+                {tindakan}
+            </th>
+            <th rowspan="2" style="display:{DISP_INP}">
+                LAB
+            </th>
+            <th rowspan="2" style="display:{DISP_INP}">
+                RAD
+            </th>
+            <th rowspan="2" style="display:{DISP_INP}">
+                {Apotek}
+            </th>
+
+            <th colspan="2" style="display:{DISP_INP};text-align: center;">KASIR</th>
+		</tr>	
+		<tr style="display:{DISP_INP}">
+                <th>
+                {Bill}
+            </th>
+            <th>
+                {Payment}
+            </th>
+		</tr>	
+        </thead>
+        <tbody>
+		<!-- BEGIN DYNAMIC BLOCK: row -->
+		<tr align="center" style="background-color: {BGNYA}">
+			<td align="center">
+				{NU}
+			</td>
+			<td align="center" valign="middle">
+				{VNORM} {VOLDRM}
+			</td>
+			<td align="left">
+				<!-- {VICON} --> 
+				<a href="{HREF}" onclick="{VONCLICK}"> {VNAMA}</a> ({VVISIT})
+				
+				<span>{VALAMAT}</span>
+			</td>
+			<!-- <td align="left">
+				{VALAMAT}
+			</td> -->
+			<td align="left" style="display : none">
+				{VTIPE}
+			</td>
+			<td align="left">
+				{VDEPT}
+				<span class="text-danger"><strong>{VDOKTER}</strong></span>
+			</td>
+			<!-- <td align="left">
+				{VDOKTER}
+			</td> -->
+			<td>
+				{VTGL}
+			</td>
+			<td width="20%">
+				{VPRSHN} {VFIRM_TXT}
+				<span>{VSRT_JAMIN}</span>
+			</td>
+			<!-- <td>&nbsp;[{PILIH}]</td> -->
+			<td>&nbsp;</a>
+			</td>
+			<!-- <td>
+				<a href="#" class="hint--bottom" data-hint="Input By : {data-hint-assesment_perawat_color}">
+           <div style='border:1px solid #000;width:20px;height:20px; border-radius:100px;background: {assesment_perawat_color};'>
+           </div>
+       	</a>
+			</td>-->
+			<td align="center" style="display:{DISP_INP}">
+                {VMON_REGISTRASI}
+            </td>
+            <td align="center" style="display:{DISP_INP}">
+                {VMON_INFO}
+            </td>
+            <td align="center" style="display:{DISP_INP}">
+                {VMON_SOAP}
+            </td>
+            <td align="center" style="display:{DISP_INP}">
+                {VMON_TINDAKAN}
+            </td>
+            <td align="center" style="display:{DISP_INP}">
+                {VMON_LAB}
+            </td>
+            <td align="center" style="display:{DISP_INP}">
+                {VMON_RAD}
+            </td>
+            <td align="center" style="display:{DISP_INP}">
+                {VMON_APOTEK}
+            </td>
+            <td align="center" style="display:{DISP_INP}">
+                {VMON_BILL}
+            </td>
+            <td align="center" style="display:{DISP_INP}">
+                {VMON_PAYMENT}
+            </td>
+		</tr>
+		<!-- END DYNAMIC BLOCK: row -->
+		 {KOSONG}
+         </tbody>
+		<tfoot>
+		<tr>
+			<td colspan="9" class="paging">
+				{PREVNEXT}
+			</td>
+		</tr>
+		</tfoot>
+		</table>
+	</div>
+</div>
+<!-- end patient_list_rawat -->

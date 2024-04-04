@@ -1,0 +1,3469 @@
+<?php
+/**
+ * @author luki@terakorp.com
+ * @last modified: 2006-11-10 12:47:26
+ * Showing main App fixed_asset
+ *
+*/
+
+loadClass('dateparse');
+
+class fixed_asset extends modules
+{
+  var $tpl = "";
+  var $modname = "Accounting";
+  var $pesan = "";
+
+  var $msg = '';
+  // Range for migration Fixed Assets
+  var $migration_date_cumul   = "1/1/2007";
+  var $migration_date_detail  = "7/31/2007";
+  var $is_real_depre_enable   = true;
+  var $transdate_gl = 0;
+  var $limit_atas   = "";
+  var $limit_bawah  = "";
+
+  var $day_limit = 32; //bila tgl beli < tgl ini maka disusutkan pd bln tsb.
+
+  var $allsql = array();
+
+
+  //parameter 'base' is a caller class that extends base class
+  function fixed_asset(&$base,$submenu="")/*{{{*/
+  {
+    if (!defined("BASE_LOADED")) die("fixed_asset: base class not loaded");
+
+    //run parent's constructor
+    $this->modules();
+
+    if (method_exists($this,"sub_$submenu"))
+    {
+      $func = "sub_$submenu";
+      $this->$func($base);
+    }
+    else htmldie("fixed_asset: no submenu '$submenu' function");
+    return $this;
+  }/*}}}*/
+  
+  function sub_view_flow($base)/*{{{*/
+  {
+    $tpl = $base->_get_tpl('module_flow.html');
+    $tpl->assign('IMG','images/keuangan_flow.png');
+    $this->tpl =& $tpl;
+  }/*}}}*/
+  
+  function sub_controller($base)/*{{{*/
+  {
+    $submenu = $this->get_var('cmd');
+    if (method_exists($this,"sub_$submenu") && (!eregi('controller',$submenu)))
+    {
+      $func = "sub_$submenu";
+      $this->$func($base);
+    }
+    else 
+      return $this->sub_view_flow($base);
+  }/*}}}*/
+
+  function sub_view_module_name($base)/*{{{*/
+  {
+    $this->tpl = $base->_get_tpl('one_var.html');
+    $this->tpl->assign('ONE','<h1 class="CTitle">'.$this->modname.' </h1>');
+  }/*}}}*/
+
+  function sub_fixed_asset_menu($base)/*{{{*/
+  {
+    $tpl = $base->_get_tpl("sub_menu_report_keuangan.html");
+    $tpl->Assign('SUBMODULENAME','Fixed Asset');
+    $tpl->defineDynamicBlock('lst');
+    $menus = array(
+      $base->getLang('List Fixed Asset') => '?mod=fixed_asset&cmd=list_fa&' 
+      . MYSID,
+      $base->getLang('Add Fixed Asset') => '?mod=fixed_asset&cmd=add_fa&' 
+      . MYSID,
+      $base->getLang('Update Fixed Asset') => '?mod=fixed_asset&cmd=update_fa&' 
+      . MYSID,
+      $base->getLang('Fixed Asset Report') => '?mod=fixed_asset&cmd=report_fa&' 
+      . MYSID,
+
+      );
+
+    foreach ($menus as $k=>$v)
+    {
+      $tpl->assignDynamic('lst',array(
+        'AHREF' => $v,
+        'TITLE' => $k));
+      $tpl->parseConcatDynamic('lst');
+    }
+
+    $this->tpl = $tpl;
+  }/*}}}*/
+
+  function sub_update_fa ($base)/*{{{*/
+  {  
+    $tpl = $base->_get_tpl('fixed_asset_update_fa.html');
+    $sql = "SELECT /*format_facode(a.gfaid,a.fatid,a.original_startdate) */
+            format_facode(c.kode_perusahaan,a.fatid,split_part(a.location,'-',1),split_part(a.location,'-',2),TO_CHAR(startdate,'MM'),TO_CHAR(startdate,'YY')) ||' '||a.gfacode||' '||a.gfaname, a.gfaid FROM gl_fixed_asset a 
+            LEFT JOIN mst_perusahaan_fixed_asset c ON a.kode_supp_asset::integer = c.mpfaid
+    , fixed_asset_type b
+             WHERE
+                 a.fatid=b.fatid
+                 AND a.gfastatus=4 ORDER BY format_facode(c.kode_perusahaan,a.fatid,split_part(a.location,'-',1),split_part(a.location,'-',2),TO_CHAR(startdate,'MM'),TO_CHAR(startdate,'YY')),a.gfacode";
+    $rs = $base->dbquery($sql);
+    $data = array(
+      'depreon' => $this->get_var('depreon',date('m-Y')),
+      'MSG'     => '<font color=red>'.$this->pesan.'</font>',
+      'ECHO'    => "",
+      'facode' => $this->get_var('facode'),
+      'CBFACODE' => $rs->getMenu2('gfaid',$this->get_var('gfaid'),true,false,0),
+
+      'MOD'           => 'fixed_asset',
+      'SUB'           => $this->get_var('__submenu'),      
+      'SID'           => MYSID,
+      );
+    $tpl->assign($data);
+    //$tpl->Assign('ECHO',$this->_update_fa ($base,$tpl));
+    $this->tpl = $tpl;  
+  }/*}}}*/
+
+  function sub_update_fa_act ($base)/*{{{*/
+  {  
+    #if($_SESSION['userdata']->pid=='1')$base->db->debug = true;
+
+    //pau: lock dulu ah ...
+    $base->db->beginTrans();
+    $sql = "SELECT * FROM gl_fixed_asset FOR UPDATE";
+
+    $facode = $this->get_var('facode');
+    //die("INI: $facode");
+
+    $tpl      = $base->_get_tpl('fixed_asset_update_fa.html');    
+    //print('<pre>');  
+    if ($this->get_var('radiobutton','true')=='true')
+    {      
+      $this->is_real_depre_enable = true;
+      //echo("HHHHHHH");
+    }
+    else
+    {
+      $this->is_real_depre_enable = false;      
+      //echo("XXXXXXX");
+    }
+    //print('</pre>');
+    //die();
+
+
+    $depreon  = $this->get_var('depreon');
+    $temp = array();    
+    $temp = explode('-',$depreon);
+
+    if (count($temp)!=2)
+    {
+      $this->pesan = "Invalid Date";
+      return $this->sub_update_fa($base);
+    }
+
+    // Cek Bulan
+    if (($temp[0]>12) || ($temp[0]<1))
+    {
+      $this->pesan = "Invalid MONTH";
+      return $this->sub_update_fa($base);
+    }
+    
+    // Cek Bulan
+    if ($temp[1] < 1907) 
+    {
+      $this->pesan = "Invalid YEAR";
+      return $this->sub_update_fa($base);
+    }
+
+    // Cek Bulan & Tahun dengan tanggal sekarang
+    //if (($temp[0] > date('n')) && ($temp[1] > date('Y')))    
+    if (strtotime("{$temp[0]}/1/$temp[1]") > mktime())
+    {
+      $this->pesan = "Bulan dan tahun anda pilih melewati tanggal hari ini : ".(date('F, j Y'));
+      return $this->sub_update_fa($base);
+    }
+    elseif (($temp[0] == date('n')) && ($temp[1] == date('Y')))
+    {
+      $dayendofMonth      = date('t',mktime(0,0,0,($temp[0])+1,0,$temp[1]));              
+      if(date('j')!=$dayendofMonth)
+      {        
+        $this->pesan = "Belum memasuki masa penyusutan pada ".(date('F, j Y',strtotime("{$temp[0]}/$dayendofMonth/$temp[1]")));
+        return $this->sub_update_fa($base);
+      }
+    }
+
+    if ($this->is_real_depre_enable)
+    {
+     //echo 1;
+      $dayendofMonth      = date('t',mktime(0,0,0,($temp[0])+1,0,$temp[1]));
+      $this->limit_atas   = "{$temp[0]}/$dayendofMonth/$temp[1]";
+      //$base->db->debug=true;
+
+      $sql  = "select to_char(date(max(a.regdate)),'MM/DD/YYYY') AS limit_bawah,MAX(DATE(a.regdate)) AS maxdate from gl_fixed_asset_reg a";
+      if ($facode != '')
+      {
+        $sql .= " ,gl_fixed_asset b
+                  LEFT JOIN mst_perusahaan_fixed_asset d ON b.kode_supp_asset::integer = d.mpfaid, fixed_asset_type c WHERE a.gfaid=b.gfaid AND b.fatid = c.fatid AND /*format_facode(b.gfaid,b.fatid,b.original_startdate)*/
+        format_facode(d.kode_perusahaan,b.fatid,split_part(b.location,'-',1),split_part(b.location,'-',2),TO_CHAR(b.startdate,'MM'),TO_CHAR(b.startdate,'YY'))
+          ='$facode'";
+      }
+      $rsc = $base->dbquery($sql);
+      $this->limit_bawah  = $rsc->fields['limit_bawah'];
+      $maxdate = $rsc->fields['maxdate'];
+
+      //$this->limit_bawah  = '01/01/1970';
+  
+      $echo  = "";
+      $echo .= '<pre>';
+      $echo .= 'Batas Bawah :'.$this->limit_bawah;
+      $echo .= '<br>Batas Atas  :'.$this->limit_atas;
+      $echo .= '</pre>';
+      if ((strtotime($this->limit_atas)) < (strtotime($this->limit_bawah)) AND false)
+      {
+        if ($facode == '')
+        {
+          //$base->db->debug = true;
+          //list mana saja yg harus manual
+          $sql = "SELECT format_facode(d.kode_perusahaan,b.fatid,split_part(b.location,'-',1),split_part(b.location,'-',2),TO_CHAR(b.startdate,'MM'),TO_CHAR(b.startdate,'YY')) AS facode,MAX(a.regdate),b.gfaname
+          FROM gl_fixed_asset b 
+          INNER JOIN fixed_asset_type c ON (b.fatid = c.fatid)
+          LEFT JOIN mst_perusahaan_fixed_asset d ON (b.kode_supp_asset::integer = d.mpfaid)
+          LEFT JOIN gl_fixed_asset_reg a ON (a.gfaid=b.gfaid)
+          WHERE b.gfastatus=4 AND DATE(b.startdate) <= DATE('{$temp[1]}-{$temp[0]}-$dayendofMonth')
+          GROUP BY format_facode(d.kode_perusahaan,b.fatid,split_part(b.location,'-',1),split_part(b.location,'-',2),TO_CHAR(b.startdate,'MM'),TO_CHAR(b.startdate,'YY')) , b.gfaname
+          HAVING MAX(COALESCE(a.regdate,'1994-01-01')) < DATE('{$temp[1]}-{$temp[0]}-$dayendofMonth')
+          limit 8 ";
+          $rs = $base->dbquery($sql);
+          $facodes = '';
+          while (!$rs->EOF)
+          {
+            if ($facodes != '') $facodes .= '<br>';
+            $facodes .= $rs->fields['facode'] .' :: '. $rs->fields['gfaname'];
+            $rs->moveNext();
+          }
+          if ($facodes != '') $myfacode = "<br>Berikut sebagian F/A yang harus di depresiasi satu persatu per bulan yang dimaksud: <br>$facodes";
+          else $myfacode = "<br>Semua item F/A sudah ter depresiasi.";
+        }
+        else
+        {
+          $myfacode = "";
+        }
+
+        $this->pesan = "Penyusutan terakhir adalah ".(date('F, j Y',strtotime($this->limit_bawah))).". Tidak bisa Back Dated" . $echo . $myfacode;
+        return $this->sub_update_fa($base);
+      }
+      
+      // bila lolos kondisi diatas limit bawah diganti dengan tanggal awal penyusutan
+      //$this->limit_bawah = "{$temp[0]}/1/$temp[1]";
+    }
+    else
+    {
+      $dayendofMonth                = date('t',mktime(0,0,0,($temp[0])+1,0,$temp[1]));
+      $this->migration_date_detail  = "{$temp[0]}/$dayendofMonth/$temp[1]";      
+    }
+
+    
+    $data = array(
+      'depreon' => $depreon,
+      'MSG'     => '<font color=red>'.$this->pesan.'</font>',
+      
+      'MOD'           => 'fixed_asset',
+      'facode'           => $this->get_var('facode'),
+      'SUB'           => $this->get_var('__submenu'),      
+      'SID'           => MYSID,
+      //'ECHO'          => $echo      
+      );
+    $tpl->assign($data);
+    /* */
+    $this->transdate_gl = date('Y-m-d',strtotime($this->limit_atas));
+
+ 
+    if ($facode == '')
+      $tpl->Assign('ECHO',$this->_update_fa ($base,$tpl));
+    else
+    {
+      $gfaid = $base->dbGetOne("SELECT a.gfaid FROM gl_fixed_asset a LEFT JOIN mst_perusahaan_fixed_asset c ON a.kode_supp_asset::integer = c.mpfaid, fixed_asset_type b WHERE /*format_facode(gfaid,fatid, original_startdate)*/
+                  a.fatid=b.fatid
+                 and format_facode(c.kode_perusahaan,a.fatid,split_part(a.location,'-',1),split_part(a.location,'-',2),TO_CHAR(startdate,'MM'),TO_CHAR(startdate,'YY')) ='$facode'");
+      $this->tpl = $tpl;
+      $tpl->Assign('ECHO',$this->_update_fa ($base,$tpl,$gfaid));
+    }
+    
+    if ($this->pesan != "")
+    {     
+      //print('<pre>');
+      //print("AAAAAAAAAAAAAAAAAAAAAAAAAAAAAa".$this->pesan);
+      //print('</pre>');
+      return $this->sub_update_fa($base);
+    }
+
+    $this->tpl = $tpl;  
+  }/*}}}*/
+
+  function _update_fa ($base,$tpl,$gfaid='')/*{{{*/
+  { 
+    $facode = $this->get_var('facode');
+
+    /* 
+    $sqla = "select
+      (select count(b.gfarid)
+      from gl_fixed_asset_reg b
+      where b.gfaid=a.gfaid) + (case when extract(day from a.startdate)>".$this->day_limit." then 1 else 0 end) as numbdepreciation,
+      a.*, extract(month from a.startdate) as startmonth,
+      extract(year from a.startdate) as startyear,
+      extract(day from a.startdate) as startday
+      from gl_fixed_asset a where a.gfastatus=4";
+     */
+
+    $sqla = "select coalesce(b.numbdepre,0) as numbdepre,coalesce(b.numbdepre,0) as numbdepreciation,
+      a.*, extract(month from a.startdate) as startmonth,
+      extract(year from a.startdate) as startyear,
+      extract(day from a.startdate) as startday
+      ,to_char(b.maxdate,'MM/DD/YYYY') AS maxdate
+      from gl_fixed_asset a 
+      left join (
+          select b.gfaid,count(b.gfarid) as numbdepre
+          ,MAX(b.regdate) AS maxdate
+      from gl_fixed_asset_reg b, gl_fixed_asset a
+      where a.gfaid=b.gfaid AND DATE(b.regdate) >= DATE(a.startdate)
+      group by b.gfaid) b on b.gfaid=a.gfaid
+      where a.gfastatus=4 and coalesce(b.numbdepre,0) < a.age_month 
+/*  AND a.gfaid IN(
+2099
+,2097
+,2098
+,2081
+,2086
+,2088
+,2080
+,2090
+,2089
+,2091
+,2082
+,2092
+,2084
+,2083
+,2085
+,2093
+,2094
+,2095
+,2096
+,2087
+)*/
+";
+
+    if ($gfaid != '')
+    {
+      $sqla .= " AND a.gfaid=$gfaid";
+    }
+    //$base->db->debug=true;
+    $rs = $base->dbQuery($sqla);    
+    //$base->db->debug=false;
+    $echo="";
+    $dpre_acc = array();    
+    $i=0;
+    if (!$rs->EOF && ($this->pesan == ""))
+    {
+      //die('aaaa');
+    }
+    $n = 0;
+    while ((!$rs->EOF) && ($this->pesan==""))
+    {    
+      //hack: limit bawah tergantung id fa
+      $this->limit_bawah = $rs->fields['maxdate'];
+      $n++;
+      if ($n > 20000) die('too much depr..');
+      $must ="";
+      $sqlt = array();      
+      $sqlt = $this->_shouldDepreceate_fa($base,$rs->fields['gfaid'],$rs->fields['minimum_value'],$rs->fields['original_amount'],
+        $rs->fields['startday'],$rs->fields['startmonth'],
+        $rs->fields['startyear'],$rs->fields['age_month'],
+        $rs->fields['numbdepreciation'],($rs->fields['is_monthly']=='t'?1:0), $must);
+      $echo.=++$i.")";      
+      $echo.="<br>F/A: ".$rs->fields['gfaname'];
+      //$echo.="<br> Start      : ".$rs->fields['startmonth']."/".$rs->fields['startday']."/".$rs->fields['startyear'];
+      //$echo.="<br> Numb Depre : ".$rs->fields['numbdepre'];      
+      $echo.=$must."<br>";
+
+      //echo $must;
+      //myprint_r($sqlt);
+      //die ("hehehe");
+
+      // Return dari _shouldDepreceate_fa adalah akumulasi penyusutan pada (<1/1/2007) => 'Before'
+      // dan akumulasi penyusutan pada (1/1/2007 s/d 1/5/2007) 'After'
+      if ((!$this->is_real_depre_enable) && (($sqlt['before']!=0) || ($sqlt['after']!=0)))
+      {
+        $dpre_acc[$rs->fields['fatid']][$rs->fields['dccid']]['before']  += $sqlt['before'];
+        $dpre_acc[$rs->fields['fatid']][$rs->fields['dccid']]['after']   += $sqlt['after'];      
+      }
+      //print('<pre>');
+      //print_r($sqlt);
+      //print('</pre>');
+
+      $rs->moveNext();
+    }    
+
+        //echo 'YES';
+    if ((!$this->is_real_depre_enable) && (count($dpre_acc)>0))
+    {
+      $sqli = array();        
+      
+      foreach ($dpre_acc as $fatid => $val_bydccid)
+      {        
+        foreach ($val_bydccid as $dccid => $value)
+        {
+          $sqlt   = array();
+          $sqlt   = $this->_act_depre_gl_migrasi($base,$fatid,$dccid,$value['before'],$value['after']);
+          foreach ($sqlt as $i => $sql)
+          {
+            $sqli[] = $sql;
+          }
+        }
+      }
+      
+    }
+
+    $echo = "<script language='javascript'>alert('Update OK');</script>\n\n<!-- DEBUG:\n\n".str_replace("<br>","\n",$echo)."\n\n-->";
+    
+    if (count($this->allsql)>1)
+    {
+      //print('<pre>');
+      //print_r($this->allsql);
+      //print('</pre>');
+      //die('<h1>END</h1>');
+
+      $errmsg = '';
+      //$errmsg = $base->array_trans_execute($sqli);  
+      $errmsg = $base->array_trans_execute($this->allsql, false);
+      if ($errmsg != '')
+      {
+        $this->tpl = $base->getMessagePage('Error DB:'.$errmsg.'<br>'.$base->kcfg['backh']);
+        $echo = $this->tpl->parsedPage();
+      }
+    }
+    return $echo;
+  }/*}}}*/
+  
+  function _shouldDepreceate_fa ($base,$gfaid,$minval,$orgamount,$startday,$startmonth,$startyear,$age_month,$numbdepreciation,$tipe, &$must, $n=0)/*{{{*/
+  {
+    if ($n > 1400) die('too much loops ? ');
+    //echo "DEBUG: gfaid=$gfaid ::{$this->limit_atas}::{$this->limit_bawah}<br>";
+
+    $today= date('n/j/Y');
+    $accumulated_depre = array();
+    $accumulated_depre['before']  = 0;
+    $accumulated_depre['after']   = 0;
+    if ($tipe==1) // bulanan
+    {            
+      $dateEndOfMonth = date('t',date('n')."/0/$startyear");
+      $monEndOfMonth  = date('n',($startmonth+$numbdepreciation)."/0/$startyear");      
+      // this for using real time mode
+      //$xx             = mktime(0,0,0,date('n'),date('j'),date('Y'))-mktime(0,0,0,$startmonth,$startday,$startyear);
+      
+      // this is for using parameterized Depreciation
+      if ($this->is_real_depre_enable)
+      {
+        //$xx             = strtotime($this->limit_atas)-mktime(0,0,0,$startmonth,1,$startyear);
+        $yy = (date('Y',strtotime($this->limit_atas))) - $startyear;
+        //$must .= "(date('Y',strtotime({$this->limit_atas}))) - {$startyear} yy=$yy <br>";
+        $mm = (date('n',strtotime($this->limit_atas))) - $startmonth;
+        $xx = ($yy * 12) + ($mm);
+        $today = (date('n/j/Y',strtotime($this->limit_atas)));
+      }
+      else // Migrasi
+      {
+        //$xx             = strtotime($this->migration_date_detail)-mktime(0,0,0,$startmonth,1,$startyear);
+        $yy = (date('Y',strtotime($this->migration_date_detail))) - $startyear;
+        $mm = (date('n',strtotime($this->migration_date_detail))) - $startmonth;
+        $xx = ($yy * 12) + ($mm);
+        $today = (date('n/j/Y',strtotime($this->migration_date_detail)));        
+      }
+      //echo '$yy : '.$yy.' $mm : '.$mm.' $xx :'.$xx;
+      // this for using real time mode
+      //$numbMustDepre  = date('n', $xx) ;
+      //$numbMustDepre += 12 * (date('Y', $xx)-1970);      
+      //$must.='<br> ---$XXXX-------:'.$numbMustDepre;
+
+      //$must .= "xx=$xx startday=$startday > {$this->day_limit} <br>";
+      
+      // this is for using parameterized Depreciation
+      $numbMustDepre  = $xx + ($startday > $this->day_limit?0:1);//+ ($numbdepreciation==0?1:0);
+      //$must.='<br> ---$XXXX-------:'.$numbMustDepre; 
+
+      //
+      //echo "$numbMustDepre  = $xx + ($startday &gt; {$this->day_limit}?0:1);";
+      
+      //$numbMustDepre--;
+
+      //$must.='<br> ---DEPRECIATION-------:'.$today; 
+      //$must.='<br> ---AGE  -------:'.$numbMustDepre; 
+      //$must.='<br> ---NUMB DEPRE :'.$numbdepreciation;
+      //$must.="($numbMustDepre ". "-" ." $numbdepreciation ". "+" ." (".date('j')."==".date('t')."?0:-1));";
+
+      // this for using real time mode
+      //$numbMustDepre = ($numbMustDepre - $numbdepreciation + (date('j')==date('t')?0:-1));
+
+      // this is for using parameterized Depreciation
+      $today = ($this->is_real_depre_enable? strtotime($this->limit_atas):strtotime($this->migration_date_detail));
+      //$numbMustDepre = ($numbMustDepre - ($numbdepreciation + ($startday > $this->day_limit?0:1)) + (date('j',$today)==date('t',$today)?0:-1));
+      //
+      //echo "INI: ($numbMustDepre - $numbdepreciation ".($numbMustDepre - $numbdepreciation  + (date('j',$today))) . "==" . date('t',$today). "?0:-1))";
+
+      //
+      $numbMustDepre = ($numbMustDepre - $numbdepreciation  + (date('j',$today)==date('t',$today)?0:-1));
+
+      //echo "::ITU:$numbMustDepre $age_month  <br>";
+
+      if ($age_month < $numbMustDepre) 
+        $numbMustDepre = $age_month ;
+      if ($age_month==$numbdepreciation)
+        $numbMustDepre = 0;
+
+      
+      // pengecekan awal penyusutan 
+      // bila tanggal kurang dari $this->day_limit maka disusutkan 
+      // bila lebih dari $this->day_limit tidak disusutkan dan jumlah yang harus 
+      // disusutkan ditambah 1x (untuk akhir penyusutannya)
+      if ($startday>$this->day_limit)
+      {        
+        if ($numbdepreciation==0)
+        {
+          //if(date('j',$today)==date('t',$today))
+          //  $numbMustDepre++;
+          $numbdepreciation++;          
+          $age_plus = 1;
+        }
+        else 
+        {
+          $numbdepreciation++;            
+          $age_plus = 1;
+        }
+      }
+      else 
+        $age_plus=0;
+      
+      //$temp = (($this->is_real_depre_enable && ($numbdepreciation==0))? $numbMustDepre:($age_month - $numbdepreciation));
+      $must.="<br> * Jml hrs depresiasi:".$numbMustDepre;
+      
+      // doing depre
+      if ($numbMustDepre>0)
+      {
+        //PAU: kalo pake cara ini, maka ngga support perubahan nilai FA
+        $piecesval = ($orgamount-$minval)/$age_month;
+        //2013-03-04 bila calculated_amount ada nilainya, lsg gunakan, ini dr migrasi yg salah akumulasinya ...
+        $test_sql = "SELECT * FROM gl_fixed_asset WHERE gfaid=$gfaid";
+        $test_rs = $base->dbquery($test_sql);
+        if (floatval($test_rs->fields['calculated_amount']) > 0)
+        {
+          $piecesval = $test_rs->fields['calculated_amount'];
+        }
+
+        //harusnya dinamis:
+        //$sql = "SELECT SUM(regamount) FROM gl_fixed_asset_reg 
+          //WHERE gfaid=$gfaid AND DATE(regdate) < ";
+
+        $total_depreval = 0;
+        $sqli   = array();       
+
+        $must.='<br> * Depresiasi:';
+       
+        for ($i=$numbdepreciation;$i<$numbMustDepre+$numbdepreciation;$i++)
+        {
+          $day_depreOfMonth   = date('t',mktime(0,0,0,($startmonth + $i + 1),0,$startyear));
+          $mon_depreOfMonth   = date('n',mktime(0,0,0,($startmonth + $i + 1),0,$startyear));
+          $year_depreOfMonth  = (date('Y',mktime(0,0,0,($startmonth + $i + 1),0,$startyear)));          
+          
+          //$must.="<br> *** MONTH :".date('n/j/Y',mktime(0,0,0,($startmonth + $i + 1),$day_depreOfMonth,$startyear));
+
+          
+          $depreval = 0;
+          if ($i==0)
+          {                     
+            //$depreval = (($day_depreOfMonth-$startday)/$day_depreOfMonth) * $piecesval ;
+            if ($startday > $this->day_limit)
+              continue;
+            else
+              $depreval = $piecesval ;
+          }
+          elseif ($i<($age_month + $age_plus))
+          {
+            $depreval = $piecesval ;            
+          }                    
+          
+          // Checking if depreciation is in range of selected Month & Year
+          $is_ok = false;
+          if ($this->is_real_depre_enable)
+          {
+            $depre_date = mktime(0,0,0,$mon_depreOfMonth,$day_depreOfMonth,$year_depreOfMonth);
+           
+            if (($depre_date <= strtotime($this->limit_atas)) and ($depre_date >= strtotime($this->limit_bawah)))
+              $is_ok = true;
+            elseif ($depre_date < strtotime($this->limit_bawah)) 
+            {
+              /**
+              $this->pesan = "Ada Penyusutan yang back DATED ".$base->dbGetOne("select gfaname from gl_fixed_asset where gfaid=$gfaid").
+                " pada ".date('F, j Y',$depre_date) . " limit={$this->limit_bawah}";
+              break;
+              **/
+         //$sqlt = $this->_shouldDepreceate_fa($base,$rs->fields['gfaid'],$rs->fields['minimum_value'],$rs->fields['original_amount'],
+        //$rs->fields['startday'],$rs->fields['startmonth'],
+        //$rs->fields['startyear'],$rs->fields['age_month'],
+        //$rs->fields['numbdepreciation'],($rs->fields['is_monthly']=='t'?1:0), $must);
+              //$this->_shouldDepreceate_fa ($base,$gfaid,$minval,$orgamount,$startday,$startmonth,$startyear,$age_month,$numbdepreciation,$tipe, $must);
+              //susutkan satu persatu sampai bulan ini
+              //die($this->limit_atas . ':' . " pada ".date('F, j Y',$depre_date) . " limit={$this->limit_bawah}");
+
+              //berapa kali harus di susutkan ?
+              $skr = $this->limit_atas;
+              $skr2 = $this->limit_bawah;
+              $tesbln = intval(date('m',$depre_date));
+              $testhn = intval(date('Y',$depre_date));
+              $blnnow = intval(date('m',strtotime($this->limit_bawah)));
+              $beda = 0;
+              $tes = intval(date('Y',strtotime($this->limit_bawah))) - $testhn - 1;
+              if ($tes > 0)
+              {
+                $beda = ($tes * 12) + (12 - $tesbln);
+              }
+              elseif ($tes == 0)
+              {
+                $beda = (12 - $tesbln);
+              }
+
+              $beda += ($blnnow - $tesbln - 1);
+              for ($b=0; $b<$beda; $b++)
+              {
+                if ($tesbln == 12) 
+                {
+                  $testhn++;
+                  $tesbln = 1;
+                }
+                else $tesbln++;
+
+                $this->limit_atas = "$tesbln/28/$testhn";
+                $this->limit_bawah = "$tesbln/1/$testhn";
+                $n++;
+                echo "$skr:: ({$this->limit_atas},{$this->limit_bawah}) $b :: beda=$beda this _shouldDepreceate_fa ( $gfaid,$minval,$orgamount,$startday,$startmonth,$startyear,$age_month,$numbdepreciation,$tipe, $must,$n); <br>\n";
+                $this->_shouldDepreceate_fa ($base,$gfaid,$minval,$orgamount,$startday,$startmonth,$startyear,$age_month,$numbdepreciation,$tipe, $must,$n);
+               //$sqlt = $this->_shouldDepreceate_fa($base,$rs->fields['gfaid'],$rs->fields['minimum_value'],$rs->fields['original_amount'],
+              //$rs->fields['startday'],$rs->fields['startmonth'],
+              //$rs->fields['startyear'],$rs->fields['age_month'],
+              //$rs->fields['numbdepreciation'],($rs->fields['is_monthly']=='t'?1:0), $must);
+              //$this->_shouldDepreceate_fa ($base,$gfaid,$minval,$orgamount,$startday,$startmonth,$startyear,$age_month,$numbdepreciation,$tipe, $must);
+
+              }
+              //reset
+              $this->limit_atas = $skr;
+              $this->limit_bawah = $skr2;
+              //die(" pada ".date('F, j Y',$depre_date) . " limit={$this->limit_bawah} {$this->limit_atas}" . " INI:  $beda");
+
+            }
+          }
+          else // batas penyusutan untuk data migrasi
+          {
+            $depre_date = mktime(0,0,0,$mon_depreOfMonth,$day_depreOfMonth,$year_depreOfMonth);            
+            if ($depre_date <= strtotime($this->migration_date_detail)) 
+            {
+              $is_ok = true;
+            }
+          }
+
+          if ($depreval>0)
+          {          
+            $must.="<br> ** Depresiasi ke :".($i + ($startday > $this->day_limit?0:1))."-------:";          
+            $must.='<br> ** Tanggal :'.date('n/j/Y',mktime(0,0,0,$mon_depreOfMonth,$day_depreOfMonth,$year_depreOfMonth));
+            $must.='<br> ** Nilai :'.$this->format_money($base,$depreval);
+            $must.='<br>';
+          }          
+
+    $cek_origin_amount = $base->dbGetOne("SELECT original_amount FROM gl_fixed_asset WHERE gfaid = ".$gfaid);
+          // inserting depre
+          if (($is_ok)&&($depreval>0))
+          {            
+            
+            //$sqli[] = $this->_act_depre ($base,$gfaid,$depreval,mktime(0,0,0,$mon_depreOfMonth,$day_depreOfMonth,$year_depreOfMonth)); 
+            $sqli[] = $this->_act_depre ($base,$gfaid,$depreval,$this->transdate_gl); 
+            //$this->transdate_gl = mktime(0,0,0,$mon_depreOfMonth,$day_depreOfMonth,$year_depreOfMonth);
+            $total_depreval += $depreval;          
+          }
+          #elseif($depreval<=0)
+    elseif ($depreval <= 0 && $cek_origin_amount <> 0)
+          {
+            $this->pesan = "Ada Penyusutan yang NOL ".$base->dbGetOne("select gfaname from gl_fixed_asset where gfaid=$gfaid").
+              " pada ".date('F, j Y',$depre_date);
+            break;
+          }
+
+          // for migration data
+          if ((!$this->is_real_depre_enable)&&($is_ok))
+          {
+            $depre_date = mktime(0,0,0,$mon_depreOfMonth,$day_depreOfMonth,$year_depreOfMonth);              
+            if ($depre_date < strtotime($this->migration_date_cumul))
+              $accumulated_depre['before']  += $depreval;
+            elseif (($depre_date >= strtotime($this->migration_date_cumul)) and ($depre_date <= strtotime($this->migration_date_detail)))
+              $accumulated_depre['after']   += $depreval;
+          }
+        }
+        // inserting gl
+               
+        if (($this->is_real_depre_enable) && ($total_depreval>0))
+        {                    
+          $sqlt   = array();
+          $sqlt   = $this->_act_depre_gl ($base,$gfaid,$total_depreval,$this->transdate_gl);
+          //print('<pre>');
+          //print_r($this->transdate_gl);
+          //print_r($sqlt);
+          //print('</pre>');
+          //die();
+          
+          foreach ($sqlt as $i => $sql)
+          {
+            $sqli[] = $sql;
+          }
+        }             
+      } 
+    }
+    else // tahunan
+    {
+      $dateEndOfMonth = date('t',date('n')."/0/$startyear");
+      $monEndOfMonth  = date('n',($startmonth+$numbdepreciation)."/0/$startyear");      
+      $numbMustDepre  = date('y', mktime(0,0,0,date('n'),date('j'),date('Y'))) - date('y', mktime(0,0,0,$startmonth,$startday,$startyear)) ;
+
+      $must.='<br> ---TODAY-------:'.$today;      
+      $must.='<br> ---NUMB DEPRE :'.$numbdepreciation;
+      $numbMustDepre = $numbMustDepre - $numbdepreciation;
+      $must.='<br> ---NUMB MUST DEPRE :'.$numbMustDepre ;      
+
+      // doing depre
+      if ($numbMustDepre>0)
+      {
+        $piecesval = ($orgamount-$minval)/$age_month;
+        //2013-03-04 bila calculated_amount ada nilainya, lsg gunakan, ini dr migrasi yg salah akumulasinya ...
+        $test_sql = "SELECT * FROM gl_fixed_asset WHERE gfaid=$gfaid";
+        $test_rs = $base->dbquery($test_sql);
+        if (floatval($test_rs->fields['calculated_amount']) > 0)
+        {
+          $piecesval = $test_rs->fields['calculated_amount'];
+        }
+
+        $total_depreval = 0;
+        $sqli   = array();        
+
+        $must.='<br><br> *** MUST DOING DEPRE-------';
+        for ($i=$numbdepreciation;$i<$numbMustDepre+$numbdepreciation;$i++)
+        {
+          //$day_depreOfMonth = date('t',mktime(0,0,0,12,31,$startyear));
+          //$mon_depreOfMonth = date('n',mktime(0,0,0,12,31,$startyear));
+          
+          $must.="<br> *** DEPRE No :".($i + 1)."-------:";          
+          $must.='<br> *** DEPRE On :'.date('n/j/Y',mktime(0,0,0,12,31, $startyear + $i  ));
+          $depreval = 0;
+          if ($i==0)
+          {                        
+            $depreval = ((12-$startmonth+1)/12) * $piecesval ;
+          }
+          elseif ($i==$age_month)
+          {
+            $depreval = (($startmonth)/12) * $piecesval ;
+          }
+          elseif($i<$age_month)
+          {
+            $depreval = $piecesval ;            
+          }          
+          $must.='<br> *** DEPRE value :'.$this->format_money($base,$depreval);
+          
+
+          //$must.='<br> ---NEXT DEPRE :'.date('n/j/Y',mktime(0,0,0,12,31,$startyear+$numbMustDepre+1));          
+          $must.='<br>';
+          
+          // Checking if depreciation is in range of selected Month & Year
+          $is_ok = false;
+          if ($this->is_real_depre_enable)
+          {
+            $depre_date = mktime(0,0,0,12,31, $startyear + $i );
+            if (($depre_date >= strtotime($this->limit_atas)) and ($depre_date < strtotime($this->limit_bawah)))
+              $is_ok = true;
+            elseif ($depre_date < strtotime($this->limit_bawah)) 
+            {
+              $this->pesan = "Ada Penyusutan yang back DATED ".$base->dbGetOne("select gfaname from gl_fixed_asset where gfaid=$gfaid");
+              break;              
+            }
+          }
+          else // batas penyusutan untuk data migrasi
+          {
+            if ($depre_date <= strtotime($this->migration_date_detail)) 
+            {
+              $is_ok = true;
+            }
+          }
+
+          // inserting depre 
+          if ($is_ok)
+          {
+            $depre_yearly = date('Y', $this->limit_atas);
+            //$sqli[] = $this->_act_depre ($base,$gfaid,$depreval,mktime(0,0,0,12,31, $startyear + $i ));
+            $sqli[] = $this->_act_depre ($base,$gfaid,$depreval,mktime(0,0,0,12,31, $depre_yearly));
+            $total_depreval += $depreval;
+            //$this->transdate_gl = mktime(0,0,0,12,31, $startyear + $i );            
+          }
+
+          // for migration data
+          if ((!$this->is_real_depre_enable)&&($is_ok))
+          {
+            $depre_date = mktime(0,0,0,12,31, $startyear + $i);              
+            if ($depre_date < strtotime($this->migration_date_cumul))
+              $accumulated_depre['before']  += $depreval;
+            elseif (($depre_date >= strtotime($this->migration_date_cumul)) and ($depre_date <= strtotime($this->migration_date_detail)))
+              $accumulated_depre['after']   += $depreval;
+          }
+        }
+        // inserting gl
+        ///* 
+        if (($this->is_real_depre_enable)&& ($total_depreval>0))
+        {
+          $sqlt   = array();
+          $sqlt   = $this->_act_depre_gl ($base,$gfaid,$total_depreval,$this->transdate_gl);
+          foreach ($sqlt as $i => $sql)
+          {
+            $sqli[] = $sql;
+          }
+        }
+        //*/
+      }
+    }
+
+    if ((is_array($sqli))&&($this->pesan=="") && (count($sqli)>0))
+    {
+      /*
+      print('<pre>');
+      print('test<br>');
+      print_r($sqli);
+      print('</pre>');
+      die();
+
+      $errmsg = '';
+      $errmsg = $base->array_trans_execute($sqli);  
+      if ($errmsg != '')
+        $this->pesan = 'Error DB:'.$errmsg.'<br>'.$base->kcfg['backh'];
+      */
+      foreach ($sqli as $k=>$v)
+      {
+        $this->allsql[] = $v;
+      }
+    }
+    return $accumulated_depre;
+  }/*}}}*/
+
+  function _act_depre ($base,$gfaid,$depreval,$depredate)/*{{{*/
+  {        
+    $sql="select * from gl_fixed_asset where gfaid=$gfaid";
+    $rs = $base->dbQuery($sql);
+    
+
+    $reg = array(
+      'gfaid'       => $gfaid,
+      'regamount'   => $depreval,
+      'original_amount'   => $rs->fields['original_amount'],
+      'regdate'     => $depredate,
+      'create_id'   => $_SESSION['userdata']->pid,
+      'modify_id'   => $_SESSION['userdata']->pid,
+    );
+
+    $rsins  = $base->dbQuery("select * from gl_fixed_asset_reg where 1=2");
+
+    $sql   = $base->db->getInsertSql($rsins,$reg);
+    return $sql;
+  }/*}}}*/
+  
+  function _act_depre_gl ($base,$gfaid,$depreval,$depredate)/*{{{*/
+  {    
+    $sql="select * from gl_fixed_asset where gfaid=$gfaid";
+    $rs = $base->dbQuery($sql);
+    $sqli   = array();
+
+    // GL TRANS
+    $gltrans = array(
+      'gltid'       => $base->dbGetOne("SELECT NEXTVAL('gl_trans_gltid_seq')"),
+      'gttid'       => 14,
+      'reff_id'       => $gfaid,
+      'trans_date'  => $this->transdate_gl,
+      //'dccid'       => $rs->fields['dccid'],      
+      'description' => 'Akumulasi Penyusutan Fixed Asset',
+      'create_id'   => $_SESSION['userdata']->pid,
+      'modify_id'   => $_SESSION['userdata']->pid,
+    );
+    $rsins  = $base->dbQuery("select * from gl_trans where 1=2");
+    $sqli[] = $base->db->getInsertSql($rsins,$gltrans);       
+  
+    //masukkan ke GL trans  
+    $sqla       = "select * from gl_transdetail where 1=2";
+    $rst        = $base->dbQuery($sqla);
+    $create_id  = $_SESSION['userdata']->pid;
+    // debet
+    $data=array(
+        'gltid'       => $gltrans['gltid'],
+        'reff_id'       => $gfaid,
+        'coaid'       => $rs->fields['coaid_depreciation'],
+        'dccid'       => $rs->fields['dccid'],              
+        'debet'       => $depreval,
+        'credit'      => 0,
+        'detailnote'  => "Beban Penyusutan ".$rs->fields['gfaname'],
+        'modify_id'   => $create_id,
+        'create_id'   => $create_id
+      );
+    $sqli[] = $base->db->getInsertSQL($rst,$data);
+
+    // credit
+    $data=array(
+        'gltid'       => $gltrans['gltid'],
+        'reff_id'       => $gfaid,
+        'coaid'       => $rs->fields['coaid_accumulated'],
+        'dccid'       => $rs->fields['dccid'],              
+        'debet'       => 0,
+        'credit'      => $depreval,
+        'detailnote'  => "Akumulasi Penyusutan ".$rs->fields['gfaname'],
+        'modify_id'   => $create_id,
+        'create_id'   => $create_id
+      );
+    $sqli[] = $base->db->getInsertSQL($rst,$data);
+    
+    // add by UQ 4 autoposted GL
+    
+    $sqqq     = "select a.setup_value from global_setup a
+      where a.setup_group='accounting' and a.setup_name='auto_posting'";
+    $autopost = ($base->dbGetOne($sqqq))=='t'?true:false;
+    if ($autopost)
+    {
+      $sqqq   = "update gl_trans set is_posted=true where gttid=14 and gltid={$gltrans['gltid']}";
+      $sqli[] = $sqqq;
+    }
+   
+    return $sqli;
+  }/*}}}*/
+
+  function _act_depre_gl_migrasi ($base,$fatid,$dccid,$before_val,$after_val)/*{{{*/
+  {    
+    $sql="select * from global_setup where setup_link=$fatid and setup_group='map_fa'";
+    $rs = $base->dbQuery($sql);
+    // Setup COA from global setup
+    $array_coa = array();
+    
+    $array_coa['migrasi'] = $base->dbGetOne("select setup_link from global_setup 
+      where setup_group='accounting_coa_mapping' and setup_value='Migrasi Asset'");
+    while(!$rs->EOF)
+    {
+      if ($rs->fields['setup_name']=='coa fa')
+        $array_coa['coa fa'] = $rs->fields['setup_value'];
+      elseif ($rs->fields['setup_name']=='coa acc fa')
+        $array_coa['coa acc fa'] = $rs->fields['setup_value'];
+      elseif ($rs->fields['setup_name']=='coa beban fa')
+        $array_coa['coa beban fa'] = $rs->fields['setup_value'];
+      $rs->moveNext();
+    }
+
+    $fatname = $base->dbGetOne("select fatname from fixed_asset_type where fatid=$fatid");
+    $sqli   = array();
+    // GL TRANS
+    $gltrans = array(
+      'gltid'       => $base->dbGetOne("SELECT NEXTVAL('gl_trans_gltid_seq')"),
+      'gttid'       => 10,
+      //'dccid'       => $rs->fields['dccid'],     
+      'trans_date'  => '2007-07-31',
+
+      'description' => 'Migrasi Akumulasi Penyusutan Fixed Asset '.$fatname,
+      'create_id'   => $_SESSION['userdata']->pid,
+      'modify_id'   => $_SESSION['userdata']->pid,
+    );
+    $rsins  = $base->dbQuery("select * from gl_trans where 1=2");
+    $sqli[] = $base->db->getInsertSql($rsins,$gltrans);       
+  
+    //masukkan ke GL trans  
+    $sqla       = "select * from gl_transdetail where 1=2";
+    $rst        = $base->dbQuery($sqla);
+    $create_id  = $_SESSION['userdata']->pid;
+    
+    // Debet
+    // Migrasi Asset
+    $data=array(
+        'gltid'       => $gltrans['gltid'],
+        'coaid'       => $array_coa['migrasi'],                
+
+        'debet'       => $before_val,
+        'credit'      => 0,
+        'detailnote'  => "Migrasi Akumulasi penyusutan {$fatname}, sebelum 2007",
+        'modify_id'   => $create_id,
+        'create_id'   => $create_id
+      );
+    if ($before_val!=0)
+    $sqli[] = $base->db->getInsertSQL($rst,$data);
+
+    // Debet
+    // Beban Penyusutan
+    $data=array(
+        'gltid'       => $gltrans['gltid'],
+        'coaid'       => $array_coa['coa beban fa'],
+        'dccid'       => $rs->fields['dccid'],
+
+        'debet'       => $after_val,
+        'credit'      => 0,
+        'detailnote'  => "Migrasi Akumulasi penyusutan {$fatname}, setelah 2007",
+        'modify_id'   => $create_id,
+        'create_id'   => $create_id
+      );
+    if ($after_val!=0)      
+    $sqli[] = $base->db->getInsertSQL($rst,$data);
+
+    // credit Akumulasi
+    $data=array(
+        'gltid'       => $gltrans['gltid'],
+        'coaid'       => $array_coa['coa acc fa'],
+        'dccid'       => $rs->fields['dccid'],
+
+        'debet'       => 0,
+        'credit'      => $before_val + $after_val,
+        'detailnote'  => "Akumulasi Penyusutan {$fatname} s/d ".(date('F, j Y',strtotime($this->migration_date_detail))),
+        'modify_id'   => $create_id,
+        'create_id'   => $create_id
+      );
+    $sqli[] = $base->db->getInsertSQL($rst,$data);
+    
+    
+    //add by UQ 4 autoposted GL
+    $sqqq     = "select a.setup_value from global_setup a
+      where a.setup_group='accounting' and a.setup_name='auto_posting'";
+    $autopost = ($base->dbGetOne($sqqq))=='t'?true:false;
+    if ($autopost)
+    {
+      $sqqq   = "update gl_trans set is_posted=true where gttid=14 and gltid={$gltrans['gltid']}";
+      $sqli[] = $sqqq;
+    }    
+
+    return $sqli;
+  }/*}}}*/
+
+  function sub_approval_fa ($base)/*{{{*/
+  {
+   // $base->db->debug = true;
+    $gfaid= $this->get_var('gfaid',0);
+    $gfaname= $this->get_var('gfaname','');
+    $gfacode= $this->get_var('gfacode','');
+    $original_amount= $this->get_var('original_amount',0);
+    $minimum_value= $this->get_var('minimum_value',0);
+    $gfadesc= $this->get_var('gfadesc','');
+    $startdate= $this->get_var('startdate',date('d-m-Y'));
+    $is_monthly= $this->get_var('is_monthly','t');
+    $age_month_year = $this->get_var('age_month_year',0);
+    $age_month_month = $this->get_var('age_month_month',0);
+    $gfastatus= $this->get_var('gfastatus',2);
+    $coaid= $this->get_var('coaid',0);
+    $coaid_cashbank= $this->get_var('coaid_cashbank',0);
+    $coaid_accumulated= $this->get_var('coaid_accumulated',0);
+    $coaid_depreciation= $this->get_var('coaid_depreciation',0);
+    $fatid= $this->get_var('fatid',0);
+    $age_month = ($age_month_year * 12) + $age_month_month;
+  
+    $alstatus = $this->get_var('alstatus');
+    $alnote = $this->get_var('alnote');
+    $create_id = $_SESSION['userdata']->pid;
+
+    if ($gfaid == '' || $alstatus == '')
+    {
+     htmldie('INPUT ERROR: No ID.s'.$gfaid.' a'.$alstatus);
+    }
+    $sql=array();
+    //insert ke log
+    $sql[0] = "INSERT INTO approval_log (altype,ref_id,alstatus,alnote,alby)
+      VALUES (16,{$gfaid},{$alstatus},'{$alnote}',".$_SESSION['userdata']->pid.");";
+
+    if ($alstatus == 1) //aprove
+    {
+      /*
+      $gltid = $base->dbGetOne("select gltid from gl_trans where reff_id=$gfaid");
+      
+      if ($gltid > 0)
+      {
+        $sql = "delete from gl_transdetail where gltid=$gltid"; 
+        $ok = $base->dbQuery($sql);
+        $sql = "delete from gl_trans where gltid=$gltid";
+        $ok = $base->dbQuery($sql);
+      }
+       
+      //masukkan ke GL trans
+      $gltid = $base->dbGetOne("SELECT NEXTVAL('gl_trans_gltid_seq')");
+      $sql[] = "insert into gl_trans (gltid,gttid,description,trans_date,reff_id,create_id,modify_id) 
+        values ($gltid,13,'Pembelian Fixed Asset','".date('Y-m-d H:i:s')."',$gfaid,
+      {$_SESSION['userdata']->pid},{$_SESSION['userdata']->pid})";
+      
+      //masukkan ke GL trans  
+      $sqla = "select * from gl_transdetail where 1=2";
+      $rst = $base->dbQuery($sqla);
+      $create_id = $_SESSION['userdata']->pid;
+      $data=array(
+        'gltid' => $gltid,
+        'coaid' => $coaid,
+        'debet'=> $original_amount,
+        'credit' => 0,
+        'detailnote' => $gfaname,
+        'modify_id' =>$create_id,
+        'create_id' => $create_id
+      );
+     $sql[] = $base->db->getInsertSQL($rst,$data);
+
+     $data=array(
+          'gltid' => $gltid,
+          'coaid' => $coaid_cashbank,
+          'debet'=> 0,
+          'credit' => $original_amount,
+          'detailnote' => 'Pembelian '.$gfaname,
+          'modify_id' =>$create_id,
+          'create_id' => $create_id
+            );
+     $sql[]= $base->db->getInsertSQL($rst,$data);    
+       */
+
+     // update fixed asset
+     $sql[] ="update gl_fixed_asset set gfaname='$gfaname',gfacode='$gfacode',original_amount=$original_amount,
+       minimum_value=$minimum_value,gfadesc='$gfadesc',startdate='$startdate',is_monthly='$is_monthly',
+       gfastatus=4,coaid=$coaid,fatid=$fatid,age_month=$age_month,modify_id=$create_id,modify_time= now()
+       ,coaid_cashbank= $coaid_cashbank,coaid_accumulated= $coaid_accumulated,coaid_depreciation= $coaid_depreciation 
+       where gfaid=$gfaid";
+    }
+    else //reject aprove
+    {
+     $sql[] ="update gl_fixed_asset set gfastatus=2 where gfaid=$gfaid";
+    }
+
+    //NEW CODE!!!
+    $errmsg = $base->array_trans_execute($sql);
+    if ($errmsg != '')
+      $this->tpl = $base->getMessagePage('Error DB:'.$errmsg.'<br>'.$base->kcfg['backh']);
+    else
+      $this->tpl = $base->getMessagePage('Update OK. Please wait ...<script language="javascript">location.replace(\'?mod=fixed_asset&cmd=list_fa&__submenu=3&'.MYSID.'\');</script>\')');  
+  }/*}}}*/
+  
+  function sub_add_fa_act ($base)/*{{{*/
+  {
+    $gfaid= $this->get_var('gfaid',0);  
+    $gfaname= $this->get_var('gfaname','');
+    $gfacode= $this->get_var('gfacode','');
+
+    #add rezon
+
+    $lokasi_gedung = $this->get_var('lokasi_gedung');
+    $lokasi_lantai = $this->get_var('lokasi_lantai');
+    $kode_perusahaan = $this->get_var('kode_perusahaan');
+
+    ## end rezon
+
+    $original_amount= $this->get_var('original_amount',0);
+    $minimum_value= $this->get_var('minimum_value',0);
+    $gfadesc= $this->get_var('gfadesc','');
+    $startdate= $this->get_var('startdate',date('d-m-Y'));
+    $is_monthly= $this->get_var('is_monthly','t');
+    //$is_yearly= $this->get_var('is_yearly','f');
+    $age_month_year = $this->get_var('age_month_year',0);
+    $age_month_month = $this->get_var('age_month_month',0);
+    $gfastatus= $this->get_var('gfastatus',2);
+    $coaid= $this->get_var('coaid',0);
+    $coaid_cashbank= $this->get_var('coaid_cashbank',0);
+    $coaid_accumulated= $this->get_var('coaid_accumulated',0);
+    $coaid_depreciation= $this->get_var('coaid_depreciation',0);
+    $fatid= $this->get_var('fatid',0);
+    $dccid= $this->get_var('dccid',0);
+    $location = $lokasi_gedung.'-'.$lokasi_lantai;//$this->get_var('location');
+
+    $age_month = ($age_month_year * 12) + $age_month_month;
+
+    $base->db->begintrans();
+    $pid=$_SESSION['userdata']->pid;
+    if ($gfaid==0)
+    {
+      $sql= "insert into gl_fixed_asset 
+      (coaid_depreciation,coaid_accumulated,coaid_cashbank,gfaname,gfacode,original_amount,minimum_value,gfadesc,startdate,is_monthly,gfastatus,coaid,fatid,age_month,modify_id,create_id,dccid,original_startdate,location,kode_supp_asset) values
+      ($coaid_depreciation,$coaid_accumulated,$coaid_cashbank,'$gfaname','$gfacode',$original_amount,$minimum_value,'$gfadesc','$startdate','$is_monthly',$gfastatus,$coaid,$fatid,$age_month,$pid,$pid,$dccid,'$startdate','$location','".$kode_perusahaan."') ";    
+    }
+    else
+    {
+      $sql= "update gl_fixed_asset set gfaname='$gfaname',gfacode='$gfacode',original_amount=$original_amount,
+      minimum_value=$minimum_value,gfadesc='$gfadesc',startdate='$startdate',is_monthly='$is_monthly',
+      gfastatus=$gfastatus,coaid=$coaid,fatid=$fatid,age_month=$age_month,modify_id=$pid,modify_time= now(), 
+      coaid_cashbank= $coaid_cashbank,coaid_accumulated= $coaid_accumulated,coaid_depreciation= $coaid_depreciation, kode_supp_asset = '".$kode_perusahaan."',
+      dccid =$dccid ,
+      original_startdate = '$startdate',
+      location = '$location'
+      where gfaid=$gfaid";
+    }
+    //$base->db->debug=true;
+    $ok = $base->dbquery($sql,$errmsg='');
+    //$errmsg = $base->array_trans_execute($sql);
+      if (!$ok)
+    { 
+      $base->db->rollbacktrans();
+      $this->tpl = $base->getMessagePage('Error DB:'.$errmsg.'<br>'.$base->kcfg['backh']);   
+    }
+      else
+    {
+      $base->db->committrans();
+      $this->tpl = $base->getMessagePage('Update OK. Please wait ...<script language="javascript">location.replace(\'?mod=fixed_asset&cmd=list_fa&__submenu=3&'.MYSID.'\');</script>\')');
+    }
+  }/*}}}*/
+  
+  function sub_add_fa ($base)/*{{{*/
+  {
+    $tpl    = $base->_get_tpl('fixed_asset_add.html');
+    $gfaid  = $this->get_var('gfaid',0);
+    $gfaname= $this->get_var('gfaname','');
+    $gfacode= $this->get_var('gfacode','');
+    $original_amount= $this->get_var('original_amount',0);
+    $minimum_value  = $this->get_var('minimum_value',0);
+    $gfadesc    = $this->get_var('gfadesc','');
+    //$startdate  = $this->get_var('startdate',date('d-m-Y'));
+    $is_monthly = $this->get_var('is_monthly','t');
+    $age_month_year   = $this->get_var('age_month_year',0);
+    $age_month_month  = $this->get_var('age_month_month',0);
+    $gfastatus  = $this->get_var('gfastatus',2);
+    $coaid      = $this->get_var('coaid',0);
+    $coaid_cashbank     = $this->get_var('coaid_cashbank',0);
+    $coaid_accumulated  = $this->get_var('coaid_accumulated',0);
+    $coaid_depreciation = $this->get_var('coaid_depreciation',0);
+    $fatid  = $this->get_var('fatid',0);
+    $dccid  = $this->get_var('dccid',0);
+    $location = $this->get_var('location');
+    $kode_per = $this->get_var('kode_perusahaan');
+    //if($_SESSION['userdata']->pid=='1') $base->db->debug =true;
+    
+    $age_month = ($age_month_year * 12) + $age_month_month;
+    if ($gfaid==0)
+    {   
+      $gfastatus=2;
+    }
+    else
+    {
+      $sql  = "SELECT *,to_char(a.original_startdate,'DD-MM-YYYY') as original_startdate , to_char(a.startdate,'DD-MM-YYYY') as startdate ,
+              --format_facode(a.gfaid,a.fatid,a.original_startdate) as facode
+              format_facode(c.kode_perusahaan,a.fatid,split_part(a.location,'-',1),split_part(a.location,'-',2),TO_CHAR(startdate,'MM'),TO_CHAR(startdate,'YY')) as facode
+           FROM gl_fixed_asset a
+           LEFT JOIN mst_perusahaan_fixed_asset c ON a.kode_supp_asset::integer = c.mpfaid, fixed_asset_type b
+             WHERE
+                 a.fatid=b.fatid
+         and a.gfaid=$gfaid";
+      $rs   = $base->dbquery($sql);
+      
+      $facode  = $rs->fields['facode'];
+
+ //    echo "<pre>".$sql."</pre>";
+      $gfaname  = $rs->fields['gfaname'];
+      $gfacode  = $rs->fields['gfacode'];
+      $original_amount  = $rs->fields['original_amount'];
+      $minimum_value    = $rs->fields['minimum_value'];
+      $gfadesc    = $rs->fields['gfadesc'];
+      $startdate  = $rs->fields['startdate'];
+      $is_monthly = $rs->fields['is_monthly'];
+      $age_month  = $rs->fields['age_month'];
+      //$age_month_year = $rs->fields['age_month_year'];
+      //$age_month_month = $rs->fields['age_month_month'];
+      $gfastatus  = $rs->fields['gfastatus'];
+      $coaid      = $rs->fields['coaid'];
+      $coaid_cashbank     = $rs->fields['coaid_cashbank'];
+      $coaid_accumulated  = $rs->fields['coaid_accumulated'];
+      $coaid_depreciation = $rs->fields['coaid_depreciation'];
+      $fatid  = $rs->fields['fatid'];
+      $dccid  = $rs->fields['dccid'];
+      $original_startdate = $rs->fields['original_startdate'];
+      $location = explode('-',$rs->fields['location']);
+      $kode_per = $rs->fields['kode_supp_asset'];
+      $gedung_lo = $location[0];
+      $lantai_lo = $location[1];
+
+
+      //$tpl->defineDynamicBlock('row');
+      //$tpl->Assign('row','');
+    }
+
+    $fxStatus = "<img src='images/mark".$gfastatus.".gif' width='16' height='16' align='left'>&nbsp;&nbsp;";
+    if ($gfastatus==1)
+    {
+      $fxStatus = $fxStatus."Rejected";
+    }
+    else if ($gfastatus==2)
+    {
+      $fxStatus = $fxStatus."Not Processeed";
+      $tpl->defineDynamicBlock('showhide');
+      $tpl->Assign('showhide','');
+      $tpl->defineDynamicBlock('approval');
+      $tpl->Assign('approval','');        
+    }
+    else if ($gfastatus==3)
+    {   
+      $fxStatus = $fxStatus."Wait For Approval";
+      $tpl->defineDynamicBlock('showhide');
+      $tpl->Assign('showhide','');
+      $tpl->defineDynamicBlock('showhide_save');
+      $tpl->Assign('showhide_save','');
+    }
+    else if ($gfastatus==4)
+    {
+      $fxStatus = $fxStatus."Approve";
+      $tpl->defineDynamicBlock('showhide_save');
+      $tpl->Assign('showhide_save','');
+      $tpl->defineDynamicBlock('approval');
+      $tpl->Assign('approval','');
+    }
+    else if ($gfastatus==5)
+    {
+      $fxStatus = $fxStatus."Write Off";
+      $tpl->defineDynamicBlock('showhide_save');
+      $tpl->Assign('showhide_save','');
+      $tpl->defineDynamicBlock('approval');
+      $tpl->Assign('approval','');
+    }
+   
+    $sql = "SELECT coacode||'-'||coaname as coaconame, coaid FROM gl_coa 
+      where is_valid ='t' and allow_post='t' and coatid=1";
+    $rs     = $base->dbquery($sql);
+    $coaid  = $rs->getMenu2('coaid',$coaid,false,false,0,"class='box'");
+    
+    $sql    = "SELECT coacode||'-'||coaname as coaconame, coaid FROM gl_coa 
+      where is_valid ='t' and allow_post='t' and coatid=1 and default_account='B_ASSET_ACCT'";
+    $rs     = $base->dbquery($sql);
+    $coaid_cashbank = $rs->getMenu2('coaid_cashbank',$coaid_cashbank,false,false,0,"class='box'");
+    
+    $sql    = "SELECT coacode||'-'||coaname as coaconame, coaid FROM gl_coa 
+      where is_valid ='t' and allow_post='t' and coatid=1";
+    $rs     = $base->dbquery($sql);
+    $coaid_accumulated = $rs->getMenu2('coaid_accumulated',$coaid_accumulated,false,false,0,"class='box'");
+    
+    $sql = "SELECT coacode||'-'||coaname as coaconame, coaid FROM gl_coa 
+        where is_valid ='t' and allow_post='t' and coatid=5";
+    $rs = $base->dbquery($sql);
+    $coaid_depreciation = $rs->getMenu2('coaid_depreciation',$coaid_depreciation,false,false,0,"class='box'");
+    
+    $sql    = " SELECT fatname,fatid FROM fixed_asset_type WHERE kode is not null 
+                ";
+    $rs     = $base->dbquery($sql);
+    $fatid  = $rs->getMenu2('fatid',$fatid,false,false,0,"class='box' id='fatid' ");
+    
+    $sql    = " SELECT dcccode||'-'||dccname,dccid FROM dept_cost_center ORDER BY dccname";
+    $rs     = $base->dbquery($sql);
+    $dccid  = $rs->getMenu2('dccid',$dccid,false,false,0,"class='box'");
+
+  if($facode!='')
+  {
+    $btnlabel = '&nbsp;&nbsp;&nbsp;&nbsp;<input class="btn btn-default" type="button" name="btnlabel" value="Print Label"  onClick="NewWindow(\'?mod=fixed_asset_noheader&cmd=print_label_fa&gfaid='.$gfaid.'\',\'label asset\',\'500\',\'500\',\'yes\');return false;">';
+  }
+
+    ## add rezon
+
+//    $lok = $this->_get_combo_lokasi($base,strtolower($location),'location');
+
+    ## end
+
+    ## add rezon lokasi ambil dari master gedung dan lantai 
+
+    $sql_gedung = "SELECT nama_gedung,id_gedung FROM gedung_fixed_asset order by id_gedung asc";
+    $rd         = $base->dbquery($sql_gedung);
+    $combo_gedung = $rd->getMenu2('lokasi_gedung',$location[0],true,false,0,"class='textboxt' id='lokasi_gedung'");
+
+    $sql_lantai = "SELECT nama_lantai,id_lantai FROM lantai_fixed_asset order by id_lantai asc";
+    $rl         = $base->dbquery($sql_lantai);
+    $combo_lantai = $rl->getMenu2('lokasi_lantai',$location[1],true,false,0,"class='textboxt' id='lokasi_lantai'");
+
+
+    ## end add rezon
+
+    $kd_usaha_konfig = $base->dbGetOne("select data from configs_rs where confname='omni_pt_site'");
+
+    $kode_per = ($kode_per=='') ? $base->dbGetOne("SELECT mpfaid FROM mst_perusahaan_fixed_asset WHERE kode_perusahaan = '".$kd_usaha_konfig."'") : $kode_per;
+
+    ## add rezon combo supp
+
+    $sql_supp = "SELECT upper(nama_perusahaan),mpfaid FROM mst_perusahaan_fixed_asset ORDER BY nama_perusahaan asc"; 
+    $rp       = $base->dbQuery($sql_supp);
+    $combo_supp = $rp->getMenu2('kode_perusahaan',$kode_per,true,false,0,"class='textbox' id='kode_perusahaan'");
+    ## end rezon
+
+
+
+    $tpl->Assign(array(
+      'TITLE' => strtoupper($base->getLang('Pendaftaran Aktiva Tetap (Manual)')), // add Andri Faj
+      'TITLE_2' => $base->getLang('Rekam Jejak Persetujuan'),
+      'VCOMBO_GEDUNG'=> $combo_gedung,
+      'VCOMBO_LANTAI'=> $combo_lantai,
+      'COMBO_SUPP'=> $combo_supp,
+  'MOD'   => "fixed_asset",
+      'SID'   => MYSID,
+    'KODE'  => ($facode!='') ? '<em>['.$facode.']</em>' : '', 
+    'BTNLABEL'  => $btnlabel,
+      'GFAID' => $gfaid,
+      'GFANAME' => $gfaname,
+      'GFACODE' => $gfacode,
+      'ORIGINAL_AMOUNT' => $original_amount,
+      'MINIMUM_VALUE'   => $minimum_value,
+      'GFADESC'     => $gfadesc,
+      'STARTDATE'   => $startdate,
+      'IS_MONTHLY'  => ($is_monthly=='t')?'checked':'',
+      'IS_YEARLY'   => ($is_monthly!='t')?'checked':'',
+      'AGE_MONTH_YEAR'  => floor($age_month / 12),
+      'AGE_MONTH_MONTH' => $age_month %12,
+      'FXSTATUS'  => $fxStatus,
+      'GFASTATUS' => $gfastatus,
+      'COAID'     => $coaid ,
+      'coaid_cashbank'      =>$coaid_cashbank,
+      'coaid_accumulated'   => $coaid_accumulated,
+      'coaid_depreciation'  => $coaid_depreciation,
+      'FATID' => $fatid ,
+      'dccid' => $dccid ,
+      'original_startdate' => $original_startdate,
+      'LOCATION' => $location,
+      'VCOMBO_LOK'=> $lok,
+    ));
+
+    $sql = "select *,to_char(regdate,'DD-Mon-YYYY') as regdate
+      from gl_fixed_asset_reg a
+      where gfaid=$gfaid
+      order by a.regdate, gfarid";
+    $rs  = $base->dbQuery($sql);
+    $tpl->defineDynamicBlock('row');
+    if ($rs->EOF) $tpl->Assign('row','');
+
+    $i      = 0;
+    //$val    = $original_amount;
+    $val = $rs->fields['original_amount'];
+    $minval = $minimum_value;
+    $subtot = 0;
+    $old_amount = 0;
+    while(!$rs->EOF)
+    {
+      if (($old_amount != 0) && ($old_amount != $rs->fields['original_amount']))
+      {
+        $diffs = $rs->fields['original_amount'] - $val;
+        $tpl->assignDynamic('row', array(
+          'regdate'      => $rs->fields['regdate'],
+          'ke'           => '*** Revaluasi Asset ***',
+          'reg_amount'   => '-',//'(*)'.$this->format_money($base,$diffs),
+          'harta_amount' => '-',$this->format_money($base,$val),
+          'nilai_amount' => $this->format_money($base,($val + $diffs <0) ? 0 : $val+$diffs),
+        ));
+        $val = $rs->fields['original_amount'];
+        $subtot = 0;
+        $tpl->parseConcatDynamic('row');
+      }
+      $old_amount = $rs->fields['original_amount'];
+      $txt = 'Penyusutan ke-';
+      $i++;
+      $subtot += $rs->fields['regamount'];
+      $tpl->assignDynamic('row', array(
+        'regdate'      => $rs->fields['regdate'],
+        'ke'           => $txt . $i,
+        'reg_amount'   => $this->format_money($base,$subtot),      
+        'harta_amount' => $this->format_money($base,$rs->fields['original_amount']),
+        'nilai_amount' => $this->format_money($base,($rs->fields['original_amount'] - $subtot <0)?0:$rs->fields['original_amount'] - ($subtot)),
+      ));
+      $val -= $rs->fields['regamount'];
+
+      $tpl->parseConcatDynamic('row');
+      $rs->moveNext();
+    }
+
+
+    // approval log
+    $tpl->defineDynamicBlock('log');
+    $sql  = "
+        SELECT TO_CHAR(al.aldate, 'DD-Mon-YYYY') AS aldate,
+        al.alnote, al.alstatus, p.name_real
+        FROM approval_log al, person p
+        WHERE al.alby=p.pid AND al.altype=16 AND ref_id={$gfaid} ";
+    $rs   = $base->dbQuery($sql);
+
+    if ($rs->EOF) $tpl->assign('log', '');
+    while(!$rs->EOF)
+    {
+      $tpl->assignDynamic('log', array(
+      'log_date'  => $rs->fields['aldate'],
+      'log_note'  => $rs->fields['alnote'],
+      'log_by'    => $rs->fields['name_real'],
+      'log_app'   => $rs->fields['alstatus']==1 ? 'Approved' : 'Rejected'
+      ));
+      $tpl->parseConcatDynamic('log');
+      $rs->moveNext();
+    }
+
+    if ($this->get_var('gfaid')!=0 && $gfastatus<>5)
+    {   
+      $gfaid = $this->get_var('gfaid');
+      $urlreval = '';
+      if ($gfastatus == 4)
+      {
+        $txt = "WRITE OFF";
+        $urlreval = '<input class="btn btn-default" type=button value="REVALUATE ASSET" onClick="NewWindow(\'?mod=fixed_asset_noheader&cmd=revaluate&gfaid='.$gfaid.'&'.MYSID.'\',\'revaluate\',500,500,true)">';
+      }
+      else
+      {
+        $txt = "DELETE";
+      }
+      //$tpl->Assign('WRITEOFF','<form id=tmp><input type=button value="'.$txt.' THIS ASSET" onClick="if (confirm(\'Are you sure to delete this asset ?\')) window.location.replace(\'?mod=fixed_asset&cmd=write_off&gfaid='.$gfaid.'\');"> &nbsp;&nbsp;&nbsp; '.$urlreval.'</form>');
+      $tpl->Assign('WRITEOFF','<form id=tmp><input class="btn btn-default" type=button value="'.$txt.' THIS ASSET" onClick="NewWindow(\'?mod=fixed_asset_noheader&cmd=write_off&gfaid='.$gfaid.'\',\'Write Off\',700,500,true);"> &nbsp;&nbsp;&nbsp; '.$urlreval.'</form>');
+    }
+    else
+    {
+      $tpl->Assign('WRITEOFF','');
+    }
+    
+    $this->tpl = $tpl;
+  }/*}}}*/
+  
+  function sub_print_label_fa($base)/*{{{*/
+  {
+    $tpl = $base->_get_tpl('fixed_asset_print_label.html');
+
+    $gfaid = intval($this->get_var('gfaid'));
+    $sql = "SELECT a.*,--format_facode(gfaid, a.fatid, a.original_startdate) AS facode,
+    format_facode(d.kode_perusahaan,a.fatid,split_part(a.location,'-',1),split_part(a.location,'-',2),TO_CHAR(startdate,'MM'),TO_CHAR(startdate,'YY')) as facode,
+
+        b.coacode,b.coaname 
+      FROM gl_fixed_asset a
+      LEFT JOIN mst_perusahaan_fixed_asset d ON a.kode_supp_asset::integer = d.mpfaid, gl_coa b, fixed_asset_type c
+          WHERE a.gfaid=$gfaid AND a.gfastatus<>5 AND a.coaid=b.coaid and
+          a.fatid=c.fatid
+          ";
+    $rs = $base->dbquery($sql);
+    if ($rs->EOF)
+    {
+      die('Asset not found ...');
+    }
+  
+  srand(time());
+  $rnd = rand(0,1000);
+  
+    $tpl->Assign(array(
+      "FACODE"    => $rs->fields['facode'].(($rs->fields['gfacode']=='') ? '' : ' / '.$rs->fields['gfacode']),
+    'RND'     => $rnd,
+      "FANAME"    => $rs->fields['gfaname'],
+   // 'FALOKASI'  => $base->getLang('Lokasi').' : <strong>'.$rs->fields['location'].'</strong>',
+  'FALOKASI'  => $rs->fields['location'].'</strong>',
+    'SID'     => MYSID,
+    ));
+
+    $this->tpl = $tpl;
+  }/*}}}*/
+  
+  function sub_change_location_fa($base)/*{{{*/
+  {
+    $tpl = $base->_get_tpl('fixed_asset_history_lokasi.html');
+  
+  $tpl->defineDynamicBlock('row');
+  
+  $dp = new dateparse;
+
+    $gfaid = intval($this->get_var('gfaid'));
+
+    if($gfaid > 0){
+
+
+    $sql = "SELECT a.*,format_facode(gfaid, a.fatid, a.original_startdate) AS facode,b.coacode,b.coaname 
+      FROM gl_fixed_asset a,gl_coa b 
+          WHERE a.gfaid=$gfaid AND a.gfastatus<>5 AND a.coaid=b.coaid";
+    $rs = $base->dbquery($sql);
+  
+    if ($rs->EOF)
+    {
+      die('Asset not found ...');
+    }
+
+    }
+  
+  $act = $this->get_var('act');
+  
+  if($act =='change')
+  {
+    $new_dccid = $this->get_var('new_dccid');
+    $new_lokasi = $this->get_var('new_lokasi');
+    $new_lokasi_1 = $this->get_var('new_lokasi_1');
+    
+
+      if($new_lokasi == '-- ISI MANUAL --')
+      {
+        $new_lokasi = $new_lokasi_1;
+      }
+
+    // kalo sama ngga perlu di edit
+    if($new_dccid != $rs->fields['dccid'] || $new_lokasi != $rs->fields['location'])
+    {
+      $base->db->beginTrans();
+          
+      $sql = "UPDATE gl_fixed_asset 
+          SET dccid = ".$new_dccid.",
+            location = '".$new_lokasi."',
+            modify_id = ".$_SESSION['userdata']->pid.",
+            modify_time = now()
+          WHERE gfaid = ".$gfaid;
+      $ok = $base->dbquery($sql);
+      
+      if($ok)
+      {
+        $dccid_hist = ($rs->fields['dccid'] == '') ? 'NULL' : $rs->fields['dccid'];
+        $sql= "INSERT INTO gl_fixed_asset_location_history 
+                      (gfaid, dccid, location, to_dccid, to_location, create_id, create_time, modify_id)
+             VALUES(".$gfaid.",".$dccid_hist.",'".$rs->fields['location']."', ".$new_dccid.",'".$new_lokasi."',".$rs->fields['modify_id'].",'".$rs->fields['modify_time']."',".$_SESSION['userdata']->pid.")";
+        $ok = $base->dbquery($sql);
+      }
+                
+      /*-----------------DEBUG-----------------*/
+      if($base->db->debug)
+      {
+        $base->db->rollBackTrans();
+        die('DEBUG');
+      }
+      /*-----------------DEBUG-----------------*/
+      
+      if($ok)
+      {
+        $base->db->CommitTrans(); 
+        // load new data
+        $sql = "SELECT a.*,format_facode(gfaid, a.fatid, a.original_startdate) AS facode,b.coacode,b.coaname 
+            FROM gl_fixed_asset a,gl_coa b 
+            WHERE a.gfaid=$gfaid AND a.gfastatus<>5 AND a.coaid=b.coaid";
+        $rs = $base->dbquery($sql); 
+        
+        echo "<script>window.opener.location.replace('?mod=fixed_asset&cmd=add_fa&gfaid=".$gfaid."')</script>";
+      }
+      else
+      {
+        $base->db->rollBackTrans();
+        echo '<script>alert("Data gagal disimpan.");</script>';
+      }
+    }
+  }
+    
+    $sql    = " SELECT dcccode||'-'||dccname,dccid FROM dept_cost_center";
+    $rsdccid     = $base->dbquery($sql);
+    $dccid  = $rsdccid->getMenu2('new_dccid',$rs->fields['dccid'],false,0,"class='box'");
+  
+    $lok = $this->_get_combo_lokasi($base,strtolower($rs->fields['location']),'new_lokasi',true);
+
+    $tpl->Assign(array(
+    'GFAID'   => $rs->fields['gfaid'],
+      "FACODE"    => $rs->fields['facode'].(($rs->fields['gfacode']=='') ? '' : ' / '.$rs->fields['gfacode']),
+      "FANAME"    => $rs->fields['gfaname'],
+    'FALOKASI'  => $rs->fields['location'],
+    'VCOMBO_LOK'=> $lok,
+    'CMBDCCID'  => $dccid,
+    'HISTORI'   => $base->getlang('Riwayat Perubahan Lokasi'),
+    'SID'     => MYSID,
+    ));
+
+  // load hitory
+  $sql = "SELECT a.* , 
+           b.dcccode||'-'||b.dccname as dari_costcenter,
+           c.dcccode||'-'||c.dccname as ke_costcenter
+      FROM gl_fixed_asset_location_history a,
+         dept_cost_center b,
+         dept_cost_center c
+      WHERE a.dccid = b.dccid AND
+          a.to_dccid = c.dccid AND
+          a.gfaid = ".$gfaid."
+      ORDER BY a.tanggal";
+  $rshis = $base->dbquery($sql);
+
+  if($rshis->EOF)
+    $tpl->assign('row','');
+
+  $no = 1;
+
+  while(!$rshis->EOF)
+  {
+    $tpl->assignDynamic('row',array(
+      'VNo'       => $no++,
+      'VTanggal'    => $dp->dbtstamp2stringlong($rshis->fields['tanggal']),
+      'VCostCenter'   => $rshis->fields['dari_costcenter'],
+      'VLokasi'     => $rshis->fields['location'],
+      'VtoCostCenter'   => $rshis->fields['ke_costcenter'],
+      'VtoLokasi'     => $rshis->fields['to_location'],
+    ));
+    $tpl->parseConcatDynamic('row');
+    $rshis->movenext();
+  }
+  
+    $this->tpl = $tpl;
+  }/*}}}*/ 
+
+  function sub_list_fa ($base)/*{{{*/
+  {
+//start dikdik edit by zuly
+    $dp = new dateparse;
+      $tpl = $base->_get_tpl('list_fixed_asset_new.html');
+      $tpl->defineDynamicBlock(array('row'));     
+    //sql cari f/a yg terlama umurnya
+    $sql = "SELECT to_char(MIN(startdate),'DD/MM/YYYY') AS tgl FROM gl_fixed_asset";
+    $startdate = $this->get_var('startdate',$base->dbGetOne($sql));
+    $enddate = $this->get_var('enddate',date('d-m-Y'));
+    if ($startdate == '') $startdate = $enddate;
+    #if($_SESSION['userdata']->pid=='1')$base->db->debug =true;
+    
+    $kode     = $this->get_var('kode');
+    $nfa      = $this->get_var('nfa');
+    $kategori   = $this->get_var('kategori');
+    $deskripsi    = $this->get_var('deskripsi');
+    $lokasi     = $this->get_var('lokasi');
+    $status     = $this->get_var('status');
+    
+    $sid      = MYSID;
+    
+    if ($kode !=""){
+    $add    = "AND (format_facode(c.kode_perusahaan,a.fatid,split_part(a.location,'-',1),split_part(a.location,'-',2),TO_CHAR(startdate,'MM'),TO_CHAR(startdate,'YY')) LIKE '%".$kode."%' OR lower(gfacode) like '%".strtolower($kode)."%')";
+    }
+    
+    if($nfa !=""){
+      $addfa    = "AND lower(gfaname) LIKE '%".strtolower($nfa)."%'";   
+    }
+    
+    if($kategori !=""){
+      $addkat   = "AND b.fatid = $kategori";
+    }
+
+    if($status !=""){
+      $addkat   = "AND a.gfastatus = $status";
+    }
+    
+    if($deskripsi !=""){
+      $adddesk  = "AND lower(a.gfadesc) like '%".strtolower($deskripsi)."%'";
+    }
+    
+    $addperioda   = "AND DATE(startdate) BETWEEN DATE('$startdate') AND DATE('$enddate')";
+
+    if($lokasi !=""){
+      $addlokasi  = "AND lower(a.location) ='".strtolower($lokasi)."'";
+    }
+
+    $sql    = "SELECT a.location,b.fatname,format_facode(c.kode_perusahaan,a.fatid,split_part(a.location,'-',1),split_part(a.location,'-',2),TO_CHAR(startdate,'MM'),TO_CHAR(startdate,'YY')) as facode
+                 ,gfaname,age_month/12 AS myage,
+                 format_money(original_amount) AS orig_value,
+                 DATE(startdate) AS startdate,
+                 a.gfadesc, a.gfaid,
+                 a.gltid,
+                 a.gfacode,
+                 get_list_status('list_fa',
+                 gfastatus,
+                 '?mod=fixed_asset&cmd=add_fa&__submenu=3&gfastat='||gfastatus||'&gfaid='||gfaid||'&TMV3=$sid') as stat 
+             FROM gl_fixed_asset a
+             LEFT JOIN mst_perusahaan_fixed_asset c ON a.kode_supp_asset::integer = c.mpfaid, fixed_asset_type b
+             WHERE
+                 a.fatid=b.fatid
+                 $add
+                 $addfa
+                 $addkat
+                 $adddesk
+                 $addperioda
+                 $addlokasi
+             ORDER BY gfastatus, -- stat,gfaname, 
+                  gltid asc";
+
+    //  echo "<pre>".$sql."</pre>";
+    $sql_kat="SELECT fatname,fatid FROM fixed_asset_type";
+    $rs_kat = $base->dbQuery($sql_kat);
+    $drop_kategori = $rs_kat->getMenu2('kategori',$kategori, true, false, 0,' class="textbox" id="kategori"');
+    
+    $sql_status="SELECT 'Not Processed', 2 
+          UNION ALL 
+          SELECT 'To Be Approved', 3
+          UNION ALL 
+          SELECT 'Approved', 4
+    ";
+    $rs_status = $base->dbQuery($sql_status);
+    $drop_status = $rs_status->getMenu2('status',$status, true, false, 0,' class="textbox" id="status"');
+
+    if(!empty($this->P))  $arr=$this->P;
+    else if(!empty($this->Q)) $arr=$this->Q;
+    
+    foreach($arr as $k => $v)
+    {
+      if($k!='row' && $k!='mod')$add_link .= "&".$k."=".$v."&cmd=list_fa";
+    }
+    $link .= $add_link;
+  
+    global $QUERY_STRING;
+    $QUERY_STRING = $link;  
+      
+    $p = new TeraNavbar($base,'row');
+    $p->show_page_num = false;
+    if ($this->get_var('xls') == 'yes')
+    {
+      $rs = $base->dbquery($sql); //ngga ada paging
+    }
+    else
+    {
+      $rs = $p->Execute($sql,($base->kcfg['maxnum']),($base->kcfg['maxnum']));
+    }
+    $l= "";
+    $links = $p->getlinks("all","on");
+    if(count($links) > 0)
+    {
+      for ($y = 0; $y < count($links); $y++)
+      {
+      $l .= $links[$y] ."&nbsp;&nbsp;";
+      }
+      $tpl->assign('PREVNEXT',$l);
+    }
+    else
+    {
+      $tpl->assign('PREVNEXT','');
+    }
+  
+    if ($rs->recordCount()<1)
+    {
+      $tpl->assign('row','<tr><td colspan="8">'.$base->getLang('Data tidak ditemukan').'</td></tr>');
+    }
+    
+    $no=1*$arr['row']*$base->kcfg['maxnum'];
+    
+       while (!$rs->EOF)
+      {
+        $tpl->assignDynamic('row',array(
+            'VNO'               => ++$no,
+            'VGFAID'     => $rs->fields['gfaid'],
+            'VKAT'              => $rs->fields['fatname'],
+            'VKOD'              => $rs->fields['facode'],
+            'VKODMANUAL'        => $rs->fields['gfacode'],
+            'VNFA'              => $rs->fields['gfaname'],
+            'VTAKSIR'             => $rs->fields['myage'],
+            'VNILAIAWAL'          => $rs->fields['orig_value'],
+            'VEFEKTIF'            => $dp->iddate2isodate($rs->fields['startdate']),
+            'VDESK'               => $rs->fields['gfadesc'],
+            'VSTAT'               => $rs->fields['stat'],
+            'VLOK'              => $rs->fields['location'],
+
+        ));
+        
+        $tpl->parseConcatDynamic('row');
+        $rs->movenext();
+      }
+    
+
+    $lok = $this->_get_combo_lokasi($base,$lokasi,'lokasi');
+    
+    
+    $tpl->assign(array(
+        'TITLE'       => $base->getLang('Daftar Aktiva Tetap'),
+        'kode'          => $base->getLang('Kode'),
+        'nama fixed asset'  => $base->getLang('Nama Fixed Asset'),
+        # add rezon
+        'vcombo_lok'  => $lok,  
+        # end
+        'Tipe_Fixed_Asset'  => $base->getLang('Tipe Fixed Asset'),
+        'status'  => $base->getLang('Status'),
+        'deskripsi'     => $base->getLang('Deskripsi'),
+        'perioda'       => $base->getLang('Periode'),
+        'Tampil'        => $base->getLang('Tampil'),
+        'no'          => $base->getLang('No'),
+        'taksiran umur (thn)' => $base->getLang('Taksiran Umur (Thn)'),
+        'nilai awal'      => $base->getLang('Nilai Awal'),
+        'efektif mulai'   => $base->getLang('Efektif Mulai'),
+        'status'        => $base->getLang('Status'),
+        'Lokasi'        => $base->getLang('Lokasi'),
+        'ACTION'        => '?mod=fixed_asset&cmd=list_fa&'.MYSID,
+        'TGLS'        => $startdate,
+        'TGLE'        => $enddate,
+        'DR_KATEGORI'     => $drop_kategori,
+        'DR_STATUS'     => $drop_status,
+        'VKODE'       => $kode,
+        'VFA'         => $nfa,
+        'VDES'        => $deskripsi,
+        'VLOKASI'       => $lokasi,
+    ));
+
+      $this->tpl = $tpl;
+
+//end dikdik
+
+  
+  }/*}}}*/
+  
+  function sub_list_fa__ ($base)/*{{{*/
+  {
+    $base->db->debug = true;
+    loadclass('modules.autogen');
+    $tpl = $base->_get_tpl('one_var.html');
+    $urladd = "?mod=fixed_asset&cmd=add_fa&__submenu=3";
+    //$tpl->assign('ONE','<div id="Content" style="margin-left: 1px; margin-top: 1px;">');$tpl->parseConcat();
+    $key = strtolower($this->get_var('key'));
+    $sql = "SELECT b.fatname,format_facode(gfaid,a.fatid,original_startdate) as facode,gfaname,age_month/12 AS myage,
+      format_money(original_amount) AS orig_value,DATE(startdate) AS startdate,
+      a.gfadesc,
+      get_list_status('list_fa',gfastatus,'{$urladd}&gfastat='||gfastatus||'&gfaid='||gfaid||'&".MYSID."') as stat 
+      FROM gl_fixed_asset a, fixed_asset_type b
+      where a.fatid=b.fatid {OWHERE} ORDER BY stat,gfaname ";
+   
+    //hack: set global values for autogen
+    $ag = new autogen($base,'dummy');
+    $ag->sub_preprocess($base,'list_fa','list');
+    //hack: replace sql from us
+    $ag->modval['list']['sql'] = $sql;
+    $ag->modval['list']['gridHeader'] = "f[]=Category&f[]=Kode&f[]=Nama Asset&f[]=Taksiran Umur (thn)&f[]=Nilai Awal&f[]=Efektif Mulai&f[]=Deskripsi&f[]=Status";
+    $ag->modval['list']['orderby'] = "f[stat]=y&f[fatname]=y";
+    $ag->modval['list']['title'] = "List Fixed Asset";
+    $ag->modval['list']['search_fields'] = "f[format_facode(gfaid,a.fatid,original_startdate)]=Kode&f[gfaname]=Nama Fixed Asset&f[startdate]=Periode (yyyy/mm/dd-yyyy/mm/dd)&f[b.fatname]=kategori&f[a.gfadesc]=Deskripsi";
+    $ag->modval['list']['search_date_range'] = "f[startdate]=y";
+    $ag->do_list($base);
+    $tpl->assign('ONE',$ag->tpl,'template');$tpl->parseConcat();
+    $tpl->Assign('ONE','<br><table border="0" cellpadding="0" cellspacing="0" width="100%"><tr>
+        <td width="100%" align="left" valign="middle" style="border: none;" ><div style="padding: 5px; border: 1px solid #ccc;">Legend :
+        <img src="images/mark2.gif" width="16" height="16" align="absmiddle"> Not Processed&nbsp;&nbsp;
+        <img src="images/mark3.gif" width="16" height="16" align="absmiddle"> &nbsp;&nbsp;Tobe Approved&nbsp;&nbsp;
+        <img src="images/mark1.gif" width="16" height="16" align="absmiddle"> &nbsp;&nbsp;Rejected&nbsp;&nbsp;
+        <img src="images/mark4.gif" width="16" height="16" align="absmiddle"> &nbsp;&nbsp;Approved&nbsp;&nbsp;
+        <img src="images/mark5.gif" width="16" height="16" align="absmiddle"> &nbsp;&nbsp;Write Off&nbsp;&nbsp;
+        </td></tr></table>');
+    $tpl->parseConcat();
+
+    //$tpl->assign('ONE','</div>');$tpl->parseConcat();
+    $this->tpl = $tpl;
+  }/*}}}*/
+  
+  function sub_report_fa($base)/*{{{*/
+  {
+  //if($_SESSION['userdata']->pid=='1')$base->db->debug = true;
+  
+  if ($this->get_var('xls') == 'yes')
+  {
+    $tpl = $base->_get_tpl('report_fixed_asset_xls.html');
+    header('content-type: application/vnd.ms-excel');
+    header('Content-Disposition: attachment; filename=report_fixed_asset.xls');
+  }
+  else
+  {
+    $tpl = $base->_get_tpl('report_fixed_asset.html');
+    
+  }
+  $dp=new dateparse;
+  $tpl->defineDynamicBlock('row');
+  
+  $me=$this->get_var('me',date('m'));
+  $ye=$this->get_var('ye',date('Y'));
+  $ass_no=$this->get_var('asset_no');
+  $or_code=$this->get_var('or_code');
+  $asset_name=$this->get_var('asset_name');
+  $kategori=$this->get_var('kategori');
+  $lokasi =$this->get_var('lokasi');
+  $awal0 = $ye."-".$me."-1";
+  $awal = $base->dbGetOne("select DATE(DATE('$awal0')+'1 month'::interval-'1 day'::interval)");
+  
+  $sql_kat="SELECT fatname,fatid FROM fixed_asset_type";
+  $rs_kat = $base->dbQuery($sql_kat);
+  $drop_kategori = $rs_kat->getMenu2('kategori',$kategori, true, false, 0,' class="textbox" id="kategori"');
+    
+  
+  $rs = $base->dbQuery("select to_char(date(max(a.regdate)),'Month') as month, 
+                            date_part('month',date(max(a.regdate))) as month_int,      
+                            date_part('year',date(max(a.regdate))) as year
+                            from gl_fixed_asset_reg a
+                            WHERE date_trunc('month',a.regdate) < '$awal'
+                          ");
+
+ 
+    $last_month = ($rs->fields['month_int'])?$rs->fields['month_int']:date('n');
+    $last_months= ($rs->fields['month'])?$rs->fields['month']:date('F');
+    $last_year  = ($rs->fields['year'])?$rs->fields['year']:date('Y');      
+  
+  if($ass_no !='')
+  {
+    $addsql = " AND LOWER(format_facode(a.gfaid,a.fatid,original_startdate)) LIKE LOWER('%{$ass_no}%')";
+  }
+  
+  if($or_code != '')
+  {
+    $addsql .= " AND LOWER(gfacode) LIKE LOWER('%{$or_code}%') ";
+  }
+  
+  if($asset_name != '')
+  {
+    $addsql .= " AND LOWER(gfaname) LIKE LOWER('%{$asset_name}%') ";
+  }
+  $hide_jum='none';
+  if($kategori != '')
+  {
+    $hide_jum='';
+    $addsql .= " AND a.fatid = {$kategori} ";
+  }
+  
+  if($lokasi != '')
+    $addlokasi = " AND LOWER(a.location)='".strtolower($lokasi)."' ";
+  
+  $akhir_tanggal = date('Y-m-t',strtotime($last_year.'-'.str_pad($last_month,2,'0',STR_PAD_LEFT).'-01'));
+  $sql="SELECT --format_facode(a.gfaid,a.fatid,original_startdate) as facode,
+                format_facode(j.kode_perusahaan,a.fatid,split_part(a.location,'-',1),split_part(a.location,'-',2),TO_CHAR(startdate,'MM'),TO_CHAR(startdate,'YY')) as facode,
+                a.gfacode,
+                original_startdate,
+                DATE(startdate) AS startdate,gfaname,
+                a.age_month,coalesce(jml_ad,0)+ coalesce(jml_yad,0) as prevdcc,
+                coalesce(c.original_amount,a.original_amount) AS orig_value,
+                (coalesce(c.ad,0)+coalesce(c.yad,0)) AS ad,
+                coalesce(c.yad,0) AS yad,
+                coalesce(c.mad,0) AS mad,
+                (coalesce(a.original_amount,0) - coalesce(a.minimum_value,0) - coalesce(c.ad,0) - coalesce(c.yad,0)) as nil_a,
+                f.coacode||' - '||f.coaname as coa_asset,
+                g.coacode||' - '||g.coaname as coa_accumulated,
+                h.coacode||' - '||h.coaname as coa_depreciation, a.location,
+                a.gfaid,i.fatname as kategori
+            FROM gl_fixed_asset a
+                left join dept_cost_center b on a.dccid=b.dccid
+                left join (
+                  select b.gfaid,
+
+                  SUM(CASE WHEN (date_part('year',b.regdate) < $last_year) THEN round(b.regamount,2) ELSE 0 END) AS ad,
+                  SUM(CASE WHEN ((date_part('year',b.regdate) = $last_year) and date_part('month',b.regdate) <= $last_month) THEN round(b.regamount,2) ELSE 0 END) AS yad,
+                  SUM(CASE WHEN ((date_part('year',b.regdate) = $last_year) and date_part('month',b.regdate) = $last_month) THEN round(b.regamount,2) ELSE 0 END) AS mad,
+                  MAX(CASE WHEN ((date_part('year',b.regdate) = $last_year) and date_part('month',b.regdate) <= $last_month) THEN b.original_amount ELSE 0 END) AS original_amount, 
+                  COUNT(CASE WHEN (date_part('year',b.regdate) < $last_year) THEN b.gfaid END) AS jml_ad,
+                  COUNT(CASE WHEN ((date_part('year',b.regdate) = $last_year) and date_part('month',b.regdate) <= $last_month) THEN b.gfaid END) AS jml_yad
+
+                  from gl_fixed_asset_reg b , gl_fixed_asset a
+                  where a.gfaid=b.gfaid AND DATE(b.regdate) >= DATE(a.startdate)
+
+      AND DATE(b.regdate) <= DATE('$akhir_tanggal')
+                  group by b.gfaid
+                ) c on c.gfaid = a.gfaid
+        
+                  left join gl_coa f on f.coaid=a.coaid
+                  left join gl_coa g on g.coaid=a.coaid_accumulated
+                  left join gl_coa h on h.coaid=a.coaid_depreciation
+                  left join fixed_asset_type i on i.fatid=a.fatid
+                  left join mst_perusahaan_fixed_asset j on (a.kode_supp_asset::integer = j.mpfaid)
+            WHERE
+              DATE(a.startdate) <='$awal' AND CASE WHEN a.date_of_wr ISNULL THEN TRUE ELSE DATE(a.date_of_wr) >='$awal' END
+              $addsql $addlokasi
+                  and gfastatus IN(4,5) ORDER BY a.startdate";
+                 
+  //echo '<pre>'.$sql.'</pre>'; 
+                
+  $rs=$base->dbQuery($sql);
+  
+  $p = new TeraNavbar($base,'row');
+    $p->show_page_num = false; //ngga ada nomor halaman biar querynya cepat ...
+    if ($this->get_var('xls') == 'yes')
+    {
+      $rs = $base->dbquery($sql); //ngga ada paging
+    }
+    else
+    {
+      $rs = $p->Execute($sql,($base->kcfg['maxnum']),($base->kcfg['maxnum']));
+    }
+
+    $l= "";
+    $links = $p->getlinks("all","on");
+    if(count($links) > 0)
+    {
+      for ($y = 0; $y < count($links); $y++)
+      {
+        $l .= $links[$y] ."&nbsp;&nbsp;"; 
+      }
+      $tpl->assign('PREVNEXT',$l);
+    }
+    else
+    {
+      $tpl->assign('PREVNEXT','');
+    }
+  $no = 1 + ($this->get_var('row',0)*$base->kcfg['maxnum']);
+  if($rs->EOF)
+  {
+    $tpl->assignDynamic('row',array(
+      'VNO' => '',
+      'VASSET_NO' => '',
+      'VOR_CODE' => '',
+      'VOR_AC_DATE' => '',
+      'VAC_DATE' => '',
+      'VASSET_NAME' => '',
+      'VAGE' => '',
+      'VDPR_COUNT' => '',
+      'VPUR_VAL' => '',
+      'VACC_DEP' => '',
+      'VDEP_YEAR' => '',
+      'VDEP_MOUNT' => '',
+      'VBOOK_VAL' => '',
+      'VCOA_ASSET' => '',
+      'VCOA_ACCU' => '',
+      'VCOA_DEPRE' =>'',
+      'VLOCATION'=> '',
+      'VGL_ACCUM'=> '',
+                        'VGL_ACCUM_SELISIH'=> '',
+      'VTipe_Fixed_Asset'=> '',
+    ));
+    $tpl->parseConcatDynamic('row');
+  }
+  $tot1 = 0;
+  $tot2 = 0;
+  $tot3 = 0;
+  while(!$rs->EOF)
+  {
+    $tpl->assignDynamic('row',array(
+      'VNO' => $no,
+      'VASSET_NO' => $rs->fields['facode'],
+      'VOR_CODE' => $rs->fields['gfacode'],
+      'VOR_AC_DATE' => $rs->fields['original_startdate'],
+      'VAC_DATE' => $rs->fields['startdate'],
+      'VASSET_NAME' => $rs->fields['gfaname'],
+      'VAGE' => $rs->fields['age_month'],
+      'VDPR_COUNT' => $rs->fields['prevdcc'],
+      'VPUR_VAL' => $this->format_money($base,$rs->fields['orig_value']),
+      'VACC_DEP' => $this->format_money($base,$rs->fields['ad']),
+      'VDEP_YEAR' => $this->format_money($base,$rs->fields['yad']),
+      'VDEP_MOUNT' => $this->format_money($base,$rs->fields['mad']),
+      'VBOOK_VAL' => $this->format_money($base,$rs->fields['nil_a']),
+      'VCOA_ASSET' => $rs->fields['coa_asset'],
+      'VCOA_ACCU' => $rs->fields['coa_accumulated'],
+      'VCOA_DEPRE' => $rs->fields['coa_depreciation'],
+      'VLOCATION'=> $rs->fields['location'],
+      'VTipe_Fixed_Asset'=> $rs->fields['kategori'],
+      'VGL_ACCUM'=> $rs->fields['ad_jurnal'],
+      'VGL_ACCUM_SELISIH'=> $rs->fields['ad_jurnal_selisih'],
+    ));
+    $tpl->parseConcatDynamic('row');
+    $tot1+=$rs->fields['orig_value'];
+    $tot2+=$rs->fields['ad'];
+    $tot3+=$rs->fields['yad'];
+    $tot4+=$rs->fields['mad'];
+    $tot5+=$rs->fields['nil_a'];
+    $rs->moveNext();
+    $no++;
+  }
+
+
+  $lok = $this->_get_combo_lokasi($base,$lokasi,'lokasi');
+  
+  $tpl-> assign(array(
+    'NO'  => $base->getLang('NO'),
+    'ASSET_NO' => $base->getLang('No. Aktiva'),
+    'OR_CODE' => $base->getLang('Kode Aktiva'),
+    'OR_AC_DATE' => $base->getLang('TGL. PEMBELIAN'),
+    'AC_DATE' => $base->getLang('TGL. HITUNG'),
+    'ASSET_NAME' => $base->getLang('Nama Aktiva'),
+    'AGE' => $base->getLang('Umur'),
+    'DPR_COUNT' => $base->getLang('Jumlah Penyusutan'),
+    'PUR_VAL' => $base->getLang('Nominal Pembelian'),
+    'ACC_DEP' => $base->getLang('AKUMULASI DEPRESIASI'),
+    'DEP_YEAR' => $base->getLang('PENYUSUTAN (TH. '.$last_year.')'),
+    'DEP_MOUNT' => $base->getLang('PENYUSUTAN ('.$last_month.' BULAN)'),
+    'BOOK_VAL' => $base->getLang('NILAI BUKU'),
+    'COA_ASSET' => $base->getLang('COA ASSET'),
+    'COA_ACCU' => $base->getLang('COA AKUMULASI'),
+    'COA_DEPRE' => $base->getLang('COA PENYUSUTAN'),
+    
+    'ACC_LEDGER' => $base->getLang('AKUMULASI BUKU BESAR'),
+    'Lokasi'=> $base->getLang('Lokasi'),
+    'LOCATION'=> $base->getLang('LOKASI'),
+    'Tipe_Fixed_Asset'=> $base->getLang('Tipe Fixed Asset'),
+    'Periode' => $base->getLang('Periode Bulan Dan Tahun'),
+    'FIXED_ASSET_REPORT'  => $base->getLang('LAPORAN AKTIVA TETAP'),
+    'VEM'=> $dp->get_combo_option_month($me),
+    'VEY'=> $dp->get_combo_option_year($ye,date('Y')-2,date('Y')+2),
+    'SID' => MYSID,
+    'ASSNO'=>$ass_no,
+    'ORCODE'=>$or_code,
+    'ASSNAME'=>$asset_name,
+    'DR_KATEGORI'=>$drop_kategori,
+    'VLOKASI'=>$lokasi,
+    'BULAN'=>$me,
+    'YEAR'=>$ye,
+    'VKATEGORI' => $kategori,
+    'VLOKASI' => $lokasi,
+    'ASKATNO' => $hide_jum,
+    'TOTAL'   => $base->getLang('Total'),
+    'VTOT1'=>$tot1,
+    'VTOT2'=>$tot2,
+    'VTOT3'=>$tot3,
+    'VTOT4'=>$tot4,
+    'VTOT5'=>$tot5,
+    'VCOMBO_LOK'=> $lok,
+    ));
+  $this->tpl=$tpl;
+  }/*}}}*/
+  
+  function sub_report_fa_old_comment_by_zuly ($base)/*{{{*/
+  {
+    $base->db->debug = true;
+    loadclass('modules.autogen');
+    $tpl = $base->_get_tpl('one_var.html');
+    $urladd = "?mod=fixed_asset&cmd=add_fa&__submenu=3";
+    //$tpl->assign('ONE','<div id="Content" style="margin-left: 1px; margin-top: 1px;">');$tpl->parseConcat();
+    $key = strtolower($this->get_var('key'));
+    $fld = $this->get_var('_search_fld');
+    
+    $awal = date('Y')."-".date('m')."-1";
+    $skey = $this->get_var('_searchkey');
+    if ($fld == 'startdate' && $skey != '')
+    {
+      $arr = explode("/", $skey);
+      if (@count($arr)<2)
+        $arr = explode("-", $skey);
+              
+      $year   = is_numeric($arr[0])?$arr[0]:date('Y');
+      $month  = is_numeric($arr[1])?$arr[1]:date('n');
+      $awal = "$year-$month-1";
+      
+      $kunci_tahun = $year . $month;
+      //echo $kunci_tahun;
+                                  
+      $rs = $base->dbQuery("select to_char(date(max(a.regdate)),'Month') as month, 
+                            date_part('month',date(max(a.regdate))) as month_int,      
+                            date_part('year',date(max(a.regdate))) as year
+                            from gl_fixed_asset_reg a
+                            WHERE date_trunc('month',a.regdate) < '$awal'
+                          ");
+    } 
+    else 
+    {
+      $rs = $base->dbQuery("select to_char(date(max(a.regdate)),'Month') as month, 
+          date_part('month',date(max(a.regdate))) as month_int,      
+          date_part('year',date(max(a.regdate))) as year
+          from gl_fixed_asset_reg a");
+    }
+
+    $xls = ($this->get_var('_export_xls',false)!=""?true:false);        
+
+    $last_month = ($rs->fields['month_int'])?$rs->fields['month_int']:date('n');
+    $last_months= ($rs->fields['month'])?$rs->fields['month']:date('F');
+    $last_year  = ($rs->fields['year'])?$rs->fields['year']:date('Y');      
+
+    //print('<pre>');
+    //print(" $last_month - $last_months - $last_year");
+    //print('</pre>');
+
+   /* if ($xls)
+    {
+      header('content-type: application/vnd.ms-excel');
+      header("Content-Disposition: attachment; filename=FA{$last_months}{$last_year}.xls");
+    }
+*/
+    $sql = "SELECT format_facode(a.gfaid,fatid,original_startdate) as facode,a.gfacode,
+                original_startdate,
+                DATE(startdate) AS startdate,gfaname,
+                a.age_month,coalesce(jml_ad,0)+ coalesce(jml_yad,0) as prevdcc,
+                original_amount AS orig_value,
+                (coalesce(c.ad,0)+coalesce(c.yad,0)) AS ad,
+                coalesce(c.yad,0) AS yad,
+                coalesce(c.mad,0) AS mad,
+                (coalesce(a.original_amount,0) - coalesce(a.minimum_value,0) - coalesce(c.ad,0) - coalesce(c.yad,0)),
+                f.coaid||' - '||f.coaname as coa_asset,
+                g.coaid||' - '||g.coaname as coa_accumulated,
+                h.coaid||' - '||h.coaname as coa_depreciation, a.location,
+                a.gfaid
+            FROM gl_fixed_asset a
+                left join dept_cost_center b on a.dccid=b.dccid
+                left join (
+                  select b.gfaid,
+
+                  SUM(CASE WHEN (date_part('year',b.regdate) < $last_year) THEN round(b.regamount) ELSE 0 END) AS ad,
+                  SUM(CASE WHEN ((date_part('year',b.regdate) = $last_year) and date_part('month',b.regdate) <= $last_month) THEN round(b.regamount) ELSE 0 END) AS yad,
+                  SUM(CASE WHEN ((date_part('year',b.regdate) = $last_year) and date_part('month',b.regdate) = $last_month) THEN round(b.regamount) ELSE 0 END) AS mad,
+                  
+                  COUNT(CASE WHEN (date_part('year',b.regdate) < $last_year) THEN b.gfaid END) AS jml_ad,
+                  COUNT(CASE WHEN ((date_part('year',b.regdate) = $last_year) and date_part('month',b.regdate) <= $last_month) THEN b.gfaid END) AS jml_yad
+
+                  from gl_fixed_asset_reg b , gl_fixed_asset a
+                  where a.gfaid=b.gfaid AND DATE(b.regdate) > DATE(a.startdate)
+                  AND date_part('year',b.regdate) <= $last_year 
+                  and date_part('month',b.regdate) <= $last_month       
+                  group by b.gfaid
+                ) c on c.gfaid = a.gfaid
+                /*
+                left join (
+                  select b.gfaid,sum(round(b.regamount)) as yad,count(b.gfaid) AS jml_yad
+                  from gl_fixed_asset_reg b
+                  where date_part('year',b.regdate) = $last_year
+                  and date_part('month',b.regdate) <= $last_month       
+                  group by b.gfaid
+                ) d on d.gfaid=a.gfaid
+                left join (
+                  select b.gfaid,sum(round(b.regamount)) as mad
+                  from gl_fixed_asset_reg b
+                  where date_part('year',b.regdate) = $last_year
+                  and date_part('month',b.regdate) = $last_month
+                  group by b.gfaid
+                ) e on e.gfaid=a.gfaid
+                */
+                  left join gl_coa f on f.coaid=a.coaid
+                  left join gl_coa g on g.coaid=a.coaid_accumulated
+                  left join gl_coa h on h.coaid=a.coaid_depreciation
+            WHERE date_trunc('month',a.startdate) <= '$awal' 
+                  and gfastatus=4 {OWHERE} ORDER BY a.startdate ";
+            
+            //echo $sql;
+      
+    //hack: set global values for autogen
+    //$base->db->debug=true;
+
+    $ag = new autogen($base,'dummy');
+    $ag->sub_preprocess($base,'list_fa','list');
+    //print_r("<pre> $sql </pre>");
+    //hack: replace sql from us
+    $ag->modval['list']['sql'] = $sql;
+    if (!$xls)     
+    { 
+    $ag->modval['list']['title'] = "Report Fixed Assets ".$last_months.", ".$last_year;
+      $ag->modval['list']['search_fields'] = "f[format_facode(a.gfaid,fatid,original_startdate)]=Asset No&f[gfacode]=orig. Code&f[gfaname]=Nama Fixed Asset&f[startdate]=Periode bulan (yyyy/mm)";  
+      $ag->modval['list']['search_date_range'] = "f[startdate]=y";
+      
+      $ag->modval['list']['format_money_cols'] = "f[7]=y&f[8]=y&f[9]=y&f[10]=y&f[11]=y";
+      $ag->modval['list']['export_xls'] = 'y';
+
+    }
+    else
+    {
+      $ag->modval['list']['search_fields'] = "";
+      $ag->modval['list']['orderby'] = "";      
+      $ag->modval['list']['rows'] = 320000;
+      //$ag->modval['list']['subtotal_cols']     = "f[6]=y&f[7]=y&f[8]=y&f[9]=y&f[10]=y";      
+      //$ag->modval['list']['format_money_cols'] = "f[6]=y&f[7]=y&f[8]=y&f[9]=y&f[5]=y";
+      //$ag->modval['list']['subtotal_titles']   = "Total";           
+      
+    }
+    
+      $ag->modval['list']['gridHeader'] = "f[]=Asset NO&f[]=Orig. Code&f[]=Original Acquisition Date&f[]=Acquisition Date
+      &f[]=Asset Name&f[]=Age&f[]=Depr. Count&f[]=Purchase Value
+      &f[]=Accumulated Depreciation&f[]=Depreciation (Year $last_year)&f[]=Depreciation (Month $last_months)&f[]=Book Value
+      &f[]=COA Asset&f[]=COA Accumulated&f[]=COA Depreciation&f[]=Location";
+      
+
+    $filter  = $this->get_var('_search_fld',"");
+    $key     = $this->get_var('_searchkey',"");
+    $filter  = ($key==""?"":($filter."=".$key));
+
+    //$tpl->assign('ONE',"<div><input type='button' name='toxls' value='To XLS' class='buttons' onclick=\"window.location.href='print.php?mod=fixed_asset_noheader&xls=true&__submenu=".$this->get_var('__submenu')."&cmd=report_fa&".MYSID."&".$filter."'\"></div>");$tpl->parseConcat();
+
+    $ag->do_list($base);
+    $tpl->assign('ONE',$ag->tpl,'template');$tpl->parseConcat();        
+  /*  if ($xls)
+    {
+      $tpl->EchoparsedPage();
+      exit;
+    }*/
+    //$tpl->assign('ONE','</div>');$tpl->parseConcat();
+    $this->tpl = $tpl;
+  }/*}}}*/
+
+  function sub_write_off ($base)/*{{{*/
+  {
+    $tpl = $base->_get_tpl('fixed_asset_write_off.html');
+
+    $gfaid = intval($this->get_var('gfaid'));
+    $sql = "SELECT a.*,
+        --format_facode(gfaid, a.fatid, a.original_startdate) AS facode,
+        format_facode(d.kode_perusahaan,a.fatid,split_part(a.location,'-',1),split_part(a.location,'-',2),TO_CHAR(a.startdate,'MM'),TO_CHAR(a.startdate,'YY')) as facode,
+        b.coacode,b.coaname FROM gl_fixed_asset a
+        LEFT JOIN mst_perusahaan_fixed_asset d ON a.kode_supp_asset::integer = d.mpfaid, gl_coa b, fixed_asset_type c
+        WHERE a.fatid=c.fatid
+          AND a.gfaid=$gfaid AND a.gfastatus<>5 AND a.coaid=b.coaid";
+    $rs = $base->dbquery($sql);
+    if ($rs->EOF)
+    {
+      die('Asset not found ...');
+    }
+
+    if ($rs->fields['gfastatus'] != 4)
+    {
+      return $this->sub_act_write_off($base);
+    }
+
+    $base->db->debug = true;
+    //cari total depreciated
+    $sqlc = "SELECT SUM(regamount) FROM gl_fixed_asset_reg WHERE gfaid=$gfaid";
+    $total_depr = floatval($base->dbGetOne($sqlc));
+    $sisa_nilai = $rs->fields['original_amount'] - $total_depr;
+
+
+    $sql = "SELECT a.coacode||' '||a.coaname,a.coaid 
+      FROM gl_coa a WHERE ((a.allow_post='t' AND a.coatid>4
+      AND a.is_valid='t' ) or (a.coaid=4592)) ORDER BY a.coacode";
+    $rs2 = $base->dbquery($sql);
+
+    $sql = "SELECT DISTINCT ON (a.coacode) a.coacode||' '||a.coaname,a.coaid 
+      FROM gl_coa a, company0 b WHERE ((a.allow_post='t' AND a.coatid=1
+      AND a.is_valid='t' AND a.coaid=b.reffid 
+      AND (b.is_bank='t' OR b.is_kas='t')) or (a.coaid=4592))
+      ORDER BY a.coacode";
+    $rs3 = $base->dbquery($sql);
+
+
+    $tpl->Assign(array(
+      "NAME" => $rs->fields['gfaname'],
+      "CODE" => $rs->fields['facode'],
+      "GFAID" => $rs->fields['gfaid'],
+      "CURCOA" => $rs->fields['coacode'].' '.$rs->fields['coaname'],
+      "WCOA" => $rs2->getMenu2('wcoaid','',false,false),
+      "SCOA" => $rs3->getMenu2('scoaid','',true,false),
+      "ORIAMOUNT" => $this->format_money($base,$rs->fields['original_amount']),
+      "SISA"  => $this->format_money($base,$sisa_nilai),
+      "REALSISA"  => $sisa_nilai,
+      "SID" => MYSID,
+    ));
+
+    $this->tpl = $tpl;
+  }/*}}}*/
+
+  function sub_act_write_off ($base)/*{{{*/
+  {
+    $tpl = $base->_get_tpl('one_var.html');
+    $sql = array();
+
+    $gfaid = intval($this->get_var('gfaid'));
+    $sqli = "SELECT a.*,--format_facode(gfaid, a.fatid, a.original_startdate) AS facode
+    format_facode(c.kode_perusahaan,a.fatid,split_part(a.location,'-',1),split_part(a.location,'-',2),TO_CHAR(startdate,'MM'),TO_CHAR(startdate,'YY')) as facode
+      FROM gl_fixed_asset a, fixed_asset_type b, mst_perusahaan_fixed_asset c
+      WHERE a.fatid=b.fatid AND a.kode_supp_asset::integer = c.mpfaid AND a.gfaid=$gfaid AND a.gfastatus<>5 FOR UPDATE";
+    $rs = $base->dbquery($sqli);
+    if ($rs->EOF)
+    {
+      die('Asset not found ...');
+    }
+
+    if ($rs->fields['gfastatus'] != 4)
+    {
+      //langsung hapus tanpa jurnal
+      //$sql[] = "UPDATE gl_fixed_asset SET gfastatus=5 WHERE gfaid=$gfaid";
+      $sql[] = "DELETE FROM gl_fixed_asset WHERE gfaid=$gfaid";
+    }
+    else
+    {
+      if ($this->P['wcoaid'] == '')
+      {
+        die("Please set COA");
+      }
+
+      if ($this->get_var('tipe') == 'jual')
+      {
+        if ($this->get_var('scoaid') == '')
+        {
+          die('CANCELLED. Bila Penjualan Asset maka COA Kas/Bank harus diisi..');
+        }
+      }
+
+      $wnote = $this->get_var('wnote');
+
+      //cari total depreciated
+      $sqlc = "SELECT SUM(regamount) FROM gl_fixed_asset_reg WHERE gfaid=$gfaid";
+      $total_depr = floatval($base->dbGetOne($sqlc));
+      $sisa_nilai = $rs->fields['original_amount'] - $total_depr;
+      $tipe =$this->get_var('tipe');
+      $nilai_jual = $this->get_var('nilai_jual',0);
+      $scoaid = $this->get_var('scoaid');
+      if ($tipe == 'jual')
+      {
+        $gain_loss = $nilai_jual - $sisa_nilai;
+        $txtadd = "(Dijual senilai $nilai_jual)";
+      }
+      else
+      {
+        $gain_loss = $sisa_nilai * -1;
+      }
+
+      $gl_cre = $gl_deb = 0;
+      if ($gain_loss > 0) //untung
+      {
+        $gl_cre = $gain_loss;
+      }
+      else
+      {
+        $gl_deb = abs($gain_loss) ;
+      }
+
+      $oleh = $base->dbGetOne("SELECT name_real FROM person WHERE pid={$_SESSION['userdata']->pid}");
+
+      //update gl_fixed_asset
+      $sql[] = "UPDATE gl_fixed_asset SET gfastatus=5, gfadesc = '(WRITE OFF TGL. '||date(NOW())||' $txtadd oleh $oleh : {$this->P['wnote']} ) '||COALESCE(gfadesc,''), coaid_cashbank={$this->P['wcoaid']}, date_of_wr='".date('d-m-Y')."' 
+        WHERE gfaid=$gfaid";
+
+      //update gl_trans
+      $desc = "F/A Write Off ($tipe) Name:{$rs->fields['gfaname']} Code:{$rs->fields['facode']}";
+      $sql[] = "insert into gl_trans (gttid,description,trans_date,reff_id,create_id,modify_id) 
+        VALUES
+        (36,'$desc',NOW(),$gfaid,".$_SESSION['userdata']->pid.",".$_SESSION['userdata']->pid.")";
+
+      //credit asset, selalu full sesuai nilai awal
+      $sql[] = "INSERT INTO 
+        gl_transdetail (gltid,coaid,debet,credit,detailnote,create_id,modify_id)
+        VALUES
+        (CURRVAL('gl_trans_gltid_seq'),{$rs->fields['coaid']},0,{$rs->fields['original_amount']},'$desc',".$_SESSION['userdata']->pid.",".$_SESSION['userdata']->pid.")";
+
+      //debet /credit gainloss
+      $sql[] = "INSERT INTO 
+        gl_transdetail (gltid,coaid,debet,credit,detailnote,create_id,modify_id)
+        VALUES
+        (CURRVAL('gl_trans_gltid_seq'),{$this->P['wcoaid']},$gl_deb,$gl_cre,'$desc',".$_SESSION['userdata']->pid.",".$_SESSION['userdata']->pid.")";
+
+      //debet akumulasi F/A
+      if ($total_depr <> 0)
+      {
+      $sql[] = "INSERT INTO 
+        gl_transdetail (gltid,coaid,debet,credit,detailnote,create_id,modify_id)
+        VALUES
+        (CURRVAL('gl_trans_gltid_seq'),{$rs->fields['coaid_accumulated']},{$total_depr},0,'$desc',".$_SESSION['userdata']->pid.",".$_SESSION['userdata']->pid.")";
+      }
+
+      if ($tipe == 'jual')
+      {
+        //debet kas/bank
+        $sql[] = "INSERT INTO 
+          gl_transdetail (gltid,coaid,debet,credit,detailnote,create_id,modify_id)
+          VALUES
+          (CURRVAL('gl_trans_gltid_seq'),{$scoaid},{$nilai_jual},0,'$desc',".$_SESSION['userdata']->pid.",".$_SESSION['userdata']->pid.")";
+
+      }
+
+
+      $sqqq     = "select a.setup_value from global_setup a
+        where a.setup_group='accounting' and a.setup_name='auto_posting'";
+      $autopost = ($base->dbGetOne($sqqq))=='t'?true:false;
+      if ($autopost)
+      {
+        $sqqq   = "update gl_trans set is_posted=true where gltid=CURRVAL('gl_trans_gltid_seq')";
+        $sql[] = $sqqq;
+      }
+
+    }
+
+    //echo "<pre>";print_r($sql);exit;
+
+    $ret = $base->array_trans_execute($sql);
+    if ($ret == '')
+    {
+      $tpl->Assign("ONE","<Script>alert('Write Off Process OK.');window.opener.location.replace('?mod=fixed_asset&cmd=list_fa&__submenu=3');window.close();</script>");
+    }
+    else
+    {
+      $tpl->Assign("ONE","ERROR: ".$ret);
+    }
+
+    $this->tpl = $tpl;
+
+  }/*}}}*/
+
+  function sub_revaluate ($base)/*{{{*/
+  {
+    $tpl = $base->_get_tpl('one_var.html');
+
+    $tpl->Assign('ONE',"
+        <div class='tableTitle'>ASSET REVALUATION</div>
+        <form action=\"?mod=fixed_asset_noheader&cmd=revaluate_act&gfaid=".$this->get_var('gfaid')."&".MYSID." \" id=frm method=post onsubmit=\"restoreMoneyValue2(MWJ_findObj('original_amount'))\">
+        <table width=100%>
+        <tr><td class='label'>Tanggal Efektif Baru  </td><td><input type=\"text\" name=\"startdate\" id=\"startdate\" value='{STARTDATE}' style='width: 75px; text-align:center' readonly > 
+          <img src=\"images/date_picker.gif\" width=\"16\"  align=\"top\" onClick=\"return showCalendar('startdate', 'dd-mm-y')\"></td></tr>
+        <tr><td class='label'>Umur  </td><td>         <table >
+            <tr> 
+              <td><input type=\"text\" name=\"age_month_year\" value=\"{AGE_MONTH_YEAR}\" maxlength=\"4\" style='width: 50px; text-align:center' onkeypress=\"return isNumberKey(event);\" >
+                Tahun</td>
+            </tr>
+            <tr> 
+              <td><input type=\"text\" name=\"age_month_month\" value=\"{AGE_MONTH_MONTH}\" maxlength=\"2\" style='width: 50px; text-align:center' onkeypress=\"return isNumberKey(event);\" >
+                Bulan</td>
+            </tr>
+          </table>
+        </td></tr>
+        <tr><td class='label'>Cost Center  </td><td>{VCOST_CENTER}</td></tr>
+        <tr><td class='label'>Nilai Original Asset Sebelumnya  </td><td>{ORIGINAL_BEFORE}</td></tr>
+        <tr><td class='label'>Nilai Buku Asset Sebelumnya  </td><td>{BOOK_VALUE}</td></tr>
+        <tr><td class='label'>Nilai Asset Baru  </td><td><input name=\"original_amount\" id=\"original_amount\" type=\"text\" value=\"{ORIGINAL_AMOUNT}\" onkeyup=\"return entryFormatMoney(this);\" onkeypress=\"return isNumberKey(event);\" maxlength=\"15\"></td></tr>
+        <tr><td><input type=\"submit\" name=\"button12\" value=\" Save \"> </td></tr>
+        </table>
+        </form>
+        
+        ");
+        
+    $nilai_buku = $base->dbGetOne("
+          SELECT b.original_amount - sum(a.regamount) as book_amount FROM gl_fixed_asset_reg a, gl_fixed_asset b
+      WHERE a.gfaid=b.gfaid AND b.gfaid=".$this->get_var('gfaid')." AND a.regdate >= b.startdate
+      GROUP BY b.original_amount
+    ");
+    
+    $sql = "SELECT * FROM gl_fixed_asset WHERE gfaid=".$this->get_var('gfaid')."";
+    $rs = $base->dbQuery($sql);
+    $tgl_efektif = $rs->fields['startdate'];
+    $dccid = $base->dbGetOne("SELECT dccid FROM gl_fixed_asset WHERE gfaid=".$this->get_var('gfaid')."");
+    $sql    = " SELECT dcccode||'-'||dccname,dccid FROM dept_cost_center";
+    $rs     = $base->dbquery($sql);
+    $cb_dccid  = $rs->getMenu2('dccid',$dccid,false,0,"class='box'");
+    
+    $tpl->assign(array(
+      'STARTDATE' => date('d-m-Y',strtotime($tgl_efektif)),
+      'AGE_MONTH_YEAR'  => floor($rs->fields['age_month'] / 12),
+      'AGE_MONTH_MONTH' => $rs->fields['age_month'] %12,
+      'ORIGINAL_BEFORE' => number_format($rs->fields['original_amount'], 0, '.', ','),
+      'BOOK_VALUE'      => number_format($nilai_buku, 0, '.', ','),
+      'ORIGINAL_AMOUNT' => number_format($rs->fields['original_amount'], 0, '.', ',') ,
+      'VCOST_CENTER'    => $cb_dccid,
+    ));
+
+    $this->tpl = $tpl;
+
+  }/*}}}*/
+  
+  function sub_revaluate_act($base)/*{{{*/
+  {
+    $tpl = $base->_get_tpl('one_var.html');
+    $tpl->assign('ONE', 'Please wait.');
+    $gfaid = $this->get_var('gfaid');
+    $dccid = $this->get_var('dccid');
+    $original_amount = $this->get_var('original_amount',0);
+    $startdate = $this->get_var('startdate');
+    $age_month_year = $this->get_var('age_month_year');
+    $age_month_month = $this->get_var('age_month_month');
+    
+    $sql = "SELECT * FROM gl_fixed_asset WHERE gfaid=".$gfaid."";
+    $rs = $base->dbQuery($sql);
+    
+    $age_month = ($age_month_year * 12) + $age_month_month;
+    
+    $rec = array(
+      'original_amount' => $original_amount,
+      'startdate' => $startdate,
+      'age_month'  => $age_month,
+      'dccid' => $dccid,
+      'calculated_amount' => null,
+    );
+    
+    $sqlu = $base->db->getUpdateSql($rs, $rec);
+    $ret = $base->array_trans_execute(array($sqlu));
+    
+    if($ret =='')
+    {
+      $this->tpl = $base->getMessagePage('Update OK. Please wait ...<script language="javascript">window.opener.location.reload(); window.close();</script>\')');
+    }
+    else
+    {
+      $this->tpl = $base->getMessagePage('Error DB:'.$ret.'<br>'.$base->kcfg['backh']); 
+    }
+
+    
+  }/*}}}*/
+
+  function sub_update_batch ($base)/*{{{*/
+  {
+    loadclass('dateparse');
+    $dp = new dateparse;
+    $tpl = $base->_get_tpl('one_var.html');
+    if ($this->pesan != '')
+    {
+      $tpl->Assign('ONE',$this->pesan);
+      $tpl->parseConcat();
+    }
+    $sql = "SELECT format_facode(c.kode_perusahaan,a.fatid,split_part(a.location,'-',1),split_part(a.location,'-',2),TO_CHAR(startdate,'MM'),TO_CHAR(startdate,'YY')) ||' '||a.gfacode||' '||a.gfaname, a.gfaid
+            FROM gl_fixed_asset a
+            LEFT JOIN mst_perusahaan_fixed_asset c ON a.kode_supp_asset::integer = c.mpfaid, fixed_asset_type b
+            WHERE a.fatid=b.fatid
+                 a.gfastatus=4 ORDER BY format_facode(c.kode_perusahaan,a.fatid,split_part(a.location,'-',1),split_part(a.location,'-',2),TO_CHAR(startdate,'MM'),TO_CHAR(startdate,'YY')),gfacode";
+    $rs = $base->dbquery($sql);
+
+    $gfaid = $this->get_var('gfaid');
+    if ($gfaid != '')
+    {
+      $sql = "SELECT * FROM gl_fixed_asset WHERE gfaid=$gfaid";
+      $rss = $base->dbquery($sql);
+      $desc = "Tanggal Efektif: " . $dp->dbtstamp2europedate($rss->fields['startdate']);
+      $desc .= "<br>Acquisition Amount: ".$rss->fields['original_amount'];
+    }
+
+    $tpl->Assign('ONE',"
+        <div class='tableTitle'>Batch Update Fixed Asset</div>
+        <form action=\"?mod=fixed_asset&cmd=update_batch&".MYSID."\" id=frm method=post name=frm>
+        <table width=60%>
+        <tr><td class='label'>Proses Batch Sampai Periode  </td><td><input type=\"text\" name=\"startdate\" id=\"startdate\" value='".$this->get_var('startdate',date('m-Y'))."' > 
+          <img src=\"images/date_picker.gif\" width=\"16\"  align=\"top\" onClick=\"return showCalendar('startdate', 'mm-y')\"></td></tr>
+        <tr><td class='label'>Fixed Asset  </td><td>".$rs->getMenu2('gfaid',$this->get_var('gfaid'),true,false,0,'onChange="frm.submit();"')."</td></tr>
+        <tr><td class='label'>Asset Description  </td><td>$desc</td></tr>
+        <tr><td><input type=\"button\" name=\"button12\" value=\" Proses \"  onClick=\"if (confirm('Proses Batch Update ?')) {frm.action ='?mod=fixed_asset&cmd=update_batch_act&".MYSID."';frm.submit();}\"> </td></tr>
+        </table>
+        </form>
+        
+        ");
+
+    $tpl->parseConcat();
+
+    $this->tpl = $tpl;
+
+  }/*}}}*/
+
+  function sub_update_batch_act ($base)/*{{{*/
+  {
+    $gfaid = $this->get_var('gfaid');
+    $startdate = $this->get_var('startdate');
+
+    $sql = "SELECT * FROM gl_fixed_asset WHERE gfaid=$gfaid";
+    $rs = $base->dbquery($sql);
+
+    $depreon  = $startdate;
+    $temp = array();    
+    $temp = explode('-',$depreon);
+
+    if (count($temp)!=2)
+    {
+      $this->pesan = "Invalid Date";
+      return $this->sub_update_batch($base);
+    }
+
+    // Cek Bulan
+    if (($temp[0]>12) || ($temp[0]<1))
+    {
+      $this->pesan = "Invalid MONTH";
+      return $this->sub_update_batch($base);
+    }
+    
+    // Cek Bulan
+    if ($temp[1] < 1907) 
+    {
+      $this->pesan = "Invalid YEAR";
+      return $this->sub_update_batch($base);
+    }
+
+    // Cek Bulan & Tahun dengan tanggal sekarang
+    if (strtotime("{$temp[0]}/1/$temp[1]") > mktime())
+    {
+      $this->pesan = "Bulan dan tahun anda pilih melewati tanggal hari ini : ".(date('F, j Y'));
+      return $this->sub_update_batch($base);
+    }
+    elseif (($temp[0] == date('n')) && ($temp[1] == date('Y')))
+    {
+      $dayendofMonth      = date('t',mktime(0,0,0,($temp[0])+1,0,$temp[1]));              
+      if(date('j')!=$dayendofMonth)
+      {        
+        $this->pesan = "Belum memasuki masa penyusutan pada ".(date('F, j Y',strtotime("{$temp[0]}/$dayendofMonth/$temp[1]")));
+        return $this->sub_update_batch($base);
+      }
+    }
+    $dayendofMonth      = date('t',mktime(0,0,0,($temp[0])+1,0,$temp[1]));              
+    $this->limit_atas = "{$temp[0]}/{$dayendofMonth}/{$temp[1]}";
+    //echo "INI: {$this->limit_atas}";
+
+    $tpl = $base->_get_tpl('one_var.html');
+    $base->db->debug = true;
+    $ret = $this->_update_fa($base,$tpl,$gfaid);
+
+
+
+
+  }/*}}}*/
+
+  function sub_cancel_fa ($base)/*{{{*/
+  {
+    $tpl = $base->_get_tpl('one_var.html');
+    $step = $this->get_var('step');
+    $facode = $this->get_var('facode');
+
+    if ($step == '')  
+    {
+      $tpl->Assign('ONE',"
+    <font color=red><b>Proses ini akan mengubah nilai dan umur F/A menjadi 0 <br>kemudian menghapus SEMUA jurnal dan penyusutan yang pernah terjadi</b></font>
+    <form action='' method='get' name='frm'>
+    <input type='hidden' name='mod' value='fixed_asset'>
+    <input type='hidden' name='cmd' value='cancel_fa'>
+    <input type='hidden' name='step' value='1'>
+    Kode F/A: 
+    <input type='text' name='facode' value='FA--'><br>
+    <input type='button' name='real' value='Lanjutkan' onClick=\"frm.submit()\">
+
+    </form>
+        ");
+    }   
+    elseif ($step == 1)
+    {
+      //$sql = "SELECT format_facode(gfaid,fatid,original_startdate) as facode,* FROM gl_fixed_asset WHERE format_facode(gfaid,fatid,original_startdate)='$facode'";
+      $sql = "SELECT --format_facode(gfaid,fatid,original_startdate) as facode,
+                format_facode(c.kode_perusahaan,a.fatid,split_part(a.location,'-',1),split_part(a.location,'-',2),TO_CHAR(startdate,'MM'),TO_CHAR(startdate,'YY')) as facode, *
+              FROM gl_fixed_asset a
+              LEFT JOIN mst_perusahaan_fixed_asset c ON a.kode_supp_asset::integer = c.mpfaid, fixed_asset_type b
+              WHERE a.fatid=b.fatid AND 
+                 format_facode(c.kode_perusahaan,a.fatid,split_part(a.location,'-',1),split_part(a.location,'-',2),TO_CHAR(startdate,'MM'),TO_CHAR(startdate,'YY')) ='$facode'";
+      $rs = $base->dbquery($sql);
+      if ($rs->EOF)
+      {
+        die('Data F/A tidak ditemukan');
+      }
+
+      $tpl->Assign('ONE',"
+    <b>Data F/A <br>
+    Kode: {$rs->fields['facode']} <br>
+    Kode Lain: {$rs->fields['gfacode']} <br>
+    Nama: {$rs->fields['gfaname']} <br>
+    <font color=red>
+    Proses ini akan mengubah nilai dan umur F/A menjadi 0 <br>kemudian menghapus SEMUA jurnal dan penyusutan yang pernah terjadi</b></font>
+    <form action='' method='get' name='frm'>
+    <input type='hidden' name='mod' value='fixed_asset'>
+    <input type='hidden' name='cmd' value='cancel_fa'>
+    <input type='hidden' name='step' value='2'>
+    <input type='hidden' name='facode' value='$facode'><br>
+    <input type='button' name='real' value='LANJUTKAN' onClick=\"if (confirm('Proses ini akan mengubah nilai dan umur F/A menjadi 0\\nkemudian menghapus semua jurnal dan penyusutan yang pernah terjadi\\nAnda Yakin ?')) {if (confirm('Proses ini tidak bisa di balik.\\n Lanjutkan ??')){frm.submit();}}\">
+
+    </form>
+        ");
+
+    }
+    elseif ($step == 2)
+    {
+      $sql = "SELECT --format_facode(gfaid,fatid,original_startdate) as facode,
+              format_facode(c.kode_perusahaan,a.fatid,split_part(a.location,'-',1),split_part(a.location,'-',2),TO_CHAR(startdate,'MM'),TO_CHAR(startdate,'YY')) as facode,
+              * FROM gl_fixed_asset a
+              LEFT JOIN mst_perusahaan_fixed_asset c ON a.kode_supp_asset::integer = c.mpfaid, fixed_asset_type b
+             WHERE a.fatid=b.fatid AND format_facode(c.kode_perusahaan,a.fatid,split_part(a.location,'-',1),split_part(a.location,'-',2),TO_CHAR(startdate,'MM'),TO_CHAR(startdate,'YY')) ='$facode'";
+      $rs = $base->dbquery($sql);
+      if ($rs->EOF)
+      {
+        die('Data F/A tidak ditemukan');
+      }
+
+      $txt = "Fixed Asset yang di nolkan: $facode {$rs->fields['gfaname']} ({$rs->fields['gfacode']}) <br>";
+      $sqls = array();
+      //step 1: revaluate f/a
+      $sqls[] = "UPDATE gl_fixed_asset SET original_amount=0, age_month=0 WHERE gfaid={$rs->fields['gfaid']}";
+      //step 2: hapus jurnal
+      //cari jumlah reg. penyusutan
+      $sql = "SELECT * FROM gl_fixed_asset_reg WHERE gfaid={$rs->fields['gfaid']} ORDER BY regdate";
+      $rs2 = $base->dbquery($sql);
+      $jml_reg = $rs2->recordCount();
+      //car jumlah yg sama di gl_trans
+      $sql = "SELECT distinct on (DATE(a.trans_date))  DATE(a.trans_date) AS tgl,* FROM gl_trans a, gl_transdetail b
+        WHERE a.gttid=14 AND a.gltid=b.gltid AND round(b.debet,2)=round({$rs2->fields['regamount']},2)
+        AND b.coaid={$rs->fields['coaid_depreciation']} AND b.detailnote LIKE '%{$rs->fields['gfaname']}'";
+      $rs3 = $base->dbquery($sql);
+      $jml_gl = $rs3->recordCount();
+      if ($jml_reg != $jml_gl)
+      {
+        die("<b>Tidak bisa dilakukan !.</b><br>Query jumlah register penyusutan F/A tidak sama dengan hasil jurnal.");
+      }
+      $txt .= "Jurnal yang dihapus:<br>";
+      while (!$rs3->EOF)
+      {
+        $txt .= "GLTID: {$rs3->fields['gltid']} TGL: {$rs3->fields['tgl']} DESC: {$rs3->fields['detailnote']} <br>";
+        $sqls[] = "SELECT reverse_journal_by_gltid({$rs3->fields['gltid']})";
+        $rs3->moveNext();
+      }
+
+      //step 3: hapus penyusutan
+      $sqls[] = "DELETE FROM gl_fixed_asset_reg WHERE gfaid={$rs->fields['gfaid']}";
+      $txt .= "<br><b>PROSES SELESAI</b>";
+      //print_r($sqls);
+      $ret = $base->array_trans_execute($sqls);
+      if ($ret == '')
+        $tpl->Assign('ONE', $txt);
+      else
+        $tpl->Assign('ONE', $ret);
+    }
+
+
+    $this->tpl = $tpl;
+  }/*}}}*/
+
+
+#----------------------------- Migrasi DATA -------------------------------------------
+  function sub_do_migrate($base)/*{{{*/
+  {
+    //$tpl = $base->_get_tpl("one_var.html");
+    
+    loadclass('Bs_CsvUtil');    
+    $csv = new Bs_CsvUtil();
+
+    
+    $class = $this->get_var('gsid');
+    
+    $path  = $base->kcfg['basedir']."images/migrasi";
+
+    //$files = $base->get_uploaded_files('file',array('csv'), $base64=false);
+    $files = $base->get_uploaded_files('file',array('csv'), false, true);//4'th param: only return filenames
+    //print('<pre>');
+    //print_r($files);
+    //print('</pre>');
+
+    if((count($files) > 0) )
+    {
+      //$file     = $files[0]['tmp_name'];
+      //$file_csv = $path.'/'.$file;
+      $file_csv = $files[0]['tmp_name'];      
+    }
+    //$test = $csv->csvFileToArray($file_csv,',');      
+
+    if ($fp = @fopen($file_csv, 'r'))
+    {
+      //$ok = @fread($fp, $files[0]['content']);      
+      $test = array();        
+      
+      $field= array();      
+      
+      $ok = true;
+      $base->db->begintrans();            
+      
+      $array_val   = array();
+      $migrasi_coa = $base->dbGetOne("select setup_link from global_setup 
+        where setup_group='accounting_coa_mapping' and setup_value='Migrasi Asset'");
+      
+      $base->db->begintrans();      
+      $is_ok = false;
+      $sep = ',';
+      while ((!feof($fp)) && ($ok)) 
+      {
+        //$contents .= @fread($fp, 8192);
+        $contents = @fgets($fp);
+        
+        if (feof($fp))
+          break;
+        if (!$is_ok)
+        {
+          $test = $csv->csvStringToArray($contents,$sep,'none',false,true,false);
+
+          if ($test[0][1]!="gl_fixed_asset")
+          {
+            $sep = ';';
+            $is_ok  = false;
+          }
+          else
+            $is_ok = true;
+        }        
+        
+        $test     = $csv->csvStringToArray($contents,$sep,'none',false,true,false);
+        if ($test[0][1]!="gl_fixed_asset")
+        {            
+          $is_ok  = false;
+          $errmsg = "Not a Valid CSV";          
+        }
+        else
+        {
+          $is_ok = true;
+        }
+        
+        //print('<pre>');
+        //print_r();
+        //print('</pre>');
+
+        if (!$is_ok) break;
+
+        // Direct TO DB
+        $data = array();
+
+        if ($test[0][0]=="field")
+        {
+          // Field
+          for ($i=2;$i<count($test[0]);$i++)
+          {
+            if ($test[0][$i])
+              $field[$test[0][1]][] = $test[0][$i];
+          }          
+        }
+        elseif ($test[0][0]=="data")
+        {
+          // Data          
+          for ($i=0;$i<count($field[$test[0][1]]);$i++)
+          {
+            if ($test[0][$i+2])
+              $data[$test[0][1]][$field[$test[0][1]][$i]] = str_replace("'","''",$test[0][$i+2]);
+          }
+
+          $insert = true;
+          if ($test[0][1]=="fixed_asset_type")
+          {
+            $rs = $base->dbuery("select * from fixed_asset_type where fatname='{$test[0][3]}'");
+            if (!$rs->EOF)
+              $insert = false;
+          }          
+          
+          if ($test[0][1]=="gl_fixed_asset")
+          {
+            // cek FAT (Fixed Asset Type)/*{{{*/
+            $rs = $base->dbQuery("select * from fixed_asset_type where fatname='{$test[0][7]}'");
+            if ($rs->EOF)
+            {
+              $rec_fat = array(
+                'fatid'   => $base->dbGetOne("select NEXTVAL('fixed_asset_type_fatid_seq')"),                
+                'fatname' => $test[0][7],
+              );
+              $sql = $base->db->getInsertSql($rs,$rec_fat);       
+              $ok  = $base->dbQuery($sql);
+              $data[$test[0][1]]['fatid'] = $rec_fat['fatid'];
+            }
+            else
+            {
+              $data[$test[0][1]]['fatid'] = $rs->fields['fatid'];
+            }/*}}}*/
+
+            
+            // cek dccocde (Cost Center)/*{{{*/
+            $rs = $base->dbQuery("select * from dept_cost_center where dcccode='{$test[0][9]}'");
+            if ($rs->EOF)
+            {
+              // bila tidak kosong maka akan memasukkan Cost Center baru
+              // bila kosong  akan menggunakan dccid dari cvs
+              if ($test[0][9]!="")
+              {
+                $rec_fat = array(
+                  'dccid'   => $base->dbGetOne("select NEXTVAL('dept_cost_center_dccid_seq')"),                
+                  'dcccode' => $test[0][9],
+                  'dccname' => "",
+                  'create_id' => 1,
+                  'modify_id' => 1,                  
+                );
+                $sql = $base->db->getInsertSql($rs,$rec_fat);       
+                $ok  = $base->dbQuery($sql);
+                $data[$test[0][1]]['dccid'] = $rec_fat['dccid'];
+              }
+            }
+            else
+            {
+              $data[$test[0][1]]['dccid'] = $rs->fields['dccid'];
+            }
+
+            /*
+            if (($data[$test[0][1]]['dccid'] < 0) || ($data[$test[0][1]]['dccid']==""))
+            {
+              $ok      = false;
+              $errmsg .= "belum set Cost Center".$data[$test[0][1]]['gfaname'];
+              break;
+            }*/
+            /*}}}*/            
+          }
+          
+          // inserting /*{{{*/
+          if ($ok)
+          {                                                
+            if ($test[0][1]=="gl_fixed_asset")
+            {              
+              $fatid = $data[$test[0][1]]['fatid'];
+              $sql="select * from global_setup where setup_link=$fatid and setup_group='map_fa'";
+              $rs = $base->dbQuery($sql);
+
+              // Setup COA from global setup
+              //$array_coa = array();
+              while(!$rs->EOF)
+              {
+                if ($rs->fields['setup_name']=='coa fa')
+                  $data[$test[0][1]]['coaid'] = $rs->fields['setup_value'];
+                elseif ($rs->fields['setup_name']=='coa acc fa')
+                {
+                  if ($rs->fields['setup_value'] > 0)
+                    $data[$test[0][1]]['coaid_accumulated']   = $rs->fields['setup_value'];
+                  else
+                    unset($data[$test[0][1]]['coaid_accumulated']);                  
+                }
+                elseif ($rs->fields['setup_name']=='coa beban fa')
+                {
+                  if ($rs->fields['setup_value'] > 0)
+                    $data[$test[0][1]]['coaid_depreciation']  = $rs->fields['setup_value'];
+                  else
+                    unset($data[$test[0][1]]['coaid_depreciation']);
+                }
+
+                $rs->moveNext();
+              }
+
+              // ISI Asset hanya untuk Outstanding agustus
+              $startdate = $base->dbGetOne("select date('".$data[$test[0][1]]['startdate']."')");
+              //mktime(0,0,0,$mon_depreOfMonth,$day_depreOfMonth,$year_depreOfMonth);              
+              if (strtotime($startdate) > strtotime($this->migration_date_detail))
+              {              
+                $dccid = $data[$test[0][1]]['dccid'];              
+                $array_val[$dccid][$fatid]['value'] += $data[$test[0][1]]['original_amount'];
+              }
+            }
+
+            //print('<pre>');
+            //print_r($data[$test[0][1]]);
+            //print('</pre>');
+
+            $sql = "select * from {$test[0][1]} where 1=2";
+            $rs  = $base->dbquery($sql);
+            $sql = $base->db->getinsertsql($rs,$data[$test[0][1]]);
+            
+            $ok  = $base->dbquery($sql);
+          }/*}}}*/
+        }
+      }      
+      fclose($fp);                         
+    }
+    else 
+    {
+      $ok = false;
+      $errmsg = 'Failed while saving file.';      
+    }
+
+    // Inserting GL/*{{{*/    
+    if ((count($array_val)>0)&&($ok))
+    {
+      $sqli = array();      
+      foreach ($array_val as $dccid => $fat_val)
+      {
+        foreach ($fat_val as $fatid => $val)
+        {
+          // Setup COA from global setup                    
+          $sql="select setup_value from global_setup 
+            where setup_link={$fatid} and setup_group='map_fa' and setup_name='coa fa'";
+          $coa_fa = $base->dbGetOne($sql);                  
+          $coa_fa = ($coa_fa)?$coa_fa:0;
+
+          if ($coa_fa>0)
+          {
+            // GL TRANS
+            $fatname    = $base->dbGetOne("select fatname from fixed_asset_type where fatid=$fatid");
+            $dccname    = $base->dbGetOne("select dccname from dept_cost_center where dccid=$dccid");
+
+            $gltrans = array(
+              'gltid'       => $base->dbGetOne("SELECT NEXTVAL('gl_trans_gltid_seq')"),
+              'gttid'       => 10,
+              //'dccid'       => $rs->fields['dccid'],      
+              'trans_date'  => '2007-08-28',
+              'description' => 'Migrasi Fixed Asset '.$fatname.", untuk ".$dccname,
+              'create_id'   => $_SESSION['userdata']->pid,
+              'modify_id'   => $_SESSION['userdata']->pid,
+            );
+            $rsins  = $base->dbQuery("select * from gl_trans where 1=2");
+            $sqli[] = $base->db->getInsertSql($rsins,$gltrans);       
+            
+            //masukkan ke GL trans  
+            $sqla       = "select * from gl_transdetail where 1=2";
+            $rst        = $base->dbQuery($sqla);
+            $create_id  = $_SESSION['userdata']->pid;
+            
+            // debet
+            $data=array(
+              'gltid'       => $gltrans['gltid'],
+              'coaid'       => $coa_fa,
+              'dccid'       => $dccid,
+              'debet'       => $val['value'],
+              'credit'      => 0,
+              'detailnote'  => "Migrasi FA ".$fatname,
+              'modify_id'   => $create_id,
+              'create_id'   => $create_id
+            );
+            $sqli[] = $base->db->getInsertSQL($rst,$data);
+            
+            // credit
+            $data=array(
+              'gltid'       => $gltrans['gltid'],
+              'coaid'       => $migrasi_coa,
+              'dccid'       => $dccid,              
+              'debet'       => 0,
+              'credit'      => $val['value'],
+              'detailnote'  => "Migrasi FA ".$fatname,
+              'modify_id'   => $create_id,
+              'create_id'   => $create_id
+            );
+            $sqli[] = $base->db->getInsertSQL($rst,$data);
+          }
+          else
+          {            
+            $ok = false;
+            $errmsg .= "ADA COA FA yang belum di set di global setup";            
+            break;
+          }
+        }
+      }
+
+      if ($ok)      
+      {
+        foreach ($sqli as $sql)
+        {
+          $ok  = $base->dbQuery($sql);
+          if (!$ok)              
+          {
+            $errmsg .= "ERROR";                
+            break;
+          }
+        }
+      }
+    }
+    /*}}}*/
+
+    if(!$ok) 
+    {
+      $base->db->rollbacktrans();
+      $this->tpl = $base->getMessagePage('Error DB:'.$errmsg.'<br>'.$base->kcfg['backh']);
+    
+    }
+    else 
+    {      
+      $base->db->committrans();
+      $this->tpl = $base->getMessagePage('Update OK. Please wait ...
+        <script language="javascript">location.replace(\'?mod=migrasi&cmd=migrasi_add&__submenu=4&'.MYSID.'\');</script>\')');
+    }
+    /*        
+    $echo  .= "Class Name :".$class;     
+    $echo  .= "<br> File Name :".$path.'/'.$file; 
+    
+    loadclass('modules.'.$class);
+    $app = new $class($base,'migrasi_data');
+     
+    $tpl -> assign(array(
+      'ONE' => $echo,
+      ));
+    */
+    //$this->tpl = $tpl;
+  }/*}}}*/
+  
+  
+//update dikdik 04/01/12
+  function sub_fa_category_list($base) /*{{{*/
+  {
+    $tpl = $base->_get_tpl('fa_category_list.html');
+    
+    $tpl->defineDynamicBlock('row');
+    
+    $tpl->assign(array(
+          'TITLE' => $base->getLang('Kategori Aktiva Tetap'),
+          'VKAT'  => $this->get_var('kategori')
+    ));
+    
+    if($this->get_var('kategori')!='') $addSQL = " AND lower(kel_brg) LIKE lower('%".$this->get_var('kategori')."%')";
+    
+    $sql = "SELECT a.facid, a.kel_brg,a.taksir_umur_tahun, a.taksir_umur_bulan, b.coacode||'-'||b.coaname as coaid_fa,
+                   c.coacode||'-'||c.coaname as coaid_accumulated, d.coacode||'-'||d.coaname as coaid_depreciation,
+                   e.dcccode||'-'||e.dccname AS dccid, f.fatname AS fatid,
+                   CASE WHEN a.is_monthly='t' THEN 'Bulan' ELSE 'Tahun' END AS periode_type
+            FROM fixed_asset_category a 
+            INNER JOIN gl_coa b ON(b.coaid=a.coaid_fa AND b.is_valid ='t' AND b.allow_post='t' AND b.coatid=1)
+            INNER JOIN gl_coa c ON(c.coaid=a.coaid_accumulated AND c.is_valid ='t' AND c.allow_post='t' AND c.coatid=1)
+            INNER JOIN gl_coa d ON(d.coaid=a.coaid_depreciation AND d.is_valid ='t' AND d.allow_post='t' AND d.coatid=5)
+            INNER JOIN dept_cost_center e ON(a.dccid=e.dccid)
+            INNER JOIN fixed_asset_type f ON(a.fatid=f.fatid)
+            WHERE 1=1 {$addSQL}
+      ORDER BY a.kel_brg";
+    
+    $rs = $base->dbQuery($sql);
+    
+    if($rs->EOF)
+        $tpl->assign('row','<tr><td colspan="7">'.$base->getLang('Data tidak ditemukan').'</td></tr>');
+    
+    while(!$rs->EOF)
+    {
+        $tpl->assignDynamic('row',array(
+        'FACID'   => $rs->fields['facid'],
+              'VKATEGORI' => $rs->fields['kel_brg'],
+              'VCOA_FA'   => $rs->fields['coaid_fa'],
+              'VCOA_DEPRESIASI' => $rs->fields['coaid_accumulated'],
+              'VCOA_BEBAN'      => $rs->fields['coaid_depreciation'],
+              'VCOST_CENTER'    => $rs->fields['dccid'],
+              'VTYPE'           => $rs->fields['fatid'],
+              'VPERIODE'        => $rs->fields['periode_type'],
+              'VBULAN'          => $rs->fields['taksir_umur_bulan'],
+              'VTAHUN'          => $rs->fields['taksir_umur_tahun'],
+        'MYSID'     => MYSID,
+        ));
+        
+        $tpl->parseConcatDynamic('row');
+        $rs->movenext();
+    }
+    
+    $this->tpl = $tpl;
+    
+  }/*}}}*/
+  
+  function sub_fa_category_add($base) /*{{{*/
+  {
+      $tpl = $base->_get_tpl('fa_category_save.html');
+      
+      $kel_brg = $this->get_var('kel_brg');
+            
+      $facid = $this->get_var('facid');
+    
+    if($facid!='')
+    {
+        $rs_kel = $base->dbQuery("SELECT * FROM fixed_asset_category WHERE facid='$facid'");
+      $kel_brg = $rs_kel->fields['kel_brg'];
+    }
+    else
+          $rs_kel = $base->dbQuery("SELECT * FROM fixed_asset_category WHERE kel_brg='$kel_brg'");
+      
+      if($rs_kel->EOF)
+          $tpl->assign('VMODE','insert');
+      else
+          $tpl->assign('VMODE','update');
+          
+      if($facid!='')
+        $kel_brg = '<input type="text" name="kel_brg" id="kel_brg" value="'.$kel_brg.'" readonly="readonly" style="width:50%" >';
+    else
+    {
+      $sql    = "SELECT kel_brg, kel_brg FROM mst_kel_brg WHERE is_fixed_asset='t' ORDER BY kel_brg";
+      $rs     = $base->dbquery($sql);
+      $kel_brg= $rs->getMenu2('kel_brg',$kel_brg,true,false,0,'id="kel_brg" onchange="document.getElementById(\'frm_input\').submit();" readonly ');
+    }
+    
+      $sql    = "SELECT coacode||'-'||coaname as coaconame, coaid FROM gl_coa 
+                 where is_valid ='t' and allow_post='t' and coatid=1";
+      $rs     = $base->dbquery($sql);
+      $coaid  = $rs->getMenu2('coaid',$rs_kel->fields['coaid_fa'],true,false,0,"class='box' id='coaid'");
+         
+      $sql    = "SELECT coacode||'-'||coaname as coaconame, coaid FROM gl_coa 
+                 where is_valid ='t' and allow_post='t' and coatid=1 and default_account='B_ASSET_ACCT'";
+      $rs     = $base->dbquery($sql);
+      $coaid_cashbank = $rs->getMenu2('coaid_cashbank',$rs_kel->fields['kel_brg'],true,false,0,"class='box' id='coaid_cashbank'");
+        
+      $sql    = "SELECT coacode||'-'||coaname as coaconame, coaid FROM gl_coa 
+                 where is_valid ='t' and allow_post='t' and coatid=1";
+      $rs     = $base->dbquery($sql);
+      $coaid_accumulated = $rs->getMenu2('coaid_accumulated',$rs_kel->fields['coaid_accumulated'],true,false,0,"class='box' id='coaid_accumulated'");
+        
+      $sql    = "SELECT coacode||'-'||coaname as coaconame, coaid FROM gl_coa 
+                 where is_valid ='t' and allow_post='t' and coatid=5";
+      $rs     = $base->dbquery($sql);
+      $coaid_depreciation = $rs->getMenu2('coaid_depreciation',$rs_kel->fields['coaid_depreciation'],true,false,0,"class='box' id='coaid_depreciation'");
+        
+      $sql    = " SELECT fatname,fatid FROM fixed_asset_type;";
+      $rs     = $base->dbquery($sql);
+      $fatid  = $rs->getMenu2('fatid',$rs_kel->fields['fatid'],true,false,0,"class='box' id='fatid'");
+        
+      $sql    = " SELECT dcccode||'-'||dccname,dccid FROM dept_cost_center";
+      $rs     = $base->dbquery($sql);
+      $dccid  = $rs->getMenu2('dccid',$rs_kel->fields['dccid'],true,false,0,"class='box' id='dccid'");
+      
+      if($rs_kel->fields['periode']=='f')
+      {
+        $tpl->assign('S2','checked="checked"');
+        $tpl->assign('S1','');
+      }
+      else
+      {
+        $tpl->assign('S1','checked="checked"');
+        $tpl->assign('S2','');
+      }
+      
+      $tpl->assign(array(
+            'TITLE'          => $base->getLang('Setup Kategori Fixxed Asset'),
+            'Category'       => $base->getLang('Category'),
+            'CB_KAT'         => $kel_brg,
+            'CB_COAID_FA'    => $coaid,
+            'CB_DEPRESIASI'  => $coaid_accumulated,
+            'CB_BEBAN'       => $coaid_depreciation,
+            'CB_COST_CENTER' => $dccid,
+            'CB_TIPE_ASSET'  => $fatid,
+            'VUMUR_TAHUN'    => ($rs_kel->fields['taksir_umur_tahun']=='')?'0':$rs_kel->fields['taksir_umur_tahun'],
+            'VUMUR_BULAN'    => ($rs_kel->fields['taksir_umur_bulan']=='')?'0':$rs_kel->fields['taksir_umur_bulan'],
+      ));
+      
+      $this->tpl = $tpl;  
+  }/*}}}*/ 
+  
+  function sub_act_category_fixed_asset($base)/*{{{*/
+  {
+    $kel_brg            = $this->get_var('kel_brg');
+    $coaid              = $this->get_var('coaid');
+    $coaid_accumulated  = $this->get_var('coaid_accumulated');
+    $coaid_depreciation = $this->get_var('coaid_depreciation');
+    $dccid              = $this->get_var('dccid');
+    $fatid              = $this->get_var('fatid');
+    $periode            = $this->get_var('periode');
+    $umur_tahun         = $this->get_var('umur_tahun');
+    $umur_bulan         = $this->get_var('umur_bulan');
+    $mode               = $this->get_var('mode');
+    
+    if($mode=='insert')
+    {
+        $sql = "INSERT INTO fixed_asset_category (kel_brg, is_monthly, coaid_fa, coaid_accumulated,coaid_depreciation,fatid,dccid,taksir_umur_tahun,taksir_umur_bulan) 
+                VALUES('{$kel_brg}','$periode',$coaid,$coaid_accumulated,$coaid_depreciation,$fatid,$dccid,$umur_tahun,$umur_bulan)";
+        $ok = $base->dbQuery($sql);
+    }
+    else
+    {
+        $sql ="UPDATE fixed_asset_category SET is_monthly='$periode', coaid_fa=$coaid,coaid_accumulated=$coaid_accumulated,
+                      coaid_depreciation=$coaid_depreciation,fatid=$fatid,dccid=$dccid, taksir_umur_tahun=$umur_tahun, taksir_umur_bulan=$umur_bulan
+               WHERE kel_brg='$kel_brg'";
+        $ok = $base->dbQuery($sql);
+    }
+   
+    if($ok)
+    {
+        echo "<script language='javascript'>
+                        window.alert('Proses simpan data berhasil !');
+                        location.replace('?mod=fixed_asset&cmd=fa_category_list'); 
+                </script>";
+    }
+    else
+    {
+        echo "<script language='javascript'>
+                        window.alert('Proses simpan data GAGAL !');
+                        location.replace('?mod=fixed_asset&cmd=fa_category_list'); 
+                </script>";
+    }
+  }/*}}}*/
+
+
+//end update dikdik 04/01/12
+
+
+  function sub_edit_kode_manual_fa ($base) /*{{{*/
+  {
+    #if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+
+    $tpl = $base->_get_tpl('edit_kode_manual_fa.html');
+
+    $gfaid = $this->get_var('gfaid', 0);
+    $act = $this->get_var('act');
+    $userid = $_SESSION['userdata']->pid;
+
+    if ($gfaid == 0)
+      die('<script language="javascript">alert("Data Tidak Ada !"); window.close();</script>');
+
+    if ($act) {
+      $base->db->BeginTrans();
+
+      $gfacode_old = $base->dbGetOne("SELECT gfacode FROM gl_fixed_asset WHERE gfaid = ".$gfaid);
+      $gfacode = $this->get_var('gfacode');
+      $notes = $this->get_var('notes');
+
+      $sqli[] = "INSERT INTO history_edit_kode_manual_fa (gfaid, gfacode_old, gfacode, notes, create_id, modify_id)
+                VALUES ($gfaid, '$gfacode_old', '$gfacode', '$notes', $userid, $userid)";
+
+      if ($gfacode <> $gfacode_old)
+        $sqli[] = "UPDATE gl_fixed_asset SET gfacode = '$gfacode', modify_id = $userid, modify_time = NOW() WHERE gfaid = ".$gfaid;
+
+      $ret = $base->array_trans_execute($sqli);
+
+      if ($base->db->debug) {
+          $base->db->RollBackTrans();
+          die('DEBUG SYSTEM');
+      }
+
+      if ($ret == '') {
+        $base->db->CommitTrans();
+        die('<script language="javascript">window.alert(\'Data Berhasil Diproses !!!\');window.close();window.opener.location.reload();</script>');
+      } else {
+        $base->db->RollBackTrans();
+        die('<script language="javascript">window.alert(\'Data Gagal Diproses !!!\');window.history.back();</script>');
+      }
+    }
+
+    $sql = "SELECT a.gfaid,-- format_facode(a.gfaid, a.fatid, a.original_startdate) AS facode, 
+    format_facode(c.kode_perusahaan,a.fatid,split_part(a.location,'-',1),split_part(a.location,'-',2),TO_CHAR(startdate,'MM'),TO_CHAR(startdate,'YY')) as facode,
+              a.gfacode
+            FROM gl_fixed_asset a
+            LEFT JOIN mst_perusahaan_fixed_asset c ON a.kode_supp_asset::integer = c.mpfaid, fixed_asset_type b
+            WHERE a.fatid=b.fatid AND a.gfaid = ".$gfaid;
+    $rs = $base->dbQuery($sql);
+
+    if (!$rs->EOF) {
+      $kode_fa = $rs->fields['facode'];
+      $kode_manual_fa = $rs->fields['gfacode'];
+    }
+
+    $tpl->assign(array(
+      'TITLE'         => $base->getLang('Edit Kode Manual'),
+      'VGFAID'        => $gfaid,
+      'VKOD'          => $kode_fa,
+      'VKOD_MAN_OLD'  => $kode_manual_fa,
+      'VKOD_MAN_NEW'  => $kode_manual_fa,
+      'SID'           => MYSID,
+    ));
+
+    $this->tpl = $tpl;
+  } /*}}}*/
+
+  function sub_get_facode ($base) /*{{{*/
+  {
+    $startdate = $this->get_var('startdate');
+    $mpfaid = $this->get_var('kode_perusahaan');
+    $lokasi_gedung = $this->get_var('lokasi_gedung');
+    $lokasi_lantai = $this->get_var('lokasi_lantai');
+    $fatid = $this->get_var('fatid');
+
+    $sql = "SELECT format_facode(a.kode_perusahaan, $fatid, '$lokasi_gedung', '$lokasi_lantai', TO_CHAR(DATE('$startdate'), 'MM'), TO_CHAR(DATE('$startdate'), 'YYYY')) AS code
+            FROM mst_perusahaan_fixed_asset a
+            WHERE a.mpfaid = ".$mpfaid;
+    $get_code = $base->dbGetOne($sql);
+
+    die($get_code);
+  } /*}}}*/
+}
+
+// vim: sw=2 ts=2 foldmethod=marker cindent 
+

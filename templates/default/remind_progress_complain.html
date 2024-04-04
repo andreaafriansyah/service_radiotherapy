@@ -1,0 +1,28 @@
+<!-- start remind_progress_complain.html --> 
+<div align="center"> 
+  <table width="100%"    >    
+    <tr> 
+      <td align="left" ><!-- <img src="images/icon/nurse.gif" align="absmiddle"> -->&nbsp;&nbsp;&nbsp; {TITLE} 
+      </td>
+	</tr>
+  </table>
+<body onLoad="">
+  <form action="?mod=input_extra_app&cmd=remind_confirm&{MYSID}" name="addform" method="post" >
+    <br>
+    <table width="100%"    >
+     <tr> 
+      <!-- <td align="left" ><img src="images/icon/nurse.gif" align="absmiddle">Apakah anda yakin untuk mengirimkan pengingat ?  -->
+      <td align="left" >&nbsp;&nbsp;Apakah anda yakin untuk mengirimkan pengingat ? 
+      </td>
+	</tr>
+    </table>
+<div align="center"><br>
+     <input name="confirm" type="submit" id="confirm" value="{OK}"   >
+     <input name="batal" type="button" id="batal" value="{Cancel}"  onClick="window.close();">
+     <input name="tiid" type="hidden" id="tiid" value="{VTIID}">
+      <br>
+    </div>
+<p>&nbsp;</p>
+ </form>
+<!-- end remind_progress_complain.html -->
+</div>

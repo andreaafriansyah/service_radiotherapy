@@ -1,0 +1,61 @@
+<!-- START: lap_acknowledge_print.html -->
+
+<style type="text/css">
+    table tr th { vertical-align: middle; }
+    h2 span { text-transform: uppercase; font-weight: bold; }   
+</style>
+
+<div id="functions">
+    <ul>
+        <li><a href="#" onClick="window.print();">Print</a></li>
+        <li><a href="#" onClick="window.close();">Close</a></li>
+    </ul>
+</div>
+
+<div id="previews">
+    <h2 class="bdr">
+        {Laporan Acknowledge}
+        <span>{DATE}</span>
+    </h2>
+
+    <table width="100%" class="bdr1 pad">
+        <thead>
+            <tr>
+                <th>No</th>
+                <th>{No.Rekam}</th>
+                <th>{Tanggal Acknowledge}</th>
+                <th>{Nama_Pasien}</th>
+                <th>{Unit} </th>
+                <th>{Layanan}</th>
+                <!--th>{User Aknowledge}</th-->
+                <th>{Desc}</th>
+                <th>{User Aknowledge}</th>
+                <!--
+                <th>Alasan</th>
+                <th width="15%">{alamat}</th>
+                -->
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr>
+                <td>{VNO}</td>
+                <td>{VNORM}</td>
+                <td>{VACKNOWLEDGE}</td>
+                <td>{VNAMA}</td>
+                <td>{VUNIT}</td>
+                <td>{VLAYANAN}</td>
+                <!--td>{VUSER}</td-->
+                <td>{VDESC}</td>
+                <td>{VUSER}</td>
+                <!--
+                <td>{VALASAN}</td>
+                <td>{Valamat}</td>
+                -->
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+    </table>
+</div>
+
+<!-- END: lap_acknowledge_print.html -->

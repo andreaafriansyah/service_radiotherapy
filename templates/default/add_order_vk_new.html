@@ -1,0 +1,35 @@
+<!-- START: add_order_vk_new.html -->
+
+<div class="general-container" style="margin: 2px;">
+    <form name="frm" id="frm" class="forms">
+    <table width="100%" class="typ1 strp">
+      <thead>
+        <tr>
+          <th>No</th>
+          <th>{{Tgl. Order}}</th>
+          <th>{USERTAB}</th>
+          <th>{{Fungsi}}</th>
+        </tr>
+      </thead>
+      <tbody>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <tr>
+          <td align="center">{VNO}</td>
+          <td align="center">{VTGL}</td>
+          <td align="center">{VUSER}</td>
+          <td align="center">
+            <input class="btn btn-default" type='button' value='{{Lihat Data}}' onclick="window.location.replace('?mod=patient_persalinan&page=bersalin&orvkid={VORVKID}&pid={VPID}&regpid={VREGPID}')" />
+            <input class="btn btn-default" type='button' value='{{Edit Data}}' onclick="window.location.replace('?mod=persalinan_order&cmd=form_add_order_vk&regpid={VREGPID}&edit=1&orvkid={VORVKID}')" />
+          </td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+      </tbody>
+    </table>
+
+    <footer>
+      <input class="btn btn-primary" type='button' Value='{ORDERVK}' onclick="window.location.replace('?mod=persalinan_order&cmd=form_add_order_vk&orvkid={VORVKID}&regpid={VREGPID}&pid={VPID}')" />
+    </footer>
+  </form>
+</div>
+
+<!-- END: add_order_vk_new.html -->

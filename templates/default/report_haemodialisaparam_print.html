@@ -1,0 +1,56 @@
+<!-- START report_haemodialisaparam.html -->
+<script>
+window.print();
+window.close();
+</script>
+<div align="center">
+<h1>LAPORAN PEMERIKSAAN PER PARAMETER
+<span>Perioda : {tgl1} - {tgl2}</span>
+</h1>
+</div>
+<style>
+.print{
+
+}
+
+.print table tr td{
+	height:10px;
+	font-size:10px;
+}
+
+</style>
+
+<div class="print">
+  <table width="100%" border="0">
+<thead>
+  <tr>
+    <th width="2" style="padding:4px">No</th>
+    <th style="padding:4px">Tanggal</th>
+    <th style="padding:4px" width="78">No. Registrasi</th>
+    <th style="padding:4px" width="50">No. Rm</th>
+    <th style="padding:4px">Nama Pasien</th>
+    <th style="padding:4px" width="75">Asal</th>
+    <th style="padding:4px" width="28">Tarif</th>
+    <th style="padding:4px" width="10">Qty</th>
+    <th style="padding:4px" width="25">Total</th>
+  </tr>
+</thead>
+<tbody>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr style="line-height:10px; font-size:10px;">
+    <td colspan="9" style="padding:4px"><strong>{NAMATINDAKAN}</strong></td>
+    </tr>
+{ISI}
+  <tr style="line-height:10px; font-size:10px;">
+    <td colspan="8" align="right"  style="padding:4px"><strong>TOTAL TANGGAL</strong></td>
+    <td align="right" style="border-top:#000 solid 2px; padding:4px"><strong>{SUBTOT}</strong></td>
+    </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+<tr style="line-height:10px; font-size:10px;display:none">
+<td colspan="8" align="right"  style="padding:4px"><strong>GRAND TOTAL</strong></td>
+<td align="right"  style="padding:4px"><span style="border-top:#000 solid 2px;"><strong>{GRAND}</strong></span></td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- END report_haemodialisaparam.html -->

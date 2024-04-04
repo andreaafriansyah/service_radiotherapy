@@ -1,0 +1,75 @@
+<!-- start bpjs/select_asspel.html -->
+<link rel="stylesheet" href="templates/v5/js/plugin/select2/css/select2.min.css">
+<script src="templates/v5/js/plugin/select2/js/select2.min.js"></script>
+<script type="text/javascript">
+  $(document).ready(function() {
+        //B: mobilejkn_aspel
+    $('#sel_aspel').select2({
+      width: 'resolve'
+    });
+    //E: mobilejkn_aspel
+  });
+
+  function proses(){
+        var asspel_new = $('#sel_aspel').val();
+        var response_jkn = '{response_jkn}';
+        var response_jkn_rpl = response_jkn.replace(/&quot;/g, '"');
+        var data_custom = '{data_custom}';
+        var data_custom_rpl = JSON.parse(data_custom.replace(/&quot;/g, '"'));
+        var is_from_session = '{is_from_session}';
+
+        window.close();
+        window.opener.document.getElementById('asspel_new').value = asspel_new;
+        window.opener.create_sep_asspel(response_jkn_rpl,data_custom_rpl,is_from_session,asspel_new);
+  }
+</script>
+<style type="text/css">
+  .select2-container{
+    width: 100% !important;
+  }
+
+  form fieldset {padding : 1px 0;}
+
+  form fieldset div span{
+    padding: 0px 0 ;
+    margin:0px 0 ;
+  }
+
+  form fieldset div span.txt {
+    padding: 5.1px 0;
+    margin: 3px 0;
+  }
+
+  .select2-container--default .select2-selection--single{
+    padding-left: 5px !important;
+  }
+  .select2-results{
+    font-size: 100%;
+  }
+
+</style>
+
+<div class="general-container">
+        <form method="POST" action="#" class="forms">
+                <header>PILIH ASSESMENT PELAYANAN</header>
+                <div class="form-bg padding-10" style="display: ;">
+                                            <fieldset>
+                                                <div>
+                                                     <select id="sel_aspel" name="sel_aspel"style="width:95%;" required>
+                      <option value=""></option>
+                      <option value="1" {CHK1}>Poli spesialis tidak tersedia pada hari sebelumnya</option>
+                      <option value="2" {CHK2}>Jam Poli telah berakhir pada hari sebelumnya</option>
+                      <option value="3" {CHK3}>Dokter Spesialis yang dimaksud tidak praktek pada hari sebelumnya</option>
+                      <option value="4" {CHK4}>Atas Instruksi RS</option>
+		      {OPT_TUJUAN_KONTROL} <!-- mobilejkn_aspel_new (ganti value 5 untuk kondisi internal tidak ada pilihan 5) -->
+                    </select>
+                                                </div>
+                                            </fieldset>
+                </div>
+                <footer>
+                  <input type="button" class="btn btn-primary" name="btn_submit" id="btn_submit" value="Simpan" onClick="proses()">
+                </footer>
+
+        </form>
+</div>
+<!-- end bpjs/select_asspel.html -->

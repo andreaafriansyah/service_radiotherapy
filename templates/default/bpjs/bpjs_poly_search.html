@@ -1,0 +1,51 @@
+<!-- B : bpjs_poly_search.html -->
+<style type="text/css">
+	table th { font-size:12px; text-align:center; }
+	.btn { padding: 5px 10px; }
+</style>
+
+<script language="javascript">
+	function pilih(kode,nama){
+		window.opener.document.getElementById('poly').value=kode; 
+		window.opener.document.getElementById('polyx').innerHTML=nama; 
+
+		if(kode!='MAT') 
+			window.opener.document.getElementById('katarak').value='0'; 
+		else
+			window.opener.document.getElementById('katarak').value=''; 
+
+		window.close();
+	}
+</script>
+
+<div class="general-container">
+	<form action="?mod=verifikasi_bpjs&cmd=bpjs_poly_search" name="form1"  id="form1" method="post" class="forms">
+		<header>Pencarian Poliklinik</header>
+		<div class="padding-10 form-bg">
+			<input name="pid" type="hidden" id="pid" value="{PID}" />
+			<fieldset class="hlf">
+					<div>
+						<label>Nama Poliklinik / Kode Poliklinik</label>
+						<input type="text" name="cari" id="cari" value="{CARI}" /> 
+					</div>
+			</fieldset>
+		</div>
+		<footer style="text-align:left;">
+			<input type="submit" name="submit" value="CARI" class="btn btn-primary" />        
+		</footer>
+	</form>
+	
+	<table width="100%" class="typ1 strp">
+		<thead>
+			<tr>
+				<th>Kode Poliklinik</th>
+				<th>Nama Poliklinik</th>
+				<th>Pilih</th>
+			</tr>
+		</thead>
+		<tbody>
+			{DATA}
+		</tbody>
+	</table>
+</div>
+<!-- E:bpjs_poly_search.html -->

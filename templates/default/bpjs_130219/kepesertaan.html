@@ -1,0 +1,391 @@
+<link rel="stylesheet" type="text/css" href="assets/bpjs/css/default2.css"/>
+<style>
+html,body{
+	background: #FFF;	
+	}
+
+.ui-combobox {
+	position: relative;
+	display: inline-block;
+}
+.ui-combobox-toggle {
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	margin-left: -1px;
+	padding: 0;
+	/* adjust styles for IE 6/7 */
+	*height: 1.7em;
+	*top: 0.1em;
+}
+.ui-combobox-input {
+	margin: 0;
+	padding: 0.3em;
+}
+
+.bpjst tr td {
+	padding:7px;
+	font-size:.78em	
+	}
+</style>
+<script language="javascript">
+$(function() {
+		$( "#buatsepbaru" ).click(function() {
+			$( "#pembuatan_sep" ).toggle();
+		});
+});
+
+	function open_diag(){
+			popFullScreen('?mod=verifikasi_bpjs&cmd=bpjs_diagnosa_search');
+	  }
+	
+	
+	function open_perujuk(){
+			popFullScreen('?mod=verifikasi_bpjs&cmd=faskes_bpjs');
+	  }
+	
+
+	function generate_sep(){
+
+		var nokartu   = '{NOKARTU}';
+		var diagnosa  = document.getElementById('diagnosa').value;
+		var no_rm  = document.getElementById('no_rm').value;
+		var catatan   = document.getElementById('catatan').value;
+		var poly    = document.getElementById('poly').value;
+		var no_rujukan  = document.getElementById('no_rujukan').value;
+		var jp      = document.getElementById('jp').value;
+		var pid     = '';
+
+		var tgl_rujukan = document.getElementById('tgl_rujukan').value;
+		var perujuk_rs  = document.getElementById('perujuk_rs').value;
+
+		var tgl_sep   = document.getElementById('tgl_sep').value;
+		var lakalantas1   = document.getElementById('lakalantas1').checked;
+		var lakalantas2   = document.getElementById('lakalantas2').checked;
+		var lokasilaka   = document.getElementById('lokasilaka').value;
+		var kelasrawat   = document.getElementById('kelasrawat').value;
+
+
+		if(no_rm==""){ alert("No RM tidak Boleh Kosong") ;    
+		  document.getElementById('bsep').value='Generate SEP ( Auto )';
+		  document.getElementById('bsep').disabled=false;
+		   return false;}
+		
+
+
+		if(perujuk_rs==""){ alert("RS Perujuk Belum Di Isi") ;    
+		  document.getElementById('bsep').value='Generate SEP ( Auto )';
+		  document.getElementById('bsep').disabled=false;
+		   return false;}
+		
+		
+		if(tgl_rujukan==""){ alert("Tanggal Rujukan Belum Di Isi") ;    
+		  document.getElementById('bsep').value='Generate SEP ( Auto )';
+		  document.getElementById('bsep').disabled=false;
+		   return false;}
+		if(jp == ""){ alert("Jenis Pelayanan Belum Di Isi") ;    
+		  document.getElementById('bsep').value='Generate SEP ( Auto )';
+		  document.getElementById('bsep').disabled=false;
+		  return false;}
+		//if(catatan==""){ alert("Catatan Belum Di Isi") ;  return false;}
+		if(poly=="" && jp ==2){ alert("Poly Tujuan Belum Di Isi") ;   
+		  document.getElementById('bsep').value='Generate SEP ( Auto )';
+		  document.getElementById('bsep').disabled=false;
+		  return false;}
+		if(diagnosa==""){ alert("Diagnosa Belum Di Isi") ;    
+		  document.getElementById('bsep').value='Generate SEP ( Auto )';
+		  document.getElementById('bsep').disabled=false;
+		  return false;}
+		
+		
+		if ((lakalantas1==false) && (lakalantas2==false)){
+					alert('Pilih Penyebab kecelakaan Belum Di pilih!!');
+					document.getElementById('bsep').value='Generate SEP ( Auto )';
+					document.getElementById('bsep').disabled=false;
+					return false;
+			}
+		if (lakalantas1==true){
+				lakalantas = 1;
+				if (lokasilaka==''){
+					alert('Lokasi Kecelakaan Belum Di Isi!!');
+					document.getElementById('bsep').value='Generate SEP ( Auto )';
+					document.getElementById('bsep').disabled=false;
+					document.getElementById('lokasilaka').focus();
+					return false;
+					}
+				}
+		if (lakalantas2==true){lakalantas = 2}
+		
+			$.ajax({
+				url: "?mod=verifikasi_bpjs&cmd=get_sep_new&nokartu="+nokartu+"&diagnosa="+diagnosa+"&catatan="+catatan+"&poly="+poly+"&no_rujukan="+no_rujukan+"&jp="+jp+"&pid="+no_rm+"&namapeserta=&tgl_rujukan="+tgl_rujukan+'&perujuk_rs='+perujuk_rs+'&nmkelas='+kelasrawat+'&tgl_sep='+tgl_sep+'&lakalantas='+lakalantas+'&lokasilaka='+lokasilaka,
+				type: "Json",
+				success:function(data) {
+		
+			 var hasilx = $.evalJSON(data);
+				  var hasil     = hasilx[0];
+				  var codestatus    = hasilx[1];
+				  var message     = hasilx[2];
+				  var sep       = hasilx[3];
+				  if (hasil == 200){
+					  window.location.reload();
+					}else{
+					alert(codestatus);
+					document.getElementById('bsep').value='Generate SEP ( Auto )';
+					document.getElementById('bsep').disabled=false;
+					}
+			
+				}
+			});
+		
+		
+		}
+
+</script>
+
+<h1>Data Kepesertaan BPJS</h1>
+
+<form action="?mod=verifikasi_bpjs_new&cmd=cari_kepesertaan_act" name="form1"  id="form1" method="post" style="width:50%; margin:auto">
+
+<table width="100%" border="0">
+  <tr>
+    <td class="label"  style="width:25%; font-weight:bold">Jenis Pencarian</td>
+    <td>
+      <select name="method" onchange="muncul_tanggal();" id="method">
+            <option value="Peserta/nokartu">Nomor Kartu BPJS</option>
+            <option value="Peserta/nik">NIK / KTP</option>
+            <option value="rujukan">No. Rujukan</option>
+            <option value="rujukan/peserta">No. Rujukan Kartu BPJS</option>
+            <option value="rujukan/tglrujuk">Tanggal Rujukan</option>
+        </select>
+        
+&nbsp;&nbsp;&nbsp;
+<input type="text" name="cari" id="cari" value="{CARI}" />       
+
+<img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('cari', 'y-mm-dd')" style="display:none" id="tglnya" />
+
+&nbsp;&nbsp;&nbsp;
+<input type="submit" name="submit" value="CARI" />        
+    
+    </td>
+    <td>&nbsp;</td>
+</table>
+</form>
+
+<div style="display:{DISP}; margin-top:2%">
+<h1>Pencarian Kepesertaan Berdasarkan {METHOD}</h1>
+
+<div class="listing">
+        
+        
+        <table width="100%" border="0" style="font-size:.9em;" class="bpjst">
+          <tr>
+            <td colspan="4" class="label"  style="width:25%; font-weight:bold; background:#0E925C; color:#FFF; text-shadow:none; text-align:center">DATA PESERTA BPJS </td>
+          </tr>
+
+          <tr>
+            <td class="label"  style="width:25%; font-weight:bold" >NAMA PESERTA</td>
+            <td>{NAMAPESERTA}</td>
+            <td class="label"  style="width:25%; font-weight:bold">FASKES PESERTA</td>
+            <td>{KDPROV} | {NMPROV}</td>
+          </tr>
+          <tr>
+            <td class="label"  style="width:25%; font-weight:bold">NOMOR KARTU BPJS</td>
+            <td>{NOKARTU}</td>
+            <td class="label"  style="width:25%; font-weight:bold">TANGGAL CETAK KARTU</td>
+            <td>{VTGLCETAK}</td>
+          </tr>
+          <tr>
+            <td class="label"  style="width:25%; font-weight:bold">KELAS TANGGUNGAN</td>
+            <td>{NMKELAS}</td>
+            <td class="label"  style="width:25%; font-weight:bold">JENIS KEPESERTAAN</td>
+            <td>{NMJNSPESERTA}</td>
+          </tr>
+          <tr>
+            <td class="label"  style="width:25%; font-weight:bold">NO KTP / NIK</td>
+            <td>{NIK}</td>
+            <td class="label"  style="width:25%; font-weight:bold">STATUS PESERTA</td>
+            <td style="color:#F00">{STATUSPESERTA}</td>
+          </tr>
+          <tr>
+            <td class="label"  style="width:25%; font-weight:bold">JENIS KELAMIN</td>
+            <td>{SEX} ({SEX2})</td>
+            <td class="label"  style="width:25%; font-weight:bold">TANGGAL TAT</td>
+            <td>{TAT}</td>
+          </tr>
+          <tr>
+            <td class="label"  style="width:25%; font-weight:bold">TANGGAL LAHIR</td>
+            <td>{TLAHIR}</td>
+            <td class="label"  style="width:25%; font-weight:bold">TANGGAL TMT</td>
+            <td>{TMT}</td>
+          </tr>
+          <tr>
+            <td class="label"  style="width:25%; font-weight:bold">UMUR SEKARANG</td>
+            <td>{UMURSEKARANG}</td>
+            <td class="label"  style="width:25%; font-weight:bold">Pisa</td>
+            <td>{PISA}</td>
+          </tr>
+          <tr>
+            <td colspan="4" class="label"  style="width:25%; font-weight:bold; background:#0E925C; color:#FFF; text-shadow:none; text-align:center">INFORMASI </td>
+          </tr>
+          <tr>
+            <td class="label"  style="width:25%; font-weight:bold">DINSOS</td>
+            <td>{DINSOS}</td>
+            <td class="label"  style="width:25%; font-weight:bold">IURAN</td>
+            <td>{IURAN}</td>
+          </tr>
+          <tr>
+            <td class="label"  style="width:25%; font-weight:bold">NO SKTM</td>
+            <td>{SKTM}</td>
+            <td class="label"  style="width:25%; font-weight:bold">PROLANIS PRB</td>
+            <td>{PRB}</td>
+          </tr>
+        
+        </table>
+        
+</div>
+        
+        <div style="clear:both; height:10px; width:100%"></div>
+        
+        <h1>10 (Sepuluh) Riwayat Kunjungan Terakhir Peserta</h1>
+        <div class="print" style="margin:auto; padding:0;display:{VDIS}">
+        
+        <table width="100%" border="0" style="">
+        <thead>
+          <tr>
+            <th style="background:#0E925C;text-shadow:none;">No</th>
+            <th style="background:#0E925C;text-shadow:none;">Jns Pelayanan</th>
+            <th style="background:#0E925C;text-shadow:none;">Diagnosa</th>
+            <th style="background:#0E925C;text-shadow:none;">Tgl SEP</th>
+            <th style="background:#0E925C;text-shadow:none;"> No SEP</th>
+            <th width="30%" style="background:#0E925C;text-shadow:none;">Poli Tujuan</th>
+            <th style="background:#0E925C;text-shadow:none;">Tgl Pulang</th>
+            <th style="background:#0E925C;text-shadow:none;">Biaya Tagihan</th>
+          </tr>
+        </thead>
+        <tbody style="display:{VDIS}">
+        <!-- BEGIN DYNAMIC BLOCK: last_row -->
+          <tr style="padding:0px; margin:0;">
+            <td>{VNO}</td>
+            <td>{VJNSPELAYANAN}</td>
+            <td>{VDIAG}</td>
+            <td>{TGLSEP}</td>
+            <td>{VSEP}</td>
+            <td><span style="color:#000; font-size:.9em; border:none; margin:0; padding:0;; float:left">[{KDPOLY}]</span> <span style="float:left; margin:auto; margin-left:5px; padding:0">{NMPOLY}</span></td>
+            <td>{TGLPLG}</td>
+            <td>{VTAG}</td>
+          </tr>
+        <!-- END DYNAMIC BLOCK: last_row -->
+        </tbody>
+        </table>
+        </div>
+  </div>
+<div style="background:#FFF; width:95%; height:auto; padding-top:1%; padding-left:2%; padding-right:2%; padding-bottom:1%">
+<input type="button" value="Pembuatan SEP Baru" id="buatsepbaru"  style="color:#FFF; text-shadow:none; font-weight:bold;display:{VDIS}; background:#0F9F66; height:5%; float:left"/>
+</div>
+<div style="clear:both"></div>
+<div style="display:none" class="listing" id="pembuatan_sep">
+<table width="100%" border="0" style="font-size:.9em;" class="bpjst">
+          <tr>
+            <td colspan="4" class="label"  style="width:25%; font-weight:bold; background:#0E925C; color:#FFF; text-shadow:none; text-align:center">FORM PEMBUATAN SEP</td>
+          </tr>
+
+          <tr>
+            <td class="label" colspan="1"  style="width:25%; font-weight:bold" >NO RM</td>
+            <td  colspan="3" >
+            <input type="text" id="no_rm" name="no_rm" value=""  style="width:10%;" maxlength="19"/>
+            </td>
+          </tr>
+
+
+          <tr>
+            <td class="label"  style="width:25%; font-weight:bold" >NO RUJUKAN</td>
+            <td><input type="text" id="no_rujukan" name="no_rujukan" value="{NORUJUK}"  {VREADRUJ} style="width:50%;" maxlength="19"/></td>
+            <td class="label"  style="width:25%; font-weight:bold">DIAGNOSA AWAL</td>
+            <td><input type="hidden" name="diagnosa" id="diagnosa" value="{VDIAG}" style="width:80%" readonly="readonly" />
+            <div id="diagnosax" style="clear:both; font-weight:bold; color:red; margin-left:10px;"></div>
+            <input type="button" name="diagnose" value="..." onclick="open_diag();" style="color:#FFF; width:50px" /></td>
+          </tr>
+          <tr>
+            <td class="label"  style="width:25%; font-weight:bold">FASKES PERUJUK</td>
+            <td>
+                    <div style="float:left; width:70%">
+                    <div style="float:right; margin-left:3%">
+	                    <input type="button" name="prjk" id="prjk" value="..." onclick="open_perujuk();" style="color:#FFF; width:50px; float:left" />
+                     </div>
+                     <div style="float:left">
+                        <input type="hidden" value="{KDPROV}" id="perujuk_rs" name="perujuk_rs" />
+                        <input type="hidden" value="{NMPROV}" id="nmProvider" name="nmProvider" />
+                        <input type="hidden" value="{NMPROV}" id="nmProvider" name="nmProvider" />
+                        <div id="perujuk_rsname" style="clear:both; font-weight:bold; color:red; margin-left:10px;">{KDPROV} | {NMPROV}</div>
+                        <div id="perujuk_rsalamat" style="clear:both; font-weight:bold; color:green; margin-left:10px;"></div>
+                        <input type="hidden" value="" id="alamat_provider" name="alamat_provider" />            
+            </td>
+            <td class="label"  style="width:25%; font-weight:bold">JENIS PELAYANAN</td>
+            <td>
+            <select name="jp" id="jp">
+              <option value=""> -- Pilih --</option>
+              <option value="1" {DRANAP}>Rawat Inap</option>
+              <option value="2" {DRAJAL}>Rawat Jalan</option>
+            </select>
+
+            <select name="kelasrawat" id="kelasrawat">
+              <option value=""> -- Pilih --</option>
+              <option value="1" >Kelas I</option>
+              <option value="2">Kelas II</option>
+              <option value="3">Kelas III</option>
+            </select>
+
+            </td>
+          </tr>
+          <tr>
+            <td class="label"  style="width:25%; font-weight:bold">TANGGAL RUJUKAN</td>
+            <td>
+                    <input type="text" id="tgl_rujukan" readonly="readonly" value="{TGLRUJUK}"/> 
+                    <img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl_rujukan', 'y-mm-dd')" />
+            
+            </td>
+            <td class="label"  style="width:25%; font-weight:bold">POLY TUJUAN</td>
+            <td>
+
+                        {VPOLY} <span style="color:#F00; font-size:.8em;">&nbsp;&nbsp;* Khusus Rajal</span>            
+            </td>
+          </tr>
+          <tr>
+            <td class="label"  style="width:25%; font-weight:bold">TANGGAL SEP</td>
+            <td>
+                    <input type="text" name="tgl_sep" id="tgl_sep" size="20" maxlength="10" readonly="readonly" value="{VTGLSEP}" /> 
+                    <img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl_sep', 'y-mm-dd')" />
+            
+            </td>
+            <td class="label"  style="width:25%; font-weight:bold">CATATAN</td>
+            <td style="color:#F00">
+              <textarea name="catatan" id="catatan" style="width:100%; height:80px;">{CATATAN}</textarea>
+            </td>
+          </tr>
+          <tr>
+            <td class="label"  style="width:25%; font-weight:bold">KECELAKAAN LALU LINTAS</td>
+            <td>
+<div style="margin-left:2%; float:left">
+                    <input type="radio" value="1" name="lakalantas" id="lakalantas1" /> Ya
+</div>
+<div style="margin-left:3%; float:left">
+                    <input type="radio" value="2" name="lakalantas" id="lakalantas2" /> Tidak
+</div>
+            
+            </td>
+            <td class="label"  style="width:25%; font-weight:bold">LOKASI KECELAKAAN</td>
+            <td>
+			        <input type="text" value="" id="lokasilaka" name="lokasilaka" />
+            
+            </td>
+          </tr>
+          <tr>
+            <td colspan="4" class="label"  style="width:25%; font-weight:bold; background:#0E925C; color:#FFF; text-shadow:none; text-align:center">
+            
+<input type="button" name="bsep" value="Pembuatan SEP ( Auto )" onclick="this.value = 'Please wait...';this.disabled = true;generate_sep();" id="bsep" style="color:#FFF; display:{VDIS}; float:right" />
+             </td>
+          </tr>
+        
+        </table>
+
+</div>

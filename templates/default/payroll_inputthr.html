@@ -1,0 +1,73 @@
+<!-- start inputthr.html -->
+<script language="JavaScript">
+function removeItem(itemNo){
+	document.location = "?mod=payroll_thr&cmd=add_thr&status=remove_day&num=" + itemNo;
+}
+function insertItem(){
+	//var bulan = document.form1.bulan.value;
+	//var tahun = document.form1.tahun.value;
+	var tanggallebaran = document.form1.tanggallebaran.value;
+	var bulanlebaran = document.form1.bulanlebaran.value;
+	var tahunlebaran = document.form1.tahunlebaran.value;
+	/*
+	document.location = "?mod=payroll_thr&cmd=add_thr&status=add_day&bulan=" + bulan + "&tahun=" + tahun + 
+						"&tanggallebaran=" + tanggallebaran + "&bulanlebaran=" + bulanlebaran + "&tahunlebaran=" + tahunlebaran;
+	*/
+	document.location = "?mod=payroll_thr&cmd=add_thr&status=add_day&tanggallebaran=" + tanggallebaran + 
+						"&bulanlebaran=" + bulanlebaran + "&tahunlebaran=" + tahunlebaran;	
+}
+</script>
+{MESSAGE}
+ 
+<form action="" method="post" name="form1">
+  <table width="35%">
+    <tr> 
+      <td colspan="2">{TITLE}</td>
+    </tr>
+    <tr> 
+      <td width="50%">Tanggal Lebaran</td>
+      <td width="51%"><select name="tanggallebaran">
+	  	{TANGGALLEBARAN_MENUITEM}
+        </select> <select name="bulanlebaran">
+		{BULANLEBARAN_MENUITEM}
+        </select> <select name="tahunlebaran">
+		{TAHUNLEBARAN_MENUITEM}
+        </select></td>
+    </tr>
+    <tr> 
+      <td colspan="2"> 
+          <input type="button" name="Submit2" value="Insert To List" onClick="insertItem()">
+        </td>
+    </tr>
+  </table>
+</form>
+  
+<form action="?mod=payroll_thr&cmd=act_add_thr" method="post" name="form2">
+  <table width="35%">
+    <tr> 
+      <td colspan="3">{TITLE1}</td>
+    </tr>
+    <tr> 
+      <td width="44%">{TANGGAL}</td>
+      <td width="44%">{TANGGALLEBARAN}</td>
+      <td width="12%"></td>
+    </tr>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr> 
+      <td>{VTANGGAL}</td>
+      <td>{VTANGGALLEBARAN}</td>
+      <td><input type="button" name="Submit" value="D" onClick="removeItem({VNUM})"></td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+    <tr> 
+      <td colspan="3"></td>
+    </tr>
+    <tr> 
+      <td colspan="3"> 
+          <input type="submit" name="save" value="Save" {DISABLED}>
+          <input type="button" name="cancel" value="Cancel" onClick="document.location='?mod=payroll_thr&cmd=list_thr'">
+        </td>
+    </tr>
+  </table>
+</form>
+<!-- end inputthr.html -->

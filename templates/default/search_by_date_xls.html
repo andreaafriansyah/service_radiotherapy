@@ -1,0 +1,36 @@
+<!-- start search_by_date_xls -->
+<h1>Overview Ledger Search</h1>
+<form name="frm" id="frm" action="" method="GET">
+  <table width="100%">
+	<input type="hidden" name="mod" value="{CTRL}">
+	<!-- BEGIN DYNAMIC BLOCK: addh -->
+	 {ADDHIDDEN} 
+	<!-- END DYNAMIC BLOCK: addh -->
+	<input type="hidden" name="cmd" value="{CMD}">
+	<input type='hidden' name="{SESSNAME}" value="{RSID}">
+	<!-- BEGIN DYNAMIC BLOCK: addtgl -->
+	<tr>
+		<td width="20%" class="label">
+			Dari Tanggal &nbsp;:&nbsp;
+	  </td>
+		<td width="30%">
+			<input type='text' class='textbox' name="startdate" value="{VSTGL}" size='11' maxlength='10'>
+			<img src="images/date_picker.gif" width="16" align="top" onclick="return showCalendar('startdate', 'dd-mm-y')">
+	  </td>
+		<td width="20%" class="label">
+			 Hingga &nbsp;:&nbsp;
+		</td>
+	  <td width="30%">
+			<input type='text' class='textbox' name="enddate" value="{VETGL}" size='11' maxlength='10'>
+		<img src="images/date_picker.gif" width="16" align="top" onclick="return showCalendar('enddate', 'dd-mm-y')">
+		</td>
+	</tr>
+	<!-- END DYNAMIC BLOCK: addtgl -->
+	<!-- BEGIN DYNAMIC BLOCK: addtr -->
+	 {VADDTR} 
+	<!-- END DYNAMIC BLOCK: addtr -->
+  </table>
+    <input name="show" type="submit" value=" search (html) "> 
+    <input name="show" type="submit" value=" search (xls) ">
+</form>
+<!-- end search_by_date_xls -->

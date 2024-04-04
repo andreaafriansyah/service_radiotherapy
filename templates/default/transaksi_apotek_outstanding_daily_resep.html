@@ -1,0 +1,96 @@
+<!-- B:Transaksi_apotek_daily_resep.html -->
+<!-- BEGIN DYNAMIC BLOCK: html -->
+<div class="general-container">
+
+    <!-- BEGIN DYNAMIC BLOCK: xlshide -->
+    <form action="index.php" method="GET" id="frm1" name="frm1" class="forms">
+        <header>{TITLE}</header>
+        <input type="hidden" name="mod" value="resep_pasien">
+        <input type="hidden" name="cmd" value="outstanding">
+        <input type="hidden" name="xls" value="">
+        <input type="hidden" name="aksi" id="aksi" value="ok">
+        <div class="padding-10 form-bg">
+            <fieldset class="fth">
+                <div>
+                    <label class="float-fix">{tanggal}</label>
+                    <input class="float" style="width: 30%;" type=text name="tgl1" id="tgl1" readonly size=11 maxlength=10 value="{tgl1}"> 
+                    <span class="float fas fa-calendar-alt append" onClick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+                    <span class="float" style="margin: 5px 10px;">S/D</span>
+                    <input class="float" style="width: 30%;" type=text name="tgl2" id="tgl2" size=11 readonly maxlength=10 value="{tgl2}"> 
+                    <span class="float fas fa-calendar-alt append" onClick="return showCalendar('tgl2', 'dd-mm-y')"></span>
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{ruangan}</label>
+                    {combo_ruangan}
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label>{nama pasien}</label>
+                    <input type="text" name="nama_pasien" id="nama_pasien" value="{VPASIEN}">
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <div class="left">
+                <input class="btn btn-default" type=button value=" &nbsp; simpan ke excel &nbsp; " onClick="frm1.xls.value='yes';frm1.submit();">
+                <input class="btn btn-default" type=button value="{Add}" onClick="window.location.replace('?mod=resep_pasien&cmd=transaksi_apotek&info=clear&{SID}')">
+            </div>
+            <input class="btn btn-primary" type=submit value="{Search}" name="search" onClick="frm1.aksi.value='ok';frm1.xls.value='';">
+        </footer>
+    </form>
+    <!-- END DYNAMIC BLOCK: xlshide -->
+    <!-- END DYNAMIC BLOCK: html -->
+    <table width="100%" id="mainTable" class="typ1 strp">
+      <thead>
+    	<tr>
+            <th>{No}</th>
+            <th>{norm}</th>
+            <th>{Nama}</th>
+            <th>{Item}</th>
+            <th>{noreg}</th>        
+            <th>{noresep}</th>
+            <th>{nmdokter}</th>
+            <th>{asal}</th>        
+            <th>{TGLTRANS}</th>
+            <th>{BERIDOKTER}</th>
+            <th>{BERIAPOTEK}</th>
+            <th>{SISA}</th>
+            <th>{STATUS}</th>        
+        </tr>
+      </thead>
+      <tbody>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+      <tr align="center"> 
+        <td align="center">{VNO}</td>
+        <td align="left" nowrap>{VNORM}</td>
+        <td align="left" nowrap>{VNAMA}</td>
+        <td align="left" nowrap>{VITEM}</td>
+        <td align="left" nowrap>{VNOREG}</td>    
+        <td align="left" nowrap>{VNORESEP}</td>
+        <td align="left" nowrap>{VDOKTER}</td>
+        <td align="left" nowrap>{VASAL}</td>
+        <td align="left" nowrap>{VTGL}</td>
+        <td align="center" nowrap>{VBERIDOKTER}</td>
+        <td align="center" nowrap>{VBERIAPOTEK}</td>
+        <td align="center" nowrap>{VSISA}</td>
+        <td align="left" nowrap>{VSTATUS}</td>
+      </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+    </tbody>
+    </table>
+    <table width="100%" class="typ1">
+        <tfoot>
+            <tr>
+                <td class="paging">{PREVNEXT}</td>
+            </tr>
+        </tfoot>
+    </table>
+
+</div>
+<script>
+if(typeof tableScroll == 'function'){tableScroll('mainTable');}
+</script>
+<!-- E:Transaksi_apotek_daily_resep.html -->

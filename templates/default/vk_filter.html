@@ -1,0 +1,52 @@
+<!-- s: vk_filter.html -->
+<style>
+  #datesel select { float: left; width: 25%; }
+  #datesel select:nth-child(2) { width: 50%; }
+</style>
+<div class="general-container">
+	<form action="?{sid}" method="post" name="flt" id="flt" class="forms">
+  	<header>{{Daily Report Filter}}</header>
+  	<div class="padding-10 form-bg">
+  		<fieldset class="egt">
+        <div>
+        	<label class="float-fix">{{Type Report}}</label>
+          <select name="type" id="type">
+          	<option value="Daily">{{Daily}}</option>
+          	<option value="Monthly">{{Monthly}}</option>
+        	</select> 
+        </div>
+      </fieldset>
+      <fieldset class="fth">
+        <div id="datesel">
+          <label class="float-fix">{{Periode}}</label>
+          <select name="m" id="m">{cbm}</select> 
+          <select name="y" id="y">{cby}</select> 
+        </div>
+      </fieldset>
+      <fieldset class="fth">
+        <div>
+          <label class="float-fix">{{Penjamin}}</label>
+          {cbfirm}
+        </div>
+      </fieldset>
+    </div>
+    <footer>
+      <input class="btn btn-default" value="XLS" onclick="popup('xls');" type="button">
+      <input class="btn btn-primary" value="Tampil" onclick="popup('view');" type="button">
+    </footer>
+  </form>
+</div>
+<script type="text/javascript">
+function popup(show) {
+	var s = '?mod=report_vk&cmd=show_daily_report&{sid}';
+      s += '&prn=' + show;
+	 		s += '&type=' + document.getElementById('type').value;
+			s += '&m=' + document.getElementById('m').value;
+			s += '&y=' + document.getElementById('y').value;
+	if(document.getElementById('ifirm_id').value != '') s += '&ifirm_id=' + document.getElementById('ifirm_id').value;
+
+	NewWindow(s, 'pdailyreport', 1024, 768, 'yes');
+	return false;
+}
+</script>
+<!-- e: vk_filter.html -->

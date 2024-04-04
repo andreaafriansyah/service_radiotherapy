@@ -1,0 +1,74 @@
+<!-- start list_client_prm.html -->
+
+<!-- BEGIN DYNAMIC BLOCK: header -->
+<script>
+function disableCtrlKeyCombination(e)
+{
+        //list all CTRL + key combinations you want to disable
+       var key;
+        var isCtrl;
+
+        if(window.event)
+        {
+                key = window.event.keyCode;     //IE
+                if(window.event.ctrlKey)
+				{
+                        alert('Gunakan tombol print di pojok kiri atas!!');
+						return false;//isCtrl = true;
+                }
+        }
+        else
+        {
+                key = e.which;     //firefox
+                if(e.ctrlKey)
+				{
+                        alert('Gunakan tombol print di pojok kiri atas!!');
+						return false;
+                }
+        }
+
+        return true;
+}
+</script>
+<body onKeyPress="return disableCtrlKeyCombination(event);">
+<div class="print_function" id="divButtons">
+  <form name="frmprint" id="frmprint" method="post" action="">
+    <input type="button" value="Print"  onclick="window.location.replace('{PRNLINK}');">
+    <input type="button" name="Button" value="Save To Excel"  onclick="window.location.replace('{XLSLINK}');" />  
+    <input type="button" value="Close" onClick="JavaScript:window.close();">
+  </form> 
+</div>
+<!-- END DYNAMIC BLOCK: header -->
+<div class="bill">
+<h1>Laporan List Client</h1>
+<table width="100%">
+  <tr>
+    <th style="width:15px">NO</th>
+    <th>Nama RS/ Klinik</th>
+    <th>Paket</th>
+    <th style="width:80px">Implementasi</th>
+    <th style="width:80px">KSO</th>
+    <th style="width:80px">TGL SPK</th>
+    <th>Status SPK</th>
+    <th style="width:100px">Status Client</th>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+    <td style="text-align:center">{VNO}</td>
+    <td>{VNAMA}</td>
+    <td>{VPAKET}</td>
+    <td style="text-align:right">{VBIAYA_I}</td>
+    <td style="text-align:right">{VBIAYA_K}</td>
+    <td style="text-align:center">{VTSPK}</td>
+    <td>{VSSPK}</td>
+    <td>{VSTATUS}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+</table>
+</div>
+<!-- BEGIN DYNAMIC BLOCK: footer -->
+</body>
+<script language="javascript">{VONLOAD}</script> 
+<!-- END DYNAMIC BLOCK: footer -->
+
+<!-- End list_client_prm.html -->

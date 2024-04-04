@@ -1,0 +1,63 @@
+<!-- start control_panel -->
+<div class="general-container">
+
+    <form name="form1" method="POST" action="" class="forms">
+        <header>Filter</header>
+        <div class="padding-10 form-bg">
+            <fieldset class="thd">
+                <div>
+                    <label>{DATA}</label>
+                    <input type="text" name="data" id="data" value="{vdata}" size="50" />
+                </div>
+            </fieldset>
+            <fieldset class="thd">
+                <div>
+                    <label>{DESC}</label>
+                    <input type="text" name="deskripsi" id="deskripsi" value="{VDESKRIPSI}" size="50" />
+                </div>
+            </fieldset>
+            <fieldset class="thd">
+                <div>
+                    <label>{Group}</label>
+                    {CBGROUP}
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <input class="btn btn-default" type="button" name="config_file" value="Config File" style="display:{VDISADMIN};" onClick="showConfigFile();" /> <!-- new_config_file -->
+            <input class="btn btn-primary" type="submit" name="Submit" value="Cari" />
+        </footer>
+    </form>
+    
+    <table width="100%" class="typ1 strp">
+        <div class="header">{TITLE}</div>
+        <thead>
+            <tr> 
+                <th width="50%">{DESC}</th>
+                <th>{DATA}</th>
+                <!-- <th width="25%" >{TYPE}</th> -->
+            </tr>
+        </thead>
+        <tbody>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+            {CONFIGSUB}
+        <tr> 
+            <td>{VDESC}</td>
+            <td>{VDATA}</td>
+            <!-- <td>{VTYPE}</td> -->
+        </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+    </table>
+
+</div>
+
+<!-- B: new_config_file -->
+<script type="text/javascript">
+    function showConfigFile(){
+        NewWindow('index.php?mod=webservice&cmd=config_file','pop','1000','1000','yes');
+    }
+</script>
+<!-- E: new_config_file -->
+
+<!-- end control_panel

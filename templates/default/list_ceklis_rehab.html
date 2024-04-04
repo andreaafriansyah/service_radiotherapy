@@ -1,0 +1,185 @@
+<!-- start list_ceklis_rehab.html -->
+<script language="javascript">
+$(function(){
+  // start hendri 04-08-2018
+  $("#cari_param").autocomplete("?mod=rehab_medik_nh&cmd=searchDiagParam", {
+      minChars: 2,
+    width: 350,
+    mustMatch: true
+  });
+  $("#cari_param").result(function(event, data, formatted) {
+  if (data) {
+      var ptiid = data[1];  
+
+      $.post('?mod=rehab_medik_nh&cmd=getItem',{ptiid:ptiid},
+          function(data) {
+              var hasil = $.evalJSON(data);
+              if(hasil[0].status=='1'){                        
+                  var ptiidList = document.getElementsByName('ptiid[]');
+                  for(var i=0;i<ptiidList.length;i++) {
+                      if((hasil[1].ptiid==ptiidList[i].value)) {
+                          alert('Pemeriksaan '+hasil[1].tdkname+' telah berada dilist !');
+                          document.getElementById('cari_param').value = '';
+                          return false;
+                      }        
+                  }
+                  addItem(hasil[1].ptiid,hasil[1].tdkname);
+              } else {
+                  alert('Pemeriksaan tersebut tidak tersedia di sistem !');
+              }
+          }
+      );   
+  }	
+  });
+  // end hendri 04-08-2018
+});
+// start hendri 04-08-2018
+function addItem(ptiid,tdkname) {
+	var regpid=document.getElementById("regpid").value;
+	var hcid   = $("#hcid_def").val();
+	
+	var tgl     = document.getElementById("tgl").value;
+	var bln     = document.getElementById("bln").value;
+	var thn     = document.getElementById("thn").value;
+	var js     = document.getElementById("waktu").value;
+	
+	var tanggal = thn+'-'+bln+'-'+tgl+' '+js+':00';
+		
+	var tblList     = document.getElementById("list_param_pesan");
+    var tblBody     = tblList.tBodies[0];
+	var lastRow     = tblBody.rows.length;
+	var row         = tblBody.insertRow(lastRow);
+	
+    var newCell0      = row.insertCell(0);
+    newCell0.align  = "center";
+	newCell0.innerHTML = lastRow+1;
+    
+	var newCell1 = row.insertCell(1);
+	newCell1.innerHTML="<input type='hidden' name='ptiid[]' id='ptiid[]' value='"+ptiid+"' />";
+	newCell1.innerHTML+="<input type='hidden' name='tdkname[]' id='tdkname[]' value='"+tdkname+"' />";
+    newCell1.innerHTML+="<strong>"+tdkname+"</strong>";
+	
+    $.post('?mod=rehab_medik_nh&cmd=cek_tarif_rehab',{ptiid:ptiid,regpid:regpid,hcid:hcid,tgl_input:tanggal},
+        function(data){
+            var harga = parseInt(data);
+
+            if((harga==0) || (harga==null) || isNaN(harga)) {
+            	var newCell2 = row.insertCell(2);
+            	newCell2.align  = "center";
+            	newCell2.innerHTML="<i>Belum ada Tarif</i>";
+                
+            	var newCell3 = row.insertCell(3);
+            	newCell3.align  = "center";
+            	newCell3.innerHTML="&nbsp";
+            } else {
+            	var newCell2 = row.insertCell(2);
+            	newCell2.align  = "center";
+            	newCell2.innerHTML="<i>Rp . "+data+"</i>";
+                
+            	var newCell3 = row.insertCell(3);
+            	newCell3.align  = "center";
+            	newCell3.innerHTML="<input type='checkbox' name='c_ptiid[]' id='c_ptiid["+ptiid+"]' value='"+ptiid+"' checked='checked' onchange='pilihItem(this,this.value)' />";
+            	// MWJ_findObj("ptiid["+ptiid+"]").checked=true;
+            }
+        }
+    );
+    
+	document.getElementById('cari_param').value = '';
+}
+function pilihItem(obj,val) {
+    if(obj.checked == true) { 
+        MWJ_findObj("ptiid["+val+"]").checked=true;
+    } else { 
+        MWJ_findObj("ptiid["+val+"]").checked=false; 
+    }
+}
+function submit_form(obj) {
+    var diagnosa = $("#diagnosa").val();
+    if(diagnosa  == '') {
+        alert('Diagnosa Awal Masih Kosong');
+        return false
+    }
+    document.getElementById('frm').submit();
+}
+// end hendri 04-08-2018
+function check_form(frm)
+{
+  var is_rehab = '{is_rehab}';
+	if(frm.diagnosa.value  == '') {
+    alert('Diagnosa Klinik Masih Kosong');
+    return false;
+  }
+
+  if(frm.ptiid_sum.value < 1 && is_rehab !='t') {
+		alert('{Tidak Ada Tindakan}');
+		return false;
+	}
+    //B : cv 07-10-14, cek doc_dpjp
+    /*
+	var doc_dpjp = document.getElementById('doc_dpjp');
+    if(doc_dpjp.value==''){
+        doc_dpjp.focus();
+        doc_dpjp.style.backgroundColor = "wheat";
+        alert('Harap Memilih Dokter Penanggung Jawab !');
+        return false;
+    }else{
+        doc_dpjp.style.backgroundColor = "";
+    }
+	*/
+    //E : cv
+	return true;
+}
+
+function count_ptiid(obj)
+{
+	id_sum = MWJ_findObj('ptiid_sum');
+	if(obj.checked) {
+		id_sum.value = parseInt(id_sum.value) + 1;
+	} else {
+		id_sum.value = parseInt(id_sum.value) - 1;
+	}
+}
+
+function istub(f,r,p)
+{
+	f.vis_tub.value = 't';
+	alert('[FOC] & NON [FOC] ?');
+	f.submit();
+}
+function disable_form(frm)
+{		
+		alert('{Anda_Tidak_Bisa_Input_Data_Untuk_Registrasi_Pasien_yang_Lalu} !');
+		frm.Submitt.disabled=true;
+}
+</script>
+<div class="general-container">
+<body {DISABLE1}>
+
+<form action="?mod=rehab_medik_order&cmd=rehab_medik_act_dev&regpid={REGPID}&pid={PID}&{SID}" method="post" enctype="multipart/form-data" name="frm" id="frm" onSubmit="return check_form(this);" {VDISPLAY1}>
+
+  <input type="hidden" value="{diagnosa_s}" name="diagnosa_s" />
+  <input type="hidden" value="{diagnosa_o}" name="diagnosa_o" />
+  <input type="hidden" value="{diagnosa_a}" name="diagnosa_a"  />
+  <input type="hidden" value="{diagnosa_p}" name="diagnosa_p"  />
+  <input type="hidden" value="{height_2}" name="height_2"  />
+  <input type="hidden" value="{weight}" name="weight"  />
+  <input type="hidden" value="{bmi}" name="bmi"  />
+  <input type="hidden" value="{bp}" name="bp"  />
+  <input type="hidden" value="{pr}" name="pr"  />
+  <input type="hidden" value="{c_vr}" name="c_vr"  />
+  <input type="hidden" value="{textarea_2}" name="textarea_2"  />
+  <input type="hidden" value="{is_rehab}" name="is_rehab"  />
+  <input type="hidden" value="{catatan}" name="catatan"  />
+<header>Daftar Tindakan</header>
+    <table width="100%" class="typ1 strp1">
+	<!-- BEGIN DYNAMIC BLOCK: rew -->    
+    <tr>
+        <td>{VNAME}</td>
+        
+	</tr>
+  <!-- END DYNAMIC BLOCK: rew -->  
+    
+</table>
+</div>
+</body>
+<!-- end list_ceklis_rehab.html -->

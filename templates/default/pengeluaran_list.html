@@ -1,0 +1,51 @@
+<!-- start pengeluaran_list.html --> 
+<h1>{Pengeluaran_Kasir}</h1>
+<div class="listing">
+<table width="100%"   >
+  <thead align="center"> 
+    <th width="5%">No.</th>
+    <th width="5%">{No.Pengeluaran}</th>
+    <th width="13%">{Tanggal}</th>
+    <th width="13%">{Petugas}</th>
+    <th width="13%">{Penerima}</th>
+    <th width="12%">{Jml_keluar}</th>
+    <th width="12%">{Jumlah_Kembali}</th>
+    <th width="12%">{Jumlah}</th>
+    <th width="27%">{Kepentingan}</th>
+    <th width="10%">{Fungsi}</th>
+  </thead>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr> 
+    <td align="center">{VNO}&nbsp;</td>
+    <td align="center">{VNO_KPID}&nbsp;</td>
+    <td align="center">{VTGL}&nbsp;</td>
+    <td align="center">{VOP}&nbsp;</td>
+    <td align="center">{VPEN}&nbsp;</td>
+    <td align="right">{VJUM}&nbsp;</td>
+    <td align="right">{VJUM_KEM}&nbsp;</td>
+    <td align="right">{VJUM_R}&nbsp;</td>
+    <td>{VKET}&nbsp;</td>
+    <td>{VFUNGSI}&nbsp;</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  <tfoot> 
+  <tr align="center"> 
+    <td colspan="5" align="right">{Total_halaman_ini}</td>
+    <td align="right">{VTOTKEL}</td>
+    <td align="right">{VTOTKEM}</td>
+    <td align="right">{VTOTR}</td>
+    <td align="right" colspan="2">&nbsp;</td>
+  </tr>
+  <tr align="center"> 
+    <td colspan="5" align="right">{Total_hasil_pencarian}</td>
+    <td align="right">{VALLKEL}</td>
+    <td align="right">{VALLKEM}</td>
+    <td align="right">{VALLR}</td>
+    <td align="right" colspan="2">&nbsp;</td>
+  </tr>
+ 
+    <td colspan="10" align="right">&nbsp;{PREVNEXT}&nbsp;</td>
+  </tfoot>
+</table>
+</div>
+<!-- end pengeluaran_list.html -->

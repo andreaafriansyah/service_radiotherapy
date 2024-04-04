@@ -1,0 +1,12 @@
+<?xml version="1.0"?>
+<layout>
+<top>
+  <part type="graphical" name="user" sub="auth" />
+  <part type="graphical" name="keuangan" sub="view_module_name" />
+  <part type="graphical" name="keuangan" sub="keuangan_menu" />
+
+<!--part type="graphical" name="keuangan" sub="accounting_menu" /-->
+</top>
+<mid><part type="graphical" name="piutang_dokter" sub="controller" /></mid>
+<low><part type="graphical" name="blank" sub="blank" /></low>
+</layout>

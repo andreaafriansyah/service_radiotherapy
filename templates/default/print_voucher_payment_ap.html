@@ -1,0 +1,103 @@
+<!-- start print_voucher_payment_ap.html.-->
+<style media="print">
+    @page {
+
+    }
+    body {
+        margin-top: -2cm;
+    }
+</style>
+<div id="functions">
+    <ul>
+        <li><a href="#" onclick="JavaScript:window.print();">Print</a></li>
+        <li><a href="#" onclick="JavaScript:window.close();">Close</a></li>
+    </ul>        
+</div>
+<div id="previews">
+	
+    <div id="lhd">
+        <div class="lgo"><img src="{RS_LOGO_PRINT}" class="omni"></div>
+        <div class="ttl">
+            <span class="nme">{RS NAME}</span>
+            <span>{RS ADDRESS}</span>
+            <span>Phone :{RS PHONE}, Fax : {RS_FAX}</span>
+            <span>INDONESIA</span>
+        </div>
+    </div>
+    <h2 class="ctr">VOUCHER PEMBAYARAN KAS / BANK</h2>
+
+    <div id="hhr" class="hlf">
+        <ul>
+            <li><span>Dibayarkan Kepada</span>: {VKEPADA}</li>
+            <!--li><span>Cara Bayar / No. Inv</span>: {VCARA_BAYAR} / {VNO_BAYAR}</li-->
+            <li><span>Cara Bayar</span>: {VCARA_BAYAR}</li>
+            <li><span>No. Rekening</span>: {VNO_REK}</li>
+        </ul>
+    </div>
+    
+    <div id="hhr" class="hlf">
+        <ul>
+            <li><span>Nomor</span>: {VNO_VOCHER}</li>
+            <li><span>Tanggal</span>: {VTANGGAL}</li>
+        </ul>
+    </div>
+
+    <table width="100%" class="bdr1 pad">
+        <tbody>
+        <tr>
+            <td align="center" width="10%"><strong>Tanggal</strong></td>
+            <td align="center" width="15%"><strong>No. Invoice</strong></td>
+            <td align="center" width="15%"><strong>No. Tagihan</strong></td>
+            <td align="center"><strong>Keterangan</strong></td>
+            <td align="center" width="20%"><strong>Jumlah</strong></td>
+        </tr>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <tr>
+            <td>{VTGL_INV}</td>
+            <td align="center">{VNO_INV}</td>
+            <td align="center">{VNO_TAGIHAN}</td>
+            <td>{VKETERANGAN}</td>
+            <td align="right">Rp.{VNOMINAL}</td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+        {VPOTONGAN}
+        <tr>
+            <td colspan="4" align="right"><strong>JUMLAH</strong></td>
+            <td align="right"><strong>Rp. {VJUMLAH}</strong></td>
+        </tr>
+        <tr>
+            <td colspan="5" align="center"><strong>{VTERBILANG}</strong></td>
+        </tr>
+        </tbody>
+    </table>
+
+    <table width="100%" class="bdr1 pad">
+        <tr>
+            <td colspan="1" align="center"><strong>Keuangan</strong></td>
+            <td colspan="2" align="center"><strong>Akunting</strong></td>
+        </tr>
+        <tr>
+            <td width="16.66%" align="center"><strong>Dibuat</strong></td>
+            <!-- <td width="16.66%" align="center"><strong>Disetujui</strong></td> -->
+            <td width="16.66%" align="center"><strong>Diperiksa</strong></td>
+            <td width="16.66%" align="center"><strong>Dibukukan</strong></td>
+        </tr>
+        <tr>
+            <td height="60">&nbsp;</td>
+            <!-- <td></td> -->
+            <td></td>
+            <td></td>
+        </tr>
+    </table>
+
+</div>
+<script type="text/javascript">
+function printPage() 
+{ 	
+	document.getElementById('divButtons').style.display='none'; 
+	window.print();
+    document.getElementById('divButtons').style.display='';
+	return false;
+} 
+</script>
+<!-- end print_voucher_payment_ap.html-->

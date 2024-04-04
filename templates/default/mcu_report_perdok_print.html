@@ -1,0 +1,49 @@
+<!-- start mcu_report_perdok_print -->
+<table width="100%"  align="center"  >
+    <tr> 
+      <td width="65%" align="center" colspan="10">{RS NAME}<br />
+        {RS ADDRESS}, {RS CITY}<br />
+        {RS PHONE}<br />
+        <br />
+        MEDICAL CHECK UP REPORT PER DOCTOR </td>
+    </tr>
+</table>
+<br />
+
+<div class="listing">
+<table width="100%"  >
+ <thead>
+ 
+   <tr >
+     <th align="center" >NO</th>
+     <th align="center" >{REG_DATE} </th>
+     <th align="center" >{NOREG}</th>
+     <th align="center" >{MRN}</th>
+     <th align="center" >{PASIEN}</th>
+     <th align="center" >{UMUR}</th>
+     <th align="center" >{SEX}</th>
+     <th align="center" >{Jenis_MCU} </th>
+     <th align="center" >Dokter</th>
+     <th align="center" >{TEAM_DR}</th>
+     </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr >
+    <td align="center">{VNO}</td>
+    <td align="center">{VTGL}</td>
+    <td align="center">{VNOREG}</td>
+    <td align="center">{VMRN}</td>
+    <td align="left">{VPASIEN}</td>
+    <td align="center">{VUMUR}</td>
+    <td align="center">{VSEX}</td>
+    <td>{VJENIS}</td>
+    <td>{VDOK}</td>
+    <td>{VTEAM_DR}</td>
+    </tr>
+
+  <!-- END DYNAMIC BLOCK: row -->
+</thead>
+</table>
+{PREVNEXT}
+</div>
+
+<!--end mcu_report_perdok_print-->

@@ -1,0 +1,110 @@
+<!-- start rl_indikator_dasar.html -->
+<style media="print">
+    @page {
+                margin: .5cm; 
+
+    }
+   body { 
+        margin-top: -1.5cm; 
+    }
+    #search { display: none; }
+</style>
+<script language="javascript">
+
+function print_and_close()
+{
+	document.getElementById('loadClass1').className= 'print';
+    document.getElementById('button').style.display='none';
+    document.getElementById('search').style.display='none';
+	window.print();
+	window.close();
+	
+}
+
+//add icep
+function excel(){
+    document.getElementById('button').style.display='none';
+    var ryear = document.getElementById('ryear').value;
+    location.replace('?mod=report_rl_list&cmd=indikator_pelayanan&is_excel=1&ryear='+ryear);
+    document.getElementById('button').style.display='';
+}
+</script>
+
+<div id="functions">
+    <ul>
+        <li class="fright"><a href="#" onclick="javascript:window.print();">Print</a></li>
+        <li><a href="#" onclick="$('#is_excel').val('t');excel();">Export To Excel</a></li>
+        <li><a href="#" onclick="javascript:window.close();">Close</a></li>
+    </ul>
+</div>
+
+<div id="previews">
+
+    <form name="search" id="search" method="POST" action="?mod=report_rl_list&cmd=indikator_pelayanan&{SID}" id="search">
+      <table width="100%">
+        <tr>
+          <td class="label" width="20%">{TAHUN}</td>
+          <td >&nbsp;
+                    {VCB_YEAR}&nbsp;&nbsp;<input type="submit" name="Submit"  value="{CARI}">
+          </td>
+        </tr>
+      </table>
+    </form>
+
+    <h1 class="bdr">
+        Formulir RL 1.2
+        <span>INDIKATOR PELAYANAN RUMAH SAKIT</span>
+    </h1>
+
+
+    <div id="loadClass1">
+    <table width="100%" class="pad">
+      <tr>
+        <td width="20%">Nama Rumah Sakit</td>
+        <td width="30%">: {VRS}</td>
+        <td width="20%">Tahun</td>
+        <td width="30%">: {VTAHUN}</td>
+      </tr>
+    </table>
+
+    <table width="100%" class="bdr1 pad">
+      <tr>
+        <th colspan="8">RL 1.2 Indikator Pelayanan Rumah Sakit </th>
+        </tr>
+      <tr align="center" style="font-weight:bold">
+        <td width="10%">Tahun</td>
+        <td width="10%">BOR</td>
+        <td width="10%">LOS</td>
+        <td width="10%">BTO</td>
+        <td width="10%">TOI</td>
+        <td width="10%">NDR</td>
+        <td width="10%">GDR</td>
+        <td width="10%">Rata-rata Kunjungan</td>
+      </tr>
+      <tr align="center">
+        <td class="label">1</td>
+        <td class="label">2</td>
+        <td class="label">3</td>
+        <td class="label">4</td>
+        <td class="label">5</td>
+        <td class="label">6</td>
+        <td class="label">7</td>
+        <td class="label">8</td>
+      </tr>
+          <!-- BEGIN DYNAMIC BLOCK: row -->
+          <!-- END DYNAMIC BLOCK: row -->      
+     <tr align="center">
+        <td>{VTAHUN}</td>
+        <td>&nbsp;{VT8}</td>
+        <td>{VT9}</td>
+        <td>{VT11}</td>
+        <td>&nbsp;{VT10}&nbsp;</td>
+        <td><strong>&nbsp;{TVNDR}&nbsp;</strong></td>
+        <td><strong>&nbsp;{TVGDR}&nbsp;</strong></td>
+        <td>&nbsp;</td>
+      </tr>
+    </table>
+    </div>
+
+</div>
+<!-- end rl_indikator_dasar.html -->

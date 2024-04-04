@@ -1,0 +1,70 @@
+<!-- start bank_recon1 -->
+
+<link rel="stylesheet" href="assets/autocomplete_cp/css/jquery.ui.all_cp.css">
+<script type="text/javascript" src="assets/scripts/jquery.json-2.2.js"></script>
+<script src="assets/autocomplete_cp/js/jquery.ui.core_cp.js"></script>
+<script src="assets/autocomplete_cp/js/jquery.ui.widget_cp.js"></script>
+<script src="assets/autocomplete_cp/js/jquery.ui.button_cp.js"></script>
+<script src="assets/autocomplete_cp/js/jquery.ui.position_cp.js"></script>
+<script src="assets/autocomplete_cp/js/jquery.ui.autocomplete_cp.js"></script>
+<style type="text/css">
+    .select2-container { width: 480px !important; }
+
+    form fieldset div span { padding: 0px 0; margin:0px 0; }
+
+    .select2-container--default .select2-selection--single { padding-left: 5px !important; }
+
+    .select2-results { font-size: 80%; }
+</style>
+<script type="text/javascript" src="assets/scripts/jquery.chainedSelects.js"></script>
+<link rel="stylesheet" type="text/css" media="screen, projection" href="{RELPATH}v5/js/plugin/select2/css/select2.min.css">
+<script src="{RELPATH}v5/js/plugin/select2/js/select2.min.js"></script>
+<script>
+        $(document).ready(function() {
+                $('[name="coaid"]').select2();
+        });
+</script>
+<script language="javascript">
+function checkfirst()
+{
+  var frm = MWJ_findObj('frm');
+  if (frm.coaid.value=="") return;
+  if (frm.tgl.value=="") return;
+  frm.submit();
+}
+</script>
+
+<div class="general-container">
+
+	<form name="frm" id="frm" action="?mod=accounting&cmd=bank_recon_list&{SID}" method="get" class="forms">
+		<header>Rekonsiliasi Bank</header>
+		<input type=hidden name=mod value="accounting">
+		<input type=hidden name=cmd value="bank_recon_list">
+		<div class="padding-10 form-bg">
+			<fieldset class="hlf">
+				<div>
+					<label>Chart Of Account</label>
+					{LST}
+				</div>
+			</fieldset>
+			<fieldset class="fth">
+				<div>
+					<label class="float-fix">Current Account Date</label>
+					<input class="float" style="width: 30%; text-align: center;" type=text name="tgl" value="{TGLTRANS}">
+					<span class="float fas fa-calendar-alt append" onClick="return showCalendar('tgl', 'dd-mm-y')"></span>
+				</div>
+			</fieldset>
+			<fieldset class="fth">
+				<div>
+					<label>Account Balance (Rp)</label>
+					<input type=text name=bal value="{bal}">
+				</div>
+			</fieldset>
+		</div>
+		<footer>
+			<input class="btn btn-primary" type=button value="Selanjutnya" onClick="checkfirst()">
+		</footer>
+	</form>
+
+</div>
+<!-- end bank_recon1 -->

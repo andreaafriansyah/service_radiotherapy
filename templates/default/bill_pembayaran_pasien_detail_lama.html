@@ -1,0 +1,735 @@
+<!-- start bill_pembayaran_pasien_detail_lama -->
+<!--link href="images/print.css" rel="stylesheet" type="text/css"-->
+<style type="text/css">
+<!--
+.curimg {
+	cursor: hand;
+}
+.merah {
+	color: #FF0000;
+}
+.hitam {
+	color: #000;
+}
+-->
+</style>
+<script language="javascript">
+function toMoneyFormat()
+{
+	
+	cashbox = document.pembayaran.cash_amount;
+	ccbox = document.pembayaran.cc_amount;
+	transbox = document.pembayaran.transfer;
+	entryFormatMoneyFloat(cashbox);
+	entryFormatMoneyFloat(ccbox);
+	entryFormatMoneyFloat(transbox);
+}
+
+function toNormalFormat(ascii)
+{
+	
+	if(ascii==9) return false;
+	cashbox = document.pembayaran.cash_amount;
+	ccbox = document.pembayaran.cc_amount;
+	transbox = document.pembayaran.transfer;
+	
+	cashbox.value = restoreMoneyValue(cashbox);
+	ccbox.value = restoreMoneyValue(ccbox);
+	transbox.value = restoreMoneyValue(transbox);
+	return true;
+}
+
+function set_checkbox1(obj1)
+{
+  obj1.value = '';
+  obj1.disabled = true;
+  return true;
+}
+
+function set_checkbox2(obj1)
+{
+  obj1.value = '';
+  obj1.disabled = false;
+  return true;
+}
+
+/* -- dadan : auto_fill_cash(obj1,obj2) -- */
+function auto_fill_cash(obj1)
+{
+	
+	hutang = parseFloat(obj1.value);
+	depo   = parseFloat(MWJ_findObj('deposit_amount').value);
+	cc = document.pembayaran.cc_amount.value;
+	if((hutang - depo - cc) < 0)
+		document.pembayaran.cash_amount.value = 0;
+	else
+		document.pembayaran.cash_amount.value = hutang - depo - cc;	
+}
+	
+function hitung_kembalian(obj1,obj2,asc)
+{
+//alert(obj1);
+
+  if(!toNormalFormat(asc)) return false;
+  
+  var kbl = MWJ_findObj('kembalian');
+  var hutang,bayar,kembali, cash, cc, transfer, asuransi, ins;
+  with (Math)
+  {
+	  cash = document.pembayaran.cash_amount.value;
+		cc = document.pembayaran.cc_amount.value;
+		asuransi = document.pembayaran.tot_asuransi.value;
+		ins = document.pembayaran.ins_amount.value;
+		transfer = document.pembayaran.transfer.value;
+    transfer_dr = document.pembayaran.transfer_dr.value;
+		if (cash == '') cash = 0;
+		if (cc == '') cc = 0;
+		if (asuransi == '') asuransi = 0;
+		if (ins == '') ins = 0;
+		if (transfer == '') transfer = 0;
+    if (transfer_dr == '') transfer_dr = 0;
+		
+  	bayar = parseFloat(parseFloat(cash) + parseFloat(cc) + parseFloat(asuransi) + parseFloat(ins) + parseFloat(transfer) + parseFloat(transfer_dr));
+    hutang = parseFloat(obj1.value);
+    depo   = parseFloat(MWJ_findObj('deposit_amount').value);
+    kembali = depo + bayar - hutang;
+
+    if (kembali <= 0)
+    {
+      kembali = 0;
+      MWJ_findObj('total_jml').innerHTML = bayar + depo;
+			MWJ_findObj('totPay').value = bayar + depo;
+    }
+    else
+    {
+      MWJ_findObj('total_jml').innerHTML = hutang;
+			MWJ_findObj('totPay').value = hutang;
+    }
+    kbl.innerHTML = 'Rp. ' + parseFloat(kembali);
+    document.getElementById('angsulan').value = parseFloat(kembali);
+  }
+  toMoneyFormat();
+  return true;
+}
+
+function hitung_yhdp(obj1,obj2)
+{
+	var tmp = 0;
+	var o_yhdp = MWJ_findObj('yhdp');
+	tmp = parseFloat(obj1.value) - parseFloat(obj2.value);
+	
+	if(parseFloat(tmp) < 0) {
+		o_yhdp.style.color = 'red';
+		alert('Asuransi melebihi jumlah tagihan pasien.');
+		obj2.value = 0;
+		tmp = '';
+	} else
+		o_yhdp.style.color = 'black';
+		
+	o_yhdp.innerHTML = 'Rp. ' + tmp;
+}
+
+function check_form(frm)
+{
+	//alert ('masuk');
+  var s,amount,hutang,tot_firm,ccamount,transfer,sisa,deposit,amount_dep,insamount;
+  
+  amount=parseFloat(0);
+  tot_firm=parseFloat(0);
+  ccamount=parseFloat(0);
+  transfer=parseFloat(0);
+  
+  with (Math)
+  {
+  	deposit = parseFloat(frm.deposit_amount.value);
+	amount_dep = parseFloat(frm.amount.value);
+  }
+  if (amount_dep > deposit)
+  {
+  	toNormalFormat(0);
+  	//NewWindow('?mod=kasir_payback_um&pid={PID}&regpid={REGPID}&dr_bayar=yes&{SID}','pb_depo',600,400,'yes');	
+  	//return false;	
+  }
+  
+  
+  transfer = parseFloat(0);
+  
+  s = document.forms['pembayaran'].elements['cash_amount'];
+  if (s)
+  {
+    amount = parseFloat(s.value);
+  }
+  
+  //popup kalo ada lebih uang muka	
+/*
+  with (Math)
+  {
+  	deposit = parseFloat(frm.deposit_amount.value);
+	amount_dep = parseFloat(frm.amount.value);
+  }
+  if (deposit > amount_dep)
+  {
+  	NewWindow('?mod=kasir_payback_um&pid={PID}&regpid={REGPID}&dr_bayar=yes&{SID}','pb_depo',600,400,'yes');	
+  	return false;	
+  }
+*/
+  with (Math)
+  {
+    tot_firm = parseFloat(document.forms['pembayaran'].elements['tot_asuransi'].value);
+  }
+	if(document.forms['pembayaran'].elements['cc_number'] != null && document.forms['pembayaran'].elements['cc_amount'] == 0)
+	{
+		alert('Jumlah pembayaran Credit card harus diisi !');
+		document.getElementById('btnSave').value = '{Bayar}';
+		document.getElementById('btnSave').disabled = false;
+	}
+	
+  if (document.forms['pembayaran'].elements['cc_amount'] != null &&
+	  document.forms['pembayaran'].elements['cc_amount'].value != 0)
+  {
+  	/*
+	  if (!document.forms['pembayaran'].elements['cc_number'].value) {
+		  alert('Harap isi no kartu kredit yang digunakan');
+			return false;
+		}
+		*/
+	  if(!checkBlank(document.forms['pembayaran'].elements['cc_number'], document.forms['pembayaran'].elements['cc_id'], document.forms['pembayaran'].elements['auth_num'], document.forms['pembayaran'].elements['batch_num'])) 
+	{
+		document.getElementById('btnSave').value = '{Bayar}';
+		document.getElementById('btnSave').disabled = false; 
+		return false();
+	}
+	  
+    	ccamount = parseFloat(document.forms['pembayaran'].elements['cc_amount'].value);
+  }
+  
+  // BEGIN : HAEKAL 14 Nov '07
+  if (document.forms['pembayaran'].elements['transfer'] != null && document.forms['pembayaran'].elements['transfer'].value != 0)
+  {
+	  if(!checkBlank(document.forms['pembayaran'].elements['coaid_transfer'], document.forms['pembayaran'].elements['history'], document.forms['pembayaran'].elements['description'], document.forms['pembayaran'].elements['reference'])) 
+	{
+		document.getElementById('btnSave').value = '{Bayar}';
+		document.getElementById('btnSave').disabled = false;
+		return false();
+	}
+	  
+    	transfer = parseFloat(document.forms['pembayaran'].elements['transfer'].value);
+  }
+  // END : HAEKAL 14 Nov '07
+  
+  if (document.forms['pembayaran'].elements['ins_amount'] != null &&
+	  document.forms['pembayaran'].elements['ins_amount'].value != 0)
+  {
+	  if (!document.forms['pembayaran'].elements['paid_by'].value) {
+		  alert('Harap isi nama penanggungjawab');
+		  toMoneyFormat(0);
+		document.getElementById('btnSave').value = '{Bayar}';
+		document.getElementById('btnSave').disabled = false;
+			return false;
+	  }
+      insamount = parseFloat(document.forms['pembayaran'].elements['ins_amount'].value);
+  }	
+
+
+  with (Math)
+  {
+    //hutang = parseFloat(document.forms['pembayaran'].elements['amount'].value);
+    hutang = parseFloat(document.forms['pembayaran'].elements['sisa_tagihan'].value);
+  }
+
+	
+	//alert('total');
+	//alert(amount+tot_firm+ccamount+transfer);
+	
+	//alert('hutang');
+	//alert(hutang);
+	
+	//jika pembayaran kartu kredit dan transfer ada lebih maka validasi jumlahnya
+	if (parseFloat(ccamount+transfer) > 0)
+		{
+			if (parseFloat(amount+tot_firm+ccamount+transfer) > hutang)
+			{
+				//sisa = (amount+tot_firm+ccamount+transfer) - hutang;
+				//check jumlah pembayaran cash
+				//alert(sisa);
+				//if (sisa > amount)
+				//{			
+					alert('Jumlah pembayaran NON-CASH (Kartu Kredit atau Transfer) melebihi Jumlah Tagihan!!!');
+					document.getElementById('btnSave').value = '{Bayar}';
+					document.getElementById('btnSave').disabled = false;
+					toMoneyFormat(0);
+					return false;
+				//}
+			}
+		}
+  
+	
+  if (s)
+  {
+    s.style.backgroundColor = "";
+  }
+
+  if (document.forms['pembayaran'].elements['totPay'] != null &&
+	    document.forms['pembayaran'].elements['totPay'].value <= 0)
+	{
+	  return false;
+	}
+	
+	if(frm.notes==undefined)
+	{
+		frm.submit();
+	}
+	
+	// begin : Haekal
+	if(frm.notes.value == '') {
+		if(parseFloat(MWJ_findObj('total_jml').innerHTML) < parseFloat(frm.amount.value)) {
+			alert('Isi Notes apabila pembayaran belum lunas');
+			document.getElementById('btnSave').value = '{Bayar}';
+			document.getElementById('btnSave').disabled = false;
+			frm.notes.focus();
+			toMoneyFormat(0);
+			return false;
+		} 
+	}
+	// End : Haekal
+	
+	//konfirmasi jenis pembayaran
+	var c_cash_amount = document.pembayaran.cash_amount.value;
+	var c_cc_amount = document.pembayaran.cc_amount.value;
+	
+	if (c_cash_amount > 0 && c_cc_amount > 0)
+	{
+		alert('JENIS PEMBAYARAN CAMPURAN (CASH dan CARD)');
+	}
+	
+	
+	if (c_cash_amount > 0 && c_cc_amount <= 0)
+	{
+		alert('JENIS PEMBAYARAN CASH');
+	}
+	
+	if (c_cash_amount <= 0 && c_cc_amount > 0)
+	{
+		alert('JENIS PEMBAYARAN CARD');
+	} 
+	
+	
+	
+	alert('MOHON REMINDER BERIKUT JANGAN DIABAIKAN !! \n \n masih sering terjadi tertukarnya input angka pembayaran \n CASH ATAU KARTU KREDIT');
+	
+	if (confirm('Harap Periksa Kembali Jenis Pembayaran \n APAKAH CASH ATAU KARTU KREDIT !! \n \n Apakah Inputan angka sudah pada POSISI YANG BENAR cash atau kartu kredit \n Lanjutkan proses pembayaran tekan OK untuk lanjut tekan CANCEL untuk batal?'))
+  {
+	
+	  if (confirm('Check Detail Payment \n \n- NAMA BANK UNTUK PEMBAYARAN TRANSFER \n- NILAI KARTU KREDIT \n \n Lanjutkan proses pembayaran tekan OK untuk lanjut tekan CANCEL untuk batal?'))
+	  {
+	    frm.submit();
+	  }
+	  else
+	  {
+		document.getElementById('btnSave').value = '{Bayar}';
+		document.getElementById('btnSave').disabled = false;
+		return false;		
+	  }
+	  
+   }
+   else
+   {
+	document.getElementById('btnSave').value = '{Bayar}';
+	document.getElementById('btnSave').disabled = false;
+	return false;
+   }
+}
+
+function hitung_deposit(frm)
+{
+  var deposit,fromdep;
+
+  with (Math)
+  {
+    deposit = parseFloat(frm.deposit_amount.value);
+    fromdep = parseFloat(frm.from_deposit.value);
+  }
+  
+  if (fromdep > deposit)
+  {
+    alert('Jumlah deposit tidak mencukupi.');
+    frm.from_deposit.value = frm.deposit_amount.value;
+    MWJ_findObj('vdepo',0).innerHTML = '0';
+  }
+  else
+  {
+    document.vdepo.innerHTML = deposit - fromdep;
+  }
+  return true;
+}
+function tambah_asuransi()
+{
+ 	if (document.pembayaran.asr_amount.value<1) return false;
+
+	var ifirm_id = document.pembayaran.ifirm_id.options[document.pembayaran.ifirm_id.selectedIndex].value;
+	var cash_amount = document.pembayaran.cash_amount.value;
+	var cc_amount = document.pembayaran.cc_amount.value;
+	var asr_amount = document.pembayaran.asr_amount.value;
+	var rekening = document.pembayaran.rekening.value;
+	
+	location.href='?mod=kasir_dopay&act=tambah_asuransi&bpid={BPID}&pid={PID}&regpid={REGPID}&asr_amount='+asr_amount+'&cc_amount='+cc_amount+'&cash_amount='+cash_amount+'&rekening='+rekening+'&ifirm_id='+ifirm_id+'&{SID}';
+  return true;
+}
+function drop_firm(idfirm)
+{
+	var ifirm_id = document.pembayaran.ifirm_id.options[document.pembayaran.ifirm_id.selectedIndex].value;
+	var cash_amount = document.pembayaran.cash_amount.value;
+	var cc_amount = document.pembayaran.cc_amount.value;
+	var asr_amount = document.pembayaran.asr_amount.value;
+	var rekening = document.pembayaran.rekening.value;
+	
+	location.href='?mod=kasir_dopay&act=drop_asuransi&bpid={BPID}&pid={PID}&regpid={REGPID}&asr_amount='+asr_amount+'&cc_amount='+cc_amount+'&cash_amount='+cash_amount+'&rekening='+rekening+'&ifirm_id='+ifirm_id+'&idfirm='+idfirm+'&{SID}';
+  return true;
+}
+
+function sub_type_bayar()
+{
+	tbayar = document.getElementById('type_bayar');	
+	/*
+	if(tbayar.value=='cash') {		
+		document.getElementById('tcash').style.display='';
+		document.getElementById('cc1').style.display='none';
+		document.getElementById('cc2').style.display='none';
+		document.getElementById('cc3').style.display='none';	
+		document.getElementById('t1').style.display='none';
+		document.getElementById('t2').style.display='none';
+		document.getElementById('t3').style.display='none';
+	} 
+	if(tbayar.value=='creditcard') {		
+		document.getElementById('tcash').style.display='none';
+		document.getElementById('cc1').style.display='';
+		document.getElementById('cc2').style.display='';
+		document.getElementById('cc3').style.display='';	
+		document.getElementById('t1').style.display='none';
+		document.getElementById('t2').style.display='none';
+		document.getElementById('t3').style.display='none';
+	}
+	if(tbayar.value=='transfer') {		
+		document.getElementById('tcash').style.display='none';
+		document.getElementById('cc1').style.display='none';
+		document.getElementById('cc2').style.display='none';
+		document.getElementById('cc3').style.display='none';
+		document.getElementById('t1').style.display='';
+		document.getElementById('t2').style.display='';
+		document.getElementById('t3').style.display='';
+	}
+	*/
+}
+</script>
+
+{STARTBODY}
+<div class="listing">
+<center>
+<font color="red">{MSG}</font>
+  <table width="100%"   >
+    <tr> 
+      <td width="17%" class="label">{TANGGAL}</td>
+      <td width="35%">: {VTANGGAL}</td>
+      <td width="48%" rowspan="5" align="center">
+      	<table width="100%"   cellspacing="0" >
+          <tr> 
+            <td width="31%" class="label">{PENJAMIN}</td>
+            <td width="69%">: {VPENJAMIN} 
+              <input type="hidden" name="ifirm_id" id="ifirm_id" value="{VIFIRM_ID}">
+              <input type="hidden" name="firm_member" id="firm_member" value="{VFIRM_MEMBER}">
+              <input  type="hidden" name="nama_pegawai" maxlength="63" size="30" value="{VPEGAWAI}">
+              <input  type="hidden" name="nopeg" maxlength="63" value="{VNOPEG}">
+              <input  type="hidden" name="bagian" maxlength="63" size="30" value="{VBAGIAN}">
+              <input  type="hidden" name="subgroup" maxlength="63" size="30" value="{VSUBGROUP}">
+              <input  type="hidden" name="hub_pegawai" maxlength="63" size="30" value="{VHUBUNG}">
+           </td>
+          </tr>
+          <!-- BEGIN DYNAMIC BLOCK: pdetail -->
+          <tr> 
+            <td height="15" class="label">{PERUSAHAAN}</td>
+            <td>: {VPERUSAHAAN} </td>
+          </tr>
+          <tr> 
+            <td class="label">{PEGAWAI}</td>
+            <td>:   {VPEGAWAI}  </td>
+          </tr>
+          <tr> 
+            <td class="label">{NOPEG}</td>
+            <td>:  {VNOPEG} </td>
+          </tr>
+          <tr> 
+            <td class="label">{BAGIAN}</td>
+            <td>:  {VBAGIAN}  </td>
+          </tr>
+          <tr> 
+            <td class="label">{SUBGROUP}</td>
+            <td>:  {VSUBGROUP}  </td>
+          </tr>
+          <tr> 
+            <td class="label">{HUBUNG}</td>
+            <td>:  {VHUBUNG}  </td>
+          </tr>
+          <!-- END DYNAMIC BLOCK: pdetail -->
+        </table></td>
+    </tr>
+    <tr> 
+      <td class="label">{NOREG}</td>
+      <td>: {VNOREG}</td>
+    </tr>
+    <tr> 
+      <td class="label">{NAMA}</td>
+      <td>: {VNAMA}</td>
+    </tr>
+    <tr> 
+      <td class="label">{ALMT}</td>
+      <td>: {VALMT}</td>
+    </tr>
+    <tr> 
+      <td class="label">{NORM}</td>
+      <td>: {VNORM}</td>
+    </tr>
+  </table>
+</center>
+<center>
+<!-- BEGIN DYNAMIC BLOCK: singel -->
+<ul class="tabs">
+	<li><a href="">{TAGIHAN}</a></li>
+  <li><a href="">{PEMBAYARAN} </a></li>
+  <li><a href="">{DPAYMENT} </a></li>
+  <li><a href="" onClick="NewWindow(this.href,'Notes','800','400','yes');return false;">{Notes pasien} {VIMGNOTES}</a></li>
+</ul>
+<!-- END DYNAMIC BLOCK: singel -->
+<form action="" method="POST" name="pembayaran" id="pembayaran" enctype="multipart/form-data">
+ <table width="100%"   >
+    <tr > 
+      <th  colspan="4" align="left" >{Informasi Pembayaran}</th>
+    </tr>
+      <tr > 
+        <td height="25" align="left" class="label">{No Kwitansi}</td>
+        <td height="25" colspan="3" align="left">: {VNOK}</td>
+      </tr>
+      <tr > 
+        <td colspan="4" align="left">
+       		<table width="100%"   >
+            <tr> 
+              <th width="33%"  >{Jumlah Tagihan Pasien} : </th>
+              <th width="33%" >{Jumlah Uang Muka Pasien} : </th>
+              <th >{Sisa Tagihan Pasien} : </th>
+            </tr>
+            <tr> 
+              <td>
+              	<table width="100%"   >
+                  <tr>
+                    <td width="223" height="40" align="right"><font color="#FF0000" size="4">{VTOTAL}</font><font size="4">
+                      <input type="hidden" name="amount" value="{VTOT}" />
+                      <input type="hidden" name="tot_asuransi" value="{VTOT_ASURANSI}" />
+                    </font></td>
+                  </tr>
+              	</table>
+              </td>
+              <td>
+                <table width="100%"   >
+                  <tr>
+                    <td width="223" height="40" align="right"><font size="4">{VDEPOSIT}</font>
+                        <input type="hidden" name="deposit_amount" value="{VDEP}" /></td>
+                  </tr>
+                </table>
+              </td>
+              <td>
+                <table width="100%"   >
+                  <tr>
+                    <td width="223" height="40" align="right"><font color="#FF0000" size="4">{VSISA_TAG}</font>
+                      <input type="hidden" name="sisa_tagihan" value="{VSISA_TAG2}" /></td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+          </table></td>
+      </tr>
+      <!--
+      <tr valign="bottom" > 
+        <td align="left" colspan="2">Sisa Uang Muka :</td>
+        <td colspan="3" align="left">{VDEPSISA}</td>
+      </tr>
+-->
+      <!-- BEGIN DYNAMIC BLOCK: dep -->
+      <!--
+      <tr valign="middle" > 
+        <td height="40" >Penanggung Jawab :</td>
+        <td height="40" colspan="2" >&nbsp;</td>
+      </tr>
+	  -->
+      <tr valign="middle" > 
+        <th height="40" colspan="4" align="center" ><strong>{PEMBAYARAN} </strong></th>
+      </tr>
+      <tr valign="bottom" > 
+        <td align="left" >{Tipe Pembayaran}</td>
+        <td colspan="3"  align="left">&nbsp;</td>
+      </tr>
+      <tr valign="bottom" bgcolor="#F8F8F8" style="{JSTYLE}"> 
+        <td align="left" class="label">Asuransi :</td>
+        <td align="left">Rp 
+          <input name="ins_amount" type="text" style="text-align:right;" class="textbox2" id="asr_amount" value="0" onKeyUp="if (!checkNumber(this))return false;hitung_kembalian(amount,ins_amount);hitung_yhdp(amount,ins_amount)">
+          </td>
+        <td align="left" class="label">Penanggungjawab:<font size="3">
+        <input name="paid_by"  type="text" class="textbox2" id="paid_by" value="{VPJWB}" style="width:150px;"/>
+        </font></td>
+        <td align="left" class="label">{Oleh} : {VPENJAMIN}</td>
+      </tr>
+      <tr valign="bottom"  style="{JSTYLE}"> 
+        <td align="left" class="label">{Yang Harus Dibayar Pasien} :</td>
+        <td align="left"><div id="yhdp">Rp. 0</div></td>
+        <td align="left">&nbsp;</td>
+        <td align="left">&nbsp;</td>
+      </tr>
+      <tr valign="bottom" style="display:none;" >
+        <td align="left" class="label">{Type Bayar}</td>
+        <td colspan="3" align="left" >
+          <select name="type_bayar" id="type_bayar"  onchange="sub_type_bayar();">
+            <option value="cash" selected="selected">Cash</option>
+			 <option value="creditcard">Credit Card</option>
+			 <option value="transfer">Transfer</option>
+          </select>        </td>
+      </tr>
+ 	  	<tr valign="bottom" id="tcash">
+        <td width="249" align="left" class="label">Cash :</td>
+        <td colspan="3" align="left" >  Rp 
+          <input type="text" name="cash_amount" id="cash_amount" style="text-align:right;" class="textbox2" value="{VCASH}" tabindex="0" onKeyUp="hitung_kembalian(amount,cash_amount,event.keyCode);" >
+           
+        </td>
+      </tr>
+      <tr valign="bottom" id="cc1"> 
+        <td align="left" class="label">Credit Card:</td>
+        <td width="187" align="left" >Rp 
+          <input name="cc_amount" id="cc_amount" type="text" style="text-align:right;" class="textbox2" onKeyUp="hitung_kembalian(amount,cc_amount,event.keyCode);" value="{VCHEQUE}" disabled>
+        </td>
+        <td width="260" align="left" class="label">No CC :
+            <input name="cc_number" id="cc_number" type="text" class="textbox2" style="width:150px" onKeyUp="if(this.value==''){ getElementById('cash_amount').disabled=false; getElementById('cc_amount').disabled=true;} else getElementById('cc_amount').disabled=false;" />
+        </td>
+        <td width="434" align="left">Origin: {CC} <input name="cc_status" type="radio" value="1" checked="checked" /> Credit  <input name="cc_status" type="radio" value="2" /> Debet  <input name="cc_status" type="radio" value="3" />        
+            BCA CARD </td>
+      </tr>
+      <tr valign="bottom" id="cc2">
+        <td align="left">&nbsp;</td>
+        <td align="left">&nbsp;</td>
+        <td align="left" class="label">Authorization Number : </td>
+        <td align="left">
+          <input name="auth_num" type="text"  id="auth_num" style="width:150px" />
+        </td>
+      </tr>
+      <tr valign="bottom" id="cc3">
+        <td align="left">&nbsp;</td>
+        <td align="left">&nbsp;</td>
+        <td align="left" class="label">Batch Number :</td>
+        <td align="left">
+          <input name="batch_num" type="text"  id="batch_num" style="width:150px" />
+        </td>
+      </tr>
+	  
+	  <tr valign="bottom" id="t1">
+        <td align="left" class="label">Transfer:</td>
+        <td align="left">Rp
+            <input name="transfer" type="text" class="textbox2" id="transfer" style="text-align:right;" tabindex="0" onkeyup="hitung_kembalian(amount,transfer,event.keyCode);" value="{VTRANSFER}" />
+        </td>
+        <td align="left" class="label">Transfer To  :</td>
+        <td align="left">          {BANK_TRANSFER}
+      </td>
+      </tr>
+	  <tr valign="bottom" id="t2">
+        <td align="left">&nbsp;</td>
+        <td align="left">&nbsp;</td>
+        <td align="left" class="label">Transfer From    : </td>
+        <td align="left">
+          <input name="history" type="text"  id="history" style="width:150px" />
+        </td>
+      </tr>
+      <tr valign="bottom" id="t3">
+        <td align="left">&nbsp;</td>
+        <td align="left">&nbsp;</td>
+        <td align="left" class="label">Account No   : </td>
+        <td align="left">
+          <input name="description" type="text"  id="description" style="width:150px" />
+        </td>
+      </tr>
+	  <tr valign="bottom" id="t4">
+        <td align="left">&nbsp;</td>
+        <td align="left">&nbsp;</td>
+        <td align="left" class="label">An   : </td>
+        <td align="left">
+          <input name="reference" type="text"  id="reference" style="width:150px" />
+        </td>
+      </tr>
+      <tr id="td1">
+        <td class="label">Dijamin Dokter/Karyawan</td>
+        <td>Rp <input name="transfer_dr" type="text" class="textbox2" id="transfer_dr" style="text-align:right;" tabindex="0" onkeyup="hitung_kembalian(amount,transfer_dr,event.keyCode);" value="{VTRANSFER_DR}" /></td>
+        <td class="label">Transfer To</td>
+        <td>{BANK_TRANSFER_DR}</td>
+      </tr>
+	  <tr valign="bottom" id="td4">
+        <td align="left">&nbsp;</td>
+        <td align="left">&nbsp;</td>
+        <td align="left" class="label">An   : </td>
+        <td align="left">
+          {VAN_DR}
+        </td>
+      </tr>
+      <tr valign="bottom"  style="display: none"> 
+        <td align="left" class="label">Asuransi:</td>
+        <td align="left">Rp 
+          <input name="asr_amount" type="text" style="text-align:right;" class="textbox2" id="asr_amount2" value="0">
+          </td>
+        <td colspan="2" align="left">{SEL_ASURANSI} 
+          <input  type="button" name="tambahasuransi" value="Tambah" onClick="if (!checkBlankAndNumber(asr_amount))return false;tambah_asuransi();">
+        </td>
+      </tr>
+      {VASURANSI}
+      <tr valign="bottom" >
+        <td colspan="4" align="left">{Agunan} :<br>
+          <textarea name="notes" cols="40" rows="5" id="notes" >{NOTES}</textarea>
+        </td>
+      </tr>
+      <tr valign="bottom" > 
+        <td colspan="4" align="left">&nbsp;</td>
+      </tr>
+      <tr valign="bottom" > 
+        <td align="left" class="label"><font size="4">{Total Pembayaran}:</font></td>
+        <td colspan="3" align="left"><font size="4"><a name="total_jml">0</a> 
+          <input name="totPay" type="hidden" id="totPay" value="0">
+          </font></td>
+      </tr>
+      <!-- END DYNAMIC BLOCK: dep -->
+      <tr valign="bottom" > 
+        <td height="25" colspan="4" align="left">(Changes) :</td>
+      </tr>
+      <tr> 
+        <td colspan="4" ><table width="231"   >
+            <tr> 
+              <td width="223" height="40" align="right"><font size="4"><a name="kembalian">{KEMBALI}</a></font><input type="hidden" name="angsulan" id="angsulan" value="">
+</td>
+            </tr>
+          </table></td>
+      </tr>
+   
+  </table>
+   <div style="visibility:hidden">{PAY_DATE}</div>
+  </form>
+  <input name="button2" type="button" id="btnSave" name="btnSave"  onClick="this.value='Please Wait...';this.disabled=true;check_form(document.forms['pembayaran'])" value="{Bayar}" style="width:200px;{DISPBTNBAYAR}">
+  &nbsp;&nbsp;&nbsp; 
+  {REFUND}
+  
+    
+</center>
+<div>
+{ENDBODY}
+
+<script language="JavaScript">
+/*
+	obji = pembayaran.asr_amount;
+	if(obji.style.display=='')
+	{	
+		window.alert('test' + obji.style.display);
+		obji.focus();
+	}
+*/
+</script>
+<!-- start bill_pembayaran_pasien_detail -->

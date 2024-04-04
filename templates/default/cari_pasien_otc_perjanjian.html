@@ -1,0 +1,37 @@
+<!-- START patient_check_double.html -->
+<style type="text/css">
+	<!--
+	.style1 {
+		color: #FF0000;
+		font-weight: bold;
+	}
+	-->
+</style>
+<p class="style1">Cari Pasien.</p>
+<br />
+<form>
+	<div class="listing">
+		<table width="100%">
+			<thead>
+				<tr>
+					<th >NO RM</th>
+					<th >NAMA</th>
+					<th >TEMPAT_LAHIR</th>
+					<th >TGL_LAHIR</th>
+					<th > &nbsp; </th>
+				</tr>
+			</thead>
+
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr>
+				<td>{VRM}</td>
+				<td>{VNAMA}</td>
+				<td>{VTEMPAT_LAHIR}</td>
+				<td>{VTGL_LAHIR}</td>
+				<td><input type="button" name="Button" value="{PILIH}"  onClick="window.opener.location='?mod=patient_perjanjian&is_inpatient=f&{SID}';window.location.replace('?mod=ubahrmperjanjian&pid={VPID}&peid={PEID}');"></td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+		</table>
+	</div>
+</form>
+<!-- END patient_check_double.html -->

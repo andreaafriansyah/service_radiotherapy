@@ -1,0 +1,33 @@
+<!-- start askes_paket_add.html--> 
+<script language="JavaScript">
+function checkForm()
+{
+	if(!checkBlank(frm.nama)) return false;
+	if(!checkBlankAndNumber(frm.tarif_kspkt)) return false;
+	if(!checkBlankAndNumber(frm.tarif_skb)) return false;
+	return true;
+}
+</script>
+<h1>{Paket_Askes}</h1>
+<form name="frm" method="post" action="?mod=askes_paket&cmd=act_add_askes_paket&{SID}" onSubmit="return checkForm();" style="width: 600px;" class="centered">
+<input name="subtot" type="hidden" value="0"><input name="total" type="hidden" value="0">
+  <table width="100%">
+    <tr> 
+      <td width="20%" class="label">{Nama_Paket}</td>
+      <td colspan="3"><input name="nama_paket" type="text"  id="nama_paket" value="{VNAMA_PAKET}" style="width: 100%;"></td>
+    </tr>
+    <tr> 
+      <td class="label">{Tarif_Paket} ({Kesepakatan})</td>
+      <td><input name="tarif_kesepakatan" type="text"  id="tarif_kesepakatan" value="{VTARIF_KSPKT}" style="width: 100%;"></td>
+      <td class="label">{Tarif_Paket} ({SKB})</td>
+      <td><input name="tarif_skb" type="text"  id="tarif_skb" value="{VTARIF_SKB}" style="width: 100%;"></td>
+    </tr>
+    <tr> 
+      <td class="label">{Keterangan/Detail_Paket}</td>
+      <td colspan="3"><textarea name="description" cols="60" rows="5"  id="description" style="width: 100%;">{VITEM_PAKET}</textarea></td>
+    </tr>
+  </table>
+  <input type="submit" name="Submit" value="{Simpan}" >
+  <input name="button" type="button"  onClick="history.go(-1);" value="{Batal}">
+</form>
+<!-- start askes_paket_add.html-->

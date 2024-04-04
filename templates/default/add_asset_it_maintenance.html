@@ -1,0 +1,100 @@
+<!-- start add_asset_it_maintenance.html --> 
+<div align="center"> 
+  <table width="100%"    >    
+    <tr> 
+      <td align="left" ><img src="images/icon/nurse.gif" align="absmiddle"> {TITLE} 
+      </td>
+    </tr>
+  </table>
+  {ERRORMSG}
+    <script language="JavaScript">
+function on_load(ol)
+{	
+	if(ol == 'yes') document.all.ph_code.focus();
+	else document.all.Date_Complain.focus();
+}
+function _reload()
+{
+	addform.action = "?mod=masterdata_admin&cmd=add_asset_it_maintenance&reload=yes&{MYSID}";
+	addform.submit();
+}
+</script>
+<body onLoad="on_load('{OL}');">
+  <form action="?mod=masterdata_admin&cmd=save_asset_it_maintenance&{MYSID}" name="addform" method="post" onSubmit="return chkform_addform(this)">
+    <br>
+    <table width="100%"    >
+     
+      <tr align="left"> 
+        <td width="3%" align="right">1.</td>
+        <td colspan="2">{DATETIMEINPUT}</td>
+        <td width="54%" >{VDATEINPUT}</td>
+      </tr>
+      <tr align="left"> 
+        <td align="right" width="3%">2.</td>
+        <td colspan="2">{USERINPUT}</td>
+        <td  width="54%">{VUSERINPUT}</td>
+      </tr>
+      <tr align="left"> 
+        <td align="right" width="3%">3.</td>
+        <td colspan="2">{DATEMAINTENANCE}</td>
+        <td  width="54%"> 
+       <input name="datemaintenance" type="text" id="datemaintenance" value="{cdatemaintenance}" size="10" >
+       <img src="images/calendar_icon.gif"  id="datemaintenance_btn" />
+							<script type="text/javascript">
+							    Calendar.setup({
+							        inputField     :    "datemaintenance",
+							        button         :    "datemaintenance_btn"
+							    });
+							</script>      </td>
+      </tr>
+      <tr align="left"> 
+        <td align="right" width="3%">4.</td>
+        <td colspan="2">{TIMEMAINTENANCE}</td>
+        <td  width="54%"> 
+       <input name="timemaintenance" type="text" id="timemaintenance" value="{ctimemaintenance}" size="5" >
+      </td>
+      </tr>
+     <tr align="left"> 
+        <td align="right" width="3%">5.</td>
+        <td colspan="2">{LOCATION}</td>
+        <td  width="54%">{VLOCATION}</td>
+      </tr>
+      <tr align="left"> 
+        <td align="right" width="3%">6.</td>
+        <td colspan="2">{TYPE}</td>
+        <td  width="54%">{VTYPE}</td>
+      </tr>
+      <tr align="left"> 
+        <td align="right" width="3%"></td>
+        <td colspan="2"></td>
+        <td  width="54%"><div id="buttlink" style="width: 100px;"><div class="buttlink_in">{UCHECKASSET}</div></div></td>
+      </tr>
+       <tr align="left" style="display :{DISP}"> 
+        <td align="right" width="3%">7.</td>
+        <td colspan="2">{ITEM}</td>
+        <td  width="54%" >{VITEM} </td>
+      </tr>
+      <tr align="left"> 
+        <td width="3%" height="64" align="right">8.</td>
+        <td colspan="2">{TREATMENT}</td>
+        <td  width="54%">
+        <textarea name="TREATMENTNOTE" cols="60" rows="5"  id="TREATMENTNOTE">{VTREATMENT}</textarea></td>
+      </tr>
+       <tr align="left"> 
+        <td align="right" width="3%">9.</td>
+        <td colspan="2">{FINISH}</td>
+        <td  width="54%"><input name="finish" type="radio" value="true"  {yes_checkedfinish} />
+{YA}
+  <input name="finish" type="radio" value="false"  {no_checkedfinish} />
+{TIDAK}</td>
+            </table>
+   
+<div align="center"><br>
+	 <input name="kirim" type="submit" id="kirim"  value="{SUBMIT}">
+      <input name="batal" type="button" id="batal" value="{CANCEL}"  onClick="window.history.back();">
+      <br>
+    </div>
+<p>&nbsp;</p>
+ </form>
+<!-- end add_asset_it_maintenance.html -->
+</div>

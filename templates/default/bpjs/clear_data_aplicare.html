@@ -1,0 +1,85 @@
+<!-- START : clear_data_aplicare.html -->
+<div class="general-container">
+<form class="forms">
+<header style="padding-bottom:25px !important;">Clear Data Aplicare &nbsp; <input type="button" value="Generate Data From Aplicare" class="btn btn-primary" onClick="generate();" style="float:right;" /></header>
+<br>
+<table width="100%" class="typ1 strp">
+        <tr>
+                <th>kodekelas</th>
+                <th>namakelas</th>
+                <th>koderuang</th>
+                <th>namaruang</th>
+                <th>kapasitas</th>
+                <th>tersedia</th>
+                <th>lastupdate</th>
+                <th style="text-align:center;">
+                        <input type="button" class="btn" value="Clear Data From Aplicare" onClick="clear_data();" style="display:{hidetomol};" /> <br>
+                        <input type="checkbox" onCLick="chk_all(this);" style="display:{hidetomol};" />
+                </th>
+        </tr>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <tr>
+                <td>{kodekelas}</td>
+                <td>{namakelas}</td>
+                <td>{koderuang}</td>
+                <td>{namaruang}</td>
+                <td>{kapasitas}</td>
+                <td>{tersedia}</td>
+                <td>{lastupdate}</td>
+                <td align="center" style="text-align:center;">
+                        <input type="checkbox" class="chk_clear" id="{id}" data-kodekelas="{kodekelas}" data-koderuang="{koderuang}">
+                </td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+</table>
+</form>
+</div>
+
+<script type="text/javascript">
+function generate(){
+        location.replace(location.href+"&act=generate");
+}
+
+function clear_data(){
+        var chk = $(".chk_clear");
+        var arr1 = [];
+        var arr2 = [];
+
+        for (var key in chk) {
+                if (chk.hasOwnProperty(key)) {
+                        if(!isNaN(parseInt(key))){
+                                if($("#"+chk[key].id).is(":checked")){
+                                        arr1.push($("#"+chk[key].id).attr("data-kodekelas"));
+                                        arr2.push($("#"+chk[key].id).attr("data-koderuang"));
+                                }
+                        }
+                }
+        }
+        if(arr1.length > 0){
+                $.ajax({
+                        url : '?mod=verifikasi_bpjs_new&cmd=clear_data_aplicare&act=yes',
+                        data : {kodekelas:JSON.stringify(Object.assign({}, arr1)),koderuang:JSON.stringify(Object.assign({}, arr2))},
+                        type : 'POST',
+                        success : function(e){
+                                var hasil = $.evalJSON(e);
+                                if(hasil.code == '200'){
+                                        alert("Berhasil Clear data !!");
+                                }else{
+                                        var txt_message = (hasil.message).replace(/enter/g,' \n');
+                                        alert(txt_message);
+                                }
+                                location.replace('?mod=verifikasi_bpjs_new&cmd=clear_data_aplicare&act=generate');
+                        }
+                });
+        }
+}
+
+function chk_all(e){
+        if(e.checked){
+                $(".chk_clear").attr("checked","true");
+        }else{
+                $(".chk_clear").removeAttr("checked");
+        }
+}
+</script>
+<!-- END : clear_data_aplicare.html -->

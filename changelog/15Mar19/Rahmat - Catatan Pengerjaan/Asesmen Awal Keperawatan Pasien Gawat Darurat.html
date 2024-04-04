@@ -1,0 +1,2261 @@
+<script type="text/javascript">
+    if ($.fn.datepicker)
+    {
+        $('.datepicker').each(function()
+        {
+
+            var $this = $(this),
+                dataDateFormat = $this.attr('data-dateformat') || 'dd.mm.yy';
+
+            $this.datepicker({
+                dateFormat  : dataDateFormat,
+                prevText    : '<i class="fa fa-chevron-left"></i>',
+                nextText    : '<i class="fa fa-chevron-right"></i>',
+                todayBtn    : 'linked'
+            });
+
+            // clear memory reference
+            $this = null;
+        });
+    }
+
+    $( document ).ready(function()
+    {
+        NextPage(1);
+
+        showText(1, $('input[name=riwayat_alergi]'));
+        showText(2, $('input[name=masalah_keperawatan]'));
+        showText(3, $('input[id=perencanaan_asuhan_ranap]'));
+        showText(4, $('input[id=perencanaan_asuhan_odc]'));
+        showText(5, $('input[id=perencanaan_asuhan_fisio]'));
+        showText(6, $('input[id=perencanaan_asuhan_endos]'));
+        showText(7, $('input[id=perencanaan_asuhan_konsul]'));
+        showText(8, $('input[id=perencanaan_asuhan_cath_lab]'));
+        showText(9, $('input[name=nilai_keyakinan]'));
+        showText(10, $('input[name=keterbatasan_fisik]'));
+        showText(11, $('input[name=kebutuhan_komunikasi]'));
+        showText(12, $('input[name=penerjemah]'));
+        showText(13, $('input[name=hambatan_belajar]'));
+        showText(14, $('input[name=pembelajaran]'));
+        showText(15, $('input[name=rasa_nyeri]'));
+
+        $(document).off('click', '#SelectAllergy').on('click', '#SelectAllergy', function ()
+        {
+            var idx = $(this).attr('data-index');
+
+            $("#myModal").modal({
+                remote: _PATH + '/modules/patient/?cmd=apiGetTpl&filename=patient_allergy_form_select&from=document&regpid={REGPID}'
+            });
+        });
+
+        $(document).off('click', '#inputAlergi').on('click', '#inputAlergi', function ()
+        {
+            insertToPatientAlergi($('textarea[id=riwayat_alergi_ya_txt]'), true);
+        });
+    });
+
+    function NextPage (idx)
+    {
+        $('li[myid^=li_page]').attr('class', '');
+        $('[myid=li_page_' + idx + ']').attr('class', 'active');
+        $('fieldset[id^=dokumen_page]').hide();
+        $('#dokumen_page_' + idx).show();
+    }
+
+    function showText (idx, obj)
+    {
+        if (idx == 1)
+        {
+            if (obj.value == 't')
+            {
+                $('#riwayat_alergi_ya_txt').show();
+                $('#SelectAllergy').show();
+            }
+            else
+            {
+                $('#riwayat_alergi_ya_txt').hide();
+                $('#SelectAllergy').hide();
+            }
+        }
+
+        if (idx == 2)
+        {
+            if (obj.checked == true)
+                $('#masalah_keperawatan_lain_txt').show();
+            else
+                $('#masalah_keperawatan_lain_txt').hide();
+        }
+
+        if (idx == 3)
+        {
+            if (obj.checked == true)
+            {
+                $('label[id^=perencanaan_asuhan_ranap_opsi]').removeClass('hidden');
+                $('label[id^=perencanaan_asuhan_ranap_opsi]').addClass('radio');
+            }
+            else
+            {
+                $('label[id^=perencanaan_asuhan_ranap_opsi]').removeClass('radio');
+                $('label[id^=perencanaan_asuhan_ranap_opsi]').addClass('hidden');
+            }
+        }
+
+        if (idx == 4)
+        {
+            if (obj.checked == true)
+                $('#perencanaan_asuhan_odc_txt').show();
+            else
+                $('#perencanaan_asuhan_odc_txt').hide();
+        }
+
+        if (idx == 5)
+        {
+            if (obj.checked == true)
+                $('#perencanaan_asuhan_fisio_txt').show();
+            else
+                $('#perencanaan_asuhan_fisio_txt').hide();
+        }
+
+        if (idx == 6)
+        {
+            if (obj.checked == true)
+                $('#perencanaan_asuhan_endos_txt').show();
+            else
+                $('#perencanaan_asuhan_endos_txt').hide();
+        }
+
+        if (idx == 7)
+        {
+            if (obj.checked == true)
+                $('#perencanaan_asuhan_konsul_txt').show();
+            else
+                $('#perencanaan_asuhan_konsul_txt').hide();
+        }
+
+        if (idx == 8)
+        {
+            if (obj.checked == true)
+                $('#perencanaan_asuhan_cath_lab_txt').show();
+            else
+                $('#perencanaan_asuhan_cath_lab_txt').hide();
+        }
+
+        if (idx == 9)
+        {
+            if (obj.value == 'lain_lain')
+                $('#nilai_keyakinan_lain_txt').show();
+            else
+                $('#nilai_keyakinan_lain_txt').hide();
+        }
+
+        if (idx == 10)
+        {
+            if (obj.value == 't')
+                $('#keterbatasan_fisik_ya_txt').show();
+            else
+                $('#keterbatasan_fisik_ya_txt').hide();
+        }
+
+        if (idx == 11)
+        {
+            $('label[id^=bahasa_indo]').removeClass('radio');
+            $('label[id^=bahasa_indo]').addClass('hidden');
+
+            if (obj.value == 'indo')
+            {
+                $('label[id^=bahasa_indo]').removeClass('hidden');
+                $('label[id^=bahasa_indo]').addClass('radio');
+            }
+
+            $('label[id^=bahasa_inggris]').removeClass('radio');
+            $('label[id^=bahasa_inggris]').addClass('hidden');
+
+            if (obj.value == 'inggris')
+            {
+                $('label[id^=bahasa_inggris]').removeClass('hidden');
+                $('label[id^=bahasa_inggris]').addClass('radio');
+            }
+
+            $('label[id^=bahasa_isyarat]').removeClass('radio');
+            $('label[id^=bahasa_isyarat]').addClass('hidden');
+
+            if (obj.value == 'isyarat')
+            {
+                $('label[id^=bahasa_isyarat]').removeClass('hidden');
+                $('label[id^=bahasa_isyarat]').addClass('radio');
+            }
+
+            $('#daerah_txt').hide();
+
+            if (obj.value == 'daerah')
+                $('#daerah_txt').show();
+
+            $('#lain_lain_txt').hide();
+
+            if (obj.value == 'lain_lain')
+                $('#lain_lain_txt').show();
+        }
+
+        if (idx == 12)
+        {
+            if (obj.value == 't')
+                $('#penerjemah_txt').show();
+            else
+                $('#penerjemah_txt').hide();
+        }
+
+        if (idx == 13)
+        {
+            if (obj.checked == true)
+                $('#hambatan_belajar_txt').show();
+            else
+                $('#hambatan_belajar_txt').hide();
+        }
+
+        if (idx == 14)
+        {
+            if (obj.checked == true)
+                $('#pembelajaran_lain_txt').show();
+            else
+                $('#pembelajaran_lain_txt').hide();
+        }
+
+        if (idx == 15)
+        {
+            if (obj.value == 't')
+            {
+                $('section[id^=sec_rasa_nyeri]').removeClass('hidden');
+                $('section[id^=sec_rasa_nyeri]').addClass('');
+            }
+            else
+            {
+                $('section[id^=sec_rasa_nyeri]').removeClass('');
+                $('section[id^=sec_rasa_nyeri]').addClass('hidden');
+            }
+        }
+    }
+
+    $(document).off('click', '#SelectTTV').on('click', '#SelectTTV', function ()
+    {
+        $("#myModal").modal({
+            remote: _PATH + '/modules/patient/?cmd=apiGetTpl&filename=patient_vital_sign_form&from=new_dokumen&regpid={REGPID}'
+        });
+    });
+
+    $(document).off('click', '#inputTtv').on('click', '#inputTtv', function ()
+    {
+        insertToPatientVitalSigns($('input[id=tekanan_darah]'), true);
+    });
+
+    function setTTV (bp, pr, rr, temperature, bmi, weight, height)
+    {
+        $('input[id=tekanan_darah]').val(bp);
+        $('input[id=suhu]').val(temperature);
+        $('input[id=nadi]').val(pr);
+        $('input[id=pernafasan]').val(rr);
+        $('input[id=berat_badan]').val(weight);
+        $('input[id=tinggi_badan]').val(height);
+    }
+
+    function HitungSkor (idx)
+    {
+        var total_skor = 0;
+
+        if (idx == 1)
+        {
+            $('input[name^=riwayat_jatuh_opsi]').each(function ()
+            {
+                var skor = isNaN(parseInt($(this).val())) ? 0 : parseFloat($(this).val());
+
+                if ($(this).is(':checked'))
+                    total_skor = parseInt(total_skor) + parseInt(skor);
+            });
+
+            $('#riwayat_jatuh_skor').html('<b>' + total_skor + '</b>');
+        }
+
+        if (idx == 2)
+        {
+            $('input[name^=skrining_risiko_opsi]').each(function ()
+            {
+                var skor = isNaN(parseInt($(this).val())) ? 0 : parseFloat($(this).val());
+
+                if ($(this).is(':checked'))
+                    total_skor = parseInt(total_skor) + parseInt(skor);
+            });
+
+            $('#skrining_risiko_skor').html('<b>' + total_skor + '</b>');
+        }
+
+        if (idx == 3)
+        {
+            $('input[mygcs=yes]').each(function ()
+            {
+                var skor = isNaN(parseInt($(this).val())) ? 0 : parseFloat($(this).val());
+
+                total_skor = parseInt(total_skor) + parseInt(skor);
+            });
+
+            $('#ts_GCS').val(total_skor);
+        }
+    }
+
+    function AddValue(val)
+    {
+        $('#skor_nyeri_txt').val(val);
+    }
+
+    function insertAllergytoDoc (allergy)
+    {
+        var allergy_old = $.trim($('textarea[id=riwayat_alergi_ya_txt]').val()),
+            lineEnter = '';
+
+        if (allergy_old != '') lineEnter = "\n";
+
+        if (!allergy_old.includes(allergy))
+            $('textarea[id=riwayat_alergi_ya_txt]').val(allergy_old + lineEnter + allergy);
+        else
+        {
+            $.bigBox({
+                title : "Alergi",
+                content : "Sudah ada Alergi yang sama di list",
+                color : "#E43C3A",
+                icon : "fa fa-warning shake animated",
+                timeout : 3000
+            });
+
+            return false;
+        }
+    }
+</script>
+
+<style type="text/css">
+    fieldset { border-top: none !important; }
+    table tr td { border-top: none !important; }
+</style>
+
+<div class="row padding-10">
+    <div class="jarviswidget jarviswidget-color-blueDark" id="wid-id-0" data-widget-editbutton="false">
+        <header>
+            <h2>ASSESMEN AWAL KEPERAWATAN GAWAT DARURAT</h2>
+        </header>
+
+        <div class="widget-body">
+            <div class="text-right">
+                <ul class="pagination">
+                    <li>
+                        <a href="javascript:void(0);">Page</a>
+                    </li>
+                    <li class="active" myid="li_page_1">
+                        <a href="javascript:NextPage(1);">1</a>
+                    </li>
+                    <li myid="li_page_2" class="">
+                        <a href="javascript:NextPage(2);">2</a>
+                    </li>
+                    <li myid="li_page_3" class="">
+                        <a href="javascript:NextPage(3);">3</a>
+                    </li>
+                </ul>
+            </div>
+
+            <form class="smart-form">
+                <fieldset id="dokumen_page_1" style="">
+                    <section class="col col-2">
+                        <label class="label">Tanggal</label>
+                        <label class="input">
+                            <i class="icon-append fa fa-calendar"></i>
+                            <input name="tanggal" id="tanggal" myid="check_cara" class="datepicker input-sm" data-dateformat="dd-mm-yy" readonly="" type="text">
+                        </label>
+                    </section>
+
+                    <section class="col col-2">
+                        <label class="label">Pukul</label>
+                        <label class="input">
+                            <i class="icon-append fa fa-clock-o"></i>
+                            <input name="pukul" id="pukul" myid="check_cara" mtype="pukul" readonly="" type="text">
+                        </label>
+                    </section>
+
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th class="text-center">PENGKAJIAN</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    <div class="inline-group">
+                                        <label class="radio">
+                                            <input myid="check_cara" type="radio" name="anamnesa" value="Auto Anamnesa">
+                                            <i></i>Auto Anamnesa
+                                        </label>
+
+                                        <label class="radio">
+                                            <input myid="check_cara" type="radio" name="anamnesa" value="Allo Anamnesa">
+                                            <i></i>Allo Anamnesa
+                                        </label>
+                                    </div>
+                                </td>
+                            </tr>
+                                <tr>
+                                    <td>
+                                        <label class="label">Catatan Pasien Ketika Pertama Datang</label>
+                                        <label class="textarea">
+                                            <textarea type="textarea" myid="check_cara" name="catatan_pasien_pertama_datang" id="catatan_pasien_pertama_datang" rows="3" class="custom-scroll" placeholder="Pasien datang dengan kondisi ..."></textarea>
+                                        </label>
+                                    </td>
+                                </tr>
+                            <tr>
+                                <td>
+                                    <label class="label">Hubungan Dengan Pasien</label>
+                                    <div class="inline-group">
+                                        <label class="radio">
+                                            <input myid="check_cara" type="radio" name="hubungan" value="SuamiIstri">
+                                            <i></i>Suami / istri
+                                        </label>
+
+                                        <label class="radio">
+                                            <input myid="check_cara" type="radio" name="hubungan" value="Anak">
+                                            <i></i>Anak
+                                        </label>
+
+                                        <label class="radio">
+                                            <input myid="check_cara" type="radio" name="hubungan" value="Saudara_Kandung">
+                                            <i></i>Saudara Kandung
+                                        </label>
+
+                                        <label class="radio">
+                                            <input myid="check_cara" type="radio" name="hubungan" value="Orang_Tua">
+                                            <i></i>Orang Tua
+                                        </label>
+
+                                        <label class="radio">
+                                            <input myid="check_cara" type="radio" name="hubungan" value="Wali">
+                                            <i></i>Wali
+                                        </label>
+
+                                        <label class="radio">
+                                            <input myid="check_cara" type="radio" name="hubungan" value="Lain_Lain">
+                                            <i></i>Lain - Lain
+                                        </label>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <label class="label">Tingkat Kesadaran</label>
+                                    E : <input name="ts_E" mygcs="yes" myid="check_cara" size="5" type="text" onchange="HitungSkor(3);">&nbsp;&nbsp;
+                                    M : <input name="ts_M" mygcs="yes" myid="check_cara" size="5" type="text" onchange="HitungSkor(3);">&nbsp;&nbsp;
+                                    V : <input name="ts_V" mygcs="yes" myid="check_cara" size="5" type="text" onchange="HitungSkor(3);">&nbsp;&nbsp;
+                                    GCS : <input name="ts_GCS" id="ts_GCS" myid="check_cara" size="5" type="text" readonly="">
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <label class="label">
+                                        Riwayat Alergi
+
+                                        <a id="SelectAllergy" class="btn btn-default btn-sm">
+                                            <i class="fa fa-edit"></i>
+                                            Pilih Alergi
+                                        </a>
+                                    </label>
+                                    <div class="row">
+                                        <div class="col col-4">
+                                            <div class="inline-group">
+                                                <label class="radio">
+                                                    <input myid="check_cara" name="riwayat_alergi" value="f" onchange="showText(1, this);" type="radio">
+                                                    <i></i>Tidak
+                                                </label>
+
+                                                <label class="radio">
+                                                    <input myid="check_cara" name="riwayat_alergi" value="t" onchange="showText(1, this);" type="radio">
+                                                    <i></i>Ya, Reaksi Alergi
+                                                </label>
+                                            </div>
+                                        </div>
+
+                                        <div class="col col-8">
+                                            <label class="textarea">
+                                                <textarea type="textarea" myid="check_cara" name="riwayat_alergi_ya_txt" id="riwayat_alergi_ya_txt" rows="3" class="custom-scroll"></textarea>
+                                            </label>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <label class="label">Risiko Jatuh</label>
+                                    <div class="inline-group">
+                                        <label class="radio">
+                                            <input myid="check_cara" type="radio" name="risiko_jatuh" value="tidak_ada_risiko">
+                                            <i></i>Tidak Ada Risiko
+                                        </label>
+
+                                        <label class="radio">
+                                            <input myid="check_cara" type="radio" name="risiko_jatuh" value="rendah">
+                                            <i></i>Rendah
+                                        </label>
+
+                                        <label class="radio">
+                                            <input myid="check_cara" type="radio" name="risiko_jatuh" value="tinggi">
+                                            <i></i>Tinggi
+                                        </label>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th class="text-center" colspan="2">
+                                    TANDA - TANDA VITAL
+
+                                    <a id="SelectTTV" class="btn btn-default btn-sm">
+                                        <i class="fa fa-edit"></i>
+                                        Pilih TTV
+                                    </a>
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    <div class="row">
+                                        <div class="col col-5">Tensi / Blood Presure ( BP )</div>
+
+                                        <div class="col col-3">
+                                            <label class="input">
+                                                <input name="tekanan_darah" id="tekanan_darah" myid="check_cara" type="text">
+                                            </label>
+                                        </div>
+
+                                        <i></i>mmHg
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="row">
+                                        <div class="col col-5">Suhu / Temperature ( T )</div>
+
+                                        <div class="col col-3">
+                                            <label class="input">
+                                                <input name="suhu" id="suhu" myid="check_cara" type="text">
+                                            </label>
+                                        </div>
+
+                                        <i></i>°C
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <div class="row">
+                                        <div class="col col-5">Nadi / Heart Rate ( HR )</div>
+
+                                        <div class="col col-3">
+                                            <label class="input">
+                                                <input name="nadi" id="nadi" myid="check_cara" type="text">
+                                            </label>
+                                        </div>
+
+                                        <i></i>X / menit
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="row">
+                                        <div class="col col-5">SPO2 / O2 Saturation</div>
+
+                                        <div class="col col-3">
+                                            <label class="input">
+                                                <input name="spo2" id="spo2" myid="check_cara" type="text">
+                                            </label>
+                                        </div>
+
+                                        <i></i>%
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <div class="row">
+                                        <div class="col col-5">Respirasi / Respiration Rate ( RR )</div>
+
+                                        <div class="col col-3">
+                                            <label class="input">
+                                                <input name="pernafasan" id="pernafasan" myid="check_cara" type="text">
+                                            </label>
+                                        </div>
+
+                                        <i></i>X / menit
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="row">
+                                        <div class="col col-5">Berat Badan</div>
+
+                                        <div class="col col-3">
+                                            <label class="input">
+                                                <input name="berat_badan" id="berat_badan" myid="check_cara" type="text">
+                                            </label>
+                                        </div>
+
+                                        <i></i>kg
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <div class="row">
+                                        <div class="col col-5">Tinggi Badan</div>
+
+                                        <div class="col col-3">
+                                            <label class="input">
+                                                <input name="tinggi_badan" id="tinggi_badan" myid="check_cara" type="text">
+                                            </label>
+                                        </div>
+
+                                        <i></i>cm
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th class="text-center">PENGKAJIAN RISIKO JATUH UNTUK PASIEN MOBILISASI JALAN DENGAN GET UP AND GO TEST</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    <table class="table table-hover">
+                                        <tbody><tr>
+                                            <td>KOMPONEN PENILAIAN</td>
+                                            <td>YA</td>
+                                            <td>TIDAK</td>
+                                        </tr>
+                                        <tr>
+                                            <td>a. Perhatikan cara berjalan pasien saat akan duduk di kursi. Pasien tampak tidak seimbang, limbung, sempoyongan</td>
+                                            <td>
+                                                <label class="radio">
+                                                    <input myid="check_cara" type="radio" name="komponen_penilaian_a" value="t">
+                                                    <i></i>
+                                                </label>
+                                            </td>
+                                            <td>
+                                                <label class="radio">
+                                                    <input myid="check_cara" type="radio" name="komponen_penilaian_a" value="f">
+                                                    <i></i>
+                                                </label>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>b. Pasien memegang pinggiran kursi, meja atau benda lain sebagai penopang saat akan duduk</td>
+                                            <td>
+                                                <label class="radio">
+                                                    <input myid="check_cara" type="radio" name="komponen_penilaian_b" value="t">
+                                                    <i></i>
+                                                </label>
+                                            </td>
+                                            <td>
+                                                <label class="radio">
+                                                    <input myid="check_cara" type="radio" name="komponen_penilaian_b" value="f">
+                                                    <i></i>
+                                                </label>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td colspan="4">
+                                                Catatan :<br>
+                                                <p>
+                                                    &nbsp;&nbsp;&nbsp;&nbsp;Perhatikan cara berjalan pasien saat akan duduk di kursi. Pasien tampak tidak seimbang,limbung, sempoyongan<br>
+                                                    &nbsp;&nbsp;&nbsp;&nbsp;Resiko rendah (ditemukan hanya poin a atau b). Pasien diberikan edukasi dan brosur pencegah resiko jatuh<br>
+                                                    &nbsp;&nbsp;&nbsp;&nbsp;Resiko tinggi (ditemukan poin a dan b). Pasien dipasangi tanda resiko jatuh gelang kuning, diberi edukasi kemudian kolaborasi dengan DPJP dan kularga
+                                                </p>
+                                            </td>
+                                        </tr>
+                                    </tbody></table>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th class="text-center" colspan="6">PENGKAJIAN RISIKO JATUH UNTUK PASIEN YANG TIDAK BISA MOBILISASI MENGGUNAKAN MORSE</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Riwayat Jatuh Dalam 3 Bulan Terakhir</td>
+                                <td class="text-center">
+                                    <label class="radio">
+                                        <input myid="check_cara" type="radio" name="riwayat_jatuh_opsi_1" value="25" onchange="HitungSkor(1);">
+                                        <i></i>Ya : 25
+                                    </label>
+                                </td>
+                                <td class="text-center">
+                                    <label class="radio">
+                                        <input myid="check_cara" type="radio" name="riwayat_jatuh_opsi_1" value="0" onchange="HitungSkor(1);">
+                                        <i></i>Tidak : 0
+                                    </label>
+                                </td>
+                                <td>Status Mental</td>
+                                <td class="text-center">
+                                    <label class="radio">
+                                        <input myid="check_cara" type="radio" name="riwayat_jatuh_opsi_2" value="0" onchange="HitungSkor(1);">
+                                        <i></i>Sadar : 0
+                                    </label>
+                                </td>
+                                <td class="text-center">
+                                    <label class="radio">
+                                        <input myid="check_cara" type="radio" name="riwayat_jatuh_opsi_2" value="15" onchange="HitungSkor(1);">
+                                        <i></i>Tidak Sadar : 15
+                                    </label>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Menggunakan Alat Bantu Untuk Mobilisasi</td>
+                                <td class="text-center">
+                                    <label class="radio">
+                                        <input myid="check_cara" type="radio" name="riwayat_jatuh_opsi_3" value="30" onchange="HitungSkor(1);">
+                                        <i></i>Ya : 30
+                                    </label>
+                                </td>
+                                <td class="text-center">
+                                    <label class="radio">
+                                        <input myid="check_cara" type="radio" name="riwayat_jatuh_opsi_3" value="0" onchange="HitungSkor(1);">
+                                        <i></i>Tidak : 0
+                                    </label>
+                                </td>
+                                <td>Penggunaan Medika Mentosa</td>
+                                <td class="text-center">
+                                    <label class="radio">
+                                        <input myid="check_cara" type="radio" name="riwayat_jatuh_opsi_4" value="6" onchange="HitungSkor(1);">
+                                        <i></i>Ya : 6&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                                    </label>
+                                </td>
+                                <td class="text-center">
+                                    <label class="radio">
+                                        <input myid="check_cara" type="radio" name="riwayat_jatuh_opsi_4" value="0" onchange="HitungSkor(1);">
+                                        <i></i>Tidak : 0
+                                    </label>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Alat Kesehatan Yang Digunakan / Terpasang</td>
+                                <td class="text-center">
+                                    <label class="radio">
+                                        <input myid="check_cara" type="radio" name="riwayat_jatuh_opsi_5" value="20" onchange="HitungSkor(1);">
+                                        <i></i>Ya : 20
+                                    </label>
+                                </td>
+                                <td class="text-center">
+                                    <label class="radio">
+                                        <input myid="check_cara" type="radio" name="riwayat_jatuh_opsi_5" value="0" onchange="HitungSkor(1);">
+                                        <i></i>Tidak : 0
+                                    </label>
+                                </td>
+                                <td>Hasil Laboratorium Tidak Normal</td>
+                                <td class="text-center">
+                                    <label class="radio">
+                                        <input myid="check_cara" type="radio" name="riwayat_jatuh_opsi_6" value="9" onchange="HitungSkor(1);">
+                                        <i></i>Ya : 9&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                                    </label>
+                                </td>
+                                <td class="text-center">
+                                    <label class="radio">
+                                        <input myid="check_cara" type="radio" name="riwayat_jatuh_opsi_6" value="0" onchange="HitungSkor(1);">
+                                        <i></i>Tidak : 0
+                                    </label>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Mobilisasi / pergerakan</td>
+                                <td class="text-center">
+                                    <label class="radio">
+                                        <input myid="check_cara" type="radio" name="riwayat_jatuh_opsi_7" value="10" onchange="HitungSkor(1);">
+                                        <i></i>Ya : 10
+                                    </label>
+                                </td>
+                                <td class="text-center">
+                                    <label class="radio">
+                                        <input myid="check_cara" type="radio" name="riwayat_jatuh_opsi_7" value="0" onchange="HitungSkor(1);">
+                                        <i></i>Tidak : 0
+                                    </label>
+                                </td>
+                                <td>Total Skor</td>
+                                <td colspan="2" class="text-center"><label id="riwayat_jatuh_skor"></label></td>
+                            </tr>
+                            <tr>
+                                <td colspan="3"></td>
+                                <td colspan="3">
+                                    <p>
+                                        Keterangan : *&gt; 45 Risiko Tinggi, *&gt; 25 - 44 Risiko Sedang, *&gt; 0 - 24 Risiko Rendah
+                                    </p>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <div class="col col-6">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th class="text-center" "="">ASSESMENT NYERI</th>
+                                </tr>
+                            </thead>
+                        </table>
+
+                        <section>
+                            <label class="label">Adakah Rasa Nyeri</label>
+                            <div class="inline-group">
+                                <label class="radio">
+                                    <input myid="check_cara" type="radio" name="rasa_nyeri" value="t" onchange="showText(15, this);">
+                                    <i></i>Ya
+                                </label>
+
+                                <label class="radio">
+                                    <input myid="check_cara" type="radio" name="rasa_nyeri" value="f" onchange="showText(15, this);">
+                                    <i></i>Tidak
+                                </label>
+                            </div>
+                        </section>
+
+                        <section id="sec_rasa_nyeri_1" class="hidden">
+                            <label class="label">Apa Penyebab Timbulnya Nyeri</label>
+                            <div class="row">
+                                <div class="col col-4">
+                                    <label class="radio">
+                                        <input myid="check_cara" type="radio" name="penyebab_timbul_paksa" value="ruda_paksa">
+                                        <i></i>Terkena Ruda Paksa
+                                    </label>
+
+                                    <label class="radio">
+                                        <input myid="check_cara" type="radio" name="penyebab_timbul_paksa" value="lain_lain">
+                                        <i></i>Lain - Lain
+                                    </label>
+                                </div>
+
+                                <div class="col col-4">
+                                    <label class="radio">
+                                        <input myid="check_cara" type="radio" name="penyebab_timbul_paksa" value="benturan">
+                                        <i></i>Benturan
+                                    </label>
+                                </div>
+
+                                <div class="col col-4">
+                                    <label class="radio">
+                                        <input myid="check_cara" type="radio" name="penyebab_timbul_paksa" value="penyayatan">
+                                        <i></i>Penyayatan
+                                    </label>
+                                </div>
+                            </div>
+                        </section>
+
+                        <section id="sec_rasa_nyeri_2" class="hidden">
+                            <label class="label">Bagaimana Rasanya</label>
+                            <div class="row">
+                                <div class="col col-4">
+                                    <label class="radio">
+                                        <input myid="check_cara" type="radio" name="bagaimana_rasa" value="tertusuk">
+                                        <i></i>Tertusuk
+                                    </label>
+
+                                    <label class="radio">
+                                        <input myid="check_cara" type="radio" name="bagaimana_rasa" value="tertimpa_benda_berat">
+                                        <i></i>Tertimpa Benda Berat
+                                    </label>
+                                </div>
+
+                                <div class="col col-4">
+                                    <label class="radio">
+                                        <input myid="check_cara" type="radio" name="bagaimana_rasa" value="tertekan">
+                                        <i></i>Tertekan
+                                    </label>
+
+                                    <label class="radio">
+                                        <input myid="check_cara" type="radio" name="bagaimana_rasa" value="lain_lain">
+                                        <i></i>Lain - Lain
+                                    </label>
+                                </div>
+
+                                <div class="col col-4">
+                                    <label class="radio">
+                                        <input myid="check_cara" type="radio" name="bagaimana_rasa" value="diiris">
+                                        <i></i>Diiris - Iris
+                                    </label>
+                                </div>
+                            </div>
+                        </section>
+
+                        <section id="sec_rasa_nyeri_3" class="hidden">
+                            <label class="label">Seberapa Sering Terjadinya Nyeri</label>
+                            <div class="row">
+                                <div class="col col-4">
+                                    <label class="radio">
+                                        <input myid="check_cara" type="radio" name="terjadi_nyeri" value="sangat_sering">
+                                        <i></i>Sangat Sering
+                                    </label>
+
+                                    <label class="radio">
+                                        <input myid="check_cara" type="radio" name="terjadi_nyeri" value="jarang">
+                                        <i></i>Jarang
+                                    </label>
+                                </div>
+
+                                <div class="col col-4">
+                                    <label class="radio">
+                                        <input myid="check_cara" type="radio" name="terjadi_nyeri" value="sering">
+                                        <i></i>Sering
+                                    </label>
+
+                                    <label class="radio">
+                                        <input myid="check_cara" type="radio" name="terjadi_nyeri" value="lain_lain">
+                                        <i></i>Lain - Lain
+                                    </label>
+                                </div>
+
+                                <div class="col col-4">
+                                    <label class="radio">
+                                        <input myid="check_cara" type="radio" name="terjadi_nyeri" value="hilang_timbul">
+                                        <i></i>Hilang Timbul
+                                    </label>
+                                </div>
+                            </div>
+                        </section>
+
+                        <section id="sec_rasa_nyeri_4" class="hidden">
+                            <label class="label">Lokasi Dimana Keluhan Nyeri Dirasakan / Ditemukan</label>
+                            <label class="textarea">
+                                <textarea type="textarea" myid="check_cara" name="lokasi_keluhan_nyeri" id="lokasi_keluhan_nyeri" rows="3" class="custom-scroll"></textarea>
+                            </label>
+                        </section>
+
+                        <section id="sec_rasa_nyeri_5" class="hidden">
+                            <label class="label">Apakah Menyebar Ke Daerah Lain / Area Penyebarannya</label>
+                            <div class="inline-group">
+                                <label class="radio">
+                                    <input myid="check_cara" type="radio" name="menyebar" value="t">
+                                    <i></i>Ya
+                                </label>
+
+                                <label class="radio">
+                                    <input myid="check_cara" type="radio" name="menyebar" value="f">
+                                    <i></i>Tidak
+                                </label>
+                            </div>
+                        </section>
+
+                        <section>
+                            <label class="label">
+                                <p>
+                                    Seberapa Berat Nyerinya ( Gunakan Skala Nyeri Sesuai Usia :<br>
+                                    Numerik / Wong Baker / FLACC )<br>
+                                    Kapan Keluhan Nyeri Mulai Dirasakan / Ditemukan
+                                </p>
+                            </label>
+                            <label class="textarea">
+                                <textarea type="textarea" myid="check_cara" name="kapan_keluhan_nyeri" id="kapan_keluhan_nyeri" rows="3" class="custom-scroll"></textarea>
+                            </label>
+                        </section>
+                    </div>
+
+                    <div class="col col-6">
+                        <section>
+                            <div class="row">
+                                <div class="col col-2">
+                                    Skor Nyeri
+                                </div>
+
+                                <div class="col col-2">
+                                    <label class="input">
+                                        <input name="skor_nyeri_txt" id="skor_nyeri_txt" myid="check_cara" type="text" readonly="" style="text-align: center;">
+                                    </label>
+                                </div>
+                            </div>
+
+                            <label class="input">
+                                <img myid="check_cara" id="img_skor_nyeri" name="img_skor_nyeri" src="images/askep/wongbaker.png" style="width: 100%;">
+                            </label>
+
+                            <div class="row" style="margin-left: 10px;">
+                                <div class="col col-1">
+                                    <a href="javascript:void(0);" onclick="AddValue('0')" class="btn btn-primary btn-circle"><i></i>0</a>
+                                </div>
+
+                                <div class="col col-1">
+                                    <a href="javascript:void(0);" onclick="AddValue('1')" class="btn btn-primary btn-circle"><i></i>1</a>
+                                </div>
+
+                                <div class="col col-1">
+                                    <a href="javascript:void(0);" onclick="AddValue('2')" class="btn btn-primary btn-circle"><i></i>2</a>
+                                </div>
+
+                                <div class="col col-1">
+                                    <a href="javascript:void(0);" onclick="AddValue('3')" class="btn btn-primary btn-circle"><i></i>3</a>
+                                </div>
+
+                                <div class="col col-1">
+                                    <a href="javascript:void(0);" onclick="AddValue('4')" class="btn btn-primary btn-circle"><i></i>4</a>
+                                </div>
+
+                                <div class="col col-1">
+                                    <a href="javascript:void(0);" onclick="AddValue('5')" class="btn btn-primary btn-circle"><i></i>5</a>
+                                </div>
+
+                                <div class="col col-1">
+                                    <a href="javascript:void(0);" onclick="AddValue('6')" class="btn btn-primary btn-circle"><i></i>6</a>
+                                </div>
+
+                                <div class="col col-1">
+                                    <a href="javascript:void(0);" onclick="AddValue('7')" class="btn btn-primary btn-circle"><i></i>7</a>
+                                </div>
+
+                                <div class="col col-1">
+                                    <a href="javascript:void(0);" onclick="AddValue('8')" class="btn btn-primary btn-circle"><i></i>8</a>
+                                </div>
+
+                                <div class="col col-1">
+                                    <a href="javascript:void(0);" onclick="AddValue('9')" class="btn btn-primary btn-circle"><i></i>9</a>
+                                </div>
+
+                                <div class="col col-1">
+                                    <a href="javascript:void(0);" onclick="AddValue('10')" class="btn btn-primary btn-circle"><i></i>10</a>
+                                </div>
+                            </div>
+                        </section>
+
+                        <section>
+                            <label class="label">Lokasi Nyeri ( Beri Tanda Silang ( X ) Pada Gambar )</label>
+                            <label class="input">
+                                <img myid="check_cara" myimage="yes" id="img_lokasi_nyeri" name="img_lokasi_nyeri" src="images/askep/lokasi_nyeri.jpg" style="display: none;">
+                                <input type="hidden" id="data_img_lokasi_nyeri" name="data_img_lokasi_nyeri" myid="check_cara">
+                                <div id="div_img_lokasi_nyeri"></div>
+                            </label>
+                        </section>
+                    </div>
+                </fieldset>
+
+                <fieldset id="dokumen_page_2" style="display: none;">
+                    <section>
+                        <table class="table table-bordered">
+                            <thead>
+                                <tr>
+                                    <th class="text-center" colspan="3">SKRINING RISIKO MALNUTRISI DEWASA</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td class="text-center" width="3%"><b>NO</b></td>
+                                    <td class="text-center" width="81%"><b>PERTANYAAN</b></td>
+                                    <td class="text-center" width="16%"><b>SKOR</b></td>
+                                </tr>
+                                <tr>
+                                    <td>1.</td>
+                                    <td>Apakah pasien mengalami penurunan berat badan yang tidak diinginkan dalam 6 bulan terakhir ?</td>
+                                    <td>&nbsp;</td>
+                                </tr>
+                                <tr>
+                                    <td>&nbsp;</td>
+                                    <td>
+                                        <label class="radio">
+                                            <input myid="check_cara" type="radio" name="skrining_risiko_opsi_1" value="0" onchange="HitungSkor(2);">
+                                            <i></i>Tidak
+                                        </label>
+                                    </td>
+                                    <td class="text-center">0</td>
+                                </tr>
+                                <tr>
+                                    <td>&nbsp;</td>
+                                    <td>
+                                        <label class="radio">
+                                            <input myid="check_cara" type="radio" name="skrining_risiko_opsi_1" value="2" onchange="HitungSkor(2);">
+                                            <i></i>Tidak Yakin / Tidak Tahu
+                                        </label>
+                                    </td>
+                                    <td class="text-center">2</td>
+                                </tr>
+                                <tr>
+                                    <td>2.</td>
+                                    <td>Jika ya, berapa penurunan berat badan tersebut :</td>
+                                    <td>&nbsp;</td>
+                                </tr>
+                                <tr>
+                                    <td>&nbsp;</td>
+                                    <td>
+                                        <label class="radio">
+                                            <input myid="check_cara" type="radio" name="skrining_risiko_opsi_2" value="1" onchange="HitungSkor(2);">
+                                            <i></i>1 - 5 kg
+                                        </label>
+                                    </td>
+                                    <td class="text-center">1</td>
+                                </tr>
+                                <tr>
+                                    <td>&nbsp;</td>
+                                    <td>
+                                        <label class="radio">
+                                            <input myid="check_cara" type="radio" name="skrining_risiko_opsi_2" value="2" onchange="HitungSkor(2);">
+                                            <i></i>6 - 10 kg
+                                        </label>
+                                    </td>
+                                    <td class="text-center">2</td>
+                                </tr>
+                                <tr>
+                                    <td>&nbsp;</td>
+                                    <td>
+                                        <label class="radio">
+                                            <input myid="check_cara" type="radio" name="skrining_risiko_opsi_2" value="3" onchange="HitungSkor(2);">
+                                            <i></i>11 - 15 kg
+                                        </label>
+                                    </td>
+                                    <td class="text-center">3</td>
+                                </tr>
+                                <tr>
+                                    <td>&nbsp;</td>
+                                    <td>
+                                        <label class="radio">
+                                            <input myid="check_cara" type="radio" name="skrining_risiko_opsi_2" value="4" onchange="HitungSkor(2);">
+                                            <i></i>&gt; 15 kg
+                                        </label>
+                                    </td>
+                                    <td class="text-center">4</td>
+                                </tr>
+                                <tr>
+                                    <td>&nbsp;</td>
+                                    <td>
+                                        <label class="radio">
+                                            <input myid="check_cara" type="radio" name="skrining_risiko_opsi_2" value="2" onchange="HitungSkor(2);">
+                                            <i></i>Tidak Yakin
+                                        </label>
+                                    </td>
+                                    <td class="text-center">2</td>
+                                </tr>
+                                <tr>
+                                    <td>3.</td>
+                                    <td>Apakah Asupan Makanan Berkurang Karena Tidak Nafsu Makan ?</td>
+                                    <td>&nbsp;</td>
+                                </tr>
+                                <tr>
+                                    <td>&nbsp;</td>
+                                    <td>
+                                        <label class="radio">
+                                            <input myid="check_cara" type="radio" name="skrining_risiko_opsi_3" value="0" onchange="HitungSkor(2);">
+                                            <i></i>Tidak
+                                        </label>
+                                    </td>
+                                    <td class="text-center">0</td>
+                                </tr>
+                                <tr>
+                                    <td>&nbsp;</td>
+                                    <td>
+                                        <label class="radio">
+                                            <input myid="check_cara" type="radio" name="skrining_risiko_opsi_3" value="1" onchange="HitungSkor(2);">
+                                            <i></i>Ya
+                                        </label>
+                                    </td>
+                                    <td class="text-center">1</td>
+                                </tr>
+                                <tr>
+                                    <td colspan="2" class="text-center"><b>Total Skor</b></td>
+                                    <td class="text-center"><label id="skrining_risiko_skor"></label></td>
+                                </tr>
+                                <tr>
+                                    <td colspan="3">
+                                        <p>
+                                            Skor = 0 - 1 Pasien Tidak Berisiko<br>
+                                            Skor = ≥ 2 Pasien Berisiko
+                                        </p>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </section>
+
+                    <div class="col col-6">
+                        <section>
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th class="text-center" colspan="3">MOBILITAS DAN AKTIFITAS</th>
+                                    </tr>
+                                </thead>
+                                <tbody><tr>
+                                    <td class="text-center"><b>Perlu Bantuan</b></td>
+                                    <td class="text-center" width="35%"><b>Riwayat sebelum perawatan</b></td>
+                                    <td class="text-center" width="35%"><b>Saat ini</b></td>
+                                </tr>
+                                <tr>
+                                    <td>a. Saat makan</td>
+                                    <td>
+                                        <div class="inline-group">
+                                            <label class="radio text-center">
+                                                <input myid="check_cara" name="poinA1" value="t" type="radio">
+                                                <i></i>Ya
+                                            </label>
+
+                                            <label class="radio text-center">
+                                                <input myid="check_cara" name="poinA1" value="f" type="radio">
+                                                <i></i>Tidak
+                                            </label>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="inline-group">
+                                            <label class="radio text-center">
+                                                <input myid="check_cara" name="poinA2" value="t" type="radio">
+                                                <i></i>Ya
+                                            </label>
+
+                                            <label class="radio text-center">
+                                                <input myid="check_cara" name="poinA2" value="f" type="radio">
+                                                <i></i>Tidak
+                                            </label>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>b. Saat berpakaian/berhias diri</td>
+                                    <td>
+                                        <div class="inline-group">
+                                            <label class="radio text-center">
+                                                <input myid="check_cara" name="poinB1" value="t" type="radio">
+                                                <i></i>Ya
+                                            </label>
+
+                                            <label class="radio text-center">
+                                                <input myid="check_cara" name="poinB1" value="f" type="radio">
+                                                <i></i>Tidak
+                                            </label>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="inline-group">
+                                            <label class="radio text-center">
+                                                <input myid="check_cara" name="poinB2" value="t" type="radio">
+                                                <i></i>Ya
+                                            </label>
+
+                                            <label class="radio text-center">
+                                                <input myid="check_cara" name="poinB2" value="f" type="radio">
+                                                <i></i>Tidak
+                                            </label>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>c. Saat mandi BAB/BAK</td>
+                                    <td>
+                                        <div class="inline-group">
+                                            <label class="radio text-center">
+                                                <input myid="check_cara" name="poinC1" value="t" type="radio">
+                                                <i></i>Ya
+                                            </label>
+
+                                            <label class="radio text-center">
+                                                <input myid="check_cara" name="poinC1" value="f" type="radio">
+                                                <i></i>Tidak
+                                            </label>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="inline-group">
+                                            <label class="radio text-center">
+                                                <input myid="check_cara" name="poinC2" value="t" type="radio">
+                                                <i></i>Ya
+                                            </label>
+
+                                            <label class="radio text-center">
+                                                <input myid="check_cara" name="poinC2" value="f" type="radio">
+                                                <i></i>Tidak
+                                            </label>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>d. Saat mika miki</td>
+                                    <td>
+                                        <div class="inline-group">
+                                            <label class="radio text-center">
+                                                <input myid="check_cara" name="poinD1" value="t" type="radio">
+                                                <i></i>Ya
+                                            </label>
+
+                                            <label class="radio text-center">
+                                                <input myid="check_cara" name="poinD1" value="f" type="radio">
+                                                <i></i>Tidak
+                                            </label>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="inline-group">
+                                            <label class="radio text-center">
+                                                <input myid="check_cara" name="poinD2" value="t" type="radio">
+                                                <i></i>Ya
+                                            </label>
+
+                                            <label class="radio text-center">
+                                                <input myid="check_cara" name="poinD2" value="f" type="radio">
+                                                <i></i>Tidak
+                                            </label>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>e. ketidak mampuan berdiri dari posisi duduk mandiri</td>
+                                    <td>
+                                        <div class="inline-group">
+                                            <label class="radio text-center">
+                                                <input myid="check_cara" name="poinE1" value="t" type="radio">
+                                                <i></i>Ya
+                                            </label>
+
+                                            <label class="radio text-center">
+                                                <input myid="check_cara" name="poinE1" value="f" type="radio">
+                                                <i></i>Tidak
+                                            </label>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="inline-group">
+                                            <label class="radio text-center">
+                                                <input myid="check_cara" name="poinE2" value="t" type="radio">
+                                                <i></i>Ya
+                                            </label>
+
+                                            <label class="radio text-center">
+                                                <input myid="check_cara" name="poinE2" value="f" type="radio">
+                                                <i></i>Tidak
+                                            </label>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>f. Ketidak mampuan berjalan maju dan mundur jarak 3m secara mandiri</td>
+                                    <td>
+                                        <div class="inline-group">
+                                            <label class="radio text-center">
+                                                <input myid="check_cara" name="poinF1" value="t" type="radio">
+                                                <i></i>Ya
+                                            </label>
+
+                                            <label class="radio text-center">
+                                                <input myid="check_cara" name="poinF1" value="f" type="radio">
+                                                <i></i>Tidak
+                                            </label>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="inline-group">
+                                            <label class="radio text-center">
+                                                <input myid="check_cara" name="poinF2" value="t" type="radio">
+                                                <i></i>Ya
+                                            </label>
+
+                                            <label class="radio text-center">
+                                                <input myid="check_cara" name="poinF2" value="f" type="radio">
+                                                <i></i>Tidak
+                                            </label>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>g. Ketidak mampuan berpindah dari kursi ke tempat tidur/ sebaliknya (secara mandiri)</td>
+                                    <td>
+                                        <div class="inline-group">
+                                            <label class="radio text-center">
+                                                <input myid="check_cara" name="poinG1" value="t" type="radio">
+                                                <i></i>Ya
+                                            </label>
+
+                                            <label class="radio text-center">
+                                                <input myid="check_cara" name="poinG1" value="f" type="radio">
+                                                <i></i>Tidak
+                                            </label>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="inline-group">
+                                            <label class="radio text-center">
+                                                <input myid="check_cara" name="poinG2" value="t" type="radio">
+                                                <i></i>Ya
+                                            </label>
+
+                                            <label class="radio text-center">
+                                                <input myid="check_cara" name="poinG2" value="f" type="radio">
+                                                <i></i>Tidak
+                                            </label>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td colspan="3">
+                                        <label class="label">Bila ada salah satu jawaban YA diatas, segera informasikan ke dokter yang merawat</label>
+                                        <div class="inline-group">
+                                            <label class="radio">
+                                                <input myid="check_cara" type="radio" name="segera_informasi" value="t">
+                                                <i></i>Ya
+                                            </label>
+
+                                            <label class="radio">
+                                                <input myid="check_cara" type="radio" name="segera_informasi" value="f">
+                                                <i></i>Tidak
+                                            </label>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody></table>
+
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>B. MASALAH KEPERAWATAN (DIISI OLEH PERAWAT)</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>
+                                            <label class="checkbox">
+                                                <input myid="check_cara" type="checkbox" name="masalah_keperawatan[]" value="Ketidakefektifan Pola Nafas">
+                                                <i></i>Ketidakefektifan Pola Nafas
+                                            </label>
+
+                                            <label class="checkbox">
+                                                <input myid="check_cara" type="checkbox" name="masalah_keperawatan[]" value="Ketidakefektifan Kebersihan Jalan Nafas">
+                                                <i></i>Ketidakefektifan Kebersihan Jalan Nafas
+                                            </label>
+
+                                            <label class="checkbox">
+                                                <input myid="check_cara" type="checkbox" name="masalah_keperawatan[]" value="Penurunan Curah Jantung">
+                                                <i></i>Penurunan Curah Jantung
+                                            </label>
+
+                                            <label class="checkbox">
+                                                <input myid="check_cara" type="checkbox" name="masalah_keperawatan[]" value="Gangguan Perfusi Jaringan : Kardiopulmonal / Cerebral / Renal Nyeri">
+                                                <i></i>Gangguan Perfusi Jaringan : Kardiopulmonal / Cerebral / Renal Nyeri
+                                            </label>
+
+                                            <label class="checkbox">
+                                                <input myid="check_cara" type="checkbox" name="masalah_keperawatan[]" value="Nyeri">
+                                                <i></i>Nyeri
+                                            </label>
+
+                                            <label class="checkbox">
+                                                <input myid="check_cara" type="checkbox" name="masalah_keperawatan[]" value="Kekurangan Volume Cairan Tubuh">
+                                                <i></i>Kekurangan Volume Cairan Tubuh
+                                            </label>
+
+                                            <label class="checkbox">
+                                                <input myid="check_cara" type="checkbox" name="masalah_keperawatan[]" value="Kelebihan Volume Cairan Tubuh">
+                                                <i></i>Kelebihan Volume Cairan Tubuh
+                                            </label>
+
+                                            <label class="checkbox">
+                                                <input myid="check_cara" type="checkbox" name="masalah_keperawatan[]" value="Hipertermia">
+                                                <i></i>Hipertermia
+                                            </label>
+
+                                            <label class="checkbox">
+                                                <input myid="check_cara" type="checkbox" name="masalah_keperawatan[]" value="Lainnya" onchange="showText(2, this);">
+                                                <i></i>Lainnya
+                                            </label>
+
+                                            <label class="input">
+                                                <input name="masalah_keperawatan_lain_txt" id="masalah_keperawatan_lain_txt" myid="check_cara" type="text" style="display: none;">
+                                            </label>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>C. PERENCANAAN ASUHAN</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>
+                                            <section>
+                                                <div class="row">
+                                                    <div class="col col-5">
+                                                        <label class="checkbox">
+                                                            <input myid="check_cara" type="checkbox" name="perencanaan_asuhan[]" id="perencanaan_asuhan_ranap" value="rawat_inap" onchange="showText(3, this);">
+                                                            <i></i>Rawat Inap
+                                                        </label>
+                                                    </div>
+
+                                                    <div class="col col-2">
+                                                        <label class="hidden" id="perencanaan_asuhan_ranap_opsi">
+                                                            <input myid="check_cara" type="radio" name="perencanaan_asuhan_ranap_opsi" value="operasi">
+                                                            <i></i>Operasi
+                                                        </label>
+                                                    </div>
+
+                                                    <div class="col col-3">
+                                                        <label class="hidden" id="perencanaan_asuhan_ranap_opsi">
+                                                            <input myid="check_cara" type="radio" name="perencanaan_asuhan_ranap_opsi" value="kemoterapi">
+                                                            <i></i>Kemoterapi
+                                                        </label>
+                                                    </div>
+                                                </div>
+                                            </section>
+
+                                            <section>
+                                                <div class="row">
+                                                    <div class="col col-4">
+                                                        <label class="checkbox">
+                                                            <input myid="check_cara" type="checkbox" name="perencanaan_asuhan[]" id="perencanaan_asuhan_odc" value="odc" onchange="showText(4, this);">
+                                                            <i></i>ODC
+                                                        </label>
+                                                    </div>
+
+                                                    <div class="col col-8">
+                                                        <label class="input">
+                                                            <input name="perencanaan_asuhan_odc_txt" id="perencanaan_asuhan_odc_txt" myid="check_cara" type="text" style="display: none;">
+                                                        </label>
+                                                    </div>
+                                                </div>
+                                            </section>
+
+                                            <section>
+                                                <div class="row">
+                                                    <div class="col col-4">
+                                                        <label class="checkbox">
+                                                            <input myid="check_cara" type="checkbox" name="perencanaan_asuhan[]" id="perencanaan_asuhan_fisio" value="fisio" onchange="showText(5, this);">
+                                                            <i></i>Rehabilitasi Medik
+                                                        </label>
+                                                    </div>
+
+                                                    <div class="col col-8">
+                                                        <label class="input">
+                                                            <input name="perencanaan_asuhan_fisio_txt" id="perencanaan_asuhan_fisio_txt" myid="check_cara" type="text" style="display: none;">
+                                                        </label>
+                                                    </div>
+                                                </div>
+                                            </section>
+
+                                            <section>
+                                                <div class="row">
+                                                    <div class="col col-4">
+                                                        <label class="checkbox">
+                                                            <input myid="check_cara" type="checkbox" name="perencanaan_asuhan[]" id="perencanaan_asuhan_endos" value="endos" onchange="showText(6, this);">
+                                                            <i></i>Endoskopi
+                                                        </label>
+                                                    </div>
+
+                                                    <div class="col col-8">
+                                                        <label class="input">
+                                                            <input name="perencanaan_asuhan_endos_txt" id="perencanaan_asuhan_endos_txt" myid="check_cara" type="text" style="display: none;">
+                                                        </label>
+                                                    </div>
+                                                </div>
+                                            </section>
+
+                                            <section>
+                                                <div class="row">
+                                                    <div class="col col-4">
+                                                        <label class="checkbox">
+                                                            <input myid="check_cara" type="checkbox" name="perencanaan_asuhan[]" id="perencanaan_asuhan_konsul" value="konsul" onchange="showText(7, this);">
+                                                            <i></i>Konsultasi
+                                                        </label>
+                                                    </div>
+
+                                                    <div class="col col-8">
+                                                        <label class="input">
+                                                            <input name="perencanaan_asuhan_konsul_txt" id="perencanaan_asuhan_konsul_txt" myid="check_cara" type="text" style="display: none;">
+                                                        </label>
+                                                    </div>
+                                                </div>
+                                            </section>
+
+                                            <section>
+                                                <div class="row">
+                                                    <div class="col col-4">
+                                                        <label class="checkbox">
+                                                            <input myid="check_cara" type="checkbox" name="perencanaan_asuhan[]" id="perencanaan_asuhan_cath_lab" value="cath_lab" onchange="showText(8, this);">
+                                                            <i></i>Cath Lab
+                                                        </label>
+                                                    </div>
+
+                                                    <div class="col col-8">
+                                                        <label class="input">
+                                                            <input name="perencanaan_asuhan_cath_lab_txt" id="perencanaan_asuhan_cath_lab_txt" myid="check_cara" type="text" style="display: none;">
+                                                        </label>
+                                                    </div>
+                                                </div>
+                                            </section>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </section>
+                    </div>
+
+                    <div class="col col-6">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>PSIKOSOSIAL, AGAMA DAN EKONOMI</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>
+                                        <section>
+                                            <label class="label">A. Keadaan Emosi</label>
+                                            <div class="inline-group">
+                                                <label class="radio">
+                                                    <input myid="check_cara" type="radio" name="keadaan_emosi" value="tenang">
+                                                    <i></i>Tenang
+                                                </label>
+
+                                                <label class="radio">
+                                                    <input myid="check_cara" type="radio" name="keadaan_emosi" value="marah">
+                                                    <i></i>Marah
+                                                </label>
+
+                                                <label class="radio">
+                                                    <input myid="check_cara" type="radio" name="keadaan_emosi" value="gelisah">
+                                                    <i></i>Gelisah
+                                                </label>
+                                            </div>
+                                        </section>
+
+                                        <section>
+                                            <label class="label">B. Tingkat Pendidikan</label>
+                                            <div class="row">
+                                                <div class="col col-4">
+                                                    <label class="radio">
+                                                        <input myid="check_cara" type="radio" name="tingkat_pendidikan" value="sd">
+                                                        <i></i>SD
+                                                    </label>
+
+                                                    <label class="radio">
+                                                        <input myid="check_cara" type="radio" name="tingkat_pendidikan" value="diploma">
+                                                        <i></i>Diploma
+                                                    </label>
+                                                </div>
+
+                                                <div class="col col-4">
+                                                    <label class="radio">
+                                                        <input myid="check_cara" type="radio" name="tingkat_pendidikan" value="smp">
+                                                        <i></i>SMP
+                                                    </label>
+
+                                                    <label class="radio">
+                                                        <input myid="check_cara" type="radio" name="tingkat_pendidikan" value="sarjana">
+                                                        <i></i>Sarjana
+                                                    </label>
+                                                </div>
+
+                                                <div class="col col-4">
+                                                    <label class="radio">
+                                                        <input myid="check_cara" type="radio" name="tingkat_pendidikan" value="sma">
+                                                        <i></i>SMA
+                                                    </label>
+
+                                                    <label class="radio">
+                                                        <input myid="check_cara" type="radio" name="tingkat_pendidikan" value="p_sarjana">
+                                                        <i></i>P. Sarjana
+                                                    </label>
+                                                </div>
+                                            </div>
+                                        </section>
+
+                                        <section>
+                                            <label class="label">C. Kemampuan Membaca</label>
+                                            <div class="inline-group">
+                                                <label class="radio">
+                                                    <input myid="check_cara" type="radio" name="kemampuan_membaca" value="t">
+                                                    <i></i>Ya
+                                                </label>
+
+                                                <label class="radio">
+                                                    <input myid="check_cara" type="radio" name="kemampuan_membaca" value="f">
+                                                    <i></i>Tidak
+                                                </label>
+                                            </div>
+                                        </section>
+
+                                        <section>
+                                            <label class="label">D. Pekerjaan</label>
+                                            <div class="row">
+                                                <div class="col col-6">
+                                                    <label class="radio">
+                                                        <input myid="check_cara" type="radio" name="pekerjaan" value="wiraswasta">
+                                                        <i></i>Wiraswasta
+                                                    </label>
+
+                                                    <label class="radio">
+                                                        <input myid="check_cara" type="radio" name="pekerjaan" value="pegawai_swasta">
+                                                        <i></i>Pegawai Swasta
+                                                    </label>
+
+                                                    <label class="radio">
+                                                        <input myid="check_cara" type="radio" name="pekerjaan" value="tidak_bekerja">
+                                                        <i></i>Tidak Bekerja
+                                                    </label>
+                                                </div>
+
+                                                <div class="col col-4">
+                                                    <label class="radio">
+                                                        <input myid="check_cara" type="radio" name="pekerjaan" value="pegawai_negeri">
+                                                        <i></i>Pegawai Negeri
+                                                    </label>
+
+                                                    <label class="radio">
+                                                        <input myid="check_cara" type="radio" name="pekerjaan" value="pensiunan">
+                                                        <i></i>Pensiunan
+                                                    </label>
+
+                                                    <label class="radio">
+                                                        <input myid="check_cara" type="radio" name="pekerjaan" value="siswa_mahasiswa">
+                                                        <i></i>Siswa / Mahasiswa
+                                                    </label>
+                                                </div>
+                                            </div>
+                                        </section>
+
+                                        <section>
+                                            <label class="label">E. Tinggal Bersama</label>
+                                            <div class="row">
+                                                <div class="col col-4">
+                                                    <label class="radio">
+                                                        <input myid="check_cara" type="radio" name="tinggal_bersama" value="keluarga">
+                                                        <i></i>Keluarga
+                                                    </label>
+
+                                                    <label class="radio">
+                                                        <input myid="check_cara" type="radio" name="tinggal_bersama" value="mertua">
+                                                        <i></i>Mertua
+                                                    </label>
+
+                                                    <label class="radio">
+                                                        <input myid="check_cara" type="radio" name="tinggal_bersama" value="panti_asuhan">
+                                                        <i></i>Panti Asuhan
+                                                    </label>
+                                                </div>
+
+                                                <div class="col col-4">
+                                                    <label class="radio">
+                                                        <input myid="check_cara" type="radio" name="tinggal_bersama" value="ortu">
+                                                        <i></i>Orang Tua
+                                                    </label>
+
+                                                    <label class="radio">
+                                                        <input myid="check_cara" type="radio" name="tinggal_bersama" value="sendiri">
+                                                        <i></i>Sendiri
+                                                    </label>
+                                                    <label class="radio">
+                                                        <input myid="check_cara" type="radio" name="tinggal_bersama" value="panti_jompo">
+                                                        <i></i>Panti Jompo
+                                                    </label>
+                                                </div>
+
+                                                <div class="col col-4">
+                                                    <label class="radio">
+                                                        <input myid="check_cara" type="radio" name="tinggal_bersama" value="anak">
+                                                        <i></i>Anak
+                                                    </label>
+                                                </div>
+                                            </div>
+                                        </section>
+
+                                        <section>
+                                            <label class="label">F. Status Ekonomi</label>
+                                            <div class="inline-group">
+                                                <label class="radio">
+                                                    <input myid="check_cara" type="radio" name="status_ekonomi" value="personal">
+                                                    <i></i>Pembayaran Personal
+                                                </label>
+
+                                                <label class="radio">
+                                                    <input myid="check_cara" type="radio" name="status_ekonomi" value="perusahaan">
+                                                    <i></i>Jaminan Perusahaan
+                                                </label>
+                                            </div>
+                                        </section>
+
+                                        <section>
+                                            <label class="label">G. Agama / Keyakinan</label>
+                                            <div class="row">
+                                                <div class="col col-4">
+                                                    <label class="radio">
+                                                        <input myid="check_cara" type="radio" name="agama" value="islam">
+                                                        <i></i>Islam
+                                                    </label>
+
+                                                    <label class="radio">
+                                                        <input myid="check_cara" type="radio" name="agama" value="hindu">
+                                                        <i></i>Hindu
+                                                    </label>
+                                                </div>
+
+                                                <div class="col col-4">
+                                                    <label class="radio">
+                                                        <input myid="check_cara" type="radio" name="agama" value="kristen">
+                                                        <i></i>Kristen
+                                                    </label>
+
+                                                    <label class="radio">
+                                                        <input myid="check_cara" type="radio" name="agama" value="budha">
+                                                        <i></i>Budha
+                                                    </label>
+                                                </div>
+
+                                                <div class="col col-4">
+                                                    <label class="radio">
+                                                        <input myid="check_cara" type="radio" name="agama" value="katholik">
+                                                        <i></i>Katholik
+                                                    </label>
+
+                                                    <label class="radio">
+                                                        <input myid="check_cara" type="radio" name="agama" value="lainnya">
+                                                        <i></i>Lainnya
+                                                    </label>
+                                                </div>
+                                            </div>
+                                        </section>
+
+                                        <section>
+                                            <label class="label">H. Nilai &amp; Keyakinan Yang Dianut Pasien</label>
+                                            <label class="radio">
+                                                <input myid="check_cara" type="radio" name="nilai_keyakinan" value="no_transfusi" onchange="showText(9, this);">
+                                                <i></i>Tidak Boleh Dilakukan Transfusi
+                                            </label>
+
+                                            <label class="radio">
+                                                <input myid="check_cara" type="radio" name="nilai_keyakinan" value="no_daging" onchange="showText(9, this);">
+                                                <i></i>Tidak Makan Daging
+                                            </label>
+
+                                            <label class="radio">
+                                                <input myid="check_cara" type="radio" name="nilai_keyakinan" value="no_makanan_tertentu" onchange="showText(9, this);">
+                                                <i></i>Tidak Mengkonsumsi Makanan Tertentu
+                                            </label>
+
+                                            <label class="radio">
+                                                <input myid="check_cara" type="radio" name="nilai_keyakinan" value="no_obat_tertentu" onchange="showText(9, this);">
+                                                <i></i>Tidak Mengkonsumsi Obat - Obat Tertentu
+                                            </label>
+
+                                            <label class="radio">
+                                                <input myid="check_cara" type="radio" name="nilai_keyakinan" value="no_pulang_hari_tertentu" onchange="showText(9, this);">
+                                                <i></i>Tidak Pulang Pada Hari Tertentu
+                                            </label>
+
+                                            <label class="radio">
+                                                <input myid="check_cara" type="radio" name="nilai_keyakinan" value="lain_lain" onchange="showText(9, this);">
+                                                <i></i>Lain - Lain
+                                            </label>
+
+                                            <label class="input">
+                                                <input name="nilai_keyakinan_lain_txt" id="nilai_keyakinan_lain_txt" myid="check_cara" type="text" style="display: none;">
+                                            </label>
+                                        </section>
+
+                                        <section>
+                                            <label class="label">I. Keterbatasan Fisik</label>
+                                            <div class="row">
+                                                <div class="col col-6">
+                                                    <div class="inline-group">
+                                                        <label class="radio">
+                                                            <input myid="check_cara" type="radio" name="keterbatasan_fisik" value="f" onchange="showText(10, this);">
+                                                            <i></i>Tidak
+                                                        </label>
+
+                                                        <label class="radio">
+                                                            <input myid="check_cara" type="radio" name="keterbatasan_fisik" value="t" onchange="showText(10, this);">
+                                                            <i></i>Ya, Sebutkan
+                                                        </label>
+                                                    </div>
+                                                </div>
+
+                                                <div class="col col-6">
+                                                    <label class="input">
+                                                        <input name="keterbatasan_fisik_ya_txt" id="keterbatasan_fisik_ya_txt" myid="check_cara" type="text" style="display: none;">
+                                                    </label>
+                                                </div>
+                                            </div>
+                                        </section>
+
+                                        <section>
+                                            <label class="label">J. Kesediaan Pasien Untuk Menerima Informasi</label>
+                                            <div class="inline-group">
+                                                <label class="radio">
+                                                    <input myid="check_cara" type="radio" name="keadaan_pasien_informasi" value="f">
+                                                    <i></i>Tidak
+                                                </label>
+
+                                                <label class="radio">
+                                                    <input myid="check_cara" type="radio" name="keadaan_pasien_informasi" value="t">
+                                                    <i></i>Ya
+                                                </label>
+                                            </div>
+                                        </section>
+
+                                        <section>
+                                            <label class="label">K. Motivasi</label>
+                                            <label class="textarea">
+                                                <textarea type="textarea" myid="check_cara" name="motivasi" id="motivasi" rows="3" class="custom-scroll"></textarea>
+                                            </label>
+                                        </section>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </fieldset>
+
+                <fieldset id="dokumen_page_3" style="display: none;">
+                    <table class="table table-hover bordered">
+                        <thead>
+                            <tr>
+                                <th class="text-center" colspan="2">D. KEBUTUHAN KOMUNIKASI / PENDIDIKAN DAN PENGAJARAN</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td width="20%">
+                                    <label class="label">1. Bahasa Sehari - Hari</label>
+                                </td>
+                                <td>
+                                    <section>
+                                        <div class="row">
+                                            <div class="col col-3">
+                                                <label class="radio">
+                                                    <input myid="check_cara" type="radio" name="kebutuhan_komunikasi" id="indo" value="indo" onchange="showText(11, this);">
+                                                    <i></i>Indonesia
+                                                </label>
+                                            </div>
+
+                                            <div class="col col-2">
+                                                <label class="hidden" id="bahasa_indo">
+                                                    <input myid="check_cara" type="radio" name="bahasa_indo" value="aktif">
+                                                    <i></i>Aktif
+                                                </label>
+                                            </div>
+
+                                            <div class="col col-3">
+                                                <label class="hidden" id="bahasa_indo">
+                                                    <input myid="check_cara" type="radio" name="bahasa_indo" value="pasif">
+                                                    <i></i>Pasif
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </section>
+
+                                    <section>
+                                        <div class="row">
+                                            <div class="col col-3">
+                                                <label class="radio">
+                                                    <input myid="check_cara" type="radio" name="kebutuhan_komunikasi" id="inggris" value="inggris" onchange="showText(11, this);">
+                                                    <i></i>Inggris
+                                                </label>
+                                            </div>
+
+                                            <div class="col col-2">
+                                                <label class="hidden" id="bahasa_inggris">
+                                                    <input myid="check_cara" type="radio" name="bahasa_inggris" value="aktif">
+                                                    <i></i>Aktif
+                                                </label>
+                                            </div>
+
+                                            <div class="col col-3">
+                                                <label class="hidden" id="bahasa_inggris">
+                                                    <input myid="check_cara" type="radio" name="bahasa_inggris" value="pasif">
+                                                    <i></i>Pasif
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </section>
+
+                                    <section>
+                                        <div class="row">
+                                            <div class="col col-3">
+                                                <label class="radio">
+                                                    <input myid="check_cara" type="radio" name="kebutuhan_komunikasi" id="isyarat" value="isyarat" onchange="showText(11, this);">
+                                                    <i></i>Bahasa Isyarat
+                                                </label>
+                                            </div>
+
+                                            <div class="col col-2">
+                                                <label class="hidden" id="bahasa_isyarat">
+                                                    <input myid="check_cara" type="radio" name="bahasa_isyarat" value="aktif">
+                                                    <i></i>Aktif
+                                                </label>
+                                            </div>
+
+                                            <div class="col col-3">
+                                                <label class="hidden" id="bahasa_isyarat">
+                                                    <input myid="check_cara" type="radio" name="bahasa_isyarat" value="pasif">
+                                                    <i></i>Pasif
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </section>
+
+                                    <section>
+                                        <div class="row">
+                                            <div class="col col-3">
+                                                <label class="radio">
+                                                    <input myid="check_cara" type="radio" name="kebutuhan_komunikasi" id="daerah" value="daerah" onchange="showText(11, this);">
+                                                    <i></i>Daerah, Sebutkan
+                                                </label>
+                                            </div>
+
+                                            <div class="col col-5">
+                                                <label class="input">
+                                                    <input name="daerah_txt" id="daerah_txt" myid="check_cara" type="text" style="display: none;">
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </section>
+
+                                    <section>
+                                        <div class="row">
+                                            <div class="col col-3">
+                                                <label class="radio">
+                                                    <input myid="check_cara" type="radio" name="kebutuhan_komunikasi" id="lain_lain" value="lain_lain" onchange="showText(11, this);">
+                                                    <i></i>Lain - Lain, Sebutkan
+                                                </label>
+                                            </div>
+
+                                            <div class="col col-5">
+                                                <label class="input">
+                                                    <input name="lain_lain_txt" id="lain_lain_txt" myid="check_cara" type="text" style="display: none;">
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </section>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <label class="label">2. Perlu Penerjemah</label>
+                                </td>
+                                <td>
+                                    <div class="row">
+                                        <div class="col col-3">
+                                            <label class="radio">
+                                                <input myid="check_cara" type="radio" name="penerjemah" value="f" onchange="showText(12, this);">
+                                                <i></i>Tidak
+                                            </label>
+
+                                            <label class="radio">
+                                                <input myid="check_cara" type="radio" name="penerjemah" value="t" onchange="showText(12, this);">
+                                                <i></i>Ya, Bahasa
+                                            </label>
+                                        </div>
+
+                                        <div class="col col-5">
+                                            <label class="radio">&nbsp;</label>
+
+                                            <label class="input">
+                                                <input name="penerjemah_txt" id="penerjemah_txt" myid="check_cara" type="text" style="display: none;">
+                                            </label>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <label class="label">3. Hambatan Belajar</label>
+                                </td>
+                                <td>
+                                    <div class="row">
+                                        <div class="col col-3">
+                                            <label class="checkbox">
+                                                <input myid="check_cara" type="checkbox" name="hambatan_belajar[]" value="bahasa">
+                                                <i></i>Bahasa
+                                            </label>
+
+                                            <label class="checkbox">
+                                                <input myid="check_cara" type="checkbox" name="hambatan_belajar[]" value="kognitif">
+                                                <i></i>Kognitif
+                                            </label>
+
+                                            <label class="checkbox">
+                                                <input myid="check_cara" type="checkbox" name="hambatan_belajar[]" value="pendengaran">
+                                                <i></i>Pendengaran
+                                            </label>
+
+                                            <label class="checkbox">
+                                                <input myid="check_cara" type="checkbox" name="hambatan_belajar[]" value="penglihatan">
+                                                <i></i>Penglihatan
+                                            </label>
+
+                                            <label class="checkbox">
+                                                <input myid="check_cara" type="checkbox" name="hambatan_belajar[]" value="hilang_memori">
+                                                <i></i>Hilang Memori
+                                            </label>
+
+                                            <label class="checkbox">
+                                                <input myid="check_cara" type="checkbox" name="hambatan_belajar[]" value="lain_lain" onchange="showText(13, this);">
+                                                <i></i>Lain - Lain, Sebutkan
+                                            </label>
+                                        </div>
+
+                                        <div class="col col-5">
+                                            <label class="checkbox">&nbsp;</label>
+                                            <label class="checkbox">&nbsp;</label>
+                                            <label class="checkbox">&nbsp;</label>
+                                            <label class="checkbox">&nbsp;</label>
+                                            <label class="checkbox">&nbsp;</label>
+
+                                            <label class="input">
+                                                <input name="hambatan_belajar_txt" id="hambatan_belajar_txt" myid="check_cara" type="text" style="display: none;">
+                                            </label>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <label class="label">4. Cara Belajar Yang Disukai</label>
+                                </td>
+                                <td>
+                                    <div class="row">
+                                        <div class="col col-3">
+                                            <label class="radio">
+                                                <input myid="check_cara" type="radio" name="cara_belajar" value="menulis">
+                                                <i></i>Menulis
+                                            </label>
+
+                                            <label class="radio">
+                                                <input myid="check_cara" type="radio" name="cara_belajar" value="diskusi">
+                                                <i></i>Diskusi
+                                            </label>
+
+                                            <label class="radio">
+                                                <input myid="check_cara" type="radio" name="cara_belajar" value="gambar">
+                                                <i></i>Audio - Visual / Gambar
+                                            </label>
+
+                                            <label class="radio">
+                                                <input myid="check_cara" type="radio" name="cara_belajar" value="demonstrasi">
+                                                <i></i>Demonstrasi
+                                            </label>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td colspan="2">
+                                    <label class="label">5. Kebutuhan Pembelajaran Pasien ( Pilih Topik Pembelajaran Pada Kotak Yang Tersedia )</label>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td></td>
+                                <td>
+                                    <div class="row">
+                                        <div class="col col-3">
+                                            <label class="checkbox">
+                                                <input myid="check_cara" type="checkbox" name="pembelajaran" value="diagnosa_manajemen">
+                                                <i></i>Diagnosa Manajemen
+                                            </label>
+
+                                            <label class="checkbox">
+                                                <input myid="check_cara" type="checkbox" name="pembelajaran[]" value="obat_obatan">
+                                                <i></i>Obat - Obatan
+                                            </label>
+
+                                            <label class="checkbox">
+                                                <input myid="check_cara" type="checkbox" name="pembelajaran[]" value="perawatan_luka">
+                                                <i></i>Perawatan Luka
+                                            </label>
+
+                                            <label class="checkbox">
+                                                <input myid="check_cara" type="checkbox" name="pembelajaran[]" value="kemoterapi">
+                                                <i></i>Kemoterapi
+                                            </label>
+
+                                            <label class="checkbox">
+                                                <input myid="check_cara" type="checkbox" name="pembelajaran[]" value="manajemen_nyeri">
+                                                <i></i>Manajemen Nyeri
+                                            </label>
+
+                                            <label class="checkbox">
+                                                <input myid="check_cara" type="checkbox" name="pembelajaran[]" value="diet_nutrisi">
+                                                <i></i>Diet &amp; Nutrisi
+                                            </label>
+
+                                            <label class="checkbox">
+                                                <input myid="check_cara" type="checkbox" name="pembelajaran[]" value="cath_lab">
+                                                <i></i>Cath Lab
+                                            </label>
+
+                                            <label class="checkbox">
+                                                <input myid="check_cara" type="checkbox" name="pembelajaran[]" value="operasi">
+                                                <i></i>Operasi
+                                            </label>
+
+                                            <label class="checkbox">
+                                                <input myid="check_cara" type="checkbox" name="pembelajaran[]" value="rehabilitasi">
+                                                <i></i>Rehabilitasi
+                                            </label>
+
+                                            <label class="checkbox">
+                                                <input myid="check_cara" type="checkbox" name="pembelajaran[]" value="lain_lain" onchange="showText(14, this);">
+                                                <i></i>Lain - Lain, Sebutkan
+                                            </label>
+                                        </div>
+
+                                        <div class="col col-5">
+                                            <label class="checkbox">&nbsp;</label>
+                                            <label class="checkbox">&nbsp;</label>
+                                            <label class="checkbox">&nbsp;</label>
+                                            <label class="checkbox">&nbsp;</label>
+                                            <label class="checkbox">&nbsp;</label>
+                                            <label class="checkbox">&nbsp;</label>
+                                            <label class="checkbox">&nbsp;</label>
+                                            <label class="checkbox">&nbsp;</label>
+                                            <label class="checkbox">&nbsp;</label>
+
+                                            <label class="input">
+                                                <input name="pembelajaran_lain_txt" id="pembelajaran_lain_txt" myid="check_cara" type="text" style="display: none;">
+                                            </label>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </fieldset>
+            </form>
+
+            <div class="text-right">
+                <ul class="pagination">
+                    <li>
+                        <a href="javascript:void(0);">Page</a>
+                    </li>
+                    <li class="active" myid="li_page_1">
+                        <a href="javascript:NextPage(1);">1</a>
+                    </li>
+                    <li myid="li_page_2" class="">
+                        <a href="javascript:NextPage(2);">2</a>
+                    </li>
+                    <li myid="li_page_3" class="">
+                        <a href="javascript:NextPage(3);">3</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="myModal" tabindex="-1" role="dialog" aria-labelledby="myModal" aria-hidden="true">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content padding-15">
+            <div class="modal-body"></div>
+        </div>
+    </div>
+</div>

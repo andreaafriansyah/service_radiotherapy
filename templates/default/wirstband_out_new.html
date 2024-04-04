@@ -1,0 +1,137 @@
+<!-- start wirstband_out -->
+<style media="print">
+    @page {
+        margin: 0;
+        padding: 0;
+    }
+    body {
+    /*    margin-left: -.70cm !important;
+        margin-top: -2.4cm !important;*/
+        margin-top: 0.4cm !important;
+        margin:0cm;
+    }
+</style>
+<script type="text/javascript" src="assets/scripts/jquery-barcode.js"></script>
+<script type="text/javascript" src="assets/scripts/jsBarcode/CODE128.js"></script>
+<script type="text/javascript" src="assets/scripts/jsBarcode/JsBarcode.js"></script>
+<script type="text/javascript">
+$(document).ready(function(){
+  
+  $(".toggle_container").show();
+
+  $(".trigger").click(function(){
+    $(this).toggleClass("active").parent().fadeOut("fast");
+    $(this).fadeOut("fast");
+  });
+
+    $(".barcode").barcode(
+        "{VNO_RM}", // Value barcode (dependent on the type of barcode)
+        "code128" // type (string)
+    );
+
+    $(".barc").JsBarcode("{RM2}", {
+        width: 3,
+        quite: 10,
+        format: "CODE128",
+        displayValue: false,
+        font: "monospace",
+        textAlign: "center",
+        fontSize: 11,
+        backgroundColor: "",
+        lineColor: "#000"
+    });
+
+$('.sticker-one').click(function() {
+	
+	if($(this).attr('data-act') == "hide") {
+		$(this).html('Gunakan Versi 2 Stiker');
+		$(this).attr('data-act', 'show');
+		$('.label2').hide();
+		$('.label1').css('margin-left','12px');
+	} else {
+		$(this).html('Gunakan Versi 1 Stiker');
+                $(this).attr('data-act', 'hide');
+                $('.label2').show();
+		$('.label1').css('margin-left','2px');
+
+	}
+});
+
+});
+
+</script>
+
+<style type="text/css">
+    .barcode2 { padding: 0px; overflow: auto; width: 193px; }
+    .barcode2 img { width: 2.9cm; height: .54cm;margin-left: -20px; }
+</style>
+
+<div id="functions">
+    <ul>
+        <li><a href="#" onClick="window.print();">Print</a></li>
+        <li><a href="#" onClick="window.close();">{Tutup}</a></li>
+        <li><a href="#" onClick="window.location.reload();">Refresh</a></li>
+	<li><a data-act="hide" href="#" class="sticker-one">Gunakan Versi 1 Stiker</a></li>
+    </ul>
+</div>
+
+<!--div id="previews"--> 
+
+
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <div id="label-wrap" style="background: none;width: 25cm;padding: 0px;height: 4.3cm;margin-left: 8px;margin-bottom:5px;">
+            <!-- <div class="trigger"><a href="#"><img src="images/icons/close.png" /></a></div> -->
+            <div class="patient-label label1" style="width:12cm;height:4cm;background: none;margin-left: 2px;">
+								<table width="100%" style="font-size: 24px;">
+									<tr>
+										<td width="30%">Nama</td>
+										<td width="70%">: {NAMA_LENGKAP}</td>
+									</tr>
+									<tr>
+										<td>Tgl. Lhr</td>
+										<td>: {TGL_LAHIR_LENGKAP}</td>
+									</tr>
+									<tr>
+										<td>MRN#</td>
+										<td>: {VNO_RM}</td>
+									</tr>
+									<tr>
+										<td>REG</td>
+										<td>: {NO_REG}</td>
+									</tr>
+									<tr>
+										<td></td>
+										<td>&nbsp;&nbsp;{REG}</td>
+									</tr>
+								</table>
+            </div>
+            <div class="patient-label label2" style="width:12cm;height:4cm;background: none;margin-left: 5px;">
+								<table width="100%" style="font-size: 24px;">
+									<tr>
+										<td width="30%">Nama</td>
+										<td width="70%">: {NAMA_LENGKAP}</td>
+									</tr>
+									<tr>
+										<td>Tgl. Lhr</td>
+										<td>: {TGL_LAHIR_LENGKAP}</td>
+									</tr>
+									<tr>
+										<td>MRN#</td>
+										<td>: {VNO_RM}</td>
+									</tr>
+									<tr>
+										<td>REG</td>
+										<td>: {NO_REG}</td>
+									</tr>
+									<tr>
+										<td></td>
+										<td>&nbsp;&nbsp;{REG}</td>
+									</tr>
+								</table>
+            </div>
+        </div>
+        <!-- END DYNAMIC BLOCK: row -->
+
+      
+<!--/div-->
+<!-- end wirstband_out -->

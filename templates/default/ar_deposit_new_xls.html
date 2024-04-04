@@ -1,0 +1,47 @@
+<!-- B: ar_deposit_new_xls.html -->
+
+<h1>{LIST_OF_AR}</h1>
+<font color="#FF0000">{ERRMSG}</font>
+
+
+
+
+<div class="listing">
+<table width="100%">
+  <tr>
+    <th width="7%" >{NO}</th>
+    <!--<th  >{GL Acccount}</th>
+    <th  >{Doc. ID#}</th>-->
+    <th  > {No.RM}</th>
+    <th  >{NAMA PEGAWAI} </th>
+    <th >{DEPOSIT}</th>
+    <th  >{PENGEMBALIAN}</th>
+     <th  >{PEMAKAIAN}</th>
+     <th  >{SALDO}</th>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+ 	<tr>
+  			<td align="center">{VNO}</td>
+        <!--<td NOWRAP>{VCOA} {VDESC} &nbsp;&nbsp;</td>
+        <td align="center">{GLTID}</td>-->
+         <td align="center">{VNO_RM}</td>
+        <td align="left">{PEGAWAI}</td>
+        <td>{VDEP}</td>
+        <td align="right">{VPENG}</td>
+        <td align="right">{VPEM}</td>
+        <td align="right">{VSALDO}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  <tfoot>
+  <tr>
+    <td colspan="3" align="right">{TOTAL}</td>
+    <td align="right">{VTOTAL_DEP}</td>
+    <td align="right">{VTOTAL_PENG}</td>
+    <td align="right">{VTOTAL_PEM}</td>
+    <td align="right">{VTOTAL_SALDO}</td>
+  </tr>
+  </tfoot>
+</table>
+</div>
+
+<!-- B: ar_deposit_new_xls.html -->

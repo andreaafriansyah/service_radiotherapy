@@ -1,0 +1,45 @@
+<!-- start ambil_stok_lab.html --> 
+<table width="100%"   >
+	<tr >
+    <td bgcolor="#677E88"></td>
+	</tr>
+	<tr>
+    <td align="center" bgcolor="#CACEBD"><b><font size="3"><img src="images/icon/i07_1.gif" width="16" align="absmiddle"> {LIST}</font></b></td>
+	</tr>
+	<tr >
+    <td bgcolor="#677E88"></td>
+	</tr>
+</table>
+{PREVNEXT} <br>
+<table width="100%"   >
+  <tr bgcolor="#ADC2B3"> 
+    <td colspan="6" bgcolor="#000000"></td>
+  </tr>
+  <tr align="center" bgcolor="677E88"> 
+    <td width="8%"><font color="#FFFFFF">{KODE}</font></td>
+    <td><font color="#FFFFFF">{NM_ITEM}</font></td>
+    <td width="8%"><font color="#FFFFFF">{TERSEDIA}</font></td>
+    <td width="7%"><font color="#FFFFFF">{EXP}</font></td>
+    <td width="8%"><font color="#FFFFFF">{UNIT}</font></td>
+    <td colspan="1"><font color="#FFFFFF">{FUNGSI}</font></td>
+  </tr>
+  <tr bgcolor="#ADC2B3"> 
+    <td colspan="6" bgcolor="#000000"></td>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr onmouseout="this.style.backgroundColor='#F5F5F5'" onmouseover="this.style.backgroundColor='#E0E4E4'" style="BACKGROUND-COLOR:#F5F5F5"> 
+    <td align="center">{CODE}</td>
+    <td align="left" onmouseout="this.style.backgroundColor='#F3F3F8'" onmouseover="this.style.backgroundColor='#E0E4E4'" style="BACKGROUND-COLOR:#F3F3F8">&nbsp;{NAME}</td>
+    <td align="center">{ONHAND}</div></td>
+    <td align="center">{EXP_UNIT}</div></td>
+    <td align="center">{UNIT}</div></td>
+    <!-- <td width="10%"><div align="center">[{ADJUST}]</div></td> -->
+    <td width="13%" align="center"><input name="jumlah[{CODE}]" type="text" value="0" size="5" /></td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+</table>
+<br />
+<center><input type="submit" name="Submit" value="Simpan"  /></center>
+<br>
+{PREVNEXT} <br>
+<!-- end ambil_stok_lab.html -->

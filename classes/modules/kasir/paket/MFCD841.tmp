@@ -1,0 +1,2504 @@
+<?php
+/**
+ * File yang berisi kelas module untuk mengolah paket pada billing.
+ * 
+ * author 			: amb
+ * create date	: 2008-01-05
+ */
+
+/**
+ * Load TeraNavbar for page navigation.
+ */
+loadClass('navbar.teranavbar');
+
+/**
+ * Load DateParse for date parse.
+ */
+loadClass('dateparse');
+
+class paket extends kasir
+{
+    // {{{ Properties
+    /**
+     * An instance of TeraTemplate object.
+     *
+     * @var object
+     * @access protected
+     */
+    var $tpl = null;
+
+    /**
+     * Module name.
+     *
+     * @var string
+     * @access protected
+     */
+    var $modname = 'Kasir';
+
+    /**
+     * Error message.
+     *
+     * @var string
+     * @access protected
+     */
+    var $errmsg = '';
+
+    // {{{ Constructor
+    /**
+     * PHP4 compatible constructor.
+     *
+     * @param object $base An instance of Base object.
+     * @param string $submenu Submenu.
+     *
+     * @access public
+     */
+    function paket(&$base, $submenu = '')
+    {
+        $this->__construct($base, $submenu);
+    }
+
+    /**
+     * PHP5 compatible constructor.
+     *
+     * @param object $base An instance of Base object.
+     * @param string $submenu Submenu.
+     *
+     * @access public
+     */
+    function __construct(&$base, $submenu = '')
+    {
+        if (!defined("BASE_LOADED")) die("kasir.printout: base class not loaded");
+
+        //run parent's constructor
+        $this->modules();
+
+        if (method_exists($this,"sub_$submenu"))
+        {
+            $func = "sub_$submenu";
+            $this->$func($base);
+        }
+        else
+        {
+            htmldie("kasir.printout: no submenu '$submenu' function");
+        }
+
+        return $this;
+    }
+
+    // }}}
+
+    /**
+     * Controller for command using $_GET['cmd'].
+     *
+     * @param object $base An instance of Base object.
+     *
+     * @access public
+     */
+    function sub_controller($base)/*{{{*/
+    {
+        $submenu = $this->get_var('cmd');
+        if (method_exists($this,"sub_$submenu") &&
+            (!eregi('controller',$submenu)))
+        {
+            $func = "sub_$submenu";
+            $this->$func($base);
+        } else {
+            return $this->sub_view_flow($base);
+        }
+    }
+		
+	function sub_patient_package($base) /*{{{*/
+	{
+		$tpl = $base->_get_tpl('patient_package.html');
+				
+		$regpid = $this->get_var('regpid');
+		
+		$this->tpl = $tpl;
+	}
+		
+		function sub_list_hasil_calculate($base) /*{{{*/
+		{
+			//$base->db->debug = true;
+			$tpl = $base->_get_tpl('paket_detail_hasil_calculate.html');
+			$tpl->defineDynamicBlock('row');
+			$regpid = $this->get_var('regpid');
+			$pid = $this->get_var('pid');
+			$clearpick = $this->get_var('clearpick');
+			
+			if($clearpick=='yes')  $_SESSION['data_paket_pick'] = array();
+			
+			$dp = new dateparse;
+			
+			$curr_fgid = $base->dbGetOne("SELECT COALESCE(b.fgid,1) 
+										  FROM regpatient a LEFT JOIN insurance_firm b ON a.ifirm_id = b.ifirm_id
+										  WHERE a.regpid=".$regpid." ");		
+			
+			if($curr_fgid)	
+				$tpl->assign(array(
+					'DISPKELASJAMIN' => 'style="display:none"',
+				));
+			
+			// COMBO KELAS
+			$rs_hcid = $base->dbquery("SELECT COALESCE(b.hcid,0) as hcid, class_name
+										  FROM regpatient a, vhotel_allbed b 
+										  WHERE a.regpid=".$regpid." AND a.current_bed_nr=b.hbid");
+			$curr_hcid = $rs_hcid->fields['hcid'];
+			$curr_class_name = $rs_hcid->fields['class_name'];
+			
+			$sqlk = "SELECT class_name,hcid FROM hotel_class ORDER BY urutan";
+			$rsk = $base->dbquery($sqlk);
+			$sjp  = $rsk->getMenu2('sjp',$curr_hcid,true,false,0,'id="sjp" class="textbox"');
+			
+			$sqlpaket = "SELECT text_for_bill,ppid FROM paket_pasien WHERE regpid=".$regpid." ORDER BY text_for_bill";
+			$rspaket = $base->dbquery($sqlpaket);
+			$cmbpaketada  = $rspaket->getMenu2('pickppid','',true,false,0,'id="pickppid" class="textbox"');
+			
+			// STATIC
+			$tpl->assign(array(
+				'TITLE'		=> 'DETAIL PAKET',
+				'VREGPID'	=> $this->get_admit_id($regpid),
+				'REGPID'	=> $regpid,
+				'PID'			=> $pid,
+				'SID'			=> MYSID,
+				
+				'Data Pasien' => $base->getLang('Data Pasien'),
+				'No. RM' => $base->getLang('No. RM'),
+				'Nama Pasien' => $base->getLang('Data Pasien'),
+				'No.Registrasi' => $base->getLang('No.Registrasi'),
+				'Jaminan Kelas Perawatan' => $base->getLang('Jaminan Kelas Perawatan'),
+				'Fungsi' => $base->getLang('Fungsi'),
+				'Tambahkan Selisih Biaya Obat Operasi' => $base->getLang('Tambahkan Selisih Biaya Obat Operasi'),
+				'Tambahkan Selisih Operasi dengan Penyulit' => $base->getLang('Tambahkan Selisih Operasi dengan Penyulit'),
+				'Tambahkan Selisih Biaya Operasi Cyto' => $base->getLang('Tambahkan Selisih Biaya Operasi Cyto'),
+				
+				'NO' => $base->getLang('NO'),
+				'TTARIF' => $base->getLang('TARIF'),
+				'TSKB' => $base->getLang('SKB'),
+				'TIUR BAYAR' => $base->getLang('IUR BAYAR'),
+				'WAKTU TINDAKAN' => $base->getLang('WAKTU TINDAKAN'),
+				'ITEM' => $base->getLang('ITEM'),
+				'UPDATE STAT' => $base->getLang('UPDATE STAT'),
+				'QTY' => $base->getLang('QTY'),
+				'HARGA' => $base->getLang('HARGA'),
+				'DIJAMIN' => $base->getLang('DIJAMIN'),
+				'WAJIB BAYAR' => $base->getLang('WAJIB BAYAR'),
+				'FUNGSI' => $base->getLang('FUNGSI'),
+				'Tambahkankepaket'	=> $base->getLang('Tambahkan ke paket ini'),
+				'ADD'				=> $base->getLang('Tambahkan'),
+				
+				'SELISIH'		=> $base->getLang('SELISIH KELAS'),
+				'UMUM'			=> $base->getLang('U-U'),
+				'JAMIN'			=> $base->getLang('U-J'),
+				
+				'NORM'			=> $this->get_medical_record_id($pid),
+				'NAME_REAL'		=> $this->_get_patient_name($base,$pid),
+				'SJP'			=> $sjp,
+				'KELAS'			=> $base->getLang('Kelas'),
+				'VKELAS'		=> $curr_class_name,
+				'CMBPAKETADA'	=> $cmbpaketada,
+				
+			));
+			
+			// Sarkodan
+			// Inisialisasi paket yg digunakan oleh pasien. udah support lebih dari 1 paket.
+			$sql = "SELECT a.*, d.* 
+					FROM paket_rawat a, paket_pasien d
+						LEFT JOIN bill_patient_row b ON d.regpid = b.regpid AND b.bphid = 31 AND d.ppid = b.bill_id
+					WHERE d.prid=a.prid AND d.regpid=".$regpid." AND b.bpid IS NULL
+					ORDER BY a.prioritas ";
+			$rs  = $base->dbQuery($sql);
+			
+			if($rs->EOF)
+			{
+				//$tpl->assign('row' , '<tr align="center"><td colspan="5">Tidak Ada Data</td></tr>');
+				//$this->tpl = $tpl;
+				//exit; // nothing to process
+			}	
+		
+      $nourut = 1;
+			$_SESSION['data_paket']['no'] = 1;
+			$_SESSION['data_paket']['bprid'] = array();
+			while(!$rs->EOF)
+			{
+				$tpl->assignDynamic('row',array(
+					'TPL_PAKET_DETAIL'	=> array($this->sub_paket_generator($base, $rs->fields['ppid'], $nourut),'template'),
+				));
+				$tpl->parseConcatDynamic('row');
+				$rs->moveNext();	
+			} // end while(!$rs->EOF)
+			
+			// paket MCU			
+			$sql = "SELECT * FROM bill_patient_row WHERE regpid=".$regpid." AND bphid = 32";
+			$rs  = $base->dbQuery($sql);
+			while(!$rs->EOF)
+			{
+				$tpl->assignDynamic('row',array(
+					'TPL_PAKET_DETAIL'	=> array($this->sub_paket_MCU_generator($base, $nourut, $rs->fields['bill_id']),'template'),
+				));
+				$tpl->parseConcatDynamic('row');
+				$rs->moveNext();	
+			}
+
+			$tpl->assignDynamic('row',array(
+					'TPL_PAKET_DETAIL'	=> array($this->sub_list_bill_patient($base, $nourut),'template'),
+			));
+			$tpl->parseConcatDynamic('row');
+			
+						
+			/*$tpl->assignDynamic('row',array(
+					'TPL_PAKET_DETAIL'	=> array($this->sub_list_bill_patient_non_askes($base),'template'),
+			));
+			$tpl->parseConcatDynamic('row');*/
+
+			//$bill_created = $this->is_bill_created($base);
+			//if($bill_created)
+			//{
+			//	$submit = '';
+			//}
+			//else
+			//{
+				$submit = "";
+				$is_mcu = $base->dbGetOne("select case when current_dept_nr = 27 then 't' else 'f' end from regpatient where regpid = $regpid");        
+				if($is_mcu<>'t')
+					$submit .= '<input type="button" name="morepaket" id="morepaket" value="Tambah/Hapus Paket" class="btn btn-default" onClick="window.location.replace(\'?mod=kasir_paket_detail&cmd=paket_pasien_list&regpid='.$regpid.'&pid='.$pid.'&'.MYSID.'\');">';
+					
+				$submit .= '<input type="submit" name="button" id="button" value="Simpan" class="btn btn-primary" /> &nbsp;';
+			//}
+			$tpl->assign(array(
+				'SUBMIT'		=> $submit,
+				//'VJUMLINE'	=> $_SESSION['data_paket']['no'] - 1,
+        'VJUMLINE'  => $nourut,
+				'SID'				=> MYSID,
+			));
+			
+			unset($_SESSION['data_paket']['bprid']);
+			$this->tpl = $tpl;
+		} /*}}}*/
+		
+	function sub_paket_generator($base, $ppid, &$nourut) /*{{{*/
+	{
+		    //$base->db->debug = true;
+			$tpl = $base->_get_tpl('paket_detail_template.html');
+			$tpl->defineDynamicBlock(array('row'));
+			$regpid = $this->get_var('regpid');
+			$ifirm_id = $this->get_firm_id_by_reg($base,$regpid);
+			$fgid = $this->get_patient_fgid($base,$regpid);
+			$pid = $this->get_var('pid');
+			$hcid = $this->get_var('hcid');
+			$dp = new dateparse;
+						
+			// STATIC
+			$tpl->assign(array(
+				'TITLE'			=> 'DETAIL PAKET',
+				'SHAREDR'		=> 'Share DR',
+				'VIEWPICK'		=> 'none',
+			));
+			
+			$sql_info = "SELECT a.reg_date,DATE(a.reg_date) AS date_reg_date,b.prid, b.hcid,
+								(CASE WHEN a.ifirm_id = 0 or a.ifirm_id IS NULL THEN
+									1
+								ELSE
+									c.fgid
+								END) as fgid,
+								b.is_processed,
+								(CASE WHEN text_for_bill IS NULL OR text_for_bill = '' THEN
+									(SELECT x.paket_nama_bill FROM paket_rawat x WHERE x.prid = b.prid)
+								ELSE
+				                    text_for_bill
+                                END) as text_for_bill, 
+                                b.tanggal
+						 FROM regpatient a LEFT JOIN insurance_firm c ON a.ifirm_id = c.ifirm_id,paket_pasien b 
+						 WHERE a.regpid=b.regpid AND b.ppid=".$ppid;
+			
+			$rs_info = $base->dbQuery($sql_info);	
+			$is_processed = $rs_info->fields['is_processed'];
+			$prid = $rs_info->fields['prid'];
+			$hcid = $rs_info->fields['hcid'];
+			
+			$text_for_bill = $rs_info->fields['text_for_bill'];
+			
+			$bill_created = $this->is_bill_created($base);
+								
+			if($is_processed=='f' && $bill_created==false)
+			{
+			
+				// Inisialisasi paket yg digunakan oleh pasien. baru support 1 paket saja. belum didisain untuk multiple paket
+				$sql = "SELECT *
+						FROM paket_rawat a, paket_rawat_detail b
+						WHERE a.prid=b.prid AND a.prid=".$prid." AND b.hcid=".$hcid." AND b.fgid=".$fgid."
+						";
+				$rs  = $base->dbQuery($sql);
+				//echo '<pre>'.$sql."</pre>\n\n";
+				$reg_date = $rs_info->fields['date_reg_date'];
+				$now_date = date("Y-m-d");
+				$exp_reg_date = explode("-",$reg_date);
+				$bprid_tobe_paket = array();
+								
+				while(!$rs->EOF)
+				{
+					
+					$sisa = $rs->fields['pakai'];
+					
+					if($rs->fields['bphid']==14.1 || $rs->fields['bphid']==14.2 || $rs->fields['bphid']==14.3 || $rs->fields['bphid']==14.4)  // kalo persalinan
+						$sql_bphid = " = 14 ";
+					if($rs->fields['bphid']==16)  // kalo obat
+						$sql_bphid = " IN (16,29,30,40) ";
+					else
+						$sql_bphid = " = ".$rs->fields['bphid']." ";
+					
+					$imp_bprid_tobe_paket = "";
+					if($rs->fields['satuan_quota']=='h') // untuk yg jatah detil paketnya perhari. kode satuan = 'h'
+					{
+						$daftar_date = array();
+						
+						$daftar_date = unserialize($rs_info->fields['tanggal']);
+						
+						if(empty($daftar_date))						
+						{
+							$rs_date = $base->dbquery("SELECT DISTINCT date(input_date) as input_date
+													   FROM bill_patient_row 
+													   WHERE regpid = ".$regpid." AND bphid ".$sql_bphid." ");
+							while(!$rs_date->EOF)
+							{
+								$daftar_date[] = $rs_date->fields['input_date'];
+								$rs_date->movenext();
+							}
+						}
+										
+						if(!empty($daftar_date))
+						{
+							foreach($daftar_date as $k => $v)
+							{													
+								$imp_bprid_tobe_paket = implode(",",$_SESSION['data_paket']['bprid']);
+								
+								//echo $rs->fields['bphid'].":".$rs->fields['item_id']."<br>";
+								
+								// cek di setiap hari perawatan. jika ada item yg harus masuk paket maka masukin ke variable $bprid_tobe_paket[]
+								$sql = "SELECT 	a.bprid, a.numcount,
+												(CASE WHEN a.bphid <> 11 AND a.bphid <> 10 AND a.bphid <> 12 THEN
+														a.bill_id 
+												 ELSE
+														(CASE WHEN a.bphid <> 12 THEN
+															(SELECT ooid FROM or_order_dokter WHERE oodid = a.bill_id)
+														ELSE
+															(SELECT ooid FROM or_order_alat WHERE ooaid = a.bill_id)																	
+														END)
+												 END) as bill_id
+										FROM 		bill_patient_row a 
+										WHERE 	bphid ".$sql_bphid." AND a.base_id=".$rs->fields['item_id']." AND regpid=".$regpid." AND bpid IS NULL 
+														AND a.is_paket='f'
+														AND DATE(a.input_date)='".$v."'
+														AND a.bphid<>29 
+														AND a.bpid IS NULL
+														AND a.pdid IS NULL
+														";
+								$sql .= (!empty($imp_bprid_tobe_paket))?" AND a.bprid NOT IN(".$imp_bprid_tobe_paket.")":"";
+								$sql .= "				ORDER BY a.input_date ";
+								if($rs->fields['bphid'] != 14)
+								// && $rs->fields['bphid'] != 9 && $rs->fields['bphid'] != 10 && $rs->fields['bphid'] != 11 && $rs->fields['bphid'] != 12)
+								{
+										$sql .= " LIMIT ".$rs->fields['pakai']." ";
+								}
+									
+								//echo '<pre>'.$sql."</pre>\n\n";
+								$rs_h = $base->dbQuery($sql);
+								
+								$last_bill_id = $rs_h->fields['bill_id'];
+								
+								while(!$rs_h->EOF)
+								{						
+									$now_bill_id = $rs_r->fields['bill_id'];
+									/*if($last_bill_id != $now_bill_id && ($rs->fields['bphid'] == 9 || $rs->fields['bphid'] == 10 || $rs->fields['bphid'] == 11 || $rs->fields['bphid'] == 12)) // 14 persalinan
+									{	
+										$now_bill_id = '';
+										break;
+									}*/
+									// simpen dulu bprid untuk proses selanjutnya
+									$bprid_tobe_paket[] = $rs_h->fields['bprid'];
+									$_SESSION['data_paket']['bprid'][] = $rs_h->fields['bprid'];
+																					
+									$last_bill_id = $rs_h->fields['bill_id'];
+									$rs_h->moveNext();
+								}
+							}	//end foreach
+						} //end if
+					} // end. if($rs->fields['satuan_quota']=='h')
+					else // untuk yg jatah detil paketnya per perawatan/registrasi. kode satuan = 'r'
+					{
+						$imp_bprid_tobe_paket = implode(",",$_SESSION['data_paket']['bprid']);
+												
+						$sql = "SELECT 	a.bprid, a.numcount,
+											(CASE WHEN a.bphid <> 11 AND a.bphid <> 10 AND a.bphid <> 12 THEN
+													a.bill_id 
+											 ELSE
+													(CASE WHEN a.bphid <> 12 THEN
+														(SELECT ooid FROM or_order_dokter WHERE oodid = a.bill_id)
+													ELSE
+														(SELECT ooid FROM or_order_alat WHERE ooaid = a.bill_id)																	
+													END)
+											 END) as bill_id
+								FROM 		bill_patient_row a 
+								WHERE 	bphid ".$sql_bphid." AND a.base_id=".$rs->fields['item_id']." AND regpid=".$regpid." AND bpid IS NULL 
+												AND a.is_paket='f'
+												AND a.bphid<>29
+													AND a.bpid IS NULL
+														AND a.pdid IS NULL
+												";
+						$sql .= (!empty($imp_bprid_tobe_paket))?" AND a.bprid NOT IN(".$imp_bprid_tobe_paket.")":"";
+						$sql .= "					ORDER BY a.input_date";
+						if($rs->fields['bphid'] != 14)
+						// && $rs->fields['bphid'] != 9 && $rs->fields['bphid'] != 10 && $rs->fields['bphid'] != 11 && $rs->fields['bphid'] != 12)
+						{
+								$sql .= " LIMIT ".$rs->fields['pakai']." ";
+						}
+						
+						//echo "<pre>".$sql."</pre><br><br>\n\n";
+						
+						$rs_r = $base->dbQuery($sql);
+						
+						$last_bill_id = $rs_r->fields['bill_id'];
+						
+						while(!$rs_r->EOF)
+						{								
+							$now_bill_id = $rs_r->fields['bill_id'];
+							
+							if($last_bill_id != $now_bill_id && $rs->fields['bphid'] == 14)
+							{	
+								$cek_dokter_pengganti = $base->dbgetone("SELECT b.doc_ref 
+																		 FROM ob_order_detail a, ob_order b 
+																		 WHERE a.oboid = b.oboid AND a.ob_detail_type IN (2,6) AND a.obodid = ".$now_bill_id);
+																		 
+								if($cek_dokter_pengganti=='')
+								{
+									$now_bill_id = '';
+									break;
+								}
+								else
+									$sisa = 1;
+							}
+																								
+							// simpen dulu bprid untuk proses selanjutnya
+							if($sisa > 0)
+							{
+								$bprid_tobe_paket[] = $rs_r->fields['bprid'];
+								$_SESSION['data_paket']['bprid'][] = $rs_r->fields['bprid'];							
+							}
+							
+							$sisa = $sisa - $rs_r->fields['numcount'];
+							
+							$last_bill_id = $rs_r->fields['bill_id'];
+							
+							$rs_r->moveNext();
+						}
+					}
+					
+					$rs->moveNext();
+					
+				} // end while(!$rs->EOF)
+			} // end if($is_processed=='f')
+						
+			//echo '<pre>';
+			//print_r($_SESSION['data_paket_pick']);
+			//echo '</pre>';
+						
+			//**************** START processing bprid further **********************
+			$imp_bprid_tobe_paket = @implode(",",$bprid_tobe_paket);			
+			//echo $imp_bprid_tobe_paket.'<br>';
+			
+			// yang di ambil dari fasilitas pick
+			$pickppid = $this->get_var('pickppid');
+			if($ppid==$pickppid)
+			{
+				$mypickchk = $this->get_var('mypickchk');							
+				$mypickarray = explode(",",$mypickchk);
+				foreach($mypickarray as $aa => $bb)
+				{
+					if($bb!='')
+					{
+						$_SESSION['data_paket_pick'][$ppid][$bb] = $bb;
+					}
+				}				
+			}
+			
+			// yang udah di ambil sebelumnya dari fasilitas pick (disimpan di session)	
+			if(is_array($_SESSION['data_paket_pick'][$ppid]))
+			{
+				foreach($_SESSION['data_paket_pick'][$ppid] as $cc => $dd)
+				{
+					if($dd!='')
+					{
+						$bprid_tobe_paket[] = $dd;
+						$_SESSION['data_paket']['bprid'][] = $dd;
+					}
+				}
+				
+				$myallpickchk = implode(",",$_SESSION['data_paket_pick'][$ppid]);
+				if($imp_bprid_tobe_paket!='')
+					$imp_bprid_tobe_paket = $imp_bprid_tobe_paket.','.$myallpickchk;
+				else
+					$imp_bprid_tobe_paket = $myallpickchk;
+			}
+			
+			//echo $imp_bprid_tobe_paket;
+			
+			$sql = "SELECT a.* 
+							FROM bill_patient_row a
+							WHERE a.regpid=".$regpid." ";
+			$sql .= ($bill_created)?"":"				AND a.bpid IS NULL ";
+			//$sql .= "				AND ((a.is_paket='t' AND a.ppid=".$ppid.") ";
+			$sql .= "				AND ((a.item_type=1 AND a.ppid=".$ppid.") ";
+			$sql .= (!empty($imp_bprid_tobe_paket))?"OR a.bprid IN (".$imp_bprid_tobe_paket.")":"";
+			$sql .= "			
+								) 
+								AND a.bphid<>29
+								AND a.bphid<>43
+								AND a.bpid IS NULL
+								AND a.pdid IS NULL
+							ORDER BY a.input_date,a.base_id
+										";
+			//echo '<pre>'.$sql."</pre><br><br>";
+			$rs = $base->dbQuery($sql);
+			if($rs->EOF)
+			{
+				$tpl->assign('row' , '<tr align="center"><td colspan="5">Data belum ada</td></tr>');
+			}
+			
+			$pakai = array();
+			
+			while(!$rs->EOF)
+			{				
+				// *** Untuk model baru
+				$amount = round($rs->fields['amount'] + $rs->fields['potongan'] + $rs->fields['discount']);
+						
+				if($is_processed=='t')
+				{					
+					if($rs->fields['ppid']=='') // untuk yang masih belum di proses (tambahan di belakang)
+					{
+						$currskb = round($rs->fields['skb']);
+						$curriur = round($rs->fields['amount']- $rs->fields['skb']);
+						
+						$newskb = 0;
+						$newiur = 0;
+					}
+					else
+					{
+						$currskb = round($rs->fields['skb']);
+						$curriur = round($rs->fields['amount']- $rs->fields['skb']);
+						
+						$newskb = 0;
+						$newiur = round($rs->fields['amount']);
+					}
+					
+				}
+				else
+				{
+					$currskb = round($rs->fields['skb']);
+					$curriur = round($rs->fields['amount']- $rs->fields['skb']);
+					
+					$newskb = 0;
+					$newiur = 0;
+				}
+				
+				$bphid_info[29] = ' [OP]';
+				$bphid_info[30] = ' [OP Bayi]';
+				
+				if($rs->fields['bpid']!='')
+					$is_billed = 't';
+				
+				$telahpakai[$rs->fields['base_id']] += $rs->fields['numcount'];
+				
+				if($rs->fields['base_id']=='') $rs->fields['base_id'] = -1;
+									
+				if($rs->fields['bphid'] == 10 || $rs->fields['bphid'] == 11 )				
+				{
+					if($rs->fields['title'] == 'Dokter Asisten')
+						$cost_dr_bphid = '10.1';
+					elseif($rs->fields['title'] == 'resusitator')
+						$cost_dr_bphid = '10.2';
+					elseif($rs->fields['title'] == 'Ass. anasthesi')
+						$cost_dr_bphid = '11.1';
+					else
+						$cost_dr_bphid = $rs->fields['bphid'];
+					
+				}
+				else
+					$cost_dr_bphid = $rs->fields['bphid'];
+								
+				$rs_detail = $base->dbquery("SELECT cost_dr ,pakai, prdid
+											FROM paket_rawat_detail 
+											WHERE prid = ".$prid." AND
+												  bphid = ".$cost_dr_bphid." and
+												  hcid = ".$hcid." AND
+												  fgid = ".$fgid." AND
+												  item_id = ".$rs->fields['base_id']);
+				
+				$cek_dokter_pengganti = '';
+				
+				if($rs->fields['bphid']==14)
+				{					
+					$cek_dokter_pengganti = $base->dbgetone("SELECT b.doc_ref 
+															 FROM ob_order_detail a, ob_order b 
+															 WHERE a.oboid = b.oboid AND a.ob_detail_type IN (2,6) AND a.obodid = ".$rs->fields['bill_id']);
+				}
+				
+				if($cek_dokter_pengganti != '' && $rs->fields['bphid']==14) // untuk persalinan dengan dokter pengganti
+				{				
+					$cost_dr = $rs_detail->fields['cost_dr'] * 0.5;
+					$jmlpaket = $rs_detail->fields['pakai'] * 0.5;
+				}
+				else
+				{				
+					//jika tidak ada di master paket, ambil dari bill_patient_row
+					if($rs_detail->fields['prdid']=='')
+						$cost_dr = $rs->fields['cost_dr_orig'];
+					else
+						$cost_dr = $rs_detail->fields['cost_dr'];
+						
+					$jmlpaket = $rs_detail->fields['pakai'];
+				}
+				
+				$harga = $rs->fields['amount']+$rs->fields['discount']+$rs->fields['amount_orig']+$rs->fields['discount_orig'];
+				
+				if(is_array($_SESSION['data_paket_pick'][$ppid]))
+				{
+					if($rs->fields['bphid']==16 && !in_array($rs->fields['bprid'],$_SESSION['data_paket_pick'][$ppid]))
+					{					
+						if($telahpakai[$rs->fields['base_id']] > $jmlpaket)
+						{				
+							$dipakai = 	$rs->fields['numcount'] - ($telahpakai[$rs->fields['base_id']] - $jmlpaket);
+							
+							$_SESSION['data_paket']['lebih'][$rs->fields['bprid']]['jumlah'] = $rs->fields['numcount'] - $dipakai;
+							
+							$cost_dr = ($dipakai/ $rs->fields['numcount']) * $cost_dr;
+							$harga = ($dipakai/ $rs->fields['numcount']) * $harga;
+							$amount = ($dipakai/ $rs->fields['numcount']) * $amount;
+							
+							$currskb = ($dipakai/ $rs->fields['numcount']) * $rs->fields['amount'];
+							$curriur = ($dipakai/ $rs->fields['numcount']) * $rs->fields['skb'];
+							
+							$newskb = ($dipakai/ $rs->fields['numcount']) * $newskb;
+							$newiur = ($dipakai/ $rs->fields['numcount']) * $newiur;
+							$rs->fields['numcount'] = $dipakai;
+							
+							$is_parsial = true;
+						}
+						else
+						{
+							$is_parsial = false;
+						}
+					}				
+				}
+				//echo $cost_dr.'<br>';
+				
+				$tpl->assignDynamic('row',array(
+					'VNO'					=> $_SESSION['data_paket']['no'],
+					'BPRID'					=> ($is_parsial) ? '-'.$rs->fields['bprid'] : $rs->fields['bprid'],
+					'PPID'					=> $ppid,
+					'VOLD_IS_PAKET'			=> $rs->fields['is_paket'],
+					'VORDERDATE'			=> $dp->dbtstamp2stringlong($rs->fields['input_date']),
+					'VITEM'					=> $rs->fields['description'].$bphid_info[$rs->fields['bphid']],
+					'VSHAREDR'				=> ($cost_dr =='') ? number_format($rs->fields['cost_dr'],0,',','') : number_format($cost_dr,0,',',''),
+					'VQTY'					=> round($rs->fields['numcount'],0),
+					'VTARIF'				=> $this->format_money2($base, $harga),
+					'CHECKED'				=> $checked,
+					'DISABLED'				=> $disabled,
+					'TOBE_PAKET'			=> $dropdown_pkt2,
+					'VOLD_ITEM_ASKES'		=> '',
+					'CHECKED_ITEM_ASKES_T'	=> '',
+					'CHECKED_ITEM_ASKES_F'	=> '',
+					'DISABLED_IA'			=> 'disabled',
+					'DISP_IA'				=> 'none',
+					'DISABLEPAKET'			=> 'disabled="disabled"',
+					'READOPAKET'			=> 'readonly="readonly"',
+					'VDISP'					=> '',
+					'VDISPEDIT'				=> ($bill_created) ? 'none' : '',
+					
+					'LASTMODE'				=> 1,
+					'NEWMODE'				=> 1,
+					'VAMOUNT'				=> $this->format_money2($base,$amount),
+					
+					'CURRSKB'				=> $currskb,
+					'CURRIUR'				=> $curriur,
+					
+					'NEWSKB2'				=> $newskb,
+					'NEWIUR2'				=> $newiur,
+					'PPID'					=> $ppid,
+					'ISMCU'					=> 'f',
+				));
+				
+				$tpl->parseConcatDynamic('row');
+				$rs->moveNext();
+				$_SESSION['data_paket']['no']++;
+			}
+
+      		$nourut = $_SESSION['data_paket']['no'] - 1;
+			
+			$sql = "SELECT paket_nama FROM paket_rawat WHERE prid=".$prid;
+			$nama_paket = $base->dbGetOne($sql);
+			$nama_paket = $text_for_bill;
+			if($is_processed=='t')
+				$nama_paket.=' (Sudah proses)';
+			
+			$sql = "SELECT is_sub_paket FROM paket_rawat WHERE prid=".$prid;
+			$is_sub_paket = $base->dbGetOne($sql);				
+				
+			$sql = "SELECT (b.amount + b.discount) AS tarif
+						 ,(b.discount) AS total_skb
+						 ,qty
+						 , class_name
+					FROM   paket_tarif a, paket_pasien b, hotel_class c
+					WHERE  a.prid=b.prid AND b.ppid=".$ppid." AND a.hcid=b.hcid AND a.hcid=c.hcid AND a.fgid= ".$fgid;
+			$rs_info3 	= $base->dbQuery($sql);
+			
+			$tarif 			= $rs_info3->fields['tarif'];
+			$total_skb 	= $rs_info3->fields['total_skb'];
+			$iurbayar 	= $tarif - $total_skb;
+			$qty 				= $rs_info3->fields['qty'];
+						
+			$tpl->assign(array(
+				'PPID'				=> $ppid,	
+				'DISPEDIT'			=> ($is_sub_paket=='t') ? 'style="display:none"' : '',
+				'VPAKET_NAME'		=> $nama_paket.' ['.$rs_info3->fields['class_name'].']',
+				'VTARIF'			=> "Rp. ".$this->format_money2($base,$tarif)." (".$qty.")",
+				'SKB'				=> "Rp. ".$this->format_money2($base,$total_skb),
+				'IURBAYAR'			=> "Rp. ".$this->format_money2($base,$iurbayar),
+				'VJUMLINE'			=> $no-1,
+				'SID'				=> MYSID,
+				'JAMINKELAS'		=> '',
+				'VDISPEDIT'			=> '',
+				'VDISPEDIT'			=> ($is_billed=='t') ? 'none' : '',
+				'DISP_IA'			=> 'none',
+				'VDISP'				=> '',				
+			));
+			return $tpl;
+	} /*}}}*/
+	
+	function sub_paket_MCU_generator($base, &$nourut, &$ppid) /*{{{*/
+	{
+		#$base->db->debug = true;
+			$tpl = $base->_get_tpl('paket_detail_template.html');
+			$tpl->defineDynamicBlock(array('row'));
+			$regpid = $this->get_var('regpid');
+			$pid = $this->get_var('pid');
+			$dp = new dateparse;
+			
+			$bill_created = $this->is_bill_created($base);
+			
+			if(is_array($_SESSION['data_paket']['bprid']))
+				$imp_item_paket = implode(",",$_SESSION['data_paket']['bprid']);
+			
+			$ifirm_id = $this->get_firm_id_by_reg($base,$regpid);
+			$fgid = $this->get_patient_fgid($base,$regpid);
+					
+			$yglebih = array();
+			
+			// cek ada obat yang berlebih atau ngga?
+			if(!empty($_SESSION['data_paket']['lebih']))
+			{
+				foreach($_SESSION['data_paket']['lebih'] as $k => $jml)
+				{
+					$yglebih[] = $k;
+				}
+			}
+			
+			$yanglebih = implode(",",$yglebih);
+			
+			if($yanglebih=='') $yanglebih=0;
+				
+			// tampilin semua bill yg masuk paket MCU
+			$sql = "SELECT 	a.* -- ,COALESCE(xy.is_dijamin,'f') AS is_dijamin
+							FROM 		bill_patient_row a
+											LEFT JOIN (SELECT x.kode_trans_d,x.is_dijamin 
+																 FROM transaksi_d x,transaksi y 
+																 WHERE x.kode_trans=y.kode_trans AND 
+																 			 y.noreg=".$regpid." AND x.is_dijamin='t') xy
+							        ON (xy.kode_trans_d=a.bill_id AND a.bphid=16)
+							WHERE 	a.regpid=".$regpid." AND 
+											a.bphid <> 31 ";
+			$sql .= ($bill_created)?"":"				AND bpid IS NULL ";
+			$sql .= "				
+											--AND COALESCE(item_type,2)=2
+											AND a.ppid = ".$ppid."
+											AND a.bphid<>29
+											AND a.bphid<>43
+											AND a.bphid<>32
+											AND a.bpid IS NULL
+											AND a.pdid IS NULL
+											AND a.is_paket = true
+											--AND COALESCE(xy.is_dijamin,'f')='f'
+							";
+			$sql .= (!empty($imp_item_paket))?"AND (a.bprid NOT IN (".$imp_item_paket.") OR a.bprid IN (".$yanglebih."))":"";
+			$sql .= "ORDER BY a.input_date";
+			//echo "<pre>".$sql."</pre>";
+			
+			$rs2 = $base->dbQuery($sql);
+			$rs = $base->dbQuery($sql);
+			
+			if($rs->EOF)
+			{
+				$tpl->assign('row' , '<tr align="center"><td colspan="5">Tidak Ada Data</td></tr>');
+			}
+			else
+			{
+				$sql = "SELECT paket_nama_bill||' '||COALESCE(b.text_for_bill,''),b.ppid 
+								FROM paket_rawat a, paket_pasien b 
+								WHERE a.prid=b.prid AND b.regpid=".$regpid." ORDER BY prioritas";
+				$rs_pkt = $base->dbQuery($sql);
+				$dropdown_pkt = $rs_pkt->GetMenu2('new_ppid[%s]','',true,false,0, 'class="textbox" id=new_ppid[%s] %s');
+			}
+
+			while(!$rs->EOF)
+			{
+				if($bill_created)
+				{
+					$rs->fields['amount'] = $rs->fields['amount'] + $rs->fields['potongan'];
+					$disabled = 'disabled="disabled"';
+				}
+				$dropdown_pkt2 = sprintf($dropdown_pkt,$rs->fields['bprid'],$rs->fields['bprid'],'disabled');
+				
+				$bphid_info[29] = ' [OP]';
+				$bphid_info[30] = ' [OP Bayi]';
+				
+				$cost_dr = $rs->fields['cost_dr'];
+				
+				if($ifirm_id=='')
+				{
+					$dijamin = 0;
+					$dibayar = $rs->fields['amount'];
+				}
+				else
+				{
+					if($fgid == 3)
+					{						
+						$dijamin = $rs->fields['skb_amount'];
+						if($rs->fields['bphid'] == 16)
+						{
+							if($rs->fields['is_dijamin'] == 't')
+								$dijamin = $rs->fields['amount'];
+							else
+								$dijamin = 0;
+						}
+						//echo $rs->fields['description'].':'.$rs->fields['is_dijamin'].'<br>';
+					}
+					else
+					{
+						if($rs->fields['bphid']==16 && $rs->fields['is_dijamin']!='t' && $fgid > 1)
+							$dijamin = 0;
+						else
+							$dijamin = $rs->fields['amount'];
+					}			
+					$dibayar = $rs->fields['amount'] - $dijamin;
+				}	
+								
+				if($_SESSION['data_paket']['lebih'][$rs->fields['bprid']]['jumlah'] > 0)
+				{
+					$bprid_asal = $rs->fields['bprid'] ;
+					$jml_sisa = $_SESSION['data_paket']['lebih'][$rs->fields['bprid']]['jumlah'];
+					$cost_dr = $jml_sisa / $rs->fields['numcount'] * $rs->fields['cost_dr'];
+					$dijamin = $jml_sisa / $rs->fields['numcount'] * $dijamin;
+					$dibayar = $jml_sisa / $rs->fields['numcount'] * $dibayar;
+					$rs->fields['numcount'] = $jml_sisa;
+				}
+				
+				$_SESSION['data_paket']['bprid'][] = $rs->fields['bprid'];
+				
+				$tpl->assignDynamic('row',array(
+					'VNO'					=> $_SESSION['data_paket']['no'],
+					'BPRID'					=> $rs->fields['bprid'],
+					'VOLD_IS_PAKET'			=> 'f',
+					'VORDERDATE'			=> $dp->dbtstamp2stringlong($rs->fields['input_date']),
+					'VITEM'					=> $rs->fields['description'].'<font color="#0000FF"><strong>'.$bphid_info[$rs->fields['bphid']].'</strong></font>',
+					'VQTY'					=> round($rs->fields['numcount'],0),
+					'CHECKED'				=> $checked,
+					'DISABLED'				=> $disabled,
+					'TOBE_PAKET'			=> $dropdown_pkt2,
+					'VOLD_ITEM_ASKES'				=> 't',
+					'CHECKED_ITEM_ASKES_T'	=> 'checked',
+					'CHECKED_ITEM_ASKES_F'	=> '',
+					'DISABLED_IA'			=> 'disabled',
+					'DISP_IA'				=> 'none',
+					'DISABLEPAKET'			=> 'disabled="disabled"',
+					'READOPAKET'			=> 'readonly="readonly"',
+					'VDISP'					=> '',
+					'VDISPEDIT'				=> ($bill_created) ? 'none' : '',
+					'LASTMODE'				=> 4,
+					'NEWMODE'				=> 4,
+					'VSHAREDR'				=> round($cost_dr,0),
+					'CURRSKB'				=> round($dijamin,0),
+					'CURRIUR'				=> round($dibayar,0),
+					'NEWSKB2'				=> 0,
+					'NEWIUR2'				=> 0,
+					//'VDISPBB'				=> 'none',
+					'PPID'					=> '',
+					'ISMCU'					=> 't'
+				));
+				$tpl->parseConcatDynamic('row');
+				$rs->moveNext();
+				$_SESSION['data_paket']['no']++;
+			}
+
+      $nourut = $_SESSION['data_paket']['no'] - 1;
+			
+			$paket = $base->dbquery("SELECT amount,potongan,description FROM bill_patient_row WHERE  regpid=".$regpid." AND bphid = 32");
+			
+			$tpl->assign(array(
+				'VTARIF'		=> '',
+				'SKB'			=> "Rp. ".$this->format_money2($base,$paket->fields['potongan']),
+				'IURBAYAR'		=> "Rp. ".$this->format_money2($base,$paket->fields['amount']),
+				'VDISPSHARE' 	=> ($fgid == 3) ? '' : 'none',
+				'VPAKET_NAME'	=> 'PAKET MCU : '.$paket->fields['description'],
+				'DISPEDIT'		=>' style="display:none" ',
+				'SHAREDR'		=> 'Share DR',
+				'VDISPEDIT'		=> ($bill_created) ? 'none' : '',
+				'VJUMLINE'		=> $no-1,
+				'JAMINKELAS'		=> '',
+				'SID'			=> MYSID,
+				'VDISPAA'		=> 'none',			
+				'VIEWPICK'		=> 'none',
+				//'VDISPBB'		=> 'none',
+			));
+			
+			//$_SESSION['data_paket'] = array();
+			
+			return $tpl;
+	} /*}}}*/
+	
+	function sub_list_bill_patient($base, &$nourut) /*{{{*/
+	{
+		#$base->db->debug = true;
+			$tpl = $base->_get_tpl('paket_detail_template.html');
+			$tpl->defineDynamicBlock(array('row'));
+			$regpid = $this->get_var('regpid');
+			$pid = $this->get_var('pid');
+			$dp = new dateparse;
+			
+			$bill_created = $this->is_bill_created($base);
+			$imp_item_paket = implode(",",$_SESSION['data_paket']['bprid']);
+						
+			$ifirm_id = $this->get_firm_id_by_reg($base,$regpid);
+			$fgid = $this->get_patient_fgid($base,$regpid);
+					
+			$yglebih = array();
+			
+			// cek ada obat yang berlebih atau ngga?
+			if(!empty($_SESSION['data_paket']['lebih']))
+			{
+				foreach($_SESSION['data_paket']['lebih'] as $k => $jml)
+				{
+					$yglebih[] = $k;
+				}
+			}
+			
+			$yanglebih = implode(",",$yglebih);
+			
+			if($yanglebih=='') $yanglebih=0;
+			
+			// tampilin semua bill yg belum masuk paket
+			$sql = "SELECT 	a.* -- ,COALESCE(xy.is_dijamin,'f') AS is_dijamin
+							FROM 		bill_patient_row a
+											LEFT JOIN (SELECT x.kode_trans_d,x.is_dijamin 
+																 FROM transaksi_d x,transaksi y 
+																 WHERE x.kode_trans=y.kode_trans AND 
+																 			 y.noreg=".$regpid." AND x.is_dijamin='t') xy
+							        ON (xy.kode_trans_d=a.bill_id AND a.bphid=16)
+							WHERE 	a.regpid=".$regpid." AND 
+											a.bphid <> 31 ";
+			$sql .= ($bill_created)?"":"				AND bpid IS NULL ";
+			$sql .= "				
+											--AND COALESCE(item_type,2)=2
+											AND a.ppid IS NULL
+											AND a.bphid<>29
+											AND a.bphid<>43
+											AND a.bphid<>32
+											AND a.bpid IS NULL
+											AND a.pdid IS NULL
+											--AND COALESCE(xy.is_dijamin,'f')='f'
+							";
+			$sql .= (!empty($imp_item_paket))?"AND (a.bprid NOT IN (".$imp_item_paket.") OR a.bprid IN (".$yanglebih."))":"";
+			$sql .= "ORDER BY a.input_date";
+			//echo "<pre>".$sql."</pre>";
+			
+			$rs2 = $base->dbQuery($sql);
+			$rs = $base->dbQuery($sql);
+			
+			if($rs->EOF)
+			{
+				$tpl->assign('row' , '<tr align="center"><td colspan="5">Tidak Ada Data</td></tr>');
+			}
+			else
+			{
+				$sql = "SELECT paket_nama_bill||' '||COALESCE(b.text_for_bill,''),b.ppid 
+								FROM paket_rawat a, paket_pasien b 
+								WHERE a.prid=b.prid AND b.regpid=".$regpid." ORDER BY prioritas";
+				$rs_pkt = $base->dbQuery($sql);
+				$dropdown_pkt = $rs_pkt->GetMenu2('new_ppid[%s]','',true,false,0, 'class="textbox" id=new_ppid[%s] %s');
+			}
+
+			while(!$rs->EOF)
+			{
+				if($bill_created)
+				{
+					$rs->fields['amount'] = $rs->fields['amount'] + $rs->fields['potongan'];
+					$disabled = 'disabled="disabled"';
+				}
+				$dropdown_pkt2 = sprintf($dropdown_pkt,$rs->fields['bprid'],$rs->fields['bprid'],'disabled');
+				
+				$bphid_info[29] = ' [OP]';
+				$bphid_info[30] = ' [OP Bayi]';
+				
+				$cost_dr = $rs->fields['cost_dr'];
+				
+				if($ifirm_id=='')
+				{
+					$dijamin = 0;
+					$dibayar = $rs->fields['amount'];
+				}
+				else
+				{
+					if($fgid == 3)
+					{						
+						$dijamin = $rs->fields['skb_amount'];
+						if($rs->fields['bphid'] == 16)
+						{
+							if($rs->fields['is_dijamin'] == 't')
+								$dijamin = $rs->fields['amount'];
+							else
+								$dijamin = 0;
+						}
+						//echo $rs->fields['description'].':'.$rs->fields['is_dijamin'].'<br>';
+					}
+					else
+					{
+						if($rs->fields['bphid']==16 && $rs->fields['is_dijamin']!='t' && $fgid > 1)
+							$dijamin = 0;
+						else
+							$dijamin = $rs->fields['amount'];
+					}			
+					$dibayar = $rs->fields['amount'] - $dijamin;
+				}	
+								
+				if($_SESSION['data_paket']['lebih'][$rs->fields['bprid']]['jumlah'] > 0)
+				{
+					$bprid_asal = $rs->fields['bprid'] ;
+					$jml_sisa = $_SESSION['data_paket']['lebih'][$rs->fields['bprid']]['jumlah'];
+					$cost_dr = $jml_sisa / $rs->fields['numcount'] * $rs->fields['cost_dr'];
+					$dijamin = $jml_sisa / $rs->fields['numcount'] * $dijamin;
+					$dibayar = $jml_sisa / $rs->fields['numcount'] * $dibayar;
+					$rs->fields['numcount'] = $jml_sisa;
+				}
+
+				if($rs->fields['is_fix']==1)
+				{
+					$cost_dr = $rs->fields['cost_dr'];
+					$dijamin = $rs->fields['potongan'];
+					$dibayar = $rs->fields['amount'];
+				}
+				
+				if($rs->fields['discount']<>0)
+					$desc = $rs->fields['description'].' [Disc. '.$rs->fields['discount'].'] <font color="#0000FF"><strong>'.$bphid_info[$rs->fields['bphid']].'</strong></font>';
+				else
+					$desc = $rs->fields['description'].'<font color="#0000FF"><strong>'.$bphid_info[$rs->fields['bphid']].'</strong></font>';
+				
+				$tpl->assignDynamic('row',array(
+					'VNO'						=> $_SESSION['data_paket']['no'],
+					'BPRID'					=> $rs->fields['bprid'],
+					'VOLD_IS_PAKET'			=> 'f',
+					'VORDERDATE'			=> $dp->dbtstamp2stringlong($rs->fields['input_date']),
+					'VITEM'					=> $desc,
+					'VQTY'					=> round($rs->fields['numcount'],0),
+					'CHECKED'				=> $checked,
+					'DISABLED'				=> $disabled,
+					'TOBE_PAKET'			=> $dropdown_pkt2,
+					'VOLD_ITEM_ASKES'		=> 't',
+					'CHECKED_ITEM_ASKES_T'	=> 'checked',
+					'CHECKED_ITEM_ASKES_F'	=> '',
+					'DISABLED_IA'			=> '',
+					'DISP_IA'				=> '',
+					'VDISPAA'				=> 'none',		
+					'DISABLEPAKET'			=> '',
+					'READOPAKET'			=> '',		
+					'VDISPEDIT'				=> ($bill_created) ? 'none' : '',
+					'LASTMODE'				=> 2,
+					'NEWMODE'				=> 2,
+					'VSHAREDR'				=> number_format($cost_dr,0,',',''),
+					'CURRSKB'				=> number_format($dijamin,0,',',''),
+					'CURRIUR'				=> number_format($dibayar,0,',',''),
+					'NEWSKB2'				=> number_format($dijamin,0,',',''),
+					'NEWIUR2'				=> number_format($dibayar,0,',',''),
+					//'VDISPBB'				=> 'none',
+					'PPID'					=> '',
+					'ISMCU'					=> 'f',
+				));
+				$tpl->parseConcatDynamic('row');
+				$rs->moveNext();
+				$_SESSION['data_paket']['no']++;
+			}
+
+      $nourut = $_SESSION['data_paket']['no'] - 1;
+			
+			$sql_cb = "select class_name,hcid from hotel_class order by hcid";
+			$rs_cb = $base->dbquery($sql_cb);
+			$cmbhcid = $rs_cb->getmenu2('jaminan_hcid',$hcid,true,false,0,'id="jaminan_hcid" class="textbox"');					
+			
+			$tpl->assign(array(
+				'VTARIF'		=> '',
+				'SKB'			=> '',
+				'IURBAYAR'		=> '',
+				'JAMINKELAS'	=> $base->getLang('Jaminan').' : '.$cmbhcid,
+				'VDISPSHARE' 	=> ($fgid == 3) ? '' : 'none',
+				'VPAKET_NAME'	=> 'TAGIHAN DILUAR PAKET',
+				'DISPEDIT'		=>' style="display:none" ',
+				'SHAREDR'		=> 'Share DR',
+				'VDISPEDIT'		=> ($bill_created) ? 'none' : '',
+				'VJUMLINE'		=> $no-1,
+				'SID'			=> MYSID,
+				'VDISPAA'		=> 'none',			
+				'Pick'			=> 'CHK',		
+				'VIEWPICK'		=> '',		
+				//'VDISPBB'		=> 'none',
+			));
+			
+			$_SESSION['data_paket'] = array();
+			
+			return $tpl;
+	} /*}}}*/
+	
+	function sub_list_bill_patient_non_askes($base) /*{{{*/
+	{
+		#$base->db->debug = true;
+			//$tpl = $base->_get_tpl('paket_detail_template_non_askes.html');
+			$tpl = $base->_get_tpl('paket_detail_template.html');
+			$tpl->defineDynamicBlock(array('row'));
+			$regpid = $this->get_var('regpid');
+			$pid = $this->get_var('pid');
+			$dp = new dateparse;
+			
+			$bill_created = $this->is_bill_created($base);
+			$imp_item_paket = implode(",",$_SESSION['data_paket']['bprid']);
+/*
+			// OLD SQL . menampilkan bill di luar paket, tapi termasuk member master paket
+			$sql = "SELECT 	a.*
+							FROM 		bill_patient_row a 
+											,(SELECT distinct y.item_id FROM paket_pasien x, paket_rawat_detail y WHERE x.prid=y.prid AND x.regpid=".$regpid.") xy
+							WHERE 	xy.item_id = a.base_id
+											AND a.regpid=".$regpid." AND bpid IS NULL AND is_paket='f'
+							";
+*/
+			// NEW SQL. tampilin aja semua bill yg belum masuk paket
+			$sql = "SELECT 	a.*
+							FROM 		bill_patient_row a 
+							WHERE 	a.regpid=".$regpid." ";
+			$sql .= ($bill_created)?"":"				AND bpid IS NULL ";
+			$sql .= "				--AND is_paket='f' 
+											AND item_type=3 
+											--AND a.discount <= 0 
+											AND (a.bphid<>24 AND bill_id<>-2)
+											AND a.bphid<>43
+											AND a.bphid<>29
+							";
+			$sql .= (!empty($imp_item_paket))?"AND a.bprid NOT IN (".$imp_item_paket.")":"";
+			$sql .= "ORDER 	BY a.input_date";
+			$rs2 = $rs = $base->dbQuery($sql);
+			
+			if($rs->EOF)
+			{
+				$tpl->assign('row' , '<tr align="center"><td colspan="5">Tidak Ada Data</td></tr>');
+			}
+			else
+			{
+				$sql = "SELECT paket_nama||' '||b.text_for_bill,b.ppid FROM paket_rawat a, paket_pasien b WHERE a.prid=b.prid AND b.regpid=".$regpid." ORDER BY prioritas";
+				$rs_pkt = $base->dbQuery($sql);
+				$dropdown_pkt = $rs_pkt->GetMenu2('new_ppid[%s]','',true,false,0, 'class="textbox" id=new_ppid[%s] %s');
+			}
+
+			while(!$rs->EOF)
+			{
+				// drop down. pilihan paket harus sesuai dengan yg tersedia dalam paket
+				/*
+				//OLD SQL.
+				$sql = "SELECT DISTINCT(paket_nama),a.prid FROM paket_rawat a, paket_pasien b,paket_rawat_detail c WHERE a.prid=b.prid AND c.prid=a.prid AND b.regpid=".$regpid." AND c.item_id=".$rs->fields['base_id']." AND c.bphid=".$rs->fields['bphid'];
+				*/
+				/*
+				$sql = "SELECT DISTINCT(paket_nama),a.prid FROM paket_rawat a, paket_pasien b WHERE a.prid=b.prid AND b.regpid=".$regpid."";
+				$rs_pkt = $base->dbQuery($sql);
+				$dropdown_pkt = $rs_pkt->GetMenu2('new_prid[%s]',$prid,false,false,0, 'class="texbox" id=new_prid[%s] %s');
+				*/
+				if($bill_created)$disabled = 'disabled';
+				$dropdown_pkt2 = sprintf($dropdown_pkt,$rs->fields['bprid'],$rs->fields['bprid'],'disabled');
+				$tpl->assignDynamic('row',array(
+					'VNO'						=> $_SESSION['data_paket']['no'],
+					'BPRID'					=> $rs->fields['bprid'],
+					'VOLD_IS_PAKET'			=> 'f',
+					'VORDERDATE'			=> $dp->dbtstamp2stringlong($rs->fields['input_date']),
+					'VITEM'					=> $rs->fields['description'],
+					'VQTY'					=> round($rs->fields['numcount'],0),
+					//'VTARIF'				=> $this->format_money2($base, $rs->fields['amount']+$rs->fields['discount']+$rs->fields['amount_orig']+$rs->fields['discount_orig']),
+					'CHECKED'				=> $checked,
+					'DISABLED'				=> $disabled,
+					'TOBE_PAKET'			=> $dropdown_pkt2,
+					'VOLD_ITEM_ASKES'				=> 'f',
+					'VDISPBB'				=> 'none',
+					'CHECKED_ITEM_ASKES_T'	=> '',
+					'CHECKED_ITEM_ASKES_F'	=> 'checked',
+					'DISABLED_IA'			=> '',
+					'DISP_IA'				=> '',
+					
+					'LASTMODE'				=> 3,
+					'NEWMODE'				=> 3,
+					'NEWSKB'				=> 0,
+					'NEWIUR'				=> round($rs->fields['amount']+$rs->fields['potongan']),
+					'NEWSKB2'				=> $this->format_money2($base, 0),
+					'NEWIUR2'				=> $this->format_money2($base, ($rs->fields['amount']+$rs->fields['potongan'])),
+					'PPID'					=> '',
+				));
+				$tpl->parseConcatDynamic('row');
+				$rs->moveNext();
+				$_SESSION['data_paket']['no']++;
+			}
+			
+			$tpl->assign(array(
+				'VTARIF'			=> '',
+				'SKB'				=> '',
+				'IURBAYAR'			=> '',
+				'VPAKET_NAME'		=> 'TAGIHAN UMUM',
+				'VDISPBB'			=> 'none',
+				'VJUMLINE'			=> $no-1,
+				'SID'				=> MYSID,
+			));
+			return $tpl;
+	} /*}}}*/
+	
+	function sub_kasir_paket_detail_act_OLD($base) /*{{{*/
+	{
+		#$base->db->debug = true;
+		$regpid = $this->get_var('regpid');
+		$pid 		= $this->get_var('pid');
+		$masuk_paket = $this->get_var('masuk_paket');
+		$old_is_paket = $this->get_var('old_is_paket');
+		$item_askes = $this->get_var('item_askes');
+		$old_item_askes = $this->get_var('old_item_askes');
+		#print_r($item_askes);
+		#die();
+		$new_ppid = $this->get_var('new_ppid');
+		
+		$no = $this->get_var('no');
+		$tobe_masuk_paket = array();
+		$tobe_keluar_paket = array();
+		foreach($no as $k => $v)
+		{
+/*
+			if($masuk_paket[$v]=='') $masuk_paket[$v]='f';
+			// compare existing nilai is_paket 
+			if($masuk_paket[$v]==$old_is_paket[$v])
+			{
+				// kalo ga perubahan, lewat sajah.
+				continue;
+			}
+			else
+			{
+*/
+				if($masuk_paket[$v]=='t') 		// yg hendak masuk paket
+				{
+					if($new_ppid[$v]=='') // kalo masuk paket dicentang, maka harus pilih paket
+						continue;
+						
+					if($old_is_paket[$v]=='t')
+						$additional_update_sql = ",amount=0,discount=(amount+discount),amount_orig=(amount+amount_orig),discount_orig=(discount+discount_orig)";
+					else
+						$additional_update_sql = "";
+						
+					$sqlu[] = "	UPDATE 	bill_patient_row SET is_paket='t',ppid=".$new_ppid[$v]."
+															".$additional_update_sql."
+											WHERE 	regpid=".$regpid." AND bprid=".$v;
+				}
+				else													// yg akan dikeluarkan dari paket
+				{
+					if($old_is_paket[$v]=='t')
+						$sqlu[] = "	UPDATE 	bill_patient_row SET is_paket='f',ppid=null
+																,amount=amount_orig,discount=discount_orig,amount_orig=0,discount_orig=0
+												WHERE 	regpid=".$regpid." AND bprid=".$v;
+				}
+//			}
+
+				if(!empty($old_item_askes[$v]) && $old_item_askes[$v]!=$item_askes[$v])
+				{
+					$sql = "SELECT amount,discount,amount_orig,discount_orig FROM bill_patient_row WHERE regpid=".$regpid." AND bprid=".$v;
+					$rsv = $base->dbQuery($sql);
+					
+					if($item_askes[$v]=='t')
+					{	
+						if($rsv->fields['amount_orig']==0 && $rsv->fields['discount_orig']==0)
+						{
+							// bypass
+						}
+						else
+						{	
+							$sqlu[] = "	UPDATE 	bill_patient_row SET amount=amount_orig,discount=discount_orig
+																	,amount_orig=0,discount_orig=0
+													WHERE 	regpid=".$regpid." AND bprid=".$v;
+						}
+					}
+					else
+					{
+							$sqlu[] = "	UPDATE 	bill_patient_row SET amount=amount+discount,discount=0
+																	,amount_orig=amount,discount_orig=discount
+													WHERE 	regpid=".$regpid." AND bprid=".$v;
+						
+					} // END. if($item_askes[$v]=='t')
+				} // END. if(!empty($old_item_askes[$v]) && $old_item_askes[$v]!=$item_askes[$v])
+		} // end loop
+		
+		if(!empty($sqlu))
+			$sqlu[] = "UPDATE paket_pasien SET is_processed='t' WHERE regpid=".$regpid."";
+		
+		$ok = false;
+		if(!empty($sqlu))
+		{
+			$base->db->beginTrans();
+			foreach($sqlu as $k => $v)
+			{
+				$ok = $base->dbQuery($v);
+				if(!$ok)
+				{
+					$base->db->rollBackTrans();
+					break;
+				}
+			}
+		}
+		if($base->db->debug)
+		{
+			$base->db->rollBackTrans();
+			die('END OF DEBUG');
+		}
+		if($ok)
+			$base->db->commitTrans();
+		
+		die("<script language='javascript'>window.opener.location.reload();window.location.replace('?mod=kasir_paket_detail&cmd=list_hasil_calculate&regpid=".$regpid."&pid=".$pid."&".MYSID."');</script>");
+		/*	
+		die("<script language='javascript'>window.location.replace('?mod=kasir_paket_detail&cmd=calculate_done&regpid=".$regpid."&pid=".$pid."&".MYSID."');</script>");
+		*/
+	} /*}}}*/
+	
+	function sub_calculate_done($base) /*{{{*/
+	{
+		die("<script language='javascript'>window.alert('Data berhasil diproses');window.close();</script>");
+	} /*}}}*/
+	
+	function sub_normalize($base) /*{{{*/
+	{
+		$sql = '';
+	} /*}}}*/
+		
+	function sub_edit_tgl_paket($base) /*{{{*/
+	{
+		$tpl = $base->_get_tpl('paket_pasien_edit_tanggal.html');
+		$tpl->defineDynamicBlock('row');
+		$ppid = $this->get_var('ppid');
+		$regpid = $this->get_var('regpid');
+		
+		$sql = "SELECT *
+				FROM paket_pasien a, paket_rawat b
+				WHERE a.prid = b.prid AND
+					  a.ppid = ".$ppid;
+		$rs = $base->dbquery($sql);
+		
+		if($rs->fields['is_processed']=='t')
+		{
+			die("<script> alert('Tidak dapat di edit, karena sudah diproses. Untuk mengubahnya gunakan proses [Tambah/Hapus Paket]'); window.close();</script>");
+		}
+		
+		$tpl->assign(array(
+			'TITLE'				=> $base->getLang('EDIT TANGGAL').' : ',
+			'NAMA PAKET'		=> $rs->fields['text_for_bill'],
+			'TANGGAL'			=> $base->getLang('TANGGAL'),
+			'PPID'				=> $ppid,
+			'REGPID'			=> $regpid,
+			'SID'				=> MYSID,
+		));
+		
+		$tanggal = unserialize($rs->fields['tanggal']);
+		$oldtgl = array();
+		
+		if(!empty($tanggal))
+		{	
+			foreach($tanggal as $k => $tgl)
+			{
+				$oldtgl[$tgl] = $tgl;
+			}
+		}
+				
+		$sqllist = "SELECT DISTINCT date(input_date) as tanggal FROM bill_patient_row WHERE regpid = ".$regpid." ORDER BY tanggal";
+		$rslist = $base->dbquery($sqllist);
+		
+		while(!$rslist->EOF)
+		{
+			$tmpbill_tgl =  explode("-",$rslist->fields['tanggal']);
+			
+			$bill_tgl = $tmpbill_tgl[2].'-'.$tmpbill_tgl[1].'-'.$tmpbill_tgl[0];
+		
+			$tpl->assignDynamic('row',array(
+				'VTGL'		=> $rslist->fields['tanggal'],
+				'VTANGGAL'	=> $bill_tgl,
+				'VCHECKED'	=> ($oldtgl[$rslist->fields['tanggal']]== $rslist->fields['tanggal']) ? 'checked="checked"': '',
+			));
+			$tpl->parseConcatDynamic('row');
+			$rslist->moveNext();
+		}
+		$this->tpl = $tpl;
+	} /*}}}*/
+	
+	function sub_edit_tgl_paket_act($base) /*{{{*/
+	{
+		$ppid = $this->get_var('ppid');
+		$regpid = $this->get_var('regpid');
+		$newtgl = $this->get_var('newtgl');
+		$newqty = count($newtgl);
+				
+		if(empty($newtgl))
+		{
+			die("<script> alert('Tidak dapat di edit, tidak ada tanggal yang dipilih.'); window.close();</script>");
+		}
+		
+		$sql = "SELECT * FROM paket_pasien WHERE ppid = ".$ppid." AND regpid = ".$regpid;
+		
+		$rs = $base->dbquery($sql);
+		
+		$oldqty 		= $rs->fields['qty'];
+		$oldamount 		= $rs->fields['amount'];
+		$olddiscount 	= $rs->fields['discount'];
+		
+		$newamount = $oldamount / $oldqty * $newqty;
+		$newdiscount = $olddiscount / $oldqty * $newqty;
+		
+		$rec['qty'] 	= $newqty;
+		$rec['amount'] 	= $newamount.'.00';
+		$rec['discount']= $newdiscount.'.00';
+		$rec['tanggal']	= serialize($newtgl);
+		
+		$sql = $base->db->getUpdateSql($rs, $rec);
+		
+		if($sql=='')
+			die("<script>window.close();</script>");
+		else
+			$ok = $base->dbquery($sql);
+		
+		if(!$ok)
+			die("<script>alert('Data GAGAL di ubah');window.opener.location.reload();window.close();</script>");
+		else
+			die("<script>alert('Data telah di ubah');window.opener.location.reload();window.close();</script>");
+	} /*}}}*/
+	
+	function sub_paket_pasien_list($base) /*{{{*/
+	{
+	
+		$tpl = $base->_get_tpl('paket_pasien_list.html');
+		$tpl->defineDynamicBlock('row');
+		$tpl->defineDynamicBlock('riw');
+		$regpid = $this->get_var('regpid');
+		$pid = $this->get_var('pid');
+		$add_prid = $this->get_var('add_prid');
+				
+		$is_sub_paket = $this->get_var('is_sub_paket','f');
+		
+		$fgid = $this->get_patient_fgid($base,$regpid);
+		
+		if($fgid==3)
+			$umum = $this->get_var('vis_umum','f');
+		else
+			$umum = $this->get_var('vis_umum','t');
+		
+		$is_inpatient = $base->dbgetone("SELECT is_inpatient FROM regpatient WHERE regpid = ".$regpid);
+		
+		if($is_inpatient!='t')
+		{
+			$is_sub_paket ='t';
+			$disable_normal = 'disabled';
+		}		
+				
+		#$base->db->debug = true;
+		$sql = "SELECT 	a.*,b.paket_nama,c.name_real as petugas_entri , d.bpid
+						FROM paket_pasien a LEFT JOIN bill_patient_row d ON a.ppid = d.bill_id AND d.bphid = 31, paket_rawat b, person c
+						WHERE 	a.prid=b.prid AND c.pid=a.create_id AND a.regpid=".$regpid."";
+		$rs  = $base->dbQuery($sql);
+		if($rs->EOF)
+		{
+			$tpl->assign('row' , '<tr align="center"><td colspan="5">No Data</td></tr>');
+		}
+		$no = 1;
+		while(!$rs->EOF)
+		{
+			$hapus = '<a href="?mod=kasir_paket_detail&cmd=paket_pasien_hapus&regpid='.$regpid.'&pid='.$pid.'&ppid='.$rs->fields['ppid'].'&'.MYSID.'" 
+									onclick="if(!confirm(\'Jika ada bill item didalam paket ini maka item akan dikeluarkan dari paket ini atau mungkin masuk paket lain. Lanjut dengan hapus?\')) return false;"><img src="images/cancel_admission.gif" border=0 alt="hapus" /></a>';
+			
+			$tanggal = '';
+			$tgl = unserialize($rs->fields['tanggal']);
+			
+			if(!empty($tgl))
+			{
+				foreach($tgl as $k => $v)
+				{
+					$tanggal .= $v.'; ';
+				}
+			}
+			
+			$tpl->assignDynamic('row',array(
+				'VNO'				=> $no,
+				'VPAKET_NAMA'		=> $rs->fields['paket_nama'].'<br>'.$tanggal,
+				'VQTY'				=> $rs->fields['qty'],
+				'VPETUGAS'			=> $rs->fields['petugas_entri'],
+				'VFUNGSI'			=> ($rs->fields['bpid']!='') ? 'Sudah Simpan Bill' : $hapus,
+			));
+			$tpl->parseConcatDynamic('row');
+			$rs->moveNext();
+			$no++;
+		}
+		
+		// NEW SQL. paket boleh dobel, yg sama juga boleh
+		$sql = "SELECT 	a.paket_nama,a.prid
+				FROM paket_rawat a 
+				WHERE is_sub_paket='".$is_sub_paket."' AND is_umum = '".$umum."' AND DATE(now()) BETWEEN period_from AND period_to
+				ORDER BY a.prioritas";
+		$rs_pkt = $base->dbQuery($sql);
+		$dropd_pkt = $rs_pkt->GetMenu2('add_prid',$add_prid,true,false,0, 'class="texbox" id="combobox" onChange="frm.action=\'?mod=kasir_paket_detail&cmd=paket_pasien_list&regpid='.$regpid.'&pid='.$pid.'&'.MYSID.'\';frm.submit();"');
+		
+		if(!empty($add_prid))
+		{			
+			$curr_hcid = $this->get_patient_default_hcid($base,$regpid);
+			
+			$sql = "SELECT 	DISTINCT a.class_name,a.hcid
+					FROM 		hotel_class a, paket_tarif b
+					WHERE		a.hcid=b.hcid AND b.prid=".$add_prid." 
+					ORDER BY a.class_name";
+							#echo $sql;
+			$rs_cls = $base->dbQuery($sql);
+			$dropd_cls = $rs_cls->GetMenu2('add_hcid',$curr_hcid,false,false,0, 'class="texbox" id=add_hcid');
+			
+			//cek apakah sudah ada paket ini sebelumnya di paket pasien, kalau ada cek tanggalnya, supaya jgn ada yang double
+			$sql = "SELECT tanggal FROM paket_pasien where prid=".$add_prid." AND regpid = ".$regpid;
+			$rs_tgl = $base->dbquery($sql);
+			$tanggal = array();
+			while(!$rs_tgl->EOF)
+			{
+				$tanggal = array_merge($tanggal,unserialize($rs_tgl->fields['tanggal']));
+				$rs_tgl->movenext();
+			}
+									
+		}
+		
+		$is_sub_paket_f = ($is_sub_paket=='f')?'checked':'';
+		$is_sub_paket_t = ($is_sub_paket=='t')?'checked':'';
+		
+		$i = 0;
+				
+		if($add_prid!='')
+		{
+			$sql_hari = "SELECT distinct to_char(a.input_date,'YYYY-MM-DD') as input_date,to_char(a.input_date,'DD-MM-YYYY') as date_v
+									 FROM bill_patient_row a,regpatient b
+									 WHERE a.regpid = ".$regpid." AND a.regpid = b.regpid
+									 			 AND (CASE WHEN b.is_discharged IS TRUE THEN
+												 					a.input_date <= b.discharge_date
+												 			ELSE
+												 					a.input_date <= NOW()
+															END)
+									 ORDER BY to_char(a.input_date,'YYYY-MM-DD') ";									 
+			//echo '<pre>'.$sql_hari.'</pre>';			
+			$rs_hari = $base->dbquery($sql_hari);			
+			
+			while(!$rs_hari->EOF)
+			{
+				if(is_array($tanggal))
+				{
+					foreach($tanggal as $k => $v)
+					{
+						if($v == $rs_hari->fields['input_date'])
+						{
+							$disable = true;
+							break;
+						}
+						else
+							$disable = false;
+					}
+				}
+			
+				$tpl->assignDynamic('riw',array(
+					'VNO'					=> $i++,
+					'VTGLREAL'		=> $rs_hari->fields['input_date'],
+					'DISABLE'		=> ($disable) ? 'disabled="disabled"' : '',
+					'VCEKKIN'			=> ($is_sub_paket=='t' || $disable) ? '' : " checked='checked' ",
+					'VTGL'				=> $rs_hari->fields['date_v'],
+				));
+				$tpl->parseConcatDynamic('riw');
+				$rs_hari->movenext();
+			}
+		}
+		else
+		{
+			$tpl->assign('riw' , '');
+		}
+		
+		$tpl->assign(array(
+			'MAXROW'			=> $i,
+			'REGPID'			=> $regpid,
+			'PID'				=> $pid,
+			'DROPD_PAKET'		=> $dropd_pkt,
+			'DROPD_KELAS'		=> $dropd_cls,
+			'SID'				=> MYSID,
+			'IS_SUB_PAKET_F'=> $is_sub_paket_f,
+			'IS_SUB_PAKET_T'=> $is_sub_paket_t,
+			'cek_all'			=>	'check all',
+			'uncek_all'			=>	'uncheck all',
+			'DISABLED'			=> ($fgid==3) ? '' : 'disabled',
+			'DISNORMAL'			=> $disable_normal,
+			'DIS_UMUM_F'		=> ($umum!='t') ? 'checked="checked"' : '',
+			'DIS_UMUM_T'		=> ($umum=='t') ? 'checked="checked"' : '',
+			'VUMUM'				=> $umum,
+			'VCEKALL'			=> ($add_prid=='' || $is_sub_paket == 't')? 'none' : '',
+			'Normal'			=> $base->getLang('Paket Harian'),
+			'Khusus'			=> $base->getLang('Paket Perawatan'),
+			'KET'				=> $base->getLang('Pemilihan hari hanya untuk detail paket yang perhari')
+		));
+		$this->tpl = $tpl;
+	} /*}}}*/
+	
+	function sub_paket_pasien_act_add($base) /*{{{*/
+	{
+		//$base->db->debug = true;
+		$regpid = $this->get_var('regpid');
+		$pid = $this->get_var('pid');
+		$add_prid = $this->get_var('add_prid');
+		$add_hcid = $this->get_var('add_hcid');
+		//$add_qty = $this->get_var('add_qty',1);
+		
+		$vtgl =  serialize($this->get_var('vtgl'));
+		
+		$add_qty = count($this->get_var('vtgl'));
+		
+		$fgid = $this->get_patient_fgid($base,$regpid);
+		
+		if($add_qty < 1)
+			$add_qty = 1;
+		
+		if($add_hcid =='')
+		{
+			die("<script language='javascript'>alert('Gagal menyimpan. Belum ada tarif untuk paket ini.');window.close();</script>");
+		}
+		
+		// init for bill
+		$sql = "SELECT ((tarif-skb)*".$add_qty.") AS amount,((skb)*".$add_qty.") AS discount 
+				FROM paket_tarif 
+				WHERE prid=".$add_prid." AND hcid=".$add_hcid." AND fgid= ".$fgid;
+		$rs_tarif = $base->dbQuery($sql);
+		$amount = $rs_tarif->fields['amount'];
+		$discount = $rs_tarif->fields['discount'];
+		
+		if($amount == '' && $discount == '')
+		{
+			die("<script language='javascript'>alert('Gagal menyimpan. Belum ada tarif untuk paket ini.');window.close();</script>");
+		}
+		
+		$text_for_bill = $base->dbgetone('SELECT COALESCE(paket_nama_bill,paket_nama) FROM paket_rawat WHERE prid = '.$add_prid);
+		
+		$sqli = array();
+		$sqli[] = "INSERT INTO paket_pasien(regpid,prid,text_for_bill,create_id,modify_id,hcid,qty,amount,discount,tanggal)
+								VALUES(".$regpid.",".$add_prid.",'".$text_for_bill."',".$_SESSION['userdata']->pid.",".$_SESSION['userdata']->pid.",".$add_hcid.",".$add_qty.",".$amount.",".$discount.",'".$vtgl."')";
+		$base->db->beginTrans();
+		foreach($sqli as $k => $v)
+		{
+			$ok = $base->dbQuery($v);
+			if(!$ok)
+			{
+				$base->db->rollBackTrans();
+				break;
+			}
+		}
+		if($base->db->debug)
+		{
+			$base->db->rollBackTrans();
+			die('END OF DEBUG');
+		}
+		if($ok)
+			$base->db->commitTrans();
+			
+		die("<script language='javascript'>window.location.replace('?mod=kasir_paket_detail&cmd=paket_pasien_list&regpid=".$regpid."&pid=".$pid."&".MYSID."');</script>");
+	} /*}}}*/
+	
+	function sub_paket_pasien_hapus($base) /*{{{*/
+	{
+		//$base->db->debug = true;
+		$regpid = $this->get_var('regpid');
+		$ppid = $this->get_var('ppid');
+		$pid = $this->get_var('pid');
+		
+		$sqlu = array();
+		
+		
+
+		$is_proses = $base->dbgetone("SELECT is_processed FROM paket_pasien WHERE ppid=".$ppid."");
+		
+		if($is_proses == 't')
+		{
+			$sqlu[] = "UPDATE bill_patient_row 
+						SET amount=coalesce(cost_dr_orig,0) + coalesce(cost_jp_orig,0) + coalesce(cost_other_orig,0) + coalesce(sales_rs_orig,0),
+						    potongan = 0,
+							discount = 0,
+							bill_type = 'n',
+							cost_dr=cost_dr_orig, 
+							cost_jp = cost_jp_orig,
+							cost_other=cost_other_orig,
+							sales_rs=sales_rs_orig,
+							jml_masuk_paket = NULL,
+							harga_masuk_paket = NULL,
+							is_fix = NULL
+						WHERE regpid=".$regpid." AND ppid=".$ppid."";
+			/* $fgid = $this->get_patient_fgid($base,$regpid);
+			if($fgid=='t')
+			{
+				$sqlu[] = "UPDATE bill_patient_row 
+									SET cost_dr=cost_dr_orig, cost_jp = cost_jp_orig,cost_other=cost_other_orig,sales_rs=sales_rs_orig   
+									WHERE regpid=".$regpid." AND bpid IS NULL AND ppid=".$ppid."";
+			} */
+		}
+		
+		$sqlu[] = "UPDATE bill_patient_row SET is_paket='f',ppid=NULL,item_type=2 WHERE regpid=".$regpid." AND bpid IS NULL AND ppid=".$ppid."";
+		
+/*		
+		$sql = "SELECT DISTINCT(ppid) FROM bill_patient_row WHERE regpid=".$regpid." AND bpid IS NULL AND ppid IS NOT NULL";
+		$arr_bpr_ppid  = $base->db->GetCol($sql);
+		$imp_bpr_ppid = @implode(",",$arr_bpr_ppid);
+
+		if(!empty($imp_bpr_ppid))
+			$sqlu[] = "UPDATE paket_pasien SET is_processed='f' WHERE ppid IN(".$imp_bpr_ppid.")";
+*/
+		
+		$sqlu[] = "DELETE FROM bill_patient_row WHERE bphid = 31 AND regpid = ".$regpid." AND bill_id=".$ppid;
+		
+		$sqlu[] = "DELETE FROM paket_pasien WHERE ppid=".$ppid;
+		
+		$base->db->beginTrans();
+		foreach($sqlu as $k => $v)
+		{
+			$ok = $base->dbQuery($v);
+			if(!$ok)
+			{
+				$base->db->rollBackTrans();
+				break;
+			}
+		}
+		if($base->db->debug)
+		{
+			$base->db->rollBackTrans();
+			die('END OF DEBUG');
+		}
+		if($ok)
+			$base->db->commitTrans();
+		
+		
+		die("<script language='javascript'>window.location.replace('?mod=kasir_paket_detail&cmd=paket_pasien_list&regpid=".$regpid."&pid=".$pid."&".MYSID."');</script>");
+	} /*}}}*/
+	
+	function sub_edit_item($base) /*{{{*/
+	{
+		//$base->db->debug = true;
+		$tpl = $base->_get_tpl('paket_edit_item.html');
+		$regpid = $this->get_var('regpid');
+		$pid 		= $this->get_var('pid');
+		$ifirm_id = $this->get_firm_id_by_reg($base,$regpid);
+		$fgid = $this->get_patient_fgid($base,$regpid);
+		
+		$bprid 	= $this->get_var('bprid');
+		$newmode = $this->get_var('newmode');
+		$ppid = $this->get_var('ppid');
+		
+		$hcid = $base->dbgetone("SELECT b.hcid FROM regpatient a, vhotel_allbed b WHERE a.current_bed_nr = b.hbid AND a.regpid = ".$regpid);
+		if($hcid=='') $hcid = 0;
+		
+		$sql = "SELECT (CASE WHEN a.numcount > 0 OR (a.numcount < 0 AND a.bphid NOT IN (16,40))  THEN  
+                				get_bill_price_braw(a.bphid, a.bill_id, $hcid, a.title, a.ifirm_id, a.bphid_type, COALESCE((SELECT i.ttid FROM person i WHERE i.pid=a.doctor_id),1), COALESCE(c.fgid,1), a.input_date, a.regpid) 
+                		ELSE
+                				get_bill_price_braw(a.bphid, (SELECT bill_id FROM bill_patient_row WHERE bprid = a.retur_bprid), $hcid, a.title, b.ifirm_id, a.bphid_type, COALESCE((SELECT i.ttid FROM person i WHERE i.pid=a.doctor_id),1), COALESCE(c.fgid,1), a.input_date, a.regpid) 
+                		END) * a.numcount AS tarif_master ,
+						(CASE WHEN a.numcount > 0 OR (a.numcount < 0 AND a.bphid NOT IN (16,40))  THEN 
+                				get_bill_price_braw_cost_dr(a.bphid, a.bill_id, $hcid, a.title, b.ifirm_id, a.bphid_type, COALESCE((SELECT i.ttid FROM person i WHERE i.pid=a.doctor_id),1), COALESCE(c.fgid,1), a.input_date, a.regpid) 
+                 		 ELSE
+                				get_bill_price_braw_cost_dr(a.bphid, (SELECT bill_id FROM bill_patient_row WHERE bprid = a.retur_bprid), $hcid, a.title, b.ifirm_id, a.bphid_type, COALESCE((SELECT i.ttid FROM person i WHERE i.pid=a.doctor_id),1), COALESCE(c.fgid,1), a.input_date, a.regpid) 
+                 		 END) * a.numcount AS cost_dr_master ,
+						a.* 
+				FROM bill_patient_row a, regpatient b 
+					 LEFT JOIN insurance_firm c ON b.ifirm_id = c.ifirm_id
+				WHERE a.regpid=b.regpid AND a.bprid=".$bprid;
+		$rs  = $base->dbQuery($sql);
+		
+		//echo '<pre>'.$sql.'</pre>';
+		
+		$dp = new dateparse;
+		
+		$check_mode_1 = ($newmode==1) ? 'CHECKED':'';
+		$check_mode_2 = ($newmode==2) ? 'CHECKED':'';
+		$check_mode_3 = ($newmode==3) ? 'CHECKED':'';
+		$check_mode_4 = ($newmode==4) ? 'CHECKED':'';   // MCU
+		
+		// COMBO paket. kalo/buat mode 1 saja
+		if($newmode!=1)
+			$disabled_pkt = 'disabled' ;
+			
+		$sql = "SELECT a.paket_nama_bill , --||' '||COALESCE(b.text_for_bill,''),
+						b.ppid 
+				FROM paket_rawat a, paket_pasien b 
+				WHERE a.prid=b.prid AND b.regpid=".$regpid." 
+				ORDER BY a.prioritas";
+				
+		$rs_pkt = $base->dbQuery($sql);
+		$dropdown_pkt = $rs_pkt->GetMenu2('new_ppid',$ppid,true,false,0, 'class="textbox" id="new_ppid" '.$disabled_pkt);
+		
+		if($ifirm_id=='')
+		{
+			$dijamin = 0;
+			$dibayar = $rs->fields['tarif_master'];
+		}
+		else
+		{
+			if($fgid == 3)
+			{						
+				$dijamin = $rs->fields['tarif_master'];
+				if($rs->fields['bphid'] == 16)
+				{
+					if($rs->fields['is_dijamin'] == 't')
+						$dijamin = $rs->fields['tarif_master'];
+					else
+						$dijamin = 0;
+				}
+				//echo $rs->fields['description'].':'.$rs->fields['is_dijamin'].'<br>';
+			}
+			else
+			{
+				if($rs->fields['bphid']==16 && $rs->fields['is_dijamin']!='t' && $fgid > 1)
+					$dijamin = 0;
+				else
+					$dijamin = $rs->fields['tarif_master'];
+			}			
+			$dibayar = $rs->fields['tarif_master'] - $dijamin;
+		}	
+				
+		$tpl->assign(array(
+			'REGPID'		=> $regpid,
+			'PID'			=> $pid,
+			'BPRID'			=> $bprid,
+			'NEWMODE'		=> $newmode,
+			'PPID'			=> $ppid,
+			'SID'			=> MYSID,
+			
+			'ITEM'			=> $rs->fields['description'],
+			'INP_DATE'		=> $dp->dbtstamp2stringlong($rs->fields['input_date']),
+			'QTY'			=> round($rs->fields['numcount']),
+			'CHECK_MODE_1'	=> $check_mode_1,
+			'CHECK_MODE_2'	=> $check_mode_2,
+			'CHECK_MODE_3'	=> $check_mode_3,
+			'CHECK_MODE_4'	=> $check_mode_4,
+			'CB_PKT'		=> $dropdown_pkt,
+			'VDIJAMIN'		=> $dijamin,
+			'VDIBAYAR'		=> $dibayar,
+			'VMASTERPRICE'	=> round($rs->fields['tarif_master']),
+			'VCOST_DR'		=> round($rs->fields['cost_dr_master']),
+		));
+		
+		$this->tpl = $tpl;
+	} /*}}}*/
+	
+	function sub_edit_item_act($base)
+	{	
+		// $base->db->debug = true;
+
+		$regpid 		= $this->get_var('regpid');
+		$pid 			= $this->get_var('pid');
+		$sjp 			= $this->get_var('sjp',0);
+		
+		$no 			= $this->get_var('no');				// data array
+		$newmode 		= $this->get_var('newmode');	// data array
+		$newshare_dr 	= $this->get_var('newshare_dr');		// data array
+		$newskb 		= $this->get_var('newtxtskb');		// data array
+		$newiur 		= $this->get_var('newtxtiur');		// data array
+		$newppid 		= $this->get_var('ppid');			// data array
+		
+		$newnumcount	= $this->get_var('newnumcount');			// data array
+		
+		$mcu_bill_id = $base->dbgetone("SELECT bill_id FROM bill_patient_row WHERE bphid = 32 AND regpid = ".$regpid);
+		
+		// Start Transactions
+		$base->db->beginTrans();
+		
+		// masukan paket ke bill_patient_row
+		$sql_p = "SELECT a.*, d.coaid, d.coaid_out, b.ifirm_id, c.fgid , b.is_inpatient
+							FROM paket_pasien a , paket_rawat d, regpatient b 
+										LEFT JOIN insurance_firm c ON b.ifirm_id = c.ifirm_id 
+							WHERE a.regpid = b.regpid AND 
+										a.prid = d.prid AND
+										a.regpid = ".$regpid." AND
+										a.ppid NOT IN (SELECT bill_id FROM bill_patient_row WHERE regpid = ".$regpid." AND bphid = 31)";
+		$rs_p = $base->dbquery($sql_p);
+		
+		while(!$rs_p->EOF)
+		{			
+			$rec_p = array();
+			$rec_p['regpid'] 		= $rs_p->fields['regpid'];
+			$rec_p['bphid'] 		= 31;
+			$rec_p['bill_id'] 		= $rs_p->fields['ppid'];
+			$rec_p['coaid'] 		= ($rs_p->fields['is_inpatient']=='t') ? $rs_p->fields['coaid'] : $rs_p->fields['coaid_out'];
+			$rec_p['amount'] 		= $rs_p->fields['amount'];
+			$rec_p['potongan']		= $rs_p->fields['discount'];
+			$rec_p['real_amount'] 	= $rs_p->fields['amount'] + $rs_p->fields['discount'];
+			$rec_p['sales_rs'] 		= $rs_p->fields['amount'] + $rs_p->fields['discount'];
+			$rec_p['sales_rs_orig'] = $rs_p->fields['amount'] + $rs_p->fields['discount'];
+			$rec_p['numcount'] 		= $rs_p->fields['qty'];
+			$rec_p['skb_amount'] 	= $rs_p->fields['discount'];
+			$rec_p['title'] 		= 'Paket Rawat';
+			$rec_p['description'] 	= $rs_p->fields['text_for_bill'];
+			$rec_p['modify_id'] 	= $_SESSION['userdata']->pid;
+			$rec_p['create_id'] 	= $_SESSION['userdata']->pid;
+			$rec_p['ifirm_id'] 		= $rs_p->fields['ifirm_id'];
+			//$rec_p['is_dijamin']	= ($rs_p->fields['ifirm_id'] > 0) ? 't' : 'f';
+			$rec_p['fgid'] 			= $rs_p->fields['fgid'];
+			$rec_p['paket_id'] 		= $rs_p->fields['prid'];
+
+			// Tambah Id Master Paket By Rahmat
+			$rec_p['base_id'] 		= $rs_p->fields['prid'];
+
+			//$rec_p['is_fix'] 		= 1;
+			//echo '<pre>';
+			//print_r($rec_p);
+			//echo '</pre>';
+			
+			$sql = "SELECT * FROM bill_patient_row WHERE 1=2";
+			$rs  = $base->dbQuery($sql);
+			$sql_i = $base->db->getInsertSql($rs, $rec_p);
+			$ok  = $base->dbQuery($sql_i);
+			if(!$ok)
+			{
+				$base->db->rollBackTrans();
+				die('<script language="JavaScript">alert('.$base->getLang('Gagal Menyimpan Paket').');window.close();</script>');
+			}
+			
+			$rs_p->movenext();
+		}
+		
+		// DETAIL		
+		$sqlu = array();
+		foreach($newmode as $k => $v)
+		{
+			$rec = array();
+			
+			//echo $k.'<br>';
+			
+			$sql = "SELECT base_id, bphid,description, numcount,item_type,is_paket,ppid,discount,amount, potongan,real_amount, bill_type,
+							cost_dr,cost_other,cost_jp,sales_rs,
+							cost_dr_orig,cost_other_orig,cost_jp_orig,sales_rs_orig,
+							jml_masuk_paket, harga_masuk_paket, skb_amount, is_fix
+					FROM bill_patient_row 
+					WHERE bprid=".(($k < 0) ? $k * -1 : $k)." AND regpid=".$regpid;
+			$rs  = $base->dbQuery($sql);
+									
+			$nama_ruangan = "";
+			if($rs->fields['bphid']==7 && preg_match("/Biaya Kamar/i",$rs->fields['description']) && !empty($newppid[$k]))
+			{
+				$sql = "SELECT b.room_prefix||' '||b.room_nr
+								FROM   patient_bed_usage a,vhotel_allbed b,bill_patient_row c
+								WHERE  a.hbid=b.hbid AND a.pbuid=c.bill_id
+											 AND c.bprid=".(($k < 0) ? $k * -1 : $k);
+				$nama_ruangan = $base->dbGetOne($sql);
+				$addnote = "<br>&nbsp;Dirawat : ".$nama_ruangan;
+				$sqlu[] = "UPDATE paket_pasien SET add_note='".$addnote."' WHERE ppid=".$newppid[$k];
+				#echo $k;
+			}
+			
+			//echo $newppid[$k];
+						
+			$rec['cost_dr'] = $newshare_dr[$k];
+			$rec['sales_rs'] = $newskb[$k] + $newiur[$k] - $newshare_dr[$k];
+			
+			if($rs->fields['base_id']=='') $rs->fields['base_id'] = -1;
+			
+			if($newppid[$k]!= '')
+			{
+				$rs_tarif = $base->dbquery("SELECT c.* 
+											FROM paket_pasien a, paket_rawat b, paket_rawat_detail c 
+											WHERE a.prid = b.prid AND b.prid = c.prid AND 
+												  c.item_id = ".$rs->fields['base_id']." AND 
+												  a.ppid = ".$newppid[$k]." AND
+												  c.hcid = a.hcid");
+				if($newnumcount[$k] <> $rs->fields['numcount'])
+				{
+					$jumlah = $rs->fields['numcount'] - $newnumcount[$k];
+					$rec['jml_masuk_paket']		= $newnumcount[$k];
+					$rec['harga_masuk_paket']	= ($newnumcount[$k] / $rs->fields['numcount']) * ($rs->fields['amount'] + $rs->fields['potongan']);
+				}
+				else
+				{
+					$jumlah = $rs->fields['numcount'];
+				}
+				
+				$rec['cost_dr'] 	= ($jumlah / $rs->fields['numcount']) * $newshare_dr[$k];
+				$rec['cost_jp'] 	= ($jumlah / $rs->fields['numcount']) * 0;
+				$rec['cost_other'] 	= ($jumlah / $rs->fields['numcount']) * 0;
+				$rec['sales_rs'] 	= ($jumlah / $rs->fields['numcount']) * (($newiur[$k] + $newskb[$k]) - $rs_tarif->fields['sales_rs']);
+				
+				$rec['discount'] 	= 0;
+				$rec['bill_type'] 	= 'n';				
+				
+				if($rs->fields['ppid'] == '')				
+					$rec['real_amount'] = ($jumlah / $rs->fields['numcount']) * ($rs->fields['amount'] + $rs->fields['discount'] + $rs->fields['potongan']);
+			}
+										
+			$rec['item_type'] 	= $v;
+			$rec['is_paket'] 	= ($newmode[$k]==1 || $newmode[$k]==4)?'t':'f';
+			
+			if($newmode[$k]==4) // masuk mcu
+				$rec['ppid'] 		= $mcu_bill_id;
+			else
+				$rec['ppid'] 		= (empty($newppid[$k])) ? "null" : $newppid[$k];		
+			
+			$rec['potongan'] 	= $newskb[$k];
+			$rec['amount'] 		= $newiur[$k];
+			$rec['skb_amount'] 	= $newskb[$k];
+			$rec['is_fix'] 		= 1;
+						
+			$sqlu[] = $base->db->getUpdateSql($rs, $rec);
+						
+			// persiapin buat biaya administrasi
+			if($newmode[$k]==3)
+				$tot_umum += $newiur[$k];
+			
+			if($newmode[$k]==1 && $rand_ppid=='')
+				$rand_ppid = $rec['ppid'];
+		}
+		// END ---- DETAIL
+		
+		
+		// hapus dulu hitungan biaya selisih
+		$sqlu[] = "DELETE FROM bill_patient_row WHERE regpid=".$regpid." AND bphid=1 AND bill_id=-1";
+				
+		// hitung selisih obat operasi
+		$cbselisih 	= $this->get_var('cbselisih');
+		$rpselisih 	= $this->get_var('rpselisih',100);
+		if($cbselisih=='t')
+		{
+			$rec = array();
+			$rec['regpid'] 			= $regpid;
+			$rec['bphid'] 			= 1;
+			$rec['bill_id'] 		= '-1';
+			$rec['description'] 	= 'Selisih Biaya Obat Operasi';
+			$rec['item_type'] 		= 3;
+			$rec['is_paket'] 		= 'f';
+			$rec['amount'] 			= $rpselisih; // default 100 biar tampil dulu
+			$rec['real_amount']		= $rpselisih;
+			$sql = "SELECT * FROM bill_patient_row WHERE 1=2";
+			$rs  = $base->dbQuery($sql);
+			$sqlu[] = $base->db->getInsertSql($rs, $rec);
+			
+			$totum += $rpselisih;
+		}
+		
+		// hitung selisih operasi dgn penyulit
+		$cbopselisih 	= $this->get_var('cbopselisih');
+		$rpopselisih 	= $this->get_var('rpopselisih',100);
+		if($cbopselisih=='t')
+		{
+			$rec = array();
+			$rec['regpid'] 			= $regpid;
+			$rec['bphid'] 			= 1;
+			$rec['bill_id'] 		= '-1';
+			$rec['description'] = 'Selisih Biaya Operasi dengan Penyulit';
+			$rec['item_type'] 	= 3;
+			$rec['is_paket'] 		= 'f';
+			$rec['amount'] 			= $rpopselisih; // default 100 biar tampil dulu
+			$rec['real_amount'] = $rpopselisih;
+			$sql = "SELECT * FROM bill_patient_row WHERE 1=2";
+			$rs  = $base->dbQuery($sql);
+			$sqlu[] = $base->db->getInsertSql($rs, $rec);
+			
+			$totum += $rpopselisih;
+		}
+		
+		// hitung selisih operasi cito
+		$cbcito 	= $this->get_var('cbcito');
+		$rpcito 	= $this->get_var('rpcito',100);
+		if($cbcito=='t')
+		{
+			$rec = array();
+			$rec['regpid'] 			= $regpid;
+			$rec['bphid'] 			= 1;
+			$rec['bill_id'] 		= '-1';
+			$rec['description'] = 'Selisih Biaya Operasi Cyto';
+			$rec['item_type'] 	= 3;
+			$rec['is_paket'] 		= 'f';
+			$rec['amount'] 			= $rpcito; // default 100 biar tampil dulu
+			$rec['real_amount'] = $rpcito;
+			$sql = "SELECT * FROM bill_patient_row WHERE 1=2";
+			$rs  = $base->dbQuery($sql);
+			$sqlu[] = $base->db->getInsertSql($rs, $rec);
+			
+			$totum += $rpcito;
+		}
+		
+		// delete dulu administrasi
+		//$sqlu[] = "DELETE FROM bill_patient_row WHERE regpid=".$regpid." AND bphid=24 AND bill_id=-2";
+		// hitung and insert biaya administrasi
+		
+		//if($tot_umum>0)
+		//{
+		//	$rec = array();
+		//	$rec['regpid'] 			= $regpid;
+		//	$rec['bphid'] 			= 24;
+		//	$rec['bill_id'] 		= '-2';
+		//	$rec['description'] = 'Administrasi';
+		//	$rec['item_type'] 	= 3;
+		//	$rec['is_paket'] 		= 'f';
+		//	$rec['amount'] 			= ($tot_umum * (5/100));
+		//	$rec['real_amount'] = ($tot_umum * (5/100));
+		//	$sql = "SELECT * FROM bill_patient_row WHERE 1=2";
+		//	$rs  = $base->dbQuery($sql);
+		//	$sqlu[] = $base->db->getInsertSql($rs, $rec);
+		//} */
+				
+		// Update obat operasi secara otomatis
+		/*if($rand_ppid!='')
+		{
+			//$sqlu[] = "UPDATE bill_patient_row SET amount=0,discount=(amount+discount),is_paket='t',item_type=1,ppid=".$rand_ppid." WHERE regpid=".$regpid." AND bphid=29";
+			
+			$sql = "SELECT x.kode_trans_d FROM transaksi_d x,transaksi y WHERE x.kode_trans=y.kode_trans AND y.noreg=".$regpid." AND x.is_dijamin='t'";
+			$kode_trans_des = $base->db->GetCol($sql);
+			
+			if(!empty($kode_trans_des))
+			{
+				$imp_ktd = implode(",",$kode_trans_des);
+				//$sqlu[] = "UPDATE bill_patient_row 
+				//					 SET amount=0,discount=(amount+discount),is_paket='t',item_type=1,ppid=".$rand_ppid." 
+				//					 WHERE regpid=".$regpid." AND bphid=16 AND bprid IN(".$imp_ktd.")";
+				$sqlu[] = "UPDATE bill_patient_row 
+									 SET is_paket='t',item_type=1,ppid=".$rand_ppid." 
+									 WHERE regpid=".$regpid." AND bphid=16 AND bprid IN(".$imp_ktd.")";
+			}
+		}
+		*/
+		
+		// SET proses =  true;
+		if(!empty($sqlu))
+			$sqlu[] = "UPDATE paket_pasien SET is_processed='t' WHERE regpid=".$regpid."";
+		
+		// Update sjp, cuma buat di kwitansinya aja
+		$sqlu[] = "UPDATE regpatient SET sjp=".$sjp." WHERE regpid=".$regpid."";
+			
+		foreach($sqlu as $kk => $vv)
+		{
+			if($vv != '')
+			{
+				$ok = $base->dbQuery($vv);
+				if(!$ok)
+				{
+					$base->db->rollBackTrans();
+					break;
+				}
+			}
+		}
+		
+		if($base->db->debug)
+		{
+			$base->db->rollBackTrans();
+			die('END OF DEBUG');
+		}
+				
+		if($ok)
+		{
+			$base->db->commitTrans();
+		}
+		
+		die("<script language='javascript'>window.opener.location.reload();window.close();</script>");		
+		/*die("<script language='javascript'>window.opener.location.reload();window.location.replace('?mod=kasir_paket_detail&cmd=list_hasil_calculate&regpid=".$regpid."&pid=".$pid."&".MYSID."');</script>");		
+		*/
+	} /*}}}*/
+	
+	function sub_edit_sjp_act($base) /*{{{*/
+	{
+		$base->db->debug = true;
+		$regpid = $this->get_var('regpid');
+		$pid = $this->get_var('pid');
+		$jkid = $this->get_var('jkid',0);
+		
+		$sqlu = array();
+		
+		$sqlu[] = "UPDATE regpatient SET sjp=".jkid." WHERE regpid=".$regpid;
+		
+		$sql = "SELECT a.bprid,a.description
+									 ,get_tarif_bill_patient_row('perusahaan',a.bprid,".jkid.") AS perusahaan
+									 ,get_tarif_bill_patient_row('pasien',a.bprid,".jkid.") AS pasien
+									 ,get_tarif_bill_patient_row('perusahaan',a.bprid,".jkid.") + get_tarif_bill_patient_row('pasien',a.bprid,".jkid.") AS total
+									 ,a.amount,a.discount
+									 ,a.is_paket,a.item_type,a.ppid
+									 ,(CASE WHEN a.item_type=1 THEN
+													0
+										 WHEN a.item_type=2 THEN
+													get_tarif_bill_patient_row('pasien',a.bprid,".jkid.")
+										 ELSE
+													get_tarif_bill_patient_row('perusahaan',a.bprid,".jkid.") + get_tarif_bill_patient_row('pasien',a.bprid,".jkid.")
+										 END) AS new_amount
+									 ,(CASE WHEN a.item_type=1 THEN
+													get_tarif_bill_patient_row('perusahaan',a.bprid,".jkid.") + get_tarif_bill_patient_row('pasien',a.bprid,".jkid.")
+										 WHEN a.item_type=2 THEN
+													get_tarif_bill_patient_row('perusahaan',a.bprid,".jkid.")
+										 ELSE 0 END) AS new_discount
+						FROM   bill_patient_row a
+						WHERE  a.regpid=".$regpid;
+		$rs  = $base->dbQuery($sql);
+		while(!$rs->EOF)
+		{
+			if($rs->fields['new_amount']+$rs->fields['new_discount']==0)
+			{
+				/************************ KALO new_amount + new_discount = nol MAKA BYPASS SAJAH **********************/
+				continue;
+				/************************ KALO new_amount + new_discount = nol MAKA BYPASS SAJAH **********************/
+			}
+			
+			$sqlu[] = "	UPDATE 	bill_patient_row SET amount=".$rs->fields['new_amount'].",discount=".$rs->fields['new_discount']." 
+													,real_amount=".$rs->fields['new_amount']+$rs->fields['new_discount']."
+									WHERE 	regpid=".$regpid." AND bprid=".$rs->fields['bprid'];
+			
+			
+			// MULAI eksekyute
+			$base->db->beginTrans();
+			$base->kcfg['soft_error'] = true;
+			
+			foreach($sqlu as $k => $v)
+			{
+				$ok = $base->dbQuery($v);
+				if(!$ok)
+				{
+					$base->db->rollBackTrans();
+				}
+			}
+			
+			if($base->db->debug)
+			{
+				$base->db->rollBackTrans();
+				die('END OF DEBUG');
+			}
+			if($ok)
+				$base->db->commitTrans();
+				
+			$rs->moveNext();
+		}
+		
+		
+		die("<script language='javascript'>window.opener.location.reload();window.location.replace('?mod=kasir_paket_detail&cmd=list_hasil_calculate&regpid=".$regpid."&pid=".$pid."&".MYSID."');</script>");		
+	} /*}}}*/
+	
+	function is_bill_created($base)/*{{{*/
+	{
+		$regpid = $this->get_var('regpid');
+		$sql = "SELECT 't' FROM bill_patient WHERE regpid=".$regpid." LIMIT 1";
+		$created = $base->dbGetOne($sql);
+		if($created=='t')
+			return true;
+		else
+			return false;
+	}/*}}}*/
+	
+	function sub_get_harga_std($base)/*{{{*/
+	{
+		$mybprid = $this->get_var('mybprid');
+		$myregpid = $this->get_var('myregpid');
+	
+		$sql = "select a.*, b.hcid from regpatient a, vhotel_allbed b WHERE a.current_bed_nr = b.hbid AND a.regpid = ".$myregpid;
+		$rsreg = $base->dbquery($sql);
+		
+		$sql = "select a.*, coalesce(b.ttid,1) as ttid from bill_patient_row a LEFT JOIN person b ON coalesce(a.doctor_id,0) = b.pid WHERE a.bprid = ".$mybprid;
+		$rs = $base->dbquery($sql);
+	
+		$mybphid 		= $rs->fields['bphid'];
+		
+		if($rs->fields['numcount'] < 0) // untuk returan
+			$mybill_id		= $base->dbgetone("select bill_id from bill_patient_row where bprid = ".$rs->fields['retur_bprid']);
+		else
+			$mybill_id		= $rs->fields['bill_id'];
+		
+		$myhcid			= $rsreg->fields['hcid'];
+		if($myhcid=='') $myhcid = 0;
+		$mytitle		= $rs->fields['description'];
+		$myifirm_id		= 0;
+		$mybphid_type	= ($rs->fields['bphid_type']=='') ? 'null' : $rs->fields['bphid_type'];
+		$myttid			= $rs->fields['ttid'];
+		$myfgid			= 1;
+		
+		$sql = "SELECT get_bill_price_braw(".$mybphid.",".$mybill_id.",".$myhcid.",'".$mytitle."',".$myifirm_id.",".$mybphid_type.",".$myttid.",".$myfgid.")";
+		$hasil[0] = $base->dbgetone($sql);
+		
+		$sql = "SELECT get_bill_price_braw_cost_dr(".$mybphid.",".$mybill_id.",".$myhcid.",'".$mytitle."',".$myifirm_id.",".$mybphid_type.",".$myttid.",".$myfgid.")";
+		$hasil[1] = $base->dbgetone($sql);
+						
+        die(json_encode($hasil));		
+	}/*}}}*/
+		
+	function sub_get_selisih_umum($base)/*{{{*/
+	{
+		$mybprid = $this->get_var('mybprid');
+		$myregpid = $this->get_var('myregpid');
+		$myppid = $this->get_var('myppid');
+		$jaminan = $this->get_var('jaminan');
+	
+		$sql = "select a.*, b.hcid , c.fgid as pasienfgid
+				from regpatient a LEFT JOIN insurance_firm c ON a.ifirm_id = c.ifirm_id
+						, vhotel_allbed b 
+				WHERE a.current_bed_nr = b.hbid AND a.regpid = ".$myregpid;
+		$rsreg = $base->dbquery($sql);
+				
+		$sql = "select a.*, coalesce(b.ttid,1) as ttid from bill_patient_row a LEFT JOIN person b ON coalesce(a.doctor_id,0) = b.pid WHERE a.bprid = ".$mybprid;
+		$rs = $base->dbquery($sql);
+	
+		$mybphid 		= $rs->fields['bphid'];
+		
+		if($rs->fields['numcount'] < 0) // untuk returan
+			$mybill_id		= $base->dbgetone("select bill_id from bill_patient_row where bprid = ".$rs->fields['retur_bprid']);
+		else
+			$mybill_id		= $rs->fields['bill_id'];
+		
+		if($myppid!='')
+			$paket_hcid		= $base->dbgetone("select hcid from paket_pasien where ppid = ".$myppid);
+		else
+		{
+			$paket_hcid = $jaminan;
+			if($paket_hcid=='')
+				$paket_hcid		= $rsreg->fields['hcid'];
+		}
+			
+		if($paket_hcid =='') $paket_hcid = 0;
+		$pasienfgid		= ($rsreg->fields['pasienfgid'] == '') ? 1 : $rsreg->fields['pasienfgid'];
+		
+		$myhcid			= $rsreg->fields['hcid'];	
+		if($myhcid =='') $myhcid = 0;
+		
+		$mytitle		= $rs->fields['description'];
+		$myifirm_id		= 0;
+		$mybphid_type	= ($rs->fields['bphid_type']=='') ? 'null' : $rs->fields['bphid_type'];
+		$myttid			= $rs->fields['ttid'];
+		$myfgid			= 1;
+		
+		// untuk kelas registrasi [UMUM]
+		$hasil1 = array();
+		$sql = "SELECT get_bill_price_braw(".$mybphid.",".$mybill_id.",".$myhcid.",'".$mytitle."',".$myifirm_id.",".$mybphid_type.",".$myttid.",".$myfgid.")";
+		$hasil1[0] = $base->dbgetone($sql);		
+		$sql = "SELECT get_bill_price_braw_cost_dr(".$mybphid.",".$mybill_id.",".$myhcid.",'".$mytitle."',".$myifirm_id.",".$mybphid_type.",".$myttid.",".$myfgid.")";
+		$hasil1[1] = $base->dbgetone($sql);		
+		
+		// untuk kelas paket [UMUM]		
+		$hasil2 = array();
+		$sql = "SELECT get_bill_price_braw(".$mybphid.",".$mybill_id.",".$paket_hcid.",'".$mytitle."',".$myifirm_id.",".$mybphid_type.",".$myttid.",".$myfgid.")";
+		$hasil2[0] = $base->dbgetone($sql);		
+		$sql = "SELECT get_bill_price_braw_cost_dr(".$mybphid.",".$mybill_id.",".$paket_hcid.",'".$mytitle."',".$myifirm_id.",".$mybphid_type.",".$myttid.",".$myfgid.")";
+		$hasil2[1] = $base->dbgetone($sql);	
+		
+		// untuk kelas paket [PENJAMIN]		
+		$hasil3 = array();
+		$sql="SELECT get_bill_price_braw(".$mybphid.",".$mybill_id.",".$paket_hcid.",'".$mytitle."',".$myifirm_id.",".$mybphid_type.",".$myttid.",".$pasienfgid.")";
+		$hasil3[0] = $base->dbgetone($sql);		
+		$sql="SELECT get_bill_price_braw_cost_dr(".$mybphid.",".$mybill_id.",".$paket_hcid.",'".$mytitle."',".$myifirm_id.",".$mybphid_type.",".$myttid.",".$pasienfgid.")";
+		$hasil3[1] = $base->dbgetone($sql);		
+		
+		$selisihdr = $hasil1[1] - $hasil2[1];
+		$selisihtarif = $hasil1[0] - $hasil2[0];
+		$paketkelasdr = $hasil3[1];
+		
+		$jasadr = $paketkelasdr + $selisihdr;
+		
+		$hasil = array();
+		if($selisihtarif > 0)
+		{
+			$hasil[0] = $selisihtarif;
+			$hasil[1] = $jasadr;		
+		}
+		else
+		{
+			$hasil[0] = 0;
+			$hasil[1] = $hasil1[1];		
+		}
+				
+        die(json_encode($hasil));		
+	}/*}}}*/
+	
+	function sub_get_selisih_jamin($base)/*{{{*/
+	{
+		$mybprid = $this->get_var('mybprid');
+		$myregpid = $this->get_var('myregpid');
+		$myppid = $this->get_var('myppid');
+		$jaminan = $this->get_var('jaminan');
+	
+		$sql = "select a.*, b.hcid , c.fgid as pasienfgid
+				from regpatient a LEFT JOIN insurance_firm c ON a.ifirm_id = c.ifirm_id
+						, vhotel_allbed b 
+				WHERE a.current_bed_nr = b.hbid AND a.regpid = ".$myregpid;
+		$rsreg = $base->dbquery($sql);
+		
+		$sql = "select a.*, coalesce(b.ttid,1) as ttid from bill_patient_row a LEFT JOIN person b ON coalesce(a.doctor_id,0) = b.pid WHERE a.bprid = ".$mybprid;
+		$rs = $base->dbquery($sql);
+	
+		$mybphid 		= $rs->fields['bphid'];
+		
+		if($rs->fields['numcount'] < 0) // untuk returan
+			$mybill_id		= $base->dbgetone("select bill_id from bill_patient_row where bprid = ".$rs->fields['retur_bprid']);
+		else
+			$mybill_id		= $rs->fields['bill_id'];
+		
+		if($myppid!='')
+			$paket_hcid		= $base->dbgetone("select hcid from paket_pasien where ppid = ".$myppid);
+		else
+		{
+			$paket_hcid = $jaminan;
+			if($paket_hcid=='')
+				$paket_hcid		= $rsreg->fields['hcid'];
+		}
+			
+		if($paket_hcid =='') $paket_hcid = 0;
+		
+		$pasienfgid		= ($rsreg->fields['pasienfgid'] == '') ? 1 : $rsreg->fields['pasienfgid'];
+		
+		$myhcid			= $rsreg->fields['hcid'];			
+		if($myhcid =='') $myhcid = 0;
+		
+		$mytitle		= $rs->fields['description'];
+		$myifirm_id		= 0;
+		$mybphid_type	= ($rs->fields['bphid_type']=='') ? 'null' : $rs->fields['bphid_type'];
+		$myttid			= $rs->fields['ttid'];
+		$myfgid			= 1;
+		
+		// untuk kelas registrasi [UMUM]
+		$hasil1 = array();
+		$sql = "SELECT get_bill_price_braw(".$mybphid.",".$mybill_id.",".$myhcid.",'".$mytitle."',".$myifirm_id.",".$mybphid_type.",".$myttid.",".$myfgid.")";
+		$hasil1[0] = $base->dbgetone($sql);	
+		$sql = "SELECT get_bill_price_braw_cost_dr(".$mybphid.",".$mybill_id.",".$myhcid.",'".$mytitle."',".$myifirm_id.",".$mybphid_type.",".$myttid.",".$myfgid.")";
+		$hasil1[1] = $base->dbgetone($sql);		
+		
+		// untuk kelas paket [PENJAMIN]		
+		$hasil2 = array();
+		$sql = "SELECT get_bill_price_braw(".$mybphid.",".$mybill_id.",".$paket_hcid.",'".$mytitle."',".$myifirm_id.",".$mybphid_type.",".$myttid.",".$pasienfgid.")";
+		$hasil2[0] = $base->dbgetone($sql);		
+		$sql = "SELECT get_bill_price_braw_cost_dr(".$mybphid.",".$mybill_id.",".$paket_hcid.",'".$mytitle."',".$myifirm_id.",".$mybphid_type.",".$myttid.",".$pasienfgid.")";
+		$hasil2[1] = $base->dbgetone($sql);		
+		
+		$selisihdr = $hasil1[1] - $hasil2[1];
+		$selisihtarif = $hasil1[0] - $hasil2[0];
+		$paketkelasdr = $hasil2[1];
+		
+		$jasadr = $paketkelasdr + $selisihdr;
+		
+		$hasil = array();
+		if($selisihtarif > 0)
+		{
+			$hasil[0] = $selisihtarif;
+			$hasil[1] = $jasadr;		
+		}
+		else
+		{
+			$hasil[0] = 0;
+			$hasil[1] = $hasil1[1];		
+		}
+		
+        die(json_encode($hasil));		
+	}/*}}}*/
+}
+?>

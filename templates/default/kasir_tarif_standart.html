@@ -1,0 +1,101 @@
+<!-- start kasir_tarif_standart -->
+<script type="text/javascript" src="assets/scripts/tools.js" language="javascript"></script>
+<script type="text/javascript" language="javascript">
+$(function() { 
+    $("a[rel]").overlay({ 
+        expose: '#F6F8FD',
+        effect: 'apple', 
+        onBeforeLoad: function() { 
+            var wrap = this.getContent().find(".contentWrap"); 
+            wrap.load(this.getTrigger().attr("href")); 
+        } 
+    }); 
+})
+</script>
+<div class="general-container">
+
+    <div class="overlay" id="overlay"> 
+        <div class="contentWrap"></div> 
+    </div>
+
+    <form class="forms" action="?mod=adm_rawat_jalan&" method="post">
+        <header>{TITLE}</header> 
+        <div class="padding-10 form-bg">
+            <fieldset class="fth">
+                <div>
+                  <label>Nama Tarif</label>
+                  <input name="nama" type="text" value="{nama}">
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                  <label>Tipe Rawat</label>
+                  {CBRAWAT}
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                  <label>Tipe Tarif</label>
+                  {CBTARIF}
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                  <label>COA</label>
+                  {CBCOA}
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <input class="btn btn-default" type="button" name="add" value="{ADD}" onClick="NewWindow('?mod=kasir_addtarif_std&{SID}','Kasir','850','300','auto');return false;">
+            <input type="submit" name="btn_srch" value="cari" class="btn btn-primary">
+        </footer>
+    </form> 
+  
+    <form class="forms" action="?mod={VMOD2}&max={MAX}&" method="post">
+
+    <table width="100%" class="typ1 strp">
+      <legend>
+        <span style="float: right;margin-top: 5px;margin-right: 10px;font-size: 15px;font-family: roboto">Tarif Prioritas</span><div style="width: 35px;height: 15px;background-color: #93e9be;margin: 5px;float: right;"></div>
+      </legend>
+      <thead> 
+        <tr>
+        <th width="50" align="center">&nbsp;</th>
+        <th align="left">{NM_TARIF}</th>
+        <th align="left">{STATUS}</th>
+        <th align="left">{TIPE_TARIF}</th>
+        <th align="left">{CHARGE_TO}</th>
+        <th align="center">{DEPT}</th>
+        <th align="center">Riwayat Terakhir Update Tarif</th>
+        <th align="center">{TARIF}(Rp)</th>
+      </thead>
+      <tbody>
+      <!-- BEGIN DYNAMIC BLOCK: row -->
+      <tr {BG_PRIORITAS}> 
+        <td width="50" align="center">{CHECK}</td>
+        <td>{VNM_TARIF}</td>
+        <td>{VSTATUS}</td>
+        <td>{VTIPE_TARIF}</td>
+        <td width="110">{VCHARGE_TO}</td>
+        <td align="center">{VDEPT}</td>
+        <td align="center">{VEDIT}</td>
+        <td width="170" align="center">
+            <!--{VTARIF}-->
+            <!-- &nbsp;<a href=""><img src="images/icon/rp.gif" onClick="NewWindow('?mod=kasir_controller_popup&cmd=kasir_tarif_statis&tsid={TSID}&SID','TarifKhusus','600','550','yes');return false;" alt="Lihat Harga Khusus!" border=0></a> -->
+            <input type="button" name="btn_tarif" value="Tarif" class="btn btn-default" onclick="NewWindow('?mod=kasir_controller_popup&cmd=kasir_tarif_statis&tsid={TSID}&SID','TarifKhusus','600','550','yes');return false;">
+            <input type="button" name="btn_tarif" value="Edit" class="btn btn-default" onclick="NewWindow('?mod=kasir_addtarif_std&tsid={TSID}&SID','TarifKhusus','900','400','yes');return false;">
+        </td>
+      </tr>
+      <!-- END DYNAMIC BLOCK: row -->
+      </tbody>
+  
+  </table>
+
+        <footer>
+            {KET} {BUTTON} 
+        </footer>
+
+    </form>
+
+</div>
+<!-- end kasir_tarif_standart -->

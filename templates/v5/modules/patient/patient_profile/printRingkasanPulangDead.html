@@ -1,0 +1,1114 @@
+<style type="text/css">
+    table { border: 1px solid !important; }
+    table tr th { vertical-align: middle; text-transform: uppercase; border: 1px solid !important; }
+    table tr td { line-height: .9em !important; padding: 5px !important; }
+    .lh-1em { line-height: 1.4em; }
+    #hhr ul li span { width: 100px !important; }
+</style>
+
+<style media="print">
+    @page {
+        margin-top: 1cm;
+        padding: 0;
+    }
+
+    body {
+        margin: 0;
+        margin-top: -2cm;
+        margin-left: -.2cm;
+        margin-right: -.2cm;
+    }
+</style>
+
+<script type="text/javascript">
+    $( document ).ready(function ()
+    {
+        ShowPage (1);
+
+        // Page 1
+        SetBlnThn ('bln_thn1', '{bulan1}', '{tahun1}');
+        SetVal ('jenis_kelamin1', '{jenis_kelamin1}');
+        SplitDate ('tgl_lahir1', '{tgl_lahir1}');
+        SetVal ('status_kependudukan1', '{status_kependudukan1}');
+        SetVal ('hub_kep_rt1', '{hub_kep_rt1}');
+        SplitDate ('tgl_dead1', '{tgl_dead1}');
+        SetVal ('dead_place1', '{dead_place1}');
+        SetVal ('status_jenazah1', '{status_jenazah1}');
+        SetHide ('status_jenazah_show1', '{status_jenazah1}');
+        SplitDate ('waktu_status_jenazah1', '{waktu_status_jenazah1}');
+        SetVal ('kualifikasi_pemeriksa1', '{kualifikasi_pemeriksa1}');
+        SplitDate ('waktu_pemeriksaan_jenazah1', '{waktu_pemeriksaan_jenazah1}');
+        SetVal ('dasar_diagnosis1', '{dasar_diagnosis1}');
+        SetVal ('kelompok_penyebab_kematian1', '{kelompok_penyebab_kematian1}');
+
+        // Page 2
+        SetBlnThn ('bln_thn2', '{bulan2}', '{tahun2}');
+        SetVal ('jenis_kelamin2', '{jenis_kelamin2}');
+        SplitDate ('tgl_lahir2', '{tgl_lahir2}');
+        SetVal ('status_kependudukan2', '{status_kependudukan2}');
+        SetVal ('hub_kep_rt1', '{hub_kep_rt1}');
+        SplitDate ('tgl_dead2', '{tgl_dead2}');
+        SetVal ('dead_place2', '{dead_place2}');
+        SetVal ('status_jenazah2', '{status_jenazah2}');
+        SetHide ('status_jenazah_show2', '{status_jenazah2}');
+        SplitDate ('waktu_status_jenazah2', '{waktu_status_jenazah2}');
+        SetVal ('kualifikasi_pemeriksa2', '{kualifikasi_pemeriksa2}');
+        SplitDate ('waktu_pemeriksaan_jenazah2', '{waktu_pemeriksaan_jenazah2}');
+        SetVal ('dasar_diagnosis2', '{dasar_diagnosis2}');
+        SetVal ('kelompok_penyebab_kematian2', '{kelompok_penyebab_kematian2}');
+        SetZero ('table_bulan1', '{table_bulan1}');
+        SetZero ('table_hari1', '{table_hari1}');
+        SetZero ('table_bulan2', '{table_bulan2}');
+        SetZero ('table_hari2', '{table_hari2}');
+        SetZero ('table_bulan3', '{table_bulan3}');
+        SetZero ('table_hari3', '{table_hari3}');
+        SetZero ('table_bulan4', '{table_bulan4}');
+        SetZero ('table_hari4', '{table_hari4}');
+        SetZero ('table_bulan5', '{table_bulan5}');
+        SetZero ('table_hari5', '{table_hari5}');
+        SetZero ('table_bulan6', '{table_bulan6}');
+        SetZero ('table_hari6', '{table_hari6}');
+        SetZero ('table_bulan7', '{table_bulan7}');
+        SetZero ('table_hari7', '{table_hari7}');
+        SetZero ('table_bulan8', '{table_bulan8}');
+        SetZero ('table_hari8', '{table_hari8}');
+        SetZero ('table_bulan9', '{table_bulan9}');
+        SetZero ('table_hari9', '{table_hari9}');
+    });
+
+    function ShowPage (page)
+    {
+        $('[data-page^="page"]').hide();
+        $('[data-page="page' + page + '"]').show();
+    }
+
+    function SetBlnThn (idx, bln, thn)
+    {
+        $('[data-name="' + idx + '"]').html(AddZero(bln, 2) + ' / ' + thn);
+    }
+
+    function SetVal (nama, val)
+    {
+        var html_value_img = '&nbsp;<img src="{PATH_ASSETS}images/ceklist.gif" />';
+        var arr_val = val.split(';');
+
+        $.each(arr_val, function (k, v)
+        {
+            $('[data-name="' + nama + '"][data-value="' + v + '"]').html(html_value_img);
+        });
+    }
+
+    function SetHide (nama, val)
+    {
+        $('[data-name="' + nama + '"]').hide();
+        $('[data-name="' + nama + '"][data-value="' + val + '"]').show();
+    }
+
+    function SplitDate (nama, val)
+    {
+        if (val != '')
+        {
+            var tanggal = val.split('-');
+
+            $('[data-name="' + nama + '"][data-value="tgl"]').html(AddZero(tanggal[0], 2));
+            $('[data-name="' + nama + '"][data-value="bln"]').html(AddZero(tanggal[1], 2));
+            $('[data-name="' + nama + '"][data-value="thn"]').html(tanggal[2]);
+        }
+    }
+
+    function SetZero (nama, val)
+    {
+        $('[data-name="' + nama + '"]').html(AddZero(val, 2));
+    }
+
+    function AddZero (str, max)
+    {
+        str = str.toString();
+        var ret = str.length < max ? AddZero("0" + str, max) : str;
+
+        return ret;
+    }
+</script>
+
+<div id="functions">
+    <ul>
+        <li><a href="javascript:void(0)" onClick="window.print();">Cetak</a></li>
+        <li><a href="javascript:void(0)" onClick="window.close();">Tutup</a></li>
+        <li><a href="javascript:void(0)" onClick="ShowPage(1);">Page 1</a></li>
+        <li><a href="javascript:void(0)" onClick="ShowPage(2);">Page 2</a></li>
+    </ul>
+</div>
+
+<div id="previews">
+    <div id="lhd" class="noborder">
+        <div id="ftr" class="tp3">
+            <div class="wpr">
+                <h3 class="rgt" style="text-align: left;">
+                    Sertifikat Medis Penyebab Kematian
+                </h3>
+
+                <h3 class="rgt" style="width: 100px; text-align: center; border: 1px solid #000;">
+                    RAHASIA
+                </h3>
+            </div>
+
+            <div class="wpr">&nbsp;</div>
+
+            <div class="wpr">
+                <div class="lgo" style="float: right;">
+                    <img src="{PATH_ASSETS}{RSLOGO}" style="height: 50px;" />
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div style="font-size: 1.1em !important; margin-top: -20px !important" data-page='page1'>
+        <table class="pad" width="100%" style="border: none !important; margin-top: -10px !important;">
+            <tbody>
+                <tr>
+                    <td style="width: 50px;">Bln/Thn :</td>
+                    <td data-name="bln_thn1">&nbsp;</td>
+                    <td style="width: 120px;">Nama Rumah Sakit :</td>
+                    <td><b>{nama_rs1}</b></td>
+                    <td style="width: 120px;">Kode Rumah Sakit :</td>
+                    <td>{kode_rs1}</td>
+                </tr>
+                <tr>
+                    <td style="width: 5px;" colspan="2">No. Urut Pencatatan Kematian :</td>
+                    <td colspan="2">{no_urut_kematian1}</td>
+                    <td>No. Rekam Medis :</td>
+                    <td>{no_rm1}</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <table class="pad" width="100%" style="border: none !important;">
+            <thead>
+                <tr>
+                    <th style="text-align: left;" colspan="11">I. Identitas Jenazah</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td style="width: 17%;">1. Nama Lengkap</td>
+                    <td colspan="5">: {nama_lengkap1}</td>
+                </tr>
+                <tr>
+                    <td>2. No. Induk Kependudukan (NIK)</td>
+                    <td>: {nik1}</td>
+                    <td>No. Kartu Keluarga</td>
+                    <td colspan="3">{no_kk1}</td>
+                </tr>
+                <tr>
+                    <td colspan="6">&nbsp;</td>
+                </tr>
+                <tr>
+                    <td>3. Jenis Kelamin</td>
+                    <td>
+                        : 1. Laki - Laki
+                        <label data-name="jenis_kelamin1" data-value="m">&nbsp;</label>
+                    </td>
+                    <td colspan="4">
+                        2. Perempuan
+                        <label data-name="jenis_kelamin1" data-value="f">&nbsp;</label>
+                    </td>
+                </tr>
+                <tr>
+                    <td>4. Tempat / Tanggal Lahir</td>
+                    <td>: {tempat_lahir1}</td>
+                    <td>
+                        Tanggal&nbsp;
+                        <label data-name="tgl_lahir1" data-value="tgl">&nbsp;</label>
+                    </td>
+                    <td>
+                        Bulan&nbsp;
+                        <label data-name="tgl_lahir1" data-value="bln">&nbsp;</label>
+                    </td>
+                    <td colspan="2">
+                        Tahun&nbsp;
+                        <label data-name="tgl_lahir1" data-value="thn">&nbsp;</label>
+                    </td>
+                </tr>
+                <tr>
+                    <td>5. Agama</td>
+                    <td colspan="5">: {agama1}</td>
+                </tr>
+                <tr>
+                    <td rowspan="3">6. Alamat Tempat Tinggal</td>
+                    <td>: Jalan / Gang</td>
+                    <td colspan="4">{jalan_rumah1}</td>
+                </tr>
+                <tr>
+                    <td>&nbsp;&nbsp;Kelurahan / Desa</td>
+                    <td>{kelurahan_rumah1}</td>
+                    <td>Kecamatan</td>
+                    <td colspan="2">{kecamatan_rumah1}</td>
+                </tr>
+                <tr>
+                    <td>&nbsp;&nbsp;Kota / Kab</td>
+                    <td>{kota_rumah1}</td>
+                    <td>Kode Pos</td>
+                    <td>{kode_pos_rumah1}</td>
+                    <td>
+                        Telp&nbsp;
+                        <label>{telp_rumah1}</label>
+                    </td>
+                </tr>
+                <tr>
+                    <td colspan="6">&nbsp;</td>
+                </tr>
+                <tr>
+                    <td>7. Status Kependudukan</td>
+                    <td>
+                        : 1. Penduduk
+                        <label data-name="status_kependudukan1" data-value="penduduk">&nbsp;</label>
+                    </td>
+                    <td colspan="4">
+                        2. Bukan Penduduk
+                        <label data-name="status_kependudukan1" data-value="bukan penduduk">&nbsp;</label>
+                    </td>
+                </tr>
+                <tr>
+                    <td rowspan="2">
+                        <p class="lh-1em">
+                            8. Hubungan Dengan Kepala Rumah<br />
+                            &nbsp;&nbsp;&nbsp;&nbsp;Tangga
+                        </p>
+                    </td>
+                    <td>
+                        : 1. Kepala Rumah Tangga
+                        <label data-name="hub_kep_rt1" data-value="kepala rumah tangga">&nbsp;</label>
+                    </td>
+                    <td>
+                        2. Suami / Isteri
+                        <label data-name="hub_kep_rt1" data-value="suami / isteri">&nbsp;</label>
+                    </td>
+                    <td>
+                        3. Anak
+                        <label data-name="hub_kep_rt1" data-value="anak">&nbsp;</label>
+                    </td>
+                    <td>
+                        4. Menantu
+                        <label data-name="hub_kep_rt1" data-value="menantu">&nbsp;</label>
+                    </td>
+                    <td>
+                        5. Cucu
+                        <label data-name="hub_kep_rt1" data-value="cucu">&nbsp;</label>
+                    </td>
+                </tr>
+                <tr>
+                    <td>
+                        &nbsp;&nbsp;6. Orang Tua / Mertua
+                        <label data-name="hub_kep_rt1" data-value="orang tua / mertua">&nbsp;</label>
+                    </td>
+                    <td>
+                        7. Famili Lain
+                        <label data-name="hub_kep_rt1" data-value="famili lain">&nbsp;</label>
+                    </td>
+                    <td>
+                        8. Pembantu Rumah Tangga
+                        <label data-name="hub_kep_rt1" data-value="pembantu rumah tangga">&nbsp;</label>
+                    </td>
+                    <td>
+                        9. Lainnya
+                        <label data-name="hub_kep_rt1" data-value="lainnya">&nbsp;</label>
+                    </td>
+                </tr>
+                <tr>
+                    <td>9a. Waktu Meninggal</td>
+                    <td>
+                        : Tanggal&nbsp;
+                        <label data-name="tgl_dead1" data-value="tgl">&nbsp;</label>
+                    </td>
+                    <td>
+                        Bulan&nbsp;
+                        <label data-name="tgl_dead1" data-value="bln">&nbsp;</label>
+                    </td>
+                    <td>
+                        Tahun&nbsp;
+                        <label data-name="tgl_dead1" data-value="thn">&nbsp;</label>
+                    </td>
+                    <td>
+                        Pukul&nbsp;
+                        <label>{jam_dead1}</label>
+                    </td>
+                    <td>
+                        9b. Umur Saat Meninggal&nbsp;
+                        <label>{umur_dead1}</label>
+                    </td>
+                </tr>
+                <tr>
+                    <td colspan="6">&nbsp;</td>
+                </tr>
+                <tr>
+                    <td rowspan="3">10. Tempat Meninggal</td>
+                    <td>
+                        : 1. Rumah Sakit
+                        <label data-name="dead_place1" data-value="rumah sakit">&nbsp;</label>
+                    </td>
+                    <td colspan="4">
+                        4. Rumah Tempat Tinggal
+                        <label data-name="dead_place1" data-value="rumah tempat tinggal">&nbsp;</label>
+                    </td>
+                </tr>
+                <tr>
+                    <td>
+                        &nbsp;&nbsp;2. Puskesmas
+                        <label data-name="dead_place1" data-value="puskesmas">&nbsp;</label>
+                    </td>
+                    <td colspan="4">
+                        5. Lainnya
+
+                        <label data-name="dead_place1" data-value="lainnya">&nbsp;</label>
+                        <font>: {dead_place1_5_txt}</font>
+                    </td>
+                </tr>
+                <tr>
+                    <td colspan="5">
+                        &nbsp;&nbsp;3. Rumah Bersalin
+                        <label data-name="dead_place1" data-value="rumah bersalin">&nbsp;</label>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+
+        <table class="pad" width="100%" style="border: none !important; margin-top: 10px;">
+            <thead>
+                <tr>
+                    <th style="text-align: left;" colspan="9">II. Keterangan Khusus Kasus Kematian di Rumah atau Lainnya (<i>Termasuk DoA</i>)</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>1. Status Jenazah</td>
+                    <td colspan="4">
+                        : 1. Belum Dimakamkan / Belum dikremasi
+                        <label data-name="status_jenazah1" data-value="belum dimakamkan">&nbsp;</label>
+                    </td>
+                </tr>
+                <tr>
+                    <td>&nbsp;</td>
+                    <td>
+                        &nbsp;&nbsp;2. Telah Dimakamkan / Telah dikremasi :
+                        <label data-name="status_jenazah1" data-value="telah dimakamkan">&nbsp;</label>
+                    </td>
+                    <td data-name="status_jenazah_show1" data-value="telah dimakamkan">
+                        Tanggal&nbsp;
+                        <label data-name="waktu_status_jenazah1" data-value="tgl">&nbsp;</label>
+                    </td>
+                    <td data-name="status_jenazah_show1" data-value="telah dimakamkan">
+                        Bulan&nbsp;
+                        <label data-name="waktu_status_jenazah1" data-value="bln">&nbsp;</label>
+                    </td>
+                    <td data-name="status_jenazah_show1" data-value="telah dimakamkan">
+                        Tahun&nbsp;
+                        <label data-name="waktu_status_jenazah1" data-value="thn">&nbsp;</label>
+                    </td>
+                </tr>
+                <tr>
+                    <td style="width: 17%;">2. Nama Pemeriksa Jenazah</td>
+                    <td style="width: 25%;">: {pemeriksa_jenazah1}</td>
+                    <td>Kualifikasi Pemeriksa :</td>
+                    <td>
+                        1. Medis
+                        <label data-name="kualifikasi_pemeriksa1" data-value="medis">&nbsp;</label>
+                    </td>
+                    <td colspan="2">
+                        2. Paramedis
+                        <label data-name="kualifikasi_pemeriksa1" data-value="paramedis">&nbsp;</label>
+                    </td>
+                </tr>
+                <tr>
+                    <td>3. Waktu Pemeriksa Jenazah</td>
+                    <td>
+                        : Tanggal&nbsp;
+                        <label data-name="waktu_pemeriksaan_jenazah1" data-value="tgl">&nbsp;</label>
+                    </td>
+                    <td>
+                        Bulan&nbsp;
+                        <label data-name="waktu_pemeriksaan_jenazah1" data-value="bln">&nbsp;</label>
+                    </td>
+                    <td>
+                        Tahun&nbsp;
+                        <label data-name="waktu_pemeriksaan_jenazah1" data-value="thn">&nbsp;</label>
+                    </td>
+                    <td>
+                        Pukul&nbsp;
+                        <label>{jam_periksa_jenazah1}</label>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+
+        <table class="pad" width="100%" style="border: none !important; margin-top: 10px;">
+            <thead>
+                <tr>
+                    <th style="text-align: left;" colspan="4">III. Penyebab Kematian</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td rowspan="3">
+                        <p class="lh-1em">
+                            1. Dasar Diagnosis<br />
+                            &nbsp;&nbsp;&nbsp;<font style="font-weight: bold; font-style: italic;">(Dapat lebih dari satu)</font>
+                        </p>
+                    </td>
+                    <td>
+                        : 1. Rekam Medis
+                        <label data-name="dasar_diagnosis1" data-value="rekam medis">&nbsp;</label>
+                    </td>
+                    <td>
+                        2. Pemeriksaan Luar Jenazah
+                        <label data-name="dasar_diagnosis1" data-value="pemeriksaan luar jenazah">&nbsp;</label>
+                    </td>
+                    <td>
+                        3. Autopsi Forensik
+                        <label data-name="dasar_diagnosis1" data-value="autopsi forensik">&nbsp;</label>
+                    </td>
+                </tr>
+                <tr>
+                    <td>
+                        &nbsp;&nbsp;4. Autopsi Medis
+                        <label data-name="dasar_diagnosis1" data-value="autopsi medis">&nbsp;</label>
+                    </td>
+                    <td colspan="2">
+                        5. Autopsi Verbal
+                        <label data-name="dasar_diagnosis1" data-value="autopsi verbal">&nbsp;</label>
+                    </td>
+                </tr>
+                <tr>
+                    <td>
+                        &nbsp;&nbsp;6. Surat Keterangan Lainnya
+                        <label data-name="dasar_diagnosis1" data-value="surat keterangan lainnya">&nbsp;</label>
+                    </td>
+                    <td colspan="2">{dasar_diagnosis_lain_txt1}</td>
+                </tr>
+                <tr>
+                    <td colspan="4">
+                        2. Kelompok Penyebab Kematian&nbsp;
+                        <font style="font-weight: bold; font-style: italic;">(Lingkari Salah Satu)</font> :
+                    </td>
+                </tr>
+                <tr>
+                    <td style="text-align: center;" colspan="3"><b>PENYAKIT / GANGGUAN</b></td>
+                    <td style="text-align: center;"><b>CEDERA **)</b></td>
+                </tr>
+                <tr>
+                    <td>
+                        &nbsp;&nbsp;&nbsp;
+                        <b>1. Penyakit Khusus *)</b>
+                        <label data-name="kelompok_penyebab_kematian1" data-value="penyakit khusus">&nbsp;</label>
+                    </td>
+                    <td>
+                        <b>4. Gangguan Maternal (Kehamilan / Persalinan / Nifas)</b>
+                        <label data-name="kelompok_penyebab_kematian1" data-value="gangguan maternal">&nbsp;</label>
+                    </td>
+                    <td>
+                        <b>7. Cedera Kecelakaan Lalu Lintas</b>
+                        <label data-name="kelompok_penyebab_kematian1" data-value="cedera kecelakaan lalu lintas">&nbsp;</label>
+                    </td>
+                </tr>
+                <tr>
+                    <td>
+                        &nbsp;&nbsp;&nbsp;
+                        <b>2. Penyakit Menular</b>
+                        <label data-name="kelompok_penyebab_kematian1" data-value="penyakit menular">&nbsp;</label>
+                    </td>
+                    <td>
+                        <b>5. Gangguan Perinatal (0 - 6 Hari)</b>
+                        <label data-name="kelompok_penyebab_kematian1" data-value="gangguan perinatal">&nbsp;</label>
+                    </td>
+                    <td>
+                        <b>8. Cedera Kecelakaan Kerja</b>
+                        <label data-name="kelompok_penyebab_kematian1" data-value="cedera kecelakaan kerja">&nbsp;</label>
+                    </td>
+                </tr>
+                <tr>
+                    <td>
+                        &nbsp;&nbsp;&nbsp;
+                        <b>3. Penyakit Tidak Menular</b>
+                        <label data-name="kelompok_penyebab_kematian1" data-value="penyakit tidak menular">&nbsp;</label>
+                    </td>
+                    <td>
+                        <b>6. Gangguan, Tanda dan Kondisi Lainnya</b>
+                        <label data-name="kelompok_penyebab_kematian1" data-value="gangguan, tanda dan kondisi lainnya">&nbsp;</label>
+                    </td>
+                    <td>
+                        <b>9. Cedera Lainnya</b>
+                        <label data-name="kelompok_penyebab_kematian1" data-value="cedera lainnya">&nbsp;</label>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div id="ftr" class="tp6">
+            <div class="wpr">
+                <div style="line-height: 2em;">
+                    <br />
+                    <center>Pihak Yang Menerima,</center>
+                    <br />
+                    <br />
+                    <br />
+                    <label>Nama Jelas, {pihak_menerima1}</label><br />
+                    <hr style="margin: 0; padding: 0;" />
+                    Hub. dg Almarhum/ah
+                </div>
+            </div>
+
+            <div class="wpr">&nbsp;</div>
+
+            <div class="wpr">&nbsp;</div>
+
+            <div class="wpr">&nbsp;</div>
+
+            <div class="wpr">&nbsp;</div>
+
+            <div class="wpr">
+                <div style="line-height: 2em;">
+                    {tempat_document1}, {tgl_document1}<br />
+                    <center>Dokter Yang Menerangkan,</center>
+                    <br />
+                    <br />
+                    <br />
+                    <label>Nama Jelas, {dokter_menerangkan1}</label><br />
+                    <hr style="margin: 0; padding: 0;" />
+                    Jabatan & Cap Instansi
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div style="font-size: 1.1em !important; margin-top: -20px !important" data-page='page2'>
+        <table class="pad" width="100%" style="border: none !important; margin-top: -10px !important;">
+            <tbody>
+                <tr>
+                    <td style="width: 50px;">Bln/Thn :</td>
+                    <td data-name="bln_thn2">&nbsp;</td>
+                    <td style="width: 120px;">Nama Rumah Sakit :</td>
+                    <td><b>{nama_rs2}</b></td>
+                    <td style="width: 120px;">Kode Rumah Sakit :</td>
+                    <td>{kode_rs2}</td>
+                </tr>
+                <tr>
+                    <td style="width: 5px;" colspan="2">No. Urut Pencatatan Kematian :</td>
+                    <td colspan="2">{no_urut_kematian2}</td>
+                    <td>No. Rekam Medis :</td>
+                    <td>{no_rm2}</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <table class="pad" width="100%" style="border: none !important;">
+            <thead>
+                <tr>
+                    <th style="text-align: left;" colspan="11">I. Identitas Jenazah</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td style="width: 17%;">1. Nama Lengkap</td>
+                    <td colspan="5">: {nama_lengkap2}</td>
+                </tr>
+                <tr>
+                    <td>2. No. Induk Kependudukan (NIK)</td>
+                    <td>: {nik2}</td>
+                    <td>No. Kartu Keluarga</td>
+                    <td colspan="3">{no_kk2}</td>
+                </tr>
+                <tr>
+                    <td colspan="6">&nbsp;</td>
+                </tr>
+                <tr>
+                    <td>3. Jenis Kelamin</td>
+                    <td>
+                        : 1. Laki - Laki
+                        <label data-name="jenis_kelamin2" data-value="m">&nbsp;</label>
+                    </td>
+                    <td colspan="4">
+                        2. Perempuan
+                        <label data-name="jenis_kelamin2" data-value="f">&nbsp;</label>
+                    </td>
+                </tr>
+                <tr>
+                    <td>4. Tempat / Tanggal Lahir</td>
+                    <td>: {tempat_lahir2}</td>
+                    <td>
+                        Tanggal&nbsp;
+                        <label data-name="tgl_lahir2" data-value="tgl">&nbsp;</label>
+                    </td>
+                    <td>
+                        Bulan&nbsp;
+                        <label data-name="tgl_lahir2" data-value="bln">&nbsp;</label>
+                    </td>
+                    <td colspan="2">
+                        Tahun&nbsp;
+                        <label data-name="tgl_lahir2" data-value="thn">&nbsp;</label>
+                    </td>
+                </tr>
+                <tr>
+                    <td>5. Agama</td>
+                    <td colspan="5">: {agama2}</td>
+                </tr>
+                <tr>
+                    <td rowspan="3">6. Alamat Tempat Tinggal</td>
+                    <td>: Jalan / Gang</td>
+                    <td colspan="4">{jalan_rumah2}</td>
+                </tr>
+                <tr>
+                    <td>&nbsp;&nbsp;Kelurahan / Desa</td>
+                    <td>{kelurahan_rumah2}</td>
+                    <td>Kecamatan</td>
+                    <td colspan="2">{kecamatan_rumah2}</td>
+                </tr>
+                <tr>
+                    <td>&nbsp;&nbsp;Kota / Kab</td>
+                    <td>{kota_rumah2}</td>
+                    <td>Kode Pos</td>
+                    <td>{kode_pos_rumah2}</td>
+                    <td>
+                        Telp&nbsp;
+                        <label>{telp_rumah2}</label>
+                    </td>
+                </tr>
+                <tr>
+                    <td colspan="6">&nbsp;</td>
+                </tr>
+                <tr>
+                    <td>7. Status Kependudukan</td>
+                    <td>
+                        : 1. Penduduk
+                        <label data-name="status_kependudukan2" data-value="penduduk">&nbsp;</label>
+                    </td>
+                    <td colspan="4">
+                        2. Bukan Penduduk
+                        <label data-name="status_kependudukan2" data-value="bukan penduduk">&nbsp;</label>
+                    </td>
+                </tr>
+                <tr>
+                    <td rowspan="2">
+                        <p class="lh-1em">
+                            8. Hubungan Dengan Kepala Rumah<br />
+                            &nbsp;&nbsp;&nbsp;&nbsp;Tangga
+                        </p>
+                    </td>
+                    <td>
+                        : 1. Kepala Rumah Tangga
+                        <label data-name="hub_kep_rt2" data-value="kepala rumah tangga">&nbsp;</label>
+                    </td>
+                    <td>
+                        2. Suami / Isteri
+                        <label data-name="hub_kep_rt2" data-value="suami / isteri">&nbsp;</label>
+                    </td>
+                    <td>
+                        3. Anak
+                        <label data-name="hub_kep_rt2" data-value="anak">&nbsp;</label>
+                    </td>
+                    <td>
+                        4. Menantu
+                        <label data-name="hub_kep_rt2" data-value="menantu">&nbsp;</label>
+                    </td>
+                    <td>
+                        5. Cucu
+                        <label data-name="hub_kep_rt2" data-value="cucu">&nbsp;</label>
+                    </td>
+                </tr>
+                <tr>
+                    <td>
+                        &nbsp;&nbsp;6. Orang Tua / Mertua
+                        <label data-name="hub_kep_rt2" data-value="orang tua / mertua">&nbsp;</label>
+                    </td>
+                    <td>
+                        7. Famili Lain
+                        <label data-name="hub_kep_rt2" data-value="famili lain">&nbsp;</label>
+                    </td>
+                    <td>
+                        8. Pembantu Rumah Tangga
+                        <label data-name="hub_kep_rt2" data-value="pembantu rumah tangga">&nbsp;</label>
+                    </td>
+                    <td>
+                        9. Lainnya
+                        <label data-name="hub_kep_rt2" data-value="lainnya">&nbsp;</label>
+                    </td>
+                </tr>
+                <tr>
+                    <td>9a. Waktu Meninggal</td>
+                    <td>
+                        : Tanggal&nbsp;
+                        <label data-name="tgl_dead2" data-value="tgl">&nbsp;</label>
+                    </td>
+                    <td>
+                        Bulan&nbsp;
+                        <label data-name="tgl_dead2" data-value="bln">&nbsp;</label>
+                    </td>
+                    <td>
+                        Tahun&nbsp;
+                        <label data-name="tgl_dead2" data-value="thn">&nbsp;</label>
+                    </td>
+                    <td>
+                        Pukul&nbsp;
+                        <label>{jam_dead2}</label>
+                    </td>
+                    <td>
+                        9b. Umur Saat Meninggal&nbsp;
+                        <label>{umur_dead2}</label>
+                    </td>
+                </tr>
+                <tr>
+                    <td colspan="6">&nbsp;</td>
+                </tr>
+                <tr>
+                    <td rowspan="3">10. Tempat Meninggal</td>
+                    <td>
+                        : 1. Rumah Sakit
+                        <label data-name="dead_place2" data-value="rumah sakit">&nbsp;</label>
+                    </td>
+                    <td colspan="4">
+                        4. Rumah Tempat Tinggal
+                        <label data-name="dead_place2" data-value="rumah tempat tinggal">&nbsp;</label>
+                    </td>
+                </tr>
+                <tr>
+                    <td>
+                        &nbsp;&nbsp;2. Puskesmas
+                        <label data-name="dead_place2" data-value="puskesmas">&nbsp;</label>
+                    </td>
+                    <td colspan="4">
+                        5. Lainnya
+
+                        <label data-name="dead_place2" data-value="lainnya">&nbsp;</label>
+                        <font>: {dead_place2_5_txt}</font>
+                    </td>
+                </tr>
+                <tr>
+                    <td colspan="5">
+                        &nbsp;&nbsp;3. Rumah Bersalin
+                        <label data-name="dead_place2" data-value="rumah bersalin">&nbsp;</label>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+         <table class="pad" width="100%" style="border: none !important; margin-top: 10px;">
+            <thead>
+                <tr>
+                    <th style="text-align: left;" colspan="9">II. Keterangan Khusus Kasus Kematian di Rumah atau Lainnya (<i>Termasuk DoA</i>)</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>1. Status Jenazah</td>
+                    <td colspan="4">
+                        : 1. Belum Dimakamkan / Belum dikremasi
+                        <label data-name="status_jenazah2" data-value="belum dimakamkan">&nbsp;</label>
+                    </td>
+                </tr>
+                <tr>
+                    <td>&nbsp;</td>
+                    <td>
+                        &nbsp;&nbsp;2. Telah Dimakamkan / Telah dikremasi :
+                        <label data-name="status_jenazah2" data-value="telah dimakamkan">&nbsp;</label>
+                    </td>
+                    <td data-name="status_jenazah_show2" data-value="telah dimakamkan">
+                        Tanggal&nbsp;
+                        <label data-name="waktu_status_jenazah2" data-value="tgl">&nbsp;</label>
+                    </td>
+                    <td data-name="status_jenazah_show2" data-value="telah dimakamkan">
+                        Bulan&nbsp;
+                        <label data-name="waktu_status_jenazah2" data-value="bln">&nbsp;</label>
+                    </td>
+                    <td data-name="status_jenazah_show2" data-value="telah dimakamkan">
+                        Tahun&nbsp;
+                        <label data-name="waktu_status_jenazah2" data-value="thn">&nbsp;</label>
+                    </td>
+                </tr>
+                <tr>
+                    <td style="width: 17%;">2. Nama Pemeriksa Jenazah</td>
+                    <td style="width: 25%;">: {pemeriksa_jenazah2}</td>
+                    <td>Kualifikasi Pemeriksa :</td>
+                    <td>
+                        1. Medis
+                        <label data-name="kualifikasi_pemeriksa2" data-value="medis">&nbsp;</label>
+                    </td>
+                    <td colspan="2">
+                        2. Paramedis
+                        <label data-name="kualifikasi_pemeriksa2" data-value="paramedis">&nbsp;</label>
+                    </td>
+                </tr>
+                <tr>
+                    <td>3. Waktu Pemeriksa Jenazah</td>
+                    <td>
+                        : Tanggal&nbsp;
+                        <label data-name="waktu_pemeriksaan_jenazah2" data-value="tgl">&nbsp;</label>
+                    </td>
+                    <td>
+                        Bulan&nbsp;
+                        <label data-name="waktu_pemeriksaan_jenazah2" data-value="bln">&nbsp;</label>
+                    </td>
+                    <td>
+                        Tahun&nbsp;
+                        <label data-name="waktu_pemeriksaan_jenazah2" data-value="thn">&nbsp;</label>
+                    </td>
+                    <td>
+                        Pukul&nbsp;
+                        <label>{jam_periksa_jenazah2}</label>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+
+        <table class="pad" width="100%" style="border: none !important; margin-top: 10px;">
+            <thead>
+                <tr>
+                    <th style="text-align: left;" colspan="4">III. Penyebab Kematian</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td rowspan="3">
+                        <p class="lh-1em">
+                            1. Dasar Diagnosis<br />
+                            &nbsp;&nbsp;&nbsp;<font style="font-weight: bold; font-style: italic;">(Dapat lebih dari satu)</font>
+                        </p>
+                    </td>
+                    <td>
+                        : 1. Rekam Medis
+                        <label data-name="dasar_diagnosis2" data-value="rekam medis">&nbsp;</label>
+                    </td>
+                    <td>
+                        2. Pemeriksaan Luar Jenazah
+                        <label data-name="dasar_diagnosis2" data-value="pemeriksaan luar jenazah">&nbsp;</label>
+                    </td>
+                    <td>
+                        3. Autopsi Forensik
+                        <label data-name="dasar_diagnosis2" data-value="autopsi forensik">&nbsp;</label>
+                    </td>
+                </tr>
+                <tr>
+                    <td>
+                        &nbsp;&nbsp;4. Autopsi Medis
+                        <label data-name="dasar_diagnosis2" data-value="autopsi medis">&nbsp;</label>
+                    </td>
+                    <td colspan="2">
+                        5. Autopsi Verbal
+                        <label data-name="dasar_diagnosis2" data-value="autopsi verbal">&nbsp;</label>
+                    </td>
+                </tr>
+                <tr>
+                    <td>
+                        &nbsp;&nbsp;6. Surat Keterangan Lainnya
+                        <label data-name="dasar_diagnosis2" data-value="surat keterangan lainnya">&nbsp;</label>
+                    </td>
+                    <td colspan="2">{dasar_diagnosis_lain_txt2}</td>
+                </tr>
+                <tr>
+                    <td colspan="4">
+                        2. Kelompok Penyebab Kematian&nbsp;
+                        <font style="font-weight: bold; font-style: italic;">(Lingkari Salah Satu)</font> :
+                    </td>
+                </tr>
+                <tr>
+                    <td style="text-align: center;" colspan="3"><b>PENYAKIT / GANGGUAN</b></td>
+                    <td style="text-align: center;"><b>CEDERA **)</b></td>
+                </tr>
+                <tr>
+                    <td>
+                        &nbsp;&nbsp;&nbsp;
+                        <b>1. Penyakit Khusus *)</b>
+                        <label data-name="kelompok_penyebab_kematian2" data-value="penyakit khusus">&nbsp;</label>
+                    </td>
+                    <td>
+                        <b>4. Gangguan Maternal (Kehamilan / Persalinan / Nifas)</b>
+                        <label data-name="kelompok_penyebab_kematian2" data-value="gangguan maternal">&nbsp;</label>
+                    </td>
+                    <td>
+                        <b>7. Cedera Kecelakaan Lalu Lintas</b>
+                        <label data-name="kelompok_penyebab_kematian2" data-value="cedera kecelakaan lalu lintas">&nbsp;</label>
+                    </td>
+                </tr>
+                <tr>
+                    <td>
+                        &nbsp;&nbsp;&nbsp;
+                        <b>2. Penyakit Menular</b>
+                        <label data-name="kelompok_penyebab_kematian2" data-value="penyakit menular">&nbsp;</label>
+                    </td>
+                    <td>
+                        <b>5. Gangguan Perinatal (0 - 6 Hari)</b>
+                        <label data-name="kelompok_penyebab_kematian2" data-value="gangguan perinatal">&nbsp;</label>
+                    </td>
+                    <td>
+                        <b>8. Cedera Kecelakaan Kerja</b>
+                        <label data-name="kelompok_penyebab_kematian2" data-value="cedera kecelakaan kerja">&nbsp;</label>
+                    </td>
+                </tr>
+                <tr>
+                    <td>
+                        &nbsp;&nbsp;&nbsp;
+                        <b>3. Penyakit Tidak Menular</b>
+                        <label data-name="kelompok_penyebab_kematian2" data-value="penyakit tidak menular">&nbsp;</label>
+                    </td>
+                    <td>
+                        <b>6. Gangguan, Tanda dan Kondisi Lainnya</b>
+                        <label data-name="kelompok_penyebab_kematian2" data-value="gangguan, tanda dan kondisi lainnya">&nbsp;</label>
+                    </td>
+                    <td>
+                        <b>9. Cedera Lainnya</b>
+                        <label data-name="kelompok_penyebab_kematian2" data-value="cedera lainnya">&nbsp;</label>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+
+        <table class="pad" width="100%" style="border: none !important; margin-top: 10px;">
+            <tbody>
+                <tr>
+                    <td colspan="2">3. Penyebab Kematian Berdasarkan ICD</td>
+                    <td colspan="4" style="text-align: center;">
+                        <p class="lh-1em">
+                            Selang Waktu Mulai Terjadinya Sakit Sampai<br />
+                            Meninggal
+                        </p>
+                    </td>
+                    <td style="text-align: center;">ICD-10</td>
+                </tr>
+                <tr>
+                    <td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;<b>a. Kematian Umur 7 Hari ke Atas</b></td>
+                    <td style="text-align: center;">Tahun</td>
+                    <td style="text-align: center;">Bulan</td>
+                    <td style="text-align: center;">Hari</td>
+                    <td style="text-align: center;">Jam</td>
+                    <td style="text-align: center;">(Diisi oleh petugas kode)</td>
+                </tr>
+                <tr>
+                    <td>&nbsp;&nbsp;&nbsp;&nbsp;1. Penyebab Langsung</td>
+                    <td>a) {penyebab_langsung}</td>
+                    <td style="width: 75px; text-align: center;">{table_tahun1}</td>
+                    <td style="width: 55px; text-align: center;" data-name="table_bulan1">&nbsp;</td>
+                    <td style="width: 55px; text-align: center;" data-name="table_hari1">&nbsp;</td>
+                    <td style="width: 50px; text-align: center;">{table_jam1}</td>
+                    <td>{table_diagnosa1}</td>
+                </tr>
+                <tr>
+                    <td>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Penyebab Antara</td>
+                    <td>b) {penyebab_antara}</td>
+                    <td style="width: 75px; text-align: center;">{table_tahun2}</td>
+                    <td style="width: 55px; text-align: center;" data-name="table_bulan2">&nbsp;</td>
+                    <td style="width: 55px; text-align: center;" data-name="table_hari2">&nbsp;</td>
+                    <td style="width: 50px; text-align: center;">{table_jam2}</td>
+                    <td>{table_diagnosa2}</td>
+                </tr>
+                <tr>
+                    <td>&nbsp;</td>
+                    <td>c) {penyebab3}</td>
+                    <td style="width: 75px; text-align: center;">{table_tahun3}</td>
+                    <td style="width: 55px; text-align: center;" data-name="table_bulan3">&nbsp;</td>
+                    <td style="width: 55px; text-align: center;" data-name="table_hari3">&nbsp;</td>
+                    <td style="width: 50px; text-align: center;">{table_jam3}</td>
+                    <td>{table_diagnosa3}</td>
+                </tr>
+                <tr>
+                    <td>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Penyebab Dasar</td>
+                    <td>d) {penyebab_dasar}</td>
+                    <td style="width: 75px; text-align: center;">{table_tahun4}</td>
+                    <td style="width: 55px; text-align: center;" data-name="table_bulan4">&nbsp;</td>
+                    <td style="width: 55px; text-align: center;" data-name="table_hari4">&nbsp;</td>
+                    <td style="width: 50px; text-align: center;">{table_jam4}</td>
+                    <td>{table_diagnosa4}</td>
+                </tr>
+                <tr>
+                    <td>
+                        <p class="lh-1em">
+                            &nbsp;&nbsp;&nbsp;&nbsp;2. Kondisi lain yang<br />
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;berkontribusi tapi tdk terkait dengan 1a-d
+                        </p>
+                    </td>
+                    <td>{kondisi_lain}</td>
+                    <td style="width: 75px; text-align: center;">{table_tahun5}</td>
+                    <td style="width: 55px; text-align: center;" data-name="table_bulan5">&nbsp;</td>
+                    <td style="width: 55px; text-align: center;" data-name="table_hari5">&nbsp;</td>
+                    <td style="width: 50px; text-align: center;">{table_jam5}</td>
+                    <td>{table_diagnosa5}</td>
+                </tr>
+                <tr>
+                    <td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;<b>b. Kematian Umur 0-6 Termasuk Lahir Mati</b></td>
+                    <td style="text-align: center;">&nbsp;</td>
+                    <td style="text-align: center;">&nbsp;</td>
+                    <td style="text-align: center;">&nbsp;</td>
+                    <td style="text-align: center;">&nbsp;</td>
+                    <td style="text-align: center;">&nbsp;</td>
+                </tr>
+                <tr>
+                    <td>&nbsp;&nbsp;&nbsp;&nbsp;1. Penyebab Utama Bayi</td>
+                    <td>{penyebab_utama_bayi}</td>
+                    <td style="width: 75px; text-align: center;">{table_tahun6}</td>
+                    <td style="width: 55px; text-align: center;" data-name="table_bulan6">&nbsp;</td>
+                    <td style="width: 55px; text-align: center;" data-name="table_hari6">&nbsp;</td>
+                    <td style="width: 50px; text-align: center;">{table_jam6}</td>
+                    <td>{table_diagnosa6}</td>
+                </tr>
+                <tr>
+                    <td>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Penyebab Lain Bayi</td>
+                    <td>{penyebab_lain_bayi}</td>
+                    <td style="width: 75px; text-align: center;">{table_tahun7}</td>
+                    <td style="width: 55px; text-align: center;" data-name="table_bulan7">&nbsp;</td>
+                    <td style="width: 55px; text-align: center;" data-name="table_hari7">&nbsp;</td>
+                    <td style="width: 50px; text-align: center;">{table_jam7}</td>
+                    <td>{table_diagnosa7}</td>
+                </tr>
+                <tr>
+                    <td>&nbsp;&nbsp;&nbsp;&nbsp;2. Penyebab Utama Ibu</td>
+                    <td>{penyebab_utama_ibu}</td>
+                    <td style="width: 75px; text-align: center;">{table_tahun8}</td>
+                    <td style="width: 55px; text-align: center;" data-name="table_bulan8">&nbsp;</td>
+                    <td style="width: 55px; text-align: center;" data-name="table_hari8">&nbsp;</td>
+                    <td style="width: 50px; text-align: center;">{table_jam8}</td>
+                    <td>{table_diagnosa8}</td>
+                </tr>
+                <tr>
+                    <td>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Penyebab Lain Ibu</td>
+                    <td>{penyebab_lain_ibu}</td>
+                    <td style="width: 75px; text-align: center;">{table_tahun9}</td>
+                    <td style="width: 55px; text-align: center;" data-name="table_bulan9">&nbsp;</td>
+                    <td style="width: 55px; text-align: center;" data-name="table_hari9">&nbsp;</td>
+                    <td style="width: 50px; text-align: center;">{table_jam9}</td>
+                    <td>{table_diagnosa9}</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div id="ftr" class="tp6">
+            <div class="wpr">
+                <div style="line-height: 2em;">
+                    <br />
+                    <center>Pihak Yang Menerima,</center>
+                    <br />
+                    <br />
+                    <br />
+                    <label>Nama Jelas, {pihak_menerima2}</label><br />
+                    <hr style="margin: 0; padding: 0;" />
+                    Hub. dg Almarhum/ah
+                </div>
+            </div>
+
+            <div class="wpr">&nbsp;</div>
+
+            <div class="wpr">&nbsp;</div>
+
+            <div class="wpr">&nbsp;</div>
+
+            <div class="wpr">&nbsp;</div>
+
+            <div class="wpr">
+                <div style="line-height: 2em;">
+                    {tempat_document2}, {tgl_document2}<br />
+                    <center>Dokter Yang Menerangkan,</center>
+                    <br />
+                    <br />
+                    <br />
+                    <label>Nama Jelas, {dokter_menerangkan2}</label><br />
+                    <hr style="margin: 0; padding: 0;" />
+                    Jabatan & Cap Instansi
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,84 @@
+<!-- start operasi_detail.html --> 
+<script>
+function winconfirm(){
+	question = confirm("Hapus Data Operasi ?")
+	if (question != "0"){
+		window.location.replace('?mod=operasi_register&act=delete&ortid={VORTID}&{SID}');
+	}
+}
+</script>
+
+
+ 
+<table width="100%"  cellspacing="0" >
+  <tr> 
+    <td><img src="images/icon/operasi.gif"></td>
+  </tr>
+  <tr> 
+    <td><hr size="1"></td>
+  </tr>
+  <tr> 
+    <td align="left"><font color="#FFFFFF" ><img src="images/data_medis.gif" align="absmiddle"></font>{TITLE_P}
+  </tr>
+</table>
+<p><br>
+</p>
+<table width="100%"   >
+  <tr> 
+    <td align="left" bgcolor="#000000"></td>
+  </tr>
+  <tr> 
+    <td align="left" bgcolor="677E88"><font color="#FFFFFF">{TITLE_DETAIL}</font></td>
+  </tr>
+  <tr> 
+    <td width="75%" height="1" align="left" bgcolor="#000000"> </td>
+  </tr>
+  <tr> 
+    <td  align="center"> 
+      <table width="100%"  align="left"   >
+        <tr> 
+          <td align="right" bgcolor="F3F3F8" >1.</td>
+          <td align="left" bgcolor="F3F3F8" >{KATEGORI}</td>
+          <td width="58%" colspan="3" align="left"  >: {VKATEGORI}</td>
+        </tr>
+        <tr> 
+          <td align="right" bgcolor="F3F3F8">2.</td>
+          <td align="left" bgcolor="F3F3F8">{JENIS_OPERASI}</td>
+          <td colspan="3" align="left" >: {VJENIS_OPERASI}</td>
+        </tr>
+        <tr> 
+          <td width="3%" align="right" bgcolor="F3F3F8">3.</td>
+          <td width="39%" align="left" bgcolor="F3F3F8">{KELAS}</td>
+          <td colspan="3" align="left" >: {VKELAS}</td>
+        </tr>
+        <tr> 
+          <td align="right" bgcolor="F3F3F8">4.</td>
+          <td align="left" bgcolor="F3F3F8">{TARIF_KAMAR} (Rp)</td>
+          <td colspan="3" align="left" >: {VTARIF_KAMAR}</td>
+        </tr>
+        <tr> 
+          <td height="7" align="right" bgcolor="F3F3F8">5.</td>
+          <td align="left" bgcolor="F3F3F8">{TARIF_DOKTER} (Rp)</td>
+          <td colspan="3" align="left" >: {VTARIF_DOKTER}</td>
+        </tr>
+        <tr> 
+          <td height="8" align="right" bgcolor="F3F3F8">6.</td>
+          <td align="left" bgcolor="F3F3F8">{TARIF_DOKTER_ANAS} (Rp)</td>
+          <td colspan="3" align="left" >: {VTARIF_DOKTER_ANAS}</td>
+        </tr>
+      </table>
+    </tr>
+  <tr>
+    <td  align="center"  class="linebuttom">&nbsp;</tr>
+  <tr> 
+    <form action="?mod=operasi_act_detail" method="post">
+      <td  align="center" > <input name="ortid" type="hidden" value="{VORTID}"> 
+        <input name="hcid" type="hidden" value="{VHCID}"> <input name="tarif_kamar" type="hidden" value="{VTARIF_KAMAR}"> 
+        <input name="tarif_dokter_anas" type="hidden" value="{VTARIF_DOKTER_ANAS}"> <input name="tarif_dokter" type="hidden" value="{VTARIF_DOKTER}"> <input name="orjid" type="hidden" value="{VORJID}"> 
+        <input name="orkid" type="hidden" value="{VORKID}"> <br> <input name="edit" type="submit"  value="{EDIT}"> 
+        <input name="delete" type="button"  value="{DELETE}" onClick="winconfirm();return false;">
+				<input name="list" type="button"  value="{LIST}" onClick="window.location.replace('?mod=operasi_list&orkid={VORKID}&{SID}');">
+    </form>
+  </tr>
+</table>
+<!-- end operasi_detail.html -->

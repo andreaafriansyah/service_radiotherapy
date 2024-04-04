@@ -1,0 +1,317 @@
+<!-- START: perjanjian_order_or.html -->
+
+<script type="text/javascript">
+    $(document).ready(function ()
+    {
+        shketerangan();
+
+        $("#searchTdkOp").autocomplete("?mod=order_or&cmd=autocomplete_get_op_tdk",
+        {
+            minChars: 2,
+            width: 350,
+            mustMatch: true
+        });
+
+        $("#searchTdkOp").result(function (event, data, formatted)
+        {
+            if (data)
+            {
+                var tbl = $('#tblTindakan tbody');
+
+                if ($(tbl).find('tr[id=row'+data[1]+']').length > 0)
+                {
+                    $(this).val('');
+                    alert('Tindakan sudah ada di dalam list');
+                    return false;
+                }
+
+                var html = '<tr id="row'+data[1]+'"> \
+                                <input type="hidden" name="tdk_list[]" value="'+data[1]+'"> \
+                                <td>- '+ data[0] +' </td> \
+                                <td><img src="images/icon/cancel_admission.gif" style="cursor: pointer;" onclick="hapusRow('+data[1]+');"></td> \
+                            </tr>>';
+
+                $(tbl).append(html);
+                $(this).val('');
+            }
+        });
+    });
+
+    function shketerangan ()
+    {
+        var her = document.getElementById('is_her').checked;
+
+        if (her == true)
+            document.getElementById('kether').style.display = '';
+        else
+            document.getElementById('kether').style.display = 'none';
+    }
+
+    function check_input ()
+    {
+        var her = document.getElementById('is_her').checked;
+      var tgl_ok = $('select[name=d]').val();
+      var bln_ok = $('select[name=m]').val();
+      var thn_ok = $('select[name=y]').val();
+        var jam = $("#h").val();
+      var tgl_registrasi = new Date('{REG_DATE}');
+      var tgl_operasi = new Date(thn_ok, bln_ok - 1, tgl_ok,jam);
+      var tgl_now = new Date();
+
+      if (tgl_operasi.getDate() > tgl_now.getDate())
+        {
+        alert('Tanggal operasi tidak boleh lebih dari tanggal hari ini!.');
+        return false;
+      }
+
+      if (tgl_operasi < tgl_registrasi)
+        {
+        alert('Tanggal operasi tidak boleh sebelum tanggal registrasi!.');
+        return false;
+      }
+
+      if (!checkBlank(frm.orrid, frm.otid, frm.oaid, frm.utid, frm.dok_or_op)) return false;
+
+      if (her == true) if (!checkBlank(frm.keteranganher)) return false;
+
+      return true;
+    }
+
+    function addjadwal (orrid_pilih, tgl1_pilih, jam, menit, estimasi_waktu, nmor)
+    {
+        var tgl = tgl1_pilih.split('-');
+        var thn = tgl[2];
+        var bln = tgl[1];
+        var day = tgl[0];
+
+        $('#d').val(day);
+        $('#m').val(bln);
+        $('#y').val(thn);
+        $('#h').val(jam);
+        $('#i').val(menit);
+        $('#orrid').val(orrid_pilih);
+        $('#lama_ok').val(estimasi_waktu);
+    }
+
+    function hapusRow (rid)
+    {
+        var tbl = $('#tblTindakan');
+        $(tbl).find('tr[id=row'+rid+']').remove();
+    }
+
+    function PilihJadwal ()
+    {
+        NewWindow('?mod=janji_operasi_nh&cmd=cari_jadwal&real=yes&id=', 'cari_pasien', 900, 600, 'yes');
+    }
+</script>
+
+{MSG}
+
+<form name="frm" method="POST" action="?mod=order_or&cmd=addnew_or_dari_perjanjian&pid={PID}&regpid={REGPID}&poid={POID}&{SID}" onsubmit="return check_input();" class="forms">
+    <header>{TITLE}&nbsp;</header>
+
+    <div class="padding-10 form-bg">
+        <fieldset class="thd">
+            <div>
+                <label class="float-fix">{{Tanggal Operasi}}</label>
+                {VTanggal}
+                <input type="hidden" name="lama_ok" id="lama_ok" value="{VLAMA_OK}" />
+                <input class="btn btn-default" type="button" name="btnpilih" id="btnpilih" value="{{Pilih Jadwal OK}}" onclick="PilihJadwal();" style="float: left;" />
+            </div>
+        </fieldset>
+
+        <fieldset class="thd">
+            <div>
+                <label>{Ruangan}</label>
+                {VRuangan}
+            </div>
+        </fieldset>
+
+        <fieldset class="thd">
+            <div>
+                <label class="required">{Tipe Operasi} *</label>
+                {VTipe}
+            </div>
+        </fieldset>
+
+        <fieldset class="thd">
+            <div>
+                <label class="required">{Tipe Penggunaan} *</label>
+                {VPenggunaan}
+            </div>
+        </fieldset>
+
+        <fieldset class="thd">
+            <div>
+                <label class="required">{{Type Anastesi}} *</label>
+                {CMBTPANS}
+            </div>
+        </fieldset>
+
+        <fieldset class="thd">
+            <div>
+                <label>{{KELAS}}</label>
+                {VKELAS}
+                <span style="color: red; margin-left: 8px;"><i>{KET_KELAS}</i></span>
+            </div>
+        </fieldset>
+
+        <fieldset>
+            <div>
+                <label>{Tindakan}</label>
+                <table width="100%" id="tblTindakan" class="typ2 strp">
+                    <thead>
+                        <tr>
+                            <th>{{Tindakan}}</th>
+                            <th>{{Hapus}}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td colspan="2">
+                                Ketikan nama tindakan : <input type="text" name="searchTdkOp" id="searchTdkOp" />
+                            </td>
+                        </tr>
+                        <!-- BEGIN DYNAMIC BLOCK: data -->
+                        <tr id="row{vid}">
+                            <input type="hidden" name="tdk_list[]" value="{vid}" />
+                            <td>- {vtindakan}</td>
+                            <td><img src="images/icon/cancel_admission.gif" style="cursor: pointer;" onclick="hapusRow({vid});" /></td>
+                        </tr>
+                        <!-- END DYNAMIC BLOCK: data -->
+                    </tbody>
+                </table>
+            </div>
+        </fieldset>
+
+        <fieldset class="thd">
+            <div>
+                <label>{Dokter OP}</label>
+                {VDokter OP}
+            </div>
+        </fieldset>
+
+        <fieldset class="thd">
+            <div>
+                <label>{Dokter OP1}</label>
+                {VDokter OP1}
+            </div>
+        </fieldset>
+
+        <fieldset class="thd">
+            <div>
+                <label>{{Assiten Operator}}</label>
+                {VNURSES}
+            </div>
+        </fieldset>
+
+        <fieldset class="thd">
+            <div>
+                <label>{Dokter Anastesi}</label>
+                {VDokter Anastesi}
+            </div>
+        </fieldset>
+
+        <fieldset class="thd">
+            <div>
+                <label>{{Assiten Anastesi}}</label>
+                {VANASTESI}
+            </div>
+        </fieldset>
+
+        <fieldset class="thd">
+            <div>
+                <label>{Dokter Resusitasi}</label>
+                {VDokter Resusitasi}
+            </div>
+        </fieldset>
+
+        <fieldset class="thd">
+            <fieldset>
+                <div>
+                    <label>{{HER operasi}}</label>
+                    <span>
+                        <input name="is_her" type="checkbox" value="t"  id="is_her" onclick="shketerangan();" />HER
+                    </span>
+                </div>
+            </fieldset>
+
+            <fieldset>
+                <div>
+                    <label class="float-fix">{{Tanggal / Jam Selesai Operasi}}</label>
+                    {VTanggal_selesai}
+                </div>
+            </fieldset>
+        </fieldset>
+
+        <fieldset class="tsx">
+            <fieldset class="hlf" id="kether">
+                <div>
+                    <label>{{Keterangan HER}}</label>
+                    <textarea name="keteranganher" id="keteranganher" cols="40" rows="4">{KTHER}</textarea>
+                </div>
+            </fieldset>
+
+            <fieldset class="hlf" style="display: none;">
+                <div>
+                    <label>{{Omloop}}</label>
+                    {VOMLOOP}
+                </div>
+            </fieldset>
+
+            <fieldset class="hlf">
+                <div>
+                    <label>{Diagnosa}</label>
+                    <textarea class="textarea" name="otdiagnosa">{VDiagnosa}</textarea>
+                </div>
+            </fieldset>
+        </fieldset>
+
+        <fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label>{{Program Operasi}}</label>
+                    <input type="text" name="program_ok" id="program_ok" value="{vprogram_ok}" />
+                </div>
+            </fieldset>
+
+            <fieldset class="hlf">
+                <div>
+                    <label>{{Riwayat Penyakit}}</label>
+                    <input type="text" name="riwayat_penyakit" id="riwayat_penyakit" value="{vriwayat_penyakit}" />
+                </div>
+            </fieldset>
+        </fieldset>
+
+        <fieldset class="thd">
+            <div>
+                <label>{{Berat Badan}}</label>
+                <input type="text" name="berat_badan" id="berat_badan" value="{vberat_badan}" />
+            </div>
+        </fieldset>
+
+        <fieldset class="thd">
+            <div>
+                <label>{{Tensi / Suhu}}</label>
+                <input type="text" name="tensi_suhu" id="tensi_suhu" value="{vtensi_suhu}" />
+            </div>
+        </fieldset>
+
+        <fieldset class="thd">
+            <div>
+                <label>{{Surat Persetujuan Operasi}}</label>
+                <span>
+                    <input type="radio" name="spo" value="1" {ada_spo} />Sudah Ada
+                    <input type="radio" name="spo" value="0" {blm_ada_spo} />Belum Ada
+                </span>
+            </div>
+        </fieldset>
+    </div>
+
+    <footer>
+        <input class="btn btn-primary" type="submit" name="submit" value="{Simpan}" />
+        <input class="btn btn-default" type="button" name="Tutup" value="{Tutup}" onclick="window.close();" />
+    </footer>
+</form>
+
+<!-- END: perjanjian_order_or.html -->

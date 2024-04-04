@@ -1,0 +1,161 @@
+<link rel="stylesheet" href="{RELPATH}/modules/askep_pdf/askep_pdf.css">
+<script src="{RELPATH}/js/bootstrap/bootstrap-multiselect.js"></script>
+<link rel="stylesheet" href="{RELPATH}/css/bootstrap-multiselect.css" />
+
+<div>
+  <div class="row">
+    <section id="widget-grid">
+      <div class="col-sm-12" style="margin: 10px 0;">
+        <div class="col-xs-12 col-sm-12 no-padding">
+          <div class="row" id="cp_row">
+            <article class="col-xs-12 col-sm-12 col-lg12">
+              <div class="jarviswidget clear" id="wid-id-ip1"
+                data-widget-colorbutton="false"
+                data-widget-deletebutton="false"
+                data-widget-fullscreenbutton="false"
+                data-widget-editbutton="false"
+                data-widget-togglebutton="true"
+                >
+                <header>
+                  <div class="row">
+                    <div class="col-xs-12 col-sm-12 col-lg12">
+                      <div class="well well-clr no-padding txt-color-red">
+                        <img src="{RELPATH}/img/icons/timeline.png" alt="Setup" class="header-image">
+                        <b class="font-lg">{{TAMBAH ASKEP PDF}}</b>
+                      </div>
+                    </div>
+                  </div>
+                </header>
+                <div>
+                  <div id="mytext"></div>
+                  <form id="form-askep">
+                    <input type="hidden" id="user_id" name="user_id" value="{USER_ID}" />
+                    <div class="widget-body" id="cp_content">
+                      <div class="row">
+                        <div class="col-lg-4">
+                          <b class="font-sm">{{NAMA FORM}}</b> <br/>
+                          <input size="64" type="text" class="form-control" id="listname" name="listname" style="text-align: left;"/>
+                        </div>
+                        <div class="col-lg-4">
+                          <b class="font-sm">{{INISIAL FORM}}</b> <br/>
+                          <input size="64" type="text" class="form-control" id="iform" name="iform" style="text-align: left;"/>
+                          <i class="text-danger text-sm">ID untuk relasi antar form</i>
+                        </div>
+                        <div class="col-lg-4">
+                          <b class="font-sm">{{KODE FORM}}</b> <br/>
+                          <input size="64" type="text" class="form-control" id="listcode" name="listcode" style="text-align: left;"/>
+                        </div>
+                      </div>
+                      <br/>
+                      <div class="row">
+                        <!-- <div class="col-lg-1">
+                          <b class="font-sm">{{TIPE PERAWATAN}}</b> <br/> 
+                          {TIPE_PERAWATAN}
+                        </div> -->
+                        <div class="col-lg-4">
+                          <b class="font-sm">{{KATEGORI}}</b> <br/> 
+                          {KATEGORI}
+                        </div>
+                        <div class="col-lg-4">
+                          <b class="font-sm">{{PROVIDER}}</b> <br/> 
+                          {PROVIDER}
+                        </div>
+                        <div class="col-lg-4">
+                          <b class="font-sm">Upload PDF</b> <br />
+                          <input type="file" id="pdf" name="pdf" style="text-align: left;" />
+                        </div>
+                      </div>
+                      <br/>
+                      <div class="row">
+                      </div>
+                      <br/>
+                      <div class="row">
+                        <div style="height: 460px;" class="col-lg-12 text-right">
+                          <button id="save" class="btn btn-primary" type="button" style="width: 100px">Save</button>
+                        </div>
+                      </div>
+                    </div>
+                  </form>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script type="text/javascript">
+  //pageSetUp();
+  
+  //change this!!
+  var token = "{JWT}";
+  var _PATH = "{RELPATH}";
+  
+  //drawBreadCrumb(["Records","{MRNUMBER}","Summary"]);
+</script>
+
+<script>
+  $(() => {
+
+    $('#prov_mod').multiselect({
+      nonSelectedText: 'Select Provider',
+      enableFiltering: true,
+      enableCaseInsensitiveFiltering: true,
+      buttonWidth:'250px'
+     });
+
+    const $askepForm = $('#form-askep')
+    const $saveButton = $("#save");
+
+    $saveButton.click(async () => {
+      const url = "{ASKEP_URL}/api/upload"
+      let payload = new FormData($askepForm[0]);
+
+      payload = parseBooleanValue(payload, 'is_inpatient');
+
+      if (!payload.get('apid')) {
+        payload.set('apid', 0);
+      }
+      
+      try {
+        const { success } = await $.ajax({
+          url,
+          data: payload,
+          processData: false,
+          contentType: false,
+          type: 'POST',
+        });
+
+        if (success) {
+          alert('Berhasil mengupload PDF');
+          history.back();
+        }
+      } catch (error) {
+        console.error(error);
+        
+        let message = error;
+
+        if (error.responseJSON) {
+          message = error.responseJSON.message;
+        }
+
+        alert(message);
+      }
+    });
+
+    function parseBooleanValue(payload, key)
+    {
+      if (payload.get(key) === 't') {
+        payload.set(key, true);
+
+        return payload;
+      }
+
+      payload.set(key, false);
+
+      return payload;
+    }
+  })
+</script>

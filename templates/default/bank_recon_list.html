@@ -1,0 +1,127 @@
+<!-- start bank_recon_list -->
+
+<script language="javascript">
+
+function checksubmit()
+{
+  if (confirm('Reconcile now ?'))
+  {
+    MWJ_findObj('frm').real.value='yes';
+    MWJ_findObj('frm').submit();
+  }
+}
+
+function adj()
+{
+  NewWindow('?mod=accounting_noheader&cmd=bank_recon_adj&bankcoaid='+document.getElementById('coaid').value+'&{SID}','ReconAdj', 600, 310, 'yes');
+}
+
+function mycalc(id,val,checked)
+{
+  //alert("ID="+id+" val="+val+" checked="+checked);
+  //alert('INI:' + MWJ_findObj('intotal').value);
+  var intotal = parseFloat(restoreMoneyValueFloatFromStr(MWJ_findObj('intotal').innerHTML));
+  var outtotal = parseFloat(restoreMoneyValueFloatFromStr(MWJ_findObj('outtotal').innerHTML));
+  var outdb = parseFloat(restoreMoneyValueFloatFromStr(MWJ_findObj('outdb').innerHTML));
+  var outcr = parseFloat(restoreMoneyValueFloatFromStr(MWJ_findObj('outcr').innerHTML));
+  var deb = 0;
+  var cre = 0;
+  var outdiff = parseFloat(restoreMoneyValueFloatFromStr(MWJ_findObj('outdiff').innerHTML));
+  var accbal = parseFloat(restoreMoneyValueFloatFromStr(MWJ_findObj('accbal').innerHTML));
+  var ebal = parseFloat(restoreMoneyValueFloatFromStr(MWJ_findObj('ebal').innerHTML));
+  var outdiff = parseFloat(restoreMoneyValueFloatFromStr(MWJ_findObj('outdiff').innerHTML));
+  if (val > 0)
+  {
+    deb = val;
+    if (!checked) deb = -1 * deb;
+  }
+  else
+  {
+    cre = val * -1;
+    if (!checked) cre = -1 * cre;
+  }
+
+  //alert('before: intotal = '+intotal+' , deb='+deb);
+  intotal = intotal + parseFloat(deb);
+  outtotal = outtotal + parseFloat(cre);
+  //alert('after: intotal = '+intotal);
+  outdb = outdb - parseFloat(deb);
+  outcr = outcr - parseFloat(cre);
+  //
+  outdiff = accbal + outdb - parseFloat(outcr) - parseFloat(ebal);
+  //alert('outdiff='+outdiff);
+
+  MWJ_findObj('intotal').innerHTML = float2FormatMoney(intotal);
+  MWJ_findObj('outtotal').innerHTML = float2FormatMoney(outtotal);
+  MWJ_findObj('outdb').innerHTML = float2FormatMoney(outdb);
+  MWJ_findObj('outcr').innerHTML = float2FormatMoney(outcr);
+  MWJ_findObj('outdiff').innerHTML = float2FormatMoney(outdiff);
+}
+
+</script>
+<div class="general-container">
+
+    <form class="forms" name="frm" id="frm" action="?mod=accounting&cmd=bank_recon_list&{SID}" method="POST">
+        <input type="hidden" name="real" value="n">
+        <input type="hidden" name="tgl" value="{tgl}">
+        <input type="hidden" id="bal" name="bal" value="{bal}">
+        <input type="hidden" id="coaid" name="coaid" value="{coaid}">
+        <header>
+            <div class="search-toggle">Date : <span style="font-weight: normal; font-family: 'Arial';" class="text-danger">{tgl}</span></div>
+            Bank Reconciliation : <span style="font-weight: normal; font-family: 'Arial';" class="text-danger">{COA}</span>
+        </header>
+
+        <table width="100%" class="typ3" style="background: #FFF;">
+            <tr>
+                <td colspan=2 width="33.33%" class="bg-color-blueDark"><strong>FACT</strong></td>
+                <td colspan=2 width="33.33%" class="bg-color-blueDark"><strong>RECONCILIATION</strong></td>
+                <td colspan=2 width="33.33%" class="bg-color-blueDark"><strong>OUTSTANDING</strong></td>
+            </tr>
+            <tr>
+                <td width="15%" class="txt-color-teal">Current Balance</td>
+                <td align="right"><a id="accbal">{accbal}</a></td>
+                <td width="15%" class="txt-color-teal">Total IN (Dr)</td>
+                <td align="right"><a id="intotal">0</a></td>
+                <td width="15%" class="txt-color-teal">Outstanding (Dr)</td>
+                <td align="right"><a id="outdb">{outdb}</a></td>
+            </tr>
+            <tr>
+                <td class="txt-color-teal">Actual Ending Balance</td>
+                <td align="right"><a id="ebal">{ebal}</a></td>
+                <td class="txt-color-teal">Total OUT (Cr)</td>
+                <td align="right"><a id="outtotal">0</a></td>
+                <td class="txt-color-teal">Outstanding (Cr)</td>
+                <td align="right"><a id="outcr">{outcr}</a></td>
+            </tr>
+            <tr>
+                <td class="txt-color-teal">Difference</td>
+                <td align="right"><a id="diff">{diff}</a></td>
+                <td>&nbsp;</td>
+                <td>&nbsp;</td>
+                <td class="txt-color-teal">Difference</td>
+                <td align="right"><a id="outdiff">{outdiff}</a></td>
+            </tr>
+        </table>
+        
+        <footer>
+            <input class="btn btn-default" type=button value="Make Adjustment" onClick="adj();">
+            <input class="btn btn-default" type=button value="Cancel" onClick="location.replace('?mod=accounting&cmd=bank_recon');">
+            <input class="btn btn-primary" type=button value="Reconcile" onClick="checksubmit();">
+        </footer>
+        <table width="100%" class="typ1 strp noborder noshadow" style="border-top: 1px solid #CCC;">
+            <thead>
+                <th>Date</th><th>Doc.ID</th><th>Reference</th><th>Note</th><th>Debet</th><th>Credit</th><th>opt</th>
+            </thead>
+            <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr>
+            <td>{date}</td><td>{id}</td><td>{ref}</td><td>{note}</td><td>{debet}</td><td>{credit}</td><td>{opt}</td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+            </tbody>
+        </table>
+
+    </form>
+
+</div>
+<!-- end bank_recon_list -->

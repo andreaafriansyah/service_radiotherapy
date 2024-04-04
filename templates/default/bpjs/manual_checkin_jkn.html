@@ -1,0 +1,34 @@
+<!-- START : bpjs/manual_checkin_jkn.html -->
+<div class="general-container">
+	<form class="forms" action="?mod=webservice_jkn_v2&cmd=manual_checkin&peid={VPEID}&act=yes" name="frm" id="frm" method="POST" >
+		<header>Manual Check-in JKN Mobile</header>
+		<fieldset>
+                        <div style="padding:10px;">
+                                <label style="padding:0px;">Pasien</label>
+				<span style="padding:0px;">{VPASIEN}</span>
+                        </div>
+                        <div style="padding:10px;">
+				<label style="padding:0px;">Kode Booking / No. Referensi / No. Kartu</label>
+				<span style="padding:0px;">{VDATA}</span>
+                        </div>
+                </fieldset>
+		<fieldset>
+			<div style="padding:10px;">
+				<label>Alasan</label>
+				<textarea name="txt_alasan" id="txt_alasan" style="min-height:100px;" placeholder="Tuliskan Alasan Manual Checkin.."></textarea>
+			</div>
+		</fieldset>
+		<footer>
+			<input type="button" class="btn btn-primary" value="Simpan" onClick="simpan_data();" />
+		</footer>
+	</form>
+</div>
+<script type="text/javascript">
+	function simpan_data(){
+		if (!checkBlank(MWJ_findObj('txt_alasan'))) return false;
+		else{
+			$("#frm").submit();
+		}
+	}
+</script>
+<!-- END : bpjs/manual_checkin_jkn.html -->

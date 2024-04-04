@@ -1,0 +1,60 @@
+<!-- B: daftar_propinsi.html -->
+<div class="general-container">
+
+	<form name="frm" id="frm" method="GET" action="" class="forms">
+		<input type="hidden" name="mod" value="region" />
+		<input type="hidden" name="cmd" value="daftar_propinsi" />
+		<header>{{Daftar Propinsi}}</header>
+		<div class="padding-10 form-bg">
+			<fieldset class="hlf">
+				<div>
+					<label>{{Propinsi}}</label>
+					<input type="text" name="propinsi" id="propinsi" value="{txt_propinsi}" />
+				</div>
+			</fieldset>
+			<fieldset class="hlf">
+				<div>
+					<label>{{Status Aktif}}</label>
+					{combo_status}
+				</div>
+			</fieldset>
+		</div>
+		<footer>
+			<div class="left">
+				<input class="btn btn-default" type="button" name="Button"  value="Tambah" onClick="NewWindow('?mod=region_nh&cmd=form_propinsi&{SID}','p_form_propinsi', 600, 600, 'yes'); return false;" />
+			</div>
+			<input class="btn btn-primary" type="submit" name="Submit" value="Cari"  />
+		</footer>
+	</form>
+
+	<table width="100%" class="typ1 strp">
+		<thead>
+		<tr>
+			<th width="5%">{{No}}</th>
+			<th>{{Propinsi}}</th>
+			<th colspan="2" width="10%">{{Fungsi}}</th>
+		</tr>
+		</thead>
+		<tbody>
+		<!-- BEGIN DYNAMIC BLOCK: row -->
+		<tr>
+			<td align="center">{vno}</td>
+			<td>{provinsi}</td>
+			<td align="center">
+				<a href="?mod=region_nh&cmd=form_propinsi&id={id}" onClick="NewWindow(this.href,'p_form_propinsi', 600, 600, 'yes'); return false;" style="text-decoration:none;"><input type="button" class="btn btn-secondary" value="{{Edit}}" /></a>
+			</td>
+			<td align="center">
+				<a href="?mod=region&cmd=update_status&act=provinsi&id={id}" onClick="if(confirm('{title_del} {provinsi}?')) { window.location.replace(this.href); } return false;" style="text-decoration:none;"><input type="button" class="btn btn-secondary" value="{title_del}" /></a>
+			</td>
+		</tr>
+		<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+		<tfoot>
+			<tr>
+				<td class="paging" colspan="4">{PREVNEXT}</td>
+			</tr>
+		</tfoot>
+	</table>
+
+</div>
+<!-- E: daftar_propinsi.html -->

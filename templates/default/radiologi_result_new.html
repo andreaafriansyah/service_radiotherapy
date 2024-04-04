@@ -1,0 +1,353 @@
+<!-- START: radiologi_result_new.html -->
+<style>
+br {
+    display: block;
+    margin-top: 0px;
+    line-height: 2px !important;
+}
+	*, body, html {
+    font-family: "Helvetica Lt", Arial, monospace, sans-serif;
+}
+</script>
+<style type="text/css">
+br {
+    display: block;
+    /*margin-top: 8px;*/
+    line-height: 2px !important;
+}
+
+@media print {
+
+br {
+    display: block;
+    /*margin-top: 8px;*/
+    line-height: 2px !important;
+}
+
+}
+
+.ttd {
+		background-image: url("{TTD_DOKTER}");
+		background-position: center center;
+    background-size: cover;
+    width: 150px;
+    height: 80px;
+    margin-left: 70px;
+    -webkit-print-color-adjust: exact !important;   /* Chrome, Safari */
+    color-adjust: exact !important;                 /*Firefox*/
+}
+.print .kop { overflow: hidden; line-height: 1em; border-bottom: 1.6px solid #000; padding-bottom: 6px; }
+	.print .kop .hif { font-family: Arial; padding: 0; }
+	.print .kop .lbr { float: right; font-family: Arial; font-size: .8em; margin: 5px 0; }
+	.print .kop img { max-width: 100px; float: left; margin-right: 10px; }
+	.print .kop span { display: block; }
+	.print .kop span.tit { font-size: .7em; letter-spacing: 1px; }
+	.print .kop span.hnm { font-family: Cambria; font-size: 1em; letter-spacing: 1.5px; margin-bottom: 2px; font-weight: bold; }
+	.print .kop span.addr { font-size: .6em; line-height: 1.3em; }
+	.print .kop .hif2 { float: right; border: 1px solid #ccc; width: 180px; padding: 3px; margin-top: 20px; }
+	.print .kop .hif2 table.cleared td { padding: 0; }
+
+	.print table table td { padding: 1.9px 8px; font-size: 12px; }
+	.print table.cleared td { font-size: 12px; }
+	.print table table td.label .no_foto { margin-right: 20px; font-size: 12px; float: right; display: inline; }
+
+  .print table td span { font-size: 15px !important; font-style:normal; font-family:;}
+  br { display:block; margin-top:8px; line-height:18px; }
+</style>
+
+<style type="text/css" media="print">
+	@page { margin-top: /*3.5cm*/ 0.5cm; }
+
+	body { margin: 0; padding: 0; height: 60%; }
+
+    body .print { margin: 0 0 0 1cm; padding: 0; }
+
+	/*.printfooter { width: 100%; position: absolute; bottom: 70px; }*/
+	.printfooter { width: 100%; bottom: 70px; }
+	.print_function { display: none; }
+/*	br { display:block; margin-top:8px; line-height:18px; } */
+
+	@media print {
+		.no-print { display: none; }
+	}
+	td.no-print { display: none; }
+</style>
+
+<script language="JavaScript">
+	function printPage ()
+	{
+		window.print();
+		window.location.replace('?mod=radiologi_result&romid={VROMID}&{MYSID}');
+	}
+
+	function printPageItem (id)
+	{
+		var i = 1;
+
+		if (document.all)
+		{
+			document.all.divButtons.style.visibility = 'hidden';
+
+			while (i <= {MAX})
+			{
+				if (i == id)
+				{
+					GetObjectByName('divPrintItem[' + i + ']').style.display = '';
+					GetObjectByName('divButtonItem[' + i + ']').style.display = 'none';
+				}
+
+				if (i != id)
+					GetObjectByName('divPrintItem[' + i + ']').style.display = 'none';
+
+				i = i + 1;
+			}
+
+			window.print();
+			document.all.divButtons.style.visibility = 'visible';
+		}
+		else
+		{
+	        document.all.divButtons.style.visibility = 'hidden';
+			jsPrint(window, true);
+			document.all.divButtons.style.visibility = 'visible';
+
+			while (i <= {MAX})
+			{
+				GetObjectByName('divPrintItem[' + i + ']').style.display = '';
+				GetObjectByName('divButtonItem[' + i + ']').style.display = '';
+			}
+		}
+	}
+
+	function printPreview ()
+	{
+		var language = $('#language').val();
+		var no_foto = $('#nofoto').val();
+		NewWindow('print.php?mod=cek_radiologi_result&roid={VROID}&romid={VROMID}&nofoto='+no_foto+'&language='+language+'&{SID}', 'print_lab', 350, 200, 'yes');
+		document.getElementById('nofoto_txt').innerHTML = no_foto;
+		document.getElementById('nofoto').style.display = 'none';
+		window.print();
+		document.getElementById('nofoto_txt').innerHTML = '';
+		document.getElementById('nofoto').style.display = '';
+		return false;
+	}
+
+	$(document).ready(function () {
+		$('[name="print_logo"]').click(function () {
+			let val = $('[name="print_logo"]:checked').val();
+			$('.fill-head').toggle(val == 'f');
+			$('.table-head').toggle(val == 't');
+		});
+	});
+
+	function set_huruf_div(){
+			
+		var isi = document.getElementById('huruf_hasil').value;
+		document.getElementById('div_isi').style.fontSize = isi+"px";
+
+	}	
+
+</script>
+<style>
+.print table td span {
+    font-size: 12px !important;
+    font-style: normal;
+    line-height: 12px;
+}
+			@media print {
+				body .print {
+					margin: 0 !important;
+				}
+			}
+
+.print table table td {
+    padding: 2px 8px !important;
+    font-size: 12px;
+}
+</style>
+<!-- print page wrapper start -->
+<div class="print_function" style="display: {DISPNONMOBILE};">
+	<form method="POST" action="?mod=radiologi_result&romid={VROMID}&{SID}">
+		<input type="button" name="button2" value="Print" onClick="printPreview();" />&nbsp;&nbsp;
+		<input type="button" value="Tutup" onClick="JavaScript:window.close();" />
+
+		<span style="margin-left: 20px;">
+			{{Bahasa}} : {COMBO_LANG}
+
+			<input type="submit" value="{{Refresh}}" />
+		</span>
+
+		<span style="margin-left: 20px;">
+			Print Logo :
+			<input type="radio" name="print_logo" value="t" /> Ya
+			<input type="radio" name="print_logo" value="f" checked /> Tidak
+		</span>
+
+		<span style="float: right">{VGROUP} <input type="submit" value="View" /></span>
+		<span style="margin-left:50px !important">
+			Ukuran Huruf
+			<input type="text" id="huruf_hasil" value=""/>
+			<input type="button" id="set_huruf"  value="submit" onClick="set_huruf_div()"/>
+			<!--select id="huruf_hasil" name="huruf_hasil" onChange="set_huruf_div()">
+				<option value="8">8 px</option>
+				<option value="9">9 px</option>
+				<option value="10">10 px</option>
+				<option value="11">11 px</option>
+				<option value="12">12 px</option>
+			</select-->
+		</span>
+	</form>
+</div>
+
+<div class="print" style="margin-top: -20px !important;">
+<!--	<div style="padding-top: 10px;padding-bottom: 10px;padding-right: 10px;">
+			<img src="{RS_LOGO_PRINT}" class="omni" style="width: 120px;height: 110px;float: left;"><br>
+            <div style="font-size: 11px;line-height: 9px;font-size: 'Arial';padding-top: 10px;float: right;">
+                <span  style="font-weight: bold;font-size: 24px !important;padding-bottom: 0px">{NAME_RS}</span><br>
+                <span style="margin-top: 10px !important">{RS ADDRESS}</span><br>
+                <span>Phone : (022) 860 23 000, Fax : (022) 860 23 000</span><br>
+                <span>{RS CITY} - {RS PROVINSI}</span>
+            </div>
+	</div>-->
+	<br><br>
+
+	<div class="fill-head" style="height: 100px;"></div>
+	<table class="table-head" width="100%" style="height: 100px; display: none;">
+		<tr>
+			<td align="right" style="padding: 0px; padding-right:20px;font-family:'arial';font-size:.8em">
+				<img src="{RS_LOGO_PRINT}" style="height: 70px;margin-right:-20px;" />
+			</td>
+		</tr>
+		<tr>
+			<td align="right" style="padding: 0px; padding-right:20px;font-family:'arial';font-size:.8em">
+				<span>
+					{RS ADDRESS}<br>
+					Telp. {RS PHONE}, Fax. {RS_FAX}
+				</span>
+			</td>
+		</tr>
+	</table>
+	
+	<!-- print content start -->
+	<table width="100%" class="order-info">
+		<tr>
+			<td colspan="2" style="padding-bottom: 0;">
+				<table width="100%" style="font-size: 15px;">
+					<tbody>
+						<tr>
+							<td style="text-align: center;" colspan="4">
+								<h1 style="text-align: center;margin-top: 1%;font-family: Arial;margin: 0 !important; font-weight: bold; text-transform: uppercase;">
+									{{Hasil Radiologi}}
+									<br>
+									<span style="text-transform: none; margin-top: 1%; margin: 0 !important; color: black;">
+										{{Pemeriksaan}}:
+									</span>
+								</h1>
+							</td>
+						</tr>
+						<tr>
+							<td colspan="4" style="border-top: 2px solid black;" height="10px"><br></td>
+						</tr>
+						<tr>
+							<td class="label">{{Film No.}} / No. Foto</td>
+							<td>: {Photo} / <input type="text" name="nofoto" id="nofoto" value="{VNO_FOTO}"/><font id="nofoto_txt"></font></td>
+							<td class="label">{{No. Reg}} / {No_RM}</td>
+							<td>: {VNO_REGPID} / {VNO_PID}</td>
+						</tr>
+            <tr>
+              <td class="label">{Nama}</td>
+              <td>: {NAMA_PASIEN} ({SEX})</td>
+              <td class="label">{{TL / Umur / JK}}</td>
+              <td>: {VTGL_LHR} / {UMUR} / {SEX}</td>
+            </tr>
+            <tr>
+              <td class="label">{Alamat}</td>
+              <td>: {VALAMAT}</td>
+              <td class="label">{{Tgl. Periksa}}</td>
+              <td>: {VTGL_PERIKSA}</td>
+            </tr>
+            <tr>
+              <td class="label">{{Dokter}}</td>
+              <td>: {DOKTER_PEMINTA}</td>
+              <td class="label">{{Poliklinik / Kamar}}</td>
+              <td>: {VPOLY}</td>
+            </tr>
+            <tr>
+              <td class="label">{{Pembayar}}</td>
+              <td>: {VPENJAMIN}</td>
+              <td class="label">{{Ruang Rawat}}</td>
+              <td>: {{Radiologi}}</td>
+            </tr>
+            <tr>
+              <td class="label">{{Pemeriksaan}}</td>
+              <td>: {VTEST}</td>
+              <td class="label">{{Kelas}}</td>
+              <td>: {VCLASS}</td>
+            </tr>
+
+            <tr>
+		          <td style="border-bottom: #000 solid 2px;" height="10px" colspan="4"></td>
+		        </tr>
+					</tbody>
+				</table>
+
+			</td>
+		</tr>
+		<tr>
+			<td colspan="2">
+				<table width="100%">
+					<!-- BEGIN DYNAMIC BLOCK: row -->
+					<!-- <tr>
+						
+						<td class="label" colspan="2">
+							{VNO} 
+							<span style="font-size: 17px !important;">
+								{VTEST}
+								<font color="red" style="margin-left:8px;">{VFLAG_KRITIS}</font> <! -- tid=111530 -- >
+							</span>
+						</td>
+					</tr> -->
+					<tr>
+						<td><div style="margin-left: 1cm !important;margin-right: 0.5cm !important;  font-size: 13px !important;text-align: justify; margin-bottom: 10px !important;" id="div_isi">{VDIAGNOSE}</div></td>
+						<td width="5%" class="no-print" style="display: none;">
+							<div id="gambar[]" style="display: {DISIMAGES};">
+								<a onclick="NewWindow(this.href, 'rad_list_order_image', '1000', '600', 'yes');return false;" href="?mod=radiologi_upload_img&roid={vroid}&regpid={vregpid}&romid={vromid}&edit=f&{SID}">
+									<img border="0" align="absmiddle" alt="{{Lihat Hasil Radiologi}}" src="images/icons/soap/uploaded_images.png" />
+								</a>
+								&nbsp;
+								<a onclick="NewWindow(this.href, 'rad_item_order_image', '1000', '600', 'yes');return false;" href="print.php?mod=radiologi_no_header&cmd=print_radiologi_peritem&roid={vroid}&{SID}">
+									<img border="0" align="absmiddle" alt="{{Lihat Hasil Radiologi Per Item}}" src="images/icon/bubble-jet-printer-icon.png" />
+								</a>
+							</div>
+						</td>
+					</tr>
+					<!-- END DYNAMIC BLOCK: row -->
+				</table>
+			</td>
+        </tr>
+	</table>
+
+	<div class="printfooter" style="">
+		<table width="100%" class="cleared">
+			<tr>
+				<td width="60%" style="vertical-align: bottom;"><!--{printed_3}--> </td>
+				<td align="center" style="font-size: 12px !important;">
+					<div>{{Dokter Ahli Radiologi}}</div>
+					<div class="ttd" style="display:{DISPNONMOBILE}"></div>
+					<!--div style="display:{DISPMOBILE}"><img src="https://chart.googleapis.com/chart?chs=150x150&amp;cht=qr&amp;chl={KETMOBILE}&amp;choe=UTF-8" alt="QR code"></div-->
+					<div>({DOCTOR_RAD})</div>
+					<div>SIP: {DOCTOR_SIP}</div>
+				</td>
+			</tr>
+		</table>
+	</div>
+<!-- print content end -->
+
+</div>
+<!-- print page wrapper end -->
+
+<script language="javascript">
+	{PRINT}
+</script>
+
+<!-- END: radiologi_result_new.html -->

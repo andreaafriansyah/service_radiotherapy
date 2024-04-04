@@ -1,0 +1,121 @@
+<!-- start head.html -->
+
+    <!-- B: V3 -->
+
+    <!-- Screen View -->
+    <link rel="stylesheet" type="text/css" href="assets/styles/reset.css"/>
+    <!-- <link rel="stylesheet" type="text/css" href="assets/styles/frame.css"/> -->
+
+    <!-- Screen View Update -->
+    <link rel="stylesheet/less" type="text/css" media="screen, projection" href="assets/base/styles/main.css" />
+    <link rel="stylesheet" type="text/css" media="screen, projection" href="assets/base/styles/fontawesome.css" />
+
+    <!-- Print View -->
+    <!-- <link rel="stylesheet" type="text/css" media="print" href="assets/styles/print.css" /> -->
+
+    <script type="text/javascript" src="assets/base/scripts/system/jquery.min.js"></script>
+    <link title=win2k-1 media=all href="images/calendar2-blue.css" type=text/css rel=stylesheet>
+    <link rel="stylesheet" href="assets/confirm.css">
+    
+    <!-- Outdated Scripts below, somehow must be resolved -->
+    <script src="images/calendar2.js" type="text/javascript"></script>
+    <script src="images/calendar2-en.js" type="text/javascript"></script>
+    <script src="images/calendar2-start.js" type="text/javascript"></script>
+    <script src="images/adm.js"></script>
+    <script language="JavaScript" src="images/popUp.js"></script>
+
+    <!-- <script type="text/javascript" src="assets/scripts/jquery.js" language="javascript"></script> -->
+    <!--script type="text/javascript" src="assets/scripts/jquery-1.4.2.min.js" language="javascript"></script-->
+    <!--script type="text/javascript" src="assets/scripts/shortcut.js" language="javascript"></script-->
+    <script type="text/javascript" src="assets/scripts/freezetables.js" language="javascript"></script>
+    <script type="text/javascript" src="assets/scripts/droppy.js" language="javascript"></script>
+    <script type="text/javascript" src="assets/scripts/jquery.json-2.2.js"></script>
+    <script type="text/javascript" src="assets/scripts/jquery.hotkeys.js"></script>
+    <script type="text/javascript" src="assets/scripts/jquery.validate.js"></script>
+
+    <script src="assets/scripts/bsn.AutoSuggest_2.1.3.js"></script>
+    <link rel="stylesheet" type="text/css" href="assets/styles/autosuggest_inquisitor.css">
+    <link rel="stylesheet" href="assets/styles/autocomplete_cx.css" type="text/css" />
+    <script type="text/javascript" src="assets/scripts/autocomplete_custom_by_cx.js"></script>
+    <script src="assets/confirm.js" type="text/javascript"></script>
+    <!-- <script src="https://cdn.socket.io/4.2.0/socket.io.min.js" integrity="sha384-PiBR5S00EtOj2Lto9Uu81cmoyZqR57XcOna1oAuVuIEjzj0wpqDVfD0JA9eXlRsj" crossorigin="anonymous"></script> -->
+    <script src="assets/js/socket.io.min.js"></script>
+
+
+    <script type="text/javascript">
+        function tconfirm(text) {
+            return new Promise((resolve) => {
+                $.confirm({
+                    boxWidth: '50%',
+                    useBootstrap: false,
+                    title: '{{Konfirmasi}}',
+                    content: text,
+                    type: 'blue',
+                    icon: 'fa fa-question',
+                    buttons: {
+                        confirm: {
+                            text: '{{OK}}',
+														id: "modalBtnConfirm",
+                            btnClass: 'btn-blue',
+                            action: function () {
+                                resolve(true);
+                            }
+                        },
+                        close: {
+                            text: '{{Batal}}',
+														id: "modalBtnClose",
+                            btnClass: 'btn-red',
+                            action: function () {
+                                resolve(false);
+                            }
+                        }
+                    },
+                });
+            });
+        }
+
+        function talert(text) {
+            $.alert({
+                boxWidth: '50%',
+                useBootstrap: false,
+                title: 'Informasi',
+                content: text,
+                type: 'red',
+                icon: 'fa fa-exclamation',
+            });
+        }
+
+        function tinfo(text) {
+            $.alert({
+                boxWidth: '50%',
+                useBootstrap: false,
+                title: 'Informasi',
+                content: text,
+                type: 'blue',
+                icon: 'fa fa-info',
+            });
+        }
+
+				const confirmStyle = {
+						boxWidth: '50%',
+						useBootstrap: false,
+						title: 'Informasi',
+						type: 'blue',
+						icon: 'fa fa-info',
+				};
+
+				function cek_angka(e,id){
+						var ank=e.charCode? e.charCode : e.keyCode;
+						
+						if (ank!=8){
+								if (ank<46||ank==47||ank>57){
+										return false;
+								}
+						}
+				}
+
+    </script>
+
+    <!-- E: V3 -->
+    
+<!-- end head.html -->

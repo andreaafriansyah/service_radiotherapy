@@ -1,0 +1,56 @@
+<div class="general-container">
+
+    <h1>   
+
+
+    </h1>
+    <form action="index.php?mod=verifikasi_bpjs_new&cmd=add_edit_cob_act" method="post" name="frm" id="frm" class="forms">
+        <input type="hidden" value="{ECOBID}" name="ecobid" />
+        <header>Add Edit COB</header>
+        <div class="padding-10 form-bg">
+            <fieldset class="egt">
+                <div>
+                    <label>Kode</label>
+                    <input type="text" value="{KODE}" name="kode" />
+                </div>
+            </fieldset>
+            <fieldset class="thd">
+                <div>
+                    <label>Nama</label>
+                    <input type="text" value="{NAMA}" name="nama" />
+                </div>
+            </fieldset>
+            <fieldset class="thd">
+                <div>
+                    <label>Perusahaan</label>
+                    <input type="text" value="{PERUSAHAAN}" name="perusahaan" />
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>Alamat</label>
+                    <input type="text" value="{ALAMAT}" name="alamat" />
+                </div>
+            </fieldset>
+            <fieldset class="trd">
+                <div>
+                    <label>Uri EndPoint</label>
+                    <input type="text" value="{URI}" name="uri" />
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>Status</label>
+                    <span>
+                        <input type="checkbox" value="1" name="status"  {CH}/> Aktif
+                    </span>
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <input type="submit" value="SIMPAN" class="btn btn-primary" />
+        </footer>
+    </form>
+
+</div>
+

@@ -1,0 +1,203 @@
+<!-- START: rajal_resume_rawat_jalan.html -->
+
+<script type="text/javascript" src="assets/scripts/jquery.maskedinput.js"></script>
+<script type="text/javascript">
+    if ($.fn.datepicker)
+    {
+        $('.datepicker').each(function()
+        {
+            var $this = $(this),
+                dataDateFormat = $this.attr('data-dateformat') || 'dd.mm.yy';
+
+            $this.datepicker({
+                dateFormat  : dataDateFormat,
+                prevText    : '<i class="fa fa-chevron-left"></i>',
+                nextText    : '<i class="fa fa-chevron-right"></i>',
+                todayBtn    : 'linked'
+            });
+
+            // clear memory reference
+            $this = null;
+        });
+    }
+
+    $('input[mtype=pukul]').timepicker({
+        minuteStep: 1,
+        showMeridian: false
+    });
+
+    function cek_cara ()
+    {
+        $('#btn_simpan').css('display', '');
+        $('#btn_edit').css('display', 'none');
+        $('#tambah_baris').css('display', '');
+
+        $('#riwayat_alergi').prop('disabled', '');
+        $('#tgl').prop('disabled', '');
+        $('#jam').prop('disabled', '');
+        $('#diagnosa').prop('disabled', '');
+        $('#medika_mentosa').prop('disabled', '');
+        $('#riwayat_ranap').prop('disabled', '');
+        $('#tindakan_operasi').prop('disabled', '');
+        $('#dokter').prop('disabled', '');
+        $('#keterangan').prop('disabled', '');
+    }
+
+    function cek_form()
+    {
+        var alid = $('#alid').val();
+
+        if (alid != '')
+        {
+            var formData = $("#frm").serializeArray();
+            var title, content, color, icon;
+
+            popConfirm('Dokumen Sudah Diisi Dengan Benar ? Lanjutkan Proses Simpan ?', function (c) {
+                if ( c == 'Yes' )
+                {
+                    $.get('index.php?mod=rajal_resume_rawat_jalan_add', formData, function (data)
+                    {
+                        title = data.title;
+                        content = data.msg;
+
+                        if (data.success)
+                        {
+                            // loadURL('#' + _AURL[1], $('div[id=content]'));
+                            window.location.reload();
+
+                            color = "#739E73";
+                            icon = "fa fa-check";
+                        }
+                        else
+                        {
+                            color = "#C46A69";
+                            icon = "fa fa-warning shake animated";
+                        }
+
+                        $.bigBox({
+                            title : title,
+                            content : content,
+                            color : color,
+                            icon : icon,
+                            timeout : 8000
+                        });
+                    }, 'json');
+                }
+            });
+        }
+        else
+            $("#frm").submit();
+    }
+</script>
+
+<!-- BEGIN DYNAMIC BLOCK: row -->
+<!-- END DYNAMIC BLOCK: row -->
+
+<style type="text/css">
+    fieldset { border-top: none !important; }
+    table tr th { text-transform: uppercase; }
+    table tr td { border-top: none !important; }
+    .tengah { vertical-align: middle !important; }
+</style>
+
+<div class="row padding-10">
+    <div class="jarviswidget jarviswidget-color-blueDark" id="wid-id-0" data-widget-editbutton="false">
+        <header>
+            <h2>{{RESUME RAWAT JALAN}}</h2>
+        </header>
+
+        <form name="frm" id="frm" method="POST" action="?mod=rajal_resume_rawat_jalan_add" class="smart-form">
+            <input type="hidden" name="pid" id="pid" value="{VPID}" />
+            <input type="hidden" name="regpid" id="regpid" value="{VREGPID}" />
+            <input type="hidden" name="alid" id="alid" value="{VALID}" />
+            <input type="hidden" name="adlid" id="adlid" value="{VADLID}" />
+
+            <fieldset id="dokumen_page_1">
+                <div class="row">
+                    <section class="col col-2">
+                        <label class="label">{{Tanggal Berkunjung}}</label>
+                        <label class="input">
+                            <i class="icon-append fa fa-calendar"></i>
+                            <input name="tgl" id="tgl" value="{tgl}" class="datepicker input-sm" data-dateformat="dd-mm-yy" readonly="" type="text">
+                        </label>
+                    </section>
+
+                    <section class="col col-2">
+                        <label class="label">{{Jam Berkunjung}}</label>
+                        <label class="input">
+                            <i class="icon-append fa fa-clock-o"></i>
+                            <input mtype="pukul" type="text" name="jam" id="jam" value="{jam}" readonly="" />
+                        </label>
+                    </section>
+                </div>
+
+                <div class="row">
+                    <section class="col col-4">
+                        <label class="label">{{Riwayat Alergi}}</label>
+                        <label class="textarea">
+                            <textarea name="riwayat_alergi" id="riwayat_alergi" {DISABLED}>{riwayat_alergi}</textarea>
+                        </label>
+                    </section>
+
+                    <section class="col col-4">
+                        <label class="label">{{Diagnosa}}</label>
+                        <label class="textarea">
+                            <textarea name="diagnosa" id="diagnosa" {DISABLED}>{diagnosa}</textarea>
+                        </label>
+                    </section>
+
+                    <section class="col col-4">
+                        <label class="label">{{Obat - Obatan / Jenis Pemeriksaan}}</label>
+                        <label class="textarea">
+                            <textarea name="medika_mentosa" id="medika_mentosa" {DISABLED}>{medika_mentosa}</textarea>
+                        </label>
+                    </section>
+                </div>
+
+                <div class="row">
+                    <section class="col col-4">
+                        <label class="label">{{Riwayat Rawat Inap Sejak Kunjungan Terakhir}}</label>
+                        <label class="textarea">
+                            <textarea name="riwayat_ranap" id="riwayat_ranap" {DISABLED}>{riwayat_ranap}</textarea>
+                        </label>
+                    </section>
+
+                    <section class="col col-4">
+                        <label class="label">{{Prosedur Bedah / Operasi Sejak Kunjugan Terakhir}}</label>
+                        <label class="textarea">
+                            <textarea name="tindakan_operasi" id="tindakan_operasi" {DISABLED}>{tindakan_operasi}</textarea>
+                        </label>
+                    </section>
+
+                    <section class="col col-4">
+                        <label class="label">{{Keterangan}}</label>
+                        <label class="textarea">
+                            <textarea name="keterangan" id="keterangan" {DISABLED}>{keterangan}</textarea>
+                        </label>
+                    </section>
+                </div>
+
+                <div class="row">
+                    <section class="col col-4">
+                        <label class="label">{{Nama Jelas Dan Tanda Tangan Petugas Kesehatan (Dokter, Dietisien, Terapis)}}</label>
+                        <label class="select">
+                            {VDOCTOR}
+                            <i></i>
+                        </label>
+                    </section>
+                </div>
+            </fieldset>
+
+            <footer>
+                <button type="button" class="btn btn-primary" name="btn_simpan" id="btn_simpan" onclick="cek_form();" style="display: {display};">
+                    {{Simpan Data}}
+                </button>
+                <button type="button" class="btn btn-default" name="edit" id="btn_edit" style="display: {display_edit};" onclick="cek_cara();">
+                    {{Edit Data}}
+                </button>
+            </footer>
+        </form>
+    </div>
+</div>
+
+<!-- END: rajal_resume_rawat_jalan.html -->

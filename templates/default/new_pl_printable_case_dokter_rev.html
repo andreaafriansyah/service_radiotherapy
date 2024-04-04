@@ -1,0 +1,43 @@
+<!-- START: new_pl_printable_case_dokter_rev.html -->
+
+<div class="print_function">
+    <input type="button" value="Export To Excel" onclick="window.location.replace('print_no_style.php?mod=accounting_report_print&cmd=show_report&reptype=income_statement_by_case_dokter&ryear={RYEAR}&rmonth={RMONTH}&gpid={GPID}&coaid=&coaid2=&tbtype=group&xls=yes&doctor_id={VDK}&{SID}')" />
+    <input type="button" value="Print" onclick="window.print();" />
+    <input type="button" value="Close Window" onclick="window.close();" />
+</div>
+
+<div class="print">
+    <h1>
+	   Profit And Loss By Case Doctor [ {NMDOKTER} ]
+	   <span>Per : {VPERIOD}</span>
+    </h1>
+
+    <table width="100%" class="bordered">
+        <thead>
+            <tr>
+                <th>Description</th>
+                <th>{VBLN_PREV}</th>
+                <!--th></th-->
+                <th>{VBLN}</th>
+                <th>{WHAT}</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr>
+                <td>{VCOA}</td>
+                <td align="right">{SBLN_PREV}</td>
+                <!--td align="right">{TCOUNT}</td-->
+                <td align="right">{SBLN}{ADD}</td>
+                <td align="right">{STHN}{ADD}</td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+            <tr>
+                <td colspan="3" class="label">TOTAL ALL DEPT</td>
+                <td align="right" class="label">{TOTALL}</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<!-- END: new_pl_printable_case_dokter_rev.html -->

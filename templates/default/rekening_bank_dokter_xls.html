@@ -1,0 +1,92 @@
+<!-- start rekening_bank_dokter_xls.html -->
+<script>
+function print_and_close(mode)
+{
+	m = document.getElementById('m').value;
+	ryear = document.getElementById('ryear').value;
+	type = document.getElementById('type').value;
+	
+	if (mode=='view'){
+		$('.topfloat').css('display','none');
+		document.getElementById('tabcar').style.display='none';		
+		
+		
+		NewWindow('?mod=rekening_bank_dokter_noheader&cmd=rekening_bank_dokter&m='+m+'&ryear='+ryear+'&type='+type+'&print=yes');
+		
+		document.getElementById('tabcar').style.display='';	
+		$('.topfloat').css('display','');
+	}else if(mode=='xls'){
+		form_id = document.getElementById('tabcar');
+		
+		//form_id.action = '?mod=rekening_bank_dokter&cmd=rekening_bank_dokter';	
+		window.location.replace('?mod=rekening_bank_dokter_noheader&cmd=rekening_bank_dokter&m='+m+'&ryear='+ryear+'&type='+type+'&to_excel=true');	
+				
+	}else {
+		return false;	
+	}
+	//window.close();	
+}
+</script>
+<body onLoad="{window_print}">
+<div class="print_function" id="divButtons" style=" display:{VIEW_ONLY};">
+  <form method="post" action="">
+  	<input type="hidden" name="m"> 
+    <input name="button" type="button"  id="tombol" onClick="print_and_close('view');" value="Print" />
+    <input name="id_show" id="id_show" type="hidden" value="n" />
+    <input type="button" value="XLS" onClick="print_and_close('xls');">
+  </form> 
+
+</div>
+
+<div class="print">
+<table width="100%" border="0" style="border:none;">
+<tr>
+  <thead>
+  <td class="hinfo" colspan="3">
+	
+            <div class="hinfo">
+              <h1 style="font-family:Arial, Helvetica, sans-serif" align="center"> {JUDUL}<span style="font-style:normal;">Periode : {VBLN} {VYEAR}</span></h1>                
+                                
+</div>
+	</td>
+</tr>
+</thead>
+</table>
+<br>
+<table width="100%">
+	<thead>
+    	<tr>
+        	<th>No. </th>
+            <th>Nama Dokter</th>
+            <th>Atas Nama</th>
+            <th>No. Rekening</th>
+            <th>Nama Bank</th>
+            <th>Cabang</th>
+            <th>Jumlah</th>
+        </tr>
+    </thead>
+    <tbody>
+    	<!-- BEGIN DYNAMIC BLOCK: row -->
+    	<tr>
+        	<td>{vno}</td>
+            <td>{vnama_dokter}</td>
+            <td>{vatas_nama}</td>
+            <td>{no_rekening}&nbsp;</td>
+            <td>{vnama_bank}</td>
+            <td>{vcabang}</td>
+            <td align="center">{VAMOUNT}</td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+    </tbody>
+    	<tr>
+        	<td colspan="6" align="center"><b>Total Pembayaran</b></td>
+            <td align="center">{vtotal_pembayaran}</td>
+        </tr>
+     <tfoot>
+        <tr>
+            <td colspan="20">{PREVNEXT}</td>
+        </tr>
+	</tfoot>
+</table>
+</div>
+<!-- end rekening_bank_dokter_xls.html -->

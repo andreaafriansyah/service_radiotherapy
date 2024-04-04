@@ -1,0 +1,55 @@
+<!-- START: rehab_medik_catatan_perawat.html -->
+
+<script type="text/javascript" src="assets/htmlbox/htmlbox.min.js"></script>
+
+<form name="addform" id="addform" method="POST" action="?mod=tindakan_rehab_medik&cmd=act_rehab_medik_catper" class="forms" onsubmit="return status();">
+    <input type="hidden" name="regpid" value="{REGPID}" />
+    <input type="hidden" name="pid" value="{PID}" />
+    <input type="hidden" name="ptid" value="{PTID}" />
+    <input type="hidden" name="jmid" value="{JMID}" />
+
+    <header>{CAT_PERAWAT}</header>
+
+    <div class="header">{DATA PASIEN}</div>
+    <div class="padding-10 form-bg">
+        <fieldset class="hlf">
+            <div>
+                <label>{NAMA}</label>
+                <span>{VNAMA}</span>
+            </div>
+        </fieldset>
+
+        <fieldset class="hlf">
+            <div>
+                <label>{TINDAKAN}</label>
+                <span>{VTINDAKAN}</span>
+            </div>
+        </fieldset>
+
+        <fieldset>
+            <div>
+                <label>&nbsp;</label>
+                <textarea name="textarea_cat" id="textarea_cat">{VRESULT}</textarea>
+            </div>
+        </fieldset>
+    </div>
+
+    <footer>
+        <input class="btn btn-primary" type="submit" name="submit" value="{SUBMIT}" />
+        <input class="btn btn-default" type="button" name="close" value="{TUTUP}" onclick="window.close();" />
+    </footer>
+</form>
+
+<!--
+<script type="text/javascript">
+    $("#textarea_cat").css("width","100%").css("height",130).htmlbox()
+        .separator("dots").button("cut").button("copy").button("paste")
+        .separator("dots").button("bold").button("italic").button("underline")                   
+        .separator("dots").button("left").button("center").button("right").button("justify")
+        .separator("dots").button("ol").button("ul").button("indent").button("outdent")
+        .separator("dots").button("fontsize").button("fontfamily").button("fontcolor")
+        .init();
+</script>
+-->
+
+<!-- END: rehab_medik_catatan_perawat.html -->

@@ -1,0 +1,56 @@
+<!-- START: laporan_narkotika_psikotropika.html -->
+
+<script type="text/javascript">
+	function view_data (frm, type) {
+		$link = "printnew.php?mod=farmasi_report_stat_nh&cmd=laporan_narkotika_psikotropika_detail";
+		$link += "&type={TYPE}";
+		$link += "&tgl1="+frm.tgl1.value;
+		$link += "&tgl2="+frm.tgl2.value;
+		$link += "&key="+frm.key.value;
+		$link += "&kode_gk="+frm.kode_gk.value;
+
+		if (type==1) {
+			$link += "&is_excel=yes";
+
+			window.location.replace($link);
+		} else {
+			popFullScreen($link);
+		};
+	}
+</script>
+<div class="general-container">
+
+	<form id="frm" name="frm" action="?mod=farmasi_report_stat&cmd=laporan_narkotika_psikotropika&type={TYPE}&{SID}" method="post" class="forms">
+		<header>{TITLE}</header>
+		<div class="padding-10 form-bg">
+			<fieldset class="thd">
+				<div>
+					<label class="float-fix">{PERIODE}</label>
+					<input class="float" style="width: 30%;" type="text" readonly="readonly" value="{VTGL1}" maxlength="10" size="12" id="tgl1" name="tgl1" />
+					<span class="float fas fa-calendar append" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+	        		<span class="float" style="width: 20%; text-align: center;">{SAMPAI}</span>
+	        		<input class="float" style="width: 30%;" type="text" readonly="readonly" value="{VTGL2}" maxlength="10" size="12" id="tgl2" name="tgl2" />
+	        		<span class="float fas fa-calendar append" onclick="return showCalendar('tgl2', 'dd-mm-y')"></span>
+				</div>
+			</fieldset>
+			<fieldset class="thd">
+				<div>
+					<label>{KEY}</label>
+					<input type="text" name="key" id="key" value="{VKEY}" />
+				</div>
+			</fieldset>
+			<fieldset class="thd">
+				<div>
+					<label>{GUDANG}</label>
+					{CBGUD}
+				</div>
+			</fieldset>
+		</div>
+		<footer>
+			<input class="btn btn-primary" type="button" name="cari" id="cari" value="{SEACRH}" onclick="view_data(this.form);" />
+			<input class="btn btn-default" type="button" name="xls" id="xls" value="{XLS}" onclick="view_data(this.form, 1);" />
+		</footer>
+	</form>
+
+</div>
+<!-- END: laporan_narkotika_psikotropika.html -->

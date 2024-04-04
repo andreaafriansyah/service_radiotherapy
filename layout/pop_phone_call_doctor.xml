@@ -1,0 +1,13 @@
+<?xml version="1.0"?>
+<layout>
+<top>
+<part type="graphical" name="user" sub="auth" />
+<part type="graphical" name="doctor" sub="view_module_name" />
+</top>
+<mid>
+<part type="graphical" name="person.patient.jadwal_dokter" sub="phone_call_doctor" />
+</mid>
+<low>
+<part type="graphical" name="blank" sub="" />
+</low>
+</layout>

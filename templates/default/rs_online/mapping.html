@@ -1,0 +1,68 @@
+<!-- s: rs_online/mapping.html -->
+
+<div class="general-container">
+  	<h1>Mapping Data</h1>
+  	<div style="background-color: yellow; margin-bottom: 2cm;">
+  		<h3 class="padding-10">Kecamatan</h3>
+  		<div class="padding-10 form-bg">
+	      	<fieldset class="thd">
+	         	<a href="templates/default/rs_online/mapping_kecamatan.xls" class="btn btn-primary">{{Download Data Kecamatan}}</a>
+	      	</fieldset>
+	    </div>
+	    <div class="padding-10 form-bg">
+	      	<fieldset class="thd">
+	          	<form action="?mod=rs_online&cmd=upload" method="post" enctype="multipart/form-data">
+	          		<input type="file" accept="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel" onchange="checkfile(this,1);" name="file_kecamatan" />
+	          		<input type="submit" value="{{Upload Mapping Kecamatan}}" class="btn btn-primary" />
+	          	</form>
+	      	</fieldset>
+	    </div>
+  	</div>
+
+  	<div style="background-color: orange;">
+  		<h3 class="padding-10">Kabupaten</h3>
+  		<div class="padding-10 form-bg">
+	      	<fieldset class="thd">
+	         	<a href="templates/default/rs_online/mapping_kabkota.xls" class="btn btn-primary">{{Download Data Kabupaten / Kota}}</a>
+	      	</fieldset>
+	    </div>
+	    <div class="padding-10 form-bg">
+	      	<fieldset class="thd">
+	          	<form action="?mod=rs_online&cmd=upload" method="post" enctype="multipart/form-data">
+	          		<input type="file" accept="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel" onchange="checkfile(this,2);" name="file_kabupaten" />
+	          		<input type="submit" value="{{Upload Mapping Kabupaten / Kota}}" class="btn btn-primary" />
+	          	</form>
+	      	</fieldset>
+	    </div>
+  	</div>
+</div>
+
+<script type="text/javascript" language="javascript">
+	function checkfile(sender, t) {
+	    var validExts = new Array(".xlsx", ".xls");
+	    var fileExt = sender.value;
+
+	    if ( t == 1 ) {
+	    	if ( !fileExt.includes('mapping_kecamatan') ) {
+	    		this.value = '';
+	    		alert('Nama file yang diupload harus menggunakan standar aplikasi : mapping_kecamatan.xls');
+	    		return false;
+	    	}
+	    } else if ( t == 2 ) {
+	    	if ( !fileExt.includes('mapping_kabkota') ) {
+	    		this.value = '';
+	    		alert('Nama file yang diupload harus menggunakan standar aplikasi : mapping_kabkota.xls');
+	    		return false;
+	    	}
+	    }
+
+	    fileExt = fileExt.substring(fileExt.lastIndexOf('.'));
+	    if (validExts.indexOf(fileExt) < 0) {
+	      alert("File harus berekstensi " + validExts.toString());
+	      return false;
+	    }
+	    else return true;
+	}
+</script>
+
+<!-- e: rs_online/mapping.html -->

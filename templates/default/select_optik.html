@@ -1,0 +1,45 @@
+<!-- START: select_optik.html -->
+
+<h1>Select Item</h1>
+
+<form name="frm_search" method="POST" action="?mod=patient_optik_nh&cmd=popup_tambah_optik&{SID}" class="centered" style="width: 350px;">
+    <table width="100%">
+        <tr>
+            <td class="label">Kode/Nama Tindakan</td>
+            <td><input name="keyw" type="text" id="keyw" size="25" value="{KEYW}" style="width: 100%;" /></td>
+        </tr>
+    </table>
+
+    <input type="submit" name="submit" id="submit" value="Cari" />
+    <input type="button" value="Tutup" onclick="window.close();" />
+</form>
+
+<div class="listing">
+    <table width="100%">
+        <thead>
+            <tr align="center">
+              	<th width="1%">No</th>
+              	<th width="10%">Kode</th>
+                <th>Nama Tindakan</th>
+                <th width="10%" >&nbsp;</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+                <tr>
+                <td align="center">{VNO}</td>
+                <td align="center">{VTDKCODE}</td>
+                <td>{VTDKNAME}</td>
+                <td align="center"><input type="button" value="Select" onClick="window.opener.tambahItemnya('{VTDKNAME}', '{VPTIID}', '1');" /></td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+        <tfoot>
+        	<tr>
+            	<td colspan="5">{PREVNEXT}</td>
+            </tr>
+        </tfoot>
+    </table>
+</div>
+
+<!-- END: select_optik.html -->

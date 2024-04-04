@@ -1,0 +1,25 @@
+<!-- start asset_it_search_form --> 
+<script language="JavaScript" type="text/javascript">
+<!--
+function submit_search_asset_it()
+{
+	pattern = document.frm_asset_it_search.search_asset_it_pattern.value;
+	window.opener.location.replace('?mod=masterdata_admin&cmd=search_asset_it&pattern='+ pattern +'&is_replace=1&{MYSID}');
+	return false;
+}
+-->
+</script>
+<form action="" method="post" name="frm_asset_it_search">
+  <table width="100%"    >
+    <tr> 
+      <td colspan="2" >{Cari} Asset It</td>
+    </tr>
+    <tr> 
+      <td>{Nama_Barang}&nbsp;</td>
+      <td >&nbsp;<input name="search_asset_it_pattern" type="text" id="search_asset_it_pattern" size="25" onKeyPress="if(event.keyCode == 13){submit_search_asset_it(); return false;}"></td>
+    </tr>
+  </table>
+  <input name="submit" type="submit"  id="submit" value="&nbsp;{Cari}&nbsp;" onClick="submit_search_asset_it(); return false;" />
+  <input  type="button" name="Button2" value="{Tutup}" onClick="window.close();">
+</form>
+<!-- end asset_it_search_form -->

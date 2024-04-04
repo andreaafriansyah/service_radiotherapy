@@ -1,0 +1,214 @@
+<!-- start fjamin_print.html -->
+<script language="javascript">
+function show_setting() 
+{
+	if(document.getElementById('id_show').value == 'n')
+	{
+		document.getElementById('id_show').value = 'y';
+		document.getElementById('dsetting').style.display = '';
+	}
+	else
+	{
+		document.getElementById('id_show').value = 'n';
+		document.getElementById('dsetting').style.display = 'none';
+	}
+}
+
+function getparam() 
+{
+	var plafon = $('#plafon');
+	var vkonfirmasi = $('#vkonfirmasi');
+	var vketerangan = $('#vketerangan');
+	$('#pplafon').val(plafon.val());
+	$('#pvkonfirmasi').val(vkonfirmasi.val());
+	$('#pvketerangan').val(vketerangan.val());
+	//return false;
+}
+
+function print_page()
+{
+	jsPrint(window, true);
+	window.close();
+	//window.location.replace('?mod=formulir_jaminan&print=no&regpid={VREGPID}&reload=1&TMV3={SID};');	
+}
+
+</script>
+<script type="text/javascript" src="assets/scripts/jquery.js"></script>
+<script type="text/javascript" src="assets/scripts/elastic.js"></script>
+<script type="text/javascript"> 
+	$(document).ready(function() { 
+		$('textarea').elastic();
+	}); 
+</script> 
+<style type="text/css">
+#list_bottom {
+   float: left;
+   clear: both;
+   width: 100%;
+}
+#list_bottom_menu {
+   float: left;
+   width: 40%;
+   margin-right: 1%;
+}
+</style>
+<body {onload_print}>
+
+<div class="print_function">
+<form action="?mod=formulir_jaminan&print=yes&regpid={VREGPID}&reload=1&TMV3={SID}" name="frm_print" method="post" onSubmit="return getparam();">
+    <input name="pplafon" id="pplafon" type="hidden" value="" />
+    <input name="pvkonfirmasi" id="pvkonfirmasi" type="hidden" value="" />
+    <input name="pvketerangan" id="pvketerangan" type="hidden" value="" />
+    <input name="submit" type="submit" value=" {Cetak} " />
+    <!-- BEGIN DYNAMIC BLOCK: row --> 
+    <input name="toprint[{VDID}]" id="toprint[{VDID}]" type="hidden" value="t" />
+    <!-- END DYNAMIC BLOCK: row -->
+        
+    &nbsp;
+	<input type="button" value=" {Tutup} "  onclick="window.close();" />
+	&nbsp;&nbsp;&nbsp;
+    <input name="id_show" id="id_show" type="hidden" value="n" />
+    <input id="bsetting" name="bsetting" type="button" value = "Show/Hide Fasilitas" onClick="show_setting();" /> 
+</form>
+</div>
+
+        
+<div class="setfloat" id="dsetting" style="display: none;"> 
+<form id="frm" name="frm" action="?mod=formulir_jaminan&print=no&regpid={VREGPID}&reload=1&TMV3={SID}" method="post">
+    <div class="tableTitle frm">List Fasilitas</div>
+    <table width="100%">
+    <tr><td>
+        <table width="100%">
+        <tbody>
+        <!-- BEGIN DYNAMIC BLOCK: row1 --> 
+        <tr>
+        <td align="center" width="5%" style="vertical-align: middle">
+        <input name="toprint[{VDID}]" id="toprint[{VDID}]" type="checkbox" value="t" {checked} /></td>
+        <td style="vertical-align: middle">{VPOLY}</td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: row1 -->
+        </tbody>
+    	</table>
+        
+    	</td><td>    
+        
+        <table width="100%">
+        <tbody>
+        <!-- BEGIN DYNAMIC BLOCK: row2 -->
+        <tr> 
+        <td align="center" width="5%" style="vertical-align: middle">
+        <input name="toprint[{VDID}]" id="toprint[{VDID}]" type="checkbox" value="t" {checked} /></td>
+        <td style="vertical-align: middle">{VPOLY}</td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: row2 -->
+        </tbody>
+    	</table>
+        
+    </td></tr>
+    </table>  
+    <input name="submit" type="submit" value="{reload}" />
+</form>
+</div>
+
+        
+<div class="print">
+<table width="100%">
+<tr><td>
+	
+    <div align="left">
+    	<table class="cleared" style="margin: 0;">
+        <tr>
+            <td>No.Form : </td>
+            <td>{VNOFORM}</td>
+        </tr>
+        </table>
+    </div>
+    
+    <table width="100%" border="0" style="border:none;">
+    <tr>
+    	<thead>
+    	<td class="hinfo" colspan="3">
+    	<img src="{VLOGO}" style="height: 60px;" />
+                <div class="hinfo">
+                    <h2>{JUDUL}</h2>                
+                    <h2>{VCOMPANY}</h2>
+                    <h2>{VADDRESS}</h2>            
+                    <h2>Phone/Fax : {VPHONE} / {VFAX}</h2>           
+           </div>
+    	</td>
+    	</thead>
+    </tr>
+    </table>
+        
+    <div>
+    	<span>
+        <table width="100%" class="cleared">
+        <tr><td colspan="2">&nbsp;</td><td width="5%" class="label">{PLAFON}</td><td width="160px">{VPLAFON}</td></tr>
+        </table>
+        </span>
+        <span>
+        <table style="width:100%; font-size: 1.1em;">
+        <tr><td class="label" style="width: 180px;">{NOREG}</td><td style="width: 5px;">:</td><td colspan="4">{VNOREG}</td></tr>
+        <tr><td class="label">{NNP}</td><td>:</td><td colspan="4">{VNNP}</td></tr>
+        <tr><td class="label">{NAMAPASIEN}</td><td>:</td><td colspan="4">{VNAMAPASIEN}</td></tr>
+        <tr><td class="label">{TELEPON}</td><td>:</td><td>{VTELEPON}</td><td class="label"style="width: 80px;">{MOBILE}</td><td>:</td><td>{VMOBILE}</td></tr>
+        <tr><td class="label">{PERUSAHAAN}</td><td>:</td><td colspan="4">{VPERUSAHAAN}</td></tr>
+        <tr><td class="label">{DOKTER}</td><td>:</td><td>{VDOKTER}</td><td class="label">{RUANG}</td><td>:</td><td>{VRUANG}</td></tr>
+        <tr><td class="label">{KETERANGAN}</td><td>:</td><td colspan="4">{VKETERANGAN}</td></tr>
+        <tr><td class="label">{STATJAM}</td><td>:</td><td colspan="4"><input type="checkbox" name="status_jamin" id="status_jamin" {CSTATJAM}/>{VSTATJAM}</td></tr>
+        <tr><td class="label">{NAMAPENJAMIN}</td><td>:</td><td colspan="4">{VNAMAPENJAMIN}</td></tr>
+        <tr><td class="label">{KONFIRMASI}</td><td>:</td><td colspan="4">{VKONFIRMASI}</td></tr>
+        <tr><td class="label">{BAGIAN}</td><td>:</td><td colspan="4">{VBAGIAN}</td></tr>
+        <tr><td class="label">{TANGGAL}</td><td>:</td><td>{VTANGGAL}</td><td class="label">{JAM}</td><td>:</td><td>{VJAM}</td></tr>
+        <tr><td class="label">{FASILITAS}</td><td>:</td><td colspan="4">
+            
+            <div id="list_bottom">
+
+			<div id="list_bottom_menu">
+
+            <!-- BEGIN DYNAMIC BLOCK: row3 --> 
+            <input name="toprint2[{VDID}]" id="toprint2[{VDID}]" type="checkbox" value="t" />{VPOLY}&nbsp;&nbsp;&nbsp;{rp}<br />
+            <!-- END DYNAMIC BLOCK: row3 -->
+            </div>
+            
+            <div id="list_bottom_menu">
+            <!-- BEGIN DYNAMIC BLOCK: row4 -->
+            <input name="toprint2[{VDID}]" id="toprint2[{VDID}]" type="checkbox" value="t" />{VPOLY}&nbsp;&nbsp;&nbsp;{rp}<br />
+            <!-- END DYNAMIC BLOCK: row4 -->
+            </div>
+            
+            </div>
+    
+        </td></tr>
+        <tr><td class="label">{TOTAL}</td><td>:</td><td colspan="4">{VTOTAL}</td></tr>
+        <tr><td class="label">{DIAGNOSA}</td><td>:</td><td colspan="4">{VDIAGNOSA}</td></tr>
+        <tr><td colspan="7" style="padding-top: 5px;">Sehubungan dengan sakitnya maka yang bersangkutan perlu : <u>DIRAWAT</u>.<br />
+                            Demikian surat keterangan ini dibuat untuk dipergunakan sebagaimana mestinya.</td></tr>
+        <tr><td class="label">{KETPLUS}</td><td>:</td><td colspan="4">{VKETPLUS}</td></tr>
+        </table>
+        </span>
+    </div>
+
+    <div>
+    <table class="cleared" style="width:100%;font-size:1.1em;">
+    <tr><td width="45%" align="center">{VCITY}, {DATE}</td><td width="10%">&nbsp;</td><td>&nbsp;</td></tr>
+    <tr><td width="45%">&nbsp;</td><td width="10%">&nbsp;</td><td>&nbsp;</td></tr>
+    <tr><td width="45%" align="center">....................................................</td><td width="10%">&nbsp;</td><td align="center"><!--....................................................--></td></tr>
+    <tr><td width="45%" align="center">( {VDOKTER} )</td><td width="10%">&nbsp;</td><td align="center"><!--( {VNAMAPASIEN} )--></td></tr>
+    </table>
+    </div>
+    
+    <div>
+    <table width="100%" class="cleared">
+    <tr><td width="1%" align="center">*</td><td><span>{VNB} {VCOMPANY}</span></td></tr>
+    <tr><td height="1" align="center" colspan="2"><hr /></tr>
+    <tr><td colspan="2" align="left">{VNB2}</td></tr>
+    </table>
+    </div>
+    
+</td></tr>
+</table>
+</div>
+
+</body>
+

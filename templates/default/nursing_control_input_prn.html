@@ -1,0 +1,61 @@
+<!-- start nursing_control_input_prn.html  -->
+<script language="javascript">
+function printPage() 
+{ 	
+	document.getElementById('divButtons').style.display='none'; 
+	window.print();
+    document.getElementById('divButtons').style.display='';
+	return false;
+} 
+</script>
+<div class="print_function" id="divButtons">
+  <input name="button2" type="button"  onclick="printPage();" value = "Print"  />
+  <input type="button" value = "Tutup" onClick="JavaScript:window.close();"  >
+</div>
+
+<div class="print">
+<h1>
+	<div>
+  {V_COMP_CITY}, {V_NOW}
+  	<span>{TITLE}</span>
+  </div>
+  {PASIEN}
+  <!--<span>{JT}</span>-->
+  <span>NORM  : {NORM}</span>
+  <span>NOREG : {NOREG}</span>
+</h1>
+<table width="100%">
+    <tr> 
+        <th>{Tanggal}</th>
+        <th>{Jam}</th>
+        <th>{Suhu}</th>
+        <th>{Nadi}</th>
+        <th>{Tekanan_Darah}</th>
+        <th>{Pernapasan}</th>
+        <th>{Pemberian_Per_OS}</th>
+        <th>{Cairan_Intra_Vena}</th>
+        <th>{Diurisis}</th>
+        <th>{Muntah}</th>
+        <th>{Keterangan}</th>
+  </tr>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr>
+        <td align="center"> {VDATE} </td>
+        <td align="center"> {VTIME} </td>
+        <td align="center">{VSUHU}</td>
+        <td align="center">{VNADI}</td>
+        <td align="center">{VTEKDARAH}</td>
+        <td align="center">{VPERNAPASAN}</td>
+        <td align="center">{VPEMPEROS}</td>
+        <td align="center">{VINTRAVENA}</td>
+        <td align="center">{VDIUROSIS}</td>
+        <td align="center">{VMUNTAH}</td>
+        <td align="center">{VNOTE}</td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+    <tr> 
+        <td colspan="11" align="center"></td>
+    </tr>
+</table>
+</div>
+<!-- end nursing_control_input_prn.html -->

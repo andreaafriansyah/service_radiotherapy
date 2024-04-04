@@ -1,0 +1,227 @@
+<!-- START: humpty_dumpty.html -->
+
+<style type="text/css">
+	table tr td { vertical-align: middle; }
+</style>
+
+<script type="text/javascript">
+	function hitungScore (nilai, obj1, obj2) {
+		$('#'+obj1).html(nilai);
+		$('#'+obj2).val(nilai);
+
+		hitungTotal();
+	}
+
+	function hitungTotal () {
+		var usia = ($('#skor_usia').val() == '') ? 0 : $('#skor_usia').val();
+		var jenis = ($('#skor_jk').val() == '') ? 0 : $('#skor_jk').val();
+		var diagnosis = ($('#skor_diagnosis').val() == '') ? 0 : $('#skor_diagnosis').val();
+		var gangguan_kognitif = ($('#skor_gangguan_kognitif').val() == '') ? 0 : $('#skor_gangguan_kognitif').val();
+		var faktor_lingkungan = ($('#skor_faktor_lingkungan').val() == '') ? 0 : $('#skor_faktor_lingkungan').val();
+		var sedasi = ($('#skor_sedasi').val() == '') ? 0 : $('#skor_sedasi').val();
+		var mentosa = ($('#skor_mentosa').val() == '') ? 0 : $('#skor_mentosa').val();
+
+		var total = parseFloat(usia) + parseFloat(jenis) + parseFloat(diagnosis) + parseFloat(gangguan_kognitif) + parseFloat(faktor_lingkungan) + parseFloat(sedasi) + parseFloat(mentosa);
+
+		$('#jumlah').val(total);
+		$('#total').html(total);
+	}
+
+	function doAdmit () {
+		if (confirm('Proses Data ? '))
+            frm.submit();
+
+        return false;
+	}
+
+	function PrintPreview () {
+		$link = "cetak.php?mod=igd_pengkajian_noheader&cmd=humpty_dumpty";
+		$link += "&regpid="+frm.regpid.value;
+		$link += "&pid="+frm.pid.value;
+		$link += "&is_print=yes";
+		$link += "&{SID}";
+
+		popFullScreen($link);
+	}
+</script>
+
+<h1>{TITLE}</h1>
+
+<form name="frm" id="frm" method="POST" action="?mod=igd_pengkajian_noheader&cmd=humpty_dumpty_act&{SID}" class="centered">
+	<input type="hidden" name="regpid" id="regpid" value="{VREGPID}" />
+	<input type="hidden" name="pid" id="pid" value="{VPID}" />
+
+	<table width="100%">
+		<thead>
+			<tr>
+				<th width="10%">{PARAM}</th>
+				<th width="15%">{KRITERIA}</th>
+				<th width="5%">{NILAI}</th>
+				<th width="5%">{SKOR}</th>
+			</tr>
+		</thead>
+		<tbody>
+			<!-- B: BARIS DAN KOLOM USIA -->
+			<tr>
+				<td class="label" rowspan="4">USIA</td>
+				<td><input type="radio" name="usia" id="usia1" value="4" onchange="hitungScore(this.value, 'skorusia', 'skor_usia');" {CHKUSIA1} />&lt; 3 Tahun</td>
+				<td align="center">4</td>
+				<td rowspan="4" align="center">
+					<font id="skorusia">{VUSIA}</font>
+					<input type="hidden" name="skor_usia" id="skor_usia" value="{VUSIA}" />
+				</td>
+			</tr>
+			<tr>
+				<td><input type="radio" name="usia" id="usia2" value="3" onchange="hitungScore(this.value, 'skorusia', 'skor_usia');" {CHKUSIA2} />3 - 7 Tahun</td>
+				<td align="center">3</td>
+			</tr>
+			<tr>
+				<td><input type="radio" name="usia" id="usia3" value="2" onchange="hitungScore(this.value, 'skorusia', 'skor_usia');" {CHKUSIA3} />7 - 13 Tahun</td>
+				<td align="center">2</td>
+			</tr>
+			<tr>
+				<td><input type="radio" name="usia" id="usia4" value="1" onchange="hitungScore(this.value, 'skorusia', 'skor_usia');" {CHKUSIA4} />&gt;= 13 Tahun</td>
+				<td align="center">1</td>
+			</tr>
+			<!-- E: BARIS DAN KOLOM USIA -->
+
+			<!-- B: BARIS DAN KOLOM JENIS -->
+			<tr>
+				<td class="label" rowspan="2">JENIS</td>
+				<td><input type="radio" name="jenis_kelamin" id="cowo" value="2" onchange="hitungScore(this.value, 'skorjk', 'skor_jk');" {CHKJKM} />Laki - Laki</td>
+				<td align="center">2</td>
+				<td rowspan="2" align="center">
+					<font id="skorjk">{VJK}</font>
+					<input type="hidden" name="skor_jk" id="skor_jk" value="{VJK}" />
+				</td>
+			</tr>
+			<tr>
+				<td><input type="radio" name="jenis_kelamin" id="cewe" value="1" onchange="hitungScore(this.value, 'skorjk', 'skor_jk');" {CHKJKF} />Perempuan</td>
+				<td align="center">1</td>
+			</tr>
+			<!-- B: BARIS DAN KOLOM JENIS -->
+
+			<!-- B: BARIS DAN KOLOM DIAGNOSIS -->
+			<tr>
+				<td class="label" rowspan="4">DIAGNOSIS</td>
+				<td><input type="radio" name="diagnosis" id="diagnosis1" value="4" onchange="hitungScore(this.value, 'skordiagnosis', 'skor_diagnosis');" {CHKDIAG1} />Diagnosis Neurologi</td>
+				<td align="center">4</td>
+				<td rowspan="4" align="center">
+					<font id="skordiagnosis">{VDIAG}</font>
+					<input type="hidden" name="skor_diagnosis" id="skor_diagnosis" value="{VDIAG}" />
+				</td>
+			</tr>
+			<tr>
+				<td><input type="radio" name="diagnosis" id="diagnosis2" value="3" onchange="hitungScore(this.value, 'skordiagnosis', 'skor_diagnosis');" {CHKDIAG2} />Perubahan Oksigenasi (Diagnosis Respiratorik, Dehidrasi, Anemia, Amoreksia, Sinkop, Pusing DSD)</td>
+				<td align="center">3</td>
+			</tr>
+			<tr>
+				<td><input type="radio" name="diagnosis" id="diagnosis3" value="2" onchange="hitungScore(this.value, 'skordiagnosis', 'skor_diagnosis');" {CHKDIAG3} />Ganguan Perilaku / Psikiatri</td>
+				<td align="center">2</td>
+			</tr>
+			<tr>
+				<td><input type="radio" name="diagnosis" id="diagnosis4" value="1" onchange="hitungScore(this.value, 'skordiagnosis', 'skor_diagnosis');" {CHKDIAG4} />Diagnosis Lainnya</td>
+				<td align="center">1</td>
+			</tr>
+			<!-- E: BARIS DAN KOLOM DIAGNOSIS -->
+
+			<!-- B: BARIS DAN KOLOM GANGGUAN KOGNITIF -->
+			<tr>
+				<td class="label" rowspan="3">GANGGUAN KOGNITIF</td>
+				<td><input type="radio" name="gangguan_kognitif" id="gangguan_kognitif1" value="3" onchange="hitungScore(this.value, 'skorgangguan_kognitif', 'skor_gangguan_kognitif');" {CHKGANG1} />Tidak Menyadari Keterbatasan Dirinya</td>
+				<td align="center">3</td>
+				<td rowspan="3" align="center">
+					<font id="skorgangguan_kognitif">{VGANG}</font>
+					<input type="hidden" name="skor_gangguan_kognitif" id="skor_gangguan_kognitif" value="{VGANG}" />
+				</td>
+			</tr>
+			<tr>
+				<td><input type="radio" name="gangguan_kognitif" id="gangguan_kognitif2" value="2" onchange="hitungScore(this.value, 'skorgangguan_kognitif', 'skor_gangguan_kognitif');" {CHKGANG2} />Lupa Akan Adanya Keterbatasan</td>
+				<td align="center">2</td>
+			</tr>
+			<tr>
+				<td><input type="radio" name="gangguan_kognitif" id="gangguan_kognitif3" value="1" onchange="hitungScore(this.value, 'skorgangguan_kognitif', 'skor_gangguan_kognitif');" {CHKGANG3} />Orientasi Baik Terhadap Diri Sendiri</td>
+				<td align="center">1</td>
+			</tr>
+			<!-- E: BARIS DAN KOLOM GANGGUAN KOGNITIF -->
+
+			<!-- B: BARIS DAN KOLOM FAKTOR LINGKUNGAN -->
+			<tr>
+				<td class="label" rowspan="4">FAKTOR LINGKUNGAN</td>
+				<td><input type="radio" name="faktor_lingkungan" id="faktor_lingkungan1" value="4" onchange="hitungScore(this.value, 'skorfaktor_lingkungan', 'skor_faktor_lingkungan');" {CHKFAKLING1} />Riwayat Jatuh / Bayi Di Tempatkan Di Tempat Tidur Dewasa</td>
+				<td align="center">4</td>
+				<td rowspan="4" align="center">
+					<font id="skorfaktor_lingkungan">{VFAKLING}</font>
+					<input type="hidden" name="skor_faktor_lingkungan" id="skor_faktor_lingkungan" value="{VFAKLING}" />
+				</td>
+			</tr>
+			<tr>
+				<td><input type="radio" name="faktor_lingkungan" id="faktor_lingkungan2" value="3" onchange="hitungScore(this.value, 'skorfaktor_lingkungan', 'skor_faktor_lingkungan');" {CHKFAKLING2} />Pasien Menggunakan Alat Bantu / Bayi Diletakan Di Tempat Tidur Bayi / Perabot Rumah</td>
+				<td align="center">3</td>
+			</tr>
+			<tr>
+				<td><input type="radio" name="faktor_lingkungan" id="faktor_lingkungan3" value="2" onchange="hitungScore(this.value, 'skorfaktor_lingkungan', 'skor_faktor_lingkungan');" {CHKFAKLING3} />Pasien Ditempatkan Di Tempat Tidur</td>
+				<td align="center">2</td>
+			</tr>
+			<tr>
+				<td><input type="radio" name="faktor_lingkungan" id="faktor_lingkungan4" value="1" onchange="hitungScore(this.value, 'skorfaktor_lingkungan', 'skor_faktor_lingkungan');" {CHKFAKLING4} />Area Diluar Rumah Sakit</td>
+				<td align="center">1</td>
+			</tr>
+			<!-- E: BARIS DAN KOLOM FAKTOR LINGKUNGAN -->
+
+			<!-- B: BARIS DAN KOLOM GANGGUAN RESPON TERHADAP PEMBEDAHAN / SEDASI / ANESTESI -->
+			<tr>
+				<td class="label" rowspan="3">GANGGUAN RESPON TERHADAP PEMBEDAHAN / SEDASI / ANESTESI</td>
+				<td><input type="radio" name="sedasi" id="sedasi1" value="3" onchange="hitungScore(this.value, 'skorsedasi', 'skor_sedasi');" {CHKSED1} />Dalam 24 Jam</td>
+				<td align="center">3</td>
+				<td rowspan="3" align="center">
+					<font id="skorsedasi">{VSED}</font>
+					<input type="hidden" name="skor_sedasi" id="skor_sedasi" value="{VSED}" />
+				</td>
+			</tr>
+			<tr>
+				<td><input type="radio" name="sedasi" id="sedasi2" value="2" onchange="hitungScore(this.value, 'skorsedasi', 'skor_sedasi');" {CHKSED2} />Dalam 48 Jam</td>
+				<td align="center">2</td>
+			</tr>
+			<tr>
+				<td><input type="radio" name="sedasi" id="sedasi3" value="1" onchange="hitungScore(this.value, 'skorsedasi', 'skor_sedasi');" {CHKSED3} />&gt; 48 Jam Atau Tidak Menjalani Pembedahan / Sedasi / Anestesi</td>
+				<td align="center">1</td>
+			</tr>
+			<!-- E: BARIS DAN KOLOM GANGGUAN RESPON TERHADAP PEMBEDAHAN / SEDASI / ANESTESI -->
+
+			<!-- B: BARIS DAN KOLOM RESPON TERHADAP PENGGUNAAN MEDIKAMENTOSA -->
+			<tr>
+				<td class="label" rowspan="3">RESPON TERHADAP PENGGUNAAN MEDIKAMENTOSA</td>
+				<td><input type="radio" name="mentosa" id="mentosa1" value="3" onchange="hitungScore(this.value, 'skormentosa', 'skor_mentosa');" {CHKMEN1} />Penggunaan Multiplen : Sedative, Obat Hipnosis, Barbiturate, Fenotiazin, Antidpresan, Pencahar, Diuretik, Narkosa</td>
+				<td align="center">3</td>
+				<td rowspan="3" align="center">
+					<font id="skormentosa">{VMEN}</font>
+					<input type="hidden" name="skor_mentosa" id="skor_mentosa" value="{VMEN}" />
+				</td>
+			</tr>
+			<tr>
+				<td><input type="radio" name="mentosa" id="mentosa2" value="2" onchange="hitungScore(this.value, 'skormentosa', 'skor_mentosa');" {CHKMEN2} />Pengunaan Salah Satu Obat Diatas</td>
+				<td align="center">2</td>
+			</tr>
+			<tr>
+				<td><input type="radio" name="mentosa" id="mentosa3" value="1" onchange="hitungScore(this.value, 'skormentosa', 'skor_mentosa');" {CHKMEN3} />Penggunaan Medikasi Lainnya / Tidak Ada Medikasi</td>
+				<td align="center">1</td>
+			</tr>
+			<!-- E: BARIS DAN KOLOM RESPON TERHADAP PENGGUNAAN MEDIKAMENTOSA -->
+		</tbody>
+		<tfoot>
+			<tr>
+				<td class="label" align="right" colspan="3"><b>{JUM}</b></td>
+				<td class="label" align="center">
+					<font id="total"><b>{VJUM}</b></font>
+					<input type="hidden" name="jumlah" id="jumlah" value="{VJUM}" />
+				</td>
+			</tr>
+		</tfoot>
+	</table>
+
+	<input type="button" name="save" id="save" value="{SAVE}" onclick="doAdmit();" />&nbsp;
+	<input type="button" name="print" id="print" value="Print" onclick="PrintPreview();" />
+</form>
+
+<!-- END: humpty_dumpty.html -->

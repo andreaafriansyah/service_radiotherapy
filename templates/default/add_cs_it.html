@@ -1,0 +1,40 @@
+<!-- start add_cs_it.html-->
+<table width="100%"  cellspacing="0" >
+  <tr>	
+    <td ><img src="images/icon/documents.gif" width="16" height="17" align="absmiddle">{ADD_IT_CONSUMABLE}</td>
+  </tr>
+</table>
+<br>
+<form action="?mod=masterdata_admin_cs&cmd=act_add_cs_it" method="post" enctype="multipart/form-data" >
+  <table width="100%"   >
+    <tr > 
+      <td colspan="2" >{ADD_CS}</td>
+    </tr>
+
+    <tr> 
+      <td align="left" >{NAME}</td>
+      <td >: 
+        <input type="text" name="name"  value="{VNAME}"></td>
+    </tr>
+    <tr> 
+      <td align="left" >{SATUAN}</td>
+      <td >: 
+     	{VSATUAN}</td>
+    </tr>
+    <tr> 
+      <td align="left" >{KET}</td>
+      <td  >: 
+        <input type="text" name="desc"  value="{VDESC}">
+      </td>
+    </tr>
+  </table>
+  <table width="100%"  cellspacing="0" >
+    <tr>
+      <td align="left"><br>
+        <input type="submit" name="submit"  value="{SIMPAN}">
+        <input type="button" name="batal"  value="{BATAL}" onClick="window.location Click='?mod=hotelservice_bed_info&hrid={IDROOM}&hcid={IDCLASS}&{SID}'"></td>
+    </tr>
+  </table>
+  <div align="center"> </div>
+</form>
+<!-- end add_cs_it-->

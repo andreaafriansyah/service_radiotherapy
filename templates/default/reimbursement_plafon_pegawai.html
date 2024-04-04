@@ -1,0 +1,90 @@
+<!-- start reimbursement_plafon_pegawai.html --> 
+<script>
+
+function cek_angka(e,id){
+    var ank=e.charCode? e.charCode : e.keyCode;
+    
+    if (ank!=8){
+        if (ank<44||ank>57){
+            return false;
+        }
+    }
+}
+
+function check_form()
+{
+	if (!checkBlank(MWJ_findObj('pegawai'))) return false;
+	if (!checkBlank(MWJ_findObj('coaid'))) return false;
+	if (!checkBlank(MWJ_findObj('coaid_cost'))) return false;
+	if (!checkBlank(MWJ_findObj('dccid'))) return false;
+	
+	if(parseInt(document.getElementById('jumlah').value) < 1)
+	{
+		alert('Isi jumlah Reimbursement');
+		return false;
+	}
+	
+	return true;
+}
+
+</script>
+<div class="general-container">
+
+    <form class="forms" name="frm" action="?mod=plafon_popup&cmd=act_reimbursement_plafon_pegawai&{SID}" method="post" onsubmit="return check_form();" >
+        <header>{TITLE}</header>
+        <div class="padding-10 form-bg">
+            <fieldset class="thd">
+                <div>
+                    <label class="float-fix">{Nama Pegawai}</label>
+                    <input class="float" style="width: 20%; text-align: center; border-right: none;" type="text" value="" name="empid" id="empid" readonly="readonly">
+                    <input class="float" style="width: 70%" type="text" value="" name="pegawai" id="pegawai" readonly="readonly">
+                    <span class="float fas fa-search append" onclick="NewWindow('?mod=plafon_popup&cmd=pilih_pegawai&{SID}&','pilih_pegawai', 600, 600, 'yes');"></span>
+                </div>
+                <div>
+                    <label>Cost Center</label>
+                    {CMBCOSTCENTER}
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label class="float-fix">{Tanggal Transaksi}</label>
+                    <input class="float" style="width: 80%; text-align: center;" type="text" id="trans_date" name="trans_date" value="{TRANSDATE}" maxlength="10" readonly="readonly">
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('trans_date', 'dd-mm-y')"></span>
+                </div>
+                <div>
+                    <label>C.O.A. Cash/Bank</label>
+                    {CMBBANK}
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>Sisa Plafon</label>
+                    <input type="text" style="text-align:right" value="0" name="sisa_plafon" id="sisa_plafon" readonly="readonly">
+                </div>
+                <div>
+                    <label>{Jumlah}</label>
+                    <input type="text" size="15" style="text-align:right" value="0" name="jumlah" id="jumlah" onkeypress="return cek_angka(event);">
+                </div>
+            </fieldset>
+            <fieldset class="thd">
+                <div>
+                    <label>{Keterangan}</label>
+                    <textarea class="textbox" name="description" rows="3" cols="50"></textarea>
+                </div>
+            </fieldset>
+            <fieldset>
+                <div>
+                    <label>C.O.A. {Beban}</label>
+                    {CMBBEBAN}
+                </div>
+            </fieldset>
+
+        </div>
+
+        <footer><input class="btn btn-primary" name="simpan" type="submit" value="{Simpan}" /></footer>
+
+    </form>
+
+</div>
+<!-- end reimbursement_plafon_pegawai.html -->
+

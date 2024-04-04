@@ -1,0 +1,54 @@
+<!-- START: konsul_dokter_add.html -->
+
+<script type="text/javascript">
+	function doAdmit () {
+		if (!checkBlank(frm.doctor_id, frm.konsul_note)) return false;
+
+		if (!cekDokter())
+			return false;
+
+		if (confirm('Proses Data ? '))
+            frm.submit();
+
+        return false;
+	}
+
+	function cekDokter () {
+		var doc_reg = frm.doc_reg;
+		var doctor_id = frm.doctor_id;
+
+		if (doctor_id.value == doc_reg.value) {
+			alert('Dokter Konsul Tidak Boleh Sama Dengan Dokter DPJP');
+			doctor_id.value = '';
+			return false;
+		}
+
+		return true;
+	}
+</script>
+
+<h1>{TITLE}</h1>
+
+<form name="frm" id="frm" method="POST" action="?mod=popup_doctor&cmd=konsul_dokter_act&{SID}">
+	<input type="hidden" name="regpid" id="regpid" value="{VREGPID}" />
+	<input type="hidden" name="pid" id="pid" value="{VPID}" />
+	<input type="hidden" name="doc_reg" id="doc_reg" value="{VDOC_REG}" />
+
+	<table width="100%">
+		<tr>
+			<td class="label" width="20%">{DOK}</td>
+			<td width="30%">{CBDOK}</td>
+		</tr>
+		<tr>
+			<td class="label">{NOTE}</td>
+			<td>
+				<textarea rows="4" cols="50;" id="konsul_note" name="konsul_note"></textarea>
+			</td>
+		</tr>
+	</table>
+
+	<input type="button" name="save" id="save" value="{SAVE}" onclick="doAdmit();" />&nbsp;
+	<input type="button" name="close" id="close" value="{CLOSE}" onclick="window.close();" />
+</form>
+
+<!-- END: konsul_dokter_add.html -->

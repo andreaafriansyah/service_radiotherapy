@@ -1,0 +1,47 @@
+<!-- start doctor_group_tarif_popup.html -->
+<script language="javascript">
+function pilih_tarif(egid,egname,egstdrate,egstdrate_p,egtarif_rs,egtarif_rs_p,egshare_konsul,egstdrate_malam,egstdrate_p_malam,egtarif_rs_malam,egtarif_rs_p_malam,egshare_konsul_m)
+{
+	var frm = window.opener.document.addform;
+	frm.egid.value = egid;
+	frm.egname.value = egname;
+	frm.doctor_tarif.value = egstdrate;
+	frm.doctor_tarif_p.value = egstdrate_p;
+	frm.tarif_rs.value = egtarif_rs;
+	frm.tarif_rs_p.value = egtarif_rs_p;
+	frm.share_konsul.value = egshare_konsul;
+	frm.doctor_tarif_nite.value = egstdrate_malam;
+	frm.doctor_tarif_nite_p.value = egstdrate_p_malam;
+	frm.tarif_rs_nite.value = egtarif_rs_malam;
+	frm.tarif_rs_p_nite.value = egtarif_rs_p_malam;
+	frm.share_konsul_m.value = egshare_konsul_m;
+	window.close();
+}
+</script>
+<table width="100%" ><tr>
+    <td><b><img src="images/documents.gif" width="16" height="17" align="absmiddle"> 
+      {LIST}</b> </td>
+  </tr>
+</table>
+<br>
+<table width="100%"    >
+  <tr >
+    <td width="3%" align="center" >No</td>
+    <td align="center" >{Group}</td>
+    <td width="7%" align="center" >{Status}</td>
+  </tr>
+  
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+		<td align="center">{no}</td> 
+    <td> 
+      {egname}</td>
+    <td align="center">
+    <input type="button" name="Button" value="{pilih}"  onClick="pilih_tarif('{egid}','{egname}','{egstdrate}','{egstdrate_p}','{egtarif_rs}','{egtarif_rs_p}','{egshare_konsul}','{egstdrate_malam}','{egstdrate_p_malam}','{egtarif_rs_malam}','{egtarif_rs_p_malam}','{egshare_konsul_m}');" /></td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  <tr>
+		<td colspan="3">{PREVNEXT}</td> 
+  </tr>
+</table>
+<!-- end doctor_group_tarif_popup.html -->

@@ -1,0 +1,133 @@
+<!-- start phone_call_doctor.html-->
+<script language="javascript">
+function getArgs() {
+	var args = new Object();
+	var query = location.search.substring(1);
+	var pairs = query.split("&");
+	for(var i = 0; i < pairs.length; i++) 
+	{
+		var pos = pairs[i].indexOf('=');
+		if (pos == -1) continue;
+		var argname = pairs[i].substring(0,pos);
+		var value = pairs[i].substring(pos+1);
+		args[argname] = unescape(value);
+	}
+	return args;
+} 
+
+function choose_doc(actioon)
+{
+	if(!checkBlank(frm_note.phone_call_note))
+	{
+		return false;
+	}
+	
+	var args = getArgs();
+	if(args.popup) popup = args.popup;
+	
+	if(popup=='no')
+	{
+		obj = document.getElementById('frm');
+	}
+	else
+	{
+		obj = window.opener.document.getElementById('frm');
+	}
+	
+	obj.phone_call_note.value = frm_note.phone_call_note.value;
+	
+	obj.action = actioon;
+	obj.submit();
+	window.close();
+}
+
+function getCheckedValue(radioObj) 
+{
+	if(!radioObj)
+		return "";
+	var radioLength = radioObj.length;
+	if(radioLength == undefined)
+	if(radioObj.checked)
+		return radioObj.value;
+	else
+		return "";
+	for(var i = 0; i < radioLength; i++) {
+		if(radioObj[i].checked) {
+			return radioObj[i].value;
+		}
+	}
+	return "";
+}
+</script>
+<h1>{Jadwal_Dokter_Telephone}</h1>
+<div style="float: left; width: 60%; padding: 5px;">
+<form name="frm" id="frm" method="POST" enctype="multipart/form-data" action="?mod={VMOD}&search=yes{phone_call_doc_link}&{SID}">
+<input name="currYear" type="hidden" value="{YEAR}" />
+<input name="currMonth" type="hidden" value="{MONTH}" />
+<input name="currDay" type="hidden" value="{DAY}" />
+<input name="pid" type="hidden" value="{PID}" />
+<input name="is_perj" type="hidden" value="{IS_PERJ}" />
+<input type="hidden" name="peid" value="{VPEID}" />
+<input name="tipe" type="hidden" value="{TIPE}" />
+<table width="100%">
+  
+  <tr>
+    <td width="39%" height="25">{DEPT}</td>
+    <td width="61%" height="25">{VDEPT}</td>
+  </tr>  
+  <tr>
+    <td height="30">{DOK}</td>
+    <td><input name="dokter" type="text" id="dokter" value="{dokter}"  /></td>
+  </tr>
+  <tr>
+    <td height="30">&nbsp;</td>
+    <td><input type="submit" name="Submit"  value="  {CARI}  " /></td>
+  </tr>
+</table>
+</form>
+<br />
+<form name="frm_note" id="frm_note" >
+  <table width="100%" style="display:{DISP_NOTE}">
+    <tr>
+      <td height="25" colspan="2" >&nbsp;</td>
+    </tr>
+    <tr>
+      <td width="39%" height="30">{Pilihan Tarif}</td>
+      <td width="61%">
+	  <label>
+	  <input name="tarif_up" type="radio" value="normal" /> 
+	  Tarif Normal
+	  </label>
+	  <br><br>
+	  <label>
+      <input name="tarif_up" type="radio" value="yes" checked="checked" /> 
+      1,5 * Tarif Normal</label>	  </td>
+    </tr>
+    <tr>
+      <td height="30">{Catatan On Call}</td>
+      <td><textarea name="phone_call_note" cols="50" id="phone_call_note"></textarea></td>
+    </tr>
+  </table>
+</form>
+<div class="listing">
+<table width="100%">
+  
+  <thead>
+    <th width="46%" height="25">{Daftar_Dokter}</th>
+    <th width="28%" height="25">{Departemen}</th>
+  </thead>
+  <!-- BEGIN DYNAMIC BLOCK: row_dok -->
+  <tr>
+    <td height="30"><a href="#" onclick="choose_doc('index.php?mod=patient_admit&tipe={TIPE}&doctor_id={DOC_ID}&did={DID}&is_perj={IS_PERJ}&pid={PID}&peid={VPEID}&phone_call='+ getCheckedValue(frm_note.tarif_up) +'{phone_call_doc_link}&{SID}')">{VRES_DOK}</a></td>
+    <td>{VDEPTNAME}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row_dok -->
+  <tr>
+    <td height="25" colspan="2" align="right" valign="middle"><input type="button" name="Button" value="  CANCEL  "  onClick="window.close();" /></td>
+  </tr>
+</table>
+</div>
+</div>
+<br/>
+<br/>
+<!-- start phone_call_doctor -->

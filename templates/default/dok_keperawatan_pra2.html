@@ -1,0 +1,256 @@
+<!--start dok_keperawatan_pra2-->
+<script type="text/javascript">
+
+function cek_enable(me, obj)
+{
+
+	if (me.checked)
+	{
+		eval('frm.' + obj + '.disabled=false' );	
+	}
+	else
+	{
+		eval('frm.' + obj + '.disabled=true' );	
+	}
+}
+
+
+</script>
+
+<form name="frm" method="post" action="?mod=dok_keperawatan&cmd=act_save&regpid={REGPID}&cmd_to={v_cmd_to}&{SID}">
+<div class="tableInfo" style="margin:0;">{Dokumen Keperawatan PRA OPERASI (diisi oleh Perawat Ruangan dan OK)}</div>
+  <table width="100%"    >
+    <tr> 
+      <td colspan="2" class="label">{Pasien tiba di kamar operasi jam}</td>
+      <td colspan="5"><input name="b_tiba_jam"  type="text" value="{v_b_tiba_jam}" {text_mode} /></td>
+    </tr>
+    <tr> 
+     <td width="2%" rowspan="5" align="right" class="label">1.</td>
+     <td colspan="6" class="label"> {Tanda-tanda Vital saat diterima dikamar operasi}</td>
+    </tr>
+    <tr> 
+     <td width="21%" class="label"> {Nadi}</td>
+    <td colspan="5"><input name="b_nadi"  type="text" value="{v_b_nadi}" {text_mode}>    </tr>
+    <tr> 
+     <td class="label"> {Tek. Darah}</td>
+    <td colspan="5"><input name="b_tek_darah"  type="text" value="{v_b_tek_darah}" {text_mode}>    </tr>
+    <tr> 
+     <td class="label"> {Suhu} </td>
+    <td colspan="5"><input name="b_suhu"  type="text" value="{v_b_suhu}" {text_mode}>    </tr>
+    <tr> 
+     <td class="label"> {RR}</td>
+    <td colspan="5"><input name="b_rr"  type="text" value="{v_b_rr}" {text_mode}>    </tr>
+		
+    <tr>
+      <td rowspan="3" align="right" class="label">2.</td>
+      <td rowspan="3" class="label">{Keadaan Umum} GCS</td>
+      <td width="1%">E</td>
+      <td colspan="4"><input name="b_keadaan_e" type="textbox"  value="{v_b_keadaan_e}"  {text_mode}/></td>
+    </tr>
+    <tr>
+      <td>V</td>
+      <td colspan="4"><input name="b_keadaan_v" type="textbox"  value="{v_b_keadaan_v}" {text_mode} /></td>
+    </tr>
+    <tr>
+      <td>M</td>
+      <td colspan="4"><input name="b_keadaan_m" type="textbox"  value="{v_b_keadaan_m}" {text_mode} /></td>
+    </tr>
+		<tr>
+		  <td colspan="2" class="label">&nbsp;</td>
+		  <td colspan="2" class="label" align="center">{Ruangan}</td>
+	    <td width="32%" class="label" align="center">{Ruangan}'s {Keterangan}</td>
+		  <td width="9%" class="label" align="center">{Ok}</td>
+		  <td width="28%" class="label" align="center">{Ok}'s {Keterangan}</td>
+		</tr>
+		<tr>
+		  <td class="label">3.</td>
+		  <td class="label">{Memerlukan Identitas Pasien}</td>
+		  <td colspan="2" align="center"><input name="b_id_pasien1" type="checkbox" value="1" {che_b_id_pasien1} {check_mode} onclick="cek_enable(this, 'b_id_pasien_r')" /></td>
+	    <td><input name="b_id_pasien_r" type="textbox" style="width:100%"  value="{v_b_id_pasien_r}" {dis_b_id_pasien_r}  {text_mode}/></td>
+	    <td align="center"><input name="b_id_pasien2" type="checkbox" value="1" {che_b_id_pasien2} {check_mode} onclick="cek_enable(this, 'b_id_pasien_ok')" /></td>
+	    <td><input name="b_id_pasien_ok" type="textbox" style="width:100%"  value="{v_b_id_pasien_ok}" {dis_b_id_pasien_ok} {text_mode}/></td>
+		</tr>
+		<tr>
+		  <td class="label">4.</td>
+		  <td class="label">{Alergi}</td>
+		  <td colspan="2" align="center"><input name="b_alergi1" type="checkbox" value="1" {che_b_alergi1} {check_mode} onclick="cek_enable(this, 'b_alergi_r')"/></td>
+	    <td><input name="b_alergi_r" type="textbox" style="width:100%"  value="{v_b_alergi_r}" {dis_b_alergi_r}  {text_mode} /></td>
+	    <td align="center"><input name="b_alergi2" type="checkbox" value="1" {che_b_alergi2} {check_mode} onclick="cek_enable(this, 'b_alergi_ok')"/></td>
+	    <td><input name="b_alergi_ok" type="textbox" style="width:100%"  value="{v_b_alergi_ok}" {dis_b_alergi_ok}   {text_mode}/></td>
+		</tr>
+		<tr>
+		  <td class="label">5.</td>
+		  <td class="label">{Memeriksa Gelang Nama}</td>
+		  <td colspan="2" align="center"><input name="b_gelang_nama1" type="checkbox" value="1" {che_b_gelang_nama1} {check_mode}  onclick="cek_enable(this, 'b_gelang_nama_r')" /></td>
+	    <td><input name="b_gelang_nama_r" type="textbox" style="width:100%"  value="{v_b_gelang_nama_r}" {dis_b_gelang_nama_r}  {text_mode}/></td>
+	    <td align="center"><input name="b_gelang_nama2" type="checkbox" value="1" {che_b_gelang_nama2} {check_mode}  onclick="cek_enable(this, 'b_gelang_nama_ok')" /></td>
+	    <td><input name="b_gelang_nama_ok" type="textbox" style="width:100%"  value="{v_b_gelang_nama_ok}" {dis_b_gelang_nama_ok}  {text_mode}/></td>
+		</tr>
+		<tr>
+		  <td class="label">6.</td>
+		  <td class="label">{Menandatangani SIO}</td>
+		  <td colspan="2" align="center"><input name="b_ttd_sio1" type="checkbox"  value="1" {che_b_ttd_sio1} {check_mode} onclick="cek_enable(this, 'b_ttd_sio_r')" /></td>
+	    <td><input name="b_ttd_sio_r" type="textbox" style="width:100%"  value="{v_b_ttd_sio_r}" {dis_b_ttd_sio_r}  {text_mode}/></td>
+	    <td align="center"><input name="b_ttd_sio2" type="checkbox"  value="1" {che_b_ttd_sio2} {check_mode} onclick="cek_enable(this, 'b_ttd_sio_ok')" /></td>
+	    <td><input name="b_ttd_sio_ok" type="textbox" style="width:100%"  value="{v_b_ttd_sio_ok}" {dis_b_ttd_sio_ok}  {text_mode}/></td>
+		</tr>
+		<tr>
+		  <td class="label">7.</td>
+		  <td class="label">{Memberikan premedikanl}</td>
+		  <td colspan="2" align="center"><input name="b_beri_premedikan1" type="checkbox"  value="1" {che_b_beri_premedikan1} {check_mode} onclick="cek_enable(this, 'b_beri_premedikan_r')" /></td>
+	    <td><input name="b_beri_premedikan_r" type="textbox" style="width:100%"  value="{v_b_beri_premedikan_r}" {dis_b_beri_premedikan_r}  {text_mode}/></td>
+	    <td align="center"><input name="b_beri_premedikan2" type="checkbox"  value="1" {che_b_beri_premedikan2} {check_mode} onclick="cek_enable(this, 'b_beri_premedikan_ok')" /></td>
+	    <td><input name="b_beri_premedikan_ok" type="textbox" style="width:100%"  value="{v_b_beri_premedikan_ok}" {dis_b_beri_premedikan_ok}  {text_mode}/></td>
+		</tr>
+		<tr>
+		  <td class="label">8.</td>
+		  <td class="label">{Makan mimum terakhir}</td>
+		  <td colspan="2" align="center"><input name="b_makan_minum1" type="checkbox" value="1" {che_b_makan_minum1} {check_mode} onclick="cek_enable(this, 'b_makan_minum_r')" /></td>
+	    <td><input name="b_makan_minum_r" type="textbox" style="width:100%"  value="{v_b_makan_minum_r}" {dis_b_makan_minum_r}  {text_mode}/></td>
+	    <td align="center"><input name="b_makan_minum2" type="checkbox" value="1" {che_b_makan_minum2} {check_mode} onclick="cek_enable(this, 'b_makan_minum_ok')" /></td>
+	    <td><input name="b_makan_minum_ok" type="textbox" style="width:100%"  value="{v_b_makan_minum_ok}" {dis_b_makan_minum_ok}  {text_mode}/></td>
+		</tr>
+		<tr>
+		  <td class="label">9.</td>
+		  <td class="label">{Prostease dilepas (gigi palsu, kontak lens, Pace Jantung)}</td>
+		  <td colspan="2" align="center"><input name="b_prostease1" type="checkbox" value="1" {che_b_prostease1} {check_mode} onclick="cek_enable(this, 'b_prostease_r')" /></td>
+	    <td><input name="b_prostease_r" type="textbox" style="width:100%"  value="{v_b_prostease_r}" {dis_b_prostease_r} {text_mode} /></td>
+	    <td align="center"><input name="b_prostease2" type="checkbox" value="1" {che_b_prostease2} {check_mode} onclick="cek_enable(this, 'b_prostease_ok')" /></td>
+	    <td><input name="b_prostease_ok" type="textbox" style="width:100%"  value="{v_b_prostease_ok}" {dis_b_prostease_ok}  {text_mode}/></td>
+		</tr>
+		<tr>
+		  <td class="label">10.</td>
+		  <td class="label">{Penjempit rambut, cat kuku, perhiasan}</td>
+		  <td colspan="2" align="center"><input name="b_penjepit1" type="checkbox" value="1" {che_b_penjepit1} {check_mode} onclick="cek_enable(this, 'b_penjepit_r')" /></td>
+	    <td><input name="b_penjepit_r" type="textbox" style="width:100%"  value="{v_b_penjepit_r}" {dis_b_penjepit_r}  {text_mode}/></td>
+	    <td align="center"><input name="b_penjepit2" type="checkbox" value="1" {che_b_penjepit2} {check_mode} onclick="cek_enable(this, 'b_penjepit_ok')" /></td>
+	    <td><input name="b_penjepit_ok" type="textbox" style="width:100%"  value="{v_b_penjepit_ok}" {dis_b_penjepit_ok}  {text_mode}/></td>
+		</tr>
+
+		<tr>
+		  <td align="right" class="label">11.</td>
+		  <td class="label">{Status Pasien disertakan}</td>
+		  <td colspan="2" align="center"><input name="b_status_pasien1" type="checkbox" value="1" {che_b_status_pasien1} {check_mode} onclick="cek_enable(this, 'b_status_pasien_r')" /></td>
+	    <td><input name="b_status_pasien_r" type="textbox" style="width:100%"  value="{v_b_status_pasien_r}" {dis_b_status_pasien_r}  {text_mode}/></td>
+	    <td align="center"><input name="b_status_pasien2" type="checkbox" value="1" {che_b_status_pasien2} {check_mode} onclick="cek_enable(this, 'b_status_pasien_ok')" /></td>
+	    <td><input name="b_status_pasien_ok" type="textbox" style="width:100%"  value="{v_b_status_pasien_ok}" {dis_b_status_pasien_ok}  {text_mode}/></td>
+		</tr>
+		<tr>
+		  <td align="right" class="label">12.</td>
+		  <td class="label">{X-Ray / Scan disertakan}</td>
+		  <td colspan="2" align="center"><input name="b_xray1" type="checkbox" value="1" {che_b_xray1} {check_mode} onclick="cek_enable(this, 'b_xray_r')" /></td>
+	    <td><input name="b_xray_r" type="textbox" style="width:100%"  value="{v_b_xray_r}" {dis_b_xray_r}  {text_mode}/></td>
+	    <td align="center"><input name="b_xray2" type="checkbox" value="1" {che_b_xray2} {check_mode} onclick="cek_enable(this, 'b_xray_ok')" /></td>
+	    <td><input name="b_xray_ok" type="textbox" style="width:100%"  value="{v_b_xray_ok}" {dis_b_xray_ok}  {text_mode}/></td>
+		</tr>
+		<tr>
+		  <td align="right" class="label">13.</td>
+		  <td class="label">{Persiapan Kulit / cukur}</td>
+		  <td colspan="2" align="center"><input name="b_persiapan_kulit1" type="checkbox" value="1" {che_b_persiapan_kulit1} {check_mode} onclick="cek_enable(this, 'b_persiapan_kulit_r')" /></td>
+	    <td><input name="b_persiapan_kulit_r" type="textbox" style="width:100%"  value="{v_b_persiapan_kulit_r}" {dis_b_persiapan_kulit_r}  {text_mode}/></td>
+	    <td align="center"><input name="b_persiapan_kulit2" type="checkbox" value="1" {che_b_persiapan_kulit2} {check_mode} onclick="cek_enable(this, 'b_persiapan_kulit_ok')" /></td>
+	    <td><input name="b_persiapan_kulit_ok" type="textbox" style="width:100%"  value="{v_b_persiapan_kulit_ok}" {dis_b_persiapan_kulit_ok}  {text_mode}/></td>
+		</tr>
+		<tr>
+		  <td align="right" class="label">14.</td>
+		  <td class="label">{Pengosongan kanduing kemih}</td>
+		  <td colspan="2" align="center"><input name="b_kandung_kemih1" type="checkbox" value="1" {che_b_kandung_kemih1} {check_mode} onclick="cek_enable(this, 'b_kandung_kemih_r')" /></td>
+	    <td><input name="b_kandung_kemih_r" type="textbox" style="width:100%"  value="{v_b_kandung_kemih_r}" {dis_b_kandung_kemih_r} {text_mode} /></td>
+	    <td align="center"><input name="b_kandung_kemih2" type="checkbox" value="1" {che_b_kandung_kemih2} {check_mode} onclick="cek_enable(this, 'b_kandung_kemih_ok')" /></td>
+	    <td><input name="b_kandung_kemih_ok" type="textbox" style="width:100%"  value="{v_b_kandung_kemih_ok}" {dis_b_kandung_kemih_ok}  {text_mode}/></td>
+		</tr>
+		<tr>
+		  <td align="right" class="label">15.</td>
+		  <td class="label">{Memastikan persediaan darah}</td>
+		  <td colspan="2" align="center"><input name="b_persediaan_darah1" type="checkbox" value="1" {che_b_persediaan_darah1} {check_mode} onclick="cek_enable(this, 'b_persediaan_darah_r')" /></td>
+	    <td><input name="b_persediaan_darah_r" type="textbox" style="width:100%"  value="{v_b_persediaan_darah_r}" {dis_b_persediaan_darah_r}  {text_mode}/></td>
+	    <td align="center"><input name="b_persediaan_darah2" type="checkbox" value="1" {che_b_persediaan_darah2} {check_mode} onclick="cek_enable(this, 'b_persediaan_darah_ok')" /></td>
+	    <td><input name="b_persediaan_darah_ok" type="textbox" style="width:100%"  value="{v_b_persediaan_darah_ok}" {dis_b_persediaan_darah_ok}  {text_mode}/></td>
+		</tr>
+
+		<tr>
+		  <td align="right" class="label">16.</td>
+		  <td class="label">{Alat bantu dan perhiasan disimpan oleh}</td>
+		  <td colspan="5"><input name="b_penyimpan_alat" type="textbox"  value="{v_b_penyimpan_alat}" {text_mode} /></td>
+	  </tr>
+		<tr>
+		  <td align="right" class="label">17.</td>
+		  <td class="label">{Pendidikan Kesehatan (napas dalam , batuk, latihan miring)}</td>
+		  <td colspan="2" align="center"><input name="b_pend_kes1" type="checkbox" value="1" {che_b_pend_kes1} {check_mode} onclick="cek_enable(this, 'b_pend_kes_r')" /></td>
+	    <td><input name="b_pend_kes_r" type="textbox" style="width:100%"  value="{v_b_pend_kes_r}" {dis_b_pend_kes_r}  {text_mode}/></td>
+	    <td align="center"><input name="b_pend_kes2" type="checkbox" value="1" {che_b_pend_kes2} {check_mode} onclick="cek_enable(this, 'b_pend_kes_ok')" /></td>
+	    <td><input name="b_pend_kes_ok" type="textbox" style="width:100%"  value="{v_b_pend_kes_ok}" {dis_b_pend_kes_ok}  {text_mode}/></td>
+		</tr>
+  </table>
+
+  <table width="100%">
+    <thead align="center"> 
+      <tr><th width="2%" >No</th>
+      <th colspan="2" >Diagnosa Keperawatan</th>
+      <th colspan="3" >Intervensi / Implementasi</th>
+      <th colspan="2" align="center" >Evaluasi<br />(Nama & Paraf)</th>
+        </thead>
+    <tr> 
+      <td>1.</td>
+      <td colspan="2">Kurangnya pengetahuan mengenai kondisi Prognisis dan kebutuhan Pengobatan b.d:<br /><br />
+      	<input name="b_jawaban1" type="checkbox" value="1" {che_b_jawaban1}   {check_mode}/> Salah interpretasi informasi <br /><br />
+      	<input name="b_jawaban2" type="checkbox" value="1" {che_b_jawaban2}   {check_mode}/> Kecemasan yang tinggi <br /><br />
+      	<input name="b_jawaban3" type="checkbox" value="1" {che_b_jawaban3}   {check_mode}/> Kurangnya daya ingat<br /><br />			</td>
+      <td colspan="3">
+				<input name="b_jawaban_intervensi1" type="checkbox" value="1" {che_b_jawaban_intervensi1}  {check_mode}/> Kajian pemahaman pasien <br /><br />
+				<input name="b_jawaban_intervensi2" type="checkbox" value="1" {che_b_jawaban_intervensi2}  {check_mode}/> Melaksanakan program pengajaran pra operasi individual: pembatasan dan prosedur perioperatif (diet, tingkat perubahan aktivitas, kontrol rasa sakit) <br /><br />
+				<input name="b_jawaban_intervensi3" type="checkbox" value="1" {che_b_jawaban_intervensi3}  {check_mode}/> Beri kesempatan keluarga untuk mendampingi selama persiapan<br /><br />
+				<input name="b_jawaban_intervensi4" type="checkbox" value="1" {che_b_jawaban_intervensi4}  {check_mode}/> Sediakan kesempatan untuk latihan batuk nafas dalam dan latihan otot<br /><br />			</td>
+      <td width="25%">
+				<input name="b_jawaban_eval1" type="checkbox" value="1" {che_b_jawaban_eval1}  {check_mode}/> Pasien  mengutarakan pemahaman proses penyakit dan harapan setelah proses<br /><br /><br />
+				<input name="b_jawaban_eval2" type="checkbox" value="1" {che_b_jawaban_eval2}  {check_mode}/> Kooperatif serta kontak positif selama menjalani tindakan<br /><br />
+				<br />
+				<br />
+				<br />
+				<input name="b_jawaban_eval_ttd1" type="textbox" style="width:100%"  value="{v_b_jawaban_eval_ttd1}" {text_mode}/></td>
+    </tr>
+    <tr>
+      <td>2.</td>
+      <td colspan="2">Ansietas / Kecemasan b.d:<br />
+				<input name="b_jawaban4" type="checkbox" value="1" {che_b_jawaban4}  {check_mode}/> Krisis situasional <br /><br />
+				<input name="b_jawaban5" type="checkbox" value="1" {che_b_jawaban5}  {check_mode}/> Ketidakakraban dengan lingkungan <br /><br />
+				<input name="b_jawaban6" type="checkbox" value="1" {che_b_jawaban6}  {check_mode}/> Ancaman kematian<br /><br />
+				<input name="b_jawaban7" type="checkbox" value="1" {che_b_jawaban7}  {check_mode}/> Perubahan pada status kesehatan <br /><br />
+				<input name="b_jawaban8" type="checkbox" value="1" {che_b_jawaban8}  {check_mode}/> Terpisah dengan sistem pendukung yang biasa <br /><br />			</td>
+      <td colspan="3">				
+				<input name="b_jawaban_intervensi5" type="checkbox" value="1" {che_b_jawaban_intervensi5}  {check_mode}/> Lakukan pendekatan setelah pasien tiba dikamar operasi, sebelum masuk kamar pembedahan <br /><br />
+				<input name="b_jawaban_intervensi6" type="checkbox" value="1" {che_b_jawaban_intervensi6}  {check_mode}/> Perkenalkan staff perawat pada pasien yang membantu selama tindakan <br /><br />
+				<input name="b_jawaban_intervensi7" type="checkbox" value="1" {che_b_jawaban_intervensi7}  {check_mode}/> Informasikan pada pasien dan keluarga terdekat tentang peran advokasi perawat intraoperatif<br /><br />
+				<input name="b_jawaban_intervensi8" type="checkbox" value="1" {che_b_jawaban_intervensi8}  {check_mode}/> Identifikasi rasa takut sebelum pasien dilakukan tindakan pembedahan <br /><br />
+				<input name="b_jawaban_intervensi9" type="checkbox" value="1" {che_b_jawaban_intervensi9}  {check_mode}/> Cegah pemakanan yang tidak diperlukan selama pemindahan ataupun pada ruang operasi <br /><br />
+				<input name="b_jawaban_intervensi10" type="checkbox" value="1" {che_b_jawaban_intervensi10} {check_mode}/> Berikan petunjuk / penjelasan yang sederhana pada klien yang tenang			</td>
+      <td>
+				<input name="b_jawaban_eval3" type="checkbox" value="1" {che_b_jawaban_eval3}  {check_mode} 
+					 onclick="cek_enable(this, 'b_jawaban_eval_td');
+										cek_enable(this, 'b_jawaban_eval_n');
+										cek_enable(this, 'b_jawaban_eval_rr');" /> Tanda-tanda Vital dalam batas normal: <br /><br />
+				TD:   
+				<input name="b_jawaban_eval_td" type="textbox" style="width:20%"  value="{v_b_jawaban_eval_td}" {dis_b_jawaban_eval_td}  {text_mode}/>&nbsp;mmHg <br />
+				<br />N:&nbsp;&nbsp;&nbsp;
+				<input name="b_jawaban_eval_n" type="textbox" style="width:20%"  value="{v_b_jawaban_eval_n}"  {dis_b_jawaban_eval_n}  {text_mode}/>&nbsp;x/Mnt<br />
+				<br />RR:	
+				<input name="b_jawaban_eval_rr" type="textbox" style="width:20%"  value="{v_b_jawaban_eval_rr}" {dis_b_jawaban_eval_rr}  {text_mode}/>				&nbsp;x/Mnt<br />
+				<br />
+				<input name="b_jawaban_eval4" type="checkbox" value="1" {che_b_jawaban_eval4}  {check_mode}/> Tampil santai, orientasi fokus <br /><br />
+				<input name="b_jawaban_eval5" type="checkbox" value="1" {che_b_jawaban_eval5}  {check_mode}/> Memberi informasi penurunan rasa takut, cemas yang berkurang ketingkat yang dapat diatasi<br />
+        <br />
+        <input name="b_jawaban_eval_ttd2" type="textbox" style="width:100%"  value="{v_b_jawaban_eval_ttd2}"  {text_mode}/>
+
+</td>
+    </tr>
+	  <tr>
+	    <td width="25%" colspan="2" class="label" align="right">Perawat Ruangan</td>
+	    <td colspan="2">{VPerawat_Ruangan}</td>
+      <td width="25%" class="label" align="right">Perawat kamar operasi </td>
+      <td colspan="2">{VPerawat_kamar_operasi}</td>
+    </tr>
+	</table>
+
+	{v_button}
+</form>
+<!--end dok_keperawatan_pra2-->

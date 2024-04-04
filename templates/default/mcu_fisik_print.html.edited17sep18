@@ -1,0 +1,334 @@
+<!--start mcu_fisik_print.html-->
+<style type="text/css">
+  .print table td table.struktur_gigi td {border:none;}
+
+  .print td td span {
+    border : 1px solid #fff;
+    display:inline-block;
+    padding:6px 8px;
+  }
+
+  .print td td span.sel_gigi {
+    border : 1px solid #000;
+    border-radius : 25px;
+  }
+
+  .print table td span.sel_gigi2 {
+    display:inline-block;
+    padding:2px;
+  }
+  
+  .print table td {
+    padding: 4px 8px;
+  }
+  
+  .print table.twin td {
+    border: 1px solid #000;
+  }
+  
+  .print table.twin td.label.no_right {
+    border-right:none;
+    padding-right:0;
+  }
+  
+  .print table.twin td.label.no_left {
+    border-left:none;
+  }
+  
+  .print table.twin td.label.no_left.pad0 {
+    padding-left:0;
+  }
+  
+  ul.double li {
+    display: inline;
+    float: left;
+    font-size:11px!important;
+    width: 50%;
+    padding-bottom: 3px;
+  }
+
+  ul.double li span {
+    font-size:11px!important;
+  }
+  
+  ul.double2 li {
+      display: inline;
+      float: left;
+      width: 20%;
+      padding-bottom: 3px;
+  }
+  
+  table td ul li span.frm_isi{
+    font-weight:bold;
+    display: inline-block;
+    width:100px;
+  }
+  
+  table td span.frm_isi2 {
+    font-weight:bold;
+    display: inline-block;
+    padding-top: 5px;
+    width:100px;
+    font-size:11px!important;
+  }
+  
+  .footer {
+    clear: both;
+    position: relative;
+    z-index: 10;
+    height: 3em;
+  }
+  
+  
+
+</style>
+
+<div id="functions">
+  <ul>
+    <li><a href="#" onclick="window.print();">Print</a></li>
+    <li><a href="#" onclick="window.close();">Close</a></li>
+  </ul>
+</div>
+<!-- B: Print Render -->
+<div id="previews">
+
+ <h2 class="bdr">
+          <span class="rgt"><span class="til">{{Nomor RM}}</span><span>{VNOREKMED}</span></span>
+          {{Pemeriksaan Fisik}}
+            <span>{{Physical Examination}}</span>
+        </h2>
+
+<table width="100%" class="pad">
+  <tr>
+    <td colspan="2" class="label no_right"><b>{{Keadaan Umum}}</b></td>
+    <td class="label no_left pad0">:</td>
+    <td>
+      {VCOL[0]} <br>
+      <ul class="double" style="margin-top:4px;">
+        <li>
+          <span class="frm_isi">{Tinggi_Badan}</span>: {VCOL[1]} cm
+        </li>
+        <li>
+          <span class="frm_isi">{{BMI}}</span>: {VCOL[41]}
+        </li>
+      </ul>
+      <ul class="double" style="margin-top:4px;">
+        <li>
+          <span class="frm_isi">{Berat_Badan}</span>: {VCOL[2]} kg
+        </li>
+      </ul>
+    </td>
+  </tr>
+  <tr>
+    <td colspan="2" class="label no_right"><b>{{Tanda-tanda Vital}}</b></td>
+    <td class="label no_left pad0">:</td>
+    <td>
+      <ul class="double">
+        <li>
+          <span class="frm_isi">{Tekanan_Darah}</span>: {VCOL[3]} mmHg
+        </li>
+        <li>
+          <span class="frm_isi">{Denyut_Nadi}</span>: {VCOL[4]} x / {menit}
+        </li>
+        <li>
+          <span class="frm_isi">{Frekuensi_pernafasan}</span>: {VCOL[5]} x / {menit}
+        </li>
+        <li>
+          <span class="frm_isi">{Suhu}</span>: {VCOL[6]} &ordm; C
+        </li>
+        <li>
+          <span class="frm_isi">{{Deformitas}}</span>: {VCOL[82]} <b><i>{VCOL[81]}</i></b>
+        </li>
+        <li>
+          <span class="frm_isi">{{Kulit}}</span>: {VCOL[7]} <b><i>{VCOL[83]}</i></b>
+        </li>
+      </ul>
+    </td>
+  </tr>
+  <tr>
+    <td rowspan="5" class="label" width="13%"><b>{{Kepala}}</b></td>
+    <td class="label no_right" width="15%">{{Mata}}</td>
+    <td class="label no_left pad0">:</td>
+    <td>
+      <ul class="double" style="margin-top:4px;">
+        <li>
+          <span class="frm_isi">{{Mata}}</span>: {VCOL[9]}
+        </li>
+        <li>
+          <span class="frm_isi">{{Penyakit Mata}}</span>: {VCOL[10]}
+        </li>
+      </ul>
+      <span class="frm_isi2">Konjungtiva</span>: {VCOL[11]} <b><i>{VCOL[73]}</i></b>
+      <br>
+      <span class="frm_isi2">Sklera</span>: {VCOL[12]} <b><i>{VCOL[74]}</i></b>
+      <br>
+      <span class="frm_isi2">Visus</span>:
+      Mata Kiri : {VCOL[13]} &nbsp;
+      Mata Kanan : {VCOL[14]}
+      <!-- andri faj -->
+      <br>
+      <span class="frm_isi2">TIO</span>:
+      Mata Kanan : {VCOL[80]}
+      Mata Kiri : {VCOL[79]} &nbsp;
+      <br>
+      <!-- end andri faj -->
+      <span class="frm_isi2">Tes Ishihara</span>: {VCOL[15]}
+      <!-- <br> -->
+      <!-- <span class="frm_isi2">Refraksi</span>: {VCOL[16]} -->
+    </td>
+  </tr>
+  <tr>
+    <td class="label no_right">{{Telinga}}</td>
+    <td class="label no_left pad0">:</td>
+    <td>
+      <span class="frm_isi2">Pendengaran</span>:
+      Telinga Kiri : {VCOL[17]} &nbsp;
+      Telinga Kanan : {VCOL[18]}
+      <br>
+      <span class="frm_isi2">Gendang</span>:
+      Telinga Kiri : {VCOL[19]} &nbsp;
+      Telinga Kanan : {VCOL[20]}
+      <br>
+      <span class="frm_isi2">Penyakit</span>: {VCOL[21]} {VCOL[75]}
+    </td>
+  </tr>
+  <tr>
+    <td rowspan="3" class="label no_right">{{Gigi dan Mulut}}</td>
+    <td rowspan="3" class="label no_left pad0">:</td>
+    <td style="padding:4px 0;">
+      <table  width='100%' class='pad'>
+        <tr style="border-bottom:1px solid #000;">
+          <td style="vertical-align:middle;text-align:left;padding-right:10px;" rowspan="2">Kanan</td>
+          <td style="text-align:right; border-right:1px solid #000;padding:0px">
+            <span style='background:{VCOLOR_ON_22};display:inline-block;width:11%;text-align:center;'>8</span>
+            <span style='background:{VCOLOR_ON_23};display:inline-block;width:11%;text-align:center;'>7</span>
+            <span style='background:{VCOLOR_ON_24};display:inline-block;width:11%;text-align:center;'>6</span>
+            <span style='background:{VCOLOR_ON_25};display:inline-block;width:11%;text-align:center;'>5</span>
+            <span style='background:{VCOLOR_ON_26};display:inline-block;width:11%;text-align:center;'>4</span>
+            <span style='background:{VCOLOR_ON_27};display:inline-block;width:11%;text-align:center;'>3</span>
+            <span style='background:{VCOLOR_ON_28};display:inline-block;width:11%;text-align:center;'>2</span>
+            <span style='background:{VCOLOR_ON_29};display:inline-block;width:11%;text-align:center;'>1</span>
+          </td>
+          <td>
+            <span style='background:{VCOLOR_ON_30};display:inline-block;width:11%;text-align:center;'>1</span>
+            <span style='background:{VCOLOR_ON_31};display:inline-block;width:11%;text-align:center;'>2</span>
+            <span style='background:{VCOLOR_ON_32};display:inline-block;width:11%;text-align:center;'>3</span>
+            <span style='background:{VCOLOR_ON_33};display:inline-block;width:11%;text-align:center;'>4</span>
+            <span style='background:{VCOLOR_ON_34};display:inline-block;width:11%;text-align:center;'>5</span>
+            <span style='background:{VCOLOR_ON_35};display:inline-block;width:11%;text-align:center;'>6</span>
+            <span style='background:{VCOLOR_ON_36};display:inline-block;width:11%;text-align:center;'>7</span>
+            <span style='background:{VCOLOR_ON_37};display:inline-block;width:11%;text-align:center;'>8</span>
+          </td>
+          <td style="vertical-align:middle;text-align:right;padding-left:10px;" rowspan="2">Kiri</td>
+        </tr>
+        <tr>
+          <td style="text-align:right; border-right:1px solid #000;">
+            <span style='background:{VCOLOR_ON_38};display:inline-block;width:11%;text-align:center;'>8</span>
+            <span style='background:{VCOLOR_ON_39};display:inline-block;width:11%;text-align:center;'>7</span>
+            <span style='background:{VCOLOR_ON_40};display:inline-block;width:11%;text-align:center;'>6</span>
+            <span style='background:{VCOLOR_ON_41};display:inline-block;width:11%;text-align:center;'>5</span>
+            <span style='background:{VCOLOR_ON_42};display:inline-block;width:11%;text-align:center;'>4</span>
+            <span style='background:{VCOLOR_ON_43};display:inline-block;width:11%;text-align:center;'>3</span>
+            <span style='background:{VCOLOR_ON_44};display:inline-block;width:11%;text-align:center;'>2</span>
+            <span style='background:{VCOLOR_ON_45};display:inline-block;width:11%;text-align:center;'>1</span>
+          </td>
+          <td>
+            <span style='background:{VCOLOR_ON_46};display:inline-block;width:11%;text-align:center;'>1</span>
+            <span style='background:{VCOLOR_ON_47};display:inline-block;width:11%;text-align:center;'>2</span>
+            <span style='background:{VCOLOR_ON_48};display:inline-block;width:11%;text-align:center;'>3</span>
+            <span style='background:{VCOLOR_ON_49};display:inline-block;width:11%;text-align:center;'>4</span>
+            <span style='background:{VCOLOR_ON_50};display:inline-block;width:11%;text-align:center;'>5</span>
+            <span style='background:{VCOLOR_ON_51};display:inline-block;width:11%;text-align:center;'>6</span>
+            <span style='background:{VCOLOR_ON_52};display:inline-block;width:11%;text-align:center;'>7</span>
+            <span style='background:{VCOLOR_ON_53};display:inline-block;width:11%;text-align:center;'>8</span>
+          </td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+  <tr>
+    <td>
+      <ul class="double2">
+        <li>{VCHECK_ON_54}<div style='float:left;'> O)</div>&nbsp;<div style='width:9px;height:10px;background: red;float:left;margin-left:3px;margin-top:2px;'> <div style='float:left;margin-left:12px;margin-top:-2px;'>Karies</div></li>
+        <li>{VCHECK_ON_55}<div style='float:left;'> X)</div>&nbsp;<div style='width:9px;height:10px;background: yellow;float:left;margin-left:3px;margin-top:2px;'> <div style='float:left;margin-left:12px;margin-top:-2px;'>Missing</div></li>
+        <li>{VCHECK_ON_56}<div style='float:left;'> R)</div>&nbsp;<div style='width:9px;height:10px;background: green;float:left;margin-left:3px;margin-top:2px;'> <div style='float:left;margin-left:12px;margin-top:-2px;'>Radix</div></li>
+        <li>{VCHECK_ON_57}<div style='float:left;'> F)</div>&nbsp;<div style='width:9px;height:10px;background: blue;float:left;margin-left:3px;margin-top:2px;'> <div style='float:left;margin-left:12px;margin-top:-2px;'>Tambahan</div></li>
+        <li>{VCHECK_ON_58}<div style='float:left;'> P)</div>&nbsp;<div style='width:9px;height:10px;background: purple;float:left;margin-left:3px;margin-top:2px;'> <div style='float:left;margin-left:12px;margin-top:-2px;'>Prothese</div></li>
+        <li>{VCHECK_ON_59}<div style='float:left;'> K)</div>&nbsp;<div style='width:9px;height:10px;background: cyan;float:left;margin-left:3px;margin-top:2px;'> <div style='float:left;margin-left:12px;margin-top:-2px;'>Kalkulus</div></li>
+      </ul>
+    </td>
+  </tr>
+  <tr>
+    <td>
+      <span class="frm_isi2">{{Higiene Mulut}}</span>: {VCOL[76]}
+      <span class="frm_isi2">{{Penyakit}}</span>: {VCOL[77]} {VCOL[78]} 
+    </td>
+  </tr>
+  <tr>
+    <td rowspan="2" class="label"><b>{{Leher}}</b></td>
+    <td class="label no_right">Kel. Gondok</td>
+    <td class="label no_left pad0">:</td>
+    <td>{VCOL[59]}
+  </tr>
+  <tr>
+    <td class="label no_right">Kel. Limfe</td>
+    <td class="label no_left pad0">:</td>
+    <td>{VCOL[60]}</td>
+  </tr>
+  <tr>
+    <td class="label">&nbsp;</td>
+    <td class="label no_right">{{Tonsil / Nasofaring}}</td>
+    <td class="label no_left pad0">:</td>
+    <td>
+      {VCOL[61]}&nbsp;
+      <span class="frm_isi2" style="margin-left:40px;">Penyakit</span>: {VCOL[62]}
+    </td>
+  </tr>
+  <tr>
+    <td rowspan="2" class="label"><b>{{Dada}}</b></td>
+    <td class="label no_right">{{Jantung}}</td>
+    <td class="label no_left pad0">:</td>
+    <td>{VCOL[63]}</td>
+  </tr>
+  <tr>
+    <td class="label no_right">{{Paru-paru}}</td>
+    <td class="label no_left pad0">:</td>
+    <td>{VCOL[64]}</td>
+  </tr>
+  <tr>
+    <td class="label no_right" colspan="2"><b>{{Abdomen}}</b></td>
+    <td class="label no_left pad0">:</td>
+    <td>
+      {VCOL[65]}, &nbsp;
+      Hepar : {VCOL[66]}, &nbsp;
+      Lien : {VCOL[67]}
+    </td>
+  </tr>
+  <tr>
+    <td class="label no_right" colspan="2"><b>{{Alat Kelamin}}</b></td>
+    <td class="label no_left pad0">:</td>
+    <td>{VCOL[68]}</td>
+  </tr>
+  <tr>
+    <td class="label no_right" colspan="2"><b>{{Rectum / Anus}}</b></td>
+    <td class="label no_left pad0">:</td>
+    <td>
+      <ul class="double">
+        <li>{VCOL[69]}</li>
+        <li>
+          <span class="frm_isi">{{Prostat}}</span>:&nbsp;{VCOL[70]}
+        </li>
+        <li>
+          <span class="frm_isi">{{Hemoroid}}</span>:&nbsp;{VCOL[71]}
+        </li>
+        
+      </ul>
+    </td>
+  </tr>
+</table>
+
+</div>
+<!-- E: Print Render -->
+<!--end mcu_fisik_print.html-->
+
+

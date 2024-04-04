@@ -1,0 +1,104 @@
+<!-- start paket_rawat_list.html -->
+
+<script type="text/javascript">
+    $(document).ready(function(){
+        $(".search-toggle a").click(function(){
+            $("#legend").slideToggle();
+        });
+    });
+</script>
+<div class="general-container">
+
+    <form name="fSearch" id="fSearch" method="post" class="forms">
+        <header>
+            <div class="search-toggle">
+                <a href="#" class="fas fa-question-circle"></a>
+            </div>
+            {TITLE}
+        </header>
+        <div class="padding-10 form-bg">
+            <fieldset>
+                <div>
+                    <label>{{Nama Paket}}</label>
+                    <input type="text" name="key" id="key" value="{vkey}" />
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+			<input type="button" name="Submit" value="{{Tambah}}" onclick="NewWindow('?mod=paket_rawat_no_menu&cmd=paket_add&umum={VUMUM}&{SID}','paket','800','430','yes');return false;" class="btn btn-default"/>
+			<input type="submit" name="bSearch" id="bSearch" value="{{Tampil}}" onkeypress="window.location.replace('??mod=paket_rawat&cmd=daftar_paket_rawat&umum=t&vkey='+MWJ_findObj('key').value);" class="btn btn-primary">
+        </footer>
+    </form>
+
+
+
+<table width="100%" class="typ1 strp">
+	<thead>
+        <tr>
+            <th colspan="7">
+                <img src="images/icon/rp.gif" width="16" height="16" border="0" align="absmiddle"> : Tarif Paket
+                &nbsp;&nbsp;&nbsp;&nbsp;
+                <img src="images/icon/data_medis.gif"  border="0"/> : Detail Paket
+                &nbsp;&nbsp;&nbsp;&nbsp;
+                <img src="images/icon/note.gif"  border="0"/> : Edit Paket
+                &nbsp;&nbsp;&nbsp;&nbsp;
+                <img src="images/icon/cancel_admission.gif" border="0" /> : Hapus Paket
+            </th>
+        </tr>
+        <tr align="center">
+          <th width="25" rowspan="2">No</th>
+          <th rowspan="2">Nama Paket</th>
+          <th width="75" rowspan="2">{{Jumlah Kunjungan}}</th>
+          <th colspan="2">{{Masa Berlaku}}</th>
+          <th width="75" rowspan="2">Tarif</th>
+          <th width="100" rowspan="2">Fungsi</th>
+        </tr>
+        <tr align="center">
+            <th width="125">{{Dari}}</th>
+            <th width="125">{{Sampai}}</th>
+        </tr>
+	</thead>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr>
+        <td align="right">{VNO}</td>
+        <td >{VPAKET}</td>
+        <td align="center">{VKUNJUNGAN}</td>
+        <td align="center">{VDARI}</td>
+        <td align="center">{VSAMPAI}</td>
+        <td align="center"><a href="?mod=paket_rawat_add&cmd=paket_tarif&prid={VPRID}&umum={VUMUM}&{SID}" onclick="NewWindow(this.href,'paket','600','500','yes');return false;"><img src="images/icon/rp.gif" width="16" height="16" border="0" align="absmiddle"></a></td>
+        <td  align="center">
+            <a href="?mod=paket_rawat&cmd=paket_detail&prid={VPRID}&umum={VUMUM}&{SID}"><img src="images/icon/data_medis.gif"  border="0"/></a>
+            <a href="?mod=paket_rawat_add&cmd=paket_add&edit=1&prid={VPRID}&umum={VUMUM}&{SID}" onclick="NewWindow(this.href,'paket','800','430','yes');return false;"><img src="images/icon/note.gif"  border="0"/></a>
+            <a href="?mod=paket_rawat&cmd=paket_act_add&act=delete&prid={VPRID}&umum={VUMUM}&sub_paket={SUBPAKET}&{SID}" onclick="return confirm('Hapus paket : {VPAKET} ?');"><img src="images/icon/cancel_admission.gif" border="0" /></a>
+        </td>
+    </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  
+    <tfoot>
+    <tr>
+        <td colspan="7" class="paging"> {PREVNEXT} </td>
+    </tr>
+    </tfoot>
+</table>
+</div>
+
+<div id="legend">
+    <div class="legend-container">
+        <table width="100%" class="typ2">
+            <thead>
+                <tr>
+                    <th colspan="4">Legenda</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td width="25%"><img src="images/icon/rp.gif"/> Edit tarif </td>
+                    <td width="25%"><img src="images/icon/data_medis.gif"/> Lihat detail paket </td>
+                    <td width="25%"><img src="images/icon/note.gif"/> Edit paket </td>
+                    <td width="25%"><img src="images/icon/cancel_admission.gif"/> Hapus paket</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+<!-- end paket_rawat_list.html -->

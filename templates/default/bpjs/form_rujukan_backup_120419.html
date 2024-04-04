@@ -1,0 +1,148 @@
+<script type="text/javascript">
+    function open_perujuk(){
+      popFullScreen('?mod=verifikasi_bpjs&cmd=faskes_bpjs');
+    }
+
+  function pilih_referensi(ref){
+      popFullScreen('?mod=verifikasi_bpjs&cmd=bpjs_referensi&tipe='+ref);
+    }
+
+  function open_diag(){
+      popFullScreen('?mod=verifikasi_bpjs&cmd=bpjs_diagnosa_search');
+    }
+
+    function ganti_poli(a){
+
+      if(a==2){
+        document.getElementById('polina').style.display="";
+      }else{
+        document.getElementById('polina').style.display="none";
+      }
+
+    }
+
+</Script>
+
+<div class="general-container">
+  <header>INSERT/UPDATE RUJUKAN</header>
+  <form action="index.php?mod=verifikasi_bpjs_new&cmd=rujukan_act" method="post" name="frm" id="frm" class="forms" onsubmit="return cek()">
+    <input type="hidden" value="{BPJSID}" name="bpjsid" />
+    <input type="hidden" value="{RUJID}" name="rujid" />
+
+  <table width="100%" border="0">
+  <tbody>
+    <tr>
+      <td class="label">No Rujukan</td>
+      <td><input type="text" value="{NORUJUKAN}" name="norujukan"  id="norujukan" readonly="" /></td>
+    </tr>
+    <tr>
+      <td class="label">No SEP</td>
+      <td><input type="text" value="{NOSEP}" name="sep"  id="sep" readonly="" /></td>
+    </tr>
+    <tr>
+      <td class="label">Tanggal Rujukan</td>
+      <td><input type="text" value="{tglrujukan}"  readonly="" name="tglrujukan"  id="tglrujukan" onclick="return showCalendar('tglrujukan', 'y-mm-dd')"/></td>
+      </tr>
+    <tr>
+      <td class="label">Jenis Pelayanan</td>
+      <td>
+            <select name="jp" id="jp" onchange="ganti_poli(this.value);">
+                      <option value="1" {selri}>Rawat Inap</option>
+                      <option value="2" {selrj}>Rawat Jalan</option>
+            </select>
+      </td>
+    </tr>
+    <tr >
+      <td class="label">Di Rujuk Ke</td>
+      <td>
+            <input type="text" value="{PPK_DIRUJUK}" name="dirujuk"  id="perujuk_rs" readonly="" />
+            <input type="text" value="{PPK_DIRUJUK_TEXT}" name="dirujuk_nama"  id="nmProvider" readonly="" style="width: 60%" />
+            <input type="hidden" value="{PPK_DIRUJUK_TEXT}" name="dirujuk2"  id="perujuk_rsname" readonly="" />
+
+            <input type="button" name="prjk" id="prjk" value="Pilih PPK" onclick="open_perujuk();" style="color:#FFF; width:50px;" />
+      </td>
+    </tr>
+    <tr>
+      <td class="label">Diagnosa</td>
+      <td>
+                  <input type="text" name="diagnosa" id="diagnosa" value="{VDIAG}" style="width:10%" readonly="readonly" />
+                  <input type="button" name="diagnose" value="Pilih Diagnosa" onclick="pilih_referensi('diagnosa');" style="color:#FFF; " />
+                  <div style="clear: both;"></div>
+                  <input type="text" value="{VDIAGTEXT}" name="diagnosa_nama"  id="diagnosatext" readonly="" style="width: 60%" />
+      </td>
+    </tr>
+    <tr>
+      <td class="label">Tipe Rujukan</td>
+      <td>
+          {TIPERUJUKAN}
+      </td>
+    </tr>
+    <tr id="polina">
+      <td class="label">Poli Rujukan</td>
+      <td>
+        <input type="text" value="{POLIRUJUK}" name="polirujuk"  id="poli" readonly="" />
+        <input type="text" value="{POLITEXT}" name="politext"  id="politext" readonly="" />
+        <input type="button" name="btnpolikontrol" value="Pilih Poli" onclick="pilih_referensi('poli')" >
+
+      </td>
+    </tr>
+
+    <tr>
+      <td class="label">Catatan</td>
+      <td>
+          <textarea name="catatan" id="catatan" style="width: 100%">{catatan}</textarea>
+      </td>
+    </tr>
+    <tr>
+      <td class="label"><input type="submit" value="SIMPAN" /></td>
+      <td>&nbsp;</td>
+    </tr>
+
+  </tbody>
+  </table>
+  </form>
+</div>
+
+<script language="javascript">
+  function cek(){
+
+    nokartu       = document.getElementById('nokartu').value;
+    tglsep        = document.getElementById('tglsep').value;
+    jp            = document.getElementById('jp').value;
+    keterangan    = document.getElementById('keterangan').value;
+
+    if(nokartu==''){
+        alert("Nomor Kartu Belum di Isi");
+        document.getElementById('nokartu').focus();
+      return false;
+    }
+
+    if(tglsep==''){
+        alert("Tanggal Belum di Isi");
+        document.getElementById('tglsep').focus();
+      return false;
+    }
+
+    if(jp==''){
+        alert("Jenis Pelayanan Belum di Isi");
+        document.getElementById('jp').focus();
+      return false;
+    }
+
+    if(keterangan==''){
+        alert("Keterangan Belum di Isi");
+         document.getElementById('keterangan').focus();
+      return false;
+    }
+
+    return true;
+
+
+  }
+
+  $(document).ready(function(){
+
+    ganti_poli({jenis_pelayanan});
+  });
+
+</Script>

@@ -1,0 +1,73 @@
+<!-- START : bpjs/pilih_rujukan_balik.html -->
+<link rel="stylesheet" type="text/css" href="assets/dataTables/datatables.min.css">
+<script language="javascript" type="text/javascript" src="assets/dataTables/datatables.min.js"></script>
+
+<style type="text/css">
+  table.dataTable thead th, table.dataTable tfoot th {
+    font-weight : normal;
+  }
+</style>
+
+<script type="text/javascript">
+  $(document).ready( function () {
+    /* dom option :
+      l - length changing input control
+      f - filtering input
+      t - The table!
+      i - Table information summary
+      p - pagination control
+      r - processing display element
+      B - Buttons
+      R - ColReorder
+      S - Scroller
+      P - SearchPanes
+      Q - SearchBuilder
+    */
+
+    $('#list_rujukan').DataTable({
+      scrollY : '300px',
+      dom : 'Bflrtip',
+      buttons: [
+        'searchBuilder',
+      ]
+    });
+  } );
+
+function pilih_rujukan(fakses, kodeprovPerujuk, namaprovPerujuk, kodepelayanan, kodepoliRujukan, namapoliRujukan, kodediagnosa, namadiagnosa){
+        window.opener.set_rujukan(fakses, kodeprovPerujuk, namaprovPerujuk, kodepelayanan, kodepoliRujukan, namapoliRujukan, kodediagnosa, namadiagnosa);
+        window.close();
+}
+</script>
+
+<div class="general-container">
+<form name="frm_src"  class="forms">
+        <header>List Rujukan Peserta Dengan No. Kartu {VNOKARTU}</header>
+</form>
+        <table width="100%" border="0" id="list_rujukan" class="typ1 strp">
+            <thead>
+                <tr>
+                    <th>No Rujukan</th>
+                    <th>Tgl. Rujukan</th>
+                    <th>Diagnosa</th>
+                    <th>Jenis Pelayanan</th>
+                    <th>Poli Rujukan</th>
+                    <th>Fakses Rujukan</th>
+                    <th>Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr>
+                    <td>{VNORUJUKAN}</td>
+                    <td>{VTGLRUJUKAN}</td>
+                    <td>{VDIAGNOSA}</td>
+                    <td>{VJP}</td>
+                    <td>{VPOLI}</td>
+                    <td>{VFAKSES}</td>
+                    <td><input type="button" class="btn btn-default" value="Pilih" onClick="pilih_rujukan('{fakses}','{kodeprovPerujuk}','{namaprovPerujuk}','{kodepelayanan}','{kodepoliRujukan}','{VPOLI}','{kodediagnosa}','{namadiagnosa}');" class="btn-pilih" /></td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+            </tbody>
+        </table>
+</div>
+<!-- END : bpjs/pilih_rujukan_balik.html -->

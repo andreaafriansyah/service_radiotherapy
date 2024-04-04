@@ -1,0 +1,48 @@
+<!-- start kasir_edit_standart --> 
+<table width="100%"  cellspacing="0"  >
+  <tr> 
+    <td >
+      <img src="images/icon/rd_tri%5B1%5D.gif" width="20" height="10" align="absmiddle"> 
+      {TITLE} </td>
+  </tr>
+</table>
+<br>
+<div class="listing">
+<table width="100%"  cellspacing="0">
+  <form action="?mod=aksi_tarif&max={MAX}" method="post">
+    <thead> 
+      <th width="50"  align="center">&nbsp;</th>
+      <th align="left">{NM_TARIF}      </th>
+      <th align="left">{STATUS}</th>
+      <th align="left">{TIPE_TARIF}</th>
+      <th align="left">{CHARGE_TO}</th>
+      <th align="center">{TARIF}(Rp)</th>
+    </thead>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr> 
+      <td width="20" align="center">{CHECK}</td>
+      <td>{VNM_TARIF}</td>
+      <td>{VSTATUS}</td>
+      <td>{VTIPE_TARIF}</td>
+      <td>{VCHARGE_TO}</td>
+      <td width="110" align="right">{VTARIF}&nbsp;</td>
+      {HIDDEN} </tr>
+    <tr> 
+      <td>&nbsp;</td>
+      <td colspan="5"> &nbsp;&nbsp;{VLIST}
+	  					<br>
+						&nbsp;&nbsp;{VLIST2}
+						</td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+    <tr valign="middle"> 
+      <td  colspan="6" align="center">&nbsp;</td>
+    </tr>
+    <tr valign="middle"> 
+      <td height="30" colspan="6" align="center"> {KET} {BUTTON} 
+        <input type="button" name="batal"  value="{BATAL}" onClick="window.history.back(1);"></td>
+    </tr>
+  </form>
+</table>
+</div>
+<!-- end kasir_edit_standart -->

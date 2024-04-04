@@ -1,0 +1,77 @@
+<!-- start farmasi_list_golongan_obat -->
+<div id="content">
+<script language="javascript">
+function search_d() {
+	if(document.getElementById('name').value=='') {
+		alert('Silahkan Pilih Dulu Nama PBF !!!');
+		return false;
+	}
+	
+	$('#content').fadeOut('5000');
+	var post = $('#myForm').serialize();
+	$('#content').load('?mod=farmasi_list_golongan_obat&'+post);
+	$('#content').fadeIn('5000');	
+	return false;
+}
+function add_data() {
+	var post = $('#myForm2').serialize();
+		var dataString = post;
+		$.ajax({
+			type: "POST",
+			url: "?mod=farmasi_list_golongan_obat_exec&act={ACT}&main=t",
+			data: dataString,
+			dataType: "json",
+			success: function(res) {
+				if(res.status=='ok'){
+					$('#content').fadeOut('5000');
+					alert(res.message);
+					window.close();
+				}
+				else{
+					alert(res.message);
+					return false;
+				}
+			}
+		});
+		return false;
+}
+</script>
+<h1>{List Golongan}</h1>
+<form  id="myForm" method="post" onSubmit="return search_d();" >
+<input type="hidden" name="kode" id="kode" value="{VKODE}">
+<table width="100%"   >
+  <tr> 
+    <td>{Nama Golongan}</td>
+	    <td class=""><input type="text"  name="name" id="name" value="{VNAME}"></td>
+  </tr>
+  <tr> 
+     <td align="center" colspan="2"> <input  type="submit"  name="submit" value="{CARI}"></td>
+  </tr>
+</table>
+</form>
+<form  id="myForm2" method="post" onSubmit="return add_data();" >
+<input type="hidden" name="kode" id="kode" value="{VKODE}">
+<input  type="submit"  name="submit" value="{Simpan}">
+<table width="100%" align="center"  >
+	<tr>
+		<td width="4%" align="center" ></td>
+		<td width="4%" align="center" >No.</td>
+		<td align="center" >{Nama Obat / Alkes}</td>
+  <tr> 
+	<!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr bgcolor="{CLR}"> 
+		<td align="">{VCHECK}</td>
+		<td align="center">{VNO}</td>
+		<td align="">{VNAME}</td>
+  </tr>
+	<!-- END DYNAMIC BLOCK: row -->
+    <tfoot>
+    	<tr>
+        	<td></td>
+        </tr>
+    </tfoot>
+</table>
+<input  type="submit"  name="submit" value="{Simpan}">
+</form>
+</div>
+<!-- end farmasi_list_golongan_obat -->

@@ -1,0 +1,51 @@
+<!-- start cancel_ar_receive_payment_list_excel.html -->
+<div >
+<h1>{TITLE}</h1>
+<table>
+	<tr>
+		<td>Periode Tanggal {cancelORpay}</td>
+		<td> : {tgl1} &nbsp;&nbsp;{s.d.}&nbsp;&nbsp; {tgl2}</td>
+	</tr>
+	<tr>
+		<td>{PERUSAHAAN}</td>
+		<td> : {VNAMA_PERUSAHAAN}</td>
+	</tr>
+</table>
+<br/>
+<table width="100%">
+    <tr>
+      <th colspan="2">No.</th>
+      <th>{No. Bill}</th>
+      <th>{Tanggal}</th>
+      <th>{Nama Pasien}</th>
+      <th>{Tanggal Cancel}</th>
+      <th>{Cancel Oleh}</th>
+      <th>{Jumlah Tagihan}</th>
+      <th>{Jumlah Payment}</th>
+    </tr>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    {MYPAYMENT}
+    <tr>
+      <td>&nbsp;</td>
+      <td>{VNO}</td>
+      <td>{VBill}</td>
+      <td>{VTanggal}</td>
+      <td>{VNamaPasien}</td>
+      <td>{VTglCancel}</td>
+      <td>{VCancelBy}</td>
+      <td align="right">{VJumlahTagihan}</td>
+      <td align="right">{VJumlahPayment}</td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+	<tfoot>
+	<tr>
+		<td colspan="7" align="center"><b>T O T A L</b></td>
+		<td align="right"><b>{VtotJmlTagihan}</b></td>
+		<td align="right"><b>{VtotJmlPayment}</b></td>
+	</tr>
+	</tfoot>
+  </table>
+
+</div>
+</form>
+<!-- end cancel_ar_receive_payment_list_excel.html-->

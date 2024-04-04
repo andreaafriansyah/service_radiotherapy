@@ -1,0 +1,54 @@
+ <!-- start assign_icd_dept_add.html -->
+ <script language="javascript">
+ function chkfrm(frm)
+ {
+ 	if (!checkBlank(frm.did)) return false;
+	return true;
+ }
+ </script>
+<form name="frm" id="frm" action="?mod=act_icd_dept" method="post" onsubmit="return chkfrm(this);">
+<table width="100%"    >
+	<tr>
+	<td class="label" width="30%">
+	Department</td>
+    <td>
+	{DEPT}
+	&nbsp;&nbsp;
+	Cari&nbsp;&nbsp;
+		<input type="text" name="key"  value="{KEY}">
+		&nbsp;&nbsp;
+		<input type="button" name="Button"  value="Cari" onClick="window.location.replace('?mod=log_icd_dept&key=' + frm.key.value + '&did=' + frm.did.value);"> 
+</tr></table>
+
+<Div class="tableTitle" style="margin:0;">{TITLE}</Div>
+<table width="100%">
+	<thead> 
+	<th width="10%" align="center">{KODE_ICD} </th>
+		<th width="58%" height="23" align="center">{NM_ICD}</th>
+		<th width="12%" align="center" style="display:none;">{KODE_D}</th>
+		<th width="22%" align="center" style="display:none;">{NM_D}</th>
+		<th width="12%" align="center">{FUNGSI}</th>
+	</thead>
+	<!-- BEGIN DYNAMIC BLOCK: row1 -->
+	{PARENT} 
+	<tr> 
+		<td align="center">&nbsp;&nbsp;{VKODE_ICD}</td>
+		<td>{VNAMA_ICD}</td>
+		<td align="center" style="display:none;">{K}</td>
+		<td align="center" style="display:none;">{D}</td>
+		<td align="center"><a href="?mod=aksi_icdassign&aksi=edit&icdid={VICDID}&row={ROW}&{SID}" onClick="NewWindow(this.href,'assign_icd','500','250','no');return false;" style="display:none;"><img src="images/icon/waiting.gif" width="16"  align="absmiddle"></a>&nbsp;<a href="?mod=icd_assign_act&aksi=delete&row={ROW}&icdid={VICDID}&{SID}" onClick="return confirm('Anda Yakin akan menghapus Data ICD \'{VKODE_ICD_ORG}\'?');" style="display:none;"><img src="images/icon/cancel_admission.gif" width="16"  align="absmiddle"></a>
+		<input name="icdid[]" type="checkbox" id="icdid[]" value="{VICDID}"/>		</td>
+	</tr>
+	<!-- {PARENT}  -->
+	<!-- END DYNAMIC BLOCK: row1 -->
+  </table>
+    <div class="listing" style="margin: 0;">
+    <table width="100%">
+		<tfoot> 
+	<td align="center" colspan="7">{KET}<br> <input type="submit" name="submit"  value="Add Diagnosa Dept"></td>
+	<tfoot>
+    <td align="center" colspan="7">&nbsp;{PREVNEXT}&nbsp;</td>
+    </table>
+</div>
+</form>
+<!-- end assign_icd_dept_add.html -->

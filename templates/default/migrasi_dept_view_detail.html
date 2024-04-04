@@ -1,0 +1,85 @@
+<!-- start migrasi_dept_view_detail.html -->
+<h1>{TITLE}</h1> 
+<form>
+<table width="100%"    >
+  <tr> 
+    <td class="label" width="240">{KODE}</td>
+    <td width="790" colspan="2">:&nbsp;{DEPT_CODE}</td>
+  </tr>
+  <tr> 
+    <td class="label">{NAMA}</td>
+    <td  colspan="2">:&nbsp;{DEPTNAME} </td>
+  </tr>
+  <tr> 
+    <td class="label">{NAMA_LONG}</td>
+    <td  colspan="2">:&nbsp;{DEPTNAME_LONG}</td>
+  </tr>
+  <tr> 
+    <td class="label">{TELEPON}</td>
+    <td  colspan="2">:&nbsp;{IPHONE}</td>
+  </tr>
+  <tr> 
+    <td class="label">{DESKRIPSI}</td>
+    <td colspan="2" >:&nbsp;{DESCRIPTION}</td>
+  </tr>
+  <tr> 
+    <td class="label">{JAM_KERJA}</td>
+    <td  colspan="2">:&nbsp;{START} - {END}</td>
+  </tr>
+  <tr> 
+    <td class="label">{LOKASI}</td>
+    <td  colspan="2">:&nbsp;{DEPT_LOCATION}</td>
+  </tr>
+  <tr> 
+    <td class="label">{LOKASI PLASMA}</td>
+    <td  colspan="2">:&nbsp;{PLASMA_LOCATION}</td>
+  </tr>
+  <tr> 
+    <td class="label">{MENU_LIST_D}</td>
+    <td>:&nbsp;{VMENU_LIST_D}</td>
+  </tr>
+  <tr> 
+    <td class="label">{INACTIVE}</td>
+    <td>:&nbsp;{VINACTIVE}</td>
+  </tr>
+  <tr> 
+    <td class="label">{ISDEL}</td>
+    <td>:&nbsp;{VISDEL}</td>
+  </tr>
+  <tr> 
+    <td class="label">{DEPT_TYPE}</td>
+    <td>:&nbsp;{VDEPT_TYPE}</td>
+  </tr>
+   <tr> 
+    <td class="label">{POLY}</td>
+    <td>:&nbsp;{VIS_SUB_DEPT}</td>
+  </tr>
+  
+  <tr> 
+    <th>{COA}</th>
+    <th>SALES</th>
+    <th>COST OF SALES</th>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+	<tr> 
+      <td class="label">{TCOA}</td>
+      <td >:&nbsp;{VCOA}</td>
+      <td >:&nbsp;{VCOACOGS}</td>
+	</tr>
+	<!-- END DYNAMIC BLOCK: row -->
+    <tr> 
+      <td class="label">{TCOST}</td>
+      <td >:&nbsp;{VCOST}</td>
+      <td >:&nbsp;</td>
+	</tr>
+	 <tr> 
+      <td class="label">{JDOC}</td>
+      <td >:&nbsp;{VJDOC}</td>
+      <td >:&nbsp;</td>
+	</tr>
+</table>
+<input type="button" name="Button"  value="{DOEDIT}"  onClick="window.location.replace('?mod=migrasi_panel&cmd=add_department&edit=t&did={DID}&{SID}')" /> &nbsp;   
+<input type="button" name="Submit2"   value="{DOBACK}" onClick="window.location.replace('?mod=migrasi_panel&cmd=list_department&{SID}')" /> &nbsp;
+</form>
+
+<!-- end migrasi_dept_view_detail.html -->

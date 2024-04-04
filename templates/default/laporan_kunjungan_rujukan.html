@@ -1,0 +1,220 @@
+<!-- START: laporan_kunjungan_rujukan.html -->
+
+<!-- sfii all -->
+<script type="text/javascript">
+	$( document ).ready(function ()
+	{
+		showSubRujukan();
+		showSubSubRujukan();
+
+		$('#rujukan').change(function ()
+		{
+			showSubRujukan();
+		});
+
+		$(document).on('change', '#sub_rujukan', function ()
+		{
+			showSubSubRujukan();
+		});
+	});
+
+	function showSubRujukan ()
+	{
+		$('#list_sub_rujukan').html('');
+		$('#list_sub_sub_rujukan').html('');
+
+		var rujukan = $('#rujukan').val();
+		var uri_conf = "index.php?mod=report_pop&cmd=list_rujukan_for_report&idrujukan="+rujukan;
+
+		$.ajax({
+            type 		: "POST",
+            url 		: uri_conf,
+            async 		: false,
+            data 		: { Uri_conf: uri_conf },
+            dataType	: "json",
+
+            success		: function (data)
+            			{
+            				if (data.success == true)
+            				{
+			                	var optionn = '';
+
+			                	$.each(data.data.nama, function(i, item)
+			                	{
+			                		optionn += "<option value='"+data.data.id[i]+"'>"+data.data.nama[i]+"</option>";
+			                	});
+
+			                	var select = "<label>{{Sub Rujukan}}</label><select id='sub_rujukan' class='textbox' name='sub_rujukan'>"+optionn+"</select>";
+			                	$('#list_sub_rujukan').html(select);
+			                	$('#sub_rujukan option[value={VSUB_RJK}]').attr('selected','selected');
+			              	}
+			              	else
+			              	{
+			              	}
+			            },
+
+            error 		: function (e)
+            			{
+            				alert('error2');
+            			}
+        });
+	}
+
+	function showSubSubRujukan ()
+	{
+		// start rujukan == 2
+		$('#list_sub_sub_rujukan').html('');
+
+		if ($('#rujukan').val() == '2')
+		{
+        	var sub_rujukan = $('#sub_rujukan').val();
+        	var uri_conf = "index.php?mod=report_pop&cmd=list_sub_rujukan_for_report&idsubrujukan="+sub_rujukan;
+
+        	$.ajax({
+    			type 		: "POST",
+    			url 		: uri_conf,
+    			async 		: false,
+    			data 		: { Uri_conf: uri_conf },
+                dataType 	: "json",
+
+                success 	: function (data)
+                			{
+		                      	if (data.success == true)
+		                      	{
+		                        	var optionn = '';
+
+		                        	$.each(data.data.nama, function(i, item)
+		                        	{
+		                            	optionn += "<option value='"+data.data.id[i]+"'>"+data.data.nama[i]+"</option>";
+		                        	});
+
+		                        	var select = "<label>{{Detail Rujukan}}</label><select class='textbox' name='sub_sub_rujukan' id='sub_sub_rujukan'>"+optionn+"</select>";
+		                        	$('#list_sub_sub_rujukan').html(select);
+		                        	$('#sub_sub_rujukan option[value={VSUB_SUB_RJK}]').attr('selected','selected');
+		                      	}
+		                      	else
+		                      	{
+		                      		alert('error1');
+		                      	}
+		                    },
+
+                error 		: function (e)
+                			{
+                				alert('error2');
+                			}
+            });
+		}
+		// end rujukan == 2
+	}
+
+	function PrintExcel (jenis_page)
+	{
+		$link = "cetak.php?mod=report_pop&cmd=laporan_kunjungan_rujukan";
+		$link += "&tgl1="+frm.tgl1.value;
+		$link += "&tgl2="+frm.tgl2.value;
+		$link += "&rujukan="+frm.rujukan.value;
+		$link += "&norm="+frm.norm.value;
+
+		if (frm.rujukan.value == 1 || frm.rujukan.value == 2)
+			$link += "&sub_rujukan="+frm.sub_rujukan.value;
+
+		if (frm.rujukan.value == 2)
+		{
+			if (frm.sub_rujukan.value != 0)
+				$link += "&sub_sub_rujukan="+frm.sub_sub_rujukan.value;
+		}
+
+		if (jenis_page == 0)
+		{
+			$link += "&is_excel=yes";
+			window.location.replace($link);
+		}
+		else
+		{
+			$link += "&is_print=yes";
+			popFullScreen($link);
+		};
+	}
+</script>
+
+<form name='frm' id='frm' method='POST' action="?mod=report_pop&cmd=laporan_kunjungan_rujukan&{SID}" class="forms">
+	<header>{{Laporan Kunjungan Rujukan}}</header>
+
+	<div class="form-bg padding-10">
+        <fieldset class="thd">
+            <div>
+                <label class="float-fix">{{Periode Tanggal}}</label>
+                <input class="float" style="width: 32%; text-align: center;" type="text" name="tgl1" id="tgl1" value="{tgl1}" readonly="" />
+                <span class="float append fas fa-calendar-alt" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+                <span class="float" style="margin: 0 5px;">S/D</span>
+                <input class="float" style="width: 32%; text-align: center;" type="text" name="tgl2" id="tgl2" value="{tgl2}" readonly="" />
+                <span class="float append fas fa-calendar-alt" onclick="return showCalendar('tgl2', 'dd-mm-y')"></span>
+            </div>
+        </fieldset>
+
+        <fieldset class="thd">
+            <div>
+                <label>{{Tipe Rujukan}}</label>
+                <select id="rujukan" name="rujukan">
+					<option value=""  {SEL_RJK0}></option>
+					<option value="1" {SEL_RJK1}>{{Dalam RS}}</option>
+					<option value="2" {SEL_RJK2}>{{Luar RS}}</option>
+					<option value="3" {SEL_RJK3}>{{Faskes BPJS}}</option>
+					<option value="4" {SEL_RJK4}>{{Keinginan Sendiri}}</option>
+				</select>
+            </div>
+        </fieldset>
+
+        <fieldset class="thd">
+            <div>
+                <label>{{No RM}}</label>
+                <input type="text" name="norm" id="norm" value="{norm}" />
+            </div>
+        </fieldset>
+
+        <fieldset class="thd">
+            <div id="list_sub_rujukan">
+            </div>
+        </fieldset>
+
+        <fieldset class="thd">
+            <div id="list_sub_sub_rujukan">
+            </div>
+        </fieldset>
+    </div>
+
+	<footer>
+		<input class="btn btn-primary" type='submit' name="cari" id="cari" value='{{Cari}}' />
+		<!--input class="btn btn-default" type='button' name="excel" id="excel" value='{{Excel}}' onclick="PrintExcel(0);" /-->
+		<input class="btn btn-default" type="button" name="cetak" id="cetak" value="{{Cetak}}" onclick="PrintExcel(1);" />
+	</footer>
+</form>
+
+<table width="100%" class="typ1 strp">
+	<thead>
+		<tr>
+			<th style="text-align: center; width: 5%;">No</th>
+			<th style="text-align: center; width: 10%;">{{Tgl Registrasi}}</th>
+			<th style="text-align: center; width: 5%;">{{No RM}}</th>
+			<th style="text-align: center; width: 15%;">{{Nama Pasien}}</th>
+			<th style="text-align: center; width: 10%;">{{Poly / Layanan Tujuan}}</th>
+			<th style="text-align: center; width: 5%;">{{Asal Rujukan}}</th>
+			<th style="text-align: center; width: 10%;">{{Keterangan}}</th>
+		</tr>
+	</thead>
+	<tbody>
+		<!-- BEGIN DYNAMIC BLOCK: row -->
+		<tr>
+			<td align="center">{VNO}</td>
+			<td align="center">{VREGDATE}</td>
+			<td align="center">{VNORM}</td>
+			<td>{VNAMA}</td>
+			<td align="center">{VPOLY}</td>
+			<td align="center">{VREFERRER_DR}</td>
+			<td align="center">{VKET}</td>
+		</tr>
+		<!-- END DYNAMIC BLOCK: row -->
+	</tbody>
+</table>
+
+<!-- END: laporan_kunjungan_rujukan.html -->

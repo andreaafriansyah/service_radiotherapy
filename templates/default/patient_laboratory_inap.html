@@ -1,0 +1,294 @@
+<!-- start patient_laboratory_inap.html -->
+<script type="text/javascript" src="assets/scripts/jquery.timeentry.js"></script>
+<script language="javascript">
+$(function () {
+	$('#defaultEntry').timeEntry({
+			show24Hours: true,
+			});		
+});
+
+function cek_form(obj)
+{
+	/*
+	if((MWJ_findObj('conf_lab_stat').value=='f') || (MWJ_findObj('add_kasir').value=='kasir'))
+	{
+		if(MWJ_findObj('tester_id').value=='null')
+		{
+			alert("Dokter Pemeriksa harap diisi!");
+			return false;
+		}
+		else
+		{
+			return true;
+		}
+	}*/
+	var lab_form = document.getElementById('lab_form');
+	lab_form.submit();
+}
+
+
+$(document).ready(function() {
+    $("#cari_param").autocomplete("?mod=laboratory_noheader&cmd=searchLabParam", {
+        minChars: 2,
+    	width: 350,
+    	mustMatch: true
+    });
+});
+
+$(document).ready(function() {
+$("#cari_param").result(function(event, data, formatted) {
+		if (data) {
+		    var lpid = data[1];  
+			
+		    $.post('?mod=laboratory_noheader&cmd=getItem',{lpid:lpid},
+                    function(data) {
+                        var hasil = $.evalJSON(data);
+                        if(hasil[0].status=='1'){                        
+                            
+                            var lpidList = document.getElementsByName('lpid[]');
+                            for(var i=0;i<lpidList.length;i++) {
+                                if((hasil[1].lpid==lpidList[i].value)) {
+                                    alert('Pemeriksaan '+hasil[1].lpname+' telah berada dilist !');
+									document.getElementById('cari_param').value = '';
+                                    return false;
+                                }        
+                            }
+                                              
+                        addItem(hasil[1].lpid,hasil[1].lpname);
+                    
+
+                        } else {
+                            alert('Parameter tersebut tidak tersedia di sistem !');
+                        }
+                    }
+            );   
+		}	
+});
+});
+
+function addItem(lpid,lpname)
+{
+	var regpid=document.getElementById("regpid").value;
+	var hcid   = $("#hcid").val();
+	
+	var ds     = document.getElementById("ds").value;
+	var ms     = document.getElementById("ms").value;
+	var ys     = document.getElementById("ys").value;
+	var js     = document.getElementById("defaultEntry").value;
+	
+	var tanggal = ys+'-'+ms+'-'+ds+' '+js+':00';
+		
+	var tblList     = document.getElementById("list_param_pesan");
+    var tblBody     = tblList.tBodies[0];
+	var lastRow     = tblBody.rows.length;
+	var row         = tblBody.insertRow(lastRow);
+	
+    var newCell0      = row.insertCell(0);
+    newCell0.align  = "center";
+	newCell0.innerHTML = lastRow+1;
+    
+	var newCell1 = row.insertCell(1);
+	newCell1.innerHTML="<input type='hidden' name='lpid[]' id='lpid[]' value='"+lpid+"' />";
+	newCell1.innerHTML+="<input type='hidden' name='lpname[]' id='lpname[]' value='"+lpname+"' />";
+    newCell1.innerHTML+="<strong>"+lpname+"</strong>";
+    
+	var newCell2 = row.insertCell(2);
+	newCell2.innerHTML="<input type='text' name='q_lpid[]' id='q_lpid["+lpid+"]' value='1' onchange='document.getElementById(\"qty["+lpid+"]\").value=this.value;' />";
+	
+	
+			$.post('?mod=cek_tarif_rad&cmd=cek_tarif_lab',{lpid:lpid,regpid:regpid,hcid:hcid,tgl_input:tanggal},
+			function(data){
+				var harga = parseInt(data);
+
+				if((harga==0) || (harga==null) || isNaN(harga))
+				{
+					var newCell3 = row.insertCell(3);
+					newCell3.align  = "center";
+					newCell3.innerHTML="<i>Belum ada Tarif</i>";
+					
+					var newCell4 = row.insertCell(4);
+					newCell4.align  = "center";
+					newCell4.innerHTML="&nbsp";
+				}
+				else
+				{
+					var newCell3 = row.insertCell(3);
+					newCell3.align  = "center";
+					newCell3.innerHTML="<i>Rp . "+data+"</i>";
+					
+					var newCell4 = row.insertCell(4);
+					newCell4.align  = "center";
+					newCell4.innerHTML="<input type='checkbox' name='c_lpid[]' id='c_lpid["+lpid+"]' value='"+lpid+"' checked='checked' onchange='pilihItem(this,this.value)' />";
+					MWJ_findObj("p["+lpid+"]").checked=true;
+				}
+			}
+		);
+    
+	document.getElementById('cari_param').value = '';
+}
+
+function pilihItem(obj,val)
+{
+	if(obj.checked == true) 
+	{ 
+		MWJ_findObj("p["+val+"]").checked=true;
+	} 
+	else 
+	{ 
+		MWJ_findObj("p["+val+"]").checked=false; 
+	}
+}
+
+</script>
+<body {DISABLE}>
+<form action="?mod={HREF}&pid={PID}&regpid={REGPID}&{SID}" class="forms clear" method="post" name="lab" id="lab_form">
+  <input type="hidden" value="{diagnosa_s}" name="diagnosa_s" />
+  <input type="hidden" value="{diagnosa_o}" name="diagnosa_o" />
+  <input type="hidden" value="{diagnosa_a}" name="diagnosa_a"  />
+  <input type="hidden" value="{diagnosa_p}" name="diagnosa_p"  />
+  <input type="hidden" value="{from_kasir}" name="add_kasir"  />
+  <input type="hidden" value="{height_2}" name="height_2"  />
+  <input type="hidden" value="{weight}" name="weight"  />
+  <input type="hidden" value="{bmi}" name="bmi"  />
+  <input type="hidden" value="{bp}" name="bp"  />
+  <input type="hidden" value="{pr}" name="pr"  />
+  <input type="hidden" value="{c_vr}" name="c_vr" />
+  <input type="hidden" value="{textarea_2}" name="textarea_2"  />
+  <input type="hidden" value="{temp_now}" name="temp_soap_inap" />
+  <!-- <div class="tableTitle" style="margin: 0;">LABORATORIUM ORDER</div> -->
+  <div class="popheader clear">
+	<header>LABORATORIUM ORDER</header>
+  </div>
+  <div class="popcontent">
+  	<div class="padding-10 form-bg">
+  		<fieldset class="thd">
+			<div>
+				<label class="float-fix">{TGLSAMPLING}</label>
+				{VTGLSAMPLING}
+				<label class="float-fix">Bulan</label>
+				{VTGLSAMPLING2}
+				<label class="float-fix">Tahun</label>
+				{VTGLSAMPLING3}
+				<label class="float-fix">Jam</label>
+				<input name="js" type="text" id="defaultEntry" style="width: 100%;" value="{vjs}" size="4" readonly="">  
+			</div>
+		</fieldset>
+		<fieldset class="thd">
+			<div>
+				<label class="float-fix">KELAS</label>
+				{VCLASS}
+			</div>
+		</fieldset>
+		<fieldset class="thd">
+			<div>
+				<label class="float-fix">Dokter Pemeriksa *</label>
+				{VDOK_TESTER}
+				<input type="hidden" name="conf_lab_stat" value="{conf_lab}">
+			</div>
+		</fieldset>
+		<fieldset class="thd">
+			<div>
+				<label class="float-fix">{Diagnosis_Klinik}</label>
+				<textarea name="diag_klinik" cols="70" rows="4"  id="diag_klinik" style="width:100%"></textarea>
+			</div>
+		</fieldset>
+		<fieldset class="thd">
+			<div>
+				<label class="float-fix">{CAT_ORDER}</label>
+				<textarea name="order_note" cols="70" rows="4" id="order_note" style="width:100%"></textarea>
+			</div>
+		</fieldset>
+		<fieldset class="thd">
+			<div>
+				<label class="float-fix">{Tipe_Permintaan_Test_Laboratorium}</label>
+				 <input type="checkbox" name="cito"> Cito
+			</div>
+		</fieldset>
+  	</div>
+  </div>
+  <!-- <table width="100%"  align="center" style="display:{VDISPLAY}"> -->
+    <!-- <tr>
+      <td class="label">{TGLSAMPLING}</td>
+      <td>{VTGLSAMPLING}<input name="js" type="text" id="defaultEntry" value="{vjs}" size="4" readonly=""></td>
+    </tr> -->
+    <!-- <tr>
+      <td class="label">{KELAS}</td>
+      <td>{VCLASS}</td>
+    </tr> -->
+    <!-- <tr>
+      <td class="label" width="13%">{DOK_TESTER}</td><td>{VDOK_TESTER} <input type="hidden" name="conf_lab_stat" value="{conf_lab}"></td>
+    </tr> -->
+    <!-- <tr>
+      <td class="label" colspan="2">{Diagnosis_Klinik}</td>
+    </tr>
+    <tr> 
+      <td colspan="2"><textarea name="diag_klinik" cols="70" rows="4"  id="diag_klinik" style="width:100%"></textarea></td>
+    </tr> -->
+    <!-- <tr>
+      <td class="label" colspan="2">{CAT_ORDER}</td>
+    </tr>
+    <tr>
+      <td colspan="2"><textarea name="order_note" cols="70" rows="4" id="order_note" style="width:100%"></textarea></td>
+    </tr> -->
+    <!-- <tr style="visibility:show;">
+      <td colspan="2"><font color=red size=2>{Tipe_Permintaan_Test_Laboratorium}&nbsp;&nbsp;
+        <input type="checkbox" name="cito">
+      CITO</font></td>
+    </tr> -->
+   <!-- </table> -->
+<div class="popcontent">
+  	<div class="padding-10 form-bg">
+  		<fieldset class="">
+			<div>
+				<label class="float-fix">Nama Pemeriksaan</label>
+				<input type="text" id="cari_param" name="cari_param" size="53" style="width: 100%" class="ac_input" autocomplete="off" />
+			</div>
+		</fieldset>
+  	</div>
+</div>
+<table  align="left" class="typ1 strp" id="list_param_pesan"  cellspacing="0" width="100%">
+<!-- <tr>
+	<td class="label"><strong>Nama Pemeriksaan: &nbsp;&nbsp;&nbsp;&nbsp; <input type="text" id="cari_param" name="cari_param" size="53" class="ac_input" autocomplete="off" /></strong></td>
+</tr>
+<tr>
+	<td>&nbsp;</td>
+</tr> -->
+<div class="header">List Pesanan Lab</div>
+<thead>
+	<th class="subhead" width="10%"><strong>No</strong></th>
+	<th class="subhead" width="50%"><strong>Nama Pemeriksaan</strong></th>
+	<th class="subhead" width="10%"><strong>Qty</strong></th>
+	<th class="subhead" width="15%"><strong>Harga</strong></th>
+	<th class="subhead" width="15%"><strong>Pilih</strong></th>
+</thead>
+<tbody>
+</tbody>
+<tfoot>
+	<tr>
+		<td colspan="5">
+			<span style="display:block; clear: both;"><input type="button" name="submitBtn" class="btn btn-primary" value="Pesan" style="display:{VDISPLAY}; text-transform: none;" onClick="cek_form(this);"></span>	
+		</td>
+	</tr>
+</tfoot>
+<!-- <tr>
+	<td>
+		<table class="typ1 strp" id="list_param_pesan" width="100%">
+			
+			
+		</table>
+	</td>
+</tr> -->
+</table>
+  <table width="100%" class="typ1 strp">   
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr > 
+    <td colspan="2">
+       {LIST_PARAM}<br>
+      {LIST_PARAM2}
+    </td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+  </table> 
+  <span style="display:block; clear: both;"><input type="button" class="btn btn-primary" name="submitBtn" value="{PESAN}" style="display:{VDISPLAY};text-transform:none;" onClick="cek_form(this);"></span>
+</form>		
+<!-- end patient_laboratory_inap.html -->

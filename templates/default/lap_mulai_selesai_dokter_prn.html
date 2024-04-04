@@ -1,0 +1,35 @@
+<!-- START lap_mulai_selesai_dokter_prn.html -->
+<style type="text/css">
+<!--
+table {
+  border:1 solid #FF0000;
+  }
+-->
+</style>
+<script type="text/javascript">
+function printPage() 
+{   
+  document.getElementById('divButtons').style.display='none'; 
+  window.print();
+    document.getElementById('divButtons').style.display='';
+  return false;
+} 
+
+</script>
+<div class="print_function" id="divButtons">        
+    <input type="button" value="Print" onclick="printPage();" />
+    <input type="button" value="Close" onclick="JavaScript:window.close();" /> 
+</div>
+<h1>LAPORAN JAM MULAI & SELESAI DOKTER
+<span>{DOK}</span>
+</h1>  
+    
+<div class="print">
+<table width="100%" style="border:1 solid #FF0000;">
+  {HEADER}
+  {ISI}
+<tfoot>
+</tfoot>
+</table>
+</div>
+<!-- END lap_mulai_selesai_dokter_prn.html -->

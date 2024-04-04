@@ -1,0 +1,535 @@
+<script src="assets/scripts/jquery.maskedinput.js" type="text/javascript"></script>
+<script type="text/javascript">
+	var list_data   = [];
+    var list_hapus  = [];
+
+    function add_row(tipe)
+    {
+      addRow('','','','','','','','',tipe,'f','','');
+    }
+
+    function addRow(nama,jk,usia,nik,jabatan,unit,jenis,cedera,tipe,edit='f',bidang,lt)
+    {
+    	var table = document.getElementById("table_data");
+        var rowCount = table.querySelectorAll('*[id^="row_data_'+tipe+'"]').length;
+        var target = document.getElementById("btn_row_"+tipe);
+        var row = document.createElement('tr'); row.setAttribute('id', 'row_data_'+tipe+'_'+rowCount);
+        target.parentNode.insertBefore(row, target);
+
+        var no = parseInt(rowCount+1);
+
+        if (jk=='l') {
+        	var sel1 = 'selected';
+        }else if (jk=='p') {
+        	var sel2 = 'selected';
+        }else{
+        	var sel1 = sel2 = '';
+        }
+
+        var cbunit = '<select name="unit[]" id="unit['+rowCount+']" style="width:100%" required="">';
+        	cbunit += '<option value=""></option>';
+        	cbunit += '{isi_unit}';
+        	cbunit += '</select>';
+
+        var cbjenis = '<select name="jenis[]" id="jenis['+rowCount+']" style="width:100%" required="">';
+        	cbjenis += '<option value=""></option>';
+        	cbjenis += '{isi_jenis}';
+        	cbjenis += '</select>';
+
+        var cbbidang = '<select name="bidang[]" id="bidang['+rowCount+']" style="width:100%" required="">';
+          cbbidang += '<option value=""></option>';
+          cbbidang += '{isi_bidang}';
+          cbbidang += '</select>';
+
+        var cell0 = row.insertCell(0);
+            cell0.innerHTML = no;
+
+        var cell1 = row.insertCell(1);
+            cell1.innerHTML = "<input type='text' name='nama["+rowCount+"]' class='nama' id='nama["+rowCount+"]' value='"+nama+"' style='width:100%;'>";
+
+        var cell2 = row.insertCell(2);
+            cell2.innerHTML = "<select name='jk["+rowCount+"]' class='jk'><option value=''></option><option value='l' "+sel1+">L</option><option value='p' "+sel2+">P</option></select>";
+
+		var cell3 = row.insertCell(3);
+            cell3.innerHTML = "<input type='text' name='usia["+rowCount+"]' class='usia' id='usia["+rowCount+"]' value='"+usia+"' style='width:100%;'>";        
+
+        var cell4 = row.insertCell(4);
+            cell4.innerHTML = "<input type='text' name='nik["+rowCount+"]' class='nik' id='nik["+rowCount+"]' value='"+nik+"' style='width:100%;'>";
+
+        var cell5 = row.insertCell(5);
+            cell5.innerHTML = "<input type='text' name='jabatan["+rowCount+"]' class='jabatan'  id='jabatan["+rowCount+"]' value='"+jabatan+"' style='width:100%;'>";
+      
+        
+
+
+        if (edit=='t') {
+          var cell6 = row.insertCell(6);
+            cell6.innerHTML = bidang;
+						cell6.style.display='none';
+          var cell7 = row.insertCell(7);
+            // cell7.innerHTML = "<input type='text' name='unit["+rowCount+"]' id='unit["+rowCount+"]' value='"+unit+"' style='width:100%;'>";
+            cell7.innerHTML = unit;
+
+          var cell8 = row.insertCell(8);
+            // cell8.innerHTML = "<input type='text' name='jenis["+rowCount+"]' id='jenis["+rowCount+"]' value='"+jenis+"' style='width:100%;'>";
+            cell8.innerHTML = jenis;
+        }else{
+          var cell6 = row.insertCell(6);
+            cell6.innerHTML = cbbidang;
+						cell6.style.display='none'
+          var cell7 = row.insertCell(7);
+            // cell7.innerHTML = "<input type='text' name='unit["+rowCount+"]' id='unit["+rowCount+"]' value='"+unit+"' style='width:100%;'>";
+            cell7.innerHTML = cbunit;
+
+          var cell8 = row.insertCell(8);
+            // cell8.innerHTML = "<input type='text' name='jenis["+rowCount+"]' id='jenis["+rowCount+"]' value='"+jenis+"' style='width:100%;'>";
+            cell8.innerHTML = cbjenis;
+        }
+
+        var cell9 = row.insertCell(9);
+            cell9.innerHTML = "<input type='text' name='cedera["+rowCount+"]' id='cedera["+rowCount+"]' value='"+cedera+"' style='width:100%;'>";
+        
+
+        var cell10 = row.insertCell(10);
+            cell10.innerHTML = "<input type='text' name='lt["+rowCount+"]' id='lt["+rowCount+"]' value='"+lt+"' style='width:100%;'>";
+
+
+        var cell11 = row.insertCell(11); cell11.setAttribute('align', 'center');
+        var element1 = document.createElement("input");
+            element1.setAttribute("onClick", "checkbox_click(this,'list_"+tipe+"', 'row_data_"+tipe+"_"+rowCount+"')");
+            element1.type = "checkbox";
+            element1.name="chkbox[]";
+            cell11.appendChild(element1);
+
+        do_auto(rowCount);
+    }
+
+    function checkbox_click(el, tipe, tr_id){
+         if(el.checked){
+         eval(tipe).push(tr_id);
+         list_hapus.push($(el).attr('id'));
+         } else {
+         var index = eval(tipe).indexOf(tr_id);
+         eval(tipe).splice(index, 1);
+
+      var index_hapus = list_hapus.indexOf($(el).attr('id'));
+            list_hapus.splice(index_hapus, 1);
+         }
+   }
+
+   function delete_row(tipe){
+      var arr = 'list_'+tipe;
+      var table = document.getElementById("table_data");
+      for (var i = 0; i < eval(arr).length; i++) {
+         var tr_index = document.getElementById(eval(arr)[i]);
+         table.deleteRow(tr_index.rowIndex);
+      }
+      eval(arr).splice(0, eval(arr).length);
+      document.getElementById("hapus_id").value = list_hapus.toString();
+        list_hapus.splice(0, list_hapus.length);
+   }
+
+	jQuery(function($){
+    $("#waktu").mask("99:99"); 
+});
+
+	$(document).ready(function() {
+        {addrow}
+    });
+
+
+    function do_auto(rowCount){
+      //$('.nama').autocomplete("destroy");
+        $('.nama').autocomplete("?mod=mutu_nh&cmd=searchPegawai", {
+            minChars: 1,
+            width: 350,
+            mustMatch: false
+        });
+
+
+    $(".nama").result(function(event, data, formatted) {
+        //alert(rowCount);
+      //alert(data);    
+      var string = data;
+      //alert(string);
+      var explode = string.toString().split(",s");
+      //alert(explode[1]);
+      //alert("usia["+rowCount+']')
+      document.getElementsByClassName("usia")[rowCount].value =explode[1];
+      document.getElementsByClassName("nik")[rowCount].value =explode[2];
+      document.getElementsByClassName("jabatan")[rowCount].value =explode[4];
+
+      var options = document.getElementsByClassName("jk")[rowCount].options;
+      //alert(options.length);
+      for(i = 0; i < options.length; i++){
+         if(explode[3] == 'f'){
+            options[2].selected = true;
+              break;
+          }else if(explode[3] == 'm'){
+            options[1].selected = true;
+              break;
+          }
+      }
+
+    });
+    }
+
+</script>
+<style type="text/css">
+	.label {
+		text-align: center;
+	}
+	.txt{
+		width: 100%
+	}
+
+	table th {
+		text-align : center;
+		padding : 10px!important;
+	}
+</style>
+<div class="general-container">
+<form name="frm" id="frm" method="POST" class="forms" action="?mod=mutu&cmd=act_mutu_list_kecelakaan_kerja_add&action={VACTION}&mkklid={VMKKLID}&{SID}" class="centered">
+	 <header>KECELAKAAN KERJA</header>
+	<div class="listing">
+  <table width="100%"  class="strp typ1">
+		<thead>
+			<th colspan="4" align="center">
+				A. INSIDEN
+			</th>
+		</thead>
+		<tbody>
+			<tr>
+				<td colspan="2" >
+				<font style="float:left">Tanggal : </font>
+				<input type="text" id="tanggal" name="tanggal" value="{VTANGGAL}" maxlength="10" size="10" style="width:30%;float:left"/>
+				<img width="16"  onclick="return showCalendar('tanggal', 'dd-mm-y')" src="images/date_picker.gif" style="float:left;margin-left:5px"/>
+			</td>
+				<td colspan="2" >Judul Kronologis : <input type="text" name="col93" value="{VCOL93}"></td>
+			</tr>
+			<tr>
+				<td colspan="2" >Waktu &nbsp;&nbsp;: <input style="width: 10%" type="text" id="waktu" name="waktu" value="{VWAKTU}"></td>
+				<td colspan="2"  rowspan="5">Kronologis<textarea style="width: 100%;height: 155px" type="text" name="col1">{VCOL1}</textarea></td>
+			</tr>
+			<tr>
+				<td colspan="2" >Lokasi &nbsp;&nbsp;: <input style="width: 50%" type="text" name="col2" value="{VCOL2}"></td>
+			</tr>
+			<tr>
+				<td colspan="2" style="display:none">Area &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: <input style="width: 50%" type="text" name="col3" value="{VCOL3}"></td>
+			</tr>
+			<tr>
+				<td>Peralatan Kerja</td>
+				<td>Mesin / Peralatan Medis</td>
+			</tr>
+			<tr>
+				<td><textarea style="width: 100%" type="text" name="col4">{VCOL4}</textarea></td>
+				<td><textarea style="width: 100%" type="text" name="col5">{VCOL5}</textarea></td>
+			</tr>
+			<tr>
+				<td>Material</td>
+				<td>Alat Berat</td>
+				<td>Kerugian Aset/Material</td>
+				<td>Kerugian Lingkungan</td>
+			</tr>
+			<tr>
+				<td><textarea style="width: 100%" type="text" name="col6">{VCOL6}</textarea></td>
+				<td><textarea style="width: 100%" type="text" name="col7">{VCOL7}</textarea></td>
+				<td><textarea style="width: 100%" type="text" name="col8">{VCOL8}</textarea></td>
+				<td><textarea style="width: 100%" type="text" name="col9">{VCOL9}</textarea></td>
+			</tr>
+		</tbody>
+	</table>
+ 	<table width="100%" id="table_data" class="strp typ1">
+		<thead>
+			<th colspan="12">
+				B. KORBAN
+			</th>
+			<tr>
+				<th class="label">No</th>
+				<th class="label">Nama</th>
+				<th class="label">L/P</th>
+				<th class="label">Usia</th>
+				<th class="label">NIK</th>
+				<th class="label">Jabatan</th>
+        <th class="label" style="display:none">Bidang</th>
+				<th class="label">Unit Kerja</th>
+				<th class="label">Jenis Kejadian</th>
+				<th class="label">Cedera</th>
+        <th class="label">LTI</th>
+				<th class="label">Hapus</th>
+			</tr>
+		</thead>
+		<tbody>
+			<tr id="btn_row_data">
+                <td colspan="11">
+                    <input name="hapus_id" type="hidden" id="hapus_id" value="" />
+                    <button type="button" onclick="add_row('data')" class="btn btn-primary">Tambah Baris</button>
+                    <button type="button" onclick="delete_row('data')" class="btn btn-danger">Hapus Baris</button>
+                </td>
+            </tr>
+		</tbody>
+			
+			<!-- <tr>
+				<td>1</td>
+				<td><input type="text" name="col10" value="{VCOL10}"></td>
+				<td>
+					{VCBJK1}
+				</td>
+				<td><input type="text" name="col12" value="{VCOL12}"></td>
+				<td><input type="text" name="col13" value="{VCOL13}"></td>
+				<td><input type="text" name="col14" value="{VCOL14}"></td>
+				<td>{VCOL15}</td>
+				<td>{CMBJENIS}</td>
+				<td><input type="text" name="col16" value="{VCOL16}"></td>
+				<td><input style="width:60px" type="text" name="col17" value="{VCOL17}"></td>
+				<td>{CMBKET1}</td>
+			</tr>
+			<tr>
+				<td>2</td>
+				<td><input type="text" name="col19" value="{VCOL19}"></td>
+				<td>
+					{VCBJK2}
+				</td>
+				<td><input type="text" name="col21" value="{VCOL21}"></td>
+				<td><input type="text" name="col22" value="{VCOL22}"></td>
+				<td><input type="text" name="col23" value="{VCOL23}"></td>
+				<td></td>
+				<td></td>
+				<td><input type="text" name="col25" value="{VCOL25}"></td>
+				<td><input style="width:60px" type="text" name="col26" value="{VCOL26}"></td>
+				<td>{CMBKET2}</td>
+			</tr>
+			<tr>
+				<td>3</td>
+				<td><input type="text" name="col28" value="{VCOL28}"></td>
+				<td>
+					{VCBJK3}
+				</td>
+				<td><input type="text" name="col30" value="{VCOL30}"></td>
+				<td><input type="text" name="col31" value="{VCOL31}"></td>
+				<td><input type="text" name="col32" value="{VCOL32}"></td>
+				<td></td>
+				<td></td>
+				<td><input type="text" name="col34" value="{VCOL34}"></td>
+				<td><input style="width:60px" type="text" name="col35" value="{VCOL35}"></td>
+				<td>{CMBKET3}</td>
+			</tr>
+			<tr>
+				<td>4</td>
+				<td><input type="text" name="col37" value="{VCOL37}"></td>
+				<td>
+					{VCBJK4}
+				</td>
+				<td><input type="text" name="col39" value="{VCOL39}"></td>
+				<td><input type="text" name="col40" value="{VCOL40}"></td>
+				<td><input type="text" name="col41" value="{VCOL41}"></td>
+				<td></td>
+				<td></td>
+				<td><input type="text" name="col43" value="{VCOL43}"></td>
+				<td><input style="width:60px" type="text" name="col44" value="{VCOL44}"></td>
+				<td>{CMBKET4}</td>
+			</tr>
+			<tr>
+				<td>5</td>
+				<td><input type="text" name="col46" value="{VCOL46}"></td>
+				<td>
+					{VCBJK5}
+				</td>
+				<td><input type="text" name="col48" value="{VCOL48}"></td>
+				<td><input type="text" name="col49" value="{VCOL49}"></td>
+				<td><input type="text" name="col50" value="{VCOL50}"></td>
+				<td></td>
+				<td></td>
+				<td><input type="text" name="col52" value="{VCOL52}"></td>
+				<td><input style="width:60px" type="text" name="col53" value="{VCOL53}"></td>
+				<td>{CMBKET5}</td>
+			</tr>
+			<tr>
+				<td colspan="10">
+					<i><strong>*LT</strong>&nbsp;(left time)</i> : Jumlah hari hilang (lebih dari 1x24 jam) |
+				 	<i><strong>* Kategori :Ringan </strong></i>&nbsp;(cedera ringan, tidak ada LT, dapat segera bekerja kembali);
+				 	<i><strong> Sedang </strong></i> &nbsp;(memerlukan pertolongan medis/P3K, tidak ada LT);
+				 	<i><strong> Berat </strong></i>&nbsp; (memerlukan rujukan medis, cacat sementara, terdapat LT);
+				 	<i><strong> Fatal </strong></i> &nbsp;(cacat permanen/kematian)
+				 </td>
+			</tr> -->
+	</table>
+  </div>
+  <div class="listing">
+  <table width="100%"  class="strp typ1">
+		<thead>
+			<tr>
+			<th colspan="7">
+				C. INVESTIGASI KECELAKAAN
+			</th>
+		  </tr>
+		  <tr>
+				<th colspan="2" class="label">Penyebab Langsung</th>
+				<th colspan="2" class="label">Penyebab Tidak Langsung</th>
+				<th colspan="3" class="label">Penyebab Dasar</th>
+			</tr>
+			<tr>
+			</tr>
+			<tr>
+				<th class="label">Kondisi Bahaya</th>
+				<th class="label">Tindakan Bahaya</th>
+				<th class="label">Pribadi</th>
+				<th class="label">Pekerjaan</th>
+				<th class="label">Kurang Prosedur</th>
+				<th class="label">Kurang Sarana</th>
+				<th class="label">Kurang Taat</th>
+			</tr>
+			</thead>
+	    <tbody>
+			<tr>
+				<td><textarea class="txt" type="text" name="col55">{VCOL55}</textarea></td>
+				<td><textarea class="txt" type="text" name="col56">{VCOL56}</textarea></td>
+				<td><textarea class="txt" type="text" name="col57">{VCOL57}</textarea></td>
+				<td><textarea class="txt" type="text" name="col58">{VCOL58}</textarea></td>
+				<td><textarea class="txt" type="text" name="col59">{VCOL59}</textarea></td>
+				<td><textarea class="txt" type="text" name="col60">{VCOL60}</textarea></td>
+				<td><textarea class="txt" type="text" name="col61">{VCOL61}</textarea></td>
+			</tr>
+		</tbody>
+	</table>
+ 
+	<table width="100%" class="strp typ1">
+		<thead>
+			<th colspan="6">
+				D. PERBAIKAN & PENCEGAHAN
+			</th>
+		<tr>
+				<th class="label">No</th>
+				<th class="label">Jenis Tindakan</th>
+				<th class="label">Rencana Tindakan (K3/PPI)</th>
+				<th class="label">Target</th>
+				<th class="label">Wewenang</th>
+				<th class="label"></th>
+			</tr>
+		</thead>
+		<tbody>
+			<tr>
+				<td>1</td>
+				<td><textarea class="txt" type="text" name="col62">{VCOL62}</textarea></td>
+				<td><textarea class="txt" type="text" name="col63">{VCOL63}</textarea></td>
+				<td><textarea class="txt" type="text" name="col64">{VCOL64}</textarea></td>
+				<td><textarea class="txt" type="text" name="col65">{VCOL65}</textarea></td>
+				<td></td>
+			</tr>
+			<tr>
+				<td>2</td>
+				<td><textarea class="txt" type="text" name="col66">{VCOL66}</textarea></td>
+				<td><textarea class="txt" type="text" name="col67">{VCOL67}</textarea></td>
+				<td><textarea class="txt" type="text" name="col68">{VCOL68}</textarea></td>
+				<td><textarea class="txt" type="text" name="col69">{VCOL69}</textarea></td>
+				<td></td>
+			</tr>
+			<tr>
+				<td>3</td>
+				<td><textarea class="txt" type="text" name="col70">{VCOL70}</textarea></td>
+				<td><textarea class="txt" type="text" name="col71">{VCOL71}</textarea></td>
+				<td><textarea class="txt" type="text" name="col72">{VCOL72}</textarea></td>
+				<td><textarea class="txt" type="text" name="col73">{VCOL73}</textarea></td>
+				<td></td>
+			</tr>
+			<tr>
+				<td>4</td>
+				<td><textarea class="txt" type="text" name="col74">{VCOL74}</textarea></td>
+				<td><textarea class="txt" type="text" name="col75">{VCOL75}</textarea></td>
+				<td><textarea class="txt" type="text" name="col76">{VCOL76}</textarea></td>
+				<td><textarea class="txt" type="text" name="col77">{VCOL77}</textarea></td>
+				<td></td>
+			</tr>
+			<tr>
+				<td>5</td>
+				<td><textarea class="txt" type="text" name="col78" >{VCOL78}</textarea></td>
+				<td><textarea class="txt" type="text" name="col79" >{VCOL79}</textarea></td>
+				<td><textarea class="txt" type="text" name="col80" >{VCOL80}</textarea></td>
+				<td><textarea class="txt" type="text" name="col81" >{VCOL81}</textarea></td>
+				<td></td>
+			</tr>
+			<tr>
+				<td colspan="6">
+					* &nbsp; <i>Isi Kenis Tindakan</i> dengan <strong>(Tindakan Perbaikan/TIndakan Pecengahan)</strong>; 
+					Isi <i>Target</i> dengan <strong>(Tanggal)</strong> Pemenuhan; 
+					Isi <i>Wewenang</i> dengan <strong>(Petugas/Unit Kerja/Bidang)</strong> yang berwanang untuk melasksanakan rencana tindakan.
+				</td>
+			</tr>
+		</tbody>
+	</table>
+	<table width="100%">
+			<tr>
+				<td colspan="3" width="50%">
+					* Dokumentasi dan Catatan <br>
+					<textarea style="height: 200px" class="txt" type="text" name="col82">{VCOL82}</textarea>
+				</td>
+				<td colspan="3"  width="50%">
+					* Hasil Rekomendasi Klinik Karyawan <br>
+					<textarea style="height: 200px" class="txt" type="text" name="col83">{VCOL83}</textarea>
+				</td>
+			</tr>
+	</table>
+	<table class="strp typ1" width="100%">
+	  <thead>
+			<tr>
+				<th class="label">Pelapor</th>
+				<th class="label">Menegtahui</th>
+				<th class="label">Diperiksa</th>
+				<th class="label">Diperiksa</th>
+				<th colspan="2" class="label">Ditinjau</th>
+			</tr>
+		</thead>
+			<tr>
+				<td height="50px"></td>
+				<td height="50px"></td>
+				<td height="50px"></td>
+				<td height="50px"></td>
+				<td rowspan="4" colspan="2"><textarea class="txt" style="height: 230px" type="text" name="col92">{VCOL92}</textarea></td>
+			</tr>
+			<tr>
+				<td class="label"></td>
+				<td class="label">Atasan Langsung</td>
+				<td class="label">Komite K3</td>
+				<td class="label">Komite PPI</td>
+			</tr>
+			<tr>
+				<td>Nama : &nbsp;&nbsp;&nbsp;<input type="text" name="col84" value="{VCOL84}"></td>
+				<td>Nama : &nbsp;&nbsp;&nbsp;<input type="text" name="col85" value="{VCOL85}"></td>
+				<td>Nama : &nbsp;&nbsp;&nbsp;<input type="text" name="col86" value="{VCOL86}"></td>
+				<td>Nama : &nbsp;&nbsp;&nbsp;<input type="text" name="col87" value="{VCOL87}"></td>
+			</tr>
+			<tr>
+				<td>
+					<font style="float:left">Tanggal : </font>
+					<input type="text" id="col88" name="col88" value="{VCOL88}" maxlength="10" size="10" style="width:60%;float:left"/>
+					<img width="16"  onclick="return showCalendar('col88', 'dd-mm-y')" src="images/date_picker.gif" style="float;margin-left:10px"/>
+				</td>
+				<td>
+					<font style="float:left">Tanggal : </font>
+					<input type="text" id="col89" name="col89" value="{VCOL89}" maxlength="10" size="10" style="width:60%;float:left"/>
+					<img width="16"  onclick="return showCalendar('col89', 'dd-mm-y')" src="images/date_picker.gif" style="float:left;margin-left:10px"/>
+				</td>
+				<td>
+					<font style="float:left">Tanggal : </font>
+					<input type="text" id="col90" name="col90" value="{VCOL90}" maxlength="10" size="10" style="width:60%;float:left"/>
+					<img width="16"  onclick="return showCalendar('col90', 'dd-mm-y')" src="images/date_picker.gif" style="float:left;margin-left:10px"/>
+				</td>
+				<td>
+					<font style="float:left">Tanggal : </font>
+					<input type="text" id="col91" name="col91" value="{VCOL91}" maxlength="10" size="10" style="width:60%;float:left" />
+					<img width="16"  onclick="return showCalendar('col91', 'dd-mm-y')" src="images/date_picker.gif" style="float:left;margin-left:10px"/>
+				</td>
+			</tr>
+			<tr>
+				<td colspan="4">
+					* &nbsp; Detail laporan dilampirkan
+					* &nbsp; Semua Rencana Tindakan Perbaikan & Pencengahan dilaporkan dan di pantau dalam laporan Tindakan Perbaikan dan Pencegahan
+				</td>
+			</tr>
+		</tbody>
+	</table>
+  </div>
+	<button type="submit">SIMPAN</button>
+	<button type="button" onclick="window.location.replace('?mod=mutu&cmd=mutu_list_kecelakaan_kerja')">BACK</button>
+</form>
+</div>

@@ -1,0 +1,183 @@
+<!-- start preview_kwitansi_perbandingan -->
+<script language="JavaScript">
+function cetak()
+{
+	obj = document.getElementById("but");
+	obj.style.display = 'none';
+	//window.alert('test');
+	window.print();
+	obj.style.display = '';
+}
+function cetakRekap()
+{
+	obj = parent['printable_rekap'].document.getElementById("but");
+	obj.style.visibility = 'hidden';
+	//window.alert('test');
+	parent['printable_rekap'].focus();
+	parent['printable_rekap'].print();
+	obj.style.visibility = 'visible';
+}
+</script>
+
+
+<body onLoad="moveTo(0,0);resizeTo(screen.width,screen.height);">
+
+        <!--<table border="0" cellspacing="1" cellpadding="4" class="AllTableBorder">-->
+        <table width="700" border="0" cellpadding="4" cellspacing="1" >
+          <tr> 
+            <td class="linebuttom">
+			<table><tr><td><img src="images/logosmall.gif" width="49" height="59"></td>
+			<td><strong>{COMNAME}</strong><br>
+{COMADDR}<br>
+{COMPHONE} &nbsp; </td></tr></table>
+            </td>
+          </tr>
+          <tr>
+            <td height="20" align="center" class="garis"><u><strong>*PREVIEW TAGIHAN UMUM*</strong></u></td>
+          </tr>
+          <tr> 
+            
+    <td height="10" align="center" class="garis">      NO. {VBPID}</td>
+          </tr>
+          <tr align="center"> 
+            <td height="15" align="left" class="linebuttom">
+              <table border="0" cellspacing="0" cellpadding="0">
+        <tr> 
+          <td width="114">Nama Pasien</td>
+          <td width="371">: {NAMA}</td>
+          <td width="119" nowrap>Tanggal Masuk</td>
+          <td width="86" nowrap>: {REGDATE}</td>
+        </tr>
+        <tr> 
+          <td>No. Rekam Medis</td>
+          <td>: {NOPID}</td>
+          <td>&nbsp;</td>
+          <td>&nbsp;</td>
+        </tr>
+        <tr> 
+          <td>No. Registrasi</td>
+          <td>: {NOREG}</td>
+          <td nowrap>Tanggal Keluar </td>
+          <td nowrap>: {VDIS_DATE}</td>
+        </tr>
+        <tr>
+          <td>Umur</td>
+          <td>: {UMUR}</td>
+          <td>&nbsp;</td>
+          <td>&nbsp;</td>
+        </tr>
+        <tr> 
+          <td>Alamat</td>
+          <td colspan="3">: {ADDR}</td>
+          </tr>
+        <tr> 
+          <td>Penanggungjawab</td>
+          <td>: {P_JAWAB}</td>
+          <td>&nbsp;</td>
+          <td>&nbsp;</td>
+        </tr>
+        <tr> 
+          <td>Perusahaan</td>
+          <td>: {VPENJAMIN}</td>
+          <td>&nbsp;</td>
+          <td>&nbsp;</td>
+        </tr>
+      </table></td>
+          </tr>
+          <tr align="center"> 
+            <td class="garis">
+              <table width="99%" border="0" cellpadding="1" cellspacing="1">
+        <tr> 
+          <td width="53" align="center" class="linebuttom">No</td>
+          <td width="627"  class="linebuttom">&nbsp;&nbsp;&nbsp;JENIS PELAYANAN</td>
+          <td width="71" align="center" class="linebuttom">JUMLAH</td>
+          <td width="18"  align="right" class="linebuttom">&nbsp;</td>
+          <td width="75" align="center" class="linebuttom">TARIF RS. (UMUM) <br></td>
+          <td width="12"  align="right" class="linebuttom">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+          </tr>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        {BSUBTITLE} 
+        <tr style="display:{TRDISP};"> 
+          <td align="right" valign="top">{BNUM}.</td>
+          <td>&nbsp;{BTITLE}</td>
+          <td align="center" nowrap>{BJUMLAH}</td>
+          <td align="right" nowrap>Rp.</td>
+          <td align="right" nowrap>{TARIF_RS}</td>
+          <td align="right" nowrap>&nbsp;</td>
+          </tr>
+        <!-- END DYNAMIC BLOCK: row -->        
+        <tr>
+          <td align="right" class="garis_atas">&nbsp;</td>
+          <td class="garis_atas">SUBTOTAL</td>
+          <td align="right" class="garis_atas">&nbsp;</td>
+          <td align="right" nowrap class="garis_atas">Rp.</td>
+          <td align="right" nowrap class="garis_atas"><strong>{VTOTALRS}</strong></td>
+          <td align="right">&nbsp;</td>
+        </tr>
+        <tr>
+          <td align="right">&nbsp;</td>
+          <td >ADMINISTRASI</td>
+          <td align="right" nowrap >&nbsp;</td>
+          <td align="right" nowrap class="garis_bwh">Rp.</td>
+          <td align="right" nowrap class="garis_bwh">{VADMINS}</td>
+          <td align="right" nowrap>&nbsp;</td>
+        </tr>
+        <tr>
+          <td align="right">&nbsp;</td>
+          <td><strong>TOTAL</strong></td>
+          <td align="right" nowrap>&nbsp;</td>
+          <td align="right" nowrap class="garis_bwh"><strong>Rp.</strong></td>
+          <td align="right" nowrap class="garis_bwh"><strong>{VTOTAL}</strong></td>
+          <td align="right" nowrap>&nbsp;</td>
+        </tr>
+      </table>
+            </td>
+          </tr>
+          <tr> 
+            <td align="right">			
+<table width="100%"  border="0">
+<tr align="right">
+  <td colspan="2" align="left">Terbilang : <em><strong><font size="3">{VTERBILANG}</font></strong></em></td>
+</tr>
+<tr align="right">
+  <td colspan="2" align="left">&nbsp;</td>
+</tr>
+<tr align="right">
+  <td colspan="2" align="left" class="kotak">
+  	<em><font size="+1"><strong>*) Lembaran ini bukan tanda bukti pembayaran, juga bukan tagihan yang sebenarnya ditagihkan ke pasien.</strong></font></em><br>
+    </td>
+</tr>
+<tr align="right">
+  <td colspan="2" align="left">&nbsp;</td>
+  </tr>
+<tr align="right">
+<td width="50%" align="left" valign="top">
+<table><tr><td align="center">
+Penanggung Jawab <br />
+  <br />
+  <br />
+  <br />
+  <u>{P_JAWAB}</u><br>{NOPEG}</td></tr></table></td>
+<td width="50%" align="right">
+
+
+
+  <table><tr><td align="center">{TANGGAL}<br />
+    Ka. Divisi Keuangan
+  <br />
+  <br />
+  <br />
+  <u>&nbsp;{KA_SIE_KEUANGAN}&nbsp;</u></td></tr></table></td>
+</tr>
+</table>
+    </td>
+          </tr>
+</table>
+<br>
+<div id="but">
+<input type="button" name="Button" value="Print" class="buttons" onClick="cetak();">
+<input type="button" name="Button" value="Export to Excel" class="buttons" onClick="alert('Koq Masih Pake Manual Sih.. ?');document.location='print_no_style.php?mod=askes_printout_kwitansi&cmd=printout_perbandingan&is_xls=t&regpid={REGPID}&pid={PID}&bpid={BPID}&{SID}'">
+<input type="button" name="Button" value="Tutup" class="buttons" onClick="window.close();">
+</div>
+<!-- end preview_kwitansi_perbandingan -->
+</body>

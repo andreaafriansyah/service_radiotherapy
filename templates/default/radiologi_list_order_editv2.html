@@ -1,0 +1,677 @@
+<!-- start radiologi_list_order_edit.html -->
+<!-- add by zuly -->
+<script type="text/javascript" src="assets/scripts/jquery.timeentry.js"></script>
+<script type="text/javascript" src="assets/tinymce/jscripts/tiny_mce/tiny_mce.js"></script>
+<script type="text/javascript">
+	tinyMCE.init({
+        // General options
+        mode : "textareas",
+        theme : "advanced",     
+        plugins : "table",
+        width : "100%",
+        height: "300",
+        readonly : {tinyMCEDisabled},
+        
+        // use <br> on enter
+        forced_root_block : false,
+        force_br_newlines : true,
+        force_p_newlines : false,
+
+        plugins : "pagebreak,style,layer,table,save,advhr,advimage,advlink,emotions,iespell,inlinepopups,insertdatetime,preview,media,searchreplace,print,contextmenu,paste,directionality,fullscreen,noneditable,visualchars,nonbreaking,xhtmlxtras,template,wordcount,advlist,autosave",
+
+        // Theme options
+            theme_advanced_buttons1 : "bold,italic,underline,bullist,removeformat,fullscreen",
+            theme_advanced_buttons2 : "",
+            theme_advanced_buttons3 : "",
+        //theme_advanced_buttons4 : "",
+        theme_advanced_toolbar_location : "top",
+        theme_advanced_toolbar_align : "left",
+        // theme_advanced_statusbar_location : "bottom",
+        theme_advanced_resizing : true,
+
+		// Example content CSS (should be your site CSS)
+		content_css : "css/content.css",
+		
+		// Drop lists for link/image/media/template dialogs
+		template_external_list_url : "lists/template_list.js",
+		external_link_list_url : "lists/link_list.js",
+		external_image_list_url : "lists/image_list.js",
+		media_external_list_url : "lists/media_list.js",
+
+		// Style formats
+		style_formats : [
+			{title : 'Bold text', inline : 'b'},
+			{title : 'Red text', inline : 'span', styles : {color : '#ff0000'}},
+			{title : 'Red header', block : 'h1', styles : {color : '#ff0000'}},
+			{title : 'Table styles'},
+		],
+
+		// Replace values for the template plugin
+		template_replace_values : {
+			username : "Some User",
+			staffid : "991234"
+		}
+	});
+</script>
+<!-- /TinyMCE -->
+
+<script language="JavaScript">
+    $(function () {
+        $('#defaultEntry').timeEntry({
+                show24Hours: true,
+                spinnerImage: 'images/spinnerDefault.png'
+                });     
+    });
+
+function del_radiologi(roid,romid,regpid)
+{	
+	//var location = $(obj).parent().find("input#location_" + romid).val();
+	window.location.replace('?mod=rad_order_edit&cmd=del_order_item&roid='+roid+'&regpid='+regpid+'&romid='+romid+'&stat={STAT}&{SID}');
+	//NewWindow("?mod=penata_rekening_frame&cmd=ganti_status&id=location_" + romid +"&roid="+roid+'&stat={STAT}', "ganti_status", 300, 200, "no");
+	return true;
+}
+
+function del_radiologi_otorisasi(roid,romid,regpid,stat,obj)
+{	
+	var location = $(obj).parent().find("input#location_" + romid).val();
+	//window.location.replace('?mod=rad_order_edit&cmd=del_order_item&roid='+roid+'&regpid='+regpid+'&romid='+romid+'&stat={STAT}&{SID}');
+	NewWindow("?mod=penata_rekening_frame&cmd=ganti_status&id=location_" + romid +"&roid="+roid+'&stat={STAT}', "ganti_status", 300, 200, "no");
+	return true;
+}
+
+function set_val(valuex,roid)
+{   
+	//{VROID},{V_ROMID},{VREGPID2}
+   // var obj = $("input#" + valuex).val();
+   	window.location.replace('?mod=rad_order_edit&cmd=del_order_item&roid='+roid+'&regpid={VREGPID2}&romid={V_ROMID}&{SID}');
+	//alert (obj);
+}
+
+function add_rad_param(rsid,hcid,is_cito)
+{
+	//'?mod=rad_order_edit&cmd=add_order_item&is_cito='+is_cito+'&hcid='+hcid+'&rsid='+rsid+'&regpid={VREGPID2}&romid={V_ROMID}&{SID}'
+	window.location.replace('?mod=rad_order_edit&cmd=add_order_item&is_cito='+is_cito+'&hcid='+hcid+'&rsid='+rsid+'&regpid={VREGPID2}&romid={V_ROMID}&{SID}');
+	return true;
+}
+
+function upcito_param(roid,romid,regpid,is_cito)
+{
+    //alert('roid'+roid+' romid'+romid+' regpid'+regpid+' is_cito'+is_cito);return false;cek icep
+	if(is_cito==true){
+		is_cito = 't';
+	}else{
+		is_cito = 'f';
+	}
+	window.location.replace('?mod=rad_order_edit&cmd=updateCito&is_cito='+is_cito+'&roid='+roid+'&regpid='+regpid+'&romid='+romid+'&{SID}');
+	return true;
+}
+
+function modalSelesai(text) {
+	return new Promise((resolve) => {
+		$.confirm({
+			...confirmStyle,
+			content: text,
+			buttons: {
+				confirm: {
+					text: 'Sudah',
+					btnClass: 'btn-blue',
+					action: function () {
+							resolve(true);
+					}
+				},
+				close: {
+					text: 'Belum',
+					btnClass: 'btn-default',
+					action: function () {
+						resolve(false);
+					}
+				}
+			}
+		});
+	});
+}
+
+async function status()
+{
+	if(!checkBlank(addform.doctor_id)) return false;
+	// if(!checkBlank(addform.doc_op)) return false;
+	let isFinished = await modalSelesai('Apakah Pemeriksaan dan Isi Hasil Expertise Sudah Selesai?') ? 't' : 'f';
+	$('[name="is_finished"]').each(function () {
+		$(this).attr('checked', ($(this).val() == isFinished));
+	});
+	// if(window.confirm('Yakin akan di simpan?'))
+//	if(await tconfirm('Yakin akan di simpan?'))
+  //{
+		$('#addform').submit();
+//	}
+}
+
+function isi_formula(isi,id)
+{
+	var a = new String(isi);
+	tinyMCE.execInstanceCommand('textarea_'+id,"mceInsertContent",false,a);
+}
+
+function check_input()
+{
+    if(window.confirm('{confirm}'))
+    {
+
+		document.addform.action = '?mod=radiologi_act_confirm&{SID}';
+		$('#addform').submit();                                                            
+    }       
+}
+
+$(document).ready(function()
+{
+    $("input#confirmation").click(function(event)
+    {
+        if(parseInt('{ADA_KONFIRM}') < 1){
+            alert('order belum di verifikasi UPJ atau Kasir, harap hubungin unit UPJ atau Kasir');
+            return false;
+        }
+
+        if(!checkBlank(this.form.doctor_id)) return false;
+	<!-- if(!checkBlank(this.form.doc_op)) return false; -->
+        
+        var namanj="";
+        var i=0;
+        //periksa list apakah ada yg tidak dijamin 
+        $("tr#id_row").each(function() {
+            var nilainj = $(this).find("input#nj_radio").val();
+            if(nilainj==1){
+                if(i>0){ namanj += ",\n"; }
+                namanj += $(this).find("input#nm_radio").val();
+                i++;
+            }
+        });
+        
+        check_input();
+    });   
+    
+    $("input#nilai_normal").click(function(event)
+    {
+        var vroid  = $(this).parent().parent().parent().find("#roid").val();
+        var vrsid  = $(this).parent().parent().parent().find("#rsid").val();
+        var doc_id = $("#doctor_id").val();
+        if(doc_id=="") {
+            alert('Ahli Radiologi Yang Memeriksa harus dipilih');
+        } else {
+            NewWindow('?mod=formula_select&doc_id='+doc_id+'&roid='+vroid+'&rsid='+vrsid+'&is_rad=t&{SID}','select_formula',900,600,'yes'); 
+				}
+    });
+    
+    //add icep
+    $("input#upload_image").click(function(event){
+        var vroid  = $(this).parent().parent().parent().find("#roid").val();
+        var vnama  = $("#nama_radio").val();
+        //alert ('roid '+vroid+' regpid {vregpid} romid {vromid} '+vnama);
+        if(confirm('Upload Image for '+vnama+' ?')){
+            NewWindow('?mod=radiologi_upload_img&roid='+vroid+'&regpid={vregpid}&romid={vromid}&edit=t&{SID}','upload_image_rad',1000,600,'yes');
+        }
+    });
+
+    /* s : myTask : konfirmasi kedatangan penunjang */
+    $('#konfirm_datang').off('click').on('click', function(){
+
+       /* if(parseInt('{ADA_KONFIRM}') < 1){
+            alert('order belum di verifikasi UPJ atau Kasir, harap hubungin unit UPJ atau Kasir');
+            return false;
+        }
+*/
+        if ( confirm("Pasien telah datang untuk melakukan pemeriksaan ?") ) {
+            $.ajax({
+                url: "?mod=radiologi_list_order_edit",
+                data: {action: 'konfirm_datang', romid: '{V_ROMID}', regpid: '{REGPIDD}'},
+                dataType: 'JSON',
+                success: function(ret) {
+                    if ( ret == 1 ) {
+                        alert('Status kedatangan berhasil diupdate !');
+                    } else {
+                        alert('Proses update status GAGAL !');
+                    }
+                    window.location.reload();
+                }
+            });
+        }
+    });
+    
+    if ( '{HIDEB4CONF}' != '' ) {
+        $('input[name^=metode], input[name^=result], input[name^=nnormal], input[type=checkbox]').prop('disabled',true);
+    }
+    /* e : myTask : konfirmasi kedatangan penunjang */
+	
+});            
+
+
+function popupPetugas(){
+	NewWindow('?mod=radiologi_no_header&cmd=popup_tambah_petugas', 'select_order_rad', 600, 500, 'yes');
+}
+
+function tambahItemnya(tdkname,pid) {
+	var ptiidList = document.getElementsByName('pid_petugas[]');
+	for(var i=0;i<ptiidList.length;i++) {
+		if((pid==ptiidList[i].value)) {
+			return false;
+		}        
+	}
+	addItem(tdkname,pid);
+}
+
+function addItem(tdkname,pid)
+{
+	var tblList     = document.getElementById("TblPetugas");
+    var tblBody     = tblList.tBodies[0];
+	var lastRow     = tblBody.rows.length;
+	var row         = tblBody.insertRow(lastRow);
+	
+	var newCell0 = row.insertCell(0);
+    newCell0.align ="left";
+	newCell0.innerHTML = tdkname
+	+"<input type='hidden' name='pid_petugas[]' id='pid_petugas[]' value='"+pid+"' />"
+	+"<input type='hidden' name='nama_petugas[]' id='nama_petugas[]' value='"+tdkname+"' />";
+	
+    var newCell1 = row.insertCell(1);
+	newCell1.align ="center";
+	newCell1.innerHTML = "<img src='images/mark1.gif'  style='cursor:pointer;border:none;' onclick='removeItem(" + lastRow + ",this);' title='Remove item' />";
+}
+
+function updateIndex() {
+    var tblList = document.getElementById("TblPetugas");
+    var tblBody = tblList.tBodies[0];
+    for (var i = 0; i < tblBody.rows.length; i++) {
+		tblBody.rows[i].cells[1].innerHTML = "<img src='images/mark1.gif' style='cursor:pointer;border:none;' onclick='removeItem("+i+",this);' title='Remove item' />";
+    }
+}
+
+function removeItem(id,objek) {
+	var tblList = document.getElementById("TblPetugas");
+	var tblBody = tblList.tBodies[0];
+	tblBody.deleteRow(id);
+	updateIndex();
+}
+
+function popupTambah(){
+	NewWindow('?mod=radiologi_no_header&cmd=popup_tambah_tindakan&hcid={VHCID}&romid={V_ROMID}&regpid={REGPIDD}', 'select_order_rad', 600, 500, 'yes');
+}
+
+
+function SetFilm (nilai, roid) {
+    if (nilai == '')
+        $('#jml_film'+roid).hide();
+    else
+        $('#jml_film'+roid).show();
+}
+
+function reload_view_bill () {
+    console.log('masuk');
+}
+
+function otorisasi_pacs (roid)
+{
+    if (confirm('Apakah anda yakin hapus worklist PACS ?'))
+        NewWindow("index.php?mod=authentifikasi&mode=admin&autgid=23&id=" + roid + "&description=hapusworklistpacs_roid" + roid, "ganti_status", 600, 500, "no");
+
+    return false;
+}
+
+function set_val2 (roid)
+{
+    NewWindow('?mod=pacs_popup&cmd=popup_remove_worklist_by_roid&roid=' + roid + '&{SID}', 'pacs_change_status', '500', '300', 'yes');
+    return false;
+}
+
+function show1(){
+  document.getElementById('div1').style.display ='none';
+  document.getElementById('div2').style.display ='block';
+}
+function show2(){
+  document.getElementById('div1').style.display = 'block';
+  document.getElementById('div2').style.display = 'none';
+}
+</script>
+<style type="text/css">
+    .hide {
+  display: none;
+}
+</style>
+
+<div class="general-container">
+
+    <form class="forms" id="addform" name="addform" action="?mod=xradiologi&cmd=radiologi_list_order_act_v2" method="post">
+        
+        <header>
+            <div class="search-toggle">
+                Konfirmasi Kedatangan : {konfirm_datang} <!-- myTask : konfirmasi kedatangan penunjang -->
+                &nbsp;|&nbsp;
+                Konfirmasi Order : {CONF}
+            </div>
+            {PERMINTAAN PEMERIKSAAN RADIOLOGI}
+        </header>
+
+        <div class="padding-10 form-bg" id="fill-petugas">
+            <fieldset class="hlf">
+                <fieldset class="thd">
+                    <div>
+                        <label>{NO_PID}</label>
+                        <span>{VNO_PID}</span>
+                    </div>
+                </fieldset>
+                <fieldset class="thd">
+                    <div>
+                        <label>{No.Reg}</label>
+                        <span>{VNOREG}</span>
+                    </div>
+                </fieldset>
+                <fieldset class="thd">
+                    <div>
+                        <label>{TGL_REGISTRASI}</label>
+                        <span>{VTGL_REGISTRASI}</span>
+                    </div>
+                </fieldset>
+
+                <fieldset class="tsx">
+                    <div>
+                        <label>{NAMA}</label>
+                        <span>{VNAMA} {VTKUNJUNGAN}</span>
+                    </div>
+                </fieldset>
+
+
+                <fieldset class="thd">
+                    <div>
+                        <label>{Jenis Kelamin}</label>
+                        <span>{SEX}</span>
+                    </div>
+                </fieldset>
+                <fieldset class="thd">
+                    <div>
+                        <label>Tanggal Lahir / {Umur}</label>
+                        <span>{VTANGGAL_LAHIR} / {UMUR}</span>
+                    </div>
+                </fieldset>
+                <fieldset class="tsx">
+                    <div>
+                        <label>{Ruangan}</label>
+                        <span>{VRUANGAN}</span>
+                    </div>
+                </fieldset>
+
+                <fieldset>
+                    <div>
+                        <label>{Diagnosa Klinik}</label>
+                        <span>{REF_NOTES}</span>
+                    </div>
+                </fieldset>
+
+                <fieldset class="hlf" {hideifumum}>
+                    <div>
+                        <label>{NAMA_P}</label>
+                        <span>{VNAMA_P}</span>
+                    </div>
+                </fieldset>
+                <fieldset class="hlf" {hideifumum}>
+                    <div>
+                        <label>{PERUSAHAAN}</label>
+                        <span>{VPERUSAHAAN}</span>
+                    </div>
+                </fieldset>
+
+            </fieldset>
+            <fieldset class="hlf">
+                <fieldset class="hlf">
+                    <div>
+                        <label>{Dokter Peminta}</label>
+                        {DOKTER_PEMINTA}
+                    </div>
+                </fieldset>
+                <fieldset class="hlf">
+                    <div>
+                        <label>{Dokter Radiologi}</label>
+                        {DOC_LIST}
+                    </div>
+                </fieldset>
+                <fieldset class="hlf">
+                    <div>
+                        <label>{NO_RADIO}</label>
+                        <span>{V_ROMID}</span>
+                    </div>
+                </fieldset>
+                <!--fieldset class="hlf">
+                    <div>
+                        <label>{NOSCAN}</label>
+                        {VNOSCAN}
+                    </div>
+                </fieldset-->
+
+                <fieldset>
+                    <div>
+                        <label>
+                            <i class="fas fa-plus-circle text-danger float" onclick="popupPetugas();"></i>
+                            &nbsp;{Petugas Radiologi}
+                        </label>
+                        <table id="TblPetugas" width="100%" class="typ4">
+                            <thead>
+                                <tr><th>Nama Petugas</th><th width="5%" align="center">&nbsp;</th></tr>
+                            </thead>
+                            <tbody>
+                            </tbody>
+                        </table>
+                    </div>
+                </fieldset>
+                <style>
+                    #sampdate input, #sampdate select { float: left; width: 22%; }
+                </style>
+                <fieldset class="hlf">
+                    <div id="sampdate">
+                        <label>Jam Waktu Tunggu</label>
+                        {VTGLSAMPLING}
+                        <input name="js" type="text" id="defaultEntry" value="{vjs}" readonly="" style="font-size: 12px; margin-top: -3px; margin-right: 5px; float: left; text-align: center;width:50px;">
+                                <!-- <span style="display: inline-block; background: url('images/spinnerDefault.png') no-repeat scroll 0px 0px transparent; width: 20px; height: 20px;" class="timeEntry_control" title="Decrement"></span> -->
+                    </div>
+                </fieldset>
+            </fieldset>
+        </div>
+
+
+        <footer id="act-btn-group">
+            <input type="hidden" id="tipeconf" name="tipeconf" value="{tipeconf}"/>
+            <input class="btn btn-small btn-default" type="button" name="Button" value="{Medicine Tools}"  onclick="NewWindow('?mod=patient_obat&cmd=resep_baru&regpid={VREGPID2}&tambahan_kasir=yes&pid={VPID}&{SID}','select_formula',1024,900,'yes');"/>
+            <input class="btn btn-small btn-default" type="button" name="Button" value="{Medicine Tools} (Tidak Ditagihkan)" onclick="NewWindow('?mod=patient_obat&cmd=resep_baru_not_billed&regpid={VREGPID2}&tambahan_kasir=yes&pid={VPID}&{SID}','select_formula',1024,900,'yes');"/>  
+            <input {DISP_DOKTER} class="btn btn-small btn-default" type="button" name="Button" value="{{Resep Elektronik}}" onclick="popFullScreen2('index.php?mod=patient_outpatient_resep_noheader&cmd=resep_daily&regpid={VREGPID2}&pid={VPID}&id_resep=&type_data=2&from=radiologi');"/>  
+            <div class="left">
+            <input class="btn btn-small btn-default" type="button" value="Tambah Tindakan" {HIDEAFTERBILL} onclick="popupTambah()"/>
+            </div>
+        </footer>
+
+        <table width="100%" id="TblDetail" class="typ1 noborder noshadow">
+            <thead>
+                <tr>
+                <th width="10px">No</th>
+                <th width="10px">CITO</th>
+                <th width="10px">{{Kritis}}</th> <!-- tid=111530 -->
+                <th colspan="2">Tindakan</th>
+                <th width="22%">Tanggal Selesai</th>
+                <th width="">Hasil</th>
+                <th width="10%"></th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- BEGIN DYNAMIC BLOCK: row -->
+		{FORMAT_ECHO}
+                <tr id="id_row" class="{VCLAS}" >    
+                    <td align="center">{VNO}</td>
+                    <td valign="top" align="center"><input type="checkbox" name="cis_cito" id="cis_cito" value="{cito_val}" 
+                    onclick="upcito_param('{VROID}','{V_ROMID}','{VREGPID2}',this.checked);"
+                    {vchecked_cito} {HIDEAFTERBILL}  />    </td>
+										<!-- B: tid=111530 -->
+                    <td valign="top" align="center">
+											<input type="checkbox" name="cis_kritis[{VROID}]" id="cis_kritis_{VROID}" value="t" {vchecked_kritis}/>
+										</td>
+										<!-- E: tid=111530 -->
+                    <td colspan="2" align="left" width="15%">
+                    <input type="hidden" id="id_radio" name="id_radio[{VRSID}]" value="{VRSID}">
+                    <input type="hidden" id="nm_radio" name="nm_radio[{VRSID}]" value="{VNAMA_RADIO}">
+                    <input type="hidden" id="nj_radio" name="nj_radio[{VRSID}]" value="{VNJ_RADIO}">
+                    <strong>{VNAMA_RADIO}</strong>{VOR_CIT}&nbsp;
+                    <!-- sfii -->
+                    <!-- <br> 
+                    Harga : Rp. {VPRICE} -->
+                    <br>
+                    Tarif Kelas : {TCLAS}
+                    <br />
+                    <table id="tblPACS">
+                        <tr>
+                            <td class="label">STATUS DI PACS</td>
+                            <td><strong>{PACSSTATUS}</strong></td>
+                        </tr>
+                        <tr>
+                            <td>[{VROID}]</td>
+                            <td>
+                                <a href="" title="PACS : Refresh Status" onClick="window.location.reload(); return false;"><img src="images/refresh.png"></a>
+                                
+                                <a href="?mod=pacs_popup&cmd=popup_add_worklist_by_roid&roid={VROID}&{SID}" title="PACS : Add Worklist" onClick="if(confirm('Apakah anda yakin?')) { NewWindow(this.href,'pacs_change_status','500','300','yes'); } return false;"><img src="images/save.gif"></a>
+                                
+                                <a href="?mod=pacs_popup&cmd=change_status_popup&roid={VROID}&{SID}" title="PACS : Edit Status" onClick="NewWindow(this.href,'pacs_change_status','500','300','yes');return false;"><img src="images/edit.gif"></a> 
+                                
+                                <a href="{PACSSTUDYLINK}" title="PACS : View Image" target="_blank"><img src="images/mark5.gif"></a>
+                                
+                                <a href="?mod=pacs_popup&cmd=popup_remove_worklist_by_roid&roid={VROID}&{SID}" title="PACS : Remove Worklist" onClick="if(confirm('Apakah anda yakin hapus worklist PACS?')) { NewWindow(this.href,'pacs_change_status','500','300','yes'); } return false;"><img src="images/mark1.gif"></a>                    
+                            </td>
+                        </tr>
+                    </table> 
+                    <br />
+                    <input type="checkbox" name="read[{VROID}]" id="read{VRSID}" style="visibility: hidden;" value="t" class="small_checkbox" {vchecked_read} /> <i style="visibility: hidden;">Baca</i>    
+                    <span style="display:{VSC};">&nbsp;<input type="checkbox" name="second_lock[{VROID}]" id="second_lock{VRSID}" value="t" class="small_checkbox" {CHKSC} /> <i>Second Lock</i></span>
+                    
+                    <br />
+                    <br />
+                    
+                    </td>
+                    <td align="center"  width="15%">
+                    <div {HIDEDIS} >
+                    <input type="text" name="tgl1[]" id="tgl1_{VNO}" readonly value="{tgl1}" class="float" style="width:75px"/>
+                    <span class="float fas fa-calendar-alt append" style="color:black;display : {VDISPLAY}" onclick="return showCalendar('tgl1_{VNO}', 'dd-mm-y')"></span>
+                    <input class="btn btn-small btn-default" type="button" name="Button" value="Nilai Normal" id="nilai_normal" {VREADON} />
+                    <input class="btn btn-small btn-default" type="button" name="Button" value="{Upload Image}" id="upload_image" {VREADON} />
+                    <input type="hidden" name="nama_radio" id="nama_radio" value="{VNAMA_RADIO}" {VREADON} />
+                    <br /><br />Alat : 
+                    {CB_ALAT}
+                    <br /><br />Jumlah Film : 
+                    {CBJF}
+                    <input type="text" name="jml_film[]" id="jml_film{VROID}" size="5" maxlength="5" value="{VJML}" style="text-align:right; {VDISPJF}" />
+                    <br><br />Jumlah CD : 
+                    <input type="text" name="jml_cd[]" id="jml_cd{VROID}" size="5" maxlength="5" value="{VJML_CD}" style="text-align:right;" />
+
+                    <div align="left" style="display: none;">
+                    No Foto : 
+                    <input type="text" name="noscan[]" id="noscan[]" value="{VSCAN}" /></div>    
+                    </div>    </td>
+                    <td align="left">
+                        <textarea name="result_note[{VROID}]" id="textarea_{VROID}" {HIDEDIS} >{VRESULT}</textarea>
+                        
+						<h2>{{Informasi Pengurangan Item}}</h2>
+						<table width="100%">
+						<thead>
+						  <tr>
+						  	<th>&nbsp;</th>
+						  	<th>{{Nama Item}}</th>						  	
+						  	<th>Qty</th>
+						  	<th>{{Satuan}}</th>
+						  	<th>{{Status}}</th>
+						  </tr>
+						</thead>
+						<tbody>
+						{data_item}
+						</tbody>
+						</table>
+                        	
+                        
+                    </td>
+                    <td align="center" width="10%">
+                        <input name="roid[]" type="hidden" id="roid" value="{VROID}" />
+                        <input name="rsid[]" type="hidden" id="rsid" value="{VRSID}" />
+                        <input type="hidden" value="{LOCATION}" name="location_{V_ROMID}" id="location_{V_ROMID}" />
+
+                        <input class="btn btn-small btn-default" type="button"value="Delete" style="display:{AA}"onclick="if(confirm('Hapus tindakan ini ?')) return del_radiologi_otorisasi({VROID},{V_ROMID},{VREGPID2}, this);"/>
+                        <input class="btn btn-small btn-default" type="button" style="display:{BB}" value="Delete"  onclick="if(confirm('Hapus tindakan ini ?')) return del_radiologi({VROID},{V_ROMID},{VREGPID2}, this);"/>
+                    </td>
+                </tr>
+                <!-- END DYNAMIC BLOCK: row -->
+            </tbody>
+            <tfoot>
+                <!--<tr>
+                <th colspan="3" align="right">Total</th>
+                <th align="right">{VTOTAL}</th>
+                <th colspan="3"></th>
+                </tr>-->
+                <tr>
+									<td colspan="13" align="right">
+										<!-- <input type="radio" name="is_finished" value="t" {chk_t} onclick="NewWindow('?mod=popup_confirm_auth_rad&locid={VROMID}&{SID}','popup_auth_rad',350,200,'yes');return false;" /> -->
+										<input type="radio" name="is_finished" value="t" {chk_t} />
+										{Selesai}
+										<input type="radio" name="is_finished" value="f" {chk_f} />
+										{Belum Selesai}
+									</td>
+                </tr>
+            </tfoot>
+
+        </table>
+
+        <div style="border-top: 1px solid #ccc;">
+            <input type="hidden" name="romid" value="{V_ROMID}" id="romid" />
+            <input type="hidden" name="regpid" value="{VREGPID2}" id="regpid" />
+            <input type="hidden" name="ifirm" value="{VIFIRM}" id="ifirm" />
+            <input type="hidden" name="var_temp" value="1"  />
+        </div>
+        <footer>
+            <div class="left">
+                <input class="btn btn-small btn-default" type="button" name="btncancel" id="cancel" value="Batal"  onclick="history.go(-1);"/>
+            </div>
+            <input class="btn btn-small btn-primary" type="button" name="btnsubmit" value="Simpan" onclick="status();" {HIDEB4CONF} />
+        </footer>
+    </form>
+
+</div>
+<script type="text/javascript">
+<!-- BEGIN DYNAMIC BLOCK: rpetugas -->
+addItem('{nama}','{pid}');
+<!-- END DYNAMIC BLOCK: rpetugas -->
+
+$(document).ready(function() {
+    if('{disabled_radiographer}'=='disabled_radiographer') {
+      console.log(' grapher access denied');
+      //tinyMCE.activeEditor.getBody().setAttribute('contenteditable', false);
+    } 
+		
+		 $('#perujuk_id').css('pointer-events', 'none');
+
+    if('{disabled_dr_radiologi}'=='disabled_dr_radiologi') {
+      console.log('dr access denied');
+      $('input[type="checkbox"]').attr('disabled',true); // On Load, should it be read only?
+      $('select[name="mapid[]"]').attr('disabled',true);
+      $('select[name="jenis_film[]"]').attr('disabled',true);
+      $('input[name="jml_cd[]"]').attr('readonly',true);
+      $('.tblPACS').find('input').attr('disabled',true);
+      $('.tblPACS').find('a').css('display', 'none');
+    }
+
+		console.log('{_IS_ALLOW_EXPERTISE}', '{tinyMCEDisabled}');
+		if ('{_IS_ADMIN}' != 't') {
+			console.log('inside');
+			if ('{_IS_ALLOW_EXPERTISE}' == 'f') {
+				let tar = $('#TblDetail');
+				$('#act-btn-group, #tblDetail').find('input[type="button"]').remove();
+				tar.find('#tblPACS, .fa-calendar-alt').remove();
+				tar.find('select, [type="checkbox"], [type="radio"]').css('pointer-events', 'none'); // .attr('disabled', true);
+			} else {
+				let tar = $('#fill-petugas');
+				tar.find('select, #defaultEntry').css('pointer-events', 'none');//.attr('disabled', true);
+				tar.find('.timeEntry_control, .fa-plus-circle').remove();
+			}
+		}
+
+});
+</script>
+
+<!-- end radiologi_list_order_editv2.html -->

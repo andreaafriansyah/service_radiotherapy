@@ -1,0 +1,80 @@
+ <!-- start: slip_dokter_frc.html -->
+<style>
+  body { font-size: 1em; }
+  h1 { font-size: 1em!important; padding-bottom: 10px; }
+  table { margin:  0; padding:  0; }
+  .print { margin-top: 1.5cm; }
+  .print td { padding: 0!important; }
+  .print td div.dot { border-bottom:1px dotted #000; height:20px; }
+  .slipfoot { font-size: .7em; font-family:  Arial; padding: 10px 0; }
+  .slipfoot span { display: block; }
+  .sign { padding-top: 80px; font-family:  Arial; font-size: .8em; text-align: center; }
+</style>
+<div class="print_function" id="divButtons" style="{VIEW_ONLY}">       
+    <input name="Submit" type="submit" value="Print" onclick="window.print();window.close();">
+    <input type="button" value="Close" onClick="JavaScript:window.close();">
+</div>
+
+<div class="print">
+  <h1 style="text-align: center;">SURAT KETERANGAN</h1>
+  <table width="100%" style="font-family: Calibri!important;">
+    <tr>
+      <td colspan="2"> Yang bertanda tangan dibawah ini : {VDPJP}</td>
+    </tr>
+    <tr>
+      <td colspan="2"> Dokter pada RS Roemani Muhammadiyah Semarang, menyatakan sesunguhnya bahwa :</td>
+    <tr>
+      <td width="20%">{Nama Pasien}</td>
+      <td>: {VNM_PASIEN}</td>
+    </tr>    
+    <tr>
+      <td width="20%">{Tanggal Lahir}/{Umur}</td>
+      <td>: {VTGL_LAHIR} / {VUMUR}</td>
+    </tr>    
+    <tr>
+      <td width="20%">{Alamat}</td>
+      <td>: {VALAMAT}</td>
+    </tr>
+    <tr>
+      <td> Telah kami periksa kesehatan dengan hasil</td>
+    </tr>
+    <tr>
+      <td> Surat keterangan ini akan dipergunakan untuk</td>
+    </tr>
+    <tr>
+      <td> Keterangan :</td>
+    </tr>
+    </table>
+  <table>
+    <tr>
+      <td> Tinggi Badan</td>
+      <td> : ..................... Cm </td>
+      <td></td>
+      <td > Semarang, {VTgl} </td>
+    </tr>
+    <tr>
+      <td> Berat Badan</td>
+      <td> : ..................... Kg</td>
+      <td> &nbsp; &nbsp;</td>
+      <td> Dokter Yang Memeriksa </td>
+    </tr>
+    <tr>
+      <td> Tekanan Darah</td>
+      <td> : ........../.......... </td>
+    </tr>
+    <tr>
+      <td> VISUS</td>
+      <td> : ..................... </td>
+    </tr>
+    <tr>
+      <td> Buta Warna</td>
+      <td> : ..................... </td>
+      <td></td>
+      <td > {VDPJP} </td>
+    </tr>
+  </table>
+
+</div>
+
+
+<!-- end: slip_dokter_frc.html -->

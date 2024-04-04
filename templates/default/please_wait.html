@@ -1,0 +1,37 @@
+<!-- START please_wait.html -->
+<script language="javascript">
+var count = 0;
+var jml_rows = 0;
+var persen = 0;
+jml_rows = window.opener.jml_line;
+function go_plwait()
+{
+	obj1 = document.getElementById('plw');
+	obj2 = document.getElementById('msg');
+	updating(obj2,obj1); // disini terjadi sebuah looping
+}
+function updating(obj2,obj1)
+{
+	count++;
+	persen = ((window.opener.loaded_rows) * 100) / jml_rows;
+	obj1.innerHTML = "PLEASE WAIT " + Math.round(persen,2) + "%";
+	var dot = "";
+	for(i=0; i<=persen; i++)
+	{
+		dot += ".";
+	}
+	obj2.innerHTML = dot;
+	//obj2.innerHTML = obj2.innerHTML + ".";
+	if(count < 100)
+	{
+		setTimeout("updating(obj2,obj1);", 250); // 1000 = satu detik
+	}
+}
+function stop_plwait()
+{
+	window.close();
+}
+</script>
+<div style="width:500px; text-align:right"><input type="button" value=" X " onClick="window.close();"></div>
+<div id="plw" style="font-size:24px; color:#FF0000; text-shadow:#CCCCCC; font-weight:bold;">PLEASE WAIT 0%</div>
+<div id="msg" style="font-size:16px; color:#FF0000; text-shadow:#CCCCCC; width:500px; font-weight:bold; border-left:thick; border-left-color:#0000FF; border-right:thick; border-right-color:#0000FF";></div>

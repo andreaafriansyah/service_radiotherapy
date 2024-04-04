@@ -1,0 +1,88 @@
+<!-- START: retur_resep_ruangan_detail.html -->
+
+<style type="text/css">
+	table tr td {vertical-align: middle;}
+</style>
+
+<div id="functions">
+	<ul>
+		<li><a href="#" onClick="window.print();" >Print</a></li>
+		<li><a href="#" onClick="window.close();" >Close</a></li>
+	</ul>
+</div>
+
+<div id="previews">
+	<h3 class="ctr">{TITLE}</h3>
+
+	<table width="100%" class="pad">
+		<tr>
+		  	<td class="label" width="15%">{KODE_RET}</td>
+			<td width="30%">: {VKODE_RET}</td>
+		</tr>
+		<tr>
+			<td class="label">{REQ_RET}</td>
+		  	<td>: {VREQ_RET}</td>
+		</tr>
+		<tr>
+			<td class="label">{NO_RM}</td>
+		  	<td>: {VNO_RM}</td>
+		</tr>
+		<tr>
+			<td class="label">{NAMA}</td>
+		  	<td>: {VNAMA}</td>
+		</tr>
+		<tr>
+			<td class="label">{NO_REG}</td>
+		  	<td>: {VNO_REG}</td>
+		</tr>
+		<tr>
+			<td class="label">{REG_DATE}</td>
+		  	<td>: {VREG_DATE}</td>
+		</tr>
+		<tr>
+			<td class="label">{FIRM}</td>
+		  	<td>: {VFIRM}</td>
+		</tr>
+		<tr>
+			<td class="label">{GK}</td>
+		  	<td>: {VGK}</td>
+		</tr>
+		<tr>
+			<td class="label">{USER}</td>
+		  	<td>: {VUSER}</td>
+		</tr>
+	</table>
+
+	<table  width="100%" class="bdr1 pad">
+	  	<thead align="center">
+			<tr>
+				<th width="5%">No</th>
+				<th width="5%">{KODE_BRG}</th>
+				<th width="10%">{NAMA_BRG}</th>
+				<th width="5%">{QTY}</th>
+				<th width="5%">{SAT}</th>
+				<th width="5%">{AMOUNT}</th>
+			</tr>
+	  	</thead>
+	  	<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+	  		<tr align="center">
+				<td align="center">{VNO}</td>
+				<td align="center">{VKODE_BRG}</td>
+				<td>{VNAMA_BRG}</td>
+				<td align="center">{VQTY}</td>
+				<td align="center">{VSAT}</td>
+				<td align="right">{VAMOUNT}</td>
+	  		</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+		<tfoot>
+			<tr>
+				<td colspan="5" align="right" class="label"><strong>TOTAL</strong></td>
+				<td align="right" class="label"><strong>{VTOTAMOUNT}</strong></td>
+	  		</tr>
+		</tfoot>
+	</table>
+</div>
+
+<!-- END: retur_resep_ruangan_detail.html -->

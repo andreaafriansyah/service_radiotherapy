@@ -1,0 +1,47 @@
+<!-- start report_pregnan_excel-->
+<table width="100%"  align="center"  >
+    <tr> 
+      <td width="65%" align="center">{RS NAME}<br />
+        {RS ADDRESS}, {RS CITY}<br />
+        {RS PHONE}<br />
+        <br />
+        PREGNAN PATIENT   REPORT </td>
+    </tr>
+</table>
+<br>
+<table width="100%"  align="center"   >
+  <tr>
+    <td width="5%" align="center" >NO</td>
+    <td width="6%" align="center" >{MRN}</td>
+    <td width="10%" align="center" >{NAME}</td>
+    <td width="10%" align="center" >{ADM DATE}</td>
+	<td width="10%" align="center" >DOCTOR</td>
+    <td width="6%" align="center" >NO REGISTRASI</td>
+	<td width="15%" align="center" >ADDRESS</td>
+    <td width="10%" align="center" >PHONE NUMBER</td>
+    <td width="5%" align="center" >ICD</td>
+    <td width="5%" align="center" >DTD</td>
+	<td width="15%" align="center" >STATUS</td>
+    <td width="15%" align="center" >SOAP</td>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+    <td align="center">{NO}</td>
+    <td align="center">{MRNUMBER}</td>
+    <td>{NAME_REAL}</td>
+    <td align="center">{ADM DATE}</td>
+	<td align="center">{DOCTOR}</td>
+    <td>{NO REGISTRASI}</td>
+	<td align="left">{ADDRESS}</td>
+    <td align="center">{VPHONE}</td>
+    <td align="center">{ICD}</td>
+    <td align="center">{DTD}</td
+    ><td align="left">{STATUS}</td>
+	<td align="left">{SOAP}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+</table>
+<br><br>
+<input type="button" value = "{Tutup}" onClick="JavaScript:window.close();"  >
+&nbsp;{SAVE_TO_EXCEL}
+<!-- end report_pregnan_excel -->

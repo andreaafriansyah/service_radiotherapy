@@ -1,0 +1,38 @@
+<!-- START: testing_send_wa.html-->
+
+<div class="general-container">
+	<form name='frm' id='frm' method="POST" action='?mod=wablas&cmd=send_wa' enctype="multipart/form-data" class="forms" style="width: 500px;">
+		<header>{{Test Message WhatsApp}}</header>
+
+		<div class="padding-10 form-bg">
+            <fieldset>
+                <div>
+                    <label>{{No. WA}}</label>
+                    <input type='text' name='no_wa' id='no_wa' />
+                </div>
+            </fieldset>
+
+            <fieldset>
+                <div>
+                    <label>{{Message}}</label>
+                    <textarea rows='10' name='mess_wa' id='mess_wa'></textarea>
+                </div>
+            </fieldset>
+
+	    <fieldset>
+                <div>
+                    <label>{{Pilih Image}} <font color="red"><i><b>( * Max 2MB )</b></i></font></label>
+                    <span style="float: left; display: block;">
+                        <input type="file" name="fileimg" id="fileimg" accept='image/*' />
+                    </span>
+                </div>
+            </fieldset>
+        </div>
+
+		<footer>
+			<input class="btn btn-primary" type='submit' name='btn_submit' id='btn_submit' value='{{Send}}' />
+		</footer>
+	</form>
+</div>
+
+<!-- END: testing_send_wa.html-->

@@ -1,0 +1,55 @@
+<!-- start laporan_plafon_karyawan.html --> 
+
+<script type="text/javascript">
+function do_printxls(tipe)
+{
+   if(tipe==0)
+   {
+       var tgl1 = document.frm.tgl1.value;
+       var tgl2 = document.frm.tgl2.value;
+       var norm = document.frm.norm.value;
+       var noreg = document.frm.noreg.value;
+       var namap = document.frm.namap.value;
+       var namak = document.frm.namak.value;
+
+      NewWindow("?mod=kasir_controller_popup&cmd=laporan_plafon_karyawan&is_print=1&tgl1="+tgl1+"&tgl2="+tgl2+"&norm="+norm+"&noreg="+noreg+"&namap="+namap+"&namak="+namak,"","1800","1800","yes");
+   }
+}
+</script>
+
+<div id='previews'>
+    <h1> Laporan Penggunaan Plafon Karyawan</h1>
+    <table width='100%' class='bdr1 pad'>
+  	<thead>
+  	   <tr>
+      		<th width='1%'>No</th>
+      		<Th width='10%'>Tgl Penggunaan</th>
+      		<Th width='10%'>No. RM</th>
+      		<th width='10%'>No. Reg</th>
+      		<Th width='20%'>Nama Pasien</th>
+          <th width='5%'>Nik</th>
+      		<Th width='20%'>Nama Karyawan</th>
+      		<th width='10%'>Plafon</th>
+      		<th width='10%'>Penggunaan Plafon</th>
+      		<th width='10%'>Sisa Plafon</th>
+  	   </tr>	
+  	</thead>
+	  <tbody>
+	    <!-- BEGIN DYNAMIC BLOCK: row -->
+	    <tr>
+      		<Td>{VNO}</td>	  
+      		<td>{VTGL}</td>
+      		<td>{VRM}</td>
+      		<td>{VREG}</td>
+      		<td>{VNAMAP}</td>
+          <td>{VNIK}</td>
+      		<td>{VNAMAK}</td>
+      		<td align='right'>{VPLAFON}</td>
+      		<td align='right'>{VUSEPLAFON}</td>
+      		<td align='right'>{VSISA}</td>
+	    </tr>
+	   <!-- END DYNAMIC BLOCK: row -->
+	   </tbody>
+    </table>
+</div>
+<!-- end laporan_plafon_karyawan.html -->

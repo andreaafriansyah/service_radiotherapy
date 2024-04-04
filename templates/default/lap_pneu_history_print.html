@@ -1,0 +1,267 @@
+<!-- START: lap_pneu_history_print.html -->
+<script type="text/javascript" src="assets/scripts/jquery.js" language="javascript"></script>
+<script type="text/javascript">
+	$(document).ready(function(){
+	  meh_alus();
+	});
+
+	function meh_alus(){
+	  $("input[type='radio'],input[type='checkbox']").each(function(){MWJ_findObj($(this).attr("disabled","disabled"))});
+	  $('input[type=radio]').each(function () {
+	      var sThisVal = (this.checked ? $(this).replaceWith("<img src='images/ceklist.gif'></img>") : "");
+	  });
+	  $('input[type=radio]').each(function () {
+	      var sThisVal = (this.checked ? $(this).replaceWith("<img src='images/ceklist.gif'></img>") : "");
+	  });
+	}
+</script>
+
+<style type="text/css">
+	table tr th { vertical-align: middle; }
+	h2 span { text-transform: uppercase; font-weight: bold; }	
+</style>
+<div id="functions">
+    <ul>
+        <li><a href="#" onClick="window.print();">Print</a></li>
+        <li><a href="#" onClick="window.close();">Close</a></li>
+    </ul>
+</div>
+<div id="previews" class="print" >
+	<table width="100%" style="border: 1px solid;">
+		<tr>
+			<td align="center" style="vertical-align: middle;"><img src="{RSLOGO}" style="width: 70px;"></td>
+			<td align="center" style="vertical-align: middle; font-weight: bold">KOMITER PPI <br>BUNDLES UPAYA PENCEGAHAN PNEUMONIA <br>(VAP/HAP)</td>
+			<td align="center" style="vertical-align: middle;">
+				<table width="100%">
+				   <tr>
+			            <td class="label" style="font-weight: bold;" width="20%">Nama Pasien</td>
+			            <td width="30%">: {nama}</td>
+			        </tr>
+			        <tr>
+			            <td class="label" style="font-weight: bold;" width="20%">No RM</td>
+			            <td width="30%">: {norm}</td>
+			        </tr>
+			        <tr>
+			            <td class="label" style="font-weight: bold;" width="20%">Tgl Lahir</td>
+			            <td width="30%">: {tgl}</td>
+			        </tr>
+			        <tr>
+			            <td class="label" style="font-weight: bold;" width="20%">Ruang / No Registrasi</td>
+			            <td width="30%">: {ruang}</td>
+			        </tr>
+				</table>
+			</td>
+		</tr>
+	</table>
+	<br>
+		<table width="100%" style="border: 1px solid;font-size:7pt;">
+			<thead>
+				<tr>
+					<th style="border: 1px solid;" width="2%" rowspan="3">No</th>
+					<th style="border: 1px solid;" width="7%" rowspan="3">Tanggal Input</th>
+					<th style="border: 1px solid;" colspan="3" rowspan="2">1</th>
+					<th style="border: 1px solid;" colspan="3" rowspan="2">2</th>
+					<th style="border: 1px solid;" colspan="3" rowspan="2">3</th>
+					<th style="border: 1px solid;" colspan="18">4</th>
+					<th style="border: 1px solid;" colspan="6">5</th>
+					<th style="border: 1px solid;" colspan="3" rowspan="2">6</th>
+					<th style="border: 1px solid;" colspan="3" rowspan="2">7</th>
+					<th style="border: 1px solid;" colspan="3" rowspan="2">8</th>
+					<th style="border: 1px solid;" colspan="3" rowspan="2">9</th>
+					<th style="border: 1px solid;" colspan="3" rowspan="2">10</th>
+				</tr>
+				<tr>
+					<th style="border: 1px solid;" colspan="3">4.1</th>
+					<th style="border: 1px solid;" colspan="3">4.2</th>
+					<th style="border: 1px solid;" colspan="3">4.3</th>
+					<th style="border: 1px solid;" colspan="3">4.4</th>
+					<th style="border: 1px solid;" colspan="3">4.5</th>
+					<th style="border: 1px solid;" colspan="3">4.6</th>
+					<th style="border: 1px solid;" colspan="3">5.1</th>
+					<th style="border: 1px solid;" colspan="3">5.2</th>
+				</tr>
+				<tr>
+					<th style="border: 1px solid;">P</th>
+					<th style="border: 1px solid;">S</th>
+					<th style="border: 1px solid;">M</th>
+					<th style="border: 1px solid;">P</th>
+					<th style="border: 1px solid;">S</th>
+					<th style="border: 1px solid;">M</th>
+					<th style="border: 1px solid;">P</th>
+					<th style="border: 1px solid;">S</th>
+					<th style="border: 1px solid;">M</th>
+					<th style="border: 1px solid;">P</th>
+					<th style="border: 1px solid;">S</th>
+					<th style="border: 1px solid;">M</th>
+					<th style="border: 1px solid;">P</th>
+					<th style="border: 1px solid;">S</th>
+					<th style="border: 1px solid;">M</th>
+					<th style="border: 1px solid;">P</th>
+					<th style="border: 1px solid;">S</th>
+					<th style="border: 1px solid;">M</th>
+					<th style="border: 1px solid;">P</th>
+					<th style="border: 1px solid;">S</th>
+					<th style="border: 1px solid;">M</th>
+					<th style="border: 1px solid;">P</th>
+					<th style="border: 1px solid;">S</th>
+					<th style="border: 1px solid;">M</th>
+					<th style="border: 1px solid;">P</th>
+					<th style="border: 1px solid;">S</th>
+					<th style="border: 1px solid;">M</th>
+					<th style="border: 1px solid;">P</th>
+					<th style="border: 1px solid;">S</th>
+					<th style="border: 1px solid;">M</th>
+					<th style="border: 1px solid;">P</th>
+					<th style="border: 1px solid;">S</th>
+					<th style="border: 1px solid;">M</th>
+					<th style="border: 1px solid;">P</th>
+					<th style="border: 1px solid;">S</th>
+					<th style="border: 1px solid;">M</th>
+					<th style="border: 1px solid;">P</th>
+					<th style="border: 1px solid;">S</th>
+					<th style="border: 1px solid;">M</th>
+					<th style="border: 1px solid;">P</th>
+					<th style="border: 1px solid;">S</th>
+					<th style="border: 1px solid;">M</th>
+					<th style="border: 1px solid;">P</th>
+					<th style="border: 1px solid;">S</th>
+					<th style="border: 1px solid;">M</th>
+					<th style="border: 1px solid;">P</th>
+					<th style="border: 1px solid;">S</th>
+					<th style="border: 1px solid;">M</th>
+				</tr>
+			</thead>
+			<tbody>
+				<!-- BEGIN DYNAMIC BLOCK: row -->
+				<tr>
+					<td style="border: 1px solid;vertical-align:middle;">{no}</td>
+					<td style="border: 1px solid;vertical-align:middle;" align="center"><a onclick="window.opener.location.replace('?mod=mutu&cmd=lap_pneu_add_laporan&mpid={mpid}&regpid={regpid}&{MYSID}');window.close();">{tanggal}</a></td>
+					<td style="border: 1px solid;vertical-align:middle;" align="center"><input type="checkbox" name="bun1_1" value="t" {bun1_1}></td>
+					<td style="border: 1px solid;vertical-align:middle;" align="center"><input type="checkbox" name="bun1_2" value="t" {bun1_2}></td>
+					<td style="border: 1px solid;vertical-align:middle;" align="center"><input type="checkbox" name="bun1_3" value="t" {bun1_3}></td>
+					<td style="border: 1px solid;vertical-align:middle;" align="center"><input type="checkbox" name="bun2_1" value="t" {bun2_1}></td>
+					<td style="border: 1px solid;vertical-align:middle;" align="center"><input type="checkbox" name="bun2_2" value="t" {bun2_2}></td>
+					<td style="border: 1px solid;vertical-align:middle;" align="center"><input type="checkbox" name="bun2_3" value="t" {bun2_3}></td>
+					<td style="border: 1px solid;vertical-align:middle;" align="center"><input type="checkbox" name="bun3_1" value="t" {bun3_1}></td>
+					<td style="border: 1px solid;vertical-align:middle;" align="center"><input type="checkbox" name="bun3_2" value="t" {bun3_2}></td>
+					<td style="border: 1px solid;vertical-align:middle;" align="center"><input type="checkbox" name="bun3_3" value="t" {bun3_3}></td>
+					<td style="border: 1px solid;vertical-align:middle;" align="center"><input type="checkbox" name="bun4_1_1" value="t" {bun4_1_1}></td>
+					<td style="border: 1px solid;vertical-align:middle;" align="center"><input type="checkbox" name="bun4_1_2" value="t" {bun4_1_2}></td>
+					<td style="border: 1px solid;vertical-align:middle;" align="center"><input type="checkbox" name="bun4_1_3" value="t" {bun4_1_3}></td>
+					<td style="border: 1px solid;vertical-align:middle;" align="center"><input type="checkbox" name="bun4_2_1" value="t" {bun4_2_1}></td>
+					<td style="border: 1px solid;vertical-align:middle;" align="center"><input type="checkbox" name="bun4_2_2" value="t" {bun4_2_2}></td>
+					<td style="border: 1px solid;vertical-align:middle;" align="center"><input type="checkbox" name="bun4_2_3" value="t" {bun4_2_3}></td>
+					<td style="border: 1px solid;vertical-align:middle;" align="center"><input type="checkbox" name="bun4_3_1" value="t" {bun4_3_1}></td>
+					<td style="border: 1px solid;vertical-align:middle;" align="center"><input type="checkbox" name="bun4_3_2" value="t" {bun4_3_2}></td>
+					<td style="border: 1px solid;vertical-align:middle;" align="center"><input type="checkbox" name="bun4_3_3" value="t" {bun4_3_3}></td>
+					<td style="border: 1px solid;vertical-align:middle;" align="center"><input type="checkbox" name="bun4_4_1" value="t" {bun4_4_1}></td>
+					<td style="border: 1px solid;vertical-align:middle;" align="center"><input type="checkbox" name="bun4_4_2" value="t" {bun4_4_2}></td>
+					<td style="border: 1px solid;vertical-align:middle;" align="center"><input type="checkbox" name="bun4_4_3" value="t" {bun4_4_3}></td>
+					<td style="border: 1px solid;vertical-align:middle;" align="center"><input type="checkbox" name="bun4_5_1" value="t" {bun4_5_1}></td>
+					<td style="border: 1px solid;vertical-align:middle;" align="center"><input type="checkbox" name="bun4_5_2" value="t" {bun4_5_2}></td>
+					<td style="border: 1px solid;vertical-align:middle;" align="center"><input type="checkbox" name="bun4_5_3" value="t" {bun4_5_3}></td>
+					<td style="border: 1px solid;vertical-align:middle;" align="center"><input type="checkbox" name="bun4_6_1" value="t" {bun4_6_1}></td>
+					<td style="border: 1px solid;vertical-align:middle;" align="center"><input type="checkbox" name="bun4_6_2" value="t" {bun4_6_2}></td>
+					<td style="border: 1px solid;vertical-align:middle;" align="center"><input type="checkbox" name="bun4_6_3" value="t" {bun4_6_3}></td>
+					<td style="border: 1px solid;vertical-align:middle;" align="center"><input type="checkbox" name="bun5_1_1" value="t" {bun5_1_1}></td>
+					<td style="border: 1px solid;vertical-align:middle;" align="center"><input type="checkbox" name="bun5_1_2" value="t" {bun5_1_2}></td>
+					<td style="border: 1px solid;vertical-align:middle;" align="center"><input type="checkbox" name="bun5_1_3" value="t" {bun5_1_3}></td>
+					<td style="border: 1px solid;vertical-align:middle;" align="center"><input type="checkbox" name="bun5_2_1" value="t" {bun5_2_1}></td>
+					<td style="border: 1px solid;vertical-align:middle;" align="center"><input type="checkbox" name="bun5_2_2" value="t" {bun5_2_2}></td>
+					<td style="border: 1px solid;vertical-align:middle;" align="center"><input type="checkbox" name="bun5_2_3" value="t" {bun5_2_3}></td>
+					<td style="border: 1px solid;vertical-align:middle;" align="center"><input type="checkbox" name="bun6_1" value="t" {bun6_1}></td>
+					<td style="border: 1px solid;vertical-align:middle;" align="center"><input type="checkbox" name="bun6_2" value="t" {bun6_2}></td>
+					<td style="border: 1px solid;vertical-align:middle;" align="center"><input type="checkbox" name="bun6_3" value="t" {bun6_3}></td>
+					<td style="border: 1px solid;vertical-align:middle;" align="center"><input type="checkbox" name="bun7_1" value="t" {bun7_1}></td>
+					<td style="border: 1px solid;vertical-align:middle;" align="center"><input type="checkbox" name="bun7_2" value="t" {bun7_2}></td>
+					<td style="border: 1px solid;vertical-align:middle;" align="center"><input type="checkbox" name="bun7_3" value="t" {bun7_3}></td>
+					<td style="border: 1px solid;vertical-align:middle;" align="center"><input type="checkbox" name="bun8_1" value="t" {bun8_1}></td>
+					<td style="border: 1px solid;vertical-align:middle;" align="center"><input type="checkbox" name="bun8_2" value="t" {bun8_2}></td>
+					<td style="border: 1px solid;vertical-align:middle;" align="center"><input type="checkbox" name="bun8_3" value="t" {bun8_3}></td>
+					<td style="border: 1px solid;vertical-align:middle;" align="center"><input type="checkbox" name="bun9_1" value="t" {bun9_1}></td>
+					<td style="border: 1px solid;vertical-align:middle;" align="center"><input type="checkbox" name="bun9_2" value="t" {bun9_2}></td>
+					<td style="border: 1px solid;vertical-align:middle;" align="center"><input type="checkbox" name="bun9_3" value="t" {bun9_3}></td>
+					<td style="border: 1px solid;vertical-align:middle;" align="center"><img width="100px" height="50px" id="image_ttd_1" src="{bun11_1}" style="display:{DISTTD};"></img><br>{bun10_1}</td>
+					<td style="border: 1px solid;vertical-align:middle;" align="center"><img width="100px" height="50px" id="image_ttd_2" src="{bun11_2}" style="display:{DISTTD};"></img><br>{bun10_2}</td>
+					<td style="border: 1px solid;vertical-align:middle;" align="center"><img width="100px" height="50px" id="image_ttd_3" src="{bun11_3}" style="display:{DISTTD};"></img><br>{bun10_3}</td>
+				</tr>
+				<!-- END DYNAMIC BLOCK: row -->
+			</tbody>
+		</table>
+	<br><br>
+		<table width="100%">
+			<tr>
+				<td colspan="4" style="font-weight: bold">KETERANGAN</td>
+			</tr>
+			<tbody>
+				<tr>
+					<td class="label" width="5%">1</td>
+					<td width="45%">: Hand Hygiene dengan menggunakan 5 momen kebersihan tangan.</td>
+					<td class="label" width="5%">5.1</td>
+					<td width="45%">: *1) Melakukan pengkajian penggunaan obat sedasi dan dosis obat.</td>
+				</tr>
+				<tr>
+					<td class="label" width="5%">2</td>
+					<td width="45%">: Posisi kepala 30? - 45? bila tidak ada kontra indikasi</td>
+					<td class="label" width="5%">5.2</td>
+					<td width="45%">: *2) Bangunkan pasien setiap hari, nilai responnya untuk melihat apakah sudah  dapat dilakukan penyapihan modus <br> pemberian ventilasi</td>
+				</tr>
+				<tr>
+					<td class="label" width="5%">3</td>
+					<td width="45%">: Oral hygiene setiap 8 - 12 jam dengan menggunakan bahan dasar anti septik clorhexidine 0,2%</td>
+					<td class="label" width="5%">6</td>
+					<td width="45%">: Peptic ulcer disease Prophylaxis diberikan pada pasien-pasien dengan risiko tinggi</td>
+				</tr>
+				<tr>
+					<td class="label" width="5%">4</td>
+					<td width="45%">: Manajemen sekresi oropharingeal dan tracheal:</td>
+					<td class="label" width="5%">7</td>
+					<td width="45%">: Pemberian therapi Anti Biotik</td>
+				</tr>
+				<tr>
+					<td class="label" width="5%">4.1</td>
+					<td width="45%">: 1) Suctioning dengan memperhatikan teknik aseptik.</td>
+					<td class="label" width="5%">8</td>
+					<td width="45%">: *Berikan Deep Vein Trombosis (DVT) Prophylaxis</td>
+				</tr>
+				<tr>
+					<td class="label" width="5%">4.2</td>
+					<td width="45%">: 2) Petugas yang melakukan suctioning menggunakan alat pelindung diri (APD).</td>
+					<td class="label" width="5%">9</td>
+					<td width="45%">: Tanda muncul infeksi</td>
+				</tr>
+				<tr>
+					<td class="label" width="5%">4.3</td>
+					<td width="45%">: 3) Gunakan kateter suction sekali pakai</td>
+					<td class="label" width="5%">10</td>
+					<td width="45%">: Tanda Tangan dan Nama Jelas</td>
+				</tr>
+				<tr>
+					<td class="label" width="5%">4.4</td>
+					<td width="45%">: *4) Tidak sering membuka selang/tubing ventilator</td>
+					<td class="label" width="5%">P</td>
+					<td width="45%">: Pagi</td>
+				</tr>
+				<tr>
+					<td class="label" width="5%">4.5</td>
+					<td width="45%">: *5) Perhatikan kelembaban pada humidifire ventilator</td>
+					<td class="label" width="5%">S</td>
+					<td width="45%">: Siang</td>
+				</tr>
+				<tr>
+					<td class="label" width="5%">4.6</td>
+					<td width="45%">: *6) Tubing ventilator diganti bila kotor</td>
+					<td class="label" width="5%">M</td>
+					<td width="45%">: Malam</td>
+				</tr>
+				<tr>
+					<td class="label" width="5%">5</td>
+					<td width="45%">: Melakukan pengkajian setiap hari sedasi dan extubasi:</td>
+					<td class="label" width="5%"></td>
+					<td width="45%"> </td>
+				</tr>
+			</tbody>
+		</table>
+</div>
+
+<!-- END: lap_pneu_history_print.html -->

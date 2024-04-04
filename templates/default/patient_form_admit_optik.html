@@ -1,0 +1,398 @@
+<!-- START: patient_form_admit_optik.html -->
+
+<script language="javascript">
+    // validasi untuk inputan hanya berupa angka saja
+function set_pasien_tipe(tipe_val)
+{
+    //window.alert("{VURL_PASIEN_TIPE}&pasien_tipe=" + tipe_val);
+    var data = $("form").serialize();
+    document.location="{VURL_PASIEN_TIPE}&pasien_tipe=" + tipe_val + "&" +data;
+}
+    function checkInput (obj) {
+        var pola = "^[0-9]+$";
+        rx = new RegExp(pola);
+
+        if (!obj.value.match(rx)) {
+            if (obj.lastMatched)
+                obj.value = "";
+            else
+                obj.value = "";
+        } else
+            obj.lastMatched = obj.value;
+    }
+
+    function checkForm (frm) {
+    	var mobile_nr_bebas = document.getElementById('mobile_nr_bebas');
+    	var ph_code_bebas = document.getElementById('ph_code_bebas');
+    	var ph_nr_bebas = document.getElementById('ph_nr_bebas');
+
+        if(frm.pid.value == "0")
+            {
+            	if (mobile_nr_bebas.value == '' && ph_code_bebas.value == '' && ph_nr_bebas.value == '') {
+            		if (mobile_nr_bebas.value == '') {
+            			mobile_nr_bebas.focus();
+            			mobile_nr_bebas.style.backgroundColor = "wheat";
+            			alert('Please fill with data first');
+            			return false;
+            		} else
+            			mobile_nr_bebas.style.backgroundColor = "";
+
+            		if (ph_code_bebas.value == '') {
+            			ph_code_bebas.focus();
+            			ph_code_bebas.style.backgroundColor = "wheat";
+            			alert('Please fill with data first');
+            			return false;
+            		} else
+            			ph_code_bebas.style.backgroundColor = "";
+
+            		if (ph_nr_bebas.value == '') {
+            			ph_nr_bebas.focus();
+            			ph_nr_bebas.style.backgroundColor = "wheat";
+            			alert('Please fill with data first');
+            			return false;
+            		} else
+            			ph_nr_bebas.style.backgroundColor = "";
+            	} else {
+            		mobile_nr_bebas.style.backgroundColor = "";
+            		ph_code_bebas.style.backgroundColor = "";
+            		ph_nr_bebas.style.backgroundColor = "";
+            	}
+        }
+
+    	if (frm.pid.value == "0") {
+    		if (!checkBlank(frm.nama_bebas)) return false;
+    		//if (!checkBlank(frm.lahir_bebas_dd)) return false;
+    		//if (!checkBlank(frm.lahir_bebas_mm)) return false;
+    		//if (!checkBlank(frm.lahir_bebas_yy)) return false;
+		if (!checkBlank(frm.lahir_bebas)) return false;
+            if (!checkBlank(frm.alamat_bebas)) return false;
+    		if (!checkBlank(frm.doctor_id)) return false;
+
+            var date    = new Date();
+            var d       = date.getDate();
+            var day     = (d < 10)? '0' + d : d;
+            var m       = date.getMonth() + 1;
+            var month   = (m < 10) ? '0' + m : m;
+            var yy      = date.getYear();
+            var year    = (yy < 1000) ? yy + 1900 : yy;
+
+            var tanggal1 = new Date();
+            tanggal1.setDate(d);
+            tanggal1.setMonth(m);
+            tanggal1.setYear(yy);
+
+            //mendapatkan tanggal inputan
+            /*var d_cek = document.getElementById('lahir_bebas_dd');
+            var m_cek = document.getElementById('lahir_bebas_mm');
+            var y_cek = document.getElementById('lahir_bebas_yy');
+            var d_bebas = document.getElementById('lahir_bebas_dd').value;
+            var m_bebas = document.getElementById('lahir_bebas_mm').value;
+            var y_bebas = document.getElementById('lahir_bebas_yy').value;
+
+            var tanggal2 = new Date();
+            tanggal2.setDate(d_bebas);
+            tanggal2.setMonth(m_bebas);
+            tanggal2.setYear(y_bebas);
+
+            // pengecekan
+            if (d_bebas > 31) {
+                d_cek.focus();
+                d_cek.style.backgroundColor = "wheat";
+                alert ('Tanggal tidak valid !');
+                return false;
+            } else
+                d_cek.style.backgroundColor = "";
+
+            if (m_bebas > 12) {
+                m_cek.focus();
+                m_cek.style.backgroundColor = "wheat";
+                alert ('Bulan tidak valid !');
+                return false;
+            } else
+                m_cek.style.backgroundColor = "";
+
+            //new tambah pengecekan tanggal dan bulan 10-4-12
+            if (m_bebas == 2 && y_bebas % 4 != 0) {
+                if (d_bebas > 28) {
+                    d_cek.focus();
+                    d_cek.style.backgroundColor = "wheat";
+                    alert ('Tanggal tidak boleh lebih dari 28!');
+                    return false;
+                } else
+                    d_cek.style.backgroundColor = "";
+            }
+
+            if (m_bebas == 2 && d_bebas > 29) {
+                d_cek.focus();
+                d_cek.style.backgroundColor = "wheat";
+                alert ('Tanggal tidak boleh lebih dari 29!');
+                return false;
+            } else
+                d_cek.style.backgroundColor = "";
+
+            if ((m_bebas == 4 || m_bebas == 6 || m_bebas == 9 || m_bebas == 11) && d_bebas > 30) {
+                d_cek.focus();
+                d_cek.style.backgroundColor = "wheat";
+                alert ('Tanggal tidak boleh lebih dari 30!');
+                return false;
+            } else
+                d_cek.style.backgroundColor = "";
+
+            if ((m_bebas == 1 || m_bebas == 3 || m_bebas == 5 || m_bebas == 7 || m_bebas == 8 || m_bebas == 10 || m_bebas == 12) && d_bebas > 31) {
+                d_cek.focus();
+                d_cek.style.backgroundColor = "wheat";
+                alert ('Tanggal tidak boleh lebih dari 31!');
+                return false;
+            } else
+                d_cek.style.backgroundColor = "";
+
+            //end new
+            if (tanggal2.getTime() > tanggal1.getTime()) {
+                if (y_bebas > year) { //jika tahun lebih besar maka alert
+                    y_cek.focus();
+                    y_cek.style.backgroundColor = "wheat";
+                    alert ('Tahun tidak boleh lebih besar dari tahun sekarang ('+year+')');
+                    return false;
+                } else //jika tahun lebih kecil atau sama maka cek bulan
+                    y_cek.style.backgroundColor = "";
+
+                //jika tahun lebih kecil atau sama maka cek bulan
+                if (y_bebas == year && m_bebas > m) {
+                    m_cek.focus();
+                    m_cek.style.backgroundColor = "wheat";
+                    alert ('Bulan tidak boleh lebih besar dari bulan sekarang ('+month+'/'+year+')');
+                    return false;
+                } else
+                    m_cek.style.backgroundColor = "";
+
+                //jika tahun sama dengan tahun sekarang dan bulan sama dengan bulan sekarang maka cek tanggal
+                if (y_bebas == year && m_bebas == m && d_bebas > d) {
+                    d_cek.focus();
+                    d_cek.style.backgroundColor = "wheat";
+                    alert ('Tanggal tidak boleh lebih besar dari tanggal sekarang ('+day+'/'+month+'/'+year+')');
+                    return false;
+                } else
+                    d_cek.style.backgroundColor = "";
+            }*/
+            //end tambahan icep
+    	}
+
+        if(frm.pid.value == "0")
+            {
+        	if (($('input[name=sex_bebas]:checked').val() != 'm') && ($('input[name=sex_bebas]:checked').val() != 'f')) {
+        		alert('Silahkan pilih jenis kelamin');
+        		return false;
+        	}
+                
+            }
+    }
+
+    function cek_angka (e, id) {
+        var ank = e.charCode ? e.charCode : e.keyCode;
+
+        if (ank!= 8) {
+            if ((ank < 48 || ank > 57) && (ank != 46) && (ank != 44)) {
+                (id == 'jumlah') ? $("#errmsg").html("Harus berupa angka positif").show().fadeOut("slow") : $("#errmsg2").html("Harus berupa angka positif").show().fadeOut("slow");
+                return false;
+            }
+        }
+    }
+
+    function addItem (tdkname, ptiid, jumlah) {
+    	var tblList     = document.getElementById("tblTindakan");
+        var tblBody     = tblList.tBodies[0];
+    	var lastRow     = tblBody.rows.length;
+    	var row         = tblBody.insertRow(lastRow);
+
+    	var newCell0       = row.insertCell(0);
+        newCell0.align     = "center";
+    	newCell0.innerHTML = lastRow + 1;
+
+    	var newCell1       = row.insertCell(1);
+    	newCell1.innerHTML = tdkname+"<input type='hidden' name='ptiid[]' id='ptiid[]' value='"+ptiid+"' />";
+
+    	var newCell2       = row.insertCell(2);
+    	newCell2.align     = "center";
+    	newCell2.innerHTML = "<input type='text' id='jumlah["+lastRow+"]' class='jumlahnya' name='jumlah[]' onkeypress=\"return cek_angka(event);\" onblur=\"updateTotal(this);\" size='5' style='text-align:right' value='"+jumlah+"' {DISABLE} />";
+
+        var newCell3       = row.insertCell(3);
+    	newCell3.align     = "center";
+    	newCell3.innerHTML = "<img src='images/mark1.gif'  style='cursor:pointer;border:none;' onclick='removeItem(" + lastRow + ",this);' title='Remove item' />";
+    }
+
+    function updateIndex() {
+        var tblList = document.getElementById("tblTindakan");
+        var tblBody = tblList.tBodies[0];
+
+        for (var i = 0; i < tblBody.rows.length; i++) {
+    		tblBody.rows[i].cells[0].innerHTML = i + 1;
+    		tblBody.rows[i].cells[3].innerHTML = "<img src='images/mark1.gif' style='cursor:pointer;border:none;' onclick='removeItem("+i+",this);' title='Remove item' />";
+        }
+    }
+
+    function removeItem (id, objek) {
+    	var tblList = document.getElementById("tblTindakan");
+    	var tblBody = tblList.tBodies[0];
+
+    	tblBody.deleteRow(id);
+    	updateIndex();
+    }
+
+    function prosesTambah () {
+    	NewWindow('?mod=patient_optik_nh&cmd=popup_tambah_optik', 'select_optik', 600, 500, 'yes');
+    }
+</script>
+
+<div style="float: left; width: 75%;">
+    <form name="frm" id="frm" method="POST" action="?mod=patient_admit_optik&cmd=do_admit&{SID}" onSubmit="return checkForm(this)">
+    	<div class="tableInfo" style="margin:0;">{REGISTRASI_OPTIK}</div>
+
+        <input type="hidden" name="pid" value="{PID}" />
+        <input type="hidden" name="regpid" value="{REGPID}" />
+        <input type="hidden" name="completed" value="0" />
+        <input type="hidden" name="is_perj" value="{IS_PERJ}" />
+
+        <div align="center" class="redtext">{ERR_MSG}</div>
+        <table width="100%">
+            <tr>
+                <td class="label" width="18%">{NOREG}</td>
+            	<td colspan="3"><span class="redtext">{NOTYET}</span></td>
+            </tr>
+        	<tr>
+                <td class="label">{TGLREG}</td>
+                <td colspan="3">{VTGLREG}</td>
+            </tr>
+ <tr style="display : {VDISP}" >
+            <td class="label">{PATIENT_TYPE}</td>
+            <td valign="middle" colspan="3"><input type="radio" name="pasien_tipe" id="pasien_tipe" value="umum" onClick="set_pasien_tipe(this.value)" {VCHECK_PT_UMUM}>
+              {Umum} 
+            
+                      <input type="radio" name="pasien_tipe" id="pasien_tipe" value="perusahaan" onClick="set_pasien_tipe(this.value);" {VCHECK_PT_PERUSAHAAN} />
+            {Perusahaan}
+              <!-- <input type="radio" name="pasien_tipe" id="pasien_tipe" value="karyawan" onClick="set_pasien_tipe(this.value);" {VCHECK_PT_KARYAWAN}>
+              {Karyawan}    -->     </td>
+      </tr>
+          <tr style="display : {VDISP}"> 
+            <td class="label">{PENJAMIN}</td>
+            <td colspan="3"><div class="ui-widget">{VPENJAMIN}</div></td>
+          </tr>
+            <tr valign="top"><td height="16" colspan="4" class="white">&nbsp;</td></tr>
+            <tr valign="top">
+                <td height="16" class="label">{NORM}</td>
+                <td class="white">{NOREKMED}</td>
+                <td class="label"><b>{BIRTH}</b></td>
+                <td class="white">{VBIRTH}</td>
+            </tr>
+            <tr valign="top">
+                <td height="16" class="label"><b>{NAMA_PASIEN}</b></td>
+                <td class="white">{VNAMA_PASIEN}</td>
+                <td height="17" class="label"><b>{JK}</b></td>
+                <td class="white">{VJK}</td>
+            </tr>
+            <tr valign="top">
+                <td height="17" class="label"><b>{ALAMAT_RUMAH}</b></td>
+                <td colspan="3" class="white">{VALAMAT_RUMAH}</td>
+            </tr>
+            <tr valign="top" style="display : {VDISPH_NR}">
+                <td class="label"><b>{MOBILE_NR}</b></td>
+                <td><input type="text" name="mobile_nr_bebas" id="mobile_nr_bebas" value="{VMOBILE_NR}" maxlength="16" />
+                <td class="label">{PH_NR}</td>
+                <td>
+                    <input type="text" name="ph_code_bebas" id="ph_code_bebas" value="{VPH_CODE}" size="6" maxlength="4" />
+                    <input type="text" name="ph_nr_bebas" id="ph_nr_bebas" value="{VPH_NR}" maxlength="10" />
+                </td>
+            </tr>
+            <tr><td class="label">{NAMA KONTAK}</td>
+            	<td colspan="3">{VNAMA_KONTAK}</td>
+            </tr>
+            <tr><td class="label"><b>{DR}</b></td>
+            	<td colspan="3">{VDR}</td>
+            </tr>
+            <tr valign="top"><td height="16" colspan="4" class="white">&nbsp;</td></tr>
+           	<tr>
+                <td class="label" height="1px"><b>Cari Tindakan</b></td>
+                <td>
+                    <input type="text" id="cari_tindakan" name="cari_tindakan" size="53" />&nbsp;
+                    <img src="images/search.gif" onclick="prosesTambah();" style="border:none; cursor:pointer" />
+                </td>
+            </tr>
+    	</table>
+
+        <table width="100%" id="tblTindakan">
+            <thead>
+                <tr>
+                    <th width="5%">No</th>
+                    <th>Tindakan</th>
+                    <th width="5%">Jumlah</th>
+                    <th width="10%">Fungsi</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+
+        <input type="submit" name="save" value="{SAVE}" />&nbsp;
+        <input type="button" name="batal" value="{BATAL}" onClick="history.go(-1)" />
+    </form>
+</div>
+
+<div style="float: right; width: 25%;">
+    
+    {ADMIT}
+</div>
+
+<script type="text/javascript">
+    $(document).ready(function() {
+        $("#cari_tindakan").autocomplete("?mod=patient_optik_nh&cmd=searchTindakan", {
+            minChars: 2,
+        	width: 350,
+        	mustMatch: true
+        });
+    });
+
+    $("#cari_tindakan").result(function(event, data, formatted) {
+    	if (data) {
+    		var tdkname = data[0];
+    		var ptiid   = data[1];
+    		var jumlah  = 1;
+    		var ele_cari = $('#cari_tindakan');
+    		var ptiidList = document.getElementsByName('ptiid[]');
+
+    		for (var i = 0; i < ptiidList.length; i++) {
+    			if ((ptiid == ptiidList[i].value)) {
+    				//alert(tdkname+' telah berada dilist !');
+    				ele_cari.val('');
+    				ele_cari.focus('');
+    				return false;
+    			}
+    		}
+
+    		updateBeforeAdd();
+    		addItem(tdkname, ptiid, jumlah);
+    		updateAfterAdd();
+    	}
+    });
+
+    function tambahItemnya (tdkname, ptiid, jumlah) {
+    	var ptiidList = document.getElementsByName('ptiid[]');
+
+    	for(var i = 0; i < ptiidList.length; i++) {
+    		if ((ptiid == ptiidList[i].value))
+    			return false;
+    	}
+
+    	addItem(tdkname, ptiid, jumlah);
+    }
+
+    function updateBeforeAdd () {
+    	$('#cari_tindakan').val('please wait...');
+    	$('#cari_tindakan').attr('readonly', true);
+    }
+
+    function updateAfterAdd() {
+    	$('#cari_tindakan').attr('readonly', false);
+        $('#cari_tindakan').val('');
+    	$('#cari_tindakan').focus('');
+    }
+</script>
+
+<!-- END: patient_form_admit_optik.html -->

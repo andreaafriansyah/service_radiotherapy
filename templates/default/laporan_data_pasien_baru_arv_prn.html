@@ -1,0 +1,85 @@
+<!-- START: laporan_data_pasien_baru_arv_prn.html -->
+
+<style type="text/css">
+    table tr th { vertical-align: middle; text-transform: uppercase; }
+</style>
+
+<style type="text/css" media="print">
+    @page {
+        margin-top: -1.5cm;
+        padding: 0;
+    }
+</style>
+
+<!-- BEGIN DYNAMIC BLOCK: XLSHIDE -->
+<div id="functions">
+    <ul>
+        <li><a href="#" onClick="window.print();">Print This Page</a></li>
+        <li><a href="#" onClick="window.close();">Close</a></li>
+    </ul>
+</div>
+<!-- END DYNAMIC BLOCK: XLSHIDE -->
+
+<div id="previews">
+    <div id="lhd" style="margin-top: -5px;">
+        <div class="lgo" style="margin-bottom: 25px;"><img src="{RSLOGO}" style="height: 95px;"></div>
+        <div class="ttl" style="margin-left: 10px ; margin-top: 10px">
+            <span class="nme">{RSNAME}</span>
+            <span>{RSADDR}</span>
+            <span>Phone : {RSPHONE}, Fax : {RSFAX}</span>
+            <span>{RSCITY} - {RSPROV}</span>
+        </div>
+    </div>
+
+    <h2 class="bdr">
+        {TITLE}
+        <span>{PERIODE} : {VTHN}</span>
+        <span>{DEPT} : {VDEPT}</span>
+    </h2>
+
+    <table width="100%" class="bdr1 pad">
+        <thead>
+            <tr>
+                <th width="5%">{BLN}</th>
+                <th width="5%">{M}</th>
+                <th width="5%">{F}</th>
+                <th width="5%">{JML}</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr>
+                <td>{VBLN}</td>
+                <td align="center">{VM}</td>
+                <td align="center">{VF}</td>
+                <td align="center">{VJML}</td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+        <tfoot>
+            <tr>
+                <td align="right"><b>{TOTAL}</b></td>
+                <td align="center"><b>{VTOT_M}</b></td>
+                <td align="center"><b>{VTOT_F}</b></td>
+                <td align="center"><b>{VTOT_JML}</b></td>
+            </tr>
+        </tfoot>
+    </table>
+
+    <div id="ftr" class="tp4">
+        <div class="wpr rt">
+            <div class="npm">
+                <p align="center">
+                    Kepala Bagian Klinik Kespro<br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    ( Br. Agustinus Adil, OFM )
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- END: laporan_data_pasien_baru_arv_prn.html -->

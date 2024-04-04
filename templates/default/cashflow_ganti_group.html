@@ -1,0 +1,53 @@
+<!-- start cashflow_ganti_group.html -->
+<script language="javascript">
+function countit(){
+        document.forms["changes_notes"].submit();  
+		}
+</script>
+
+<h1>CHANGES CASHFLOW GROUP</h1>
+<form name="changes_notes" method=post action="?mod=accounting_noheader&cmd=change_cashflow">
+<input type="hidden" name="mod" value="accounting_noheader">
+<input type="hidden" name="cmd" value="change_cashflow">
+<input type="hidden" name="gltdid" value='{VGLTDID}'>
+<input type="hidden" name="baris" value='{VBARIS}'>
+<input type="hidden" name="act_ganti" value="y">
+	<table width="100%" >
+		<tr>
+		  <td align="left">COA</td>
+		  <td align="left">:          
+		  <td align="left"> {VCOA}        
+		  <td>        	  </tr>
+		  
+		<tr>
+		  <td align="left">Debet</td>
+		  <td width="1%" align="left">:          
+		  <td width="75%" align="left">{VDEB}     
+		  <td width="4%">        	  </tr>
+	
+	 	<tr>
+		  <td align="left">Credit</td>
+		  <td width="1%" align="left">:          
+		  <td width="75%" align="left">{VCRE}    
+		  <td width="4%">        	  </tr>
+		  
+		 	<tr>
+		  <td align="left">Cost Center</td>
+		  <td width="1%" align="left">:          
+		  <td width="75%" align="left">{VCC}    
+		  <td width="4%">        	  </tr>  
+		  
+		  <tr>
+		  <td align="left">Cashflow Group</td>
+		  <td width="1%" align="left">:          
+		  <td width="75%" align="left">{VCFG}    
+		  <td width="4%">        	  </tr>  
+		  		  
+  </table>
+
+<div style="display:{DISPLAY}; border: 1px dashed #fff; padding: 5px; margin: 5px; text-align: left; background: #FAF5FA;">
+<input type="submit" name="save"  value="Change Cashflow Group" onclick="countit(this);">
+</div>
+
+</form>
+<!-- END cashflow_ganti_group.html -->

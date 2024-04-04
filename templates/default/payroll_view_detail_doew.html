@@ -1,0 +1,53 @@
+<!-- start view_detail_doew.html -->
+<script language="JavaScript"> 
+function printPage() { 
+if(document.all) { 
+document.all.divButtons.style.visibility = 'hidden'; 
+window.print(); 
+document.all.divButtons.style.visibility = 'visible'; 
+} else { 
+document.getElementById('divButtons').style.visibility = 'hidden'; 
+window.print(); 
+document.getElementById('divButtons').style.visibility = 'visible'; 
+} 
+} 
+</script> 
+
+<div class="print">
+<h1 align="center">Day Of Effective Work</h1>
+<table width="100%" class="cleared">
+  <tr>    
+    <td colspan="5" width="10%">Name</td>
+    <td colspan="3">: {VNAMA}</td>
+  </tr>
+  <tr> 
+    <td colspan="5" width="10%">Periode</td>
+    <td width="60%">: {VPERIODE} {VTAHUN}</td>
+    <td width="10%">Status</td>
+    <td width="20%">: {VSTATUS}</td>
+  </tr>
+</table>
+<table width="100%">
+    <tr> 
+        <th width="33%">{TANGGAL}</th>
+        <th width="33%">{LOKASI}</th>
+        <th colspan="2">{PRESENT}</th>
+    </tr>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr> 
+        <td>{VTANGGAL}</td>
+        <td>{VLOKASI}</td>
+        <td colspan="2">{VPRESENT}</td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+    <tr> 
+        <td colspan="4">{MESSAGE}</td>
+    </tr>
+</table>
+</div>
+<div style="text-align: center;" id="divButtons">
+  <input type="button" value = "Print" onclick="printPage()">
+	<input type="button" value = "Close" onclick="JavaScript:window.close();">
+</div>
+
+<!-- end view_detail_doew.html -->

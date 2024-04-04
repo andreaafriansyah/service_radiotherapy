@@ -1,0 +1,119 @@
+<!-- start manual_journal_entry -->
+<script language="javascript1.2">
+	
+function checkInput(frm)
+{
+	if ((frm.AmountDebit.value == '') && (frm.AmountCredit.value == ''))
+	{
+		alert('Please fill amount textbox.');
+		return false;
+	}
+	if (
+	(frm.AmountDebit.value != '') && (frm.AmountCredit.value != '') &&
+	(frm.AmountDebit.value != '0.00') && (frm.AmountCredit.value != '0.00')
+	)
+	{
+		alert('Please fill only one of amount textbox');
+		return false;
+	}
+	if ((!checkInputFloat(frm.AmountDebit)) || 
+	(!checkInputFloat(frm.AmountCredit))) return false;
+
+	return true;
+}
+
+function checkBalance(frm)
+{
+	var chek='{ISBAL}';
+	var tot='{VTOT}';
+	if (tot == '')
+	{
+		alert('Error User Input: Not enough data');return false;
+	}
+	if (chek != 't')
+	{
+		alert('Error User Input: Unbalanced transaction.');return false;
+	}
+	return true;
+}
+
+function editLineItem(frm,num)
+{
+	frm.AmountDebit.value=frm.edit_AmountDebit{NUM}.value; frm.AmountCredit.value=frm.edit_AmountCredit{NUM}.value; frm.ButtonAddItem.value=' Update '; return false;
+}
+
+</script>
+
+
+
+{MTITLE}
+
+<FORM NAME="frm" ID="frm" METHOD="POST" action="?mod=accounting&cmd={VCMD}&{SID}" enctype="multipart/form-data">
+	<input type='hidden' name='gltid' value='{VGLTID}'>	
+<table   cellspacing="0">
+ <tr>
+  <td colspan="2" rowspan="2">
+		<table   cellspacing="0">
+    	<tr>
+    		<td>
+    			<table width="100%"   cellspacing="0">
+    				<tr>
+							<td>
+							<TABLE cellpadding="10" cellspacing="3" width="90%" ></TABLE>
+	<TR>
+		<TD>
+<SCRIPT LANGUAGE="JavaScript" SRC="images/calendar.js"></SCRIPT>
+<CENTER>
+	<TABLE CELLPADDING=3 BORDER=1 bordercolor='#8CACBB' style='border-collapse: collapse' COLSPAN=7>
+	<TR>
+		<TD COLSPAN=3 align=left>Date: <input type=text class=textbox name=tgl size=11 maxlength=10 value="{TGLTRANS}"> <A HREF="javascript:doNothing()" onClick="setDateField(document.frm.tgl);top.newWin = window.open('templates/default/calendar.html','cal','dependent=yes,width=210,height=230,screenX=200,screenY=300,titlebar=yes')"><IMG SRC="images/calendar.gif" BORDER=0></A><font size=1>YYYY-MM-DD</font></TD>
+		<TD COLSPAN=4 align=right>{Jurnal_Pembalik}? : 
+		  <input type=checkbox name=reverse  style="textbox" value='t' {VREV}></TD>
+	</TR>
+		<TR>
+			<TD class='td_header'>Account Code</TD>
+			<TD class='td_header'>Account Description</TD>
+		<TD class='td_header'>Debit</TD>
+		<TD class='td_header'>Credit</TD>
+		<TD colspan=3 class='td_header'>Memo</TD>
+	</TR>
+	<!-- BEGIN DYNAMIC BLOCK: row -->	
+	<TR>
+		<TD colspan=2 align=left>{VCOA}<input type="hidden" name="edit_coaid{NUM}" value="{VCOAID}"></TD>
+		<TD align=right>{VDR}<input type=hidden name='edit_AmountDebit{NUM}' value='{VDR}'></TD>
+		<TD align=right>{VCR}<input type=hidden name='edit_AmountCredit{NUM}' value='{VCR}'></TD>
+		<TD colspan=2>{VNOTE}<input type=hidden name='edit_LineMemo{NUM}' value="{VNOTE}"></TD>
+		<TD>
+			<a href="#" onClick="frm.AmountDebit.value=frm.edit_AmountDebit{NUM}.value; frm.AmountCredit.value=frm.edit_AmountCredit{NUM}.value; frm.ButtonUpdateItem.style.display=''; selectCombo(frm.coaid,'{VCOAID}'); frm.AddItem.value={NUM};return false;">[edit]</a> &nbsp;&nbsp; 
+			<a href="?mod=accounting&cmd={VCMD}&lcmd=del&num={NUM}&gltid={VGLTID}&{SID}">[del]</a></TD>
+	</TR>
+	<!-- END DYNAMIC BLOCK: row -->	
+	<TR>
+		<TD colspan=7 align=center>&nbsp;{UNBAL}</TD>
+	</TR>
+	<TR>
+		<TD colspan=2>{SCOALIST}</TD>
+		<TD><INPUT TYPE=text NAME=AmountDebit SIZE=15 MAXLENGTH=15 Value=''></TD>
+		<TD><INPUT TYPE=text NAME=AmountCredit SIZE=15 MAXLENGTH=15 Value=''></TD>
+		<TD><INPUT TYPE=text NAME=LineMemo SIZE=13 MAXLENGTH=50 Value=''></TD>
+		<TD colspan=2>
+			<input type=hidden name=AddItem>
+			<INPUT TYPE="button"  Name="ButtonUpdateItem" VALUE=" Update " onClick="if (checkInput(frm)) { frm.submit();}" style="display: none;">
+			<INPUT TYPE=button class='buttons' Name=ButtonAddItem VALUE='Add Item' onClick="if (checkInput(frm)) { frm.AddItem.value='add';frm.submit();}">
+		</TD>
+	</TR>
+</TABLE>
+<BR>
+<TABLE>
+	<TR><TD >Memo</TD><TD><TEXTAREA NAME=Memo COLS=50 ROWS=3>{VMEMO}</TEXTAREA>
+			<br><br>	
+			<input type="hidden" name="realsubmit">
+			<input type=button class=buttons name=dosubmit value="SAVE TRANSACTION" onClick="if (checkBalance(frm) && confirm('Save Transaction ?')) {frm.realsubmit.value='yes';frm.submit();}" {DISABLED}>
+	</TD></TR>
+</TABLE>
+</TD>
+</TR>
+</TABLE>
+</FORM>
+
+<!-- end manual_journal_entry -->

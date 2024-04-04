@@ -1,0 +1,220 @@
+<!-- start patient_get_home.html -->
+<SCRIPT language='JavaScript'>
+<!-- Begin
+var maxenter=20;
+var maxlimit=1500;
+function textCounter(field, countfield, enterfield)
+{
+  if (!field) return;
+
+	var jmlenter=0;
+	str = field.value;	
+	for (i=0;i<field.value.length;i++)
+	{
+		k = str.substr(i,1);
+		key = k.charCodeAt(0);
+	  if (key==13)
+	  {
+		jmlenter++;
+	  }
+	}	
+	if (field.value.length > maxlimit)
+		field.value = field.value.substring(0, maxlimit);
+	else
+		countfield.value = maxlimit - field.value.length;
+	if (maxenter-jmlenter<0)
+	{
+		field.value = field.value.substring(0,field.value.length-2);
+		jmlenter--;
+	}
+	enterfield.value = maxenter - jmlenter;
+	return true;
+}
+function textCounter2()
+{
+  textCounter(document.all('t0',0), document.all('lc0',0), document.all('e0',0));
+//	textCounter(document.all('t1',0), document.all('lc1',0), document.all('e1',0));
+//	textCounter(document.all('t2',0), document.all('lc2',0), document.all('e2',0));
+	textCounter(document.all('t3',0), document.all('lc3',0), document.all('e3',0));
+//	textCounter(document.all('t4',0), document.all('lc4',0), document.all('e4',0));
+//	textCounter(document.all('t5',0), document.all('lc5',0), document.all('e5',0));
+//	textCounter(document.all('t6',0), document.all('lc6',0), document.all('e6',0));
+//	textCounter(document.all('t7',0), document.all('lc7',0), document.all('e7',0));
+
+  return true;
+}
+function go_print()
+{
+	tombol = document.getElementById('vprint');
+	tgl1 = document.getElementById('vt1');
+	tgl2 = document.getElementById('vt2');
+// visibility
+	tombol.style.visibility = "hidden";
+	tgl1.style.visibility = "hidden";
+	tgl2.style.visibility = "";
+	/* ------------------ */
+	window.print();
+	/* ------------------ */
+	// visibility
+	tombol.style.visibility = "";
+	tgl1.style.visibility = "";
+	tgl2.style.visibility = "hidden";
+}
+// End -->
+</SCRIPT>
+
+<link href="images/print.css" rel="stylesheet" type="text/css">
+
+<body onLoad="textCounter2();">
+<form action="?mod=patient_get_home&cmd=act" method="post" name="tampil" enctype="multipart/form-data" style="width: 680px; margin: 0 auto;">
+  <table width="100%" cellspacing="0">
+  <tr>
+
+     <td ><div align="center"><img src="images/{IMG_BANNER}" width="70" height="70"></div></td>
+    <td width="579" valign="middle" colspan="3"><div align="right"><font size="3">{RS NAME}</font><br>
+          <font size="2">{RS ADDRESS}, {RS CITY}<br>
+          Telp : {RS PHONE}</font></div></td>
+  </tr>
+  <tr>
+    <td class="down">&nbsp;</td>
+    <td class="down">&nbsp;</td>
+  </tr>
+</table>
+<table width="680">
+<tr>
+    <td >&nbsp;</td>
+    <td >&nbsp;</td>
+  </tr>
+  <tr>
+    <td ><font size="3">LAPORAN PASIEN YANG SUDAH PULANG</font></td>
+    <td align="right" valign="middle"><div align="right">
+			<font size="3">TGL : {AKHIR}</font>&nbsp;
+            <input type="submit" name="login_button2"  value="Tampil" onClick="document.tampil.login_button.disabled=true;document.tampil.login_button.bgcolor='#ABB4CC';document.tampil.login_button.value='PLEASE WAIT ....';document.tampil.submit();">
+  </td>
+  </tr>
+ <tr>
+    <td >&nbsp;</td>
+    <td >&nbsp;</td>
+  </tr>
+</table>  
+<div style="width: 680px; margin: 0 auto;">
+<table width="100%">
+    <tr bgcolor="#C0C0C0"> 
+      <td width="15" align="center" class="TDBorder"> <font color="#000000" size="1">No 
+        </font></td>
+      <td width="120" align="center" class="TDBorder"><font color="#000000" size="1">No 
+        RM </font></td>
+      <td width="350" align="center" bgcolor="#C0C0C0" class="TDBorder"><font color="#000000" size="1">Nama 
+        Pasien </font></td>
+      <td width="138" align="center" class="TDBorder"><font color="#000000" size="1">Tanggal 
+        Masuk </font></td>
+      <td width="134" align="center" bgcolor="#C0C0C0" class="TDBorder"><font color="#000000" size="1">Tanggal 
+        Keluar</font></td>
+      <td width="117" align="center" class="TDBorder"><font color="#000000" size="1">Kelas</font></td>
+      <td width="127" align="center" class="TDBorder">&nbsp;<font color="#000000" size="1">Keterangan 
+        </font></td>
+    </tr>
+	<tr>
+      <td height="18" align="right" class="TDBorder">&nbsp;</td>
+      <td align="center" class="TDBorder">&nbsp;</td>
+      <td class="TDBorder">&nbsp;</td>
+      <td align="center" class="TDBorder">&nbsp;</td>
+      <td align="center" class="TDBorder">&nbsp;</td>
+      <td class="TDBorder" align="center">&nbsp;</td>
+      <td align="center" class="TDBorder" >&nbsp;</td>
+    </tr>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr bgcolor="{VBG}"> 
+      <td height="18" align="right" class="TDBorder">{VNO}&nbsp;</td>
+      <td align="center" class="TDBorder">{VNORM}</td>
+      <td class="TDBorder">&nbsp;{VNAMA}</td>
+      <td align="center" class="TDBorder">{VTGL_M}</td>
+      <td align="center" class="TDBorder">{VTGL_K}</td>
+      <td class="TDBorder" align="center">{VRK}</td>
+      <td align="center" class="TDBorder" >&nbsp;{VKET}</td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+	<tr>
+      <td height="18" align="right" class="TDBorder">&nbsp;</td>
+      <td align="center" class="TDBorder">&nbsp;</td>
+      <td class="TDBorder">&nbsp;</td>
+      <td align="center" class="TDBorder">&nbsp;</td>
+      <td align="center" class="TDBorder">&nbsp;</td>
+      <td class="TDBorder" align="center">&nbsp;</td>
+      <td align="center" class="TDBorder" >&nbsp;</td>
+    </tr>
+  </table>
+<!--{PREVNEXT}-->
+</form>
+<table width="680"  class="kotak">  
+  <tr> <td>
+  <table width="670">
+   <tr>
+      <td width="500" height="18" align="right" ><div align="center">TOTAL PASIEN PULANG </div></td>
+      <td width="99" align="center" >PASIEN</td>
+      <td align="center">{VJML_P}</td>
+      <td align="center">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td>
+    </tr>
+</table>
+</td></tr>
+</table>
+<table width="680"  cellspacing="0"  >
+                <tr>
+                  <td height="18" align="center"   >&nbsp;</td>
+                  <td align="center"  >&nbsp;</td>
+                  <td colspan="2" align="center"  >&nbsp;</td>
+                </tr>
+                <tr> 
+                  <td width="31%" height="18" align="center"  >Mengetahui,</td>
+                  <td width="22%" align="center"  >&nbsp; </td>
+                  <td colspan="2" align="center"  ><div align="left">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                         &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Tangerang, {VTGL_SKR}</div></td>
+                </tr>
+                <tr> 
+                  <td height="18" align="center"  >Yang menyerahkan,</td>
+                  <td colspan="2" align="center"  >Penerima,</td>
+                  <td width="36%" align="center"  >Penerima,</td>
+                </tr>
+                <tr> 
+                  <td height="70" align="right"  >&nbsp;</td>
+                  <td colspan="2" align="center"  >&nbsp;</td>
+                  <td align="center"  >&nbsp;</td>
+                </tr>
+                <tr> 
+                  <td height="18" align="right"  ><div align="center"><u>(&nbsp; &nbsp;Yusuf 
+                      Asnawi, SE&nbsp; &nbsp;)</u></div></td>
+                  <td colspan="2" align="center"  ><u>( 
+                    &nbsp; &nbsp;&nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp; 
+                    &nbsp;&nbsp;&nbsp; &nbsp; &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp;&nbsp;)</u></td>
+                  <td align="center"  ><u>( 
+                    &nbsp; &nbsp;&nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp; 
+                    &nbsp;&nbsp;&nbsp; &nbsp; &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp;&nbsp;)</u></td>
+                </tr>
+                <tr>
+                  <td height="18" align="right"  ><div align="center">Ka.Sie.Keuangan</div></td>
+                  <td colspan="2" align="center"  >Petugas RM </td>
+                  <td align="center"  >Satuan Pengawas Intern</td>
+                </tr>
+                <tr> 
+                  <td height="18" align="right"  ><div align="center"></div></td>
+                  <td colspan="2" align="center"  >&nbsp;</td>
+                  <td align="center"  ><div align="center"></div></td>
+                  
+                </tr>
+</table>
+</div>
+<!--<table align="center" id="vprint">
+<tr>
+<td>
+	<input type="button" value=" Print "  onClick="go_print();">
+</td>
+<td><input type="button" name="tutup"  value="Tutup" onClick="window.close();"></td>
+</tr>
+</table>-->
+<form action="#" method="post" name="form">
+<input name="end" type="hidden" id="end" value="{END}"> 
+<div align="center"><br>   
+  <span style="color:#FFFFFF;">{PRINT}</span></div>
+<iframe name="printable" src="?mod=patient_get_home_print&end={END}&cmd=act" height="1" width="1"></iframe>
+</form>
+<!-- end patient_get_home.html -->

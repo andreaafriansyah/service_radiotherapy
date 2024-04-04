@@ -1,0 +1,45 @@
+<!-- terminologi_diagnosis_gizi-->
+<div class="general-container">
+
+    <form name="frm" id="frm" action="?mod=masterdata_ruprak&cmd=terminologi_diagnosis_gizi" method="post" class="forms">
+        <header>Terminologi Diagnosis Gizi</header>
+        <div class="padding-10 form-bg">
+            <fieldset>
+                <div>
+                    <label>Keyword</label>
+                    <input type="text" value="{CARI}" name="cari" />
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <div class="left">
+                 <input class="btn btn-default" type="button" value="Tambah" name="tambah" id="tambah" onclick="window.location.replace('?mod=masterdata_ruprak&cmd=edit_terminologi_diagnosis_gizi')" />
+            </div>
+            <input class="btn btn-primary" type="submit" value="Search" name="search" />
+        </footer>
+    </form>
+
+    <table width="100%" class="typ1">
+        <thead>
+        <tr>
+        <th>Kode Perkiraan Diagnosa</th>
+        <th>Terminologi Diagnosis Gizi</th>
+        <th>Pilih</th>
+        </tr>
+        </thead>
+        <tbody>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <tr>
+        <td align="center">{KODE}<input type="hidden" id="kode_{TDGID}" value="{KODE}"></td>
+        <td>{DIAGNOSA}<input type="hidden" id="diagnosa_{TDGID}" value="{DIAGNOSA}"></td>
+        <td align="center">
+        <input class="btn btn-small btn-default" type="button" value="Edit" onClick="window.location.replace('?mod=masterdata_ruprak&cmd=edit_terminologi_diagnosis_gizi&tdgid={TDGID}')">
+        </td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+    </table>
+
+</div>
+<!-- terminologi_diagnosa_gizi-->
+

@@ -1,0 +1,167 @@
+<!-- start report_kunjungan_imunisasi.html -->
+<h1>
+  {REKAPITULASI_KUNJUNGAN_IMUNISASI}
+</h1>
+<form method="get" name="frm" style="width: 180px;" class="centered">
+  <input name="mod" type="hidden" value="report_imunisasi" />
+  <input name="rep" type="hidden" value="daily" />
+  <input name="tipe" type="hidden" value="{TIPE}" />
+  <table width="100%">
+    <tr id="day" name="day">
+      <td class="label" width="50%">{Periode}</td>
+      <td>
+        {Y1} 
+      </td>
+    </td>
+  </tr>
+</table>
+<input type="submit" name="Submit" value="{Tampil}" />
+</form>
+<div class="listing">
+<table width="100%">
+<tr>
+  <th width="5%">
+    {no.}
+  </th>
+  <th width="22%">
+    {IMUNISASI}
+  </th>
+  <th width="6%" align="center">
+    {jan}
+  </th>
+  <th width="6%" align="center">
+    {feb}
+  </th>
+  <th width="6%" align="center">
+    {mar}
+  </th>
+  <th width="6%" align="center">
+    {apr}
+  </th>
+  <th width="6%" align="center">
+    {mei}
+  </th>
+  <th width="6%" align="center">
+    {jun}
+  </th>
+  <th width="6%" align="center">
+    {jul}
+  </th>
+  <th width="6%" align="center">
+    {agust}
+  </th>
+  <th width="6%" align="center">
+    {sept}
+  </th>
+  <th width="6%" align="center">
+    {okt}
+  </th>
+  <th width="6%" align="center">
+    {nov}
+  </th>
+  <th width="6%" align="center">
+    {des}
+  </th>
+  <th width="6%" align="center">
+    {Total}
+  </th>
+</tr>
+<!-- BEGIN DYNAMIC BLOCK: row -->
+<tr>
+  <td align="center">
+    {vn}
+  </td>
+  <td align="left">
+    {vimunisasi}
+  </td>
+  <td>
+     {v1}
+  </td>
+  <td>
+     {v2}
+  </td>
+  <td>
+     {v3}
+  </td>
+  <td>
+     {v4}
+  </td>
+  <td>
+     {v5}
+  </td>
+  <td>
+     {v6}
+  </td>
+  <td>
+     {v7}
+  </td>
+  <td>
+     {v8}
+  </td>
+  <td>
+     {v9}
+  </td>
+  <td>
+     {v10}
+  </td>
+  <td>
+     {v11}
+  </td>
+  <td>
+     {v12}
+  </td>
+  <td>
+     {vtot}
+  </td>
+</tr>
+<!-- END DYNAMIC BLOCK: row -->
+<tfoot>
+<tr>
+  <td colspan="2" align="right">
+    {Jumlah}
+  </td>
+  <td>
+     {al1}
+  </td>
+  <td>
+     {al2}
+  </td>
+  <td>
+     {al3}
+  </td>
+  <td>
+     {al4}
+  </td>
+  <td>
+     {al5}
+  </td>
+  <td>
+     {al6}
+  </td>
+  <td>
+     {al7}
+  </td>
+  <td>
+     {al8}
+  </td>
+  <td>
+     {al9}
+  </td>
+  <td>
+     {al10}
+  </td>
+  <td>
+     {al11}
+  </td>
+  <td>
+     {al12}
+  </td>
+  <td>
+     {vltot}
+  </td>
+</tr>
+</tfoot>
+</table>
+<input type="button" value="{Tutup}" onClick="window.close();" />
+</div>
+<!-- end report_kunjungan_imunisasi.html -->

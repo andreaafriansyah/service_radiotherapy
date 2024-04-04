@@ -1,0 +1,27 @@
+<!-- start treatment_dept.html -->
+<div class="general-container">
+<form action="?mod=poly_nh&cmd=treatment_dept_act&ptiid={PTIID}&{SID}" method="post" class="forms">
+	
+<header>
+{TITLE} 
+<div><span>{TDKNAME}</span></div>
+</header>
+
+<table width="100%" class="typ1 strp">
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  {DEPARTMENT}
+    <tr class="{VCHECKEDCLASS}">
+      <td><input name="ptsid[]" id="ptsid[]" type="checkbox" value="{VPTSID}" {VPTSIDCHECKED} /> {SUBNAME}</td>
+    </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+</table>
+
+<footer>
+	<input type="Submit" name="submit" class="btn btn-primary" value="{Simpan}" /> &nbsp;
+	<input type="button" name="close" class="btn btn-default" value="{Batal}"  onclick="window.close();" />
+</footer>
+
+</form>
+</div>
+<!-- end treatment_dept.html -->
+

@@ -1,0 +1,40 @@
+<!-- START report_bill_discount_search.html -->
+<script language="javascript">
+function cek()
+{
+	if(frm.pid.value=='' && frm.nama.value=='')
+	{
+		checkBlank(frm.pid);
+		return false;
+	}
+	if(frm.pid.value=='' && frm.nama.value!='' && frm.nama.value.length<3)
+	{
+		alert('Search Character Mininum 3 Char');
+		return false;
+	}
+	return true;
+}
+</script>
+<h1>{LIST_TRANSAKSI_PEMBAYARAN_PASIEN}</h1>
+<form name="frm" id="frm" method="post" action="?mod=report_bill_discount&cmd=search_result" onSubmit="return cek();" style="width: 600px;" class="centered">
+<table width="100%"    >
+  <tr>
+      <td class="label" width="20%">{Report Type}</td>
+      <td>
+    <select name="reptype" id="reptype">
+      <option value="all">All</option>
+      <option value="disc">Discount</option>
+    </select>
+    </td>
+      <td class="label" width="20%">{MRN}</td>
+      <td>
+    <input name="pid" type="text" id="pid"></td>
+      <td class="label" width="20%">{Nama}</td>
+      <td>
+    <input name="nama" type="text" id="nama"></td>
+  </tr>
+</table>
+<input type="submit" name="submit" value="SUBMIT" >
+<input type="button" name="submit" value="CANCEL"  onClick="javascript: window.close();">
+</form>
+<!-- END report_bill_discount_search.html -->

@@ -1,0 +1,425 @@
+<html>
+	<head>
+		<title>Radiology Result</title>
+		
+		<link href="images/tprint.css" rel="stylesheet" type="text/css">
+		
+	</head>
+
+<script language="JavaScript"> 
+function printPage() 
+{ 
+	document.getElementById('divButtons').style.visibility = 'hidden'; 
+	document.getElementById('divGroup').style.visibility = 'hidden'; 
+	jsPrint(window, true);
+	document.getElementById('divButtons').style.visibility = 'visible';
+	document.getElementById('divGroup').style.visibility = 'visible';  
+	//window.location.replace('?mod=radiologi_result&romid={VROMID}&{MYSID}');
+	
+} 
+
+function printPageItem(id)
+{
+	var i=1;
+	if(document.all) 
+	{
+		document.all.divButtons.style.visibility = 'hidden'; 
+		//document.all.divGroup.style.visibility = 'hidden';
+		
+		while (i<={MAX})
+		{
+			if(i==id) {
+				GetObjectByName('divPrintItem[' + i + ']').style.display = '';
+				GetObjectByName('divButtonItem[' + i + ']').style.display = 'none';			
+			} 
+			if(i!=id) {
+				GetObjectByName('divPrintItem[' + i + ']').style.display = 'none';			
+			}
+			
+			i = i + 1;		
+		}
+		window.print(); 
+		document.all.divButtons.style.visibility = 'visible'; 
+		//document.all.divGroup.style.visibility = 'visible';
+	}
+	else
+	{
+		document.all.divButtons.style.visibility = 'hidden'; 
+		//document.all.divGroup.style.visibility = 'hidden';
+		jsPrint(window, true);
+		document.all.divButtons.style.visibility = 'visible'; 
+		//document.all.divGroup.style.visibility = 'visible';
+		while (i<={MAX})
+		{
+			GetObjectByName('divPrintItem[' + i + ']').style.display = '';
+			GetObjectByName('divButtonItem[' + i + ']').style.display = '';
+		}
+	}
+	
+}
+</script> 
+<body>
+<!-- print page wrapper start -->
+<table width="100%"  >
+  <tr>
+    <td width="82%" align="right"> <!-- ' + this.form.doctor_id.value + ' -->
+	<div id="divGroup" name="divGroup"> {VGROUP}  
+        <input type="button" value = "Lihat" onClick="document.locationClick=document.location+'&rgrid='+getElementById('rgrid').value;"  >
+   	  </div>
+	</td>
+    <td width="18%" align="right">&nbsp;</td>
+  </tr>
+</table>
+<br>
+<div id="boundwrap">
+<!-- print header start -->
+	<div id="headerprt">
+	  <table   align="center"  cellspacing="2">
+		<tr>
+		  <td width="9%"  align="center" valign="middle">
+			 <div class="logomed">
+				<img src="images/logo-brawijaya-med.jpg" width="64" height="66">
+		    </div>
+		  </td>
+		  <td width="91%">
+			  <div class="hdrhosptitle">
+			  	Brawijaya Women and Children Hospital
+			  </div>
+			  <div class="hdrhospaddress">
+			  	JL. Taman Brawijaya NO. 1 Cipete Utara &nbsp;Phone/Fax : 021-7211337 021-7211364<br>Kebayoran Baru - Jakarta Selatan
+			  </div>
+		  </td>
+		</tr>
+	  </table>
+	</div>
+<!-- print header end -->
+<!-- print content start -->
+	<div id="contentprt">
+	  <table width="100%"  align="center"  cellspacing="0">
+		<tr align="center">
+			<td><h2>RADIOLOGY RESULT</h2></td>
+		</tr>
+		<tr>
+		  <td>
+				<div class="patientinfo">
+					<table width="100%"   cellspacing="0">
+						<thead align="center">
+							<tr>
+								<th width="18%">{No.Rekam_Medis}</th>
+								<th width="51%">{Nama}</th>
+								<th width="17%">{Tanggal}</th>
+								<th width="12%">{Jam}</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr>
+								<td align="center">{VNORM}</td>
+								<td>&nbsp;{NAMA_PASIEN}</td>
+								<td align="center">&nbsp;{TGL}</td>
+								<td align="center">&nbsp;{JAM}</td>
+							</tr>
+						</tbody>
+					</table>
+					<br>
+					<table width="100%"  cellspacing="0" >
+						<tr>
+							<th width="18%" rowspan="2" align="right">{Alamat} :</th>
+							<td width="38%" rowspan="2">{VALAMAT}</td>
+							<th width="18%" align="right">{No.Order} :</th>
+							<td width="27%">&nbsp;{V_ROMID}</td>
+						</tr>
+						<tr>
+							<th align="right">{Masuk} - {Keluar}:</th>
+							<td>&nbsp;{VTGL_IN} - {VTGL_OUT}</td>
+						</tr>
+						<tr>
+							<th align="right">{Usia}: </th>
+							<td align="left">&nbsp;{UMUR}</td>
+							<th align="right">{Poly / Ward}  :</th>
+							<td>&nbsp;{VPOLY} {VWARD}</td>
+						</tr>
+						<tr>
+							<th align="right">{Penjamin} :</th>
+							<td>&nbsp;{VPENJAMIN}</td>
+							<th align="right">{Dokter_Perujuk} :</th>
+							<td>&nbsp;{DOKTER_PEMINTA}</td>
+						</tr>
+				  </table>
+				</div>
+		  </td>
+		</tr>
+		<tr align="center">
+		  <td>
+		  
+			<div class="raditem">
+				<table width="100%"  cellspacing="0" >
+				<!-- BEGIN DYNAMIC BLOCK: row -->
+					<tr>
+					  <td width="29%">&nbsp;{VNO} &nbsp;Jenis Pemeriksaan :&nbsp;{VTEST}</td>
+					  <td width="30%" align="center">&nbsp;</td>
+					  <td width="11%" align="center"></td>
+					  <td width="30%" align="center">&nbsp;</td>
+				  </tr>
+					<tr>
+					  <td width="29%">{VDIAGNOSE}</td>
+					  <td width="30%" align="center">&nbsp;</td>
+					  <td width="11%" align="center"></td>
+					  <td width="30%" align="center">&nbsp;</td>
+				  </tr>
+				  
+					<tr>
+						<td> {VPBREAK}</td>
+						<td align="center">&nbsp;</td>
+						<td align="center"></td>
+						<td align="center">&nbsp;</td>
+					</tr>
+					<!-- END DYNAMIC BLOCK: row --> 
+					<tr>
+						<td>&nbsp;</td>
+						<td align="center">&nbsp;</td>
+						<td align="center"></td>
+						<td align="center">&nbsp;</td>
+					</tr>
+					<tr>
+						<td align="left">&nbsp;</td>
+						<td align="left">&nbsp;</td>
+						<td align="center">&nbsp;</td>
+						<td align="center">&nbsp;</td>
+					</tr>
+					<tr>
+						<td align="left">&nbsp;</td>
+						<td align="left">&nbsp;</td>
+						<td align="center">&nbsp;</td>
+						<td align="center">&nbsp;</td>
+					</tr>
+					<tr>
+						<td align="left">&nbsp;</td>
+						<td align="left">&nbsp;</td>
+						<td align="center">&nbsp;</td>
+						<td align="center">&nbsp;</td>
+					</tr>
+					<tr>
+						<td align="left">&nbsp;</td>
+						<td align="left">&nbsp;</td>
+						<td align="center">&nbsp;</td>
+						<td align="center">&nbsp;</td>
+					</tr>
+					<tr>
+						<td align="left">&nbsp;</td>
+						<td align="left">&nbsp;</td>
+						<td align="center">&nbsp;</td>
+						<td align="center">&nbsp;</td>
+					</tr>
+					<tr>
+						<td align="left">&nbsp;</td>
+						<td align="left">&nbsp;</td>
+						<td align="center">&nbsp;</td>
+						<td align="center">&nbsp;</td>
+					</tr>
+					<tr>
+						<td align="left">&nbsp;</td>
+						<td align="left">&nbsp;</td>
+						<td align="center">&nbsp;</td>
+						<td align="center">&nbsp;</td>
+					</tr>
+					<tr>
+						<td align="left">&nbsp;</td>
+						<td align="left">&nbsp;</td>
+						<td align="center">&nbsp;</td>
+						<td align="center">&nbsp;</td>
+					</tr>
+					<tr>
+						<td align="left">&nbsp;</td>
+						<td align="left">&nbsp;</td>
+						<td align="center">&nbsp;</td>
+						<td align="center">&nbsp;</td>
+					</tr>
+					<tr>
+						<td align="left">&nbsp;</td>
+						<td align="left">&nbsp;</td>
+						<td align="center">&nbsp;</td>
+						<td align="center">&nbsp;</td>
+					</tr>
+					<tr>
+						<td align="left">&nbsp;</td>
+						<td align="left">&nbsp;</td>
+						<td align="center">&nbsp;</td>
+						<td align="center">&nbsp;</td>
+					</tr>
+					<tr>
+						<td align="left">&nbsp;</td>
+						<td align="left">&nbsp;</td>
+						<td align="center">&nbsp;</td>
+						<td align="center">&nbsp;</td>
+					</tr>
+					<tr>
+						<td align="left">&nbsp;</td>
+						<td align="left">&nbsp;</td>
+						<td align="center">&nbsp;</td>
+						<td align="center">&nbsp;</td>
+					</tr>
+					<tr>
+						<td align="left">&nbsp;</td>
+						<td align="left">&nbsp;</td>
+						<td align="center">&nbsp;</td>
+						<td align="center">&nbsp;</td>
+					</tr>
+					<tr>
+						<td align="left">&nbsp;</td>
+						<td align="left">&nbsp;</td>
+						<td align="center">&nbsp;</td>
+						<td align="center">&nbsp;</td>
+					</tr>
+					<tr>
+						<td align="left">&nbsp;</td>
+						<td align="left">&nbsp;</td>
+						<td align="center">&nbsp;</td>
+						<td align="center">&nbsp;</td>
+					</tr>
+					<tr>
+						<td>&nbsp;</td>
+						<td align="left">&nbsp;</td>
+						<td align="right">&nbsp;</td>
+						<td align="right">&nbsp;</td>
+					</tr>
+					<tr>
+						<td>&nbsp;</td>
+						<td align="left">&nbsp;</td>
+						<td align="right">&nbsp;</td>
+						<td align="right">&nbsp;</td>
+					</tr>
+					<tr>
+						<td>&nbsp;</td>
+						<td align="left">&nbsp;</td>
+						<td align="right">&nbsp;</td>
+						<td align="right">&nbsp;</td>
+					</tr>
+					<tr>
+						<td>&nbsp;</td>
+						<td align="left">&nbsp;</td>
+						<td align="right">&nbsp;</td>
+						<td align="right">&nbsp;</td>
+					</tr>
+					<tr>
+						<td>&nbsp;</td>
+						<td align="left">&nbsp;</td>
+						<td align="right">&nbsp;</td>
+						<td align="right">&nbsp;</td>
+					</tr>
+					<tr>
+						<td>&nbsp;</td>
+						<td align="left">&nbsp;</td>
+						<td align="right">&nbsp;</td>
+						<td align="right">&nbsp;</td>
+					</tr>
+					<tr>
+						<td>&nbsp;</td>
+						<td align="left">&nbsp;</td>
+						<td align="right">&nbsp;</td>
+						<td align="right">&nbsp;</td>
+					</tr>
+					<tr>
+						<td>&nbsp;</td>
+						<td align="left">&nbsp;</td>
+						<td align="right">&nbsp;</td>
+						<td align="right">&nbsp;</td>
+					</tr>
+					<tr>
+						<td>&nbsp;</td>
+						<td align="left">&nbsp;</td>
+						<td align="right">&nbsp;</td>
+						<td align="right">&nbsp;</td>
+					</tr>
+					<tr>
+						<td>&nbsp;</td>
+						<td align="left">&nbsp;</td>
+						<td align="right">&nbsp;</td>
+						<td align="right">&nbsp;</td>
+					</tr>
+					<tr>
+						<td>&nbsp;</td>
+						<td align="left">&nbsp;</td>
+						<td align="right">&nbsp;</td>
+						<td align="right">&nbsp;</td>
+					</tr>
+					<tr>
+						<td>&nbsp;</td>
+						<td align="left">&nbsp;</td>
+						<td align="right">&nbsp;</td>
+						<td align="right">&nbsp;</td>
+					</tr>
+					<tr>
+						<td>&nbsp;</td>
+						<td align="left">&nbsp;</td>
+						<td align="right">&nbsp;</td>
+						<td align="right">&nbsp;</td>
+					</tr>
+					<tr>
+						<td>&nbsp;</td>
+						<td align="left">&nbsp;</td>
+						<td align="right">&nbsp;</td>
+						<td align="right">&nbsp;</td>
+					</tr>
+					<tr>
+						<td>&nbsp;</td>
+						<td align="left">&nbsp;</td>
+						<td align="right">&nbsp;</td>
+						<td align="center">&nbsp;</td>
+					</tr>
+					<tr>
+						<td>&nbsp;</td>
+						<td align="left">&nbsp;</td>
+						<td align="right">&nbsp;</td>
+						<td align="center">&nbsp;Jakarta,{VNOW}</td>
+					</tr>
+					<tr>
+						<td>&nbsp;</td>
+						<td align="left">&nbsp;</td>
+						<td align="right">&nbsp;</td>
+					  <td align="center">Dokter Ahli Radiologi</td>
+					</tr>
+					<tr>
+						<td>&nbsp;</td>
+						<td align="left">&nbsp;</td>
+						<td align="right">&nbsp;</td>
+						<td align="center">&nbsp; </td>
+					</tr>
+					<tr>
+						<td>&nbsp;</td>
+						<td align="left">&nbsp;</td>
+						<td align="right">&nbsp;</td>
+						<td align="right">&nbsp;</td>
+					</tr>
+					<tr>
+						<td>{printed_3}</td>
+						<td align="left">&nbsp;</td>
+						<td align="right">&nbsp;</td>
+						<td align="center">&nbsp;({DOCTOR_RAD}) </td>
+					</tr>
+				  <tr>
+					<td class="borderdown">&nbsp;</td>
+						<td align="left" class="borderdown">&nbsp;</td>
+						<td align="right" class="borderdown">&nbsp;</td>
+						<td align="right" class="borderdown">&nbsp;</td>
+				  </tr>
+				</table>
+			</div>
+		  </td>
+		</tr>
+	  </table>
+	</div>
+<!-- print content end -->
+</div>
+<!-- print page wrapper end -->
+<br><br>
+<div id="divButtons" name="divButtons">&nbsp;&nbsp;&nbsp;
+  <input name="button2" type="button"  onClick="NewWindow('?mod=cek_radiologi_result&romid={VROMID}&{SID}','print_lab',350,200,'yes');return false;" value = "Print"  />
+  &nbsp;&nbsp;&nbsp;
+  <input type="button" value = "Tutup" onClick="JavaScript:window.close();"  >
+</div>
+<script language="javascript">
+{PRINT}
+</script>
+
+</body>
+</html>

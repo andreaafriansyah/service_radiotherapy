@@ -1,0 +1,33 @@
+<!-- start keuangan_setup_system_special_trans -->
+<SCRIPT language="javascript">
+//_______________________________________________
+function undisplay(nmobject)
+{
+
+  disp =document.all(nmobject,0).style.display ;
+
+  if (disp=="") 
+    document.all(nmobject,0).style.display ='none' ;
+  else
+    document.all(nmobject,0).style.display ='' ;
+}
+//_______________________________________________
+
+</SCRIPT>
+<div class="listing">
+<table width="100%"   >
+	<thead>
+	 <th colspan="2">{TITLE}</th>
+	</thead>
+	<thead>
+	 <th>{TITLE_NAME}</th>
+	 <th>{TITLE_TYPE}</th>
+	</thead>
+	<!-- BEGIN DYNAMIC BLOCK: row -->
+	<tr id="pcoaid{PCOAID}">
+	 <td><a href="?mod=keuangan_setup_system_edit_coa&cmd=edit_special_trans&keyname={keyname}&{SID}" onClick="NewWindow(this.href,'editsgmt',700,400,'auto');return false;">{NAME}</a></td><td><a onClick="{ON}">{TYPE}</a></td>
+	</tr>
+	<!-- END DYNAMIC BLOCK: row -->
+</table>
+</div>
+<!-- end keuangan_setup_system_special_trans -->

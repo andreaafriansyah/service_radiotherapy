@@ -1,0 +1,103 @@
+<!-- start rekap_share_dokter.html --> 
+<div class="general-container">
+
+    <!-- BEGIN DYNAMIC BLOCK: form -->  
+    <form action="?mod=rekap_ap_dokter&cmd=rekap_share_dokter&act=src&{SID}" method="post" name="frmsrc" class="forms">
+        <header>{TITLE}</header>
+        <div class="padding-10 form-bg">
+            <fieldset class="fth">
+                <div>
+                    <label>{Periode}</label>
+
+                </div>
+            </fieldset>
+    <table width="100%">
+    <tr> 
+    <td class="label" width="20%"></td>
+    <td width="30%"><input type="text" id="mydate1" name="mydate1" value="{MYDATE1}" maxlength="10" size="10">
+    <img width="16"  onclick="return showCalendar('mydate1', 'dd-mm-y')" src="images/date_picker.gif"/>
+    s/d 
+    <input type="text" id="mydate2" name="mydate2" value="{MYDATE2}" maxlength="10" size="10">
+    <img width="16"  onclick="return showCalendar('mydate2', 'dd-mm-y')" src="images/date_picker.gif"/>
+    </td>
+    <td class="label" width="20%">{tipe_pasien}xx</td>
+    <td width="30%">{cb_tipe_pasien}</td>
+    </tr>
+    </table>
+        </div>
+        <footer>
+            <div class="left"><input class="btn btn-default" type="button" name="XLS" value="Excel" onclick="window.location.replace('?mod=rekap_ap_dokter_nomenu&cmd=rekap_share_dokter&act=src&excel=yes&mydate1='+document.getElementById('mydate1').value+'&mydate2='+document.getElementById('mydate2').value+'&is_inpatient='+document.getElementById('is_inpatient').value+'&{SID}')" /></div>
+            <input class="btn btn-primary" type="submit" name="cari" value="Cari" />
+        </footer>
+    </form>
+
+    <!-- END DYNAMIC BLOCK: form -->  
+    <div class="tableLegend">
+    Periode : {VMYDATE1} - {VMYDATE2}
+    </div><br />
+
+    <div class="listing">
+    <table width="100%" border="1">
+    <tr>
+    <th rowspan="2">No</th>
+    <th rowspan="2">{Dokter}</th>
+    <th rowspan="2" style="display:none">Total Bruto<br />
+    (billed+Unbilled)</th>
+    <th rowspan="2" style="display:none"><p>{Total Jasa}</p>
+    <p>(billed+Unbilled)</p></th>
+    <th rowspan="2">Total Bruto<br />
+    ({dibuatakun})</th>
+    <th rowspan="2">Total Jasa<br />
+    ({dibuatakun})</th>
+    <th colspan="8">A / P Payment</th>
+    <th rowspan="2">{AP Not Paid}</th>
+    </tr>
+    <tr>
+    <th>{dibayar}</th> 
+    <th>{AddlessAP}</th>
+    <th>{Tax}</th>
+    <th>{addless}</th>
+    <th>{Potongan_cc}</th>
+    <th>{utang}</th>>
+    <th>keskar</th>
+    <th>Total</th>
+    </tr>
+    <!-- BEGIN DYNAMIC BLOCK: row -->  
+    <tr> 
+    <td>{VNo}</td>
+    <td>{VDokter}</td>
+    <td align="right" style="display:none">{VBRUTOALL}</td>
+    <td align="right" style="display:none">{VTotal Jasa}</td>
+    <td align="right">{VBRUTO}</td>
+    <td align="right">{Vdibuatakun}</td>
+    <td align="right">{Vdibayar}</td>
+    <td align="right">{VAddlessAP}</td>
+    <td align="right">{VTax}</td>
+    <td align="right">{Vaddless}</td>
+    <td align="right">{VPotongan_cc}</td>
+    <td align="right">{Vutang}</td>
+    <td align="right">{VKeskar}</td>
+    <td align="right">{VSubtotal}</td>
+    <td align="right">{VAPNotPaid}</td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: row -->  
+    <tr>
+    <td colspan="2" align="right" class="green"><strong>TOTAL</strong></td>
+    <td align="right" class="green" style="display:none">{TBRUTOALL}</td>
+    <td align="right" class="green" style="display:none"><strong>{VTOT Total Jasa}</strong></td>
+    <td align="right" class="green"><strong>{TBRUTO}</strong></td>
+    <td align="right" class="green"><strong>{VTOTdibuatakun}</strong></td>
+    <td align="right" class="green"><strong>{VTOTdibayar}</strong></td>
+    <td align="right" class="green"><strong>{VAddlessAP}</strong></td>
+    <td align="right" class="green"><strong>{VTOTTax}</strong></td>
+    <td align="right" class="green"><strong>{VTOTaddless}</strong></td>
+    <td align="right" class="green"><strong>{VTOTPotongan_cc}</strong></td>
+    <td align="right" class="green"><strong>{VTOTutang}</strong></td>
+    <td align="right" class="green"><strong>{VTOTkeskar}</strong></td>
+    <td align="right" class="green"><strong>{VTOTSubtotal}</strong></td>
+    <td align="right" class="green"><strong>{VTOTAPNotPaid}</strong></td>
+    </tr>
+    </table>
+
+</div>
+<!-- end rekap_share_dokter.html -->

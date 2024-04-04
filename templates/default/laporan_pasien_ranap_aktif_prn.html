@@ -1,0 +1,98 @@
+<!-- START: laporan_pasien_ranap_aktif_prn.html -->
+
+<style type="text/css">
+    table tr th { vertical-align: middle; text-transform: uppercase; }
+    h2 { text-transform: uppercase; }
+</style>
+
+<style type="text/css" media="print">
+    @page {
+        margin-top: -1.5cm;
+        padding: 0;
+    }
+</style>
+
+<!-- BEGIN DYNAMIC BLOCK: XLSHIDE -->
+<div id="functions">
+    <ul>
+        <li><a href="#" onClick="window.print();">Cetak</a></li>
+        <li><a href="#" onClick="window.close();">Tutup</a></li>
+    </ul>
+</div>
+<!-- END DYNAMIC BLOCK: XLSHIDE -->
+
+<div id="previews">
+    <div id="lhd" style="margin-top: -5px;">
+        <div class="lgo" style="margin-bottom: 25px;"><img src="{RSLOGO}" style="height: 95px;"></div>
+        <div class="ttl" style="margin-left: 10px ; margin-top: 10px">
+            <span class="nme">{RSNAME}</span>
+            <span>{RSADDR}</span>
+            <span>Phone : {RSPHONE}, Fax : {RSFAX}</span>
+            <span>{RSCITY} - {RSPROV}</span>
+        </div>
+    </div>
+
+    <h2 class="bdr">{TITLE}</h2>
+
+    <table width="100%" class="bdr1 pad">
+        <thead>
+            <tr align="center">
+                <th width="5px">No.</th>
+                <th width="50px">{No.Rm}</th> 
+                <th width="50px">{Tipe Visit}</th>
+                <th>{Nama_Pasien}</th>
+                <th>{NAME_FAM}</th>
+                <th>Alamat</th>
+                <th>No. Telp</th>
+                <th>{penanggung}</th>
+                <th width="15px">Sex</th>
+                <th width="130px">{Umur}</th>
+                <th width="60px">Tgl. Registrasi</th>
+                <th>{Dokter}</th>
+                <th>{PENJAMIN}</th>
+								<th>Tipe Penjamin</th>
+                <th>{Diagnosa}</th>
+                <th>{{ICD 9}}</th>
+                <th>Rujukan</th>
+                <th>{Kelas}</th>
+                <th>{Room}</th>
+
+                <th>{Bed}</th>
+                <th>{Ward}</th>
+                 <th>{{Hari Perawatan}}</th>
+                    <th>Ina CBG</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr>
+                <td align="center">{VNO}</td>
+                <td align="center">{Vmrn}</td> 
+                <td align="center">{Vnoreg}</td>
+                <td>{Vnama_pasien}</td>
+                <td>{VNAME_FAM}</td>
+                <td>{Valamat}</td>
+                <td>{VNOTELP}</td>
+                <td align="center">{VPENANGGUNG}</td>
+                <td align="center">{VSEX}</td>
+                <td align="center">{VUMUR}</td>
+                <td align="center">{Vtgl}</td>
+                <td>{Vnama_dokter}</td>
+                <td>{VPenjamin}</td>
+								<td>{VTIPE_PENJAMIN}</td>
+                <td>{VDIAGNOSA}</td>
+                <td>{VICD9BOX}</td>
+                <td>{VRUJUK}</td>
+                <td>{Vkelas}</td>
+                <td>{Vroom}</td>
+                <td>{VBED}</td>
+                <td>{VWARD}</td>
+                 <td>{Vdays}</td>
+                    <Td>{Vinacbg}</Td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+    </table>
+</div>
+
+<!-- END: laporan_pasien_ranap_aktif_prn.html -->

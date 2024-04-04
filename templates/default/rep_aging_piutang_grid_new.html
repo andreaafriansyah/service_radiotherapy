@@ -1,0 +1,65 @@
+<!-- START: rep_aging_piutang_grid_new.html -->
+
+<table width="100%" class="typ1 strp">
+    <thead class="multi-header">
+        <tr>
+            <th style="width: 10px;" rowspan="2">No</th>
+            <th style="width: 150px;" rowspan="2">{{Perusahaan}}</th>
+            <th style="width: 120px;" rowspan="2">{{Tgl. Invoice}}</th>
+            <th style="width: 150px;" rowspan="2">{{No. Invoice}}</th>
+            <th style="width: 120px;" rowspan="2">{{Tgl. Kirim}}</th>
+            <th style="width: 120px;" rowspan="2">{{Jatuh Tempo}}</th>
+            <th style="width: 80px;" rowspan="2">{{Total Tagihan}}</th>
+            <th style="width: 80px;" rowspan="2">{{Jumlah Bayar}}</th>
+            <th style="width: 120px;" rowspan="2">{{Tgl. Bayar}}</th>
+            <th style="width: 120px;" colspan="7">{{Term (Hari)}}</th>
+        </tr>
+        <tr>
+            <th style="width: 80px;">&lt;=0 (Current)</th>
+            <th style="width: 80px;">0 - 30</th>
+            <th style="width: 80px;">30 - 60</th>
+            <th style="width: 80px;">60 - 90</th>
+            <th style="width: 80px;">90 - 120</th>
+            <th style="width: 80px;">> 120</th>
+            <th style="width: 80px;">Total</th>
+        </tr>
+    </thead>
+    <tbody>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        {VSBTOTAL}
+        {VSBTOTAL_GROUP}
+        {VGROUP}
+        {VPERUSAHAAN}
+        <tr style="background-color: {bcolor};">
+            <td>{VNO}</td>
+            <td>{VFIRM_MEMBER}</td>
+            <td>{VTGL_INV}</td>
+            <td>{VNOINV}</td>
+        	<td>{VTGL_KIRIM}</td>
+            <td>{VTGL_JT}</td>
+            <td style="text-align: right;">{VTOT_TAG}</td>
+        	<td style="text-align: right;">{VJML_BYR}</td>
+            <td>{VTGL_BYR}</td>
+            <td style="text-align: right;">{VJML0}</td>
+            <td style="text-align: right;">{VJML1}</td>
+            <td style="text-align: right;">{VJML2}</td>
+            <td style="text-align: right;">{VJML3}</td>
+            <td style="text-align: right;">{VJML4}</td>
+            <td style="text-align: right;">{VJML5}</td>
+            <td style="text-align: right;">{VTOT_ROW}</td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+        {VSBTOTAL_L}
+        {VSBTOTAL_L_GROUP}
+    </tbody>
+    <tfoot>
+        <tr>
+            <td colspan="16" class="paging">{PREVNEXT}</td>
+        </tr>
+        <tr>
+            <td colspan="16"><input class="btn btn-small btn-default" type="button" value="Print" style="width:80px" onclick="NewWindow('{PRNLINK}', 'mt_detail', 800, 600, 'yes')" /></td>
+        </tr>
+    </tfoot>
+</table>
+
+<!-- END: rep_aging_piutang_grid_new.html -->

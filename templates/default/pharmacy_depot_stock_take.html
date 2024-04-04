@@ -1,0 +1,502 @@
+<!-- start pharmacy_depot_stock_take.html --> 
+<script type="text/javascript" src="assets/scripts/jquery.chainedSelects.js"></script>
+<script language="javascript">
+Number.prototype.formatMoney = function(c, d, t){
+	var n = this, c = isNaN(c = Math.abs(c)) ? 2 : c, d = d == undefined ? "," : d, t = t == undefined ? "." : t, s = n < 0 ? "-" : "", i = parseInt(n = Math.abs(+n || 0).toFixed(c)) + "", j = (j = i.length) > 3 ? j % 3 : 0;
+	return s + (j ? i.substr(0, j) + t : "") + i.substr(j).replace(/(\d{3})(?=\d)/g, "$1" + t) + (c ? d + Math.abs(n - i).toFixed(c).slice(2) : "");
+};
+
+function calculate(id)
+{
+	var sisa    = document.getElementById('sisa['+id+']');
+	var real    = document.getElementById('real['+id+']');
+	var selisih = document.getElementById('selisih['+id+']');
+	var move    = document.getElementById('move['+id+']');
+	var adj     = document.getElementById('adj['+id+']');
+	var akhir   = document.getElementById('akhir['+id+']');
+	var realasli    = document.getElementById('realasli['+id+']');
+	//var wacost  = document.getElementById('wacost['+id+']');
+//	var adjakhir=document.getElementById('vadjamount['+id+']');
+	
+	if (document.getElementById('is_save_adj['+id+']').value=='t')
+	{
+		real.value = parseFloat(realasli.value)
+		alert("Sudah di Stock Take Final");
+		return false;
+	}
+	
+    var selisih2 = real.value - sisa.value;
+	selisih.value = parseFloat(selisih2.formatMoney(5,'.',''));
+	
+    var adj2 = selisih.value - move.value;
+	adj.value = parseFloat(adj2.formatMoney(5,'.',''));
+	
+    akhir.value = parseFloat(sisa.value) + parseFloat(move.value) + parseFloat(adj.value);
+	//adjakhir.value= parseFloat(wacost.value) * parseFloat(adj.value);
+	
+	if(akhir.value == '')
+	{
+		document.getElementById('save_btn['+id+']').style.display = 'none';
+	}	
+	else
+	{
+		document.getElementById('save_btn['+id+']').style.display = '';
+	}
+}
+
+function re_calculate(id)
+{
+	sisa = document.getElementById('sisa['+id+']');
+	real = document.getElementById('real['+id+']');
+	selisih = document.getElementById('selisih['+id+']');
+	move = document.getElementById('move['+id+']');
+	adj = document.getElementById('adj['+id+']');
+	akhir = document.getElementById('akhir['+id+']');
+	wacost  = 1;//document.getElementById('wacost['+id+']');
+	adjakhir= 1;document.getElementById('vadjamount['+id+']');
+	
+	var adjasli    = document.getElementById('adjasli['+id+']');
+	if (adj.value=='') adj.value=0;
+	if (document.getElementById('is_save_adj['+id+']').value=='t')
+	{
+		adj.value = parseFloat(adjasli.value)
+		alert("Sudah di Stock Take Final");
+		return false;
+	}
+	
+    var selisih2 = real.value - sisa.value;
+	selisih.value = parseFloat(selisih2.formatMoney(5,'.',''));
+	
+	akhir.value = parseFloat(sisa.value) + parseFloat(move.value) + parseFloat(adj.value);
+	adjakhir.value= parseFloat(wacost.value) * parseFloat(adj.value);
+	
+	
+	if(akhir.value == '')
+	{
+		document.getElementById('save_btn['+id+']').style.display = 'none';
+	}	
+	else
+	{
+		document.getElementById('save_btn['+id+']').style.display = '';
+	}
+}
+
+function samakan_stok() {
+    var jum_row = document.getElementById('mainTable').tBodies[0].rows.length;
+    if (confirm('Samakan real stock dengan stok system ?'))
+	{
+		for(var i=0;i<jum_row;i++) 
+		{
+			if (document.getElementById('is_save_take['+i+']').value=='')
+			{
+				document.getElementById('real['+i+']').value = document.getElementById('sisa['+i+']').value;
+				calculate(i);
+			}
+		}
+	}
+}
+function nol_stok() {
+    var jum_row = document.getElementById('mainTable').tBodies[0].rows.length;
+    if (confirm('Nol Kan Nilai real ?'))
+	{
+		for(var i=0;i<jum_row;i++) 
+		{
+			if (document.getElementById('is_save_take['+i+']').value=='')
+			{
+				document.getElementById('real['+i+']').value = 0;
+				calculate(i);
+			}
+		}
+	}
+}
+
+function proses_all() {
+    var jum_row = document.getElementById('mainTable').tBodies[0].rows.length;
+    document.getElementById('save_all').value='yes';
+    var i = 0; 
+       
+		for(var i=0;i<jum_row;i++) 
+		{
+			if (document.getElementById('real['+i+']').value=='')
+			{
+				alert('Data real stock untuk  Obat/barang : '+document.getElementById('nama_brg['+i+']').value+'  Exp Date ='+document.getElementById('exp_date['+i+']').value+' Masih Kosong');
+				return false;
+			}
+			
+			
+			if ( (document.getElementById('akhir['+i+']').value<0) && (document.getElementById('is_save_adj['+i+']').value=='f') )
+			{
+				alert('Data stock Akhir untuk  Obat/barang : '+document.getElementById('nama_brg['+i+']').value+'  Exp Date ='+document.getElementById('exp_date['+i+']').value+' Negatif');
+				return false;
+			}
+			
+		}
+	
+	
+	
+    if(confirm('Pastikan data-data telah diisi dengan benar. Lanjutkan proses ?')) {
+        document.getElementById('frm_detail').submit();
+        document.getElementById('save_data').value ='Please Wait . . .';
+        document.getElementById('save_data').disabled = true;
+    }
+        
+}
+
+function simpan_data(id)
+{
+	var kode = document.getElementById('kode['+id+']');
+	var exp_date = document.getElementById('exp_date['+id+']');
+	var exp_date_asli = document.getElementById('exp_date_asli['+id+']');
+	var satuan = document.getElementById('satuan['+id+']');
+	var sisa = document.getElementById('sisa['+id+']');
+	var real = document.getElementById('real['+id+']');
+	var selisih = document.getElementById('selisih['+id+']');
+	var move = document.getElementById('move['+id+']');
+	var adj = document.getElementById('adj['+id+']');
+	var akhir = document.getElementById('akhir['+id+']');
+	var nobatch = '';
+	var nobatch_asli= '';
+	var keterangan = document.getElementById('keterangan['+id+']');
+	var id_stock = document.getElementById('id_stock['+id+']');
+	
+	var kode_gk = document.getElementById('kode_gk');
+	var kel_brg = document.getElementById('kel_brg');
+	var brg = document.getElementById('brg');
+	
+	var save_btn = document.getElementById('save_btn['+id+']');
+	
+	var gltid = document.getElementById('gltid['+id+']');
+	var stidd = document.getElementById('stidd['+id+']');
+	var isdraft=document.getElementById('isdraft');
+	var is_save_take= document.getElementById('is_save_take['+id+']');
+	var is_save_adj= document.getElementById('is_save_adj['+id+']');
+    var id_parent= document.getElementById('id_parent['+id+']');
+    var halstok = document.getElementById('halstok2');
+    var mrpid = document.getElementById('mrpid2');
+	var nama_brg = document.getElementById('nama_brg['+id+']');
+	
+    if ( (document.getElementById('akhir['+id+']').value<0) && (document.getElementById('is_save_adj['+id+']').value=='f') ) {
+		alert('Data stock Akhir untuk  Obat/barang : '+document.getElementById('nama_brg['+id+']').value+'  Exp Date ='+document.getElementById('exp_date['+id+']').value+' Negatif');
+		return false;
+	}
+    
+	vlink = 'kode_gk='+kode_gk.value+'&kel_brg='+kel_brg.value+'&brg='+brg.value+'&halstok='+halstok.value+'&mrpid='+mrpid.value;
+	vlink += '&kode_brg='+kode.value+'&exp_date='+exp_date.value+'&exp_date_asli='+exp_date_asli.value+'&satuan='+satuan.value+'&id_parent='+id_parent.value; 
+	vlink += '&sisa='+sisa.value+'&real='+real.value+'&selisih='+selisih.value+'&move='+move.value+'&adj='+adj.value+'&akhir='+akhir.value;
+	vlink += '&isdraft='+isdraft.value+'&nobatch='+nobatch.value+'&keterangan='+keterangan.value+'&nobatch_asli='+nobatch_asli.value+'&id_stock='+id_stock.value;
+	vlink += '&is_save_take='+is_save_take.value+'&is_save_adj='+is_save_adj.value+'&tampil={TAMPILNYA}';
+	
+	if(save_btn.value=='Edit' || save_btn.value=='Save Final')
+	{
+		vlink += '&stidd='+stidd.value+'&gltid='+gltid.value;
+		edit = 'yes';
+	}
+	else
+		edit = 'no';
+		
+	vlink = '?mod=farmasi_revaluation&cmd=stock_take&save=yes&edit='+edit+'&stid={STID}&row={ROW}&'+vlink;
+	//alert(vlink);
+	window.location.replace(vlink+'&nama_brg='+nama_brg.value);
+}
+function simpan_ALLdata()
+{
+	isdraft=document.getElementById('isdraft');
+	vlink = '?mod=farmasi_revaluation&cmd=stock_take&save_all=yes';
+	//alert(vlink);
+	
+	window.location.replace(vlink);
+}
+
+function preview() {
+    
+    var kode_gk = document.getElementById('kode_gk').value;
+	var isdraft = document.getElementById('isdraft').value;
+	var kode_golbrg = document.getElementById('kode_golbrg').value;
+	var brg = document.getElementById('brg').value;
+	var kode_satuansearch=document.getElementById('kode_satuansearch').value;
+   var kel_brg = document.getElementById('kel_brg').value;
+   var mrpid = (document.getElementById('mrpid').value=='')?'0':document.getElementById('mrpid').value;
+   var jenis_brg = $('input[name=jenis_brg]:checked', '#frm').val();
+   
+    if(kode_gk=='')
+        alert('Ruangan belum dipilih !');
+    else
+        window.open('print.php?mod=print_stock_count&kel_brg='+kel_brg+'&brg='+brg+'&kode_golbrg='+kode_golbrg+'&kode_gk='+kode_gk+'&isdraft='+isdraft+'&jenis_brg='+jenis_brg+'&kode_satuansearch='+kode_satuansearch+'&mrpid='+mrpid,'Window1','menubar=no,scrollbars=yes,,toolbar=no'); 
+
+}
+
+function cek_angka(e,id){
+    var ank=e.charCode? e.charCode : e.keyCode;
+    
+    if ((ank!=8) && (ank!=46) && (ank!=45) && (!(ank>=37)||!(ank<=40)))
+		{        
+        if (ank<48||ank>57)
+				{
+					if (ank!=9)
+				{return false;}
+        }
+    }
+}
+
+function cek_angkapositif(e,id){
+    var ank=e.charCode? e.charCode : e.keyCode;
+    
+    if ((ank!=8) && (ank!=46) && (!(ank>=37)||!(ank<=40)))
+		{        
+        if (ank<48||ank>57)
+			{
+				if (ank!=9)
+				{return false;}
+			}
+    }
+}
+function cekKeterangan(id)
+{
+	
+	if(document.getElementById('keterngan['+id+']') != '' || document.getElementById('selisih['+id+']').value !=0 )
+	{
+		document.getElementById('save_btn['+id+']').style.display = '';
+	}	
+	else
+	{
+		document.getElementById('save_btn['+id+']').style.display = 'none';
+	}
+}
+
+function cekSearch() {
+    if ((document.getElementById('brg').value!='') && (document.getElementById('brg').value.length <3)) {
+        alert('Pencarian nama/kode item minimal 3 huruf !');
+        return false;
+    }
+    
+    document.getElementById('frm').submit();
+}
+
+</script>
+
+<h1>{LIST}</h1>
+
+<form id="frm" name="frm" action="?mod=farmasi_revaluation&cmd=stock_take&{SID}" method="GET" style="width: 700px;" class="centered">
+<input name="mod" type="hidden" value="farmasi_revaluation" />
+<input name="cmd" type="hidden" value="stock_take" />
+<table width="100%">
+  <tr>
+    	<td width="20%" class="label">{KEL}</td>
+    	<td width="30%">{KEL_BRG}</td>
+    	<td width="20%" class="label">{GUDANG}</td>
+    	<td>{SGUDANG}</td>
+    </tr>
+    <tr>
+	  <td class="label">{Satuankecil}</td>
+	  <td>{VSATKECIL}</td>
+      <td class="label">Rak Penyimpanan</td>
+      <td>{VCB_RAK}<div id="loading" style="display: none;"><img src="images/busy.gif" /></div></td>
+    </tr>
+    <tr >
+	  <td class="label">{Halaman}</td>
+	  <td><input type="text" name="halstok" id="halstok" style="width:20%" value="{VHAL}"/></td>
+	  <td class="label">Jenis Barang</td>
+	  <td><input type="radio" name="jenis_brg" id="jenis_brg1" value="f" {CHK1}/> Farmasi <input type="radio" name="jenis_brg" id="jenis_brg1" value="t" {CHK2}/> Logistik </td>
+    </tr>
+	<tr>
+	  <td class="label">{GOLBRG}</td>
+	  <td colspan="3">{VGOLBRG}</td>
+    </tr>
+	<tr>
+	  <td class="label">{NMBRG}</td>
+	  <td colspan="3"><input type="text" value="{BRG}" name="brg" id="brg" style="width:100%"/></td>
+    </tr>
+	<tr >
+    	<td class="label">&nbsp;</td>
+    	<td colspan="3">
+        <!--<label><input type="checkbox" name="tampil" id="tampil" value="1" {CHECKEDVAL}  />{TAMPILKAN}</label> -->
+          <select name="tampil" id="tampil">
+            <option value="1" {SELECTED1}>All</option>
+            <option value="2" {SELECTED2}>Tampilkan yang belum disave</option>
+            <option value="3" {SELECTED3}>Tampilkan yang sudah disave</option>
+          </select>
+       </td>
+    </tr>
+</table>
+<input type="button"  value="{LIHAT}" onclick="cekSearch();" />
+<span class="centered" style="width: 700px;">
+<input name="isdraft" type="hidden" id="isdraft" value="{isdraft}" />
+<span class="centered" style="width: 700px;"><span class="centered" style="width: 700px;">
+<input type="{VBUTTON}"  value="{PRINT STOCK COUNT}" onclick="preview();" />
+</span></span></span>
+</form>
+
+<form id="frm_detail" name="frm_detail" action="?mod=farmasi_revaluation&cmd=stock_take&{SID}" method="POST" style="width: 95%;" class="centered">
+<input type="hidden" name="save_all" id="save_all"/>
+<span class="centered" style="width: 95%;">
+<input name="isdraft2" type="hidden" id="isdraft2" value="{isdraft}" />
+<input name="stid" type="hidden" id="stid" value="{STID}" />
+<input name="kodegk_all" type="hidden" id="kodegk_all" value="{kodegk_all}" />
+<input name="kodegk" type="hidden" id="kodegk" value="{kodegk_all}" />
+<input name="row" type="hidden" id="row" value="{getrow}" />
+<input name="brg2" type="hidden" id="brg2" value="{BRG}" />
+<input type="hidden" name="halstok" id="halstok2" value="{VHAL}" />
+<input type="hidden" name="mrpid" id="mrpid2" value="{VMRPID}" />
+<input type="hidden" name="kel_brg" id="kel_brg" value="{VKEL_BRG}" />
+</span>
+<table width="100%" id="mainTable">
+  <thead align="center"> 
+    <tr>
+    <th width="8%">{KODE}</th>
+    <th>{NM_ITEM}</th>
+    <th width="8%" >{EXP}</th>
+    <!--<th width="8%" >{NOBATCH}</th> -->
+    <th width="8%">{UNIT}</th>
+    <th width="8%">{TERSEDIA}</th>
+    <!--
+    <th width="8%">{WACOST}</th>
+    <th width="8%">{Amount}</th> -->
+    <th width="8%">{REAL}</th>
+    <th width="8%">{SELISIH}</th>
+    <th width="8%">{MOVEMENT}</th>
+    <th width="8%">{ADJ}</th>
+    <!--<th width="8%">{Amount}</th> -->
+    <th width="8%">{AKHIR}</th>
+    <th width="8%">{KETERANGAN}</th>
+    <th width="8%">{SAVE}</th>
+    <th width="8%">Simpan Stoktake</th>
+    </tr>
+    </thead>
+    <tbody>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr class="{CLASSFINISH}"> 
+    <td align="center"><NOBR>{CODES}
+        <input type="hidden" name="is_save_take[{VNO}]" id="is_save_take[{VNO}]" value="{VSAVETAKE}" />
+        <input type="hidden" name="is_save_adj[{VNO}]" id="is_save_adj[{VNO}]" value="{VSAVEADJ}" />
+        <input type="hidden" name="kode[{VNO}]" id="kode[{VNO}]" value="{CODES}" />
+        <input type="hidden" name="id_parent[{VNO}]" id="id_parent[{VNO}]" value="{VID_PARENT}" />
+        <input type="hidden" name="is_parent[{VNO}]" id="is_parent[{VNO}]" value="{VIS_PARENT}" />
+        
+    </td>
+    <td width="35%"><NOBR>{NAME}<input type="hidden" name="nama_brg[{VNO}]" id="nama_brg[{VNO}]" value="{NAME}" readonly="readonly"/></td>
+    <td align="center"><input type="text" name="exp_date[{VNO}]" id="exp_date[{VNO}]" value="{EXP_UNIT}" size="8" {VREAD} />
+    									 <input type="hidden" name="exp_date_asli[{VNO}]" id="exp_date_asli[{VNO}]" value="{EXP_UNIT}" /></td>
+    <!--<td align="center"  ><input type="text" name="nobatch[{VNO}]" id="nobatch[{VNO}]" value="{VBATCH}" {VREAD}/>
+    <input type="hidden" name="nobatch_asli[{VNO}]" id="nobatch_asli[{VNO}]" value="{VBATCH}" /></td> -->
+    <td align="center">{VUNIT}<input type="hidden" name="satuan[{VNO}]" id="satuan[{VNO}]" value="{VUNIT}" /></td>
+    <td align="center">{ONHAND} <input type="hidden" name="sisa[{VNO}]" id="sisa[{VNO}]" value="{ONHAND}" /></td>
+    <!--<td align="right">{VWACOST}
+      <input type="hidden" name="wacost[{VNO}]" id="wacost[{VNO}]" value="{VWACOST}" /></td>
+    <td align="right">{VAMOUNT}
+      <input type="hidden" name="wacost[{VNO}]" id="wacost[{VNO}]" value="{VAMOUNT}" /></td> -->
+    <td align="center"> <input name="real[{VNO}]" type="text" id="real[{VNO}]" size="5" onkeypress="return cek_angkapositif(event,this.id);" onchange="calculate({VNO});" value="{VREAL}" /><input type="hidden" name="realasli[{VNO}]" id="realasli[{VNO}]" value="{VREAL}" /> </td>
+    <td align="center"> <input name="selisih[{VNO}]" type="text" id="selisih[{VNO}]" size="5" readonly="readonly" value="{VSELISIH}" /></td>
+    <td align="center">{VMOVEMENT} <input type="hidden" name="move[{VNO}]" id="move[{VNO}]" value="{VMOVEMENT}" /></td>
+    <td align="center"><input name="adj[{VNO}]" type="text" id="adj[{VNO}]" size="7" onkeypress="return cek_angka(event,this.id);" onchange="re_calculate({VNO});" value="{VADJ}" />
+      <input type="hidden" name="adjasli[{VNO}]" id="adjasli[{VNO}]" value="{VADJ}" /></td>
+   <!-- <td align="center"><input name="vadjamount[{VNO}]" type="text" id="vadjamount[{VNO}]" size="15" readonly="readonly" value="{VADJAM}"/></td> -->
+    <td align="center"><input name="akhir[{VNO}]" type="text" id="akhir[{VNO}]" size="5" readonly="readonly" value="{VAKHIR}" /></td>
+    <td align="center"><input name="keterangan[{VNO}]" type="text" id="keterangan[{VNO}]"  value="{VKET}" onkeypress="cekKeterangan({VNO});" /></td>
+    <td align="center"><input type="hidden" name="gltid[{VNO}]" id="gltid[{VNO}]" value="{GLTID}" />
+					   <input type="hidden" name="stidd[{VNO}]" id="stidd[{VNO}]" value="{STIDD}" />
+                       <input type="hidden" name="id_stock[{VNO}]" id="id_stock[{VNO}]" value="{vid_stock}" />
+                       <input name="save_btn[{VNO}]" id="save_btn[{VNO}]" type="button" value="{BTNSAVE}" onclick="simpan_data({VNO});" {VDIS} /></td>
+    <td align="center">&nbsp;</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  </tbody>
+  <tfoot>
+  <tr>
+  		<td colspan="17" class="label">{PREV} {NEXT}</td>
+  </tr>
+  </tfoot>
+</table>
+<input type="{VBUTTON}" value="{Samakan Stok}" onclick="samakan_stok();" /> <input type="button" value="{Save All}" id="save_data" onclick="proses_all();" {VBDIS} />
+<input type="{VBUTTON}" value="NILAI REAL NOL " onclick="nol_stok();" /> 
+</form>
+<script type="text/javascript">
+
+$(document).ready(function(){
+    
+    jQuery.fn.chainSelect = function( target, settings ) 
+    {
+      return this.each( function()
+      {
+    	$(this).change( function( ) 
+    	{
+    		settings = jQuery.extend(
+    		{
+    			after : null,
+    			before : null,
+                //param : array(),
+    			usePost : false,
+                url : null,
+    			defaultValue : null,
+    			parameters : {'_id' : $(this).attr('id'), '_name' : $(this).attr('name')}
+            } , settings);
+    
+    		settings.parameters._value =  $(this).val();
+            
+    		if (settings.before != null) 
+    		{
+    			settings.before( target );
+    		}
+    
+    		ajaxCallback = function(data, textStatus) 
+    		{
+    			$(target).html("");//clear old options
+    			data = eval(data);//get json array
+    			for (i = 0; i < data.length; i++)//iterate over all options
+    			{
+    			  for ( key in data[i] )//get key => value
+    			  {	
+    					$(target).get(0).add(new Option(data[i][key],[key]), document.all ? i : null);
+                  }
+    			}
+    
+    			if (settings.defaultValue != null)
+    			{
+    				$(target).val(settings.defaultValue);//select default value
+    			} else
+    			{
+    				$("option:first", target).attr( "selected", "selected" );//select first option
+    			}
+    
+    			if (settings.after != null) 
+    			{
+    				settings.after(target);
+    			}
+    
+    			$(target).change();//call next chain
+    		};
+                
+    		if (settings.usePost == true)
+    		{
+    			$.post( settings.url, settings.parameters, ajaxCallback );
+    		} else
+    		{
+    		    //$.get( url, settings.parameters, ajaxCallback );
+    			$.get( settings.url, settings.parameters, ajaxCallback );
+    		}
+    	});
+      });
+    };
+
+    $(function(){
+        $('#kode_gk').chainSelect('#mrpid',
+        {
+        
+        	before:function (target) //before request hide the target combobox and display the loading message
+        	{ 
+        		$("#loading").css("display","inline");
+        		$(target).css("display","none");
+        	},
+        	after:function (target) //after request show the target combobox and hide the loading message
+        	{ 
+        		$("#loading").css("display","none");
+        		$(target).css("display","inline");
+        	},
+            url:'?mod=farmasi_revaluation&cmd=get_rak'
+        });
+    });
+});
+
+
+
+</script>
+<!-- end pharmacy_depot_stock_take.html -->

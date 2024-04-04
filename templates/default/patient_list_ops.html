@@ -1,0 +1,44 @@
+<!-- start patient_list_ops -->
+<table width="100%"   >
+  <tr> 
+    <td width="71%" align="left" >
+		<table width="100%"  align="left"  >
+          <tr align="left" bgcolor="#677E88"> 
+            <td colspan="4"><font size="2"><img src="images/icon/{ICON}" width="20"  align="absmiddle"></font> 
+              <font color="#FFFFFF">{JUDUL}</font></td>
+          </tr>
+<!-- BEGIN DYNAMIC BLOCK: row -->
+          <tr> 
+            <td  align="left" bgcolor="EAF6EC">{NOREG}</td>            
+            <td width="75%"  colspan="3" align="left" > <font color="#FF0000"><a href="?mod=patient_list_ops&cmd={CMD}&regpid={REGPID}" onClick="{ON}">{VREP}</a></font></td>
+          </tr>
+<!-- END DYNAMIC BLOCK: row -->
+          <tr> 
+            <td  align="left" bgcolor="EAF6EC">&nbsp;</td>
+            <td  colspan="3" align="left" >&nbsp;</td>
+          </tr>
+          <tr> 
+            <td  colspan="4" align="center" >{PREVNEXT}</td>
+          </tr>
+          <tr> 
+            <td  colspan="4" align="center" >
+<!-- BEGIN DYNAMIC BLOCK: tambah -->
+				<input type="submit"  onClick="window.location.replace('?mod=patient_list_ops&cmd=add_r2pp&regpid={REGPID}&pid={PID}')" name="add" value="{ADD}">&nbsp;&nbsp;
+<!-- END DYNAMIC BLOCK: tambah -->
+				<input type="submit"  onClick="history.go(-1);" name="close" value="{CLOSE}">
+			</td>
+          </tr>
+		</table>
+	</td>
+    <td width="29%" align="center">
+
+{MED_MENU}
+
+      <br>
+
+{OPS_MENU}
+      
+    </td>
+  </tr>
+</table>
+<!-- end patient_list_ops -->

@@ -1,0 +1,57 @@
+<!-- start manual_journal_list -->
+
+<script language="JavaScript">
+
+function edit_cfgroup(BARIS,DESC){
+		
+	var tbl = document.getElementById("table");whats that 
+	var brs = tbl.rows[BARIS];
+	var cel=brs.cells[7];
+	var data=cel.innerHTML;
+	cel.innerHTML = DESC;
+ 
+}
+</script>
+
+{MTITLE}
+
+	{search_by_date}
+<center>
+
+	&nbsp;<br /><br />
+
+<!-- b.gltdid,b.debet, b.credit,b.detailnote,b.trans_date,b.cf_group_id,
+      					 				d.coacode,d.coaname,c.dcccode||' '||c.dccname AS cc
+-->
+
+  <div id=tableIn>
+	<table class=table_boxed width=100% id="table">
+	<tr><td  align="center" valign="middle" class="title">No. </td>
+  <td align="center" size="5%" valign="middle" class="title">Posting Date</td>
+  <td align="center" valign="middle" class="title">COA</td>
+  <td align="center" valign="middle" class="title">Debet</td>
+  <td align="center" valign="middle" class="title">Credit</td>
+  <td align="center" size="20%" valign="middle" class="title">Description</td>
+  <td align="center" valign="middle" class="title">Cashflow Group</td>
+  <td align="center" valign="middle" class="title">Cost Center <br> [Trans. Type]</td>
+  </tr>
+	<!-- BEGIN DYNAMIC BLOCK: row -->	
+	<tr >
+		<td align="center" valign="middle" class="{VRC}">{VNO} &nbsp;</td>
+    <td class="{VRC}" align="center" width="85" NOWRAP valign=top> {VDATE}</td>
+		<td class="{VRC}" NOWRAP >{VCOA}</td>
+		<td class="{VRC}" align="right"> {VDEB}</td>
+		<td class="{VRC}" align="right"> {VCRE}</td>
+		<td class="{VRC}"> {VDESC}</td>
+		<td class="{VRC}"> {VCF}</td>
+		<td class="{VRC}"> {VCC}</td>
+ </tr>
+	<!-- END DYNAMIC BLOCK: row -->	
+	<tr><td colspan=6>&nbsp;</td></tr>
+  </table>
+  </div>
+
+	<br />&nbsp;<br>
+
+</center>
+<!-- end manual_journal_list -->

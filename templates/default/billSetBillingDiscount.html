@@ -1,0 +1,80 @@
+<!-- START billSetBillingDiscount -->
+<script language="javascript">
+function changeValue(bphid, check)
+{
+		varSuffix = '[' + bphid + ']';
+		var valType = MWJ_findObj('disctype' + varSuffix);
+		var oPotongan = MWJ_findObj('disc' + varSuffix);
+		
+		if(check.checked) {
+			valType.disabled = false;
+			oPotongan.disabled = false;
+		} else {
+			valType.disabled = true;
+			oPotongan.disabled = true;
+		}
+}
+
+function hitungPotongan(bphid)
+{
+		varSuffix = '[' + bphid + ']';
+		var valType = MWJ_findObj('disctype' + varSuffix).value;
+		var oPotongan = MWJ_findObj('disc' + varSuffix);
+		// normal condition can't make discount
+		if(valType == 'n' && parseInt(oPotongan.value)>0) 
+		{
+			alert('Please select discount type first');
+			oPotongan.value = '';
+			return;
+		}
+}
+</script>
+<h1><img src="images/icns/approved.gif" align="absmiddle"> {TITLE}</h1>
+<div class="listing">
+<table class="centered" style="width:100%">
+  <tr>
+    <th colspan="2">{Data Pasien}</th>
+  </tr>
+  <tr>
+    <td width="30%" class="label">{No. RM}</td>
+    <td>{NORM}</td>
+  </tr>
+  <tr>
+    <td class="label">{Nama Pasien}</td>
+    <td>{NAME_REAL}</td>
+  </tr>
+  <tr>
+    <td class="label">{No.Registrasi}</td>
+    <td>{REGPID}</td>
+  </tr>
+  <tr>
+    <td class="label">{Jaminan Kelas Perawatan}</td>
+    <td>{SJP}    
+    <!--<input class="buttons" type="button" name="button" id="button" value="Ubah" onclick="ubah_sjp()" />-->
+    </td>
+  </tr>
+</table>
+</div>
+
+<form name="frmSaveDraft" action="?mod=set_billing_discount&act=sv&pid={VPID}&regpid={VREGPID}&{SID}" method="post">
+<table class="centered" style="width:100%">
+  <tr>
+    <th width="1%">&nbsp;</th>
+    <th><strong>{Header} </strong></th>
+    <th width="25%"><strong>{Tipe Discount} </strong></th>
+    <th width="10%"><strong>{Disc}(%)</strong></th>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+    <td><input name="check[{VBPHID}]" type="checkbox" id="check[{VBPHID}]" value="{VBPHID}" onclick="changeValue({VBPHID}, this);" /></td>
+    <td>{vheader}</td>
+    <td align="center" >{VDISC_TYPE}</td>
+    <td align="right"><input name="disc[{VBPHID}]" type="text" class="moneyval" id="disc[{VBPHID}]" value="{VDISCOUNT}" size="3" onchange="hitungPotongan({VBPHID});" disabled="disabled"></td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+</table>
+<input type="submit" name="bSubmit" id="bSubmit" value="SAVE DRAFT" class="buttons"  />
+&nbsp;
+<input type="button" name="bCancel" id="bCancel" value="Tutup" class="buttons" onclick="window.close();"/>
+</form>
+<!-- END billSetBillingDiscount -->

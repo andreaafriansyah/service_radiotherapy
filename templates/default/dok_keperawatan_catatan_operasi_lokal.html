@@ -1,0 +1,70 @@
+<!-- start catatan sedasi anastesi-->
+<script type="text/javascript">
+    function cek_cara(){
+        $('#btn_simpan').css('display','');
+        $('#btn_edit').css('display','none');
+        var z = document.querySelectorAll('#check_cara');
+    
+        for(i=0;i<=z.length;i++){
+            z[i].disabled=false;
+        }
+    }
+</script>
+<style type="text/css">
+	textarea{
+		width: 100%;
+	}
+</style>
+<form name="frm" method="post" action="?mod=dok_keperawatan&cmd=catatan_operasi_lokal_add&regpid={REGPID}&pid={PID}&{SID}">
+	<div class="tableInfo" style="margin:0;">Catatan Opearsi dengan Lokal Anestesi</div>
+	<table width="100%">
+    	<tr>
+    		<td colspan="3" class="label">Komplikasi akut dan penanganan yang dilakukan</td>
+    	</tr>
+    	<tr>
+    		<td colspan="3"><textarea id="check_cara" {DISABLED} name="komplikasi" style="height: 200px;" id="check_cara" {DISABLED}>{komplikasi}</textarea></td>
+    	</tr>
+    	<tr>
+    		<td colspan="3" class="label">Deskripsi tindakan dan temuan penting</td>
+    	</tr>
+    	<tr>
+    		<td colspan="3"><textarea id="check_cara" {DISABLED} name="deskripsi_tindakan" style="height: 200px;" id="check_cara" {DISABLED}>{deskripsi_tindakan}</textarea></td>
+    	</tr>
+    	<tr>
+    		<td class="group tits" colspan="2">Perintah Post Operasi</td>
+    	</tr>
+    	<tr>
+    		<td class="label">Pemeriksaan PA</td>
+    		<td><input id="check_cara" {DISABLED} type="radio" name="pa" value="ya" id="check_cara" {DISABLED} {pa1}>Ya <input id="check_cara" {DISABLED} type="radio" name="pa" value="tidak" id="check_cara" {DISABLED} {pa2}>Tidak</td>
+    		<td class="label">Terapi</td>
+    	</tr>
+    	<tr>
+    		<td colspan="2" class="label">Pengawasan</td>
+    		<td rowspan="4"><textarea id="check_cara" {DISABLED} name="terapi" style="height: 200px" id="check_cara" {DISABLED}>{terapi}</textarea></td>
+    	</tr>
+    	<tr>
+    		<td colspan="2"><textarea id="check_cara" {DISABLED} name="pengawasan" id="check_cara" {DISABLED}>{pengawasan}</textarea></td>
+    	</tr>
+    	<tr>
+    		<td colspan="2" class="label">Kontrol</td>
+    	</tr>
+    	<tr>
+    		<td colspan="2"><textarea id="check_cara" {DISABLED} name="kontrol" id="check_cara" {DISABLED}>{kontrol}</textarea></td>
+    	</tr>
+    	<tr align="center">
+    		<td colspan="4" align="center">
+    			Semarang, {TGL}<br>
+    			Dokter Operator<br><br><br><br>
+    			{CBDOK}<br>
+    			Tanda tangan dan nama terang
+    		</td>
+    	</tr>
+	</table>
+	<hr style="border: 2px solid #99BBE8;">
+    <input type="hidden" name="mode" value="{vmode}">
+    <input type="submit" value="{VSUBMIT}" id="btn_simpan" style="display: {display}">
+    <input type="button" name="edit" value="Edit Data" onclick="cek_cara();" id="btn_edit" style="display: {display_edit}"/>
+    <input type="button" name="print" value="PRINT" onclick="popFullScreen('print.php?mod=dok_keperawatan_frame&cmd=catatan_operasi_lokal&is_print=t&regpid={REGPID}&pid={PID}');return false;" style="display: {display_print}" />
+    <!-- <a href="?mod=print_pengkajian_perawat_kajian_pasien&cmd=pengkajian_rawat_inap_perawat_kajian_pasien&is_excel=t&regpid={REGPID}&pid={PID}&arpkid={ARPKID}&tampil=t"><input id="check_cara" {DISABLED} id="check_cara" {DISABLED} id="check_cara" {DISABLED} id="check_cara" {DISABLED} type="button" name="excel" value="Export To Excel"  style="display: {display_print}"></a> -->
+</form>
+<!--end dok_keperawatan_pra1

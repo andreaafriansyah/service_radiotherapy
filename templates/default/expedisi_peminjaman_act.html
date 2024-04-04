@@ -1,0 +1,87 @@
+<!--start expedisi_peminjaman.html-->
+<script lang="javascript">
+function show(){
+    document.getElementById('disp1').style.display=''; 
+    document.getElementById('disp2').style.display=''; 
+    document.getElementById('disp3').style.display=''; 
+    document.getElementById('disp4').style.display='none'; 
+}
+function hide(){
+    document.getElementById('disp1').style.display='none'; 
+    document.getElementById('disp2').style.display='none'; 
+    document.getElementById('disp3').style.display='none'; 
+    document.getElementById('disp4').style.display=''; 
+}
+
+</script>
+
+<div class="general-container">
+    <form name="frm" id="frm" action="?mod=expedisi&cmd=act_peminjaman&act={ACT}" method="post" style="" class="forms" >    
+        <header>{PEMINJAMAN_STATUS}</header>
+        <div class="padding-10 form-bg">
+            <fieldset class="fth">
+                <div>
+                    <label>{RM}</label>
+                    {VRM}<input type="hidden" name="pid" value="{VPID}" />
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{NAMA}</label>
+                    {VNAMA}
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{TYPE}</label>
+                    <div style="display: {DISP1};">
+                        <input type="radio" name="type_peminjam" id="type1" value="1" onclick="show();" {CHK1} /> {Rumah Sakit}
+                        <input type="radio" name="type_peminjam" id="type2" value="2" onclick="hide();" {CHK2}/> {Other}
+                    </div>
+                    <div style="display: {DISP2};">{VTYPEPINJ}</div>
+                </div>
+            </fieldset>
+            <fieldset class="fth" id="disp1" style="display: {DISP3};">
+                <div>
+                    <label>{UNIT}</label>
+                    {VUNIT}
+                </div>
+            </fieldset>
+            <fieldset class="fixed">&nbsp;</fieldset>
+            <fieldset class="fth" id="disp2" style="display: {DISP3};">
+                <div>
+                    <label>{DOKTER}</label>
+                    {VDOKTER}
+                </div>
+            </fieldset>
+            <fieldset class="fth" id="disp3" style="display: {DISP3};">
+                <div>
+                    <label>{PERAWAT}</label>
+                    {VPERAWAT}
+                </div>
+            </fieldset>
+            <fieldset class="fth" id="disp4" style="display: {DISP4};">
+                <div>
+                    <label>{OTHER}</label>
+                    <input type="text" name="other" id="other" value="{VOTHER}" />
+                </div>
+            </fieldset>
+            <fieldset class="fth" style="display: {DISP5};">
+                <div>
+                    <label>{OTHER}</label>
+                    {VOTHER}
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{KETERANGAN}</label>
+                    <textarea cols="54" name="keterangan"></textarea>
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <input type="submit" name="Submit" value="{Simpan}"  class="btn btn-primary">
+        </footer>
+    </form>
+</div>
+<!--end expedisi_peminjaman.html-->

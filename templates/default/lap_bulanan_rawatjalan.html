@@ -1,0 +1,66 @@
+<!-- start lap_bulanan_rawatjalan.html -->
+<h1>{Sensus Bulanan Rawat Jalan}</h1>
+<form method="POST" action="?mod=sensus_bulanan_rawatjalan" name="frm" id="frm" style="width: 450px;" class="centered">
+  <table width="100%">
+    <tr> 
+      <td width="25%" class="label">{Periode_Tanggal}</td>
+      <td>
+      
+        <input type="text" name="tgl1" id="tgl1" size="20" maxlength="10" readonly="readonly" value="{tgl1}" /> 
+        <img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl1', 'dd-mm-y')" />
+        &nbsp; - &nbsp; 
+        <input type="text" name="tgl2" id="tgl2" size="20" maxlength="10" readonly="readonly" value="{tgl2}" /> 
+        <img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl2', 'dd-mm-y')" />
+  
+        </td>
+    </tr>
+  </table>
+<input name="tampil_button" type="submit"  value=" {Tampil} " >     
+</form>
+
+<div class="listing">
+<table width="100%">
+  <thead>
+  
+  <tr align="center"  > 
+    <th width="17%" height="24" >No</th>
+    <th width="27%">{Tanggal}</th>
+    <th width="37%">{Hari} </th>
+    <th width="19%">{Jumlah_Poli}</th>
+    <th width="19%">{Jumlah_ugd}</th>
+    <th width="19%">{Jumlah_otc}</th>
+	</tr>
+  </thead>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr > 
+    <td>{VNO}</td>
+    <td>{Vtanggal}</td>
+    <td>{Vhari}</td>
+    <td>{Vjumlahpoli}</td>
+    <td>{Vjumlahugd}</td>
+    <td>{Vjumlahotc}</td>
+	</tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  <tr > 
+    <td colspan="3" align="right"><i>{Total}</i></td>
+    <td>{Vtotalpoli}</td>
+    <td>{Vtotalugd}</td>
+    <td>{Vtotalotc}</td>
+	</tr>
+	<tr>
+    <td colspan="5" align="right"><i>{Total} Klinik + UGD</i></td>
+    <td>{VTOTKU}</td>
+  </tr>
+  <tr>
+    <td colspan="5" align="right"><i>{Total} Semua</i></td>
+    <td>{VTOTALL}</td>
+  </tr>
+    <tfoot>
+    	<tr><td colspan="6"></td></tr>
+    </tfoot>
+</table>
+<input type="button" name="button"  value="{Tutup}" onclick="window.close();" />
+&nbsp;{SAVE_TO_EXCEL}
+
+</div>
+<!-- End lap_bulanan_rawatjalan.html -->

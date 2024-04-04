@@ -1,0 +1,12 @@
+<?xml version="1.0"?>
+<layout>
+<top>
+<part type="graphical" name="user" sub="auth" />
+<part type="graphical" name="person.patient" sub="view_module_name" />
+</top>
+<mid>
+	<part type="graphical" name="person.patient.kelahiran" sub="kelahiran_list" />
+	<part type="graphical" name="person.patient.kelahiran" sub="detail_bayi_edit" />
+</mid>
+<low><part type="graphical" name="blank" sub="blank" /></low>
+</layout>

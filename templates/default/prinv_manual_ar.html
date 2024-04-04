@@ -1,0 +1,103 @@
+<!-- START prinv_manual_ar.html -->
+<div class="print_po">
+<table style="border:none;width: 100%;">
+<thead style="border: none;">
+<tr style="border: none;">
+	<td class="hinfo" style="border:none;">
+	
+            <table class="cleared" style="font-size:10pt; font-family:calibri;float:left;width:100%">
+<form action="?mod=print_invoice_company_bill&cmd=prinv_manual_ar_act&{MYSID}" method="post">
+<input type="hidden" name="invoice" id="invoice" value="{vinv}" />
+<input type="hidden" name="keterangan" id="keterangan" value="{vket}" />
+<input type="hidden" name="periode" id="periode" value="{vper}" />
+<input type="hidden" name="gltid" id="gltid" value="{gltid}" />
+<input type="hidden" name="coid" id="coid" value="{coid}" />
+<input type="hidden" name="gaaid" id="gaaid" value="{gaaid}" />
+<div style="{VIEW_ONLY}" id="divButtons" class="print_function">
+<input type="submit" value="DONE EDITING" />
+
+</div>
+
+			<tr><td colspan="3" style="padding:0 0 10px 0">{VCITY}, <input type="text" name="tanggal_inv" id="tanggal_inv" value="{VTANGGAL_INV}"></td></tr>
+			<tr><td style="padding:0;width:50px" nowrap>Nomor </td>
+				<td style="padding:0;width:5px">&nbsp;&nbsp;&nbsp;:&nbsp;&nbsp;&nbsp;</td>
+				<td style="padding:0;"><input type="text" name="vinv" id="vinv" value="{vinv}" onkeyup="$('#invoice').val(this.value);" style="width:50%;"></td></tr>
+			<tr><td style="padding:0;" nowrap>Lampiran </td>
+				<td style="padding:0;width:5px">&nbsp;&nbsp;&nbsp;:&nbsp;&nbsp;&nbsp;</td>
+				<td style="padding:0;">{VLAMP}</td></tr>
+			<tr><td style="padding:0;" nowrap>Hal </td>
+				<td style="padding:0;width:5px">&nbsp;&nbsp;&nbsp;:&nbsp;&nbsp;&nbsp;</td>
+				<td style="padding:0;"><input type="text" name="vhal" id="vhal" value="{VHAL}"></td></tr>
+				</form>
+			<tr><td colspan="3" style="padding:10px 0 10px 0">Kepada Yth,</td></tr>
+			<tr><td colspan="3" style="padding:0 0 10px 0"><strong>{VCOMPANY}</strong></td></tr>
+			<tr><td colspan="3" style="padding:0 0 10px 0"><strong>{VALM}</strong></td></tr>
+			
+			</table>
+			
+	</td>
+</tr>
+</thead>
+<tbody style="border: none;">
+<tr style="border: none;">
+	<td class="hinfo" style="border: none;">
+	
+		<table class="cleared" style="font-size:10pt; font-family:calibri;float:left;width:100%">
+		<tr><td colspan="3" style="padding:0 0 10px 0">Dengan hormat,</td></tr>
+		<tr><td colspan="3" style="padding:0 0 10px 0">Bersama dengan surat ini kami kirimkan surat tagihan atas nama :</td></tr>
+		<tr><td style="padding:0;width:50px" nowrap>Keterangan </td>
+			<td style="padding:0;width:5px">&nbsp;&nbsp;&nbsp;:&nbsp;&nbsp;&nbsp;</td>
+			<td style="padding:0;"><input type="text" name="vket" id="vket" value="{vket}" onkeyup="$('#keterangan').val(this.value);" style="width:50%;"></td></tr>
+		<tr><td style="padding:0;"nowrap>Periode </td>
+			<td style="padding:0;width:5px">&nbsp;&nbsp;&nbsp;:&nbsp;&nbsp;&nbsp;</td>
+			<td style="padding:0;"><input type="text" name="vper" id="vper" value="{vper}" onkeyup="$('#periode').val(this.value);" style="width:50%;"></td></tr>
+		
+		<tr ><td style="padding:0;"nowrap>Jumlah </td>
+			<td style="padding:0;width:5px">&nbsp;&nbsp;&nbsp;:&nbsp;&nbsp;&nbsp;</td>
+			<td style="padding:0;"><table style="font-size:10pt; font-family:calibri;float:left;width:60%"><tr><td style="padding:0;width:90px;" align="right">{VJUM}</td><td style="padding:0;width:px">&nbsp </td><tr></table></td>
+			
+			</tr>
+		<tr style="display: {DPAJAK};"><td style="padding:0;"nowrap>Ppn </td>
+			<td style="padding:0;width:5px">&nbsp;&nbsp;&nbsp;:&nbsp;&nbsp;&nbsp;</td>
+			<td style="padding:0;"><table style="font-size:10pt; font-family:calibri;float:left;width:100%"><tr><td style="padding:0;width:90px;" align="right">{VPJK}</td><td style="padding:0;width:px">&nbsp </td><tr></table></td></td></tr>
+            <tr><td style="padding:0;"nowrap>Total </td>
+			<td style="padding:0;width:5px">&nbsp;&nbsp;&nbsp;:&nbsp;&nbsp;&nbsp;</td>
+			<td style="padding:0;"><table style="font-size:10pt; font-family:calibri;float:left;width:100%"><tr><td style="padding:0;width:90px;" align="right">{VTOTAL}</td><td style="padding:0;width:px">&nbsp </td><tr></table></td></td></tr>
+		<tr><td style="padding:0;"nowrap>Terbilang </td>
+			<td style="padding:0;width:5px">&nbsp;&nbsp;&nbsp;:&nbsp;&nbsp;&nbsp;</td>
+			<td style="padding:0;">{VTBL}</td></tr>
+		<tr><td colspan="3" style="padding:10px 0 10px 0">Pembayaran dapat dilakukan hanya dengan petugas yang ditentukan oleh RSU Kasih Bunda dengan membawa surat tugas atau dapat juga mentransfer ke ACC kami :</td></tr>
+		<tr><td style="padding:0;" nowrap>Nama Bank </td>
+			<td style="padding:0;width:5px">&nbsp;&nbsp;&nbsp;:&nbsp;&nbsp;&nbsp;</td>
+			<td style="padding:0;">BCA</td></tr>
+		<tr><td style="padding:0;" nowrap>No Rekening </td>
+			<td style="padding:0;width:5px">&nbsp;&nbsp;&nbsp;:&nbsp;&nbsp;&nbsp;</td>
+			<td style="padding:0;">168-306-908-0</td></tr>
+		<tr><td style="padding:0;" nowrap>Atas Nama </td>
+			<td style="padding:0;width:5px">&nbsp;&nbsp;&nbsp;:&nbsp;&nbsp;&nbsp;</td>
+			<td style="padding:0;">RSU Kasih Bunda</td></tr>
+		<tr><td style="padding:0;" nowrap>Bank Code </td>
+			<td style="padding:0;width:5px">&nbsp;&nbsp;&nbsp;:&nbsp;&nbsp;&nbsp;</td>
+			<td style="padding:0;">CENAIDJA</td></tr>
+		<tr><td colspan="3" style="padding:10px 0 10px 0">Mohon Bukti pembayaran/transfer agar kirimkan kepada bagian keuangan RSIA Grand Family atau di 021-29673734, maksimal 3 hari setelah pembayaran dilakukan. Harap dicantumkan dengan lengkap : nomor kwitansi dan nominal yang dibayar.</td></tr>
+		<tr><td colspan="3" style="padding:0 0 10px 0">Atas kepercayaan dan kerjasamanya, diucapkan terimakasih.</td></tr>
+		</table>
+		
+	</td>
+</tr>
+</tbody>
+<tfoot style="border: none;">
+<tr style="border: none;">
+	<td class="hinfo" style="border: none;">RSU Kasih Bunda <br />
+	  <br /><br /><br />
+
+
+
+	<u>{VDIRUTKEUANGAN}</u><br />
+	{JABATAN}
+	</td>
+</tr>
+</tfoot>
+</table>
+</div>
+<!-- END prinv_manual_ar.html -->

@@ -1,0 +1,291 @@
+<script src="assets/jquery_select2/select2.full.min.js"></script>
+<script src="assets/jquery_select2/select2-dropdownPosition.js"></script>
+<link rel="stylesheet" href="assets/jquery_select2/select2.css">
+<style type="text/css">
+	.select2-container {
+		width: 100% !important;
+	}
+	form fieldset div span {
+		padding: 0px 0;
+		margin:0px 0;
+	}
+
+	.select2-results__option:not([id]) {
+		min-height: 12.8px;
+	}
+	.select2-container--default .select2-selection--single {
+		padding-left: 5px !important;
+	}
+	.select2-results {
+		font-size: 80%;
+	}
+</style>
+<script type="text/javascript">
+	$(document).ready(function () {
+		$('[name="did"]').select2({
+			dropdownPosition: 'below',
+		});
+	});
+</script>
+<script language="javascript">
+var addform;
+var editform;
+var addbutton;
+{VAR_JAVA}
+function show_add_form()
+{
+        div_add.innerHTML = addform;
+        if (div_edit.innerHTML != '') editform = div_edit.innerHTML;
+        div_edit.innerHTML = '';
+        //addb.innerHTML = '';
+  if (addb.name == 'addb')
+  {
+          addb.style.visibility = 'hidden';
+  }
+}
+
+
+function show_edit_form(starth,endh,jdid,wday,jpid,dsid)
+{
+        if (div_add.innerHTML != '') addform = div_add.innerHTML;
+        div_add.innerHTML = "";
+        div_edit.innerHTML = editform;
+        addb.innerHTML='';
+        selectCombo(frm2.hour_start,starth);
+        selectCombo(frm2.hour_end,endh+1);
+        selectCombo(frm2.bday,wday);
+        selectCombo(frm2.did,jdid);
+        selectCombo(frm2.pid,jpid);
+        frm2.dsid.value = dsid;
+        frm2.spare_time.value = arr_spaare_time[dsid];
+}
+
+function hide_all_form()
+{
+        //div_add.innerHTML = "";
+        //div_edit.innerHTML = "";
+        //addb.innerHTML = addbutton;
+        document.getElementsByName('did')[0].selectedIndex = 0;
+        document.getElementsByName('pid')[0].selectedIndex = 0;
+        document.getElementsByName('bday')[0].selectedIndex = 0;
+        document.getElementsByName('hour_start')[0].selectedIndex = 0;
+        document.getElementsByName('minute_start')[0].selectedIndex = 0;
+        document.getElementsByName('hour_end')[0].selectedIndex = 0;
+        document.getElementsByName('minute_end')[0].selectedIndex = 0;
+        document.getElementById('spare_time').value = "";
+        document.getElementById('room').value = "";
+}
+
+function chkform_addform(frm)
+{
+        var total = ($("#maks_kuota").val() == '' ? 0 : $("#maks_kuota").val());
+        var kuota_today = ($("#kuota_hari_ini").val() == '' ? 0 : $("#kuota_hari_ini").val());
+        var kuota_janji = ($("#kuota_janji").val() == '' ? 0 : $("#kuota_janji").val());
+
+        if((parseInt(kuota_janji) + parseInt(kuota_today)) != total){
+                alert('Total Subtitusi Kuota tidak sesuai dengan total maksimal kuota!');
+                return false;       
+        }
+
+
+        var jam_awal = parseInt(frm.hour_start.value);
+        var jam_akhir = parseInt(frm.hour_end.value);
+        if(jam_awal > jam_akhir)
+        {
+           alert('{Jam mulai tidak boleh lebih besar dari jam selesai} !');
+           frm.hour_start.focus();
+           frm.hour_start.style.backgroundColor = 'wheat';
+           return false;
+        }
+        if(frm.did.value == '') {
+                window.alert('{Mohon Pilih Departemen dan Dokter}');
+                return false;
+        }
+
+        if(frm.pid.value == '-1') {
+                window.alert('{Dokter belum dipilih !}');
+                return false;
+        }
+
+        if(frm.spare_time.value == '') {
+                window.alert('{Lama periksa per pasien belum diisi !}');
+                return false;
+        }        
+        //if(!checkBlank(frm.did,frm.pid)) return false;
+
+        return true;
+}
+function message(msg)
+{
+  var a = MWJ_findObj('pid');
+  var b = MWJ_findObj('did');
+  a.disabled = "disabled" ;
+  b.disabled = "disabled" ;
+        //document.all('pid',0).disabled = "disabled" ;
+        //document.all('did',0).disabled = "disabled" ;
+        //document.all('msgtxt',0).style.border = "";
+        //document.all('msgtxt',0).value = msg ;
+  var o = MWJ_findObj('msgtxt');
+  o.innerHTML = msg;
+}
+
+function calc_kuota(v='')
+{
+  var total = ($("#maks_kuota").val() == '' ? 0 : $("#maks_kuota").val());
+  var prs_today = ($("#persen_hari_ini").val() == '' ? 0 : $("#persen_hari_ini").val());
+  var prs_janji = ($("#persen_janji").val() == '' ? 0 : $("#persen_janji").val());
+  var kuota_today = ($("#kuota_hari_ini").val() == '' ? 0 : $("#kuota_hari_ini").val());
+  var kuota_janji = ($("#kuota_janji").val() == '' ? 0 : $("#kuota_janji").val());
+
+  if(v == 'persen_hari_ini'){
+        var kuota = parseFloat(parseInt(total) * parseInt(prs_today)) / 100;
+        $("#kuota_hari_ini").val(kuota.toFixed(0));
+  }
+
+  if(v == 'kuota_hari_ini'){
+        var kuota = parseFloat(parseInt(kuota_today) / parseInt(total)) * 100;
+        $("#persen_hari_ini").val(kuota.toFixed(2));
+  }
+
+  if(v == 'persen_janji'){
+        var kuota = parseFloat(parseInt(total) * parseInt(prs_janji)) / 100;
+        $("#kuota_janji").val(kuota.toFixed(0));
+  }
+
+  if(v == 'kuota_janji'){
+        var kuota = parseFloat(parseInt(kuota_janji) / parseInt(total)) * 100;
+        $("#persen_janji").val(kuota.toFixed(2));
+  }
+
+}
+function hanyaAngka(evt) {
+  var charCode = (evt.which) ? evt.which : event.keyCode
+   if (charCode > 31 && (charCode < 48 || charCode > 57))
+
+    return false;
+  return true;
+}
+</script>
+
+<style type="text/css">
+        .info2{
+                background: #cce2ff;
+                border: 1px solid #3276b1;
+                color: #3276b1;
+                padding: 5px;
+                margin-top: 5px;
+        }
+</style>
+
+<div class="general-container">
+
+<div id="div_add" name="div_add">
+    <form name="frm1" id="frm1" method="post" action="?mod=doctor_add_schedule2" onsubmit="return chkform_addform(this);" class="forms">
+        <header>Tambah Jadwal Dokter</header>
+        <input type="hidden" name="act" value="t">
+        <div class="padding-10 form-bg">
+            <fieldset class="hlf">
+                <div>
+                    <label>{NAMA_DEPARTEMEN}</label>
+                    {SELDEPT2}
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label>{NAMA_DOKTER} </label>
+                    {DOCTSEL}
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label>{HARI}</label>
+                    <select name="bday" id="bday">{OPT_DAY}</select>
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label class="float-fix">{JAM_PRAKTEK}</label>
+                    <select name="hour_start" class="float" style="width: 20%;">
+                        {OPT_HOUR}
+                    </select>
+                    <select name="minute_start" id="minute_start" class="float" style="width: 20%;">
+                        {OPT_MINUTE_S}
+                    </select>
+                    <span class="float" style="width: 20%; text-align: center;">Sampai</span>
+                    <select name="hour_end" class="float" style="width: 20%;">
+                        {OPT_HOUR_E}
+                    </select>
+                    <select name="minute_end" id="minute_end" class="float" style="width: 20%;">
+                        {OPT_MINUTE_E}
+                    </select>
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label>{Lama_Periksa_per_Pasien}</label>
+                    <input name="spare_time" type="text" id="spare_time" value="{VSPARE_TIME}" size="6" placeholder="Isi dengan angka dalam {Menit}" onkeypress='return cek_angka(event);'/>
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label>{Ruang}</label>
+                    <input name="room" type="text" id="room" value="{VROOM}" size="6" placeholder="Contoh : Ruang 1" />
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+            <div>
+              <label>Poli Eksekutif</label>
+              <span>
+                <input type="checkbox" name="is_vip" id="is_vip" {chk_vip} value="t"> Ya
+              </span>
+            </div>
+          </fieldset>
+            <fieldset style="display: {disp_qc};" class="">
+                <div class="info2">
+                    <label>
+                            Pengaturan Kuota Pendaftaran
+                            <label style="color: red;font-style: italic;font-size: 6pt;">*Berlaku untuk pendaftaran SIMRS,KIOSK,Mobile Apps</label>
+                    </label>
+                    <table width="100%">
+                        <tr>
+                            <td style="vertical-align: middle;background-color: #3276b1;color: white;border-bottom: 3px solid white;" class="label" width="20%" align="center">Maksimal Kuota</td>
+                            <td colspan="3"><input type="text" style="text-align:center;color: black;" name="maks_kuota" id="maks_kuota" value="" onkeypress="return hanyaAngka(event);" onkeyup="calc_kuota();"></td>
+                            <td style="vertical-align: middle;background-color: #3276b1;color: white;border-bottom: 3px solid white;" class="label" width="10%" align="center">Registrasi</td>
+                        </tr>
+                        <tr>
+                            <td style="vertical-align: middle;background-color: #3276b1;color: white;border-bottom: 3px solid white;" class="label" width="20%" align="center">Kuota Hari Ini</td>
+                            <td width="10%"><input type="text" style="text-align:center;color: black;" name="persen_hari_ini" id="persen_hari_ini" value="" onkeypress="return hanyaAngka(event);" onkeyup="calc_kuota('persen_hari_ini');"></td>
+                            <td style="vertical-align: middle;background-color: #fafafa;border-bottom: 3px solid white;" class="label" width="1%" align="center">%</td>
+                            <td><input type="text" style="text-align:center;color: black;" name="kuota_hari_ini" id="kuota_hari_ini" value="" onkeypress="return hanyaAngka(event);" onkeyup="calc_kuota('kuota_hari_ini');"></td>
+                            <td style="vertical-align: middle;background-color: #3276b1;color: white;border-bottom: 3px solid white;" class="label" width="10%" align="center">Registrasi</td>   
+                        </tr>
+                        <tr>
+                            <td style="vertical-align: middle;background-color: #3276b1;color: white;" class="label" width="20%" align="center">Kuota Perjanjian</td>
+                            <td width="10%"><input type="text" style="text-align:center;color: black;" name="persen_janji" id="persen_janji" value="" onkeypress="return hanyaAngka(event);" onkeyup="calc_kuota('persen_janji');"></td>
+                            <td style="vertical-align: middle;background-color: #fafafa;" class="label" width="1%" align="center">%</td>
+                            <td><input type="text" style="text-align:center;color: black;" name="kuota_janji" id="kuota_janji" value="" onkeypress="return hanyaAngka(event);" onkeyup="calc_kuota('kuota_janji');"></td>
+                            <td style="vertical-align: middle;background-color: #3276b1;color: white;" class="label" width="10%" align="center">Registrasi</td>   
+                        </tr>
+                    </table>
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <input type="button" name="cancel" value="{Batal}" onclick="hide_all_form();" class="btn btn-default">
+            <input type="submit" name="simpan" id="simpan" value="{Simpan}" class="btn btn-primary">
+         </footer>
+    </form>
+</div>
+<script type="text/javascript">
+
+function cek_angka(e){
+        var ank = e.charCode? e.charCode : e.keyCode;
+
+        if ((ank!=8) && (ank!=46) && (ank!=44) && (!(ank>=37) || !(ank<=40))){
+            if (ank<48||ank>57){ 
+                return false;
+            }
+        }
+    }
+
+</script>

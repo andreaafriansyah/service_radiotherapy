@@ -1,0 +1,197 @@
+<!-- START: humpty_dumpty_prn.html -->
+
+<style type="text/css">
+	table tr th { vertical-align: middle; }
+	table tr td { vertical-align: middle; }
+	h2 span { text-transform: uppercase; font-weight: bold; }	
+</style>
+
+<!-- BEGIN DYNAMIC BLOCK: XLSHIDE -->
+<div id="functions">
+    <ul>
+        <li><a href="#" onClick="window.print();">Print</a></li>
+        <li><a href="#" onClick="window.close();">Close</a></li>
+    </ul>
+</div>
+<!-- END DYNAMIC BLOCK: XLSHIDE -->
+
+<div id="previews">
+    <div id="lhd" style="margin-top: -15px;">
+	    <div class="lgo" style="margin-bottom: 60px;"><img src="{RSLOGO}" style="width: 110px; height: 110px;"></div>
+	    <div class="ttl" style="margin-left: 10px; margin-top: 10px">
+	        <span class="nme">{RSNAME}</span>
+	        <span>{RSADDR}</span>
+	        <span>Phone : {RSPHONE}, Fax : {RSFAX}</span>
+	        <span>{RSCITY} - {RSPROV}</span>
+	    </div>
+	</div>
+
+    <h2 class="bdr">
+		<span class="rgt"><span class="til">RM</span><span>{VRM}</span></span>
+    		{TITLE}
+        <span>Pasien UGD</span>
+    </h2>
+
+    <h3>
+        <span style="font-weight: normal; color: #333;">{NAMA}</span>
+        {VNAMA}
+    </h3>
+
+    <table width="100%" class="bdr1 pad">
+		<thead>
+			<tr>
+				<th width="15%">{PARAM}</th>
+				<th width="20%">{KRITERIA}</th>
+				<th width="5%">{NILAI}</th>
+				<th width="5%">{SKOR}</th>
+			</tr>
+		</thead>
+		<tbody>
+			<!-- B: BARIS DAN KOLOM USIA -->
+			<tr>
+				<td class="label" rowspan="4">USIA</td>
+				<td>&nbsp;({CHKUSIA5}) &lt; 3 Tahun</td>
+				<td align="center">4</td>
+				<td rowspan="4" align="center">{VUSIA}</td>
+			</tr>
+			<tr>
+				<td>&nbsp;({CHKUSIA6}) 3 - 7 Tahun</td>
+				<td align="center">3</td>
+			</tr>
+			<tr>
+				<td>&nbsp;({CHKUSIA7}) 7 - 13 Tahun</td>
+				<td align="center">2</td>
+			</tr>
+			<tr>
+				<td>&nbsp;({CHKUSIA8}) &gt;= 13 Tahun</td>
+				<td align="center">1</td>
+			</tr>
+			<!-- E: BARIS DAN KOLOM USIA -->
+
+			<!-- B: BARIS DAN KOLOM JENIS -->
+			<tr>
+				<td class="label" rowspan="2">JENIS</td>
+				<td>&nbsp;({CHKJKM2}) Laki - Laki</td>
+				<td align="center">2</td>
+				<td rowspan="2" align="center">{VJK}</td>
+			</tr>
+			<tr>
+				<td>&nbsp;({CHKJKF2}) Perempuan</td>
+				<td align="center">1</td>
+			</tr>
+			<!-- B: BARIS DAN KOLOM JENIS -->
+
+			<!-- B: BARIS DAN KOLOM DIAGNOSIS -->
+			<tr>
+				<td class="label" rowspan="4">DIAGNOSIS</td>
+				<td>&nbsp;({CHKDIAG5}) Diagnosis Neurologi</td>
+				<td align="center">4</td>
+				<td rowspan="4" align="center">{VDIAG}</td>
+			</tr>
+			<tr>
+				<td>&nbsp;({CHKDIAG6}) Perubahan Oksigenasi (Diagnosis Respiratorik, Dehidrasi, Anemia, Amoreksia, Sinkop, Pusing DSD)</td>
+				<td align="center">3</td>
+			</tr>
+			<tr>
+				<td>&nbsp;({CHKDIAG7}) Ganguan Perilaku / Psikiatri</td>
+				<td align="center">2</td>
+			</tr>
+			<tr>
+				<td>&nbsp;({CHKDIAG8}) Diagnosis Lainnya</td>
+				<td align="center">1</td>
+			</tr>
+			<!-- E: BARIS DAN KOLOM DIAGNOSIS -->
+
+			<!-- B: BARIS DAN KOLOM GANGGUAN KOGNITIF -->
+			<tr>
+				<td class="label" rowspan="3">GANGGUAN KOGNITIF</td>
+				<td>&nbsp;({CHKGANG4}) Tidak Menyadari Keterbatasan Dirinya</td>
+				<td align="center">3</td>
+				<td rowspan="3" align="center">{VGANG}</td>
+			</tr>
+			<tr>
+				<td>&nbsp;({CHKGANG5}) Lupa Akan Adanya Keterbatasan</td>
+				<td align="center">2</td>
+			</tr>
+			<tr>
+				<td>&nbsp;({CHKGANG6}) Orientasi Baik Terhadap Diri Sendiri</td>
+				<td align="center">1</td>
+			</tr>
+			<!-- E: BARIS DAN KOLOM GANGGUAN KOGNITIF -->
+
+			<!-- B: BARIS DAN KOLOM FAKTOR LINGKUNGAN -->
+			<tr>
+				<td class="label" rowspan="4">FAKTOR LINGKUNGAN</td>
+				<td>&nbsp;({CHKFAKLING5}) Riwayat Jatuh / Bayi Di Tempatkan Di Tempat Tidur Dewasa</td>
+				<td align="center">4</td>
+				<td rowspan="4" align="center">{VFAKLING}</td>
+			</tr>
+			<tr>
+				<td>&nbsp;({CHKFAKLING6}) Pasien Menggunakan Alat Bantu / Bayi Diletakan Di Tempat Tidur Bayi / Perabot Rumah</td>
+				<td align="center">3</td>
+			</tr>
+			<tr>
+				<td>&nbsp;({CHKFAKLING7}) Pasien Ditempatkan Di Tempat Tidur</td>
+				<td align="center">2</td>
+			</tr>
+			<tr>
+				<td>&nbsp;({CHKFAKLING8}) Area Diluar Rumah Sakit</td>
+				<td align="center">1</td>
+			</tr>
+			<!-- E: BARIS DAN KOLOM FAKTOR LINGKUNGAN -->
+
+			<!-- B: BARIS DAN KOLOM GANGGUAN RESPON TERHADAP PEMBEDAHAN / SEDASI / ANESTESI -->
+			<tr>
+				<td class="label" rowspan="3">GANGGUAN RESPON TERHADAP PEMBEDAHAN / SEDASI / ANESTESI</td>
+				<td>&nbsp;({CHKSED4}) Dalam 24 Jam</td>
+				<td align="center">3</td>
+				<td rowspan="3" align="center">{VSED}</td>
+			</tr>
+			<tr>
+				<td>&nbsp;({CHKSED5}) Dalam 48 Jam</td>
+				<td align="center">2</td>
+			</tr>
+			<tr>
+				<td>&nbsp;({CHKSED6}) &gt; 48 Jam Atau Tidak Menjalani Pembedahan / Sedasi / Anestesi</td>
+				<td align="center">1</td>
+			</tr>
+			<!-- E: BARIS DAN KOLOM GANGGUAN RESPON TERHADAP PEMBEDAHAN / SEDASI / ANESTESI -->
+
+			<!-- B: BARIS DAN KOLOM RESPON TERHADAP PENGGUNAAN MEDIKAMENTOSA -->
+			<tr>
+				<td class="label" rowspan="3">RESPON TERHADAP PENGGUNAAN MEDIKAMENTOSA</td>
+				<td>&nbsp;({CHKMEN4}) Penggunaan Multiplen : Sedative, Obat Hipnosis, Barbiturate, Fenotiazin, Antidpresan, Pencahar, Diuretik, Narkosa</td>
+				<td align="center">3</td>
+				<td rowspan="3" align="center">{VMEN}</td>
+			</tr>
+			<tr>
+				<td>&nbsp;({CHKMEN5}) Pengunaan Salah Satu Obat Diatas</td>
+				<td align="center">2</td>
+			</tr>
+			<tr>
+				<td>&nbsp;({CHKMEN6}) Penggunaan Medikasi Lainnya / Tidak Ada Medikasi</td>
+				<td align="center">1</td>
+			</tr>
+			<!-- E: BARIS DAN KOLOM RESPON TERHADAP PENGGUNAAN MEDIKAMENTOSA -->
+		</tbody>
+		<tfoot>
+			<tr>
+				<td class="label" align="right" colspan="3"><b>{JUM}</b></td>
+				<td class="label" align="center">
+					<font id="total"><b>{VJUM}</b></font>
+					<input type="hidden" name="jumlah" id="jumlah" value="{VJUM}" />
+				</td>
+			</tr>
+			<tr>
+				<td class="label" colspan="4">
+					<b>
+						Skor Asesmen Resiko Jatuh : Skor Minimum 7, Skor Maksimun 23 <br />
+						Kesimpulan : ({VKES1}) Resiko Rendah, Skor 7 - 11 &nbsp;&nbsp;({VKES2}) Resiko Tinggi, Skor &gt;= 12
+					</b>
+				</td>
+			</tr>
+		</tfoot>
+	</table>
+</div>
+
+<!-- END: humpty_dumpty_prn.html -->

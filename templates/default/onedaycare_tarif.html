@@ -1,0 +1,49 @@
+<!-- start onedaycare_tarif.html -->
+<table width="100%" ><tr>
+    <td bgcolor="677E88"> <b><font color="#FFFFFF"><img src="images/documents.gif" width="16" height="17" align="absmiddle"> 
+      {TITLE_ODC_TARIF}</font></b></td>
+  </tr>
+</table>
+<br>
+{PREVNEXT}
+<table width="100%"   >
+  <tr> 
+    <td colspan="9" bgcolor="#000000"></td>
+  </tr>
+  <tr> 
+    <td width="10" align="center" bgcolor="677E88"><font color="#FFFFFF">{NO}</font></td>
+    <td align="center" bgcolor="677E88"><font color="#FFFFFF">{NAMA_ODC}</font></td>
+    <td width="100" align="center" bgcolor="677E88"><font color="#FFFFFF">{NAMA_TARIF}</font></td>
+    <td align="center" bgcolor="677E88"><font color="#FFFFFF">{TARIF_RS}</font></td>
+    <td align="center" bgcolor="677E88"><font color="#FFFFFF">{TARIF_PESERTA}</font></td>
+    <td align="center" bgcolor="677E88"><font color="#FFFFFF">{TARIF_ASKES}</font></td>
+    <td align="center" bgcolor="677E88"><font color="#FFFFFF">{DISCOUNT_ASKES}</font></td>
+    <td colspan="2" align="center" bgcolor="677E88">&nbsp;</td>
+  </tr>
+  <tr> 
+    <td colspan="9" bgcolor="#000000"></td>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: odc -->
+  <tr> 
+    <td align="center" bgcolor="#EEEEEE">{VNO}</td>
+    <td align="center" bgcolor="#EEEEEE">{VNAMA_ODC}</td>
+    <td align="center" bgcolor="#EEEEEE">{VNAMA_TARIF}</td>
+    <td align="center" bgcolor="#EEEEEE">{VTARIF_RS}</td>
+    <td align="center" bgcolor="#EEEEEE">{VTARIF_PESERTA}</td>
+    <td align="center" bgcolor="#EEEEEE">{VTARIF_ASKES}</td>
+    <td align="center" bgcolor="#EEEEEE">{VDISCOUNT_ASKES}</td>
+    <td align="center" onmouseout="this.style.backgroundColor='#F3F3F8'" onmouseover="this.style.backgroundColor='#E0E4E4'" style="BACKGROUND-COLOR:#F3F3F8">&nbsp;&nbsp;[<a href="?mod=onedaycare_tarif_add&odctid={VODCTID}&odjid={VODJID}&action=edit&{SID}">{EDIT}</a>]&nbsp;&nbsp;</td>
+    <td align="center" onmouseout="this.style.backgroundColor='#F3F3F8'" onmouseover="this.style.backgroundColor='#E0E4E4'" style="BACKGROUND-COLOR:#F3F3F8">[<a href="?mod=onedaycare_tarif_act&odctid={VODCTID}&action=delete&{SID}" onClick="return confirm('Hapus {VNAMA_ODC} ini ?');">{HAPUS}</a>]</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: odc -->
+  <tr> 
+    <td colspan="9" class="linebuttom">&nbsp;</td>
+  </tr>
+</table>
+	{PREVNEXT} <BR>
+	<form action="?mod=onedaycare_tarif_add&{SID}" method="post">
+	<input type="hidden" name="action" value="add">
+<input name="submit" type="submit"   value="{TAMBAH}">
+  </form>
+	<BR><BR>
+<!-- end onedaycare_tarif.html -->

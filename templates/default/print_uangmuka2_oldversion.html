@@ -1,0 +1,166 @@
+<!-- start print_uangmuka2.html -->
+<style type="text/css">
+	.print table td.hinfo {padding:4px;}
+	.print table.cleared td { padding:0 8px;}
+	.print table td.group.label {padding:4px ;}
+
+  .print .kop { overflow: hidden; line-height: 1em;border-bottom: 1.5px solid #000;padding-bottom:5px;}
+  .print .kop .hif {font-family: Arial; padding: 0;}
+  .print .kop .lbr { float: right; font-family: Arial; font-size: .8em; margin: 5px 0; }
+  .print .kop img { max-width: 100px; float: left; margin-right: 10px;}
+  .print .kop span { display: block; }
+  .print .kop span.tit { font-size: .7em; letter-spacing: 1px; }
+  .print .kop span.hnm { font-family: Cambria;font-size: 1.3em; letter-spacing: 1.5px; margin-bottom: 2px;font-weight:bold;}
+  .print .kop span.addr { font-size: .6em; line-height: 1.3em; }
+  .print .kop .hif2 { float:right; border:1px solid #ccc;width:180px; padding:3px;margin-top: 20px;}
+  .print .kop .hif2 table.cleared td { padding:0; }
+</style>
+
+<script language="javascript">
+function printPageItem()
+{
+	if(document.all) 
+	{
+		document.all.css.style.visibility = 'hidden'; 
+		document.all.header.style.visibility = 'hidden';
+		document.all.text1.style.visibility = 'hidden'; 
+		document.all.text2.style.visibility = 'hidden';
+		document.all.text3.style.visibility = 'hidden'; 
+		document.all.text4.style.visibility = 'hidden';
+		document.all.button.style.visibility = 'hidden';
+		window.print();
+		document.all.css.style.visibility = 'visible'; 
+		document.all.header.style.visibility = 'visible';
+		document.all.text1.style.visibility = 'visible'; 
+		document.all.text2.style.visibility = 'visible';
+		document.all.text3.style.visibility = 'visible'; 
+		document.all.text4.style.visibility = 'visible';
+		document.all.button.style.visibility = 'visible';
+	}
+	else
+	{
+		document.all.css.style.visibility = 'hidden'; 
+		document.all.header.style.visibility = 'hidden';
+		document.all.text1.style.visibility = 'hidden'; 
+		document.all.text2.style.visibility = 'hidden';
+		document.all.text3.style.visibility = 'hidden'; 
+		document.all.text4.style.visibility = 'hidden';
+		document.all.button.style.visibility = 'hidden';
+		jsPrint(window, true);
+		document.all.css.style.visibility = 'visible'; 
+		document.all.header.style.visibility = 'visible';
+		document.all.text1.style.visibility = 'visible'; 
+		document.all.text2.style.visibility = 'visible';
+		document.all.text3.style.visibility = 'visible'; 
+		document.all.text4.style.visibility = 'visible';
+		document.all.button.style.visibility = 'visible';
+	}
+}
+
+function print_new() 
+{ 
+	document.getElementById('divButtons').style.visibility = 'hidden'; 
+	//document.getElementById('divGroup').style.visibility = 'hidden'; 
+	jsPrint(window, true);
+	//window.print(); 
+	
+	document.getElementById('divButtons').style.visibility = 'visible'; 
+	//document.getElementById('divGroup').style.visibility = 'visible'; 
+} 
+</script>
+
+<div class="print_function">
+	<input type="button" value=" {Cetak} "  onClick="window.print();">
+    &nbsp;
+	<input type="button" value=" {Tutup} "  onClick="window.close();">
+</div>
+
+<div class="print" style="width:70%;">
+
+	<!--<div class="kop">
+      <img src="{RS_LOGO_PRINT}" style="height: 45px;" />
+      <div class="hif" style="float:left;">
+        <span class="hnm">{RS NAME}</span>
+        <span class="addr">{RS ADDRESS}</span>
+        <span class="addr">Phone. {RS PHONE} | Fax. {RS_FAX} | WEBSITE : {RS_WEBSITE} , {RS CITY} {RS_ZIP} - {RS PROVINSI}.</span>
+      </div>
+	  <div class="hif2">
+		<table width="100%" class="cleared" style="margin-top:0;">
+			<tr>
+				<td width="45%">Receipt Number</td>
+				<td style="padding-left:10px;">: {COUNTER}</td>
+			</tr>
+		</table>  
+      </div>
+	</div>-->
+	
+	<table width="100%">
+    	<!--<tr>
+        	<td class="group label" align="center">{pengembalian} UANG MUKA</td>
+        </tr>-->
+    	<tr>
+        	<td style="padding: 2px;">
+            	<!-- B: Content -->
+                <table width="100%">
+                	<tr>
+                	  <td class="label"><span style="display: block; height: 70px;"></span></td>
+                	  <td width="81%"></td>
+              	  	</tr>
+                	<tr>
+                        <td width="19%" class="label"></td>
+                        <td>{COUNTER}</td>
+                        <!--<td class="label">No Reg / RM</td>
+                        <td>{NOREG} / {RM}</td>-->
+                    </tr>
+                	<tr>
+                        <td width="19%" class="label"></td>
+                        <td>{NAMA}</td>
+                        <!--<td class="label">No Reg / RM</td>
+                        <td>{NOREG} / {RM}</td>-->
+                    </tr>
+                	<tr>
+                        <td class="label"></td>
+                        <td><span style="display: block; height: 5px;">{VTERBILANG}</span></td>
+                      <!--<td class="label">Tanggal / Jam</td>
+                        <td>{TANGGAL}</td>-->
+                    </tr>
+                    <tr>
+                        <td class="label"></td>
+                        <td><span style="display: block; height: 30px;">{TEXT_BAYAR}</span></td>
+                        <!--<td class="label">Ruangan</td>
+                        <td>{RUANGAN}</td>-->
+                    </tr>
+                	
+                </table>
+            	<!-- E: Content -->
+            </td>
+        </tr>
+    	<tr>
+        	<td>
+            	<br>
+            	<table width="100%">
+                <tr>
+                	<td width="55%">
+                    <div style="width:40%; float:left; padding-left:20px; display:{dpnone};">
+                    &nbsp;&nbsp;&nbsp;&nbsp;Penerima, 
+                    <span style="display: block; height: 40px;"></span>
+                    (&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;)
+                    </div>
+                    </td>
+                    <td width="45%" style="width:30%;">
+                    <div style="width:100%; text-align: left; padding-right:40px;">
+                     {DATE}
+                    <span style="display: block; height: 40px;"></span>
+                    ({VLOGIN})
+                    </div>
+                    </td>
+                </tr>
+                </table>
+            </td>
+        </tr>
+    </table>
+    <div style="margin-left:0;">
+        <span style="display: block; font-size: .9em; clear: both;"><strong>{BAYAR}.00</strong></span>      
+        </div>
+</div>
+<!-- end print_uangmuka2.html -->

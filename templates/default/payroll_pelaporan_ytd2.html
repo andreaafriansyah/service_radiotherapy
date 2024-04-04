@@ -1,0 +1,34 @@
+<!-- start pelaporan_ytd2.html -->
+<script language="JavaScript" src="images/popUp.js">
+</script>
+<script language="JavaScript">
+function updateForm(frm){
+	var tahun = frm.tahun.value;
+	var bulan = frm.bulan.value;
+	//NewWindow("?mod=payroll_ytd&cmd=generate_ytd&tahun=" + tahun, '', 1010, 600, 'yes');
+	document.location = "?mod=payroll_ytd2_popup&cmd=list_ytd2&tahun=" + tahun + "&bulan=" + bulan;
+	//document.location = "?mod=payroll_report_popup&cmd=list_report&did=" + did + "&bulan=" + bulan + "&tahun=" + tahun;
+}
+function closed(){
+	window.close();
+	//window.opener.location = "";
+}
+</script>
+<div class="print_function">
+<form name="form1" method="post" action="" class="neutralize">
+	<span style="float: right;">
+    <span style="display: inline-block; margin-right: 10px; font: .7em Arial, Helvetica, sans-serif;">Choose Periode</span>
+    <select name="bulan">
+    {BULAN_MENUITEM}
+    </select>
+    <select name="tahun">
+    {TAHUN_MENUITEM}
+    </select>
+    <input type="button" name="Submit2" value="Submit" onClick="updateForm(this.form);">
+    </span>
+    <input name="tutup" type="button" id="tutup" value="Close" onClick="closed();">&nbsp;
+    <input type="button" value="Print" onClick="window.print();">
+</form>
+</Div>
+{VYTD}
+<!-- end pelaporan_ytd2.html -->

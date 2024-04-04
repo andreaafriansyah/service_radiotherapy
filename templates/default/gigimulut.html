@@ -1,0 +1,52 @@
+<!-- start gigimulut.html-->
+<div class="general-container">
+
+    <form name="search" method="POST" action="?mod=report_rl3_list&cmd=gigimulut&{SID}"  class="forms">
+        <header>RL. 3.3 KESEHATAN GIGI DAN MULUT</header>
+        <div class="padding-10 form-bg">
+            <fieldset class="egt">
+                <div><label>{TAHUN}</label>{VCB_YEAR}</div>
+            </fieldset>
+        </div>
+        <footer>
+            <div class="left">
+                <input type="submit" class="btn btn-default" name="Submit"  value="xls" />
+            </div>
+            <input type="submit" class="btn btn-primary" name="Submit"  value="{CARI}">
+        </footer>
+
+    </form>
+
+    <table width="100%" class="typ1 strp">
+
+    <thead>
+    <tr>
+    <th  width="31">NO</th>
+    <th >JENIS KEGIATAN</th>
+    <th  width="78">JUMLAH</th>
+    </tr>
+    <tr align="center">
+    <th width="31">1</th>
+    <th >2</th>
+    <th width="78">3</th>
+    </tr>
+    </thead>
+
+    <tbody>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr>
+    <td align="center" class="label">{VNO}</td>
+    <td>{VJENISTINDAKAN}</td>
+    <td align="right">{VJUMLAH}</td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+    <tr>
+    <td colspan="2" align="right"><strong>Total</strong></td>
+    <td align="right">{VTOTAL}</td>
+    </tr>
+    </tbody>
+    </table>
+
+</div>
+
+<!-- end report__kesehatan_jiwa -->

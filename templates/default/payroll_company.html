@@ -1,0 +1,69 @@
+<!-- start company.html -->
+<table width="100%">
+  <tr> 
+    <td width="94%"> <table width="100%">
+        <tr> 
+          <td width="99%"><table width="100%">
+              <tr> 
+                <td colspan="2">Your Company Name 
+                  :</td>
+              </tr>
+              <tr>
+                <td></td>
+                <td></td>
+              </tr>
+              <tr> 
+                <td width="41%">{NAME}</td>
+                <td width="59%">{VNAME}</td>
+              </tr>
+              <tr> 
+                <td>{ADDRESS}</td>
+                <td>{VADDRESS}</td>
+              </tr>
+              <tr> 
+                <td>{NPWP}</td>
+                <td>{VNPWP}</td>
+              </tr>
+              <tr> 
+                <td></td>
+                <td></td>
+              </tr>
+              <tr> 
+                <td>{MULTI_CURR}</td>
+                <td><select name="select">
+                    <option>yes</option>
+                    <option>no</option>
+                  </select></td>
+              </tr>
+              <tr> 
+                <td>{BASE_CURR}</td>
+                <td>{VBASE_CURR}</td>
+              </tr>
+              <tr> 
+                <td>{THR_CALCULATION}</td>
+                <td><input name="textfield" type="text"  value="1/12" width="40">
+                  from monthly salary</td>
+              </tr>
+              <tr> 
+                <td>{ANNUAL_MEDICAL_ALLOWANCE}</td>
+                <td><input name="textfield2" type="text" value="3.000.000"></td>
+              </tr>
+              <tr> 
+                <td>{LEAVE_PAYMENT}</td>
+                <td><input name="textfield3" type="text" value="1,33 x" width="40">
+                  from </td>
+              </tr>
+              <tr> 
+                <td colspan="2"></td>
+              <tr> 
+                <td colspan="2"> <input name="Edit" type="button" id="Edit2" onclick="document.location='?mod=payroll_patient_edit_admit&regpid={REGPID}'" value=" Edit "> 
+                   <input name="tracer" type="button" value="Print" onClick="NewWindow('?mod=payroll_print_tracer&regpid={REGPID}&{SID}','Tracer','490','150','no');return false;"> 
+                    </td>
+            </table></td>
+        </tr>
+      </table>
+      
+    </td>
+  </tr>
+</table>
+<!-- end company.html -->

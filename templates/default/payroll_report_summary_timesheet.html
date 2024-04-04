@@ -1,0 +1,48 @@
+<!-- start report_summary_timesheet.html -->
+<div class="print_function">
+    <input type="button" name="Button" value="Close" onClick="window.close()">
+    <input name="button" type="button" onclick="window.print()" value = "Print">
+</div>
+<div class="print">
+	<h1>
+    	Report Summary Time Sheet
+    	<span></span>
+    </h1>
+<table width="100%">
+	<tr> 
+		<td>
+			<table width="100%">
+				<!-- BEGIN DYNAMIC BLOCK: location -->
+				<tr> 
+					<td class="label">{LNAME}</td>
+				</tr>
+				<tr> 
+					<td>
+						<table width="100%" class="bordered">
+							<tr> 
+								<td rowspan="2">NIK</td>
+								<td rowspan="2">Name</td>
+								{TD_1} 
+								<td colspan="4">TOTAL</td>
+							</tr>
+							<tr> {TD_2} 
+								<td class="label">Total 
+									Work</td>
+								<td class="label">Total 
+									Bonus</td>
+								<td class="label">Total 
+									Pay</td>
+								<td class="label">Balance</td>
+							</tr>
+							{VEMPLOYEE} 
+						</table>
+					</td>
+				</tr>
+				<!-- END DYNAMIC BLOCK: location -->
+			</table>
+		</td>
+	</tr>
+</table>
+</div>
+
+<!-- end report_summary_timesheet.html -->

@@ -1,0 +1,13 @@
+<?xml version="1.0"?>
+<layout>
+<top>
+<part type="graphical" name="user" sub="auth" />
+<part type="graphical" name="rekam_medis" sub="view_module_name" />
+<part type="graphical" name="rekam_medis" sub="rekam_medis_menu" />
+</top>
+<mid>
+<part type="graphical" name="nurse" sub="nurse_icd_search" />
+<part type="graphical" name="nurse" sub="nurse_icd_search_result" />
+</mid>
+<low><part type="graphical" name="blank" sub="blank" /></low>
+</layout>

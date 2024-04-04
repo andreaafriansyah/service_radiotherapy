@@ -1,0 +1,53 @@
+<!-- start report_pregnacy-->
+
+<table width="100%"  align="center"  >
+    <tr> 
+      <td width="65%" align="center">{RS NAME}<br />
+        {RS ADDRESS}, {RS CITY}<br />
+        {RS PHONE}<br />
+        <br /> <img src="images/icon/icon_report.png" width="40" height="40" align="absmiddle"> 
+        <font size="5">INPATIENT SENSUS REPORT </font> </td>
+    </tr>
+</table>
+<br>
+<table width="100%"  align="center"   >
+  <tr>
+    <td width="5%" align="center" >NO</td>
+    <td align="center" >NO REGISTRASI</td>
+    <td align="center" >NO BILL</td>
+    <td align="center" >CLASS</td>
+    <td align="center" >MRN</td>
+    <td align="center" >PATIENT</td>
+    <td align="center" >{ADM DATE}</td>
+		<td align="center" >DISCHARGE DATE</td>
+    <td align="center" >BILL AMOUNT</td>
+    <td align="center" >ROOM</td>
+    <td align="center" >DOCTOR</td>
+    <td align="center" >SPEC.</td>
+    <td align="center" >TREATMENT</td>
+    <td align="center" >GUARANTOR</td>
+  </tr>
+  
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+    <td align="center">{NO}</td>
+    <td align="center">{NO REGISTRASI}</td>
+    <td align="center">{NO_BILL}</td>
+    <td align="center">{CLASS}</td>
+    <td align="center">{MRNUMBER}</td>
+    <td>{NAME_REAL}</td>
+    <td align="center">{ADM DATE}</td>
+		<td align="center">{DISCHARGE DATE}</td>
+		<td align="center">{BILL_MOM}</td>
+		<td align="left">{VROOM}</td>
+		<td align="left">{DOCTOR}</td>
+    <td align="left">{VSPEC}</td>
+    <td align="left">{VTREATMENT}</td>
+    <td align="center">{VGUARANTOR}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+</table>
+<br><br>
+<input type="button" value = "{Tutup}" onClick="JavaScript:window.close();"  >
+
+<!-- end report_pregnacy -->

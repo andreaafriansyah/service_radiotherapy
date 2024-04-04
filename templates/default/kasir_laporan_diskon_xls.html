@@ -1,0 +1,57 @@
+<!-- B: kasir_laporan_diskon.html -->
+<h1>{TITLE}</h1>
+<table width="100%">
+  <tr>
+    <td width="25%" class="label">{PERIODA_TGL}</td>
+    <td colspan="3" >{SDATE} {SAMPAI} {EDATE}</td>
+  </tr>
+  <tr>
+    <td class="label">{TYPE_DISC}</td>
+    <td >{TYPE_DISC_STR}</td>
+  </tr>
+  <tr>
+    <td class="label">{DOCTOR}</td>
+    <td>{DR}</td>
+  </tr>
+  
+  </table>
+  
+<div class="listing">
+  <table width="100%">
+    <tr>
+      <th>{NO}</th>
+      <th>{NO_RM}</th>
+      <th>{NAMA_PASIEN}</th>
+      <th>{NOREG}</th>
+      <th>{NAMA_DR}</th>
+      <th>{REGDATE}</th>
+      <th>{DISCHARGE_DATE}</th>
+      <th>{BILL_DATE}</th>
+      <th>{KASIR}</th>
+      <th>{DESC}</th>
+      <th>{TYPE_DISC}</th>
+      <th>{HARGA}</th>
+      <th>{DISC}</th>
+      <th>{DIBAYAR}</th>
+    </tr>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr>
+      <td align="center">{VNO}</td>
+      <td align="center">{VNO_RM}</td>
+      <td>{VNAMA_PASIEN}</td>
+      <td align="center">{VNOREG}</td>
+      <td>{VNAMA_DR}</td>
+      <td align="center">{VREGDATE}</td>
+      <td align="center">{VDISCHARGE_DATE}</td>
+      <td align="center">{VBILL_DATE}</td>
+      <td align="left">{VKASIR}</td>
+      <td align="left">{VDESC}</td>
+      <td align="center">{VTYPE_DISC}</td>
+      <td align="right">{VHARGA}</td>
+      <td align="right">{VDISC}</td>
+      <td align="right">{VDIBAYAR}</td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+  </table>
+</div>
+<!-- E: kasir_laporan_diskon.html -->

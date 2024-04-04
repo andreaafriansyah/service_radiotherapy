@@ -1,0 +1,87 @@
+<!-- start promo_tarif_detail.html -->
+
+<h1>{TITLE}</h1>
+
+<div class="table">
+<table width="100%">
+    <tr>
+        <th>{{Promo per Detail Billing}}</th>
+  </tr>
+</table>
+</div>
+<div class="listing">
+<table width="100%">  
+      <tr>
+        <th width="10">No</th>
+        <th>{{Group Billing}}</th>
+        <th>{{Komponen Billing}}</th>
+        <th>{{Diskon}} (%)</th>
+        <th>{{Diskon}} (Rp.)</th>
+        <th>{{Note}}</th>
+        <th></th>
+      </tr>
+      
+      <!-- BEGIN DYNAMIC BLOCK: row -->
+      <tr class="{CLASS}">
+        <td>{VNO}</td>
+        <td>{hdrname}</td>
+        <td>{isi}</td>
+        <td>{discount_percent}</td>
+        <td>{discount_amount}</td>
+        <td>{notes}</td>
+        <td>
+        <input type="button" name="add_new" value="{Edit}" onClick="NewWindow('?mod=promo_tarif_popup&cmd=promo_detail_add1&plid={PLID}&prid={PRID}&{SID}','promo_tarif','600','600','yes');return false;">
+        <input type="button" name="rules" value="{{Delete}}" onClick="if(confirm('Delete this rule?')) {NewWindow('?mod=promo_tarif_popup&cmd=promo_detail_del&plid={PLID}&prid={PRID}&{SID}','promo_tarif','600','600','yes');}">
+        </td>
+      </tr>
+      <!-- END DYNAMIC BLOCK: row -->     
+</table>
+<input type="button" name="add_new" value="{Tambah}" onClick="NewWindow('?mod=promo_tarif_popup&cmd=promo_detail_add1&plid={PLID}&{SID}','promo_tarif','600','600','yes');return false;">
+</div>
+<br />
+<br />
+<br />
+
+<!--
+<div class="table">
+<table width="100%">
+    <tr>
+        <th>&nbsp;&nbsp;&nbsp; Prioritas 2: Aturan Promo per Group Billing</th>
+  </tr>
+</table>
+</div>
+<div class="listing">
+<table width="100%">  
+      <tr>
+        <th width="10">No</th>
+        <th>{{Group Billing Dari}}</th>
+        <th>{{Group Billing Sampai}}</th>
+        <th>{{Detail Billing}}</th>
+        <th>{{Diskon}} (%)</th>
+        <th>{{Diskon}} (Rp.)</th>
+        <th>{{Note}}</th>
+        <th></th>
+      </tr>
+      
+      <!-- BEGIN DYNAMIC BLOCK: row2 -->
+      <tr class="{CLASS}">
+        <td>{VNO}</td>
+        <td>{PLNAME}</td>
+        <td>{VKATEGORI}</td>
+        <td>{PLTYPE}</td>
+        <td>{PERIOD_FROM}</td>
+        <td>{DISCOUNT_AMOUNT}</td>
+        <td>{NOTES}</td>
+        <td>
+        <input type="button" name="add_new" value="{Edit}" onClick="NewWindow('?mod=promo_tarif_popup&cmd=promo_tarif_add&plid={PLID}&{SID}','promo_tarif','600','600','yes');return false;">
+        <input type="button" name="rules" value="{{Detail}}" onClick="location.replace('?mod=promo_tarif_popup&cmd=promo_tarif_detail&plid={PLID}&{SID}');">
+        </td>
+      </tr>
+      <!-- END DYNAMIC BLOCK: row2 -->     
+</table>
+<input type="button" name="add_new" value="{Tambah}" onClick="NewWindow('?mod=promo_tarif_popup&cmd=promo_tarif_add&{SID}','promo_tarif','600','600','yes');return false;">
+</div>
+
+-->
+
+<!-- END promo_tarif_detail.html -->

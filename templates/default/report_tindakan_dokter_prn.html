@@ -1,0 +1,64 @@
+<!-- START report_tindakan_dokter_prn.html -->
+
+<style media="print">
+    @page {
+        margin: .3in;
+        padding: 0;
+    }
+
+    form { display: none; }
+</style>
+
+<div class="print_function">
+    <input type="button" value="Print" onClick="window.print();">
+    <input type="button" value="Close" onClick="window.close();">
+</div>
+
+<div class="print">
+    <h1>{JUDUL} {TYPE2}</h1>
+
+    <table width="100%" align="center">
+        <tr>
+            <th width="2%" align="center">{NO}</th>
+            <th width="6%" align="center">{DOCTOR}</th>
+            <th width="6%" align="center">{MRN}</th>
+            <th align="center">{NAME}</th>
+            <th width="10%" align="center">{REGISTRATION NO.}</th>
+            <th width="10%" align="center">{DATE}</th>
+            <th align="center">{TREATMENT}</th>
+            <th align="center">{DOCTOR}</th>
+            <th align="center">{JASA DOKTER}</th>
+        </tr>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <tr>
+            <td align="center">{VNO}</td>
+            <td>{VDOCTOR}</td>
+            <td align="center">{VMRN}</td>
+            <td>{VNAME}</td>
+            <td align="center">{VREGISTRATION_NO}</td>
+            <td align="center">{VDATE}</td>
+            <td>{VTREATMENT}</td>
+            <td>{VTREATDR}</td>
+            <td align="right">{VJASA_DOKTER}</td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+        <tr>
+            <td colspan="8" align="right">{TOTAL}</td>
+            <td align="right">{VTOTAL_DOKTER}</td>
+        </tr>
+    </table>
+
+    <table width="100%" align="center">
+    	<tr>
+            <td width="25%" align="center">
+                {USER}<br /><br /><br /><br /><br />
+                {VUSER}
+            </td>
+            <td width="25%" align="center">
+                {DOKTER}<br /><br /><br /><br /><br />
+            </td>
+        </tr>
+    </table>
+</div>
+
+<!-- END report_tindakan_dokter_prn.html -->

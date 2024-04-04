@@ -1,0 +1,43 @@
+<!-- start select_facility.html -->
+<div class="general-container">
+<form action="?mod=patient_facility_nh&cmd=popup_tambah_facility&{SID}" method="post" name="frm_search" class="forms">
+<header>Select Item</header>
+  <table width="100%">
+    <tr> 
+      <td class="label">Kode/Nama Tindakan</td>
+      <td ><input name="keyw" type="text" id="keyw" size="25" value="{KEYW}" style="width: 100%;" /></td>
+    </tr>
+  </table>
+<footer>
+  <input name="submit" class="btn btn-primary" type="submit"  id="submit" value="&nbsp;Cari&nbsp;" />
+  <input type="button" class="btn btn-default" value=" Tutup "  onclick="window.close();" />
+  </footer>
+</form>
+<table width="100%" class="typ1 strp">
+  <thead>
+  <tr align="center">
+  	<th width="1%">No</th>
+  	<th width="10%">Kode</th>
+    <th>Nama Tindakan</th>
+    <th width="10%" >&nbsp;</th>
+  </tr>
+  </thead>
+  <tbody>
+<!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr align="center">
+  	<td align="left">{VNO}</td>
+    <td align="left">{VTDKCODE}</td>
+    <td align="left">{VTDKNAME}</td>
+    <td align="center"><input type="button"  class="btn btn-small btn-primary" value="{{Pilih}}" onClick="window.opener.tambahItemnya('{VTDKNAME}','{VPTIID}','1');"></td>
+  </tr>
+<!-- END DYNAMIC BLOCK: row -->
+</tbody>
+<tfoot>
+	<tr>
+    	<td colspan="5"  class="paging">{PREVNEXT}</td>
+    </tr>
+</tfoot>
+</table>
+
+</div>
+<!-- end select_facility.html -->

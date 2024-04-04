@@ -1,0 +1,80 @@
+<!-- start patient_pemakaian_alat.html -->
+<script language="JavaScript">
+
+$(document).ready(function()
+{
+    $("input#del").click(function(event)
+    {   
+        // var is_confirm = $(this).parent().find("input#is_confirmed").val();
+        // if ((is_confirm == "yes") && ($(this).attr("checked") == true))
+        if ($(this).attr("checked") == true)
+        {
+            $(this).attr("checked", false);
+            var id = $(this).val();        
+            NewWindow("?mod=penata_rekening_frame&cmd=ganti_status&id=del_" + id, "ganti_status", 300, 200, "no");
+            event.preventDefault();
+        }
+    });     
+});
+
+function set_val(val)
+{
+    $("input." + val).attr("checked", true);
+}
+
+function chkform_addform(frm)
+{
+	{DISABLECHECK}
+	if (!checkBlankAndNumber(frm.numcount))return false;
+	return true;
+}
+function istub(f)
+{
+	f.vis_tub.value = 't';
+	alert('TUB IS TRUE');
+	f.submit();
+}
+</script>
+<body {DISABLE}>
+{ERRMSG}
+<div class="listing">       
+<table width="100%">
+<FORM method="post" name="frm" action="?mod=patient_alat&cmd=del_pemakaian&regpid={REGPID}&pid={PID}&{SID}">
+	<input type="hidden" name="vis_tub">
+        <tr> 
+            <th width="15%">{TANGGAL}</th>
+            <th width="30%">{ALAT}</th>
+            <th width="11%">{DOKTER}</th>
+            <th width="11%">{KELAS}</th>
+            <th width="8%">Jumlah</th>
+            <th width="20%">{CATATAN}</th>
+             <th width="9%">Petugas</th>
+            <th width="7%" {DISPACT}>&nbsp;Pilih</th>
+      </tr>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <tr> 
+            <td align="center">{DATE}</td>
+            <td>{VALAT}</td>
+            <td align="center">{VDOKTER}</td>
+            <td align="center">{VCLASS}</td>
+            <td align="center">{VJUMLAH}</td>
+            <td>{NOTE}</td>
+            <td>{VUSER}</td>
+            <td {DISPACT}>
+                <input type="checkbox" name="del[]" value="{VPAID}" id="del" class="del_{VPAID}" {DISABLEDEL}  />
+                <input type="hidden" value="{ISCONFM}" name="is_confirmed" id="is_confirmed" />
+            </td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+				<tfoot>
+        	<tr> 
+						<!--td colspan="4" align="left">{PREVNEXT}</td-->
+            <td colspan="8" align="right" {DISPACT}><input type="submit" name="Hapus"   value="{DEL}"></td>
+        	</tr>
+				</tfoot>
+</FORM>
+</table>
+</div>
+{TAMBAHAN}
+		
+<!-- end patient_pemakaian_alat.html-->

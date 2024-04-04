@@ -1,0 +1,564 @@
+<!-- B:transaksi_farmasi_daily_dose_list_ri.html -->
+<link rel="STYLESHEET" type="text/css" href="assets/dhtmlx/codebase/dhtmlxgrid.css">
+<link rel="stylesheet" type="text/css" href="assets/dhtmlx/codebase/skins/dhtmlxgrid_dhx_skyblue.css">
+<script  src="assets/dhtmlx/codebase/dhtmlxcommon.js"></script>
+<script  src="assets/dhtmlx/codebase/dhtmlxgrid.js"></script>		
+<script  src="assets/dhtmlx/codebase/dhtmlxgridcell.js"></script>	
+<script  src="assets/dhtmlx/codebase/ext/dhtmlxgrid_start.js"></script>
+<script>
+	dhtmlx.skin = "dhx_skyblue";
+</script>
+<script src="assets/jquery_select2/select2.full.min.js"></script>
+<script src="assets/jquery_select2/select2-dropdownPosition.js"></script>
+<link rel="stylesheet" href="assets/jquery_select2/select2.css">
+<style type="text/css">
+	.select2-container {
+		width: 100% !important;
+	}
+	form fieldset div span {
+		padding: 0px 0;
+		margin:0px 0;
+	}
+
+	.select2-container--default .select2-selection--single {
+		padding-left: 5px !important;
+	}
+	.select2-results {
+		font-size: 80%;
+	}
+</style>
+<style>
+.stop {
+	background-color:red;
+	border-color:red; 
+	border-style:solid;
+	margin-left:10px;
+}
+.today {
+	border-color:red; 
+	border-style:solid;
+}
+.finish {
+	border-color:red; 
+	border-style:solid;
+}
+</style>
+<script type="text/javascript">
+function acknowledge(kode_trans, noresep, type_data) {
+  if(confirm('Resep '+noresep+' tidak akan ditebus pasien. Lakukan proses Acknowledge ?')) {
+    window.location.replace('?mod=resep_pasien_noheader&cmd=acknowledge_resep&kode_trans='+kode_trans+'&type_data='+type_data+'&from=ranap');
+  }
+}
+function whatOSthisMachine()
+{
+	var keyName="CTRL";
+	if (navigator.appVersion.indexOf("Win")!=-1) keyName="ALT";
+	if (navigator.appVersion.indexOf("Mac")!=-1) keyName="CTRL";
+	if (navigator.appVersion.indexOf("X11")!=-1) keyName="CTRL";
+	if (navigator.appVersion.indexOf("Linux")!=-1) keyName="CTRL";
+	return keyName;		
+}
+
+function getArgs() {
+	var args = new Object();
+	var query = location.search.substring(1);
+	var pairs = query.split("&");
+	for(var i = 0; i < pairs.length; i++) 
+	{
+		var pos = pairs[i].indexOf('=');
+		if (pos == -1) continue;
+		var argname = pairs[i].substring(0,pos);
+		var value = pairs[i].substring(pos+1);
+		args[argname] = unescape(value);
+	}
+	return args;
+} 
+
+function checkKey(e,val,f) {
+	var ank=e.charCode? e.charCode : e.keyCode;
+	if(ank==13) {
+		/*if(val.value.length<3) {
+			alert('{Karakter minimal 3 huruf} !');
+			return false;
+		}*/
+		document.getElementById('dolist').value = 't';
+		f.submit();
+	}	
+}
+
+	$(document).ready(function () {
+		$('#hcid').select2();
+		$('#deptnya').select2();
+		$('#ifirmnya').select2();
+		$('#hrid').select2();
+		$('#room').select2();
+	});
+
+/*function racikan(e,val,f) {
+	var ank=e.charCode? e.charCode : e.keyCode;
+	if(ank==13) {
+		//window.opener.input_racikan();
+		$.post("?mod=resep_pasien&cmd=getTuslah&{SID}", { tipes:2 },function(data){
+			var rid = document.getElementById('rid').value;
+			var racik = document.getElementById('racik').value;		
+			window.opener.insertRacikanToKeranjang(val,rid,racik,data);
+			window.close();
+		});
+	}	
+}*/
+
+</script>
+<body onunload="window.opener.is_sounded=true;">
+
+	<div class="general-container" style="margin: 2px;">
+
+		<form class="forms" method="get" id="frm_main" action="?{sid}">
+			<header>Resep Elektronik {title}</header>
+
+			<input type="hidden" name="mod" value="{mod}" />
+			<input type="hidden" name="cmd" value="{cmd}" />
+			<input type="hidden" name="dolist" id="dolist" value="f" />
+			<input type="hidden" name="ada" id="ada" value="{ada}" />
+			<input type="hidden" name="rid" id="rid" value="{rid}" />
+			<input type="hidden" name="racik" id="racik" value="{racik}" />
+			<input type="hidden" name="parentid" id="parentid" value="{parentid}" />
+			<input type="hidden" name="asal" id="asal" value="{asal}" />
+			<input type="hidden" name="jamin" id="jamin" value="{jamin}" />
+			<input type="hidden" name="tuslah" id="tuslah" value="{tuslah}" />
+			<input type="hidden" name="dept" id="dept" value="{dept}" />
+			<input type="hidden" name="caption" id="caption" value="{dept}" />
+			<input type="hidden" name="mode" id="mode" value="{mode}" />
+			<input type="hidden" name="type_data" id="type_data" value="{VTYPE_DATA}" />
+
+			<div class="padding-10 form-bg">
+				<fieldset class="fot" hidden>
+					<div>
+						<label>{{Tgl Awal}}</label>
+						<input  name="start_date" id="start_date" type="text" value="{vstart_date}" onKeyPress="checkKey(event,this,this.form);" style="width:80%;" class="float" readonly />
+						<span class="float fas fa-calendar-alt append" onClick="return showCalendar('start_date', 'dd-mm-y')"></span>
+					</div>
+				</fieldset>
+				<fieldset class="fot" hidden>
+					<div>
+						<label>{{Tgl Akhir}}</label>
+						<input  name="end_date" id="end_date" type="text" value="{vend_date}" onKeyPress="checkKey(event,this,this.form);" onFocus="return showCalendar('end_date', 'dd-mm-y')"  style="width:80%;" class="float" readonly/>
+						<span class="float fas fa-calendar-alt append" onClick="return showCalendar('end_date', 'dd-mm-y')"></span>
+					</div>
+				</fieldset>
+				<fieldset class="fot">
+					<div>
+						<label>{{No. Rekam}}</label>						
+						<input  name="norek" id="norek" type="text" value="{vnorek}" onKeyPress="checkKey(event,this,this.form);" />
+					</div>
+				</fieldset>
+				<fieldset class="fot">
+					<div>
+						<label>{{Nama Pasien}}</label>
+						<input  name="nama_pasien" type="text" id="nama_pasien" value="{vnama_pasien}" onKeyPress="checkKey(event,this.value,this.form);" />
+					</div>
+				</fieldset>
+				<fieldset class="fot">
+					<div>
+						<label>{{Nama Dokter}}</label>
+						<input  name="nama_dokter" id="nama_dokter" type="text" value="{vnama_dokter}" onKeyPress="checkKey(event,this,this.form);" />
+					</div>
+				</fieldset>
+
+				<div class="clear-fix clear"></div>
+
+				<fieldset class="fot" style="display: none;">
+					<div>
+						<label>{{Tipe Resep}}</label>
+						<select name="tipe_resep" id="tipe_resep">
+							<option value="">ALL</option>
+							<option value="udd" {chktipe_udd}>Resep Harian/UDD</option>
+							<option value="homed" {chktipe_homed}>Home Medication</option>
+						</select>
+					</div>
+				</fieldset>
+
+				<!-- <fieldset class="fot">
+					<div>
+						<label>{{Ruangan}}</label>
+						{VCB_HRID}
+					</div>
+				</fieldset> -->
+				<fieldset class="fot">
+					<div>
+						<label>{{Ruangan}}</label>
+						{VCB_ROOM}
+					</div>
+				</fieldset>
+
+				<fieldset class="fot">
+					<div>
+						<label>{{Jenis Resep}}</label>
+						{VCB_JNS_RESEP}
+					</div>
+				</fieldset>
+			  <fieldset class="thd" style="display:none">
+        <div>
+          <label>Department</label>
+          {CBDEPT}
+        </div>
+      </fieldset>
+      <fieldset class="fot">
+        <div>
+          <label>Gudang</label>
+          {CBGUDANG}
+        </div>
+      </fieldset>	
+			<fieldset class="fot">
+        <div>
+          <label>Penjamin</label>
+          {CBPENJAMIN}
+        </div>
+      </fieldset>
+			<fieldset class="fot">
+        <div>
+          <label>Status Resep</label>
+          {CBSTAT}
+        </div>
+      </fieldset>
+			</div>
+			
+			<footer>				
+				 <input class="btn btn-default" type="button" value="View" onClick="$('#dolist').val('t');$('#frm_main').submit();" />
+			</footer>
+		</form>	
+
+		<input type="hidden" name="tuslah" id="tuslah" value="" />	
+		<table class="dhtmlxGrid" gridHeight="auto" id="tblToGrid" imgpath="assets/dhtmlx/codebase/imgs/" style="width:99.7%;" align="center" lightnavigation="true">
+			<div class="header">
+				<div style="display: flex; justify-content: flex-end; align-items: center;">
+					<b>Cito : </b> 
+					<div style="background: rgb(250, 161, 161);width: 40px;height: 20px; margin-left: 4px;"></div>
+				</div>
+			</div>
+			<thead>
+				<tr>
+					<th width="125" type="ro">Tanggal</th>
+					<th width="125" type="ro">Nomor Resep</th>
+					<th width="125" type="ro">No.RM</th>
+					<th width="95" type="ro">Resep Hari Ini</th>
+			        <!--<th width="80" type="ro">No.Reg</th> -->
+					<th width="275" type="ro">Nama Pasien</th>
+					<th width="150" type="ro">Dokter</th>
+					<th width="63" type="ro">Kelas</th>
+					<th width="100" type="ro">Kamar</th>
+					<th width="200" type="ro">Penjamin</th>
+			        <th width="45" type="ro">Fungsi</th>
+				</tr>	
+			</thead>
+			<tbody>
+				<!-- BEGIN DYNAMIC BLOCK: row -->
+				<tr id="{vno}" {selected} {status}>
+				<td>{vtgl}<input type="hidden" name="norm[{vno}]" id="norm[{vno}]" value="{vnorm}">
+				<input type="hidden" name="no_reg[{vno}]" id="no_reg[{vno}]" value="{vno_reg}">
+				<input type="hidden" name="nama[{vno}]" id="nama[{vno}]" value="{vnamapasien}">
+				<input type="hidden" name="no_telp[{vno}]" id="no_telp[{vno}]" value="{vno_telp}">
+				<input type="hidden" name="asal[{vno}]" id="asal[{vno}]" value="{vasal}">
+				<input type="hidden" name="tipe[{vno}]" id="tipe[{vno}]" value="{vtipe}">
+				<input type="hidden" name="dept[{vno}]" id="dept[{vno}]" value="{vdept}">
+				<input type="hidden" name="penjamin[{vno}]" id="penjamin[{vno}]" value="{vpenjamin}">
+				<input type="hidden" name="penjamin_cob[{vno}]" id="penjamin_cob[{vno}]" value="{vpenjamin_cob}"> <!-- TID 130555 penjamin_cob -->
+				<input type="hidden" name="dr_id[{vno}]" id="dr_id[{vno}]" value="{vdr_id}">
+				<input type="hidden" name="dr_luar[{vno}]" id="dr_luar[{vno}]" value="{vdr_luar}"> 
+				<input type="hidden" name="regpid[{vno}]" id="regpid[{vno}]" value="{vregpid}"> 
+				<input type="hidden" name="firm_id[{vno}]" id="firm_id[{vno}]" value="{vfirmid}" />
+				<input type="hidden" name="hcid[{vno}]" id="hcid[{vno}]" value="{vhcid}" />
+				<input type="hidden" name="kode_trans[{vno}]" id="kode_trans[{vno}]" value="{vkode_trans}">
+				<input type="hidden" name="status[{vno}]" id="status[{vno}]" value="{vstatus}">
+				<input type="hidden" name="signa[{vno}]" id="signa[{vno}]" value="{vsigna}">
+				<input type="hidden" name="dosis[{vno}]" id="dosis[{vno}]" value="{vdosis}">
+				<input type="hidden" name="gudang[{vno}]" id="gudang[{vno}]" value="{vgudang}">
+
+				<input type="hidden" name="jk[{vno}]" id="jk[{vno}]" value="{vjk}">
+				<input type="hidden" name="datebirth[{vno}]" id="datebirth[{vno}]" value="{vdatebirth}">
+				<input type="hidden" name="usia[{vno}]" id="usia[{vno}]" value="{vusia}">
+
+				<input type="hidden" name="kode_gk[{vno}]" id="kode_gk[{vno}]" value="{vkode_gk}">
+			    <input type="hidden" name="resep_elektronik[{vno}]" id="resep_elektronik[{vno}]" value="{VRESEP_ELEKRONIK}" />
+			    </td>
+				  <td>{vnoresep}&nbsp;</td>
+				  <td>{vnorm}&nbsp;</td>
+				  <!--<td>{vno_reg}&nbsp;</td> -->
+			      <td>{vresep_hari_ini}</td>
+				  <td>{vnamapasien}&nbsp;{vcito}&nbsp;{vis_high_alert}&nbsp;{vjns_resep}</td>
+				  <td>{vdokter}&nbsp;</td>
+				  <td>{vkelas}&nbsp;</td>
+				  <td>{vkamar}&nbsp;</td>
+					<td>{vpenjamin}&nbsp;</td>	
+			      <td align="center">{VFUNGSI}</td>
+				  <!--td>{vstatus}&nbsp;</td-->
+			    </tr>
+				<!-- END DYNAMIC BLOCK: row -->
+			</tbody>
+		</table>
+
+		<table width="100%">
+			<tfoot>
+				<td class="paging">{PREVNEXT}</td>
+			</tfoot>
+		</table>
+
+		<table class="gridbox" gridHeight="auto" id="gridbox" imgpath="assets/dhtmlx/codebase/imgs/" style="width:99.7%;" lightnavigation="true" >
+		<div class="header">Detail Resep Rawat Inap <span id="respon" style="float: right; display: none;">Please wait .... <img src="images/loading16x16.gif"/></span></div>
+		<thead>
+			<tr>		
+				<th width="30" type="ro">No</th>
+				<th width="30" type="ro"></th>
+				<th width="313" type="ro">Nama Barang</th>		
+				<th width="100" type="ro">Pemberian Per Hari</th>
+				<th width="60" type="ro">#cspan</th>
+				<th width="60" type="ro">#cspan</th>
+				<th width="80" type="ro">Jumlah Hari</th>
+				<th width="60" type="ro">Total</th>
+				<th width="80" type="ro">Telah Diberi</th>
+				<!--th width="50" type="ro">#cspan</th-->
+				<th width="100" type="ro">Status</th>
+			</tr>	
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->	
+			<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+		</table>
+
+	</div>
+
+</body>
+<script>
+function domo(){
+	jQuery(document).bind('keydown', 'f2',function (evt){
+		
+		if(document.activeElement.value != undefined)
+		{
+			var actElem = document.activeElement.id;
+			document.getElementById(actElem).blur();
+		}
+        var id=mygrid.getSelectedRowId();
+		mygrid.selectRow(id-1);
+		return false;
+	});
+	jQuery(document).bind('keydown', 'f4',function (evt){
+		if(document.activeElement.value != undefined)
+		{
+			var actElem = document.activeElement.id;
+			document.getElementById(actElem).blur();
+		}
+		mygrid2.selectRow(0);
+		return false;
+	});
+	jQuery(document).bind('keydown', 'f8',function (evt){
+		document.getElementById('kode_otoritas_d').focus();
+	});
+	jQuery(document).bind('keydown', 'esc',function (evt){
+		window.close();
+	});
+	jQuery(document).bind('keydown', 'alt+p',function (evt){
+		document.getElementById('start_date').focus();
+		return showCalendar('start_date', 'dd-mm-y');
+	});
+	jQuery(document).bind('keydown', 'alt+r',function (evt){
+		document.getElementById('norek').focus();
+	});
+	jQuery(document).bind('keydown', 'alt+m',function (evt){
+		document.getElementById('nama_dokter').focus();
+	});
+	jQuery(document).bind('keydown', 'alt+s',function (evt){
+		document.getElementById('nama_pasien').focus();
+	});
+	jQuery(document).bind('keydown', 'alt+n',function (evt){
+		document.getElementById('no_resep').focus();
+	});	
+	
+}
+
+//jQuery(document).ready(domo);
+$(document).ready(function()
+{
+	domo();
+	/*document.getElementById('nama_pasien').focus();
+    tipes=1;
+	$.post("?mod=resep_pasien&cmd=getTuslah&{SID}", { tipes:tipes },function(data){
+		document.getElementById('tuslah').value = data;
+		var args = getArgs();
+		if (args.racik) racik = parseFloat(args.racik);
+		if(racik>0)
+		{
+			document.getElementById('tuslah').value = 0;
+		}		
+	}); */
+});
+
+function doOnEnter(rowId, cellInd) {
+	//var kode_brg = document.getElementById('kode_brg['+rowId+']').value;
+	//mygrid.setColumnHidden(9,true);
+	//mygrid.setColumnHidden(10,true);
+	
+	// remove session 
+	$.post("?mod=resep_pasien&cmd=removeSessionObat&{SID}", { }, function(data){
+	}, "html");
+		
+	$.post("?mod=resep_pasien&cmd=removeSessPatient&{SID}", { }, function(data){
+	}, "html");
+
+	var rCount = mygrid2.getRowsNum();
+    var jum_done = 0;
+	for(var i=0;i<rCount;i++)
+	{
+		var freq       = mygrid2.cells2(i,2).getValue();
+		var qty        = mygrid2.cells2(i,3).getValue();
+		var satuan     = mygrid2.cells2(i,4).getValue();
+		var jmlhari    = mygrid2.cells2(i,5).getValue();
+		var beri       = mygrid2.cells2(i,7).getValue();
+		var status     = mygrid2.cells2(i,8).getValue();
+		var total      = (parseFloat(qty)*parseFloat(jmlhari));
+		var jmlperhari = (parseFloat(total)/parseFloat(jmlhari));
+		
+		if((beri==total) || (strstr(status,'STOP'))){
+			jum_done++;
+		}
+	}
+	
+	if(jum_done<rCount) 
+	{
+		var keyStroke = whatOSthisMachine();
+		var id=mygrid.getSelectedRowId();
+			
+		var kode_brg = '';
+		var nama_brg = '';
+		var qty = '';
+		var satuan = '';
+		var harga = '';	
+		var reff_date = '';
+		var stok = '';
+		var mode = 'dailydose';
+		var rid ='';
+		var racik=0;
+		var parentId='';
+		var tuslah=document.getElementById('tuslah').value;
+		var args = getArgs();
+			
+		if (args.dept) dept = parseInt(args.dept);
+//		alert(dept);
+		var kode_gk = dept;
+		var signa = document.getElementById('signa['+id+']').value;;
+		var signaplus = '';
+		var dosis = document.getElementById('dosis['+id+']').value;;
+		var warning = '';	
+			
+		// pasien
+		//alert(id);
+		var kode_trans = document.getElementById('kode_trans['+id+']').value; // khusus di chooseDailyDose, isi dengan kode_trans transaksi_daily
+		var rm = document.getElementById('norm['+id+']').value;
+		var reg = document.getElementById('no_reg['+id+']').value;
+		var nama = document.getElementById('nama['+id+']').value;
+		var hp = document.getElementById('no_telp['+id+']').value;
+		var asal = document.getElementById('asal['+id+']').value;
+		var tipe = document.getElementById('tipe['+id+']').value;
+		var dept = document.getElementById('dept['+id+']').value;
+		var penjamin = document.getElementById('penjamin['+id+']').value;
+		var dr_id = document.getElementById('dr_id['+id+']').value;
+		var dr_luar = document.getElementById('dr_luar['+id+']').value;
+		var regpid = document.getElementById('regpid['+id+']').value;
+		var firm_id = document.getElementById('firm_id['+id+']').value;
+		var hcid = document.getElementById('hcid['+id+']').value;
+		//var resep = 'Resep pasien ['+keyStroke+'+9]';
+		var resep = (document.getElementById('resep_elektronik['+id+']').value=='')?'Resep pasien ['+keyStroke+'+9]':document.getElementById('resep_elektronik['+id+']').value;
+
+		var jamin = 'f';
+		var gudang = document.getElementById('gudang['+id+']').value;
+		var kode_gk = document.getElementById('kode_gk['+id+']').value;
+
+		var jk = document.getElementById('jk['+id+']').value;
+		var datebirth = document.getElementById('datebirth['+id+']').value;
+		var usia = document.getElementById('usia['+id+']').value;
+		var penjamin_cob = document.getElementById('penjamin_cob['+id+']').value || ''; // TID 130555 penjamin_cob
+		
+		window.opener.refreshFormId();
+		window.opener.document.getElementById('regpid').value = regpid;						
+		window.opener.document.getElementById('resep').value = resep;
+		window.opener.document.getElementById('firm_id').value = firm_id;
+		window.opener.document.getElementById('hcid').value = hcid;
+		//window.opener.getDataReg(rm,reg,nama,hp,asal,tipe,dept,penjamin,dr_luar,dr_id,resep,'','',gudang);				
+		//window.opener.getItemInsertToKeranjang(kode_brg,rid,racik,parentId,nama_brg,stok,satuan,harga,reff_date,tuslah,kode_gk,signa,signaplus,dosis,warning,mode,qty);
+		window.opener.getDataReg(rm,reg,nama,hp,asal,tipe,dept,penjamin,dr_luar,dr_id,resep,'','',regpid,gudang,jk,datebirth,usia, penjamin_cob); // TID 130555 penjamin_cob
+		window.opener.getItemInsertToKeranjang(kode_brg,rid,racik,parentId,nama_brg,stok,satuan,harga,reff_date,tuslah,kode_gk,signa,signaplus,dosis,warning,mode,qty,'','',firm_id,jamin,kode_trans,'','','','','',gudang);
+		window.close();	
+	}
+	else
+	{
+		alert("Proses Dosis Harian tidak bisa di lanjutkan pastikan:\r\n -Dosis Belum selesai di berikan \r\n -Dosis tidak di STOP \r\n -Dosis tidak di CANCEL");
+		return false;
+	}
+}
+
+
+mygrid2 = dhtmlXGridFromTable('gridbox');
+mygrid2.attachHeader("#rspan,#rspan,#rspan,Frekuensi,Qty,Satuan,#rspan,#rspan,#rspan,#rspan"); 
+mygrid2.enableLightMouseNavigation(false); 
+mygrid2.setSizes();//call this method if row was added after grid initialization 
+mygrid2.attachEvent("onEnter", doOnEnter);
+
+// bukan constructur
+mygrid = dhtmlXGridFromTable('tblToGrid');
+mygrid.enableLightMouseNavigation(false); 
+mygrid.enableAlterCss("","");
+mygrid.attachEvent("onEnter", function(id,ind){
+    
+    document.getElementById('respon').style.display ='';
+	var id=mygrid.getSelectedRowId();
+	var firm_id = document.getElementById('firm_id['+id+']').value;
+	var hcid = document.getElementById('hcid['+id+']').value;
+	var status = document.getElementById('status['+id+']').value;
+	var noresep = mygrid.cells(id,1).getValue();
+	if(status=='')
+	{	
+		$.post("?mod=resep_pasien&cmd=detailDose_ri&{SID}", { no_resep:noresep,firm_id:firm_id,hcid:hcid }, function(data){						
+			mygrid2.clearAll(); 
+			mygrid2.parse(data);
+            mygrid2.selectRow('0');
+			//mygrid2.selectAll();		
+			return true;
+		}, "xml");
+	}
+    document.getElementById('respon').style.display ='none';
+});
+
+
+function strstr (haystack, needle, bool) {
+    // Finds first occurrence of a string within another  
+    // 
+    // version: 1008.1718
+    // discuss at: http://phpjs.org/functions/strstr    // +   original by: Kevin van Zonneveld (http://kevin.vanzonneveld.net)
+    // +   bugfixed by: Onno Marsman
+    // +   improved by: Kevin van Zonneveld (http://kevin.vanzonneveld.net)
+    // *     example 1: strstr('Kevin van Zonneveld', 'van');
+    // *     returns 1: 'van Zonneveld'    // *     example 2: strstr('Kevin van Zonneveld', 'van', true);
+    // *     returns 2: 'Kevin '
+    // *     example 3: strstr('name@example.com', '@');
+    // *     returns 3: '@example.com'
+    // *     example 4: strstr('name@example.com', '@', true);    // *     returns 4: 'name'
+    var pos = 0;
+    
+    haystack += '';
+    pos = haystack.indexOf( needle );    if (pos == -1) {
+        return false;
+    } else{
+        if (bool){
+            return haystack.substr( 0, pos );        } else{
+            return haystack.slice( pos );
+        }
+    }
+}
+
+
+Array.prototype.exists = function(search){
+  for (var i=0; i<this.length; i++)
+    if (this[i] == search) return true;
+	  return false;
+} 
+</script>
+<!-- E:transaksi_farmasi_daily_dose_list_ri.html -->

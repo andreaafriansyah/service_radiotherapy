@@ -1,0 +1,87 @@
+<!-- START: info_billing_ranap.html -->
+
+<style type="text/css">
+    table tr th { vertical-align: middle; text-transform: uppercase; }
+</style>
+
+<style type="text/css" media="print">
+    @page {
+        margin-top: -1.5cm;
+        padding: 0;
+        width: 19cm;
+    }
+</style>
+
+<!-- BEGIN DYNAMIC BLOCK: XLSHIDE -->
+<div id="functions">
+    <ul>
+        <li><a href="#" onClick="window.print();">Print This Page</a></li>
+        <li><a href="#" onClick="window.close();">Close</a></li>
+    </ul>
+</div>
+<!-- END DYNAMIC BLOCK: XLSHIDE -->
+
+<div id="previews" style="width: 19cm; font-size: 1.2em;">
+    <div id="lhd" style="margin-top: -5px;">
+        <div class="lgo" style="margin-bottom: 25px;"><img src="{RSLOGO}" style="height: 95px;"></div>
+        <div class="ttl" style="margin-left: 10px ; margin-top: 10px">
+            <span class="nme">{RSNAME}</span>
+            <span>{RSADDR}</span>
+            <span>Phone : {RSPHONE}, Fax : {RSFAX}</span>
+            <span>{RSCITY} - {RSPROV}</span>
+        </div>
+    </div>
+
+    <h2 class="bdr">
+        <span class="rgt"><span class="til">{RM}</span><span>{VRM}</span></span>
+        {TITLE}
+        <span>{SUBTITLE}</span>
+    </h2>
+
+    <h3>
+        <span style="font-weight: bold; color: #333;">{NAMA}</span>
+        {VNAMA}
+    </h3>
+
+    <table width="100%" class="bdr1 pad sml">
+        <tbody class="clr">
+            <tr>
+                <td width="20%"><b>{ROOM}</b></td>
+                <td width="30%">: {VROOM}</td>
+            </tr>
+            <tr>
+                <td><b>{DATE}</b></td>
+                <td>: {VDATE}</td>
+            </tr>
+            <tr>
+                <td><b>{TOT_TAGIHAN}</b></td>
+                <td>: Rp. {VTOT_TAGIHAN}</td>
+            </tr>
+            <tr>
+                <td><b>{DP}</b></td>
+                <td>: Rp. {VDP}</td>
+            </tr>
+            <tr>
+                <td><b>{TOT_FINAL}</b></td>
+                <td>: Rp. {VTOT_FINAL}</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div id="ftr" class="tp4">
+        <div class="wpr rt">
+            <div class="npm">
+                <p align="center">
+                    {RSCITY}, {MYDATE}<br>
+                    Petugas Keuangan,<br>
+                    <br>
+                    <br>
+                    <br>
+                    (_____________________________)
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- END: info_billing_ranap.html -->

@@ -1,0 +1,26 @@
+<!-- start tambah_kategori.html -->
+<div class="general-container">
+
+	<form name="frm_main" action="?mod=konsul_gizi_menu&cmd=manage_kategori_act_add&tmp={add}&{SID}" method="post" class="forms">
+		<header>{TAMBAHKATEGORI}</header>
+		<input name="temp_edit" type="hidden" value="{vedit}" />
+		<input name="tmp" type="hidden" value="{tmp}" />
+		<input name="tmp2" type="hidden" value="{tmp2}" />
+		<div class="padding-10 form-bg">
+			<fieldset>
+				<div>
+					<label>{KATEGORI_MENU}</label>
+					<input type="text" value="{VKATEGORI}" name="kategori" size="35" maxlength="100">
+				</div>
+			</fieldset>
+		</div>
+		<footer>
+			<div class="left">
+				<input class="btn btn-default" name="button" type="button"  onClick="window.location.replace('?mod=konsul_gizi_menu&cmd=menu_act_list&{SID}');" value="{Batal}">
+			</div>
+			<input class="btn btn-primary"  type="submit" name="submit" value=" {Simpan} ">&nbsp;
+		</footer>
+	</form>
+
+</div>
+<!-- end tambah_kategori.html -->

@@ -1,0 +1,26 @@
+<!-- start access_deny_register -->
+<script language="javascript">
+function bek()
+{
+  if (window.opener)
+  {
+    window.close();
+  }
+  else
+  {
+    window.location.replace('?mod=kasir_list_transaksi&cmd=kasir_open_register&{SID}');
+  }
+}
+</script>
+<table width="70%"  cellspacing="2" >
+  <tr> 
+    <td><img src="images/access_deny.gif" width="42" height="42" align="absmiddle"> 
+      <font size="5">{Akses_Anda_ditolak}</font><br>
+      {Anda_Tidak_Memiliki_Otoritas_Untuk_Memasuki_Area_Ini}.<br>
+      {Silahkan_Menghubungi} System Administrator. <br>
+      <br>
+        <input type="button" name="Button" value=" {Open Register} " onClick="bek()" >
+    </td>
+  </tr>
+</table>
+<!-- end access_deny_register -->

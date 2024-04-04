@@ -1,0 +1,86 @@
+<style scoped>
+  form fieldset {
+    display: flex;
+    flex-direction: row;
+  }
+
+  form fieldset div {
+    width: 25% !important;
+  }
+
+  form fieldset div.full-width {
+    width: 100% !important;
+  }
+
+</style>
+<div class="general-container">
+  <form name="frm" id="frm" method="POST" action="" class="forms">
+    <input type="hidden" name="mdsid" id="mdsid" value="{MDSID}" />
+    <input type="hidden" name="type" id="type" value="{TYPE}" />
+		<header>{MAIN_TITLE_TXT}</header>
+		<div class="padding-10 form-bg">
+			<fieldset>
+				<div>
+					<label>{STATUS_PULANG_TXT}</label>
+					<input type="text" name="discharge_status" id="discharge_status" value="{STATUS_PULANG}"/>
+				</div>
+				<div class="full-width">
+					<label>{KETERANGAN_TXT}</label>
+					<input type="text" name="keterangan" id="keterangan" value="{KETERANGAN}"/>
+				</div>
+			</fieldset>
+		</div>
+		<footer>
+			<div class="left">
+				<input class="btn btn-default" id="cancel" type="button" name="Button"  value="{CANCEL_TXT}"/>
+			</div>
+			<input class="btn btn-primary" type="submit" name="Submit" value="{SAVE_TXT}"  />
+		</footer>
+  </form>
+</div>
+
+<script>
+$(() => {
+  $('#frm').submit(async (e) => {
+    e.preventDefault();
+
+    let url = "?mod=discharge_status&cmd=api_add_discharge_status";
+
+    let data = { 
+      status_name: $('#discharge_status').val(),
+      keterangan: $('#keterangan').val(),
+    };
+
+    if ($('#type').val() === 'edit') {
+      url = "?mod=discharge_status&cmd=api_edit_discharge_status";
+      data.mdsid = $('#mdsid').val();
+    }
+
+    try {
+      const result = await $.ajax({
+        method: 'POST',
+        url,
+        data,
+      });
+      const { success, message } = JSON.parse(result);
+
+      if (!success) {
+        throw new Error(message);
+      }
+
+      alert(message);
+      
+      window.location = '?mod=discharge_status';
+    } catch (error) {
+      console.error(error);
+      alert(error);
+    }
+  });
+
+  $('#cancel').click((e) => {
+    window.location = '?mod=discharge_status';
+  });
+
+});
+
+</script>

@@ -1,0 +1,47 @@
+<!-- start kasir_list_transaksi_deposit_print -->
+<link href="images/print.css" rel="stylesheet" type="text/css">
+<table width="1000"   >
+  <tr> 
+    <td align="center"> <u>DAFTAR PEMBAYARAN UANG MUKA PASIEN</u><br>
+      {TGL1} - {TGL2} </td>
+  </tr>
+  <tr>
+    <td>{V_COMP_CITY}, {V_NOW}</td>
+  </tr>
+  <tr> 
+    <td><hr></td>
+  </tr>
+  <tr> 
+    <td><TABLE width="1000"    bgcolor="#000000" >
+        <TR bgcolor="#C0C0C0"> 
+          <TH width="100" >No. Kwitansi</TH>
+          <TH width="150">Tanggal</TH>
+          <TH width="100">No.RM</TH>
+          <TH width="400">Nama Pasien</TH>
+          <TH>Cash</TH>
+          <TH>Kartu Kredit</TH>
+        </TR>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <TR bgcolor="{V_BGCOLOR}"> 
+          <TD  align="center">{VNO}</TD>
+          <TD align="center">{VTGL}</TD>
+          <TD align="center">{VPID}</TD>
+          <TD align="left">{VPASIEN}</TD>
+          <TD align="right">{V_AMT_CASH}</TD>
+          <TD align="right">{V_AMT_CC}</TD>
+        </TR>
+        <!-- END DYNAMIC BLOCK: row -->
+        <TR > 
+          <TD  colspan="4" align="right" >JUMLAH</TD>
+          <td align="right" >{V_TOT_CASH}</td>
+          <td align="right" >{V_TOT_CC}</td>
+        </TR>
+        <TR > 
+          <TD  colspan="4" align="right">TOTAL</TD>
+          <TD  colspan="2" align="right">&nbsp;{VTOTAL}</TD>
+        </TR>
+      </TABLE></td>
+  </tr>
+</table>
+<input name="doClose" type="button" id="doClose" value="Tutup"  onClick="javascript: window.close();">
+<!-- end kasir_list_transaksi_deposit_print -->

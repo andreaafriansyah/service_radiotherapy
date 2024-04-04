@@ -1,0 +1,76 @@
+<!-- start lap_honor_dokter_rinci_xls.html -->
+<style type="text/css">
+.td_border {
+	border-bottom:1px solid #000;
+	border-right:1px solid #000;
+}
+</style>
+<!-- B: Print View -->
+<div id="previews">
+
+	<h1 class="ctr">{JUDUL}</h1>
+  <h2 class="ctr">
+    Periode : {VBLN} {VYEAR}<br>
+    {DOKTER} : {VDOKTER}
+    </h2>
+	<table width="100%" style="border:1px solid #000;">
+	  <thead>
+	    <tr>
+	      <th class="td_border">No.</th>
+	      <th class="td_border">{No Registrasi}</th>
+	      <th class="td_border">{Nama Pasien}</th>
+	      <th class="td_border">{Pelayanan/Tindakan}</th>
+	      <th class="td_border">{Jasa Dokter}</th>
+	      <th class="td_border">{Jasa Kena Pajak}</th>
+	      <th class="td_border">{No. Bayar}</th>
+        </tr>
+      </thead>
+	  <tbody>
+	    <tr>
+	      <td colspan="7" class="td_border"><pre>{HONOR DOKTER - BELUM DIBAYAR}</pre></td>
+        </tr>
+	    <!-- BEGIN DYNAMIC BLOCK: row -->
+      </tbody>
+	  {SUBTOTAL_UNIT}
+	  {SUBTOTAL_INSTANSI}
+	  {INSTANSI}
+	  {TANGGAL}
+  <tr>
+    <td class="td_border">{vno}</td>
+    <td class="td_border">{vnoreg}</td>
+    <td class="td_border">{vnama}</td>
+    <td class="td_border">{vtindakan}</td>
+    <td align="right" class="td_border">{vdr}</td>
+    <td align="right" class="td_border">{vjkp}</td>
+    <td class="td_border">{vnobayar}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+	  {SUBTOTAL_UNIT_LAST}
+	  {SUBTOTAL_INSTANSI_LAST}
+  <tr>
+    <td colspan="7" class="td_border"><pre>{HONOR DOKTER - PELUNASAN}</pre></td>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row2 -->
+	  {SUBTOTAL_UNIT2}
+	  {SUBTOTAL_INSTANSI2}
+	  {INSTANSI2}
+	  {TANGGAL2}
+  <tr>
+    <td class="td_border">{vno2}</td>
+    <td class="td_border">{vnoreg2}</td>
+    <td class="td_border">{vnama2}</td>
+    <td class="td_border">{vtindakan2}</td>
+    <td align="right" class="td_border">{vdr2}</td>
+    <td align="right" class="td_border">{vjkp2}</td>
+    <td class="td_border">{vnobayar2}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row2 -->
+	  {SUBTOTAL_UNIT_LAST2}
+	  {SUBTOTAL_INSTANSI_LAST2}
+  <tr>
+    <td></tbody></td>
+  </tr>
+  </table>
+</div>
+<!-- E: Print View -->
+<!-- end lap_honor_dokter_rinci_xls.html -->

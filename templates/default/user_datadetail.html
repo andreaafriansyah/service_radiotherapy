@@ -1,0 +1,38 @@
+<!-- start user_datadetail.html -->
+<div class="general-container">
+  <form class="forms">  
+    <header>{TITLE}</header>
+    <div class="padding-10 form-bg">
+       <table width="100%" class="typ1 strp">
+        <tr> 
+          <td width="20%" class="Label">{NAMA_ASLI}</td>
+          <td>&nbsp;{VNAMA_ASLI}</td>
+        </tr>
+        <tr> 
+          <td width="20%" class="Label">{LOGIN_NAME}</div></td>
+          <td width="80%">&nbsp;{VLOGIN_NAME}</td>
+        </tr>
+        <tr>
+          <td width="20%" class="Label"><b>{PERMISSION}</b></td>
+          <td width="80%">{VPERMISSION}</td>
+        </tr>
+        <tr>
+          <td width="20%" class="Label">{IS_ADMIN}</td>
+          <td width="80%">&nbsp;{VIS_ADMIN}</td>
+        </tr>
+        <tr>
+          <td width="20%" class="Label">{IS_LOCK}</td>
+          <td width="80%">&nbsp;{VIS_LOCK} </td>
+        </tr>
+        <tr>
+          <td class="Label"><b>{WEBGROUPS}</b></div></td>
+          <td>{VWEBGROUPS}</td>
+        </tr>    
+      </table>  
+    </div>
+    <footer>
+      <input type="button" name="kembali" class="btn btn-primary" value="{KEMBALI}" onclick="window.location.replace('?mod=masterdata_user&cmd=list_user');" />
+    </footer>
+  </form>
+</div>
+<!-- end user_datadetail.html -->

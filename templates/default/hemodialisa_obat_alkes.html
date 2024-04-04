@@ -1,0 +1,130 @@
+<script language="javascript">
+function removeThis(id)
+{
+	$('tbody#tablebody').find('tr').each(function(){	
+	        $(this).remove();
+	});
+}
+
+function fillit(kode,nama,satuan,jumlah)
+{
+    var tblList = document.getElementById("list_barang");
+    var tblBody = tblList.tBodies[0];
+	var lastRow = tblBody.rows.length;
+	var row     = tblBody.insertRow(lastRow);		
+	
+	row.setAttribute("class", "odd");
+    
+    var newCell = row.insertCell(0);
+    newCell.align='center';
+	newCell.innerHTML = kode+'<input name="kode[]" type="hidden" value="'+kode+'" />';
+	
+    var newCell = row.insertCell(1);
+    newCell.align='left';
+	newCell.innerHTML = nama+'<input name="nama[]" id="nama[]" type="hidden" value="'+nama+'" />';
+	
+    var newCell = row.insertCell(2);
+    newCell.align='center';
+	newCell.innerHTML = jumlah+'<input name="stok[]" type="hidden" value="'+jumlah+'" />';
+	
+    var newCell = row.insertCell(3);
+    newCell.align='center';
+	newCell.innerHTML = '<input name="jumlah[]" type="text" value="0" />';
+	
+    var newCell = row.insertCell(4);
+    newCell.align='center';
+	newCell.innerHTML = satuan+'<input name="satuan[]" type="hidden" value="'+satuan+'" />';
+																																																																	
+	var newCell = row.insertCell(5);
+    newCell.align='center';
+	newCell.innerHTML = "<a href=\"#bottom\"><img src=\"images/mark1.gif\" onclick=\"removeRow(" + lastRow + ")\" border=\"0\" alt=\"Remove this item\" title=\"Hapus Item\" /></a>";
+			
+}
+
+function removeRow(id) 
+{
+    var tblList    = document.getElementById("list_barang");
+    var tblBody    = tblList.tBodies[0];
+    	
+    tblBody.deleteRow(id);
+	update_index();
+}
+
+function update_index() 
+{
+    var tblList         = document.getElementById("list_barang");
+    var tblBody         = tblList.tBodies[0];	
+		
+    for (var i = 0; i < tblBody.rows.length; i++) 
+	{		
+	    tblBody.rows[i].cells[5].innerHTML  = "<a href=\"#bottom\"><img src=\"images/mark1.gif\" onclick=\"removeRow(" + i + ")\" border=\"0\" alt=\"Remove this item\" title=\"Hapus Item\" /></a>";
+    }
+}
+
+$(document).ready(function() {
+	var ptid = document.getElementById('ptid').value;
+	var pid = document.getElementById('pid').value;
+	var regpid = document.getElementById('regpid').value;	
+	// load data yang sudah ada
+	$.post("?mod=hemodialisa_nomenu&cmd=loadObat&{SID}", {ptid:ptid,pid:pid,regpid:regpid},
+		function(data){
+			$('#content').html(data);
+	},"html");
+
+});
+</script>
+<h1>{TITLE}</h1>
+<br>
+
+<div class="listing">
+<table width="100%">
+  	<tr>
+  		<td class="label">{nama.pasien}</td>
+  		<td>{vnamapasien}</td>
+  		<td class="label">{tipe.kunjungan}</td>
+  		<td>{vtipe}</td>
+  	</tr>
+  	<tr>
+  		<td class="label">{no.rm}</td>
+  		<td>{vnorm}</td>
+  		<td class="label">{no.registrasi}</td>
+  		<td>{vnoreg}</td>
+  	</tr>
+</table>
+</div>
+<div id="content"></div>
+<form name="frm" id="frm" method="post" action="?mod=hemodialisa_nomenu&cmd=simpan_items&{SID}">	
+	<table width="100%">
+    	<tr>
+        	<td class="label" width="15%">{GUDANG} :</td>
+           	<td> {CMBGUDANG} </td>
+           	<td width="15%" align="right"><input name="refresh" type="button" value="{pilih}" onClick="NewWindow('?mod=hemodialisa_nomenu&cmd=popup_select_item&kode_gk='+document.getElementById('kode_gk').value+'&{SID}','obat',500,600,'yes');return false;"></td>
+        </tr>
+    </table>
+	
+	<input type="hidden" name="ptid" id="ptid" value="{VPTID}"/>
+	<input type="hidden" name="regpid" id="regpid" value="{VREGPID}"/>
+	<input type="hidden" name="pid" id="pid" value="{VPID}"/>
+        
+	<table width="100%" id="list_barang">
+	  	<thead> 
+	    	<tr>
+			<th width="100" align="center" >{Kode}</th>
+		    <th align="center" >{NAMA}</th>
+		    <th width="100" align="center">STOCK</th>
+		    <th width="100" align="center">{QTY}</th>
+		    <th width="100" align="center">{SATUAN}&nbsp;</th>        
+		    <th width="100" align="center" >{FUNGSI}</th>
+	    	</tr>
+		</thead>  
+    <tbody>
+    </tbody>
+	  <tfoot>
+      <tr>
+	  	<td colspan="6" align="right" valign="middle">&nbsp;</td>
+        </tr>
+	  	</tfoot>
+	</table>
+<input name="submit" type="submit" value="{submit}">&nbsp;&nbsp;&nbsp;&nbsp;
+    <input name="kembali" id="kembali" type="button" value="{kembali}" onclick="window.location.replace('?mod=tindakan_hemodialisa&pid={VPID}&regpid={VREGPID}');">
+</form>

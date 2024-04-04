@@ -1,0 +1,43 @@
+<!-- B: payroll_pph_search_list -->
+<h1>Search Report<span>Report PPh21 Detail</span></h1>
+<form name="form1" style="width: 500px;" class="centered" method="post">
+	<table width="100%">
+	<tr>
+	  <td class="label">Period</td>
+	  <td><select name="bulan">{BULAN_MENUITEM}</select>
+	    <select name="tahun">{TAHUN_MENUITEM}</select>
+    </td>
+	  </tr>
+	<tr>
+		<td width="15%" class="label">Employee</td>
+		<td><input type="text" name="employee" value="{VEMPLOYEE}" style="width:250px;" /></td>
+	</tr>
+	</table>
+	<input type="submit" name="Submit2" value="Submit">
+</form>
+<div class="listing">
+<table width="100%">
+<tr>
+	<th width="10%">
+		NIK
+	</th>
+	<th>
+		Name
+	</th>
+</tr>
+<!-- BEGIN DYNAMIC BLOCK: row -->
+<tr>
+	<td nowrap>
+		{VNIK}
+	</td>
+	<td>
+		<a href="{HREF}" title="Lihat Slip Gaji" onclick="NewWindow(this.href, '', 900, 450, 'yes');return false;"> {VNAME} </a>
+	</td>
+</tr>
+<!-- END DYNAMIC BLOCK: row -->
+<tfoot><tr><td colspan="2"></td></tr>
+</table>
+<div class="tableFoot">{PREVNEXT}</div>
+</div>
+
+<!-- E: payroll_pph_search_list -->

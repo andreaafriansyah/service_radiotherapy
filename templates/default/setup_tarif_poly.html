@@ -1,0 +1,152 @@
+<!-- start setup_tarif_poly.html -->
+<script type="text/javascript">
+$(document).ready(function(){
+    $(".search-toggle a").click(function(){
+        $("#legend").slideToggle();
+    });
+});
+function cek_upload(obj){
+	var file = $('#file').val();
+	if(file==''){
+		document.fupload.file.focus();
+		document.fupload.file.style.backgroundColor = "#f5deb3";
+		alert('File belum dipilih!');
+		return false;
+	}else{
+		obj.value = 'Please wait...';
+		obj.disabled = true;
+		fupload.submit();
+	}
+}
+
+</script>
+<div class="general-container">
+
+    <div style="overflow: hidden; clear: both;">
+
+        <div style="float: left; width: 49%";>
+
+            <form class="forms" method="post" action="?mod=poly_ctrl&cmd=setup_tarif&mode=download&{SID}">
+                <header>{Download Tarif}</header>
+                <div class="padding-10 form-bg">
+                    <fieldset>
+                        <div>
+                            <label>{Periode}</label>
+                            {CMBPERIODE}
+                        </div>
+                    </fieldset>
+                    <fieldset class="hlf">
+                        <div>
+                            <label>{Tariff Type}</label>
+                            {TTIPE}
+                        </div>
+                    </fieldset>
+                    <fieldset class="hlf">
+                        <div>
+                            <label>{Company Type}</label>
+                            {CTIPE}
+                        </div>
+                    </fieldset>
+                    <fieldset>
+                        <div>
+                            <label>{Poly Type}</label>
+                            {PTIPE}
+                        </div>
+                    </fieldset>
+                </div>
+                <footer>
+                    <input class="btn btn-primary" type=submit value="Download CSV">
+                </footer>
+            </form>
+        
+        </div>
+
+        <div style="float: right; width: 49%";>
+        
+            <form class="forms" method="post" name="fupload" id="fupload" action="?mod=poly_ctrl&cmd=setup_tarif&mode=upload&{SID}" enctype="multipart/form-data">
+                <header>Upload Tarif</header>
+                <div class="padding-10 form-bg">
+                    <fieldset>
+                        <div>
+                            <label>{Periode}</label>
+                            {CMBPERIODEUPLOAD}
+                        </div>
+                    </fieldset>
+                    <fieldset>
+                        <div>
+                            <label>Upload File (CSV)</label>
+                            <input type="file" id="file" name="file">
+                        </div>
+                    </fieldset>
+                </div>
+                <footer>
+                    <input class="btn btn-primary" type=button value="Upload CSV" onclick="cek_upload(this);">
+                </footer>
+            </form>
+
+        </div>
+    
+    </div>
+
+    <div id="legend">
+        <div class="legend-container">
+            
+        	<table width="100%" class="typ2">
+                <thead>
+                    <tr>
+                        <th colspan="2">KETERANGAN</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="label" width="15">1</td>
+                        <td>Kosongkan kolom <font color="#FF0000"><strong>ID</strong></font>, jika ingin menambah Tindakan baru</td>
+                    </tr>
+                    <tr>
+                        <td class="label">2</td>
+                        <td>Ganti teks pada kolom <font color="blue"><strong>NAME</strong></font> dengan teks <font color="#FF0000"><strong>HAPUS</strong></font>, untuk me-<font color="blue"><strong>NON-AKTIF</strong></font>-kan Tindakan (kolom <font color="#FF0000"><strong>ID</strong></font> jangan dihapus)</td>
+                    </tr>
+                    <tr>
+                        <td class="label">3</td>
+                        <td>Kolom <font color="#FF0000"><strong>TOTAL</strong></font> = DR + RS + JP + BAHP + OTHER</td>
+                    </tr>
+                    <tr>
+                        <td class="label">4</td>
+                        <td>Kolom <font color="blue"><strong>KSO</strong></font> berdiri sendiri tidak menambah <font color="#FF0000"><strong>TOTAL</strong></font>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="label">5</td>
+                        <td>Isi Kolom <font color="FF0000"><strong>PTSID LIST</strong></font> jika tindakan digunakan di beberapa departemen, pisahkan <font color="FF0000"><strong>PTSID</strong></font> dengan tanda <font color="blue"><strong> & </strong></font> (contoh : 14&123&23)</td>
+                    </tr>
+                </tbody>
+            </table>
+
+        </div>
+    </div>
+
+    <div style="clear: both;"></div>
+
+    <table width="100%" class="typ1 strp">
+        <div class="header">POLY SUB ID</div>
+        <thead>
+            <tr>
+                <th>DEPT</th>
+                <th>PTSID</th>
+                <th>POLY SUB</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: rowsub -->
+            <tr>
+                <td>{VDEPT}</td>
+                <td>{VPTSID}</td>
+                <td>{VSUBNAME}</td>
+            </tr>    
+            <!-- END DYNAMIC BLOCK: rowsub -->   
+        </tbody> 
+    </table>
+
+
+</div>
+<!-- end setup_tarif_poly.html -->

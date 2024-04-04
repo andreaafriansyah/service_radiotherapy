@@ -1,0 +1,92 @@
+<!-- start bloodbank_trasfer.html -->
+<script language="javascript">
+function chkform_addform(frm)
+{
+	if (!checkBlank(GetObjectByName("no_terima"))) return false;
+	return true;
+}
+</script>
+<form id="form1" name="form1" method="post" action="?mod=bloodbank_transfer2&cmd=transfer_act&{SID}" onsubmit="return chkform_addform(this);">
+<table width="100%"  cellspacing="0" >  
+  <tr> 
+    <td align="left"><img src="images/icon/pack_go.gif" width="16" height="14" align="absmiddle">{TITLE} 
+    </td>
+  </tr>
+</table>
+  <table width="100%"   >
+  <tr>
+    <td class="garis">
+      <table width="100%"    >
+      <tr>
+        <td colspan="6" bgcolor="#ADC2B3">I. {TRANSFER_DARAH}  </td>
+        </tr>
+      <tr>
+        <td  bgcolor="EAF6EC">{No_Transfer} </td>
+        <td width="52%" colspan="6" bgcolor="EAF6EC"><input type="text"  name="no_terima" /></td>
+      </tr>
+      
+      <tr>
+        <td bgcolor="EAF6EC">{Tanggal_Transfer} </td>
+        <td colspan="5" bgcolor="EAF6EC"><select name="dd" >{VDD}
+        </select> 
+          / 
+          <select name="mm" >{VMM}
+          </select> 
+          / 
+          <select name="yy" >{VYY}
+          </select></td>
+        </tr>
+      <tr>
+        <td bgcolor="EAF6EC">{Keterangan}</td>
+        <td colspan="5" bgcolor="EAF6EC"><textarea name="ket" ></textarea></td>
+        </tr>
+      
+      <tr>
+        <td colspan="6" bgcolor="#ADC2B3">II. {DAFTAR_DARAH_YANG_TERSEDIA}  </td>
+        </tr>
+		
+		<tr>
+          <th bgcolor="EAF6EC">{JENIS_DARAH} </th>
+          <th bgcolor="EAF6EC">ABO</th>
+          <th bgcolor="EAF6EC">RHESUS</th>
+          <th bgcolor="EAF6EC">VOLUME</th>
+          <th bgcolor="EAF6EC">{NO_KANTONG} </th>
+          <th width="13%" bgcolor="EAF6EC">{TRANSFER}</th>
+          </tr>
+		<!-- BEGIN DYNAMIC BLOCK: row -->
+       
+        <tr style="display:{NONE};">
+        <td colspan="6" bgcolor="EAF6EC">&nbsp;<u>{VGROUP}</u></td>
+        </tr>
+	  <!-- BEGIN DYNAMIC BLOCK: row1 -->
+      <tr bgcolor="EAF6EC" onmouseout="this.style.backgroundColor='#EAF6EC'"  onmouseover="this.style.backgroundColor='#ADC2B3'" style="BACKGROUND-COLOR:'#EAF6EC'">
+        <td width="23%" style="display:{NONE};">{VPARAM}</td>
+        <td width="9%" align="center" style="display:{NONE};"><input type="hidden" name="bbodid[{VPARAMID}]" value="{VPARAMID}" />
+		{VGOL}		</td>
+        <td width="14%" align="center" style="display:{NONE};">{VRH}</td>
+        <td width="19%" align="center" style="display:{NONE};">{VCC} cc</td>
+        <td width="22%" align="center" style="display:{NONE};">{VK}</td>
+        <td align="center" style="display:{NONE};">{V_TRANS}</td>
+      </tr>
+      	<!-- END DYNAMIC BLOCK: row1 -->
+		 <!-- END DYNAMIC BLOCK: row -->
+		 <tr bgcolor="EAF6EC">
+        <td colspan="6">&nbsp;</td>
+      </tr>
+		 <tr bgcolor="EAF6EC">
+		   <td colspan="5">&nbsp;</td>
+		   <td align="center"><input type="submit" name="Submit" value=" Transfer " /></td>
+	      </tr>		
+    </table>      </td>
+  </tr>
+  <tr>
+    <td>&nbsp;</td>
+    </tr>
+  
+  <tr>
+    <td align="center">&nbsp;&nbsp;</td>
+    </tr>
+</table>
+</form>
+<!-- end bloodbank_trasfer.html -->
+ 

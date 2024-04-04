@@ -1,0 +1,33 @@
+<!-- start crm.patient_list.html --> 
+<h1>{TITLE}</h1>
+<div class="listing">
+<table width="100%">
+  <tr align="center"> 
+    <th width="9%"  ><a href="{ACT_BYNORM}" onClick="document.locationClick=this.href;return false;">{No.RM}</a></th>
+    <th width="20%" ><a href="{ACT_BYNAMA}" onClick="document.locationClick=this.href;return false;">{Nama}</a></th>
+    <th width="28%" >{Alamat}</th>
+    <th width="22%" >{Tempat,Tgl_Lahir}</th>
+    <!-- td width="22%" >{Penjamin}</td !-->
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr align="center"> 
+    <td align="center">{VNORM}</td>
+    <td align="left"> 
+      <!--
+		<a href="{HREF}" title="{VTIT}" onClick="{VON}"><img src="images/icon/{VSEX}" alt="{SEX}"  > 
+      {NAMA} {NAMA2}</a>
+	 -->
+      <a href="{HREF}" title="{VTIT}"><img src="images/icon/{VSEX}" alt="{SEX}"  > 
+      {NAMA} {NAMA2}</a> </td>
+    <td align="left">{ALAMAT}</td>
+    <td align="left">{BPLACE}, {BIRTH}</td>
+    <!-- td align="left">{PENJAMIN}</td !-->
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  <tfoot>
+  	<tr><td colspan="4">{PREVNEXT}</td></tr>
+  </tfoot>
+</table>
+</div>
+</table>
+<!-- end crm.patient_list.html -->

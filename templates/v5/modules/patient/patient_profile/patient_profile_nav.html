@@ -1,0 +1,99 @@
+<!-- start patient_profile_nav -->
+
+
+<!--
+<h6>Navigation</h6>
+<br>
+-->
+
+<ul class="side-menu-nav">
+    <li>
+      <!-- <a onclick="this.href=this.href +'&rndx'+ Math.floor((Math.random() * 100) + 1);" href="#m/patient/patient_profile/?pid={PID}&regnum={REGNUM}&regpid={REGPID}"><img src="{RELPATH}/v5/img/icons/system/medical-profile.png" alt="Patient Profile"><span>{{Patient Profile}}</span></a> -->
+      <a onclick="this.href=this.href +'&rndx'+ Math.floor((Math.random() * 100) + 1);" href="#m/patient/patient_profile/?pid={PID}"><img src="{RELPATH}/v5/img/icons/system/medical-profile.png" alt="Patient Profile"><span>{{Patient Profile}}</span></a>
+    </li>
+    <li>
+      <a onclick="this.href=this.href +'&rndx'+ Math.floor((Math.random() * 100) + 1);" href="#m/patient/past_visite?pid={PID}&regnum={REGNUM}&regpid={REGPID}"><img src="{RELPATH}/v5/img/icons/system/medical-history.png" alt="Visit History"><span>{{Visit History}}</span></a>
+    </li>
+    <li class="active" style="display: {none_regpid};">
+      <a onclick="this.href=this.href +'&rndx'+ Math.floor((Math.random() * 100) + 1);" href="#m/patient/registration_detail/?pid={PID}&regnum={REGNUM}&regpid={REGPID}"><img src="{RELPATH}/v5/img/icons/system/medical-profile.png" alt="Registration Detail"><span>{{Registration Detail}}</span></a>
+    </li>
+    <li class="active" style="display: {none_regpid};">
+      <a onclick="this.href=this.href +'&rndx'+ Math.floor((Math.random() * 100) + 1);" href="#m/patient/patient_dashboard/?pid={PID}&regnum={REGNUM}&regpid={REGPID}"><img src="{RELPATH}/v5/img/icons/system/medical-graph.png" alt="Patient Summary"><span>{{Summary}}</span></a>
+    </li>
+    <li style="display: {none_regpid};">
+      <a onclick="this.href=this.href +'&rndx'+ Math.floor((Math.random() * 100) + 1);" href="#m/patient/patient_notes/?pid={PID}&regnum={REGNUM}&regpid={REGPID}"><img src="{RELPATH}/v5/img/icons/system/medical-clipboard.png" alt="Medical Notes"><span>{{Medical Notes}}</span></a>
+    </li>
+    <li style="display: {none_regpid_inp_igd};">
+      <a onclick="this.href=this.href +'&rndx'+ Math.floor((Math.random() * 100) + 1);" href="#m/patient/patient_observation/?pid={PID}&regnum={REGNUM}&regpid={REGPID}"><img src="{RELPATH}/v5/img/icons/system/medical-observe.png" alt="Medical Notes"><span>{{Observation}}</span></a>
+    </li>
+    <li style="display: {none_regpid};">
+      <a onclick="this.href=this.href +'&rndx'+ Math.floor((Math.random() * 100) + 1);" href="#m/patient/medical_support/?pid={PID}&regnum={REGNUM}&regpid={REGPID}"><img src="{RELPATH}/v5/img/icons/system/medical-ancillary.png" alt="Order Profiles"><span>{{Penunjang Medis}}</span></a>
+    </li>
+    <li style="display: {none_regpid};">
+      <a onclick="this.href=this.href +'&rndx'+ Math.floor((Math.random() * 100) + 1);" href="#m/patient/procedure_equipment/?pid={PID}&regnum={REGNUM}&regpid={REGPID}"><img src="{RELPATH}/v5/img/icons/system/medical-study.png" alt="Procedure & Equipment"><span>{{Procedure & Equipment}}</span></a>
+    </li>
+    <li style="display: {none_regpid};">
+      <a onclick="this.href=this.href +'&rndx'+ Math.floor((Math.random() * 100) + 1);" href="#m/patient/patient_medication/?pid={PID}&regnum={REGNUM}&regpid={REGPID}"><img src="{RELPATH}/v5/img/icons/system/medical-supply.png" alt="Medication"><span>{{Medication}}</span></a>
+    </li>
+    <li style="display: {none_regpid_inp};">
+      <a onclick="this.href=this.href +'&rndx'+ Math.floor((Math.random() * 100) + 1);" href="#m/patient/visite_doctor/?pid={PID}&regnum={REGNUM}&regpid={REGPID}"><img src="{RELPATH}/v5/img/icons/clipboard-checklist.png" alt="Visite Doctor"><span>{{Visite DoCtor}}</span></a>
+    </li>            
+    <li style="display: {none_regpid};">
+      <a onclick="this.href=this.href +'&rndx'+ Math.floor((Math.random() * 100) + 1);" href="#m/patient/ot_labor_record/?pid={PID}&regnum={REGNUM}&regpid={REGPID}"><img src="{RELPATH}/v5/img/icons/system/medical-graphic.png" alt="OT/IBS/Kamar Bedah & LDS Record"><span style="white-space: break-spaces; width: 100%;">{{Order OT/IBS/Kamar Bedah, LDS & Penunjang Lainnya}}</span></a>
+    </li>        
+    <!-- <li style="display: {none_regpid};">
+      <a onclick="this.href=this.href +'&rndx'+ Math.floor((Math.random() * 100) + 1);" href="#m/patient/patient_medical_document/?pid={PID}&regnum={REGNUM}&regpid={REGPID}"><img src="{RELPATH}/v5/img/icons/system/medical-documents.png" alt="Medical Documents"><span>{{Documents}}</a>
+    </li>  -->
+    <!-- <li style="display: {none_regpid} {hide_cp};">
+      <a onclick="this.href=this.href +'&rndx'+ Math.floor((Math.random() * 100) + 1);" href="#m/patient/clinical_pathway/?regnum={REGNUM}"><img src="{RELPATH}/v5/img/icons/system/medical-pathway.png" alt="Clinical Pathway"><span>{{Clinical Pathway}}</a>
+    </li>  -->
+    <li style="display: {none_paket};">
+      <a onclick="this.href=this.href +'&rndx'+ Math.floor((Math.random() * 100) + 1);" href="#m/patient/patient_package/?regpid={REGPID}"><img src="{RELPATH}/v5/img/icons/system/medical-pathway.png" alt="Clinical Pathway"><span>{{Paket}}</a>
+    </li> 
+    <li style="display: {none_regpid};">
+      <a onclick="this.href=this.href +'&rndx'+ Math.floor((Math.random() * 100) + 1);" href="#m/patient/patient_diagnosa/?pid={PID}&regnum={REGNUM}&regpid={REGPID}"><img src="{RELPATH}/v5/img/icons/system/medical-file.png" alt="Diagnosa"><span>{{Diagnosa}}</a>
+    </li>
+    <li style="display: {none_regpid};" {HIDE_BILLING}>
+      <a onclick="this.href=this.href +'&rndx'+ Math.floor((Math.random() * 100) + 1);" href="#m/patient/patient_billing/?pid={PID}&regnum={REGNUM}&regpid={REGPID}&hide_harga=f"><img src="{RELPATH}/v5/img/icons/system/medical-billing.png" alt="Billing"><span>{{Billing}}</a>
+    </li>
+    <li style="display: {none_regpid};" {HIDE_PELAYANAN}>
+      <a onclick="this.href=this.href +'&rndx'+ Math.floor((Math.random() * 100) + 1);" href="#m/patient/patient_billing/?pid={PID}&regnum={REGNUM}&regpid={REGPID}&hide_harga=t"><img src="{RELPATH}/v5/img/icons/system/medical-billing.png" alt="Rincian Pelayanan"><span>{{Rincian Pelayanan}}</a>
+    </li>
+</ul>
+
+<script>
+	$(document).ready(function () {
+		let permission = JSON.parse(atob('{PERMISSION}'));
+		let group_permission = JSON.parse(atob('{GROUP_PERMISSION}'));
+		let user_permission = JSON.parse(atob('{USER_PERMISSION}'));
+		console.log({ group_permission, user_permission });
+		$('.side-menu-nav > li > a').each(function () {
+			let url = $(this).attr('href');
+			url = url.replace('#m/', 'modules/');
+			url = url.replace('/index.php', '');
+			let url_arr = url.split('?');
+			url = '?' + url_arr[1];
+			let modname = '/' + url_arr[0].replace(/\/$/, '');
+			let urlParam = new URLSearchParams(url);
+			urlParam = Object.fromEntries(urlParam.entries());
+			console.log(urlParam);
+			let hide = false;
+			let permModName = permission.filter((perm) => perm.modname === modname);
+			permModName.forEach((perm) => {
+				let varRule;
+				if (!perm.varname) return true; // skip
+				if (perm.varvalue.match(/&/)) varRule = new URLSearchParams(perm.varvalue);
+				else varRule = new URLSearchParams({ [perm.varname]: perm.varvalue });
+				varRule = Object.fromEntries(varRule.entries());
+				let hasAll = Object.keys(varRule).every(Object.prototype.hasOwnProperty.bind(urlParam));
+
+				if (!hasAll) return true; // skip
+
+				console.log({ varRule, urlParam });
+				console.log(hasAll);
+			});
+		});
+	});
+</script>
+
+<!-- end patient_profile_nav -->

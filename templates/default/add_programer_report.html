@@ -1,0 +1,105 @@
+<!-- start add_programer_report.html --> 
+<div align="center"> 
+  <table width="100%"    >    
+    <tr> 
+      <td align="left" ><img src="images/icon/nurse.gif" align="absmiddle"> {TITLE} 
+      </td>
+    </tr>
+  </table>
+ <script language="JavaScript">
+function chkform_addform(frm)
+{
+	
+<!--	if (!checkBlank(frm.bdate)) return false; -->
+
+	return true;
+}
+function enable()
+{
+document.addform.line.disabled = true;
+}
+</script>
+<body onLoad="on_load('{OL}');">
+  <form action="?mod=masterdata_admin_modification_popup&cmd=programer_add_act&{MYSID}" name="addform" method="post" onSubmit="return chkform_addform(this)" ENCTYPE="multipart/form-data">
+    <br>
+    <table width="100%"    >
+     
+      <tr align="left"> 
+        <td width="3%" align="right">1.</td>
+        <td>{DATETIMEINPUT}</td>
+        <td width="54%" >{VDATEINPUT}</td>
+      </tr>
+      <tr align="left"> 
+        <td align="right" width="3%">2.</td>
+        <td>{USERINPUT}</td>
+        <td  width="54%">{VUSERINPUT}</td>
+      </tr>
+ 
+      <tr align="left"> 
+        <td align="right" width="3%">5.</td>
+        <td>{TYPE_CODING}</td>
+        <td  width="54%">
+        	<select id="typecd" name="typecd">
+            	<option value="0">Select</option>
+                <option value="1">PHP</option>
+                <option value="2">VB</option>
+                <option value="3">Postgress / DB </option>
+                <option value="4">Web BWCH </option>
+                <option value="5">Operating System (Windows /Linux)</option>
+             </select>        </td>
+      </tr>
+                  <tr align="left"> 
+        <td align="right" width="3%">6.</td>
+        <td>{MODULE}</td>
+        <td  width="54%">{vmodule}</td>
+      </tr>
+      <tr align="left"> 
+        <td align="right" width="3%">6.</td>
+        <td>{FILE_NAME}</td>
+        <td  width="54%"><input name="filename" type="text" id="filename" value="{vfilename}" size="50" ></td>
+      </tr>
+
+      <tr align="left"> 
+        <td align="right" width="3%">7.</td>
+        <td>{LINE}</td>
+        <td  width="54%"><input name="line" type="text" id="line" value="{vline}" size="20" > &nbsp; <input name="newfile" type="checkbox"  value="true" onClick="enable()" /> 
+          New File</td>
+      </tr>
+      <tr align="left"> 
+        <td align="right" width="3%">8.</td>
+        <td>{FUNCTION}</td>
+        <td  width="54%">
+          <textarea name="function" cols="60" rows="5"  id="function">{vfunction}</textarea></td>
+      </tr>
+        <tr align="left"> 
+        <td align="right" width="3%">9.</td>
+        <td>{NOTE}</td>
+        <td  width="54%">
+          <textarea name="note" cols="60" rows="5"  id="note">{vnote}</textarea></td>
+      </tr>
+       <tr align="left" style="display :{DISP}"> 
+        <td align="right" width="3%">10.</td>
+        <td>{ATTACHMENT}</td>
+        <td  width="54%" ><input type="file" name="upload_file"> </td>
+      </tr>
+       <tr align="left"> 
+        <td align="right" width="3%">11.</td>
+        <td>{FINISH}</td>
+        <td  width="54%"><input name="finish" type="radio" value="true"    {yes_checkedfinish} />
+{YA}
+  <input name="finish" type="radio" value="false"  {no_checkedfinish} />
+{TIDAK}</td>
+      </tr>
+    
+   </table>
+<div align="center"><br>
+	 <input name="kirim" type="submit" id="kirim"  value="{SUBMIT}">
+      <input name="batal" type="button" id="batal" value="{CANCEL}"  onClick="window.history.back();">
+      <input name="scid" type="hidden" id="scid" value="{VSCID}">
+      <input name="prid" type="hidden" id="prid" value="{VPRID}">
+      <br>
+    </div>
+<p>&nbsp;</p>
+ </form>
+<!-- end add_programer_report.html -->
+</div>

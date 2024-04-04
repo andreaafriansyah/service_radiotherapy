@@ -1,0 +1,53 @@
+<!-- start laboratory_laporan_detail.html -->
+
+<table width="100%" colspan="0" cellspacing="0"  >
+  <tr> 
+    <td bgcolor="#DEE0E0" colspan="3"> <b><font color="#330000"><img src="images/documents.gif" width="16" height="17" align="absmiddle"> 
+      {TITLE_LIST_ORDER_DETAIL}</font></b> </td>
+  </tr>
+  <tr> 
+    <td colspan="3" align="center"><font color="red">&nbsp;</font></td>
+  </tr>
+  <tr> 
+    <td width="20%">{NO_REG}</td>
+    <td width="21%">:&nbsp;{VNO_REG}</td>
+    <td rowspan="5" bgcolor="#EEEEEE" >{FINISH_NOTE}<br>&nbsp;{VFINISH_NOTE}</td>
+  </tr>
+  <tr> 
+    <td width="20%">{KODE_LAB}</td>
+    <td width="21%">:&nbsp;{VLAB_ID}</td>
+  </tr>
+  <tr> 
+    <td width="20%">{ORDER_DATE}</td>
+    <td width="21%">:&nbsp;{VORDER_DATE}</td>
+  </tr>
+	<tr>
+		<td width="20%">{DR_PERUJUK}</td><td width="50%">:&nbsp;{VDR_PERUJUK}</td>
+	</tr>
+</table>
+<br>
+<table width="100%"   >
+  <tr bgcolor="#677E88"> 
+    <td align="center"><font color="#FFFFFF">{NAMA_KAT}</font></td>
+    <td align="center"><font color="#FFFFFF">{NAMA_PARAM}</font></td>
+    <td align="center"><font color="#FFFFFF">{NORMAL}</font></td>
+    <td align="center"><font color="#FFFFFF">{RESULT}</font></td>
+    <!-- <td align="center"><font color="#FFFFFF">{SUMMARY}</font></td> -->
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr bgcolor="#EEEEEE" align="center" > 
+    <td align="center">{VNAMA_KAT}</td>
+    <td align="center">{VNAMA_PARAM}</td>
+    <td align="center">{VNORMAL}</td>
+    <td align="center">{VRESULT}</td>
+    <!-- <td align="center">{VSUMMARY}</td> -->
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+	{KOSONG}
+</table>
+<br>
+<br>
+	<!-- <input type="button"  name="print" value="{PRINT}" onClick="print(document);return true;">&nbsp;&nbsp;-->
+	<input name="close" type="button" id="cancel" value="{Tutup}"  onClick="{CLOSE_BUTTON}">
+		<BR>
+<!-- end laboratory_laporan_detail.html -->

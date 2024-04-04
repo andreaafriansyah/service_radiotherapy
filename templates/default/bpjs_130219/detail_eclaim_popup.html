@@ -1,0 +1,1046 @@
+<script language="javascript">
+
+function duit_format(nStr)
+{
+  nStr += '';
+  x = nStr.split('.');
+  x1 = x[0];
+  x2 = x.length > 1 ? '.' + x[1] : '';
+  var rgx = /(\d+)(\d{3})/;
+  while (rgx.test(x1)) {
+    x1 = x1.replace(rgx, '$1' + '.' + '$2');
+  }
+  return x1 + x2;
+}
+
+
+
+
+
+
+function hitung_tarif_rs() {
+
+
+var tarif_rs_non_bedah          = parseInt($(".tarif_rs_non_bedah").val());
+var tarif_rs_bedah              = parseInt($(".tarif_rs_bedah").val());
+var tarif_rs_konsultasi         = parseInt($(".tarif_rs_konsultasi").val());
+var tarif_rs_tenaga_ahli        = parseInt($(".tarif_rs_tenaga_ahli").val());
+var tarif_rs_keperawatan        = parseInt($(".tarif_rs_keperawatan").val());
+var tarif_rs_penunjang          = parseInt($(".tarif_rs_penunjang").val());
+var tarif_rs_radiologi          = parseInt($(".tarif_rs_radiologi").val());
+var tarif_rs_laboratorium       = parseInt($(".tarif_rs_laboratorium").val());
+var tarif_rs_pelayanan_darah    = parseInt($(".tarif_rs_pelayanan_darah").val());
+var tarif_rs_rehabilitasi       = parseInt($(".tarif_rs_rehabilitasi").val());
+var tarif_rs_kamar              = parseInt($(".tarif_rs_kamar").val());
+var tarif_rs_rawat_intensif     = parseInt($(".tarif_rs_rawat_intensif").val());
+var tarif_rs_obat               = parseInt($(".tarif_rs_obat").val());
+var tarif_rs_alkes              = parseInt($(".tarif_rs_alkes").val());
+var tarif_rs_bmhp               = parseInt($(".tarif_rs_bmhp").val());
+var tarif_rs_sewa_alat          = parseInt($(".tarif_rs_sewa_alat").val());
+
+
+
+
+
+tarif_rs_nya  = tarif_rs_non_bedah
+              +tarif_rs_bedah
+              +tarif_rs_konsultasi
+              +tarif_rs_tenaga_ahli
+              +tarif_rs_keperawatan
+              +tarif_rs_penunjang
+              +tarif_rs_radiologi
+              +tarif_rs_laboratorium
+              +tarif_rs_pelayanan_darah
+              +tarif_rs_rehabilitasi
+              +tarif_rs_kamar
+              +tarif_rs_rawat_intensif
+              +tarif_rs_obat
+              +tarif_rs_alkes
+              +tarif_rs_bmhp
+              +tarif_rs_sewa_alat;
+
+//alert(tarif_rs_nya);
+
+//$(".for_view_tarif").val(tarif_rs_nya);
+document.getElementById('for_view_tarif').innerHTML=duit_format(tarif_rs_nya);
+document.getElementById('for_form_tarif').value=tarif_rs_nya;
+
+if(parseInt({tarif_rs_noformat}) < tarif_rs_nya){
+  alert('Total Melebihi Total Billing!');
+  return false;
+}
+
+}
+
+
+
+
+	function nolkan_tarif_eks(iki){
+		
+		if (iki==3){
+				document.getElementById('tarif_poly_eks').value=0;
+				document.getElementById('eks1').style.display='none';
+				document.getElementById('eks2').style.display='none';
+			}else{
+				document.getElementById('eks1').style.display='';
+				document.getElementById('eks2').style.display='';
+				}
+		}
+
+	function open_intensif(){
+		var intensif 		= document.getElementById('ari').checked;
+		if (intensif==true){
+				document.getElementById('row_rawat_intensif').style.display='';
+			}else{
+				document.getElementById('row_rawat_intensif').style.display='none';
+			}
+		
+	}
+
+	function open_naik_kelas(){
+		var naik 		= document.getElementById('naik').checked;
+		if (naik==true){
+				document.getElementById('row_naik_kelas').style.display='';
+			}else{
+				document.getElementById('row_naik_kelas').style.display='none';
+			}
+		
+	}
+	
+
+	function new_grouping(){
+
+    tarif_rs_gabungan   = document.getElementById('for_form_tarif').value;;
+
+    if(parseInt({tarif_rs_noformat}) != tarif_rs_gabungan){
+      alert('Total Tarif Tidak Sama Dengan Billing!!');
+      return false;
+    }
+
+
+	var sep 			= '{SEP}';
+	var regdate			= '{SENDREGDATE}';
+	var disdate			= '{SENDDISDATE}';
+	var jnsrawat		= '{SENDJNSRAWAT}';
+	var klsrawat		= document.getElementById('sendkelas').value;
+	var berat 			= '{BERAT}';	
+	var disstatus		=  document.getElementById('keluar').value;
+	var icd10 			= '{ICD10SEND}';
+	var icd9 			= '{ICD9SEND}';
+	var subacute		=  document.getElementById('sub_acute').value;
+	var cronic 			=  document.getElementById('cronic').value;
+	var tarif_rs		= '{TARIFRS}';
+	var tarif_poly_eks	= document.getElementById('tarif_poly_eks').value;
+	var dpjp 			= '{DOKTER}';
+	var cob_cd			= document.getElementById('cob_cd').value;
+	var pct				= document.getElementById('pct').value;
+	
+	var intensif 		= document.getElementById('ari').checked;
+	if (intensif==true){
+		var icu_indikator	= 1;
+		}else{
+		var icu_indikator	= 0;
+		}
+
+	var icu_los			=  document.getElementById('rawat_intensif').value;
+	var ventilator		=  document.getElementById('ventilator').value;
+
+// NAIK KELAS
+	var naik_kelas 		= document.getElementById('naik').checked;
+	
+	if (naik_kelas==true){
+		var naik 		= 't';
+
+					if (document.getElementById('naik_kelas2').checked) {
+					  			naik_ke_kelas = document.getElementById('naik_kelas2').value;
+					}else if (document.getElementById('naik_kelas1').checked){
+					  			naik_ke_kelas = document.getElementById('naik_kelas1').value;
+					}else if (document.getElementById('naik_kelasvip').checked){
+					  			naik_ke_kelas = document.getElementById('naik_kelasvip').value;
+					}else if (document.getElementById('naik_kelasvvip').checked){
+					  			naik_ke_kelas = document.getElementById('naik_kelasvvip').value;
+					}
+		var los_naikkelas = document.getElementById('los_naikkelas').value;
+		}else{
+		var naik 		  = 'f';
+		var naik_ke_kelas = 0;
+		var los_naikkelas = 0;
+		}
+// end naik keas
+
+	var kodetarif		=  document.getElementById('kodetarif').value;
+	var payor_id		= '{PAYOR_ID}';
+	var payor_cd		= document.getElementById('payor_cd').value;
+	var coder_nik		= '{CODERNIK}';
+
+
+	if (payor_cd==''){
+			alert('Jaminan Belum di Pilih!');
+			document.getElementById('keluar').focus();
+			return false;
+		}
+
+
+	if (disstatus==''){
+			alert('Cara Pulang Belum di Pilih!');
+			document.getElementById('keluar').focus();
+			return false;
+		}
+
+	if (kodetarif==''){
+			alert('Jenis TarifBelum di Pilih!');
+			document.getElementById('kodetarif').focus();
+			return false;
+		}
+
+
+
+var url = 'sep='+sep+'&regdate='+regdate+'&disdate='+disdate+'&jnsrawat='+jnsrawat+'&klsrawat='+klsrawat+'&berat='+berat+'&disstatus='+disstatus;
+var url = url+'&icd10='+icd10+'&icd9='+icd9+'&subacute='+subacute+'&cronic='+cronic+'&tarif_rs='+tarif_rs+'&tarif_poly_eks='+tarif_poly_eks;
+var url = url+'&dpjp='+dpjp+'&icu_indikator='+icu_indikator+'&icu_los='+icu_los+'&ventilator='+ventilator+'&kodetarif='+kodetarif;
+var url = url+'&payor_cd='+payor_cd+'&coder_nik='+coder_nik+'&naik_kelas='+naik+'&naik_ke_kelas='+naik_ke_kelas+'&los_naikkelas='+los_naikkelas;
+var url = url+'&cob_cd='+cob_cd+'&pct='+pct;
+
+                url_tarif       = '&tarif_rs_non_bedah='+document.getElementById('tarif_rs_non_bedah').value;
+                url_tarif       += '&tarif_rs_bedah='+document.getElementById('tarif_rs_bedah').value;
+                url_tarif       += '&tarif_rs_konsultasi='+document.getElementById('tarif_rs_konsultasi').value;
+                url_tarif       += '&tarif_rs_tenaga_ahli='+document.getElementById('tarif_rs_tenaga_ahli').value;
+                url_tarif       += '&tarif_rs_keperawatan='+document.getElementById('tarif_rs_keperawatan').value;
+                url_tarif       += '&tarif_rs_penunjang='+document.getElementById('tarif_rs_penunjang').value;
+                url_tarif       += '&tarif_rs_radiologi='+document.getElementById('tarif_rs_radiologi').value;
+                url_tarif       += '&tarif_rs_laboratorium='+document.getElementById('tarif_rs_laboratorium').value;
+                url_tarif       += '&tarif_rs_pelayanan_darah='+document.getElementById('tarif_rs_pelayanan_darah').value;
+                url_tarif       += '&tarif_rs_rehabilitasi='+document.getElementById('tarif_rs_rehabilitasi').value;
+                url_tarif       += '&tarif_rs_kamar='+document.getElementById('tarif_rs_kamar').value;
+                url_tarif       += '&tarif_rs_rawat_intensif='+document.getElementById('tarif_rs_rawat_intensif').value;
+                url_tarif       += '&tarif_rs_obat='+document.getElementById('tarif_rs_obat').value;
+                url_tarif       += '&tarif_rs_alkes='+document.getElementById('tarif_rs_alkes').value;
+                url_tarif       += '&tarif_rs_bmhp='+document.getElementById('tarif_rs_bmhp').value;
+                url_tarif       += '&tarif_rs_sewa_alat='+document.getElementById('tarif_rs_sewa_alat').value;
+
+		 $.ajax({
+				url : '?mod=webservice&cmd=eclaim_fill_update&regpid={REGPID}&'+url+url_tarif,
+				type: 'GET',
+				crossDomain: true,
+				dataType: 'json',
+				success:function(data) {
+						
+						if (data.response_code != 200){
+//								alert('Response Code :: '+data.response_code+'  \nResponse Message :: '+data.response_msg);
+								alert('Response Code : \n [ '+data.response_code+' :: '+data.response_msg+'] \n '+data.double_sep);
+								return false;
+						}else{
+								// langsung kirim ke grouping pertama
+									grouping_pertama();
+
+							}
+						
+					},
+				error: function() {alert('gagal'); }
+			});
+
+		}
+		
+		
+			
+
+
+	function fill_update_date_claim(){
+
+	var sep 			= '{SEP}';
+	var regdate			= '{SENDREGDATE}';
+	var disdate			= '{SENDDISDATE}';
+	var jnsrawat		= '{SENDJNSRAWAT}';
+	var klsrawat		= document.getElementById('sendkelas').value;
+	var berat 			= '{BERAT}';	
+	var disstatus		=  document.getElementById('keluar').value;
+	var icd10 			= '{ICD10SEND}';
+	var icd9 			= '{ICD9SEND}';
+	var subacute		=  document.getElementById('sub_acute').value;
+	var cronic 			=  document.getElementById('cronic').value;
+	var tarif_rs		= '{TARIFRS}';
+	var tarif_poly_eks	= document.getElementById('tarif_poly_eks').value;
+	var dpjp 			= '{DOKTER}';
+	var cob_cd			= document.getElementById('cob_cd').value;
+	var pct				= document.getElementById('pct').value;
+	
+	var intensif 		= document.getElementById('ari').checked;
+	if (intensif==true){
+		var icu_indikator	= 1;
+		}else{
+		var icu_indikator	= 0;
+		}
+
+	var icu_los			=  document.getElementById('rawat_intensif').value;
+	var ventilator		=  document.getElementById('ventilator').value;
+
+// NAIK KELAS
+	var naik_kelas 		= document.getElementById('naik').checked;
+	
+	if (naik_kelas==true){
+		var naik 		= 't';
+
+					if (document.getElementById('naik_kelas2').checked) {
+					  			naik_ke_kelas = document.getElementById('naik_kelas2').value;
+					}else if (document.getElementById('naik_kelas1').checked){
+					  			naik_ke_kelas = document.getElementById('naik_kelas1').value;
+					}else if (document.getElementById('naik_kelasvip').checked){
+					  			naik_ke_kelas = document.getElementById('naik_kelasvip').value;
+					}else if (document.getElementById('naik_kelasvvip').checked){
+					  			naik_ke_kelas = document.getElementById('naik_kelasvvip').value;
+					}
+		var los_naikkelas = document.getElementById('los_naikkelas').value;
+		}else{
+		var naik 		  = 'f';
+		var naik_ke_kelas = 0;
+		var los_naikkelas = 0;
+		}
+// end naik keas
+
+	var kodetarif		=  document.getElementById('kodetarif').value;
+	var payor_id		= '{PAYOR_ID}';
+	var payor_cd		= document.getElementById('payor_cd').value;
+	var coder_nik		= '{CODERNIK}';
+
+
+	if (payor_cd==''){
+			alert('Jaminan Belum di Pilih!');
+			document.getElementById('keluar').focus();
+			return false;
+		}
+
+
+	if (disstatus==''){
+			alert('Cara Pulang Belum di Pilih!');
+			document.getElementById('keluar').focus();
+			return false;
+		}
+
+	if (kodetarif==''){
+			alert('Jenis TarifBelum di Pilih!');
+			document.getElementById('kodetarif').focus();
+			return false;
+		}
+
+
+
+var url = 'sep='+sep+'&regdate='+regdate+'&disdate='+disdate+'&jnsrawat='+jnsrawat+'&klsrawat='+klsrawat+'&berat='+berat+'&disstatus='+disstatus;
+var url = url+'&icd10='+icd10+'&icd9='+icd9+'&subacute='+subacute+'&cronic='+cronic+'&tarif_rs='+tarif_rs+'&tarif_poly_eks='+tarif_poly_eks;
+var url = url+'&dpjp='+dpjp+'&icu_indikator='+icu_indikator+'&icu_los='+icu_los+'&ventilator='+ventilator+'&kodetarif='+kodetarif;
+var url = url+'&payor_cd='+payor_cd+'&coder_nik='+coder_nik+'&naik_kelas='+naik+'&naik_ke_kelas='+naik_ke_kelas+'&los_naikkelas='+los_naikkelas;
+var url = url+'&cob_cd='+cob_cd+'&pct='+pct;
+		 $.ajax({
+				url : '?mod=webservice&cmd=eclaim_fill_update&regpid={REGPID}&'+url,
+				type: 'GET',
+				crossDomain: true,
+				dataType: 'json',
+				success:function(data) {
+						
+						if (data.response_code != 200){
+//								alert('Response Code :: '+data.response_code+'  \nResponse Message :: '+data.response_msg);
+								alert('Response Code : \n [ '+data.response_code+' :: '+data.response_msg+'] \n '+data.double_sep);
+								return false;
+						}else{
+								alert(data.response_msg);
+								window.location.reload();
+							}
+						
+					},
+				error: function() {alert('gagal'); }
+			});
+
+		}
+		
+		
+		function grouping_pertama(){
+
+		var sep 			= '{SEP}';
+		var url 			= 'sep='+sep;
+		 $.ajax({
+				url : '?mod=webservice&cmd=eclaim_grouping_stage1&regpid={REGPID}&'+url,
+				type: 'GET',
+				crossDomain: true,
+				dataType: 'json',
+				success:function(data) {
+						
+						if (data.response_code != 200){
+								alert('Response Code :: '+data.response_code+'  \nResponse Message :: '+data.response_msg);
+								return false;
+						}else{
+								alert(data.response_msg);
+								window.location.reload();
+							}
+						
+					},
+				error: function() {alert('gagal'); }
+			});
+
+			}		
+
+		function grouping_kedua(){
+	
+		var sep 			= '{SEP}';
+		var sp 				= 'sp_'+document.getElementById('special_SP').value;
+		var spro			= 'spro_'+document.getElementById('special_SPRO').value;
+		var si				= 'si_'+document.getElementById('special_SI').value;
+		var sd				= 'sd_'+document.getElementById('special_SD').value;
+		
+		var selected_sp 	= document.getElementById('special_SP').value;
+		var selected_spro 	= document.getElementById('special_SPRO').value;
+		var selected_sinv	= document.getElementById('special_SI').value;
+		var selected_sdrug 	= document.getElementById('special_SD').value;
+		
+		var special_cmg 	= sp+'#'+spro+'#'+si+'#'+sd;
+		var special_cmg     = special_cmg.replace('sp_#','');
+		var special_cmg     = special_cmg.replace('spro_#','');
+		var special_cmg     = special_cmg.replace('si_#','');
+		var special_cmg     = special_cmg.replace('sd_#','');
+		var special_cmg     = special_cmg.replace('sp_','');
+		var special_cmg     = special_cmg.replace('spro_','');
+		var special_cmg     = special_cmg.replace('si_','');
+		var special_cmg     = special_cmg.replace('sd_','')+'#';
+		var special_cmg     = special_cmg.replace('##','');
+		var special_cmg     = special_cmg.replace('#','-');
+
+//		alert(special_cmg);
+
+		var urlselectedcmg 	= '&sp='+selected_sp+'&spro='+selected_spro+'&sinv='+selected_sinv+'&sdrug='+selected_sdrug;
+
+		var url 			= 'sep='+sep+'&special_cmg='+special_cmg+urlselectedcmg;
+		 $.ajax({
+				url : '?mod=webservice&cmd=eclaim_grouping_stage2&regpid={REGPID}&'+url,
+				type: 'GET',
+				crossDomain: true,
+				dataType: 'json',
+				success:function(data) {
+						
+						if (data.response_code != 200){
+								alert('Response Code :: '+data.response_code+'  \nResponse Message :: '+data.response_msg);
+								return false;
+						}else{
+								alert(data.response_msg);
+								window.location.reload();
+							}
+						
+					},
+				error: function() {alert('gagal'); }
+			});
+
+		}		
+
+		function final(){
+
+		var sep 			= '{SEP}';
+		var url 			= 'sep='+sep;
+		 $.ajax({
+				url : '?mod=webservice&cmd=eclaim_final&regpid={REGPID}&'+url,
+				type: 'GET',
+				crossDomain: true,
+				dataType: 'json',
+				success:function(data) {
+						
+						if (data.response_code != 200){
+								alert('Response Code :: '+data.response_code+'  \nResponse Message :: '+data.response_msg);
+								return false;
+						}else{
+								alert(data.response_msg);
+								window.location.reload();
+							}
+						
+					},
+				error: function() {alert('gagal'); }
+			});
+
+		}		
+
+		function reedit(){
+
+		var sep 			= '{SEP}';
+		var url 			= 'sep='+sep;
+		 $.ajax({
+				url : '?mod=webservice&cmd=eclaim_reedit&regpid={REGPID}&'+url,
+				type: 'GET',
+
+
+				crossDomain: true,
+				dataType: 'json',
+				success:function(data) {
+						
+						if (data.response_code != 200){
+								alert('Response Code :: '+data.response_code+'  \nResponse Message :: '+data.response_msg);
+								return false;
+						}else{
+								alert(data.response_msg);
+								window.location.reload();
+							}
+						
+					},
+				error: function() {alert('gagal'); }
+			});
+
+		}		
+		
+		function send_claim_data_center_individual(){
+
+		var sep 			= '{SEP}';
+		var url 			= 'sep='+sep;
+		 $.ajax({
+				url : '?mod=webservice&cmd=eclaim_data_center_individual&regpid={REGPID}&'+url,
+				type: 'GET',
+				crossDomain: true,
+				dataType: 'json',
+				success:function(data) {
+						
+						if (data.response_code != 200){
+								alert('Response Code :: '+data.response_code+'  \nResponse Message :: '+data.response_msg);
+								return false;
+						}else{
+								alert(data.response_msg);
+								window.location.reload();
+							}
+						
+					},
+				error: function() {alert('gagal'); }
+			});
+
+		}			
+
+	function cetak_klaim(){
+			
+			popFullScreen2('printnew.php?mod=webservice&cmd=eclaim_print&regpid={REGPID}');
+			return false;
+
+		}			
+</script>
+<script type="text/javascript" src="assets/base/scripts/system/jquery.layout.min.js"></script>
+<script type="text/javascript">
+    var barLayout; 
+    $(document).ready(function () {
+
+        $('body').layout({ 
+            
+                applyDefaultStyles:     false
+            ,   center__paneSelector:   ".popwrap" 
+            ,   center__onresize:       "middleLayout.resizeAll" 
+
+        });
+
+        $('.popwrap').layout({ 
+            
+                applyDefaultStyles:     false
+            ,   center__paneSelector:   ".popcontent" 
+            ,   center__onresize:       "middleLayout.resizeAll" 
+            ,   north__paneSelector:    ".popheader" 
+            ,   north__size:            38
+            ,   north__resizable:       false
+            ,   north__closable:        false
+            ,   north__spacing_open:    0
+            ,   south__paneSelector:    ".popfooter" 
+            ,   south__size:            45
+            ,   south__resizable:       false
+            ,   south__closable:        false
+            ,   south__spacing_open:    0
+        });
+
+    });
+</script>
+
+<div class="popwrap">
+
+	<div class="popheader clear">
+		
+		<form class="forms clear">
+			<header>
+				<div class="search-toggle text-danger">
+					NO PESERTA : {VNOKA}
+				</div>
+				KLAIM
+			</header>
+		</form>
+
+	</div>
+
+	<div class="popcontent">
+		
+		<form>
+			<div class="padding-10 form-bg">
+
+				<!-- Left Side -->
+				<fieldset class="hlf">
+					<fieldset class="trd">
+						<div>
+							<label>Nama Pasien</label>
+							<span>{VPASIEN}</span>
+						</div>
+					</fieldset>
+					<fieldset class="fth">
+						<div>
+							<label>Umur</label>
+							<span>{VUMUR} Tahun</span>
+						</div>
+					</fieldset>
+					<fieldset class="fth">
+						<div>
+							<label>Nomor Rekam Medis</label>
+							<span>{VRM}</span>
+						</div>
+					</fieldset>
+					<fieldset class="fth">
+						<div>
+							<label>Jenis Kelamin</label>
+							<span>{VSEX}</span>
+						</div>
+					</fieldset>
+					<fieldset class="fth">
+						<div>
+							<label>Tanggal Lahir</label>
+							<span>{TGLLAHIR}</span>
+						</div>
+					</fieldset>
+					<fieldset class="fth">
+						<div>
+							<label>Tipe Kunjungan</label>
+							<span>{TIPE}</span>
+						</div>
+					</fieldset>
+
+					<fieldset class="fth">
+						<div>
+							<label>Tanggal Masuk</label>
+							<span>{REGDATE}</span>
+						</div>
+					</fieldset>
+					<fieldset class="fth">
+						<div>
+							<label>Tanggal Pulang</label>
+							<span>{DISDATE}</span>
+						</div>
+					</fieldset>
+					<fieldset class="hlf">
+						<div>
+							<label>Jaminan</label>
+							<span>{PENJAMIN}</span>
+						</div>
+					</fieldset>
+					<fieldset class="fth">
+						<div>
+							<label>No SEP</label>
+							<span>{VSEP}</span>
+						</div>
+					</fieldset>
+					<fieldset class="fth">
+						<div>
+							<label>CBG</label>
+							<span>{CBG}</span>
+						</div>
+					</fieldset>
+					<fieldset class="fth">
+						<div>
+							<label>Status</label>
+							<span>{STATUS}</span>
+						</div>
+					</fieldset>
+					<fieldset class="fth">
+						<div>
+							<label>Petugas</label>
+							<span>{PETUGAS}</span>
+						</div>
+					</fieldset>
+					<fieldset class="hlf">
+						<div>
+							<label>Jaminan</label>
+							{PAYORCD}
+						</div>
+					</fieldset>
+					<fieldset class="hlf">
+						<div>
+							<label>COB</label>
+							{VCOB}
+						</div>
+					</fieldset>
+					<fieldset class="hlf">
+						<div>
+							<label>Jenis Rawat</label>
+							<span style="float: right; padding: 0;">
+								<input type="checkbox" name="ari" id="ari" {VCHECKEDARI} onclick="open_intensif()" {DISRJ}/> <strong>Ada Rawat Intensif</strong>
+								<input type="checkbox" name="naik" id="naik" {VCHECKNAIK} onclick="open_naik_kelas()" {DISRJ}/> <strong>Naik Kelas</strong>
+							</span>
+							<span>{JNSRAWAT}</span>
+						</div>
+						<!-- B: Rawat Intentsif -->
+						<div id="row_rawat_intensif" style="margin:0;display:{ROWINTENSIF}">
+							<div class="Messages warning" style="padding: 10px; padding-left: 45px;">
+								<span>Untuk Perbaikan tarif</span>
+								Masukan Jumlah Hari Total Rawat Intensif
+							</div>
+							<fieldset class="hlf">
+								<div>
+									<label>Rawat Intensif (Hari)</label>
+									<input type="text" id="rawat_intensif" name="rawat_intensif" value="{RAWATINTENSIF}"/>
+								</div>
+							</fieldset>
+							<fieldset class="hlf">
+								<div>
+									<label>Ventilator (Jam)</label>
+									<input type="text" id="ventilator" name="ventilator" value="{VENTILATOR}" />
+								</div>
+							</fieldset>
+						</div>
+						<!-- E: Rawat Intentsif -->
+
+						<!-- B: Naik Kelas -->
+						<div id="row_naik_kelas" style="margin: 5px; display:{ROWNAIKKELAS}">
+							<div class="messages warning" style="padding: 10px; padding-left: 45px; margin: 0;">
+								<span>Naik Kelas Rawat</span>
+								Masukan kenaikan kelas yang di ambil pasien
+							</div>
+							<fieldset>
+								<div>
+									<label>Pilih Kelas</label>
+									<span>
+										<input type="radio" name="naik_kelas_ke" id="naik_kelas2" value="kelas_2" {CHKK2} /> Kelas 2 &nbsp;
+										<input type="radio" name="naik_kelas_ke" id="naik_kelas1" value="kelas_1" {CHKK1}/> Kelas 1 &nbsp;
+										<input type="radio" name="naik_kelas_ke" id="naik_kelasvip" value="vip" {CHKKVIP}/> VIP &nbsp;
+										<input type="radio" name="naik_kelas_ke" id="naik_kelasvvip" value="vvip" {CHKKVVIP}/> VVIP &nbsp;
+									</span>
+								</div>
+							</fieldset>
+							<fieldset  id="pctp" style="display:{DISSELVIP};">
+								<div>
+									<label class="required">Persentase Tambahan Biaya Yang Dibayar Pasien</label>
+									<input type="text" size="2" name="pct" id="pct" value="{PCT}" class="float" style="width: 10%;">
+									<span class="float append text" style="padding: 5px 10px; padding-bottom: 6px;">%</span>
+								</div>
+							</fieldset>
+							<fieldset>
+								<div>
+									<label>Lama Naik Kelas (Hari)</label>
+									<input type="text" id="los_naikkelas" name="los_naikkelas" value="{LOASNAIKKELAS}" />
+								</div>
+							</fieldset>
+						</div>
+						<!-- E: Naik Kelas -->
+
+						<!-- B: Poly Eksekutif -->
+						<div style="margin: 5px; display:{DISEKS};" id="eks2">
+							<div class="messages warning" style="padding: 10px; padding-left: 45px; margin: 0;">
+								<span>Poly Eksekutif</span>
+								(Masukan nilai tagihan untuk poly eksekutif <br> yang dibayarkan oleh pasien. Mohon isi dengan benar)
+							</div>
+							<fieldset>
+								<div>
+									<label>Nilai Tagihan</label>
+									<input type="text" id="tarif_poly_eks" name="tarif_poly_eks" value="{TARIF_POLY_EKS}"/>
+								</div>
+							</fieldset>
+						</div>
+						<!-- B: Poly Eksekutif -->
+
+						<fieldset>
+							<div>
+								<label>Cara Pulang</label>
+								{CARAPULANG}
+							</div>
+						</fieldset>
+						<fieldset>
+							<div>
+								<label>Jenis Tarif</label>
+								{JENISTARIF}
+							</div>
+						</fieldset>
+
+					</fieldset>
+
+					<fieldset class="hlf">
+						<div>
+							<label>Kelas Rawat</label>
+							{DROPKELAS}
+						</div>
+						<fieldset class="hlf">
+							<div>
+								<label>LOS (Hari)</label>
+								<span>{LOS}</span>
+							</div>
+						</fieldset>
+						<fieldset class="hlf">
+							<div>
+								<label>Berat Lahir (gram)</label>
+								<span>{BERAT}</span>
+							</div>
+						</fieldset>
+						<fieldset class="hlf">
+							<div>
+								<label>ADL Score : Sub Acute</label>
+								<input type="text" value="{SUBACUTE}" id="sub_acute" name="sub_acute" />
+							</div>
+						</fieldset>
+						<fieldset class="hlf">
+							<div>
+								<label>ADL Score : Cronic</label>
+								<input type="text" value="{CRONIC}" id="cronic" name="cronic" />
+							</div>
+						</fieldset>
+						<fieldset>
+							<div>
+								<label>DPJP</label>
+								<span>{DOKTER}</span>
+							</div>
+						</fieldset>
+
+					</fieldset>		
+									
+				</fieldset>
+
+				<!-- Right Side -->
+				<fieldset class="hlf">
+
+					<header style="border: 1px solid #ccc;">
+						<div class="search-toggle">
+							<i style="color: #F00">({tarif_rs})</i>
+						</div>
+						Tarif Rumah Sakit : Rp. <span id="for_view_tarif">0</span>
+						<input type="hidden" name="for_form_tarif" value="0" id="for_form_tarif" class="form-control">
+					</header>
+
+					<div class="padding-10 form-bg" style="border: 1px solid #ccc; border-top: none; margin: 0;">
+
+						<fieldset class="thd">
+							<div>
+								<label>Prosedur Non Bedah</label>
+								<input type="text" class="form-control tarif_rs_non_bedah" onkeyup="hitung_tarif_rs();" onkeypress="return isNumberKey(event)" name="tarif_rs_non_bedah" id="tarif_rs_non_bedah" value="{tarif_rs_non_bedah}" style="text-align: right;">
+							</div>
+						</fieldset>
+						<fieldset class="thd">
+							<div>
+								<label>Prosedur Bedah</label>
+								<input type="text" class="form-control tarif_rs_bedah" onkeyup="hitung_tarif_rs();" onkeypress="return isNumberKey(event)" name="tarif_rs_bedah" id="tarif_rs_bedah" value="{tarif_rs_bedah}" style="text-align: right;">
+							</div>
+						</fieldset>
+						<fieldset class="thd">
+							<div>
+								<label>Konsultasi</label>
+								<input type="text" class="form-control tarif_rs_konsultasi" onkeyup="hitung_tarif_rs();" onkeypress="return isNumberKey(event)" name="tarif_rs_konsultasi" id="tarif_rs_konsultasi" value="{tarif_rs_konsultasi}" style="text-align: right;">
+							</div>
+						</fieldset>
+						
+						<fieldset class="thd">
+							<div>
+								<label>Tenaga Ahli</label>
+								<input type="text" class="form-control tarif_rs_tenaga_ahli" onkeyup="hitung_tarif_rs();" onkeypress="return isNumberKey(event)" name="tarif_rs_tenaga_ahli" id="tarif_rs_tenaga_ahli" value="{tarif_rs_tenaga_ahli}" style="text-align: right;">
+							</div>
+						</fieldset>
+						<fieldset class="thd">
+							<div>
+								<label>Keperawatan</label>
+								<input type="text" class="form-control tarif_rs_keperawatan" onkeyup="hitung_tarif_rs();" onkeypress="return isNumberKey(event)" name="tarif_rs_keperawatan" id="tarif_rs_keperawatan" value="{tarif_rs_keperawatan}" style="text-align: right;">
+							</div>
+						</fieldset>
+						<fieldset class="thd">
+							<div>
+								<label>Penunjang</label>
+								<input type="text" class="form-control tarif_rs_penunjang" onkeyup="hitung_tarif_rs();" onkeypress="return isNumberKey(event)" name="tarif_rs_penunjang" id="tarif_rs_penunjang" value="{tarif_rs_penunjang}" style="text-align: right;">
+							</div>
+						</fieldset>
+						<fieldset class="thd">
+							<div>
+								<label>Radiologi</label>
+								<input type="text" class="form-control tarif_rs_radiologi" onkeyup="hitung_tarif_rs();" onkeypress="return isNumberKey(event)"  name="tarif_rs_radiologi" id="tarif_rs_radiologi" value="{tarif_rs_radiologi}" style="text-align: right;">
+							</div>
+						</fieldset>
+						<fieldset class="thd">
+							<div>
+								<label>Laboratorium</label>
+								<input type="text" class="form-control tarif_rs_laboratorium" onkeyup="hitung_tarif_rs();" onkeypress="return isNumberKey(event)" name="tarif_rs_laboratorium" id="tarif_rs_laboratorium" value="{tarif_rs_laboratorium}" style="text-align: right;">
+							</div>
+						</fieldset>
+						<fieldset class="thd">
+							<div>
+								<label>Pelayanan Darah</label>
+								<input type="text" class="form-control tarif_rs_pelayanan_darah" onkeyup="hitung_tarif_rs();" onkeypress="return isNumberKey(event)" name="tarif_rs_pelayanan_darah" id="tarif_rs_pelayanan_darah" value="{tarif_rs_pelayanan_darah}" style="text-align: right;">
+							</div>
+						</fieldset>
+						<fieldset class="thd">
+							<div>
+								<label>Rehabilitasi</label>
+								<input type="text" class="form-control tarif_rs_rehabilitasi" onkeyup="hitung_tarif_rs();" onkeypress="return isNumberKey(event)"  name="tarif_rs_rehabilitasi" id="tarif_rs_rehabilitasi" value="{tarif_rs_rehabilitasi}" style="text-align: right;">
+							</div>
+						</fieldset>
+						<fieldset class="thd">
+							<div>
+								<label>Kamar / Akomodasi</label>
+								<input type="text" class="form-control tarif_rs_kamar onkeyup="hitung_tarif_rs();" onkeypress="return isNumberKey(event)" name="tarif_rs_kamar" id="tarif_rs_kamar" value="{tarif_rs_kamar}" style="text-align: right;">
+							</div>
+						</fieldset>
+						<fieldset class="thd">
+							<div>
+								<label>Rawat Intensif</label>
+								<input type="text" class="form-control tarif_rs_rawat_intensif" onkeyup="hitung_tarif_rs();" onkeypress="return isNumberKey(event)" name="tarif_rs_rawat_intensif" id="tarif_rs_rawat_intensif" value="{tarif_rs_rawat_intensif}" style="text-align: right;">
+							</div>
+						</fieldset>
+						<fieldset class="thd">
+							<div>
+								<label>Obat</label>
+								<input type="text" class="form-control tarif_rs_obat" onkeyup="hitung_tarif_rs();" onkeypress="return isNumberKey(event)"  name="tarif_rs_obat" id="tarif_rs_obat" value="{tarif_rs_obat}" style="text-align: right;">
+							</div>
+						</fieldset>
+						<fieldset class="thd">
+							<div>
+								<label>Alkes</label>
+								<input type="text" class="form-control tarif_rs_alkes" onkeyup="hitung_tarif_rs();" onkeypress="return isNumberKey(event)"  name="tarif_rs_alkes" id="tarif_rs_alkes" value="{tarif_rs_alkes}" style="text-align: right;">
+							</div>
+						</fieldset>
+						<fieldset class="thd">
+							<div>
+								<label>BMHP</label>
+								<input type="text" class="form-control tarif_rs_bmhp" onkeyup="hitung_tarif_rs();" onkeypress="return isNumberKey(event)"  name="tarif_rs_bmhp" id="tarif_rs_bmhp" value="{tarif_rs_bmhp}" style="text-align: right;">
+							</div>
+						</fieldset>
+						<fieldset class="thd">
+							<div>
+								<label>Sewa Alat</label>
+								<input type="text" class="form-control tarif_rs_sewa_alat" onkeyup="hitung_tarif_rs();" onkeypress="return isNumberKey(event)"  name="tarif_rs_sewa_alat" id="tarif_rs_sewa_alat" value="{tarif_rs_sewa_alat}" style="text-align: right;">
+							</div>
+						</fieldset>
+						
+						<div class="clear-fix"></div>
+						
+						<fieldset class="hlf">
+							<div>
+								<label>Diagnosa (ICD-10): {FUNGSI} </label>
+								<span>
+									{ICD10}
+								</span>
+							</div>
+						</fieldset>
+						<fieldset class="hlf">
+							<div>
+								<label>Prosedur (ICD-9-CM)</label>
+								<span>
+									{ICD9}
+								</span>
+							</div>
+						</fieldset>
+
+						<div style="display:{DISSTAGE1}">
+						<table width="100%" class="hasil typ1">
+							<div class="header" style="margin: 0;">Hasil Grouper</div>
+							<tbody>
+								<tr>
+									<td width="20%"><strong>Info</strong></td>
+									<td colspan="3">{INFO}</td>
+									</tr>
+								<tr>
+									<td><strong>Jenis Rawat</strong></td>
+									<td colspan="3">{JENISRAWAT}</td>
+								</tr>
+								<tr>
+									<td><strong>Group</strong></td>
+									<td width="50%">{DESCRIPTION}</td>
+									<td>{CBGCODE}</td>
+									<td>{TARIF}</td>
+								</tr>
+								<tr>
+									<td><strong>Sub Acute</strong></td>
+									<td>{SUBACUTE}</td>
+									<td>&nbsp;</td>
+									<td>{TARIFF_ACUTE}</td>
+								</tr>
+								<tr>
+									<td><strong>Chronic</strong></td>
+									<td>{CRONIC}</td>
+									<td>&nbsp;</td>
+									<td>{TARIF_CRONIC}</td>
+								</tr>
+								<tr>
+									<td><strong>Special Procedure</strong></td>
+									<td>{SPROCEDUREOPTION}</td>
+									<td>{SPROCEDURE}</td>
+									<td>{TARIF_SPROC}</td>
+								</tr>
+								<tr>
+									<td><strong>Special Prosthesis</strong></td>
+									<td>{SPROSTESISOPTION}</td>
+									<td>{SPROSTESIS}</td>
+									<td>{TARIF_SPROS}</td>
+								</tr>
+								<tr>
+									<td><strong>Special Investigation</strong></td>
+									<td>{SINVESOPTION}</td>
+									<td>{SINVES}</td>
+									<td>{TARIF_INVE}</td>
+								</tr>
+								<tr>
+									<td><strong>Special Drug</strong></td>
+									<td>{SDRUGOPTION}</td>
+									<td>{SDRUG}</td>
+									<td>{TARIF_SDRUG}</td>
+								</tr>
+							</tbody>
+							<tfoot>
+								<tr>
+									<td colspan="3" align="right"><strong>TOTAL</strong></td>
+									<td><strong>{TOTAL}</strong></td>
+								</tr>
+								<tr style="color:{FINALISASICOLOR}">
+									<td colspan="3" align="right"><strong>STATUS CLAIM</strong></td>
+									<td><strong>{FINALISASI}</strong></td>
+								</tr>
+							</tfoot>
+						</table>
+						</div>
+						<br>
+						<table width="100%" class="typ1">
+							<div class="header" style="margin: 0;">Tambahan Biaya Yang Dibayar Pasien Untuk Naik {VIEWNAIKKELAS}</div>
+							<tbody>
+								<tr>
+								<td width="20%"><strong>Tambahan Biaya</strong></td>
+								<td width="60%"><strong>{RPSELISIHVIP}</strong></td>
+								<td><strong>{SELTAMBAHAN}</strong></td>
+								</tr>
+							</tbody>
+						</table>
+
+					</div>
+
+				</fieldset>
+
+			</div>
+		</form>
+
+
+
+
+	</div>
+
+	<div class="popfooter">
+		<div class="left">
+			<input class="btn btn-default" type="button" value="Reload" id="buttonsRed" onclick="window.location.reload();" />
+			<input class="btn btn-default" type="button" value="Grouping" onclick="new_grouping();" />
+			<input class="btn btn-default" type="button" value="Grouping Stage 2" onclick="grouping_kedua();" />
+			<input class="btn btn-default" type="button" value="Final Claim" id="buttonsGreen" onclick="final();" />
+		</div>
+		<input class="btn btn-default" type="button" value="Cetak Claim" id="buttonsGreen" onclick="cetak_klaim();" />
+		<input class="btn btn-default" type="button" value="Edit Ulang Claim" id="buttonsRed" onclick="reedit();" />
+		<input class="btn btn-primary" type="button" value="Send Individual Claim to Data Center" id="buttonsRed" onclick="send_claim_data_center_individual();" />
+	</div>
+
+</div>
+<script type="text/javascript">
+$(document).ready(function() {
+hitung_tarif_rs();
+
+    $('input[type=radio][name=naik_kelas_ke]').change(function() {
+        if (this.value == 'vip') {
+        		document.getElementById('pct').style.display="";
+        		document.getElementById('pctp').style.display="";
+        		document.getElementById('pct').value={PCT};
+        }else {
+        		document.getElementById('pct').style.display="none";
+        		document.getElementById('pct').value=0;
+        		document.getElementById('pctp').style.display="none";
+        }
+    });
+});
+
+
+</script>

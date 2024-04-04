@@ -1,0 +1,71 @@
+<!-- start doctor_list_pasien_mcu -->
+{TAB_TIPE}
+
+
+<div class="general-container">
+
+    <form action="" method="GET" name="frm" class="forms">
+        <input type="hidden" name="mod" value="doctor_list_pasien">
+        <input type="hidden" name="tipe" value="{PATIENT_TYPE}"> 
+        <header>{DAFTAR_PASIEN_MEDICAL_CHECK_UP}</header> 
+        <div class="padding-10 form-bg">
+            <fieldset class="fth">
+                <div>
+                    <label class="float-fix">{SCARI_TANGGAL} / Perioda</label>
+                    <input type="text" size="12" name="stanggal_reg"  value="{VSCARI_TANGGAL}" readonly class="float" style="width: 35%; text-align: center;">
+                    <a href="#" class="float" style="width: 5%;"><span class="fas fa-calendar append" onclick="return showCalendar('stanggal_reg', 'dd-mm-y')"></span></a>
+                    <span style="float: left; width: 10%; text-align: center;"><!-- {ECARI_TANGGAL} --></span>
+                    <input type="text" size="12" name="etanggal_reg" value="{VECARI_TANGGAL}" readonly class="float" style="width: 35%; text-align: center;">
+                    <a href="#" class="float" style="width: 5%;"><span class="fas fa-calendar append" onclick="return showCalendar('etanggal_reg', 'dd-mm-y')"></span></a>
+                </div>
+            </fieldset>
+            <fieldset class="trd">
+                <div>
+                    <label>{Pilih_Dokter}</label>
+                    {DOK}
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <input type="submit" name="cari" value="{CARI}" class="btn btn-primary">
+        </footer>
+    </form>
+
+<table width="100%" class="typ1 strp">
+	<thead>
+        <tr > 
+          <th width="6%" align="center">{No}</th>
+          <th width="19%" align="center">{Tanggal_Registrasi}</th>
+          <th width="11%" align="center">{No.RM}</th>
+          <th width="23%" align="center">{Nama_Pasien}</th>
+          <th width="20%" align="center">{Penjamin}</th>
+          <th width="21%" align="center">{Module}</th>
+        </tr>
+    </thead>
+    <tbody>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <tr > 
+          <td align="center">{VNO}&nbsp;</td>
+          <td align="center">{VTGL}&nbsp; 
+            <!--  : {VJAM} -->          </td>
+          <td align="center">{VRM}&nbsp;</td>
+          <td><a href="?mod=mcu1&cmd=paket_patient&regpid={REGPID}&pid={PID}&{SID}" onClick="popFullScreen(this.href);return false;"><img src="images/{VIMG}" alt="{VALT}" border=0 align="absmiddle">{VPASIEN}</a>&nbsp;</td>
+          <td>{VPEN}&nbsp;</td>
+          <td>{VMOD}&nbsp;</td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+        <!-- BEGIN DYNAMIC BLOCK: rowEmpty -->
+        <tr> 
+          <td colspan="7" align="center">&nbsp;{MSG}</td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: rowEmpty -->
+     </tbody>
+        <tfoot>
+        	<tr>
+            	<td colspan="7">{PREVNEXT}&nbsp;</td>
+            </tr>
+        </tfoot>
+      </table>
+
+</div>
+<!-- end doctor_list_pasien_mcu -->

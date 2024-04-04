@@ -1,0 +1,36 @@
+<!-- start list_sms_group_pegawai.html -->
+<script language="JavaScript" src="images/popUp.js"></script>
+<SCRIPT LANGUAGE="JavaScript">
+var init_sel = new Array();
+</SCRIPT>
+<form name="frm_usr" action="?mod=sms&cmd=sms_pegawai_delete" method="post" onSubmit="return window.confirm('You will delete selected.')">
+<table  cellspacing="0"  width="90%">
+<tr>
+  <td>
+<b>Daftar SMS Group {VGROUP}</b>
+</td>
+  <td align="right"><input name="button" type="button" class="button" onClick="NewWindow('?mod=sms&cmd=search_pegawai&sms_id={VSMSID}', 'sms_search_user', 400, 300, 'auto')" value="Search User">
+<input type="button" class="button" value="Add Group Pegawai" onClick="NewWindow('?mod=sms&cmd=sms_pegawai_add&sms_id={VSMSID}&no_show={VSHOW}', 'autologin', 600, 600, 'yes')">
+<input type="submit" class="button" value="Delete Selected User" onClick="">
+<input type="hidden" name="sms_id" value="{VSMSID}">
+</td></tr>
+</table>
+<table  cellspacing="0"  width="90%">
+  <tr>
+    <td>{PREVNEXT}</td>
+    </tr>
+</table>
+
+<table  cellspacing="0"  class="daftarView" width="90%">
+<tr class="daftarViewTRTD"><th width="1"></th>
+<th>No HP </th>
+<th>Nama</th>
+<th>Jabatan</th></tr>
+<!-- BEGIN DYNAMIC BLOCK: row -->
+<tr class="{VTRCLASS}"><td><input type="checkbox" name="smsgroup[]" value="{VSMSGID}"></td>
+  <td>{VHP}</td><td>{VNAMA}</td><td>{VJBT}</td></tr>
+<!-- END DYNAMIC BLOCK: row -->
+</table>
+
+</form>
+<!-- end list_sms_group_pegawai.html -->

@@ -1,0 +1,93 @@
+<!-- start laporan_dokter_topframe.html -->
+
+<script language="javascript">
+var started = false;
+function start()
+{
+	started = true;
+}
+function finish()
+{
+	started = false;
+}
+function check_on_exit()
+{
+	if(started)
+	{
+		if(window.confirm('Data Yang Anda Masukkan Belum Di simpan, Klik Submit Untuk Menyimpan'))
+		{
+			return false;
+		}
+		else
+		{
+			started = false;
+			return true;
+		}
+	}
+}
+
+//B : cv , biar ngeblink dan rubah2 warnanya kayak lampu strobo hahahaha
+window.setInterval (BlinkIt, 500);
+var color = "#3c2ff4";
+function BlinkIt () {
+    var blink = document.getElementById ("blink");
+    //color = (color == "#3c2ff4")? "#ffffff" : "#3c2ff4";
+    if(color == "#3c2ff4"){
+        color = "#3d98ff";
+    }else if (color == "#3d98ff"){
+        color = "#f00";
+    }else if (color == "#f00"){
+        color = "#ffffff";
+    }else if (color == "#ffffff"){
+        color = "#00ff19";
+    }else if (color == "#00ff19"){
+        color = "#375700";
+    }else{
+        color = "#3c2ff4";
+    }
+    blink.style.color = color;
+}
+
+//E: cv
+</script>
+<div class="photodetail_small">{PHOTO}</div>
+<form style="padding-left: 106px; margin-top: 5px;">
+      <table width="100%">
+      	<tr>
+		  <td colspan="2" height="38"><div class="dname" style="font-size: 18px;">{VNORM}&nbsp;&nbsp; - &nbsp;&nbsp;{NAME_REAL}&nbsp;&nbsp;</div></td>
+	      <td width="10%" style="background-color: #ffe53d; color:#3c2ff4 ;" class="label"><span id="blink"><b>{VIPNOTE}</b></span></td> 
+          <td width="20%" style="background-color: #deff66;">{VVIPNOTE}</td> 
+        </tr> 
+        <tr >
+          <td width="15%" class="label">Jenis Kelamin /  Umur</td>
+          <td width="45%"><strong>{VSEX}</strong> / {VAGE}</td>
+          <td class="label">{DOKTER}</td>
+          <td>{NAME_DOKTER}&nbsp;</td>
+          
+        </tr>
+        <!--tr  >
+          <td class="label">{NO_ID}</td>
+          <td>{NOIDBMC}</td>
+        </tr-->
+        <tr>
+          <td class="label">{NO_REG}</td>
+          <td>{NOREG} <font color="#FF0000" size="2"> <b> {TGLREG} &nbsp;&nbsp;
+            <input type="button" name="btnsht" value="{patient_visit_list}"  onclick="NewWindow('?mod=patient_list_kunjungan_2&regpid={VREGPID}&pid={VPID}&{SID}','select_formula',1000,600,'yes');" />
+            <input type="button" name="button"  value=" {NEXTPATIENT} " onclick="window.location.replace('?mod=next_patient_queue&regpid={regpid}&doctor_id={doc_id}&dsid={dsid}&{SID}');" style="display:{SHOWNEXTPATIENT}" />
+            <input type="button" name="button"  value=" {EDIT_DATA_OTC} " onclick="NewWindow('?mod=edit_data_otc&regpid={regpid}&doctor_id={doc_id}&dsid={dsid}&{SID}','yes',500,300,'yes');" style="display:{SHOWEDITOTC}" />&nbsp;&nbsp;
+            <input type="button" name="button2"  value=" {DAFTAR_PASIEN_BARU} " onclick="window.location.replace('?mod=person_add&amp;regpid={regpid}&amp;doctor_id={doc_id}&amp;dsid={dsid}&amp;{SID}','yes',500,300,'yes');" style="display:{SHOWPASBARU}" />
+&nbsp;&nbsp;
+            <input type="button" name="button" id="buttonsRed" value=" History Penggabungan RM " onclick="NewWindow('?mod=penggabugan_rm&cmd=popup_rm_gabung&pid={VPID}&{SID}','penggabunganrm',925,600,'yes');"  style="display:{SHOWMERGE}; color:#000" />
+          </b></font></td>
+          <td width="10%" class="label">{UNIT}</td>
+          <td width="30%">{VUNIT} / <strong>{VPENJAMIN}</strong> </td>
+          
+        </tr>
+        
+        <!--tr>
+          <td class="label">Address / Phone</td>
+          <td>{VADDRESS} / {VPHONE} / {VMOBILE} </td>
+        </tr-->
+      </table>
+</form>
+<!-- end laporan_dokter_topframe.html -->

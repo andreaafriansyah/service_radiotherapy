@@ -1,0 +1,71 @@
+<!-- start report_dpmp.html -->
+<h1>{REPORT_PATIENT_FOOD_ORDER_LIST}</h1>
+<form method="POST" action="?mod=konsul_gizi_menu3&cmd=report_dpmp" name="frm" id="frm" style="width:300px" class="centered">
+<table width="100%">
+		<tr> 
+      			<td align="left" valign="middle" class="label" width="30%">{Tanggal_Permintaan}</td>
+                <td>
+				<select name="d">
+			{DAYS}
+        		</select>
+        		- 
+		        <select name="m" >
+			{MONTHS}
+		        </select>
+		        - 
+		        <select name="y" >
+			{YEARS}
+		        </select></td>
+		</tr>
+</table>
+<input type="submit"  value="{Lihat}" onclick="" /> {SAVE_TO_EXCEL}	
+</form>
+
+<div class="listing">
+<table width="100%">
+	<thead>
+    	<tr>
+	      	<th width="3%">No.</th>
+      	  <th width="14%">{Info Ruang Inap}</th>
+      	  <th width="14%">{Nama Pasien}</th>
+      	  <th width="15%">{Umur}</th>
+      	  <th width="11%">{Doktor}</th>
+      	  <th width="15%">{Diagnosa}</th>
+      	  <th width="10%">{Diet}</th>
+	      	<th width="15%">{Lama Rawat} ({Hari}) </th>
+<th width="15%">Breakfast({Jumlah})</th>
+          <th width="15%">J10</th>
+          <th width="15%">Lunch({Jumlah})</th>
+          <th width="15%">J15</th>
+          <th width="15%">Dinner({Jumlah})</th>
+ 	        <th width="15%">J21</th>
+      </tr>	      	
+    </thead>
+    <tbody>                
+    	<!-- BEGIN DYNAMIC BLOCK: row -->
+    	<tr > 
+      		<td align="center">{VNO}</td>
+      		<td align="left">&nbsp;{VROOM}</td>
+      		<td align="left">{VNAMA}</td>
+      		<td align="center">{VUMUR}</td>
+      		<td align="left">{VDOCTOR}&nbsp;</td>                 		
+      		<td align="left">{VDIAGNOSA}&nbsp;</td>                 		
+      		<td align="left">{VDIET}&nbsp;</td>                 		
+      		<td align="center">{VLAMA_R}&nbsp;</td>                 		
+    	    <td align="left">{VBREAKFAST}</td>
+    	    <td align="left">{VJ10}</td>
+    	    <td align="left">{VLUNCH}</td>
+    	    <td align="left">{VJ15}</td>
+    	    <td align="left">{VDINNER}</td>
+    	    <td align="left">{VJ21}</td>
+ 	    </tr>
+    	<!-- END DYNAMIC BLOCK: row -->    
+    </tbody>
+    <tfoot>
+    	<tr>
+        	<td colspan="14">&nbsp;</td>
+        </tr>
+    </tfoot>
+</table>
+</div>
+<!-- end report_dpmp.html --> 

@@ -1,0 +1,48 @@
+<!-- start cashflow_coa_map -->
+<script language="JavaScript">
+
+function edit_cfgroup(BARIS,TIPE,GRUP){
+		
+	var tbl = document.getElementById("table");
+	var brs = tbl.rows[BARIS];
+	var cel=brs.cells[3];
+	var data=cel.innerHTML;
+	cel.innerHTML = TIPE;
+	var cel=brs.cells[5];
+	var data=cel.innerHTML;
+	cel.innerHTML = GRUP;
+ 
+}
+</script>
+<div class="general-container">
+
+    <table width="100%" class="typ1 strp">
+        <div class="header">{MTITLE}</div>
+        <thead>
+        <tr>
+            <th>No. </th>
+            <th>COA Code</th>
+            <th>COA Name</th>
+            <th>Cashflow Type</th>
+            <th colspan="2">Cashflow Group</th>
+        </tr>
+        </thead>
+        <tbody>
+        <!-- BEGIN DYNAMIC BLOCK: row -->	
+        <tr >
+            <td>{VNO}</td>
+            <td>{VCOACODE}</td>
+            <td>{VCOANAME}</td>
+            <td>{VCFTYPE}</td>
+            <td><a href="#" Onclick="NewWindow('?mod=accounting_noheader&cmd=change_cashflow_map&coaid={VCOAID}&baris={VNO}','Changes CashFlow MAP',800,230,'yes');return false;"><img src="images/icon/document-open.png" alt="{Print_Invoice}" width="16"  align="absmiddle" /></a> </td>
+            <td>{VCFGROUP}</td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: row -->	
+        </tbody>
+    </table>
+
+</div>
+<script type="text/javascript">
+	if(typeof tableScroll == 'function'){tableScroll('mainTable');}
+</script>
+<!-- end manual_journal_list -->

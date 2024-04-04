@@ -1,0 +1,33 @@
+<!-- start patient_list --> 
+<table width="100%"><tr>
+    <td ><font size="2" face="Verdana, Arial, Helvetica, sans-serif"><font size="3"><img src="images/icon/i07_1.gif" width="16" align="absmiddle"> 
+      {TITLE} </td>
+  </tr></table><br>
+<br>
+{PREVNEXT}
+<table width="100%"    >
+  <tr align="center"> 
+    <td width="9%"  ><a href="{ACT_BYNORM}" onClick="document.locationClick=this.href;return false;">{No.RM}</a></td>
+    <td width="20%" ><a href="{ACT_BYNAMA}" onClick="document.locationClick=this.href;return false;">{Nama}</a></td>
+    <td width="28%" >{Alamat}</td>
+    <td width="22%" >{Tempat,Tgl_Lahir}</td>
+    <!-- td width="22%" >{Penjamin}</td !-->
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr align="center"> 
+    <td align="center">{VNORM}</td>
+    <td align="left"> 
+      <!--
+		<a href="{HREF}" title="{VTIT}" onClick="{VON}"><img src="images/icon/{VSEX}" alt="{SEX}"  > 
+      {NAMA} {NAMA2}</a>
+	 -->
+      <a href="{HREF}" title="{VTIT}"><img src="images/icon/{VSEX}" alt="{SEX}"  > 
+      {NAMA} {NAMA2}</a> </td>
+    <td align="left">{ALAMAT}</td>
+    <td align="left">{BPLACE}, {BIRTH}</td>
+    <!-- td align="left">{PENJAMIN}</td !-->
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+</table>
+{PREVNEXT}
+<!-- end patient_list -->

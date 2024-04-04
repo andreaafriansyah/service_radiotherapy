@@ -1,0 +1,805 @@
+<!--Begin mcu_fisik_form.html-->
+<script language="javascript">
+$(document).ready(function(){
+
+  if(document.getElementById('col[81]').value != '')
+  {
+    document.getElementById('col[81]').style.display = '';
+  }
+
+
+  if(document.getElementById('col[83]').value != '')
+  {
+    document.getElementById('col[83]').style.display = '';
+  }
+
+  if(document.getElementById('col[73]').value != '')
+  {
+    document.getElementById('col[73]').style.display = '';
+  }
+
+  if(document.getElementById('col[74]').value != '')
+  {
+    document.getElementById('col[74]').style.display = '';
+  }
+});
+
+
+  var theText_f = new Array();
+  var theText_t = new Array();
+  var idKhusus1 = new Array();
+  var arr_vcol = new Array();
+  
+  //Tanda-tanda Vital
+  theText_f[7]  = "Tidak Ada";
+  theText_t[7]  = "Ada";
+  theText_f[82]  = "Tidak Ada";
+  theText_t[82]  = "Ada";
+  theText_f[83]  = "Tidak Ada";
+  theText_t[83]  = "Ada";
+  theText_f[8]  = "Normal";
+  theText_t[8]  = "Tidak Normal";
+  theText_t[9]  = 'Tidak Normal';
+  theText_f[9]  = 'Normal';
+  theText_t[10] = 'Ada';
+  theText_f[10] = 'Tidak Ada';
+  theText_t[11] = 'Anemis';
+  theText_f[11] = 'Tidak Anemis';
+  theText_t[12] = 'Ikterik';
+  theText_f[12] = 'Tidak Ikterik';
+  theText_t[21] = 'Ada di telinga';
+  theText_f[21] = 'Tidak Ada';
+  theText_t[61] = 'Tidak Normal';
+  theText_f[61] = 'Normal';
+  theText_t[62] = 'Ada';
+  theText_f[62] = 'Tidak Ada';
+  theText_t[68] = 'Tidak Normal';
+  theText_f[68] = 'Normal';
+  theText_t[69] = 'Tidak Normal';
+  theText_f[69] = 'Normal';
+  theText_t[70] = 'Tidak Normal';
+  theText_f[70] = 'Normal';
+  theText_t[71] = 'Ada';
+  theText_f[71] = 'Tidak Ada';
+  theText_t[72] = 'Ada';
+  theText_f[72] = 'Tidak Ada';
+  
+  /*id khusus ini untuk yg pilihan'a bisa ditambah keterangan*/
+  idKhusus1[11] = 73;
+  idKhusus1[12] = 74;
+  idKhusus1[21] = 75;
+  idKhusus1[77] = 78;
+  
+  //defaultnya : 
+  arr_vcol[73] = '{VCOL[73]}';
+  arr_vcol[74] = '{VCOL[74]}';
+  arr_vcol[75] = '{VCOL[75]}';
+  arr_vcol[78] = '{VCOL[78]}';
+  
+  var id_khusus1 = [11,12,21,77];
+  
+  function setText2(objId,objshow=0)
+  {   
+    
+    txtTarget = document.getElementById('col['+ objId +']');    
+    if(radioFrom[objId][0].checked) 
+    {
+
+      txtTarget.value = theText_f[objId];
+      if( objshow > 0 ){
+        document.getElementById('col['+objshow+']').style.display = 'none';   
+        document.getElementById('col['+objshow+']').value = '';   
+      }
+    }
+    else
+    {     
+      txtTarget.value = theText_t[objId]; 
+      if( objshow > 0 ){
+        document.getElementById('col['+objshow+']').style.display = '';   
+      }
+    }
+    change_idKhusus(objId);
+  }
+  
+  function setText3(objId)
+  {   
+    txtTarget = document.getElementById('col['+ objId +']');  
+    if(radioFrom[objId][0].checked) 
+    {
+      txtTarget.value = theText3_0[objId];
+    }
+    else if(radioFrom[objId][1].checked) 
+    {
+      txtTarget.value = theText3_1[objId];
+    }
+    else
+    {
+      txtTarget.value = theText3_2[objId];
+    }
+  }
+  
+  function setText_multiple(objId,val)
+  {
+    txtTarget = document.getElementById('col['+ objId +']');
+    txtTarget.value = val;
+    change_idKhusus(objId);
+  }
+  
+  function change_idKhusus(objId){  
+    if (id_khusus1.includes(objId)) {
+      var objId2 = idKhusus1[objId];
+      var txtTarget2 = document.getElementById('col['+ objId2 +']');
+      var temp = arr_vcol[objId2];
+      
+      if(radioFrom[objId][0].checked) 
+      {     
+        temp = txtTarget2.value;
+        txtTarget2.value = '';
+        txtTarget2.readOnly = true;
+      }
+      else
+      {     
+        txtTarget2.value = temp;
+        txtTarget2.readOnly = false;
+      }
+    }
+  }
+
+  function massa()
+  {
+    tinggi = MWJ_findObj('col[1]');
+    berat = MWJ_findObj('col[2]');
+    massa_index = MWJ_findObj('col[41]');
+
+    if (tinggi.value != '' && berat.value != '')
+    {
+        if (tinggi.value == 0 && berat.value == 0) massa_index.value = 0;
+        else
+        {
+            height = tinggi.value / 100; /* dibuat ke m */
+
+            var bmi = berat.value / ( height * height );
+            massa_index.value = parseFloat(bmi).toFixed(2);
+        }
+    }
+    else massa_index.value = '';
+  }
+</script>
+
+<style type="text/css"> 
+  ul.double li {
+      display: inline;
+      float: left;
+      width: 50%;
+      padding-bottom: 3px;
+  }
+  
+  ul.double2 li {
+      display: inline;
+      float: left;
+      width: 20%;
+      padding-bottom: 3px;
+  }
+  
+  table td ul li span.frm_isi{
+    font-weight:bold;
+    display: inline-block;
+    width:100px;
+  }
+  
+  table td span.frm_isi2 {
+    font-weight:bold;
+    display: inline-block;
+    padding-top: 5px;
+    width:100px;
+  }
+  
+  .gigi_atas_kn {
+    border-right:#000 solid 2px; 
+    border-bottom:#000 solid 2px; 
+    width: auto; 
+    padding-right:10px; 
+    height:40px; 
+    float:left
+  }
+  
+  .gigi_atas_kr {
+    width:auto ; 
+    padding-right:10px; 
+    height:40px; 
+    border-bottom:#000 solid 2px; 
+    float:left
+  }
+  
+  .gigi_bawah_kn {
+    border-right:#000 solid 2px; 
+    width: auto; 
+    padding-right:10px; 
+    height:40px;  
+    float:left; 
+    padding-top:10px
+  }
+  
+  .gigi_bawah_kr {
+    width:auto ;
+    padding-right:10px;
+    height:40px;
+    float:left;
+    padding-top:10px
+  }
+  
+  .gigi_det {
+    float:left;
+    height:35px;
+    padding:0; 
+    border:#000 solid 1px; 
+    width:41px; 
+    text-align:center; 
+    margin-left:4px
+  }
+
+  #combo_gigi
+  {
+    width:11.5%!important;
+    margin-left:5px!important;
+  }
+</style>
+
+<!-- 
+  Note : col terakhir di catet disini, kalo nambah, wajib update juga latestnya disini ya!
+    LATEST COL = 80 
+-->
+
+<div class='general-container'>
+<form action="?mod=mcu&cmd=act_mcu_patient" method="post" enctype="multipart/form-data" name="frm" id="frm" class='forms'>
+  <input name="jenis" type="hidden" value="{VJNS}">
+  <input name="mpaid" type="hidden" value="{VMPAID}">
+  <input name="mpdid" type="hidden" value="{VMPDID}">
+  
+  <header>
+    Pemeriksaan Fisik
+  </header>
+  <div class="padding-10 form-bg">
+    <fieldset>
+      <div>
+        <label>
+          {{Keadaan Umum}}
+          <input name="col[0]" type="text" id="col[0]" value="{VCOL[0]}" size="90%"/>
+        </label>
+      </div>
+    </fieldset>
+
+    <fieldset class='thd'>
+      <div>
+        <label class='float-fix'>
+          {Tinggi_Badan}
+        </label>
+          <input name="col[1]" class="float" type="text" id="col[1]" value="{VCOL[1]}" size="5" onchange="massa();" style='width:95%'>
+          <span class='flaot'>&nbsp;Cm</span>
+      </div>
+    </fieldset>
+
+    <fieldset class='thd'>
+      <div>
+        <label class='float-fix'>
+          {Berat_Badan}
+        </label>
+        <input name="col[2]" class="float" type="text" id="col[2]" value="{VCOL[2]}" size="5" onchange="massa();" style='width:95%'> 
+        <span class='float'>&nbsp;Kg</span>
+      </div>
+    </fieldset>
+
+    <fieldset class='thd'>
+      <div>
+        <label class='float-fix'>
+          {{BMI}}
+        </label>
+        <input type="text" name="col[41]" id="col[41]" value="{VCOL[41]}" class="float" readonly="" />
+        <!--span class='float'>&nbsp; Kg</span-->
+      </div>
+    </fieldset>
+  </div>
+
+  <div class="padding-10 form-bg">
+    <fieldset>
+    <h2 class="txt-color-blue">{{Tanda Tanda Vital}}</h2>
+      <fieldset class='thd'>
+        <div>
+          <label class='floaf-fix'>
+            {Tekanan_Darah}
+          </label>
+          <input name="col[3]" class='float' type="text" id="col[3]" value="{VCOL[3]}" size="5" style='width:80%'> 
+          <span class='float'>&nbsp; mmHg</span>
+        </div>
+      </fieldset>
+      <fieldset class='thd'>
+        <div>
+          <label class='floaf-fix'>
+            {Denyut_Nadi}
+          </label>
+          <input name="col[4]" class='float' type="text" id="col[4]" value="{VCOL[4]}" size="5" style='width:80%'>
+          <span class='float'>&nbsp;  x / {menit}</span>
+        </div>
+      </fieldset>
+      <fieldset class='thd'>
+        <div>
+          <label class='floaf-fix'>
+            {Frekuensi_pernafasan}
+          </label>
+          <input name="col[5]" class='float' type="text" id="col[5]" value="{VCOL[5]}" size="5" style='width:80%'>
+          <span class='float'>&nbsp; x / {menit}</span>
+        </div>
+      </fieldset>
+
+      <fieldset class='thd'>
+        <div>
+          <label class='floaf-fix'>
+            {Suhu}
+          </label>
+          <input name="col[6]" class='float' type="text" id="col[6]" value="{VCOL[6]}" size="5" style='width:80%'> 
+          <span class='float'>&nbsp; &ordm; C</span>
+        </div>
+      </fieldset>
+      <fieldset class='thd'>
+        <div>
+          <label class='floaf-fix'>
+            {{Deformitas}}
+          </label>
+          <span>
+            <input name="chk82" type="radio" id="chk82" onclick="setText2(82,81);" value="1" {vcheck_82_1} /> Tidak Ada &nbsp;
+            <input name="chk82" type="radio" id="chk82" onclick="setText2(82,81);" value="2" {vcheck_82_2} /> Ada
+            <input name="col[82]" type="hidden" id="col[82]" value="{VCOL[82]}">
+            <input name="col[81]" type="text" id="col[81]" value="{VCOL[81]}" style='display:none' size="30px" {READ81}>
+          </span>
+        </div>
+      </fieldset>
+      <fieldset class='thd'>
+        <div>
+          <label class='floaf-fix'>
+            {{Kulit}}
+          </label>
+          <span>
+          <input name="chk7" type="radio" id="chk7" onclick="setText2(7,83);" value="1" {vcheck_7_1} /> Tidak Ada &nbsp;
+          <input name="chk7" type="radio" id="chk7" onclick="setText2(7,83);" value="2" {vcheck_7_2} /> Ada
+            <input name="col[7]" type="hidden" id="col[7]" value="{VCOL[7]}">
+            <input name="col[83]" type="text" id="col[83]" value="{VCOL[83]}" style='display:none' size="30px" {READ83}>
+          </span>
+        </div>
+      </fieldset>
+    </fieldset>
+    </div>
+    <div class="padding-10 form-bg">
+    <fieldset>
+    <h2 class="txt-color-blue">{{Kepala <font style='font-size:12px'>(Bagian Mata)</font>}} </h2>
+      <fieldset class='thd'>
+        <div>
+          <label class='floaf-fix'>
+            {{Mata}}
+          </label>
+          <span>
+            <input name="chk9" type="radio" id="chk9" onclick="setText2(9);" value="1" {vcheck_9_1} /> Normal &nbsp;
+            <input name="chk9" type="radio" id="chk9" onclick="setText2(9);" value="2" {vcheck_9_2} /> Tidak Normal
+            <input name="col[9]" type="hidden" id="col[9]" value="{VCOL[9]}">
+          </span>
+        </div>
+      </fieldset>
+      <fieldset class='thd' style="display: none;">
+        <div>
+          <label class='floaf-fix'>
+            {{Penyakit Mata}}
+          </label>
+          <span>
+            <input name="chk10" type="radio" id="chk10" onclick="setText2(10);" value="1" {vcheck_10_1} /> Tidak Ada &nbsp;
+            <input name="chk10" type="radio" id="chk10" onclick="setText2(10);" value="2" {vcheck_10_2} /> Ada
+            <input name="col[10]" type="hidden" id="col[10]" value="{VCOL[10]}">
+          </span>
+        </div>
+      </fieldset>
+      <fieldset class='thd'>
+        <div>
+          <label class='floaf-fix'>
+            {{Konjungtiva}}
+          </label>
+          <span>
+            <input name="chk11" type="radio" id="chk11" onclick="setText2(11,73);" value="1" {vcheck_11_1} /> Tidak Anemis &nbsp;
+            <input name="chk11" type="radio" id="chk11" onclick="setText2(11,73);" value="2" {vcheck_11_2} /> Anemis &nbsp;
+            <input name="col[11]" type="hidden" id="col[11]" value="{VCOL[11]}" size="30px">
+            <input name="col[73]" type="text" id="col[73]" value="{VCOL[73]}" style='display:none' size="30px" {READ73}>
+          </span>
+        </div>
+      </fieldset>
+      <fieldset class='thd'>
+        <div>
+          <label class='floaf-fix'>
+            {{Sklera}}
+          </label>
+          <span>
+            <input name="chk12" type="radio" id="chk12" onclick="setText2(12,74);" value="1" {vcheck_12_1} /> Tidak Ikterik &nbsp;
+            <input name="chk12" type="radio" id="chk12" onclick="setText2(12,74);" value="2" {vcheck_12_2} /> Ikterik &nbsp;
+            <input name="col[12]" type="hidden" id="col[12]" value="{VCOL[12]}" size="30px">
+            <input name="col[74]" type="text" id="col[74]" value="{VCOL[74]}" style='display:none' size="30px" {READ74}>
+          </span>
+        </div>
+      </fieldset>
+      <fieldset class='hlf'>
+        <div>
+          <label class='floaf-fix'>
+            {{Visus Kiri}}
+          </label>
+          <input name="col[13]" type="text" id="col[13]" value="{VCOL[13]}" size="30px"> 
+        </div>
+      </fieldset>
+      <fieldset class='hlf'>
+        <div>
+          <label class='floaf-fix'>
+            {{Visus Kanan}}
+          </label>
+          <input name="col[14]" type="text" id="col[14]" value="{VCOL[14]}" size="30px"> 
+        </div>
+      </fieldset>
+      <fieldset >
+        <div>
+          <label class='floaf-fix'>
+            {{Tes Ishihara}}
+          </label>
+          <!--input name="col[15]" type="text" id="col[15]" value="{VCOL[15]}" size="60px"-->
+          <span>
+            <input type="radio" name="chk15" id="chk15" onclick="setText3(15);" value="1" {vcheck_15_1} /> Tidak Buta Warna &nbsp;
+            <input type="radio" name="chk15" id="chk15" onclick="setText3(15);" value="2" {vcheck_15_2} /> Buta warna Partial &nbsp;
+            <input type="radio" name="chk15" id="chk15" onclick="setText3(15);" value="3" {vcheck_15_3} /> Buta Warna Total
+            <input type="hidden" name="col[15]" id="col[15]" value="{VCOL[15]}">
+          </span>
+        </div>
+      </fieldset>
+      <fieldset class='thd'>
+        <div>
+          <label class='floaf-fix'>
+            {{Tio Kanan}}
+          </label>
+          <input name="col[79]" type="text" id="col[79]" value="{VCOL[79]}" size="30px"> 
+        </div>
+      </fieldset>
+      <fieldset class='thd'>
+        <div>
+          <label class='floaf-fix'>
+            {{Tio Kiri}}
+          </label>
+          <input name="col[80]" type="text" id="col[80]" value="{VCOL[80]}" size="30px">
+        </div>
+      </fieldset>
+    </fieldset>
+    </div>
+    <div class="padding-10 form-bg">
+    <fieldset>
+    <h2 class="txt-color-blue">{{Kepala <font style='font-size:12px'>(Bagian Telinga)</font>}} </h2>
+      <fieldset class='thd'>
+        <div>
+          <label class='floaf-fix'>
+            {{Pendengaran Telinga Kiri}}
+          </label>
+          <input name="col[17]" type="text" id="col[17]" value="{VCOL[17]}" size="25px">
+        </div>
+      </fieldset>
+      <fieldset class='thd'>
+        <div>
+          <label class='floaf-fix'>
+            {{Pendengaran Telinga Kanan}}
+          </label>
+          <input name="col[18]" type="text" id="col[18]" value="{VCOL[18]}" size="25px">
+        </div>
+      </fieldset>
+      <fieldset class='thd'>
+        <div>
+          <label class='floaf-fix'>
+            {{Gendang Telinga Kanan}}
+          </label>
+          <input name="col[19]" type="text" id="col[19]" value="{VCOL[19]}" size="25px">
+        </div>
+      </fieldset>
+      <fieldset class='thd'>
+        <div>
+          <label class='floaf-fix'>
+            {{Gendang Telinga Kanan}}
+          </label>
+          <input name="col[20]" type="text" id="col[20]" value="{VCOL[20]}" size="25px">
+        </div>
+      </fieldset>
+      <fieldset class='thd'>
+        <div>
+          <label class='floaf-fix'>
+            {{Penyakit}}
+          </label>
+          <span>
+            <input name="chk21" type="radio" id="chk121" onclick="setText2(21,75);" value="1" {vcheck_21_1} /> Tidak Ada &nbsp;
+            <input name="chk21" type="radio" id="chk121" onclick="setText2(21,75);" value="2" {vcheck_21_2} /> Ada di telinga &nbsp;
+            <input name="col[21]" type="hidden" id="col[21]" value="{VCOL[21]}" size="30px">
+            <input name="col[75]" type="text" id="col[75]" value="{VCOL[75]}" style='display:none;'   size="30px" {READ75}>
+          </span>
+        </div>
+      </fieldset>
+    </fieldset>
+    </div>
+    <div class="padding-10 form-bg">
+    <fieldset>
+    <h2 class="txt-color-blue">{{Gigi dan Mulut}} </h2>
+      <fieldset class='hlf'>
+        <div>
+          <label class='floaf-fix'>
+            {{Kanan}}
+          </label>
+          <div style='border-bottom:1px solid #ccc;border-right:1px solid #ccc; padding:5px'>
+          {VSELECTED_ON_22}
+          {VSELECTED_ON_23}
+          {VSELECTED_ON_24}
+          {VSELECTED_ON_25}
+          {VSELECTED_ON_26}
+          {VSELECTED_ON_27}
+          {VSELECTED_ON_28}
+          {VSELECTED_ON_29}
+          </div>  
+
+          <div style='padding:5px;border-right:1px solid #ccc;'>
+          {VSELECTED_ON_38}
+          {VSELECTED_ON_39}
+          {VSELECTED_ON_40}
+          {VSELECTED_ON_41}
+          {VSELECTED_ON_42}
+          {VSELECTED_ON_43}
+          {VSELECTED_ON_44}
+          {VSELECTED_ON_45}
+          </div>  
+        </div>
+      </fieldset>
+      <fieldset class='hlf'>
+        <div>
+          <label class='floaf-fix'>
+            {{Kiri}}
+          </label>
+          <div style='border-bottom:1px solid #ccc;border-left:1px solid #ccc;padding:5px'>
+          {VSELECTED_ON_30}
+          {VSELECTED_ON_31}
+          {VSELECTED_ON_32}
+          {VSELECTED_ON_33}
+          {VSELECTED_ON_34}
+          {VSELECTED_ON_35}
+          {VSELECTED_ON_36}
+          {VSELECTED_ON_37}
+          </div>
+
+          <div style='padding:5px;border-left:1px solid #ccc;'>
+          {VSELECTED_ON_46}
+          {VSELECTED_ON_47}
+          {VSELECTED_ON_48}
+          {VSELECTED_ON_49}
+          {VSELECTED_ON_50}
+          {VSELECTED_ON_51}
+          {VSELECTED_ON_52}
+          {VSELECTED_ON_53}
+          </div>
+        </div>
+      </fieldset>
+      <fieldset>
+        <div>
+          <label>Keterangan</label>
+          <span>
+            <input type="checkbox" name="chkgigi54" {VCHECK_ON_54} style='display:none'> O)&nbsp; Karies
+            <input type="checkbox" name="chkgigi55" {VCHECK_ON_55} style='display:none'> X)&nbsp; Missing
+            <input type="checkbox" name="chkgigi56" {VCHECK_ON_56} style='display:none'> R)&nbsp; Radix
+            <input type="checkbox" name="chkgigi57" {VCHECK_ON_57} style='display:none'> F)&nbsp; Tambahan
+            <input type="checkbox" name="chkgigi58" {VCHECK_ON_58} style='display:none'> P)&nbsp; Prothese
+            <input type="checkbox" name="chkgigi59" {VCHECK_ON_59} style='display:none'> K)&nbsp; Kalkulus
+          </span>
+        </div>
+      </fieldset>
+      <fieldset class='hlf'>
+        <div>
+          <label class='floaf-fix'>
+            {{Higiene Mulut}}
+          </label>
+          <span>
+            <input name="chk76" type="radio" id="chk76" onclick="setText_multiple(76,'Baik');" value="1" {vcheck_76_1} /> Baik &nbsp;
+            <input name="chk76" type="radio" id="chk76" onclick="setText_multiple(76,'Sedang');" value="2" {vcheck_76_2} /> Sedang &nbsp;
+            <input name="chk76" type="radio" id="chk76" onclick="setText_multiple(76,'Buruk');" value="3" {vcheck_76_3} /> Buruk
+            <input name="col[76]" type="hidden" id="col[76]" value="{VCOL[76]}">
+          </span>
+        </div>
+      </fieldset>
+      <fieldset class='hlf'>
+        <div>
+          <label class='floaf-fix'>
+            {{Penyakit}}
+          </label>
+          <span>
+            <input name="chk77" type="radio" id="chk77" onclick="setText_multiple(77,'Tidak Ada');" value="2" {vcheck_77_2} /> Tidak Ada
+            <input name="chk77" type="radio" id="chk77" onclick="setText_multiple(77,'Ada');" value="1" {vcheck_77_1} /> Ada &nbsp;
+            <input name="col[77]" type="hidden" id="col[77]" value="{VCOL[77]}">
+            <input name="col[78]" type="text" id="col[78]" value="{VCOL[78]}" style='display:none;' size="45px">
+          </span>
+        </div>
+      </fieldset>
+    </fieldset> 
+  </div>
+  <div class="padding-10 form-bg">
+    <fieldset>
+      <h2 class="txt-color-blue">{{Leher}} </h2>
+      <fieldset class='hlf'>
+        <div>
+          <label>{{Kel. Gondok}}</label>
+          <input name="col[59]" type="text" id="col[59]" value="{VCOL[59]}" size="80px">
+        </div>
+      </fieldset>
+      <fieldset class='hlf'>
+        <div>
+          <label>{{Kel. Limfe}}</label>
+          <input name="col[60]" type="text" id="col[60]" value="{VCOL[60]}" size="80px">
+        </div>
+      </fieldset>
+      <fieldset class='hlf'>
+        <div>
+          <label>{{Tonsil / Nasofaring}}</label>
+          <span>
+            <input name="chk61" type="radio" id="chk61" onclick="setText2(61);" value="1" {vcheck_61_1} /> Normal &nbsp;
+            <input name="chk61" type="radio" id="chk61" onclick="setText2(61);" value="2" {vcheck_61_2} /> Tidak Normal
+            <input name="col[61]" type="hidden" id="col[61]" value="{VCOL[61]}">
+          </span>
+        </div>
+      </fieldset>
+      <fieldset class='hlf'>
+        <div>
+          <label>{{Penyakit}}</label>
+          <span>
+            <input name="chk62" type="radio" id="chk62" onclick="setText2(62);" value="1" {vcheck_62_1} /> Tidak Ada &nbsp;
+            <input name="chk62" type="radio" id="chk62" onclick="setText2(62);" value="2" {vcheck_62_2} /> Ada
+            <input name="col[62]" type="hidden" id="col[62]" value="{VCOL[62]}">
+          </span>
+        </div>
+      </fieldset>
+    </fieldset>
+  </div>        
+  <div class="padding-10 form-bg">
+    <fieldset>
+      <h2 class="txt-color-blue">{{Dada}} </h2>
+      <fieldset class='hlf'>
+        <div>
+          <label>{{Jantung}}</label>
+          <input name="col[63]" type="text" id="col[63]" value="{VCOL[63]}" size="80px">
+        </div>
+      </fieldset>
+      <fieldset class='hlf'>
+        <div>
+          <label>{{Paru-paru}}</label>
+          <input name="col[64]" type="text" id="col[64]" value="{VCOL[64]}" size="80px">
+        </div>
+      </fieldset>
+      <fieldset class='thd'>
+        <div>
+          <label>{{Abdomen}}</label>
+          <input name="col[63]" type="text" id="col[63]" value="{VCOL[63]}" size="80px">
+        </div>
+      </fieldset>
+      <fieldset class='thd'>
+        <div>
+          <label>{{Hepar}}</label>
+          <input name="col[66]" type="text" id="col[66]" value="{VCOL[66]}" size="27px">
+        </div>
+      </fieldset>
+      <fieldset class='thd'>
+        <div>
+          <label>{{Lien}}</label>
+          <input name="col[67]" type="text" id="col[67]" value="{VCOL[67]}" size="27px">
+        </div>
+      </fieldset>
+    </fieldset>
+  </div>            
+  <div class='padding-10 form-bg'>
+    <fieldset>
+      <h2 class="txt-color-blue">{{Alat Kelamin}} </h2>
+      <fieldset>
+        <div>
+          <label>{{Alat Kelamin}}</label>
+          <span>
+            <input name="chk68" type="radio" id="chk68" onclick="setText2(68);" value="1" {vcheck_68_1} /> Normal &nbsp;
+            <input name="chk68" type="radio" id="chk68" onclick="setText2(68);" value="2" {vcheck_68_2} /> Tidak Normal
+            <input name="col[68]" type="hidden" id="col[68]" value="{VCOL[68]}">
+          </span>
+        </div>
+      </fieldset>
+    </fieldset>
+  </div>  
+  <div class='padding-10 form-bg'>
+    <fieldset>
+      <h2 class="txt-color-blue">{{Rectum / Anus}} </h2>
+      <fieldset class='fth'>
+        <div>
+          <label>{{Rectum / Anus}}</label>
+          <span>
+            <input name="chk69" type="radio" id="chk69" onclick="setText2(69);" value="1" {vcheck_69_1} /> Normal &nbsp;
+            <input name="chk69" type="radio" id="chk69" onclick="setText2(69);" value="2" {vcheck_69_2} /> Tidak Normal
+            <input name="col[69]" type="hidden" id="col[69]" value="{VCOL[69]}">
+          </span>
+        </div>
+      </fieldset>
+      <fieldset class='fth' style="display: {FOR_MAN};">
+        <div>
+          <label>{{Prostat}}</label>
+          <span>
+            <input name="chk70" type="radio" id="chk70" onclick="setText2(70);" value="1" {vcheck_70_1} /> Normal &nbsp;
+            <input name="chk70" type="radio" id="chk70" onclick="setText2(70);" value="2" {vcheck_70_2} /> Tidak Normal
+            <input name="col[70]" type="hidden" id="col[70]" value="{VCOL[70]}">
+          </span>
+        </div>
+      </fieldset>
+      <fieldset class='fth'>
+        <div>
+          <label>{{Hemoroid}}</label>
+          <span>
+            <input name="chk71" type="radio" id="chk71" onclick="setText2(71);" value="1" {vcheck_71_1} /> Tidak Ada &nbsp;
+            <input name="chk71" type="radio" id="chk71" onclick="setText2(71);" value="2" {vcheck_71_2} /> Ada
+            <input name="col[71]" type="hidden" id="col[71]" value="{VCOL[71]}">
+          </span>
+        </div>
+      </fieldset>
+
+      <fieldset class='fth'>
+        <div>
+          <label>{{Hemoroid}}</label>
+          <span>
+            <input name="chk85" type="radio" id="chk85" onclick="setText2(85);" value="1" {vcheck_85_1} /> Tidak Ada &nbsp;
+            <input name="chk85" type="radio" id="chk85" onclick="setText2(85);" value="2" {vcheck_85_2} /> Ada
+            <input name="col[71]" type="hidden" id="col[71]" value="{VCOL[71]}">
+          </span>
+        </div>
+      </fieldset>
+
+      <fieldset class='fth' style="display: none;">
+        <div>
+          <label>{{Tumor}}</label>
+          <span>
+            <input name="chk72" type="radio" id="chk72" onclick="setText2(72);" value="1" {vcheck_72_1} /> Tidak Ada &nbsp;
+            <input name="chk72" type="radio" id="chk72" onclick="setText2(72);" value="2" {vcheck_10_2} /> Ada
+            <input name="col[72]" type="hidden" id="col[72]" value="{VCOL[72]}">
+          </span>
+        </div>
+      </fieldset>
+    </fieldset>
+  </div>      
+  <div class="padding-10 form-bg">
+    <fieldset style='text-align:center'>
+            <div>
+              <label>{{Status}}</label>
+              <span>
+                <input type="radio" name="finish" value="true" {VCHECKED1}> Selesai &nbsp; 
+                <input type="radio" name="finish" value="false"{VCHECKED2} > Belum Selesai 
+              </span>
+            </div>
+          </fieldset>
+  </div>                            
+  <footer>
+      <input name="submit" type="submit"  class='btn btn-primary' value="{Simpan}" {VDISABLED}>
+      <input name="button3" type="button"  class='btn btn-default' onClick="window.close();" value="{Tutup}">
+      </footer>
+</form>
+</div>
+<!--end mcu_fisik_form.html-->
+
+<script language="JavaScript">
+var radioFrom = new Array();
+radioFrom[7]=frm.chk7;
+radioFrom[82]=frm.chk82;
+radioFrom[8]=frm.chk8;
+radioFrom[9]=frm.chk9;
+radioFrom[10]=frm.chk10;
+radioFrom[11]=frm.chk11;
+radioFrom[12]=frm.chk12;
+radioFrom[21]=frm.chk21;
+radioFrom[61]=frm.chk61;
+radioFrom[62]=frm.chk62;
+radioFrom[68]=frm.chk68;
+radioFrom[69]=frm.chk69;
+radioFrom[70]=frm.chk70;
+radioFrom[71]=frm.chk71;
+radioFrom[72]=frm.chk72;
+radioFrom[76]=frm.chk76;
+radioFrom[77]=frm.chk77;
+</script>
+

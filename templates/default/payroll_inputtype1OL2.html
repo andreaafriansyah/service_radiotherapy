@@ -1,0 +1,44 @@
+<!-- start inputtype1.html -->
+<script language="JavaScript">
+
+function checkForm(frm){
+	if(frm.code.value == ""){
+		window.alert("You must insert the Code Value");
+		frm.code.focus();
+		return false;
+	}
+	if(frm.name.value == ""){
+		window.alert("You must insert the Name Value");
+		frm.name.focus();
+		return false;	
+	}
+	return true;
+}
+</script>
+
+<h1>Edit Employee Type</h1>
+<form name="form1" method="post" action="?mod=payroll_employeetype&cmd=act_add_employeetype&etid={ETID}&status={STATUS}" onSubmit="return checkForm(this);">
+<table width="100%">
+          <tr>
+            <td width="25%" class="label">{CODE}</td>
+            <td width="25%"><input type="text" name="code" value="{VCODE}" {disabled} /></td>
+            <td width="25%" class="label">{NAME}</td>
+            <td width="25%"><input type="text" name="name" value="{VNAME}" /></td>
+          </tr>
+          <tr> 
+            <td colspan="4" class="label">{PARAMETER}</td>
+    </tr>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <tr> 
+          <!-- BEGIN DYNAMIC BLOCK: row_d -->
+          <td><input type="checkbox" name="k[{KOPID}]" value="checked" {CHECK} >
+          {KOM_NAME} </td>
+          <!-- END DYNAMIC BLOCK: row_d -->
+        </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+  </table>
+<input type="submit" name="Submit" value="Save">
+<input type="button" name="Submit2" value="Cancel" onClick="history.back();">
+<input type="button" name="Submit3" value="Help" onClick="NewWindow('?mod=payroll_employeetype_popup&cmd=detail_fungsi', '', 500, 250, 'yes');">
+</form>
+<!-- end inputtype1.html -->

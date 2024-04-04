@@ -1,0 +1,360 @@
+    <script type="text/javascript">
+        function showText (obj)
+        {
+            if (obj.value == 'ya')
+                $('#jaringan').show();
+            else
+                $('#jaringan').hide();
+        }
+    </script>
+    <style type="text/css">
+        fieldset { border-top: none !important; }
+        table tr td { border-top: none !important; }
+    </style>
+
+    <div class="row padding-10">
+        <div class="jarviswidget jarviswidget-color-blueDark" id="wid-id-0" data-widget-editbutton="false">
+            <header>
+                <h2>
+                    Asesmen Pasien Haemodialisis
+                </h2>
+            </header>
+
+            <div class="widget-body">
+                <form class="smart-form">
+                    <fieldset id="dokumen_page_1">
+                        <div class="row">
+                           
+                        </div>
+                        <div class="row">
+                            <section class="col col-6">
+                                <table class="table table-hover table-bordered">
+                                    <thead>
+                                        <tr>
+                                            <th class="text-center">Riwayat Penyakit Terdahulu</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>
+                                                <label class="textarea">
+                                                    <textarea type="textarea" myid="check_cara" name="riwayat_sakit_dahulu" id="riwayat_sakit_dahulu" rows="21" class="custom-scroll"></textarea>
+                                                </label>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </section>
+
+                            <section class="col col-6">
+                                <table class="table table-hover table-bordered">
+                                    <thead>
+                                        <tr>
+                                            <th class="text-center">Status Nutrisi</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>
+                                                <table class='table table-hover'>
+                                                    <tr>
+                                                        <td width='15%'> BB Kering</td>
+                                                        <td width='10%'>
+                                                            <label class='input' style='float:left !important;'>
+                                                                <input type='text' myid="check_cara" name="weight" id="weight" style='float:left !important;'/>
+                                                            </label>
+                                                        </td>
+                                                        <td width='1%'> TB</td>
+                                                        <td width='10%'>
+                                                            <label class='input'>
+                                                                <input type='text' myid="check_cara" name="height" id="height"/>
+                                                            </label>
+                                                        </td>
+                                                        <td width='1%'> BMI</td>
+                                                        <td width='10%' colspan='3'>
+                                                            <label class='input'>
+                                                                <input type='text' myid="check_cara" name="bmi" id="bmi"/>
+                                                            </label>
+                                                        </td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td width='15%'> Keadaan Umum</td>
+                                                        <td width='10%'>
+                                                            GCS
+                                                        </td>
+                                                        <td width='1%'>E</td>
+                                                        <td width='10%'>
+                                                            <label class='input'>
+                                                                <input type='text' myid="check_cara" name="gcs_e" id="gcs_e"/>
+                                                            </label>
+                                                        </td>
+                                                        <td width='1%'>V</td>
+                                                        <td width='10%'>
+                                                            <label class='input'>
+                                                                <input type='text' myid="check_cara" name="gcs_v" id="gcs_V"/>
+                                                            </label>
+                                                        </td>
+                                                        <td width='1%'>M</td>
+                                                        <td width='10%'>
+                                                            <label class='input'>
+                                                                <input type='text' myid="check_cara" name="gcs_m" id="gcs_m"/>
+                                                            </label>
+                                                        </td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td colspan='8'> PEMERIKSAAN FISIK </td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td> Mata </td>
+                                                        <td colspan='7'>
+                                                            <label class='input'>
+                                                                <input type='text' myid="check_cara" name="mata" id="mata"/>
+                                                            </label>
+                                                        </td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td> Pulmo </td>
+                                                        <td colspan='7'>
+                                                            <label class='input'>
+                                                                <input type='text' myid="check_cara" name="pulmo" id="pulmo"/>
+                                                            </label>
+                                                        </td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td> Cor </td>
+                                                        <td colspan='7'>
+                                                            <label class='input'>
+                                                                <input type='text' myid="check_cara" name="cor" id="cor"/>
+                                                            </label>
+                                                        </td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td> Abdomen </td>
+                                                        <td colspan='7'>
+                                                            <label class='input'>
+                                                                <input type='text' myid="check_cara" name="abdomen" id="abdomen"/>
+                                                            </label>
+                                                        </td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td> Ekstremitas </td>
+                                                        <td colspan='7'>
+                                                            <label class='input'>
+                                                                <input type='text' myid="check_cara" name="ekstremitas" id="ekstremitas"/>
+                                                            </label>
+                                                        </td>
+                                                    </tr>
+                                                </table>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </section>
+                        </div>
+                        <div class="row">
+                            <section class="col col-6">
+                                <table class="table table-hover table-bordered">
+                                    <thead>
+                                        <tr>
+                                            <th class="text-center">Diagnosa Medis</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>
+                                                <label class="textarea">
+                                                    <textarea type="textarea" myid="check_cara" name="diagnosa_medis" id="diagnosa_medis" rows="10" class="custom-scroll"></textarea>
+                                                </label>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </section>
+
+                            <section class="col col-6">
+                                <table class="table table-hover table-bordered">
+                                    <thead>
+                                        <tr>
+                                            <th class="text-center">Tanda Tanda Vital</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>
+                                               <table class='table table-hover'>
+                                                   <tr>
+                                                       <td width='50%'>
+                                                            Tensi / Blood Pressure (BP) 
+                                                       </td>
+                                                       <td>
+                                                           <label class='input'>
+                                                               <input type='text' myid="check_cara" name="tensi" id="tensi" style='width:40%;float:left !important;'/>
+                                                               <font style='float:left !important;margin-left:10px;'>/</font>
+                                                               <input type="text" myid="check_cara" name="bp" id="bp" style='width:40%;float:left !important;margin-left:10px'/>
+                                                           </label>
+                                                       </td>
+                                                   </tr>
+                                                   <tr>
+                                                       <td width='50%'>
+                                                           Nadi / Hearth Rate (HR) 
+                                                       </td>
+                                                       <td>
+                                                           <label class='input'>
+                                                               <input type='text' myid="check_cara" name="hr" id="hr" style='width:70%;float:left !important;'/>
+                                                               <font style='float:left !important;margin-left:10px;'>x / Menit</font>
+                                                               
+                                                           </label>
+                                                       </td>
+                                                   </tr>
+                                                    <tr>
+                                                       <td width='50%'>
+                                                           Respirasi / Respiration Rate (RR)
+                                                       </td>
+                                                       <td>
+                                                           <label class='input'>
+                                                               <input type='text' myid="check_cara" name="rr" id="rr" style='width:70%;float:left !important;'/>
+                                                               <font style='float:left !important;margin-left:10px;'>x / Menit</font>
+                                                               
+                                                           </label>
+                                                       </td>
+                                                   </tr>
+                                                   <tr>
+                                                       <td width='50%'>
+                                                          Suhu / Temperature
+                                                       </td>
+                                                       <td>
+                                                           <label class='input'>
+                                                               <input type='text' myid="check_cara" name="suhu" id="suhu" style='width:70%;float:left !important;'/>
+                                                               <font style='float:left !important;margin-left:10px;'>i<sup>C</sup></font>
+                                                               
+                                                           </label>
+                                                       </td>
+                                                   </tr>
+                                               </table>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </section>
+                        </div>
+                       
+                        <div class="row">
+                            <section class="col col-6" style="width:100%;">
+                                <table class="table table-hover table-bordered">
+                                    <thead>
+                                        <tr>
+                                            <th class="text-center" colspan="11">Skala Nyeri</th>
+                                        </tr>
+                                        <tr>
+                                            <td class='text-center' colspan="11"><img src='images/bakerfacegi.png' width='1100'/></td>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td width='4.3%'>&nbsp;</td>
+                                            <td colspan='9' class='text-center'>
+                                                <table class='table table-bordered'>
+                                                    <tr>
+                                                        <Td class='text-center' width='5%' title='Tidak Nyeri'>0</Td>
+                                                        <Td class='text-center' width='5%'>1</Td>
+                                                        <Td class='text-center' width='5%' title='Nyeri Ringan'>2</Td>
+                                                        <Td class='text-center' width='5%'>3</Td>
+                                                        <Td class='text-center' width='5%' title='Nyeri Yang Mengganggu'>4</Td>
+                                                        <Td class='text-center' width='5%'>5</Td>
+                                                        <Td class='text-center' width='5%' title='Nyeri Yang Menyusahkan'>6</Td>
+                                                        <Td class='text-center' width='5%'>7</Td>
+                                                        <Td class='text-center' width='5%' title='Nyeri Hebat'>8</Td>
+                                                        <Td class='text-center' width='5%'>9</Td>
+                                                        <Td class='text-center' width='5%' title='Nyeri Sangat Hebat'>10</Td>
+                                                    </tr>
+                                                    <!-- <tr>
+                                                        <Td class='text-center' width='5%' style='white-space: wrap;'>Tidak Nyeri</Td>
+                                                        <Td class='text-center' width='5%' style='white-space: wrap;'></Td>
+                                                        <Td class='text-center' width='5%' style='white-space: wrap;'>Nyeri Ringan</Td>
+                                                        <Td class='text-center' width='5%' style='white-space: wrap;'></Td>
+                                                        <Td class='text-center' width='5%' style='white-space: wrap;'>Nyeri Yang Mengganggu</Td>
+                                                        <Td class='text-center' width='5%' style='white-space: wrap;'></Td>
+                                                        <Td class='text-center' width='5%' style='white-space: wrap;'>Nyeri Yang Menyusahkan</Td>
+                                                        <Td class='text-center' width='5%' style='white-space: wrap;'></Td>
+                                                        <Td class='text-center' width='5%' style='white-space: wrap;'>Nyeri Hebat</Td>
+                                                        <Td class='text-center' width='5%' style='white-space: wrap;'></Td>
+                                                        <Td class='text-center' width='5%' style='white-space: wrap;'>Nyeri Sangat Hebat</T>
+                                                    </tr>-->
+                                                </table>
+                                            </td>
+                                            <Td width='4.3%'>&nbsp;</Td>
+                                        </tr>
+                                       
+                                    </tbody>
+                                </table>
+                            </section>
+                        </div>
+                        <div class="row">
+                            <section class="col col-6" style="width:33.3%;">
+                                <table class="table table-hover table-bordered">
+                                    <thead>
+                                        <tr>
+                                            <th class="text-center">Perawat</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>
+                                                <label class="textarea">
+                                                    <textarea type="textarea" myid="check_cara" name="diagnosa_medik" id="diagnosa_medik" rows="3" class="custom-scroll"></textarea>
+                                                </label>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </section>
+                             <section class="col col-6" style="width:33.3%;">
+                                <table class="table table-hover table-bordered">
+                                    <thead>
+                                        <tr>
+                                            <th class="text-center">Spesial Anasthesy</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>
+                                                <label class="textarea">
+                                                    <textarea type="textarea" myid="check_cara" name="diagnosa_medik" id="diagnosa_medik" rows="3" class="custom-scroll"></textarea>
+                                                </label>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </section>
+                             <section class="col col-6" style="width:33.3%;">
+                                <table class="table table-hover table-bordered">
+                                    <thead>
+                                        <tr>
+                                            <th class="text-center">Spesialis Bedah</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>
+                                                <label class="textarea">
+                                                    <textarea type="textarea" myid="check_cara" name="diagnosa_medik" id="diagnosa_medik" rows="3" class="custom-scroll"></textarea>
+                                                </label>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </section>
+                        </div>
+                    </fieldset>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="myModal" tabindex="-1" role="dialog" aria-labelledby="myModal" aria-hidden="true">
+        <div class="modal-dialog modal-xl">
+            <div class="modal-content padding-15">
+                <div class="modal-body"></div>
+            </div>
+        </div>
+    </div>

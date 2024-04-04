@@ -1,0 +1,263 @@
+<!-- start bpjs/laporan_pdf.html -->
+<link rel="stylesheet" href="templates/v5/js/plugin/select2/css/select2.min.css">
+<script src="templates/v5/js/plugin/select2/js/select2.min.js"></script>
+<script language="javascript">
+
+ $( document ).ready(function() {
+                $("select[name='did']").select2();
+ });
+</script>
+<style type="text/css">
+        
+        form fieldset div span{
+                padding: 0px 0 ;
+                margin:0px 0 ;
+        }
+
+    .select2-container {
+        width: 100% !important;
+    }
+
+        .select2-container--default .select2-selection--single{
+                padding-left: 5px !important;
+        }
+        .select2-results{
+                font-size: 70%;
+        }
+
+</style>
+<script type="text/javascript">
+     function upload_file(regpid,harus,sebelum){
+                //var harus = '{VJML_FILE_MERGE_SEHARUSNYA}';
+                popFullScreen2('index.php?mod=verifikasi_bpjs_new_excel&cmd=upload_file&jml_file_sebelumnya='+sebelum+'&jml_file_seharusnya='+harus+'&regpid='+regpid);
+        }
+    $(document).ready(()=>{
+        const currIfirm = "{SELECTEDPENJ}"
+        const currSelectedOpt = $("#penjamin option:selected").val()
+        if(currSelectedOpt != currIfirm){
+            $("#penjamin option:selected").removeAttr('selected')
+            $("#penjamin option").each((index,item)=>{
+                            const cbOptVal = $(item).val()
+                            console.log(cbOptVal)
+                            if(cbOptVal == currIfirm){ $(item).attr('selected','selected') }
+                    })
+        }
+    })
+</script>
+<style type="text/css">
+    .fl {
+        float: left;
+    }
+    .txt-center {
+        text-align: center;
+    }
+    .txt-bold {
+        font-weight: bold;
+    }
+    .btn-info {
+        background: #f0ad4e;
+        border: 1px solid #eea236;
+        box-shadow: 0 -3px 1px #f0ad4e inset, 0 0 2px rgba(255, 255, 255, 0.08);
+        color: #FFFFFF;
+    }
+    .btn-info:hover {
+        background: #d58512;
+        border: 1px solid #ec971f;
+        box-shadow: 0 -3px 1px #d58512 inset, 0 0 2px rgba(255, 255, 255, 0.08);
+    }
+    #form {
+        width: 50%;
+        margin: auto;
+    }
+    #form .tanggal {
+        width: 20%;
+    }
+    #tbl-data {
+        margin-top: 20px;
+    }
+    img.eklaim {
+        cursor: pointer;
+        height: 17px;
+    }
+</style>
+<div class="general-container">
+	<form id="form" class="forms" action="?mod={mod}&cmd=laporan_pdf" method="POST" style="width:100%;">
+        <header>Laporan PDF
+                <!-- <input id="btn-updol" style="float: right; margin-top: -5px; margin-left: 5px;" class="btn btn-default btn-small" type="button" value="Upload/Download" style="display:{VDISUPDOL};" onClick="updol();" /> -->
+                <!-- <input id="btn-excel" style="float: right; margin-top: -5px;" class="btn btn-default btn-small" type="button" value="Excel"/> -->
+        </header>
+        <div class="form-bg padding-10">
+
+            <fieldset class="sxt" hidden>
+                <div>
+                    <label class="float-fix">Periode</label>
+                    <select name="tipe_periode" id="tipe_periode">
+                    <option value="tgl_masuk" {SELMASUK}>Tanggal Masuk</option>
+                    <option value="tgl_keluar" {SELKELUAR}>Tanggal Keluar</option>
+                    </select>
+                </div>
+            </fieldset>
+            <fieldset class="thd">
+                <div>
+                    <label class="float-fix">&nbsp;</label>                
+                    <input id="tgl1" class="tanggal float txt-center" name="tgl1" type="text" value="{tgl1}" style="width:40%!important;" readonly>
+                    <span class="float append fas fa-calendar-alt" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+                    <span class="fl txt-bold">&nbsp;-&nbsp;</span>
+                    <input id="tgl2" class="tanggal float txt-center" name="tgl2" type="text" value="{tgl2}" style="width:40%!important;" readonly>
+                    <span class="float append fas fa-calendar-alt" onclick="return showCalendar('tgl2', 'dd-mm-y')"></span>
+                </div>
+            </fieldset>
+            <fieldset hidden>
+                <fieldset class="sxt">
+                    <div>
+                        <label class="float-fix">Penjamin</label>                    
+                        <select name="penjamin" class="textbox" id="penjamin">
+                        <option value="-1">ALL</option>
+                        <option value="9440">KEMENKES (COVID.19)</option>
+                        <option selected="selected" value="9285">BPJS Kesehatan</option>
+                        <option value="9305">JASA RAHARJA,PT</option>
+                        </select>
+                    </div>
+                </fieldset>
+                <fieldset class="sxt">
+                    <div>
+                        <label class="float-fix">Status Grouping</label>
+                        {CBSTATGROUP}
+                    </div>
+                </fieldset>
+                <fieldset class="sxt">
+                    <div>
+                        <label class="float-fix">Status Klaim</label>
+                        {STATUSF}
+                    </div>
+                </fieldset>
+                <div style= "clear:both"> </div>
+                <fieldset class="sxt">
+                    <div>
+                        <label class="float-fix">Tipe Registrasi</label>
+                        <select name="tipe" id="tipe">
+                            <option value=""></option>
+                            <option value="t" {CHTRI}>Rawat Inap</option>
+                            <option value="f" {CHTRJ}>Rawat Jalan</option>
+                        </select>
+                    </div>
+                </fieldset>
+                <fieldset class="sxt">
+                    <div>
+                        <label class="float-fix">Status Pasien</label>
+                        {STATUSPASIEN}
+                    </div>
+                </fieldset>
+                <fieldset class="sxt">
+                    <div>
+                        <label class="float-fix">Status Tagihan</label>
+                        {CBSTATTAG}
+                    </div>
+                </fieldset>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label class="float-fix">Nama Pasien</label>
+                    <input id="nosep" name="nama_pasien" type="text" value="{VNAMA_PASIEN}" />
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label class="float-fix">No. RM</label>
+                    <input id="rm" name="rm" type="text" value="{VRM}" />
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                     <label class="float-fix">NO. RM Lama</label>
+                    <input id="oldrm" name="oldrm" type="text" value="{VOLDRM}" />
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+            <label class="float-fix">No. SEP</label>
+                    <input id="nosep" name="nosep" type="text" value="{VNOSEP}" />
+                </div>
+            </fieldset>
+            <div class="clear clear-fix"></div>
+            <fieldset class="thd">
+                <div>
+                    <label class="float-fix">Departemen</label>
+                    {CB_DEPT}
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                    <div>
+                        <label class="float-fix">Tipe Registrasi</label>
+                        <select name="tipe" id="tipe">
+                            <option value=""></option>
+                            <option value="t" {CHTRI}>Rawat Inap</option>
+                            <option value="f" {CHTRJ}>Rawat Jalan</option>
+                        </select>
+                    </div>
+                </fieldset>
+        </div>
+        <!-- <div class="form-bg padding-10">
+        </div> -->
+        <footer>
+        <span style="float:left;width:55%;font-size:0.8em;line-height:1.2em;text-align:left;">
+            <span style="display:none;"><i>- Gunakan Upload/Download untuk merubah No. SEP atau No. Kartu di banyak pasien</i></span>
+        </span>
+            <input id="btn-lihat" name="tampil" class="btn btn-primary btn-small" type="submit" value="Lihat Data"/>
+            <!-- <input id="btn-lihat-eklaim" class="btn btn-info btn-small" type="button" value="Lihat Data dari E-Klaim"/> -->
+        </footer>
+    </form>
+
+    <table id="tbl-data" width="100%" class="typ1 strp">
+        <thead>
+            <tr>                
+                <th style="text-align: center;" width="1%">No</th>
+                <th style="text-align: left;" width="%">Nama Pasien</th>
+                <th style="text-align: left;" width="30%">Penjamin</th>
+                <!--th width="10%">No Kartu BPJS</th-->
+                <th style="text-align: center;" width="5%">No SEP</th>
+                <!--th style="text-align: center;" width="6%">Tarif Rs</th>
+                <th style="text-align: center;" width="6%">Tarif Alt Kelas 1</th>
+                <th style="text-align: center;" width="6%">Tarif Alt Kelas 2</th>
+                <th style="text-align: center;" width="6%">Tarif Alt Kelas 3</th>
+                <th style="text-align: center;" width="6%">Tipe Selisih</th>
+                <th style="text-align: center;" width="6%">Selisih Tarif</th-->
+                <!-- <th style="text-align: center;" width="8%">Status</th> -->
+                <th style="text-align: center;" width="20%">Nama File</th>
+            </tr>
+        </thead>
+        <tbody>            
+	       {VISI_FILE}
+        </tbody>
+    </table>
+</div>
+<script type="text/javascript">
+    $(function(){
+        $('#btn-excel').click(function(){
+        url = 'cetak.php?mod=verifikasi_bpjs&cmd=dokumen_kelengkapan';
+            url += '&tgl1='+$('#tgl1').val();
+        url += '&tgl2='+$('#tgl2').val();
+        url += '&tipe_periode='+$('#tipe_periode').val();
+                url += '&rm='+$('#rm').val();
+                url += '&oldrm='+$('#oldrm').val();
+                url += '&tipe='+$('#tipe').val();
+                url += '&statusf='+$('#statusf').val();
+                url += '&status_pasien='+$('#status_pasien').val();
+                url += '&penjamin='+$('#penjamin').val();
+                url += '&status_grp='+$('#status_grp').val();
+        url += '&nosep='+$('#nosep').val();
+        url += '&tagihan='+$('#tagihan').val();
+        url += '&is_excel=t';
+        location.replace(url);
+        });
+        $('#btn-lihat-eklaim').click(function(){
+            var tgl1 = $('#tgl1').val();
+            var tgl2 = $('#tgl2').val();
+            var tipe = $('#tipe').val();
+
+            popFullScreen2('index.php?mod=webservice&cmd=eclaim_pull_data&tgl1='+tgl1+'&tgl2='+tgl2+'&tipe='+tipe);
+            return false;
+        });
+    });   
+</script>
+<!-- end bpjs/laporan_pdf.html -->

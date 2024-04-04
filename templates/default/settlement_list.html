@@ -1,0 +1,83 @@
+<!-- start settlement_list.html -->
+<div class="general-container">
+
+    <FORM METHOD=POST action="{ACTION}" name="login_form" class="forms">
+        <header>{TITLE}</header>
+        <div class="padding-10 form-bg">
+            <fieldset class="fth">
+                <div>
+                    <label>{BANK}</label>
+                    {CMBBANK}
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{TRANS}</label>
+                    <input type="text" name="trans" id="textfield3" value="{TRANSVALUE}" />
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label class="float-fix">{PERIODA}</label>
+                    <input type="text"  readonly="readonly" class="float" style="width: 30%;" name="startdate" value="{TGLS}" size="11" maxlength="10" />
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('startdate', 'dd-mm-y')"></span>
+                    <span class="float" style="width: 15%; text-align: center;">S/D</span>
+                    <input type="text"  readonly="readonly" class="float" style="width: 30%;" name="enddate" value="{TGLE}" size="11" maxlength="10" />
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('enddate', 'dd-mm-y')"></span>
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>Status</label>
+                    <span>
+                        <input name="is_rekap" type="radio" value="t" {CHKREKAP} /> Rekap 
+                        <input name="is_rekap" type="radio" value="f" {CHKDETAIL} /> Detail
+                        <input name="is_rekap" type="radio" value="dt" {CHKDETAILTRANS} /> Detail Transaksi
+                    </span>
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <input type="hidden" name="show" value="" />
+            <input type="hidden" name="is_excel" value="" />
+            <div class="left">
+                <input class="btn btn-default" name="excel_button" type="button"  value="{{Ekspor Ke Excel}}" onClick="document.login_form.show.value='t';document.login_form.is_excel.value='t';document.login_form.action='{ACTIONEXCEL}';document.login_form.submit();">
+            </div>
+            <input class="btn btn-primary" name="login_button" type="submit"  value=" {Tampil} " onClick="document.login_form.login_button.disabled=true;document.login_form.login_button.bgcolor='#ABB4CC';document.login_form.show.value='t';document.login_form.is_excel.value='';document.login_form.action='{ACTION}';document.login_form.login_button.value='PLEASE WAIT ....';document.login_form.submit();">
+        </footer>
+    </FORM>
+
+    <table width="100%" class="typ1 strp">
+        <thead>
+        <tr>
+        <th>{NO}</th>
+        <th>{DATE}</th>
+        <th>{TRANS}</th>
+        <th>{BANK}</th>
+        <th>{BANK#}</th>
+        <th>{STATUS}</th>
+        </tr>
+        </thead>
+        <tbody>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <tr class="{LABEL}">
+        <td>{VNO}</td>
+        <td>{VDATE}</td>
+        <td><div align="center">{VTRANS}</div></td>
+        <td><div align="left">{VBANK}</div></td>
+        <td align="right">{VBANK#}</td>
+        <td align="center">{VSTAT}</td>
+        </tr>
+        {DETAIL}
+        <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+        <tfoot>
+        <tr class="odd">
+        <td colspan="14" class="paging">{PREVNEXT}</td>
+        </tr>
+        </tfoot>
+    </table>
+
+</div>
+<!-- end settlement_list.html -->
+

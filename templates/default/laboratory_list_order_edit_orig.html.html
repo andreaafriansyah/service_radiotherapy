@@ -1,0 +1,245 @@
+<!-- start laboratory_list_order_edit.html -->
+<script language="JavaScript">
+function conf(f,bar,lcd)
+{
+	alert(bar);
+	f.action = "?row=" + bar + "&mod=laboratorium_act_confirm&locid=" + lcd;
+	
+	if(window.confirm('Confirm ?'))
+	{
+		f.submit1.disabled = false;	
+		f.submit();
+	}
+}
+
+function status()
+{
+	var jml ={JML};
+	if ((!addform.is_finished[0].checked) && (!addform.is_finished[1].checked)){
+    		msgFilterErr('{Harap_memilih_status_pemeriksaan}.',addform.is_finished[0]);
+    		return false;
+  	}
+  	if(!addform.chk[0].checked){
+  		msgFilterErr('{Harap_memilih_status_pemeriksaan}.',addform.chk[0]);
+    		return false;
+  	}
+	return true;
+}
+</script>
+<form name="addform" id="addform" action="?mod=laboratory_list_order_act&{SID}" method="post" onSubmit="return status();">
+<table width="100%"    >
+	<tr> 
+      		<td colspan="4" > <img src="images/documents.gif" align="absmiddle"> 
+        		{TITLE_LIST_ORDER_DETAIL} </td>
+    	</tr>
+    	<tr> 
+      		<td colspan="4" align="center"><font color="red">&nbsp;{ERRORMSG}</td>
+    	</tr>
+    	<tr> 
+      		<td width="20%">{NO_PID}</td>
+      		<td colspan="2">:&nbsp;{VNO_PID}</td>
+      		<td width="33%" rowspan="11"><table width="100%"   class="{STYLE}">
+	<tr> 
+            	<td width="41%">{NAMA_P}</td>
+            	<td width="59%">{VNAMA_P}</td>
+	</tr>
+        <tr> 
+            	<td>{PERUSAHAAN}</td>
+            	<td>{VPERUSAHAAN}</td>
+	</tr>
+        <tr> 
+            	<td>{PEGAWAI}</td>
+            	<td>{VPEGAWAI}</td>
+	</tr>
+        <tr> 
+            	<td>{NOPEG}</td>
+            	<td>{VNOPEG}</td>
+	</tr>
+	<tr> 
+        	<td>{BAGIAN}</td>
+            	<td>{VBAGIAN}</td>
+	</tr>
+        <tr> 
+            	<td>{GROUP}</td>
+            	<td>{VGROUP}</td>
+        </tr>
+        <tr> 
+            	<td>{HK}</td>
+            	<td>{VHK}</td>
+	</tr>
+</table>
+
+<table width="100%" cellspacing="2" >
+	<tr> 
+            	<td>{FINISH_NOTE}&nbsp;:</td>
+	</tr>
+        <tr> 
+            	<td><textarea  name="finish_note" rows="3" cols="40">{VFINISH_NOTE}</textarea></td>
+	</tr>
+</table>
+		</td>
+    	</tr>
+    	<tr> 
+      		<td width="20%">{NO_REGPID}</td>
+      		<td colspan="2">:&nbsp;{VNO_REGPID}</td>
+    	</tr>
+    	<tr> 
+      		<td width="20%">{NO_LOCID}</td>
+      		<td colspan="2">:&nbsp;{VNO_LOCID}</td>
+    	</tr>
+    	<tr> 
+	      	<td width="20%">{NAMA}</td>
+	      	<td colspan="2">:&nbsp;{VNAMA}</td>
+    	</tr>
+    	<tr> 
+      		<td width="20%">{TGL_REGISTRASI}</td>
+      		<td colspan="2">:&nbsp;{VTGL_REGISTRASI}</td>
+    	</tr>
+    	<tr> 
+      		<td width="20%">{RUJUKAN}</td>
+      		<td colspan="2">:&nbsp;{VRUJUKAN}</td>
+    	</tr>
+    	<tr> 
+      		<td>{PEMERIKSA}</td>
+      		<td colspan="2">: {VPEMERIKSA}</td>
+    	</tr>
+    	<tr> 
+      		<td>{CITO} </td>
+      		<td colspan="2">: 
+        	<input type="radio" name="is_cito" value="on" {VCITO1} {DISABLE_CITO}>
+        	{Ya} 
+        	<input type="radio" name="is_cito" value="" {VCITO2} {DISABLE_CITO}>
+        	{Tidak}</td>
+    	</tr>
+    	<tr> 
+      		<td height="10" colspan="3"></td>
+    	</tr>
+    	<tr> 
+      		<td>{DIAG_KLINIK}</td>
+      		<td width="1%">:</td>
+      		<td width="39%">{VDIAG_KLINIK} </td>
+    	</tr>
+    	<tr> 
+      		<td>&nbsp;{VCONF} </td>
+      		<td colspan="2"></td>
+    	</tr>
+</table>
+
+<table width="100%"    >
+    	<tr> 
+      		<td colspan="4" >{Petunjuk_pengisian_hasil_tes_laboratorium}</td>
+    	</tr>
+    	<tr style="display:'';"> 
+      		<td>+ : {Positif}</td>
+      		<td>- : {Negatif}</td>
+      		<td>++ : {Jernih}</td>
+      		<td>-- : {Keruh}</td>
+    	</tr>
+</table>
+  
+  <br />
+<table width="100%"   cellspacing="0">
+<tr>
+<td colspan="2" align="left">   
+	<table width="100%"   >
+	<tr> 
+		<td width="3%" align="center" >{NO}</td>
+		<td width="22%" align="center" >{NAMA_PARAM}</td>
+		<td width="19%" align="center" >{RESULT}</td>
+		<td width="23%" align="center" >{Nilai_Normal}</td>
+		<td width="30%" align="center" ><!-- Obat dan Alat Kesehatan -->              {Rujukan}</td>
+	</tr>
+	<!-- BEGIN DYNAMIC BLOCK: row -->
+	<tr> 
+		<td align="center" width="3%">{VNO}</td>
+		<td align="center">{VNAMA_PARAM}<BR>
+		{VHRG_RUJ}<br> <img style="display : {VDISPLAY}" src="images/icon/edit_radiologi.gif" alt="Edit {Item Pemeriksaan Laboratorium}!" border=0 align="absmiddle" onClick="if (confirm('Edit {item pemeriksaan} ?')) NewWindow('?mod=laboratory_edit_para&act=edit&lodid={VLODID}&locid={VLOCID}&{SID}','editlab','600','600','yes');">&nbsp; 
+		<input type="button" style="display : {VDISPLAY}"  value="Delete" onClick="if (confirm('{Hapus item pemeriksaan} ?')) window.location.replace('?mod=laboratory_act_edit_para&act=del&locid={VLOCID}&lodid={VLODID}&{SID}');">            </td>
+		<td align="center"> <textarea  name="result{NO}" rows="5" cols="22">{VRESULT}</textarea> 
+		<!-- <input type="text" size="8" onsubmit="if(!checkBlankAndNumber(this));return false;"  name="result{NO}" value="{VRESULT}">-->            </td>
+		<td align="left">&nbsp;</td>
+		<td align="left">		
+			<input name="lpid" type="hidden" id="lpid" value="{LPID}" >
+			<table width="100%"   cellspacing="2" >
+			<tr>
+				<td width="176">{gmenu}</td>
+			</tr>
+			<tr>
+				<td>
+					<!-- div style="width:100%;height:70%;overflow:auto; display:{none}" !-->  
+					<table width="100%"    >
+						<tr>		       
+							<th width="1%">&nbsp;</th>           				
+							<th>{NAME}</th>
+							<th>{QTY}</th>
+							<th>{UNIT}</th>
+						</tr>
+						<!-- BEGIN DYNAMIC BLOCK: row1 -->
+						<tr  bgcolor="{bg}" > 			           
+							<td bgcolor="{bg}" ><input type="checkbox" name="chk[{VLTPID}][{k_brg}]" {checked_brg}></td>       			
+							<td bgcolor="{bg}">{item}</td>
+							<td width="8%" align="center" bgcolor="{bg}">
+							<input name="jumlah[{VLTPID}][{k_brg}]" type="text" id="jumlah[{VLTPID}][{k_brg}]" value="{jumlah}" size="3" >								
+							</td>
+							<td bgcolor="{bg}">{unit}</td>
+						</tr>
+						<!-- END DYNAMIC BLOCK: row1 -->				  
+					</table>
+					<!-- /div !-->&nbsp;{EMPT}
+				</td>
+			</tr>
+			</table>
+			</td>
+		<p>
+		<br />	
+		</p>
+		<p>&nbsp; 
+		</p>
+		<input type="hidden" name="lodid[]" value="{VLODID}">
+		</td>		
+	</tr>
+	{ROWSUB} 
+	<!-- END DYNAMIC BLOCK: row -->
+<tr> 
+<td colspan="4" align="center"><div align="left">Total {Tagihan} 
+:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{VTOTAL}</div></td>
+<td>&nbsp;</td>
+</tr>
+<tr style="display : {DISP_CITO}"> 
+<td colspan="3" align="center"><div align="left">Total (Cito) 
+: &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{VTOTAL_CITO}</div></td>
+<td>&nbsp;</td>
+<td>&nbsp;</td>
+</tr>
+<tr style="display : {DISP_TAGPAS}"> 
+<td colspan="3" align="center"><div align="left">{Tagihan_Pasien} 
+:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{VTAGPAS}</div></td>
+<td>&nbsp;</td>
+<td>&nbsp;</td>
+</tr>
+<tr> 
+<td colspan='5' style="display : {VDISPLAY}">{TAM} 
+: {TAMV}&nbsp; <input type="button"  value="{Tambah}" onClick="if ((!checkBlank(addform.ltpid))) return false;if (confirm('{Tambah_Paramerer_Baru} ?')) window.location.replace('?mod=laboratory_act_edit_para&act=add&ltpid='+document.addform.ltpid.options[document.addform.ltpid.selectedIndex].value+'&locid={VLOCID}&{SID}');"></td>
+</tr>
+</table></td>
+</tr>
+<tr style="display : {VSTATUS}"> 
+<td width="21%">{STATUS}</td>
+<td width="79%"><input type="radio" name="is_finished" value="t" onClick="NewWindow('?mod=popup_confirm_auth_lab&locid={VLOCID}&{SID}','popup_auth_lab',350,200,'yes');return false;">
+{Selesai} 
+<input type="radio" name="is_finished" value="f">
+{Belum_Selesai}</td>
+</tr>
+</table>
+  <br>
+
+<br>	
+	<input type="hidden" name="jml_row" value="{NM_ROW}">
+	<input type="hidden" name="locid" value="{VLOCID}">
+	<!-- input name="button" type="button"  id="button" value="Akumulasi Obat & Alat Kesehatan" onClick="NewWindow('?mod=laboratory_order_obt_alkes&{SID}','akumulasi_obat',800,600,'yes');return false;" {DIS_OBAT} -->
+	<input name="submit1" type="submit"  id="submit1" value="{SUBMIT}" {DIS_SUBMIT}>&nbsp;&nbsp;
+	<input name="cancel" type="button" id="cancel" value="{CANCEL}"  onClick="history.go(-1);">
+	&nbsp;&nbsp;{DETAIL_BUTTON}
+</form>
+	<BR>
+<!-- end laboratory_list_order_edit.html -->

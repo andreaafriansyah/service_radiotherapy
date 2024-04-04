@@ -1,0 +1,54 @@
+<!-- B:faskes_bpjs.html -->
+<style type="text/css">
+	table th { font-size:12px; text-align:center; }
+	.btn { padding: 5px 10px; }
+</style>
+
+<script language="javascript">
+function pilih(kode,nama){
+	window.opener.document.getElementById('perujuk_rs').value=kode;
+	window.opener.document.getElementById('perujuk_rsname').innerHTML=kode+" | "+nama;
+	window.opener.document.getElementById('nmProvider').value=nama; 
+	window.close();
+}
+</script>
+
+<div class="general-container">
+	<form action="?mod=verifikasi_bpjs&cmd=faskes_bpjs" name="form1"  id="form1" method="post" class="forms">
+		<header>Faskes BPJS</header>
+		<div class="padding-10 form-bg">
+			<fieldset class="hlf">
+				<div>
+					<label>Faskes</label>
+					<select id="asalrujukan" name="asalrujukan">
+						<option value="1">Faskes 1</option>
+						<option value="2">Faskes 2 (Rumah Sakit)</option>
+					</select>
+				</div>
+			</fieldset>
+			<fieldset class="hlf">
+				<div>
+					<label>Nama RS / Puskesmas</label>
+					<input type="text" name="cari" id="cari" value="{CARI}" /> 
+				</div>
+			</fieldset>
+		</div>
+		<footer style="text-align:left;">
+			<input type="submit" name="submit" value="CARI" class="btn btn-primary" />        
+		</footer>
+	</form>
+	
+	<table width="100%" class="typ1 strp">
+		<thead>
+			<tr>
+				<th width="100">Kode Cabang</th>
+				<th width="">Kode Provider</th>
+				<th>Pilih</th>
+			</tr>
+		</thead>
+		<tbody>
+			{DATA}
+		</tbody>
+	</table>
+</div>
+<!-- E:faskes_bpjs.html -->

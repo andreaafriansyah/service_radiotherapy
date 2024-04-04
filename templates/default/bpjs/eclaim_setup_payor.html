@@ -1,0 +1,58 @@
+<!-- start eclaim_setup_payor.html -->
+<style type="text/css">
+    .txt-center {
+        text-align: center;
+    }
+    #form, #tbl-data{
+        width: 50%;
+        margin: auto;
+    }
+    #note {
+        width: 70%;
+        margin: auto;
+        margin-top: 20px;
+        font-size: 0.8em; 
+        color:#F00; 
+        font-style:italic
+    }
+</style>
+<div class="general-container">
+    <form id="form" class="forms">
+        <header>Setup Payor</header>
+    </form>
+    <table id="tbl-data" width="100%" class="typ1 strp">
+        <thead>
+            <tr>
+                <th>No</th>
+                <th>PAYOR ID</th>
+                <th>PAYOR CODE</th>
+                <th>PAYMENT PLAN NAME</th>
+                <th>Status</th>
+                <th>Fungsi</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr>
+                <td>{VNO}</td>
+                <td>{PAYORID}</td>
+                <td>{PAYORCODE}</td>
+                <td>{PPN}</td>
+                <td>{STATUS}</td>
+                <td>&nbsp;
+                    <a href="?mod=verifikasi_bpjs_new&cmd=add_edit_payor&epid={EPID}">
+                    <img src="images/edit.gif"  height="17px" style="cursor:pointer;" />
+                </a>
+                </td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+    </table>
+    <div id="note">
+        <span>
+            <strong>Nb :</strong> 
+            Untuk Bridging dengan Eklaim, Jaminan Harus sama dengan yang ada di E-Klaim (Payplan ID / payor_id,payor_code) <strong>( Setup->Jaminan-> add/edit)</strong>
+        </span>
+    </div>
+</div>
+<!-- end eclaim_setup_payor.html -->

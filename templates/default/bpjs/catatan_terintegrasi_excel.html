@@ -1,0 +1,334 @@
+<!-- START: bpjs/catatan_terintegrasi_excel.html -->
+
+<!DOCTYPE HTML>
+<html>
+    <head>
+        <title>{resume_title} | teraMedik : Healthcare Informatics</title>
+        <meta http-equiv="content-type" content="text/html; charset=iso-8859-1">
+        <style type="text/css">
+            /*
+            * JAPAR: NEW CSS UNTUK PRINT FORM BUILDER TANPA CSS BAWAAN TERA
+            * PURPOSE: UNTUK NORMALIZE CSS SESUAI YG TELAH DIBANGUN DI LOCAL
+            */
+            body {
+                font-family: Arial;
+            }
+
+            html, body {
+                background: #fff !important;
+            }
+
+            .thead-print {
+                display: table-header-group;
+            }
+
+            .identity tr td {
+                text-align: left;
+            }
+
+            .print-tools {
+                background: #f8f8f8;
+                position: fixed;
+                width: 100%;
+                top: 0;
+                left: 0;
+                z-index: 99999;
+                border-bottom: 3px solid #dadada;
+                padding: 5px 6px;
+                font-size: 12px;
+            }
+
+            .pass-the-tools {
+                margin-top: 3.5%;
+            }
+
+            .a-button {
+                text-decoration: none;
+                border: 1px solid #dadada;
+                padding: 5px;
+                text-transform: uppercase;
+                color: black;
+                box-shadow: 0 0 2px rgb(0 0 0 / 20%);
+                padding: 5px 10px;
+            }
+
+            .inline {
+                display: inline-block;
+            }
+
+            #previews {
+                padding: 6px 6px;
+                position: relative;
+            }
+
+            .line {
+                border-bottom: 1px solid #dadada;
+                margin-bottom: 15px;
+            }
+
+            .primary {
+                background: #1867c0;
+                color: white;
+            }
+
+            .header-table {
+                width: 100%;
+                border-collapse: collapse;
+            }
+
+            .header-table tr td {
+                border: 2px solid black;
+                padding: 5px;
+            }
+
+            [disabled] {
+                background: white !important;
+            }
+
+            .a4 {
+                width   : 100%;
+/*                height  : 33cm;*/
+                margin  : 0mm 0mm 0mm 0mm; 
+                float: left;
+            }
+
+            textarea {
+                font-family: Arial !important;
+            }
+
+            .loading-data {
+                position: absolute;
+                background-color: #f4f4f4;
+                z-index: 100;
+                width: 100%;
+                height: 100%;
+                top: 0;
+                left: 0;
+                font-size: 10px;
+                text-align: center;
+                opacity: 85%;
+            }
+
+            textarea {
+                border: 0px;
+                margin: 0px;
+                padding: 0px;
+                width: 95%;
+                rows: 100px;
+                font-size: 12px;
+                font-family: arial;
+                vertical-align: top;
+            }
+
+            .table1 tr td, .table1 tr th {
+                padding: 3px;
+            }
+
+            .table1 td, .table1 th, input {
+                margin: 0px;
+                padding: 0px;
+                color: #333;
+                font-family: arial;
+                font-size: 12px;
+                border-collapse: collapse;
+                border: 0px;
+                vertical-align: top;
+            }
+
+            .table2 td, .table2 th {
+                margin: 0px;
+                padding: 1px;
+                color: #333;
+                font-family: arial;
+                font-size: 12px;
+                border: 1px solid black;
+                border-collapse: collapse;
+                vertical-align: top;
+            }
+
+            .table2 input {
+                margin: 0px;
+                padding: 1px;
+                color: #333;
+                font-family: arial;
+                font-size: 12px;
+                border: 0px solid black;
+                border-collapse: collapse;
+                vertical-align: top;
+            }
+
+            .table3 td, .table3 th {
+                margin: 0px;
+                padding: 4px;
+                color: #333;
+                font-family: arial;
+                font-size: 12px;
+                border-collapse: collapse;
+                vertical-align: top;
+            }
+
+            input {
+                padding: 1px;
+            }
+
+            .spn_td {
+                display: block;
+                line-height: 1.4em;
+                margin-top: 3px;
+                min-height: 70px;
+            }
+
+            .table4 {
+                border: 2px solid #dadada !important;
+                border-top: 0px !important;
+                border-collapse: collapse;
+            }
+
+            .table4 tr td, .table4 tr th {
+                border: 2px solid #dadada;
+                border-top: 0px !important;
+                padding: 3px;
+            }
+
+            .table4 td, .table4 th, input {
+                margin: 0px;
+                padding: 0px;
+                color: #333;
+                font-family: arial;
+                font-size: 12px;
+                border-collapse: collapse;
+                border: 0px;
+                vertical-align: top;
+            }
+
+            @media print {
+                .print-tools {
+                    visibility: hidden;
+                    display: none;
+                }
+
+                .no-print {
+                    visibility: hidden;
+                    display: none;
+                }
+
+                #previews {
+                    padding: 0;
+                    margin-left: 0;
+                    border: unset;
+                    width: 100%;
+                }
+
+                .tbody-print {
+                    display: table-row-group;
+                }
+
+                .a4 {
+                    width:  unset;
+                    height: unset;
+                    margin: unset;
+                }
+            }
+
+            @media screen {
+                .tbody-print {
+                    display: table !important;
+/*                    margin: 0 auto;*/
+                    box-shadow: 0 2px 5px 1px rgb(64 60 67 / 16%);
+                    border: 1px solid #dadada;
+                    padding: 1vmax 1vmax;
+                }
+
+                .read-only {
+                    display: none;
+                    background: rgb(114 114 114 / 80%);
+                    width: 96.3%;
+                    height: 97%;
+                    position: absolute;
+                    z-index: 99996;
+                    text-align: center;
+                    font-size: 2em;
+                    color: black;
+                    padding: 40% 0;
+                    cursor: no-drop;
+                }
+            }
+
+            .table4 td {
+                border : 2px solid black!important;
+            }
+        </style>
+        <!-- E: Styles -->
+
+        
+        <!-- E: Scripts -->
+    </head>    
+
+    <body>
+          
+           
+                    <div class="a4">
+                       
+                        <table width="100%" class="typ1 strp">
+                        <thead>
+			    <tr>
+                                <td colspan="3" align="center" sityle="background: #3276B1;color: #fff;"><b>CATATAN TERINTEGRASI</b></td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <b>Nama</b><br>
+                                    {nama_pasien}
+                                </td>
+                                <td>
+                                    <b>No RM</b><br>
+                                    {no_mrn}
+                                </td>
+                                <td>
+                                    <b>Gender</b><br>
+                                    {gender}
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <b>Ruang</b><br>
+                                    {ruang_rawat}
+                                </td>
+                                <td>
+                                    <b>Tgl Lahir</b><br>
+                                    {tgl_lahir}
+                                </td>
+                                <td>
+                                    <b>UMUR</b><br>
+                                    {umur}
+                                </td>
+                            </tr>
+
+                            <tr>
+                                
+                                <th style="text-align: center;width:3cm;border:1px solid #000;word-wrap:break-word;">{{Tanggal SOAP}}</th>
+                                <th style="text-align: center;width:2.5cm;border:1px solid #000;word-wrap:break-word;">{{Dokter}}</th>                                
+				<th style="text-align: center;width:6cm;border:1px solid #000;word-wrap:break-word;" colspan="">Hasil Asesmen Pasien dan Pemberian Pelayanan</th>                                			
+                <th style="text-align: center;width:6cm;border:1px solid #000;word-wrap:break-word;" colspan="">Instruksi</th> 
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- BEGIN DYNAMIC BLOCK: row -->
+                            <tr>                                
+                                <td align="center" style="width:10px;vertical-align:top;border:1px solid #000;word-wrap:break-word;">{inputdate}</td>
+                                <td style="width:10px;vertical-align:top;border:1px solid #000;word-wrap:break-word;">{docname}</td>
+				<td style="vertical-align:top;border:1px solid #000;word-wrap:break-word;">{soap_s}</td>
+                                <!--td width="25%">{soap_o}</td>
+                                <td width="25%">{soap_a}</td-->
+                                <td style="vertical-align:top;border:1px solid #000;word-wrap:break-word;">{soap_p}</td>
+                            </tr>
+                            <!-- END DYNAMIC BLOCK: row -->
+                        </tbody>   
+                    </table>
+                    </div>
+                    
+                      
+    </body>
+</html>
+
+<!-- END: bpjs/catatan_terintegrasi_excel.html -->
+

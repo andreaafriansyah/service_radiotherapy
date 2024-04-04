@@ -1,0 +1,458 @@
+<style type="text/css">
+    .select2-container { width: 480px !important; }
+
+    form fieldset div span { padding: 0px 0; margin:0px 0; }
+
+    .select2-container--default .select2-selection--single { padding-left: 5px !important; }
+
+    .select2-results { font-size: 80%; }
+</style>
+<script type="text/javascript" src="assets/scripts/jquery.chainedSelects.js"></script>
+<link rel="stylesheet" type="text/css" media="screen, projection" href="{RELPATH}v5/js/plugin/select2/css/select2.min.css">
+<script src="{RELPATH}v5/js/plugin/select2/js/select2.min.js"></script>
+	<script>
+		$(document).ready(function() {
+			$('#coid').select2();
+		});
+	</script>
+<!-- input_ap_new.html -->
+<div class="general-container">
+
+    <form name="frm1" id="frm1" method="post" action="?mod=finance_ap&cmd=save_ap_single_invoice" class="forms">
+        <header>
+            <div class="search-toggle">
+                <span onclick="popup_jurnal({gltid});">KODE AP # {kode_ap}</span>
+            </div>
+            A/P Purchasing
+        </header>
+        <input type="hidden" name="gltid" id="gltid" value="{gltid}">
+        <input type="hidden" name="gcid" id="gcid" value="{gcid}">
+        <input type="hidden" name="curr_rate" id="curr_rate" value="{curr_rate}">
+        <div class="padding-10 form-bg">
+
+            <fieldset class="trd">
+                <fieldset class="fot">
+                    <div>
+                        <label class="float-fix">Tgl AP</label>
+                        <input class="float" style="width: 80%; text-align: center;" type="text" name="tgl_ap" id="tgl_ap" value="{tgl_ap}" readonly="readonly">
+                        <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl_ap', 'dd-mm-y');"></span>
+                    </div>
+                </fieldset>
+                <fieldset class="fot">
+                    <div>
+                        <label class="float-fix">Jatuh Tempo</label>
+                        <input class="float" style="width: 80%; text-align: center;" type="text" name="tgl_duedate" id="tgl_duedate" value="{tgl_duedate}" readonly="readonly">
+                        <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl_duedate', 'dd-mm-y');"></span>
+                    </div>
+                </fieldset>
+                <fieldset class="fot">
+                    <div>
+                        <label class="float-fix">Tgl Faktur Pajak</label>
+                        <input class="float" style="width: 80%; text-align: center;" type="text" name="tgl_faktur_pajak" id="tgl_faktur_pajak" value="{tgl_faktur_pajak}" readonly="readonly">
+                        <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl_faktur_pajak', 'dd-mm-y');"></span>
+                    </div>
+                </fieldset>
+                <fieldset class="fot">
+                    <div>
+                        <label>Faktur Pajak</label>
+                        <input type="text" name="faktur_pajak" id="faktur_pajak" value="{faktur_pajak}">
+                    </div>
+                </fieldset>
+                <fieldset class="fot">
+                    <div>
+                        <label>Invoice</label>
+                        <input type="text" name="invoice" id="invoice" value="{invoice}" maxlength="255" />
+                    </div>
+                </fieldset>
+                <fieldset class="thd">
+                    <div>
+                        <label>Supplier</label>
+                        {cb_supplier}
+                    </div>
+                </fieldset>
+                <fieldset class="tsx">
+                    <div>
+                        <label>Kelengkapan Dokumen</label>
+                        <span>
+                            <input type="checkbox" name="b_faktur_pajak" id="b_faktur_pajak" value="t" {chk1}> Faktur Pajak 
+                            <input type="checkbox" name="b_po_spk" id="b_po_spk" value="t" {chk2}> PO/SPK
+                            <input type="checkbox" name="b_surat_jalan" id="b_surat_jalan" value="t" {chk3}> Surat Jalan  
+                            <input type="checkbox" name="b_grn" id="b_grn" value="t" {chk4}> Tanda Terima Barang
+                            <input type="checkbox" name="b_nota_retur" id="b_nota_retur" value="t" {chk5}> Nota Retur
+                            <input type="checkbox" name="b_kwitansi" id="b_kwitansi" value="t" {chk6}> Kwitansi
+                            <input type="checkbox" name="b_berita_acara" id="b_berita_acara" value="t" {chk7}> Berita Acara
+                        </span>
+                    </div>
+                </fieldset>
+            </fieldset>
+
+            <fieldset class="fth">
+                <div>
+                    <label>Keterangan</label>
+                    <textarea name="keterangan" id="keterangan" rows="3">{keterangan}</textarea>
+                </div>
+            </fieldset>
+
+        </div>
+
+        <table width="100%" id="list_barang" class="typ1"> 
+            <thead>
+            <tr>
+            <th width="1%">Action</th><th width="15%">Nomor PO</th><th width="15%">GRN</th><th width="6%">Tgl GRN</th><th width="8%">Currency</th><th>Keterangan GRN</th><th width="15%">Nominal</th>
+            </tr>
+            </thead>
+            <tbody id="detail_list"></tbody>
+            <tfoot>
+            <tr align="right">
+            <td colspan="5">&nbsp;</td>
+            <td>Subtotal</td>
+            <td><div id="vsubtotal">{vsubtotal}</div>
+            <input type="hidden" name="subtoFaktur Pajak
+            tal" id="subtotal" value="{subtotal}">
+            <input type="hidden" name="subtotal_ori" id="subtotal_ori" value="{subtotal_ori}">
+            </td>
+            </tr>
+            <tr align="right">
+            <td colspan="5">&nbsp;</td>
+            <td>Diskon</td>
+            <td>
+            <input type="text" name="diskon" id="diskon" value="{diskon}" style="text-align: right;" onblur="hitungTotal();" onkeypress="return cek_angka(event);">
+            </td>
+            </tr>
+            <tr align="right">
+            <td colspan="5">&nbsp;</td>
+            <td><div onclick="popup_retur();" style="text-decoration: underline; cursor: pointer;">Retur</div></td>
+            <td><div id="myretur">{vretur}</div><input type="hidden" name="retur" id="retur" value="{retur}"><input type="hidden" name="arr_retid" id="arr_retid" value=""></td>
+            </tr>
+            <tr align="right">
+            <td colspan="5">&nbsp;</td>
+            <td><div onclick="pilih_dp();" style="text-decoration: underline; cursor: pointer;">Down Payment <span id="out_dp" style="display: inline;"></span></div></td>
+            <td><div id="mydp">{vdp}</div><input type="hidden" name="dp" id="dp" value="{dp}"><input type="hidden" name="id_dp" id="id_dp" value=""></td>
+            </tr>
+            <tr align="right">
+            <td colspan="5">&nbsp;</td>
+            <td><div onclick="pilih_cicilan();" style="text-decoration: underline; cursor: pointer;">Cicilan <span id="out_cicilan" style="display: inline;"></div></td>
+            <td><div id="mycicilan">{vcicilan}</div>
+                <input type="hidden" name="cicilan" id="cicilan" value="{cicilan}"><input type="hidden" name="id_cicilan" id="id_cicilan" value=""></td>
+            </tr>
+            <tr align="right">
+            <td colspan="5">&nbsp;</td>
+            <td>PPN <input type="text" name="ppn_persen" id="ppn_persen" size="1" style="width: 5%" value="{ppn_persen}" onblur="hitungTotal();">%</td>
+            <td><div id="vppn_rp">{vppn_rp}</div><input type="hidden" name="ppn_rp" id="ppn_rp" value="{ppn_rp}"></td>
+            </tr>
+            <tr align="right">
+            <td colspan="5">&nbsp;</td>
+            <td>PPH 23 <input type="text" name="pph_persen" id="pph_persen" size="1" style="width: 5%" value="{pph_persen}" onkeypress="return cek_angka(event);" onblur="hitungTotal();" >%</td>
+            <td>
+            <input type="text" name="pph_rp" id="pph_rp" value="{pph_rp}" onkeypress="return cek_angka(event);" style="text-align: right;" onblur="document.getElementById('pph_persen').value='';hitungTotal();">
+            </td>
+            </tr>
+            <tr align="right">
+            <td colspan="5">&nbsp;</td>
+            <td>{combo_materai}&nbsp;Materai</td>
+            <td>
+            <input type="text" name="materai" id="materai" value="{materai}" onblur="hitungTotal();" onkeypress="return cek_angka(event);" style="text-align: right;">
+            </td>
+            </tr>
+            <tr align="right">
+            <td colspan="5">&nbsp;</td>
+            <td>{combo_other_cost}&nbsp;Biaya Lainnya</td>
+            <td>
+            <input type="text" name="other_cost" id="other_cost" value="{other_cost}" onblur="hitungTotal();" onkeypress="return cek_angka(event);" style="text-align: right;">
+            </td>
+            </tr>
+            <tr align="right">
+            <td colspan="5">&nbsp;</td>
+            <td>Total</td>
+            <td><div id="vtotal">{vtotal}</div><input type="hidden" name="total" id="total" value="{total}"></td>
+            </tr>
+            </tfoot>
+        </table>
+
+        <footer>
+            <div class="left">
+                <input class="btn btn-default" type="button" name="kembali" id="kembali" value="Kembali" onclick="window.location.replace('?mod=finance_ap&cmd=list_ap')">
+                <input class="btn btn-default" type="button" value="Hapus AP" id="hapus" onclick="hapus_ap();" style="display: {hide2}">
+                <input class="btn btn-default" type="button" name="pilih_grn" id="pilih_grn" value="Pilih GRN/PO" onclick="popup_grn();" style="display: {hide1}">
+            </div>
+            <input class="btn btn-primary" type="button" name="simpan" value="Simpan" onclick="save_ap();" style="display: {hide1}">
+        </footer>
+
+    </form>
+
+</div>
+
+
+
+
+
+
+<script type="text/javascript">
+
+<!-- BEGIN DYNAMIC BLOCK: row -->
+add_grn('{id_grn}','{kode_po}','{kode_grn}', '{tgl_grn}', '{keterangan}', '{nominal}','{nominal_ori}','{curr}','{gltid_terima}');
+<!-- END DYNAMIC BLOCK: row -->
+
+  hitungTotal();
+
+  function popup_jurnal(gltid){
+   
+    NewWindow('?mod=accounting_noheader&cmd=detail_jurnal&__submenu=1&gltid='+gltid, 'select_grn', 900, 600, 'yes');
+  }
+
+	function popup_grn(){
+
+		var coid = $('#coid').val();
+		if(coid==''){
+			alert('Supplier belum dipilih !');
+			return false;
+		}
+
+		NewWindow('?mod=finance_ap_noheader&cmd=pilih_grn_single_invoice&coid='+coid, 'select_grn', 900, 600, 'yes');
+	}
+
+  function popup_retur(){
+    var coid = $('#coid').val();
+    if(coid==''){
+      alert('Supplier belum dipilih !');
+      return false;
+    }
+    NewWindow('?mod=finance_ap_noheader&cmd=detail_return_single_invoice&coid='+coid,'pilih_retur',900,600,'yes');
+  }
+
+  function popup_print_po(kode_po){
+
+    window.open('cetak.php?mod=print_po_rev&cmd=print_po&kode_spbgb='+kode_po,'Window1','menubar=no,scrollbars=yes,,toolbar=no');
+  }
+
+  function popup_print_grn(gltid_terima){
+
+    window.open('print.php?mod=print_penerimaan_rev&gltid='+gltid_terima,'Window1','menubar=no,scrollbars=yes,,toolbar=no');
+  }
+
+  function pilih_dp(){
+    var coid = $('#coid').val();
+    if(coid==''){
+      alert('Supplier belum dipilih !');
+      return false;
+    }
+    NewWindow('?mod=finance_ap_noheader&cmd=pilih_dp_single_invoice&coid='+coid,'pilih_dp',900,600,'yes');
+  }
+
+  function pilih_cicilan(){
+    var coid = $('#coid').val();
+
+    var mypo = list_po();
+
+    if(mypo==''){
+      alert('Penerimaan belum dipilih !');
+      return false;
+    }
+
+    if(coid==''){
+      alert('Supplier belum dipilih !');
+      return false;
+    }
+    NewWindow('?mod=finance_ap_noheader&cmd=pilih_cicilan_single_invoice&coid='+coid+'&po='+mypo,'pilih_cicilan',900,600,'yes');
+  }
+
+  function removeRow(id) {
+    var tblBody    = document.getElementById("detail_list");
+        tblBody.deleteRow(id);
+
+        hitung_subtotal();
+  }
+
+  function add_grn(id_grn,kode_po,kode_grn, tgl_grn, keterangan, nominal, nominal_ori, curr, gltid_terima)
+  {
+      var tblBody = document.getElementById("detail_list");
+      var lastRow = tblBody.rows.length;
+      var row     = tblBody.insertRow(lastRow);       
+      
+      var view_nominal = entryFormatMoneyFloat_val(nominal);
+      var newCell = row.insertCell(0);
+      newCell.align='center';
+      newCell.innerHTML = "<a href=\"#bottom\"><img src=\"images/mark1.gif\" onclick=\"removeRow(" + lastRow + ")\" border=\"0\" alt=\"Remove this item\" title=\"{Hapus Item}\" {HIDE6} /></a>";
+            
+      var newCell = row.insertCell(1);
+      newCell.innerHTML = "<i class=\"fas fa-file-alt fa-lg\" onclick='popup_print_po(\""+kode_po+"\");'></i> "+kode_po+"<input type='hidden' name='kode_po[]' id='kode_po[]' value='"+kode_po+"' />";
+      newCell.innerHTML+= "<input type='hidden' name='id_grn[]' id='id_grn[]' value='"+id_grn+"' />";
+      newCell.innerHTML+= "<input type='hidden' name='kode_grn[]' id='kode_grn[]' value='"+kode_grn+"' />";
+      newCell.innerHTML+= "<input type='hidden' name='nominal[]' id='nominal[]' value='"+nominal+"' />";
+      newCell.innerHTML+= "<input type='hidden' name='nominal_ori[]' id='nominal_ori[]' value='"+nominal_ori+"' />";
+      newCell.innerHTML+= "<input type='hidden' name='tgl_grn[]' id='tgl_grn[]' value='"+tgl_grn+"' />";
+      
+      var newCell = row.insertCell(2);
+      newCell.innerHTML = "<i class=\"fas fa-file-alt fa-lg\" onclick='popup_print_grn(\""+gltid_terima+"\");'></i> "+kode_grn+"";
+      
+      var newCell = row.insertCell(3);
+      newCell.innerHTML = tgl_grn;
+
+      var newCell = row.insertCell(4);
+      newCell.innerHTML = curr;
+       
+      var newCell = row.insertCell(5);
+      newCell.innerHTML = keterangan;
+      
+      var newCell = row.insertCell(6);
+      newCell.innerHTML = view_nominal;
+      newCell.align='right';
+
+      hitung_subtotal();
+  }
+
+  function list_po()
+  {
+    var kode_po = document.getElementsByName('kode_po[]');
+
+    var mypo = [];
+
+    for(var i=0; i<kode_po.length; i++) {
+      mypo[i] =  kode_po[i].value;
+    }
+  
+
+    return mypo.toString();
+  }
+
+  function hitung_subtotal(){
+    
+      var nominal     = document.getElementsByName('nominal[]');
+      var nominal_ori     = document.getElementsByName('nominal_ori[]');
+      var subtotal = subtotal_ori = 0;
+
+      for(var i=0; i<nominal.length; i++) {
+          subtotal = subtotal + parseFloat(nominal[i].value);
+          subtotal_ori = subtotal_ori + parseFloat(nominal_ori[i].value);
+      }
+
+      document.getElementById('vsubtotal').innerHTML = entryFormatMoneyFloat_val(subtotal);
+      document.getElementById('subtotal').value = subtotal;      document.getElementById('subtotal_ori').value = subtotal_ori;
+
+      hitungTotal();
+  }
+
+  function hitungTotal(){
+    var subtotal = parseFloat(document.getElementById('subtotal').value ? document.getElementById('subtotal').value : 0); 
+    var diskon = parseFloat(document.getElementById('diskon').value ? document.getElementById('diskon').value : 0);
+    var retur = parseFloat(document.getElementById('retur').value ? document.getElementById('retur').value : 0);
+    var dp = parseFloat(document.getElementById('dp').value ? document.getElementById('dp').value : 0);
+    var cicilan = parseFloat(document.getElementById('cicilan').value ? document.getElementById('cicilan').value : 0);
+    var ppn_rp = parseFloat(document.getElementById('ppn_rp').value ? document.getElementById('ppn_rp').value : 0);
+    var pph_rp = parseFloat(document.getElementById('pph_rp').value ? document.getElementById('pph_rp').value : 0);
+    var ppn_persen = parseFloat(document.getElementById('ppn_persen').value ? document.getElementById('ppn_persen').value : 0);
+    var materai = parseFloat(document.getElementById('materai').value ? document.getElementById('materai').value : 0);
+    var other_cost = parseFloat(document.getElementById('other_cost').value ? document.getElementById('other_cost').value : 0);
+    var pph_persen = parseFloat(document.getElementById('pph_persen').value ? document.getElementById('pph_persen').value : 0);
+    var total = 0;
+
+    if('{gltid}'=='-100')
+    {
+      ppn_rp = subtotal - diskon - retur - dp - cicilan;
+
+      ppn_rp = ppn_rp * (ppn_persen/100);
+    }
+    
+    document.getElementById('vppn_rp').innerHTML = entryFormatMoneyFloat_val(ppn_rp);
+
+    document.getElementById('ppn_rp').value = ppn_rp;
+
+    document.getElementById('mydp').innerHTML = entryFormatMoneyFloat_val(dp);
+
+    document.getElementById('mycicilan').innerHTML = entryFormatMoneyFloat_val(cicilan);
+
+    document.getElementById('myretur').innerHTML = entryFormatMoneyFloat_val(retur);    
+
+    if(pph_persen > 0)
+    {
+      pph_rp = subtotal - diskon - retur - dp - cicilan;
+
+      pph_rp = pph_rp * (pph_persen/100);
+    }
+
+    document.getElementById('pph_rp').value = pph_rp;
+
+    total = subtotal - diskon - retur - dp - cicilan + ppn_rp - pph_rp + materai + other_cost;
+   
+
+
+    document.getElementById('vtotal').innerHTML = entryFormatMoneyFloat_val(total);
+    document.getElementById('total').value = total; 
+  }
+
+  function ganti_supp(){
+    document.getElementById("detail_list").innerHTML ='';
+    var coid = document.getElementById('coid').value;
+    if(coid!=''){
+      $.post('?mod=finance_ap_noheader&cmd=get_duedate_dp&coid='+coid,function(data){
+        
+        var res = JSON.parse(data);
+
+        $('#tgl_duedate').val(res.duedate);
+
+        $('#out_dp').html('('+res.dp+')');
+
+        $('#out_cicilan').html('('+res.cicilan+')');
+
+      });
+    }else{
+      $('#tgl_duedate').val('');
+      $('#out_dp').html('(0)');
+      $('#out_cicilan').html('(0)');
+    }
+  }
+
+  function save_ap(){
+
+    var tblBody = document.getElementById("detail_list");
+
+    if($('#coid').val()==''){
+      alert('Supplier belum dipilih !');
+      return false;
+    }
+
+    if(tblBody.rows.length<1) {
+        alert('List AP kosong !');
+        return false;
+    }
+
+    if($('#invoice').val()==''){
+      alert('Invoice belum diisi !');
+      $('#invoice').focus();
+      return false;
+    }
+
+    if($('#tgl_duedate').val()==''){
+      alert('Tanggal jatuh tempo belum diisi !');
+      return false;
+    }
+
+    if($('#faktur_pajak').val()!='' && $('#tgl_faktur_pajak').val()==''){
+      alert('Tanggal faktur pajak belum diisi !');
+      return false;
+    }
+
+    if(confirm('Pastikan data-data telah diinput dengan benar. Lanjutkan proses simpan ?')){
+      $('#frm1').submit();
+    }
+
+  }
+
+  function hapus_ap(gltid){
+    if(confirm('Data AP akan dihapus ?')){
+      $('#frm1').attr('action','?mod=finance_ap&cmd=delete_ap_single_invoice');
+      $('#frm1').submit();
+    }
+  }
+
+  function cek_angka(e){
+    var ank=e.charCode? e.charCode : e.keyCode;
+    
+    if ((ank!=8) && (ank!=46) && (!(ank>=37)||!(ank<=40))){        
+        if (ank<48||ank>57){
+            return false;
+        }
+    }
+  }
+</script>
+<!--input_ap_new -->

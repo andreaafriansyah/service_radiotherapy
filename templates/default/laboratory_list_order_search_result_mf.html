@@ -1,0 +1,87 @@
+<!-- start laboratory_list_order_search_result.html -->
+<script type="text/JavaScript">
+<!--
+function MM_swapImgRestore() { //v3.0
+  var i,x,a=document.MM_sr; for(i=0;a&&i<a.length&&(x=a[i])&&x.oSrc;i++) x.src=x.oSrc;
+}
+
+function MM_preloadImages() { //v3.0
+  var d=document; if(d.images){ if(!d.MM_p) d.MM_p=new Array();
+    var i,j=d.MM_p.length,a=MM_preloadImages.arguments; for(i=0; i<a.length; i++)
+    if (a[i].indexOf("#")!=0){ d.MM_p[j]=new Image; d.MM_p[j++].src=a[i];}}
+}
+
+function MM_findObj(n, d) { //v4.01
+  var p,i,x;  if(!d) d=document; if((p=n.indexOf("?"))>0&&parent.frames.length) {
+    d=parent.frames[n.substring(p+1)].document; n=n.substring(0,p);}
+  if(!(x=d[n])&&d.all) x=d.all[n]; for (i=0;!x&&i<d.forms.length;i++) x=d.forms[i][n];
+  for(i=0;!x&&d.layers&&i<d.layers.length;i++) x=MM_findObj(n,d.layers[i].document);
+  if(!x && d.getElementById) x=d.getElementById(n); return x;
+}
+
+function MM_swapImage() { //v3.0
+  var i,j=0,x,a=MM_swapImage.arguments; document.MM_sr=new Array; for(i=0;i<(a.length-2);i+=3)
+   if ((x=MM_findObj(a[i]))!=null){document.MM_sr[j++]=x; if(!x.oSrc) x.oSrc=x.src; x.src=a[i+2];}
+}
+
+function update_locid(obj,locid)
+{	
+	if(obj.checked)
+	{
+		document.getElementById('vlocid').value = document.getElementById('vlocid').value+','+locid;
+		document.getElementById('vlocid').value = document.getElementById('vlocid').value+',0';
+	}
+	else
+	{
+		document.getElementById('vlocid').value = document.getElementById('vlocid').value.replace(','+locid+',0','');
+	}
+}
+//-->
+</script>
+<div class="tableLegend">
+<img src="images/print.gif" alt="Print Hasil Lab" width="16" height="16" border="0" align="absmiddle"> Print &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+<img src="images/icon/note.gif" alt="Tambah\lihat Hasil Lab" width="16" height="16" border="0" align="absmiddle"> Edit Lab &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+<img src="images/icon/data_medis.gif" alt="Detail Lab" width="15" height="15" border="0" align="absmiddle"> Detail Lab &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+<img src="images/icon/cancel_admission.gif" alt="Hapus Order Lab" width="15" height="15" border="0" align="absmiddle"> {HAPUS LAB}
+</div>
+<div class="listing">
+<table width="100%">
+  <thead>
+    <tr><th align="center">{NO}</th>
+	    <th align="center" style="display:{DISPPIL}">{PILIH}</th>
+	    <th width="12%" align="center"><a href="{ACT_BYDATE}">{TGL_ORDER}</a></th>
+    <th width="13%" align="center">{NO_REGISTRASI}</th>
+    <th width="19%" align="center">{NO_RM}</th>
+	<th width="21%" align="center"><a href="{ACT_BYNAMA}">{NAMA_PASIEN}</a></th>
+	<th width="12%" align="center">{STATUS}</th>
+    <th width="10%" align="center">ORDER</th>
+    <th width="100" align="center">FUNCTION</th>
+</thead>
+  {KOSONG} 
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr class="{VCLASS}"> 
+    <td align="center">{VNO}</td>
+	  <td align="center" style="display:{DISPPIL}"><input name="pilih" id="pilih" type="checkbox" value="{LOCID}" onchange="update_locid(this,{LOCID});" /></td>
+	  <td align="center">{VTGL_ORDER}</td>
+    <td align="center">{VNO_REGISTRASI}</td>
+    <td align="center">{VNO_RM}</td>
+	<td align="center">{VNAMA_PASIEN}</td>
+    <td align="center">{VSTATUS}</td>
+    <td align="center" class="bfunc">{VORDER}</td>
+    <td align="right">
+        <a href="print.php?mod=laboratory_list_order_search_detail&locid={VNO_REGISTRASI}&{SID}" onClick="popFullScreen(this.href,'lab_list_order_detail','600','700','yes');return false;">{IMG_DETAIL}</a>
+        <a href="?mod=laboratory_list_order_edit_1&locid={VNO_REGISTRASI}&action=edit&{SID}"><img src="images/icon/note.gif" alt="Tambah\lihat Hasil Lab" width="16" height="16" border="0" align="absmiddle"></a>
+        <a href="#" onClick="NewWindow('?mod=laboratory_nonheader&cmd=print_lab_kwitansi&locid={VNO_REGISTRASI}&{SID}','print',800,450,'yes');return false;">
+        <img src="images/icon/data_medis.gif" alt="Detail Lab" width="15" height="15" border="0" align="absmiddle"></a>  
+        <a href="#" onClick="NewWindow('?mod=laboratory_list_order_search_popup&cmd=konfirmasi_aksi&menu=del&locid={VNO_REGISTRASI}&{SID}','print',400,200,'yes');return false;"><img src="images/icon/cancel_admission.gif" alt="Hapus Order Lab" width="15" height="15" border="0" align="absmiddle"></a> 
+           </td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+    <tfoot>
+	<td colspan="9" align="right">{PREVNEXT} </td>
+    </tfoot>
+</table>
+<input type="button" id="btn" name="btn" value="{SUBMIT}" onClick="NewWindow('index.php?mod=laboratory_compare_result&result=yes&vlocid='+document.getElementById('vlocid').value+'&temp_now=1&all=1&page=lab&regpid={REGPID}&pid={PID}&cmd=compare_result&{SID}','popup_compare_result_lab',1000,600,'yes');" style="display:{DISPPIL}"> &nbsp;&nbsp;&nbsp;&nbsp;
+<span class="cito">&nbsp;&nbsp;&nbsp;&nbsp;</span> : CITO <input name="vlocid" id="vlocid" type="hidden" value="0" />
+</div>
+<!-- end laboratory_list_order_search_result.html -->

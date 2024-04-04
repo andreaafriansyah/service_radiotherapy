@@ -1,0 +1,24 @@
+<!-- start crm.report_by_type.html -->
+<!-- saved from url=(0013)about:internet -->
+<!-- amcolumn script-->
+<script type="text/javascript" src="style/swfobject.js"></script>
+	<div id="flashcontent1">
+		<strong>You need to upgrade your Flash Player</strong>
+	</div>
+
+	<script type="text/javascript">
+		// <![CDATA[		
+		var so = new SWFObject("style/amcolumn.swf", "amcolumn1", "260", "200", "8", "#FFFFFF");
+		so.addVariable("path", "");
+		so.addVariable("settings_file", escape("layout/settings_data_report_by_type.xml"));
+		//so.addVariable("data_file", escape("crm.data_report_by_type.html"));
+		so.addVariable("data_file", escape("graph/amc/amcolumn_data1.xml"));
+		//so.addVariable("data_file", escape("<chart><series><!-- BEGIN DYNAMIC BLOCK: row --><value xid="{NO}">{TYPE} {QTY}</value><!-- END DYNAMIC BLOCK: row --></series><graphs><graph gid="0" color="#9FCD95" gradient_fill_colors="#FFFFFF, #9FCD95"><!-- BEGIN DYNAMIC BLOCK: comment --><value xid="{NO}" description="{DESCRIPTION}" url="{URL}">{QTY}</value><!-- END DYNAMIC BLOCK: comment --></graph></graphs></chart>");
+		so.addVariable("preloader_color", "#999999");
+		so.write("flashcontent1");
+		// ]]>
+	</script>
+<!-- end of amcolumn script -->
+</body>
+</html>
+<!-- end crm.report_by_type.html -->

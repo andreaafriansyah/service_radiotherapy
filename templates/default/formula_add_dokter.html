@@ -1,0 +1,477 @@
+<!-- start formula_add_dokter.html -->
+<style type="text/css">
+  tooltips#tips span {width: 70px;}
+</style>
+
+
+<script language="javascript">    
+function cek_angka(e){
+  var ank=e.charCode? e.charCode : e.keyCode;
+  
+  if ((ank!=8) && (ank!=46) && (!(ank>=37)||!(ank<=40))){        
+    if (ank<48||ank>57){
+      return false;
+    }
+  }
+}
+
+function chkform_addform(frm)
+{
+  if ((!checkBlank(frm.title)) || (!checkBlank(frm.isi))) return false;
+  return true;
+}
+
+function signaAuto(x){
+  ////$("input[id='signa_free[0]']").click(function(){alert("wkawaw")});
+  $("input[id='signa["+x+"]']").autocomplete("?mod=patient_outpatient_resep_noheader&cmd=searchSigna", {
+    minChars: 2,
+    width: 350,
+    mustMatch: false
+  });
+
+  $("input[id='signa["+x+"]']").result(function(event, data, formatted) {
+    if (data) {
+      var datanya = data[0];    
+      $("input[id='signa["+x+"]']").val(datanya);
+    }
+  });
+}
+
+function chooseObat(thisRow,obj) {
+  var row_index = obj.parentElement.parentElement.rowIndex;
+  thisRow = parseInt(row_index) - 1;
+  
+  //console.log(thisRow+','+row_index); 
+  NewWindow('?mod=formula_nh_new&cmd=select_obat_racikan&thisRow='+thisRow+'&{SID}', 'DaftarObat', 800, 600, 'yes');
+}
+
+function add_detail_racikan(parentRow,kode_brg,nama_brg,kode_satuan,dosis,sat_dosis,list_satuan,signa='',signa_add='',jumlah='')
+{
+  var tblList = document.getElementById("tblObat");
+  var tblBody = tblList.tBodies[0];
+  var lastRow = tblBody.rows.length;
+  var thisRow = document.getElementsByClassName('row_parent['+parentRow+']').length;
+  thisRow    += parentRow+1;
+  var row  = tblBody.insertRow(thisRow);
+  
+  var newCell0      = row.insertCell(0);
+  newCell0.align  = "";
+  newCell0.innerHTML = "";
+  
+  var newCell1 = row.insertCell(1);
+  newCell1.innerHTML = kode_brg;
+  newCell1.innerHTML +="<input type='hidden' name='kode_brg[]' id='kode_brg[]' value='"+kode_brg+"' />";
+  newCell1.innerHTML +="<input type='hidden' name='nama_brg[]' id='nama_brg[]' value='"+nama_brg+"' />";
+  newCell1.innerHTML +="<input type='hidden' name='is_racikan[]' id='is_racikan[]' value='t'>";
+  newCell1.innerHTML +="<input type='hidden' name='head_racikan[]' id='head_racikan[]' value='f'>";
+  
+  var newCell2 = row.insertCell(2);
+  newCell2.innerHTML = "<tooltips id='tips'>"+nama_brg+"<span><u>Info Dosis :</u><pre>"+dosis+" "+sat_dosis+"</pre></span></tooltips>";
+  newCell2.innerHTML += "<input type='hidden' name='row_parent[]' id='row_parent[]' class='row_parent["+parentRow+"]' value='"+parentRow+"' />";
+  
+  var newCell3 = row.insertCell(3);
+  newCell3.innerHTML = "<input type='text' id='jumlah[]' name='jumlah[]' onkeypress=\"return cek_angka(event);\"' size='5' style='text-align:right; width:90%;' value='"+jumlah+"' {DISABLE} />";
+  newCell3.style = 'display:;';
+
+  //B:bikin combo box satuan
+  list_satuan2 = list_satuan.split(":::");
+  cb_list_satuan = "<select name='kode_satuan[]' id='kode_satuan[]'>";
+  for (var ii=0;ii<list_satuan2.length;ii++) {
+    if(list_satuan2[ii] == kode_satuan) {
+      cb_list_satuan += "<option value='"+list_satuan2[ii]+"' selected='selected'>"+list_satuan2[ii]+"</option>";
+    } else {
+      cb_list_satuan += "<option value='"+list_satuan2[ii]+"'>"+list_satuan2[ii]+"</option>";
+    }
+  }
+  cb_list_satuan += "</select>";
+  //E:bikin combo box satuan
+  
+  var newCell4 = row.insertCell(4);
+  newCell4.innerHTML  = cb_list_satuan;
+  //newCell4.innerHTML += kode_satuan+"<input type='hidden' name='kode_satuan[]' id='kode_satuan[]' value='"+kode_satuan+"' />";
+  newCell4.innerHTML += "<input type='hidden' name='list_satuan[]' id='list_satuan[]' value='"+list_satuan+"' />";
+  newCell4.innerHTML += "<input type='hidden' name='dosis[]' id='dosis[]' value='"+dosis+"' />";
+  newCell4.innerHTML += "<input type='hidden' name='sat_dosis[]' id='sat_dosis[]' value='"+sat_dosis+"' />";
+  newCell4.style = 'display:;';
+    
+  var newCell5 = row.insertCell(5);
+  newCell5.innerHTML = '&nbsp;&nbsp; <input type="hidden" name="signa[]" id="signa['+thisRow+']" size="35" value="'+signa+'" />';
+  newCell5.style = 'display:;';  
+
+  var newCell6 = row.insertCell(6);
+  newCell6.innerHTML = '&nbsp;&nbsp; <input type="hidden" name="signa_add[]" id="signa_add[]" size="35" value="'+signa_add+'" />';
+  newCell6.style = 'display:none;';
+
+  var newCell7 = row.insertCell(7);
+  newCell7.innerHTML = '&nbsp;&nbsp; <input type="hidden" name="iter[]" id="iter[]" size="5" value="" />';
+  newCell7.style = 'display:none;'; 
+
+  var newCell8 = row.insertCell(8);
+  newCell8.align ="center";
+  newCell8.innerHTML = "<img src='images/mark1.gif'  style='cursor:pointer;border:none;display:{HIDE2}' onclick='removeItem(" + thisRow + ",this);' title='Remove item' />";
+  
+  updateIndex();
+  signaAuto(thisRow);
+}
+
+function addItem_racikan(kode_brg,nama_brg,kode_satuan,jumlah,dosis,signa,signa_add,iter) {
+  var tblList     = document.getElementById("tblObat");
+  var tblBody     = tblList.tBodies[0];
+  var parentRow     = tblBody.rows.length;
+  var row         = tblBody.insertRow(parentRow);
+  
+  var no = 0;
+  if(parentRow > 0) {
+    for(i=0;i<parentRow;i++){
+      if(tblBody.rows[i].cells[0].innerHTML!='') {
+        no = parseInt(tblBody.rows[i].cells[0].innerHTML);
+      }
+    }
+  }'+lastRow+'
+  <!-- row.style = flaging; -->   
+  var newCell0      = row.insertCell(0);
+  newCell0.align  = "center";
+  newCell0.innerHTML = no+1;
+  
+  var newCell1 = row.insertCell(1);
+  newCell1.innerHTML = kode_brg;
+  newCell1.innerHTML +="<input type='hidden' name='kode_brg[]' id='kode_brg[]' value='"+kode_brg+"' />";
+  newCell1.innerHTML +="<input type='hidden' name='nama_brg[]' id='nama_brg[]' value='"+nama_brg+"' />";
+  newCell1.innerHTML +="<input type='hidden' name='is_racikan[]' id='is_racikan[]' value='t'>";
+  newCell1.innerHTML +="<input type='hidden' name='head_racikan[]' id='head_racikan[]' value='t'>";
+  
+  var newCell2 = row.insertCell(2);
+  newCell2.innerHTML = "<a href='#' onClick='chooseObat("+parentRow+",this);'>"+nama_brg+"</a>";
+  newCell2.innerHTML+="<input type='hidden' name='row_parent[]' id='row_parent[]' value='" + parentRow + "' />";
+  
+  var newCell3 = row.insertCell(3);
+  newCell3.innerHTML = "<input type='text' id='jumlah[]' name='jumlah[]' onkeypress=\"return cek_angka(event);\"' size='5' style='text-align:right; width:90%;' value='"+jumlah+"' {DISABLE} />";
+  newCell3.style = 'display:;';
+
+  var newCell4 = row.insertCell(4);
+  newCell4.innerHTML += kode_satuan+"<input type='hidden' name='kode_satuan[]' id='kode_satuan[]' value='"+kode_satuan+"' />";
+  newCell4.innerHTML += "<input type='hidden' name='list_satuan[]' id='list_satuan[]' value='"+kode_satuan+"' />";
+  newCell4.innerHTML +="<input type='hidden' name='dosis[]' id='dosis[]' value='' />";
+  newCell4.innerHTML += "<input type='hidden' name='sat_dosis[]' id='sat_dosis[]' value='' />";
+  newCell4.style = 'display:;';
+  
+  var newCell5 = row.insertCell(5);
+  newCell5.innerHTML = '<input type="text" name="signa[]" id="signa['+parentRow+']" size="35" value="'+signa+'" />';
+  newCell5.style = 'display:;';
+  
+  var newCell6 = row.insertCell(6);
+  newCell6.innerHTML = '<input type="text" name="signa_add[]" id="signa_add[]" size="35" value="'+signa_add+'" />';
+  newCell6.style = 'display:none;';
+    
+  var newCell7 = row.insertCell(7);
+  newCell7.align ="center";
+  newCell7.innerHTML = '<input type="text" name="iter[]" id="iter[]" size="5" value="'+iter+'" style="text-align:right;width:60%;"/> {{kali}}';
+  newCell7.style = 'display:none;';
+ 
+  var newCell8 = row.insertCell(8);
+  newCell8.align ="center";
+  newCell8.innerHTML = "<img src='images/mark1.gif'  style='cursor:pointer;border:none;display:{HIDE2}' onclick='removeItem(" + parentRow + ",this);' title='Remove item' />";
+  
+  signaAuto(parentRow);
+}
+
+function addItem(kode_brg,nama_brg,kode_satuan,jumlah,dosis,sat_dosis,signa,signa_add,iter) {
+  var tblList     = document.getElementById("tblObat");
+  var tblBody     = tblList.tBodies[0];
+  var lastRow     = tblBody.rows.length;
+  var row         = tblBody.insertRow(lastRow);
+  
+  var no = 0;
+  if(lastRow > 0) {
+    for(i=0;i<lastRow;i++){
+      if(tblBody.rows[i].cells[0].innerHTML!='') {
+        no = parseInt(tblBody.rows[i].cells[0].innerHTML);
+      }
+    }
+  }
+  
+  /*
+  if(is_fornas == 't'){
+    var flaging = 'background-color:#FF7AD7';
+  } else 
+  {
+    var flaging = '';
+  }
+  */
+  
+  //row.style = flaging;
+  var newCell0      = row.insertCell(0);
+  newCell0.align  = "center";
+  newCell0.innerHTML = no+1;
+  //newCell0.style = flaging;
+    
+  var newCell1 = row.insertCell(1);
+  newCell1.innerHTML = kode_brg;
+  newCell1.innerHTML+="<input type='hidden' name='kode_brg[]' id='kode_brg[]' value='"+kode_brg+"' />";
+  newCell1.innerHTML+="<input type='hidden' name='nama_brg[]' id='nama_brg[]' value='"+nama_brg+"' />";
+  newCell1.innerHTML+="<input type='hidden' name='is_racikan[]' id='is_racikan[]' value='f'>";
+  newCell1.innerHTML+="<input type='hidden' name='head_racikan[]' id='head_racikan[]' value='f'>";
+    
+  var newCell2 = row.insertCell(2);
+  <!-- newCell2.innerHTML= "<tooltips id='tips'>"+nama_brg+"<span><u>Info Dosis :</u><pre>"+dosis+" "+sat_dosis+"</pre></span></tooltips>"; -->
+  newCell2.innerHTML= nama_brg;
+  newCell2.innerHTML+="<input type='hidden' name='row_parent[]' id='row_parent[]' value='null' />";
+    
+  var newCell3 = row.insertCell(3);
+  newCell3.innerHTML = "<input type='text' id='jumlah[]' name='jumlah[]' onkeypress=\"return cek_angka(event);\" size='5' style='text-align:right; width:90%;' value='"+jumlah+"' {DISABLE} />";
+  newCell3.style = 'display:;';
+
+  var newCell4 = row.insertCell(4);
+  newCell4.innerHTML += kode_satuan+"<input type='hidden' name='kode_satuan[]' id='kode_satuan[]' value='"+kode_satuan+"' />";
+  newCell4.innerHTML += "<input type='hidden' name='list_satuan[]' id='list_satuan[]' value='"+kode_satuan+"' />";
+  newCell4.innerHTML += "<input type='hidden' name='dosis[]' id='dosis[]' value='' />";
+  newCell4.innerHTML += "<input type='hidden' name='sat_dosis[]' id='sat_dosis[]' value='' />";
+  newCell4.style = 'display:;';
+    
+  var newCell5 = row.insertCell(5);
+  newCell5.innerHTML = '<input type="text" name="signa[]" id="signa['+lastRow+']" size="35" value="'+signa+'" />';
+  newCell5.style = 'display:;';
+    
+  var newCell6 = row.insertCell(6);
+  newCell6.innerHTML = '<input type="text" name="signa_add[]" id="signa_add[]" size="35" value="'+signa_add+'" />';
+  newCell6.style = 'display:none;';
+    
+  var newCell7 = row.insertCell(7);
+  newCell7.align ="center";
+  newCell7.innerHTML = '<input type="text" name="iter[]" id="iter[]" size="5" value="'+iter+'" style="text-align:right; width:60%;"/> {{kali}}';
+  newCell7.style = 'display:none;';
+   
+  var newCell8 = row.insertCell(8);
+  newCell8.align ="center";
+  newCell8.innerHTML = "<img src='images/mark1.gif'  style='cursor:pointer;border:none;display:{HIDE2}' onclick='removeItem(" + lastRow + ",this);' title='Remove item' />";
+
+  document.getElementById('cari_obat').value = '';
+  signaAuto(lastRow);
+}
+
+function updateIndex() {
+    var tblList      = document.getElementById("tblObat");
+    var tblBody      = tblList.tBodies[0];
+    var nama_brg     = document.getElementsByName('nama_brg[]');
+    var signa        = document.getElementsByName('signa[]');
+    var signa        = document.getElementsByName('signa[]');
+    var dosis        = document.getElementsByName('dosis[]');
+    var sat_dosis    = document.getElementsByName('sat_dosis[]');
+    var is_racikan   = document.getElementsByName('is_racikan[]');
+    var head_racikan = document.getElementsByName('head_racikan[]');
+    var inner_html   = "";
+    var par_row = '';
+    var no = 1;
+    
+    for (var i = 0; i < tblBody.rows.length; i++) {
+      
+      innerHTML5 = '&nbsp;&nbsp; <input name="signa[]" id="signa['+i+']" size="35" value="'+signa[i].value+'" />';
+      tblBody.rows[i].cells[5].innerHTML = innerHTML5;
+      
+      if(is_racikan[i].value=='t') { //RACIKAN    
+        if(head_racikan[i] != null && head_racikan[i].value=='t') { //parent racikan
+          par_row = i;
+          
+          tblBody.rows[i].cells[0].innerHTML = no++;
+          
+          var innerHTML2 = "<a href='#' onClick='chooseObat("+i+",this);'>"+nama_brg[i].value+"</a>";
+          innerHTML2 +="<input type='hidden' name='row_parent[]' id='row_parent[]' value='" + i + "' />";
+          tblBody.rows[i].cells[2].innerHTML = innerHTML2;
+        } else {//detail racikan    
+          var innerHTML2 = "<tooltips id='tips'>"+nama_brg[i].value+"<span><u>Info Dosis :</u><pre>"+dosis[i].value+" "+sat_dosis[i].value+"</pre></span></tooltips>";
+          innerHTML2 += "<input type='hidden' name='row_parent[]' id='row_parent[]' class='row_parent["+par_row+"]' value='"+par_row+"' />";
+          tblBody.rows[i].cells[2].innerHTML = innerHTML2;
+          
+          innerHTML5 = '&nbsp;&nbsp; <input type="hidden" name="signa[]" id="signa['+i+']" size="35" value="'+signa[i].value+'" />';
+          tblBody.rows[i].cells[5].innerHTML = innerHTML5;
+        }
+      } else { //NON RACIKAN
+        tblBody.rows[i].cells[0].innerHTML = no++;
+      }
+      
+      tblBody.rows[i].cells[8].innerHTML = "<img src='images/mark1.gif'  style='cursor:pointer;border:none;display:{HIDE2}' onclick='removeItem(" + i + ",this);' title='Remove item' />";
+      
+      signaAuto(i);
+    }
+}
+
+function removeItem(id,objek) {
+  //var nilai_diberi = $(objek).parent().parent().find('.diberinya').val(); 
+  var tblList = document.getElementById("tblObat");
+  var tblBody = tblList.tBodies[0];
+  var childRows = document.getElementsByClassName('row_parent['+id+']').length;
+  
+  tblBody.deleteRow(id);
+  
+  //B:hapus detail racikan, klo header'a dihapus
+  //console.log(childRows); return false;
+  if(parseInt(childRows) > 0 ) {
+    for(var i=1;i<=childRows;i++) {
+      //console.log(id+i);
+      tblBody.deleteRow(id);
+    }
+  }
+  //return false;
+  //E:hapus detail racikan, klo header'a dihapus  
+  
+  updateIndex();
+}
+
+function prorsesSimpan() {
+  var tblList      = document.getElementById("tblObat");
+  var tblBody      = tblList.tBodies[0];
+  var nama_brg     = document.getElementsByName('nama_brg[]');
+  var kode_brg     = document.getElementsByName('kode_brg[]');
+  var is_racikan   = document.getElementsByName('is_racikan[]');
+  var jumlah       = document.getElementsByName('jumlah[]');
+  var signa        = document.getElementsByName('signa[]');
+  
+  jumlah_umum = 0;
+  
+  if (!checkBlank(frm.title))return false;
+  
+  if(tblBody.rows.length <=0) {
+    alert('Belum ada obat yg dipilih!');
+    return false;
+  }
+  
+  // for(var i=0;i< tblBody.rows.length;i++) {
+  //   if((jumlah[i].value=='') || (jumlah[i].value==0)) {
+  //     alert('Jumlah '+nama_brg[i].value+' belum diisi !');
+  //     jumlah[i].focus();
+  //     return false;
+  //   }
+
+  //   if(((is_racikan[i].value=='t' && kode_brg[i].value=='OBT00000') || is_racikan[i].value=='f') && signa[i].value=='') {
+  //     alert('Signa '+nama_brg[i].value+' belum diisi !');
+  //     signa[i].focus();
+  //     return false;
+  //   } 
+  // }
+  
+  if(confirm('Pastikan SIGNA telah sesuai dengan dosis & data-data telah diinput dengan benar. Lanjutkan proses ?'))
+    document.getElementById('frm').submit();
+  else
+    return false;
+}
+
+function set_bpjs(obj){
+	if($(obj).is(':checked')){
+		window.location.replace('?mod=formula_add&tpid={VTPID}&doc_id={VDOC_ID}&ifirm_id='+obj.value+'&MYSID');
+	}else{
+		window.location.replace('?mod=formula_add&tpid={VTPID}&doc_id={VDOC_ID}&ifirm_id=&MYSID');
+	}
+}
+</script>
+
+<div class='general-container'>
+<form name="frm" id="frm" method="post" action="?mod=formula_resep&cmd=formula_resep_op_act&{SID}" class='forms'>
+  <header> {TAMBAH_TEMPLATE_RESEP}</header>
+  <input type="hidden" name="tpid" id="tpid" value="{VTPID}">
+  <table width="100%">    
+    <tr style="display:">
+      <td width="15%" class="label">{Dokter}</td>
+      <td width="30%" >{VDOKTER}</td>
+			<td width="10%"><input type="checkbox" name="is_bpjs" value="{ifirm_bpjs}" {ronlybpjs} {chkbpjs} onClick="set_bpjs(this);"> obat BPJS
+      <td width="15%" class="label"><b>Cari Nama Obat</b></td>
+      <td width="35%"><input type="text" id="cari_obat" name="cari_obat" style="width:100%" /></td>
+    </tr>
+    <tr> 
+      <td class="label">{{Nama Resep}}</td>
+      <td colspan="2"><input name="title" type="text" id="title" value="{VTITLE}" size="55" ></td>
+      <td class="label"><b>Racikan</b></td>
+      <td>
+        {CMBTIPERACIKAN} &nbsp;
+        <input type="text" id="obat_racikan" name="obat_racikan" style="width:65%" />
+      </td>
+    </tr>
+    <tr> 
+      <td class="label">{Deskripsi}</td>  
+      <td colspan="4"><textarea name="description" cols="55" id="description" >{VDESC}</textarea></td>
+    </tr>
+  </table>
+  <!--<input name="doc_id" type="hidden" value="{doc_id}" />-->
+  <div class="listing" style="margin: 2px; margin-top: 0; {HIDE}">
+    <table width="100%" id="tblObat" class='typ1 strp'>
+      <thead>
+        <tr>
+          <th width="5%">{No}</th>
+          <th width="10%">{Kode_Item}</th>
+          <th width="30%" >{Nama_Item}</th>
+          <th width="10%" style="display:;">{Qty}</th>
+          <th width="20%" style="display:;">{Satuan}</th>
+          <th width="20%" style="display:;">{Signa}</th>
+          <th style="display:none;">{{Signa Tambahan}}</th>
+          <th style="display:none;">{{Iteratur}}</th>
+          <th width="1%" >&nbsp;</th>
+        </tr>
+      </thead>
+      <tbody>
+      </tbody>
+    </table>
+  </div>
+  <footer>
+  <input type="button" name="Submit" value="{Simpan}" onClick="prorsesSimpan();" class='btn btn-primary'>
+  <input type="button" name="Submit2" value="{Batal}" onClick="window.location.replace('?mod=doctor_add_schedule_2&{SID}');" class='btn btn-default'>
+  </footer>
+</form>
+</div>
+
+<script type="text/javascript">
+
+<!-- BEGIN DYNAMIC BLOCK: row -->
+{VADD_ITEM}
+<!-- END DYNAMIC BLOCK: row -->
+
+$(document).ready(function() {
+  $("#cari_obat").autocomplete("?mod=formula_resep&cmd=search_obat&ifirm_id={ifirm_id}", {
+    minChars: 2,
+    width: 350,
+    mustMatch: true
+  });
+  
+  $('#tipe_racikan').change(function(){
+    $("#obat_racikan").focus();
+  });
+  
+  $("#obat_racikan").keypress(function(e){
+    if(+e.keyCode==13) {
+      if($('#tipe_racikan').val()=='null') {
+        $('#tipe_racikan').focus();
+        alert('tipe racikan belum dipilih!');
+      } else {
+        var kode_brg = 'OBT00000';
+        var nama_brg = $('#tipe_racikan').val();
+        nama_brg += " "+this.value;
+        
+        //addItem_racikan(kode_brg,nama_brg,kode_satuan,jumlah,dosis,signa,signa_add,iter)
+        addItem_racikan(kode_brg,nama_brg,'BKS','','','','','');
+        $('#obat_racikan').val('');
+        $('#tipe_racikan option[value=null]').attr('selected','selected');
+      }
+    }
+  });
+});
+
+$("#cari_obat").result(function(event, data, formatted) {
+  if (data) {
+    var kode_brg = data[1];
+    var nama_brg = data[0];
+    var kode_satuan = data[2];
+    var dosis = data[3];
+    var sat_dosis = data[4];
+    
+    var kodeBrgList = document.getElementsByName('kode_brg[]');
+    for(var i=0;i<kodeBrgList.length;i++) {
+      if(kode_brg!='OBT00000' && kode_brg==kodeBrgList[i].value) {
+        alert('Obat '+data[0]+' telah berada dilist !');
+        return false;
+      }        
+    }
+    
+    //addItem(kode_brg,nama_brg,kode_satuan,jumlah,dosis,signa,signa_add,iter);
+    addItem(kode_brg,nama_brg,kode_satuan,'',dosis,sat_dosis,'','','');
+  }
+});
+</script>
+<!-- end formula_add_dokter.html -->

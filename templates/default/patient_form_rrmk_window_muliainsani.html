@@ -1,0 +1,291 @@
+<!-- start patient_form_rrmk_window_muliainsani.html -->
+<script language="JavaScript"> 
+function printPage() { 
+	if(document.all) 
+	{ 
+		document.all.divButtons.style.visibility = 'hidden'; 
+		jsPrint(window, true);
+		//window.print(); 
+		document.all.divButtons.style.visibility = 'visible'; 
+	} 
+	else 
+	{ 
+		document.getElementById('divButtons').style.visibility = 'hidden'; 
+		jsPrint(window, true);
+		document.getElementById('divButtons').style.visibility = 'visible'; 
+	} 
+} 
+</script> 
+<link href="images/print.css" rel="stylesheet" type="text/css"> 
+<style type="text/css">
+<!--
+.style222 {font-size: 1px}
+-->
+</style>
+<table width="655" border="1" align="center" cellpadding="0" cellspacing="0" id="border_header">
+  <tr> 
+    <td colspan="5">
+      <img src="images/assets/graphics/app_logo_white.gif" id="img_header">
+    </td>
+  <tr>
+	  <td width="140">NO. KW : </td>
+    <td align="center"><p><strong>LEMBAR MASUK DAN KELUAR (RM.1).</strong></p></td>
+	  <td width="55">No. RM : </td>
+	  <td width="65">{NORM}</td>
+	  <td width="45">(LB-1)</td>
+  </tr>
+</table>
+<table width="655" height="673" border="1" align="center" cellpadding="0" cellspacing="0" bgcolor="#000000">
+  <tr> 
+    <td colspan="3" align="left" valign="middle" bgcolor="#FFFFFF">NAMA PASIEN : <strong>{VNM_LENGKAP}</strong></font></td>
+    <td colspan="4" bgcolor="#FFFFFF">NO : RM : {NORM}</font></td>
+  </tr>
+  <tr> 
+    <td height="48" colspan="3" valign="middle" bgcolor="#FFFFFF"><font size="1">UMUR : &nbsp;{VUMUR}</font></td>
+    <td colspan="2" bgcolor="#FFFFFF"><font size="1">AGAMA : &nbsp;{VAGAMA} </font></td>
+    <td colspan="2" bgcolor="#FFFFFF"><font size="1">JENIS KELAMIN <br>&nbsp;{VSEX} </font></td>
+  </tr>
+  <tr> 
+    <td height="28" colspan="3" valign="top" bgcolor="#FFFFFF"><font size="1">PEKERJAAN : 
+    &nbsp;{PEKERJAAN} </font></td>
+    <td width="101" valign="top" bgcolor="#FFFFFF"><font size="1">PENDIDIKAN :<br>
+      &nbsp;{VPENDIDIKAN}&nbsp;</font></td>
+    <td colspan="3" bgcolor="#FFFFFF"><font size="1">&nbsp;&nbsp;&nbsp;&nbsp;CARA MASUK RS : 
+	<br>&nbsp;&nbsp;&nbsp;&nbsp;
+	1. Darurat &nbsp;&nbsp; 2. Biasa
+	</font></td>
+  </tr>
+  <tr> 
+    <td height="48" colspan="3" valign="top" bgcolor="#FFFFFF"><font size="1">STATUS PERWAKILAN : &nbsp;{VSTATUS} 
+    </font></td>
+    <td align="center" valign="top" bgcolor="#FFFFFF"><font size="1">KASUS POLISI : <br>
+      1. Ya &nbsp;&nbsp;
+      2. Tidak</font></td>
+    <td colspan="3" valign="top" bgcolor="#FFFFFF"><font size="1">PESERTA JAMINAN 
+      : <br>
+      1. Ya, no: {VNO_POLISI} <br>
+      2. Tidak</font></td>
+  </tr>
+  <tr> 
+    <td height="66" colspan="3" valign="top" bgcolor="#FFFFFF"><table width="100%" border="0" cellspacing="0" cellpadding="2">
+        <tr> 
+          <td width="48%"><font size="1">ALAMAT :</font></td>
+          <td width="52%">&nbsp;</td>
+        </tr>
+        <tr> 
+          <td colspan="2"><font size="1">{VALMT_TETAP}</font></td>
+        </tr>
+        <tr> 
+          <td colspan="2">&nbsp;</td>
+        </tr>
+    </table></td>
+    <td colspan="4" rowspan="2" valign="top" bgcolor="#FFFFFF"><font size="1">DIKIRIM 
+      OLEH : </font></td>
+  </tr>
+  <tr> 
+    <td height="42" colspan="3" bgcolor="#FFFFFF"><font size="1">NAMA PENANGGUNGJAWAB:      &nbsp;&nbsp;{VNM_CONTACT}<br>
+      HUBUNGAN : <br>
+	  PEKERJAAN : <br>
+      ALAMAT :    &nbsp;&nbsp;{VALMT_CONTACT},      &nbsp;{VALMT_CONTACT_CITY} </font></td>
+  </tr>
+  <tr> 
+    <td colspan="3" rowspan="5" bgcolor="#FFFFFF"><table width="100%" border="0" cellpadding="2" cellspacing="1" bgcolor="#000000">
+        <tr bgcolor="#FFFFFF"> 
+          <td width="49%"><font size="1">PAVILYUN &nbsp;{VROOM_NR}</font></td>
+          <td width="51%"><font size="1">KELAS &nbsp;{VKELAS}</font></td>
+        </tr>
+      </table>
+      <font size="1">BAGIAN : </font> <table width="98%" border="0" cellspacing="0" cellpadding="2">
+        <tr> 
+          <td width="61%"><font size="1">1. P. Dalam</font></td>
+          <td width="39%"><font size="1">6. THT </font></td>
+          <td width="39%"><font size="1">11. Syaraf </font></td>
+        </tr>
+        <tr> 
+          <td><font size="1">2. Bedah</font></td>
+          <td><font size="1">7. Mata </font></td>
+          <td><font size="1">12</font><font size="1">. </font></td>
+        </tr>
+        <tr> 
+          <td><font size="1">3. Kes. Anak</font></td>
+          <td><font size="1">8. Jantung </font></td>
+          <td><font size="1">13. </font></td>
+        </tr>
+        <tr> 
+          <td><font size="1">4. Asma / Paru </font></td>
+          <td><font size="1">9. Bedah Ortopedi </font></td>
+          <td><font size="1">14. </font></td>
+        </tr>
+        <tr> 
+          <td><font size="1">5. Kebidanan &amp; P. Kandungan </font></td>
+          <td><font size="1">10. Bedah Syaraf </font></td>
+          <td><font size="1">15. </font></td>
+        </tr>
+        <tr> 
+          <td>&nbsp;</td>
+          <td>&nbsp;</td>
+          <td><font size="1">16. </font></td>
+        </tr>
+      </table></td>
+    <td align="center" valign="middle" bgcolor="#FFFFFF"><font size="1">TANGGAL 
+      MASUK</font></td>
+    <td colspan="3" bgcolor="#FFFFFF"><br />
+    <br />
+    <br /></td>
+  </tr>
+  
+  <tr> 
+    <td rowspan="3" align="center" bgcolor="#FFFFFF"><font size="1">TANGGAL KELUAR</font></td>
+    <td width="63" bgcolor="#FFFFFF"><font size="1">TANGGAL</font></td>
+    <td width="63" bgcolor="#FFFFFF"><font size="1">BULAN</font></td>
+    <td width="63" bgcolor="#FFFFFF"><font size="1">TAHUN</font></td>
+  </tr>
+  <tr> 
+    <td bgcolor="#FFFFFF">&nbsp;</td>
+    <td bgcolor="#FFFFFF">&nbsp;</td>
+    <td bgcolor="#FFFFFF">&nbsp;</td>
+  </tr>
+  <tr> 
+    <td colspan="3" bgcolor="#FFFFFF"><font size="1">JAM :</font></td>
+  </tr>
+  <tr> 
+    <td height="17" colspan="4" bgcolor="#FFFFFF"><font size="1">&nbsp;&nbsp;&nbsp;LAMA DIRAWAT 
+      : .................................. HARI </font></td>
+  </tr>
+  <tr> 
+    <td width="135" rowspan="3" align="center" valign="middle" bgcolor="#FFFFFF"> <font size="1"> 
+      DIAGNOSE MASUK    </td>
+    <td colspan="2" rowspan="2" valign="middle" bgcolor="#FFFFFF"><font size="1"> 
+      UTAMA : {VDIAG_UTAMA} </font></td>
+    <td colspan="4" height="18" bgcolor="#FFFFFF"><font size="1">Dokter yang menerima :</font></td>
+  </tr>
+  <tr>
+    <td height="18" colspan="4" bgcolor="#FFFFFF"><font size="1">Dokter yang merawat :</font></td>
+  </tr>
+  
+  <tr>
+    <td colspan="2" valign="middle" bgcolor="#FFFFFF"><font size="1"> 
+      TAMBAHAN :  </font></td> 
+    <td height="18" colspan="4" bgcolor="#FFFFFF"><font size="1">Pindah Dokter  :</font></td>
+  </tr>
+  <tr> 
+    <td colspan="2" rowspan="3" align="center" bgcolor="#FFFFFF"><font size="1">DIAGNOSIS 
+      AKHIR<br>
+      (jgn disingkat Tulis dg Huruf Cetak)</font></td>
+    <td colspan="2" bgcolor="#FFFFFF"><font size="1">UTAMA : </font></td>
+    <td colspan="3" align="center" bgcolor="#FFFFFF"><font size="1">NO. KODE: </font></td>
+  </tr>
+  <tr>
+    <td colspan="2" bgcolor="#FFFFFF"><table width="100%" border="0" cellspacing="1" cellpadding="0">
+        <tr>
+          <td width="65px"><font size="1">TAMBAHAN : </font></td>
+          <td><font size="1">1.</font></td>
+        </tr>
+        <tr>
+          <td>&nbsp;</td>
+          <td><font size="1">2.</font></td>
+        </tr>
+      </table>    </td> 
+    <td height="16" colspan="3" align="center" bgcolor="#FFFFFF"><font size="1"> {VKODE_PENY1}
+      </font></td>
+  </tr>
+  <tr> 
+    <td height="16" colspan="2" bgcolor="#FFFFFF"><font size="1">KOMPLIKASI : </font></td>
+    <td height="16" colspan="3" bgcolor="#FFFFFF">&nbsp;</td>
+  </tr>
+  <tr align="center"> 
+    <td colspan="3" bgcolor="#FFFFFF"><font size="1">NAMA OPERASI / TINDAKAN </font></td>
+    <td bgcolor="#FFFFFF"><font size="1">TANGGAL</font></td>
+    <td colspan="3" bgcolor="#FFFFFF"><font size="1">NO. KODE</font></td>
+  </tr>
+  <tr>
+    <td colspan="2" bgcolor="#FFFFFF"><font size="1">1. </font></td>
+    <td bgcolor="#FFFFFF">&nbsp;</td>
+    <td rowspan="2" bgcolor="#FFFFFF">&nbsp;</td>
+    <td colspan="3" rowspan="2" align="center" bgcolor="#FFFFFF"><font size="1">{VKODE_PENY2} 
+    </font></td>
+  </tr>
+  <tr> 
+    <td colspan="2" bgcolor="#FFFFFF"><font size="1">2. </font></td>
+    <td width="164" bgcolor="#FFFFFF">&nbsp;</td>
+  </tr>
+  <tr> 
+    <td height="20" colspan="7" bgcolor="#FFFFFF"><table width="100%" border="0" cellspacing="0" cellpadding="0">
+        <tr>
+          <td height="16" colspan="6"><font size="1">IMUNISASI : </font></td>
+        </tr>
+        <tr> 
+          <td height="16"><font size="1">1. BCG</font></td>
+          <td><font size="1">2. DPT</font></td>
+          <td><font size="1">3. DT</font></td>
+          <td><font size="1">4. Campak</font></td>
+          <td><font size="1">5. Polio</font></td>
+          <td><font size="1">6. Tetanus formal Toxoid </font></td>
+        </tr>
+    </table></td>
+  </tr>
+  <tr> 
+    <td colspan="3" bgcolor="#FFFFFF"><font size="1">KEADAAN KELUAR : </font> 
+      <table width="100%" border="0" cellspacing="0" cellpadding="2">
+        <tr> 
+          <td><font size="1">1. Sembuh</font></td>
+          <td><font size="1">5. Mati &lt; 4 jam</font></td>
+        </tr>
+        <tr> 
+          <td><font size="1">2. Mulai Sembuh</font></td>
+          <td><font size="1">6. Mati &lt; 24 jam</font></td>
+        </tr>
+        <tr> 
+          <td><font size="1">3. Belum Sembuh</font></td>
+          <td><font size="1">7. Mati &lt; 48 jam</font></td>
+        </tr>
+        <tr> 
+          <td><font size="1">4. Cacat</font></td>
+          <td><font size="1">8. Mati &gt; 48 jam</font></td>
+        </tr>
+      </table></td>
+    <td bgcolor="#FFFFFF"><font size="1">CARA KELUAR : </font> <table width="100%" border="0" cellspacing="0" cellpadding="2">
+        <tr> 
+          <td><font size="1">1. Perintah Dokter</font></td>
+        </tr>
+        <tr> 
+          <td><font size="1">2. Permintaan Sendiri</font></td>
+        </tr>
+        <tr> 
+          <td><font size="1">3. Kabur</font></td>
+        </tr>
+        <tr> 
+          <td><font size="1">4. Pindah RS. lain</font></td>
+        </tr>
+      </table></td>
+    <td colspan="3" bgcolor="#FFFFFF"><font size="1">TRANSFUSI DARAH : </font> 
+      <table width="100%" border="0" cellspacing="0" cellpadding="2">
+        <tr> 
+          <td><font size="1">1. Ya , .............cc</font></td>
+        </tr>
+        <tr> 
+          <td>&nbsp;</td>
+        </tr>
+        <tr> 
+          <td><font size="1">2. Tidak</font></td>
+        </tr>
+        <tr> 
+          <td><span class="style222">.</span></td>
+        </tr>
+      </table></td>
+  </tr>
+  <tr> 
+    <td height="16" colspan="7" bgcolor="#FFFFFF"><font size="1">Dokter Penanggung-jawab : </font></td>
+  </tr>
+</table>
+<table width="655" align="center">
+<tr> 
+    <td height="16" colspan="7" bgcolor="#FFFFFF"><em>UNTUK YANG MENINGGAL DI HALAMAN SEBELAH</em></td>
+  </tr>
+</table>
+<div id="divButtons" name="divButtons"> 
+<input type="button" value = "Print" onClick="window.location.replace('?mod=patient_ops_select_r2mk&regpid={REGPID}&printable=yes&{SID}')" class="buttons">
+        &nbsp;&nbsp;&nbsp; 
+        <input type="button" value = "Tutup" onClick="JavaScript:window.close();"  class="buttons">
+</div>
+<!-- end patient_form_rrmk_window_muliainsani.html -->

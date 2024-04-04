@@ -1,0 +1,39 @@
+<!-- B:list_sarana.html -->
+<script type="text/javascript">
+    function open_perujuk(){
+      popFullScreen('?mod=vclaim_nm&cmd=faskes_bpjs_new');
+    }
+</Script>
+<div class="general-container">
+<form name="frm_src" action="?mod=vclaim_nm&cmd=list_sarana&{SID}" method="POST" class="forms">
+  <header>{TITLE}</header>
+  <table width="100%">
+    <tr >
+    <td class="label">Di Rujuk Ke</td>
+    <td>
+          <input type="text" value="{VDIRUJUK}" name="dirujuk"  id="perujuk_rs" readonly="" />
+          <input type="text" value="{VDIRUJUK_NM}" name="dirujuk_nama"  id="nmProvider" readonly="" style="width: 60%" />
+          <input type="hidden" value="" name="dirujuk2"  id="perujuk_rsname" readonly="" />
+
+          <input type="button" name="prjk" id="prjk" value="Pilih PPK" onclick="open_perujuk();" class="btn btn-default" />
+    </td>
+  </tr>
+  </table>
+  <footer>
+  <input type="submit" name="btn_submit" id="btn_submit" value="Cari" class="btn btn-primary">
+  </footer>
+</form>
+
+  <table width="100%" class="typ1 strp">
+    <thead>
+      <tr>
+        <th>Kode Sarana</th>
+        <th>Nama Sarana</th>
+      </tr>
+    </thead>
+    <tbody>
+      {DATA}
+    </tbody>
+  </table>
+</div>
+<!-- E:list_sarana.html -->

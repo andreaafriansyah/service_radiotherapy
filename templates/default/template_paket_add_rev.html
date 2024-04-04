@@ -1,0 +1,218 @@
+ <!-- start template_paket_add_rev.html -->
+<script type="text/javascript">
+
+function addItem(kode_brg,nama_brg,kode_satuan,jumlah,signa,signa_free,tpdid,list_satuan)
+{
+	var tblList     = document.getElementById("tblObat");
+    var tblBody     = tblList.tBodies[0];
+	var lastRow     = tblBody.rows.length;
+	var row         = tblBody.insertRow(lastRow);
+    //var signa       = "{VCB_SIGNA}";
+   	
+    var newCell     = row.insertCell(0);
+    newCell.align   = "center";
+	newCell.innerHTML = lastRow+1;
+    
+	var newCell    = row.insertCell(1);
+    newCell.innerHTML =kode_brg+"<input type='hidden' name='kode_brg[]' id='kode_brg[]' value='"+kode_brg+"' />";
+    newCell.innerHTML+="<input type='hidden' name='tpdid[]' id='tpdid[]' value='"+tpdid+"' />";
+    
+    var newCell    = row.insertCell(2);
+	newCell.innerHTML = nama_brg+"<input type='hidden' name='nama_brg[]' id='nama_brg[]' value='"+nama_brg+"' />";
+    
+    /*var newCell = row.insertCell(3);
+	newCell.innerHTML = kode_satuan+"<input type='hidden' name='kode_satuan[]' id='kode_satuan[]' value='"+kode_satuan+"' />";*/
+
+    var newCell = row.insertCell(3);
+    var newCell__ = $('<select name="kode_satuan[]" style="width:75px;" id="kode_satuan[]">');
+    newCell__.append('<option value="'+kode_satuan+'" checked> '+kode_satuan+' </option>');
+    newCell__.append(list_satuan);
+    newCell__.val(kode_satuan);
+    $(newCell).append(newCell__);
+    
+	var newCell = row.insertCell(4);
+	newCell.innerHTML = "<input type='text' id='jumlah[]' name='jumlah[]' onkeypress=\"return cek_angka(event);\" size='5' style='text-align:right; width:99%;' value='"+jumlah+"' {DISABLE} />";
+	
+	var newCell = row.insertCell(5);
+	newCell.innerHTML = '<input type="text" name="signa[]" id="signa[]" size="35" value="'+signa+'" />';
+   
+    var newCell = row.insertCell(6);
+    newCell.align ="center";
+	newCell.innerHTML = "<img src='images/mark1.gif'  style='cursor:pointer;border:none;' onclick='removeItem(" + lastRow + ",this);' title='Remove item' />";
+
+    document.getElementById('cari_obat').value = '';
+
+}
+
+function updateIndex() {
+    var tblList      = document.getElementById("tblObat");
+    var tblBody      = tblList.tBodies[0];
+    
+    for (var i = 0; i < tblBody.rows.length; i++) {
+		tblBody.rows[i].cells[0].innerHTML = i+1;
+        tblBody.rows[i].cells[6].innerHTML = "<img src='images/mark1.gif'  style='cursor:pointer;border:none;display:{HIDE2}' onclick='removeItem(" + i + ",this);' title='Remove item' />";
+    }
+}
+/*<img src='images/icons/functions/data-delete.png' style='cursor:pointer;border:none;display:{HIDE3}' onclick='updateStatus(this);' title='Stop / Unstop Item' />*/
+function removeItem(id,objek) {
+	//var nilai_diberi = $(objek).parent().parent().find('.diberinya').val();
+    //var type_data    =  document.getElementById('type_data').value;
+ 
+	var tblList = document.getElementById("tblObat");
+	var tblBody = tblList.tBodies[0];
+	tblBody.deleteRow(id);
+	updateIndex();
+}
+
+function cek_angka(e){
+    var ank=e.charCode? e.charCode : e.keyCode;
+    
+    if ((ank!=8) && (ank!=46) && (!(ank>=37)||!(ank<=40))){        
+        if (ank<48||ank>57){
+            return false;
+        }
+    }
+}
+
+function prorsesPaket(status) {
+    var tblList      = document.getElementById("tblObat");
+    var tblBody      = tblList.tBodies[0];
+    var nama_brg     = document.getElementsByName('nama_brg[]');
+    var jumlah       = document.getElementsByName('jumlah[]');
+    var signa        = document.getElementsByName('signa[]');
+    var signa_free   = document.getElementsByName('signa_free[]');
+    
+
+    if((tblBody.rows.length<1) && (document.getElementById('resep_manual').value=='')){
+        alert('Resep belum diisi !');
+        return false;
+    }
+    
+	jumlah_umum = 0;
+    for(var i=0;i< tblBody.rows.length;i++) {
+        if((jumlah[i].value=='') || (jumlah[i].value==0)) {
+            alert('Jumlah '+nama_brg[i].value+' belum diisi !');
+            jumlah[i].focus();
+            return false;
+        }
+		
+        if(signa[i].value=='') {
+            alert('Signa '+nama_brg[i].value+' belum diisi !');
+            signa[i].focus();
+            return false;
+        }
+       
+		
+    }
+	
+	if(confirm('Pastikan SIGNA telah sesuai dengan dosis & data-data telah diinput dengan benar. Lanjutkan proses ?'))
+	   document.getElementById('frm_main').submit();
+    else
+        return false;
+}
+
+function set_jenis(tipe){
+   if(tipe==2){
+     document.getElementById('tipe_racikan').style.display = '';
+   }
+   else{
+    document.getElementById('tipe_racikan').style.display = 'none';
+   }
+}
+
+</script>
+<div class="general-container">
+
+    <form name="frm_main" id="frm_main" method="post" action="?mod=template_paket&cmd={VCMD}" autocomplete="off" class="forms">
+        <header>{TITLE}</header>
+        <input  type="hidden" name="tpid" id="tpid" value="{TPID}"/>
+        <div class="padding-10 form-bg">
+            <fieldset class="hlf">
+            <fieldset class="hlf">
+                <div>
+                    <label>Type</label>
+                    {VTIPE}
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label>Jenis Racikan</label>
+                    {VCOMBO_RACIKAN}
+                </div>
+            </fieldset>
+                <div>
+                    <label>Nama Template</label>
+                    <input name="nama_paket" type="text" id="nama_paket" value="{VNAMA_PAKET}" size="60" />
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label>Keterangan</label>
+                    <textarea name="description" cols="55" id="description" >{VDESC}</textarea>
+                </div>
+            </fieldset>
+            <fieldset>
+                <div>
+                    <label>Tambah Obat</label>
+                    <input type="text" id="cari_obat" name="cari_obat" size="60" />
+                </div>
+            </fieldset>
+        </div>
+
+        <table id="tblObat" width="100%" class="typ1 strp">
+        <thead>
+          <tr>
+            <th >No</th>
+            <th >Kode Barang</th>
+            <th>Nama</th>
+            <th>Satuan</th>
+            <th>Jumlah</th>
+            <th>Aturan Pakai</th>
+            <th>&nbsp;</th>
+          </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+
+        <footer>
+            <div class="left">
+                <input class="btn btn-default" type="button" name="bCancel" value="Batal"  onclick="window.location.replace('?mod=template_paket&cmd=list&{SID}');" />
+            </div>
+            <input class="btn btn-primary" type="button" name="bSave" value="Simpan" onclick="prorsesPaket();" />
+        </footer>
+    </form>
+
+</div>
+<script type="text/javascript">
+<!-- BEGIN DYNAMIC BLOCK: row --> 
+{additem}
+<!-- END DYNAMIC BLOCK: row -->
+
+$(document).ready(function() {
+    $("#cari_obat").autocomplete("?mod=template_paket&cmd=searchLim", {
+        minChars: 2,
+    	width: 350,
+    	mustMatch: true
+    });
+
+    set_jenis(document.getElementById('tipe').value);
+});
+
+$("#cari_obat").result(function(event, data, formatted) {
+		if (data) {
+		    var kode_brg = data[1];    
+			
+            var kodeBrgList = document.getElementsByName('kode_brg[]');
+            for(var i=0;i<kodeBrgList.length;i++) {
+                if((kode_brg==kodeBrgList[i].value)) {
+                    alert('Obat '+data[0]+' telah berada dilist !');
+                    return false;
+                }        
+            }
+                              
+            addItem(data[1],data[0],data[2],'','***','***','-1',data[3]);   
+		}
+        	
+});
+</script>
+<!-- end template_paket_add.html --> 

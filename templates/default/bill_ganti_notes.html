@@ -1,0 +1,69 @@
+<!-- start bill_ganti_notes.html -->
+
+
+<form name="changes_notes" method=post action="">
+<input type="hidden" name="mod" value="bill_popup">
+<input type="hidden" name="cmd" value="change_bill_notes">
+<input type="hidden" name="chg_regpid" value={VREGPID}>
+<input type="hidden" name="baris_ganti" value={VBARIS}>
+<input type="hidden" name="act_ganti" value="y">
+
+<div style="margin-bottom: 10px;">
+	<table align="center" width="100%" >
+		
+		<tr><td align="center" colspan="3" ><font size="4"> <b>CHANGES BILLING NOTES</font> </b> </td> </tr>
+			
+		<tr>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+    </tr>	
+		
+		<tr>
+		  <td align="left" valign="top">&nbsp;Reg. No</td>
+		  <td width="1%" align="left" valign="top">:          
+		  <td width="75%" align="left" valign="top">{VREG_NO}     
+		  <td width="4%">        	  </tr>
+	
+	 	<tr>
+		  <td align="left" valign="top">&nbsp;Patient</td>
+		  <td width="1%" align="left" valign="top">:          
+		  <td width="75%" align="left" valign="top">{VPATIENT}    
+		  <td width="4%">        	  </tr>
+		  
+		 	<tr>
+		  <td align="left" valign="top">&nbsp;Reg. date</td>
+		  <td width="1%" align="left" valign="top">:          
+		  <td width="75%" align="left" valign="top">{VCHECK_OUT}    
+		  <td width="4%">        	  </tr>  
+		  
+		  <tr>
+		  <td align="left" valign="top">&nbsp;Bill Amount</td>
+		  <td width="1%" align="left" valign="top">:          
+		  <td width="75%" align="left" valign="top">{VBILL_AMOUNT}    
+		  <td width="4%">        	  </tr>  
+		  
+		  <tr>
+		  <td align="left" valign="top">&nbsp;Bill Notes</td>
+		  <td width="1%" align="left" valign="top">:          
+		  <td width="75%" align="left" valign="top"><textarea name="txt_notes" rows="3" cols="55">{VNOTES} </textarea>   
+		  <td width="4%">        	  </tr> 
+		  
+		  
+		  <tr>
+		    <td colspan="4" align="center" valign="top">&nbsp;</td>
+		  </tr>
+		  
+		  <tr>
+		    <td colspan="4" align="center" valign="top"><input type="submit" name="save" class="buttons" value="Change Bill Notes" onclick="window.opener.edit_notes({VBARIS},txt_notes.value)"></td>
+		  </tr>
+		  
+  </table>
+
+<!-- <div style="display:{DISPLAY}; border: 1px dashed #fff; padding: 5px; margin: 5px; text-align: left; background: #FAF5FA;">-->
+
+<!-- <input type="button" name="" OnCLick="window.location.replace('?mod=print_invoice_company_bill&cmd=print_invoice_kwitansi&is_excel=1&gaaid={VGAAID}&inv_num={VINV_NUM}&firm_id={VFIRM_ID}&is_inpatient={IS_INPATIENT}');window.print;" value="Print Kwitansi" class="buttons" style="border-width: 3px; border-style: double;">
+<!-- input type="button" name="" OnCLick="window.print();" value="Print Invoice" class="buttons" style="border-width: 3px; border-style: double;"  !-->
+</div>
+
+</form>
+<!-- end bill_ganti_notes.html -->

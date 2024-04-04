@@ -1,0 +1,112 @@
+<!-- start pharmacy_depot_view_printable -->
+<table width="100%"   >
+	<tr> 
+		<td align="center"  colspan="2"></td>
+  </tr>
+	<tr> 
+    <td align="center"  colspan="2"><b><font size="3">{LIST}</font></b></td>
+	</tr>
+	<tr> 
+		<td align="center"  colspan="2"></td>
+  </tr>
+  <tr>
+	  <td width="30%">&nbsp;{Nomor. SPB} </td>
+		<td align="left">&nbsp;: {VSPBGK} </td>
+	</tr>
+  <tr> 
+    <td width="30%">&nbsp;{TGL} </td>
+    <td align="left">&nbsp;: {VTGL}
+    </td>
+  </tr>
+  <tr> 
+    <td>&nbsp;{RUANG} </td>
+    <td align="left">&nbsp;: {VRUANG}</td>
+  </tr>
+  <tr> 
+    <td>&nbsp;{KET} </td>
+    <td align="left">&nbsp;: {VKET}</td>
+  </tr>
+  <tr> 
+    <td>&nbsp;{PET} </td>
+    <td align="left">&nbsp;: {VPET}</td>
+  </tr>
+  <tr>
+    <td>&nbsp;{PETK} </td>
+    <td align="left">&nbsp;: {VPETK}</td>
+  </tr>
+  <tr> 
+    <td colspan=2>&nbsp;</td>
+  </tr>
+  <tr> 
+    <td colspan=2>
+
+<table width="100%">
+  <tr>
+    <td ><font color="#000000">
+      <font color="#FFFFFF">List Barang Pesanan</font> </td>
+  </tr>
+</table>
+
+<table width="100%"   bgcolor="#000000">
+
+  <tr align="center" > 
+    <td width="9%"><font color="#000000">No.</font></td>
+    <td width="11%"><font color="#000000">{Kode Item}</font></td>
+    <td><font color="#000000">{Nama Item}</font></td>
+    <td width="8%"><font color="#000000">{Jumlah}</font></td>
+    <td width="8%"><font color="#000000">{Satuan}</font></td>
+    <td width="8%"><font color="#000000">&nbsp;</font></td>
+  </tr>
+  
+<!-- BEGIN DYNAMIC BLOCK: row --> 
+  <tr align="center" > 
+    <td align="center">{VNORM}</td>
+    <td align="left">{VKODE}</td>
+    <td align="left">{VITEM}</td>
+    <td align="left">{VJUMLAH}</td>
+    <td align="center">{VSAT}</td>
+    <td align="center">&nbsp;</td>
+  </tr>
+<!-- END DYNAMIC BLOCK: row --> 
+  <tr align="center" > 
+    <td align="center">&nbsp;</td>
+    <td align="left">&nbsp;</td>
+    <td align="left">&nbsp;</td>
+    <td align="left">&nbsp;</td>
+    <td align="center">&nbsp;</td>
+	<td align="center">&nbsp;</td>
+  </tr>
+</table>
+
+    </td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center">
+    <br>
+    </td>
+  </tr>
+  
+  <tr>
+    <td colspan="2" align="center">
+      <br> 
+    </td>
+  </tr>
+  
+</table>
+<br>
+<br>
+<br>
+<br>
+
+<table width="100%">
+<tr>
+ <td align="left"><u>( &nbsp;&nbsp;&nbsp; {Penerima} &nbsp;&nbsp;&nbsp;)</u></td>
+ <td align="right"><u>( &nbsp;&nbsp;&nbsp; {Pengirim} &nbsp;&nbsp;&nbsp;)</u></td>
+</tr>
+</table>
+
+<script language="javascript">
+window.print();
+</script>
+
+<!-- end pharmacy_depot_view_printable -->

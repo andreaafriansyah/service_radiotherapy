@@ -1,0 +1,10 @@
+<?xml version="1.0"?>
+<layout>
+<top>
+        <part type="graphical" name="user" sub="auth" />
+</top>
+<mid>
+        <part type="graphical" name="ranap_pengkajian" sub="save_monitoring_nyeri_v5" />
+</mid>
+<low><part type="graphical" name="blank" sub="blank" /></low>
+</layout>

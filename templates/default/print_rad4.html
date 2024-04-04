@@ -1,0 +1,168 @@
+<!--start print_rad3.html -->
+<html>
+	<head>
+		<title>Radiology Result</title>
+		<link href="images/tprint_3.css" rel="stylesheet" type="text/css">
+		<link href="images/tprint_real.css" rel="stylesheet" type="text/css" media="print">
+	</head>
+
+<script language="JavaScript"> 
+function printPage() 
+{ 
+	jsPrint(window, true);
+	window.location.replace('?mod=radiologi_result&romid={VROMID}&{SID}');	
+} 
+</script>
+<body onLoad="printPage();"> 
+<!-- print page wrapper start -->
+<div id="boundwrap">
+<!-- print header start -->
+	<div id="headerprt" style="height: 80px;">
+	</div>
+<!-- print header end -->
+<!-- print content start -->
+	<div id="contentprt">
+	  <table width="100%"  align="center"  cellspacing="0">
+		<tr align="center">
+			<td><h2>RADIOLOGY RESULT</h2></td>
+		</tr>
+		<tr>
+		  <td>
+				<div class="patientinfo">
+					<table width="100%"   cellspacing="0">
+						<thead align="center">
+							<tr>
+								<th width="18%">{No.Rekam_Medis}</th>
+								<th width="51%">{Nama}</th>
+								<th width="17%">{Tanggal}</th>
+								<th width="12%">{Jam}</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr>
+								<td align="center">{VNORM}</td>
+								<td>&nbsp;{NAMA_PASIEN}</td>
+								<td align="center">&nbsp;{TGL}</td>
+								<td align="center">&nbsp;{JAM}</td>
+							</tr>
+						</tbody>
+					</table>
+					<br>
+					<table width="100%"  cellspacing="0" >
+						<tr>
+							<th width="18%" rowspan="2" align="right">{Alamat} :</th>
+							<td width="38%" rowspan="2">{VALAMAT}</td>
+							<th width="18%" align="right">{No.Order} :</th>
+							<td width="27%">&nbsp;{V_ROMID}</td>
+						</tr>
+						<tr>
+							<th align="right">{Masuk} - {Keluar}:</th>
+							<td>&nbsp;{VTGL_IN} - {VTGL_OUT}</td>
+						</tr>
+						<tr>
+							<th align="right">{Usia}: </th>
+							<td align="left">&nbsp;{UMUR}</td>
+							<th align="right">{Poly / Ward}  :</th>
+							<td>&nbsp;{VPOLY} {VWARD}</td>
+						</tr>
+						<tr>
+							<th align="right">{Penjamin} :</th>
+							<td>&nbsp;{VPENJAMIN}</td>
+							<th align="right">{Dokter_Perujuk} :</th>
+							<td>&nbsp;{DOKTER_PEMINTA}</td>
+						</tr>
+				  </table>
+				</div>
+		  </td>
+		</tr>
+		<tr align="center">
+		  <td>
+		  
+			<div class="raditem">
+				<table width="100%"  cellspacing="0" >
+				<!-- BEGIN DYNAMIC BLOCK: row -->
+					<tr>
+					  <td width="29%">&nbsp;{VNO} &nbsp;&nbsp;{VTEST}</td>
+					  <td width="30%" align="center">&nbsp;</td>
+					  <td width="11%" align="center"></td>
+					  <td width="30%" align="center">&nbsp;</td>
+				  </tr>
+					<tr>
+					  <td colspan="4"><div style="width: 100%; white-space: normal; line-height: 18px; text-align: justify;">{VDIAGNOSE}</div></td>
+				  </tr>
+				  
+					<tr>
+						<td> {VPBREAK}</td>
+						<td align="center">&nbsp;</td>
+						<td align="center"></td>
+						<td align="center">&nbsp;</td>
+					</tr>
+					<!-- END DYNAMIC BLOCK: row --> 
+					<tr>
+						<td>&nbsp;</td>
+						<td align="center">&nbsp;</td>
+						<td align="center"></td>
+						<td align="center">&nbsp;</td>
+					</tr>
+					
+					<tr>
+						<td>&nbsp;</td>
+						<td align="left">&nbsp;</td>
+						<td align="right">&nbsp;</td>
+						<td align="right">&nbsp;</td>
+					</tr>
+					<tr>
+						<td>&nbsp;</td>
+						<td align="left">&nbsp;</td>
+						<td align="right">&nbsp;</td>
+						<td align="center">&nbsp;</td>
+					</tr>
+					<tr>
+						<td>&nbsp;</td>
+						<td align="left">&nbsp;</td>
+						<td align="right">&nbsp;</td>
+						<td align="center">&nbsp;Jakarta,{VNOW}</td>
+					</tr>
+					<tr>
+						<td>&nbsp;</td>
+						<td align="left">&nbsp;</td>
+						<td align="right">&nbsp;</td>
+					  <td align="center">Dokter Ahli Radiologi</td>
+					</tr>
+					<tr>
+						<td>&nbsp;</td>
+						<td align="left">&nbsp;</td>
+						<td align="right">&nbsp;</td>
+						<td align="center">&nbsp; </td>
+					</tr>
+					<tr>
+						<td>&nbsp;</td>
+						<td align="left">&nbsp;</td>
+						<td align="right">&nbsp;</td>
+						<td align="right">&nbsp;</td>
+					</tr>
+					<tr>
+						<td>{printed_3}</td>
+						<td align="left">&nbsp;</td>
+						<td align="right">&nbsp;</td>
+						<td align="center">&nbsp;({DOCTOR_RAD}) </td>
+					</tr>
+				  <tr>
+					<td class="borderdown">&nbsp;</td>
+						<td align="left" class="borderdown">&nbsp;</td>
+						<td align="right" class="borderdown">&nbsp;</td>
+						<td align="right" class="borderdown">&nbsp;</td>
+				  </tr>
+				</table>
+			</div>
+		  </td>
+		</tr>
+	  </table>
+	</div>
+<!-- print content end -->
+</div>
+<!-- print page wrapper end -->
+
+</body>
+</html>
+<!--start print_rad3.html -->

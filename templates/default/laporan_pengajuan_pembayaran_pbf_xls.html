@@ -1,0 +1,44 @@
+<!-- START: laporan_pengajuan_pembayaran_pbf_xls.html -->
+
+<style type="text/css">
+    .th_border {
+        border-right: 1px solid #000;
+        border-bottom: 1px solid #000;
+    }
+</style>
+
+<center><h1>{TITLE}</h1>{SUB_TITLE}</center>
+
+<table width="100%" style="border:1px solid #000;">
+    <tr>
+        <th valign="top" class="th_border">{NO}</th>
+        <th valign="top" class="th_border">{NAMA_PBF}</th>
+        <th valign='top' class='th_border'>No Tukar Faktur</th>
+        <th valign="top" class="th_border">{ATAS_NAMA}</th>
+        <th valign="top" class="th_border">{NO_REKENING}</th>
+        <th valign="top" class="th_border">{BANK}</th>
+        <th valign="top" class="th_border">{JUMLAH}</th>
+        <th valign="top" class="th_border">{TGL_JATUH_TEMP}</th>
+    </tr>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr>
+        <td align='center' valign="top" class="th_border">{VNO}</td>
+        <td valign="top" class="th_border">{VNAMA_PBF}</td>
+        <td align='center' valign="top" class="th_border">{VNO_INVOICE}</td>
+        <td valign="top" class="th_border">{VATAS_NAMA}</td>
+        <td valign="top" class="th_border">{VNO_REKENING}</td>
+        <td valign="top" class="th_border">{VBANK}</td>
+        <td align="right" valign="top" class="th_border">{VJUMLAH}</td>
+        <td valign="top" class="th_border">{VTGL_JATUH_TEMP}</td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+    <tfoot>
+        <tr>
+            <td align="center" valign="top" colspan="6" class="th_border">{TITLETOT_ALL}</td>
+        	<td align="right" valign="top" class="th_border">{VTOTALALL}</td>
+        	<td align="center" valign="top" class="th_border"></td>
+        </tr>
+    </tfoot>
+</table>
+
+<!-- END: laporan_pengajuan_pembayaran_pbf_xls.html -->

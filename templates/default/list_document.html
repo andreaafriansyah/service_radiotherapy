@@ -1,0 +1,46 @@
+<!-- start list_document.html-->
+<FORM METHOD="POST" action="?mod=pustaka_view" name="view_document_form">
+  <table width="100%"  align="center"   >
+    <tr> 
+      <td colspan="2" ><img src="images/icon/tindakan.gif" width="27" height="17" align="absmiddle"> 
+        DOCUMENT LIST</td>
+    </tr>
+    <tr> 
+      <td width="10%">&nbsp;{Type} : &nbsp; </td>
+      <td width="65%">&nbsp;{vtype}</td>
+    </tr>
+       <tr> 
+      <td width="10%" colspan="2">  <input name="view_button" type="submit"  value=" {Tampil} " onClick="document.view_document_form.view_button.disabled=true;document.view_document_form.view_button.bgcolor='#ABB4CC';document.view_document_form.view_button.value='PLEASE WAIT ....';document.view_document_form.submit();"></td>
+	</tr>
+    
+  </table>
+</FORM>
+
+<table width="100%"  align="center"   >
+  <tr>
+    <td width="3%" align="center" >NO</td>
+    <td width="6%" align="center" >{DOCUMENT_NAME}</td>
+    <td width="5%" align="center" >{VERSI}</td>
+    <td width="6%" align="center" >{TYPE}</td>
+    <td width="20%" align="center" >{DESCRIPTION}</td>
+    <td width="5%" align="center" >{UPLOAD DATE}</td>
+    <td width="10%" align="center" >{FUNGSI}</td>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+    <td align="center">{VID}</td>
+    <td align="center"><span >{VDOCNAME}</span></td>
+     <td align="center">{VVERSI}</td>
+    <td align="center">{VTYPE}</td>
+    <td>{VDESC}</td>
+    <td>{VDATE}</td>
+    <td align="center">{UVIEW}</td>
+	 
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+</table>
+{PREVNEXT}<br>
+<br>
+<input type="button" value = "{Tutup}" onClick="JavaScript:window.close();"  >
+ 
+<!-- end list_document.html -->

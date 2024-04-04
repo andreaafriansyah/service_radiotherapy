@@ -1,0 +1,113 @@
+<!-- START: edit_diagnosa_diet.html -->
+<style type="text/css">
+    #datesel select { float: left; width: 25%; }
+</style>
+
+<form name="frm" id="frm" method="POST" action="?mod=konsul_gizi_noheader&cmd=edit_diagnosa_diet&regpid={VREGPID}&act=yes&{SID}" class="forms">
+  <input type="hidden" name="from" id="from" value="{VFROM}" />
+
+	<header>{TITLE}</header>
+
+	<div class="form-bg padding-10">
+        <fieldset class="fth">
+            <div>
+                <label>{RM}</label>
+                <span>{VRM}</span>
+            </div>
+        </fieldset>
+
+		<fieldset class="fth">
+            <div>
+                <label>{NAMA}</label>
+                <span>{VNAMA}</span>
+            </div>
+        </fieldset>
+
+        <fieldset class="fth">
+            <div>
+                <label>{REG}</label>
+                <span>{VREG}</span>
+            </div>
+        </fieldset>
+
+        <fieldset class="fth">
+            <div>
+                <label>{ROOM}</label>
+                <span>{VROOM}</span>
+            </div>
+        </fieldset>
+
+        <fieldset class="fth">
+            <div>
+                <label>{DIAG}</label>
+                {VDIAG}
+            </div>
+        </fieldset>
+
+        <fieldset class="fth">
+            <div>
+                <label>{DIET}</label>
+                {VDIET}
+            </div>
+        </fieldset>
+
+        <fieldset class="fth">
+            <div>
+                <label>{{BENTUK MAKANAN}}</label>
+                 {bentuk_makanan}
+            </div>
+        </fieldset>
+
+        <fieldset class="fth">
+            <div>
+                <label>{STAT}</label>
+                {status}
+            </div>
+        </fieldset>
+
+	<!-- JPR: NEW SNACK -->
+        <fieldset class="thd">
+            <div>
+                <label>Snack Pagi</label>
+                {VMORNINGSNACK}
+            </div>
+        </fieldset>
+        <fieldset class="thd">
+            <div>
+                <label>Snack Siang</label>
+                {VDAYSNACK}
+            </div>
+        </fieldset>
+        <fieldset class="thd">
+            <div>
+                <label>Snack Malam</label>
+                {VNIGHTSNACK}
+            </div>
+        </fieldset>
+
+        <fieldset class="thd">
+            <div>
+                <label>Menu Pagi</label>
+                {VBREAKFAST}
+            </div>
+        </fieldset>
+         <fieldset class="thd">
+            <div>
+                <label>Menu Siang</label>
+                {VLUNCH}
+            </div>
+        </fieldset>
+         <fieldset class="thd">
+            <div>
+                <label>Menu Malam</label>
+                {VDINNER}
+            </div>
+        </fieldset>
+    </div>
+
+	<footer>
+		<input class="btn btn-default" type="button" name="close" id="close" value="TUTUP" onclick="window.opener.location.reload();window.close();" />
+	</footer>
+</form>
+
+<!-- END: edit_diagnosa_diet.html -->

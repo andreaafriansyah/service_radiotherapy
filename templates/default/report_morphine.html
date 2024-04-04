@@ -1,0 +1,76 @@
+<!-- B:report_morphine.html -->
+<script type="text/javascript">
+	function do_preview(mode) {
+		var url = 'printnew.php?mod=farmasi_report_stat_nh&cmd=laporan_morphine&is_print=t';
+		url += '&m='+frm.m.value;
+		url += '&y='+frm.y.value;
+
+		if (mode == 'xls') {
+			url += '&is_excel=t';
+			window.open(url);
+		} else {
+			url += '&{SID}';
+			popFullScreen2(url);
+		}
+	}
+</script>
+
+<div class="general-container">
+
+	<form name="frm" action="?" method="GET" class="forms">
+		<header>{TITLE}</header>
+		<input type="hidden" name="mod" id="mod" value="farmasi_report_stat" >
+		<input type="hidden" name="cmd" id="cmd" value="laporan_morphine" >
+		<div class="padding-10 form-bg">
+			<fieldset>
+				<div>
+					<label>Periode Transaksi</label>
+					{CB_PERIODE}
+				</div>
+			</fieldset>
+		</div>
+		<footer>
+			<input class="btn btn-default" type="submit" name="btn_submit" id="btn_submit" value="Tampil" >
+			<input class="btn btn-primary" type="button" name="btn_preview" id="btn_preview" value="Print Preview" onClick="do_preview();" >
+			<input class="btn btn-primary" type="button" name="btn_preview" id="btn_preview" value="Excel" onClick="do_preview('xls');" >
+		</footer>
+	</form>
+
+	<table width="100%" class="typ1 strp">
+		<thead>
+			<tr>
+				<th width="2%" >NO</th>
+				<th>Nama Produk</th>
+				<th>Satuan</th>
+				<th>Tanggal Diberikan</th>
+				<th>Nama Pasien</th>
+				<th>Alamat Pasien</th>
+				<th>Nama Dokter</th>
+				<th>Alamat Dokter</th>
+				<th width="5%">Jumlah</th>
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+				<tr>
+					<td align="right">{VNO}</td>
+					<td>{VNAMA_BRG}</td>
+					<td>{VSATUAN}</td>
+					<td align="center">{VTANGGAL_TRX}</td>
+					<td>{VNAMA_PASIEN}</td>
+					<td>{VALAMAT_PASIEN}</td>
+					<td>{VNAMA_DOKTER}</td>
+					<td>{VALAMAT_DOKTER}</td>
+					<td align="right">{VBANYAK}</td>
+				</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+		<tfoot>
+			<tr>
+				<td colspan="9">{PREVNEXT}</td>
+			</tr>
+		</tfoot>
+	</table>	
+
+</div>
+<!-- E:report_morphine.html -->

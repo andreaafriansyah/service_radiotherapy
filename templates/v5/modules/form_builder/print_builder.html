@@ -1,0 +1,96 @@
+<!--
+<script src="{RELPATH}/js/plugin/formbuilder/form-render.min.js"></script>
+<script src="{RELPATH}/js/plugin/formbuilder/form-builder.min.js"></script>
+-->
+<script src="{RELPATH}/js/plugin/summernote/summernote.js"></script>
+
+<div class="row">
+  <section id="widget-grid">
+    <div class="col-sm-12" style="margin: 10px 0;">
+          <article class="col-xs-12 col-sm-12 col-lg12">
+            <div class="jarviswidget clear" id="wid-id-ip1"
+              data-widget-colorbutton="false"
+              data-widget-deletebutton="false"
+              data-widget-fullscreenbutton="false"
+              data-widget-editbutton="false"
+              data-widget-togglebutton="true"
+            >
+              <header>
+          <div class="col-xs-12 col-sm-12 col-lg12">
+            <div class="well well-clr no-padding txt-color-red">
+              <img src="{RELPATH}/img/icons/timeline.png" alt="Setup" class="header-image">
+              <b class="font-lg">ASKEP PRINT BUILDER</b>
+            </div>
+          </div>
+              </header>
+
+<table class="table">
+<tr><td><b class="font-sm">NAMA FORM </b><br/>{ASKEP_FORM}</td><td><b class="font-sm">KODE FORM </b><br/>{LISTCODE}</td><td><b class="font-sm">{{TIPE PERAWATAN}}</b><br/>{TIPE}</td></tr>
+<tr><td>
+<!-- <button id="edit" class="btn btn-primary" onclick="PrintBuilder.loadHtml()" type="button">Load HTML</button> -->
+<button id="save" class="btn btn-primary" onclick="PrintBuilder.save()" type="button">Save</button>
+<button id="save" class="btn btn-primary" onclick="PrintBuilder.showVar()" type="button">Show/Hide Variables</button>
+</td><td><b class="font-sm">PROVIDER</b><br/>{PROV}</td><td><b class="font-sm">{{KATEGORI}}</b><br/>{KAT}</td></tr>
+<tr><td colspan="3">
+
+<code>
+NOTES: Bila variable input adalah multiple maka parameter *tidak* mengandung tanda array "[]", misal: {tindakan} <br />
+Javascript bisa juga diterapkan didalam template.
+</code>
+
+
+<div id="myModal" style="display:none">
+
+        <div id="myModalBody">
+
+    <div class='col-xs-12 col-sm-4 col-lg4'><b>LABEL FORM</b></div><div class='col-xs-12 col-sm-8 col-lg8'><b>NAMA VARIABEL</b></div><br/><br/>
+    <div class='col-xs-12 col-sm-4 col-lg4'><b>Nama Pasien</b></div><div class='col-xs-12 col-sm-8 col-lg8'>{NAMA_PASIEN}</div>
+    <div class='col-xs-12 col-sm-4 col-lg4'><b>No. RM</b></div><div class='col-xs-12 col-sm-8 col-lg8'>{NO_RM}</div>
+    <div class='col-xs-12 col-sm-4 col-lg4'><b>No. Registrasi</b></div><div class='col-xs-12 col-sm-8 col-lg8'>{NOREG}</div>
+    <div class='col-xs-12 col-sm-4 col-lg4'><b>Tgl. Lahir / Umur</b></div><div class='col-xs-12 col-sm-8 col-lg8'>{TGL_LAHIR}</div>
+    <div class='col-xs-12 col-sm-4 col-lg4'><b>Umur</b></div><div class='col-xs-12 col-sm-8 col-lg8'>{UMUR}</div>
+    <div class='col-xs-12 col-sm-4 col-lg4'><b>Gender</b></div><div class='col-xs-12 col-sm-8 col-lg8'>{GENDER}</div>
+
+
+        <p>Modal body text goes here.</p>
+      </div>
+</div>
+
+
+</td></tr>
+</table>
+
+
+
+
+<input type="hidden" id="alid" value="{ALID}" />
+
+<code id="_DATA" style="display:none">{JSON_DATA}</code>
+
+<div id="fbviewer"></div>
+
+
+<link href="{RELPATH}/js/plugin/summernote/summernote.css" rel="stylesheet">
+<form method="post">
+  <textarea id="summernote" name="editordata">{PRINT_DATA}</textarea>
+</form>
+
+
+
+</div>
+</article>
+</div>
+</section>
+</div>
+
+
+
+<script>
+//change this!!
+var _PATH = "{RELPATH}";
+</script>
+
+
+<script src="{RELPATH}/modules/form_builder/print_builder.js?rnd={RND}"></script>
+
+

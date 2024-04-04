@@ -1,0 +1,95 @@
+<!--  start keuangan_company_bill_list_rekap_inap -->
+<table width="120%"    widtd="100%">
+  <tr>
+        
+		<td colspan='2' align="center"><font size="2">{COMPANY_NAME}</font><font size="2"><br>
+			<br>
+			REKAPITULASI TAGIHAN RAWAT INAP<br>
+			{PENJAMIN}<br>
+			PERIODE<br>
+			{TGL1} - {TGL2}<br>
+			</font></td>
+  </tr>
+
+  <tr> 
+        <td align="left">{VPRINT_CITY}, {VNOW}</td>
+	<td align="right">Print by {VPRINT}</td>
+  </tr>
+  <tr> 
+    <td colspan='2'>&nbsp;</td>
+	</tr>
+  <tr>
+    <td colspan='2'>
+	<TABLE width="100%"    bgcolor="#000000" widtd="100%" >
+        <TR align="center" valign="middle" bgcolor="#C0C0C0"> 
+          <td width="3%" rowspan="2" class="prints">No</td>
+          <td width="6%" rowspan="2" class="prints">No.RM</td>
+          <td width="8%" rowspan="2" class="prints">Nama Pasien</td>
+          <td width="4%" rowspan="2" class="prints">Hub/Status</td>
+          <td width="7%" rowspan="2" class="prints">Nama Perusahaan</td>
+          <td width="5%" rowspan="2" class="prints">Nama Pegawai/ Penanggung 
+            Jawab</td>
+          <td width="4%" rowspan="2" class="prints">No. Polis/ Pegawai</td>
+          <td width="4%" rowspan="2" class="prints">Group</td>
+          <td width="3%" rowspan="2" class="prints">Bagian</td>
+          <td colspan="3" class="prints">Dirawat</td>
+          <td width="6%" rowspan="2" class="prints">Jml. Hari Rawat</td>
+          <td width="5%" rowspan="2" class="prints">Tarif Kmr Per Hari 
+            (Rp.)</td>
+          <td width="5%" rowspan="2" class="prints">Jumlah Kuitansi (Rp.)</td>
+          <td width="5%" rowspan="2" class="prints">Disc 2,5% (Rp.)</td>
+          <td width="8%" rowspan="2" class="prints">Yang Dibayar Pasien 
+            (Rp.)</td>
+          <td width="7%" rowspan="2" class="prints">Sisa Tagihan (Rp.)</td>
+          <td width="4%" rowspan="2" class="prints">Diagnose </td>
+          <td width="5%" rowspan="2" class="prints">Nomor Kuitansi</td>
+        </TR>
+        <TR bgcolor="#C0C0C0"> 
+          <td width="5%" align="center" class="prints">Kelas</td>
+          <td width="5%" align="center" class="prints">Dari</td>
+          <td width="4%" align="center" class="prints">Sampai</td>
+        </TR>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <TR bgcolor="{VBG}"> 
+          <TD height="19" align="right" class="prints">{VNO}</TD>
+          <TD align="center" class="prints">{VRM}</TD>
+          <TD align="center" class="prints">{VNM}</TD>
+          <TD align="center" class="prints">{VHUB}</TD>
+          <TD align="center" class="prints">{VNAMA_PERU}</TD>
+          <TD align="center" class="prints">{VTJWB}</TD>
+          <TD align="center" class="prints">{VNOPEG}</TD>
+          <TD align="center" class="prints">{VGROUP}</TD>
+          <TD align="center" class="prints">{VBAG}</TD>
+          <TD align="center" class="prints">{VRWT_KLS}</TD>
+          <TD align="center" class="prints">&nbsp;{VRWT_S}</TD>
+          <TD align="center" class="prints">{VRWT_E}</TD>
+          <TD align="center" class="prints">{VHARI_RWT}</TD>
+          <TD align="right" class="prints">{VPRICE_PER_DAY}</TD>
+          <TD align="right" class="prints">{VJML_KUI}</TD>
+          <TD align="right" class="bgborder1">{VDISC}</TD>
+          <TD align="right" class="prints">{VPASIEN_BYR}</TD>
+          <TD align="right" class="prints">{VSISA_TGH}</TD>
+          <TD align="right" class="prints">{VDIAG}</TD>
+          <TD align="right" class="prints">{VNOKUI}</TD>
+        </TR>
+        <!-- END DYNAMIC BLOCK: row -->
+        <TR > 
+          <TD height="19" colspan="14" align="right" class="prints">JUMLAH&nbsp;&nbsp; 
+            </TD>
+          <TD align="right" class="prints">{TOT_JML_KUI}</TD>
+          <TD align="right" class="prints">{TOT_DISC}</TD>
+          <TD align="right" class="prints">{TOT_PASIEN_BYR}</TD>
+          <TD align="right" class="prints">{TOT_SISA_TGH}</TD>
+          <TD align="right" class="prints">&nbsp;</TD>
+          <TD align="right" class="prints">&nbsp;</TD>
+        </TR>
+      </TABLE>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" colspan="2">
+<input name="button" type="button"   onClick="JavaScript:window.close();" value = "Tutup"></td>
+  </tr>
+</table>
+
+<!--  end keuangan_company_bill_list_rekap_inap -->

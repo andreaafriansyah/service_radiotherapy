@@ -1,0 +1,1092 @@
+<style>
+	table tr th { vertical-align: middle; }
+	td.group.tits			{ background: #99BBE8; padding: 10px;font-size:5pt; }
+	td.label				{ vertical-align: middle;background-color:#; }
+	input {border:none; border-bottom:1px solid black;}
+</style>
+<script type="text/javascript">
+
+$(document).ready(function(){
+if(document.getElementById("metode").checked == false){
+		$("#rjatuh1t").attr("disabled","disabled");
+		$("#rjatuh1f").attr("disabled","disabled");
+		$("#rjatuh2t").attr("disabled","disabled");
+		$("#rjatuh2f").attr("disabled","disabled");
+		$("#hrjatuh1").attr("disabled","disabled");
+		$("#hrjatuh2").attr("disabled","disabled");
+		$("#hrjatuh3").attr("disabled","disabled");
+	}
+
+	if(document.getElementById("snyerif").checked == true){
+		$("#skor_nyeri").attr("disabled","disabled");
+	}else{$("#skor_nyeri").attr("disabled","");}
+	if(document.getElementById("dmk1").checked == true){
+		$("#tddmk1 input").each(function(){MWJ_findObj($(this).attr("disabled",""))}); $("textarea#dmk1res1").attr("disabled","")
+	}
+	else if(document.getElementById("dmk1").checked == false){
+		$("#tddmk1 input").each(function(){MWJ_findObj($(this).attr("disabled","disabled"))});$("textarea#dmk1res1").attr("disabled","disabled")
+	;}
+	if(document.getElementById("dmk2a").checked == true || document.getElementById("dmk2b").checked == true){
+		$("#tddmk2 input").each(function(){MWJ_findObj($(this).attr("disabled",""))}); $("textarea#dmk2res1").attr("disabled","")
+	}
+	else if(document.getElementById("dmk2a").checked == false && document.getElementById("dmk2b").checked == false){
+		$("#tddmk2 input").each(function(){MWJ_findObj($(this).attr("disabled","disabled"))});$("textarea#dmk2res1").attr("disabled","disabled")
+	;}
+	if(document.getElementById("dmk3a").checked == true || document.getElementById("dmk3b").checked == true){
+		$("#tddmk3 input").each(function(){MWJ_findObj($(this).attr("disabled",""))}); $("textarea#dmk3res1").attr("disabled","")
+	}
+	else if(document.getElementById("dmk3a").checked == false && document.getElementById("dmk3b").checked == false){
+		$("#tddmk3 input").each(function(){MWJ_findObj($(this).attr("disabled","disabled"))});$("textarea#dmk3res1").attr("disabled","disabled")
+	;}
+	for (var i = 97; i <= 104; i++) {
+		var abj = String.fromCharCode(i);
+	    if(document.getElementById("dmk4"+abj).checked == true){
+			$("#tddmk4 textarea").each(function(){MWJ_findObj($(this).attr("disabled",""))}); $("textarea#dmk4res1").attr("disabled",""); break;
+		}
+		else if(document.getElementById("dmk4"+abj).checked == false){
+			$("#tddmk4 textarea").each(function(){MWJ_findObj($(this).attr("disabled","disabled"))});$("textarea#dmk4res1").attr("disabled","disabled"); 
+		}
+	}
+	if(document.getElementById('is_foto_rontgen').checked == true){$("input#foto_rontgen, span#foto_rontgen").each(function(){MWJ_findObj($(this).css("display",""))});}else{$("input#foto_rontgen, span#foto_rontgen").each(function(){MWJ_findObj($(this).css("display","none"))});}
+	if(document.getElementById('is_ct_scan').checked == true){$("input#hasil_ct_scan,span#hasil_ct_scan").each(function(){MWJ_findObj($(this).css("display",""))});}else{$("input#hasil_ct_scan,span#hasil_ct_scan").each(function(){MWJ_findObj($(this).css("display","none"))});}
+	if(document.getElementById('is_usg').checked == true){$("input#hasil_usg,span#hasil_usg").each(function(){MWJ_findObj($(this).css("display",""))});}else{$("input#hasil_usg,span#hasil_usg").each(function(){MWJ_findObj($(this).css("display","none"))});}
+	if(document.getElementById('is_ekg').checked == true){$("input#hasil_ekg,span#hasil_ekg").each(function(){MWJ_findObj($(this).css("display",""))});}else{$("input#hasil_ekg,span#hasil_ekg").each(function(){MWJ_findObj($(this).css("display","none"))});}
+	if(document.getElementById('is_laborat').checked == true){$("input#hasil_laborat,span#hasil_laborat").each(function(){MWJ_findObj($(this).css("display",""))});}else{$("input#hasil_laborat,span#hasil_laborat").each(function(){MWJ_findObj($(this).css("display","none"))});}
+	if(document.getElementById('is_lainnya_penunjang').checked == true){$("input#hasil_lainnya_penunjang,span#hasil_lainnya_penunjang").each(function(){MWJ_findObj($(this).css("display",""))});}else{$("input#hasil_lainnya_penunjang,span#hasil_lainnya_penunjang").each(function(){MWJ_findObj($(this).css("display","none"))});}
+	if(document.getElementById("info_dapat2").checked == true){$("input#hubungan,span#hubungan").css("display","");}
+	else if(document.getElementById("info_dapat2").checked == false){$("input#hubungan,span#hubungan").css("display","none");}
+	if(document.getElementById("tempat_tinggal3").checked == true){$("input#ket_rumah_lainnya").css("display","");}
+	else if(document.getElementById("tempat_tinggal3").checked == false){$("input#ket_rumah_lainnya").css("display","none");}
+	if(document.getElementById("is_stabil").checked == false){
+		$("span#is_perbaikan,input#is_perbaikan").css("display","none");
+		$("span#is_perburukan,#is_perburukan").css("display","none");
+	}
+	else{
+		$("span#is_perbaikan,input#is_perbaikan").css("display","");
+		$("span#is_perburukan,#is_perburukan").css("display","");
+	}
+	for(var z=1;z<=5;z++){
+		if(document.getElementById("tdk_lanjut_"+z).value != ''){
+			if(document.getElementById("tdk_lanjut_"+z).checked == false){
+				for(var x=1;x<=5;x++){
+					if(typeof($("input#tdk_lanjut_"+z+"_"+x).val()) != 'undefined'){
+						$("input#tdk_lanjut_"+z+"_"+x).attr("disabled","disabled");
+						for(var y=1;y<=10;y++){
+							if(typeof($("input#tdk_lanjut_"+z+"_"+x+"_"+y).val()) != 'undefined'){
+								$("input#tdk_lanjut_"+z+"_"+x+"_"+y).attr("disabled","disabled");
+							}
+						}
+					}
+				}
+			}
+			else{
+				for(var x=1;x<=5;x++){
+					if(typeof($("input#tdk_lanjut_"+z+"_"+x).val()) != 'undefined'){
+						$("input#tdk_lanjut_"+z+"_"+x).attr("disabled","");
+						if(document.getElementById("tdk_lanjut_"+z+"_"+x).checked == false){
+							for(var y=1;y<=10;y++){
+								if(typeof($("input#tdk_lanjut_"+z+"_"+x+"_"+y).val()) != 'undefined'){
+									$("input#tdk_lanjut_"+z+"_"+x+"_"+y).attr("disabled","disabled");
+								}
+							}
+						}
+						else{
+							for(var y=1;y<=10;y++){
+								if(typeof($("input#tdk_lanjut_"+z+"_"+x+"_"+y).val()) != 'undefined'){
+									$("input#tdk_lanjut_"+z+"_"+x+"_"+y).attr("disabled","");
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+	for(var x=1;x<=3;x++){
+		if(document.getElementById("edukasi_pasien_"+x).checked == false){
+			for(var y=1;y<=5;y++){
+				$("span#edukasi_pasien_"+x+"_"+y+",input#edukasi_pasien_"+x+"_"+y).css("display","none");
+			}
+		}
+		else{
+			for(var y=1;y<=5;y++){
+				$("span#edukasi_pasien_"+x+"_"+y+",input#edukasi_pasien_"+x+"_"+y).css("display","");
+			}
+		}
+	}
+
+	if(document.getElementById('o2').checked == true){$("input#ket_o2, span#ket_o2").each(function(){MWJ_findObj($(this).css("display",""))});}else{$("input#ket_o2, span#ket_o2").each(function(){MWJ_findObj($(this).css("display","none"))});
+	}
+	if(document.getElementById('sm').checked == true){$("input#ket_sm, span#ket_sm").each(function(){MWJ_findObj($(this).css("display",""))});}else{$("input#ket_sm, span#ket_sm").each(function(){MWJ_findObj($(this).css("display","none"))});
+	}		
+	if(document.getElementById('nrm').checked == true){$("input#ket_nrm, span#ket_nrm").each(function(){MWJ_findObj($(this).css("display",""))});}else{$("input#ket_nrm, span#ket_nrm").each(function(){MWJ_findObj($(this).css("display","none"))});
+	}	
+	if(document.getElementById('hb').checked == true){$("input#ket_hb, span#ket_hb").each(function(){MWJ_findObj($(this).css("display",""))});}else{$("input#ket_hb, span#ket_hb").each(function(){MWJ_findObj($(this).css("display","none"))});
+	}	
+	if(document.getElementById('jr').checked == true){$("input#ket_jr, span#ket_jr").each(function(){MWJ_findObj($(this).css("display",""))});}else{$("input#ket_jr, span#ket_jr").each(function(){MWJ_findObj($(this).css("display","none"))});
+	}
+});
+$(document).ready(function(){
+	//border:none;background-color:white;font-color:black;
+	$("#frm input,textarea").each(function(){MWJ_findObj($(this).attr("readonly","readonly"))});
+	$("#frm input,textarea").each(function(){MWJ_findObj($(this).css("border","none"))});
+	$("#frm input,textarea").each(function(){MWJ_findObj($(this).css("background-color","white"))});
+	$("#frm input[type='radio'],input[type='checkbox']").each(function(){MWJ_findObj($(this).attr("disabled","disabled"))});
+	$("#check_wong").attr("disabled","");
+	document.getElementById("check_wong").checked = true;
+	if(document.getElementById("check_wong").checked == true){$("#wongbaker").fadeIn("medium");}
+	else{$("#wongbaker").fadeOut("medium");}
+}); 
+
+function printPageFirst() 
+{   
+    document.getElementById('divButtons').style.display='none';
+    window.print();
+    window.close();
+}
+function showhide_wong(){
+	if(document.getElementById("check_wong").checked == true){$("#wongbaker").fadeIn("medium");}
+	else{$("#wongbaker").fadeOut("medium");}
+}
+</script>
+<div class="print_function" id="divButtons" style="display: {SHOW};">
+  <input type="button" value="Print"  onclick="printPageFirst();" />
+  <input type="button" value="Close" onclick="JavaScript:window.close();" />
+</div>
+<div id="previews" class="print" style="font-size:12pt;">
+<form method="post" name="frm" id="frm" action="?mod=igd_pengkajian&cmd=act_dokter_pengkajian&regpid={regpid}&pid={pid}"  enctype="multipart/form-data">
+<input type="hidden" name="check" id="check" value={check}></input>
+<table width="100%">
+	<tbody>
+		<tr>
+	        <td rowspan="4" align="center"><img src="images/logo_print.png" width="80px"></img><br><b>RS. ROEMANI MUHAMMADIYAH</b></td>
+	        <td rowspan="3" align="center" colspan="2" style="vertical-align: middle;font-size:16pt;"><b>ASESMEN AWAL PASIEN GAWAT DARURAT</b></td>
+	        <td class="label" width="13%">Nama</td>
+	        <td colspan="3" > : {NAMAPAS}</td>
+	    </tr>
+	    <tr>
+	        <td class="label">No. RM</td>
+	        <td colspan="3" > : {NORM}</td>
+	    </tr>
+	    <tr>
+	        <td class="label">Tgl. Lahir / Umur</td>
+	        <td colspan="3" > : {TGLLAHIR}</td>
+	    </tr>
+	    <tr>
+	    	<td colspan="5" align="center" style="background-color:yellow;font-size:6pt;">Tempelkan barcot / stiker identitas pasien bila tersedia</td>
+	    </tr>
+	    <tr>
+	    	<td colspan="6" align="center" style="font-size:12pt;"><strong>DIISI OLEH PERAWAT / BIDAN</strong></td>
+	    </tr>
+	    <tr>
+	    	<td class="label" width="15%">Tanggal</td>
+	    	<td colspan="2" width="35%">{VTGLBUAT}</td>
+	    	<td class="label" width="15%">Jam</td>
+	    	<td colspan="2" width="35%">{VJAMBUAT}</td>
+	    </tr>
+	    <tr>
+			<td class="label" width="13.33%">Riwayat Alergi Obat dan Makanan</td>
+			<td>: <input type="radio" name="ralergi" id="ralergif" value="f" onclick="false_act(1)" {VCHKRAF}>Tidak</input>
+			<input type="radio" name="ralergi" id="ralergit" value="t" onclick="true_act(1)" {VCHKRAT}>Ya</input> &nbsp;
+			<input type="text" name="ket_alergi" id="ketralergi" placeholder="ket alergi" style="display:{disketralrgi};" value="{ket_alergi}"></input>
+			</td>
+		</tr>
+		<tr>
+			<td class="label" width="13.33%">Screning Nyeri</td>
+			<td>: <input type="radio" name="snyeri" id="snyerif" value="f" onclick="false_act(2)" {VCHKSNF}>Tidak</input>
+			<input type="radio" name="snyeri" id="snyerit" value="t" onclick="true_act(2)" {VCHKSNT}>Ya</input> &nbsp;<br>
+			</td>
+		</tr>
+		<tr>
+			<td class="label" width="13.33%">Skor Nyeri</td>
+			<td width="30%"><strong>{skor_nyeri}</strong> </td>
+		</tr>
+		<tr>
+			<td colspan="6" class="group tits">Pengkajian Resiko Jatuh</td>
+		</tr>
+		<tr>
+			<td class="label" width="13.33%">Metode </td>
+			<td> :<input type="checkbox" name="metode" id="metode" value="t" onclick="true_act(3)" {VCHKMT}>Get Up & Go</input>
+			</td>
+		</tr>
+		<tr>
+			<td class="label" width="13.33%">Skor </td>
+			<td> :
+				<input type="radio" name="hrjatuh" id="hrjatuh1" value="1" {VCHKHRJ1T}>Tidak beresiko</input>&nbsp;
+				<input type="radio" name="hrjatuh" id="hrjatuh2" value="2" {VCHKHRJ2T}>Resiko rendah</input>&nbsp;
+				<input type="radio" name="hrjatuh" id="hrjatuh3" value="3" {VCHKHRJ3T}>Resiko tinggi</input>
+			</td>
+		</tr>
+		<!-- <tr>
+			<td colspan="6">
+				<table width="70%" style="font-size:6pt;" class="bdr1 pad">
+					<tr><th width="5%">No</th><th>Pengkajian</th><th>Ya</th><th>Tidak</th></tr>
+					<tr>
+						<td align="center">1</td>
+						<td width="40%">
+							Cara berjalan pasien ( salah satu atau lebih )<br>
+							a.	Tidak seimbang / sempoyongan / limbung<br>
+							b.	Jalan dengan menggunakan alat bantu ( kruk, tripot, kursi roda, orang lain)<br>
+						</td>
+						<td valign="middle" align="center">
+							<input type="radio" name="rjatuh1" id="rjatuh1t" value="t" onclick="true_act(4)" {VCHKRJ1T}>Ya</input>
+						</td>
+						<td valign="middle" align="center">
+							<input type="radio" name="rjatuh1" id="rjatuh1f" value="f" onclick="false_act(4)" {VCHKRJ1F}>Tidak</input>
+						</td>
+					</tr>
+					<tr>
+						<td align="center">2</td>
+						<td>
+							Menopang saat akan duduk : tampak memegang pinggiran kursi atau meja / benda lain sebagai penopang saat akan duduk
+						</td>
+						<td valign="middle" align="center">
+							<input type="radio" name="rjatuh2" id="rjatuh2t" value="t" onclick="true_act(5)" {VCHKRJ2T}>Ya</input>
+						</td>
+						<td valign="middle" align="center">
+							<input type="radio" name="rjatuh2" id="rjatuh2f" value="f" onclick="false_act(5)" {VCHKRJ2F}>Tidak</input>
+						</td>
+					</tr>
+				</table>
+			</td>
+		</tr>
+		<tr>
+			<td colspan="6">
+				<table width="70%"  style="font-size:6pt;">
+					<tr>
+						<th>Hasil</td><th>Tindakan</td>
+					</tr>
+					<tr>
+						<td>
+							<input type="radio" name="hrjatuh" id="hrjatuh1" value="1" {VCHKHRJ1T}>Tidak beresiko  : &nbsp; Tidak ditemukan no 1 dan 2 </input>
+						</td>
+						<td>Tidak ada tindakan</td>
+					</tr>
+					<tr>
+						<td>
+							<input type="radio" name="hrjatuh" id="hrjatuh2" value="2" {VCHKHRJ2T}>Resiko rendah  : &nbsp; Ditemukan salah satu dari no 1 atau  2 </input>
+						</td>
+						<td>Edukasi</td>
+					</tr>
+					<tr>
+						<td>
+							<input type="radio" name="hrjatuh" id="hrjatuh3" value="3" {VCHKHRJ3T}>Resiko tinggi : &nbsp; Ditemukan 1 dan 2</input>
+						</td>
+						<td>Pasang pita / gelang kuning & diberi Edukasi</td>
+					</tr>
+				</table>
+			</td>
+		</tr> -->
+		<tr>
+			<td colspan="6" class="group tits">Vital signs</td>
+		</tr>
+		<tr>
+			<td class="label" width="13.33%">BB </td>
+			<td width="20%">: <input type="text" name="bb" id="bb" value="{bb}" style="width:70px;"></input> Kg</td>
+			<td class="label" width="13.33%">TB </td>
+			<td width="20%">: <input type="text" name="tb" id="tb" value="{tb}" style="width:70px;"></input> Cm</td>
+			<td class="label" width="13.33%">TD </td>
+			<td width="20%">: <input type="text" name="td" id="td" value="{td}" style="width:70px;"></input> mmHg</td>
+		</tr>
+		<tr>
+			<td class="label" width="13.33%">Nadi </td>
+			<td width="20%">: <input type="text" name="nadi" id="nadi" value="{nadi}" style="width:70px;"></input> x/menit</td>
+			<td class="label" width="13.33%">RR </td>
+			<td width="20%">: <input type="text" name="rr" id="rr" value="{rr}" style="width:70px;"></input> x/menit</td>
+			<td class="label" width="13.33%">Suhu </td>
+			<td width="20%">: <input type="text" name="suhu" id="suhu" value="{suhu}" style="width:70px;"></input> &deg;C</td>
+		</tr>
+		<tr>
+			<td class="group tits" colspan="6">GCS</td>
+		</tr>
+		<tr>
+			<td class="label" width="13.33%">E</td>
+			<td width="20%"><input type="text" style="width: 100%;" name="gcs_e" id="gcs_e" value="{gcs_e}"></input></td>
+			<td class="label" width="13.33%">M</td>
+			<td width="20%"><input type="text" style="width: 100%;" name="gcs_m" id="gcs_m" value="{gcs_m}"></input></td>
+			<td class="label" width="13.33%">V</td>
+			<td width="20%"><input type="text" style="width: 100%;" name="gcs_v" id="gcs_v" value="{gcs_v}"></input></td>
+		</tr>
+		<tr>
+			<td class="label" width="13.33%">GDS</td>
+			<td width="20%"><input type="text" style="width: 100%;" name="gds" id="gds" value="{gds}"></input></td>
+			<td class="label" width="13.33%">SpO2</td>
+			<td width="20%"><input type="text" style="width: 90%;" name="spo2" id="spo2" value="{spo2}"></input> %</td>
+		</tr>
+		<tr>
+			<td colspan="6" align="center" style="font-size:12pt;"><strong>DIISI OLEH DOKTER</strong></td>
+		</tr>
+		<tr>
+			<td class="label" width="15%">Informasi didapat dari </td>
+			<td colspan="4">
+				<input type="radio" name="info_dapat" id="info_dapat1" value='1' onclick="showhide_act(2,1);" {VCHKPASIEN}>Pasien</input>
+				<input type="radio" name="info_dapat" id="info_dapat2" value='2' onclick="showhide_act(1,1);" {VCHKALLOANAMNESA}>Alloanamnesa</input>&nbsp;&nbsp;
+				Nama :
+				<input type="text" placeholder="Nama" name="nama_hubungan" id="hubungan" value="{nama_hubungan}">
+				&nbsp;
+				Hubungan dengan pasien :
+				<input type="text" placeholder="Jika Alloanamnesa di pilih" name="hubungan" id="hubungan" value="{hubungan}">
+			</td>
+		</tr>
+		<tr>
+			<td colspan="6" class="group tits">Pengkajian Primer ( A B C D )</td>
+		</tr>
+		<tr>
+			<td class="label">A</td>
+			<td colspan="5">{ket_pengkajian_primer_a}</td>
+		</tr>
+		<tr>
+			<td class="label">B</td>
+			<td colspan="5">{ket_pengkajian_primer_b}</td>
+		</tr>
+		<tr>
+			<td class="label">C</td>
+			<td colspan="5">{ket_pengkajian_primer_c}</td>
+		</tr>
+		<tr>
+			<td class="label">D</td>
+			<td colspan="5">{ket_pengkajian_primer_d}</td>
+		</tr>
+		<tr>
+			<td colspan="6" class="group tits">Pengkajian Skunder</td>
+		</tr>
+		<tr>
+			<td class="label">Keluhan Utama</td>
+			<td colspan="5">{ket_keluhan_utama}</td>
+		</tr>
+		<tr>
+			<td class="label">Riwayat Penyakit Saat Ini</td>
+			<td colspan="5">{ket_riwayat_penyakit_si}</td>			
+		</tr>
+		<tr>
+			<td class="label">Riwayat Penyakit Dahulu</td>
+			<td colspan="5">{ket_riwayat_penyakit_d}</td>
+		</tr>
+		<tr>
+			<td class="label">Obat Yang Dikonsumsi Saat Ini</td>
+			<td colspan="5">{ket_obat_konsumsi_si}</td>			
+		</tr>
+		<tr>
+			<td colspan="6" class="group tits">Psikologi</td>
+		</tr>
+		<tr>
+			<td colspan="3">
+				<input type="radio" name="psikologi" value="tenang" {VCHKTENANG}> Tenang</input>&nbsp;&nbsp;
+				<input type="radio" name="psikologi" value="cemas" {VCHKCEMAS}> Cemas</input>&nbsp;&nbsp;
+				<input type="radio" name="psikologi" value="takut" {VCHKTAKUT}> Takut</input>&nbsp;&nbsp;
+				<input type="radio" name="psikologi" value="marah" {VCHKMARAH}> Marah</input>&nbsp;&nbsp;
+				<input type="radio" name="psikologi" value="sedih" {VCHKSEDIH}> Sedih</input>&nbsp;&nbsp;
+				<input type="radio" name="psikologi" value="kbd" {VCHKKBD}> Kecenderungan Bunuh Diri</input>
+			</td>
+		</tr>
+		<tr>
+			<td colspan="6" class="group tits">Sosial Ekonomi Status</td>
+		</tr>
+		<tr>
+			<td width="20%" class="label">Pernikahan</td>
+			<td colspan="3"> : 
+				<input type="radio" name="pernikahan" value="menikah" {VCHKMENIKAH}>Menikah</input>
+				<input type="radio" name="pernikahan" value="bmenikah" {VCHKBMENIKAH}>Belum Menikah</input>
+				<input type="radio" name="pernikahan" value="cerai" {VCHKCERAI}>Cerai</input>
+			</td>
+		</tr>
+		<tr>
+			<td width="20%" class="label">Hubungan pasien dengan anggota keluarga</td>
+			<td colspan="3"> : 
+				<input type="radio" name="hubungan_pasien" value="baik" {VCHKBAIK}>Baik</input>
+				<input type="radio" name="hubungan_pasien" value="tbaik" {VCHKTBAIK}>Tidak Baik</input>
+			</td>
+		</tr>
+		<tr>
+			<td width="20%" class="label">Tempat Tinggal</td>
+			<td colspan="3"> : 
+				<input type="radio" name="tempat_tinggal" id="tempat_tinggal1" value="sendiri" onclick="showhide_act(2,2);" {VCHKSENDIRI}>Rumah Sendiri</input>
+				<input type="radio" name="tempat_tinggal" id="tempat_tinggal2" value="keluarga" onclick="showhide_act(2,2);" {VCHKKELUARGA}>Rumah Keluarga</input>
+				<input type="radio" name="tempat_tinggal" id="tempat_tinggal3" value="lainnya" onclick="showhide_act(1,2);" {VCHKLAINNYA}>Lain - lainnya</input>
+				<input type="text" name="ket_rumah_lainnya" id="ket_rumah_lainnya" value="{ket_rumah_lainnya}" placeholder="Jika lainnya"></input>
+			</td>
+		</tr>
+		<tr>
+			<td width="20%" class="label">Pekerjaan</td>
+			<td colspan="3"> : 
+				<input type="text" name="ket_pekerjaan" id="ket_pekerjaan" value="{ket_pekerjaan}" placeholder="Pekerjaan"></input>
+			</td>
+		</tr>
+		<tr>
+			<td colspan="6" class="group tits">Catatan Khusus Pediatrik</td>
+		</tr>
+		<tr>
+			<td colspan="6">
+				<table width="100%" style="font-size:6pt;">
+					<tr>
+						<td class="label">Anak ke</td>
+						<td><input type="text" name="ket_anakke" id="ket_anakke" value="{ket_anakke}"></input></td>
+						<td class="label">dari</td>
+						<td><input type="text" name="ket_dari" id="ket_dari" value="{ket_dari}"></input> anak</td>
+					</tr>
+					<tr>
+						<td class="label">Lahir di </td>
+						<td><input type="text" name="ket_lahir" id="ket_lahir" value="{ket_lahir}"></input></td>
+						<td class="label">Ditolong oleh </td>
+						<td><input type="text" name="ket_ditolong" id="ket_ditolong" value="{ket_ditolong}"></input></td>
+						<td class="label">BB Lahir </td>
+						<td><input type="text" name="ket_bblahir" id="ket_bblahir" value="{ket_bblahir}"></input> kg</td>
+						<td class="label">PB </td>
+						<td><input type="text" name="ket_pb" id="ket_pb" value="{ket_pb}"></input> cm</td>
+					</tr> 
+					<tr>
+						<td class="label">Priksa pos natal di </td>
+						<td><input type="text" name="ket_pos_natal" id="ket_pos_natal" value="{ket_pos_natal}"></input> </td>
+						<td class="label">Vaksinasi </td>
+						<td><input type="text" name="ket_vaksinasi" id="ket_vaksinasi" value="{ket_vaksinasi}"></input></td>
+						<td class="label">Lainnya </td>
+						<td><input type="text" name="ket_lainnya_pediatrik" id="ket_lainnya_pediatrik" value="{ket_lainnya_pediatrik}"></input></td>
+					</tr> 
+				</table>
+			</td>
+		</tr>
+		<tr>
+			<td colspan="6" class="group tits">Catatan Khusus Kebidanan</td>
+		</tr>
+		<tr>
+			<td class="label" width="13.33%">G</td>
+			<td width="20%"><input type="text" style="width: 100%;" name="ket_ckkg" id="ket_ckkg" value="{ket_ckkg}"></input></td>
+			<td class="label" width="13.33%">P</td>
+			<td width="20%"><input type="text" style="width: 100%;" name="ket_ckkp" id="ket_ckkp" value="{ket_ckkp}"></input></td>
+			<td class="label" width="13.33%">A</td>
+			<td width="20%"><input type="text" style="width: 100%;" name="ket_ckka" id="ket_ckka" value="{ket_ckka}"></input></td>
+		</tr>
+		<tr>
+			<td class="label" width="13.33%">HPHT</td>
+			<td width="20%"><input type="text" style="width: 100%;" name="ket_hpt" id="ket_hpt" value="{ket_hpt}"></input></td>
+			<td class="label" width="13.33%">HPL</td>
+			<td width="20%"><input type="text" style="width: 100%;" name="ket_hpl" id="ket_hpl" value="{ket_hpl}"></input></td>
+			<td class="label" width="13.33%">Kontrol ANC</td>
+			<td width="20%"><input type="text" style="width: 100%;" name="ket_anc" id="ket_anc" value="{ket_anc}"></input></td>
+		</tr>
+		<tr>
+		</tr>
+		<tr>
+			<td colspan="6">
+				<table width="100%" id="tblNotesKeb" style="font-size:6pt;">
+					<thead>
+						<tr>
+							<th>Keadaan Kehamilan / Persalinan</th>
+							<th>Lahir Hidup / Meninggal</th>
+							<th>Umur</th>
+							<th>Penolong Persalinan</th>
+						</tr>
+					</thead>
+					<tbody>
+						<!-- BEGIN DYNAMIC BLOCK: notes1 -->
+						<tr>
+							<td align="center">
+								<input type="hidden" name="add_notes1[]" value="{VPIDNID}">
+								<input type="text" style="width: 100%;" id="ket_keadaan_hamil_{vno}" name="ket_keadaan_hamil[]" value="{ket_keadaan_hamil}"></input>
+							</td>
+							<td align="center">
+								<input type="text" style="width: 100%;" id="ket_lahir_notes{vno}" name="ket_lahir_notes[]" value="{ket_lahir_notes}"></input>
+							</td>
+							<td align="center">
+								<input type="text" style="width: 100%;" id="ket_umur_keb_{vno}" name="ket_umur_keb[]" value="{ket_umur_keb}"></input>
+							</td>
+							<td align="center">
+								<input type="text" style="width: 100%;" id="ket_ppersalinan_{vno}" name="ket_ppersalinan[]" value="{ket_ppersalinan}"></input>
+							</td>
+						</tr>
+						<!-- END DYNAMIC BLOCK: notes1 -->
+					</tbody>
+				</table>
+				<!-- <input type="button" value="Tambah Baris" onclick="add_notes1();"> <br> -->
+			</td>
+		</tr>
+		<tr>
+			<td colspan="6" class="group tits">Pemeriksaan Fisik</td>
+		</tr>
+		<tr>
+			<td colspan="6" class="label" width="20%">Keadaan Umum :</td>
+		<tr>
+			<td colspan="6">
+				<textarea name="ket_keadaan_umum" id="ket_keadaan_umum" style="width: 100%; height: 40px;">{ket_keadaan_umum}</textarea>
+			</td>
+		</tr>
+			<td colspan="6" class="label" width="20%">Kulit :</td>
+		</tr>
+		<tr>
+			<td colspan="6">
+				<textarea name="ket_kulit" id="ket_kulit" style="width: 100%; height: 40px;">{ket_kulit}</textarea>
+			</td>
+		</tr>
+		<tr>
+			<td colspan="6" class="label" width="20%">Kepala - Leher :</td>
+		</tr>
+		<tr>
+			<td colspan="6">
+				<textarea name="ket_kepala_leher" id="ket_kepala_leher" style="width: 100%; height: 40px;">{ket_kepala_leher}</textarea>
+			</td>
+		</tr>
+		<tr>
+			<td colspan="6" class="label" width="20%">Dada :</td>
+		</tr>
+		<tr>
+			<td colspan="6">
+				<textarea name="ket_dada" id="ket_dada" style="width: 100%; height: 40px;">{ket_dada}</textarea>
+			</td>
+		</tr>
+		<tr>
+			<td colspan="6" class="label" width="20%">Jantung :</td>
+		</tr>
+		<tr>
+			<td colspan="6">
+				<textarea name="ket_jantung" id="ket_jantung" style="width: 100%; height: 40px;">{ket_jantung}</textarea>
+			</td>
+		</tr>
+		<tr>	
+			<td colspan="6" class="label" width="20%">Paru :</td>
+		</tr>
+		<tr>
+			<td colspan="6">
+				<textarea name="ket_paru" id="ket_paru" style="width: 100%; height: 40px;">{ket_paru}</textarea>
+			</td>
+		</tr>
+		<tr>
+			<td colspan="6" class="label" width="20%">Abdomen :</td>
+		</tr>
+		<tr>
+			<td colspan="6">
+				<textarea name="ket_abdomen" id="ket_abdomen" style="width: 100%; height: 40px;">{ket_abdomen}</textarea>
+			</td>
+		</tr>
+		<tr>
+			<td colspan="6" class="label" width="20%">Genitalia :</td>
+		</tr>
+		<tr>
+			<td colspan="6">
+				<textarea name="ket_genitalia" id="ket_genitalia" style="width: 100%; height: 40px;">{ket_genitalia}</textarea>
+			</td>
+		</tr>
+		<tr>
+			<td colspan="6" class="label" width="20%">Anggota Gerak :</td>
+		</tr>
+		<tr>
+			<td colspan="6">
+				<textarea name="ket_anggota_gerak" id="ket_anggota_gerak" style="width: 100%; height: 40px;">{ket_anggota_gerak}</textarea>
+			</td>
+		</tr>
+		<tr>
+			<td colspan="6" class="label" width="20%">Lainnya :</td>
+		</tr>
+		<tr>
+			<td colspan="6">
+				<textarea name="ket_lainnya_fisik" id="ket_lainnya_fisik" style="width: 100%; height: 40px;">{ket_lainnya_fisik}</textarea>
+			</td>
+		</tr>
+		<tr>
+			<td colspan="6" class="label" width="20%">Status Lokalis :</td>
+		</tr>
+		<tr>
+			<td colspan="6">
+				<textarea name="ket_status_lokalis" id="ket_status_lokalis" style="width: 100%; height: 60px;">{ket_status_lokalis}</textarea>
+			</td>
+		</tr>
+		<tr>
+			<td colspan="6" class="group tits">Pemeriksaan Penunjang yang sudah ada</td>
+		</tr>
+		<tr>
+			<td><input type="checkbox" name="is_foto_rontgen" id="is_foto_rontgen" onclick="showhide_act(1,3)" value="t" {VCHKRONTGEN}>Foto Rontgen</input></td>
+			<td>1) <input type="text" name="foto_rontgen1" id="foto_rontgen" value="{foto_rontgen1}"></input></td>
+		</tr>
+		<tr>
+			<td></td>
+			<td>2) <input type="text" name="foto_rontgen2" id="foto_rontgen" value="{foto_rontgen2}"></input></td>
+		</tr>
+		<tr>
+			<td><input type="checkbox" name="is_ct_scan" id="is_ct_scan" onclick="showhide_act(1,4)"  value="t" {VCHKCTSCAN}>CT Scan</input></td>
+			<td>Hasil : <input type="text" name="hasil_ct_scan" id="hasil_ct_scan" value="{hasil_ct_scan}"></input></td>
+		</tr>
+		<tr>
+			<td><input type="checkbox" name="is_usg" id="is_usg" onclick="showhide_act(1,5);"  value="t" {VCHKUSG}>USG</input></td>
+			<td>Hasil : <input type="text" name="hasil_usg" id="hasil_usg" value="{hasil_usg}"></input></td>
+		</tr>
+		<tr>
+			<td><input type="checkbox" name="is_ekg" id="is_ekg" onclick="showhide_act(1,6);" value="t" {VCHKEKG}>EKG</input></td>
+			<td>Hasil : <input type="text" name="hasil_ekg" id="hasil_ekg" value="{hasil_ekg}"></input></td>
+		</tr>
+		<tr>
+			<td><input type="checkbox" name="is_laborat" id="is_laborat" onclick="showhide_act(1,7);" value="t" {VCHKLABORAT}>Laborat</input></td>
+			<td><input type="text" name="hasil_laborat" id="hasil_laborat" value="{hasil_laborat}"></input></td>
+		</tr>
+		<tr>
+			<td><input type="checkbox" name="is_lainnya_penunjang" id="is_lainnya_penunjang" onclick="showhide_act(1,8);" value="t" {VCHKLPENUNJANG}>Lainnya</input></td>
+			<td><input type="text" name="hasil_lainnya_penunjang" id="hasil_lainnya_penunjang" value="{hasil_lainnya_penunjang}"></input></td>
+		</tr>
+		<tr>
+			<td colspan="6" class="label" width="20%">Informasi Tambahan :</td>
+		</tr>
+		<tr>
+			<td colspan="6">
+				<textarea name="ket_informasi_tambahan" id="ket_informasi_tambahan" style="width: 100%; height: 40px;">{ket_informasi_tambahan}</textarea>
+			</td>
+		</tr>
+		<tr>
+			<td colspan="6" class="label" width="20%">Diagnosa Sementara / Diagnosa Banding :</td>
+		</tr>
+		<tr>
+			<td colspan="6">
+				<textarea name="ket_diagnosa_sementara" id="ket_diagnosa_sementara" style="width: 100%; height: 40px;">{ket_diagnosa_sementara}</textarea>
+			</td>
+		</tr>
+		<tr>
+			<td colspan="6">
+				<table width="100%" id="tblMasalahMedis" style="font-size:6pt;" class="bdr1 pad">
+					<thead>
+						<tr>
+							<th>Daftar Masalah Medis</th>
+							<th>Instruksi Awal / Terapy Dokter</th>
+						</tr>
+					</thead>
+					<tbody>
+						<!-- BEGIN DYNAMIC BLOCK: notes2 -->
+						<tr>
+							<td align="center">
+								<input type="hidden" name="add_notes2[]" value="{VPIMMID}">
+								<input type="text" style="width: 100%;" id="ket_masalah_medis_{vno}" name="ket_masalah_medis[]" value="{ket_masalah_medis}"></input>
+							</td>
+							<td align="center">
+								<input type="text" style="width: 100%;" id="ket_intruksi_awal_{vno}" name="ket_intruksi_awal[]" value="{ket_intruksi_awal}"></input>
+							</td>
+						</tr>
+						<!-- END DYNAMIC BLOCK: notes2 -->
+					</tbody>
+				</table>
+				<!-- <input type="button" value="Tambah Baris" onclick="add_notes2();"> <br> -->
+			</td>
+		</tr>
+		<tr>
+			<td colspan="6" align="center" style="font-size:12pt;"><strong>DIISI OLEH PERAWAT / BIDAN</strong></td>
+		</tr>
+		<tr>
+		<td colspan="6">
+			<table width="100%" style="font-size:6pt;">
+				<tr>
+					<th width="30%">Daftar Masalah Keperawatan</th>
+			        <th width="35%">Tindakan</th>
+			        <th width="35%">Respon</th>
+				</tr>
+				<tr>
+					<td><b>Air Way</b><br><input type="checkbox" name="dmk1" id="dmk1" value="t" onclick="true_act(12);" {dmk1}>Aktual/resiko bersihan jalan nafas tidak efektif	</input>
+					</td>
+					<td id="tddmk1">
+						<input type="checkbox" name="dmk1tdk1" id="dmk1tdk1" value="t" {dmk1tdk1}>Head tilt-chin lift/jaw thrust</input><br>
+						<input type="checkbox" name="dmk1tdk2" id="dmk1tdk2" value="t" {dmk1tdk2}> Helmich manuver</input>
+						<input type="checkbox" name="dmk1tdk3" id="dmk1tdk3" value="t" {dmk1tdk3}> Suction</input>
+						<input type="checkbox" name="dmk1tdk4" id="dmk1tdk4" value="t" {dmk1tdk4}> OPA</input><br>
+						<input type="checkbox" name="dmk1tdk5" id="dmk1tdk5" value="t" {dmk1tdk5}> NPA</input>
+						<input type="checkbox" name="dmk1tdk6" id="dmk1tdk6" value="t" {dmk1tdk6}> Pasang ETT</input>
+						<input type="checkbox" name="dmk1tdk7" id="dmk1tdk7" value="t" {dmk1tdk7}> LMA</input><br>
+						<input type="checkbox" name="dmk1tdk8" id="dmk1tdk8" value="t" {dmk1tdk8}> Krikotiroidektomi</input>
+					</td>
+					<td id="tddmk1">
+						<textarea name="ket_respon_dmkr1" id="dmk1res1" style="width: 100%; height: 100px;">{ket_respon_dmkr1}</textarea>
+					</td>
+				</tr>
+				<tr>
+					<td><b>Breathing</b><br>
+						<input type="checkbox" name="dmk2a" id="dmk2a" value="t" {dmk2a} onclick="true_act(13);">Aktual/resiko pola nafas tidak efektif</input><br>
+						<input type="checkbox" name="dmk2b" id="dmk2b" value="t" {dmk2b} onclick="true_act(13);">Aktual/resiko gangguan pertukaran gas</input>
+					</td>
+					<td id="tddmk2">
+						<input type="checkbox" name="dmk2tdk1" id="dmk2tdk1" value="t" {dmk2tdk1}>Posisi semi fowler</input>
+						<input type="checkbox" name="dmk2tdk2" id="dmk2tdk2" value="t" {dmk2tdk2}> Observ. RR&amp; SpO2</input><br>
+						<input type="checkbox" name="dmk2tdk3" id="dmk2tdk3" value="t" {dmk2tdk3}> Latihan nafas dalam</input>
+						<input type="checkbox" name="dmk2tdk4" id="dmk2tdk4" value="t" {dmk2tdk4}> latihan batu efektif</input><br>
+						<input type="checkbox" name="dmk2tdk5" id="dmk2tdk5" value="t" onclick="true_act(6)" {dmk2tdk5}> O2</input>&nbsp;
+						<input type="text" name="ket_o2_dmkt" id="ketdmk2tdk5" value="{ket_o2_dmkt}" style="display:{disketdmk2tdk5};"></input> 
+						<span id="ketdmk2tdk5" style="display:{disketdmk2tdk5};">L/m (kanul / SM / NRM / RM / HB)</span><br>
+						<input type="checkbox" name="dmk2tdk6" id="dmk2tdk6" value="t" {dmk2tdk6}> JR / T Pice</input>
+						<input type="checkbox" name="dmk2tdk7" id="dmk2tdk7" value="t" {dmk2tdk7}> Baging</input>
+						<input type="checkbox" name="dmk2tdk8" id="dmk2tdk8" value="t" {dmk2tdk8}> KLab BGA</input><br>
+						<input type="checkbox" name="dmk2tdk9" id="dmk2tdk9" value="t" {dmk2tdk9}> Px Rontgen</input>
+						<input type="checkbox" name="dmk2tdk10" id="dmk2tdk10" value="t" onclick="true_act(7)" {dmk2tdk10}> Nebulizer</input>
+						<input type="text" name="ket_nebulizer_dmkt" id="ketdmk2tdk10" value="{ket_nebulizer_dmkt}" style="display:{disketdmk2tdk10};"></input>
+						<br>
+						<input type="checkbox" name="dmk2tdk11" id="dmk2tdk11" value="t" onclick="true_act(8)" {dmk2tdk11}> Obat</input>
+						<input type="text" name="ket_obat_dmkt2" id="ketdmk2tdk11" value="{ket_obat_dmkt2}" style="display:{disketdmk2tdk11};"></input>
+						<br>
+					</td>
+					<td id="tddmk2">
+						<textarea name="ket_respon_dmkr2" id="dmk2res1" style="width: 100%; height: 100px;">{ket_respon_dmkr2}</textarea>
+					</td>
+				</tr>
+				<tr>
+					<td><b>Circulation</b><br>
+						<input type="checkbox" name="dmk3a" id="dmk3a" value="t" {dmk3a} onclick="true_act(14);">Aktual/resiko penurunan curah jantung</input><br>
+						<input type="checkbox" name="dmk3b" id="dmk3b" value="t" {dmk3b} onclick="true_act(14);">Aktual/resiko gangguan perfusi jaringan perifer</input>
+					</td>
+					<td id="tddmk3">
+						<input type="checkbox" name="dmk3tdk1" id="dmk3tdk1" value="t" {dmk3tdk1}> Observasi TTV</input>
+						<input type="checkbox" name="dmk3tdk2" id="dmk3tdk2" value="t" {dmk3tdk2}> CPR</input><br>
+						<input type="checkbox" name="dmk3tdk3" id="dmk3tdk3" value="t" {dmk3tdk3}> Defibrilisasi</input>
+						<input type="checkbox" name="dmk3tdk4" id="dmk3tdk4" value="t" {dmk3tdk4}> Kontrol perdarahan</input><br>
+						<input type="checkbox" name="dmk3tdk5" id="dmk3tdk5" value="t" onclick="true_act(9)" {dmk3tdk5}> Pasang infus</input>&nbsp;
+						<input type="text" name="ket_pasang_infus_dmkt" id="ketdmk3tdk5" value="{ket_pasang_infus_dmkt}" style="display:{disketdmk3tdk5};"></input> 
+						<span id="ketdmk3tdk5" style="display:{disketdmk3tdk5};">tts/mnt</span><br>
+						<input type="checkbox" name="dmk3tdk6" id="dmk3tdk6" value="t" {dmk3tdk6}> Monitor input/output</input>
+						<input type="checkbox" name="dmk3tdk7" id="dmk3tdk7" value="t" {dmk3tdk7}> monitor tetesan infus</input><br>
+						<input type="checkbox" name="dmk3tdk8" id="dmk3tdk8" value="t" {dmk3tdk8}> Pasang NGT / DC</input>
+						<input type="checkbox" name="dmk3tdk9" id="dmk3tdk9" value="t" {dmk3tdk9}> EKG</input><br>
+						<input type="checkbox" name="dmk3tdk10" id="dmk3tdk10" value="t" onclick="true_act(10)" {dmk3tdk10}> Px Laborat</input>
+						<input type="text" name="ket_px_lab_dmkt" id="ketdmk3tdk10" value="{ket_px_lab_dmkt}" style="display:{disketdmk3tdk10};"></input>
+						<br>
+						<input type="checkbox" name="dmk3tdk11" id="dmk3tdk11" value="t" onclick="true_act(11)" {dmk3tdk11}> Obat</input>
+						<input type="text" name="ket_obat_dmkt3" id="ketdmk3tdk11" value="{ket_obat_dmkt3}" style="display:{disketdmk3tdk11};"></input>
+						<br>
+					</td>
+					<td id="tddmk3">
+						<textarea name="ket_respon_dmkr3" id="dmk3res1" style="width: 100%; height: 100px;">{ket_respon_dmkr3}</textarea>
+					</td>
+				</tr>
+				<tr>
+					<td><b>Lainnya</b><br>
+						<input type="checkbox" name="dmk4a" id="dmk4a" value="t" {dmk4a} onclick="true_act(15);">Hipertermia</input>
+						<input type="checkbox" name="dmk4b" id="dmk4b" value="t" {dmk4b} onclick="true_act(15);">alergi</input>
+						<input type="checkbox" name="dmk4c" id="dmk4c" value="t" {dmk4c} onclick="true_act(15);">Nutrisi</input>
+						<input type="checkbox" name="dmk4d" id="dmk4d" value="t" {dmk4d} onclick="true_act(15);">Nyeri</input><br>
+						<input type="checkbox" name="dmk4e" id="dmk4e" value="t" {dmk4e} onclick="true_act(15);">Psikologi</input>
+						<input type="checkbox" name="dmk4f" id="dmk4f" value="t" {dmk4f} onclick="true_act(15);">Sosial</input><br>
+						<input type="checkbox" name="dmk4g" id="dmk4g" value="t" {dmk4g} onclick="true_act(15);">Gangguan eliminasi BAB / BAK</input><br>
+						<input type="checkbox" name="dmk4h" id="dmk4h" value="t" {dmk4h} onclick="true_act(15);">Mobilitas/ambulasi/resiko jatuh</input><br>
+					</td>
+					<td id="tddmk4">
+						<textarea name="ket_lainnya_dmkt4" id="dmk4tdk1" style="width: 100%; height: 100px;">{ket_lainnya_dmkt4}</textarea>
+					</td>
+					<td id="tddmk4">
+						<textarea name="ket_respon_dmkr4" id="dmk4res1" style="width: 100%; height: 100px;">{ket_respon_dmkr4}</textarea>
+					</td>
+				</tr>
+			</table>
+		</td>
+    </tr>
+    	<tr>
+			<td colspan="6" align="center" style="font-size:12pt;"><strong>DIISI OLEH DOKTER</strong></td>
+		</tr>
+		<tr>
+			<td colspan="6" class="group tits">Tindakan Lanjut</td>
+		</tr>
+		<tr>
+			<td rowspan="2">
+				<input type="radio" name="tdk_lanjut" id="tdk_lanjut_1" value="1" onclick="showhide_act(1,9)" {VCHKDIRAWAT}>Dirawat</input>
+			</td>
+			<td>
+				<input type="radio" name="is_ir" id="tdk_lanjut_1_1" value="1" onclick="showhide_act(1,9)" {VCHKIRIN}>IRIN</input>
+				<input type="radio" name="tempat_ir1" id="tdk_lanjut_1_1_1" value="1" onclick="showhide_act(1,9)" {VCHKICU}>ICU</input>
+				<input type="radio" name="tempat_ir1" id="tdk_lanjut_1_1_2" value="2" onclick="showhide_act(1,9)" {VCHKPICU}>PICU</input>
+				<input type="radio" name="tempat_ir1" id="tdk_lanjut_1_1_3" value="3" onclick="showhide_act(1,9)" {VCHKNICU}>NICU</input>
+				<input type="radio" name="tempat_ir1" id="tdk_lanjut_1_1_4" value="4" onclick="showhide_act(1,9)" {VCHKHCU}>HCU</input>
+			</td>
+			<td>
+				<input type="text" name="dpjp1" value="{dpjp1}" placeholder="dpjp" id="tdk_lanjut_1_1_5"></input>
+			</td>
+		</tr>
+		<tr>
+			<td>
+				<input type="radio" name="is_ir" id="tdk_lanjut_1_2" value="2" onclick="showhide_act(1,9)" {VCHKIRNA}>IRNA</input>
+				<input type="text" name="ket_irna" value="{ket_irna}" id="tdk_lanjut_1_2_1"></input>
+			</td>
+			<td><input type="text" name="dpjp2" value="{dpjp2}" placeholder="dpjp" id="tdk_lanjut_1_2_2"></input></td>
+		</tr>
+		<tr>
+			<td>
+				<input type="radio" name="tdk_lanjut" id="tdk_lanjut_2" value="2" onclick="showhide_act(1,9)" {VCHKDIRUJUK}>Dirujuk</input> Ke
+				<input type="text" name="rujuk_ke" value="{rujuk_ke}" id="tdk_lanjut_2_1"></input>
+			</td>
+			<td colspan="4">Alasan : 
+				<input type="radio" name="alasa_rujuk" id="tdk_lanjut_2_2" value="1" onclick="showhide_act(1,9)" {VCHKPENUH}>Tempat penuh</input>
+				<input type="radio" name="alasa_rujuk" id="tdk_lanjut_2_3" value="2" onclick="showhide_act(1,9)" {VCHKFASILITAS}>Perlu Fasilitas Lebih / Ventilator</input>
+				<input type="radio" name="alasa_rujuk" id="tdk_lanjut_2_4" value="3" onclick="showhide_act(1,9)" {VCHKPERMINTAAN}>Permintaan Pasien / Keluarga</input>
+				<input type="radio" name="alasa_rujuk" id="tdk_lanjut_2_5" value="4" onclick="showhide_act(1,9)" {VCHKLAINNYAA}>Lainnya</input>
+				<input type="text" name="ket_lainnya_alasan" value="{ket_lainnya_alasan}" id="tdk_lanjut_2_5_1"></input>
+			</td>
+		</tr>
+		<tr>
+			<td>
+				<input type="radio" name="tdk_lanjut" id="tdk_lanjut_3" value="3" onclick="showhide_act(1,9)" {VCHKDIPULANGKAN}>Dipulangkan</input> 
+			</td>
+			<td colspan="4">
+				<input type="radio" name="is_kontrol" id="tdk_lanjut_3_1" value="t" onclick="showhide_act(1,9)" {VCHKKONTROL}>Kontrol / Berobat Jalan</input> di
+				<input type="text" name="ket_kontrol" value="{ket_kontrol}" id="tdk_lanjut_3_1_1"></input>
+			</td>
+		</tr>
+		<tr>
+			<td>
+				<input type="radio" name="tdk_lanjut" id="tdk_lanjut_4" value="4" onclick="showhide_act(1,9)" {VCHKPULANGP}>Pulang Paksa</input> 
+			</td>
+			<td colspan="4">Alasan : 
+				<input type="radio" name="alasan_paksa" id="tdk_lanjut_4_1" value="1" onclick="showhide_act(1,9)" {VCHKBIAYA}>Masalah Biaya</input>
+				<input type="radio" name="alasan_paksa" id="tdk_lanjut_4_2" value="2" onclick="showhide_act(1,9)" {VCHKKONDISIPAS}>Kondisi Pasien</input>
+				<input type="radio" name="alasan_paksa" id="tdk_lanjut_4_3" value="3" onclick="showhide_act(1,9)" {VCHKRUMAH}>Masalah Lokasi Rumah</input>
+				<input type="radio" name="alasan_paksa" id="tdk_lanjut_4_4" value="4" onclick="showhide_act(1,9)" {VCHKLAINNYAPULANGP}>Lainnya</input>
+				<input type="text" name="ket_lainnya_pulangp" value="{ket_lainnya_pulangp}" id="tdk_lanjut_4_4_1"></input>
+			</td>
+		</tr>
+		<tr>
+			<td>
+				<input type="radio" name="tdk_lanjut" id="tdk_lanjut_5" value="5" onclick="showhide_act(1,9)" {VCHKOPERASI}>Operasi</input> 
+			</td>
+		</tr>
+		<tr>
+			<td colspan="6" class="group tits">Edukasi Pasien</td>
+		</tr>
+		<tr><td colspan="6" class="label">Edukasi awal tentang diagnosa, rencana & tujuan terapi / tindakan, diberikan kepada :  </td></tr>
+		<tr>
+			<td colspan="6">
+				<input type="radio" name="edukasi_pasien" id="edukasi_pasien_1" value="1" onclick="showhide_act(1,10);" {VCHKEDUPAS}>Pasien</input>
+			</td>
+		</tr>
+		<tr>
+			<td colspan="6">
+				<input type="radio" name="edukasi_pasien" id="edukasi_pasien_2" value="2" onclick="showhide_act(1,10);" {VCHKEDUKEL}>Keluarga</input> 
+				Nama : <input type="text" name="ket_nama_kel" value="{ket_nama_kel}" id="edukasi_pasien_2_1"></input>
+				Hubungan dgn Pasien <input type="text" name="ket_hubungan_edu" value="{ket_hubungan_edu}" id="edukasi_pasien_2_1"></input>
+			</td>
+		</tr>
+		<tr>
+			<td colspan="6">
+				<input type="radio" name="edukasi_pasien" id="edukasi_pasien_3" value="3" onclick="showhide_act(1,10);" {VCHKTIDAKEDU}>Tidak dapat diberikan edukasi</input> 
+				Karena : <input type="text" name="ket_tidak_edu" value="{ket_tidak_edu}" id="edukasi_pasien_3_1"></input>
+			</td>
+		</tr>
+		<tr>
+			<td colspan="6" class="group tits">Kondisi Pasien Saat Keluar IGD</td>
+		</tr>
+		<tr>
+			<td colspan="6">
+				<table width="100%" style="font-size:6pt;">
+					<tr>
+						<td class="label" width="13.33%">E</td>
+						<td width="20%">: <input type="text" style="width: 75%;" name="gcs_e" id="gcs_e" value="{gcs_ed}"></input></td>
+						<td class="label" width="13.33%">M</td>
+						<td width="20%">: <input type="text" style="width: 75%;" name="gcs_m" id="gcs_m" value="{gcs_md}"></input></td>
+						<td class="label" width="13.33%">V</td>
+						<td width="20%">: <input type="text" style="width: 75%;" name="gcs_v" id="gcs_v" value="{gcs_vd}"></input></td>
+					</tr>
+					<tr>
+						<td class="label" width="13.33%">GDS</td>
+						<td width="20%">: <input type="text" style="width: 75%;" name="gds" id="gds" value="{gdsd}"></input></td>
+						<td class="label" width="13.33%">SpO2</td>
+						<td width="20%">: <input type="text" style="width: 75%;" name="spo2" id="spo2" value="{spo2d}"></input> %</td>
+						<td class="label" width="13.33%">TD </td>
+						<td width="20%">: <input type="text" name="td" id="td" value="{tdd}" style="width:75%;"></input> mmHg</td>
+					</tr>
+					<tr>
+						<td class="label" width="13.33%">RR </td>
+						<td width="20%">: <input type="text" name="rr" id="rr" value="{rrd}" style="width:75%;"></input> x/menit</td>
+						<td class="label" width="13.33%">HR </td>
+						<td width="20%">: <input type="text" name="hr" id="hr" value="{hrd}" style="width:75%;"></input></td>
+						<td class="label" width="13.33%">Suhu </td>
+						<td width="20%">: <input type="text" name="suhu" id="suhu" value="{suhud}" style="width:75%;"></input> &deg;C</td>
+					</tr>
+				</table>
+			</td>
+		</tr>
+		<tr>
+			<td class="label" colspan="6">Kesimpulan</td>
+		</tr>
+		<tr>
+			<td><input type="radio" name="kesimpulan" id="is_stabil" value="1" onclick="showhide_act(1,11)" {VCHKSTABIL}>Stabil</input></td>
+			<td><input type="radio" name="kesimpulan_stabil" id="is_perbaikan" value="1" {VCHKPERBAIKAN}>Perbaikan</input>&nbsp;
+			<input type="radio" name="kesimpulan_stabil" id="is_perburukan" value="2" {VCHKPERBURUKAN}>Perburukan</input></td>
+		</tr>
+		<tr>
+			<td colspan="3"><input type="radio" name="kesimpulan" id="is_doe" value="2" onclick="showhide_act(1,11)" {VCHKDOE}>DOE ( Death On Emergency / meninggal di IGD)</input></td>
+		</tr>
+		<tr>
+			<td colspan="3"><input type="radio" name="kesimpulan" id="is_doa" value="3" onclick="showhide_act(1,11)" {VCHKDOA}>DOA ( Death On Arrival / pasien dating sudah meninggal)</input></td>
+		</tr>
+		<tr>
+			<td colspan="6" class="group tits"></td>
+		</tr>
+		<tr>
+			<td colspan="6">
+				<table width="100%" style="font-size:6pt;">
+					<tr>
+						<td align="center">Semarang, 
+							<input type="text" placeholder="00-00-0000" name="tanggal_ttd" value="{tanggal_ttd}" onclick="return showCalendar('tanggal_ttd', 'dd-mm-y')" readonly="readonly" size="10" />
+							
+						</td>
+						<td align="left">Selesai Pelayanan Jam 
+							<input type="text" placeholder="00:00" style="width: 40px; text-align: center;" name="jam_selesai" value="{jam_selesai}" id="jam"  /> WIB</td>
+						<td></td>
+					</tr>
+					<tr>
+						<td align="center">Dokter jaga</td>
+						<td width="60%"></td>
+						<td align="center">Perawat</td>
+					</tr>
+					<tr><td height="60px" colspan="3"></td></tr>
+					<tr>
+						<td align="center">(&nbsp;&nbsp;{CBDOK}&nbsp;&nbsp;)</td>
+						<td></td>
+						<td align="center">(&nbsp;&nbsp;{CBNURSE}&nbsp;&nbsp;)</td>
+					</tr>
+				</table><br><br><br>
+			</td>
+		</tr>
+		<tr>
+		<td colspan="6" align="center" style="font-size:12pt;"><strong>CATATAN KHUSUS PASIEN RESUSITASI / OBSERVASI</strong></td>
+	</tr>
+	<tr>
+		<td class="label"colspan="6">
+			Kondisi Pasien sebelum diobservasi & atau diresusitasi 
+		</td>
+	</tr>
+	<tr>
+			<td class="label">A</td>
+			<td colspan="5">: {ket_pengkajian_primer_ao}</td>
+		</tr>
+		<tr>
+			<td class="label">B</td>
+			<td colspan="5">: {ket_pengkajian_primer_bo}</td>
+		</tr>
+		<tr>
+			<td class="label">C</td>
+			<td colspan="5">: {ket_pengkajian_primer_co}</td>
+		</tr>
+		<tr>
+			<td class="label">D</td>
+			<td colspan="5">: {ket_pengkajian_primer_do}</td>
+		</tr>
+		<tr>
+			<td class="group tits" colspan="6">GCS</td>
+		</tr>
+		<tr>
+			<td class="label" width="13.33%">E</td>
+			<td width="20%"><input type="text" style="width: 100%;" name="gcs_e" id="gcs_e" value="{gcs_eo}"></input></td>
+			<td class="label" width="13.33%">M</td>
+			<td width="20%"><input type="text" style="width: 100%;" name="gcs_m" id="gcs_m" value="{gcs_mo}"></input></td>
+			<td class="label" width="13.33%">V</td>
+			<td width="20%"><input type="text" style="width: 100%;" name="gcs_v" id="gcs_v" value="{gcs_vo}"></input></td>
+		</tr>
+		<tr>
+			<td class="label" width="13.33%">
+				Alat Bantu Jalan Nafas
+			</td>
+			<td colspan="5">
+				<input type="radio" name="alat_bantu_nafas" value="opa" {VCHKOPA}>OPA</input>&nbsp;
+				<input type="radio" name="alat_bantu_nafas" value="npa" {VCHKNPA}>NPA</input>&nbsp;
+				<input type="radio" name="alat_bantu_nafas" value="ett" {VCHKETT}>ETT</input>&nbsp;
+				<input type="radio" name="alat_bantu_nafas" value="lma" {VCHKLMA}>LMA</input>&nbsp;
+				<input type="radio" name="alat_bantu_nafas" value="stoma" {VCHKSTOMA}>Stoma</input>&nbsp;
+			</td>
+		</tr>
+		<tr>
+			<td class="label" width="13.33%">
+				Alat Bantu Pernafasan - Oksigenasi
+			</td>
+			<td colspan="5">
+				<input type="radio" name="alat_bantu_pernafas" value="o2" id="o2" onclick="showhide_act();" {VCHKO2}>O2 Kanule</input>&nbsp;
+				 :
+				<input type="text" name="ket_o2" value="{ket_o2}" id="ket_o2" style="width:25px;"></input>&nbsp;
+				L/m &nbsp;&nbsp;&nbsp;&nbsp;
+				<input type="radio" name="alat_bantu_pernafas" value="sm" id="sm" onclick="showhide_act();" {VCHKSM}>Simple Mask</input>&nbsp;
+				 :
+				<input type="text" name="ket_sm" value="{ket_sm}" id="ket_sm" style="width:25px;"></input>&nbsp;
+				L/m&nbsp;&nbsp;&nbsp;&nbsp;
+				<input type="radio" name="alat_bantu_pernafas" value="nrm" id="nrm" onclick="showhide_act();" {VCHKNRM}>NRM/RM</input>&nbsp;
+				 :
+				<input type="text" name="ket_nrm" value="{ket_nrm}" id="ket_nrm" style="width:25px;"></input>&nbsp;
+				L/m <br>
+				<input type="radio" name="alat_bantu_pernafas" value="hb" id="hb" onclick="showhide_act();" {VCHKHB}>Head Box</input>&nbsp;
+				 :
+				<input type="text" name="ket_hb" value="{ket_hb}" id="ket_hb" style="width:25px;"></input>&nbsp;
+				L/m&nbsp;&nbsp;&nbsp;&nbsp;
+				<input type="radio" name="alat_bantu_pernafas" value="jr" id="jr" onclick="showhide_act();" {VCHKJR}>JR / T Pice</input>&nbsp;
+				 :
+				<input type="text" name="ket_jr" value="{ket_jr}" id="ket_jr" style="width:25px;"></input>&nbsp;
+				L/m&nbsp;&nbsp;&nbsp;&nbsp;
+				<input type="radio" name="alat_bantu_pernafas" value="ambu" id="ambu" {VCHKAMBU}>Ambu Bag</input>&nbsp;
+				<input type="radio" name="alat_bantu_pernafas" value="ventilator" id="ventilator" {VCHKVENTILATOR}>Ventilator</input>&nbsp;
+			</td>
+		</tr>
+		<tr>
+			<td colspan="6">
+				<table width="100%" id="tblObservasiNotes" style="font-size:6pt;">
+					<thead>
+						<tr>
+							<th>Tgl Jam</th>
+							<th>Obat/Dosis</th>
+							<th>Gambaran EKG</th>
+							<th>DC Shock</th>
+							<th>Tekanan Darah ( MmHg )</th>
+							<th>HR( x/m )</th>
+							<th>RR( x/m )</th>
+							<th>Suhu (&deg;C)</th>
+							<th>SPO2 (%)</th>
+							<th>Urine (cc)</th>
+							<th>Mutah (cc)</th>
+							<th>Pendarahan (cc)</th>
+						</tr>
+					</thead>
+					<tbody>
+						<!-- BEGIN DYNAMIC BLOCK: notes -->
+						<tr>
+							<td align="center">
+								<input type="hidden" name="add_notes[]" value="{VPIONID}"></input>
+								<input type="text" value="{VDO_DATE}" name="do_date[]" id="do_date_{VNO1}" onclick="return showCalendar('do_date_{VNO1}', 'dd-mm-y')" size="8" readonly="readonly" />&nbsp;
+								<input type="text" placeholder="00:00" style="width: 40px; text-align: center;" name="do_time[]" value="{VDO_TIME}" id="upil_{VNO1}" readonly="readonly" />
+							</td>
+							<td align="center">
+								<input type="text" style="width: 100%;" id="obat_{vno}" name="obat[]" value="{obat}"></input>
+							</td>
+							<td align="center">
+								<input type="text" style="width: 100%;" id="ekg_{vno}" name="ekg[]" value="{ekg}"></input>
+							</td>
+							<td align="center">
+								<input type="text" style="width: 100%;" id="dc_{vno}" name="dc[]" value="{dc}"></input>
+							</td>
+							<td align="center">
+								<input type="text" style="width: 100%;" id="td_{vno}" name="td[]" value="{td}"></input>
+							</td>
+							<td align="center">
+								<input type="text" style="width: 100%;" id="hr_{vno}" name="hr[]" value="{hr}"></input>
+							</td>
+							<td align="center">
+								<input type="text" style="width: 100%;" id="rr_{vno}" name="rr[]" value="{rr}"></input>
+							</td>
+							<td align="center">
+								<input type="text" style="width: 100%;" id="suhu_{vno}" name="suhu[]" value="{suhu}"></input>
+							</td>
+							<td align="center">
+								<input type="text" style="width: 100%;" id="spo2_{vno}" name="spo2[]" value="{spo2}"></input>
+							</td>
+							<td align="center">
+								<input type="text" style="width: 100%;" id="urine_{vno}" name="urine[]" value="{urine}"></input>
+							</td>
+							<td align="center">
+								<input type="text" style="width: 100%;" id="mutah_{vno}" name="mutah[]" value="{mutah}"></input>
+							</td>
+							<td align="center">
+								<input type="text" style="width: 100%;" id="pendarahan_{vno}" name="pendarahan[]" value="{pendarahan}"></input>
+							</td>
+						</tr>
+						<!-- END DYNAMIC BLOCK: notes -->
+					</tbody>
+				</table>
+				<br><br>
+			</td>
+		</tr>
+		<tr>
+			<td class="label">
+				Tim / Petugas
+			</td>
+			<td colspan="2">Dokter :
+				{CBDOKO}
+			</td>
+			<td colspan="2">Perawat :
+				{CBNUR}
+			</td>
+		</tr>
+	</tbody>
+</table>
+</form>
+</div>

@@ -1,0 +1,97 @@
+<?php
+
+class MainPage extends ParseXML
+{
+	//constructor
+	function MainPage()/*{{{*/
+	{
+    global $_GET;
+    if ($_GET['mod'] == 'myterakorp')
+    {
+      die("<font color=blue><h1>YES, we're using TERAKORP INDONESIA FRAMEWORK!</h1>Terakorp's product includes: Teramedik, TeraERP");
+    }
+		//run parent's contructor
+		$this->parsexml();
+	}/*}}}*/
+
+  //generate page
+  function run_mainpage($tplpage, $tryout=FALSE)/*{{{*/
+  {
+    $tpl =& $this->_get_tpl($tplpage);
+		//define dynamic
+		$tpl->defineDynamicBlock(array("topdb","leftdb","middb","rightdb","lowmiddb","lowdb"));
+
+    //html header
+    $thdr =& $this->_get_tpl("head.html");
+		$s1 = $this->kcfg['basedir'] . "modules";
+		$thdr->assign("RELPATH",$this->kcfg['relpath'],"literal");
+    $tpl->assign("header",$thdr,"template");
+
+    if (!is_array($this->kcfg['page_html_prop']))
+    {
+      $this->kcfg['page_html_prop'] = array();
+    }
+
+    //new v5
+    $tpl->Assign(array(
+          "RELPATH" => $this->kcfg['relpath'] . 'templates/' . $_SESSION['template'] ,
+          "PAGE_BODY_PROP" => implode(' ', array_map(function($prop, $value) { return $prop.'="'.$value.'"'; }, array_keys($this->kcfg['page_html_prop']), $this->kcfg['page_html_prop'])),
+    ));
+
+    if ((!eregi('127.0.0.1',$GLOBALS['SERVER_NAME'])) && (!eregi('bmc.co.id',$GLOBALS['SERVER_NAME'])))
+    {
+      //die($GLOBALS['SERVER_NAME']);
+    }
+		
+    //apply xml
+    foreach ($this->xattr as $k=>$v)
+    {
+      foreach ($v['part'] as $k2=>$v2)
+      {
+				foreach($v2 as $kkk=>$vvv)
+				{
+          if ($kkk == "blank")
+          {
+					  $tpl->assignDynamic($k."db", $k,"");
+  					$tpl->parseConcatDynamic($k."db");
+            continue;
+          }
+      
+          //new v5
+          $classname = ereg_replace("\.","/",ereg_replace("[/,\\\]","",strtolower($kkk)));
+          //if (($_SESSION['template'] != 'default') && (is_dir($this->kcfg['basedir']."classes/modules{$_SESSION['template']}/$classname")))
+          //{
+            //$modulename="modules{$_SESSION['template']}";
+          //}
+          //else $modulename="modules";
+          $modulename="modules";
+
+					$clname = LoadClass("{$modulename}.$kkk");
+
+					//$clname = LoadClass("modules.$kkk");
+          if (file_exists($this->kcfg['basedir']."classes/custom/custom_{$kkk}.inc.php"))
+          {
+            require_once($this->kcfg['basedir']."classes/custom/custom_{$kkk}.inc.php");
+            $newkkk = str_replace('.','_',$kkk);
+            $custom_class = "custom_{$newkkk}";
+            $modtpl =& new $custom_class($this,$vvv['sub']);
+          }
+          else
+          {
+  					$modtpl =& new $clname($this,$vvv['sub']);
+          }
+					//$this->_check_layout_link($modtpl->tpl);
+					$tpl->assignDynamic($k."db", $k,$modtpl->tpl,"template");
+					$tpl->parseConcatDynamic($k."db");
+				}
+      }
+    }
+
+    //print it out
+    $tpl->echoParsedPage();
+    flush();
+    exit;
+  }/*}}}*/
+
+}
+?>

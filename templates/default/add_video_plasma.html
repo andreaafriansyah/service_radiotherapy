@@ -1,0 +1,51 @@
+<!-- start add_lokasi_setup.html -->
+<script type="text/javascript">
+	
+</script>
+<style type="text/css">
+.alert-warning {
+    border-color: #dfb56c;
+    color: #826430;
+    background-color: #efe1b3;
+}
+.alert {
+    margin-bottom: 20px;
+    margin-top: 0;
+    color: #675100;
+    border-width: 0;
+    border-left-width: 5px;
+    padding: 10px;
+    border-radius: 0;
+    -webkit-border-radius: 0;
+    -moz-border-radius: 0;
+}
+</style>
+<div class="general-container">
+	<form action="?mod=plasma_socket_nh&cmd=add_video_save&{SID}" enctype="multipart/form-data" method="post" id="frm1" name="frm1" class="forms">
+		<header>
+	        Tambah Video Plasma
+	    </header>
+	    <div class="padding-10 form-bg">
+	    	<div class="alert alert-warning">
+			  <strong><i class="fa fa-info-circle"></i>&nbsp;&nbsp;Perhatian  : </strong>  Video berformat (.mp4) atau gambar(png/jpg/jpeg) *Ukuran maksimum file 10mb
+			</div>
+	    	<fieldset class="">
+	    		<div>
+                    <label class="float-fix">Upload file</label>
+                    <input type="file" name="video">
+                </div>
+	    	</fieldset>
+	    	<fieldset class="">
+	    		<div>
+                    <label class="float-fix">Lokasi</label>
+                    {CBLOKASI}
+                </div>
+	    	</fieldset>
+	    </div>
+	    <footer>
+	    	<input type="button" value="Batal" class="btn btn-danger"  name="" onclick="window.close();" /> &nbsp;
+	    	<input type="submit" value="Simpan" class="btn btn-primary"  name="search"/> &nbsp;
+	    </footer>
+	</form>
+</div>
+<!-- end add_lokasi_setup.html -->

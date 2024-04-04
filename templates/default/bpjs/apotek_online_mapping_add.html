@@ -1,0 +1,52 @@
+<!-- begin:apotek_online_mapping_add.html -->
+<link rel="stylesheet" href="templates/v5/js/plugin/select2/css/select2.min.css">
+<script type="text/javascript" src="templates/v5/js/plugin/select2/js/select2.min.js"></script>
+<style>
+    #tombolz select { float: left!important; width: 20%; }
+    .select2-results{
+        font-size: 80%;
+    }
+    .select2-dropdown--below {
+        width: 90%;
+    }
+
+    .select2 {
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+</style>
+<div class="general-container">
+	<form id="form" class="forms" action="?mod=apotek_online&cmd=save_mapping_obat" method="POST" style="width:100%;">
+  		<header>Form Mapping Obat BPJS</header>
+  		<div class="form-bg padding-10">
+            <table width="100%" class="typ1 strp">
+                <tr>
+                    <td class="label" width="20%">Nama Obat</td>
+                    <td>{CBOBAT}</td>
+                </tr>
+                <tr>
+                    <td class="label" width="20%">Nama Obat BPJS</td>
+                    <td>
+                        <input type="text" style="width:200;" name="kode_brg_bpjs" id="kode_brg_bpjs" value="" readonly="readonly" placeholder="kode item bpjs">
+                        <input type="text" style="width:610;"name="nama_brg_bpjs" id="nama_brg_bpjs" value="" readonly="readonly" placeholder="nama item bpjs">
+                        <input type="button" class="btn btn-primary btn-sm" name="obat_bpjs" value="..." onclick="src_obat_bpjs();">
+                    </td>
+                </tr>
+            </table>
+  		</div>
+  		<footer>
+            <input id="btn-lihat" name="tampil" class="btn btn-primary btn-small" type="submit" value="Simpan"/>
+        </footer>
+  	</form>
+</div>
+<script type="text/javascript">
+    $(document).ready(function(){
+        $('#kode_brg').select2()
+    });
+
+    function src_obat_bpjs()
+    {
+        alert('comming soon')
+    }
+</script>
+<!-- end:apotek_online_mapping_add.html -->

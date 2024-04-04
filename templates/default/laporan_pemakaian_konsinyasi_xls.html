@@ -1,0 +1,132 @@
+<!-- B : laporan_pemakaian_konsinyasi_xls.html -->
+<script type="text/javascript">
+	function do_print() {
+		var dirmed = document.getElementById('dirmed');
+		var dirmed_txt = document.getElementById('dirmed_txt');
+		var kabid_bedah = document.getElementById('kabid_bedah');
+		var kabid_bedah_txt = document.getElementById('kabid_bedah_txt');
+		
+		dirmed_txt.innerHTML = dirmed.value;
+		dirmed.style.display = 'none';
+		kabid_bedah_txt.innerHTML = kabid_bedah.value;
+		kabid_bedah.style.display = 'none';
+		
+		window.print();
+		
+		dirmed_txt.innerHTML = '';
+		dirmed.style.display = '';
+		kabid_bedah_txt.innerHTML = '';
+		kabid_bedah.style.display = '';
+	}
+</script>
+
+<div id="divButtons" class="print_function">
+	<input type="button" name="Button" value="Print" onClick="do_print();" >
+	<input name="doClose" type="button" id="doClose" value="Tutup"  onClick="window.close();">
+</div>
+
+<div class="print">
+
+<div id="lhd" style=" margin-top:0; margin-right:70; margin-left:20;">
+    <div class="lgo" style="float:right;width:150;height:65px;text-align:right;margin: -10px 0px 0 0;"><img src="{RS LOGO PRINT}" height="50px;"></div>
+    <div class="ttl">
+      <span class="nme" style="font-size: 1em;"><b>{RS NAME}</b></span><br/>
+      <span style="border:none; font-size:14px; padding:0px; font-family:"Times New Roman", Times, serif">{RS ADDRESS} </span><br/>
+      <span style="border:none; font-size:14px; padding:0px; font-family:"Times New Roman", Times, serif">Phone : {RS PHONE}, Fax : {RS_COMPANY_FAX}</span><br/>
+      <span style="border:none; font-size:14px; padding:0px; font-family:"Times New Roman", Times, serif">Website : {RS_WEBSITE}</span>
+      </div>
+  </div>
+  
+<table width="100%">
+	<tr style="display:none;">
+    	<td width="50%"></td>
+   	  <td width="100">Nomor</td>
+   	  <td nowrap="nowrap"> : </td>
+    </tr>
+	<tr>
+   	  <td width="50%">&nbsp;</td>
+   	  <td>Tanggal</td>
+    	<td nowrap="nowrap"> : {TGL1} s.d. {TGL2}</td>
+    </tr>
+</table>
+<h1 style="text-align:center">
+	<!-- Laporan Penerimaan Barang Medik / Non. Medik<br> -->
+	Laporan Barang Konsinyasi<br>
+</h1>
+<table width="100%">
+	<tr>
+    	<td>Supplier / Rekanan : {VSUPPLIER}</td>
+    </tr>
+</table>
+<br />
+<table width="100%" border="1">
+	<thead>
+		<tr style="background:#CCC;font-weight:bold;text-align:center">
+				<td width="40">NO</td>
+				<td>NAMA BARANG</td>
+				<td>SUPPLIER</td>
+				<td width="100">JUMLAH</td>
+				<td>SATUAN</td>
+				<td>KETERANGAN</td>
+				<!-- <td>NOMOR STOCK</td> -->
+		</tr>
+	</thead>
+	<tbody>
+		<!-- BEGIN DYNAMIC BLOCK: row -->
+		<tr style="border-style:solid;border-color:#666;border-width:1px;">
+				<td>{VNO}</td>
+				<td>{VNAMABARANG} {VPOWER} {VSERIAL}</td>
+				<td>{VSUPPLIER}</td>
+				<td align="center">{VJUMLAH}</td>
+				<td>{VSATUAN}</td>
+				<td>{VPASIEN} <strong>[{VRM}]</strong><br />
+				{VDOKTER}<br />
+				{VTANGGAL}</td>
+				<!-- <td>&nbsp;</td> -->
+		</tr>
+		<!-- END DYNAMIC BLOCK: row -->
+	</tbody>
+</table>
+<br><br>
+<!-- <table width="100%">
+    <tr>
+        <td width="40"></td>
+        <td align="center">Penerima, <br><br>
+          <br />
+          <br>
+          -----------------------------------------------<br />
+        	Bagian: &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td>
+        <td width="100"></td>
+        <td align="center">Disetujui, <br><br><br><br>
+        	-----------------------------------------------<br />
+        	Ka. Farmasi / Ka. Subag Umum</td>
+    </tr>
+</table> 
+CHANGE REQUEST MAS EKO GUDANG
+29 MAY 2015 16:00
+-->
+<table width="100%">
+    <tr>
+        <td width="40"></td>
+        <td align="center">
+			Diketahui, 
+			<br><br><br><br>
+			<input name="kabid_bedah" id="kabid_bedah" value="&nbsp;{VHEAD_OK}" size="25px" style="text-align:center;" />
+			<div style="display:inline;" id="kabid_bedah_txt" ></div>
+			<hr style="width:40%;margin:0;">
+        	Kabid Kamar Bedah
+		</td>
+        <td width="100"></td>
+        <td align="center">
+			Disetujui, 
+			<br><br><br><br>
+			<input name="dirmed" id="dirmed" value="&nbsp;{VDIRMED}" size="25px" style="text-align:center;" />
+			<div style="display:inline;" id="dirmed_txt" ></div>
+			<hr style="width:40%;margin:0;">
+        	Direktur Medik
+		</td>
+    </tr>
+</table>
+</div>	
+<!-- E : laporan_pemakaian_konsinyasi_xls.html -->

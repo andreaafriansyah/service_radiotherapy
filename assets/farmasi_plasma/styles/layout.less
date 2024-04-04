@@ -1,0 +1,51 @@
+@charset "utf-8";
+/* Document Style */
+
+/* Global Layouts */
+#wrapper, #paper 	{.boxzero}
+#wrapper			{border:1px solid @wrap;.shadow;position:absolute}
+#header				{background: @hfbg @hbg;}
+#paper				{border-top:1px solid @wrap; padding: 8px; background: @hfbg;
+	#mainframe		{
+		#bignumtop, #bignumbot {text-align: center;
+			.numtitle 	{border: 1px solid #99BBE8; box-shadow: 0 0 2px #999; background: #fff;
+				span	{display: block; border-bottom: 1px solid #B3B3B3; background: #FAFBFC url(../../../images/farmasi_plasma/queinfo.png) bottom right repeat-x; padding: 12px; font-size: 2em; text-align: center; text-transform: uppercase; color: #9737B5; text-shadow: 0px 1px 2px #555;
+				}
+			}
+			.bignumber 	{font-size:18em;background: #fff;border: 1px solid #99BBE8;}
+		}
+	}
+	#eastframe		{padding: 0;
+		#quesum		{background: rgb(255,255,255);text-align:center;border: 1px solid #99BBE8;
+			.total	{background: #FAFBFC url(../../../images/farmasi_plasma/queinfo.png) bottom right repeat-x; padding: 10px; font-size: 2em; margin: 10px; margin-bottom: 0; border: 1px solid #99BBE8;color:#BE3A7A;text-shadow: 0px 1px 2px #555;}
+			.float	{float: left; width: 50%;
+				.boxes { color: #333;
+					span { display: block;
+						&.title {background: #FAFBFC url(../../../images/farmasi_plasma/queinfo.png) bottom right repeat-x; padding: 10px; font-size: 1.2em; margin: 10px; margin-bottom: 0; border: 1px solid #99BBE8;color:#D24740;text-shadow: 0px 1px 2px #555;font-weight:bold;}
+						&.number {margin: 10px;padding: 10px 0;border: 1px solid #99BBE8; font-size: 7em;background: #FAFBFC; }
+					}
+				}
+			}
+		}
+	}
+}
+
+.logo				{float:left;}
+
+#quetitle 			{border: 1px solid #99BBE8; box-shadow: 0 0 2px #999; background: #fff }
+#quetitle span		{display: block; border-bottom: 1px solid #B3B3B3; background: #FAFBFC url(../../../images/farmasi_plasma/queinfo.png) bottom right repeat-x; padding: 12px; font-size: 2em; text-align: center; text-transform: uppercase; color: #1C3B76; text-shadow: 0px 1px 2px #555;}
+
+ul.quetest {padding:0;margin:0;list-style:none}
+ul.quetest li {}
+ul.quetest li .wrap {padding:0; padding-bottom: 5px;}
+ul.quetest li .qnum {width: 78px; height: 28px; padding: 25px 0; margin: 2px; margin-right: 20px; background: #E95108 url(../../../images/farmasi_plasma/quenum.png) top left no-repeat; color: #fff; float: left; font-size: 2.5em; text-align: center; text-shadow: 0 0 2px #333;  }
+ul.quetest li:nth-child(even) .qnum { background: #065DBC url(../../../images/farmasi_plasma/quenum.png) top left no-repeat; }
+ul.quetest li .pnam {border:1px solid #99BBE8; height: 40px; font-size: 2em; background: #fff  url(../../../images/farmasi_plasma/quebar.png) top right no-repeat; padding: 20px; color: #DA314C; text-shadow: 1px 1px 2px #FFFFFF; }
+ul.quetest li .pnam span { display: block; font-size: .6em; padding: 2px 0; color: #065DBC; text-shadow: 1px 1px 1px #FFFFFF }
+
+/* Global Elements */
+html,body			{width:100%;height:100%;font-size:.9em;background:@hfbg @bbg;.boxzero;font-family:@f1;color:@black;}
+a 					{color: @link;text-decoration:none;}
+a 					{&:hover {color: @hlink} &:active {color: @alink}}
+
+/* Queue */

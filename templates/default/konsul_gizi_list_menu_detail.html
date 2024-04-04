@@ -1,0 +1,37 @@
+<!-- start konsul_gizi_list_menu_detail.html -->
+<table width="100%"   cellspacing="0">	
+<tr><td>
+	<table width="100%">
+		<tr><td width="20%">{MENU_CATEGORY}</td><td>{VMENU_CATEGORY}</td></tr>
+		<tr><td>{PACKAGE_NAME}</td><td>{VPACKAGE_NAME}</td></tr>
+		<tr><td>{COMMON_PRICE}</td><td>{VCOMMON_PRICE}</td></tr>
+		<tr><td>{COMPANY_PRICE}</td><td>{VCOMPANY_PRICE}</td></tr>
+		<tr><td>{TIME}</td><td>{VTIME}</td></tr>
+		<tr><td>{STATUS}</td><td>{VSTATUS}</td></tr>
+		<tr><td>{IS_AVAILABLE}</td><td>{VIS_AVAILABLE}</td></tr>
+		<tr><td>{DESCRIPTION}</td><td>{VDESCRIPTION}</td></tr>
+	</table>
+</td></tr>
+<tr><td>
+	<table class="table_list">
+	<tr>
+		<thead> 
+		<!-- <td width="57" align="center" bgcolor="677E88"><font color="#FFFFFF">{NO}</font></td> -->
+	   		<th width="50" align="center">NO</th>
+	   		<th width="164" align="center">{PAKET_ITEM}</th>		    		
+	  		</thead>
+	  	</tr>
+		<!-- BEGIN DYNAMIC BLOCK: row -->
+		<tr> 
+		    	<td align="center">{VNO}</td>
+		    	<td align="center">{VPAKET_ITEM}</td>
+		</tr>			    	
+		<!-- END DYNAMIC BLOCK: row -->
+	</table>
+</td>
+</tr>  	
+</table>
+
+<input name="back" type="button" value="{Kembali}"  onClick="window.history.go(-1)">
+<br />
+<!-- end konsul_gizi_list_menu_detail.html -->

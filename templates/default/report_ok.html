@@ -1,0 +1,175 @@
+<!-- START: report_ok.html -->
+
+<style type="text/css" media="print">
+    form {
+        display: none;
+    }
+</style>
+
+<form name="login_form" method="POST" action="" class="forms">
+    <input type="hidden" name="is_excel" id="is_excel" />
+
+    <header>{JUDUL}</header>
+
+    <div class="form-bg padding-10">
+        <fieldset class="thd">
+            <div>
+                <label class="float-fix">{PERIODA}</label>
+                <input class="float" style="width: 32%; text-align: center;" type="text" name="tgl1" id="tgl1" value="{tgl1}" readonly="" />
+                <span class="float append fas fa-calendar-alt" onclick="return showCalendar('tgl1', 'dd-mm-y');"></span>
+                <span class="float" style="margin: 0 5px;">S/D</span>
+                <input class="float" style="width: 32%; text-align: center;" type="text" name="tgl2" id="tgl2" value="{tgl2}" readonly="" />
+                <span class="float append fas fa-calendar-alt" onclick="return showCalendar('tgl2', 'dd-mm-y');"></span>
+            </div>
+        </fieldset>
+
+        <fieldset class="thd">
+            <div>
+                <label>{JENIS_OK}</label>
+                {CBJENIS_OK}
+                <!-- <select name="jenis_ok" id="jenis_ok">
+                    <option value="0" {selected0}> </option>
+                    <option value="1" {selected1}>OK UMUM</option>
+                    <option value="2" {selected2}>OK MATA</option>
+                </select> -->
+            </div>
+        </fieldset>
+
+        <!-- <fieldset class="thd">
+            <div>
+                <label>{{Tipe Operasi}}</label>
+                {CBJENISOR}
+            </div>
+        </fieldset> -->
+
+        <fieldset class="thd">
+            <div>
+                <label>{TIPE_OK}</label>
+                {CBTIPE}
+            </div>
+        </fieldset>
+
+        <fieldset class="thd">
+            <div>
+                <label>{TIPE_ANAS}</label>
+                {CBANAS}
+            </div>
+        </fieldset>
+
+        <fieldset class="thd">
+            <div>
+                <label>{PENJAMIN}</label>
+                {CBPENJAMIN}
+            </div>
+        </fieldset>
+
+        <fieldset class="thd">
+            <div>
+                <label>{DOCOP}</label>
+                {CBDOCOP}
+            </div>
+        </fieldset>
+
+        <fieldset class="thd">
+            <div>
+                <label>{DOANAS}</label>
+                {CBDOANAS}
+            </div>
+        </fieldset>
+    </div>
+
+    <footer>
+        <input class="btn btn-primary" type="submit" name="login_button" value="{Tampil}" onclick="document.login_form.is_excel.value = '';document.login_form.submit();" />
+        <input class="btn btn-default" type="button" name="btn_print" value="PRINT" onclick="window.print();">
+        <input class="btn btn-default" type="submit" name="btn_xls" value="{{Excel}}" onclick="document.login_form.is_excel.value = 1;document.login_form.submit();" />
+        <input class="btn btn-default" type="button" name="btn_close" value="{Tutup}" onclick="JavaScript:window.close();" />
+    </footer>
+</form>
+
+<table width="100%" class="typ1 strp">
+    <thead>
+        <tr>
+            <th width="3%" align="center">NO</th>
+            <th width="4%" align="center">{MRN}</th>
+            <th width="10%" align="center">{NAME}</th>
+            <th width="3%" align="center">{{Jenis Kelamin}}</th>
+            <th width="10%" align="center">{{Umur}}</th>
+            <th width="10%" align="center">{DOCTOR}</th>
+            <th width="7%" align="center">{ADM DATE}</th>
+            <th width="7%" align="center">{{PENJAMIN}}</th>
+            <th width="7%" align="center">{{MULAI OPERASI}}</th>
+            <th width='7%' align='center'>{{JAM MASUK KAMAR PERSIAPAN}}</th>
+            <th width='7%' align='center'>{{JAM KELUAR KAMAR PEMULIHAN}}</th>
+            <th width="7%" align="center">{{SELESAI OPERASI}}</th>
+            <th width="7%" align="center">{{TANGGAL KELUAR}}</th>
+            <th width="25%" align="center">{{DIAGNOSA}}</th>
+            <th width="25%" align="center">{{ICD 9 CM}}</th>
+            <th width="5%" align="center">{{ODC}}</th>
+            <th width="10%" align="center">{{JENIS OPERASI}}</th>
+            <!-- <th width="10%" align="center">{{TIPE OPERASI}}</th> -->
+            <!--th width="10%" align="center">{{TIPE ANASTESI}}</th-->
+						<th width="10%" align="center">{{TIPE PENJAMIN}}</th>
+            <th width="10%" align="center">{TIPE_OK}</th>
+            <th width="10%" align="center">{{TIPE ASA}}</th>
+            <th width="10%" align="center">{{TIPE OK}}</th>
+            <th width="10%" align="center">{{DETAIL TINDAKAN}}</th>
+            <th width="10%" align="center">{{DOKTER OPERATOR}}</th>
+            <th width="10%" align="center">{{ASS. DOKTER OPERATOR}}</th>
+            <th width="10%" align="center">{{DOKTER ANESTESI}}</th>
+            <th width="10%" align="center">{{ASS. DOKTER ANESTESI}}</th>
+            <th width="10%" align="center">{{DOKTER RESUSITATOR}}</th>
+            <th width="10%" align="center">{{DOKTER LAINNYA}}</th>
+            <th width="10%" align="center">{{TIM ASISTEN INTERNAL OPERATOR}}</th>
+            <th width="10%" align="center">{{PERAWAT INSTRUMENT}}</th>
+            <th width="10%" align="center">{{PERAWAT SIRKULER}}</th>
+            <th width="10%" align="center">{{KEDATANGAN REGISTRASI}}</th>
+        </tr>
+    </thead>
+    <tbody>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <tr>
+            <td align="center">{VNO}</td>
+            <td align="center">{VMRN}</td>
+            <td>{VNAMA}</td>
+            <td align="center">{VSEX}</td>
+            <td align="center">{VAGE}</td>
+            <td align="center">{VDOCTOR}</td>
+            <td align="center">{VTANGGAL_DAFTAR}</td>
+            <td align="center">{VPENJAMIN}</td>
+            <td align="center">{VTANGGAL_OPERASI}</td>
+            <td align='center'>{VJAM_MASUK_OK}</td>
+            <td align='center'>{VJAM_KELUAR_OK}</td>
+            <td>{VTANGGALSELESAIOP}</td>
+            <td>{VTANGGALKELUAR}</td>
+            <td>{VLOGOPERASI}</td>
+            <td>{ICD9BOX}</td>
+            <td align="center">{VODC}</td>
+            <td align="center">{VTOP}</td>
+            <!-- <td align="center">{VJOP}</td> -->
+            <!--td align="center">{VTPANAS}</td-->
+						<td align="center">{VTIPE_PENJAMIN}</td>
+            <td align="center">{VTIPE_OK}</td>
+            <td align="center">{VTPASA}</td>
+            <td>{VTREATMENT}</td>
+            <td>{VDET_TDK}</td>
+            <td>{VDR_OP}</td>
+            <td>{VASS_DR_OP}</td>
+            <td>{VDR_ANAS}</td>
+            <td>{VASS_DR_ANAS}</td>
+            <td>{VDR_RES}</td>
+            <td>{VDR_OTHER}</td>
+            <td>{VTIM_ASISTEN}</td>
+            <td>{VPER_INS}</td>
+            <td>{VPER_SIR}</td>
+            <td>{VPERUJUK}</td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+    </tbody>
+    <tfoot>
+        <tr>
+            <td colspan="31">&nbsp;</td>
+        </tr>
+    </tfoot>
+</table>
+
+<!-- ED: report_ok.html -->

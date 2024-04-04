@@ -1,0 +1,234 @@
+<link rel="stylesheet" href="assets/bootstrap/bootstrap-theme.css">
+<style>
+    .box {
+        padding: 32px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: space-between;
+        height: 100%;
+        box-sizing: border-box;
+    }
+
+    div.mobile-connected {
+        width: 400px;
+    }
+
+    table {
+        width: 100%;
+    }
+
+    .action-container {
+        width: 100%;
+        display: flex;
+        justify-content: space-between;
+    }
+
+    .content-image {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .emptystate-image {
+        margin-bottom: 24px;
+    }
+
+    .text-center {
+        text-align: center;
+    }
+
+    input:read-only {
+        background-color: #A1A5B7;
+    }
+</style>
+<div class="box">
+    <div>&nbsp;</div>
+    
+    <div class="content-image empty-state">
+        <img class="emptystate-image" src="images/mobile/emptystate_mobileapps.jpg" alt="Empty State" width="250">
+        <p>Nomor RM ini belum terhubung dengan akun manapun di Mobile Apps</p>
+    </div>
+    
+    <div class="mobile-connected text-center"><p id="text-detail">Nomor RM ini terhubung dengan detail akun berikut</p></div>
+
+    <div class="mobile-connected">
+        <table>
+            <tr>
+                <td>NIK</td>
+                <td><input type="text" value="{nat_id_nr}" name="nat_id_nr" id="nat_id_nr"></td>
+            </tr>
+            <tr>
+                <td>Nama Lengkap</td>
+                <td><input type="text" readonly name="nama_pasien" id="nama_pasien"></td>
+            </tr>
+            <tr>
+                <td>Email</td>
+                <td><input type="text" readonly name="email" id="email"></td>
+            </tr>
+            <tr>
+                <td>No Handphone</td>
+                <td><input type="text" readonly name="phone_nr" id="phone_nr"></td>
+            </tr>
+        </table>
+    </div>
+
+    <div class="action-container">
+        <button class="btn btn-light" onclick="window.close()">Tutup</button>
+        <button class="btn btn-primary empty-state" id="btn-integrate">Integrasikan Akun</button>
+        <button class="btn btn-primary search-button" id="btn-cari">Cari Akun</button>
+        <button class="btn btn-danger mobile-connected" id="btn-reset-status">Reset Status Integrasi</button>
+    </div>
+</div>
+
+<script>
+    const $emptyStateImage = $('.empty-state');
+    const $connectedState = $('.mobile-connected');
+    const $nameInput = $('#nama_pasien');
+    const $emailInput = $('#email');
+    const $phoneInput = $('#phone_nr');
+    const $nikInput = $('#nat_id_nr');
+    const $resetButton = $('#btn-reset-status');
+    const $integrateButton = $('#btn-integrate');
+    const $searchButton = $('#btn-cari');
+    const $textDetail = $('#text-detail');
+
+    let pid = "{pid}";
+
+    $emptyStateImage.hide();
+    $connectedState.hide();
+    $searchButton.hide();
+
+    function resetRm(){
+            return NewWindow("index.php?mod=authentifikasi&mode=admin&autgid=29&description=Otorisasi_Reset_RM_Mobile_Apps", "harga_jual", 600, 500, "no");
+    }
+
+    function set_val(){
+            NewWindow('index.php?mod=reset_rm_mobile&pid='+pid+'&{SID}', 'reset_rm', 600, 500, 'no');
+    }
+
+    $(() => {
+        let connect = false;
+
+        initIndex(pid);
+
+        $searchButton.click(async () => {
+            try {
+                let { data: { success, data, message } } = await integrate();
+                
+                if (!success) {
+                    throw new Error(message);
+                }
+
+                let remapped = {
+                    search_result: true,
+                    name_real: data.nama,
+                    email: data.email,
+                    mobile_nr1: data.no_hp,
+                    nat_id_nr: data.idcard,
+                };
+
+                return renderIndex(remapped);
+            } catch (error) {
+                alert(error);
+                return;
+            }
+        });
+        
+        $integrateButton.click(async () => {
+            const name = $nameInput.val();
+            const email = $emailInput.val();
+            const phone = $phoneInput.val();
+
+            if (connect) {
+                let { success, message } = await integrate({name, email, phone});
+
+                alert(message);
+
+                if (!success) return;
+
+                window.opener.PatientProfile.fillProfile();
+
+                return window.close();
+            }
+
+            $textDetail.html('Nomor RM ini akan terhubung dengan detail akun berikut');
+            
+            $emptyStateImage.hide();
+            $connectedState.show();
+            $resetButton.hide();
+            $searchButton.show();
+
+            return;
+        });
+
+        $resetButton.click(() => {
+            resetRm();
+        });
+
+        async function integrate({ name='', phone='', email='' }={})
+        {
+            let url = `index.php?mod=patient_popup&cmd=apiIntegrasiMobile&pid=`+pid+`&connect=`+connect;
+
+            if (name && phone && email) {
+                url += '&name='+name+'&phone='+phone+'&email='+email;
+            }
+            
+            try {
+                let result = await $.get(url);
+                result = JSON.parse(result);
+
+                if (!result.success) {
+                    throw new Error('Gagal melakukan koneksi');
+                }
+
+                return result;
+            } catch (error) {
+                alert(error);
+            }
+        }
+
+        function renderIndex(data)
+        {
+            if (data.mobile_sync_status === 'f') {
+                $emptyStateImage.show();
+
+                return true;
+            }
+            
+            if (!connect && data.search_result) {
+                $resetButton.hide();
+                $searchButton.hide();
+                $integrateButton.show();
+                
+                connect = true;
+            }
+            
+            if (!connect && !data.search_result) {
+                $connectedState.show();
+            }
+            
+            $nameInput.val(data.name_real);
+            $emailInput.val(data.email);
+            $phoneInput.val(data.mobile_nr1);
+            $nikInput.val(data.nat_id_nr);
+
+            return false;
+        }
+
+        async function initIndex(pid)
+        {
+            try {
+                let data = await $.get(`index.php?mod=patient_popup&cmd=apiDetailStatusIntegrasi&pid=`+pid);
+                
+                renderIndex(JSON.parse(data));
+
+                return true;
+            } catch (error) {
+                
+                return false;
+            }
+        }
+    })
+</script>

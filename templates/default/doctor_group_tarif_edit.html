@@ -1,0 +1,135 @@
+<!-- start doctor_group_tarif_edit.html --> 
+<script language="JavaScript">
+function chkform_addform(frm)
+{
+	if (!checkBlank(frm.egname)) return false;
+	if (!checkBlankAndNumber(frm.egstdrate)) return false;
+	if (!checkBlankAndNumber(frm.egstdrate_p)) return false;
+	if (!checkBlankAndNumber(frm.egtarif_rs)) return false;
+	if (!checkBlankAndNumber(frm.egtarif_rs_p)) return false;
+	if (!checkBlankAndNumber(frm.egshare_konsul)) return false;
+	
+	if (!checkBlankAndNumber(frm.egstdrate_malam)) return false;
+	if (!checkBlankAndNumber(frm.egstdrate_p_malam)) return false;
+	if (!checkBlankAndNumber(frm.egtarif_rs_malam)) return false;
+	if (!checkBlankAndNumber(frm.egtarif_rs_p_malam)) return false;
+	if (!checkBlankAndNumber(frm.egshare_konsul_m)) return false;
+	
+	//alert(isNaN(frm.share_konsul.value));return false;
+	if ((parseFloat(frm.egshare_konsul.value) > 100)||(parseFloat(frm.egshare_konsul.value) < 0)||(isNaN(frm.egshare_konsul.value))) 
+	{
+		alert("Sharing Konsultasi MAX 100% & MIN 0%");
+		return false;
+	}
+	return true;
+}
+
+function persentase(num)
+{
+	obj1 = addform.egstdrate;
+	obj2 = addform.egshare_konsul;
+	alert(num + ' : ' + obj1.value);
+	res_val = (num*100)/obj1.value;
+	obj2.value = res_val.toFixed(3);
+}
+function persentase2(num)
+{
+	obj1 = addform.egstdrate_malam;
+	obj2 = addform.egshare_konsul_m;
+	res_val = (num*100)/obj1.value;
+	obj2.value = res_val.toFixed(3);
+}
+
+</script>
+<div align="center"> 
+  <table width="100%"  cellspacing="0" >
+    <tr> 
+      <td align="left"><span class="pagetitle"><img src="images/data_medis.gif" align="absmiddle">
+        {TITLE}</span></td>
+    </tr>
+  </table>
+  <br>
+  <form action="?mod=popup_group_tarif&cmd=group_tarif_edit_act&{SID}" name="addform" method="post" ENCTYPE="multipart/form-data" onSubmit="return chkform_addform(this);">    
+  <input name="egid" type="hidden" value="{egid}" />
+    <table width="100%"    >
+      <tr>
+        <td height="15" colspan="4" align="left" >I. {Group}</td>
+      </tr>
+	  <tr> 
+        <td width="4%" height="15" align="left">&nbsp;</td>
+        <td width="35%" height="15" align="left">{Nama Group}</td>
+        <td height="15" colspan="2" align="left"><span >
+          <input name="egname" type="text"  id="egname" value="{egname}" size="50" />
+        </span></td>
+      </tr>
+      <tr> 
+        <td height="15" colspan="4" align="left" >II. {Poliklinik_Pagi}</td>
+      </tr>
+      <tr> 
+        <td width="4%" height="15" align="left">&nbsp;</td>
+        <td width="35%" height="15" align="left">&nbsp;</td>
+        <td width="18%" height="15" align="left">{Pasien_Umum}</td>
+        <td width="43%" align="left">{Pasien_Perusahaan}</td>
+      </tr>
+      <tr> 
+        <td height="22" align="right">&nbsp;</td>
+        <td align="left">{DOCTOR_TARIF}</td>
+        <td align="left" ><input name="egstdrate" type="text"  id="egstdrate" value="{egstdrate}" size="15" maxlength="63"> 
+          &nbsp;&nbsp;&nbsp;&nbsp; 
+          <!--{VHARGA_DOKTER}-->        </td>
+        <td align="left" ><input name="egstdrate_p" type="text"  id="egstdrate_p" value="{egstdrate_p}" size="15" maxlength="63"> 
+          <!--{VHARGA_DOKTER}-->        </td>
+      </tr>
+      <tr> 
+        <td height="22" align="right">&nbsp;</td>
+        <td align="left">{RS_TARIF}</td>
+        <td align="left" ><input name="egtarif_rs" type="text"  id="egtarif_rs" value="{egtarif_rs}" size="15"></td>
+        <td align="left" ><input name="egtarif_rs_p" type="text"  id="egtarif_rs_p" value="{egtarif_rs_p}" size="15"></td>
+      </tr>
+      <tr> 
+        <td height="22" align="right">&nbsp;</td>
+        <td align="left">{SHARE_KONSUL} </td>
+        <td colspan="2" align="left" > {Rp.} 
+          <input type="text" name="textfield" onKeyUp="persentase(this.value);" >
+          =
+          <input name="egshare_konsul" type="text"  id="egshare_konsul" value="{egshare_konsul}" size="6" maxlength="6">
+          % </td>
+      </tr>
+      <tr> 
+        <td height="15" colspan="4" >II. {Poliklinik_Sore}</td>
+      </tr>
+      <tr> 
+        <td height="22" align="right">&nbsp;</td>
+        <td align="left">&nbsp;</td>
+        <td align="left">{Pasien_Umum}</td>
+        <td align="left">{Pasien_Perusahaan}</td>
+      </tr>
+      <tr> 
+        <td height="22" align="right">&nbsp;</td>
+        <td align="left">{DOCTOR_TARIF}</td>
+        <td align="left" ><input name="egstdrate_malam" type="text" id="egstdrate_malam" value="{egstdrate_malam}" size="15" ></td>
+        <td align="left" ><input name="egstdrate_p_malam" type="text" id="egstdrate_p_malam" value="{egstdrate_p_malam}" size="15" ></td>
+      </tr>
+      <tr> 
+        <td height="22" align="right">&nbsp;</td>
+        <td align="left">{RS_TARIF}</td>
+        <td align="left" ><input name="egtarif_rs_malam" type="text"  id="egtarif_rs_malam" value="{egtarif_rs_malam}" size="15"></td>
+        <td align="left" ><input name="egtarif_rs_p_malam" type="text"  id="egtarif_rs_p_malam" value="{egtarif_rs_p_malam}" size="15"></td>
+      </tr>
+      <tr> 
+        <td height="22" align="right">&nbsp;</td>
+        <td align="left">{SHARE_KONSUL} </td>
+        <td colspan="2" align="left" >{Rp.} 
+          <input type="text" name="textfield2" onKeyUp="persentase2(this.value);" >
+          = 
+          <input name="egshare_konsul_m" type="text"  id="egshare_konsul_m" value="{egshare_konsul_m}" size="6" maxlength="6">
+          % </td>
+      </tr>
+    </table>
+    <br>
+	<input name="kirim" type="submit" id="kirim"  value="{SUBMIT}">
+      <input name="batal" type="button" id="batal" value="{CANCEL}"  onClick="window.close();">      
+        
+ </form>
+<!-- end doctor_group_tarif_edit.html -->
+</div>

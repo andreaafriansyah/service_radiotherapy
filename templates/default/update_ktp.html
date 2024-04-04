@@ -1,0 +1,22 @@
+<h1>EDIT NO KTP / NIK PASIEN</h1>
+<form name="form" id="form" method="post" action="?mod=verifikasi_bpjs&cmd=update_ktp_act" style="width:50%; margin:auto">
+<input type="hidden" name="pid" value="{PID}" />
+<table width="100%" border="1">
+  <tr>
+    <td class="label">Nama Pasien</td>
+    <td>{VNAMAPASIEN}</td>
+  </tr>
+  <tr>
+    <td class="label">NO KTP / NIK Lama</td>
+    <td>{VKTP}</td>
+  </tr>
+  <tr>
+    <td class="label">No KTP / NIK Baru</td>
+    <td><input type="text" name="ktp" id="ktp" /></td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center"><input type="submit" value="Simpan Perubahan"  id="submit"/></td>
+    </tr>
+</table>
+
+</form>

@@ -1,0 +1,114 @@
+<!-- START: rekap_per_pasien_igd.html -->
+
+<script type="text/javascript">
+	function do_printxls (type) {
+		$link = "cetak.php?mod=rekap_per_pasien_igd_prn";
+		$link += "&tgl1="+frm.tgl1.value;
+		$link += "&tgl2="+frm.tgl2.value;
+		$link += "&did="+frm.did.value;
+		$link += "&doctor_id="+frm.doctor_id.value;
+		$link += "&reg_status="+frm.reg_status.value;
+
+		if (type == 1) {
+			$link += "&is_excel=yes";
+			window.location.replace($link);
+		} else {
+			$link += "&is_print=yes";
+			popFullScreen($link);
+		};
+	}
+</script>
+<div class="general-container">
+
+
+	<form name="frm" id="frm" method="POST" action="?mod=rekap_per_pasien_igd&{SID}" class="forms">
+		<header>{TITLE}</header>
+		<div class="padding-10 form-bg">
+			
+			<fieldset class="fth">
+				<div>
+					<label class="float-fix">{PERIODE}</label>
+					<input class="float" style="width: 35%" type="text" name="tgl1" id="tgl1" value="{VTGL1}" size="20" maxlength="10" readonly="" />
+					<span class="float fas fa-calendar-alt append" style="margin-right: 2px;" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+			        <input class="float" style="width: 35%" type="text" name="tgl2" id="tgl2" value="{VTGL2}" size="20" maxlength="10" readonly="" />
+			        <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl2', 'dd-mm-y')"></span>
+				</div>
+			</fieldset>
+			<fieldset class="fth">
+				<div>
+					<label>{DEPT}</label>
+					{CBDEPT}
+				</div>
+			</fieldset>
+			<fieldset class="fth">
+				<div>
+					<label>{DOK}</label>
+					{CBDOK}
+				</div>
+			</fieldset>
+			<fieldset class="fth">
+				<div>
+					<label>{KET_PULANG}</label>
+					{CBKET_PULANG}
+				</div>
+			</fieldset>
+
+		</div>
+		<footer>
+			<input class="btn btn-default" type="button" name="xls" id="xls" value="Simpan ke Excel" onclick="do_printxls(1);" />
+			<input class="btn btn-default" type="button" name="print" id="print" value="Cetak" onclick="do_printxls();" />
+			<input class="btn btn-primary" type="submit" name="view" id="view" value="Lihat" />
+		</footer>
+		<header style="border-top: 1px solid #ccc;">Data Pasien</header>
+		<table width="100%" class="typ1 strp noborder noshadow">
+			<thead>
+				<tr>
+					<th rowspan="2" width="5%">No</th>
+					<th rowspan="2" width="10%">{TGL_REG}</th>
+					<th rowspan="2" width="5%">{{No Registrasi}}</th>
+					<th colspan="2">{STAT_PASIEN}</th>
+					<th rowspan="2" width="5%">{NO_RM}</th>
+					<th rowspan="2" width="15%">{NAMA_PASIEN}</th>
+					<th rowspan="2" width="10%">{AGE}</th>
+					<th rowspan="2" width="5%">{DEPT}</th>
+					<th rowspan="2" width="15%">{DOK}</th>
+					<th colspan="3">{DIAG}</th>
+					<th rowspan="2" width="10%">{KET_PULANG}</th>
+				</tr>
+				<tr>
+					<th width="5%">{NEW}</th>
+					<th width="5%">{OLD}</th>
+					<th width="5%">{KODE}</th>
+					<th width="10%">{NAMA}</th>
+					<th width="10%">{{Diagnosa Freetext}}</th>
+				</tr>
+			</thead>
+			<tbody>
+				<!-- BEGIN DYNAMIC BLOCK: row -->
+				<tr>
+					<td align="center">{VNO}</td>
+					<td align="center">{VTGL_REG} {VJAM_REG}</td>
+					<td align="center">{VNO_REG}</td>
+					<td align="center">{VSTAT_PASIEN_N}</td>
+					<td align="center">{VSTAT_PASIEN_O}</td>
+					<td align="center">{VNO_RM}</td>
+					<td>{VNAMA_PASIEN}</td>
+					<td align="center">{VAGE}</td>
+					<td align="center">{VDEPT}</td>
+					<td>{VDOK}</td>
+					<td>{VDIAG_K}</td>
+					<td>{VDIAG_N}</td>
+					<td>{VDIAG_FREETEXT}</td>
+					<td>
+            <a href="?mod=ugd_popup&cmd=ugd_notes&pid={VPID}&regpid={VREGPID}&{SID}" title="IGD Notes" onclick="NewWindow(this.href, 'notest_igd', 600, 400, 'yes');return false;">
+              {VKET_PULANG}
+            </a>
+          </td>
+				</tr>
+				<!-- END DYNAMIC BLOCK: row -->
+			</tbody>
+		</table>
+	</form>
+</div>
+
+<!-- END: rekap_per_pasien_igd.html -->

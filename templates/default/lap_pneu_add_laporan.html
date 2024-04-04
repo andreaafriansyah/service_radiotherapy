@@ -1,0 +1,307 @@
+<script type="text/javascript">
+    $(document).ready(function() {
+        $("#bun10_1").autocomplete("?mod=mutu_nh&cmd=searchPegawai", {
+            minChars: 1,
+            width: 350,
+            mustMatch: false
+        });
+
+        $("#bun10_1").result(function(event, data, formatted) {
+            if (data) {
+                var pid = data[1];
+                $.post('?mod=mutu_nh&cmd=getTTDPegawai',{pid:pid},
+                        function(data) {
+                            var hasil = $.evalJSON(data);
+                            if(hasil[0].status=='1'){        
+                                $("#image_ttd_1").attr("src",hasil[1].ttd);
+                                $("#bun11_1").val(hasil[1].ttd);
+                            } else {
+                                alert('Data TTD Tidak Ada');
+                            }
+                        }
+                );   
+            }
+                
+        });
+
+        $("#bun10_2").autocomplete("?mod=mutu_nh&cmd=searchPegawai", {
+            minChars: 1,
+            width: 350,
+            mustMatch: false
+        });
+
+        $("#bun10_2").result(function(event, data, formatted) {
+            if (data) {
+                var pid = data[1];
+                $.post('?mod=mutu_nh&cmd=getTTDPegawai',{pid:pid},
+                        function(data) {
+                            var hasil = $.evalJSON(data);
+                            if(hasil[0].status=='1'){        
+                                $("#image_ttd_2").attr("src",hasil[1].ttd);
+                                $("#bun11_2").val(hasil[1].ttd);
+                            } else {
+                                alert('Data TTD Tidak Ada');
+                            }
+                        }
+                );   
+            }
+                
+        });
+
+        $("#bun10_3").autocomplete("?mod=mutu_nh&cmd=searchPegawai", {
+            minChars: 1,
+            width: 350,
+            mustMatch: false
+        });
+
+        $("#bun10_3").result(function(event, data, formatted) {
+            if (data) {
+                var pid = data[1];
+                $.post('?mod=mutu_nh&cmd=getTTDPegawai',{pid:pid},
+                        function(data) {
+                            var hasil = $.evalJSON(data);
+                            if(hasil[0].status=='1'){        
+                                $("#image_ttd_3").attr("src",hasil[1].ttd);
+                                $("#bun11_3").val(hasil[1].ttd);
+                            } else {
+                                alert('Data TTD Tidak Ada');
+                            }
+                        }
+                );   
+            }
+                
+        });
+    });
+
+
+function revisi(mpid)
+{
+  var result=window.prompt("Alasan Revisi :");
+  if (result==null) {
+      alert('Alasan Revisi harus diisi !');       
+      return false;
+  }
+  window.location.replace('?mod={mod}&cmd=lap_pneu_add_laporan&pid={pid}&regpid={regpid}&mpid='+mpid);
+}
+
+function allHistory(x){
+    if(x=='1'){
+        window.location.replace('?mod={mod}&cmd=lap_pneu_add_laporan&regpid={regpid}&pid={pid}&mpid={mpid}&all=2&{SID}');
+    }else{
+        window.location.replace('?mod={mod}&cmd=lap_pneu_add_laporan&regpid={regpid}&pid={pid}&mpid={mpid}&all=1&{SID}');
+    }
+}
+</script>
+<style type="text/css">
+    .label {
+        text-align: ;
+    }
+
+    .txt {
+        width: 100%%
+    }
+</style>
+
+    <div class="listing">
+      <table width="100%">
+        <tr>
+          <th colspan="4">Histori FORM INPUT LAPORAN PENCEGAHAN PNEUMONIA</th>
+        </tr>
+        <tr>
+          <th>No</th>
+          <th>Tanggal</th>
+          <th>User</th>
+          <th width="40%">Fungsi</th>
+        </tr>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <tr>
+          <td align="center">{VNO}</td>
+          <td align="center">{VTANGGAL}</td>
+          <td align="center">{VUSER}</td>
+          <td align="center">{REVISI}<!--  {HAPUS} {PREVIEW} --></td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+        <tr>
+            <td colspan="4" class="label"><a href="#" onclick="allHistory({VALLHIS})" id="allhis">{VDESKRIPSIHIS}</a></td>
+        </tr>
+      </table>
+    </div>
+
+<form name="frm" id="frm" method="POST" action="?mod={mod}&cmd=act_lap_pneu_add_laporan&regpid={regpid}&pid={pid}&mpid={mpid}&{SID}" class="centered">
+    <input type="hidden" name="miid" value="{miid}">
+    <head>
+        <h2>FORM INPUT LAPORAN PENCEGAHAN PNEUMONIA</h2>
+    </head>
+    <table width="100%">
+        <tr>
+            <td class="label" width="20%">Nama Pasien</td>
+            <td width="30%">{nama}</td>
+            <td class="label" width="20%">No RM</td>
+            <td width="30%">{norm}</td>
+        </tr>
+        <tr>
+            <td class="label" width="20%">Tgl Lahir</td>
+            <td width="30%">{tgl}</td>
+            <td class="label" width="20%">Ruang / No Registrasi</td>
+            <td width="30%">{ruang}</td>
+        </tr>
+    </table>
+    <table width="100%">
+        <tr>
+            <td class="label" width="20%">Tanggal</td>
+            <td>
+                <input type="text" style="width:87%" readonly="" id="tanggal" name="tanggal" value="{tanggal}" maxlength="10" size="26" />
+                <img width="16"  onclick="return showCalendar('tanggal', 'dd-mm-y')" src="images/date_picker.gif" />
+            </td>
+        </tr>
+    </table>
+    <table width="100%">
+        <tr>
+            <td align="center" style="font-size: 14px;" width="5%" class="label">No</td>
+            <td align="center" style="font-size: 14px;" width="65%" class="label">Komponen Bundles</td>
+            <td align="center" style="font-size: 14px;" width="10%" class="label">Pagi</td>
+            <td align="center" style="font-size: 14px;" width="10%" class="label">Siang</td>
+            <td align="center" style="font-size: 14px;" width="10%" class="label">Malam</td>
+        </tr>
+        <tr>
+            <td class="label" align="center">1</td>
+            <td style="font-weight: bold;">Hand Hygiene dengan menggunakan 5 momen kebersihan tangan.</td>
+            <td align="center"><input type="checkbox" name="bun1_1" value="t" {bun1_1}></td>
+            <td align="center"><input type="checkbox" name="bun1_2" value="t" {bun1_2}></td>
+            <td align="center"><input type="checkbox" name="bun1_3" value="t" {bun1_3}></td>
+        </tr>
+        <tr>
+            <td class="label" align="center">2</td>
+            <td style="font-weight: bold;">Posisi kepala 30&deg; - 45&deg; bila tidak ada kontra indikasi</td>
+            <td align="center"><input type="checkbox" name="bun2_1" value="t" {bun2_1}></td>
+            <td align="center"><input type="checkbox" name="bun2_2" value="t" {bun2_2}></td>
+            <td align="center"><input type="checkbox" name="bun2_3" value="t" {bun2_3}></td>
+        </tr>
+        <tr>
+            <td class="label" align="center">3</td>
+            <td style="font-weight: bold;">Oral hygiene setiap 8 - 12 jam dengan menggunakan bahan dasar anti septik clorhexidine 0,2%</td>
+            <td align="center"><input type="checkbox" name="bun3_1" value="t" {bun3_1}></td>
+            <td align="center"><input type="checkbox" name="bun3_2" value="t" {bun3_2}></td>
+            <td align="center"><input type="checkbox" name="bun3_3" value="t" {bun3_3}></td>
+        </tr>
+        <tr>
+            <td class="label" align="center">4</td>
+            <td style="font-weight: bold;">Manajemen sekresi oropharingeal dan tracheal:</td>
+            <td align="center"></td>
+            <td align="center"></td>
+            <td align="center"></td>
+        </tr>
+        <tr>
+            <td class="label" align="center"></td>
+            <td>1) Suctioning dengan memperhatikan teknik aseptik.</td>
+            <td align="center"><input type="checkbox" name="bun4_1_1" value="t" {bun4_1_1}></td>
+            <td align="center"><input type="checkbox" name="bun4_1_2" value="t" {bun4_1_2}></td>
+            <td align="center"><input type="checkbox" name="bun4_1_3" value="t" {bun4_1_3}></td>
+        </tr>
+        <tr>
+            <td class="label" align="center"></td>
+            <td>2) Petugas yang melakukan suctioning menggunakan alat pelindung diri (APD).</td>
+            <td align="center"><input type="checkbox" name="bun4_2_1" value="t" {bun4_2_1}></td>
+            <td align="center"><input type="checkbox" name="bun4_2_2" value="t" {bun4_2_2}></td>
+            <td align="center"><input type="checkbox" name="bun4_2_3" value="t" {bun4_2_3}></td>
+        </tr>
+        <tr>
+            <td class="label" align="center"></td>
+            <td>3) Gunakan kateter suction sekali pakai</td>
+            <td align="center"><input type="checkbox" name="bun4_3_1" value="t" {bun4_3_1}></td>
+            <td align="center"><input type="checkbox" name="bun4_3_2" value="t" {bun4_3_2}></td>
+            <td align="center"><input type="checkbox" name="bun4_3_3" value="t" {bun4_3_3}></td>
+        </tr>
+        <tr>
+            <td class="label" align="center"></td>
+            <td>*4) Tidak sering membuka selang/tubing ventilator </td>
+            <td align="center"><input type="checkbox" name="bun4_4_1" value="t" {bun4_4_1}></td>
+            <td align="center"><input type="checkbox" name="bun4_4_2" value="t" {bun4_4_2}></td>
+            <td align="center"><input type="checkbox" name="bun4_4_3" value="t" {bun4_4_3}></td>
+        </tr>
+        <tr>
+            <td class="label" align="center"></td>
+            <td>*5) Perhatikan kelembaban pada humidifire ventilator</td>
+            <td align="center"><input type="checkbox" name="bun4_5_1" value="t" {bun4_5_1}></td>
+            <td align="center"><input type="checkbox" name="bun4_5_2" value="t" {bun4_5_2}></td>
+            <td align="center"><input type="checkbox" name="bun4_5_3" value="t" {bun4_5_3}></td>
+        </tr>
+        <tr>
+            <td class="label" align="center"></td>
+            <td>*6) Tubing ventilator diganti bila kotor</td>
+            <td align="center"><input type="checkbox" name="bun4_6_1" value="t" {bun4_6_1}></td>
+            <td align="center"><input type="checkbox" name="bun4_6_2" value="t" {bun4_6_2}></td>
+            <td align="center"><input type="checkbox" name="bun4_6_3" value="t" {bun4_6_3}></td>
+        </tr>
+        <tr>
+            <td class="label" align="center">5</td>
+            <td style="font-weight: bold;">Melakukan pengkajian setiap hari sedasi dan extubasi:</td>
+            <td align="center"></td>
+            <td align="center"></td>
+            <td align="center"></td>
+        </tr>
+        <tr>
+            <td class="label" align="center"></td>
+            <td>*1) Melakukan pengkajian penggunaan obat sedasi dan dosis obat.</td>
+            <td align="center"><input type="checkbox" name="bun5_1_1" value="t" {bun5_1_1}></td>
+            <td align="center"><input type="checkbox" name="bun5_1_2" value="t" {bun5_1_2}></td>
+            <td align="center"><input type="checkbox" name="bun5_1_3" value="t" {bun5_1_3}></td>
+        </tr>
+        <tr>
+            <td class="label" align="center"></td>
+            <td>*2) Bangunkan pasien setiap hari, nilai responnya untuk melihat apakah sudah dapat dilakukan penyapihan modus pemberian ventilasi</td>
+            <td align="center"><input type="checkbox" name="bun5_2_1" value="t" {bun5_2_1}></td>
+            <td align="center"><input type="checkbox" name="bun5_2_2" value="t" {bun5_2_2}></td>
+            <td align="center"><input type="checkbox" name="bun5_2_3" value="t" {bun5_2_3}></td>
+        </tr>
+        <tr>
+            <td class="label" align="center">6</td>
+            <td style="font-weight: bold;">Peptic ulcer disease Prophylaxis diberikan pada pasien-pasien dengan risiko tinggi</td>
+            <td align="center"><input type="checkbox" name="bun6_1" value="t" {bun6_1}></td>
+            <td align="center"><input type="checkbox" name="bun6_2" value="t" {bun6_2}></td>
+            <td align="center"><input type="checkbox" name="bun6_3" value="t" {bun6_3}></td>
+        </tr>
+        <tr>
+            <td class="label" align="center">7</td>
+            <td style="font-weight: bold;">Pemberian therapi Anti Biotik</td>
+            <td align="center"><input type="checkbox" name="bun7_1" value="t" {bun7_1}></td>
+            <td align="center"><input type="checkbox" name="bun7_2" value="t" {bun7_2}></td>
+            <td align="center"><input type="checkbox" name="bun7_3" value="t" {bun7_3}></td>
+        </tr>
+        <tr>
+            <td class="label" align="center">8</td>
+            <td style="font-weight: bold;">*Berikan Deep Vein Trombosis (DVT) Prophylaxis</td>
+            <td align="center"><input type="checkbox" name="bun8_1" value="t" {bun8_1}></td>
+            <td align="center"><input type="checkbox" name="bun8_2" value="t" {bun8_2}></td>
+            <td align="center"><input type="checkbox" name="bun8_3" value="t" {bun8_3}></td>
+        </tr>
+        <tr>
+            <td class="label" align="center">9</td>
+            <td style="font-weight: bold;">Tanda muncul infeksi</td>
+            <td align="center"><input type="checkbox" name="bun9_1" value="t" {bun9_1}></td>
+            <td align="center"><input type="checkbox" name="bun9_2" value="t" {bun9_2}></td>
+            <td align="center"><input type="checkbox" name="bun9_3" value="t" {bun9_3}></td>
+        </tr>
+        <tr>
+            <td class="label" align="center">10</td>
+            <td style="font-weight: bold;">Tanda Tangan dan Nama Jelas</td>
+            <td align="center">
+                <input name="bun11_1" type="hidden" id="bun11_1" value="{bun11_1}" />
+                <img width="200px" height="100px" id="image_ttd_1" src="{bun11_1}" style="display:{DISTTD};"></img><br>
+                <input type="text" name="bun10_1" id="bun10_1" value="{bun10_1}">
+            </td>
+            <td align="center">
+                <input name="bun11_2" type="hidden" id="bun11_2" value="{bun11_2}" />
+                <img width="200px" height="100px" id="image_ttd_2" src="{bun11_2}" style="display:{DISTTD};"></img><br>
+                <input type="text" name="bun10_2" id="bun10_2" value="{bun10_2}">
+            </td>
+            <td align="center">
+                <input name="bun11_3" type="hidden" id="bun11_3" value="{bun11_3}" />
+                <img width="200px" height="100px" id="image_ttd_3" src="{bun11_3}" style="display:{DISTTD};"></img><br>
+                <input type="text" name="bun10_3" id="bun10_3" value="{bun10_3}">
+            </td>
+        </tr>
+    </table>
+    <button type="submit">SIMPAN</button>
+    <button type="button" onclick="history.back();">BATAL</button>
+</form>

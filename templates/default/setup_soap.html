@@ -1,0 +1,242 @@
+<script type="text/javascript">
+	$(document).ready(function(){
+	    $("#legend-toggle").click(function(){
+	        $("#legend").slideToggle();
+	    });  
+	});
+
+	function edit_laporan(id,edit){
+		document.body.scrollTop = 0;
+		document.documentElement.scrollTop = 0;
+		document.getElementById('rep').style.boxShadow = '0 1px 3px rgba(0,0,0,0.12), 0 1px 2px rgba(0,0,0,0.24)';
+		document.getElementById('rep').style.display="";
+		$.ajax({
+            type: "POST",
+            url: "?mod=masterdata_ruprak_nh&cmd=edit_data_soap&{MYSID}",
+            data: { id: id,edit : edit },
+            dataType: "json",
+            success: function(data) {
+            	if (data.delete == 't') {
+            		alert('Status Data Behasil Dirubah!');
+            		window.location.replace('?mod=masterdata_ruprak&cmd=setup_soap&');
+            	}
+            	document.getElementById('rep').style.display="";
+            	document.getElementById('lksid').value = data.lksid;
+            	document.getElementById('param_name').innerHTML  = data.param_name;
+            	document.getElementById('grup').innerHTML  = data.grup;
+            	if (data.mandatory == 't') {
+            		document.getElementById("is_mandatory1").checked = true;
+            	}else{
+            		document.getElementById("is_mandatory2").checked = true;
+            	}
+            	
+            },
+             async:false
+        });
+	}
+	function detail(id){
+		var divsToHide = document.getElementsByClassName("grup"+id); //divsToHide is an array
+	    for(var i = 0; i < divsToHide.length; i++){
+	    	if (divsToHide[i].style.display == '') {
+	    		divsToHide[i].style.display = "none";
+	    		document.getElementById('plus'+id).style.display = '';
+	    		document.getElementById('minus'+id).style.display = 'none';
+	    	}else{
+	    		divsToHide[i].style.display = '';
+	    		document.getElementById('plus'+id).style.display = 'none';
+	    		document.getElementById('minus'+id).style.display = '';
+	    	}
+	    }
+	}
+	function batal(id){
+		document.getElementById('rep').style.display = 'none';
+
+        document.getElementById('nama_konten').value = '';
+        document.getElementById("is_mandatory").checked = false;
+	}
+</script>
+<style>
+	.btnx {
+	  background-color: #d54848;
+	  border: none;
+	  color: white;
+	  padding: 8px 8px;
+	  font-size: 11px;
+	  font-weight: bold;
+	  cursor: pointer;
+	  margin-right: 10px;
+	  float: right;
+	  margin-right: -10px;
+	  margin-top: -6px;
+	  border-top-left-radius: 10px;
+	  border-bottom-left-radius: 10px;
+	}
+
+	/* Darker background on mouse-over */
+	.btnx:hover {
+	  background-color: #8e3535;
+	  color: white;
+	}
+	.grid-containerx {
+	  display: grid;
+	  grid-template-columns: 50% 50%;
+	  padding: 10px;
+	}
+	.card {
+	  background: #fff;
+	  border-radius: 2px;
+	  display: inline-block;
+	  /*margin: 1rem;*/
+	  padding: 10px;
+	  position: relative;
+	  box-shadow: 0 1px 3px rgba(0,0,0,0.12), 0 1px 2px rgba(0,0,0,0.24);
+  	  transition: all 0.3s cubic-bezier(.25,.8,.25,1);
+	}
+	/*.card:hover {
+	  box-shadow: 0 14px 28px rgba(0,0,0,0.25), 0 10px 10px rgba(0,0,0,0.22);
+	}*/
+
+	.card-1 {
+	  background: #0A81AB;
+	  border-radius: 2px;
+	  display: inline-block;
+	  height: 20px;
+	  margin-top: 10px;
+	  margin-left: 10px;
+	  position: relative;
+	  padding: 10px;
+	  width: 93.5%;
+	  box-shadow: 0 1px 3px rgba(0,0,0,0.12), 0 1px 2px rgba(0,0,0,0.24);
+  	  transition: all 0.3s cubic-bezier(.25,.8,.25,1);
+  	  color: white;
+  	  font-weight: bold;
+	}
+	/*.card-1:hover {
+	  box-shadow: 0 8px 8px rgba(0,0,0,0.10), 0 8px 8px rgba(0,0,0,0.10);
+	}*/
+	.card-1 i{
+	  float: right;
+	  margin-right: 8px;
+	  color: white;
+	  font-size: 14pt;
+	}
+	.card-2 {
+	  background: #EDF6E5;
+	  border-radius: 2px;
+	  display: inline-block;
+	  height: 15px;
+	  margin-top: 10px;
+	  margin-left: 30px;
+	  position: relative;
+	  padding: 10px;
+	  width: 90%;
+	  box-shadow: 0 1px 3px rgba(0,0,0,0.12), 0 1px 2px rgba(0,0,0,0.24);
+  	  transition: all 0.3s cubic-bezier(.25,.8,.25,1);
+	}
+	/*.card-2:hover {
+	  box-shadow: 0 8px 8px rgba(0,0,0,0.10), 0 8px 8px rgba(0,0,0,0.10);
+	}*/
+	.card-2 label{
+	  font-size: 9pt;
+  	  vertical-align: middle;
+	}
+	.card-2 i{
+	  float: right;
+	  margin-right: 8px;
+	  color: #0A81AB;
+	  font-size: 9pt;
+	}
+
+	.card-2dis {
+	  background: #FF4848;
+	  color: white;
+	  border-radius: 2px;
+	  display: inline-block;
+	  height: 15px;
+	  margin-top: 10px;
+	  margin-left: 30px;
+	  position: relative;
+	  padding: 10px;
+	  width: 90%;
+	  box-shadow: 0 1px 3px rgba(0,0,0,0.12), 0 1px 2px rgba(0,0,0,0.24);
+  	  transition: all 0.3s cubic-bezier(.25,.8,.25,1);
+	}
+	.card-2dis:hover {
+	  box-shadow: 0 8px 8px rgba(0,0,0,0.10), 0 8px 8px rgba(0,0,0,0.10);
+	}
+	.card-2dis label{
+	  font-size: 9pt;
+  	  vertical-align: middle;
+	}
+	.card-2dis i{
+	  float: right;
+	  margin-right: 8px;
+	  color: #0A81AB;
+	  font-size: 9pt;
+	}
+</style>
+<div id="legend">
+    <div class="legend-container">
+        <table style="background: #C9E4C5;" width="100%" class="typ2 sml">
+        	<tbody>
+        		<tr>
+        			<td width="33.3%"><i class="fa fa-minus"></i> <label>: Hide List</label></td>
+        			<td width="33.3%"><i class="fa fa-plus"></i> <label>: Show List</label></td>
+        			<td width="33.3%"><i class="fa fa-edit"></i> <label>: Edit Data</label></td>
+        		</tr>
+        	</tbody>
+        </table>
+    </div>
+</div>
+<div class="general-container">
+	<form class="forms">
+		<header>
+			List Konten SOAP
+			<a class="btnx" id="legend-toggle"><i class="fas fa-info-circle"></i> Keterangan Icon</a>
+		</header>
+		<div class="grid-containerx">
+			<div class="card">
+				<!-- BEGIN DYNAMIC BLOCK: row -->
+				{card1}
+				{card2}
+				<!-- END DYNAMIC BLOCK: row -->
+			</div>
+			<div class="card">
+				<div id="rep" style="display: none;">
+					<form name="frm_head" id="frm_head" method="GET" action="" class="forms">
+						<input type="hidden" name="mod" value="masterdata_ruprak_nh">
+						<input type="hidden" name="cmd" value="act_edit_setup_soap">
+						<input type="hidden" name="lksid" id="lksid" value="">
+						<header>Form Edit Setup SOAP</header>
+						<div class="padding-10 form-bg">
+							<fieldset>
+								<div>
+									<label>Kategori</label>
+									<span style="font-weight: bold;font-size: 12pt;" id="grup"></span>
+								</div>
+							</fieldset>
+							<fieldset>
+								<div>
+									<label>Nama Konten</label>
+									<span style="font-weight: bold;font-size: 12pt;" id="param_name"></span>
+								</div>
+							</fieldset>
+							<fieldset>
+								<div>
+									<label>Tipe </label>
+									<input type="radio" name="is_mandatory" id="is_mandatory1" value="t"> Wajib Isi
+									<input type="radio" name="is_mandatory" id="is_mandatory2" value="f"> Optional
+									<br><br><font color="red" style="font-family: arial; font-size: 9pt;margin-top: 10px;">*Tipe wajib isi akan ditandai dengan blok warna merah pada judul konten</font>
+								</div>
+							</fieldset>
+						</div>
+						<footer>
+							<input type="button" name="btn_cancel" value="BATAL" onclick="batal(1);" class="btn btn-default">
+							<input type="submit" name="btn_save" value="SIMPAN" class="btn btn-primary">
+						</footer>
+					</form>
+				</div>
+			</div>
+		</div>
+	</form>
+</div>

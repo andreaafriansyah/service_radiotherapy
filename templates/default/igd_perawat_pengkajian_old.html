@@ -1,0 +1,647 @@
+<!--start igd_perawat_pengkajian.html-->
+<!--
+<link rel="stylesheet" media="all" type="text/css" href="assets/styles/timepicker.css" />
+<link rel="stylesheet" media="all" type="text/css" href="assets/styles/jquery-ui-timepicker-addon.css" />
+<script type="text/javascript" src="assets/scripts/jquery-1.10.1.min.js"></script>
+<script type="text/javascript" src="assets/scripts/jquery-ui.min.js"></script>
+<script type="text/javascript" src="assets/scripts/jquery-ui-timepicker-addon.js"></script>
+<script type="text/javascript" src="assets/scripts/jquery-ui-sliderAccess.js"></script>
+-->
+<style>
+	td.group.tits			{ background: #99BBE8; padding: 10px; }
+	td.label				{ vertical-align: middle; }
+</style>
+<script>
+$(function()
+{
+	//$('#jam').timepicker();
+});
+function cek_form()
+{
+	var x =0;
+	$('#tblInfus input, #tblInfus select').each(function(){
+		var alt = $(this);
+		//console.log(alt);
+		if (!checkBlankAndNumber(MWJ_findObj(alt.attr("id")))) { x = 1; return false; }
+	});
+
+	$('#tblObat input, #tblObat select').each(function(){
+		var alt = $(this);
+		if (!checkBlankAndNumber(MWJ_findObj(alt.attr("id")))) { x = 1; return false; }
+	});	
+
+	$('#tblAlat input').each(function(){
+		var alt = $(this);
+		if (!checkBlankAndNumber(MWJ_findObj(alt.attr("id")))) { x = 1; return false; }
+	});	
+	
+	if(x == 0)
+		document.frm.submit();
+	else
+		return false;	
+}
+
+function add_infus()
+{
+    var tblList     = document.getElementById("tblInfus");
+    var tblBody     = tblList.tBodies[0];
+	var lastRow     = tblBody.rows.length;	
+	var row         = tblBody.insertRow(lastRow);
+	var dt 			= new Date();
+	var time 		= dt.getHours() + ":" + dt.getMinutes() ;		
+	
+	var cb_nurse = '{VCB_NURSE}';
+	cb_nurse = cb_nurse.replace('name="nurse_id[]"', 'name="nurse_id[]" id="nurse_id_'+lastRow+'"');
+	
+	var newCell0 	= row.insertCell(0);	
+    newCell0.align ="center";
+	newCell0.innerHTML = '<input type="hidden" name="add_infus[]" value="add">';
+	newCell0.innerHTML += '<input type="text" size="10" name="do_date[]" id="do_date_'+ lastRow +'" onclick="return showCalendar(\'do_date_'+ lastRow +'\', \'dd-mm-y\')" value="{VNOW}" readonly="readonly">&nbsp;';
+	newCell0.innerHTML += '<input type="text" placeholder="00:00" style="width: 40px; text-align: center;" name="do_time[]" value="'+time+'" id="upil_'+lastRow+'"  />';
+	
+	/*
+	var x = document.createElement("SCRIPT");
+    var t = document.createTextNode("$('#upil_"+lastRow+"').timepicker()");
+    	x.appendChild(t);
+    newCell0.appendChild(x);
+    */
+	
+	var newCell1 = row.insertCell(1);
+    newCell1.align ="center";
+	newCell1.innerHTML = '<input type="text" style="width: 100%;" name="jenis_cairan[]" id="jenis_cairan_'+ lastRow +'">';    
+	
+	var newCell2 = row.insertCell(2);
+	newCell2.align ="center";
+    newCell2.innerHTML = '<input type="text" style="width: 100%;" name="jml_tetesan[]" id="jml_tetesan_'+ lastRow +'">';
+	
+    var newCell3 = row.insertCell(3);
+	newCell3.align ="center";
+	newCell3.innerHTML = cb_nurse;    
+}
+
+function add_obat()
+{
+    var tblList     = document.getElementById("tblObat");
+    var tblBody     = tblList.tBodies[0];
+	var lastRow     = tblBody.rows.length;	
+	var row         = tblBody.insertRow(lastRow);
+	var dt 			= new Date();
+	var time 		= dt.getHours() + ":" + dt.getMinutes() ;			
+	
+	var cb_nurse = '{VCB_NURSE}';
+	
+	
+	var newCell0 	= row.insertCell(0);	
+    newCell0.align ="center";
+	newCell0.innerHTML = '<input type="hidden" name="add_obat[]" value="add">';
+	newCell0.innerHTML += '<input type="text" size="10" name="drugs_date[]" id="drugs_date_'+ lastRow +'" onclick="return showCalendar(\'drugs_date_'+ lastRow +'\', \'dd-mm-y\')" readonly="readonly" value="{VNOW}">&nbsp;';
+	newCell0.innerHTML += '<input type="text" placeholder="00:00" style="width: 40px; text-align: center;" name="drugs_time[]" value="'+time+'" id="obt_upil_'+lastRow+'"  />';
+	
+	/*
+ 	var x = document.createElement("SCRIPT");
+    var t = document.createTextNode("$('#obt_upil_"+lastRow+"').timepicker()");
+    	x.appendChild(t);
+    newCell0.appendChild(x);
+	*/
+	   
+	var newCell1 = row.insertCell(1);
+    newCell1.align ="center";
+	newCell1.innerHTML = '<input type="text" style="width: 100%;" name="kode_brg[]" id="kode_brg_'+ lastRow +'">';    
+	
+	var newCell2 = row.insertCell(2);
+	newCell2.align ="center";
+    newCell2.innerHTML = '<input type="text" style="width: 100%;" name="dosis[]" id="dosis_'+ lastRow +'">';
+	
+    var newCell3 = row.insertCell(3);
+	newCell3.align ="center";
+	newCell3.innerHTML = '<input type="text" style="width: 100%;" name="signa[]" id="signa_'+ lastRow +'">'; 
+	
+	var newCell4 = row.insertCell(4);
+	newCell4.align ="center";
+	newCell4.innerHTML = '<input type="text" style="width: 100%;" name="sisa[]" id="sisa_'+ lastRow +'">';
+	
+	cb_checked_by = cb_nurse.replace('name="nurse_id[]"', 'name="checked_by[]" id="checked_by_'+lastRow+'"');
+	var newCell5 = row.insertCell(5);
+	newCell5.align ="center";
+	newCell5.innerHTML = cb_checked_by;
+	
+	cb_using_by = cb_nurse.replace('name="using_by[]"', 'name="using_by[]" id="using_by_'+lastRow+'"');
+	var newCell6 = row.insertCell(6);
+	newCell6.align ="center";
+	newCell6.innerHTML = cb_using_by;
+}
+
+function add_alat()
+{
+    var tblList     = document.getElementById("tblAlat");
+    var tblBody     = tblList.tBodies[0];
+	var lastRow     = tblBody.rows.length;	
+	var row         = tblBody.insertRow(lastRow);
+	var dt 			= new Date();
+	var time 		= dt.getHours() + ":" + dt.getMinutes() ;
+
+	
+	var cb_nurse = '{VCB_NURSE}';
+	
+	var newCell0 	= row.insertCell(0);
+	row.className = "alat";	
+    newCell0.align ="center";
+	newCell0.innerHTML = '<input type="hidden" name="add_alat[]" value="add">';
+	newCell0.innerHTML += '<input type="text" size="10" name="tgl_alat[]" value="{VNOW}" id="tgl_alat_'+lastRow+'" onclick="return showCalendar(\'tgl_alat_'+lastRow+'\', \'dd-mm-y\')" readonly="readonly">&nbsp;';
+	newCell0.innerHTML += '<input type="text" placeholder="00:00" style="width: 40px; text-align: center;" name="time_alat[]" value="'+time+'" id="alat_upil_'+lastRow+'" />';
+    /*
+	var x = document.createElement("SCRIPT");
+    var t = document.createTextNode("$('#alat_upil_"+lastRow+"').timepicker()");
+    	x.appendChild(t);
+    newCell0.appendChild(x);
+	*/
+	var newCell1 = row.insertCell(1);
+    newCell1.align ="center";
+	newCell1.innerHTML = '<input type="text" style="width: 100%;" name="tdk[]" id="tdk_'+ lastRow +'">';    
+	
+	var newCell2 = row.insertCell(2);
+	newCell2.align ="center";
+    newCell2.innerHTML = '<input type="text" style="width: 100%;" name="sample[]" id="sample_'+ lastRow +'" onclick="return showCalendar(\'sample_'+lastRow+'\', \'dd-mm-y\')" readonly="readonly">';
+	
+    var newCell3 = row.insertCell(3);
+	newCell3.align ="center";
+	newCell3.innerHTML = '<input type="text" style="width: 100%;" name="kirim_sample[]" id="kirim_sample_'+ lastRow +'" onclick="return showCalendar(\'kirim_sample_'+lastRow+'\', \'dd-mm-y\')" readonly="readonly">'; 
+	
+	var newCell4 = row.insertCell(4);
+	newCell4.align ="center";
+	newCell4.innerHTML = '<input type="text" style="width: 100%;" name="note[]" id="note_'+ lastRow +'">';
+}
+
+function del_alat(){
+
+}
+ 
+</script>
+<h1>Pengkajian Perawat</h1>
+<form action="?mod=igd_pengkajian&cmd=act_perawat_pengkajian2&regpid={VREGPID}&mode={VMODE}&{SID}" method="post" name="frm">
+<input type="hidden" name="pinid" value="{VPINID}" />
+	<table width="100%">
+		<tbody>
+			<tr>
+				<td colspan="4" class="group tits">Informasi Pasien</td>
+			</tr>
+			<tr>
+				<td class="label" width="20%">Jam Pasien Datang</td>
+				<td width="30%"><input type="text" placeholder="00-00-0000" name="patient_in" value="{patient_in}" onclick="return showCalendar('patient_in', 'dd-mm-y')" readonly="readonly" size="10">&nbsp;<input type="text" placeholder="00:00" style="width: 40px; text-align: center;" name="patient_jam" value="{patient_jam}" id="jam"  /></td>
+				<td class="label" width="20%">Diantar Oleh</td>
+				<td width="30%">
+					<select style="width: 150px;" name="diantar">
+						<option value="">- Pilih Disini -</option>
+						<option value="1" {VCHK_DIANTAR1} >Keluarga</option>
+						<option value="2" {VCHK_DIANTAR2} >Sendiri</option>
+						<option value="3" {VCHK_DIANTAR3} >Pelayanan Kesehatan / Ambulance</option>
+						<option value="4" {VCHK_DIANTAR4} >Lain-lain</option>
+					</select>
+					<input type="text" placeholder="Jika lain - lain isi disini" name="diantar_note" value="{diantar_note}">
+				</td>
+			</tr>
+			<tr>
+				<td class="label" width="20%">Pengkajian Diperoleh Dari</td>
+				<td colspan="3">
+					<select style="width: 150px;" name="pengkajian">
+						<option value="">- Pilih Disini -</option>
+						<option value="1" {VCHK_KAJI1} >Pasien</option>
+						<option value="2" {VCHK_KAJI2} >Orang lain</option>
+					</select>
+					Hubungan :
+					<input type="text" placeholder="Jika Orang lain di pilih" name="hubungan" value="{hubungan}">
+				</td>
+			</tr>
+		</tbody>
+	</table>
+	<table width="100%">
+		<tbody>
+			<tr>
+				<td colspan="4" class="group tits">Identitas Pengantar</td>
+			</tr>
+			<tr>
+				<td class="label" width="20%">Nama</td>
+				<td width="30%"><input type="text" style="width: 100%;" name="nama_pengantar" value="{nama_pengantar}"></td>
+				<td class="label" width="20%">No. Identitas</td>
+				<td width="30%"><input type="text" style="width: 100%;" name="no_identitas_pengantar" value="{no_identitas_pengantar}"></td>
+			</tr>
+			<tr>
+				<td class="label" colspan="4">Alamat</td>
+			</tr>
+			<tr>
+				<td colspan="4"><textarea style="width: 100%;" name="alamat_pengantar">{alamat_pengantar}</textarea></td>
+			</tr>
+		</tbody>
+	</table>
+	<table width="100%">
+		<tbody>
+			<tr>
+				<td colspan="4" class="group tits">Pengkajian Keperawatan</td>
+			</tr>
+			<tr>
+				<td class="label" width="20%">Cara Masuk</td>
+				<td colspan="3">
+					<select name="cara_masuk">
+						<option value="">- Pilih -</option>
+						<option value="1" {CHK_MASUK1} >Jalan, tanpa bantuan</option>
+						<option value="2" {CHK_MASUK2} >Jalan, dengan bantuan</option>
+					</select>
+					<select name="cara_masuk_note">
+						<option value="">- Pilih jika dengan bantuan -</option>
+						<option value="1" {CHK_MASUK_NOTE1} >Kursi Roda</option>
+						<option value="2" {CHK_MASUK_NOTE2} >Brancar</option>
+					</select>
+				</td>
+			</tr>
+			<tr>
+				<td class="label">Asal Masuk</td>
+				<td colspan="3">
+					<select name="asal_masuk">
+						<option value="">- Pilih -</option>
+						<option value="1" {CHK_ASAL1} >Asal masuk dengan Rujukan</option>
+						<option value="2" {CHK_ASAL2} >Asal masuk tanpa Rujukan</option>
+					</select>
+					<input type="text" style="width: 75%;" name="asal_masuk_note" value="{asal_masuk_note}">
+				</td>
+			</tr>
+			<tr>
+				<td class="label" colspan="4">Riwayat Penyakit Sekarang</td>
+			</tr>
+			<tr>
+				<td colspan="4"><textarea style="width: 100%;" name="riwayat_penyakit">{riwayat_penyakit}</textarea></td>
+			</tr>
+			<tr>
+				<td class="label" colspan="4">Riwayat Pengobatan Sebelumnya</td>
+			</tr>
+			<tr>
+				<td colspan="4"><textarea style="width: 100%;" name="riwayat_pengobatan">{riwayat_pengobatan}</textarea></td>
+			</tr>
+			<tr>
+				<td class="label" width="20%">Tinggi Badan</td>
+				<td width="30%"><input type="text" style="width: 50px; text-align: right;" name="tinggi_badan" value="{tinggi_badan}"> Cm</td>
+				<td class="label" width="20%">Berat Badan</td>
+				<td width="30%"><input type="text" style="width: 50px;" name="berat_badan" value="{berat_badan}"> Kg</td>
+			</tr>
+			<tr>
+				<td class="label" colspan="4">Pengkajian Nyeri (Bila Ada)</td>
+			</tr>
+			<tr>
+				<td colspan="4"><textarea style="width: 100%;" name="nyeri_note">{nyeri_note}</textarea></td>
+			</tr>
+			<tr>
+				<td class="label">Pengkajian Fungsi</td>
+				<td>
+					<select style="width: 100%;" name="pengkajian_fungsi">
+						<option value="">- Pilih -</option>
+						<option value="1" {CHKKAJIFUNGSI1}>Aktifitas mandiri</option>
+						<option value="2" {CHKKAJIFUNGSI2}>Mandiri</option>
+						<option class="3" {CHKKAJIFUNGSI3}>Dengan bantuan</option>
+					</select>
+				</td>
+				<td colspan="2"></td>
+			</tr>
+		</tbody>
+	</table>
+	<table width="100%">
+		<tbody>
+			<tr>
+				<td class="group tits" colspan="4">Pengkajian Resiko Jatuh</td>
+			</tr>
+			<tr>
+				<td colspan="3" width="90%">Apakah pernah jatuh dalam 3 bulan terakhir ?</td>
+				<td>
+					<select style="width: 100%;" name="is_has_fallen">
+						<option value="">- Pilih -</option>
+						<option value="t" {IS_HAS_FALLENT}>Ya</option>
+						<option value="f" {IS_HAS_FALLENF}>Tidak</option>
+					</select>
+				</td>
+			</tr>
+			<tr>
+				<td colspan="3" width="90%">Apakah menggunakan alat bantu ? (Alat bantu jalan, tongkat, dll)</td>
+				<td>
+					<select style="width: 100%;" name="is_using_aids">
+						<option value="">- Pilih -</option>
+						<option value="t" {CHKAIDST}>Ya</option>
+						<option value="f" {CHKAIDSF}>Tidak</option>
+					</select>
+				</td>
+			</tr>
+			<tr>
+				<td colspan="3" width="90%">
+					Apakah ada kesulitan berjalan ? <br>
+					&nbsp; * Apabila salah satu jawaban "<strong>YA</strong>" maka lakukan intervensi pasien risiko jatuh di bawah ini :
+				</td>
+				<td>
+					<select style="width: 100%;" name="is_difficulty_walking">
+						<option value="">- Pilih -</option>
+						<option value="t" {CHKJALANT}>Ya</option>
+						<option value="f" {CHKJALANF}>Tidak</option>
+					</select>
+				</td>
+			</tr>
+			<tr>
+				<td colspan="4">
+					<input type="checkbox" name="is_using_safety" value="t" {CHKSAFETY}> Pasang pagar pengaman dan kunci roda tempat tidur
+				</td>
+			</tr>
+			<tr>
+				<td colspan="4">
+					<input type="checkbox" name="is_edukasi" value="t" {CHKEDUKASI}> Edukasi pencegahan risiko jatuh
+				</td>
+			</tr>
+			<tr>
+				<td colspan="4">
+					<input type="checkbox" name="is_using_bangle" value="t" {CHKBANGLE}> Pasang gelang risiko jatuh (untuk pasien rawat inap)
+				</td>
+			</tr>
+
+			<tr>
+				<td colspan="4" class="group tits">Pengkajian Resiko Dekubitus</td>
+			</tr>
+			<tr>
+				<td colspan="3" width="90%">Apakah menggunakan kursi roda atau membutuhkan bantuan ?</td>
+				<td>
+					<select style="width: 100%;" name="is_using_wheel_chair">
+						<option value="">- Pilih -</option>
+						<option value="t" {CHKKURSIRODAT}>Ya</option>
+						<option value="f" {CHKKURSIRODAF}>Tidak</option>
+					</select>
+				</td>
+			</tr>
+			<tr>
+				<td colspan="3" width="90%">Apakah ada inkontinensia uri atau alvi</td>
+				<td>
+					<select style="width: 100%;" name="is_uri">
+						<option value="">- Pilih -</option>
+						<option value="t" {CHKURIT}>Ya</option>
+						<option value="f" {CHKURIF}>Tidak</option>
+					</select>
+				</td>
+			</tr>
+			<tr>
+				<td colspan="3" width="90%">Apakah ada riwayat dekubitus atau luka dekubitus ?</td>
+				<td>
+					<select style="width: 100%;" name="is_dekubitus">
+						<option value="">- Pilih -</option>
+						<option value="t" {CHKDEBUKITUST} >Ya</option>
+						<option value="f" {CHKDEBUKITUSF} >Tidak</option>
+					</select>
+				</td>
+			</tr>
+			<tr>
+				<td colspan="3" width="90%">Apakah pasien di atas 65 tahun ?</td>
+				<td>
+					<select style="width: 100%;" name="is_old">
+						<option value="">- Pilih -</option>
+						<option value="t" {CHKOLDT} >Ya</option>
+						<option value="f" {CHKOLDF} >Tidak</option>
+					</select>
+				</td>
+			</tr>
+			<tr>
+				<td colspan="3" width="90%">
+					<strong>Khusus anak</strong> : apakah ekstremitas dan badan tidak sesuai dengan usia perkembangan <br>
+				</td>
+				<td>
+					<select style="width: 100%;" name="is_ekstremitas">
+						<option value="">- Pilih -</option>
+						<option value="t" {CHKEKSTRIMT} >Ya</option>
+						<option value="f" {CHKEKSTRIMF} >Tidak</option>
+					</select>
+				</td>
+			</tr>
+			<tr>
+				<td colspan="4" style="padding-left: 30px;"><i>Apabila salah satu jawaban "YA", maka lakukan edukasi pencegahan dekubitus.</i></td>
+			</tr>
+		</tbody>
+	</table>
+	<table width="100%">
+		<tbody>
+			<tr>
+				<td class="group tits" colspan="10">Status Kehamilan</td>
+			</tr>
+			<tr>
+				<td width="20%" class="label">Status Kehamilan</td>
+				<td colspan="9"><input type="hidden" name="is_pregnant" id="is_pregnant" value="{is_pregnant}" /><input type="checkbox" name="pregnant" value="f" {CHKHAMILF} id="pregnant_f" onclick="if($(this).attr('checked')) { $('#pregnant_t').removeAttr('checked'); $('#is_pregnant').val('f'); } else $('#is_pregnant').removeAttr('value');"> Tidak Hamil</td>
+			</tr>
+			<tr>
+				<td width="20%" class="label">&nbsp;</td>
+				<td width="10%"><input type="checkbox" name="pregnant" value="t" {CHKHAMILT} id="pregnant_t" onclick="if($(this).attr('checked')) { $('#is_pregnant').val('t'); $('#pregnant_f').removeAttr('checked'); } else $('#is_pregnant').removeAttr('value');"> Hamil</td>
+				<td width="10%">Gravida</td>
+				<td><input type="text" name="gravida" value="{gravida}"></td>
+				<td width="10%">Para</td>
+				<td><input type="text" name="para" value="{para}"></td>
+				<td width="10%">Abortus</td>
+				<td><input type="text" name="abortus" value="{abortus}"></td>
+				<td width="10%">HPHT</td>
+				<td><input type="text" name="hpht" value="{hpht}"></td>
+			</tr>
+		</tbody>
+	</table>
+	<table width="100%">
+		<tbody>
+			<tr>
+				<td class="group tits" colspan="3">Masalah Keperawatan</td>
+			</tr>
+			<tr>
+				<td width="33.33%"><input type="checkbox" name="is_jalan_nafas" value="t" {CHKNAFAS} > Jalan Nafas / Pertukaran Gas</td>
+				<td width="33.33%"><input type="checkbox" name="is_suhu_tubuh" value="t" {CHKSUHU} > Suhu Tubuh</td>
+				<td width="33.33%"><input type="checkbox" name="is_mobilitas_fisik" value="t" {CHKMOBILITAS} > Mobilitas Fisik</td>
+			</tr>
+			<tr>
+				<td width="33.33%"><input type="checkbox" name="is_serebral" value="t" {CHKSEREBRAL} > Perfusi Jaringan Serebral</td>
+				<td width="33.33%"><input type="checkbox" name="is_integritas_kulit" value="t" {CHKKULIT} > Gangguan Integritas Kulit</td>
+				<td width="33.33%"><input type="checkbox" name="is_resiko_injuri" value="t" {CHKINJURI} > Resiko Injuri</td>
+			</tr>
+			<tr>
+				<td width="33.33%"><input type="checkbox" name="is_cardiac_output" value="t" {CHKCARDIAC} > Penurunan Cardiac Output</td>
+				<td width="33.33%"><input type="checkbox" name="is_nyeri" value="t" {CHKNYERI} > Nyeri</td>
+				<td width="33.33%"><input type="checkbox" name="is_other" value="t" {CHKOTHER} > Lain-lain :</td>
+			</tr>
+			<tr>
+				<td width="33.33%"><input type="checkbox" name="is_elektrolit" value="t" {CHKELEKTROLIT} > Keseimbangan Cairan dan Elektrolit</td>
+				<td width="33.33%"><input type="checkbox" name="is_gangguan_nutrisi" value="t" {CHKNUTRISI} > Gangguan Nutrisi</td>
+				<td width="33.33%"><input type="text" placeholder="Isi disini jika lain lain." style="width: 100%;" name="keperawatan_note" value="{keperawatan_note}"></td>
+			</tr>
+		</tbody>
+	</table>
+	<table width="100%" id="tblInfus">
+		<thead>
+			<tr>
+				<th colspan="4">Infus / Transfusi</th>
+			</tr>
+			<tr>
+				<th width="10%">Tanggal/Jam</th>
+				<th>Jenis Cairan</th>
+				<th width="10%">Jml. Tetesan</th>
+				<th width="20%">Perawat</th>
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: infus -->
+			<tr>
+				<td align="center"><input type="hidden" name="add_infus[]" value="{VPIIID}"><input type="text" value="{VDO_DATE}" name="do_date[]" id="do_date_{VNO1}" onclick="return showCalendar('do_date_{VNO1}', 'dd-mm-y')" size="8" readonly="readonly" />&nbsp;<input type="text" placeholder="00:00" style="width: 40px; text-align: center;" name="do_time[]" value="{VDO_TIME}" id="upil_{VNO1}" readonly="readonly" /></td>
+				<td><input type="text" style="width: 100%;" value="{VJENIS_CAIRAN}" name="jenis_cairan[]" id="jenis_cairan_{VNO1}"></td>
+				<td><input type="text" style="width: 100%;" value="{VJUMLAH_TETESAN}" name="jml_tetesan[]" id="jml_tetesan_{VNO1}"></td>
+				<td align="center">
+					{VCB_NURSE1}
+				</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: infus -->
+		</tbody>
+	</table>
+	<input type="button" value="Tambah Baris Infus / Transfusi" onclick="add_infus();"> <br>
+	<table width="100%" id="tblObat">
+		<thead>
+			<tr>
+				<th colspan="7">Obat Obatan</th>
+			</tr>
+			<tr>
+				<th width="10%">Tanggal/Jam</th>
+				<th>Nama Obat</th>
+				<th width="10%">Dosis</th>
+				<th width="10%">Cara Pemberian</th>
+				<th width="5%">Sisa</th>
+				<th width="20%">Diperiksa Oleh</th>
+				<th width="20%">Diberikan Oleh</th>
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: obat -->
+			<tr>
+				<td align="center"><input type="hidden" name="add_obat[]" value="{VPIDGID}" /><input type="text" size="8" name="drugs_date[]" value="{VDRUGS_DATE}" readonly="readonly" id="drugs_date_{VNO1}" onclick="return showCalendar('drugs_date_{VNO1}', 'dd-mm-y')">&nbsp;<input type="text" placeholder="00:00" style="width: 40px; text-align: center;" name="drugs_time[]" value="{VDRUGS_TIME}" id="obt_upil_{VNO1}" readonly="readonly" /></td>
+				<td><input type="text" style="width: 100%;" name="kode_brg[]" value="{VKODE_BRG}" id="kode_brg_{VNO1}"></td>
+				<td><input type="text" style="width: 100%;" name="dosis[]" value="{VDOSIS}" id="dosis_{VNO1}"></td>
+				<td><input type="text" style="width: 100%;" name="signa[]" value="{VSIGNA}" id="signa_{VNO1}"></td>
+				<td><input type="text" style="width: 100%;" name="sisa[]" value="{VSISA}" id="sisa_{VNO1}"></td>
+				<td align="center">
+					{VCB_NURSE1}
+				</td>
+				<td align="center">
+					{VCB_NURSE2}
+				</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: obat -->
+		</tbody>
+	</table>
+	<input type="button" value="Tambah Baris Pemberian Obat" onclick="add_obat();"> <br>
+	<table width="100%" id="tblAlat">
+		<thead>
+			<tr>
+				<th colspan="5">Pemeriksaan Penunjang</th>
+			</tr>
+			<tr>
+				<th width="10%">Tanggal/Jam</th>
+				<th>Jenis Pemeriksaan</th>
+				<th width="10%">Pengambian Sample</th>
+				<th width="10%">Pengiriman Sample</th>
+				<th width="30%">Keterangan</th>
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: alat -->
+			<tr class="alat">
+				<td align="center">
+					<input type="hidden" name="add_alat[]" value="{VPIPID}" />
+					<input type="text" size="8" name="tgl_alat[]" value="{VTGL_ALAT}" id="tgl_alat_{VNO}" onclick="return showCalendar('tgl_alat_{VNO}', 'dd-mm-y')" readonly="readonly">&nbsp;<input type="text" placeholder="00:00" style="width: 40px; text-align: center;" name="time_alat[]" value="{VTIME_ALAT}" id="alat_upil_{VNO}" readonly="readonly" /></td>
+				<td>
+					<input type="text" style="width: 100%;" name="tdk[]" value="{VTDK}">
+				</td>
+				<td>
+					<input type="text" style="width: 100%;" name="sample[]" id="sample_{VNO}" value="{VSAMPLE}" onclick="return showCalendar('sample_{VNO}', 'dd-mm-y')" readonly="readonly">
+				</td>
+				<td>
+					<input type="text" style="width: 100%;" name="kirim_sample[]" id="kirim_sample_{VNO}" value="{VKIRIM_SAMPLE}" onclick="return showCalendar('kirim_sample_{VNO}', 'dd-mm-y')" readonly="readonly">
+				</td>
+				<td><input type="text" style="width: 100%;" name="note[]" value="{VNOTE}"></td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: alat -->
+		</tbody>
+	<table>
+	<input type="button" value="Tambah Baris Pemeriksaan Penunjang" onclick="add_alat();"> <br> <br>
+
+	<table width="100%">
+		<tbody>
+			<tr>
+				<td class="group tits">Subjective</td>
+				<td class="group tits">Objective</td>
+			</tr>
+			<tr>
+				<td><textarea style="width: 100%; height: 100px;" name="subjective">{nurse_subjective}</textarea></td>
+				<td><textarea style="width: 100%; height: 100px;" name="objective">{nurse_objective}</textarea></td>
+			</tr>
+			<tr>
+				<td class="group tits">Assesment</td>
+				<td class="group tits">Planning</td>
+			</tr>
+			<tr>
+				<td><textarea style="width: 100%; height: 100px;" name="assesment" id="cat_perawat_a" >{nurse_assesment}</textarea>
+                
+     <span style="text-align:right; width:100%; float:right"><a href="#" style="text-decoration:none; font-weight:bold" onClick="return NewWindow('?mod=diagnosa_keperawatan&from=cat_perawat_a','select_formula',800,400,'yes');">Diagnosa Keperawatan</a></span>
+
+                
+                </td>
+				<td><textarea style="width: 100%; height: 100px;" name="planning" id="cat_perawat_p"  >{nurse_planning}</textarea>
+     <span style="text-align:right; width:100%; float:right"><a href="#" style="text-decoration:none; font-weight:bold" onClick="return NewWindow('?mod=diagnosa_keperawatan&from=cat_perawat_p','select_formula',800,400,'yes');">Diagnosa Keperawatan</a></span>
+
+                
+                </td>
+			</tr>
+		</tbody>
+	</table>
+
+	<table width="100%">
+		<tbody>
+			<tr>
+				<td class="group tits">Instruksi</td>
+			</tr>
+			<tr>
+				<td><textarea name="instruksi" id="instruksi" style="width: 100%; height: 100px;">{instruksi}</textarea></td>
+			</tr>
+		</tbody>
+	</table>
+
+	<input type="hidden" id="edit_form" name="edit_form" value="0" />
+	<input type="button" value="Simpan" {DISP_BTN} onclick="cek_form();">&nbsp;&nbsp;<input type="button" value="Edit" {DISP_BTN} onclick="open_edit(); if(document.frm.edit_form.value==1) { document.frm.edit_form.value=0; $(this).val('Edit'); } else { document.frm.edit_form.value=1; $(this).val('Batal Edit'); }">
+</form>
+<script>
+$(document).ready(function(){
+	$(":input").each(function(){
+		var alt = $(this);
+		if(alt.attr("type")!= "button")
+			alt.attr("disabled","true");
+		if(alt.attr("type")=="button" && alt.attr("value")=="Simpan")	
+			alt.attr("disabled","true");
+	});
+});
+
+
+function open_edit()
+{
+	var edit = $('#edit_form').val();
+	if(edit == 1)
+	{
+		$(":input").each(function(){
+			var alt = $(this);
+			if(alt.attr("type")!= "button")
+				alt.attr("disabled","true");
+			if(alt.attr("type")=="button" && alt.attr("value")=="Simpan")	
+				alt.attr("disabled","true");	
+		});	
+	}
+	else
+	{
+		$(":input").each(function(){
+			var alt = $(this);
+			if(alt.attr("type")!= "button")
+				alt.removeAttr("disabled");
+			if(alt.attr("type")=="button" && alt.attr("value")=="Simpan")	
+				alt.removeAttr("disabled");	
+		});
+	}
+}
+
+
+</script>
+<!--end igd_perawat_pengkajian.html

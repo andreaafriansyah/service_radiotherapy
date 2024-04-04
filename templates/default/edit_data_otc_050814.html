@@ -1,0 +1,93 @@
+<!-- start edit_data_otc --> 
+<script language="javascript">
+function cek_data(frm){
+    var nama = document.getElementById('nama_bebas');
+    var alamat = document.getElementById('alamat_bebas');
+    var mobile_nr_bebas = document.getElementById('mobile_nr_bebas');
+    var ph_code_bebas = document.getElementById('ph_code_bebas');
+    var ph_nr_bebas = document.getElementById('ph_nr_bebas');
+
+    if(nama.value ==''){
+        nama.focus();
+        nama.style.backgroundColor = "wheat";
+        alert('Please fill with data first');
+        return false;
+    }else{
+        nama.style.backgroundColor = "";
+    }
+    if(alamat.value ==''){
+        alamat.focus();
+        alamat.style.backgroundColor = "wheat";
+        alert('Please fill with data first');
+        return false;
+    }else{
+        alamat.style.backgroundColor = "";
+    }
+    if(!document.getElementById('sex_bebas1').checked && !document.getElementById('sex_bebas2').checked){
+        alert('Pilih jenis kelamin');
+        return false;
+    }
+    
+    if(mobile_nr_bebas.value=='' && ph_code_bebas.value=='' && ph_nr_bebas.value==''){
+        if(mobile_nr_bebas.value==''){
+            mobile_nr_bebas.focus();
+            mobile_nr_bebas.style.backgroundColor = "wheat";
+            alert('Please fill with data first');
+            return false;
+        }else{
+            mobile_nr_bebas.style.backgroundColor = "";
+        }
+        if(ph_code_bebas.value==''){
+            ph_code_bebas.focus();
+            ph_code_bebas.style.backgroundColor = "wheat";
+            alert('Please fill with data first');
+            return false;
+        }else{
+            ph_code_bebas.style.backgroundColor = "";
+        }
+        if(ph_nr_bebas.value==''){
+            ph_nr_bebas.focus();
+            ph_nr_bebas.style.backgroundColor = "wheat";
+            alert('Please fill with data first');
+            return false;
+        }else{
+            ph_nr_bebas.style.backgroundColor = "";
+        }
+    }else{
+        mobile_nr_bebas.style.backgroundColor = "";
+        ph_code_bebas.style.backgroundColor = "";
+        ph_nr_bebas.style.backgroundColor = "";
+    }
+    frm.submit();
+}
+</script>
+<div class="TableTitle">EDIT DATA PASIEN OTC</div>
+<form action="?mod=edit_data_otc_act&pid={VREGPID}&{SID}" method="post" name="frm_user_search" enctype="multipart/form-data" name="frm" id="frm">
+<table width="100%">
+<tr><td class="Label">{NAMA_PASIEN}&nbsp;</td><td >&nbsp;<input name="nama_bebas" type="text" id="nama_bebas" size="50" value="{VNAME_BEBAS}"></td></tr>
+<tr><td class="Label">{TTL_PASIEN}&nbsp;</td><td >&nbsp;
+
+<!--
+<input name="lahir_bebas" type="text" id="lahir_bebas" size="20" maxlength="10" readonly="readonly" value="{VLAHIR_BEBAS}"><img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('lahir_bebas', 'dd-mm-y')" />
+
+-->
+
+
+Tanggal &nbsp;<input name="tgl" type="text" id="textfield"  value="{VLAHIR_TGL}" style="width:30px" size="2" maxlength="2" />
+/Bulan &nbsp; <input name="bln" type="text" id="textfield"  value="{VLAHIR_BLN}" size="2" style="width:40px" maxlength="2" />
+/Tahun &nbsp; <input name="thn" type="text" id="textfield"  value="{VLAHIR_THN}" style="width:50px;" size="4" maxlength="4" />
+  
+  
+  </td></tr>
+<tr><td class="Label">{SEX_PASIEN}&nbsp;</td><td >&nbsp;<input name="sex_bebas" type="radio" id="sex_bebas1" value="m" {CHK_M}>{Pria}
+												  &nbsp;<input name="sex_bebas" type="radio" id="sex_bebas2" value="f" {CHK_F}>{Wanita}</td></tr>
+<tr><td class="Label">{MOBILE_NR}</td><td><input name="mobile_nr_bebas" type="text"  id="mobile_nr_bebas" value="{VMOBILE_NR}" maxlength="16" /></td></tr>
+<tr><td class="Label">{PH_NR}</td><td><input name="ph_code_bebas" type="text"  id="ph_code_bebas" value="{VPH_CODE}" size="6" maxlength="4" />
+            <input name="ph_nr_bebas" type="text"  id="ph_nr_bebas" value="{VPH_NR}" maxlength="10" /></td></tr>
+<tr><td class="Label">{ALAMAT_PASIEN}&nbsp;</td><td >&nbsp;<textarea name="alamat_bebas" id="alamat_bebas" cols="50">{VALAMAT_BEBAS}</textarea></td></tr>
+</table>
+<input name="btnsubmit" type="button" value="{SUBMIT}" onClick="cek_data(frm);" />
+<input  type="button" name="Button2" value="{CANCEL}" onClick="window.close();">
+<input name="regpid" type="hidden" id="regpid"  value="{VREGPID}">
+</form>
+<!-- end edit_data_otc -->

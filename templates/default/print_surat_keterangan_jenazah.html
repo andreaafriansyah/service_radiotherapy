@@ -1,0 +1,217 @@
+<!-- START: print_surat_keterangan_jenazah.html -->
+
+<script src="assets/scripts/jquery.maskedinput.js" type="text/javascript"></script>
+<script type="text/javascript">
+    jQuery(function($) {
+        $("#tgl").mask("99/99/9999");
+        $("#jam").mask("99/99/9999");
+    });
+
+    function cek_angka (e) {
+        var ank = e.charCode ? e.charCode : e.keyCode;
+
+        if ((ank!=8) && (ank!=46) && (!(ank>=37) || !(ank<=40))) {
+            if (ank < 48 || ank > 57)
+                return false;
+        }
+    }
+</script>
+
+<style type="text/css">
+	table tr th { vertical-align: middle; }
+	h2 span { text-transform: uppercase; font-weight: bold; }
+    input[type=text]{
+        border: none; border-bottom: 1px dotted #000; width: 50px; text-align: center;
+    }
+</style>
+
+<!-- BEGIN DYNAMIC BLOCK: XLSHIDE -->
+<div id="functions">
+    <ul>
+        <li><a href="#" onClick="window.print();">Print</a></li>
+        <li><a href="#" onClick="window.close();">Close</a></li>
+    </ul>
+</div>
+<!-- END DYNAMIC BLOCK: XLSHIDE -->
+
+<div id="previews">
+    <!-- B: Surat Keterangan Jenazah Bagian A -->
+    <div style="float: left; width: 14.8cm;">
+        <table width="100%" class="bdr1 pad">
+            <tr>
+                <td align="center" width="20%">
+                    <img src="{RSLOGO}" width="50px;"><br><br>
+                    <p style="font-size: 14px;"><b>{RSNAME}</b></p>
+                </td>
+                <td align="center" width="20%">
+                    <p style="font-size: 14px;">
+                        <div style="border: 1px solid #cccccc !important; float: left; padding: 10px 15px; margin: -10px 5px;">A</div>
+                        <b>{TITILE} </b>
+                    </p>
+                </td>
+            </tr>
+        </table>
+
+        <table width="100%" class="pad" style="margin-top: 20px;">
+            <tr>
+                <td colspan="2">Yang bertanda tangan dibawah ini : {VDOK}</td>
+            </tr>
+            <tr>
+                <td colspan="2">Menerangkan dengan mengingat sumpah pada waktu menerima</td>
+            </tr>
+            <tr>
+                <td colspan="2">jabatannya, bahwa pada tanggal <input type="text" name="tgl" id="tgl" style="width: 120px;" /> Jam <input type="text" name="jam" id="jam" style="width: 50px;" />WIB</td>
+            <tr>
+                <td colspan="2">Telah menyaksikan meninggalnya seorang laki - laki / perempuan</td>
+            </tr>
+            <tr>
+                <td width="10%">Nama</td>
+                <td width="20%">: {VNAMA}</td>
+            </tr>
+            <tr>
+                <td width="10%">No RM</td>
+                <td width="20%">: {VRM}</td>
+            </tr>
+            <tr>
+                <td>Tgl Lahir / Umur</td>
+                <td>: {VTGL_LHR} / {VUMUR}</td>
+            </tr>
+            <tr>
+                <td colspan="2">Karena menderita penyakit menular / tidak menular.*</td>
+            </tr>
+        </table>
+
+        <div class="tp2" id="ftr">
+            <div class="wpr" style="float: right;">
+                <div>
+                    <p align="center">
+                        Dokter tersebut diatas
+                        <br>
+                        <br>
+                        <br>
+                        <br>
+                        <br>
+                        {VDOK}
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="tp1" id="ftr">
+            <div class="wpr">
+                <div>
+                    <p>
+                        (Diserahkan kepada keluarga untuk minta injin pemakaman kepada DKK Semarang)<br>
+                        Catatan : * Coret yang tidak perlu
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- E: Surat Keterangan Jenazah Bagian A -->
+
+    <!-- B: Surat Keterangan Jenazah Bagian B -->
+    <div style="margin-left: 10px; float: left; width: 14.8cm;">
+        <table width="100%" class="bdr1 pad">
+            <tr>
+                <td align="center" width="20%">
+                    <img src="{RSLOGO}" width="50px;"><br><br>
+                    <p style="font-size: 14px;"><b>{RSNAME}</b></p>
+                </td>
+                <td align="center" width="20%">
+                    <p style="font-size: 14px;">
+                        <div style="border: 1px solid #cccccc !important; float: left; padding: 10px 15px; margin: -10px 5px;">B</div>
+                        <b>{TITILE} </b>
+                    </p>
+                </td>
+            </tr>
+        </table>
+
+        <table width="100%" class="pad" style="margin-top: 20px;">
+            <tr>
+                <td colspan="2" align="center">(Seperti dimaksudkan dalam pasal 1 Undang - undang Penyaksian</td>
+            </tr>
+            <tr>
+                <td colspan="2" align="center">Mayat Anggaran Pemerintah 1916 No.612)</td>
+            </tr>
+            <tr>
+                <td colspan="2">&nbsp;</td>
+            </tr>
+            <tr>
+                <td width="15%">Kotamadya</td>
+                <td width="20%">: {VKOTA}</td>
+            </tr>
+            <tr>
+                <td>Kecamatan</td>
+                <td>: {VKEC}</td>
+            </tr>
+            <tr>
+                <td>Desa</td>
+                <td>: {VDESA}</td>
+            </tr>
+            <tr>
+                <td>Tanggal</td>
+                <td>: {VTGL}</td>
+            </tr>
+            <tr>
+                <td>Waktu (menurut keterangan dokter)</td>
+                <td>: {VTIME} WIB</td>
+            </tr>
+            <tr>
+                <td>Nama</td>
+                <td>: {VNAMA}</td>
+            </tr>
+            <tr>
+                <td>No RM</td>
+                <td>: {VRM}</td>
+            </tr>
+            <tr>
+                <td>Tgl Lahir / Umur</td>
+                <td>: {VTGL_LHR} / {VUMUR}</td>
+            </tr>
+            <tr>
+                <td>Tempat Tinggal</td>
+                <td>: {VADDR}</td>
+            </tr>
+            <tr>
+                <td colspan="2">Diagnosa (sebab meninggal kira - kira menurut dokter yang</td>
+            </tr>
+            <tr>
+                <td colspan="2">bersangkutan meningkat sumpah sewaktu menerima jabatannya)</td>
+            </tr>
+            <tr>
+                <td colspan="2"><input type="text" name="keterangan" id="keterangan" style="width: 100%; text-align: left;" /></td>
+            </tr>
+        </table>
+
+        <div class="tp2" id="ftr">
+            <div class="wpr" style="float: right;">
+                <div>
+                    <p align="center">
+                        {RSCITY}, {VNOW}
+                        <br>
+                        <br>
+                        <br>
+                        <br>
+                        <br>
+                        {VDOK}
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="tp1" id="ftr">
+            <div class="wpr">
+                <div>
+                    <p>
+                        (Keterangan diatas hanya bagi dokter yang ditunjuk oleh kepala kantor<br>
+                        kesehatan menurut pasal 8 UU mayat dan dikirim ke DKK Semarang)
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- E: Surat Keterangan Jenazah Bagian B -->
+</div>
+
+<!-- END: print_surat_keterangan_jenazah.html -->

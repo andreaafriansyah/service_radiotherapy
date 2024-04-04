@@ -1,0 +1,15 @@
+<?xml version="1.0"?>
+<layout>
+<top>
+<part type="graphical" name="user" sub="auth" />
+<!--part type="graphical" name="ugd" sub="view_module_name" />
+<part type="graphical" name="ugd" sub="ugd_menu" />
+<part type="graphical" name="ugd" sub="ugd_menu_setup" /-->
+<part type="graphical" name="masterdata" sub="view_module_name" />
+<part type="graphical" name="masterdata" sub="masterdata_menu" />
+
+<part type="graphical" name="ugd" sub="ugd_menu_setup" />
+</top>
+<mid><part type="graphical" name="ugd" sub="view_flow" /></mid>
+<low><part type="graphical" name="blank" sub="blank" /></low>
+</layout>

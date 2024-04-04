@@ -1,0 +1,51 @@
+<!-- start patient_notes_add --> 
+<script language="JavaScript">
+function checkKosong(f)
+{
+	if(document.all('src',0).value=="")
+	{
+		window.alert("{Silahkan_isi} {BAGIAN} !");
+		return false;
+	}
+	if(document.all('description',0).value=="")
+	{
+		window.alert("{Silahkan_isi} {DESKRIPSI} !");
+		return false;
+	}
+	return true;
+}
+</script>
+<form method="post" id="frm" name="frm" action="?mod=patient_notes_act&cmd=act_add_notes&regpid={REGPID}&pid={PID}" onSubmit="return checkKosong();">
+<table width="100%">
+  
+  <tr> 
+    <th width="147" align="center" style="white-space: nowrap;">{TANGGAL}</th>
+    <th width="366" align="center" >{BAGIAN}</th>
+    <th width="427" align="center" >{DESKRIPSI}</th>
+    <th width="271" align="center" >{Petugas}</th>
+  </tr>
+    <input type="hidden" name="doctor_id" value="{DOCTOR_ID}">
+    <input type="hidden" name="from" value="{FROM}">
+    <tr align="center"> 
+      <td align="center" style="white-space: nowrap;"><select name="tgl" >{DATENOW} 
+        </select>
+        , 
+        <select name="bln" >{MONTHNOW}
+          
+        </select>
+        , 
+        <select name="thn" >{YEARNOW}
+              </select></td>
+      <td align="center"> 
+        <input name="src" type="text"  id="src" style="width:100%">
+        </td>
+      <td align="left">
+          <input name="description" type="text" id="description" style="width:100%">
+      </td>
+      <td align="center"> {PETUGAS}</td>
+    </tr>
+</table>
+	<input type="submit" name="SubmitSave"   value="{SAVE}"> 
+    <input type="button" name="Submit2" value="{KEMBALI}" style="display: none;" onClick="window.location='javascript:history.back(1)'">
+</form>
+<!-- end patient_notes_add -->

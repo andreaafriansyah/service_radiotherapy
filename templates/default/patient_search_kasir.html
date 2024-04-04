@@ -1,0 +1,97 @@
+<!-- start patient_search_kasir -->
+<script language="JavaScript">
+function check_one_field()
+{
+	var filled = 0;
+	if(form1.pid.value!='') filled++;
+	if(form1.regpid.value!='') filled++;
+	if(form1.nama.value!='') filled++;
+	if(form1.bill_no.value!='') filled++;
+	if(form1.bill_amount.value!='') filled++;
+	
+	if(filled == 0)
+	{
+		window.alert('{Harap isi} keyword!');
+		return false;
+	}
+	
+	return true;
+}
+</script>
+<div class="general-container">
+
+    <form class="forms" name="form1" action="?mod=act_search_patient_kasir" method="GET" onSubmit="return check_one_field();">
+        <input type="hidden" name="mod" value="act_search_patient_kasir">
+        <header>{TITLE}</header>
+        <div class="padding-10 form-bg">
+            
+            <fieldset class="fth">
+                <div>
+                    <label>No. RM</label>
+                    <input type="text" name="pid" value="{VPID}">
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{REGID}</label>
+                    <input type="text" name="regpid" value="{VREGPID}">
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{NAMA}</label>
+                    <input type="text" name="nama" value="{VNAMA}">
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{{No. Tagihan}}</label>
+                    <input type="text" name="bill_no" value="{VBILL_NO}">
+                </div>
+            </fieldset>
+            <fieldset class="thd">
+                <div>
+                    <label>{IS_BEBAS}</label>
+                    <span>
+                        <input type="radio" name="is_bebas" value="t" {VCHECK_BEBAS1}> {Ya}
+                        <input name="is_bebas" type="radio" value="f" {VCHECK_BEBAS2}> {Tidak}
+                    </span>
+                </div>
+            </fieldset>
+            <fieldset class="thd">
+                <div>
+                    <label>{Jenis_Rawat}</label>
+                    <span>
+                        <input type="radio" name="is_inpatient" value="f" {CHECK_J}> {Jalan} 
+                        <input type="radio" name="is_inpatient" value="t" {CHECK_I}> {Inap} 
+                        <input name="is_inpatient" type="radio" value="0" {CHECK_JI}> {Jalan&amp;Inap}
+                    </span>
+                </div>
+            </fieldset>
+            <fieldset class="thd">
+                <div>
+                    <label>&nbsp;</label>
+                    <span><input type="checkbox" name="lastreg"  value="checked" {LASTCHECKED}> {LASTREG}</span>
+                </div>
+            </fieldset>
+
+            <fieldset>
+                <div>
+                    <label>
+                        * gunakan tanda "<strong>&</strong>" sebagai pemisah pada <strong>MRN No</strong>, <strong>{REGID}</strong> atau <strong>{NAMA}</strong> untuk mencari lebih dari satu pasien.
+                    </label>
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <input class="btn btn-primary" type="submit" name="Submit"  value="{FIND}">
+        </footer>   
+    
+    </form> 
+
+</div>
+
+<script language="JavaScript1.2">
+form1.pid.focus();
+</script>
+<!-- end patient_search_kasir -->

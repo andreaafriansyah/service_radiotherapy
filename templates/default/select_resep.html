@@ -1,0 +1,46 @@
+<!-- start select_resep -->
+<script type="text/javascript">
+
+$(document).ready(function() {
+   $('#nama_obat').focus(); 
+});
+
+</script>
+<h1>Select Item</h1>
+<form action="?mod=patient_obat&cmd=popup_select_item&{SID}&kode_gk={KODE_GK}&keyw={KEYW}" method="post" name="frm_search" style="width: 420px;" class="centered">
+  <table width="100%">
+    <tr> 
+      <td class="label">{Nama_Obat}</td>
+      <td ><input name="nama_obat" type="text" id="nama_obat" size="25" value="{VNAMA_OBAT}" style="width: 100%;" /></td>
+    </tr>
+  </table>
+  <input name="iscari" type="hidden" id="iscari" size="25" value="t" />
+  <input name="submit" type="submit"  id="submit" value="&nbsp;{Cari}&nbsp;" onclick="submit_search_user(); return false;" />
+  <input type="button" value=" {Tutup} "  onclick="window.close();" />
+</form>
+<div class="listing">
+<table width="100%">
+  <tr align="center">
+    <th width="11%" >{Kode_Item}</th>
+    <th >{Nama_Item}</th>
+    <th width="12%" >{Satuan}</th>
+    <th width="12%" >{Jumlah}</th>
+    <th width="10%" >&nbsp;</th>
+  </tr>
+<!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr align="center">
+    <td align="left">{VKODEASLI}</td>
+    <td align="left">{VITEM}</td>
+    <td align="center">{VSAT}</td>
+    <td align="center">{VJUM}</td>
+    <td align="center"><input type="button"  value="Select" onclick="window.opener.list_cbsatuan({VKODES});window.opener.showNama('{VITEM2}','{VSAT}');window.close();" /></td>
+  </tr>
+<!-- END DYNAMIC BLOCK: row --> 
+<tfoot>
+	<tr>
+    	<td colspan="5">{PREVNEXT}</td>
+    </tr>
+</tfoot>
+</table>
+</div>
+<!-- end select_resep -->

@@ -1,0 +1,187 @@
+<script type="text/javascript">
+function open_new() {
+    window.location.replace("?mod=mutu&cmd=lap_insiden_add");
+}
+
+function do_printxls(type) {
+    $link = "printnew.php?mod=mutu_nh&cmd=lap_insiden";
+    $link += "&tgl1=" + frm.tgl1.value;
+    $link += "&tgl2=" + frm.tgl2.value;
+
+    if (type == 1) {
+        $link += "&is_excel=yes";
+        window.location.replace($link);
+    } else {
+        $link += "&is_print=yes";
+        popFullScreen($link);
+    };
+}
+
+
+function delete_handler(miid) {
+    let url = '?mod=mutu&cmd=lap_insiden_delete&miid=' + miid + '&regpid={regpid}&{MYSID}';
+    if (confirm('Anda yakin akan menghapus data ini?')) {
+        // Save it!
+        console.log('Thing was deleted from the database.');
+        window.location.replace(url);
+    } else {
+        // Do nothing!
+        console.log('Thing was not deleted from the database.');
+    }
+}
+
+function change_var(id) {
+    var dept = id.value;
+
+    $.post("?mod=mutu_nh&cmd=get_varible", { did: dept }, function(data) {
+
+        document.getElementById('isian_var').innerHTML = data;
+    });
+}
+
+function change_utama(x) {
+    window.location.replace('?mod=mutu&cmd=lap_insiden&tgl1={TGL}&tgl2={TGL2}&utama=' + x);
+}
+
+function change_sub1(x) {
+    window.location.replace('?mod=mutu&cmd=lap_insiden&tgl1={TGL}&tgl2={TGL2}&utama={utama}&sub1=' + x);
+}
+
+function change_sub2(x) {
+    window.location.replace('?mod=mutu&cmd=lap_insiden&tgl1={TGL}&tgl2={TGL2}&utama={utama}&sub1={sub1}&sub2=' + x);
+}
+
+function change_sub3(x) {
+    window.location.replace('?mod=mutu&cmd=lap_insiden&tgl1={TGL}&tgl2={TGL2}&utama={utama}&sub1={sub1}&sub2={sub2}&sub3=' + x);
+}
+</script>
+<style type="text/css">
+.listing thead th {
+    white-space: nowrap;
+}
+
+.listing tbody td {
+    white-space: nowrap;
+    min-width: 100px;
+}
+</style>
+<!-- <h1>{TITLE}</h1> -->
+<form name="frm" id="frm" method="POST" action="?mod=mutu&cmd=lap_insiden&{SID}" class="forms" style="width: ;">
+    <header>{TITLE}</header>
+    <div class="padding-10 form-bg">
+        <fieldset class="fth">
+            <div>
+                <label class="float-fix">Periode</label>
+                <input type="text" size="25" name="tgl1" value="{TGL}" readonly class="float" style="width: 30%;">
+                <span class="float append fas fa-calendar" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+                <span class="float" style="width: 10%; text-align: center;">S/D</span>
+                <input type="text" size="25" name="tgl2" value="{TGL2}" readonly class="float" style="width: 30%;">
+                <span class="float append fas fa-calendar" onclick="return showCalendar('tgl2', 'dd-mm-y')"></span>
+            </div>
+        </fieldset>
+        <fieldset class="sxt">
+            <div>
+                <label for="">Bidang</label>
+                {cb_utama}
+            </div>
+        </fieldset>
+        <fieldset class="sxt">
+            <div>
+                <label for="">Seksi / Instalasi</label>
+                {cb_sub1}
+            </div>
+        </fieldset>
+        <fieldset class="sxt">
+            <div>
+                <label for="">Unit Kerja</label>
+                {cb_sub2}
+            </div>
+        </fieldset>
+        <fieldset class="sxt">
+            <div>
+                <label for="">Sub Unit Kerja</label>
+                {cb_sub3}
+            </div>
+        </fieldset>
+        <fieldset class="sxt">
+            <div>
+                <label for="">Kelompok Indikator Mutu</label>
+                {cb_kelompok}
+            </div>
+        </fieldset>
+    </div>
+    <!-- <table width="100%">
+		<tr>
+	    	<td class="Label" width="20%">Periode</td>
+	    	<td>
+				<input type="text" id="tgl1" name="tgl1" value="{TGL}" maxlength="10" size="12" />
+				<img width="16"  onclick="return showCalendar('tgl1', 'dd-mm-y')" src="images/date_picker.gif" />
+	    		sampai
+				<input type="text" id="tgl2" name="tgl2" value="{TGL2}" maxlength="10" size="12" />
+				<img width="16"  onclick="return showCalendar('tgl2', 'dd-mm-y')" src="images/date_picker.gif" />
+	    	</td>
+	  	</tr>]
+    <tr>
+      <td class="label">Bidang</td>
+      <td>{cb_utama}</td>
+    </tr>
+    <tr>
+      <td class="label">Seksi / Instalasi</td>
+      <td>{cb_sub1}</td>
+    </tr>
+    <tr>
+      <td class="label">Unit Kerja</td>
+      <td>{cb_sub2}</td>
+    </tr>
+    <tr>
+      <td class="label">Sub Unit Kerja</td>
+      <td>{cb_sub3}</td>
+    </tr>
+    <tr>
+      <td class="label">Kelompok Indikator Mutu</td>
+      <td>{cb_kelompok}</td>
+    </tr>
+
+	</table> -->
+    <footer>
+        <input class="btn btn-primary" type="submit" name="view" id="view" value="{{Lihat}}" />&nbsp;
+        <input class="btn btn-secondary" type="button" name="new" id="new" value="{{New}}" onclick="open_new();" />&nbsp;
+        <input class="btn btn-secondary" type="button" name="xls" id="xls" value="{{Export ke Excel}}" onclick="do_printxls(1);" />&nbsp;
+    </footer>
+    <!-- <input type="button" name="print" id="print" value="{{Cetak}}" onclick="do_printxls();" /> -->
+</form>
+<div class="listing" style="overflow: auto;">
+    <table width="100%" class="strp typ1">
+        <thead>
+            <tr>
+                <th>No</th>
+                <th>Nama Pasien</th>
+                <th>No. MR</th>
+                <th>Ruangan</th>
+                <th>Insiden</th>
+                <th>Lokasi Kejadian</th>
+                <th>Status</th>
+                <th>Fungsi</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr>
+                <td>{no}</td>
+                <td>{data1}</td>
+                <td>{data2}</td>
+                <td>{data3}</td>
+                <td>{data16}</td>
+                <td>{data30}</td>
+                <td>{perif}</td>
+                <td align="center" width="15%">
+                    <a href="?mod=mutu&cmd=lap_insiden_add&miid={miid}&{MYSID}" onclick="location.replace(this.href);"><input type="button" class="btn btn-info" name="edit" value="EDIT"></a>
+                    <a onclick="popFullScreen('?mod=mutu_nh&cmd=lap_insiden_add&miid={miid}&print=t&{MYSID}');"><input type="button" class="btn btn-primary" name="print" value="PRINT"></a>
+                    <a onclick="popFullScreen('?mod=mutu&cmd=lap_insiden_add&verif=t&miid={miid}&{MYSID}');"><input type="button" class="btn btn-success" name="verif" value="VERIFIKASI" style="display: {disp_perif}"></a>
+                    <a onclick="delete_handler('{miid}');"><input type="button" name="delete" value="Delete" class="btn btn-danger"></a>
+                </td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+    </table>
+</div>

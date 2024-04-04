@@ -1,0 +1,80 @@
+<!--start jaminan_form.html -->
+<script language="JavaScript">
+
+function chkform(frm)
+{
+	if ((!checkBlank(frm.nama))||(!checkBlank(frm.job))||(!checkBlank(frm.addr_k))||(!checkBlank(frm.addr))) return false;
+	return true;
+}
+</script>
+<CENTER>
+<form name="frm" method="post" action="?mod=jaminan_surat&regpid={REGPID}&pid={PID}&{SID}" enctype="multipart/form-data" onSubmit="return chkform(this);">
+  <table    >
+    <tr align="center"> 
+      <td align="center"  colspan="2"><b><font size="3">{JUDUL}</font></b></td>
+    </tr>
+    <tr> 
+      <td width="30%">{NAMA}</td>
+      <td width="70%">: 
+        <input name="nama" type="text" id="nama"></td>
+    </tr>
+    <tr> 
+      <td>{JOB}</td>
+      <td>: 
+        <input name="job" type="text" id="job"></td>
+    </tr>
+    <tr> 
+      <td>{ADDR_KTP}</td>
+      <td>: 
+        <input name="addr_k" type="text" id="addr_k"></td>
+    </tr>
+    <tr> 
+      <td>{ADDR}</td>
+      <td>: 
+        <input name="addr" type="text" id="addr"></td>
+    </tr>
+    <tr> 
+      <td>{BAYAR}</td>
+      <td> 
+        <input type="radio" name="byr" value="TUNAI" checked>
+        Tunai 
+        <input type="radio" name="byr" value="JAMINAN">
+        Jaminan</td>
+    </tr>
+    <tr> 
+      <td>{HUB}</td>
+      <td><p>
+           
+          <input type="radio" name="hub" value="Anak">
+          Anak
+          <br>
+           
+          <input type="radio" name="hub" value="Istri">
+          Istri
+          <br>
+          <label>
+          <input type="radio" name="hub" value="Suami">
+          Suami</label>
+          <br>
+          <label>
+          <input type="radio" name="hub" value="Keluarga" checked>
+          Keluarga</label>
+          <br>
+          <label>
+          <input type="radio" name="hub" value="Teman">
+          Teman</label>
+          <br>
+        </p></td>
+    </tr>
+    <tr> 
+      <td colspan="2" align="center"><BR>
+				<input type="submit" name="Next" value="Submit"  onClick=""> 
+        &nbsp;
+        <input type="reset" name="Submit2" value="Reset" >
+				&nbsp;
+				<input type="button" value=" Tutup "  onClick="window.close();"></td>
+    </tr>
+  </table>
+</form></CENTER>
+
+<!-- end jaminan_form.html -->

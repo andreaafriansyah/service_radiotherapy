@@ -1,0 +1,50 @@
+<!-- start keuangan_report_main -->
+<form action="" method="GET">
+  <table    width="95%">
+    <tr> 
+      <td colspan="2" bgcolor="#677E88"><img src="images/icon/tindakan.gif" width="27" height="17" align="absmiddle">
+      <font color="#FFFFFF" size="2">{LISTJURNAL}</font>
+      </td>
+      <td >&nbsp;</td>
+    </tr>
+    <tr>
+      <td  width="20%">
+        <font color=#ff0000>&nbsp;{PERIOD}</font>: &nbsp;
+      </td>
+      <td  width="60%">
+{BULAN} <select name="m" >{M}</select> &nbsp;
+{TAHUN}        <select name="y" >{Y}</select>
+      </td>
+      <td > &nbsp; </td>
+    </tr>
+    
+<!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr>
+      <td > &nbsp;{PARAM}:
+      </td>
+      <td >{VPARAM}</td>
+      <td > &nbsp; </td>
+    </tr>
+<!-- END DYNAMIC BLOCK: row -->
+
+    <tr>
+      <td > &nbsp;{REP}:
+      </td>
+      <td >
+        &nbsp;&nbsp;&nbsp;
+        <select name="jenis" >
+{VJENIS}
+        </select>
+      </td>
+      <td  align="right">&nbsp;</td>
+    </tr>
+    <tr>
+    <td  colspan=2 align=center>
+        <input name="cari" type="button"  value=" {GO} " onClick="popFullScreen('?mod=keuangan_report_preview&jenis='+jenis.options[jenis.selectedIndex].value+'&m='+m.options[m.selectedIndex].value+'&y='+y.options[y.selectedIndex].value+{ADD_PARAM}'&'+'{SID}');">
+    </td>
+    <td>&nbsp;</td>
+
+  </table>
+</form>
+
+<!-- end keuangan_report_main -->

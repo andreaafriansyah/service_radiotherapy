@@ -1,0 +1,362 @@
+<!-- start bank_darah/add_pemberian_darah.html -->
+<script type="text/javascript" src="assets/scripts/jquery.maskedinput.js"></script>
+<script type="text/javascript" language="javascript">
+	Number.prototype.formatMoney = function(c, d, t){
+	   var n = this, c = isNaN(c = Math.abs(c)) ? 2 : c, d = d == undefined ? "," : d, t = t == undefined ? "." : t, s = n < 0 ? "-" : "", i = parseInt(n = Math.abs(+n || 0).toFixed(c)) + "", j = (j = i.length) > 3 ? j % 3 : 0;
+	   return s + (j ? i.substr(0, j) + t : "") + i.substr(j).replace(/(\d{3})(?=\d)/g, "$1" + t) + (c ? d + Math.abs(n - i).toFixed(c).slice(2) : "");
+	};
+
+	function cek_angka(e){
+	    var ank=e.charCode? e.charCode : e.keyCode;
+	    
+	    if ((ank!=8) && (ank!=46) && (ank != 44) && (!(ank>=37)||!(ank<=40))){        
+	        if (ank<48||ank>57){ 
+	            return false;
+	        }
+	    }
+	}
+
+	function PopupCariItem() {	   
+			NewWindow('?mod=bank_darah_noheader&cmd=pilih_penerimaan','Pilih_Item', 800, 600,'yes');
+	}
+
+	function addItem(kode_brg,nama_brg,jenis_darah,gol_darah,rhesus,no_kantong,no,tgl_pengambilan,hasil=1,keterangan='',incompatible_stat='') {
+	  //console.log('brg:'+nama_brg);      
+
+	  var tblList = document.getElementById("list_barang");
+	  var tblBody = tblList.tBodies[0];
+	  var lastRow = tblBody.rows.length;
+	  var row     = tblBody.insertRow(lastRow);
+	  var currentTime = new Date();
+	  var tgl         = currentTime.getDate();          
+	  var bln         = currentTime.getMonth() + 1;
+	  var thn         = currentTime.getFullYear();
+	  var jam         = currentTime.getHours();
+	  var menit       = currentTime.getMinutes();
+	  var detik       = currentTime.getSeconds();
+		var cb_is 			= $(`{CB_IS}`);
+		cb_is.attr('name', `incompatible_stat[${lastRow}]`);
+		cb_is.attr('id', `incompatible_stat[${lastRow}]`);
+		cb_is.removeAttr('multiple');
+		cb_is.removeAttr('size');
+		cb_is.hide();
+		cb_is.find('option:selected').removeAttr('selected');
+		cb_is.find('option[value="'+incompatible_stat+'"]').attr('selected', true);
+
+	  if(tgl<10) tgl  = '0'+tgl;
+	  if(bln<10) bln  = '0'+bln;
+
+	  if(tgl_pengambilan=='01-01-1970' || tgl_pengambilan==''){
+	    var tgl_pengambilan = tgl+"-"+bln+"-"+thn+" "+jam+":"+menit+":"+detik;
+	  }else{
+	    var tgl_pengambilan = tgl_pengambilan;
+	  }
+
+	  if(hasil==1){
+	  	var def_hasil = 'selected="selected"';
+	  	var def_hasil2 = '';
+	  }else if(hasil==2){
+	  	var def_hasil = '';
+	  	var def_hasil2 = 'selected="selected"';
+	  }else{
+	  	var def_hasil = '';
+	  	var def_hasil2 = '';
+	  }
+
+	  var newCell = row.insertCell(0);
+	  newCell.innerHTML = no+"<input type='hidden' name='kode_brg[]' id='kode_brg[]' value='"+kode_brg+"' /><input type='hidden' name='nama_brg[]' id='nama_brg[]' value='"+nama_brg+"' />";
+
+	  var newCell = row.insertCell(1);
+	  newCell.innerHTML = jenis_darah+"<input type='hidden' name='jenis_darah[]' id='jenis_darah[]' value='"+jenis_darah+"' />";
+
+	  var newCell = row.insertCell(2);
+	  newCell.innerHTML = gol_darah+"<input type='hidden' name='gol_darah[]' id='gol_darah[]' value='"+gol_darah+"' />";
+
+	  var newCell = row.insertCell(3);
+	  newCell.innerHTML = rhesus+"<input type='hidden' name='rhesus[]' id='rhesus[]' value='"+rhesus+"' />";
+
+	  var newCell = row.insertCell(4);
+	  newCell.innerHTML = no_kantong+"<input type='hidden' name='no_kantong[]' id='no_kantong[]' value='"+no_kantong+"' />";
+
+	  var newCell = row.insertCell(5);  
+	  newCell.innerHTML = "<input type='text' name='tgl_pengambilan[]' id='tgl_pengambilan[]' value='"+tgl_pengambilan+"' style='text-align:center' />";
+
+	  var newCell = row.insertCell(6);  
+	  newCell.innerHTML = "<select name='hasil["+lastRow+"]' id='hasil["+lastRow+"]'>"+
+			"<option value='1' "+def_hasil+">Compatible</option>"+
+			"<option value='2' "+def_hasil2+">Incompatible</option>"+
+			"</select>";
+		newCell.innerHTML += cb_is.prop('outerHTML');
+		$('[name="hasil['+lastRow+']"]').change(function () {
+			$('[name="incompatible_stat['+lastRow+']"]').toggle(this.value == 2);
+		});
+		$('[name="hasil['+lastRow+']"]').trigger('change');
+
+	  var newCell = row.insertCell(7);  
+	  newCell.innerHTML = "<input type='text' name='keterangan[]' id='keterangan[]' value='"+keterangan+"' style='text-align:center' />";
+
+	  var newCell = row.insertCell(8);
+	  newCell.align='center';
+	  newCell.innerHTML = "<a href=\"#bottom\"><img src=\"images/mark1.gif\" onclick=\"removeRow(" + lastRow + ")\" border=\"0\" alt=\"Remove this item\" title=\"{Hapus Item}\" style=\"text-align:center;\" /></a>";  
+	 
+	}
+
+	function removeRow(id) {
+	    var tblList    = document.getElementById("list_barang");
+	    var tblBody    = tblList.tBodies[0];
+	    var no_kantong = document.getElementsByName('no_kantong[]');
+	    
+	    // if(jum_terima[id].value>0) {
+	    //     alert('Item telah diterima. Proses hapus ditolak!');
+	    //     return false;
+	    // } else {
+	        tblBody.deleteRow(id);
+	        updateIndex();
+	    // }
+	    
+	}
+
+
+function proses_pemberian() {
+    
+    var tblList       = document.getElementById("list_barang");
+    var tblBody       = tblList.tBodies[0];    
+	  var lastRow       = tblBody.rows.length;
+    var no_kantong      = document.getElementsByName('no_kantong[]');
+    var kode_brg      = document.getElementsByName('kode_brg[]');
+    var nama_brg      = document.getElementsByName('nama_brg[]');
+    var jenis_darah   = document.getElementsByName('jenis_darah[]');
+    var gol_darah   = document.getElementsByName('gol_darah[]');
+    var rhesus   = document.getElementsByName('rhesus[]');
+    var tgl_pengambilan   = document.getElementsByName('tgl_pengambilan[]');
+    var hasil   = document.getElementsByName('hasil[]');
+    var keterangan   = document.getElementsByName('keterangan[]');
+	
+   if(lastRow<1) {
+        alert('List item belum dipilih !');
+        return false;
+    }
+   
+	
+    for(var i=0;i<lastRow;i++) {                           
+
+        for(var j=i+1;j<lastRow;j++) {
+            if((no_kantong[i].value==no_kantong[j].value)){
+                alert('No Selang [ '+no_kantong[i].value+' ] tidak boleh sama !');
+                return false;
+            }
+        }           
+  
+    }
+
+		if (!$('#gol_darah_order').val()) {
+			talert('Golongan darah harus diisi (tidak boleh lain-lain)!');
+			return false;
+		}
+		if (!checkBlank(myForm.tester_id)) return false;
+  
+    if(confirm("Pastikan data telah diinput dengan benar. Lanjutkan proses ?")) {
+        document.getElementById('btn_submit').value ="Please Wait .....";
+        document.getElementById('btn_submit').disabled =true;
+        document.getElementById('myForm').action = "";
+        document.getElementById('myForm').action = "?mod=bank_darah&cmd=act_pemberian_darah&";
+        document.getElementById('myForm').submit();
+    }
+    else {
+        document.getElementById('btn_submit').disabled =false;
+    }
+
+   // setMoney();
+}		
+</script>
+<div class="general-container">
+	<form method="post" id="myForm" name="myForm" action="" autocomplete="off" class="forms">
+    <input type='hidden' id='sum_aktif' value='0'/>
+    <input type="hidden" name="kode_terima" value="{KODE_TERIMA}" />
+    <input type="hidden" name="act" id="act" value="{ACT}" />
+    <input type="hidden" name="bdid" id="bdid" value="{BDID}" />
+		<header>Data Order Darah dari Ruangan</header>
+		<div class="padding-10 form-bg">
+			<fieldset class="sxt">
+				<div>
+					<label>Nama Pasien</label>
+					{VNAMA}
+				</div>
+			</fieldset>
+			<fieldset class="sxt">
+				<div>
+					<label>Nomor RM</label>
+					{VNO_RM}
+				</div>
+			</fieldset>
+			<fieldset class="fot">
+				<div>
+					<label>Tanggal Lahir</label>
+					{VTGL_LAHIR}
+				</div>
+			</fieldset>
+			<fieldset class="thd">
+				<div>
+					<label>Alamat</label>
+					{VALAMAT}
+				</div>
+			</fieldset>
+			<div class="clear clear-fix"></div>
+			<fieldset class="sxt">
+				<div>
+					<label>Tanggal Order</label>
+					{VTGL_ORDER}
+				</div>
+			</fieldset>
+			<fieldset class="sxt">
+				<div>
+					<label>Tanggal diperlukan</label>
+					{VTGL_DIPERLUKAN}
+				</div>
+			</fieldset>
+			<fieldset class="fot">
+				<div>
+					<label>Dokter Perujuk</label>
+					{VDOKTER}
+				</div>
+			</fieldset>
+			<fieldset class="fot">
+				<div>
+					<label>Dokter Sampling</label>
+					{CB_DOK}
+				</div>
+			</fieldset>
+			<fieldset class="fth">
+				<div>
+					<label>Keterangan</label>
+					{VKET}
+				</div>
+			</fieldset>
+			<div class="clear clear-fix"></div>
+			<fieldset class="sxt">
+				<div>
+					<label>Komponen Darah</label>
+					{VJENIS_DARAH}
+				</div>
+			</fieldset>
+			<fieldset class="sxt">
+				<div>
+					<label>Golongan Darah</label>
+					{CB_GOL}
+				</div>
+			</fieldset>
+			<fieldset class="fot">
+				<div>
+					<label>Rhesus</label>
+					<input type="radio" name="rhesus_order" value="t" {CHK_RHESUS}> Positif
+					<input type="radio" name="rhesus_order" value="f" {CHK_RHESUS2}> Negatif
+				</div>
+			</fieldset>
+			<fieldset class="fot">
+				<div>
+					<label>Jumlah (KTG)</label>
+					<input type="text" name="jml_ktg" value="{VJML}" style="width:50%">
+				</div>
+			</fieldset>
+			<fieldset class="sxt">
+				<div>
+					<label>Volume (cc)</label>
+					<input type="text" name="volume" value="{VOL}" style="width:50%">
+				</div>
+			</fieldset>
+			<div class="clear clear-fix"></div>
+			<fieldset class="sxt">
+				<div>
+					<label>Transfusi Sebelumnya</label>
+					{VTRANFUSI}
+				</div>
+			</fieldset>
+			<fieldset class="sxt">
+				<div>
+					<label>Kadar Hb</label>
+					{VKADAR}
+				</div>
+			</fieldset>
+			<fieldset class="fot">
+				<div>
+					<label>Reaksi Transfusi</label>
+					{VINDIKASI}
+				</div>
+			</fieldset>
+			<fieldset class="fot">
+				<div>
+					<label>Riwayat Reaksi Transfusi</label>
+					{VGEJALA}
+				</div>
+			</fieldset>
+			<fieldset class="fth">
+				<div>
+					<label>Diagnosa Klinis</label>
+					{VDIAGNOSA}
+				</div>
+			</fieldset>
+			<div class="clear clear-fix"></div>
+			<fieldset class="sxt">
+				<div>
+					<label>Tgl Transfusi Sebelumnya</label>
+					{VTGL_TRANFUSI}
+				</div>
+			</fieldset>
+			<fieldset class="sxt">
+				<div>
+					<label>Kadar Trombosit</label>
+					{VKADAR_TROMBOSIT}
+				</div>
+			</fieldset>
+			<fieldset class="fot">
+				<div>
+					<label>User Sampling</label>
+					{VKET_SAMPLING}
+				</div>
+			</fieldset>
+			<fieldset class="fot">
+                                <div>
+                                        <label>Transfusi Ke</label>
+                                        {VTRANSFUSI}
+                                </div>
+                        </fieldset>
+		</div>
+		<div class="listing">
+		    <input style="margin: 10px;display: {DISP_EDIT}" type="button" class="btn btn-primary" name="btn_add_barang" value="Tambah Item" onclick="PopupCariItem();" />
+		<header>Pemberian Darah Ke Pasien <p1 style="float: right;font-weight: bold;color: black;"> [ <!--i>Sisa darah yang belum diberikan : {VTOT_SISA}</i> |--> <i>Jumlah darah diberikan ke pasien : {VTOT_BERI}</i> ]</p1></header>
+		<table width="100%" id="list_barang" class="typ1 strp">
+		<thead>
+			<tr>
+		        <th width="2%" style="text-align: center;">{{No}}</th>
+		        <th width="10%" style="text-align: center;">{{Komponen Darah}}</th>
+		        <th width="5%" style="text-align: center;">{{Gol Darah}}</th>
+		        <th width="5%" style="text-align: center;">Rhesus</th>        
+		        <th width="13%" style="text-align: center;">No Selang / Barcode</th>
+		        <th width="13%" style="text-align: center;">Tgl & Jam Pengambilan</th>        
+		        <th width="10%" style="text-align: center;">{{Hasil Pre Transfusi}}</th>
+		        <th width="10%" style="text-align: center;">{{Keterangan}}</th>
+		        <th width="5%" style="text-align: center;">Fungsi</th>        
+			</tr>	
+		 </thead>
+		 <tbody>
+		 </tbody>
+		</table>
+		</div>
+	    <footer>
+	        <div {SHOWBTN_SAVE}>
+	            <input class="btn btn-primary" type="button" value="Simpan" name="btn_submit" id="btn_submit" onclick="proses_pemberian();" {DISABLE} style="display: {DISP_EDIT};" />
+	            <input class="btn btn-default" type="button" value="Kembali" name="btn_back" onclick="window.location.replace('?mod=bank_darah&cmd=list_order_darah');" style="float:left;"/>
+	        </div>
+	        <!-- <div {SHOWBTN_PRINT}>
+	            <input class="btn btn-primary" type="button" value="Update Penerimaan" id="update_btn" onclick="proses_update();" />
+	            <input class="btn btn-default" type="button" value="{Back}" name="btn_back" onclick="window.location.replace('?mod=bank_darah&cmd=list_penerimaan');" style="float:left"/>
+	        </div> -->
+	    </footer>
+	</form>
+	<script type="text/javascript">
+		<!-- BEGIN DYNAMIC BLOCK: row -->
+		addItem('{VKODE_BRG}','{VITEM}','{VJENIS_DARAH}','{VGOL_DARAH}','{VRHESUS}','{VNO_KANTONG}','{VNO}','{VTGL_AMBIL}','{VHASIL}','{VKETERANGAN}','{VINCOMPATIBLE_STAT}');
+		<!-- END DYNAMIC BLOCK: row -->
+	</script>
+</div>
+<!-- end bank_darah/add_pemberian_darah.html -->

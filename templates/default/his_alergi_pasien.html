@@ -1,0 +1,28 @@
+<div class="general-container">
+	<form class="forms" name="frm_update" id="frm_update" action="" method="POST" >
+		<header>Riwayat Alergi Pasien : {NAMA}</header>
+		<table width="100%" style="margin:5px 0 " class="typ1 strp">
+			<thead>
+				<tr>
+					<th width="5%">No</th>
+					<th>Alergi</th>
+					<th>Severity</th>
+					<th>Nature Of Reaction</th>
+				</tr>
+			</thead>
+			<tbody>
+				<!-- BEGIN DYNAMIC BLOCK: row -->
+				<tr>
+					<td>{VNO}</td>
+					<td>{ALERGI}</td>
+					<td>{SEV}</td>
+					<td>{NAT}</td>
+				</tr>
+				<!-- END DYNAMIC BLOCK: row -->
+			</tbody>
+		</table>
+		<footer>
+			<input type="button" class="btn btn-primary" name="btn_update" id="btn_update" value="TUTUP" onclick="window.close();">
+		</footer>
+	</form>
+</div>

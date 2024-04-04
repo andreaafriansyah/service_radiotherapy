@@ -1,0 +1,60 @@
+<!-- start laporan_blm_proses_inv.html -->
+<div class="general-container">
+
+    <form action="?mod=report_ar&cmd=rep_blm_proses_inv&{SID}" method="post" name="frmcari" class="forms">
+        <header>{TITLE}</header>
+        <div class="padding-10 form-bg">  
+            <fieldset class="sxt">
+                   <div>
+                        <label class="float-fix">{{Periode s.d.}}</label>
+                        <input class="float" style="width: 70%; text-align: center;" type="text" id="mydate2" name="mydate2" value="{VMYDATE2}" maxlength="10" size="10">
+                        <span class="float fas fa-calendar-alt append" onclick="return showCalendar('mydate2', 'dd-mm-y')"></span>
+                   </div>
+               </fieldset>
+                <fieldset class="hlf">
+                   <div>
+                        <label>{{COA Piutang Perawatan}}</label>
+                        {combo_coa_piutang}
+                   </div>
+               </fieldset>
+        </div>
+        <footer>
+            <input class="btn btn-primary" type="submit" value="{{Cari}}" name="btncari">
+        </footer>
+    </form>
+
+    <table width="100%" class="typ1 strp">
+        <thead class="multi-header">
+            <tr>
+                <th width="10">No</th>
+                <th>{{Tgl. Tagihan}}</th>                
+                <th>{{No Tagihan}}</th>
+                <th>{{No RM}}</th>
+                <th>{{Nama Pasien}}</th>
+                <th>{{Jumlah Tagihan}}</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            {SUBTOTAL}
+            {VPERUSAHAAN}            
+            <tr style="display: {none};">
+                <td>{VNO}</td>
+                <td>{VTGL_BILL}</td>
+                <td>{VNOBILL}</td>
+                <td>{VRM}</td>
+                <td>{VNAMA_PASIEN}</td>
+                <td align="right">{VJUMLAH_TAGIHAN}</td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+        <tfoot>
+            <tr >
+                <td colspan="5" align="right">Total</td>
+                <td align="right" nowrap>{total}</td>
+            </tr>
+        </tfoot>
+    </table>
+
+</div>
+<!-- end laporan_blm_proses_inv.html -->

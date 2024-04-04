@@ -1,0 +1,275 @@
+<!-- start doctor_add_schedule2.html -->
+<script src="assets/jquery_select2/select2.full.min.js"></script>
+<script src="assets/jquery_select2/select2-dropdownPosition.js"></script>
+<link rel="stylesheet" href="assets/jquery_select2/select2.css">
+<style type="text/css">
+	.select2-container {
+		width: 100% !important;
+	}
+	form fieldset div span {
+		padding: 0px 0;
+		margin:0px 0;
+	}
+
+	.select2-results__option:not([id]) {
+		min-height: 12.8px;
+	}
+	.select2-container--default .select2-selection--single {
+		padding-left: 5px !important;
+	}
+	.select2-results {
+		font-size: 80%;
+	}
+</style>
+<script type="text/javascript">
+	$(document).ready(function () {
+		$('[name="did"], [name="pid"]').select2({
+			dropdownPosition: 'below',
+		});
+	});
+</script>
+<script language="javascript">
+var addform;
+var editform;
+var addbutton;
+{VAR_JAVA}
+function show_add_form()
+{
+	div_add.innerHTML = addform;
+	if (div_edit.innerHTML != '') editform = div_edit.innerHTML;
+	div_edit.innerHTML = '';
+	//addb.innerHTML = '';
+  if (addb.name == 'addb')
+  {
+	  addb.style.visibility = 'hidden';
+  }
+}
+
+
+function show_edit_form(starth,endh,jdid,wday,jpid,dsid)
+{
+	if (div_add.innerHTML != '') addform = div_add.innerHTML;
+	div_add.innerHTML = "";
+	div_edit.innerHTML = editform;
+	addb.innerHTML='';
+	selectCombo(frm2.hour_start,starth);
+	selectCombo(frm2.hour_end,endh+1);
+	selectCombo(frm2.bday,wday);
+	selectCombo(frm2.did,jdid);
+	selectCombo(frm2.pid,jpid);
+	frm2.dsid.value = dsid;
+	frm2.spare_time.value = arr_spare_time[dsid];
+}
+
+function hide_all_form()
+{
+	//div_add.innerHTML = "";
+	//div_edit.innerHTML = "";
+	//addb.innerHTML = addbutton;
+	document.getElementsByName('did')[0].selectedIndex = 0;
+	document.getElementsByName('pid')[0].selectedIndex = 0;
+	document.getElementsByName('bday')[0].selectedIndex = 0;
+	document.getElementsByName('hour_start')[0].selectedIndex = 0;
+	document.getElementsByName('minute_start')[0].selectedIndex = 0;
+	document.getElementsByName('hour_end')[0].selectedIndex = 0;
+	document.getElementsByName('minute_end')[0].selectedIndex = 0;
+	document.getElementById('spare_time').value = "";
+	document.getElementById('room').value = "";
+}
+
+function chkform_addform(frm)
+{
+	//var jam_awal = parseInt(frm.hour_start.value);
+	//var jam_akhir = parseInt(frm.hour_end.value);
+	/*if(jam_awal > jam_akhir) 
+	{
+	   alert('{Jam mulai tidak boleh lebih besar dari jam selesai} !');
+	   frm.hour_start.focus();
+	   frm.hour_start.style.backgroundColor = 'wheat';
+	   return false;
+	}*/
+	//alert(frm.did.value);
+	/*
+	if(frm.did.value == -1 || frm.did.value == '' || (frm.pid.value == 1)) {
+		window.alert('Harap Pilih Departemen');
+		return false;
+	}
+	*/
+
+
+
+	//if(!checkBlank(frm.did,frm.pid)) return false;
+		
+	return true;
+}
+function message(msg)
+{
+  var a = MWJ_findObj('pid');
+  var b = MWJ_findObj('did');
+  a.disabled = "disabled" ;
+  b.disabled = "disabled" ;
+	//document.all('pid',0).disabled = "disabled" ;
+	//document.all('did',0).disabled = "disabled" ;
+	//document.all('msgtxt',0).style.border = "";
+	//document.all('msgtxt',0).value = msg ;
+  var o = MWJ_findObj('msgtxt');
+  o.innerHTML = msg;
+}
+</script>
+
+<div class="general-container">
+
+<div id="div_add" name="div_add">
+    <form name="frm1" method="post" action="?mod=doctor_add_schedule2" onsubmit="return chkform_addform(this);" class="forms">
+	    <header>List Jadwal Dokter</header>
+        <input type="hidden" name="act" value="f">
+		<div class="padding-10 form-bg">
+			<fieldset class="hlf">
+				<div>
+					<label>{NAMA_DEPARTEMEN}</label>
+					{SELDEPT2}
+				</div>
+			</fieldset>
+			<fieldset class="hlf">
+				<div>
+					<label>{NAMA_DOKTER} </label>
+					{DOCTSEL}
+				</div>
+			</fieldset>
+<!--			<fieldset class="fth">
+				<div>
+					<label>{HARI}</label>
+					<select name="bday" id="bday">{OPT_DAY}</select>
+				</div>
+			</fieldset>
+			<fieldset class="fth">
+				<div>
+					<label class="float-fix">{JAM_PRAKTEK}</label>
+					<select name="hour_start" class="float" style="width: 20%;">
+						{OPT_HOUR}
+					</select>
+					<select name="minute_start" id="minute_start" class="float" style="width: 20%;">
+						{OPT_MINUTE_S}
+					</select>
+					<span class="float" style="width: 20%; text-align: center;">To</span> 
+					<select name="hour_end" class="float" style="width: 20%;">
+						{OPT_HOUR_E}
+					</select>
+					<select name="minute_end" id="minute_end" class="float" style="width: 20%;">
+						{OPT_MINUTE_E}
+					</select>
+				</div>
+			</fieldset>
+			<fieldset class="fth">
+				<div>
+					<label>{Lama_Periksa_per_Pasien}</label>
+					<input name="spare_time" type="text" id="spare_time" value="{VSPARE_TIME}" size="6" placeholder="Isi dengan angka dalam {Menit}" />
+				</div>
+			</fieldset>
+			<fieldset class="hlf">
+				<div>
+					<label>{Ruang}</label>
+					<input name="room" type="text" id="room" value="{VROOM}" size="6" placeholder="Contoh : Ruang 1" />
+				</div>
+
+			</fieldset>
+-->
+		</div>
+        <footer>
+			<input type="button" name="cancel" value="{Batal}" onclick="hide_all_form();" class="btn btn-default">
+			<input type="submit" name="simpan" value="{Simpan}" class="btn btn-primary">
+		        <input type="button" name="tambah" value="Tambah" class="btn btn-primary" style="float:left" onClick="NewWindow('?mod=doctor_add_schedule2_add_nh','tambah','1000','1000','yes')" >	
+        </footer>
+    </form>
+</div>
+
+<table width="100%">
+<tr>
+    <td>
+        <center>{ERRORMSG}</center>
+    </td>
+</tr>
+</table>
+
+	<div id="toolTipLayer" style="position:absolute; visibility: hidden"></div>
+
+	<table width="100%" class="typ2 strp">
+	<thead>
+	<tr>
+		<th align="center">
+			{POLIKLINIK}
+		</th>
+		<th rowspan="2" align="center">
+			{SENIN}
+		</th>
+		<th rowspan="2" align="center">
+			{SELASA}
+		</th>
+		<th rowspan="2" align="center">
+			{RABU}
+		</th>
+		<th rowspan="2" align="center">
+			{KAMIS}
+		</th>
+		<th rowspan="2" align="center">
+			{JUMAT}
+		</th>
+		<th rowspan="2" align="center">
+			{SABTU}
+		</th>
+		<th rowspan="2" align="center">
+			{MINGGU}
+		</th>
+	</tr>
+	<tr>
+		<th align="center">
+			{NAMA_DOKTER}
+		</th>
+	</tr>
+	</thead>
+    <tbody>
+	<!-- BEGIN DYNAMIC BLOCK: row -->
+	<tr valign="middle">
+		<td>
+			{NAMA}
+		</td>
+		<td width="11%" align="center">
+			{SENIN}
+		</td>
+		<td width="11%" align="center">
+			{SELASA}
+		</td>
+		<td width="11%" align="center">
+			{RABU}
+		</td>
+		<td width="11%" align="center">
+			{KAMIS}
+		</td>
+		<td width="11%" align="center">
+			{JUMAT}
+		</td>
+		<td width="11%" align="center">
+			{SABTU}
+		</td>
+		<td width="11%" align="center">
+			{MINGGU}
+		</td>
+	</tr>
+	<!-- END DYNAMIC BLOCK: row -->
+    </tbody>
+	<tfoot>
+	<tr>
+		<td colspan="8">
+			{BUTTON_ADD}&nbsp;
+		</td>
+	</tr>
+	</tfoot>
+	</table>
+
+</div>
+<!-- end doctor_list -->
+
+<!-- End doctor_add_schedule2.html -->
+<style type="text/css">
+  table td { text-transform: none !important; }
+</style>

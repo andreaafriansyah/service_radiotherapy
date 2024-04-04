@@ -1,0 +1,128 @@
+<!-- start farmasi_add_data_principal -->
+<script language="javascript">
+  function btn_back(url) {
+      $('#content').fadeOut('5000');
+      $('#content').load(url);  
+      $('#content').fadeIn('5000');   
+      return false;
+  }
+  function add_data(){    
+    var post = $('#myForm').serialize();
+    var dataString = post;
+    $.ajax({
+      type: "POST",
+      url: "?mod=farmasi_add_data_principal&cmd=farmasi_add_data_principal&act={ACT}&main=t",
+      data: dataString,
+      dataType: "json",
+      success: function(res) {
+        if(res.status=='ok'){
+          $('#content').fadeOut('5000');
+          alert(res.message);
+          window.location.replace('?mod=farmasi_data_principal');
+        }
+        else{
+          //jAlert(res.message,'error');
+          alert(res.message);
+          return false;
+        }
+      }
+    });
+    return false;
+  }
+</script>
+
+    <form method="post" id="myForm" class="forms" style="margin-top: 65px">
+        <input type="hidden" name="id" value="{ID}" />
+        <header>{Data Principal}</header>
+        <div class="padding-10 form-bg">
+            <fieldset class="sxt">
+                <div>
+                    <label>{Kode Principal}</label>
+                    <input type="text"  name="kodep" value="{VKODEP}" size="50" maxlength="4" {VREAD} />
+                </div>
+            </fieldset>
+            <fieldset class="thd">
+                <div>
+                    <label>{Nama Principal}</label>
+                    <input type="text"  name="nama" value="{VNAMA}" size="50" />
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label>{Alamat}</label>
+                    <input type="text"  name="alamat" value="{VADDRESS}" size="50" />
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>{Kota}</label>
+                    <input type="text"  name="kota" value="{VKOTA}" size="50" />
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>{Kode Pos}</label>
+                    <input type="text"  name="kode_pos" maxlength="5" value="{VKODE_POS}" size="50" />
+                </div>
+            </fieldset>
+            <fieldset class="thd">
+                <div>
+                    <label>{Keterangan}</label>
+                    <input type="text"  name="ket_pabrik" value="{VKET}" size="50" />
+                </div>
+            </fieldset>
+            <fieldset class="thd">
+                <div>
+                    <label>{Kontak Person}</label>
+                    <input type="text"  name="kontak" value="{VKONTAK}" size="50" />
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>{Telepon}</label>
+                    <input type="text"  name="tlp" value="{VTLP}" size="50" />
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>{Fax}</label>
+                    <input type="text"  name="fax" value="{VFAX}" size="50" />
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>{Email}</label>
+                    <input type="text"  name="email" value="{VEMAIL}" size="50" />
+                </div>
+            </fieldset>
+      <fieldset class="sxt">
+                <div>
+                    <label>Periode Retur</label>
+                    {CMB_PERIODE_RETUR}
+                </div>
+            </fieldset>
+      <fieldset class="thd">
+                <div>
+                    <label>Keterangan Retur</label>
+                     <!--{CMB_KETERANGAN}-->
+                     <input type="text" name="ket_retur" id="ket_retur" size="50" value="{vket_retur}">
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <div class="left">
+                <input class="btn btn-default" onclick="btn_back('?mod=farmasi_add_data_principal&cmd=farmasi_data_principal');" type="button" name="btn_cancel" value="{Batal}">
+            </div>
+            <input class="btn btn-primary" type="button" onclick="add_data();" name="submit" value="{Simpan}" /> 
+        </footer>
+    </form> 
+
+<!-- end farmasi_add_obat_barang -->
+
+<script type="text/javascript">
+    $("input[id='ket_retur']").autocomplete("?mod=farmasi_get_ket_retur", {
+        minChars: 3,
+        width: 350,
+        mustMatch: false
+    });
+</script>

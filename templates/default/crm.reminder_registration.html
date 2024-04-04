@@ -1,0 +1,122 @@
+<!-- start crm.reminder_registration.html -->
+<script language="javascript">
+function checkAllFields_janji(ref)
+{
+var chkAll = document.getElementById('checkAll_janji');
+var checks = document.getElementsByName('pilih_janji[]');
+var removeButton = document.getElementById('removeChecked_janji');
+var boxLength = checks.length;
+var allChecked = false;
+var totalChecked = 0;
+	if ( ref == 1 )
+	{
+		if ( chkAll.checked == true )
+		{
+			for ( i=0; i < boxLength; i++ )
+			checks[i].checked = true;
+		}
+		else
+		{
+			for ( i=0; i < boxLength; i++ )
+			checks[i].checked = false;
+		}
+	}
+	else
+	{
+		for ( i=0; i < boxLength; i++ )
+		{
+			if ( checks[i].checked == true )
+			{
+			allChecked = true;
+			continue;
+			}
+			else
+			{
+			allChecked = false;
+			break;
+			}
+		}
+		if ( allChecked == true )
+		chkAll.checked = true;
+		else
+		chkAll.checked = false;
+	}
+	for ( j=0; j < boxLength; j++ )
+	{
+		if ( checks[j].checked == true )
+		totalChecked++;
+	}
+	removeButton.value = "Send SMS for ["+totalChecked+"] Selected";
+}
+
+function checkContacs_janji(sendsms_janji)
+{
+var removeButton = document.getElementById('removeChecked_janji');
+if (removeButton.value == "Send SMS for [0] Selected")
+{
+alert('Error: Minimal harus memilih 1 tujuan.');
+return false;
+}
+  sendsms_janji.submit();
+
+}
+</script>
+<div class="general-container">
+<table width="100%" class="typ1 strp">
+	<thead>
+  		<tr>
+  			<!--th width="5%"><input type="checkbox" onclick="checkAllFields_janji(1);" id="checkAll_janji" /></th-->
+            <th width="20%">{DATE}</th>
+  			<th width="20%">{HOUR}</th>
+  			<th width="30%">{PATIENT_NAME}</th>
+  			<th width="30%">{DOCTOR}</th>
+  		</tr>
+	</thead>  	
+        <!--form name="sendsms_janji"id="sendsms_janji" method="get" action="?mod=sms&cmd=send_sms&type=2&{SID}" -->	
+  		<!-- BEGIN DYNAMIC BLOCK: row -->
+  		<tr class="{CLASS}">
+  			<!--td>{VOPT}</td>
+				{INPUT_HIDDEN}-->
+            <td>{DATE}</td>
+  			<td>{HOUR}</td>
+  			<td>{PATIENT_NAME}</td>
+  			<td>{DOCTOR}</td>
+  		</tr>
+  		<!-- END DYNAMIC BLOCK: row -->  		  		
+	<tfoot>
+		<tr style="display: none;"><form action="?mod=patient_perjanjian&d={d}&m={m}&y={y}&dd={d}&mm={m}&yy={y}&{SID}" name="frm" id="frm" method="post">
+            <td align="right" valign="middle" colspan="4" >
+            &nbsp;<div style="float: left;">
+            <label>
+			<input name="is_inpatient" type="radio" value="f" checked/>
+			Rajal</label>
+			<label>
+			<input name="is_inpatient" type="radio" value="t" />
+			Ranap</label>&nbsp;&nbsp;
+            <!--input type="button" value="{Send SMS}" onclick="window.open('?mod=patient_perjanjian&is_inpatient=frm.is_invatient.value&{SID}');" /-->
+            <input type="submit" value="{Send SMS}" />
+            </div>
+            &nbsp;&nbsp;{PREVNEXT}&nbsp;</td>
+            </form>		
+		</tr>
+	</tfoot> 
+    <!--tfoot>
+  		<tr>
+			<td align="left" valign="middle"  colspan="5" >
+			Language&nbsp;&nbsp;
+			<label>
+			<input name="rb" type="radio" value="1" checked/>
+			Indonesian</label>
+			<label>
+			<input name="rb" type="radio" value="2" />
+			English</label>
+			&nbsp;
+			<input type="button"  value="Send SMS for [0] Selected" name="send_sms" id="removeChecked_janji" onClick="checkContacs_janji(sendsms_janji);"/>&nbsp;
+            </td>	
+  		</tr>
+     </tfoot>
+     </form-->	
+</table>
+</div>
+<!-- END crm.reminder_registration.html -->
+

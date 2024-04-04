@@ -1,0 +1,248 @@
+<!-- START: operasi_tindakan.html --> 
+<link rel="stylesheet" type="text/css" media="screen" href="{RELPATH}/v5/css/smartadmin-production.min.css">
+<link rel="stylesheet" type="text/css" media="screen" href="{RELPATH}/v5/css/smartadmin-skins.min.css">
+<link rel="stylesheet" type="text/css" media="screen" href="{RELPATH}/v5/css/smartadmin-production-plugins.min.css">
+<link rel="stylesheet" type="text/css" media="screen" href="{RELPATH}/v5/css/font-awesome.min.css">
+<script src="{RELPATH}/v5/js/notification/smartnotif.js"></script>
+{ERRORMSG}
+<script>
+    $(document).ready(function() {
+        var disable_all_input = "{DISABLE_EDIT}";
+        if(disable_all_input == 1) {
+		var defaultOrjid = $('[name="orjid"] > option:selected').val();
+		 var defaultOtid = $('[name="otid"] > option:selected').val();
+
+             $('[name="orjid"]').change(function(event){
+                $(this).val(defaultOrjid);
+                $.bigBox({
+                    title : "Warning",
+                    content : "Jenis Tindakan Tidak Dapat Dirubah Karna Sudah Ada Tindakan Pasien",
+                    color : "#E43C3A",
+                    icon : "fa fa-warning shake animated"
+                });
+            });
+             $('[name="otid"]').change(function(event){
+                $(this).val(defaultOtid);
+                $.bigBox({
+                    title : "Warning",
+                    content : "Tipe Tindakan Tidak Dapat Dirubah Karna Sudah Ada Tindakan Pasien",
+                    color : "#E43C3A",
+                    icon : "fa fa-warning shake animated"
+                });
+            });
+
+        }
+    });
+</script>
+<script type="text/javascript">
+    function chkform_addform(frm)
+    {
+        if (!checkBlank(frm.nm_tindakan)) return false;
+        if (!checkBlank(frm.coaid)) return false;
+        
+        if (!checkBlank(document.addform.share_operator)) return false;
+        document.addform.share_operator.value = parseFloat(document.addform.share_operator.value);          
+        if (document.addform.share_operator.value < 1 ||
+                document.addform.share_operator.value > 100) {
+                document.addform.share_operator.focus();
+                document.addform.share_operator.style.backgroundColor = "wheat";
+                alert('Harap isi dengan nilai antara 1 - 100');
+                return false;
+        }
+        
+        if (!checkBlank(document.addform.share_anastesi)) return false;
+        document.addform.share_anastesi.value = parseFloat(document.addform.share_anastesi.value);      
+        if (document.addform.share_anastesi.value < 1 ||
+                document.addform.share_anastesi.value > 100) {
+                document.addform.share_anastesi.focus();
+                document.addform.share_anastesi.style.backgroundColor = "wheat";
+                alert('Harap isi dengan nilai antara 1 - 100');
+                return false;
+        }
+        
+        if (!checkBlank(document.addform.share_pembantu)) return false;
+        document.addform.share_pembantu.value = parseFloat(document.addform.share_pembantu.value);
+        if (document.addform.share_pembantu.value < 1 ||
+                document.addform.share_pembantu.value > 100) {
+                document.addform.share_pembantu.focus();
+                document.addform.share_pembantu.style.backgroundColor = "wheat";
+                alert('Harap isi dengan nilai antara 1 - 100');
+                return false;
+        }
+        
+        if (!checkBlank(document.addform.share_penata)) return false;
+        document.addform.share_penata.value = parseFloat(document.addform.share_penata.value);          
+        if (document.addform.share_penata.value < 1 ||
+                document.addform.share_penata.value > 100) {
+                document.addform.share_penata.focus();
+                document.addform.share_penata.style.backgroundColor = "wheat";
+                alert('Harap isi dengan nilai antara 1 - 100');
+                return false;
+        }
+                
+        return true;
+    }
+    </script>
+    
+<form name="addform" method="POST" action="?mod=save_tindakan_operasi&act={KMN}&otdkid={OTDKID}&{SID}" class="forms" enctype="multipart/form-data" onSubmit="return chkform_addform(this)">
+    <header>{TITLE}</header>
+
+    <div class="header">{TITLE_P}</div>
+    <div class="form-bg padding-10">
+        <fieldset class="thd">
+            <div>
+                <label>{KAT_OPERASI}</label>
+                {VORKID}
+            </div>
+        </fieldset>
+
+        <fieldset class="thd">
+            <div>
+                <label>{JENIS_OPERASI}</label>
+                {VORJID}
+            </div>
+        </fieldset>
+
+        <fieldset class="thd">
+            <div>
+                <label>{TIPE_OPERASI}</label>
+                {VOTID}
+            </div>
+        </fieldset>
+
+        <fieldset class="thd">
+            <div>
+                <label>{NAMA_TINDAKAN}</label>
+                <input type="text" name="nm_tindakan" value="{VNM_TINDAKAN}" maxlength="128" />
+            </div>
+        </fieldset>
+
+        <fieldset class="thd">
+            <div>
+                <label>{NAMA_TINDAKAN_TAGIH}</label>
+                <input type="text" name="nm_tindakan_tagih" value="{VNM_TINDAKAN_TAGIH}" maxlength="128" />
+            </div>
+        </fieldset>
+
+        <fieldset class="thd">
+            <div>
+                <label>Hitung Gross Jasa Dokter</label>
+                <input type="checkbox" name="is_gross_net" id="is_gross_net" value="t" {is_gross_net}> Gross dihitung hanya dari jasa dokter
+            </div>
+        </fieldset>
+    </div>
+
+    <div class="header">{DOKTER TAMBAHAN}</div>
+    <div class="form-bg padding-10">
+        <fieldset class="thd">
+            <div>
+                <label>{NAMA_DR1_TAGIH}</label>
+                <input type="text" name="nm_dr1_tagih" value="{VNM_DR1_TAGIH}" maxlength="128" />
+            </div>
+        </fieldset>
+
+        <fieldset class="thd">
+            <div>
+                <label>{NAMA_DR2_TAGIH}</label>
+                <input type="text" name="nm_dr2_tagih" value="{VNM_DR2_TAGIH}" maxlength="128" />
+            </div>
+        </fieldset>
+
+        <fieldset class="thd">
+            <div>
+                <label>{NAMA_DR3_TAGIH}</label>
+                <input type="text" name="nm_dr3_tagih" value="{VNM_DR3_TAGIH}" maxlength="128" />
+            </div>
+        </fieldset>
+
+        <fieldset class="hlf">
+            <div>
+                <label>{NAMA_DR4_TAGIH}</label>
+                <input type="text" name="nm_dr4_tagih" value="{VNM_DR4_TAGIH}" maxlength="128" />
+            </div>
+        </fieldset>
+
+        <fieldset class="hlf">
+            <div>
+                <label>{NAMA_DR5_TAGIH}</label>
+                <input type="text" name="nm_dr5_tagih" value="{VNM_DR5_TAGIH}" maxlength="128" />
+            </div>
+        </fieldset>
+    </div>
+
+    <table width="100%" style="display: none;">
+      <tr align="left"> 
+        
+      <td colspan="2"  style="padding: 1px;"> 
+        <!--<table cellspacing="2"   align="center" width="100%">
+          <tr> 
+            <th width="412" rowspan="2" align="left" valign="middle">{Kelas}</th>
+            <th colspan="4" align="center"><p>{Tarif}</p></th>
+          </tr>
+          <tr> 
+            <th align="center">{Operator_Umum}</th>
+            <th align="center">{Operator_Perusahaan}</th>
+            <th align="center">{Kamar_Umum}</th>
+            <th align="center">{Kamar_Perusahaan}</th>
+          </tr>-->
+        <!-- BEGIN DYNAMIC BLOCK: class -->
+        <!-- <tr> 
+            <td class="label">{VNAME_CLASS}</td>
+            <td align="center"><input  type="text" name="doctor_price[{VHCID}]" size="15" value="{VTARIF_DOKTER{VHCID}}"></td>
+            <td align="center"><input  type="text" name="doctor_price_p[{VHCID}]" size="15" value="{VTARIF_DOKTER_P{VHCID}}"></td>
+            <td align="center"><input  type="text" name="kamar_price[{VHCID}]" size="15" value="{VTARIF_KAMAR{VHCID}}"></td>
+            <td align="center"><input  type="text" name="kamar_price_p[{VHCID}]" size="15" value="{VTARIF_KAMAR_P{VHCID}}"></td>           
+          </tr>-->
+        <!-- END DYNAMIC BLOCK: class -->
+        <!--</table>-->
+        
+        <!--<table width="100%">
+                    <tr align="left"> 
+                        <td width="260" align="left" class="label">{SHARE_OPERATOR}</td>
+                        <td><input name="share_operator" type="text"  value="{VSHARE_OPERATOR}" size="10">
+                            %</td>
+                    </tr>
+                    <tr align="left"> 
+                        <td width="260" align="left" class="label">{SHARE_ANASTESI}</td>
+                        <td><input name="share_anastesi" type="text"  value="{VSHARE_ANASTESI}" size="10">
+                            %</td>
+                    </tr>
+                    <tr align="left"> 
+                        <td width="260" align="left" class="label">{SHARE_PEMBANTU}</td>
+                        <td><input name="share_pembantu" type="text"  value="{VSHARE_PEMBANTU}" size="10">
+                            %</td>
+                    </tr>
+                    <tr align="left">
+                        <td width="260" align="left" class="label">{SHARE_PENATA}</td>
+                        <td><input name="share_penata" type="text"  value="{VSHARE_PENATA}" size="10">
+                            %</td>
+                    </tr>
+                    <tr align="left"> 
+                        <td width="260" align="left" class="label">{CURCOA_ANAS}</td>
+                        <td width="815">{SCURCOA_ANAS} -->
+                            <!-- {TOMBOL}  -->              <!--        </td>
+                    </tr>
+                    <tr align="left"> 
+                        <td width="260" align="left" class="label">{CURCOA}</td>
+                        <td>{SCURCOA}  -->
+                            <!-- {TOMBOL} -->                   <!--    </td>
+                    </tr>
+                    <tr align="left"> 
+                        <td width="260" align="left" class="label">{KAMARCOA}</td>
+                        <td width="815">{SKAMARCOA}</td>
+                    </tr>
+                    tr align="left"> 
+                        <td width="260" align="left" class="label">{TARIF_ASKES}</td>
+                        <td width="815">{STARIF_ASKES}</td>
+                    </tr>
+        </table>   -->    </td>
+         </tr>  
+         </table>
+
+    <footer>
+        <input class="btn btn-primary" type="submit" name="kirim" id="kirim" value="{SUBMIT}" />
+        <input class="btn btn-default" type="button" name="batal" id="batal" value="{CANCEL}" onClick="window.location.replace('?mod=operasi_jenis&cmd=operasi_list_tindakan');" />
+    </footer>
+</form>
+
+<!-- END: operasi_tindakan.html -->

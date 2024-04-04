@@ -1,0 +1,58 @@
+<div class="general-container">
+	<form name="frmCloneClass" id="frmCloneClass" action="?mod=kelas_tarif_clone&cmd=laporan_penyamaan&{SID}" method="post" class="forms">
+		<header>Laporan Penyamaan Grup Tarif</header>
+		<div class="padding-10 form-bg">
+			<fieldset>
+				<div>
+					<label class="float-fix">Periode</label>
+					<input class="float" style="width: 45%;" type="text" name="tgl1" id="tgl1" value="{tgl1}" size="11" maxlength="10">
+					<span class="float fas fa-calendar-alt append mr-10" onclick="return showCalendar('tgl1', 'dd-mm-y');"></span>
+					<span class="float" style="margin: 5px;">S/D</span>
+					<input class="float" style="width: 45%;" type="text" name="tgl2" id="tgl2" value="{tgl2}" size="11" maxlength="10">
+					<span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl2', 'dd-mm-y');"></span>
+				</div>
+			</fieldset>
+		</div>
+		<footer>
+			<input type="submit" name="" value="CARI" class="btn btn-primary">
+		</footer>
+	</form>
+	<table width="100%" class="typ1 strp">
+		<thead>
+			<tr>
+				<th>No</th>
+				<th>Periode Acuan</th>
+				<th>Periode Tujuan</th>
+				<th>Group Acuan</th>
+				<th>Group Tujuan</th>
+				<th>Kelas Acuan</th>
+				<th>Kelas Tujuan</th>
+				<th>Tipe Tarif Acuan</th>
+				<th>Tipe Tarif Tujuan</th>
+				<th>Komponen Tarif</th>
+				<th>Tanggal Edit</th>
+				<th>User</th>
+				<th>Keterangan</th>
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr>
+				<td>{vno}</td>
+				<td>{vperiode1}</td>
+				<td>{vperiode2}</td>
+				<td>{vfgid1}</td>
+				<td>{vfgid2}</td>
+				<td>{vhcid1}</td>
+				<td>{vhcid2}</td>
+				<td>{vtid1}</td>
+				<td>{vtid2}</td>
+				<td>{trf}</td>
+				<td>{vedit}</td>
+				<td>{vuser}</td>
+				<td>{vdesc}</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+	</table>
+</div>

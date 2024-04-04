@@ -1,0 +1,27 @@
+<!-- start proses_setup_neraca.html -->
+<form method="post" action="?mod=keuangan_cmd&cmd=save_setup_neraca" style="width:750px; margin:10px auto;">
+<input type="hidden" name="ppnid" id="ppnid" value="{ppnid}">
+<input type="hidden" name="mode" id="mode" value="{mode}">
+<header>Setup POS Neraca</header>
+<table width="100%" class="typ1 strp">
+<tr>
+    <td class="label" width="20%">Urutan</td><td><input type="text" name="urutan" id="urutan" value="{urutan}" style="width:98%"></td>
+</tr>
+<tr>
+    <td class="label" width="20%">Kode</td><td><input type="text" name="kode_na" id="kode_na" value="{kode_na}" style="width:98%"></td>
+</tr>
+<tr>
+    <td class="label">Nama</td><td><input type="text" name="nama_na" id="nama_na" value="{nama_na}" style="width:98%"></td>
+</tr>
+<tr>
+    <td class="label">Header ?</td><td><input type="radio" value="t" name="is_header" id="is_header_t" {checked1}> Ya <input type="radio" name="is_header" id="is_header_f" value="f" {checked2}> Tidak</td>
+</tr>
+<tr>
+    <td class="label">Tab Indent</td><td><input type="text" name="level" id="level" value="{level}" style="width:98%"></td>
+</tr>
+</table>
+<input type="submit" value="Simpan" class="btn btn-primary" id="simpan">
+<input type="button" value="Kembali" class="btn btn-primary" onclick="window.location.replace('?mod=keuangan_cmd&cmd=setup_pos_neraca');">
+<!--input type="submit" value="Simpan" id="simpan"-->
+</form>
+<!-- end proses_setup_neraca.html -->

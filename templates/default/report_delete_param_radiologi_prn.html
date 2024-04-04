@@ -1,0 +1,76 @@
+<!-- START: report_delete_param_radiologi_prn.html -->
+
+<style type="text/css">
+	table tr th { vertical-align: middle; }
+	table tr td { vertical-align: middle; }
+	h2 span { text-transform: uppercase; font-weight: bold; }	
+</style>
+
+<!-- BEGIN DYNAMIC BLOCK: XLSHIDE -->
+<div id="functions">
+    <ul>
+        <li><a href="#" onClick="window.print();">Print</a></li>
+        <li><a href="#" onClick="window.close();">Close</a></li>
+    </ul>
+</div>
+<!-- END DYNAMIC BLOCK: XLSHIDE -->
+
+<div id="previews">
+    <div id="lhd" style="margin-top: -15px;">
+        <div class="lgo" style="margin-bottom: 60px;"><img src="{RSLOGO}" style="width: 110px; height: 110px;"></div>
+        <div class="ttl" style="margin-top: 10px">
+            <span class="nme">{RSNAME}</span>
+            <span>{RSADDR}</span>
+            <span>Phone : {RSPHONE}, Fax : {RSFAX}</span>
+            <span>{RSCITY} - {RSPROV}</span>
+        </div>
+    </div>
+
+    <h2 class="bdr">
+        {TITLE}
+        <span>{PERIODE} : {VTG1}  S/D {VTG2}</span>
+		<span>{KATE} : {VKATEH}</span>
+		<span>{FIRM} : {VFIRMH}</span>
+		<span>{CLASS} : {VCLASS}</span>
+    </h2>
+
+    <table width="100%" class="bdr1 pad">
+		<thead>
+			<tr>
+				<th width="5%">No</th>
+				<th width="5%">{NO_RM}</th>
+				<th width="10%">{NAMA_PASIEN}</th>
+				<th width="5%">{DEPT}</th>
+				<th width="10%">{NO_REG}</th>
+				<th width="10%">{CLASS_ROOM}</th>
+				<th width="10%">{FIRM}</th>
+				<th width="5%">{NO_ORDER}</th>
+				<th width="5%">{KATE}</th>
+				<th width="10%">{PARAM}</th>
+				<th width="10%">{USER}</th>
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr>
+				<td align="center">{VNO}</td>
+				<td align="center">{VNO_RM}</td>
+				<td>{VNAMA_PASIEN}</td>
+				<td align="center">{VDEPT}</td>
+				<td align="center">{VNO_REG}</td>
+				<td align="center">{VCLASS_ROOM}</td>
+				<td align="center">{VFIRM}</td>
+				<td align="center">{VNO_ORDER}</td>
+				<td align="center">{VKATE}</td>
+				<td>{VPARAM}</td>
+				<td align="center">
+					{VUSER}
+					<span>( {VUSER_TIME} )</span>
+				</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+	</table>
+</div>
+
+<!-- END: report_delete_param_radiologi_prn.html -->

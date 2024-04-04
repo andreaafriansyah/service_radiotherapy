@@ -1,0 +1,245 @@
+<!-- START: message_form.html -->
+
+{VNO_MESSAGE}
+
+<!--script type="text/javascript" src="assets/scripts/jquery.js"></script-->
+<script type="text/javascript" src="assets/scripts/elastic.js"></script>
+<script type="text/javascript">
+    $(document).ready(function ()
+    {
+        $('textarea').elastic();
+    }); 
+
+    /**
+    * Add recipient into entries.
+    *
+    * @param string text Recipient text.
+    * @param int value Recepient id.
+    * @param string Recepient type.
+    */
+
+    function addRecipient (text, value, type)
+    {
+        var newRecipient = new Option(text, value);
+        var obj;
+        // var exists = false;
+
+        if (type == 'did')
+            obj = MWJ_findObj('vToDid').options;
+        else
+            obj = MWJ_findObj('vToPid').options;
+
+        var count = typeof(obj.length) != 'undefined' ? obj.length : 0;
+        for (var i = 0; i < count; i++)
+            if (typeof(obj[i].value) != 'undefined' && obj[i].value == value) return true;
+
+        i = obj.length + 1;
+        last = obj.length;
+        obj[last] = newRecipient;
+        selectAllRecipients();
+
+        return true;
+    }
+
+    /**
+    * Remove recipient from the entries.
+    *
+    * @param int value Recipient ID.
+    * @param string type Recipient type.
+    */
+    function removeRecipient (value, type)
+    {
+        var count = 0;
+        var obj;
+
+        if (type == 'did')
+            obj = MWJ_findObj('vToDid').options
+        else
+            obj = MWJ_findObj('vToPid').options;
+
+        var count = typeof(obj.length) != 'undefined' ? obj.length : 0;
+        for (var i = 0; i < count; i++)
+        {
+            if (typeof(obj[i]) != 'undefined' && obj[i].value == value)
+            {
+                obj[i] = null;
+                count = typeof(obj.length) != 'undefined' ? obj.length : 0;
+                i--;
+            }
+        }
+
+        selectAllRecipients();
+        return true;
+    }
+
+    /**
+    * Remove selected options from <select> object.
+    *
+    * @param object obj Select object.
+    */
+    function removeSelectedOptions (obj)
+    {
+        if (obj == null) return false;
+
+        var count = typeof(obj.length) != 'undefined' ? obj.length : 0;
+        for (var i = 0; i < count; i++)
+        {
+            if (typeof(obj[i]) != 'undefined' && obj[i].selected)
+            {
+                obj[i] = null;
+                count = typeof(obj.length) != 'undefined' ? obj.length : 0;
+                i--;
+            }
+        }
+    }
+
+    /**
+    * Select all recipients in recepient entries object.
+    */
+    function selectAllRecipients ()
+    {
+        var nDid = MWJ_findObj('vToDid').options.length;
+        var nPid = MWJ_findObj('vToPid').options.length;
+
+        for (var i = 0; i < nDid; i++)
+            MWJ_findObj('vToDid').options[i].selected = true;
+
+        for (var i = 0; i < nPid; i++)
+            MWJ_findObj('vToPid').options[i].selected = true;
+    }
+
+    /**
+    * Validate form input value.
+    */
+    function validateForm ()
+    {
+        if (MWJ_findObj('vToPid').options.length == 0 && MWJ_findObj('vToDid').options.length == 0)
+        {
+            MWJ_findObj('vToPid').focus();
+            MWJ_findObj('vToPid').style.backgroundColor = "wheat";
+
+            MWJ_findObj('vToDid').focus();
+            MWJ_findObj('vToDid').style.backgroundColor = "wheat";
+
+            alert('Mohon tentukan siapa tujuan pesan anda.');
+
+            return false;
+        }
+
+        if (MWJ_findObj('vSubject', 0).value == '' && !confirm('{Anda yakin akan mengirim pesan tanpa subyek}')) return false;
+
+        selectAllRecipients();
+
+        return true;
+    }
+</script>
+
+<!-- BEGIN DYNAMIC BLOCK: table_message -->
+<font color="#FF0000">{ERRMSG}</font>
+
+<div class="general-container">
+    <form name="frmMessage" id="frmMessage" method="POST" action="?mod={VMOD}&act={VACT}&{SID}" enctype="multipart/form-data" class="forms">
+        <input type="hidden" name="isNew" value="{VISNEW}" />
+        <input type="hidden" name="MAX_FILE_SIZE" value="1000000" />
+        <input type="hidden" name="meid" value="{VMEID}" />
+
+        <header>
+            <div class="search-toggle"></div>
+
+            {MESSAGEFORM}
+        </header>
+
+        <table width="100%" class="typ2">
+            <!--tr>
+                <td class="label">{FROM}</td>
+                <td>
+                    {VFROM}
+                    <input type="hidden" name="vFrom" id="vFrom" value="{VFROM}" />
+                </td>
+            </tr-->
+            <tr class="white">
+                <td class="label">{TO}</td>
+                <td>
+                    <table width="30%" style="border: none;">
+                        <tr class="white">
+                            <td style="border: none;">
+                                <select name="vToPid[]" id="vToPid" size="4" multiple="" style="width: 100%; height: 100px;">
+                                    {VTOPID}
+                                </select>
+
+                                <select name="vToDid[]" id="vToDid" size="1" multiple="" class="textbox" style="width: 1px; height: 1px;" disabled="">
+                                    {VTODID}
+                                </select>
+                            </td>
+                        </tr>
+                        <tr class="white">
+                            <td style="border: none;">
+                                <input class="btn btn-default" type="button" name="doBrowseUser" id="doBrowseUser" value="Browse" onclick="javascript: NewWindow('?mod=messages_popup&cmd=browseRecipients&{SID}', 'BrowseRecipient', 600, 400, 1); return false;" />
+                                <input class="btn btn-default" type="button" name="doDeleteUser" id="doDeleteUser" value="{Hapus}" onclick="javascript: removeSelectedOptions(document.frmMessage.vToPid);" />
+                            </td>
+                        </tr>
+                        <!--tr>
+                            <td style="border: none;">
+                                <select name="vToDid[]" id="vToDid" size="1" multiple="" style="width: 1px; height: 1px;" disabled="">
+                                    {VTODID}
+                                </select>           
+                            </td>
+                        </tr-->
+                    </table>
+                </td>
+            </tr>
+            <tr class="white">
+                <td class="label">{SUBJECT}</td>
+                <td><input type="text" name="vSubject" id="vSubject" value="{VSUBJECT}" style="width: 100%;" /></td>
+            </tr>
+            <tr class="white">
+                <td class="label">&nbsp;</td>
+                <td><textarea name="vBody" id="vBody" rows="5" wrap="PHYSICAL" style="width: 100%;">{VBODY}</textarea></td>
+            </tr>
+            <tr class="white">
+                <td class="label">{ATTACHMENTS}</td>
+                <td>
+                    <table style="border: none;" width="50%">
+                        <!-- BEGIN DYNAMIC BLOCK: row_attachments -->
+                        <tr class="white">
+                            <td style="border: none;">
+                                <select name="vAttachments[]" id="vAttachmentList" size="3" multiple="" style="width: 300px;">
+                                    {VATTACHMENTS}
+                                </select>
+                            </td>
+                        </tr>
+                        <tr class="white">
+                            <td style="border: none;">
+                                <span style="display: block;">
+                                    ({VATTACH_TOTALSIZE} {dari} {VATTACH_CACHESIZE})
+                                </span>
+
+                                <input class="btn btn-primary" type="submit" name="doAttachmentDelete" id="doAttachmentDelete" value="{Hapus_Lampiran}" />
+                            </td>
+                        </tr>
+                        <!-- END DYNAMIC BLOCK: row_attachments -->
+
+                        <tr class="white">
+                            <td style="border: none;">
+                                <input class="btn btn-default" type="file" name="vAttachmentFile" id="vAttachmentFile" size="40" /> ({Ukuran_file_maksimal1MB})
+                            </td>
+                        </tr>
+                        <tr class="white">
+                            <td style="border: none;">
+                                <input class="btn btn-primary" type="submit" name="doAttachmentAdd" id="doAttachmentAdd" value="{Tambah_Lampiran}" />
+                            </td>
+                        </tr>
+                    </table>
+                </td>
+            </tr>
+        </table>
+
+        <footer>
+            <input class="btn btn-primary" type="submit" name="doMessageSend" id="doMessageSend" value="{Kirim}" onClick="javascript: return validateForm();" />
+            <input class="btn btn-default" type="button" name="doMessageCancel" id="doMessageCancel" value="{Batal}" onClick="javascript: window.location = '?mod=messages&{SID}';" />
+        </footer>
+    </form>
+</div>
+<!-- END DYNAMIC BLOCK: table_message -->
+
+<!-- END: message_form.html -->

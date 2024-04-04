@@ -1,0 +1,376 @@
+<!-- start tarif_perusahaan_list.html -->
+
+<script language="javascript">
+
+Number.prototype.formatMoney = function(c, d, t){
+	var n = this, c = isNaN(c = Math.abs(c)) ? 2 : c, d = d == undefined ? "," : d, t = t == undefined ? "." : t, s = n < 0 ? "-" : "", i = parseInt(n = Math.abs(+n || 0).toFixed(c)) + "", j = (j = i.length) > 3 ? j % 3 : 0;
+	return s + (j ? i.substr(0, j) + t : "") + i.substr(j).replace(/(\d{3})(?=\d)/g, "$1" + t) + (c ? d + Math.abs(n - i).toFixed(c).slice(2) : "");
+};
+
+function cek_angka(e){
+    var ank=e.charCode? e.charCode : e.keyCode;
+    
+    if ((ank!=8) && (ank!=46) && (!(ank>=37)||!(ank<=40))){        
+        if (ank<48||ank>57){ 
+            return false;
+        }
+    }
+}
+
+function set_margin() {
+    
+    var selling        = document.getElementsByName('selling[]');
+	var margin_persen  = document.getElementsByName('margin_persen[]');
+	var margin_rp      = document.getElementsByName('margin_rp[]');
+    var harga_dasar    = document.getElementsByName('harga_dasar[]');
+    var kode_brg       = document.getElementsByName('kode_brg[]');
+    var hmargin_persen = document.getElementById('hmargin_persen').value;
+    var hmargin_rp     = document.getElementById('hmargin_rp').value;
+    
+    for(var i=0;i<kode_brg.length;i++)
+    {
+              
+        if(parseFloat(hmargin_persen)>0) {
+            margin_persen[i].value = hmargin_persen;
+            var margin_rp2         = (parseFloat(hmargin_persen)/100)*parseFloat(harga_dasar[i].value);
+            margin_rp[i].value     = margin_rp2.formatMoney(0,'','');
+            selling[i].value       = parseFloat(harga_dasar[i].value)+parseFloat(margin_rp[i].value);
+        
+            set_manual(i, 'margin_persen', document.getElementsByName('margin_persen[]')[i].value);
+        }else if(parseFloat(hmargin_rp)>0) {
+            margin_rp[i].value     = hmargin_rp;
+            var margin_persen2     = (parseFloat(hmargin_rp)/parseFloat(harga_dasar[i].value))*100;
+            margin_persen[i].value = parseFloat(margin_persen2.formatMoney(2,'.',''));
+            selling[i].value       = parseFloat(harga_dasar[i].value)+parseFloat(margin_rp[i].value);
+
+            set_manual(i, 'margin_rp', document.getElementsByName('margin_rp[]')[i].value);
+        }
+      
+        if(((parseFloat(hmargin_persen)==0) || (hmargin_persen=='')) && ((parseFloat(hmargin_rp)==0) || (hmargin_rp=='')))  {
+            margin_persen[i].value = '0';
+            margin_rp[i].value     = '0';
+            selling[i].value       = harga_dasar[i].value;
+
+            set_manual(i, 'margin_rp', document.getElementsByName('margin_rp[]')[i].value);
+        }
+    }
+}
+
+function set_manual(id,tipe,nilai) {
+    
+    var ppn = document.getElementsByName('ppn_persen[]')[id].value;
+    if(tipe=='margin_persen') {
+        var margin_rp2 = (parseFloat(nilai)/100)*parseFloat(document.getElementsByName('harga_dasar[]')[id].value);
+        document.getElementsByName('margin_rp[]')[id].value = margin_rp2.formatMoney(0,'','');
+        var ppn_rp = (parseFloat(document.getElementsByName('harga_dasar[]')[id].value)+parseFloat(document.getElementsByName('margin_rp[]')[id].value))*ppn/100;
+        document.getElementsByName('ppn_rp[]')[id].value = ppn_rp;
+        document.getElementsByName('harga_margin[]')[id].value = parseFloat(document.getElementsByName('harga_dasar[]')[id].value)+parseFloat(document.getElementsByName('margin_rp[]')[id].value);
+        document.getElementsByName('selling[]')[id].value = parseFloat(document.getElementsByName('harga_dasar[]')[id].value)+parseFloat(document.getElementsByName('margin_rp[]')[id].value)+parseFloat(ppn_rp);
+    
+    } else if(tipe=='margin_rp') {
+        var margin_persen2 = (parseFloat(nilai)/parseFloat(document.getElementsByName('harga_dasar[]')[id].value))*100;
+        document.getElementsByName('margin_persen[]')[id].value = parseFloat(margin_persen2.formatMoney(2,'.',''));
+        var ppn_rp = (parseFloat(document.getElementsByName('harga_dasar[]')[id].value)+parseFloat(document.getElementsByName('margin_rp[]')[id].value))*ppn/100;
+        document.getElementsByName('ppn_rp[]')[id].value = ppn_rp;
+        document.getElementsByName('harga_margin[]')[id].value = parseFloat(document.getElementsByName('harga_dasar[]')[id].value)+parseFloat(document.getElementsByName('margin_rp[]')[id].value);
+        document.getElementsByName('selling[]')[id].value = parseFloat(document.getElementsByName('harga_dasar[]')[id].value)+parseFloat(document.getElementsByName('margin_rp[]')[id].value)+parseFloat(ppn_rp);
+    }
+}
+
+function samakan_harga_dasar(id,nilai) {
+	document.getElementsByName('harga_dasar[]')[id].value = nilai;
+	set_manual(id,'margin_persen',document.getElementsByName('margin_persen[]')[id].value);
+}
+
+function viewItemsGroup() {
+    var periode_id      = document.getElementById('periode_id').value;
+    var fgid      = document.getElementById('fgid').value;
+    var hcid      = document.getElementById('hcid').value;
+    var key       = document.getElementById('key').value;
+    var rharga1   = document.getElementById('rharga1').value;
+    var rharga2   = document.getElementById('rharga2').value;
+    var principal = document.getElementById('principal').value;
+    //B:icep
+    var update_hna = document.getElementById('update_hna');
+    if(update_hna.checked == true){
+        update_hna = 't';
+    }else{
+        update_hna = 'f';
+    }
+    //E:icep
+    
+    if(fgid=='') {
+        alert('Group perusahaan belum dipilih !');
+        return false;
+    }
+    
+    window.location.replace('?mod=tarif_perusahaan&cmd=tarif_perusahaan_list&periode_id='+periode_id+'&fgid='+fgid+'&hcid='+hcid+'&key='+key+'&rharga1='+rharga1+'&rharga2='+rharga2+'&principal='+principal+'&update_hna='+update_hna+'&{SID}');
+  
+}
+
+function PopupCariItem() 
+{
+	periode_id = document.getElementById('periode_id').value;
+	fgid = document.getElementById('fgid').value;
+    hcid = document.getElementById('hcid').value;
+
+    if (hcid == '-1') {
+        alert('Tidak Bisa Tambah Item Jika Kelas Masih Inpatient Only');
+        return false;
+    }
+
+	NewWindow('popupW.php?mod=addnew_item_perusahaan&periode_id='+periode_id+'&fgid='+fgid+'&hcid='+hcid+'&kel_brg=OBAT','Pilih_Item', 1000, 800,'yes');
+}
+
+function resetIt(){
+    /*
+	selling       = document.getElementsByName('selling[]');
+	margin_persen = document.getElementsByName('margin_persen[]');
+	margin_rp     = document.getElementsByName('margin_rp[]');
+    harga_dasar   = document.getElementsByName('harga_dasar[]');
+    kode_brg      = document.getElementsByName('kode_brg[]');
+    
+    document.getElementById('hmargin_persen').value='0';
+    document.getElementById('hmargin_rp').value='0';
+    
+    for(var i=0;i<kode_brg.length;i++)
+    {
+        margin_persen[i].value    = '0';
+        margin_rp[i].value = '0';
+        selling[i].value   = harga_dasar[i].value;
+        selling[i].value   = harga_dasar[i].value;
+    }
+    */
+}
+
+function setTozero(nama)
+{
+	if(nama=='hmargin_persen')
+	{
+		document.getElementById('hmargin_rp').value = 0;
+	}
+	else if(nama=='hmargin_rp')
+	{
+		document.getElementById('hmargin_persen').value = 0;
+	}
+}
+
+
+function removeItem(mhpid,id) {
+    
+    var nama_obat = document.getElementsByName('nama_brg[]')[id].value;
+    var group     = document.getElementById('fgid').options[document.getElementById('fgid').selectedIndex].text;
+    var periode_id      = document.getElementById('periode_id').value;
+    var fgid      = document.getElementById('fgid').value;
+    var hcid      = document.getElementById('hcid').value;
+    
+    if(confirm(nama_obat+' akan dihapus dari group '+group+' ?'))
+    {
+        window.location.replace('?mod=tarif_perusahaan&cmd=act_hapus_item&mhpid='+mhpid+'&periode_id='+periode_id+'&fgid='+fgid+'&hcid='+hcid+'&{SID}');
+    }
+    
+}
+
+function prosesUpdate() {
+    
+     var kode_brg = document.getElementsByName('kode_brg[]');
+    
+    if((kode_brg.length<1) && (document.getElementById('all_item').checked==false)) {
+        alert('Tidak ada data yang akan diupdate. List item kosong !');
+        return false;
+    }
+        
+        
+    if(confirm('Pastikan data-data telah diisi dengan benar. Lanjutkan proses ?'))
+        document.getElementById('frm').submit();
+}
+
+function set_hna_all() { //27Feb20
+    var kode_brg            = document.getElementsByName('kode_brg[]');
+    var harga_trandar_baru  = document.getElementsByName('harga_trandar_baru[]');
+
+     for(var i=0;i<kode_brg.length;i++)
+    {
+        document.getElementsByName('harga_dasar[]')[i].value = harga_trandar_baru[i].value;
+        set_manual(i,'margin_persen',document.getElementsByName('margin_persen[]')[i].value);
+    }
+}
+
+function report_hna()
+{
+    NewWindow('?mod=histori_tarif_nh&cmd=laporan_perubahan_tarif&','Pilih_Item', 1300, 800,'yes');
+}
+
+function report_kenaikan_hna()
+{
+    NewWindow('?mod=tarif_perusahaan_ajax&cmd=laporan_perubahan_tarif_grn&','Pilih_Item', 1300, 800,'yes');
+}
+
+</script>
+<style type="text/css">
+    .tombol{
+      background:#2C97DF;
+      color:white;
+      border-top:0;
+      border-left:0;
+      border-right:0;
+      border-bottom:3px solid #2A80B9;
+      text-decoration:none;
+      font-family:sans-serif;
+      font-weight: bold;
+      font-size:11pt;
+    }
+</style>
+<div class="general-container">
+
+    <form name="frm" id="frm" method="post" action="?mod=tarif_perusahaan&cmd=act_update_item&{SID}" class="forms">
+        <header>{TITLE}</header>
+        <input type="hidden" name="bedaharga" value="{bedaharga}" />
+        <div class="padding-10 form-bg">
+            <fieldset class="hlf">
+                <div>
+                    <label>{Periode}</label>
+                    {CMBPERIODE}
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{Group Tarif}</label>
+                    {TIPE}
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{Kelas}</label>
+                    {CB_KELAS}
+                </div>
+            </fieldset>
+            
+            <fieldset class="egt">
+                <div>
+                    <label class="float-fix">Margin (%)</label>
+                    <input class="float" style="width: 55%;" type="text" name="hmargin_persen" id="hmargin_persen" value="0" onkeypress="return cek_angka(event);" onkeyup="setTozero('hmargin_persen');"/>
+                    <span class="float append text">%</span>
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label class="float-fix">Margin (Rp)</label>
+                    <span class="float prepend text">Rp.</span>
+                    <input class="float" style="width: 70%; text-align: right;" type="text" name="hmargin_rp" id="hmargin_rp" value="0" onkeypress="return cek_angka(event);" onkeyup="setTozero('hmargin_rp');"/>
+                </div>
+            </fieldset>
+
+            <fieldset class="thd">
+                <div>
+                    <label class="float-fix">{Range Harga}</label>
+                    <span class="float prepend text">Rp.</span>
+                    <input class="float" type="text" name="rharga1" id="rharga1" value="{VRHARGA1}" style="width: 32%; text-align: right;" onkeypress="return cek_angka(event);" />
+                    <span class="float" style="margin: 5px 10px;">S/D</span>
+                    <span class="float prepend text">Rp.</span>
+                    <input class="float" type="text" name="rharga2" id="rharga2" value="{VRHARGA2}" style="width: 32%; text-align: right;" onkeypress="return cek_angka(event);" />
+                </div>
+            </fieldset>
+
+            <fieldset class="fth">
+                <div>
+                    <label>{Principal}</label>
+                    {COMBO_PRINCIPAL}
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>{SEARCH}</label>
+                    <input type="text" name="key" id="key" value="{VKEY}"/>
+                </div>
+            </fieldset>
+
+            <fieldset class="hlf">
+                <div>
+                    <label>Action</label>
+                    <input type="hidden" id="grupid" value="{GRUPID}" />
+                    <span style="float: left;">
+                        <input class="float" style="padding: 2px;" type="checkbox" name="all_item" id="all_item" />
+                        <font onclick="(frm.all_item.checked)?frm.all_item.checked=false:frm.all_item.checked=true;">
+                            {Apply To All Items In Group}
+                        </font>
+                    </span>
+                    <div style="float: left;">
+                        <input class="btn btn-small btn-default" type="button" name="set_persen" id="set_persen" value="Set" onclick="set_margin();" /> &nbsp;
+                        <input class="btn btn-small btn-default" type="button" name="resetop" id="resetop" value="Reset" onclick="window.location.reload();" />
+                        <input type="button" class="btn btn-small btn-primary" name="set_hna" id="set_hna" value=">> PER HALAMAN" onclick="set_hna_all();"  style="display: {}" />
+                        <input class="btn btn-small btn-primary" type="button" name="btn_report" id="btn_report" value="Lap. Perubahan Harga Jual" onclick="report_hna();" />
+                        <input class="btn btn-small btn-primary" type="button" name="btn_report" id="btn_report" value="Lap. Kenaikan HNA" onclick="report_kenaikan_hna();" />
+                    </div>
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label>{Update HNA}</label>
+                    <span>
+                        <input type="checkbox" name="update_hna" id="update_hna" value="t" {CHKHNA} /> {Tampilkan update HNA yang belum disesuaikan}
+                    </span>
+                </div>
+            </fieldset>
+
+        </div>
+        <footer>
+            <div class="left">
+                <input class="btn btn-default" type="button" name="btn_update" id="btn_update" value="{Update Items}" onclick="prosesUpdate();" {HIDE2} />
+                <input class="btn btn-default" type="button" name="btn_add_item" id="btn_add_item" value="{Tambah Item}" onclick="PopupCariItem();" {HIDE} />
+            </div>
+            <input class="btn btn-primary" type="button" name="btn_view" id="btn_view" value="{Views}" onclick="viewItemsGroup();" />
+        </footer>
+
+        <table width="100%" id="list_barang" class="typ1 strp">
+            <thead> 
+                <tr>
+                    <th>ACT</th>
+                    <th>{KODE ITEM}</th>
+                    <th>{NAMA ITEM}</th>
+                    <th>{SATUAN}</th>
+                    <th>HARGA STANDAR TERBARU</th>
+                    <th>HARGA STANDAR</th>			
+                    <th>MARGIN (%)</th>
+                    <th>MARGIN (RP)</th>
+                    <th>SETELAH MARGIN</th>
+                    <th>PPN %</th>
+                    <th>PPN (RP)</th>
+                    <th>SELLING</th>
+                    <th>USER UPDATE</th>
+                </tr>
+            </thead>
+            <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr {LEGEND}> 
+                <td align="center">{VNO}&nbsp;</td>
+                <td>{VKODE}</td>
+                <td align="left">
+                <input type="text" name="nama_brg[]" id="nama_brg[]" value="{VITEM_NAME}" readonly="readonly" size="45" />
+                <input type="hidden" name="kode_brg[]" id="kode_brg[]" value="{VKODE}" />
+                <input type="hidden" name="mhpid[]" id="mhpid[]" value="{VMHPID}" />
+                </td>
+                <td align="center">{VSATUAN}&nbsp;</td>
+                <td align="center" nowrap="nowrap"><input type="text" name="harga_trandar_baru[]" size="10" id="harga_trandar_baru[]" value="{VHARGA_STANDAR_BARU}" readonly="readonly" style="text-align: right;width: 80%;"/>&nbsp;<input type="button" class='tombol'  value=">>" onclick="samakan_harga_dasar({VID},{VHARGA_STANDAR_BARU})"></td>
+                <td align="center"><input type="text" name="harga_dasar[]" size="10" id="harga_dasar[]" value="{VHARGADSR}" readonly="readonly" style="text-align: right;" /></td> 
+                <td align="center"><input type="text" name="margin_persen[]" size="1" id="margin_persen[]" style="text-align: right;" onkeypress="cek_angka(event);" onkeyup="set_manual({VID},'margin_persen',this.value);" value="{VMARGIN_PERSEN}" /></td>
+                <td align="center"><input type="text" name="margin_rp[]" size="10" id="margin_rp[]" style="text-align: right;" onkeypress="cek_angka(event);" onkeyup="set_manual({VID},'margin_rp',this.value);" value="{VMARGIN_RP}" /></td>
+                <td align="center"><input type="text" name="harga_margin[]" size="10" id="harga_margin[]" style="text-align: right;" value="{VHARGA_MARGIN}" readonly="readonly" /></td>
+                <td align="center"><input type="text" name="ppn_persen[]" size="1" id="ppn_persen[]" style="text-align: right;" value="{VPPN_PERSEN}" readonly="readonly" /></td>
+                <td align="center"><input type="text" name="ppn_rp[]" size="10" id="ppn_rp[]" style="text-align: right;" value="{VPPN_RP}" readonly="readonly" /></td>
+                <td align="center"><input type="text" name="selling[]" size="10" id="selling[]" style="text-align: right;" value="{VSELLING}" readonly="readonly" /></td>
+                <td>{VUSER}</td>	
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td colspan="13" class="paging">{PREVNEXT}</td>
+                </tr>
+            </tfoot>
+        <table>
+
+    </form>
+
+</div>
+<!-- end tarif_perusahaan_list.html -->

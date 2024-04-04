@@ -1,0 +1,93 @@
+<!-- start login_user -->
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+    <title>teraMedik : Healthcare Information System</title>
+    <meta http-equiv="content-type" content="text/html; charset=iso-8859-1">
+    <link rel="shortcut icon" href="images/favicon.ico" type="image/x-icon">
+    <style type="text/css" media="all">@import url('assets/styles/login.css');</style>
+
+<style>
+
+.notification-container {  top: 10px;  right: 0;  bottom: auto;  left: 0;  position: fixed;  z-index: 1060;  width: 80%;  max-width: 400px;  margin: auto;}.notification-error {  background-color: #e74c3c;}.notification-warning {  background-color: #ff7f48;}.notification-info {  background-color: #3ea2ff;}.notification-success {  background-color: #64ce83;}.notification-error .notification-icon {  background-color: #ba2c1d;}.notification-warning .notification-icon {  background-color: #f44e06;}.notification-info .notification-icon {  background-color: #067cea;}.notification-success .notification-icon {  background-color: #3da95c;}.notification-hidden {  animation: notification-hide 250ms cubic-bezier(.33859,-.42,1,-.22),notification-shrink 250ms 250ms cubic-bezier(.5,0,0,1);  -webkit-animation: notification-hide 250ms cubic-bezier(.33859,-.42,1,-.22),notification-shrink 250ms 250ms cubic-bezier(.5,0,0,1);  animation-fill-mode: forwards;  -webkit-animation-fill-mode: forwards;}.notification-show {  animation: notification-show 180ms cubic-bezier(.175,.885,.32,1.27499);  -webkit-animation: notification-show 180ms cubic-bezier(.175,.885,.32,1.27499);}.notification {  font: 14px Helvetica,sans-serif;  position: relative;  border-radius: 4px;  margin-bottom: 2px;  max-height: 800px;  color: #fff;  overflow: hidden;}.notification-icon {  position: absolute;  left: 0;  top: 0;  height: 100%;  width: 30px;  color: rgba(255,255,255,.74);  text-align: center;}.notification-icon span {  position: relative;  top: 5px;}.notification-message {  word-break: break-word;  padding: 10px 30px 10px 40px;}.notification-close {  position: absolute;  top: 10px;  right: 10px;  opacity: .3;  cursor: pointer;}.notification-countdown {    position: absolute;    bottom: 0;    width: 0;    height: 4px;    animation: notification-countdown linear 1;    -webkit-animation: notification-countdown linear 1;}.notification-btn {  position: relative;  color: #fff;  background-color: #ba2c1d;  margin-top: 5px;  display: inline-block;  padding: 6px 8px 7px;  margin-bottom: 0;  font-size: 12px;  font-weight: 400;  line-height: 1;  text-align: center;  white-space: nowrap;  vertical-align: top;  cursor: pointer;  border-radius: 3px;  text-decoration: none;}// Show keyframes// -------------------------@keyframes notification-show {  0% {    opacity: 0;    transform: perspective(450px) translate(0, -30px) rotateX(90deg);  }  100% {    opacity: 1;    transform: perspective(450px) translate(0, 0) rotateX(0deg);  }}@-webkit-keyframes notification-show {  0% {    opacity: 0;    -webkit-transform: perspective(450px) translate(0, -30px) rotateX(90deg);  }  100% {    opacity: 1;    -webkit-transform: perspective(450px) translate(0, 0) rotateX(0deg);  }}// Shrink keyframes// -------------------------@keyframes notification-shrink {  0% {    opacity: 0;    max-height: $notification-max-height;    margin-bottom: $notification-spacing;    transform: scale(.8);  }  100% {    opacity: 0;    max-height: 0;    margin-bottom: 0;    transform: scale(.8);  }}@-webkit-keyframes notification-shrink {  0% {    opacity: 0;    max-height: $notification-max-height;    margin-bottom: $notification-spacing;    -webkit-transform: scale(.8);  }  100% {    opacity: 0;    max-height: 0;    margin-bottom: 0;    -webkit-transform: scale(.8);  }}// Hide keyframes// -------------------------@keyframes notification-hide {  0% {    opacity: 1;    transform: scale(1);  }  100% {    opacity: 0;    transform: scale(.8);  }}@-webkit-keyframes notification-hide {  0% {    opacity: 1;    -webkit-transform: scale(1);  }  100% {    opacity: 0;    -webkit-transform: scale(.8);  }} .notification-message {     font-size: 12px !important;  }
+
+.field-icon {
+	font-size: 18px!important;
+	filter: alpha(opacity=100);
+	color: #3276B1;
+	float: right;
+	padding: 8px;
+	margin-right: 7px;
+	margin-top: -39px;
+	position: relative;
+	z-index: 2;
+}
+</style>
+<link rel="stylesheet" type="text/css" media="screen, projection" href="assets/base/styles/fontawesome.css" />
+<script type="text/javascript" src="assets/base/scripts/system/jquery.min.js"></script>
+	<script>
+	$(document).ready(function() {
+		var is_training = '{IS_TRAINING}';
+		if(is_training == "t") {
+			$('.notification-show').slideDown();
+		} 
+	});
+
+	function show_hide_pass(isShow)
+	{
+		if(isShow=='t')
+		{
+			$('#showPassIcon').hide();
+			$('#hidePassIcon').show();
+			$('#password').prop('type', 'text');
+		}
+		else
+		{
+			$('#showPassIcon').show();
+			$('#hidePassIcon').hide();
+			$('#password').prop('type', 'password');
+		}
+	}
+	</script>
+</head>
+<body>
+
+    <div class="wrapper">
+        <form action="?mod={MOD}&submod={SUBMOD}&subcmd={SUBCMD}" method=post name="frm_login" id="frm_login">
+        	<div class="appbox">
+			<!--span class="title">tera<span class="titlered">Medik</span>{TITLE_LAT}</span-->
+				<span class="title">tera<span class="titlered">Medik</span></span>
+				<span class="titledesc">HOSPITAL INFORMATION SYSTEM</span>
+				<!-- <span class="{CLS_LAT}">{RS NAME}</span> -->
+            </div>
+	   <div class="notification notification-show notification-warning" style="display: none;">
+                <div class="notification-icon">
+                  <span>
+                    <span class="fa fa-exclamation-triangle"></span>
+                  </span>
+                </div>
+                <div class="notification-message">Anda Akan Mengakses Aplikasi Pelatihan</div>
+              </div>
+	    <div class="userbox" style="display:{lat}"><input type="text" name="username"  placeholder="Username" /></div>
+            <div class="passbox" style="display:{lat};">
+	            <input type="password" name="password" id="password" placeholder="Password" />
+            </div>
+        	<span id="showPassIcon" class="fa fa-eye field-icon" title="Tampilkan Password" onclick="show_hide_pass('t')"></span>
+        	<span id="hidePassIcon" style="display:none;" class="fa fa-eye-slash field-icon" title="Sembunyikan Password" onclick="show_hide_pass('f')"></span>
+	    <div class="buttonbox" style="display:{lat}"><input type="submit" name="dologin" value="LOGIN"/></div>
+            <div class="messagebox" style="display:{lat}; {VBGMSG}"><div class="message">{MSG} {PLEASE_LOGIN}</div></div>
+		    <div class="message" style="display:{lat2}">Aplikasi Main Sementara Ditutup, Mohon Menggunakan Aplikasi Training Dengan Klik Link Dibawah Ini.
+			    <br>
+		    <a href="training/" style="padding:5px;color:red;line-height:1.5;font-size:16px;font-family:arial; font-weight:bold;">Aplikasi Training </a>
+		    </div>
+	    
+        </form>
+    </div>
+
+	<script language="javascript">
+        document.frm_login.username.focus();
+    </script>
+    
+</body>
+</html>
+<!-- end login_user -->

@@ -1,0 +1,359 @@
+<!-- start analysis_report_page1_op.html -->
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html>
+<head>
+<title>Sistem Informasi Rumah Sakit</title>
+<meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">
+	<style type="text/css">
+      @import url("assets/styles/reset.css");
+      @import url("assets/styles/frame.css");
+    </style>
+	<style type="text/css" media="print">
+      @import url("assets/styles/print.css");
+    </style>
+    
+    <script language="JavaScript" src="images/popUp.js"></script>
+</head>
+<body>
+
+<div class="print_function">
+	<input type="button" value="Print" onClick="window.print();">
+	<input type="button" value="Export XLS" onClick="window.location.replace('?mod=finance_custom_report_print&cmd=show_report&reptype=page1_op&xls=yes&ryear={RYEAR}&rmonth={RMONTH}&{SID}');">
+   	<input type="button" value="Close" onClick="window.close();">
+</div>
+
+<div class="print">
+
+<h1>
+    Revenue, Top Revenue Report - Outpatient
+	<span>{PERIOD}</span>
+</h1>
+
+
+<table width="100%" class="bordered">
+<tr>
+	<td class="group label">
+		Revenue amount based on type of clinics
+	</td>
+</tr>
+<tr>
+	<td>
+		<table width="100%">
+		<tr>
+			<th rowspan='2'>
+				 Type of clinics
+			</th>
+			<th width="12%" rowspan='2'>
+				 Total bill amount
+			</th>
+			<th width="12%" rowspan='2'>
+				 Cost of sales
+			</th>
+			<th width="12%" rowspan='2'>
+				 Gross profit
+			</th>
+			<th width="12%" rowspan='2'>
+				 Number of patient
+			</th>
+			<th colspan='3'>
+				 Average
+			</th>
+		</tr>
+		<tr>
+			<th width="12%">
+				 Bill amount per patient
+			</th>
+			<th width="12%">
+				 COS per patient
+			</th>
+			<th width="12%">
+				 Gross profit per patient
+			</th>
+		</tr>
+		<!-- BEGIN DYNAMIC BLOCK: row -->
+		<tr>
+			<td>
+				 {DEPT}
+			</td>
+			<td align="right">
+				 {BILL}
+			</td>
+			<td align="right">
+				 {COGS}
+			</td>
+			<td align="right">
+				 {GROS}
+			</td>
+			<td align="center">
+				 {NUMPAT}
+			</td>
+			<td align="right">
+				 {BILLPAT}
+			</td>
+			<td align="right">
+				 {COGSPAT}
+			</td>
+			<td align="right">
+				 {GROSPAT}
+			</td>
+		</tr>
+		<!-- END DYNAMIC BLOCK: row -->
+		<tr>
+			<td class="label">
+				 TOTAL
+			</td>
+			<td align="right" class="label">
+				 {TBIL}
+			</td>
+			<td align="right" class="label">
+				 {TCOGS}
+			</td>
+			<td align="right" class="label">
+				 {TGROS}
+			</td>
+			<td align="center" class="label">
+				 {TNUMPAT}
+			</td>
+			<td align="right" class="label">
+				 {TBILLPAT}
+			</td>
+			<td align="right" class="label">
+				 {TCOGSPAT}
+			</td>
+			<td align="right" class="label">
+				 {TGROSPAT}
+			</td>
+		</tr>
+		</table>
+	</td>
+</tr>
+<tr>
+	<td class="group label">
+		Revenue amount based on type of revenue
+	</td>
+</tr>
+<tr>
+	<td>
+		<table width="100%">
+		<tr>
+			<th rowspan='2'>
+				 Type of revenue
+			</th>
+			<th width="12%" rowspan='2'>
+				 Total bill amount
+			</th>
+			<th width="12%" rowspan='2'>
+				 Cost of sales
+			</th>
+			<th width="12%" rowspan='2'>
+				 Gross profit
+			</th>
+			<th colspan='2'>
+				 Portion
+			</th>
+		</tr>
+		<tr>
+			<th width="12%">
+				 Hospital
+			</th>
+			<th width="12%">
+				 Doctor
+			</th>
+		</tr>
+		<!-- BEGIN DYNAMIC BLOCK: rew -->
+		<tr>
+			<td>
+				 {DEPT}
+			</td>
+			<td align="right">
+				 {BILL}
+			</td>
+			<td align="right">
+				 {COGS}
+			</td>
+			<td align="right">
+				 {GROS}
+			</td>
+			<td align="right">
+				 {PHOS}
+			</td>
+			<td align="right">
+				 {PDOC}
+			</td>
+		</tr>
+		<!-- END DYNAMIC BLOCK: rew -->
+		<tr>
+			<td class="label">
+				 TOTAL
+			</td>
+			<td align="right" class="label">
+				 {TBIL2}
+			</td>
+			<td align="right" class="label">
+				 {TCOGS2}
+			</td>
+			<td align="right" class="label">
+				 {TGROS2}
+			</td>
+			<td align="right" class="label">
+				 {TPHOS}
+			</td>
+			<td align="right" class="label">
+				 {TPDOC}
+			</td>
+		</tr>
+		</table>
+	</td>
+</tr>
+<tr>
+	<td class="group label">
+		Top revenue generator - Outpatient
+	</td>
+</tr>
+<tr>
+	<td>
+		<table width="100%">
+		<tr>
+			<th>
+				 doc_code
+			</th>
+			<th>
+				 doc_speciality_desc
+			</th>
+			<th width="12%">
+				 Number of Patient
+			</th>
+			<th width="12%">
+				 Bill amount
+			</th>
+			<th width="12%">
+				 Cost OF sales
+			</th>
+			<th width="12%">
+				 Profit
+			</th>
+		</tr>
+		<!-- BEGIN DYNAMIC BLOCK: raw -->
+		<tr>
+			<td>
+				 {DR}
+			</td>
+			<td>
+				 {DEPT}
+			</td>
+			<td align="center">
+				 {NUMPAT}
+			</td>
+			<td align="right">
+				 {BILL}
+			</td>
+			<td align="right">
+				 {COGS}
+			</td>
+			<td align="right">
+				 {GROS}
+			</td>
+		</tr>
+		<!-- END DYNAMIC BLOCK: raw -->
+		<tr>
+			<td>
+			</td>
+			<td>
+			</td>
+			<td align="center">
+				 {TNUMPAT3}
+			</td>
+			<td align="right">
+				 {TBIL3}
+			</td>
+			<td align="right">
+				 {TCOGS3}
+			</td>
+			<td align="right">
+				 {TGROS3}
+			</td>
+		</tr>
+		</table>
+	</td>
+</tr>
+<tr>
+	<td>
+		<table width="100%">
+		<tr>
+			<th>
+				 doc_code
+			</th>
+			<th>
+				 doc_speciality_desc
+			</th>
+			<th width="12%">
+				 Average Bill Amount
+			</th>
+			<th width="12%">
+				 Average profit
+			</th>
+			<th width="12%">
+				 % patient to total patient
+			</th>
+			<th width="12%">
+				 % bill to total bill
+			</th>
+			<th width="12%">
+				 % profit to total profit
+			</th>
+		</tr>
+		<!-- BEGIN DYNAMIC BLOCK: riw -->
+		<tr>
+			<td>
+				 {DR}
+			</td>
+			<td>
+				 {DEPT}
+			</td>
+			<td align="right">
+				 {ABILL}
+			</td>
+			<td align="right">
+				 {AGROS}
+			</td>
+			<td align="right">
+				 {PPAT}
+			</td>
+			<td align="right">
+				 {PBILL}
+			</td>
+			<td align="right">
+				 {PTOTAL}
+			</td>
+		</tr>
+		<!-- END DYNAMIC BLOCK: riw -->
+		<tr>
+			<td>
+			</td>
+			<td>
+			</td>
+			<td align="right">
+				{tabil}
+			</td>
+			<td align="right">
+				 {TAGROS}
+			</td>
+			<td align="right">
+				 100.0%
+			</td>
+			<td align="right">
+				 100.0%
+			</td>
+			<td align="right">
+				 100.0%
+			</td>
+		</tr>
+		</table>
+	</td>
+</tr>
+</table>
+</div>
+
+</body>
+</html>
+<!-- end analysis_report_page1_op.html -->

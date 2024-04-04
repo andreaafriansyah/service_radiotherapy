@@ -1,0 +1,90 @@
+<!-- start pharmacy_depot_stock_adjustment.html --> 
+
+<script language="javascript">
+
+function cekGudang() {
+
+    if(document.getElementById('kode_gk').value=='') {
+        alert('Ruangan adjustment belum dipilih');
+	return false;
+    }
+}
+</script>
+
+<div class="general-container">
+
+    <!-- BEGIN DYNAMIC BLOCK: xlshide -->
+
+    <form id="frm" name="frm" action="?mod=farmasi_revaluation&cmd=stock_adjustment&{SID}" method="GET" class="forms">
+        <input type="hidden" name="mod" value="farmasi_revaluation">
+        <input type="hidden" name="cmd" value="stock_adjustment">
+        <input type="hidden" name="mode" value="{MODE}">
+        <input type="hidden" name="xls" value="">
+        <header>{LIST}</header>
+        <div class="padding-10 form-bg">
+
+            <fieldset class="thd">
+                <div>
+                    <label>{EXP_TIME}</label>
+                    {KEL_BRG}
+                </div>
+            </fieldset>
+            <fieldset class="thd">
+                <div>
+                    <label>{GUDANG}</label>
+                    {SGUDANG}
+                </div>
+            </fieldset>
+            <fieldset class="thd">
+                <div>
+                    <label>{NMBRG}</label>
+                    <input type="text" value="{BRG}" name="brg" placeholder="Isikan kode atau nama barang sebagai kata kunci" />
+                </div>
+            </fieldset>
+
+        </div>
+        <footer>
+            <input class="btn btn-default" type=button value="XLS" onClick="return cekGudang();frm.xls.value='yes';frm.submit();">
+            <input class="btn btn-primary" type="submit"  value="{LIHAT}" onClick="return cekGudang();frm.xls.value='';"/>
+        </footer>
+    </form>
+
+    <!-- END DYNAMIC BLOCK: xlshide -->
+
+    <table width="100%" class="typ1 strp">
+      <thead align="center"> 
+        <tr>
+        <th width="8%">{KODE}</th>
+        <th>{NM_ITEM}</th>
+        <th width="8%">{TERSEDIA}</th>
+        <th width="7%">{EXP}</th>
+        <th width="7%" style="display:none">{MIN}</th>
+        <th width="8%">{UNIT}</th>
+        <th style="display:none">{TGL_ADJ}</th>
+        <th colspan="1">{FUNGSI}</th>
+      </thead>
+
+    <tbody>
+      <!-- BEGIN DYNAMIC BLOCK: row -->
+      <tr> 
+        <td align="center">{CODES}</td>
+        <td>{NAME}</td>
+        <td align="center">{ONHAND}</td>
+        <td align="center">{EXP_UNIT}</td>
+        <td align="center" style="display:none">{MIN_UNIT}</td>
+        <td align="center">{UNIT}</td>
+        <td width="13%" align="center" style="display:none">{VTGL_ADJ}</td>
+        <td width="13%" align="center">{DEL_BUTT}</td>
+      </tr>
+      <!-- END DYNAMIC BLOCK: row -->
+    </tbody>
+    <tfoot>
+        <tr>
+            <td colspan="6" class="paging">{PREVNEXT}</td>
+        </tr>
+    </tfoot>
+    </table>
+
+</div>
+
+<!-- end pharmacy_depot_stock_adjustment.html -->

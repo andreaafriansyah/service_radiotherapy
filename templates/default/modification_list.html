@@ -1,0 +1,50 @@
+<!-- start complain_list --> 
+<table width="100%"   ><tr>
+    <td ><img src="images/icon/i07_1.gif" width="16" align="absmiddle"> 
+      {TITLE} </td>
+  </tr></table><br>
+<br>
+
+<table width="100%"   >
+  <tr align="center"> 
+    <td width="3%"  >NO</td>
+    <td width="15%"  >COMPLAIN</td>
+    <td width="8%"  >COMPLAIN USER</td>
+    <td width="3%" >CITO</td>
+    <td width="5%" >TYPE</td>
+    <td width="5%" >COMPLAIN DATE</td>
+    <td width="5%" >STATUS</td>
+    <td width="5%" >START</td>
+    <td width="5%" >FINISH</td>
+     <td width="3%" >DOCUMENT</td>
+    <td width="5%" >{Fungsi}</td>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr align="center"> 
+    <td align="center">{VID}</td>
+    <td align="left">{VCOMPLAIN}</td>
+    <td align="center">{VNAME}</td>
+    <td align="center">{VCITO}</td>
+    <td align="center">{VTYPE}</td>
+    <td align="center">{VCOMPLAINDATE}</td>
+    <td align="center"><a href="{HREF}" onClick="{CLICK}" title="Lihat Data Lengkap">{VSTATUS}</a></td>
+    <td align="center">{VSTART}</td>
+    <td align="center">{VFINISH}</td>
+    <td align="center">{VDOCUMENT}</td>
+    <td>
+	<table width="100%"  cellspacing="0" >
+	  <tr>
+      	<td width="18%" height="10" align="center">{USTART} </td>
+    	<td width="18%" height="10" align="center">{UFINISH} </td>
+        <td width="18%" height="10" align="center">{UCHANGE} </td>
+         <td width="18%" height="10" align="center">{UDETAIL} </td>
+	  </tr>
+	</table>	
+	</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  <tfoot>
+  <td colspan="10" align="right" valign="middle">&nbsp;{PREVNEXT}&nbsp;</td>
+  <td width="1%"></tfoot>
+</table>
+<!-- end complain_list -->

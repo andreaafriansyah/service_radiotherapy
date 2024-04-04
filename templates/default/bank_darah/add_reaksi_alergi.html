@@ -1,0 +1,33 @@
+<!-- start bank_darah/add_reaksi_alergi.html -->
+<div class="general-container">
+  <form method="post" id="myForms" action="index.php?mod=bank_darah&cmd=add_reaksi_alergi&act={ACT}&is_edit={IS_EDIT}" enctype="multipart/form-data" class="forms">
+    <header>Tambah Master Reaksi Alergi</header>
+    <div class="padding-10 form-bg">      
+      <input type="hidden" name="madid" value="{vmadid}">
+      <fieldset class="fth">
+        <div>
+          <label>Reaksi Alergi</label>
+          <input type="text" name="reaksi_alergi" id="reaksi_alergi" value="{VREAKSI_ALERGI}" required>
+        </div>
+      </fieldset>      
+      <fieldset class="sxt">
+        <div>
+          <label>Kategori</label>
+          {CB_KAT}
+        </div>
+      </fieldset>
+      <fieldset class="sxt">
+        <div>
+          <label>Status</label>
+          <input type="radio" name="is_aktif" value="t" {CHK_AKTIF1}> Aktif
+          <input type="radio" name="is_aktif" value="f" {CHK_AKTIF2}> Non Aktif
+        </div>
+      </fieldset>
+    </div>
+    <footer>
+      <input class="btn btn-primary" type="submit" name="simpan" value="Simpan">
+      <input class="btn btn-default" type="button" name="kembali" value="Kembali" onclick="window.location.replace('index.php?mod=bank_darah&cmd=list_alergi_darah')" style="float: left;">
+    </footer>
+  </form>
+</div>
+<!-- end bank_darah/add_reaksi_alergi.html -->

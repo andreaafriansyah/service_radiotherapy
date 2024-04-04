@@ -1,0 +1,127 @@
+<!-- START list_finance_ap_spk.html -->
+<script type="text/javascript">
+    $(document).ready(function(){
+        $(".search-toggle a").click(function(){
+            $("#legend").slideToggle();
+        });
+    });
+</script>
+<div class="general-container">
+
+    <form method="POST" action="?mod=finance_ap&cmd=list_ap_spk&{SID}" name="login_form" class="forms">
+        <header><div class="search-toggle"><a class="fa fa-question-circle"></a></div>{AP TITLE}</header>
+        <div class="padding-10 form-bg">
+            <fieldset class="fth">
+                <div>
+                    <label class="float-fix">{PERIODA}</label>
+                    <input class="float" style="width: 30%;" type="text" name="startdate" id="startdate" size="20" maxlength="10" readonly="readonly" value="{TGLS}" />
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('startdate', 'dd-mm-y')"></span> 
+                    <span class="float" style="margin: 5px 10px">S/D</span>
+                    <input class="float" style="width: 30%;" type="text" name="enddate" id="enddate" size="20" maxlength="10" readonly="readonly" value="{TGLE}" />
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('enddate', 'dd-mm-y')"></span> 
+                </div>
+            </fieldset>
+            <fieldset class="egt">
+                <div>
+                    <label>{AP}</label>
+                    <input type="text" name="noap" id="textfield" value="{APVALUE}" />
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>Supplier Invoice</label>
+                    <input type="text" name="supinv" id="textfield3" value="{SINVVALUE}" />
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>{PO}</label>
+                    <input type="text" name="nopo" id="textfield2" value="{POVALUE}" />
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>Supplier</label>
+                    <input type="text" name="supp" id="textfield4" value="{SUPVALUE}" />
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>Status</label>
+                    <select name="filter">
+                        <option value="">ALL</option>
+                        <option value="3">Not Processed</option>
+                        <option value="1">Rejected</option>
+                        <option value="2">Tobe Approved By Manager</option>
+                        <option value="4">Approved</option>
+                    </select>
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <div class="left"><input class="btn btn-default" type="button" class="buttons" onclick="location.replace('?mod=finance_ap&cmd=input_ap_spk&{SID}')" value="Buat Baru"/></div>
+            <input class="btn btn-primary" name="login_button" type="submit"  value=" {Tampil} " onclick="document.login_form.login_button.disabled=true;document.login_form.login_button.bgcolor='#ABB4CC';document.login_form.login_button.value='PLEASE WAIT ....';document.login_form.submit();" />
+        </footer>
+    </form>
+
+    <table width="100%" class="typ1 strp">
+        <thead>
+            <tr>
+                <th>{no}</th>
+                <th>{apdate}</th>
+                <th>{duedate}</th>
+                <th>{AP}</th>
+                <th>{PO}</th>
+                <th>{suppinvo}</th>
+                <th>{supp}</th>
+                <th>{jumlah}</th>
+                <th>{note}</th>
+                <th>{user}</th>
+                <th>{status}</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr>
+                <td>{VNO}</td>
+                <td>{VAPDATE}</td>
+                <td>{VDUEDATE}</td>
+                <td>{VAP}</td>
+                <td>{VPO}</td>
+                <td>{VSUPPINVO}</td>
+                <td>{VSUPP}</td>
+                <td>{VJUMLAH}</td>
+                <td>{VNOTE}</td>
+                <td>{VUSER}</td>
+                <td>
+                    {VSTATUS} 
+                    <img src="images/icon/tb_print.png" style="cursor: pointer;" onclick="window.open('cetak.php?mod=finance_ap_noheader&cmd=print_voucher_pengajuan_ap&gltid={VGLTID}','print voucher pengajuan ap','width=1000, scrollbars=yes');" />
+                </td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+        <tfoot>
+            <tr>
+                <td colspan="11" class="paging">{PREVNEXT}</td>
+            </tr>
+        </tfoot>
+    </table>
+
+    <div id="legend">
+        <div class="legend-container">
+            <table border="0" width="100%" class="typ2">
+                <tr>
+                    <td colspan="4">Legenda</td>
+                </tr>
+                <tr>
+                     <td width="25%"><img src="images/mark2.gif" width="16" height="16" align="absmiddle"> Not Processed</td>
+                     <td width="25%"><img src="images/mark3.gif" width="16" height="16" align="absmiddle"> Tobe Approved by Manajer</td>
+                     <td width="25%"><img src="images/mark1.gif" width="16" height="16" align="absmiddle"> Rejected</td>
+                     <td width="25%"><img src="images/mark4.gif" width="16" height="16" align="absmiddle"> Approved</td>
+                 </tr> 
+            </table>
+        </div>
+    </div>
+
+</div>
+<!-- END list_finance_ap_spk.html -->

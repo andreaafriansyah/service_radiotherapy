@@ -1,0 +1,32 @@
+<!-- start transaksi_farmasi_edit_penerimaan.html -->
+<script src="images/calendar2.js" type=text/javascript></script>
+
+<script src="images/calendar2-en.js" type=text/javascript></script>
+<script src="images/calendar2-start.js" type=text/javascript></script>
+
+
+<form action="" method="get" id="frm" name="frm">
+<input type="hidden" name="mod" value="{mod}">
+<input type="hidden" name="cmd" value="{cmd}">
+<input type="hidden" name="xls" value="">
+<table class="mainTable" id="tbl_normal" width="500px">
+
+<tr align="left" valign="top"> 
+ <td colspan="4" class="subhead">{TITLE}<label></label></td>
+</tr>
+
+<tr><td width=20% nowrap>{tanggal} </td><td nowrap><input type=text name="tgl1" id="tgl1" size=11 maxlength=10 value="{tgl1}"> <img src="images/date_picker.gif" width="16" height="16" border="0" align="top" onClick="return showCalendar('tgl1', 'dd-mm-y')"></td>
+<td class="grayed" nowrap>Receipt Type</td><td><select name=rtype>{option}</select></td>
+</tr>
+<tr><td nowrap>{tglfaktur}</td><td><input type=text name="tgl1" id="tgl1" size=11 maxlength=10 value="{tgl_faktur}"> <img src="images/date_picker.gif" width="16" height="16" border="0" align="top" onClick="return showCalendar('tgl_faktur', 'dd-mm-y')"></td>
+<td>{tpbf} </td><td><input type=text name=pbf value="{pbf}"></td></tr>
+<tr><td nowrap>{nomorfaktur}</td><td><input type=text name="code" value="{code}"></td>
+<td class="grayed">PO No. </td><td><input type=text name=po value="{po}"></td></tr>
+
+<tr><td colspan=4 align=center><input type=submit value=" Search "> &nbsp; <input type=button value=" &nbsp; x l s &nbsp; " onClick="frm.xls.value='yes';frm.submit();"> &nbsp; <input type=button value=" &nbsp; N e w &nbsp; " onClick="window.parent.MWJ_findObj('curmod').innerHTML='TESTAH'"></td></tr>
+</table>
+</form>
+
+
+
+<!-- end transaksi_farmasi_edit_penerimaan.html -->

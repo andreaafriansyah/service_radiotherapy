@@ -1,0 +1,54 @@
+<!-- bill_pasien_printout -->
+<div align="left"><font size="3" face="Verdana, Arial, Helvetica, sans-serif">&nbsp;&nbsp;&nbsp;&nbsp;<img src="images/icon/calc2.gif" align="absmiddle"> 
+  {TITLE} </font><br>
+</div>
+<table width="100%"   >
+  <tr> 
+    <td width="18%">{TANGGAL}</td>
+    <td>: {VTANGGAL}</td>
+  </tr>
+  <tr> 
+    <td>{NOREG}</td>
+    <td>: {VNOREG}</td>
+  </tr>
+  <tr> 
+    <td>{NAMA}</td>
+    <td>: {VNAMA}</td>
+  </tr>
+  <tr> 
+    <td>{ALMT}</td>
+    <td>: {VALMT}</td>
+  </tr>
+  <tr> 
+    <td>{NORM}</td>
+    <td>: {VNORM}</td>
+  </tr>
+</table>
+<br>
+<table width="100%"   >
+  <tr> 
+    <td width="19%" height="25" align="center" bgcolor="#DADDD0" class="linebuttom"><a href="?mod=kasir_lihat_bill&pid={PID}&regpid={REGPID}&{SID}">{TAGIHAN}</a></td>
+    <td width="18%" align="center" bgcolor="#ADB496" class="linebuttom" style="border: outset #eeeeee 2px;"><a href="?mod=kasir_payment&pid={PID}&regpid={REGPID}&{SID}">{PEMBAYARAN}</a></td>
+    <td width="15%" align="center" bgcolor="#DADDD0" class="linebuttom"><a href="?mod=kasir_down_payment&pid={PID}&regpid={REGPID}&{SID}">{DPAYMENT} </a></td>
+    <td class="linebuttom">&nbsp;</td>
+  </tr>
+</table>
+<table width="100%"   >
+  <form action="" method="POST" name="bill">
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr align="center"> 
+      <td align="center" ><br>
+{POUT}      
+        <br>
+      </td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+		<!-- BEGIN DYNAMIC BLOCK: row_cetak_kwitansi -->
+    <tr align="center"> 
+      <td ><br><input name="button" type="button"  onClick="popFullScreen('?mod=kasir_preview_kwitansi&pid={PID}&regpid={REGPID}&bpid={BPID}&pay_date={PAY_DATE}&print=yes&{SID}');return false;" value="Cetak Kwitansi"> 
+        &nbsp;&nbsp;&nbsp; </td>
+    </tr>
+		<!-- END DYNAMIC BLOCK: row_cetak_kwitansi -->
+  </form>
+</table>
+<!-- bill_pasien_printout -->

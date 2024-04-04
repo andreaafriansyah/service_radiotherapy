@@ -1,0 +1,43 @@
+<!-- start produkvendor_list.html --> 
+<table width="100%"  cellspacing="0" >
+	<tr > 
+    <td colspan="2"></td>
+  </tr>
+	<tr>
+		<td width="2.5%"></td>
+    <td align="left" bgcolor="#F3F3F8">&nbsp;<b><font size="2" color="#000000"><img src="images/icon/i07_1.gif" width="16" align="absmiddle"> 
+      {LIST}</font></b></td>
+	</tr>
+	<tr > 
+    <td colspan="2"></td>
+  </tr>
+</table><br>
+<form action="?mod=setup_produkvendor" method="get" name="frm"><input type="hidden" name="mod" value="setup_produkvendor"><table width="100%"  cellspacing="0"><tr><td>{NM_MFID} : {VMFID}</td><td align="center">{PREVNEXT}</td></tr></table>
+<table width="100%" height="44"   >
+  <tr bgcolor="#ADC2B3"> 
+    <td colspan="4" bgcolor="#000000"></td>
+  </tr>
+  <tr align="center" bgcolor="#677E88"> 
+    <td width="8%"><font color="#FFFFFF">{KODE}</font></td>
+    <td><font color="#FFFFFF">{NM_ITEM}</font></td>
+		<td><font color="#FFFFFF">{NM_MFID}</font></td> 		
+    <td><font color="#FFFFFF">{FUNGSI}</font></td>
+  </tr>
+  <tr bgcolor="#ADC2B3"> 
+    <td colspan="4" bgcolor="#000000"></td>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr > 
+    <td width="8%" ><div align="center">{VKODE}</div></td>
+    <td width="19%" align="center">{VNM_ITEM}</td>
+		<td width="19%"><div align="center">{VNM_MFID}</div></td>
+		<td width="13%"><div align="center">{VFUNGSI}</div></td>
+  </tr>
+	<!-- END DYNAMIC BLOCK: row -->
+	<tr bgcolor="#F3F3F8"> 
+		<td colspan="4" align="center"><FONT COLOR="#CC0000"><i>{KET}</i></FONT></td>
+  </tr>
+</table>
+<table width="100%"  cellspacing="0"><tr><td><input type="button"  name="addnew" value="{ADDNEW}" onClick="NewWindow('?mod=setup_aksi_produkvendor&aksi=add&{SID}','setuptipe_brg','400','200','yes');return false;"></td><td align="center">{PREVNEXT}</td></tr></table>
+</form>
+<!-- end produkvendor_list.html -->

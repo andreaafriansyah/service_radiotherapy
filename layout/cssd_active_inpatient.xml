@@ -1,0 +1,13 @@
+<?xml version="1.0"?>
+<layout>
+	<top>
+		<part type="graphical" name="user" sub="auth" />
+		<part type="graphical" name="cssd" sub="cssd_menu" />
+	</top>
+	<mid>
+		<part type="graphical" name="cssd" sub="active_inpatient" />
+		<part type="graphical" name="cssd" sub="act_active_inpatient" />
+	</mid>
+	<low><part type="graphical" name="blank" sub="blank" /></low>
+</layout>
+

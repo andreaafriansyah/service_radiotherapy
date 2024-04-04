@@ -1,0 +1,73 @@
+<!-- START : upload_cu_it_approve.html -->
+<script language="JavaScript">
+
+function chkform_addform()
+{
+	if ((!checkBlank(addform.is_approve))) return false;	
+	addform.submit();
+}
+</script>
+<form name="addform" id="addform" enctype="multipart/form-data"  action="?mod=masterdata_admin_cu_it_popup&cmd=upload_cu_it_approve_act&itucid={vitucid}" method="post" >
+<center>
+<table width="100%"  align="center"   >
+  <tr> 
+    <td colspan="2" align="center" >Upload Check Up IT Form</td>
+  </tr>
+  <tr>
+    <td>{USER}</td>
+    <td>{VUSER}</td>
+  </tr>
+  <tr> 
+      <td width="25%">{DATE}</td>  
+      <td>{VDATE} </td>
+  </tr>
+      <tr> 
+      <td width="25%">MONTH</td>  
+      <td>{VMONTH} </td>
+  </tr>
+    <tr> 
+      <td width="25%">YEAR</td>  
+      <td>{VYEAR} </td>
+  </tr>
+    <tr> 
+      <td width="25%">TYPE</td>  
+      <td>{VTYPE} </td>
+  </tr>
+    <tr> 
+      <td width="25%">UPLOADED PAGES</td>  
+      <td>{VUPLOADEDPAGES} </td>
+  </tr>
+
+</table>
+<br>
+<table width="100%"  align="center"   >
+  
+
+  <tr> 
+    <td>APPROVE</td>
+      <td><select id="is_approve" name="is_approve"  >
+         <option value="t">True</option>
+         <option value="f">False</option>
+      </select>
+      </td>
+  </tr>
+    <tr> 
+      <td width="25%">NOTE</td>  
+      <td><textarea name="note" id="note" cols="50" rows="5">{vnote}</textarea></td>
+  </tr>
+  
+  <tr> 
+    <td>&nbsp;</td>
+    <td> <input type="button" name="Button" value="{SIMPAN}"  onClick="chkform_addform()">&nbsp;&nbsp;
+      <input name="button" type="button" id="button" value=" {CLOSE} "  onClick="window.close();"></td>
+  </tr>
+</table>
+</center> 
+<iframe src="{V_TOPFRAME}" name="topFrame" width="100%" height="80%" id="topFrame" title="topFrame" />
+</form>
+ 
+
+ 
+
+ 
+<!-- END : upload_cu_it_approve.html -->

@@ -1,0 +1,69 @@
+<!-- START: petty_cash_report_xls.html-->
+
+<div class="print">
+    <!-- BEGIN DYNAMIC BLOCK: XLSHIDE -->
+    <!-- BEGIN DYNAMIC BLOCK: XLSHIDE -->
+
+    <h1>
+        Laporan Kas & Bank
+        <span> CASH BOOK: {cbname} <br> Tanggal Laporan : {from} - {to}</span>
+    </h1>
+
+    <table width="100%">
+        <thead>
+            <tr>
+                <th>DATE</th>
+                <th>DESCRIPTION</th>
+                <th>C.O.A</th>
+                <th>STATUS</th>
+                <th>AMOUNT</th>
+                <th>BALANCE</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr>
+                <td>{tgl}</td>
+                <td>{descr}</td>
+                <td>{coa}</td>
+                <td>{status}</td>
+                <td>{amount}</td>
+                <td>{bal}</td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+    </table>
+
+    <br />
+    <table width="100%">
+        <tr>
+            <td width="35%" align="center">{RSCITY}, {VDATE}</td>
+        </tr>
+        <tr>
+            <td width="35%" align="center">
+                Bendahara<br /><br /><br /><br /><br /><NOBR>
+                <u> {TTD_NAME1} </u>
+                <br>
+		Kabid Keuangan 
+            </td>
+            <td width="30%" align="center">
+                Mengetahui<br /><br /><br /><br /><br /><NOBR>
+                <u> {TTD_NAME2} </u>
+		<br>
+		Kabid Akuntansi
+            </td>
+            <td width="35%" align="center">
+                Menyetujui<br /><br /><br /><br /><br /><NOBR>
+                <u> {TTD_NAME3} </u>
+		<br>
+		Wadir Keuangan
+            </td>
+        </tr>
+    </table>
+
+    <font color="red">
+        {test_xls}
+    </font>
+</div>
+
+<!-- END: petty_cash_report_xls.html -->

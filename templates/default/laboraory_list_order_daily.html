@@ -1,0 +1,36 @@
+<!-- start laboratory_list_order_daily --> {PARAM} 
+<h1>{TITLE_LIST_ORDER}</h1>
+<div class="listing">
+<table width="100%">
+  <thead> 
+    <th width="50" align="center">NO</th>
+    <th width="110" align="center">{NO_ORDER}</th>
+    <th width="115" align="center">{TGL_ORDER}</th>
+    <th width="82" align="center">{NO_RM}</th>
+    <th width="150" align="center">{NM_PASIEN}</th>
+    <th width="67" align="center">{RGN}</th>
+    <th width="97" align="center">{KATEGORI}</th>
+    <th width="114" align="center">{JNS_PE}</th>
+    <th width="127" align="center">{Dokter_Pengirim}</th>
+    <th width="107" align="center">{DRP}</th>
+  </thead>
+  {KOSONG} 
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr> 
+    <td align="center">{VNO}&nbsp;</td>
+    <td height="18" align="center">{VNO_ORDER}&nbsp;</td>
+    <td align="center">{VTGL_ORDER}&nbsp;</td>
+    <td align="center">{VNO_RM}&nbsp;</td>
+    <td align="left">{VNM_PASIEN}&nbsp;</td>
+    <td align="left">{VRGN}&nbsp;</td>
+    <td align="center">{VGROUP}&nbsp;</td>
+    <td align="left">{PRT}&nbsp;</td>
+    <td align="left">{VPRJK}&nbsp;</td>
+    <td align="left">{VDRP}&nbsp;</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  <tfoot>
+  	  <td colspan="11" align="right">&nbsp;{PREVNEXT}&nbsp;</td>
+  </tfoot>
+</table>
+<!-- end laboratory_order_daily -->

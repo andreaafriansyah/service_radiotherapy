@@ -1,0 +1,82 @@
+<!-- START: list_mst_grouping_incbgs.html -->
+
+<script type="text/javascript">
+	function viewData (mgbid) {
+		NewWindow("?mod=masterdata_ruprak_nh&cmd=list_mst_grouping_incbgs_add&mgbid="+mgbid+"&{SID}", "tambah_data", 900, 250, "yes");
+	}
+
+	function do_printxls (type) {
+		$link = "cetak.php?mod=masterdata_ruprak_nh&cmd=list_mst_grouping_incbgs";
+		$link += "&key="+frm.key.value;
+
+		if (type == 1) {
+			$link += "&is_excel=yes";
+			window.location.replace($link);
+		} else {
+			$link += "&is_print=yes";
+			popFullScreen($link);
+		};
+	}
+</script>
+<div class="general-container">
+
+
+	<form name="frm" id="frm" method="POST" action="?mod=masterdata_ruprak&cmd=list_mst_grouping_incbgs&{SID}" class="forms">
+		<header>{TITLE}</header>
+		<div class="padding-10 form-bg">
+			<fieldset>
+				<div>
+					<label>{KEY}</label>
+					<input type="text" name="key" id="key" value="{VKEY}"/>
+				</div>
+			</fieldset>
+		</div>
+		<footer>
+			<div class="left">
+				<input class="btn btn-default" type="button" name="add" id="add" value="{ADD}" onclick="viewData('');" />
+				<input class="btn btn-default" type="button" name="xls" id="xls" value="XLS" onclick="do_printxls(1);" />
+			</div>
+			<input class="btn btn-default" type="button" name="print" id="print" value="Print" onclick="do_printxls();" />
+			<input class="btn btn-primary" type="submit" name="view" id="view" value="{VIEW}" />
+		</footer>
+	</form>
+
+	<table width="100%" class="typ1 strp">
+		<thead>
+			<tr>
+				<th width="5%" rowspan="2">No</th>
+				<th width="10%" rowspan="2">{KODE}</th>
+				<th width="10%" rowspan="2">{DESC}</th>
+				<th width="10%" colspan="{COLS}">{CLASS}</th>
+				<th width="5%" rowspan="2">{STAT}</th>
+				<th width="10%" rowspan="2">{USERC}</th>
+				<th width="10%" rowspan="2">{USERE}</th>
+				<th width="5%" rowspan="2">&nbsp;</th>
+			</tr>
+			<tr>
+				<!-- BEGIN DYNAMIC BLOCK: header -->
+				<th width="5%">{VCLASS}</th>
+				<!-- END DYNAMIC BLOCK: header -->
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: rowmgbid -->
+			<tr>
+				<td align="center">{VNO}</td>
+				<td align="center">{VKODE}</td>
+				<td>{VDESC}</td>
+				<!-- BEGIN DYNAMIC BLOCK: rowval -->
+				<td align="right">{VTARIF}</td>
+				<!-- END DYNAMIC BLOCK: rowval -->
+				<td align="center">{VSTAT}</td>
+				<td align="center">{VUSERC}</td>
+				<td align="center">{VUSERE}</td>
+				<td align="center"><input class="btn btn-default btn-small" type="button" name="edit" id="edit" value="{EDIT}" style="width:100%" onclick="viewData('{VMGBID}');" /></td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: rowmgbid -->
+		</tbody>
+	</table>
+
+</div>
+
+<!-- END: list_mst_grouping_incbgs.html -->

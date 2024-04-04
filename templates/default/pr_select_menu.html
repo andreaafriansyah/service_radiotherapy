@@ -1,0 +1,104 @@
+<!-- start pr_select_menu.html -->
+<script language="JavaScript">
+<!--
+function refresh()
+{
+  window.location.replace(window.location);
+  return true;
+}
+
+function toggleLayer(layer_id)
+{
+	if (document.getElementById(layer_id).style.display != "none") {
+		document.getElementById(layer_id).style.display = "none";
+	} else {
+		document.getElementById(layer_id).style.display = "";
+	}
+}
+function toggleExpand(base_url, layer_id, img_id) {
+	var img_obj = document.getElementById(img_id);
+	var layer_obj = document.getElementById(layer_id);
+
+	if (layer_obj.style.display == "") {
+		//img_obj.src = base_url + "images/collapse.gif";
+		img_obj.src = "images/collapse.gif";
+		layer_obj.style.display = "none";
+	} else {
+		//img_obj.src = base_url + "images/expand.gif";
+		img_obj.src =  "images/expand.gif";
+		layer_obj.style.display = "";
+	}
+}
+
+
+//-->
+</script>
+
+<h1>{MENU_TITLE_LIST}</h1>
+<!-- BEGIN DYNAMIC BLOCK: legend_entry -->
+<!-- {LEGEND_IMG} {LEGEND_DESC} -->
+<!-- END DYNAMIC BLOCK: legend_entry -->
+{PREVNEXT}
+<div class="listing">
+<table width="100%"   cellspacing="0" >
+	<!-- BEGIN DYNAMIC BLOCK: grp -->
+	<tr>
+		<!-- td width="10%" >
+			<a href="#"><img src="images/delete2.gif" onclick="confirmation('?mod=&cmd=&del=1id={MENU_CAT_ID}','Delete this delivery confirmation')"  /></a>
+			<a href="?mod=act_konsul_gizi_winpopup&cmd=manage_menu_act_show_edit&edit=1&mid={VMENU_MID}&{SID}"><img src="images/edit.gif"  /></a>	
+		</td !-->
+		<td colspan="2">
+			<a href="#"><img id="img_{MENU_CAT_ID}" src="images/collapse.gif"  onclick="javascript:toggleExpand('{CONFIG_BASEDIR}','layer_{MENU_CAT_ID}','img_{MENU_CAT_ID}')" /></a>
+			<!-- a href="?id={MENU_CAT_ID}" !-->{MENU_CAT_NAME}<!-- /a !-->	
+		</td>
+	</tr>
+	<tr style="display: none" id="layer_{MENU_CAT_ID}">		
+		<td colspan="4">
+			<table width="100%">
+				<tr>
+					<thead> 
+					<!-- <td width="57" align="center" bgcolor="677E88"><font color="#FFFFFF">{NO}</font></td> -->
+			    		<th width="50" align="center">{MENU_NO}</th>
+			    		<th width="164" align="center">{MENU_NAMA}</th>
+			    		<!-- th width="123" align="center">{MENU_HARGA}</th !-->
+			    		<!-- <td width="100" align="center" bgcolor="677E88"><font color="#FFFFFF"><b><font color="#FFFFFF">{NO_REGISTRASI}</font></b></font></td> -->
+			    		<!-- th width="146" align="center">{MENU_HARGA_P}</th !-->
+			    		<th width="123" align="center">{TIME}</th>
+			    		<th width="300" align="center">{MENU_PAKET_ITEM}</th>
+			    		<th width="121" align="center">{MENU_STATUS}</th>
+			  		</thead>
+			  	</tr>
+				<!-- BEGIN DYNAMIC BLOCK: row -->
+				<tr> 
+				    	<td align="center">{VMENU_NO}</td>
+				    	<td align="center">{VMENU_NAMA}</td>
+				    	<!-- td align="right">{VMENU_HARGA}</td>
+				    	<td align="right">{VMENU_HARGA_P}</td !-->
+				    	<th width="123" align="center">{VTIME}</th>
+				    	<td align="center">{VMENU_KET}</td>
+				    	<td align="center">{VMENU_STATUS}</td>
+				    	<td><input type="button"  style="display:{none}" value="Select" 
+    						onClick="//window.opener.document.frm.idmak.value='{VIDMAK}';
+    						window.opener.document.frm.tmp_mid.value='{VMID}';
+    						window.opener.document.frm.keyword.value='{VMENU_NAMA}';window.close();">
+    					</td>
+				</tr>
+				<!-- END DYNAMIC BLOCK: row -->
+			</table>
+		</td>
+	</tr>
+  	<!-- END DYNAMIC BLOCK: grp -->
+    <tfoot>
+        <tr>
+        	<td colspan="2">{PREVNEXT}</td>
+            <td align="left">{KETERANGAN} :<br /> 
+            &nbsp;&nbsp;<span class="cito">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span> 
+                : {Tidak_Tersedia}</td>
+        </tr>
+    </tfoot>
+</table>
+</div>
+<form>
+<input name="refresh" type="button" value="REFRESH"  onClick="refresh();"> <input type="button" value=" {Tutup} "  onClick="window.close();">
+<form>
+<!-- end pr_select_menu.html -->

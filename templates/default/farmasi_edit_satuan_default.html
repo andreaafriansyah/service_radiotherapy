@@ -1,0 +1,120 @@
+<!-- start farmasi_edit_satuan_default.html -->
+<script language="javascript">
+var rowCount = 0;
+if(opener.document.getElementById('row').value==''){
+	rowCount=0;
+}
+else {
+	
+	row=opener.document.getElementById('row').value.split(',');
+	for(var a in row) { 
+		rowCount=(a*1)+1;
+	}
+}
+		function addItem(satuan,kode,kecil)
+		{
+			
+			/*var tbl = opener.document.getElementById("tbl_satuan");
+			var lastRow = tbl.rows.length;
+			var row = tbl.insertRow(lastRow);				
+			var strRoom = "satuan[" + rowCount + "][0]";
+			opener.document.getElementById('row').value=opener.document.getElementById('row').value+','+rowCount;
+			
+			row.setAttribute("id", "item" + rowCount);
+			row.setAttribute("class", "odd");
+			if ((rowCount % 2) == 1) {
+				var idx = "td_white";
+			} else {
+				var idx = "";
+			} 
+			del="<a href=\"#bottom\"><img src=\"images/mark1.gif\" onclick=\"removeItem(" + rowCount + ")\" border=\"0\" alt=\"Remove this item\" /></a>";		
+			
+			var newCell = row.insertCell(0);
+			newCell.innerHTML = "<input type='radio' name='default' id='default"+rowCount+"' onClick=\"ChangeDefaultSatuan('default"+rowCount+"','"+rowCount+"')\" value='"+kode+"'>";
+			newCell.setAttribute("id", idx);
+			
+			var newCell = row.insertCell(1);
+			newCell.innerHTML = "1";
+			newCell.setAttribute("id", idx);
+			
+			var newCell = row.insertCell(2);
+			newCell.innerHTML = satuan+"<input type='hidden' name='satuan["+rowCount+"][0]' id='satuan["+rowCount+"][0]' value='"+kode+"'>";
+			newCell.setAttribute("id", idx);
+			
+			var newCell = row.insertCell(3);
+			newCell.innerHTML = "<input type='text' name='satuan["+rowCount+"][1]' id='satuan["+rowCount+"][1]' value='1'>";
+			newCell.setAttribute("id", idx);
+			
+			var newCell = row.insertCell(4);
+			newCell.innerHTML = "<input type='text' size='10' name='nilai_default' id='nilai_default"+rowCount+"' disabled='disabled'>";
+			newCell.setAttribute("id", idx);
+																																																																																												
+			var newCell = row.insertCell(5);
+			newCell.innerHTML = del;
+			newCell.setAttribute("id", idx);
+			rowCount++;*/
+            window.opener.addItem(satuan,kode,kecil,"newadd");
+            window.close();
+		}
+
+function otorisasi(id)
+	{
+	var datasplit = id.split("_");
+	var pid    = datasplit[1];
+	var regpid = datasplit[0];
+	
+		
+	if (document.getElementById('kode_satuan_new').value=='')
+			   {
+				alert('Satuan Baru Tidak Boleh Kosong !');
+				document.getElementById('kode_satuan_new').focus();
+				return false;
+    			}
+	
+	NewWindow("index.php?mod=authentifikasi&mode=admin&autgid=2&id="+id+"&description=simpan_data_obat&"+regpid+"_pid"+pid+"&{sid}", "ganti_status", 300, 200, "no");
+	return false;
+	}	
+
+function set_val(id){
+	var datasplit = id.split("_");
+	var pid = datasplit[1];
+	var regpid = datasplit[0];
+	document.getElementById('userid').value=pid;
+	//window.location.replace('?mod=kasir_lihat_bill&pid='+pid+'&regpid='+regpid+'&{sid}');
+	frm.submit();
+}
+
+
+	
+		
+</script>
+<br />
+<h1>Edit Satuan Terkecil</h1>
+<form name="frm" action="?mod=farmasi_edit_satuan_default" method="GET" >
+<input type="hidden" name="mod" id="mod" value="farmasi_edit_satuan_default">
+<input type="hidden" name="act" id="act" value="{VACT}">
+<input type="hidden" name="userid" id="userid" value="{VPID}">
+
+  <table width="100%">
+    <tr>
+      <td width="24%" class="label">&nbsp;{barang}</td>
+      <td colspan="2" width="76%">{VNAMA}<input type="hidden" name="kode_brg" id="kode_brg" value="{VKODE}"></td>
+    </tr>
+    <tr>
+      <td class="label"><NOBR>&nbsp;{satuan}</td>
+      <td colspan="3">{VSATUAN}<input type="hidden" name="kode_satuan" id="kode_satuan" value="{VSATUAN}"></td>
+    </tr>
+    <tr>
+      <td class="label">&nbsp;{combosatuan}</td>
+      <td colspan="3">{COMB_SATUAN}</td>
+    </tr>
+   
+    <tr>
+      <td colspan="5" height="80"><br />
+        <input type="button"  value="Save" onclick="otorisasi('{VPID}');" />
+      <input type="button"   value="Close" onclick="window.close();" /></td>
+    </tr>
+  </table>
+
+</form>
+<!-- end farmasi_list_satuan -->

@@ -1,0 +1,192 @@
+<!-- START pasien_belum_bayar.html -->
+<style>.typ1 td { vertical-align: top; white-space: nowrap; }</style>
+<script>
+
+function set_val(id){
+	var datasplit = id.split("_");
+	
+	var cek = datasplit[0];
+	
+	if(cek=='startdate' || cek=='enddate')
+	{
+		//document.getElementById(mydate).value = datenow;
+		mynewdate = datasplit[1].replace(",","-")
+		mynewdate = mynewdate.replace(",","-")
+		document.getElementById(cek).value = mynewdate;
+	}
+	else
+	{
+		var pid = datasplit[1];
+		var regpid = datasplit[0];
+		window.location.replace('?mod=kasir_lihat_bill&pid='+pid+'&regpid='+regpid+'&{sid}');
+	}
+}
+
+function otorisasi(id){
+	var datasplit = id.split("_");
+	var pid    = datasplit[1];
+	var regpid = datasplit[0];
+	NewWindow("?mod=authentifikasi&mode=admin&autgid=1&id="+id+"&description=lihattagihan_regpid"+regpid+"_pid"+pid+"&{sid}", "ganti_status", 400, 350, "no");
+	return false;
+}
+
+function cek_tanggal(mydate){
+	var datenow = '{VSTART}';
+	var cekdate = document.getElementById(mydate).value;
+	
+	var newdatenow = datenow.split('-');
+	var newcekdate = cekdate.split('-');
+	
+	var cekdatenow = newdatenow[2]+'-'+newdatenow[1]+'-'+newdatenow[0];
+	var cekcekdate = newcekdate[2]+'-'+newcekdate[1]+'-'+newcekdate[0];
+		
+	if(cekcekdate < cekdatenow)
+	{
+		document.getElementById(mydate).value = datenow;
+		NewWindow("?mod=authentifikasi&mode=admin&autgid=1&id="+mydate+'_'+newcekdate+"&description=kunjunganpasienkasir_tgl"+newcekdate+"&{SID}", "ganti_status", 400, 350, "no");
+	}
+}
+</script>
+<div class="general-container">
+
+
+	<form class="forms" action="?mod=kasir_controller&cmd=kunjungan_pasien&{SID}" method="post" name="frmcari">
+    <input type="hidden" name="excel" id="excel" value="" />
+
+		<header>{TITLE}</header>
+		<div class="padding-10 form-bg">
+			<fieldset class="fth">
+				<div>
+					<label class="float-fix">{PERIODE}</label>
+					<input class="float" style="width: 30%;" type='text' class='textbox' name="startdate" id="startdate" value="{VSTART}" size='11' maxlength='10'>
+					<span class="float fas fa-calendar-alt append mr-10" onclick="return showCalendar('startdate', 'dd-mm-y');"></span>
+					<span class="float" style="margin: 5px;">S/D</span>
+					<input class="float" style="width: 30%;" type='text' class='textbox' name="enddate" id="enddate" value="{VEND}" size='11' maxlength='10'>
+					<span class="float fas fa-calendar-alt append" onclick="return showCalendar('enddate', 'dd-mm-y');"></span>
+				</div>
+			</fieldset>
+			<fieldset class="sxt">
+				<div>
+					<label>{RM}</label>
+					<input type="text" name="carirm" value="{VCARIRM}" placeholder="Contoh : 00-00-01-23" />
+				</div>
+			</fieldset>
+			<fieldset class="sxt">
+				<div>
+					<label>{REG}</label>
+					<input type="text" name="carireg" value="{VCARIREG}" placeholder="Contoh : 1801010001" />
+				</div>
+			</fieldset>
+			<fieldset class="sxt">
+				<div>
+					<label>{TIPE_REG}</label>
+					{VTIPE_REG}
+				</div>
+			</fieldset>
+			<fieldset class="fth">
+				<div>
+					<label>{LUNAS}</label>
+					{VLUNAS}
+				</div>
+			</fieldset>
+
+			<div class="clear-fix clear"></div>
+
+			<fieldset class="fth">
+				<div>
+					<label>{NAMA}</label>
+					<input type="text" name="carinama" value="{VCARINAMA}" placeholder="Contoh : Adam Hussein" />
+				</div>
+			</fieldset>
+			<fieldset class="fth">
+				<div>
+					<label>Poliklinik</label>
+					{VDEPT}
+				</div>
+			</fieldset>
+			<fieldset class="fth">
+				<div>
+					<label>Penjamin</label>
+					{CB_PENJAMIN}
+				</div>
+			</fieldset>
+			<fieldset class="fth">
+        <div>
+          <label>Ruangan</label>
+          {VROOM}
+        </div>
+      </fieldset>
+		</div>
+		<footer>
+		<input class="btn btn-primary" name="xls" type="submit" value="{CARI}" onclick="frmcari.excel.value='';frmcari.action='?mod=kasir_controller&cmd=kunjungan_pasien&{SID}';" style="float: right;" />
+	    <input class="btn btn-default" name="submit" type="submit" value="Simpan Ke Excel" onclick="frmcari.excel.value='yes';frmcari.action='?mod=kasir_controller_popup&cmd=kunjungan_pasien&{SID}';" />
+		</footer>
+	</form>
+
+	<table width="100%" class="typ1 strp">
+		<thead>
+		<tr>
+			<th>{NO}</th>
+			<th>{REGDATE} / {USERREG}</th>
+			<!-- <th>{REG}</th> -->
+			<th>{NAMA}</th>
+			<th>{DEPT} / Team Medis</th>
+			<th>Penjamin</th>
+			<th>TR<!-- {TREATMENT} --></th>
+			<th>RX<!-- {RESEP} --></th>
+			<th>{TIMEBILL}</th>
+			<!-- <th>{USERBILL}</th> -->
+			<th>{TIMEPAY}</th>
+			<!-- <th>{USERPAY}</th> -->
+			<!-- <th>{TIMEDISCH}</th> -->
+			<th><!-- {FUNGSI} --></th>
+	    </tr>
+	    </thead>
+		<tbody>
+	  <!-- BEGIN DYNAMIC BLOCK: row -->
+		<tr>
+			<td align="center">{VNO}</td>
+			<td>
+				<b>{VREGDATE}</b><br>
+				<span class="text-muted">REG # <strong class="text-danger">{VREG}</strong></span>
+				<span class="text-muted">Oleh &bull; <strong class="text-primary">{VUSERREG}</strong></span>
+			</td>
+			<!-- <td>{VREG}</td> -->
+			<td>
+				<b>{VNAMA}</b>
+				<span class="text-muted">RM # <strong class="text-danger">{VRM}</strong></span>
+				{VPRIORITY}
+			</td>
+			<td><b>{VDEPT}</b><span class="txt-color-green"><strong>{VDOKTER}</strong></span></td>
+			<td>{VPENJAMIN}</td>
+			<td align="center"><b>{VTREATMENT}</b></td>
+			<td align="center"><b>{VRESEP}</b></td>
+			<td>
+				<span>{VTIMEBILL}</span>
+				<span>Oleh : <strong>{VUSERBILL}</strong></span>
+			</td>
+			<td>
+				<span>{VTIMEPAY}</span>
+				<span>Oleh : <strong>{VUSERPAY}</strong></span>
+			</td>
+			<!--
+			<td>
+				<span>{VTIMEDISCH}</span>
+				<span>Oleh : <strong>{VUSERDISCH}</strong></span>
+			</td>
+			-->
+			<td align="center">{VFUNGSI}</td>
+	    </tr>
+	  <!-- END DYNAMIC BLOCK: row -->
+	  </tbody>
+		<tfoot>
+			<tr>
+				<td colspan="11">
+					&nbsp;
+				</td>
+			</tr>
+		</tfoot>
+	</table>
+
+</div>
+ <!-- END pasien_belum_bayar.html -->

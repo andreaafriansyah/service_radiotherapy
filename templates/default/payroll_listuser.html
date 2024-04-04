@@ -1,0 +1,89 @@
+<!-- start listuser.html -->
+<script language="JavaScript">
+function editUser(username){
+	NewWindow("?mod=payroll_setupuser_popup&cmd=edituser&username=" + username, '', 300, 150, 'yes');
+}
+function changePassword(username){
+	NewWindow("?mod=payroll_setupuser_popup&cmd=changepassword&username=" + username, '', 400, 200, 'yes');
+}
+function addUser(){
+	NewWindow("?mod=payroll_setupuser_popup&cmd=adduser", '', 350, 190, 'yes');
+}
+</script>
+<table width="99%">
+  <tr>
+    <td></td>
+    <td>You are here : Setup &raquo; User 
+    </td>
+  </tr>
+  <tr> 
+    <td></td>
+    <td>{TITLE}</td>
+  </tr>
+  <tr> 
+    <td width="2%"></td>
+    <td width="100%"> <table width="67%">
+        <tr> 
+          <td width="33%">{USERNAME}</td>
+          <td width="29%">{STATUS}</td>
+          <td width="38%">{COMMAND}</td>
+        </tr>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <form action="" method="post">
+          <tr> 
+            <td>{VUSERNAME}</td>
+            <td>{VADMIN}</td>
+            <td> 
+                <input type="button" name="Button3" value="Edit User" onClick="editUser('{VUSERNAME}');">
+                <input type="button" name="Button3" value="Change Password" onClick="changePassword('{VUSERNAME}');">
+              </td>
+          </tr>
+        </form>
+        <!-- END DYNAMIC BLOCK: row -->
+      </table>
+			<table width="67%">
+				<tr>
+					<td></td>
+				</tr>
+				<tr> 
+					<td>{PREVNEXT}</td>
+				</tr>
+			</table>
+			
+				
+				<input type="button" name="Button22" value="Add User" onClick="addUser();">
+			</td>
+  </tr>
+</table>
+
+<!-- <table width="50%">
+  <tr>
+    <td>{TITLE}</td>
+  </tr>
+</table> -->
+
+<!-- <table width="50%">
+    
+    
+    <tr> 
+        <td width="20%">{USERNAME}</td>
+        <td width="15%">{STATUS}</td>
+        <td width="35%">{COMMAND}</td>
+    </tr>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+<!--    <form action="" method="post">
+        <tr> 
+            <td>{VUSERNAME}</td>
+            <td>{VADMIN}</td>
+            <td> 
+                    <input type="button" name="Button" value="Edit User" onClick="editUser('{VUSERNAME}');">
+                    <input type="button" name="Button" value="Change Password" onClick="changePassword('{VUSERNAME}');">
+                </td>
+        </tr>
+    </form>
+    <!-- END DYNAMIC BLOCK: row --> <!--
+</table> -->
+<!-- end listuser.html -->
+<!--
+<~--  <input type="button" name="Button2" value="Add User" onClick="addUser();">
+ -->

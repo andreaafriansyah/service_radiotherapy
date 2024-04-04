@@ -1,0 +1,69 @@
+<!-- START lap_mulai_selesai_dokter.html -->
+
+<script language="javascript">
+function printPage() 
+{ 
+var tgl1		= document.getElementById('tgl1').value;
+var tgl2		= document.getElementById('tgl2').value;
+	$link  = 'print.php?mod=report_noheader&cmd=lap_mulai_selesai_dokter_rj&print=1&dok={dok}&tgl1='+ tgl1 + '&tgl2='+ tgl2;
+	popFullScreen($link);
+
+} 
+
+function excel(){
+	
+var tgl1		= document.getElementById('tgl1').value;
+var tgl2		= document.getElementById('tgl2').value;
+	$link  = 'print.php?mod=report_noheader&cmd=lap_mulai_selesai_dokter_rj&print=1&excel=1&dok={dok}&tgl1='+ tgl1 + '&tgl2='+ tgl2;
+window.location.assign($link)
+//window.close();
+	}
+
+</script>
+
+
+<h1>LAPORAN JAM MULAI & SELESAI DOKTER
+    <span>{DOK}</span>
+</h1>
+
+
+<form action="?mod=report_noheader&cmd=lap_mulai_selesai_dokter_rj" method="post" name="frm" enctype="multipart/form-data" class="centered" style="width:40%;">
+  <table width="100%"  align="center"    >
+    <tr> 
+      <td width="20%" class="label">Perioda</td>
+      <td> 
+    <input type="text" name="tgl1" id="tgl1" size="20" maxlength="10" readonly="readonly" value="{tgl1}" /> 
+    <img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl1', 'dd-mm-y')" />
+    &nbsp;&nbsp; - &nbsp;&nbsp;  
+    <input type="text" name="tgl2" id="tgl2" size="20" maxlength="10" readonly="readonly" value="{tgl2}" /> 
+    <img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl2', 'dd-mm-y')" />
+    &nbsp;&nbsp;&nbsp; 
+      </td>
+    </tr>
+    <tr> 
+      <td width="20%" class="label">Dokter</td>
+      <td> 
+    {CBDOKTER}
+      </td>
+    </tr>
+    <tr>      
+      <td colspan="2">
+   <input type="submit" name="submit" value="Tampil" />
+   <input type="button" name="button" value="Print" onclick="printPage();" />
+   <input type="button" name="button" value="Excel" onclick="excel();" />
+    <input type="button" value="Close" onclick="window.close();"></input>
+   </td>
+	  </tr>
+  </table>
+  </form>
+
+    
+<div class="listing">
+<table width="100%">
+  {HEADER}
+  {ISI}
+<tfoot>
+</tfoot>
+</table>
+</div>
+<!-- END lap_mulai_selesai_dokter.html -->

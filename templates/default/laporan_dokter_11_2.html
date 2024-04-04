@@ -1,0 +1,439 @@
+<!-- start laporan_dokter_11.html -->
+<script language="JavaScript">
+ function isi_object(isi,vid)
+ 	{		
+		if(isi=='soap')
+		{
+			$.post('?mod=doctor_soap_template&cmd=get_template_soap&{SID}', {id:vid}, 
+				function(data) {
+					$('#diagnosa_s').val(data.s);
+					$('#diagnosa_o').val(data.o);
+					$('#diagnosa_a').val(data.a);
+					$('#diagnosa_p').val(data.p);
+					
+					return false;
+				}, 'json'
+			);
+		}
+		/*
+		var a = new String(isi);
+		if(document.getElementById('textarea').value=='')
+			document.getElementById('textarea').value = a;
+		else
+			document.getElementById('textarea').value = document.getElementById('textarea').value+'\n'+a;
+		*/
+	}
+ function isi_formula(isi,id)
+ {
+	//frm = MWJ_findObj('frm_soap');
+	//obj = frm.textarea_2;
+	var a = new String(isi);
+	document.getElementById('textarea_2').value = document.getElementById('textarea_2').value +'\n'+a;
+	
+}
+function disable_formSOAP(frm)
+{
+    frm.tanggal.disabled = true;
+    frm.waktu.disabled = true;
+    frm.diagnosa_s.disabled = true;
+    frm.diagnosa_o.disabled = true;
+    frm.diagnosa_a.disabled = true;
+    frm.diagnosa_p.disabled = true;
+    alert('{Anda Tidak Bisa Input Data Untuk Registrasi Pasien yang Lalu} !');
+}
+
+function checkBlankSoap(s)
+{
+	if (s && (s.value == ''))
+	{
+		s.style.backgroundColor = "wheat";
+		return false;
+	}
+	if (s)
+		s.style.backgroundColor = "";
+	return true;
+}
+
+function check_formAddSOAP_old(frm)
+{
+	var checkOne = 0;
+  if (checkBlankSoap(frm.diagnosa_s)) checkOne++;
+  if (checkBlankSoap(frm.diagnosa_o)) checkOne++;
+  if (checkBlankSoap(frm.diagnosa_a)) checkOne++;
+  if (checkBlankSoap(frm.diagnosa_p)) checkOne++;
+  if(checkOne==0)
+  {
+  	alert('{Mohon Isi Salah Satu S/O/A/P}');
+	frm.diagnosa_s.focus();
+  	return false;
+  }
+  if(frm.diagnosa_s.value=='') frm.diagnosa_s.value='-';
+  if(frm.diagnosa_o.value=='') frm.diagnosa_o.value='-';
+  if(frm.diagnosa_a.value=='') frm.diagnosa_a.value='-';
+  if(frm.diagnosa_p.value=='') frm.diagnosa_p.value='-';
+  parent.topFrame.finish();
+  frm.data.value = document.drew.getData();
+  //alert('cek');
+  return true;
+}
+
+function check_formAddSOAP(frm_soap)
+{
+  var checkOne = 0;
+  if (checkBlankSoap(frm_soap.diagnosa_s)) checkOne++;
+  if (checkBlankSoap(frm_soap.diagnosa_o)) checkOne++;
+  if (checkBlankSoap(frm_soap.diagnosa_a)) checkOne++;
+  if (checkBlankSoap(frm_soap.diagnosa_p)) checkOne++;
+  if(checkOne==0)
+  {
+  	alert('{Mohon Isi Salah Satu S/O/A/P}');
+	frm_soap.diagnosa_s.focus();
+  	return false;
+  }
+  if(frm_soap.diagnosa_s.value=='') frm_soap.diagnosa_s.value='-';
+  if(frm_soap.diagnosa_o.value=='') frm_soap.diagnosa_o.value='-';
+  if(frm_soap.diagnosa_a.value=='') frm_soap.diagnosa_a.value='-';
+  if(frm_soap.diagnosa_p.value=='') frm_soap.diagnosa_p.value='-';
+  //parent.topFrame.finish();
+  //frm.data.value = document.drew.getData();
+  var imej = frm_soap.drew.getData();
+  $('#imagenya').val(imej);
+  //alert('value='+imej);return false;
+  return true;
+}
+
+function cek(a)
+{			
+	var c = MWJ_findObj('obt_alergi');		
+	obt = document.getElementById('obt');
+	if(a=="t")
+	{	
+
+		obt.style.display="";
+		c.focus();
+	}
+	else
+	{	
+		c.disabled="true";
+		obt.style.display="none";
+	}
+}
+function fungsi_bmi()
+{
+	
+	A=document.frm_soap.height_2.value;
+	B=document.frm_soap.weight.value;
+
+	if(A!='' && B!='')
+	{
+		A=A/100;
+		C = B/(A*A);
+		document.frm_soap.bmi.value=C;
+	}
+	
+	
+}
+
+var applet_visible = false;
+function swap_applet()
+{
+  if (!applet_visible) {
+    applet_visible = true;
+    document.getElementById('applet_div',0).style.display='';
+  } else {
+    applet_visible = false;
+    document.getElementById('applet_div',0).style.display='none';
+  }
+}
+
+function put_o_mata(isi)
+{
+	frm = MWJ_findObj('frm_soap');
+	obj = frm.diagnosa_o;
+	obj.value = isi;
+}
+
+function list_cbsatuan(kode)
+{
+  var i,j,k,f;
+  var o;
+  var frm_input = document.forms['frm_soap'];
+  
+  frm_input.textarea_2.value=list_cbsatuan.arguments[0];
+
+  //frm_input.kode_satuan.length = 0;
+  j = 0;
+  if (list_cbsatuan.arguments.length > 0)
+  {
+    k = 1;
+    for (i=1; k<list_cbsatuan.arguments.length-2; i++)
+    {
+      frm_input.kode_satuan.length = i;
+      o = new Option(list_cbsatuan.arguments[k+1],list_cbsatuan.arguments[k]);
+      frm_input.kode_satuan.options[i-1]= o;
+      j++;
+      k = k + 2;
+    }
+    frm_input.jmlitem.value=list_cbsatuan.arguments[(list_cbsatuan.arguments.length-1)];
+  }
+  frm_input.btn.disabled=false;
+}
+
+
+function showNama(nama)
+{	
+	obj = document.getElementById('textarea_2');
+	var a = new String(nama);
+	obj.value += "\n" + a;
+}
+function sumbit()
+{
+	alert('okay');
+	//frm = MWJ_findObj('frm_soap');
+	//alert(document.forms['frm_soap'].action);
+	//document.frm_soap.submit();
+	//document.forms['frm_soap'].submit();
+}
+
+var hidden = false;
+function toogle_result(target)
+{
+	objDetail = document.getElementById('detail');
+	
+	switch(target)
+	{
+		case 'soap':
+			detail.location.replace('print.php?mod=all_soap&regpid={REGPID}&pid={PID}&{SID}');
+			break;
+		case 'lab':
+			detail.location.replace('?mod=lab_laporan&pid={PID}&{SID}');
+			break;
+		case 'rad':
+			detail.location.replace('?mod=rad_laporan&pid={PID}&{SID}');
+			break;
+		default :
+			detail.location.replace('?mod=lab_laporan&pid={PID}&{SID}');
+	}
+	
+	objDetail.height = 400;
+	hidden = false;
+}
+function hide_result()
+{
+	objDetail = document.getElementById('detail');
+	if(hidden)
+	{
+		objDetail.height = 400;
+		hidden = false;
+		
+	}
+	else
+	{
+		objDetail.height = 2;
+		hidden = true;
+	}
+}
+
+function save_soap_session()
+{
+  var diagnosa_s = $("#diagnosa_s").val();
+  var diagnosa_o = $("#diagnosa_o").val();
+  var diagnosa_a = $("#diagnosa_a").val();
+  var diagnosa_p = $("#diagnosa_p").val();
+  var textarea_2 = $("#textarea_2").val();
+  var url = "?mod=patient_noheader&cmd=save_session_soap";
+  var data = {regpid:{REGPID}, diagnosa_s:diagnosa_s, diagnosa_o:diagnosa_o, diagnosa_a:diagnosa_a, diagnosa_p:diagnosa_p, textarea_2:textarea_2};
+  
+	$.post(url, data, function(res){
+		//console(res);
+	});
+}
+
+
+</script>
+<script type="text/javascript" src="assets/scripts/jquery.js"></script>
+<script type="text/javascript" src="assets/scripts/elastic.js"></script>
+<script type="text/javascript"> 
+	$(document).ready(function() { 
+		/*
+		$('textarea').elastic();
+		var height_2 = $('#height_2').val();
+		var weight = $('#weight').val();
+		var bp = $('#bp').val();
+		var pr = $('#pr').val();
+		var temperature = $('#temperature').val();
+		if((height_2=='')&&(weight=='')&&(bp=='')&&(pr=='')&&(temperature=='')){
+			 $('#submit').hide();
+			 $('#diagnosa_s').attr("disabled","true");
+			 $('#diagnosa_o').attr("disabled","true");
+			 $('#diagnosa_a').attr("disabled","true");  
+			 $('#diagnosa_p').attr("disabled","true");
+			 $('#textarea_2').attr("disabled","true");
+			 
+			 alert('Harap Isi Terlebih Dahulu General Info Pasien');
+			 window.location.replace('?mod=general_info&page=info&pid={PID}&regpid={REGPID}')       
+		}else{
+			 $('#submit').show();
+
+		}
+		*/
+	}); 
+</script> 
+
+<div class="listing">
+<table width="100%"    >
+					<thead>
+          <tr> 
+            <th width="14%" align="center" >{Tanggal}</th>
+            <th colspan="3" align="center" >{CATATAN}</th>
+            </tr>
+					</thead>
+          
+          <!-- BEGIN DYNAMIC BLOCK: row -->
+          <tr {VBGCOLOR}>
+            <td align="center" class="bdr">{DATE} {TIME}<br />
+              <font color="#FF0000">{VDEPT}</font><br />
+              <strong>{VDOC}</strong><br />
+              <br />
+            <em>{VENTRY}</em></td>
+            <td width="67%" align="left" class="bdr">{CHECKED} {NOTE}{IMG}</td>
+            <td width="19%" align="left" valign="top" class="bdr"> {RESEP}</td>
+	    <td width="5%" align="left" valign="top" class="bdr">{HAPUS} {PRINT}</td>
+          </tr>
+          <!-- END DYNAMIC BLOCK: row -->
+					<tfoot>
+					<tr>
+						<td colspan="4" align="right"><a href="print.php?mod=soap_bar_outpatient2&pid={PID}&regpid={REGPID}&{LINK_ALL}">{VLINK}</a></td>
+					</tr>
+					</tfoot>
+</table>   
+</div>     
+<form name="frm_soap" id="frm_soap" action="?mod=patient_diagnosa_add&is_done={IS_DONE}&vis_break={VIS_BREAK}&is_break={IS_BREAK}&bbreak={BBREAK}&dsid={DSID}&doctor_id={DOCTOR_ID}&regpid={REGPID}&pid={PID}" method="post" onSubmit="return check_formAddSOAP(this);">     
+<input name="genid" type="hidden" value="{VGENID}">
+<input name="save_soap" type="hidden" id="save_soap" value="" />
+			<table width="100%">
+          <tr>
+            <td colspan="5" align="center" style="padding: 2px;">
+						<table width="100%" style="margin: 0;">
+  <tr>
+    <td width="10%" class="label">{Tanggal} : </td>
+    <td width="16%"><input name="tanggal" value="{DATENOW}" type="text"  size="10" readonly />&nbsp;&nbsp;
+      <input name="jam" value="{HOUR}" type="text"  size="5" readonly /></td>
+    <td width="10%" class="label"> BMI : </td>
+    <td width="14%"><input name="bmi" type="text" size="5"  value="{bmi}" readonly /> Kg/m<sup style="vertical-align: top;content: +; font-size:7">2</sup></td>
+    <td width="10%" class="label">RR :</td>
+    <td width="14%"><input type="text" name="rr" size="5"  value="{rr}" readonly /></td>
+    <td width="10%" class="label">Alergi : </td>
+    <td width="16%">{valergi} <input type="hidden" name="alergi" value="{vvalergi}">
+    <!--<input type="radio" name="alergi" value="t" id="alergi1" onclick="cek(this.value);" {chk1} readonly />
+yes
+				  &nbsp;
+          <input type="radio" name="alergi" value="f" id="alergi2" onclick="cek(this.value);" {chk2} readonly />
+no --></td>
+  </tr>
+  <tr>
+    <td class="label"> Height </td>
+    <td><input type="text" name="height_2" id="height_2" size="5"  value="{height_2}" readonly />
+      Cm </td>
+    <td class="label">B/P </td>
+    <td><input name="bp" id="bp" type="text" size="5"  value="{bp}" readonly /></td>
+    <td class="label"> Temperature</td>
+    <td><input type="text" name="temperature" id="temperature" size="5"  value="{temperature}" readonly /></td>
+    <td class="label">{ket_alergi}</td>
+    <td>{vket_alergi}</td>
+  </tr>
+  <tr>
+    <td class="label">Weight </td>
+    <td><input name="weight" id="weight" type="text" size="5"  value="{weight}" onkeyup="fungsi_bmi();" readonly />
+Kg</td>
+    <td class="label">PR/Min</td>
+    <td><input type="text" name="pr" id="pr" size="5"  value="{pr}" readonly /></td>
+    <td class="label">Head Circumference</td>
+    <td><input type="text" name="head_circumference"  value="{head_circumference}" readonly /></td>
+    <td class="label">{keluhan_pasien}</td>
+    <td>{vkeluhan_pasien}<div style="display:{vnone_haid}">
+				  	&nbsp;&nbsp;&nbsp;&nbsp;
+					{Haid Pertama}<input type="text" name="first_date_haid" size="20"  value="{vfirst_date_haid}" readonly="" />
+					</div>
+					<div style="display:none;">&nbsp;&nbsp;
+					{Haid Terakhir} :<input type="text" name="last_date_haid" size="20"  value="{vlast_date_haid}" readonly="" />
+					</div>				
+          <div style="display:none;" id="obt" >
+					&nbsp;&nbsp;&nbsp;&nbsp;Obat Alergi :<input type="text" name="obt_alergi" size="20"  value="{obt_alergi}" readonly="" /></div>				  
+                  <br></td>
+  </tr>
+</table>						</td>
+          </tr>
+					
+          <tr> 
+            <td colspan="5" align="right">
+            
+            <table width="100%">
+            	<tr>
+           		  <td width="50%">
+                    	<div>S : </div>
+                        <textarea name="diagnosa_s" cols="58" wrap="physical" id="diagnosa_s" class="soap" onblur="save_soap_session();">{diagnosa_s}</textarea>
+                   	<div>O : </div>
+                        <textarea name="diagnosa_o" wrap="physical" cols="58" id="diagnosa_o" class="soap" onblur="save_soap_session();">{diagnosa_o}</textarea>
+                    	<div>A : </div>
+                        <textarea name="diagnosa_a"   wrap="physical" cols="58" id="diagnosa_a" class="soap" onblur="save_soap_session();">{diagnosa_a}</textarea>
+                    	<div>P : </div>
+                        <textarea name="diagnosa_p" wrap="physical" cols="58" id="diagnosa_p" class="soap" onblur="save_soap_session();">{diagnosa_p}</textarea></td>
+                    <td width="50%">
+                        <div style="padding: 10px 5px;">Isi Resep <br />
+                        <textarea name="textarea_2" readonly="readonly" id="textarea_2" cols="76" rows="5"  wrap="physical" class="soap" style="{VDISPLAY1}" onblur="save_soap_session();">{textarea_2}</textarea>
+                        <span style="display: block; margin: 10px 0;">
+                        <!--<div style="padding: 10px 5px;">{Kunjungan Ke} : {NILAI}--> <br />
+<input type="button" value="Resep Elektronik" onclick="popFullScreen('index.php?mod=patient_outpatient_resep_noheader&cmd=resep_daily&regpid={REGPID}&pid={PID}&type_data=2&from=soap&{SID}')" />&nbsp;&nbsp;
+<!--<input type="button" name="Button2" value="{Formalium}"  onclick="NewWindow('?mod=formula_select_item&regpid={NOREG2}&{SID}','select_formula_item',700,500,'yes');" style="{VDISPLAY1}" />-->
+&nbsp;&nbsp;
+<!--<input type="button" name="Button2" value="Prescription Template"  onClick="NewWindow('?mod=formula_select&roid=3&doc_id={DOC_ID}&{SID}','select_formula',800,400,'yes');" style="{VDISPLAY1}" />-->&nbsp;&nbsp;
+<input type="button" name="Button2" value="Soap Template"  onClick="NewWindow('?mod=soap_object_select&roid=3&doc_id={DOC_ID}&{SID}','select_formula',800,400,'yes');" />
+						</span>                        </div>                    </td>    
+                </tr>
+            </table>
+            
+            
+            <table width="100%" style="{VDISPLAY2}">
+                <tr>
+                  <td> {VMSG}</td>
+                </tr>
+            </table>
+            
+            </td>
+          </tr>
+          <tr> 
+            <td colspan="4"><div name="applet_div" id="applet_div" style="display: none; margin: 0px;"> 
+                <applet codebase="classes/modules/draw_applet/" code="DrawTest.class" width="600" height="550" name="drew" id="drew" >
+                  <param name="img" value="index.php?mod=poly_image_show&cmd=real_show_image&dimgid={DIMGID}&{SID}&tipe=png.png" />
+                  alt="Your browser understands the &lt;APPLET&gt; tag but isn't 
+                  running the applet, for some reason." Your browser is completely 
+                  ignoring the &lt;APPLET&gt; tag! 
+                </applet>
+                <br />
+                <br />
+                {SIMG} </div>
+              <input type="hidden" name="data" /> <input type="hidden" name="w" value="610" /> <input type="hidden" id="imagenya" name="imagenya" value="" />
+              <input type="hidden" name="h" value="550" /> <input type="checkbox" name="v_applet" onClick="swap_applet();" />
+              {Tampilkan_Edit_Gambar}</td>
+          </tr>
+          
+  </table>
+ <input type="hidden" name="doctor_id" value="{DOC_ID}"> 
+              <input type="submit" name="submit" id="submit" onclick="document.getElementById('save_soap').value='yes';" value="{SAVE}" />  
+ <input type="button" name="button"  value=" {NEXT} " onClick="top.frames['content'].location.href='?mod=next_patient_queue&regpid={regpid}&doctor_id={doc_id}&dsid={VDSID}&{SID}';" style="display:{SHOWNEXT}" />
+ <input type="button" name="button"  value=" {TUTUP} " onClick="window.close();" style="display:{POPUP}" />              
+              <!--input type="button" name="Button" value="{Break}" onClick="window.location.replace('?mod=break_patient_queue&tutup=1&bbreak={bbreak}&is_break={is_break}&dsid={dsid}&doctor_id={doc_id}&{SID}');" style="display:{none_break}"  /--> 
+              <!-- BEGIN DYNAMIC BLOCK: row8 -->
+              <!--{NEXT}
+			  {BREAK}-->
+              <!-- END DYNAMIC BLOCK: row8 -->
+              <!--input type="button" name="Button3" value="Close by rio ..." onClick="top.window.close();"  /-->
+              <input type="hidden" size="3" name="is_done" value="{is_done}"> 
+              <input type="hidden" size="3" name="is_break" value="{is_break}"> 
+              <input type="hidden" size="3" name="vis_break" value="{vis_break}"> 
+              <input type="hidden" size="3" name="bbreak" value="{bbreak}"> <input type="hidden" size="3" name="dsid" value="{dsid}"> 
+              <input type="hidden" size="3" name="doctor_id" value="{doctor_id}">
+							</td>
+</form>
+<!-- end laporan_dokter_11.html -->

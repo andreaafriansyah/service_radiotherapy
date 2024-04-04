@@ -1,0 +1,74 @@
+<!-- start crm.today_doctor_schedule.html -->
+<script type="text/javascript">
+    function PopupCenter(url, title, w, h) {
+        var dualScreenLeft = window.screenLeft != undefined ? window.screenLeft : screen.left;
+        var dualScreenTop = window.screenTop != undefined ? window.screenTop : screen.top;
+
+        var width = window.innerWidth ? window.innerWidth : document.documentElement.clientWidth ? document.documentElement.clientWidth : screen.width;
+        var height = window.innerHeight ? window.innerHeight : document.documentElement.clientHeight ? document.documentElement.clientHeight : screen.height;
+
+        var left = ((width / 2) - (w / 2)) + dualScreenLeft;
+        var top = ((height / 2) - (h / 2)) + dualScreenTop;
+        var newWindow = window.open(url, title, 'scrollbars=yes, width=' + w + ', height=' + h + ', top=' + top + ', left=' + left);
+
+        if (window.focus) {
+            newWindow.focus();
+        }
+    }
+
+    function abaikan_tgl(){
+        var did = $("#did").val();
+        var dok = $("#dok").val();
+        var rnd = $("#rnd").val();
+        var adddate = $("#adddate").val();
+        if(document.getElementById('abaikan').checked == true){
+            window.location.replace('?mod=crm_home&cmd=_today_doctor_schedule&rnd='+rnd+''+adddate+'&dok='+dok+'&did='+did+'&chk=1');
+        }
+        else{
+            window.location.replace('?mod=crm_home&cmd=_today_doctor_schedule&rnd='+rnd+''+adddate+'&dok='+dok+'&did='+did+'');
+        }
+    }
+</script>
+<input type="hidden" name="dok" id="dok" value="{VAL_DOK}"></input>
+<input type="hidden" name="did" id="did" value="{VAL_DID}"></input>
+<input type="hidden" name="chk" id="chk" value="{VAL_CHK}"></input>
+<input type="hidden" name="rnd" id="rnd" value="{RND}"></input>
+<input type="hidden" name="adddate" id="adddate" value="{ADDDATE}"></input>
+<header>{DOCTOR_SCHEDULE} : {DATE} &nbsp;<!--div style="float: right; font: Arial, Helvetica, sans-serif; font-size: 0.7em;">{VDEPT}</div-->
+        <span>{CHECKTGL}</span>
+    </header>
+<div class="general-container">
+    <table width="100%" class="typ1 strp">
+        <thead>
+            <tr>
+                <th colspan="2">{VDEPT}</th>
+                <th colspan="3">{VDOK}</th>
+            </tr>
+        </thead>
+        <thead>
+            <tr>
+                <th>{DOCTOR}</th>
+                <th>{TIME}</th>
+                <th>{ROOM}</th>
+                <th>{POLYCLINIC}</th>             
+                <th>{{Keterangan}}</th>   
+            </tr>
+        </thead>  
+        <tbody>         
+        <!-- BEGIN DYNAMIC BLOCK: row3 -->
+            <tr>
+                <td><a onclick="PopupCenter('?mod=crm_noheader&cmd=detail_jadwal_dokter&pid={PID}','pop',400,300)" style="cursor:pointer;">{DOCTOR}</a></td>
+                <td align="center">{TIME}</td>
+                <td align="center">{ROOM}</td>
+                <td>{POLICLINIC}</td>                 
+               <td>{VKETERANGAN}</td>   
+            </tr>
+        <!-- END DYNAMIC BLOCK: row3 -->    
+        </tbody>  
+        <tfoot>
+            <tr><td colspan="5"></td></tr>
+        </tfoot>        
+    </table>
+</div>
+<!-- crm.today_doctor_schedule.html -->
+

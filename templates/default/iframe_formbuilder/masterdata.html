@@ -1,0 +1,447 @@
+
+<!-- start penjamin_list.html -->
+<script src="assets/scripts/jquery-ui.js"></script>
+<style type="text/css">
+  .handle {
+    color:  #dadada;
+  }
+  .select2-container{
+    width: 100% !important;
+  }
+  form fieldset div span{
+    padding: 0px 0 ;
+    margin:0px 0 ;
+  }
+
+  .select2-container--default .select2-selection--single{
+    padding-left: 5px !important;
+  }
+  .select2-results{
+    font-size: 80%;
+  }
+  
+
+body {font-family: Arial, Helvetica, sans-serif;}
+
+.popup-tools {
+	text-align: right;
+    padding: 10px 0px;
+}
+
+.popup-form input[type=text], .popup-form select, .popup-form textarea {
+  width: 100%;
+  padding: 5px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  resize: vertical;
+}
+
+.popup-form label {
+  padding: 12px 12px 12px 0;
+  display: inline-block;
+}
+
+/* Clear floats after the columns */
+.row:after {
+  content: "";
+  display: table;
+  clear: both;
+}
+
+/* Responsive layout - when the screen is less than 600px wide, make the two columns stack on top of each other instead of next to each other */
+@media screen and (max-width: 600px) {
+  .col-25, .col-75, input[type=submit] {
+    width: 100%;
+    margin-top: 0;
+  }
+}
+
+/* The Modal (background) */
+.modal {
+  display: none; /* Hidden by default */
+  position: fixed; /* Stay in place */
+  z-index: 1; /* Sit on top */
+  padding-top: 100px; /* Location of the box */
+  left: 0;
+  top: 0;
+  width: 100%; /* Full width */
+  height: 100%; /* Full height */
+  overflow: auto; /* Enable scroll if needed */
+  background-color: rgb(0,0,0); /* Fallback color */
+  background-color: rgba(0,0,0,0.4); /* Black w/ opacity */
+}
+
+/* Modal Content */
+.modal-content {
+  position: relative;
+  background-color: #fefefe;
+  margin: auto;
+  padding: 0;
+  border: 1px solid #888;
+  width: 80%;
+  box-shadow: 0 4px 8px 0 rgba(0,0,0,0.2),0 6px 20px 0 rgba(0,0,0,0.19);
+  -webkit-animation-name: animatetop;
+  -webkit-animation-duration: 0.4s;
+  animation-name: animatetop;
+  animation-duration: 0.4s
+}
+
+/* Add Animation */
+@-webkit-keyframes animatetop {
+  from {top:-300px; opacity:0} 
+  to {top:0; opacity:1}
+}
+
+@keyframes animatetop {
+  from {top:-300px; opacity:0}
+  to {top:0; opacity:1}
+}
+
+/* The Close Button */
+.close {
+  color: white;
+  float: right;
+  font-size: 15px;
+  font-weight: bold;
+}
+
+.close:hover,
+.close:focus {
+  color: #000;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.modal-header {
+  padding: 10px;
+  background-color: #21629d;
+  color: white;
+}
+
+.modal-body {padding: 2px 16px;}
+
+.modal-footer {
+  padding: 16px;
+  background-color: #5cb85c;
+  color: white;
+}
+</style>
+<link rel="stylesheet" href="templates/v5/js/plugin/select2/css/select2.min.css">
+<script src="templates/v5/js/plugin/select2/js/select2.min.js"></script>
+<script src="assets/sweetalert.min.js"></script>
+
+<script>
+  function getFormData($form){
+    var unindexed_array = $form.serializeArray();
+    var indexed_array = {};
+
+    $.map(unindexed_array, function(n, i){
+        indexed_array[n['name']] = n['value'];
+    });
+
+    return indexed_array;
+}
+
+  var list = document.getElementById('list');
+
+	$(document).ready(function() {
+
+    $('.handle').click(function() {
+      alert('Silahkan Drag-n-Drop Pada Icon Ini Untuk Mengubah Urutan');
+    });
+
+    $('.list').sortable({
+      cursor: 'move',
+      axis:   'y',
+      handle: '.handle',
+      stop: function(e, ui) {
+            var mpdid = ui.item.attr('data-mpdid');
+            var position = parseInt($('tr[data-mpdid="'+mpdid+'"]').index())+1;
+            var data = [];
+            $('.list tr').each(function() {
+                var el = $(this);
+                data.push([
+                  el.attr('data-mpdid')+'|'+(parseInt(el.index())+1)
+                ]);
+            });
+            $.post('index.php?mod=masterdata_noheader&cmd=apiMappingDocumentPosition', { data: data.join(",") }, function(res) {
+                console.log("OK");
+            });
+  
+  }
+
+  });
+
+		$(document).on('click', '.popup-cancel, .close', function() {
+			$('#jModal').fadeOut();
+		});
+
+		$("select[name='alid']").select2({
+		  	dropdownPosition: 'below'
+		});
+
+		$(document).on('click', '.popup-action', function() {
+			var _this = $(this);
+			if(_this.attr('data-action') == "insert") {
+				$.post('index.php?mod=masterdata_noheader&cmd=apiMappingDocument', $('.popup-form').serialize(), function(res) {
+					if(res.status == "error") {
+						Swal.fire(
+							  'Warning',
+							  res.msg,
+							  'error'
+							);
+					      return false;
+					} else if(res.status == "success") {
+							Swal.fire(
+							  'Berhasil',
+							  res.msg,
+							  'success'
+							);
+						  $('#jModal').fadeOut();
+						  setTimeout(function() { window.location.reload() }, 2000);
+						  return false;
+					} else {
+							Swal.fire(
+							  'Warning',
+							  'Gagal, Mohon Coba Beberapa Saat Lagi.',
+							  'error'
+							);
+					      return false;
+					}
+				});
+			
+
+      } else if(_this.attr('data-action') == "update") {
+        $.ajax({
+          url: 'index.php?mod=masterdata_noheader&cmd=apiMappingDocument',
+          data: JSON.stringify(getFormData($('.popup-form'))),
+          type: 'PUT',
+          dataType: 'json',
+          success: function(res) {
+            if(res.status == "error") {
+              Swal.fire(
+                  'Warning',
+                  res.msg,
+                  'error'
+                );
+                  return false;
+            } else if(res.status == "success") {
+                Swal.fire(
+                  'Berhasil',
+                  res.msg,
+                  'success'
+                );
+                $('#jModal').fadeOut();
+                setTimeout(function() { window.location.reload() }, 2000);
+                return false;
+            } else {
+                Swal.fire(
+                  'Warning',
+                  'Gagal, Mohon Coba Beberapa Saat Lagi.',
+                  'error'
+                );
+                  return false;
+            }
+          }
+        });
+
+
+      }
+
+		});
+
+    $(document).on('click', '.add-mapping', function() {
+      $('.popup-action').attr('data-action', 'insert')
+      $('#jModal').show();
+      $('.modal-title').html('Tambah Mapping Dokumen');
+      $('[name="mpdid"]').val('');
+    });
+
+
+    $(document).on('click', '.edit-mapping', function() {
+      var _this = $(this);
+      $.get('index.php?mod=masterdata_noheader&cmd=apiMappingDocument', {mpdid: _this.attr('data-mpdid')}, function(res) {
+          $('.popup-action').attr('data-action', 'update')
+          $('#jModal').show();
+          $('.modal-title').html('Ubah Mapping Dokumen');
+
+          $('.popup-form [name="did"] option[value="'+res.did+'"]').attr('selected', 'selected');
+          $('.popup-form [name="assign_for"] option[value="'+res.assign_for+'"]').attr('selected', 'selected');
+          $('.popup-form [name="alid"] option[value="'+res.alid+'"]').attr('selected', 'selected').trigger('change');
+          $('[name="mpdid"]').val(res.mpdid);
+      });
+    });
+
+    $(document).on('click', '.delete-mapping', function() {
+      var _this = $(this);
+      Swal.fire({
+        title: 'Apakah Anda Yakin?',
+        text: "Data Yang Dihapus Tidak Dapat Dikembalikan.",
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#3085d6',
+        cancelButtonColor: '#d33',
+        confirmButtonText: 'Konfirmasi'
+      }).then((result) => {
+        if (result.isConfirmed) {
+              $.ajax({
+              url: 'index.php?mod=masterdata_noheader&cmd=apiMappingDocument',
+              data: JSON.stringify({ mpdid: _this.attr('data-mpdid')}),
+              type: 'DELETE',
+              dataType: 'json',
+              success: function(res) {
+                if(res.status == "error") {
+                  Swal.fire(
+                      'Warning',
+                      res.msg,
+                      'error'
+                    );
+                      return false;
+                } else if(res.status == "success") {
+                    Swal.fire(
+                      'Berhasil',
+                      res.msg,
+                      'success'
+                    );
+                    $('#jModal').fadeOut();
+                    setTimeout(function() { window.location.reload() }, 2000);
+                    return false;
+                } else {
+                    Swal.fire(
+                      'Warning',
+                      'Gagal, Mohon Coba Beberapa Saat Lagi.',
+                      'error'
+                    );
+                      return false;
+                }
+              }
+            });
+        } //isConfirmed
+      })
+    });
+
+    $(document).on('change', '#keyform select', function() {
+      $('#keyform').submit();
+      $('.submit').val('Sedang Memuat..');
+    });
+	});
+</script>
+<div class="general-container">
+
+    <form name="keyform" id="keyform" class="forms">
+        <input type="hidden" name="mod" value="{MOD}">
+        <input type="hidden" name="cmd" value="{CMD}">
+        <header>{{Mapping Dokumen Pasien}}</header>
+        <div class="padding-10 form-bg">
+            <fieldset class="sxt">
+                <div>
+                    <label class="float-fix">Department</label>
+                    {CB_DEPARTMENT}
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label class="float-fix">Tipe Tenaga Medis</label>
+                    {CB_TENAGA_MEDIS}
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <div class="right">
+            <button class="btn btn-default add-mapping" type="button">Tambah</button>
+            <input class="btn btn-primary submit" type="submit" name="Submit"  value="CARI">
+            </div>
+        </footer>
+    </form> 
+
+
+
+    <table width="100%" class="typ1 strp">
+      <thead>
+            <tr>
+                <th>{{Urutan}}</th>
+                <th>{{Nama Dokumen}}</th>
+                <th>{{Ditambahkan Oleh}}</th>
+                <th>{{Diubah Oleh}}</th>
+                <th>{{Fungsi}}</th>
+            </tr>
+        </thead>
+        <tbody class="list">
+      	<!-- BEGIN DYNAMIC BLOCK: data -->
+            <tr data-mpdid="{MPDID}">
+               <td><i class="fa fa-arrows-alt handle"></i></td>
+               <td>{NAMA_DOKUMEN}</td>
+               <td>{ADDED_BY}</td>
+               <td>{MODIFY_BY}</td>
+               <td>
+               		<a href="javascript:void(0)" class="edit-mapping" data-mpdid="{MPDID}"><i class="fa fa-edit"></i></a>
+               		&nbsp;
+               		<a href="javascript:void(0)" class="delete-mapping" data-mpdid="{MPDID}" style="color: red"><i class="fa fa-trash"></i></a>
+               </td>
+          </tr>
+      	<!-- END DYNAMIC BLOCK: data -->
+        </tbody>
+        <!-- <tfoot>
+            <tr>
+                <td colspan="8" class="paging">&nbsp;{PREVNEXT}&nbsp;</td>
+            </tr>
+        </tfoot> -->
+    </table>
+
+    
+
+</div>
+
+
+
+<div id="jModal" class="modal">
+
+  <!-- Modal content -->
+  <div class="modal-content">
+    <div class="modal-header">
+      <span class="close">&times;</span>
+      <h2 class="modal-title">Tambah Mapping Dokumen</h2>
+    </div>
+    <div class="modal-body">
+    	<form class="popup-form">
+        <input type="hidden" name="mpdid">
+    		<div class="row">
+			    <div class="col-25">
+			      <label for="lname">Department</label>
+			    </div>
+			    <div class="col-75 popup-form">
+			      {CB_DEPARTMENT}
+			    </div>
+			</div>
+			<div class="row">
+			    <div class="col-25">
+			      <label for="lname">Tipe Tenaga Medis</label>
+			    </div>
+			    <div class="col-75 popup-form">
+			      {CB_TENAGA_MEDIS}
+			    </div>
+			</div>
+
+			<div class="row">
+			    <div class="col-25">
+			      <label for="lname">Dokumen</label>
+			    </div>
+			    <div class="col-75 popup-form">
+			      {CB_DOKUMEN}
+			    </div>
+			</div>
+			
+			<div class="popup-tools">
+				<button type="button" class="btn btn-default popup-cancel">Batal</button>
+				<button type="button" class="btn btn-primary popup-action" data-action="insert">Simpan</button>
+			</div>
+			
+
+
+    		
+    	</form>
+    </div>
+  </div>
+
+</div>
+<!-- end penjamin_list.html -->

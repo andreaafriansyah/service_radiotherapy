@@ -1,0 +1,89 @@
+<!-- START: tb_dots_wait_list.html -->
+
+<script language="javascript">
+    function do_submit_form (frm)
+    {
+        var pid = $('#srcrm').val();
+
+        if (pid > 2147483647) {
+            alert ('Invalid RM!');
+            $('#srcrm').focus();
+            $('#srcrm').css("background-color", "wheat");
+            return false;
+        } else
+            $('#srcrm').css("background-color", "");
+
+        frm.submit();
+    }
+</script>
+
+<h1>DAFTAR PASIEN POLI TB VCT</h1>
+
+<form name="frm" id="frm" method="POST" action="{VACT}&{SID}" class="centered" style="width: 620px;">
+    <table width="100%">
+        <tr>
+            <td width="20%" class="label">{Periode}</td>
+            <td>
+                <input type="text" name="tgl1" id="tgl1" size="20" maxlength="10" readonly="readonly" value="{tgl1}" /> 
+                <img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl1', 'dd-mm-y')" />
+                &nbsp;{s/d}&nbsp;
+                <input type="text" name="tgl2" id="tgl2" size="20" maxlength="10" readonly="readonly" value="{tgl2}" /> 
+                <img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl2', 'dd-mm-y')" />
+            </td>
+        </tr>
+        <tr>
+            <td class="label">{Nama}</td>
+            <td><input type="text" name="srcnama" id="srcnama" value="{srcnama}" /></td>
+        </tr>
+        <tr>
+            <td class="label">{RM}</td>
+            <td><input type="text" name="srcrm" id="srcrm" value="{srcrm}" /></td>
+        </tr>
+    </table>
+
+    <input type="submit" name="submit" value="{CARI}" />
+</form>
+
+<div class="listing">
+    <table width="100%">
+        <thead>
+            <tr> 
+                <th width="70">{NORED}</th>
+                <th width="88">{NOREG}</th>
+                <th width="67" style="display: none;">{NOPGL}</th>
+                <th width="383">{PNAME}</th>
+                <th width="109">{PTIME}</th>
+                <th width="97" style="display: none;">{PJADWAL}</th>
+                <th width="184">{DOCTOR}</th>
+                <th width="71">{FUNGSI}</th>
+            </tr>
+        </thead>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <tbody>
+            <tr> 
+                <td align="center">{REGID}</td>
+                <td align="center">{NOKUNJ}</td>
+                <td align="center" style="display: none;">{NOP}</td>
+                <td><a href="?mod=patient_select&cmd=view_detail&page=admit&pid={PID}&regpid={REGPID}&{SID}"><img src="images/icon/{SEXIMG}" align="absmiddle">{NAME}</a></td>
+                <td align="center">{TIME}</td>
+                <td style="display: none;">{VJADWAL}</td>
+                <td>{NDOCTOR}</td>
+                <td align="center" style="white-space: nowrap;">
+                    <a href="print.php?mod=tb_dots_popup&cmd=tb_dots_notes&pid={PID}&regpid={REGPID}&{SID}" title="TB DOTS Notes" onClick="NewWindow(this.href, 'notest_tb_dots', 600, 400, 'yes');return false;"><img src="images/data_medis.gif" width="17" > 
+                    </a>
+                </td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+        <tfoot>
+            <tr> 
+                <td colspan="6"> : {MYSUB}</td>
+            </tr>
+            <tr>
+                <td colspan="6" align="right" valign="middle">&nbsp;{PREVNEXT}</td>
+            </tr>
+        </tfoot>
+    </table>
+</div>
+  
+<!-- END: tb_dots_wait_list.html -->

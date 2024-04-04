@@ -1,0 +1,88 @@
+<!-- start report_po.html --> 
+
+<script>
+
+function tampil() {
+    var type_report = document.getElementById('type_report').value;
+    
+    if(type_report=='2') {
+        document.getElementById('tampil_supp').style.display = '';
+        document.getElementById('tampil_barang').style.display = 'none';
+        document.getElementById('tampil_principal').style.display = 'none';
+    } else if(type_report=='3') {
+        document.getElementById('tampil_supp').style.display = 'none';
+        document.getElementById('tampil_barang').style.display = 'none';
+        document.getElementById('tampil_principal').style.display = '';
+    } else if(type_report=='4') {
+        document.getElementById('tampil_supp').style.display = 'none';
+        document.getElementById('tampil_principal').style.display = 'none';
+        document.getElementById('tampil_barang').style.display = '';
+    } else {
+        document.getElementById('tampil_supp').style.display = 'none';
+        document.getElementById('tampil_barang').style.display = 'none';
+        document.getElementById('tampil_principal').style.display = 'none';
+    }
+}
+
+function popupData() {
+    var type_report = document.getElementById('type_report').value;
+    var is_log      = document.getElementById('jenis_barang').value;
+    
+    if(type_report=='2')
+        NewWindow('?mod=farmasi_get_popup_report_penerimaan&cmd=popup_supplier','Pilih_Item', 700, 600,'yes');
+    else if(type_report=='3')
+        NewWindow('?mod=farmasi_get_popup_report_penerimaan&cmd=popup_principal','Pilih_Item', 700, 600,'yes');
+    else if(type_report=='4')
+        NewWindow('?mod=farmasi_get_popup_report_penerimaan&cmd=popup_barang&is_log='+is_log,'Pilih_Item', 700, 600,'yes');
+}
+
+function changeJenisBrg() {
+    document.getElementById('kode_brg').value='';
+    document.getElementById('nama_brg').value='';
+}
+
+function prosesReport(tipe) {
+    var dt = '';
+
+    dt +='&tgl1='+document.getElementById('tgl1').value;
+    dt +='&tgl2='+document.getElementById('tgl2').value;
+    dt +='&type_view='+tipe;
+    dt +='&type_po='+document.getElementById('type_po').value;
+    
+    if(tipe=='detail')
+        popFullScreen('print.php?mod=print_report_po&cmd=print_report_po'+dt,'print_penerimaan', 900, 800,'yes');
+}
+
+</script>
+
+<h1>{Judul}</h1>
+<form id="frm" name="frm" action="" method="post" style="width: 500px;" class="centered">
+<table width="100%">
+	<tr>
+    	<td class="label">{TGL1}</td>
+    	<td>
+            <input type="text" name="tgl1" id="tgl1" size="12" maxlength="10" value="{VTGL1}" readonly="readonly" /> 
+        	<img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl1', 'dd-mm-y')" /> 
+    	</td>
+        <td class="label">{TGL2}</td>
+        <td>
+            <input type="text" name="tgl2" id="tgl2" size="12" maxlength="10" value="{VTGL2}" readonly="readonly" />
+            <img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl2', 'dd-mm-y')" />
+        </td>
+    </tr>
+    <tr>
+        <td class="label">Type PO</td>
+        <td colspan="3">
+            <select name="type_po" id="type_po">
+                <option value="1">All</option>
+                <option value="2">PO Pharmacy</option>
+                <option value="3">PO Logistic</option>
+                <option value="4">XPO Penerimaan</option>
+            </select>
+        </td>
+    </tr>
+</table>
+<input type="button" value="View Detail" onclick="prosesReport('detail');"/>
+</form>
+
+<!-- end report_po.html -->

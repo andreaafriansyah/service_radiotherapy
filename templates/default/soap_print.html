@@ -1,0 +1,180 @@
+<!-- start soap_print.html -->
+<script>
+function printPageFirst() 
+{ 	
+	document.getElementById('divButtons').style.display='none';
+	window.print();
+	window.close();
+} 
+</script>
+<style>
+
+
+.print table td {
+    border-bottom: 0 solid #ccc;
+    padding: 2px;
+    vertical-align: top;
+
+}
+.print h1{
+ font-size:17px;
+}
+</style>
+<body leftmargin="0" topmargin="0" onLoad="window.print();">
+<div class="print_function" id="divButtons">        
+    <input type="button" value="Print" onClick="printPageFirst();" />
+    <input type="button" value="Close" onClick="JavaScript:window.close();" /> 
+</div>
+<div class="print" style="padding:0px;width:21cm;font-size:14pt;">
+   
+<h1 style="border:none;text-align:center">RESUME MEDIS PASIEN RAWAT JALAN
+</h1>
+<h1 style="border:none;margin-top:-20px;text-align:center">RSU KASIH BUNDA</h1>
+<br />
+
+<table width="100%">
+    	<tr>
+        	<td width="40%">{noreg}</td>
+            <td width="1%">:</td>
+            <td width="59%">{VNO_REG}</td>
+        </tr>
+        <tr>
+        	<td width="40%">{nama}</td>
+            <td width="1%">:</td>
+            <td width="59%">{VNAMA}</td>
+        </tr>
+        <tr>
+        	<td>{rm}</td>
+            <td>:</td>
+            <td>{VNO_RM}</td>
+        </tr>
+        <tr>
+        	<td>{rm} Lama</td>
+            <td>:</td>
+            <td>{VNO_RM_LAMA}</td>
+        </tr>
+        <tr>
+        	<td>{umur}</td>
+            <td>:</td>
+            <td>{VUMUR}</td>
+        </tr>
+        <tr>
+        	<td>Alamat</td>
+            <td>:</td>
+            <td>{VALAMAT}</td>
+        </tr>
+        <tr>
+        	<td>{Unit / Poliklinik / Ruangan}</td>
+            <td>:</td>
+            <td>{VPOLI}</td>
+        </tr>
+        <tr>
+        	<td>Penjamin</td>
+            <td>:</td>
+            <td>{VPENJAMIN}</td>
+        </tr>
+        <tr>
+        	<td>{dokter}</td>
+            <td>:</td>
+            <td>{VDOKTER}</td>
+        </tr>
+    </table>
+    <br/>
+    <table width="100%">
+    <th>S O A P</th>
+    </table>
+    <br />
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <table width="100%">
+    
+        {SOAP}
+    </table>
+    <br/>
+    <table width="100%">
+    	<thead>
+        	<tr>
+            	<th>Resep Elektronik</th>
+          </tr>
+        </thead>
+        
+        <td>
+        {RESEP}
+        </td>
+        
+        
+    </table>
+    <!-- END DYNAMIC BLOCK: row -->
+    <br/>
+    <table width="100%" style="display:{HIDDEN_TINDAKAN}">
+    	<thead>
+        	<tr>
+            	<th colspan="3">Tindakan</th>
+          	</tr>
+        </thead>
+        <tbody>
+        	<tr>
+            	<td width="55%" class="label" align="center">Nama Tindakan</td>
+              <td width="37%" class="label" align="center">Dokter Pemeriksa</td>
+           	  <td width="8%" class="label" align="center">Qty</td>
+          	</tr>
+            <!-- BEGIN DYNAMIC BLOCK: row_tindakan -->
+            {TR_TINDAKAN}
+            <!-- END DYNAMIC BLOCK: row_tindakan -->
+        </tbody>
+    </table>
+    
+    <br/>
+    <table width="100%" style="display:{HIDDEN_PERALATAN}">
+    	<thead>
+        	<tr>
+            	<th colspan="3">Peralatan & BHP</th>
+          	</tr>
+        </thead>
+        <tbody>
+        	<tr>
+            	<td width="55%" class="label" align="center">Nama Peralatan</td>
+              <td width="37%" class="label" align="center">Dokter Pemeriksa</td>
+           	  <td width="8%" class="label" align="center">Qty</td>
+          	 </tr>
+            <!-- BEGIN DYNAMIC BLOCK: row_peralatan -->
+                    	<tr>
+            	<td width="55%">{NAMA_ALAT}</td>
+              <td width="37%">{VNMDOKTER}</td>
+           	  <td width="8%" align="center">{VJUMLAH_ALAT}</td>
+          	 </tr>
+            <!-- END DYNAMIC BLOCK: row_peralatan -->
+        </tbody>
+    </table>
+    <br/>
+    
+    <table width="100%">
+        <tr>
+        	<td width="29%" height="32"></td>
+            <td width="33%">&nbsp;</td>
+          <td width="38%" align="center">Tanda tangan Dokter Pemeriksa</td>
+      </tr>
+        <tr>
+        	<td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+        </tr> 
+   	
+         <tr>
+        	<td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td align="center">&nbsp;</td>
+        </tr>
+        <tr>
+        	<td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+        </tr>
+        <tr>
+        	<td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td align="center">(....................)</td>
+        </tr>
+    </table>
+</div>
+</body>
+<!-- end soap_print.html -->

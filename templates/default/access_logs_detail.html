@@ -1,0 +1,34 @@
+<!-- B: access_logs_detail.html -->
+<h1>Web Access Logs<span>List Access Detail</span></h1>
+<form method="post" name="frm" action="">
+    <table width="100%">
+        <tr>
+            <td class="label">Login ID / Name</td>
+            <td><input type="text" name="ip_address" id="ip_address" value="{ip_address}" /></td>
+        </tr>
+        <tr>
+            <td class="label">IP Address</td>
+            <td><input type="text" name="ip_address" id="ip_address" value="{ip_address}" /></td>
+        </tr>
+    </table>   
+</form>
+<div class="listing">
+<table style="width: 100%;">
+    <tr>
+        <th>Login ID</th>
+        <th>Login Name</th>
+        <th>IP Address</th>
+        <th>Login Date</th>
+    </tr>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr>
+        <td style="text-align: center;">{login_id}</td>
+        <td style="text-align: center;">{login_name}</td>
+        <td style="text-align: center;">{ip_address}</td>
+        <td style="text-align: center;">{login_date}</td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+</table>
+</div>
+
+<!-- E: access_logs_detail.html -->

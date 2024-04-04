@@ -1,0 +1,178 @@
+<!-- start payment_form.html -->
+<style type="text/css">
+    .fl {
+        float: left;
+    }
+    select {
+        width: 50% !important;
+        margin-right: 10px !important;
+        float: left;
+    }
+    #discount, #discount_rp {
+        width: 10%;
+        float: left;
+    }
+    .btn-danger {
+		background: #d9534f;
+		border: 1px solid #d43f3a;
+		box-shadow: 0 -3px 1px #d9534f inset, 0 0 2px rgba(255, 255, 255, 0.08);
+		color: #FFFFFF;
+	}
+	.btn-danger:hover {
+		background: #c9302c;
+		border: 1px solid #ac2925;
+		box-shadow: 0 -3px 1px #c9302c inset, 0 0 2px rgba(255, 255, 255, 0.08);
+	}
+</style>
+<div class="general-container">
+    <table width="100%" class="typ1 strp">
+        <thead>
+            <tr>
+                <th>No</th>
+                <th>No Bill</th>
+                <th>Nama Pasien</th>
+                <th>No Reg</th>
+                <th>Total Piutang</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr>
+                <td align="center">{VNO}</td>
+                <td>{NOBILL}</td>
+                <td>{VNAMA}</td>
+                <td>{VNOREG}</td>
+                <td>{TOTALPIUTANG}</td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+    </table>
+    <form id="frm" class="forms" name="frmx" method="POST" action="?mod=report_company_bill&cmd=receive_company_bill_bpjs&gaaid={GAAID}&{SID}">
+        <header>Receive Payment BPJS</header>
+        <div class="form-bg padding-10">
+            <fieldset class="hlf">
+                <div>
+                    <label class="float-fix">Cash / Bank Account</label>
+                    {CBA}
+                    <input class="float" style="width: 32%; text-align: center;" type="text" name="cbidate" id="cbidate" value="" readonly="" />
+                    <span class="float append fas fa-calendar-alt" onclick="return showCalendar('cbidate', 'dd-mm-y')"></span>
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label class="float-fix">Keterangan</label>
+                    <input type="text" style="width:100%" name="keterangan_ar" value="" />
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label class="float-fix">Total Received</label>
+                    <input type="hidden" name="mytot" value=0 id="mytot">
+                    <b><div id=mytotv name=mytotv>{TOT}</div></b>
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label class="float-fix">Discount</label>
+                    {CMBCOADISC}
+                    <input type=text name="discount" id="discount" value="0" onkeypress="return cek_angka(event);" onkeyup="update_total_discount(this.value);"> 
+                    <span class="fl">% = </span>
+                    <input type=text name="discount_rp" id="discount_rp" value="0" onkeypress="return cek_angka(event);" onkeyup="update_total_discount_rp(this.value);">
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <input class="btn btn-primary" type="button" value="Receive Payment" onclick="return cek_receive_pay();">
+            <input class="btn btn-danger" type="button" value="Cancel AR" onclick="return cancel_ar();">
+        </footer>
+    </form>
+</div>
+<script type="text/javascript">
+    function cek_receive_pay() {
+        var coaid = document.getElementById('coaid').value;
+        var cbidate = document.getElementById('cbidate').value;
+
+        if (coaid == '') {
+            document.frmx.coaid.focus();
+            document.frmx.coaid.style.backgroundColor = "#f5deb3";
+            alert('Bank belum dipilih!');
+            return false;
+        }
+
+        if (cbidate == '') {
+            document.frmx.cbidate.focus();
+            document.frmx.cbidate.style.backgroundColor = "#f5deb3";
+            alert('Tanggal penerimaan payment belum dipilih!');
+            return false;
+        }
+
+        if ((coaid != '') && (cbidate != '')) frmx.submit();
+    }
+
+    function cancel_ar() {
+        url = '?mod=report_company_bill&cmd=cancel_ar_bpjs&gaaid={GAAID}&{SID}';
+
+        if (confirm("Lanjutkan Hapus?")) {
+
+            window.location.replace(url);
+        }
+    }
+
+    function cek_angka(e, id) {
+        var ank = e.charCode ? e.charCode : e.keyCode;
+        if (ank != 8) {
+            if ((ank < 48 || ank > 57) && (ank != 46) && (ank != 44)) {
+                (id == 'jumlah') ? $("#errmsg").html("Harus berupa angka positif").show().fadeOut("slow") :
+                    $("#errmsg2").html("Harus berupa angka positif").show().fadeOut("slow");
+                return false;
+            }
+        }
+    }
+    function update_total_discount(mydisc_persen) {
+        /*var mysemua_gajidnya_gaaid  = GetObjectByName('semua_gajidnya_gaaid['+mygaaid+']');
+        var mydiscount  = GetObjectByName('discount['+mygaaid+']');
+        var mydiscount_rp  = GetObjectByName('discount_rp['+mygaaid+']');
+        var mytmp_discount_rp  = GetObjectByName('tmp_discount_rp['+mygaaid+']');
+          var mytotal  = GetObjectByName('mytot');
+          var objtotv = GetObjectByName('mytotv');
+        
+        if(mydisc_persen == '' || mydisc_persen > 100)
+            mydisc_persen = 0;
+            
+        mydiscount.value = parseFloat(mydisc_persen);
+            
+        mygajid = mysemua_gajidnya_gaaid.value.split(',');
+        
+        var subtot = 0;
+        
+        x = mygajid.length;
+        
+        for (i=0;i<=x;i++)
+        {
+            if(mygajid[i] > 0)
+            {
+                //alert('real_paid_amount['+mygajid[i]+']');
+                myrealamount = GetObjectByName('real_paid_amount['+mygajid[i]+']');
+                subtot += parseFloat(myrealamount.value);
+            }
+        }
+        
+        mydiscount_rp.value = Math.round((parseFloat(mydisc_persen) /100) * subtot);
+            
+        mytotal.value = Math.round(parseFloat(mytotal.value) - (parseFloat(mydiscount_rp.value) - parseFloat(mytmp_discount_rp.value)));
+          objtotv.innerHTML = float2FormatMoney(Math.round(mytotal.value));
+        
+        mytmp_discount_rp.value = Math.round(mydiscount_rp.value);*/
+        var mydiscount = document.getElementById('discount');
+        var mydiscount_rp = document.getElementById('discount_rp');
+        if (mydisc_persen == '' || mydisc_persen > 100)
+            mydisc_persen = 0;
+
+        mydiscount.value = parseFloat(mydisc_persen);
+        var subtot = {VTOT};
+        mydiscount_rp.value = Math.round((parseFloat(mydisc_persen) / 100) * subtot);
+        document.getElementById('discount_rp').value = Math.round(mydiscount_rp.value);
+
+    }
+</script>
+<!-- end payment_form.html -->

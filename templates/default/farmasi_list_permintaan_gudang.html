@@ -1,0 +1,196 @@
+<!-- start farmasi_list_permintaan_gudang.html -->
+
+<script type="text/javascript">
+
+Number.prototype.formatMoney = function(c, d, t){
+	var n = this, c = isNaN(c = Math.abs(c)) ? 2 : c, d = d == undefined ? "," : d, t = t == undefined ? "." : t, s = n < 0 ? "-" : "", i = parseInt(n = Math.abs(+n || 0).toFixed(c)) + "", j = (j = i.length) > 3 ? j % 3 : 0;
+	return s + (j ? i.substr(0, j) + t : "") + i.substr(j).replace(/(\d{3})(?=\d)/g, "$1" + t) + (c ? d + Math.abs(n - i).toFixed(c).slice(2) : "");
+};
+
+</script>
+<div class='general-container'>
+	<form name="frm" action="?mod=farmasi_list_transfer_gudang&cmd=popup_select_gudang_rev&{SID}" method="GET" class="forms">
+		<header>{TITLE}</header>
+
+		<div class="padding-10 form-bg">
+
+			<fieldset class='thd'>
+				<div>
+						<label>Cari Berdasarkan No. Permintaan / Nama Peminta / Nama Gudang</label>
+						<input type="hidden" name="mod" value="farmasi_list_transfer_gudang" />
+				        <input type="hidden" name="cmd" value="popup_select_gudang_rev" />
+				        <input type="hidden" name="from" id="from" value="{VFROM}" />
+				        <input type="hidden" name="is_cost" id="is_cost" value="{VIS_COST}" />
+				        <input type="text" name="key" id="key" size="75" value="{VKEY}" />
+					</div>
+			</fieldset>
+			<fieldset class='thd' style="display:{DIS_WAREHOUSEAJA}">
+				<div>
+					<label>{DARIMANA}</label>
+					<span>
+						<input type="radio" name="darimana" id="darimana" value="permintaan" {checked1} /> {PERMINTAAN}&nbsp;&nbsp;&nbsp;
+	    				<input type="radio" name="darimana" id="darimana" value="penerimaan" {checked2}/> {PENERIMAAN}
+					</span>
+				</div>
+			</fieldset >
+			<fieldset class='thd' style="display:{DIS_WAREHOUSEAJA2}">
+				<div>
+					<label>{TUJUAN}</label>
+					{CBTUJUAN}
+				</div>
+			</fieldset>
+			<fieldset class='thd' style="{DIS_PERMINTAAN}">
+				<div>
+					<label>Tipe Permintaan</label>
+					<span>
+						<input type="radio" {CHK_OBT} value="amprah_obt" id="ord_type" name="ord_type">Permintaan Obat dan Alkes
+      					<input type="radio" {CHK_LOG} value="amprah_log" id="ord_type" name="ord_type">Permintaan Logistik
+					</span>
+				</div>
+			</fieldset>
+		</div>
+
+		<footer>
+			<input class="btn btn-primary" type="submit" name="Submit" value="{Cari}">
+		</footer>
+	</form>
+
+	<table width="100%" class="typ1 strp">
+		<thead>
+		    <th>{Kode}</th>
+		    <th>{Tanggal}</th>
+				<th>{{Info Approve}}</th>
+		    <th>{Bagian Peminta}</th>
+		    <th>{Petugas Peminta}</th>
+		    <th>{{Keterangan}}</th>
+		    <th>&nbsp;</th>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr>
+			    <td align="center"><a href="" onclick="NewWindow('print.php?mod=medical_depot_popup&cmd=print_amprah&kode_po={VKODE_PO}&darimana=popup&from=','Window1','1024','568','yes');return false;">{VSPBGK}</a></td>
+			    <td align="center">{VTGL}</td>
+					<td align="center">{VAPPROVE}</td>
+			    <td>{VROOM}</td>
+			    <td>{VUSER}</td>
+			    <td>{VKETERANGAN}</td>
+			    <td align="center">
+			        <input type="button" name="btn_pilih" id="btn_pilih" value="{Pilih}" class='btn btn-default {VIS_ORDERED}' />
+			        <input type="hidden" name="kode_spbgk" id="kode_spbgk" value="{VSPBGK}" />
+			        <input type="hidden" name="kode_gk" id="kode_gk" value="{VKODE_GK}" />
+			        <input type="hidden" name="nama_ruang" id="nama_ruang" value="{VROOM}" />
+			        <input type="hidden" name="gltidnya" id="gltidnya" value="{VGLTID}" />
+			        <input type="hidden" name="kode_gk_asal" id="kode_gk_asal" value="{VKODE_GKASAL}" />
+			        <input type="hidden" name="nama_ruang_asal" id="nama_ruang_asal" value="{VROOMASAL}" />
+			        <input type="hidden" name="jum_belum_konfirmasi" id="jum_belum_konfirmasi" value="{VJUM_BELUM_KONFIRMASI}" />
+			        <input type="hidden" name="keterangan" id="keterangan" value="{VKETERANGAN}" />
+			    </td>
+			  </tr>
+			<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+		<tfoot>
+  				<tr><td colspan="7" align="center" class="paging">&nbsp;{PREVNEXT}&nbsp;</td></tr>
+		</tfoot>
+	</table>
+</div>
+
+<script language="javascript">
+
+$(document).ready(function()
+{
+    $("input#keyw").focus(); 
+	
+	$("input#darimana").click(function() {
+		var darimana = $(this).val();
+		window.location.replace('?mod=farmasi_list_transfer_gudang&cmd=popup_select_gudang_rev&from={VFROM}&is_cost={VIS_COST}&darimana='+darimana);
+	});
+    
+    $("input#btn_pilih").click(function() {
+			// cek apakah sudah diorder tapi masih belum di confirm
+			if ($(this).hasClass('ordered')) {
+				alert('Permintaan sudah ada distribusi dan perlu ada konfirmasi dulu!');
+				return false;
+			}
+
+        var darimana = $('#darimana:checked').val();
+        //cek darimana heula		
+		if(darimana=='penerimaan'){
+			var gltid 						= $(this).siblings('#gltidnya').val();
+			var kode_gk_asal    	= $(this).siblings('#kode_gk_asal').val();
+			var nama_ruang_asal 	= $(this).siblings('#nama_ruang_asal').val();
+			var from 							= $('#from').val();
+			var kode_gk_tujuan    = $('#kode_gk_tujuan').val();
+			var nama_ruang_tujuan = $('#kode_gk_tujuan option:selected').text();
+			var keterangan 				= $(this).siblings('#keterangan').val();
+			console.log(keterangan);
+			
+			$.post('?mod=farmasi_list_transfer_gudang&cmd=get_penerimaan',{gltid:gltid,from:from},
+				function(data) {
+					var hasil = $.evalJSON(data);
+					
+					if(hasil[0].status=='1'){
+						window.opener.clearList();
+						window.opener.document.getElementById('kode_spbgk').value     = '';
+						window.opener.document.getElementById('kode_gk_tujuan').value = kode_gk_tujuan;
+						window.opener.document.getElementById('tujuan_kirim').value   = nama_ruang_tujuan;
+						window.opener.document.getElementById('asal_kirim').value     = nama_ruang_asal;
+						window.opener.document.getElementById('kode_gk_asal').value   = kode_gk_asal;
+						window.opener.document.getElementById('keterangan').value 		= keterangan;
+						
+						for(var i=1;i<hasil.length;i++) {       
+							var stok = parseInt(hasil[i].stok);
+							stok = parseInt(stok.formatMoney(0,'.',''));
+							
+							window.opener.addItem(hasil[i].coa_inv,hasil[i].coa_cogs,hasil[i].is_cost_center,hasil[i].kode_brg,hasil[i].nama_brg,hasil[i].satuan_amprah,hasil[i].satuan_default,'',stok,hasil[i].jum_belum,hasil[i].jum_konversi,'',hasil[i].banyak,'','', hasil[i].banyak, hasil[i].gltid);
+						}
+						window.close();
+					} else {
+						alert('List Amprah tidak ditemukan atau sudah di stop !');
+					}
+	
+				}
+			);
+		}else{
+			var kode_spbgk 			= $(this).siblings('#kode_spbgk').val();
+			var kode_gk    			= $(this).siblings('#kode_gk').val();
+			var nama_ruang 			= $(this).siblings('#nama_ruang').val();
+			var kode_gk_asal    = $(this).siblings('#kode_gk_asal').val();
+			var nama_ruang_asal = $(this).siblings('#nama_ruang_asal').val();
+			var from            = $('#from').val();
+			var keterangan 				= $(this).siblings('#keterangan').val();
+			this.value          = 'Wait'; 
+			$.post('?mod=farmasi_list_transfer_gudang&cmd=get_permintaan',{kode_spbgk:kode_spbgk,kode_gk:kode_gk_asal,from:from,kode_gk_tujuan:kode_gk},
+				function(data) {
+					var hasil = $.evalJSON(data);
+					
+					if(hasil[0].status=='1'){
+						window.opener.clearList();
+						window.opener.document.getElementById('kode_spbgk').value     = kode_spbgk;
+						window.opener.document.getElementById('kode_gk_tujuan').value = kode_gk;
+						window.opener.document.getElementById('tujuan_kirim').value   = nama_ruang;
+						window.opener.document.getElementById('asal_kirim').value     = nama_ruang_asal;
+						window.opener.document.getElementById('kode_gk_asal').value   = kode_gk_asal;
+						window.opener.document.getElementById('keterangan').value 		= keterangan;
+						window.opener.$('[name="btn_add"]').hide();
+						
+						for(var i=1;i<hasil.length;i++) {       
+							var stok = parseInt(hasil[i].stok);
+							stok = parseInt(stok.formatMoney(0,'.',''));
+							
+							if(parseFloat(hasil[i].jum_belum) > 0)
+								window.opener.addItem(hasil[i].coa_inv,hasil[i].coa_cogs,hasil[i].is_cost_center,hasil[i].kode_brg,hasil[i].nama_brg,hasil[i].satuan_amprah,hasil[i].satuan_default,'',stok,hasil[i].jum_belum,hasil[i].jum_konversi,'amprah',hasil[i].stok_min,hasil[i].stok_max,hasil[i].stok_tujuan,'',hasil[i].isikecil, hasil[i].jum_belum_konfirmasi);
+						}
+						window.close();
+					} else {
+						alert('List Amprah tidak ditemukan atau sudah di stop !');
+					}
+
+				}
+			);
+		}
+    });
+
+});
+
+</script>
+<!-- end farmasi_list_permintaan_gudang.html -->

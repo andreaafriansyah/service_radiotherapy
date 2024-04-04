@@ -1,0 +1,55 @@
+<!-- start laboratory_laporan_list.html -->
+<h1>{TITLE}</h1>
+<form>
+<table width="100%">
+  <tr> 
+    <td width="11%" class="label">
+        {NO_RM}
+    </td>
+    <td width="89%" class="label">
+        {NAME_PATIENT}
+    </td>
+  </tr>
+  <tr> 
+    <td width="11%">
+        <div class="dname">{VNO_RM}</div>
+    </td>
+    <td width="89%">
+        <div class="dname">{VNAME_PATIENT}</div>
+    </td>
+  </tr>
+</table>
+</form>
+
+<div class="listing">
+<table width="100%">
+  <tr> 
+    <th align="center" width="12%" >{NO_REG}</th>
+    <th align="center" width="22%" >{KODE_LAB}</th>
+    <th align="center" width="22%" >{ORDER_DATE}</th>
+    <th width="22%" align="center" >{ORDER}</th>
+    <th align="center" width="22%" >{DR_PERUJUK}</th>
+    <th align="center" colspan="2" width="22%" >{HASIL}</th>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr bgcolor="{VCOL}"> 
+    <td align="center">{VNO_REG}</td>
+    <td align="center">{VLAB_ID}</td>
+    <td align="center">{VORDER_DATE}</td>
+    <td>{VORDER}</td>
+    <td align="center">{VDR_PERUJUK}</td>
+    <td colspan="2"><div align="center">{VNOTE}<em>{VFUNGSI}</em></div></td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  <tr> 
+    <td align="center" colspan="7">{KET}</td>
+  </tr>
+  <tfoot>
+  <tr valign="middle"> 
+    <td colspan="7" align="center">{PREVNEXT}</td>
+  </tr>
+  </tfoot>
+</table>
+<input type="button" name="close" value="{TUTUP}"  onClick="window.close();">
+</div>
+<!-- end laboratory_laporan_list.html -->

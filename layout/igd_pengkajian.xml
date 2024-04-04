@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<layout>
+<top>
+<part type="graphical" name="user" sub="auth" />
+</top>
+<mid>
+	<part type="graphical" name="igd_pengkajian" sub="igd_pengkajian_menu" />
+	<part type="graphical" name="igd_pengkajian" sub="igd_pengkajian_menu_sub" />
+	<part type="graphical" name="igd_pengkajian" sub="controller" />
+</mid>
+<low>
+	<part type="graphical" name="blank" sub="blank" />
+</low>
+</layout>

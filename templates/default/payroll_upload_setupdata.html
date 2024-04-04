@@ -1,0 +1,37 @@
+<!-- start upload_setupdata.html -->
+<script language="JavaScript">
+function checkForm(frm){
+	if(frm.file.value==""){
+		window.alert("You have not choose the file to upload");
+	}else
+		if(conf()==true){
+			frm.submit();
+			//document.all.write("Please Wait While The Server Is Updating The Data");
+			
+			document.all.mess.innerHTML = "Please Wait While The Server Is Updating The Data";
+			document.all.file.outerHTML = "<input type=\"file\" name=\"file\" class=\"textbox\" disabled>";
+			document.all.Submit.outerHTML = "<input type=\"submit\" value=\"Submit\" class=\"buttons\" disabled>";
+			document.all.Cancel.outerHTML = "<input type=\"button\" value=\"Cancel\" class=\"buttons\" disabled>";
+		}
+}
+function conf(){
+	return window.confirm("Are You Sure Want To Upload The SQL DUMP?\n\nIf You Are Uploading An SQL DUMP File, ALL CURRENT DATA IN THE DATABASE WILL BE REPLACED WITH THE NEW DATA");
+}
+</script>
+<h1>Upload Backup Data Base</h1>
+<form action="?mod=payroll_setupdata_popup&cmd=restore_db" method="post" enctype="multipart/form-data" name="form1">
+    {MESSAGE}
+  <table width="100%">
+    <tr> 
+      <td>Pilih File DUMP SQL</td>
+    </tr>
+    <tr> 
+      <td> 
+          <input type="file" name="file">
+        </td>
+    </tr>
+  </table>
+  <input type="button" name="Submit" id="Submit" value="Upload" onClick="checkForm(this.form);return false">
+  <input type="button" name="Cancel" id="Cancel" value="Cancel" onClick="window.close();">
+</form>
+<!-- start upload_setupdata.html -->

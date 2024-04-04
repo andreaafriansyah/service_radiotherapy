@@ -1,0 +1,97 @@
+<!-- START: mutu_list_ppi_form_sh_ido_prn.html -->
+
+<style type="text/css">
+	table tr th { vertical-align: middle; }
+	h2 span { text-transform: uppercase; font-weight: bold; }	
+</style>
+
+<!-- BEGIN DYNAMIC BLOCK: XLSHIDE -->
+<div id="functions">
+    <ul>
+        <li><a href="#" onClick="window.print();">Print</a></li>
+        <li><a href="#" onClick="window.close();">Close</a></li>
+    </ul>
+</div>
+<!-- END DYNAMIC BLOCK: XLSHIDE -->
+
+<div id="previews">
+    <div id="lhd">
+        <div class="lgo" style="margin-bottom: 40px;"><img src="{RSLOGO}" style="width: 110px; height: 110px;"></div>
+        <div class="ttl" style="margin-left: 40px;">
+            <span class="nme">{RSNAME}</span>
+            <span>{RSADDR}</span>
+            <span>Phone : {RSPHONE}, Fax : {RSFAX}</span>
+            <span>{RSCITY} - {RSPROV}</span>
+        </div>
+    </div>
+
+    <h2 class="bdr">
+        {TITLE}
+        <!--span>{PERIODE} : {VBLN} {VTHN}</span-->
+        <span>{PERIODE} : {VTG1} S/D {VTG2}</span>
+	<span>{ROOM} : {VROOM}</span>
+    </h2>
+
+    <table width="100%" class="bdr1 pad">
+		<thead>
+			<tr>
+				<th rowspan="2">No</th>
+				<th rowspan="2">{TGL}</th>
+				<th rowspan="2">{RM}</th>
+				<th rowspan="2">{NAMA}</th>
+				<th rowspan="2">{DIAG}</th>
+				<th rowspan="2">{DX_OP}</th>
+				<th colspan="4">{JEN_OP}</th>
+				<th colspan="6">{ASA_SC}</th>
+				<th colspan="3">{LAM_PEM}</th>
+				<th colspan="2">{AB}</th>
+			</tr>
+			<tr>
+				<th>B</th>
+				<th>BT</th>
+				<th>T</th>
+				<th>K</th>
+				<th>1</th>
+				<th>2</th>
+				<th>3</th>
+				<th>4</th>
+				<th>5</th>
+				<th>{SC}</th>
+				<th>< 1 Jam</th>
+				<th>> 1 Jam</th>
+				<th>{SC}</th>
+				<th>{PROF}</th>
+				<th>{TER}</th>
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr>
+				<td align="center">{VNO}</td>
+				<td align="center">{VTGL}</td>
+				<td align="center">{VRM}</td>
+				<td>{VNAMA}</td>
+				<td>{VDIAG}</td>
+				<td>{VDX_OP}</td>
+				<td align="center">{VJOP_B}</td>
+				<td align="center">{VJOP_BT}</td>
+				<td align="center">{VJOP_T}</td>
+				<td align="center">{VJOP_K}</td>
+				<td align="center">{VAS_1}</td>
+				<td align="center">{VAS_2}</td>
+				<td align="center">{VAS_3}</td>
+				<td align="center">{VAS_4}</td>
+				<td align="center">{VAS_5}</td>
+				<td align="center">{VAS_SC}</td>
+				<td align="center">{VLP_K1}</td>
+				<td align="center">{VLP_L1}</td>
+				<td align="center">{VLP_SC}</td>
+				<td>{VAB_PROF}</td>
+				<td>{VAB_TER}</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+	</table>
+</div>
+
+<!-- END: mutu_list_ppi_form_sh_ido_prn.html -->

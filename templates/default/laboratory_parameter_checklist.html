@@ -1,0 +1,90 @@
+<!-- START: laboratory_parameter_checklist.html -->
+
+<script language="JavaScript1.2">
+	function tambah (nm, vl)
+	{
+		var newE = window.opener.document.createElement("OPTION");
+
+		newE.text = nm;
+		newE.value = vl;
+		newE.selected = true;
+
+		window.opener.document.frm.rsid.options.add(newE);
+		return true;
+	}
+
+	function kurang (vl)
+	{
+		var f = window.opener.document.frm;
+		var maxnum = f.rsid.options.length;
+
+		for (i = 0; i < maxnum; i++)
+			if (f.rsid.options[i].value == vl) f.rsid.options[i] = null;
+
+		return true;
+	}
+
+	function update_item (obj, nm, vl, k, hrg)
+	{
+		var f = window.opener.document.frm;
+
+		if (obj.checked)
+		{
+			k.bgColor = "#BEBEBE";
+			// tambah(nm, vl);
+			window.opener.add_param(nm, vl);
+		}
+		else
+		{
+			k.bgColor = "";
+			kurang(vl);
+		}
+	}
+
+	function cek_toogle ()
+	{
+		var obj;
+		var k = "k";
+		var f = window.opener.document.frm;
+		var maxnum = f.rsid.options.length;
+
+		document.frm.total.value = f.total.value;
+
+		for (i = 0; i < maxnum; i++)
+		{
+			for (j = 0; j <= {MAXELEMENT}; j++)
+			{
+				if (f.rsid.options[i].value == document.frm.elements[j].value)
+				{
+					document.frm.elements[j].checked = true;
+					rsid = f.rsid.options[i].value;
+					obj = document.all('k' + rsid);
+					obj.bgColor = "#BEBEBE";
+				}
+			}
+		}
+	}
+</script>
+
+<body onLoad="return cek_toogle();">
+	<form name="frm" method="POST" action="?mod=act_set_radio&pid={PID}&tipe={TIPE}&cmd=admit_radiologi" class="forms">
+
+		<table width="100%" class="typ2 strp">
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr> 
+				<td height="15" bgcolor="{BGCOLOR}" class="linebuttom_grey" id="k{LPID}">
+					<input type="checkbox" name="p[{LPID}]" value="{LPID}" {DISABLE} class="small_checkbox" onClick="update_item(this, '{RADIO}', '{LPID}', k{LPID});" {VCHECKED} />
+					&nbsp; {RADIO}
+					<!--{NOTE}-->
+				</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+		</table>
+
+		<footer>
+			<input class="btn btn-default" type="button" name="submitBtn2" value="{Tutup}" onClick="window.close();" />
+		</footer>
+	</form>
+</body>
+
+<!-- END: laboratory_parameter_checklist.html -->

@@ -1,0 +1,134 @@
+<!-- START: bank_darah/pilih_retur.html -->
+<script type="text/javascript">
+    function checkAll ()
+    {        
+        // var liid = document.getElementsByName('liid[]');
+        var kode_brg = document.getElementsByName('kode_brg[]');
+        var all      = document.getElementById('all').checked;
+        var cekList  = document.getElementsByName('cek[]');        
+
+        for (var i = 0; i < kode_brg.length; i++)
+            cekList[i].checked = all ? true : false;
+    }
+
+    function prosesInput ()
+    {
+         
+        var kode_brg        = document.getElementsByName('kode_brg[]');
+        var nama_brg        = document.getElementsByName('nama_brg[]');
+        var jenis_darah     = document.getElementsByName('jenis_darah[]');
+        var gol_darah       = document.getElementsByName('gol_darah[]');
+        var rhesus          = document.getElementsByName('rhesus[]');
+        var no_kantong      = document.getElementsByName('no_kantong[]');
+        var no              = document.getElementsByName('no[]');
+        var cek             = document.getElementsByName('cek[]');       
+        var all             = document.getElementsByName('all[]'); 
+        // var no_kantong_list = window.opener.document.getElementsByName('no_kantong[]');
+
+        // for(var j=0;j<no_kantong_list.length;j++) {
+        //     if((no_kantong==no_kantong_list[j].value)) {
+        //         alert('sudah ada di list !');
+        //         return false;
+        //     }        
+        // }
+
+        for (var i = 0; i < no_kantong.length; i++)
+        {
+            if (cek[i].checked)
+            {                
+                window.opener.addItem(kode_brg[i].value, nama_brg[i].value,jenis_darah[i].value, gol_darah[i].value, rhesus[i].value, no_kantong[i].value,no[i].value,'');
+
+                // cek[i].checked = false;                
+            }
+        }
+        
+        // window.close();
+
+    }
+</script>
+
+<form name="frm" id="frm" method="POST" action="?mod=bank_darah_noheader&cmd=pilih_penerimaan" class="forms">
+
+    <header>
+        <div class="search-toggle"></div>
+
+        {Title}
+    </header>
+
+    <div class="form-bg padding-10">
+        <fieldset>
+            <div>
+                <label>{Cari Item}</label>
+                <input type="text" name="key_search" id="key_search" value="{VKEY}" />
+            </div>
+        </fieldset>
+    </div>
+
+    <footer>
+        <input class="btn btn-primary" type="submit" name="btn_search" id="btn_search" value="{CARI}" />
+    </footer>
+</form> 
+
+<table width="100%" class="typ2 strp">
+    <tfoot>
+        <tr>
+            <td class="paging">
+                <div style="float: left;">{PREVNEXT}</div>
+                <div style="float: right;">
+                    <input class="btn btn-default" type="button" name="close" id="close" value="{Tutup}" onclick="window.close();" />
+                    <input class="btn btn-default" type="button" name="proses" id="proses" value="Input" onclick="prosesInput();" />
+                </div>
+            </td>
+        </tr>
+    </tfoot>
+</table>
+
+<table width="100%" class="typ2 strp">
+    <thead>
+    	<tr>
+            <th width="3%">No</th>
+    		<th width="30%">{Nama Item}</th>
+    		<th>Jenis Darah</th>
+            <th>Gol. Darah</th>
+            <th>Rhesus</th>
+            <th style="text-align: center;">{{No Kantong}}</th>
+            <th><input type="checkbox" name="all" id="all" onclick="checkAll();" /></th>
+        </tr>
+    </thead>
+    <tbody>
+    	<!-- BEGIN DYNAMIC BLOCK: row -->
+        <tr>
+    		<td>{VNO}</td>
+            <td>{VITEM}</td>
+            <td>{VJENIS_DARAH}</td>
+            <td style="text-align: center;">{VGOL_DARAH}</td>
+    		<td style="text-align: center;">{VRHESUS}</td>
+    		<td style="text-align: center;">{VNO_KANTONG}</td>		
+            <td align="center">
+                <input type="hidden" name="jenis_darah[]" id="jenis_darah[{VID}]" value="{VJENIS_DARAH}" />
+                <input type="hidden" name="kode_brg[]" id="kode_brg[{VID}]" value="{VKODE_BRG}" />
+                <input type="hidden" name="nama_brg[]" value="{VITEM}" />
+                <input type="hidden" name="gol_darah[]" id="gol_darah[{VID}]" value="{VGOL_DARAH}" />
+                <input type="hidden" name="rhesus[]" id="rhesus[{VID}]" value="{VRHESUS}" />
+                <input type="hidden" name="no_kantong[]" id="no_kantong[{VID}]" value="{VNO_KANTONG}" />
+                <input type="hidden" name="vid" id="vid" value="{VID}" />
+                <input type="hidden" name="no[]" id="no[{VID}]" value="{VNO}" />
+                <input type="checkbox" class="buttons" name="cek[]" id="cek[]"  />
+            </td>
+        </tr>
+    	<!-- END DYNAMIC BLOCK: row -->
+    </tbody>
+    <tfoot>
+        <tr>
+            <td colspan="6" class="paging">
+            <div style="float: left;">{PREVNEXT}</div>
+            <div style="float: right;">
+                <input class="btn btn-default" type="button" name="close" id="close" value="{Tutup}" onclick="window.close();" />
+                <input class="btn btn-default" type="button" name="proses" id="proses" value="Input" onclick="prosesInput();" />
+            </div>
+            </td>
+        </tr>  
+    </tfoot>
+</table>
+
+<!-- END: bank_darah/pilih_retur.html -->

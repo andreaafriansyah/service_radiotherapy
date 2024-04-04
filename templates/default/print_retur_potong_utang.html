@@ -1,0 +1,126 @@
+
+<!-- start print_retur_potong_utang.html -->
+
+<script type="text/javascript">
+function printPage() 
+{ 	
+	document.getElementById('divButtons').style.display='none'; 
+	window.print();
+    document.getElementById('divButtons').style.display='';
+	return false;
+} 
+
+</script>
+
+
+<div class="print">
+<div class="print_function" id="divButtons">        
+    <input type="button" value="Print" onclick="printPage();" />
+    <input type="button" value="Close" onclick="JavaScript:window.close();" /> 
+</div>
+<h1>
+	<div>
+    	{Tgl Retur}
+        <span> {VTGL_RETUR}</span>
+    </div>
+	{RETUR POTONG UTANG}
+    <span>{VKODERETUR}</span>    
+</h1>
+<table width="100%">
+    <tr>
+		<td>
+        
+        <table width="100%">
+            <tr>
+                <td width="20%" class="label">{Nama Supplier}</td>
+                <td width="30%">{VNAMA_SUPP}</td>
+                <td class="label" width="20%">No Telp</td>
+                <td width="30%">{VNO_TELP}</td>
+            </tr>
+            <tr>
+                <td class="label">{Alamat}</td>
+                <td>{VALAMAT}</td>
+                <td class="label">&nbsp;</td>
+                <td>&nbsp;</td>
+            </tr>
+            <tr>
+                <td class="label">{Keterangan}</td>
+                <td>{VKETERANGAN}</td>
+                <td class="label">&nbsp;</td>
+                <td>&nbsp;</td>
+            </tr>
+        </table>
+
+
+        </td>
+    </tr>
+    <tr>
+    	<td>
+        
+        
+<table width="100%" class="bordered">
+	<thead>
+    <tr>
+        <th>NO</th>
+        <th>{NAMA ITEM}</th>
+        <!--<th>BATCH</th>-->
+        <th>{FAKTUR}</th>
+	<th>KODE PO</th>
+        <th>JML</th>
+        <th>{SATUAN}</th>
+        <th>@ {HARGA} </th>
+        <th>SUB TOTAL</th>
+    </tr>
+    </thead>
+    <tbody>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr>
+        <td>{VNO}</td>
+        <td>{VNAMA_ITEM}</td>
+        <!--<td align="right">{VBATCH}</td>-->
+        <td align="right">{VFAKTUR}</td>
+	<td align="center">{VNOPO}</td>
+        <td align="right">{VJML}</td>
+        <td>{VSATUAN}</td>
+        <td align="right">{VHARGA}</td>
+        <td align="right">{VSUB_TOTAL}</td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+    
+    
+    <tr>
+        <td colspan="7" align="right"><b>TOTAL</b></td>
+        <td align="right">{VTOTAL}</td>
+    </tr>
+    </tbody>
+</table>
+
+
+        </td>
+    </tr>
+    </table>
+        
+        
+<table width="100%" class="cleared">
+	<tr>
+		<td width="30%" align="center"><br />
+{JAB}<br />
+<br />
+<br />
+<br />
+<br />
+<br />
+<br />
+(<u> {NAME} </u>) </td>
+	  <td width="40%"></td>
+		<td width="30%" align="center" style="vertical-align: bottom;">
+             {KOTA}, {TANGGAL_LENGKAP}
+             <br />
+         {JAB_1}<br /><br /><br /><br /><br /><br /><br />
+            (<u> {NAME_1} </u>)
+        </td>
+    </tr>
+</table>
+</div>
+
+<!-- end print_retur_potong_utang.html -->

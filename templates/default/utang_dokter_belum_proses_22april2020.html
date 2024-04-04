@@ -1,0 +1,65 @@
+<!-- START: utang_dokter_belum_proses.html -->
+
+<script type="text/javascript">
+    function show_data ()
+    {
+        document.getElementById('show').value = 'yes';
+        $('#myform').submit();
+    }
+</script>
+
+<form id="myform" method="POST" action="?mod=accounting_report&cmd=utang_dokter_belum_proses" class="forms">
+    <input type="hidden" name="xls" id="xls" value="" />
+    <input type="hidden" name="show" id="show" value="" />
+
+    <header>{{Aging AP Dokter Belum Diverifikasi}}</header>
+
+    <div class="form-bg padding-10">
+        <fieldset class="sxt">
+            <div>
+                <label class="float-fix">{{Sampai Dengan Tanggal}}</label>
+                <input class="float" style="width: 32%; text-align: center;" type="text" name="tgl1" id="tgl1" value="{VTGL1}" readonly="" />
+                <span class="float append fas fa-calendar-alt" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+            </div>
+        </fieldset>
+
+        <fieldset class="fth">
+            <div>
+                <label>{{Dokter}}</label>
+                {cb_dokter}
+            </div>
+        </fieldset>
+    </div>
+
+    <footer>
+        <input class="btn btn-primary" type="button" value="{{Views}}" onclick="show_data();" />
+        <input class="btn btn-default" type="button" value="{{XLS}}" />
+    </footer>
+</form>
+
+<table style="width: 100%;" class="typ1 strp">
+    <thead>
+    	<tr>
+    		<th width="2%">No</th>
+            <th>{{Nama Dokter}}</th>
+            <th width="20%">{{Nominal Sisa}}</th>
+    	</tr>
+    </thead>
+	<tbody>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <tr>
+            <td>{vno}</td>
+            <td>{nama_dokter}</td>
+            <td style="text-align: right;">{nominal}</td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+    </tbody>
+    <tfoot>
+        <tr style="text-align: right;">
+            <td colspan="2"><b>{{TOTAL}}</b></td>
+            <td><b>{total}</b></td>
+        </tr>
+    </tfoot>
+</table>
+
+<!-- END: utang_dokter_belum_proses.html -->

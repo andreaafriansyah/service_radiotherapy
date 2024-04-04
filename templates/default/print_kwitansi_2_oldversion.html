@@ -1,0 +1,167 @@
+<!-- start print_kwitansi_2.html -->
+
+<script language="javascript">
+function printPage() 
+{ 
+	jsPrint(window, true);
+	
+/*
+	window.location.replace('?mod=kasir_preview_kwitansi&regpid={vregpid}&pid={vpid}&bpid={vbpid}&pay_date={vpay_date}&prin=no&{SID}');	
+	*/
+	
+} 
+</script>
+
+<style media="print">
+  @page {
+    padding:0;
+	margin : 0;
+  }
+</style>
+
+
+<style>
+  .print_function { margin: 0; }
+
+  .print .billnum { border: 1px solid #000000; float: right; padding: 5px 10px; margin-top: 10px; font-size: 12px; }
+
+  .print .kop { overflow: hidden; line-height: 1em; }
+  .print .kop .hif {font-family: Arial; padding: 0;}
+  .print .kop .lbr { float: right; font-family: Arial; font-size: .8em; margin: 5px 0; }
+  .print .kop img { max-width: 100px; float: left; margin-right: 10px;}
+  .print .kop span { display: block; }
+  .print .kop span.tit { font-size: .7em; letter-spacing: 1px; }
+  .print .kop span.hnm { font-family: Cambria;font-size: 1.3em; letter-spacing: 1.5px; margin-bottom: 2px;font-weight:bold;}
+  .print .kop span.addr { font-size: .6em; line-height: 1.3em; }
+  .print .kop .hif2 { float:right; border:1px solid #ccc;width:170px; padding:3px;}
+  .print .kop .hif2 table.cleared td { padding:0; }
+
+  .print h1 { font-family: Arial; font-size: 1.2em; border-bottom: 3px double #000; margin-top: 0; padding: 5px 0; }
+  .print h1 span { font-size: .5em; }
+  .print h1 div { color: #000; font-size: .6em; font-weight: bold; border: 1px solid #000; padding: 0 0 0 5px; margin: 8px 0; background: #eee; }
+  .print h1 div span { font-size: 1em; font-weight: normal; border-left: 1px solid #000; display: inline-block; background: #fff; padding: 5px; margin-left: 5px; }
+
+  .print .pat { font-family: Arial, sans-serif; font-size: 1em; }
+  .print .pat span { display: block; font-size: .6em; padding-bottom: 10px; margin-bottom: 5px; border-bottom: 1px solid #ccc; text-transform: uppercase; }
+  .print .pat span.kls { font-size: .6em; border-bottom: none; padding: 5px 0; color: #666; }
+  .print .pat .mrn { font-size: .6em; float: right; text-align: right; text-transform: uppercase; }
+  .print .pat .mrn span { font-size: 1.8em; border-bottom: none; padding-top: 15px; }
+
+  .print .cleared td { padding: 2px; }
+
+  .print #list table { font-family: 'Tahoma'; font-size: 10px; margin-top: 5px;  }
+  .print #list thead { border-top: 3px double #000!important; border-bottom: 3px double #000!important; }
+  .print #list tr { }
+  .print #list th { font-size: 10px; padding: 4px 0; background: #ffffff; color: #000000; text-align: left; }
+  .print #list td { padding: 2px 0; text-transform: capitalize; background: #fff!important; }
+  .print #list td span { font-size: 1em; }
+
+</style>
+
+
+
+<body onLoad="printPage();">
+<!--<body>-->
+<div class="print" style="width:70%">
+
+	<!--<div class="kop">
+      <img src="{RS_LOGO_PRINT}" style="height: 45px;" />
+      <div class="hif" style="float:left;margin-bottom:25px;">
+        <span class="hnm">{RS NAMEaa}</span>
+        <span class="addr">{RS ADDRESS}</span>
+        <span class="addr">Phone. {RS PHONE} | Fax. {RS_FAX} | WEBSITE : {RS_WEBSITE}</span>
+		<span class="addr">{RS CITY} {RS_ZIP} - {RS PROVINSI}</span>
+      </div>
+	  <div class="hif2">
+            <table width="100%" class="cleared" style="margin-top:0;">
+                <tr>
+                    <td width="45%">Reg. Number. </td>
+                    <td>: {COUNTER}</td>
+                </tr>
+                <tr>
+                    <td >Bill No. </td>
+                    <td>: {BILLNO}</td>
+                </tr>
+                <tr>
+                    <td>Print </td>
+                    <td>: <input name="vprint" id="vprint" type="text" value="{COUNTER_PRINT}" style="border:none;font-size:.95em" readonly="" size="10px" />
+						<input name="vprint_ori" id="vprint_ori" type="hidden" value="{COUNTER_PRINT}" /></td>
+                </tr>
+            </table>  
+	  </div>
+	</div> --> 
+  
+	<table width="100%" class="cleared" style="padding: 0; margin: 0; margin-top: -15px;">
+    	<tr>
+       	    <td style="padding: 0; margin: 0;">
+            </td>
+        </tr>
+    	<!--<tr>
+        	<td class="group label" align="center">KWITANSI</td>
+        </tr>-->
+    	<tr>
+        	<td style="padding: 2px;">
+            	<!-- B: Content -->
+                <table width="100%" style="font-size: .8em;">
+                	<tr>
+                	  <td class="label"><span style="display: block; height: 40px;"></span></td>
+                	  <td width="67%"></td>
+              	  	</tr>
+                	<tr>
+                	  <td class="label"><strong></strong></td>
+                	  <td width="67%"><span style="display: block; font-size: 1.5em; clear: both;"><strong>{BILLNO}</strong></span></td>
+              	  	</tr>
+                	<tr>
+                        <td width="33%" class="label"></td>
+                        <td><span style="display: block; height: 30px;"><input type="text" name="pembayar" id="pembayar2" value="{NAMA}" style="width:100%" onchange="document.getElementById('pembayar').value = document.getElementById('pembayar2').value;" /></span></td>
+                    </tr>
+                	<!--<tr>
+                	  <td class="label">{Pasien}</td>
+                	  <td><strong>{NAMA}</strong></td>
+              	  </tr>-->
+                	<tr {VIEWPENANGGUNG}>
+                	  <td class="label"></td>
+                	  <td></td>
+              	  </tr>
+			<!--<tr>
+                        <td class="label">{Jumlah} *</td>
+                        <td><strong>Rp. {BAYAR}.00</strong></td>
+                    </tr>-->
+                	<tr>
+                        <td class="label"></td>
+                        <td><span style="display: block; height: 75px; font-size: 1.2em; clear: both;">{VTERBILANG}</span></td>
+                    </tr>
+                    <tr>
+                        <td class="label"></td>
+                        <td><textarea name="ket" id="ket2" cols="45" rows="3" style="width:100%;" onchange="document.getElementById('ket').value = document.getElementById('ket2').value;">{TEXT_BAYAR}</textarea><!--{TEXT_BAYAR}--></td>
+                    </tr>
+                </table>
+           	  <!-- E: Content -->
+            </td>
+        </tr>
+    </table>
+
+    <div style="font-family: Arial; white-space: nowrap!important; margin-top: 10px;">
+        <div style="text-align: center; margin: 0 50px; margin-bottom: 10px; font-size: .7em; float:right; width:200px;">
+            <span style="white-space: nowrap!important">
+				{VCITY}, {DATE} <br>
+				Petugas Kasir
+			</span>
+            <span style="display: block; height: 30px;"></span>
+            <span style="white-space: nowrap!important">({VLOGIN})</span>
+        </div>
+        <div style="{DISP_TTD_TERIMA} text-align: center; margin: 0 80px; margin-bottom: 10px; font-size: .7em; float:right; width:200px;">
+            <span style="white-space: nowrap!important">
+            Penerima</span>
+            <span style="display: block; height: 20px;"></span>
+            <span style="white-space: nowrap!important">({NAMA})</span>s
+        </div>
+        <div style="margin-left:80;">
+        <span style="display: block; font-size: .9em; clear: both;"><strong>{BAYAR}.00</strong></span>      
+        </div>
+    </div>
+
+</div>
+
+</body>
+<!-- end print_kwitansi_2.html -->

@@ -1,0 +1,78 @@
+<!-- start rl51pengunjung.html -->
+<script language="javascript">
+
+function print_and_close()
+{
+
+	window.print();
+		
+	window.close();
+	
+}
+function excelin(){
+	
+	$link  = 'cetak.php?mod=report_rl5_list&cmd=rl51_pengunjung';
+	$link += '&bulan='+frm.bulan.value;
+	$link += '&tahun='+frm.tahun.value;
+	$link += '&is_excel=t&{SID}';
+	
+	window.location.replace($link);
+}
+</script>
+
+<div class="general-container">
+
+   <form action="?mod=report_rl5_list&cmd=rl51_pengunjung&tipe=2" method="post" name="frm" class="forms">
+        <header>RL {TITLE} {JUDUL}</header>
+        <div class="padding-10 form-bg">
+            <fieldset class="egt">
+                <div><label>Bulan</label>{VBULAN}</div>
+            </fieldset>
+            <fieldset class="egt">
+                <div><label>Tahun</label>{VTAHUN}</div>
+            </fieldset>
+        </div>
+        <footer>
+            <div class="left">
+                <!-- {EXCEL} -->
+                <form method="post" action="?mod=laboratorium_list_order_search_detail&locid={LOCID}&{SID}"> 
+                <input name="tombol" type="button" class="btn btn-default"  id="tombol" onClick="print_and_close();" value="Print" />
+                <input name="tombol" type="button" class="btn btn-default" id="excel" onclick="excelin();" value="Export to Excel" />
+                <input name="id_show" id="id_show" type="hidden" value="n" />
+                </form>
+            </div>
+            <input type="submit" class="btn btn-primary" name="submit" value="Cari" class="submit" /> 
+        </footer>
+    </form>
+
+
+
+    <table width="100%" class="typ1 strp">
+        <thead>
+      <tr align="center">
+        <th class="label" width="5%">NO</th>
+        <th class="label">JENIS KEGIATAN</th>
+        <th class="label" width="10%">JUMLAH</th>
+      </tr>
+      <tr align="center">
+        <th class="label">1</th>
+        <th class="label">2</th>
+        <th class="label">3</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr>
+        <td  align="center">1</td>
+        <td>Pengunjung Baru</td>
+        <td  align="center">{VJMBR}</td>
+      </tr>
+      <tr>
+        <td  align="center">2</td>
+        <td>Pengunjung Lama</td>
+        <td  align="center">{VJMLM}</td>
+      </tr>
+      </tbody>
+    </table>
+
+</div>
+<!-- end sl4ranap.html -->

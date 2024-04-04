@@ -1,0 +1,71 @@
+<!-- start add_sms.html -->
+<script language="JavaScript" src="images/popUp.js"></script>
+<SCRIPT LANGUAGE="JavaScript">
+var cmax = 600;
+var init_sel = new Array();
+function textChanged()
+{
+	if ((cmax - document.frm.pesan.value.length)<0)
+	{
+		document.frm.pesan.value = document.frm.pesan.value.substr(0, cmax);
+	}
+	document.frm.cleft.value = cmax - document.frm.pesan.value.length;	
+}
+
+function setNumber(n)
+{
+	document.frm.nomor.value = n;
+}
+
+function chkfrm()
+{
+	if(!checkBlank(frm.nomor)) return false;
+	return true;
+}
+</script>
+<h1>Free SMS</h1>
+<form action="?mod=sms&cmd=send_sms&type=3&{SID}" name="frm" id="frm" method="post" onSubmit="return chkfrm();" style="width: 600px; margin: 20px auto;">
+<input type="hidden" name="cusername" value="{VCURUSER}">
+<table width="100%">
+    <tbody>
+        <tr>
+            <td colspan="2" class="label">
+            Mobile Phone No</td>
+            </tr>
+            <tr>
+            <td colspan="2">
+
+            {NOHP}	
+            
+                <input type="button" value="Contact" onclick="NewWindow('?mod=crm_noheader&cmd=contact&bmc=true&{SID}', 'ctcsmsbmc', 450, 450, 'yes');return false;" /> &nbsp; Message (Max <script language="JavaScript">document.write(cmax);</script> Characters)
+                        </td>
+            </tr>
+            <tr>
+            <td class="label">
+            Messages            </td>
+                        </tr>
+            <tr>
+
+            <td colspan="2">
+
+            <textarea name="pesan" rows="5" wrap="physical" style="width: 100%" onChange="textChanged()" onKeyUp="textChanged()"></textarea>
+            
+            <input name="cleft" readonly="true" value="" size="5" type="text" >
+            Character left
+            
+            </td>
+        </tr>
+    </tbody>
+</table>
+<input  value="SEND SMS" type="submit">
+</form>
+
+<table width="100%">
+    <tr align="center">
+        <td>{MSG}</td>
+    </tr>
+</table>
+<script language="JavaScript">document.frm.cleft.value = cmax;</script>
+
+<!-- end add_sms.html -->
+

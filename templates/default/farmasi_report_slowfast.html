@@ -1,0 +1,121 @@
+<!-- start farmasi_report_slowfast.html -->
+<div class="general-container">
+
+    <!-- BEGIN DYNAMIC BLOCK: html -->
+    <!-- BEGIN DYNAMIC BLOCK: xlshide -->
+    <form action="" method="GET" id="frm1" name="frm1" class="forms">
+        <header>{TITLE}</header>
+        <input type="hidden" name="mod" value="farmasi_report" />
+        <input type="hidden" name="cmd" value="slowfast_moving_report" />
+        <input type="hidden" name="xls" value="" />
+        <div class="padding-10 form-bg">
+            <fieldset class="fot">
+                <div>
+                    <label class="float-fix">Periode</label>
+                    <input class="float" style="width: 80%;" type="text" name="tgl1" id="tgl1" size="11" maxlength="10" value="{tgl1}" readonly="readonly" /> 
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+                </div>
+            </fieldset>
+            <fieldset class="fot">
+                <div>
+                    <label>{Jenis Report}</label>
+                    {combo_report}
+                </div>
+            </fieldset>
+            <fieldset class="fot">
+                <div>
+                    <label>{ruangan}</label>
+                    {combo_ruangan}
+                </div>
+            </fieldset>
+            <fieldset class="fot">
+                <div>
+                    <label>{Obat_Log}</label>
+                    {CB_OBT_LOG}
+                </div>
+            </fieldset>
+						<fieldset class="fot">
+                <div>
+                    <label>Jenis Transaksi</label>
+                    {combo_trans}
+                </div>
+            </fieldset>
+            <div class="clear-fix clear"></div>            
+            <fieldset class="thd">
+                <div>
+                    <label>Golongan</label>
+                    {combo_golongan}
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{kategori barang}</label>
+                    {CB_KATBRG}
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>Jumlah Slow/Fast</label>
+                    <input type="text" name="limit_data" id="limit_data" value="{VLIMIT}" />
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{barang}</label>
+                    <input type="text" name="brg" value="{brg}"/>
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <div class="left">
+                <input class="btn btn-default" type="button" value=" &nbsp; x l s &nbsp; " onclick="frm1.xls.value='yes';frm1.submit();" />
+                <input class="btn btn-default" type="button" value=" &nbsp; Print &nbsp; " onclick="frm1.xls.value='';" />
+            </div>
+            <input class="btn btn-primary" type="submit" value="Search" name="search" onclick="frm1.xls.value='';" />
+        </footer>
+    </form>
+    <!-- END DYNAMIC BLOCK: xlshide -->
+    <!-- END DYNAMIC BLOCK: html -->
+
+
+    <table width="100%" id="mainTablex" class="typ1 strp">
+
+      <thead align="center">
+            <th width="5%">{KODE}</th>
+            <th>{ITEM}</th>
+            <th>Golongan</th>
+            <th>Ruangan</th>
+            <th>{SAT}</th><th>Frequensi</th>
+            <th>{AKHIR}</th>
+            <th>STOK</th>
+			<th>Keterangan</th>
+            <th style="display:none">TGL EXP</th>
+            <th style="display:none">BATCH NUMBER</th>
+      </thead>
+      <tbody>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+      <tr> 
+        <td align="center">{VKODE}</td>
+        <td>{VITEM}</td>
+        <td>{VGOL}</td>
+        <td>{VRUANGAN}</td>
+        <td>{VSAT}</td>
+		<td align="right">{VFREQUENSI}</td>
+        <td align="right">{VAKHIR}</td>
+        <td>{VSTOK}</td>
+		<td>{VKETERANGAN}</td>
+        <td align="center" style="display:none">{VEXP_DATE}</td>
+        <td style="display:none">{VBATCH}</td>
+      </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+    </tbody>
+    <tfoot>
+        <tr>
+            <td class="paging" colspan="12">{PREVNEXT}</td>
+        </tr>
+    </tfoot>
+    </table>
+
+</div>
+<script>if(typeof tableScroll == 'function'){tableScroll('mainTable');}</script>
+<!-- end farmasi_report_slowfast.html -->

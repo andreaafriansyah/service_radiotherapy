@@ -1,0 +1,169 @@
+<!-- start nurse_detail.html --> 
+<script>
+function winconfirm(){
+	question = confirm("Hapus Data Nurse ?")
+	if (question != "0"){
+		window.location.replace('?mod=nurse_register&act=delete&pid={VPID}&empid={VEMPID}');
+	}
+}
+</script>
+<h1>{Data_Identitas_Perawat}</h1> 
+<form name="frm" action="?mod=nurse_act_detail&{SID}" method="post">
+    <div class="tableTitle" style="margin: 0;">
+		{TITLE_DETAIL}
+	</div>
+	<table width="100%">
+	<tr>
+    	<td width="30%" align="left" class="label">{IS_NURSE}</td>
+        <td colspan="3" align="left" >{VIS_NURSE}</td>
+	</tr>
+  <tr>
+          <td align="left" class="label">{SHORT_ID}</td>
+          <td colspan="3" align="left" >{VSHORT_ID}</td>
+  </tr>
+	<tr>
+		<td width="30%" align="left" class="label">{NAME}</td>
+        <td colspan="2" align="left" >{VNAME_REAL} {VNAME_MARGA}</td>
+        <td align="center"><input type="button" name="active"  value="{VACTIVE}" onClick="NewWindow('?mod=nurse_discharged&empid={VEMPID}&{SID}','nurse_activasi','450','170','auto');return false;" /></td>
+	</tr>
+	<tr>
+		<td align="left" class="label">{NAME_FAMILY}</td>
+        <td colspan="3" align="left" >{VNAME_FAMILY}</td>
+	</tr>
+	<tr>
+        <td align="left" class="label">{NAT_IDNR} </td>
+        <td colspan="3" align="left" >{VNAT_IDNR}</td>
+	</tr>
+	<tr>
+        <td align="left" class="label">{DATE_BIRTH} </td>
+        <td colspan="3" align="left" >{VBIRTH_PLACE}, {VBIRTH_DATE}</td>
+	</tr>
+	<tr>
+        <td align="left" class="label">{SEX} </td>
+        <td colspan="3" align="left" >{VSEX}</td>
+	</tr>
+	<tr>
+        <td align="left" class="label">{CITIZENSHIP} </td>
+        <td colspan="3" align="left" >{VCITIZENSHIP}</td>
+	</tr>
+	<tr>
+        <td align="left" class="label">{RELIGION} </td>
+        <td colspan="3" align="left" >{VRELIGION}</td>
+	</tr>
+	<tr>
+        <td align="left" class="label">{LAST_EDU}</td>
+        <td colspan="3" align="left" >{VLAST_EDU}</td>
+	</tr>
+	<tr>
+	    <td align="left" class="label">{JOB}</td>
+        <td colspan="3" align="left" >{VJOB}</td>
+	</tr>
+    <tr>
+		<td colspan="1" class="label">
+			Tenaga Medis / non Medis		</td>
+		<td colspan="3">{STATUS}</td>
+	</tr>
+	</table>
+    <div class="tableTitle" style="margin: 0;">
+		{ADDR_DESC}
+	</div>
+	<table width="100%">
+	<tr>
+          <td width="30%" align="left" class="label">{ADDR_STR}</td>
+          <td colspan="3" align="left" ><p>{VADDR_STR}</p></td>
+	</tr>
+	<tr>
+          <td align="left" class="label">{KELURAHAN}</td>
+          <td width="30%" align="left" >{VKELURAHAN}</td>
+          <td width="20%" align="right" class="label">{ADDR_ZIP}&nbsp;&nbsp;</td>
+          <td align="left" >{VADDR_ZIP}</td>
+	</tr>
+	<tr>
+          <td align="left" class="label"> {KECAMATAN}</td>
+          <td align="left" >{VKECAMATAN}</td>
+          <td align="right" class="label">{PH_NR}&nbsp;&nbsp;</td>
+          <td align="left" >{VPH_CODE}-{VPH_NR}</td>
+	</tr>
+	<tr>
+          <td align="left" class="label">{KABUPATEN}&nbsp;&nbsp;</td>
+          <td align="left" >{VKABUPATEN}</td>
+          <td align="right" class="label">{MOBILE_NR}&nbsp;&nbsp; </td>
+          <td align="left" >{VMOBILE_NR}</td>
+	</tr>
+	<tr>
+          <td align="left" class="label">{ADDR_PROV}</td>
+          <td align="left" >{VADDR_PROV}</td>
+          <td align="right" >&nbsp;</td>
+          <td align="left" >&nbsp;</td>
+	</tr>
+	</table>
+    <div class="tableTitle" style="margin: 0;">
+		{OFF_ADDRESS}
+	</div>
+	<table width="100%">
+	<tr>
+          <td width="30%" align="left" class="label">{OFF_ADDR}</td>
+          <td colspan="3" align="left" ><p>{VOFF_ADDR}</p></td>
+	</tr>
+	<tr>
+          <td align="left" class="label">{OPH_NR}&nbsp;&nbsp;</td>
+          <td colspan="3" align="left" >{VOPH_CODE}-{VOPH_NR}</td> 
+	</tr>
+	</table>
+    <div class="tableTitle" style="margin: 0;">
+		{JOB_DESC}
+	</div>
+	<table width="100%">
+	<tr>
+          <td width="30%" align="left" class="label">{NIK}</td>
+          <td colspan="3" align="left" >{VNIK}</td>
+	</tr>
+	<tr>
+          <td width="30%" align="left" class="label">{NURSE_ID}</td>
+          <td colspan="3" align="left" >{VNURSE_ID}</td>
+	</tr>
+	<tr>
+          <td align="left" class="label">{CONTRACT_CLASS}</td>
+          <td colspan="3" align="left" >{VCONTRACT_CLASS}</td>
+	</tr>
+	<tr>
+          <td align="left" class="label">{JOB_FUNCTION_TITLE}</td>
+          <td colspan="3" align="left" >{VJOB_FUNCTION_TITLE}</td>
+	</tr>
+	<tr>
+          <td align="left" class="label">{DATE_JOIN}</td>
+          <td colspan="3" align="left" >{VDATE_JOIN}</td>
+	</tr>
+	<tr>
+          <td align="left" class="label">{DATE_EXIT}</td>
+          <td colspan="3" align="left" >{VDATE_EXIT}</td>
+	</tr>
+	<tr>
+          <td align="left" class="label">{CONTRACT_START}</td>
+          <td colspan="3" align="left" >{VCONTRACT_START}</td>
+	</tr>
+	<tr>
+          <td align="left" class="label">{CONTRACT_END}</td>
+          <td colspan="3" align="left" >{VCONTRACT_END}</td>
+	</tr>
+	<tr>
+          <td align="left" class="label">{DEPT}</td>
+          <td colspan="3" align="left" >
+		  	<table cellspacing="2"   width="100%">
+              <!-- BEGIN DYNAMIC BLOCK: dept -->
+              <tr>{VDEPT_TARGET}</tr>
+              <!-- END DYNAMIC BLOCK: dept -->
+            </table>
+		  </td>
+	</tr>
+	</table>
+    
+    <td  align="center">
+		<input name="pid" type="hidden" value="{VPID}">
+		<input name="empid" type="hidden" value="{VEMPID}">
+    	<input name="edit" type="submit"  value="{EDIT}">
+    	<input name="back" type="button"  value="{Kembali}" onClick="history.back();"> 
+	</td>			
+	<!-- <input name="delete" type="button"  value="{DELETE}" onClick="winconfirm();return false;"> -->
+</form>
+<!-- end nurse_detail.html -->

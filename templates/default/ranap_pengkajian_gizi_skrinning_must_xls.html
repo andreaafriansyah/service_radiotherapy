@@ -1,0 +1,102 @@
+<!--Start rajal_pengkajian_gizi_skrinning_must_print.html-->
+<script src="images/adm.js"></script>
+<script type="text/javascript">
+function printPage() 
+{   
+  document.getElementById('divButtons').style.display='none'; 
+  window.print();
+    document.getElementById('divButtons').style.display='';
+  return false;
+} 
+
+function hideMe(id) {
+    document.getElementById(id).style.display = 'none';  
+}
+
+</script>
+<style type="text/css">
+table {
+    border-collapse:inherit;
+    border-spacing: 0;
+}
+</style>
+
+<!-- B: Page Print -->
+<div class="print_function" id="divButtons">
+  <input type="button" id="print" name="print" value="Print" onclick="printPage();" />
+ <!-- <input type="button" id="show" value="Reload" onclick="window.location.reload();" />-->
+  <input type="button" value="Close" onclick="window.close();" />
+</div>   
+<div class="print">
+	<div class="subwrap">
+	    <table width="100%" border="1">
+	        <tr>
+	            <td rowspan="7" align="center" width="15%" style="vertical-align: middle;"><img src="images/logo.png" width="50px;"><br><br><p style="font-size: 14px;"><b>RS ROEMANI MUHAMMADIYAH SEMARANG</b></p></td>
+	            <td colspan="4" align="center"><p style="font-size: 14px;"><b>LEMBAR SKRINNING LANJUT (METODE MUST)</b></p></td>
+	        </tr>
+	        <tr>
+	        	<td colspan="4" align="center"><p style="font-size: 14px;"><b>(di isi oleh ahli di isi oleh ahli gizi)</b></p></td>
+	        </tr>
+	        <tr>
+	        	<td>Nama</td>
+	        	<td>: {NAMA_PASIEN}</td>
+	        	<td>Ruang</td>
+	        	<td>: {RUANG}</td>
+	        </tr>
+	        <tr>
+	        	<td>NO RM</td>
+	        	<td>: {NORM}</td>
+	        	<td>Kelas</td>
+	        	<td>: {KELAS}</td>
+	        </tr>
+	        <tr>
+	        	<td>Tgl Lahir</td>
+	        	<td>: {TGL_LAHIR}</td>
+	        	<td>Tgl Masuk</td>
+	        	<td>: {TGL_MASUK}</td>
+	        </tr>
+	        <tr>
+	        	<td>Jenis Kelamin</td>
+	        	<td>: {JK}</td>
+	        	<td>Jam</td>
+	        	<td>: {JAM}</td>
+	        </tr>
+	        <tr>
+	        	<td colspan="4" align="center" style="background-color: yellow; height: 20px;">Tempelkan barcot bila tersedia</td>
+	        </tr>
+	    </table>
+		<table width="100%" border="1" style="border-bottom: 1px solid black;">
+			<tr>
+				<th width="70%" colspan="4">Parameter</th>
+				<th>Skor</th>
+			</tr>
+			<tr>
+				<td class="label" colspan="5">IMT Pasien (kg/m2)</td>
+			</tr>
+			<tr>
+				<td colspan="4">{VIMT1}{VIMT2}{VIMT3}</td>
+				<td align="center">{VIMT}</td>
+			</tr>
+			<tr>
+				<td class="label" colspan="5">Presentase penurunan berat badan secara tidak sengaja (3-6 bulan yang lalu)</td>
+			</tr>
+			<tr>
+				<td colspan="4">{VPRESENTASI1}{VPRESENTASI2}{VPRESENTASI3}</td>
+				<td style="text-align: center">{VPRESENTASI}</td>
+			</tr>
+			<tr>
+				<td colspan="4">{VPENYAKIT_BERAT}</td>
+				<td style="text-align: center">{VPENYAKIT_BERATT}</td>
+			</tr>
+			<tr>
+				<td class="label" colspan="4">Total Skor</td>
+				<td align="center" class="label">{TOTAL}</td>
+			</tr>
+			<tr>
+				<td colspan="5"><b>NB:</b><br>Total skor 0 (risiko rendah), lakukan skrinning ulang satu minggu kedepan<br>Total skor 2 (risiko sedang), lakukan assesment asupan makan selama 3 hari<br>Total skor >= 2 lakukan asuhan gizi </td>
+			</tr>
+		</table>
+	</div>
+</div>
+
+<!-- end rajal_pengkajian_gizi_skrinning_must_print -->

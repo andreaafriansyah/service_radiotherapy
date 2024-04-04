@@ -1,0 +1,64 @@
+<!-- start select_mst_barang -->
+<script language="javascript">
+    $(document).ready(function()
+    {
+       $("input#keyw").focus(); 
+    });
+    function input_kode(kode)
+    {
+      window.close();
+    }
+</script>
+<div class="popwrap">
+    <div class="popheader clear">
+        <form class="forms clear" name="frm" action="?mod=pharmacy_depot_item&cmd=popup_select_item&{SID}" method="GET">
+            <header>Select Item</header>
+            <input type="hidden" name="is_rujuk" value="{VRUJUK}" />
+            <input type="hidden" name="mod" value="pharmacy_depot_item" />
+            <input type="hidden" name="cmd" value="popup_select_item" />
+            <input type="hidden" name="kecil" value="{VKECIL}" />
+            <input type="hidden"  name="keyw_sta" id="keyw_sta" value="{VKEYSTA}" />
+            <div class="padding-10 form-bg">
+                <fieldset>
+                    <div>
+                        <label class="float-fix">Search</label>
+                        <input class="float" style="width: 90%;" type="text" name="keyw" id="keyw" />
+                        <input class="float append button" name="button" type="submit"   value=" ... " />
+                    </div>
+                </fieldset>
+            </div>
+        </form>
+    </div>
+    <div class="popcontent">
+
+        <table width="100%" class="typ2 strp">
+            <thead align="center">
+                <th width="11%">Kode Item</th>
+                <th>Nama Item</th>
+                <th width="25%">Satuan</th>
+                <th width="8%">&nbsp;</th>
+            </thead>
+            <tbody>
+                <!-- BEGIN DYNAMIC BLOCK: row -->
+                <tr>
+                <td>{VKODEASLI}</td>
+                <td>{VITEM}</td>
+                <td>{VSAT}</td>
+                <td align="center"><input type="button" class="buttons" value="Select" onclick="{VKODES}window.close();" /></td>
+                </tr>
+                <!-- END DYNAMIC BLOCK: row -->
+            </tbody>
+            <tfoot>
+                <tr><td colspan="4" align="center" class="paging">{PREVNEXT}</td></tr>
+            </tfoot>
+        </table>
+
+    </div>
+    <div class="popfooter">
+        <input class="btn btn-primary" type="button" value="Close" onclick="'window.close();">
+    </div>
+</div>
+
+
+
+<!-- end select_mst_barang -->

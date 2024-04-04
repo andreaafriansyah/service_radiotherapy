@@ -1,0 +1,97 @@
+<!-- start ar_report_aging.html -->
+
+<script language="JavaScript">
+
+function edit_notes(BARIS,NOTES){
+		
+	var tbl = document.getElementById("table");
+	var brs = tbl.rows[BARIS];
+	var cel=brs.cells[9];
+	var data=cel.innerHTML;
+	cel.innerHTML = NOTES;
+ 
+}
+</script>
+<h1>Debtor Aging</h1>
+<FORM METHOD=POST action="?mod=report_company_bill_noheader&cmd=report_ar_aging&{SID}" name="login_form" style="width: 900px;" class="centered">
+<table width="100%">
+    <tr> 
+        <td width="20%" class="label">Date Period Until</td>
+        <td width="20%"> 
+        <select name="d" >{D}
+        </select>
+        / 
+        <select name="m" >{M}
+        </select>
+        / 
+        <select name="y" >{Y}
+        </select> 
+        </td>
+        <td width="20%" class="label">Billing Type</td>
+        <td width="25%">
+        <select name="is_corporate" >
+        <option value="t" {SELECT_T}>CORPORATE</option>
+        <option value="f" {SELECT_F}>PRIVATE</option>
+        </select>
+        <input type=hidden name=show_now value="{SHOW}">
+        <input name="login_button" type="submit"  value="SHOW AR AGING REPORT" onClick="document.login_form.login_button.disabled=true;document.login_form.login_button.bgcolor='#ABB4CC';document.login_form.login_button.value='PLEASE WAIT ....';document.login_form.show_now.value='yes';document.login_form.submit();">
+        {SAVE_TO_EXCEL}
+        </td>
+    </tr> 
+</table>
+</FORM>
+<form>
+<table width="100%">
+    <tr>
+        <th width="5%"  rowspan="2">NO</th>
+      <th rowspan="2">MRN</th>
+      <th align="center" rowspan="2">PATIENT NAME</th>
+      <th rowspan="2">BILL</th>
+      <th rowspan="2">REGNO</th>
+      <th rowspan="2">GUARANTOR</th>
+      <th rowspan="2">REG.DATE</th>
+      <th rowspan="2">CHECKOUT</th>
+      <th rowspan="2">AGE</th>
+      <th rowspan="2">BILL AMOUNT</th>
+      <th rowspan="2">OUTSTANDING</th>
+      <th colspan="4">AGING OUTSTANDING</th>
+    </tr>
+    <tr>
+        <th align="center">0-30</th>
+        <th align="center">30-60</th>
+        <th align="center">60-90</th>
+        <th align="center">&gt;=90</th>
+    </tr>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr >
+        <td>{VNO}</td>
+        <td>{VMRN}</td>
+        <td>{VPATIENT}</td>
+        <td>{VBILLNO}</td>
+        <td>{VREGNO}</td>
+        <td>{VGUARANTOR}</td>
+        <td align="center">{VREG_DATE}</td>
+        <td align="center">{VCHECKOUT}</td>
+        <td align="center">{VAGE}</td>
+        <td align="right">{VBILL}</td>
+        <td align="right">{VOST} </td>
+        <td align="right">{VAG1} </td>
+        <td align="right">{VAG2} </td>
+        <td align="right">{VAG3} </td>
+        <td align="right">{VAG4} </td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+    <tr>
+        <td align="right" colspan="9" class="labtal">Sub Total</td>
+        <td align="right" nowrap class="labtal">{jml_bill}</td>
+        <td align="right" nowrap class="labtal">{jml_ost}</td>
+        <td align="right" nowrap class="labtal">{jml_up1}</td>
+        <td align="right" nowrap class="labtal">{jml_up2}</td>
+        <td align="right" nowrap class="labtal">{jml_up3}</td>
+        <td align="right" nowrap class="labtal">{jml_up4}</td>
+    </tr>
+</table>
+{SAVE_TO_EXCEL}
+</FORM>
+
+<!-- end ar_report_aging.html -->

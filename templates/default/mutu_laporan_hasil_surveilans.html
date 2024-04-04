@@ -1,0 +1,125 @@
+<!-- START: mutu_laporan_hasil_surveilans.html -->
+<script type="text/javascript">
+function do_printxls(type) {
+    $link = "printnew.php?mod=mutu_nh&cmd=mutu_laporan_hasil_surveilans";
+    $link += "&y=" + frm.y.value;
+    $link += "&room_id=" + frm.room_id.value;
+
+    if (type == 1) {
+        $link += "&is_excel=yes";
+        window.location.replace($link);
+    } else {
+        $link += "&is_print=yes";
+        popFullScreen($link);
+    };
+}
+</script>
+<style type="text/css">
+.listing thead th {
+    white-space: nowrap;
+}
+
+.listing tbody td {
+    white-space: nowrap;
+    min-width: 100px;
+}
+</style>
+<div class="general-container">
+    <form name="frm" id="frm" method="POST" action="?mod=mutu&cmd=mutu_laporan_hasil_surveilans&{SID}" class="forms">
+        <header>{TITLE}</header>
+        <table width="100%" class="typ1 strp">
+            <tr>
+                <td class="label" width="20%">{PERIODE}</td>
+                <td width="30%">{CBTHN}</td>
+            </tr>
+            <tr>
+                <td class="label">{ROOM}</td>
+                <td>{CBROOM}</td>
+            </tr>
+        </table>
+        <footer>
+            <input class="btn btn-primary" type="submit" name="view" id="view" value="{{Lihat}}" />&nbsp;
+            <input class="btn btn-secondary" type="button" name="xls" id="xls" value="{{Ekspor Ke Excel}}" onclick="do_printxls(1);" />&nbsp;
+            <input class="btn btn-secondary" type="button" name="print" id="print" value="{{Cetak}}" onclick="do_printxls();" />
+        </footer>
+    </form>
+    <div class="listing" style="overflow: auto;">
+        <table width="100%" class="strp typ1">
+            <thead>
+                <tr>
+                    <th width="10%" rowspan="3">{BLN}</th>
+                    <th width="10%" colspan="25">{VAR}</th>
+                </tr>
+                <tr>
+                    <th colspan="3">CVL</th>
+                    <th colspan="3">IVL</th>
+                    <th colspan="3">UC</th>
+                    <th colspan="6">&nbsp;</th>
+                    <th colspan="3">{TIRAH}</th>
+                    <th colspan="3">ETT / VENT</th>
+                    <th colspan="3">{TIRAH}</th>
+                    <th rowspan="3">{TUSUK}</th>
+                </tr>
+                <tr>
+                    <th>{N_CVL}</th>
+                    <th>{JML_IADP}</th>
+                    <th>&permil;</th>
+                    <th>{N_IVL}</th>
+                    <th>PLEB</th>
+                    <th>&permil;</th>
+                    <th>N</th>
+                    <th>ISK</th>
+                    <th>&permil;</th>
+                    <th>B</th>
+                    <th>BT</th>
+                    <th>T</th>
+                    <th>K</th>
+                    <th>IDO</th>
+                    <th>%</th>
+                    <th>N</th>
+                    <th>HAP</th>
+                    <th>&permil;</th>
+                    <th>N</th>
+                    <th>VAP</th>
+                    <th>&permil;</th>
+                    <th>N</th>
+                    <th>DEKUB</th>
+                    <th>&permil;</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- BEGIN DYNAMIC BLOCK: row -->
+                <tr>
+                    <td>{VBLN}</td>
+                    <td align="center">{VCVL}</td>
+                    <td align="center">{VADP}</td>
+                    <td align="center">{VPCVL}</td>
+                    <td align="center">{VIVL}</td>
+                    <td align="center">{VPLEB}</td>
+                    <td align="center">{VPIVL}</td>
+                    <td align="center">{VUC}</td>
+                    <td align="center">{VISK}</td>
+                    <td align="center">{VPUC}</td>
+                    <td align="center">{VB}</td>
+                    <td align="center">{VBT}</td>
+                    <td align="center">{VT}</td>
+                    <td align="center">{VK}</td>
+                    <td align="center">{VIDO}</td>
+                    <td align="center"></td>
+                    <td align="center">{VTB}</td>
+                    <td align="center">{VHAP}</td>
+                    <td align="center">{VPTB}</td>
+                    <td align="center">{VVENT}</td>
+                    <td align="center">{VVAP}</td>
+                    <td align="center">{VPVAP}</td>
+                    <td align="center">{VTB2}</td>
+                    <td align="center">{VDEKUB}</td>
+                    <td align="center">{VPTB2}</td>
+                    <td align="center">{VTUSUK}</td>
+                </tr>
+                <!-- END DYNAMIC BLOCK: row -->
+            </tbody>
+        </table>
+    </div>
+</div>
+<!-- END: mutu_laporan_hasil_surveilans.html -->

@@ -1,0 +1,786 @@
+<div class="row">
+	<section id="widget-grid">
+    <div class="col-sm-12 margin-bottom-10">
+
+    	<div class="col-xs-12 col-sm-2 no-padding">
+        <div class="side-nav no-padding">
+        	{NAV}
+        </div>
+      </div>
+
+			<div class="col-xs-12 col-sm-10 no-padding" id="contentSOAP">
+
+				{PROFILE_HEADER}
+				
+				{ALERT}
+
+				<div class="row">
+					<div class="col-xs-12 col-sm-12 col-lg12">
+						<div class="well well-clr no-padding txt-color-red">
+
+							<!--<a class="btn btn-lg btn-default pull-right" id="addDocument" rel="tooltip" title="{{Tambah Assesment}}" data-placement="left" data-regpid="{REGPID}">
+								<i class="fa fa-edit"></i>
+							</a>-->
+
+							<div class="hidden" id="DivAddTransferPatients">
+								<a id="ADDTRANSFERPATIENTS" class="btn btn-lg btn-default" data-placement="top" data-original-title="Entry ???" data-toggle="modal" data-target="#entryModal">
+									<i class="fa fa-edit"></i>
+								</a>
+							</div>
+
+							<a class="btn btn-lg btn-default pull-right" style="display: none;" id="addCatper" rel="tooltip" title="{{Tambah Catatan Perawat}}" data-placement="left" data-regpid="{REGPID}">
+								<i class="fa fa-edit"></i>
+							</a>
+
+							<b class="font-lg">{{LAPORAN ESWL}}</b><br><small class="text-muted"></small>
+						</div>
+					</div>
+				</div>
+				<div id="LoadingNya" style="display: none;" align="center">
+					<span class="loading-stat-data">
+						<i class="fa fa-refresh fa-spin fa-lg"></i> Loading data...</span>
+				</div>
+				<div class="row" id="listPraAnestesiSedasi">
+					<div class="col-xs-12 col-sm-12 col-lg-12">
+						<div class="well well-clr no-padding">
+							<!-- <ul class="neutral-list font-xs" id="outputPatientNotes"></ul> -->
+							<div class="jarviswidget" id="soap-content">
+								<div class="widget-body">
+									<div class="tab-content no-padding">
+
+										<!-- start pasca-anastesi.html -->
+										<div class="subwrap">
+											<form class="smart-form" action="" method="GET" name="feswl" id="feswl">
+												<input class="form-control" type="hidden" myid="check_cara" name="alid" value="{ALID}">
+												<input class="form-control" type="hidden" myid="check_cara" name="pid" value="{PID}">
+												<input class="form-control" type="hidden" myid="check_cara" name="regpid" value="{REGPID}">
+
+												<section>
+												  <table id="scrolled" class="table table-stripped table-bordered">
+														<tr>
+															<td width="50%">
+																
+																<section>
+																	<table id="scrolled" class="table table-stripped table-bordered">	
+																		<tbody>
+																			<tr>
+																				<td>
+																					<section>
+																						<div class="row">
+																							<div class="col col-4">
+																								Tanggal :
+																							</div>
+																							<div class="col col-4">																											
+																								<label class="input">
+																									<i class="icon-append fa fa-calendar"></i>																									
+																									<input name="tgl_eswl" id="tgl_eswl" class="datepicker input-sm" data-dateformat="dd-mm-yy" readonly placeholder="Tanggal ESWL" type="text" myid="check_cara">
+																								</label>
+																							</div>
+																						</div>
+																					</section>
+																					<section>
+																						<div class="row">
+																							<div class="col col-4">
+																								Dokter Urologi :
+																							</div>
+																							<div class="col col-8">
+																								<label class="select">
+																									{cbDocUrologi}
+																									 <i></i>
+																								</label>
+																							</div>
+																						</div>
+																					</section>
+																					<section>
+																						<div class="row">
+																							<div class="col col-4">
+																								Diagnosa Awal :
+																							</div>
+																							<div class="col col-8">
+																								<label class="textarea">
+																									<textarea type="textarea"name="eswl_diagnosa_awal" id="eswl_diagnosa_awal" myid="check_cara"></textarea>	
+																								</label>
+																							</div>
+																						</div>
+																					</section>
+																					<section>
+																						<div class="row">
+																							<div class="col col-4">
+																								Besar Batu :
+																							</div>
+																							<div class="col col-8">
+																								<label class="input">
+																									<input type="text" name="eswl_besar_batu" id="eswl_besar_batu" myid="check_cara" style="width: 55%; float: left;"> 
+																									<i></i>{{mm, radio opaq / lusen}}
+																								</label>
+																							</div>																							
+																						</div>
+																					</section>
+																					<section>
+																						<div class="row">
+																							<div class="col col-2">
+																								Penunjang Diagnostik :
+																							</div>
+																							<div class="col col-2">
+																								<label class="radio">
+																									<input type="radio" name="eswl_penunjang_diagnostik" id="eswl_penunjang_diagnostik_usg" value="USG" myid="check_cara">
+																									<i></i>{{USG}}
+																								</label>
+																							</div>
+																							<div class="col col-2">
+																								<label class="radio">
+																									<input type="radio" name="eswl_penunjang_diagnostik" id="eswl_penunjang_diagnostik_bno" value="BNO" myid="check_cara">
+																									<i></i>{{BNO}}
+																								</label>
+																							</div>
+																							<div class="col col-3">
+																								<label class="radio">
+																									<input type="radio" name="eswl_penunjang_diagnostik" id="eswl_penunjang_diagnostik_bno_ivp" value="BNO-IVP" myid="check_cara">
+																									<i></i>{{BNO-IVP}}
+																								</label>
+																							</div>
+																							<div class="col col-2">
+																								<label class="radio">
+																									<input type="radio" name="eswl_penunjang_diagnostik" id="eswl_penunjang_diagnostik_ct_uro" value="CT Uro" myid="check_cara">
+																									<i></i>{{CT Uro}}
+																								</label>
+																							</div>
+																						</div>
+																					</section>
+																					<section>
+																						<div class="row">
+																							<div class="col col-4">																								
+																								Diagnosa Akhir :																								
+																								<label class="label">
+			                                            <a id="SelectOrder" class="btn btn-default btn-sm" data-type="3" data-index="1">
+		                                                <i class="fa fa-edit"></i>
+		                                                Pilih Order
+			                                            </a>
+				                                        </label>																								
+																							</div>
+																							<div class="col col-8">
+																								<label class="textarea">
+																									<textarea type="textarea"name="eswl_diagnosa_akhir" id="eswl_diagnosa_akhir" myid="check_cara"></textarea>	
+																								</label>
+																							</div>																							
+																						</div>
+																					</section>
+																					<section>
+																						<div class="row">
+																							<div class="col col-4">
+																								Tindakan :
+																							</div>
+																							<div class="col col-8">
+																								<label class="input">
+																									<input type="text" name="eswl_tindakan" id="eswl_tindakan" myid="check_cara"> 	
+																								</label>
+																							</div>
+																						</div>
+																					</section>
+																					<section>
+																						<div class="row">
+																							<div class="col col-4">
+																								Medikasi Pra ESWL :
+																							</div>
+																							<div class="col col-8">
+																								<label class="textarea">
+																									<textarea type="textarea"name="medikasi_pra_eswl" id="medikasi_pra_eswl" myid="check_cara"></textarea>	
+																								</label>
+																							</div>																							
+																						</div>
+																					</section>
+																					<section>
+																						<div class="row">
+																							<div class="col col-4">
+																								Jenis Anestesi :
+																							</div>
+																							<div class="col col-2">
+																								<label class="radio">
+																									<input type="radio" name="eswl_jenis_anestesi" id="eswl_jenis_anestesi_lokal" value="Lokal" myid="check_cara">
+																									<i></i>{{Lokal}}
+																								</label>
+																							</div>
+																							<div class="col col-2">
+																								<label class="radio">
+																									<input type="radio" name="eswl_jenis_anestesi" id="eswl_jenis_anestesi_spinal" value="Spinal" myid="check_cara">
+																									<i></i>{{Spinal}}
+																								</label>
+																							</div>
+																							<div class="col col-3">
+																								<label class="radio">
+																									<input type="radio" name="eswl_jenis_anestesi" id="eswl_jenis_anestesi_umum" value="Umum" myid="check_cara">
+																									<i></i>{{Umum}}
+																								</label>
+																							</div>
+																						</div>
+																					</section>
+																				</td>
+																			</tr>
+																		</tbody>
+																	</table>
+																</section>
+
+															</td> <!-- end left -->
+															<td width="50%">
+																
+																<section>
+																	<table id="scrolled" class="table table-stripped table-bordered">	
+																		<tbody>
+																			<tr>
+																				<td>
+																					<section>
+																						<div class="row">
+																							<div class="col col-4">
+																								Posisi Pasien :
+																							</div>
+																							<div class="col col-2">
+																								<label class="radio">
+																									<input type="radio" name="eswl_posisi_pasien" id="eswl_posisi_pasien_supine" value="Supine" myid="check_cara">
+																									<i></i>{{Supine}}
+																								</label>
+																							</div>
+																							<div class="col col-2">
+																								<label class="radio">
+																									<input type="radio" name="eswl_posisi_pasien" id="eswl_posisi_pasien_prone" value="Prone" myid="check_cara">
+																									<i></i>{{Prone}}
+																								</label>
+																							</div>
+																						</div>
+																					</section>
+																					<section>
+																						<div class="row">
+																							<div class="col col-4">
+																								<a id="SelectTTV" class="btn btn-default btn-sm" data-index="1">
+								                                    <i class="fa fa-edit"></i>
+								                                    Pilih TTV
+								                                </a>
+							                              	</div>
+					                                	</div>
+					                                </section>
+																					<section>
+																						<div class="row">
+																							<div class="col col-2">
+																								TB/BB :
+																							</div>
+																							<div class="col col-4">
+																								<label class="input">
+																									<div style="float: left; width: 50%;">
+																										<input type="text" name="eswl_tb_bb_cm" id="eswl_tb_bb_cm" style="width: 50%; float: left;" myid="check_cara">
+																										<span style="padding-left: 3px;">{{Cm}} /</span>
+																									</div>
+																									<div style="float: right; width: 50%;">
+																										<input type="text" name="eswl_tb_bb_kg" id="eswl_tb_bb_kg" style="width: 50%; float: left;" myid="check_cara">
+																										<span style="padding-left: 3px;">{{Kg}} /</span>
+																									</div>
+																								</label>
+																							</div>
+																							<div class="col col-2">
+																								Kesadaran :
+																							</div>
+																							<div class="col col-4">
+																								<label class="input">
+																									<input type="text" name="eswl_kesadaran" id="eswl_kesadaran" myid="check_cara"> 	
+																								</label>
+																							</div>
+																						</div>
+																					</section>
+																					<section>
+																						<div class="row">
+																							<div class="col col-2">
+																								TD :
+																							</div>
+																							<div class="col col-4">
+																								<label class="input">
+																									<div style="float: left; width: 50%;">
+																										<input type="text" name="eswl_td1" id="eswl_td1" style="width: 50%; float: left;" myid="check_cara">
+																										<span style="padding-left: 3px;">/</span>
+																									</div>
+																									<div style="float: right; width: 50%;">
+																										<input type="text" name="eswl_td2" id="eswl_td2" style="width: 50%; float: left;" myid="check_cara">
+																										<span style="padding-left: 3px;">{{mmHg}}</span>
+																									</div>
+																								</label>
+																							</div>
+																							<div class="col col-2">
+																								Nd :
+																							</div>
+																							<div class="col col-4">
+																								<label class="input">
+																									<input type="text" name="eswl_nd" id="eswl_nd" style="width: 50%; float: left;" myid="check_cara"> 	
+																									<span style="padding-left: 3px;">{{x/mnt}}</span>		
+																								</label>
+																							</div>
+																						</div>
+																					</section>
+																					<section>
+																						<div class="row">
+																							<div class="col col-2">
+																								Rr :
+																							</div>
+																							<div class="col col-4">
+																								<label class="input">
+																									<input type="text" name="eswl_rr" id="eswl_rr" style="width: 50%; float: left;" myid="check_cara">
+																									<span style="padding-left: 3px;">{{x/mnt}}</span>
+																								</label>
+																							</div>
+																							<div class="col col-2">
+																								Sh :
+																							</div>
+																							<div class="col col-4">
+																								<label class="input">
+																									<input type="text" name="eswl_sh" id="eswl_sh" style="width: 50%; float: left;" myid="check_cara">
+																									<span style="padding-left: 3px;">&#8451;</span>
+																								</label>
+																							</div>
+																						</div>
+																					</section>
+																					<section>
+																						<div class="row">
+																							<div class="col col-2">
+																								Ureum :
+																							</div>
+																							<div class="col col-4">
+																								<label class="input">
+																									<input type="text" name="eswl_ureum" id="eswl_ureum" style="width: 50%; float: left;" myid="check_cara">
+																									<span style="padding-left: 3px;">{{mg/dl}}</span>
+																								</label>
+																							</div>
+																							<div class="col col-2">
+																								Kreat :
+																							</div>
+																							<div class="col col-4">
+																								<label class="input">
+																									<input type="text" name="eswl_kreat" id="eswl_kreat" style="width: 50%; float: left;" myid="check_cara">
+																									<span style="padding-left: 3px;">{{mg/dl}}</span>
+																								</label>
+																							</div>
+																						</div>
+																					</section>
+																					<section>
+																						<div class="row">
+																							<div class="col col-2">
+																								PT :
+																							</div>
+																							<div class="col col-4">
+																								<label class="input">
+																									<input type="text" name="eswl_pt" id="eswl_pt" myid="check_cara">
+																								</label>
+																							</div>
+																							<div class="col col-2">
+																								APTT :
+																							</div>
+																							<div class="col col-4">
+																								<label class="input">
+																									<input type="text" name="eswl_aptt" id="eswl_aptt" myid="check_cara">
+																									<span style="padding-left: 3px;">{{mg/dl}}</span>
+																								</label>
+																							</div>
+																						</div>
+																					</section>
+																					<section>
+																						<div class="row">
+																							<div class="col col-2">
+																								GDS :
+																							</div>
+																							<div class="col col-4">
+																								<label class="input">
+																									<input type="text" name="eswl_gds" id="eswl_gds" style="width: 50%; float: left;" myid="check_cara">
+																									<span style="padding-left: 3px;">{{mg/dl}}</span>
+																								</label>
+																							</div>
+																							<div class="col col-2">
+																								Asam Urat :
+																							</div>
+																							<div class="col col-4">
+																								<label class="input">
+																									<input type="text" name="eswl_asam_urat" id="eswl_asam_urat" myid="check_cara">
+																								</label>
+																							</div>
+																						</div>
+																					</section>
+																					<section>
+																						<div class="row">
+																							<div class="col col-2">
+																								Urine Alanisa :
+																							</div>
+																							<div class="col col-8">
+																								<label class="textarea">
+																									<textarea type="textarea"name="eswl_urine_analisa" id="eswl_urine_analisa" myid="check_cara"></textarea>	
+																								</label>
+																							</div>
+																						</div>
+																					</section>
+																					<section>
+																						<div class="row">
+																							<div class="col col-2">
+																								Riwayat Batu Ginjal :
+																							</div>
+																							<div class="col col-2">
+																								<label class="radio">
+																									<input type="radio" name="eswl_riwayat_batu_ginjal" id="eswl_riwayat_batu_ginjal_ya" value="Ya" myid="check_cara">
+																									<i></i>{{Ya}}
+																								</label>
+																							</div>
+																							<div class="col col-2">
+																								<label class="radio">
+																									<input type="radio" name="eswl_riwayat_batu_ginjal" id="eswl_riwayat_batu_ginjal_tidak" value="Tidak" myid="check_cara">
+																									<i></i>{{Tidak}}
+																								</label>
+																							</div>
+																							<div class="col col-2">
+																								Tindakan :
+																							</div>
+																							<div class="col col-4">
+																								<label class="input">
+																									<input type="text" name="eswl_riwayat_batu_ginjal_tindakan" id="eswl_riwayat_batu_ginjal_tindakan" myid="check_cara">
+																								</label>
+																							</div>
+																						</div>
+																					</section>
+																					<section>
+																						<div class="row">
+																							<div class="col col-2">
+																								Riw. Penyakit :
+																							</div>
+																							<div class="col col-2">
+																								<label class="radio">
+																									<input type="radio" name="eswl_riwayat_penyakit" id="eswl_riwayat_penyakit_dm" value="DM" myid="check_cara">
+																									<i></i>{{DM}}
+																								</label>
+																							</div>
+																							<div class="col col-2">
+																								<label class="radio">
+																									<input type="radio" name="eswl_riwayat_penyakit" id="eswl_riwayat_penyakit_ht" value="HT" myid="check_cara">
+																									<i></i>{{HT}}
+																								</label>
+																							</div>
+																							<div class="col col-2">
+																								<label class="radio">
+																									<input type="radio" name="eswl_riwayat_penyakit" id="eswl_riwayat_penyakit_asma" value="Asma" myid="check_cara">
+																									<i></i>{{Asma}}
+																								</label>
+																							</div>
+																							<div class="col col-2">
+																								<label class="radio">
+																									<input type="radio" name="eswl_riwayat_penyakit" id="eswl_riwayat_penyakit_alergi" value="Alergi" myid="check_cara">
+																									<i></i>{{Alergi}}
+																								</label>
+																							</div>
+																							<div class="col col-4">
+																								<label class="input">
+																									<input type="text" name="eswl_riwayat_penyakit_keterangan" id="eswl_riwayat_penyakit_keterangan" myid="check_cara">
+																								</label>
+																							</div>
+																						</div>
+																					</section>
+																					<section>
+																						<div class="row">
+																							<div class="col col-2">
+																								Riw. minum obat antikoagulan :
+																							</div>
+																							<div class="col col-2">
+																								<label class="radio">
+																									<input type="radio" name="eswl_riwayat_minum_obat_antikoagulan" id="eswl_riwayat_minum_obat_antikoagulan_ya" value="Ya" myid="check_cara">
+																									<i></i>{{Ya}}
+																								</label>
+																							</div>
+																							<div class="col col-2">
+																								<label class="radio">
+																									<input type="radio" name="eswl_riwayat_minum_obat_antikoagulan" id="eswl_riwayat_minum_obat_antikoagulan_tidak" value="Tidak" myid="check_cara">
+																									<i></i>{{Tidak}}
+																								</label>
+																							</div>
+																							<div class="col col-4">
+																								<label class="input">
+																									<input type="text" name="eswl_riwayat_minum_obat_antikoagulan_keterangan" id="eswl_riwayat_minum_obat_antikoagulan_keterangan" myid="check_cara">
+																								</label>
+																							</div>
+																						</div>
+																					</section>
+																				</td>
+																			</tr>
+																		</tbody>
+																	</table>
+																</section>
+
+															</td> <!-- end right -->
+														</tr>
+													</table>
+												</section>
+
+												<section>
+												  <table id="scrolled" class="table table-stripped table-bordered">
+												  	<thead>
+												  		<tr>
+												  			<th>Catatan Pasca ESWL</th>
+												  		</tr>
+												  	</thead>
+												  	<tbody>
+															<tr>
+																<td>
+
+																	<section>
+																		<div class="row">
+																			<div class="col col-2">
+																				Keadaan Umum :
+																			</div>
+																			<div class="col col-2">
+																				<label class="input">
+																					<input type="text" name="eswl_pasca_keadaan_umum" id="eswl_pasca_keadaan_umum" myid="check_cara">																					
+																				</label>
+																			</div>
+																			<div class="col col-2">
+																				Kesadaran :
+																			</div>
+																			<div class="col col-2">
+																				<label class="input">
+																					<input type="text" name="eswl_pasca_kesadaran" id="eswl_pasca_kesadaran" myid="check_cara">
+																				</label>
+																			</div>
+																		</div>
+																	</section>
+
+																	<section>
+																		<div class="row">
+																			<div class="col col-2">
+																				Skala Nyeri / NRS :
+																			</div>
+																			<div class="col col-2">
+																				<label class="input">
+																					<input type="text" name="eswl_pasca_nrs" id="eswl_pasca_nrs" myid="check_cara">
+																				</label>
+																			</div>
+																			<div class="col col-2">
+																				Keluhan :
+																			</div>
+																			<div class="col col-2">
+																				<label class="input">
+																					<input type="text" name="eswl_pasca_keluhan" id="eswl_pasca_keluhan" myid="check_cara">
+																				</label>
+																			</div>
+																		</div>
+																	</section>
+
+																	<section>
+																		<div class="row">
+																			<div class="col col-4">
+																				<a id="SelectTTV" class="btn btn-default btn-sm" data-index="2">
+				                                    <i class="fa fa-edit"></i>
+				                                    Pilih TTV
+				                                </a>
+			                              	</div>
+	                                	</div>
+	                                </section>
+
+																	<section>
+																		<div class="row">
+																			<div class="col col-2">
+																				TD :
+																			</div>
+																			<div class="col col-4">
+																				<label class="input">
+																					<div style="float: left; width: 50%;">
+																						<input type="text" name="eswl_pasca_td1" id="eswl_pasca_td1" style="width: 50%; float: left;" myid="check_cara">
+																						<span style="padding-left: 25%;">/</span>
+																					</div>
+
+																					<div style="float: right; width: 50%;">
+																						<input type="text" name="eswl_pasca_td2" id="eswl_pasca_td2" style="width: 50%; float: left;" myid="check_cara">
+																						<span style="padding-left: 3px;">{{mmHg}}</span>
+																					</div>
+																				</label>
+																			</div>
+																			<div class="col col-2">
+																				Nd :
+																			</div>
+																			<div class="col col-4">
+																				<label class="input">
+																					<input type="text" name="eswl_pasca_nd" id="eswl_pasca_nd" style="width: 50%; float: left;" myid="check_cara"> 	
+																					<span style="padding-left: 3px;">{{x/mnt}}</span>		
+																				</label>
+																			</div>
+																		</div>
+																	</section>
+
+																	<section>																	
+																		<div class="row">
+																			<div class="col col-2">
+																				Rr :
+																			</div>
+																			<div class="col col-4">
+																				<label class="input">
+																					<input type="text" name="eswl_pasca_rr" id="eswl_pasca_rr" style="width: 50%; float: left;" myid="check_cara">
+																					<span style="padding-left: 3px;">{{x/mnt}}</span>
+																				</label>
+																			</div>
+																			<div class="col col-2">
+																				Sh :
+																			</div>
+																			<div class="col col-4">
+																				<label class="input">
+																					<input type="text" name="eswl_pasca_sh" id="eswl_pasca_sh" style="width: 50%; float: left;" myid="check_cara">
+																					<span style="padding-left: 3px;">&#8451;</span>
+																				</label>
+																			</div>
+																		</div>
+																	</section>
+
+																	<section>
+																		<div class="row">
+																			<div class="col col-2">
+																				Pasien pindah ke
+																			</div>
+																			<div class="col col-2">
+																				<label class="radio">
+																					<div style="float: left; width: 50%;">
+																						<input type="radio" name="eswl_pasca_pasien_pindah_ke" id="eswl_pasca_pasien_pindah_ke_ruang_rawat" value="Ruang Rawat" myid="check_cara">
+																						<i></i>{{Ruang rawat}}
+																					</div>
+																				</label>
+																			</div>
+																			<div class="col col-2">
+																				<label class="input">
+																					<div>
+																						<input type="text" name="eswl_pasca_pasien_pindah_ke_ruang_rawat_keterangan" id="eswl_pasca_pasien_pindah_ke_ruang_rawat_keterangan" myid="check_cara">
+																					</div>
+																				</label>
+																			</div>
+																			<div class="col col-1">
+																				<label class="radio">
+																					<div style="float: left; width: 50%;">
+																						<input type="radio" name="eswl_pasca_pasien_pindah_ke" id="eswl_pasca_pasien_pindah_ke_rs" value="RS" myid="check_cara">
+																						<i></i>{{RS}}
+																					</div>
+																				</label>
+																			</div>
+																			<div class="col col-2">
+																				<label class="input">
+																					<div>
+																						<input type="text" name="eswl_pasca_pasien_pindah_ke_rs_keterangan" id="eswl_pasca_pasien_pindah_ke_rs_keterangan" myid="check_cara">
+																					</div>
+																				</label>
+																			</div>
+																			<div class="col col-2">
+																				<label class="radio">
+																					<input type="radio" name="eswl_pasca_pasien_pindah_ke" id="eswl_pasca_pasien_pindah_ke_langsung_pulang_rj" value="Langsung Pulang/RJ" myid="check_cara">
+																					<i></i>{{Langsung Pulang/RJ}}
+																				</label>
+																			</div>
+																		</div>
+																	</section>
+
+																	<section>
+																		<div class="row">
+																			<div class="col col-2">
+																				{{Edukasi post ESWL}} :
+																			</div>																			
+																		</div>
+																	</section>
+
+																	<section>
+																		<div class="row">
+																			<div class="col col-2"></div>
+																			<div class="col col-8">
+																				<label class="checkbox">
+																					<input type="checkbox" name="eswl_pasca_edukasi_post_eswl[]" id="eswl_pasca_edukasi_post_eswl1" value="Menganjurkan banyak minum terutama air putih 2-3 ltr / hr" myid="check_cara">
+																					<i></i>{{Menganjurkan banyak minum terutama air putih &#177;2-3 ltr / hr}}
+																				</label>
+																			</div>
+																		</div>
+																	</section>
+																	<section>
+																		<div class="row">
+																			<div class="col col-2"></div>
+																			<div class="col col-8">
+																				<label class="checkbox">
+																					<input type="checkbox" name="eswl_pasca_edukasi_post_eswl[]" id="eswl_pasca_edukasi_post_eswl2" value="Menjelaskan kemungkinan adanya hematuria" myid="check_cara">
+																					<i></i>{{Menjelaskan kemungkinan adanya hematuria}}
+																				</label>
+																			</div>
+																		</div>
+																	</section>
+																	<section>
+																		<div class="row">
+																			<div class="col col-2"></div>
+																			<div class="col col-8">
+																				<label class="checkbox">
+																					<input type="checkbox" name="eswl_pasca_edukasi_post_eswl[]" id="eswl_pasca_edukasi_post_eswl3" value="Menganjurkan banyak aktivitas / Olah raga" myid="check_cara">
+																					<i></i>{{Menganjurkan banyak aktivitas / Olah raga}}
+																				</label>
+																			</div>
+																		</div>
+																	</section>
+																	<section>
+																		<div class="row">
+																			<div class="col col-2"></div>
+																			<div class="col col-8">
+																				<label class="checkbox">
+																					<input type="checkbox" name="eswl_pasca_edukasi_post_eswl[]" id="eswl_pasca_edukasi_post_eswl4" value="Menganjurkan minum obat sesuai program" myid="check_cara">
+																					<i></i>{{Menganjurkan minum obat sesuai program}}
+																				</label>
+																			</div>
+																		</div>
+																	</section>
+																	<section>
+																		<div class="row">
+																			<div class="col col-2"></div>
+																			<div class="col col-8">
+																				<label class="checkbox">
+																					<input type="checkbox" name="eswl_pasca_edukasi_post_eswl[]" id="eswl_pasca_edukasi_post_eswl5" value="Kontrol 1 - 2 minggu setelah tindakan ESWL / segera bila ada keluhan yang hebat" myid="check_cara">
+																					<i></i>{{Kontrol 1 - 2 minggu setelah tindakan ESWL / segera bila ada keluhan yang hebat}}
+																				</label>
+																			</div>
+																		</div>
+																	</section>
+
+																	<section>
+																		<div class="row">
+																			<div class="col col-2">
+																				{{Terapi post ESWL}} :
+																			</div>
+																			<div class="col col-8">
+																				<label class="textarea">
+																					<textarea type="textarea"name="eswl_pasca_terapi_post_eswl" id="eswl_pasca_terapi_post_eswl" myid="check_cara"></textarea>
+																				</label>
+																			</div>
+																		</div>
+																	</section>
+
+																</td>
+															</tr>
+														</tbody>
+													</table>
+												</section>
+
+												<footer>
+				                	<a href="javascript:void(0);" class="btn btn-primary" id="btnSimpan">{{Simpan}}</a>
+				                	<a href="javascript:void(0);" class="btn btn-default" id="btnBack">{{Kembali}}</a>
+				                </footer>
+
+											</form>
+										</div>
+										<!-- end pasca-anastesi.html -->
+
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+
+		</div>
+	</section>
+</div>
+
+<div class="modal fade" id="myModal" tabindex="-1" role="dialog" aria-labelledby="myModal" aria-hidden="true">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content padding-15">
+            <div class="modal-body"></div>
+        </div>
+    </div>
+</div>
+
+<!-- LOAD JS FILE -->
+<script src="{RELPATH}/js/plugin/x-editable/x-editable.min.js"></script>
+<script src="{RELPATH}/modules/patient/patient_eswl/patient_eswl.js"></script>

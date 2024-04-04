@@ -1,0 +1,57 @@
+<!-- START: patient_penunjang_finish_auth.html --> 
+
+<script type="text/javascript">
+	function select_ubah ()
+	{
+		return true;
+	}
+</script>
+
+<div class="popwrap">
+	<form name="frmq" id="frmq" method="POST" action="?mod=penunjang0&cmd=act_finish_dev&pid={PID}&regpid={REGPID}&ptid={PTID}&did={DID}" class="forms" enctype="multipart/form-data">
+		<input type="hidden" name="act_ref" value="{VACT_REF}" />
+		<input type="hidden" name="special_id" value="{VSPECIAL_ID}" />
+
+		<div class="messages danger">
+	        <span>{ALERTMSG}</span>
+	        {ERRMSG}
+	    </div>
+
+	    <div class="form-bg padding-10">
+	    	<fieldset>
+	            <div>
+	                <label>{{RESULT}}</label>
+	                <textarea name="usg_notes">{VRESULT}</textarea>
+	            </div>
+	        </fieldset>
+
+	        <fieldset class="thd">
+	            <div>
+	                <label>{{ID ALAT}}</label>
+	                {VALAT}
+	            </div>
+	        </fieldset>
+
+	        <fieldset class="thd">
+	            <div>
+	                <label>{{REASON}}</label>
+	                {VREASON}
+	            </div>
+	        </fieldset>
+
+	        <fieldset class="thd">
+	            <div>
+	                <label>{{ENTER}}</label>
+	                <input type="password" name="pass" />
+	            </div>
+	        </fieldset>
+	    </div>
+
+	    <footer>
+	    	<input class="btn btn-primary" type="submit" name="dologin" value="{LOGIN}" />
+	    	<input class="btn btn-default" type="button" name="doclose" value="{CLOSE}" onClick="window.close();return false;" />
+	    </footer>
+	</form>
+</div>
+
+<!-- END: patient_penunjang_finish_auth.html -->

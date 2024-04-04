@@ -1,0 +1,151 @@
+<!-- start bpjs/kelengkapan_berkas.html -->
+<script>
+function hapus_file(dir){
+        //aler('ada');
+    if(confirm('Apakah Anda Yakin Akan Menghapus File Ini ?')){
+            $.post('?mod=verifikasi_bpjs&cmd=hapus_file',{folder:dir},function(data){
+                            if(data==1){
+                                    alert('Berhasil Dihapus');
+                                    window.location.reload();
+                            }else{
+                                    alert('Gagal Dihapus');
+                                    window.location.reload();
+                            }
+            });
+    }
+}
+
+function cek_all (o)
+{
+    var new_cek = o.checked ? true : false;
+
+    for (i = 1; i <= '{VJML}'; i++)
+    {
+      obj = MWJ_findObj("mpid" + i);
+      obj.checked = new_cek;
+    }
+}
+
+function do_merge ()
+  {
+
+      if (cek_blank() == false) return false;
+
+      var addUrl = '';
+      addUrl += '&mpid=';
+
+      var koma = '';
+      started = false;
+      arr = new Array();
+      for (i = 1; i <= '{VJML}'; i++)
+      {
+        obj = MWJ_findObj("mpid" + i);
+
+        if (obj.checked)
+        {
+          if (started) koma = ",";
+
+
+          addUrl += koma + obj.value;
+          started = true;
+        }
+      }
+
+      var url = "index.php?mod=kelengkapan_berkas&cmd=mergepdf&regpid={regpid}&"+addUrl+"&{SID}";
+
+    NewWindow(url, 'save_merge_pdf', 810, 1024, 'yes');
+  }
+
+  function cek_blank ()
+  {
+    cek = 0;
+
+    for (i = 1; i <= '{VJML}'; i++)
+    {
+      obj = MWJ_findObj("mpid" + i);
+
+      if (obj.checked) cek++;
+    }
+
+    if (cek == 0)
+    {
+      window.alert("Harap Memilih Formulir Terlebih Dahulu");
+      return false;
+    }
+  }
+</script>
+<div class="general-container">
+    <form class="forms">
+        <table class="header-table" style="font-size: 14px!important;width: 100%;">
+            <tr>
+                <td colspan="3" align="center" style="background: #3276B1;color: #fff;"><b>IDENTITAS PASIEN</b></td>
+            </tr>
+            <tr>
+                <td>
+                    <b>Nama</b><br>
+                    {nama_pasien}
+                </td>
+                <td>
+                    <b>No RM</b><br>
+                    {no_mrn}
+                </td>
+                <td>
+                    <b>No Registrasi</b><br>
+                    {noreg}
+                </td>
+            </tr>
+            <tr>
+                <td>
+                    <b>Departemen</b><br>
+                    {vdept}
+                </td>
+                <td>
+                    <b>No SEP</b><br>
+                    {no_sep}
+                </td>
+                <td>
+                    <b>Tanggal Registrasi</b><br>
+                    {reg_date}
+                </td>
+            </tr>
+        </table>
+            <header>List File PDF <input type="button" class="btn btn-small btn-primary" name="" value="MERGE PDF" onclick="do_merge();" style="float: right;margin-top: -5px;display:">&nbsp;<input type="button" class="btn btn-small btn-success" name="" value="Upload File Lainnya" onclick="popFullScreen('index5.php#m/patient/patient_medical_document/?cmd=form_askep_scan&pid={pid}&regnum={no_reg}&alid=209&regpid={regpid}&')" style="float: ;margin-top: -5px;display:">&nbsp;</header>
+        <table width="100%" class="typ1 strp">
+                        <thead>
+                        <Tr>
+                                <th width="1%">No</th>
+                                <!--th>Urutan</th-->
+                                <th>Nama File</th>
+
+                        </Tr>
+                </thead>
+                        <tbody>
+                                {VISI_FILE}
+                                <!--</form>-->
+                        </tbody>
+                </table>
+                <header>Kelengkapan Berkas <input type="button" class="btn btn-small btn-primary" name="cetak_claim" value="Print SEP " onclick="popFullScreen(this.href='cetak.php?mod=vclaim_nm&cmd=print_bpjs&regpid={regpid}','claim','600','700','yes');return false;" style="float:right;margin-top: -5px;display:{disp_merge}">&nbsp;<input type="button" class="btn btn-small btn-primary" name="cetak_claim" value="Print Claim " onclick="popFullScreen(this.href='printnew.php?mod=webservice&cmd=eclaim_print&regpid={regpid}','claim','600','700','yes');;return false;" style="float:right;margin-top: -5px;display:{disp_merge}"></header>
+                <table width="100%" class="typ1 strp">
+                    <tr style="background-color: lightblue;">
+                    <th> <input type="checkbox" name="cekall" id="cekall" onclick="cek_all(this);" /></th>
+                    <th width="10%" colspan="1">     KODE</th>
+                    <th width="%"> NAMA FORMULIR</th>
+                    <th width="10%">Mapping URL</th>
+                    <th width="13%">Status Pengisian</th>
+                    <th width="10%">                FUNGSI</th>
+                </tr>
+                        <!-- BEGIN DYNAMIC BLOCK: row -->
+                <tr>
+                    <td><input type="checkbox" name="mpid{VNO}" id="mpid{VNO}" value="{VMPID}" {CHK_FORM}/></td>
+                    <td width="5%">{VKODE}</td>
+                    <td>{VFORM}</td>
+                    <td>{VSTATUS_PDF}</td>
+                    <td>{VSTATUS}</td>
+                    <td> {VPRINT}&nbsp;
+                    </td>
+                </tr>
+                        <!-- END DYNAMIC BLOCK: row -->
+            </table>
+    </form>
+</div>
+<!-- end bpjs/kelengkapan_berkas.html -->

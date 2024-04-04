@@ -1,0 +1,80 @@
+<!--start mcu_person_print.html-->
+
+<style type="text/css" media="print">
+    @page { margin: .5cm; margin-top: 3.5cm; padding: 0; }
+    body { margin: 0; padding: 0;  }
+    body #previews { margin: 0; padding: 0; }
+</style>
+
+<div id="functions">
+	<ul>
+		<li><a href="#" onclick="window.print();">Print</a></li>
+		<li><a href="#" onclick="window.close();">Close</a></li>
+	</ul>
+</div>
+
+<div id='previews'>
+		<h3 class='ctr'>{{BAGIAN MEDICAL CHECK UP}}</h3>
+
+		<div id='content_cover'>
+			<h3 class='ctr'>
+				{{HASIL PEMERIKSAAN KESEHATAN}}
+				<span>{VPENJAMIN}</span>
+			</h3>
+
+			<h3 class='ctr mbr160'>
+				{{NO. MCU}} : {VPENJAMIN} - {MPAID}
+			</h3>
+
+			<center>
+				<table width='75%' class='bdr5 pad'>
+					<tbody>
+						<tr>
+							<td>{{Nama}}</td>
+							<td>: {VNAMA_PASIEN}</td>
+						</tr>
+						<tr>
+							<td>{{Tempat, Tanggal Lahir}}</td>
+							<td>: {VTP_LAHIR}, {VTGL_LAHIR}</td>
+						</tr>
+						<tr>
+							<td>{{Jenis Kelamin}}</td>
+							<td>: {VJK}</td>
+						</tr>
+						<tr>
+							<td>{{Status Pernikahan}}</td>
+							<td>: {VSTATUS}</td>
+						</tr>
+						<tr>
+							<td>{{Pekerjaan}}</td>
+							<td>: {VPEKERJAAN}</td>
+						</tr>
+						<tr>
+							<td>{{Alamat}}</td>
+							<td>: {VJLN_RUMAH}</td>
+						</tr>
+						<tr>
+							<td>{{Paket}}</td>
+							<td>: {VPACKAGE}</td>
+						</tr>
+						<tr>
+							<td>{{Dokter Pemeriksa}}</td>
+							<td>: {VDOCTOR}</td>
+						</tr>
+						<tr>
+							<td>{{Tanggal Pemeriksaan}}</td>
+							<td>: {VREG_DATE}</td>
+						</tr>
+					</tbody>
+				</table>
+			</center>
+
+			<!-- <h3 class='ctr mbr50'>
+				{RS NAME}
+				<span>{RS_CITY}</span>
+			</h3> -->
+
+		</div>
+</div>
+
+<!--end mcu_person_print.html-->

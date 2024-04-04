@@ -1,0 +1,50 @@
+<!-- start temp_ket_so.html -->
+<script type="text/javascript">
+function cek_form()
+{
+	if(document.frm_main.keterangan.value=='')
+		{
+			alert('Keterangan Tidak Boleh Kosong');
+			document.frm_main.keterangan.focus();
+			return false;
+		}
+}
+</script>
+<div class="general-container">
+	<form class="forms" id="frm_main" name="frm_main" action="?mod=pharmacy_depot&cmd=act_simpan_ket_so" method="post" enctype="multipart/form-data">
+
+		<header>
+            TEMPLATE KETERANGAN STOCK OPNAME
+        </header>
+        <div class="padding-10 form-bg">
+            
+            <fieldset class="flf">
+                <div>
+                    <label>Tambah Keterangan</label>
+                    <input type='text' class='form-control' name='keterangan' id='keterangan'/>
+                </div>
+            </fieldset>
+        </div>  
+        <footer>       
+        <input type='submit' class='btn btn-primary' value='Simpan' onclick='return cek_form();'/>
+    </footer>
+	</form>
+	<table width='100%' class='typ1 strp'>
+		<thead>
+			<tr>
+				<th width='5%'>No.</th>
+				<th>Keterangan</th>
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr>
+				<td>{VNO}</td>
+				<td>{VKETERANGAN}</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+	</table>
+
+</div>
+<!-- end temp_ket_so.html -->

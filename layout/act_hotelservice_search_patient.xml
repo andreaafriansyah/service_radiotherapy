@@ -1,0 +1,13 @@
+<?xml version="1.0"?>
+<layout>
+<top>
+<part type="graphical" name="user" sub="auth" />
+<part type="graphical" name="hotelservice" sub="view_module_name" />
+<part type="graphical" name="hotelservice" sub="menu_hotelservice" />
+</top>
+<mid>
+<part type="graphical" name="hotelservice" sub="search_patient" />
+<part type="graphical" name="hotelservice" sub="act_search_patient" />
+</mid>
+<low><part type="graphical" name="blank" sub="blank" /></low>
+</layout>

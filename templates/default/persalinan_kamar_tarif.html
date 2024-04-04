@@ -1,0 +1,81 @@
+<!-- START: persalinan_kamar_tarif -->
+
+<script type="text/javascript">
+    $( document ).ready(function ()
+    {
+        $( "#periode_id" ).change(function ()
+        {
+            ReloadPage();
+        });
+
+        $( "#fgid" ).change(function ()
+        {
+            ReloadPage();
+        });
+    });
+
+    function ReloadPage ()
+    {
+        var obrid = $('#obrid').val();
+        var periode_id = $('#periode_id').val();
+        var fgid = $('#fgid').val();
+        var nama = '{TITLE}';
+
+        window.location.replace('?mod=persalinan_kamar_add&cmd=persalinan_kamar_tarif&obrid='+obrid+'&periode_id='+periode_id+'&fgid='+fgid+'&nama='+nama+'&{SID}');
+    }
+</script>
+
+<div class="popwrap">
+
+    <form name="frm" id="frm" method="POST" action="?mod=persalinan_kamar_add&cmd=persalinan_kamar_tarif_add&{SID}" class="forms clear">
+        <input type="hidden" name="obrid" id="obrid" value="{VOBRID}" />
+
+        <header>
+            <div class="search-toggle"></div>
+
+            {TITLE}
+        </header>
+
+        <div class="form-bg padding-10">
+            <fieldset class="hlf">
+                <div>
+                    <label>{{Periode}}</label>
+                    {CMBPERIODE}
+                </div>
+            </fieldset>
+
+            <fieldset class="hlf">
+                <div>
+                    <label>{GROUP PERUSAHAAN}</label>
+                    {CMBFGID}
+                </div>
+            </fieldset>
+        </div>
+
+        <table width="100%" class="typ1 strp">
+            <thead>
+                <tr>
+                    <th style="text-align: center; width: 10%;">{{No}}</th>
+                    <th style="text-align: center;">{{Nama}}</th>
+                    <th style="text-align: center; width: 20%;">{{Tarif}}</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- BEGIN DYNAMIC BLOCK: row -->
+                <tr>
+                    <td align="center">{VNO}</td>
+                    <td>{VNAMAKELAS}</td>
+                    <td align="center"><input type="text" name="tarif[{VHCID}]" id="tarif[{VHCID}]" value="{VTARIF}" /></td>
+                </tr>
+                <!-- END DYNAMIC BLOCK: row -->
+            </tbody>
+        </table>
+
+        <footer>
+            <div class="left"><input class="btn btn-default" type="button" name="close" value="{{Tutup}}" onclick="window.close();" /></div>
+            <input class="btn btn-primary" type="submit" name="submit" value="{{Simpan}}" />
+        </footer>
+    </form>
+
+</div>
+<!-- end persalinan_kamar_tarif -->

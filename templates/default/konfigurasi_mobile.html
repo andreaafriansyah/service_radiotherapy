@@ -1,0 +1,83 @@
+<!-- begin:apotek_online_mapping_konfigurasi.html -->
+<div class="general-container">
+	<form id="form" class="forms" action="?mod=masterdata_ruprak&cmd=save_konfigurasi&" method="POST" style="width:100%;">
+  		<header>Konfigurasi Mobile Apps</header>
+  		<div class="form-bg padding-10">
+            <table width="100%" class="typ1 strp">
+                <tr style="">
+                    <td class="label" width="30%">Config Untuk Pengecekan Kuota Saat Pendaftaran, Digunakan Di Simrs, Kiosk, Mobile Apps</td>
+                    <td>
+                        <input type="text" style="width:100%" name="pendaftaran_cek_kuota" id="pendaftaran_cek_kuota" value="{pendaftaran_cek_kuota}" class="ipt">
+                    </td>
+                </tr>
+                <tr style="">
+                    <td class="label" width="30%">Aktifkan Fitur Integrasi Dgn Mobile Apps</td>
+                    <td>
+                        <input type="text" style="width:100%" name="mobileapps_v2" id="mobileapps_v2" value="{mobileapps_v2}" class="ipt">
+                    </td>
+                </tr>
+                <tr style="">
+                    <td class="label" width="30%">API Mobile Apps</td>
+                    <td>
+                        <input type="text" style="width:100%" name="apimobile_v2" id="apimobile_v2" value="{apimobile_v2}" class="ipt">
+                    </td>
+                </tr>
+                <tr style="">
+                    <td class="label" width="30%">RSID Mobile Apps</td>
+                    <td>
+                        <input type="text" style="width:100%" name="rsidmobile_v2" id="rsidmobile_v2" value="{rsidmobile_v2}" class="ipt">
+                    </td>
+                </tr>
+                <tr style="">
+                    <td class="label" width="30%">Token Mobile Apps</td>
+                    <td>
+                        <input type="text" style="width:100%" name="token_v2" id="token_v2" value="{token_v2}" class="ipt">
+                    </td>
+                </tr>
+                <tr style="">
+                    <td class="label" width="30%">User Yang Digunakan Oleh KIOSK, MOBILEAPPS (USER1,USER2)</td>
+                    <td>
+                        <input type="text" style="width:100%" name="kiosk_user" id="kiosk_user" value="{kiosk_user}" class="ipt">
+                    </td>
+                </tr>
+                <tr style="">
+                    <td class="label" width="30%">Send Appointment To Mobile Apps</td>
+                    <td>
+                        <input type="text" style="width:100%" name="curl_send_mobile_appointment" id="curl_send_mobile_appointment" value="{curl_send_mobile_appointment}" class="ipt">
+                    </td>
+                </tr>
+                <tr style="">
+                    <td class="label" width="30%">Send Order Lab To Mobile Apps</td>
+                    <td>
+                        <input type="text" style="width:100%" name="curl_send_mobile" id="curl_send_mobile" value="{curl_send_mobile}" class="ipt">
+                    </td>
+                </tr>
+            </table>
+  		</div>
+  		<footer>
+            <input id="btn-edit" name="tampil" class="btn btn-default btn-small" type="button" value="Edit Konfigurasi"/>
+            <input id="btn-batal" style="display: none;" name="tampil" class="btn btn-default btn-small" type="button" value="Batal"/>
+            <input id="btn-lihat" name="tampil" class="btn btn-primary btn-small" type="submit" value="Simpan"/>
+        </footer>
+  	</form>
+</div>
+<script type="text/javascript">
+    $('.ipt').attr('readonly', true);
+
+    $( "#btn-edit" ).on( "click", function() {
+        $('.ipt').each(function(i, obj) {
+            $(this).attr('readonly', false);
+        });
+        $("#btn-batal").show();
+        $("#btn-edit").hide();
+    });
+
+     $( "#btn-batal" ).on( "click", function() {
+        $('.ipt').each(function(i, obj) {
+            $(this).attr('readonly', true);
+        });
+        $("#btn-batal").hide();
+        $("#btn-edit").show();
+    });
+</script>
+<!-- end:apotek_online_mapping_konfigurasi.html -->

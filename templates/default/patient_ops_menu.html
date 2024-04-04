@@ -1,0 +1,239 @@
+<!-- start patient_ops_menu -->
+<div class="listing green">
+<table width="100%" style="margin-bottom:0;">
+<thead>
+    <!-- BEGIN DYNAMIC BLOCK: bill_status -->
+    <tr>
+        <td>
+            <a href="?mod=patient_bill_status&bill_stat={BILL_STATUS}&cmd=update&regpid={REGPID}&{SID}" onclick="NewWindow(this.href,'Ubah_Status',700,700,'no');return false;">{Status_Tagihan}</a><br>
+            <font color="#FF0000">{BILL_STATUS_TXT}</font>
+        </td>
+	</tr>
+	<!-- END DYNAMIC BLOCK: bill_status -->
+    <tr>
+        <th align="left">{Data_Perawatan}</th>
+    </tr>
+</thead>
+<tbody>
+	<!--tr>
+		<td>
+			<a href="?mod=patient_alat&regpid={REGPID}&pid={PID}&{SID}" onclick="popFullScreen(this.href);return false;"><img src="images/icons/misc/bell.png">{Pmk_Alat_di_Ruangan}</a>
+		</td>
+	</tr>
+	<tr>
+		<td>
+			<a href="#" onclick="popFullScreen('?mod=nutrient_order&regpid={REGPID}&pid={PID}&{SID}')"><img src="images/icons/misc/bell.png">{Nutrient_Order}</a>
+		</td>
+	</tr-->
+	<!-- BEGIN DYNAMIC BLOCK: jalan -->
+	<!--tr>
+		<td>
+			<a href="?mod=tindakan_pasien_inap&cmd=medical_treatment&regpid={REGPID}&pid={PID}&{SID}" onclick="popFullScreen(this.href);return false;"><img src="images/icons/misc/bell.png">{Tindakan_Medis}</a>
+		</td>
+	</tr-->
+	<!-- BEGIN DYNAMIC BLOCK: diag -->
+	<!--tr>
+		<td>
+			<a href="#" onclick="popFullScreen('{URL_HTTP}print.php?mod=patient_ops&cmd=select_diagnosa&regpid={REGPID}&pid={PID}&{SID}');return false;"><img src="images/icons/misc/bell.png">{Cat.Perkembangan}</a>
+		</td>
+	</tr-->
+	<!-- END DYNAMIC BLOCK: diag -->
+	<!-- BEGIN DYNAMIC BLOCK: konsul -->
+	<!--tr>
+		<td>
+			<a href="?mod=konsultasi&regpid={REGPID}&pid={PID}&{SID}" onclick="popFullScreen(this.href);return false;"><img src="images/icons/misc/bell.png">{Konsultasi}</a> {KONSUL_NOTIFY}
+		</td>
+	</tr-->
+	<!-- END DYNAMIC BLOCK: konsul -->
+	<!-- BEGIN DYNAMIC BLOCK: rad -->
+	<!--tr>
+		<td>
+			<a href="#" onclick="popFullScreen('?mod=detail_radiologi_jalan&regpid={REGPID}&pid={PID}&{SID}')"><img src="images/icons/misc/bell.png">{Detail_Radiologi}</a>
+		</td>
+	</tr-->
+	<!-- END DYNAMIC BLOCK: rad -->
+	<!-- BEGIN DYNAMIC BLOCK: lab -->
+	<!--tr>
+		<td>
+			<a href="?mod=lab_laporan_detail_jalan&locid={VLOCID}&regpid={REGPID}&pid={PID}&act=jalan&{SID}" onclick="popFullScreen(this.href);return false;"><img src="images/icons/misc/bell.png">{Laboratorium}</a>
+		</td>
+	</tr-->
+	<!-- END DYNAMIC BLOCK: lab -->
+	<!-- BEGIN DYNAMIC BLOCK: rehab -->
+	<!--tr>
+		<td>
+			<a href="?mod=rehab_laporan_detail&jmid={JMID}&regpid={REGPID}&pid={PID}&{SID}" onclick="popFullScreen(this.href);return false;"><img src="images/icons/misc/bell.png">{Lap.Rehab_Medik}</a>
+		</td>
+	</tr-->
+	<!-- END DYNAMIC BLOCK: rehab -->
+	<!-- BEGIN DYNAMIC BLOCK: gizi -->
+	<!-- END DYNAMIC BLOCK: gizi -->
+	<!-- BEGIN DYNAMIC BLOCK: igd -->
+	<!--tr>
+		<td>
+			<a href="?mod=cetak_r2md&regpid={REGPID}&pid={PID}&{SID}" onclick="popFullScreen(this.href);return false;"><img src="images/icons/misc/bell.png">{Cetak_R2MD}</a>
+		</td>
+	</tr-->
+  <tr>
+		<td>
+			<a href="print.php?mod=ugd_popup&cmd=ugd_notes&is_poly={is_poly}&regpid={REGPID}&pid={PID}&{SID}" onclick="popFullScreen(this.href);return false;"><img src="images/icons/misc/bell.png">Catatan {VDEPTNA}</a>
+		</td>
+	</tr>
+	<!-- END DYNAMIC BLOCK: igd -->
+	<!-- BEGIN DYNAMIC BLOCK: odc -->
+	<!--tr>
+		<td>
+			<a href="#" onclick="popFullScreen('?mod=patient_ops&cmd=select_r2pp&regpid={REGPID}&pid={PID}&{SID}')"><img src="images/icons/misc/bell.png">{Resume_Medis} </a>
+		</td>
+	</tr>
+	<tr>
+		<td>
+			<a href="?mod=ruang_operasi_order&regpid={REGPID}&pid={PID}&{SID}" onclick="popFullScreen(this.href);return false;"><img src="images/icons/misc/bell.png">{Ruang_Operasi}</a>
+		</td>
+	</tr>
+	<tr>
+		<td>
+			<a href="?mod=patient_persalinan&regpid={REGPID}&pid={PID}&{SID}" onclick="popFullScreen(this.href);return false;"><img src="images/icons/misc/bell.png">{Ruang_Bersalin} (VK)</a>
+		</td>
+	</tr-->
+	<!-- END DYNAMIC BLOCK: odc -->
+	<!-- BEGIN DYNAMIC BLOCK: olab -->
+	<!--tr>
+		<td>
+			<a href="?mod=lab_detail_inap&regpid={REGPID}&pid={PID}&{SID}" onclick="popFullScreen(this.href);return false;"><img src="images/icons/misc/bell.png">{Order_Laboratorium}</a>
+		</td>
+	</tr-->
+	<!-- END DYNAMIC BLOCK: olab -->
+	<!-- BEGIN DYNAMIC BLOCK: orad -->
+	<!--tr>
+		<td>
+			<a href="?mod=radiologi_detail_inap&regpid={REGPID}&pid={PID}&{SID}" onclick="popFullScreen(this.href);return false;"><img src="images/icons/misc/bell.png">{Order_Radiologi}</a>
+		</td>
+	</tr>
+	<tr>
+		<td>
+			<a href="?mod=rehab_medik_order&regpid={REGPID}&pid={PID}&{SID}" onclick="popFullScreen(this.href);return false;"><img src="images/icons/misc/bell.png">{Order_Rehab_Medik}</a>
+		</td>
+	</tr-->
+	<!-- END DYNAMIC BLOCK: orad -->
+	<!-- BEGIN DYNAMIC BLOCK: rehab2 -->
+	<!--tr>
+		<td>
+			<a href="?mod=rehab_medik1&cmd=list_hasil&regpid={REGPID}&pid={PID}&{SID}" onclick="popFullScreen(this.href);return false;"><img src="images/icons/misc/bell.png">{Rehabilitasi_Medik}</a>
+		</td>
+	</tr-->
+	<!-- END DYNAMIC BLOCK: rehab2 -->
+	<!-- END DYNAMIC BLOCK: jalan -->
+	<!-- BEGIN DYNAMIC BLOCK: rawat -->
+	<!--tr>
+		<td>
+			<a href="?mod=tindakan_pasien_inap&regpid={REGPID}&pid={PID}&{SID}" onclick="popFullScreen(this.href);return false;"><img src="images/icons/misc/bell.png">{Tindakan_Medis}</a>
+		</td>
+	</tr>
+	<tr>
+		<td>
+			<a {catper}>{Perkembangan_Ra-In}</a>
+		</td>
+	</tr>
+	<tr>
+		<td>
+			<a href="#" onclick="popFullScreen('?mod=patient_ops&cmd=select_r2pp&regpid={REGPID}&pid={PID}&{SID}')"><img src="images/icons/misc/bell.png">{Resume_Medis} </a>
+		</td>
+	</tr-->
+	<!--tr>
+		<td>
+			<a href="?mod=lab_detail_inap&regpid={REGPID}&pid={PID}&{SID}" onclick="popFullScreen(this.href);return false;"><img src="images/icons/misc/bell.png">{Order_Laboratorium}</a>
+		</td>
+	</tr>
+	<tr>
+		<td>
+			<a href="?mod=radiologi_detail_inap&regpid={REGPID}&pid={PID}&{SID}" onclick="popFullScreen(this.href);return false;"><img src="images/icons/misc/bell.png">{Order_Radiologi}</a>
+		</td>
+	</tr>
+	<tr>
+		<td>
+			<a href="?mod=rehab_medik1&cmd=list_hasil&regpid={REGPID}&pid={PID}&{SID}" onclick="popFullScreen(this.href);return false;"><img src="images/icons/misc/bell.png">{Rehabilitasi_Medik}</a>
+		</td>
+	</tr>
+	<tr>
+		<td>
+			<a href="?mod=ruang_operasi_order&regpid={REGPID}&pid={PID}&{SID}" onclick="popFullScreen(this.href);return false;"><img src="images/icons/misc/bell.png">{Ruang_Operasi} (OK)</a>
+		</td>
+	</tr>
+	<tr>
+		<td>
+			<a href="?mod=patient_persalinan&regpid={REGPID}&pid={PID}&{SID}" onclick="popFullScreen(this.href);return false;"><img src="images/icons/misc/bell.png">{Ruang_Bersalin} (VK)</a>
+		</td>
+	</tr>
+	<tr>
+		<td>
+			<a href="?mod=patient_data_dasar&regpid={REGPID}&pid={PID}&{SID}" onclick="popFullScreen(this.href);return false;"><img src="images/icons/misc/bell.png">{Data_Dasar_Ringkasan_Pengkajian}</a>
+		</td>
+	</tr>
+	<tr>
+		<td>
+			<a href="?mod=check_list&regpid={REGPID}&pid={PID}&{SID}" onclick="popFullScreen(this.href);return false;"><img src="images/icons/misc/bell.png">{check_list}</a>
+		</td>
+	</tr-->
+	<!-- END DYNAMIC BLOCK: rawat -->
+	<!-- BEGIN DYNAMIC BLOCK: mcu -->
+	<tr>
+		<td>
+			<a href="?mod=mcu1&cmd=paket_patient&regpid={REGPID}&pid={PID}&{SID}" onclick="popFullScreen(this.href);return false;"><img src="images/icons/misc/bell.png">Medical Check Up</a>
+		</td>
+	</tr>
+	<!-- END DYNAMIC BLOCK: mcu -->
+	<!--tr>
+		<td>
+			<a href="?mod=patient_obat&regpid={REGPID}&pid={PID}&{SID}" onclick="popFullScreen(this.href);return false;"><img src="images/icons/misc/bell.png">{Pmk_Obat_dan_Alkes}</a>
+		</td>
+	</tr-->
+	<!-- BEGIN DYNAMIC BLOCK: persalinan -->
+	<!-- END DYNAMIC BLOCK: persalinan -->
+	<!-- BEGIN DYNAMIC BLOCK: drgicd -->
+	<!--tr>
+		<td>
+			<a href="?mod=patient_icd&regpid={REGPID}&pid={PID}&{SID}" onclick="popFullScreen(this.href);return false;"><img src="images/icons/misc/bell.png">DRG ICD-10</a>
+		</td>
+	</tr-->
+	<!-- END DYNAMIC BLOCK: drgicd -->
+	<!-- BEGIN DYNAMIC BLOCK: out -->
+	<tr>
+		<td>
+			<a href="?mod=patient_cancel&cmd=cancel_registration&regpid={REGPID}&pid={PID}&{SID}" onclick="NewWindow(this.href,'cancelreg',700,700,'auto');return false;"><img src="images/icons/misc/bell.png">{BATALREG}</a>
+		</td>
+	</tr>
+	<!--tr>
+		<td>
+			<a href="?mod=patient_notes&regpid={REGPID}&pid={PID}&{SID}" onclick="popFullScreen(this.href);return false;"><img src="images/icons/misc/bell.png">Notes</a>
+		</td>
+	</tr-->
+	<tr>
+		<td>
+			<a href="" onclick="NewWindow('?mod=patient_discharge&act_ref=patient&pid={PID}&regpid={REGPID}&{SID}','kamar','700','700','yes');return false;"><img src="images/icons/misc/bell.png">{OUT}</a>
+		</td>
+	</tr>
+	<!-- END DYNAMIC BLOCK: out -->
+	<!-- BEGIN DYNAMIC BLOCK: out1 -->
+	<tr>
+		<td>
+			<a href="?mod=patient_bill_status&kembali=yes&cmd=update&regpid={REGPID}&{SID}" onclick="NewWindow(this.href,'Ubah_Status',700,700,'yes');return false;"><img src="images/icons/misc/bell.png">{Batal_Keluar}</a>
+		</td>
+	</tr>
+	<!-- END DYNAMIC BLOCK: out1 -->
+    
+	<tr {DISPLAYBATALKELUARRJ}>   <!--ini untuk pasien rawat jalan-->
+		<td>
+			<a href="?mod=patient_bill_status&kembali=yes&cmd=update&rawat_jalan=yes&regpid={REGPID}&{SID}" onclick="NewWindow(this.href,'Ubah_Status',700,700,'yes');return false;"><img src="images/icons/misc/bell.png">{Batal_Keluar}</a>
+		</td>
+	</tr>
+    
+</tbody>
+<tfoot>
+    <tr>
+        <td></td>
+    </tr>
+</tfoot>
+</table>
+</div>
+<!-- end patient_ops_menu -->

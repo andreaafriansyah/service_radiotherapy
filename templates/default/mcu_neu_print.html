@@ -1,0 +1,76 @@
+<!--start mcu_neu_print.html-->
+
+<style type="text/css" media="print">
+  @page { margin: .5cm; margin-top: 3.5cm; padding: 0; }
+  body { margin: 0; padding: 0;  }
+  body #previews { margin: 0; padding: 0; }
+</style>
+
+<div id="functions">
+  <ul>
+    <li><a href="#" onclick="window.print();">Print</a></li>
+    <li><a href="#" onclick="window.close();">Close</a></li>
+  </ul>
+</div>
+
+<div id="previews">
+    <h2 class="bdr">
+                <span class="rgt"><span class="til">{{Nomor RM}}</span><span>{VNOREKMED}</span></span>
+                {{Pemeriksaan Neurology}}
+                  <span>{{Neurology Examination}}</span>
+    </h2>
+<table width="100%">
+    <tr>
+        <td>
+<table width="100%" class="pad">
+  <tr> 
+    <td width="20%" height="100" class="label">Fungsi 
+      motorik<br> <em>Motoric function</em> </td>
+    <td width="80%">: {VCOL[0]}</td>
+  </tr>
+  <tr> 
+    <td height="100" class="label">Fungsi 
+      sensorik<br> <em>Sensory function </em></td>
+    <td>: {VCOL[1]}</td>
+  </tr>
+  <tr> 
+    <td height="100" class="label">Koordinasi<br> 
+      <em>Coordinate </em></td>
+    <td>: {VCOL[2]}</td>
+  </tr>
+  <tr> 
+    <td height="100" class="label">Reflek<br> 
+      <em>Reflect </em></td>
+    <td class="linebuttom">: {VCOL[3]}</td>
+  </tr>
+
+   <tr> 
+    <td height="100" class="label">Reflek Fisiologis<br> 
+      <em>Reflect Phyisio </em></td>
+    <td class="linebuttom">: {VCOL[5]}</td>
+  </tr>
+
+   <tr> 
+    <td height="100" class="label">Reflek Patologis<br> 
+      <em>Reflect Pathology</em></td>
+    <td class="linebuttom">: {VCOL[6]}</td>
+  </tr>
+
+   <tr> 
+    <td height="100" class="label">Lain - lain<br> 
+      <em>Other</em></td>
+    <td class="linebuttom">: {VCOL[7]}</td>
+  </tr>
+  <tr> 
+    <td colspan="2" class="label"><font size="2">Kesan</font> 
+       <em>/ Impression :</em></td>
+  </tr>
+  <tr> 
+    <td height="120" colspan="2" class="leftCorner2">&nbsp;{VCOL[4]}</td>
+  </tr>
+</table>
+        </td>
+    </tr>
+</table>
+</div>
+<!--end mcu_neu_print.html-->

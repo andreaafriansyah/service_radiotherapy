@@ -1,0 +1,247 @@
+<!-- START: hemodialisa_lembar_skrinning_gizi.html -->
+
+<style type="text/css">
+	table tfoot { font-weight: bold; }
+	.hasil { display: none; }
+</style>
+
+<script type="text/javascript">
+	function tampilpage () {
+   	  	$link = "?mod="+frm.mod_add.value;
+   	  	$link += "&cmd="+frm.cmd_add.value;
+		$link += "&jmid="+frm.jmid.value;
+		$link += "&pid="+frm.pid.value;
+		$link += "&regpid="+frm.regpid.value;
+		$link += "&ptid="+frm.ptid.value;
+		$link += "&{SID}";
+
+		window.location.replace($link);
+   	}
+
+   	function cekScore (obj, text, text2) {
+   		var total_nilai = $('#'+text).val() == '' ? 0 : $('#'+text).val();
+
+   		if (obj.checked)
+   			total_nilai = parseFloat(total_nilai) + 1;
+   		else
+   			total_nilai = parseFloat(total_nilai) - 1;
+
+   		$('#'+text).val(total_nilai);
+   		$('#'+text2).html(total_nilai);
+
+   		cekHasil();
+   	}
+
+   	function cekHasil () {
+   		var total_ringan = $('#total_ringan').val() == '' ? 0 : $('#total_ringan').val();
+   		var total_sedang = $('#total_sedang').val() == '' ? 0 : $('#total_sedang').val();
+   		var total_berat = $('#total_berat').val() == '' ? 0 : $('#total_berat').val();
+
+   		if (total_ringan == 1) {
+   			$('#kesimpulan').val('Risiko Ringan');
+   			$('#kesimpulan_font').html('Risiko Ringan');
+   		} else if (total_ringan == 2 || total_sedang == 1) {
+   			$('#kesimpulan').val('Risiko Sedang');
+   			$('#kesimpulan_font').html('Risiko Sedang');
+   		} else if (total_ringan == 3 || total_sedang == 2 || total_berat == 1) {
+   			$('#kesimpulan').val('Risiko Berat');
+   			$('#kesimpulan_font').html('Risiko Berat');
+   		} else {
+   			$('#kesimpulan').val('');
+   			$('#kesimpulan_font').html('');
+   		}
+   	}
+
+   	function doAdmit () {
+		if (confirm('Proses Data ? '))
+            frm.submit();
+
+        return false;
+	}
+
+	function PrintPreview () {
+		$link = "cetak.php?mod=hemodialisa_nomenu&cmd=lembar_skrinning_gizi";
+		$link += "&jmid="+frm.jmid.value;
+		$link += "&pid="+frm.pid.value;
+		$link += "&regpid="+frm.regpid.value;
+		$link += "&ptid="+frm.ptid.value;
+		$link += "&is_print=yes";
+		$link += "&{SID}";
+
+		popFullScreen($link);
+	}
+</script>
+
+<form name="frm" id="frm" method="POST" action="?mod=hemodialisa_nomenu&cmd=lembar_skrinning_gizi_act&{SID}">
+	<input type="button" name="page" value="&nbsp;&nbsp;&nbsp;ASESMEN AWAL&nbsp;&nbsp;&nbsp;" onclick="tampilpage()" />
+	<input type="hidden" name="mod_add" id="mod_add" value="{VMOD}" />
+	<input type="hidden" name="cmd_add" id="cmd_add" value="{VCMD}" />
+	<input type="hidden" name="hsg" id="hsg" value="{VHSG}" />
+	<input type="hidden" name="jmid" id="jmid" value="{VJMID}" />
+	<input type="hidden" name="pid" id="pid" value="{VPID}" />
+	<input type="hidden" name="regpid" id="regpid" value="{VREGPID}" />
+	<input type="hidden" name="ptid" id="ptid" value="{VPTID}" />
+	<input type="hidden" name="hemoid" id="hemoid" value="{VHEMOID}" />
+
+	<table width="100%">
+		<thead>
+			<tr>
+				<th>Resiko Ringan</th>
+				<th width="5%">&nbsp;</th>
+				<th>Resiko Sedang</th>
+				<th width="5%">&nbsp;</th>
+				<th>Resiko Berat</th>
+				<th width="5%">&nbsp;</th>
+			</tr>
+		</thead>
+		<tbody>
+			<tr>
+				<td class="label">BB Turun 2,5 - 5 Kg Dalam 6 Bulan Terakhir</td>
+				<td align="center"><input type="checkbox" name="ringan_bb_las" id="ringan_bb_las" onchange="cekScore(this, 'total_ringan', 'totalringan');" {ringan_bb_las} /></td>
+				<td class="label">BB Turun 5 - 7 Kg Dalam 6 Bulan Terakhir</td>
+				<td align="center"><input type="checkbox" name="sedang_bb_las" id="sedang_bb_las" onchange="cekScore(this, 'total_sedang', 'totalsedang');" {sedang_bb_las} /></td>
+				<td class="label">BB Turun &gt;7 Kg Dalam 6 Bulan Terakhir</td>
+				<td align="center"><input type="checkbox" name="berat_bb_las" id="berat_bb_las" onchange="cekScore(this, 'total_berat', 'totalberat');" {berat_bb_las} /></td>
+			</tr>
+			<tr>
+				<td class="label">BB (RBW) = 80 - 120 %</td>
+				<td align="center"><input type="checkbox" name="ringan_rbw" id="ringan_rbw" onchange="cekScore(this, 'total_ringan', 'totalringan');" {ringan_rbw} /></td>
+				<td class="label">BB (RBW) = 70 - 80 % Atau 120 - 130 %</td>
+				<td align="center"><input type="checkbox" name="sedang_rbw" id="sedang_rbw" onchange="cekScore(this, 'total_sedang', 'totalsedang');" {sedang_rbw} /></td>
+				<td class="label">BB (RBW) = &lt;70 - &gt;130 %</td>
+				<td align="center"><input type="checkbox" name="berat_rbw" id="berat_rbw" onchange="cekScore(this, 'total_berat', 'totalberat');" {berat_rbw} /></td>
+			</tr>
+			<tr>
+				<td class="label">IMT = 18,5 - 20 Kg / M2</td>
+				<td align="center"><input type="checkbox" name="ringan_imt" id="ringan_imt" onchange="cekScore(this, 'total_ringan', 'totalringan');" {ringan_imt} /></td>
+				<td class="label">IMT = 17 - 18 Kg / M2 Atau 30 - 35 Kg / M2</td>
+				<td align="center"><input type="checkbox" name="sedang_imt" id="sedang_imt" onchange="cekScore(this, 'total_sedang', 'totalsedang');" {sedang_imt} /></td>
+				<td class="label">IMT = &lt;17 Kg Sampai &gt;35 Kg / M2</td>
+				<td align="center"><input type="checkbox" name="berat_imt" id="berat_imt" onchange="cekScore(this, 'total_berat', 'totalberat');" {berat_imt} /></td>
+			</tr>
+			<tr>
+				<td class="label">Mual / Muntah Ringan, Diare</td>
+				<td align="center"><input type="checkbox" name="ringan_muntah" id="ringan_muntah" onchange="cekScore(this, 'total_ringan', 'totalringan');" {ringan_muntah} /></td>
+				<td class="label">Mual Muntah Berkepanjangan</td>
+				<td align="center"><input type="checkbox" name="sedang_muntah" id="sedang_muntah" onchange="cekScore(this, 'total_sedang', 'totalsedang');" {sedang_muntah} /></td>
+				<td class="label">Malabsorpsi</td>
+				<td align="center"><input type="checkbox" name="berat_muntah" id="berat_muntah" onchange="cekScore(this, 'total_berat', 'totalberat');" {berat_muntah} /></td>
+			</tr>
+			<tr>
+				<td class="label">Nafsu Makan Turun</td>
+				<td align="center"><input type="checkbox" name="ringan_makan" id="ringan_makan" onchange="cekScore(this, 'total_ringan', 'totalringan');" {ringan_makan} /></td>
+				<td class="label">Tidak Ada Nafsu Makan</td>
+				<td align="center"><input type="checkbox" name="sedang_makan" id="sedang_makan" onchange="cekScore(this, 'total_sedang', 'totalsedang');" {sedang_makan} /></td>
+				<td class="label">Mendapat Makanan Parenteral Atau MLP</td>
+				<td align="center"><input type="checkbox" name="berat_makan" id="berat_makan" onchange="cekScore(this, 'total_berat', 'totalberat');" {berat_makan} /></td>
+			</tr>
+			<tr>
+				<td class="label">Gangguan Menelan Dan Menyunyah</td>
+				<td align="center"><input type="checkbox" name="ringan_dekub" id="ringan_dekub" onchange="cekScore(this, 'total_ringan', 'totalringan');" {ringan_dekub} /></td>
+				<td class="label">Decubitus Ringan Atau Ada Luka Terbuka Lainnya</td>
+				<td align="center"><input type="checkbox" name="sedang_dekub" id="sedang_dekub" onchange="cekScore(this, 'total_sedang', 'totalsedang');" {sedang_dekub} /></td>
+				<td class="label">Decubitus Berat Atau Luka Terbuka Tidak Sembuh Sembuh</td>
+				<td align="center"><input type="checkbox" name="berat_dekub" id="berat_dekub" onchange="cekScore(this, 'total_berat', 'totalberat');" {berat_dekub} /></td>
+			</tr>
+			<tr>
+				<td class="label">Atherosklerosis, Peningkatam Profil Lemak</td>
+				<td align="center"><input type="checkbox" name="ringan_kanker" id="ringan_kanker" onchange="cekScore(this, 'total_ringan', 'totalringan');" {ringan_kanker} /></td>
+				<td class="label">Terapi Stadium Awal Penyakit Kanker Dan Kemo</td>
+				<td align="center"><input type="checkbox" name="sedang_kanker" id="sedang_kanker" onchange="cekScore(this, 'total_sedang', 'totalsedang');" {sedang_kanker} /></td>
+				<td class="label">Kanker Lanjut Dengan Kakesia</td>
+				<td align="center"><input type="checkbox" name="berat_kanker" id="berat_kanker" onchange="cekScore(this, 'total_berat', 'totalberat');" {berat_kanker} /></td>
+			</tr>
+			<tr>
+				<td class="label">Menjalani Operasi Ringan</td>
+				<td align="center"><input type="checkbox" name="ringan_operasi" id="ringan_operasi" onchange="cekScore(this, 'total_ringan', 'totalringan');" {ringan_operasi} /></td>
+				<td class="label">Menjalani Operasi Besar</td>
+				<td align="center"><input type="checkbox" name="sedang_operasi" id="sedang_operasi" onchange="cekScore(this, 'total_sedang', 'totalsedang');" {sedang_operasi} /></td>
+				<td class="label">Menjalani Operasi Saluran Cerna</td>
+				<td align="center"><input type="checkbox" name="berat_operasi" id="berat_operasi" onchange="cekScore(this, 'total_berat', 'totalberat');" {berat_operasi} /></td>
+			</tr>
+			<tr>
+				<td class="label">Anemia</td>
+				<td align="center"><input type="checkbox" name="ringan_anemia" id="ringan_anemia" onchange="cekScore(this, 'total_ringan', 'totalringan');" {ringan_anemia} /></td>
+				<td class="label">DM Tidak Terkontrol</td>
+				<td align="center"><input type="checkbox" name="sedang_anemia" id="sedang_anemia" onchange="cekScore(this, 'total_sedang', 'totalsedang');" {sedang_anemia} /></td>
+				<td class="label">Malnutrisi</td>
+				<td align="center"><input type="checkbox" name="berat_anemia" id="berat_anemia" onchange="cekScore(this, 'total_berat', 'totalberat');" {berat_anemia} /></td>
+			</tr>
+			<tr>
+				<td class="label">Ulkus</td>
+				<td align="center"><input type="checkbox" name="ringan_ulkus" id="ringan_ulkus" onchange="cekScore(this, 'total_ringan', 'totalringan');" {ringan_ulkus} /></td>
+				<td class="label">Gangguan Saluran Cerna, Pendarahan Saluran Cerna</td>
+				<td align="center"><input type="checkbox" name="sedang_ulkus" id="sedang_ulkus" onchange="cekScore(this, 'total_sedang', 'totalsedang');" {sedang_ulkus} /></td>
+				<td class="label">Pasien Di ICU, Luka Bakar</td>
+				<td align="center"><input type="checkbox" name="berat_ulkus" id="berat_ulkus" onchange="cekScore(this, 'total_berat', 'totalberat');" {berat_ulkus} /></td>
+			</tr>
+			<tr>
+				<td class="label">Istirahat Di Tempat Tidur</td>
+				<td align="center"><input type="checkbox" name="ringan_rest" id="ringan_rest" onchange="cekScore(this, 'total_ringan', 'totalringan');" {ringan_rest} /></td>
+				<td class="label">Menderita Penyakit Jantung</td>
+				<td align="center"><input type="checkbox" name="sedang_rest" id="sedang_rest" onchange="cekScore(this, 'total_sedang', 'totalsedang');" {sedang_rest} /></td>
+				<td class="label">Mengalamai Sepsis</td>
+				<td align="center"><input type="checkbox" name="berat_rest" id="berat_rest" onchange="cekScore(this, 'total_berat', 'totalberat');" {berat_rest} /></td>
+			</tr>
+			<tr>
+				<td class="label">Dehidrasi Ringan</td>
+				<td align="center"><input type="checkbox" name="ringan_dehid" id="ringan_dehid" onchange="cekScore(this, 'total_ringan', 'totalringan');" {ringan_dehid} /></td>
+				<td class="label">Stroke</td>
+				<td align="center"><input type="checkbox" name="sedang_dehid" id="sedang_dehid" onchange="cekScore(this, 'total_sedang', 'totalsedang');" {sedang_dehid} /></td>
+				<td class="label">Trauma Multiple</td>
+				<td align="center"><input type="checkbox" name="berat_dehid" id="berat_dehid" onchange="cekScore(this, 'total_berat', 'totalberat');" {berat_dehid} /></td>
+			</tr>
+			<tr>
+				<td class="label">Albumin 3,2 - 3,4 Mg / Dl</td>
+				<td align="center"><input type="checkbox" name="ringan_albumin" id="ringan_albumin" onchange="cekScore(this, 'total_ringan', 'totalringan');" {ringan_albumin} /></td>
+				<td class="label">Albumin 2.8 - 3.1 Mg / Dl</td>
+				<td align="center"><input type="checkbox" name="sedang_albumin" id="sedang_albumin" onchange="cekScore(this, 'total_sedang', 'totalsedang');" {sedang_albumin} /></td>
+				<td class="label">Albumin < 2,8 Mg / Dl</td>
+				<td align="center"><input type="checkbox" name="berat_albumin" id="berat_albumin" onchange="cekScore(this, 'total_berat', 'totalberat');" {berat_albumin} ></td>
+			</tr>
+			<tr>
+				<td class="label">Total Limfosit 1200 - 1500 sel / m3</td>
+				<td align="center"><input type="checkbox" name="ringan_limfosit" id="ringan_limfosit" onchange="cekScore(this, 'total_ringan', 'totalringan');" {ringan_limfosit} /></td>
+				<td class="label">Total Limfosit 900 - 1200 sel / m3</td>
+				<td align="center"><input type="checkbox" name="sedang_limfosit" id="sedang_limfosit" onchange="cekScore(this, 'total_sedang', 'totalsedang');" {sedang_limfosit} /></td>
+				<td class="label">Total Limfosit 900 sel / m3</td>
+				<td align="center"><input type="checkbox" name="berat_limfosit" id="berat_limfosit" onchange="cekScore(this, 'total_berat', 'totalberat');" {berat_limfosit} /></td>
+			</tr>
+			<tr>
+				<td class="label">Depresi Ringan</td>
+				<td align="center"><input type="checkbox" name="ringan_depresi" id="ringan_depresi" onchange="cekScore(this, 'total_ringan', 'totalringan');" {ringan_depresi} /></td>
+				<td class="label">Depresi Sedang</td>
+				<td align="center"><input type="checkbox" name="sedang_depresi" id="sedang_depresi" onchange="cekScore(this, 'total_sedang', 'totalsedang');" {sedang_depresi} /></td>
+				<td class="label">Depresi Berat</td>
+				<td align="center"><input type="checkbox" name="berat_depresi" id="berat_depresi" onchange="cekScore(this, 'total_berat', 'totalberat');" {berat_depresi} /></td>
+			</tr>
+			<tr>
+				<td class="label">Demam Ringan</td>
+				<td align="center"><input type="checkbox" name="ringan_demam" id="ringan_demam" onchange="cekScore(this, 'total_ringan', 'totalringan');" {ringan_demam} /></td>
+				<td class="label">Demam Ringan</td>
+				<td align="center"><input type="checkbox" name="sedang_demam" id="sedang_demam" onchange="cekScore(this, 'total_sedang', 'totalsedang');" {sedang_demam} /></td>
+				<td class="label">Demam Tinggi</td>
+				<td align="center"><input type="checkbox" name="berat_demam" id="berat_demam" onchange="cekScore(this, 'total_berat', 'totalberat');" {berat_demam} /></td>
+			</tr>
+		</tbody>
+		<tfoot>
+			<tr class="hasil">
+				<td class="label">&nbsp;</td>
+				<td class="label" align="center"><font id="totalringan">{VTOT_RING}</font><input type="hidden" name="total_ringan" id="total_ringan" value="{VTOT_RING}" /></td>
+				<td class="label">&nbsp;</td>
+				<td class="label" align="center"><font id="totalsedang">{VTOT_SED}</font><input type="hidden" name="total_sedang" id="total_sedang" value="{VTOT_SED}" /></td>
+				<td class="label">&nbsp;</td>
+				<td class="label" align="center"><font id="totalberat">{VTOT_BER}</font><input type="hidden" name="total_berat" id="total_berat" value="{VTOT_BER}" /></td>
+			</tr>
+			<tr>
+				<td class="label"><b>Kesimpulan</b></td>
+				<td class="label" colspan="5"><font id="kesimpulan_font">{VKES}</font><input type="hidden" name="kesimpulan" id="kesimpulan" value="{VKES}" /></td>
+			</tr>
+		</tfoot>
+	</table>
+
+	<input type="button" name="save" id="save" value="{SAVE}" onclick="doAdmit();" />&nbsp;
+	<input type="button" name="print" id="print" value="Print" onclick="PrintPreview();" />
+</form>
+
+<!-- END: hemodialisa_lembar_skrinning_gizi.html -->

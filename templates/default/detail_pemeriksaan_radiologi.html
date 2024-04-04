@@ -1,0 +1,23 @@
+<!-- START detail_pemeriksaan_radiologi.html -->
+<h1>{JENIS_PEMERIKSAAN}</h1>
+<form>
+<table width='100%'>
+<tr>
+	<th>No</th>
+	<th>Nama Pasien</th>
+	<th>Fungsi</th>
+</tr>
+<!-- BEGIN DYNAMIC BLOCK: row -->
+<TR>
+	<td align='center'>{VNO}</td>
+	<td>{VNAMA}</td>
+	<td>
+		<a style='cursor:pointer;' href="?mod=radiologi_result&romid={VROMID}&{SID}" onClick="popFullScreen(this.href,'rad_list_order_detail','600','700','yes');return false;">{IMG_DETAIL}
+		<!-- [detail] -->
+		</a>
+	</td>
+</TR>
+<!-- END DYNAMIC BLOCK: row -->
+</table>
+</form>
+<!-- END detail_pemeriksaan_radiologi.html -->

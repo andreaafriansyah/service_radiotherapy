@@ -1,0 +1,285 @@
+<!-- START: farmasi_penerimaan_supplier_rev.html -->
+
+<script language="javascript">
+    Number.prototype.formatMoney = function (c, d, t)
+    {
+        var n = this, c = isNaN(c = Math.abs(c)) ? 2 : c, d = d == undefined ? "," : d, t = t == undefined ? "." : t, s = n < 0 ? "-" : "", i = parseInt(n = Math.abs(+n || 0).toFixed(c)) + "", j = (j = i.length) > 3 ? j % 3 : 0;
+
+        return s + (j ? i.substr(0, j) + t : "") + i.substr(j).replace(/(\d{3})(?=\d)/g, "$1" + t) + (c ? d + Math.abs(n - i).toFixed(c).slice(2) : "");
+    };
+</script>
+
+<form name="myform" id="myform" method="POST" style="display: {DISPLAY_SUPPLIER};" class="forms">
+    <input type="hidden" name="tp" id="tp" value="{TP}" />
+    <input type="hidden" name="konsinyasi" id="konsinyasi" value="{VKONSINYASI}" />
+    <input type="hidden" name="is_log" id="is_log" value="{VIS_LOG}" />
+    <input type="hidden" name="is_inpatient" id="is_inpatient" value="{VIS_INPATIENT}" />
+
+    <header>
+        <div class="search-toggle"></div>
+
+        {{Cari Data UTD RS}}
+    </header>
+
+    <div class="form-bg padding-10">
+        <fieldset class="hlf">
+            <div>
+                <label>{{Nama UTD RS}}</label>
+                <input type="text" name="nama_supplier" id="nama_supplier" value="{VNAMA_SUPPLIER}" />
+            </div>
+        </fieldset>
+
+        <fieldset class="hlf">
+            <div>
+                <label>{{Kode UTD RS}}</label>
+                <input type="text" name="kode_supplier" id="kode_supplier" value="{VKODE_SUPPLIER}" />
+            </div>
+        </fieldset>
+    </div>
+
+    <footer>
+        <input class="btn btn-primary" type="submit" name="btn_search" id="btn_search" value="{CARI}" />
+    </footer>
+    <style type="text/css">
+        .alert-warning {
+            border-color: #dfb56c;
+            color: #826430;
+            background-color: #efe1b3;
+        }
+
+        .alert {
+            margin-bottom: 20px;
+            margin-top: 0;
+            color: #675100;
+            border-width: 0;
+            border-left-width: 5px;
+            padding: 10px;
+            border-radius: 0;
+            -webkit-border-radius: 0;
+            -moz-border-radius: 0;
+        }
+    </style>
+    <!-- <div class="alert alert-warning" style="text-align: justify;">
+      <strong><i class="fa fa-info-circle"></i> Penjelasan Fitur : </strong> List PBF yang muncul difitur ini berpengaruh dari ceklist MEDIS/UMUM (LOGISTIK) di masterdata PBF
+    </div> -->
+</form>
+
+<form name="myform2" id="myform2" method="POST" style="display: {DISPLAY_PO};" class="forms">
+    <input type="hidden"   name="tp"  size="60" value="{TP}" />
+    <input type="hidden" name="konsinyasi" id="konsinyasi" value="{VKONSINYASI}" />
+    <input type="hidden" name="is_log" id="is_log" value="{VIS_LOG}" />
+    <input type="hidden" name="is_inpatient" id="is_inpatient" value="{VIS_INPATIENT}" />
+
+    <header>
+        <div class="search-toggle"></div>
+
+        {Cari Data PO}
+    </header>
+
+    <div class="form-bg padding-10">
+        <fieldset class="fth">
+            <div>
+                <label class="float-fix">Tanggal PO</label>
+                <input class="float" style="width: 50%; text-align: center;" type="text" name="tgl_po" id="tgl_po" value="{VTGL_PO}" readonly="" />
+                <span class="float append fas fa-calendar-alt" onclick="return showCalendar('tgl_po', 'dd-mm-y')"></span>
+            </div>
+        </fieldset>
+
+        <fieldset class="fth">
+            <div>
+                <label>{No PO}</label>
+                <input type="text" name="no_po" id="no_po" value="{VNO_PO}" />
+            </div>
+        </fieldset>
+
+        <fieldset class="fth">
+            <div>
+                <label>{{Nama UTD RS}}</label>
+                <input type="text" name="nama_supplier" id="nama_supplier" value="{VNAMA_SUPPLIER}" />
+            </div>
+        </fieldset>
+
+        <fieldset class="fth">
+            <div>
+                <label>{Nama Item}</label>
+                <input type="text" name="nama_item" id="nama_item" value="{VNAMA_ITEM}" />
+            </div>
+        </fieldset>
+    </div>
+
+    <footer>
+        <input class="btn btn-primary" type="submit" name="btn_search" id="btn_search" value="{CARI}" />
+    </footer>
+</form>
+
+<div id="table_supplier" style="display: {DISPLAY_SUPPLIER};">
+    <table width="1500" id="mainTable" class="typ1">
+        <thead>
+        	<tr>
+        		<th>&nbsp;</th>
+        		<th>NO</th>
+        		<th>{{UTD RS}}</th>
+        		<th>{Alamat}</th>
+        		<th>{Kota}</th>
+        		<th>{Kode Pos}</th>
+        		<th>{Kontak Person}</th>
+        		<th>{Telepon}</th>
+        		<th>{Hp}</th>
+        		<th>{Keterangan}</th>
+            <tr>
+        </thead>
+        <tbody>
+        	<!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr>
+        		<td>
+                    {PILIH}
+                    <input type="hidden" name="kode_supp" id="kode_supp" value="{VKODE_SUPP}" />
+                    <input type="hidden" name="coid" id="coid" value="{VCOID}" />
+                    <input type="hidden" name="nama_supp" id="nama_supp" value="{VNAMA_SUPPLIER}" />
+                </td>
+        		<td>{VNO}</td>
+        		<td>{VNAMA_SUPPLIER} {VCOA}</td>
+        		<td>{VALAMAT}</td>
+        		<td>{VKOTA}</td>
+        		<td>{VKODE_POS}</td>
+        		<td>{VKONTAK_PERSON}</td>
+        		<td>{VTELEPON}</td>
+        		<td>{VHP}</td>
+        		<td>{VKETERANGAN}</td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+    </table>
+
+    <div class="paging">{PREVNEXT}</div>
+</div>
+
+<div id="table_po" style="display: {DISPLAY_PO};">
+    <table width="100%" class="typ1 strp">
+        <thead>
+        	<tr>
+        	    <th>&nbsp;</th>
+        		<th>{Kode PO}</th>
+        		<th>{Tanggal PO}</th>
+        		<th>{Nama Supplier}</th>
+        		<th>{Keterangan}</th>
+            <tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row2 -->
+            <tr> 
+        		<td>
+                    {PILIH}
+                    <input type="hidden" name="kode_po" id="kode_po" value="{VKODE_PO}" />
+                </td>
+        		<td>{VKODE_PO}</td>
+        		<td>{VTANGGAL_PO}</td>
+        		<td>{VNAMA_SUPPLIER}</td>
+        		<td>{VKETERANGAN}</td>
+            </tr>
+        	<!-- END DYNAMIC BLOCK: row2 -->
+        </tbody>
+        <tfoot>
+            <tr>
+                <td colspan="5" class="paging">{PREVNEXT}</td>
+            </tr>
+        </tfoot>
+    </table>
+</div>
+
+<script type="text/javascript">
+	if (typeof tableScroll == 'function') tableScroll('mainTable');
+
+    $(document).ready(function ()
+    {
+        $("input#pilih").click(function ()
+        {
+            var kode_po    = $(this).siblings("#kode_po").val();
+            var konsinyasi = $("#konsinyasi").val();
+            var is_log     = $("#is_log").val();
+
+            if (document.getElementById('tp').value == 'po')
+            {
+                $.post('?mod=farmasi_penerimaan_obat_alkes&cmd=get_items_po', { kode_po: kode_po, konsinyasi: konsinyasi, is_log: is_log },
+                    function (data)
+                    {
+                        var hasil = $.evalJSON(data);
+                        var length_combo = window.opener.document.getElementById('kode_gk').length;
+                        if (hasil[0].status == '1')
+                        {
+                            window.opener.clearList();
+                            window.opener.changeCurr(hasil[1].gcid,hasil[1].curr_rate,hasil[1].fmtcode);
+
+                            window.opener.document.getElementById('no_po').value          = hasil[1].kode_spbgb;
+                            window.opener.document.getElementById('kode_supp').value      = hasil[1].kode_supp;
+                            window.opener.document.getElementById('coid').value           = hasil[1].coid;
+                            window.opener.document.getElementById('nama_supplier').value  = hasil[1].nama_supp;
+                            window.opener.document.getElementById('ppn_persen').value     = hasil[1].ppn;
+          					window.opener.document.getElementById('po_id').value    	  = hasil[1].po_id;
+                            window.opener.document.getElementById('modify_time_po').value = hasil[1].modify_time_po;
+                            window.opener.document.getElementById('diskon_final').value   = hasil[1].diskon_final;
+                            window.opener.document.getElementById('ongkir').value   = hasil[1].ongkir;
+                            window.opener.document.getElementById('kode_gk').value        = hasil[1].kode_gk_pr;
+
+                            if ( hasil[1].is_aset == 't') {
+                                window.opener.run_pkp_asset();
+                            }
+
+                            if (hasil[1].kode_gk_pr != '')
+                            {
+                                window.opener.$("#kode_gk option").each(function (i)
+                                {
+                                    if ($(this).val() != hasil[1].kode_gk_pr) $(this).remove();
+                                });
+                            }
+
+                            var mytgl = new Date();
+
+                			if (hasil[1].term >= 0)
+                			{
+                				mytgl.setDate(mytgl.getDate() + parseInt(hasil[1].term));
+                                var POtop = hasil[1].term == 0 ? 'COD' : hasil[1].term +' setelah tukar faktur';
+                			}
+                			else
+                				var POtop = 'Lain-lain: '+ hasil[1].term;
+ 
+                            var tgl = mytgl.getDate();
+                            var bln = mytgl.getMonth() + 1;
+                            var thn = mytgl.getFullYear();
+
+                            if (parseInt(bln) < 10) bln = '0' + bln;
+
+                            if (parseInt(tgl) < 10) tgl = '0' + tgl;
+
+                            var tgl_jatuh_tempo = tgl + '-' + bln + '-' + thn;
+
+                            // window.opener.document.getElementById('tgl_jatuh_tempo').value  = tgl_jatuh_tempo;
+                            // window.opener.document.getElementById('POtop').value            = POtop;
+
+                            for (var i = 1; i < hasil.length; i++)
+                            {
+                              console.log('opener:'+ hasil[i].kode_brg);
+                                window.opener.addItem(hasil[i].konsinyasi, '', hasil[i].coa_inv, hasil[i].kode_brg, hasil[i].nama_brg, '', hasil[i].jum_po, hasil[i].jum_telah_terima, hasil[i].jum_belum_terima, '', hasil[i].kode_satuan, hasil[i].harga_satuan, hasil[i].harga_satuan_curr, hasil[i].harga_satuan, hasil[i].harga_satuan_curr, hasil[i].discount, '0', '0', '', '0', '0', hasil[i].is_fixed_asset, hasil[i].kel_brg, hasil[i].kode_spbgb_d, hasil[i].is_service, 0, hasil[i].is_aktif,null,false,null,'0');
+                              console.log('end:'+ hasil[i].kode_brg);
+                            }
+
+                            window.close();
+                        }
+                        else
+                            alert('List PO tidak ditemukan !');
+                    }
+                );
+            }
+            else
+            {
+                window.opener.document.getElementById('kode_supp').value     = $(this).siblings("#kode_supp").val();
+                window.opener.document.getElementById('coid').value          = $(this).siblings("#coid").val();
+                window.opener.document.getElementById('nama_supplier').value = $(this).siblings("#nama_supp").val();
+
+                window.close();
+            }
+        });
+    });
+</script>
+
+<!-- END: farmasi_penerimaan_supplier_rev.html -->

@@ -1,0 +1,1481 @@
+<!-- <script src="assets/js/jquery-3.3.1.min.js"></script> -->
+<!-- start bootstrap -->
+<!-- <link rel="stylesheet" href="assets/bootstrap/css/bootstrap.min.css"> -->
+<!-- <script src="assets/bootstrap/js/bootstrap.min.js"></script> -->
+<style type="text/css">
+  .card-1 {
+    background: #0A81AB;
+    border-radius: 2px;
+    /*display: inline-block;*/
+    height: 20px;
+    /*margin-top: 10px;*/
+    margin-left: -10px;
+    position: relative;
+    padding: 10px;
+    width: 100%;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.12), 0 1px 2px rgba(0,0,0,0.24);
+      transition: all 0.3s cubic-bezier(.25,.8,.25,1);
+      color: white;
+      font-weight: bold;
+  }
+  /*.card-1:hover {
+    box-shadow: 0 8px 8px rgba(0,0,0,0.10), 0 8px 8px rgba(0,0,0,0.10);
+  }*/
+  .card-1 i{
+    float: right;
+    margin-right: 8px;
+    color: white;
+    font-size: 14pt;
+  }
+  .card-2 {
+    background: #EDF6E5;
+    border-radius: 2px;
+    display: inline-block;
+    height: 15px;
+    margin-top: 10px;
+    margin-left: 30px;
+    position: relative;
+    padding: 10px;
+    width: 90%;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.12), 0 1px 2px rgba(0,0,0,0.24);
+      transition: all 0.3s cubic-bezier(.25,.8,.25,1);
+  }
+  /*.card-2:hover {
+    box-shadow: 0 8px 8px rgba(0,0,0,0.10), 0 8px 8px rgba(0,0,0,0.10);
+  }*/
+  .card-2 label{
+    font-size: 9pt;
+      vertical-align: middle;
+  }
+  .card-2 i{
+    float: right;
+    margin-right: 8px;
+    color: #0A81AB;
+    font-size: 10pt;
+  }
+
+  .card-2dis {
+    background: #E99497;
+    border-radius: 2px;
+    display: inline-block;
+    height: 15px;
+    margin-top: 10px;
+    margin-left: 30px;
+    position: relative;
+    padding: 10px;
+    width: 90%;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.12), 0 1px 2px rgba(0,0,0,0.24);
+      transition: all 0.3s cubic-bezier(.25,.8,.25,1);
+  }
+  .card-2dis:hover {
+    box-shadow: 0 8px 8px rgba(0,0,0,0.10), 0 8px 8px rgba(0,0,0,0.10);
+  }
+  .card-2dis label{
+    font-size: 9pt;
+      vertical-align: middle;
+  }
+  .card-2dis i{
+    float: right;
+    margin-right: 8px;
+    color: #0A81AB;
+    font-size: 9pt;
+  }
+
+.btn2 {
+    margin-bottom: 10px;
+    text-transform: uppercase;
+    font-size: 8pt !important;
+}
+.btn2-label {
+    position: relative;
+    left: -12px;
+    display: inline-block;
+    padding: 6px 8px;
+    background: rgba(0,0,0,0.15);
+    border-radius: 3px 0 0 3px;
+}
+.btn2-labeled {
+    padding-top: 0;
+    padding-bottom: 0;
+}
+.btn2-success {
+    color: #fff;
+    background-color: #5cb85c;
+    border-color: #4cae4c;
+}
+.btn2-success:hover {
+    color: #fff;
+    background-color: #00802b;
+    border-color: #4cae4c;
+}
+.btn2-primary {
+    color: #fff;
+    background-color: #337ab7;
+    border-color: #2e6da4;
+}
+.btn2-primary:hover{
+    color: #fff;
+    background-color: #275d8b;
+    border-color: #2e6da4;
+}
+.btn2-default {
+    color: #333;
+    background-color: #f2f2f2;
+    border: 1px solid #404040;
+}
+.btn2-default:hover {
+    color: #333;
+    background-color: #d9d9d9;
+    border-color: #737373;
+}
+.btn2-info {
+    color: #fff;
+    background-color: #5bc0de;
+    border-color: #46b8da;
+}
+.btn2-info:hover {
+    color: #fff;
+    background-color: #279bbe;
+    border-color: #46b8da;
+}
+.btn2-danger {
+    color: #fff;
+    background-color: #d9534f;
+    border-color: #d43f3a;
+}
+.btn2-danger:hover {
+    color: #fff;
+    background-color: #bc2e29;
+    border-color: #d43f3a;
+}
+.btn2-warning {
+    color: #fff;
+    background-color: #f0ad4e;
+    border-color: #eea236;
+}
+.btn2-warning:hover {
+    color: #fff;
+    background-color: #eb9114;
+    border-color: #eea236;
+}
+.btn2 {
+    display: inline-block;
+    padding: 1px 12px;
+    margin-bottom: 0;
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.42857143;
+    text-align: center;
+    white-space: nowrap;
+    vertical-align: middle;
+    -ms-touch-action: manipulation;
+    touch-action: manipulation;
+    cursor: pointer;
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+    user-select: none;
+    background-image: none;
+    border: 1px solid transparent;
+    border-radius: 4px;
+}
+.fix_space{
+  margin-top:4px;
+}
+
+.progress {
+  height: 35px;
+  margin-bottom: 10px;
+  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: hidden;
+  background-color: #f5f5f5;
+  border-radius: 4px;
+  -webkit-box-shadow: inset 0 1px 2px rgb(0 0 0 / 10%);
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 10%);
+}
+.progress-bar {
+    float: left;
+    width: 0%;
+    height: 100%;
+    font-size: 16px;
+    font-weight: bold;
+    font-family: "Helvetica Lt", Arial, monospace, sans-serif;
+    line-height: 35px;
+    color: #fff;
+    text-align: center;
+    background-color: #337ab7;
+    -webkit-box-shadow: inset 0 -1px 0 rgb(0 0 0 / 15%);
+    box-shadow: inset 0 -1px 0 rgb(0 0 0 / 15%);
+    -webkit-transition: width .6s ease;
+    -o-transition: width .6s ease;
+    transition: width .6s ease;
+}
+.progress-bar-success {
+  background-color: #5cb85c;
+}
+.progress-bar-warning {
+  background-color: #f0ad4e;
+}
+.progress-bar-danger {
+  background-color: #d9534f;
+}
+.progress-bar-primary {
+  background-color: #337ab7;
+}
+
+.label2 {
+  font-family: "Helvetica Neue",Helvetica,Arial,sans-serif;
+}
+.label2-success {
+  background-color: #5cb85c;
+  margin-right: 75px;
+}
+.label2-danger {
+  margin-right: 65px;
+  background-color: #d9534f;
+}
+.label2 {
+  display: inline-block;
+  padding: 8px 8px 8px;
+  font-size: 75%;
+  font-weight: 700;
+  line-height: 1;
+  color: #fff;
+  text-align: center;
+  white-space: nowrap;
+  vertical-align: middle;
+  border-radius: 10px;
+  margin-top: 2px;
+  float: right;
+}
+</style>
+<script type="text/javascript">
+  function detail(id){
+    var divsToHide = document.getElementsByClassName("kelompok"+id); //divsToHide is an array
+      for(var i = 0; i < divsToHide.length; i++){
+        if (divsToHide[i].style.display == '') {
+          divsToHide[i].style.display = "none";
+          document.getElementById('plus'+id).style.display = '';
+          document.getElementById('minus'+id).style.display = 'none';
+        }else{
+          divsToHide[i].style.display = '';
+          document.getElementById('plus'+id).style.display = 'none';
+          document.getElementById('minus'+id).style.display = '';
+        }
+      }
+  }
+  function uncheck(){
+    if (confirm('Status Migrasi akan di RESET ke awal, klik OK untuk melanjutkan.')) {
+      $('input[name="ceklis[]"]').each(function() {
+        this.checked = false;
+      });
+      document.frm.submit();
+    }
+  }
+</script>
+<div class="general-container">
+  <div class="progress">
+    <div class="progress-bar progress-bar-{cls}" role="progressbar" aria-valuenow="40" aria-valuemin="0" aria-valuemax="100" style="width: {persen}%">
+      {persen} % Complete
+    </div>
+  </div>
+  <form class="forms" name="frm" id="frm" method="POST" action="?mod=migrasi_panel&cmd=migrasi_data&act=t">
+    <footer>
+      <input type="button" name="btn" class="btn btn-primary" value="Mulai Sesi Migrasi" onclick="uncheck();" style="float:left">
+      <input type="submit" name="btn" class="btn btn-primary" value="save">
+    </footer>
+    <header>To Do List Migrasi Data</header>
+    <table width="100%" class="typ1 strp">
+      <thead>
+        <tr>
+          <th style="text-align: center;" width="3%">&nbsp;</th>
+          <th style="text-align: center;" width="1%">No</th>
+          <th style="text-align: center;">TASK</th>
+          <th style="text-align: center;" width="18%">STATUS</th>
+          <th style="text-align: center;" width="32%">AKSI</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td colspan="5">
+              <div class="card-1" id="1">
+                A. KONFIGURASI DASAR
+                <i id="minus1" class="fa fa-minus" onclick="detail(1)"></i>
+                <i id="plus1" class="fa fa-plus" style="display:none" onclick="detail(1)"></i>
+              </div>
+          </td>
+        </tr>
+        <tr>
+          <td colspan="5">
+            <div class="kelompok1">
+              <table width="100%" class="typ1 strp">
+                <tr>
+                  <td width="1%"><input type="checkbox" name="ceklis[]" value="1" {ceklis1}></td>
+                  <td width="1%">1</td>
+                  <td>CEK KONFIGURASI DATABASE {status1}</td>
+                  <td width="32%">
+                    <button type="button" class="btn2 btn2-labeled btn2-info" onclick="NewWindow('?mod=migrasi_panel_nh&cmd=con_main&main=&{SID}','migrasi','600','220','yes');">
+                      <span class="btn2-label" ><i class="fa fa-info"></i></span>konfigurasi
+                    </button>
+                    <!-- <button type="button" class="btn2 btn2-labeled btn2-info" onclick="NewWindow('?mod=migrasi_panel_nh&cmd=con_main&main=t&{SID}','migrasi','1200','600','yes');">
+                      <span class="btn2-label" ><i class="fa fa-info"></i></span>main.inc.php
+                    </button> -->
+                  </td>
+                </tr>
+                <tr>
+                  <td width="1%"><input type="checkbox" name="ceklis[]" value="2" {ceklis2}></td>
+                  <td width="1%">2</td>
+                  <td>RESET DATABASE {status2}</td>
+                  <td width="32%">
+                    <button type="button" class="btn2 btn2-labeled btn2-danger" onclick="NewWindow('?mod=migrasi_panel_nh&cmd=reset&{SID}','migrasi','1200','600','yes');">
+                      <span class="btn2-label" ><i class="fa fa-exclamation-triangle"></i></span>reset
+                    </button>
+                  </td>
+                </tr>
+                <tr>
+                  <td width="1%"><input type="checkbox" name="ceklis[]" value="3" {ceklis3}></td>
+                  <td width="1%">3</td>
+                  <td>DATA RUMAH SAKIT/KLINIK {status3}</td>
+                  <td width="32%">
+                    <button type="button" class="btn2 btn2-labeled btn2-primary" onclick="NewWindow('?mod=masterdata_control_panel_nh&cgid=5&{SID}','migrasi','1200','600','yes');">
+                      <span class="btn2-label" ><i class="fa fa-edit"></i></span>setting
+                    </button>
+                  </td>
+                </tr>
+                <tr>
+                  <td width="1%"><input type="checkbox" name="ceklis[]" value="4" {ceklis4}></td>
+                  <td width="1%">4</td>
+                  <td>DATA DEPARTEMEN LAYANAN {status4}</td>
+                  <td width="32%">
+                    <button type="button" class="btn2 btn2-labeled btn2-primary" onclick="NewWindow('?mod=poly_nh&cmd=poly_dept_list&{SID}','migrasi','1200','600','yes');">
+                      <span class="btn2-label" ><i class="fa fa-edit"></i></span>setting
+                    </button>
+                  </td>
+                </tr>
+                <tr>
+                  <td width="1%"><input type="checkbox" name="ceklis[]" value="5" {ceklis5}></td>
+                  <td width="1%">5</td>
+                  <td>CEK MANDATORY DEPARTEMEN LAYANAN {status5}</td>
+                  <td width="32%">
+                    <button type="button" class="btn2 btn2-labeled btn2-primary" onclick="NewWindow('?mod=poly_nh&cmd=poly_mandatory&{SID}','migrasi','1200','600','yes');">
+                      <span class="btn2-label" ><i class="fa fa-edit"></i></span>setting
+                    </button>
+                  </td>
+                </tr>
+                <tr>
+                  <td width="1%"><input type="checkbox" name="ceklis[]" value="6" {ceklis6}></td>
+                  <td width="1%">6</td>
+                  <td>PERIODE TARIF {status6}</td>
+                  <td width="32%">
+                    <button type="button" class="btn2 btn2-labeled btn2-primary" onclick="NewWindow('?mod=periode_tarif_popup&{SID}','migrasi','1200','600','yes');">
+                      <span class="btn2-label" ><i class="fa fa-edit"></i></span>setting
+                    </button>
+                  </td>
+                </tr>
+                <tr>
+                  <td width="1%"><input type="checkbox" name="ceklis[]" value="7" {ceklis7}></td>
+                  <td width="1%">7</td>
+                  <td>GROUP TARIF {status7}</td>
+                  <td width="32%">
+                    <button type="button" class="btn2 btn2-labeled btn2-primary" onclick="NewWindow('?mod=pricelist_popup&cmd=list&{SID}','migrasi','1200','600','yes');">
+                      <span class="btn2-label" ><i class="fa fa-edit"></i></span>setting
+                    </button>
+                  </td>
+                </tr>
+                <tr>
+                  <td width="1%"><input type="checkbox" name="ceklis[]" value="8" {ceklis8}></td>
+                  <td width="1%">8</td>
+                  <td>MASTER PENJAMIN - ASURANSI {status8}</td>
+                  <td width="32%">
+                    <button type="button" class="btn2 btn2-labeled btn2-success" onclick="NewWindow('?mod=penjamin_noheader&cmd=penjamin_list&{SID}','migrasi','1200','600','yes');">
+                      <span class="btn2-label" ><i class="fa fa-bars"></i></span>lihat list
+                    </button>
+                    <button type="button" class="btn2 btn2-labeled btn2-danger" onclick="NewWindow('?mod=migrasi_panel_nh&cmd=reset_penjamin&{SID}','migrasi','1200','600','yes');">
+                      <span class="btn2-label" ><i class="fa fa-exclamation-triangle"></i></span>reset
+                    </button>
+                    <button type="button" class="btn2 btn2-labeled btn2-info" onclick="NewWindow('?mod=migrasi_panel_nh&cmd=dl&xls=std_penjamin&{SID}','migrasi','1200','600','yes');">
+                      <span class="btn2-label" ><i class="fa fa-download"></i></span>template
+                    </button>
+                    <button type="button" class="btn2 btn2-labeled btn2-warning" onclick="NewWindow('?mod=migrasi_panel_nh&cmd=import_penjamin&{SID}','migrasi','1200','600','yes');">
+                      <span class="btn2-label" ><i class="fa fa-upload"></i></span>import
+                    </button>
+                  </td>
+                </tr>
+              </table>
+            </div>
+          </td>
+        </tr>
+        <tr>
+          <td colspan="5">
+              <div class="card-1" id="2">
+                B. RUANGAN
+                <i id="minus2" class="fa fa-minus" onclick="detail(2)"></i>
+                <i id="plus2" class="fa fa-plus" style="display:none" onclick="detail(2)"></i>
+              </div>
+          </td>
+        </tr>
+        <tr>
+          <td colspan="5">
+            <div class="kelompok2">
+              <table width="100%" class="typ1 strp">
+                <tr>
+                  <td width="1%"><input type="checkbox" name="ceklis[]" value="9" {ceklis9}></td>
+                  <td width="1%">9</td>
+                  <td>KELAS LAYANAN RAWAT INAP {status9}</td>
+                  <td width="32%">
+                    <button type="button" class="btn2 btn2-labeled btn2-primary" onclick="NewWindow('?mod=hotelservice_popup&cmd=service_manage&{SID}','migrasi','1200','600','yes');">
+                      <span class="btn2-label" ><i class="fa fa-edit"></i></span>setting
+                    </button>
+                  </td>
+                </tr>
+                <tr>
+                  <td width="1%"><input type="checkbox" name="ceklis[]" value="10" {ceklis10}></td>
+                  <td width="1%">10</td>
+                  <td>KAMAR DAN BED RAWAT INAP {status10}</td>
+                  <td width="32%">
+                    <button type="button" class="btn2 btn2-labeled btn2-primary" onclick="NewWindow('?mod=hotelservice_popup&cmd=service_manage&{SID}','migrasi','1200','600','yes');">
+                      <span class="btn2-label" ><i class="fa fa-edit"></i></span>setting
+                    </button>
+                  </td>
+                </tr>
+                <tr>
+                  <td width="1%"><input type="checkbox" name="ceklis[]" value="11" {ceklis11}></td>
+                  <td width="1%">11</td>
+                  <td>RUANGAN OPERASI {status11}</td>
+                  <td width="32%">
+                    <button type="button" class="btn2 btn2-labeled btn2-primary" onclick="NewWindow('?mod=operasi_jenis_nh&cmd=operasi_list_ruangan&{SID}','migrasi','1200','600','yes');">
+                      <span class="btn2-label" ><i class="fa fa-edit"></i></span>setting
+                    </button>
+                  </td>
+                </tr>
+                <tr>
+                  <td width="1%"><input type="checkbox" name="ceklis[]" value="12" {ceklis12}></td>
+                  <td width="1%">12</td>
+                  <td>KAMAR RECOVERY {status12}</td>
+                  <td width="32%">
+                    <button type="button" class="btn2 btn2-labeled btn2-primary" onclick="NewWindow('?mod=persalinan_noheader&cmd=persalinan_kamar&from_operasi=yes&{SID}','migrasi','1200','600','yes');">
+                      <span class="btn2-label" ><i class="fa fa-edit"></i></span>setting
+                    </button>
+                  </td>
+                </tr>
+                <tr>
+                  <td width="1%"><input type="checkbox" name="ceklis[]" value="13" {ceklis13}></td>
+                  <td width="1%">13</td>
+                  <td>KAMAR PERSALINAN {status13}</td>
+                  <td width="32%">
+                    <button type="button" class="btn2 btn2-labeled btn2-primary" onclick="NewWindow('?mod=persalinan_noheader&cmd=persalinan_kamar&{SID}','migrasi','1200','600','yes');">
+                      <span class="btn2-label" ><i class="fa fa-edit"></i></span>setting
+                    </button>
+                  </td>
+                </tr>
+              </table>
+            </div>
+          </td>
+        </tr>
+        <tr>
+          <td colspan="5">
+              <div class="card-1" id="3">
+                C. KEPEGAWAIAN
+                <i id="minus3" class="fa fa-minus" onclick="detail(3)"></i>
+                <i id="plus3" class="fa fa-plus" style="display:none" onclick="detail(3)"></i>
+              </div>
+          </td>
+        </tr>
+        <tr>
+          <td colspan="5">
+            <div class="kelompok3">
+              <table width="100%" class="typ1 strp">
+                <tr>
+                  <td width="1%"><input type="checkbox" name="ceklis[]" value="14" {ceklis14}></td>
+                  <td width="1%">14</td>
+                  <td>DATA PASIEN {status14}</td>
+                  <td width="32%">
+                    <button type="button" class="btn2 btn2-labeled btn2-warning" onclick="NewWindow('?mod=upload_patient_nh&cmd=form_upload&&{SID}','migrasi','1200','600','yes');">
+                      <span class="btn2-label" ><i class="fa fa-upload"></i></span>migrasi
+                    </button>
+                  </td>
+                </tr>
+                <tr>
+                  <td width="1%"><input type="checkbox" name="ceklis[]" value="15" {ceklis15}></td>
+                  <td width="1%">15</td>
+                  <td>DATA PEGAWAI {status15}</td>
+                  <td width="32%">
+                    <button type="button" class="btn2 btn2-labeled btn2-warning" onclick="NewWindow('?mod=upload_patient_nh&cmd=form_upload_pegawai&&{SID}','migrasi','1200','600','yes');">
+                      <span class="btn2-label" ><i class="fa fa-upload"></i></span>migrasi
+                    </button>
+                  </td>
+                </tr>
+                <tr>
+                  <td width="1%"><input type="checkbox" name="ceklis[]" value="16" {ceklis16}></td>
+                  <td width="1%">16</td>
+                  <td>DATA DOKTER {status16}</td>
+                  <td width="32%">
+                    <button type="button" class="btn2 btn2-labeled btn2-warning" onclick="NewWindow('?mod=upload_patient_nh&cmd=form_upload_pegawai&&{SID}','migrasi','1200','600','yes');"">
+                      <span class="btn2-label" ><i class="fa fa-upload"></i></span>migrasi
+                    </button>
+                  </td>
+                </tr>
+                <tr>
+                  <td width="1%"><input type="checkbox" name="ceklis[]" value="17" {ceklis17}></td>
+                  <td width="1%">17</td>
+                  <td>JADWAL DOKTER {status17}</td>
+                  <td width="32%">
+                    <button type="button" class="btn2 btn2-labeled btn2-warning" onclick="NewWindow('?mod=migrasi_panel_nh&cmd=upload_download_jadwal_dokter&&{SID}','migrasi','1200','600','yes');">
+                      <span class="btn2-label" ><i class="fa fa-upload"></i></span>migrasi
+                    </button>
+                  </td>
+                </tr>
+              </table>
+            </div>
+          </td>
+        </tr>
+        <tr>
+          <td colspan="5">
+              <div class="card-1" id="4">
+                D. TARIF PELAYANAN RAWAT JALAN
+                <i id="minus4" class="fa fa-minus" onclick="detail(4)"></i>
+                <i id="plus4" class="fa fa-plus" style="display:none" onclick="detail(4)"></i>
+              </div>
+          </td>
+        </tr>
+        <tr>
+          <td colspan="5">
+            <div class="kelompok4">
+              <table width="100%" class="typ1 strp">
+                <tr>
+                  <td width="1%"><input type="checkbox" name="ceklis[]" value="18" {ceklis18}></td>
+                  <td width="1%">18</td>
+                  <td>TARIF ADMINISTRASI DAN KARTU RAWAT JALAN {status18}</td>
+                  <td width="32%">
+                    <button type="button" class="btn2 btn2-labeled btn2-primary" onclick="NewWindow('?mod=kasir_nh&cmd=tarif_standart&&{SID}','migrasi','1200','600','yes');">
+                      <span class="btn2-label" ><i class="fa fa-edit"></i></span>setting
+                    </button>
+                  </td>
+                </tr>
+                <tr>
+                  <td width="1%"><input type="checkbox" name="ceklis[]" value="19" {ceklis19}></td>
+                  <td width="1%">19</td>
+                  <td>TARIF KONSULTASI DAN TINDAKAN POLIKLINIK {status19}</td>
+                  <td width="32%">
+                    <button type="button" class="btn2 btn2-labeled btn2-warning" onclick="NewWindow('?mod=poly_nh&cmd=setup_tarif&{SID}','migrasi','1200','600','yes');">
+                      <span class="btn2-label" ><i class="fa fa-upload"></i></span>migrasi
+                    </button>
+                  </td>
+                </tr>
+                <tr>
+                  <td width="1%"><input type="checkbox" name="ceklis[]" value="20" {ceklis20}></td>
+                  <td width="1%">20</td>
+                  <td>TARIF TINDAKAN IGD {status20}</td>
+                  <td width="32%">
+                    <button type="button" class="btn2 btn2-labeled btn2-warning" onclick="NewWindow('?mod=poly_nh&cmd=setup_tarif&{SID}','migrasi','1200','600','yes');">
+                      <span class="btn2-label" ><i class="fa fa-upload"></i></span>migrasi
+                    </button>
+                  </td>
+                </tr>
+              </table>
+            </div>
+          </td>
+        </tr>
+        <tr>
+          <td colspan="5">
+              <div class="card-1" id="5">
+                E. TARIF PELAYANAN RAWAT INAP
+                <i id="minus5" class="fa fa-minus" onclick="detail(5)"></i>
+                <i id="plus5" class="fa fa-plus" style="display:none" onclick="detail(5)"></i>
+              </div>
+          </td>
+        </tr>
+        <tr>
+          <td colspan="5">
+            <div class="kelompok5">
+              <table width="100%" class="typ1 strp">
+                <tr>
+                  <td width="1%"><input type="checkbox" name="ceklis[]" value="21" {ceklis21}></td>
+                  <td width="1%">21</td>
+                  <td>TARIF ADMINISTRASI RAWAT INAP {status21}</td>
+                  <td width="32%">
+                    <button type="button" class="btn2 btn2-labeled btn2-primary" onclick="NewWindow('?mod=adm_rawat_inap_np&cmd=view_adm_rawat_inap&&{SID}','migrasi','1200','600','yes');">
+                      <span class="btn2-label" ><i class="fa fa-edit"></i></span>setting
+                    </button>
+                  </td>
+                </tr>
+                <tr>
+                  <td width="1%"><input type="checkbox" name="ceklis[]" value="22" {ceklis22}></td>
+                  <td width="1%">22</td>
+                  <td>TARIF VISITE DOKTER {status22}</td>
+                  <td width="32%">
+                    <button type="button" class="btn2 btn2-labeled btn2-warning" onclick="NewWindow('?mod=tarif_visite_upload_nh&&{SID}','migrasi','1200','600','yes');">
+                      <span class="btn2-label" ><i class="fa fa-upload"></i></span>migrasi
+                    </button>
+                  </td>
+                </tr>
+                <tr>
+                  <td width="1%"><input type="checkbox" name="ceklis[]" value="23" {ceklis23}></td>
+                  <td width="1%">23</td>
+                  <td>TARIF TINDAKAN RAWAT INAP {status23}</td>
+                  <td width="32%">
+                    <button type="button" class="btn2 btn2-labeled btn2-warning" onclick="NewWindow('?mod=poly_nh&cmd=setup_tarif&{SID}','migrasi','1200','600','yes');">
+                      <span class="btn2-label" ><i class="fa fa-upload"></i></span>migrasi
+                    </button>
+                  </td>
+                </tr>
+              </table>
+            </div>
+          </td>
+        </tr>
+        <tr>
+          <td colspan="5">
+              <div class="card-1" id="6">
+                F. TARIF PELAYANAN PENUNJANG
+                <i id="minus6" class="fa fa-minus" onclick="detail(6)"></i>
+                <i id="plus6" class="fa fa-plus" style="display:none" onclick="detail(6)"></i>
+              </div>
+          </td>
+        </tr>
+        <tr>
+          <td colspan="5">
+            <div class="kelompok6">
+              <table width="100%" class="typ1 strp">
+                <tr>
+                  <td width="1%"><input type="checkbox" name="ceklis[]" value="24" {ceklis24}></td>
+                  <td width="1%">24</td>
+                  <td>TARIF AMBULANCE {status24}</td>
+                  <td width="32%">
+                    <button type="button" class="btn2 btn2-labeled btn2-warning" onclick="NewWindow('?mod=poly_nh&cmd=setup_tarif&{SID}','migrasi','1200','600','yes');">
+                      <span class="btn2-label" ><i class="fa fa-upload"></i></span>migrasi
+                    </button>
+                  </td>
+                </tr>
+                <tr>
+                  <td width="1%"><input type="checkbox" name="ceklis[]" value="25" {ceklis25}></td>
+                  <td width="1%">25</td>
+                  <td>TARIF REHAB MEDIK (FISIOTERAPI) {status25}</td>
+                  <td width="32%">
+                    <button type="button" class="btn2 btn2-labeled btn2-warning" onclick="NewWindow('?mod=poly_nh&cmd=setup_tarif&{SID}','migrasi','1200','600','yes');">
+                      <span class="btn2-label" ><i class="fa fa-upload"></i></span>migrasi
+                    </button>
+                  </td>
+                </tr>
+                <tr>
+                  <td width="1%"><input type="checkbox" name="ceklis[]" value="26" {ceklis26}></td>
+                  <td width="1%">26</td>
+                  <td>TARIF HEMODIALISA {status26}</td>
+                  <td width="32%">
+                    <button type="button" class="btn2 btn2-labeled btn2-warning" onclick="NewWindow('?mod=poly_nh&cmd=setup_tarif&{SID}','migrasi','1200','600','yes');">
+                      <span class="btn2-label" ><i class="fa fa-upload"></i></span>migrasi
+                    </button>
+                  </td>
+                </tr>
+                <tr>
+                  <td width="1%"><input type="checkbox" name="ceklis[]" value="27" {ceklis27}></td>
+                  <td width="1%">27</td>
+                  <td>TARIF PERALATAN {status27}</td>
+                  <td width="32%">
+                    <button type="button" class="btn2 btn2-labeled btn2-warning" onclick="NewWindow('?mod=upload_peralatan_nh&cmd=form_upload_peralatan&{SID}','migrasi','1200','600','yes');">
+                      <span class="btn2-label" ><i class="fa fa-upload"></i></span>migrasi
+                    </button>
+                  </td>
+                </tr>
+                <tr>
+                  <td width="1%"><input type="checkbox" name="ceklis[]" value="28" {ceklis28}></td>
+                  <td width="1%">28</td>
+                  <td>TARIF LABORATORIUM {status28}</td>
+                  <td width="32%">
+                    <button type="button" class="btn2 btn2-labeled btn2-success" onclick="NewWindow('?mod=migrasi_panel_laboratorium_nh&cmd=updol_lab&{SID}','migrasi','1200','600','yes');">
+                      <span class="btn2-label" ><i class="fa fa-bars"></i></span>parameter
+                    </button>
+                    <button type="button" class="btn2 btn2-labeled btn2-info" onclick="NewWindow('?mod=migrasi_panel_laboratorium_nh&cmd=updol_tarif_lab&{SID}','migrasi','1200','600','yes');">
+                      <span class="btn2-label" ><i class="fas fa-dollar-sign"></i></span>tarif
+                    </button>
+                  </td>
+                </tr>
+                <tr>
+                  <td width="1%"><input type="checkbox" name="ceklis[]" value="29" {ceklis29}></td>
+                  <td width="1%">29</td>
+                  <td>NILAI NORMAL LABORATORIUM {status29}</td>
+                  <td width="32%">
+                    <button type="button" class="btn2 btn2-labeled btn2-success" onclick="NewWindow('?mod=migrasi_panel_laboratorium_nh&cmd=updol_parent_child&{SID}','migrasi','1200','600','yes');">
+                      <span class="btn2-label" ><i class="fa fa-bars"></i></span>parent child
+                    </button>
+                    <button type="button" class="btn2 btn2-labeled btn2-info" onclick="NewWindow('?mod=migrasi_panel_laboratorium_nh&cmd=updol_nilai_normal&{SID}','migrasi','1200','600','yes');">
+                      <span class="btn2-label" ><i class="fa fa-book"></i></span>nilai normal
+                    </button>
+                  </td>
+                </tr>
+                <tr>
+                  <td width="1%"><input type="checkbox" name="ceklis[]" value="30" {ceklis30}></td>
+                  <td width="1%">30</td>
+                  <td>TARIF RADIOLOGI {status30}</td>
+                  <td width="32%">
+                    <button type="button" class="btn2 btn2-labeled btn2-warning" onclick="NewWindow('?mod=upload_tarif_rad_nh&{SID}','migrasi','1200','600','yes');">
+                      <span class="btn2-label" ><i class="fa fa-upload"></i></span>migrasi
+                    </button>
+                  </td>
+                </tr>
+              </table>
+            </div>
+          </td>
+        </tr>
+        <tr>
+          <td colspan="5">
+              <div class="card-1" id="7">
+                G. TARIF OPERASI DAN PERSALINAN
+                <i id="minus7" class="fa fa-minus" onclick="detail(7)"></i>
+                <i id="plus7" class="fa fa-plus" style="display:none" onclick="detail(7)"></i>
+              </div>
+          </td>
+        </tr>
+        <tr>
+          <td colspan="5">
+            <div class="kelompok7">
+              <table width="100%" class="typ1 strp">
+                <tr>
+                  <td width="1%"><input type="checkbox" name="ceklis[]" value="31" {ceklis31}></td>
+                  <td width="1%">31</td>
+                  <td>JENIS OPERASI {status31}</td>
+                  <td width="32%">
+                    <button type="button" class="btn2 btn2-labeled btn2-primary" onclick="NewWindow('?mod=operasi_jenis&cmd=setup_jenis_operasi&{SID}','migrasi','1200','600','yes');">
+                      <span class="btn2-label" ><i class="fa fa-edit"></i></span>setting
+                    </button>
+                  </td>
+                </tr>
+                <tr>
+                  <td width="1%"><input type="checkbox" name="ceklis[]" value="32" {ceklis32}></td>
+                  <td width="1%">32</td>
+                  <td>TIPE OPERASI {status32}</td>
+                  <td width="32%">
+                    <button type="button" class="btn2 btn2-labeled btn2-primary" onclick="NewWindow('?mod=operasi_jenis&cmd=operasi_type&{SID}','migrasi','1200','600','yes');">
+                      <span class="btn2-label" ><i class="fa fa-edit"></i></span>setting
+                    </button>
+                  </td>
+                </tr>
+                <tr>
+                  <td width="1%"><input type="checkbox" name="ceklis[]" value="33" {ceklis33}></td>
+                  <td width="1%">33</td>
+                  <td>TIPE PENGGUNAAN OPERASI {status33}</td>
+                  <td width="32%">
+                    <button type="button" class="btn2 btn2-labeled btn2-primary" onclick="NewWindow('?mod=operasi_jenis&cmd=operasi_type_penggunaan&{SID}','migrasi','1200','600','yes');">
+                      <span class="btn2-label" ><i class="fa fa-edit"></i></span>setting
+                    </button>
+                  </td>
+                </tr>
+                <tr>
+                  <td width="1%"><input type="checkbox" name="ceklis[]" value="34" {ceklis34}></td>
+                  <td width="1%">34</td>
+                  <td>TARIF TINDAKAN OPERASI (OK) {status34}</td>
+                  <td width="32%">
+                    <button type="button" class="btn2 btn2-labeled btn2-warning" onclick="NewWindow('?mod=tarif_operasi_upload_nh&{SID}','migrasi','1200','600','yes');"">
+                      <span class="btn2-label" ><i class="fa fa-upload"></i></span>migrasi
+                    </button>
+                  </td>
+                </tr>
+                <tr>
+                  <td width="1%"><input type="checkbox" name="ceklis[]" value="35" {ceklis35}></td>
+                  <td width="1%">35</td>
+                  <td>TARIF PERSALINAN (VK) {status35}</td>
+                  <td width="32%">
+                    <button type="button" class="btn2 btn2-labeled btn2-warning" onclick="NewWindow('?mod=poly_nh&cmd=setup_tarif&{SID}','migrasi','1200','600','yes');">
+                      <span class="btn2-label" ><i class="fa fa-upload"></i></span>migrasi
+                    </button>
+                  </td>
+                </tr>
+                <tr>
+                  <td width="1%"><input type="checkbox" name="ceklis[]" value="36" {ceklis36}></td>
+                  <td width="1%">36</td>
+                  <td>TARIF ANASTHESI (VK) {status36}</td>
+                  <td width="32%">
+                    <button type="button" class="btn2 btn2-labeled btn2-warning" onclick="NewWindow('?mod=poly_nh&cmd=setup_tarif&{SID}','migrasi','1200','600','yes');">
+                      <span class="btn2-label" ><i class="fa fa-upload"></i></span>migrasi
+                    </button>
+                  </td>
+                </tr>
+                <tr>
+                  <td width="1%"><input type="checkbox" name="ceklis[]" value="37" {ceklis37}></td>
+                  <td width="1%">37</td>
+                  <td>TARIF RESUSITASI (VK) {status37}</td>
+                  <td width="32%">
+                    <button type="button" class="btn2 btn2-labeled btn2-warning" onclick="NewWindow('?mod=poly_nh&cmd=setup_tarif&{SID}','migrasi','1200','600','yes');">
+                      <span class="btn2-label" ><i class="fa fa-upload"></i></span>migrasi
+                    </button>
+                  </td>
+                </tr>
+              </table>
+            </div>
+          </td>
+        </tr>
+        <tr>
+          <td colspan="5">
+              <div class="card-1" id="8">
+                H. INVENTORI
+                <i id="minus8" class="fa fa-minus" onclick="detail(8)"></i>
+                <i id="plus8" class="fa fa-plus" style="display:none" onclick="detail(8)"></i>
+              </div>
+          </td>
+        </tr>
+        <tr>
+          <td colspan="5">
+            <div class="kelompok8">
+              <table width="100%" class="typ1 strp">
+                <tr>
+                  <td width="1%"><input type="checkbox" name="ceklis[]" value="38" {ceklis38}></td>
+                  <td width="1%">38</td>
+                  <td>GUDANG-DEPO {status38}</td>
+                  <td width="32%">
+                    <button type="button" class="btn2 btn2-labeled btn2-primary" onclick="NewWindow('?mod=gudang_nh&cmd=gudang_list&{SID}','migrasi','1200','600','yes');">
+                      <span class="btn2-label" ><i class="fa fa-edit"></i></span>setting
+                    </button>
+                    <button type="button" class="btn2 btn2-labeled btn2-info" onclick="NewWindow('?mod=migrasi_panel_nh&cmd=dl_list_gudang&{SID}','migrasi','1200','600','yes');">
+                      <span class="btn2-label" ><i class="fa fa-download"></i></span>download list
+                    </button>
+                  </td>
+                </tr>
+                <tr>
+                  <td width="1%"><input type="checkbox" name="ceklis[]" value="39" {ceklis39}></td>
+                  <td width="1%">39</td>
+                  <td>KATEGORI BARANG {status39}</td>
+                  <td width="32%">
+                    <button type="button" class="btn2 btn2-labeled btn2-primary" onclick="NewWindow('?mod=farmasi_setup_nh&cmd=setup_coa&{SID}','migrasi','1200','600','yes');">
+                      <span class="btn2-label" ><i class="fa fa-edit"></i></span>setting
+                    </button>
+                  </td>
+                </tr>
+                <tr>
+                  <td width="1%"><input type="checkbox" name="ceklis[]" value="40" {ceklis40}></td>
+                  <td width="1%">40</td>
+                  <td>DATA GOLONGAN BARANG {status40}</td>
+                  <td width="32%">
+                    <button type="button" class="btn2 btn2-labeled btn2-primary" onclick="NewWindow('?mod=farmasi_golongan_obat_nh&{SID}','migrasi','1200','600','yes');">
+                      <span class="btn2-label" ><i class="fa fa-edit"></i></span>setting
+                    </button>
+                  </td>
+                </tr>
+                <tr>
+                  <td width="1%"><input type="checkbox" name="ceklis[]" value="41" {ceklis41}></td>
+                  <td width="1%">41</td>
+                  <td>DATA COMMODITY {status41}</td>
+                  <td width="32%">
+                    <button type="button" class="btn2 btn2-labeled btn2-primary" onclick="alert('Cek table mst_lokasi => field keterangan');">
+                      <span class="btn2-label" ><i class="fa fa-edit"></i></span>setting
+                    </button>
+                  </td>
+                </tr>
+                <tr>
+                  <td width="1%"><input type="checkbox" name="ceklis[]" value="42" {ceklis42}></td>
+                  <td width="1%">42</td>
+                  <td>DATA MATERIAL GROUP {status42}</td>
+                  <td width="32%">
+                    <button type="button" class="btn2 btn2-labeled btn2-primary" onclick="alert('Cek table mst_bentuk => field bentuk');">
+                      <span class="btn2-label" ><i class="fa fa-edit"></i></span>setting
+                    </button>
+                  </td>
+                </tr>
+                <tr>
+                  <td width="1%"><input type="checkbox" name="ceklis[]" value="43" {ceklis43}></td>
+                  <td width="1%">43</td>
+                  <td>DATA SATUAN BARANG {status43}</td>
+                  <td width="32%">
+                    <button type="button" class="btn2 btn2-labeled btn2-warning" onclick="NewWindow('?mod=migrasi_panel_nh&cmd=updol_satuan&{SID}','migrasi','1200','600','yes');">
+                      <span class="btn2-label" ><i class="fa fa-upload"></i></span>migrasi
+                    </button>
+                  </td>
+                </tr>
+                <tr>
+                  <td width="1%"><input type="checkbox" name="ceklis[]" value="44" {ceklis44}></td>
+                  <td width="1%">44</td>
+                  <td>DATA PABRIK (PRINCIPAL) {status44}</td>
+                  <td width="32%">
+                    <button type="button" class="btn2 btn2-labeled btn2-warning" onclick="NewWindow('?mod=migrasi_panel_nh&cmd=updol_principal&{SID}','migrasi','1200','600','yes');">
+                      <span class="btn2-label" ><i class="fa fa-upload"></i></span>migrasi
+                    </button>
+                  </td>
+                </tr>
+                <tr>
+                  <td width="1%"><input type="checkbox" name="ceklis[]" value="45" {ceklis45}></td>
+                  <td width="1%">45</td>
+                  <td>DATA SUPPLIER (PBF) {status45}</td>
+                  <td width="32%">
+                    <button type="button" class="btn2 btn2-labeled btn2-success" onclick="NewWindow('?mod=farmasi_data_pbf_nh&{SID}','migrasi','1200','600','yes');">
+                      <span class="btn2-label" ><i class="fa fa-bars"></i></span>lihat list
+                    </button>
+                    <button type="button" class="btn2 btn2-labeled btn2-danger" onclick="NewWindow('?mod=migrasi_panel_nh&cmd=reset_supplier&{SID}','migrasi','1200','600','yes');">
+                      <span class="btn2-label" ><i class="fa fa-exclamation-triangle"></i></span>reset
+                    </button>
+                    <button type="button" class="btn2 btn2-labeled btn2-info" onclick="NewWindow('?mod=migrasi_panel_nh&cmd=dl&xls=std_supplier&{SID}','migrasi','1200','600','yes');">
+                      <span class="btn2-label" ><i class="fa fa-download"></i></span>template
+                    </button>
+                    <button type="button" class="btn2 btn2-labeled btn2-warning" onclick="NewWindow('?mod=migrasi_panel_nh&cmd=import_supplier&{SID}','migrasi','1200','600','yes');">
+                      <span class="btn2-label" ><i class="fa fa-upload"></i></span>import
+                    </button>
+                  </td>
+                </tr>
+                <tr>
+                  <td width="1%"><input type="checkbox" name="ceklis[]" value="46" {ceklis46}></td>
+                  <td width="1%">46</td>
+                  <td>DATA BARANG MEDIS/FARMASI {status46}</td>
+                  <td width="32%">
+                    <button type="button" class="btn2 btn2-labeled btn2-warning" onclick="NewWindow('?mod=migrasi_panel_nh&cmd=import_obat&{SID}','migrasi','1200','600','yes');">
+                      <span class="btn2-label" ><i class="fa fa-upload"></i></span>migrasi
+                    </button>
+                  </td>
+                </tr>
+                <tr>
+                  <td width="1%"><input type="checkbox" name="ceklis[]" value="47" {ceklis47}></td>
+                  <td width="1%">47</td>
+                  <td>DATA BARANG NON MEDIS/LOGISTIK/BARANG BASAH {status47}</td>
+                  <td width="32%">
+                    <button type="button" class="btn2 btn2-labeled btn2-warning" onclick="NewWindow('?mod=migrasi_panel_nh&cmd=import_obat&{SID}','migrasi','1200','600','yes');">
+                      <span class="btn2-label" ><i class="fa fa-upload"></i></span>migrasi
+                    </button>
+                  </td>
+                </tr>
+                <tr>
+                  <td width="1%"><input type="checkbox" name="ceklis[]" value="48" {ceklis48}></td>
+                  <td width="1%">48</td>
+                  <td>HARGA JUAL BARANG {status48}</td>
+                  <td width="32%">
+                    <button type="button" class="btn2 btn2-labeled btn2-info" onclick="NewWindow('?mod=migrasi_panel_nh&cmd=export_tarif_obat&{SID}','migrasi','1200','600','yes');">
+                      <span class="btn2-label" ><i class="fa fa-download"></i></span>template
+                    </button>
+                    <button type="button" class="btn2 btn2-labeled btn2-warning" onclick="NewWindow('?mod=migrasi_panel_nh&cmd=import_tarif_obat&{SID}','migrasi','1200','600','yes');">
+                      <span class="btn2-label" ><i class="fa fa-upload"></i></span>import
+                    </button>
+                  </td>
+                </tr>
+                <tr>
+                  <td width="1%"><input type="checkbox" name="ceklis[]" value="49" {ceklis49}></td>
+                  <td width="1%">49</td>
+                  <td>SATUAN DOSIS {status49}</td>
+                  <td width="32%">
+                    <button type="button" class="btn2 btn2-labeled btn2-warning" onclick="NewWindow('?mod=migrasi_panel_nh&cmd=import_obat_satuan_dosis&{SID}','migrasi','1200','600','yes');">
+                      <span class="btn2-label" ><i class="fa fa-upload"></i></span>migrasi
+                    </button>
+                  </td>
+                </tr>
+              </table>
+            </div>
+          </td>
+        </tr>
+        <tr>
+          <td colspan="5">
+              <div class="card-1" id="9">
+                I. MEDICAL CHECKUP
+                <i id="minus9" class="fa fa-minus" onclick="detail(9)"></i>
+                <i id="plus9" class="fa fa-plus" style="display:none" onclick="detail(9)"></i>
+              </div>
+          </td>
+        </tr>
+        <tr>
+          <td colspan="5">
+            <div class="kelompok9">
+              <table width="100%" class="typ1 strp">
+                <tr>
+                  <td width="1%"><input type="checkbox" name="ceklis[]" value="50" {ceklis50}></td>
+                  <td width="1%">50</td>
+                  <td>MODUL MCU {status50}</td>
+                  <td width="32%">
+                    <button type="button" class="btn2 btn2-labeled btn2-warning" onclick="NewWindow('?mod=migrasi_panel_mcu_nh&cmd=mcu_updol_module&{SID}','migrasi','1200','600','yes');">
+                      <span class="btn2-label" ><i class="fa fa-upload"></i></span>migrasi
+                    </button>
+                  </td>
+                </tr>
+                <tr>
+                  <td width="1%"><input type="checkbox" name="ceklis[]" value="51" {ceklis51}></td>
+                  <td width="1%">51</td>
+                  <td>PAKET MCU {status51}</td>
+                  <td width="32%">
+                    <button type="button" class="btn2 btn2-labeled btn2-warning" onclick="NewWindow('?mod=migrasi_panel_mcu_nh&cmd=mcu_updol_paket&{SID}','migrasi','1200','600','yes');">
+                      <span class="btn2-label" ><i class="fa fa-upload"></i></span>migrasi
+                    </button>
+                  </td>
+                </tr>
+                <tr>
+                  <td width="1%"><input type="checkbox" name="ceklis[]" value="52" {ceklis52}></td>
+                  <td width="1%">52</td>
+                  <td>DETAIL PAKET {status52}</td>
+                  <td width="32%">
+                    <button type="button" class="btn2 btn2-labeled btn2-warning" onclick="NewWindow('?mod=migrasi_panel_mcu_nh&cmd=mcu_updol_paket_detail&{SID}','migrasi','1200','600','yes');">
+                      <span class="btn2-label" ><i class="fa fa-upload"></i></span>migrasi
+                    </button>
+                  </td>
+                </tr>
+                <tr>
+                  <td width="1%"><input type="checkbox" name="ceklis[]" value="53" {ceklis53}></td>
+                  <td width="1%">53</td>
+                  <td>MAPPING PENJAMIN {status53}</td>
+                  <td width="32%">
+                    <button type="button" class="btn2 btn2-labeled btn2-warning" onclick="NewWindow('?mod=migrasi_panel_mcu_nh&cmd=mcu_updol_paket_penjamin&{SID}','migrasi','1200','600','yes');">
+                      <span class="btn2-label" ><i class="fa fa-upload"></i></span>migrasi
+                    </button>
+                  </td>
+                </tr>
+              </table>
+            </div>
+          </td>
+        </tr>
+        <tr>
+          <td colspan="5">
+              <div class="card-1" id="10">
+                J. KEUANGAN
+                <i id="minus10" class="fa fa-minus" onclick="detail(10)"></i>
+                <i id="plus10" class="fa fa-plus" style="display:none" onclick="detail(10)"></i>
+              </div>
+          </td>
+        </tr>
+        <tr>
+          <td colspan="5">
+            <div class="kelompok10">
+              <table width="100%" class="typ1 strp">
+                <tr>
+                  <td width="1%"><input type="checkbox" name="ceklis[]" value="54" {ceklis54}></td>
+                  <td width="1%">54</td>
+                  <td>MASTER COA {status54}</td>
+                  <td width="32%">
+                    <button type="button" class="btn2 btn2-labeled btn2-primary" onclick="NewWindow('?mod=accounting_noheader&cmd=list_coa&{SID}','migrasi','1200','600','yes');">
+                      <span class="btn2-label" ><i class="fa fa-edit"></i></span>setting
+                    </button>
+                  </td>
+                </tr>
+                <tr>
+                  <td width="1%"><input type="checkbox" name="ceklis[]" value="55" {ceklis55}></td>
+                  <td width="1%">55</td>
+                  <td>SETUP MANDATORY COA {status55}</td>
+                  <td width="32%">
+                    <button type="button" class="btn2 btn2-labeled btn2-primary" onclick="NewWindow('?mod=accounting_noheader&cmd=list_mandatory_coa&{SID}','migrasi','1200','600','yes');">
+                      <span class="btn2-label" ><i class="fa fa-edit"></i></span>setting
+                    </button>
+                  </td>
+                </tr>
+                <tr>
+                  <td width="1%"><input type="checkbox" name="ceklis[]" value="56" {ceklis56}></td>
+                  <td width="1%">56</td>
+                  <td>DATA PROFIT-COST CENTER {status56}</td>
+                  <td width="32%">
+                    <button type="button" class="btn2 btn2-labeled btn2-primary" onclick="NewWindow('?mod=keuangan_nh&cmd=cost_center_setup&{SID}','migrasi','1200','600','yes');">
+                      <span class="btn2-label" ><i class="fa fa-edit"></i></span>setting
+                    </button>
+                  </td>
+                </tr>
+                <tr>
+                  <td width="1%"><input type="checkbox" name="ceklis[]" value="57" {ceklis57}></td>
+                  <td width="1%">57</td>
+                  <td>SETUP PERIODE AKUNTING {status57}</td>
+                  <td width="32%">
+                    <button type="button" class="btn2 btn2-labeled btn2-primary" onclick="NewWindow('?mod=accounting_noheader&cmd=list_acc_periode&{SID}','migrasi','1200','600','yes');">
+                      <span class="btn2-label" ><i class="fa fa-edit"></i></span>setting
+                    </button>
+                  </td>
+                </tr>
+                <tr>
+                  <td width="1%"><input type="checkbox" name="ceklis[]" value="58" {ceklis58}></td>
+                  <td width="1%">58</td>
+                  <td>SALDO AWAL GOLIVE KEUANGAN {status58}</td>
+                  <td width="32%">
+                    -
+                  </td>
+                </tr>
+                <tr>
+                  <td width="1%"><input type="checkbox" name="ceklis[]" value="59" {ceklis59}></td>
+                  <td width="1%">59</td>
+                  <td>SALDO DETAIL HUTANG {status59}</td>
+                  <td width="32%">
+                    -
+                  </td>
+                </tr>
+                <tr>
+                  <td width="1%"><input type="checkbox" name="ceklis[]" value="60" {ceklis60}></td>
+                  <td width="1%">60</td>
+                  <td>MANUAL AR CUSTOMER {status60}</td>
+                  <td width="32%">
+                    -
+                  </td>
+                </tr>
+                <tr>
+                  <td width="1%"><input type="checkbox" name="ceklis[]" value="61" {ceklis61}></td>
+                  <td width="1%">61</td>
+                  <td>SALDO DETAIL PIUTANG {status61}</td>
+                  <td width="32%">
+                    -
+                  </td>
+                </tr>
+                <tr>
+                  <td width="1%"><input type="checkbox" name="ceklis[]" value="62" {ceklis62}></td>
+                  <td width="1%">62</td>
+                  <td>DATA FIXED ASSET {status62}</td>
+                  <td width="32%">
+                    <button type="button" class="btn2 btn2-labeled btn2-success" onclick="NewWindow('?mod=fixed_asset_noheader&cmd=list_fa&{SID}','mirasi','1200','600','yes');">
+                      <span class="btn2-label" ><i class="fa fa-bars"></i></span>list
+                    </button>
+                    <button type="button" class="btn2 btn2-labeled btn2-danger" onclick="NewWindow('?mod=migrasi_panel_nh&cmd=reset_fa&{SID}','mirasi','1200','600','yes');">
+                      <span class="btn2-label" ><i class="fa fa-exclamation-triangle"></i></span>reset
+                    </button>
+                    <div class="fix_space"></div>
+                    <button type="button" class="btn2 btn2-labeled btn2-danger" onclick="NewWindow('?mod=migrasi_panel_nh&cmd=reset_fa_category&{SID}','mirasi','1200','600','yes');">
+                      <span class="btn2-label" ><i class="fa fa-exclamation-triangle"></i></span>reset kategori
+                    </button>
+                    <button type="button" class="btn2 btn2-labeled btn2-info" onclick="NewWindow('?mod=migrasi_panel_nh&cmd=dl&xls=std_fa&{SID}','mirasi','1200','600','yes');">
+                      <span class="btn2-label" ><i class="fa fa-download"></i></span>template
+                    </button>
+                    <button type="button" class="btn2 btn2-labeled btn2-warning" onclick="NewWindow('?mod=migrasi_panel_nh&cmd=import_fa&{SID}','mirasi','1200','600','yes');">
+                      <span class="btn2-label" ><i class="fa fa-upload"></i></span>import
+                    </button>
+                    <div class="fix_space"></div>
+                    <button type="button" class="btn2 btn2-labeled btn2-success" onclick="NewWindow('?mod=migrasi_panel_nh&cmd=generate_journal_fa&{SID}','mirasi','1200','600','yes');">
+                      <span class="btn2-label" ><i class="fa fa-location-arrow"></i></span>generate
+                    </button>
+                  </td>
+                </tr>
+              </table>
+            </div>
+          </td>
+        </tr>
+        <tr>
+          <td colspan="5">
+              <div class="card-1" id="11">
+                K. AKSES APLIKASI
+                <i id="minus11" class="fa fa-minus" onclick="detail(11)"></i>
+                <i id="plus11" class="fa fa-plus" style="display:none" onclick="detail(11)"></i>
+              </div>
+          </td>
+        </tr>
+        <tr>
+          <td colspan="5">
+            <div class="kelompok11">
+              <table width="100%" class="typ1 strp">
+                <tr>
+                  <td width="1%"><input type="checkbox" name="ceklis[]" value="63" {ceklis63}></td>
+                  <td width="1%">63</td>
+                  <td>GROUP AKSES {status63}</td>
+                  <td width="32%">
+                    <button type="button" class="btn2 btn2-labeled btn2-primary" onclick="NewWindow('?mod=masterdata_group_nh&cmd=list_group&{SID}','mirasi','1200','600','yes');">
+                      <span class="btn2-label" ><i class="fa fa-edit"></i></span>setting
+                    </button>
+                  </td>
+                </tr>
+                <tr>
+                  <td width="1%"><input type="checkbox" name="ceklis[]" value="64" {ceklis64}></td>
+                  <td width="1%">64</td>
+                  <td>USER AKSES (LOGIN USER) {status64}</td>
+                  <td width="32%">
+                    <button type="button" class="btn2 btn2-labeled btn2-primary" onclick="NewWindow('?mod=masterdata_user_nh&cmd=list_user&{SID}','mirasi','1200','600','yes');">
+                      <span class="btn2-label" ><i class="fa fa-edit"></i></span>setting
+                    </button>
+                    <button type="button" class="btn2 btn2-labeled btn2-warning" onclick="NewWindow('?mod=migrasi_panel_nh&cmd=upload_download_user&{SID}','mirasi','1200','600','yes');">
+                      <span class="btn2-label" ><i class="fa fa-upload"></i></span>import
+                    </button>
+                  </td>
+                </tr>
+                <tr>
+                  <td width="1%"><input type="checkbox" name="ceklis[]" value="65" {ceklis65}></td>
+                  <td width="1%">65</td>
+                  <td>OTORISASI AKSES {status65}</td>
+                  <td width="32%">
+                    <button type="button" class="btn2 btn2-labeled btn2-primary" onclick="NewWindow('?mod=otorisasi_nh&{SID}','mirasi','1200','600','yes');">
+                      <span class="btn2-label" ><i class="fa fa-edit"></i></span>setting
+                    </button>
+                  </td>
+                </tr>
+              </table>
+            </div>
+          </td>
+        </tr>
+        <tr>
+          <td colspan="5">
+              <div class="card-1" id="12">
+                L. MIGRASI DATA MEDIS DAN TAGIHAN LAMA (OPSIONAL)
+                <i id="minus12" class="fa fa-minus" onclick="detail(12)"></i>
+                <i id="plus12" class="fa fa-plus" style="display:none" onclick="detail(12)"></i>
+              </div>
+          </td>
+        </tr>
+        <tr>
+          <td colspan="5">
+            <div class="kelompok12">
+              <table width="100%" class="typ1 strp">
+                <tr>
+                  <td width="1%"><input type="checkbox" name="ceklis[]" value="66" {ceklis66}></td>
+                  <td width="1%">66</td>
+                  <td>REGISTRASI PASIEN LAMA {status66}</td>
+                  <td width="32%">
+                    <button type="button" class="btn2 btn2-labeled btn2-success" onclick="NewWindow('?mod=migrasi_panel_nh&cmd=list_regpatient&{SID}','mirasi','1200','600','yes');">
+                      <span class="btn2-label" ><i class="fa fa-bars"></i></span>list
+                    </button>
+                    <button type="button" class="btn2 btn2-labeled btn2-info" onclick="NewWindow('?mod=migrasi_panel_nh&cmd=dl_dokter&{SID}','mirasi','1200','600','yes');">
+                      <span class="btn2-label" ><i class="fa fa-download"></i></span>dokter
+                    </button>
+                    <button type="button" class="btn2 btn2-labeled btn2-info" onclick="NewWindow('?mod=migrasi_panel_nh&cmd=dl&xls=std_regpatient&{SID}','mirasi','1200','600','yes');">
+                      <span class="btn2-label" ><i class="fa fa-download"></i></span>template
+                    </button>
+                    <button type="button" class="btn2 btn2-labeled btn2-warning" onclick="NewWindow('?mod=migrasi_panel_nh&cmd=import_regpatient&{SID}','mirasi','1200','600','yes');">
+                      <span class="btn2-label" ><i class="fa fa-upload"></i></span>import
+                    </button>
+                  </td>
+                </tr>
+                <tr>
+                  <td width="1%"><input type="checkbox" name="ceklis[]" value="67" {ceklis67}></td>
+                  <td width="1%">67</td>
+                  <td>REGISTRASI RAWAT INAP MASIH DIRAWAT {status67}</td>
+                  <td width="32%">
+                    <button type="button" class="btn2 btn2-labeled btn2-success" onclick="NewWindow('?mod=migrasi_panel_nh&cmd=list_rawin&{SID}','mirasi','1200','600','yes');">
+                      <span class="btn2-label" ><i class="fa fa-bars"></i></span>list
+                    </button>
+                    <button type="button" class="btn2 btn2-labeled btn2-danger" onclick="NewWindow('?mod=migrasi_panel_nh&cmd=reset_rawin&{SID}','mirasi','1200','600','yes');">
+                      <span class="btn2-label" ><i class="fa fa-exclamation-triangle"></i></span>reset
+                    </button>
+                    <button type="button" class="btn2 btn2-labeled btn2-info" onclick="NewWindow('?mod=migrasi_panel_nh&cmd=dl_dokter&{SID}','mirasi','1200','600','yes');">
+                      <span class="btn2-label" ><i class="fa fa-download"></i></span>dokter
+                    </button>
+                    <div class="fix_space"></div>
+                    <button type="button" class="btn2 btn2-labeled btn2-info" onclick="NewWindow('?mod=migrasi_panel_nh&cmd=dl_bed&{SID}','mirasi','1200','600','yes');">
+                      <span class="btn2-label" ><i class="fa fa-download"></i></span>kelas dan bed
+                    </button>
+                    <button type="button" class="btn2 btn2-labeled btn2-info" onclick="NewWindow('?mod=migrasi_panel_nh&cmd=dl_penjamin&{SID}','mirasi','1200','600','yes');">
+                      <span class="btn2-label" ><i class="fa fa-download"></i></span>penjamin
+                    </button>
+                    <button type="button" class="btn2 btn2-labeled btn2-info" onclick="NewWindow('?mod=migrasi_panel_nh&cmd=dl&xls=std_rawin&{SID}','mirasi','1200','600','yes');">
+                      <span class="btn2-label" ><i class="fa fa-download"></i></span>template
+                    </button>
+                    <div class="fix_space"></div>
+                    <button type="button" class="btn2 btn2-labeled btn2-warning" onclick="NewWindow('?mod=migrasi_panel_nh&cmd=import_rawin&{SID}','mirasi','1200','600','yes');">
+                      <span class="btn2-label" ><i class="fa fa-upload"></i></span>import
+                    </button>
+                  </td>
+                </tr>
+                <tr>
+                  <td width="1%"><input type="checkbox" name="ceklis[]" value="68" {ceklis68}></td>
+                  <td width="1%">68</td>
+                  <td>BILLING RAWAT INAP MASIH DIRAWAT {status68}</td>
+                  <td width="32%">
+                    <button type="button" class="btn2 btn2-labeled btn2-success" onclick="NewWindow('?mod=migrasi_panel_nh&cmd=list_bill_rawin&{SID}','mirasi','1200','600','yes');">
+                      <span class="btn2-label" ><i class="fa fa-bars"></i></span>list
+                    </button>
+                    <button type="button" class="btn2 btn2-labeled btn2-danger" onclick="NewWindow('?mod=migrasi_panel_nh&cmd=reset_bill_rawin&{SID}','mirasi','1200','600','yes');">
+                      <span class="btn2-label" ><i class="fa fa-exclamation-triangle"></i></span>reset
+                    </button>
+                    <button type="button" class="btn2 btn2-labeled btn2-info" onclick="NewWindow('?mod=migrasi_panel_nh&cmd=dl_dokter&{SID}','mirasi','1200','600','yes');">
+                      <span class="btn2-label" ><i class="fa fa-download"></i></span>dokter
+                    </button>
+                    <button type="button" class="btn2 btn2-labeled btn2-info" onclick="NewWindow('?mod=migrasi_panel_nh&cmd=dl_bill_header&{SID}','mirasi','1200','600','yes');">
+                      <span class="btn2-label" ><i class="fa fa-download"></i></span>bill header
+                    </button>
+                    <div class="fix_space"></div>
+                    <button type="button" class="btn2 btn2-labeled btn2-info" onclick="NewWindow('?mod=migrasi_panel_nh&cmd=dl&xls=std_bill_rawin&{SID}','mirasi','1200','600','yes');">
+                      <span class="btn2-label" ><i class="fa fa-download"></i></span>template
+                    </button>
+                    <button type="button" class="btn2 btn2-labeled btn2-warning" onclick="NewWindow('?mod=migrasi_panel_nh&cmd=import_bill_rawin&{SID}','mirasi','1200','600','yes');">
+                      <span class="btn2-label" ><i class="fa fa-upload"></i></span>import
+                    </button>
+                  </td>
+                </tr>
+                <tr>
+                  <td width="1%"><input type="checkbox" name="ceklis[]" value="69" {ceklis69}></td>
+                  <td width="1%">69</td>
+                  <td>UANG MUKA/DOWNPAYMENT PASIEN {status69}</td>
+                  <td width="32%">
+                    <button type="button" class="btn2 btn2-labeled btn2-success" onclick="NewWindow('?mod=migrasi_panel_nh&cmd=list_dp_pasien&{SID}','mirasi','1200','600','yes');">
+                      <span class="btn2-label" ><i class="fa fa-bars"></i></span>list
+                    </button>
+                    <button type="button" class="btn2 btn2-labeled btn2-danger" onclick="NewWindow('?mod=migrasi_panel_nh&cmd=reset_dp_pasien&{SID}','mirasi','1200','600','yes');">
+                      <span class="btn2-label" ><i class="fa fa-exclamation-triangle"></i></span>reset
+                    </button>
+                    <button type="button" class="btn2 btn2-labeled btn2-info" onclick="NewWindow('?mod=migrasi_panel_nh&cmd=dl&xls=std_dp_pasien&{SID}','mirasi','1200','600','yes');">
+                      <span class="btn2-label" ><i class="fa fa-download"></i></span>template
+                    </button>
+                    <button type="button" class="btn2 btn2-labeled btn2-warning" onclick="NewWindow('?mod=migrasi_panel_nh&cmd=import_dp_pasien&{SID}','mirasi','1200','600','yes');">
+                      <span class="btn2-label" ><i class="fa fa-upload"></i></span>import
+                    </button>
+                  </td>
+                </tr>
+                <tr>
+                  <td width="1%"><input type="checkbox" name="ceklis[]" value="70" {ceklis70}></td>
+                  <td width="1%">70</td>
+                  <td>DATA SOAP LAMA {status70}</td>
+                  <td width="32%">
+                    -
+                  </td>
+                </tr>
+                <tr>
+                  <td width="1%"><input type="checkbox" name="ceklis[]" value="71" {ceklis71}></td>
+                  <td width="1%">71</td>
+                  <td>TEMPLATE RESEP {status71}</td>
+                  <td width="32%">
+                    <button type="button" class="btn2 btn2-labeled btn2-primary" onclick="NewWindow('?mod=doctor_noheader&cmd=formula_list&{SID}','mirasi','1200','600','yes');">
+                      <span class="btn2-label" ><i class="fa fa-edit"></i></span>setting
+                    </button>
+                  </td>
+                </tr>
+                <tr>
+                  <td width="1%"><input type="checkbox" name="ceklis[]" value="72" {ceklis72}></td>
+                  <td width="1%">72</td>
+                  <td>TEMPLATE SOAP {status72}</td>
+                  <td width="32%">
+                    <button type="button" class="btn2 btn2-labeled btn2-primary" onclick="NewWindow('?mod=soap_nh&{SID}','mirasi','1200','600','yes');">
+                      <span class="btn2-label" ><i class="fa fa-edit"></i></span>setting
+                    </button>
+                  </td>
+                </tr>
+                <tr>
+                  <td width="1%"><input type="checkbox" name="ceklis[]" value="73" {ceklis73}></td>
+                  <td width="1%">73</td>
+                  <td>TEMPLATE HASIL EXPERTISE RADIOLOGI {status73}</td>
+                  <td width="32%">
+                    <button type="button" class="btn2 btn2-labeled btn2-primary" onclick="NewWindow('?mod=formula_nh&tipe=rad&{SID}','mirasi','1200','600','yes');">
+                      <span class="btn2-label" ><i class="fa fa-edit"></i></span>setting
+                    </button>
+                  </td>
+                </tr>
+                <tr>
+                  <td width="1%"><input type="checkbox" name="ceklis[]" value="74" {ceklis74}></td>
+                  <td width="1%">74</td>
+                  <td>TEMPLATE PAKET OBAT-BHP {status74}</td>
+                  <td width="32%">
+                    <button type="button" class="btn2 btn2-labeled btn2-primary" onclick="NewWindow('?mod=template_paket_nh&{SID}','mirasi','1200','600','yes');">
+                      <span class="btn2-label" ><i class="fa fa-edit"></i></span>setting
+                    </button>
+                  </td>
+                </tr>
+              </table>
+            </div>
+          </td>
+        </tr>
+        <tr>
+          <td colspan="5">
+              <div class="card-1" id="13">
+                M. PRE GO LIVE
+                <i id="minus13" class="fa fa-minus" onclick="detail(13)"></i>
+                <i id="plus13" class="fa fa-plus" style="display:none" onclick="detail(13)"></i>
+              </div>
+          </td>
+        </tr>
+        <tr>
+          <td colspan="5">
+            <div class="kelompok13">
+              <table width="100%" class="typ1 strp">
+                <tr>
+                  <td width="1%"><input type="checkbox" name="ceklis[]" value="75" {ceklis75}></td>
+                  <td width="1%">75</td>
+                  <td>CONTROL PANEL {status75}</td>
+                  <td width="32%">
+                    <button type="button" class="btn2 btn2-labeled btn2-primary" onclick="NewWindow('?mod=masterdata_control_panel_nh&{SID}','mirasi','1200','600','yes');">
+                      <span class="btn2-label" ><i class="fa fa-edit"></i></span>setting
+                    </button>
+                  </td>
+                </tr>
+                <tr>
+                  <td width="1%"><input type="checkbox" name="ceklis[]" value="76" {ceklis76}></td>
+                  <td width="1%">76</td>
+                  <td>SETUP COA DAN COST CENTER DEPARTEMEN LAYANAN {status76}</td>
+                  <td width="32%">
+                    <button type="button" class="btn2 btn2-labeled btn2-primary" onclick="NewWindow('?mod=poly_nh&cmd=poly_dept_list&{SID}','mirasi','1200','600','yes');">
+                      <span class="btn2-label" ><i class="fa fa-edit"></i></span>setting
+                    </button>
+                  </td>
+                </tr>
+                <tr>
+                  <td width="1%"><input type="checkbox" name="ceklis[]" value="77" {ceklis77}></td>
+                  <td width="1%">77</td>
+                  <td>SETUP COA KELAS LAYANAN RAWAT INAP {status77}</td>
+                  <td width="32%">
+                    <button type="button" class="btn2 btn2-labeled btn2-primary" onclick="NewWindow('?mod=hotelservice_popup&cmd=service_manage&{SID}','migrasi','1200','600','yes');">
+                      <span class="btn2-label" ><i class="fa fa-edit"></i></span>setting
+                    </button>
+                  </td>
+                </tr>
+                <tr>
+                  <td width="1%"><input type="checkbox" name="ceklis[]" value="78" {ceklis78}></td>
+                  <td width="1%">78</td>
+                  <td>SETUP DEFAULT COA PERALATAN {status78}</td>
+                  <td width="32%">
+                    <button type="button" class="btn2 btn2-labeled btn2-primary" onclick="NewWindow('?mod=masterdata_equipment_nh&cmd=default_coa_equipment&{SID}','mirasi','1200','600','yes');">
+                      <span class="btn2-label" ><i class="fa fa-edit"></i></span>setting
+                    </button>
+                  </td>
+                </tr>
+                <tr>
+                  <td width="1%"><input type="checkbox" name="ceklis[]" value="79" {ceklis79}></td>
+                  <td width="1%">79</td>
+                  <td>SETUP COA PERALATAN {status79}</td>
+                  <td width="32%">
+                    <button type="button" class="btn2 btn2-labeled btn2-primary" onclick="NewWindow('?mod=masterdata_equipment_nh&cmd=list&{SID}','mirasi','1200','600','yes');">
+                      <span class="btn2-label" ><i class="fa fa-edit"></i></span>setting
+                    </button>
+                  </td>
+                </tr>
+                <tr>
+                  <td width="1%"><input type="checkbox" name="ceklis[]" value="80" {ceklis80}></td>
+                  <td width="1%">80</td>
+                  <td>SETUP KAS DAN BANK {status80}</td>
+                  <td width="32%">
+                    <button type="button" class="btn2 btn2-labeled btn2-primary" onclick="NewWindow('?mod=accounting_noheader&cmd=setup_keuangan_bank&{SID}','mirasi','1200','600','yes');">
+                      <span class="btn2-label" ><i class="fa fa-edit"></i></span>setting
+                    </button>
+                  </td>
+                </tr>
+                <tr>
+                  <td width="1%"><input type="checkbox" name="ceklis[]" value="81" {ceklis81}></td>
+                  <td width="1%">81</td>
+                  <td>SETUP DEFAULT KAS, BANK, CC DI KASIR {status81}</td>
+                  <td width="32%">
+                    <button type="button" class="btn2 btn2-labeled btn2-primary" onclick="NewWindow('?mod=penjamin_noheader&cmd=penjamin_list&{SID}','migrasi','1200','600','yes');">
+                      <span class="btn2-label" ><i class="fa fa-edit"></i></span>setting
+                    </button>
+                  </td>
+                </tr>
+                <tr>
+                  <td width="1%"><input type="checkbox" name="ceklis[]" value="82" {ceklis82}></td>
+                  <td width="1%">82</td>
+                  <td>CEKLIST PRE GO LIVE {status82}</td>
+                  <td width="32%">
+                    <button type="button" class="btn2 btn2-labeled btn2-info" onclick="alert('Cek Elibrary di Alive');">
+                      <span class="btn2-label" ><i class="fa fa-download"></i></span>download dokumen
+                    </button>
+                  </td>
+                </tr>
+                <tr>
+                  <td width="1%"><input type="checkbox" name="ceklis[]" value="83" {ceklis83}></td>
+                  <td width="1%">83</td>
+                  <td>UAT FULL ALUR APLIKASI {status83}</td>
+                  <td width="32%">
+                    <button type="button" class="btn2 btn2-labeled btn2-info" onclick="alert('Cek Elibrary di Alive');">
+                      <span class="btn2-label" ><i class="fa fa-download"></i></span>download dokumen
+                    </button>
+                  </td>
+                </tr>
+                <tr>
+                  <td width="1%"><input type="checkbox" name="ceklis[]" value="84" {ceklis84}></td>
+                  <td width="1%">84</td>
+                  <td>STOK BARANG {status84}</td>
+                  <td width="32%">
+                    <button type="button" class="btn2 btn2-labeled btn2-info" onclick="NewWindow('?mod=migrasi_panel_nh&cmd=dl&xls=std_stock_barang&{SID}','migrasi','1200','600','yes');">
+                      <span class="btn2-label" ><i class="fa fa-download"></i></span>template
+                    </button>
+                    <button type="button" class="btn2 btn2-labeled btn2-warning" onclick="NewWindow('?mod=migrasi_panel_nh&cmd=import_stock_barang&{SID}','migrasi','1200','600','yes');">
+                      <span class="btn2-label" ><i class="fa fa-upload"></i></span>import
+                    </button>
+                  </td>
+                </tr>
+                <tr>
+                  <td width="1%"><input type="checkbox" name="ceklis[]" value="85" {ceklis85}></td>
+                  <td width="1%">85</td>
+                  <td>REFRESH INVENTORY DAILY {status85}</td>
+                  <td width="32%">
+                    <button type="button" class="btn2 btn2-labeled btn2-success" onclick="NewWindow('?mod=migrasi_panel_nh&cmd=check_inventory_daily&{SID}','migrasi','1200','600','yes');">
+                      <span class="btn2-label" ><i class="fa fa-check-square"></i></span>check
+                    </button>
+                    <button type="button" class="btn2 btn2-labeled btn2-success" onclick="NewWindow('?mod=migrasi_panel_nh&cmd=refresh_inventory_daily&{SID}','migrasi','1200','600','yes');">
+                      <span class="btn2-label" ><i class="fa fa-location-arrow"></i></span>run
+                    </button>
+                  </td>
+                </tr>
+              </table>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    <footer>
+      <input type="submit" name="btn" class="btn btn-primary" value="save">
+      <input type="button" name="btn" class="btn btn-primary" value="Mulai Sesi Migrasi" onclick="uncheck();" style="float:left">
+    </footer>
+  </form>
+</div>

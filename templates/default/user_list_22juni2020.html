@@ -1,0 +1,62 @@
+<!-- start user_list --> 
+<div class="general-container">
+
+	<table width="100%" class="typ1 strp">
+		<div class="header">{TITLE}</div>
+		<thead>
+			<tr>
+				<th width="15%">
+					Login ID
+				</th>
+				<th width="20%">
+					{Nama_Asli}
+				</th>
+				<th width="40%">
+					Group
+				</th>
+				<th>
+					{Fungsi}
+				</th>
+			</tr>
+		</thead>
+		<tbody>
+		<!-- BEGIN DYNAMIC BLOCK: row -->
+		<tr>
+			<td>
+				{VNORM}
+			</td>
+			<td align="left">
+				<a href="{HREF}" title="Lihat Data Lengkap">{NAMA} {NAMA2}</a>
+			</td>
+			<td align="left">
+				{VGROUP}
+			</td>
+			<td>
+		        {UEDIT}
+		        {UAKSES}
+		        {UGROUP}
+		        {UHAPUS}
+		        {UDISABLE}
+			</td>
+		</tr>
+		<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+		<tfoot>
+			<tr>
+				<td colspan="4" class="paging">
+					{PREVNEXT}
+				</td>
+			</tr>
+		</tfoot>
+	</table>
+	<form class="forms">
+		<footer>
+			<div class="left">
+				<input type="button" class="btn btn-default" name="addb" onClick="NewWindow('?mod=masterdata_usersearch&amp;cmd=search_user&amp;%7BSID%7D','searchuser','400','130','yes');return false;" value="{CARI}">
+			</div>
+			<input type="button" class="btn btn-default" name="addb" onClick="NewWindow('?mod=masterdata_useradd&cmd=assign_user&login_id={LOGIN_ID}&{SID}','assignuser','630','470','yes');return false;" value="{TAMBAH}">
+		</footer>
+	</form>
+
+</div>
+<!-- end user_list -->

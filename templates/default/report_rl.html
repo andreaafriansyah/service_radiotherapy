@@ -1,0 +1,101 @@
+<!-- start report_rl.html -->
+<h1>{REPORT_RL}</h1>
+<form method="post" action="{VMOD}" name="login_form" style="width: 600px;" class="centered">
+  <table width="100%">
+    <tr> 
+	  <td width="20%" class="label">
+      {Pilih Triwulan}
+      </td>
+      <td>
+            
+        <input type="text" name="tgl1" id="tgl1" size="20" maxlength="10" readonly="readonly" value="{tgl1}" /> 
+        <img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl1', 'dd-mm-y')" />
+        &nbsp; - &nbsp; 
+        <input type="text" name="tgl2" id="tgl2" size="20" maxlength="10" readonly="readonly" value="{tgl2}" /> 
+        <img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl2', 'dd-mm-y')" />
+
+		</td>
+    </tr>
+  </table>
+  <input name="submit" type="submit"  value=" {Tampil} " />
+</form>
+
+<div class="listing">
+  <div style="border: 1px solid #99BBE8;">
+  <table width="2000" id="scrolled">
+  <thead>
+    <tr>
+      <th width="34" rowspan="2">No</th>
+      <th width="549" rowspan="2">{Jenis_Pelayanan} </th>
+      <th width="74" rowspan="2">{Pasien} {Awal}  {Triwulan} </th>
+      <th width="116" rowspan="2">{Pasien_Masuk} </th>
+      <th width="162" rowspan="2">{Pasien_Keluar_Hidup} </th>
+      <th colspan="3">{Pasien_Keluar_Mati} </th>
+      <th width="161" rowspan="2">{Jumlah_Lama_Rawat} </th>
+      <th width="74" rowspan="2">{Pasien} {Akhir} {Triwulan} </th>
+      <th width="127" rowspan="2">{Jumlah} {Hari} {Perawatan} </th>
+      <th colspan="5">{Rincian_Hari_Perawatan_per_Kelas} </th>
+      <th width="44" rowspan="2">No</th>
+    </tr>
+    <tr>
+      <th width="45">&lt; 48 {Jam} </th>
+      <th width="45">&gt;= 48 {Jam} </th>
+      <th width="60">{Jumlah}</th>
+      <th width="107">{Kelas_Utama} </th>
+      <th width="69">{Kelas_I} </th>
+      <th width="75">{Kelas_II} </th>
+      <th width="81">{Kelas_III} </th>
+      <th width="105">{Tanpa_Kelas} </th>
+    </tr>
+    <tr>
+      <th>1</th>
+      <th>2</th>
+      <th>3</th>
+      <th>4</th>
+      <th>5</th>
+      <th>6</th>
+      <th>7</th>
+      <th>8</th>
+      <th>9</th>
+      <th>10</th>
+      <th>11</th>
+      <th>12</th>
+      <th>13</th>
+      <th>14</th>
+      <th>15</th>
+      <th>16</th>
+      <th>17</th>
+    </tr>
+	
+	<!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr>
+      <td>{v1}&nbsp;</td>
+      <td>{v2}&nbsp;</td>
+      <td>{v3}&nbsp;</td>
+      <td>{v4}&nbsp;</td>
+      <td>{v5}&nbsp;</td>
+      <td>{v6}&nbsp;</td>
+      <td>{v7}&nbsp;</td>
+      <td>{v8}&nbsp;</td>
+      <td>{v9}&nbsp;</td>
+      <td>{v10}&nbsp;</td>
+      <td>{v11}&nbsp;</td>
+      <td>{v12}&nbsp;</td>
+      <td>{v13}&nbsp;</td>
+      <td>{v14}&nbsp;</td>
+      <td>{v15}&nbsp;</td>
+      <td>{v16}&nbsp;</td>
+      <td>{v17}&nbsp;</td>
+    </tr>
+	
+	<!-- END DYNAMIC BLOCK: row -->
+	</thead>
+  </table>
+  </div>
+<script type="text/javascript">
+	if(typeof tableScroll == 'function'){tableScroll('scrolled');}
+</script>
+
+ <input type="button"   value="{Tutup}" onclick="window.close();" />
+ </div>
+<!-- end report_rl.html -->

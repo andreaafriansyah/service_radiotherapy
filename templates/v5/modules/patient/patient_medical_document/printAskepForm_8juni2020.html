@@ -1,0 +1,92 @@
+<!-- START: printAskepForm.html -->
+
+<!DOCTYPE HTML>
+<html>
+    <head>
+        <title>teraMedik : Healthcare Informatics</title>
+        <meta http-equiv="content-type" content="text/html; charset=iso-8859-1">
+        <link rel="shortcut icon" href="{PATH_ASSETS}images/favicon.ico" type="image/x-icon">
+
+        <!-- B: Styles -->
+        <link rel="stylesheet/less" type="text/css" media="all" href="{PATH_ASSETS}assets/prints/styles/reset.css" />
+        <link rel="stylesheet/less" type="text/css" media="all" href="{PATH_ASSETS}assets/prints/styles/prints-fancy.css" />
+        <!-- E: Styles -->
+
+        <!-- B: Scripts -->
+        <script type="text/javascript" src="{PATH_ASSETS}assets/prints/scripts/jquery.js"></script>
+        <script type="text/javascript" src="{PATH_ASSETS}images/adm.js"></script>
+        <script type="text/javascript" src="{PATH_ASSETS}images/popUp.js"></script>
+        <!-- E: Scripts -->
+    </head>
+    <body>
+        <div id="functions">
+            <ul>
+                <li><a href="#" onClick="window.print();">Cetak</a></li>
+                <li><a href="#" onClick="window.close();">Tutup</a></li>
+            </ul>
+        </div>
+
+        <div id="previews">
+            <table class="table" width="100%" style="margin-left: 0px;border-top:0px solid black">
+                    <tbody><tr>
+                         <td colspan="2" style="padding:5px ; text-align:center ; width:50% ; vertical-align:middle ; border-top:0px solid black">
+                                <img src="http://192.168.0.13:5600/rs_edelweis/images/logoRSDH1.png" height="70px" align="middle"><br><br><b style="font-size:25px ; color:black">{judul}</b>
+                        </td>
+                        <td>
+                            
+                <table style="border:0;margin: 10px;" class="identity" >
+                    <tbody><tr>
+                    <td><label class="input"> Identitas Pasien <i>(otomatis)</i></label>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td><label class="input"> Nama</label><br></td>
+                    <td> : {nama_lengkap}&nbsp;</td>
+                  </tr>
+                  <tr>
+                    <td><label class="input"> Tanggal Lahir</label><br></td>
+                    <td> : {tgl_lahir}&nbsp;</td>
+                  </tr>
+                  <tr>
+                    <td><label class="input"> Jenis Kelamin</label><br></td>
+                    <td> : <label class="input">
+                        {gender}</label>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td><label class="input"> No RM</label><br></td>
+                    <td> : {no_rm}&nbsp;</td>
+                  </tr>
+                 <!--  <tr>
+                    <td><label class="input"> Ruang </label><br></td>
+                    <td> : {ruang}&nbsp;</td>
+                  </tr> -->
+                  <tr>
+                    <td><label class="input"> Departemen / Kelas</label><br></td>
+                    <td> : {kelas}&nbsp;</td>
+                  </tr>
+                  <tr>
+                    <td><label class="input"> Dokter yang merawat</label><br></td>
+                    <td> : {dokter_pemeriksa}&nbsp;</td>
+                  </tr>
+                  <tr>
+                    <td><label class="input"> Penjamin</label><br></td>
+                    <td> : {perusahaan_penjamin}&nbsp;</td>
+                  </tr>
+                  <tr>
+                    <td><label class="input"><i>Dapat Tempelkan Stiker Identitas Pasien di sini</i></label>
+                    </td>
+                  </tr>
+                            </tbody></table>
+
+                        </td>
+                    </tr>
+                </tbody></table>
+
+            {DATA_BODY}
+        </div>
+    </body>
+</html>
+
+<!-- END: printAskepForm.html -->
+

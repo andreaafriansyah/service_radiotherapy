@@ -1,0 +1,94 @@
+<!-- start print_pr.html-->
+<script type="text/javascript">
+function printPage() 
+{ 	
+	document.getElementById('divButtons').style.display='none'; 
+	window.print();
+    document.getElementById('divButtons').style.display='';
+	return false;
+} 
+</script>
+
+
+<div class="print">
+<div class="print_function" id="divButtons">        
+    <input type="button" value="Print" onclick="printPage();" />
+    <input type="button" value="Close" onclick="JavaScript:window.close();" /> 
+</div>
+<h1>
+	PURCHASE REQUEST
+    <span>KODE PR : {VKODE_PR}</span>
+</h1>
+<table width="95%">
+    <tr>
+		<td>
+        
+        <table width="100%">
+            <tr>
+                <td width="15%" class="label">{Ruang Peminta}</td>
+                <td>{VRUANGAN}</td>
+            </tr>
+            <tr>
+                <td class="label">{Tanggal}</td>
+                <td>{VTGL}</td>
+            </tr>
+            <tr>
+                <td class="label">{Keterangan}</td>
+                <td>{VKETERANGAN}</td>
+            </tr>
+        </table>
+        </td>
+    </tr>
+    <tr>
+    	<td>
+        
+        
+<table width="100%" class="bordered">
+	<thead>
+    <tr>
+        <th width="5%">NO</th>
+	<th>{KODE ITEM}</th>
+        <th colspan="2">{NAMA ITEM}</th>
+        <th>{SATUAN}</th>
+        <th>JML</th>
+    </tr>
+    </thead>
+    <tbody>
+    <!-- BEGIN DYNAMIC BLOCK: list -->
+    <tr>
+        <td>{VNO}</td>
+	<td>{VKODE_ITEM}</td>
+        <td colspan="2">{VNAMA_ITEM}</td>
+        <td>{VSATUAN}</td>
+        <td align="right">{VJML}</td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: list -->
+    </tbody>
+</table>
+
+
+        </td>
+    </tr>
+    </table>
+        
+        
+<table width="100%" class="cleared">
+	<tr>
+	  <!--<td width="30%" align="center"><br /></td>-->\
+    <td width="30%" align="center" style="vertical-align: bottom;">
+             {MENYETUJUI}
+             <br />
+         <br /><br /><br /><br /><br /><br /><br />
+            {NAME_2}
+      </td>
+	  <td width="40%"></td>
+	  <td width="30%" align="center" style="vertical-align: bottom;">
+             {KOTA}, {TANGGAL_LENGKAP}
+             <br />
+         <br /><br /><br /><br /><br /><br /><br />
+            (<u> {NAME_1} </u>)
+      </td>
+    </tr>
+</table>
+</div>
+<!-- end print_pr.html -->

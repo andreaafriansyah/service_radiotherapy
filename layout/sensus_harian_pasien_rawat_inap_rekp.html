@@ -1,0 +1,83 @@
+<!-- start sensus_harian_pasien_rawat_inap.html -->
+<h1>{SENSUS_HARIAN_PASIEN} {COMPANY}
+    <span>{RAWAT_INAP} - (ANTARA JAM 00.00 s/d 24.00)</span>
+</h1>
+<center>
+<form action="" method="post" style="margin: 0 15px; width:300px" >
+<table width="100%" cellspacing="0">
+  <tr>
+    <td width="30%" class="label">{Tanggal}</td>
+    <td>
+    <input type="text" name="tgl1" id="tgl1" size="20" maxlength="10" readonly="readonly" value="{tgl1}" /> 
+    <img src="images/date_picker.gif" width="16"  align="top" onClick="return showCalendar('tgl1', 'dd-mm-y')" />                </td>
+  </tr>
+</table>
+<input name="submit" type="submit"  value="{TAMPIL}" />&nbsp;{EXCEL}
+</form>
+</center>
+          
+          <div style="margin: 10px; margin-bottom: 0; padding-top: 5px;">
+          <table width="100%">
+          <tr> 
+            <td valign="top"> 
+            
+            
+            <div class="tableTitle">{Pasien_Masuk_rawat_Dari_TPP_Rawat_INAP}</div>
+            <div class="listing"> 
+			<table width="100%">
+                <tr align="center"> 
+                  <th width="7%" >{No_Urut}</th>
+                  <th width="25%">KELAS</th>
+               <th width="25%" rowspan="2" >JUMLAH</th>
+                </tr>
+                <tr align="center"> 
+                 
+                </tr>                
+                <!-- BEGIN DYNAMIC BLOCK: row1 -->
+                <tr> 
+                  <td>{VNO1}</td>
+                  <td>&nbsp;{VRC1}&nbsp;</td>
+				   <td>&nbsp;{VJUMLAH}&nbsp;</td>
+                </tr>
+                <!-- END DYNAMIC BLOCK: row1 -->
+                <tfoot>
+                	<tr><td colspan="8"></td></tr>
+                </tfoot>
+              </table>
+              </div>            </td>
+            <td width="50%" valign="top">
+            <div class="tableTitle">{Pasien_Keluar_Rawat}</div>
+            <div class="listing"><table width="100%"   >
+                <tr align="center"> 
+                  <th width="7%" rowspan="2" >{No_Urut}</th>
+                </tr>
+                <tr align="center"> 
+                  <th width="11%" >{KLS}</th>
+                  <th width="6%" >{JUMLAH}</th>
+                </tr>
+                <!-- BEGIN DYNAMIC BLOCK: row2 -->
+                <tr>
+                  <td>{VNO2}</td> 
+                 
+                  <td>&nbsp;{VRC2}&nbsp;</td>
+				   <td>&nbsp;{VJUMLAH2}&nbsp;</td>
+                </tr>
+                <!-- END DYNAMIC BLOCK: row2 -->
+                <tfoot>
+                	<tr><td colspan="15"></td></tr>
+                </tfoot>
+              </table>
+            </div></td>
+          </tr>  
+          </table>
+          </div>
+
+        <div style="margin: 15px; margin-top: 0; font: 11px Arial, Helvetica, sans-serif;">
+        <table>
+        <tr> 
+       	  <td width="25%" align="center" valign="top">&nbsp;</td>
+            <td width="25%" align="center" valign="top">&nbsp;</td>
+            <td width="50%" valign="top"></td>
+          </tr>
+        </table>
+<!-- end sensus_harian_pasien_rawat_inap.html -->

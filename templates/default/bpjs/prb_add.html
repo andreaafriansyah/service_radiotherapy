@@ -1,0 +1,391 @@
+<!-- B : prb_add.html -->
+<link rel="stylesheet" href="templates/v5/js/plugin/select2/css/select2.min.css">
+<script src="templates/v5/js/plugin/select2/js/select2.min.js"></script>
+
+<style type="text/css">
+  /* B : select2 */
+  .select2-container{
+    margin : 2px;
+  }
+  
+  form fieldset div span{
+    padding: 0px 0 ;
+    margin:0px 0 ;
+  }
+
+  .select2-container--default .select2-selection--single{
+    padding-left: 5px !important;
+  }
+  .select2-results{
+    font-size: 80%;
+  }
+  /* E : select2 */
+  
+  .btn-danger {
+		background: #d9534f;
+		border: 1px solid #d43f3a;
+		box-shadow: 0 -3px 1px #d9534f inset, 0 0 2px rgba(255, 255, 255, 0.08);
+		color: #FFFFFF;
+	}
+	.btn-danger:hover {
+		background: #c9302c;
+		border: 1px solid #ac2925;
+		box-shadow: 0 -3px 1px #c9302c inset, 0 0 2px rgba(255, 255, 255, 0.08);
+	}
+  .txt-select {
+    clear: both;
+    font-weight: bold;
+    color: #F00;
+    margin-left: 10px;
+    overflow : visible ;
+  }
+  
+  form fieldset div input[type="text"].ac_input {
+    display:inline;
+    width:60%;
+  }
+  
+  table.typ2 tr th {
+    text-align : center;
+  }
+</style>
+
+<div class="general-container">
+  <form name="frm_rk" class="forms" id="frm_prb" method="POST" action="?mod=vclaim_prb_nh&cmd=prb_act&{SID}" onSubmit="return cekform();">
+    <input type="hidden" name="act" id="act" value="{ACT}">
+    <header>
+      <div class="search-toggle" style="color:#3276B1;cursor: default;">
+        No. SRB : <b>{VNO_SRB}</b>
+      </div>
+      {TITLE}
+    </header>
+    <div class="form-bg padding-10">
+        <fieldset class="thd">
+          <div>
+              <label class="float-fix">No. SEP</label>
+              <input type="text" name="sep" id="sep" value="{VSEP}" style="display:inline;width:65%;{CSS_SEP}" {RO_SEP}>
+              <input type="hidden" name="noSrb" id="noSrb" value="{VNO_SRB}">
+              <input type="button" name="btn_cari_sep" id="btn_cari_sep" value="Cari" class="btn btn-primary" style="{DISP_CARI_SEP}margin-bottom:0;">
+              <img src="images/loader.gif" id="img_load" style="display:none;">
+          </div>
+        </fieldset>
+
+        <fieldset class="thd">
+          <div>
+              <label class="float-fix">Nama Peserta [No. Kartu]</label>
+              <span class="txt" id="nm_peserta">{VNAMA_PESERTA}</span>
+              <input type="hidden" name="noka" id="noka" value="{VNOKA}">
+              <input type="hidden" name="nama" id="nama" value="{VNAMA}">
+          </div>
+        </fieldset>
+
+        <fieldset class="thd">
+          <div>
+              <label class="float-fix">E-mail</label>
+              <input name="email" id="email" type="text" value="{VEMAIL}" />
+          </div>
+        </fieldset>
+        
+        <fieldset class="hlf">
+          <div>
+            <label class="float-fix">{{Alamat}}</label>
+            <textarea name="alamat" id="alamat" style="height:85px;">{VALAMAT}</textarea>
+          </div>
+        </fieldset>
+        
+        <fieldset class="hlf">
+          <fieldset>
+            <div>
+              <label class="float-fix">
+                {{Program PRB}}
+                <div style="display:inline;text-transform:none !important;" id="programPRB"></div>
+              </label>
+              {CB_PROGRAM_PRB}
+              <!-- <input id="kdProgramPRB" name="kdProgramPRB" type="hidden" value="{KD_PRB}" /> -->
+              <input id="nmProgramPRB" name="nmProgramPRB" type="hidden" value="{NM_PRB}" />
+              <!-- <input id="search_program_prb" class="ac_input" name="search_program_prb" type="text" placeholder="Masukkan Nama Program PRB"> -->
+              <!-- <input id="btn-clear-dpjp" class="btn btn-danger" name="clear_dpjp" type="button" value="Hapus" title="Hapus Dokter DPJP" /> -->
+            </div>
+          </fieldset>
+          <fieldset>
+            <div>
+              <label class="float-fix">
+                {{DPJP}}
+                <div style="display:inline;text-transform:none !important;" id="dpjp"><b>{VDPJP}</b></div>
+              </label>
+              <input id="kdDpjp" name="kdDpjp" type="hidden" value="{KD_DPJP}" />
+              <input id="nmDpjp" name="nmDpjp" type="hidden" value="{NM_DPJP}" />
+              <input id="searchdpjp" class="ac_input" name="searchdpjp" type="text" placeholder="Masukkan Nama Dokter DPJP">
+              <input id="btn-clear-dpjp" class="btn btn-danger" name="clear_dpjp" type="button" value="Hapus" title="Hapus Dokter DPJP" />
+            </div>
+          </fieldset>
+        </fieldset>
+        
+        <fieldset>
+          <div>
+            <label>{{Keterangan}}</label>
+            <textarea name="keterangan" id="keterangan">{VKETERANGAN}</textarea>
+          </div>
+        </fieldset>
+        
+        <fieldset>
+          <div>
+            <label>{{Saran}}</label>
+            <textarea name="saran" id="saran">{VSARAN}</textarea>
+          </div>
+        </fieldset>
+        
+        <fieldset>
+          <div>
+            <label>{{Obat}}</label>
+            <span>
+              <b>Cari Obat : </b>
+              <input type="text" name="obat_prb" id="obat_prb" value="" style="display:inline; width:90%;">
+            </span>
+            <table width="100%" id="list_obat" class="typ2">
+              <colgroup>
+                <col width="5%">
+                <col width="5%">
+                <col width="10%">
+                <col width="35%">
+                <col width="15%">
+                <col width="15%">
+                <col width="15%">
+              </colgroup>
+              <thead>
+                <tr>
+                  <th>No.</th>
+                  <th>&nbsp;</th>
+                  <th>{{Kode Obat}}</th>
+                  <th>{{Nama Obat}}</th>
+                  <th>{{Signa 1}}</th>
+                  <th>{{Signa 2}}</th>
+                  <th>{{Jumlah}}</th>
+                </tr>
+              </thead>
+              <tbody>
+              </tbody>
+            </table>
+          </div>
+        </fieldset>
+    </div>
+    <footer>
+        <div id="list_poli" style="display:none;"></div>
+        <input type="button" class="btn btn-default" name="btn_cancel" id="btn_cancel" value="{{Batal}}" onClick="window.close();">
+        <input type="submit" class="btn btn-primary" name="btn_submit" id="btn_submit" value="{{Simpan}}">
+    </footer>
+  </form>
+</div>
+
+<script type="text/javascript">
+  <!-- BEGIN DYNAMIC BLOCK: row_obat -->
+  add_obat('{kd_obat}', '{nm_obat}', '{signa1}', '{signa2}', '{jumlah}');
+  <!-- END DYNAMIC BLOCK: row_obat -->
+  
+  $(function(){
+		$('#kdProgramPRB').select2({
+      {RO_PROGRAM_PRB}
+      width: 'resolve',
+    });  // id combonya
+    
+    $('#btn_cari_sep').click(function(){
+      var sep = $('#sep').val();
+    
+      $('#btn_cari_sep').hide();
+      $('#img_load').show();
+      
+      if(sep == '') {
+        $('#img_load').hide();
+        $('#btn_cari_sep').show();
+        alert('SEP harus diisi!');
+        return false;
+      }
+      
+      $.ajax({
+          type: "POST",
+          url: "?mod=vclaim_prb_nh&cmd=get_data_sep&{SID}",
+          data: {
+            sep : sep,
+          },
+          success: function (result) {            
+            var hasil = $.evalJSON(result);
+            $('#img_load').hide();
+            $('#btn_cari_sep').show();
+            
+            if(hasil.code != '200') {
+              alert(hasil.message);
+              return false;
+            } else {
+              //alert('SEP ditemukan.');
+              $('#nm_peserta').html(hasil.nama_peserta+' ['+hasil.nopeg+']');
+              $('#nama').val(hasil.nama_peserta);
+              $('#noka').val(hasil.nopeg);
+            }
+          },
+          error: function (error) {
+            console.log(error);
+          }
+      });
+    });
+
+    //B: cari DPJP
+    $('#searchdpjp').autocomplete("?mod=vclaim_nm&cmd=bpjs_dpjp_auto&{SID}", {
+      minChars: 3,
+      width: 350,
+      mustMatch: true
+    });
+
+    $('#searchdpjp').result(function (event, data, formatted) {
+      $('#searchdpjp').val("");
+      $('#kdDpjp').val("");
+      $('#kdDpjp').val(data[1]);
+      $('#nmDpjp').val(data[0]);
+      $('#dpjp').html(": "+"<font color='red'>"+data[0]+"</font>");
+    });
+
+    $('#btn-clear-dpjp').click(function () {
+      $('#dpjp').html("");
+      $('#kdDpjp').val("");
+      $('#nmDpjp').val("");
+      $('#searchdpjp').focus();
+    });
+    //E: cari DPJP
+
+    //B: cari Program PRB
+    $('#kdProgramPRB').change(function(){
+      var nmProgramPRB = $('option:selected',this).text();
+      $('#nmProgramPRB').val(nmProgramPRB);
+    });
+    
+    /*
+    $('#search_program_prb').autocomplete("?mod=vclaim_nm&cmd=bpjs_program_prb_auto&{SID}", {
+      minChars: 3,
+      width: 350,
+      mustMatch: true
+    });
+
+    $('#search_program_prb').result(function (event, data, formatted) {
+      $('#search_program_prb').val("");
+      $('#kdProgramPRB').val("");
+      $('#kdProgramPRB').val(data[1]);
+      $('#nmProgramPRB').val(data[0]);
+      $('#programPRB').html(": "+"<font color='red'>"+data[0]+"</font>");
+    });
+
+    $('#btn-clear-dpjp').click(function () {
+      $('#programPRB').html("");
+      $('#kdProgramPRB').val("");
+      $('#nmProgramPRB').val("");
+      $('#search_program_prb').focus();
+    });
+    */
+    //E: cari Program PRB
+    
+    //B: cari obat
+    $('#obat_prb').autocomplete("?mod=vclaim_nm&cmd=bpjs_obat_auto&{SID}", {
+      minChars: 3,
+      width: 350,
+      mustMatch: false
+    });
+
+    $('#obat_prb').result(function (event, data, formatted) {
+      var kode = data[1];
+      var nama = data[0];
+      var signa1 = ''; //default param
+      var signa2 = ''; //default param
+      var jumlah = ''; //default param
+      
+      add_obat(kode, nama, signa1, signa2, jumlah);
+      
+      $('#obat_prb').val('');
+    });
+    //E: cari obat
+  });
+  
+  function add_obat(kode, nama, signa1, signa2, jumlah) {
+    var tblList = document.getElementById("list_obat");
+    var tblBody = tblList.tBodies[0];
+    var lastRow = tblBody.rows.length;
+    var row = tblBody.insertRow(lastRow);
+    row.setAttribute("class", "odd");
+
+    var cellNo = row.insertCell(0);
+    cellNo.innerHTML = lastRow+1;
+    
+    var cellRemove = row.insertCell(1);
+    cellRemove.align = 'center';
+    cellRemove.width = '4px';
+    cellRemove.innerHTML = "<img src='images/mark1.gif' onclick='delete_obat(\"" + lastRow + "\");' border='0' alt='Remove this item' title='Hapus Obat ini' style='cursor:pointer;' />";
+
+    var cellKode = row.insertCell(2);
+    cellKode.innerHTML = kode;
+    cellKode.innerHTML += "<input type='hidden' name='kode[]' id='kode[]' value='"+kode+"' >";
+
+    var cellNama = row.insertCell(3);
+    cellNama.innerHTML = nama;
+    cellNama.innerHTML += "<input type='hidden' name='nama[]' id='nama[]' value='"+nama+"' >";
+
+    var cellSigna1 = row.insertCell(4);
+    cellSigna1.innerHTML = "<input type='text' name='signa1[]' id='signa1[]' value='"+signa1+"' >";
+
+    var cellSigna2 = row.insertCell(5);
+    cellSigna2.innerHTML = "<input type='text' name='signa2[]' id='signa2[]' value='"+signa2+"' >";
+
+    var cellJumlah = row.insertCell(6);
+    cellJumlah.innerHTML = "<input type='text' name='jumlah[]' id='jumlah[]' value='"+jumlah+"' >";
+  }
+
+  function delete_obat(id) {
+    var tblList    = document.getElementById("list_obat");
+    var tblBody    = tblList.tBodies[0];
+    
+    tblBody.deleteRow(id);
+    
+    //B:update index
+    for (var i = 0; i < tblBody.rows.length; i++)
+    {
+      tblBody.rows[i].cells[0].innerHTML = i+1;
+      
+      tblBody.rows[i].cells[1].align = 'center';
+      tblBody.rows[i].cells[1].width = '4px';
+      tblBody.rows[i].cells[1].innerHTML = "<img src='images/mark1.gif' onclick='delete_obat(\"" +i+ "\");' border='0' alt='Remove this item' title='Hapus ICD ini' style='cursor:pointer;' />";
+    }
+    //E:update index
+  }
+  
+  function cekform() {
+    var sep = frm_rk.sep.value;
+    var nama_obt = document.getElementsByName('nama[]');
+    var signa1 = document.getElementsByName('signa1[]');
+    var signa2 = document.getElementsByName('signa2[]');
+    var jumlah = document.getElementsByName('jumlah[]');
+    
+    if(sep == '') {
+      $("#sep").focus();
+      $("#sep").css({'background-color' : 'wheat'});
+      alert("SEP belum diisi!.");
+      return false;
+    }
+    
+    for(var i=0 ; i < signa1.length; i++) {
+      if(parseInt(signa1[i].value) <= 0 || isNaN(parseInt(signa1[i].value))) {
+        signa1[i].focus();
+        alert('Signa1 Obat '+nama_obt[i].value+' \nbelum diisi atau data yangg dinput bukan angka!');
+        return false;
+      }
+      
+      if(parseInt(signa2[i].value) <= 0 || isNaN(parseInt(signa2[i].value))) {
+        signa2[i].focus();
+        alert('Signa2 Obat '+nama_obt[i].value+' \nbelum diisi atau data yangg dinput bukan angka!');
+        return false;
+      }
+      
+      if(parseInt(jumlah[i].value) <= 0 || isNaN(parseInt(jumlah[i].value))) {
+        jumlah[i].focus();
+        alert('Jumlah Obat '+nama_obt[i].value+' \nbelum diisi atau data yangg dinput bukan angka!');
+        return false;
+      }
+    }
+  }
+</script>
+<!-- E : prb_add.html -->

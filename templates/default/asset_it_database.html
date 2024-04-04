@@ -1,0 +1,60 @@
+<!-- start asset_it_database --> 
+<table width="100%"   ><tr>
+    <td ><img src="images/icon/i07_1.gif" width="16" align="absmiddle"> 
+      {TITLE} </td>
+  </tr></table><br>
+<br>
+<table width="100%" cellpadding="5" cellspacing="0"><tr>
+      <td align="left">
+       </td>
+      <td width="18%"align="right"><table cellspacing="5" >
+        <tr>
+          <td><div id="buttlink" style="width:80px;">
+              <div class="buttlink_in"><a href="?mod=masterdata_asset_it_add&act=add&{MYSID}" onClick="NewWindow(this.href,'addassetit','1000','500','yes');return false;">ADD ITEM</a></div>
+			  
+          </div></td>
+          <td><div id="buttlink" style="width:85px;">
+             <div class="buttlink_in"><a href="?mod=masterdata_admin_popup&cmd=search_asset_it&{MYSID}" onClick="NewWindow(this.href,'searchassetit','400','130','yes');return false;">SEARCH ITEM</a></div>
+          </div></td>
+        </tr>
+        </table>		
+		</td>
+    </tr>
+</table>
+<table width="100%"   >
+  <tr align="center"> 
+    <td width="5%"  >NO</td>
+    <td width="20%" ><a href="?mod=masterdata_admin&cmd=asset_management&order=name&{MYSID}" onclick="window.opener.location.replace(this.href);" title="Order">NAME</a></a></td>
+    <td width="20%"  >DESCRIPTION</td>
+    <td width="20%" ><a href="?mod=masterdata_admin&cmd=asset_management&order=item&{MYSID}" onclick="window.opener.location.replace(this.href);" title="Order">ITEM CODE</a></a></td>
+    <td width="5%" >FIXED ASSET</td>
+    <td width="20%" ><a href="?mod=masterdata_admin&cmd=asset_management&order=assetcode&{MYSID}" onclick="window.opener.location.replace(this.href);" title="Order">FIXED ASSET CODE</a></a></td>
+    <td width="20%" ><a href="?mod=masterdata_admin&cmd=asset_management&order=lid&{MYSID}" onclick="window.opener.location.replace(this.href);" title="Order">LOCATION</a></a></td>
+    <td width="20%" ><a href="?mod=masterdata_admin&cmd=asset_management&order=ccid&{MYSID}" onclick="window.opener.location.replace(this.href);" title="Order">COST CENTER</a></a></td>
+    <td width="50%" >{Fungsi}</td>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr align="center"> 
+    <td align="center">{VID}</td>
+    <td align="left" ><a href="{HREF}" onclick="{CLICK}" title="Lihat Data Lengkap">{VNAME}</a></a></td>
+    <td align="left">{VDESCRPTION}</td>
+    <td align="left">{VITEMCODE}</td>
+    <td align="left">{VISFA}</td>
+    <td align="left">{VFACODE}</td>
+    <td align="left">{VLOCATION}</td>
+    <td align="left">{VCOSTCENTER}</td>
+    <td>
+	<table width="100%"  cellspacing="0" >
+	  <tr>
+    	<td width="18%" height="10" align="center"><div id="buttlink" style="width: 80px;"><div class="buttlink_in">{UEDIT}</div></div></td>
+		<td width="18%" height="10" align="center"><div id="buttlink"><div class="buttlink_in">{UDELETE}</div></div></td>
+	  </tr>
+	</table>	
+	</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  <tfoot>
+  <td colspan="8" align="right" valign="middle">&nbsp;{PREVNEXT}&nbsp;</td>
+  <td width="1%"></tfoot>
+</table>
+<!-- end asset_it_database -->

@@ -1,0 +1,118 @@
+<!-- START: rl534_penyakitipop_new_prn.html -->
+<script type="text/javascript">
+	$(document).ready(function(){
+		$("#m").hide();
+		$("#y").hide();
+		$("#ifirm_id").hide();
+		$("#doc_id").hide();
+		
+		var txt_bln = $("#m option:selected").text();
+		var txt_thn = $("#y option:selected").text();
+		var txt_ifirm = $("#ifirm_id option:selected").text();
+		var txt_doc = $("#doc_id option:selected").text();
+		
+		$("#periode").html(': '+txt_bln+' '+txt_thn);
+		$("#firm_td").html(': '+txt_ifirm);
+		$("#doc_td").html(': '+txt_doc);
+	});
+</script>
+
+<style type="text/css">
+	html body ul.tab {display:none !important;}
+	
+	table.bdr1.pad th {border:1px solid #000 !important; padding:4px 5px;}
+	table.bdr1.pad td {border:1px solid #000 !important; padding:3px 4px;}
+	
+	@media print{
+		#previews { margin-top: 0px; }
+		@page { margin : 20px;}
+	}
+</style>
+
+<div id="functions">
+	<ul>
+		<li><a href="#" onClick="window.print();">Print</a></li>
+		<li><a href="#" onClick="window.close();">Close</a></li>
+	</ul>
+</div>
+
+<div id="previews">
+	<h2>{{10 Penyakit Terbanyak O - Z}}</h2>
+
+	<table width="100%">
+		<tr>
+			<td class="label" width="10%">{KODE_RS}</td>
+			<td>: {RSCODE}</td>
+		</tr>
+		<tr>
+			<td class="label">{NAMA_RS}</td>
+			<td>: {RSNAME}</td>
+		</tr>
+		<tr>
+			<td class="label">{ROOM}</td>
+			<td id="room_td">: {VROOM}</td>
+		</tr>
+		<tr>
+			<td class="label">{PERIODE}</td>
+			<td id="periode" style="display: none;">: {BLN}&nbsp;{THN}</td>
+			<td id="periode">: {VTG1} S/D {VTG2}</td>
+		</tr>
+		<tr>
+			<td class="label">{FIRM}</td>
+			<td id="firm_td">: {CBFIRM}</td>
+		</tr>
+		<tr>
+			<td class="label">{{Dokter}}</td>
+			<td id="doc_td">: {CB_DOKTER}</td>
+		</tr>
+		<tr>
+			<td class="label">{{ICD}}</td>
+			<td id="icd_td">: {VICD_NAME}</td>
+		</tr>
+	</table>
+	<br>
+	<table width="100%" class="bdr1 pad">
+		<thead>
+			<tr align="center">
+				<th class="label" rowspan="2" width="5%">{NU}</th>
+				<th class="label" rowspan="2" width="9%">{NDP}</th>
+				<th class="label" rowspan="2" width="22%">{GPP}</th>
+				<th class="label" colspan="2">{PKHMJK}</th>
+				<th class="label" colspan="2">{PKMMJK}</th>
+				<th class="label" rowspan="2">{JPKH}</th>
+				<th class="label" rowspan="2">{JPKM}</th>
+			</tr>
+			<tr align="center">
+				<th class="label" width="10%">LK</th>
+				<th class="label" width="10%">PR</th>
+				<th class="label" width="10%">LK</th>
+				<th class="label" width="10%">PR</th>
+			</tr>
+			<tr align="center" style="background-color:#999">
+				<th>1</th>
+				<th>2</th>
+				<th>3</th>
+				<th>4</th>
+				<th>5</th>
+				<th>6</th>
+				<th>7</th>
+				<th>8</th>
+				<th>9</th>
+			</tr>
+		</thead>
+		<!-- BEGIN DYNAMIC BLOCK: row -->
+		<tr>
+			<td align="center">{VNU}</td>
+			<td align="center">{VNDP}</td>
+			<td>{VGPP}</td>
+			<td align="center">{VPKHMJKM}</td>
+			<td align="center">{VPKHMJKF}</td>
+			<td align="center">{VPKMMJKM}</td>
+			<td align="center">{VPKMMJKF}</td>
+			<td align="center">{JPKHL}</td>
+			<td align="center">{JPKHD}</td>
+		</tr>
+		<!-- END DYNAMIC BLOCK: row -->
+	</table>
+</div>
+<!-- END: rl534_penyakitipop_new_prn.html -->

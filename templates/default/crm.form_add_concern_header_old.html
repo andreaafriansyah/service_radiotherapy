@@ -1,0 +1,119 @@
+<!-- start crm.form_add_concern_header.html -->
+<script language="JavaScript">
+function chkform_addform(addform)
+{
+	if (!checkBlank(addform.ct_id)) return false;
+	if (!checkBlank(addform.ctd_id)) return false;
+	if (!checkBlank(addform.originator)) return false;
+	if (!checkBlank(addform.date_received12)) return false;
+	if (!checkBlank(addform.description)) return false;
+	if (!checkBlank(addform.resolution)) return false;
+	return true;
+}
+</script>
+
+<div style="clear: both;"></div>
+<span class="subsectiontitle" /><center>{TITLE_TITLE}</center></span>	
+				<form name="addform" method="post" action="?mod=crm&cmd=concern_header_add&pid={PID}&SID={SID}" ENCTYPE="multipart/form-data"  onSubmit="return chkform_addform(this)"/>
+				<input type="hidden" name="do" value="{DO}" />
+                <input type="hidden" name="chid" value="{chid}" />
+				  <table width="100%"   cellpadding="4">
+            <tr>
+              <td width="19%" height="25" bgcolor="#C0A5C5">{MRN_T}</td>
+              <td width="81%" bgcolor="#C0A5C5">{MRN}</td>
+            </tr>
+            <tr>
+              <td height="25" bgcolor="#C0A5C5">{NAME_T}</td>
+              <td bgcolor="#C0A5C5">{NAME}</td>
+            </tr>
+         
+          </table>
+						<table width="100%"   cellpadding="4">
+              <tr>
+                <td width="49%" rowspan="2" bgcolor="#EBE7ED"><table width="100%"   cellpadding="4">
+                  
+                  <tr>
+                    <td height="23" bgcolor="#DDD6E0"><span>{VISIT}</span></td>
+                    <td><span>{VVISIT}</span></td>
+                  </tr>
+                  <tr>
+                    <td height="23" bgcolor="#DDD6E0"><span>{ORIGINATOR_T}</span></td>
+                    <td><span>
+                      <input type="text" name="originator" id="originator" style="width:90%;" value="{ORIGINATOR}" />
+                    </span></td>
+                  </tr>
+                  <tr>
+                    <td height="23" bgcolor="#DDD6E0"><span>{DATE_RECEIVED_T}</span></td>
+                    <td><span>
+                      <input type="text" name="date_received12" id="date_received12" style="width:75%;" value="{DATE_RECEIVED}" />
+                      <img src="images/calendar_icon.gif"  id="date_received_btn" /></span>
+                        <script type="text/javascript">
+							    								Calendar.setup({
+							        						inputField     :    "date_received12",
+							        						button         :    "date_received_btn"
+							    								});
+																</script></td>
+                  </tr>
+                  <tr>
+                    <td height="23" bgcolor="#DDD6E0"><span>{TIME_RECEIVED_T}</span></td>
+                    <td><span>
+                      <input type="text" name="time_recevied" id="time_recevied" style="width:100%;" value="{TIME}" />
+                    </span> </td>
+                  </tr>
+                  <tr>
+                    <td bgcolor="#DDD6E0"><span>{CLOSED_DATE_T}</span></td>
+                    <td><span>
+                      <input type="text" name="date_closed" id="date_closed" style="width:75%;" value="{VCLOSED_DATE}" />
+                      <img src="images/calendar_icon.gif"  id="date_closed_btn" /></span>
+                        <script type="text/javascript">
+																		Calendar.setup({
+																				inputField     :    "date_closed",
+																				button         :    "date_closed_btn"
+																		});
+																</script>                    </td>
+                  </tr>
+                  <tr>
+                    <td height="23" bgcolor="#DDD6E0"><span>{PRIORITY_T}</span></td>
+                    <td><span>{PRIORITY}</span></td>
+                  </tr>
+                   <tr>
+                    <td height="124" bgcolor="#DDD6E0"><span>{SARAN}</span></td>
+      <td>  <textarea name="saran" style="width: 95%; height: 100px; font: 11px normal Arial, Helvetica, sans-serif;">{VSARAN}</textarea>
+             			</td>
+                  </tr>
+                      <tr>
+                    <td height="83" bgcolor="#DDD6E0"><span>{REKOMENDASI}</span></td>
+                    <td><input name="recomend" type="radio" value="true"  {vryes} />Yes&nbsp;&nbsp;<input name="recomend" type="radio" value="false" {vrno}  />
+                    No</td>
+                  </tr>
+                </table>    
+                <td width="51%" height="184" bgcolor="#EBE7ED"><span class="subsectiontitle2">{DETAIL_DESCRIPTION_T} </span><span class="subsectiontitle2">
+                <textarea name="description" style="width: 95%; height: 135px; font: 11px normal Arial, Helvetica, sans-serif; padding: 2px;">{DETAIL_DESC}</textarea>
+                </span></td>
+              </tr>
+              <tr>
+                <td width="51%" height="214" bgcolor="#EBE7ED"><span class="subsectiontitle2">{ACTION_TAKEN} </span><span class="subsectiontitle2">
+                <textarea name="actiontaken" style="width: 95%; height: 135px; font: 11px normal Arial, Helvetica, sans-serif; padding: 2px;">{vactiontaken}</textarea>
+                </span></td>
+            </tr>
+              
+            </table>
+						<table width="100%"  cellspacing="0"  id="tbl_inside">
+          		<tr>
+								<td width="40%">
+									<div class="subsectiontitle2"></div>
+									<div></div>
+									<div class="subsectiontitle2"></div>
+									<div></div>			
+								</td>
+								<td>&nbsp;</td>
+</tr>
+			<table width="100%"   cellspacing="0">
+				<tr><td align="center" />
+					<input type="button" value="Close" onClick="window.close()">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+					<input type="submit" value="{SUBMIT}" >
+					<input type="hidden" name="cid" value="{CONCERN_ID}">
+				</td></tr>											
+				</form>			
+			</table>
+<!-- end crm.form_add_concern_header.html -->

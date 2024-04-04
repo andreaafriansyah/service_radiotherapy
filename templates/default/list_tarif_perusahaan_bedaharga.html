@@ -1,0 +1,95 @@
+<!-- B:list_tarif_perusahaan_bedaharga.html -->
+<script type="text/javascript">
+	$(document).ready(function(){
+		$("#btn_update").click(function(){
+			$("#frm_update").submit();
+		});	
+	});
+</script>
+
+<style type="text/css">
+	.alert-warning {
+	    border-color: #dfb56c;
+	    color: #826430;
+	    background-color: #efe1b3;
+	}
+
+	.alert {
+	    margin-bottom: 20px;
+	    margin-top: 0;
+	    color: #675100;
+	    border-width: 0;
+	    border-left-width: 5px;
+	    padding: 10px;
+	    border-radius: 0;
+	    -webkit-border-radius: 0;
+	    -moz-border-radius: 0;
+	}
+</style>
+
+<div class="general-container">
+	<form class="forms" name="frm_update" id="frm_update" action="?mod=tarif_perusahaan&cmd=act_update_bedaharga_item&{SID}" method="POST" >
+		<header>List Item Harga Beli Baru &gt; Harga Dasar</header>
+		<div class="alert alert-warning" style="display: {disp}">
+		  <strong>Catatan Penting : </strong> List yang ditampilkan hanya group tarif {fgname} dan kelas {class}
+		</div>
+		<input type="hidden" name="gltid" id="gltid" value="{GLTID}" >
+		<input type="hidden" name="is_log" id="is_log" value="{is_log}" >
+		<input type="hidden" name="is_inpatient" id="is_inpatient" value="{VIS_INPATIENT}" >
+		<table width="100%" style="margin:5px 0 " class="typ1 strp">
+			<thead>
+				<tr>
+					<th>No.</th>
+					<th>{{Kode Item}}</th>
+					<th>{{Nama Item}}</th>
+					<th>{{Golongan Obat}}</th>
+					<th>{{Satuan}}</th>
+					<th>{{HNA Lama}}</th>
+					<!--<th>{{Margin Lama}}</th>
+					<th>{{PPN OP/IP (%) }}</th>-->
+					<th>{{HNA Baru}}</th>
+					<!--<th>{{Harga Jual Lama}}</th>
+					<th>{{Margin Baru}} (%)</th>
+					<th>{{PPN OP/IP (%) }}</th>
+					<th>{{Harga Jual Baru}}</th>-->
+				</tr>
+			</thead>
+			<tbody>
+				<!-- BEGIN DYNAMIC BLOCK: row -->
+				<tr>
+					<td>{VNO}</td>
+					<td align="center">
+						{KODE_ITEM}
+						<input type="hidden" name="kode_brg[{VNO}]" id="kode_brg[{VNO}]" value="{KODE_ITEM}">
+						<input type="hidden" name="kate_brg[{VNO}]" id="kate_brg[{VNO}]" value="{KEL_BRG}">
+					</td>
+					<td>{NAMA_ITEM}</td>
+					<td align="center">{GOLONGAN}</td>
+					<td align="center">{SATUAN}</td>
+					<td align="right">{RP_HNA_PPN_OLD}</td>
+					<!--<td align="right">{RP_MARGIN_OLD}</td>
+					<td align="right" >{PPN_OPIP_OLD}</td>-->
+					<td align="right" class="green">
+						{RP_HNA_PPN_NEW}
+						<input type="hidden" name="hna[{VNO}]" id="hna[{VNO}]" value="{HNA_NEW}">
+						<input type="hidden" name="hrg_stndr[{VNO}]" id="hrg_stndr[{VNO}]" value="{HNA_PPN_NEW}">
+						<input type="hidden" name="ppn_op[{VNO}]" id="ppn_op[{VNO}]" value="{PPN_OP}">
+						<input type="hidden" name="ppn_ip[{VNO}]" id="ppn_ip[{VNO}]" value="{PPN_IP}">
+					</td>
+					<!--<td align="right">
+						{RP_SELLING_OLD}
+					</td>
+					<td align="right" class="green">{RP_MARGIN_NEW}</td>
+					<td align="right" class="green">{PPN_OPIP_NEW}</td> 
+					<td align="right" class="green">{RP_SELLING_NEW}</td>-->
+				</tr>
+				<!-- END DYNAMIC BLOCK: row -->
+			</tbody>
+		</table>
+		<footer>
+			<input type="button" class="btn btn-primary" name="btn_update" id="btn_update" value="UPDATE HNA DAN HARGA JUAL OBAT" style="display: {disp_btn}">
+			<input type="button" class="btn btn-default" name="btn_ignore" id="btn_ignore" onclick="window.location.replace('?mod=farmasi_list_penerimaan_obat_alkes&is_log=f&is_inpatient={VIS_INPATIENT}&');" value="BATALKAN UPDATE HNA DAN HARGA JUAL OBAT" >
+		</footer>
+	</form>	
+</div>
+<!-- E:list_tarif_perusahaan_bedaharga.html -->

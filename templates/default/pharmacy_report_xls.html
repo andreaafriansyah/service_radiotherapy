@@ -1,0 +1,95 @@
+<!-- start pharmacy_report_xls -->
+<center>
+<table width="100%"    >
+  <tr>
+    <td>&nbsp;</td>
+  </tr>
+  <tr>
+    <td align="center">
+      <table width="100%" >
+        <tr>
+          <td >
+           {Report_Pergerakan_Stok} {VPERIODE}          </td>
+        </tr>
+        <tr>
+          <td >
+            {VNAMA_ITEM}
+          </td>
+        </tr>
+      </table>
+  </td>
+  </tr>
+  <tr>
+    <td align="center" >
+
+<!-- BEGIN DYNAMIC BLOCK: allrow -->
+
+      <!-- {{{ stock list -->
+        <table width="100%"    >
+          <tr align="center"> 
+            <td width="12%" rowspan="2" >ITEM CODE</td>
+            <td width="10%" rowspan="2" >BEGIN</td>
+            <td colspan="2" >{Stok_Masuk}</td>
+            <td colspan="4" >{Stok_Keluar}</td>
+            <td width="10%" rowspan="2" >END</td>
+            <td width="20%" rowspan="2" >{Jml} {Terjual} 
+              ({Rp})</font></td>
+          </tr>
+          <tr align="center"> 
+            <td width="15%" >{Masuk}</td>
+            <td width="15%" >Adjustment</td>
+            <td width="15%" >Transfer</td>
+            <td width="15%" >Return</td>
+            <td >Adjustment</td>
+            <td >{Terjual}</td>
+          </tr>
+          <!-- BEGIN DYNAMIC BLOCK: row -->
+          <tr align="center"> 
+            <td align="center">{VTGL}</td>
+            <td align="center">{VSTK_AWAL}</td>
+            <td align="center">{VJML_MASUK}</td>
+            <td align="center">{VJML_M_ADJUST}</td>
+            <td align="center">{VJML_TRANSFER}</td>
+            <td align="center">{VJML_RETUR}</td>
+            <td align="center">{VJML_ADJUSTMENT}</td>
+            <td align="center">{VJML_TERJUAL}</td>
+            <td align="center">{VSTK_AKHIR}</td>
+            <td align="right">{VTOT_TERJUAL}</td>
+          </tr>
+          <!-- END DYNAMIC BLOCK: row -->
+          <!-- BEGIN DYNAMIC BLOCK: row_total -->
+          <tr align="center"> 
+            <td align="center">Total:</td>
+            <td align="center">&nbsp;</td>
+            <td align="center">{VTOT_JML_MASUK}</td>
+            <td align="center">{VTOT_JML_MADJUST}</td>
+            <td align="center">{VTOT_JML_TRANSFER}</td>
+            <td align="center">{VTOT_JML_RETUR}</td>
+            <td align="center">{VTOT_JML_ADJUSTMENT}</td>
+            <td align="center">{VTOT_JML_TERJUAL}</td>
+            <td  align="center">&nbsp;</td>
+            <td align="right">{VTOT_TOT_TERJUAL}</td>
+          </tr>
+          <!-- END DYNAMIC BLOCK: row_total -->
+          <tr align="center"> 
+            <td align="center">&nbsp;</td>
+            <td align="center">&nbsp;</td>
+            <td align="center">&nbsp;</td>
+            <td align="center">&nbsp;</td>
+            <td align="center">&nbsp;</td>
+            <td align="center">&nbsp;</td>
+            <td align="center">&nbsp;</td>
+            <td align="center">&nbsp;</td>
+            <td align="center">&nbsp;</td>
+            <td align="center">&nbsp;</td>
+          </tr>
+        </table>
+      <!-- stock list }}} -->
+      
+<!-- END DYNAMIC BLOCK: allrow -->
+
+    </td>
+  </tr>
+</table>
+</center>
+<!-- end pharmacy_report_xls -->

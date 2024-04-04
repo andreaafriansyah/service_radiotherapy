@@ -1,0 +1,250 @@
+<!-- start doctor_list.html -->
+<script src="assets/jquery_select2/select2.full.min.js"></script>
+<script src="assets/jquery_select2/select2-dropdownPosition.js"></script>
+<link rel="stylesheet" href="assets/jquery_select2/select2.css">
+<style type="text/css">
+	.select2-container {
+		width: 98% !important;
+	}
+	form fieldset div span {
+		padding: 0px 0;
+		margin:0px 0;
+	}
+
+	.select2-results__option:not([id]) {
+		min-height: 12.8px;
+	}
+	.select2-container--default .select2-selection--single {
+		padding-left: 5px !important;
+	}
+	.select2-results {
+		font-size: 80%;
+	}
+</style>
+
+<style>
+.btn-40 {
+	min-width: 40%;
+}
+
+.w-100 {
+	width: 100%;
+}
+
+.btn-success.setup-charge::before {
+	font-family: "Font Awesome 5 Free";
+	font-weight: 900;
+	content: "\f00c";
+}
+
+.btn-danger.setup-charge::before {
+	font-family: "Font Awesome 5 Free";
+	font-weight: 900;
+	content: "\f00d";
+}
+
+/* The Modal (background) */
+.modal {
+  display: none; /* Hidden by default */
+  position: fixed; /* Stay in place */
+  z-index: 1; /* Sit on top */
+  padding-top: 100px; /* Location of the box */
+  left: 0;
+  top: 0;
+  width: 100%; /* Full width */
+  height: 100%; /* Full height */
+  overflow: auto; /* Enable scroll if needed */
+  background-color: rgb(0,0,0); /* Fallback color */
+  background-color: rgba(0,0,0,0.4); /* Black w/ opacity */
+}
+
+/* Modal Content */
+.modal-content {
+  background-color: #fefefe;
+  margin: auto;
+  padding: 20px;
+  border: 1px solid #888;
+  width: 80%;
+
+}
+
+/* The Close Button */
+.close {
+  color: #aaaaaa;
+  float: right;
+  font-size: 28px;
+  font-weight: bold;
+}
+
+.close:hover,
+.close:focus {
+  color: #000;
+  text-decoration: none;
+  cursor: pointer;
+}
+</style>
+
+<div class="general-container">
+
+    <table width="100%" class="typ1 strp">
+        <div class="header">{LIST}</div>
+        <thead>
+        <tr>
+          <th width="4%">No</th>
+          <th>{Nama}</th>
+          <th>{Jabatan}</th>
+          <th >{Telepon}</th>
+          <th>{Mobile}</th>
+          <th>{Tanggal Masuk}</th>
+          <th>{Status}</th>
+          <th>{Departmen}</th>
+          <th>{Tipetarif}</th>
+	  			<th>{{Riwayat Terakhir Ubah Data Dokter}}</th>
+					<th>{{Riwayat Terakhir Ubah Tarif}}</th>
+          <th>{Fungsi}</th>
+        </tr>
+        </thead>
+        <tbody>
+        {KOSONG} 
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <tr>
+            <td align="center">{VNO}</td> 
+            <td>{NAMA}</td>
+            <td align="center">{JABATAN}</td>
+            <td>{TELEPON}</td>
+            <td>{MOBILE}</td>
+            <td align="center">{JOIN}</td>
+            <td align="center">{VSTATUS}</td>
+            <td align="center">{VDEPARTMEN}
+            	
+            </td>
+            
+            <td align="center">{VTIPETARIF}</td>
+						<td align="center"><b>{VHISTORY_EDIT_DOKTER}</b></td>
+						<td align="center"><b>{VHISTORY_EDIT}</b></td>
+            <td align="center">
+							<button style="width: 75%" data-pid="{pid}" class="btn btn-small {BTN_SETUP} setup-charge" type="button">JASA KONSUL</button>
+							<input class="btn btn-small btn-default" type="button" id="ttd" name="ttd" value="{{TTD}}"
+								onclick="NewWindow('?mod=nurse_pop&cmd=setup_ttd&empid={empid}&{SID}','Setup TTD','800','550','yes');return false;" />
+							<input class="btn btn-small btn-default" type="button" id="visite" name="visite" value="{visite}" 
+								onclick="NewWindow('?mod=popup_dokter&cmd=tarif_askes_dokter&doc_id={doc_id}&{SID}','tarif Visite Askes','800','550','yes');return false;" /> <br />
+            <input class="btn btn-small btn-default" type="button" id="departemen" name="departemen" value="{departemen}" 
+            onclick="NewWindow('?mod=doctor_add_dept&pid={pid}&empid={empid}&{SID}','doctor_add_dept','600','280','yes');return false;" />
+            <input class="btn btn-small btn-default" type="button" name="bt_gudang" value="{GUDANG}" onclick="NewWindow('?mod=nurse_pop&cmd=setup_gudang&pid={pid}&{SID}', 'setup_gudang', 500,600, 'yes'); return false;" /> 
+            </td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+        <tfoot>
+        	<tr>
+        	   <td colspan="10" class="paging">{PREVNEXT}</td>
+            </tr>
+        </tfoot>
+    </table>
+
+</div>
+
+<script>
+	$(document).ready(function() {
+		$(document).on('click', '.setup-charge', function() {
+			var _this = $(this);
+
+			$.get(
+				'index.php?mod=doctor_noheader&cmd=setup_charge_doctor', 
+				{ pid: _this.attr('data-pid') }, 
+				function(res) {
+					try {
+						d = JSON.parse(res);
+					} catch(e) {
+						alert('Error To Gathering Data');
+						return false;
+					}
+
+					$('[name="pid"]').val( _this.attr('data-pid') );
+					$('.popup-doctor-name').html( d['doctor_name'] );
+					$('#myModal').fadeIn();
+
+					var optionConsult = '';
+					for(var i = 0; i<d['consult'].length; i++) {
+						optionConsult += `<option value="${d['consult'][i]['ptiid']}">${d['consult'][i]['tdkname']}</option>`;
+					}
+
+					var listConsult = `<select name="ptiid"> <option></option> ${optionConsult} </select>`;
+
+					$('.listConsult').html( listConsult );
+					var tot_igd = _this.attr('data-igd');
+					if(tot_igd > 0){
+						document.getElementById("is_igd").style.display = "";
+						var listConsult3 = `<select name="ptiid_igd"> <option></option> ${optionConsult} </select>`;
+						$('.listConsultIGD').html( listConsult3 );
+					}
+
+					$('select[name="ptiid"] option[value="'+d['ptiid']+'"]').prop('selected', true);
+					$('select[name="ptiid"]').select2({
+						dropdownPosition: 'below',
+					});
+					$('.setup-on').html( d['last_edit_on'] == '01-01-1970 07:00' ? 'Tidak Pernah' : d['last_edit_on'] );
+					$('.setup-by').html( d['last_edit_by'] == null ? 'Default' : d['last_edit_by'] );
+				});
+			});
+
+			$(document).on('click', '.cancel-setup', function() {
+				$('#myModal').fadeOut();
+			});
+
+			$(document).on('click', '.save-setup', function() {
+				$.post(
+					'index.php?mod=doctor_noheader&cmd=apiSaveChargeDoctor', 
+					$('.setup-forms').serialize(),
+					function(res) {
+						let ptiid = $('.setup-forms [name="ptiid"]').val();
+						let pid = $('.setup-forms [name="pid"]').val();
+						try {
+							d = JSON.parse(res);
+							$('.setup-charge[data-pid="'+pid+'"]').removeClass('btn-danger btn-success');
+							$('.setup-charge[data-pid="'+pid+'"]').addClass('btn-' + (ptiid == '' ? 'danger' : 'success'));
+						} catch(e) {
+							alert('Error While Updating Data');
+							return false;
+						}
+
+						$('#myModal').fadeOut();
+				}); 
+			});
+		});
+</script>
+
+<div id="myModal" class="modal">
+	<!-- Modal content -->
+	<div class="modal-content">
+	<h1><i class="fa fa-user-md"></i> <span class="popup-doctor-name">...</span></h1>
+	<h3>Setup Tindakan Konsultasi & Penunjang Medis</h3>
+	<form class="forms setup-forms">
+
+		<input type="hidden" name="pid" value="">
+		<fieldset class="w-100 padding-10">
+			<div>
+				<label>Tindakan Konsultasi Medis</label>
+				<span class="listConsult"></span>
+			</div>
+		</fieldset>
+
+	</form>
+
+	<div style="width: 49%;text-align: left;display: inline-block;">
+		<i style="font-size: 12px;">
+			<i class="fa fa-history"></i> 
+			Terakhir Kali Diubah Pada 
+			<b class="setup-on">00-00-0000</b>
+			Oleh <b class="setup-by">...</b>
+		</i>
+	</div>
+	<div style="width: 50%;text-align: right;display: inline-block;">
+		<button type="button" class="btn btn-danger cancel-setup"><i class="fa fa-times"></i> Batalkan</button>
+		<button type="button" class="btn btn-primary save-setup"><i class="fa fa-save"></i> Simpan</button>
+	</div>
+	</div>
+
+</div>
+
+<!-- end doctor_list.html -->

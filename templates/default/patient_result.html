@@ -1,0 +1,26 @@
+<!-- start patient_list --> 
+<table width="100%"><tr>
+    <td ><font size="2" face="Verdana, Arial, Helvetica, sans-serif"><font size="3"><img src="images/icon/i07_1.gif" width="16" align="absmiddle"> 
+      {TITLE} </font></td>
+  </tr></table><br>
+<br>
+{PREVNEXT}
+<table width="100%"   bgcolor="#999999">
+  <tr align="center" bgcolor="#ADC2B3"> 
+    <td width="9%" ><a href="{ACT_BYNORM}" onClick="document.locationClick=this.href;return false;">No. RM</a></td>
+    <td width="20%"><font color="#000000"><a href="{ACT_BYNAMA}" onClick="document.locationClick=this.href;return false;">Nama</a></font></td>
+    <td width="28%"><font color="#000000">Alamat</font></td>
+    <td width="22%"><font color="#000000">Tempat,Tgl Lahir</font></td>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr align="center" > 
+    <td align="center">{VNORM}</td>
+    <td align="left"><a href="{HREF}" title="Lihat Data Lengkap"><img src="images/icon/{VSEX}" alt="{SEX}"  > 
+      {NAMA} {NAMA2}</a></td>
+    <td align="left">{ALAMAT}</td>
+    <td align="left">{BPLACE}, {BIRTH}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+</table>
+{PREVNEXT}
+<!-- end patient_list -->

@@ -1,0 +1,24 @@
+<!-- start inputovertime.html -->
+<script language="JavaScript">
+function checkForm(frm){
+	if(frm.divider.value == "" || isNaN(frm.divider.value) || frm.divider.value < 1){
+		window.alert('You Must Fill The Divider For Overtime With Number Greater Than 1');
+		frm.divider.focus();
+		return false;
+	}
+	
+	return true;
+}
+</script>
+<h1>{TITLE}</h1>
+<form name="form1" method="post" action="?mod=payroll_overtime&cmd=act_add_overtime" onSubmit="return checkForm(this);">
+    <table width="100%">
+        <tr> 
+            <td width="53%" class="label">{NILAI}</td>
+            <td width="47%"><input type="text" name="divider" value="{VNILAI}"></td>
+        </tr>
+    </table>
+    <input type="submit" name="Submit" value="Save">
+    <input type="button" name="Button" value="Cancel" onclick="window.close();">
+</form>
+<!-- end inputovertime.html -->

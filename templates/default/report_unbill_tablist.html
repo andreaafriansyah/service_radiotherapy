@@ -1,0 +1,288 @@
+<!-- start report_unbill_tablist.html -->
+<script language="javascript">
+/*
+$(document).ready(function() {
+    $('#listing').css("display", "none");
+    $('#listing').empty().html(data); 
+    if($("input:radio[name=report_type]:checked").val()=='unbill'){
+        $('#show_unbil').css("display", "");
+        $('#show_outstand_1').css("display", "none");
+        $('#show_outstand_2').css("display", "none");
+    }else{
+        $('#show_unbil').css("display", "none");
+        $('#show_outstand_1').css("display", "");
+        $('#show_outstand_2').css("display", "");
+    }
+    alert($("input:radio[name=report_type]:checked").val());
+});*/
+
+function do_submit(frm)
+{
+    link = '&report_type='+$("input:radio[name=report_type]:checked").val();
+    link += '&startdate='+$("#startdate").val();
+    link += '&did='+$("#did").val();
+    link += '&orderx='+$("#orderx option:selected").val();
+    link += '&is_inp='+$("#is_inp option:selected").val();
+    link += '&is_discharge='+$("#is_discharge option:selected").val();
+    link += '&namerm='+$("#namerm").val();
+    link += '&penjamin='+$("input:radio[name=penjamin]:checked").val();
+    link += '&from='+$("#from").val();
+    link += '&tampil=1&{sid}';
+        
+    if($("#print").val()=='t'){
+        popFullScreen('{mod_excel}&prn=t'+link);
+    }else if($("#xls").val()=='t'){
+        window.location.replace('{mod_excel}&is_excel=t'+link);
+    }else{
+        window.location.replace('{ACTION}'+link);    
+    }
+    
+    $("#print").val('');
+    $("#xls").val('');
+}
+
+function change_title(tipe)
+{
+    if(tipe==1){
+        $('#title_txt').html('<h1>{{UNBILL REPORT}}</h1>');
+        $('#nama_txt').html('{{Nama / MRM}}');
+        $('#show_unbil').css("display", "");
+        $('#show_outstand_1').css("display", "none");
+        $('#show_outstand_2').css("display", "none");
+    }else{
+        $('#title_txt').html('<h1>{{OUTSTANDING BILL REPORT (PRIVATE)}}</h1>');
+        $('#nama_txt').html('{{MRN}}');
+        $('#show_unbil').css("display", "none");
+        $('#show_outstand_1').css("display", "");
+        $('#show_outstand_2').css("display", "");
+    }
+}
+
+function disable_did()
+{
+    if($("#is_inp option:selected").val()=='f'){
+        $("#did").removeAttr("disabled");
+    }else{
+        $("#did").val("");
+        $("#did").attr("disabled","disabled");
+    }
+}
+
+$("#is_inp").change(function(){          
+    var value = $(this).val();
+    if (value === '') return;
+    var theDiv = $(".is" + value);
+
+    var option = $("option[value='" + value + "']", this);
+    option.attr("disabled","disabled");
+
+    theDiv.slideDown().removeClass("hidden");
+    theDiv.find('a').data("option",option);
+});
+
+
+$("div a.remove").click(function () {     
+    $(this).parent().slideUp(function() { $(this).addClass("hidden"); });
+    $(this).data("option").removeAttr('disabled');
+});
+
+function printPage(){
+    document.getElementById('divButtons').style.display = 'none';
+    window.print();
+    document.getElementById('divButtons').style.display = '';
+}
+</script>
+<!-- BEGIN DYNAMIC BLOCK: print -->
+<div class="print_function" id="divButtons">
+  <input type="button" value="Print"  onclick="printPage();" />
+  <input type="button" value="Close" onclick="JavaScript:window.close();" />
+</div>
+<!-- END DYNAMIC BLOCK: print -->
+<div id="title_txt"><h1>{UNBILL REPORT}</h1></div>
+
+<!-- BEGIN DYNAMIC BLOCK: search -->
+<form method="POST" action="{ACTION}" name="login_form" style="width: 700px;" class="centered">
+<input type="hidden" name="xls" id="xls" value="" />
+<input type="hidden" name="print" id="print" value="" />
+<input type="hidden" name="tampil" id="tampil" value="" />
+  <table width="100%">
+    <tr>
+        <td class="label" style="width: 15%;">{{Tipe Laporan}}</td>
+        <td style="width: 35%;">
+            <label><input type="radio" name="report_type" id="report_type1" value="unbill" onclick="change_title(1);" {CHKUNBILL1}/> {{Unbill}}</label>
+            &nbsp;&nbsp;
+            <label><input type="radio" name="report_type" id="report_type2" value="outstandbill" onclick="change_title(2);" {CHKUNBILL2}/> {{Outstanding Bill}}</label>
+        </td>
+        <td class="label" style="width: 15%;">{{S/D Tanggal}}</td>
+        <td style="width: 35%;"> 
+        <input type="text"  readonly="readonly" class="textbox" name="startdate" id="startdate" value="{TGL}" size="11" maxlength="10" />
+            <img src="images/date_picker.gif" alt="" width="16"  align="top" onclick="return showCalendar('startdate', 'dd-mm-y')" />
+        </td>
+    </tr>
+    <tr>
+        <td class="label">{{Department}}</td>
+        <td>{CBDEPT}</td>
+        <td class="label"><div id="nama_txt">{Nama / MRM}</div></td>
+        <td><input type="text" name="namerm" id="namerm" value="{VNAMERM}" /></td>
+    </tr>
+    <tr id="show_unbil" style="display: {DISPUNBIL};">
+        <td class="label">{{Status Pasien}}</td>
+        <td>
+            <span class="label">
+            <select name="is_discharge" id="is_discharge" >
+              <option value="" {SELDISC}></option>
+              <option value="f" {SELDISCF}>{{Pasien Masih Di Rawat}}</option>
+              <option value="t" {SELDISCT}>{{Pasien Sudan Pulang}}</option>
+            </select>
+            </span>
+        </td>
+        <td class="label">{{Tanggal Masuk}}</td>
+        <td>
+            <span class="label">
+            <select name="orderx" id="orderx">
+              <option value="asc" {SELASC}>ASC</option>
+              <option value="desc" {SELDESC}>DESC</option>
+            </select>
+            </span>
+        </td> 
+    </tr>
+    <tr>
+        <td class="label">{{Tipe Pasien}}</td>
+        <td>
+            <select name="is_inp" id="is_inp" onchange="disable_did();">
+              <option value="" {SELINP}>ALL</option>
+              <option value="f" {SELINPF}>{{Rawat Jalan}}</option>
+              <option value="t" {SELINPT}>{{Rawat Inap}}</option>
+            </select>
+        </td>
+        <td class="label"><div id="show_outstand_1"  style="display: {DISPENJ};">{{Termasuk pasien penjamin}}</div></td>
+        <td>
+        <div id="show_outstand_2" style="display: {DISPENJ};">
+            <label><input type="radio" name="penjamin" id="penjamint" value="yes" {CHKYES}/> {{Ya}}</label>
+            &nbsp;&nbsp;
+            <label><input type="radio" name="penjamin" id="penjaminf" value="no" {CHKNO}/> {{Tidak}}</label>
+        </div>
+        </td>
+    </tr>
+  </table>
+  <input name="login_button" type="submit"  value=" {{Submit}} " onclick="document.login_form.login_button.disabled=true;document.login_form.login_button.bgcolor='#ABB4CC';document.login_form.login_button.value='PLEASE WAIT ....';document.login_form.tampil.value='1';document.login_form.submit();" /> &nbsp;
+  <input type="button" value=" {{Print Preview}} "onclick="javascript:document.getElementById('print').value='t';do_submit(this);" /> &nbsp; 
+  <input type="button" value=" {{Save to excel}} "onclick="javascript:document.getElementById('xls').value='t';do_submit(this);" /> &nbsp;
+  <input name="button" type="button" onclick="JavaScript:window.close();" value = "{{Close}}" style="display: {SHWCLOSE};" />
+</form>
+<!-- END DYNAMIC BLOCK: search -->
+
+<div class="{listing}" style="display: {SHOWRESULT};">
+<!-- BEGIN DYNAMIC BLOCK: showunbillhead -->
+<table width="100%" style="display: {SHOWUNBILL};">
+  <thead>
+  <tr>
+    <th width="5%" align="center" >{{No}}</th>
+    <th width="5%" align="center" >{{No.RM}}</th>
+    <th width="20%" align="center" >{{Nama}}</th>
+    <th width="10%" align="center" >{{No. Registrasi}}</th>
+    <th width="10%" align="center" >{{Tgl. Masuk / Jam Masuk}}</th>
+    <th width="20%" align="center" >{{Kode Perusahaan}} </th>
+    <th width="10%" align="center" >{{Info Ruang Inap}}</th>
+    <th align="center" >{{Total}}</th>
+    <th width="10%">{{User Input}}</th>
+	<th width="30%">{{Notes}}</th>
+  </tr>
+  </thead>
+  <tbody>
+<!-- END DYNAMIC BLOCK: showunbillhead -->
+  <!-- BEGIN DYNAMIC BLOCK: rowunbill -->
+  <tr>
+  	<td align="center">{VNO}</td>
+    <td align="center">{VPID}</td>
+    <td>{NAME}</td>
+    <td align="center">{VNOREG}</td>
+    <td align="center">{ADM DATE}</td>
+    <td>{CORP CODE} </td>
+    <td>{WARD}</td>
+    <td align="right">{TOTAL}</td>
+    <td>{VUSER}</td>
+	<td align="center">
+        {EDITNOTES}
+        {DETILUSERINPUT}
+		{VNOTES}
+	</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: rowunbill -->
+<!-- BEGIN DYNAMIC BLOCK: showunbillfoot -->
+  </tbody>
+  <tfoot>
+  <tr>
+    <td colspan="7" align="right">{{Subtotal This Page}} </td>
+    <td align="right">{VTOTAL}</td>
+    <td>&nbsp;</td>
+	<td>&nbsp;  </td>
+  </tr>
+  <tr class="odd"><td colspan="10">{PREVNEXT}</td></tr>
+  </tfoot>
+</table>
+<!-- END DYNAMIC BLOCK: showunbillfoot -->
+
+<!-- BEGIN DYNAMIC BLOCK: showrowoutshead -->
+<table width="100%" style="display: {SHOWOUTBILL};">
+  <thead>
+  <tr>
+    <th width="7%" rowspan="2">{{NO.}}</th>
+    <th rowspan="2">{{No.RM}}</th>
+    <th rowspan="2">{{Nama}}</th>
+    <th rowspan="2">{{No. Registrasi}}</th>
+    <th rowspan="2">{{Tgl. Masuk}}</th>
+    <th rowspan="2">{{AGE}}</th>
+    <th rowspan="2">{{Info Ruang Inap}}</th>
+    <th rowspan="2">{{Total Bill}} </th>
+	<th rowspan="2">{{Total Payment}} </th>
+    <th rowspan="2">{{Total}}</th>
+    <th colspan="5">{{Aging Period (in days)}}</th>
+    <th rowspan="2">{{Notes}}</th>
+  </tr>
+  <tr>
+	<th align="center" >&lt;=0</th>
+	<th align="center" >0-15</th>
+	<th align="center" >16-30</th>
+	<th align="center" >31-60</th>
+	<th align="center" >&gt;60</th>
+  </tr>
+  </thead>
+  <tbody>
+<!-- END DYNAMIC BLOCK: showrowoutshead -->
+  <!-- BEGIN DYNAMIC BLOCK: rowouts -->
+  <tr {class_red}>
+  	<td>{VNO}</td>
+    <td>{VPID}</td>
+    <td>{VNAME}</td>
+    <td><span ><!-- <a href="#" Onclick="NewWindow('?mod=kasir_lihat_tagihan&pid={VPID}&regpid={VREGPID}&bpid={VBPID}','Patient Billing',700,800,'yes');return false;"><img src="images/icon/rp.gif" width="16"  align="absmiddle" /></a>--> {VNOREG}</span></td>
+    <td>{VADM DATE}</td>
+    <td align="center">{VAGE}</td>
+    <td>{VWARD}</td>
+    <td align="right">{VTOTAL_AMOUNT} </td>
+	<td align="right">{VTOTAL_PAYMENT} </td>
+    <td align="right">{TOTAL}</td>
+	<td align="right" nowrap>{up0}</td>
+	<td align="right" nowrap>{up1}</td>
+	<td align="right" nowrap>{up2}</td>
+	<td align="right" nowrap>{up3}</td>
+	<td align="right" nowrap>{up4}</td>
+	<td>
+		{EDITNOTES}
+		{VNOTES}
+	</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: rowouts -->
+<!-- BEGIN DYNAMIC BLOCK: showrowoutsfoot -->
+  </tbody>
+  <tfoot>
+  <tr>
+    <td colspan="7" align="right">{{Subtotal This Page}}</td>
+    <td align="right">{VTOTAL}</td>
+	<td colspan="8" >&nbsp;  </td>
+  </tr>
+  </tfoot>
+</table>
+<!-- END DYNAMIC BLOCK: showrowoutsfoot -->
+</div>
+<!-- end report_unbill_tablist.html -->

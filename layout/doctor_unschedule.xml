@@ -1,0 +1,9 @@
+<?xml version="1.0"?>
+<layout>
+<top>
+<part type="graphical" name="user" sub="auth" />
+<part type="graphical" name="doctor" sub="doctor_menu" />
+</top>
+<mid><part type="graphical" name="doctor.doctor_unschedule" sub="doctor_unschedule" /></mid>
+<low><part type="graphical" name="blank" sub="blank" /></low>
+</layout>

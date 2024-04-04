@@ -1,0 +1,72 @@
+<!-- start rl4ranap_xls.html -->
+<table width="100%" border="1" cellspacing="0" cellpadding="0">
+  <tr>
+    <td width="104">KODE    PROPINSI</td>
+    <td width="164">KAB/KOTA</td>
+    <td width="68">KODE RS</td>
+    <td width="218">NAMA RS</td>
+    <td width="52">TAHUN</td>
+    <td width="65">NO URUT</td>
+    <td width="65">NO DTD</td>
+    <td width="156">NO DAFTAR    TERPERINCI</td>
+    <td width="256">GOLONGAN SEBAB    PENYAKIT</td>
+    <td width="256">JMLH PAS. YG    HIDUP &amp; MATI MENURUT GOL UMUR &amp; JSEX_0-&lt;=6hr_L</td>
+    <td width="256">JMLH PAS. YG    HIDUP &amp; MATI MENURUT GOL UMUR &amp; JSEX_0-&lt;=6hr_P</td>
+    <td width="256">JMLH PAS. YG    HIDUP &amp; MATI MENURUT GOL UMUR &amp; SEX_&gt;6-&lt;=28hr_L</td>
+    <td width="256">JMLH PAS. YG    HIDUP &amp; MATI MENURUT GOL UMUR &amp; SEX_&gt;6-&lt;=28hr_P</td>
+    <td width="256">JML PASIEN YG    HIDUP&amp;MATI MENURUT GOL . UMUR &amp; SEX_&gt;28hr-&lt;=1th_L</td>
+    <td width="256">JML PASIEN YG    HIDUP&amp;MATI MENURUT GOL. UMUR &amp; SEX_&gt;28hr-&lt;=1th_P</td>
+    <td width="256">JML PASIEN YG    HIDUP&amp;MATI MENURUT GOL. UMUR &amp; SEX_&gt;1-&lt;=4th_L</td>
+    <td width="256">JML PASIEN YG    HIDUP&amp;MATI MENURUT GOL. UMUR&amp;SEX_&gt;1-&lt;=4th_P</td>
+    <td width="256">JML PASIEN YG    HIDUP&amp;MATI MENURUT GOL. UMUR &amp; SEX_&gt;4-&lt;=14-th_L</td>
+    <td width="256">JML PASIEN YG    HIDUP&amp;MATI MENURUT GOL. UMUR &amp; SEX_&gt;4-&lt;=14-th_P</td>
+    <td width="256">JML PASIEN YG    HIDUP&amp;MATI MENURUT GOL. UMUR&amp;SEX_&gt;14-&lt;=24th_L</td>
+    <td width="256">JML PASIEN YG    HIDUP&amp;MATI MENURUT GOL. UMUR&amp;SEX_&gt;14-&lt;=24th_P</td>
+    <td width="256">JML PASIEN YG    HIDUP&amp;MATI MENURUT GOL. UMUR&amp;SEX_&gt;24-&lt;=44th_L</td>
+    <td width="256">JML PASIEN YG    HIDUP&amp;MATI MENURUT GOL. UMUR&amp;SEX_&gt;24-&lt;=44th_P</td>
+    <td width="256">JML PASIEN YG    HIDUP&amp;MATI MENURUT GOL. UMUR&amp;SEX_&gt;44-&lt;=64th_L</td>
+    <td width="256">JML PASIEN YG    HIDUP&amp;MATI MENURUT GOL. UMUR&amp;SEX_&gt;44-&lt;=64th_P</td>
+    <td width="256">JML PASIEN YG    HIDUP&amp;MATI MENURUT GOL. UMUR&amp;SEX_&gt;64th_L</td>
+    <td width="256">JML PASIEN YG    HIDUP&amp;MATI MENURUT GOL. UMUR&amp;SEX_&gt;64th_P</td>
+    <td width="256">PASIEN KELUAR    (HIDUP&amp;MATI) MENURUT JENIS KELAMIN_LK</td>
+    <td width="256">PASIEN KELUAR    (HIDUP&amp;MATI) MENURUT JENIS KELAMIN_PR</td>
+    <td width="256">JML PASIEN    KELUAR HIDUP&amp;MATI_(23+24)</td>
+    <td width="198">JUMLAH PASIEN    KELUAR MATI</td>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+    <td>{kode_provinsi}</td>
+    <td>{city}</td>
+    <td align="right">{kode_rs}</td>
+    <td>{nama_rs}</td>
+    <td align="right">{thn}</td>
+    <td align="right">{no}</td>
+    <td>{dtd}</td>
+    <td>{ndt}</td>
+    <td>{diag}</td>
+    <td align="center">{hr_m_0_6}</td>
+    <td align="center">&nbsp;{hr_f_0_6} </td>
+    <td align="center">{hr_m_7_28}</td>
+    <td align="center">&nbsp;{hr_f_7_28} </td>
+    <td align="center">{hr_m_28_1}</td>
+    <td align="center">&nbsp;{hr_f_28_1} </td>
+    <td align="center">&nbsp;{bln_m_1_4} </td>
+    <td align="center">&nbsp;{bln_f_1_4} </td>
+    <td align="center">&nbsp;{bln_m_5_14} </td>
+    <td align="center">&nbsp;{bln_f_5_14} </td>
+    <td align="center">&nbsp;{bln_m_15_24} </td>
+    <td align="center">&nbsp;{bln_f_15_24} </td>
+    <td align="center">&nbsp;{bln_m_25_44} </td>
+    <td align="center">&nbsp;{bln_f_25_44} </td>
+    <td align="center">&nbsp;{bln_m_45_65} </td>
+    <td align="center">&nbsp;{bln_f_45_65} </td>
+    <td align="center">&nbsp;{bln_m_65} </td>
+    <td align="center">&nbsp;{bln_f_65} </td>
+    <td align="center">&nbsp;{kbl} </td>
+    <td align="center">&nbsp;{kbp} </td>
+    <td align="center">&nbsp;{jkb} </td>
+    <td align="center">&nbsp;{tp} </td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+</table>
+<!-- end rl4ranap_xls.html -->

@@ -1,0 +1,79 @@
+<!-- rujukan.html -->
+
+<div class="general-container">
+
+
+    <form action="index.php?mod=verifikasi_bpjs_new&cmd=rujukan" method="post" name="form" class="forms">
+        <header>Rujukan</header>
+        <div class="padding-10 form-bg">
+            <fieldset class="fth">
+                <div>
+                    <label class="float-fix">Periode</label>
+                    <input class="float" style="width: 30%" type="text" name="tgl1" value="{tgl1}" id="tgl1" readonly="readonly" />
+                    <span class="float fas fa-calendar-alt append" onClick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+                    <span class="float" style="margin: 5px 10px;">S/D</span>
+                    <input class="float" style="width: 30%" type="text" name="tgl2" value="{tgl2}" id="tgl2" readonly="readonly"/>
+                    <span class="float fas fa-calendar-alt append" onClick="return showCalendar('tgl2', 'dd-mm-y')"></span>
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>Tipe Reg</label>
+                    <select name="tipe" id="tipe">
+                        <option value=""></option>
+                        <option value="t" {CHTRI}>Rawat Inap</option>
+                        <option value="f" {CHTRJ}>Rawat Jalan</option>
+                    </select>
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label>Status di Rujuk</label>
+                    <select name="strujuk" id="strujuk">
+                        <option value=""></option>
+                        <option value="t" {CHS}>Sudah di Buat</option>
+                        <option value="f" {CHB}>Belum di Buat</option>
+                    </select>
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+             <input class="btn btn-primary" name="login_button" type="submit"  value="Cari " onclick="document.form.login_button.disabled=true;document.form.login_button.bgcolor='#ABB4CC';document.form.login_button.value='PLEASE WAIT ....';document.form.tampil.value='1';document.form.submit();" />
+        </footer>
+    </form>
+
+    <table width="100%" class="typ1 strp">
+    <thead>
+      <tr>
+        <th>No</th>
+        <th>No Rujukan</th>
+        <th>Nama Pasien</th>
+        <th>No Kartu BPJS</th>
+        <th>No SEP</th>
+        <th>Tanggal Masuk</th>
+        <th>Tanggal Keluar</th>
+        <th style="width:10%">Fungsi</th>
+        </tr>
+    </thead>
+    <tbody>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+      <tr>
+        <td>{VNO}</td>
+        <td>{NORUJUKAN}</td>
+        <td>{VNAMA}</td>
+        <td>{VNOKA}</td>
+        <td>{VSEP}</td>
+        <td>{TGLMASUK}</td>
+        <td>{TGLKELUAR}</td>
+        <td align="center">
+
+        <img src="bpjs/fill_sep.png" onclick="popFullScreen2('index.php?mod=webservice&cmd=form_rujukan&regpid={REGPID}');return false;" title="Klaim Baru" alt="Klaim Baru" height="17px" style="cursor:pointer" />
+        &nbsp;
+        <img src="images/icon/print.gif" onclick="popFullScreen2('print.php?mod=webservice&cmd=print_rujukan&rujid={RUJID}');return false;" title="Klaim Baru" alt="Klaim Baru" height="17px" style="cursor:pointer; display: {DSP}" /> 
+       </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+    </tbody>
+    </table>
+
+
+</div>

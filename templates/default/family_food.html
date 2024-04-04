@@ -1,0 +1,54 @@
+<!-- start familiy_food.html -->
+<div class="general-container">
+
+    <form action="?mod=konsul_gizi_menu2&cmd=manage_patient_order&fam=1&{SID}" method="post" id="frm" name="frm"  class="forms">
+        <header>{List Makanan Pasien}</header>
+        <div class="padding-10 form-bg">
+            <fieldset class="hlf">
+                <div>
+                    <label>Rekam Medis</label>
+                    <input type="text" name="rm" value="{RM}">
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label>{nm_pasien}</label>
+                    <input type="text" name="nma_pasien" value="{NM_PASIEN}" />
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <input type='submit' name="submit" value="Cari" onClick="frm.xls.value='';" class="btn btn-primary"/>
+        </footer>
+    </form>
+
+    <table width="100%" class="typ1 strp">
+    	<thead>
+        <tr> 
+            <th width="62">{NO}</th>
+            <th width="253">{Info Ruang Inap}</th>
+            <th width="138">{No.Rekam_Medis}</th>
+            <th width="206">{Nama Pasien}</th>
+            <th width="252">{Family Order Food}</th>    
+        </tr>
+        </thead>
+        <tbody>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <tr> 
+            <td align="center" >{VNO}</td>
+            <td align="left" >{VRUANG}</td>
+            <td align="center" >{VNOREG}</td>
+            <td align="left" >&nbsp;{VNAMA_PATIENT2}</td>
+            <td align="left" >{FAMILY}</td>    
+        </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+    	</tbody>
+        <tfoot>
+        <tr>
+        	<td colspan="5" class="paging">{PREVNEXT}</td>
+        </tr>
+        </tfoot>
+    </table>
+
+</div>
+<!-- end family_food.html-->

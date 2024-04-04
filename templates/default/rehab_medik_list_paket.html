@@ -1,0 +1,123 @@
+<!-- start rehab_medik_list_paket.html -->
+<script language="javascript">
+function check_one_field(f)
+{
+	return true;
+}
+function disp_period(disp)
+{
+	if(disp=='t')
+		document.getElementById('showperiode').style.display = "";
+	else
+		document.getElementById('showperiode').style.display = "none";
+}
+</script>
+{JAVA}
+<div class="general-container">
+
+    <form class="forms" name="form1" method="POST" action="?mod=rehab_medik_paket_rehab">
+
+        <header>{TITLE_LIST_ORDER}</header>
+
+        <div class="padding-10 form-bg">
+
+
+
+            <fieldset class="fth" id="showperiode" {DISPPERIOD}>
+                <div>
+                    <label class="float-fix">{PERIODE}</label>
+                    <input class="float" style="width: 30%;" type='text' class='textbox' name="startdate" value="{VSTART}" size='11' maxlength='10'>
+                    <span class="float fas fa-calendar append" style="margin-right: 10px;" onclick="return showCalendar('startdate', 'dd-mm-y')"></span>
+                    <input class="float" style="width: 30%;" type='text' class='textbox' name="enddate" value="{VEND}" size='11' maxlength='10'>
+                    <span class="float fas fa-calendar append" onclick="return showCalendar('enddate', 'dd-mm-y')"></span>
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>No. Registrasi</label>
+                    <input name="regpid" type="text" id="pid" value="{regpid}">
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>No. RM</label>
+                    <input name="pid" type="text" id="regpid" value="{pid}">
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{NAMA}</label>
+                    <input type="text" name="nama" id="nama" value="{nama}">
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{STATUSORDER}</label>
+                    <span>
+                        <input name="stator" type="radio" value="buka" {CHKBUKA} onchange="disp_period('f');" /> {buka}
+                        <input name="stator" type="radio" value="tutup" {CHKTUTUP} onchange="disp_period('t');" /> {tutup}   
+                        <input name="stator" type="radio" value="all" {CHKALL} onchange="disp_period('t');" /> {all}
+                    </span>
+                </div>
+            </fieldset>
+
+        </div>
+
+        <footer>
+            <input type="hidden" name="show" />
+            <input type="submit" class="btn btn-primary" name="Submit" value="{FIND}" onClick="form1.show.value='t';check_one_field(this.form);">
+        </footer>
+
+    </form>
+
+    <div style="display: {DISP};">
+
+        <table width="100%" class="typ1 strp">
+            <thead> 
+                <tr align="center" >
+                    <th width="20">NO</th>
+                    <th width="75">{TGL_ORDER}</th>
+                    <th width="75">NO.ORDER</th>
+                    <th width="75">NO.REG.</th>
+                    <th width="75">{NO_RM}</th>
+                    <th>{NM_PASIEN}</th>
+                    <th width="150">{TINDAKAN PESANAN}</th>
+                    <th>{JML_TDK}</th>
+                    <th>{SUDAH}</th>
+                    <th>{{Expired}}</th>
+                    <th>{STATUS}</th>
+                    <th>{FUNGSI}</th>
+                </tr>
+            </thead>
+            <tbody>
+            {KOSONG} 
+                <!-- BEGIN DYNAMIC BLOCK: row -->
+                <tr>
+                    <td align="center">{VNO}</td> 
+                    <td align="center">{VTGL_ORDER}</td>
+                    <td align="center">{VNO_ORDER}</td>
+                    <td align="center">{VNOREG}</td>
+                    <td align="center">{VNO_RM}</td>
+                    <td > {VSEX} {VNM_PASIEN}</td>
+                    <td align="left" >{VTREAT}</td>
+                    <td align="center" >{VJML_TDK}</td>
+                    <td align="center" >{VSUDAH}</td>
+                    <td align="center" >{VEXPIRED}</td>
+                    <td align="center" >{VSTATUS}</td>
+                    <td align="center" >{VFUNGSI}</td>
+                </tr>
+                <!-- END DYNAMIC BLOCK: row -->
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td colspan="12" align="right" valign="middle" class="paging">{PREVNEXT}</td>
+                </tr>
+            </tfoot>
+        </table>
+
+    </div>
+
+</div>
+
+<!--iframe name="printable" src="?mod=auto_refresh&cmd=rehab_medik_check_order&first=t&{SID}" height="1" width="1"-->
+<!-- end rehab_medik_list_paket.html -->

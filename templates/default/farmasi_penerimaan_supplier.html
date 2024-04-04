@@ -1,0 +1,186 @@
+<!-- start farmasi_list_obat_supplier -->
+<script language="javascript">
+function choseData(no_po,nama,kode_supp, gcid, curr, curr_rate){
+    
+	if((opener.document.getElementById('asal_bayar').value=='1') && (opener.rowCount>0))
+	{
+		r = opener.rowCount;
+		var i=1;
+		for(i=1;i<=r;i++)
+		{		
+			opener.removeItem(i);
+		}
+	}
+	opener.document.getElementById('no_po').value=no_po;
+	opener.document.getElementById('nama_supplier').value=nama;
+	opener.document.getElementById('coid').value=kode_supp;
+    opener.document.getElementById('gcid').value=gcid;
+	opener.document.getElementById('curr').value=curr;
+	opener.document.getElementById('curr_rate').value=curr_rate;
+        
+    if(opener.document.getElementById('asal_bayar').value=='1') {
+        for(i=1;i<=5;i++) {
+            opener.document.getElementById('currTitle'+i).innerHTML='('+curr+')';
+        }
+				window.location.replace('popupW.php?mod=farmasi_list_obat_barang_penerimaan&kode=&auto_add=yes&no_po='+no_po+'&asal_barang='+opener.document.getElementById('asal_bayar').value);				
+    } else {
+        for(i=1;i<=5;i++) {
+            opener.document.getElementById('currTitle'+i).innerHTML="(Rp)";
+        }
+    		window.close();
+    }
+    
+}
+
+function getItem() {
+		var post = $('#myForm').serialize();
+		var dataString = post;
+		$.ajax({
+			type: "POST",
+			url: url,
+			data: dataString,
+			dataType: "json",
+			success: function(res) {
+				if(res.status=='ok'){
+					$('#content').fadeOut('5000');
+					$('#content').load('?mod=farmasi_set_golongan_obat');
+					$('#content').fadeIn('5000');
+					alert(res.message);
+				}
+				else{
+					alert(res.message);
+					return false;
+				}
+			}
+		});
+}
+
+</script>
+<h1>Data Purchase Order</h1>
+<center>
+<form id="myform" method="post" style="width: 500px; display:{DISPLAY_SUPPLIER};" >
+    <input type="hidden"   name="tp"  size="60" value="{TP}" />
+    <div class="tableTitle" style="margin: 0pt;">{Cari Data Supplier}</div>
+    <table width="100%">
+      <tr> 
+        <td class="label">&nbsp;{Nama Supplier}</td>
+            <td class=""><input type="text"   name="nama_supplier"  size="60" value="{VNAMA_SUPPLIER}" /></td>
+      </tr>
+      <tr> 
+        <td class="label">&nbsp;{Kode Supplier}</td>
+            <td class=""><input type="text"   name="kode_supplier"  size="60" value="{VKODE_SUPPLIER}" /></td>
+      </tr>
+    </table>
+    <input  type="submit" id="btn_search" name="btn_search" value="{CARI}" />
+</form> 
+
+<form id="myform2" method="post"  style="width: 500px; display:{DISPLAY_PO}" >
+    <input type="hidden"   name="tp"  size="60" value="{TP}" />
+    <div class="tableTitle" style="margin: 0pt;">{Cari Data PO}</div>
+    <table width="100%">
+      <tr> 
+        <td class="label">&nbsp;{No PO}</td>
+        <td>
+            <input type="text"   name="no_po" value="{VNO_PO}" />
+        </td>
+        <td class="label">&nbsp;{Tanggal PO}</td>
+        <td>
+            <input type="text" name="tgl_po" id="tgl_po" maxlength="10" value="{VTGL_PO}" /> 
+            <img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl_po', 'dd-mm-y')" />
+        </td>
+      </tr>
+      <tr> 
+        
+      </tr>
+      <tr>
+        <td class="label">&nbsp;{Nama Supplier}</td>
+        <td>
+            <input type="text"   name="nama_supplier" value="{VNAMA_SUPPLIER}" />
+        </td>
+        <td class="label">&nbsp;{Nama Item}</td>
+        <td>
+            <input type="text"   name="nama_item" value="{VNAMA_ITEM}" />
+        </td>
+      </tr>
+    </table>
+    <input type="submit" id="btn_search" name="btn_search" value="{CARI}" />
+</form> 
+</center>
+<div class="listing"  id="table_supplier" style="display:{DISPLAY_SUPPLIER}">
+<div class="wrap">
+<table width="1500" id="mainTable"  >
+<thead>
+	<tr>
+		<th>&nbsp;</th>
+		<th>NO</th>
+		<th>{Supplier}</th>
+		<th>{Alamat}</th>
+		<th>{Kota}</th>
+		<th>{Kode Pos}</th>
+		<th>{Kontak Person}</th>
+		<th>{Telepon}</th>
+		<th>{Hp}</th>
+		<th>{Keterangan}</th>
+    <tr> 
+</thead>
+<tbody>
+	<!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+		<td>{PILIH}</td>
+		<td>{VNO}</td>
+		<td>{VNAMA_SUPPLIER}</td>
+		<td>{VALAMAT}</td>
+		<td>{VKOTA}</td>
+		<td>{VKODE_POS}</td>
+		<td>{VKONTAK_PERSON}</td>
+		<td>{VTELEPON}</td>
+		<td>{VHP}</td>
+		<td>{VKETERANGAN}</td>		
+  </tr>
+	<!-- END DYNAMIC BLOCK: row -->
+</tbody>
+</table>
+    <div class="tableFoot">{PREVNEXT}</div>
+</div>
+</div>
+<div class="listing" id="table_po" style="display:{DISPLAY_PO}">
+<table width="100%">
+<thead>
+	<tr>
+	    <th>&nbsp;</th>
+		<th>{Kode PO}</th>
+		<th>{Tanggal PO}</th>
+		<th>{Nama Supplier}</th>
+		<th>{Keterangan}</th>		
+  <tr> 
+</thead>
+<tbody>
+	<!-- BEGIN DYNAMIC BLOCK: row2 -->
+  <tr> 
+		<td>{PILIH}<input type="hidden" name="kode_po" id="kode_po" value="{}"/></td>
+		<td>{VKODE_PO}</td>
+		<td>{VTANGGAL_PO}</td>
+		<td>{VNAMA_SUPPLIER}</td>
+		<td>{VKETERANGAN}</td>		
+  </tr>
+	<!-- END DYNAMIC BLOCK: row2 -->
+</tbody>
+</table>
+    <div class="tableFoot">{PREVNEXT}</div>
+</div>
+<script type="text/javascript">
+	if(typeof tableScroll == 'function'){
+	   tableScroll('mainTable');
+    }
+    
+    $("#btn").click(function() {
+        var kode_po= this.siblings('#kode_po').val();
+        $.post('?mod=farmasi_list_penerimaan_obat&cmd=get_items_po',{kode_po:kode_po},
+                function(data) {
+                    var hasil = $.evalJSON(data);
+                    //alert(hasil[0].list);
+                }
+        );
+    });
+</script>    
+<!-- end farmasi_list_obat_supplier -->

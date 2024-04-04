@@ -1,0 +1,15 @@
+<?xml version="1.0"?>
+<layout>
+<top>
+<part type="graphical" name="user" sub="auth" />
+<part type="graphical" name="radiologi" sub="view_module_name" />
+
+</top>
+<mid>
+<!--<part type="graphical" name="radiologi" sub="radiologi_list_order" />-->
+<part type="graphical" name="radiologi" sub="radiologi_list_order_approve" />
+</mid>
+<low>
+<part type="graphical" name="blank" sub="blank" />
+</low>
+</layout>

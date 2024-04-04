@@ -1,0 +1,41 @@
+<!--start print_lap_tag_mcu.html-->
+<table  width="98%"    >
+  <tr align="center" > 
+    <td height="24" colspan="7" > <font size="4">{Laporan Tagihan Medical Check Up (MCU) Perusahaan}</font></td>
+  </tr>
+  <tr align="center"  > 
+    <td height="24" colspan="7" >&nbsp; </td>
+  </tr>
+   </table> 
+  <table  width="98%"    >
+
+  <tr align="center" bgcolor="#999999" > 
+    <td width="6%" height="24" ><font color="#000000">No</font></td>
+    <td><font color="#000000">{Nama Perusahaan} </font></td>
+    <td width="10%"><font color="#000000">{Tgl Reg.} </font></td>
+	<td width="23%"><font color="#000000">{Nama Paket}</font></td>
+    <td width="7%" align="center"><font color="#000000">{Jumlah Pasien}</font></td>
+    <td width="12%"><font color="#000000">{Tarif Paket}</font></td>
+    <td width="12%"><font color="#000000">{Jumlah Tarif Paket}</font></td>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr > 
+    <td><div align="center">{VNO}</div></td>
+    <td><div align="left">{VPRSHN}&nbsp;</div></td>
+    <td><div align="center">{VTGL}</div></td>
+	<td>{VNAMAP}&nbsp;</td>
+    <td align="center">{VJUMPASIEN}&nbsp;</td>
+    <td><div align="right">{VTARIF_PAKET}&nbsp;</div></td>
+    <td><div align="right">{VJUM_TARIF_PAKET}</div></td>
+  </tr>
+  {VTOTAL_FIRM}
+  <!-- END DYNAMIC BLOCK: row -->
+  <tr > 
+    <td colspan="5"> <div align="right">&nbsp;TOTAL &nbsp; </div></td>
+    <td colspan="2"><div align="right">{VJML}&nbsp;</div></td>
+  </tr>
+</table>
+<!--end print_lap_tag_mcu.html-->
+<script language="javascript">
+window.print();
+</script>

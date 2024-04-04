@@ -1,0 +1,143 @@
+<!-- B: mainmenu_foot.html --> 
+<script type="text/javascript" src="images/adm.js"></script>
+<script type="text/javascript">
+
+ $(document).ready(function() {
+ 
+	jQuery.fn.fadeToggle = function(speed, easing, callback) {
+	   return this.animate({opacity: 'toggle'}, speed, easing, callback);
+	};
+	
+	$('a.kickstart').click(function() {
+		$('.modules').slideToggle(400);
+		$('.notiflist').fadeOut('slow');
+		$('.emailist').fadeOut('slow');
+		return false;
+	});
+	
+	$('.modules li a').click(function() {
+		MWJ_findObj('curmod').innerHTML='';
+		$('.modules').slideToggle(400);
+		return true;
+	});
+	
+	$('html').click(function() {
+		$('.modules').fadeOut('slow');
+		$('.notiflist').fadeOut('slow');
+		$('.emailist').fadeOut('slow');
+		return true;
+	});
+	
+	$('a.notif').click(function() {
+		$('.notiflist').fadeToggle();
+		$('.modules').fadeOut('slow');
+		$('.notxt').fadeOut('slow');
+		$('.emailist').fadeOut('slow');
+		return false;
+	});
+
+	$('a.email').click(function() {
+		$('.emailist').fadeToggle();
+		$('.modules').fadeOut('slow');
+		$('.mailtxt').fadeOut('slow');
+		$('.notiflist').fadeOut('slow');
+		return false;
+	});
+
+
+	$('a.showall').click(function() {
+		return true;
+	});
+
+	$('.notiflist li a').click(function() {
+		$('.notiflist').fadeToggle(400);
+		return true;
+	});
+	
+});
+
+function dowhat()
+{	
+		var post = $('#keyform').serialize();
+		var dataString = post;
+		$.ajax({
+			type: "GET",
+			url: "print.php?mod=messages_notif",
+			data: dataString,
+			dataType: "html",
+			success: function(data) {
+			        var awal = data.indexOf("<body>");
+                    var akhir = data.indexOf("</body>");
+                    data = data.substring(awal, akhir); 
+					$('.emailist').css("display", "none").fadeIn('5000');
+					$('.emailist').empty().html(data); 				
+			}
+		});
+		return false;
+}
+
+function getRandom() {
+$(".mailtxt").hide("slow");
+//$(".mailtxt").load("print.php?mod=notif_jml", '', callback);
+}
+
+function callback() {
+$(".mailtxt").show("slow");
+setTimeout("getRandom();", 10000);
+}
+$(document).ready(getRandom);
+
+</script>
+
+<div class="statusbar">   
+ 	
+    <div style="float: left;">
+        <a class="kickstart">teraMedik</a>
+        <div class="modules">
+            <ul>
+                <!-- BEGIN DYNAMIC BLOCK: row -->
+                <li><a href="index.php{MOD}&{SID}" target="content"><img src="{IMG1}" align="absmiddle" />{ALT}</a></li>
+                <!-- END DYNAMIC BLOCK: row -->
+            </ul>
+            <div class="function">
+            	<ul>
+                    <li><a href="index.php?mod=mcu" target="content"><img src="images/icons/bar/key.png" /><span>Password</span></a></li>
+                    <li><a href="index.php?mod=logout" target="content"><img src="images/icons/bar/switch.png" /><span>Sign Out</span></a></li>
+              </ul>
+            </div>
+        </div>
+    </div>
+    
+    <!-- B: Shortcuts -->
+    <div class="usermenu">
+    	<a href="index.php?mod=mainpage" target="content"><img src="images/icons/bar/dashboard.png" /></a>
+    	<a class="email" style="z-index: 10000;" onclick="dowhat()"><img src="images/icons/bar/mail.png" alt="email" /><div class="mailtxt"></div></a>
+    </div>
+		
+    <div class="emailist">
+    </div>
+		
+    <!-- E: Shortcuts -->
+    
+    <!-- B: Page Status -->
+    <div class="usermenu workmod">
+    	<span id="curmod" name="curmod">Dashboard</span>
+    </div>
+    <!-- E: Page Status -->
+    
+    <!-- B: Notification -->
+    <div class="notification">
+    	<a class="notif" style="z-index: 10000;" onclick="dowhat1()"><img src="images/icons/bar/notification.png" /></a>
+    	<div class="notxt">5</div>
+    </div>
+		<div class="notiflist">
+			<ul>
+				<li>test 1</li>
+				<li>test 1</li>
+				<li>test 1</li>
+			</ul>
+		</div>
+    <!-- E: Notification -->
+     
+</div>
+<!-- End mainmenu_foot.html --> 

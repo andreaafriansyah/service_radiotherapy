@@ -1,0 +1,325 @@
+<style type="text/css">
+	.grid-containerx {
+	  display: grid;
+	  grid-template-columns: 50% 50%;
+	  padding: 10px;
+	}
+	.card {
+	  background: #fff;
+	  border-radius: 2px;
+	  display: inline-block;
+	  /*margin: 1rem;*/
+	  padding: 10px;
+	  position: relative;
+	  box-shadow: 0 1px 3px rgba(0,0,0,0.12), 0 1px 2px rgba(0,0,0,0.24);
+  	  transition: all 0.3s cubic-bezier(.25,.8,.25,1);
+	}
+	/*.card:hover {
+	  box-shadow: 0 14px 28px rgba(0,0,0,0.25), 0 10px 10px rgba(0,0,0,0.22);
+	}*/
+
+	.card-1 {
+	  background: #0A81AB;
+	  border-radius: 2px;
+	  display: inline-block;
+	  height: 20px;
+	  margin-top: 10px;
+	  margin-left: 10px;
+	  position: relative;
+	  padding: 10px;
+	  width: 93.5%;
+	  box-shadow: 0 1px 3px rgba(0,0,0,0.12), 0 1px 2px rgba(0,0,0,0.24);
+  	  transition: all 0.3s cubic-bezier(.25,.8,.25,1);
+  	  color: white;
+  	  font-weight: bold;
+	}
+	/*.card-1:hover {
+	  box-shadow: 0 8px 8px rgba(0,0,0,0.10), 0 8px 8px rgba(0,0,0,0.10);
+	}*/
+	.card-1 i{
+	  float: right;
+	  margin-right: 8px;
+	  color: white;
+	  font-size: 14pt;
+	}
+	.card-2 {
+	  background: #EDF6E5;
+	  border-radius: 2px;
+	  display: inline-block;
+	  height: 15px;
+	  margin-top: 10px;
+	  margin-left: 30px;
+	  position: relative;
+	  padding: 10px;
+	  width: 90%;
+	  box-shadow: 0 1px 3px rgba(0,0,0,0.12), 0 1px 2px rgba(0,0,0,0.24);
+  	  transition: all 0.3s cubic-bezier(.25,.8,.25,1);
+	}
+	/*.card-2:hover {
+	  box-shadow: 0 8px 8px rgba(0,0,0,0.10), 0 8px 8px rgba(0,0,0,0.10);
+	}*/
+	.card-2 label{
+	  font-size: 9pt;
+  	  vertical-align: middle;
+	}
+	.card-2 i{
+	  float: right;
+	  margin-right: 8px;
+	  color: #0A81AB;
+	  font-size: 9pt;
+	}
+
+	.card-2dis {
+	  background: #E99497;
+	  border-radius: 2px;
+	  display: inline-block;
+	  height: 15px;
+	  margin-top: 10px;
+	  margin-left: 30px;
+	  position: relative;
+	  padding: 10px;
+	  width: 90%;
+	  box-shadow: 0 1px 3px rgba(0,0,0,0.12), 0 1px 2px rgba(0,0,0,0.24);
+  	  transition: all 0.3s cubic-bezier(.25,.8,.25,1);
+	}
+	.card-2dis:hover {
+	  box-shadow: 0 8px 8px rgba(0,0,0,0.10), 0 8px 8px rgba(0,0,0,0.10);
+	}
+	.card-2dis label{
+	  font-size: 9pt;
+  	  vertical-align: middle;
+	}
+	.card-2dis i{
+	  float: right;
+	  margin-right: 8px;
+	  color: #0A81AB;
+	  font-size: 9pt;
+	}
+</style>
+<script type="text/javascript">
+	function batal(id){
+		document.getElementById('rep').style.display = '';
+		// document.getElementById('head').style.display = '';
+
+		document.getElementById('lrthid').value = '';
+        document.getElementById('nama_header').value = '';
+        document.getElementById('lrtid').value = '';
+        document.getElementById('nama_laporan').value = '';
+        document.getElementById('keterangan').value = '';
+        document.getElementById('url').value = '';
+        document.getElementById("is_aktif").checked = false;
+	}
+
+	function edit_laporan_header(id,edit){
+		document.body.scrollTop = 0;
+		document.documentElement.scrollTop = 0;
+        document.getElementById('head').style.boxShadow = '0 1px 3px rgba(0,0,0,0.12), 0 1px 2px rgba(0,0,0,0.24)';
+		$.ajax({
+            type: "POST",
+            url: "?mod=masterdata_ruprak_nh&cmd=edit_data_laporan&header=t&{MYSID}",
+            data: { id: id,edit : edit },
+            dataType: "json",
+            success: function(data) {
+            	if (data.delete == 't') {
+            		alert('Status Data Behasil Dirubah!');
+            		window.location.replace('?mod=masterdata_ruprak&cmd=list_report&');
+            	}
+            	document.getElementById('head').style.display = '';
+            	document.getElementById('rep').style.display = 'none';
+            	document.getElementById('lrthid').value = data.lrthid;
+            	document.getElementById('nama_header').value = data.nama;
+            	if (data.is_aktif == 't') {
+            		document.getElementById("is_aktif").checked = true;
+            	}else{
+            		document.getElementById("is_aktif").checked = false;
+            	}
+            },
+             async:false
+        });
+	}
+
+	function edit_laporan(id,edit){
+		document.body.scrollTop = 0;
+		document.documentElement.scrollTop = 0;
+		document.getElementById('rep').style.boxShadow = '0 1px 3px rgba(0,0,0,0.12), 0 1px 2px rgba(0,0,0,0.24)';
+		$.ajax({
+            type: "POST",
+            url: "?mod=masterdata_ruprak_nh&cmd=edit_data_laporan&{MYSID}",
+            data: { id: id,edit : edit },
+            dataType: "json",
+            success: function(data) {
+            	if (data.delete == 't') {
+            		alert('Status Data Behasil Dirubah!');
+            		window.location.replace('?mod=masterdata_ruprak&cmd=list_report&');
+            	}
+            	// document.getElementById('head').style.display="none";
+            	document.getElementById('rep').style.display="";
+            	document.getElementById('lrtid').value = data.lrtid;
+            	document.getElementById('nama_laporan').value = data.nama;
+            	document.getElementById('keterangan').value = data.keterangan;
+            	document.getElementById('url').value = data.url;
+            	document.getElementById('kelompok').value = data.kelompok;
+            	document.getElementById('status').value = data.status;
+            	
+            },
+             async:false
+        });
+	}
+
+	function detail(id){
+		var divsToHide = document.getElementsByClassName("kelompok"+id); //divsToHide is an array
+	    for(var i = 0; i < divsToHide.length; i++){
+	    	if (divsToHide[i].style.display == '') {
+	    		divsToHide[i].style.display = "none";
+	    		document.getElementById('plus'+id).style.display = '';
+	    		document.getElementById('minus'+id).style.display = 'none';
+	    	}else{
+	    		divsToHide[i].style.display = '';
+	    		document.getElementById('plus'+id).style.display = 'none';
+	    		document.getElementById('minus'+id).style.display = '';
+	    	}
+	    }
+	}
+	$(document).ready(function(){
+	    $("#legend-toggle").click(function(){
+	        $("#legend").slideToggle();
+	    });  
+	});
+</script>
+<style>
+.btnx {
+  background-color: #d54848;
+  border: none;
+  color: white;
+  padding: 8px 8px;
+  font-size: 11px;
+  font-weight: bold;
+  cursor: pointer;
+  margin-right: 10px;
+  float: right;
+  margin-right: -10px;
+  margin-top: -6px;
+  border-top-left-radius: 10px;
+  border-bottom-left-radius: 10px;
+}
+
+/* Darker background on mouse-over */
+.btnx:hover {
+  background-color: #8e3535;
+  color: white;
+}
+</style>
+<div id="legend">
+    <div class="legend-container">
+        <table style="background: #C9E4C5;" width="100%" class="typ2 sml">
+        	<tbody>
+        		<tr>
+        			<td width="20%"><i class="fa fa-minus"></i> <label>: Hide List</label></td>
+        			<td width="20%"><i class="fa fa-plus"></i> <label>: Show List</label></td>
+        			<td width="20%"><i class="fa fa-edit"></i> <label>: Edit Data</label></td>
+        			<td width="20%"><i class="fa fa-check"></i> <label>: Show Laporan Pada Modul Laporan</label></td>
+        			<td width="20%"><i class="fas fa-times"></i> <label>: Hide Laporan Pada Modul Laporan</label></td>
+        		</tr>
+        	</tbody>
+        </table>
+    </div>
+</div>
+<div class="general-container">
+	<form class="forms">
+		<header>
+			List Arsip Laporan
+			<a class="btnx" id="legend-toggle"><i class="fas fa-info-circle"></i> Keterangan Icon</a>
+			<!-- <div class="search-toggle"> -->
+                <!-- <i class="fa fa-info-circle" id="legend-toggle" style="color: #3276B1;"></i> -->
+                <!-- <img src="img/info-symbol.png" id="legend-toggle"> -->
+            <!-- </div> -->
+		</header>
+		<div class="grid-containerx">
+			<div class="card">
+				<!-- BEGIN DYNAMIC BLOCK: row -->
+				{card1}
+				{card2}
+				<!-- END DYNAMIC BLOCK: row -->
+			</div>
+			<div class="card">
+				<div id="head" style="display: none;">
+					<form name="frm_head" id="frm_head" method="GET" action="" class="forms">
+						<input type="hidden" name="mod" value="masterdata_ruprak_nh">
+						<input type="hidden" name="cmd" value="act_edit_laporan">
+						<input type="hidden" name="header" value="t">
+						<header>Form Data Header Laporan</header>
+						<div class="padding-10 form-bg">
+							<fieldset>
+								<div>
+									<label>ID Header</label>
+									<input type="text" name="lrthid" id="lrthid" value="{lrthid}" placeholder="Kosongkan kolom ini bila pengisian data baru">
+								</div>
+							</fieldset>
+							<fieldset>
+								<div>
+									<label>Nama Header</label>
+									<input type="text" name="nama" id="nama_header" value="{nama}">
+								</div>
+							</fieldset>
+							<fieldset>
+								<div>
+									<label>Is Aktif ?</label>
+									<input type="checkbox" name="is_aktif" id="is_aktif" value="t" {is_aktif}> <font color="red" style="font-family: arial; font-size: 9pt;">*Ceklis bila status header aktif</font>
+								</div>
+							</fieldset>
+						</div>
+						<footer>
+							<input type="button" name="btn_cancel" value="BATAL" onclick="batal(1);" class="btn btn-default">
+							<input type="submit" name="btn_save" value="SIMPAN" class="btn btn-primary">
+						</footer>
+					</form>
+				</div>
+				<div id="rep">
+					<form name="frm_report" id="frm_report" method="GET" action="" class="forms">
+						<input type="hidden" name="mod" value="masterdata_ruprak_nh">
+						<input type="hidden" name="cmd" value="act_edit_laporan">
+						<input type="hidden" name="header" value="">
+						<header>Form Data Laporan</header>
+						<div class="padding-10 form-bg">
+							<input type="hidden" name="lrtid" id="lrtid" value="{lrtid}">
+							<fieldset>
+								<div>
+									<label>Tab Laporan</label>
+									{cbkelompok}
+								</div>
+							</fieldset>
+							<fieldset>
+								<div>
+									<label>Nama Laporan</label>
+									<input type="text" name="nama" id="nama_laporan" value="{nama}">
+								</div>
+							</fieldset>
+							<fieldset>
+								<div>
+									<label>Deskripsi Laporan</label>
+									<textarea name="keterangan" id="keterangan">{keterangan}</textarea>
+								</div>
+							</fieldset>
+							<fieldset>
+								<div>
+									<label>Url</label>
+									<input type="text" name="url" id="url" value="{url}" placeholder="Contoh : ?mod=report_per_day&cmd=rekap_tindakan_pasien&jenis=f">
+								</div>
+							</fieldset>
+							<fieldset>
+								<div>
+									<label>Status Laporan</label>
+									{cbstatus}
+								</div>
+							</fieldset>
+						</div>
+						<footer>
+							<input type="button" name="btn_cancel" value="BATAL" onclick="batal(2);" class="btn btn-default">
+							<input type="submit" name="btn_save" value="SIMPAN" class="btn btn-primary">
+						</footer>
+					</form>
+				</div>
+			</div>
+		</div>
+	</form>
+</div>

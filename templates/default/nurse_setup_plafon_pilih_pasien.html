@@ -1,0 +1,46 @@
+<!-- B: nurse_setup_plafon_pilih_pasien.html -->
+<div class="general-container">
+
+     <form class="forms" action="?mod=nurse_pop&cmd=pilih_pasien&{SID}" method="post">
+          <header>{TITLE}</header>
+          <div class="padding-10 form-bg">
+               <fieldset class="hlf">
+                    <div>
+                         <label>RM</label>
+                         <input name="carirm" id="carirm" type="text" value="{VCARIRM}" />
+                    </div>
+               </fieldset>
+               <fieldset class="hlf">
+                    <div>
+                         <label>Nama Pasien</label>
+                         <input name="carinama" id="carinama" type="text" value="{VCARINAMA}"/>
+                    </div>
+               </fieldset>
+          </div>
+          <footer>
+               <input class="btn btn-default" type="button" name="bt_cancel" value="Tutup" onclick="window.close();" />
+               <input class="btn btn-primary" type="submit" name="bt_simpan" value="Cari" />
+          </footer>
+     </form> 
+
+  <table width="100%" class="typ1 strp">
+     <thead>
+    <tr>
+      <th>RM</th>
+      <th>Nama Pasien</th>
+      <th width="10"></th>
+    </tr>
+    </thead>
+    <tbody>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr>
+      <td align="center">{VRM}</td>
+      <td>{VNAMAPASIEN}</td>
+      <td><input class="btn btn-small btn-default" type="button" name="btnpilih" value="Pilih" onclick="window.opener.document.getElementById('rm').value='{VPID}'; window.opener.document.getElementById('disprm').value='{VRM}'; window.opener.document.getElementById('dispnama').value='{VNAMAPASIEN}'; window.close();" /></td>
+    </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  </tbody>
+  </table>
+
+</div>
+<!-- E: nurse_setup_plafon_pilih_pasien.html -->

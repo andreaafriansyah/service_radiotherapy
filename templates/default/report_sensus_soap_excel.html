@@ -1,0 +1,43 @@
+<!-- start report_sensus_soap_excel-->
+<table width="100%"  align="center"  >
+    <tr> 
+      <td width="65%" align="center">{RS NAME}<br />
+        {RS ADDRESS}, {RS CITY}<br />
+        {RS PHONE}<br />
+        <br />
+        SENSUS SOAP  REPORT </td>
+    </tr>
+</table>
+<br>
+<table width="100%"  align="center"   >
+ <tr>
+    <td width="5%" align="center" >NO</td>
+    <td width="6%" align="center" >DOCTOR</td>
+    <td width="10%" align="center" >INPATIENT DAY</td>
+    <td width="10%" align="center" >INPUT SOAP</td>
+	<td width="10%" align="center" >INPUT SOAP BY OTHER</td>
+    <td width="10%" align="center" >EMPTY SOAP</td>
+	
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+    <td align="center">{NO}</td>
+    <td align="left">{DOCTOR}</td>
+    <td>{VTOTALPAS}</td>
+    <td align="center">{VSOAPSENDIRI}</td>
+	<td align="center">{VSOAPLAIN}</td>
+    <td>{VSOAPBILL}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  <tr >
+    <td colspan="2" align="right"  >{Jumlah} : </td>
+    <td > <div align="center">{VTOT} </div></td>
+    <td ><div align="center">{VISIS}</div></td>
+    <td ><div align="center">{VISIO}</div></td>
+     <td ><div align="center">{VKOS}</div></td>
+  </tr>
+</table>
+<br><br>
+<input type="button" value = "{Tutup}" onClick="JavaScript:window.close();"  >
+&nbsp;{SAVE_TO_EXCEL}
+<!-- end report_sensus_soap_excel -->

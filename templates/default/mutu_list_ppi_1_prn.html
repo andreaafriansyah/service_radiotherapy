@@ -1,0 +1,75 @@
+<!-- START: mutu_list_ppi_1_prn.html -->
+
+<style type="text/css">
+	table tr th { vertical-align: middle; }
+	h2 span { text-transform: uppercase; font-weight: bold; }	
+</style>
+
+<!-- BEGIN DYNAMIC BLOCK: XLSHIDE -->
+<div id="functions">
+    <ul>
+        <li><a href="#" onClick="window.print();">Print</a></li>
+        <li><a href="#" onClick="window.close();">Close</a></li>
+    </ul>
+</div>
+<!-- END DYNAMIC BLOCK: XLSHIDE -->
+
+<div id="previews">
+    <div id="lhd">
+        <div class="lgo" style="margin-bottom: 40px;"><img src="{RSLOGO}" style="width: 110px; height: 110px;"></div>
+        <div class="ttl" style="margin-left: 40px;">
+            <span class="nme">{RSNAME}</span>
+            <span>{RSADDR}</span>
+            <span>Phone : {RSPHONE}, Fax : {RSFAX}</span>
+            <span>{RSCITY} - {RSPROV}</span>
+        </div>
+    </div>
+
+    <h2 class="bdr">
+        {TITLE}
+        <span>{PERIODE} : {VBLN} {VTHN}</span>
+		<span>{ROOM} : {VROOM}</span>
+    </h2>
+
+    <table width="100%" class="bdr1 pad">
+		<thead>
+			<tr>
+				<th rowspan="2" width="5%">No</th>
+				<th rowspan="2" width="5%">{RM}</th>
+				<th rowspan="2" width="10%">{NAMA}</th>
+				<th rowspan="2" width="10%">{ADDR}</th>
+				<th rowspan="2" width="10%">{ROOM}</th>
+				<th rowspan="2" width="10%">{DOC}</th>
+				<th rowspan="2" width="5%">{TGL_OP}</th>
+				<th colspan="4">{TGL}</th>
+				<th rowspan="2" width="10%">{JEN_OP}</th>
+			</tr>
+			<tr>
+				<th width="5%">{KON1}</th>
+				<th width="5%">{KON2}</th>
+				<th width="5%">{KON3}</th>
+				<th width="5%">{KON4}</th>
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr>
+				<td align="center">{VNO}</td>
+				<td align="center">{VRM}</td>
+				<td>{VNAMA}</td>
+				<td>{VADDR}</td>
+				<td align="center">{VROOM}</td>
+				<td>{VDOC}</td>
+				<td align="center">{VTGL_OP}</td>
+				<td align="center">{VKON1}</td>
+				<td align="center">{VKON2}</td>
+				<td align="center">{VKON3}</td>
+				<td align="center">{VKON4}</td>
+				<td>{VJEN_OP}</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+	</table>
+</div>
+
+<!-- END: mutu_list_ppi_1_prn.html -->

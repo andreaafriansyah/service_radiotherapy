@@ -1,0 +1,104 @@
+<!-- START: template_soap_list.html -->
+<div class="general-container">
+	<form name="frm" id="frm" method="POST" action="?mod={vmoda}&from={from}&{SID}" class="forms">
+        <header>
+            <div class="search-toggle"></div>
+
+            {Template Soap}
+        </header>
+
+        <div class="form-bg padding-10">
+            <fieldset class="hlf">
+                <div>
+                    <label>{Header}</label>
+                    <input type="text" name="judul" id="judul" value="{VJUDUL}" />
+                </div>
+            </fieldset>
+
+            <fieldset class="hlf">
+                <div>
+                    <label>{Deskripsi}</label>
+                    <input type="text" name="deskripsi" id="deskripsi" value="{VDESKRIPSI}" />
+                </div>
+            </fieldset>
+        </div>
+
+        <footer>
+            <input class="btn btn-primary" type="submit" name="Submit" id="Submit" value="{Cari}" />
+            <input class="btn btn-default" type="button" name="addnew" value="{Tambah}" onclick="window.location.replace('?mod={vmoda}&cmd=template_soap_add&{SID}');" />
+        </footer>
+    </form>
+
+    <table width="100%" class="typ1 strp">
+        <thead>
+            <tr align="center">
+                <th width="10%">{Header}</th>
+                <th width="40%">{Template}</th>
+                <th width="15%">{Deskripsi}</th>
+                <th width="15%">{Fungsi}</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr>
+                <td height="23">{VTITLE}</td>
+                <td>
+                    <!--table width="100%">
+                        <tbody>
+                            <tr>
+                                <td width="1%">S</td>
+                                <td>{vs}</td>
+                            </tr>
+                            <tr>
+                                <td>O</td>
+                                <td>{vo}</td>
+                            </tr>
+                            <tr>
+                                <td>A</td>
+                                <td>{va}</td>
+                            </tr>
+                            <tr>
+                                <td>P</td>
+                                <td>{vp}</td>
+                            </tr>
+                        </tbody>
+                    </table-->
+                    <div><b>Subjective</b></div>
+                    <div><i>{{Keluhan Utama}} :</i> {v_cchpi}</div>
+                    <div><i>{{Riwayat Penyakit Dahulu}} :</i> {v_pmh}</div>
+                    <div><i>{{Riwayat Operasi Sebelumnnya}} :</i> {v_psh}</div>
+                    <div><i>{{Lainnya}} :</i> {v_sub_other}</div>
+                    <br>
+                    <div><b>Objective</b></div>
+                    <div><i>{{Keadaan Umum}} :</i> {v_pexam}</div>
+                    <div><i>{{Kesadaran}} :</i> {v_sexam}</div>
+                    <div><i>{{Status Generalis}} :</i> {v_obser}</div>
+                    <div><i>{{Status Lokalis}} :</i> {v_obj_other}</div>
+                    <div><i>{{Lainnya}} :</i> {v_o_lainnya}</div>
+                    <br>
+                    <div><b>Assesment</b></div>
+                    <div><i>{{Diagnosis Freetext}} :</i> {v_diagnosis_freetext}</div>
+                    <div><i>{{Diagnosis Banding}} :</i> {v_ass_other}</div>
+                    <div><i>{{Lainnya}} :</i> {v_a_lainnya}</div>
+                    <br>
+                    <div><b>Planning</b></div>
+                    <div><i>{{Rencana Terapi}} :</i> {v_advice}</div>
+                    <div><i>{{Lainnya}} :</i> {v_pla_other}</div>
+                </td>
+                <td>{VDESC}</td>
+                <td align="center">
+                    <input type="hidden" name="pilihan{FSOBID}" id="pilihan{FSOBID}" value="{VISI_PILIH}" />
+                    <input class="btn btn-default" type="button" name="Button" value="{Ubah}" onclick="window.location.replace('?mod=doctor_soap_template&cmd=template_soap_add&id={FSOBID}&{SID}');" />
+                    <input class="btn btn-default" type="button" name="Button2" value="{Hapus}" onclick="if(window.confirm('{Hapus Template} ?')){window.location.replace('?mod=doctor_soap_template&cmd=template_hapus&fsobid={FSOBID}&{SID}');}else{return false;}" />
+                </td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+        <tfoot>
+            <tr>
+                <td colspan="4" class="paging">{PREVNEXT}</td>
+            </tr>
+        </tfoot>
+    </table>
+</div>
+<!-- END: template_soap_list.html -->

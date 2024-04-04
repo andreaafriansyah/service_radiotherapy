@@ -1,0 +1,197 @@
+<!--Start ranap_resiko_jatuh.html-->
+<script type="text/javascript">
+    $(document).ready(function(){
+        loadScore();
+        var mode = '{VMODE}';
+        if (mode == 'tampil') {
+            $(":input").each(function(){
+                var alt = $(this);
+                if(alt.attr("type")!= "button")
+                    alt.attr("disabled","true");
+            }); 
+        }
+        //menampilkan checkbox
+        var str = '{CHKTINDAKAN}';
+        var temp = new Array();
+        temp = str.split(",");
+        for (i=0; i!=temp.length;i++) {
+            var checkbox = $("input[type='checkbox'][value='"+temp[i]+"']");
+            checkbox.attr("checked","checked");
+        }
+    });
+    function loadScore(){
+    var total = 0;
+    for (var i = 1; i <= 6; i++) {
+
+        $(".score"+i).val($("#rj"+i).val());
+        total += parseInt($("#rj"+i).val());
+    };
+    $(".score_total").val(total);
+    }
+    function tampilScore(no){
+        $(".score"+no).val($("#rj"+no).val());
+        loadScore();
+    }
+    function open_edit()
+    {
+        var edit = $('#edit_form').val();
+        if(edit == 1)
+        {
+            $(":input").each(function(){
+                var alt = $(this);
+                if(alt.attr("type")!= "button")
+                    alt.attr("disabled","true");
+            }); 
+        }
+        else
+        {
+            $(":input").each(function(){
+                var alt = $(this);
+                if(alt.attr("type")!= "button")
+                    alt.removeAttr("disabled");
+            });
+        }
+    }
+</script>
+<div class="subwrap">
+    <h1>Pengkajian Lanjutan Resiko Jatuh</h1>
+    <div class="listing">
+        <table width="100%" id="tableVisit">
+            <thead>
+                <tr>
+                    <td colspan="2" class="group tits">History Pengkajian Lanjutan Resiko Jatuh</td>
+                </tr>
+                <tr>
+                    <th width="10%">Tanggal</th>
+                    <!-- <th width="35%">Dokter</th> -->
+                    <th width="35%">Input By</th>
+                    <!-- <th width="10%">Tanggal Input</th> -->
+                </tr>
+            </thead>
+            <tbody>
+                  <!-- BEGIN DYNAMIC BLOCK: row_his -->
+                  <tr> 
+                    <td align="center"><a href="?mod=ranap_resiko_jatuh&crjid={VCRJID}&pid={VPID}&mode=tampil&regpid={VREGPID}">{DATE} {TIME}</a></td>
+                    <!-- <td>{VDOKTER}</td> -->
+                    <td align="center">{VUSER}</td>
+                    <!-- <td align="center">{VTANGGAL_INPUT}</td> -->
+                  </tr>
+                  <!-- END DYNAMIC BLOCK: row_his -->
+            </tbody>
+        </table>
+    </div>
+    <form name="frm" method="post" action="?mod=ranap_pengkajian&cmd=act_resiko_jatuh&pid={VPID}&regpid={VREGPID}">
+    <input type="hidden" id="edit_form" name="edit_form" value="0"/>
+    <table width="100%">
+        <tr>
+            <td colspan="4" class="group tits">Pengkajian Resiko Jatuh <input type="button" value="Kaji Ulang" id="edit" style="float:right;" onclick="open_edit(); if(document.frm.edit_form.value==1) { document.frm.edit_form.value=0; $(this).val('Kaji Ulang'); } else { document.frm.edit_form.value=1; $(this).val('Batal Kaji Ulang'); }"></td>
+        </tr>
+        <tr>
+            <td style="padding: 2px;">   
+                <table width="100%" id="tbl_resiko">
+                    <tr>
+                        <td colspan="4" style="padding: 0;">
+
+                            <table width="100%" style="border: 2px solid #99BBE8;">
+                                <thead>
+                                    <tr>
+                                        <th width="50%">Parameter</th>
+                                        <th>Status / Keadaan</th>
+                                        <th width="10%">Skor</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td class="label">Riwayat Jatuh (Baru-baru ini atau dalam 3 bulan terakhir)</td>
+                                        <td>
+                                            <select name="riwayat_jatuh" id="rj1" style="width: 100%;" onchange="tampilScore(1)">
+                                                <option value="0">Tidak Pernah</option>
+                                                <option value="25" {CHKRJ}>Pernah</option>
+                                            </select>
+                                        </td>
+                                        <td align="center"><input style="width:30px;" readonly type="text" name="score1" class="score1"></td>
+                                    </tr>
+                                    <tr>
+                                        <td class="label">Penyakit penyerta (Diagnosis Sekunder)</td>
+                                        <td>
+                                            <select name="penyakit_penyerta" id="rj2" style="width: 100%;" onchange="tampilScore(2)">
+                                                <option value="0">Tidak Ada</option>
+                                                <option value="15" {CHKPENYAKITPENYERTA}>Ada</option>
+                                            </select>
+                                        </td>
+                                        <td align="center"><input style="width:30px;" readonly type="text" name="score2" class="score2"></td>
+                                    </tr>
+                                    <tr>
+                                        <td class="label">Alat Bantu</td>
+                                        <td>
+                                            <select name="alat_bantu_rj" id="rj3" style="width: 100%;" onchange="tampilScore(3)">
+                                                <option value="0">Tidak dapat jalan, kursi roda</option>
+                                                <option value="10" {CHKALATBANTURJ1}>Tongkat penyangga (Crutch), Walker</option>
+                                                <option value="30" {CHKALATBANTURJ2}>Kursi</option>
+                                            </select>
+                                        </td>
+                                        <td align="center"><input style="width:30px;" readonly type="text" name="score3" class="score3"></td>
+                                    </tr>
+                                    <tr>
+                                        <td class="label">Pemakaian Infus Intravena / Heparin</td>
+                                        <td>
+                                            <select name="pemakaian_infus" id="rj4" style="width: 100%;" onchange="tampilScore(4)">
+                                                <option value="0">Tidak</option>
+                                                <option value="20" {CHKPEMAKAIANINFUS}>Ya</option>
+                                            </select>
+                                        </td>
+                                        <td align="center"><input style="width:30px;" readonly type="text" name="score4" class="score4"></td>
+                                    </tr>
+                                    <tr>
+                                        <td class="label">Cara Berjalan</td>
+                                        <td>
+                                            <select name="cara_berjalan" id="rj5" style="width: 100%;" onchange="tampilScore(5)">
+                                                <option value="0">Normal, tidak dapat berjalan</option>
+                                                <option value="10" {CHKCARABERJALAN1}>Lemah</option>
+                                                <option value="20" {CHKCARABERJALAN2}>Terganggu</option>
+                                            </select>
+                                        </td>
+                                        <td align="center"><input style="width:30px;" readonly type="text" name="score5" class="score5"></td>
+                                    </tr>
+                                    <tr>
+                                        <td class="label">Status Mental Terganggu</td>
+                                        <td>
+                                            <select name="status_mental" id="rj6" style="width: 100%;" onchange="tampilScore(6)">
+                                                <option value="0">Menyadari kelemahannya</option>
+                                                <option value="15" {CHKSTATUSMENTALRJ}>Tidak menyadari</option>
+                                            </select>
+                                        </td>
+                                        <td align="center"><input style="width:30px;" readonly type="text" name="score6" class="score6"></td>
+                                    </tr>
+                                    <tr style="border-top: 2px solid #99BBE8;">
+                                        <td colspan="2" class="label"><strong>TOTAL SCORE</strong></td>
+                                        <td align="center" class="label"><input type="text" style="width:30px;" readonly name="score_total" class="score_total" ></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </td>
+                    </tr>
+                </table>
+            </td>
+            <td style="padding: 2px;">
+                <table width="100%" style="border: 2px solid #99BBE8;">
+                    <tr>
+                        <!-- <th width="10%">No</th> -->
+                        <th width="90%">{Tindakan}</th>
+                        <th>Check</th>
+                    </tr>
+                    <!-- BEGIN DYNAMIC BLOCK: row -->
+                    <tr>
+                        <!-- <td class="label">{VNO}</td> -->
+                        <td class="label">{VTINDAKAN}</td>
+                        <td align="center">{VCHECK}<td>
+                    </tr>
+                    <!-- END DYNAMIC BLOCK: row -->
+                </table>
+            </td>
+        </tr>
+    </table>
+    <input type="submit" value="Simpan">
+    </form>
+</div>
+<!--End ranap_resiko_jatuh.html

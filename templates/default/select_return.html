@@ -1,0 +1,40 @@
+<!-- start select_resep -->
+<script language="javascript1.2">
+
+function input_kode(kode)
+{
+  window.close();
+}
+</script>
+<center>Select Item</center>
+<br>
+{PREVNEXT}
+<br>
+<div class="listing">
+<table width="100%"  >
+  <thead align="center"> 
+      <th width="10%">{Kode_Item}</th>
+        <th width="24%">{Nama_Item}</th>
+        <th width="7%">{Jumlah}</th>
+        <th width="8%">{Satuan}</th>
+        <th width="18%">Exp Date</th>
+        <th width="27%">Supplier</th>
+    <th width="6%">&nbsp;</th>
+  </thead>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr align="center"> 
+    <td align="left">{VKODE}</td>
+    <td align="left">{VITEM}</td>
+    <td align="center">{JML}</td>
+    <td align="center">{VSAT}</td>
+    <td align="center">{EX_DATE}</td>
+    <td align="center">{SUP}</td>
+    <td align="center"><input name="button" type="button"  onClick="window.opener.list_cbsatuan({VKODES});input_kode();" value="Select"></td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+</table>
+</div>
+<br>
+{PREVNEXT}<BR><BR><CENTER><input type="button" value=" {Tutup} "  onClick="window.close();">
+</CENTER>
+<!-- end select_resep -->

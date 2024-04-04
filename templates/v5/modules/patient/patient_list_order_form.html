@@ -1,0 +1,39 @@
+<div class="smart-form">
+	<header class="form-header mp3">{{List Data Order Pasien}}</header>
+	<div class="row padding-10" id="vital-signs-form">
+
+		<label class="table padding-10 col col-xs-12">
+			<table class="table table-hover" id="tbl-vital">
+				<thead>
+					<tr>
+						<th> {{Nama}} </th>
+						<th> {{Fungsi}}</th>
+					</tr>
+				</thead>
+				<tbody>
+					<!-- BEGIN DYNAMIC BLOCK: row_order -->
+					{VSUB}
+					<tr>
+						<td>{VNAMA}</td>
+						<td><button class="btn btn-primary padding-5" id="SelectData" onclick="select_data('{VNAMA}','{VIS_UTAMA}','{VIDX}','{VID}', '{VID_ORDER}')"> {{Pilih}} </button></td>
+					</tr>
+					<!-- END DYNAMIC BLOCK: row_order -->
+				</tbody>
+			</table>
+		</label>
+		<footer>
+		<button class="btn btn-default font-xs" id="cancelTtv"> {{Tutup}} </button>
+	</footer>
+	</div>
+</div>
+
+<script type="text/javascript">
+$(document).off('click', '#cancelTtv').on('click', '#cancelTtv', function () {
+		 closeModal();
+	});
+
+function select_data(nama,is_utama,idx,id, id_order)
+{
+	SetOrder(nama,is_utama,idx,id, id_order);	
+}
+</script>

@@ -1,0 +1,57 @@
+<!-- start xls_pembedahan_seram-->
+<h1>RL. 3.6 KEGIATAN PEMBEDAHAN</h1>
+
+<div class="listing">
+<table width="100%" id="table_title" border="1">
+<thead>
+    <tr align="center">
+	  <th>Kode Propinsi</th>
+	  <th>Kab/Kota</th>
+	  <th>Kode RS</th>
+	  <th>Nama RS</th>
+	  <th>Tahun</th>
+      <th width="26" class="label">NO</th>
+      <th colspan="2"class="label">SPESIALISASI</th>
+      <th width="64" class="label">TOTAL</th>
+      <th width="64" class="label">KHUSUS</th>
+      <th width="64" class="label">BESAR</th>
+      <th width="64" class="label">SEDANG</th>
+      <th width="64" class="label">KECIL</th>
+    </tr>
+    <tr align="center">
+	  <th>1</th>
+      <th>2</th>
+      <th>3</th>
+      <th>4</th>
+      <th>5</th>
+      <th width="26">6</th>
+      <th colspan="2">7</th>
+      <th width="64">8</th>
+      <th width="64">9</th>
+      <th width="64">10</th>
+      <th width="64">11</th>
+      <th width="64">12</th>
+    </tr>
+</thead>
+<tbody>
+ <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr>
+	    <td>{VKODE_PROP}</td>
+      	<td>{VCITY}</td>
+      	<td align="center">{VKODE_RS2}</td>
+      	<td>{VNAMA_RS}</td>
+		<td>{VTAHUN}</td>      	
+      	<td align="center" class="label">{VNO}</td
+		><td colspan="2">{VJENISOPERASI}</td>
+		<td align="right">{VTOTALJENISOPERASI}</td>
+		<td align="right">{VJENISOPERASIKHUSUS}</td>
+		<td align="right">{VJENISOPERASIBESAR}</td>
+		<td align="right">{VJENISOPERASISEDANG}</td>
+		<td align="right">{VJENISOPERASIKECIL}</td>
+    </tr>
+<!-- END DYNAMIC BLOCK: row -->
+</tbody>
+  </table>
+</div>
+
+<!-- end xls_pembedahan_seram -->

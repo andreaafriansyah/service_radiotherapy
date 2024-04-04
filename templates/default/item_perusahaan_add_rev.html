@@ -1,0 +1,332 @@
+<!-- start item_perusahaan_add.html -->
+<script language="javascript">
+function setTozero(nama)
+{
+	if(nama=='margin_op_persen')
+	{
+		document.getElementById('margin_op_rp').value = 0;
+	}
+	else if(nama=='margin_ip_persen')
+	{
+		document.getElementById('margin_ip_rp').value = 0;
+	}
+	else if(nama=='margin_op_rp')
+	{
+		document.getElementById('margin_op_persen').value = 0;
+	}
+	else if(nama=='margin_ip_rp')
+	{
+		document.getElementById('margin_ip_persen').value = 0;	
+	}
+}
+
+function resetIt()
+{
+	sellingop = document.frm2.sellingop;
+	sellingip = document.frm2.sellingip;
+	marginop = document.frm2.marginop;
+	marginip = document.frm2.marginip;
+	marginoprp = document.frm2.marginoprp;
+	marginiprp = document.frm2.marginiprp;
+
+	i = 1;
+	if(!document.frm2.c.length || document.frm2.c.length == 1)
+	{
+		if(document.frm2.c.checked == true)
+		{			
+			sellingop[0].value =  document.frm2.hsellingop1.value;
+			sellingip[0].value =  document.frm2.hsellingip1.value;
+			// Reset
+			marginop[0].value = 0;
+			marginip[0].value = 0;						
+			marginoprp[0].value = 0;
+			marginiprp[0].value = 0;
+		}
+	}	else {
+		for (var loop = 0; loop<document.frm2.c.length; loop++)
+		{			
+			if(document.frm2.c[loop].checked == true)
+			{
+				sellingop[loop].value =  eval("document.frm2.hsellingop" + i + ".value");
+				sellingip[loop].value =  eval("document.frm2.hsellingip" + i + ".value");
+				// Reset
+				marginop[loop].value = 0;
+				marginip[loop].value = 0;						
+				marginoprp[loop].value = 0;
+				marginiprp[loop].value = 0;
+			}
+			++i;
+		}
+	}
+}
+
+function set__(id)
+{
+	var hasil = 0;
+	kode_brg = document.frm2.c;	
+	nama_brg = document.frm2.nama_brg;
+	kode_satuan = document.frm2.kode_satuan;
+	sellingop = document.frm2.sellingop;
+	sellingip = document.frm2.sellingip;
+	marginop = document.frm2.marginop;
+	marginip = document.frm2.marginip;
+	marginoprp = document.frm2.marginoprp;
+	marginiprp = document.frm2.marginiprp;
+	r_kosong = document.frm2.r_kosong.value;
+	hargadsr = document.frm2.harga_dasar;
+	
+	if(document.getElementById('c')===undefined || document.getElementById('c')===null)
+	{
+		alert('{pilih_barang}');
+	}
+	else
+	{		
+		if(!document.frm2.c.length || document.frm2.c.length == 1)
+		{
+			if(document.frm2.c.checked == true)
+			{			
+					if(document.getElementById('margin_op_persen').value!="")
+					{
+						//$ppn = (($ppn/100) * $tot);
+						// OP <<
+						op = parseFloat(hargadsr[0].value);
+						mop = parseFloat(document.getElementById('margin_op_persen').value);
+						hasil = (((mop/100)*op)+op);			
+						sellingop[0].value = hasil;
+						marginop[0].value = document.getElementById('margin_op_persen').value;
+						// >>
+					}
+					
+					if(document.getElementById('margin_ip_persen').value!="")
+					{
+						// IP <<
+						ip = parseFloat(hargadsr[0].value);
+						mip = parseFloat(document.getElementById('margin_ip_persen').value);
+						hasil2 = (((mip/100)*ip)+ip);			
+						sellingip[0].value = hasil2;
+						marginip[0].value = document.getElementById('margin_ip_persen').value;						
+						// >>
+					}
+					
+					if(document.getElementById('margin_op_rp').value!="" && document.getElementById('margin_op_rp').value!="0")
+					{
+						// OP <<
+						op = parseFloat(hargadsr[0].value);
+						mop = parseFloat(document.getElementById('margin_op_rp').value);
+						hasil = (((mop/100)*op)+op);			
+						sellingop[0].value = hasil;
+						marginoprp[0].value = document.getElementById('margin_op_rp').value;						
+						// >>
+					}
+						
+					if(document.getElementById('margin_ip_rp').value!="" && document.getElementById('margin_ip_rp').value!="0")
+					{
+						// IP <<
+						ip = parseFloat(hargadsr[0].value);
+						mip = parseFloat(document.getElementById('margin_ip_rp').value);
+						hasil2 = (((mip/100)*ip)+ip);			
+						sellingip[0].value = hasil2;
+						marginiprp[0].value = document.getElementById('margin_ip_rp').value;												
+						// >>
+					}
+			 }
+		}	else {
+			for (var loop = 0 ; loop<document.frm2.c.length; loop++)
+			{							
+				if(document.frm2.c[loop].checked == true)
+				{			
+					if(document.getElementById('margin_op_persen').value!="")
+					{
+						//$ppn = (($ppn/100) * $tot);
+						// OP <<
+						op = parseFloat(hargadsr[loop].value);
+						mop = parseFloat(document.getElementById('margin_op_persen').value);
+						hasil = (((mop/100)*op)+op);			
+						sellingop[loop].value = hasil;
+						marginop[loop].value = document.getElementById('margin_op_persen').value;
+						// >>
+					}
+					
+					if(document.getElementById('margin_ip_persen').value!="")
+					{
+						// IP <<
+						ip = parseFloat(hargadsr[loop].value);
+						mip = parseFloat(document.getElementById('margin_ip_persen').value);
+						hasil2 = (((mip/100)*ip)+ip);			
+						sellingip[loop].value = hasil2;
+						marginip[loop].value = document.getElementById('margin_ip_persen').value;
+						// >>
+					}
+
+					if(document.getElementById('margin_op_rp').value!="" && document.getElementById('margin_op_rp').value!="0")
+					{
+						// OP <<
+						op = parseFloat(hargadsr[loop].value);
+						mop = parseFloat(document.getElementById('margin_op_rp').value);
+						hasil = (mop+op);			
+						sellingop[loop].value = hasil;
+						marginoprp[loop].value = document.getElementById('margin_op_rp').value;						
+						// >>
+					}
+					
+					if(document.getElementById('margin_ip_rp').value!="" && document.getElementById('margin_ip_rp').value!="0")
+					{
+						// IP <<
+						ip = parseFloat(hargadsr[loop].value);
+						mip = parseFloat(document.getElementById('margin_ip_rp').value);
+						hasil2 = (mip+ip);			
+						sellingip[loop].value = hasil2;
+						marginiprp[loop].value = document.getElementById('margin_ip_rp').value;
+						// >>
+					}
+				}
+			}
+		}		
+	}
+}
+
+function check_input()
+{
+	document.frm.bview.value="ok";
+	document.frm.submit();
+}
+
+function centang_sadaya( id, name )
+{
+   $("INPUT[@name=" + name + "][type='checkbox']").attr('checked', $('#' + id).is(':checked'));
+}
+
+function insert_into()
+{	
+	num = '';
+	kode_brg = document.frm2.c;	
+	nama_brg = document.frm2.nama_brg;
+	kode_satuan = document.frm2.kode_satuan;
+	sellingop = document.frm2.sellingop;
+	sellingip = document.frm2.sellingip;
+	hsellingop = document.frm2.hsellingop;
+	hsellingip = document.frm2.hsellingip;	
+	marginop = document.frm2.marginop;
+	marginip = document.frm2.marginip;
+	marginoprp = document.frm2.marginoprp;
+	marginiprp = document.frm2.marginiprp;
+	r_kosong = document.frm2.r_kosong.value;
+	
+	if(!document.frm2.c.length || document.frm2.c.length == 1)
+	{
+		if(document.frm2.c.checked == true)
+		{			
+			window.opener.insertdata(r_kosong,num,nama_brg[0].value,kode_satuan[0].value,kode_brg[0].value,sellingop[0].value,sellingip[0].value,hsellingop[0].value,hsellingip[0].value,marginop[0].value,marginip[0].value,marginoprp[0].value,marginiprp[0].value);
+		}
+	}	
+	else 
+	{
+		for (var loop = 0 ; loop<document.frm2.c.length; loop++)
+		{			
+			if(document.frm2.c[loop].checked == true)
+			{
+				//alert('test');
+				window.opener.insertdata(r_kosong,num,nama_brg[loop].value,kode_satuan[loop].value,kode_brg[loop].value,sellingop[loop].value,sellingip[loop].value,hsellingop[loop].value,hsellingip[loop].value,marginop[loop].value,marginip[loop].value,marginoprp[loop].value,marginiprp[loop].value);
+			}
+			//++num;
+		}
+	}
+}
+</script>
+<h1>{TITLE_ITEM_LIST}</h1>
+<form name="frm" method="get" id="frm" onsubmit="return check_input();">
+<input type="hidden" name="mod" id="mod" value="addnew_item_perusahaan" />
+<input type="hidden" name="fgid" id="fgid" value="{VFGID}" />
+<input type="hidden" name="hcid" id="hcid" value="{VHCID}" />
+<input type="hidden" name="bview" id="bview" value="" />
+<input type="hidden" name="hmargin_op_persen" id="hmargin_op_persen" value="" />
+<input type="hidden" name="hmargin_op_rp" id="hmargin_op_rp" value="" />
+<input type="hidden" name="hmargin_ip_persen" id="hmargin_ip_persen" value="" />
+<input type="hidden" name="hmargin_ip_rp" id="hmargin_ip_rp" value="" />
+<table width="100%">
+  <tr>
+    <td class="label">{kategori_item}</td> 
+		<td>{KATEGORI}</td>
+    <td class="label">{margin_op_persen}</td> 
+		<td><input type="text" name="margin_op_persen" id="margin_op_persen" value="0" onkeyup="setTozero('margin_op_persen');"/>&nbsp;&#37;</td>
+    <td class="label">{margin_op_rp}</td> 
+		<td><input type="text" name="margin_op_rp" id="margin_op_rp" value="0" onkeyup="setTozero('margin_op_rp');"/></td>
+	</tr>
+	<tr>
+    <td class="label">{golongan_item}</td> 
+		<td>{GOLONGAN}</td>
+    <td class="label">{margin_ip_persen}</td> 
+		<td><input type="text" name="margin_ip_persen" id="margin_ip_persen" value="0" onkeyup="setTozero('margin_ip_persen');"/>&nbsp;&#37;</td>
+    <td class="label">{margin_ip_rp}</td> 
+		<td><input type="text" name="margin_ip_rp" id="margin_ip_rp" value="0" onkeyup="setTozero('margin_ip_rp');"/></td>
+  </tr>
+	<tr>
+    <td class="label">{item_name}</td> 
+		<td><input type="text" name="nama" id="nama" value="" /></td>
+    <td>&nbsp;</td> 
+		<td colspan="3"><input type="button" name="set_persen" id="set_persen" value="{set}" onclick="return set__('persen');" />
+    &nbsp;&nbsp;<input type="button" name="resetop" id="resetop" value="{reset}" onclick="return resetIt();" /></td>
+  </tr>
+</table>
+<input type="submit" name="bsub" id="bsub" value="View" />
+</form>
+<form name="frm2" id="frm2" action="" method="post">
+<input type="hidden" name="fgid" id="fgid" value="{VFGID}" />
+<input type="hidden" name="hcid" id="hcid" value="{VHCID}" />
+<div class="listing">
+<table width="100%">
+  <thead> 
+    <tr>
+		<th><input type="checkbox" name="ch" id="ch" onclick="centang_sadaya( this.id, 'c' );" /></th>
+        <th width="110">{ITEM_NAME}</th>
+		<th>{SATUAN}</th>
+		<th>{HARGADSR}</th>						
+		<th>{SELLING_OP}</th>
+		<th>{SELLING_IP}</th>	
+		<th>{MARGIN_OP}&nbsp;%</th>
+		<th>{MARGIN_IP}&nbsp;%</th>
+		<th>{MARGIN_OP_RP}</th>
+		<th>{MARGIN_IP_RP}</th>
+        <th>{NEW_SELLING_OP}</th>
+		<th>{NEW_SELLING_IP}</th>
+	</tr>		
+  </thead>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+	{VHIDE}
+	{VHIDE1}
+  <tbody>
+  <tr> 
+    <td align="center">{CHECK}</td>
+    <td align="left">{VITEM_NAME}&nbsp;</td>
+    <td align="center">{VSATUAN}&nbsp;</td>
+    <td align="right">{VHARGADSR}&nbsp;</td>
+    <td align="right">{VSELLING_OP}&nbsp;</td>
+    <td align="right">{VSELLING_IP}&nbsp;</td>    
+	<td align="right">{VMARGIN_OP}</td>
+	<td align="right">{VMARGIN_IP}</td>
+	<td align="right">{VMARGIN_OP_RP}</td>
+	<td align="right">{VMARGIN_IP_RP}</td>	
+    <td align="right">{VNEW_SELLING_OP}&nbsp;</td>
+    <td align="right">{VNEW_SELLING_IP}&nbsp;</td>	
+  </tr>
+  </tbody>
+  <!-- END DYNAMIC BLOCK: row -->
+  <tfoot>
+    <tr><td colspan="12">&nbsp;{PREVNEXT}&nbsp;</td></tr>
+  </tfoot>
+</table>
+</div>
+<table width="100%">
+  <tr>
+    <td class="label">{jumlah_item}</td> 
+		<td><input type="text" name="jumlah" id="jumlah" value="{JML}" size="5" readonly='readonly' style="text-align:center;"/></td>
+    <td>&nbsp;</td> 
+		<td>&nbsp;</td>
+    <td>&nbsp;</td> 
+		<td>&nbsp;</td>
+    <td align="right"><input type="button" name="inser" id="inser" value="{insert_to_list}" onclick="return insert_into('c');" />&nbsp;&nbsp; 
+		<input type="button" name="close" id="close" value="{close_window}" onclick="window.close();"/></td>
+	</tr>
+</table>
+</form>
+<!-- end penjamin_list.html -->

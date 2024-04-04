@@ -1,0 +1,35 @@
+<!-- start list_barang_cssd_xls.html -->
+<div class="general-container">
+
+    <h1>{{Data Barang CSSD}}</h1>
+
+    <!-- <table width="100%" id="scrolled" class="typ1 strp"> -->
+    <table width="100%" class="typ1 strp">
+        <div class="header">Data Barang CSSD</div>
+    	<thead>
+        <tr>
+    	<th width="2%" style="text-align: center;">No</th>
+    	<th width="10%" style="text-align: center;">Kode Barang</th>
+    	<th style="text-align: center;">Nama Barang</th>
+    	<th style="text-align: center;" width="10%">Satuan</th>
+        <th style="text-align: center;" width="10%">Estimasi harga</th>
+    	<th style="text-align: center;" width="20%" align="center">{USERINPUT}</th>
+    	<th style="text-align: center;" width="20%" align="center">{USERUPDATE}</th>
+    	</tr>
+        </thead>
+    	<tbody>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <tr {VLEGEND}>
+            <td align="center">{VNO}</td>
+            <td align="center">{VKODE}</td>
+            <td>{VNAME}</td>
+            <td align="center">{VSATUAN}</td>
+            <td align="center">{VESTIMASI_HARGA}</td>
+            <td align="center">{VUSERINPUT}</td>
+            <td align="center">{VUSERUPDATE}</td>            
+        </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+    </table>
+</div>
+<!-- end list_barang_cssd_xls.html -->

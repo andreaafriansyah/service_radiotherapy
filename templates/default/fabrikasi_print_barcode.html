@@ -1,0 +1,61 @@
+<!-- START: fabrikasi_print_barcode.html -->
+
+<script type="text/javascript" src="assets/scripts/jquery-barcode.js"></script>
+<script type="text/javascript" src="assets/scripts/jsBarcode/CODE128.js"></script>
+<script type="text/javascript" src="assets/scripts/jsBarcode/JsBarcode.js"></script>
+<script type="text/javascript">
+    $(document).ready(function ()
+    {
+        $(".barc").JsBarcode("{id}",
+        {
+            width: 3,
+            quite: 10,
+            format: "CODE128",
+            displayValue: false,
+            font: "monospace",
+            textAlign: "center",
+            fontSize: 11,
+            backgroundColor: "",
+            lineColor: "#000"
+        });
+    });
+</script>
+
+<style type="text/css">
+    .barcode2 { padding: 0px; overflow: auto; }
+    .barcode2 img { width: 4.7cm; height: 1.1cm; }
+</style>
+
+<style media="print">
+    @page {
+        margin: 0;
+        padding: 0;
+    }
+    body {
+        margin-left: -.5cm !important;
+        margin-top: -1.9cm !important;
+    }
+</style>
+
+<div id="functions">
+    <ul>
+        <li><a href="#" onClick="window.print();">Print</a></li>
+        <li><a href="#" onClick="window.close();">Close</a></li>
+    </ul>
+</div>
+
+<div id="previews">
+    <div id="label-wrap" style="padding: 0 !important;">
+        <div class="patient-label" style="width: 4.7cm !important;">
+            <div class="barcode2" style="line-height: 0 !important;"><img class="barc" /></div>
+            <div class="name" style="font-size: .9em;">Exp : {exp}</div>
+        </div>
+
+        <div class="patient-label" style="width: 4.7cm !important; margin-left: 0 !important;">
+            <div class="barcode2" style="line-height: 0 !important;"><img class="barc" /></div>
+            <div class="name" style="font-size: .9em;">Exp : {exp}</div>
+        </div>
+    </div>
+</div>
+
+<!-- END: fabrikasi_print_barcode.html -->

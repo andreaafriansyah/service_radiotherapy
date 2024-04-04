@@ -1,0 +1,271 @@
+<!--START rajal_pengkajian_resepkacamata.html -->
+<script type="text/javascript">
+$.strPad = function(i,l,s) {
+  var o = i.toString();
+  if (!s) { s = '0'; }
+  while (o.length < l) {
+    o = s + o;
+  }
+  return o;
+};
+
+$(document).ready(function(){
+
+
+  //disable form resep
+    var edited = '{sudah_diedit}';
+    if (edited != '' ) {
+        $("#resep :input").each(function(){
+          var alt = $(this);
+          if(alt.attr("type")!= "button")
+            alt.attr("disabled","true");
+          if(alt.attr("type")=="button" && alt.attr("value")=="Simpan") 
+            alt.attr("disabled","true");
+        });
+        console.log('masuk');
+    }else{
+      $("#resep :input").each(function(){
+              var alt = $(this);
+              if(alt.attr("type")!= "button")
+                    alt.removeAttr("disabled");
+            });
+      $('#edit').hide();
+      console.log('masuk2');
+    }
+    //end
+
+    $('#vdoc_id').change(function(){
+      // alert($('#vdoc_id').val());
+      console.log($('#vdoc_id').val());
+      console.log($('#resep_system').val());
+      var dt = new Date();
+      var dtnow='';
+      if($('#resep_system').val()=='t'){
+         dtnow = (dt.getFullYear() % 100)+$.strPad(dt.getMonth()+1,2)+$.strPad(dt.getDate(),2);
+         vrs = $('#rows_num').val();
+      }else{
+        dtnow = '';
+        vrs ='';
+      }
+       $('#no_resep').val($.strPad($('#vdoc_id').val(), 3)+'-'+dtnow+vrs);
+
+    });
+  
+});
+<!-- // END DOCUMENT READY -->
+
+
+</script>
+<style>
+
+
+#wrapper{positon:relative;}
+#bk,#canvas_soap{position:absolute;cursor:pointer;}
+input[type=text] { text-align: center; width: 100%; }
+</style>
+
+<div class="subwrap">
+
+<h1>Resep Kacamata</h1>
+<form name="frm_soap" id="frm_soap" action="?mod=rajal_pengkajian_noheader&cmd=act_resep_kacamata&regpid={REGPID}&pid={VPID}" method="post"> 
+    <!-- <input type="button" name="Button2" value="Soap Template"  onClick="NewWindow('?mod=soap_object_select&roid=3&doc_id={DOC_ID}&{SID}','select_formula',800,400,'yes');" style="float:right;margin-bottom:5px" /> -->
+ 
+<input name="genid" type="hidden" value="{VGENID}">
+<input type="hidden" name="regpid" id="regpid"  value="{REGPID}" />
+<input type="hidden" name="pid" id="pid" value="{PID}" />
+<input name="save_soap" type="hidden" id="save_soap" value="" />
+<input type="hidden" name="icd_selected" id="icd_selected"  />
+<input type="hidden" value="{vrkid}" name="rkid">
+<input type="hidden" value="f" name="tambah">
+<input type="hidden" value="{vresep_system}" id="resep_system" name="resep_system">
+<input type="hidden" value="{vrows}" id="rows_num" name="rows_num">
+      <table width="100%">
+        <thead>
+          <tr>
+            <th width="5%">No</th>
+            <th width="15%">Tanggal</th>
+            <th width="15%">Nomor Resep</th>
+            <th width="20%">Dokter</th>
+            <th>Detail Resep</th>
+          </tr>
+        </thead>
+        <tbody>
+          <!-- BEGIN DYNAMIC BLOCK: row -->
+          <tr>
+            <td align="center" >{VNo}</td>
+            <td align="center" >{VTanggal}</td>
+            <td align="center" >{VNomor_Resep}</td>
+            <td align="center" >{VDokter}</td>
+            <td>{VDetail_Resep}</td>
+          </tr>
+          <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+      </table>
+
+			<table width="100%">
+                <tr>
+                  <td class="group tits" colspan="2">Resep Kacamata / Spectacles Prescription</td>
+                </tr>
+                <tr>
+                  <td colspan="2" style="padding: 0;">
+
+                      <table width="100%" id="resep">
+                          <tr>
+                            <td width="50%" style="padding: 0;">
+                              <table width="100%">
+                                <tr>
+                                  <td class="label" width="20%;">Resep Kacamata Untuk : </td>
+                                  <td>
+                                      <input type="radio" name="kacamata" value="1" {CHK1} required /> Singlevision 
+                                      <input type="radio" name="kacamata" value="2" {CHK2}/> Bifocal
+                                      <!-- <input type="radio" name="kacamata" value="3" {CHK3}/> Trifocus -->
+                                      <input type="radio" name="kacamata" value="4" {CHK4}/> Progressive
+                                  </td>
+                                  <td class="label" width="20%;">
+                                    Dokter  
+                                  </td>
+                                  <td>{VDOC_LIST}</td>
+                                </tr>
+                                 <tr>
+                                  <td class="label" width="20%;">Nomor Resep Kacamata : </td>
+                                  <td>
+                                     <input type="text" id="no_resep" name="no_resep" size="15" value="{vno_resep}" style="width:150px;"></input>
+                                  </td>
+                                  <td class="label" width="20%;">
+                                    &nbsp;
+                                  </td>
+                                  <td width="20%;">&nbsp;</td>
+                                </tr>
+                            </table>
+                            </td>
+                          </tr>
+                                
+                                <td width="55%" style="padding: 1px;">
+                                  <table width="100%">
+                                      <tr>
+                                        <th width="15%" class="label">&nbsp;</th>
+                                          <!-- <th width="12%" class="label" align="center">UCVA</th> -->
+                                          <th width="12%" class="label" align="center">Spheris</th>
+                                          <th width="12%" class="label" align="center">Cyl</th>
+                                          <th width="12%" class="label" align="center">Axis</th>
+                                          <!-- <th width="12%" class="label" align="center">BCVA</th> -->
+                                          <th width="12%" class="label" align="center">ADD</th>
+                                          <th width="12%" class="label" align="center">PD</th>
+                                      </tr>
+                                      <tr>
+                                          <td class="label" align="center">Mata Kanan / OD</td>
+                                          <!-- <td width="13%" align="center"> -->
+                                            <!-- <input type="text" size="5" name="od_dv_ucva" id="od_dv_ucva"  value="{vod_dv_ucva}" /> -->
+                                          <!-- </td> -->
+                                          <td width="13%" align="center" class="label">
+                                            <input type="text" size="5" name="od_dv_spher" id="od_dv_spher"  value="{vod_dv_spher}" />
+                                          </td>
+                                          <td width="12%" align="center" class="label">
+                                            <input type="text" size="5" name="od_dv_cyl" id="od_dv_cyl"  value="{vod_dv_cyl}" />
+                                          </td>
+                                          <td width="11%" align="center" class="label">
+                                            <input type="text" size="5" name="od_dv_axis" id="od_dv_axis"  value="{vod_dv_axis}" />
+                                          </td>
+                                          <!-- <td width="13%" align="center"> -->
+                                            <!-- <input type="text" size="5" name="od_dv_bcva" id="od_dv_bcva"  value="{vod_dv_bcva}" /> -->
+                                          <!-- </td> -->
+                                          <td class="label" align="center"><input type="text" size="5" name="add" id="add" value="{vadd}" /></td>
+                                          <td class="label" align="center"><input type="text" size="5" name="od_dv_pd" id="od_dv_pd" value="{vod_dv_pd}" /></td>
+                                    </tr>
+                                      <tr>
+                                          <td class="label" align="center">Mata Kiri / OS</td>
+                                          <!-- <td width="12%" align="center"> -->
+                                            <!-- <input type="text" size="5" name="os_dv_ucva" id="os_dv_ucva"  value="{vos_dv_ucva}" /> -->
+                                          <!-- </td> -->
+                                          <td width="12%" align="center" class="label">
+                                            <input type="text" size="5" name="os_dv_spher" id="os_dv_spher"  value="{vos_dv_spher}" />
+                                          </td>
+                                          <td width="12%" align="center" class="label">
+                                            <input type="text" size="5" name="os_dv_cyl" id="os_dv_cyl"  value="{vos_dv_cyl}" />
+                                          </td>
+                                          <td width="12%" align="center" class="label">
+                                            <input type="text" size="5" name="os_dv_axis" id="os_dv_axis"  value="{vos_dv_axis}" />
+                                          </td>
+                                          <!-- <td width="12%" align="center"> -->
+                                            <!-- <input type="text" size="5" name="os_dv_bcva" id="os_dv_bcva" value="{vos_dv_bcva}"  /> -->
+                                          <!-- </td> -->
+                                          <td class="label" align="center"><input type="text" size="5" name="add_os" id="add_os" value="{vadd_os}" /></td>
+                                          <td class="label" align="center"><input type="text" size="5" name="os_dv_pd" id="os_dv_pd" value="{vos_dv_pd}" /></td>
+                                      </tr>
+                                      <tr>
+                                          <!-- <td class="label" align="center">PD</td>
+                                          <td align="center"><input type="text" size="5" name="os_dv_pd" id="os_dv_pd" value="{vos_dv_pd}" /></td>
+                                          <td class="label" align="center"></td>
+                                          <td class="label" align="center"></td> -->
+                                          <td colspan="8" align="left" class="label">
+                                              <input type="hidden" id="edit_form" name="edit_form" value="0" />
+                                              <input type="button" value="Edit" {DISP_BTN} id="edit" onclick="open_edit(); if(document.frm_soap.edit_form.value==1) { document.frm_soap.edit_form.value=0; $(this).val('Edit'); } else { document.frm_soap.edit_form.value=1; $(this).val('Batal Edit'); }">
+                                              
+                                          </td>
+                                      </tr>
+                                 </table>
+                                   
+                                </td>
+                            </tr>
+                            <tr>
+                              <td class="group tits">Catatan Refraksionist</td>
+                            </tr>
+                             <tr>
+                              <td>
+                                {vcatatan}
+                              </td>
+                            </tr>
+                            
+                            
+                        </table>
+                  </td>
+
+                </tr>
+  </table>
+			<input type="hidden" name="doctor_id" value="{DOC_ID}"> 
+			<input type="submit" name="submit" id="submit" onclick="if (!window.confirm('Apakah No Resep Sudah diinputkan ?')) return false;document.getElementById('save_soap').value='yes';" value="{SAVE}" />
+			<!-- <input type="button" name="button"  value=" {TUTUP} " onClick="window.close();" style="display:{POPUP}" />               -->
+      <input type="button" id="print_resep" name="print_resep" value="Print" onclick="window.open('cetak.php?mod=optik_noheader&cmd=print_resep_kacamata&rkid={vrkid}&regpid={REGPID}&pid={VPID}','','width=1000,height=700px');" />
+			<input type="hidden" size="3" name="is_done" value="{is_done}"> 
+			<input type="hidden" size="3" name="is_break" value="{is_break}"> 
+			<input type="hidden" size="3" name="vis_break" value="{vis_break}"> 
+			<input type="hidden" size="3" name="bbreak" value="{bbreak}"> <input type="hidden" size="3" name="dsid" value="{dsid}"> 
+			<input type="hidden" size="3" name="doctor_id" value="{doctor_id}">
+							</td>
+</form>
+
+</div>
+<script type='text/javascript'>
+$(function () {
+  // var sktch = $('#canvas_soap').sketch();
+  // var canvas = document.getElementById('canvas_soap');
+  // var ctx = canvas.getContext('2d');
+  // // console.log(canvas.toDataURL());
+  // $('#reset_canvas').click(function(){
+  //   sktch.sketch().actions = [];
+  //   ctx.clearRect(0, 0, canvas.width, canvas.height);
+  //  });
+  // document.getElementById('url_canvas').value=canvas.toDataURL();
+});
+  function open_edit()
+    {
+        var edit = $('#edit_form').val();
+        if(edit == 1)
+        {
+            $(":input").each(function(){
+                var alt = $(this);
+                if(alt.attr("type")!= "button")
+                    alt.attr("disabled","true");
+            }); 
+        }
+        else
+        {
+            $(":input").each(function(){
+                var alt = $(this);
+                if(alt.attr("type")!= "button")
+                    alt.removeAttr("disabled");
+            });
+        }
+    }
+                </script>
+<!-- END rajal_pengkajian_resepkacamata.html-->

@@ -1,0 +1,243 @@
+<!-- BEGIN: main -->
+<!-- start analysis_report_main -->
+
+<script src="images/calendar2.js" type=text/javascript></script>
+
+<script src="images/calendar2-en.js" type=text/javascript></script>
+<script src="images/calendar2-start.js" type=text/javascript></script>
+<link title=win2k-1 media=all href="images/calendar2-blue.css" type=text/css rel=stylesheet>
+
+<SCRIPT LANGUAGE="JavaScript">
+function change_reptype(frm)
+{
+	var	o1 = MWJ_findObj('ktgl');
+	var	o2 = MWJ_findObj('kftgl');
+	var	o3 = MWJ_findObj('trsub');
+	var	o4 = MWJ_findObj('kfper');
+	var	o5 = MWJ_findObj('trp');
+	var	o6 = MWJ_findObj('coaid_range');
+	var	o7 = MWJ_findObj('kfper2');
+	var	o8 = MWJ_findObj('mymonth');
+	var	o9 = MWJ_findObj('warehouse_range');
+
+		o1.style.display='none'; 
+		o2.style.display='none'; 
+		o3.style.display='none';
+		o4.style.display='none';
+		o5.style.display='none';
+		o6.style.display='none';
+		o8.style.display='none';
+		o9.style.display='none';
+
+    //defaults
+  	o3.style.display='';
+		o4.style.display='';
+		o7.style.display='';
+		o8.style.display='';
+  
+	if ((frm.reptype.value == 'adj_stock_report') || (frm.reptype.value == 'journal_adj_stock_report'))
+	{
+		o1.style.display='';
+		o2.style.display='';
+		o9.style.display='';
+		o4.style.display='none';
+		o7.style.display='none';
+		o8.style.display='none';
+	}
+  else if ((frm.reptype.value == 'stock_movement_report') || (frm.reptype.value == 'stock_movement_report_req'))
+	{
+		o1.style.display='';
+		o2.style.display='';
+		o9.style.display='none';
+		o4.style.display='none';
+		o8.style.display='none';
+		o6.style.display='';
+	}
+  else if (frm.reptype.value == 'master_stat_report')
+  {
+		o7.style.display='none';
+  }
+  else if(frm.reptype.value == 'stock_racikan_report')
+  {
+		o1.style.display='';
+		o2.style.display='';
+		o9.style.display='none';
+		o4.style.display='none';
+		o8.style.display='none';
+		o6.style.display='';
+		o7.style.display='none';
+
+  }
+/*
+	else if ((frm.reptype.value == 'balance_sheet') || (frm.reptype.value == 'balance_sheet_m'))
+	{
+		o3.style.display='';
+		o4.style.display='';
+    if (frm.reptype.value == 'balance_sheet_m')
+    {
+  		o8.style.display='';
+    }
+	}
+	else if ((frm.reptype.value == 'income_statement') || (frm.reptype.value == 'income_statement_m')  || (frm.reptype.value == 'income_statement_budget') || (frm.reptype.value == 'ratio_analysis_m'))
+	{
+		o3.style.display='';
+		o4.style.display='';
+		o8.style.display='';
+	}
+	else if (frm.reptype.value == 'cash_flow')
+	{
+		o3.style.display='';
+		o2.style.display='';
+	}
+*/  
+}
+
+function doreport(frm)
+{
+//popFullScreen("?mod=accounting_report_print&cmd=show_report&reptype="+frm.reptype.value+'&ryear='+frm.ryear.value+'&rmonth='+frm.rmonth.value+'&coaid='+frm.coaid.value+'&coaid2='+frm.coaid2.value+'&tbtype='+frm.tbtype.value+'&startdate='+frm.startdate.value+'&enddate='+frm.enddate.value+'&{SID}',frm.reptype.value);
+popFullScreen("print.php?mod=finance_custom_report_print&cmd=show_report&reptype="+frm.reptype.value+'&ryear='+frm.ryear.value+'&rmonth='+frm.rmonth.value+'&tbtype='+frm.tbtype.value+'&startdate='+frm.startdate.value+'&enddate='+frm.enddate.value+'&kode_gk='+frm.kode_gk.value+'&coaid='+frm.coaid.value+'&{SID}',frm.reptype.value);
+}
+
+</SCRIPT>
+<h1>Analysis Reports</h1>
+<form name="frm" id="frm" action="" method="GET" style="width: 600px;" class="centered">
+	<input type='hidden' name="{SESSNAME}" value="{RSID}">
+    <div class="tableTitle" style="margin:0;">
+    	Parameter
+    </div>
+	<table width="100%">
+	<tr>
+		<td class="label" width="20%">
+			Report Type
+		</td>
+		<td colspan='3'>
+			<select name="reptype" onchange="change_reptype(frm);">
+				<option value=''></option>
+				<option value='revenue_by_class'>Revenue Analysis By Class</option>
+				<option value='revenue_by_dept'>Revenue Analysis By Department</option>
+				<option value='revenue_by_firm'>Revenue Analysis By Guarantor Type</option>
+				<option value='revenue_treatment_inpatient'>Analysis By Treatment, Comparison, Doctor Report - Inpatient</option>
+				<option value='page2_inpatient'>Top Revenue, Comparison by Type, by Specialization - Inpatient</option>
+				<option value='page1_op'>Revenue, Top Revenue Report - Outpatient</option>
+				<option value='page2_op'>Top Revenue By Specialization, Dental, Fisioterapi - Outpatient</option>
+				<option value='revenue_farm_lab_rad'> Revenue Analysis Pharmacy, Lab, Rad</option>
+				<!-- 
+				<option value='adj_stock_report'> Stock Adjustment Report</option>
+				<option value='journal_adj_stock_report'> Journal Stock Adjustment Report</option>
+				<option value='stock_movement_report'> Stock Movement Report</option>
+				<option value='stock_movement_report_req'> Stock Movement Report Requested Item</option>				
+				<option value='stock_racikan_report'> List Stock Dalam Racikan</option>
+				-->
+				<option value='master_stat_report'> Masterdata Statistics Report</option>
+			</select>
+		</td>
+	</tr>
+	<tr id="kfper" style="display: none">
+		<td class="label" width="20%">
+			Option &nbsp;&nbsp;
+		</td>
+		<td nowrap>
+			Year &nbsp;:&nbsp;
+			<select name="ryear">
+				 {SRYEAR}
+			</select>
+			 &nbsp;&nbsp;&nbsp;Month &nbsp;:&nbsp;
+			<select class='textbox' name="rmonth">
+				 {SRMONTH}
+			</select>
+			<div id="mymonth" style="display: none">
+			</div>
+		</td>
+		<td>
+			&nbsp;&nbsp;&nbsp;&nbsp;
+		</td>
+		<td>&nbsp;
+			
+		</td>
+	</tr>
+	<tr id="kfper2" style="display: none">
+		<td class="label" width="20%">
+			Refresh Cache ? &nbsp;&nbsp;
+		</td>
+		<td>
+			<select name="tbtype">
+				<option value="">No</option>
+				<option value="yes">Yes (slow, use to update new data only)</option>
+			</select>
+		</td>
+		<td>
+			&nbsp;&nbsp;&nbsp;&nbsp;
+		</td>
+		<td>&nbsp;
+			
+		</td>
+	</tr>
+	<tr id="coaid_range" style="display: none">
+		<td class="label" width="20%">
+			C.O.A &nbsp;:&nbsp;
+		</td>
+		<td>
+			 {COA}
+		</td>
+		<td>&nbsp;
+			
+		</td>
+		<td>&nbsp;
+			
+		</td>
+	</tr>
+	<tr id="warehouse_range" style="display: none">
+		<td class="label" width="20%">
+			Department
+		</td>
+		<td>
+			 {DEPT}
+		</td>
+		<td>&nbsp;
+			
+		</td>
+		<td>&nbsp;
+			
+		</td>
+	</tr>
+	<tr id="trp" style="display: none">
+		<td class="label" width="20%">
+			Acccounting Period&nbsp;:&nbsp;
+		</td>
+		<td>
+			 {SPERIOD}
+		</td>
+		<td>
+			&nbsp;&nbsp;&nbsp;
+		</td>
+		<td>&nbsp;
+			
+		</td>
+	</tr>
+	<tr id="ktgl" style="display: none;">
+	</tr>
+	<tr id="kftgl" style="display: none">
+		<td class="label" width="20%">
+			Date From &nbsp;:&nbsp;
+		</td>
+		<td>
+			<input type='text' class='textbox' name="startdate" value="{VSTGL}" size='11' maxlength='10'>
+			<img src="images/date_picker.gif" width="16" align="top" onclick="return showCalendar('startdate', 'dd-mm-y')">
+			&nbsp;&nbsp;&nbsp;Until &nbsp;:&nbsp;
+		</td>
+		<td>
+			 &nbsp; <input type='text' class='textbox' name="enddate" value="{VETGL}" size='11' maxlength='10'>
+			<img src="images/date_picker.gif" width="16" align="top" onclick="return showCalendar('enddate', 'dd-mm-y')">
+			&nbsp;
+		</td>
+		<td>&nbsp;
+			
+		</td>
+	</tr>
+	<tr id="trsub" style="display: none;">
+	</tr>
+	</table>
+    <input type="button" value=" show " onclick="doreport(frm);">
+</form>
+<!-- end analysis_report_main -->
+<!-- END: main -->

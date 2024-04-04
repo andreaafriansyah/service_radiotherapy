@@ -1,0 +1,35 @@
+ <!-- start poly_harga_khusus_add.html -->
+<table width="100%"  cellspacing="0" >
+  <tr>
+    <td bgcolor="677E88"><font size="2"  color="#FFFFFF">&nbsp;{TITLE_ADD}</font></td>
+  </tr>
+		<tr>
+		<td>{ERRORMSG}</td>
+	</tr>
+	<tr>
+		<td>&nbsp;</td>
+	</tr>
+</table>
+ <form name="addform" method="post" action="?mod=poly_harga_khusus_act">
+<table width="100%"    >
+    <tr>
+			<td bgcolor="#ADC2B3" align="center" width="40%">{NAMA_CLASS}</td>
+		  <td bgcolor="#ADC2B3" align="center">{HARGA}</td>
+		  <td bgcolor="#ADC2B3" align="center">{HARGA_P}</td>
+		</tr>
+		 <!-- BEGIN DYNAMIC BLOCK: class -->  
+		<tr>
+			<td bgcolor="#EAF6EC" align="center">{VNAMA_CLASS}</td>
+      <td  align="left">&nbsp;<input  type="text" name="tarif_tdk[]" value="{VHARGA}" size="20"></td>
+	 <td  align="left">&nbsp;<input  type="text" name="tarif_tdk_p[]" value="{VHARGA_P}" size="20"></td>
+			<input type="hidden" name="hcid[]" value="{VHCID}">
+    </tr>
+		 <!-- END DYNAMIC BLOCK: class -->  
+  </table>
+	<br>
+<input type="hidden" name="ptiid" value="{VPTIID}">	
+<input type="hidden" name="action" value="{VACTION}">
+<input type="submit"  name="add" value="{Simpan}" >&nbsp;&nbsp;<input type="button"  name="cancel" value="{Batal}" onClick="window.location.replace('?mod=poly_harga_khusus&ptiid={VPTIID}')">&nbsp;&nbsp;
+</form>
+<!-- end poly_harga_khusus_add.html -->
+

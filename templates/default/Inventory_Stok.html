@@ -1,0 +1,117 @@
+<!-- start Inventory_Stok.html -->
+<h1>{View_Stok_Inventory_Darah}</h1>
+<form id="form1" name="form1" method="post" action="">
+	<table width="100%">
+	<input type="hidden" name="mod" value="bloodbank_viewstok"/>
+	<input type="hidden" name="cmd" value="view_stok"/>
+	<input type="hidden" name="dolist" value="yes"/>
+	<tr>
+		<td align="left" valign="middle" width="15%" class="label">
+			{Perioda_Tanggal}
+		</td>
+		<td align="left" valign="middle">
+			<select name="d">
+				 {DAYS}
+			</select>
+			 -
+			<select name="m">
+				 {MONTHS}
+			</select>
+			 -
+			<select name="y">
+				 {YEARS}
+			</select>
+			 {Sampai}
+			<select name="d2">
+				 {DAYS2}
+			</select>
+			 -
+			<select name="m2">
+				 {MONTHS2}
+			</select>
+			 -
+			<select name="y2">
+				 {YEARS2}
+			</select>
+		</td>
+		<td width="15%" align="left" valign="middle" class="label">
+			 {Jenis_Darah}
+		</td>
+		<td  align="left" valign="middle">
+			{V_JNS}
+		</td>
+	</tr>
+	</table>
+    <input type="submit" name="login_button" value="{Lihat}" onclick="if(!checkBlank(frm.lpgid)) return false;document.frm.login_button.disabled=true;document.frm.login_button.bgcolor='#ABB4CC';document.frm.login_button.value='PLEASE WAIT ....';document.frm.submit();"/>
+     <input name="Reset" type="reset" value="Reset"/>
+</form>
+
+<h1>{TITLE_LIST_ORDER}</h1>
+<div class="listing">
+<table width="100%">
+<tr>
+	<th width="5%">
+		No
+	</th>
+	<th width="20%">
+		{Jenis_Darah}
+	</th>
+	<th width="20%">
+		{Nama_Darah}
+	</th>
+	<th width="5%">
+		{Gol.Darah}
+	</th>
+	<th width="5%">
+		{Rhesus}
+	</th>
+	<th width="15%">
+		{Tanggal_Ambil}
+	</th>
+	<th width="15%">
+		{Tanggal_Expired}
+	</th>
+	<th width="10%">
+		{No.kantong}
+	</th>
+	<th width="5%">
+		Jml CC
+	</th>
+</tr>
+<!-- BEGIN DYNAMIC BLOCK: row -->
+<tr>
+	<td>
+		{NO}
+	</td>
+	<td>
+		{V_DARAH}
+	</td>
+	<td>
+		{V_ND}
+	</td>
+	<!-- BEGIN DYNAMIC BLOCK: row2 -->
+	<td>
+		{V_GOL}
+	</td>
+	<td>
+		{V_RHES}
+	</td>
+	<td>
+		{V_AMBIL}
+	</td>
+	<td>
+		{V_EXP}
+	</td>
+	<td>
+		{NK}
+	</td>
+	<td>
+		{V_CC}
+	</td>
+	<!-- END DYNAMIC BLOCK: row2 -->
+</tr>
+<!-- END DYNAMIC BLOCK: row -->
+</table>
+</div>
+<!-- end Inventory_Stok.html -->
+

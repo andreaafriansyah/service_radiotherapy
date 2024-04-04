@@ -1,0 +1,136 @@
+<!-- start nutrient_order_list.html -->
+<style type="text/css">
+<!--
+@import url("style.css");
+-->
+</style>
+<script language="javascript">
+function chkform(frm)
+{
+	if (!checkBlank(frm.to_doctor_id)) return false;
+	return true;
+}
+
+</script>
+<body >
+<!-- BEGIN DYNAMIC BLOCK: head_nutrient -->
+<!--<h1>Nutrient's {TITLE}</h1>-->
+<!-- END DYNAMIC BLOCK: head_nutrient -->
+<div class="listing">
+<table width="100%">
+  <tr> 
+    <th align="center" >{TANGGAL}</th>
+    <th  colspan="2" align="center" >&nbsp;{DIAGNOSA}</th>
+    <th width="40" align="center" >&nbsp;</th>
+  </tr>
+  <form name="frm_konsul_del" action="?mod=nutrient_order&cmd=del_konsul_entry&regpid={REGPID}" method="post" onSubmit="if(confirm('{Anda yakin akan menghapus entri}?'))return true;return false;">
+  
+  <input type="hidden" value="{diagnosa_s}" name="diagnosa_s" />
+  <input type="hidden" value="{diagnosa_o}" name="diagnosa_o" />
+  <input type="hidden" value="{diagnosa_a}" name="diagnosa_a"  />
+  <input type="hidden" value="{diagnosa_p}" name="diagnosa_p"  />
+  <input type="hidden" value="{height_2}" name="height_2"  />
+  <input type="hidden" value="{weight}" name="weight"  />
+  <input type="hidden" value="{bmi}" name="bmi"  />
+  <input type="hidden" value="{bp}" name="bp"  />
+  <input type="hidden" value="{pr}" name="pr"  />
+  <input type="hidden" value="{textarea_2}" name="textarea_2"  />
+  <input type="hidden" value="{c_vr}" name="c_vr"  />
+  
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr> 
+      <td align="center" bgcolor="{BGCOLOR}">{VDATE}<br>
+        {VTIME}</td>
+      <td colspan="2" align="center"><font size="2" face="Arial, Helvetica, sans-serif"><em>TO 
+              : {VTO_DOKTER} &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br>
+              <br>
+              {VDIAGNOSA}</em> <br>
+              {VDIAG_AKHIR}</font>
+      </td>
+      <td align="center" bgcolor="{BGCOLOR}">{CHK_DEL}</td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+    <tr> 
+      <td  align="left">&nbsp;</td>
+      <td  align="right">&nbsp;</td>
+      <td  align="right">&nbsp;</td>
+      <td  align="right"><input type="submit" name="submit" value="{HAPUS}" {VDISPLAY1}></td>
+    </tr>
+  </form>
+  <tr>
+    <td  colspan="4"><br>
+      {KETERANGAN} : <br>
+      {Warna} <span style="background-color: #FFCC99; width: 10px;">&nbsp;</span> 
+      {menunjukan konsultasi telah dijawab oleh dokter tujuan konsul}.</td>
+  </tr>
+  <tr> 
+    <td  colspan="4" align="center">{MESSAGE}</td>
+  </tr>
+  </table>
+  </div>
+  <div class="listing">
+  <h2 style="display : {VDISP}">{FORMULIR_ISIAN_KONSUL}</h2>
+  <table width="100%" {VDISPLAY1}>
+  <tr style="display : {VDISP}"> 
+    <th width="8%" align="center" >{TANGGAL}      </th>
+    <th align="center" >Kelas</th>
+    <th width="23%" align="center" >{TO_DOCTOR}</th>
+    <th width="69%"  colspan="2" align="center" >{DIAGNOSA}</th>
+  </tr>
+  <form method="post" action="?mod=nutrient_order&cmd=set_diagnosa&regpid={REGPID}&pid={PID}&{SID}"  name='frm' onSubmit="return chkform(this)">
+  <input type="hidden" value="{diagnosa_s}" name="diagnosa_s" />
+  <input type="hidden" value="{diagnosa_o}" name="diagnosa_o" />
+  <input type="hidden" value="{diagnosa_a}" name="diagnosa_a"  />
+  <input type="hidden" value="{diagnosa_p}" name="diagnosa_p"  />
+  <input type="hidden" value="{height_2}" name="height_2"  />
+  <input type="hidden" value="{weight}" name="weight"  />
+  <input type="hidden" value="{bmi}" name="bmi"  />
+  <input type="hidden" value="{bp}" name="bp"  />
+  <input type="hidden" value="{pr}" name="pr"  />
+  <input type="hidden" value="{textarea_2}" name="textarea_2"  />
+  <input type="hidden" value="{c_vr}" name="c_vr"  />
+  <!--<input type="hidden" value="{HCID}" name="hcid"  />-->
+  <input type="hidden" value="{DID}" name="did"  />
+  
+    <input type="hidden" name="from_doctor_id" value="{FROM_DOCTOR_ID}">
+    <tr style="display : {VDISP}"> 
+      <td align="center" valign="top" style="white-space: nowrap;"> 
+        <!-- input name="konsul_day" type="text"  id="konsul_day" value="{DAYNOW}" size="15" -->
+		{TGL}
+        <br>
+        <!--input name="konsul_time" type="text"  id="konsul_time" value="{TIMENOW}" size="5"-->
+        {SCETIME}</td>
+      <td align="center" valign="top" style="white-space: nowrap;">{VCMBKELAS}</td>
+      <td align="center" valign="top" style="white-space: nowrap;"> 
+      <input type="hidden" name="did" value="61">
+      {DOCT} : {LS_DOCTOR}<br /> </td>
+      <td colspan="2" align="center" valign="top"><textarea name="diag_awal" cols="60" rows="2" style="width: 100%" id="diag_awal" {DISABLE}>{TEXT_DAWAL}</textarea> 
+      </td>
+    </tr>
+    <tfoot>
+    <tr style="display : {VDISP}"> 
+      <td colspan="5" align="left">
+      <div style="display: block; margin: 10px;">
+        <!--{ADDNEW}--> 
+        <input style="display : {VDISP}" type="submit" name="Submitt"  {DISABLE} value="{SAVE}">&nbsp; 
+        <!--<input type="button" name="Submit2" value="{TUTUP}"   onClick="{VAR_O}">-->
+      </div>
+      <div style="display: block; margin: 10px;">
+        {PETUNJUK PENGISIAN} :<br>
+        1. {Pilih nama dokter tujuan konsul}<br>
+        2. {Masukan diagnosa pengantar untuk dokter tujuan konsul}<br>
+        3. {Tekan tombol &quot;Simpan&quot;}
+      </div>
+      </td>
+    </tr>
+    </tfoot>
+  </form>
+</table>
+<table width="100%" {VDISPLAY2}>
+  <tr>
+		<td>{VMSG}</td>
+	</tr>
+</table>
+</div>
+</body>
+<!-- end nutrient_order_list.html -->

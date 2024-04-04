@@ -1,0 +1,53 @@
+<!-- start select_mst_barang2 -->
+<script language="javascript1.2">
+
+$(document).ready(function(){  
+   $('#keyw').focus();
+});
+
+</script>
+<table width="100%" align="center"   style="display:none">
+  <tr align="center" onmouseout="this.style.backgroundColor='#F5F5F5'" onmouseover="this.style.backgroundColor='#E0E4E4'" style="BACKGROUND-COLOR:#F5F5F5">
+    <td align="center">{SEARCH} &nbsp;: &nbsp;<input name="key" type="text"  id="key" value="{VSEARCH}" size="30" /> 
+      &nbsp;
+    <input type="button" class="buttons" value="Select" onclick="window.opener.list_cbsatuan({VKODES});window.close();" /></td>
+  </tr>
+</table>
+	<h1>Select Item</h1>
+<div class="listing">
+<form name="frm" action="" method="get">
+<input type="hidden" name="is_log" id="is_log" value="{IS_LOG}" />
+<input type="hidden" name="mod" id="mod" value="{VMOD}" />
+<input type="hidden" name="cmd" id="cmd" value="{VCMD}" />
+<table width="100%"   >
+  <tr>
+    <td width="13%" class="label">Search</td>
+    <td width="87%"><label>
+      <input type="text" name="keyw" size="60" id="keyw" value="{VKEY}" />
+      <input name="button" type="submit"   value=" ... " />
+    </label></td>
+  </tr>
+</table>
+</form>asdasdas
+<table width="100%"  >
+
+  <thead align="center">
+  <th width="11%">Kode Item</th>
+    <th>Nama Item</th>
+    <th width="12%">Satuan</th>
+    <th width="10%">&nbsp;</th>
+  </thead>
+
+<!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr align="center">
+    <td align="left">{VKODE}</td>
+    <td align="left">{VITEM}</td>
+    <td align="center">{VSAT}</td>
+    <td align="center"><input type="button" class="buttons" value="Select" onclick="window.opener.list_cbsatuan({VKODES});window.close();" /></td>
+  </tr>
+<!-- END DYNAMIC BLOCK: row -->
+<tfoot>
+  <td colspan="4" align="center">&nbsp;{PREVNEXT}&nbsp;</td>
+</tfoot>
+</table>
+<!-- end select_mst_barang2 -->

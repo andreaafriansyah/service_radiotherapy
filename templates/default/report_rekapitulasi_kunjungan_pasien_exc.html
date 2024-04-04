@@ -1,0 +1,65 @@
+<!-- start report_rekapitulasi_kunjungan_pasien_exc.html -->
+<h1>{Rekapitulasi Data Kunjungan Pasien}</h1>
+<table width="100%">
+<tr>
+	<td class="label" width="20%">{TANGGAL}</td>
+	<td>
+		{vtgl1}
+		&nbsp;&nbsp;-&nbsp;&nbsp; 
+		{vtgl2}
+		</td>
+</tr>
+<tr>
+  <td class="label">{Dokter}</td>
+  <td>{vDok} </td>
+</tr>
+</table>
+<br>
+<div class="listing" style="display: {DTABEL};">
+<table width="100%">
+<thead>
+<tr align="center">
+	<th width="5%" rowspan="2">No.</th> 
+	<th width="19%" rowspan="2">{Dokter}</th>
+	<th colspan="2">{Jml_Pasien} / Registrasi </th>
+	<th colspan="2">{Jml_Pasien} / Klinik </th>
+	<th width="12%" rowspan="2">{Total_Pasien}</th>
+	<th width="7%" rowspan="2">Persentase</th>
+</tr>
+<tr align="center"  >
+	<th width="7%">{Baru}</th>
+	<th width="9%">{Lama}</th>
+	<th width="7%">{Baru}</th>
+	<th width="9%">{Lama}</th>
+</tr>
+</thead>
+<tbody>
+<!-- BEGIN DYNAMIC BLOCK: row_h -->
+<tr >
+  <!--td>&nbsp;</td-->
+  <td colspan="2"><strong>{vdept}</strong></td>
+  <td align="right">&nbsp;</td>
+  <td align="right">&nbsp;</td>
+  <td align="right">&nbsp;</td>
+  <td align="right">&nbsp;</td>
+  <td align="right">&nbsp;</td>
+  <td align="right">&nbsp;</td>
+</tr>
+<!-- BEGIN DYNAMIC BLOCK: row -->
+{eusi}
+<!-- END DYNAMIC BLOCK: row -->
+{total_detail}
+<!-- END DYNAMIC BLOCK: row_h -->
+<tr >
+	<td colspan="2" align="right"><b>{Total}</b></td> 
+	<td align="right"><b>{tb}</b></td>
+	<td align="right"><b>{tl}</b></td>
+	<td align="right"><b>{tkb}</b></td>
+	<td align="right"><b>{tkl}</b></td>
+	<td align="right"><b>{vall_total}</b></td>
+	<td align="right">&nbsp;</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- end report_rekapitulasi_kunjungan_pasien_exc.html -->

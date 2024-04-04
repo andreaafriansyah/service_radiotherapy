@@ -1,0 +1,101 @@
+<!-- start wirstband_out -->
+<style media="print">
+    @page {
+        margin: 0;
+        padding: 0;
+    }
+    body {
+    /*    margin-left: -.70cm !important;
+        margin-top: -2.4cm !important;*/
+        margin-top: 0.4cm !important;
+        margin:0cm;
+    }
+</style>
+<script type="text/javascript" src="assets/scripts/jquery-barcode.js"></script>
+<script type="text/javascript" src="assets/scripts/jsBarcode/CODE128.js"></script>
+<script type="text/javascript" src="assets/scripts/jsBarcode/JsBarcode.js"></script>
+<script type="text/javascript">
+$(document).ready(function(){
+  
+  $(".toggle_container").show();
+
+  $(".trigger").click(function(){
+    $(this).toggleClass("active").parent().fadeOut("fast");
+    $(this).fadeOut("fast");
+  });
+
+    $(".barcode").barcode(
+        "{VNO_RM}", // Value barcode (dependent on the type of barcode)
+        "code128" // type (string)
+    );
+
+    $(".barc").JsBarcode("{RM2}", {
+        width: 3,
+        quite: 10,
+        format: "CODE128",
+        displayValue: false,
+        font: "monospace",
+        textAlign: "center",
+        fontSize: 11,
+        backgroundColor: "",
+        lineColor: "#000"
+    });
+
+		if ('{IS_RM}' == 't') {
+			window.print();
+			window.close();
+		}
+
+});
+
+</script>
+
+<style type="text/css">
+    .barcode2 { padding: 0px; overflow: auto; width: 193px; }
+    .barcode2 img { width: 2.9cm; height: .54cm;margin-left: -20px; }
+</style>
+
+<div id="functions">
+    <ul>
+        <li><a href="#" onClick="window.print();">Print</a></li>
+        <li><a href="#" onClick="window.close();">{Tutup}</a></li>
+        <li><a href="#" onClick="window.location.reload();">Refresh</a></li>
+    </ul>
+</div>
+
+<!--div id="previews"--> 
+
+
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <div id="label-wrap" style="background: none;width: 10.5cm;padding: 0px;height: 2.8cm;margin-left: 8px;margin-bottom:5px;">
+            <!-- <div class="trigger"><a href="#"><img src="images/icons/close.png" /></a></div> -->
+            <div class="patient-label label1" style="width:4.9cm;height:2.5cm;background: none;margin-left: 2px;">
+                <div class="name" style="text-align: left; font-size: 0.9rem;">{NAMA_LENGKAP}</div>
+                <!-- <div class="name" style="text-align: left; font-weight: bold; font-size: 1.1em; display: {DISP_RM};">{NAMA_OTC}</div> -->
+                <div class="out bigger">{TGL_LAHIR_LENGKAP}</div>
+                <div class="out right bigger" style="margin-right: -5px;font-size: 8.5px;">{JKELAMIN} / {UMUR_SHORT}</div>
+                <div class="out" style="display: {DISP_OTC};">MRN# {VNO_RM}</div>
+                <div class="out">{ASURANSI}</div>
+                <div class="out">{DOK}</div>
+                <!-- <div class="out">Tlp# {VNOTELP_RUMAH}</div> -->
+                <!--div class="barcode"></div-->
+                <div class="barcode2"><img class="barc" /></div>
+            </div>
+            <div class="patient-label label2" style="width:4.9cm;height:2.5cm;background: none;margin-left: 5px;">
+                <div class="name" style="text-align: left; font-size: 0.9rem;margin-left: 5px;">{NAMA_LENGKAP}</div>
+                <!-- <div class="name" style="text-align: left; font-weight: bold; font-size: 1.1em; margin-left: 5px;display: {DISP_RM};">{NAMA_OTC}</div> -->
+                <div class="out bigger" style="margin-left: 5px;">{TGL_LAHIR_LENGKAP}</div>
+                <div class="out right bigger" style="margin-right: -10px;font-size: 8.5px;margin-left: 5px;">{JKELAMIN} / {UMUR_SHORT}</div>
+                <div class="out" style="display: {DISP_OTC};margin-left: 5px;">MRN# {VNO_RM}</div>
+                <div class="out" style="margin-left: 5px;">{ASURANSI}</div>
+                <div class="out" style="margin-left: 5px;"> {DOK}</div>
+                <!-- <div class="out" style="margin-left: 5px;">Tlp# {VNOTELP_RUMAH}</div> -->
+                <!--div class="barcode"></div-->
+                <div class="barcode2"><img class="barc" /></div>
+            </div>
+        </div>
+        <!-- END DYNAMIC BLOCK: row -->
+
+      
+<!--/div-->
+<!-- end wirstband_out -->

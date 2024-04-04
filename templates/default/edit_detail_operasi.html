@@ -1,0 +1,105 @@
+<!-- START: edit_detail_operasi.html -->
+<script src="assets/scripts/jquery.maskedinput.js" type="text/javascript"></script>
+<script type="text/javascript">
+jQuery(function($){
+    $("#jam2").mask("99:99"); 
+    $("#jam_mo").mask("99:99"); 
+    $("#jam_so").mask("99:99"); 
+});
+
+function simpan_ini(){
+	if($("#jam_mo").val() == ''){
+		$("#jam_mo").css("background-color","wheat");
+		alert("Harap isi Jam Masuk Kamar Persiapan !!");
+		return false;
+	}else{
+		$("#jam_mo").css("background-color","white");
+	}
+
+	if($("#oaid").val() == ''){
+                $("#oaid").css("background-color","wheat");
+                alert("Harap isi Tipe Anashtesi !!");
+                return false;
+        }else{
+                $("#oaid").css("background-color","white");
+        }
+
+	if($("#jam_so").val() == ''){
+                $("#jam_so").css("background-color","wheat");
+                alert("Harap isi Jam Selesai Operasi !!");
+                return false;
+        }else{
+                $("#jam_so").css("background-color","white");
+        }
+
+	if($("#or_type").val() == ''){
+                $("#or_type").css("background-color","wheat");
+                alert("Harap isi Tipe Operasi !!");
+                return false;
+        }else{
+                $("#or_type").css("background-color","white");
+        }	
+}
+</script>
+<form name="frm" id="frm" method="POST" action="?mod=operasi_noheader&cmd=edit_detail_operasi_act&ooid={OOID}&ootid={OOTID}" class="forms">
+    <header>
+        <div class="search-toggle"></div>
+
+        {{Detail Tindakan Operasi}}
+    </header>
+
+    <div class="form-bg padding-10">
+        <fieldset class="thd">
+            <div>
+                <label>{{Detail Tindakan}}</label>
+                <input type="text" name="detail_tindakan" id="detail_tindakan" value="{DETAILTINDAKAN}" />
+            </div>
+        </fieldset>
+    </div>
+
+<table width="100%" border="0">
+  <tr>
+    <td class="label">Tanggal Tindakan</td>
+    <td>{VTGL} &nbsp;
+      <input name="jam2" type="text"  id="jam2" value="{VJAM}" size="5" maxlength="5" style="width:60px" /></td>
+  </tr>
+  <tr>
+    <td class="label">Jam Masuk Kamar Persiapan *</td>
+    <td>
+      <input name="jam_mo" type="text"  id="jam_mo" value="{VJAM_MO}" size="5" maxlength="5" style="width:60px" /></td>
+  </tr>
+  <tr style='display: none'>
+    <td class="label">Jam Keluar Kamar OK</td>
+    <td>
+      <input name="jam_ko" type="text"  id="jam_ko" value="{VJAM_KO}" size="5" maxlength="5" style="width:60px" /></td>
+  </tr>
+  <tr style="display:">
+    <td class="label">Jam Selesai Operasi *</td>
+    <td>
+      <input name="jam_so" type="text"  id="jam_so" value="{VJAM_SO}" size="5" maxlength="5" style="width:60px" /></td>
+  </tr>
+  <tr>
+    <td class="label">Tipe Operasi *</td>
+    <td>{VOR_TYPE}</td>
+  </tr>
+  <tr style="display:none">
+    <td class="label">Tipe Penggunaan</td>
+    <td>{VOR_USE}</td>
+  </tr>
+  <tr>
+    <td class="label">Tipe Anashtesi *</td>
+    <td>{CMBTPANS}</td>
+  </tr>
+  <tr>
+    <td class="label">Tipe ASA</td>
+    <td>{CMBTPASA}</td>
+  </tr>
+</table>
+
+    <footer>
+        <input class="btn btn-primary" type="submit" name="simpan" id="simpan" value="{{Simpan}}" onClick="return simpan_ini();" />
+        <input class="btn btn-default" type="button" name="close" id="close" value="{{Tutup}}" onclick="window.close();" />
+    </footer>
+</form>
+
+<!-- END: edit_detail_operasi.html -->

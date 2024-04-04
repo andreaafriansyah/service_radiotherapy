@@ -1,0 +1,9 @@
+<?xml version="1.0"?>
+<layout>
+	<top><part type="graphical" name="user" sub="auth" /></top>
+	<mid>
+		<part type="graphical" name="report" sub="ranap_menu" />
+		<part type="graphical" name="report" sub="laporan_data_ibu_aktif_vk" />
+	</mid>
+	<low><part type="graphical" name="blank" sub="blank" /></low>
+</layout>

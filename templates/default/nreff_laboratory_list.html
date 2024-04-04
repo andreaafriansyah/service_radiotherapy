@@ -1,0 +1,52 @@
+<!-- start nreff_laboratory_list.html --> 
+<div class="general-container">
+
+    <form method="post" class="forms">
+        <header>{{Nilai Rujukan Laboratorium}}</header>
+        <div class="padding-10 form-bg">
+            <fieldset>
+                <div>
+                    <label>cari parameter</label>
+                    <input name="key" type="text" id="key" value="{Key}" />
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <input class="btn btn-small btn-primary" type="button" name="add_reff" value="Tambah Nilai Rujukan" onclick="window.location.replace('?mod=laboratory_nilai_referensi_add&{MYSID}');">
+            <input class="btn btn-small btn-primary" type="button" onclick="window.location.replace('?mod=laboratory_nilai_referensi&key='+document.getElementById('key').value+'&{MYSID}');" value="CARI"> 
+        </footer>  
+    </form>
+
+    <table width="100%" class="typ1 strp">
+        <thead>
+            <tr align="center"> 
+                <th width="4%">NO</th>
+                <th width="20%">Parameter</th>
+                <th width="22%" >Nilai Rujukan</th>
+                <th width="24%" >Umur</th>
+                <th width="15%" >Jenis Kelamin</th>
+                <th width="15%">{Fungsi}</th>
+            </tr>
+        </thead>
+        <tbody>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr align="center"> 
+                <td align="center">{VID}</td>
+                <td align="left" >{VPARAMETER}</td>
+                <td align="left">{VREFF}</td>
+                <td align="righ">{VAGE}</td>
+                <td align="center">{VJKEL}</td>
+                <td>
+			<a href="?mod=laboratory_nilai_referensi_add&mode=edit&lpnid={lpnid}&{sid}" onClick="window.location.replace(this.href,'editgroup','600','600','yes');return false;"><button class="btn btn-default">Ubah</button></a> 
+                    <a href="?mod=laboratory_nilai_referensi_add&mode=delete&lpnid={lpnid}&{sid}" onClick="window.location.replace(this.href,'Delete','600','600','yes');return false;"><button class="btn btn-default">Hapus</button></a>               
+		</td>
+            </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+        <tfoot>
+            <td colspan="8" align="center" valign="middle" class="paging">{PREVNEXT}</td>
+        </tfoot>
+    </table>
+
+</div>
+<!-- end nreff_laboratory_list.html -->

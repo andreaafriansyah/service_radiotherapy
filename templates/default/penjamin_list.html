@@ -1,0 +1,131 @@
+<!-- start penjamin_list.html -->
+<div class="general-container">
+
+    <form name="keyform" id="keyform" onsubmit="return false;" class="forms">
+        <header>{TITLE_PENJAMIN_LIST}</header>
+        <div class="padding-10 form-bg">
+            <fieldset class="thd">
+                <div>
+                    <label>{Tipe_Perusahaan}</label>
+                    {TIPE}
+                </div>
+            </fieldset>
+            <fieldset class="thd">
+                <div>
+                    <label>{Keyword}</label>
+                    <input name="key" type="text"  id="key" value="{key}" size="40" onKeyPress="if(event.keyCode==13) window.location.replace('?mod={mod}&cmd=penjamin_list&key=' + MWJ_findObj('key').value + '&ftid=' + keyform.ftid.value + '&{SID}');">
+                </div>
+            </fieldset>
+            <fieldset class="thd">
+                <div>
+                    <label>Status</label>
+                    {CBSTATUS}
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <div class="left">
+                <input class="btn btn-default" type="button" name="xls"  value="Export to Excel" onClick="window.location.replace('?mod=penjamin_noheader&cmd=penjamin_list&xls=t&key=' + MWJ_findObj('key').value + '&ftid=' + MWJ_findObj('ftid').value + '&status=' + MWJ_findObj('status').value + '&{SID}');">
+            </div>
+            <input class="btn btn-default" name="submit" type="button" value="{TAMBAH}" onclick="popFullScreen2('?mod=penjamin_add&action=add&{SID}');"  style="display:{F_MD};"/>
+            <input class="btn btn-primary" type="button" name="Submit"  value="Search" onClick="window.location.replace('?mod={mod}&cmd=penjamin_list&key=' + MWJ_findObj('key').value + '&ftid=' + MWJ_findObj('ftid').value + '&status=' + MWJ_findObj('status').value + '&{SID}');">
+        </footer>
+    </form> 
+
+{ERRORMSG}  
+
+
+    <table width="100%" class="typ1 strp">
+      <thead>
+            <tr>
+                <th colspan="6">
+                    <input type="text" style="border: none;background-color: #f67575;width: 40px;"> : <b>Masa Kerjasama Telah Expired</b>
+                    &nbsp;&nbsp;&nbsp;
+                    <input type="text" style="border: none;background-color: #ec4646;width: 40px;"> : <b>Penjamin Nonaktif</b>
+                </th>
+            </tr>
+            <tr>
+                <th width="2%">{NO}</th>
+                <th width="10%">{TARIFF_GROUP}</th>
+                <th width="50%">{FIRM_NAME}</th>
+                <th width="10%">{{Periode Kerjasama}}</th>
+                <!-- <th width="15%">{CONTACT_PERSON}</th> -->
+                <th width="20%">{{Riwayat Ubah}}</th>
+                <th style="display:{F_MD};" width="10%">{FUNGSI}</th>
+            </tr>
+        </thead>
+        <tbody>
+      	<!-- BEGIN DYNAMIC BLOCK: penjamin -->
+            <tr style="background-color: ">
+                <td align="center" style="background:{red};background: {nonaktif}">{VNO}</td>
+              	<td align="center" width="15%">{VTARIF_GROUP}</td>
+          		<td class="{styblacklist}" title="{titleblacklist}">
+                    <span style="padding: 0; font-size: 1.1em; cursor: pointer; color: #223551;" onClick="NewWindow('?mod=penjamin_detail&ifirm_id={VIFIRM_ID}&{SID}','detail_penjamin','800','600','yes');return false;">
+                        {VFIRM_NAME}  {VFIRM_ANAK}
+                    <span style="display: inline; padding: 0; font: .8em normal Arial, Helvetica, sans-serif; font-style: italic; color: #666;">
+                            ( {VFIRM_TYPE} )
+                    </span>
+                    </span>
+                    <span style="font: .95em normal Arial, Helvetica, sans-serif; padding: 0; color: #666;">
+                    {VADDR} , Phone : {VPHONE_MAIN}, Fax : {VFAX_MAIN}
+            </span>
+                </td>
+                <td>
+                    <span style="font: .95em normal Arial, Helvetica, sans-serif; padding: 0; color: #666;">
+                        Awal : {SDATE}
+                        <br>
+                        Akhir : {EDATE}
+                    </span>
+                </td>
+                <!-- <td>
+                    <span style="padding: 0; font-size: 1.2em;">
+                    	{VCONTACT_PERSON}
+              		</span>
+                    <span style="font: .95em normal Arial, Helvetica, sans-serif; padding: 0; color: #666;">
+                        Human Resource Divison
+                  </span>
+                </td> -->
+                <td align="center">
+                    <b>
+                    {VRIWAYATUSER} <br> 
+                    <p1 style="color:red"> [ {VRIWAYATTIME} ] </p1>
+                    </b>
+                </td>
+                <td align="center" style="display:{F_MD};">
+                    <a onclick="popFullScreen2(this.href);return false;" href="?mod=penjamin_add&ifirm_id={VIFIRM_ID}&action=edit&{SID}#tbl_add">
+                    <input type="button" name="" value="EDIT" class="btn btn-default"></a> 
+                    <!-- <a onclick="popFullScreen2(this.href);return false;" href="?mod=penjamin_serv_exception&cmd=penjamin_serv_exception_list&ifirm_id={VIFIRM_ID}&action=edit&{SID}">
+                    <input type="button" name="" value="SETUP KOMPONEN" class="btn btn-default"></a>  -->
+                    <!-- <a href="?mod=penjamin&cmd=penjamin_act&ifirm_id={VIFIRM_ID}&act=del&ftid={VFTID}&{SID}" onClick="return confirm('{Hapus_Data_Penjamin_ini} ?');"><img src="images/icon/cancel_admission.gif" alt="{Hapus} Data" width="15" height="15"  align="absmiddle"></a>             -->
+                </td>
+          </tr>
+      	<!-- END DYNAMIC BLOCK: penjamin -->
+        </tbody>
+        <tfoot>
+            <tr>
+                <td colspan="6" class="paging">&nbsp;{PREVNEXT}&nbsp;</td>
+            </tr>
+        </tfoot>
+    </table>
+
+    <div id="legend">
+        <div class="legend-container">
+            <table width="100%" class="typ2">
+                <thead>
+                    <tr>
+                        <th colspan="2">LEGENDA</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><span class="block-legend bg-color-"></span> Expired</td>
+                        <td><span class="block-legend bg-color-"></span> Black list</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+<!-- end penjamin_list.html -->

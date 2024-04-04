@@ -1,0 +1,61 @@
+<!-- start cari_pasien_bpjs.html -->
+
+<script language="javascript">
+
+function mapping_act(hrid) {
+  var kode_room_mapping = document.getElementById('vapcode_'+hrid).value;
+	
+	if(hrid==''){
+		alert("Kode Mapping Applicare Belum di Pilih!!!");
+		return false;
+	}
+  popFullScreen('?mod=verifikasi_bpjs&cmd=mapping_room_act&hrid='+hrid+'&kode_room_mapping='+kode_room_mapping);
+}
+
+</script>
+
+<div class="general-container">
+  <h1>Mapping Kode Ruangan Aplicare BPJS</h1>
+
+  <form class="forms" name="frm" id="frm" method="post" style="width:50%;">
+    <table width="100%" border="1" class="typ1 strp">
+      <tr>
+        <td class="label" >Kelas</td>
+        <td               >{VKELAS}</td>
+      </tr>
+      <tr>
+        <td colspan="2" style="text-align: right;">
+          <input type="submit" class="buttons btn btn-primary" value="cari" /></td>
+      </tr>
+    </table>
+  </form>
+
+  <div class="listing" style="width:50%; float:left">
+    <table width="100%" border="1" class="typ1 strp">
+      <thead>
+        <tr>
+        <th width="5%">No</th>
+        <th width="40%">Kelas RS</th>
+        <th width="40%">Kelas Applicares BPJS</th>
+        <th width="%">Update</th>
+        </tr>
+      </thead>
+      <tbody>
+      <!-- BEGIN DYNAMIC BLOCK: row -->
+        <tr>
+        <td>{VNO}</td>
+        <td>{VRS}</td>
+        <td><input type="text" value="{VAPCODE}" name="vapcode" id="vapcode_{HRID}" /></td>
+        <td align="center">
+        <input type="button" class="buttons btn btn-primary" name="button" value="UPDATE" onclick="mapping_act({HRID})" /></td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+      </tbody>
+    </table>
+  </div>
+</div>
+<p>&nbsp;</p>
+<p>&nbsp;</p>
+
+<p>&nbsp;</p>
+<!-- end cari_pasien_bpjs.html -->

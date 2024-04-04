@@ -1,0 +1,161 @@
+<!-- start view_brg_sedia_xls.html -->
+<style type="text/css">
+	#previews{font-size: 0.8em;}
+
+	#lhd {margin-top:0;border:none;}
+	
+	#ftr .wpr div#lhd {padding:0;margin:0;}
+	
+	#lhd .ttl {padding: 5px 0 4px;line-height: 1em;}
+	#lhd .ttl span.nme {font-family: Cambria;font-size:1.7em;}
+	#lhd .ttl span {font-size:.8em;}
+	#lhd .lgo {height: auto;width: auto;float:left !important;}
+	
+	#hhr ul {margin: 0;margin-left: 8px;}	
+	#hhr ul li {margin: 3px 0;}
+	
+	.tableTitle{font-weight:bold;text-transform:uppercase;padding-top: 5px;}
+	
+	table.pad th {padding:4px;}
+	table.pad td {padding-right:6px;}
+	table.bdr1.pad td {padding:1.5px 5px;border: 1px solid #000 !important;font-size: 0.85em;}
+	table.bdr1 th {border: 1px solid #000 !important;}
+	
+	#hhr ul li span {width: 50px;}
+	
+	@media print {
+		#previews {
+			margin: .5cm;
+		}
+	}
+</style>
+
+<div id="previews">
+   <!--<table width="100%" class="bdr1 pad" border="1">
+		<tr>
+			<td><img src="{VGAMBAR}{RS_LOGO_PRINT}" style="width: 40px; height: 40px;"></td>
+		</tr>
+	</table>
+	<div id="ftr" class="tp3" style="border-bottom: 3px double #cccccc;margin-top:0;">
+		<div class="wpr" style="width:35%;">
+			<div id="lhd">
+				<div class="ttl" style="padding-bottom:0">
+					<span class="nme">{RS NAME}</span><br>
+					<span>{RS ADDRESS}</span><br>
+					<span>Phone : {RS PHONE}, Fax : {RS_FAX}</span><br>
+					<span>{RS CITY} - {RS PROVINSI}</span>
+				</div>
+			</div>
+		</div>
+		<div class="wpr" style="width:38%;vertica-align:bottom;">
+			<div class="dot" style="border:none;"><h3><b>{STATUS_HUNIAN_KAMAR}</b></h3></div>
+		</div>
+		<div class="wpr" style="width:27%;">
+				<div id="hhr" class="hlf" style="padding:18px 10px 0;font-weight:bold;width:90%;">
+					<ul>
+						<li>
+							<span>Hari</span>
+							: {VDAY}
+						</li>
+						<li>
+							<span>Tanggal</span>
+							: {VTGL}
+						</li>
+						<li>
+							<span>Petugas</span>
+							: {VPETUGAS}
+						</li>
+					</ul>
+				</div>
+		</div>
+	</div-->
+	<table width='100%'>
+		<tr>
+			<!-- <Td colspan='1' align='center' style='vertical-align: middle'>
+					<img src="{VGAMBAR}{RS_LOGO_PRINT}" style="width: 10px; height: 10px;">
+			</Td> -->
+			<Td colspan='2' style='vertical-align: middle'>
+					<span class="nme">{RS NAME}</span><br>
+					<span>{RS ADDRESS}</span><br>
+					<span>Phone : {RS PHONE}, Fax : {RS_FAX}</span><br>
+					<span>{RS CITY} - {RS PROVINSI}</span>
+			</Td>
+			<Td colspan='3' align='center' style='vertical-align: middle'>
+				<div class="dot" style="border:none;"><h3><b>{STATUS_HUNIAN_KAMAR}</b></h3></div>
+			</Td>
+			<Td colspan='2' style='vertical-align: middle'>
+				<div id="hhr" class="hlf" style="padding:18px 10px 0;font-weight:bold;width:90%;">
+					<ul>
+						<li>
+							<span>Hari</span>
+							: {VDAY}
+						</li>
+						<li>
+							<span>Tanggal</span>
+							: {VTGL}
+						</li>
+						<li>
+							<span>Petugas</span>
+							: {VPETUGAS}
+						</li>
+					</ul>
+				</div>
+			</Td>
+		</tr>
+	</table>
+<!-- BEGIN DYNAMIC BLOCK: jumlah_pasien -->
+<!-- END DYNAMIC BLOCK: jumlah_pasien --> 
+	<table width="100%" class="bdr1 pad" border="1">
+		<thead align="center" style="margin-top:8px;"> 
+			<tr>
+				<th style="display:">{RUANG_/_KAMAR}</th>
+				<th>{NO._TEMPAT_TIDUR}</th>
+				<!-- <th>{KELAS_MIN}</th> -->
+				<th>{NAMA_PASIEN}</th>
+				<th>{DOKTER}</th>
+				<th>{DIAGNOSA_AWAL}</th>
+				<!-- <th>{TANGGAL_REG}</th> -->
+				<th>Hari Rawat</th>
+				<th>{PENJAMIN}</th>
+				<th>Keterangan</th>
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr> 
+				<td align="left" style="display:">{ROOMNO}&nbsp;</td>
+				<td align="center" bgcolor="{CBEDTYPE}">{BEDNO}{BEDTYPE}&nbsp;</td>
+				<!-- <td align="center" >{VKELAS_MIN}&nbsp;</td> -->
+				<!-- <td align="left">{NOREG} {SEXIMG}{NAMA} {VSTAR}&nbsp;</td> -->
+				<td align="left"><b></b> {NAMA} <span><b>{SEXIMG} {NOREG}</b></span></td>
+				<td>{VDOK}</td>
+				<td>{VDIAG}</td>
+				<!-- <td align="center">{VTANGGAL_REG}&nbsp;</td> -->
+				<td align="center">{VHARI_RAWAT}&nbsp;</td>
+				<td align="center">{VPENJAMIN}&nbsp;</td>
+				<td width="5%">&nbsp;</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+	</table>
+	<br>
+	<table width="60%" class="bdr1 pad">
+		<tr>
+			<th colspan="2">DP</th>
+			<th colspan="2">DS</th>
+			<th colspan="2">DM</th>
+		</tr>
+		<!-- BEGIN DYNAMIC BLOCK: row_rooms -->	
+		<tr>
+			<td width="10%">{ROOMS}</td><td>:&nbsp;</td>
+			<td width="10%">{ROOMS}</td><td>:&nbsp;</td>			
+			<td width="10%">{ROOMS}</td><td>:&nbsp;</td>
+		</tr>
+		<!-- END DYNAMIC BLOCK: row_rooms -->
+	</table>
+	  
+		
+	<!-- BEGIN DYNAMIC BLOCK: legend_entry -->
+	<!-- END DYNAMIC BLOCK: legend_entry -->
+</div>
+<!-- end view_brg_sedia_xls.html -->

@@ -1,0 +1,50 @@
+<!-- start inputcalendar.html -->
+<script language="JavaScript">
+function removeItem(itemNo){
+	document.location = "?mod=payroll_calendar_popup&cmd=add_calendar&status=remove_day&num=" + itemNo;
+}
+function save(){
+//	window.alert("New Holiday Has Entered");
+	document.location= "?mod=payroll_calendar&cmd=list_calendar";
+	window.close();
+}
+</script>
+<table width="20%">
+    <tr> 
+      <td>{TITLE}</td>
+    </tr>
+    <tr> 
+      <td>{CALENDAR} </td>
+    </tr>
+  </table> 
+  {MESSAGE}
+<form action="?mod=payroll_calendar_popup&cmd=act_add_calendar&key_tahun={KEY_TAHUN}" method="post">
+  <table width="30%">
+    <tr> 
+      <td colspan="2">{TITLE1}</td>
+    </tr>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr> 
+      <td width="88%">{VTANGGAL}</td>
+      <td width="12%"><input type="button" name="Submit" value="D" onClick="removeItem({VNUM})"></td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: row --> 
+    <tr> 
+      <td colspan="2"></td>
+    </tr>
+    <tr> 
+      <td colspan="2"> 
+	  
+          <input type="submit" name="save" value="Save" {DISABLED}>
+
+         <input type="button" name="cancel" value="Cancel" onClick="window.close();">
+<!--
+          <input type="button" name="cancel" value="Cancel" onClick="document.location='?mod=payroll_calendar&cmd=list_calendar'">
+-->
+				<input type="hidden" name="key_tahun" value="{KEY_TAHUN}">
+        </td>
+    </tr>
+  </table>
+</form> 
+</body>
+</html>

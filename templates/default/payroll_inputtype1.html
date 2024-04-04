@@ -1,0 +1,98 @@
+<!-- start inputtype1.html -->
+<script language="JavaScript">
+
+function checkForm(frm){
+	if(frm.code.value == ""){
+		window.alert("You must insert the Code Value");
+		frm.code.focus();
+		return false;
+	}
+	if(frm.name.value == ""){
+		window.alert("You must insert the Name Value");
+		frm.name.focus();
+		return false;	
+	}
+	return true;
+}
+
+function add_component()
+{
+	var txt_formula = $("#txt_formula").val();
+	var comp_id = $("#kopid_add").val();
+	var comp_txt =  $("#kopid_add option:selected").text();
+	var ada = false;
+	$("input[type='hidden'][name='kid']").each(function(){
+		if($(this).val() == comp_id)
+		{
+			alert('Komponen sudah ada, silahkan pilih komponen yang lain.');
+			ada = true;
+		}
+	});
+	
+	if(!ada)
+	{
+		$('#myTable tr:last').before('<tr><td>'+comp_txt+'<input type="hidden" name="k['+comp_id+']" id="k_'+comp_id+'" value="'+txt_formula+'" /><input type="hidden" name="kid" id="kid" value="'+comp_id+'" /></td><td colspan="2"><div id="f_'+comp_id+'" >'+txt_formula+'</div></td><td align="center"><input type="button" value="Edit"  onclick="edit_component('+comp_id+');" /> <input type="button" value="Delete" onclick="$(this).parent().parent().remove()" /></td></tr>');	
+	}
+}
+
+function edit_component(kopid)
+{
+	var txt_formula = $("#k_"+kopid+"").val();
+	
+	$('#f_'+kopid+'').html('<input type="text" id="e_'+kopid+'" value="'+txt_formula+'" style="width: 90%" /> <img src="images/mark4.gif" onclick="saveedit_component('+kopid+');" />');
+}
+
+function saveedit_component(kopid)
+{
+	var txt_formula = $("#e_"+kopid+"").val();
+	$('#f_'+kopid+'').html(txt_formula);
+	$("#k_"+kopid+"").val(txt_formula);
+}
+</script>
+
+<h1>Edit Employee Type</h1>
+<form name="form1" method="post" action="?mod=payroll_employeetype&cmd=act_add_employeetype&etid={ETID}&status={STATUS}" onSubmit="return checkForm(this);">
+<div class="listing">
+<table width="100%" id="myTable">
+          <tr>
+            <td width="25%" class="label">{CODE}</td>
+            <td width="25%"><input type="text" name="code" value="{VCODE}" {disabled} /></td>
+            <td width="25%" class="label">{NAME}</td>
+            <td width="25%"><input type="text" name="name" value="{VNAME}" /></td>
+          </tr>
+          <tr>
+          	<td>&nbsp;</td>
+            <td colspan="2">&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr> 
+            <th>{NAMA_KOMPONEN}</th>
+            <th colspan="2">{FORMULA}</th>
+            <th>&nbsp;</th>
+    			</tr>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <tr> 
+          <td><!--<input type="checkbox" name="k[{KOPID}]" value="checked" {CHECK} >-->{KOM_NAME} 
+            <input type="hidden" name="k[{KOPID}]" id="k_{KOPID}" value="{VFORMULA}" />
+            <input type="hidden" name="kid" id="kid" value="{KOPID}" />
+          </td>
+          <td colspan="2"><div id="f_{KOPID}" >{VFORMULA}</div></td>
+          <td align="center"><input type="button" value="Edit" onclick="edit_component({KOPID});" style="display:{E_DISP}" /> <input type="button" value="Delete" onclick="$(this).parent().parent().remove();
+" /></td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+        <tr>
+        	<td class="label">Add Component : {CB_COMPONENT}
+          <td colspan="3" class="label">Formula : 
+        	  <input type="text" name="txt_formula" id="txt_formula" value="" style="width:60%" /> 
+            <input type="button" name="add_componenr" value="Add" onclick="add_component()" /> <br />
+            <i>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Parameter : SALLARY, WORK_DAY, OVERTIME</i>
+            </td>
+     	</tr>
+  </table>
+  </div>
+<input type="submit" name="Submit" value="Save">
+<input type="button" name="Submit2" value="Cancel" onClick="history.back();">
+<input type="button" name="Submit3" value="Help" onClick="NewWindow('?mod=payroll_employeetype_popup&cmd=detail_fungsi', '', 500, 250, 'yes');">
+</form>
+<!-- end inputtype1.html -->

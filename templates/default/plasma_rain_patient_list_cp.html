@@ -1,0 +1,38 @@
+<!-- start plasma_rain_patient_list.html -->
+    <!--table width="100%">
+        <thead>
+        <tr><th width="7%" align="center">{ROOM}</th>
+        <th width="42%">{NAME}</th>
+        <th width="33%">{DOCTOR}</th>
+        <th width="18%" align="center">{REG_DATE}</th>
+        </thead>
+        <tr>
+        <td colspan="4">
+        
+		<script type="text/javascript" src="images/assets/scripts/marquee.js"></script>
+        -->
+        <div class="fadertop"></div>
+        <div class="faderbottom"></div>
+        <ul class="list">
+        <marquee behavior="scroll" direction="down" scrollamount="2" scrolldelay="0" height="100%" width="100%" onmouseover="this.stop()" onmouseout="this.start()">
+            <!-- BEGIN DYNAMIC BLOCK: row -->	
+            <li>
+                <div class="mrn">
+                	<span class="mrntitle">ROOM</span>
+                    <span class="mrnnumber">{ROOMNO} </span>
+                </div>
+                <div class="name">{NAMA}</div>
+                <div class="room">MRN: {VMRN} / <span class="date">{REG_DATE}:</span> {VTANGGAL_MSK}
+                </div>
+                <!--span>{SEXIMG} <br />{VSTAR}</span-->
+                <div class="doctor">{DOCTOR} : <span class="doctor">{VDOCTOR}</span></div>
+                <div class="clear"></div>
+            </li>
+            <!-- END DYNAMIC BLOCK: row -->
+        </marquee>
+        </ul>
+        <!--/td>
+        </tr>
+    </table-->
+    <META http-equiv="refresh" content="200;URL={VURL}">
+<!-- end plasma_rain_patient_list.html -->

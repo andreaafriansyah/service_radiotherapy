@@ -1,0 +1,160 @@
+<!-- start af_plasmauser_reslist.html -->
+<script>
+function addItem(no_antrian,no_rm,nama_pasien,status,plasma)
+{
+	//cek current di plasma
+	var tblList     = document.getElementById("tblresep");
+    var tblBody     = tblList.tBodies[0];
+	var lastRow     = tblBody.rows.length;
+	var row         = tblBody.insertRow(lastRow);
+	
+	var whitecircle = "<img src='images/farmasi_plasma/whitecircle.png' width='15px' />";
+	var blackcircle = "<img src='images/farmasi_plasma/blackcircle.png' width='15px' />";
+	if(status==3){
+		statsudah = whitecircle;
+		statbelum = blackcircle;
+	}else if(status==4){
+		statsudah = blackcircle;
+		statbelum = whitecircle;
+	}else{
+		statsudah = whitecircle;
+		statbelum = whitecircle;
+	}
+	
+	var newCell0 	= row.insertCell(0);
+    newCell0.align 	= "center";
+	newCell0.style.border = "1px solid #333333";
+	if((plasma=='')||(plasma=='{plasmoid}'))
+		newCell0.innerHTML = '<div onclick="jump('+no_antrian+');" style="cursor:pointer" id="'+no_antrian+'_noantrian" >'+no_antrian+'</div>';
+    else
+		newCell0.innerHTML = "<div id='"+no_antrian+"_noantrian'>"+no_antrian+"</div>";
+		
+	var newCell1 	= row.insertCell(1);
+    newCell1.align 	= "center";
+	newCell1.style.border 	= "1px solid #333333";
+	newCell1.innerHTML = "<div id='"+no_antrian+"_norm'>"+no_rm+"</div>";
+	
+	var newCell2 	= row.insertCell(2);
+    newCell2.align 	= "left";
+	newCell2.style.border 	= "1px solid #333333";
+	newCell2.innerHTML = "<div id='"+no_antrian+"_namapasien'>&nbsp;&nbsp;"+nama_pasien+"</div>";
+	
+	var newCell3 	= row.insertCell(3);
+    newCell3.align 	= "center";
+	newCell3.style.border 	= "1px solid #333333";
+	newCell3.innerHTML = "<div id='"+no_antrian+"_sdh'>"+statsudah+"</div>";
+	
+	var newCell4 	= row.insertCell(4);
+    newCell4.align 	= "center";
+	newCell4.style.border 	= "1px solid #333333";
+	newCell4.innerHTML = "<div id='"+no_antrian+"_blm'>"+statbelum+"</div>";
+	
+}
+
+function clearListPengganti() {
+	var tblList     = document.getElementById("tblresep");
+    var tblBody     = tblList.tBodies[0];
+	var lastRow     = tblBody.rows.length;
+    for(var i=lastRow-1;i>=0;i--) {
+		tblBody.deleteRow(i);
+	}
+}
+
+function show_list_resep(awal) {
+	$.post('?mod=ant_farmasi_user&cmd=listresep',{kode_gk:{kode_gk},awal:awal},
+		function(data) {
+			var hasil = $.evalJSON(data);
+			if(hasil[0].status=='1') {
+				window.parent.$('#vtot_nr').html(hasil[0].vtot_nr);
+				window.parent.$('#vtot_r').html(hasil[0].vtot_r);
+				clearListPengganti();
+				for(i=1;i<hasil[0].no;i++) {
+					addItem(hasil[i].vnoantrian,hasil[i].vnorm,hasil[i].vnamapas,hasil[i].status,hasil[i].plasmoid);
+				}
+				//update warna
+				updatewarna('r',parent.$('#curr_antrian_r').val());
+				updatewarna('nr',parent.$('#curr_antrian_nr').val());
+			}
+		}
+	);
+}
+
+function jump(no_antrian){
+	parent.click_cek_pasien('bebas','jump', no_antrian);
+}
+
+//ni fungsi buat ngupdategrid
+function updategrid(xcurrent,xcecked,xplasma){
+	if((xcurrent!='000')&&(xcurrent!='{rnr_limit}')){
+		var whitecircle = "<img src='images/farmasi_plasma/whitecircle.png' width='15px' />";
+		var blackcircle = "<img src='images/farmasi_plasma/blackcircle.png' width='15px' />";
+		if(xcecked=="blm"){
+			statsudah = whitecircle;
+			statbelum = blackcircle;
+		}else if(xcecked=="sdh"){
+			statsudah = blackcircle;
+			statbelum = whitecircle;
+		}else{
+			statsudah = whitecircle;
+			statbelum = whitecircle;
+		}
+		//alert(statsudah);alert(statbelum);
+		$('#'+xcurrent+"_sdh").html(statsudah);
+		$('#'+xcurrent+"_blm").html(statbelum);
+		$('#'+xcurrent+"_plasma").html('&nbsp;&nbsp;'+xplasma);
+	}
+}
+
+function updatewarna(xjenis, xcurrent, nilai_sbl){
+	var warnabodas = '';
+	if(xjenis=='nr'){
+		var warna = '#ff9933';
+	}else if(xjenis=='r'){
+		var warna = '#10ab17';
+	}
+	//sebelumnya di bodasin
+	$('#'+nilai_sbl+"_noantrian").css('background',warnabodas);
+	$('#'+nilai_sbl+"_norm").css('background',warnabodas);
+	$('#'+nilai_sbl+"_namapasien").css('background',warnabodas);
+	$('#'+nilai_sbl+"_sdh").css('background',warnabodas);
+	$('#'+nilai_sbl+"_blm").css('background',warnabodas);
+	//yg ayeuna diwarnain
+	$('#'+xcurrent+"_noantrian").css('background',warna);
+	$('#'+xcurrent+"_norm").css('background',warna);
+	$('#'+xcurrent+"_namapasien").css('background',warna);
+	$('#'+xcurrent+"_sdh").css('background',warna);
+	$('#'+xcurrent+"_blm").css('background',warna);
+}
+
+function setAutoRefreshList(awal)
+{
+	//per 8 detik ngerefresh data
+	show_list_resep(awal);
+	setTimeout("setAutoRefreshList(1)",8000);
+}
+
+$(document).ready(function () {
+	setAutoRefreshList(0);
+});
+
+
+
+</script>
+<table id="tblresep" style="background:#FFFFFF;border: 1px solid #333333; width:100%;font: 0.7em bold Arial, Helvetica, sans-serif; text-align:center;">
+<thead>
+<tr style="color:#FFFFFF; background:#333333;">
+	<td rowspan="2" style="border-right:1px solid #FFFFFF">NO ANTRIAN</td>
+    <td rowspan="2" style="border-right:1px solid #FFFFFF">NO RM</td>
+    <td rowspan="2" style="border-right:1px solid #FFFFFF">NAMA PASIEN</td>
+    <td colspan="2">STATUS</td>
+    <!-- td rowspan="2" style="border-left:1px solid #FFFFFF">PLASMA</td -->
+    </tr>
+<tr style="color:#FFFFFF; background:#333333;">
+	<td style="border-right:1px solid #FFFFFF; border-top:1px solid #FFFFFF;">SDH DIAMBIL</td>
+    <td style="border-top:1px solid #FFFFFF;">BLM DIAMBIL</td></tr>
+</thead>
+<tbody>
+</tbody>
+</table>
+
+<!-- end af_plasmauser_reslist.html -->

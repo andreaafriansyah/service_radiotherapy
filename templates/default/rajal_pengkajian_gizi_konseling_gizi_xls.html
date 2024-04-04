@@ -1,0 +1,253 @@
+<script src="images/adm.js"></script>
+<script type="text/javascript">
+function printPage() 
+{   
+  document.getElementById('divButtons').style.display='none'; 
+  window.print();
+    document.getElementById('divButtons').style.display='';
+  return false;
+} 
+
+function hideMe(id) {
+    document.getElementById(id).style.display = 'none';  
+}
+
+</script>
+<style type="text/css">
+table {
+    border-collapse:inherit;
+    border-spacing: 0;
+}
+
+textarea{
+    border: none;
+}
+</style>
+
+<div class="print">
+	<div class="subwrap">
+		<table width="100%" border="1">
+	        <tr>
+	            <td rowspan="7" align="center" width="15%" style="vertical-align: middle;"><img src="images/logo.png" width="50px;"><br><br><p style="font-size: 14px;"><b>RS ROEMANI MUHAMMADIYAH SEMARANG</b></p></td>
+	            <td colspan="7" align="center"><p style="font-size: 14px;"><b>LEMBAR PERMINTAAN KONSELING GIZI</b></p></td>
+	        </tr>
+	        <tr>
+	        	<td>Nama</td>
+	        	<td colspan="2">: {NAMA_PASIEN}</td>
+	        	<td>Ruang</td>
+	        	<td colspan="3">: {RUANG}</td>
+	        </tr>
+	        <tr>
+	        	<td>NO RM</td>
+	        	<td colspan="2">: {NORM}</td>
+	        	<td>Kelas</td>
+	        	<td colspan="3">: {KELAS}</td>
+	        </tr>
+	        <tr>
+	        	<td>Tgl Lahir</td>
+	        	<td colspan="2">: {TGL_LAHIR}</td>
+	        	<td>Tgl Masuk</td>
+	        	<td colspan="3">: {TGL_MASUK}</td>
+	        </tr>
+	        <tr>
+	        	<td>Jenis Kelamin</td>
+	        	<td colspan="2">: {JK}</td>
+	        	<td>Jam</td>
+	        	<td colspan="3">: {JAM}</td>
+	        </tr>
+	        <tr>
+	        	<td colspan="7" align="center" style="background-color: yellow; height: 20px;">Tempelkan barcot bila tersedia</td>
+	        </tr>
+	    </table>
+		<table width="100%" border="1">
+			<tbody>
+				<tr>
+					<td colspan="4"><b>Yth. Dietisien / Ahli Gizi</b></td>
+					<td class="label" style="font-weight: bold;">Tanggal</td>
+					<td>{TNOW}</td>
+					<td class="label" style="font-weight: bold;">Dokter penanggung jawab</td>
+					<td>{DOKTER}</td>
+				</tr>
+				<tr>
+					<td class="label" style="font-weight: bold;" colspan="2">Mohon dilakukan</td>
+					<td colspan="6">
+						{VMD1}
+						{VMD2}
+					</td>
+				</tr>
+				<tr>
+					<td colspan="2" class="label" style="font-weight: bold;">Berat Badan</td>
+					<td colspan="2">{BB1}</td>
+					<td colspan="2" class="label" style="font-weight: bold;">Tinggi Badan</td>
+					<td colspan="2">{TB1}</td>
+				</tr>
+				<tr>
+                	<td colspan="8" class="group tits top" style="font-weight: bold;">Hasil Pemeriksaan Klinik / Pemeriksaan Laboratorium Penting</td>
+                </tr>
+                <tr>
+                	<td colspan="8">
+                		{brpemeriksaan_klinik}
+                	</td>
+                </tr>
+                <tr>
+                	<td colspan="8" class="group tits top" style="font-weight: bold;">Diagnosis Medis</td>
+                </tr>
+                <tr>
+                	<td colspan="8">
+                		{brdiagnosis_medis}
+                	</td>
+                </tr>
+                <tr>
+                	<td colspan="8" class="group tits top" style="font-weight: bold;">Pengobatan Penting</td>
+                </tr>
+                <tr>
+                	<td colspan="8">
+                		{brpengobatan_penting}
+                	</td>
+                </tr>
+                <tr>
+                	<td colspan="8" class="group tits top" style="font-weight: bold;">Diet yang Dianjurkan</td>
+                </tr>
+                <tr>
+                	<td colspan="8">
+                		{brdiet_yg_dianjurkan}
+                	</td>
+                </tr>
+                <tr>
+                    <td colspan="7"></td>
+                    <td align="center" width="20%">
+                        Dokter yang Meminta, <br>
+                        <br><br><br>
+                        {DOKTERNYA}<br>
+                        Tanda Tangan dan Nama Terang
+                    </td>
+                </tr>
+                <tr>
+                	<td colspan="8" class="group tits" style="font-weight: bold;" align="center">Pengkajian Gizi oleh Dietisien</td>
+                </tr>
+                <tr>
+                	<td colspan="8" class="group tits top" styl    >a. Antropometri</td>
+                </tr>
+                <tr>
+                	<td colspan="4">
+                		{BRANTHROPOMETRI}
+                	</td>
+                    <td>BB: {BB} kg<br>TB: {TB} cm</td>
+                    <td>LILA: {LILA}<br>IMT: {IMT}</td>
+                    <td colspan="2">Perubahan BB: {PERUBAHAN_BB}</td>
+                </tr>
+                <tr>
+                	<td colspan="8" class="group tits top" style="font-weight: bold;">b. Biokimia</td>
+                </tr>
+                <tr>
+                	<td colspan="8">
+                		{BRBIOKIMIA}
+                	</td>
+                </tr>
+
+                <tr>
+                	<td colspan="8" class="group tits top" style="font-weight: bold;">c. Klinis / Fisik</td>
+                </tr>
+                <tr>
+                	<td colspan="8">
+                		{BRKLINIS_FISIK}
+                	</td>
+                </tr>
+                <tr>
+                	<td colspan="8" class="group tits top" style="font-weight: bold;">d. Riwayat Gizi</td>
+                </tr>
+                <tr>
+                	<td colspan="8">
+                		{BRRIWAYAT_GIZI}
+                	</td>
+                </tr>
+                <tr>
+                	<td colspan="8" class="group tits top" style="font-weight: bold;">e. Riwayat Personal</td>
+                </tr>
+                <tr>
+                	<td colspan="8">
+                		{BRRIWAYAT_PERSONAL}
+                	</td>
+                </tr>
+                <tr>
+                	<td colspan="8" class="group tits top" style="font-weight: bold;">Diagnosis Gizi</td>
+                </tr>
+                <tr>
+                	<td colspan="8">
+                		{BRDIAGNOSIS_GIZI}
+                	</td>
+                </tr>
+                <tr>
+                	<td colspan="8" class="group tits" style="font-weight: bold;" align="center">INTERVENSI GIZI</td>
+                </tr>
+                <tr>
+                	<td colspan="8" class="group tits top" style="font-weight: bold;">a. Tujuan</td>
+                </tr>
+                <tr>
+                	<td colspan="8">
+                		{BRTUJUAN}
+                	</td>
+                </tr>
+                <tr>
+                	<td colspan="8" class="group tits top" style="font-weight: bold;">b. Intervensi</td>
+                </tr>
+                <tr>
+                	<td class="label" style="font-weight: bold;" colspan="2">Jenis diet</td>
+                	<td colspan="2">{JENIS_DIET}</td>
+                	<td class="label" style="font-weight: bold;" colspan="2">Kebutuhan gizi</td>
+                	<td colspan="2">{KEBUTUHAN_GIZI}</td>
+                </tr>
+                <tr>
+                	<td class="label" style="font-weight: bold;" colspan="2">Bentuk makanan</td>
+                	<td colspan="2">{BENTUK_MAKANAN}</td>
+                	<td class="label" style="font-weight: bold;" colspan="2">Energi</td>
+                	<td colspan="2">{ENERGI} Kal</td>
+                </tr>
+                <tr>
+                	<td class="label" style="font-weight: bold;" colspan="2">Frekuensi</td>
+                	<td colspan="2">{FREKUENSI}</td>
+                	<td class="label" style="font-weight: bold;" colspan="2">Protein</td>
+                	<td colspan="2">{PROTEIN} g</td>
+                </tr>
+                <tr>
+                	<td class="label" style="font-weight: bold;" colspan="2">Rute pemberian</td>
+                	<td colspan="2">{RUTE_PEMBERIAN}</td>
+                	<td class="label" style="font-weight: bold;" colspan="2">Lemak</td>
+                	<td colspan="2">{LEMAK} Kal</td>
+                </tr>
+                <tr>
+                	<td colspan="2"></td>
+                	<td colspan="2"></td>
+                	<td class="label" style="font-weight: bold;" colspan="2">Karbohidrat</td>
+                	<td colspan="2">{KARBOHIDRAT} Kal</td>
+                </tr>
+                <tr>
+                	<td colspan="8" class="group tits top" style="font-weight: bold;">c. Konseling Gizi / Intervensi</td>
+                </tr>
+                <tr>
+                	<td colspan="8">
+                		{brkonseling_gizi}
+                	</td>
+                </tr>
+                <tr>
+                	<td colspan="8" class="group tits top" style="font-weight: bold;">Rencana Monitoring dan Evaluasi Gizi</td>
+                </tr>
+                <tr>
+                	<td colspan="8">
+                		{brrencana_monitoring}
+                	</td>
+                </tr>
+                <tr>
+                	<td colspan="4" width="50%" align="center">
+                		Tanda Tangan Ahli Gizi<br>
+                		Dietesien / Ahli Gizi<br><br><br><br>
+                        {PERAWATNYA}
+                	</td>
+                	<td colspan="4" width="50%" align="center">
+                		Tanggal {TNOW}
+                	</td>
+                </tr>
+			</tbody>
+		</table>
+	</div>
+</div>

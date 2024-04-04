@@ -1,0 +1,614 @@
+<script src="images/adm.js"></script>
+<script type="text/javascript">
+function printPage() 
+{   
+  document.getElementById('divButtons').style.display='none'; 
+  window.print();
+    document.getElementById('divButtons').style.display='';
+  return false;
+} 
+
+function hideMe(id) {
+    document.getElementById(id).style.display = 'none';  
+}
+
+</script>
+<style type="text/css">
+table {
+    border-collapse:inherit;
+    border-spacing: 0;
+    border-right: 1px solid black;
+    border-bottom: 1px solid black;
+}
+</style>
+
+<!-- B: Page Print -->
+<div class="print_function" id="divButtons">
+  <input type="button" id="print" name="print" value="Print" onclick="printPage();" />
+ <!-- <input type="button" id="show" value="Reload" onclick="window.location.reload();" />-->
+  <input type="button" value="Close" onclick="window.close();" />  
+  <div style="float: right; font-family: arial verdana; font-size: 9pt; display:none"></div>
+</div>   
+<div class="print">
+    <div id="kaji-1">
+            <table width="100%" border="1" style="border-bottom: 1px solid black;">
+                <tr>
+                    <td rowspan="4" align="center" width="15%"><img src="{VLOGO_PRINT}" width="50px;"><br><br><p style="font-size: 14px; text-transform: uppercase;"><b>{VCOMPANY_NAME}</b></p></td>
+                    <td colspan="2" rowspan="3" align="center"><p style="font-size: 14px;"><b>ASESMEN PASIEN RAWAT INAP</b></p></td>
+                    <td colspan="2" width="40%">Nama : {NAMA_PASIEN}</td>
+                </tr>
+                <tr>
+                    <td colspan="2">NO RM : {NORM}</td>
+                </tr>
+                <tr>
+                    <td colspan="2">Tgl Lahir / Umur : {TGL_LAHIR} / {UMUR}</td>
+                </tr>
+                <tr>
+                    <td colspan="4" align="center">Tempelkan barcot / stiker identaitas pasien bila tersedia</td>
+                </tr>
+            </table>
+            <table width="100%" border="1">
+              <tr>
+                <td class="label">Cara masuk: </td>
+                <td>
+                  {CARA_MASUK}
+                </td>
+                <td class="label">Awal Masuk</td>
+                <td>
+                  {ASAL_MASUK}
+                </td>
+              </tr>
+              <tr>
+                <td class="label">Pengkajian nyeri</td>
+                <td colspan="3">
+                  skala nyeri sebelumnya ({SKALA_NYERI_SEBELUMNYA}) &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                  skala nyeri saat ini ({SKALA_NYERI_SAAT_INI}) &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                  perlu dikaji ulang setiap ({DIKAJI_ULANG_SETIAP}) jam sekali</td>
+              </tr>
+            </table>
+            <table width="100%" border="1">
+                <tbody>
+                    <tr>
+                        <td colspan="4" class="group tits">Pengkajian Tingkat Ketergantungan Pasien</td>
+                    </tr>
+                    <tr>
+                        <tr style="font-weight: bold;">
+                            <td class="label" width="25%">INDIKATOR</td>
+                            <td colspan="3" class="label" width="75%">KETERANGAN</td>
+                        </tr>
+                        <tr>
+                           <td class="label">Kesadaran</td>
+                           <td colspan="3">
+                             {VKESADARAN1}
+                             {VKESADARAN2}
+                             {VKESADARAN3}
+                           </td>
+                        </tr>
+                        <tr>
+                           <td class="label">Observasi TTV</td>
+                           <td colspan="3">
+                             {VOBSERVASI1}
+                             {VOBSERVASI2}
+                             {VOBSERVASI3}
+                           </td>
+                        </tr>
+                        <tr>
+                           <td class="label">Respirasi</td>
+                           <td colspan="3">
+                            {VRESPIRASI1}
+                            {VRESPIRASI2}
+                            {VRESPIRASI3}
+                           </td>
+                        </tr>
+                        <tr>
+                           <td class="label">Kebersihan diri</td>
+                           <td colspan="3">
+                            {VKEBERSIHAN1}
+                            {VKEBERSIHAN2}
+                            {VKEBERSIHAN3}
+                           </td>
+                        </tr>
+                        <tr>
+                           <td class="label">Makan</td>
+                           <td colspan="3">
+                            {VMAKAN1}
+                            {VMAKAN2}
+                            {VMAKAN3}
+                           </td>
+                        </tr>
+                        <tr>
+                           <td class="label">Minum</td>
+                           <td colspan="3">
+                            {VMINUM1}
+                            {VMINUM2}
+                            {VMINUM3}
+                           </td>
+                        </tr>
+                        <tr>
+                           <td class="label">Pengobatan</td>
+                           <td colspan="3">
+                            {VPENGOBATAN1}
+                            {VPENGOBATAN2}
+                            {VPENGOBATAN3}
+                           </td>
+                        </tr>
+                        <tr>
+                           <td class="label">Mobilisasi</td>
+                           <td colspan="3">
+                            {VMOBILISASI1}
+                            {VMOBILISASI2}
+                            {VMOBILISASI3}
+                           </td>
+                        </tr>
+                        <tr>
+                           <td class="label">Eliminasi</td>
+                           <td colspan="3">
+                            {VELIMINASI1}
+                            {VELIMINASI2}
+                            {VELIMINASI3}
+                           </td>
+                        </tr>
+                        <tr>
+                            <td colspan="4" class="label">Jumlah</td>
+                        </tr>
+                        <tr>
+                            <td style="font-weight: bold;">Kesimpulan</td>
+                            <td colspan="3">
+                              {VKESIMPULAN1}
+                              {VKESIMPULAN2}
+                              {VKESIMPULAN3}
+                              {VKESIMPULAN4}
+                           </td>
+                        </tr>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <!-- End PENGKAJIAN AWAL -->
+
+        <!-- Start PENGKAJIAN NUTRISI -->
+        <div id="kaji-2">
+            <table width="100%" border="1">
+                <tbody>
+                    <tr>
+                        <td colspan="4" class="group tits">Pengkajian Nutrisi Untuk Pasien Dewasa / Ginekologi / Onkologi</td>
+                    </tr>
+                    <tr>
+                        <td class="label" style="font-weight: bold;" align="center">INDIKATOR</td>
+                        <td class="label" style="font-weight: bold;" align="center" colspan="3">KETERANGAN</td>
+                    </tr>
+                    <tr>
+                        <td class="label">Apakah pasien mengalami penurunan BB yang tidak diinginkan dalam 6 bulan terkahir?</td>
+                        <td colspan="3">
+                          {VPENURUNAN_BB1}
+                          {VPENURUNAN_BB2}
+                          {VPENURUNAN_BB3}
+                          {VPENURUNAN_BB4}
+                          {VPENURUNAN_BB5}
+                          {VPENURUNAN_BB6}
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="label">Apakah asupan makan berkurang karena tidak nafsu makan?</td>
+                        <td colspan="3">
+                          {VASUPAN_MAKANAN1}
+                          {VASUPAN_MAKANAN2}
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="label">Pasien dengan diagnosa khusus: </td>
+                        <td>
+                          {VDIAGNOSA_KHUSUS1}
+                          {VDIAGNOSA_KHUSUS2}
+                        </td>
+                        <td align="center" colspan="2">Total : {TOTAL_PENGKAJIAN_NUTRISI}</td>
+                    </tr>
+                    <tr>
+                        <td colspan="4">
+                            Bila skor >= 2atau pasien dengan diagnosa / kondisi khusus dilakukan pengkajian lanjut oleh ahli gizi<br>
+                            <b>Kesimpulan: </b> Berisiko malnutrisi: {VRISIKO_MALNUTRISI1} {VRISIKO_MALNUTRISI2}
+                        </td>
+                    </tr>
+                    <tr>
+                        <td colspan="4" class="group tits">Pengkajian Nutrisi Untuk Anak (1 bulan s.d 18 tahun) (Modifikasi STRONG-Kids)</td>
+                    </tr>
+                    <tr>
+                        <td class="label" style="font-weight: bold;" align="center">INDIKATOR</td>
+                        <td class="label" style="font-weight: bold;" align="center" colspan="3">KETERANGAN</td>
+                    </tr>
+                    <tr>
+                        <td class="label">Apakah pasien kurus?</td>
+                        <td colspan="3">
+                          {VPASIEN_KURUS1}
+                          {VPASIEN_KURUS2}
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="label" >Apakah ada penurunan BB selama satu bulan terakhir?<br>Unutk bayi < 1 tahun : BB tidak naik selama 3 bulan terakhir</td>
+                        <td colspan="3">
+                          {VPENURUNAN_BB_11}
+                          {VPENURUNAN_BB_12}
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="label">Apakah terdapat salah satu dari kondisi tersebut?<br> a. Diare > 5x / muntah > 3x dalam seminggu terakhir<br>b. Asupan makan berkurang selama 1 minggu</td>
+                        <td colspan="3">
+                          {VKONDISI1}
+                          {VKONDISI2}
+                        </td>
+                    </tr>
+                    </tr>
+                    <tr>
+                        <td class="label">Apakah ada penyakit atau keadaan yang mengakibatkan pasien beresiko malnutrisi?</td>
+                        <td colspan="3">
+                          {VPENYAKIT1}
+                          {VPENYAKIT2}
+                        </td>
+                    </tr>
+                    <tr>
+                        <td colspan="4">
+                            Jika ada salah satu jawaban "ya" dilakukan pengkajian lanjut oleh ahli gizi<br>
+                            <b>Kesimpulan: </b> Berisiko malnutrisi: {VRISIKO_MALNUTRISI_11} {VRISIKO_MALNUTRISI_12}
+                        </td>
+                    </tr>
+                    <tr>
+                        <td colspan="4" class="group tits">Pengkajian Nutrisi Untuk Pasien OBGYN</td>
+                    </tr>
+                    <tr>
+                        <td class="label" style="font-weight: bold;" align="center">INDIKATOR</td>
+                        <td class="label" style="font-weight: bold;" align="center" colspan="3">KETERANGAN</td>
+                    </tr>
+                    <tr>
+                        <td class="label">Apakah asupan makan berkurang karena tidak nafsu makan?</td>
+                        <td colspan="3">
+                          {VASUPAN_MAKANAN_11}
+                          {VASUPAN_MAKANAN_12}
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="label">Apakah ada gangguan metabolisme (DM, ganguan fungsi tiroid), infeksi kronis seperti HIV, TB Lupus, lainnya {KET_GANGGUAN_METABOLISME}</td>
+                        <td colspan="3">
+                          {VGANGGUAN_METABOLISME1}
+                          {VGANGGUAN_METABOLISME2}
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="label">Ada tambahan BB yang kurang atau berlebihan selama kehamilan</td>
+                        <td colspan="3">
+                          {VTAMBAHAN_BB1}
+                          {VTAMBAHAN_BB2}
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="label">Apakah Nilai HB < 10 g/dl atau < HCT 30%</td>
+                        <td colspan="3">
+                          {VNILAI_HB1}
+                          {VNILAI_HB2}
+                        </td>
+                    </tr>
+                    <tr>
+                        <td colspan="4">
+                            Jika ada salah satu jawaban "ya" dilakukan pengkajian lanjut oleh ahli gizi<br>
+                            <b>Kesimpulan: </b> Berisiko malnutrisi: {VRISIKO_MALNUTRISI_21} {VRISIKO_MALNUTRISI_22}
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <!-- End PENGKAJIAN NUTRISI -->
+
+        <!-- Start PENGKAJIAN LAINNYA -->
+        <div id="kaji-3">
+            <table width="100%" border="1">
+                <tbody>
+                    <tr>
+                        <td colspan="6" class="group tits">Neuro Motoro Sensorik</td>
+                    </tr>
+                    <tr>
+                        <td class="label">a. GCS: </td>
+                        <td colspan="5">E <u>{GCSE}</u>, V <u>{GCSV}</u>, M <u>{GCSM}</u></td>
+                    </tr>
+                    <tr>
+                        <td class="label">b. Status mental/mood: </td>
+                        <td colspan="5">{STATUS_MENTAL}{KET_STATUS_MENTAL}</td>
+                    </tr>
+                    <tr>
+                        <td class="label">c. Extremitas: Kekuatan tonus otot: </td>
+                        <td colspan="5">{EXTREMITAS}</td>
+                    </tr>
+                    <tr>
+                        <td class="label">&nbsp;&nbsp;&nbsp;&nbsp;Fraktur</td>
+                        <td colspan="5">{VFRAKTUR1} {VFRAKTUR2}, {KET_FRAKTUR}</td>
+                    </tr>
+                    <tr>
+                        <td class="label">&nbsp;&nbsp;&nbsp;&nbsp;Atropi Otot</td>
+                        <td colspan="5">{VATROPI_OTOT1}{VATROPI_OTOT2}, {KET_ATROPI_OTOT}</td>
+                    </tr>
+                    <tr>
+                        <td class="label">d. Pendengaran: </td>
+                        <td colspan="5">{VPENDENGARAN1}{VPENDENGARAN2}{VPENDENGARAN3}{VPENDENGARAN4}, {KET_PENDENGARAN}</td>
+                    </tr>
+                    <tr>
+                        <td class="label">e. Penglihatan: </td>
+                        <td colspan="5">{VPENGLIHATAN1}{VPENGLIHATAN2}{VPENGLIHATAN3}{VPENGLIHATAN4}, {KET_PENGLIHATAN}</td>
+                    </tr>
+                    <tr>
+                        <td class="label">f. Bicara: </td>
+                        <td colspan="5">{VBICARA} {VBICARA2}, {KET_BICARA}</td>
+                    </tr>
+                    <tr>
+                        <td colspan="6" class="group tits">Respirasi</td>
+                    </tr>
+                    <tr>
+                        <td class="label">a. Pola Pernafasan: </td>
+                        <td colspan="5">{VPOLA_PERNAFASAN}, {KET_POLA_PERNAFASAN}</td>
+                    </tr>
+                    <tr>
+                        <td class="label">&nbsp;&nbsp;&nbsp;&nbsp;Adakah</td>
+                        <td colspan="5">{VPOLA_PERNAFASAN1}</td>
+                    </tr>
+                    <tr>
+                        <td class="label">b. Batuk: </td>
+                        <td colspan="5">{VBATUK1} {VBATUK2}, {VKET_BATUK1} {VKET_BATUK2}</td>
+                    </tr>
+                    <tr>
+                        <td colspan="6" class="group tits">Sirkulasi</td>
+                    </tr>
+                    <tr>
+                        <td class="label">a. Ekstremitas: </td>
+                        <td colspan="5">{VEKSTREMITAS}</td>
+                    </tr>
+                    <tr>
+                        <td class="label">b. CRT: </td>
+                        <td colspan="5">{CRT} detik</td>
+                    </tr>
+                    <tr>
+                        <td class="label">c. Conjungtiva: anemis </td>
+                        <td colspan="5">{VCONJUNGTIVA1}{VCONJUNGTIVA2}</td>
+                    </tr>
+                    <tr>
+                        <td class="label">d. lainnya: </td>
+                        <td colspan="5">{LAINNYA}</td>
+                    </tr>
+                    <tr>
+                        <td colspan="6" class="group tits">Eliminasi</td>
+                    </tr>
+                    <tr>
+                        <td class="label">a. BAB: </td>
+                        <td colspan="5">{VBAB}, {KET_BAB}</td>
+                    </tr>
+                    <tr>
+                        <td class="label">b. BAK: </td>
+                        <td colspan="3">
+                            {VBAK}, {KET_BAK}
+                        </td>
+                        <td colspan="2">
+                            warna : {VWARNA_BAK}
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="label">c. Alat bantu: </td>
+                        <td colspan="5">{VALAT_BANTU}{VALAT_BANTU1}{VALAT_BANTU2}</td>
+                    </tr>
+                    <tr>
+                        <td class="label"></td>
+                        <td colspan="5">jenis kateter {JENIS_KATETER}, ukuran {UKURAN}, tanggal terakhir diganti {TGL_TERAKHIR_GANTI}</td>
+                    </tr>
+                    <tr>
+                        <td colspan="6" class="group tits">Persepsi dan Pemeliharaan Kesehatan</td>
+                    </tr>
+                    <tr>
+                        <td class="label">Kebiasaan bila sakit : </td>
+                        <td colspan="5">{VKEBIASAAN_BILA_SAKIT4}{VKEBIASAAN_BILA_SAKIT1}{VKEBIASAAN_BILA_SAKIT2}{VKEBIASAAN_BILA_SAKIT3}</td>
+                    </tr>
+                    <tr>
+                        <td colspan="6" class="group tits">Istirahat dan tidur</td>
+                    </tr>
+                    <tr>
+                        <td class="label">Gangguan istirahat / tidur : </td>
+                        <td colspan="5">{VGANGGUAN_ISTIRAHAT1}{VGANGGUAN_ISTIRAHAT2}, {KET_GANGGUAN_ISTIRAHAT}</td>
+                    </tr>
+                    <tr>
+                        <td colspan="6" class="group tits">Integritas Kulit</td>
+                    </tr>
+                    <tr>
+                        <td class="label">Adakah luka / lesi : </td>
+                        <td colspan="5">{VADAKAH_LUKA1}{VADAKAH_LUKA2}, {KET_ADAKAH_LUKA}</td>
+                    </tr>
+                    <tr>
+                        <td colspan="6" class="group tits">Koping Stres</td>
+                    </tr>
+                    <tr>
+                        <td class="label">Cara mengatasi masalah : </td>
+                        <td colspan="5">{KOPING_STRES}</td>
+                    </tr>
+                    <tr>
+                        <td colspan="6" class="group tits">Nilai-nilai dan Kepercayaan</td>
+                    </tr>
+                    <tr>
+                        <td class="label">Ketaatan menjalankan ibadah, kebutuhan pelayanan / bimbingan rohani, jelaskan : </td>
+                        <td colspan="5">
+                            {NILAI_KEPERCAYAAN}
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <!-- End PENGKAJIAN LAINNYA -->
+
+        <!-- Start PENGKAJIAN KHUSUS PASIEN OBGYN -->
+        <div id="kaji-4">
+            <table width="100%" border="1">
+                <tbody>
+                    <tr>
+                        <td colspan="6" class="group tits">OBSTETRIK</td>
+                    </tr>
+                    <tr>
+                        <td class="label">Abdomen, Inspeksi : </td>
+                        <td colspan="5">{VABDOMEN1}{VABDOMEN2}{VABDOMEN3}{VABDOMEN4}{VABDOMEN5}{VABDOMEN6}{VABDOMEN7}{VABDOMEN8}</td>
+                    </tr>
+                    <tr>
+                        <td class="label">Palpasi : </td>
+                        <td>{PALPASI_TFU} cm</td>
+                        <td class="label">Letak punggung : </td>
+                        <td>{VPALPASI_LETAK_PUNGGUNG}</td>
+                        <td class="label">Presentasi : </td>
+                        <td>{VPALPASI_PRESENTASI}</td>
+                    </tr>
+                    <tr>
+                        <td class="label"></td>
+                        <td colspan="5">{VPALPASI1}{VPALPASI2}{VPALPASI3}</td>
+                    </tr>
+                    <tr>
+                        <td class="label">Auskultasi : </td>
+                        <td>DJJ {AUSKULTASI_DJJ} /menit</td>
+                        <td colspan="2">{VAUSKULTASI1}{VAUSKULTASI2}</td>
+                        <td colspan="2"></td>
+                    </tr>
+                    <tr>
+                        <td class="label">Bagian terendah : </td>
+                        <td colspan="5">{BAGIAN_TERENDAH}</td>
+                    </tr>
+                    <tr>
+                        <td class="label">His / Kontraksi : </td>
+                        <td>{KET_HIS}</td>
+                        <td colspan="2">{VHIS1}{VHIS2}</td>
+                        <td colspan="2"></td>
+                    </tr>
+                    <tr>
+                        <td class="label">Taksiran Berat janin : </td>
+                        <td colspan="5">{TAKSIRAN_BERAT_JANIN} gram</td>
+                    </tr>
+                    <tr>
+                        <td colspan="6" class="group tits">GINEKOLOGI</td>
+                    </tr>
+                    <tr>
+                        <td class="label">Inspeksi: </td>
+                        <td>Pengeluaran per Vulva</td>
+                        <td colspan="4">{VINSPEKSI1}{VINSPEKSI2}{VINSPEKSI3}</td>
+                    </tr>
+                    <tr>
+                        <td class="label">Inspekulo: </td>
+                        <td colspan="3">Vagina {INSPEKULO}</td>
+                        <td colspan="2"></td>
+                    </tr>
+                    <tr>
+                        <td class="label">VT: </td>
+                        <td colspan="3">{VT}</td>
+                        <td colspan="2"></td>
+                    </tr>
+                    <tr>
+                        <td class="label">Kesan panggul: </td>
+                        <td colspan="5">{VKESAN_PANGGUL}, {KET_KESAN_PANGGUL}</td>
+                    </tr>
+                    <tr>
+                        <td colspan="6" class="group tits">NIFAS</td>
+                    </tr>
+                    <tr>
+                        <td class="label">TFU</td>
+                        <td>{TFU_1}</td>
+                        <td class="label">Lokhea</td>
+                        <td>{LOKHEA}</td>
+                        <td class="label">Kontraksi</td>
+                        <td>{KONTRAKSI}</td>
+                    </tr>
+                    <tr>
+                        <td class="label">Luka Jalan Lahir: </td>
+                        <td colspan="3">{LUKA_JALAN_LAHIR}</td>
+                        <td colspan="2"></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <!-- End PENGKAJIAN KHUSUS PASIEN OBGYN -->
+
+        <!-- Start PENGKAJIAN KHUSUS ANAK -->
+        <div id="kaji-5">
+            <table width="100%" border="1">
+                <tbody>
+                    <tr>
+                        <td colspan="4" class="group tits">HOSPITALISASI</td>
+                    </tr>
+                    <tr>
+                        <td class="label">Pernah dirawat sebelumnya : </td>
+                        <td>{VPERNAH_DIRAWAT1}{VPERNAH_DIRAWAT2}, {KET_PERNAH_DIRAWAT}</td>
+                    </tr>
+                    <tr>
+                        <td class="label">Adakah masalah selama perawatan di RS : </td>
+                        <td>{VMASALAH_PERAWATAN1}{VMASALAH_PERAWATAN2}, {KET_MASALAH_PERAWATAN}</td>
+                    </tr>
+                    <tr>
+                        <td colspan="4" class="group tits">RIWAYAT PERTUMBUHAN DAN PERKEMBANGAN</td>
+                    </tr>
+                    <tr>
+                        <td class="label">Saat Kehamilan : </td>
+                        <td>{VSAAT_KEHAMILAN1}{VSAAT_KEHAMILAN2}, {KET_SAAT_KEHAMILAN}</td>
+                    </tr>
+                    <tr>
+                        <td class="label">Saat Kelahiran : </td>
+                        <td>{VSAAT_KELAHIRAN1} {VSAAT_KELAHIRAN2}, {KET_SAAT_KELAHIRAN}</td>
+                    </tr>
+                    <tr>
+                        <td class="label">Imunisasi : </td>
+                        <td>{VIMUNISASI1}{VIMUNISASI2}, {KET_IMUNISASI}</td>
+                    </tr>
+                    <tr>
+                        <td class="label">Keterlambatan pertumbuhan : </td>
+                        <td>{VKETERLAMBATAN_PERTUMBUHAN1}{VKETERLAMBATAN_PERTUMBUHAN2}, {KET_KETERLAMBATAN_PERTUMBUHAN}</td>
+                    </tr>
+                    <tr>
+                        <td class="label">Keterlambatan perkembangan : </td>
+                        <td>{VKETERLAMBATAN_PERKEMBANGAN1}{VKETERLAMBATAN_PERKEMBANGAN2}{KET_KETERLAMBATAN_PERKEMBANGAN}</td>
+                    </tr>
+                    <tr>
+                        <td colspan="4" class="group tits">PENGKAJIAN KHUSUS LANSIA</td>
+                    </tr>
+                    <tr>
+                        <td class="label">Skrening Resiko Jatuh, nilai: </td>
+                        <td>{VSKRENING_RISIKO_JATUH1}{VSKRENING_RISIKO_JATUH2}{VSKRENING_RISIKO_JATUH3}</td>
+                    </tr>
+                    <tr>
+                        <td class="label">Kontraktur / nyeri gerak : </td>
+                        <td>{VKONTRAKTUR1}{VKONTRAKTUR2}, {KET_KONTRAKTUR}</td>
+                    </tr>
+                    <tr>
+                        <td class="label">Dikubitus : </td>
+                        <td>{VDIKUBITUS1}{VDIKUBITUS2}, {KET_DIKUBITUS}</td>
+                    </tr>
+                    <tr>
+                        <td class="label">Skor tes mini mental : </td>
+                        <td>{VSKOR_TES_MINI_MENTAL1}{VSKOR_TES_MINI_MENTAL2}{VSKOR_TES_MINI_MENTAL3}{VSKOR_TES_MINI_MENTAL4}</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <!-- End PENGKAJIAN KHUSUS ANAK -->
+
+         <!-- Start PENGKAJIAN MASALAH KEPERAWATAN -->
+        <div id="kaji-6">
+            <table width="100%" border="1">
+                <tbody>
+                    <tr>
+                        <td colspan="4" class="group tits">DAFTAR MASALAH KEPERAWATAN</td>
+                    </tr>
+                    <tr>
+                        <td>
+                          {VKEBERSIHAN_JALAN} {VPOLA_NAFAS} {VGANGGUAN_PERTUKARAN_GAS} {VPENURUNAN_CURAH_JANTUNG} 
+                          {VVOL_CAIRAN} {VDIARE} {VKONSTIPASI} {VRETENSIO_URINE} {VINKONTINENSIA_URINE}
+                          {VGANGGUAN_KESEIMBANGAN_CAIRAN} {VRISIKO_SYOK} {VRISIKO_CIDERA} {VPERUBAHAN_PERFUSI} 
+                          {VINTOLERANSI_AKTIFITAS} {VNYERI} {VPERUBAHAN_NUTRISI} {VHIPERTENSI} {VRISIKO_INFEKSI}
+                          {VGANGGUAN_MOBILITAS_FISIK} {VKURANG_PERAWATAN} {VGANGGUAN_POLA_TIDUR} {VGANGGUAN_INTEGRASI_KULIT}
+                          {VKURANG_PENGETAHUAN} {VKOPING_TIDAK_EFEKTIF} {VGANGGUAN_KOMUNIKASI_VERBAL} {VCEMAS}
+                          {VGANGGUAN_INTELEKTUAL} {VGANGGUAN_TUMBUH_KEMBANG} {VMASALAH_KEPERAWATAN1} {VMASALAH_KEPERAWATAN2}
+                          {VMASALAH_KEPERAWATAN3} {VMASALAH_KEPERAWATAN4} {VDIAGNOSA_KEBIDANAN} 
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+</div>
+
+  
+
+
+

@@ -1,0 +1,102 @@
+<!-- start message_browse_recipients -->
+<script language="JavaScript">
+/**
+ * Update recipients entries.
+ *
+ * @param object objChk Check box object.
+ * @param string text Option text.
+ * @param int value Option value.
+ * @param type Recipient type.
+ */
+function updateRecipients(objChk, text, value, type)
+{
+  if (objChk.checked) {
+    window.opener.addRecipient(text, value, type);
+  } else {
+    window.opener.removeRecipient(value, type);
+  }
+}
+
+function updateRecipientsByAll(objRadio1, text, value1, value2, type)
+{
+  if (value1 == 'allemployes') {
+	  window.opener.addRecipient(text, value1, type);
+	  window.opener.removeRecipient(value2, type);
+	} else {
+	  window.opener.addRecipient(text, value2, type);
+		window.opener.removeRecipient(value1, type);
+	}
+}
+</script>
+
+<div class="listing">
+<div class="tableFoot">{ALPHANAV}</div>
+<table width="100%">
+<form name="frmSearch" id="frmSearch" action="?mod=messages_popup&cmd=browseRecipients&type={VTYPE}&{SID}" method="post">
+	<tr> 
+		<td class="label" width="20%">{SEARCH_CAPTION}</td>
+		<td >
+		  <input name="searchPattern" type="text" id="searchPattern" size="30" >
+		  <input name="doSearch" type="submit"  id="doSearch" value="&nbsp;{Cari}&nbsp;">
+	  </td>
+	</tr>
+    <tfoot>
+    	<tr><td colspan="2"></td></tr>
+    </tfoot>
+</form>
+</table>
+<!-- BEGIN DYNAMIC BLOCK: row_marathon -->
+  <table width="100%">
+<form name="frmSelectAll" id="frmSelectAll" action="" method="get">
+		<tr>
+			<td>
+			  <table    >				
+					<tr > 
+						<td>
+						  <input type="checkbox" name="vAllEmployes" value="allemployes" onClick="javascript: updateRecipients(this, 'Semua Karyawan', 'allemployes', 'did');">
+							<!-- <input type="radio" name="vAll" value="ALLEMPLOYES"  onClick="javascript: updateRecipientsByAll(this, 'Semua Karyawan', 'allemployes', 'alldoctors', 'pid');"> -->
+						</td>
+						<td bgcolor="#EAF6EC">{VALL_EMPLOYES} </td>
+					</tr>
+					<tr > 
+						<td>
+						  <input type="checkbox" name="vAllDoctors" value="alldoctors" onClick="javascript: updateRecipients(this, 'Semua Dokter', 'alldoctors', 'did');">
+							<!-- <input type="radio" name="vAll" value="ALLDOCTORS" onClick="javascript: updateRecipients(this, 'Semua Dokter', 'alldoctors', 'allemployes', 'pid');"> -->
+					  </td>
+						<td bgcolor="#EAF6EC">{VALL_DOCTORS} </td>
+					</tr>
+				</table>
+				</td>
+		</tr>
+</form>
+	</table>
+<!-- END DYNAMIC BLOCK: row_marathon -->
+<table width="100%">
+<form name="frmBrowse" id="frmBrowse" action="" method="get">		
+  <tr>
+    <th width="4%">&nbsp;</th>
+    <th width="96%">{VTITLE}</th>
+  </tr>
+	<!-- BEGIN DYNAMIC BLOCK: row_empty -->
+	<tr >
+	 		
+      <td colspan="2" align="center"><font color="#FF0000">{Data tidak ditemukan}</font></td>
+	</tr>
+	<!-- END DYNAMIC BLOCK: row_empty -->
+  <!-- BEGIN DYNAMIC BLOCK: row_name -->
+  <tr >
+    <td>
+      <input type="checkbox" name="vID[{VCHKNUM}]" value="{VID}" onClick="javascript: updateRecipients(this, '{VNAME}', '{VID}', '{VTYPE}');">
+    </td>
+    <td >{VNAME}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row_name -->
+  <tfoot>
+  	<tr><td colspan="2" style="text-align: center;">{NAVBAR}</td>
+  </tfoot>
+</form>
+</table>
+<input name="doCloseWindow" type="button"  id="doCloseWindow" onClick="javascript: window.close();" value="{Tutup}">
+</div>
+
+<!-- end message_browse_recipients -->

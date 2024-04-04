@@ -1,0 +1,80 @@
+<!-- start print_catatan_terintegrasi_pengkajian.html -->
+    <!-- B: Functions -->
+	<div id="functions">
+    	<ul>
+            <li><a href="#" onClick="window.print();">Print</a></li>
+        	<li><a href="#" onClick="window.close();">Tutup</a></li>
+        </ul>
+    </div>
+    <!-- E: Functions -->
+    
+    <!-- B: Print View -->
+    <div id="previews">
+        
+        <style>
+            td { line-height: 1.5em; }
+            td div label { display: block; text-transform: uppercase; font-weight: bold; font-size: 10px; letter-spacing: 1px; padding: 5px 0; }
+        </style>
+<!--
+        <div id="lhd">
+            <div class="lgo"><img src="images/cgclogo.png"></div>
+            <div class="ttl">
+                <span class="nme">Ciputra Hospital Citra Garden City</span>
+                <span>Jl. Boulevard Citra 5 Blok G-01 No. 01, Jakarta Barat 11830</span>
+                <span>Phone : 021 - 2255 7888, Fax : 021 - 2255 7878</span>
+                <span>Jakarta - Indonesia</span>
+            </div>
+        </div>
+  -->      
+        <h2 class="bdr">
+        	<span class="rgt"><span class="til">RM#</span><span>{RM}</span></span>
+        	Catatan Perkembangan Pasien Terintegrasi 
+            <span>Integrated Patient Notes</span>
+        </h2>
+        
+        <h3>
+            <span style="font-weight: normal; color: #333;">Nama Lengkap Pasien</span>
+        	{FULLNAME}
+        </h3>
+        
+        <table width="100%" class="bdr1 pad">
+        	<thead class="clr">
+            	<tr>
+                	<th width="70%">Hasil Pemeriksaan, Analisis, Rencana Penatalaksanaan Pasien</th>
+                	<th width="30%">Instruksi Tenaga Kesehatan Termasuk Pasca Beda / Prosedur</th>
+                </tr>
+            </thead>
+            <tbody class="clr">
+                <!-- BEGIN DYNAMIC BLOCK: soap -->
+                <tr>
+                    <td>
+                        <span class="big">{vsoap_entry} <font style="color:#FF0000">({VLEGEND})</font></span><span class="med upcase">{vdate} - {vjam} WIB - UNIT {UNIT} </span>
+
+                        <div>
+                            <label for="subjective">Subjective</label>
+                            {vsubjective}
+                        </div>
+                        <div>
+                            <label for="subjective">Objective</label>
+                            {vobjective}
+                        </div>
+                        <div>
+                            <label for="subjective">Assesment</label>
+                            {vassesment}
+                        </div>
+                        <div>
+                            <label for="subjective">Planning</label>
+                            {vplanning}
+                        </div>
+                    </td>
+                    <td>
+                    	{vinstruksi}
+                    </td>
+                </tr>
+                <!-- END DYNAMIC BLOCK: soap -->
+            </tbody>
+        </table>
+
+    </div>
+    <!-- E: Print View -->
+<!-- end print_catatan_terintegrasi_pengkajian.html -->

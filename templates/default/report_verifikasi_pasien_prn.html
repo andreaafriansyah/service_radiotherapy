@@ -1,0 +1,84 @@
+<!-- B:report_verifikasi_pasien_prn.html -->
+<style type="text/css">
+	table.bdr1.pad th {border:1px solid #000 !important; padding:4px;}
+	table.bdr1.pad td {border:1px solid #000 !important; padding:3px;}
+</style>
+
+<script type="text/javascript">
+	function do_preview() {
+		var url = 'mod='+frm_srch.mod.value+'&cmd='+frm_srch.cmd.value+'&is_print=t';
+		url += "&tgl1="+frm_srch.tgl1.value;
+		url += "&tgl2="+frm_srch.tgl2.value;
+		url += "&did="+frm_srch.did.value;
+		url += "&norm="+frm_srch.norm.value;
+		url += "&tdkname="+frm_srch.tdkname.value;
+		url += "&noreg="+frm_srch.noreg.value;
+		url += "&jenis="+frm_srch.jenis.value;
+		url += "&nama_pasien="+frm_srch.nama_pasien.value;
+		url += "&statusbill="+frm_srch.statusbill.value;
+		popFullScreen2('printnew.php?'+url+'&{SID}');
+	}
+</script>
+
+<!-- BEGIN DYNAMIC BLOCK: print -->
+<div id="functions">
+	<ul>
+		<li><a href="#" onClick="window.print();" >Print</a></li>
+		<li><a href="#" onClick="window.location.replace('print_no_style.php?{URL_XLS}');" >Export to Excel</a></li>
+		<li><a href="#" onClick="window.close();" >Close</a></li>
+	</ul>
+</div>
+<!-- END DYNAMIC BLOCK: print -->
+
+<div id="previews">
+	<H2>{TITLE}</H2>
+	<table class="bdr1 pad" width="100%" border="1">
+		<thead>
+			<tr>
+				<th width="20">No</th>
+				<th width="70">Tgl Input</th>
+				<th width="90">No Reg / No RM</th>
+				<!-- <th width="70">No RM</th> -->
+				<th align="left" width="230">Nama Pasien</th>
+				<th align="left" width="230">Nama Dokter</th>
+				<th width="250">Nama Tindakan</th>
+				<th width="30">Jml Item</th>
+			  <th width="50">Persen Share Dr</th>
+				<th width="50">Share Dr</th>
+				<!--th width="50">Share RS</th>
+				<th width="50">Share JP</th>
+				<th width="50">Share BAHP</th>
+				<th width="50">Share Other</th-->
+				<th width="50">Tot Sebelum Diskon</th>
+				<th width="50">Diskon</th>
+				<th width="50">Total</th>
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr>
+				<td>{NO}</td>
+				<td align="center">{VTGLINPUT}</td>
+				<td align="center">{Vnoreg}<br><p1 style="color: red;">[{VRM}]</p1></td>
+				<!-- <td align="center">{VRM}</td> -->
+				<td>{VPASIEN}</td>
+				<td>{VDOKTER}</td>
+				<td>{VTDKNAME}</td>
+				<td align="center">{VJML}</td>
+			  <td align="right">{VPERSEN_DR}</td>
+				<td align="right">{VDR}</td>
+				<!--td align="right">{VRS}</td>
+				<td align="right">{VJP}</td>
+				<td align="right">{VBAHP}</td>
+				<td align="right">{VOTHER}</td-->
+				<td align="right">{VTOT_SBLM}</td>
+				<td align="right">{VDISCOUNT}</td>
+				<td align="right">{VTOTAL}</td>
+				<!--td align="right">{VHARGA}</td>
+				<td align="center">{VSTATUS}</td-->
+			</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+	</table>
+</div>
+<!-- E:report_verifikasi_pasien_prn.html -->

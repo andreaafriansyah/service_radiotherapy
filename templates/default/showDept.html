@@ -1,0 +1,49 @@
+<!-- B: showDept.html -->
+<div class="listing">
+<table width="100%">
+	<tr>
+		<th>Department</th>
+		<th width="5%">
+			<input type="button" value="PILIH" onClick="pilih_dept();" />
+		</th>
+	</tr>
+	<!-- BEGIN DYNAMIC BLOCK: row -->
+	<tr>
+		<td>{VDEPT}</td>
+		<td align="center">
+			<input type="checkbox" name="pilih[{VDID}]" value="{VDID}" id="pilih_{VDID}" class="dept" style="display:{VDIS};" {CHKDEPT} />
+			{VKET}
+			<input type="hidden" id="nama_dept_{VDID}" value="{VDEPT}" />
+		</td>
+	</tr>
+	<!-- END DYNAMIC BLOCK: row -->
+	<tr>
+		<td class="label" colspan="2" align="right">
+			<input type="button" value="PILIH" onClick="pilih_dept();" />
+		</td>
+	</tr>
+</table>
+</div>
+<script type="text/javascript">
+function pilih_dept(){
+	var dept = $(".dept");
+	var res = Object.keys(dept).map(function(key){
+
+	});
+	var isian = '';
+	var nama_dept = '';
+	var ket = '';
+	(Object.entries(dept)).forEach(function(elem){
+		if(!isNaN(elem[0])){
+			if(elem[1].checked == true){
+				isian += elem[1].value+',';
+				nama_dept += $("#nama_dept_"+elem[1].value).val()+", ";
+				ket += '<li>'+$("#nama_dept_"+elem[1].value).val()+'</li>\n';
+			}
+		}
+	});
+	window.opener.set_dept(isian,nama_dept,ket);
+	window.close();
+}
+</script>
+<!-- E: showDept.html -->

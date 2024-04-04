@@ -1,0 +1,40 @@
+<!-- start accrep_trial_balance_printable -->
+<!--table cellspacing="0"  width="95%"  bordercolor="#0f0f0f"-->
+<div id="pr0" name="pr0" align="left">
+<br>
+<img src="images/print.gif" title=" Print HTML " onClick="GetObjectByName('pr0').style.display='none';GetObjectByName('pr').style.display='none';window.print();GetObjectByName('pr').style.display='';GetObjectByName('pr0').style.display='';">&nbsp;
+<!--
+<a href="{PDF_URL}" target="_blank"><img src="images/pdf.gif"  title=" Export PDF "></a>&nbsp;
+-->
+<a href="{CSV_URL}" target="_blank"><img src="images/excel.gif"  title=" Export CSV "></a>
+</div>
+
+<table cellspacing="0"  width="95%" >
+<tr><td class="garis_bwh2" colspan=8 align=center>
+Trial Balance<br>
+{VCOMPANY}<br>
+{PERIODE} {VBLN} {YEAR} {VTHN}<br>
+<i>{APERIODE} {VAP}</i>
+</td></tr>
+<tr>
+	<td class="td_header">No.</td><td class="td_header">COA</td><td class="td_header">Description</td><td class="td_header">Cr/Dr Position</td><td class="td_header" align="right">Beginning Balance</td><td class="td_header" align="right">Debit</td><td class="td_header" align="right">Credit</td><td class="td_header" align="right">Ending  Balance {VCURR}</td>
+</tr>
+
+<!-- BEGIN DYNAMIC BLOCK: row -->
+<tr >
+<td class="garis_bwh2">{VNO}.</td><td class="garis_bwh2">{VCOA}</td><td class="garis_bwh2">{VDESC}</td><td class="garis_bwh2">{SNORM}</td><td class="garis_bwh2" align="right">{BBAL}</td><td class="garis_bwh2" align=right>{DEB}</td><td class="garis_bwh2" align=right>{KRE}</td><td class="garis_bwh2" align=right>{EB}</td>
+</tr>
+<!-- END DYNAMIC BLOCK: row -->
+
+</table>
+<br>
+<div align=center><i>{GENERAETED_DATE}</i></div>
+<div id="pr" name="pr" align="left">
+<br>
+<img src="images/print.gif" title=" Print HTML " onClick="GetObjectByName('pr0').style.display='none';GetObjectByName('pr').style.display='none';window.print();GetObjectByName('pr').style.display='';GetObjectByName('pr0').style.display='';">&nbsp;
+<!--
+<a href="{PDF_URL}"  target="_blank"><img src="images/pdf.gif"  title=" Export PDF "></a> &nbsp;
+-->
+<a href="{CSV_URL}" target="_blank"><img src="images/excel.gif"  title=" Export CSV "></a>
+</div>
+<!-- end accrep_trial_balance_printable -->

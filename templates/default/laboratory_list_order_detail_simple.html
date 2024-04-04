@@ -1,0 +1,55 @@
+<!-- start laboratory_list_order_detail_simple -->
+<script language="JavaScript"> 
+function printPage() { 
+	if(document.all) { 
+		document.all.divButtons.style.visibility = 'hidden'; 
+		window.print(); 
+		document.all.divButtons.style.visibility = 'visible'; 
+	} else { 
+		document.getElementById('divButtons').style.visibility = 'hidden'; 
+		window.print(); 
+		document.getElementById('divButtons').style.visibility = 'visible'; 
+	} 
+} 
+</script> 
+<h1>{PERINCIAN_LAPORAN_LABORATORIUM}</h1>
+<div class="listing">
+<!-- BEGIN DYNAMIC BLOCK: atas -->
+<!-- END DYNAMIC BLOCK: atas -->
+			<table width="100%"    >
+		<thead>
+        <tr align="center"> 
+          <th width="30%" >{PEMERIKSAAN}</th>
+          <th width="15%" >{HASIL}</th>
+          <th width="16%" >{SATUAN}</th>
+          <th width="39%" >{NILAI NORMAL}</th>
+        </tr>
+			</thead>
+        <!-- BEGIN DYNAMIC BLOCK: row_group -->
+        <tr class="odd"> 
+          <td><strong>{VNAMA_GROUP}</strong></td>
+          <td align="left">&nbsp;</td>
+          <td align="left">&nbsp;</td>
+          <td align="left">&nbsp;</td>
+        </tr>
+        <!-- BEGIN DYNAMIC BLOCK: row_kat -->
+        <tr class="even"> 
+          <td><strong>&nbsp;&nbsp;{VNAMA_PARAM}</strong></td>
+          <td align="center" {NW} >&nbsp;{VRESULT}</td>
+          <td align="center">{VSATUAN}</td>
+          <td align="center">&nbsp;{VNORMAL}</td>
+        </tr>
+        {ROWSUB} 
+        <!-- END DYNAMIC BLOCK: row_kat -->
+        <!-- END DYNAMIC BLOCK: row_group -->
+        <!-- BEGIN DYNAMIC BLOCK: bawah -->
+        
+        <!-- END DYNAMIC BLOCK: bawah -->
+        <tfoot>
+         <tr> 
+          <td colspan="4"><strong>{NOTE} :</strong><br /> {VNOTE}</td>
+        </tr>
+        </tfoot>
+      </table>
+</div>
+<!-- end laboratory_list_order_detail_simple -->

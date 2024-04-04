@@ -1,0 +1,86 @@
+<!-- start op_list_icd.html -->
+<div class="general-container">
+
+    <form action="?mod=rekam_medis_icd_op" method="post" name="tampil" enctype="multipart/form-data" class="forms">
+        <header>{REKAPITULASI_PASIEN_RAWAT_JALAN_ICD}</header>
+        <div class="padding-10 form-bg">
+            <style>
+                #datesel select { float: left; width: 10%; }
+                #datesel select:nth-child(3),#datesel select:nth-child(7) { width: 20%; }
+                #datesel select:nth-child(4),#datesel select:nth-child(8) { width: 12%; }
+            </style>
+            <fieldset class="hlf">
+                <div id="datesel">
+                    <label>{PERIODA}</label>
+                    {AWAL}
+                    <span class="float" style="width: 10%; text-align: center;">{s/d}</span>
+                    {AKHIR}
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label>&nbsp;</label>
+                    <span>
+                        <input name="icd_only" type="checkbox" value="t" size="25" {CHECK}> {CEK_ICD} 
+                        <input name="is_discharge" type="checkbox" value="t" size="25" {CHECK_DISCHARGE}> {IS_DISCHARGE}
+                    </span>
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            {EXCEL}
+            <input class="btn btn-primary" type="submit" name="login_button"  value="{Tampil}" onClick="document.tampil.login_button.disabled=true;document.tampil.login_button.bgcolor='#ABB4CC';document.tampil.login_button.value='PLEASE WAIT ....';document.tampil.submit();" />
+        </footer>
+    </form>
+
+    <table width="100%" class="typ1 strp">
+        <thead>
+            <tr> 
+                <th>No</th>
+                <th width="70">No RM </th>
+                <th width="180">Nama Pasien </th>
+                <th width="110">Umur</th>
+                <th width="110">Poliklinik</th>
+                <th width="110">Kunjungan </th>
+                <th width="200">Dokter </th>
+                <th width="100">Tgl. Datang</th>
+                <th width="100">Jam Datang</th>
+                <th width="50">Tgl. Pulang</th>
+                <th width="50">Jam Pulang</th>
+                <th width="50">Diagnosa</th>
+                <th width="90">ICD</th>
+                <!--<th width="90">DTD</th>-->
+                <th width="90">Fungsi</th>
+            </tr>
+        </thead> 
+        <tbody> 
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <tr> 
+            <td height="18" align="right" >{VNO}</td>
+            <td >{VNORM}</td>
+            <td >{VNAMA}</td>
+            <td >{VAGE}</td>
+            <td >{VPOLI}</td>
+            <td >{VVISIT}</td>
+            <td >{VDOKTER}</td>
+            <td >{VADMIT}</td>
+            <td >{VJAMADMIT}</td>
+            <td >{VDISCHARGE}</td>
+            <td >{VJAMDISCHARGE}</td>
+            <td >{VDIAG}</td>
+            <td >{VICD}</td>
+            <!--<td >{VDTD}</td>-->
+            <td >{VFUNC}</td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+        <tfoot>
+            <tr>
+                <td colspan="14" class="paging">&nbsp;{PREVNEXT}&nbsp;</td>
+            </tr>
+        </tfoot>
+    </table>
+
+</div>
+<!-- end op_list_icd.html -->
+  

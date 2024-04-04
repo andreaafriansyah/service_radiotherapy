@@ -1,0 +1,191 @@
+<!-- start patient_menu_baru_diag -->
+<script language="javascript">
+function on_save()
+{
+	if({VNUM}<=0)
+	{
+		alert('Tidak ada data!!!');
+		return false;
+	}
+	else
+	{
+		window.location.replace('?mod=makanan&cmd=menu_baru&check_num='+GetObjectByName('check_num').value+'&text_diet='+GetObjectByName('text_diet').value+'&check_num2='+GetObjectByName('check_num2').value+'&check_num3='+GetObjectByName('check_num3').value+'&check_num4='+GetObjectByName('check_num4').value+'&check_num5='+GetObjectByName('check_num5').value+'&check_num6='+GetObjectByName('check_num6').value+'&text_diag='+GetObjectByName('text_diag').value+'&com_in=1&idmak={VIDMAK}&regpid={VREGPID}&pid={VPID}&item=add&{SID}');
+		
+	}
+}
+
+function choosen(obj)
+{
+	choosen_sum = document.getElementById('check_num');
+			
+	if(obj.checked) {
+		choosen_sum.value = parseInt(choosen_sum.value) + 1;
+	} else {
+		choosen_sum.value = parseInt(choosen_sum.value) - 1;
+	}
+}
+
+function choosen2(obj)
+{
+	choosen_sum2 = document.getElementById('check_num2');
+					
+	if(obj.checked) {
+		choosen_sum2.value = parseInt(choosen_sum2.value) + 2;
+	} else {
+		choosen_sum2.value = parseInt(choosen_sum2.value) - 2;
+	}
+	
+}
+
+function choosen3(obj)
+{
+	choosen_sum3 = document.getElementById('check_num3');
+					
+	if(obj.checked) {
+		choosen_sum3.value = parseInt(choosen_sum3.value) + 3;
+	} else {
+		choosen_sum3.value = parseInt(choosen_sum3.value) - 3;
+	}
+	
+}
+
+function choosen4(obj)
+{
+	choosen_sum4 = document.getElementById('check_num4');
+					
+	if(obj.checked) {
+		choosen_sum4.value = parseInt(choosen_sum4.value) + 4;
+	} else {
+		choosen_sum4.value = parseInt(choosen_sum4.value) - 4;
+	}
+	
+}
+
+
+function choosen5(obj)
+{
+	choosen_sum5 = document.getElementById('check_num5');
+					
+	if(obj.checked) {
+		choosen_sum5.value = parseInt(choosen_sum5.value) + 5;
+	} else {
+		choosen_sum5.value = parseInt(choosen_sum5.value) - 5;
+	}
+	
+}
+
+
+function choosen6(obj)
+{
+	choosen_sum6 = document.getElementById('check_num6');
+					
+	if(obj.checked) {
+		choosen_sum6.value = parseInt(choosen_sum6.value) + 6;
+	} else {
+		choosen_sum6.value = parseInt(choosen_sum6.value) - 6;
+	}
+	
+}
+
+
+
+</script>
+<table width="100%"    >
+    <tr> 
+      <td align="center" bgcolor="#CACEBD" colspan="2"></td>
+    </tr>
+    <tr> 
+      <td align="center"   colspan="2"><b><font size="3"><img src="images/icon/i07_1.gif" width="16" align="absmiddle"> 
+        {DIAGNOSA}</font></b></td>
+    </tr>
+    <tr> 
+      <td align="center" bgcolor="#CACEBD" colspan="2"></td>
+    </tr>
+    <tr> 
+      <td width="27%">&nbsp;No. Registrasi</td>
+      <td width="73%">&nbsp;: {VREGPID}</td>
+    </tr>
+    <tr> 
+      <td>&nbsp;Nama Pasien</td>
+      <td>&nbsp;: {NAME_REAL} {NAME_FAMILY}</td>
+    </tr>
+    <tr> 
+      <td>&nbsp;Info Ruang Inap</td>
+      <td>&nbsp;: {RUANG}</td>
+    </tr>
+    <tr> 
+      <td colspan=2>&nbsp;</td>
+    </tr>
+    <tr> 
+      <td colspan=2 align="center">&nbsp;</td>
+    </tr>
+    <tr> 
+      <td colspan="2" align="center"><br> 
+        <table width="100%"   >
+          <tr>
+            <td colspan="4" >{Keterangan}</td>
+          </tr>
+          <tr>
+            <td colspan="4" >&nbsp;</td>
+          </tr>
+          <tr>
+            <td width="37%" colspan="2" rowspan="3" ><br />
+              &nbsp;&nbsp;
+              <input type="checkbox" name="check[0]22" value="1" id="check[0]2" onClick="choosen(this);"  {checked1} />
+              &nbsp;&nbsp;{Pasien Baru}<br />
+              <br />
+              <br />
+              &nbsp;&nbsp;
+              <input type="checkbox" name="check[1]22" value="2"  id="check[0]2" onClick="choosen2(this);" {checked2}/>
+              &nbsp;&nbsp;{Perubahan Diet}<br />
+              <br />
+              <br />
+              &nbsp;&nbsp;
+              <input type="checkbox" name="check[2]22" value="3"  id="check[0]2" onClick="choosen3(this);" {checked3} />
+              &nbsp;&nbsp;{Pasien Pindah Kamar}<br />
+              <br />
+              <br />
+              &nbsp;&nbsp;
+              <input type="checkbox" name="check[3]22" value="4" id="check[0]2" onClick="choosen4(this);" {checked4} />
+              &nbsp;&nbsp;{Pasien Pulang}<br />
+              <br />
+              <br />
+              &nbsp;&nbsp;
+              <input type="checkbox" name="check[4]22" value="5" id="check[0]2" onClick="choosen5(this);" {checked5} />
+              &nbsp;&nbsp;{Pasien Puasa}<br />
+              <br />
+              <br />
+              &nbsp;&nbsp;
+              <input type="checkbox" name="check[5]22" value="6" id="check[0]2" onClick="choosen6(this);" {checked6} />
+              &nbsp;&nbsp;{Konsul Gizi} </td>
+            <td width="26%" align="right">{Diagnosa}&nbsp;:&nbsp;&nbsp;</td>
+            <td width="37%"><span >
+              <textarea name="textarea2" class="button" rows="6" cols="50" style="background-image: url('images/garis.gif'); border: 0px;" id="textarea3">{text_diag}</textarea>
+            </span></td>
+          </tr>
+          <tr>
+            <td align="right">{Diet}&nbsp;:&nbsp;&nbsp;</td>
+            <td><textarea name="textarea2" cols="50" rows="6" class="button" style="background-image: url('images/garis.gif'); border: 0px;" id="textarea4">{text_diet}</textarea></td>
+          </tr>
+          <tr>
+            <td align="right">{Perawat}&nbsp;:</td>
+            <td>&nbsp; &nbsp;{Nama_Login}</td>
+          </tr>
+        </table>
+        <br /><br />
+	  <div align="center">
+	    <input name="check_num" type="hidden" id="check_num" value="{VAL}" size="2" />
+		<input name="check_num2" type="hidden" id="check_num2" value="{VAL2}" size="2"  />
+		<input name="check_num3" type="hidden" id="check_num3" value="{VAL3}" size="2"  />
+		<input name="check_num4" type="hidden" id="check_num4" value="{VAL4}" size="2" />
+		<input name="check_num5" type="hidden" id="check_num5" value="{VAL5}" size="2" />
+		<input name="check_num6" type="hidden" id="check_num6" value="{VAL6}" size="2" />
+	    <input type=button name="btn_pesan" value=" {Simpan Data} "  onClick="on_save();"> 
+      </div>
+	  <br /><br />
+	  </td>
+    </tr>
+ </table>
+ 
+ 
+  

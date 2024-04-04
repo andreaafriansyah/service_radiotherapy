@@ -1,0 +1,148 @@
+<!-- start radiologi_result_param.html -->
+<script language="JavaScript"> 
+function printPage() 
+{ 
+	document.getElementById('divButtons').style.visibility = 'hidden'; 
+	document.getElementById('divGroup').style.visibility = 'hidden'; 
+	jsPrint(window, true);
+	//window.print(); 
+	
+	document.getElementById('divButtons').style.visibility = 'visible'; 
+	document.getElementById('divGroup').style.visibility = 'visible'; 
+} 
+
+function printPageItem(id)
+{
+	var i=1;
+	if(document.all) 
+	{
+		document.all.divButtons.style.visibility = 'hidden'; 
+		document.all.divGroup.style.visibility = 'hidden';
+		
+		while (i<={MAX})
+		{
+			if(i==id) {
+				GetObjectByName('divPrintItem[' + i + ']').style.display = '';
+				GetObjectByName('divButtonItem[' + i + ']').style.display = 'none';			
+			} 
+			if(i!=id) {
+				GetObjectByName('divPrintItem[' + i + ']').style.display = 'none';			
+			}
+			
+			i = i + 1;		
+		}
+		window.print(); 
+		document.all.divButtons.style.visibility = 'visible'; 
+		document.all.divGroup.style.visibility = 'visible';
+	}
+	else
+	{
+		document.all.divButtons.style.visibility = 'hidden'; 
+		document.all.divGroup.style.visibility = 'hidden';
+		jsPrint(window, true);
+		document.all.divButtons.style.visibility = 'visible'; 
+		document.all.divGroup.style.visibility = 'visible';
+		while (i<={MAX})
+		{
+			GetObjectByName('divPrintItem[' + i + ']').style.display = '';
+			GetObjectByName('divButtonItem[' + i + ']').style.display = '';
+		}
+	}
+	
+}
+</script> 
+
+<link href="images/printable_lab.css" rel="stylesheet" type="text/css" />
+<link href="images/print_white.css" rel="stylesheet" type="text/css" />
+
+<div class="print_spasi_1">
+<table width="100%" border="0" style="border:none;">
+<thead>
+    <tr><td style="height: 20px;"></td></tr>
+    <tr>
+        <td class="hinfo" colspan="3" style="display:; height:80px;">
+    	<img src="{VLOGO}" style="height:80px; width:auto; float:left" />
+                <div class="hinfo" style="float:left">
+                    <h1>{VCOMPANY}</h1>                
+                    <h2>{VADDRESS}</h2>
+                    <h2>Phone : {VPHONE}</h2> 
+                    <h2>Fax : {VFAX}</h2>            
+           		</div>
+    	</td>
+    </tr>
+</thead>
+</table>
+<h1 style="font-size:14px;" align="center"><u><b>{TITLE}</b></u></h1>
+<br />
+<table width="100%" class="cleared" style="margin-top:-10px">
+<tbody>
+    <tr>
+        <td width="25%">{nama_pasien}</td>
+        <td width="2%">:</td>
+        <td>{Vnama_pasien}</td>
+    </tr>
+    <tr>
+        <td>{sex}</td>
+        <td>:</td>
+        <td>{Vsex}</td>
+    </tr>
+    <tr>
+        <td>{pemeriksaan}</td>
+        <td>:</td>
+        <td>{Vpemeriksaan}</td>
+    </tr>
+    <tr>
+        <td>{tgl_periksa}</td>
+        <td>:</td>
+        <td>{Vtgl_periksa}</td>
+    </tr>
+    <tr>
+        <td>{dok_pengirim}</td>
+        <td>:</td>
+        <td>{Vdok_pengirim}</td>
+    </tr>
+    <tr>
+        <td>{tipe_norm}</td>
+        <td>:</td>
+        <td>{Vtipe_norm}</td>
+    </tr>
+    <tr>
+        <td>{noreg}</td>
+        <td>:</td>
+        <td>{Vnoreg}</td>
+    </tr>
+    <tr>
+        <td>{nofoto}</td>
+        <td>:</td>
+        <td>{Vnofoto}</td>
+    </tr>
+    <tr>
+        <td colspan="3" style="text-align: right;" hight="10px"></td>
+    </tr>
+    <tr>
+        <td colspan="3" style="text-align: right; padding-right: 20px;">{Vkota}, {Vtgl_now}</td>
+    </tr>
+    <tr>
+        <td colspan="3" style="text-align: left;">{Teman_sejawat},</td>
+    </tr>
+    <tr>
+        <td colspan="3" style="text-align: left;">{Vdiagnosa},</td>
+    </tr>
+</tbody>
+</table>
+<table width="100%" class="cleared" style="margin-top:10px">
+<tfoot>
+    <tr>
+        <td width="80%"></td>
+        <td style="text-align: center;">{Salam}<br />BTK <br /><br /><br /><br /><br />( {Vdokterrad} )</td>
+    </tr>
+</tfoot>
+</table>
+</div>
+
+<script language="javascript">
+{PRINT}
+</script>
+
+<!-- end radiologi_result_param.html -->
+

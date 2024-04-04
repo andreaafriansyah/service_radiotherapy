@@ -1,0 +1,26 @@
+<!--START persalinan_kamar_add.html-->
+<div class="popwrap">
+
+    <form class="forms clear" id="frm" name="frm" method="post" action="?mod=persalinan_kamar_add&cmd=persalinan_kamar_aksi&aksi={VAKSI}&{SID}">
+        <input type="hidden" name="from_operasi" value="{FROM_OPERASI}">
+        <header>{VAKSI} KAMAR PERSALINAN</header>
+        <div class="padding-10 form-bg">
+            <fieldset>
+                <div>
+                    <label>Nama</label>
+                    <input name="nama" type="text" id="nama" value="{VNAMAKAMAR}" size="50">
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <div class="left">
+                <input type="hidden" name="obrid" id="obrid" value="{VOBRID}" />
+                <input type="hidden" name="type" id="type" value="{VTYPE}" />
+                <input class="btn btn-default" value="{tutup}" name="close" type="button" class="buttons" onclick="window.close();" />
+            </div>
+            <input class="btn btn-primary" value="{simpan}" name="submit" type="submit" class="buttons" />
+        </footer>
+    </form>
+
+</div>
+<!--END persalinan_kamar_add.html-->

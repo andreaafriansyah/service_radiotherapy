@@ -1,0 +1,119 @@
+<!-- start add_costumer -->
+<div id="content" class="general-container">
+<script language="javascript">
+	function btn_back() {
+			document.location.replace('?mod=report_company_bill&cmd=data_costumer&{MYSID}');
+	}
+	function add_data(){
+		
+		var post = $('#myform').serialize();
+		var dataString = post;
+		var coaid=MWJ_findObj('coaid');
+		if (coaid.value=='')
+		{
+		alert('Harap memilih COAID');
+		coaid.focus();
+		return false;
+		}
+		$.ajax({
+			type: "POST",
+			url: "?mod=report_company_bill&cmd=add_costumer&act={ACT}&main=t&{MYSID}",
+			data: dataString,
+			dataType: "json",
+			success: function(res) {
+				if(res.status=='ok'){
+					alert(res.message);
+					document.location.replace('?mod=report_company_bill&cmd=data_costumer&{MYSID}');
+				}
+				else{
+					alert(res.message);
+					return false;
+				}
+			}
+		});
+		return false;
+	}
+</script>
+
+    <form method="post" id="myform" name="myform" action="" class="forms">
+        <header>{Data PBF}</header>
+        <input type="hidden" name="id" value="{ID}" />
+        <div class="padding-10 form-bg">
+            <fieldset class="sxt">
+                <div>
+                    <label>{Kode PBF}</label>
+                    <input type="text" readonly="readonly" disabled="" size="35" maxlength="4" name="kode_costumer" value="{VKODE}" />
+                </div>
+            </fieldset>
+            <fieldset class="thd">
+                <div>
+                    <label>{Nama PBF}</label>
+                    <input type="text"  size="35" maxlength="35" name="nama" value="{VNAMA}">
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label>{Alamat PBF}</label>
+                    <input type="text"  size="75" name="alamat" value="{VADDRESS}">
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>{Kota}</label>
+                    <input type="text"  maxlength="20" name="kota" value="{VKOTA}">
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>{Kode Pos}</label>
+                    <input type="text"  name="kode_pos" size="5" maxlength="5" value="{VKODE_POS}">
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>{Tlp PBF}</label>
+                    <input type="text"  name="tlpn" value="{VTLPN}">
+                </div>
+            </fieldset>
+            <fieldset class="thd">
+                <div>
+                    <label>{Kontak Person}</label>
+                    <input type="text"  size="40" name="kontak" value="{VKONTAK}">
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>{HandPhone}</label>
+                    <input type="text"  name="hp" value="{VHP}">
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>{Fax}</label>
+                    <input type="text"  name="fax" value="{VFAX}">
+                </div>
+            </fieldset>
+            <fieldset class="thd">
+                <div>
+                    <label>COA ID</label>
+                    {VCOAID}
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label>{Keterangan}</label>
+                    <input type="text" size="75"  name="ket" value="{VKET}">
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <div class="left">
+                <input class="btn btn-default" onclick="btn_back();" type="button" name="btn_cancel" value="{Batal}" />
+            </div>
+            <input class="btn btn-primary" type="button" onclick="add_data();" name="submit" value="{Simpan}" /> 
+        </footer>
+    </form>
+
+</div>
+<!-- end add_costumer -->
+

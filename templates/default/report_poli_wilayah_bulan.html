@@ -1,0 +1,53 @@
+<!-- start report_poli_wilayah_bulan -->
+<h1>{REKAPITULASI_JUMLAH_KUNJUNGAN_POLIKLINIK_PER_WILAYAH}<span>(INC : REHAB MEDIK &amp; GIZI)</span></h1>
+<form method="get" name="frm" style="width: 200px;" class="centered">
+<input name="mod" type="hidden" value="report_wilayah">
+<input name="rep" type="hidden" value="daily">
+<input name="tipe" type="hidden" value="{TIPE}">
+<table width="100%">   
+    <tr id="day" name="day">
+        <td class="label" width="40%">{Periode}</td>
+        <td>{M1} - {Y1}</td>
+    </tr>
+</table>
+<input type="submit" name="Submit" value="{Tampil}" >
+<input type="button"  value="{Tutup}" onClick="window.close();">
+</form>
+<div class="tableTitle" style="display: {DTABEL};">{VPERIODE}</div>
+<div class="listing" style="display: {DTABEL};">
+<table width="100%">
+  <thead>
+  <tr>
+    <th width="5%">{no.}</th>
+    <th width="22%">{area}</th>
+		<!-- BEGIN DYNAMIC BLOCK: day1 -->
+    <th width="6%">{day}</th>
+		<!-- END DYNAMIC BLOCK: day1 -->
+    <th width="6%">{Total}</th>
+  </tr>
+  </thead>
+  <!-- BEGIN DYNAMIC BLOCK: row -->  
+  	<tr>
+    <td align="center">&nbsp;{vn}</td>
+    <td>&nbsp;{varea}</td>
+		<!-- BEGIN DYNAMIC BLOCK: day2 -->
+    <td>&nbsp;{vday}</td>
+		<!-- END DYNAMIC BLOCK: day2 -->
+    <td>&nbsp;
+      {vtot}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  <tfoot>
+  <tr>
+    <td colspan="2" align="right">{Jumlah}&nbsp;</td>
+		<!-- BEGIN DYNAMIC BLOCK: day3 -->
+    <td>&nbsp;{vjml}</td>
+		<!-- END DYNAMIC BLOCK: day3 -->
+    <td>&nbsp;
+    {vltot}</td>
+  </tr>
+  </tfoot>
+</table>
+<input type="button" name="Button" value="Save To Excel" class="buttons" onClick="window.location.replace('?mod=report_wilayah&is_excel=1&y1={VY1}');">
+</div>
+<!-- end report_poli_wilayah_bulan -->

@@ -1,0 +1,225 @@
+<!-- START: printAskepForm.html -->
+
+<!DOCTYPE HTML>
+<html>
+    <head>
+        <title>teraMedik : Healthcare Informatics</title>
+        <meta http-equiv="content-type" content="text/html; charset=iso-8859-1">
+        <link rel="shortcut icon" href="{PATH_ASSETS}images/favicon.ico" type="image/x-icon">
+
+        <!-- B: Styles -->
+        <link rel="stylesheet/less" type="text/css" media="all" href="{PATH_ASSETS}assets/prints/styles/reset.css" />
+        <link rel="stylesheet/less" type="text/css" media="all" href="{PATH_ASSETS}assets/prints/styles/prints-fancy.css" />
+        <style>
+            body {
+                font-family: Arial;
+            }
+
+            .print-tools {
+                background: #f8f8f8;
+                position: fixed;
+                width: 100%;
+                top: 0;
+                left: 0;
+                z-index: 99999;
+                border-bottom: 3px solid #dadada;   
+                padding: 5px 6px;
+                font-size: 12px;
+            }
+
+            .pass-the-tools {
+                margin-top: 3.5%;
+            }
+
+            .a-button {
+                text-decoration: none;
+                border: 1px solid #dadada;
+                padding: 5px;
+                text-transform: uppercase;
+                color: black;
+                box-shadow: 0 0 2px rgb(0 0 0 / 20%);
+                padding: 5px 10px;
+            }
+
+            .inline {
+                display: inline-block;
+            }
+
+            #previews {
+                padding: 6px 6px;
+                position: relative;
+            }
+
+
+            .line {
+                border-bottom: 1px solid #dadada;
+                margin-bottom: 15px;
+            }
+
+
+            .primary {
+                background: #1867c0 !important;
+                    color: white !important;
+            }
+
+            @media print {
+                .print-tools {
+                    visibility: hidden;
+                    display: none;
+                }
+                .no-print {
+                    visibility: hidden;
+
+                   display: none;
+                }
+
+                #previews {
+                    padding: 0;
+                    margin-left: 0;
+                    border: unset;
+                    width: 100%;
+                }
+            }
+        </style>
+        <!-- E: Styles -->
+
+        <!-- B: Scripts -->
+        <script type="text/javascript" src="{PATH_ASSETS}assets/prints/scripts/jquery.js"></script>
+        <script type="text/javascript" src="{PATH_ASSETS}images/adm.js"></script>
+        <script type="text/javascript" src="{PATH_ASSETS}images/popUp.js"></script>
+        <!-- E: Scripts -->
+    </head>
+    <body>
+        <div id="functions" class="print-tools no-print">
+            <ul>
+                <li><a href="#" onClick="window.print();" class="a-button inline primary">Cetak</a></li>
+                <li><a href="#" onClick="window.close();" class="a-button">Tutup</a></li>
+            </ul>
+        </div>
+
+        <div id="previews">
+            <table class="table" width="100%" style="margin-left: 0px;border:1px solid black">
+                    <tbody><tr>
+                         <td colspan="2" style="padding:5px ; text-align:center ; width:50% ; vertical-align:middle ; border-top:0px solid black">
+                                <img src="{PATH_ASSETS}images/logoRSDH1.png" height="100px" align="middle"><br><br><b style="font-size:25px ; color:black">{judul}</b>
+                        </td>
+                        <td>
+                            
+                <table style="border:0px;margin: 10px;" class="identity" >
+                    <tbody>
+                    <tr>
+                    <td style="border: 0px;padding: 3px;"><label class="input"> Identitas Pasien <i>(otomatis)</i></label>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td style="border: 0px;padding: 3px;"><label class="input"> Nama</label><br></td>
+                    <td style="border: 0px;padding: 3px;"> : {nama_lengkap}&nbsp;</td>
+                  </tr>
+                  <tr>
+                    <td style="border: 0px;padding: 3px;"><label class="input"> Tanggal Lahir</label><br></td>
+                    <td style="border: 0px;padding: 3px;"> : {tgl_lahir}&nbsp;</td>
+                  </tr>
+                  <tr>
+                    <td style="border: 0px;padding: 3px;"><label class="input"> Jenis Kelamin</label><br></td>
+                    <td style="border: 0px;padding: 3px;"> : <label class="input">
+                        {gender}</label>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td style="border: 0px;padding: 3px;"><label class="input"> No RM</label><br></td>
+                    <td style="border: 0px;padding: 3px;"> : {no_rm}&nbsp;</td>
+                  </tr>
+                 <!--  <tr>
+                    <td><label class="input"> Ruang </label><br></td>
+                    <td> : {ruang}&nbsp;</td>
+                  </tr> -->
+                  <tr>
+                    <td style="border: 0px;padding: 3px;"><label class="input"> Departemen / Kelas</label><br></td>
+                    <td style="border: 0px;padding: 3px;"> : {kelas}&nbsp;</td>
+                  </tr>
+                  <tr>
+                    <td style="border: 0px;padding: 3px;"><label class="input"> Dokter yang merawat</label><br></td>
+                    <td style="border: 0px;padding: 3px;"> : {dokter_pemeriksa}&nbsp;</td>
+                  </tr>
+                  <tr>
+                    <td style="border: 0px;padding: 3px;"><label class="input"> Penjamin</label><br></td>
+                    <td style="border: 0px;padding: 3px;"> : {perusahaan_penjamin}&nbsp;</td>
+                  </tr>
+                  <tr>
+                    <td style="border: 0px;padding: 3px;"><label class="input"><i>Dapat Tempelkan Stiker Identitas Pasien di sini</i></label>
+                    </td>
+                  </tr>
+                            </tbody></table>
+
+                        </td>
+                    </tr>
+                </tbody></table>
+              <div id="fb" class="fb-render">
+
+              {DATA_BODY}
+
+              </div>
+
+              <input class="form-control" type="hidden" myid="check_cara" name="alid" value="{ALID}">
+              <input class="form-control" type="hidden" myid="check_cara" name="adlid" value="{ADLID}">
+              <input class="form-control" type="hidden" myid="check_cara" name="pid" value="{PID}">
+              <input class="form-control" type="hidden" myid="check_cara" name="regpid" value="{REGPID}">
+              <input id="save_draft" class="btn btn-primary" type="hidden" onClick="AskepForm.saveAskep('draft');" value=" Save Draft "> </input>
+              <input class="btn btn-default" type="hidden" onClick="showHistory('templates/v5/modules/patient/patient_medical_document/?cmd=historyAskepForm&pid=' + $('[name=\'pid\']').attr('value') + '&regpid='+ $('[name=\'regpid\']').attr('value') +'&adlid='+ $('[name=\'adlid\']').attr('value'))" value=" History "> </input>
+              <input id="save_final" name="save_final" class="btn btn-primary" type="hidden" onClick="AskepForm.saveAskep('final');" value=" Save Final "> </input>
+              <input style="display:{VSHOWPRINT}" class="btn" type="hidden" onClick="printDoc('templates/v5/modules/patient/patient_medical_document/?cmd=printAskepForm&pid=' + $('[name=\'pid\']').attr('value') + '&regpid='+ $('[name=\'regpid\']').attr('value') +'&adlid='+ $('[name=\'adlid\']').attr('value'))" value=" Print "> </input>
+        </div>
+    </body>
+</html>
+<script>
+var _PATH = '{RELPATH}';
+var myrnd='{RND}';
+var is_read_only='{IS_FINAL}';
+
+var data_jason = '{MYJSON}';
+var myjson = data_jason.replace(/\r\n|\r|\n/g, '<br />');
+myjson = myjson.replace(/\t/g, '\\t');
+var arr_select = [];
+
+</script>
+<script src="./custom_print.js?rnd={RND}"></script>
+<script src="./myaskep_form.js?rnd={RND}"></script>
+<script>
+    function meh_alus() {
+          $("input,textarea").each(function(){MWJ_findObj($(this).attr("readonly","readonly"))});
+          $("input,textarea").each(function(){MWJ_findObj($(this).css("border","none"))});
+          $("input,textarea").each(function(){MWJ_findObj($(this).css("background-color","white"))});
+          $("input[type='radio'],input[type='checkbox']").each(function(){MWJ_findObj($(this).attr("disabled","disabled"))});
+          $('input[type=radio]').each(function () {
+              var sThisVal = (this.checked ? $(this).removeAttr("disabled") : "");
+          });
+          $('input[type=radio]').each(function () {
+              var sThisVal = (this.checked ? $(this).removeAttr("disabled") : "");
+          });
+          $('input[type=checkbox]').each(function () {
+              var sThisVal = (this.checked ? $(this).replaceWith(`<img src='{PATH_ASSETS}/images/ceklist.gif'></img>`) : "");
+          });
+          $('input[type=text]').each(function () {
+              $(this).replaceWith("&nbsp;"+$(this).val()+"");
+          });
+
+          var nama_dok = [];
+          var x = 1;
+          var y = 1;
+          x = parseInt(x);
+          y = parseInt(y);
+          $("select").each(function(){
+            //alert(this.options[this.selectedIndex].text);
+            var isiNama = this.options[this.selectedIndex].text;
+            $(this).replaceWith(isiNama);
+          });
+          $("input[type='button'],button,input[src='images/mark1.gif']").each(function(){MWJ_findObj($(this).css("display",""))});
+        }
+
+$(function () {
+    meh_alus()
+})
+</script>
+
+<!-- END: printAskepForm.html -->
+

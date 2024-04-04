@@ -1,0 +1,41 @@
+<!-- start fa_settings_lantai.html -->
+<div class="general-container">
+<form action="" method="post" id="frm" name="frm" action="?mod=fixed_asset&cmd=fa_settings_lantai" class="forms">
+    <header>{TITLE}</header>
+    <div class="padding-10 form-bg">
+        <fieldset>
+            <div><label for="">Lantai</label><input type="text" name="nama_lantai" value="{VLANTAI}"/></div>
+        </fieldset>
+    </div>
+    <footer>
+        <input class="btn btn-default" type="button" value=" Tambah " onclick="window.location.replace('?mod=fixed_asset&cmd=fa_settings_lantai_add');" />
+        <input class="btn btn-primary" type='submit' value=" Cari " />
+    </footer>
+</form>
+
+
+<table width="100%" class="typ1 strp">
+<thead class="multi-header">
+<tr> 
+    <th rowspan="1" style="text-align: center;" width="5%;">No</th> 
+    <th rowspan="1" style="text-align: center;">Lantai</th>
+    <th rowspan="1" style="text-align: center;" width="25%">Fungsi</th>
+</tr>
+</thead>
+<tbody>
+
+<!-- BEGIN DYNAMIC BLOCK: row -->
+<tr>
+    <td style="text-align: center;">{VNO}</td>
+    <td style="text-align: center;">{NAMA_LANTAI}</td>
+    <td style="text-align: center;"><input type="button" class="btn btn-primary" name="edit" id="edit" value="Edit" onclick="window.location.replace('?mod=fixed_asset&cmd=fa_settings_lantai_add&lfaid={LFID}');"></td>
+</tr>
+<!-- END DYNAMIC BLOCK: row -->
+
+</tbody>
+
+</table>
+
+</div>
+<!-- end fa_settings_lantai.html -->
+

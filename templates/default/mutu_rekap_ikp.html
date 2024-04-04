@@ -1,0 +1,80 @@
+<!-- START: mutu_rekap_ikp.html -->
+
+<script type="text/javascript">
+	function do_printxls (type) {
+		$link = "printnew.php?mod=mutu_nh&cmd=mutu_rekap_ikp";
+		$link += "&m="+frm.m.value;
+		$link += "&y="+frm.y.value;
+		$link += "&var={VVAR}";
+		$link += "&did="+frm.did.value;
+
+		if (frm.no_ranap.checked == true)
+			$link += "&no_ranap="+frm.no_ranap.value;
+
+		if (type == 1) {
+			$link += "&is_excel=yes";
+			window.location.replace($link);
+		} else {
+			$link += "&is_print=yes";
+			popFullScreen($link);
+		};
+	}
+</script>
+
+<style type="text/css">
+	.listing thead th { white-space: nowrap; }
+  	.listing tbody td { white-space: nowrap; min-width: 100px; }
+</style>
+
+<h1>{TITLE}</h1>
+
+<form name="frm" id="frm" method="POST" action="?mod=mutu&cmd=mutu_rekap_ikp&var={VVAR}&{SID}" class="centered" style="width: 500px;">
+	<table width="100%">
+		<tr>
+			<td class="label" width="20%">{PERIODE}</td>
+			<td width="30%">
+				{CBBLN}&nbsp;{CBTHN}
+			</td>
+		</tr>
+		<tr>
+			<td class="label">{DID}</td>
+			<td>{CBDID2}</td>
+		</tr>
+		<tr>
+			<td class="label">Tanpa Rawat Inap</td>
+			<td><input type="checkbox" name="no_ranap" id="no_ranap" value="t" {CHK_NORI} />&nbsp;Ya</td>
+		</tr>
+	</table>
+
+	<input type="submit" name="view" id="view" value="{{Lihat}}" />&nbsp;
+	<input type="button" name="xls" id="xls" value="{{Export ke Excel}}" onclick="do_printxls(1);" />&nbsp;
+	<input type="button" name="print" id="print" value="{{Cetak}}" onclick="do_printxls();" />
+</form>
+
+<div class="listing" style="overflow: auto;">
+	<table width="100%">
+		<thead>
+			<tr>
+				<th rowspan="2">No</th>
+				<th rowspan="2">{JENIS}</th>
+				<th rowspan="2">{JML}</th>
+				<th colspan="{COLS}">{ROOM}</th>
+			</tr>
+			<tr>
+				{TR_ROOM}
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr>
+				<td align="center">{VNO}</td>
+				<td>{VJENIS}</td>
+				<td align="center">{VJML}</td>
+				{VROOM}
+			</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+	</table>
+</div>
+
+<!-- END: mutu_rekap_ikp.html -->

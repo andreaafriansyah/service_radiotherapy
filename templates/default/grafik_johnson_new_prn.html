@@ -1,0 +1,94 @@
+<!-- START: grafik_johnson_new_prn.html -->
+
+<link href="assets/scripts/layout.css" rel="stylesheet" type="text/css">
+<script language="javascript" type="text/javascript" src="assets/scripts/jquery.flot.js"></script>
+
+<h1>{TITLE}</h1>
+
+<div style="margin:auto; margin-left:30%">
+    <div id="placeholder" style="width:500px;height:500px; float:left; margin:auto" align="center"></div>
+    <div style="clear:both;"></div>
+
+	<div style="float:left; height:20px; width:60px; background-color:#f8e7b3; margin-right:10px;"></div>
+    <span  style="float:left; font-size:.7em; margin-right:10px; margin-top:2px;">BOR</span>
+
+	<div style="float:left; height:20px; width:60px; background-color:#dfeffc; margin-right:10px;"></div>
+    <span  style="float:left; font-size:.7em; margin-right:10px; margin-top:2px;">BTO</span>
+
+	<div style="float:left; height:20px; width:60px; background-color:#d7aeb5; margin-right:10px;"></div>
+    <span  style="float:left; font-size:.7em; margin-right:10px; margin-top:2px;">AVLOS</span>
+
+	<div style="float:left; height:20px; width:60px; background-color:#4da74d; margin-right:10px;"></div>
+    <span  style="float:left; font-size:.7em; margin-right:10px; margin-top:2px;">TOI</span>
+
+    <script type="text/javascript">
+        $(function () {
+            var d1 = [[0, 0], [{BOR}, {BOR}]]; // BOR
+            var d2 = [[0, {BTO}], [{BTO}, 0]]; // BTO
+            var d3 = [[{LOS}, {LOS}], [0, {LOS}]]; // AVLOS
+            var d4 = [[{TOI}, {TOI}], [{TOI}, 0]]; // TOI
+
+            /*
+            var d1 = [[0, 0], [{BOR}, {BOR}]]; // BOR
+            var d2 = [[0, 10], [10, 0]]; // BTO
+            var d3 = [[5, 5], [0, 5]]; // AVLOS
+            var d4 = [[5, 5], [5, 0]]; // TOI
+
+            var d1 = [[0, 0], [{BOR}, {BOR}]]; // BOR
+            var d2 = [[0, {BTO}], [{BTO}, 0]]; // BTO
+            var d3 = [[{LOS}, {LOS}], [0, {LOS}]]; // AVLOS
+            var d4 = [[{TOI}, {TOI}], [{TOI}, 0]]; // TOI
+            */
+
+            var d5 = [[1, 16], [1, 1]]; // DAERAH EFFISIEN
+
+            // var d2 = [[0, 10], [10, 0]];
+
+            // [X,Y][Y,X]
+            $.plot($("#placeholder"), [
+                {
+                    data: d1,
+                    lines: { show: true, fill: false }
+                },
+                {
+                    data: d2,
+                    lines: { show: true,fill: false }
+                },
+                {
+                    data: d3,
+                    lines: { show: true,fill: true }
+                },
+                {
+                    data: d4,
+                    lines: { show: true,fill: true }
+                },
+                {
+                    data: d5,
+                    lines: { show: true,fill: true }
+                },
+            ]);
+        });
+    </script>
+
+    <div id="print" style="margin-top:30px;">
+        <table width="60%" border="1">
+            <tr>
+                <th class="label">BOR</th>
+                <td>{BOR}</td>
+                <th class="label">LOS</th>
+                <td>{LOS}</td>
+                <th class="label">TOI</th>
+                <td>{TOI}</td>
+                <th class="label">BTO</th>
+                <td>{BTO}</td>
+            </tr>
+        </table>
+    </div>
+
+    <p>&nbsp;</p>
+    <p>&nbsp;</p>
+    <p>&nbsp;</p>
+    <p>&nbsp;</p>
+</div>
+
+<!-- END: grafik_johnson_new_prn.html -->

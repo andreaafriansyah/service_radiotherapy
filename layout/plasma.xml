@@ -1,0 +1,8 @@
+<?xml version="1.0"?>
+<layout>
+<top>
+<part type="graphical" name="blank" sub="blank" />
+</top>
+<mid><part type="graphical" name="ant_awal" sub="plasma" /></mid>
+<low><part type="graphical" name="blank" sub="blank" /></low>
+</layout>

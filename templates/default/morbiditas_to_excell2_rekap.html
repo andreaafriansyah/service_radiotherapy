@@ -1,0 +1,38 @@
+<!-- start morbilitas_to_excell2_rekap.html -->
+<body leftmargin="0" topmargin="0" marginwidth="0" marginheight="0" onLoad="window.moveTo(0,0);window.resizeTo(1024,740);">
+<table width="1020"  align="center"  cellspacing="0">
+  <tr> 
+    <td width="532" valign="middle"><font size="1">{VCOMPANY}<br>
+      {VADDRESS} &nbsp;{PHONEFAX} : {VPHONE}<br>
+      {VCITY} - {VPROV}</font><br>
+      <br> 
+      <font size="2">MORBIDITAS {JNSPASIEN}</font> 
+      <br> <font size="1">Periode {VPERIODE}</font> 
+    </td>
+  </tr>
+</table>
+
+<table width="100%" id="scrolled">
+  <thead>
+  <tr > 
+    <th >No</th>
+    <th>{Top_dis}</th>
+    <!-- BEGIN DYNAMIC BLOCK: bln -->
+	<th align="center">{VBULAN}</th>
+	<!-- END DYNAMIC BLOCK: bln -->	
+  </tr>
+  </thead>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr> 
+    <!-- BEGIN DYNAMIC BLOCK: crow -->
+    {TD}
+    <!-- END DYNAMIC BLOCK: crow -->
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  <tfoot>
+  <tr > 
+    <td colspan="14"></td>
+  </tr>
+  </tfoot>
+</table>
+<!-- end morbilitas_to_excell2_rekap.html -->

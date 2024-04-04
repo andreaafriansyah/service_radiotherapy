@@ -1,0 +1,97 @@
+<!-- start inputjamsostek.html -->
+<script language="JavaScript">
+function checkForm(frm){
+	if(frm.name.value == ""){
+		window.alert("You Must Fill The Name For This Jamsostek");
+		frm.name.focus();
+		return false;
+	}
+	if(frm.desc.value == ""){
+		window.alert("You Must Fill The Description For This Jamsostek");
+		frm.desc.focus();
+		return false;	
+	}
+	if(frm.code.value == ""){
+		window.alert("You Must Fill The Code For This Jamsostek");
+		frm.code.focus();
+		return false;	
+	}
+	if(frm.prosentase.value == "" || isNaN(frm.prosentase.value) || frm.prosentase < 0){
+		window.alert("You Must Fill The Prosentase Value For This Jamsostek With Numbers Greater Than 0");
+		frm.prosentase.focus();
+		return false;	
+	}
+	if(frm.maxvalue.value == "" || isNaN(frm.maxvalue.value) || frm.maxvalue.value < 0){
+		window.alert("You Must Fill The Maximum Value For This Jamsostek With Numbers Greater Than 0");
+		frm.maxvalue.focus();
+		return false;	
+	}
+	
+	return true;
+}
+</script>
+
+<h1>Add / Edit Jamsostek</h1>
+<form name="form1" method="post" action="?mod=payroll_jamsostek&cmd=act_add_jamsostek&jamsostekid={VJAMSOSTEKID}&status={VSTATUS}" onsubmit="return checkForm(this);" style="width: 450px;" class="centered">
+	<table width="100%">
+	<!-- BEGIN DYNAMIC BLOCK: row -->
+	<input type="hidden" name="jamsostektype" value="{VJAMSOSTEKTYPE}">
+	<tr>
+		<td width="35%" class="label">
+			{JAMSOSTEKNAME}
+		</td>
+		<td>
+			<input name="name" type="text" value="{VNAME}" size="40" readonly="true">
+		</td>
+	</tr>
+	<tr>
+		<td class="label">
+			{JAMSOSTEKDESC}
+		</td>
+		<td>
+			<textarea name="desc" cols="40" rows="5">{VDESC}</textarea>
+		</td>
+	</tr>
+	<tr>
+		<td class="label">
+			{JAMSOSTEKCODE}
+		</td>
+		<td>
+			<input name="code" type="text" value="{VCODE}" readonly="true">
+		</td>
+	</tr>
+	<tr>
+		<td class="label">
+			{PROSENTASE}
+		</td>
+		<td>
+			<input name="prosentase" type="text" value="{VPROSENTASE}">
+			%
+		</td>
+	</tr>
+	<tr>
+		<td class="label">
+			{IS_COMPONENTPPH21}
+		</td>
+		<td>
+			<select name="is_componentpph21">
+				<option value="t" {tselected}>Yes</option>
+				<option value="f" {fselected}>No</option>
+			</select>
+		</td>
+	</tr>
+	<tr>
+		<td class="label">
+			{TAMPILKAN}
+		</td>
+		<td>
+			<input name="tampilkan" type="checkbox" id="tampilkan" value="t" {vtampilkan}>
+			Yes
+		</td>
+	</tr>
+	<!-- END DYNAMIC BLOCK: row -->
+	</table>
+    <input type="submit" name="Submit" value="Save">
+    <input type="button" name="Button" value="Cancel" onclick="document.location='?mod=payroll_jamsostek&cmd=list_jamsostek'">
+</form>
+<!-- end inputjamsostek.html -->

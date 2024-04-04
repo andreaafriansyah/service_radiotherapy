@@ -1,0 +1,84 @@
+<!-- start patient_form_catper_windoW1 -->
+<script language="JavaScript">
+
+function fungsi_bmi()
+{
+	
+	A=document.frm.height_2.value;
+	B=document.frm.weight.value;
+
+	if(A!='' && B!='')
+	{
+		A=A/100;
+	
+		C = B/(A*A);
+		document.frm.bmi.value=C;
+	}
+	
+	
+}
+
+
+
+function chkform_addform(frm)
+{
+//	cat dok
+  if(frm.cat_dokter_s.value!="" || frm.cat_dokter_o.value!="" || frm.cat_dokter_a.value!="" || frm.cat_dokter_p.value!="")
+  {
+	if(frm.doc_id.selectedIndex == 0)
+	{
+		document.frm.button_login.value="{SAVE}";
+		document.frm.button_login.disabled=false;
+		return msgFilterErr('Harap mengisi dokter',frm.doc_id);
+	}
+  }
+// cat peraw  
+  if(frm.cat_perawat_s.value!="" || frm.cat_perawat_o.value!="" || frm.cat_perawat_a.value!="" || frm.cat_perawat_p.value!="")  
+  {
+	  if (frm.perawat_id.selectedIndex == 0)
+	  {
+			document.frm.button_login.value="{SAVE}";
+			document.frm.button_login.disabled=false;
+			return msgFilterErr('Maaf Anda tidak bisa mengisi form inputan perawat',frm.perawat_id);
+	  }
+  }
+  	  
+  if(frm.cat_dokter_s.value=="" && frm.cat_dokter_o.value=="" && frm.cat_dokter_a.value=="" && frm.cat_dokter_p.value=="" && frm.cat_perawat_s.value=="" && frm.cat_perawat_o.value=="" && frm.cat_perawat_a.value=="" && frm.cat_perawat_p.value=="" && frm.doc_id.selectedIndex == 0 && frm.perawat_id.selectedIndex == 0)
+  {
+	  	window.alert('Form Harap diisi');
+		document.frm.button_login.value="{SAVE}";
+		document.frm.button_login.disabled=false;
+	return false;
+  }
+	frm.submit();
+}
+
+function disable_form(frm)
+{		
+		alert('Anda Tidak Bisa Input Data Untuk Registrasi Pasien yang Lalu !');
+		frm.button_login.disabled=true;
+}
+function disable_form_confirm(frm)
+{		
+		alert('ANDA TIDAK BISA MENAMBAHKAN PENULISAN SOAP VISITE DOKTER,\n TAGIHAN SUDAH DIVALIDASI OLEH BAGIAN KEUANGAN \n SILAHKAN HUBUNGI BAGIAN KEUANGAN !');
+		frm.cat_dokter_s.disabled=true;
+		frm.cat_dokter_o.disabled=true;
+		frm.cat_dokter_a.disabled=true;
+		frm.cat_dokter_p.disabled=true;
+		frm.doc_id.disabled=true;
+//		frm.button_login.disabled=true;
+		frm.Hapus.disabled=true;
+}
+</SCRIPT>
+
+
+<br />
+
+<table width="100%"  cellspacing="0">
+  <tr>
+    <td height="700" align="center">{ISIAN}</td>
+  </tr>
+</table>
+<br>
+<div align="center"></div>
+  <!-- end patient_form_catper_windoW1 -->

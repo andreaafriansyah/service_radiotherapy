@@ -1,0 +1,141 @@
+<!-- start medical_treatment_add.html -->
+<script language="javascript">
+function check_form(frm)
+{
+    if(frm.ptiid_sum.value < 1) {
+		alert('{NTINDAKAN}');
+		return false;
+    }
+	//parent.topFrame.finish();
+    frm.submit();
+}
+function check_input(kode){
+    id_sum = MWJ_findObj('ptiid_sum');
+    document.getElementById("ptiid["+kode+"]").checked = true;
+    id_sum.value = parseInt(id_sum.value) + 1;
+}
+
+function count_ptiid(obj,kode)
+{
+    id_sum = MWJ_findObj('ptiid_sum');
+	//cek dulu tdk dijamin
+    if(obj.checked == true){
+        obj.checked = false;
+        var cek_tdk_jamin = $(obj).parent().find("#nj_ptiid").val();
+        var nama = $(obj).parent().find("#nm_ptiid").val();
+        if(cek_tdk_jamin==1){
+            if(confirm(nama+" {NOJAMIN}")){
+                NewWindow("?mod=cek_tidak_dijamin&cmd=auth_tidak_dijamin&stat=auth&kode="+kode, "ganti_status", 300, 200, "no");
+            }else{
+                obj.checked = false;
+                return false;
+            }  
+        }else{
+            obj.checked = true;
+            id_sum.value = parseInt(id_sum.value) + 1;
+        }
+    }else{
+        obj.checked = false;
+        id_sum.value = parseInt(id_sum.value) - 1;
+    }
+}
+
+function tesregtgl(tglinput){
+    var element = document.getElementById('tgl1');
+    $.ajax({
+        url: "index.php?mod=cek_regdate",
+        type: "POST",
+        data: {
+        regpid: {regpid}, 
+        tgl1: tglinput,
+        },
+        success: function(hasil){
+            if(hasil=="minus"){
+                alert('{alerttgl}({tglreg})');
+                element.value = '{tgl1}';
+            }
+        }
+    });
+}    
+
+</script>
+<form action="?mod=tindakan_pasien_inap&cmd=medical_treatment_act&pid={pid}&regpid={regpid}&{sid}" method="post" enctype="multipart/form-data" name="frm_input" id="frm_input">
+<input type="hidden" id="regpid" name="regpid" value="{regpid}">
+<table width="100%">
+  <!--tr>
+    <td colspan="2" >{TIndakan Rehab Medik} </td>
+    </tr>
+	<tr-->
+	  <tr>
+	    <td valign="top" class="label" width="177">{DEPT}</td>
+			<td width="350" valign="top">{VDEPT}</td>
+	
+	    <td valign="top" class="label" width="232">{TANGGAL}</td>
+      <td colspan="3" valign="middle">
+      
+        <input type="text" name="tgl1" id="tgl1" size="20" maxlength="10" readonly="readonly" value="{tgl1}" onchange="tesregtgl(this.value)" /> 
+        <img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl1', 'dd-mm-y')" alt="Tanggal 1"/>
+        
+        <input name="waktu" value="{TIMENOW}" type="text"  size="6" /></td>
+	  </tr>
+	
+	<tr>
+      <td valign="top" class="label" width="177">{DOKTER}&nbsp;</td>
+      <td valign="top">{VDOKTER}</td>
+      <td valign="top" class="label" width="232">{CLASS}</td>
+      <td width="180" valign="top">{VKELAS}</td>
+	    <td valign="top" class="label" width="128">Free Doctor Fee</td>
+	    <td width="200" valign="top">
+      <input name="foc" type="radio" value="f" />{Ya} &nbsp;
+			<input name="foc" type="radio" value="n" checked="checked" />{Tidak}</td>
+	</tr>
+	
+	<tr style="display:{VNONENURSE};">
+	  <td valign="top" class="label" width="177">{NURSE}</td>
+	  <td valign="top">{VNURSE}</td>
+	  <td colspan="4" valign="middle">&nbsp;</td>
+  </tr>
+</table>
+<table width="100%">
+  <tr>
+    <td colspan="2" align="center" valign="middle">
+    <table width="100%"   cellspacing="0">
+	<!-- BEGIN DYNAMIC BLOCK: row -->
+      <tr>
+        <td width="5%">
+        <input name="ptiid[{ptiid}]" type="checkbox" id="ptiid[{ptiid}]" value="{ptiid}" onClick="count_ptiid(this,{ptiid});"/>
+        <input name="nj_ptiid[{ptiid}]" type="hidden" id="nj_ptiid" value="{nj_ptiid}" />
+        <input id="nm_ptiid" name="nm_ptiid[{ptiid}]" type="hidden" value="{VNAMA}" />
+        </td>
+        <td>{VNAMA}<input name="pttid[{ptiid}]" type="hidden" id="pttid" value="0" /></td>
+      </tr>
+	<!-- END DYNAMIC BLOCK: row -->
+    </table></td>
+	<td width="51%" colspan="2" align="center" valign="middle">
+	<table width="100%"   cellspacing="0">
+	<!-- BEGIN DYNAMIC BLOCK: row2 -->
+      <tr>
+        <td width="5%">
+        <input name="ptiid[{ptiid}]" type="checkbox" id="ptiid[{ptiid}]" value="{ptiid}" onClick="count_ptiid(this,{ptiid});" style="display:{DISPLAY}" /> <!-- parent.topFrame.start(); -->
+        <input name="nj_ptiid[{ptiid}]" type="hidden" id="nj_ptiid" value="{nj_ptiid}" />
+        <input id="nm_ptiid" name="nm_ptiid[{ptiid}]" type="hidden" value="{VNAMA}" />
+        </td>
+        <td>{VNAMA}<input name="pttid[{ptiid}]" type="hidden" id="pttid" value="0"/></td>
+      </tr>
+	  <!-- END DYNAMIC BLOCK: row2 -->
+    </table></td>
+  </tr>
+  <tr>
+    <td colspan="6" valign="middle" class="label"><span class="label">{CATATAN}</span></td>
+  </tr>
+  <tr>
+    <td colspan="6" valign="middle"><textarea name="diagnosa" cols="55" rows="4"  id="diagnosa">{diagnosa}</textarea></td>
+  </tr>
+</table>
+<td colspan="2" align="center" valign="middle">
+      <input type="button" id="Submit" name="Submit" value=" {SAVE} " onclick="check_form(frm_input)"  />&nbsp;
+      <input type="button" name="button"  value=" {TUTUP} "  onClick="top.window.close();" style="display:{none_none}" />
+      <input type="button" name="button"  value=" {NEXT} " onClick="window.location.replace('?mod=next_patient_queue&regpid={regpid}&doctor_id={doc_id}&tutup=1&dsid={VDSID}&{SID}');" style="display:{SHOWNEXT}" />
+	  <input name="ptiid_sum" type="hidden" id="ptiid_sum" value="0" /></td>
+</form>
+<!-- end medical_treatment_add.html -->

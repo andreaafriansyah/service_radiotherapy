@@ -1,0 +1,44 @@
+<!-- start control_panel -->
+<div class="general-container">
+    <form name="form1" method="POST" action="?mod=verifikasi_bpjs_new&cmd=view_logs_frista&{SID}" class="forms">
+        <header>Filter</header>
+        <div class="padding-10 form-bg">
+            <fieldset class="thd">
+                <div>
+                    <label>{NIK}</label>
+                    <input type="text" name="nik" id="nik" value="{VNIK}" size="50" />
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <input class="btn btn-primary" type="submit" name="Submit" value="Cari" />
+        </footer>
+    </form>
+
+    <table width="100%" class="typ1 strp">
+        <div class="header">{TITLE}</div>
+        <thead>
+            <tr> 
+                <th>{NOMOR}</th>
+                <th>{NAME}</th>
+                <th>{RM}</th>
+                <th>{NIK}</th>
+                <th>{PHOTO}</th>
+                <th>{TYPE}</th>
+                <th>{METHOD}</th>
+                <th>{STATUS}</th>
+                <th>{LOG}</th>
+                <th>{CREATED_BY}</th>
+                <th>{TIME}</th>
+                <!-- <th width="25%" >{TYPE}</th> -->
+            </tr>
+        </thead>
+        <tbody>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+            {LOGS_SUB}
+        <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+    </table>
+
+</div>
+<!-- end control_panel

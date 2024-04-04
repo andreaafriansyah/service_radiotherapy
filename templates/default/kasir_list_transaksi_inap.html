@@ -1,0 +1,114 @@
+<!-- start kasir_list_transaksi_inap -->
+<script language="javascript">
+function gogogo()
+{
+	document.all.button.style.visibility = 'hidden';
+	window.print();
+	document.all.button.style.visibility = 'visible';
+}
+</script>
+<table width="100%"   >
+  <tr>
+    <td width="30%">{RS NAME}<br>
+    <span style="font-size:9px;">{RS ADDRESS}, {RS CITY}</span></td>
+    <td width="40%" align="center" valign="middle">{SETORAN KASIR RAWAT INAP} </td>
+    <td width="10%">{JAM } : <br />
+    {TANGGAL} : </td>
+    <td>{JAM}<br />
+    {TGL}</td> 
+  </tr>
+  
+  <tr align="right">
+    <td>&nbsp;</td>
+    <td align="center">&nbsp;</td>
+    <td>&nbsp;</td>
+    <td>
+	<div id="button">
+	<input name="doRekap" type="button" id="doRekap" value="Print"  onClick="gogogo();">
+	<input name="Close" type="button" id="Close" value="Close"  onClick="window.close();">
+    </div>	</td> 
+  </tr>
+  <tr>
+    <td colspan="4" align="left">	
+	<table width="100%"  align="left"   bgcolor="#000000" class="TableBorderText">
+      <tr valign="middle" >
+        <td width="2%" rowspan="2" align="center" >No. </td>
+        <td width="17%" rowspan="2" align="center" >{Nama Pasien} </td>
+        <td colspan="11" align="center" >{Ruangan}</td>
+        <td colspan="2" align="center" >{Rawat Inap} </td>
+        <td colspan="2" align="center" >{Pembayaran}</td>
+        <td rowspan="2" align="center" >{Ket}</td>
+      </tr>
+      <tr valign="middle" >
+        <td width="5%" align="center" >{No. RM} </td>
+          <td width="3%" align="center" >SKN </td>
+          <td width="3%" align="center" >IQM </td>
+          <td width="3%" align="center" >AMN</td>
+          <td width="3%" align="center" >HSN</td>
+          <td width="3%" align="center" >SYF</td>
+          <td width="3%" align="center" >AFH</td>
+          <td width="3%" align="center" >RB</td>
+          <td width="3%" align="center" >OK</td>
+          <td width="3%" align="center" >ICU</td>
+          <td width="3%" align="center" >{LAIN2}</td>
+          <td width="12%" align="center" >{Tagihan}</td>
+          <td width="13%" align="center" >{Uang Muka} </td>
+          <td width="12%" align="center" >{Tunai}</td>
+          <td width="13%" align="center" >{Kredit}</td>
+        </tr>
+      
+      <!-- BEGIN DYNAMIC BLOCK: row -->
+      <tr valign="middle" style="BACKGROUND-COLOR:#F5F5F5" onmouseover="this.style.backgroundColor='#B8C0C0'" onmouseout="this.style.backgroundColor='#F5F5F5'">
+        <td align="center">{NO}</td>
+          <td>&nbsp;<a>{NP}</a></td>
+          <td>{RM}</td>
+          <td align="right">{1}</td>
+          <td align="right">{2}</td>
+          <td align="right">{3}</td>
+          <td align="right">{4}</td>
+          <td align="right">{5}</td>
+          <td align="right">{6}</td>
+          <td align="right">{7}</td>
+          <td align="right">{8}</td>
+          <td align="right">{9}</td>
+          <td align="right">{10}</td>
+          <td align="right">{IT}</td>
+          <td align="right">{IUM}</td>
+          <td align="right">{T}</td>
+          <td align="right">{K}</td>
+          <td align="right">{KET}</td>
+        </tr>
+      <!-- END DYNAMIC BLOCK: row -->
+      <tr valign="middle" style="BACKGROUND-COLOR:#F5F5F5" onmouseover="this.style.backgroundColor='#B8C0C0'" onmouseout="this.style.backgroundColor='#F5F5F5'">
+        <td colspan="13" align="right"> TOTAL : </td>
+          <td align="right">&nbsp;</td>
+          <td align="right">&nbsp;</td>
+          <td align="right">{VT}</td>
+          <td align="right">&nbsp;</td>
+          <td align="right">&nbsp;</td>
+        </tr>
+    </table></td>
+    <!-- td width="95%" align="left">&nbsp;</td --> 
+  </tr>
+  <tr>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+    <td colspan="2">&nbsp;</td>
+  </tr>
+  <tr>
+    <td>{Menerima Setoran} </td>
+  	<td>{Mengetahui}<br />
+  	  Supervisor<br />
+  	  <br />
+  	  <br />
+  	  <br />
+  	  ( {SUPERMAN} )</td>
+  	<td colspan="2">{Kasir}<br />
+    <br />
+    <br />
+    <br />
+    <br />
+    {VKASIR}</td>
+  </tr>
+</table>
+<!-- end kasir_list_transaksi_inap -->

@@ -1,0 +1,188 @@
+<!-- start pharmacy_report -->
+<script type="text/javascript">
+<!--
+function select_item(kode)
+{
+  frm_main.kode_brg.value = select_item.arguments[0];
+  return;
+}
+-->
+</script>
+<center>
+<table width="100%"    >
+  <tr>
+    <td align="center" >
+      <img src="images/icon/i07_1.gif" width="16" align="absmiddle">
+      <font size="3">{LIST}</font>
+    </td>
+  </tr>
+  <tr>
+    <td align="center">
+    <!-- {{{ cari form -->
+      <form name="frm_main" action="?mod=pharmacy_report&{SID}" method="post">
+        <input type="hidden" name="kode_gk">
+        <table   >
+          <tr>
+            <td>{TGL_MULAI}</td>
+            <td>&nbsp;:
+              <select name="day_start" >
+                {DAY_START}
+              </select>
+            </td>
+            <td>{TGL_AKHIR}</td>
+            <td>&nbsp;:
+              <select name="day_end" >
+                {DAY_END}
+              </select>
+            </td>
+          </tr>
+          <tr>
+            <td>{BULAN}</td>
+            <td>&nbsp;:
+              <select name="month" >
+                {MONTH}
+              </select>
+            </td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td>{TAHUN}</td>
+            <td>&nbsp;:
+              <select name="year" >
+                {YEAR}
+              </select>
+            </td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td>{KODE_ITEM}</td>
+            <td nowrap>&nbsp;:
+              <input type=text name=kode_brg  value="{VKODE_BRG}" onKeyUp="this.value = this.value.toUpperCase();">
+              &nbsp;
+              <input type=button value=" ... " class=buttons onClick="NewWindow('?mod=pharmacy_report_item&cmd=popup_select_item&{SID}&keyw='+kode_brg.value, 'select_item_return', 800, 500, 'yes')">
+            </td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td>{RUANGAN}</td>
+            <td>&nbsp;:
+              {COMBO_RUANGAN}
+            </td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td>To XLS</td>
+            <td>&nbsp;:
+              <input type=checkbox name=xls value='yes'>
+            </td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+
+          <tr>
+            <td colspan="4">
+              <input type="submit" name="submit" value="{Cari}" >
+            </td>
+          </tr>
+        </table>
+      </form>
+    <!-- cari form }}} -->
+  </td>
+  </tr>
+  <tr>
+    <td>&nbsp;</td>
+  </tr>
+  <tr>
+    <td align="center">
+      <table width="100%" >
+        <tr>
+          <td >
+            <img src="images/icon/discharge.gif" width="16" align="absmiddle">
+           {Report_Pergerakan_Stok} {VPERIODE}          </td>
+        </tr>
+        <tr>
+          <td >
+            {VNAMA_ITEM}
+          </td>
+        </tr>
+      </table>
+  </td>
+  </tr>
+  <tr>
+    <td align="center" >
+
+<!-- BEGIN DYNAMIC BLOCK: allrow -->
+
+      <!-- {{{ stock list -->
+        <table width="100%"    >
+          <tr align="center"> 
+            <td width="12%" rowspan="2" >ITEM CODE</td>
+            <td width="10%" rowspan="2" >BEGIN</td>
+            <td colspan="2" >{Stok_Masuk}</td>
+            <td colspan="4" >{Stok_Keluar}</td>
+            <td width="10%" rowspan="2" >END</td>
+            <td width="20%" rowspan="2" >{Jml} {Terjual} 
+              ({Rp})</font></td>
+          </tr>
+          <tr align="center"> 
+            <td width="15%" >{Masuk}</td>
+            <td width="15%" >Adjustment</td>
+            <td width="15%" >Transfer</td>
+            <td width="15%" >Return</td>
+            <td >Adjustment</td>
+            <td >{Terjual}</td>
+          </tr>
+          <!-- BEGIN DYNAMIC BLOCK: row -->
+          <tr align="center"> 
+            <td align="center">{VTGL}</td>
+            <td align="center">{VSTK_AWAL}</td>
+            <td align="center">{VJML_MASUK}</td>
+            <td align="center">{VJML_M_ADJUST}</td>
+            <td align="center">{VJML_TRANSFER}</td>
+            <td align="center">{VJML_RETUR}</td>
+            <td align="center">{VJML_ADJUSTMENT}</td>
+            <td align="center">{VJML_TERJUAL}</td>
+            <td align="center">{VSTK_AKHIR}</td>
+            <td align="right">{VTOT_TERJUAL}&nbsp;&nbsp;</td>
+          </tr>
+          <!-- END DYNAMIC BLOCK: row -->
+          <!-- BEGIN DYNAMIC BLOCK: row_total -->
+          <tr align="center"> 
+            <td align="center">Total:</td>
+            <td align="center">&nbsp;</td>
+            <td align="center">{VTOT_JML_MASUK}</td>
+            <td align="center">{VTOT_JML_MADJUST}</td>
+            <td align="center">{VTOT_JML_TRANSFER}</td>
+            <td align="center">{VTOT_JML_RETUR}</td>
+            <td align="center">{VTOT_JML_ADJUSTMENT}</td>
+            <td align="center">{VTOT_JML_TERJUAL}</td>
+            <td  align="center">&nbsp;</td>
+            <td align="right">{VTOT_TOT_TERJUAL}&nbsp;&nbsp;</td>
+          </tr>
+          <!-- END DYNAMIC BLOCK: row_total -->
+          <tr align="center"> 
+            <td align="center">&nbsp;</td>
+            <td align="center">&nbsp;</td>
+            <td align="center">&nbsp;</td>
+            <td align="center">&nbsp;</td>
+            <td align="center">&nbsp;</td>
+            <td align="center">&nbsp;</td>
+            <td align="center">&nbsp;</td>
+            <td align="center">&nbsp;</td>
+            <td align="center">&nbsp;</td>
+            <td align="center">&nbsp;</td>
+          </tr>
+        </table>
+      <!-- stock list }}} -->
+      
+<!-- END DYNAMIC BLOCK: allrow -->
+
+    </td>
+  </tr>
+</table>
+</center>
+<!-- end pharmacy_report -->

@@ -1,0 +1,59 @@
+<script type="text/javascript">
+$(document).ready(function() {
+	$('#loadingDiv').hide()  // hide it initially
+	.ajaxStart(function() {
+		$(this).show();
+	})
+	.ajaxStop(function() {
+		$(this).hide();
+	});
+    
+    $('input#tampil_button').click(function() {
+        var tgl1 = $('input#tgl1').val();
+		var tgl2 = $('input#tgl2').val();
+        var is_malam = $('select#is_malam').val();
+		$.ajax({
+			type: "POST",
+			url: "{FURL}&{SID}",
+			data: { tgl1:tgl1,tgl2:tgl2,is_malam:is_malam},
+			dataType: "html",
+			success: function(data) {
+			        $('#content').css("display", "none").fadeIn('5000');
+					$('#content').empty().html(data); 				
+			}
+		});
+    });
+});
+</script>
+
+<!-- start report_header.html -->
+<h1>{JUDUL}</h1>
+<form method="post" name="frm" id="frm" style="width: 490px;" action="return false;" class="centered" title="formcari">
+<input type="hidden" name="furl" id="furl" value="{FURL}" />
+  
+  <table width="100%">
+  <tr><td width="15%" class="label">{PERIODE}</td>
+      <td>
+
+        <input type="text" name="tgl1" id="tgl1" size="20" maxlength="10" readonly="readonly" value="{TGL1}" /> 
+        <img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl1', 'dd-mm-y')" alt="Tanggal 1"/>
+        &nbsp; - &nbsp; 
+        <input type="text" name="tgl2" id="tgl2" size="20" maxlength="10" readonly="readonly" value="{TGL2}" /> 
+        <img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl2', 'dd-mm-y')" alt="Tanggal 2"/>
+        &nbsp;&nbsp;
+        <select name="is_malam" id="is_malam" >
+        <option value="f" {p}>Pagi</option>
+        <option value="t" {s}>Sore</option>
+        </select>
+          
+      </td>
+  </tr>
+  
+  </table>
+  <input name="tampil_button" type="button" id="tampil_button"  value="{TAMPIL}" />
+  <input name="button" type="button" onclick="JavaScript:window.close();" value = "{TUTUP}" />
+</form>
+
+<div id="content">
+</div>
+<!-- end report_header.html -->

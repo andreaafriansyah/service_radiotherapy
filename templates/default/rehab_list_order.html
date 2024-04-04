@@ -1,0 +1,77 @@
+<!-- start rehab_list_order.html -->
+<script language="javascript">
+function check_one_field(f)
+{
+	return true;
+}
+</script>
+{JAVA}
+
+<form class="forms" name="form1" method="POST" action="?mod=rehab_medik_detail&cmd=list_order_rehab">
+    <header>{TITLE_LIST_ORDER}</header>
+
+    <div class="padding-10 form-bg">
+          <table width="1000%">
+            <tr> 
+              <td width="20%" class="label">Medical Record ID</td>
+              <td>
+              <input name="pid" type="text" id="pid" value="{pid}" style="width:100%">
+              </td>
+              <td width="20%" class="label">{No.RM}</td>
+              <td>
+              <input name="regpid" type="text" id="regpid" value="{regpid}" style="width:100%">
+              </td>
+            </tr>
+            <tr> 
+              <td class="label">{NAMA}</td>
+              <td>
+              <input type="text" name="nama" id="nama" value="{nama}" style="width:100%">
+              </td>
+            </tr>
+          </table>
+    </div>
+
+    <footer>
+        <input class="btn btn-primary" type="submit" name="Submit" value="{FIND}" onClick="check_one_field(this.form);">
+    </footer>
+
+</form>
+
+<div class="listing">
+<table width="100%">
+  <thead> 
+    <tr>
+      <th width="75" align="center" >{TGL_ORDER}</th>
+    <th width="75" align="center" >{NO_RM}</th>
+    <th width="130" align="center">{NM_PASIEN}</th>
+    <th width="200" align="center">{JNS_PASIEN}&nbsp;</th>
+    <th width="134" align="center">{Diagnosa}</th>
+    <th width="150" align="center">{TINDAKAN PESANAN}</th>
+    <th width="45" align="center" >&nbsp;</th>
+    </tr>
+		</thead>
+  {KOSONG} 
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr> 
+    <td align="center">&nbsp;{VTGL_ORDER}</td>
+    <td align="center">&nbsp;{VNO_RM}</td>
+    <td > {VSEX}&nbsp;{VNM_PASIEN}</td>
+    <td align="left">&nbsp;{VJNS_PASIEN}</td>    
+    <td align="left" >{vtindak}&nbsp;</td>
+    <td align="left" >{VTREAT}&nbsp;</td>
+    <td align="center" ><!--{IMGNOTIFY}-->
+        <!--{IMG2}&nbsp;-->
+        {IMG}&nbsp;
+        {IMG_CONS}&nbsp;
+        <!--{IMG_ALKES}-->
+    </td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  <tfoot>
+  	<td colspan="9" align="right" valign="middle" class="paging">{PREVNEXT}
+      </tfoot></td>
+</table>
+
+</div>
+
+<!-- end rehab_list_order.html -->

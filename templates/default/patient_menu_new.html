@@ -1,0 +1,105 @@
+<!-- start patient_menu_baru -->
+
+<table width="100%"   >
+
+    <tr> 
+      <td align="center" bgcolor="#CACEBD" colspan="2"></td>
+    </tr>
+    <tr> 
+      <td align="center"   colspan="2" ><b><font size="3"><img src="images/icon/i07_1.gif" width="16" align="absmiddle"> 
+        {Makanan Pasien}</font></b></td>
+    </tr>
+    <tr> 
+      <td align="center" bgcolor="#CACEBD" colspan="2"></td>
+    </tr>
+    <tr> 
+      <td width="27%">&nbsp;{No.Registrasi}</td>
+      <td width="73%">&nbsp;: {VREGPID}</td>
+    </tr>
+    <tr> 
+      <td>&nbsp;{Nama Pasien}</td>
+      <td>&nbsp;: {NAME_REAL} {NAME_FAMILY}</td>
+    </tr>
+    <tr> 
+      <td>&nbsp;{Info Ruang Inap}</td>
+      <td>&nbsp;: {RUANG}</td>
+    </tr>
+    <tr> 
+      <td colspan=2>&nbsp;</td>
+    </tr>
+	
+    <tr> 
+      <td colspan=2> <table width="100%"   >
+          <tr> 
+            <td  ><img src="images/icon/discharge.gif" width="16" align="absmiddle"> 
+              {List Item Menu Baru}</td>
+          </tr>
+        </table><br />
+        <table width="100%"   >
+          <tr> 
+            <td width="6%" align="center" >No.</td>
+            <td width="38%" align="center" >{Nama_Item}</td>
+            <td width="12%" align="center" >{Harga}</td>
+            <td width="13%" align="center" >{Jumlah}</td>
+            <td width="19%" align="center" >&nbsp;Sub 
+              Total</td>
+            <td width="12%" align="center" >&nbsp;</td>
+          </tr>
+          <!-- BEGIN DYNAMIC BLOCK: row -->
+          <tr onMouseOut="this.style.backgroundColor='#F5F5F5'" onMouseOver="this.style.backgroundColor='#E0E4E4'" style="BACKGROUND-COLOR:#F5F5F5"> 
+            <td align="center">{VNO}</td>
+            <td align="left">{VITEM}</td>
+            <td align="right">{VHARGA}</td>
+            <td align="center">{VJUMLAH}</td>
+            <td align="right">{VSUB}</td>
+            <td align="center"><input name="button" type="button"  onClick="window.location.replace('?mod=makanan&cmd=menu_baru&idmak={VIDMAK}&regpid={VREGPID}&pid={VPID}&item=remove&key={VKEY}&{SID}');" value="Remove" ></td>
+          </tr>
+          <!-- END DYNAMIC BLOCK: row -->
+          <tr onMouseOut="this.style.backgroundColor='#F5F5F5'" onMouseOver="this.style.backgroundColor='#E0E4E4'" style="BACKGROUND-COLOR:#F5F5F5"> 
+            <td align="center">&nbsp;</td>
+            <td align="left">&nbsp;</td>
+            <td align="left">&nbsp;</td>
+            <td align="center">Total</td>
+            <td align="right">{VTOTAL}</td>
+            <td align="center">&nbsp;</td>
+          </tr>
+        </table></td>
+    </tr>
+    <tr> 
+      <td colspan="2" align="center"> <br> <input type=button name="btn_pesan" value="{Simpan Data} "  onClick="if({VNUM}<=0){alert('Tidak ada data!!!');return false;}else{window.location.replace('?mod=makanan&cmd=menu_baru&idmak={VIDMAK}&regpid={VREGPID}&pid={VPID}&item=add&{SID}');}"> 
+      </td>
+    </tr>
+ 
+  <tr> 
+    <td colspan="2" align="center"> <br> <form name="frm_input" action="?mod=makanan&cmd=menu_baru&regpid={VREGPID}&pid={VPID}&{SID}" method="post" enctype="multipart/form-data">
+        <input type="hidden" name="mid" value="{VMID}">
+		<input type="hidden" name="idmak" value="{VIDMAK}">
+		<input name="item" type="hidden" value="insert">
+		<CENTER>
+        <table   width='350' >
+          <tr> 
+            <td  colspan="2" align=center>{Pilihan Item}</td>
+          </tr>
+          <tr> 
+            <td>{Nama Menu}</td>
+            <td nowrap >: 
+              <input type="text" name="item_menu"  value="{VNMITEM}"> &nbsp; <input type="button" value=" ... "  onClick="NewWindow('?mod=makanan&cmd=popup_select_item&keyw='+document.all.item_menu.value+'&regpid={VREGPID}&idmak={VIDMAK}&pid={VPID}&{SID}', 'menu_baru2', 500, 400, 'yes')"> 
+            </td>
+          </tr>
+          <tr> 
+            <td>{Jumlah}</td>
+            <td >: 
+              <input type="text" name="banyak"  value="{VJML}"> </td>
+          </tr>
+          <tr> 
+            <td colspan=2 align=center> 
+              <input type="button" name="btn"  value="INSERT" onClick="if(!checkBlankAndNumber(frm_input.banyak))return false;if(document.all.mid.value!=''){submit();}else{alert('{Harap Pilih Item}')}"> 
+            </td>
+          </tr>
+        </table>
+      </form></td>
+  </tr>
+</table>
+<BR><CENTER><input type="button" value=" {Tutup} "  onClick="window.close();">
+</CENTER>
+<!-- end patient_menu_baru -->

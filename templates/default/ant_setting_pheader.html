@@ -1,0 +1,83 @@
+<!-- start ant_setting_pheader.html -->
+<link rel="stylesheet" href="templates/v5/js/plugin/select2/css/select2.min.css">
+<script type="text/javascript" src="templates/v5/js/plugin/select2/js/select2.min.js"></script>
+<style>
+	#tombolz select { float: left!important; width: 20%; }
+	.select2-results{
+	    font-size: 80%;
+	}
+	.select2-dropdown--below {
+	    top: -0.3rem;
+	    width: 80%;
+	}
+
+	.select2 {
+	    margin: 0 !important;
+	    padding: 0 !important;
+	}
+
+	.select2 span {
+	    margin: 0 3px !important;
+	    padding: 0 !important;
+	    line-height: 14px !important;
+	}
+</style>
+<script>
+function show_daplasma(){
+	const atid = $('#atid').val()
+	if ( !atid ) { alert('Loket belum dipilih'); return false; }
+	popFullScreen2('plasma.php?mod=ant_awal&cmd=ant_plasma&atid='+atid+'&from={VFROM}&drf=p','plasma',1024,1024,'no');
+}
+
+function changeLoket(objTombol, strLoket){		
+	switch(objTombol.value) {
+		case '1':
+			document.getElementById(strLoket).value = "1";
+			break;
+		case '2':
+			document.getElementById(strLoket).value = "2";
+			break;
+		case '4':
+			document.getElementById(strLoket).value = "3";
+			break;
+		default:
+			document.getElementById(strLoket).value = "0";
+			break;
+	}
+}
+
+function checkForm() {
+	if ( !$('#floket').find('#atid').val() )
+	{
+		alert('Loket belum dipilih'); return false;
+	}
+}
+
+$(document).ready(function(){
+	$('#atid').select2()
+})
+</script>
+<div class="general-container">
+
+	<form name="floket" id="floket" method="post" action="" class="forms"> 
+		<input type="hidden" name="from" id="from" value="{VFROM}"/>
+		<input type="hidden" name="plasmoid" id="plasmoid"/>
+		<header>Plasma Antrian</header>
+		<div class="padding-10 form-bg">
+			<fieldset>
+				<div id="tombolz">
+					<div class='hidden' style='display:none'>{CBLOKET}</div>
+					<label>Loket</label>
+					{CBTOMBOL}
+					<input class="float btn btn-small btn-default" type="submit" value="PILIH" name="btnpilih" id="btnpilih" onclick="return checkForm()" style="margin: 2px;" />
+					<input class="float btn btn-small btn-default" type="button" name="btnplasma" id="btnplasma" value="LIHAT PLASMA" onclick="show_daplasma();" style="margin: 2px;;" />
+					<a class="float btn btn-small btn-default" type="button" href="?mod=ant_awal&cmd=customVideo&{SID}" onclick="popFullScreen2(this.href);return false;" style="margin: 2px;padding: 9px;">MANAGE VIDEO</a>
+				</div>
+			</fieldset>
+		</div>
+	</form>
+
+	{PLASMAUSER}
+
+</div>
+<!-- end ant_setting_pheader.html -->

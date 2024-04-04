@@ -1,0 +1,104 @@
+<!-- start nursing_his_input.html -->
+<script lang="javascript">
+function printPreview(){
+    var data ='';
+    data = data+'&pid={VPID}';
+    data = data+'&regpid={VREGPID}';
+    data = data+'&is_print=t';
+    //alert(data);
+    popFullScreen('?mod=print_patient_ops_input_his'+data,'Window1','menubar=no,,,toolbar=no');
+}
+</script>
+<script src="images/calendar2.js" type=text/javascript></script>
+<script src="images/calendar2-en.js" type=text/javascript></script>
+<script src="images/calendar2-start.js" type=text/javascript></script>
+<script language="javascript">
+
+</script>
+<!--h1>{HIS_Rekap}</h1-->
+<form name="frm_soap" method="post" action="?mod=input_his&{SID}">
+<input type="hidden" name="regpid" value="{VREGPID}">
+<input type="hidden" name="pid" value="{VPID}">
+
+  <table width="100%">
+          <tr> 
+            <th>{Tanggal}</th>
+            <th>{Jam}</th>
+            <th>{Frekuensi}</th>
+            <th>{Lama}</th>
+            <th>{Kekuatan}</th>
+            <th>{Relaksasi}</th>
+            <th>{Tetesan}</th>
+            <th>{djj}</th>
+            <th>{Keterangan}</th>
+            <th>Nurse</th>
+          </tr>
+          <tbody>
+          <!-- BEGIN DYNAMIC BLOCK: row -->
+          <tr> 
+            <td align="center">{VDATE}</td>
+            <td align="center">{vhour}</td>
+            <td align="center">{vfrekuensi}</td>
+            <td align="center">{vlama}</td>
+            <td align="center">{vkekuatan}</td>
+            <td align="center">{vrelaksasi}</td>
+			<td align="center">{vtetesan}</td>
+            <td align="center">{vdjj}</td>
+			<td align="center">{vnote}</td>
+            <td align="center">{vnurse}</td>
+</tr>
+          <!-- END DYNAMIC BLOCK: row -->
+          
+          <tr> 
+            <td colspan="10" align="center"></td>
+          </tr>
+          </tbody>
+          </table>
+
+		<div class="tableTitle" style="margin: 0;">{Form_Input_HIS}</div>
+  <table width="100%">
+    <tr>
+      <td width="15%" class="label">{Tanggal}</td>
+      <td >
+        <input type="text" name="tanggal" value="{vtanggal}" >
+        <img width="16"  align="top" onclick="return showCalendar('tanggal', 'dd-mm-y')" src="images/date_picker.gif"/> <em>Format: dd-m-yyyy</em> </td>
+      </tr>
+    <tr>
+      <td class="label">{Jam}</td>
+      <td>
+        <input type="text" name="jam" value="{vjam}" >
+       hh:mm</td>
+      </tr>
+    <tr>
+      <td class="label">{Frekuensi}</td>
+      <td >
+        <input type="text" name="frekuensi" value="{vfrekuensi}"  >     </td>
+      </tr>
+    <tr>
+      <td class="label">{Lama}</td>
+      <td ><input type="text" name="lama" value="{vlama}" ></td>
+      </tr>
+    <tr>
+      <td class="label">{Kekuatan}</td>
+      <td ><input type="text" name="kekuatan" value="{vkekuatan}" ></td>
+      </tr>
+    <tr>
+      <td class="label">{Relaksasi}</td>
+      <td ><input type="text" name="relaksasi" value="{vrelaksasi}" ></td>
+      </tr>
+    <tr>
+      <td class="label">{Tetesan}</td>
+      <td ><input type="text" name="tetesan" value="{vtetesan}" ></td>
+      </tr>
+    <tr>
+      <td class="label">{djj}</td>
+      <td ><input type="text" name="djj"  value="{vdjj}"></td>
+      </tr>
+    <tr>
+      <td class="label">{Keterangan}</td>
+      <td ><textarea name="keterangan" cols="60" rows="5"  id="keterangan" style="width: 100%">{vketerangan}</textarea></td>
+    </tr>
+  </table>
+  <input type="submit"  value="{Simpan}"/>&nbsp;<input type="button" value=" &nbsp; Print Preview &nbsp; " onclick="printPreview();" />
+</form>
+<!-- end nursing_his_input.html -->

@@ -1,0 +1,16 @@
+
+<script language="JavaScript">
+function printPage()
+{
+	obj = document.getElementById('divbutt');
+	obj.style.display = 'none';
+	window.print();
+	//obj.style.display = '';
+	window.close();
+}
+</script>
+<div id="divbutt" align="center">
+	<!-- input type="button" value="Print" onClick="printPage();"  style="width:270px;height:30px;"-->
+	<input type="button" value=" Print "  style="display:{none_print}" onClick="parent['printable'].focus();parent['printable'].print();">
+	<iframe name="printable" src="{SRC}" height="0" width="0" style="display:{none_print}"></iframe>
+</div>

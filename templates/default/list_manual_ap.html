@@ -1,0 +1,243 @@
+<!-- start list_manual_ap.html -->
+<script src="assets/jquery_select2/select2.full.min.js"></script>
+<link rel="stylesheet" href="assets/jquery_select2/select2.css">
+<style>
+.select2-results__option {
+font-size: 11px;
+}
+
+.select2-container--default .select2-selection--single .select2-selection__rendered {
+    color: #444;
+    line-height: 0px;
+}
+                    .select2-container--open .select2-dropdown--below {
+                        top: -29px;
+                    }
+
+		    .select2-container {
+			    padding: 0;
+		    }
+		    .selection {
+			    padding: 0;
+		    }
+		    .float-fix {
+			    padding-bottom: 11px;
+		    }
+</style>
+        <script>
+                $(document).ready(function() {
+                        $('[name="kode_supp"]').select2();
+                });
+        </script>
+
+<script type="text/javascript">
+	function check_ap(ref)
+	{
+		var chkAll = document.getElementById('chk_ap_all');
+		var checks = document.getElementsByName('chk_ap');
+		var boxLength = checks.length;
+		var allChecked = false;
+		var totalChecked = 0;
+		var gltidnya = document.getElementById('gltidnya');
+		var gltid = '0';
+
+		//proses checklist
+		if ( ref == 1 ) { //all
+				if ( chkAll.checked == true ) {
+						for ( i=0; i < boxLength; i++ )
+								checks[i].checked = true;
+				} else {
+						for ( i=0; i < boxLength; i++ )
+								checks[i].checked = false;
+				}
+		} else { //partial
+				for ( i=0; i < boxLength; i++ ) {
+						if ( checks[i].checked == true ) {
+								allChecked = true;
+								continue;
+						} else {
+								allChecked = false;
+								break;
+						}
+				}
+				if ( allChecked == true )
+						chkAll.checked = true;
+				else
+						chkAll.checked = false;
+		}
+
+		for ( j=0; j < boxLength; j++ )
+		{
+				if ( checks[j].checked == true ) {
+						totalChecked++;
+						gltid = gltid+','+checks[j].value;
+				}
+		}
+
+		gltidnya.value=gltid;
+	}
+
+	function print_voucher() {
+			var gltid_all = document.getElementById('gltidnya').value;
+
+			NewWindow('cetak.php?mod=finance_ap_noheader&cmd=print_voucher_pengajuan_ap&from=manual&gltid='+gltid_all, 'print voucher pengajuan ap', 800, 500, 'yes');
+	}
+
+	function create_paymentall ()
+	{
+		if (confirm('Apakah anda yakin akan melakukan pembayaran A/P Manual dengan invoice yang dipilih ? '))
+		{
+            var gltid_all = document.getElementById('gltidnya').value;
+			var coid = $("select[id='kode_supp'] option:selected").val();
+
+            if (gltid_all == "0") alert('Invoice Belum Dipilih');
+            else window.location.replace('?mod=finance_ap&cmd=payment_manual_ap_all&from=manual&gltid=' + gltid_all + '&coid=' + coid);
+
+        }
+	}
+
+	function approve_paymentall ()
+	{
+		var gltid_all = document.getElementById('gltidnya').value;
+		var coid = $("select[id='kode_supp'] option:selected").val();
+
+		if (gltid_all == "0")
+		{
+			alert('Invoice Belum Dipilih');
+			return false;
+		}
+		else
+		{
+			var check_gltid = gltid_all.split(","),
+				stop_gltid = false,
+				gltid = apcode = '';
+
+			$.each(check_gltid, function (propName, propVal)
+			{
+				if (!stop_gltid)
+				{
+					let glstatus = $('.chk_ap[data-gltid="' + propVal + '"]').data('glstatus')
+
+					if (glstatus == '4')
+					{
+						apcode = $('.chk_ap[data-gltid="' + propVal + '"]').data('apcode')
+
+						gltid = propVal
+
+						stop_gltid = true;
+					}
+				}
+			});
+
+			if (stop_gltid)
+			{
+				alert('GL# ' + apcode + ' sudah pernah diapprove sebelumnya !');
+
+				$('.chk_ap[data-gltid="' + gltid + '"]').prop('checked', false)
+
+				gltid_all = gltid_all.replace(',' + gltid, '')
+
+				document.getElementById('gltidnya').value = gltid_all;
+
+				return false
+			}
+
+			if (confirm('Apakah anda yakin akan melakukan approval pembayaran A/P Manual dengan invoice yang dipilih ? '))
+			{
+				NewWindow('?mod=finance_ap_noheader&cmd=approve_payment_manual_ap_all&from=manual&gltid=' + gltid_all + '&coid=' + coid + '&{SID}', 'Approval Payment Manual A/P', 500, 300, 'yes');
+				return false;
+	        }
+		}
+	}
+</script>
+<div class="general-container">
+
+	<!-- BEGIN DYNAMIC BLOCK: search -->
+	<form action="" method="get" id="frm" name="frm" class="forms">
+		<header>{TITLES}</header>
+		<input type="hidden" name="mod" value="finance_ap" />
+		<input type="hidden" name="cmd" value="list_manual_ap" />
+		<div class="padding-10 form-bg">
+			<fieldset class="fth">
+				<div>
+					<label class="float-fix">{tgl_awal}</label>
+					<input class="float" style="width: 30%" type="text" name="tgl1" id="tgl1" maxlength="10" value="{vtgl1}" /> 
+					<span class="float fas fa-calendar-alt append" onClick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+					<span class="float" style="margin: 5px 10px;">S/D</span>
+					<input class="float" style="width: 30%" type='text' name="tgl2" id="tgl2" maxlength="10" value="{vtgl2}" /> 
+					<span class="float fas fa-calendar-alt append" onClick="return showCalendar('tgl2', 'dd-mm-y')"></span>
+				</div>
+			</fieldset>
+			<fieldset class="fth">
+				<div>
+					<label>Suplier</label>
+					{VCB_SUPP}
+				</div>
+			</fieldset>
+			<fieldset class="fth">
+				<div>
+					<label style="padding-bottom: 11px;">{Invoice}</label>
+					<input type="text" name="invoice" value="{SV_INVOICE}" />
+				</div>
+			</fieldset>
+			<fieldset class="fth">
+				<div>
+					<label style="padding-bottom: 11px;">Status Pembayaran</label>
+					<span><input type="checkbox" name="is_paid" id="is_paid" value="1" {IS_CHECKED} /> {Has been paid}</span>
+				</div>
+			</fieldset>
+		</div>
+		<footer>
+			<div class="left">
+				<input class="btn btn-default" type="button" name="btn_voucher" id="btn_voucher" value="Print Voucher" onClick="print_voucher();" style="{DISP_VCHR}" >
+			</div>
+
+			<input class="btn btn-default" type="button" name="payment_all" id="payment_all" value="Create Payment" onClick="create_paymentall();" style="{DISP_VCHR2}" />
+			<input class="btn btn-default" type="button" name="approve_all" id="approve_all" value="Approve Payment" onClick="approve_paymentall();" style="{DISP_VCHR3}" />
+			<input class="btn btn-primary" type='submit' value=" Cari " onClick="frm.xls.value='';" class="buttons"/>
+		</footer>
+	</form>
+	<!-- END DYNAMIC BLOCK: search -->
+
+	<table width="100%" class="typ1 strp">
+		<thead>
+		<tr> 
+		    <th class="label" width="8%" align="center">Tgl. Tagihan </td>
+		    <th class="label" width="8%" align="center">Tgl. Jatuh Tempo</td>
+		    <th class="label" width="15%" align="center"> {AP/GL} </td>
+		    <th class="label" width="10%" align="center"> Invoice </td>
+		    <th class="label" align="center"> Suplier </td>
+		    <th class="label" width="8%" align="center"> Jumlah Tagihan </td>
+		    <th class="label" width="8%" align="center"> {Outstanding}</td>
+		    <th class="label" width="20%" align="center">Fungsi</td>
+			<th style="{DISP_VCHR}">
+					<input type="checkbox" name="chk_ap_all" id="chk_ap_all" value="{VGLTIDNYA}" onClick="check_ap(1);">
+					<input type="hidden" name="gltidnya" id="gltidnya" value="0">
+			</th>
+		</tr>
+		</thead>
+		<tbody>
+
+		<!-- BEGIN DYNAMIC BLOCK: row -->
+		<tr {VCLASS}>
+		    <!--<td>{no}</td> -->
+		    <td align="center">{VINVOICE_DATE}</td>
+		    <td align="center">{VDUEDATE}</td>
+		    <td nowrap>{VDOC_ID} &nbsp;{VAP_CODE}</td>
+		    <td>{VINVOICE} </td>
+		    <td>{VSUPPLIER}</td>
+		    <td align="right">{VAMOUNT}</td>
+		    <td align="right">{VOUTSTANDING}</td>
+		    <td align="center">{VACTION}&nbsp;<img src="images/icon/tb_print.png" style="cursor: pointer;" onclick="NewWindow('cetak.php?mod=finance_ap_noheader&cmd=print_voucher_pengajuan_ap&from=manual&gltid={VGLTID}','print voucher pengajuan ap',800,500,'yes');" /></td>
+		    <td style="{DISP_VCHR}" align="center">{VCHK_AP}</td>
+		</tr>
+		<!-- END DYNAMIC BLOCK: row -->
+
+		</tbody>
+		<tfoot>
+			<tr><td colspan="8" class="paging">{PREVNEXT}</td></tr>
+		</tfoot>
+	</table>
+
+</div>
+<!-- end list_manual_ap.html -->

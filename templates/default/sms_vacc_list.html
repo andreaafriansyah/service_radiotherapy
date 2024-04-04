@@ -1,0 +1,132 @@
+<!-- start sms_vacc_list.html -->
+<script language="javascript">
+function checkAllFields(ref)
+{
+var chkAll = document.getElementById('checkAll');
+var checks = document.getElementsByName('pilih[]');
+var removeButton = document.getElementById('removeChecked');
+var boxLength = checks.length;
+var allChecked = false;
+var totalChecked = 0;
+	if ( ref == 1 )
+	{
+		if ( chkAll.checked == true )
+		{
+			for ( i=0; i < boxLength; i++ )
+			<!--if(checks[i].value < 10000)
+			checks[i].checked = true;
+			
+		}
+		else
+		{
+			for ( i=0; i < boxLength; i++ )
+			checks[i].checked = false;
+		}
+	}
+	else
+	{
+		for ( i=0; i < boxLength; i++ )
+		{
+			if ( checks[i].checked == true )
+			{
+			allChecked = true;
+			continue;
+			}
+			else
+			{
+			allChecked = false;
+			break;
+			}
+		}
+		if ( allChecked == true )
+		chkAll.checked = true;
+		else
+		chkAll.checked = false;
+	}
+	for ( j=0; j < boxLength; j++ )
+	{
+		if ( checks[j].checked == true )
+		totalChecked++;
+	}
+	removeButton.value = "Send SMS for ["+totalChecked+"] Selected";
+}
+
+function checkContacs(frm)
+{
+var removeButton = document.getElementById('removeChecked');
+if (removeButton.value == "Send SMS for [0] Selected")
+{
+alert('Error: Minimal harus memilih 1 tujuan.');
+return false;
+}
+  frm.submit();
+
+}
+</script>
+<h1>{Patient_Vacc_List}</h1>
+<form method="POST" action="?mod=crm_new&cmd=sms_vacc" name="frm" id="frm" style="width: 600px;" class="centered">
+	<table width="100%">		
+		<tr> 
+			<td align="left" valign="middle" class="label" width="120px">&nbsp;{PERIODA} </td>
+			<td colspan="3" align="left" valign="middle" > 
+				<select name="d" >{D}</select> / 
+				<select name="m" >{M}</select> / 
+				<select name="y" >{Y}</select> 
+				&nbsp; - &nbsp; 
+				<select name="d2" >{D2}</select> / 
+				<select name="m2" >{M2}</select> / 
+				<select name="y2" >{Y2}</select>
+			</td>
+		</tr>
+	</table>	
+<input type="submit"  value="Tampil" onClick="frm.dolist.value='yes';">	
+</form>
+
+<div class="listing">
+<table width="100%"     />
+	<thead>
+  		<tr>
+				<th width="5%"><input type="checkbox" onclick="checkAllFields(1);" id="checkAll" /><!--input type="checkbox" onChange="select_all(this.checked);"--></td>
+  			<!--th width="15%">{DATE}</td-->  			
+  			<th width="15%">{PATIENT_NAME}</td>
+            <th width="10%">{VACC_DATE}</td>
+            <th width="5%">{VACC_TYPE}</td>
+            <th width="10%">{DOCTOR}</td>
+  			<th width="15%">{PHONE}</td>
+				<th width="10%">{MOBILE}</td>
+				<th width="10%">{STATUS}</td>
+  		</tr>
+</thead>
+		<form name="sendsms" method="post" action="?mod=sms&cmd=send_sms&type=7&{SID}" >	
+  		<!-- BEGIN DYNAMIC BLOCK: row2 -->
+  		<tr class="{CLASS}" />
+  			<td>{VOPT}</td>
+				{INPUT_HIDDEN}
+  			<!--td align="center">{DATE}</td-->
+            <!--td align="center">{REGPID}</td-->
+  			<td>{PATIENT_NAME}</td>
+            <td>{VVACC_DATE}</td>
+            <td>{VVACC_TYPE}</td>
+            <td>{VDOCTOR}</td>
+  			<td>{VPHONE}</td>
+				<td>{VMOBILE}</td>
+  			<td align="center">{VSTATUS}</td>
+  		</tr>
+  		<!-- END DYNAMIC BLOCK: row2 --> 
+  		<tr>
+			<td align="left" valign="middle"  colspan="8" >
+			<!--input type="submit" name="send_sms" value="Send SMS"  /--> 
+			Language&nbsp;&nbsp;
+			<label>
+			<input name="rb" type="radio" value="1" />
+			Indonesian</label>
+			<label>
+			<input name="rb" type="radio" value="2" checked/>
+			English</label>
+			&nbsp;
+			<input type="button"  value="Send SMS for [0] Selected" name="send_sms" id="removeChecked" onClick="checkContacs(sendsms);"/></td>	
+  		</tr>
+</form>
+</table>
+</div>
+<!-- end sms_vacc_list.html--> 

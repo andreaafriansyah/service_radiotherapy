@@ -1,0 +1,41 @@
+<!-- START: kasir_modal_detail.html --> 
+
+<div class="popwrap">
+    <div class="popcontent">
+        <table width="100%" class="typ1 strp">
+            <div class="header">{JUDUL}</div>
+            <thead align="center">
+                <tr>
+                    <th width="22%" align="center">{Nama}</th>
+                    <th width="16%" align="center">{Tgl Buka}</th>
+                    <th width="16%" align="center">{Tgl Tutup}</th>
+                    <th width="15%" align="center">{Modal}</th>
+                    <th width="8%" align="center">Status</th>
+                    <th align="center">{Fungsi}</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- BEGIN DYNAMIC BLOCK: row -->
+                <tr>
+                    <td>{img}&nbsp; {name_real}</td>
+                    <td>{tglb}</td>
+                    <td>{tglt}</td>
+                    <td align="right">{modal}</td>
+                    <td>{status}</td>
+                    <td align="center">
+                        &nbsp;&nbsp;
+                        <input type="button" name="Button"  value="{Tutup Register}" onclick="NewWindow('?mod=open_register_popup&cmd=close_register&kmid={kmid}&{SID}','kasir_modal_edit',600,200,'yes');return false;" style="display:{none_close};" />
+                    </td>
+                </tr>
+                <!-- END DYNAMIC BLOCK: row -->                    
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td colspan="7" align="right" class="paging">{PREVNEXT}</td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+</div>
+
+<!-- END: kasir_modal_detail.html --> 

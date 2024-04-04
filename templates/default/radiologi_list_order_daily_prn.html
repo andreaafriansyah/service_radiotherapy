@@ -1,0 +1,71 @@
+<!-- START: radiologi_list_order_daily_prn.html -->
+
+<style type="text/css">
+	table tr th { vertical-align: middle; }
+	h2 span { text-transform: uppercase; font-weight: bold; }
+</style>
+
+<!-- BEGIN DYNAMIC BLOCK: XLSHIDE -->
+<div id="functions">
+    <ul>
+        <li><a href="#" onClick="window.print();">Print</a></li>
+        <li><a href="#" onClick="window.close();">Close</a></li>
+    </ul>
+</div>
+<!-- END DYNAMIC BLOCK: XLSHIDE -->
+
+<div id="previews">
+    <h2 class="bdr">{TITLE_LIST_ORDER}</h2>
+
+    <table width="100%" class="bdr1 pad">
+		<thead>
+			<tr>
+				<th width="50" align="center">NO</th>
+			    <th width="110" align="center">{NO_ORDER}</th>
+			    <th width="115" align="center">{TGL_ORDER}</th>
+			    <th width="82" align="center">{NO_RM}</th>
+			    <th width="150" align="center">{NM_PASIEN}</th>
+			    <th width="67" align="center">{RGN}</th>
+			    <th width="97" align="center">{KATEGORI}</th>
+			    <th width="97" align="center">{PENJAMIN}</th>
+			    <th width="114" align="center">{JNS_PE}</th>
+			    <th width="127" align="center">{Dokter_Pengirim}</th>
+			    <th width="127" align="center">{Jml_Film}</th>
+			    <th width="107" align="center">{DRP}</th>
+			    <th width="107" align="center">Tagihan</th>
+			</tr>
+  		</thead>
+  		<tbody>
+  			{KOSONG}
+		  	<!-- BEGIN DYNAMIC BLOCK: row -->
+		  	<tr>
+			    <td align="center">{VNO}</td>
+			    <td height="18" align="center">{VNO_ORDER}</td>
+			    <td align="center">{VTGL_ORDER}</td>
+			    <td align="center">{VNO_RM}</td>
+			    <td>{VNM_PASIEN}</td>
+			    <td>{VRGN}</td>
+			    <td align="center">{VGROUP}</td>
+			    <td align="center">{VPENJAMIN}</td>
+			    <td>{PRT}</td>
+			    <td>{VPRJK}</td>
+			    <td align="center">{VJMLFILM}</td>
+			    <td>{VDRP}</td>
+			    <td align="right">{VTAG}</td>
+		  	</tr>
+		  	<!-- END DYNAMIC BLOCK: row -->
+		  	<tr>
+  				<td colspan="12" align="right"><b>{TOTAL}</b></td>
+                <td align="right"><b>{VTOTAL}</b></td>
+  			</tr>
+  			<tr>
+  				<td colspan="13" align="right"><b>Jumlah Seluruh Pemeriksaan : {VJUMLAH_PASIEN}</b></td>
+  			</tr>
+			<tr>
+  				<td colspan="13" align="right"><b>Jumlah Pasien Yang Melakukan Pemeriksaan : {VJUMLAH_PASIEN_PER_DAY}</b></td>
+  			</tr>
+  		</tbody>
+	</table>
+</div>
+
+<!-- END: radiologi_list_order_daily_prn.html -->

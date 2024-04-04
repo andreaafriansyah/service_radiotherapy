@@ -1,0 +1,125 @@
+<!-- start report_pemakaian_obat -->
+<script type="text/javascript">
+function printPage() 
+{ 	
+	document.getElementById('divButtons').style.display='none'; 
+	window.print();
+    document.getElementById('divButtons').style.display='';
+	return false;
+} 
+
+function printPage() 
+{ 	
+	document.getElementById('divButtons').style.display='none'; 
+	window.print();
+    document.getElementById('divButtons').style.display='';
+	return false;
+} 
+
+</script>
+
+
+<div class="print">
+<div class="print_function" id="divButtons">
+<!-- BEGIN DYNAMIC BLOCK: xls -->
+    <form method="get">        
+        <input type="hidden" name="mod" value="print_pemakaian_obat" />
+        <input type="hidden" name="cmd" value="print_pemakaian_obat" />
+        <input type="hidden" name="tgl1" value="{VTGL1}" />
+        <input type="hidden" name="tgl2" value="{VTGL2}" />
+        <input type="hidden" name="jenis_laporan" value="{VJENIS_LAP}" />
+        <input type="hidden" name="kodeGk" value="{VKODEGK}" />
+        <input type="hidden" name="asal_pasien" value="{VASAL_PASIEN}" />
+        <input type="hidden" name="item" value="{VITEM}" />
+        <input type="hidden" name="pasien" value="{VPASIEN}" />
+        <input type="hidden" name="no_rm" value="{VNO_RM}" />
+        <input type="hidden" name="kodePoli" value="{VKODE_POLI}" />
+        <input type="hidden" name="kodeGol" value="{VKODE_GOL}" />
+        <input type="hidden" name="xls" value="yes" />
+        <input type="button" value="Print" onclick="printPage();" />
+        <input type="submit" value="XLS" />
+        <input type="button" value="Close" onclick="JavaScript:window.close();" />
+    </form>
+<!-- END DYNAMIC BLOCK: xls -->
+</div>
+<h1>
+    Laporan Pemakaian Obat Pasien {TITLE} <br />
+    
+    <span>Periode Tanggal : {VTGL1} s/d {VTGL2}</span>
+</h1>
+
+<table width="100%">
+    <thead>
+    <tr>
+        <th rowspan="2" style="vertical-align: middle;">Tanggal</th>
+        <th rowspan="2" style="vertical-align: middle;">Department</th>
+        <th rowspan="2" style="vertical-align: middle;">Kelas/Poliklinik</th>
+        <th rowspan="2" style="vertical-align: middle;">{USER}</th>
+        <th rowspan="2" style="vertical-align: middle;">Nama Item</th>
+        <th rowspan="2" style="vertical-align: middle;">Satuan</th>
+        <th rowspan="2" style="vertical-align: middle;">JML</th>
+        <th rowspan="2" style="vertical-align: middle;">Tuslah</th>
+        <th rowspan="2" style="vertical-align: middle;">Subtotal Penjualan</th>
+        <th rowspan="2" style="vertical-align: middle;">Subtotal COGS</th>
+        <th rowspan="2" style="vertical-align: middle;">Profit</th>
+        <th rowspan="2" style="vertical-align: middle;">Profit (%)</th>
+        <th colspan="2">Pasien</th>
+        <th colspan="2">Dokter</th>
+    </tr>
+    <tr>
+        <th>No.RM</th>
+        <th>Nama</th>
+        <th>Nama</th>
+        <th>No.Resep</th>
+    </tr>
+    </thead>
+    <tbody>
+    <!-- BEGIN DYNAMIC BLOCK: list -->
+    <tr>
+        <td align="center">{VTGL}</td>
+        <td>{VDEPARTEMENT}</td>
+        <td>{VRUANG}</td>
+        <td>{VUSER}</td>
+        <td>{VNAMA_ITEM}</td>
+        <td>{VSATUAN}</td>
+        <td align="right">{VJML}</td>
+        <td align="right">{VTUSLAH2}</td>
+        <td align="right">{VSUBTOTAL}</td>
+        <td align="right">{VSUBTOT_COGS}</td>
+        <td align="right">{VPROFIT}</td>
+        <td align="right">{VPFT_PERSEN}</td>
+        <td align="center">{VNORM}</td>
+        <td>{VNAMA_PASIEN}</td>
+        <td>{VNAMA_DOK}</td>
+        <td align="center">{VNO_RESEP}</td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: list -->
+    <tr>
+        <td colspan="7" align="right"><b>Total :</b></td>
+        <td align="right"><b>{VTOTTUS}</b></td>
+        <td align="right"><b>{VTOTAL}</b></td>
+        <td align="right"><b>{VTOT_COGS}</b></td>
+        <td align="right"><b>{VTOT_PROFIT}</b></td>
+        <td colspan="7">&nbsp;</td>
+    </tr>
+    </tbody>
+</table>
+
+<table width="100%" class="cleared">
+  <tr>
+		<td width="40%"></td>
+		<td width="30%" align="center" style="vertical-align: bottom;">
+             {KOTA}, {TANGGAL_LENGKAP}
+             <br /><br />
+             PENANGGUNG JAWAB
+             <br />
+             {JABATAN}
+             <br /><br /><br /><br /><br /><br /><br />
+            <u> {NAME} </u>
+            <br />
+            {NIP}
+        </td>
+    </tr>
+</table>
+</div>
+<!-- end report_pemakaian_obat -->

@@ -1,0 +1,76 @@
+<!-- start: pop_search_subledger.html -->
+<script type="text/javascript" src="assets/base/scripts/system/jquery.layout.min.js"></script>
+<script type="text/javascript" src="assets/base/scripts/layout/search.popup.layout.js"></script>
+
+<div class="popwrap">
+    <div class="popheader clear">
+        <form class="forms clear" method="get" name="frm" action="">
+            <input type="hidden" name="mod" value="accounting_noheader" />
+            <input type="hidden" name="cmd" value="pop_search_subledger" />
+            <input type="hidden" name="gltdid" value="{vgltdid}" />
+            <header>{TITILE}</header>
+            <div class="padding-10 form-bg">
+                <fieldset class="thd">
+                    <div>
+                        <label>{Kode COA}</label>
+                        <input type="text" name="coacode" id="coacode" value="{fcoacode}" placeholder="Isikan Kode COA" />
+                    </div>
+                </fieldset>
+                <fieldset class="thd">
+                    <div>
+                        <label>{Nama COA}</label>
+                        <input type="text" name="coaname" id="coaname" value="{fcoaname}" placeholder="Isikan Nama COA" />
+                    </div>
+                </fieldset>
+                <fieldset class="thd">
+                    <div>
+                        <label>{Keterangan}</label>
+                        <input type="text" name="company" id="company" value="{fcompany}" placeholder="Isikan Nama Perusahaan" />
+                    </div>
+                </fieldset>
+            </div>
+            <footer>
+                <input class="btn btn-primary" type="submit" value="Search" />
+            </footer>
+        </form>
+    </div>
+    <div class="popcontent">
+        <table width="100%" class="typ1 strp noborder">
+            <thead>
+                <tr>
+                    <th>No</th>
+                    <th><span class="label">COA</span></th>
+                    <th><span class="label">{Keterangan}</span></th>
+                    <th>INVOICE# </th>
+                    <th>{Harga}</th>
+                    <th>Due</th>
+                    <th>&nbsp;</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- BEGIN DYNAMIC BLOCK: row -->
+                <tr>
+                    <td >{no}</td>
+                    <td >{vcoa}</td>
+                    <td >{vcompany}</td>
+                    <td >{vinvoice}</td>
+                    <td >{vharga}</td>
+                    <td >{vdue}</td>
+                    <td ><input class="btn btn-small btn-default" type="button" onclick="window.opener.MWJ_findObj('detailnote[{vgltdid}]').value='{vheading}';window.opener.document.frm.submit();window.close();" value="SELECT" class="box"></td>
+                </tr>
+                <!-- END DYNAMIC BLOCK: row -->
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td colspan="7">{PREVNEXT}</td>
+                </tr>
+            </tfoot>
+            </tr>
+        </table>
+    </div>
+    <div class="popfooter">
+        <input class="btn btn-primary" type="button" value="{Tutup}" onclick="window.close();" />
+    </div>
+</div>
+
+<!-- end: pop_search_subledger.html	 -->

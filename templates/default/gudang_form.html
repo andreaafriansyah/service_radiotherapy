@@ -1,0 +1,312 @@
+<!-- START:: gudang_form.html -->
+
+{ONE}
+
+<script src="assets/jquery_select2/select2.full.min.js"></script>
+<script src="assets/jquery_select2/select2-dropdownPosition.js"></script>
+<link rel="stylesheet" href="assets/jquery_select2/select2.css">
+<style type="text/css">
+	.select2-container {
+		width: 100% !important;
+	}
+	form fieldset div span {
+		padding: 0px 0;
+		margin:0px 0;
+	}
+
+	.select2-container--default .select2-selection--single {
+		padding-left: 5px !important;
+	}
+	.select2-results {
+		font-size: 80%;
+	}
+</style>
+
+<script type="text/javascript">
+    function submit_form (frm)
+    {
+    	if (!checkBlank(frm.otoritas_d)) return false;
+
+        frm.aksi.value = 'ok';
+        frm.aksi.submit();
+    }
+
+    function addItem(did, name_formal)
+    {
+        var tblList     = document.getElementById("list_poli");
+        var tblBody     = tblList.tBodies[0];
+        var lastRow     = tblBody.rows.length;
+        var row         = tblBody.insertRow(lastRow);
+
+        var newCell0        = row.insertCell(0);
+        newCell0.align      = "center";
+        newCell0.innerHTML  = lastRow + 1;
+
+        var newCell1        = row.insertCell(1);
+        newCell1.innerHTML  = name_formal + "<input type='hidden' name='did[]' id='did[]' value='"+did+"' />";
+
+        var newCell2        = row.insertCell(2);
+        newCell2.align      = "center";
+        newCell2.innerHTML  = "<img src='images/mark1.gif' style='cursor: pointer; border: none;' onclick='removeItem(" + lastRow + ", this);' title='Remove item' />";
+    }
+
+    function addItemHRID(room)
+    {
+        var tblList     = document.getElementById("list_hrid");
+        var tblBody     = tblList.tBodies[0];
+        var lastRow     = tblBody.rows.length;
+        var row         = tblBody.insertRow(lastRow);
+
+        var newCell0        = row.insertCell(0);
+        newCell0.align      = "center";
+        newCell0.innerHTML  = lastRow + 1;
+
+        var newCell1        = row.insertCell(1);
+        newCell1.innerHTML  = room + "<input type='hidden' name='room[]' id='room[]' value='"+room+"' />";
+
+        var newCell2        = row.insertCell(2);
+        newCell2.align      = "center";
+        newCell2.innerHTML  = "<img src='images/mark1.gif' style='cursor: pointer; border: none;' onclick='removeItemHRID(" + lastRow + ", this);' title='Remove item' />";
+    }
+
+    function removeItem (id, objek)
+    {
+        var tblList = document.getElementById("list_poli");
+        var tblBody = tblList.tBodies[0];
+
+        tblBody.deleteRow(id);
+        updateIndex();
+    }
+
+    function removeItemHRID (id, objek)
+    {
+        var tblList = document.getElementById("list_hrid");
+        var tblBody = tblList.tBodies[0];
+
+        tblBody.deleteRow(id);
+        updateIndex();
+    }
+
+    function updateIndex ()
+    {
+        var tblList = document.getElementById("list_poli");
+        var tblBody = tblList.tBodies[0];
+
+        for (var i = 0; i < tblBody.rows.length; i++)
+        {
+            tblBody.rows[i].cells[0].innerHTML = i + 1;
+            tblBody.rows[i].cells[2].innerHTML = "<img src='images/mark1.gif' style='cursor: pointer; border: none;' onclick='removeItem(" + i + ", this);' title='Remove item' />";
+        }
+    }
+
+    function setPenjamin(list_id,list_name){
+        $("#ifirm_id_txt").val(list_id);
+        $("#list_penjamin").html(list_name);
+    }
+
+		$(document).ready(function () {
+			$('#dccid').select2({
+				dropdownPosition: 'below',
+			});
+		});
+</script>
+<div class="general-container">
+
+    <form name="frm" id="frm" method="POST" action="?mod={ACT}&{SID}" onsubmit="return submit_form(this);" class="forms">
+        <input type="hidden" name="aksi" id="aksi" value="" />
+        <input type="hidden" name="kode_otoritas_d" id="kode_otoritas_d" value="{vkode_otoritas_d}" />
+
+        <header>
+            <div class="search-toggle"></div>
+
+            {add gudang}
+        </header>
+
+        <div class="form-bg padding-10">
+            <fieldset class="thd">
+                <div>
+                    <label>{nama_gudang}</label>
+                    <input type="text" name="otoritas_d" id="otoritas_d" value="{enama_gudang}" />
+                </div>
+            </fieldset>
+
+            <fieldset class="thd">
+                <div>
+                    <label>{lokasi}</label>
+                    <input type="text" name="lokasi" id="lokasi" value="{elokasi}" />
+                </div>
+            </fieldset>
+
+            <fieldset class="thd">
+                <div>
+                    <label>{cost_center}</label>
+                    {vdccid}
+                </div>
+            </fieldset>
+
+            <fieldset class="thd">
+                <div>
+                    <label>{is_apotek}</label>
+                    <input type="checkbox" name="is_apotek" id="is_apotek" value="1" {eis_apotek} />
+                </div>
+            </fieldset>
+
+            <fieldset class="thd">
+                <div>
+                    <label>{is_farmasi}</label>
+                    <input type="checkbox" name="is_farmasi" id="is_farmasi" value="1" {eis_farmasi} />
+                </div>
+            </fieldset>
+
+            <fieldset class="thd">
+                <div>
+                    <label>{{Cari Poliklinik}}</label>
+                    <input type="text" name="cari_poli" id="cari_poli" />
+                </div>
+            </fieldset>
+
+            <fieldset class="thd">
+                <div>
+                    <label>{{Cari Ruangan}}</label>
+                    <input type="text" name="cari_hrid" id="cari_hrid" />
+                </div>
+            </fieldset>
+
+            <fieldset class="thd">
+                <div>
+                    <label>{{Masukkan Penjamin}}</label>
+                    <input class="btn btn-small btn-primary" type="button" name="ifirm_id" id="ifirm_id" value="{{Penjamin}}" onclick="NewWindow('?mod=gudang_nh&cmd=listPenjamin_gudang&kode_otoritas_d={vkode_otoritas_d}','gudang',600,600,'yes');" />
+                </div>
+                <div>
+                <label id="list_penjamin">{VLIST_PENJAMIN}</label>
+                </div>
+                <input type="hidden" name="ifirm_id_txt" id="ifirm_id_txt" value="{VIFIRM_ID}" />
+            </fieldset>
+
+            <fieldset class="thd">
+                <div>
+                    <label>{{Relasi Gudang}}</label>
+                    {CMB_GK}
+                </div>
+            </fieldset>
+
+            <fieldset class="thd">
+                <div>
+                    <label>{{Jenis Gudang}}</label>
+                    <input type="radio" name="is_inpatient" value="null" {VIS_INPATIENT_0}> {{General}}
+                    <input type="radio" name="is_inpatient" value="t" {VIS_INPATIENT_T}> {{Rawat Inap}}
+                    <input type="radio" name="is_inpatient" value="f" {VIS_INPATIENT_F}> {{Rawat Jalan}}
+                </div>
+            </fieldset>
+        </div>
+
+        <header>
+					{{List Poliklinik}}
+					<span style="float: right; cursor: pointer;" onclick="$('#list_poli tbody').toggle();">toggle</span>
+				</header>
+
+        <table width="100%" class="typ1 strp" id="list_poli">
+            <thead>
+                <tr>
+                    <th>No</th>
+                    <th>{{Poliklinik}}</th>
+                    <th>&nbsp;</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+
+        <header>
+					{{List Ruangan}}
+					<span style="float: right; cursor: pointer;" onclick="$('#list_hrid tbody').toggle();">toggle</span>
+				</header>
+
+				<table width="100%" class="typ1 strp" id="list_hrid">
+						<thead>
+								<tr>
+										<th>No</th>
+										<th>{{Ruangan}}</th>
+										<th>&nbsp;</th>
+								</tr>
+						</thead>
+						<tbody></tbody>
+				</table>
+
+        <footer>
+            <input class="btn btn-small btn-default" type="button" name="batal" id="batal" value="{BATAL}" onclick="window.location.replace('?mod=gudang_list&{SID}');" />
+            <input class="btn btn-small btn-primary" type="submit" name="Submit" id="Submit" value="{Tambah}" />
+        </footer>
+    </form>
+
+</div>
+<script type="text/javascript">
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    addItem('{VDID}', '{VNAMA_DEPT}');
+    <!-- END DYNAMIC BLOCK: row -->
+
+    <!-- BEGIN DYNAMIC BLOCK: row2 -->
+    addItemHRID('{VROOM}');
+    <!-- END DYNAMIC BLOCK: row2 -->
+
+    $(document).ready(function()
+    {
+        $("#cari_poli").autocomplete("?mod=gudang_nh&cmd=searchPoli",
+        {
+            minChars: 2,
+            width: 350,
+            mustMatch: true
+        });
+
+        $("#cari_hrid").autocomplete("?mod=gudang_nh&cmd=searchHRID",
+        {
+            minChars: 2,
+            width: 350,
+            mustMatch: true
+        });
+    });
+
+    $(document).ready(function() {
+        $("#cari_poli").result(function(event, data, formatted)
+        {
+            if (data)
+            {
+                var did = data[1];
+
+                $.post('?mod=gudang_nh&cmd=getPoli', { did: did },
+                    function (data)
+                    {
+                        var hasil = $.evalJSON(data);
+
+                        if (hasil[0].status == '1')
+                        {
+                            var didList = document.getElementsByName('did[]');
+                            document.getElementById('cari_poli').value = '';
+
+                            for (var i = 0; i < didList.length;i++)
+                            {
+                                if (hasil[1].did == didList[i].value)
+                                {
+                                    alert('Poliklinik '+hasil[1].name_formal+' telah berada dilist !');
+                                    return false;
+                                }
+                            }
+
+                            addItem(hasil[1].did, hasil[1].name_formal);
+                        }
+                        else
+                            alert('Poliklinik tersebut tidak tersedia di sistem !');
+                    }
+                );
+            }
+        });
+
+        $("#cari_hrid").result(function(event, data, formatted) {
+            if (data) {
+							var room = data[0];
+							addItemHRID(room);
+            }
+        });
+    });
+</script>
+
+<!-- END: gudang_form.html -->

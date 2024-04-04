@@ -1,0 +1,92 @@
+<!-- START plasma_antrian_custom_video.html -->
+<script type="text/javascript">
+function addVideo()
+{
+	//cek current di plasma
+	var tblList     = document.getElementById("tblUtama");
+	var tblBody     = tblList.tBodies[0];
+	var lastRow     = tblBody.rows.length;
+	var row         = tblBody.insertRow(lastRow);
+	row.setAttribute('id','tr_'+lastRow);
+	var newCell0 	= row.insertCell(0);
+	newCell0.align 	= "center";
+	newCell0.className = "label";
+	newCell0.innerHTML = lastRow;
+		
+	var newCell1 	= row.insertCell(1);
+	newCell1.align 	= "center";
+	newCell1.innerHTML = '<input type="file" name="deskripsi" id="deskripsi_'+lastRow+'" value="" style="width:100%;"></input>';
+	newCell1.innerHTML += '<input type="hidden" name="pemicu_deskripsi_'+lastRow+'" id="pemicu_deskripsi_'+lastRow+'" value="" style="width:100%;"></input>';
+	
+	var newCell2 	= row.insertCell(2);
+	newCell2.align ="center";
+	newCell2.innerHTML = "<a href=\"#bottom\"><img src=\"images/mark1.gif\" onclick=\"removeItem(" + lastRow + ");\" border=\"0\" title=\"Remove item\" {HIDE2} /></a>";
+	
+	//$("#pemicu").val(parseInt($("#pemicu").val())+1);
+}
+
+function delThisVid(x){
+	window.location.replace("?mod=ant_awal&cmd=delThisVid&sapid="+x);
+}
+function makeCurr(x){
+	window.location.replace("?mod=ant_awal&cmd=makeCurr&sapid="+x);
+}
+</script>
+<div class="general-container">
+
+    <form name="frm" id="frm" method="post" action="?mod=ant_awal&cmd=act_show_video" enctype="multipart/form-data" style="border: none; padding: 0; margin: 0;">
+    <input type="hidden" name="is_show" id="is_show" />
+      <header>
+        <div class="search-toggle"><a href="#" class="fas fa-question-circle"></a></div>
+        List Video Plasma
+      </header>
+        <div class="padding-10 form-bg">
+            <fieldset class="fth">
+                <div>
+                    <label class="float-fix">Upload Video <strong style="color:red;">(.mp4) *Ukuran maksimum video 10mb</strong></label>
+                    <input type="file" name="deskripsi" id="deskripsi" class="float" value="" style="width:100%;"></input>
+                </div>
+            </fieldset>
+        </div>
+            <footer>
+                    <input type="submit" class="btn btn-primarry" value="Simpan"></input>
+            </footer>
+    </form>
+    
+    <div id="legend">
+        <div class="legend-container">
+            <table width="100%" class="typ2">
+                <tr>
+                    <td>Legenda</td>
+                </tr>
+                <tr>
+                    <td><span class="block-legend bg-color-red"></span >Non Active</td>
+                </tr>
+            </table>
+        </div>
+    </div>
+
+        <table width="100%" class="typ1 strp noborder">
+        <thead> 
+        <th style="width:3%;">No</th>
+        <th style="width:50%;">List Video</th>
+        <th>Status</th>
+        <th>Fungsi</th>
+        </thead>
+        <!-- BEGIN DYNAMIC BLOCK: row_custom -->
+        <tr id="tr_{VNO}">
+            <td class="label" align="center">{VNO}</td>
+            <td>
+                {VFILE}
+            </td>
+            <td>
+                {VCURR}
+            </td>
+            <td align="center">
+                {VFUNGSI}
+            </td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: row_custom -->
+        </table>
+  </div>
+<!-- END plasma_antrian_custom_video.html -->

@@ -1,0 +1,250 @@
+<!-- START: formulir_jaminan_hal2.html -->
+
+<style media="all">
+  body { margin: 0;  padding: 0; }
+  th { padding: 5px 0!important; }
+  td { padding: 0px!important; }
+</style>
+
+<style media="print">
+    /*body { margin: 0 -.2cm; margin-top: -1cm; }*/
+    @page {
+    margin-top: 1.5cm; 
+    padding: 0;
+  }
+  body {
+    margin: 0;
+    margin-top: -2cm; 
+    margin-left: -.2cm; 
+    margin-right: -.2cm; 
+  }
+</style>
+
+<script type="text/javascript">
+  $(document).ready(function ()
+  {
+    $('.stg, .cls').click(function()
+    {
+      showHide();
+    });
+
+    $('#reload').click(function()
+    {
+      $('#lbl_ket').html($('#keterangan').val());
+      $('#lbl_status_jaminan').html($('#status_jaminan').val());
+
+      if($("input[name=konfirmasi]:checked").val() == "t")
+      {
+        $('#lbl_konfirm_ya').css('text-decoration', 'none');
+        $('#lbl_konfirm_no').css('text-decoration', 'line-through');
+      }
+      else if($("input[name=konfirmasi]:checked").val() == "f")
+      {
+        $('#lbl_konfirm_ya').css('text-decoration', 'line-through');
+        $('#lbl_konfirm_no').css('text-decoration', 'none');
+      }
+      else
+      {
+        $('#lbl_konfirm_ya').css('text-decoration', 'none');
+        $('#lbl_konfirm_no').css('text-decoration', 'none');
+      }
+
+      $('#lbl_bagian').html($('#bagian').val());
+      $('#lbl_jam').html($('#jam').val());
+      $('#lbl_fasilitas').html($('#fasilitas').val());
+
+      showHide();
+    });
+  });
+
+  function showHide () {
+    $('.set').slideToggle(500);
+    return false;
+  }
+</script>
+
+<div id="functions">
+    <ul>
+        <li><a href="#" onClick="window.print();">Cetak</a></li>
+        <li><a href="#" onClick="window.location.replace('?mod=print_label_lab&cmd=formulir_jaminan_pdf&regpid={regpid}&{SID}');">PDF</a></li>
+        <li><a href="#" onClick="window.close();">Tutup</a></li>
+        <li><a href="#" class="stg">Print Setting</a></li>
+        <li><a href="#" onClick="window.location.replace('cetak.php?mod=patient_noheader&cmd=formulir_jaminan&hal2=&regpid={regpid}&{SID}');">Print Halaman 1</a></li>
+    </ul>
+
+    <div class="set">
+      <div class="swr">
+          <form>
+                <table width="500" class="sml">
+                    <thead>
+                        <tr>
+                            <th colspan="2" align="left">Print Settings</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td width="30%">{{Keterangan}}</td>
+                            <td>
+                              <input type="text" name="keterangan" id="keterangan" value="{VKET}" class="lebar" />
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>{{Status Jaminan}}</td>
+                            <td>
+                              <input type="text" name="status_jaminan" id="status_jaminan" value="{VSTAT_JAMINAN}" class="lebar" />
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>{{Konfirmasi}}</td>
+                            <td>
+                              <input type="radio" name="konfirmasi" id="konfirmasi_ya" value="t" /> {{Ya}}&nbsp;
+                              <input type="radio" name="konfirmasi" id="konfirmasi_no" value="f" /> {{Tidak}}
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>{{Bagian}}</td>
+                            <td>
+                              <input type="text" name="bagian" id="bagian" value="{VBAG}" class="lebar" />
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>{{Jam}}</td>
+                            <td>
+                              <input type="text" name="jam" id="jam" value="{VJAM}" class="lebar" />
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>{{Fasilitas}}</td>
+                            <td>
+                              <textarea name="fasilitas" id="fasilitas" class="lebar"></textarea>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <input type="button" name="reload" id="reload" value="Reload" />
+                <input type="button" name="tutup" id="tutup" value="Tutup" class="cls" />
+            </form>
+        </div>
+    </div>
+</div>
+
+<div id="previews" style="width: 11cm;">
+  <div id="ftr" class="tp2">
+      <div class="wpr"><div>{{Dicetak Oleh}} : {VPRINT_BY} Hari, Tanggal : {VNOW} Jam : {VJAM}</div></div>
+      <div class="wpr"><div align="right">Halaman : 2</div></div>
+    </div>
+
+    <h3 class="bdr upper">
+    {{Surat Pernyataan Penjaminan Pembayaran}}
+  </h3>
+
+  <table class="pad" width="100%">
+    <tr>
+      <td width="40%" colspan="4">{{Saya yang bertanda tangan di bawah ini}} :</td>
+    </tr>
+    <tr>
+      <td colspan="1">Nama Pasien</td>
+      <td>: <input type="text" name="nama_pasien" id="nama_pasien" value="{VNAMA_PASIEN}" style="font-size:11px;padding: 5px;width: 300px;border-top: none;border-right: none;border-left: none;border-bottom:1px solid #000; "> L/P</td>
+    </tr>
+    <tr>
+      <td colspan="1">Tanggal Lahir</td>
+      <td>: <input type="text" name="tgl_lahir" id="tgl_lahir" value="{VTGL_LAHIR}" style="font-size:11px;padding: 5px;width: 300px;border-top: none;border-right: none;border-left: none;border-bottom:1px solid #000; "></td>
+    </tr>
+    <tr>
+      <td colspan="1">Alamat</td>
+      <td>: <input type="text" name="alamat" id="alamat" value="{VALAMAT}" style="font-size:11px;padding: 5px;width: 300px;border-top: none;border-right: none;border-left: none;border-bottom:1px solid #000; "></td>
+    </tr>
+    <tr>
+      <td colspan="1">No Telepon</td>
+      <td>: <input type="text" name="no_telp" id="no_telp" value="{VNO_TELEPON}" style="font-size:11px;padding: 5px;width: 300px;border-top: none;border-right: none;border-left: none;border-bottom:1px solid #000; "></td>
+    </tr>
+    <tr>
+      <td colspan="1">NIK</td>
+      <td>: <input type="text" name="no_telp" id="no_telp" value="" style="font-size:11px;padding: 5px;width: 300px;border-top: none;border-right: none;border-left: none;border-bottom:1px solid #000; "></td>
+    </tr>
+  </table><br>
+  <table class="pad" width="100%">
+    <tr>
+      <td colspan="2">Hubungan dengan Pasien : <input type="text" name="no_telp" id="no_telp" value="" style="font-size:11px;padding: 5px;width: 222px;border-top: none;border-right: none;border-left: none;border-bottom:1px solid #000; "></td>
+    </tr>
+  </table><br>
+  <table class="pad" width="100%">
+    <tr>
+      <td width="40%" colspan="4">{{Dengan ini mewakili pasien sebagai berikut}} :</td>
+    </tr>
+    <tr>
+      <td colspan="2">&nbsp;</td>
+    </tr>
+    <tr>
+      <td>{{Nama Pasien}}</td>
+      <td>: {VNAMA_PASIEN}</td>
+    </tr>
+    <tr>
+      <td>{{Tanggal Lahir}}</td>
+      <td>: {VTGL_LAHIR}</td>
+    </tr>
+    <tr>
+      <td>{{No. Rekam Medis}}</td>
+      <td>: {VNO_RM}</td>
+    </tr>
+    <tr>
+      <td>{{Ruang & Bed}}</td>
+      <td>: {VRUANGAN}</td>
+    </tr>
+    <tr>
+      <td colspan="2">&nbsp;</td>
+    </tr>
+    <tr>
+      <td colspan="2">
+        <p style="font-weight: normal; font-style: normal; line-height: 1.5em;">
+          Menyatakan  bahwa saya setuju sebagai pasien UMUM / ASURANSI {VFIRM} dan tidak akan 
+          mengubah jenis jaminan pembayaran yang telah saya tentukan <br>
+          ke jaminan pembayaran lainnya selama masa pelayanan <br> dan perawatan di RUMAH SAKIT EDELWEISS<br><br>
+          Demikian surat pernyataan ini saya buat dan tandatangani dengan sebenar benarnya, dalam keadaan
+          sadar dan tanpa ada paksaan dari pihak manapun juga.
+        </p>
+      </td>
+    </tr>
+    <tr>
+      <td colspan="2">&nbsp;</td>
+    </tr>
+  </table>
+
+  <div id="ftr" class="tp2">
+          <div class="wpr">
+              <div>
+                  <p align="center">
+                    <br>
+                    Saksi
+                        <br>
+                        <br>
+                        <br>
+                        <br>
+                        <br>
+                        <br>
+                        (Nama Lengkap &amp; Jelas)
+                    </p>
+                </div>
+            </div>
+          <div class="wpr">
+              <div>
+            {RSCITY}, {VNOW}
+                  <p align="center">
+                    Menyetujui,<br>
+                    Pasien / Keluarga
+                        <br>
+                        <br>
+                        <br>
+                        <br>
+                        <br>
+                        (Nama Lengkap &amp; Jelas)
+                    </p>
+                </div>
+            </div>
+
+        </div>
+        *) Coret yang tidak perlu
+</div>
+
+<!-- END: formulir_jaminan_hal2.html -->

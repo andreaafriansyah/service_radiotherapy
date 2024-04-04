@@ -1,0 +1,412 @@
+<!-- start patient_form_rrpp_window2 -->
+<style>
+    td.group.tits           { background: #99BBE8; padding: 10px; }
+    td.label                { vertical-align: middle; }
+    input {border:none; border-bottom:1px solid black;}
+</style>
+
+<script type="text/javascript" src="assets/tinymce/jscripts/tiny_mce/tiny_mce.js"></script>
+<link rel="stylesheet" type="text/css" href="assets/styles/canvas_style.css">
+<script type="text/javascript" src="assets/scripts/signature_pad_1_5_0.js"></script>
+<script type="text/javascript" src="assets/scripts/tabs.js" language="javascript"></script>
+<script type="text/javascript" src="assets/scripts/elastic.js"></script>
+<script type="text/javascript">
+
+// tinyMCE.init({
+//         // General options
+//         mode : "textareas",
+//         theme : "advanced",  
+//         plugins : "table",
+//         width : "300",
+//         height: "185",
+        
+//         // use <br> on enter
+//         forced_root_block : false,
+//         force_br_newlines : true,
+//         force_p_newlines : false,
+
+//         plugins : "pagebreak,style,layer,table,save,advhr,advimage,advlink,emotions,iespell,inlinepopups,insertdatetime,preview,media,searchreplace,print,contextmenu,paste,directionality,fullscreen,noneditable,visualchars,nonbreaking,xhtmlxtras,template,wordcount,advlist,autosave",
+
+//         // Theme options
+//         theme_advanced_buttons1 : "bold,italic,underline,strikethrough,|,justifyleft,justifycenter,justifyright,justifyfull,|,outdent,indent,blockquote,|,formatselect,fontselect,fontsizeselect,|",
+//         theme_advanced_buttons2 : "undo,redo,|,insertdate,inserttime,|,forecolor,backcolor,|,tablecontrols,|,hr,removeformat,visualaid,|,sub,sup,|,cleanup,code,|,preview,fullscreen",
+//         theme_advanced_buttons3 : "",
+//         //theme_advanced_buttons4 : "",
+//         theme_advanced_toolbar_location : "top",
+//         theme_advanced_toolbar_align : "left",
+//         theme_advanced_statusbar_location : "bottom",
+//         theme_advanced_resizing : true,
+
+//         // Example content CSS (should be your site CSS)
+//         content_css : "css/content.css",
+        
+//         // Drop lists for link/image/media/template dialogs
+//         template_external_list_url : "lists/template_list.js",
+//         external_link_list_url : "lists/link_list.js",
+//         external_image_list_url : "lists/image_list.js",
+//         media_external_list_url : "lists/media_list.js",
+
+//         // Style formats
+//         style_formats : [
+//             {title : 'Bold text', inline : 'b'},
+//             {title : 'Red text', inline : 'span', styles : {color : '#ff0000'}},
+//             {title : 'Red header', block : 'h1', styles : {color : '#ff0000'}},
+//             {title : 'Table styles'},
+//         ],
+
+//         // Replace values for the template plugin
+//         template_replace_values : {
+//             username : "Some User",
+//             staffid : "991234"
+//         }
+//     });
+function showhide_act(){
+    if(document.getElementById("kontrol").checked == false){
+        // $("#ket_kontrol").fadeOut("medium");
+        $("#tgl_kontrol").fadeOut("medium");
+        $("#img_tgl").fadeOut("medium");
+    }else{
+        // $("#ket_kontrol").fadeIn("medium"); 
+        $("#tgl_kontrol").fadeIn("medium");
+        $("#img_tgl").fadeIn("medium");
+    }
+    if(document.getElementById("kondisi").checked == false){$("span#kondisi,input#ket_kondisi").fadeOut("medium");}else{$("span#kondisi,input#ket_kondisi").fadeIn("medium");}
+    if(document.getElementById("lain").checked == false){$("#ket_lain").fadeOut("medium");}else{$("#ket_lain").fadeIn("medium");}
+}
+$(document).ready(function(){
+
+    if(document.getElementById("kontrol").checked == false){
+        // $("#ket_kontrol").css("display","none");
+        $("#tgl_kontrol").css("display","none");
+        $("#img_tgl").css("display","none");
+    }else{
+        // $("#ket_kontrol").css("display","");
+        $("#tgl_kontrol").css("display","");
+        $("#img_tgl").css("display","");
+    }
+    if(document.getElementById("kondisi").checked == false){$("span#kondisi,input#ket_kondisi").css("display","none");}else{$("span#kondisi,input#ket_kondisi").css("display","");}
+    if(document.getElementById("lain").checked == false){$("#ket_lain").css("display","none");}else{$("#ket_lain").css("display","");}
+
+    var check = document.getElementById('check').value;
+    if(check == 'edit'){$("#frm input,textarea").each(function(){MWJ_findObj($(this).attr("disabled","disabled"))});}
+
+    var wrapper = document.getElementById("signature-pad"),
+        clearButton = wrapper.querySelector("[data-action=clear]"),
+        eraserButton = wrapper.querySelector("[data-action=eraser]"),
+        writeButton = wrapper.querySelector("[data-action=write]"),
+        saveButton = wrapper.querySelector("[data-action=save]"),
+        canvas = wrapper.querySelector("#canvas-doc"),
+        signaturePad, signaturePad_SOAP;
+
+    // init
+    $('#btn_eraser').show();
+    $('#btn_write').hide();
+
+    var signatureSOAPImage = function(canvas, signaturePad, saveButton, clearButton, eraserButton, writeButton) {
+        function resizeCanvas () {
+            var ratio =  Math.max(window.devicePixelRatio || 1, 1);
+            canvas.width = canvas.offsetWidth * ratio;
+            canvas.height = canvas.offsetHeight * ratio;
+            canvas.getContext("2d").scale(ratio, ratio);
+        }
+
+        window.onresize = resizeCanvas;
+        resizeCanvas();
+        signaturePad = new SignaturePad(canvas);
+        signaturePad_SOAP = new SignaturePad(canvas);
+
+        clearButton.addEventListener("click", function (event) {
+            event.preventDefault();
+            signaturePad.clear();
+        });
+
+        eraserButton.addEventListener("click", function (event) {
+            event.preventDefault();
+            signaturePad.erase();
+            $('#btn_eraser').hide();
+            $('#btn_write').show();
+        });
+
+        writeButton.addEventListener("click", function (event) {
+            event.preventDefault();
+
+            signaturePad.minWidth = 0.5;
+            signaturePad.maxWidth = 2.5;
+
+            signaturePad._ctx.globalCompositeOperation = "source-over";
+            signaturePad._ctx.strokeStyle = "rgb(66, 133, 244)";
+            signaturePad._ctx.fillStyle = "rgb(66, 133, 244)";
+
+            $('#btn_eraser').show();
+            $('#btn_write').hide();
+        });
+
+        return signaturePad_SOAP;
+    };
+
+    signatureSOAPImage(canvas, signaturePad, saveButton, clearButton, eraserButton, writeButton);
+
+    $('textarea').elastic();
+    $('#btn_simpan').click(function(event) {
+        //event.preventDefault();
+        var diagnosa_soap = signaturePad_SOAP.toDataURL();
+
+        if ($('#diagnosa_pentablet').val() == "")
+            $('#diagnosa_pentablet').val(diagnosa_soap);
+    });
+  
+    var vis_pentablet = $('#is_pentablet').val();
+    var pentablet_def = '{pentablet_def}';
+    if (vis_pentablet == 't') {
+        $("#lbl_pentablet").html('With PenTablet');
+
+        if (pentablet_def == '2') {
+            $('#pentablet').attr('checked', true);
+            var wrapper = document.getElementById("signature-pad"),
+            clearButton = wrapper.querySelector("[data-action=clear]"),
+            eraserButton = wrapper.querySelector("[data-action=eraser]"),
+            saveButton = wrapper.querySelector("[data-action=save]"),
+            canvas = wrapper.querySelector("#canvas-doc"),
+            signaturePad, signaturePad_SOAP;
+
+            $('#default_soap').css("display", "none");
+            $('.def_soap').css("display", "none");
+            $('#tablet_soap_dok').css('display', '');
+
+            signatureSOAPImage(canvas, signaturePad, saveButton, clearButton, eraserButton, writeButton);
+            $('#is_pentablet').val('t');
+        } else {
+            $('#pentablet').attr('checked',false);
+            $('#default_soap').css('display','');
+            $('.def_soap').css('display','');
+            $('#tablet_soap_dok').css("display", "none");
+            $('#is_pentablet').val('f');
+        }
+    } else {
+        $("#lbl_pentablet").html('With PenTablet');
+        $('#pentablet').attr('checked', false);
+    }
+
+    $('#pentablet').change(function(){
+        var x = $('#pentablet').attr('checked') ? true : false;
+
+        if ($(this).attr("checked")) {
+            var wrapper = document.getElementById("signature-pad"),
+                clearButton = wrapper.querySelector("[data-action=clear]"),
+                eraserButton = wrapper.querySelector("[data-action=eraser]"),
+                saveButton = wrapper.querySelector("[data-action=save]"),
+                canvas = wrapper.querySelector("#canvas-doc"),
+                signaturePad, signaturePad_SOAP;
+
+            $('#default_soap').css("display", "none");
+            $('.def_soap').css("display", "none");
+            $('#tablet_soap_dok').css('display', '');
+
+            signatureSOAPImage(canvas, signaturePad, saveButton, clearButton, eraserButton, writeButton);
+            $('#is_pentablet').val('t');
+        } else {
+            $('#default_soap').css('display', '');
+            $('.def_soap').css('display', '');
+            $('#tablet_soap_dok').css("display", "none");
+            $('#is_pentablet').val('f');
+        }
+    });
+});
+</script>
+<body>
+<div>
+<form method="post" name="frm" id="frm" action="?mod=patient_ops_actadd_r2pp&regpid={VREGPID}&pid={VPID}">
+<input type="hidden" name="check" id="check" value={check}></input>
+<table width="100%">
+    <tr>
+        <td colspan="6" class="group tits">RESUME PASIEN PULANG</td>
+    </tr>
+    <tr>
+        <td colspan="3" class="label">Alasan masuk</td>
+        <td colspan="3" class="label">Diagnosa Masuk</td>
+    </tr>
+    <tr>
+        <td colspan="3">
+            <textarea name="alasan_masuk" id="alasan_masuk" style="width: 100%; height: 100px;" placeholder="Alasan Masuk">{alasan_masuk}</textarea>
+        </td>
+        <td colspan="3">
+            <textarea name="diagnosa_masuk" id="diagnosa_masuk" style="width: 100%; height: 100px;" placeholder="Diagnosa Masuk">{diagnosa_masuk}</textarea>
+        </td>
+    </tr>
+    <tr>
+        <td colspan="3" class="label">Riwayat Penyakit</td>
+        <td colspan="3" class="label">Pemeriksaan Fisik</td>
+    </tr>
+    <tr>
+        <td colspan="3">
+            <textarea name="riwayat_penyakit" id="riwayat_penyakit" style="width: 100%; height: 100px;" placeholder="Riwayat Penyakit">{riwayat_penyakit}</textarea>
+        </td>
+        <td colspan="3">
+            <textarea name="pemeriksaan" id="pemeriksaan" style="width: 100%; height: 100px;" placeholder="Pemeriksaan Fisik">{pemeriksaan}</textarea>
+        </td>
+    </tr>
+    <tr>
+        <td colspan="6" class="group tits">Pemeriksaan</td>
+    </tr>
+	 <tr>
+        <td colspan="3" class="label">Laboratorium</td>
+        <td colspan="3" class="label">Radiologi</td>
+    </tr>
+    <tr>
+         <td colspan="3">
+            <textarea name="laboratorium" id="laboratorium" style="width: 100%; height: 100px;" placeholder="laboratorium" >{laboratorium}</textarea>
+        </td>
+        <td colspan="3">
+            <textarea name="radiologi" id="radiologi" style="width: 100%; height: 100px;" placeholder="radiologi" >{radiologi}</textarea>
+        </td>
+    </tr>
+    <tr>
+        <td colspan="3" class="label">Terapi / Pengobatan Selama di RS</td>
+        <td colspan="3" class="label">Tindakan Operasi</td>
+    </tr>
+    <tr>
+        <td colspan="3">
+            <textarea name="terapi" id="terapi" style="width: 100%; height: 100px;" placeholder="Terapi" >{terapi}</textarea>
+        </td>
+        <td colspan="3">
+            <textarea name="tdk_dokter" id="tdk_dokter" style="width: 100%; height: 100px;" placeholder="tdk_dokter" >{tdk_dokter}</textarea>
+        </td>
+    </tr>
+    <tr>
+        <td colspan="3" class="label">Diagnosa Utama</td>
+        <td colspan="3" class="label">Diagnosa Sekunder</td>
+    </tr>
+    <tr>
+        <td colspan="3">
+            <textarea ROWS="4" COLS="40" name="diagnosa_utama" id="diagnosa_utama" style="width: 100%; height: 100px;" placeholder="diagnosa_utama" >{diagnosa_utama}</textarea>
+        </td>
+        <td colspan="3">
+            <textarea name="diagnosa_sekunder" id="diagnosa_sekunder" style="width: 100%; height: 100px;" placeholder="diagnosa_sekunder" >{diagnosa_sekunder}</textarea>
+        </td>
+    </tr>
+    <tr>
+        <td class="label" width="13.33%"> Cara Pasien Keluar</td>
+        <td colspan="5">
+            <input type="radio" name="keadaan_pulang" value="pap" id="" {VCHKPAP}>Pulang Atas Persetujuan</input>&nbsp;
+            <input type="radio" name="keadaan_pulang" value="paps" id="" {VCHKPAPS}>Pulang Atas Permintaan Sendiri</input>&nbsp;
+            <input type="radio" name="keadaan_pulang" value="rjk" id="" {VCHRJK}>Dirujuk</input>&nbsp;
+            <input type="radio" name="keadaan_pulang" value="mngl" id="" {VCHKMNGL}>Meninggal</input>&nbsp;
+            <input type="radio" name="keadaan_pulang" value="kbr" id="" {VCHKKBR}>Kabur</input>&nbsp;
+        </td>
+    </tr>
+    <tr>
+        <td colspan="6" class="label">
+            Obat Yang Dibawa Pulang dan Aturan Pakai
+        </td>
+    </tr>
+    <tr>
+        <td colspan="6">
+            <textarea name="obat" id="obat" style="width: 100%; height: 100px;" placeholder="obat">{obat}</textarea>
+        </td>
+    </tr>
+    <tr>
+        <td colspan="6" class="group tits">Tindak Lanjut</td>
+    </tr>
+    <tr>
+        <td class="label" width="13.33%">Intruksi Tindak Lanjut</td>
+        <td colspan="5">
+            <input type="radio" name="tindak_lanjut" value="kontrol" id="kontrol" onclick="showhide_act();" {VCHKKONTROL}>Kontrol</input>&nbsp;
+            <!-- <input type="text" name="ket_kontrol" id="ket_kontrol" value="{ket_kontrol}"></input> -->
+            <input type="text" id="tgl_kontrol" name="tgl_kontrol" readonly value="{tgl_kontrol}"><img width="16" src="images/date_picker.gif" onclick="return showCalendar('tgl_kontrol', 'y-mm-dd')" id="img_tgl">
+            <br>
+            <input type="radio" name="tindak_lanjut" value="kondisi" id="kondisi" onclick="showhide_act();" {VCHKKONDISI}>Kondisi</input>&nbsp;
+            <span id="ket_kondisi">Gawat :</span><input type="text" name="ket_kondisi" id="ket_kondisi" value="{ket_kondisi}"></input><br>
+            <input type="radio" name="tindak_lanjut" value="lain" id="lain" onclick="showhide_act();" {VCHKLAIN}>Lain-lain</input>&nbsp;
+            <input type="text" name="ket_lain" id="ket_lain" value="{ket_lain}"></input>
+        </td>
+    </tr>
+	<tr>
+        <td colspan="6" class="group tits">Kondisi Pasien </td>
+    </tr>
+	<tr>
+        <td class="label" width="13.33%">Kondisi Pasien Pada Saat Pulang</td>
+        <td colspan="4">
+            Kondisi umum&nbsp;<br>
+            <textarea name="kondisi_umum" style="width:40%">{kondisi_umum}</textarea>
+            <br>
+            Kesadaran&nbsp;<br>
+            <textarea name="kesadaran" style="width:40%">{kesadaran}</textarea><br>
+			TD: <input type="text" name="td" id="td" value="{td}" style="width:30px;margin-top:5px"></input> mmHg&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+			Nadi: <input type="text" name="nadi" id="nadi" value="{nadi}" style="width:30px;margin-top:5px"></input> x/menit&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+			Suhu: <input type="text" name="suhu" id="suhu" value="{suhu}" style="width:30px;margin-top:5px"></input> &deg;C&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+			RR: <input type="text" name="rr" id="rr" value="{rr}" style="width:30px;margin-top:5px"></input> x/menit&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br>
+			Catatan Penting :<br> <textarea name="catatan_penting" placeholder="(Kondisi saat ini)" style="width:40%">{catatan_penting}</textarea>
+        </td>
+        <td align="center">
+              <div id="back_img_2" style="width:200;height:100;display:{DISTTDPEN}" ></div>
+              <input name="diagnosa_pentablet" type="hidden" id="diagnosa_pentablet" value="{diagnosa_pentablet}" />
+                <img width="200px" height="100px" id="image_ttd_2" src="{SRC_IMAGE_TTD}" style="display:{DISTTD};"></img><br>
+              <input type="button" value="Tanda Tangan Elektronik" onclick="ttd_pentablet(2)"></input>
+        </td>
+    </tr>
+</table>
+<button type="button" id="btns" onclick="cek_form();" {DISP_BTNS}>Simpan</button>&nbsp;&nbsp;
+<button type="button" id="btnf" onclick="open_edit();" {DISP_BTNE}>Edit</button>
+<button type="button" id="print" onclick="print_page();" {DISP_BTNE}>Print</button>
+</form>
+<script type="text/javascript">
+function print_page(){
+    popFullScreen("?mod=ranap_pengkajian_dokter_resume_nh&page=pengkajian_dokter_resume&pid={VPID}&regpid={VREGPID}&print=1");
+}
+function cek_form()
+{
+    $("#frm").submit(); 
+}
+function open_edit()
+{
+    if (confirm('Yakin ingin merubah ?')) {
+
+        var edit = $('#check').val();
+        if(edit == 'edit')
+        {
+            $("#frm input,textarea").each(function(){MWJ_findObj($(this).attr("disabled",""))});
+            $("#btns").css('display','');
+            $("#btnf").css('display','none');
+        }
+
+         // $("#pemeriksaan").attr("disabled","disabled");
+         //    $("#tdk_dokter").attr("disabled","disabled");
+         //    $("#laboratorium").attr("disabled","disabled");
+         //    $("#radiologi").attr("disabled","disabled");
+         //    $("#diagnosa_utama").attr("disabled","disabled");
+         //    $("#diagnosa_sekunder").attr("disabled","disabled");
+    }
+}
+
+function tampil_ttd (x, y) {
+    $("#diagnosa_pentablet").val(y);
+    $("#image_ttd_"+x).css("display","");
+    $("#image_ttd_"+x).attr("src",""+y+"");
+    $("#back_img_"+x).css("display","none");
+}
+
+function click_perawat () {
+    $("#back_img_1").css("display","");
+    $("#image_ttd_1").css("display","none");
+}
+
+function PopupCenter (url, title, w, h) {
+    var dualScreenLeft = window.screenLeft != undefined ? window.screenLeft : screen.left;
+    var dualScreenTop = window.screenTop != undefined ? window.screenTop : screen.top;
+    var width = window.innerWidth ? window.innerWidth : document.documentElement.clientWidth ? document.documentElement.clientWidth : screen.width;
+    var height = window.innerHeight ? window.innerHeight : document.documentElement.clientHeight ? document.documentElement.clientHeight : screen.height;
+    var left = ((width / 2) - (w / 2)) + dualScreenLeft + 100;
+    var top = ((height / 2) - (h / 2)) + dualScreenTop + 100;
+
+    var newWindow = window.open(url, title, 'scrollbars=yes, width=' + w + ', height=' + h + ', top=' + top + ', left=' + left);
+
+    if (window.focus) {
+        newWindow.focus();
+    }
+}
+
+function ttd_pentablet (x) {
+    PopupCenter('?mod=ranap_pengkajian_noheader&cmd=ttd_pentablet&jenis='+x+'', 'pop', 800, 400);
+}
+</script>
+<!-- end patient_form_rrpp_window2 -->

@@ -1,0 +1,70 @@
+<!-- START: formula_list_dokter.html -->
+
+<form name="frm" id="frm" method="POST" action="?mod=doctor_add_schedule_2&{SID}" class="forms">
+    <header>
+        <div class="search-toggle"></div>
+
+        {TEMPLATE_RESEP}
+    </header>
+
+    <div class="form-bg padding-10">
+        <fieldset class="hlf">
+            <div>
+                <label>{{Dokter}}</label>
+                {CB_DOKTER}
+            </div>
+        </fieldset>
+
+        <fieldset class="hlf">
+            <div>
+                <label>{Judul Resep}</label>
+                <input type="text" name="judul" id="judul" value="{VJUDUL}" />
+            </div>
+        </fieldset>
+
+        <fieldset>
+            <div>
+                <label>{Deskripsi}</label>
+                <input type="text" name="deskripsi" id="deskripsi" value="{VDESKRIPSI}" />
+            </div>
+        </fieldset>
+    </div>
+
+    <footer>
+        <input class="btn btn-primary" type="submit" name="Submit" value="{Cari}" />
+        <input class="btn btn-default" type="button" name="addnew" value="{Tambah}" onclick="window.location.replace('?mod=formula_add&{SID}');" />
+    </footer>
+</form>
+<table width="100%" class="typ1 strp">
+    <thead>
+				<tr><th colspan="4"><div style="background-color : #87fab4;height:20px;width:50px;float:left" ></div> <span style="float:left;margin-left:10px;margin-top:2px;font-size:13px;font-weight:bold">Resep BPJS</span></th></tr>
+        <tr>
+            <th width="17%">{Judul}</th>
+            <th width="38%">{TEMPLATE_RESEP}</th>
+            <th width="18%">{Deskripsi}</th>
+            <th width="18%">{Fungsi}</th>
+        </tr>
+    </thead>
+    <tbody>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <tr style="background-color:{VBG}">
+            <td height="23">{VTITLE}</td>
+            <td>{VISI}</td>
+            <td>{VDESC}</td>
+            <td width="18%" align="center">
+                <input type="hidden" name="pilihan{FOBID}" id="pilihan{FOBID}" value="{VISI_PILIH}" />
+                <input class="btn btn-default type="button" name="Button" value="{Ubah}" onClick="window.location.replace('?mod=formula_add&{SID}&tpid={FOBID}&doc_id={DOC_ID}');" />
+                <input class="btn btn-default type="button" name="Button2" value="{Hapus}" onClick="if(window.confirm('{Hapus formula} ?')){window.location.replace('?mod=formula_hapus&tpid={FOBID}&doc_id={DOC_ID}&template_paket=t&{SID}');}else{return false;}" />
+            </td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+    </tbody>
+    <tfoot>
+        <tr>
+            <td colspan="4" class="paging">{PREVNEXT}</td>
+        </tr>
+    </tfoot>
+</table>
+
+
+<!-- END: formula_list_dokter.html -->

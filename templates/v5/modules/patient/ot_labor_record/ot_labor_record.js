@@ -1,0 +1,926 @@
+drawBreadCrumb(["OT/IBS/Kamar Bedah & LDS Record"]);
+
+var OTLabor = {
+
+	dtOT: undefined,
+
+	dtLabor: undefined,
+
+	dtAll: undefined,
+
+	configs: {
+		count_data: 10,
+	},
+
+	init: function ()
+	{
+		this.templateList();
+
+		$('#idLabor ul.class_toggle').css('display', 'none');
+
+		/* init event */
+		this.initEvent();
+
+		if (_ISBACK == 'true')
+			$('#myTab1 #tab'+_MDL+' a').trigger('click');
+		else 
+			this.getList(_MDL);
+
+
+		this.showBtnAdd();
+	},
+
+	templateList: function ()
+	{
+		// MODAL TEMPLATE
+		var tplModalImages, tplModalLoading;
+
+		// icons
+		var tplView, tplEdit, tplDel;
+	},
+
+	initEvent: function ()
+	{
+		// tab click
+		$('#myTab1 a').off('click').on('click', function ()
+		{
+			var oldtab = _MDL;
+			var id = $(this).attr('data-id');
+
+			_MDL = id;
+
+			if (oldtab == _MDL) OTLabor.updateDatatable(_MDL, 'reload');
+			else OTLabor.getList(id);
+		});
+
+    	// konfirmasi di tagihan sementara
+    	$(document).off('click', 'a.confirmation').on('click', 'a.confirmation', function ()
+    	{
+    		var count = 0,
+    			arr = [];
+
+    		$("input:checked.is_confirmed").each(function ()
+    		{
+    			arr[count] = $(this).val();
+				count++;
+			});
+
+			if (count > 0)
+			{
+				if (confirm('Konfirmasi ?')) OTLabor.saveBillConfirmation(arr);
+			}
+			else alert('First select the checkbox');
+    	});
+
+    	/* ORDER MODAL */
+		$(document).off('click', '#ORDER_OR_LABOR').on('click', '#ORDER_OR_LABOR', function ()
+		{
+			mdl = 'Add' + _MDL;
+
+			OTLabor.ShowFormOrder(mdl, 0);
+		});
+
+		$(document).off('click', '#inputOrderOKVK').on('click', '#inputOrderOKVK', function ()
+		{
+			popConfirm('OT/IBS/Kamar Bedah & VK Order akan diproses, pastikan semua order sudah sesuai. Lanjutkan?', function (confirm)
+			{
+				if (confirm == 'Yes')
+				{
+					var mode = $('#ext_ooid').val() != 0 ? 'edit' : 'add';
+					var mode2 = $('#ext_orvkid').val() != 0 ? 'edit' : 'add';
+					var tab_active = $('#tab_list li.active').attr('id');
+
+					/* myTask : penunjang lainnya, dibalik kondisina cuuk */
+					/*if (tab_active == 'liOperation')
+					{
+						insertOperation(false, false, mode);
+					}
+					else
+					{
+						insertLabor(false, false, mode);
+					}*/
+					if (tab_active == 'liLabor')
+					{
+						insertLabor(false, false, mode);
+					}
+					else
+					{
+						insertOperation(false, false, mode);
+					}
+				}
+			});
+		});
+
+		$(document).off('click', '#callView').on('click', '#callView', function ()
+		{
+			var idorder = $(this).attr('data-idorder');
+			var typetab = $(this).attr('data-typetab');
+
+			if (typetab == 'Labor')
+				popFullScreen('index.php?mod=patient_persalinan&page=bersalin&from=newframe&orvkid='+idorder+'&pid='+_PID+'&regpid='+_REGPID+'&'+_SID);
+			else
+				popFullScreen('index.php?mod=detail_pasop&ooid='+idorder+'&pid='+_PID+'&regpid='+_REGPID+'&mdl='+_MDL+'&'+_SID); /* myTask : penunjang lainnya, add _MDL */
+		});
+
+		$(document).off('click', '#callEdit').on('click', '#callEdit', function ()
+		{
+			var idorder = $(this).attr('data-idorder');
+			var typetab = 'Add' + $(this).attr('data-typetab');
+
+			OTLabor.ShowFormOrder(typetab, idorder);
+		});
+
+		$(document).off('click', '#callDel').on('click', '#callDel', function ()
+		{
+			var typetab = $(this).attr('data-typetab'),
+				pid = $(this).attr('data-pid'),
+		        regpid = $(this).attr('data-regpid'),
+		        regnum = $(this).attr('data-regnum'),
+		        idorder = $(this).attr('data-idorder');
+
+	      	$.SmartMessageBox({
+				title : "Hapus Order ?",
+				content : "Alasan Hapus Order...",
+				buttons : "[Tidak][Ya]",
+				input : "text",
+				inputValue : "",
+				placeholder : "Isi Alasan"
+			}, function (ButtonPress, Value) {
+				if (ButtonPress == "Tidak") return 0;
+	
+				if (typetab == 'Labor')
+					OTLabor.delLabor(Value, typetab, pid, regpid, regnum, idorder);
+				else
+					OTLabor.delOperation(Value, typetab, pid, regpid, regnum, idorder);
+			});
+		});
+
+		/*
+	    if ( _interval ){
+	    	clearInterval(_interval);
+	    }
+		_interval = setInterval(function() { OTLabor.updateDatatable(_MDL, 'reload'); }, 60000);
+		*/
+	},
+
+	getList: function (type, param = '')
+	{
+		$.ajax({
+			url			: _PATH+'/modules/patient/ot_labor_record',
+			data 		: { cmd: 'apiGetResultPatient', type: type, pid: _PID, regpid: _REGPID, regnum: _REGNUM, param: param, JWT: _JWT },
+			type 		: 'GET', // typena bisana GET uy ga bisa POST
+			dataType 	: 'JSON',
+
+			beforeSend: function ()
+						{
+							OTLabor.openModalLoading(tplModalLoading);
+						},
+
+			complete	: function ()
+						{
+							OTLabor.closeModalLoading();
+						},
+
+			error		: function (req, stat, err)
+						{
+							alert('Something wrong while retrieving data');
+							return false;
+						},
+
+			success		: function (data, text)
+						{
+							// expired JWT
+							if ( data.status == 'expired' )
+							{
+								getToken(_JWT, 'OTLabor', 'getList', { type: type, param: param });
+								return false;
+							}
+							else
+							{
+								if (type == 'Operation')
+								{
+									if ( ! $.fn.DataTable.isDataTable( '#tblOperation' ) )
+										OTLabor.setDatatableOperation(data, type, '#tblOperation');
+								}
+								else if (type == 'Labor')
+								{
+									if ( ! $.fn.DataTable.isDataTable( '#tblLabor' ) )
+										OTLabor.setDatatableLabor(data, type, '#tblLabor');
+								}
+								else if (type == 'All')
+								{
+									if ( ! $.fn.DataTable.isDataTable( '#tblAll' ) )
+										OTLabor.setDatatableAll(data, type, '#tblAll');
+								}
+								else /* myTask : penunjang lainnya */
+								{
+									if ( ! $.fn.DataTable.isDataTable( '#tbl' + type ) )
+										OTLabor.setMedicalSupportDatatable(data, type, '#tbl' + type);
+								}
+							}
+
+							$('#myTab1 a[data-id='+type+']').trigger('click');
+
+						},
+
+			async 		: false,
+			cache		: false
+		});
+	},
+
+	/* myTask : penunjang lainnya */
+	setMedicalSupportDatatable: function(data, typetab, idname){
+		var datatableHelper			= undefined;
+		var datatableFixedColumn 	= undefined;
+		var datatableColReorder 	= undefined;
+		var datatableTabletools 	= undefined;
+
+		var breakpointDefinition = {
+			tablet : 1024,
+			phone : 480
+		};
+
+		$(idname).dataTable({
+			// custom tampilan datatable toolbar dengan menggunan class bootstrap
+			"sDom": "<'dt-toolbar'<'col-xs-12 col-sm-6'f><'col-sm-6 col-xs-12 hidden-xs'l>r>"+
+							"t"+
+							"<'dt-toolbar-footer'<'col-sm-6 col-xs-12 hidden-xs'i><'col-xs-12 col-sm-6'p>>",
+
+			// set autowidth
+			"autoWidth" : true,
+
+			// custom label search dengan glyphicon
+			"oLanguage"	:
+			{
+			    "sSearch": '<span class="input-group-addon"><i class="glyphicon glyphicon-search"></i></span>'
+			},
+
+			// load datatable helper
+			"preDrawCallback" : function () {
+				// Initialize the responsive datatables helper once.
+				if (!datatableHelper) {
+					datatableHelper = new ResponsiveDatatablesHelper($(idname), breakpointDefinition);
+				}
+			},
+
+			"rowCallback" : function(nRow) {
+				datatableHelper.createExpandIcon(nRow);
+			},
+
+			"drawCallback" : function(oSettings) {
+				datatableHelper.respond();
+			},
+
+			// set data
+			"data": data,
+
+			// set default value
+			"columns": [
+				{ defaultContent:'' },
+				{ defaultContent:'' },
+				{ defaultContent:'' },
+				{ defaultContent:'' },
+				{ defaultContent:'' },
+				{ defaultContent:'' },
+				{ defaultContent:'' },
+				{ defaultContent:'' },
+				{ defaultContent:'' }
+			],
+
+			"columnDefs": [
+				{
+	      	"targets": [ 0 ],
+	      	"visible": false
+	    	},
+
+				{
+					"render": function( data, type, row, meta ) {
+						var arrAttr = row[0];
+						var arr = arrAttr.split('|');
+						var ooid = arr[0];
+						var pid = arr[1];
+						var regnum = arr[2];
+						var regpid = arr[3];
+						var is_perjanjian = arr[4];
+						var status_approve = arr[5];
+						var type = arr[6];
+
+		      			tpl1 = $.parseHTML(tplView.innerHTML.trim());
+		      			tpl1 = $(tpl1).attr({ 'data-regpid': regpid, 'data-regnum': regnum, 'data-pid': pid, 'data-idorder': ooid, 'data-typetab': typetab });
+
+		      			tpl2 = $.parseHTML(tplEdit.innerHTML.trim());
+		      			tpl2 = $(tpl2).attr({ 'data-regpid': regpid, 'data-regnum': regnum, 'data-pid': pid, 'data-idorder': ooid, 'data-typetab': typetab });
+
+		      			tpl3 = $.parseHTML(tplDel.innerHTML.trim());
+		      			tpl3 = $(tpl3).attr({ 'data-regpid': regpid, 'data-regnum': regnum, 'data-pid': pid, 'data-idorder': ooid, 'data-typetab': typetab });
+
+		      			if (status_approve == 0)
+		      				return tpl2[0].outerHTML + tpl3[0].outerHTML;
+		      			else
+			      			return tpl1[0].outerHTML;
+		      		},
+
+		      		"targets": [8]
+		    	},
+
+		    	// set align : pakai className, text-left, text-right, text-center. no-wrap : text-nowrap
+	      	{ className: "text-center", "targets": [1, 3, 6, 8] }
+		    ],
+		});
+	},
+
+	updateDatatable: function (type, param = '')
+	{
+		$.ajax({
+			url			: _PATH+'/modules/patient/ot_labor_record',
+			data 		: { cmd: 'apiGetResultPatient', type: type, pid: _PID, regpid: _REGPID, regnum: _REGNUM, param: param, JWT: _JWT},
+			dataType	: 'JSON',
+			type 		: 'GET',
+
+			beforeSend	: function ()
+						{
+							OTLabor.openModalLoading(tplModalLoading);
+						},
+
+			complete	: function ()
+						{
+							OTLabor.closeModalLoading();
+						},
+
+			success 	: function (data)
+						{
+							$('#tbl'+type).DataTable().clear().draw();
+							$('#tbl'+type).DataTable().rows.add(data);
+							$('#tbl'+type).DataTable().draw();
+						},
+
+			error 		: function (xhr, ajaxOptions, thrownError)
+						{
+							alert('Something wrong while updating data!');
+							return false;
+						},
+
+			async		: false,
+			cache		: false
+		});
+	},
+
+	setDatatableOperation: function (data, typetab, idname)
+	{
+		console.log(data);
+		var datatableHelper			= undefined;
+		var datatableFixedColumn 	= undefined;
+		var datatableColReorder 	= undefined;
+		var datatableTabletools 	= undefined;
+
+		var breakpointDefinition = {
+										tablet : 1024,
+										phone : 480
+									};
+
+		$(idname).dataTable({
+			// custom tampilan datatable toolbar dengan menggunan class bootstrap
+			"sDom": "<'dt-toolbar'<'col-xs-12 col-sm-6'f><'col-sm-6 col-xs-12 hidden-xs'l>r>"+
+							"t"+
+							"<'dt-toolbar-footer'<'col-sm-6 col-xs-12 hidden-xs'i><'col-xs-12 col-sm-6'p>>",
+
+			// set autowidth
+			"autoWidth" : true,
+
+			// custom label search dengan glyphicon
+			"oLanguage"	:
+			{
+			    "sSearch": '<span class="input-group-addon"><i class="glyphicon glyphicon-search"></i></span>'
+			},
+
+			// load datatable helper
+			"preDrawCallback" : function () {
+				// Initialize the responsive datatables helper once.
+				if (!datatableHelper) {
+					datatableHelper = new ResponsiveDatatablesHelper($(idname), breakpointDefinition);
+				}
+			},
+
+			"rowCallback" : function(nRow) {
+				datatableHelper.createExpandIcon(nRow);
+			},
+
+			"drawCallback" : function(oSettings) {
+				datatableHelper.respond();
+			},
+
+			// set data
+			"data": data,
+
+			// set default value
+			"columns": [
+				{ defaultContent:'' },
+				{ defaultContent:'' },
+				{ defaultContent:'' },
+				{ defaultContent:'' },
+				{ defaultContent:'' },
+				{ defaultContent:'' },
+				{ defaultContent:'' },
+				{ defaultContent:'' },
+				{ defaultContent:'' }
+			],
+
+			"columnDefs": [
+				{
+			      	"targets": [ 0 ],
+	          		"visible": false
+		      	},
+
+				{
+					"render": function( data, type, row, meta ) {
+						var arrAttr = row[0];
+						var arr = arrAttr.split('|');
+						var ooid = arr[0];
+						var pid = arr[1];
+						var regnum = arr[2];
+						var regpid = arr[3];
+						var is_perjanjian = arr[4];
+						var status_approve = arr[5];
+						var type = arr[6];
+
+		      			tpl1 = $.parseHTML(tplView.innerHTML.trim());
+		      			tpl1 = $(tpl1).attr({ 'data-regpid': regpid, 'data-regnum': regnum, 'data-pid': pid, 'data-idorder': ooid, 'data-typetab': typetab });
+
+		      			tpl2 = $.parseHTML(tplEdit.innerHTML.trim());
+		      			tpl2 = $(tpl2).attr({ 'data-regpid': regpid, 'data-regnum': regnum, 'data-pid': pid, 'data-idorder': ooid, 'data-typetab': typetab });
+
+		      			tpl3 = $.parseHTML(tplDel.innerHTML.trim());
+		      			tpl3 = $(tpl3).attr({ 'data-regpid': regpid, 'data-regnum': regnum, 'data-pid': pid, 'data-idorder': ooid, 'data-typetab': typetab });
+
+		      			if (status_approve == 0)
+		      				return tpl2[0].outerHTML + tpl3[0].outerHTML;
+		      			else
+			      			return tpl1[0].outerHTML;
+		      		},
+
+		      		"targets": [8]
+		    	},
+
+		    	// set align : pakai className, text-left, text-right, text-center. no-wrap : text-nowrap
+	      		{ className: "text-center", "targets": [1, 3, 6, 8] }
+		    ],
+		});
+	},
+
+	setDatatableLabor: function (data, typetab, idname)
+	{
+		var datatableHelper			= undefined;
+		var datatableFixedColumn 	= undefined;
+		var datatableColReorder 	= undefined;
+		var datatableTabletools 	= undefined;
+
+		var breakpointDefinition = {
+										tablet : 1024,
+										phone : 480
+									};
+
+		$(idname).dataTable({
+			// custom tampilan datatable toolbar dengan menggunan class bootstrap
+			"sDom": "<'dt-toolbar'<'col-xs-12 col-sm-6'f><'col-sm-6 col-xs-12 hidden-xs'l>r>"+
+							"t"+
+							"<'dt-toolbar-footer'<'col-sm-6 col-xs-12 hidden-xs'i><'col-xs-12 col-sm-6'p>>",
+
+			// set autowidth
+			"autoWidth" : true,
+
+			// custom label search dengan glyphicon
+			"oLanguage"	:
+			{
+			    "sSearch": '<span class="input-group-addon"><i class="glyphicon glyphicon-search"></i></span>'
+			},
+
+			// load datatable helper
+			"preDrawCallback" : function () {
+				// Initialize the responsive datatables helper once.
+				if (!datatableHelper) {
+					datatableHelper = new ResponsiveDatatablesHelper($(idname), breakpointDefinition);
+				}
+			},
+
+			"rowCallback" : function(nRow) {
+				datatableHelper.createExpandIcon(nRow);
+			},
+
+			"drawCallback" : function(oSettings) {
+				datatableHelper.respond();
+			},
+
+			// set data
+			"data": data,
+
+			// set default value
+			"columns": [
+				{ defaultContent:'' },
+				{ defaultContent:'' },
+				{ defaultContent:'' },
+				{ defaultContent:'' }
+			],
+
+			"columnDefs": [
+				{
+			      	"targets": [ 0 ],
+	          		"visible": false
+		      	},
+
+				{
+					"render": function( data, type, row, meta ) {
+						var arrAttr = row[0];
+						var arr = arrAttr.split('|');
+						var orvkid = arr[0];
+						var pid = arr[1];
+						var regnum = arr[2];
+						var regpid = arr[3];
+						var sudah_tdk = arr[4];
+
+		      			tpl1 = $.parseHTML(tplView.innerHTML.trim());
+		      			tpl1 = $(tpl1).attr({ 'data-regpid': regpid, 'data-regnum': regnum, 'data-pid': pid, 'data-idorder': orvkid, 'data-typetab': typetab });
+
+		      			tpl2 = $.parseHTML(tplEdit.innerHTML.trim());
+		      			tpl2 = $(tpl2).attr({ 'data-regpid': regpid, 'data-regnum': regnum, 'data-pid': pid, 'data-idorder': orvkid, 'data-typetab': typetab });
+
+		      			tpl3 = $.parseHTML(tplDel.innerHTML.trim());
+		      			tpl3 = $(tpl3).attr({ 'data-regpid': regpid, 'data-regnum': regnum, 'data-pid': pid, 'data-idorder': orvkid, 'data-typetab': typetab });
+
+		      			if (sudah_tdk > 0)
+			      			return tpl1[0].outerHTML;
+		      			else
+		      				return tpl1[0].outerHTML + tpl2[0].outerHTML + tpl3[0].outerHTML;
+		      		},
+
+		      		"targets": [4]
+		    	},
+
+		    	// set align : pakai className, text-left, text-right, text-center. no-wrap : text-nowrap
+	      		{ className: "text-center", "targets": [1, 4] }
+		    ],
+		});
+	},
+
+	setDatatableAll: function (data, typetab, idname)
+	{
+		var datatableHelper			= undefined;
+		var datatableFixedColumn 	= undefined;
+		var datatableColReorder 	= undefined;
+		var datatableTabletools 	= undefined;
+
+		var breakpointDefinition = {
+			tablet : 1024,
+			phone : 480
+		};
+
+		OTLabor.dtAll = $(idname).dataTable({
+			// custom tampilan datatable toolbar dengan menggunan class bootstrap
+			"sDom": "<'dt-toolbar'<'col-xs-12 col-sm-6'f><'col-sm-6 col-xs-12 hidden-xs'l>r>"+
+							"t"+
+							"<'dt-toolbar-footer'<'col-sm-6 col-xs-12 hidden-xs'i><'col-xs-12 col-sm-6'p>>",
+
+			// set autowidth
+			"autoWidth" : true,
+
+			// custom label search dengan glyphicon
+			"oLanguage": {
+			    "sSearch": '<span class="input-group-addon"><i class="glyphicon glyphicon-search"></i></span>'
+			},
+
+			// load datatable helper
+			"preDrawCallback" : function() {
+				// Initialize the responsive datatables helper once.
+				if (!datatableHelper) {
+					datatableHelper = new ResponsiveDatatablesHelper($(idname), breakpointDefinition);
+				}
+			},
+
+			"rowCallback" : function(nRow) {
+				datatableHelper.createExpandIcon(nRow);
+			},
+
+			"drawCallback" : function(oSettings) {
+				datatableHelper.respond();
+			},
+
+			// set data
+			"data": data,
+
+			// set default value
+			"columns": [
+				{defaultContent:''},
+				{defaultContent:''},
+				{defaultContent:''},
+				{defaultContent:''},
+				{defaultContent:''},
+				{defaultContent:''},	
+				{defaultContent:''},
+				{defaultContent:''}
+			],
+
+			"iDisplayLength": 500,
+
+			"columnDefs": [
+				{
+	      			"targets": [ 0 ],
+          			"visible": false
+	      		},
+
+				{
+	      			"render": function( data, type, row, meta ) {
+	      				var arrAttr = row[0];
+	      				var arrfrs = arrAttr.split('|');
+	      				var arr = data.split('|');
+
+	      				if (arr[0] == 'f') return '<input type="checkbox" class="is_confirmed" name="is_confirmed['+arrfrs[0]+']" id="is_confirmed_'+arrfrs[0]+'" value="'+arrfrs[0]+'" />';
+	      				else return arr[1];
+	      			},
+
+	      			"targets": [1]
+	      		}
+	    	]
+		});
+	},
+
+	ShowFormOrder: function (mdl, idorder)
+	{
+		$("#myModal").modal({
+			remote: _PATH + '/modules/patient/?cmd=apiGetTpl&filename=patient_order_ot_labor_form&from=ot_labor&mdl='+mdl+'&idorder='+idorder+'&regpid='+_REGPID
+		});
+
+		setTimeout(function() { 
+			/* 01092020 */
+    	$('#checkbox_perjanjian').removeClass('hidden')
+
+	      if ( _ISINPATIENT !== 't' ) {
+	        $('input[id=is_perjanjian]').prop('checked', true);
+	      };
+	      /* 01092020 */
+	  }, 2500);
+    	$('#myModal .modal-dialog').addClass('modal-xl');
+
+    	
+	},
+
+	delOperation: function (val, typetab, pid, regpid, regnum, idorder) {
+		$.ajax({
+			url			: _PATH+'/modules/patient/ot_labor_record',
+			data 		: { cmd: 'apiDelOrder', val: val, type: typetab, pid: pid, regpid: regpid, regnum: regnum, idorder: idorder, JWT: _JWT },
+			type 		: 'GET', // typena bisana GET uy ga bisa POST
+			dataType 	: 'JSON',
+
+			error		: function (req, stat, err)
+						{
+							alert('Something wrong while retrieving data');
+							return false;
+						},
+
+			success		: function (data, text)
+						{
+							// expired JWT
+							if ( data.status == 'expired' )
+							{
+								getToken(_JWT, 'OTLabor', 'delOperation', { val: val, typetab: typetab, pid: pid, regpid: regpid, regnum: regnum, idorder: idorder });
+								return false;
+							}
+							else
+							{
+								title = data.status;
+
+								if ( data.status == 'billConfirm' )
+								{
+									content = 'Proses dibatalkan. PASIEN SUDAH DIKONFIRMASI atau BILL SUDAH DISIMPAN. Hubungi bagian keuangan';
+									color = "#3276B1";
+									icon = "fa fa-bell swing animated";
+								}
+								else if ( data.status == 'billPayment' )
+								{
+									content = 'Order Tidak bisa dihapus karena pembayaran pasien telah selesai dilakukan ! Harap konfirmasi dengan bagian keuangan dan bagian kasir!';
+									color = "#3276B1";
+									icon = "fa fa-bell swing animated";
+								}
+								else if ( data.status == 'approve' )
+								{
+									content = 'Order Tidak Bisa Dihapus ! Orderan Sudah Diverifikasi';
+									color = "#3276B1";
+									icon = "fa fa-bell swing animated";
+								}
+								else if ( data.status == 'failed' )
+								{
+									content = 'Failed!';
+									color = "#C46A69";
+									icon = "fa fa-warning shake animated";
+								}
+								else if ( data.status == 'success' )
+								{
+									content = 'Order Berhasil Dihapus';
+									color = "#739E73";
+									icon = "fa fa-check";
+								}
+								else
+								{
+									content = 'Undefined!';
+									color = "#C79121";
+									icon = "fa fa-shield fadeInLeft animated";
+								}
+
+								$.bigBox({
+									title : title,
+									content : content,
+									color : color,
+									icon : icon,
+									timeout : 3000
+								});
+
+								OTLabor.updateDatatable(typetab, 'reload');
+							}
+						 },
+
+			async 		: false,
+			cache		: false
+		});
+	},
+
+	delLabor: function (val, typetab, pid, regpid, regnum, idorder) {
+		$.ajax({
+			url			: _PATH+'/modules/patient/ot_labor_record',
+			data 		: { cmd: 'apiDelOrder', val: val, type: typetab, pid: pid, regpid: regpid, regnum: regnum, idorder: idorder, JWT: _JWT },
+			type 		: 'GET', // typena bisana GET uy ga bisa POST
+			dataType 	: 'JSON',
+
+			error		: function (req, stat, err)
+						{
+							alert('Something wrong while retrieving data');
+							return false;
+						},
+
+			success		: function (data, text)
+						{
+							// expired JWT
+							if ( data.status == 'expired' )
+							{
+								getToken(_JWT, 'OTLabor', 'delLabor', { val: val, typetab: typetab, pid: pid, regpid: regpid, regnum: regnum, idorder: idorder });
+								return false;
+							}
+							else
+							{
+								title = data.status;
+
+								if ( data.status == 'billConfirm' )
+								{
+									content = 'Proses dibatalkan. PASIEN SUDAH DIKONFIRMASI atau BILL SUDAH DISIMPAN. Hubungi bagian keuangan';
+									color = "#3276B1";
+									icon = "fa fa-bell swing animated";
+								}
+								else if ( data.status == 'billPayment' )
+								{
+									content = 'Order Tidak bisa dihapus karena pembayaran pasien telah selesai dilakukan ! Harap konfirmasi dengan bagian keuangan dan bagian kasir!';
+									color = "#3276B1";
+									icon = "fa fa-bell swing animated";
+								}
+								else if ( data.status == 'tindakan' )
+								{
+									content = 'Order Tidak Bisa Dihapus ! Sudah Ada Tindakan';
+									color = "#3276B1";
+									icon = "fa fa-bell swing animated";
+								}
+								else if ( data.status == 'failed' )
+								{
+									content = 'Failed!';
+									color = "#C46A69";
+									icon = "fa fa-warning shake animated";
+								}
+								else if ( data.status == 'success' )
+								{
+									content = 'Order Berhasil Dihapus';
+									color = "#739E73";
+									icon = "fa fa-check";
+								}
+								else
+								{
+									content = 'Undefined!';
+									color = "#C79121";
+									icon = "fa fa-shield fadeInLeft animated";
+								}
+
+								$.bigBox({
+									title : title,
+									content : content,
+									color : color,
+									icon : icon,
+									timeout : 3000
+								});
+
+								OTLabor.updateDatatable(typetab, 'reload');
+							}
+						 },
+
+			async 		: false,
+			cache		: false
+		});
+	},
+
+	saveBillConfirmation: function (arr)
+	{
+		$.ajax({
+			url			: _PATH+'/modules/patient/ot_labor_record',
+			data 		: { cmd: 'apiUpdateBillConfirmation', arr: arr, pid: _PID, regpid: _REGPID, regnum: _REGNUM, JWT: _JWT },
+			type 		: 'GET', // typena bisana GET uy ga bisa POST
+			dataType 	: 'JSON',
+
+			beforeSend	: function ()
+						{
+							OTLabor.openModalLoading(tplModalLoading);
+						},
+
+			complete	: function ()
+						{
+							OTLabor.closeModalLoading();
+						},
+
+			error		: function (req, stat, err)
+						{
+							alert('Something wrong while retrieving data');
+							return false;
+						},
+
+			success		: function (data, text)
+						{
+							// expired JWT
+							if ( data.status == 'expired' )
+							{
+								getToken(_JWT, 'OTLabor', 'saveBillConfirmation', { arr: arr });
+								return false;
+							}
+							else
+								OTLabor.updateDatatable('All', 'reload');
+						},
+
+			async 		: false,
+			cache		: false
+		});
+	},
+
+	showBtnAdd: function ()
+	{
+		if ( _ISBILL == 't')
+		{
+			$('#divOrder').removeClass('pull-right');
+			$('#divOrder').addClass('hidden');
+		}
+		else
+		{
+			$('#divOrder').removeClass('hidden');
+			$('#divOrder').addClass('pull-right');
+		}
+	},
+
+	openModalLoading: function (tpl)
+	{
+		if ( tpl )
+		{
+			if(tpl.length == '2'){
+				tpl=tpl[0];
+			}
+	  		tpl = eval(tpl);
+
+	  		// set modal content dari template
+	  		$('#myModalLoading').find('.modal-content').html(tpl.innerHTML.trim());
+
+			// setting ini agar modal tidak bisa di close menggunakan keyboard / klik background
+			// setiap halaman mungkin akan beda kebutuhannya, jadi setting ini optional / tidak harus selalu ada
+			$('#myModalLoading').modal({backdrop: 'static', keyboard: false});
+
+			// show modal
+			$('#myModalLoading').modal('show');
+	  	}
+	  	else
+	  	{
+	  		alert('Template cannot be null');
+	  		return false;
+	  	}
+  	},
+
+  	closeModalLoading: function ()
+  	{
+	  	setTimeout(function()
+	  	{
+			$('#myModalLoading').modal('hide');
+			$("body.modal-open").removeAttr("style");
+  			$("body").removeClass("modal-open");
+  		}, 333);
+
+  		// init tooltip
+		$('[rel=tooltip]').tooltip();
+	}
+};
+
+$(document).ready(function ()
+{
+	OTLabor.init();
+});
+
+function reloadTab ()
+{
+	OTLabor.updateDatatable('Labor', 'reload');
+}

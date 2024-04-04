@@ -1,0 +1,57 @@
+<!-- start accrep_income_statement -->
+<div id="pr0" name="pr0" align="left">
+<br>
+<img src="images/print.gif" title=" Print HTML " onClick="GetObjectByName('pr0').style.display='none';GetObjectByName('pr').style.display='none';window.print();GetObjectByName('pr').style.display='';GetObjectByName('pr0').style.display='';">&nbsp;
+<!--
+<a href="{PDF_URL}" target="_blank"><img src="images/pdf.gif"  title=" Export PDF "></a> &nbsp;
+<a href="{CSV_URL}" target="_blank"><img src="images/excel.gif"  title=" Export CSV "></a>
+-->
+</div>
+
+<div align="center">
+  <h3>Income Statement<br>
+	{VCOMPANY}</h3>
+    
+{APERIODE} {VPERIOD}<br>
+ 
+</div>
+<br>
+<table cellspacing="0"  width="100%"  >
+	<tr bgcolor="#C0C0C0"> 
+		<td align=center class="td_header">No.</td>
+    <td align=center class="td_header">COA</td>
+    <td align=center class="td_header">Month {VBLN}</td>
+		<td align=center class="td_header">Year {VTHN}</td>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr > 
+    <td class="garis_bwh2">{VNO}</td>
+    <td class="garis_bwh2">{VCOA}</td>
+    <td align="right" class="garis_bwh2">{SBLN}</td>
+    <td align="right" class="garis_bwh2">{STHN}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  <tr > 
+    <td colspan=4 align=center class="garis_bwh2">&nbsp;</td>
+  </tr>
+  <tr > 
+		<td colspan=2 align=center>T O T A L</td>
+    <td align=right>{TOT}</td>
+    <td align=right>{TOTY}</td>
+  </tr>
+  <tr > 
+    <td colspan=4 align=center class="bgborder1">&nbsp;</td>
+  </tr>
+</table>
+<br>
+<div align=right><i>{GENERAETED_DATE}</i></div>
+<div id="pr" name="pr" align="left">
+<br>
+<img src="images/print.gif" title=" Print HTML " onClick="GetObjectByName('pr0').style.display='none';GetObjectByName('pr').style.display='none';window.print();GetObjectByName('pr').style.display='';GetObjectByName('pr0').style.display='';">&nbsp;
+<!--
+<a href="{PDF_URL}"  target="_blank"><img src="images/pdf.gif"  title=" Export PDF "></a> &nbsp;
+<a href="{CSV_URL}" target="_blank"><img src="images/excel.gif"  title=" Export CSV "></a>
+-->
+</div>
+
+<!-- end accrep_income_statement -->

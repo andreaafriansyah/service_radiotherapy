@@ -1,0 +1,418 @@
+<!-- start jadwal_dokter_poly.html-->
+<script language="javascript" src="assets/base/scripts/system/jquery.layout.min.js"></script>
+<script src="assets/jquery_select2/select2.full.min.js"></script>
+<script src="assets/jquery_select2/select2-dropdownPosition.js"></script>
+<link rel="stylesheet" href="assets/jquery_select2/select2.css">
+<style type="text/css">
+	.select2-container {
+		width: 100% !important;
+	}
+	form fieldset div span {
+		padding: 0px 0;
+		margin:0px 0;
+	}
+
+	.select2-results__option:not([id]) {
+		min-height: 12.8px;
+	}
+	.select2-container--default .select2-selection--single {
+		padding-left: 5px !important;
+	}
+	.select2-results {
+		font-size: 80%;
+	}
+</style>
+<script type="text/javascript">
+	$(document).ready(function () {
+		$('[name="did"]').select2({
+			dropdownPosition: 'below',
+		});
+	});
+</script>
+<script language="javascript">
+	$(document).ready(function () {
+
+		$('body').layout({ 
+			
+				applyDefaultStyles: 	false
+			,	center__paneSelector:	".popwrap" 
+			,	center__onresize:		"middleLayout.resizeAll" 
+
+		});
+
+		$('.popwrap').layout({ 
+			
+				applyDefaultStyles: 	false
+			,	center__paneSelector:	".popcontent" 
+			,	center__onresize:		"middleLayout.resizeAll" 
+			,	north__paneSelector:	".popheader" 
+			,	north__size:			112
+			,	north__resizable:		false
+			,	north__closable:		false
+			,	north__spacing_open:	0
+			,	south__paneSelector:	".popfooter" 
+			,	south__size:			45
+			,	south__resizable:		false
+			,	south__closable:		false
+			,	south__spacing_open: 	0
+		});
+
+	});
+function pilih_jadwal(did,dsid,doctor_id)
+{
+	var frm = window.opener.document.frm;
+	selectCombo(frm.did,did);
+	selectCombo(frm.dsid,dsid);
+	selectCombo(frm.doctor_id,doctor_id);
+	window.close();
+	return false;
+}
+function show_schedule(doc_id,did,dsid,uns,vm,isperj,doc_cad, dsid_cad)
+{	
+	var edit_doctor_rj = '{EDITDOCTORRJ}';
+	
+	// ini dari edit dokter rawat jalan
+	if(edit_doctor_rj=='t')
+	{
+		var myregpid = '{MYREGPID}';
+		window.opener.location.replace("?mod=change_doctor&cmd=edit_dokter_rawat_jalan&did="+did+"&doctor_id="+doc_id+"&dsid="+dsid+"&regpid="+myregpid+"&tipe=jalan");
+		window.close();
+	}
+	else
+	{
+		if(uns == 't') {
+			//alert('Jadwal Dokter Tutup');
+			//return false;
+			if(!confirm('{DOKTER_BERHALANGAN_TAPI_ADA_DOKTER_PENGGANTI}'))
+				return false;
+			else {
+				frm.doc_cad.value = doc_cad;		
+				frm.dsid_cad.value = dsid_cad;
+			}
+		}
+		
+		if(vm == 't') {
+			alert('Jadwal Dokter Penuh');		
+		}
+		
+		MWJ_findObj('frm').action += "&doc_id=" + doc_id;
+		MWJ_findObj('frm').action += "&doc_cad=" + doc_cad;
+		MWJ_findObj('frm').action += "&dsid_cad=" + dsid_cad;
+		MWJ_findObj('frm').action += "&did=" + did;
+		MWJ_findObj('frm').action += "&dsid=" + dsid;
+		MWJ_findObj('frm').action += "&is_perj=" + isperj;
+		MWJ_findObj('frm').action += "&peid={VPEID}";	
+		//window.alert(frm.action);
+		
+		MWJ_findObj('frm').submit();
+	}
+}
+function check_the_blank()
+{
+	/*
+	if(frm.did.value=='' && frm.keyword.value=='')
+	{
+		window.alert('Harap pilih departemen');
+		return false;
+	}
+	*/
+	return true;
+}
+</script>
+
+<div class="popwrap">
+	<div class="popheader clear">
+		
+		<form class="forms clear" name="frm" id="frm" method="POST" enctype="multipart/form-data" action="?mod={VMOD}&numday={VNUMDAY}&currYear={YEAR}&currMonth={MONTH}&currDay={DAY}&pid={PID}&from={VFROM}&{VJAMIN}" onsubmit="return {CHECK_DOUBLE}{CHECK_SCHEDULE}check_the_blank();">
+			<header>{Jadwal_Dokter_Harian}</header>
+			<input type="hidden" name="is_perj" value="{IS_PERJ}" />
+			<input type="hidden" name="peid" value="{VPEID}" />
+			<input type="hidden" name="doc_cad" value="" />
+			<input type="hidden" name="dsid_cad" value="" />
+			<input type="hidden" name="edit_doctor_rj" value="{EDITDOCTORRJ}" />
+			<input type="hidden" name="myregpid" value="{MYREGPID}" />
+			<div class="padding-10 form-bg">
+				<fieldset class="thd">
+					<div>
+						<label>{Departemen}</label>
+						{VDEPT}
+					</div>
+				</fieldset>
+				<fieldset style="width: 51%;">
+					<div>
+						<label>{Dokter}</label>
+						<input name="keyword" type="text" id="keyword3" value="{VKEYWORD}"/>
+					</div>
+				</fieldset>
+				<fieldset style="width: 15%">
+					<div>
+						<label>&nbsp;</label>
+						<input class="float btn btn-small btn-default" style="width: 98%;" name="do_submit2" type="submit" id="do_submit3" value="{Cari}" />
+						
+					</div>
+				</fieldset>
+			</div>
+		</form>
+
+
+	</div>
+	<div class="popcontent">
+
+	    <table width="100%" class="typ1 strp">
+	        <thead>
+	            <tr>
+	                <th width="47%" height="25">
+	                {Daftar_Dokter}
+	                </th>
+	                <th width="36%" height="25">
+	                {Departemen}
+	                </th>
+	                <th width="17%" height="25" align="right">
+	                {Jam_Praktek}
+	                </th>
+	          </tr>
+	        </thead>
+	        <tbody>
+	            <!-- BEGIN DYNAMIC BLOCK: row_dok -->
+	            <tr>
+	                <td style="height: 20px;">
+	                    <a href="#" onclick="{CHECK_DOUBLE}{CHECK_SCHEDULE}show_schedule({VDOC_ID},{VDID},{VDSID},'{VUN}','{VM}','{IS_PERJ}','{VDOCCHANGE}',{VDSID_CAD});return false;">{VRES_DOK}</a>
+	                </td>
+	                <td>{VDEPTNAME}</td>
+	                <td align="right">{VWHOUR}</td>
+	          </tr>
+	            <!-- END DYNAMIC BLOCK: row_dok -->
+	        </tbody>
+
+	    </table>
+                
+		<table width="100%" id="mainTable" style="display : {VDISP_DET_DOK}">
+				<tr>
+					<td>&nbsp;
+						
+					</td>
+					<td>
+						{Nama_Dokter}
+					</td>
+					<td>
+						:
+					</td>
+					<td>
+						{VNAMA_DOKTER}
+					</td>
+				</tr>
+				<tr>
+					<td>&nbsp;
+						
+					</td>
+					<td>
+						{Tgl_Praktek}
+					</td>
+					<td>
+						:
+					</td>
+					<td>
+						{VTGL_PRAKTEK}
+					</td>
+				</tr>
+				<tr>
+					<td>&nbsp;
+						
+					</td>
+					<td>
+						{Jam_Praktek}
+					</td>
+					<td>
+						:
+					</td>
+					<td>
+						{VJAM_PRAKTEK}
+					</td>
+				</tr>
+				<tr>
+					<td>&nbsp;
+						
+					</td>
+					<td>
+						{Lama_Periksa/Pasien}
+					</td>
+					<td>
+						:
+					</td>
+					<td>
+						{VLAMA_PER_PASIEN}
+					</td>
+				</tr>
+				<tr>
+					<td>&nbsp;
+						
+					</td>
+					<td>&nbsp;
+						
+					</td>
+					<td>&nbsp;
+						
+					</td>
+					<td>&nbsp;
+						
+					</td>
+				</tr>
+				</table>
+
+				<table width="100%" cellspacing="0" style="display : {VDISP_DET_DOK}">
+				<tr>
+					<td>&nbsp;
+						
+					</td>
+					<td>&nbsp;
+						
+					</td>
+					<td align="right">&nbsp;
+						
+					</td>
+				</tr>
+				<tr>
+					<td width="21%">
+						{Waktu}
+					</td>
+					<td width="57%">
+						{Nama_Pasien}
+					</td>
+					<td width="22%" align="right">
+						{Aksi}
+					</td>
+				</tr>
+				<!-- BEGIN DYNAMIC BLOCK: row_schedule -->
+				<tr bgcolor="#999999">
+					<td height="3" colspan="3">
+					</td>
+				</tr>
+				<tr bgcolor="{VBGCLOR}" onmouseover="this.style.backgroundColor='#E1F5FF'" onmouseout="this.style.backgroundColor='{VBGCLOR}'">
+					<td>
+						{VJAM}
+					</td>
+					<td>
+						{VPASIEN}
+					</td>
+					<td align="right">
+						{VFUNC}
+					</td>
+				</tr>
+				<!-- END DYNAMIC BLOCK: row_schedule -->
+				</table>
+
+				 
+
+
+			<table width="100%" style="display:none; visibility:hidden;">
+			<tr>
+				<td rowspan="2" valign="middle">
+					Nama Dokter
+				</td>
+				<td colspan="24">
+					Jam
+				</td>
+			</tr>
+			<tr>
+				<td>
+					00
+				</td>
+				<td>
+					01
+				</td>
+				<td>
+					02
+				</td>
+				<td>
+					03
+				</td>
+				<td>
+					04
+				</td>
+				<td>
+					05
+				</td>
+				<td>
+					06
+				</td>
+				<td>
+					07
+				</td>
+				<td>
+					08
+				</td>
+				<td>
+					09
+				</td>
+				<td>
+					10
+				</td>
+				<td>
+					11
+				</td>
+				<td>
+					12
+				</td>
+				<td>
+					13
+				</td>
+				<td>
+					14
+				</td>
+				<td>
+					15
+				</td>
+				<td>
+					16
+				</td>
+				<td>
+					17
+				</td>
+				<td>
+					18
+				</td>
+				<td>
+					19
+				</td>
+				<td>
+					20
+				</td>
+				<td>
+					21
+				</td>
+				<td>
+					22
+				</td>
+				<td>
+					23
+				</td>
+			</tr>
+			<!-- BEGIN DYNAMIC BLOCK: row1 -->
+			<tr onmouseout="this.style.backgroundColor='#F7F7F7'" onmouseover="this.style.backgroundColor='#C1C1C1'" style="BACKGROUND-COLOR: #F7F7F7">
+				<td align="left">
+					&nbsp;<a href="" title="Lihat Jadwal Praktek Dr. {VNM_DOKTER}">Dr. {VNM_DOKTER}</a>
+				</td>
+				<!-- BEGIN DYNAMIC BLOCK: row2 -->
+				<td {vbgcolor} onclick="{}" ll="window.parent.location.replace('?mod=ambil_jadwal_dokter&pid={PID}&d={DAY}&m={MONTH}&y={YEAR}&doctor_id={DOC_ID}&did={DID}&dsid={DSID}&{SID}');">&nbsp;
+					
+				</td>
+				<!-- END DYNAMIC BLOCK: row2 -->
+			</tr>
+			<!-- END DYNAMIC BLOCK: row1 -->
+			<tr>
+				<td colspan="25">
+					<br>
+					 {KOSONG}&nbsp; kosong
+				</td>
+			</tr>
+			</table>
+			
+
+
+</div>
+	<div class="popfooter">
+		<div class="left">{Phone_Doc}</div>
+		{BUTTON}
+	</div>
+</div>
+<!-- start jadwal dokter -->

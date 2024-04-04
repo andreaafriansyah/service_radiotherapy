@@ -1,0 +1,193 @@
+ <!-- start upload_obat_pbf -->
+<div id="content" class="general-container">
+<script language="javascript">
+	var win;
+	function search_d() {
+		if(document.getElementById('name').value=='') {
+			alert('Silahkan Pilih Dulu Nama PBF !!!');
+			return false;
+		}
+		$('#content').fadeOut('5000');
+		var post = $('#myForm').serialize();
+		$('#content').load('?mod=migrasi_panel&'+post);
+		$('#content').fadeIn('5000');	
+		return false;
+	}
+	function add_obat(){
+		kode_pbf=document.getElementById('name').value;
+		if(kode_pbf=='') {
+			alert('Silahkan Pilih Dulu Nama PBF !!!');
+			return false;
+		}
+		else{
+			NewWindow('popupW.php?mod=farmasi_list_obat&kode='+kode_pbf+'&{MYSID}', 'List Obat', 600, 600, 'yes');
+		}
+	}
+    
+    function hapusItem(id,nama) {
+        var nama = nama.replace("'",""); 
+        if(confirm('Obat ['+nama+'] akan dihapus ?')) {
+            var name = document.getElementById('name').value;
+            window.location.replace('?mod=migrasi_panel&act=remove&name='+name+'&os_id='+id);
+        }
+    }
+    
+    function setAction(id) {
+        if(id=='supp') {
+            document.getElementById('supp').style.display = '';
+            document.getElementById('supp2').style.display = '';
+            document.getElementById('obt').style.display = 'none';
+            document.getElementById('obt2').style.display = 'none';
+	    document.getElementById('itm').style.display = '';
+        }
+        else {
+            document.getElementById('supp').style.display = 'none';
+            document.getElementById('supp2').style.display = 'none';
+            document.getElementById('obt').style.display = '';
+            document.getElementById('obt2').style.display = '';
+	    document.getElementById('itm').style.display = 'none';
+        }
+    }
+    
+    function setSupplier(kode_supp,nama_supp,status) {
+        var kode_brg = document.getElementById('kode_brg').value;
+        var nama_brg = document.getElementById('nama_brg').value;
+        //document.getElementById('nama_brg').style.display
+        if(status!='yes') {
+            if(confirm(nama_supp+' disett sebagai supplier Utama Item '+nama_brg+' ?'))
+                window.location.replace('?mod=select_obat_supplier&cmd=set_supplier_utama&kode_brg='+kode_brg+'&kode_supp='+kode_supp);
+        }
+            
+    }
+</script>
+    <form  id="myForm" method="get" action="?mod=migrasi_panel&cmd=upload_obat_pbf" class="forms" enctype="multipart/form-data">
+        <header>{Obat PBF}</header>
+        <input type="hidden" id="mod" name="mod" value="migrasi_panel" />
+        <input type="hidden" id="cmd" name="cmd" value="upload_obat_pbf" />
+        <input type="hidden" name="is_excel" value="" id="is_excel">
+        <input type="hidden" name="is_upload" value="" id="is_upload">
+        <div class="padding-10 form-bg">
+            <fieldset class="thd">
+                <div>
+                    <label>Setting</label>
+                    <span>
+                        <input type="radio" name="setting" id="rad1" value="set_obat" onclick="setAction('supp');" {CHK1} /> Obat Supplier  
+                        <input type="radio" name="setting" id="rad2" value="set_supp" onclick="setAction('obt');" {CHK2} /> Supplier Utama
+                    </span>
+                </div>
+            </fieldset>
+            <style>
+                #pbfsel select { float: left; width: 85%; }
+            </style>
+            <fieldset class="thd" id="supp" {HIDE1}>
+                <div id="pbfsel">
+                    <label class="float-fix">{Nama PBF}</label>
+                    {COMB_PBF}
+                    <input class="float append text" style="padding: 6px 10px;" type="button"  onclick="add_obat();" name="add" value="Add" />
+                </div>
+            </fieldset>
+            <fieldset class="thd" id="obt" {HIDE2}>
+                <div>
+                    <label class="float-fix">{Nama Obat}</label>
+                    <input type="hidden" name="kode_brg" id="kode_brg" value="{VKODE_BRG}" />
+                    <input class="float" style="width: 80%;" type="text" name="nama_brg" id="nama_brg" size="40" readonly="readonly" value="{VNAMA_BRG}" />
+                    <input class="float append text" style="padding: 5px 10px;" type="button" value=" . . . " onclick="window.open('?mod=select_obat_supplier&cmd=popup_obat','select_obat','scrollbars=1, width=500, height=500');" />
+                </div>
+            </fieldset>
+            <fieldset class="thd" id="itm" {HIDE1}>
+                <div>
+                    <label>Item Name</label>
+                    <input type="text" name="itemsearch" id="itemsearch" size="40" value="{VITEM}" />
+                </div>
+            </fieldset>
+        </div>
+        <div class="padding-10 form-bg">
+            <fieldset class="thd">
+                <div>
+                    <label>Upload XLS</label>
+                    <span><input id="fileu" name="fileu" type="file" size="40"> <!-- <a onclick="window.location.href='classes/modules/masterdata/farmasi/farmasi_obat_pbf/obatpbf.xls'">[template .xls]</a> --> <input class="btn btn-secondary" type="button" name="btTemplate" id="document" value="Template .XLSX" onclick="window.location.href='classes/modules/masterdata/farmasi/farmasi_obat_pbf/obatpbf.xls'">
+                    </span><input class="btn btn-primary"  type="button"  value="Upload" onclick="if(confirm('Upload ?')) {document.getElementById('is_upload').value = 't';document.getElementById('myForm').method = 'post';document.getElementById('myForm').submit();}" />
+                    <span>
+                    </span>
+                    {UPLOAD_MSG}
+                </div>
+            </fieldset>
+        </div>
+
+        <footer>
+            <div class="left">
+                <input class="btn btn-default" type="submit" name="a" value="Save To Excel" onclick="document.getElementById('mod').value='migrasi_panel_noheader';document.getElementById('cmd').value='upload_obat_pbf';document.getElementById('is_excel').value = 1;">
+            </div>
+            <input class="btn btn-primary"  type="submit"  value="Views" onclick="document.getElementById('is_excel').value = '';"/> 
+        </footer>
+    </form>
+
+    <div id="supp2" {HIDE1}>
+    <table width="100%" align="center"  class="typ1 strp">
+    	<thead>
+    	<tr>
+    		<th width="5%">No</th>
+            <th>{Kode}</th>
+    		<th>{Nama Obat / Alkes}</th>
+            <th>{Harga}</th>
+            <th width="10%">Disc (%)</th>
+            <th width="5%">{Action}</th>
+        </tr> 
+        </thead>
+    	<tbody>
+    	<!-- BEGIN DYNAMIC BLOCK: row -->
+      <tr> 
+    		<td align="center">{VNO}</td>
+            <td>{VKODE}</td>
+    		<td>{VNAME}</td>
+            <td align="right">{VHARGA}</td>
+            <td align="right">{VDISKON}</td>
+            <td align="center"><img border="0" title="Remove this item" onclick="hapusItem('{VSOID}','{VNAME}');" src="images/mark1.gif" align="middle" style="cursor: pointer;" /></td> 
+      </tr>
+    	<!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+    <tfoot>
+        <tr>
+        <td colspan="6" class="paging">{PREVNEXT}</td>
+        </tr>
+        </tfoot>
+    </table>
+    </div>
+
+    <div id="obt2" {HIDE2}>
+    <table width="100%" align="center"   class="typ1 strp">
+    	<thead>
+    	<tr>
+    		<th width="5%">No</th>
+            <th>{Nama Supplier}</th>
+    		<th>{Alamat}</th>
+            <th>{Contact Person}</th>
+            <th width="10%">Status Supplier Utama</th>
+            <th width="5%">{Action}</th>
+        </tr> 
+        </thead>
+    	<tbody>
+    	<!-- BEGIN DYNAMIC BLOCK: row2 -->
+      <tr> 
+    		<td align="center">{VNO}</td>
+            <td>{VNAMA_SUPP}</td>
+    		<td>{VALAMAT}</td>
+            <td>{VCONTACT}</td>
+            <td>{VSTATUS}</td>
+            <td align="center"><input class="btn btn-small btn-default" type="button" value="{Set sebagai supplier utama}" onclick="setSupplier('{VKODE_SUPP}','{VNAMA_SUPP}','{VSTATUS}');" /></td> 
+      </tr>
+    	<!-- END DYNAMIC BLOCK: row2 -->
+        </tbody>
+     <tfoot>
+      <tr>
+      <td colspan="6" class="paging">{PREVNEXT}</td>
+      </tr>
+      </tfoot>
+    </table>
+    </div>
+    <script type="text/javascript">
+    	if(typeof tableScroll == 'function'){tableScroll('mainTable');}
+    </script>
+
+</div>
+<!-- end upload_obat_pbf -->

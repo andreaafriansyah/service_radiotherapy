@@ -1,0 +1,236 @@
+<!-- start bloodbank_order_patient_isi_hasil.html -->
+<link rel="STYLESHEET" type="text/css" href="assets/dhtmlx/codebase/dhtmlxgrid.css">
+<link rel="STYLESHEET" type="text/css" href="assets/dhtmlx/codebase/skins/dhtmlxgrid_dhx_skyblue.css">
+<!--
+<link rel="STYLESHEET" type="text/css" href="assets/dhtmlx/codebase/dhtmlxcalendar.css">
+
+<script src="assets/scripts/jquery.blockUI.js"></script>
+<script src="assets/dhtmlx/codebase/dhtmlxcommon.js"></script>
+<script src="assets/dhtmlx/codebase/dhtmlxgrid.js"></script>
+<script src="assets/dhtmlx/codebase/dhtmlxgridcell.js"></script>
+<script src="assets/dhtmlx/codebase/ext/dhtmlxgrid_srnd.js"></script>
+<script src="assets/dhtmlx/codebase/ext/dhtmlxgrid_group.js"></script>
+<script src="assets/dhtmlx/codebase/ext/dhtmlxgrid_filter.js"></script>
+<script src="assets/dhtmlx/codebase/ext/dhtmlxgrid_math.js"></script>
+<script src="assets/dhtmlx/codebase/ext/dhtmlxgrid_form.js"></script>
+<script src="assets/dhtmlx/codebase/ext/dhtmlxgrid_ssc.js"></script>
+<script src="assets/dhtmlx/codebase/dhtmlxcalendar.js"></script>	
+<script src="assets/dhtmlx/codebase/excells/dhtmlxgrid_excell_dhxcalendar.js"></script>
+-->
+
+<script src="assets/dhtmlx/codebase/dhtmlxcommon.js"></script>
+<script src="assets/dhtmlx/codebase/dhtmlxgrid.js"></script>
+<script src="assets/dhtmlx/codebase/dhtmlxgridcell.js"></script>
+
+<script type="text/javascript">
+var mygrid;
+//var pasien_dijamin = {PASIEN_DIJAMIN};
+/*
+var obj_jenis_dijamin = '{OBJ_JENIS_DIJAMIN}';
+var idxChecked = 0;
+var idxTotalHarga = 5;
+var idxCostDr  = 15;
+var idxCostDrOrig  = 17;
+var idxSalesRs = 16;
+var idxSalesRsOrig = 18;
+var idxDijamin = 10;
+var idxDijaminPersen = 9;
+var idxDijaminOrig = 13;
+var idxTPay = 11;
+var idxTPayOrig = 14;
+var idxDisc = 8;
+var idxDiscType = 6;
+var idxDiscPersen = 7;
+var idxNotes = 21;
+var idxDiscWajib = 23;
+var idxKet = 3;
+*/
+function doInitGrid()
+{
+    mygrid = new dhtmlXGridObject('mygrid_container');
+    mygrid.setImagePath("assets/dhtmlx/codebase/imgs/");
+    
+    mygrid.setHeader("Model,Qty,Price");
+    mygrid.setInitWidths("*,150,150");
+    mygrid.setColAlign("left,left,left");
+    
+    mygrid.setSkin("dhx_skyblue");
+    mygrid.init();
+    
+    mygrid.loadXML("xml_page.php?mod=bloodbank&cmd=bloodbank_op_isi_hasil_data&{SID}");
+    //mygrid.loadXML("xml_page.php?mod=bloodbank&cmd=bloodbank_op_isi_hasil_data&{SID}", function(){
+        //mygrid.groupBy(19);
+        //insertAdmRanap();
+    //});        
+    mygrid.setColSorting("str,int,na");
+    mygrid.setColTypes("ed,ed,price");
+    //mygrid.attachEvent("onRowSelect",doOnRowSelected);
+}
+
+function addRow(){
+    var newId = (new Date()).valueOf()
+    mygrid.addRow(newId,"",mygrid.getRowsNum())
+    mygrid.selectRow(mygrid.getRowIndex(newId),false,false,true);
+}
+function removeRow(){
+    var selId = mygrid.getSelectedId()
+    mygrid.deleteRow(selId);
+}
+
+function doOnRowSelected(rowID,celInd){
+    alert("Selected row ID is "+rowID+"\nUser clicked cell with index "+celInd);
+}
+
+function showLoading(fl) 
+{
+    if (fl === true)
+    {
+        $('#mygrid_container').block({ 
+            message: $('#displayBox'),
+            css: { 
+                border: 'none', 
+                padding: '15px', 
+                backgroundColor: '#DFE8F6', 
+                '-webkit-border-radius': '10px', 
+                '-moz-border-radius': '10px', 
+                opacity: 1, 
+                color: '#fff' 
+            },
+            overlayCSS: {
+                backgroundColor: '#DFE8F6'
+            } 
+        });
+    }
+    else
+    {
+        $('#mygrid_container').unblock();
+    }
+}
+
+
+function disableEnterKey(e)
+{
+     var key;
+     if(window.event)
+          key = window.event.keyCode;     //IE
+     else
+          key = e.which;     //firefox
+     
+     if(key == 13)
+          return false;
+     else
+          return true;
+}
+
+$(document).ready(function(){
+    //alert('asup');
+    doInitGrid();
+})
+
+// validasi untuk inputan hanya berupa angka saja
+function checkInput(obj){
+    var pola = "^[0-9]+$";
+    rx = new RegExp(pola);
+    if (!obj.value.match(rx))
+	    {
+	        if (obj.lastMatched)
+	        {
+	            //obj.value = obj.lastMatched;
+                obj.value = "";
+	        }
+	        else
+	        {
+	            obj.value = "";
+	        }
+	    }
+	    else
+	    {
+	        obj.lastMatched = obj.value;
+	    }
+}
+
+function disable_dg(){
+    if(document.getElementById('gd_1').checked == true){
+        document.getElementById('gd_abo').disabled = false;
+        document.getElementById('gd_rh').disabled = false;
+        document.getElementById('gd_pemeriksa').disabled = false;
+    }else{
+        document.getElementById('gd_abo').disabled = true;
+        document.getElementById('gd_rh').disabled = true;
+        document.getElementById('gd_pemeriksa').disabled = true;
+    }
+}
+</script>
+<h1>{TITLE}</h1>
+<form id="form1" name="form1" method="post" action="?mod=bloodbank&cmd=bloodbank_order_patient_act&{SID}" onsubmit="return chkform_addform(this);">
+<table width="100%">
+<tr>
+    <th colspan="6">{FORM_ISI_HASIL}</th>
+</tr>
+<tr>
+    <td class="label" width="20%">{Petugas_penerima}</td>
+    <td width="30%"><input type="text" name="petugas" id="petugas" value="{VPETUGAS}" /></td>
+    <td class="label" width="20%">{Golongan_darah}</td>
+    <td colspan="3"><label><input type="radio" name="gd" id="gd_0" onclick="return disable_dg();" /> {Tidak_diperiksa}</label></td>
+</tr>
+<tr>
+    <td class="label">{Tgl_jam_terima}</td>
+    <td>
+        <input type="text" name="tgl1" id="tgl1" size="12" maxlength="10" readonly="readonly" value="{tgl1}" /> 
+        <img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl1', 'dd-mm-y')" />&nbsp;&nbsp;
+        hh : <input type="text" name="hh1" id="hh1" maxlength="2" size="2" onkeyup="return checkInput(this);" />&nbsp;&nbsp;
+        mm : <input type="text" name="mm1" id="mm1" maxlength="2" size="2" onkeyup="return checkInput(this);" />
+    </td>
+    <td></td>
+    <td><label><input type="radio" name="gd" id="gd_1" onclick="return disable_dg();" /> {Diperiksa} &nbsp;{Hasil} : </td>
+    <td>A/AB/O</td>
+    <td><input type="text" name="gd_abo" id="gd_abo" value="" disabled="" /></td>
+</tr>
+<tr>
+    <td colspan="4"></td>
+    <td>{Rhesus}</td>
+    <td><input type="text" name="gd_rh" id="gd_rh" value="" disabled="" /></td>
+</tr>
+<tr>
+    <td colspan="4"></td>
+    <td>{Pemeriksa}</td>
+    <td><input type="text" name="gd_pemeriksa" id="gd_pemeriksa" value="" disabled="" /></td>
+</tr>
+<tr>
+    <th colspan="6"></th>
+</tr>
+<tr>
+    <td colspan="6"><h2>{Pemeriksaan_uji_pt}</h2></td>
+</tr>
+<tr>
+    <td class="label">{Petugas_pemeriksa}</td>
+    <td colspan="5"></td> 
+</tr>
+<tr>
+    <td class="label">{Tgl_pemeriksa}</td>
+    <td>
+        <input type="text" name="tgl2" id="tgl2" size="12" maxlength="10" readonly="readonly" value="{tgl2}" /> 
+        <img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl2', 'dd-mm-y')" />&nbsp;&nbsp;
+    </td> 
+    <td class="label">{Jam} (hh:mm)</td>
+    <td colspan="3">
+        <input type="text" name="hh2" id="hh2" maxlength="2" size="2" onkeyup="return checkInput(this);" />&nbsp;:&nbsp;
+        <input type="text" name="mm2" id="mm2" maxlength="2" size="2" onkeyup="return checkInput(this);" />
+    </td>
+</tr>
+<tr>
+    <th colspan="6"></th>
+</tr>
+<tr>
+    <td colspan="6">
+    <div id="mygrid_container" style="width:100%;height:300px; background-color:white;overflow:hidden"></div>
+    <input type="button" value="Add Row" onclick="addRow()" />
+    <input type="button" value="Remove Row" onclick="removeRow()" />
+    </td>
+</tr>
+</table>
+
+</form>
+
+
+<!-- end bloodbank_order_patient_isi_hasil.html -->

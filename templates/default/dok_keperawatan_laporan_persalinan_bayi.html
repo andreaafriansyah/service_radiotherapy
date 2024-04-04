@@ -1,0 +1,229 @@
+ <!--start dok_keperawatan_laporan_persalinan_ibu.html-->
+<style type="text/css">
+	
+	pre {
+		font-family:Arial, Helvetica, sans-serif;
+		font-size: 11px;
+		font-weight:normal;	
+		}
+
+</style>
+<script>
+	 function add_row_kamar_bersalin(){
+        var tblList     = document.getElementById("kamar_bersalin");
+        var tblBody     = tblList.tBodies[0];
+        var lastRow     = tblBody.rows.length;  
+        var row         = tblBody.insertRow(lastRow);
+
+       var newCell1 = row.insertCell(0);
+        newCell1.align ="center";
+        newCell1.innerHTML = '<input type="text" name="tgl_bersalin[]" id="tgl_bersalin_'+lastRow+'" readonly> <img width="16" src="images/date_picker.gif" onclick="return showCalendar(\'tgl_bersalin_'+lastRow+'\', \'dd-mm-y\')">&nbsp;&nbsp;&nbsp;<input type="text" name="jam_bersalin_'+lastRow+'" value="{jam}" style="width:50px"><input type="hidden" name="add_kamar_bersalin[]" value="add">';
+
+        var newCell0 = row.insertCell(1);
+        newCell0.align ="center";
+        newCell0.innerHTML = '<input type="text" style="width:100%; font-size:11px; border-color:#ccc; margin-top:5px" name="keadaan[]" id="keadaan_'+lastRow+'">';
+
+        var newCell1 = row.insertCell(2);
+        newCell1.align ="center";
+        newCell1.innerHTML = '<input type="text" style="width:100%; border-color:#ccc; font-size:11px; margin-top:5px" name="status[]" id="status_'+lastRow+'">';    
+        
+        var newCell2 = row.insertCell(3);
+        newCell2.align ="center";
+        newCell2.innerHTML = '<input type="text" style="width:100%; border-color:#ccc; font-size:11px; margin-top:5px" name="umur[]" id="umur'+lastRow+'">';
+
+        var newCell3 = row.insertCell(4);
+        newCell3.align ="center";
+        newCell3.innerHTML = '<input type="text" style="width:100%; border-color:#ccc; font-size:11px; margin-top:5px" name="penolong_persalinan[]" id="penolong_persalinan_'+lastRow+'">';
+    
+    }
+</script>
+<body {ERRALERT}>
+<div id="daily_dose" >
+<form name="frm_soap" method="post" action="?mod=dok_keperawatan&cmd=laporan_persalinan_bayi_act&regpid={REGPID}&pid={PID}&{SID}" onSubmit="return chkform_addform(this)" style="background:none; border:none; outline: none; padding: 0;">
+<input name="mode" type="hidden" id="mode" value="{vmode}">
+	<div class="listing">
+	<table width="100%">
+		<tbody>
+			<tr>
+				<td colspan="2">
+					<table width="100%" style="border:none;font-size:11px">
+						<tr>
+							<td class="label" align="center" style="font-size:12px;font-weight:bold">0</td>
+							<td class="label" align="center" style="font-size:12px;font-weight:bold">1</td>
+							<td class="label" align="center" style="font-size:12px;font-weight:bold">2</td>
+							<td class="label" align="center" style="font-size:12px;font-weight:bold" width="40%">APGAR - SCORE</td>
+							<td class="label" align="center" style="font-size:12px;font-weight:bold">1 menit</td>
+							<td class="label" align="center" style="font-size:12px;font-weight:bold">5 menit</td>
+							<td class="label" align="center" style="font-size:12px;font-weight:bold">10 menit</td>
+						</tr>
+						<tr>
+							<td>Tak ada</td>
+							<td><100</td>
+							<td>>100</td>
+							<td>Denyut Jantung</td>
+							<td align="center"><input type="text" name="denyut_jantung1" value="{DENYUT1}"></td>
+							<td align="center"><input type="text" name="denyut_jantung5" value="{DENYUT5}"></td>
+							<td align="center"><input type="text" name="denyut_jantung10" value="{DENYUT10}"></td>
+						</tr>
+						<tr>
+							<td>Tak ada</td>
+							<td>Tidak Teratur</td>
+							<td>Baik</td>
+							<td>Pernafasan</td>
+							<td align="center"><input type="text" name="pernafasan_1" value="{PERNAFASAN1}"></td>
+							<td align="center"><input type="text" name="pernafasan_5" value="{PERNAFASAN5}"></td>
+							<td align="center"><input type="text" name="pernafasan_10" value="{PERNAFASAN10}"></td>
+						</tr>
+						<tr>
+							<td>Lemah</td>
+							<td>Sedang</td>
+							<td>Baik</td>
+							<td>Tonus Otot</td>
+							<td align="center"><input type="text" name="tonus_otot_1" value="{TONUS1}"></td>
+							<td align="center"><input type="text" name="tonus_otot_5" value="{TONUS5}"></td>
+							<td align="center"><input type="text" name="tonus_otot_10" value="{TONUS10}"></td>
+						</tr>
+						<tr>
+							<td>Tak Ada</td>
+							<td>Meringis</td>
+							<td>Menangis</td>
+							<td>Peka langsung</td>
+							<td align="center"><input type="text" name="pl_1" value="{PEKA1}"></td>
+							<td align="center"><input type="text" name="pl_5" value="{PEKA5}"></td>
+							<td align="center"><input type="text" name="pl_10" value="{PEKA10}"></td>
+						</tr>
+						<tr>
+							<td>Biru / Putih</td>
+							<td>Merah jambu Ujung2 biru</td>
+							<td>Merah Jambu</td>
+							<td>Warna</td>
+							<td align="center"><input type="text" name="warna_1" value="{WARNA1}"></td>
+							<td align="center"><input type="text" name="warna_5" value="{WARNA5}"></td>
+							<td align="center"><input type="text" name="warna_10" value="{WARNA10}"></td>
+						</tr>
+						<tr>
+							<td colspan="3"></td>
+							<td >Jumlah</td>
+							<td align="center">{JUMLAH1}</td>
+							<td align="center">{JUMLAH2}</td>
+							<td align="center">{JUMLAH3}</td>
+						</tr>
+					</table>
+				</td>
+			</tr>
+			<tr>
+				<td colspan="2">
+					<table width="100%" style="margin-top:-5px;border:none;margin-left:-8px;margin-bottom:-5px;">
+						<tr>
+							<td class="label" width="20%">Resuscitasi</td>
+							<td >O2 dimuka mulut</td>
+							<td><input type="text" name="o2_1" value="{O2_1}"> s/d <input type="text" name="o2_2" value="{O2_2}"> Menit sesudah lahir</td>
+						</tr>
+						<tr>
+							<td ></td>
+							<td >Pompa Udara berulang</td>
+							<td><input type="text" name="pompa_1" value="{POMPA1}"> s/d <input type="text" name="pompa_2" value="{POMPA2}"> Menit sesudah lahir</td>
+						</tr>
+						<tr>
+							<td ></td>
+							<td >Intubati Intratracheal</td>
+							<td><input type="text" name="intubati_1" value="{INTUBATI1}"> s/d <input type="text" name="intubati_2" value="{INTUBATI2}"> Menit sesudah lahir</td>
+						</tr>
+						<tr>
+							<td class="label" width="20%">Anak</td>
+							<td >Jenis Kelamin</td>
+							<td><input type="text" name="jenkel" value="{JENKEL}"></td>
+						</tr>
+						<tr>
+							<td width="20%"></td>
+							<td >Berat Badan</td>
+							<td><input type="text" name="berat_badan" value="{BB}">Gr</td>
+						</tr>
+						<tr>
+							<td width="20%"></td>
+							<td >Lingkar Dada</td>
+							<td><input type="text" name="lingkar_dada" value="{LD}">Cm</td>
+						</tr>
+						<tr>
+							<td width="20%"></td>
+							<td >Panjang Badan</td>
+							<td><input type="text" name="panjang_badan" value="{PB}">Cm</td>
+						</tr>
+						<tr>
+							<td class="label" width="20%">Kelainan</td>
+							<td >Kelainan Kongental</td>
+							<td><input type="text" name="kelainan_kongental" value="{KELAINAN}"></td>
+						</tr>
+						<tr>
+							<td width="20%"></td>
+							<td >Lahir hidup / mati</td>
+							<td><input type="text" name="status_hidup" value="{STATUS HIDUP}"></td>
+						</tr>
+						<tr>
+							<td width="20%"></td>
+							<td colspan="2">Bayi dengan Keadaan Jelak, Lahir hidup kemudian meninggal&nbsp;&nbsp;&nbsp;<input type="text" name="jelak" value="{JELAK}">&nbsp;&nbsp;&nbsp;menit/ jam post Partum&nbsp;&nbsp;&nbsp; <input type="text" style="width:50px" name="post_partum" value="{jam}"></td>
+						</tr>
+						<tr>
+							<td width="20%"></td>
+							<td colspan="2">Bayi / Lahir mati : sebab kelahiran mati&nbsp;&nbsp;&nbsp;<input type="text" name="sebab_mati" value="{SEBAB MATI}"></td>
+						</tr>
+					</table>
+				</td>
+			</tr>
+			
+			<tr>
+			<td colspan="2">
+				<table width="100%" style="border:none">
+					<tr>
+						<td class="group tits" width="20%" style="font-size:12px">Pemeriksaan Sebelum Pulang</td>
+						<td ></td>
+					</tr>
+					<tr>
+						<td class="group tits" width="20%">Keadaan Umum</td>
+						<td ><input type="text" name="keadaan_umum" value="{KEADAAN}"></td>
+					</tr>
+					<tr>
+						<td class="group tits" width="20%">Berat Badan</td>
+						<td ><input type="text" name="berat_badan_sp" value="{BB SP}"></td>
+					</tr>
+					<tr>
+						<td class="group tits" width="20%">Panjang Badan</td>
+						<td ><input type="text" name="panjang_badan_sp" value="{PB SP}"></td>
+					</tr>
+					<tr>
+						<td class="group tits" width="20%">Kelainan</td>
+						<td ><input type="text" name="kelainan_sp" value="{KELAINAN SP}"></td>
+					</tr>
+					<tr>
+						<td class="group tits" width="20%">Kemampuan Minum</td>
+						<td ><input type="text" name="kemampuan_minum" value="{KEMAMPUAN MINUM}"></td>
+					</tr>
+					<tr>
+						<td class="group tits" width="20%">Diagnosa</td>
+						<td ><input type="text" name="diagnosa" value="{DIAGNOSA}"></td>
+					</tr>
+					<tr>
+						<td class="group tits" width="20%">Terapi</td>
+						<td ><input type="text" name="terapi" value="{TERAPI}"></td>
+					</tr>
+				</table>
+			</td>
+			</tr>
+			<tr>
+				<td colspan="2">
+					<table width="100%" style="border:none">
+						<td align="center">
+							Dokter / Bidan<br><br><br><br><br><br>
+							({LSTDOKTER})
+						</td>
+					</table>
+				</td>
+			</tr>
+		</tbody>
+	</table>
+    <input type="submit"  id="btn_submit" name="btn_submit" value="Simpan" style="margin-left:20px">
+	<input type="button" name="print" value="Print" onclick="popFullScreen('?mod=dok_keperawatan_noheader&cmd=laporan_persalinan_bayi&page=laporan2&regpid={REGPID}&pid={PID}&print=t');return false;" style="display: {diplay_print}" />
+	</form>
+  </div>
+</div>
+<!-- end dok_keperawatan_laporan_persalinan_ibu.html>>

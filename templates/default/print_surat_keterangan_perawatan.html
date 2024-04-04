@@ -1,0 +1,108 @@
+<!-- START: print_surat_keterangan_perawatan.html -->
+
+<script src="assets/scripts/jquery.maskedinput.js" type="text/javascript"></script>
+<script type="text/javascript">
+    jQuery(function($) {
+        $(".textbox").mask("99/99/9999");
+    });
+
+    function cek_angka (e) {
+        var ank = e.charCode ? e.charCode : e.keyCode;
+
+        if ((ank!=8) && (ank!=46) && (!(ank>=37) || !(ank<=40))) {
+            if (ank < 48 || ank > 57)
+                return false;
+        }
+    }
+</script>
+
+<style type="text/css">
+	table tr th { vertical-align: middle; }
+	h2 span { text-transform: uppercase; font-weight: bold; }
+    input[type=text]{
+        border: none; border-bottom: 1px dotted #000; width: 50px; text-align: center;
+    }
+</style>
+
+<!-- BEGIN DYNAMIC BLOCK: XLSHIDE -->
+<div id="functions">
+    <ul>
+        <li><a href="#" onClick="window.print();">Print</a></li>
+        <li><a href="#" onClick="window.close();">Close</a></li>
+    </ul>
+</div>
+<!-- END DYNAMIC BLOCK: XLSHIDE -->
+
+<div id="previews" style="width: 14.8cm;">
+    <table width="100%" class="bdr1 pad">
+		<tr>
+        	<td align="center" width="20%">
+        		<img src="{RSLOGO}" width="50px;"><br><br>
+        		<p style="font-size: 14px;"><b>{RSNAME}</b></p>
+        	</td>
+        	<td align="center" width="20%"><p style="font-size: 14px;"><b>{TITILE}</b></p></td>
+	    </tr>
+	</table>
+
+	<table width="100%" class="pad" style="margin-top: 20px;">
+		<tr>
+        	<td colspan="2">Yang bertanda tangan dibawah ini menerangkan bahwa :</td>
+	    </tr>
+	    <tr>
+        	<td width="10%">Nama</td>
+        	<td width="20%">: {VNAMA}</td>
+	    </tr>
+	    <tr>
+        	<td>Tgl Lahir / Umur</td>
+        	<td>: {VTGL_LHR} / {VUMUR}</td>
+	    </tr>
+	    <tr>
+        	<td>Alamat</td>
+        	<td>: {VADDR}</td>
+	    </tr>
+	    <tr>
+        	<td>Pekerjaan</td>
+        	<td>: {VJOB}</td>
+	    </tr>
+	    <tr>
+        	<td colspan="2">Dirawat di {RSNAME} Semarang tanggal :</td>
+	    </tr>
+	    <tr>
+        	<td colspan="2"><input type="text" name="tgl1" id="tgl1" class="textbox" style="width: 180px;" /> S/D <input type="text" name="tgl2" id="tgl2" class="textbox" style="width: 180px;" /></td>
+	    </tr>
+	    <tr>
+        	<td colspan="2">Pulang dalam keadaan : Sembuh / Belum Sembuh / Permintaan Sendiri *)</td>
+	    </tr>
+	    <tr>
+        	<td colspan="2">Masih perlu mendapat istirahat di rumah selama : <input type="text" name="jml_hari" id="jml_hari" style="width: 120px;" onkeypress="return cek_angka(event);" /></td>
+	    </tr>
+	    <tr>
+        	<td colspan="2">Mulai Tanggal : <input type="text" name="tgl" id="tgl" class="textbox" style="width: 310px;" /></td>
+	    </tr>
+	    <tr>
+        	<td colspan="2">Keterangan : </td>
+	    </tr>
+	    <tr>
+        	<td colspan="2">*) Coret yang tidak perlu</td>
+	    </tr>
+	</table>
+
+	<div class="tp2" id="ftr">
+        <div class="wpr" style="float: right;">
+            <div>
+                <p align="center">
+					{RSCITY}, {VNOW}<br>
+					Dokter
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    {VDOK}
+                </p>
+            </div>
+		</div>
+	</div>
+</div>
+
+<!-- END: print_surat_keterangan_perawatan.html -->

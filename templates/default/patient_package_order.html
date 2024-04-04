@@ -1,0 +1,251 @@
+<!-- START patient_package.html -->
+
+<script language="javascript">
+
+function dblclick_order(myrow)
+{
+    
+    var sisa        = $("input[name='sisa["+myrow+"]']");
+    var jml_order   = $("input[name='jml_order["+myrow+"]']");
+
+    jml_order.val(sisa.val());
+
+}
+
+function check_jml_order(myrow)
+{
+	var sisa 		= $("input[name='sisa["+myrow+"]']");
+	var jml_order	= $("input[name='jml_order["+myrow+"]']");
+	
+	if(jml_order.val()=='') jml_order.val(0);
+	
+	jml_order.val(parseFloat(jml_order.val()));
+	//alert(sisa.val()+'::'+jml_order.val());
+	
+	if(parseFloat(jml_order.val()) > parseFloat(sisa.val()))
+	{
+		alert('{{Jumlah order tidak boleh lebih dari sisa}}');
+		jml_order.val(0);
+	}		
+}
+
+function pilih_item()
+{
+    var med_order = ['3','2','4','5','42'];
+	var tot_row 		= $("input[name='tot_row']").val();
+
+    //alert(tot_row);
+
+	// cek untuk setiap baris	
+	for (myrow=0;myrow<tot_row;myrow++)
+	{		
+        var bphid       = $("input[name='bphid["+myrow+"]']").val();
+        var did         = $("input[name='did["+myrow+"]']").val();
+        var ptsid       = $("input[name='ptsid["+myrow+"]']").val();
+        var item_id     = $("input[name='item_id["+myrow+"]']").val();
+        var item_name   = $("input[name='item_name["+myrow+"]']").val();
+        var kode_brg    = $("input[name='kode_brg["+myrow+"]']").val();
+        var ppid        = $("input[name='ppid["+myrow+"]']").val();
+        var jml_order   = $("input[name='jml_order["+myrow+"]']").val();
+        var cito        = false;
+
+        //item_name = item_name+' [PAKET]';
+
+        if(parseInt(jml_order) > 0)
+        {
+    		if(bphid=='3') // tdk
+    		{
+                window.opener.jQuery("#tdk_did").val(did).change();
+                var listProcedure = window.opener.jQuery('#procedureSelectedProcedures tbody');
+    		}
+            else if(bphid=='2') // alat
+            {
+                var listProcedure = window.opener.jQuery('#equipmentSelectedProcedures tbody');
+            }
+            else if(bphid=='4') // lab
+            {
+                var listProcedure = window.opener.jQuery('#labSelectedProcedures tbody');
+                cito = true;
+            }
+            else if(bphid=='5') // rad
+            {
+                var listProcedure = window.opener.jQuery('#radSelectedProcedures tbody');
+                cito = true;
+            }
+            else if(bphid=='42') // hemo
+            {
+                var listProcedure = window.opener.jQuery('#hemoSelectedProcedures tbody');
+            }
+            else if(bphid=='10') // OK
+            {
+                var listProcedure = window.opener.jQuery('#list_rancana_tdk_op tbody');
+            }
+            else if(bphid=='14') // VK
+            {
+                window.opener.jQuery("#pjid").val(item_id).change();
+                window.opener.jQuery("#vk_ppid").val(ppid).change();
+            }
+            else if(bphid=='16')
+            {
+                $.ajax({
+                    type: 'POST',
+                    url: '?mod=patient_outpatient_resep_noheader&cmd=getItem',
+                    async:false,  // ini membuat codingan lain menunggu sampai ajax selesai
+                    data: {
+                        kode_brg:kode_brg,
+                        regpid:{REGPID}
+                    },
+                    dataType: 'json',
+                    success: function(data) {
+                      var hasil = data;
+                      
+                      if(hasil[0].status=='1')
+                      {        
+                          var kodeBrgList = window.opener.document.getElementsByName('kode_brg[]');
+                          for(var i=0;i<kodeBrgList.length;i++) {
+                            if((hasil[1].kode_brg!='OBT00000' && hasil[1].kode_brg==kodeBrgList[i].value)) {
+                              alert('Obat '+hasil[1].nama_brg+' telah berada dilist !');
+                              return false;
+                            }
+                          }
+
+                          var satuan_dosis = hasil[1].list_satuan.split(':::');
+                          satuan_dosis = satuan_dosis[1] != '' ? satuan_dosis[1] : '';
+
+                          window.opener.addItem(hasil[1].kode_brg,hasil[1].nama_brg,hasil[1].kode_satuan,'','','','','',hasil[1].dosis +' '+ satuan_dosis,'',hasil[1].harga,hasil[1].zat_aktif,hasil[1].zat_aktif2,hasil[1].is_fornas, hasil[1].route, hasil[1].instruksi_tambahan,'','','','',-1,-1,'', 'checked', ppid, jml_order);
+                      }
+                      else
+                      {
+                          alert('Obat yang dimaksud tidak tersedia di sistem !');
+                          return false;
+                      }
+                    },
+                });
+/*
+                $.post('?mod=patient_outpatient_resep_noheader&cmd=getItem',{kode_brg:kode_brg,regpid:{REGPID}},
+                  function(data) {
+                      var hasil = $.evalJSON(data);
+                      
+                      if(hasil[0].status=='1')
+                      {        
+                          var kodeBrgList = window.opener.document.getElementsByName('kode_brg[]');
+                          for(var i=0;i<kodeBrgList.length;i++) {
+                            if((hasil[1].kode_brg!='OBT00000' && hasil[1].kode_brg==kodeBrgList[i].value)) {
+                              alert('Obat '+hasil[1].nama_brg+' telah berada dilist !');
+                              return false;
+                            }
+                          }
+
+                          var satuan_dosis = hasil[1].list_satuan.split(':::');
+                          satuan_dosis = satuan_dosis[1] != '' ? satuan_dosis[1] : '';
+
+                          window.opener.addItem(hasil[1].kode_brg,hasil[1].nama_brg,hasil[1].kode_satuan,'','','','','',hasil[1].dosis +' '+ satuan_dosis,'',hasil[1].harga,hasil[1].zat_aktif,hasil[1].zat_aktif2,hasil[1].is_fornas, hasil[1].route, hasil[1].instruksi_tambahan,'','','','');
+                      }
+                      else
+                      {
+                          alert('Obat yang dimaksud tidak tersedia di sistem !');
+                          return false;
+                      }
+                  }
+                );*/
+            }
+
+            if(med_order.indexOf(bphid) != -1)
+                window.opener.insertProcedure(item_id, item_name, listProcedure, cito, 0, jml_order, false, ppid);
+            else if(bphid == '10')
+                window.opener.insertProcedure(item_id, item_name, listProcedure, ppid);
+        }
+	}
+
+    //if(bphid != '16')
+        window.close();
+}
+
+</script>
+
+<div class="general-container">
+	<form name="myfrm" action="?mod=kasir_paket_detail&cmd=patient_package_act&regpid={REGPID}&{SID}" class="forms" method="post" onsubmit="return check_form();"> 
+    
+		<input type="hidden" name="from" id="from" value="{VFROM}" />
+		<input type="hidden" name="regpid" id="regpid" value="{REGPID}" />
+		<input type="hidden" name="tot_row" id="tot_row" value="{VTOTROW}" />
+		<input type="hidden" name="reg_date" id="reg_date" value="{VREGDATE}" />
+                            
+		<!-- BEGIN DYNAMIC BLOCK: rowgroup -->  
+			<header {PACKAGECLASS}>{PACKAGENAME}</header>
+                
+            <table id="tblPatientPackage" class="typ1 strp" width="100%">
+                <thead>
+                    <tr>
+                      <th rowspan="2">{{Deskripsi}}</th>
+                      <th colspan="6">{{Quota}}</th>
+                    </tr>
+                    <tr>
+						<th width="50">{{Total}}</th>
+						<th width="50">{{Jumlah}}</th>
+                        <th width="50">{{Satuan}}</th>
+                        <th width="50">{{Terpakai}}</th>
+                        <th width="50">{{Sisa}}</th>
+                        <th width="50">{{Order}}</th>
+                    </tr>
+                </thead>       
+                <tbody>       
+                <!-- BEGIN DYNAMIC BLOCK: rowsubgroup -->
+                    <thead>  
+                        <tr>
+                            <th colspan="8" align="left">{VHDRNAME}</th>
+                        </tr>
+                    </thead>
+                    <!-- BEGIN DYNAMIC BLOCK: rowdetail --> 
+                    <tr id="row_{VNO}" class="{ROWCLASS}">
+
+                        <input type="hidden" name="ppid[{VNO}]" id="ppid[{VNO}]" value="{VPPID}" />
+                        <input type="hidden" name="bphid[{VNO}]" id="bphid[{VNO}]" value="{VBPHID}" />
+                        <input type="hidden" name="bprid[{VNO}]" id="bprid[{VNO}]" value="{VBPRID}" />
+                        <input type="hidden" name="did[{VNO}]" id="did[{VNO}]" value="{VDID}" />
+                        <input type="hidden" name="ptsid[{VNO}]" id="ptsid[{VNO}]" value="{VPTSID}" />
+                        <input type="hidden" name="item_id[{VNO}]" id="item_id[{VNO}]" value="{VITEM_ID}" />
+                        <input type="hidden" name="kode_brg[{VNO}]" id="kode_brg[{VNO}]" value="{VKODE_BRG}" />
+                        <input type="hidden" name="item_name[{VNO}]" id="item_name[{VNO}]" value="{VITEMNAME}" />
+                        
+                        <input type="hidden" name="sales_rs[{VNO}]" id="sales_rs[{VNO}]" value="{VSALES_RS}" />
+                        <input type="hidden" name="cost_dr[{VNO}]" id="cost_dr[{VNO}]" value="{VCOST_DR}" />
+                        <input type="hidden" name="cost_jp[{VNO}]" id="cost_jp[{VNO}]" value="{VCOST_JP}" />
+                        <input type="hidden" name="cost_other[{VNO}]" id="cost_other[{VNO}]" value="{VCOST_OTHER}" />
+                        <input type="hidden" name="sales_bahp[{VNO}]" id="sales_bahp[{VNO}]" value="{VSALES_BAHP}" />
+
+                        <input type="hidden" name="satquota[{VNO}]" id="satquota[{VNO}]" value="{VSATQUOTA}" />
+
+                        <input type="hidden" name="quota[{VNO}]" id="quota[{VNO}]" value="{VQUOTA}" />
+                        <input type="hidden" name="sisa[{VNO}]" id="sisa[{VNO}]" value="{VSISA}" />
+
+                        <input type="hidden" name="pakai_now[{VNO}]" id="pakai_now[{VNO}]" value="{VPAKAI}" />
+
+                        <td>{VITEMNAME}</td>
+                        <td align="center">{VTOTAL}</td>
+                        <td align="center">{VQUOTA}</td>
+                        <td>{VSATQUOTA}</td>
+                        <td align="center" id="txt_pakai_{VNO}">{VPAKAI}</td>
+                        <td align="center" id="txt_sisa_{VNO}">{VSISA}</td>
+                        <td>{VORDER}</td>
+                    </tr>
+                    {DATATAMBAHAN}
+                    <!-- END DYNAMIC BLOCK: rowdetail --> 
+                <!-- END DYNAMIC BLOCK: rowsubgroup -->                
+                </tbody>
+            </table>
+		<!-- END DYNAMIC BLOCK: rowgroup -->  
+             
+        <footer>
+        <input type="button" name="batal" value="{{Batal}}" class="btn btn-default" onClick="window.close();">
+        <input type="button" name="pilih" value="{{Pilih}}" class="btn btn-primary" onClick="pilih_item();">
+        </footer>
+    </form>
+</div>
+
+<script>
+	$(document).ready(function(){
+		{AUTOLOAD}
+	});
+</script>
+<!-- END patient_package.html -->

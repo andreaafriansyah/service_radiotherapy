@@ -1,0 +1,59 @@
+<!-- start rehab_laporan_detail.html -->
+
+<table width="100%" colspan="0" cellspacing="0"  >
+  <tr> 
+    <td bgcolor="#DEE0E0" colspan="2"> <b><font color="#330000"><img src="images/documents.gif" width="16" height="17" align="absmiddle"> 
+      {TITLE_LIST_ORDER_DETAIL}</font></b> </td>
+  </tr>
+  <tr> 
+    <td colspan="2" align="center"><font color="red">&nbsp;</font></td>
+  </tr>
+  <tr> 
+    <td width="20%">{NO_PID}</td>
+    <td width="80%">:&nbsp;{VNO_PID}</td>
+  </tr>
+  <tr> 
+    <td width="20%">{NAMA}</td>
+    <td width="80%">:&nbsp;{VNAMA}</td>
+  </tr>
+  <tr> 
+    <td>{JNS_KELAMIN}</td>
+    <td>:&nbsp;{SEX}</td>
+  </tr>
+  <tr> 
+    <td width="20%">{NO_REGPID}</td>
+    <td width="80%">:&nbsp;{VNO_REGPID}</td>
+  </tr>
+  <tr> 
+    <td width="20%">{DR_PERUJUK}</td>
+    <td width="80%">:&nbsp;{DOKTER_PEMINTA}</td>
+  </tr>
+  <tr>
+    <td>Ruang Peminta</td>
+    <td>: {RUANGAN}</td>
+  </tr>
+</table>
+<br>
+<table width="100%"   >
+  <tr bgcolor="#B9B366"> 
+    <td width="17%" align="center">{TGL_REGISTRASI}</td>
+    <td width="18%" align="center">{TGL_SELESAI}</td>
+    <td width="65%" align="center">&nbsp;{CAT_RESULT}</td>
+    <!-- <td align="center"><font color="#FFFFFF">{SUMMARY}</font></td> -->
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr bgcolor="#EEEEEE" align="center" > 
+    <td align="center">{VTGL_REGISTRASI}</td>
+    <td align="center">{VTGL_SELESAI}</td>
+    <td align="center">{VRESULT}</td>
+    <!-- <td align="center">{VSUMMARY}</td> -->
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  <!--   {KOSONG}  -->
+</table>
+<br>
+<br>
+	<!-- <input type="button"  name="print" value="{PRINT}" onClick="print(document);return true;">&nbsp;&nbsp;-->
+	<input name="close" type="button" id="cancel" value="Tutup"  onClick="window.close();">
+		<BR>
+<!-- end rehab_laporan_detail.html -->

@@ -1,0 +1,75 @@
+<!-- start lap_dokter_rujuk.html -->
+<script language="JavaScript">
+function test(locid)
+{
+	popFullScreen("?mod=laboratorium_list_order_search_detail&locid="+locid+"&{SID}");
+}
+</script>
+<body onLoad="{ONLOAD}">
+
+<table width="70%"    >
+  <tr align="left" valign="middle"> 
+    <td height="25" colspan="4" ><img src="images/icon/show-calendar.gif" width="26" height="22" align="absmiddle">{Laporan_Dokter_Rujukan}</td>
+  </tr>
+  <form method="GET" action="{VMOD}" name="frm">
+  <input type="hidden" name="mod" value="lap_dokter_rujukan">
+  
+  <input type="hidden" name="dolist" value="yes">
+  <tr> 
+    <td align="left" valign="middle">
+      {Perioda_Tanggal}</td>
+    <td colspan="3" align="left" valign="middle"> 
+    <select name="d" >{D}
+      </select>
+      - 
+      <select name="m"  >{M}
+      </select>
+      - 
+      <select name="y"  >{Y}
+      </select>
+      {Sampai} 
+      <select name="d2"  >{D2}
+      </select>
+      - 
+      <select name="m2"  >{M2}
+      </select>
+      - 
+      <select name="y2"  >{Y2}
+      </select></td>
+  </tr>
+    
+  <tr align="center" valign="bottom"> 
+    <td height="30" colspan="4">
+    <input type="submit" name="login_button"  value="{Lihat}" onClick="if(!checkBlank(frm.lpgid)) return false;document.frm.login_button.disabled=true;document.frm.login_button.bgcolor='#ABB4CC';document.frm.login_button.value='PLEASE WAIT ....';document.frm.submit();">
+    &nbsp;&nbsp;&nbsp; 
+    <input name="Reset" type="reset"  value="Reset">    </td>
+  </tr>
+  </form>
+</table>
+
+<br>
+
+<div class="listing">
+<table width="70%"   >
+  <thead> 
+  <tr>
+    <th align="center" width="50">{NO}</th>
+    <th align="center" width="100">{NAMA_DOKTER}</th>
+    </tr> 
+</thead>
+   {KOSONG}
+  	<!-- BEGIN DYNAMIC BLOCK: row -->
+  	<tr>
+	  <!-- BEGIN DYNAMIC BLOCK: row1 --> 
+   	  <td align="center">&nbsp;{VNO}</td>
+	  <td align="left" >&nbsp;{VNAMA_DOKTER}</td>
+	  <!-- END DYNAMIC BLOCK:row1 -->
+   	</tr>
+	<!-- END DYNAMIC BLOCK: row -->
+  	
+
+
+</table>
+</div>
+{PREVNEXT}
+<!-- end lap_dokter_rujuk.html -->

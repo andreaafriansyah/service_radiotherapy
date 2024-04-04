@@ -1,0 +1,88 @@
+<!-- start farmasi.apotik_transaksi.html --> 
+<script language="javascript">
+Ext.onReady(function(){
+
+    Ext.QuickTips.init();
+
+    // turn on validation errors beside the field globally
+    Ext.form.Field.prototype.msgTarget = 'side';
+
+    var bd = Ext.getBody();
+	
+	var box_resep = new Ext.form.FieldSet({
+		//title: 'Contact Information',		
+		autoHeight: true,
+		defaultType: 'textfield',
+		items: [
+			new Ext.form.DateField({
+				fieldLabel: 'Tgl Trans',
+				name: 'tanggal',
+				width:100,
+				allowBlank:false
+			}) , 
+			new Ext.form.DateField({
+				fieldLabel: 'Tgl Resep',
+				name: 'tgl_resep',
+				width:100,
+				allowBlank:false
+			}) , { 	
+				fieldLabel: 'No Resep',
+				name: 'no_resep',
+				width:100
+			} , {
+				fieldLabel: 'Jml Lmb Resep',
+				name: 'jml_resep',
+				width:25
+			}			
+		] // end items
+				
+	});
+	
+	box_resep.render('box_resep');
+	
+	var box_identity = new Ext.form.FieldSet({
+		//title: 'Contact Information',		
+		autoHeight: true,
+		defaultType: 'textfield',
+		items: [
+			new Ext.form.DateField({
+				fieldLabel: 'No Registrasi',
+				name: 'noreg',
+				width:100,
+				allowBlank:false
+			}) , { 	
+				fieldLabel: 'No RM',
+				name: 'norm',
+				width:100
+			} , { 	
+				fieldLabel: 'Nama Pasien',
+				name: 'name_real',
+				width:100
+			} , {
+				fieldLabel: 'Jenis Kelamin',
+				name: 'sex',
+				width:100
+			}			
+		] // end items
+				
+	});
+	
+	box_identity.render('box_identity');
+});
+</script>
+<table width="100%"  align="center"  cellspacing="0">
+  <tr>
+    <td width="50%"><div id="box_resep"></div></td>
+    <td>&nbsp;</td>
+  </tr>
+  <tr>
+    <td><div id="box_identity"></div></td>
+    <td>&nbsp;</td>
+  </tr>
+  <tr>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+  </tr>
+</table>
+
+<!-- end farmasi.apotik_transaksi.html --> 

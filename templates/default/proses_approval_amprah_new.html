@@ -1,0 +1,297 @@
+<!-- START proses_approval_amprah_new.html -->
+<link rel="stylesheet" type="text/css" href="assets/dataTables/datatables.min.css">
+<script language="javascript" type="text/javascript" src="assets/dataTables/datatables.min.js"></script>
+
+<style type="text/css">
+  table.dataTable thead th, table.dataTable tfoot th {
+    font-weight : normal;
+  }
+  
+  .dt-buttons {
+    float:right;
+  }
+
+	.dataTables_wrapper {
+		padding: 15px;
+	}
+  
+  .dataTables_filter {
+    color : #15428B;
+    float : left;
+    font : .9em Arial, Helvetica, sans-serif;
+    text-align : left;
+    text-shadow: 1px 1px 0 #ccc;
+    margin-bottom: 10px;
+    padding-right : 15px;
+    border-right : 1px solid #aaa;
+  }
+  
+  .dataTables_filter input {
+    padding: 4px;
+    width : 300px;
+  }
+  
+  .dt-buttons button.dt-button{
+    font-weight : bold;
+    padding : .2em 2em;
+  }
+  
+  .dataTables_length{
+    color : #15428B;
+    font: .9em Arial, Helvetica, sans-serif;
+    text-shadow: 1px 1px 0 #ccc;
+  }
+  .dataTables_length select {
+    font: .8em Arial, Helvetica, sans-serif;
+  }
+
+  table td {
+    text-transform: none !important;
+  }
+</style>
+
+<style>
+	.w-100 { width: 100%; }
+	.text-center { text-align: center; }
+
+	.approval-col { cursor: pointer; }
+	.approval-col.approved { background-color: #B0EB98; }
+	.approval-col.pending { background-color: #eee; }
+	.approval-col.rejected { background-color: #EB98B0; }
+
+	[name^="banyak_ori["] { cursor: not-allowed; }
+</style>
+
+<script>
+	function submitHandler() {
+		let error = false;
+		$('.row_kode_po').each(function () {
+			let id = $(this).attr('id');
+			let elem = {};
+			elem.banyak_ori = $(`[name="banyak_ori[${id}]"]`);
+			elem.banyak = $(`[name="banyak[${id}]"]`);
+			elem.approval = $(`[name="approval[${id}]"]:checked`);
+			elem.keterangan = $(`[name="keterangan[${id}]"]`);
+
+			let banyak_ori = Number(elem.banyak_ori.val());
+			let banyak = Number(elem.banyak.val());
+			let approval = Number(elem.approval.val());
+			let keterangan = elem.keterangan.val();
+			let item = $(`.item-${id}`).html();
+
+			elem.banyak.css('background-color', 'white');
+
+			switch (approval) {
+				case 1:
+					if (!banyak) {
+						elem.banyak.css('background-color', 'wheat');
+						talert(`Jumlah ${item} yang disetujui tidak boleh nol!`);
+						error = true;
+						return false;
+					}
+
+					if (banyak > banyak_ori) {
+						elem.banyak.css('background-color', 'wheat');
+						talert(`Jumlah ${item} yang disetujui tidak boleh lebih dari jumlah yang diminta!`);
+						error = true;
+						return false;
+					}
+					break;
+				case 2:
+						if (!keterangan) {
+							talert(`Approval reject untuk item ${item} harus diisi alasannya!`);
+							error = true;
+							return false;
+						}
+					break;
+				case 3:
+					break;
+				default:
+						talert(`Status approval untuk item ${item} belum ditentukan!`);
+						error = true;
+						return false;
+					break;
+			}
+		});
+
+		if (!error) $('#frm').submit();
+	}
+
+	$(document).ready(function () {
+		$('#btns').off('click').on('click', submitHandler);
+
+    /* dom option : 
+      l - length changing input control
+      f - filtering input
+      t - The table!
+      i - Table information summary
+      p - pagination control
+      r - processing display element
+      B - Buttons
+      R - ColReorder
+      S - Scroller
+      P - SearchPanes
+      Q - SearchBuilder
+    */
+    
+    try {
+      $('#history_approval').DataTable({
+        dom : 'Bflrtip',
+        buttons: [
+          'searchBuilder',
+        ]
+      });
+    } catch (err) {
+      console.error(err);
+    }
+
+		$('.approval-all').off('click').on('click', checkAllHandler);
+		$('.approval-col').off('click').on('click', checkHandler);
+	});
+
+	function checkAllHandler() {
+		let data = $(this).data('target');
+		$(`.approval-all input`).attr('checked', false);
+		$(this).find('input:first').attr('checked', true);
+		$(`.approval-rad[data-target="${data}"]`).attr('checked', true);
+	}
+
+	function checkHandler() {
+			let target = $(this).find('input:first');
+			target.attr('checked', true);
+
+			['approved', 'pending', 'rejected'].forEach(function (data) {
+				$(`.approval-all[data-target="${data}"] input:first`)
+					.attr('checked', $(`.approval-rad[data-target="${data}"]:not(:checked)`).length === 0);
+			});
+	}
+</script>
+
+<div class="general-container">
+	<!-- <h1 class="text-danger">UNDEER 🦌 DEVELOPMENT</h1> -->
+	<form id="frm" name="frm" class="forms" method="post" action="?mod={VMOD}&cmd=act_approval_amprah_new&kode_po={VKODE_PO}">
+		<header>{{Approval Permintaan Barang Ruangan}}</header>
+		<table width="100%" class="typ1 strp">
+			<tr>
+				<td width="20%" class="label">{{Kode Permintaan}}</td>
+				<td width="30%">{VKODE}</td>
+				<td width="20%" class="label">{{Nama Ruangan Asal Permintaan}}</td>
+				<td width="30%">{VRUANG}</td>
+			</tr>
+			<tr>
+				<td class="label">{{Tanggal}}</td>
+				<td>{VTGL}</td>
+				<td width="20%" class="label">{{Nama Ruangan Tujuan Permintaan}}</td>
+				<td width="30%">{VRUANG_TUJUAN}</td>
+			</tr>
+			<tr>
+				<td class="label">{{Petugas Pemesan}}</td>
+				<td>{VUSER}</td>
+				<td class="label">{{Jenis Permintaan}}</td>
+				<td>{VJNS_PERMINTAAN}</td>
+			<tr>
+			</tr>
+				<td class="label">{{Keterangan}}</td>
+				<td colspan="3">{VKETERANGAN}</td>
+			</tr>
+		</table>
+
+		<table width="100%" class="typ1 strp" id="">
+			<thead>
+				<tr>
+					<th width="5%" rowspan="2">{{No}}</th>
+					<th width="5%" rowspan="2">{{Kode Item}}</th>
+					<th width="25%" rowspan="2">{{Nama Item}}</th>
+					<th width="10%" rowspan="2">{{Jumlah Diminta}}</th>
+					<th width="10%" rowspan="2">{{Jumlah Disetujui}}</th>
+					<th width="10%" rowspan="2">{{Satuan}}</th>
+					<th width="20%" rowspan="2">{{Keterangan}}</th>
+					<th width="15%" colspan="3">{{Approval}}</th>
+				</tr>
+				<tr>
+					<th style="text-align: center; cursor: pointer;" class="approval-all" data-target="approved">
+						{{Approved}}
+						<input type="radio" />
+					</th>
+					<th style="text-align: center; cursor: pointer;" class="approval-all" data-target="pending">
+						{{Pending}}
+						<input type="radio" />
+					</th>
+					<th style="text-align: center; cursor: pointer;" class="approval-all" data-target="rejected">
+						{{Rejected}}
+						<input type="radio" />
+					</th>
+			</thead>
+			<tbody>
+				<!-- BEGIN DYNAMIC BLOCK: row -->
+				<tr id="{VID}" class="row_kode_po">
+					<td align="center">{VNO}.</td>
+					<td align="center">
+						{VKODE}
+						<input type="hidden" name="kode_po_d[]" value="{VID}" />
+					</td>
+					<td class="item-{VID}">{VITEM}</td>
+					<td align="center">
+						<input type="text" name="banyak_ori[{VID}]" value="{VQTY_ORI}" class="text-center" readonly />
+					</td>
+					<td align="center">
+						<input type="text" name="banyak[{VID}]" value="{VQTY}" class="text-center" onkeypress="return cek_angka(event);" />
+					</td>
+					<td align="center">
+						{VSATUAN}
+						<input type="hidden" name="kode_satuan[{VID}]" value="{VSATUAN}" />
+					</td>
+					<td align="center">
+						<input type="text" name="keterangan[{VID}]" value="{VKETERANGAN}" />
+					</td>
+					<td align="center" class="approval-col approved">
+						<input type="radio" class="approval-rad" data-target="approved" name="approval[{VID}]" value="1" {APPROVAL_1} />
+					</td>
+					<td align="center" class="approval-col pending">
+						<input type="radio" class="approval-rad" data-target="pending" name="approval[{VID}]" value="3" {APPROVAL_3} />
+					</td>
+					<td align="center" class="approval-col rejected">
+						<input type="radio" class="approval-rad" data-target="rejected" name="approval[{VID}]" value="2" {APPROVAL_2} />
+					</td>
+				</tr>
+				<!-- END DYNAMIC BLOCK: row -->
+			</tbody>
+		</table>
+
+		<footer>
+			<input type="button" id="btnt" class="btn btn-default left" value="{{Tutup}}" />
+			<input type="button" id="btns" class="btn btn-primary" value="{{Simpan}}" />
+		</footer>
+
+		<hr style="margin-top: 0px;">
+
+		<header>{{History Approval}}</header>
+		<table width="100%" class="typ1 strp" id="history_approval">
+			<thead>
+				<tr>
+					<th width="15%">{{Tanggal}}</th>
+					<th width="5%">{{Kode Item}}</th>
+					<th width="20%">{{Nama Item}}</th>
+					<th width="5%">{{Jumlah}}</th>
+					<th width="10%">{{Satuan}}</th>
+					<th width="15%">{{User}}</th>
+					<th width="30%">{{Keterangan}}</th>
+				</tr>
+			</thead>
+			<tbody>
+				<!-- BEGIN DYNAMIC BLOCK: history_row -->
+				<tr>
+					<td align="center">{VTGL}</td>
+					<td align="center">{VKODE}</td>
+					<td>{VITEM}</td>
+					<td align="center">{VQTY}</td>
+					<td align="center">{VSATUAN}</td>
+					<td align="center">{VUSER}</td>
+					<td>{VNOTE}</td>
+				</tr>
+				<!-- END DYNAMIC BLOCK: history_row -->
+			</tbody>
+		</table>
+	</form>
+</div>
+<!-- END proses_approval_amprah_new.html -->

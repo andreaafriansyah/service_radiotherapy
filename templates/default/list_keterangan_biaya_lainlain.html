@@ -1,0 +1,189 @@
+<!-- START list_keterangan_biaya_lainlain.html -->
+<link rel="stylesheet" type="text/css" href="assets/dataTables/datatables.min.css">
+<script language="javascript" type="text/javascript" src="assets/dataTables/datatables.min.js"></script>
+
+<style type="text/css">
+  table.dataTable thead th, table.dataTable tfoot th {
+    font-weight : normal;
+  }
+  
+  #table_keterangan_biaya_lainlain_wrapper .dt-buttons {
+    float:right;
+  }
+  
+  #table_keterangan_biaya_lainlain_wrapper .dataTables_filter {
+    color : #15428B;
+    float : left;
+    font : .9em Arial, Helvetica, sans-serif;
+    text-align : left;
+    text-shadow: 1px 1px 0 #ccc;
+    margin-right: 10px;
+    margin-bottom: 10px;
+    padding-right : 15px;
+    border-right : 1px solid #aaa;
+  }
+  
+  #table_keterangan_biaya_lainlain_wrapper .dataTables_filter input {
+    padding: 4px;
+    width : 300px;
+  }
+  
+  #table_keterangan_biaya_lainlain_wrapper .dt-buttons button.dt-button{
+    font-weight : bold;
+    padding : .2em 2em;
+  }
+  
+  #table_keterangan_biaya_lainlain_wrapper .dataTables_length{
+    color : #15428B;
+    font: .9em Arial, Helvetica, sans-serif;
+    text-shadow: 1px 1px 0 #ccc;
+  }
+  #table_keterangan_biaya_lainlain_wrapper .dataTables_length select {
+    font: .8em Arial, Helvetica, sans-serif;
+  }
+
+  table td {
+    text-transform: none !important;
+  }
+</style>
+
+<script type="text/javascript">
+  $(document).ready( function () {
+    /* dom option : 
+      l - length changing input control
+      f - filtering input
+      t - The table!
+      i - Table information summary
+      p - pagination control
+      r - processing display element
+      B - Buttons
+      R - ColReorder
+      S - Scroller
+      P - SearchPanes
+      Q - SearchBuilder
+    */
+    
+    try {
+      $('#table_keterangan_biaya_lainlain').DataTable({
+        dom : 'Bflrtip',
+        buttons: [
+          'searchBuilder',
+        ]
+      });
+    } catch (err) {
+      console.error(err);
+    }
+
+    $('#btns').click(submitHandler);
+    $('#keterangan').on("keypress", function(event) {
+      // If the user presses the "Enter" key on the keyboard
+      if (event.key === "Enter") {
+        // Cancel the default action, if needed
+        event.preventDefault();
+        // Trigger the button element with a click
+        $('#btns').click();
+      }
+    });
+  } );
+
+  function submitHandler() {
+    let keterangan = $('#keterangan').val();
+    if (!keterangan) return talert('Keterangan wajib diisi!');
+
+    $.confirm({
+      boxWidth: '50%',
+      useBootstrap: false,
+      title: 'Harap Tunggu',
+      type: 'blue',
+      content: function () {
+        var self = this;
+        return $.ajax({
+          url: '?mod=keterangan_biaya_lainlain_nh&cmd=keterangan_biaya_lainlain_act',
+          data: { keterangan },
+          type: "POST",
+        }).done(function (res) {
+          self.close();
+          console.log(res.success);
+          if (res.success) {
+            // tinfo(res.message);
+            window.location.reload();
+          } else {
+            talert('Something error while doing the action intended!');
+          }
+        });
+      }
+    });
+  }
+
+  async function deleteHandler(kblid) {
+    if (!await tconfirm('Apakah anda yakin akan menghapus data ini?')) {
+      return false;
+    }
+
+    $.confirm({
+      boxWidth: '50%',
+      useBootstrap: false,
+      title: 'Harap Tunggu',
+      type: 'blue',
+      content: function () {
+        var self = this;
+        return $.ajax({
+          url: '?mod=keterangan_biaya_lainlain_nh&cmd=keterangan_biaya_lainlain_act',
+          data: { kblid, act: 'delete' },
+          type: "POST",
+        }).done(function (res) {
+          self.close();
+          console.log(res.success);
+          if (res.success) {
+            // tinfo(res.message);
+            window.location.reload();
+          } else {
+            talert('Something error while doing the action intended!');
+          }
+        });
+      }
+    });
+  }
+</script>
+
+<div class="general-container">
+  <form class="forms" name="forms" id="forms" method="POST" onsubmit="return false;">
+    <header id="title">{{Insert Keterangan}}</header>
+    <input type="hidden" name="mod" value="keterangan_biaya_lainlain_nh">
+    <input type="hidden" name="cmd" value="keterangan_biaya_lainlain_act">
+
+    <div class="padding-10 form-bg">
+      <fieldset>
+        <div>
+          <label>{{Keterangan}}</label>
+          <input type="text" name="keterangan" id="keterangan">
+        </div>
+      </fieldset>
+    </div>
+
+    <footer>
+      <button type="button" id="btns" class="btn btn-default">Simpan</button>
+    </footer>
+  </form>
+
+  <table class="typ1 strp" width="100%" id="table_keterangan_biaya_lainlain">
+    <thead>
+      <tr>
+        <th>{{Keterangan}}</th>
+        <th width="5%">{{Fungsi}}</th>
+      </tr>
+    </thead>
+    <tbody>
+      <!-- BEGIN DYNAMIC BLOCK: row -->
+      <tr id="row-kblid-{KBLID}">
+        <td data-kblid="{KBLID}">{KETERANGAN}</td>
+        <td style="display: flex; justify-content: center;">
+          <img src='bpjs/delete.png' width='16px' style='cursor:pointer;' alt='hapus' title='hapus' onclick="deleteHandler('{KBLID}');">
+        </td>
+      </tr>
+      <!-- END DYNAMIC BLOCK: row -->
+    </tbody>
+  </table>
+</div>
+
+<!-- END list_keterangan_biaya_lainlain.html -->

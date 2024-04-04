@@ -1,0 +1,43 @@
+<!-- start patient_soap.html -->
+<h1>{TITLE}</h1>
+<form>
+<table width="100%">
+<tbody>
+	<tr class="odd">
+    	<td width="40" height="38">
+        <span style="font: 1.6em Georgia,'Times New Roman',Times,serif;">
+        {norm} - {nama}
+        </span>
+        </td>
+    </tr>
+</tbody>
+</table>
+</form>
+<div class="listing">
+<table width="100%">
+<thead>
+<tr> 
+    <th width="14%" align="center" >{Tanggal}</th>
+    <th align="center" >{CATATAN}</th>
+</tr>
+</thead>
+<tbody>
+<!-- BEGIN DYNAMIC BLOCK: row -->
+<tr>
+    <td align="center" class="bdr">{DATE}<br />
+    <font color="#FF0000">{VDEPT}</font><br />
+    <strong>{VDOC}</strong><br />
+    <br />
+    <em>{VENTRY}</em></td>
+    <td width="67%" align="left">{NOTE}{VRESEP}</td>
+    </tr>
+<!-- END DYNAMIC BLOCK: row -->
+</tbody>
+<tfoot>
+<tr>
+    <td colspan="2" align="right"><input type="button" name="bClose" id="bClose" value="{Tutup}" onclick="window.close();" /></td>
+</tr>
+</tfoot>
+</table>   
+</div>
+<!-- end patient_soap.html -->

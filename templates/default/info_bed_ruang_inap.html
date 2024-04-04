@@ -1,0 +1,54 @@
+<!-- start info_bed_ruang_inap -->
+<div class="general-container">
+
+    <form action="?mod=hotelservice_bed_info&hcid={IDCLASS}" method="post" enctype="multipart/form-data" class="forms">
+        <header>{INFO RUANG INAP}</header>
+        <div class="padding-10 form-bg">
+            <fieldset>
+                <div>
+                    <label>{KETERSEDIAAN BED UNTUK KAMAR}</label>
+                    {CMBROOM}
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <input class="btn btn-primary" type="submit"  value="{LIHAT}">
+        </footer>
+        <table width="100%" class="typ1 strp">
+            <div class="header">{{Daftar Bed Ruangan}} {VROOM} {VSTATUSROOM}</div>
+            <thead align="center"> 
+                <tr>
+                    <th width="10%"  >{NO_BED}</th>
+                    <th width="10%" >{LOKASI}</th>
+                    <th width="20%">{KET}</th>
+                    <th width="5%">{STATUS}</th>
+                    <th width="20%">{FUNGSI}</th>
+                </tr>
+            </thead>
+            <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row2 -->
+            <tr align="center" {BGROW}> 
+                <td>{NOBED}</td>
+                <td>{LOCATION}</td>
+                <td>{DESC}</td>
+                <td>{VSTATUS}</td>
+                <td>
+                    <a href="?mod=hotelservice_edit_bed_masterdata&hbid={IDBED}&hrid={IDROOM}&hcid={IDCLASS}&{SID}">{EDIT}</a>&nbsp;&nbsp;
+                    {DELETE}&nbsp;&nbsp;
+                    {LOCKIN}&nbsp;&nbsp;
+                    {IS_AKTIF}
+                </td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row2 -->
+            </tbody>
+        </table>
+        <footer>
+            <div class="left">
+                <input class="btn btn-default" type="button" name="Button1"  value="{KEMBALI}" onclick="window.location='?mod=hotelservice_ruang_info_masterdata&hcid={IDCLASS}&{SID}'">
+            </div>
+            <input class="btn btn-primary" type="button" name="Button2"  value="{TAMBAH BED}" onclick="window.location='?mod=hotelservice_add_bed&hrid={HRID}&hcid={IDCLASS}&{SID}'">
+        </footer>
+    </form>
+
+</div>
+<!-- end info_ruang_inap -->

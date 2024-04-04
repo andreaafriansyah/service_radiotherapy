@@ -1,0 +1,48 @@
+<!-- start tarif_standart_dept -->
+<script language="JavaScript">
+
+function set_all()
+{
+	var is_check = document.getElementById('chkall').checked;
+	var max_row = {MAXROW};
+	
+	for (myrow=1;myrow<=max_row;myrow++)
+	{
+		if(is_check==true)
+		{
+			document.getElementById('chkdept['+myrow+']').checked = true;
+		}
+		else
+		{
+			document.getElementById('chkdept['+myrow+']').checked = false;
+		}
+	}
+}
+
+</script>
+
+<form action="?mod=kasir_controller_popup&cmd=act_tarif_standart_dept&tsid={TSID}" method="post">	
+	<header>List Department</header>
+  <table width="100%" class="typ1 strp">
+    <thead>
+    	<tr> 
+	      <th width="50"><center>{CHKALL}<br/><input name="chkall" id="chkall" type="checkbox" value="all" onchange="set_all()" /></center></th>
+	      <th >{DEPT}</th>
+	    </tr>
+    </thead>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr> 
+      	<td align="center"><input name="chkdept[]" id="chkdept[{VNO}]" type="checkbox" value="{VDID}" {CHKDEPARTMENT} /></td>
+      	<td>{VDEPT}</td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+  </table>
+  
+  <footer>
+  	<input type="submit" class="btn btn-primary" value="Simpan" name="btnsubmit" />
+  <input type="button" class="btn btn-default" value="Tutup" name="btntutup" onclick="window.close()" />
+  </footer>
+</form>
+
+<!-- end tarif_standart_dept -->
+

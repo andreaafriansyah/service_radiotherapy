@@ -1,0 +1,68 @@
+<!-- START: laporan_pareto.html -->
+
+<script type="text/javascript">
+	function viewData (kode_brg) {
+        NewWindow("?mod=farmasi_setup_nh&cmd=setup_pareto_add&kode_brg="+kode_brg+"&{SID}", "tambah_rop", 700, 500, "yes");
+    }
+
+    function do_printxls (type) {
+		$link = "cetak.php?mod=farmasi_report_apotek_nh&cmd=laporan_pareto";
+		$link += "&keyword="+frm.keyword.value;
+
+		if (type == 1) {
+			$link += "&is_excel=yes";
+			window.location.replace($link);
+		} else {
+			$link += "&is_print=yes";
+			popFullScreen($link);
+		};
+	}
+</script>
+
+<div class="general-container">
+
+	<form name="frm" id="frm" method="POST" action="?mod=farmasi_report&cmd=laporan_pareto&{SID}" class="forms">
+		<header>{TITLE}</header>
+		<div class="padding-10 form-bg">
+			<fieldset>
+				<div>
+					<label>Keyword</label>
+					<input type="text" name="keyword" id="keyword" value="{VKEYWORD}"/>
+				</div>
+			</fieldset>
+		</div>
+		<footer>
+			<div class="left">
+				<input class="btn btn-default" type="button" name="xls" id="xls" value="{{Expor ke Excel}}" onclick="do_printxls(1);" />
+				<input class="btn btn-default" type="button" name="print" id="print" value="{{Cetak}}" onclick="do_printxls();" />
+			</div>
+			<input class="btn btn-primary" type="submit" name="view" id="view" value="Lihat" />
+		</footer>
+	</form>
+
+	<table width="100%" class="typ1 strp">
+		<thead>
+			<tr>
+				<th width="5%">No</th>
+				<th width="5%">Kode Barang</th>
+				<th width="10%">Nama Barang</th>
+				<th width="5%">EOQ</th>
+				<th width="5%">EOQ Revisi</th>
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr>
+				<td align="center">{VNO}</td>
+				<td align="center">{VKODE_BRG}</td>
+				<td>{VNAMA_BRG}</td>
+				<td align="center">{VEOQ}</td>
+				<td align="center">{VEOQ_REV}</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+	</table>
+
+</div>
+
+<!-- END: laporan_pareto.html -->

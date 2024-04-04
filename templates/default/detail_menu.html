@@ -1,0 +1,243 @@
+<!-- start detail_menu.html --> 
+
+<script language="javascript">
+function on_save()
+{
+	if({VNUM}<=0)
+	{
+		alert('Tidak ada data!!!');
+		return false;		
+		//window.location.replace('?mod=makana&cmd=diagnosa_only='+GetObjectByName('')+'');
+	}
+	else
+	{
+		window.location.replace('?mod=makanan&cmd=detail_menu&com_in=1&idmak={VIDMAK}&regpid={VREGPID}&pid={VPID}&item=add&{SID}');		
+	}
+}
+
+function choosen(obj)
+{
+	choosen_sum = document.getElementById('check_num');
+			
+	if(obj.checked) {
+		choosen_sum.value = parseInt(choosen_sum.value) + 1;
+	} else {
+		choosen_sum.value = parseInt(choosen_sum.value) - 1;
+	}
+}
+
+function choosen2(obj)
+{
+	choosen_sum2 = document.getElementById('check_num2');
+					
+	if(obj.checked) {
+		choosen_sum2.value = parseInt(choosen_sum2.value) + 2;
+	} else {
+		choosen_sum2.value = parseInt(choosen_sum2.value) - 2;
+	}
+	
+}
+
+function choosen3(obj)
+{
+	choosen_sum3 = document.getElementById('check_num3');
+					
+	if(obj.checked) {
+		choosen_sum3.value = parseInt(choosen_sum3.value) + 3;
+	} else {
+		choosen_sum3.value = parseInt(choosen_sum3.value) - 3;
+	}
+	
+}
+
+function choosen4(obj)
+{
+	choosen_sum4 = document.getElementById('check_num4');
+					
+	if(obj.checked) {
+		choosen_sum4.value = parseInt(choosen_sum4.value) + 4;
+	} else {
+		choosen_sum4.value = parseInt(choosen_sum4.value) - 4;
+	}
+	
+}
+
+
+function choosen5(obj)
+{
+	choosen_sum5 = document.getElementById('check_num5');
+					
+	if(obj.checked) {
+		choosen_sum5.value = parseInt(choosen_sum5.value) + 5;
+	} else {
+		choosen_sum5.value = parseInt(choosen_sum5.value) - 5;
+	}
+	
+}
+
+
+function choosen6(obj)
+{
+	choosen_sum6 = document.getElementById('check_num6');
+					
+	if(obj.checked) {
+		choosen_sum6.value = parseInt(choosen_sum6.value) + 6;
+	} else {
+		choosen_sum6.value = parseInt(choosen_sum6.value) - 6;
+	}
+	
+}
+</script>
+
+
+<br>
+<table width="100%"    >
+  <tr> 
+    <td  ><img src="images/icon/discharge.gif" width="16" align="absmiddle"> 
+      Detail Makanan Pasien </td>
+  </tr>
+</table>
+<br />
+<table width="100%"   >
+  <tr > 
+    <td width="136">No. Registrasi</td>
+    <td width="431">: {NOREG}</td>
+  </tr>
+  <tr > 
+    <td>No. Rekam Medis</td>
+    <td>: {VNOREG}</td>
+  </tr>
+  <tr > 
+    <td>Nama Pasien</td>
+    <td>: {NAME_REAL} {NAME_FAMILY}</td>
+  </tr>
+  <tr > 
+    <td>Tanggal</td>
+    <td>: {VTGL}</td>
+  </tr>
+  <tr > 
+    <td>Jam</td>
+    <td>: {VJAM}</td>
+  </tr>
+  <tr > 
+    <td>Info Ruang Inap </td>
+    <td>: {VRUANG}</td>
+  </tr>
+  <tr > 
+    <td colspan="2"><hr></td>
+  </tr>
+</table>
+<br><br />
+<table width="100%"   >
+  <tr> 
+    <td  ><img src="images/icon/discharge.gif" width="16" align="absmiddle"> 
+      List Item Menu <i></i></td>
+  </tr>
+</table>
+<br />
+<div id="tbl_data2" style="display:{DISPLAY2};">
+	<table width="100%"    >
+	  <tr > 
+	    <td width="8%" align="center"  >No.</td>
+	    <td width="43%" align="center" >Nama Item</td>
+	    <td width="15%" align="center" >Jumlah</td>
+	  </tr>
+	  <!-- BEGIN DYNAMIC BLOCK: row2 -->
+	  <tr onMouseOut="this.style.backgroundColor='#F5F5F5'" onMouseOver="this.style.backgroundColor='#E0E4E4'" style="BACKGROUND-COLOR:#F5F5F5"> 
+	    <td align="center">{VNO}</td>
+	    <td align="left">{VITEM}</td>
+	    <td align="center">{VJUMLAH}</td>
+	  </tr>
+	  <!-- END DYNAMIC BLOCK: row2 -->
+	  <tr onMouseOut="this.style.backgroundColor='#F5F5F5'" onMouseOver="this.style.backgroundColor='#E0E4E4'" style="BACKGROUND-COLOR:#F5F5F5"> 
+	    <td align="center">&nbsp;</td>
+	    <td align="left">&nbsp;</td>
+	    <td align="center">&nbsp;</td>
+	  </tr>
+	</table>
+	<!-- div align="center"><br>
+	  <br>
+	  <input name="" type="button" value=" Edit "  onClick="window.location.replace('?mod=makanan&cmd=menu_baru&item=edit&idmak={VIDMAK}&regpid={VREGPID}&pid={VPID}&{SID}')" {VDIS}>
+	  &nbsp;&nbsp; 
+	  <input name="button" type="button"  onClick="window.close();" value=" Tutup ">
+	  <br>
+	</div !-->
+</div>
+<div id="tbl_data" style="display:{DISPLAY};" >
+	<table width="100%"   >
+          <tr> 
+            <td  ><img src="images/icon/discharge.gif" width="16" align="absmiddle"> 
+              List Item Menu Baru</td>
+          </tr>
+        </table>
+        <table width="100%"    >
+          <tr > 
+            <td width="6%" align="center" >{No.}</td>
+            <td width="38%" align="center" >{nama item}</td>
+            <td width="12%" align="center" >{harga}</td>
+            <td width="13%" align="center" >>&nbsp;{Jumlah}</td>
+            <td width="19%" align="center" >&nbsp;{sub total}</td>
+            <td width="12%" align="center" >&nbsp;</td>
+          </tr>
+          <!-- BEGIN DYNAMIC BLOCK: row -->
+          <tr onMouseOut="this.style.backgroundColor='#F5F5F5'" onMouseOver="this.style.backgroundColor='#E0E4E4'" style="BACKGROUND-COLOR:#F5F5F5"> 
+            <td align="center">{VNO}</td>
+            <td align="left">{VITEM}</td>
+            <td align="right">{VHARGA}</td>
+            <td align="center">{VJUMLAH}</td>
+            <td align="right">{VSUB}</td>
+            <td align="center"><input name="button" type="button"  onClick="window.location.replace('?mod=makanan&cmd=detail_menu&idmak={VIDMAK}&regpid={VREGPID}&pid={VPID}&item=remove&key={VKEY}&{SID}');" value="Remove" ></td>
+          </tr>
+          <!-- END DYNAMIC BLOCK: row -->
+          <tr onMouseOut="this.style.backgroundColor='#F5F5F5'" onMouseOver="this.style.backgroundColor='#E0E4E4'" style="BACKGROUND-COLOR:#F5F5F5"> 
+            <td align="center">&nbsp;</td>
+            <td align="left">&nbsp;</td>
+            <td align="left">&nbsp;</td>
+            <td align="center">Total</td>
+            <td align="right">{VTOTAL}</td>
+            <td align="center">&nbsp;</td>
+          </tr>
+          <tr><td colspan="6" align="center">
+          	<input type=button name="btn_pesan" value=" {Simpan Data} "  onClick="on_save();"> 
+          </td></tr>
+        </table>
+</div>    
+ <br /><br />
+  <tr> 
+    <td colspan="2" align="center"> <br> 
+    <form name="frm_input" action="?mod=makanan&cmd=detail_menu&idmak={VIDMAK}&regpid={VREGPID}&pid={VPID}&{SID}" method="post" enctype="multipart/form-data">
+        <input type="hidden" name="mid" value="{VMID}">
+		<input type="hidden" name="idmak" value="{VIDMAK}">
+		<input name="item" type="hidden" value="insert">
+		<CENTER>
+        <table     width='350'>
+          <tr> 
+            <td   colspan="2" align=center>Pilihan Item</td>
+          </tr>
+          <tr> 
+            <td>Nama Menu</td>
+            <td nowrap >: 
+              <input type="text" name="item_menu"  value="{VNMITEM}"> &nbsp; <input type="button" value=" ... "  onClick="NewWindow('?mod=makanan&cmd=popup_select_item&keyw='+document.all.item_menu.value+'&regpid={VREGPID}&idmak={VIDMAK}&pid={VPID}&{SID}', 'menu_baru2', 800, 600, 'yes')"> 
+            </td>
+          </tr>
+          <tr> 
+            <td>Jumlah</td>
+            <td >: 
+              <input type="text" name="banyak"  value="{VJML}">               
+              </td>
+          </tr>
+          <tr> 
+            <td colspan=2 align=center> 
+              <input type="button" name="btn"  value="{Simpan}" onClick="if(!checkBlankAndNumber(frm_input.banyak))return false;if(document.all.mid.value!=''){submit();}else{alert('Harap Pilih Item')}"> 
+            </td>
+          </tr>
+        </table>
+      </form>
+<BR><CENTER><input type="button" value=" {Tutup} "  onClick="window.close();"></CENTER>
+
+
+
+
+
+
+<!-- end detail_menu.html -->

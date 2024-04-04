@@ -1,0 +1,163 @@
+<!--  start keuangan_company_bill_list_print -->
+<style type="text/css">
+table {
+	font-family: Verdana, Arial, Helvetica, sans-serif;
+	font-size: 11px;
+	color: #000000;
+}
+.button1 {
+    FONT-FAMILY: Geneva, Tahoma, Verdana, Helvetica, sans-serif;
+    FONT-SIZE: 10px;
+	BORDER-WIDTH: 1; 
+	BORDER-COLOR: #64B6F9; 
+	BORDER-STYLE: solid; 
+	BACKGROUND: #0B4583; 
+	COLOR: #000000;
+	FONT-WEIGHT: BOLD;
+}
+.input2 {
+    FONT-FAMILY: Geneva, Tahoma, Verdana, Helvetica, sans-serif;
+    FONT-SIZE: 11px;
+	BORDER-WIDTH: 1; 
+	BORDER-COLOR: #4B3B36; 
+	BORDER-STYLE: solid; 
+	BACKGROUND: #000000; 
+	COLOR: #6B6B6B;
+	FONT-WEIGHT: BOLD;
+	MARGIN-LEFT: 1px;
+}html {
+	font-family: Verdana, Arial, Helvetica, sans-serif;
+	font-size: 10px;
+	color: #000000;
+}
+a:link {
+	font-family: Verdana, Arial, Helvetica, sans-serif;
+	font-size: 10px;
+	color: #CCCCCC;
+	text-decoration: none;
+	font-weight: bold;
+
+}
+a:visited {
+	color: #FFCC00;
+	text-decoration: none;
+}
+a:hover {
+	color: #FFFF00;
+}
+.box {
+	border: 1px solid #000000;
+}
+.boxWhite {
+
+	border: 1px outset #000000;
+}
+.links {
+	font-family: Verdana, Arial, Helvetica, sans-serif;
+	font-size: 10px;
+}
+.bgborder {
+	border-top-width: 1px;
+	border-right-width: 1px;
+	border-left-width: 1px;
+	border-top-style: solid;
+	border-right-style: solid;
+	border-left-style: solid;
+	border-top-color: #000000;
+	border-right-color: #000000;
+	border-left-color: #000000;
+}
+.bgborder1 {
+	border-top-width: 1px;
+	border-top-style: solid;
+	border-top-color: #000000;
+	border-right-color: #000000;
+}
+.bgborder2 {
+	border-top-width: 1px;
+	border-right-width: 1px;
+	border-top-style: solid;
+	border-right-style: solid;
+	border-top-color: #000000;
+	border-right-color: #000000;
+}
+
+</style>
+
+<script language="javascript">
+function printThisPage()
+{
+	var button_print = document.getElementById('buttonPrint');
+	button_print.style.display = 'none';
+	window.print();
+	setTimeout("this.buttonShow();", 2000); 
+}
+
+function buttonShow()
+{
+	var button_print = document.getElementById('buttonPrint');
+	button_print.style.display = '';
+}
+</script>
+<table width="1206"   >
+  <tr>
+        
+		<td colspan='2' width="1204" align="center"><font size="2"><u>DAFTAR 
+			PIUTANG PERUSAHAAN</u><br>
+      </font>{TGL1} - {TGL2}</td>
+  </tr>
+
+  <tr> 
+        <td align="left">{VPRINT_CITY}, {VNOW}</td>
+	<td align="right">Print by {VPRINT}</td>
+  </tr>
+  <tr> 
+    <td colspan='2'><hr></td>
+  </tr>
+  <tr> 
+        
+		<td colspan='2' height="30" align="left">Nama Perusahaan: 
+			{VIFIRM_NAME}</td>
+  </tr>
+</table>
+<TABLE width="1207"   cellspacing="0" >
+    <TR bgcolor="#C0C0C0"> 
+        <TH width="20" class="bgborder" >No</TH>
+        <TH width="60" class="bgborder1">No.RM</TH>
+        <TH width="60" class="bgborder">No.Reg</TH>
+        <TH width="200" class="bgborder1">Nama Pasien</TH>
+        <TH width="90" class="bgborder">Tgl Masuk</TH>
+        <TH width="90" class="bgborder1">Tgl Keluar</TH>
+        <TH width="338" class="bgborder">Komponen</TH>
+        <TH width="130" class="bgborder1">Harga</TH>
+        <TH width="50" class="bgborder">Unit</TH>
+        <TH width="130" class="bgborder">Jumlah</TH>
+    </TR>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <TR bgcolor="{VBG}"> 
+        <TD class="bgborder" height="19">&nbsp;{VNO}</TD>
+        <TD align="center" class="bgborder1">&nbsp;{VRM}</TD>
+        <TD align="center" class="bgborder">&nbsp;{VREG}</TD>
+        <TD class="bgborder1">&nbsp;{VNM}</TD>
+        <TD align="center" class="bgborder">&nbsp;{VMSK}</TD>
+        <TD align="center" class="bgborder1">&nbsp;{VKRL}</TD>
+        <TD class="bgborder">&nbsp;{VKOM}</TD>
+        <TD align="right" class="bgborder1">{VHAR}&nbsp;</TD>
+        <TD align="center" class="bgborder">&nbsp;{VUNI}</TD>
+        <TD align="right" class="bgborder">{VJUM}&nbsp;</TD>
+    </TR>
+    <!-- END DYNAMIC BLOCK: row -->
+    <TR> 
+        <TD colspan="9" align="right" class="bgborder">TOTAL :&nbsp;&nbsp;</TD>
+        <TD align="right" class="bgborder">&nbsp;{VTOT}</TD>
+    </TR>
+    <TR> 
+        <TD colspan="10" align="right" class="bgborder1">&nbsp;</TD>
+    </TR>
+</TABLE>
+<div id="buttonPrint" align="center">  
+<br>
+  <!--input type="button" value = "Print" onClick="NewWindow('?mod=report_company_bill_popup&cmd=report_piutang_perusahaanPrint&is_inpatient={IS_INPATIENT}&d_s={D_S}&m_s={M_S}&y_s={Y_S}&d_e={D_E}&m_e={M_E}&y_e={Y_E}&is_paid={IS_PAID}&ifirm_id={IFIRM_ID}&{SID}','print_hutang_perusahaan',800,800,'yes');return false;" -->
+<input type="button" value = "Print" onClick="window.print();">
+<input type="button" value = "Tutup" onClick="JavaScript:window.close();"  ></div>
+<!--  end keuangan_company_bill_list_print -->

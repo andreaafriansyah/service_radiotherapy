@@ -1,0 +1,73 @@
+<!-- start pilih_apunbill.html -->
+<script type="text/javascript">
+function setData(gltid,inv,coacode,saldo,keterangan) {
+  /*var obj_coacode = window.opener.$("input[name^='coacode_detail']");*/
+
+  window.opener.$("input[name^='coacode_detail']").each(function(k,v){
+    if ( $(this).val() == '' ) {
+      window.opener.restore_moneyval();
+      window.opener.MWJ_findObj('coacode_detail['+k+']').value=coacode;
+      window.opener.MWJ_findObj('credit['+k+']').value=saldo?.replace(/\./g, ",");
+      window.opener.MWJ_findObj('credit['+k+']').readOnly=true;
+      window.opener.MWJ_findObj('detailnote['+k+']').value=keterangan;
+      if(window.opener.$(`[name="subid[${k}]"]`).length > 0) window.opener.MWJ_findObj('subid['+k+']').value=gltid;
+      if(window.opener.$(`[name="other_reff_code[${k}]"]`).length > 0) window.opener.MWJ_findObj('other_reff_code['+k+']').value=inv;
+      /*window.opener.$("input[name='credit["+k+"]']").trigger('onkeyup');*/
+      //window.opener.document.frm.submit();
+			window.opener.$('[name^="credit"]').each(function() {
+    		$(this).trigger('change');
+			});
+      return false;
+    }
+  });
+
+}
+</script>
+<div class='general-container'>
+  <form class='forms' method="post" action='?mod=finance_ap_noheader&cmd=pilih_apunbill'>
+    <input type='hidden' name='coid' id='coid' value='{coid}'/>
+    <header>Data A/P Unbill</header>
+    <div class='padding-10 form-bg'>
+      <fieldset>
+        <div>
+          <label>Nama Supplier</label>
+          {VNAMASUPP}
+        </div>
+      </fieldset>
+      <fieldset class='sxt'>
+        <div>
+          <label>Status A/P</label>
+          {VCOMBSTATUS}
+        </div>
+      </fieldset>
+    </div>
+    <footer>
+      <input type='submit' value='Cari' class='btn btn-primary' name='btn_cari' id='btn_cari'/>
+    </footer>
+  </form>
+  <table width='100%' class='str typ1'>
+    <thead>
+      <tr>
+        <th width='13%'>Tgl Trans</th>
+        <th  width='13%'>Due Date</th>
+        <th  width='13%'>No Invoice</th>
+        <TH>Keterangan</TH>
+        <th width='15%'>Amount</th>
+        <th width='10%'>Fungsi</th>
+      </tr>
+    </thead>
+    <tbody>
+      <!-- BEGIN DYNAMIC BLOCK: row -->
+      <tr>
+        <td align='center'>{VTRANSDATE}</td>
+        <td align='center'>{VDUEDATE}</td>
+        <td align='center'>{VNOINV}</td>
+        <td>{VKETERANGAN}</td>
+        <td align='right'>{VSALDO}</td>
+        <td><input type='button' value='Pilih' style='display:{VDISPBTN}' onclick="setData('{VGLTID}','{VNOINV}','{VCOACODE}','{VSALDOORIG}','{VKETERANGAN}');" class='btn btn-default'/></td>
+      </tr>
+      <!-- END DYNAMIC BLOCK: row -->
+    </tbody>
+  </table>
+</div>
+<!-- end pilih_apunbill.html -->

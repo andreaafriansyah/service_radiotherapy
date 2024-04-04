@@ -1,0 +1,48 @@
+<!-- start pelaporan_ytd.html -->
+<script language="JavaScript" src="images/popUp.js">
+</script>
+<script language="JavaScript">
+function updateForm(){
+	var tahun = form1.tahun.value;
+	
+	//NewWindow("?mod=payroll_ytd&cmd=generate_ytd&tahun=" + tahun, '', 1010, 600, 'yes');
+	document.location = "?mod=payroll_ytd3_popup&cmd=list_ytd3&tahun=" + tahun;
+	//document.location = "?mod=payroll_report_popup&cmd=list_report&did=" + did + "&bulan=" + bulan + "&tahun=" + tahun;
+}
+function closed(){
+	window.close();
+	//window.opener.location = "";
+}
+</script>
+<table width="100%">
+  <tr> 
+    <td><form name="form1" method="post" action="">
+        
+        <table width="12%">
+          <tr> 
+            <td height="24" >Pilih Tahun</td>
+          </tr>
+          <tr> 
+            <td height="32" > 
+                <select name="tahun">
+				{TAHUN_MENUITEM}
+                </select>
+              </td>
+          </tr>
+          <tr> 
+            <td > 
+                <!--<input type="button" name="Submit2" value="Submit" onClick="updateForm()">-->
+				<input type="button" name="Submit2" value="Submit" onClick="updateForm()">
+                <input name="tutup" type="button" id="tutup" value="Close" onClick="closed();">
+              </td>
+          </tr>
+        </table>
+      </form></td>
+  </tr>
+  <tr> 
+    <td width="93%"> <hr width="100%" noshade>
+      {VYTD}
+      </td>
+  </tr>
+</table>
+<!-- end pelaporan_ytd.html -->

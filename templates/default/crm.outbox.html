@@ -1,0 +1,36 @@
+<!-- start crm.doctor_list.html -->
+<h1>Outbox</h1>
+<form name="frm" id="frm" method="post" action="?mod=crm_new&cmd=outbox" style="margin:auto; margin:10px;">
+<table width="50%" border="1" style="margin:auto">
+  <tr>
+    <td class="label">No Telp</td>
+    <td><input type="text" value="{TELP}" name="telp" /> <input type="submit" value="cari" /></td>
+  </tr>
+</table>
+
+</form>
+
+<div class="listing">
+
+<table width="100%">
+  <tr >
+	<th width="4%" >No</th>
+    <th width="5%">No Telp</th>
+    <th >Isi SMS</th>
+    <th >Status</th>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+		<td>{VNO}</td> 
+    <td >{NOTELP}</td>
+    <td >{ISI}</td>
+    <td width="12%">{STATUS}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+	<tfoot>
+    	<tr><td colspan="4">{PREVNEXT}</td></tr>
+    </tfoot>
+</table>
+</div>
+<!-- end crm.doctor_list.html -->
+

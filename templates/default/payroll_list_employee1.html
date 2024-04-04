@@ -1,0 +1,96 @@
+<!-- start list_employee.html --> 
+<script language="JavaScript">
+function asdf(pid){
+/*	var bulan = document.form1.bulan.value;
+	var tahun = document.form1.tahun.value;
+*/	
+	//document.location="?mod=payroll_transaksi&cmd=view_flow&pid=" + pid + "&tahun=" + tahun + "&bulan=" + bulan + "&halamanmana=trans"
+	document.location="?mod=payroll_transaksi&cmd=view_flow&pid=" + pid + "&tahun={VTAHUN}&bulan={VBULAN}&halamanmana=trans"
+	//window.alert("?mod=payroll_transaksi&cmd=view_flow&pid=" + pid + "&tahun=" + tahun + "&bulan=" + bulan);
+}
+function saveAll(frm){
+	frm.action="?mod=payroll_transaksi&cmd=save_to_person_salary_all&tahun={VTAHUN}&bulan={VBULAN}";
+	frm.submit();
+}
+function checkAll(frm){
+	//window.alert(frm.ok.length);
+	//window.alert(frm.ok.length);
+	if(frm.ok.length > 0){
+		for(var i = 0; i < frm.ok.length; i++){
+			if(frm.ok[i].disabled != true)
+				frm.ok[i].checked=frm.okall.checked;
+		}
+	}else{
+		if(frm.ok.disabled != true){
+			frm.ok.checked=frm.okall.checked;
+		}
+	}
+}
+function getSpecificEmp(frm){
+	document.location="?mod=payroll_transaksi&bulan=" + frm.bulan.value + "&tahun=" + frm.tahun.value + "&nik=" + frm.nik.value + "&nama=" + frm.nama.value;
+}
+function changingLah(path, w, h){
+	//document.location = path + "&bulan=" + document.all.form1.bulan.value + "&tahun=" + document.all.form1.tahun.value;
+	NewWindow(path,'time_sheet', w, h, 'yes');
+}
+</script>
+<table width="100%">
+  <tr> 
+    <td></td>
+ </tr>
+ <tr>
+    <td><table width="100%">
+        <tr>
+          <td><img src="images/nurse_report.gif" width="20" align="absmiddle"><font size="3" face="Arial, Helvetica, sans-serif">{TITLE1}</td>
+        </tr>
+      </table></td>
+  </tr>
+ <tr>
+    <td> 
+   
+	  <form name="wualah" action="" method="post">
+        <input name="bulan" type="hidden" id="bulan" value="{VBULAN}">
+        <input name="tahun" type="hidden" id="tahun" value="{VTAHUN}">
+        <table width="100%" >
+          <tr> 
+            <td width="9%">NIK</td>
+            <td width="30%">NAME</td>
+            <td width="52%">FUNCTION</td>
+            <td width="9%"> 
+              <!--input type="checkbox" name="okall" value="checkbox" class="small_checkbox" onClick="checkAll(this.form);"-->
+              STATUS</td>
+          </tr>
+          <!-- BEGIN DYNAMIC BLOCK: row -->
+          <tr> 
+            <td>{VNIK}</td>
+            <td><a href="" onClick="asdf({PID});return false;" title="Lihat Data Lengkap"> 
+              {NAME_REAL} {NAME_MARGA}</a></td>
+            <td>  
+                <input type="button" name="Submit2" value="Basic Salary" onClick="changingLah('?mod=payroll_transaksi_popup&cmd=change_base_salary&pid={PID}&nama={VFINDNAMA}&nik={VFINDNIK}&bulan={VBULAN}&tahun={VTAHUN}', 400, 200);" {DISABLED}>
+                <input type="button" name="Submit3" value="Advance" onClick="changingLah('?mod=payroll_transaksi_popup&cmd=set_advance&pid={PID}&nama={VFINDNAMA}&nik={VFINDNIK}&bulan={VBULAN}&tahun={VTAHUN}', 500, 203);" {DISABLED}>
+                <input type="button" name="Submit4" value="Payment " onClick="changingLah('?mod=payroll_transaksi_popup&cmd=change_payment&pid={PID}&nama={VFINDNAMA}&nik={VFINDNIK}&bulan={VBULAN}&tahun={VTAHUN}', 600, 160);" {DISABLED}>
+                <input type="button" name="Submit6" value="Overtime" onClick="changingLah('?mod=payroll_upload_timesheet_popup&title=Upload Overtime&pid={PID}&nama={VFINDNAMA}&nik={VFINDNIK}&bulan={VBULAN}&tahun={VTAHUN}', 400, 225);" {OVERTIME_DISABLED}>
+                <!--input type="button" name="Submit8" value="Time Sheet" class="buttons1" onClick="changingLah('?mod=payroll_transaksi_popup&cmd=time_sheet&pid={PID}&ins=edit&periode={VBULAN}&periodetahun={VTAHUN}&bln={VBULAN}&thn={VTAHUN}&nama={VFINDNAMA}&nik={VFINDNIK}&bulan={VBULAN}&tahun={VTAHUN}', 800, 500);" {DISABLED}-->
+								<input type="button" name="Submit8" value="Time Sheet" onClick="changingLah('?mod=payroll_upload_timesheet_popup&title=Upload Timesheet&pid={PID}&ins=edit&periode={VBULAN}&periodetahun={VTAHUN}&bln={VBULAN}&thn={VTAHUN}&nama={VFINDNAMA}&nik={VFINDNIK}&bulan={VBULAN}&tahun={VTAHUN}', 400, 225);" {DISABLED}>
+              </td>
+            <td> 
+                <input type="hidden" name="pid[]" value="{PID}">
+                <!--input type="checkbox" name="ok[{INDEX}]" value="{PID}" {DISABLED}-->
+                <input name="ok[{PID}]" class="small_checkbox" type="checkbox" value="ok" {CHECKED} {DISABLED_CHK}>
+                OK</td>
+          </tr>
+          <!-- END DYNAMIC BLOCK: row -->
+          
+        </table>
+	   
+          
+          {PREVNEXT}
+          
+          <input type="button" name="Submit7" value="Set Up This Page" onClick="saveAll(this.form);">
+        
+      </form>
+    </td>
+ </tr>
+</table>
+
+<!-- end list_employee.html -->

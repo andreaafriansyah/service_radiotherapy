@@ -1,0 +1,145 @@
+<script language="javascript">
+    var jml_row = {jml_row};
+	function cek_item()
+        {
+                var a; var temp_retid; var temp_kode_tgl_retur; var check = false ;
+                temp_kode_tgl_retur = '<table width="100%"><thead><tr><th>Kode Retur </th><th>GRN</th><th>Nominal</th></thead></tr>';
+                var kode_po = '{kode_po}';
+                //alert('{kode_po}');
+                if(jml_row>=0) {
+                        for(var i = 0; i<=jml_row; i++) {
+                                var retid = document.getElementById('retid['+i+']').value;
+                                var pilih_return = document.getElementById('pilih_return['+i+']');
+                                var kode_tgl_retur = document.getElementById('kode_tgl_retur['+i+']').value;
+
+                                let isian = kode_tgl_retur;
+								const arr_isian = isian.split("|");
+
+                                if(pilih_return.checked == true) {
+                                        jum_amount(i);
+                                        temp_retid += retid + ',';
+                                        temp_kode_tgl_retur += '<tr><td>'+arr_isian[0]+'</td><td>'+arr_isian[1]+'</td><td>'+arr_isian[2]+'</td></tr>';
+                                        check = true;
+                                }
+                        }
+
+                        if (check==true) {
+                                //alert(check);
+                                temp_retid = temp_retid.replace("undefined", "")
+                                temp_retid_length = temp_retid.length;
+                                temp_retid_terakhir = temp_retid.substr((temp_retid_length-1),1);
+                                if(temp_retid_terakhir == ',')
+                                        temp_retid = temp_retid.substr(0,(temp_retid_length-1));
+
+                                //window.opener.MWJ_findObj('arr_retid').value = temp_retid;
+                                window.opener.document.getElementById('arr_retid'+kode_po).value = temp_retid;
+                                window.opener.document.getElementById('retur_text'+kode_po).innerHTML = temp_kode_tgl_retur;
+                        } else {
+                                //alert('uncheck');
+                                //window.opener.MWJ_findObj('arr_retid').value = '';
+                                window.opener.document.getElementById('arr_retid'+kode_po).value = '';
+                                window.opener.document.getElementById('retur_text'+kode_po).innerHTML = '';
+                        }
+                }
+                temp_kode_tgl_retur = '</table>';
+                //window.opener.MWJ_findObj('pilih_retur').value = ;
+                if(document.getElementById('total').value == ''){
+                        document.getElementById('total').value = 0;
+                }
+                window.opener.document.getElementById('myretur'+kode_po).innerHTML = entryFormatMoneyFloat_val(document.getElementById('total').value);
+                window.opener.document.getElementById('retur'+kode_po).value = document.getElementById('total').value;
+                //window.opener.MWJ_findObj('myretur').innerHTML = document.getElementById('total').value;
+                //window.opener.MWJ_findObj('retur').value = document.getElementById('total').value;
+                //window.opener.MWJ_findObj('myretid[]').innerHTML = document.getElementById('retid[]').value;
+                //window.opener.MWJ_findObj('do_retur').value = document.getElementById('total').value;
+                //window.opener.MWJ_findObj('do_retur').checked=true;
+        //window.opener.hitungTotal();
+        window.opener.hitung_subtotal_new(kode_po,'retur');
+                window.close();
+
+                return false;
+        }
+
+	
+	function jum_amount(id)
+	{		
+		var nilai_amount = document.getElementsByName('nilai_amount[]');
+		var pilih_return = document.getElementsByName('pilih_return[]');
+		var itemx = document.getElementsByName('itemx[]');
+		
+		var jum = isNaN(parseFloat(document.getElementById('total').value))?0:parseFloat(document.getElementById('total').value);
+		var nil = nilai_amount[id].value;
+		
+		if(pilih_return[id].checked == true)
+		{
+			document.getElementById('total').value=jum + parseFloat(nilai_amount[id].value);
+			//alert(document.getElementById('total').value);
+		}
+		else
+		{
+			document.getElementById('total').value=jum - parseFloat(nilai_amount[id].value);
+			//alert(document.getElementById('total').value);
+		}
+	}
+	
+	function prosesInput() {        
+        var retid 		 = document.getElementsByName('retid[]');
+        var pilih_return = document.getElementsByName('pilih_return[]');
+    
+	    for(var i=0; i<retid.length;i++) {
+	        if(pilih_return[i].checked){
+	            window.opener.addItem(retid[i].value);
+	            pilih_return[i].checked=false;  
+	        }
+	    }
+    
+		//if((document.getElementById('asal_barang').value=='1') || (document.getElementById('asal_barang').value=='3')){
+        window.close();
+		//}
+	}
+</script>
+<div class="popwrap">
+    <form method="POST" name="cek_retur" action="index.php?mod=finance_ap&cmd=update_checklist&pocode={no_pox}">
+        <header>List Inventory Return To Supplier</header>
+        <table width="100%" class="typ1 strp">
+            <thead>
+                <th>Tanggal</th>
+								<th>GRN</th>
+                <th>{{Kode Retur}}</th>
+                <th>Faktur</th>
+                <th>Item</th>
+                <th>Volume</th>
+                <th>Kode Satuan</th>
+                <th>Amount</th>
+                <th>Pilih</th>
+            </thead>
+            <tbody>
+                <!-- BEGIN DYNAMIC BLOCK: listItem -->
+                <tr>
+                    <td align="center">{TANGGAL}{no_pox}</td>
+										<td align="center">{GRN}</td>
+                    <td align="center">{VRETURCODE}</td>
+                    <td align="center">{VFAKTUR}</td>
+                    <td width="30%">{ITEM}</td>
+                    <td align="right">{VOLUME}</td>
+                    <td align="center" width="15%">{KODE_SAT}</td>
+                    <td align="right">{AMOUNT}</td>
+                    <td align="center">
+                        {PILIH}
+                        <input type="hidden" name="retid[]" id="retid[{i}]" value="{VRETID}" />
+                        <input type="hidden" name="kode_tgl_retur[]" id="kode_tgl_retur[{i}]" value="{VRETURCODE}|{GRN}|{AMOUNT}" />
+                    </td>
+                </tr>
+                <!-- END DYNAMIC BLOCK: listItem -->
+                <tr>
+                    <td colspan="7" align="right">
+                        <input type="hidden" id="total" name="total">
+                        <input type="hidden" id="no_pox" name="no_pox" value="{no_pox}">
+                        <input type="hidden" id="input_val" name="input_val" value="{NIL}">
+                        <input class="btn btn-small btn-default" type="button" name="input" value="  O K  " onclick="cek_item()">
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </form>
+</div>

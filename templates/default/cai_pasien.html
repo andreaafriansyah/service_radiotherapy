@@ -1,0 +1,77 @@
+<!-- start cari_pasien -->
+<script language="javascript">
+function klik_pasien(obj){
+	var vpid    = $(obj).siblings('#vpid').val();
+	var vnama   = $(obj).siblings('#vnama').val();
+	var valamat = $(obj).siblings('#valamat').val();
+	var vbplace = $(obj).siblings('#vbplace').val();
+	var vtgl 	= $(obj).siblings('#vtgl').val();
+	var vbln 	= $(obj).siblings('#vbln').val();
+	var vthn 	= $(obj).siblings('#vthn').val();
+	var vkelamin = $(obj).siblings('#vkelamin').val();
+	var vwplace = $(obj).siblings('#vwplace').val();
+	var vtelp   = $(obj).siblings('#vtelp').val();
+	var vtelp1  = $(obj).siblings('#vtelp1').val();
+	window.opener.addpasien(vpid,vnama,valamat,vbplace,vtgl,vbln,vthn,vkelamin,vwplace,vtelp,vtelp1);
+	window.close();
+}
+</script>
+<h1>Cari Pasien</h1>
+<form name="frm" action="?mod=janji_operasi_nh&cmd=cari_pasien" method="GET" id="frm">
+<input type="hidden" name="mod" value="janji_operasi_nh" />
+<input type="hidden" name="cmd" value="cari_pasien" />        
+<table width="100%">
+<tr><td width="130px" class="label">No RM</td>
+    <td><input type="text" name="norm" size="24" id="norm" value="{vnorm}" /></td>
+</tr>
+<tr><td width="130px" class="label">Nama Pasien</td>
+    <td><input type="text" name="nama" size="54" id="nama" value="{vnama}" /></td>
+</tr>
+</table>
+<input name="button" type="submit" value="Search" />&nbsp;&nbsp;<input type="button" value="Tutup" onclick="window.close();" />
+</form>
+
+<div class="listing" style="display:{VDISLIS}">
+<table width="100%">
+<tr align="center">
+  <th width="7%">No.RM</a></th>
+  <th>Nama</th>
+  <th width="25%">TTL</th>
+  <th>Alamat</th>
+</tr>
+</thead>
+<tbody>
+<!-- BEGIN DYNAMIC BLOCK: row -->
+<tr align="center">
+	<td align="center">
+		{VNORM}
+	</td>
+	<td align="left">
+		<a href="#" title="{NAMA}" rel="#overlay" onclick="klik_pasien(this);"><img src="images/icons/pages/{VSEX}" alt="{SEX}">{VTIT}{NAMA}{NAMA2}</a>
+        <input type="hidden" id="vpid" name="vpid" value="{VPID}" />
+        <input type="hidden" id="vnama" name="vnama" value="{VTIT}{NAMA}{NAMA2}" />
+        <input type="hidden" id="valamat" name="valamat" value="{VALAMAT}" />
+        <input type="hidden" id="vbplace" name="vbplace" value="{BPLACE}" />
+        <input type="hidden" id="vtgl" name="vtgl" value="{VTGL}" />
+        <input type="hidden" id="vbln" name="vbln" value="{VBLN}" />
+        <input type="hidden" id="vthn" name="vthn" value="{VTHN}" />
+        <input type="hidden" id="vkelamin" name="vkelamin" value="{VKELAMIN}" />
+        <input type="hidden" id="vwplace" name="vwlace" value="{WPLACE}" />
+        <input type="hidden" id="vtelp" name="vtelp" value="{VTELP}" />
+        <input type="hidden" id="vtelp1" name="vtelp1" value="{VTELP1}" />
+	</td>
+	<td align="left" >
+		{BPLACE}, {BIRTH}
+	</td>
+	<td align="left" >
+		{VALAMAT}
+	</td>
+</tr>
+<!-- END DYNAMIC BLOCK: row -->
+</tbody>
+<tfoot>
+	<td colspan="5">{PREVNEXT}</td>
+</tfoot>
+</table>
+</div>
+<!-- end patient_list -->

@@ -1,0 +1,119 @@
+<!-- start report_laboratory_paramater.html -->
+<script type="text/javascript">
+  function export_to_xls (type) {
+    $link = "cetak.php?mod=laboratorium_pasien_perpemeriksaan_noheader";
+    $link += "&d="+form_report_asset.d.value;
+    $link += "&m="+form_report_asset.m.value;
+    $link += "&y="+form_report_asset.y.value;
+    $link += "&d2="+form_report_asset.d2.value;
+    $link += "&m2="+form_report_asset.m2.value;
+    $link += "&y2="+form_report_asset.y2.value;
+    $link += "&ltpid="+form_report_asset.ltpid.value;
+    $link += "&ruang="+form_report_asset.ruang.value;
+    //$link += "&is_excel=yes";
+    if (type == 1) {
+      $link += "&is_excel=yes";
+      window.location.replace($link);
+    } else {
+      $link += "&is_print=yes";
+      popFullScreen($link);
+    };
+
+    // alert($link);
+    
+  }
+</script>
+<div class="general-container">
+
+<FORM METHOD=POST action="?mod=laboratory_pasien_perpemeriksaan" name="form_report_asset" class="forms">
+    <header>{TITLE}</header>
+    <div class="padding-10 form-bg">
+        <style>#datesel select{float:left;width:15%;}</style>
+        <fieldset class="hlf">
+            <div id="datesel">
+                <label class="float-fix">{PERIODE}</label>
+                {AWAL}<span class="float" style="width: 10%; text-align: center;">{s/d}</span>{AKHIR}
+            </div>
+        </fieldset>
+        <fieldset class="sxt">
+            <div>
+                <label>{Tes}</label>
+                {VPARAMETER}
+            </div>
+        </fieldset>
+        <fieldset class="sxt">
+            <div>
+                <label>Nama Pasien</label>
+                <input type="text" name="nama_pasien" id="nama_pasien" value="{VNAMAS}"/>
+            </div>
+        </fieldset>
+        <fieldset class="egt">
+            <div>
+                <label>{RUANG}</label>
+                {CBRUANG}
+            </div>
+        </fieldset>
+        <fieldset class="egt">
+            <div>
+                <label>{CARI_RM}</label>
+                <input name="no_rm" type="text" id="no_rm"  value="{VCARI_RM}" size="25">
+            </div>
+        </fieldset>
+    </div>
+    <footer>
+        <input class="btn btn-default" type="button" value="simpan ke excel" name="xls" id="xls" onclick="export_to_xls(1);" />
+        <input class="btn btn-default" type="button" name="print" id="print" value="cetak" onclick="export_to_xls();" />
+        <input class="btn btn-primary" name="login_button" type="submit"  value=" {Tampil} " onClick="document.form_report_asset.login_button.disabled=true;document.form_report_asset.login_button.bgcolor='#ABB4CC';document.form_report_asset.login_button.value='PLEASE WAIT ....';document.form_report_asset.submit();">
+
+    </footer>
+</FORM>
+
+<table width="100%" class="typ1 strp">
+    <thead>
+  <tr>
+    <th width="3%">NO</th>
+
+    <th width="5%">MRN</th>
+    <th width="10%">NAMA</th>
+	<th width="10%">DOKTER PEMERIKSA</th>
+  <th width="10%">NO ORDER</th>
+	<th width="10%">PEMERIKSAAN</th>
+    <th width="5%">REG DATE</th>
+	<th width="5%">DISCHARGE DATE</th>
+    <th width="5%">DEPARTMENT</th>
+    <th width="10%">STATUS</th>
+    <th width="10%">Diagnosa</th>
+    <!--th width="10%">Share Dr</th>
+    <th width="10%">Total tagihan</th-->
+
+  </tr>
+  </thead>
+  <tbody>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+    <td align="center">{NO}</td>
+
+    <td>{VMRN}</td>
+    <td align="center">{VNAMA}</td>
+    <td>{VDOKTER}</td>
+  <td>{VORDER}</td>
+	<td>{VPEMERIKSAAN}</td>
+    <td align="center">{VREGDATE}</td>
+	<td align="center">{VDISCHARGEDATE}</td>
+    <td align="center">{VDEPARTMENT}</td>
+    <td>{VSTATUS}</td>
+    <td>{VDIAG}</td>
+    <!--td>{VDR}</td>
+    <td>{VTAGIH}</td-->
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  </tbody>
+  <tfoot>
+  <td colspan="11" align="right" valign="middle" class="paging">&nbsp;{PREVNEXT}&nbsp;</td>
+  </tfoot>
+</table>
+{SAVE_TO_EXCEL}
+
+
+</div>
+<!-- end report_laboratory_paramater.html -->

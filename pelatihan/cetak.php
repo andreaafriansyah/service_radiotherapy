@@ -1,0 +1,1 @@
+/var/www/teramedikv5/cetak.php

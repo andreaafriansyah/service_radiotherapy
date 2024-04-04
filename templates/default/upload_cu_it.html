@@ -1,0 +1,79 @@
+<!-- START : upload_cu_it.html -->
+<script language="JavaScript">
+
+function chkform_addform()
+{
+	if ((!checkBlank(addform.is_finish))) return false;	
+	if (!checkBlankText(addform.upload_file)) return false;
+	var ext = document.addform.upload_file.value;
+ 	ext = ext.substring(ext.length-3,ext.length);
+  	ext = ext.toLowerCase();
+  	if(ext != 'pdf') {
+    alert('You selected a .'+ext+
+          ' file; please select a .pdf file instead!');
+    return false; }
+	addform.submit();
+}
+</script>
+<form name="addform" id="addform" enctype="multipart/form-data"  action="?mod=masterdata_admin_cu_it_popup&cmd=upload_cu_it_act&itucid={vitucid}" method="post" >
+<center>
+<table width="100%"  align="center"   >
+  <tr> 
+    <td colspan="2" align="center" >Upload Check Up IT Form</td>
+  </tr>
+  <tr>
+    <td>{USER}</td>
+    <td>{VUSER}</td>
+  </tr>
+  <tr> 
+      <td width="25%">{DATE}</td>  
+      <td>{VDATE} </td>
+  </tr>
+    <tr> 
+      <td width="25%">MONTH</td>  
+      <td>{VMONTH} </td>
+  </tr>
+    <tr> 
+      <td width="25%">YEAR</td>  
+      <td>{VYEAR} </td>
+  </tr>
+    <tr> 
+      <td width="25%">TYPE</td>  
+      <td>{VTYPE} </td>
+  </tr>
+    <tr> 
+      <td width="25%">UPLOADED PAGES</td>  
+      <td>{VUPLOADEDPAGES} </td>
+  </tr>
+
+</table>
+<br>
+<table width="100%"  align="center"   >
+  
+  <tr> 
+      <td width="25%">UPLOAD PAGE</td>  
+      <td><input name="uppage" id="uppage" value="{vuppage}"  /></td>
+  </tr>
+  <tr> 
+    <td>FINISH UPLOAD</td>
+      <td><select id="is_finish" name="is_finish"  >
+      	<option value="0">&nbsp;</option>
+        <option value="t">True</option>
+        <option value="f">False</option>
+      </select>
+      </td>
+  </tr>
+  
+  <tr> 
+    <td>FILE</td>
+    <td><input type="file" name="upload_file"   ></td>
+  </tr>
+  <tr> 
+    <td>&nbsp;</td>
+    <td> <input type="button" name="Button" value="{SIMPAN}"  onClick="chkform_addform()">&nbsp;&nbsp;
+      <input name="button" type="button" id="button" value=" {CLOSE} "  onClick="window.close();"></td>
+  </tr>
+</table>
+</center>
+</form>
+<!-- END : upload_cu_it.html -->

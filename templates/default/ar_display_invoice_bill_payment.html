@@ -1,0 +1,86 @@
+<!-- start print_invoice_company_bill.html -->
+<div style="padding: 2px 5px; margin: 0 2px;">
+
+<div style="margin-bottom: 10px;">
+
+<form name="changes_notes" method=post action="?">
+<input type="hidden" name="mod" value="report_company_bill_popup">
+<input type="hidden" name="cmd" value="change_invoice_notes">
+<input type="hidden" name="inv_num" value={VINV_NUM} }>
+<input type="hidden" name="firm_id" value={VFIRM_ID}>
+<input type="hidden" name="act_ganti" value="y">
+
+<table width="100%" >
+		<tr>
+		  <td align="left">Insurance</td>
+		  <td width="1%" align="left">:          
+		  <td width="80%" align="left">{VFIRM_NAME}        
+		  <td width="8%">        	  </tr>
+		<tr>
+		  <td align="left">Invoice No.</td>
+		  <td align="left">:          
+		  <td align="left"> {VINV_NUM}        
+		  <td>        	  </tr>
+		<tr><td align="left">Invoice Date</td>
+		  <td align="left">:          
+		  <td align="left"> {VINV_DATE}
+		<td></tr>
+		 <tr>
+		  <td align="left">Invoice Notes</td>
+		  <td width="1%" align="left">:          
+		  <td width="75%" align="left"> <font size="5"> <textarea name="txt_notes" rows="3" cols="100">{VNOTES} </textarea>   </font>
+		  <td width="4%">        	  </tr> 
+		  
+  </table>
+<input type="submit" name="save"  value="CHANGE INVOICE NOTES" onclick="window.opener.edit_notes({VBARIS},txt_notes.value)">
+  </form>
+  
+</div>
+<div >
+<table width="100%"   style="border: 3px double #ccc;">
+	<thead>
+        <tr>
+        	<td align="center"  style="border-bottom: 3px solid #833F7D;">No.</td>
+        	<td align="center"  style="border-bottom: 3px solid #833F7D;">Bill</td>
+        	<td align="center"  style="border-bottom: 3px solid #833F7D;">Bill Amount</td>   
+        	<td bgcolor="Blue"align="center"  style="border-bottom: 3px solid #833F7D;">Payment</td>  
+        	<td align="center"  style="border-bottom: 3px solid #833F7D;">Payment Amount</td>       	        	
+        </tr>
+        <!-- BEGIN DYNAMIC BLOCK: row -->	
+        <tr>
+        	<td align="center" >{VNO}</td>
+        	<td>{VBILL_DESC}</td>
+        	<td align="right">{VBILL_AMOUNT}</td>     
+           	<td bgcolor="Blue"> <font color="Blue"> {VPAY_DESC} </font></td>
+        	<td bgcolor="Gray" align="right"><font color="Blue">{VPAY_AMOUNT} </font></td>        	
+        </tr>
+            
+        <!-- END DYNAMIC BLOCK: row -->                        
+        <tr>
+          <td colspan="2" align="right"></td>
+          <td><hr /></td>
+          <td></td>
+          <td><hr /></td>
+        </tr>
+        <tr>
+        	<td colspan="2" align="right">{Total_Amount}</td>
+        	<td align="right">{VTOTAL}</td>
+        	<td align="right">Total Payment</td>
+        	<td align="right">{VTOTAL_PAY}</td>
+        </tr>
+         <tr>
+        	<td colspan="2" align="right"></td>
+        	<td align="right"></td>
+        	<td align="right">Total Outstanding Payment</td>
+        	<td align="right">{VTOTAL_OUT_PAY}</td>
+        </tr>
+</table>
+</div>
+
+
+</div>
+<div style="display:{DISPLAY}; border: 1px dashed #fff; padding: 5px; margin: 5px; text-align: left; background: #FAF5FA;">
+<!--<input type="button" name="" OnCLick="window.location.replace('?mod=print_invoice_company_bill&cmd=print_invoice_company_bill&is_excel=1&gaaid={VGAAID}&inv_num={VINV_NUM}&firm_id={VFIRM_ID}&is_inpatient={IS_INPATIENT}');window.print;" value="Print Invoice"  style="border-width: 3px; border-style: double;">
+<!-- input type="button" name="" OnCLick="window.print();" value="Print Invoice"  style="border-width: 3px; border-style: double;"  !-->
+</div>
+<!-- END print_invoice_company_bill.html -->

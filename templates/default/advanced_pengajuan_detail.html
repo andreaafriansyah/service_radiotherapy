@@ -1,0 +1,56 @@
+<!-- start advanced_pengajuan_detail.html -->
+<script language="javascript">
+function printPage() { 
+	if(document.all) { 
+		document.all.divButtons.style.visibility = 'hidden'; 
+		/*document.all.prev_next.style.visibility = 'hidden'; */
+		window.print(); 
+		document.all.divButtons.style.visibility = 'visible'; 
+		/*document.all.prev_next.style.visibility = 'visible'; */
+	} else { 
+		document.getElementById('divButtons').style.visibility = 'hidden'; 
+		/*document.getElementById('prevnext').style.visibility = 'hidden'; */
+		window.print(); 
+		document.getElementById('divButtons').style.visibility = 'visible'; 
+		/*document.getElementById('prevnext').style.visibility = 'visible'; */
+	} 
+} 
+
+</script>
+<div class="print_function" id="divButtons">
+<input type="button" onclick="javascript: window.close();" value="tutup" id="doClose" name="doClose">
+<input type="button" onclick="printPage();" value="Print" name="Button">
+</div>
+<div class="print">
+
+<h1>Detail Pengajuan<span>{kodeaju}</span></h1>
+<table width="100%">
+<tr><td width="120px" class="label">Tanggal Pengajuan</td><td>{tglaju}</td></tr>
+<tr><td class="label">Nama Pengaju</td><td>{namaaju}</td></tr>
+<tr><td class="label">Jumlah Pengajuan</td><td>{jmlaju}</td></tr>
+<tr><td class="label">Keterangan</td><td>{ketaju}</td></tr>
+<tr><td class="label">Oleh Petugas</td><td>{byaju}</td></tr>
+</table>
+<br />
+<table width="100%" cellspacing="0" id="tblTindakan" style="display: {DISP_LOG};">
+<thead>
+<tr><th colspan="4">Approval Log</th></tr>
+<tr><th width="125px">Tanggal</th>
+	<th>Keterangan</th>
+	<th width="125px">Oleh Petugas</th>
+	<th width="90px">Status</th>
+</tr>
+</thead>
+<tbody>
+<!-- BEGIN DYNAMIC BLOCK: row -->
+<tr><td align="center">{vtgl}</td> 
+    <td align="left">{vket}</td>
+    <td align="left">{voleh}</td>
+    <td align="center">{vstatus}</td>
+</tr>
+<!-- END DYNAMIC BLOCK: row -->
+</tbody>
+</table>
+
+</div>
+<!-- end advanced_pengajuan_detail.html -->

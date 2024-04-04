@@ -1,0 +1,164 @@
+<!-- start transaksi_farmasi_recipe_list -->
+<link rel="STYLESHEET" type="text/css" href="assets/dhtmlx/codebase/dhtmlxgrid.css">
+<link rel="stylesheet" type="text/css" href="assets/dhtmlx/codebase/skins/dhtmlxgrid_dhx_skyblue.css">
+<script  src="assets/dhtmlx/codebase/dhtmlxcommon.js"></script>
+<script  src="assets/dhtmlx/codebase/dhtmlxgrid.js"></script>		
+<script  src="assets/dhtmlx/codebase/dhtmlxgridcell.js"></script>	
+<script  src="assets/dhtmlx/codebase/ext/dhtmlxgrid_start.js"></script>
+<script>
+	dhtmlx.skin = "dhx_skyblue";
+</script>
+	
+<script type="text/javascript">
+function domo(){
+	jQuery(document).bind('keydown', 'esc',function (evt){window.close();});
+	jQuery(document).bind('keydown', 'Alt+l',function (evt){
+		var rowId=mygrid.getSelectedRowId();
+		if(rowId==undefined && rowId==null)
+		{
+			alert('pilih nama pasien yang akan di hapus');
+			return false;
+		}
+		else
+		{
+			if(confirm('Yakin bahwa pasien ini akan di hapus'))
+			{
+				var odid = document.getElementById('odid['+rowId+']').value;				
+				$.get("?mod=resep_pasien&cmd=acknowledge&{SID}", { odid:odid }, function(data){	
+					//alert(data);		
+					if(data=='OK')
+					{
+						location.reload(true);
+					}
+				}, "html");
+				return true;
+			}
+			else
+			{
+				return false;
+			}	
+		}
+	});
+}
+
+jQuery(document).ready(domo);
+
+
+$(document).ready(function() {
+	$('#ackn').click(function(){
+		var rowId=mygrid.getSelectedRowId();
+		if(rowId==undefined && rowId==null)
+		{
+			alert('pilih nama pasien yang akan di hapus');
+			return false;
+		}
+		else
+		{
+			if(confirm('Yakin bahwa pasien ini akan di hapus'))
+			{
+				var odid = document.getElementById('odid['+rowId+']').value;				
+				$.get("?mod=resep_pasien&cmd=acknowledge&{SID}", { odid:odid }, function(data){	
+					//alert(data);		
+					if(data=='OK')
+					{
+						location.reload(true);
+					}
+				}, "html");
+				return true;
+			}
+			else
+			{
+				return false;
+			}	
+		}		
+	});
+});
+	
+</script>
+<body onLoad="doOnRowSelected(1);">
+<div id="content">
+<table class="dhtmlxGrid" gridHeight="auto" id="tblToGrid" imgpath="assets/dhtmlx/codebase/imgs/" style="width:100%;" lightnavigation="true">
+<thead>
+<tr>
+	<th type="ro">{No. RM}</th>
+	<th type="ro">{Tgl. Reg}</th>
+	<th type="ro">{Nama Pasien}</th>
+	<th type="ro">{Dept}</th>
+	<th type="ro">{Nama Dokter}</th>
+	</tr>
+</thead>
+<tbody>
+<!-- BEGIN DYNAMIC BLOCK: row -->
+<tr id="{vno}" {selected}>
+  <td>
+  {vnorm}
+  <input type="hidden" name="odid[{vno}]" id="odid[{vno}]" value="{vodid}">
+    <input type="hidden" name="norm[{vno}]" id="norm[{vno}]" value="{vnorm}">
+	<input type="hidden" name="no_reg[{vno}]" id="no_reg[{vno}]" value="{vno_reg}">
+	<input type="hidden" name="nama[{vno}]" id="nama[{vno}]" value="{vnamapasien}">
+	<input type="hidden" name="no_telp[{vno}]" id="no_telp[{vno}]" value="{vno_telp}">
+	<input type="hidden" name="asal[{vno}]" id="asal[{vno}]" value="{vasal}">
+	<input type="hidden" name="tipe[{vno}]" id="tipe[{vno}]" value="{vtipe}">
+	<input type="hidden" name="dept[{vno}]" id="dept[{vno}]" value="{vdept}">
+	<input type="hidden" name="penjamin[{vno}]" id="penjamin[{vno}]" value="{vpenjamin}">
+	<input type="hidden" name="dr_id[{vno}]" id="dr_id[{vno}]" value="{vdr_id}">
+	<input type="hidden" name="dr_luar[{vno}]" id="dr_luar[{vno}]" value="{vdr_luar}">  
+	<input type="hidden" name="pid[{vno}]" id="pid[{vno}]" value="{vpid}">  
+	<input type="hidden" name="gudang[{vno}]" id="gudang[{vno}]" value="{vgudang}">
+	<textarea name="pasien_resep[{vno}]" id="pasien_resep[{vno}]" style="display:none;">{vresep}</textarea>
+	</td>
+  <td>{vtgl_reg}</td>
+  <td><img src="images/icon/{vsex}.gif" />&nbsp;{vnamapasien}</td>
+  <td>{vdept}</td>
+  <td>{vdr_luar}</td>
+  </tr>
+<!-- END DYNAMIC BLOCK: row -->
+</tbody>
+</table>
+<div class="tableFoot">{PREVNEXT}&nbsp;&nbsp;&nbsp;<input type="button" name="ackn" id="ackn" value="acknowledge [Alt+L]" /></div>
+<div id="resepList"></div>
+</div>
+</body>
+<script>
+function doOnRowSelected(id){
+	var odid = document.getElementById('odid['+id+']').value;
+	var resep = document.getElementById('pasien_resep['+id+']').value;
+	
+	//$('#resepList').load('?mod=transaksi_farmasi_noheader&cmd=detailResepPasien&odid='+odid);
+	$.post("?mod=resep_pasien&cmd=detailResepPasien&{SID}", { odid:odid }, function(data){ 
+		$('#resepList').html(data);
+		//alert(data);
+	},"html");
+	return false;
+}
+	
+function doOnEnter(rowId, cellInd) {
+	var odid = document.getElementById('odid['+rowId+']').value;
+	var rm = document.getElementById('norm['+rowId+']').value;
+	var reg = document.getElementById('no_reg['+rowId+']').value;
+	var nama = document.getElementById('nama['+rowId+']').value;
+	var hp = document.getElementById('no_telp['+rowId+']').value;
+	var asal = document.getElementById('asal['+rowId+']').value;
+	var tipe = document.getElementById('tipe['+rowId+']').value;
+	var dept = document.getElementById('dept['+rowId+']').value;
+	var penjamin = document.getElementById('penjamin['+rowId+']').value;
+	var dr_id = document.getElementById('dr_id['+rowId+']').value;
+	var dr_luar = document.getElementById('dr_luar['+rowId+']').value;
+	var resep = document.getElementById('pasien_resep['+rowId+']').value;
+	var pid = document.getElementById('pid['+rowId+']').value;
+	var gudang = document.getElementById('gudang['+rowId+']').value;
+	var jml_lbr_resep = 1;
+	window.opener.document.getElementById('resep').value = resep;
+	window.opener.document.getElementById('odid').value = odid;	
+	window.opener.getDataReg2(rm,reg,nama,hp,asal,tipe,dept,penjamin,dr_luar,dr_id,resep,jml_lbr_resep,pid,gudang);
+	//window.opener.clearListResep();
+	window.close();
+	//$(this).load('transaksi.php?mod=transaksi_farmasi_noheader&cmd=autoRefreshResep&{sid}');
+	//window.location.replace('?mod=resep_pasien_noheader&cmd=autoRefreshResepUpdateStatus&odid='+odid+'&{sid}');
+}
+
+mygrid = new dhtmlXGridFromTable('tblToGrid');
+mygrid.attachEvent("onRowSelect",doOnRowSelected);
+mygrid.attachEvent("onEnter", doOnEnter);
+</script>
+<!-- end transaksi_farmasi_recipe_list -->

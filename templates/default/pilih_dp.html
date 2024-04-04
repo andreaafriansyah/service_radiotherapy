@@ -1,0 +1,68 @@
+<div class='popwrap'>
+	<form method="POST" class="forms clear">
+		<header>List Of Down Payment</header>
+	    <table width="100%" class="typ1 strp">
+			<thead><th>Tanggal DP</th><th>Invoice</th><th>Nominal</th><th>PPN</th><th>Nominal+PPN</th><th>Pilih</th></thead>
+			<tbody>
+				<!-- BEGIN DYNAMIC BLOCK: listItem -->
+				<tr> 
+					<td align="center">{tgl_dp}</td>
+					<td align="center">{invoice}</td>
+					<td align="right">{vnominal}</td>
+					<td align="right">{ppn_rp}</td>
+					<td align="right">{total}</td>
+					<td align="center">
+						<input type="checkbox" id="pilih_dp{id}" name="pilih_dp[]" value="{nominal}" {checked}>
+						<input type="hidden" name="id_dp[]" id="id_dp{id}" value="{id}" />
+						<input type="hidden" name="kode_po[]" id="kode_po{id}" value="{kode_po}" />
+					</td>
+				</tr>
+				<!-- END DYNAMIC BLOCK: listItem -->
+			</tbody>
+			<tfoot>
+				<tr>
+					<td colspan="6" align="right">
+						<input type="hidden" id="total" name="total"> 
+						<input class="btn btn-default" type="button" name="input" value="  O K  " onclick="input_dp()"> 
+					</td>
+				</tr>
+			</tfoot>
+		</table>
+	</form>
+</div>
+
+<script type="text/javascript">
+	function input_dp(){
+
+      var pilih_dp     = document.getElementsByName('pilih_dp[]');
+      var id_dp     = document.getElementsByName('id_dp[]');
+      var kode_po     = document.getElementsByName('kode_po[]');
+      var total = 0;
+      var myid_dp = '';
+      var mykode_po = '';
+
+      for(var i=0; i<pilih_dp.length; i++) {
+          if(pilih_dp[i].checked){
+                total = total + parseFloat(pilih_dp[i].value);
+                myid_dp += id_dp[i].value + ','
+              }else{
+                 myid_dp += '' + ','
+              }
+          mykode_po = kode_po[i].value;
+      }
+      myid_dp = myid_dp.replace("undefined", "")
+          temp_retid_length = myid_dp.length;
+          temp_retid_terakhir = myid_dp.substr((temp_retid_length-1),1);
+          if(temp_retid_terakhir == ',')
+                myid_dp = myid_dp.substr(0,(temp_retid_length-1));
+
+      window.opener.document.getElementById('mydp'+mykode_po).innerHTML = entryFormatMoneyFloat_val(total);
+      window.opener.document.getElementById('dp'+mykode_po).value = total;
+      window.opener.document.getElementById('id_dp'+mykode_po).value = myid_dp;
+      //window.opener.hitungTotal();
+      window.opener.hitung_subtotal_new(mykode_po);
+      window.close();
+
+  }
+
+</script>

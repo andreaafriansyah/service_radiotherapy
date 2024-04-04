@@ -1,0 +1,259 @@
+<!-- movement_report.html -->
+
+<script src="images/adm.js" type="text/javascript"></script>
+<script src="images/calendar2.js" type="text/javascript"></script>
+
+<script src="images/calendar2-en.js" type="text/javascript"></script>
+<script src="images/calendar2-start.js" type="text/javascript"></script>
+<script type="text/javascript" language="javascript">
+
+function PopupPrint() 
+{
+   var data;
+   
+	data ='&tgl1='+document.getElementById('tgl1').value;
+	data = data + '&tgl2='+document.getElementById('tgl2').value;
+	data = data + '&brg='+document.getElementById('brg1').value;
+	data = data + '&brg2='+document.getElementById('brg2').value;
+	data = data + '&kode_gk='+document.getElementById('kode_gk').value;
+	data = data + '&kel_brg='+document.getElementById('kel_brg').value;
+	if (document.getElementById('transfer').checked==true){data = data + '&transfer=yes';}
+	if (document.getElementById('by').checked==true){data = data + '&departement='+document.getElementById('by').value;}
+	if (document.getElementById('all').checked==true){data = data + '&departement='+document.getElementById('all').value;}
+	if (document.getElementById('notype').checked==true){data = data + '&item='+document.getElementById('notype').value;}
+	if (document.getElementById('type').checked==true){data = data + '&item='+document.getElementById('type').value;}
+	NewWindow('print.php?mod=print_movement_report&xls=print'+data,'print_penerimaan', 1500, 800,'yes');
+}
+</script>
+
+<h1>{TITLE}</h1>
+<!-- BEGIN DYNAMIC BLOCK: xlshide -->
+        <form id="srch" action="" method="GET" id="frm1" name="frm1" style="width: 500px;" class="centered">
+        <input type="hidden" name="mod" value="farmasi_transfer_obat_alkes" />
+        <input type="hidden" name="cmd" value="movement_report" />
+        <input type="hidden" name="xls" value="" />
+        <table class="mainTable"  width="100%">
+        <tr>
+        	<td class="label">{tanggal} </td>
+        	<td><input type="text" name="tgl1" id="tgl1" size="11" maxlength="10" value="{tgl1}" readonly="readonly" /> 
+        	<img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl1', 'dd-mm-y')" /> :::: 
+        	<input type="text" name="tgl2" id="tgl2" size="11" maxlength="10" value="{tgl2}" readonly="readonly" /> 
+        	<img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl2', 'dd-mm-y')" />
+        	</td>
+            <td class="label">
+                <b>Option</b>
+            </td>
+            
+        </tr>
+        <tr>
+        	<td class="label">{barang} </td>
+        	<td>
+                <input type="text" name="brg" value="{brg}" size="8" id="brg1" />
+                <input type="button" value="..." id="item1" class="button" />
+                sampai
+                <input type="text" name="brg2" value="{brg2}" size="8" id="brg2" />
+                <input type="button" value="..." id="item2" class="button" />
+            </td>
+        	<td class="label"> 
+                <input type="radio" value="depby" {CHDEPBY} name="departement" class="dep" id="by" />
+                By Departement
+                <br />
+                <input type="radio" value="depall" {CHDEPALL} name="departement" class="dep" id="all" />
+                ALL Departement
+                
+            </td>
+        	
+        </tr>
+        <tr>	
+        	<td class="label">Departement </td>
+        	<td>{COMBOGK}</td>
+       	  <td class="label">
+                <input type="radio" value="notype" {CHNOT} name="item" class="item" id="notype" />
+                Item
+                <br />
+                <input type="radio" value="type" {CHT} name="item"  class="item" id="type"/>
+                Kategori Item </td>
+        	
+        </tr>
+        <tr>	
+        	<td class="label">Kategori Item</td>
+        	<td>{COMBOKELBRG}</td>
+        	<td class="label"><input type="checkbox" name="transfer" id="transfer" value="yes" {VTRANSFER} /> Include Room Transfer</td>
+        	
+        </tr>
+        </table>
+        	<input type="submit" value="Search" name="search" onclick="frm1.xls.value='';" /> &nbsp;
+            <input type="button" value=" &nbsp; x l s &nbsp; " onclick="frm1.xls.value='yes';frm1.submit();" /> &nbsp;
+            <input type="button" value="Print" name="btn_print" onclick="PopupPrint();" />
+        	
+        </form>
+<!-- END DYNAMIC BLOCK: xlshide -->
+
+<div class="listing">
+<div class="listWrap">
+<table width="2000" id="mainTable" >
+  <thead align="center">  
+       <tr> 
+        <th rowspan="2">{MOVEDATE}</th>  
+      
+        <th rowspan="2">{REFNO}</th>
+        <th rowspan="2">{TRANSTYPE}</th>
+        <!--<th>{BATCH}</th>-->
+        <th rowspan="2">{EXPDATE}</th>
+        <th rowspan="2">Batch Number</th>
+        <th rowspan="2">{UOM}</th>
+        <th rowspan="2">{WACOST}</th>
+        <th colspan="2">LOCATION</th>
+        <th colspan="4">QUANTITY / AMOUNT</th>
+        <th colspan="2">BALANCE</th>      
+      </tr>
+      <tr>
+        <th>{FROM}</th>
+        <th>{TO}</th>
+        <th>{OUT}</th>
+        <th>{AMOUNT OUT}</th>
+        <th>{IN}</th>   
+        <th>{AMOUNT IN}</th>
+        <th>{QTY}</th>
+        <th>{AMOUNT}</th>
+      </tr>
+  </thead>
+  <tbody>
+<!-- BEGIN DYNAMIC BLOCK: row -->
+  {JUMLAH}    
+  {JUDUL}
+  {JQTY}  
+  <tr> 
+    <td>{VMOVEDATE}</td>     
+    
+    <td>{VREFNO}</td>
+    <td>{VTRANSTYPE}</td>
+    <!--<td align="center">{VBATCH}</td>-->
+    <td>&nbsp;{VEXPDATE}</td>
+    <td>{VBATCH}</td>
+    <td>&nbsp;{VUOM}</td>
+    <td>&nbsp;{VWACOST}</td>
+    <td>{VFROM}</td>
+    <td>{VTO}</td>
+    <td align="right">{VOUT}</td> 
+    <td align="right">{VAMOUNT_OUT}</td>
+    <td align="right">{VIN}</td> 
+    <td align="right">{VAMOUNT_IN}</td>
+    <td align="right">{VQTY}</td> 
+    <td align="right">{VAMOUNT}</td>  
+  </tr>
+<!-- END DYNAMIC BLOCK: row -->
+</tbody>
+</table>
+    <div class="tableFoot">{PREVNEXT}</div>
+</div>
+</div>
+<script type="text/javascript">
+	if(typeof tableScroll == 'function'){tableScroll('mainTable');}
+    
+    $("input.button").click(function()
+    {
+        var thisid = $(this).attr("id");
+        NewWindow('?mod=farmasi_list_transfer_gudang&cmd=popup_movement&{SID}&item='+thisid,'detail_stok','600','600','yes');
+    });
+    
+    function addBrg(kode, item)
+    {
+        if (item=="item1")
+        {
+            $("input#brg1").val(kode);
+        }
+        else if (item=="item2")
+        {
+            $("input#brg2").val(kode);
+        }
+    }
+    
+    $("input.dep").click(function()
+    {
+        if (($(this).attr("id") == "by"))
+        {
+            $("select#kode_gk").attr("disabled", false);
+            
+        }
+        else if (($(this).attr("id") == "all"))
+        {
+            $("select#kode_gk").val("");
+            $("select#kode_gk").attr("disabled", true);
+            
+        }
+          
+    });
+    
+    $("input.item").click(function()
+    {
+        if (($(this).attr("id") == "type"))
+        {
+            $("select#kel_brg").attr("disabled", false);
+            $("input#item1").attr("disabled", true);
+            $("input#item2").attr("disabled", true);
+            $("input#brg1").attr("disabled", true);
+            $("input#brg2").attr("disabled", true);
+            $("input#brg1").val("");
+            $("input#brg2").val("");
+        }
+        else if (($(this).attr("id") == "notype"))
+        {
+            $("select#kel_brg").val("");
+            $("select#kel_brg").attr("disabled", true);
+            $("input#item1").attr("disabled", false);
+            $("input#item2").attr("disabled", false);
+            $("input#brg1").attr("disabled", false);
+            $("input#brg2").attr("disabled", false);
+        }
+    });
+    
+    $("form#srch").submit(function(event)
+    {
+        if ($("input.item#notype").attr("checked") == true)
+        {
+            if ($("input#brg1").val().trim()=="")
+            {
+                alert("Kode barang harus diisi");
+                event.preventDefault();
+            }
+        } 
+    });
+    
+    $(document).ready(function()
+    {
+        if ($("input.dep#by").attr("checked") == true)
+        {
+            $("select#kode_gk").attr("disabled", false);
+        }
+        else if ($("input.dep#all").attr("checked") == true)
+        {
+            $("select#kode_gk").val("");
+            $("select#kode_gk").attr("disabled", true);
+        }
+        
+        if ($("input.item#notype").attr("checked") == true)
+        {            
+            $("select#kel_brg").val("");
+            $("select#kel_brg").attr("disabled", true);
+            $("input#item1").attr("disabled", false);
+            $("input#item2").attr("disabled", false);
+            $("input#brg1").attr("disabled", false);
+            $("input#brg2").attr("disabled", false);
+        }
+        else if ($("input.item#type").attr("checked") == true)
+        {
+            $("select#kel_brg").attr("disabled", false);
+            $("input#item1").attr("disabled", true);
+            $("input#item2").attr("disabled", true);
+            $("input#brg1").attr("disabled", true);
+            $("input#brg2").attr("disabled", true);
+            $("input#brg1").val("");
+            $("input#brg2").val("");
+        }
+        
+        
+    });
+</script>    
+
+<!-- end movement_report.html -->

@@ -1,0 +1,71 @@
+<!-- START: list_approval_po_prn.html -->
+
+<style type="text/css">
+	table tr th { vertical-align: middle; }
+</style>
+
+<style media="print">
+	@page {
+		margin: .3in;
+		padding: 0;
+	}
+
+	.print_function { display: none; }
+</style>
+
+<div class="print_function">
+	<input type="button" value="Print" onClick="window.print();" />
+	<input type="button" value="Close" onClick="window.close();" />
+</div>
+
+<div class="print">
+	<h1>
+		{TITLE}
+		<span>{TGL} : {VTG1} S/D {VTG2}</span>
+		<span>{JENIS} : {VJENIS}</span>
+		<span>{STATUS} : {VSTATUS}</span>
+	</h1>
+
+	<table width="100%">
+		<thead>
+			<tr>
+				<th>No</th>
+				<th>{KODEPO}</th>
+				<th>{TGLPO}</th>
+				<th>{DELIVPO}</th>
+				<th>{ROOM}</th>
+				<th>{ITEM}</th>
+				<th>{QTY}</th>
+				<th>{TOTAL}</th>
+				<th>{PBF}</th>
+				<th>{DESC}</th>
+				<th>{PAY_TYPE}</th>
+				<th>{USER}</th>
+				<th>{{APPROVAL}}</th>
+				<th>{{REJECT}}</th>
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr>
+				<td align="center">{VNO}</td>
+				<td align="center">{VKODEPO}</td>
+				<td align="center">{VTGLPO}</td>
+				<td align="center">{VDELIVPO}</td>
+				<td align="center">{VROOM}</td>
+				<td>{VITEM}</td>
+				<td align="center">{VQTY}</td>
+				<td align="right">{VTOTAL}</td>
+				<td>{VPBF}</td>
+				<td align="center">{VDESC}</td>
+				<td align="center">{VPAY_TYPE}</td>
+				<td>{VUSER}</td>
+				<td>{VAPPROVAL}</td>
+				<td>{VREJECTED}</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+	</table>
+</div>
+
+<!-- END: list_approval_po_prn.html -->

@@ -1,0 +1,237 @@
+<!-- start wirstband_gizi.html -->
+<style type="text/css">
+.wristband {
+    clear: both;
+    font-family: Arial,Helvetica,sans-serif;
+    height: 4cm;
+    margin-left: 0px;
+    margin-top: 0;
+    width: 6cm;
+}
+.wristband_separator {
+    clear: both;
+    display: block;
+    height: 1px;
+}
+
+.wristband_container {
+    border: 1px solid #FFF;
+    height: 5cm;
+	padding: 3px;
+	page-break-after: auto;
+}
+.wristband_container .barcode {margin-top: -20px;}
+.wristband_container .info {
+    font-size: .9em;
+    /*border: 1px solid #FFF;*/
+}
+.wristband_container:last-child {page-break-after: auto;}
+
+.wristband_container .patient_old {font-size: 0.85em; font-weight: bold;}
+
+
+.lbl_left {float:left;margin-left:10px;}
+.lbl_center {float:left; padding-left:10px;}
+.lbl_right {float:left; padding-left:10px;}
+
+.info span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: .5em; }
+.info .gizi {font-size: 1.1em; margin-top: 5px;}
+.info .patient {font-size: 0.80em; font-weight: bold; margin-bottom: 5px;}
+.info .nama {font-size: 0.8em; font-weight: bold; margin-bottom: 5px;}
+
+</style>
+<script type="text/javascript">
+$(document).ready(function(){
+	
+	$(".toggle_container").show();
+
+	$(".trigger").click(function(){
+		$(this).toggleClass("active").prev().fadeOut("fast");
+		$(this).toggleClass("active").next().fadeOut("fast");
+		$(this).fadeOut("fast");
+	});
+
+});
+</script>
+
+<div class="print_function" style="margin:0">
+    <input type="button" value ="Print"  onClick="window.print();window.close();">
+    <input type="button" value ="{Tutup}"  onClick="window.close();">
+    <input type="button" value ="Refresh"  onClick="window.location.reload();">
+</div>
+
+<div class="print" style="padding:0; margin:0;">
+	
+<div class="lbl_left">
+	<div class="wristband">
+		<!-- BEGIN DYNAMIC BLOCK: row1 -->
+		<div class="wristband_separator"></div>
+		<div class="trigger"><a href="#"><img src="images/icons/close.png" /></a></div>
+		<div class="wristband_container">
+			<div class="info">
+                <!--<span class="patient_old" style="display: {DSPOLD} ;">[OLD RM : {VNO_RM_OLD}]</span>-->
+				<table class="info" width="100%" style="border:1px solid;">
+                    <tr>
+                        <td>{VLOGO}</td>
+                        <td colspan="3" align ="center">RUMAH SAKIT UMUM KASIH BUNDA</td>
+                    </tr>
+                    <tr>
+                          <td width="10%"class="info">Kamar</td>
+                          <td width="2%">:</td>
+                          <td>.............</td>
+                      </tr>
+                      <tr>
+                          <td>Tanggal</td>
+                          <td>: </td>
+                          <td>.............</td>
+                      </tr>
+                      <tr>
+                          <td>Nama</td>
+                          <td>: </td>
+                          <td>.............</td>
+                      </tr>
+                      <tr>
+                          <td>Diet</td>
+                          <td>: </td>
+                          <td>.............</td>
+                      </tr>  
+                </table>
+			</div>
+			<!--<div class="barcode" style="{DISPBARCODE} ;" >
+				<img src="?mod=gen_barcode&RND={RND}&pid={PID}&{SID}&png.png" style="height:30px;"/>
+			</div>-->
+		</div> 
+		<!-- END DYNAMIC BLOCK: row1 -->
+    </div>
+</div>
+
+<div class="lbl_center">
+	<div class="wristband">
+		 <!-- BEGIN DYNAMIC BLOCK: row2 --> 	
+        <div class="wristband_separator"></div>
+        <div class="trigger"><a href="#"><img src="images/icons/close.png" /></a></div>
+        <div class="wristband_container">
+        	<div class="info">
+                <table class="info" width="100%" style="border:1px solid;">
+                    <tr>
+                        <td>{VLOGO}</td>
+                        <td colspan="3" align ="center">RUMAH SAKIT UMUM KASIH BUNDA</td>
+                    </tr>
+                    <tr>
+                          <td width="10%"class="info">Kamar</td>
+                          <td width="2%">:</td>
+                          <td>.............</td>
+                      </tr>
+                      <tr>
+                          <td>Tanggal</td>
+                          <td>: </td>
+                          <td>.............</td>
+                      </tr>
+                      <tr>
+                          <td>Nama</td>
+                          <td>: </td>
+                          <td>.............</td>
+                      </tr>
+                      <tr>
+                          <td>Diet</td>
+                          <td>: </td>
+                          <td>.............</td>
+                      </tr>  
+                </table>
+            </div>
+            <!--<div class="barcode" style="{DISPBARCODE} ;" >
+				<img src="?mod=gen_barcode&RND={RND}&pid={PID}&{SID}&png.png" style="height:30px;"/>
+			</div>-->
+        </div>
+		<!-- END DYNAMIC BLOCK: row2 -->
+    </div>
+</div>
+
+<div class="lbl_right">
+	<div class="wristband">
+		 <!-- BEGIN DYNAMIC BLOCK: row3 --> 	
+        <div class="wristband_separator"></div>
+        <div class="trigger"><a href="#"><img src="images/icons/close.png" /></a></div>
+        <div class="wristband_container">
+        	<div class="info">
+                <table class="info" width="100%" style="border:1px solid;">
+                    <tr>
+                        <td>{VLOGO}</td>
+                        <td colspan="3" align ="center">RUMAH SAKIT UMUM KASIH BUNDA</td>
+                    </tr>
+                    <tr>
+                          <td width="10%"class="info">Kamar</td>
+                          <td width="2%">:</td>
+                          <td>.............</td>
+                      </tr>
+                      <tr>
+                          <td>Tanggal</td>
+                          <td>: </td>
+                          <td>.............</td>
+                      </tr>
+                      <tr>
+                          <td>Nama</td>
+                          <td>: </td>
+                          <td>.............</td>
+                      </tr>
+                      <tr>
+                          <td>Diet</td>
+                          <td>: </td>
+                          <td>.............</td>
+                      </tr>  
+                </table>
+            </div>
+            <!--<div class="barcode" style="{DISPBARCODE} ;" >
+				<img src="?mod=gen_barcode&RND={RND}&pid={PID}&{SID}&png.png" style="height:30px;"/>
+			</div>-->
+        </div>
+		<!-- END DYNAMIC BLOCK: row3 -->
+    </div>
+</div>
+
+
+<div class="lbl_right">
+    <div class="wristband">
+         <!-- BEGIN DYNAMIC BLOCK: row4 -->     
+        <div class="wristband_separator"></div>
+        <div class="trigger"><a href="#"><img src="images/icons/close.png" /></a></div>
+        <div class="wristband_container">
+            <div class="info">
+                <table class="info" width="100%" style="border:1px solid;">
+                    <tr>
+                        <td>{VLOGO}</td>
+                        <td colspan="3" align ="center">RUMAH SAKIT UMUM KASIH BUNDA</td>
+                    </tr>
+                    <tr>
+                          <td width="10%"class="info">Kamar</td>
+                          <td width="2%">:</td>
+                          <td>.............</td>
+                      </tr>
+                      <tr>
+                          <td>Tanggal</td>
+                          <td>: </td>
+                          <td>.............</td>
+                      </tr>
+                      <tr>
+                          <td>Nama</td>
+                          <td>: </td>
+                          <td>.............</td>
+                      </tr>
+                      <tr>
+                          <td>Diet</td>
+                          <td>: </td>
+                          <td>.............</td>
+                      </tr>  
+                </table>
+            </div>
+            <!--<div class="barcode" style="{DISPBARCODE} ;" >
+                <img src="?mod=gen_barcode&RND={RND}&pid={PID}&{SID}&png.png" style="height:30px;"/>
+            </div>-->
+        </div>
+        <!-- END DYNAMIC BLOCK: row4 -->
+    </div>
+</div>
+
+
+</div>
+<!-- end wirstband_gizi.html -->

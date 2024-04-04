@@ -1,0 +1,120 @@
+<!-- start inputotime.html -->
+<script language="javascript">
+function checkit(form1){
+	if((form1.durasi.value=='') || (form1.durasi.value<0) || (isNaN(form1.durasi.value))){
+		window.alert('Field Durasi Harus berisi Angka dan Lebih Besar dari 0');
+		form1.durasi.focus();
+		return false;
+	}
+	if(form1.lid.value == ''){
+		window.alert("Field Lokasi Harus Diisi");
+		form1.lid.focus();
+		return false;
+	}
+	return true;
+}
+function remove_ts(kode)
+{
+  var s = '';
+  
+  //s += '&thn=' + document.form1.bln.options[document.form1.thn.selectedIndex].value;
+  //s += '&bln=' + document.form1.thn.options[document.form1.bln.selectedIndex].value;
+
+  window.location.replace('?mod=payroll_timesheet_popup&cmd=add_timesheet_overtime&ins=remove&pid={PID}&bln={VBULAN}&thn={VTAHUN}&periodetahun={VTAHUN}&periode={VBULAN}&num='+kode+s+'&{SID}');
+  //window.alert("asdf");
+}
+function check_input(frm)
+{
+  getDateMonth();
+  if ((!checkBlankAndNumber(frm.durasi)) || (!checkBlank(frm.durasi)))
+  {
+    return false;
+  }
+   return true;
+}
+function check_ts(frm)
+{
+	 if (frm.numitem.value == '0')
+  {
+    alert('Anda Belum Memasukkan Data');
+    return false;
+  }
+  
+  return true;
+}
+function getDateMonth(){
+	var tanggal = document.form1.tgl.value;
+	var tahun = {VPERIODETAHUN};
+	
+	if(tanggal > 15){
+		var bulan = {VPERIODE} ; //asalnya disini adalah {VPeriode} - 1 riky ganti coba dicek//
+		if(bulan < 1){
+			bulan=12;
+			tahun = tahun - 1;
+		}
+	}else{		// tanggal < 16
+		var bulan = {VPERIODE};
+	}
+	
+	//document.form1.tgl.value = tanggal;
+	document.form1.bln.value = bulan;
+	document.form1.thn.value = tahun;
+	//window.alert("bulan = " + bulan);
+	//window.alert("document.form1.bln.value" + bulan);
+}
+function changeTransaksi(status){
+	if(status == "t"){
+		document.all.tgl.disabled=false;
+		document.all.form1["satuan"].value="Hours";
+	}else if(status == "f"){
+		document.all.tgl.disabled=true;
+		document.all.form1["satuan"].value="Days";
+	}
+}
+</script>  
+<h1>{TITLE}</h1>
+<form name="form1" method="post" action="?mod=payroll_otime_popup&cmd=act_tambah_otime" onSubmit="return checkit(this);">
+{MESSAGE}
+    <table width="100%">
+      <tr> 
+        <td width="30%" class="label">Name</td>
+        <td>{VNAMA} </td>
+      </tr>
+      <tr> 
+        <td class="label">Date</td>
+        
+			<td>{VTANGGAL} {VBLNSTR} {VTAHUN}</td>
+      </tr>
+      <tr> 
+        <td class="label">Periode</td>
+        
+			<td>{VPRDSTR} {VPERIODETAHUN} </td>
+      </tr>
+      <tr>
+        <td class="label">Location</td>
+        <td>{LOCATION_MENUITEM}</td>
+      </tr>
+      <tr>
+        <td class="label">Overtime Type</td>
+        <td>{OTYPE}</td>
+      </tr>      
+      <tr> 
+        <td class="label">Duration</td>
+        <td><input name="durasi" type="text" value="{VDUR}" {DISABLED}>
+          Hours 
+          </td>
+      </tr>
+    </table>
+    {VBUTTON}
+  <input name="pid" type="hidden" id="pid" value="{VPID}">
+	<input name="tgl" type="hidden" id="tgl" value="{VTANGGAL}">
+	<input name="bln" type="hidden" id="bln" value="{VBULAN}">
+	<input name="thn" type="hidden" id="thn" value="{VTAHUN}">
+	<input name="pbln" type="hidden" id="pbln" value="{VPERIODE}">
+	<input name="pthn" type="hidden" id="pthn" value="{VPERIODETAHUN}">
+	<input name="libur" type="hidden" id="libur" value="{VLIBUR}">
+	<input name="stat" type="hidden" id="stat" value="{VSTAT}">
+	<input name="checkbox" type="hidden" id="checkbox" value="{VCHECKED}">
+  </form>
+
+<!-- end inputotime.html -->

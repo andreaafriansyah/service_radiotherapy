@@ -1,0 +1,40 @@
+<!-- start order_list -->
+<table width="100%"   cellspacing="0" bgcolor="677E88">
+  <tr>
+    <td align="left"><b><font size="2" color="#FFFFFF"><img src="images/icon/warn2.gif" width="16" align="absmiddle"> {LIST}</font></b></td>
+	</tr>	
+</table>
+<br>
+{TGL_ORDER} : {VTGL_ORDER} 
+<table width="100%" height="44"   >
+  <tr bgcolor="#ADC2B3"> 
+    <td colspan="4" bgcolor="#000000"></td>
+  </tr>
+  <tr bgcolor="677E88"> 
+    <td width="18%"><div align="center"><font color="#FFFFFF">{ID_ITEM}</font></div></td>
+    <td width="12%"><div align="center"><font color="#FFFFFF">{KODE}</font></div></td>
+    <td bgcolor="677E88"><div align="center"><font color="#FFFFFF">{NM_ITEM}</font></div></td>
+    <td width="15%"><div align="center"><font color="#FFFFFF">{PCS}</font></div></td>
+  </tr>
+  <tr bgcolor="#ADC2B3"> 
+    <td colspan="4" bgcolor="#000000"></td>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr > 
+    <td onmouseout="this.style.backgroundColor='#F3F3F8'" onmouseover="this.style.backgroundColor='#E0E4E4'" style="BACKGROUND-COLOR:#F3F3F8"width="18%"><div align="center"><a href="?mod=pharmacy_order_dellist&ipoid={VIPOID}&ipoiid={VIPOIID}&{SID}">{CANCEL}</a></div></td>
+    <td width="12%"><div align="center">{CODE}</div></td>
+    <td><div align="center">{NAME}</div></td>
+    <td width="15%"><div align="center">{VJML_ORDER}</div></td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+</table>
+<table width="100%"  cellspacing="0" >
+  <tr> 
+    <td align="center">{IF_EMPTY}</td>
+  </tr>
+</table>
+<br>
+{TOMBOL}
+
+<!-- end order_list -->
+

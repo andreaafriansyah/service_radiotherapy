@@ -1,0 +1,131 @@
+<!-- start payback_dp_pasien_new.html -->
+<script language="javascript">
+
+function chkform_addform(frm)
+{
+    link = '&tgl_awal='+$('#tgl_awal').val();
+    link += '&tgl_akhir='+$('#tgl_akhir').val();
+    link += '&name='+$("#name").val();
+    link += '&pid='+$("#pid").val();
+    link += '&kelas='+$("#kelasq").val();
+    link += '&ruangan='+$("#ruanganq").val();
+    //link += '&jenis_pas='+$("[name=jenis_pas] option:selected").val();
+    //link += '&is_log='+$("input:radio[name=is_log]:checked").val();
+    link += '&is_show=t&{sid}';
+        
+    if($("#print").val()=='t'){
+        popFullScreen('{mod_excel}&prn=t'+link);
+    }else if($("#xls").val()=='t'){
+        window.location.replace('{mod_excel}&is_excel=t'+link);
+    }else{
+        window.location.replace('{ACTION}'+link);    
+    }
+    
+    $("#print").val('');
+    $("#xls").val('');
+}
+
+function printPage(){
+    document.getElementById('divButtons').style.display = 'none';
+    window.print();
+    document.getElementById('divButtons').style.display = '';
+}
+</script>
+
+<!-- BEGIN DYNAMIC BLOCK: print -->
+<div class="print_function" id="divButtons">
+  <input type="button" value="Print"  onclick="printPage();" />
+  <input type="button" value="Close" onclick="JavaScript:window.close();" />
+</div>
+<!-- END DYNAMIC BLOCK: print -->
+<div class="general-container">
+
+    <!-- BEGIN DYNAMIC BLOCK: search -->
+    <form method="POST" action="{ACTION}" name="frm" class="forms">
+        <header>{TITLE}</header>
+        <div class="padding-10 form-bg">
+            <fieldset class="fot">
+                <div>
+                    <label class="float-fix">{TANGGAL}</label>
+                    <input class="float" style="width: 30%;" type="text" size="12" name="tgl_awal" id="tgl_awal"  value="{VTGL_AWAL}" readonly> 
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl_awal', 'dd-mm-y')"></span>
+                    <span class="float" style="width: 10%; text-align: center;">-</span>
+                    <input class="float" style="width: 30%;" type="text" size="12" name="tgl_akhir" id="tgl_akhir"  value="{VTGL_AKHIR}" readonly> 
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl_akhir', 'dd-mm-y')"></span>
+                </div>
+            </fieldset>
+            <fieldset class="fot">
+                <div>
+                    <label>{NAMA}</label>
+                    <input type="text" id="name" name="name" value="{VNAME}" />
+                </div>
+            </fieldset>
+            <fieldset class="fot">
+                <div>
+                    <label>{NORM}</label>
+                    <input type="text" id="pid" name="pid" value="{VNORM}" />
+                </div>
+            </fieldset>
+            <fieldset class="fot">
+                <div>
+                    <label>Kelas</label>
+                    {VKELAS}
+                </div>
+            </fieldset>
+            <fieldset class="fot">
+                <div>
+                    <label>Ruangan</label>
+                    {COMBORUANGAN}
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <input type="hidden" name="is_show" id="is_show" />
+            <input type="hidden" name="print" id="print" />
+            <input type="hidden" name="xls" id="xls" />
+            <input class="btn btn-default" type="button" value="Cetak"onclick="javascript:$('#print').val('t');chkform_addform(this);" />
+            <input class="btn btn-default" type="button" value=" {{Simpan Ke Excel}} "onclick="javascript:$('#xls').val('t');chkform_addform(this);" />
+            <input class="btn btn-primary" name="login_button" type="button" value=" {{cari}} "onclick="document.frm.login_button.disabled=true;document.frm.login_button.bgcolor='#ABB4CC';document.frm.login_button.value='PLEASE WAIT ....';chkform_addform(this);" />
+        </footer>
+    </form>
+    <!-- END DYNAMIC BLOCK: search -->
+
+
+    <table width="100%" class="typ1 strp">
+        <thead>
+            <tr align="center"> 
+                <th width="3%"  align="center" >No.</th>
+                <th width="6%"  align="center" >No. RM</th>
+                <th width="15%"  align="center" >{{Nama}}</th>
+                <th width="11%"  align="center" >{{No Kwitansi}}</th>
+                <th width="13%" align="center" >{{Tgl Pembayaran}}</th>
+                <th width="14%" align="center" >{{Total Uang Muka}}</th>
+                <th width="14%" align="center" >{{Jml Pengembalian Uang Muka}}</th>
+                <th width="14%" align="center" >{{Total Bill Dibayar Dengan Uang Muka}}</th>
+                <th align="center" >{{Keterangan}}</th>
+            </tr>
+        </thead>
+        <form action="" method="POST" name="bill">
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr align="center"> 
+                <td align="right" bgcolor="{BGCOL}">{VNO}.</td>
+                <td align="center" bgcolor="{BGCOL}">{VRM}</td>
+                <td align="left" bgcolor="{BGCOL}">{VNAME}</td>
+                <td align="center" bgcolor="{BGCOL}">{VNKWI}</td>
+                <td align="center" bgcolor="{BGCOL}">{VTGLK} </td>
+                <td align="right" bgcolor="{BGCOL}">{VTOTUM}</td>
+                <td align="right" bgcolor="{BGCOL}">{VJUMLAH}</td>
+                <td align="right" bgcolor="{BGCOL}">{VTOTBILL}</td>
+                <td align="left" bgcolor="{BGCOL}">{VTIPE}</td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+        </form>
+        <tfoot>
+            <tr><td colspan="9" class="paging">{PREVNEXT}</td></tr>
+        </tfoot>
+    </table>
+
+</div>
+<!-- end payback_dp_pasien_new.html -->

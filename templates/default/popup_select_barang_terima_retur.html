@@ -1,0 +1,85 @@
+<!-- start popup_select_barang_terima_retur.html -->
+<script type="text/javascript" src="assets/base/scripts/system/jquery.layout.min.js"></script>
+<script type="text/javascript" src="assets/base/scripts/layout/search.popup.layout.js"></script>
+
+<script language="javascript">
+
+function input_kode(kode, stok,faktur,batch,harga)
+{
+    window.close();
+    window.opener.addBrg(kode, stok, faktur, batch,harga);
+}
+
+$(document).ready(function()
+{
+   $("input#keyw").focus(); 
+});
+</script>
+<div class="popwrap">
+  <div class="popheader clear">
+    
+    <form class="form" name="frm" class="forms" action="?mod=farmasi_retur_supplier_no_menu&cmd=popup_select_barang_terima_retur&{SID}" method="GET">
+        <header>Select Item {Terima} Retur</header>
+        <div class="padding-10 form-bg">
+            <fieldset class="hlf">
+                <div>
+                    <label>{Nama Item}</label>
+                    <input type="hidden" name="mod" value="farmasi_retur_supplier_no_menu" />
+                    <input type="hidden" name="cmd" value="popup_select_barang_terima_retur" />
+                    <input type="text" name="keyw" id="keyw" placeholder="Contoh : Paracetamol" />
+                    <input type="hidden" name="keyw_sta" id="keyw_sta" value="{VKEYSTA}" />
+                    <input type="hidden" name="kode_gk" value="{VKODEGK}" />   
+                    <input type="hidden" name="coid" value="{coid}" />    
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label>{No Surat Jalan / Faktur}</label>
+                    <input type="text" name="no_faktur" id="no_faktur" placeholder="Nomor Faktur dari supplier." />
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <input class="btn btn-primary" name="cari" type="submit" value="Cari" />
+        </footer>
+    </form>
+
+  </div>
+  <div class="popcontent">
+    
+    <table width="100%" class="typ1 strp noborder">
+        <thead align="center">
+        <tr><th>Kode Item</th>
+        <th>Nama Item</th>
+        <th>{No SJ / Faktur}</th>
+        <!--<th>{No Batch}</th>-->
+        <th>{Retur}</th>
+        <th>{Satuan}</th>
+        <th>&nbsp;</th>
+        </thead>
+        <tbody>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <tr align="left">
+        <td>{VKODE}</td>
+        <td>{VNAMA}</td>
+        <td>{VFAKTUR}</td>
+        <!--<td>{VBATCH}</td>-->
+        <td>{VSTOK}</td>
+        <td>{VSAT}</td>
+        <td align="center">
+            <input type=button class=buttons value="Select" onClick="input_kode('{VKODE}','{VSTOK}','{VFAKTUR}','{VBATCH}','{VHARGA}');">    </td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+        <tfoot>
+        <td colspan="7" align="center">&nbsp;{PREVNEXT}&nbsp;</td>
+        </tfoot>
+    </table>
+
+  </div>
+  <div class="popfooter">
+        <input class="btn btn-primary" type="button" value="Tutup" onclick="window.close();">
+  </div>
+</div>
+
+<!-- end popup_select_barang_terima_retur.html -->

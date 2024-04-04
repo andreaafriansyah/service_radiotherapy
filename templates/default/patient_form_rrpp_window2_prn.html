@@ -1,0 +1,363 @@
+<!-- START: patient_form_rrpp_window2_prn.html -->
+
+<div id="functions">
+    <ul>
+        <li><a href="#" onClick="window.print();">Cetak</a></li>
+        <li><a href="#" onClick="window.close();">Tutup</a></li>
+    </ul>
+</div>
+
+<div id="previews">
+    <div id="lhd" class="noborder">
+        <div id="ftr" class="tp3">
+            <div class="wpr">
+                <div class="lgo">
+                    <img src="{RSLOGO}">
+                </div>
+            </div>
+            <div class="wpr">
+                &nbsp;
+            </div>
+            <div class="wpr">
+                <h3 class="rgt">
+                    RINGKASAN PASIEN PULANG
+                    <span>(DISCHARGE SUMMARY)</span>
+                </h3>
+            </div>
+        </div>
+    </div>
+
+    <div>
+        <table width="100%" class="pad">
+            <tr>
+                <td colspan="2">
+                    <table width="100%" class="bdr5 pad">
+                        <thead>
+                            <tr>
+                                <th colspan="4">{{Diisi Oleh Dokter}}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td width="20%">{{Tanggal Masuk}} :</td>
+                                <td width="30%">{VTGL_MSK}</td>
+                                <td width="20%">{{Tanggal Pulang}} :</td>
+                                <td width="30%">{VTGL_PLG}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </td>
+            </tr>
+            <tr>
+                <td width="50%">
+                    <table width="100%" class="bdr5 pad">
+                        <thead>
+                            <tr>
+                                <th>{{Indikasi Pasien Dirawat}}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    <div style="height: 60px;">
+                                        {alasan_masuk}
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </td>
+                <td>
+                    <table width="100%" class="bdr5 pad">
+                        <thead>
+                            <tr>
+                                <th>{{Pemeriksaan Penunjang (LAB, RONTGEN, DLL)}}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    <div style="height: 60px;">
+                                        {laboratorium}
+                                        {radiologi}
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </td>
+            </tr>
+            <tr>
+                <td width="50%">
+                    <table width="100%" class="bdr5 pad">
+                        <thead>
+                            <tr>
+                                <th colspan="4">{{Pemeriksaan Fisik}}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td colspan="4">
+                                    <div style="height: 88px;">
+                                        {pemeriksaan}
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td width="25%">{{TEKANAN DARAH}} : </td>
+                                <td width="25%">{td}&nbsp;&nbsp;&nbsp;mmHg</td>
+                                <td width="25%">{{NADI}} : </td>
+                                <td width="25%">{nadi}&nbsp;&nbsp;&nbsp;x/menit</td>
+                            </tr>
+                            <tr>
+                                <td>{{SUHU}} : </td>
+                                <td>{suhu}&nbsp;&nbsp;&nbsp;&deg;C</td>
+                                <td>{{FREKUENSI NAFAS}} : </td>
+                                <td>{rr}&nbsp;&nbsp;&nbsp;x/menit</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </td>
+                <td>
+                    <table width="100%" class="bdr5 pad">
+                        <thead>
+                            <tr>
+                                <th colspan="5">{{Kondisi Saat Pulang}}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>{{KEADAAN UMUM}}</td>
+                                <td colspan="4">: {kondisi_umum}</td>
+                            </tr>
+                            <tr>
+                                <td>{{KESADARAN}}</td>
+                                <td colspan="4">: {kesadaran}</td>
+                            </tr>
+                            <tr>
+                                <td width="15%">{{TANDA VITAL}}</td>
+                                <td width="15%">: {{TEKANAN DARAH}}</td>
+                                <td width="20%">: {td}&nbsp;&nbsp;&nbsp;mmHg</td>
+                                <td width="15%">{{SUHU}}</td>
+                                <td width="20%">: {suhu}&nbsp;&nbsp;&nbsp;&deg;C</td>
+                            </tr>
+                            <tr>
+                                <td></td>
+                                <td>: {{FREKUENSI NAFAS}}</td>
+                                <td>: {rr}&nbsp;&nbsp;&nbsp;x/menit</td>
+                                <td>{{NADI}}</td>
+                                <td>: {nadi}&nbsp;&nbsp;&nbsp;x/menit</td>
+                            </tr>
+                            <tr>
+                                <td colspan="2">{{CATATAN PENTING (KONDISI SAAT INI)}}</td>
+                                <td colspan="3">
+                                    <div style="height: 40px;">
+                                        : {catatan_penting}
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </td>
+            </tr>
+            <tr>
+                <td width="50%">
+                    <table width="100%" class="bdr5 pad">
+                        <thead>
+                            <tr>
+                                <th>{{Diagnosa Masuk}}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    <div style="height: 70px;">
+                                        {diagnosa_masuk}
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </td>
+                <td>
+                    <table width="100%" class="bdr5 pad">
+                        <thead>
+                            <tr>
+                                <th colspan="2">{{Diagnosa Keluar}}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td width="20%">{{DIAGNOSA UTAMA}} :</td>
+                                <td>
+                                    <div style="height: 30px;">
+                                        {diagnosa_utama}    
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>{{DIAGNOSA SEKUNDER}} :</td>
+                                <td>
+                                    <div style="height: 30px;">
+                                        {diagnosa_sekunder}    
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </td>
+            </tr>
+            <tr>
+                <td width="50%">
+                    <table width="100%" class="bdr5 pad">
+                        <thead>
+                            <tr>
+                                <th>{{Tindakan Selama DiRumah Sakit}}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    <div style="height: 80px;">
+                                        {tdk_dokter}
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </td>
+                <td>
+                    <table width="100%" class="bdr5 pad">
+                        <thead>
+                            <tr>
+                                <th>{{Terapi / Obat Yang Diberikan Selama Dirawat}}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    <div style="height: 80px;">
+                                        {terapi}
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </td>
+            </tr>
+            <tr>
+                <td colspan="2">
+                    <table width="100%" class="bdr5 pad">
+                        <thead>
+                            <tr>
+                                <th colspan="2">{{Alasan Pulang}}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td width="20%">{CHKSBH_PRN} {{Sembuh}}</td>
+                                <td width="20%">{CHKPRS_PRN} {{Pindah Rumah Sakit Lain}}</td>
+                            </tr>
+                            <tr>
+                                <td>{CHKBOP_PRN} {{Dapat Berobat Jalan}}</td>
+                                <td>{CHKAPS_PRN} {{Atas Permintaan Sendiri}}</td>
+                            </tr>
+                            <tr>
+                                <td>{CHKDEAD_PRN} {{Meninggal}}</td>
+                                <td>
+                                    {CHKOTHER_PRN} {{Lainnya}}
+                                    <label style="margin-left: 20px;">: {keadaan_pulang_lain}</label>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </td>
+            </tr>
+            <tr>
+                <td width="50%">
+                    <table width="100%" class="bdr5 pad">
+                        <thead>
+                            <tr>
+                                <th>{{Intruksi Tindakan Lanjut}}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    <div style="height: 110px;">
+                                        {tindak_lanjut}
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </td>
+                <td>
+                    <table width="100%" class="bdr5 pad">
+                        <thead>
+                            <tr>
+                                <th>{{Terapi / Obat Yang Dibawa Pulang}}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    <div style="height: 110px;">
+                                        {obat}
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </td>
+            </tr>
+            <tr>
+                <td width="50%"></td>
+                <td align="right">{RSCITY}, {VNOW}</td>
+            </tr>
+            <tr>
+                <td width="50%">
+                    <table width="30%" class="bdr5 pad">
+                        <thead>
+                            <tr>
+                                <th>{{Pasien / Keluarga}}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr style="height: 70px;">
+                                <td></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </td>
+                <td align="right">
+                    <table width="30%" class="bdr5 pad">
+                        <thead>
+                            <tr>
+                                <th>{{Dokter Yang Merawat}}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr style="height: 70px;">
+                                <td></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </td>
+            </tr>
+            <tr>
+                <td width="50%" colspan="2">
+                    <div id="hhr" class="hlf">
+                        <ul style="font-style: italic;">
+                            <li><span>{{Putih}}</span>: Rekam Medis</li>
+                            <li><span>{{Merah}}</span>: Billing</li>
+                            <li><span>{{Kuning}}</span>: Pasien / Dokter Keluarga</li>
+                        </ul>
+                    </div>
+                </td>
+            </tr>
+        </table>
+    </div>
+</div>
+
+<!-- END: patient_form_rrpp_window2_prn.html -->

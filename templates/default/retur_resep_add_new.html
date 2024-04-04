@@ -1,0 +1,378 @@
+<!-- start retur_resep_add_new.html -->
+
+<script src="images/adm.js" type=text/javascript></script>
+<script src="images/calendar2.js" type=text/javascript></script>
+
+<script src="images/calendar2-en.js" type=text/javascript></script>
+<script src="images/calendar2-start.js" type=text/javascript></script>
+
+<script>
+
+function add_item(bprid,bpid,bill_no,kode_brg,nama_barang,ygsudah,vol,kode_satuan, amount_sales, ratarata, coaid_credit, coaid_debet, coaid_sales_debet, isdijamin, no_resep, discount, vol_ruangan,potongan,harga_asli)
+{
+  var tblList = document.getElementById("list_barang");
+  var tblBody = tblList.tBodies[0];
+
+  var r0 = $(tblBody).find('td:eq(1)').html();
+
+  console.log(r0);
+
+  if ( r0 && r0.includes(kode_brg) ) {
+  	return 'atuh';
+  }
+
+	var lastRow = tblBody.rows.length;
+	var row     = tblBody.insertRow(lastRow);				
+    
+	row.setAttribute("class", "odd");
+    
+    var newCell = row.insertCell(0);
+    newCell.align='center';
+	newCell.innerHTML = bill_no+'<input name="bprid[]" type="hidden" value="'+bprid+'" /><input name="bpid[]" type="hidden" value="'+bpid+'" /><input name="coaid_credit[]" type="hidden" value="'+coaid_credit+'" /><input name="coaid_debet[]" type="hidden" value="'+coaid_debet+'" /><input name="coaid_sales_debet[]" type="hidden" value="'+coaid_sales_debet+'" />';
+	
+    var newCell = row.insertCell(1);
+    newCell.align='center';
+	newCell.innerHTML = kode_brg+'<input name="kode_brg[]" id="kode_brg[]" type="hidden" value="'+kode_brg+'" />';
+	
+    var newCell = row.insertCell(2);
+	newCell.innerHTML = nama_barang+'<input name="nama_barang[]" type="hidden" value="'+nama_barang+'" /><input name="no_resep[]" type="hidden" value="'+no_resep+'" />';
+	
+    var newCell = row.insertCell(3);
+    newCell.align='right';
+	newCell.innerHTML = vol+'<input name="vol[]" type="hidden" value="'+vol+'" />';
+	
+    var newCell = row.insertCell(4);
+    newCell.align='center';
+	newCell.innerHTML = kode_satuan+'<input name="kode_satuan[]" type="hidden" value="'+kode_satuan+'" />';
+	
+    var newCell = row.insertCell(5);
+    newCell.align='right';
+	newCell.innerHTML = harga_asli+'<input name="amount_sales[]" type="hidden" value="'+amount_sales+'" /><input name="discount[]" type="hidden" value="'+discount+'" />';
+  
+	var newCell = row.insertCell(6);
+    newCell.align='right';
+  newCell.innerHTML = potongan+'%';
+  
+	var newCell = row.insertCell(7);
+    newCell.align='right';
+	newCell.innerHTML = ratarata+'<input name="ratarata[]" type="hidden" value="'+ratarata+'" />';
+    
+	var newCell = row.insertCell(8);
+    newCell.align='right';
+	newCell.innerHTML = ygsudah+'<input name="ygsudah[]" type="hidden" value="'+ygsudah+'" />';
+	
+	var newCell = row.insertCell(9);
+    newCell.align='center';
+	newCell.innerHTML = '<input class="float" type=text name="vtglexp[]" id="vtglexp'+lastRow+'" size=10 maxlength=10 value="{vtglexp}" style="width:100px"><span class="float fas fa-calendar-alt append" onclick="return showCalendar(\'vtglexp'+lastRow+'\', \'dd-mm-y\')" ></span> ';
+		
+    var newCell = row.insertCell(10);
+    newCell.align='center';
+	newCell.innerHTML = '<input name="batch[]" type="text" value="-" size=5 />';
+	
+    var newCell = row.insertCell(11);
+    newCell.align='center';
+	//newCell.innerHTML = '<input name="volretur[]" type="text" value="" size=5 onChange="cek_jumlah(this,'+bprid+',\''+kode_brg+'\','+vol+','+ygsudah+')" />';
+	newCell.innerHTML = '<input name="volretur[]" type="text" value="'+vol_ruangan+'" size=5 onChange="cek_jumlah(this,'+bprid+',\''+kode_brg+'\','+vol+','+ygsudah+')" />';
+	
+	var newCell = row.insertCell(12);
+    newCell.align='center';
+	newCell.innerHTML = kode_satuan+'<input name="kode_satuanretur[]" type="hidden" value="'+kode_satuan+'" />';	
+																																																																								
+	var newCell = row.insertCell(13);
+    newCell.align='center';
+	newCell.innerHTML = '<input name="subtotcash[]" size="13" type="text" value="" readonly="readonly" />';																																																																								
+	
+	var newCell = row.insertCell(14);
+    newCell.align='center';
+	newCell.innerHTML = '<input name="subtotjamin[]" size="13" type="text" value="" readonly="readonly" />';
+																																																																																		
+	var newCell = row.insertCell(15);
+    newCell.align='center';
+	newCell.innerHTML = isdijamin+'<input name="isdijamin[]" type="hidden" value="'+isdijamin+'" />';
+																																																																									
+	var newCell = row.insertCell(16);
+    newCell.align='center';
+	newCell.innerHTML = "<a href=\"#bottom\"><img src=\"images/mark1.gif\" onclick=\"removeRow(" + lastRow + ")\" border=\"0\" alt=\"Remove this item\" title=\"Hapus Item\" /></a>";
+
+	//var volretur = document.getElementsByName("volretur[]")[lastRow];
+	var volretur = document.getElementsByName("volretur[]");
+	cek_jumlah(volretur[lastRow].value, bprid, kode_brg, vol, ygsudah);
+}
+
+function removeRow(id) 
+{
+    var tblList    = document.getElementById("list_barang");
+    var tblBody    = tblList.tBodies[0];
+    	
+    tblBody.deleteRow(id);
+	update_index();
+	
+	hitung_total();
+}
+
+function update_index() 
+{
+    var tblList         = document.getElementById("list_barang");
+    var tblBody         = tblList.tBodies[0];	
+		
+    for (var i = 0; i < tblBody.rows.length; i++) 
+	{		
+	    tblBody.rows[i].cells[15].innerHTML  = "<a href=\"#bottom\"><img src=\"images/mark1.gif\" onclick=\"removeRow(" + i + ")\" border=\"0\" alt=\"Remove this item\" title=\"Hapus Item\" /></a>";
+    }
+}
+
+function cek_jumlah(objitem, idbprid, idbrg, maxretur, ygsudah) 
+{
+    var tblList         = document.getElementById("list_barang");
+    var tblBody         = tblList.tBodies[0];	
+		
+    var vkode_brg = document.getElementsByName('kode_brg[]');
+    var vnama_brg = document.getElementsByName("nama_barang[]");
+    var vjumlah = document.getElementsByName("volretur[]");
+    var vbprid = document.getElementsByName("bprid[]");
+	
+	jml = 0;
+	batal = false;
+	vindex = 0;
+	
+    for (var i = 0; i < tblBody.rows.length; i++) 
+	{
+		if(vkode_brg[i].value == idbrg && vbprid[i].value == idbprid)
+		{
+			if(vjumlah[i].value!='') 
+			{
+				//alert(parseInt(vjumlah[i].value));
+				jml = parseInt(jml) + parseInt(vjumlah[i].value);
+				if(jml > (parseInt(maxretur) - parseInt(ygsudah)))
+				{
+					vindex = i;
+					batal = true;
+				}
+			}	
+		}
+	}
+	
+	if(batal==true)
+	{
+		alert('Jumlah retur tidak boleh lebih besar dari total pembelian.');
+		objitem.value = '';
+	}
+	
+	hitung_total();
+}
+
+function cek_sebelum_submit()
+{
+    var tblList         = document.getElementById("list_barang");
+    var tblBody         = tblList.tBodies[0];	
+		
+    var vnama_brg = document.getElementsByName("nama_barang[]");
+    var vjumlah = document.getElementsByName("volretur[]");
+
+    if (document.getElementById("kode_gk").value == '')
+	{
+		alert('Gudang Penerima Tidak Boleh Kosong');
+		return false;
+	}
+	
+	batal = false;
+	
+    for (var i = 0; i < tblBody.rows.length; i++) 
+	{
+		if(vjumlah[i].value == '' || parseInt(vjumlah[i].value) == 0)
+		{
+			batal = true;
+		}
+	}
+	
+	if(batal==true)
+	{
+		alert('Jumlah retur tidak boleh kosong atau nol.');
+		return false;
+	}
+	
+	return true;
+}
+
+function hitung_total()
+{
+    var tblList         = document.getElementById("list_barang");
+    var tblBody         = tblList.tBodies[0];	
+		
+    var vamount_sales = document.getElementsByName("amount_sales[]");
+    var vjumlah = document.getElementsByName("volretur[]");
+	var isdijamin = document.getElementsByName("isdijamin[]");
+	
+	var subtotcash = document.getElementsByName("subtotcash[]");
+	var subtotjamin = document.getElementsByName("subtotjamin[]");
+	
+	var totcash = document.getElementById("totcash");
+	var totjamin = document.getElementById("totjamin");
+	
+	vtotal = 0;
+	vsubtot = 0;
+	vtotcash = 0;
+	vtotjamin = 0;
+	
+    for (var i = 0; i < tblBody.rows.length; i++) 
+	{
+		subtot = 0;
+		if(vjumlah[i].value != '')
+		{
+			vsubtot = parseInt(vamount_sales[i].value) * parseInt(vjumlah[i].value);
+			if(isdijamin[i].value=='yes')
+			{
+				subtotjamin[i].value = vsubtot;
+				vtotjamin = parseInt(vtotjamin) +  vsubtot;
+			}
+			else
+			{
+				subtotcash[i].value = vsubtot;
+				vtotcash = parseInt(vtotcash) +  vsubtot;
+			}			
+			
+		}
+	}
+	
+	totcash.value = vtotcash;
+	totjamin.value = vtotjamin;
+	//alert(vtotcash);
+}
+
+function clearList() {
+	var tblList     = document.getElementById("list_barang");
+    var tblBody     = tblList.tBodies[0];
+	var lastRow     = tblBody.rows.length;
+    
+    for(var i=lastRow-1;i>=0;i--) {
+		removeRow(i);
+	}
+	
+	document.getElementById("totcash").value = '';
+	document.getElementById("totjamin").value = '';
+}
+
+/*$(document).ready(function() {
+	$("#kode_gk").change(function(){
+		clearList();
+	});
+});*/
+
+function cariItem () {
+	var kode_gk = document.getElementById('kode_gk').value;
+
+	/*if (kode_gk == '')
+	{
+		alert('Gudang Penerima Tidak Boleh Kosong');
+		return false;
+	}*/
+
+	NewWindow('?mod=retur_resep_popup&cmd=pilih_item&regpid={REGPID}&kode_gk='+kode_gk+'&{SID}', 'select_item', 1000, 550, 'yes');
+}
+
+function cariItemRuangan () {
+	var kode_gk = document.getElementById('kode_gk').value;
+
+	NewWindow('?mod=retur_resep_popup&cmd=pilih_retur_ruangan&regpid={REGPID}&kode_gk='+kode_gk+'&{SID}', 'select_item', 1000, 550, 'yes');
+}
+</script>
+
+
+<div class="general-container">
+<form action="?mod=retur_resep&cmd=act_retur_resep&{SID}" id="frm" name="frm" method="post" onsubmit="return cek_sebelum_submit();" class="forms">
+<header>{TITLE}</header>
+<table width="100%" class="typ1 strp">
+	<tr>
+        <td class="label" width="20%">{noretur}</td>
+        <td><font color="red">{vnoretur}</font></td>
+        <td class="label">{gudang}</td>
+        <td>{cmbgudang}</td>
+	</tr>
+	<tr>
+	  <td class="label">{tglretur}</td>
+	  <td><!--<input type=text name="vtglretur" id="vtglretur" size=11 maxlength=10 value="{vtglretur}" />
+        <img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('vtglretur', 'dd-mm-y')" /> {VHH} : {VII}-->
+        <font color="red"> {vnoretur}</font></td>
+	  <td class="label">&nbsp;</td>
+	  <td>&nbsp;</td>
+    </tr>
+	<tr>
+        <td class="label" width="20%">{noreg}<input type="hidden" name="regpid" id="regpid" value="{vregpid}" /></td>
+        <td width="30%">{vnoreg}<input type="hidden" name="noreg" id="noreg" value="{vnoreg}" /></td>
+        <td class="label" width="20%">&nbsp;</td>
+        <td width="30%">&nbsp;</td>
+    </tr>
+	<tr>
+	  <td class="label">{tglreg}</td>
+	  <td>{vtglreg}</td>
+	  <td class="label">{dept}</td>
+	  <td>{vdept}</td>
+    </tr>
+	<tr>
+        <td class="label">{norm}</td>
+        <td><strong>{vnorm}<input type="hidden" name="pid" id="pid" value="{vpid}" /><input type="hidden" name="norm" id="norm" value="{vnorm}" /></strong></td>
+        <td class="label">{dok}</td>
+        <td>{vdok}</td>
+    </tr>
+	<tr>
+        <td class="label">{namapasien}</td>
+        <td><strong>{vnamapasien}</strong><input type="hidden" name="nama_pasien" id="nama_pasien" value="{vnamapasien}" /></td>
+        <td class="label">{penjamin}</td>
+        <td>{vpenjamin}
+        <input type="hidden" name="ifirm_id" id="ifirm_id" value="{vifirm_id}" /></td>
+    </tr>
+</table>
+
+<footer>
+<!--input type="button" value="Add Item" onclick="NewWindow('?mod=retur_resep_popup&cmd=pilih_item&no_resep={NORESEP}&regpid={REGPID}&{SID}', 'select_item', 800, 550, 'yes');">
+<input type="button" value="Add Retur Dari Ruangan" onclick="NewWindow('?mod=retur_resep_popup&cmd=pilih_retur_ruangan&no_resep={NORESEP}&regpid={REGPID}&{SID}', 'select_item', 800, 550, 'yes');"-->
+<input type="button" value="Add Item" onclick="cariItem();" class="btn btn-small btn-primary" />
+<!--input type="button" value="Add Retur Dari Ruangan" onclick="cariItemRuangan();" /-->
+</footer>
+
+<table width="100%"  id="list_barang" class="typ1 strp" >
+    <thead>
+        <tr>
+          <th rowspan="2">{nobill}</th>
+          <th rowspan="2" width="50">{kodebrg}</th>
+          <th rowspan="2">{namabrg}</th>
+          <th colspan="5">{transaksi}</th>
+          <th rowspan="2" width="50">{yangsudah}</th>
+          <th colspan="4">{retur}</th>
+          <th colspan="2">{subtotal}</th>
+          <th rowspan="2">{dijamin}</th>
+          <th rowspan="2">{fungsi}</th>
+        </tr>
+        <tr>
+            <th>{jumlahtrans}</th>
+            <th>{satuantrans}</th>
+            <th>{hargatrans}</th>
+						<th>Potongan</th>
+            <th>{ratatrans}</th>
+            <th>{expdate}</th>
+            <th>{Batch}</th>
+            <th>{jumlahretur}</th>
+            <th>{satuanretur}</th>
+            <th>{cash}</th>
+            <th>{dijamin}</th>
+        </tr>
+    </thead>
+    <tbody>
+    </tbody>
+    <tfoot>
+    	<tr align="right">
+    		<td colspan="13" class="green"><strong> Total </strong></td>
+    		<td class="green"><input name="totcash" id="totcash" type="text" size="13" readonly="readonly" /></td>
+    		<td class="green"><input name="totjamin" id="totjamin" type="text" size="13" readonly="readonly" /></td>
+    		<td class="green"> </td>
+    		<td class="green"> </td>
+        </tr>
+    </tfoot>
+</table>
+<footer>
+<input name="submit" type="submit" value="Simpan" class="btn btn-small btn-primary" />
+</footer>
+</form>
+</div>
+
+<!-- end retur_resep_add_new.html -->

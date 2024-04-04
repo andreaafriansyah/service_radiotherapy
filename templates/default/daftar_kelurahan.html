@@ -1,0 +1,84 @@
+<!-- B: daftar_kelurahan.html -->
+<div class="general-container">
+
+	<form name="frm" id="frm" method="GET" action="" class="forms">
+		<input type="hidden" name="mod" value="region" />
+		<input type="hidden" name="cmd" value="daftar_kelurahan" />
+		<header>{{Daftar Kelurahan}}</header>
+		<div class="padding-10 form-bg">
+			<fieldset class="fot">
+				<div>
+					<label>{{Propinsi}}</label>
+					{combo_propinsi}
+				</div>
+			</fieldset>
+			<fieldset class="fot">
+				<div>
+					<label>{{Kota/Kabupaten}}</label>
+					{combo_kabupaten}
+				</div>
+			</fieldset>
+			<fieldset class="fot">
+				<div>
+					<label>{{Kecamatan}}</label>
+					{combo_kecamatan}
+				</div>
+			</fieldset>
+			<fieldset class="fot">
+				<div>
+					<label>{{Kelurahan/Kode Pos}}</label>
+					<input type="text" name="kelurahan" id="kelurahan" value="{txt_kelurahan}" />
+				</div>
+			</fieldset>
+			<fieldset class="fot">
+				<div>
+					<label>{{Status Aktif}}</label>
+					{combo_status}
+				</div>
+			</fieldset>
+		</div>
+		<footer>
+			<div class="left">
+				<input class="btn btn-default" type="button" name="Button"  value="Tambah" onClick="NewWindow('?mod=region_nh&cmd=form_kelurahan&{SID}','p_form_kelurahan', 600, 600, 'yes'); return false;" />
+			</div>
+			<input class="btn btn-primary" type="submit" name="Submit" value="Cari"  />
+		</footer>
+	</form>
+
+	<table width="100%" class="typ1 strp">
+		<thead>
+		<tr>
+			<th width="5%">{{No}}</th>
+			<th width="20%">{{Propinsi}}</th>
+			<th width="20%">{{Kota/Kabupaten}}</th>
+			<th width="20%">{{Kecamatan}}</th>
+			<th>{{Kelurahan/Kode Pos}}</th>
+			<th colspan="2" width="10%">{{Fungsi}}</th>
+		</tr>
+		</thead>
+		<tbody>
+		<!-- BEGIN DYNAMIC BLOCK: row -->
+		<tr>
+			<td align="center">{vno}</td>
+			<td>{provinsi}</td>
+			<td>{kabupaten}</td>
+			<td>{kecamatan}</td>
+			<td>{kelurahan}</td>
+			<td align="center">
+				<a href="?mod=region_nh&cmd=form_kelurahan&id={id}" onClick="NewWindow(this.href,'p_form_kelurahan', 600, 600, 'yes'); return false;" style="text-decoration:none;"><input type="button" class="btn btn-secondary" value="{{Edit}}" /></a>
+			</td>
+			<td align="center">
+				<a href="?mod=region&cmd=update_status&act=kelurahan&id={id}" onClick="if(confirm('{title_del} {kelurahan}?')) { window.location.replace(this.href); } return false;" style="text-decoration:none;"><input type="button" class="btn btn-secondary" value="{title_del}" /></a>
+			</td>
+		</tr>
+		<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+		<tfoot>
+			<tr>
+				<td class="paging" colspan="7">{PREVNEXT}</td>
+			</tr>
+		</tfoot>
+	</table>
+
+</div>
+<!-- E: daftar_kelurahan.html -->

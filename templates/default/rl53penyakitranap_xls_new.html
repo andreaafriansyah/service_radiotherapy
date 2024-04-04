@@ -1,0 +1,68 @@
+<!-- start rl53penyakitranap_xls_new.html -->
+<script language="javascript">
+
+function print_and_close()
+{
+	/*document.getElementById('pengirim').style.border = 0;
+	document.getElementById('penerima').style.border = 0;
+	document.getElementById('d').style.border = 0;
+	document.getElementById('m').style.border = 0;
+	document.getElementById('y').style.border = 0;
+	document.getElementById('h').style.border = 0;
+	document.getElementById('i').style.border = 0;
+	document.getElementById('tgl').style.border = 0;
+	document.getElementById('jam').style.border = 0;
+	document.getElementById('lain').style.border = 0;
+	document.getElementById('lain').style.overflow = 'hidden';
+	document.getElementById('tombol').style.visibility='hidden';
+	document.getElementById('tombol2').style..visibility='hidden';*/
+	
+	window.print();
+		
+	window.close();
+	
+}
+</script>
+
+<table width="100%" border="1" cellspacing="2" cellpadding="5">
+      <tr align="center">
+      	<td  width="5%" class="label">Kode Provinsi</td>
+        <td  width="5%" class="label">KAB/KOTA</td>
+        <td  width="5%" class="label">Kode RS</td>
+        <td  width="5%" class="label">Nama RS</td> 
+        <td  width="5%" class="label">Bulan</td> 
+        <td  width="5%" class="label">Tahun</td> 
+        <td  width="5%" class="label">No Urut</td>
+        <td   width="10%"class="label">KODE ICD 10</td>
+        <td  class="label">Deskripsi</td>
+        <td class="label">Pasien Keluar hidup Menurut jenis Kelamin LK</td>
+        <td class="label">Pasien Keluar hidup Menurut jenis Kelamin PR</td>
+        <td  class="label">Pasien Keluar Mati Menurut JK LK </td>
+        <td  class="label">Pasien Keluar Mati Menurut JK PR</td>
+        <td  class="label">Total All</td>
+      </tr>
+      
+      
+          <!-- BEGIN DYNAMIC BLOCK: row -->
+      <tr>
+      	<td  width="2%">{VKODE_PROV}</td>
+        <td width="5%" >{VCITY}</td>
+        <td>{VKODE_RS}</td>
+        <td>{VNAMA_RS}</td>
+        <td>{VBULAN}</td>
+        <td>{VTAHUN}</td>
+        <td align="center" width="2%">{VNO}</td>
+        <td width="5%" align="center">{kode}</td>
+        <td>{nama}</td>
+        <td align="center">{male}</td>
+        <td align="center">{female}</td>
+        <td align="center">{mati_LK}</td>
+        <td align="center">{mati_PR}</td>
+        <td align="center">{vtotal_all}</td>
+      </tr>
+          <!-- END DYNAMIC BLOCK: row -->
+    </table>
+    
+    
+
+<!-- end rl53penyakitranap_xls_new.html -->

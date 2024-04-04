@@ -1,0 +1,107 @@
+<!-- start jurnal_koreksi.html -->
+
+<div class="general-container">
+<form method="POST" action="?mod=accounting&cmd=jurnal_koreksi" name="myform" class="forms">
+<header>Jurnal Koreksi (tahunan)</header>
+
+  <div class="padding-10 form-bg">
+    <fieldset class="thd">
+      <div> 
+          <label>{{Periode}}</label>
+          {cb_tahun}
+      </div>
+    </fieldset>
+
+    <fieldset class="thd">
+      <div> 
+          <label>{{Bulan Ke}}</label>
+          <select name="gttid" id="gttid">
+            <option></option>
+            <option value="-13" {sel13}>Bulan ke-13</option>
+            <option value="-14" {sel14}>Bulan ke-14</option>
+            <option value="-15" {sel15}>Bulan ke-15</option>
+          </select>
+      </div>
+    </fieldset>
+
+    <fieldset class="thd">
+      <div> 
+          <label>{{Keterangan}}</label>
+         <input type="text" name="keterangan" id="keterangan" value="{keterangan}" >
+      </div>
+    </fieldset>
+  </div>
+   <!--  <table width="100%">
+    <tr>
+        <td class="label">Periode</td>
+        <td>{cb_tahun}</td>
+    </tr>
+    <tr>
+      <td class="label">Bulan Ke</td>
+      <td>
+          <select name="gttid" id="gttid">
+            <option></option>
+            <option value="-13" {sel13}>Bulan ke-13</option>
+            <option value="-14" {sel14}>Bulan ke-14</option>
+            <option value="-15" {sel15}>Bulan ke-15</option>
+          </select>
+    </td>
+    </tr>
+    <tr>
+      <td class="label">Keterangan</td>
+      <td><input type="text" name="keterangan" id="keterangan" value="{keterangan}" style="width: 98%"></td>
+    </tr>
+  </table> -->
+  <footer>
+  <input type="button" name="add" id="add" value="Tambah Baru" class="btn btn-default" onclick="window.location.replace('?mod=accounting&cmd=proses_jurnal_koreksi');">
+  <input type="submit" name="cari" id="cari" value="Tampil" class="btn btn-primary">
+  </footer>
+</form>
+
+<table width="100%" class="typ1 strp">
+  <thead>
+  <tr>
+    <th width="10%">Tgl Entry</th>
+    <th>User Entry</th>
+    <th width="10%">Tahun</th>
+    <th width="10%">Bulan Ke</th>
+    <th width="10%">Tgl Jurnal</th>
+    <th>Keterangan</th>
+    <th width="5%">&nbsp;</th>
+  </tr>
+  </thead>
+  <tbody>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+    <td>{tgl_entry}</td>
+    <td>{user_entry}</td>
+    <td align="center">{tahun}</td>
+    <td align="center">Ke{bulan}</td>
+    <td align="center">{tgl_jurnal}</td>
+    <td>{description}</td>
+    <td style="text-align: center;"> <img src="images/mark1.gif" title="Hapus Jurnal" style="cursor: pointer;" onclick="hapus_jurnal({gltid});"> 
+        <img src="images/icon/tb_print.png" style="cursor: pointer;" onclick="window.open('?mod=accounting_noheader&cmd=detail_jurnal&__submenu=1&gltid={gltid}','print detail jurnal','width=1000, scrollbars=yes');" />
+    </td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  </tbody>
+  <tfoot>
+      <tr>
+          <td colspan="7" class="paging">{PREVNEXT}</td>
+      </tr>
+  </tfoot>
+
+</table>
+
+</div>
+
+<script type="text/javascript">
+  
+function hapus_jurnal(gltid){
+  if(confirm('Data akan dihapus ?')){
+    window.location.replace('?mod=accounting&cmd=hapus_jurnal_koreksi&gltid='+gltid);
+  }
+}
+</script>
+
+<!-- end jurnal_koreksi.html -->

@@ -1,0 +1,60 @@
+<!-- start diagnosa_edit -->
+<script language="javascript">
+function chkfrm(frm)
+{
+	if (!checkBlank(frm.no_dtd,frm.diagnosa_name)) return false;
+	return true;
+}
+</script>
+<div class="general-container" style="margin: 2px;">
+
+    <form action="?mod=diagnosa_assign&cmd=diagnosa_act&{SID}" name="frm" id="frm" method="post" onSubmit="return chkfrm(this);">
+        <input name="icddid" type="hidden" id="icddid" value="{ICDDID}" size="15">
+        <!-- <header>Assign {Diagnosa}</header> -->
+        <div class="padding-10 form-bg">
+            <fieldset class="hlf">
+                <div>
+                    <label>No. DTD</label>
+                    <input name="no_dtd" type="text" id="no_dtd" value="{DTD}"  size="15">
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label>{No.Daftar_Terperinci}</label>
+                    <input name="no_terperinci" type="text" id="no_terperinci"  value="{NDT}"/>
+                </div>
+            </fieldset>
+            <fieldset>
+                <div>
+                    <label>{Diagnosa}</label>
+                    <input name="diagnosa_name" type="text" id="diagnosa_name" value="{DIAG}"/>
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label>Check</label>
+                    <span style="font-size: 11px!important;">
+                        <input name="uncheck_rl2a" type="checkbox" id="check_rl2a" value="t" {checked_rl2a} /> RL2a
+                        <input name="uncheck_rl2b" type="checkbox" id="check_rl2b" value="t" {checked_rl2b} /> RL2b
+                        <input name="check_rl2a1" type="checkbox" id="check_rl2a1" value="t" {checked_rl2a1} /> RL2a1
+                        <input name="check_rl2b1" type="checkbox" id="check_rl2b1" value="t" {checked_rl2b1} /> RL2b1
+                    </span>
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label>Penyebab Kecelakaan</label>
+                    <span style="font-size: 11px!important;">
+                        <input name="penyebab_kecelakaan" type="checkbox" id="penyebab_kecelakaan" value="t" {checked_kecelakaan} /> Penyebab Kecelakaan
+                    </span>
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <input class="btn btn-default" name="Button" type="button" id="Submit"  value=" {Batal} " onClick="window.close();">
+            <input class="btn btn-primary" type="submit" name="Submit"  value=" {Simpan} ">
+        </footer>
+    </form>
+
+</div>
+<!-- end diagnosa_edit -->

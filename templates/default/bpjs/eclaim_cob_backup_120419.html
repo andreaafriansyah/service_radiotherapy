@@ -1,0 +1,41 @@
+<h1>Setup COB</h1>
+<p><br />
+</p>
+<div class="listing" style="width:100%; margin:auto">
+
+
+<table width="100%" border="0">
+<thead>
+  <tr>
+    <th>No</th>
+    <th>Kode COB</th>
+    <th>Nama COB</th>
+    <th>Perusahaan</th>
+    <th>Alamat</th>
+    <th>URI EndPoint</th>
+    <th>Status</th>
+    <th>Fungsi</th>
+    </tr>
+</thead>
+<tbody>
+		<!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+    <td>{VNO}</td>
+    <td>{KODE}</td>
+    <td>{NAMA}</td>
+    <td>{PERUSAHAAN}</td>
+    <td>{ALAMAT}</td>
+    <td>{URI}</td>
+    <td>{STATUS}</td>
+    <td>&nbsp;
+    <a href="?mod=verifikasi_bpjs_new&cmd=add_edit_cob&ecobid={ECOBID}">
+      <img src="images/edit.gif"  height="17px" style="cursor:pointer;" />
+      </a>
+    </td>
+    </tr>
+		<!-- END DYNAMIC BLOCK: row -->
+</tbody>
+</table>
+<input type="button" value="Tambah Jenis Tarif" onclick="window.location.replace('index.php?mod=verifikasi_bpjs_new&cmd=add_edit_cob&ecobid=')" />
+</div>
+<br>

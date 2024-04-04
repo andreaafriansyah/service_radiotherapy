@@ -1,0 +1,49 @@
+<!-- start medical_treatment_patient_v2.html -->
+<script language="JavaScript">
+</script>
+<body {ERRALERT}>
+
+<div class="listing">
+<div class="tableTitle" style="margin: 0;">{Judul_Baru}</div>
+<table width="100%">
+<thead>
+<tr><th align="center" width="3%">{NO}</th>
+    <th align="center" width="10%">{TANGGAL}</th>
+    <th align="center" >{TINDAKAN}</th>
+    <th align="center" width="3%">{QTY}</th>
+    <th align="center" width="10%">{DOKPER}</th>
+    <th align="center" width="10%">{CLASS}</th>
+    <th align="center" width="10%">{USER}</th>
+    <th align="center" width="10%">{CATATAN}</th>
+    <th align="center" width="3%" {DISPACT}></th>
+</tr>  
+</thead>
+<tbody>
+<form method="post" id="frm" name="frm" action="?mod=tindakan_pasien_inap&cmd=del_tindakan&dari=treatment&regpid={REGPID}&pid={PID}&{SID}" enctype="multipart/form-data">
+<input type="hidden" name="vis_tub2" />
+<input name="medical_soap" type="hidden" id="medical_soap" value="t" />
+<!-- BEGIN DYNAMIC BLOCK: row -->    
+<tr><td align="center">{VNO}</td>
+    <td align="center">{VTGL}</td>
+    <td align="left">{VTDK}</td>
+    <td align="center">{VQTY}</td>
+    <td align="left">{VDOKPER}</td>
+    <td align="left">{VKELAS}</td>
+    <td align="left">{VUSER}</td>
+    <td align="left">{VNOTE}</td>
+    <td align="center" {DISPACT}>
+        <input name="del[]" type="checkbox" value="{VDEL}"  id="del" class="del_{VDEL}" {DISABLEDEL} />
+        <input type="hidden" value="{ISCONFM}" name="is_confirmed" id="is_confirmed" />
+    </td>
+</tr>
+<!-- END DYNAMIC BLOCK: row -->  
+</tbody>		
+<tfoot>
+<tr><td colspan="10" align="right" {DISPACT}><input type="submit" value="Hapus" id="Hapus"  name="{Hapus}">
+	<input name="del_sum" type="text" id="del_sum" value="0" /></td>
+</tr>
+</tfoot>
+</form>
+</table>
+</div>
+<!-- end medical_treatment_patient_v2.html -->

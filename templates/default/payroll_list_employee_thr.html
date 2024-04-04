@@ -1,0 +1,178 @@
+<!-- start list_employee_thr.html --> 
+<script language="JavaScript">
+function asdf(pid){
+	var bulan = document.form1.bulan.value;
+	var tahun = document.form1.tahun.value;
+	
+	document.location="?mod=payroll_transaksi&cmd=view_flow&pid=" + pid + "&tahun=" + tahun + "&bulan=" + bulan + "&halamanmana=trans"
+	//window.alert("?mod=payroll_transaksi&cmd=view_flow&pid=" + pid + "&tahun=" + tahun + "&bulan=" + bulan);
+}
+function checkAll(frm){
+	//window.alert(frm.ok.length);
+	//window.alert(frm.ok.length);
+	if(frm.ok.length > 0){
+		for(var i = 0; i < frm.ok.length; i++){
+			if(frm.ok[i].disabled != true)
+				frm.ok[i].checked=frm.okall.checked;
+		}
+	}else{
+		if(frm.ok.disabled != true){
+			frm.ok.checked=frm.okall.checked;
+		}
+	}
+}
+function getSpecificEmp(frm){
+	document.location="?mod=payroll_transaksi&cmd=list_thr&bulan=" + frm.bulan.value + "&tahun=" + frm.tahun.value + "&nik=" + frm.nik.value + "&nama=" + frm.nama.value;
+	//document.location="?mod=payroll_transaksi&cmd=list_thr&tahun=" + frm.tahun.value + "&nik=" + frm.nik.value + "&nama=" + frm.nama.value;
+}
+function changingLah(path, w, h){
+	//document.location = path + "&bulan=" + document.all.form1.bulan.value + "&tahun=" + document.all.form1.tahun.value;
+	NewWindow(path,'time_sheet', w, h, 'yes');
+}
+function myCheckBox(frm)
+{
+  var i = 0;
+	var found = false;
+	//alert('TEST:');
+	var obj = document.all('dummy[]');
+	var obj2;
+	var n;
+	//alert('TEST: ' + obj.length);
+	if(obj.length > 0)
+	{
+		for(i = 0; i < obj.length; i++)
+		{
+		  n = obj[i].value;
+			//alert('INI pid:'+n);
+		  obj2 = document.all('ok['+n+']',0);
+			//alert('INI obj2:' + obj2.checked);
+			if((obj2.checked == true) && (obj2.disabled==false))
+			{
+				found = true;
+			}
+		}
+	}
+	else
+	{
+	  n = obj.value;
+	  obj2 = document.all('ok['+n+']',0);
+		if ((obj2.checked == true) && (obj2.disabled==false))
+		{
+			found = true;
+		}
+	}
+	if (found == false)
+	{
+	  alert('Please choose option to save.');
+	  return false;
+	}
+	else
+	{
+	  return true;
+	}
+}
+</script>
+<h1>Tunjangan Hari Raya</h1>
+
+<form name="form1" method="post" action="?mod=payroll_transaksi" style="width: 400px;" class="centered">
+<table width="100%">
+    <tr> 
+        <td width="20%" class="label">{NIK}</td>
+        <td width="10%"><input name="nik" type="text" value="{VFINDNIK}" size="7"></td>
+        <td width="20%" class="label">{NAMA}</td>
+        <td width="50%"><input name="nama" type="text" value="{VFINDNAMA}"></td>
+    </tr>
+    <tr> 
+        <td class="label">Periode</td>
+        <td colspan="3">
+            <select name="bulan">
+                {MONTH_MENUITEM}	
+            </select>
+            <select name="tahun">
+                {YEAR_MENUITEM}
+            </select>
+        </td>
+    </tr>
+</table>
+<input type="button" name="Submit" value="{FIND}" onClick="getSpecificEmp(this.form);">
+<input type="button" name="Submit5" value="Submit" onClick="getSpecificEmp(this.form);">
+</form>
+<div class="note type1">
+    {MESSAGE}
+</div> 
+
+<form name="wualah" action="?mod=payroll_transaksi&cmd=act_list_thr" method="post" class="neutralize">
+<h1>{TITLE1} </h1>
+<div class="listing">
+<table width="100%">
+    <tr> 
+    <td width="50%" style="padding: 1px;">
+
+    <table width="100%">
+        <tr> 
+            <th width="15%">NIK</th>
+            <th width="30%">Name</th>
+            <th width="20%">Total THR</th>
+            <th width="15%">Status</th>
+        </tr>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <tr> 
+            <td>{VNIK}</td>
+            <td>{NAME_REAL} {NAME_MARGA}</td>
+            <td>  
+                <input name="thr[{PID}]" type="text" id="thr[{PID}]" value="{DEF_THR}" {DISABLED}>
+            </td>
+            <td>
+                <input name="ok[{PID}]" type="checkbox" id="ok[{PID}]" value="ok" {CHECKED} {DISABLED}>
+                <input type="hidden" name="dummy[]" value="{PID}">
+                OK
+            </td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+        <tfoot><tr><td colspan="4"></td></tr></tfoot>
+    </table>
+
+    </td>
+    <td width="50%" style="padding: 1px;">
+
+    <table width="100%">
+        <tr> 
+            <th width="15%">NIK</th>
+            <th width="30%">Name</th>
+            <th width="20%">Total THR</th>
+            <th width="15%">Status</th>
+        </tr>
+        <tbody>
+        <!-- BEGIN DYNAMIC BLOCK: row1 -->
+        <tr> 
+            <td>{VNIK}</td>
+            <td>{NAME_REAL} {NAME_MARGA}</td>
+            <td>  
+                <input name="thr[{PID}]" type="text" id="thr[{PID}]" value="{DEF_THR}" {DISABLED}>
+            </td>
+            <td>
+                <input name="ok[{PID}]" type="checkbox" id="ok[{PID}]" value="ok" {CHECKED} {DISABLED}>
+                <input type="hidden" name="dummy[]" value="{PID}">
+                OK
+            </td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: row1 -->
+        </tbody>
+        <tfoot><tr><td colspan="4"></td></tr></tfoot>
+    </table>
+
+    </td>
+</tr>
+</table>
+<span style="float: right; padding: 4px 5px;">
+    <input name="bulan" type="hidden" value="{VBULAN}">
+    <input name="tahun" type="hidden" value="{VTAHUN}">
+    <input type="submit" name="Submit7" value="Set Up This Page" {DISABLE_SETUP} onClick="return myCheckBox(this.form);">
+</span>
+<div class="tableFoot">
+    {PREVNEXT}
+</div>
+</div>
+</form>
+
+<!-- end list_employee_thr.html -->

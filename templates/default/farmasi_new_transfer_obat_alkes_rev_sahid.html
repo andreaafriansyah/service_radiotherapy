@@ -1,0 +1,249 @@
+<!-- start farmasi_new_transfer_obat_alkes_rev.html -->
+<script type="text/javascript">
+
+Number.prototype.formatMoney = function(c, d, t){
+   var n = this, c = isNaN(c = Math.abs(c)) ? 2 : c, d = d == undefined ? "," : d, t = t == undefined ? "." : t, s = n < 0 ? "-" : "", i = parseInt(n = Math.abs(+n || 0).toFixed(c)) + "", j = (j = i.length) > 3 ? j % 3 : 0;
+   return s + (j ? i.substr(0, j) + t : "") + i.substr(j).replace(/(\d{3})(?=\d)/g, "$1" + t) + (c ? d + Math.abs(n - i).toFixed(c).slice(2) : "");
+};
+
+function popUp_permintaan() {
+    
+    NewWindow('?mod=farmasi_list_transfer_gudang&cmd=popup_select_gudang_rev&from={VFROM}','permintaan_gudang','700','600','yes');
+}
+
+function popUp_ruangan(asal) {
+    NewWindow('?mod=farmasi_list_transfer_gudang&cmd=popup_select_ruangan&asal='+asal+'&from={VFROM}','permintaan_gudang','600','600','yes');
+}
+
+function popUp_addItem() {
+    var kode_gk        = document.getElementById('kode_gk_asal').value;
+    var kode_gk_tujuan = document.getElementById('kode_gk_tujuan').value;
+    var nama_gudang    = document.getElementById('asal_kirim').value;
+    var is_cost        = document.getElementById('is_cost').value;
+    
+    if(kode_gk=='') {
+        alert('Ruangan asal pengirim belum dipilih!!');
+        return false;
+    }
+    if(kode_gk_tujuan=='') {
+        alert('Ruangan tujuan pengiriman belum dipilih!!');
+        return false;
+    }
+    
+    NewWindow('?mod=farmasi_list_transfer_gudang&cmd=popup_select_barang_rev&kode_gk='+kode_gk+'&nama_gudang='+nama_gudang+'&kode_gk_tujuan='+kode_gk_tujuan+'&from={VFROM}&is_cost='+is_cost,'select_item','700','600','yes');
+}
+
+function cek_angka(e){
+    var ank=e.charCode? e.charCode : e.keyCode;
+    
+    if ((ank!=8) && (ank!=46) && (!(ank>=37)||!(ank<=40))){        
+        if (ank<48||ank>57){
+            return false;
+        }
+    }
+}
+
+function cekStok(id) {
+    var stok       = parseFloat(document.getElementsByName('stok[]')[id].value);
+    var permintaan = document.getElementsByName('jum_kirim[]');
+    
+    if(stok < parseFloat(permintaan[id].value)) {
+        alert('Stok tidak mencukupi !');
+        permintaan[id].value = '';
+        return false;
+    }
+} 
+
+function addItem(coaid,coacogs,cost_center,kode_brg,nama_brg,satuan_amprah,satuan_default,no_batch,stok,jum_minta, jum_konversi, is_batch)
+{
+    var tblList = document.getElementById("list_barang");
+    var tblBody = tblList.tBodies[0];
+	var lastRow = tblBody.rows.length;
+	var row     = tblBody.insertRow(lastRow);				
+    
+	row.setAttribute("class", "odd");
+    
+    if(stok<=0)
+        row.setAttribute('style','color:red;');
+    else if(stok<jum_konversi)
+        row.setAttribute('style','color:purple;');
+    
+    var newCell = row.insertCell(0);
+	newCell.innerHTML = lastRow+1;
+    			
+	var newCell = row.insertCell(1);
+	newCell.innerHTML = kode_brg+"<input type='hidden' name='kode_brg[]' id='kode_brg[]' value='"+kode_brg+"' />";
+    newCell.innerHTML+= "<input type='hidden' name='coaid[]' id='coaid[]' value='"+coaid+"' />";
+    newCell.innerHTML+= "<input type='hidden' name='is_cost_center[]' id='is_cost_center[]' value='"+cost_center+"' />";
+    newCell.innerHTML+= "<input type='hidden' name='coacogs[]' id='coacogs[]' value='"+coacogs+"' />";
+    newCell.innerHTML+= "<input type='hidden' name='satuan_default[]' id='satuan_default[]' value='"+satuan_default+"' />";
+    newCell.innerHTML+= "<input type='hidden' name='satuan_amprah[]' id='satuan_amprah[]' value='"+satuan_amprah+"' />";
+    var newCell = row.insertCell(2);
+	newCell.innerHTML = nama_brg+"<input type='hidden' name='nama_brg[]' id='nama_brg[]' value='"+nama_brg+"' />";
+    
+    var newCell = row.insertCell(3);
+	newCell.innerHTML = jum_minta+' ('+satuan_amprah+") <input type='hidden' name='jum_minta[]' id='jum_minta[]' value='"+jum_minta+"'/>";
+    newCell.innerHTML+= "<input type='hidden' name='jum_konversi[]' id='jum_konversi[]' value='"+jum_konversi+"'/>";
+    newCell.setAttribute('align','right');
+    
+     
+    var newCell = row.insertCell(4);
+    newCell.innerHTML = stok+' ('+satuan_default.trim()+") <input type='hidden' name='stok[]' id='stok[]' value='"+stok+"'/>";
+    newCell.setAttribute('align','right');
+    
+    var newCell = row.insertCell(5);
+	newCell.innerHTML = satuan_default+" <input type='text' name='jum_kirim[]' id='jum_kirim[]' size='5' style='text-align:right;' onkeyup='cekStok("+lastRow+");' onkeypress='return cek_angka(event);' /> ";
+    newCell.setAttribute('align','right');
+    																																																																																			
+	var newCell = row.insertCell(6);
+    newCell.align='center';
+	newCell.innerHTML = "<a href=\"#bottom\"><img src=\"images/mark1.gif\" onclick=\"removeRow(" + lastRow + ")\" border=\"0\" alt=\"Remove this item\" title=\"{Hapus Item}\" /></a>";
+ 
+}
+
+function updateIndex() {
+    var tblList      = document.getElementById("list_barang");
+    var tblBody      = tblList.tBodies[0];
+    var jumlah_kirim = document.getElementsByName('jum_kirim[]');
+    var satuan_default = document.getElementsByName('satuan_default[]');
+    
+    for (var i = 0; i < tblBody.rows.length; i++) {
+        tblBody.rows[i].cells[0].innerHTML = i+1;
+        tblBody.rows[i].cells[5].innerHTML = satuan_default[i].value+" <input type='text' name='jum_kirim[]' id='jum_kirim[]' size='5' value='"+jumlah_kirim[i].value+"' style='text-align:right;' onkeyup='cekStok("+i+");' onkeypress='return cek_angka(event);' />";
+        tblBody.rows[i].cells[6].innerHTML ="<a href=\"#\"><img src=\"images/mark1.gif\" onclick=\"removeRow(" +i+ ")\" border=\"0\" title=\"{Hapus Item}\" /></a>";            
+    }
+}
+
+function removeRow(id) {
+    var tblList    = document.getElementById("list_barang");
+    var tblBody    = tblList.tBodies[0];
+  
+    tblBody.deleteRow(id);
+    updateIndex();
+    
+} 
+
+function clearList() {
+	var tblList     = document.getElementById("list_barang");
+    var tblBody     = tblList.tBodies[0];
+	var lastRow     = tblBody.rows.length;
+    
+    for(var i=lastRow-1;i>=0;i--) {
+		removeRow(i);
+	}
+}
+
+function prosesPesan() {
+    var tblList     = document.getElementById("list_barang");
+    var tblBody     = tblList.tBodies[0];
+	var lastRow     = tblBody.rows.length;
+    var kode_brg    = document.getElementsByName('kode_brg[]');
+    var nama_brg    = document.getElementsByName('nama_brg[]');
+    var stok        = document.getElementsByName('stok[]');
+    var jum_kirim   = document.getElementsByName('jum_kirim[]');
+    var jum_minta   = document.getElementsByName('jum_minta[]');
+    
+    if(tblBody.rows.length<1) {
+        alert('Item yang akan dikirim belum dipilih !!!');
+        return false;
+    }
+    
+    if(document.getElementById('kode_gk_asal').value=='') {
+        alert('Ruangan asal pengirim belum dipilih !');
+        return false;
+    }
+    
+    if(document.getElementById('kode_gk_tujuan').value=='') {
+        alert('Ruangan tujan pengiriman belum dipilih !');
+        return false;
+    }
+    
+    for(var i=0;i<kode_brg.length;i++) {
+		
+        if(((parseFloat(stok[i].value)<=0) || (parseFloat(stok[i].value)<parseFloat(jum_kirim[i].value))) && (stok[i].value!='') && (document.getElementById('kode_spbgk').value=='')){
+            alert('Stok '+nama_brg[i].value+' tidak mencukupi !');
+            
+            return false;
+        }
+        
+        if(((parseInt(jum_kirim[i].value)=='0') || (jum_kirim[i].value=='')) && (document.getElementById('kode_spbgk').value=='')){
+            alert('Jumlah kirim item '+nama_brg[i].value+' belum diisi !');
+            jum_kirim[i].focus();
+            return false;
+        }
+
+	}
+    
+    if(confirm('Pastikan data-data telah diinput dengan benar. Lanjutkan proses ?'))
+        document.getElementById('frm_main').submit();
+}
+
+</script>
+<h1>{TITLE}</h1>
+<form id="frm_main" name="frm_main" action="?mod={VMOD}&cmd={VCMD}&from={VFROM}&{SID}" method="post" enctype="multipart/form-data">
+<input type="hidden" name="numitem" value="{NUMVAL}" />
+<input type="hidden" name="is_cost" id="is_cost" value="{VIS_COST}" />
+
+<table width="100%">
+  <tr> 
+    <td class="label">{Tanggal} </td>
+    <td colspan="2">
+        <input type='text' name="tgl1" id="tgl1" maxlength="10" value="{tgl1}" readonly="readonly" /> 
+        <!--<a href="#"><img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl1', 'dd-mm-y');" /></a> -->    
+    </td>
+  </tr>
+  <tr style="display:{VNONE}">
+    
+    <td class="label">{Permintaan Ruangan}</td>
+    <td colspan="2">
+        <input type="text" name="kode_spbgk" size="35" id="kode_spbgk" readonly="readonly" />
+        <input type="button" value=" . . . " onclick="popUp_permintaan();" />
+    </td>
+  </tr>
+  <tr>
+    <td class="label">{Ruang Asal Pengirim}</td>
+    <td colspan="2">
+        <input type="text" name="asal_kirim" size="35" id="asal_kirim" readonly="readonly"/>
+        <input type="hidden" name="kode_gk_asal" id="kode_gk_asal" />
+        <input type="button" value=" . . . " onclick="popUp_ruangan('asal')"/>
+    </td>
+  </tr>
+  <tr>
+    <td class="label">{Tujuan Pengiriman}</td>
+    <td colspan="2">
+        <input type="text" name="tujuan_kirim" size="35" id="tujuan_kirim" readonly="readonly" />
+        <input type="hidden" name="kode_gk_tujuan" id="kode_gk_tujuan" />
+        <input type="hidden" name="dccid" id="dccid" />
+        <input type="button" value=" . . . " onclick="popUp_ruangan('tujuan');"/>
+    </td>
+  </tr>
+  <tr> 
+    <td class="label">{KET}</td>
+    <td colspan="3">
+        <textarea id="keterangan" name="keterangan" cols="90" style="width:100%"></textarea>
+    </td>
+  </tr>
+</table>
+     
+<div class="tableLegend">{Legend} : &nbsp;&nbsp;&nbsp;<img src="images/stok1.gif" /> {Harap menghapus stok yang kosong}&nbsp;&nbsp;&nbsp;<img src="images/stok2.gif" /> {Permintaan melebihi stok}</div>
+<div class="listing">
+<table width="100%" id="list_barang">
+  <thead align="center"> 
+    <tr>
+        <th>No.</th>
+        <th>{Kode Item}</th>
+        <th>{Nama Item}</th>
+        <th>{JML REQ}</th>
+        <th>{Stok}</th>
+        <th>{JML KIRIM}</th>
+        <th>{Action}</th>
+    </tr>
+  </thead>
+  <tbody></tbody> 
+</table>
+<input type="button" id="btnpesan" name="btnpesan" value="{Simpan}" onclick="prosesPesan();" />    
+<input type="button" name="btn_add" value="{Tambah Item}" onclick="popUp_addItem();" />
+<input type="button" name="btn_back" value="{Back}" onclick="window.location.replace('?mod=farmasi_transfer_obat_alkes&cmd=farmasi_list_transfer_obat_alkes')" />
+</div>
+</form>
+<!-- end farmasi_new_transfer_obat_alkes_rev.html -->

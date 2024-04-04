@@ -1,0 +1,85 @@
+	<script type="text/javascript">
+	function cek_akses(apmid,x){
+		if (!x.checked) {
+			$.ajax({
+	            type: "POST",
+	            url: "?mod=masterdata_ruprak&cmd=cek_perm&{MYSID}",
+	            data: { cek: apmid },
+	            dataType: "json",
+	            success: function(data) {
+	            	if (data=='t') {
+	            		alert('Menu Tidak Uncheck Karena masih terikat dengan grup akses pada aplikasi !');
+	            		x.checked = true;
+	            	}
+	            },
+	             async:false
+	        });
+		}
+	}
+
+	function sel_paket(x){
+		// alert(x);
+		var checks = $('input[class="cbk"]');
+		// alert(checks.length);
+		for(var i =0; i< checks.length;i++){
+		    var check = checks[i];
+			// alert(check.id);
+
+			if (x == 't') {
+					check.checked = true;	
+			}else{
+		        check.checked = true;
+				if (check.id == 'is_show[904]' || check.id == 'is_show[13]' || check.id == 'is_show[905]' || check.id == 'is_show[902]') {
+					check.checked = false;	
+				}
+			}
+		}
+	}
+</script>
+<div class="general-container">
+	<div class="messages info" style="display: ;">
+		<b>NOTE</b>
+		<br>
+		*Fitur ini <b>TIDAK</b> berpengaruh pada list modul yang ada pada halaman konfigurasi group/user akses.
+		<br>
+		*Fitur ini berpengaruh juga untuk username <b>Admin(pid=1)</b> ketika login.
+		<br>
+		*Fitur ini hanya tampil dan dapat digunakan oleh username <b>Admin (pid=1)</b>.
+	</div>
+	<form name="frm_search" id="frm_search" method="POST" action="?mod=masterdata_ruprak&cmd=act_modul_aplikasi" class="forms">
+		<header>
+			List Menu Aplikasi teraMedik
+		</header>
+		<div class="padding-10 form-bg">
+			<fieldset>
+				<div>
+					<label>Fitur Aktif Dan Nonaktif Data Dummy Demo Teramedik</label>
+					<input type="checkbox" name="conf" value="t" {conf}> 
+					<span style="color: red; margin-top: -22px;margin-left: 20px;">* Ceklis bila ingin mengaktifkan mode data dummy untuk kepentingan DEMO MARKETING</span>
+				</div>
+				<div>
+					<label>Paket</label>
+					<select name="enterprise" onchange="sel_paket(this.value);">
+						<option value="t">Enterprise</option>
+						<option value="f">Standard</option>
+					</select>
+				</div>
+			</fieldset>
+			<fieldset class="fixed">&nbsp;</fieldset>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			{HEAD}
+			<fieldset class="thd">
+				<div>
+					<input type="hidden" name="apmid[]" value="{apmid}">
+					<label>
+						<input type="checkbox" name="is_show[{apmid}]" id="is_show[{apmid}]" class="cbk" value="t" {show}>{title} <!-- onchange="cek_akses('{apmid}',this);" -->
+					</label>
+				</div>
+			</fieldset>
+			<!-- END DYNAMIC BLOCK: row -->
+		</div>
+		<footer>
+			<input class="btn btn-primary"  type="submit" name="cari" id="cari" value="SIMPAN">
+		</footer>
+	</form>
+</div>

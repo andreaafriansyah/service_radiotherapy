@@ -1,0 +1,114 @@
+<!-- start verifikasi_bpjs_new.html -->
+<div class="general-container">
+	<form class="forms" method="post" name='frm' id='frm' action='?mod=verifikasi_bpjs_new_nh&cmd=merge_pdf&regpid={VREGPID}&pid={VPID}'>
+		<!-- <header>Kelengkapan Berkas Penunjang BPJS</header> -->
+		<table width="100%" class="typ1 strp">
+			<tr>
+				<td colspan="6" align="center" style="background: #3276B1; color: white; font-weight: bold;">IDENTITAS PASIEN</td>
+			</tr>
+			<tr>
+				<td class="label" width="10%"><b>Nama</b></td>
+				<td width="23%">{VNAMA}</td>
+				<td class="label" width="10%"><b>No RM</b></td>
+				<td width="23%">{VNORM}</td>
+				<td class="label" width="10%"><b>No Registrasi</b></td>
+				<td width="23%">{VNOREG}</td>
+			</tr>
+			<tr>
+				<td class="label" width="10%"><b>Department</b></td>
+				<td width="23%">{VDEPT}</td>
+				<td class="label" width="10%"><b>No SEP</b></td>
+				<td width="23%">{VSEP}</td>
+				<td class="label" width="10%"><b>Tgl Registrasi</b></td>
+				<td width="23%">{VTGL_REG}</td>
+			</tr>
+		</table>
+		<table width="100%" class="typ1 strp">
+			<thead>
+				<tr>
+					<th width="1%"><input type="checkbox" name="sel_all" id="sel_all" onclick="ceklis_all(this)"></th>
+					<th width="10%">Kode</th>
+					<th>Nama Dokumen</th>
+					<th width="10%">Fungsi</th>
+				</tr>
+			</thead>
+			<tbody>
+				<!-- <tr>
+					<td colspan="3" class="label"><b>DOKUMEN</b></td>
+				</tr>
+				<tr>
+					<td style="vertical-align:middle;" align="center"><input type="checkbox" name="dokumen[]" class="chk_item" value="antrian"></td>
+					<td style="vertical-align:middle;">Print Antrian</td>
+					<td style="vertical-align:middle;" align="center">
+						<input type="button" class="btn btn-secondary" name="antrian" value="Print" onclick="NewWindow(this.href='cetak.php?mod=print_antrian&cmd=print_antrian&pid={VPID}&regpid={VREGPID}&antrianx=antrianx&{SID}','antrian','500','600','yes');return false;"/>
+					</td>
+				</tr>
+				<tr>
+					<td style="vertical-align:middle;" align="center"><input type="checkbox" name="dokumen[]" class="chk_item" value="sep"></td>
+					<td style="vertical-align:middle;">Print SEP</td>
+					<td style="vertical-align:middle;" align="center">
+						<input type="button" class="btn btn-secondary" name="sep" value="Print" onclick="popFullScreen(this.href='cetak.php?mod=verifikasi_bpjs&cmd=print_bpjs&pid={VPID}&regpid={VREGPID}&sepx=sepx&{SID}','sep','600','700','yes');return false;"/>
+					</td>
+				</tr>
+				<tr>
+					<td style="vertical-align:middle;" align="center"><input type="checkbox" name="dokumen[]" class="chk_item" value="billing"></td>
+					<td style="vertical-align:middle;">Print Billing</td>
+					<td style="vertical-align:middle;" align="center">
+						<input type="button" class="btn btn-secondary" name="billing" value="Print" onclick="popFullScreen(this.href='cetak.php?mod=kasir_preview_bill_printable_new&regpid={VREGPID}&pid={VPID}&bpid={VBPID}&printable=yes&detail=yes&tipe=b&dijamin=true&{SID}','lab_list_order_detail','600','700','yes');return false;"/>
+					</td>
+				</tr>
+				<tr>
+					<td style="vertical-align:middle;" colspan="3" class="label"><b>HASIL PENUNJANG MEDIS</b></td>
+				</tr>
+				<tr>
+					<td style="vertical-align:middle;" align="center">{chk_lab}</td>
+					<td style="vertical-align:middle;">Hasil Laboratorium</td>
+					<td style="vertical-align:middle;" align="center">
+						<input type="button" class="btn btn-secondary" name="hasil_lab" value="Print" onclick="popFullScreen(this.href='?mod=patient_no_auth&cmd=verifikasi_bpjs_pdf&pid={VPID}&regpid={VREGPID}&hasil_labx=hasil_labx&{SID}','lab_list_order_detail','600','700','yes');return false;"/>
+					</td>
+				</tr>
+				<tr>
+					<td style="vertical-align:middle;" align="center">{chk_rad}</td>
+					<td style="vertical-align:middle;">Hasil Radiologi</td>
+					<td style="vertical-align:middle;" align="center">
+						<input type="button" class="btn btn-secondary" name="bacaan_radiologi" value="Print" onclick="popFullScreen(this.href='?mod=patient_no_auth&cmd=verifikasi_bpjs_pdf&pid={VPID}&regpid={VREGPID}&bacaan_radiologix=bacaan_radiologix&{SID}','rad_list_order_detail','600','700','yes');return false;" />
+					</td>
+				</tr>
+				<tr>
+					<td colspan="3" class="label"><b>DOKUMEN LAINNYA</b></td>
+				</tr> -->
+				<!-- BEGIN DYNAMIC BLOCK: row -->
+				<tr>
+					<td align="center" style="vertical-align: middle;">{chk}</td>
+					<td style="vertical-align:middle;">{listcode}</td>
+					<td style="vertical-align:middle;">{listname}</td>
+					<td align="center">
+						<input type="button" style="display: {show}" class="btn btn-secondary" name="bacaan_radiologi" value="Print" onclick="popFullScreen(this.href='{link_print}','preview','600','700','yes');return false;" />
+						<input type="button" style="display: {show_askep}" class="btn btn-secondary" name="bacaan_radiologi" value="Print" onclick="popFullScreen(this.href='templates/v5/modules/patient/patient_medical_document/?cmd=printAskepForm_NoData&pid={pid}&regpid={regpid}&alid={alid}','rad_list_order_detail','600','700','yes');return false;" />
+					</td>
+				</tr>
+				<!-- END DYNAMIC BLOCK: row -->
+			</tbody>
+			<tfoot>
+				<tr>
+					<td colspan="3" align="center">
+						<button class="btn btn-primary" type="submit">MERGE PDF</button>
+					</td>
+				</tr>
+			</tfoot>
+		</table>
+	</form>
+</div>
+<script type="text/javascript">
+	function ceklis_all(x)
+	{
+		$('.chk_item').each(function(i, obj) {
+			if (x.checked === true) {
+				$(this).prop('checked', true);
+			}else{
+				$(this).prop('checked', false);
+			}
+		});
+	}
+</script>
+<!-- end verifikasi_bpjs_new.html -->

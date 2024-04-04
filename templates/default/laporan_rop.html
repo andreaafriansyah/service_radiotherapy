@@ -1,0 +1,227 @@
+<!-- START: laporan_rop.html -->
+
+<script type="text/javascript">
+	setInterval(show, 3600000);
+
+	function show ()
+	{
+		$.post("?mod=farmasi_report_apotek_nh&cmd=list_barang_segera_pesan", { id: 1 }, function (data) {
+			if (data > 0) {
+				alert(' Ada '+data+' Barang yang statusnya Segara Pesan');
+			} else {
+			}
+		});
+	}
+
+	function viewData (kode_brg) {
+        NewWindow("?mod=farmasi_setup_nh&cmd=setup_pareto_add&kode_brg="+kode_brg+"&{SID}", "tambah_rop", 700, 500, "yes");
+    }
+
+    function do_printxls (type) {
+		$link = "cetak.php?mod=farmasi_report_apotek_nh&cmd=laporan_rop";
+		$link += "&keyword="+frm.keyword.value;
+
+		if (type == 1) {
+			$link += "&is_excel=yes";
+			window.location.replace($link);
+		} else {
+			$link += "&is_print=yes";
+			popFullScreen($link);
+		};
+	}
+
+	function insert_data (kode_brg, nama_brg, rop, ss, rop_ss, ada_his, result, eoq, text)
+	{
+		var id_log = $('#tipe').val();
+
+		if (id_log == '' && (result == 'Terlambat' || result == 'Segara Pesan'))
+		{
+			alert('Jika ingin memesan barang, pilih salah satu jenis barangnya');
+			return false;
+		}
+		else if (text != '')
+		{
+			alert('Tidak bisa memesan barang karena barang masih belum diterima dari supplier ');
+			return false;
+		}
+		else if (eoq < 0 || eoq <= 0)
+		{
+			alert('Tidak bisa memsan barang jika EOQ masih kosong');
+			return false;
+		}
+		else
+		{
+			var sudah_input = $('#status_barang_'+kode_brg).val();
+
+			if (result == 'Terlambat' || result == 'Segera Pesan')
+			{
+				if (ada_his > 0 || sudah_input > 0)
+					alert('Barang '+nama_brg+' sudah ada dikeranjang atau masih menggantung karena belum dibuatkan PR');
+				else
+				{
+					$('#cart').css('opacity','1');
+
+					var nilai = $('#sum_data').val();
+
+					$.post("?mod=farmasi_report_apotek_nh&cmd=get_insert_history_rop", { kode_brg: kode_brg, nama_brg: nama_brg, rop: rop, ss: ss, rop_ss: rop_ss, result: result}, function (data) {
+						$('#status_user_'+kode_brg).html(data);
+					});
+
+					$('#status_barang_'+kode_brg).val(1);
+					$('#sum_data').val(1 + parseInt(nilai));
+					$('.badge').html(1 + parseInt(nilai));
+				}
+			}
+		}
+	}
+
+	$(document).ready(function () {
+		var id_log = $('#tipe').val();
+
+		$('#cart').click(function () {
+			if (id_log == '')
+			{
+				alert('Jika ingin membuka keranjang, pilih salah satu jenis barangnya');
+				return false;
+			}
+			else
+			{
+				NewWindow("?mod=farmasi_report_apotek_nh&cmd=list_keranjang_rop&is_log="+document.getElementById('tipe').value,'','1800','1800','yes');
+			}
+		});
+	});
+</script>
+
+<link rel="stylesheet" href="assets/styles/font-awesome.css" type="text/css" />
+<style type="text/css">
+	#cart {
+		/* Permalink - use to edit and share this gradient: http://colorzilla.com/gradient-editor/#febf01+0,febf01+100;Yellow+Flat */
+		background: #febf01; /* Old browsers */
+		background: -moz-linear-gradient(top, #febf01 0%, #febf01 100%); /* FF3.6-15 */
+		background: -webkit-linear-gradient(top, #febf01 0%,#febf01 100%); /* Chrome10-25,Safari5.1-6 */
+		background: linear-gradient(to bottom, #febf01 0%,#febf01 100%); /* W3C, IE10+, FF16+, Chrome26+, Opera12+, Safari7+ */
+		filter: progid:DXImageTransform.Microsoft.gradient( startColorstr='#febf01', endColorstr='#febf01',GradientType=0 ); /* IE6-9 */
+		/*background: #DFE8F6;*/
+		float: right;
+		color: #FFFFFF;
+		border: 1px solid #1A237E;
+		padding: 5px 0;
+		margin-top: 25px;
+		margin-right: 25px;
+		border-radius: 50px;
+		box-shadow: 0 0 5px rba(0,0,0,.4);
+	}
+
+	#cart i {
+		background: #333;
+		font-size: 24px;
+		margin: 5px 10px;
+		padding: 10px;
+		border-radius: 50%;
+		width: 24px;
+		height: 24px;
+		box-shadow: 0 0 2px rgba(0,0,0,.8);
+	}
+
+	#cart span.badge {
+		margin-left: 40px;
+		font-family: "Open Sans";
+		font-size: 10px;
+		background: #96391F;
+		padding: 5px;
+		text-align: center;
+		font-weight: bold;
+		position: absolute;
+		border: 2px solid #DFE8F6;
+		border-radius: 20px;
+		min-width: 10px;
+	}
+
+	#cart span.checkout {
+		font-family: "Open Sans";
+		font-size: 24px;
+		font-weight: bold;
+		color: #333;
+		text-transform: uppercase;
+		padding: 18px 0;
+		padding-right: 20px;
+	}
+</style>
+
+<!--
+<div id="cart">
+	<span class="badge">{SUM_DATA_HISTORY}</span>
+	<i class="fa fa-shopping-cart"></i>
+	<span class="checkout">Checkout</span>
+</div>
+-->
+
+<div class="general-container">
+
+	<form name="frm" id="frm" method="POST" action="?mod=farmasi_report&cmd=laporan_rop&{SID}" class="forms">
+		<header>{TITLE}</header>
+		<div class="padding-10 form-bg">
+			<fieldset class="hlf">
+				<div>
+					<label>Keyword</label>
+					<input type="text" name="keyword" id="keyword" value="{VKEYWORD}"/>
+				</div>
+			</fieldset>
+			<fieldset class="hlf">
+				<div>
+					<label>Jenis Barang</label>
+					{COMBO_TIPE}
+				</div>
+			</fieldset>
+		</div>
+		<footer>
+			<div class="left">
+				<input class="btn btn-default" type="button" name="xls" id="xls" value="{{Export ke Excel}}" onclick="do_printxls(1);" />
+				<input class="btn btn-default" type="button" name="print" id="print" value="{{Cetak}}" onclick="do_printxls();" />
+			</div>
+			<input class="btn btn-primary" type="submit" name="view" id="view" value="Lihat" />
+		</footer>
+	</form>
+
+	<input type='hidden' id='sum_data' value='{SUM_DATA_HISTORY}' />
+
+	<table width="100%" class="typ1 strp">
+		<thead>
+			<tr>
+				<th width="2%">No</th>
+				<th width="8%">Kode Barang</th>
+				<th>Nama Barang</th>
+				<th width="10%">ROP</th>
+				<th width="10%">Safety Stock</th>
+				<th width="10%">ROP + SS</th>
+				<th width="10%">Jumlah Stok</th>
+				<th width="20%">&nbsp;</th>
+				<th width="5%">&nbsp;</th>
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr>
+				<td align="center">{VNO}</td>
+				<td align="center">{VKODE_BRG}</td>
+				<td>{VNAMA_BRG}</td>
+				<td align="center">{VROP}</td>
+				<td align="center">{VSS}</td>
+				<td align="center">{VROP_SS}</td>
+				<td align="center">{VSTOCK}</td>
+				<td>
+					<font id='status_user_{VKODE_BRG}'>{VUSER}</font>
+					<input type='hidden' id='status_barang_{VKODE_BRG}' value=0 />
+				</td>
+				<td align="center">
+					<input type="button" name="result" id="result" value="{VRESULT}" class="btn btn-small btn-default" style="background: {VCOL}; color: {VCOL2}; display: {VDISP_INFO}; font-weight: bold;" onclick="return insert_data('{VKODE_BRG}','{VNAMA_BRG}','{VROP}','{VSS}','{VROP_SS}','{VADA_HIS}','{VRESULT}','{VEOQ}','{VUSER}');" />
+					
+				</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+	</table>
+
+</div>
+
+<!-- END: laporan_rop.html -->

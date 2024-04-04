@@ -1,0 +1,86 @@
+<!-- start patient_food_list.html -->
+<script type="text/javascript" src="assets/base/scripts/system/jquery.layout.min.js"></script>
+<script type="text/javascript">
+    var barLayout; 
+    $(document).ready(function () {
+
+        $('body').layout({ 
+            
+                applyDefaultStyles:     false
+            ,   center__paneSelector:   ".popwrap" 
+            ,   center__onresize:       "middleLayout.resizeAll" 
+
+        });
+
+        $('.popwrap').layout({ 
+            
+                applyDefaultStyles:     false
+            ,   center__paneSelector:   ".popcontent" 
+            ,   center__onresize:       "middleLayout.resizeAll" 
+            ,   south__paneSelector:    ".popfooter" 
+            ,   south__size:            45
+            ,   south__resizable:       false
+            ,   south__closable:        false
+            ,   south__spacing_open:    0
+        });
+
+        $('.popcontent').perfectScrollbar();
+
+    });
+
+		function closeWindow() {
+			if ( window.opener.location.href.includes('cmd=edit_menu') ) window.opener.location.reload();
+			else window.opener.reloadd('{IS_FAMILY}','{VREGPID}','{VDOC_ID}','{VPID}');
+			window.close();
+		}
+</script>
+<div class="popwrap">
+
+    <div class="popcontent clear">
+      
+        <form class="forms clear">
+            <header>{List Makanan Pasien} ( {VWAKTU} )</header>
+            <table width="100%" class="typ1 strp">
+            <thead>
+                    <tr><th width="6%">{NO}</th>
+                    <th width="54%">{Makanan}</th>
+                    <th width="22%">{Jumlah} </th>
+                    <th width="18%">&nbsp;</th>
+            </thead>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr>
+                    <td align="center">{VNO}</td>
+                    <td>{VMAKANAN}</td>
+                    <td align="center">{VJUMLAH}</td>
+                    <td align="center" nowrap="nowrap">
+                    <input type="button" name="Button2" class="btn btn-default"  value=" EDIT " onclick="window.location.replace('?mod=konsul_gizi_noheader&cmd=makanan_list2&act=edit&is_family={IS_FAMILY}&regpid={VREGPID}&waktu={VWAKTU2}&idmak={VIDMAK}&mdid={VMDID}&{SID}');return false;" />&nbsp;
+                    <input type="button" name="Button2" class="btn btn-default"  value="REMOVE" onclick="if(!window.confirm('Delete:\n{VMAKANAN} ?')) return false; else window.location.replace('?mod=konsul_gizi&cmd=patient_food_delete&is_family={IS_FAMILY}&regpid={VREGPID}&waktu={VWAKTU2}&idmak={VIDMAK}&mdid={VMDID}&{SID}');return false;" />
+                    </td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+            <tr>
+                    <td colspan="6" align="center" valign="middle"></td>
+            </tr>
+            </table>
+        <div align="center">
+            
+        </div>
+        <footer>
+            <input class="btn btn-default" type="button" name="Button"  value=" {TUTUP} " onClick="closeWindow();" />
+	    <input class="btn btn-primary" type="button" name="Button"  style="{HIDE_ADD}" value=" {TAMBAH} " onClick="window.location.replace('?mod=konsul_gizi_noheader&cmd=makanan_list2&act=add&is_family={IS_FAMILY}&regpid={VREGPID}&waktu={VWAKTU2}&idmak={VIDMAK}&{SID}');return false;" />
+        </footer>
+        </form>
+
+    </div>
+
+    <!-- <div class="popfooter">
+        <div class="left">
+            <input class="btn btn-default" type="button" name="Button"  value=" {TUTUP} " onClick="window.opener.reloadd('{IS_FAMILY}','{VREGPID}','{VDOC_ID}','{VPID}');window.close();" />
+        </div>
+        <input class="btn btn-primary" type="button" name="Button"  value=" {TAMBAH} " onClick="window.location.replace('?mod=konsul_gizi_noheader&cmd=makanan_list2&act=add&is_family={IS_FAMILY}&regpid={VREGPID}&waktu={VWAKTU2}&idmak={VIDMAK}&{SID}');return false;" />
+    </div> -->
+
+
+
+</div>
+<!-- end patient_food_list -->

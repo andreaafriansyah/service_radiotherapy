@@ -1,0 +1,122 @@
+<!-- start report_costing_package.html -->
+<!-- body onload="window.resizeTo(500,240);window.moveTo((screen.width - 500)/2,(screen.height - 240)/2);" !-->
+<body>
+<table width="100%"  cellspacing="0" >
+	<tr><td align="center" >{TITLE1}</td></tr>
+	<tr><td align="center" >{RS NAME}</td></tr>
+	<td align="center" >{TITLE3}</td></tr>
+</table>
+<br>
+<div style="display:{DISPLAY2}" >
+	<form action="?mod=report_costing" method="post" name="frm">		
+	<table width="100%"  align="center"   >
+	<tr> 
+		<td colspan="2" ><img src="images/icon/tindakan.gif" width="27" height="17" align="absmiddle">&nbsp;&nbsp;{Laporan Tipe Kunjungan} </td>
+	</tr>
+	<tr> 
+		<td align="left">Type of Treatment</td><td>{TYPE_TREATMENT}</td>
+	</tr>
+	<tr> 
+		<td width="20%"><div align="left">&nbsp;{Periode_Tanggal} : </div></td>
+		<td width="80%"> <select name="d" >{D}
+		</select>
+		/ 
+		<select name="m" >{M}
+		</select>
+		/ 
+		<select name="y" >{Y}
+		</select> &nbsp; - &nbsp; <select name="dd"  id="dd">{DD}
+		</select>
+		/ 
+		<select name="mm"  id="mm">{MM}
+		</select>
+		/ 
+		<select name="yy"  id="yy">{YY}
+		</select> </td>
+	</tr>
+	<tr>
+	      <td align="left">MRN</td><td><input type="text" name="pid" value="{VPID}" >
+	      &nbsp;&nbsp;<input type="submit" name="btn_sbmt"  value="{Check}" />
+	      </td>
+	</tr>
+	<tr style="display:{DISPLAY_REGPID}"> 
+		<td align="left">{Regpid}</td><td>{COMBO_REGPID}</td></td>
+	</tr>
+	
+	</table>	
+</div>
+<div style="display:{DISPLAY}" align="center">
+	<input type="button" name="button"  value="{CLOSE}" onClick="window.close();" />
+	&nbsp;&nbsp;  
+	<input type="button" name="Button" value="Save To Excel"  onClick="window.location.replace('?mod=report_costing&cmd=costing_package&get_type={get_type}&pid={pid}&regpid={regpid}&d={d}&m={m}&y={y}&dd={dd}&mm={mm}&yy={yy}&is_excel=1&{SID}');">
+</div>
+<div class="listing">
+<table width="100%" cellspacing="0"  >
+	<thead>
+	<tr>		
+		<th>No</th>
+		<th>&nbsp;</th>		
+		<th>{Actual}</th>		
+		<th>{Package}</th>		
+		<th>{Package}<br>{Effectiveness}<br>{Variance}</th>		
+		<th>{Revenue/ expense}</th>		
+		<th>{% of variance}</th>		
+		<th>{Notes}</th>					
+	</tr>		
+	</thead>		
+	<tr><td colspan="8" >REVENUE</td></tr>	
+	<!-- BEGIN DYNAMIC BLOCK: revenue -->
+	<tr>
+		<td width="2%">{NO}</td><td>{HEADER}</td><td align="right">{VACTUAL}</td>
+		<td align="right">{VPACKAGE}</td>
+		<td align="right">{VPACKAGE_E}</td>
+		<td align="right">{VREV_EXP}</td>
+		<td align="right">{VVAR}</td>
+		<td align="right">{VNOTES}</td>
+	</tr>
+	<!-- END DYNAMIC BLOCK: revenue -->
+	<tr><td colspan="2">Total Revenue</td><td align="right">{TOTAL_R1}</td>
+	<td align="right">{TOTAL_R2}</td>
+	<td align="right">{TOTAL_R3}</td>
+	<td align="right">{TOTAL_R4}</td>
+	<td align="right">{TOTAL_R5}</td>
+	<td align="right">{FAV}</td>
+	</tr>	
+	<tr><td colspan="8" >DIRECT COST</td></tr>	
+	<!-- BEGIN DYNAMIC BLOCK: direct -->
+	<tr>
+		<td width="2%">{NO}</td><td>{HEADER}</td><td align="right">{VACTUAL}</td>
+		<td align="right">{VPACKAGE}</td>
+		<td align="right">{VPACKAGE_E}</td>
+		<td align="right">{VREV_EXP}</td>
+		<td align="right">{VVAR}</td>
+		<td align="right">{VNOTES}</td>
+	</tr>
+	<!-- END DYNAMIC BLOCK: direct -->
+	<tr><td colspan="2">Total Cost of Sale</td><td align="right">{TOTAL_R21}</td>
+	<td align="right">{TOTAL_R22}</td>
+	<td align="right">{TOTAL_R23}</td>
+	<td align="right">{TOTAL_R24}</td>
+	<td align="right">{TOTAL_R25}</td>
+	<td align="right">{FAV2}</td>
+	</tr>	
+	<tr><td colspan="8">&nbsp;</td></tr>	
+	<tr><td colspan="2">Contribution margin</td><td align="right">{TOT1}</td>
+	<td align="right">{TOT2}</td>
+	<td align="right">{TOT3}</td>
+	<td align="right">{TOT4}</td>
+	<td align="right">{TOT5}</td>
+	<td align="right">{FAV3}</td>
+	</tr>	
+	
+</table>
+</form>
+</div>
+
+<div style="display:{DISPLAY}" align="center">
+	<input type="button" name="button"  value="{CLOSE}" onClick="window.close();" />
+	&nbsp;&nbsp;  	
+	<input type="button" name="Button" value="Save To Excel"  onClick="window.location.replace('?mod=report_costing&cmd=costing_package&get_type={get_type}&pid={pid}&regpid={regpid}&d={d}&m={m}&y={y}&dd={dd}&mm={mm}&yy={yy}&is_excel=1&{SID}');">
+</div>
+</body>
+<!-- end report_costing_package.html -->

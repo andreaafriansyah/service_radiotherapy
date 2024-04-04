@@ -1,0 +1,98 @@
+<!-- START: lap_pasien_aktif_rawat_inap_excel.html -->
+
+<h1>{{Laporan Pasien Aktif Rawat Inap}}</h1>
+
+<table width="100%" class="typ1 strp">
+    <thead>
+        <tr align="center">
+            <!--th width="5px">No.</th>
+            <th width="50px">{No.Rm}</th>
+            <th>{Nama_Pasien}</th>
+            <th>{Dokter}</th>
+            <th>{PENJAMIN}</th>
+            <th {VDISP_CRM}>{Diagnosa}</th>
+            <th >{Kelas}</th>
+            <th>Diet</th>
+            <th>Bentuk Makanan</th>
+            <th>Keterangan</th>
+            <th>Snack</th>
+            <th>Pagi</th>
+            <th>Snack</th>
+            <th>Siang</th>
+            <th>Snack</th>
+            <th>Malam</th>
+            <th>Snack</th-->
+            <th width="5px">No.</th>
+            <th width="50px">Tgl. Registrasi</th>
+            <th>{Nama_Pasien} </th>
+            <th>{NAME_FAM}</th>
+            <th>{penanggung}</th>
+            <th>{Dokter}</th>
+            <th>{PENJAMIN}</th>
+            <th {VDISP_CRM}>{Diagnosa}</th>
+            <th>Rujukan</th>
+            <th>{Kelas}</th>
+            <th>Diet</th>
+            <th>Bentuk Makanan</th>
+            <th>Keterangan</th>
+        </tr>
+    </thead>
+    <tbody>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <tr>
+            <!--td align="center">{VNO}</td>
+            <td align="center">{Vmrn}</td>
+            <td>
+                {Vnama_pasien} ({VSEX})
+                <span>{Vnoreg}</span>
+                <span>{VUMUR}</span>
+            </td>
+            <td>{Vnama_dokter}</td>
+            <td>{VPenjamin}</td>
+            <td {VDISP_CRM}>{VDIAGNOSA}</td>
+            <td>
+                <span {VDISP_CRM}>{VWARD}</span>
+                {Vkelas}
+                <span>{Vroom} ({VBED})</span>
+            </td>
+            <td>{VDIET}</td>
+            <td>{VBENTUK_MAKANAN}</td>
+            <td>{VKET}</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td-->
+            <td align="center">{VNO}</td>
+            <td align="center">
+                {Vtgl}
+                <span>{Vnoreg}</span>
+            </td>
+            <td>
+                {Vnama_pasien} ({VSEX})
+                <span>{Vmrn}</span>
+                <span>{VUMUR}</span>
+                <span>{Valamat}, {VNOTELP}</span>
+            </td>
+            <td>{VNAME_FAM}</td>
+            <td align="center">{VPENANGGUNG}</td>
+            <td>{Vnama_dokter}</td>
+            <td>{VPenjamin}</td>
+            <td {VDISP_CRM}>{VDIAGNOSA}</td>
+            <td>{VRUJUK}</td>
+            <td>
+                <span {VDISP_CRM}>{VWARD}</span>
+                {Vkelas}
+                <span>{Vroom} ({VBED})</span>
+            </td>
+            <td>{VDIET}</td>
+            <td>{VBENTUK_MAKANAN}</td>
+            <td>{VKET}</td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+    </tbody>
+</table>
+
+<!-- END: lap_pasien_aktif_rawat_inap_excel.html -->

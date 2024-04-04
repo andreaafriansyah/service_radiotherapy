@@ -1,0 +1,109 @@
+<!-- START: mcu_ekg_print.html -->
+
+<style type="text/css">
+    .txt_head { font-weight: bold; text-decoration: underline; font-size: 11pt; text-transform: uppercase; }
+    .txt_subhead { font-weight: bold; text-decoration: underline; font-size: 10pt; text-transform: uppercase; }
+    .div_data { min-height: 50px; line-height: 2em; }
+</style>
+
+<style type="text/css" media="print">
+    @page { margin: .5cm; margin-top: 3.5cm; padding: 0; }
+    body { margin: 0; padding: 0;  }
+    body #previews { margin: 0; padding: 0; }
+</style>
+
+<div id="functions">
+    <ul>
+        <li><a href="#" onclick="window.print();">{{Print}}</a></li>
+        <li><a href="#" onclick="window.close();">{{Close}}</a></li>
+    </ul>
+</div>
+
+<!-- B: Print Render -->
+<div id="previews">
+    <h2 class="bdr">
+        <span class="rgt">
+            <span class="til">{{Nomor RM}}</span>
+            <span>{VNOREKMED}</span>
+        </span>
+
+        {{Pemeriksaan EKG & Treadmill}}
+        <span>{{ECG & Treadmill Examination}}</span>
+    </h2>
+
+    <table width="100%" class='pad'>
+        <tr>
+            <td align="center">
+                <font class="txt_head">
+                    {{Pemeriksaan EKG}}
+                </font>
+            </td>
+        </tr>
+        <tr>
+            <td>
+                <font class="txt_subhead">
+                    {{EKG}}
+                </font>
+            </td>
+        </tr>
+        <tr>
+            <td>
+                <div class="div_data">
+                    {VCOL[0]}
+                </div>
+            </td>
+        </tr>
+        <tr>
+            <td>
+                <font class="txt_subhead">
+                    {{Kesan}}
+                </font>
+            </td>
+        </tr>
+        <tr>
+            <td>
+                <div class="div_data">
+                    {VCOL[1]}
+                </div>
+            </td>
+        </tr>
+        <tr>
+            <td align="center">
+                <font class="txt_head">
+                    {{Pemeriksaan Treadmill}}
+                </font>
+            </td>
+        </tr>
+        <tr>
+            <td>
+                <font class="txt_subhead">
+                    {{Treadmill}}
+                </font>
+            </td>
+        </tr>
+        <tr>
+            <td>
+                <div class="div_data">
+                    {VCOL[2]}
+                </div>
+            </td>
+        </tr>
+        <tr>
+            <td>
+                <font class="txt_subhead">
+                    {{Kesan}}
+                </font>
+            </td>
+        </tr>
+        <tr>
+            <td>
+                <div class="div_data">
+                    {VCOL[3]}
+                </div>
+            </td>
+        </tr>
+    </table>
+</div>
+<!-- E: Print Render -->
+
+<!-- END: mcu_ekg_print.html -->

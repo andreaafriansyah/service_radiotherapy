@@ -1,0 +1,319 @@
+<!--start mcu_fisik_print.html-->
+<style type="text/css">
+	.print table td table.struktur_gigi td {border:none;}
+
+	.print td td span {
+		border : 1px solid #fff;
+		display:inline-block;
+		padding:6px 8px;
+	}
+
+	.print td td span.sel_gigi {
+		border : 1px solid #000;
+		border-radius : 25px;
+	}
+
+	.print table td span.sel_gigi2 {
+		display:inline-block;
+		padding:2px;
+	}
+	
+	.print table td {
+		padding: 4px 8px;
+	}
+	
+	.print table.twin td {
+		border: 1px solid #000;
+	}
+	
+	.print table.twin td.label.no_right {
+		border-right:none;
+		padding-right:0;
+	}
+	
+	.print table.twin td.label.no_left {
+		border-left:none;
+	}
+	
+	.print table.twin td.label.no_left.pad0 {
+		padding-left:0;
+	}
+	
+	ul.double li {
+		display: inline;
+		float: left;
+		width: 50%;
+		padding-bottom: 3px;
+	}
+	
+	ul.double2 li {
+			display: inline;
+			float: left;
+			width: 20%;
+			padding-bottom: 3px;
+	}
+	
+	table td ul li span.frm_isi{
+		font-weight:bold;
+		display: inline-block;
+		width:100px;
+	}
+	
+	table td span.frm_isi2 {
+		font-weight:bold;
+		display: inline-block;
+		padding-top: 5px;
+		width:100px;
+	}
+	
+	.footer {
+    clear: both;
+    position: relative;
+    z-index: 10;
+    height: 3em;
+	}
+	
+	
+
+</style>
+
+<div class="print_function">
+	<input type="button" value="PRINT" onclick="window.print();" />
+</div>
+<!-- B: Print Render -->
+<div class="print">
+
+<h1>
+    <div>
+        Medical Record Number
+        <span>{VNOREKMED}</span>
+    </div>
+    Pemeriksaan Fisik
+    <span>Physical Examination</span>
+</h1>
+
+<table width="100%" class="twin">
+	<tr>
+		<td colspan="2" class="label no_right"><b>{{Keadaan Umum}}</b></td>
+		<td class="label no_left pad0">:</td>
+		<td>
+			{VCOL[0]} <br>
+			<ul class="double" style="margin-top:4px;">
+				<li>
+					<span class="frm_isi">{Tinggi_Badan}</span>: {VCOL[1]} cm
+				</li>
+				<li>
+					<span class="frm_isi">{Berat_Badan}</span>: {VCOL[2]} kg
+				</li>
+			</ul>
+		</td>
+	</tr>
+	<tr>
+		<td colspan="2" class="label no_right"><b>{{Tanda-tanda Vital}}</b></td>
+		<td class="label no_left pad0">:</td>
+		<td>
+			<ul class="double">
+				<li>
+					<span class="frm_isi">{Tekanan_Darah}</span>: {VCOL[3]} mmH
+				</li>
+				<li>
+					<span class="frm_isi">{Denyut_Nadi}</span>: {VCOL[4]} x / {menit}
+				</li>
+				<li>
+					<span class="frm_isi">{Frekuensi_pernafasan}</span>: {VCOL[5]} x / {menit}
+				</li>
+				<li>
+					<span class="frm_isi">{Suhu}</span>: {VCOL[6]} &ordm; C
+				</li>
+				<li>
+					<span class="frm_isi">{{Deformitas}}</span>: {VCOL[7]}
+				</li>
+				<li>
+					<span class="frm_isi">{{Kulit}}</span>: {VCOL[8]}
+				</li>
+			</ul>
+		</td>
+	</tr>
+	<tr>
+		<td rowspan="5" class="label" width="13%"><b>{{Kepala}}</b></td>
+		<td class="label no_right" width="15%">{{Mata}}</td>
+		<td class="label no_left pad0">:</td>
+		<td>
+			<ul class="double" style="margin-top:4px;">
+				<li>
+					<span class="frm_isi">{{Mata}}</span>: {VCOL[9]}
+				</li>
+				<li>
+					<span class="frm_isi">{{Penyakit Mata}}</span>: {VCOL[10]}
+				</li>
+			</ul>
+			<span class="frm_isi2">Konjungtiva</span>: {VCOL[11]} {VCOL[73]}
+			<br>
+			<span class="frm_isi2">Sklera</span>: {VCOL[12]} {VCOL[74]}
+			<br>
+			<span class="frm_isi2" >Visus</span>:
+			Mata Kiri : {VCOL[13]} &nbsp;
+			Mata Kanan : {VCOL[14]}
+			<br>
+			<span class="frm_isi2">TIO</span>:
+			Mata Kiri : {VCOL[79]} &nbsp;
+			Mata Kanan : {VCOL[80]}
+			<br>
+			<span class="frm_isi2">Tes Ishihara</span>: {VCOL[15]}
+			<!-- <br> -->
+			<!-- <span class="frm_isi2">Refraksi</span>: {VCOL[16]} -->
+		</td>
+	</tr>
+	<tr>
+		<td class="label no_right">{{Telinga}}</td>
+		<td class="label no_left pad0">:</td>
+		<td>
+			<span class="frm_isi2">Pendengaran</span>:
+			Telinga Kiri : {VCOL[17]} &nbsp;
+			Telinga Kanan : {VCOL[18]}
+			<br>
+			<span class="frm_isi2">Gendang</span>:
+			Telinga Kiri : {VCOL[19]} &nbsp;
+			Telinga Kanan : {VCOL[20]}
+			<br>
+			<span class="frm_isi2">Penyakit</span>: {VCOL[21]} {VCOL[75]}
+		</td>
+	</tr>
+	<tr>
+		<td rowspan="3" class="label no_right">{{Gigi dan Mulut}}</td>
+		<td rowspan="3" class="label no_left pad0">:</td>
+		<td style="padding:4px 0;">
+			<table class="struktur_gigi">
+				<tr style="border-bottom:1px solid #000;">
+					<td style="vertical-align:middle;text-align:left;padding-right:10px;" rowspan="2">Kanan</td>
+					<td style="text-align:right; border-right:1px solid #000;">
+						<span {VCHECK_ON_22}>8</span>
+						<span {VCHECK_ON_23}>7</span>
+						<span {VCHECK_ON_24}>6</span>
+						<span {VCHECK_ON_25}>5</span>
+						<span {VCHECK_ON_26}>4</span>
+						<span {VCHECK_ON_27}>3</span>
+						<span {VCHECK_ON_28}>2</span>
+						<span {VCHECK_ON_29}>1</span>
+					</td>
+					<td>
+						<span {VCHECK_ON_30}>1</span>
+						<span {VCHECK_ON_31}>2</span>
+						<span {VCHECK_ON_32}>3</span>
+						<span {VCHECK_ON_33}>4</span>
+						<span {VCHECK_ON_34}>5</span>
+						<span {VCHECK_ON_35}>6</span>
+						<span {VCHECK_ON_36}>7</span>
+						<span {VCHECK_ON_37}>8</span>
+					</td>
+					<td style="vertical-align:middle;text-align:right;padding-left:10px;" rowspan="2">Kiri</td>
+				</tr>
+				<tr>
+					<td style="text-align:right; border-right:1px solid #000;">
+						<span {VCHECK_ON_38}>8</span>
+						<span {VCHECK_ON_39}>7</span>
+						<span {VCHECK_ON_40}>6</span>
+						<span {VCHECK_ON_41}>5</span>
+						<span {VCHECK_ON_42}>4</span>
+						<span {VCHECK_ON_43}>3</span>
+						<span {VCHECK_ON_44}>2</span>
+						<span {VCHECK_ON_45}>1</span>
+					</td>
+					<td>
+						<span {VCHECK_ON_46}>1</span>
+						<span {VCHECK_ON_47}>2</span>
+						<span {VCHECK_ON_48}>3</span>
+						<span {VCHECK_ON_49}>4</span>
+						<span {VCHECK_ON_50}>5</span>
+						<span {VCHECK_ON_51}>6</span>
+						<span {VCHECK_ON_52}>7</span>
+						<span {VCHECK_ON_53}>8</span>
+					</td>
+				</tr>
+			</table>
+		</td>
+	</tr>
+	<tr>
+		<td>
+			<ul class="double2">
+				<li>{VCHECK_ON_54} O)&nbsp; Karies</li>
+				<li>{VCHECK_ON_55} X)&nbsp; Missing</li>
+				<li>{VCHECK_ON_56} R)&nbsp; Radix</li>
+				<li>{VCHECK_ON_57} F)&nbsp; Tambahan</li>
+				<li>{VCHECK_ON_58} P)&nbsp; Prothese</li>
+		</td>
+	</tr>
+	<tr>
+		<td>
+			<span class="frm_isi2">{{Higiene Mulut}}</span>: {VCOL[76]}
+			<span class="frm_isi2">{{Penyakit}}</span>: {VCOL[77]} {VCOL[78]} 
+		</td>
+	</tr>
+	<tr>
+		<td rowspan="2" class="label"><b>{{Leher}}</b></td>
+		<td class="label no_right">Kel. Gondok</td>
+		<td class="label no_left pad0">:</td>
+		<td>{VCOL[59]}
+	</tr>
+	<tr>
+		<td class="label no_right">Kel. Limfe</td>
+		<td class="label no_left pad0">:</td>
+		<td>{VCOL[60]}</td>
+	</tr>
+	<tr>
+		<td class="label">&nbsp;</td>
+		<td class="label no_right">{{Tonsil / Nasofaring}}</td>
+		<td class="label no_left pad0">:</td>
+		<td>
+			{VCOL[61]}&nbsp;
+			<span class="frm_isi2" style="margin-left:40px;">Penyakit</span>: {VCOL[62]}
+		</td>
+	</tr>
+	<tr>
+		<td rowspan="2" class="label"><b>{{Dada}}</b></td>
+		<td class="label no_right">{{Jantung}}</td>
+		<td class="label no_left pad0">:</td>
+		<td>{VCOL[63]}</td>
+	</tr>
+	<tr>
+		<td class="label no_right">{{Paru-paru}}</td>
+		<td class="label no_left pad0">:</td>
+		<td>{VCOL[64]}</td>
+	</tr>
+	<tr>
+		<td class="label no_right" colspan="2"><b>{{Abdomen}}</b></td>
+		<td class="label no_left pad0">:</td>
+		<td>
+			{VCOL[65]}, &nbsp;
+			Hepar : {VCOL[66]}, &nbsp;
+			Lien : {VCOL[67]}
+		</td>
+	</tr>
+	<tr>
+		<td class="label no_right" colspan="2"><b>{{Alat Kelamin}}</b></td>
+		<td class="label no_left pad0">:</td>
+		<td>{VCOL[68]}</td>
+	</tr>
+	<tr>
+		<td class="label no_right" colspan="2"><b>{{Rectum / Anus}}</b></td>
+		<td class="label no_left pad0">:</td>
+		<td>
+			<ul class="double">
+				<li>{VCOL[69]}</li>
+				<li>
+					<span class="frm_isi">{{Prostat}}</span>:&nbsp;{VCOL[70]}
+				</li>
+				<li>
+					<span class="frm_isi">{{Hemoroid}}</span>:&nbsp;{VCOL[71]}
+				</li>
+				<li>
+					<span class="frm_isi">{{Tumor}}</span>:&nbsp;{VCOL[72]}
+				</li>
+			</ul>
+		</td>
+	</tr>
+</table>
+
+</div>
+<!-- E: Print Render -->
+<!--end mcu_fisik_print.html-->

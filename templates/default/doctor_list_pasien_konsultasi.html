@@ -1,0 +1,44 @@
+<!-- start doctor_list_pasien_konsultasi -->
+<form action="" method="GET" name="frm">
+  <input type="hidden" name="mod" value="doctor_list_pasien">
+  <input type="hidden" name="tipe" value="{PATIENT_TYPE}">
+  {Pilih_Dokter} : {DOK}
+</form>
+{TAB_TIPE}
+<table width="100%"    >
+  <tr>
+    <td align="center"> {PREVNEXT}
+      <table width="100%"   cellpadding="3"  >
+        <tr > 
+          <td colspan="7" >{DAFTAR_PASIEN_KONSULTASI}</td>
+        </tr>
+        <tr> 
+          <td width="6%" align="center" >{No}</td>
+          <td width="13%" align="center" >{Tanggal}</td>
+          <td width="20%" align="center" >{Nama_Dokter}</td>
+          <td width="9%" align="center" >{No.RM}</td>
+          <td width="31%" align="center" >{Nama_Pasien}</td>
+          <td width="21%" align="center" >{Penjamin}</td>
+          <td width="21%" align="center" >{Departemen}</td>
+        </tr>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <tr> 
+          <td align="center">{VNO}&nbsp;</td>
+          <td align="center">{VTGL}&nbsp;</td>
+          <td>{VDOK}&nbsp;</td>
+          <td align="center">{VRM}&nbsp;</td>
+          <td><a href="?mod=konsultasi&cmd=answer_diagnosa&okid={OKID}&{SID}" onClick="popFullScreen(this.href);return false;"><img src="images/{VIMG}" alt="{VALT}" border=0 align="absmiddle">{VPASIEN}</a>&nbsp;</td>
+          <td>{VPEN}&nbsp;</td>
+          <td>{VDEPT}&nbsp;</td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+        <!-- BEGIN DYNAMIC BLOCK: rowEmpty -->
+        <tr > 
+          <td colspan="7" align="center"><em><font color='#FF0000'>&nbsp;{MSG}</font></em></td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: rowEmpty -->
+      </table>
+      {PREVNEXT} </td>
+  </tr>
+</table>
+<!-- end doctor_list_pasien_konsultasi -->

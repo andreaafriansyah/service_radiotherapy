@@ -1,0 +1,334 @@
+<!-- BEGIN: main -->
+<!-- start accrep_mainpage -->
+
+<script src="images/calendar2.js" type=text/javascript></script>
+
+<script src="images/calendar2-en.js" type=text/javascript></script>
+<script src="images/calendar2-start.js" type=text/javascript></script>
+<link title=win2k-1 media=all href="images/calendar2-blue.css" type=text/css rel=stylesheet>
+
+<SCRIPT LANGUAGE="JavaScript">
+
+  var getrep = '{SVR}';
+  var tes = '{'+'SVR' + '}';
+
+function change_reptype(frm)
+{
+	var	o1 = MWJ_findObj('ktgl');
+	var	o2 = MWJ_findObj('kftgl');
+	var	o3 = MWJ_findObj('trsub');
+	var	o4 = MWJ_findObj('kfper');
+	var	o5 = MWJ_findObj('trp');
+	var	o6 = MWJ_findObj('coaid_range');
+	var	o7 = MWJ_findObj('kfper2');
+	var	o8 = MWJ_findObj('mymonth');
+	var	o9 = MWJ_findObj('fromdate');
+	var	o10 = MWJ_findObj('trsubexcel');
+	var	o11 = MWJ_findObj('reverse');
+	var	o12 = MWJ_findObj('cc_type');
+	var	o13 = MWJ_findObj('kdok');
+    var o15 = MWJ_findObj('akun_penunjang');
+
+    var o16 = MWJ_findObj('trsub_all_coa');
+
+		o1.style.display='none'; 
+		o2.style.display='none'; 
+		o3.style.display='none';
+		o4.style.display='none';
+		o5.style.display='none';
+		o6.style.display='none';
+		o7.style.display='none';
+		o8.style.display='none';
+    o9.style.display='none';
+    o10.style.display='none';
+    o11.style.display='none';
+    o12.style.display='none';
+    o13.style.display='none';
+    o15.style.display='none'; //erfin
+
+    o16.style.display='none';
+
+	if ((frm.reptype.value == 'trial_balance') || (frm.reptype.value == 'income_statement_cc') || (frm.reptype.value == 'income_statement_cc_budget'))
+	{
+		o3.style.display='';
+		o4.style.display='';
+		o7.style.display='';
+		o8.style.display='';
+
+        if (frm.reptype.value == 'trial_balance') {
+            o16.style.display='';
+        }
+		
+	}
+  else if (frm.reptype.value == 'overview_ledger')
+	{
+		o3.style.display='';
+		o2.style.display='';
+		o6.style.display='';
+	}
+  else if (frm.reptype.value == 'subledger')
+  {
+    o3.style.display='';
+    o6.style.display='';
+    o7.style.display='';
+    o9.style.display='';
+  }
+	else if ((frm.reptype.value == 'balance_sheet') || (frm.reptype.value == 'balance_sheet_m'))
+	{
+		o3.style.display='';
+		o4.style.display='';
+		o10.style.display='';
+    o7.style.display='';
+    if (frm.reptype.value == 'balance_sheet_m')
+    {
+  		o8.style.display='';
+    }
+    /*
+		o3.style.display='';
+		o5.style.display='';
+    */
+	}
+	else if ((frm.reptype.value == 'income_statement_by_cost_center') || (frm.reptype.value == 'income_statement_by_cost_center_kategori')  || (frm.reptype.value == 'income_statement_by_cost_center_summary') || (frm.reptype.value == 'income_statement_by_penunjang_medis'))
+  {
+		o3.style.display='';
+		o4.style.display='';
+		o8.style.display='';
+		o12.style.display='';
+    o15.style.display=''; //erfin
+  }
+  	else if (frm.reptype.value == 'income_statement_by_case_dokter'){
+		o3.style.display='';
+		o4.style.display='';
+		o8.style.display='';
+		o8.style.display='';
+		kdok.style.display='';
+   }
+   	else if ((frm.reptype.value == 'income_statement_period'))
+	{
+		o3.style.display='';
+	        o2.style.display='';
+	}
+    else if ((frm.reptype.value == 'income_statment_group_range_month'))
+    {
+       o3.style.display='';
+        o4.style.display='';
+       o7.style.display='';
+    }
+	else if ((frm.reptype.value == 'income_statement') || (frm.reptype.value == 'income_statement_m')  || (frm.reptype.value == 'income_statement_budget') || (frm.reptype.value == 'ratio_analysis_m') || (frm.reptype.value == 'income_statement_by_dept') || (frm.reptype.value == 'income_statement_rev')  || (frm.reptype.value == 'rugi_laba_baru') || (frm.reptype.value == 'rugi_laba_rekap_baru')|| (frm.reptype.value == 'bs_baru') || (frm.reptype.value == 'bs_detail_baru') || (frm.reptype.value =='rugi_laba_coa'))
+	{
+		o3.style.display='';
+		o4.style.display='';
+		o8.style.display='';
+	}
+    else if ((frm.reptype.value == 'rugi_laba_daily')||(frm.reptype.value == 'rugi_laba_daily_detail'))
+    {
+        o2.style.display='';
+        o3.style.display='';
+        o8.style.display='';
+    }
+	else if ((frm.reptype.value == 'cash_flow')||(frm.reptype.value == 'cash_flow_new'))
+	{
+		o3.style.display='';
+     //   o2.style.display='';
+        o4.style.display='';
+        o8.style.display='';
+        //o11.style.display='';
+	}
+    else if (frm.reptype.value == 'trial_balance_csv_daily')
+    {
+        o3.style.display='';
+        o2.style.display='';
+      //  o4.style.display='';
+        o8.style.display='';
+        //o11.style.display='';
+    }
+	else if(frm.reptype.value == 'ratio_analisis_rev'){
+        o4.style.display='';
+        o3.style.display='';
+
+    }
+}
+
+function doreport(frm)
+{
+	if(frm.reptype.value == 'income_statement_period')
+	{
+		popFullScreen("print.php?mod=accounting_report_print&cmd="+frm.reptype.value+'&is_excel='+frm.is_excel.value+'&ryear='+frm.ryear.value+'&rmonth='+frm.rmonth.value+'&gpid='+frm.gpid.value+'&coaid='+frm.coaid.value+'&coaid2='+frm.coaid2.value+'&tbtype='+frm.tbtype.value+'&startdate='+frm.startdate.value+'&enddate='+frm.enddate.value+'&is_penunjang='+frm.is_penunjang.value+'&{SID}'+'&cctype='+frm.cctype.value+'&all_coa='+frm.all_coa.value,frm.reptype.value);
+	}
+	else
+	{
+	   if (frm.is_excel==1)document.write("?mod=accounting_report_print&cmd=show_report&reptype="+frm.reptype.value+'&doctor_id='+frm.doctor_id.value+'&is_excel='+frm.is_excel.value+'&ryear='+frm.ryear.value+'&rmonth='+frm.rmonth.value+'&gpid='+frm.gpid.value+'&coaid='+frm.coaid.value+'&coaid2='+frm.coaid2.value+'&tbtype='+frm.tbtype.value+'&startdate='+frm.startdate.value+'&enddate='+frm.enddate.value+'&is_penunjang='+frm.is_penunjang.value+'&{SID}'+'&cctype='+frm.cctype.value+'&all_coa='+frm.all_coa.value,frm.reptype.value);
+		else popFullScreen("print.php?mod=accounting_report_print&cmd=show_report&reptype="+frm.reptype.value+'&doctor_id='+frm.doctor_id.value+'&is_excel='+frm.is_excel.value+'&ryear='+frm.ryear.value+'&rmonth='+frm.rmonth.value+'&gpid='+frm.gpid.value+'&coaid='+frm.coaid.value+'&coaid2='+frm.coaid2.value+'&tbtype='+frm.tbtype.value+'&startdate='+frm.startdate.value+'&enddate='+frm.enddate.value+'&is_penunjang='+frm.is_penunjang.value+'&{SID}'+'&cctype='+frm.cctype.value+'&all_coa='+frm.all_coa.value,frm.reptype.value);
+	}
+}
+
+</SCRIPT>
+<div class="general-container">
+
+    <form name="frm" id="frm" action="" method="GET" class="forms">
+    	<input type=hidden name=mod value=accounting_report>
+    	<input type=hidden name=cmd value=list_manual_journal>
+    	<input type=hidden name="{SESSNAME}" value="{RSID}">
+    	<input type=hidden name=is_excel value=0>
+        <header>Accounting Reports</header>
+        <div class="padding-10 form-bg">
+            <fieldset class="thd">
+                <div>
+                    <label>Report Type</label>
+                    <select name="reptype" onchange="change_reptype(frm);">
+                        <option value=''></option>
+                        <option value='overview_ledger' style="display: none;"> Overview Ledger</option>
+                        <option value='trial_balance' style="display:{DISTB}"> Trial Balance</option>
+                        <option value='trial_balance_csv_daily' style="display:{DISTB}"> Trial Balance - Daily</option>
+                        <option value='income_statement_rev' style="display:{HIDE_NONADMIN}">Income Statement (New Format)</option>
+                        <option value='income_statment_group_range_month' style="display:{HIDE_NONADMIN}">Income Statment Group Range Month</option>
+                        <option value='income_statement' style="display:{DISIS}"> Income Statement Monthly</option>
+												<option value='income_statement_by_cost_center_kategori' style="display:{DISIS}"> Income Statement By Cost Center Category</option>
+                        <option value='income_statement_by_cost_center' style="display:{DISIS}"> Income Statement By Cost Center</option>
+                        <option value='income_statement_by_cost_center_summary' style="display:{DISIS}"> Income Statement By Cost Center Type Summary</option>
+                        <option value='income_statement_by_penunjang_medis' style="display:{HIDE_NONADMIN}"> Income Statement By Medical Support</option>
+                        <option value='income_statement_budget' style="display:{HIDE_NONADMIN}"> Income Statement Real vs. COA Budget</option>
+                        <option value='income_statement_cc_budget' style="display:{HIDE_NONADMIN}"> Income Statement By Cost Center vs. Budget</option>
+                        <option value='income_statement_by_case_dokter' style="display:{HIDE_NONADMIN}"> Income Statment By Base Dokter</option>
+                        
+                        <option value='cash_flow' style="display:{DISCF}"> Cash Flow - Direct Method</option>
+                        
+                        <option value='cash_flow_new' style="display:{HIDE_NONADMIN}"> Cash Flow - Indirect Method </option>
+                        <option value='balance_sheet' style="display:{DISBS}"> Balance Sheet - Yearly</option>
+                        <option value='balance_sheet_m' style="display:{DISBS}"> Balance Sheet - Monthly</option>
+                        <option value='ratio_analisis_rev' style="display:{DISCR}"> Ratio Analysis</option>
+			<option value="rugi_laba_rekap_baru" style="display:{DISIS}">Laporan Rugi Laba(Format Baru)</option>
+                <option value="rugi_laba_baru" style="display:{DISIS}">Laporan Rugi Laba Detail (Format Baru)</option>
+		<!--option value="rugi_laba_coa" style="display:{DISIS}">Laporan Rugi Laba Detail ( COA )</option-->
+                <option value="rugi_laba_daily" style="display:{DISIS}">Laporan Rugi Laba Daily (Format Baru)</option>
+                <option value="rugi_laba_daily_detail" style="display:{DISIS}">Laporan Rugi Laba Daily Detail (Format Baru)</option>
+                <option value="bs_baru" style="display:{DISBS}">Laporan Neraca (Format Baru)</option>
+                <option value="bs_detail_baru" style="display:{DISBS}">Laporan Neraca Detail(Format Baru)</option>
+                    </select>
+                </div>
+            </fieldset> 
+            <style>#kfper select { float: left; width: 50%; }</style>
+            <fieldset class="sxt" id="kfper" style="display: none">
+                <div>
+                    <label class="float-fix">Option</label>
+                    <select name="ryear">
+                        {SRYEAR}
+                    </select>
+                    <select name="rmonth" id="mymonth" style="display: none">
+                        {SRMONTH} asdasdas
+                    </select>
+                </div>
+            </fieldset>
+            <fieldset class="hlf" id="kdok" style="display: none">
+                <div>
+                    <label>Nama Dokter</label>
+                    {VDOK}
+                </div>
+            </fieldset>
+            <fieldset class="sxt" id="kfper2" style="display: none">
+                <div>
+                    <label>Report Type</label>
+                    <select name="tbtype">
+                        <option value="">Detail</option>
+                        <option value="group">Group</option>
+                    </select>
+                </div>
+            </fieldset>
+            <fieldset class="fth" id="cc_type" style="display: none">
+                <div>
+                    <label>Cost Center Type</label>
+                    <select name="cctype">
+                        <option value="">All</option>
+                        <option value="medical">Medical Related</option>
+                        <option value="non">Non Medical</option>
+                    </select>                    
+                </div>
+            </fieldset>
+            <fieldset class="fth" id="akun_penunjang" style="display: none">
+                <div>
+                    <label>Akun</label>
+                    <select name="is_penunjang" id="is_penunjang">
+                        <option value="1">All</option>
+                        <option value="0">Tanpa Unit Penunjang</option>
+                    </select>
+                </div>
+            </fieldset>
+            <fieldset class="fth" id="reverse" style="display: none">
+                <div>
+                    <label>Report Type</label>
+                    <select name="tbreverse">
+                        <option value="">Exclude Reverse</option>
+                        <option value="include">Include Reverse</option>
+                    </select>
+                </div>
+            </fieldset>
+            <fieldset class="fth" id="coaid_range" style="display: none">
+                <div>
+                    <label>C.O.A</label>
+                    {START_COA} {END_COA}
+                </div>
+            </fieldset>
+            <fieldset class="fth" id="trp" style="display: none">
+                <div>
+                    <label>Acccounting Period</label>
+                    {SPERIOD}
+                </div>
+            </fieldset>
+            <fieldset class="fth" id="ktgl" style="display: none;"></fieldset>
+            <fieldset class="fth" id="kftgl" style="display: none">
+                <div>
+                    <label>Date From</label>
+                    <input type='text' class='float' name="startdate" value="{VSTGL}" size='11' maxlength='10'  style="width:100px">
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('startdate', 'dd-mm-y')" ></span>
+                    <!-- <img src="images/date_picker.gif" width="16" align="top" onclick="return showCalendar('startdate', 'dd-mm-y')"> -->
+                    <!-- &nbsp;&nbsp;&nbsp;Until &nbsp;:&nbsp;  -->
+                    <span class="float"> &nbsp;  Until &nbsp;  </span>
+                    <input type='text' class='float' name="enddate" value="{VETGL}" size='11' maxlength='10' style="width:100px">
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('enddate', 'dd-mm-y')" ></span>
+                    <!-- <img src="images/date_picker.gif" width="16" align="top" onclick="return showCalendar('enddate', 'dd-mm-y')" > -->
+                </div>
+            </fieldset>
+            <fieldset class="fth" id="fromdate" style="display: none">
+                <div>
+                    <label>Date</label>
+                    <input type='text' class='textbox' name="mydate" value="{VSTGL}" size='11' maxlength='10'>
+                <img src="images/date_picker.gif" width="16" align="top" onclick="return showCalendar('mydate', 'dd-mm-y')">
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <div class="left" id="trsubexcel" style="display: none;"><input class="btn btn-default" type="button" value=" simpan ke excel " onclick="frm.is_excel.value=1;doreport(frm);"></div>
+            <input type="hidden" id="all_coa" name="all_coa">
+            <input id="trsub_all_coa" style="display: none;" class="btn btn-primary" type="button" value=" tampilkan semua coa" onclick="frm.all_coa.value='yes';frm.is_excel.value=0;doreport(frm);">
+            <input id="trsub" style="display: none;" class="btn btn-primary" type="button" value=" tampil " onclick="frm.all_coa.value='no';frm.is_excel.value=0;doreport(frm);">
+						<input type="button" value="POSTING" class="btn btn-primary" style="float:left" onclick="NewWindow('?mod=auto_posting','posting','1000','1000','yes')">
+        </footer>
+    </form>
+
+    <div id="show_census" style="display:none">
+    <h1>Accounting Census Reports</h1>
+    <ul class="accordion">
+    	<li style="display:{DISPLAY}"><a href="?mod=accounting_report_noheader&cmd=report_billing_sensus" onClick="popFullScreen(this.href);return false;" class="std">Billing Sensus Breakdown By Bill Header</a></li>
+    	<li style="display:{DISPLAY}"><a href="?mod=accounting_report_noheader&cmd=report_pregnacy2" onClick="popFullScreen(this.href);return false;" class="std">Pregnancy Billing Sensus (In Finance Style)</a></li>
+    	<li style="display:{DISPLAY}"><a href="?mod=accounting_report_noheader&cmd=report_inpatient_sensus" onClick="popFullScreen(this.href);return false;" class="std">Inpatient Sensus Report</a></li>
+    </ul>
+    </div>
+
+</div>
+
+<Script language="javascript">
+  if (getrep != tes)
+  {
+    document.frm.reptype.value = getrep;
+    change_reptype(document.frm);    
+  }
+  else
+  {
+    MWJ_findObj('show_census').style.display="";
+  }
+
+</script>
+
+
+<!-- end accrep_mainpage -->
+<!-- END: main -->

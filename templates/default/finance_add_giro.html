@@ -1,0 +1,195 @@
+<!-- start finance_add_giro --> 
+<script src="images/calendar2.js" type=text/javascript></script>
+
+<script src="images/calendar2-en.js" type=text/javascript></script>
+<script src="images/calendar2-start.js" type=text/javascript></script>
+
+<script language="JavaScript" type="text/JavaScript">
+function mycheck_input(frm)
+{
+
+	if (!checkBlank(frm.giro_code))
+		return false;
+	else if (!checkBlank(frm.giro_due_date))
+		return false;
+	else if (!checkBlank(frm.coid_bank))
+		return false;
+	else if (!checkBlank(frm.giro_value))
+		return false;
+/*	else if (!checkBlank(frm.jodate))
+		return false;
+	else if (!checkBlank(frm.pm_id))
+		return false;
+	else if (!checkBlank(frm.jostart))
+		return false;
+	else if (!checkBlank(frm.joend))
+		return false;
+	else if (!checkBlank(frm.gcid))
+		return false;	
+	else if (!checkBlank(frm.joamount))
+		return false;
+	else if (!checkBlank(frm.slid))
+		return false;
+	else if (!checkBlank(frm.plid))
+		return false;
+	else if ((frm.gcrid.type!='hidden') && (!checkBlank(frm.gcrid)))
+		return false;
+
+*/
+  if (confirm('Save ?'))
+  {
+  	frm.action="?mod={MOD}&__submenu={sub}&cmd=add_giro_act&{SID}";
+  	frm.giro_value.value = restoreMoneyValue(frm.giro_value);  	
+	frm.act.value = "save";
+	frm.submit();
+  }  
+}
+
+function add_po(poid,supplier_id,giro_code,giro_date,giro_due_date,pid)
+{
+  window.location.replace('?mod=payment&cmd=add_giro&poid='+poid+'&supplier_id='+supplier_id+'&giro_code='+giro_code+'&giro_date='+giro_date+'&giro_due_date='+giro_due_date+'&pid='+pid+'&__submenu=6&{SID}');
+}
+
+function deleteGiro(frm)
+{
+  if (confirm('Cancel Pencairan Giro ?'))
+  {
+  	frm.action="?mod={MOD}&__submenu={sub}&cmd=add_giro_act&{SID}";
+  	frm.giro_value.value = restoreMoneyValue(frm.giro_value);  	
+	frm.act.value = "cancel_pencairan";
+	frm.submit();
+  }  
+}
+
+function change_bank(frm)
+{	
+	frm.action="?mod={MOD}&__submenu={sub}&cmd=add_giro&{SID}";
+	frm.submit();
+}
+</script>
+
+<div class="general-container">
+<p><font  color="#FF0000">{MSG}</font></p>
+<form action="?" method="post" name="frm" enctype="multipart/form-data" class="forms">
+<header>{title}</header>
+
+  
+  <div class="padding-10 form-bg">
+      <fieldset class="fot">
+          <div>
+              <label class="float-fix">Giro # </label>
+              {giro_code}<input type="hidden" name="giro_code" value="{giro_code}"/><input type="hidden" name="glgid" value="{glgid}"/>
+          </div>
+      </fieldset>
+      <fieldset class="thd">
+          <div>
+              <label class="float-fix">Bank</label>
+              {bank}
+          </div>
+      </fieldset>
+      <fieldset class="fot">
+          <div>
+              <label class="float-fix">Giro Date</label>
+                <input class="float" style="width: 100px; text-align: center;" type="text" name="giro_date" id="giro_date" value="{giro_date}" readonly="" />
+                <span class="float append fas fa-calendar-alt" onclick="return showCalendar('giro_date', 'dd-mm-y');"></span>
+          </div>
+      </fieldset>
+      <fieldset class="fot">
+          <div>
+              <label class="float-fix">Currency</label>
+              {currency}
+          </div>
+      </fieldset>
+
+          <div class="clear-fix"></div>
+
+      <fieldset class="fot">
+          <div>
+              <label class="float-fix">Due Date</label>
+                <input class="float" style="width: 100px; text-align: center;" type="text" name="giro_due_date" id="giro_due_date" value="{giro_due_date}" readonly="" />
+                <span class="float append fas fa-calendar-alt" onclick="return showCalendar('giro_due_date', 'dd-mm-y');"></span>
+          </div>
+      </fieldset>
+      <fieldset class="thd">
+          <div>
+              <label class="float-fix">Supplier</label>
+              {SUPP}
+          </div>
+      </fieldset>
+      <fieldset class="egt">
+          <div>
+              <label class="float-fix">Amount</label>
+               <input {is_marketing} type="text" name="giro_value" id="giro_value" value="{giro_value}"  maxlength="15" style="text-align:right" {READO} />
+          </div>
+      </fieldset>
+      <fieldset class="sxt">
+          <div>
+              <label class="float-fix">Status</label>
+              <span class="float"> {status} </span>
+              <input type="hidden" name="giro_status" value="{giro_status}"/>
+          </div>
+      </fieldset>
+      <fieldset class="sxt">
+          <div>
+              <label class="float-fix">Cashing</label>
+                <input class="float" style="width: 100px; text-align: center;" type="text" name="cash_date" id="cash_date" value="{CASH_DATE}" readonly="" />
+                <span class="float append fas fa-calendar-alt" onclick="return showCalendar('cash_date', 'dd-mm-y');"></span>
+                <input type="button" value=" C.A.S.H.I.N.G " class="btn btn-default float" onClick="if (confirm('Cash this Cheque ?')) location.replace('?mod=payment&cmd=cashing&cash_date='+cash_date.value+'&giro_code='+giro_code.value+'&glgid={glgid}&{SID}');" style="{CASH}">  
+          </div>
+      </fieldset>
+
+          <div class="clear-fix"></div>
+
+      <fieldset class="fot" style="display:none">
+          <div>
+              <label class="float-fix">Employee</label>
+              {KARYAWAN}
+          </div>
+      </fieldset>
+      <fieldset class="fot" style="display:none">
+          <div>
+              <label class="float-fix">Kode P.O <input type="hidden" name="poid" value="{poid}" /> </label>
+              
+              <input type="text" name="pocode" value="{pocode}" class="bo" {READO} {readapp}>
+              <img src="images/search.gif" style="border: 1px solid rgb(204, 204, 204); padding: 2px; background: transparent url(images/toolbar_buttons_bg.gif) repeat scroll 0%; margin-bottom: 10px; -moz-background-clip: -moz-initial;-moz-background-origin: -moz-initial; -moz-background-inline-policy: -moz-initial; cursor: pointer;" onClick="if ('{readapp}' == '') NewWindow('?mod=payment_noheader&cmd=popup_select_po&keyw=' + frm.pocode.value + '&supplier_id=' + frm.supplier_id.value + '&giro_code=' + frm.giro_code.value + '&giro_date=' + frm.giro_date.value + '&giro_due_date=' + frm.giro_due_date.value + '&pid=' + frm.pid.value + '&{SID}','searchSJ', 600, 500, 'no'); return false;" 
+      align="absmiddle" width="16">
+                {podetail}  
+          </div>
+      </fieldset>
+
+      <div class="clear-fix"></div>
+
+      <fieldset>
+          <div>
+              <label class="float-fix">Description</label>
+              <textarea name="giro_desc" cols="60" rows="7" id="textarea3" {READO}>{giro_desc}</textarea>
+          </div>
+      </fieldset>
+
+  </div>
+
+  <footer>
+      
+  <div style="float:left">{PRINT}</div>
+		<span style="{save}"> 
+		  <input type="button" class="btn btn-primary" id="save" name="save" value=" Save " class="button" onClick="mycheck_input(frm);">
+		</span>
+		
+		<span style="{delete}"> 
+		  <input type="button" class="btn btn-default" id="delete" name="button4" value=" Cancel Pencairan Giro " class="button" onclick="deleteGiro(frm);" />
+  </span>						
+		<input type="hidden" name="act" value=""/>
+
+  </footer>
+</form>
+</div>
+  
+<script language="JavaScript">
+	this.onload= function()
+	{
+		//entryFormatMoney(GetObjectByName('giro_value'));
+		//entryFormatMoney(GetObjectByName('joamount_add_work_expectation'));		
+	}
+</script>
+<!-- end finance_add_giro -->
+		  

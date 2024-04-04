@@ -1,0 +1,48 @@
+<!-- start laboratory_paramgroup_list.html -->
+<div class="general-container">
+    <form action="?mod=laboratory_paramgroup" method="post" class="forms">
+
+      <header>{TITLE_LIST}</header>
+
+      <div class="padding-10 form-bg">
+        <fieldset>
+          <div> 
+              <label>{{Nama Kategori}}</label>
+              <input type="text" style="width: 100%;" name="nama_kategori" value="{VCARIKAT}">
+          </div>
+        </fieldset>
+      </div>
+
+      <footer>
+            <input type="hidden" name="action" value="add">
+            <input class="btn btn-default" name="tambah" type="button"   value="{TAMBAH}" onClick="NewWindow('?mod=laboratory_paramgroup_add','from_add_kategori_lab','1024','500','yes');">
+            <input class="btn btn-primary" name="submit" type="submit"   value="{{CARI}}" >
+      </footer>
+    </form>
+
+      <table width="100%" class="typ1 strp">
+        <thead>
+          <th width="6%" align="center">{No.Urut}</th> 
+          <th align="center">{NAMA_KATAGORI}</th>
+          <th width="30%" align="center">{KETERANGAN}</th>
+          <th colspan="2" width="20%" align="center">&nbsp;</th>
+        </thead>
+        {KOSONG} 
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <tr>
+          <td align="center">{NO}</td> 
+          <td>{VNAMA_KATAGORI}</td>
+          <td align="left">{VKETERANGAN}</td>
+          <td align="center">
+		          <a href="?mod=laboratory_paramgroup_add&lpgid={GID}&action=edit" onClick="NewWindow(this.href,'from_add_kategori_lab','1024','500','yes');return false;"><button class="btn btn-default">Ubah</button></a> 
+              <a href="?mod=laboratory_paramgroup_act&lpgid={GID}&action=delete" onClick="return confirm('{Hapus} Group {VNAMA_GROUP} {ini} ?');"><button class="btn btn-default">Hapus</button></a>
+	  </td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+         <tfoot>
+         	<td colspan="5" align="right" class="paging">{PREVNEXT}</td>
+         </tfoot>
+      </table>
+
+</div>
+<!-- end laboratory_paramgroup_list.html -->

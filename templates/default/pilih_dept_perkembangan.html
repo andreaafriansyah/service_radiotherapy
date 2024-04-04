@@ -1,0 +1,25 @@
+<!-- end pilih_dept_perkembangan ---->
+<SCRIPT LANGUAGE="JavaScript">
+	function pilih_dept()
+	{
+		//alert(document.form.did.options[document.form.did.selectedIndex].value+'test');
+	window.location.replace('?mod=print_perkembangan&pid={VPID}&did='+document.form.did.options[document.form.did.selectedIndex].value+'&popup=ok&SID={SID}');
+	//NewWindow('?mod=print_perkembangan&pid={VPID}&did='+document.form.did.options[document.form.did.selectedIndex].value+'&popup=ok&SID={SID},'New','400','400','no');
+		//return true;
+	}
+</SCRIPT>
+<body onLoad="window.resizeTo(400,180);window.moveTo((screen.width - 400)/2,(screen.height - 180)/2);">
+
+<h1>{TITLE}</h1>
+
+<form name="form">
+<table width="100%">
+  <tr> 
+    <td width="15" align="center" class="label">{Departemen}</td>
+    <td align="center">{VDEPT}</td>
+  </tr>
+</table>
+	<input type="button" name="submit" value="{Pilih}"  onClick="return pilih_dept()">	
+	<input type="button"  value="{Tutup}" onClick="window.close();"></td>
+ </form> 
+<!-- end pilih_dept_perkembangan ---->

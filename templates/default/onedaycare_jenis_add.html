@@ -1,0 +1,29 @@
+<!-- start onedaycare_jenis_add.html -->
+<script language="JavaScript">
+
+function chkform_addform(frm)
+{
+	if (!checkBlank(frm.jenis)) return false;
+	return true;
+}
+</script>
+<center>{ERRORMSG}</center>
+<br>
+<form name="addform" action="?mod=onedaycare_jenis_act&{SID}" method="post" onSubmit="return chkform_addform(this)">
+  <table width="70%"    >
+    <tr bgcolor="677E88"> 
+      <td colspan="2"> <b><font color="#FFFFFF"><img src="images/documents.gif" width="16" height="17" align="absmiddle"> 
+        {TITLE_ADD}</font></b> </td>
+    </tr>
+    <tr bgcolor="#EEEEEE"> 
+      <td align="center" width="150">{NAMA_ODC}</td>
+      <td><input type="text" name="jenis" size="40"  value="{VJENIS}"></td>
+    </tr>
+  </table>
+  <br>
+  <input type="hidden" name="odjid" value="{VODJID}">
+	<input type="hidden" name="action" value="{TAMBAH}">
+  <input type="submit"  name="tambah" value="{TAMBAH}">
+  <input type="button" name="batal"  value="{BATAL}" onClick="window.location.replace('?mod=onedaycare_jenis&{SID}')">
+</form>
+<!-- end onedaycare_jenis_add.html -->

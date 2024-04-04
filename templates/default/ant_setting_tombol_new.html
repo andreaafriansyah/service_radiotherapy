@@ -1,0 +1,119 @@
+<!-- START: ant_setting_tombol_ea.html  -->
+<link rel="stylesheet" href="templates/v5/js/plugin/select2/css/select2.min.css">
+<script type="text/javascript" src="templates/v5/js/plugin/select2/js/select2.min.js"></script>
+<style>
+    .select2-results{
+        font-size: 70%;
+    }
+
+    .select2-dropdown--below {
+        top: -1rem;
+        width: 60%;
+    }
+    .select2 {
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    .select2 span {
+        margin-top: 0 !important;
+        padding-top: 0 !important;
+        line-height: 24px !important;
+    }
+
+    .select2-container--default .select2-selection--single { border-radius: 0; }
+
+    #add-more-loket { margin-top: 10px; }
+
+    #list-add-loket td { vertical-align: middle; }
+</style>
+<div class="general-container">
+	<form method="POST" action="?mod=ant_awal&cmd=tombolact" class="forms" id="form-add-tombol">
+		<input type="hidden" name="atid" id="atid" value="{atid}" />
+        <input type="hidden" name="act" id="act" value="{act}" />
+		<input type="hidden" name="from" id="from" value="{VFROM}" />
+
+		<header>{{Tambah / Edit Tombol Antrian}}</header>
+
+		<div class="form-bg padding-10">
+            <fieldset>
+                <div>
+                    <label>{{Nama Kios}}</label>
+                    {CBKIOS}
+                </div>
+            </fieldset>
+
+            <fieldset class="hlf">
+                <div>
+                    <label>{{Nama Tombol}}</label>
+                    <input type="text" name="atname" id="atname" value="{atname}" required maxlength="29" />
+                </div>
+            </fieldset>
+
+            <fieldset class="thd">
+                <div>
+                    <label>{{Kode Tombol}}</label>
+                    <select name="kode" id="kode" required>
+                        <option value="">- {{Pilih Kode Tombol}} -</option>
+                        {optKode}
+                    </select>
+                </div>
+            </fieldset>
+
+            <fieldset>
+                <div>
+                    <label>{{Deskripsi}}</label>
+                    <input type="text" name="sub_atname" id="sub_atname" value="{sub_atname}" required>
+                </div>
+            </fieldset>
+
+            <fieldset>
+                <div>
+                    <label><h2>{{Tambah Loket}}</h2></label>
+                    <table width="100%" id="list-add-loket" class="typ1">
+                        <tr>
+                            <td width="10%"><b>{{Loket}}</b></td>
+                            <td width="30%"><input type="text" name="add-loket[]" class="number-only" placeholder="{{Masukan nomor dari 1 - 19}}" maxlength="2" required></td>
+                            <td></td>
+                        </tr>
+                    </table>
+                    <input type="button" id="add-more-loket" value="{{Tambah Baris Loket}}" class="btn btn-primary btn-small">
+                </div>
+            </fieldset>
+        </div>
+
+		<footer>
+			<input class="btn btn-primary" type="submit" name="btnSimpan" value="{{Simpan}}" />
+			<input class="btn btn-default" type="button" name="btnBatal" value="{{Batal}}" onclick="window.close();" />
+		</footer>
+	</form>
+</div>
+<script type="text/javascript">
+    $('select#kode').select2()
+
+    $('.number-only').live('keypress', function(event){
+        if(event.which != 8 && isNaN(String.fromCharCode(event.which))){
+            event.preventDefault();
+        }
+    })
+    .live('keyup', function(e){
+        if ( this.value > 19 ) this.value = 19
+    })
+
+    $('.delete_row_loket').live('click', function(){
+        const id = $(this).data('id')
+        $('#list-add-loket tr#tr_'+id).remove()
+    })
+
+    $('#add-more-loket').click(function(){
+        const $list = $('#list-add-loket')
+        const exisData = $list.find('tr').length
+        const html = `<tr id="tr_${parseInt(exisData)+1}">
+                        <td><b>{{Loket}}</b></td>
+                        <td><input type="text" name="add-loket[]" class="number-only" placeholder="{{Masukan nomor dari 1 - 19}}" maxlength="2" required></td>
+                        <td><i class="fa fa-times delete_row_loket text-danger" title="{{Hapus}}" data-id="${parseInt(exisData)+1}"></i></td>
+                    </tr>`
+        $list.append(html)
+    })
+</script>
+<!-- END: ant_setting_tombol_ea.html  -->

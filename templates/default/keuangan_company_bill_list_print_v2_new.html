@@ -1,0 +1,159 @@
+<!--  start keuangan_company_bill_list_print_v2 -->
+<script type="text/javascript">
+        function export_excel(){
+                var url = window.location.href;
+                url = url.replace("#", "");
+                url = url + '&is_excel=yes#';
+
+                window.location.replace(url);
+
+        }
+</script>
+<style media="print">
+    @page {
+        /*margin-top: 1.5cm; */
+        margin-top: 0cm;
+        padding: 0;
+    }
+    body {
+        margin: 0;
+        margin-top: -50px;
+    }
+
+</style>
+<div id="functions">
+    <ul>
+        <li><a href="#" onclick="JavaScript:window.print();">Print</a></li>
+        <li><a href="#" onclick="export_excel()">Excel</a></li>
+        <li><a href="#" onclick="JavaScript:window.close();">Close</a></li>
+    </ul>
+</div>
+
+<div id="previews">
+        <table width="99%" style="margin-left: 10px;margin-right: 10px">
+
+          <tr>
+            <td align="left" height="30">{RS NAME}</td>
+          </tr>
+					<tr>
+            <td align="left">{NOMOR_INV}</td>
+          </tr>
+          <tr>
+            <td align="left">BIAYA PENGOBATAN PASIEN</td>
+          </tr>
+        </table>
+        <!-- BEGIN DYNAMIC BLOCK: head -->
+        <table width="99%" style="margin-left: 10px;margin-right: 10px">
+          <tr>
+                  <td colspan='2' align="left"> {VIFIRM_NAME} {VNOTESNYA}</td>
+          </tr>
+          <tr>
+                <!-- <td height="30">Tanggal : {TGL1} - {TGL2}</td> -->
+          </tr>
+        </table>
+        <table width="99%" class="bdr1 pad sml" style="margin-left: 10px;margin-right: 10px">
+                <thead>
+            <TR bgcolor="#C0C0C0">
+                <TH width="20" class="bgborder" colspan="2">Invoice</TH>
+                <TH width="200" rowspan="2" class="bgborder1">Nama Pasien</TH>
+                <TH width="60" rowspan="2" class="bgborder">No.RM</TH>
+								<TH width="60" rowspan="2" class="bgborder">No.Reg</TH>
+                <TH width="60" rowspan="2" class="bgborder">No.Kartu Asuransi Pasien</TH>
+                <TH width="60" colspan="6" class="bgborder">Biaya Rawat Jalan</TH>
+                <TH width="130" rowspan="2" class="bgborder">Dibayar Pasien / COB</TH>
+                <TH width="130" rowspan="2" class="bgborder">Dijamin</TH>
+                <TH width="130" rowspan="2" class="bgborder">Jumlah</TH>
+            </TR>
+            <TR>
+                <TH>Tgl.</TH>
+                <TH>No. Bukti</TH>
+                <TH>Laboratorium</TH>
+                <TH>Radiologi</TH>
+                <TH>Fisioterapi</TH>
+                <TH>Poliklinik</TH>
+                <TH>Obat</TH>
+                <TH>Administrasi</TH>
+            </TR>
+            </thead>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <TR style="display:{VNONESUBTOTAL1}">
+                <TD class="bgborder" height="19" width="5%">&nbsp;{VBILL_DATE}</TD>
+                <TD class="bgborder" height="19" width="5%" align="center">&nbsp;{VBPTYPE} - {VBILLNO}</TD>
+                <TD class="bgborder1">&nbsp;{VNM}</TD>
+                <TD align="center" class="bgborder">&nbsp;{VRM}&nbsp;</TD>
+								<TD align="center" class="bgborder">&nbsp;{VNOREG}&nbsp;</TD>
+                <TD align="center" class="bgborder">&nbsp;{VNOPEG}&nbsp;</TD>
+                <TD align="right" class="bgborder">&nbsp;{VLAB}&nbsp;</TD>
+                <TD align="right" class="bgborder">&nbsp;{VRAD}&nbsp;</TD>
+                <TD align="right" class="bgborder">&nbsp;{VFIS}&nbsp;</TD>
+                <TD align="right" class="bgborder">&nbsp;{VPOLI}&nbsp;</TD>
+                <TD align="right" class="bgborder">&nbsp;{VOBAT}&nbsp;</TD>
+                <TD align="right" class="bgborder">&nbsp;{VADM}&nbsp;</TD>
+                <TD align="right" class="bgborder">{VBAYAR}&nbsp;</TD>
+                <TD align="right" class="bgborder">{VJAMIN}&nbsp;</TD>
+                <TD align="right" class="bgborder">{VJUM}&nbsp;</TD>
+            </TR>
+                <TR style="display:none">
+                <TD colspan="5" align="right" class="bgborder" style="font-weight: bold">Subotal&nbsp;</TD>
+                <TD align="right" class="bgborder" style="font-weight: bold">&nbsp;{VSUBTOT_LAB}</TD>
+                <TD align="right" class="bgborder" style="font-weight: bold">&nbsp;{VSUBTOT_RAD}</TD>
+                <TD align="right" class="bgborder" style="font-weight: bold">&nbsp;{VSUBTOT_FIS}</TD>
+                <TD align="right" class="bgborder" style="font-weight: bold">&nbsp;{VSUBTOT_POLI}</TD>
+                <TD align="right" class="bgborder" style="font-weight: bold">&nbsp;{VSUBTOT_OBAT}</TD>
+                <TD align="right" class="bgborder" style="font-weight: bold">&nbsp;{VSUBTOT_ADM}</TD>
+                <TD align="right" class="bgborder" style="font-weight: bold">&nbsp;{VSUBTOT_DIBAYAR}</TD>
+                <TD align="right" class="bgborder" style="font-weight: bold">&nbsp;{VSUBTOT_DIJAMIN}</TD>
+                <TD align="right" class="bgborder" style="font-weight: bold">&nbsp;{VSUBTOT}</TD>
+            </TR>
+            <TR style="display:none">
+                <TD colspan="14" align="right" class="bgborder" style="font-weight: bold">&nbsp;</TD>
+           </TR>
+            <!-- END DYNAMIC BLOCK: row -->
+            <TR>
+                <TD colspan="6" align="right" class="bgborder" style="font-weight: bold">Total&nbsp;</TD>
+                <TD align="right" class="bgborder" style="font-weight: bold">&nbsp;{VTOT_LAB}</TD>
+                <TD align="right" class="bgborder" style="font-weight: bold">&nbsp;{VTOT_RAD}</TD>
+                <TD align="right" class="bgborder" style="font-weight: bold">&nbsp;{VTOT_FIS}</TD>
+                <TD align="right" class="bgborder" style="font-weight: bold">&nbsp;{VTOT_POLI}</TD>
+                <TD align="right" class="bgborder" style="font-weight: bold">&nbsp;{VTOT_OBAT}</TD>
+                <TD align="right" class="bgborder" style="font-weight: bold">&nbsp;{VTOT_ADM}</TD>
+                <TD align="right" class="bgborder" style="font-weight: bold">&nbsp;{VTOT_DIBAYAR}</TD>
+                <TD align="right" class="bgborder" style="font-weight: bold">&nbsp;{VTOT_DIJAMIN}</TD>
+                <TD align="right" class="bgborder" style="font-weight: bold">&nbsp;{VTOT}</TD>
+            </TR>
+            <TR>
+                <TD colspan="6" align="right" class="bgborder" style="font-weight: bold">Total Diskon&nbsp;</TD>
+                <TD align="right" class="bgborder" style="font-weight: bold">&nbsp;0</TD>
+                <TD align="right" class="bgborder" style="font-weight: bold">&nbsp;0</TD>
+                <TD align="right" class="bgborder" style="font-weight: bold">&nbsp;0</TD>
+                <TD align="right" class="bgborder" style="font-weight: bold">&nbsp;0</TD>
+                <TD align="right" class="bgborder" style="font-weight: bold">&nbsp;0</TD>
+                <TD align="right" class="bgborder" style="font-weight: bold">&nbsp;0</TD>
+                <TD align="right" class="bgborder" style="font-weight: bold">&nbsp;0</TD>
+                <TD align="right" class="bgborder" style="font-weight: bold">&nbsp;{VTOT_DISKON}</TD>
+                <TD align="right" class="bgborder" style="font-weight: bold">&nbsp;0</TD>
+            </TR>
+            <TR>
+                <TD colspan="6" align="right" class="bgborder" style="font-weight: bold">Total Setelah Diskon&nbsp;</TD>
+                <TD align="right" class="bgborder" style="font-weight: bold">&nbsp;0</TD>
+                <TD align="right" class="bgborder" style="font-weight: bold">&nbsp;0</TD>
+                <TD align="right" class="bgborder" style="font-weight: bold">&nbsp;0</TD>
+                <TD align="right" class="bgborder" style="font-weight: bold">&nbsp;0</TD>
+                <TD align="right" class="bgborder" style="font-weight: bold">&nbsp;0</TD>
+                <TD align="right" class="bgborder" style="font-weight: bold">&nbsp;0</TD>
+                <TD align="right" class="bgborder" style="font-weight: bold">&nbsp;0</TD>
+                <TD align="right" class="bgborder" style="font-weight: bold">&nbsp;{VTOT_SET_DISKON}</TD>
+                <TD align="right" class="bgborder" style="font-weight: bold">&nbsp;0</TD>
+            </TR>
+        </TABLE>
+        <div style="margin-top:20px;padding:5px 15px;text-align:center;width:200px; display: none;">
+                {VCITY}, {DATENOW}
+                <br><br><br><br><br><br>
+                {VUSER}
+                <br>
+                Ka Keuangan
+        </div>
+        <!-- END DYNAMIC BLOCK: head -->
+
+</div>
+<!--  end keuangan_company_bill_list_print_v2 -->

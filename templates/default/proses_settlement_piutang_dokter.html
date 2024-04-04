@@ -1,0 +1,189 @@
+<!-- START proses_settlement_piutang_dokter.html -->
+
+<script type="text/javascript">
+	function cekform () {
+		var doc_id = document.getElementById('doc_id').value;
+
+		if (doc_id=='') {
+			alert('Harap Pilih Dokter Dulu !!!');
+			return false;
+		};
+
+		document.getElementById('tampil').value = 'yes';
+		document.frm.submit();
+	}
+
+	function chk_all () {
+		var checkAll = document.getElementById('checkAll').checked;
+		var tot_settle = document.getElementById('tot_settle');
+		var total_settle = document.getElementById('total_settle');
+		var jml_settle = {JMLSTTLE};
+		var amount_settle = 0;
+
+		if (checkAll==true) {
+			$('.pdid').attr('checked','checked');
+
+			for (var i=1; i<=jml_settle; i++) {
+				amount_settle = amount_settle + parseFloat(document.getElementById('nominal['+i+']').value);
+			};
+
+			tot_settle.value = parseFloat(amount_settle);
+			total_settle.innerHTML = float2FormatMoney(amount_settle);
+		}else{
+			$('.pdid').attr('checked', '');
+			tot_settle.value = 0;
+			total_settle.innerHTML = 0;
+		};
+	}
+
+	function add_nominal (id) {
+		var pdid = document.getElementById('pdid['+id+']').checked;
+		var nominal = document.getElementById('nominal['+id+']').value;
+		var tot_settle = document.getElementById('tot_settle');
+		var total_settle = document.getElementById('total_settle');
+
+		if (pdid==true) {
+			tot_settle.value = parseFloat(tot_settle.value) + parseFloat(nominal);
+		}else{
+			tot_settle.value = parseFloat(tot_settle.value) - parseFloat(nominal);
+		};
+
+		total_settle.innerHTML = float2FormatMoney(tot_settle.value);
+	}
+
+	function chkForm () {
+		var tot_settle = document.getElementById('tot_settle').value;
+		var coaid = document.getElementById('coaid');
+		var description = document.getElementById('description');
+
+		if (tot_settle==0 || tot_settle=='') {
+			alert('Belum Ada Data Yang Disettle !!!');
+			return false;
+		};
+
+		if (coaid.value=='') {
+			alert('Harap Pilih COA !!!');
+			coaid.focus();
+			return false;
+		};
+
+		if (description.value=='') {
+			alert('Keterangan Harus Diisi');
+			description.focus();
+			return false;
+		};
+
+		if(confirm('Pastikan data-data telah diinput dengan benar. Lanjutkan Proses ?')){
+            $('#frm').attr('action','?mod=piutang_dokter&cmd=settle_piutang_dokter');
+            $('#frm').submit();
+        }
+	}
+</script>
+<div class="general-container">
+
+	<form name="frm" id="frm" method="POST" accept="?mod=piutang_dokter&cmd=proses_settlement_piutang_dokter" class="forms" >
+		<header>{TITLE}</header>
+		<div class="padding-10 form-bg">
+			<fieldset class="fth">
+				<div>
+					<label class="float-fix">{PERIODE}</label>
+					<input class="float" style="width: 30%" type="text" name="tgl1" id="tgl1" maxlength="10" value="{VTGL1}" readonly="readonly" /> 
+	                <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+	                <span class="float" style="margin: 5px 10px;">S/D</span>
+	                <input class="float" style="width: 30%" type="text" name="tgl2" id="tgl2" maxlength="10" value="{VTGL2}" readonly="readonly" /> 
+	                <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl2', 'dd-mm-y')"></span>
+				</div>
+			</fieldset>
+			<fieldset class="trd">
+				<div>
+					<label>{DOKTER}</label>
+					{CBDOK}
+				</div>
+			</fieldset>
+		</div>
+
+		<footer>
+			<div class="left">
+				<input type="hidden" id="tampil" name="tampil" />
+				<input class="btn btn-default" type="button" name="back" id="back" value="{BACK}" onclick="window.location.reload('?mod=piutang_dokter&cmd=list_settlement_piutang_dokter');" />	
+			</div>
+			<input class="btn btn-primary" type="button" name="cari" id="car" value="{CARI}" onclick="cekform();" />
+		</footer>
+		<table width="100%" class="typ1 strp noborder noshadow">
+			<div class="header">{LIST}</div>
+			<thead>
+				<tr>
+					<th width="5%">{NO}</th>
+					<th width="10%">{TGL}</th>
+					<th width="15%">{DOKTER}</th>
+					<th width="10%">{NOMINAL}</th>
+					<th width="20%">{KET}</th>
+					<th width="5%"><input type="checkbox" name="checkAll" id="checkAll" onchange="chk_all();" /></th>
+				</tr>
+			</thead>
+			<tbody>
+				<!-- BEGIN DYNAMIC BLOCK: row -->
+				<tr>
+					<td align="center">{VNO}</td>
+					<td align="center">{VTGL}</td>
+					<td>{VDOKTER}</td>
+					<td align="right">{VNOMINAL}</td>
+					<td>{VKET}</td>
+					<td align="center">
+						<input type="hidden" name="nominal[{VID}]" id="nominal[{VID}]" value="{VSETTLE}" />
+						<input class="pdid" type="checkbox" name="pdid[{VID}]" id="pdid[{VID}]" value="{VPDID}" onchange="add_nominal({VID})" />
+					</td>
+				</tr>
+	        	<!-- END DYNAMIC BLOCK: row -->
+			</tbody>
+			<tfoot>
+				<tr>
+					<td colspan="5" align="right"><strong>{TOTALSETTLEMENT}</strong></td>
+					<td align="right">
+						<strong><div id="total_settle">0</div></strong>
+						<input type="hidden" name="tot_settle" id="tot_settle" value="0" />
+					</td>
+				</tr>
+			</tfoot>
+		</table>
+		<header>{DATAINPUT}</header>
+		<div class="padding-10 form-bg">
+			<fieldset class="sxt">
+				<div>
+					<label class="float-fix">{DATE}</label>
+					<input class="float" style="width: 80%; text-align: center;" type="text" readonly="" value="{VTGL2}" name="tgl" id="tgl">
+					<span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl', 'dd-mm-y')"></span>
+				</div>
+			</fieldset>
+			<fieldset class="thd">
+				<div>
+					<label>{COA}</label>
+					{VCOAID}
+				</div>
+			</fieldset>
+			<fieldset class="hlf">
+				<div>
+					<label>{KET}</label>
+					<input type="text" name="description" id="description" size="100">
+				</div>
+			</fieldset>
+		</div>
+
+		<table width="100%">
+			<div class="header"></div>
+			<tbody>
+				<tr class="odd"> 
+		    		<td width="18%" height="30" align="left" class="label"></td>
+		    		<td>
+		    			
+		    			<em>{FORMAT}</em>
+		    		</td>
+				</tr>
+			</tbody>
+		</table>
+		<footer>
+			<input class="btn btn-primary" type="button" name="simpan" id="simpan" value="{SAVE}" onclick="chkForm();" />
+		</footer>
+	</form>
+</div>
+<!-- END proses_settlement_piutang_dokter.html -->

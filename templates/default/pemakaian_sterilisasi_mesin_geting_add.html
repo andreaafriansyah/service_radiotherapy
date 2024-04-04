@@ -1,0 +1,61 @@
+<!-- START: pemakaian_sterilisasi_mesin_geting_add.html -->
+
+<script src="assets/scripts/jquery.maskedinput.js" type="text/javascript"></script>
+<script type="text/javascript">
+	jQuery(function($){
+   		$("#waktu_tempuh").mask("99:99:99");
+	});
+
+	function cek_angka (e) {
+	    var ank = e.charCode ? e.charCode : e.keyCode;
+
+	    if (ank != 8 && ank != 46 && (!ank >= 37 || !ank <= 40)) {        
+	        if (ank < 48 || ank > 57) 
+	            return false;
+	    }
+	}
+
+	function doAdmit () {
+		if (!checkBlank(frm.cmjid)) return false;
+
+		if (confirm('Proses Data ? '))
+            frm.submit();
+
+        return false;
+	}
+</script>
+
+<h1>{TITLE}</h1>
+
+<form name="frm" id="frm" method="POST" action="?mod=cssd_nh&cmd=pemakaian_sterilisasi_mesin_geting_add&cusmg={VCUSMG}&act=yes&{SID}" class="centered">
+	<table width="100%">
+		<tr>
+			<td class="label" width="10%">{TGL}</td>
+			<td width="20%">
+				<input type="text" name="tgl" id="tgl" value="{VTGL}" class="textbox" readonly="" />
+				<img width="16" align="top" onclick="return showCalendar('tgl', 'dd-mm-y');" src="images/date_picker.gif" />
+				&nbsp;
+				{CBHOUR}&nbsp;:&nbsp;{CBMINUTE}&nbsp;:&nbsp;{CBSECOND}
+			</td>
+			<td class="label" width="10%">{JENIS}</td>
+			<td width="20%">{CBJENIS}</td>
+		</tr>
+		<tr>
+			<td class="label">{VOL}</td>
+			<td><input type="text" name="volume" id="volume" value="{VVOL}" class="textbox" style="width: 50%;" /></td>
+			<td class="label">{UNIT}</td>
+			<td>{CBUNIT}</td>
+		</tr>
+		<tr>
+			<td class="label">{WKTU}</td>
+			<td><input type="text" name="waktu_tempuh" id="waktu_tempuh" value="{VWKTU}" class="textbox" style="width: 15%;" /></td>
+			<td class="label">{KET}</td>
+			<td><textarea name="keterangan" id="keterangan" rows="4" cols="40">{VKET}</textarea></td>
+		</tr>
+	</table>
+
+  	<input type="button" name="save" id="save" value="{SAVE}" onclick="doAdmit();" />&nbsp;
+  	<input type="button" name="close" id="close" value="{CLOSE}" onclick="window.close();" />
+</form>
+
+<!-- END: pemakaian_sterilisasi_mesin_geting_add.html -->

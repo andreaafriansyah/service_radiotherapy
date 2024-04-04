@@ -1,0 +1,187 @@
+<!-- START: list_perkiraan_tarif_add.html -->
+
+<script type="text/javascript">
+	function searchPasien ()
+	{
+		NewWindow("?mod=inacbg_nh&cmd=cari_pasien_aktif&{SID}", "tambah_data", 900, 500, "yes");
+	}
+
+	function addPasien (rm, regpid, hcid, nama, reg, dept)
+	{
+		$('#rm').html(rm);
+		$('#regpid').val(regpid);
+		$('#hcid').val(hcid);
+		$('#nama').html(nama);
+		$('#reg').html(reg);
+		$('#dept').html(dept);
+	}
+
+	function addKode (mgbid, kode, desc, hcid, tarif)
+	{
+		$('#kode_group').html(kode + ' ' + desc + ' - Rp. ' + float2FormatMoney(tarif));
+		$('#mgbid').val(mgbid);
+		$('#tarif').val(tarif);
+		$('#kode').val(kode);
+		$('#hcid').val(hcid);
+	}
+
+	function doAdmit ()
+	{
+		if (document.getElementById('regpid').value == '')
+		{
+			alert('Pasien Harus Dipilih !!!');
+			return false;
+		}
+
+		if (!checkBlank(frm.hcid)) return false;
+
+		if (document.getElementById('kode').value == '')
+		{
+			alert('Kode Grouping Harus Dipilih !!!');
+			return false;
+		}
+
+		if (confirm('Proses Data ? ')) frm.submit();
+
+        return false;
+	}
+
+	function resetForm ()
+	{
+		$('#rm').html('');
+		$('#regpid').val('');
+		$('#nama').html('');
+		$('#reg').html('');
+		$('#dept').html('');
+		$('#hcid').val('');
+		$('#mgbid').val('');
+		$('#kode').val('');
+		$('#tarif').val('');
+		$('#kode_group').html('');
+	}
+
+	function updateKode ()
+	{
+		$('#mgbid').val('');
+		$('#kode').val('');
+		$('#tarif').val('');
+		$('#kode_group').html('');
+	}
+</script>
+
+<div class="general-container">
+	<form name="frm" id="frm" method="POST" action="?mod=inacbg_nh&cmd=list_perkiraan_tarif_add&act=yes&{SID}" class="forms">
+		<input type="hidden" name="mbid" id="mbid" value="{VMBID}" />
+
+		<header>{TITLE}</header>
+
+		<div class="padding-10 form-bg">
+			<fieldset class="fth">
+				<div>
+					<label>{RM}</label>
+					<span id="rm">{VRM}</span>
+					<input type="hidden" name="regpid" id="regpid" value="{VREGPID}" />
+				</div>
+			</fieldset>
+
+			<fieldset class="fth">
+				<div>
+					<label>{NAMA}</label>
+					<span id="nama">{VNAMA}</span>
+				</div>
+			</fieldset>
+
+			<fieldset class="fth">
+				<div>
+					<label>{REG}</label>
+					<span id="reg">{VREG}</span>
+				</div>
+			</fieldset>
+
+			<fieldset class="fth">
+				<div>
+					<label>{DEPT}</label>
+					<span id="dept">{VDEPT}</span>
+				</div>
+			</fieldset>
+
+			<fieldset class="fth">
+				<div>
+					<label>{CLASS}</label>
+					{CBCLASS}
+				</div>
+			</fieldset>
+
+			<fieldset class="fth">
+				<div>
+					<label>Cari {KODE}</label>
+	      			<input type="text" name="cari_kode" id="cari_kode" />
+				</div>
+			</fieldset>
+
+			<fieldset class="fth">
+				<div>
+					<label>{KODE}</label>
+					<span id="kode_group">{VKODEALL}</span>
+	      			<input type="hidden" name="mgbid" id="mgbid" value="{VMGBID}" />
+	      			<input type="hidden" name="tarif" id="tarif" value="{VTARIF}" />
+	      			<input type="hidden" name="kode" id="kode" value="{VKODE}" />
+				</div>
+			</fieldset>
+		</div>
+
+	  	<footer>
+			<div class="left">
+				<input class="btn btn-default" type="button" name="close" id="close" value="{CLOSE}" onclick="window.close();" />
+				<input class="btn btn-default" type="button" name="reset" id="reset" value="{RESET}" onclick="resetForm();" />
+				<input class="btn btn-default" type="button" name="cari_pasien" id="cari_pasien" value="{CARI}" onclick="searchPasien();" {VDISP} />
+			</div>
+
+	  		<input class="btn btn-primary" type="button" name="save" id="save" value="{SAVE}" onclick="doAdmit();" />
+	  	</footer>
+	</form>
+</div>
+
+<script type="text/javascript">
+    $(document).ready(function ()
+    {
+        $("#cari_kode").autocomplete("?mod=inacbg_nh&cmd=searchKode",
+        {
+            minChars: 2,
+            width: 350,
+            mustMatch: true
+        });
+    });
+
+    $("#cari_kode").result(function (event, data, formatted)
+    {
+        if (data)
+        {
+            var mgbid = data[1];
+            var hcid = document.getElementById('hcid').value;
+
+            if (hcid == '')
+            {
+            	alert('Kelas Harus Dipilih Terlebih Dahulu');
+            }
+            else
+            {
+            	$.post('?mod=inacbg_nh&cmd=getKode', { mgbid: mgbid, hcid: hcid },
+	                function (data)
+	                {
+	                    var hasil = $.evalJSON(data);
+
+	                    if (hasil[0].status == '1')
+	                        addKode (hasil[1].mgbid, hasil[1].kode_grouping, hasil[1].deskripsi, hasil[1].hcid, hasil[1].tarif);
+	                    else
+	                        alert('Pasien Tidak Tersedia Di Sistem !');
+	                }
+	            );
+            }
+
+            $("#cari_kode").val('');
+        }
+    });
+</script>
+
+<!-- END: list_perkiraan_tarif_add.html -->

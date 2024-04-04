@@ -1,0 +1,582 @@
+<!-- START: bpjs/form_asmed_igd.html -->
+<script type="text/javascript">
+function OnInput() {
+      this.style.height = 0;
+      this.style.height = (this.scrollHeight) + "px";
+    }
+
+    $(document).ready(function() {
+//    autosize($('textarea'));
+
+    var tx = document.getElementsByTagName("textarea");
+    for (var i = 0; i < tx.length; i++) {
+      tx[i].setAttribute("style", "height:" + (tx[i].scrollHeight) + "px;overflow-y:hidden;");
+      tx[i].addEventListener("input", OnInput, false);
+    }
+
+ $("textarea").each(function () {
+        this.setAttribute("style", "height:" + (this.scrollHeight) + "px;overflow-y:hidden;");
+      }).on("input", function () {
+        this.style.height = "auto";
+        this.style.height = (this.scrollHeight) + "px";
+      })
+
+  });
+
+</script>
+<!DOCTYPE HTML>
+<html>
+    <head>
+        <title>{resume_title} | teraMedik : Healthcare Informatics</title>
+        <meta http-equiv="content-type" content="text/html; charset=iso-8859-1">
+        <style type="text/css">
+            /*
+            * JAPAR: NEW CSS UNTUK PRINT FORM BUILDER TANPA CSS BAWAAN TERA
+            * PURPOSE: UNTUK NORMALIZE CSS SESUAI YG TELAH DIBANGUN DI LOCAL
+            */
+            body {
+                font-family: Arial;
+            }
+
+            html, body {
+                background: #fff !important;
+            }
+
+            .thead-print {
+                display: table-header-group;
+            }
+
+            .identity tr td {
+                text-align: left;
+            }
+
+            .print-tools {
+                background: #f8f8f8;
+                position: fixed;
+                width: 100%;
+                top: 0;
+                left: 0;
+                z-index: 99999;
+                border-bottom: 3px solid #dadada;
+                padding: 5px 6px;
+                font-size: 12px;
+            }
+
+            .pass-the-tools {
+                margin-top: 3.5%;
+            }
+
+            .a-button {
+                text-decoration: none;
+                border: 1px solid #dadada;
+                padding: 5px;
+                text-transform: uppercase;
+                color: black;
+                box-shadow: 0 0 2px rgb(0 0 0 / 20%);
+                padding: 5px 10px;
+            }
+
+            .inline {
+                display: inline-block;
+            }
+
+            #previews {
+                padding: 6px 6px;
+                position: relative;
+            }
+
+            .line {
+                border-bottom: 1px solid #dadada;
+                margin-bottom: 15px;
+            }
+
+            .primary {
+                background: #1867c0;
+                color: white;
+            }
+
+            .header-table {
+                width: 100%;
+                border-collapse: collapse;
+            }
+
+            .header-table tr td {
+                border: 2px solid black;
+                padding: 5px;
+            }
+
+            [disabled] {
+                background: white !important;
+            }
+
+            .a4 {
+                width   : 100%;
+/*                height  : 33cm;*/
+                margin  : 0mm 0mm 0mm 0mm;
+                /*float: left;*/
+            }
+
+            textarea {
+                font-family: Arial !important;
+            }
+
+            .loading-data {
+                position: absolute;
+                background-color: #f4f4f4;
+                z-index: 100;
+                width: 100%;
+                height: 100%;
+                top: 0;
+                left: 0;
+                font-size: 10px;
+                text-align: center;
+                opacity: 85%;
+            }
+            textarea {
+                border: 0px;
+                margin: 0px;
+                padding: 0px;
+                width: 95%;
+                rows: 100px;
+                font-size: 12px;
+                font-family: arial;
+                vertical-align: top;
+            }
+
+            .table1 tr td, .table1 tr th {
+                padding: 3px;
+            }
+
+            .table1 td, .table1 th, input {
+                margin: 0px;
+                padding: 0px;
+                color: #333;
+                font-family: arial;
+                font-size: 12px;
+                border-collapse: collapse;
+                border: 0px;
+                vertical-align: top;
+            }
+
+            .table2 td, .table2 th {
+                margin: 0px;
+                padding: 1px;
+                color: #333;
+                font-family: arial;
+                font-size: 12px;
+                border: 1px solid black;
+                border-collapse: collapse;
+                vertical-align: top;
+            }
+
+            .table2 input {
+                margin: 0px;
+                padding: 1px;
+                color: #333;
+                font-family: arial;
+                font-size: 12px;
+                border: 0px solid black;
+                border-collapse: collapse;
+                vertical-align: top;
+            }
+            .table3 td, .table3 th {
+                margin: 0px;
+                padding: 4px;
+                color: #333;
+                font-family: arial;
+                font-size: 12px;
+                border-collapse: collapse;
+                vertical-align: top;
+            }
+
+            input {
+                padding: 1px;
+            }
+
+            .spn_td {<textarea>
+                display: block;
+                line-height: 1.4em;
+                margin-top: 3px;
+                min-height: 70px;
+            }
+
+            .table4 {
+                border: 2px solid #dadada !important;
+                border-top: 0px !important;
+                border-collapse: collapse;
+            }
+
+            .table4 tr td, .table4 tr th {
+                border: 2px solid #dadada;
+                border-top: 0px !important;
+                padding: 3px;
+            }
+
+            .table4 td, .table4 th, input {
+                margin: 0px;
+                padding: 0px;
+                color: #333;
+                font-family: arial;
+                font-size: 12px;
+                border-collapse: collapse;
+                border: 0px;
+                vertical-align: top;
+            }
+
+            @media print {
+                .print-tools {
+                    display: none;
+                }
+
+                .no-print {
+                    visibility: hidden;
+                    display: none;
+                }
+
+                #previews {
+                    padding: 0;
+                    margin-left: 0;
+                    border: unset;
+                    width: 100%;
+                }
+
+                .tbody-print {
+                    display: table-row-group;
+                }
+
+                .a4 {
+                    width:  unset;
+                    height: unset;
+                    margin: unset;
+                }
+            }
+
+            @media screen {
+                .tbody-print {
+                    /*display: table !important;
+                    margin: 0 auto;*/
+                    box-shadow: 0 2px 5px 1px rgb(64 60 67 / 16%);
+                    border: 1px solid #dadada;
+                    padding: 1vmax 1vmax;
+                }
+
+                .read-only {
+                    display: none;
+                    background: rgb(114 114 114 / 80%);
+                    width: 96.3%;
+                    height: 97%;
+                    position: absolute;
+                    z-index: 99996;
+                    text-align: center;
+                    font-size: 2em;
+                    color: black;
+                    padding: 40% 0;
+                    cursor: no-drop;
+                }
+            }
+
+            .table4 td {
+                border : 2px solid black!important;
+            }
+        </style>
+        <!-- E: Styles -->
+
+        <!-- B: Scripts -->
+        <script type="text/javascript" src="{PATH_ASSETS}assets/prints/scripts/jquery.js"></script>
+        <script type="text/javascript" src="{PATH_ASSETS}images/adm.js"></script>
+        <script type="text/javascript" src="{PATH_ASSETS}images/popUp.js"></script>
+        <script type="text/javascript">
+            /***************************************************************
+            CONFIG FORM INI, DAPAT DIRUBAH DIBAWAH:
+            ****************************************************************/
+
+            var defaultValue = 't';
+            // Penjelasan: Jika diset "t" maka 'data yang diambil otomatis' dapat dirubah, jika "f" maka 'data yang diambil otomatis' tidak dapat dirubah
+
+            $(document).ready(function ()
+            {
+                $('.tbody-print').on('mouseover', function ()
+                {
+                    // $('.read-only').fadeIn();
+                });
+
+                $('.tbody-print').on('mouseleave', function ()
+                {
+                    // $('.read-only').fadeOut();
+                });
+
+                $( document ).ajaxStop(function ()
+                {
+                    $("textarea").each(function ()
+                    {
+                        this.setAttribute("style", "height:" + (this.scrollHeight) + "px;overflow-y:hidden;");
+                    });
+                });
+
+                $(document).on("input", "textarea", function ()
+                {
+                    this.style.height = "auto";
+                    this.style.height = (this.scrollHeight) + "px";
+                });
+
+                $('input[id^=paraf_]').each(function ()
+                {
+                    var id = $(this).attr('data-id');
+                    var ttd = $(this).val();
+
+                    $('#image_paraf_' + id).css('display', '');
+                });
+            });
+
+            function copy_resume(){
+                window.location.replace('index.php?mod=verifikasi_bpjs&cmd=resume_cppt&regpid=6575&is_casemix=t&');
+            }
+
+            function print_resume(){
+                $('#print_header,#hide_print,#btnSimpan').hide();
+
+                window.print();
+                window.location.reload();
+            }
+        </script>
+        <!-- E: Scripts -->
+    </head>
+
+    <body>
+        <div id="previews">
+            <div class="page">
+                <div id="" class="tbody-print" style="position: relative;">
+                    <div class="read-only no-print">READ ONLY DOCUMENT</div>
+
+                    <div class="loading-data" style="display: none;">
+                        <img src="images/loading-animation.gif"><br>
+                        <h5>Please wait while retrieving patient data..</h5>
+                    </div>
+
+
+                    <div class="a4">
+                        <table class="typ2" id="print_header" style="font-size: 14px!important;border: 0px solid black!important;width: 100%;">
+                         <tr>
+                                <td align="center" width="14.20%" style="background: ;display: {DISP_MERGE};"><b><input type="button" name="resume" value="Resume Medis" onclick="window.location.replace('index.php?mod=verifikasi_bpjs&cmd=resume_cppt&regpid={regpid}');" class="btn btn-danger"></b></td>
+                                <td align="center" width="14.20%" style="background: ;display: {DISP_MERGE};"><b><input type="button" name="cppt" value="CPPT" onclick="window.location.replace('index.php?mod=verifikasi_bpjs&cmd=catatan_terintegrasi&regpid={regpid}');" class="btn btn-primary"></b></td>
+                                <td align="center" width="14.20%" style="background: ;display: {DISP_MERGE};"><b><input type="button" name="cppt" value="LAB" onclick="window.location.replace('index.php?mod=verifikasi_bpjs&cmd=hasil_lab&regpid={regpid}');" class="btn btn-update"></b></td>
+                                <td align="center" width="14.20%" style="background: ;display: {DISP_MERGE};"><b><input type="button" name="cppt" value="RAD" onclick="window.location.replace('index.php?mod=verifikasi_bpjs&cmd=hasil_rad&regpid={regpid}');" class="btn btn-success"></b></td>
+                                <td align="center" width="14.20%" style="background: ;display: {DISP_MERGE};"><b><input type="button" name="rm4" value="RM 03.B" onclick="window.location.replace('index.php?mod=verifikasi_bpjs&cmd=form_asmed_igd&regpid={regpid}');" class="btn btn-danger"></b></td>
+                                <td align="center" width="14.20%" style="background: ;display: {DISP_MERGE};"><b><input type="button" name="rm4" value="RM 04" onclick="window.location.replace('index.php?mod=verifikasi_bpjs&cmd=form_spri&regpid={regpid}');" class="btn btn-primary"></b></td>
+                                <td align="center" width="14.20%" style="background: ;display: {DISP_MERGE};"><b><input type="button" name="rm12" value="RM 12.B" onclick="window.location.replace('index.php?mod=verifikasi_bpjs&cmd=form_operasi&regpid={regpid}');" class="btn btn-success"></b></td>
+                                <td>
+                                    <table width="100%" class="typ1 strp">
+                                        <thead>
+                                            <Tr>
+                                                    <th width="1%">No</th>
+                                                    <!--th>Urutan</th-->
+                                                    <th style="text-align: center;"><input type="button" name="merge_pdf" value="Form Lainnya" onclick="window.location.replace('index.php?mod=kelengkapan_berkas&cmd=mergepdf&is_all=t&regpid={regpid}');" class="btn btn-primary"></th>
+
+                                            </Tr>
+                                        </thead>
+                                            <tbody>
+                                                    {VISI_FILE}
+                                            </tbody>
+                                    </table>
+                                </td>
+                            </tr><input type="button" id="" name="cppt" value="PASIEN SELANJUTNYA" onclick="window.location.replace('index.php?mod=kelengkapan_berkas&cmd=dokumen_kelengkapan');" class="btn btn-success" style="float:right;display: {DISP_MERGE};">
+                        </table>
+                        <table class="typ2" style="font-size: 14px!important;border: 0px solid black!important;width: 100%;">
+                            <tr>
+                                <td align="center" rowspan="3">
+                                   <img style="width:100px;height:100px;float:none !important;margin-top: 10px " src="{IMG_BANNER}" />
+                                </td>
+                                <td rowspan="3" align="center" style="padding-top: 20px">
+                                    <font color="red" style="font-weight: bolder">{RSNAME}</font>
+                                    <br>
+                                    {RSADDR}
+                                    <br>
+                                    Telpon {RSPHONE}, Fax {RSFAX}<br>
+                                    e-mail: {RSEMAIL},
+                                    website: {RSWEBSITE}
+                                </td>
+                                <td colspan="3" align="center"><b>ASESMEN MEDIS GAWAT DARURAT </b></td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <b>Nama</b><br>
+                                    {nama_pasien}
+                                </td>
+                                <td>
+                                    <b>No RM</b><br>
+                                    {no_mrn}
+                                </td>
+                                <td>
+                                    <b>Gender</b><br>
+                                    {gender}
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <b>Ruang</b><br>
+                                    {ruang_rawat}
+                                </td>
+                                <td>
+                                    <b>Tgl Lahir</b><br>
+                                    {tgl_lahir}
+                                </td>
+                                <td>
+                                    <b>UMUR</b><br>
+                                    {umur}
+                                </td>
+                            </tr>
+                            <tr>
+                                <td colspan="7" align="center" style="background: #d9534f;color: #fff;"><b>ASESMEN MEDIS GAWAT DARURAT</b></td>
+                            </tr>
+                        </table>
+                        <form method="POST" action="index.php?mod=verifikasi_bpjs&cmd=act_form_asmed_igd&regpid={regpid}" class="forms">
+                            <input myid="check_cara" class="input-sm input-center" style="width:150px;text-align:center;" name="adlid" type="hidden" value="{VADLID}">
+                            <input myid="check_cara" class="input-sm input-center" style="width:150px;text-align:center;" name="regpid_asal" type="hidden" value="{VREGPID_ASAL}">
+                            <table class="typ2" width="100%" border="0">
+                                <tbody>
+                                    <tr>
+                                        <td style="border-top:0px solid black" width="25%"><b>Keluhan Utama </b> </td>
+                                        <td width="75%">
+                                            <textarea type="textarea" name="keluhan_utama" id="keluhan_utama" myid="check_cara" rows="2" style="height: 5%;">{VKELUHAN_UTAMA}</textarea>
+                                        </td>
+                                      </tr>
+                                      <tr>
+                                        <td style="border-top:0px solid black" width="25%"><b>Riwayat Penyakit Sekarang </b> </td>
+                                        <td width="75%">
+                                            <textarea type="textarea" name="riwayat_penyakit_skg" id="riwayat_penyakit_skg" myid="check_cara" rows="2">{VRIWAYAT_PENYAKIT_SKG}</textarea></td>
+                                      </tr>
+                                      <tr>
+                                        <td style="border-top:0px solid black" width="25%"><b>Riwayat Alergi </b> </td>
+                                        <td width="75%">
+                                            <textarea type="textarea" name="riwayat_alergi" id="riwayat_alergi" myid="check_cara" rows="2">{VALERGI}</textarea></td>
+                                      </tr>
+                                      <tr>
+                                        <td style="border-top:0px solid black" width="25%"><b>Riwayat Penyakit Dahulu </b> </td>
+                                        <td width="75%">
+                                            <textarea type="textarea" name="riwayat_penyakit_dulu" id="riwayat_penyakit_dulu" myid="check_cara" rows="2">{VRIWAYAT_PENYAKIT}</textarea></td>
+                                      </tr>
+                                </tbody>
+                              </table>
+                              <table class="typ2" width="100%" border="1">
+              <tbody>
+                <tr>
+                    <th class="judul" colspan="4"> <b>Tanda - Tanda Vital</b> </th>
+                </tr>
+                <tr>
+                  <td width="15%"> Tensi </td>
+                  <td>
+                    <input myid="check_cara" class="input-sm input-center" style="width:150px;text-align:center;" name="akral" type="text" value="{VAKRAL}">
+                  </td>
+                  <td colspan="2">
+                    <input myid="check_cara" class="input-sm input-center" style="width:150px;text-align:center;" name="tensi" type="text" value="{VTENSI}"> mmHg</td>
+                </tr>
+                <tr>
+                  <td width="15%"> Nadi </td>
+                  <td>
+                    <input myid="check_cara" class="input-sm input-center" style="width:150px;text-align:center;" name="nadi_text" type="text" value="{VNADI}"> x/menit
+                  </td>
+
+                  <td width="15%"> Suhu </td>
+                  <td>
+                    <input myid="check_cara" class="input-sm input-center" style="width:150px;text-align:center;" name="suhu" type="text" value="{VSUHU}"> oC </td>
+                </tr>
+                <tr>
+                  <td width="15%"> Pernapasan </td>
+                  <td>
+                    <input myid="check_cara" class="input-sm input-center" style="width:150px;text-align:center;" name="pernapasan1" type="text" value="{VNAFAS}"> x/menit </td>
+                  <td width="15%"> SpO2 </td>
+                  <td>
+                    <input myid="check_cara" class="input-sm input-center" style="width:150px;text-align:center;" name="spo2" type="text" value="{VSPO2}"> % </td>
+                </tr>
+                <tr>
+                  <td width="15%"> BB </td>
+                  <td>
+                    <input myid="check_cara" class="input-sm input-center" style="width:150px;text-align:center;" name="bb" type="text" value="{VBB}"> kg </td>
+
+                  <td width="15%"> TB </td>
+                  <td>
+                    <input myid="check_cara" class="input-sm input-center" style="width:150px;text-align:center;" name="tb" type="text" value="{VTB}"> cm </td>
+                </tr>
+                <tr>
+                  <td width="15%"> GCS </td>
+                  <td colspan="4">
+                    <input myid="check_cara" class="input-sm input-center" style="width:70px;" name="gcs" type="text" value="{VGCS}"> &nbsp;&nbsp;
+                    E : <input myid="check_cara" class="input-sm input-center" style="width:70px;" name="E" type="text" value="{VGCSE}"> &nbsp;&nbsp;
+                    V : <input myid="check_cara" class="input-sm input-center" style="width:70px;" name="V" type="text" value="{VGCSV}"> &nbsp;&nbsp;
+                    M : <input myid="check_cara" class="input-sm input-center" style="width:70px;" name="M" type="text" value="{VGCSM}"> &nbsp;&nbsp; </td>
+                </tr>
+            </tbody></table>
+            <table class="typ2" width="100%" borid="print_header"
+id="" der="1">
+              <tbody>
+              <tr>
+                <td style="border-top:0px solid black"><b>Survey Sekunder :</b><br>
+                    <textarea type="textarea" name="survey_sekunder" id="survey_sekunder" myid="check_cara" rows="2">{VSTATUS_GENERALIS}</textarea></td>
+                <td style="border-top:0px solid black"><b>Skala Lokalis :</b><br>
+                    <textarea type="textarea" name="skala_lokalis" id="skala_lokalis" myid="check_cara" rows="2">{VSTATUS_LOKALIS}</textarea></td>
+              </tr><tr>
+                    <td colspan="2">
+                       <label class="judul">Status Lokalis </label> <br>
+                        <img myid="check_cara" myimage="yes" id="img_lokalis" name="img_lokalis" src="images/askep/lokasi_nyeri.jpg" style="display:none">
+                        <input type="hidden" id="data_img_lokalis" name="data_img_lokalis" myid="check_cara">
+                        <div id="div_img_lokalis"> </div>
+                    </td>
+
+              </tr>
+              <tr>
+                 <td colspan="2">
+                    <label class="judul">
+                        Temuan pemeriksaan fisik lainnya:
+                    </label>
+                    <textarea type="textarea" name="temuan_pemeriksaan_fisik" id="temuan_pemeriksaan_fisik" myid="check_cara" rows="10">{VTEMUAN_PERIKSA}</textarea>
+                </td>
+              </tr>
+              <tr>
+                <td colspan="2" style="padding:10px ; border-top:0px solid black"><b>Diagnosa Klinis:</b><br>
+                    <textarea type="textarea" name="diagnosis_kerja" id="diagnosis_kerja" myid="check_cara" rows="2">{VDIAG_BANDING}</textarea></td>
+              </tr>
+
+              <tr style="text-align:center ; vertical-align:middle">
+                <td style="border-top:0px solid black"><b> Tanggal/Jam </b></td>
+                <td style="border-top:0px solid black"><b> INTRUKSI DOKTER </b></td>
+
+              </tr>
+
+              <tr>
+                <td style="border-top:0px solid black;">
+                  <textarea type="textarea" name="tgljm1" id="tgljm1" myid="check_cara" rows="2">{FULL_DATE}</textarea> </td>
+                <td style="border-top:0px solid black" colspan="4">
+                  <textarea type="textarea" name="intuksi_dr" id="intuksi_dr" myid="check_cara" rows="2">{VPLANNING}</textarea> </td>
+
+              </tr>
+            </tbody>
+          </table>
+          <table>
+            <tbody><tr>
+              <td></td>
+            </tr>
+            <tr>
+                <td style="border-top:0px solid black;text-align: center;">
+                  <!-- <textarea type="textarea" name="ttd_intruksi" id="ttd_intruksi" myid="check_cara" style="width:100%;resize:none" rows="2"></textarea> </td> -->
+                  <b> Tanda Tangan dan Nama Jelas </b> <br>
+
+            <br><br><br><br><br>
+            (<input myid="check_cara" value="{NAME_USER}" style="width: 250px; border:0; border-bottom: 1px dotted #333; text-align: center;" name="dokter_igd" type="text" placeholder="Tanda Tangan dan Nama Jelas">)
+              </td>
+            </tr>
+
+        </tbody>
+      </table>
+                            <footer style="display:{DISP_MERGE}">
+                                <input type="button" class="btn btn-primary" id="btnSimpan" value="Print" onclick="print_resume();">
+                                <input type="submit" class="btn btn-primary" id="btnSimpan" value="Simpan">
+                            </footer>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </body>
+</html>
+
+<!-- END: bpjs/form_asmed_igd.html -->

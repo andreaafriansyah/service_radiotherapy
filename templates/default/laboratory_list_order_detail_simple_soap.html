@@ -1,0 +1,75 @@
+<!-- start laboratory_list_order_detail_simple_soap -->
+<script language="JavaScript"> 
+function printPage() { 
+	if(document.all) { 
+		document.all.divButtons.style.visibility = 'hidden'; 
+		window.print(); 
+		document.all.divButtons.style.visibility = 'visible'; 
+	} else { 
+		document.getElementById('divButtons').style.visibility = 'hidden'; 
+		window.print(); 
+		document.getElementById('divButtons').style.visibility = 'visible'; 
+	} 
+} 
+</script> 
+<link href="images/print.css" rel="stylesheet" type="text/css">
+<!-- BEGIN DYNAMIC BLOCK: atas -->
+  <table width="760"  align="center"  cellspacing="0">
+    <tr> 
+      <td>
+<!-- END DYNAMIC BLOCK: atas -->
+	  </td>
+    </tr>
+    <tr align="center"> 
+      <td><font size="2">{PERINCIAN_LAPORAN_LABORATORIUM}</font></td>
+    </tr>
+    <tr align="center">
+      <td><table width="100%"    >
+        <tr align="center"> 
+          <td width="29%" >{PEMERIKSAAN}</td>
+          <td width="23%" >{HASIL}</td>
+          <td width="36%" >{SATUAN}</td>
+          <td width="12%" >{NILAI NORMAL}</td>
+        </tr>
+        <!-- BEGIN DYNAMIC BLOCK: row_group -->
+        <tr class="odd"> 
+          <td>{VNAMA_GROUP}</td>
+          <td align="left">&nbsp;</td>
+          <td align="left">&nbsp;</td>
+          <td align="left">&nbsp;</td>
+        </tr>
+        <!-- BEGIN DYNAMIC BLOCK: row_kat -->
+        <tr class="even"> 
+          <td>&nbsp;&nbsp;{VNAMA_PARAM}</td>
+          <td align="center">&nbsp;{VRESULT}</td>
+          <td align="center">{VSATUAN}</td>
+          <td align="center">&nbsp;{VNORMAL}</td>
+        </tr>
+        {ROWSUB} 
+        <!-- END DYNAMIC BLOCK: row_kat -->
+        <!-- END DYNAMIC BLOCK: row_group -->
+        <!-- BEGIN DYNAMIC BLOCK: bawah -->
+        <tr class="even"> 
+          <td>&nbsp;</td>
+          <td align="left">&nbsp;</td>
+          <td align="left">&nbsp;</td>
+          <td align="left">&nbsp;</td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: bawah -->
+        <tr> 
+          <td>&nbsp;</td>
+          <td align="left">&nbsp;</td>
+          <td align="right">&nbsp;</td>
+          <td align="right">&nbsp;</td>
+        </tr>
+      </table>
+</td>
+    </tr>
+  </table>
+<br /><br />
+<div align="center">
+  <input type="button" name="button" value="{TUTUP}"  onClick="window.close();" /></td>
+   
+</div>
+ 
+  <!-- end laboratory_list_order_detail_simple_soap -->

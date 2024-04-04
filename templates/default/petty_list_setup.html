@@ -1,0 +1,79 @@
+<!-- start petty_list_setup.html -->
+
+<div class="general-container">
+
+    <FORM METHOD=POST action="{ACTION}" name="login_form" class="forms">
+        <header>{TITLE}</header>
+        <div class="padding-10 form-bg">
+            <fieldset class="thd">
+                <div>
+                    <label>{COA}</label>
+                    <input type="text" name="coa" id="textfield" value="{COAVALUE}" />
+                </div>
+            </fieldset>
+            <fieldset class="thd">
+                <div>
+                    <label>{DESC}</label>
+                    <input type="text" name="desc" id="textfield2" value="{DESCVALUE}" />
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>{FILTER} Type</label>
+                    <select name="filter">
+			    <option value="" {CHK1}>ALL</option>
+                        <option value="false" {CHK2}>Cash In</option>
+                        <option value="true" {CHK3}>Cash Out</option>
+                    </select>
+                </div>
+            </fieldset>
+	    <fieldset class="sxt">
+                <div>
+                    <label>Status</label>
+                    <select name="status">
+                            <option value="" {CHK_STATUS1}>ALL</option>
+                        <option value="true" {CHK_STATUS2}>Aktif</option>
+                        <option value="false" {CHK_STATUS3}>Non Aktif</option>
+                    </select>
+                </div>
+            </fieldset>
+      </div>
+      <footer>
+        <div class="left">
+            <input type="button" value="{{Tambah Tipe Transaksi}}" onclick="location.replace('?mod=petty_cash&amp;cmd=new_type')" class="btn btn-default">
+        </div>
+          <input class="btn btn-primary" name="login_button" type="submit"  value=" {Tampil} " onClick="document.login_form.login_button.disabled=true;document.login_form.login_button.bgcolor='#ABB4CC';document.login_form.login_button.value='PLEASE WAIT ....';document.login_form.submit();">
+      </footer>
+    </FORM>
+
+    
+
+    <table width="100%" class="typ1 strp">
+        <thead>
+            <tr>
+                <th width="5%">{NO}</th>
+                <th width="25%">{DESC}</th>
+                <th width="21%">{TYPE}</th>
+                <th width="27%">{COA}</th>
+                <th width="19%">{AKSI}</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr {VCOL}>
+                <td>{VNO}</td>
+                <td>{VDESC}</td>
+                <td>{VTYPE}</td>
+                <td>{VCOA}</td>
+                <td>{VAKSI}</td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+        <tfoot>
+            <tr class="odd">
+                <td colspan="12" class="paging">{PREVNEXT}</td>
+            </tr>
+        </tfoot>
+    </table>
+
+</div>

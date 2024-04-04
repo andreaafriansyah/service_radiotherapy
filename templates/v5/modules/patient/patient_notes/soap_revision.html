@@ -1,0 +1,447 @@
+<style type="text/css">
+	footer {
+		padding: 10px;
+		text-align: right;
+	}
+	.tab-pane {
+		margin-top: 5px;
+	}
+	.soap-content {
+		width: 100%;
+    	height: 200px;
+	}
+
+	.planning-section {
+		    border: 1px solid #ff8787;
+    		padding: 10px;
+    		margin-bottom: 5px;
+	}
+	.kedip {
+	  animation: kedip 1s linear infinite;
+	}
+
+	.soap-submenu::before {
+		content: '';
+	}
+
+	@keyframes kedip {
+	  50% {
+	    opacity: 0;
+	  }
+	}
+</style>
+
+<div class="">
+	<header class="form-header mp3">{{Revisi SOAP}}</header>
+	<div class="row padding-10" id="">
+		<div class="col-sm-12">
+			<ul class="nav nav-tabs">
+			    <li class="active"><a data-toggle="tab" href="#subjective">SUBJECTIVE</a></li>
+			    <li><a data-toggle="tab" href="#objective">OBJECTIVE</a></li>
+			    <li><a data-toggle="tab" href="#assesment">ASSESMENT</a></li>
+			    <li><a data-toggle="tab" href="#intruksi">TARGET TERUKUR</a></li>
+			    <li><a data-toggle="tab" href="#planning">INTRUKSI</a></li>
+			  </ul>
+			 <form class="soap-revision-data">
+			  <div class="tab-content">
+			    <div id="subjective" class="tab-pane fade in active">
+			      <div class="row">
+				      <div class="col-sm-3">
+					      <ul class="nav nav-pills nav-stacked">
+						    <li class="soap-submenu active" data-targetid="cc_hpi"><a href="javascript:void(0);"><i class="fa fa-align-justify"></i> Keluhan Utama</a></li>
+						    <li class="soap-submenu" data-targetid="pmh"><a href="javascript:void(0);"><i class="fa fa-align-justify"></i> Riwayat Penyakit Dahulu</a></li>
+						    <li class="soap-submenu" data-targetid="data_psh"><a href="javascript:void(0);"><i class="fa fa-align-justify"></i> Riwayat Operasi Sebelumnya</a></li>
+						    <li class="soap-submenu" data-targetid="alergi"><a href="javascript:void(0);"><i class="fa fa-align-justify"></i> Riwayat Alergi</a></li>
+						    <li class="soap-submenu" data-targetid="s_other"><a href="javascript:void(0);"><i class="fa fa-align-justify"></i> Lainnya</a></li>
+						  </ul>
+					  </div>
+					  <div class="col-sm-9 soap-input-container" id="cc_hpi">
+					  	<textarea class="soap-content" name="SUBJECTIVE[CCHPI]" style="width: 100%">{cc_hpi}</textarea>
+					  </div>
+					  <div class="col-sm-9 soap-input-container" id="pmh" style="display: none;">
+					  	<textarea class="soap-content" name="SUBJECTIVE[PMH]" style="width: 100%">{pmh}</textarea>
+					  </div>
+					  <div class="col-sm-9 soap-input-container" id="data_psh" style="display: none;">
+					  	<textarea class="soap-content" name="SUBJECTIVE[PSH]" style="width: 100%">{data_psh}</textarea>
+					  </div>
+					  <div class="col-sm-9 soap-input-container" id="alergi" style="display: none;">
+					  	<textarea class="soap-content" name="SUBJECTIVE[ALERGI]" style="width: 100%">{alergi}</textarea>
+					  </div>
+					  <div class="col-sm-9 soap-input-container" id="s_other" style="display: none;">
+					  	<textarea class="soap-content" name="SUBJECTIVE[OTHER]" style="width: 100%">{s_other}</textarea>
+					  </div>
+
+				   </div>
+			    </div>
+			    <div id="objective" class="tab-pane fade">
+			      <div class="row">
+				      <div class="col-sm-3">
+					      <ul class="nav nav-pills nav-stacked">
+						    <li class="soap-submenu active" data-targetid="vital"><a href="javascript:void(0);"><i class="fa fa-align-justify"></i> Tanda Vital</a></li>
+						    <li class="soap-submenu" data-targetid="pexam"><a href="javascript:void(0);"><i class="fa fa-align-justify"></i> Keadaan Umum</a></li>
+						    <li class="soap-submenu" data-targetid="sexam"><a href="javascript:void(0);"><i class="fa fa-align-justify"></i> Kesadaran</a></li>
+						    <li class="soap-submenu" data-targetid="obser"><a href="javascript:void(0);"><i class="fa fa-align-justify"></i> Status Generalis</a></li>
+						    <li class="soap-submenu" data-targetid="o_other"><a href="javascript:void(0);"><i class="fa fa-align-justify"></i> Status Lokalis</a></li>
+						    <li class="soap-submenu" data-targetid="o_lainnya"><a href="javascript:void(0);"><i class="fa fa-align-justify"></i> Lainnya</a></li>
+						  </ul>
+					  </div>
+					  <div class="col-sm-9 soap-input-container" id="vital">
+					  	<textarea class="soap-content rev_vital" name="OBJECTIVE[VITAL]" style="width: 100%" readonly>{vital}</textarea>
+					  </div>
+					  <div class="col-sm-9 soap-input-container" id="pexam" style="display: none;">
+					  	<textarea class="soap-content" name="OBJECTIVE[PEXAM]" style="width: 100%">{pexam}</textarea>
+					  </div>
+					  <div class="col-sm-9 soap-input-container" id="sexam" style="display: none;">
+					  	<textarea class="soap-content" name="OBJECTIVE[SEXAM]" style="width: 100%">{sexam}</textarea>
+					  </div>
+					  <div class="col-sm-9 soap-input-container" id="obser" style="display: none;">
+					  	<textarea class="soap-content" name="OBJECTIVE[OBSER]" style="width: 100%">{obser}</textarea>
+					  </div>
+					  <div class="col-sm-9 soap-input-container" id="o_other" style="display: none;">
+					  	<textarea class="soap-content" name="OBJECTIVE[OTHER]" style="width: 100%">{o_other}</textarea>
+					  </div>
+					  <div class="col-sm-9 soap-input-container" id="o_lainnya" style="display: none;">
+					  	<textarea class="soap-content" name="OBJECTIVE[O_LAINNYA]" style="width: 100%">{o_lainnya}</textarea>
+					  </div>
+
+				   </div>
+			    </div>
+			    <div id="assesment" class="tab-pane fade">
+			      <div class="row">
+				      <div class="col-sm-3">
+					      <ul class="nav nav-pills nav-stacked">
+						    <li class="soap-submenu active" data-targetid="diagnosis_freetext"><a href="javascript:void(0);"><i class="fa fa-align-justify"></i> Diagnosis (Free Text)</a></li>
+						    <li class="soap-submenu" data-targetid="diagnosis_icd10"><a href="javascript:void(0);"><i class="fa fa-align-justify"></i> Diagnosis (ICD 10)</a></li>
+						    <li class="soap-submenu" data-targetid="a_other"><a href="javascript:void(0);"><i class="fa fa-align-justify"></i> Diagnosis Banding</a></li>
+						    <li class="soap-submenu" data-targetid="a_lainnya"><a href="javascript:void(0);"><i class="fa fa-align-justify"></i> Lainnya</a></li>
+						  </ul>
+					  </div>
+					  <div class="col-sm-9 soap-input-container" id="diagnosis_freetext">
+					  	<textarea class="soap-content" name="ASSESMENT[DIAGNOSIS_FREETEXT]" style="width: 100%">{diagnosis_freetext}</textarea>
+					  </div>
+					  <div class="col-sm-9 soap-input-container" id="diagnosis_icd10" style="display: none;">
+
+				    	<div class="planning-section">
+					      <p style="font-size: 14px;color: red;padding:0;margin: 0;" class="kedip"><i class="fa fa-warning"></i> Untuk ICD 10 Yang sudah disimpan hanya bisa dihapus dari Pasien - Diagnosa</p>
+					  	</div>
+						<div class="smart-form">
+						  	<div class="font-sm margin-bottom-10" id="icdForm">
+								<label class="font-xs txt-color-blueLight"><b>{{Ketikan kode atau nama ICD 10}}</b></label> <br>
+								<label class="input margin-bottom-10">
+									<input type="text" id="search_icd10">
+								</label>
+							</div>
+							<div class="clearfix margin-10v" id="cik"></div>
+							<div class="row">
+								<section class="col col-lg-12 col-xs-12" id="sec-savedIcd">
+									<label class="font-xs txt-color-blueLight"><b>{{Diagnosa yang sudah disimpan}}</b></label>
+									<label class="table">
+										<table width="100%" class="table" id="savedIcd">
+											<thead>
+												<tr>
+													<th width="70%" class="padding-5v">{{Kode / Nama}}</th>
+													<th width="10%">{{Utama}}</th>
+						              				<th>{{Hapus}}</th>
+												</tr>
+											</thead>
+											<tbody></tbody>
+										</table>
+									</label>
+								</section>
+
+								<section class="col col-lg-12 col-xs-12">
+									<label class="font-xs txt-color-blueLight"><b>{{Diagnosa yang dipilih}}</b></label>
+									<label class="table">
+										<table width="100%" class="table" id="selectedIcd">
+											<thead>
+												<tr>
+													<th width="70%" class="padding-5v">{{Kode / Nama}}</th>
+													<th width="10%">{{Utama}}</th>
+													<th>{{Hapus}}</th>
+												</tr>
+											</thead>
+											<tbody></tbody>
+										</table>
+									</label>
+								</section>
+							</div>
+						</div>
+
+					  	<textarea class="soap-content" name="ASSESMENT[DIAGNOSIS]" id="DIAGNOSIS_REV" style="width: 100%;display: none;" readonly="">{diagnosis_icd10}</textarea>					  	
+					  </div>
+					  <div class="col-sm-9 soap-input-container" id="a_other" style="display: none;">
+					  	<textarea class="soap-content" name="ASSESMENT[PNOTE]" style="width: 100%">{a_other}</textarea>
+					  </div>
+					  <div class="col-sm-9 soap-input-container" id="a_lainnya" style="display: none;">
+					  	<textarea class="soap-content" name="ASSESMENT[OTHER]" style="width: 100%">{a_lainnya}</textarea>
+					  </div>
+
+				   </div>
+			    </div>
+			    <div id="intruksi" class="tab-pane fade">
+				  <div class="row">
+				      <div class="col-sm-3">
+					      <ul class="nav nav-pills nav-stacked">
+						    <li class="soap-submenu active" data-targetid="data_target"><a href="javascript:void(0);"><i class="fa fa-align-justify"></i> Target</a></li>
+						  </ul>
+					  </div>
+					  <div class="col-sm-9 soap-input-container" id="data_target">
+					  	<textarea class="soap-content" name="INTRUKSI[TARGET]" style="width: 100%" >{data_target}</textarea>
+					  </div>
+				   </div>
+			    </div>
+			    <div id="planning" class="tab-pane fade">
+			    	<center>
+			    	<div class="planning-section">
+				      <p style="font-size: 14px;color: red;padding:0;margin: 0;" class="kedip"><i class="fa fa-warning"></i> Informasi SOAP Yang Bersifat Order Tidak Dapat Direvisi</p>
+				  	</div>
+				  </center>
+
+				  <div class="row">
+				      <div class="col-sm-3">
+					      <ul class="nav nav-pills nav-stacked">
+						    <li class="soap-submenu active" data-targetid="data_order"><a href="javascript:void(0);"><i class="fa fa-align-justify"></i> Instruksi</a></li>
+						    <li class="soap-submenu" data-targetid="data_advice"><a href="javascript:void(0);"><i class="fa fa-align-justify"></i> Rencana Terapi</a></li>
+						    <li class="soap-submenu" data-targetid="data_prescrip"><a href="javascript:void(0);"><i class="fa fa-align-justify"></i> Peresepan Obat</a></li>
+						    <li class="soap-submenu" data-targetid="data_konsul"><a href="javascript:void(0);"><i class="fa fa-align-justify"></i> KONSUL INTERNAL</a></li>
+						    <li class="soap-submenu" data-targetid="data_orderokvk"><a href="javascript:void(0);"><i class="fa fa-align-justify"></i> ORDER OK, VK, Penunjang</a></li>
+						    <li class="soap-submenu" data-targetid="data_other_p"><a href="javascript:void(0);"><i class="fa fa-align-justify"></i> Lainnya</a></li>
+						  </ul>
+					  </div>
+					  <div class="col-sm-9 soap-input-container" id="data_order">
+					  	<textarea class="soap-content" name="DATA_ORDER" style="width: 100%" readonly>{data_order}</textarea>
+					  </div>
+					  <div class="col-sm-9 soap-input-container" id="data_advice" style="display: none;">
+					  	<textarea class="soap-content" name="PLANNING[ADVICE]" style="width: 100%" >{data_advice}</textarea>
+					  </div>
+					  <div class="col-sm-9 soap-input-container" id="data_prescrip" style="display: none;">
+					  	<textarea class="soap-content" name="DATA_PRESCRIP" style="width: 100%" readonly>{data_prescrip}</textarea>
+					  </div>
+					  <div class="col-sm-9 soap-input-container" id="data_konsul" style="display: none;">
+					  	<textarea class="soap-content" name="DATA_KONSUL" style="width: 100%" readonly>{data_konsul}</textarea>
+					  </div>
+					  <div class="col-sm-9 soap-input-container" id="data_orderokvk" style="display: none;">
+					  	<textarea class="soap-content" name="DATA_ORDEROKVK" style="width: 100%" readonly>{data_orderokvk}</textarea>
+					  </div>
+					  <div class="col-sm-9 soap-input-container" id="data_other_p" style="display: none;">
+					  	<textarea class="soap-content" name="PLANNING[OTHER]" style="width: 100%">{data_other_p}</textarea>
+					  </div>
+				   </div>
+
+			    </div>
+			  </div>
+			</div>
+		</form>
+	</div>
+
+	<div class="text-danger text-center text-bolder" style="display: {dispWarningPmk}"><b>** Data SOAP hanya dapat anda revisi maksimal {maxx} Jam sejak data diinput.</b></div>
+
+	<footer>
+		<button class="btn btn-primary font-xs" id="inputSoapRevision" data-soapid="{soapid}" data-source="{source}" data-inpatient="{inpatient}" {IF_REVSOAP}> <i class="fa fa-save"></i> {{Simpan Revisi}} </button>
+		<button class="btn btn-default font-xs" id="cancelSoapRevision"> {{Cancel}} </button>
+	</footer>
+</div>
+
+
+<script type="text/javascript">
+
+	/* DELETE ICD */
+	$(document).off('click', '#deleteICD').on('click', '#deleteICD', function(){
+		var id = $(this).attr('row-id');
+		$('tr[id=row-'+id+']').remove();
+		rewrite_ass_diag();
+		return false;
+	});
+
+  /* DELETE ICD SAVED */
+  $(document).off('click', '#deleteICDSaved').on('click', '#deleteICDSaved', function(){
+    var paid = $(this).attr('row-paid');
+    var id = $(this).attr('rows-id');
+
+      $.SmartMessageBox({
+        title : "Hapus Diagnosa ?",
+        /*content : "Alasan Hapus diagnosa...",*/
+        buttons : "[Tidak][Ya]"
+        /*input : "text",
+        inputValue  : "",
+        placeholder : "Isi Alasan"*/
+      }, function(ButtonPress, Value) {
+        if (ButtonPress == "Tidak") return 0;
+  
+        $.ajax({
+          url: '{RELPATH}/modules/patient',
+          data: {cmd: 'delOrderICD10', paid: paid, delete_notes: Value}, /* myTask : ICD 9 CM di Laporan Operasi */
+          dataType: 'JSON',
+          async: false,
+          cache: true,
+          success: function(data) {
+            //alert(data.status);
+            if(data.status == 1) {
+              $('tr[id=rows-'+id+']').remove();  
+            } else {
+              alert(data.msg);
+            }
+          }
+        });
+
+        return false;
+
+      });
+
+  });
+
+	/* cancel input icd */
+	$(document).off('click', '#cancelICD').on('click', '#cancelICD', function(){
+		$('#search_icd10').autocomplete('destroy');
+
+		if ('{from}' == 'ot_labor') closeModal('myModal2');
+		else closeModal();
+	});
+
+	/* init icd autocomplete */
+	$('#search_icd10').autocomplete({
+		autoFocus: true,
+		minLength: 2,
+		appendTo: '#icdForm',
+		source: function(req, res) {
+			$.ajax({
+				url: '{RELPATH}/modules/icd',
+				data: {cmd: 'apiGetIcd', param: req.term, JWT: _JWT}, /* myTask : ICD 9 CM di Laporan Operasi */
+				dataType: 'JSON',
+				success: function(data) {
+					res(data);
+				}
+			});
+		},
+		select: function(ev, ui) {
+			ev.preventDefault();
+
+			var list = $('#selectedIcd tbody');
+			var list_saved = $('#savedIcd tbody');
+
+			var checkExist = $(list).find('tr[id="row-'+ui.item.id+'"]').length;
+			var checkExistSave = $(list_saved).find('tr[id="rows-'+ui.item.id+'"]').length;
+				
+			/* cek jika ICD sudah ditambahkan agar tidak double input */
+			if ( checkExist > 0 ) {
+				$.bigBox({
+					title : "ICD sudah diinputkan",
+					content : ui.item.value + " sudah ada didalam list",
+					color : "#C46A69",
+					icon : "fa fa-warning shake animated"
+				});
+			}
+			else if ( checkExistSave > 0 ){
+				$.bigBox({
+					title : "ICD sudah diinputkan",
+					content : ui.item.value + " sudah ada didalam database",
+					color : "#C46A69",
+					icon : "fa fa-warning shake animated"
+				});
+			}
+			 else {
+
+				var checked = '';
+
+				if ( $(list).find('tr').length == 0 )
+					checked = 'checked';
+
+				var tr  = '<tr id="row-'+ui.item.id+'">';
+						tr += '<input type="hidden" name="icdid[]" id="icdid" value='+ ui.item.id +' />';
+						tr += '<input type="hidden" name="tsdid[]" id="tsdid" value=0 />';
+						tr += '<td>'+ ui.item.value +'</td>';
+						tr += '<td> \
+										<label> \
+										  <input type="checkbox" name="is_utama[]" id="is_utama" '+checked+' class="checkbox style-3"> \
+										  <span></span> \
+										</label> \
+									</td>';
+						tr += '<td> <i class="fa fa-times fa-lg pointer text-danger" id="deleteICD" row-id="'+ui.item.id+'"></i> </td>';
+						tr += '</tr>';
+
+				/* masukan ke list */
+				$(tr).prependTo(list);
+			}
+
+			$(this).val('');
+			$(this).removeClass("ui-autocomplete-loading");
+			rewrite_ass_diag();
+			return false;
+		}
+	});
+
+	$(document).on('click', '#is_utama', function() 
+	{
+		rewrite_ass_diag();
+	});
+
+	function rewrite_ass_diag()
+	{
+		var list = $('#savedIcd tbody tr');	
+		
+		var txt = '';
+
+		/* kalau ada data baru proses */
+		if ( list.length > 0 )
+		{	
+			/* loop data */
+			$.each(list, function(){
+				var kode_nama 	= $(this).find('td:first').html().trim();
+				var is_utama_db 	= $(this).find('#is_utama_db').val();
+
+				txt += is_utama_db+' : ' + kode_nama + '\n';
+			});
+		}
+
+		var list = $('#selectedIcd tbody tr');	
+		
+		/* kalau ada data baru proses */
+		if ( list.length > 0 )
+		{	
+			/* loop data */
+			$.each(list, function(){
+				var kode_nama 	= $(this).find('td:first').html().trim();
+				var is_utama 	= $(this).find('#is_utama').is(':checked');
+
+				if ( is_utama )
+					txt += 'Utama : ' + kode_nama + '\n';
+				else
+					txt += 'Tambahan : ' + kode_nama + '\n';
+
+			});
+		}
+
+		$('textarea[id=DIAGNOSIS_REV]').val(txt);
+	}
+
+	/* fungsi ini untuk mengambil data ICD yg sudah tersimpan */
+	function loadExistingData() {
+		$.ajax({
+			url: '{RELPATH}/modules/patient',
+			data: {cmd: 'getDataIcd', regpid:{REGPID}}, /* myTask : ICD 9 CM di Laporan Operasi */
+			dataType: 'JSON',
+			success: function(d) {
+				if ( d.success ) {
+					var list = $('#savedIcd tbody');
+					$(list).html('');
+					$.each(d.data, function(k,v){
+						var trdata = '<tr id="rows-'+v.id+'">';
+								trdata+='<input type="hidden" name="icdid_db[]" id="icdid_db" value="'+v.id+'"/>';
+								trdata+='<input type="hidden" name="tsdid_db[]" id="tsdid_db" value="0"/>';
+								trdata+='<input type="hidden" name="is_utama_db[]" id="is_utama_db" value="'+v.is_utama+'"/>';
+								trdata+= '<td>'+v.nama+'</td>';
+								trdata+= '<td>'+v.is_utama+'</td>';
+                  				trdata+= '<td></td>';
+
+								trdata+= '</tr>';
+						$(list).append(trdata);
+					});
+				} else {
+					$('#sec-savedIcd').addClass('hidden');
+				}
+			}
+		});
+	}
+
+	loadExistingData();
+</script>

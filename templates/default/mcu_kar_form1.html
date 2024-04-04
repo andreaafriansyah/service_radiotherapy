@@ -1,0 +1,210 @@
+<!--start mcu_inter_form.html-->
+<script language="JavaScript">
+function status()
+{
+	 if ((!frm.finish[0].checked) && (!frm.finish[1].checked))
+  	{
+    	msgFilterErr('Harap memilih status pemeriksaan.',frm.finish[0]);
+    	return false;
+  	}
+	return true;
+}
+
+
+</script>
+
+<div class="general-container">
+    <form class='forms' action="?mod=mcu&cmd=act_mcu_patient&{SID}" method="post" enctype="multipart/form-data" name="frm" onSubmit="return status();">
+      <input name="mod" type="hidden" value="mcu">
+      <input name="cmd" type="hidden" value="act_mcu_patient">
+      <input name="jenis" type="hidden" value="{VJNS}">
+      <input name="mpaid" type="hidden" value="{VMPAID}">
+      <input name="mpdid" type="hidden" value="{VMPDID}">                         
+      <header>{{KARDIOLOGI}}</header>
+
+        <div class="padding-10 form-bg">                                      
+            <fieldset>
+                <h2 class='txt-color-blue'>{{ANAMNESA}}</h2>
+                <fieldset>
+                  <div>
+                    <label>{{Keluhan}}</label>
+                    <textarea name="col[0]" cols="50" rows="4" class="textmcu" id="col[0]">{VCOL[0]}</textarea>
+                  </div>
+                </fieldset>
+            </fieldset>
+        </div>
+
+        <div class="padding-10 form-bg">
+            <fieldset>
+                <h2 class='txt-color-blue'>{{PEMERIKSAAN}}</h2>
+                <fieldset class='hlf'>
+                  <div>
+                    <label class='float-fix'>{{Tekanan Darah}}</label>
+                     <input class='float' name="col[1]" type="text" id="col[1]" value="{VCOL[1]}" size="20" style="width:93%"> 
+                     <span class='float'> &nbsp; mmHg </span>
+                  </div>
+                </fieldset>
+                <fieldset class='hlf'>
+                  <div>
+                    <label class='float-fix'>{{Nadi}}</label>
+                     <input class='float' name="col[2]" type="text" id="col[2]" value="{VCOL[2]}" size="20" style="width:93%">
+                     <span class='float'> &nbsp; / Menit </span>
+                  </div>
+                </fieldset>
+            </fieldset>
+        </div>
+
+        <div class="padding-10 form-bg">
+            <fieldset>
+                <h2 class='txt-color-blue'>{{LEHER}}</h2>
+                <fieldset class='thd'>
+                  <div>
+                    <label class='float-fix'>{{Leher}}</label>
+                     <textarea name="col[3]" cols="50" rows="4" class="textmcu" id="col[3]">{VCOL[3]}</textarea>
+                  </div>
+                </fieldset>
+                <fieldset class='thd'>
+                  <div>
+                    <label class='float-fix'>{{Tumor}}</label>
+                     <textarea name="col[4]" cols="50" rows="4" class="textmcu" id="col[4]">{VCOL[4]}</textarea>
+                  </div>
+                </fieldset>
+                 <fieldset class='thd'>
+                  <div>
+                    <label class='float-fix'>{{J.V.P}}</label>
+                     <textarea name="col[5]" cols="50" rows="4" class="textmcu" id="col[5]">{VCOL[5]}</textarea>
+                  </div>
+                </fieldset>
+            </fieldset>
+        </div>
+
+        <div class="padding-10 form-bg">
+            <fieldset>
+                <h2 class='txt-color-blue'>{{THORAKS}}</h2>
+                <fieldset class='thd'>
+                  <div>
+                    <label class='float-fix'>{{Thoraks}}</label>
+                     <textarea name="col[6]" cols="50" rows="4" class="textmcu" id="col[6]">{VCOL[6]}</textarea>
+                  </div>
+                </fieldset>
+                <fieldset class='thd'>
+                  <div>
+                    <label class='float-fix'>{{Paru-paru}}</label>
+                     <textarea name="col[7]" cols="50" rows="4" class="textmcu" id="col[7]">{VCOL[7]}</textarea>
+                  </div>
+                </fieldset>
+                 <fieldset class='thd'>
+                  <div>
+                    <label class='float-fix'>{{Jantung}}</label>
+                     <textarea name="col[8]" cols="50" rows="4" class="textmcu" id="col[8]">{VCOL[8]}</textarea>
+                  </div>
+                </fieldset>
+            </fieldset>
+        </div>
+
+        <div class="padding-10 form-bg">
+            <fieldset>
+                <h2 class='txt-color-blue'>{{PERUT}}</h2>
+                <fieldset class='fth'>
+                  <div>
+                    <label class='float-fix'>{{Perut}}</label>
+                     <textarea name="col[9]" cols="50" rows="4" class="textmcu" id="col[9]">{VCOL[9]}</textarea>
+                  </div>
+                </fieldset>
+                <fieldset class='fth'>
+                  <div>
+                    <label class='float-fix'>{{Hati}}</label>
+                     <textarea name="col[10]" cols="50" rows="4" class="textmcu" id="col[10]">{VCOL[10]}</textarea>
+                  </div>
+                </fieldset>
+                 <fieldset class='fth'>
+                  <div>
+                    <label class='float-fix'>{{Limpa}}</label>
+                     <textarea name="col[12]" cols="50" rows="4" class="textmcu" id="col[12]">{VCOL[12]}</textarea>
+                  </div>
+                </fieldset>
+                <fieldset class='fth'>
+                  <div>
+                    <label class='float-fix'>{{Lain-lain}}</label>
+                     <textarea name="col[13]" cols="50" rows="4" class="textmcu" id="col[13]">{VCOL[13]}</textarea>
+                  </div>
+                </fieldset>
+            </fieldset>
+        </div>
+
+        <div class="padding-10 form-bg">
+            <fieldset>
+                <h2 class='txt-color-blue'>{{EXTREMITAS}}</h2>
+                <fieldset class='hlf'>
+                  <div>
+                    <label class='float-fix'>{{Extremitas}}</label>
+                     <textarea name="col[14]" cols="50" rows="4" class="textmcu" id="col[14]">{VCOL[14]}</textarea>
+                  </div>
+                </fieldset>
+                <fieldset class='hlf'>
+                  <div>
+                    <label class='float-fix'>{{Edema}}</label>
+                     <textarea name="col[15]" cols="50" rows="4" class="textmcu" id="col[15]">{VCOL[15]}</textarea>
+                  </div>
+                </fieldset>
+            </fieldset>
+        </div>
+
+        <div class="padding-10 form-bg">
+            <fieldset>
+                <fieldset class='fth'>
+                  <div>
+                    <label class='float-fix'>{{EKG}}</label>
+                     <textarea name="col[16]" cols="50" rows="4" class="textmcu" id="col[16]">{VCOL[16]}</textarea>
+                  </div>
+                </fieldset>
+                <fieldset class='fth'>
+                  <div>
+                    <label class='float-fix'>{{TREADMILL}}</label>
+                     <textarea name="col[17]" cols="50" rows="4" class="textmcu" id="col[17]">{VCOL[17]}</textarea>
+                  </div>
+                </fieldset>
+                <fieldset class='fth'>
+                  <div>
+                    <label class='float-fix'>{{ECHOKARDIOGRAFI}}</label>
+                     <textarea name="col[18]" cols="50" rows="4" class="textmcu" id="col[18]">{VCOL[18]}</textarea>
+                  </div>
+                </fieldset>
+                <fieldset class='fth'>
+                  <div>
+                    <label class='float-fix'>{{DIAGNOSA}}</label>
+                     <textarea name="col[19]" cols="50" rows="4" class="textmcu" id="col[19]">{VCOL[19]}</textarea>
+                  </div>
+                </fieldset>
+            </fieldset>
+        </div>
+        <div class="padding-10 form-bg">
+            <fieldset>
+                <fieldset>
+                  <div>
+                    <label class='float-fix'>{{ANJURAN}}</label>
+                     <textarea name="col[20]" cols="50" rows="4" class="textmcu" id="col[20]">{VCOL[20]}</textarea>
+                  </div>
+                </fieldset>
+            </fieldset>
+        </div>
+        <div class="padding-10 form-bg">
+            <fieldset style='text-align:center'>
+            <div>
+              <label>{{Status}}</label>
+              <span>
+                <input type="radio" name="finish" value="true" {VCHECKED1}> Selesai &nbsp; 
+                <input type="radio" name="finish" value="false"{VCHECKED2} > Belum Selesai 
+              </span>
+            </div>
+          </fieldset>
+        </div>
+
+        <footer>
+            <input name="button3" type="button"  class="btn btn-default" onClick="window.close();" value="Tutup">
+            <input type="submit" value="Simpan" class="btn btn-primary" {VDISABLED}>
+        </footer>
+    </form>
+</div>
+
+<!--end mcu_inter_form.html-->

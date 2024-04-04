@@ -1,0 +1,259 @@
+<!-- start keuangan_company_bill_reportRekapViewResult.html -->
+<script language="javascript">
+function printThisPage()
+{
+	document.getElementById('frm').style.display = 'none';
+	document.getElementById('table').style.display = 'none';
+	document.getElementById('buttonTable').style.display = 'none';
+	window.print();
+	setTimeout("this.backToNormal()",5000);	
+}
+
+function backToNormal()
+{
+	document.getElementById('frm').style.display = '';
+	document.getElementById('table').style.display = '';
+	document.getElementById('buttonTable').style.display = '';
+}
+
+function toExcelThisPage()
+{
+	var s;
+	s += '&d_s={d_s}';
+	s += '&m_s={m_s}';
+	s += '&y_s={y_s}';
+	s += '&d_e={d_e}';
+	s += '&m_e={m_e}';
+	s += '&y_e={y_e}';
+	s += '&is_paid={is_paid}';
+	s += '&ifirm_id={ifirm_id}';
+	s += '&is_inpatient={is_inpatient}';
+	s += '&autoselect=t';
+	s += '&detail_jd={detail_jd}';
+	s += '&rTipe={rTipe}';
+	s += '&checkRegpid={checkRegpid}';
+	s += '&is_excel=t';
+	s += '&Submit=Submit';
+	window.location.replace('?mod=report_company_bill_rekap_popup&cmd={cmd}&{sid}' + s);
+}
+
+function changeTotalRJ(val)
+{
+	var divTotJumlah1 = document.getElementById('divTotJumlah1');
+	var temp_divTotJumlah1 = this.restoreMoneyValueFloat(divTotJumlah1);		
+	var divTotalJumlah1 = document.getElementById('divTotalJumlah1');
+	var temp_divTotalJumlah1 = parseFloat(temp_divTotJumlah1) - ((parseFloat(val.value)/100) * parseFloat(temp_divTotJumlah1));
+	
+	divTotalJumlah1.innerHTML = this.float2FormatMoney(Math.round(temp_divTotalJumlah1));
+}
+
+function changeTotalRI(val)
+{
+	var SubTotSisaTagihan = document.getElementById('SubTotSisaTagihan');
+	var divTotalSisaTagihan2 = document.getElementById('divTotalSisaTagihan2');
+	divTotalSisaTagihan2.value = parseFloat(SubTotSisaTagihan.value) - ((parseFloat(val.value)/100) * parseFloat(SubTotSisaTagihan.value));
+}
+</script>
+<div class="listing">
+<!-- BEGIN DYNAMIC BLOCK: head -->
+<h1>{ifirm_name}</h1>
+<h2>{rawat_jalan}</h2>
+{msgJalan}
+<div style="width:100%;overflow:auto;display:{noneJalan};">
+<table width="100%">
+<thead>
+<tr>
+<th>No.</th>
+<th style="display:{none0}">{tgl}</th>
+<th style="display:{none1}">{rm}</th>
+<th style="display:{none2}">{nama}</th>
+<th style="display:{none4}">{prsh}</th>
+<th style="display:{none6}">{no_pegawai}</th>
+<th style="display:{none5}">{pegawai}</th>
+<th style="display:{none8}">{group}</th>
+<th style="display:{none7}">{bagian}</th>
+<th style="display:{none3}">{hub/status}</th>
+<th style="display:{none16}">{registrasi} (Rp.)</th>
+<th style="display:{none9}">{jasa_dokter} (Rp.)</th>
+<th style="display:{none17}">{jasa_dokter_lainnya} (Rp.)</th>
+<th style="display:{none11}">{obat} (Rp.)</th>
+<th style="display:{none10}">{fisio} (Rp.)</th>
+<th style="display:{none12}">{lab} (Rp.)</th>
+<th style="display:{none13}">{rad} (Rp.)</th>
+<th style="display:{none18}">{lain_lainnya} (Rp.)</th>
+<th style="display:{none19}">{jumlah} (Rp.)</th>
+<th style="display:{none14}">{dibayar_pasien} (Rp.)</th>
+<th style="display:{none20}">{dijamin_asuransi} (Rp.)</th>
+<th style="display:{none15}">{diagnosa}</th>
+<th style="display:{none21}">{dokter}</th>
+</tr>
+</thead>
+<tbody>
+<!-- BEGIN DYNAMIC BLOCK: jalan -->
+<tr>
+  <td>{no1}</td>
+  <td style="display:{none0}">{tgl1}</td>
+  <td style="display:{none1}">{rm1}</td>
+  <td style="display:{none2}">{nama1}</td>
+  <td style="display:{none3}">{prsh1}</td>
+  <td style="display:{none6}">{no_pegawai1}</td>
+  <td style="display:{none5}">{pegawai1}</td>
+  <td style="display:{none8}">{group1}</td>
+  <td style="display:{none7}">{bagian1}</td>
+  <td style="display:{none3}">{hub1}</td>
+  <td align="right" style="display:{none16}">{registrasi1}</td>
+  <td align="right" style="display:{none9}">{jasa_dokter1}</td>
+  <td align="right" style="display:{none17}">{jasa_dokter_lainnya1}</td>
+  <td align="right" style="display:{none11}">{obat1}</td>
+  <td align="right" style="display:{none10}">{fisio1}</td>
+  <td align="right" style="display:{none12}">{lab1}</td>
+  <td align="right" style="display:{none13}">{rad1}</td>
+  <td align="right" style="display:{none18}">{lain_lainnya1}</td>
+  <td align="right" style="display:{none19}">{jumlah1}</td>
+  <td align="right" style="display:{none14}">{dibayar_pasien1}</td>
+  <td align="right" style="display:{none20}">{dijamin_asuransi1}</td>
+  <td style="display:{none15}">{diagnosa1}</td>
+  <td style="display:{none21}">{dokter1}</td>
+  </tr>
+<!-- END DYNAMIC BLOCK: jalan -->
+<tr>
+  <td colspan="{colspan_subTotRJ}" align="right"><strong>Sub Total</strong></td>
+  <td align="right" style="display:{none16}">{tot_registrasi1}</td>
+  <td align="right" style="display:{none9}">{tot_jasa_dokter1}</td>
+  <td align="right" style="display:{none17}">{tot_jasa_dokter_lainnya1}</td>
+  <td align="right" style="display:{none11}">{tot_obat1}</td>
+  <td align="right" style="display:{none10}">{tot_fisio1}</td>
+  <td align="right" style="display:{none12}">{tot_lab1}</td>
+  <td align="right" style="display:{none13}">{tot_rad1}</td>
+  <td align="right" style="display:{none18}">{tot_lain_lainnya1}</td>
+  <td align="right" style="display:{none19}">{tot_jumlah1}<input type="hidden" id="divTotJumlah1" value="{tot_jumlah1}" /></td>
+  <td align="right" style="display:{none14}">{tot_dibayar_pasien1}</td>
+  <td align="right" style="display:{none20}">{tot_dijamin_asuransi1}</td>
+  <td style="display:{none15}">&nbsp;</td>
+  <td style="display:{none21}">&nbsp;</td>
+  </tr>
+<tr>
+  <td colspan="{colspan_discRJ}" align="right"><strong>Disc. (%)</strong></td>
+  <td align="right" style="display:{none19}"><input name="disc" type="text" id="disc" style="text-align:right;width:25px;" value="{disc}" onkeyup="changeTotalRJ(this);" /></td>
+  <td style="display:{none14}">&nbsp;</td>
+  <td style="display:{none20}">&nbsp;</td>
+  <td style="display:{none15}">&nbsp;</td>
+  <td style="display:{none21}">&nbsp;</td>
+  </tr>
+<tr>
+  <td colspan="{colspan_totRJ}" align="right"><strong>Total</strong></td>
+  <td align="right" style="display:{none19}"><div id="divTotalJumlah1">{total_jumlah1}</div></td>
+  <td style="display:{none14}">&nbsp;</td>
+  <td style="display:{none20}">&nbsp;</td>
+  <td style="display:{none15}">&nbsp;</td>
+  <td style="display:{none21}">&nbsp;</td>
+  </tr>
+</tbody>
+</table>
+</div>
+<br>
+<h2>{rawat_inap}</h2>
+{msgInap}
+<div style="width:100%;overflow:auto;display:{noneInap};">
+<table width="100%">
+<thead>
+<tr>
+<th>No.</th>
+<th style="display:{none0}">{tgl}</th>
+<th style="display:{none1}">{rm}</th>
+<th style="display:{none2}">{nama}</th>
+<th style="display:{none4}">{prsh}</th>
+<th style="display:{none6}">{no_pegawai}</th>
+<th style="display:{none5}">{pegawai}</th>
+<th style="display:{none8}">{group}</th>
+<th style="display:{none7}">{bagian}</th>
+<th style="display:{none3}">{hub/status}</th>
+<th style="display:{none22}">{kelas}</th>
+<th style="display:{none23}">{rawat_dari}</th>
+<th style="display:{none24}">{rawat_sampai}</th>
+<th style="display:{none25}">{jml_hari_rawat}</th>
+<th style="display:{none26}">{tarif_kmr_perhari}</th>
+<th style="display:{none27}">{rumah_sakit} (Rp.)</th>
+<th style="display:{none9}">{jasa_dokter} (Rp.)</th>
+<th style="display:{none11}">{obat} (Rp.)</th>
+<th style="display:{none12}">{lab} (Rp.)</th>
+<th style="display:{none13}">{rad} (Rp.)</th>
+<th style="display:{none10}">{fisio} (Rp.)</th>
+<th style="display:{none31}">{jml_kwitansi} (Rp.)</th>
+<th style="display:{none28}">{disc 2.5%} (Rp.)</th>
+<th style="display:{none14}">{yg_dibayar_pasien} (Rp.)</th>
+<th style="display:{none29}">{sisa_tagihan} (Rp.)</th>
+<th style="display:{none15}">{diagnosa}</th>
+<th style="display:{none30}">{no_kwitansi}</th>
+</tr>
+</thead>
+<tbody>
+<!-- BEGIN DYNAMIC BLOCK: inap -->
+<tr>
+  <td>{no2}</td>
+  <td style="display:{none0}">{tgl2}</td>
+  <td style="display:{none1}">{rm2}</td>
+  <td style="display:{none2}">{nama2}</td>
+  <td style="display:{none3}">{prsh2}</td>
+  <td style="display:{none6}">{no_pegawai2}</td>
+  <td style="display:{none5}">{pegawai2}</td>
+  <td style="display:{none8}">{group2}</td>
+  <td style="display:{none7}">{bagian2}</td>
+  <td style="display:{none3}">{hub2}</td>
+  <td style="display:{none22}">{kelas2}</td>
+  <td style="display:{none23}">{rawat_dari2}</td>
+  <td style="display:{none24}">{rawat_sampai2}</td>
+  <td style="display:{none25}">{jml_hari_rawat2}</td>
+  <td style="display:{none26}">{tarif_kmr_perhari2}</td>
+  <td align="right" style="display:{none27}">{rumah_sakit2}</td>
+  <td align="right" style="display:{none9}">{jasa_dokter2}</td>
+  <td align="right" style="display:{none11}">{obat2}</td>
+  <td align="right" style="display:{none12}">{lab2}</td>
+  <td align="right" style="display:{none13}">{rad2}</td>
+  <td align="right" style="display:{none10}">{fisio2}</td>
+  <td align="right" style="display:{none31}">{jml_kwitansi2}</td>
+  <td align="right" style="display:{none28}">{disc_2_52}</td>
+  <td align="right" style="display:{none14}">{dibayar_pasien2}</td>
+  <td align="right" style="display:{none29}"><div id="SubTotSisaTagihan">{sisa_tagihan2}</div></td>
+  <td style="display:{none15}">{diagnosa2}</td>
+  <td style="display:{none30}">{no_kwitansi2}</td>
+  </tr>
+<!-- END DYNAMIC BLOCK: inap -->
+<tr>
+  <td colspan="{colspan_subTotRI}" align="right"><strong>Jumlah</strong></td>
+  <td align="right" style="display:{none27}">{tot_rumah_sakit2}</td>
+  <td align="right" style="display:{none9}">{tot_jasa_dokter2}</td>
+  <td align="right" style="display:{none11}">{tot_obat2}</td>
+  <td align="right" style="display:{none12}">{tot_lab2}</td>
+  <td align="right" style="display:{none13}">{tot_rad2}</td>
+  <td align="right" style="display:{none10}">{tot_fisio2}</td>
+  <td align="right" style="display:{none31}">{tot_jml_kwitansi2}</td>
+  <td align="right" style="display:{none28}">{tot_disc_2_52}</td>
+  <td align="right" style="display:{none14}">{tot_dibayar_pasien2}</td>
+  <td align="right" style="display:{none29}"><div id="divTotSisaTagihan2">{tot_sisa_tagihan2}</div></td>
+  <td style="display:{none15}">&nbsp;</td>
+  <td style="display:{none30}">&nbsp;</td>
+  </tr>
+<tr>
+  <td colspan="{colspan_discRI}" align="right"><strong>Disc. (%)</strong></td>
+  <td align="right" style="display:{none29}"><span style="display:{none19}">
+    <input name="disc2" type="text" id="disc2" style="text-align:right;width:25px;" value="{disc}" onkeyup="changeTotalRI(this);" />
+  </span></td>
+  <td style="display:{none15}">&nbsp;</td>
+  <td style="display:{none30}">&nbsp;</td>
+  </tr>
+<tr>
+  <td colspan="{colspan_sisaRI}" align="right"><strong>{Sisa Tagihan}</strong></td>
+  <td align="right" style="display:{none29}"><div id="divTotalSisaTagihan2">{total_sisa_tagihan2}</div></td>
+  <td style="display:{none15}">&nbsp;</td>
+  <td style="display:{none30}">&nbsp;</td>
+  </tr>
+</tbody>
+</table>
+</div>
+<table width="100%" id="buttonTable">
+<tr><td><input type="button" name="bPrint" value="{print}" onclick="printThisPage();" />&nbsp;<input type="button" name="bExcel" value="{excel}" onclick="toExcelThisPage();" /> </td></tr>
+</table>
+<!-- END DYNAMIC BLOCK: head -->
+</div>
+<!-- end keuangan_company_bill_reportRekapViewResult.html -->

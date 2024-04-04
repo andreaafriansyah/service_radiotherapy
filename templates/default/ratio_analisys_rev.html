@@ -1,0 +1,316 @@
+<script type="text/javascript">
+function printPage() 
+{ 	
+	document.getElementById('divButtons').style.display='none'; 
+	window.print();
+    document.getElementById('divButtons').style.display='';
+	return false;
+} 
+</script>
+
+<style>
+table {border: 1px solid black;}
+table td, table th{border: 1px solid black; border-collapse: collapse;}
+</style>
+<div class="print_function" id="divButtons" style="margin-bottom:0;">
+    <input type="button" value="Print" onclick="printPage();" />
+    <input type="button" value = "Xls" onclick="window.location.replace('?mod=accounting_report_print&cmd=show_report&reptype=ratio_analisis_rev&xls=yes&ryear={year}');">
+    <input type="button" value="Close" onclick="JavaScript:window.close();" />
+</div>
+<h1 style="text-align: center;">Laporan Keuangan Ratio Analisys Periode {tahun}</h1>
+<br />
+<div class="print">
+<table width="100%">
+	<tr>
+		<th colspan="2">Ratio likuiditas</th>
+		<th>Ratio</th>
+		<th>Opening</th>
+		<th>JAN</th>
+		<th>FEB</th>
+		<th>MAR</th>
+		<th>APR</th>
+		<th>MEI</th>
+		<th>JUN</th>
+		<th>JUL</th>
+		<th>AGU</th>
+		<th>SEPT</th>
+		<th>OKT</th>
+		<th>NOV</th>
+		<th>DES</th>	
+	</tr>
+	<tr>
+		<td style="width:5%;">1.</td>
+		<td>Current Ratio</td>
+		<td>{curr_ratio}</td>
+		<td>{curr_ratio0}</td>
+		<td>{curr_ratio1}</td>
+		<td>{curr_ratio2}</td>
+		<td>{curr_ratio3}</td>
+		<td>{curr_ratio4}</td>
+		<td>{curr_ratio5}</td>
+		<td>{curr_ratio6}</td>
+		<td>{curr_ratio7}</td>
+		<td>{curr_ratio8}</td>
+		<td>{curr_ratio9}</td>
+		<td>{curr_ratio10}</td>
+		<td>{curr_ratio11}</td>
+		<td>{curr_ratio12}</td>	
+	</tr>
+	<tr>
+		<td>2.</td>
+		<td>Acid Test Ratio / Quick Ratio</td>
+		<td>{acid_test}</td>
+		<td>{acid_test0}</td>
+		<td>{acid_test1}</td>
+		<td>{acid_test2}</td>
+		<td>{acid_test3}</td>
+		<td>{acid_test4}</td>
+		<td>{acid_test5}</td>
+		<td>{acid_test6}</td>
+		<td>{acid_test7}</td>
+		<td>{acid_test8}</td>
+		<td>{acid_test9}</td>
+		<td>{acid_test10}</td>
+		<td>{acid_test11}</td>
+		<td>{acid_test12}</td>	
+	</tr>
+	<tr>
+		<td>3.</td>
+		<td>CASH RATIO</td>
+		<td>{cash_ratio}</td>
+		<td>{cash_ratio0}</td>
+		<td>{cash_ratio1}</td>
+		<td>{cash_ratio2}</td>
+		<td>{cash_ratio3}</td>
+		<td>{cash_ratio4}</td>
+		<td>{cash_ratio5}</td>
+		<td>{cash_ratio6}</td>
+		<td>{cash_ratio7}</td>
+		<td>{cash_ratio8}</td>
+		<td>{cash_ratio9}</td>
+		<td>{cash_ratio10}</td>
+		<td>{cash_ratio11}</td>
+		<td>{cash_ratio12}</td>	
+	</tr>
+	<tr>
+		<td>4.</td>
+		<td>Debt to Equity Ratio</td>
+		<td>{debt_to_equity_ratio}</td>
+		<td>{debt_to_equity_ratio0}</td>
+		<td>{debt_to_equity_ratio1}</td>
+		<td>{debt_to_equity_ratio2}</td>
+		<td>{debt_to_equity_ratio3}</td>
+		<td>{debt_to_equity_ratio4}</td>
+		<td>{debt_to_equity_ratio5}</td>
+		<td>{debt_to_equity_ratio6}</td>
+		<td>{debt_to_equity_ratio7}</td>
+		<td>{debt_to_equity_ratio8}</td>
+		<td>{debt_to_equity_ratio9}</td>
+		<td>{debt_to_equity_ratio10}</td>
+		<td>{debt_to_equity_ratio11}</td>
+		<td>{debt_to_equity_ratio12}</td>
+	</tr>
+	<tr>
+		<td>5.</td>
+		<td>Working Capital to</td>
+		<td>{working_capital}</td>
+		<td>{working_capital0}</td>
+		<td>{working_capital1}</td>
+		<td>{working_capital2}</td>
+		<td>{working_capital3}</td>
+		<td>{working_capital4}</td>
+		<td>{working_capital5}</td>
+		<td>{working_capital6}</td>
+		<td>{working_capital7}</td>
+		<td>{working_capital8}</td>
+		<td>{working_capital9}</td>
+		<td>{working_capital10}</td>
+		<td>{working_capital11}</td>
+		<td>{working_capital12}</td>
+	</tr>
+	<tr>
+		<td colspan="16">&nbsp;</td>
+	</tr>
+	<tr>
+		<th colspan="3">Rasio Profitabilitas</th>
+		<th>Opening</th>
+		<th>JAN</th>
+		<th>FEB</th>
+		<th>MAR</th>
+		<th>APR</th>
+		<th>MEI</th>
+		<th>JUN</th>
+		<th>JUL</th>
+		<th>AGU</th>
+		<th>SEPT</th>
+		<th>OKT</th>
+		<th>NOV</th>
+		<th>DES</th>
+	</tr>
+	<tr>
+		<td>1.</td>
+		<td>Gross Profit Margin</td>
+		<td>{gross_profit_margin}</td>
+		<td>{gross_profit_margin0}</td>
+		<td>{gross_profit_margin1}</td>
+		<td>{gross_profit_margin2}</td>
+		<td>{gross_profit_margin3}</td>
+		<td>{gross_profit_margin4}</td>
+		<td>{gross_profit_margin5}</td>
+		<td>{gross_profit_margin6}</td>
+		<td>{gross_profit_margin7}</td>
+		<td>{gross_profit_margin8}</td>
+		<td>{gross_profit_margin9}</td>
+		<td>{gross_profit_margin10}</td>
+		<td>{gross_profit_margin11}</td>
+		<td>{gross_profit_margin12}</td>	
+	</tr>
+	<tr>
+		<td>2.</td>
+		<td>Net Profit Margin</td>
+		<td>{net_profit_margin}</td>
+		<td>{net_profit_margin0}</td>
+		<td>{net_profit_margin1}</td>
+		<td>{net_profit_margin2}</td>
+		<td>{net_profit_margin3}</td>
+		<td>{net_profit_margin4}</td>
+		<td>{net_profit_margin5}</td>
+		<td>{net_profit_margin6}</td>
+		<td>{net_profit_margin7}</td>
+		<td>{net_profit_margin8}</td>
+		<td>{net_profit_margin9}</td>
+		<td>{net_profit_margin10}</td>
+		<td>{net_profit_margin11}</td>
+		<td>{net_profit_margin12}</td>
+	</tr>
+	<tr>
+		<td>3.</td>
+		<td>Return On Investment</td>
+		<td>{roi}</td>
+		<td>{roi0}</td>
+		<td>{roi1}</td>
+		<td>{roi2}</td>
+		<td>{roi3}</td>
+		<td>{roi4}</td>
+		<td>{roi5}</td>
+		<td>{roi6}</td>
+		<td>{roi7}</td>
+		<td>{roi8}</td>
+		<td>{roi9}</td>
+		<td>{roi10}</td>
+		<td>{roi11}</td>
+		<td>{roi12}</td>
+	</tr>
+	<tr>
+		<td>4.</td>
+		<td>Return On Equity</td>
+		<td>{roe}</td>
+		<td>{roe0}</td>
+		<td>{roe1}</td>
+		<td>{roe2}</td>
+		<td>{roe3}</td>
+		<td>{roe4}</td>
+		<td>{roe5}</td>
+		<td>{roe6}</td>
+		<td>{roe7}</td>
+		<td>{roe8}</td>
+		<td>{roe9}</td>
+		<td>{roe10}</td>
+		<td>{roe11}</td>
+		<td>{roe12}</td>
+	</tr>
+	<tr>
+		<td colspan="16">&nbsp;</td>
+	</tr>
+	<tr>
+		<th colspan="3">Rasio Aktivitas </th>
+		<th>Opening</th>
+		<th>JAN</th>
+		<th>FEB</th>
+		<th>MAR</th>
+		<th>APR</th>
+		<th>MEI</th>
+		<th>JUN</th>
+		<th>JUL</th>
+		<th>AGU</th>
+		<th>SEPT</th>
+		<th>OKT</th>
+		<th>NOV</th>
+		<th>DES</th>
+	</tr>
+	<tr>
+		<td>1.</td>
+		<td>Perputaran Persediaan</td>
+		<td>{vpersediaan}</td>
+		<td>{vpersediaan0}</td>
+		<td>{vpersediaan1}</td>
+		<td>{vpersediaan2}</td>
+		<td>{vpersediaan3}</td>
+		<td>{vpersediaan4}</td>
+		<td>{vpersediaan5}</td>
+		<td>{vpersediaan6}</td>
+		<td>{vpersediaan7}</td>
+		<td>{vpersediaan8}</td>
+		<td>{vpersediaan9}</td>
+		<td>{vpersediaan10}</td>
+		<td>{vpersediaan11}</td>
+		<td>{vpersediaan12}</td>
+	</tr>
+	<tr>
+		<td>2.</td>
+		<td>Colletion Period</td>
+		<td>{colection}</td>
+		<td>{colection0}</td>
+		<td>{colection1}</td>
+		<td>{colection2}</td>
+		<td>{colection3}</td>
+		<td>{colection4}</td>
+		<td>{colection5}</td>
+		<td>{colection6}</td>
+		<td>{colection7}</td>
+		<td>{colection8}</td>
+		<td>{colection9}</td>
+		<td>{colection10}</td>
+		<td>{colection11}</td>
+		<td>{colection12}</td>
+	</tr>
+	<tr>
+		<td>3.</td>
+		<td>Perputaran Aktiva Tetap</td>
+		<td>{perputaran_aktiva}</td>
+		<td>{perputaran_aktiva0}</td>
+		<td>{perputaran_aktiva1}</td>
+		<td>{perputaran_aktiva2}</td>
+		<td>{perputaran_aktiva3}</td>
+		<td>{perputaran_aktiva4}</td>
+		<td>{perputaran_aktiva5}</td>
+		<td>{perputaran_aktiva6}</td>
+		<td>{perputaran_aktiva7}</td>
+		<td>{perputaran_aktiva8}</td>
+		<td>{perputaran_aktiva9}</td>
+		<td>{perputaran_aktiva10}</td>
+		<td>{perputaran_aktiva11}</td>
+		<td>{perputaran_aktiva12}</td>
+	</tr>
+	<tr>
+		<td>4.</td>
+		<td>Perputaran Total Assets</td>
+		<td>{perputaran_aset}</td>
+		<td>{perputaran_aset0}</td>
+		<td>{perputaran_aset1}</td>
+		<td>{perputaran_aset2}</td>
+		<td>{perputaran_aset3}</td>
+		<td>{perputaran_aset4}</td>
+		<td>{perputaran_aset5}</td>
+		<td>{perputaran_aset6}</td>
+		<td>{perputaran_aset7}</td>
+		<td>{perputaran_aset8}</td>
+		<td>{perputaran_aset9}</td>
+		<td>{perputaran_aset10}</td>
+		<td>{perputaran_aset11}</td>
+		<td>{perputaran_aset12}</td>
+	</tr>
+</table>
+
+</div>
+

@@ -1,0 +1,302 @@
+<!-- start list_barang_cssd.html -->
+<style type="text/css">
+
+/******************************************************
+JAPAR: [MODAL STYLING]
+*/
+.modal {
+  display: none; /* Hidden by default */
+  position: fixed; /* Stay in place */
+  z-index: 1; /* Sit on top */
+  padding-top: 100px; /* Location of the box */
+  left: 0;
+  top: 0;
+  width: 100%; /* Full width */
+  height: 100%; /* Full height */
+  overflow: auto; /* Enable scroll if needed */
+  background-color: rgb(0,0,0); /* Fallback color */
+  background-color: rgba(0,0,0,0.4); /* Black w/ opacity */
+}
+
+/* Modal Content */
+.modal-content {
+  position: relative;
+  background-color: #fefefe;
+  margin: auto;
+  padding: 0;
+  border: 1px solid #888;
+  width: 43%;
+  box-shadow: 0 4px 8px 0 rgba(0,0,0,0.2),0 6px 20px 0 rgba(0,0,0,0.19);
+  -webkit-animation-name: animatetop;
+  -webkit-animation-duration: 0.4s;
+  animation-name: animatetop;
+  animation-duration: 0.4s
+}
+
+/*Tambahin Animasi Biar Keren*/
+@-webkit-keyframes animatetop {
+  from {top:-300px; opacity:0} 
+  to {top:0; opacity:1}
+}
+
+@keyframes animatetop {
+  from {top:-300px; opacity:0}
+  to {top:0; opacity:1}
+}
+
+/* Buat Close */
+.close {
+  color: white;
+  float: right;
+  font-size: 28px;
+  font-weight: bold;
+}
+
+.close:hover,
+.close:focus {
+  color: #000;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.modal-header {
+  padding: 11px 16px;
+  background-color: rgba(33, 98, 149, 0.98);
+  color: white;
+}
+
+.modal-body {padding: 16px 5px;}
+
+.modal-footer {
+  padding: 11px 16px;
+  background-color: rgba(33, 98, 149, 0.98);
+  color: white;
+}
+/* END MODAL STYLING */
+</style>
+	<script>
+		$(document).ready(function() {
+			/******** [MODAL FUNCTION LIST]> *************/
+/* Ketika Pencet ESC auto Keluar Modal */
+    $(document).keyup(function(e) {
+        if (e.keyCode == 27) { // Esc
+            $('.closeMyModal').click();
+        }
+    });
+/* Ketika Pencet ESC auto Keluar Modal */
+
+/* Untuk Close Modal */
+$('.closeModal').click(function() {
+        var modalID = $(this).attr('data-modal');
+        $("#"+modalID).hide();
+    });
+/* Untuk Close Modal */
+
+/* Untuk Animasi Inputan Muncul */
+function animateInput(elem) {
+    elem.css('color','white');
+    elem.addClass("fadeStart");
+}
+/******** [MODAL FUNCTION LIST END]< *************/
+	
+	$(document).on('click', '.detail-fabrikasi', function() {
+		$.get('index.php?mod=cssd_noheader&cmd=detail_fabrikasi&kode_brg='+$(this).attr('data-kode'), {  }, function(res) {
+			$('.detail-tarif').html(res);
+			$('#myModal').show();
+		});
+	});
+
+
+		});
+	</script>
+<div class="general-container">
+
+    <form method="post" name="myForm" id="myForm" action="?mod=cssd&cmd=list_barang_cssd&" class="forms">
+        <input type="hidden" name="xls" value="">
+        <header>{TITLE}</header>
+        <div class="padding-10 form-bg">
+            <fieldset class="fth">
+                <div>
+                    <label>{{Kode / Nama Barang}}</label>
+                    <input type="text" size="67" name="key_name" value="{VKEY}" />
+                </div>
+            </fieldset>
+	     <fieldset class="sxt">
+                <div>
+			<label>{{Tipe Barang}}</label>
+			{CMB_BARANG}
+			</div>
+	     </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>Status</label>
+                    {CMB_STATUS}
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+		<input type="hidden" name="is_fabrikasi" value="{IS_FABRIKASI}">
+            <div class="left">
+		<input class="btn btn-default" type="button" value="Ekspor Ke Excel"   onclick="myForm.xls.value='yes';this.form.action='?mod=cssd_noheader&cmd=list_barang_cssd';myForm.submit();" />
+		<input style="{HIDE_WHEN_FAB}" class="btn btn-default" onclick="window.location.replace('?mod=cssd&cmd=add_barang_cssd&');"   type="button" name="btn_add" value="{TAMBAH}" />
+		<a class="btn btn-default" href="index.php?mod=cssd&cmd=fabrikasi">Tambah Grouping Instrument</a>
+            <input class="btn btn-primary"  type="submit" style="text-transform:none;"  id="btn_search" name="btn_search" value="{CARI}" onclick="myForm.xls.value='';this.form.action='?mod=cssd&cmd=list_barang_cssd&';myForm.submit();"/>
+        </footer>
+    </form>
+
+    <!-- <table width="100%" id="scrolled" class="typ1 strp"> -->
+    <table width="100%" class="typ1 strp">
+	    <div class="header">{TITLE}</div>
+    	<thead>
+        <tr>
+    	<th width="2%" style="text-align: center;">No</th>
+    	<th width="10%" style="text-align: center;">Kode Barang</th>
+    	<th style="text-align: center;">Nama Barang</th>
+    	<th style="text-align: center;" width="10%">Satuan</th>
+        <th style="text-align: center;" width="10%">Estimasi harga</th>
+    	<th style="text-align: center;" width="20%" align="center">{USERINPUT}</th>
+    	<th style="text-align: center;" width="20%" align="center">{USERUPDATE}</th>
+        <th style="text-align: center;" width="5%" align="center">Fungsi</th>
+    	</tr>
+        </thead>
+    	<tbody>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <tr {VLEGEND}>
+            <td align="center">{VNO}</td>
+            <td align="center">{VKODE}</td>
+            <td>{VNAME}</td>
+            <td align="center">{VSATUAN}</td>
+            <td align="center">{VESTIMASI_HARGA}</td>
+            <td align="center">{VUSERINPUT}</td>
+            <td align="center">{VUSERUPDATE}</td>
+            <td align="center"><img border='0' src='images/icns/edit.gif' style='cursor: pointer;' onclick="window.location.replace('index.php?mod=cssd&cmd=add_barang_cssd&kode_brg={VKODE}&nama_brg={VNAME}&satuan={VSATUAN}&estimasi_harga={VESTIMASI_HARGA}&berat={VBERAT}&is_aktif={VIS_AKTIF}&act=2')">
+		    <a href="javascript:void(0);" style="font-size: 17px;display: {SHOW_FAB}" data-kode="{VKODE}" class="detail-fabrikasi"><i class="fa fa-info-circle"></i></a>
+	    </td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+    </table>
+    <table width="100%" class="typ1">
+        <tfoot>
+            <tr>
+                <td class="paging">{PREVNEXT}</td>
+            </tr>
+        </tfoot>
+    </table>
+
+</div>
+
+
+
+<!-- [MODAL 1] Untuk Detail Harga -->
+<div id="myModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+          <h2><i class="fa fa-info-circle"></i> Detail Item Fabrikasi</h2>
+        </div>
+        <div class="modal-body">
+            <fieldset class="thd">
+                 <div class="detail-tarif">
+                   
+                 </div>
+            </fieldset>
+
+          <button type="button" class="btn btn-danger closeModal closeMyModal" data-modal="myModal">Tutup [ESC]</button>
+
+      </form>
+        </div>
+      </div>
+</div>
+<!-- End Modal [1] -->
+
+
+
+<script language="javascript">
+	function search_d() {
+		$('#content').fadeOut('5000');
+		var post = $('#myForm').serialize();
+		$('#content').load('?mod=farmasi_list_obat_barang&is_log={LOG}&'+post);
+		$('#content').fadeIn('5000');	
+		return false;
+	}
+    
+function removeObat(url,nama) {
+    var nama2 = "";
+    $.post('?mod=farmasi_list_obat_barang_getdata',{id:nama},
+        function(data){
+            if(data){
+                if(confirm('Item ['+data+'] akan dihapus?'))
+                {
+                    $.post(url,
+                        function (data) {
+                            if(data=='sukses') {
+                               window.location.replace('?mod=farmasi_list_obat_barang&is_log={LOG}');
+                               return false;
+                            }   
+                            else
+                               alert(data); 
+                        });    
+                }
+            }
+    });
+    
+    
+    
+}
+
+function removeObat_old(url,nama) {
+     
+    if(confirm('Item ['+nama+'] akan dihapus?'))
+    {
+        $.post(url,
+            function (data) {
+                if(data=='sukses') {
+                   window.location.replace('?mod=farmasi_list_obat_barang&is_log={LOG}');
+                   return false;
+                }   
+                else
+                   alert(data); 
+            });    
+    }
+    
+}
+
+function confirm_fungtion(url,type)
+{
+	if (type=='3')
+	{
+		if(confirm('Apakah Anda Yakin Akan mengahpus data ini?'))
+		{
+			var post = $('#myForm').serialize();
+			var dataString = post;
+			$.ajax({
+				type: "POST",
+				url: url,
+				data: dataString,
+				dataType: "json",
+				success: function(res) {
+					if(res.status=='ok'){
+						alert(res.message);
+						window.location.replace('?mod=farmasi_list_obat_barang&is_log={LOG}'); 
+					}
+					else{
+						alert(res.message);
+						return false;
+					}
+				}
+			});
+			return false;
+		}
+	}
+	else{
+			$('#content').fadeOut('5000');
+			window.location.replace(url);
+			return false;
+	}
+}
+    //Freeze Table
+    if(typeof tableScroll == 'function'){tableScroll('scrolled');}
+</script>
+
+
+<!-- end list_barang_cssd.html -->

@@ -1,0 +1,361 @@
+<!-- start person_add_simple3.html -->
+{ERRORMSG}
+<script language="JavaScript">
+function check_double(addform)
+{
+	NewWindow('?mod=person_check_double&name_real='+addform.name_real.value+'&birth_place='+addform.birth_place.value+'&bdate='+addform.bdate.value+'&bmonth='+addform.bmonth.value+'&byear='+addform.byear.value,'cek_dobel',800,600,'yes');
+}
+//function chkform_addform(addform)
+function chkform_addform(addform)
+{	
+  /**/
+  //if(!MWJ_findObj('sex').checked)
+  //if ((MWJ_findObj('sex[0]').checked==false) && (MWJ_findObj('sex[1]').checked==false) )
+//  {
+//    msgFilterErr('{Harap_memilih_jenis_kelamin}.',MWJ_findObj('sex[0]'));
+//    return false;
+//  }
+	//return false;
+	if (!checkBlank(MWJ_findObj('name_real'))) return false;
+	//if (!checkBlank(MWJ_findObj('name_nick'))) return false;
+	if (!checkBlank(MWJ_findObj('birth_place'))) return false;
+	if (!checkBlank(MWJ_findObj('bdate'))) return false;
+	if (!checkBlank(MWJ_findObj('bmonth'))) return false;
+	if (!checkBlank(MWJ_findObj('byear'))) return false;
+	if (!checkBlank(MWJ_findObj('kabupaten'))) return false;
+	if (!checkBlank(MWJ_findObj('nat_idnr'))) return false;
+	if (!checkBlank(MWJ_findObj('o_addr_str'))) return false;
+	if (!checkBlank(MWJ_findObj('ph_code'))) return false;
+	if (!checkBlank(MWJ_findObj('ph_nr'))) return false;
+	if (!checkBlank(MWJ_findObj('kecamatan'))) return false;
+	
+	
+	//if (!checkBlank(MWJ_findObj('last_edu'))) return false;
+	
+	
+	MWJ_findObj('kirim').value="Please Wait";
+	MWJ_findObj('kirim').disabled="disabled";
+	
+	//return true;
+	MWJ_findObj('addform').submit();
+}
+
+function _reload()
+{
+	//addform.action = "?mod=patient_act_detail&reload=yes&{SID}&#row_penjamin";
+	addform.action = "?mod=person_add&reload=yes&{SID}&#row_penjamin";
+	addform.submit();
+}
+
+function search_area(vid)
+{	
+	addform.action = "?mod=person_add&aid=" + vid.value + "&ol=yes&{SID}";
+	addform.submit();
+}
+
+function is_umur(f,um)
+{
+	var d = new Date();
+	var myDate = d.getYear();
+	var myMonth = d.getMonth();
+	var myDay = d.getDay();
+	//alert(d.getMonth(5));
+	if(f.bmonth.value== '') 
+		//f.bmonth.value = myMonth;
+		f.bmonth.value = 01;
+	if(f.bdate.value== '') 
+		//f.bdate.value = myDay;	
+		f.bdate.value = 01;	
+	f.byear.value = myDate - um.value;
+	document.all.age.innerHTML = um.value + ' Tahun';	
+}
+
+function is_age(f, id, opt)
+{
+	var d = new Date();
+	var myYear = d.getYear();
+	var myMonth = d.getMonth();
+	var myDay = d.getDay();
+	
+	if(f.byear.value== '') f.byear.value = myYear;
+	if(f.bmonth.value== '') f.bmonth.value = myMonth;
+	if(f.bdate.value== '') f.bdate.value = myDay;
+	
+	document.all.age.innerHTML = myYear - f.byear.value + ' Tahun';
+	f.umur.value = myYear - f.byear.value;
+}
+function on_load(ol)
+{	
+	if(ol == 'yes') MWJ_findObj('ph_code').focus();
+	else MWJ_findObj('name_real').focus();
+}
+</script>
+<body onLoad="on_load('{OL}');">
+
+<h1>{Person registration}<span>{REG_DATE} &nbsp;{DATENOW} &nbsp; {TIMENOW} </h1>
+
+<form action="?mod=person_register&{SID}" name="addform" id="addform" method="post" enctype="multipart/form-data" onSubmit="return chkform_addform(this);">
+<div class="tableTitle" style="margin:0;">{TITLE_P}</div>
+<table width="100%">
+    <tr> 
+      <td colspan="2" class="label">{NAME_REAL} *</td>
+      <td colspan="3" width="82%">
+        <input name="name_real" type="text"  id="name_real" value="{VNAME_REAL}" size="44" maxlength="127" >
+        {NAME_PATIENT} </td>
+    </tr>
+    <tr> 
+      <td colspan="2" class="label">{NAME_NICK} </td>
+      <td colspan="3"> 
+        <input name="name_nick" type="text"  id="name_nick" value="{VNAME_NICK}" size="44" maxlength="127">        </td>
+    </tr>
+    <tr> 
+      <td colspan="2" class="label">{NAT_IDNR}  *</td>
+      <td colspan="3"> <input name="nat_idnr" type="text"  id="nat_idnr" value="{VNAT_IDNR}" maxlength="63">      </td >
+    </tr>
+    <tr> 
+      <td colspan="2" class="label">{BIRTH_PLACE}
+        {DATE_BIRTH} *</td>
+      <td colspan="3"><input name="birth_place" type="text"  id="birth_place" value="{VBIRTH_PLACE}" maxlength="200"> 
+        {Tanggal} 
+        <input type="text" name="tgl1" id="tgl1" size="20" maxlength="10" readonly="readonly" value="{tgl1}" /> 
+        <img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl1', 'dd-mm-y')" alt="Tanggal 1"/>
+        
+        </td>
+    </tr>
+    <tr> 
+      <td colspan="2" class="label">{SEX} *</td>
+      <td colspan="3"><input name="sex" id="sex" type="radio" value="m" {MALE_CHECKED}>
+        {MALE} 
+        <input type="radio" name="sex" id="sex" value="f" {FEMALE_CHECKED}>
+        {FEMALE}</td>
+    </tr>
+    <tr> 
+      <td colspan="2" class="label">{STATUS}</td>
+      <td colspan="3">{VSTATUS}</td>
+    </tr>
+    <tr>
+      <td colspan="2" class="label">{ETHNIC_ORIG}</td>
+      <td colspan="3"><input name="ethnic_orig" type="text"  id="ethnic_orig" value="{VETHNIC_ORIG}" maxlength="30"></td>
+    </tr>
+    <tr>
+      <td colspan="2" class="label">{CITIZENSHIP}</td>
+      <td colspan="3">{VCITIZEN} </td>
+    </tr>
+    <tr> 
+      <td colspan="2" class="label">{RELIGION}</td>
+      <td colspan="3"> 
+        <input type="radio" name="religion" value="islam" {CHK_RELIGION_1}>
+        {Islam} 
+        <input type="radio" name="religion" value="kristen" {CHK_RELIGION_2}>
+        {Kristen} 
+        <input type="radio" name="religion" value="katholik" {CHK_RELIGION_3}>
+        {Katholik} 
+        <input type="radio" name="religion" value="budha" {CHK_RELIGION_4}>
+        Budha 
+        <input type="radio" name="religion" value="hindu" {CHK_RELIGION_5}>
+        {Hindu} 
+        <input type="radio" name="religion" value="kepercayaan" {CHK_RELIGION_6}>
+        {Kepercayaan} 
+        <input type="radio" name="religion" value="lain2" {CHK_RELIGION_7}>
+        {Lain_lain}</td>
+    </tr>
+    
+    <tr> 
+      <td colspan="2" class="label">{LAST_EDU} </td>
+      <td colspan="3">{VLAST_EDU}</td>
+    </tr>
+	  <tr>
+	    <td colspan="2" class="label">{JOB}</td>
+	    <td colspan="3">{VK}</td>
+    </tr>
+	  <tr> 
+      <td colspan="2" class="label">{EMAIL}</td>
+      <td colspan="3"><input name="email" type="text"  id="email" value="{VEMAIL}" size="35" maxlength="63">      </td>
+    </tr>
+    <tr> 
+      <td colspan="2" class="label">{Catatan_Penting}</td>
+      <td colspan="3"><input name="vip_position" type="text"  id="vip_position" value="{VVIP_POSITION}" size="35"></td>
+    </tr>
+    <tr> 
+      <td colspan="2" class="label">{ADDR_DESC} *</td>
+      <td colspan="3"><input name="o_addr_str" type="text"  id="o_addr_str" value="{VO_ADDR_STR}" size="50" maxlength="63"></td>
+    </tr>
+    <tr> 
+      <td colspan="2" class="label">{Kampung}</td>
+      <td colspan="3"><input name="kampung" type="text"  id="kampung" value="{VKAMPUNG}"></td>
+    </tr>
+    <tr style="display:none">
+      <td colspan="2" class="label">{KABUPATEN} *</td>
+      <td colspan="3">{KAB}</td>
+    </tr>
+    <tr> 
+      <td colspan="2" class="label">{Kecamatan} * </td>
+      <td width="32%"> {KEC}</td>
+      <td class="label">{ADDR_PROV}</td>
+      <td width="32%"><input name="addr_prov" type="text"  id="addr_prov2" value="{VADDR_PROV}" maxlength="63"></td>
+    </tr>
+    <tr> 
+      <td colspan="2" class="label">{ADDR_ZIP}</td>
+      <td><input name="addr_zip" type="text"  id="addr_zip2" value="{VADDR_ZIP}" maxlength="7"></td>
+      <td class="label">{PH_NR} *</td>
+      <td><input name="ph_code" type="text"  id="ph_code" value="{VPH_CODE}" size="6" maxlength="4">
+        <input name="ph_nr" type="text"  id="ph_nr" value="{VPH_NR}" maxlength="10"></td>
+    </tr>
+    <tr> 
+      <td colspan="2" class="label">{MOBILE_NR} : </td>
+      <td colspan="3"><input name="mobile_nr" type="text"  id="mobile_nr" value="{VMOBILE_NR}" maxlength="16" />
+&nbsp;&nbsp;
+<input name="mobile_nr1" type="text"  id="mobile_nr1" value="{VMOBILE_NR1}" maxlength="16" /></td>
+	<td class="label">{PH_NR1} *</td>
+      <td><input name="ph_code1" type="text"  id="ph_code1" value="{VPH_CODE}" size="6" maxlength="4">
+        <input name="ph_nr1" type="text"  id="ph_nr1" value="{VPH_NR}" maxlength="10"></td>
+    </tr>
+    <tr> 
+      <td colspan="2" class="label">{WORKPLACE}</td>
+      <td colspan="3"><input name="workplace" type="text"  id="workplace" value="{VCOMPANY_NAME}" size="50" maxlength="63"></td>
+      <td class="label">{PH_NR2} *</td>
+      <td><input name="ph_code2" type="text"  id="ph_code2" value="{VPH_CODE}" size="6" maxlength="4">
+        <input name="ph_nr2" type="text"  id="ph_nr2" value="{VPH_NR}" maxlength="10"></td>
+    </tr>
+    <tr>
+      <td colspan="2" class="label">{OFF_ADDR}</td>
+      <td colspan="3"><input name="addr_zip2" type="text"  id="addr_zip" value="{VADDR_ZIP}" style="width:100%"></td>
+    </tr>
+    <tr>
+      <td colspan="2" class="label">{OPH_NR}</td>
+      <td colspan="3"><input name="oph_code" type="text"  id="oph_code" value="{VOPH_CODE}" size="5" maxlength="4">
+        <input name="oph_nr" type="text"  id="oph_nr" value="{VOPH_NR}" maxlength="10"></td>
+    </tr>
+    </table>
+    
+  <div class="tableTitle" style="margin:0;">{KETERANGAN KESEHATAN}</div>
+    <table width="100%">
+    
+    <tr> 
+      <td colspan="2" class="label">{BLOOD_GROUP}</td>
+      <td width="82%" colspan="2"><input name="blood_group" type="text"  id="blood_group" value="{VBLOOD_GROUP}" size="3"maxlength="5"></td>
+    </tr>
+    <tr> 
+      <td colspan="2" class="label" valign="top">{ALERGY}</td>
+      <td colspan="2"><textarea name="alergy" cols="40" rows="2"  id="alergy" style="width:100%">{VALERGY}</textarea></td>
+    </tr>
+    </table>
+    
+    <div class="tableTitle" style="margin:0;">{KETERANGAN_KELUARGA}</div>
+    <table width="100%">
+    <tr> 
+      <td class="label">{CONTACT_PERSON} :</td>
+      <td colspan="3" width="82%"><input name="contact_person" type="text"  id="contact_person" value="{VCONTACT_PERSON}" maxlength="250"></td>
+    </tr>
+    <tr> 
+      <td class="label">{CONTACT_RELATION}</td>
+      <td colspan="3">{VCONTACTRELATION}      </td>
+    </tr>
+    <tr>
+      <td class="label">{CONTACT_ADDR}</td>
+      <td colspan="3"><input name="contact_addr" type="text"  id="contact_addr" value="{VCONTACT_ADDR}" maxlength="249" style="width:100%"></td>
+    </tr>
+    <tr>
+      <td class="label">{CONTACT_KELURAHAN}</td>
+      <td width="32%"><input name="contact_kelurahan" type="text"  id="contact_kelurahan" value="{VCONTACT_KELURAHAN}" maxlength="63" style="width:100%"></td>
+      <td class="label">{CONTACT_KECAMATAN}</td>
+      <td width="32%"><input name="contact_kecamatan" type="text"  id="contact_kecamatan" value="{VCONTACT_KECAMATAN}" maxlength="63" style="width:100%"></td>
+    </tr>
+    <tr>
+      <td class="label">{CONTACT_KABUPATEN}</td>
+      <td><input name="contact_kabupaten" type="text"  id="contact_kabupaten" value="{VCONTACT_KABUPATEN}" maxlength="63" style="width:100%"></td>
+      <td class="label">{CONTACT_PROV}</td>
+      <td><input name="contact_prov" type="text"  id="contact_prov" value="{VCONTACT_PROV}" maxlength="63" style="width:100%"></td>
+    </tr>
+    <tr>
+      <td class="label">{CONTACT_ZIP}</td>
+      <td><input name="contact_zip" type="text"  id="contact_zip" value="{VCONTACT_ZIP}" maxlength="7" style="width:100%"></td>
+      <td class="label">{CONTACT_PHNR}</td>
+      <td><input name="contact_phcode" type="text"  id="contact_phcode" value="{VCONTACT_PHCODE}" size="5">
+        <input name="contact_phnr" type="text"  id="contact_phnr" value="{VCONTACT_PHNR}"></td>
+    </tr>
+    
+    <tr> 
+      <td class="label">{CONTACT_MOBILENR}</td>
+      <td colspan="3"><input name="contact_mobilenr" type="text"  id="contact_mobilenr" value="{VCONTACT_MOBILENR}" maxlength="15"></td>
+    </tr>
+    
+    <tr> 
+      <td class="label">{Nama_Ayah}</td>
+      <td><input name="ayah" type="text"  id="ayah" value="{VAYAH}"></td>
+      <td class="label">{Pekerjaan_Ayah}</td>
+      <td><input name="kerja_ayah" type="text"  id="kerja_ayah" value="{VKERJA_AYAH}"></td>
+    </tr>
+    <tr> 
+      <td class="label">{Nama_Ibu}</td>
+      <td><input name="ibu" type="text"  id="ibu" value="{VIBU}"></td>
+      <td class="label">{Pekerjaan_Ibu}</td>
+      <td><input name="kerja_ibu" type="text"  id="kerja_ibu" value="{VKERJA_IBU}"></td>
+    </tr>
+    <tr> 
+      <td class="label">{Nama_Sutri}</td>
+      <td ><input name="sutri" type="text"  id="sutri" value="{VSUTRI}"></td>
+      <td class="label">{Pekerjaan_Sutri}</td>
+      <td ><input name="kerja_sutri" type="text"  id="kerja_sutri" value="{VKERJA_SUTRI}"></td>
+    </tr>
+    <tr> 
+      <td valign="top" class="label">UPLOAD PHOTO </td>
+      <td colspan="2"><OBJECT
+	  classid="clsid:53711530-4255-4822-84B9-6A05CD4CF1F7"
+	  width=269
+	  height=150
+	  align=center
+	  hspace=0
+	  vspace=0
+>
+        </OBJECT></td>
+    </tr>
+    <tr> 
+      <td>&nbsp;</td>
+      <td colspan="2"><input type="file" name="photo"></td>
+    </tr>
+  </table>
+  
+ <div class="tableTitle" style="margin:0;">V. {REGISTRASI}</div>
+   <table width="100%"> 
+    <tr id="row_penjamin">
+      <td class="label" width="18%">{PENJAMIN} </td>
+      <td>{VPENJAMIN}</td>
+    </tr>
+    <tr id="jamin" style="display :{DISP}">
+      <td class="label">{PENJAMIN_A}</td>
+      <td>{VPENJAMIN_A}</td>
+    </tr>
+    <tr id="jamin1" style="display :{DISP}">
+      <td class="label">{NOPEG}</td>
+      <td><input name="nopeg" type="text"  id="nopeg2" value="{VNOPEG}"></td>
+    </tr>
+    <tr id="jamin2" style="display :{DISP}">
+      <td class="label">{NAMAPEG}</td>
+      <td><input name="nama_pegawai" type="text"  id="nama_pegawai2" value="{VNAMAPEG}"></td>
+    </tr>
+    <tr id="jamin3" style="display :{DISP}">
+      <td class="label">{BAGIAN}</td>
+      <td> <input name="bagian" type="text"  id="bagian" value="{VBAGIAN}"></td>
+    </tr>
+    <tr id="jamin4" style="display :{DISP}">
+      <td class="label">{GROUP}</td>
+      <td> <input name="subgroup" type="text"  id="subgroup2" value="{VGROUP}"></td>
+    </tr>
+    <tr id="jamin5" style="display :{DISP}">
+      <td class="label">{HUBPEG}</td>
+      <td>
+      	{VHUBPEG}
+     	</td>
+    </tr>
+  </table>
+    <input type="button" name="Button" value="{SIMPAN}"  onClick="check_double(this.form)">
+    <input name="kirim" type="submit" id="kirim"  value="{SUBMIT}" style="display:none;">
+    <input name="pid" type="hidden" id="pid"  value="{VPID}">
+		<input name="peid" type="hidden" id="peid"  value="{VPEID}">
+		<input name="edit" type="hidden" id="edit" value="yes">
+    <input name="odc" type="hidden" id="odc" value="{ODC}">
+    <input name="batal" type="button" id="batal2"  value="{CANCEL}" onClick="history.go(-1);">
+</form>
+</body>
+<!-- end person_add_simple3.html -->

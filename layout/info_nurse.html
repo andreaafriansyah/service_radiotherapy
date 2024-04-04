@@ -1,0 +1,30 @@
+<!-- start info_nurse.html -->
+<table width="98%" border="0" cellspacing="3" cellpadding="3">
+  <tr>
+    <td> {Tanggal} :
+              <input name="tanggal" value="{DATENOW}" type="text" class="textbox" size="15" />
+                  &nbsp;&nbsp;
+                  <input name="jam" value="{HOUR}" type="text" class="textbox" size="15" />
+                  <br>
+                  <br>
+                  Height :
+                  <input type="text" name="height_2" size="5" class="textbox" value="{height_2}">
+                  Cm &nbsp;&nbsp;&nbsp;Weight :
+                  <input name="weight" type="text" size="5" class="textbox" value="{weight}" onKeyUp="fungsi_bmi();">
+                  Kg &nbsp;&nbsp;&nbsp;BMI :
+                  <input name="bmi" type="text" size="5" class="textbox" value="{bmi}">
+                  &nbsp;&nbsp;&nbsp; B/P &nbsp;&nbsp;&nbsp;&nbsp;:
+                  <input name="bp" type="text" size="5" class="textbox" value="{bp}">
+                  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;PR/Min :
+                  <input type="text" name="pr" size="5" class="textbox" value="{pr}">
+                  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;RR :
+                  <input type="text" name="rr" size="5" class="textbox" value="{rr}">
+                  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Temperature :
+                  <input type="text" name="temperature" size="5" class="textbox" value="{temperature}">
+                  &nbsp;&nbsp;&nbsp;&nbsp;Alergi :
+                  <input type="radio" name="alergi" value="t" id="alergi1" onClick="cek(this.value);" {CHK1} > ya
+                  <input type="radio" name="alergi" value="f" id="alergi2" onClick="cek(this.value);" {CHK2} /> tidak <div style="display:none" id="obt" >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Obat Alergi :<input type="text" name="obt_alergi" size="20" class="textbox" value="{obt_alergi}" /></div>
+                  <br>                </td>
+              </tr>
+ </table>
+<!-- end info_nurse.html -->

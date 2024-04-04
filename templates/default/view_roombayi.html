@@ -1,0 +1,120 @@
+<!-- start view_roombayi.html -->
+<script type="text/javascript" src="assets/base/scripts/system/jquery.layout.min.js"></script>
+<script type="text/javascript">
+    var barLayout; 
+    $(document).ready(function () {
+
+        $('body').layout({ 
+            
+                applyDefaultStyles:     false
+            ,   center__paneSelector:   ".popwrap" 
+            ,   center__onresize:       "middleLayout.resizeAll" 
+
+        });
+
+        $('.popwrap').layout({ 
+            
+                applyDefaultStyles:     false
+            ,   center__paneSelector:   ".popcontent" 
+            ,   center__onresize:       "middleLayout.resizeAll" 
+            ,   north__paneSelector:    ".popheader" 
+            ,   north__size:            86
+            ,   north__resizable:       false
+            ,   north__closable:        false
+            ,   north__spacing_open:    0
+            ,   south__paneSelector:    ".popfooter" 
+            ,   south__size:            45
+            ,   south__resizable:       false
+            ,   south__closable:        false
+            ,   south__spacing_open:    0
+        });
+
+        $('.popcontent').perfectScrollbar();
+
+        $(".legend").click(function(){
+            $("#legend").slideToggle();
+        });
+
+    });
+</script>
+<script language="javascript">
+function dopilih_kamar(kelas,kamar,bed,hrid,hbid,description)
+{
+	var f = window.opener.document.addform;	
+	f.room_nr.value = kamar;
+	f.hrid.value = hrid;
+	f.hbid.value = hbid;
+	f.bed_nr.value = bed;
+	f.description.value = description;
+	return true;
+}
+</script>
+<div class="popwrap">	
+    <div class="popheader clear">
+        <form class="forms clear" action="?mod=viewroombayi&{SID}" method="post" enctype="multipart/form-data">
+            <div class="padding-10 form-bg">
+                <fieldset class="hlf">
+                    <div>
+                        <label>Ruangan</label>
+                        {SROOM}
+                    </div>
+                </fieldset>
+                <fieldset class="hlf">
+                    <div>
+                        <label>Kelas</label>
+                        {SCLASS}
+                    </div>
+                </fieldset>
+                <div class="clear-fix"></div>
+            </div>
+        </form> 
+    </div>
+    <div class="popcontent">
+        
+        <table width="100%" class="typ1 strp sml" id="tableid">
+            <thead> 
+                <th width="10%">{RUANG_/_KAMAR}</th>
+                <!--
+                <th width="19%">{{KELAS}}</th>
+                <th width="19%">{NO._TEMPAT_TIDUR}</th>
+                -->
+                <th>{NAMA_PASIEN}</th>
+                <!-- <th>{JENIS_KELAMIN}</th> -->
+                <th>Nomor Registrasi</th>
+                <!-- <th width="6%">{KET}</th> -->
+                <th>Status</th>
+            </thead>
+            <tbody>
+                <!-- BEGIN DYNAMIC BLOCK: row -->
+                <tr {BGCOL}> 
+                <td align="left">{ROOMNO}<span class="txt-color-orange">{CLASS_NAME} - {BEDNO}</span></td>
+                <!--
+                <td align="left">{CLASS_NAME}</td>
+                <td align="left">{BEDNO}</td>
+                -->
+                <td width="22%" align="left">{SEXIMG} {NAMA}<span class="txt-color-orange">{SEX}</span></td>
+                <!-- <td width="15%" align="left">{SEX} </td> -->
+                <td width="11%" align="left">{NOREG}</td>
+                <!-- <td align="left">{VKET}</td> -->
+                <td width="10%" align="center">{STATUS}</td>
+                </tr>
+                <!-- END DYNAMIC BLOCK: row -->     
+            </tbody>
+        </table>
+        <table width="100%" class="typ2">
+            <tr>
+                <td class="yellow">{Pasien_sudah_masuk_kamar}</td>
+                <td class="pink">{Kamar_tidak_bisa_ditempati}</td>
+            </tr>
+            <tr>
+                <td class="green">{Pasien_belum_masuk_kamar}</td>
+                <td class="blue">{Pasien_titipan}</td>
+            </tr>   
+        </table> 
+    </div>
+    <div class="popfooter">
+        <input name="Button" type="button" class="btn btn-primary" value="{Tutup}" onClick="window.close();">
+    </div>
+
+</div>   
+<!-- start view_roombayi.html -->

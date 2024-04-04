@@ -1,0 +1,177 @@
+<!-- start print_voucher_petty_cash2.html -->
+<style type="text/css">
+  #lhd {margin-top:190px;width: 320px;height:80px;border-bottom: none; margin-left: -110px;}
+  #lhd .ttl {padding: 5px 0 4px;}
+  #lhd .ttl span.nme {font-family: Cambria;}
+  #lhd .lgo {height: auto;width: auto;margin: 5px 10px 5px 5px;}
+  
+  table.pad td.isi {text-indent:-7px;}
+  
+  @media print {
+    #previews {
+      margin: 0cm;
+    }
+  }
+</style>
+
+<script type="text/javascript">
+  function reload_nominal(x){
+    location.replace("printnew.php?mod=petty_cash_noheader&__submenu=1&cmd=print_voucher_petty_cash2&print=yes&bpbid=0&gltid={gltid}&pcbid={pcbid}&gltdid="+x+"&ALISLAM=rn1ile1nit3jfnulnesiflg025");
+  }
+  function do_print() {
+    // var no_kwitansi = document.getElementById('no_kwitansi').value;
+    // var firm_name = document.getElementById('firm_name').value;   
+    // var p3 = document.getElementById('p3').value;   
+
+    
+    // document.getElementById('no_kwitansi_li').innerHTML = ": <b style='font-family: Tahoma;font-size: 16px;'>" + no_kwitansi+"</b>";
+    // document.getElementById('firm_no_li').innerHTML = ": " + firm_name;
+
+    // window.open('?mod=report_company_bill_noheader&cmd=update_no_kwitansi&gaaid={VGAAID}&no_kwitansi='+no_kwitansi+'&p3='+p3+'&{SID}');
+    window.print();
+
+    // document.getElementById('no_kwitansi_li').innerHTML = ": <input type='text' name='no_kwitansi' id='no_kwitansi' value='"+no_kwitansi+"' size='35px'>";
+    // document.getElementById('firm_no_li').innerHTML = ': <input type="text" name="firm_name" id="firm_name" value="'+ firm_name + '" style="width: 100%;" />';
+    
+    /*
+    document.getElementById('no_kwitansi_li').innerHTML = "<b><span>No. Kwitansi</span> : " + no_kwitansi+"</b>";
+    document.getElementById('firm_no_li').innerHTML = "<span><i>Received from</i></span>: " + firm_name;
+    window.print();
+    document.getElementById('no_kwitansi_li').innerHTML = "<b><span>No. Kwitansi</span>: </b><input type='text' name='no_kwitansi' id='no_kwitansi' value='"+no_kwitansi+"' size='35px'>";
+    document.getElementById('firm_no_li').innerHTML = '<span><i>Received from</i></span>: <input type="text" name="firm_name" id="firm_name" value="'+ firm_name + '" style="width: 25%;" />';
+    */
+  }
+</script>
+
+<div id="functions">
+  <ul>
+    <li><a href="#" onClick="do_print();">Print</a></li>
+    <li><a href="#" onClick="window.close();">Close</a></li>
+    <li style="float:right; display: {disp_kasir}">Pilih Nominal : {CBNOMINAL}</li>
+  </ul>
+</div>
+<div id="previews" style="border:0px solid;height: 560px">
+  <div id="lhd" style="-moz-transform: rotate(-90deg); border:0px solid">
+    <div class="lgo"><img src="{VLOGO}" height="60px"></div>
+   <!--  <div class="ttl">
+      <span class="nme">{VCOMPANY}</span>
+      <span>{VADDRESS}</span>
+      <span>Phone : (022)7562046 , Fax : 7563233</span>
+      <span>BANDUNG - JAWA BARAT</span>
+    </div> -->
+  </div>
+  
+  
+  <div id="hhr" class="ful pad1" style="margin-top: -250px; margin-left: 85px; width: 550px;">
+  <h2 class="ctr">KWITANSI</h2><br><br>
+    <table width="98%" class="pad">
+      <tr>
+        <td width="7%" style="font-family: Tahoma;font-size: 16px;">
+          <b>No. Dokumen</b>
+        </td>
+        <td class="isi" id="no_kwitansi_li" width="30%" style="font-family: Tahoma;font-size: 16px;">
+          :<label style="display: {disp_keterangan}">{VNO_DOK}</label>
+          <input type="text" name="no_dok" id="no_dok" value="" size='35px' style="border:none;border-bottom: 1px solid ; display: {disp_keterangan_manual}">
+        </td>       
+      </tr>
+      <tr style="display: none;">
+        <td>
+          Cash Book
+        </td>
+        <td class="isi" id="firm_no_li">
+          : {VPETTY_CASH}
+        </td>
+      </tr>
+      <tr>
+        <td>
+          Telah diterima dari
+        </td>
+        <td class="isi">
+          : <input type="text" name="no_kwitansi" id="no_kwitansi" value="" size='35px' style="border:none;border-bottom: 1px solid">
+        </td>
+      </tr>
+      <tr>
+        <td>
+          Jumlah
+        </td>
+        <td class="isi">
+          : {VTERBILANG}
+        </td>
+      </tr>
+      <tr>
+        <td>
+            Untuk Pembayaran
+        </td>
+        <td class="isi" style="display: {disp_ranap}">
+          : <label style="display: {disp_keterangan}">{VKETERANGAN}</label>
+          <!-- : <label style="display: {disp_keterangan}">{VKET}</label> -->
+           <input type="text" name="ket_kwitansi" id="ket_kwitansi" value="" size='35px' style="border:none;border-bottom: 1px solid ; display: {disp_keterangan_manual}">
+        </td>
+      </tr>
+	<tr style="display: ;">
+		<td>Keterangan</td>
+		<td class="isi">: {VKET}</td>
+	</tr>
+      <!-- <tr>
+        <td>&nbsp;</td>
+        <td class="isi"><b>{VTOTAL}</b></td>
+      </tr> -->
+    </table>    
+  </div>
+  <div id="ftr" class="tp4" style="margin-top: 66px">
+    <div style="margin-left: 110px;">
+      <table style="border-bottom: 3px solid; border-top:3px solid;">
+        <tr>
+          <td style="font-size:18px"><br><b>Jumlah &nbsp;&nbsp;&nbsp;   {VTOTAL},-</b><br><br></td>
+        </tr>
+      </table>
+    </div>
+
+    <div class="wpr rt" style="margin-top: -55px; margin-right: 15px; display: {disp_ranap}">
+      <div class="npm">
+        <p align="center">
+        {VCITY}, {VTANGGAL}
+        <br>
+        <br>
+        <br>
+        <br>
+        <br>
+        <br>
+        <br>
+         <u style="display:{disp_kasir2}">{VUSER}</u>
+      <hr style="width: 170px;">
+        <p1 style="margin-left: 45px;"></p1>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <div style="margin-bottom: 10px;display:none;">
+    <table width="95%"   >
+      <tr style="display:{DISPLAYJ}">
+        <td align="left"><font size="2.5"><i>Nama {NAMAT} </i></td>
+        <td align="left" ><font size="2.5">: </font>  </td>       
+        <td align="left"> <font size="2.5">{VCONTACT_NAME}   </font></td>
+        <td align="left"><font size="2.5">Bagian</font></td>
+        <td align="left" ><font size="2.5">: </font>  </td>     
+        <td align="left"> <font size="2.5">{VDIVISION}   </font></td>  
+      </tr>
+    </table>
+  </div>
+</div>
+
+<div style="display:none; border: 0px dashed #fff; padding: 5px; margin: 5px; text-align: left; background: #FAF5FA;">
+<form method="post" name="xls" id="xls" style=" display:{TAMPIL}">
+<input type="hidden" name="xls" value="t" />
+
+<input type="button" name="" OnCLick="window.location.replace('?mod=print_invoice_company_bill&cmd=print_invoice_kwitansi&is_excel=1&gaaid={VGAAID}&inv_num={VINV_NUM}&firm_id={VFIRM_ID}&is_inpatient={IS_INPATIENT}');window.print;" value="Print Kwitansi"  style="border-width: 0px; border-style: double;">
+{EXP}
+</form>
+<!-- input type="button" name="" OnCLick="window.print();" value="Print Invoice"  style="border-width: 3px; border-style: double;"  !-->
+</div>
+<!-- END print_voucher_petty_cash2.html -->
+
+
+<!-- BEGIN DYNAMIC BLOCK: list -->
+<!-- END DYNAMIC BLOCK: list -->
+

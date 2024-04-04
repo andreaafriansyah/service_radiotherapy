@@ -1,0 +1,51 @@
+<!-- start detail resep elektronik -->
+<style type="text/css">
+<!--
+.style1 {
+	font-size: 16pt;
+	font-weight: bold;
+}
+-->
+</style>
+
+
+<h1>Detail Resep Elektronik</h1>
+<div class="listing">
+<table width="100%"    >
+  <tr><td colspan="2" class="label">Racikan / Manual Resep :</td>
+      <td colspan="2"><textarea readonly="readonly" cols="45" rows="6" style="width: 100%;">{VRESEP_MANUAL}</textarea></td>
+  </tr>
+  <tr align="center" bgcolor="#ADC2B3"> 
+		<th width="6%" >No</th>
+    <th width="12%" >Kode Item</th>
+    <th width="37%" >Nama Item</th>
+    <!--<th width="20%" >Aturan</th>-->
+    <th width="10%" >Jumlah</th>
+    <th width="15%" >Satuan</th>
+    <th>Signa</th>
+  </tr>
+  <tbody>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr align="center" onmouseout="this.style.backgroundColor='#F5F5F5'" onmouseover="this.style.backgroundColor='#E0E4E4'" style="BACKGROUND-COLOR:#F5F5F5">
+		<td align="center">{VNO}</td>
+    <td align="left"><p>{VKODENEW}</p>
+    </td>
+    <td align="left">{VITEM}</td>
+    <!--<td align="center">{VATUR}</td>-->
+    <td align="center">{JML}</td>
+    <td align="center">{VSAT}</td>
+    <td align="center">{VSIGNA}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+	{KOSONG}
+    </tbody>
+    <tfoot><tr><td colspan="6"></td></tr></tfoot>
+</table>
+
+<CENTER>
+<!--<input type="button" value=" Edit "  onClick="window.location.replace('?mod=patient_obat&cmd=edit_resep&pid={PID}&regpid={REGPID}&id_resep={TRID}&{SID}');">
+&nbsp;&nbsp;&nbsp;&nbsp;-->
+<input type="button" value=" Tutup "  onClick="window.close();">
+</CENTER>
+</div>
+<!-- end detail_resep_elektronik.html-->

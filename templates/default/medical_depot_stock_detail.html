@@ -1,0 +1,94 @@
+<!-- start medical_depot_stock_detail.html -->
+
+<!-- BEGIN DYNAMIC BLOCK: html -->
+<script language="javascript">
+function check_order()
+{
+  obj1=MWJ_findObj('amprah');
+  obj2=MWJ_findObj('pr');
+  if(obj1.checked && obj2.checked)
+   {window.location.replace('?mod=pharmacy_depot&cmd=stock_detail&amprah=amprah&is_pr=pr&{SID}');}
+  else if (obj1.checked)
+   {window.location.replace('?mod=pharmacy_depot&cmd=stock_detail&amprah=amprah&is_pr=&{SID}');}   
+  else if (obj2.checked)  
+  {window.location.replace('?mod=pharmacy_depot&cmd=stock_detail&amprah=&is_pr=pr&{SID}');}   
+  else
+  { obj1.checked;
+    window.location.replace('?mod=pharmacy_depot&cmd=stock_detail&amprah=amprah&is_pr=&{SID}');
+  }
+   
+}
+</script>
+baba yaga
+<table width="100%"   >
+  <tr>
+    <td colspan="2">         
+        <form action="" method="GET" id="frm1" name="frm1">
+        <input type="hidden" name="mod" value="pharmacy_depot" />
+        <input type="hidden" name="cmd" value="stock_detail" />
+        <input type="hidden" name="xls" value="" />
+        <table class="mainTable">
+        <tr>
+        	<td width="10%">{tanggal} </td>
+        	<td ><input type="text" name="tgl1" id="tgl1" size="11" maxlength="10" value="{tgl1}" /> 
+        	<img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl1', 'dd-mm-y')" /> :::: 
+        	<input type="text" name="tgl2" id="tgl2" size="11" maxlength="10" value="{tgl2}" /> 
+        	<img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl2', 'dd-mm-y')" />
+        	</td>
+          <td>{ruangan} </td>
+          <td>{combo_ruangan}</td>
+        </tr>
+         <tr>
+        	<td>{golongan} </td>
+        	<td>{combo_golongan}</td>
+        	<td>{barang} </td>
+        	<td><input type="text" name="brg" value="{brg}" /></td>
+        </tr>
+        <tr>
+        	<td colspan="4">
+        	<input type="submit" value="Search" name="search" /> &nbsp; <input type="button" value="&nbsp; X L S &nbsp; " onclick="frm.xls.value='yes';frm.submit();" /> &nbsp; 
+        	</td>
+        </tr>
+        </table>
+        </form>
+    </td>
+  </tr>
+</table>
+<!-- END DYNAMIC BLOCK: html -->
+{TITLE}
+<div class="listing">
+<table width="100%"  >
+
+  <thead align="center"> 
+        <tr><th >{KODE}</th>
+        <th width="16%">{ITEM}</th>
+        <th width="16%">{GOL}</th>
+        <th>{SAT}</th>
+        <th>{AWAL}</th>
+        <th>{IN}</th>
+        <th>{OUT}</th>
+        <th>{ADJ}</th>
+        <th>{AKHIR}</th>
+        <th>{MIN}</th></tr>
+  </thead>
+  <tbody style="overflow: scroll;height:320px">
+<!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr> 
+    <td align="center">{VKODE}</td>
+    <td>{VITEM}</td>
+    <td>{VGOL}</td>
+    <td>{VSAT}</td>
+    <td align="right">{VAWAL}</td>
+    <td align="right">{VIN}</td>
+    <td align="right">{VOUT}</td>
+    <td align="right">{VADJ}</td>
+    <td align="right">{VAKHIR}</td>
+    <td align="right">{VMIN}</td>
+  </tr>
+<!-- END DYNAMIC BLOCK: row -->
+</tbody>
+</table>
+    <div class="tableFoot">{PREVNEXT}</div>
+</div>
+
+<!-- end medical_depot_stock_detail.html -->

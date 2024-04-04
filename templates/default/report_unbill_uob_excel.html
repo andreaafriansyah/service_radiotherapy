@@ -1,0 +1,59 @@
+<!-- start report_unbill_uob_excel.html -->
+<script language="javascript">
+
+function printPageFirst() 
+{ 	
+	document.getElementById('divButtons').style.display='none';
+	window.print();
+	window.close();
+} 
+
+</script>
+
+<div class="print_function" id="divButtons">
+  <input type="button" value="Print"  onclick="printPageFirst();" />
+  <input type="button" value="Close" onclick="JavaScript:window.close();" />
+</div>
+<br>
+<div class="print_po">
+<table width="100%"  align="center"  cellspacing="0"  >
+  <tr>
+    <td colspan="9" align="center" >{RS NAME}<br />
+        {RS ADDRESS}, {RS CITY}<br />
+        {RS PHONE}<br />
+<br />
+UNBILL  REPORT</td>
+  </tr>
+  <tr>
+    <td width="7%" align="center" >{NO}</td>
+    <td width="7%" align="center" >{MRN}</td>
+    <td width="30%" align="center" >{NAME}</td>
+    <td width="15%" align="center" >{NOREG}</td>
+    <td width="15%" align="center" >{ADM DATE} / {TIME}</td>
+    <td width="30%" align="center" >{CORP CODE} </td>
+    <td align="center" >{WARD}</td>
+    <td align="center" >{TOTAL}</td>
+	<td align="center">Notes</td>
+  </tr>
+
+<!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+  	<td align="center">{NO}</td>
+    <td align="center">{MRN}</td>
+    <td>{NAME}</td>
+    <td align="center"><span >{VNOREG}</span></td>
+    <td align="center">{ADM DATE}</td>
+    <td>{CORP CODE} </td>
+    <td>{WARD}</td>
+    <td align="right">{TOTAL}</td>
+	<td>{VNOTES}</td>
+  </tr>
+<!-- END DYNAMIC BLOCK: row -->
+
+  <tr>
+    <td colspan="7" align="right">{TOTAL} &nbsp;&nbsp;&nbsp;</td>
+    <td align="right">{VTOTAL}</td>
+  </tr>
+</table>
+</div>
+<!-- end report_unbill_uob_excel.html -->

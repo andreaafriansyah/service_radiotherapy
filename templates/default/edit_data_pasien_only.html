@@ -1,0 +1,141 @@
+<!-- start edit_data_pasien_only.html -->
+<script language="JavaScript">
+                $(document).ready(function(){
+
+                });
+                function chk_form(){
+			//B: mobile_jknv2_new
+			chkTxt('nik');
+		        if(($("#nat_idnr").val()).length < 10){
+		                alert("Pengisian NIK minimal 10 karakter !!");
+                		return false;
+		        }
+			//E: mobile_jknv2_new
+
+                        var mobile_nr1 = $("#mobile_nr1").val();
+
+                        if(mobile_nr1.length < 11){
+                                alert("Nomor HP Minimal 11 Angka");
+                                return false;
+                        }
+                        else if (mobile_nr1.length > 16){
+                                alert("Nomor HP Maksimal 16 Angka");
+                                return false;
+                        }
+                        else{
+                                return true;
+                        }
+                }
+
+                function dis_space_and_number(){
+                        if(event.keyCode == 32){
+                                return false;
+                        }
+
+                        if(event.keyCode > 31 && (event.keyCode < 48 || event.keyCode > 57)){
+                                return false;
+                        }
+                }
+        </script>
+<div class='general-container'>
+    <form class='forms' name='frm' id='frm' method='post' action='?mod=patient_noheader&cmd=act_edit_only' onsubmit="return chk_form()">
+            <input type='hidden' name='pid' id='pid' value='{vpid}'/>
+            <input type='hidden' name='target_app' id='target_app' value='{target_app}'/>
+        <header>Edit Data
+          <span style='float:right'>
+                {VRM}
+          </span>
+        </header>
+        <div class='padding-10 form-bg'>
+             <fieldset>
+                <div>
+                    <label>Nama</label>
+                    <input type='text' name='nama' id='nama' value='{VNAME_REAL}'/>
+                </div>
+             </fieldset>
+             <fieldset>
+                <div>
+                    <label>Jenis Kelamin</label>
+                    <input type='radio' value='m' name='sex' id='sex' {vchkmale}/> Laki-laki &nbsp;
+                    <input type='radio' value='f' name='sex' id='sex' {vchkfemale}/> Perempuan &nbsp;
+                </div>
+             </fieldset>
+             <fieldset>
+                <div>
+                    <label class="float-fix">Tanggal Lahir</label>
+                    <input class="float" style="width: 30%" type="text" name="tgl1" id="tgl1" size="11" maxlength="10" value="{tgl1}" readonly="readonly" />
+                    <span class="float fas fa-calendar append" style="margin-right: 10px;" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+                </div>
+             </fieldset>
+	     <!-- S: Erwin 28 Jan 2022 -->
+             <fieldset>
+                     <div>
+                             <label>Nomor HP</label>
+                             <input type='text' name='mobile_nr1' id='mobile_nr1' value='{VNOHP}' onkeypress='return dis_space_and_number()'/>
+                     </div>
+             </fieldset>
+             <!-- E: Erwin -->
+	     <!-- B: mobile_jknv2_new -->
+	     <fieldset>
+                <div>
+                    <label>NIK</label>
+                    <input type='text' name='nat_idnr' id='nat_idnr' value='{VNIK}' onKeyup="chkTxt('nik');" onChange="cek_nik(this.value);" />
+                </div>
+             </fieldset>
+	     <!-- E: mobile_jknv2_new -->
+        </div>
+                <footer>
+			<span style='float:left;'>
+                             <input type='button' value='Tutup' id='btn_tutup' name='btn_tutup' onclick='window.close();' class='btn btn-default'/>
+                        </span>
+                        <input type='submit' value='Simpan' name='btn_simpan' id='btn_simpan' class='btn btn-primary'/>
+                </footer>
+             </form>
+</div>
+
+<!-- B: mobile_jknv2_new -->
+<script type="text/javascript">
+function chkTxt(type){
+        if(type=='nik'){
+                var txt = $("#nat_idnr").val();
+                var pattern = /([^0-9a-zA-Z])/g;
+                var result = txt.replace(pattern, "");
+
+                $("#nat_idnr").val(result);
+        }
+}
+
+function submit_data(){
+	chkTxt('nik');
+	if(($("#nat_idnr").val()).length < 10){
+		alert("Pengisian NIK minimal 10 karakter !!");
+		return false;
+	}else{
+		return true;
+	}
+
+}
+
+function cek_nik(val){
+        if(val.trim() != ''){
+                var pid = $("#pid").val();
+                $.ajax({
+                        url     : '?mod=person_cmd&cmd=cek_nik',
+                        data    : {nik:val,pid:pid},
+                        success : function(d){
+                                var h = JSON.parse(d);
+                                if(h.code != '200'){
+                                        alert("NIK "+val+" sudah digunakan oleh pasien :\n"+h.msg);
+                                        $("#nat_idnr").val('');
+                                        return false;
+                                }else{
+                                        return true;
+                                }
+                        }
+                });
+        }
+}
+</script>
+<!-- E: mobile_jknv2_new -->
+<!-- end edit_data_pasien_only.html -->
+

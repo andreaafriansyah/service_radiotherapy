@@ -1,0 +1,138 @@
+<!-- start report_unbill_new.html -->
+
+<script type="text/javascript">
+    function otorisasi (id, autgid)
+    {
+        NewWindow("index.php?mod=authentifikasi&mode=admin&autgid="+autgid+"&id="+id+"&description=export_excel_laporan_unbill&{SID}", "ganti_status", 600, 500, "no");
+        return false;
+    }
+
+    function set_val (id)
+    {
+        window.location.replace('print_no_style.php?mod=report_unbill_popup&startdate={SDATE}&is_inp={IS_INP}&is_excel=1&penjamin={VFIRM}&{SID}');
+    }
+</script>
+
+<div class="general-container">
+
+    <FORM METHOD="POST" action="{ACTION}" name="login_form" class="forms">
+        <header>Filter</header>
+        <div class="padding-10 form-bg">
+            <fieldset class="sxt">
+                <div>
+                    <label class="float-fix">{PERIODA}</label>
+                    <input class="float" style="width: 50%;" type="text"  readonly="readonly" class="textbox" name="startdate" value="{TGL}" size="11" maxlength="10" />
+                    <span class="float fa fa-calendar-alt append" onclick="return showCalendar('startdate', 'dd-mm-y')"></span>
+                </div>
+            </fieldset>
+            <fieldset class="egt">
+                <div>
+                    <label>xxx</label>
+                    <select name="is_inp" >
+                        <option value="">ALL</option>
+                        <option value="f" {SELECT_F}>{OUTPATIENT}</option>
+                        <option value="t" {SELECT_T}>{INPATIENT}</option>
+                    </select>
+                </div>
+            </fieldset>
+            <fieldset class="egt">
+                <div>
+                    <label>Urutan</label>
+                    <select name="orderx" >
+                        <option value="ASC">Asc</option>
+                        <option value="DESC">Desc</option>
+                    </select>
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>{namehead}</label>
+                    <input type="text" name="namerm" id="textfield" />
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>Status Pasien</label>
+                    <select name="is_discharge" id="is_discharge" >
+                        <option value=""></option>
+                        <option value="f" {cdischargef}>Pasien Masih Di Rawat</option>
+                        <option value="t" {cdischarget}>Pasien Sudan Pulang</option>
+                    </select>
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>Kelas</label>
+                    {VKELAS}
+                </div>
+            </fieldset>
+            <fieldset class="egt">
+                <div>
+                    <label>Ruangan</label>
+                    {COMBORUANGAN}
+                </div>
+            </fieldset>
+            <fieldset class="egt">
+                <div>
+                    <label>Penjamin</label>
+                    {CMBFIRM}
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <input class="btn btn-default" type="button" value="Ekspor Ke Excel" onClick="otorisasi('excel_laporan_unbill', {VAUTGID});" />
+            <input class="btn btn-primary" name="login_button" type="submit"  value=" {Tampil} " onClick="document.login_form.login_button.disabled=true;document.login_form.login_button.bgcolor='#ABB4CC';document.login_form.login_button.value='PLEASE WAIT ....';document.login_form.submit();">
+        </footer>
+    </FORM>
+
+
+    <table width="100%" class="typ1 strp">
+        <div class="header">{UNBILL REPORT}</div>
+        <thead>
+            <tr>
+                <th width="5%" align="center" >{NO}</th>
+                <th width="5%" align="center" >{MRN}</th>
+                <th width="20%" align="center" >{NAME}</th>
+                <th width="10%" align="center" >{NOREG}</th>
+                <th width="10%" align="center" >{ADM DATE} / {TIME}</th>
+                <th width="20%" align="center" >{CORP CODE} </th>
+                <th align="center" >{WARD}</th>
+                <th align="center" >{TOTAL}</th>
+                <th width="20%">{User Input}</th>
+                <th width="30%">Catatan</th>
+            </tr>
+        </thead>
+        <tbody>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <tr title="Detail User Input">
+            <td align="center">{NO}</td>
+            <td align="center">{VPID}</td>
+            <td>{NAME}</td>
+            <td align="center">{VNOREG}</td>
+            <td align="center">{ADM DATE}</td>
+            <td>{CORP CODE} </td>
+            <td>{WARD}</td>
+            <td align="right">{TOTAL}</td>
+            <td>{VUSER}</td>
+            <td align="center">
+            <a href="#" onclick="window.location.replace('?mod=view_bill_controller&pid={PID}&regpid={VREGPID}&{SID}');" title="View Bill"><img src="images/icon/rp.gif"></a>
+            <a href="#" onclick="NewWindow('?mod=report_unbill_popup&cmd=change_bill_notes&regpid={VREGPID}&patient={VPATIENT}&no_reg={VNOREG}&check_out={VCHECKOUT}&bill_amount={VBILL}&baris={VBARIS}','Changes Bill Notes',500,400,'yes');return false;"> <img src="images/edit_modify.gif" /> </a> 
+
+            <a href="#" onclick="NewWindow('?mod=report_unbill_noheader&cmd=detail_user_input&regpid={VREGPID}&{SID}','pop_detail_user_input', 1024, 768, 'yes');return false;"><img src="images/data_medis.gif" /></a>
+            {VNOTES}
+            </td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+        <tfoot>
+            <tr>
+                <td colspan="7" align="right">{TOTAL} </td>
+                <td align="right">{VTOTAL}</td>
+                <td>&nbsp;</td>
+                <td>&nbsp;  </td>
+            </tr>
+        </tfoot>
+    </table>
+
+</div>
+<!-- end report_unbill_new.html -->

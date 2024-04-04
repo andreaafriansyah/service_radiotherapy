@@ -1,0 +1,58 @@
+<!-- start laporan_print_kwitansi.html -->
+<div class="general-container">
+
+    <form action="?" method="GET" name="frm" id="frm" class="forms">
+        <header>{TITLE}</header>
+        <input type="hidden" name="mod" id="mod" value="kasir_controller"/>
+        <input type="hidden" name="cmd" id="cmd" value="laporan_print_kwitansi"/>
+        <input type="hidden" name="is_excel" id="is_excel" value="f">
+        <div class="padding-10 form-bg">
+            <fieldset>
+                <div>
+                    <label class="float-fix">{Periode}</label>
+                    <input class="float" type="text" style="width: 10%;" id="mydate1" name="mydate1" value="{MYDATE1}" maxlength="10" size="10">
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('mydate1', 'dd-mm-y')"></span>
+                    <span class="float" style="width: 5%; text-align: center;">{sampai}</span>
+                    <input class="float" type="text" style="width: 10%;" id="mydate2" name="mydate2" value="{MYDATE2}" maxlength="10" size="10">
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('mydate2', 'dd-mm-y')"></span>
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <input class="btn btn-default" type="button" name="excel"  value="SImpan Ke Excel" onclick="document.getElementById('is_excel').value='t';document.getElementById('mod').value='kasir_nh';document.getElementById('frm').submit();document.getElementById('is_excel').value='f';document.getElementById('mod').value='kasir_controller';">    
+            <input class="btn btn-primary" type="submit" name="Submit" value="{Tampil}" />
+        </footer>
+    </form>
+
+    <table width="100%" class="typ1 strp">
+        <thead>
+            <tr>
+                <th>{Tanggal}</th>
+                <th>{bill}</th>
+                <th>{print_ke}</th>
+                <th>{terima}</th>
+                <th>{Pasien}</th>
+                <th>{Keterangan}</th>
+                <th>{jumlah}</th>
+                <th>{User}</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr class="{VCLASS}">
+                <td>{vTanggal}</td>
+                <td>{vbill}</td>
+                <td>{vprint_ke}</td>
+                <td>{vterima}</td>
+                <td>{vPasien}</td>
+                <td>{vKeterangan}</td>
+                <td>{vjumlah}</td>
+                <td>{vUser}</td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+    </table>
+
+</div>  
+
+<!-- end laporan_print_kwitansi.html -->

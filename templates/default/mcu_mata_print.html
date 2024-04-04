@@ -1,0 +1,111 @@
+<!--start mcu_mata_print.html-->
+
+<style type="text/css" media="print">
+    @page { margin: .5cm; margin-top: 3.5cm; padding: 0; }
+    body { margin: 0; padding: 0;  }
+    body #previews { margin: 0; padding: 0; }
+</style>
+
+<div id="functions">
+	<ul>
+		<li><a href="#" onclick="window.print();">Print</a></li>
+		<li><a href="#" onclick="window.close();">Close</a></li>
+	</ul>
+</div>
+
+<div id='previews'>
+	<!-- <div id="lhd">
+		<div class="lgo"><img src="{RS_LOGO_PRINT}"></div>
+		<div class="ttl">
+			<span class="nme">{RS NAME}</span>
+			<span>{RS ADDRESS} {RS_ZIP}</span>
+			<span>Phone : {RS PHONE}, Fax : {RS_FAX}</span>
+			<span>{RS_CITY} - {RS_PROVINSI}</span>
+		</div>
+	</div> -->
+	<!--
+	<div id="lhd2" style="text-align:center;">
+		<img src="images/logo_kopsurat_rsdh.png" style="height:70px;">
+	</div>
+	-->
+	
+	<h2 class="bdr">
+        	<span class="rgt"><span class="til">{{Nomor RM}}</span><span>{VNOREKMED}</span></span>
+        	{{Surat Keterangan Kesehatan Mata}}
+            <span>{{Healthy Of Eyes}}</span>
+    </h2>
+
+	<p>Berdasarkan hasil pemeriksaan mata pada hari {VDAY}, {VDATE} dinyatakan bahwa,</p>	
+	<p>
+		<table width="100%" class="pad">
+			<tr>
+				<td width="15%">Nama</td>
+				<td width="1%">:</td>
+				<td>{VNAMA}</td>
+			</tr>
+			<tr>
+				<td>Tgl. Lahir</td>
+				<td>:</td>
+				<td>{VTGL_LAHIR}</td>
+			</tr>
+			<tr>
+				<td>Pekerjaan</td>
+				<td>:</td>
+				<td>{VKERJA}</td>
+			</tr>
+			<tr>
+				<td>Alamat</td>
+				<td>:</td>
+				<td>{VALAMAT}</td>
+			</tr>
+		</table>
+	</p>
+	<p>Telah dilakukan pemeriksaan mata dengan hasil sebagai berikut :</p>
+	<p>
+		<table width="100%" class="pad">
+			<tr>
+				<td>1.</td>
+				<td colspan="2">Tajam Penglihatan</td>
+			</tr>
+			<tr>
+				<td width="1%">&nbsp;</td>
+				<td width="10%">&#9632; &nbsp; Mata Kanan</td>
+				<td>: {VCOL[0][0]}</td>
+			</tr>
+			<tr>
+				<td>&nbsp;</td>
+				<td>&#9632; &nbsp; Mata Kiri</td>
+				<td>: {VCOL[0][1]}</td>
+			</tr>
+			<tr>
+				<td>2.</td>
+				<td colspan="2">Penglihatan Warna</td>
+			</tr>
+			<tr>
+				<td>&nbsp;</td>
+				<td>&#9632; &nbsp; Buta Warna</td>
+				<td>: {VCOL[1][0]}. &nbsp; {VCOL[1][1]}</td>
+			</tr>
+			<tr>
+				<td>3.</td>
+				<td colspan="2">Penyakit / Kelainan Mata Lainnya : </td>
+			</tr>
+			<tr>
+				<td>&nbsp;</td>
+				<td colsoan="2">{VCOL[2]}</td>
+			</tr>
+		</table>
+	</p>
+	<br><br><br>
+	<p style="line-height:1.5;">
+		Kesimpulan : <br>
+		{VCOL[3]}
+	</p>
+	
+	<div style="float:right;text-align:center;margin:30px 50px 0 0;">
+		Pemeriksa,
+		<br><br><br><br>
+		{VDOK}
+	</div>
+</div>
+<!--end mcu_mata_print.html-->

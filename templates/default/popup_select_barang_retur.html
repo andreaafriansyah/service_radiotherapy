@@ -1,0 +1,111 @@
+<!-- start popup_select_barang_retur.html -->
+<script type="text/javascript" src="assets/base/scripts/system/jquery.layout.min.js"></script>
+<script type="text/javascript" src="assets/base/scripts/layout/search.popup.layout.js"></script>
+<script language="javascript">
+
+function input_kode(kode, stok,faktur,batch,harga,gltdid, volretur,kodegrn)
+{
+    //window.close();
+	
+	var jml_row     = window.opener.document.getElementById('jml_row').value;
+	
+	for (var i=1;i<=jml_row;i++) {
+		
+			if((gltdid==window.opener.document.getElementById('gltdid['+i+']').value)) {
+			return false;
+		}
+	}	
+    
+    window.opener.addBrg(kode, stok, faktur, batch,harga,gltdid,volretur,kodegrn);
+}
+
+$(document).ready(function()
+{
+   $("input#keyw").focus(); 
+});
+</script>
+
+<div class="popwrap">
+    <div class="popheader clear">
+
+        <form class="forms" style="margin: 0;" name="frm" action="?mod=farmasi_retur_supplier_no_menu&cmd=popup_select_gudang&from={VFROM}&{SID}" method="GET">
+            <input type="hidden" name="from" id="from" value="{VFROM}" />
+            <header>Select Item Retur</header>
+            <div class="padding-10 form-bg">
+                <fieldset class="hlf">
+                    <div>
+                        <label>{Nama Item}</label>
+                        <input type="hidden" name="mod" value="farmasi_retur_supplier_no_menu" />
+                        <input type="hidden" name="cmd" value="popup_select_barang" />
+                        <input type="text" name="keyw" id="keyw" placeholder="Contoh : Paracetamol" />
+                        <input type="hidden" name="keyw_sta" id="keyw_sta" value="{VKEYSTA}" />
+                        <input type="hidden" name="kode_gk" value="{VKODEGK}" />   
+                        <input type="hidden" name="coid" value="{coid}" />
+                    </div>
+                </fieldset>
+                <fieldset class="hlf">
+                    <div>
+                        <label>{No Surat Jalan / Faktur}</label>
+                        <input type="text" name="no_faktur" id="no_faktur" placeholder="Nomor Faktur dari supplier." />
+                    </div>
+                </fieldset>
+            </div>
+            <footer>
+                <input name="cari" type="submit" value="Cari" class="btn btn-primary" />
+            </footer>
+        </form>
+        
+    </div>
+    <div class="popcontent">
+
+        <table width="100%" class="typ1 strp noborder">
+            <thead align="center">
+                <tr>
+                    <th>Kode Item</th>
+                    <th>Nama Item</th>
+
+                    <!-- sfii -->
+                    <th>Kode Penerimaan</th>                    
+
+                    <th>{No SJ / Faktur}</th>
+                    <th>Faktur Pajak</th>
+                    <th>{Terima}</th>
+                    <th>Telah Diretur</th>
+                    <th>{Satuan}</th>
+                    <th>&nbsp;</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- BEGIN DYNAMIC BLOCK: row -->
+                <tr align="left">
+                    <td>{VKODE}</td>
+                    <td>{VNAMA}</td>
+
+                    <!-- sfii -->
+                    <td>{VKODE_PENERIMAAN}</td>
+
+                    <td>{VFAKTUR}</td>
+                    <td>{FAKTUR_APP}</td>
+                    <td>{VSTOK}</td>
+                    <td>{VRETUR}</td>
+                    <td>{VSAT}</td>
+                    <td align="center">
+                    <input type=button class=buttons value="Select" onClick="input_kode('{VKODE}','{VSTOK}','{VFAKTUR}','{VBATCH}','{VHARGA}','{VGLTDID}','{VRETUR}','{VKODE_PENERIMAAN}');">    </td>
+                </tr>
+                <!-- END DYNAMIC BLOCK: row -->
+            </tbody>    
+            <tfoot>
+                <td colspan="8" align="center">&nbsp;{PREVNEXT}&nbsp;</td>
+            </tfoot>
+        </table>        
+        
+
+    </div>
+    <div class="popfooter">
+        <input class="btn btn-primary" type="button" value="Tutup" onclick="window.close();">
+    </div>
+</div>
+
+
+
+<!-- end popup_select_barang_retur.html -->

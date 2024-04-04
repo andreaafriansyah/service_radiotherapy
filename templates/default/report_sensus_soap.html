@@ -1,0 +1,88 @@
+<!-- start report_sensus_soap-->
+<h1>{JUDUL}</h1>
+<form method="post" action="" name="login_form" style="width: 500px;" class="centered">
+  <table width="100%">
+    <tr>
+      <td class="label" width="20%">{PERIODA}</td>
+      <td>
+      
+        <input type="text" name="tgl1" id="tgl1" size="20" maxlength="10" readonly="readonly" value="{tgl1}" /> 
+        <img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl1', 'dd-mm-y')" />
+        &nbsp; - &nbsp; 
+        <input type="text" name="tgl2" id="tgl2" size="20" maxlength="10" readonly="readonly" value="{tgl2}" /> 
+        <img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl2', 'dd-mm-y')" />
+
+
+      </td>
+    </tr>
+  </table>
+  <input name="login_button" type="submit" value=" {Tampil} " onclick="document.login_form.login_button.disabled=true;document.login_form.login_button.bgcolor='#ABB4CC';document.login_form.login_button.value='PLEASE WAIT ....';document.login_form.submit();" />
+</form>
+<div class="listing">
+<table width="100%">
+  <tr>
+    <th width="5%" align="center">
+      NO
+    </th>
+    <th width="6%" align="center">
+      DOCTOR
+    </th>
+    <th width="6%" align="center">
+      INPATIENT DAY
+    </th>
+    <th width="6%" align="center">
+      INPUT SOAP
+    </th>
+    <th width="6%" align="center">
+      INPUT SOAP BY OTHER
+    </th>
+    <th width="6%" align="center">
+      EMPTY SOAP
+    </th>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+    <td align="center">
+      {NO}
+    </td>
+    <td>
+      {DOCTOR}
+    </td>
+    <td align="center">
+      {VTOTALPAS}
+    </td>
+    <td align="center">
+      {VSOAPSENDIRI}
+    </td>
+    <td align="center">
+      {VSOAPLAIN}
+    </td>
+    <td align="center">
+      {VSOAPBILL}
+    </td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  <tfoot>
+  <tr>
+    <td colspan="2" align="right">
+      {Jumlah} : 
+    </td>
+    <td>
+        {VTOT} 
+    </td>
+    <td>
+        {VISIS}
+    </td>
+    <td>
+        {VISIO}
+    </td>
+    <td>
+        {VKOS}
+    </td>
+  </tr>
+  </tfoot>
+</table>
+<input type="button" value="{Tutup}" onclick="JavaScript:window.close();" />
+ {SAVE_TO_EXCEL} 
+</div>
+<!-- end report_sensus_soap -->

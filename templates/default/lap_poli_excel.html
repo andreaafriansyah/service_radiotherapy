@@ -1,0 +1,44 @@
+<!-- start lap_poli_excel.html -->
+<style type="text/css">
+{STYLE.CSS}
+</style>
+<div align="center" >
+{REKAPITULASI_DATA_KUNJUNGAN_POLIKILNIK_PER_DOKTER}
+</div>
+<br />
+<table width="100%"   >
+  <tr> 
+    <th colspan="4">{DATE}</th>
+  </tr>
+  <tr> 
+    <th><font color="#FFFFFF">{Poliklinik} asdas </font></th>
+    <th><font color="#FFFFFF">{Dokter}</font></th>
+    <th align="center"><font color="#FFFFFF">{Jumlah_Pasien}</font></th>
+    <th><font color="#FFFFFF">{Persentase}</font></th>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->  
+  <tr style="display:{VDIS}"> 
+    <td>&nbsp;&nbsp;{Jumlah}</td>
+    <td>&nbsp;&nbsp;</td>
+    <td align="center">{VJ}</td>
+    <td align="center"></td>
+  </tr>
+  <tr style="display:{VDIS}">
+    <td>&nbsp;{Jumlah Pendapatan}</td>
+    <td>&nbsp;</td>
+    <td align="center">{VJP}</td>
+    <td align="center"></td>
+  </tr>
+  <tr bgcolor="{VBG}"> 
+    <td>&nbsp;&nbsp;{VPOLI}</td>
+    <td>&nbsp;&nbsp;{VDOK}</td>
+    <td align="center">{VJML}</td>
+    <td align="center">{VP}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  <tr> 
+    <td colspan="4">&nbsp;</td>
+  </tr>
+</table>
+
+<!-- end lap_poli_excel.html -->

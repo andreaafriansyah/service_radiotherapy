@@ -1,0 +1,324 @@
+<!-- start tambah_tindakan -->
+<script language="JavaScript">
+function cekSubmit()
+{
+	return true;
+}
+function angka(ascii)
+{
+	//ascii -> angka0-9             || enter     || backspace|| titik      || tab      || keyleft   || keyright
+	if((ascii >= 48 && ascii <= 57) || ascii==13 || ascii==8 || ascii==190 || ascii==9 || ascii==37 || ascii==39)
+	{
+		return true;
+	}
+	return false;
+}
+function oppositVal(obj1,obj2)
+{
+	if(obj1.value>100)
+	{
+		obj1.value = 100;
+	}
+	obj2.value = 100.00 - obj1.value;
+}
+function is_dokter(id1,id2,id3)
+{	
+	if(id1.value == 'f')
+	{
+		id2.value = 0;
+		id3.value = 100;
+		//id4.value = 0;
+		//id5.value = 100;
+	}
+	else
+	{
+		id2.value = '';
+		id3.value = '';
+		//id4.value = '';
+		//id5.value = '';
+	}
+}
+
+function getNewCode () {
+  var ptsid = $('#ptsid_sub').val();
+  console.log(ptsid);
+
+  $.ajax({
+    url : "?mod=poly_nh&cmd=get_newcode",
+    method : "GET",
+    data : { ptsid : ptsid },
+
+    success : function (kode) {
+      if(kode=='empty')
+      {
+        alert('Gagal generate kode tindakan. Kode Sub (Group) Tindakan masih kosong.');
+        $('#kode').val('');
+      }
+      else
+        $('#kode').val(kode);
+    }
+  });
+}
+
+$(document).ready(function(){
+  // getNewCode();
+});
+
+
+function check_name(frm)
+{
+  var tdkname = document.getElementById('tdk1').value;
+  $.ajax({
+      type: "POST",
+      url: "?mod=poly_nh&cmd=cek_name_tdk&{MYSID}",
+      data: { tdkname: tdkname},
+      dataType: "json",
+      success: function(data) {
+          if(data==1){
+              frm.submit();
+          }else{
+              alert('Nama tindakan double ! proses tidak dapat dilanjutkan !');
+              return false;
+          }
+      },
+       async:false
+  });
+}
+
+function show_tooltip(tipe)
+{
+    $("#legend1").slideToggle();
+    if (tipe==1) {
+        document.getElementById('notif').innerHTML = 'Bila dipilih "Ya", Nama Dokter akan menjadi wajib isi ketika akan digunakan, dan juga akan menampilkan nama dokter pada printout bill kasir';
+    }else if (tipe==2) {
+        document.getElementById('notif').innerHTML = 'Tindakan akan dianggap tindakan Konsul, mungkin berpengaruh pada beberapa laporan atau perhitungan jasa medis bila ada kustomisasi atas penanda tindakan konsultasi ini';
+    }else if (tipe==3) {
+        document.getElementById('notif').innerHTML = 'Tindakan akan dianggap tindakan Vaksin, mungkin berpengaruh pada beberapa laporan atau perhitungan jasa medis bila ada kustomisasi atas penanda tindakan Vaksin ini';
+    }else if (tipe==4) {
+        document.getElementById('notif').innerHTML = 'Berpengaruh kepada perhitungan nilai pajak dokter yang ada pada halaman AP Dokter Payment';
+    }else if (tipe==5) {
+        document.getElementById('notif').innerHTML = 'Kode tindakan secara default akan terbentuk dari kode Sub Tindakan yang dipilih.<br> Kode Tindakan dapat diisi secara manual jika tidak ingin mengikuti kode Sub Tindakannya. <br> Klik tombol Refresh Jika ingin mengenerate ulang kode tindakan.';
+    }
+}
+
+</script>
+
+<style type="text/css">
+    .alert-warning {
+        border-color: #dfb56c;
+        color: #826430;
+        background-color: #efe1b3;
+    }
+
+    .alert {
+        margin-bottom: 20px;
+        margin-top: 0;
+        color: #675100;
+        border-width: 0;
+        border-left-width: 5px;
+        padding: 10px;
+        border-radius: 0;
+        -webkit-border-radius: 0;
+        -moz-border-radius: 0;
+    }
+
+    #legend1 {
+        display: none;
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        width: 100%;
+        z-index: 100000;
+    }
+</style>
+<div id="legend1" style="display: none;">
+    <div class="legend-container">
+        <table width="100%" class="typ2">
+            <tbody>
+                <tr>
+                    <td>
+                        <div class="alert alert-warning" style="text-align: justify;">
+                          <strong><i class="fa fa-info-circle"></i> Penjelasan Fitur : </strong>
+                          <br>
+                          <br>
+                          <p id="notif"></p>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="popwrap">
+
+    <form class="forms clear" id="frm" name="frm" action="?mod=act_tambah_tindakan&did={DID}&jml={JML}&act=tamlist&gctid=4" method="post">
+        <input type="hidden" name="fgid" value="{FGID}" />
+        <input type="hidden" name="ttid" value="{TTID}" />
+        <header>{TITLE}</header>
+        <table width="100%" class="typ1">
+            <thead>
+                <tr>
+                    <th align="center" >{KODE_TDK} <a style="font-size: 8pt;" class="fas fa-question-circle" onclick="show_tooltip(5);"></a></th>
+                    <th align="center" >{NM_TDK}</th>
+                    <th align="center" >{NMBILL_TDK}</th>
+                    <th align="center" >{REQDOC} <a style="font-size: 8pt;" class="fas fa-question-circle" onclick="show_tooltip(1);"></a></th>
+                    <th align="center" >{KONSULTASI} <a style="font-size: 8pt;" class="fas fa-question-circle" onclick="show_tooltip(2);"></a></th>
+                    <th align="center" >VAKSIN <a style="font-size: 8pt;" class="fas fa-question-circle" onclick="show_tooltip(3);"></a></th>
+                    <th align="center" >{SUB_BDG}</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- BEGIN DYNAMIC BLOCK: row1 -->
+                <tr> 
+                <td align="center">
+                    <input name="kd{NO}" id="kode" type="text"  size="15" value="{VK}" style="width: 75%;" />  &nbsp;
+                    <a style="font-size: 8pt;" class="fas fa-sync-alt" onclick="getNewCode();"></a>
+                </td>
+                <td align="center"><input name="tdk{NO}" id="tdk{NO}" type="text"  value="{VT}" /></td>
+                <td align="center"><input name="tdkbill{NO}" type="text"  value="{VTT}" /></td>
+                <td align="center">
+                <select name="is_req_doctor{NO}"  onchange="is_dokter(this,frm.share_dok{NO},frm.share_rs{NO});">
+                <option value="t" {SELECT_T}>{ya}</option>
+                <option value="f" {SELECT_F}>{tidak}</option>
+                </select></td>
+                <td align="center"><label>
+                <input type="checkbox" name="is_konsul{NO}" id="is_konsul{NO}" value="true" />
+                </label></td>
+                <td align="center"><label>
+                <input type="checkbox" name="is_vaksin{NO}" id="is_vaksin{NO}" value="true" />
+                </label></td>
+                <td align="center">
+                <select name="sub_bdg{NO}" id="ptsid_sub" onchange="getNewCode();">
+                <!-- BEGIN DYNAMIC BLOCK: row2 -->
+                <option value="{PTSID}">{SUBNAME}</option>
+                <!-- END DYNAMIC BLOCK: row2 -->
+                </select></td>
+                </tr>
+                <!-- END DYNAMIC BLOCK: row1 -->
+            </tbody>    
+        </table>
+
+        <table width="100%">
+            <tr>
+                <td class="label">Custom COA</td>
+                <td><input type="checkbox" name="show_coa" id="show_coa" onClick="show_hide_coa();" value="yes" /></td>
+                <td class="label">{{Packet Expired}}</td>
+                <td><input type="text" style="width: 25%" name="packet_expired" id="packet_expired"> Hari</td>
+                <td><span style="color:#f00;">{{Untuk kebutuhan Rehab Medik}}</td>
+            </tr>
+
+            <!-- [1] Pindah Ke sini pak -->
+            <tr>
+              <td class="label">Custom POS Rugi Laba </td>
+              <td><label> <input type="checkbox" name="is_custom_pos" id="is_custom_pos" value='t'> Ya</label></td>
+ 
+            <!-- [1] Pindah Ke sini pak -->
+
+              <td class="label">HITUNG GROSS JASA DOKTER <a style="font-size: 8pt;" class="fas fa-question-circle" onclick="show_tooltip(4);"></a></td>
+              <td><label> <input type="checkbox" name="is_gross_net" id="is_gross_net" value='true' checked> Gross Dihitung Hanya Dari Jasa Dokter</label></td>
+            </tr>
+        </table>
+        <table width="100%"    >
+<!-- [1] Tadinya disini, dipindahin keatas
+        <tr>
+          <td class="label" width="35%">Custom POS Rugi Laba </td>
+          <td><label> <input type="checkbox" name="is_custom_pos" id="is_custom_pos" value='t'> Ya</label></td>
+        </tr> -->
+        <tr class="hideme">
+          <td class="label">POS Rugi Laba Tindakan Medik</td>
+          <td>{cb_tindakan_medik}</td>
+        </tr>
+        <tr class="hideme">
+          <td class="label">POS Rugi Laba Tindakan Keperawatan</td>
+          <td>{cb_tindakan_perawat}</td>
+        </tr>
+        <tr class="hideme">
+          <td class="label">POS Rugi Laba BHP</td>
+          <td>{cb_bhp}</td>
+        </tr>
+    </table>
+
+        <footer>
+            <div class="left">
+                <input class="btn btn-default" type="button" name="close" value="{Batal}"  onclick="window.close();">
+            </div>
+            <!-- <input class="btn btn-primary" type="Submit" name="submit" value="Submit" >  -->
+            <input class="btn btn-primary" type="button" name="button" value="Submit" onclick="check_name(document.forms['frm'])" > 
+        </footer>
+
+    </form>
+
+</div>
+<script>
+var show_coa="{SHOW_COA}";
+
+function show_hide_coa() {
+  if ($('#show_coa').attr('checked')=='checked') { 
+    $('.mycoa').css('display','');
+  }
+  else {
+    $('.mycoa').css('display','none');
+  }
+}
+
+function post_form()
+{
+  //custom coa hrs ke isi semua!
+  var cek = 0;
+  var nocek = 0;
+  var myok = true;
+  $('.mycoa select').each(function(item) {
+      //console.log($(this).attr('name'));
+      if (($(this).val() == '') && (cek > 0)) {
+        alert('Please select/unselect all coa settings!');
+        $(this).focus();
+        myok = false;
+        return false;
+      }
+      if ($(this).val() != '') cek = cek + 1;
+      else nocek = nocek + 1;
+  });
+  if ((nocek > 0) && (cek > 0))
+  {
+    alert('Please select/unselect all coa settings!');
+    myok = false;
+  }
+
+  if (myok) {
+    if (confirm('Save ?')) {
+      return true;
+    }
+  }
+
+  return false;
+
+}
+
+$(document).ready(function() {
+
+    getNewCode ();
+
+    if (show_coa == 'yes') {
+      $('.mycoa').css('display','');
+      $('#show_coa').attr('checked','checked');
+    }
+
+    $('#frm').submit(function (event) {
+      if ((post_form()==false) || (cekSubmit()==false)) {
+        event.preventDefault();
+      }
+    });
+
+    $('.hideme').hide();
+
+    $('#is_custom_pos').change(function(){
+        $('.hideme').toggle();    
+    });
+});
+
+</script>
+
+
+<!-- end tambah_tindakan -->

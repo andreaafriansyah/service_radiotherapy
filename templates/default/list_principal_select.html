@@ -1,0 +1,79 @@
+<!-- start list_principal_select -->
+<div id="content" class="popwrap">
+<script language="javascript">
+	function choseOption(id,name){
+		opener.document.getElementById('kd_principal').value=id;
+		opener.document.getElementById('nm_principal').value=name;
+		window.close();
+	}
+</script>
+
+    <div class="popheader" style="padding: 0;">
+        <form action="?mod=list_principal_select" id="myForm" method="post" class="forms clear">
+            <header>{Data Principal}</header>
+            <div class="padding-10 form-bg">
+                <fieldset class="hlf">
+                    <div>
+                        <label>{Nama}</label>
+                        <input type="text" name="name" value="{VKEY}">
+                    </div>
+                </fieldset>
+                <fieldset class="hlf">
+                    <div>
+                        <label>{Alamat}</label>
+                        <input type="text" name="address" value="{VKEY2}">
+                    </div>
+                </fieldset>
+            </div>
+            <footer>
+                <input class="btn btn-primary"  type="submit" name="submit" value="{CARI}" />
+            </footer>
+        </form>
+    </div>
+
+<div class="popcontent">
+<table width="1500" id="mainTable" class="typ1 strp">
+    <thead>
+        <tr>
+            <th>&nbsp;</th>
+            <th width="5%" >No</th>
+            <th>{Kode Principal}</th>
+            <th>{Nama Principal}</th>
+            <th>{Alamat}</th>
+            <th>{Kota}</th>
+            <th>{Keterangan}</th>
+            <th>{Kontak Person}</th>
+        <tr> 
+    </thead>
+    <tbody>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <tr> 
+            <td><input type="button" class="btn btn-small btn-default" value="select" name="pilih" onclick="choseOption('{VKODE}','{VNAME}');"></td>
+            <td>{VNO}</td>
+            <td>{VKODE}</td>
+            <td>{VNAME}</td>
+            <td>{VADDRESS}</td>
+            <td>{VCITY}</td>
+            <td>{VKET}</td>
+            <td>{VKONTAK}</td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+    </tbody>
+</table>
+<table width="100%" class="typ1">
+    <footer>
+        <tr>
+            <td class="paging">{PREVNEXT}</td>
+        </tr>
+    </footer>
+</table>
+<style>
+.tableBoxOuter { 
+    height: 382px; 
+}
+</style>
+<script type="text/javascript">
+	if(typeof tableScroll == 'function'){tableScroll('mainTable');}
+</script>
+</div>
+<!-- end list_principal_select -->

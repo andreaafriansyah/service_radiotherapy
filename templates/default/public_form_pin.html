@@ -1,0 +1,84 @@
+<!-- START PUBLIC FORM_PIN--> 
+<style type="text/css">
+<!--
+.border {
+	border: 1px solid #999999;
+}
+.bginput {
+	text-align: center;
+	white-space: normal;
+	border-top: none;
+	border-right: none;
+	border-bottom: 2px solid #FFFFFF;
+	border-left: none;
+	color: #FFFFFF;
+	background-color: #000062;
+}
+-->
+</style>
+<!-- <script language="JavaScript1.2">
+document.form2.pin1.focus();
+</script> -->
+<form name="form2" method="post" action="?mod=public_login_pin">
+  <table width="61%"  align="center"  cellspacing="0">
+    <tr valign="bottom"> 
+      <td width="48%" align="left">&nbsp; </td>
+    </tr>
+    <tr align="center"> 
+      <td valign="bottom"><br> <TABLE width="55%" border=0 cellPadding=6 
+                        cellSpacing=6 bgColor=#B16565 class="border"  >
+          <TBODY>
+            <TR bgColor=#eeeeee> 
+              <TD align=middle bgcolor="#000062"><FONT face=arial 
+                              size=-1><NOBR><font color="red">{WARNING}</font><BR>
+                <BR>
+                {TITLE}</NOBR></FONT> <table width="100%" border=0 cellPadding=4 cellSpacing=0>
+                  <TBODY>
+                    <TR> 
+                      <TD align=right> <TABLE width="100%" border=0 cellPadding=2 cellSpacing=0>
+                          <TBODY>
+                            <TR> 
+                              <TD align=center noWrap><FONT face=arial 
+                                size=-1>{NOMOR_PIN} : </FONT></TD>
+                              <TD><input name="pin1" type="password" size="1" maxlength="1" onKeyUp="form2.pin2.focus()" class="bginput"> 
+															<input name="pin2" type="password" size="1" maxlength="1" onKeyUp="form2.pin3.focus()" class="bginput">
+															<input name="pin3" type="password" size="1" maxlength="1" onKeyUp="form2.pin4.focus()" class="bginput">
+															<input name="pin4" type="password" size="1" maxlength="1" onKeyUp="form2.submit()" class="bginput">
+															</TD>
+                            </TR>
+                            <!-- <TR> 
+                              <TD align=right noWrap><FONT face=arial 
+                                size=-1>{NOMOR_PIN}</FONT></TD>
+                              <TD> <input name="pin" type="password" size="4" maxlength="4"> 
+                              </TD>
+                            </TR> -->
+                            <TR> 
+                              <TD align=middle colSpan=2 noWrap><FONT 
+                                face=arial size=-1>&nbsp; </FONT></TD>
+                            </TR>
+                            <TR align="center"> 
+                              <TD colspan="2">
+														 <!--
+															<input name="dologin" type="submit"  value="{SUBMIT}" >
+                                &nbsp;&nbsp; //--> 
+                                <input name="logout" type="button"  value="{CANCEL}"  onClick="window.locationClick='index.php?mod=public_logout'">
+								<input type="hidden" name="nrm" value="{PID}">
+                              </TD>
+                            </TR>
+                          </TBODY>
+                        </TABLE></TD>
+                    </TR>
+                  </TBODY>
+                </TABLE></TD>
+            </TR>
+          </TBODY>
+        </TABLE>
+        <br> </td>
+    </tr>
+  </table>
+    </form>
+<script language="JavaScript1.2">
+document.form2.pin1.focus();
+</script>
+	<!-- END PUBLIC FORM PIN -->
+

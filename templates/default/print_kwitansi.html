@@ -1,0 +1,244 @@
+<!-- start print_kwitansi.html -->
+<script language="javascript">
+function show_setting() 
+{
+	if(document.getElementById('id_show').value == 'n')
+	{
+		document.getElementById('id_show').value = 'y';
+		document.getElementById('dsetting').style.display = '';
+	}
+	else
+	{
+		document.getElementById('id_show').value = 'n';
+		document.getElementById('dsetting').style.display = 'none';
+	}
+}
+
+//add cv
+function select_kuitansi(bpayid){
+    console.log('bpayid='+bpayid.value);
+    location.replace("?mod=kasir_preview_kwitansi&regpid={vregpid}&pid={vpid}&bpid={vbpid}&print=no&bpayid="+bpayid.value+"&{SID}");
+}
+
+</script>
+
+<style media="print">
+		.show-print { display: block !important; }
+		.hide-print { display: none !important; }
+</style>
+
+
+<style>
+	.show-print { display: none; }
+	.hide-print { display: block; }
+
+  .print_function { margin: 0; }
+
+  .print .billnum { border: 1px solid #000000; float: right; padding: 5px 10px; margin-top: 10px; font-size: 12px; }
+
+  .print .kop { overflow: hidden; line-height: 1em; }
+  .print .kop .hif {font-family: Arial; padding: 0;}
+  .print .kop .lbr { float: right; font-family: Arial; font-size: .8em; margin: 5px 0; }
+  .print .kop img { max-width: 100px; float: left; margin-right: 10px;}
+  .print .kop span { display: block; }
+  .print .kop span.tit { font-size: .7em; letter-spacing: 1px; }
+  .print .kop span.hnm { font-family: Cambria;font-size: 1.3em; letter-spacing: 1.5px; margin-bottom: 2px;font-weight:bold;}
+  .print .kop span.addr { font-size: .6em; line-height: 1.3em; }
+  .print .kop .hif2 { float:right; border:1px solid #ccc;width:170px; padding:3px;}
+  .print .kop .hif2 table.cleared td { padding:0; }
+
+  .print h1 { font-family: Arial; font-size: 1.2em; border-bottom: 3px double #000; margin-top: 0; padding: 5px 0; }
+  .print h1 span { font-size: .5em; }
+  .print h1 div { color: #000; font-size: .6em; font-weight: bold; border: 1px solid #000; padding: 0 0 0 5px; margin: 8px 0; background: #eee; }
+  .print h1 div span { font-size: 1em; font-weight: normal; border-left: 1px solid #000; display: inline-block; background: #fff; padding: 5px; margin-left: 5px; }
+
+  .print .pat { font-family: Arial, sans-serif; font-size: 1em; }
+  .print .pat span { display: block; font-size: .6em; padding-bottom: 10px; margin-bottom: 5px; border-bottom: 1px solid #ccc; text-transform: uppercase; }
+  .print .pat span.kls { font-size: .6em; border-bottom: none; padding: 5px 0; color: #666; }
+  .print .pat .mrn { font-size: .6em; float: right; text-align: right; text-transform: uppercase; }
+  .print .pat .mrn span { font-size: 1.8em; border-bottom: none; padding-top: 15px; }
+
+  .print .cleared td { padding: 2px; }
+
+  .print #list table { font-family: 'Tahoma'; font-size: 10px; margin-top: 5px;  }
+  .print #list thead { border-top: 3px double #000!important; border-bottom: 3px double #000!important; }
+  .print #list tr { }
+  .print #list th { font-size: 10px; padding: 4px 0; background: #ffffff; color: #000000; text-align: left; }
+  .print #list td { padding: 2px 0; text-transform: capitalize; background: #fff!important; }
+  .print #list td span { font-size: 1em; }
+
+</style>
+
+<div id="functions" id="divButtons">
+	<!-- <form action="index.php" name="frm_print" method="get" style="width: 90%">
+    <input name="mod" id="mod" type="hidden" value="kasir_preview_kwitansi" />
+    <input name="regpid" id="regpid" type="hidden" value="{vregpid}" />
+    <input name="pid" id="pid" type="hidden" value="{vpid}" />
+    <input name="bpid" id="bpid" type="hidden" value="{vbpid}" />
+    <input name="old" id="old" type="hidden" value="{vold}" />
+    <input name="prin" id="prin" type="hidden" value="yes" />
+    <input name="language" id="language" type="hidden" value="{VLANG}" />
+
+    <input name="pembayar" id="pembayar" type="hidden" value="{NAMA}" />
+    <input name="ket" id="ket" type="hidden" value="{TEXT_BAYAR}" />
+    <input name="jumlah" id="jumlah" type="hidden" value="{VJUMLAHBAYAR}" />
+    <input name="bill_no" id="bill_no" type="hidden" value="{BILLNO}" />
+    <input name="bprid_toprint" id="bprid_toprint" type="hidden" value="{BPRID_TOPRINT}" />
+		<input name="otorisasi_id" id="otorisasi_id" type="hidden" value="" />    
+		<input name="submit" type="submit" value="{Cetak}" onclick="document.frm_print.ket.value = document.getElementById('ket2').value">
+    &nbsp;
+		<input type="button" value=" {Tutup} "  onClick="window.close();">
+    &nbsp;&nbsp;&nbsp;
+	</form> -->
+		<input name="submit" type="submit" value="{Cetak}" onclick="window.print();">
+		<input type="button" value=" {Tutup} "  onClick="window.close();">
+    <!-- <input id="bsetting" name="bsetting" type="button" value = "Show/Hide Settings" onclick="show_setting();" style="display: {DSP_PAY};"/> 
+    <input name="id_show" id="id_show" type="hidden" value="n" /> -->
+		{PILIHPAY} {CBPAY}
+		<div style="float:right; margin-right: 128px; {DISPLAY}">
+			<input name="vasli" id="vasli" type="radio" value="t" onclick="NewWindow('?mod=kasir_controller_popup&cmd=print_kwitansi_authentifikasi&act=akses&autgid=8&regpid={vregpid}&pid={vpid}&bpid={vbpid}&prin=yes&CIPDEV=b49909f4da950d51aec771359172a9c0','popup_auth_laboratory',600,300,'yes');return false;" /> Asli
+			&nbsp;&nbsp;&nbsp;
+			<input name="vasli" id="vasli" type="radio" value="f" onclick="document.getElementById('vprint').value = document.getElementById('vprint_ori').value" checked="checked" /> Copy
+		</div>  
+</div>
+
+<div style="display: none;position: absolute;background: #EDEDED;border: 1px solid #000000;margin: 5px 2px;box-shadow: 0 0 4px #EEEEEE;" id="dsetting" style="display: none;"> 
+		<div class="swr">
+      <form id="frm" name="frm" action="?mod=kasir_preview_kwitansi&regpid={vregpid}&pid={vpid}&bpid={vbpid}&prin=no&reload=1&{SID}" method="post">  
+        <div class="tableTitle frm">Print Settings</div>
+        <table width="100%" class="bdr1 pad sml">
+          <tbody>
+            <tr>
+              <th style="border: 1px solid" colspan="2">ITEM TO PRINT : </th>
+            </tr>
+            <tr>
+              <td class="label" style="vertical-align: middle;border: 1px solid">Bahasa</td>
+              <td style="border: 1px solid">
+                <input type="radio" name="language" value="id" {CHKLANGIN} /> Indonesia
+                <input type="radio" name="language" value="en" {CHKLANGEN} /> English
+              </td>
+            </tr>
+            <tr>
+                <td colspan="2">
+                  <div class="setscroll">
+                  <table width="100%" class="bdr1 pad sml">
+                  <tbody>
+                  <!-- BEGIN DYNAMIC BLOCK: row_setting --> 
+                  {GROUPSETTING}
+                  <tr>
+                    <td align="center" width="5%" style="vertical-align: middle;border: 1px solid">
+                      <input name="toprint[{BPRID}]" id="toprint[{BPRID}]" type="checkbox" value="t" {checked} /></td>
+                    <td style="vertical-align: middle;border: 1px solid">{NAMAITEM}</td>
+                  </tr>
+                  <!-- END DYNAMIC BLOCK: row_setting -->
+                  </tbody>
+                </table>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <input name="submit" type="submit" value="{reload}" class="btn btn-primary" />
+      </form>
+    </div>
+</div>  
+<br>
+<div id="previews">
+	<table width="100%">
+		<thead>
+			<tr>
+				<td align="center">
+					<!-- <span style='float:left;'></span> -->
+					<div style="display: flex; justify-content: center;">
+						<img src="{RS_LOGO_PRINT_NOTXT}" style="height: 70px;" />
+						<span style="margin-left: 20px;">
+						<h3 style="margin: 0px;">{RS_NAME_LONG}</h3>
+							{RS ADDRESS} {RS CITY}<br>
+							Telp. {RS PHONE} Fax. {RS_FAX}<br>
+							NPWP: {RS_NPWP}<br>
+						</span>
+					</div>
+				</td>
+			</tr>
+		</thead>
+	</table>
+
+	<h2 class="bdr">
+		<span class="rgt">
+			<span style="background-color: white; color: black; border-right: 1px solid black;">REG</span>
+			<span>{COUNTER}</span>
+			<span id="txtprint" class="bd-left">{COUNTER_PRINT}</span>
+		</span>
+		{{KWITANSI}}
+		<span style="text-transform: uppercase; display: none;">
+			<strong>{{Tanggal}} :</strong> {VNOW}
+		</span>
+	</h2>
+  
+	<table width="100%" class="cleared" style="padding: 0; margin: 0; margin-top: 0px;">
+		<tr>
+			<td style="padding: 0; margin: 0;"></td>
+		</tr>
+		<tr>
+        	<td style="padding: 2px;">
+            	<!-- B: Content -->
+                <table width="100%" style="font-size: .8em;">
+                	<tr>
+                        <td width="25%" class="label">{{Sudah terima dari}}</td>
+                        <td>
+												<input type="text" name="pembayar" class="hide-print" id="pembayar2" value="{NAMA}" style="width:100%" onchange="document.getElementById('pembayar').innerHTML = document.getElementById('pembayar2').value;" />
+												<div id="pembayar" class="show-print">{NAMA}</div>
+												</td>
+                    </tr>
+                	<tr>
+                	  <td class="label">{{Pasien}}</td>
+                	  <td><strong>{NAMA}</strong></td>
+              	  </tr>
+                	<tr {VIEWPENANGGUNG}>
+                	  <td class="label">{DitanggungOleh}</td>
+                	  <td>{VDITANGGUNG}</td>
+              	  </tr>
+			<tr>
+                        <td class="label">No Bill</td>
+                        <td><strong>{BILLNO}</strong></td>
+                    </tr>
+                    <tr>
+                        <td class="label">{{Jumlah}}</td>
+                        <td><strong>Rp. {BAYAR}.00</strong></td>
+                    </tr>
+                	<tr>
+                        <td class="label">{{Terbilang}}</td>
+                        <td>{VTERBILANG}</td>
+                    </tr>
+                    <tr>
+                        <td class="label">{{Untuk pembayaran}}</td>
+                        <td>
+													<textarea name="ket" class="hide-print" id="ket2" cols="45" rows="5" style="width:100%;" onchange="$('#ket').html(document.getElementById('ket2').value); console.log($('#ket').html());">{TEXT_BAYAR}</textarea>
+													<pre id="ket" class="show-print">{TEXT_BAYAR}</pre>
+												</td>
+                    </tr>
+                </table>
+           	  <!-- E: Content -->
+            </td>
+        </tr>
+    </table>
+
+    <div style="font-family: Arial; white-space: nowrap!important; margin-top: 10px;">
+        <div style="text-align: center; margin: 0 50px; margin-bottom: 10px; font-size: .7em; float:right; width:200px;">
+            <span style="white-space: nowrap!important">
+				Cibinong, {DATE} <br><br>
+				{{Petugas Kasir}} <br><br><br><br><br>
+			</span>
+            <span style="display: block; height: 40px;"></span>
+            <span style="white-space: nowrap!important">({VLOGIN})</span> <br>
+            <span style="white-space: nowrap!important">{{Tanggal Cetak}} : {VNOW}</span>
+        </div>
+        <div style="{DISP_TTD_TERIMA} text-align: center; margin: 0 80px; margin-bottom: 10px; font-size: .7em; float:right; width:200px;">
+            <span style="white-space: nowrap!important"><br>Penerima</span>
+            <span style="display: block; height: 40px;"></span>
+            <span style="white-space: nowrap!important">({NAMA})</span>
+        </div>
+    </div>
+
+</div>
+

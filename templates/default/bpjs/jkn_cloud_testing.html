@@ -1,0 +1,178 @@
+<!-- START : bpjs/jkn_cloud_testing.html -->
+<style>
+	.judul {
+		font-size:13pt;
+	}
+	#res, #res pre {
+		font-size:11pt;
+	}
+	#res {
+		margin-top:10px;
+	}
+	.tableLegend {
+		background: #F3F6FB;
+		border: 1px solid #99BBE8;
+		padding: 5px;
+		margin: 0 5px;
+		color: #15428B;
+		font: .8em Arial, Helvetica, sans-serif;
+		font-weight: bold;
+		text-shadow: 1px 1px 0 #EDF3FB;
+		text-align: left;
+		text-transform: capitalize;
+	}
+</style>
+	<div class="general-container">
+	<form class="centered forms" style="width:65%;margin:auto;display:none;" action="#">
+		<header>{{Uji Coba Koneksi JKN - Cloud}}</header>
+		<table width="100%">
+			<tr>
+				<td class="label" width="20%">URL Cloud</td>
+				<td>
+					<input type="text" name="url" id="url" style="width:50%;" value="{VURL}" />
+					&nbsp; * <i>(Control Panel : <b>Base URL Cloud JKN Mobile</b>)</i>
+				</td>
+			</tr>
+			<tr>
+				<td class="label" >Username</td>
+				<td>
+					<input type="text" name="username" id="username" style="width:50%;" value="{VUSER}" />
+					&nbsp; * <i>(Control Panel : <b>Username Untuk Cloud JKN Mobile</b>)</i>
+				</td>
+			</tr>
+			<tr>
+				<td class="label" >Password</td>
+				<td>
+					<input type="text" name="password" id="password" style="width:50%;" value="{VPASS}" />
+					&nbsp; * <i>(Control Panel : <b>Password Untuk Cloud JKN Mobile</b>)</i>
+				</td>
+			</tr>
+		</table>
+	</form>
+
+	<div class="listing">
+		<div class="tableLegend">
+			<input type="button" class="btn btn-primary" value="SEND DATA" onClick="send();" style="font-weight:bold;" />
+		</div>
+	<table width="100%" class="typ1 strp">
+		<tr>
+			<td width="40%">
+				<font style="" class="judul">List API</font><br><br>
+				<table width="100%" class="typ1 strp">
+					<tr>
+						<th class="label judul">
+							<input type="radio" name="api" id="api_3" value="3" /> API Kode Booking Operasi <font style="float:right;font-size:14px;">(/api/V2/jadwal_operasi_pasien)</font>
+							<input type="hidden" name="url_api_3" id="url_api_3" value="api/V2/jadwal_operasi_pasien" />
+						</th>
+					</tr>
+					<tr class="param param_3" style="display:none;">
+						<td width="100%">
+							<table width="100%">
+								<tr>
+									<td class="label" width="20%">nopeserta</td>
+									<td><input type="text" class="api_3" name="api_3_nopeserta" id="api_3_nopeserta" value="0000000000123" /></td>
+								</tr>
+							</table>
+						</td>
+					</tr>
+					<tr>
+						<th class="label judul">
+							<input type="radio" name="api" id="api_4" value="4" /> API List Operasi <font style="float:right;font-size:14px;">(/api/V2/jadwal_operasi_rs)</font>
+							<input type="hidden" name="url_api_4" id="url_api_4" value="api/V2/jadwal_operasi_rs" />
+						</th>
+					</tr>
+					<tr class="param param_4" style="display:none;">
+						<td width="100%">
+							<table width="100%">
+								<tr>
+									<td class="label">tanggalawal</td>
+									<td>
+                    					<input type="text" name="api_4_tanggalawal" id="api_4_tanggalawal" maxlength="10" readonly="readonly" value="{VTGL_NOW}" class="float api_4" style="width: 30%;">
+                    					<a href="#" class="float" style="width: 5%;" onclick="return showCalendar('api_4_tanggalawal', 'y-mm-dd')"><i class="fas fa-calendar append"></i></a> 
+									</td>
+								</tr>
+								<tr>
+									<td class="label">tanggalakhirl</td>
+									<td>
+                    					<input type="text" name="api_4_tanggalakhir" id="api_4_tanggalakhir" maxlength="10" readonly="readonly" value="{VTGL_NOW}" class="float api_4" style="width: 30%;">
+                    					<a href="#" class="float" style="width: 5%;" onclick="return showCalendar('api_4_tanggalakhir', 'y-mm-dd')"><i class="fas fa-calendar append"></i></a> 
+									</td>
+								</tr>
+							</table>
+						</td>
+					</tr>
+				</table>
+			</td>
+			<td>
+				<font style="font-family:Montserrat;" class="judul">Cloud Response</font>
+				<hr>
+				<div id="res"></div>
+			</td>
+		</tr>
+	</table>
+</div>
+<input type="hidden" value="" id="muncul" />
+<script type="text/javascript">
+$(document).ready(function(){
+	$("input[name=api]").click(function(){
+		if($("#muncul").val() == $(this).val()){
+			$(this).removeAttr("checked");
+			$("#muncul").val('');
+			$(".param").slideUp();
+		}else{
+			$("#muncul").val($(this).val());
+			$(".param").slideUp();
+			$(".param_"+$(this).val()).slideDown();
+			setTimeout(function(){ $(".param_"+$("#muncul").val()).css("display",""); }, 500);
+		}
+	});
+});
+
+function send(){
+	$("#res").html("");
+	var api = parseInt($("input[name=api]:checked").val());
+	var url = $("#url").val();
+	var username = $("#username").val();
+	var password = $("#password").val();
+	if(isNaN(api)) {
+		alert("Belom ada API yg dipilih !!");
+		return false;
+	}
+
+	if(url == '' || username == '' || password == ''){
+		alert("URL, Username Dan Password Wajib Diisi !");
+		return false;
+	}
+	$("#res").html("Loading...");
+	var obj = $(".api_"+api);
+	if(obj.length > 0){
+		var data = {};
+		for(var x = 0; x < obj.length; x++){
+			data[obj[x].name] = obj[x].value;
+		}
+		data['url'] = url;
+		data['username'] = username;
+		data['password'] = password;
+		data['url_api'] = $("#url_api_"+api).val();
+		data['api'] = api;
+	}
+
+	if(data){
+		$.ajax({
+			url     : '?mod=webservice_jkn_v2&cmd=jkn_cloud_testing&aksi=eksekusi',
+			data    : data,
+			success   : function(ret){
+				// console.log('wakwaw');
+				// console.log(JSON.stringify( JSON.parse(atob(ret)), null, 4) );
+				// console.log(JSON.stringify(atob(ret)));
+				$("#res").html("<pre>"+( JSON.stringify( JSON.parse(atob(ret)), null, 4) )+"</pre>");
+			}
+		});
+	}else{
+		alert("gagal");
+		return false;
+	}
+}
+
+</script>
+<!-- END : bpjs/jkn_cloud_testing.html -->

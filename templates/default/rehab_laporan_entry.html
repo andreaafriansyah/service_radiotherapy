@@ -1,0 +1,163 @@
+<!-- start rehab_laporan_entry.html -->
+<script language="JavaScript">
+
+function disable_form(frm)
+{		
+		frm.tanggal.disabled=true;
+		frm.waktu.disabled=true;
+		frm.diagnosa_s.disabled=true;
+		frm.diagnosa_o.disabled=true;
+		frm.diagnosa_a.disabled=true;
+		frm.diagnosa_p.disabled=true;
+		frm.is_cat.disabled=true;
+		alert('Anda Tidak Bisa Input Data Untuk Registrasi Pasien yang Lalu !');
+		frm.Submit.disabled=true;
+}
+
+
+function chkform_addform(frm)
+{
+	if ((!checkBlank(frm.diagnosa))) return false;
+  //frm.data.value=document.drew.getData();
+	return true;
+}
+</script>
+<style type="text/css">
+<!--
+@import url("style.css");
+-->
+</style>
+   <body>  
+  <!-- <body {DISABLE}> -->
+<table width="100%"   >
+  <tr > 
+    <td width="137">{NO_REG}</td>
+    <td width="205">{NOREG}</td>
+    <td colspan="3" rowspan="5" align="center"><font size="3">{TITLE}</font></td>
+  </tr>
+  <tr > 
+    <td>{NAME_PATIENT}</td>
+    <td>{NAME_REAL} {NAME_FAMILY}</td>
+  </tr>
+  <tr > 
+    <td>{NO_RM}</td>
+    <td>{VNOREG}</td>
+  </tr>
+  <tr > 
+    <td>{INFO}</td>
+    <td>{RUANG}</td>
+  </tr>
+  <tr > 
+    <td>{RUANG_PEMINTA}</td>
+    <td>{VRUANG}</td>
+  </tr>
+  <tr > 
+    <td>{DOKTER}</td>
+    <td>{NAME_DOKTER}</td>
+  </tr>
+  <tr > 
+    <td colspan="5"><hr> </td>
+  </tr>
+  <tr bgcolor="677E88"> 
+    <td align="center"><font color="#FFFFFF">{TANGGAL} </font></td>
+    <td align="center"><font color="#FFFFFF">{WAKTU}</font></td>
+    <td colspan="2" align="center"><font color="#FFFFFF">{CATATAN}</font></td>
+    <!--
+      <td width="113" align="center"><font color="#FFFFFF">{DOKTER}</font></td>
+	  -->
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr bgcolor="#DEE0E0"> 
+    <td align="center">{DATE}</td>
+    <td align="center">{TIME}</td>
+    <td colspan="2"> {CHECKED} {NOTE} </td>
+    <!--
+      <td width="113" align="center">{NAME_DOKTER}</td>
+	  -->
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  <tr> 
+    <td  colspan="6" align="center">&nbsp;</td>
+  </tr>
+  <tr bgcolor="677E88"> 
+    <td align="center"><font color="#FFFFFF">{TANGGAL} </font></td>
+    <td align="center"><font color="#FFFFFF">{WAKTU}</font></td>
+    <td colspan="2" align="center"><font color="#FFFFFF">{CATATAN}</font></td>
+    <!--
+      <td width="113" align="center"><font color="#FFFFFF">{DOKTER}</font></td>
+	  -->
+  </tr>
+  <tr align="center" bgcolor="#B1BED1"> 
+    <td colspan="4"><table width="100%"  cellspacing="3" cellpadding="3">
+        <tr>
+          <td>Isilah dengan informasi yang cukup, singkat, jelas, dan akurat tentang 
+            identitas pasien, proses pengobatan, tindakan medis, pemeriksaan penunjang 
+            ( S1 P1) serta dibubuhi paraf segera setelah memberikan pelayanan 
+            (Permenkes 749 a/ 1989 pasal 4) gunakan <font color="#D70000">metode 
+            SOAP</font> dan <font color="#D70000">Dokumentasi 
+            by exception</font>, bubuhkan tanda tangan, nama jelas, dan 
+            jam (S5 P9)</td>
+        </tr>
+      </table></td>
+  </tr>
+  <form method="post" action="?mod=rehab_medik_detail&cmd=rehab_list_order_act&regpid={REGPID}&pid={PID}&jmid={JMID}&{SID}"  name='frm' onSubmit="return chkform_addform(this)">
+    <tr align="center" bgcolor="#DEE0E0">
+      <td rowspan="6" align="center"> 
+        <input name="tanggal" value="{DATENOW}" type="text"  size="15">
+        </td>
+      <td rowspan="6" align="center"> 
+        <input name="waktu" value="{TIMENOW}" type="text"  size="10">
+        </td>
+      <td width="38" align="center"> S :<br>
+        <br>
+        <br>
+        </td>
+      <td width="533" align="left"><textarea name="diagnosa_s"  cols="60" rows="5"></textarea></td>
+      <!--
+      <td class="box"><input name="dokter" type="text"  size="20"></td>
+	  -->
+    </tr>
+    <tr align="center" bgcolor="#DEE0E0"> 
+      <td align="center">O :</td>
+      <td align="left"><textarea name="diagnosa_o" cols="60" rows="5"  id="diagnosa_o"></textarea></td>
+    </tr>
+    <tr align="center" bgcolor="#DEE0E0"> 
+      <td align="center">A :</td>
+      <td align="left"><textarea name="diagnosa_a" cols="60" rows="5"  id="diagnosa_a"></textarea></td>
+    </tr>
+    <tr align="center" bgcolor="#DEE0E0"> 
+      <td align="center">P :</td>
+      <td align="left"><textarea name="diagnosa_p" cols="60" rows="5"  id="diagnosa_p"></textarea></td>
+    </tr>
+    <tr align="center" bgcolor="#DEE0E0"> 
+      <td align="center">&nbsp;</td>
+      <td align="left"><input type="checkbox" name="is_cat" value='t'> 
+        <img src="images/icon/warn2.gif" width="16" align="absmiddle"> 
+        <em>{USE}</em></td>
+    </tr>
+    <tr align="center" bgcolor="#DEE0E0"> 
+      <td align="center">&nbsp;</td>
+      <td align="left">
+      <!-- <applet CODEBASE="classes/modules/draw_applet/" code="DrawTest.class" width="500" height="350" name="drew" id="drew" >
+      <param name=img value="index.php?mod=poly_image_show&cmd=real_show_image&dimgid={DIMGID}&{SID}&tipe=png.png">
+  alt="Your browser understands the &lt;APPLET&gt; tag but isn't running the applet, for some reason."
+  Your browser is completely ignoring the &lt;APPLET&gt; tag!
+      </applet>
+      <input type="hidden" name="data">
+      <input type="hidden" name="w" value="550">
+      <input type="hidden" name="h" value="360">
+{SIMG} -->
+      </td>
+    </tr>
+
+    <tr align="center"> 
+      <input type="hidden" name="doctor_id" value="{DOC_ID}">
+      <td colspan="5" ><br> <input type="submit" name="Submit"  value="{SAVE}"> 
+        <input type="button" name="Submit2" value="{TUTUP}"   onClick="window.close();"> 
+      </td>
+    </tr>
+  </form>
+</table>
+
+
+<!-- end rehab_laporan_entry.html -->

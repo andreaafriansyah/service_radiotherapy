@@ -1,0 +1,232 @@
+<!-- start patient_form_rrpp_window2 -->
+<style>
+    td.group.tits           { background: #99BBE8; padding: 10px; }
+    td.label                { vertical-align: middle; }
+    input {border:none; border-bottom:1px solid black;}
+</style>
+<script type="text/javascript" src="assets/tinymce/jscripts/tiny_mce/tiny_mce.js"></script>
+<script type="text/javascript">
+
+// tinyMCE.init({
+//         // General options
+//         mode : "textareas",
+//         theme : "advanced",  
+//         plugins : "table",
+//         width : "300",
+//         height: "185",
+        
+//         // use <br> on enter
+//         forced_root_block : false,
+//         force_br_newlines : true,
+//         force_p_newlines : false,
+
+//         plugins : "pagebreak,style,layer,table,save,advhr,advimage,advlink,emotions,iespell,inlinepopups,insertdatetime,preview,media,searchreplace,print,contextmenu,paste,directionality,fullscreen,noneditable,visualchars,nonbreaking,xhtmlxtras,template,wordcount,advlist,autosave",
+
+//         // Theme options
+//         theme_advanced_buttons1 : "bold,italic,underline,strikethrough,|,justifyleft,justifycenter,justifyright,justifyfull,|,outdent,indent,blockquote,|,formatselect,fontselect,fontsizeselect,|",
+//         theme_advanced_buttons2 : "undo,redo,|,insertdate,inserttime,|,forecolor,backcolor,|,tablecontrols,|,hr,removeformat,visualaid,|,sub,sup,|,cleanup,code,|,preview,fullscreen",
+//         theme_advanced_buttons3 : "",
+//         //theme_advanced_buttons4 : "",
+//         theme_advanced_toolbar_location : "top",
+//         theme_advanced_toolbar_align : "left",
+//         theme_advanced_statusbar_location : "bottom",
+//         theme_advanced_resizing : true,
+
+//         // Example content CSS (should be your site CSS)
+//         content_css : "css/content.css",
+        
+//         // Drop lists for link/image/media/template dialogs
+//         template_external_list_url : "lists/template_list.js",
+//         external_link_list_url : "lists/link_list.js",
+//         external_image_list_url : "lists/image_list.js",
+//         media_external_list_url : "lists/media_list.js",
+
+//         // Style formats
+//         style_formats : [
+//             {title : 'Bold text', inline : 'b'},
+//             {title : 'Red text', inline : 'span', styles : {color : '#ff0000'}},
+//             {title : 'Red header', block : 'h1', styles : {color : '#ff0000'}},
+//             {title : 'Table styles'},
+//         ],
+
+//         // Replace values for the template plugin
+//         template_replace_values : {
+//             username : "Some User",
+//             staffid : "991234"
+//         }
+//     });
+function showhide_act(){
+    if(document.getElementById("kontrol").checked == false){
+        // $("#ket_kontrol").fadeOut("medium");
+        $("#tgl_kontrol").fadeOut("medium");
+        $("#img_tgl").fadeOut("medium");
+    }else{
+        // $("#ket_kontrol").fadeIn("medium"); 
+        $("#tgl_kontrol").fadeIn("medium");
+        $("#img_tgl").fadeIn("medium");
+    }
+    if(document.getElementById("kondisi").checked == false){$("span#kondisi,input#ket_kondisi").fadeOut("medium");}else{$("span#kondisi,input#ket_kondisi").fadeIn("medium");}
+    if(document.getElementById("lain").checked == false){$("#ket_lain").fadeOut("medium");}else{$("#ket_lain").fadeIn("medium");}
+}
+$(document).ready(function(){
+
+    if(document.getElementById("kontrol").checked == false){
+        // $("#ket_kontrol").css("display","none");
+        $("#tgl_kontrol").css("display","none");
+        $("#img_tgl").css("display","none");
+    }else{
+        // $("#ket_kontrol").css("display","");
+        $("#tgl_kontrol").css("display","");
+        $("#img_tgl").css("display","");
+    }
+    if(document.getElementById("kondisi").checked == false){$("span#kondisi,input#ket_kondisi").css("display","none");}else{$("span#kondisi,input#ket_kondisi").css("display","");}
+    if(document.getElementById("lain").checked == false){$("#ket_lain").css("display","none");}else{$("#ket_lain").css("display","");}
+
+    var check = document.getElementById('check').value;
+    if(check == 'edit'){$("#frm input,textarea").each(function(){MWJ_findObj($(this).attr("disabled","disabled"))});}
+
+
+});
+</script>
+<body>
+<div>
+<form method="post" name="frm" id="frm" action="?mod=patient_ops_actadd_r2pp&regpid={VREGPID}&pid={VPID}">
+<input type="hidden" name="check" id="check" value={check}></input>
+<table width="100%">
+    <tr>
+        <td colspan="6" class="group tits">RESUME PASIEN PULANG</td>
+    </tr>
+    <tr>
+        <td colspan="3" class="label">Alasan masuk</td>
+        <td colspan="3" class="label">Diagnosa Masuk</td>
+    </tr>
+    <tr>
+        <td colspan="3">
+            <textarea name="alasan_masuk" id="alasan_masuk" style="width: 100%; height: 100px;" placeholder="Alasan Masuk">{alasan_masuk}</textarea>
+        </td>
+        <td colspan="3">
+            <textarea name="diagnosa_masuk" id="diagnosa_masuk" style="width: 100%; height: 100px;" placeholder="Diagnosa Masuk">{diagnosa_masuk}</textarea>
+        </td>
+    </tr>
+    <tr>
+        <td colspan="3" class="label">Riwayat Penyakit</td>
+        <td colspan="3" class="label">Anamnesa</td>
+    </tr>
+    <tr>
+        <td colspan="3">
+            <textarea name="riwayat_penyakit" id="riwayat_penyakit" style="width: 100%; height: 100px;" placeholder="Riwayat Penyakit">{riwayat_penyakit}</textarea>
+        </td>
+        <td colspan="3">
+            <textarea name="anamnesa" id="anamnesa" style="width: 100%; height: 100px;" placeholder="anamnesa">{anamnesa}</textarea>
+        </td>
+    </tr>
+    <tr>
+        <td colspan="6" class="group tits">Pemeriksaan</td>
+    </tr>
+    <tr>
+        <td colspan="3" class="label">Pemeriksaan Dokter</td>
+        <td colspan="3" class="label">Tindakan Operasi</td>
+    </tr>
+    <tr>
+        <td colspan="3">
+            <textarea name="pemeriksaan" id="pemeriksaan" style="width: 100%; height: 100px;" placeholder="pemeriksaan" >{pemeriksaan}</textarea>
+        </td>
+        <td colspan="3">
+            <textarea name="tdk_dokter" id="tdk_dokter" style="width: 100%; height: 100px;" placeholder="tdk_dokter" >{tdk_dokter}</textarea>
+        </td>
+    </tr>
+    <tr>
+        <td colspan="3" class="label">Laboratorium</td>
+        <td colspan="3" class="label">Radiologi</td>
+    </tr>
+    <tr>
+        <td colspan="3">
+            <textarea name="laboratorium" id="laboratorium" style="width: 100%; height: 100px;" placeholder="laboratorium" >{laboratorium}</textarea>
+        </td>
+        <td colspan="3">
+            <textarea name="radiologi" id="radiologi" style="width: 100%; height: 100px;" placeholder="radiologi" >{radiologi}</textarea>
+        </td>
+    </tr>
+    <tr>
+        <td colspan="3" class="label">Diagnosa Utama</td>
+        <td colspan="3" class="label">Diagnosa Sekunder</td>
+    </tr>
+    <tr>
+        <td colspan="3">
+            <textarea ROWS="4" COLS="40" name="diagnosa_utama" id="diagnosa_utama" style="width: 100%; height: 100px;" placeholder="diagnosa_utama" >{diagnosa_utama}</textarea>
+        </td>
+        <td colspan="3">
+            <textarea name="diagnosa_sekunder" id="diagnosa_sekunder" style="width: 100%; height: 100px;" placeholder="diagnosa_sekunder" >{diagnosa_sekunder}</textarea>
+        </td>
+    </tr>
+    <tr>
+        <td class="label" width="13.33%"> Keadaan Pulang</td>
+        <td colspan="5">
+            <input type="radio" name="keadaan_pulang" value="sembuh" id="sembuh" {VCHKSEMBUH}>Sembuh</input>&nbsp;
+            <!--input type="radio" name="keadaan_pulang" value="perbaikan" id="perbaikan" {VCHKPERBAIKAN}>Perbaikan</input>&nbsp;-->
+            <input type="radio" name="keadaan_pulang" value="aps" id="aps" {VCHKAPS}>APS</input>&nbsp;
+            <input type="radio" name="keadaan_pulang" value="dirujuk" id="dirujuk" {VCHKDIRUJUK}>Dirujuk</input>&nbsp;
+            <input type="radio" name="keadaan_pulang" value="meninggal" id="meninggal" {VCHKMENINGGAL}>Meninggal</input>&nbsp;
+        </td>
+    </tr>
+    <tr>
+        <td colspan="6" class="label">
+            Obat Yang Dibawa Pulang dan Aturan Pakai
+        </td>
+    </tr>
+    <tr>
+        <td colspan="6">
+            <textarea name="obat" id="obat" style="width: 100%; height: 100px;" placeholder="obat">{obat}</textarea>
+        </td>
+    </tr>
+    <tr>
+        <td colspan="6" class="group tits">Tindak Lanjut</td>
+    </tr>
+    <tr>
+        <td class="label" width="13.33%">Intruksi Tindak Lanjut</td>
+        <td colspan="5">
+            <input type="radio" name="tindak_lanjut" value="kontrol" id="kontrol" onclick="showhide_act();" {VCHKKONTROL}>Kontrol</input>&nbsp;
+            <!-- <input type="text" name="ket_kontrol" id="ket_kontrol" value="{ket_kontrol}"></input> -->
+            <input type="text" id="tgl_kontrol" name="tgl_kontrol" readonly value="{tgl_kontrol}"><img width="16" src="images/date_picker.gif" onclick="return showCalendar('tgl_kontrol', 'y-mm-dd')" id="img_tgl">
+            <br>
+            <input type="radio" name="tindak_lanjut" value="kondisi" id="kondisi" onclick="showhide_act();" {VCHKKONDISI}>Kondisi</input>&nbsp;
+            <span id="ket_kondisi">Gawat :</span><input type="text" name="ket_kondisi" id="ket_kondisi" value="{ket_kondisi}"></input><br>
+            <input type="radio" name="tindak_lanjut" value="lain" id="lain" onclick="showhide_act();" {VCHKLAIN}>Lain-lain</input>&nbsp;
+            <input type="text" name="ket_lain" id="ket_lain" value="{ket_lain}"></input>
+        </td>
+    </tr>
+</table>
+<button type="button" id="btns" onclick="cek_form();" {DISP_BTNS}>Simpan</button>&nbsp;&nbsp;
+<button type="button" id="btnf" onclick="open_edit();" {DISP_BTNE}>Edit</button>
+<button type="button" id="print" onclick="print_page();" {DISP_BTNE}>Print</button>
+</form>
+<script type="text/javascript">
+function print_page(){
+    popFullScreen("?mod=ranap_pengkajian_dokter_resume_nh&page=pengkajian_dokter_resume&pid={VPID}&regpid={VREGPID}&print=1");
+}
+function cek_form()
+{
+    $("#frm").submit(); 
+}
+function open_edit()
+{
+    if (confirm('Yakin ingin merubah ?')) {
+
+        var edit = $('#check').val();
+        if(edit == 'edit')
+        {
+            $("#frm input,textarea").each(function(){MWJ_findObj($(this).attr("disabled",""))});
+            $("#btns").css('display','');
+            $("#btnf").css('display','none');
+        }
+
+         // $("#pemeriksaan").attr("disabled","disabled");
+         //    $("#tdk_dokter").attr("disabled","disabled");
+         //    $("#laboratorium").attr("disabled","disabled");
+         //    $("#radiologi").attr("disabled","disabled");
+         //    $("#diagnosa_utama").attr("disabled","disabled");
+         //    $("#diagnosa_sekunder").attr("disabled","disabled");
+    }
+}
+</script>
+<!-- end patient_form_rrpp_window2 -->

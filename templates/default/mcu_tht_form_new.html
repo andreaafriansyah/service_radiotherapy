@@ -1,0 +1,299 @@
+<!--START: mcu_tht_form_new.html -->
+
+<script type="text/javascript">
+function status ()
+{
+    if (!frm.finish[0].checked && !frm.finish[1].checked)
+    {
+        msgFilterErr('Harap memilih status pemeriksaan.', frm.finish[0]);
+        return false;
+    }
+
+    return true;
+}
+</script>
+
+<div class="general-container">
+    <form name="frm" method="POST" action="?mod=mcu&cmd=act_mcu_patient" class="forms" enctype="multipart/form-data" onSubmit="return status();">
+        <input type="hidden" name="mod" value="mcu" />
+        <input type="hidden" name="cmd" value="act_mcu_patient" />
+        <input type="hidden" name="jenis" value="{VJNS}" />
+        <input type="hidden" name="mpaid" value="{VMPAID}" />
+        <input type="hidden" name="mpdid" value="{VMPDID}" />
+
+        <header>{{Pemeriksaan T.H.T}}</header>
+
+        <div class="padding-10 form-bg">
+            <fieldset>
+                <div>
+                    <label>{{Anamnesa}}</label>
+                    <textarea name="col[0]" id="col[0]" class="textmcu">{VCOL[0]}</textarea>
+                </div>
+            </fieldset>
+        </div>
+
+        <div class="padding-10 form-bg">
+            <fieldset class="hlf">
+                <h3 class="txt-color-blue">{{Telinga Kanan}}</h3>
+
+                <fieldset class="thd">
+                    <div>
+                        <label>{{Daun Telinga}}</label>
+                        <textarea name="col[1]" id="col[1]" class="textmcu">{VCOL[1]}</textarea>
+                    </div>
+                </fieldset>
+
+                <fieldset class="thd">
+                    <div>
+                        <label>{{Liang Telinga}}</label>
+                        <textarea name="col[2]" id="col[2]" class="textmcu">{VCOL[2]}</textarea>
+                    </div>
+                </fieldset>
+
+                <fieldset class="thd">
+                    <div>
+                        <label>{{Gendang Telinga}}</label>
+                        <textarea name="col[3]" id="col[3]" class="textmcu">{VCOL[3]}</textarea>
+                    </div>
+                </fieldset>
+
+                <fieldset class="thd">
+                    <div>
+                        <label>{{Rinne}}</label>
+                        <textarea name="col[4]" id="col[4]" class="textmcu">{VCOL[4]}</textarea>
+                    </div>
+                </fieldset>
+
+                <fieldset class="thd">
+                    <div>
+                        <label>{{Weber}}</label>
+                        <textarea name="col[5]" id="col[5]" class="textmcu">{VCOL[5]}</textarea>
+                    </div>
+                </fieldset>
+
+                <fieldset class="thd">
+                    <div>
+                        <label>{{Schwabach}}</label>
+                        <textarea name="col[6]" id="col[6]" class="textmcu">{VCOL[6]}</textarea>
+                    </div>
+                </fieldset>
+            </fieldset>
+
+            <fieldset class="hlf">
+                <h3 class="txt-color-blue">{{Telinga Kiri}}</h3>
+
+                <fieldset class="thd">
+                    <div>
+                        <label>{{Daun Telinga}}</label>
+                        <textarea name="col[7]" id="col[7]" class="textmcu">{VCOL[7]}</textarea>
+                    </div>
+                </fieldset>
+
+                <fieldset class="thd">
+                    <div>
+                        <label>{{Liang Telinga}}</label>
+                        <textarea name="col[8]" id="col[8]" class="textmcu">{VCOL[8]}</textarea>
+                    </div>
+                </fieldset>
+
+                <fieldset class="thd">
+                    <div>
+                        <label>{{Gendang Telinga}}</label>
+                        <textarea name="col[9]" id="col[9]" class="textmcu">{VCOL[9]}</textarea>
+                    </div>
+                </fieldset>
+
+                <fieldset class="thd">
+                    <div>
+                        <label>{{Rinne}}</label>
+                        <textarea name="col[10]" id="col[10]" class="textmcu">{VCOL[10]}</textarea>
+                    </div>
+                </fieldset>
+
+                <fieldset class="thd">
+                    <div>
+                        <label>{{Weber}}</label>
+                        <textarea name="col[11]" id="col[11]" class="textmcu">{VCOL[11]}</textarea>
+                    </div>
+                </fieldset>
+
+                <fieldset class="thd">
+                    <div>
+                        <label>{{Schwabach}}</label>
+                        <textarea name="col[12]" id="col[12]" class="textmcu">{VCOL[12]}</textarea>
+                    </div>
+                </fieldset>
+            </fieldset>
+
+            <fieldset>
+                <div>
+                    <label>{{Audiogram Calorie Test}}</label>
+                    <textarea name="col[13]" id="col[13]" class="textmcu">{VCOL[13]}</textarea>
+                </div>
+            </fieldset>
+        </div>
+
+        <div class="padding-10 form-bg">
+            <fieldset>
+                <h3 class="txt-color-blue">{{Hidung}}</h3>
+
+                <fieldset class="hlf">
+                    <div>
+                        <label>{{Concha ( Med )}}</label>
+                        <span>
+                            <textarea name="col[14]" id="col[14]" class="textmcu">{VCOL[14]}</textarea>
+                        </span>
+                    </div>
+                </fieldset>
+
+                <fieldset class="hlf">
+                    <div>
+                        <label>{{Concha ( Inf )}}</label>
+                        <span>
+                            <textarea name="col[15]" id="col[15]" class="textmcu">{VCOL[15]}</textarea>
+                        </span>
+                    </div>
+                </fieldset>
+
+                <fieldset class="hlf">
+                    <div>
+                        <label>{{Septum Nasi}}</label>
+                        <span>
+                            <textarea name="col[16]" id="col[16]" class="textmcu">{VCOL[16]}</textarea>
+                        </span>
+                    </div>
+                </fieldset>
+
+                <fieldset class="hlf">
+                    <div>
+                        <label>{{Nasopharynx}}</label>
+                        <span>
+                            <textarea name="col[17]" id="col[17]" class="textmcu">{VCOL[17]}</textarea>
+                        </span>
+                    </div>
+                </fieldset>
+            </fieldset>
+        </div>
+<!--
+        <div class="padding-10 form-bg" style="display: none;">
+            <fieldset>
+                <h3 class="txt-color-blue">{{Hidung}}</h3>
+
+                <fieldset class="hlf">
+                    <div>
+                        <label>{{Concha ( Med )}}</label>
+                        <span>
+                            <textarea name="col[14]" id="col[14]" class="textmcu">{VCOL[14]}</textarea>
+                        </span>
+                    </div>
+                </fieldset>
+
+                <fieldset class="hlf">
+                    <div>
+                        <label>{{Concha ( Inf )}}</label>
+                        <span>
+                            <textarea name="col[15]" id="col[15]" class="textmcu">{VCOL[15]}</textarea>
+                        </span>
+                    </div>
+                </fieldset>
+
+                <fieldset class="hlf">
+                    <div>
+                        <label>{{Septum Nasi}}</label>
+                        <span>
+                            <textarea name="col[16]" id="col[16]" class="textmcu">{VCOL[16]}</textarea>
+                        </span>
+                    </div>
+                </fieldset>
+
+                <fieldset class="hlf">
+                    <div>
+                        <label>{{Nasopharynx}}</label>
+                        <span>
+                            <textarea name="col[17]" id="col[17]" class="textmcu">{VCOL[17]}</textarea>
+                        </span>
+                    </div>
+                </fieldset>
+            </fieldset>
+        </div>
+-->
+        <div class="padding-10 form-bg">
+            <fieldset>
+                <h3 class="txt-color-blue">{{Tenggorok}}</h3>
+
+                <fieldset class="thd">
+                    <div>
+                        <label>{{Pharynx ( Dinding Pharynx )}}</label>
+                        <span>
+                            <textarea name="col[18]" id="col[18]" class="textmcu">{VCOL[18]}</textarea>
+                        </span>
+                    </div>
+                </fieldset>
+
+                <fieldset class="thd">
+                    <div>
+                        <label>{{Pharynx ( Tonsil )}}</label>
+                        <span>
+                            <textarea name="col[19]" id="col[19]" class="textmcu">{VCOL[19]}</textarea>
+                        </span>
+                    </div>
+                </fieldset>
+
+                <fieldset class="thd">
+                    <div>
+                        <label>{{Larynx}}</label>
+                        <span>
+                            <textarea name="col[20]" id="col[20]" class="textmcu">{VCOL[20]}</textarea>
+                        </span>
+                    </div>
+                </fieldset>
+            </fieldset>
+        </div>
+
+        <div class="padding-10 form-bg">
+            <fieldset class="thd">
+                <div>
+                    <label>{{Kesan / Diagnose}}</label>
+                    <span>
+                        <textarea name="col[21]" id="col[21]" class="textmcu">{VCOL[21]}</textarea>
+                    </span>
+                </div>
+            </fieldset>
+
+            <fieldset class="thd">
+                <div>
+                    <label>{{Kesimpulan}}</label>
+                    <span>
+                        <textarea name="col[22]" id="col[22]" class="textmcu">{VCOL[22]}</textarea>
+                    </span>
+                </div>
+            </fieldset>
+
+            <fieldset class="thd">
+                <div>
+                    <label>{{Anjuran}}</label>
+                    <span>
+                        <textarea name="col[23]" id="col[23]" class="textmcu">{VCOL[23]}</textarea>
+                    </span>
+                </div>
+            </fieldset>
+
+            <fieldset style='text-align: center;'>
+                <div>
+                    <label>{{Status}}</label>
+                    <span>
+                        <input type="radio" name="finish" value="true" {VCHECKED1} /> Selesai &nbsp; 
+                        <input type="radio" name="finish" value="false" {VCHECKED2} /> Belum Selesai 
+                    </span>
+                </div>
+            </fieldset>
+        </div>
+
+        <footer>
+            <input class="btn btn-default" type="button" name="button3" value="{{Tutup}}" onClick="window.close();" />
+            <input class="btn btn-primary" type="submit" name="button" value="{{Simpan}}" {VDISABLED} />
+        </footer>
+    </form>
+</div>
+
+<!-- END: mcu_tht_form_new.html-->

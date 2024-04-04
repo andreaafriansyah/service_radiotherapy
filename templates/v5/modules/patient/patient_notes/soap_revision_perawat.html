@@ -1,0 +1,108 @@
+<style type="text/css">
+	footer {
+		padding: 10px;
+		text-align: right;
+	}
+	.tab-pane {
+		margin-top: 5px;
+	}
+	.soap-content {
+		width: 100%;
+    	height: 200px;
+	}
+
+	.planning-section {
+		    border: 1px solid #ff8787;
+    		padding: 10px;
+    		margin-bottom: 5px;
+	}
+	.kedip {
+	  animation: kedip 1s linear infinite;
+	}
+
+	.soap-submenu::before {
+		content: '';
+	}
+
+	@keyframes kedip {
+	  50% {
+	    opacity: 0;
+	  }
+	}
+
+	.upperall {
+		text-transform: uppercase;
+	}
+</style>
+
+<div class="">
+	<header class="form-header mp3 upperall">{{Revisi SOAP}} {source}</header>
+	<div class="row padding-10" id="">
+		<div class="col-sm-12">
+			<ul class="nav nav-tabs">
+			    <li class="active"><a data-toggle="tab" href="#subjective-nurse">SUBJECTIVE</a></li>
+			    <li><a data-toggle="tab" href="#objective-nurse">OBJECTIVE</a></li>
+			    <li><a data-toggle="tab" href="#assesment-nurse">ASSESMENT</a></li>
+			    <li><a data-toggle="tab" href="#intruksi-nurse">TARGET TERUKUR</a></li>
+			    <li><a data-toggle="tab" href="#planning-nurse">INTRUKSI</a></li>
+			  </ul>
+			 <form class="soap-revision-data">
+			  <div class="tab-content">
+			    <div id="subjective-nurse" class="tab-pane fade in active">
+			      <div class="row">
+				      
+					  <div class="col-sm-12 soap-input-container">
+					  	<textarea class="soap-content" name="SUBJECTIVE" style="width: 100%">{SUBJECTIVE_PLAIN}</textarea>
+					  </div>
+					  
+
+				   </div>
+			    </div>
+			    <div id="objective-nurse" class="tab-pane fade">
+			      <div class="row">
+					  <div class="col-sm-12 soap-input-container">
+					  	<textarea class="soap-content rev_vital" name="OBJECTIVE" style="width: 100%" >{OBJECTIVE_PLAIN}</textarea>
+					  </div>
+
+				   </div>
+			    </div>
+			    <div id="assesment-nurse" class="tab-pane fade">
+			      <div class="row">
+					  <div class="col-sm-12 soap-input-container">
+					  	<textarea class="soap-content" name="ASSESMENT" style="width: 100%">{ASSESMENT_PLAIN}</textarea>
+					  </div>
+
+				   </div>
+			    </div>
+			    <div id="intruksi-nurse" class="tab-pane fade">
+				  <div class="row">
+					  <div class="col-sm-12 soap-input-container">
+					  	<textarea class="soap-content" name="INTRUKSI" style="width: 100%">{INTRUKSI_PLAIN}</textarea>
+					  </div>
+					 
+				   </div>
+
+			    </div>
+			    <div id="planning-nurse" class="tab-pane fade">
+				  <div class="row">
+					  <div class="col-sm-12 soap-input-container">
+					  	<textarea class="soap-content" name="PLANNING" style="width: 100%">{PLANNING_PLAIN}</textarea>
+					  </div>
+					 
+				   </div>
+
+			    </div>
+			    
+			  </div>
+			</div>
+		</form>
+
+		<div class="text-danger text-center text-bolder" style="display: {dispWarningPmk}"><b>** Data SOAP hanya dapat anda revisi maksimal {maxx} Jam sejak data diinput.</b></div>
+	</div>
+
+	<footer>
+		<button class="btn btn-primary font-xs" id="inputSoapRevision" data-soapid="{soapid}" data-source="{source}" data-inpatient="{inpatient}" {IF_REVSOAP}> <i class="fa fa-save"></i> {{Simpan Revisi}} </button>
+		<button class="btn btn-default font-xs" id="cancelSoapRevision"> {{Cancel}} </button>
+	</footer>
+</div>
+

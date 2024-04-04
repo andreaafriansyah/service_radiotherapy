@@ -1,0 +1,37 @@
+<!-- start eclaim_setup_tarif.html -->
+<style type="text/css">
+  #form {
+      width: 50%;
+      margin: auto;
+  }
+</style>
+<div class="general-container">
+  <form id="form" class="forms" action="index.php?mod=eklaim&cmd=add_edit_tarif_act" method="POST">
+        <input type="hidden" value="{JTECID}" name="jtecid" />
+        <header>Add Edit Jenis Tarif</header>
+        <div class="form-bg padding-10">
+            <fieldset class="thd">
+                <div>
+                    <label class="float-fix">Kode</label>
+                    <input name="kode" type="text" value="{KODE}" />
+                </div>
+            </fieldset>
+            <fieldset class="thd">
+                <div>
+                    <label class="float-fix">Nama</label>
+                    <input name="nama" type="text" value="{NAMA}" />
+                </div>
+            </fieldset>
+            <fieldset class="thd">
+                <div>
+                    <label class="float-fix">Status</label>
+                    <input name="status" type="checkbox" value="1" {CH}/>
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <input class="btn btn-primary" type="submit" value="Simpan" />
+        </footer>
+  </form>
+</div>
+<!-- end eclaim_setup_tarif.html -->

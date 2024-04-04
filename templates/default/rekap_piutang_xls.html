@@ -1,0 +1,56 @@
+<!-- start rekap_piutang.html -->
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+</head>
+
+<body>
+<h1>REKAP PIUTANG ASURANSI</h1>
+<div class="listing" style="width:auto">
+  <table height="95" border="1" cellpadding="5" cellspacing="1" width="160%">
+    <tr>
+      <th width="3%" height="48" bgcolor="#CCCCCC">No</th>
+      <th width="7%" bgcolor="#CCCCCC">Nama Pasien </th>
+      <th width="4%" bgcolor="#CCCCCC">No RM </th>
+      <th width="6%" bgcolor="#CCCCCC">Tipe </th>
+	  <th width="7%" bgcolor="#CCCCCC">Penjamin </th>
+      <th width="6%" bgcolor="#CCCCCC">Tgl Masuk</th>
+      <th width="6%" bgcolor="#CCCCCC">Tgl Pulang </th>
+      <th width="6%" bgcolor="#CCCCCC">Tgl Tagihan </th>
+      <th width="3%" bgcolor="#CCCCCC">Due Date </th>
+      <th width="6%" bgcolor="#CCCCCC">Invoice No </th>
+      <th width="3%" bgcolor="#CCCCCC">Nilai </th>
+      <th width="6%" bgcolor="#CCCCCC">Dibayar </th>
+      <th width="5%" bgcolor="#CCCCCC">Saldo </th>
+      <th width="5%" bgcolor="#CCCCCC">Tanggal Kirim </th>
+      <th width="5%" bgcolor="#CCCCCC">Tgl Bayar </th>
+      <!--<th width="7%" bgcolor="#CCCCCC">Tgl Pembayaran </th>-->
+    </tr>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr >
+      <td style="padding-left:10px; padding-right:10px;">{no}</td>
+      <td style="padding-left:10px; padding-right:10px;">{nama_pasien}</td>
+      <td style="padding-left:10px; padding-right:10px;">{no_rm}</td>
+      <td style="padding-left:10px; padding-right:10px;"> {jenis} </td>
+      <td style="padding-left:10px; padding-right:10px;">{penjamin}</td>
+      <td style="padding-left:10px; padding-right:10px;">{tgl_masuk}</td>
+      <td style="padding-left:10px; padding-right:10px;">{tgl_pulang}</td>
+      <td style="padding-left:10px; padding-right:10px;">{tgl_tagihan}</td>
+      <td style="padding-left:10px; padding-right:10px;">{due_bulan}</td>
+      <td style="padding-left:10px; padding-right:10px;">{no_invoice}</td>
+      <td style="padding-left:10px; padding-right:10px;">{nilai}</td>
+      <td style="padding-left:10px; padding-right:10px;">{dibayar}</td>
+      <td style="padding-left:10px; padding-right:10px;">{saldo}</td>
+      <td style="padding-left:10px; padding-right:10px;">{tgl_kirim}</td>
+      <td style="padding-left:10px; padding-right:10px;">{tgl_bayar}</td>
+      <!--<td style="padding-left:10px; padding-right:10px;">{tgl_pembayaran}</td>-->
+    </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+  </table>
+</div>
+<p>&nbsp;</p>
+</body>
+</html>
+
+<!-- end rekap_piutang.html -->

@@ -1,0 +1,69 @@
+<!-- start farmasi.list_obat_barang -->
+<script type="text/javascript">
+Ext.onReady(function(){
+    Ext.QuickTips.init();
+
+    var proxy = new Ext.data.HttpProxy({
+        url: '?mod=farmasi_list_obat_barang&data=1&{MYSID}',
+		method: 'post'
+    });
+
+    var dstore = new Ext.data.JsonStore({
+    url: '?mod=farmasi_list_obat_barang&data=1&{MYSID}',
+    proxy: proxy,
+    fields: ['no', 'kode', 'nama', 'gol'],
+    totalProperty: 'totalCount',
+    root: 'matches'
+    });
+    dstore.load();
+
+    var grid = new Ext.grid.GridPanel({
+    store: dstore,
+        columns: [
+        {id:'no', header: "no", width: '2%',  sortable: false, dataIndex: 'no'},
+		{id:'kode', header: "kode", width: '5%',  sortable: true, dataIndex: 'kode'},
+        {id: 'nama', header: "nama", width: '', sortable: true, dataIndex: 'nama'},
+		{id: 'gol', header: "gol", width: '5%', sortable: true, dataIndex: 'gol'}		
+        ],
+        stripeRows: true,
+        autoExpandColumn: 'nama',
+        height:350,
+        width: '99%',
+        title:'Data Obat dan Barang'
+    });
+
+    var search = new Ext.FormPanel({
+        labelWidth: 150, 
+        frame:true,
+        title: 'Cari Data Obat dan Barang',
+        bodyStyle:'padding:5px 5px 0',
+        width: '99%',
+        defaults: {width: 230},
+        defaultType: 'textfield',
+        items: 
+    [{
+            fieldLabel: 'Search regular expression',
+            name: 'pattern',
+        id: 'pattern'
+    }],
+    buttons: [{
+            text: 'Search',
+        handler: function() {
+        dstore.load({
+            params: {
+            pattern: document.getElementById('pattern').value
+            }});
+        
+        }
+        }]
+    });
+
+    search.render('search_form');
+    grid.render('search_results');
+});
+</script>
+<br />
+<div id="search_form"></div>
+<br />
+<div id="search_results"></div>
+<!-- end farmasi.list_obat_barang -->

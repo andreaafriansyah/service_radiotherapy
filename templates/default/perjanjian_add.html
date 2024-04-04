@@ -1,0 +1,281 @@
+<!-- start perjanjian_add.html -->
+
+{ERRORMSG}
+<script language="JavaScript">
+
+function chkform_addform(addform)
+{
+  if ((!addform.sex[0].checked) && (!addform.sex[1].checked) )
+  {
+    msgFilterErr('Harap memilih jenis kelamin.',addform.sex[0]);
+    return false;
+  }
+	if (!checkBlank(addform.name_real)) return false;
+	if (!checkBlank(addform.byear)) return false;
+	return true;
+}
+
+function _reload()
+{
+	addform.action = "?mod=patient_act_detail&reload=yes&{SID}&#row_penjamin";
+	addform.submit();
+}
+
+function search_area(vid)
+{	
+	addform.action = "?mod=perjanjian_baru&cmd=janji_baru_new&aid=" + vid.value + "&{SID}";
+	addform.submit();
+}
+
+function is_umur(f,um)
+{
+	var d = new Date();
+	var myDate = d.getYear();
+	f.bdate.value = 01;
+	f.bmonth.value = 01;	
+	f.byear.value = myDate - um.value;	
+}
+</script>
+<form action="?mod=perjanjian_baru&cmd=janji_baru_act&{SID}" name="addform" method="post" ENCTYPE="multipart/form-data" onSubmit="return chkform_addform(this)">
+  <table width="100%"  cellspacing="0" >
+    <tr> 
+      <td bgcolor="677E88"><img src="images/icon/tindakan.gif" width="27" height="17" align="absmiddle"><font color="#FFFFFF" size="2"> 
+        {Person registration}</font></td>
+    </tr>
+    <tr>
+      <td height="25"><font color=#ff0000>&nbsp;{REG_DATE}</font>: &nbsp;{DATENOW}&nbsp; 
+        {TIMENOW}</td>
+    </tr>
+  </table>
+  <table width="100%"    >
+    <tr align="left" bgcolor="#ADC2B3"> 
+      <td colspan="5"><font color="#000000">I. {TITLE_P}</font></td>
+    </tr>
+    <tr align="left"> 
+      <td width="24" align="right" bgcolor="EAF6EC">1.</td>
+      <td colspan="2" bgcolor="EAF6EC">{NAME_REAL}</td>
+      <td colspan="2" ><i><font size="1"> 
+        <input name="name_real" type="text"  id="name_real" value="{VNAME_REAL}" size="44" maxlength="127">
+        {NAME_PATIENT} 
+        <!-- <br>
+        <input name="name_marga" type="text"  id="name_marga" value="{VNAME_MARGA}" size="44" maxlength="63">
+        {NAME_F} -->
+        </font></i> </td>
+    </tr>
+    <tr align="left"> 
+      <td align="right" bgcolor="EAF6EC">4.</td>
+      <td colspan="2" bgcolor="EAF6EC">{BIRTH_PLACE}<BR>
+         {DATE_BIRTH}</td>
+      <td colspan="2" ><input name="birth_place" type="text"  id="birth_place" value="{VBIRTH_PLACE}" maxlength="200">
+			&nbsp;Umur <input name="umur" type="text"  id="umur" size="6" maxlength="4" onChange="is_umur(this.form,this);">
+			<br>
+        {Tanggal} 
+        <input name="bdate" type="text" id="bdate" value="{BDATE}" size="3" >
+        /{Bulan} 
+        <input name="bmonth" type="text" id="bmonth" value="{BMONTH}" size="3" >
+        /{Tahun} 
+        <input name="byear" type="text"  value="{BYEAR}" size="6" maxlength="4">
+        <br>
+        {Note:Isi_tgl/bln/thn_dengan_angka}</td>
+    </tr>
+    <tr align="left"> 
+      <td align="right" bgcolor="EAF6EC">5.</td>
+      <td colspan="2" bgcolor="EAF6EC">{SEX}</td>
+      <td colspan="2" ><input name="sex" type="radio" value="m" {MALE_CHECKED}>
+        {MALE} 
+        <input type="radio" name="sex" value="f" {FEMALE_CHECKED}>
+        {FEMALE} </td>
+    </tr>
+    <tr align="left"> 
+      <td align="right" bgcolor="EAF6EC">6.</td>
+      <td colspan="2" bgcolor="EAF6EC">{STATUS}</td>
+      <td colspan="2" >{VSTATUS}</td>
+    </tr>
+    <tr align="left"> 
+      <td align="right" bgcolor="EAF6EC">9.</td>
+      <td colspan="2" bgcolor="EAF6EC">{RELIGION}</td>
+      <td colspan="2" > 
+        <!-- <input name="religion" type="text"  id="religion" value="{VRELIGION}" maxlength="127"> -->
+        <input type="radio" name="religion" value="islam" {CHK_RELIGION_1}>
+        {Islam} 
+        <input type="radio" name="religion" value="kristen" {CHK_RELIGION_2}>
+        {Kristen} 
+        <input type="radio" name="religion" value="katholik" {CHK_RELIGION_3}>
+        {Katholik} 
+        <input type="radio" name="religion" value="budha" {CHK_RELIGION_4}>
+        {Budha} 
+        <input type="radio" name="religion" value="hindu" {CHK_RELIGION_5}>
+        {Hindu} <br> <input type="radio" name="religion" value="kepercayaan" {CHK_RELIGION_6}>
+        {Kepercayaa}n 
+        <input type="radio" name="religion" value="lain2" {CHK_RELIGION_7}>
+        {Lain-lain}</td>
+    </tr>
+    <tr align="left"> 
+      <td align="right" bgcolor="EAF6EC">10.</td>
+      <td colspan="2" bgcolor="EAF6EC">{LAST_EDU}</td>
+      <td colspan="2" >{VLAST_EDU}</td>
+    </tr>
+    <tr align="left"> 
+      <td align="right" bgcolor="EAF6EC">11.</td>
+      <td colspan="2" bgcolor="EAF6EC">{JOB}</td>
+      <td colspan="2" >
+	  <!-- input name="job" type="text"  id="job" value="{VJOB}" size="35" maxlength="63" -->
+      {VK}      </td>
+    </tr>
+    <tr align="left"> 
+      <td height="22" align="right" bgcolor="EAF6EC">&nbsp;</td>
+      <td colspan="2" bgcolor="EAF6EC">&nbsp;</td>
+      <td colspan="2" >&nbsp;</td>
+    </tr>
+    <tr align="left"> 
+      <td align="right" bgcolor="EAF6EC">&nbsp;</td>
+      <td colspan="2" bgcolor="#FFD2D2"><font color="#FF0000">{Catatan_Penting} </font> </td>
+      <td colspan="2" bgcolor="#FFD2D2"><input name="vip_position" type="text"  id="vip_position" value="{VVIP_POSITION}" size="35"></td>
+    </tr>
+    <tr align="left"> 
+      <td align="right" bgcolor="EAF6EC">12.</td>
+      <td colspan="4" bgcolor="EAF6EC">{ADDR_DESC}</td>
+    </tr>
+    <tr align="left"> 
+      <td align="right" bgcolor="EAF6EC">&nbsp;</td>
+      <td width="147" bgcolor="EAF6EC">{ADDR_STR}</td>
+      <td colspan="3" ><input name="addr_str" type="text"  id="addr_str2" value="{VADDR_STR}" size="50" maxlength="63"></td>
+    </tr>
+    <tr align="left"> 
+      <td align="right" bgcolor="EAF6EC">&nbsp;</td>
+      <td bgcolor="EAF6EC">RT</td>
+      <td ><input name="rt" type="text"  id="rt" value="{VRT}" size="6"></td>
+      <td bgcolor="EAF6EC">RW</td>
+      <td ><input name="rw" type="text"  id="rw" value="{VRW}" size="6"></td>
+    </tr>
+    <tr align="left">
+      <td align="right" bgcolor="EAF6EC">&nbsp;</td>
+      <td bgcolor="EAF6EC">{KELURAHAN}</td>
+      <td >{VKEL}
+      <input name="kelurahan" type="hidden"  id="kelurahan" value="{VKELURAHAN}" maxlength="63" /></td>
+      <td width="191" bgcolor="EAF6EC">{KECAMATAN}</td>
+      <td width="378" ><input name="kecamatan" type="text"  id="kecamatan" value="{VKECAMATAN}" maxlength="63" /></td>
+    </tr>
+    <tr align="left"> 
+      <td align="right" bgcolor="EAF6EC">&nbsp;</td>
+      <td bgcolor="EAF6EC"><!-- {KELURAHAN} -->
+      {KABUPATEN}</td>
+      <td width="211" ><input name="kabupaten" type="text"  id="kabupaten" value="{VKABUPATEN}" maxlength="63" /></td>
+      <td bgcolor="EAF6EC">{PH_NR}</td>
+      <td ><input name="ph_code" type="text"  id="ph_code" value="{VPH_CODE}" size="6" maxlength="4" />
+          <input name="ph_nr" type="text"  id="ph_nr" value="{VPH_NR}" maxlength="10" />      </td>
+    </tr>
+    <tr align="left"> 
+      <td align="right" bgcolor="EAF6EC">&nbsp;</td>
+      <td bgcolor="EAF6EC">{ADDR_ZIP}</td>
+      <td ><input name="addr_zip" type="text"  id="addr_zip2" value="{VADDR_ZIP}" maxlength="7" /></td>
+      <td bgcolor="EAF6EC">{MOBILE_NR}</td>
+      <td ><input name="mobile_nr" type="text"  id="mobile_nr" value="{VMOBILE_NR}" maxlength="16" /></td>
+    </tr>
+    <!-- tr align="left"> 
+      <td align="right" bgcolor="EAF6EC">&nbsp;</td>
+      <td bgcolor="EAF6EC">&nbsp;</td>
+      <td >&nbsp;</td>
+      <td bgcolor="EAF6EC">&nbsp;</td>
+      <td >&nbsp;</td>
+    </tr -->
+    <tr align="left"> 
+      <td height="22" align="right" bgcolor="EAF6EC">&nbsp;</td>
+      <td colspan="4" bgcolor="EAF6EC">&nbsp;</td>
+    </tr>
+    <!-- <tr align="left"> 
+      <td align="right" bgcolor="EAF6EC">14.</td>
+      <td colspan="2" bgcolor="EAF6EC">{GUARANTOR}</td>
+      <td colspan="2" ><input name="guarantor" type="text"  id="guarantor" value="{VGUARANTOR}" maxlength="127"></td>
+    </tr> -->
+    <tr align="left"> 
+      <td colspan="5" bgcolor="#ADC2B3"><b>III. {KETERANGAN KELUARGA} </b></td>
+    </tr>
+    <tr align="left"> 
+      <td align="right" bgcolor="EAF6EC">1.</td>
+      <td colspan="2" bgcolor="EAF6EC">{CONTACT_PERSON} :</td>
+      <td colspan="2" ><input name="contact_person" type="text"  id="contact_person" value="{VCONTACT_PERSON}" maxlength="250"></td>
+    </tr>
+    <tr align="left"> 
+      <td align="right" bgcolor="EAF6EC">2.</td>
+      <td colspan="2" bgcolor="EAF6EC">{CONTACT_RELATION}</td>
+      <td colspan="2" ><input name="contact_relation" type="text"  id="contact_relation" value="{VCONTACT_RELATION}" maxlength="31"></td>
+    </tr>
+    <tr align="left"> 
+      <td align="right" bgcolor="EAF6EC">&nbsp;</td>
+      <td bgcolor="EAF6EC">&nbsp;</td>
+      <td >&nbsp;</td>
+      <td bgcolor="#EAF6EC">&nbsp;</td>
+      <td >&nbsp;</td>
+    </tr>
+    <tr align="left"> 
+      <td align="right" bgcolor="EAF6EC">&nbsp;</td>
+      <td bgcolor="EAF6EC">{Nama_Ayah}</td>
+      <td ><input name="ayah" type="text"  id="ayah" value="{VAYAH}"></td>
+      <td bgcolor="#EAF6EC">{Pekerjaan_Ayah}</td>
+      <td ><input name="kerja_ayah" type="text"  id="kerja_ayah" value="{VKERJA_AYAH}"></td>
+    </tr>
+    <tr align="left"> 
+      <td align="right" bgcolor="EAF6EC">&nbsp;</td>
+      <td bgcolor="EAF6EC">{Nama_Ibu}</td>
+      <td ><input name="ibu" type="text"  id="ibu" value="{VIBU}"></td>
+      <td bgcolor="#EAF6EC">{Pekerjaan_Ibu}</td>
+      <td ><input name="kerja_ibu" type="text"  id="kerja_ibu" value="{VKERJA_IBU}"></td>
+    </tr>
+    <tr align="left"> 
+      <td align="right" bgcolor="EAF6EC">&nbsp;</td>
+      <td bgcolor="EAF6EC">{Nama_Sutri}</td>
+      <td ><input name="sutri" type="text"  id="sutri" value="{VSUTRI}"></td>
+      <td bgcolor="#EAF6EC">{Pekerjaan_Sutri}</td>
+      <td ><input name="kerja_sutri" type="text"  id="kerja_sutri" value="{VKERJA_SUTRI}"></td>
+    </tr>
+  </table>
+   <table width="100%"> 
+ <tr align="left"> 
+      <td colspan="3" bgcolor="#ADC2B3"><font size="2"><img src="images/icon/patient1.gif" width="20"  align="absmiddle"></font>        {REGISTRASI}</td>
+    </tr>
+    <tr id="row_penjamin">
+      <td width="24" align="left" bgcolor="EAF6EC">&nbsp;</td> 
+      <td width="211" height="17" align="left" bgcolor="EAF6EC">{PENJAMIN} </td>
+      <td width="569" align="left" >{VPENJAMIN}</td>
+    </tr>
+    <tr id="jamin" style="display :{DISP}">
+      <td align="left" bgcolor="EAF6EC">&nbsp;</td> 
+      <td height="17" align="left" bgcolor="EAF6EC">{PENJAMIN_A}</td>
+      <td align="left" >{VPENJAMIN_A}</td>
+    </tr>
+    <tr id="jamin1" style="display :{DISP}">
+      <td align="left" bgcolor="EAF6EC">&nbsp;</td> 
+      <td height="17" align="left" bgcolor="EAF6EC">{NOPEG} / No. Polis</td>
+      <td align="left" ><input name="nopeg" type="text"  id="nopeg2" value="{VNOPEG}"></td>
+    </tr>
+    <tr id="jamin2" style="display :{DISP}">
+      <td align="left" bgcolor="EAF6EC">&nbsp;</td> 
+      <td height="17" align="left" bgcolor="EAF6EC">{NAMAPEG}</td>
+      <td align="left" ><input name="nama_pegawai" type="text"  id="nama_pegawai2" value="{VNAMAPEG}"></td>
+    </tr>
+    <tr id="jamin3" style="display :{DISP}">
+      <td align="left" bgcolor="EAF6EC">&nbsp;</td> 
+      <td height="17" align="left" bgcolor="EAF6EC">{BAGIAN}</td>
+      <td align="left" > <input name="bagian" type="text"  id="bagian" value="{VBAGIAN}"></td>
+    </tr>
+    <tr id="jamin4" style="display :{DISP}">
+      <td align="left" bgcolor="EAF6EC">&nbsp;</td> 
+      <td height="17" align="left" bgcolor="EAF6EC">{GROUP}</td>
+      <td align="left" > <input name="subgroup" type="text"  id="subgroup2" value="{VGROUP}"></td>
+    </tr>
+    <tr id="jamin5" style="display :{DISP}">
+      <td align="left" bgcolor="EAF6EC">&nbsp;</td>
+      <td height="17" align="left" bgcolor="EAF6EC">{HUBPEG}</td>
+      <td align="left" ><input name="hub_pegawai" type="text"  id="hub_pegawai" value="{VHUBPEG}"></td>
+    </tr>
+  </table> 
+  <p align="center"> 
+    <input name="kirim" type="submit" id="kirim2"  value="{SUBMIT}">
+    <input name="pid" type="hidden" id="pid"  value="{VPID}">
+	<input name="peid" type="hidden" id="peid"  value="{VPEID}">
+	<input name="edit" type="hidden" id="edit" value="yes">
+    <input name="batal" type="button" id="batal2"  value="{CANCEL}" onClick="history.go(-1);">
+  </p>
+</form>
+<!-- end perjanjian_add.html -->

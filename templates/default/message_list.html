@@ -1,0 +1,145 @@
+<!-- START: message_list.html -->
+
+<script language="JavaScript">
+    function docheck_box_msg (y, z, start, end, ops)
+    {
+        var i, obj, chk;
+
+        chk = MWJ_findObj(chk_all);
+        // chk.checked = true;
+
+        for (i = start; i <= end; i++)
+        {
+            obj = MWJ_findObj(y + i + z);
+
+            if (obj != null) obj.checked = ops;
+        }
+    }
+
+    function deleteAllMessages (empty)
+    {
+        if (!empty && confirm('{Anda yakin akan menghapus semua pesan} ?'))
+            window.locationClick='?mod=messages&cmd=deleteAllMessages&{SID}';
+    }
+
+    function deleteMessages (idPref, idSuf, start, end)
+    {
+        var objID;
+        var isChecked = false;
+
+        for (var i = start; i <= end; i++)
+        {
+            objID = GetObjectByName(idPref + i + idSuf);
+
+            if (objID != null && objID.checked)
+            {
+                isChecked = true;
+                break;
+            }
+        }
+
+        if (isChecked)
+        {
+            if (confirm('{Anda yakin akan menghapus pesan terpilih} ?'))
+            {
+                document.frmMessages.action = '?mod=messages&cmd=listMessages&act=delete&{SID}';
+                return true;
+            }
+        }
+        else
+            alert ('anda belum memilih pesan..!');
+
+        return false;
+    }
+
+    function markAsRead (idPref, idSuf, start, end)
+    {
+        var objID;
+        var isChecked = false;
+
+        for (var i = start; i <= end; i++)
+        {
+            objID = GetObjectByName(idPref + i + idSuf);
+
+            if (objID != null && objID.checked)
+            {
+                isChecked = true;
+                break;
+            }
+        }
+
+        if (isChecked)
+        {
+            if (confirm('{Anda yakin akan menandai pesan terpilih} ?'))
+            {
+                document.frmMessages.action = '?mod=messages&cmd=listMessages&act=mark_read&{SID}';
+                return true;
+            }
+        }
+        else
+            alert ('anda belum memilih pesan..!');
+
+        return false;
+    }
+</script>
+
+<div class="general-container">
+    <form name="frmMessages" id="frmMessages" method="POST" action="" class="forms">
+        <header>
+            <div class="search-toggle"></div>
+
+            {{Messages}}
+        </header>
+
+        <table width="100%" class="typ2">
+            <thead>
+                <tr>
+                    <th width="18" align="center">
+                        <input type="checkbox" name="masterCheckbox" id="chk_all" value="" onClick="javascript: docheck_box_msg('vMeid[', ']', {VCHKSTART}, {VCHKEND}, this.checked);" />
+                    </th>
+                    <th width="18" align="center"><img src="images/icon/msg-attachment.gif" width="18" height="18" /></th>
+                    <th width="30%" align="center">{DARI}</th>
+                    <th width="47%" align="center">{SUBYEK}</th>
+                    <th width="23%" align="center">{TANGGAL}</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- BEGIN DYNAMIC BLOCK: row_empty -->
+                <tr>
+                    <td height="22" colspan="5" align="center"><font color="#FF0000">{Tidak_ada_pesan}!</font></td>
+                </tr>
+                <!-- END DYNAMIC BLOCK: row_empty -->
+
+                <!-- BEGIN DYNAMIC BLOCK: row_message -->
+                <tr onmouseout="javascript: this.style.backgroundColor = '{VBGCOLOR}';this.style.color = '#000000';"onmouseover="javascript: this.style.backgroundColor = '#E0E4E4';this.style.color = '#339900';" style="background-color: {VBGCOLOR}; color: #000000;">
+                    <td align="center">
+                        <input type="checkbox" name="vMeid[{VCHKNUM}]" id="vMeid[{VCHKNUM}]" value="{VMEID}" />
+                    </td>
+                    <td align="center">{VATTACH}</td>
+                    <td>
+                        <img src="images/icon/{VIMG_MSGSTATUS}" width="18" height="18" align="absmiddle" />
+                        <a href="?mod=messages_read&meid={VMEID}&act=read&{SID}" title="Baca Pesan Ini">{VFROM}</a>
+                    </td>
+                    <td>
+                        <a href="?mod=messages_read&meid={VMEID}&act=read&{SID}" title="Baca Pesan Ini">{VSUBYEK}</a>
+                    </td>
+                    <td>{VDATE}</td>
+                </tr>
+                <!-- END DYNAMIC BLOCK: row_message -->
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td colspan="5" class="paging">{NAVBAR}</td>
+                </tr>
+            </tfoot>
+        </table>
+
+        <footer>
+            <input class="btn btn-primary" type="submit" name="doDeleteMessages" id="doDeleteMessages" value="{Hapus_Pilihan}" onClick="javascript: return deleteMessages('vMeid[', ']', {VCHKSTART}, {VCHKEND});" />
+            <input class="btn btn-primary" type="submit" name="doMarkAsRead" id="doMarkAsRead" value="{{Mark As Read}}" onClick="javascript: return markAsRead('vMeid[', ']', {VCHKSTART}, {VCHKEND});" />
+            <input class="btn btn-default" type="button" name="doDeleteMessagesAll" id="doDeleteMessagesAll" value="{Hapus_ Semua}" style="display: none;" onClick="javascript: deleteAllMessages({VMSGEMPTY});" />
+        </footer>
+    </form>
+</div>
+
+<!-- END: message_list.html -->

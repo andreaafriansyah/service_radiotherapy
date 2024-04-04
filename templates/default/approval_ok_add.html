@@ -1,0 +1,215 @@
+<!-- START: approval_ok_add.html -->
+
+<script src="assets/scripts/jquery.maskedinput.js" type="text/javascript"></script>
+<script type="text/javascript">
+    jQuery(function($)
+    {
+        $("#jam").mask("99:99");
+    });
+
+    function lihatJadwal ()
+    {
+        NewWindow('?mod=janji_operasi_nh&cmd=cari_jadwal&osj_name={OSJ_NAME}&{SID}', 'cari_pasien', 900, 600, 'yes');
+    }
+
+    function addjadwal (orrid_pilih, tgl1_pilih, jam, menit, estimasi_waktu, nmor)
+    {
+        $('#tgl').val(tgl1_pilih);
+        $('#jam').val(jam+":"+menit);
+        $('#orrid').val(orrid_pilih);
+        $('#lama_ok').val(estimasi_waktu);
+    }
+
+    function doAdmit ()
+    {
+        var approve = document.getElementById('approve');
+        var reject = document.getElementById('reject');
+        var pemeriksaan_pa_t = document.getElementById('pemeriksaan_pa_t');
+        var pemeriksaan_pa_f = document.getElementById('pemeriksaan_pa_f');
+
+        /* myTask : editable surat persetujuan operasi */
+        var spo_a = document.getElementById('spo_a');
+        var spo_t = document.getElementById('spo_t');
+
+        if (!checkBlank(frm.orrid)) return false;
+
+        if (pemeriksaan_pa_t.checked == false && pemeriksaan_pa_f.checked == false)
+        {
+            alert('Harap Pilih Pemeriksaan PA Terlebih Dahulu');
+            return false;
+        }
+
+        /* myTask : editable surat persetujuan operasi */
+        if (spo_a.checked == false && spo_t.checked == false)
+        {
+            alert('Surat Persetujuan Operasi belum dipilih');
+            return false;
+        }
+
+        if (approve.checked == false && reject.checked == false)
+        {
+            alert('Harap Pilih Status Approval Terlebih Dahulu');
+            return false;
+        }
+
+        if (!checkBlank(frm.ket_app)) return false;
+
+        if (window.confirm('Simpan Data ? '))
+            frm.submit();
+
+        return false;
+    }
+</script>
+
+<div class="general-container">
+
+<form name="frm" id="frm" method="POST" action="?mod=operasi_noheader&cmd=approval_ok_act&{SID}" class="forms">
+    <input type="hidden" name="ooid" id="ooid" value="{VOOID}" />
+	<input type="hidden" name="from" id="from" value="{VFROM}" />
+
+    <header>
+        <div class="search-toggle"></div>
+
+        {TITLE}
+    </header>
+
+    <div class="form-bg padding-10">
+        <fieldset class="fth">
+            <div>
+                <label>{TGL}</label>
+                <input class="float" style="width: 120; text-align: center;" type="text" name="tgl" id="tgl" value="{VTGL}" readonly="" />
+                <span class="float append fas fa-calendar-alt" onclick="return showCalendar('tgl', 'dd-mm-y')"></span>
+                <span class="float" style="width: 50;text-align: center;">{JAM}</span>
+                <input class="float" name="jam" type="text" id="jam" value="{VJAM}" maxlength="5" style="width: 50;" />
+                <input type="hidden" name="lama_ok" id="lama_ok" value="{VLAMA_OK}" />&nbsp;
+                <input class="btn btn-small btn-default" type="button" name="jam_ok" id="jam_ok" value="{PILIH_OK}" onclick="lihatJadwal();" style="float: left; margin-left: 10px;" />
+            </div>
+        </fieldset>
+
+        <fieldset class="fth">
+            <div>
+                <label>{RUANG}</label>
+                {VRUANG}
+            </div>
+        </fieldset>
+
+        <!-- <fieldset class="fot">
+            <div>
+                <label>{OR_TYPE}</label>
+                {VOR_TYPE}
+            </div>
+        </fieldset> -->
+
+        <fieldset class="fth">
+            <div>
+                <label>{OR_USE}</label>
+                {VOR_USE}
+            </div>
+        </fieldset>
+
+        <fieldset class="fth">
+            <div>
+                <label>{{KELAS TARIF}}</label>
+                {VKELAS}
+            </div>
+        </fieldset>
+
+        <div class="clear-fix"></div>
+
+
+        <fieldset class="fth">
+            <div>
+                <label>{DIAG}</label>
+                {VDIAG}
+            </div>
+        </fieldset>
+
+        <fieldset class="fth">
+            <div>
+                <label>{BERAT_BADAN}</label>
+                {VBERAT_BADAN}
+            </div>
+        </fieldset>
+
+        <fieldset class="fth">
+            <div>
+                <label>{TENSI}</label>
+                {VTENSI}
+            </div>
+        </fieldset>
+
+        <fieldset class="fth">
+            <div>
+                <label>{DOK_OP}</label>
+                {VDOK_OP}
+            </div>
+        </fieldset>
+
+        <div class="clear-fix"></div>
+
+        <fieldset class="hlf">
+            <div>
+                <label>{PROGRAM_OK}</label>
+                {VPROGRAM_OK}
+            </div>
+        </fieldset>
+
+        <fieldset class="fth">
+            <div>
+                <label>{JEN_ANAS}</label>
+                {VJEN_ANAS}
+            </div>
+        </fieldset>
+
+        <fieldset class="fth">
+            <div>
+                <label>{RIW_PEN}</label>
+                {VRIW_PEN}
+            </div>
+        </fieldset>
+
+        <div class="clear-fix"></div>
+
+
+        <fieldset class="fot">
+            <div>
+                <label>{SURAT}</label>
+                <!-- # myTask : editable surat persetujuan operasi {VSURAT} -->
+                <input type="radio" name="spo" id="spo_a" value="1" {VSPO_A} /> Sudah Ada &nbsp;&nbsp;
+                <input type="radio" name="spo" id="spo_t" value="0"  {VSPO_T} /> Belum Ada
+            </div>
+        </fieldset>
+
+        <fieldset class="fot">
+            <div>
+                <label>{PA}</label>
+                <input type="radio" name="pemeriksaan_pa" id="pemeriksaan_pa_t" value="t" /> YA &nbsp;&nbsp;
+                <input type="radio" name="pemeriksaan_pa" id="pemeriksaan_pa_f" value="f" /> Tidak
+            </div>
+        </fieldset>
+
+        <fieldset class="fot">
+            <div>
+                <label>{APP}</label>
+                <input type="radio" name="stat_id" id="approve" value="1" /> {APP} &nbsp;&nbsp;
+                <input type="radio" name="stat_id" id="reject" value="2" /> {REJ}
+            </div>
+        </fieldset>
+
+        <div class="clear-fix"></div>
+
+        <fieldset>
+            <div>
+                <label>{KET_APP}</label>
+                <textarea name="ket_app" id="ket_app" rows="4" cols="40"></textarea>
+            </div>
+        </fieldset>
+    </div>
+
+    <footer>
+        <input class="btn btn-small btn-primary" type="button" name="save" id="save" value="{SAVE}" onclick="doAdmit();" />
+        <input class="btn btn-small btn-default" type="button" name="close" id="close" value="{CLOSE}" onclick="window.close();" />
+    </footer>
+</form>
+</div>
+<!-- END: approval_ok_add.html -->

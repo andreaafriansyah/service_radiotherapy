@@ -1,0 +1,123 @@
+<!-- start patient_radiologi_form_isinpatient.html -->
+<script language="JavaScript1.2">
+
+/*	
+function tambah(nm,vl)
+{
+	var newE = window.opener.document.createElement("OPTION");
+	newE.text = nm;
+	newE.value = vl;
+	newE.selected = true;
+	window.opener.document.frm.rsid.options.add(newE);
+	return true;
+}
+function kurang(vl)
+{
+	var f = window.opener.document.frm;
+	var maxnum = f.rsid.options.length;
+	for(i=0;i<maxnum;i++)
+	{
+		if (f.rsid.options[i].value==vl)
+		{
+	 		f.rsid.options[i] = null;
+		}
+	}
+	return true;
+}
+function update_item(obj,nm,vl,k,hrg,except)
+{
+	var f = window.opener.document.frm;
+	if (obj.checked)
+	{
+		document.frm.total.value=(parseInt(document.frm.total.value)+parseInt(hrg))+',00';
+		f.total.value=(parseInt(f.total.value)+parseInt(hrg))+',00';
+		k.bgColor="#BEBEBE";
+		//tambah(nm,vl);		
+		window.opener.add_param(nm,vl);
+		if(except!="")
+		{
+			window.alert('Test radiologi "'+except+'" tidak dijamin perusahaan/asuransi');
+		}
+
+	}
+	else
+	{
+		document.frm.total.value=(parseInt(document.frm.total.value)-parseInt(hrg))+',00';
+		f.total.value=(parseInt(f.total.value)-parseInt(hrg))+',00';
+		k.bgColor="";
+		kurang(vl);		
+	}
+}
+function cek_toogle()
+{
+	var obj;
+	var k = "k";
+	var f = window.opener.document.frm;
+	var maxnum = f.rsid.options.length;
+	document.frm.total.value=f.total.value;
+	for(i=0;i<maxnum;i++)
+	{
+		for (j=0;j<={MAXELEMENT};j++)
+		{
+			if (f.rsid.options[i].value==document.frm.elements[j].value)
+			{
+				document.frm.elements[j].checked = true;
+				rsid = f.rsid.options[i].value;
+				obj = document.all('k'+rsid);
+				obj.bgColor="#BEBEBE";
+			}
+		}
+	}
+}
+*/
+
+function updateRecipients(objChk, text, value, type)
+{
+  if (objChk.checked) {
+//	alert(' dipilih ' + text + ' , ' + value + ' , ' + type);
+    window.opener.addRecipient(text, value, type);
+  } else {
+ //	alert(' remove ' + text + ' , ' + value + ' , ' + type);
+   window.opener.removeRecipient(value, type);
+  }
+}
+
+
+function updateRecipientsByAll(objRadio1, text, value1, value2, type)
+{
+  if (value1 == 'allemployes') {
+	  window.opener.addRecipient(text, value1, type);
+	  window.opener.removeRecipient(value2, type);
+	} else {
+	  window.opener.addRecipient(text, value2, type);
+		window.opener.removeRecipient(value1, type);
+	}
+}
+
+</script>  
+<body onLoad="return cek_toogle();">  
+<form action="?mod=act_set_isinpatient&pid={PID}&tipe={TIPE}&cmd=admit_radiologi" name="frm" method="post">
+<table width="100%"    >
+<tr> 
+	<td width="100%" height="21" colspan="2" >{Paket Tindakan} </td>
+</tr>
+</table>
+<table width="100%"  align="left"  >
+
+<!-- BEGIN DYNAMIC BLOCK: row -->
+<tr>
+	<td>&nbsp;&nbsp;&nbsp;<input type="checkbox" name="vID[{VCHKNUM}]" value="{VID}" onClick="javascript: updateRecipients(this, '{VNAME}', '{VID}', '{VTYPE}');">&nbsp;{VNAME}</td>
+	</tr>
+
+<!-- END DYNAMIC BLOCK: row -->
+<tr>
+<td>&nbsp;</td>
+</tr>
+<tr>
+  <td align="center" colspan="3">
+        &nbsp;&nbsp;&nbsp; <input type="button" name="submitBtn2" value="{Tutup} "  onClick="window.close();">  </td>
+</tr>
+</table>
+</form>
+</body>		
+<!-- end patient_radiologi_form_isinpatient.html -->

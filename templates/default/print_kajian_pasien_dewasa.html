@@ -1,0 +1,807 @@
+<!-- start print_kajian_pasien_dewasa.html -->
+<div class="print_function">
+  <input name="button2" type="button"  onClick="JavaScript:window.print();" value = "Print"  />
+  <input type="button" value = "Tutup" onClick="JavaScript:window.close();"  >
+</div>
+
+<div class="print">
+	<h1>{PENGKAJIAN}</h1>
+	<div id="t1">
+		<table width="100%">
+			<tbody>
+				<tr>
+					<td colspan="4" class="group tits">IDENTITAS DAN DIAGNOSA MEDIK</td>
+				</tr>
+				<tr>
+					<td colspan="4" class="group tits">Identitas</td>
+				</tr>
+				<tr>
+					<td class="label" width="20%">Nama Lengkap</td>
+					<td width="30%">: {NAME_REAL}</td>
+					<td class="label" width="20%">No. RM</td>
+					<td width="30%">: {PID}</td>
+				</tr>
+				<tr>
+					<td class="label">Umur</td>
+					<td>: {UMURP}</td>
+					<td class="label">Ruang / Kelas</td>
+					<td>: {RUANG} / {KELAS}</td>
+				</tr>
+				<tr>
+					<td class="label">Agama</td>
+					<td>: {AGAMA}</td>
+					<td class="label">Tgl/pkl Masuk RS</td>
+					<td>: {TGLMSKRS}</td>
+				</tr>
+				<tr>
+					<td class="label">Pendidikan</td>
+					<td>: {PENDIDIKAN}</td>
+					<td class="label">Tgl/pkl Masuk Pr</td>
+					<td>: {TGLMSKPR}</td>
+				</tr>
+				<tr>
+					<td class="label">Suku</td>
+					<td>: {SUKU}</td>
+					<td class="label">Pekerjaan</td>
+					<td>: {PEKERJAAN}</td>
+				</tr>
+				<tr>
+					<td class="label">Alamat</td>
+					<td>: {ALAMAT}</td>
+					<td class="label">Dokter</td>
+					<td>: {DOKTER}</td>
+				</tr>
+				<tr>
+					<td class="label">Nama Ayah / Suami</td>
+					<td>: {NAMAAYAH}</td>
+					<td class="label">Nama Ibu / Istri</td>
+					<td>: {NAMAIBU}</td>
+				</tr>
+				<tr>
+					<td class="label">Pekerjaan Ayah / Suami</td>
+					<td>: {PEKERJAANAYAH}</td>
+					<td class="label">Pekerjaan Ibu / Istri</td>
+					<td>: {PEKERJAANIBU}</td>
+				</tr>
+				<tr>
+					<td class="label">Umur Ayah / Suami</td>
+					<td>: {UMURAYAHP}</td>
+					<td class="label">Umur Ibu / Istri</td>
+					<td>: {UMURIBUP}</td>
+				</tr>
+				<tr>
+					<td class="label">Sumber Data</td>
+					<td colspan="3">: {SBR}</td>
+				</tr>
+				<tr>
+					<td class="label">Nama</td>
+					<td>: {NAMALAIN}</td>
+					<td class="label">Hubungan dengan Pasien</td>
+					<td>: {HUBUNGAN_NAMALAIN}</td>
+				</tr>
+				<tr>
+					<td colspan="4" class="group tits">Diagnosa Medik</td>
+				</tr>
+				<tr><td colspan="4">{DIAGNOSA}</td></tr>
+			</tbody>
+		</table>
+	</div>
+	<br/>
+	<div id="t2">
+		<table width="100%">
+			<tbody>
+				<tr>
+					<td colspan="4" class="group tits">ANAMNESE</td>
+				</tr>
+				<tr>
+					<td colspan="4" class="group tits">Keluhan Utama</td>
+				</tr>
+				<tr>
+					<td colspan="4">{KELUHANUTAMA}</td>
+				</tr>
+				<tr>
+					<td colspan="4" class="group tits">Riwayat Penyakit Sekarang</td>
+				</tr>
+				<tr>
+					<td colspan="4">{VSAKIT_SEKARANG}</td>
+				</tr>
+				<tr>
+					<td colspan="4" class="group tits">Riwayat Penyakit Sebelumnya</td>
+				</tr>
+				<tr>
+					<td class="label">Pernah Dirawat</td>
+					<td>: {PERNAH_RAWAT}</td>
+					<td  class="label">Sakit apa</td>
+					<td colspan="3">: {VSAKIT_APA}</td>
+				</tr>
+				<tr>
+					<td width="20%" class="label">Dimana</td>
+					<td width="30%">: {DIRAWATDIMANA}</td>
+					<td class="label">Kapan</td>
+					<td>: {KAPANDIRAWAT}</td>
+				</tr>                    
+				<tr>
+					<td class="label">Pernah Operasi</td>
+					<td>: {PERNAH_OP}</td>
+					<td width="20%" class="label">Operasi Apa</td>
+					<td width="30%">: {OPERASIAPA}</td>
+				</tr>
+				<tr>
+					<td class="label">Dimana</td>
+					<td>: {OPERASIDIMANA}</td>
+					<td class="label">Kapan</td>
+					<td>: {KAPANOPERASI}</td>
+				</tr>
+				<tr>
+					<td width="20%" class="label">Lain-lain</td>
+					<td width="30%">: {VLAIN_SAKIT_DULU}</td>
+				</tr>
+				<tr>
+					<td colspan="4" class="group tits">Riwayat Penyakit Keluarga</td>
+				</tr>
+				<tr>
+					<td class="label">Penyakit Menurun</td>
+					<td>: {PENYAKITMENURUN1}</td>
+					<td class="label">Penyakit Menular</td>
+					<td>: {PENYAKITMENURUN2}</td>
+				</tr>
+				<tr>
+					<td colspan="4" class="group tits">Riwayat Alergi</td>
+				</tr>
+				<tr>
+					<td class="label">Obat</td>
+					<td>: {ALERGI_OBAT}</td>
+					<td class="label">Makanan</td>
+					<td>: {ALERGI_MAKAN}</td>
+				</tr>
+				<tr>
+					<td class="label">Lain-lain</td>
+					<td colspan="3">: {VLAIN_ALERGI}</td>
+				</tr>
+				<!--KAJIAN DEWASA-->
+				{KHUSUS_DEWASA1}
+				<tr>
+					<td colspan="4" class="group tits">Riwayat Kelahiran</td>
+				</tr>
+				<tr>
+					<td class="label">Anak Ke</td>
+					<td>: {ANAKKE}</td>
+					<td class="label">Dilahirkan Waktu (Umur Kehamilan)</td>
+					<td>: {DILAHIRKANWAKTUBULAN}</td>
+				</tr>
+				<tr>
+					<td class="label">Penolong Persalinan</td>
+					<td>: {PERSALINAN}</td>
+					<td class="label">BB Lahir</td>
+					<td>: {BBGRAM}</td>
+				</tr>
+				<tr>
+					<td class="label">Cara Persalinan</td>
+					<td colspan="3">: {CR_PERSALINAN}</td>
+				</tr>
+				<tr>
+					<td colspan="4" class="group tits">Riwayat Imunisasi</td>
+				</tr>
+				<tr>
+					<td class="label">BCG</td>
+					<td>: {BCG}</td>
+					<td class="label">DPT</td>
+					<td>: {DPT}</td>
+				</tr>
+				<tr>
+					<td class="label">Polio</td>
+					<td>: {POLIO}</td>
+					<td class="label">Hepatitis</td>
+					<td>: {HEPATITIS}</td>
+				</tr>
+				<tr>
+					<td class="label">Campak</td>
+					<td>: {CAMPAK}</td>
+					<td class="label">Lain-lain</td>
+					<td>: {VLAIN_IMUNISASI}</td>
+				</tr>
+				<tr>
+					<td colspan="4" class="group tits">Riwayat Minum ASI</td>
+				</tr>
+				<tr>
+					<td class="label">Sampai Umur</td>
+					<td>: {ASISAMPAI}</td>
+					<td class="label">Lain-lain</td>
+					<td>: {ASILAIN}</td>
+				</tr>
+				{KHUSUS_DEWASA2}
+				<!--KAJIAN DEWASA-->
+			</tbody>
+		</table>
+	</div>
+
+	<div id="t3">
+		<table width="100%">
+			<tbody>
+				<tr>
+					<td colspan="4" class="group tits">Pemeriksaan Fisik</td>
+				</tr>
+				<tr>
+					<td class="label">Keadaan sakit pasien</td>
+					<td colspan="3">: {KEADAAN_SAKIT}</td>
+				</tr>
+				<tr>
+					<td class="label">Alasan</td>
+					<td colspan="3">: {VALASAN_SAKIT}</td>
+				</tr>
+				<tr>
+					<td colspan="4" class="group tits">Tanda Tanda Vital</td>
+				</tr>
+				<tr>
+					<td colspan="4" class="group tits">Kesadaran ( Kuantitatif (Skala Coma Glasgow))</td>
+				</tr>
+				<tr>
+					<td width="20%" class="label">Respon Buka Mata ( 1 - 4 )</td>
+					<td width="30%">: {VRESPON_MATA}</td>
+					<td width="20%" class="label">Respon Verbal ( 1 - 5 )</td>
+					<td width="30%">: {VRESPON_VERBAL}</td>
+				</tr>
+				<tr>
+					<td class="label">Respon Motorik ( 1 - 5 )</td>
+					<td>: {VRESPON_MOTORIK}</td>
+					<td class="label">Jumlah</td>
+					<td>: {VJML_KESADARAN}</td>
+				</tr>
+				<tr>
+					<td class="label">Kesimpulan</td>
+					<td colspan="3">: {SADAR}</td>
+				</tr>
+				<!--====KAJIAN ANAK====-->
+				{KHUSUS_ANAK1}
+				<tr>
+					<td class="label">Kualitatif</td>
+					<td colspan="3">: {KUALITATIF}</td>
+				</tr>
+				<tr>
+					<td colspan="4" class="group tits">Suhu</td>
+				</tr>
+				<tr>
+					<td width="20%" class="label">Suhu</td>
+					<td width="30%">: {VSUHU} <font style="font-size:15pt">&deg;</font> C</td>
+					<td width="20%" class="label">Cara Pengukuran</td>
+					<td width="30%">: {UKUR_SUHU}</td>
+				</tr>
+				<tr>
+					<td colspan="4" class="group tits">Nadi</td>
+				</tr>
+				<tr>
+					<td width="20%" class="label">Frekuensi</td>
+					<td width="30%">: {FREKUENSI}</td>
+					<td width="20%" class="label">Kekuatan</td>
+					<td width="30%">: {KEKUATAN}</td>
+				</tr>
+				<tr>
+					<td colspan="4" class="group tits">Pernapasan</td>
+				</tr>
+				<tr>
+					<td width="20%" class="label">Pernapasan</td>
+					<td colspan="3">: {VPERNAPASAN} X/menit</td>
+				</tr>
+				<tr>
+					<td width="20%" class="label">Irama</td>
+					<td width="30%">: {IRAMA}</td>
+					<td width="20%" class="label">Jenis Pernapasan</td>
+					<td width="30%">: {JNS_NAPAS}</td>
+				</tr>
+				<tr>
+					<td colspan="4" class="group tits">Tekanan Darah</td>
+				</tr>
+				<tr>
+					<td width="20%" class="label">Tekanan Darah</td>
+					<td colspan="3">: {VTEKAN_DARAH} mmHg</td>
+				</tr>
+				<tr>
+					<td width="20%" class="label">Cara Pengukuran</td>
+					<td width="30%">: {CR_UKUR_DARAH}</td>
+					<td width="20%" class="label">Lokasi Pengukuran</td>
+					<td width="30%">: {LOK_UKUR_DARAH}</td>
+				</tr>                	
+				<tr>
+					<td colspan="4" class="group tits">Pemeriksaaan Fisik Secara Sistematis</td>
+				</tr>
+				<tr>
+					<td colspan="4" class="group tits">Kepala & Rambut</td>
+				</tr>
+				<tr>
+					<td width="20%" class="label">Lingkar Kepala</td>
+					<td width="30%">: {VLINGKAR_KEPALA} Cm</td>
+					<td width="20%" class="label">Ubun-ubun besar dan Sutura</td>
+					<td width="30%">: {UBUN_UBUN}</td>
+				</tr>
+				<tr>
+					<td width="20%" class="label">Kondisi</td>
+					<td width="30%">: {KONDISI_KEPALA}</td>
+					<td width="20%" class="label">Warna Rambut</td>
+					<td width="30%">: {VWARNA_RAMBUT}</td>
+				</tr>
+				<tr>
+					<td width="20%" class="label">Hygiene</td>
+					<td width="30%">: {HYGIENE_KPL}</td>
+					<td width="20%" class="label">Bentuk Wajah</td>
+					<td width="30%">: {BTK_WAJAH}</td>
+				</tr>
+				<tr>
+					<td width="20%" class="label">Kelainan</td>
+					<td width="30%">: {KELAINAN_KPL}</td>
+					<td width="20%" class="label">Lain-lain</td>
+					<td width="30%">: {VLAIN_KEPALA}</td>
+				</tr>
+				{KHUSUS_ANAK2}
+				<!--====KAJIAN ANAK====-->
+				<tr>
+					<td colspan="4" class="group tits">Kulit</td>
+				</tr>
+				<tr>
+					<td width="20%" class="label">Turgor</td>
+					<td width="30%">: {TUGOR}</td>
+					<td width="20%" class="label">Lesi Pada Kulit</td>
+					<td width="30%">: {KULIT_LESI}</td>
+				</tr>
+				<tr>
+					<td width="20%" class="label">Jenis Lesi pd Kulit</td>
+					<td width="30%">: {VJNS_LESI}</td>
+					<td width="20%" class="label">Lain-lain</td>
+					<td width="30%">: {VLAIN_KULIT}</td>
+				</tr>
+				<tr>
+					<td colspan="4" class="group tits">Mata</td>
+				</tr>
+				<tr>
+					<td width="20%" class="label">Palpebrae</td>
+					<td width="30%">: {MATA_PALPEBRAE}</td>
+					<td width="20%" class="label">Sclera</td>
+					<td width="30%">: {MATA_SCLERA}</td>
+				</tr>
+				<tr>
+					<td width="20%" class="label">Konjungtiva</td>
+					<td width="30%">: {MATA_KONJ}</td>
+					<td width="20%" class="label">Pupil</td>
+					<td width="30%">: {PUPIL}</td>
+				</tr>
+				<tr>
+					<td width="20%" class="label">Kanan</td>
+					<td width="30%">: {VMATA_KN} mm</td>
+					<td width="20%" class="label">Kiri</td>
+					<td width="30%">: {VMATA_KR} mm</td>
+				</tr>
+				<tr>
+					<td width="20%" class="label">Alat Bantu</td>
+					<td width="30%">: {MATA_BANTU}</td>
+					<td width="20%" class="label">Lain-lain</td>
+					<td width="30%">: {VLAIN_MATA}</td>
+				</tr>
+				<tr>
+					<td colspan="4" class="group tits">Hidung</td>
+				</tr>
+				<tr>
+					<td width="20%" class="label">Hygiene</td>
+					<td width="30%">: {HIDUNG_HYGIENE}</td>
+					<td width="20%" class="label">Septum Hidung</td>
+					<td width="30%">: {HIDUNG_SEPTUM}</td>
+				</tr>
+				<tr>
+					<td width="20%" class="label">Pengeluaran Sekret</td>
+					<td width="30%">: {HIDUNG_SEKRET}</td>
+					<td width="20%" class="label">Lain-lain</td>
+					<td width="30%">: {VLAIN_HIDUNG}</td>
+				</tr>
+				<tr>
+					<td colspan="4" class="group tits">Telinga</td>
+				</tr>
+				<tr>
+					<td width="20%" class="label">Hygiene</td>
+					<td width="30%">: {TELINGA_HYGIENE}</td>
+					<td width="20%" class="label">Pengeluaran Sekrat</td>
+					<td width="30%">: {TELINGA_SEKRAT}</td>
+				</tr>
+				<tr>
+					<td width="20%" class="label">Alat Bantu</td>
+					<td width="30%">: {BANTU_TELINGA}</td>
+					<td width="20%" class="label">Lain-lain</td>
+					<td width="30%">: {VLAIN_TELINGA}</td>
+				</tr>
+				<tr>
+					<td colspan="4" class="group tits">Rongga Mulut, Gigi-geligi, Lidah, Tonsil</td>
+				</tr>
+				<tr>
+					<td width="20%" class="label">Rongga Mulut</td>
+					<td width="30%">: {RONGGA_MULUT}</td>
+					<td width="20%" class="label">Lidah</td>
+					<td width="30%">: {LIDAH}</td>
+				</tr>
+				<tr>
+					<td width="20%" class="label">Gusi</td>
+					<td width="30%">: {GUSI}</td>
+					<td width="20%" class="label">Gigi Geligi</td>
+					<td width="30%">: {GIGI_GELIGI}</td>
+				</tr>
+				<tr>
+					<td width="20%" class="label">Jumlah Gigi</td>
+					<td width="30%">: {VJML_GIGI}</td>
+					<td width="20%" class="label">Tonsil</td>
+					<td width="30%">: {TONSIL}</td>
+				</tr>
+				<tr>
+					<td width="20%" class="label">Mukosa Mulut</td>
+					<td width="30%">: {MUKOSA_MULUT}</td>
+					<td width="20%" class="label">Lain-lain</td>
+					<td width="30%">: {VLAIN_RONGGA_MULUT}</td>
+				</tr>
+				<tr>
+					<td colspan="4" class="group tits">Leher</td>
+				</tr>
+				<tr>
+					<td width="20%" class="label">Kelenjar Getah Bening</td>
+					<td width="30%">: {KGB}</td>
+					<td width="20%" class="label">Kelenjar Tyroid</td>
+					<td width="30%">: {TYROID}</td>
+				</tr>
+				<tr>
+					<td width="20%" class="label">Kaku Kuduk / Tengkuk</td>
+					<td width="30%">: {TENGKUK}</td>
+					<td width="20%" class="label">Lain - lain</td>
+					<td width="30%">: {VLAIN_LEHER}</td>
+				</tr>
+				<tr>
+					<td colspan="4" class="group tits">Thorax dan Pernapasan</td>
+				</tr>
+				<tr>
+					<td width="20%" class="label">Bentuk Thorax</td>
+					<td width="30%">: {THRAX_BTK}</td>
+					<td width="20%" class="label">Suara Nafas</td>
+					<td width="30%">: {THRAX_NFS}</td>
+				</tr>
+				<tr>
+					<td width="20%" class="label">Lain - lain</td>
+					<td width="30%" colspan="3">: {VLAIN_THORAX}</td>
+				</tr>
+				<tr>
+					<td colspan="4" class="group tits">Pemeriksaan Jantung</td>
+				</tr>
+				<tr>
+					<td width="20%" class="label">Bunyi Jantung</td>
+					<td width="30%">: {JNTUNG_BUNYI}</td>
+					<td width="20%" class="label">Irama</td>
+					<td width="30%">: {JNTUNG_IRAMA}</td>
+				</tr>
+				<tr>
+					<td width="20%" class="label">Lokasi Ictus Cordis</td>
+					<td width="30%">: {VICTUS_CORDIS}</td>
+					<td width="20%" class="label">Heart Rate</td>
+					<td width="30%">: {VHEART_RATE} x/menit</td>
+				</tr>
+				<tr>
+					<td width="20%" class="label">Lain - lain</td>
+					<td width="30%" colspan="3">: {VLAIN_JANTUNG}</td>
+				</tr>				
+				<!-- khusus_wanita -->
+				{PD_BEGIN}
+				<tr>
+					<td colspan="4" class="group tits">Payudara</td>
+				</tr>
+				<tr>
+					<td width="20%" class="label">Bentuk</td>
+					<td width="30%">: {BTK_PD}</td>
+					<td width="20%" class="label">Cairan Puting Susu</td>
+					<td width="30%">: {CAIRAN_SUSU}</td>
+				</tr>
+				<tr>
+					<td width="20%" class="label">Benjolan</td>
+					<td width="30%">: {BENJOL_PD}</td>
+					<td width="20%" class="label">Lokasi</td>
+					<td width="30%">: {LOK_PD}</td>
+				</tr>
+				<tr>
+					<td width="20%" class="label">Lain - lain</td>
+					<td width="30%" colspan="3">: {VLAIN_PAYUDARA}</td>
+				</tr>
+				{PD_END}
+				<!-- khusus_wanita -->
+				<tr>
+					<td colspan="4" class="group tits">Pemeriksaan Abdomen</td>
+				</tr>
+				<tr>
+					<td width="20%" class="label">Keadaan Abdomen</td>
+					<td width="30%">: {KEADAAN_ABDOMEN}</td>
+					<td width="20%" class="label">Nyeri Tekan</td>
+					<td width="30%">: {NYERI_TEKAN}</td>
+				</tr>
+				<tr>
+					<td width="20%" class="label">Skala</td>
+					<td width="30%">: {VSKALA_ABDOMEN}</td>
+					<td width="20%" class="label">Lokasi</td>
+					<td width="30%">: {LOK_ABDOMEN}</td>
+				</tr>
+				<tr>
+					<td width="20%" class="label">Lain - lain</td>
+					<td width="30%" colspan="3">: {VLAIN_ABDOMEN}</td>
+				</tr>
+				<tr>
+					<td colspan="4" class="group tits">Kelenjar Limfe Inguinal</td>
+				</tr>
+				<tr>
+					<td width="20%" class="label">Pembesaran</td>
+					<td width="30%">: {PEMBESARAN}</td>
+					<td width="20%" class="label">Nyeri</td>
+					<td width="30%">: {NYERI_KLJR}</td>
+				</tr>
+				<tr>
+					<td colspan="4" class="group tits">Genitalia</td>
+				</tr>
+				<tr>
+					<td width="20%" class="label">Hygiene</td>
+					<td width="30%">: {GENITALIA_HYGIENE}</td>
+					<td width="20%" class="label">Lain - lain</td>
+					<td width="30%">: {VLAIN_GENITALIA}</td>
+				</tr>
+				<tr>
+					<td colspan="4" class="group tits">Anus</td>
+				</tr>
+				<tr>
+					<td width="20%" class="label">Hygiene</td>
+					<td width="30%">: {ANUS}</td>
+					<td width="20%" class="label">Lain - lain</td>
+					<td width="30%">: {VLAIN_ANUS}</td>
+				</tr>
+				<tr>
+					<td colspan="4" class="group tits">Lengan dan Tungkai</td>
+				</tr>
+				<tr>
+					<td width="20%" class="label">Oedema</td>
+					<td width="30%">: {LENGAN_OEDEMA}</td>
+					<td width="20%" class="label">Kelumpuhan & Kelemahan</td>
+					<td width="30%">: {LENGAN_LEMAH}</tr>
+				<tr>
+					<td width="20%" class="label">Lingkar Lengan</td>
+					<td width="30%">: {VLINGKAR_LENGAN} Cm</td>
+					<td width="20%" class="label">Akral</td>
+					<td width="30%">: {LENGAN_AKRAL}</td>
+				</tr>
+				<tr>
+					<td width="20%" class="label">Hygiene</td>
+					<td colspan="3">: {LENGAN_HYGIENE}</td>
+				</tr>
+			</tbody>
+		</table>
+	</div>
+	<br/>
+	<div id="t4">
+		<table width="100%">
+			<tbody>
+				<tr>
+					<td class="group tits" colspan="4">PENGKAJIAN POLA KESEHATAN</td>
+				</tr>
+				<tr>
+					<td colspan="4" class="group tits">Pola Persepsi Kesehatan dan Pola Pemeliharaan Kesehatan</td>
+				</tr>
+				<tr>
+					<td width="20%" class="label">Penampilan Umum</td>
+					<td width="30%">: {POLA_SEHAT1}</td>
+					<td width="20%" class="label">Bila Sakit Mengatasi Dengan</td>
+					<td width="30%">: {POLA_SEHAT2}</td>
+				</tr>
+				<tr>
+					<td width="20%" class="label">Kebiasaan yg Merugikan Kesehatan</td>
+					<td width="30%">: {POLA_SEHAT3}</td>
+					<td width="20%" class="label">&nbsp;</td>
+					<td width="30%">&nbsp;</td>
+				</tr>
+				<tr>
+					<td colspan="4" class="group tits">Pola Nutrisi Metabolik</td>
+				</tr>
+				<tr>
+					<td colspan="4" class="Label">Pengukuran</td>
+				</tr>
+				<tr>
+					<td width="20%" class="label">TB</td>
+					<td width="30%">: {VTB} Cm</td>
+					<td width="20%" class="label">BB</td>
+					<td width="30%">: {VBB} Kg</td>
+				</tr>
+				<tr>
+					<td colspan="4" class="Label">Makan</td>
+				</tr>
+				<tr>
+					<td width="20%" class="label">Kebiasan Makan</td>
+					<td width="30%">: {VWAKTU_MAKAN} x/Sehari</td>
+					<td width="20%" class="label">Jenis</td>
+					<td width="30%">: {VJNS_MAKAN}</td>
+				</tr>
+				<tr>
+					<td width="20%" class="label">Keluhan saat ini</td>
+					<td colspan="3">: {POLA_SEHAT4}</td>
+				</tr>
+				<tr>
+					<td colspan="4" class="Label">Minum</td>
+				</tr>
+				<tr>
+					<td width="20%" class="label">jumlah</td>
+					<td width="30%">: {VBANYAK_MINUM} cc/Sehari</td>
+					<td width="20%" class="label">Jenis</td>
+					<td width="30%">: {VJNS_MINUM}</td>
+				</tr>
+				<tr>
+					<td width="20%" class="label">Keluhan saat ini</td>
+					<td colspan="3">: {POLA_SEHAT5}</td>
+				</tr>
+				<tr>
+					<td width="20%" class="label">Nyeri Menelan</td>
+					<td colspan="3">: {POLA_SEHAT6}</td>
+				</tr>
+				<tr>
+					<td colspan="4" class="Label">Pantangan</td>
+				</tr>
+				<tr>
+					<td width="20%" class="label">Makanan</td>
+					<td width="30%">: {POLA_SEHAT7}</td>
+					<td width="20%" class="label">Minuman</td>
+					<td width="30%">: {POLA_SEHAT8}</td>
+				</tr>
+				<tr>
+					<td width="20%" class="label">Lain - lain</td>
+					<td colspan="3">: {VLAIN_PANTANGAN}</td>
+				</tr>
+				<tr>
+					<td colspan="4" class="group tits">Pola Eliminasi</td>
+				</tr>
+				<tr>
+					<td colspan="4" class="Label">BAK</td>
+				</tr>
+				<tr>
+					<td width="20%" class="label">Kebiasaan BAK</td>
+					<td width="30%">: {VBIASA_BAK} x/Hari</td>
+					<td width="20%" class="label">Jumlah</td>
+					<td width="30%">: {VBANYAK_BAK} cc/Hari</td>
+				</tr>
+				<tr>
+					<td width="20%" class="label">Warna</td>
+					<td width="30%">: {POLA_SEHAT9}</td>
+					<td width="20%" class="label">Keluhan Saat ini</td>
+					<td width="30%">: {VKELUH_BAK}</td>
+				</tr>
+				<tr>
+					<td width="20%" class="label">Lain-lain</td>
+					<td colspan="3">: {POLA_SEHAT10}</td>
+				</tr>
+				<tr>
+					<td colspan="4" class="Label">BAB</td>
+				</tr>
+				<tr>
+					<td width="20%" class="label">Kebiasaan BAB</td>
+					<td width="30%">: {VBIASA_BAB} x/Hari</td>
+					<td width="20%" class="label">Warna</td>
+					<td width="30%">: {POLA_SEHAT11}</td>
+				</tr>
+				<tr>
+					<td width="20%" class="label">Bentuk</td>
+					<td width="30%">: {POLA_SEHAT12}</td>
+					<td width="20%" class="label">Keluhan Saat Ini</td>
+					<td width="30%">: {POLA_SEHAT13}</td>
+				</tr>
+				<tr>
+					<td width="20%" class="label">Lain-lain</td>
+					<td colspan="3">: {VLAIN_BAB}</td>
+				</tr>
+				<tr>
+					<td colspan="4" class="group tits">Pola Aktivitas & Latihan</td>
+				</tr>
+				<tr>
+					<td width="20%" class="label">Kebiasaan Aktivitas</td>
+					<td width="30%">: {POLA_SEHAT14}</td>
+					<td width="20%" class="label">Mobilisasi</td>
+					<td width="30%">: {POLA_SEHAT15}</td>
+				</tr>
+				<tr>
+					<td width="20%" class="label">Pemakaian Alat Bantu</td>
+					<td width="30%">: {POLA_SEHAT16}</td>
+					<td width="20%" class="label">Lain-lain</td>
+					<td width="30%">: {VLAIN_AKTIVITAS}</td>
+				</tr>
+				<tr>
+					<td colspan="4" class="group tits">Pola Tidur & Istirahat</td>
+				</tr>
+				<tr>
+					<td colspan="4" class="label">Kebiasaan Tidur</td>
+				</tr>
+				<tr>
+					<td width="20%" class="label">Pagi</td>
+					<td width="30%">: {VTIDUR_PAGI} Jam</td>
+					<td width="20%" class="label">Siang</td>
+					<td width="20%">: {VTIDUR_SIANG} Jam</td>
+				</tr>
+				<tr>
+					<td width="20%" class="label">Malam</td>
+					<td colspan="3">: {VTIDUR_MALAM} Jam</td>
+				</tr>
+				<tr>
+					<td width="20%" class="label">Gangguan Tidur</td>
+					<td width="30%">: {POLA_SEHAT17}</td>
+					<td width="20%" class="label">Penggunaan Obat Tidur</td>
+					<td width="30%">: {POLA_SEHAT18}</td>
+				</tr>
+				<tr>
+					<td width="20%" class="label">Lain-lain</td>
+					<td colspan="3">: {VLAIN_TIDUR}</td>
+				</tr>
+				<tr>
+					<td colspan="4" class="group tits">Pola Peran dan Hubungan Dengan Sesama</td>
+				</tr>
+				<tr>
+					<td width="20%" class="label">Peran Pasien Saat Ini</td>
+					<td width="30%">: {VPERAN_PASIEN}</td>
+					<td width="20%" class="label">Hubungan Pasien dgn Keluarga/Org Lain</td>
+					<td width="30%">: {POLA_SEHAT19}</td>
+				</tr>
+				<tr>
+					<td width="20%" class="label">Perkembangan Bicara</td>
+					<td width="30%">: {VBICARA} Suku Kata</td>
+					<td width="20%" class="label">Bahasa yg digunakan</td>
+					<td width="30%">: {POLA_SEHAT20}</td>
+				</tr>
+				<tr>
+					<td width="20%" class="label">Lain-lain</td>
+					<td colspan="3">: {VLAIN_PERAN_HUB}</td>
+				</tr>
+				<tr>
+					<td colspan="4" class="group tits">Pola Reproduksi & Seksual</td>
+				</tr>
+				<tr>
+					<td width="20%" class="label">Menarche</td>
+					<td width="30%">: {POLA_SEHAT21}</td>
+					<td width="20%" class="label">Umur</td>
+					<td width="30%">: {VUSIA} Tahun</td>
+				</tr>
+				<tr>
+					<td width="20%" class="label">Gangguan Seksual</td>
+					<td width="30%">: {POLA_SEHAT22}</td>
+					<td width="20%" class="label">Lain-lain</td>
+					<td width="30%">: {LAIN_REPRODUKSI}</td>
+				</tr>
+				<tr>
+					<td colspan="4" class="group tits">Pola Sistem Nilai dan Kepercayaan</td>
+				</tr>
+				<tr>
+					<td width="20%" class="label">Kebiasaan Beribadah</td>
+					<td width="30%">: {POLA_SEHAT23}</td>
+					<td width="20%" class="label">Lain-lain</td>
+					<td width="30%">: {VLAIN_KEPERCAYAAN}</td>
+				</tr>
+			</tbody>
+		</table>
+	</div>
+	<br/>
+	<div id="t5">
+		<table width="100%">
+			<tbody>
+				<tr>
+					<td class="group tits">HASIL PEMERIKSAAN & DIAGNOSTIK PENUNJANG</td>
+				</tr>
+				<tr>
+					<td class="label">Laboratorium</td>
+				</tr>
+				<tr>
+					<td>{VLABORATORIUM}</td>
+				</tr>
+				<tr>
+					<td class="label">Radiologi</td>
+				</tr>
+				<tr>
+					<td>{VRADIOLOGI}</td>
+				</tr>
+				<tr>
+					<td class="label">Lain-lain</td>
+				</tr>
+				<tr>
+					<td>{VLAIN_LAIN}</td>
+				</tr>
+			</tbody>
+		</table>
+	</div>
+
+</div>
+<!--end print_kajian_pasien_dewasa.html-->

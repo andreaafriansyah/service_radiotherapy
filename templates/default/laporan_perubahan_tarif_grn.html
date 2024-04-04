@@ -1,0 +1,192 @@
+<!-- START: laporan_perubahan_tarif_grn.html -->
+<style type="text/css">
+    .select2-container { width: 100% !important; }
+
+    form fieldset div span { padding: 0px 0; margin:0px 0; }
+
+    .select2-container--default .select2-selection--single { padding-left: 5px !important; }
+
+    .select2-results { font-size: 80%; }
+</style>
+<script type="text/javascript" src="assets/scripts/jquery.chainedSelects.js"></script>
+<link rel="stylesheet" type="text/css" media="screen, projection" href="/master/latest/teramedik/templates/v5/js/plugin/select2/css/select2.min.css">
+<script src="/master/latest/teramedik/templates/v5/js/plugin/select2/js/select2.min.js"></script>
+        <script>
+                $(document).ready(function() {
+                        $('[name="coid"]').select2();
+                });
+        </script>
+<style type="text/css">
+  #datesel select
+  {
+    float: left;
+    width: 25%;
+  }
+
+  #datesel select:nth-child(2)
+  {
+    width: 50%;
+  }
+</style>
+
+<script type="text/javascript">
+  function search (tipe)
+  {
+    if (tipe == 'xls')
+    {
+      $('#xls').val('t');      
+      $('#flt').attr('action', '?mod=tarif_perusahaan_nosubmenu&cmd=laporan_perubahan_tarif_grn&{sid}');
+      $('#flt').submit();
+    }
+    else
+    {
+      $('#xls').val('');
+      $('#flt').submit();
+    }
+  }
+
+  function _print ()
+  {
+    var url = 'cetak.php?mod=tarif_perusahaan_nosubmenu&cmd=laporan_perubahan_tarif_grn';
+		url += '&'+$('#flt').serialize();
+    url += '&is_print=1';
+
+    popFullScreen(url);
+  }
+</script>
+<style type="text/css">
+  .alert-warning {
+      border-color: #dfb56c;
+      color: #826430;
+      background-color: #efe1b3;
+  }
+
+  .alert {
+      margin-bottom: 20px;
+      margin-top: 0;
+      color: #675100;
+      border-width: 0;
+      border-left-width: 5px;
+      padding: 10px;
+      border-radius: 0;
+      -webkit-border-radius: 0;
+      -moz-border-radius: 0;
+  }
+</style>
+<div class="general-container">
+  <form name="flt" id="flt" method="POST" action="" class="forms">
+    <input type="hidden" name="xls" id="xls" value="" />
+    <header>LAPORAN KENAIKAN HNA OBAT</header>
+    <div class="alert alert-warning" style="text-align: left;">
+      <strong>Catatan Penting : </strong> List yang ditampilkan hanya group tarif Standard dan kelas RAWAT JALAN
+    </div>
+
+    <div class="padding-10 form-bg">
+      <fieldset class="hlf">
+          <div>
+              <label class="float-fix">Periode </label>
+              <input class="float" style="width: 40%;" type="text" name="tgl1" id="tgl1" size="11" maxlength="10" value="{tgl1}" readonly="readonly">
+              <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+              <span class="float" style="margin: 5px 10px;">S/D</span> 
+              <input class="float" style="width: 40%;" type="text" name="tgl2" id="tgl2" size="11" maxlength="10" value="{tgl2}" readonly="readonly">
+              <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl2', 'dd-mm-y')"></span> 
+          </div>
+      </fieldset>
+      <fieldset class="hlf">
+          <div>
+              <label>Tipe</label>
+              {CBTIPE}
+          </div>
+      </fieldset>
+      <fieldset class="fixed">
+      </fieldset>
+      <fieldset class="thd">
+          <div>
+              <label>Nama Barang</label>
+              <input class="float" id="nama" type="text" value="{nama}" name="nama">
+          </div>
+      </fieldset>
+      <fieldset class="thd">
+          <div>
+              <label>Kode Barang</label>
+              <input class="float" id="kode" type="text" value="{kode}" name="kode">
+          </div>
+      </fieldset>
+      <fieldset class="thd">
+          <div>
+              <label>PBF</label>
+              {CBSUPP}
+          </div>
+      </fieldset>
+    </div>
+    <footer>
+        <input class="btn btn-default" type="button" value="Print" onclick="_print();" />
+        <input class="btn btn-default" type="button" value="XLS" onclick="search('xls');" />
+        <input class="btn btn-primary" type="button" value="Cari" onclick="search('html');" />
+    </footer>
+  </form>
+  <div class="listing">
+    <table width="100%" class="typ1 strp">
+    <thead>
+      <tr>
+        <th rowspan="2">No</th>
+        <th rowspan="2">Kode Obat</th>        
+        <th rowspan="2">Nama Obat</th>
+        <!-- <th rowspan="2">Periode Tarif</th> -->
+        <!-- <th rowspan="2">Group Tarif</th>
+        <th rowspan="2">Kelas</th>         -->
+        <th rowspan="2">HNA Satuan Lama (BLM PPN)</th>
+        <th rowspan="2">HNA Satuan Baru (BLM PPN)</th>
+        <th rowspan="2">Tgl Beli</th>        
+        <th rowspan="2">No. Faktur</th>        
+        <th rowspan="2">Supplier</th>        
+        <!-- <th rowspan="2">UNIT APOTEK</th>         -->
+        <!-- <th rowspan="2">User</th>
+        <th rowspan="2">Tanggal Edit</th>                 -->
+      </tr>
+      <!-- <tr>
+        <th>Harga Standar</th>
+        <th>Margin (%)</th>
+        <th>Margin (Rp)</th>
+        <th>Harga Jual</th>
+        <th>Harga Standar</th>
+        <th>Margin (%)</th>
+        <th>Margin (Rp)</th>
+        <th>harga Jual</th>
+      </tr> -->
+    </thead>
+    <tbody>
+      <!-- BEGIN DYNAMIC BLOCK: row -->
+      <tr>
+        <td>{no}</td>
+        <td>{kode_brg}</td>
+        <td>{nama_brg}</td>
+        <!-- <td>{periode_name}</td> -->
+        <!-- <td>{fgname}</td>
+        <td>{class_name}</td> -->
+        <td>{hna}</td>
+        <td>{hna_new}</td>
+        <td>{tgl_beli}</td>
+        <td>{no_faktur}</td>
+        <td>{supp}</td>
+        <!-- <td>{apotek}</td> -->
+        <!-- <td>{margin_persen}</td>
+        <td>{margin_rp}</td>
+        <td>{selling}</td>
+        <td>{margin_persen_new}</td>
+        <td>{margin_rp_new}</td>
+        <td>{selling_new}</td>
+        <td>{userby}</td>
+        <td>{createtime}</td> -->
+      </tr>
+      <!-- END DYNAMIC BLOCK: row -->
+    </tbody>    
+    <tfoot>
+      <tr>
+        <td colspan="18" class="paging">{PREVNEXT}</td>
+      </tr>
+    </tfoot>
+  </table>
+  </div>
+</div>
+<!-- END: laporan_perubahan_tarif_grn.html -->

@@ -1,0 +1,112 @@
+<!-- start: label_perjanjian.html -->
+<style type="text/css">
+<!--
+.style2 {font-size: large}
+-->
+</style>
+
+<div class="print_spasi_1">
+<table width="76%" class="cleared">
+<tr><td width="40%" align="right" style="vertical-align: bottom; font-size: large;">
+            K.88
+ </td>
+</tr>
+<tr>
+            <td width="40%" align="left" style="vertical-align: bottom; font-size: large;">
+            {V_DEPART}
+ </td>
+</tr>
+<tr><td width="40%" align="right" style="vertical-align: bottom; font-size: large;">
+            Lampiran 1 <br><br>
+ </td>
+</tr>
+<tr>
+  <td style="font-size: large;"> POLIKLINIK / UNIT .................................................................................................. RSCM</td>
+</tr>
+  </table>
+<table class="cleared" style="float:left;margin-top: 0;" width="85%"><tr><td><table class="cleared" style="float:left;margin-top: 0;" width="91%">
+  <tr>
+    <td width="23%">&nbsp;</td>
+    <td align="center" colspan="2">{VIP_POSITION}</td>
+  </tr>
+  <tr style="font-size: large; text-align: center;">
+    <td>&nbsp;</td>
+    <td width="60%" align="center">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{SURATKTRL}</td>
+    <td width="17%">&nbsp;</td>
+  </tr>
+  <tr >
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+    <td align="left">{V_COMP_CITY}, {TANGGAL_LENGKAP}</td>
+  </tr>
+  <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    <td align="left">{DITUJUKAN}</td>
+  </tr>
+  <tr >
+    <td align="left" colspan="3" style="font-size:large">{DIRAWATT}</td>
+  </tr>
+  <tr >
+    <td align="left" colspan="3">Secara Urgent
+        <input name="secaraurgent" type="checkbox" value="Secara Urgent">
+      <br>
+        <textarea name="urgent" cols="1" rows="1"></textarea>
+      <input type="checkbox" name="secaraurgent2" value="dapettempat"></td>
+  </tr>
+  <!-- <tr> 
+    <td>&nbsp;</td>
+    <td align="left">{NO.URUT}:{VNO_URUT}</td>
+  </tr>-->
+  <tr>
+    <td>{NAMA}</td>
+    <td>: {VNM_PASIEN}</td>
+  </tr>
+  <tr>
+    <td>{UMUR}</td>
+    <td>: {VUMUR} / {VJK}</td>
+  </tr>
+  <tr>
+    <td>{NO.RM}</td>
+    <td>: {VNO_MEDICAL_REC}</td>
+  </tr>
+  <tr>
+    <td>{DIAGNOSA}</td>
+    <td>: {VDIAGNOSA}</td>
+  </tr>
+  <tr>
+    <td>{TINDAKAN}</td>
+    <td>: {VTINDAKAN}</td>
+  </tr>
+  <tr>
+    <td>{DOK_OP}</td>
+    <td>: {VDOK_OP}</td>
+  </tr>
+  <tr>
+    <td>{UNIT}</td>
+    <td>: {VUNIT}</td>
+  </tr>
+  <tr>
+    <td>{PADA}</td>
+    <td>: {VHARI}, {VTANGGAL}</td>
+  </tr>
+  <tr>
+    <td>{JAMKTRL}</td>
+    <td>: {VJAMAWALPER}&nbsp;-&nbsp;{VJAMAKHIRPER}</td>
+  </tr>
+  <tr>
+    <td colspan="2">{ALERT}</td>
+  </tr>
+</table></td>
+  </tr>
+</table>
+<table width="100%" class="cleared">
+    	<tr>
+            <td  width="40%" align="left" style="vertical-align: bottom;">
+            {V_COMP_CITY}, {TANGGAL_LENGKAP}
+            <br />{RSCM}<br />{ALMT}<br />{TLP}
+            </td>
+        </tr>
+  </table>
+</div>
+{PRINT}
+<!-- end: label_perjanjian.html -->

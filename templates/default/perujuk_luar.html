@@ -1,0 +1,63 @@
+<!-- start perujuk_luar.html -->
+<div class="general-container">
+
+    <form name="form1" method="GET" class="forms">
+        <input type="hidden" name="mod" value="perujuk_luar" />
+        <input type="hidden" name="cmd" value="daftar_perujuk_luar" />
+        <header>{LIST}</header>
+        <div class="padding-10 form-bg">
+            <fieldset class="hlf">
+                <div>
+                    <label>{CARI_DOKTER}</label>
+                    <input type="text" size="25" name="nama_dokter"  value="{VNAMA_DOKTER}">
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label>{Tipe}</label>
+                    {CBTIPE}
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <div class="left">
+                <input class="btn btn-default" name="bAdd" type="button" id="bAdd" value="{Add}" onclick="NewWindow('?mod=popup_perujuk_luar&cmd=perujuk_luar_add&{SID}','tambah_data','800','225','yes');return false;" />
+            </div>
+            <input class="btn btn-primary" type="submit" name="Submit"  value="{FIND}">
+        </footer>
+    </form>
+
+    <table width="100%" class="typ1 strp">
+        <thead>
+            <tr>
+                <th width="4%">No</th>
+                <th width="25%">{Nama}</th>
+                <th width="12%">{Telepon}</th>
+                <th>{Alamat}</th>
+                <th width="12%">{Tipe}</th>
+                <th colspan="2">{Fungsi}</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr>
+                <td align="center">{VNO}</td> 
+                <td>{NAMA}</td>
+                <td>{TELEPON}</td>
+                <td>{VALMT}</td>
+                <td align="center">{VTIPE}</td>
+                <td width="1%" align="center"><input class="btn btn-small btn-default" type="button" id="bEdit" name="bEdit" value="{Edit}" 
+                onclick="NewWindow('?mod=popup_perujuk_luar&cmd=perujuk_luar_add&plid={vplid}&{SID}','rubah_data','800','225','yes');return false;" /></td>
+                <td width="1%" align="center"><input class="btn btn-small btn-default" type="button" name="bDel" id="bDel" value="{Hapus}" onclick="if(confirm('{Hapus} ?')) window.location.replace('?mod=perujuk_luar&cmd=perujuk_luar_add&act=del&plid={vplid}&{SID}');" /></td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+        <tfoot>
+            <tr>
+                <td colspan="7" class="paging">{PREVNEXT}</td>
+            </tr>
+        </tfoot>
+    </table>
+
+</div>
+<!-- end perujuk_luar.html -->

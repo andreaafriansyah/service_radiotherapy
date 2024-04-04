@@ -1,0 +1,1632 @@
+<!-- start cari_pasien_bpjs_new.html -->
+<style type="text/css">
+    .mt-10 {
+        margin-top: 10px;
+    }
+
+    .mr-10 {
+        margin-right: 10px;
+    }
+
+    .hlf-5 {
+        width: 49%;
+    }
+
+    .fr {
+        float: right;
+    }
+
+    .hidden {
+        display: none !important;
+    }
+
+    :disabled {
+        cursor: not-allowed;
+    }
+
+    input[disabled] {
+        cursor: not-allowed;
+        opacity: 0.5;
+    }
+
+    form header.no-border {
+        border: none;
+    }
+
+    hr {
+        border: 2px solid #0f9f66;
+    }
+
+    fieldset {
+        margin-bottom: 10px;
+    }
+
+    fieldset p {
+        font-size: 12px;
+    }
+
+    .txt-small {
+        font-size: 12px;
+    }
+
+    .txt-bpjs {
+        color: #0f9f66 !important;
+    }
+
+    .txt-danger {
+        color: #F00 !important;
+    }
+
+    .danger {
+        border-color: #F00 !important;
+    }
+
+    .short-select {
+        width: 20%;
+    }
+
+    .mid-select,
+    .mid-input {
+        float: left;
+        width: 45% !important;
+        margin-right: 10px;
+    }
+
+    .btn-create {
+        background: #0F9F66;
+        border: 1px solid #0F9F66;
+        box-shadow: 0 -3px 1px #0F9F66 inset, 0 0 2px rgba(255, 255, 255, 0.08);
+        color: #FFFFFF;
+    }
+
+    .btn-create:hover {
+        background: #086b43;
+        border: 1px solid #086b43;
+        box-shadow: 0 -3px 1px #086b43 inset, 0 0 2px rgba(255, 255, 255, 0.08);
+    }
+
+    .btn-update {
+        background: #f0ad4e;
+        border: 1px solid #eea236;
+        box-shadow: 0 -3px 1px #f0ad4e inset, 0 0 2px rgba(255, 255, 255, 0.08);
+        color: #FFFFFF;
+    }
+
+    .btn-update:hover {
+        background: #d58512;
+        border: 1px solid #ec971f;
+        box-shadow: 0 -3px 1px #d58512 inset, 0 0 2px rgba(255, 255, 255, 0.08);
+    }
+
+    .btn-danger {
+        background: #d9534f;
+        border: 1px solid #d43f3a;
+        box-shadow: 0 -3px 1px #d9534f inset, 0 0 2px rgba(255, 255, 255, 0.08);
+        color: #FFFFFF;
+    }
+
+    .btn-danger:hover {
+        background: #c9302c;
+        border: 1px solid #ac2925;
+        box-shadow: 0 -3px 1px #c9302c inset, 0 0 2px rgba(255, 255, 255, 0.08);
+    }
+
+    .btn.disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+
+    #frm #wrapper-search {
+        width: 50%;
+        margin: auto;
+        border: 1px solid rgba(0, 0, 0, 0.2);
+        box-shadow: 0 0 2px rgba(0, 0, 0, 0.2);
+    }
+
+    #frm #logo-bpjs {
+        margin-top: 7px;
+        margin-right: 20px;
+        height: 40px;
+        float: left;
+    }
+
+    .bpjst {
+        width: 100%;
+        border: none;
+        box-shadow: 0 0 2px rgba(0, 0, 0, 0.2);
+    }
+
+    .bpjst tr td.label {
+        width: 12%;
+        font-weight: bold;
+    }
+
+    .bpjst tr td.isi {
+        width: 38%;
+    }
+
+    .bpjst .short-select {
+        width: 20%;
+    }
+
+    .bpjst #asalrujukan {
+        width: 40%;
+    }
+
+    .bpjst .txt-select {
+        clear: both;
+        font-weight: bold;
+        color: #F00;
+        margin-left: 10px;
+    }
+
+    .bpjst .searchfaskes {
+        width: 60%;
+    }
+
+    .bpjst #perujuk_rsalamat {
+        clear: both;
+        font-weight: bold;
+        color: #0F0;
+        margin-left: 10px;
+    }
+
+    .bpjst #searchdiagnosa {
+        width: 70%
+    }
+</style>
+<div class="general-container">
+    <form id="frm" class="forms padding-10" name="form" method="POST" action="?mod=vclaim_nm&cmd=data_bpjs&{SID}">
+        <input id="pid" name="pid" type="hidden" value="{PID}" />
+        <input id="tipe" name="tipe" type="hidden" value="{TIPE}" />
+        <input id="did" name="did" type="hidden" value="{DID}" />
+        <input id="regpid" name="regpid" type="hidden" value="{REGPID}" />
+        <input id="from_print" name="from_print" type="hidden" value="{FROM_PRINT}" />
+        <input id="asal_rujukan" name="asal_rujukan" type="hidden" value="" />
+        <img id="logo-bpjs" src="assets/bpjs/img/bpjs_verif.png" />
+        <header class="no-border">Verifikasi Kepesertaan BPJS</header>
+        <label class="txt-small txt-bpjs {DISP_CONNECTED}">{VSTATUSSERVER}</label>
+        <hr>
+        <div id="wrapper-search">
+            <div class="form-bg">
+                <header>Cari Peserta BPJS</header>
+                <div class="padding-10">
+                    <fieldset>
+                        <div>
+                            <label class="float-fix">Jenis Pencarian</label>
+                            <select id="method" class="mid-select" name="method">
+                                <option {CHKMETHOD1} value="Peserta/nokartu">Nomor Kartu BPJS</option>
+                                <option {CHKMETHOD2} value="Peserta/nik">NIK / KTP</option>
+                                <option {CHKMETHOD3} value="Rujukan">No. Rujukan (Faskes 1)</option>
+                                <option {CHKMETHOD4} value="Rujukan/RS">No. Rujukan (Faskes 2)</option>
+                            </select>
+                            <input id="cari" class="mid-input" name="cari" type="text" value="{CARI}" placeholder="" />
+                        </div>
+                    </fieldset>
+                </div>
+            </div>
+            <footer>
+                <input id="btn-search-peserta" class="btn btn-primary" name="search" type="button" value="Cari" />
+                <div id="loading-cari-peserta" style="display:none;">
+                  <span style="color:#3276B1;"><i>Please wait</i></span>
+                  <img src="images/loading16x16.gif" style="margin-left:8px;width:50px;height:10px;"/>
+                </div>
+            </footer>
+        </div>
+    </form>
+
+    <form id="frm-data-pasien" class="forms padding-10" name="form" method="POST" action="" style="display:{VDIS};">
+        <header class="head_bpjs">DATA PESERTA BPJS</header>
+        <div class="form-bg padding-10">
+            <fieldset class="fth">
+                <div>
+                    <label class="float-fix">Nama Peserta</label>
+                    <p>{NAMAPESERTA}</p>
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label class="float-fix">No. KTP / NIK</label>
+                    <p>{NIK}</p>
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label class="float-fix">Jenis Kelamin</label>
+                    <p>{SEX} ({SEX2})</p>
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label class="float-fix">Tanggal Lahir</label>
+                    <p>{TLAHIR}</p>
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label class="float-fix">Faskes Peserta</label>
+                    <p>{KDPROV} | {NMPROV}</p>
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label class="float-fix">Kelas Tanggungan</label>
+                    <p>{NMKELAS}</p>
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label class="float-fix">Jenis Kepesertaan</label>
+                    <p>{NMJNSPESERTA}</p>
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label class="float-fix">Status Peserta</label>
+                    <p class="txt-danger">{STATUSPESERTA}</p>
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label class="float-fix">Tanggal TAT</label>
+                    <p>{TAT}</p>
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label class="float-fix">Tanggal TMT</label>
+                    <p>{TMT}</p>
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label class="float-fix">Umur Sekarang</label>
+                    <p>{UMURSEKARANG}</p>
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label class="float-fix">PISA</label>
+                    <p>{PISA}</p>
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label class="float-fix">Dinsos</label>
+                    <p>{DINSOS}</p>
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label class="float-fix">Iuran</label>
+                    <p>{IURAN}</p>
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label class="float-fix">No SKTM</label>
+                    <p>{SKTM}</p>
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label class="float-fix">Prolanis PRB</label>
+                    <p>{PRB}</p>
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <input id="btn-update-tgl-pulang" class="btn btn-update" type="button" value="Update Pulang BPJS" />
+            <input id="btn-buat-sep" class="btn btn-create" type="button" value="Pembuatan SEP Baru" />
+        </footer>
+    </form>
+
+    <form id="frm-bpjs-pasien" class="forms padding-10 hidden" name="form" method="POST" action="">
+        <input type="hidden" name="pid" id="pid" value="{PID}" />
+        <input type="hidden" name="kdProvider" value="{KDPROV}" id="kdProvider" />
+        <input type="hidden" name="nmProvider" value="{NMPROV}" id="nmProvider" />
+        <input type="hidden" name="tglLahir" value="{VTGLLAHIR}" id="tglLahir" />
+        <input type="hidden" name="namapeserta" value="{NAMAPESERTA}" id="namapeserta" />
+        <input type="hidden" name="nmjnspeserta" value="{NMJNSPESERTA}" id="nmjnspeserta" />
+        <input type="hidden" name="nokartu" value="{NOKARTU}" id="nokartu" />
+        <input type="hidden" name="nmkelas" value="{NMKELAS}" id="nmkelas" />
+        <input type="hidden" name="nik" value="{NIK}" id="nik" />
+        <input type="hidden" name="sex" value="{SEX}" id="sex" />
+        <input type="hidden" name="tlahir" id="tlahir" value="{TLAHIR}" />
+        <input type="hidden" name="prolprb" id="prolprb" value="{PRB}" />
+        <input type="hidden" name="haknya" id="haknya" value="{KDKELAS}">
+        
+        <header>KTP Pasien - Peserta BPJS</header>
+        <div class="form-bg padding-10">
+            <fieldset class="thd">
+                <div>
+                    <label class="float-fix">No RM</label>
+                    <p>{VRM}</p>
+                </div>
+            </fieldset>
+            <fieldset class="thd">
+                <div>
+                    <label class="float-fix">Nama Pasien</label>
+                    <p>{VPASIEN}</p>
+                </div>
+            </fieldset>
+            <fieldset class="thd">
+                <div>
+                    <label class="float-fix">No KTP</label>
+                    <p>{VKTP}</p>
+                    <input id="vktp" name="vktp" type="hidden" value="{VKTP}" />
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <input id="btn-edit-ktp" class="btn btn-update" type="button" value="Update KTP" />
+        </footer>
+        <div class="form-bg mt-10">
+            <fieldset class="hlf-5 mr-10">
+                <header>Data Rujukan</header>
+                <div class="form-bg padding-10">
+                    <table width="100%" border="0" id="rujukan_aktif" style="{TAMPIL_RUJUKAN}" class="typ2 small add">
+                        <thead>
+                            <tr>
+                                <th>No Rujukan</th>
+                                <th>Tgl. Rujukan</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        </tbody>
+                    </table>
+                </div>
+            </fieldset>
+            <fieldset class="hlf-5 fr">
+                <header>History SEP</header>
+                <div class="form-bg padding-10">
+                    <table width="100%" border="0" class="typ2 small add">
+                        <tr>
+                            <th>No Sep</th>
+                            <th>Tanggal Sep</th>
+                            <th>Poli</th>
+                            <th>Type Pelayanan</th>
+                        </tr>
+                        {VDATASEP}
+                    </table>
+                </div>
+            </fieldset>
+        </div>
+        <div class="form-bg mt-10">
+            <header>Form Pembuatan SEP</header>
+            <div class="form-bg padding-10">
+                <table class="bpjst">
+                    <tr>
+                        <td class="label">Tanggal SEP</td>
+                        <td class="isi">
+                            <input id="tgl_sep" name="tgl_sep" type="text" size="20" maxlength="10" value="{VTGLSEP}"
+                                style="width: 20%" readonly />
+                            <span class="float fas fa-calendar-alt append"
+                                onclick="return showCalendar('tgl_sep', 'y-mm-dd')"></span>
+                        </td>
+                        <td class="label">Poli Eksekutif</td>
+                        <td class="isi">
+                            <select id="eksekutif" class="short-select" name="eksekutif" {DRAJAL}>
+                                <option value=""> -- Pilih --</option>
+                                <option value="1" {CHKPOLIEXE1}>Ya</option>
+                                <option value="0" {CHKPOLIEXE2}>Tidak</option>
+                            </select>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="label">Asal Rujukan</td>
+                        <td class="isi">
+                            <select id="asalrujukan" name="asalrujukan" style="{VNOEVENT}"> <!-- Asal nya pake yg ini karena di disable jadi pake type=hidden-->
+                                <option value=""> -- Pilih --</option>
+                                <option value="1" {CHKFASKES1}>Faskes 1</option>
+                                <option value="2" {CHKFASKES2}>Faskes 2 (Rumah Sakit)</option>
+                            </select>
+                        </td>
+                        <td class="label">Diagnosa Awal</td>
+                        <td class="isi">
+                            <input id="diagnosa" name="diagnosa" type="hidden" value="{VDIAG}" />
+                            <input id="diagnosa_name" name="diagnosa_name" type="hidden" value="{VDIAG2}" />
+                            <div id="diagnosax" class="txt-select">{VDIAG2}</div>
+                            <input id="searchdiagnosa" name="searchdiagnosa" type="text" value=""
+                                placeholder="Masukkan Kode/Nama Diagnosa">
+                            <input id="btn-clear-diag" class="btn btn-danger" name="clear_diag" type="button"
+                                value="Hapus" title="Hapus diagnosa awal" />
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="label">Faskes Perujuk</td>
+                        <td class="isi">
+                            <input id="perujuk_rs" name="perujuk_rs" type="hidden" value="{KDPROV}" />
+                            <input id="perujuk_name" name="perujuk_name" type="hidden" value="{NMPROV}" />
+                            <input id="alamat_provider" name="alamat_provider" type="hidden" value="" />
+                            <div id="perujuk_rsname" class="txt-select">{KDPROV} | {NMPROV}</div>
+                            <input id="searchfaskes1" class="searchfaskes hidden" name="searchfaskes1" type="text"
+                                value="" placeholder="Masukkan Kode/Nama Faskes Perujuk 1" {ISREAD} >
+                            <input id="searchfaskes2" class="searchfaskes hidden" name="searchfaskes2" type="text"
+                                value="" placeholder="Masukkan Kode/Nama Faskes Perujuk 2" {ISREAD}>
+                            <input id="clear_faskes" class="btn btn-danger" name="clear_faskes" type="button"
+                                value="Hapus" title="Hapus faskes yang dipilih" />
+                            <input id="reset_faskes" class="btn" name="reset_faskes" type="button" value="Reset"
+                                title="Reset faskes sesuai kartu" />
+                            <div id="perujuk_rsalamat"></div>
+                        </td>
+                        <td class="label">Jenis Pelayanan</td>
+                        <td class="isi">
+                            <select id="jp" name="jp" style="width: 25%;">
+                                <option value="1" {DRANAP}>Rawat Inap</option>
+                                <option value="2" {DRAJAL}>Rawat Jalan</option>
+                            </select>
+                            <select id="kelasrawat" class="short-select" name="kelasrawat" style="{DISP_KELAS}">
+                                <option value=""> -- Pilih --</option>
+                                <option value="1" {CHKLS1}>Kelas I</option>
+                                <option value="2" {CHKLS2}>Kelas II</option>
+                                <option value="3" {CHKLS3}>Kelas III</option>
+                            </select>
+                            {VCBPEMBIAYAAN}
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="label">No Rujukan</td>
+                        <td class="isi">
+                            <input id="no_rujukan" name="no_rujukan" type="text" value="{NORUJUK}" {ISREAD} placeholder="Masukkan No Rujukan"/>
+                        </td>
+                        <td class="label">DPJP Layan</td>
+                        <td class="isi">
+                            <input id="dpjpLayan" name="dpjpLayan" type="hidden" value="{DPJP_LAYAN}" />
+                            <input id="dpjpLayan_name" name="dpjpLayan_name" type="hidden" value="{DPJP_LAYAN_NAME}" />
+                            <div id="nma_dpjpLayan" class="txt-select"></div>
+                            <input id="searchdpjp_layan" class="ac_input" name="searchdpjp_layan" type="text" style="width:70%"
+                                placeholder="Masukkan Nama Dokter DPJP Layan" {DRAJAL}>
+                            <input id="btn-clear-dpjp-layan" class="btn btn-danger {DRAJAL}" name="clear_dpjp" type="button"
+                                value="Hapus" title="Hapus Dokter DPJP Layan" />
+                            <span class="txt-danger">* Khusus Rajal</span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="label">Tanggal Rujukan</td>
+                        <td class="isi">
+                            <input id="tgl_rujukan" type="text" value="{TGLRUJUK}" style="width: 20%" readonly />
+                           <span class="float fas fa-calendar-alt append" onclick="{TGLCLICK}"></span>
+                        </td>
+                        <td class="label" rowspan="2">Poli Tujuan</td>
+                        <td class="isi" rowspan="2">
+                            <input id="poly" name="poly" type="hidden" value="{poly}" />
+                            <div id="polyx" class="txt-select">{poly2}</div>
+                            <input id="searchpoly" name="searchpoly" type="text" value="" style="width:70%;"
+                                placeholder="Masukkan Nama Poli Tujuan" {DISABLED_NOT_POLY}>
+                            <input id="btn-clear-poly" class="btn btn-danger {DISABLED_NOT_POLY}" name="clear_poly"
+                                type="button" value="Hapus" title="Hapus poli tujuan" />
+                            <span class="txt-danger">* Khusus Rajal</span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="label">Telepon Pasien</td>
+                        <td class="isi">
+                            <input id="telppasien" name="telppasien" type="text" value="{telppasien}"
+                                placeholder="Masukkan No Telepon Pasien">
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="label">No Surat Kontrol / SKDP</td>
+                        <td class="isi">
+                            <input id="noskdp" type="text" value="{NOSKDP}" placeholder="Masukkan No Surat Kontrol / SKDP" style="width:45%;" onblur="ceknosuratkontrol(this.value);"/>
+			    <input id="pilih_skdp" class="btn" name="pilih_skdp" type="button" value="Pilih SKDP" title="Pilih SKDP" style="display:{VDISRK2};" >
+			    <input id="cari_skdp" class="btn" name="cari_skdp" type="button" value="Cari SKDP" title="Cari SKDP" style="display:{VDISRK1};" >
+                            <input id="btn_add_rk" class="btn" name="btn_add_rk" type="button" value="Rencana Kontrol" title="Rencana Kontrol">
+                        </td>
+                        <td rowspan="2" class="label">Catatan</td>
+                        <td rowspan="2" class="isi">
+                            <textarea id="catatan" name="catatan" placeholder="Masukkan Catatan">{CATATAN}</textarea>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="label">Dokter DPJP</td>
+                        <td class="isi">
+                            <input id="kodeDPJP" name="kode_dpjp" type="hidden" value="{KODEDPJP}" />
+                            <div id="namaDPJP" class="txt-select"></div>
+                            <input id="searchdpjp" class="ac_input" name="searchdpjp" type="text" style="width:70%"
+                                placeholder="Masukkan Nama Dokter DPJP">
+                            <input id="btn-clear-dpjp" class="btn btn-danger" name="clear_dpjp" type="button"
+                                value="Hapus" title="Hapus Dokter DPJP" />
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="label">COB</td>
+                        <td class="isi">
+                            <select id="cob" class="short-select" name="cob">
+                                <option value=""> -- Pilih --</option>
+                                <option value="1">Ya</option>
+                                <option value="0" selected="">Tidak</option>
+                            </select>
+                        </td>
+                        <td class="label">Katarak</td>
+                        <td class="isi">
+                            <select id="katarak" class="short-select" name="katarak">
+                                <option value=""> -- Pilih --</option>
+                                <option value="1" >Ya</option>
+                                <option value="0" selected>Tidak</option>
+                            </select>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="label">Kecelakaan Lalu Lintas</td>
+                        <td class="isi">
+                          <label style="cursor:pointer;">
+                            <input id="lakalantas1" class="lakalantas" name="lakalantas" type="radio" value="1" /> Ya
+                          </label>
+                          &nbsp;&nbsp;&nbsp;
+                          <label style="cursor:pointer;">
+                            <input id="lakalantas2" class="lakalantas" name="lakalantas" type="radio" value="0" checked /> Tidak
+                          </label>
+                        </td>
+                        <td class="label">Tanggal Kejadian</td>
+                        <td class="isi">
+                            <input type="text" name="tgl_kejadian" id="tgl_kejadian" size="20" maxlength="10"
+                                readonly="readonly" value="{VTGLKECELAKAAN}" style="width: 20%" />
+                            <span id="kalender_kejadian" class="float fas fa-calendar-alt append"
+                                onclick="return showCalendar('tgl_kejadian', 'y-mm-dd')"></span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="label">Penjamin Lakalantas</td>
+                        <td class="isi">{PENJAMINLAKALANTAS}</td>
+                        <td class="label">Keterangan</td>
+                        <td class="isi">
+                            <textarea id="keterangan" name="keterangan"
+                                placeholder="Masukkan Keterangan">{VKETERANGAN}</textarea>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td rowspan="2" class="label">Lokasi Kecelakaan</td>
+                        <td rowspan="2" class="isi">
+                            <table width="100%">
+                                <tr>
+                                    <td class="label" width="80"> Propinsi </td>
+                                    <td>
+                                        <select id="provinsi" name="provinsi">
+                                            <option value=""> -- Pilih Provinsi --</option>
+                                        </select>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="label"> Kabupaten </td>
+                                    <td>
+                                        <select id="kabupaten" name="kabupaten">
+                                            <option value=""> -- Pilih Kabupaten --</option>
+                                        </select>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="label"> Kecamatan </td>
+                                    <td>
+                                        <select id="kecamatan" name="kecamatan">
+                                            <option value=""> -- Pilih Kecamatan --</option>
+                                        </select>
+                                    </td>
+                                </tr>
+                            </table>
+                        </td>
+                        <td class="label">Suplesi</td>
+                        <td>
+                            <select id="suplesi" class="short-select" name="suplesi">
+                                <option value="" selected> -- Pilih --</option>
+                                <option value="1">Ya</option>
+                                <option value="0">Tidak</option>
+                            </select>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="label">No Suplesi</td>
+                        <td><input id="no_suplesi" name="no_suplesi" type="text" value=""
+                                placeholder="Masukkan No Suplesi" /> </td>
+                    </tr>
+                    <tr>
+                      <td class="label" rowspan="2">Tujuan Kunjungan</td>
+                      <td class="isi" rowspan="2">{CBTUJUANKUNJUNGAN}</td>
+                      <td class="label">Flag Procedure</td>
+                      <td class="isi">
+                        {CBFLAGPROCEDURE}
+                        {CBKDPENUNJANG}
+                        {CBKDPENUNJANG2}
+                      </td>
+                    </tr>
+                    <tr>
+                      <td class="label">Assesment Pel</td>
+                      <td class="isi">{CBASPEL}</td>
+                    </tr>
+                    <tr>
+                        <td colspan="4" class="label"
+                            style="width:15%; font-weight:bold; color:#FFF; text-shadow:none; text-align:center">
+                            <span id="sepnya" style="font-size:1.5em; color:#F00; font-weight:bold"></span>
+                            <input type="hidden" name="sep" id="sep" value="{SEP}" />
+                        </td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+        <footer>
+            <input id="btn-create-sep" class="btn btn-create" type="button" value="Generate SEP ( Auto )" />
+        </footer>
+    </form>
+</div>
+<script type="text/javascript">
+    $(function () {
+        // start hendri 06-05-2019 #hak kelas bpjs
+        var hak_kelas       = '{HAK_KELAS}';
+        var pid             = $('#pid').val();
+        var current_kelas   = $('#kelasrawat').val();
+
+        var data = {
+            pid: pid,
+            hak_kelas: hak_kelas
+        };
+
+        $.ajax({
+            type: 'POST',
+            url: '?mod=kelas_bpjs&cmd=update_kelas_bpjs',
+            data: data,
+            success: function(result) {
+                console.log(result);
+            }
+        });
+
+        $('#kelasrawat').change(function(){
+          var $this       = $(this);
+          var kelas_pilih = $(this).val();
+          var haknya      = $('#haknya').val();
+          /*
+          $.ajax({
+              type: 'GET',
+              url: '?mod=kelas_bpjs&cmd=cek_kelas_bpjs&pid='+pid+'&kelas_pilih='+kelas_pilih+'&hak_kelas='+hak_kelas,
+              success: function(result) {
+                  if(!result) {
+                      alert('Kelas Yang Dipilih Tidak Boleh Melebihi Satu Tingkat Dari Hak Kelas');
+                      $this.val(current_kelas);
+                      return false;
+                  }
+              }
+          });
+          */
+          
+          $('#pembiayaan').val('');
+          
+          if(parseInt(haknya) > parseInt(kelas_pilih)) {
+            $('#pembiayaan').attr("disabled",false);
+            //document.getElementById('pembiayaan').disabled=false;
+          }else{
+            $('#pembiayaan').attr("disabled",true);
+            //document.getElementById('pembiayaan').disabled=true;
+          }
+        });
+        // end hendri 06-05-2019 #hak kelas bpjs
+        var method_html = $('#method option:selected').html();
+        placeholder_jenis_pencarian('cari', method_html);
+
+        $('#method').change(function () {
+            var html = $('#method option:selected').html();
+            placeholder_jenis_pencarian('cari', html);
+        });
+
+        $('#cari').keyup(function () {
+            var value = $(this).val();
+            if (value != '') {
+                $('#cari').removeClass('danger');
+                $('#btn-search-peserta').removeAttr('disabled');
+            }
+        });
+
+        $('#btn-search-peserta').click(function () {
+            var html = $('#method option:selected').html();
+            var cari = $('#cari').val();
+            var tglplg = $('#tglplg').val();
+
+            $(this).attr('disabled', true);
+            $(this).hide();
+            $('#loading-cari-peserta').show();
+            if (cari == '') {
+                alert('Pencarian ' + html + ' belum diisi');
+                $('#cari').addClass('danger');
+                $('#cari').focus();
+                $(this).attr('disabled', false);
+                $(this).show();
+                $('#loading-cari-peserta').hide();
+                return false;
+            }
+
+            $('#frm').submit();
+        });
+
+        $('#btn-update-tgl-pulang:not(.disabled)').click(function () {
+            var pid = $('#pid').val();
+            var tipe = $('#tipe').val();
+            
+            var sep = prompt("Masukan SEP : ","");
+            NewWindow('?mod=vclaim_nm&cmd=update_tgl_pulang&sep='+sep+'&{SID}','Update Tanggal pulang',750,380,'yes');
+            //popFullScreen('?mod=vclaim_nm&cmd=frm_update_tglplg&pid=' + pid + '&tipe=' + tipe + '&{SID}');
+        });
+
+        $('#btn-buat-sep:not(.disabled)').click(function () {
+            $('#frm-bpjs-pasien').removeClass('hidden');
+            $(this).addClass('disabled');
+        });
+
+        $('#btn-edit-ktp:not(.disabled)').click(function () {
+            var nik = $("#nik").val();
+
+            $.ajax({
+                url: '?mod=patient_edit_ktp&cmd=update_ktp_act_rest&pid={PID}&ktp=' + nik,
+                method: 'GET',
+                success: function (response) {
+                    if (response == 'success') {
+                        alert('berhasil edit ktp');
+                        $('#vktp').val(nik);
+                        $('#ktpnya').html(nik);
+                    } else {
+                        alert('gagal edit ktp');
+                    }
+                }
+            });
+        });
+
+        var rujukan = {HASIL_RUJUKAN};
+        if (rujukan.length > 0) {
+            $.each(rujukan, function (index, val) {
+                var no_rujukan = val['no_rujukan'];
+                var tgl_rujukan = val['data']['tglKunjungan'];
+
+                var html = "<tr>\n\
+                                <td>"+ no_rujukan + "</td>\n\
+                                <td>"+ tgl_rujukan + "</td>\n\
+                                <td><input type='button' class='pilih_rujukan' data-no_rujukan='"+ no_rujukan + "' value='pilih'></td>\n\
+                            </tr>";
+
+                $('#rujukan_aktif tbody').append(html);
+            });
+        } else {
+            var html = "<tr><td colspan='3' align='center'>tidak ada data</td></tr>";
+            $('#rujukan_aktif tbody').append(html);
+        }
+
+        $(document).on('click', '.pilih_rujukan', function () {
+            $('.pilih_rujukan').attr('disabled', false);
+            $(this).attr('disabled', true);
+            var no_rujukan = $(this).attr('data-no_rujukan');
+            var filter = rujukan.filter(function (arr) { return arr.no_rujukan == no_rujukan });
+            var result = filter[0]['data'];
+            
+            var diag_name = result['diagnosa']['nama'];
+            diag_name = diag_name.replace(result['diagnosa']['kode']+" - ","");
+
+            $('#asalrujukan').val(filter[0]['faskes']);
+            $('#no_rujukan').val(result['noKunjungan']);
+            $('#tgl_rujukan').val(result['tglKunjungan']);
+            $('#diagnosa').val(result['diagnosa']['kode']);
+            $('#diagnosa_name').val(diag_name);
+            $('#diagnosax').html(result['diagnosa']['kode'] + " - " + result['diagnosa']['nama']);
+            $('#perujuk_rs').val(result['provPerujuk']['kode']);
+            $('#nmProvider').val(result['provPerujuk']['nama']);
+            $('#perujuk_rsname').html(result['provPerujuk']['kode'] + " | " + result['provPerujuk']['nama']);
+            $('#poly').val(result['poliRujukan']['kode']);
+            //$('#polyx').html(result['poliRujukan']['kode'] + " " + result['poliRujukan']['nama']);
+            $('#polyx').html(result['poliRujukan']['nama']);
+        });
+
+        var asalrujukan1 = "{CHKFASKES1}";
+        var asalrujukan2 = "{CHKFASKES2}";
+        var asalrujukan = "";
+        var asalrujukan_awal = "";
+
+        if (asalrujukan1 == "selected") {
+            asalrujukan = "1";
+            asalrujukan_awal = "1";
+        } else if (asalrujukan2 == "selected") {
+            asalrujukan = "2";
+            asalrujukan_awal = "2";
+        }
+
+        show_search_faskes(asalrujukan);
+        click_lakalantas(0);
+        get_lokasi_laka('provinsi', 0);
+
+        $('#asalrujukan').change(function () {
+            asalrujukan = $(this).val();
+
+            show_search_faskes(asalrujukan);
+        });
+
+        $('#searchfaskes1').autocomplete("?mod=vclaim_nm&cmd=bpjs_faskes_auto&asalrujukan=1&{SID}", {
+            minChars: 3,
+            width: 350,
+            mustMatch: true
+        });
+
+        $('#searchfaskes1').result(function (event, data, formatted) {
+            $(this).val("");
+            $('#perujuk_rs').val("");
+            $('#perujuk_name').val("");
+            $('#perujuk_rs').val(data[1]);
+            $('#perujuk_name').val(data[0]);
+            $('#perujuk_rsname').html(data[1] + " | " + data[0]);
+        });
+
+        $('#searchfaskes2').autocomplete("?mod=vclaim_nm&cmd=bpjs_faskes_auto&asalrujukan=2&{SID}", {
+            minChars: 3,
+            width: 350,
+            mustMatch: true
+        });
+
+        $('#searchfaskes2').result(function (event, data, formatted) {
+            $(this).val("");
+            $('#perujuk_rs').val("");
+            $('#perujuk_name').val("");
+            $('#perujuk_rs').val(data[1]);
+            $('#perujuk_name').val(data[0]);
+            $('#perujuk_rsname').html(data[1] + " | " + data[0]);
+        });
+
+        $('#clear_faskes').click(function () {
+            $('#perujuk_rsname').html("");
+            $('#perujuk_rs').val("");
+            $('#perujuk_name').val("");
+
+            show_search_faskes(asalrujukan);
+        });
+
+        $('#reset_faskes').click(function () {
+            var kdProvider = $('#kdProvider').val();
+            var nmProvider = $('#nmProvider').val();
+
+            $('#asalrujukan').val(asalrujukan_awal);
+            $('#perujuk_rs').val(kdProvider);
+            $('#perujuk_name').val(nmProvider);
+            $('#perujuk_rsname').html(kdProvider + " | " + nmProvider);
+            $('#searchfaskes1').val("");
+            $('#searchfaskes2').val("");
+            show_search_faskes(asalrujukan_awal);
+        });
+
+        $('#searchdiagnosa').autocomplete("?mod=vclaim_nm&cmd=bpjs_diagnosa_auto&{SID}", {
+            minChars: 3,
+            width: 350,
+            mustMatch: true
+        });
+
+        $('#searchdiagnosa').result(function (event, data, formatted) {
+            var diag_name = data[0];
+            diag_name = diag_name.replace(data[1]+" - ","");
+            
+            $('#searchdiagnosa').val("");
+            $('#diagnosa').val("");
+            $('#diagnosa').val(data[1]);
+            $('#diagnosax').html(data[0]);
+            $('#diagnosa_name').val(diag_name);
+        });
+
+        $('#btn-clear-diag').click(function () {
+            $('#diagnosax').html("");
+            $('#diagnosa').val("");
+            $('#diagnosa_name').val("");
+            $('#searchdiagnosa').focus();
+        });
+
+        $('#no_rujukan').keyup(function () {
+            var id = $(this).attr('id');
+            var value = $(this).val();
+
+            max_input(id, 19, value, "No Rujukan Maksimal 19 digit");
+        });
+
+        $('#searchpoly').autocomplete("?mod=vclaim_nm&cmd=bpjs_poli_auto&{SID}", {
+            minChars: 3,
+            width: 350,
+            mustMatch: true
+        });
+
+        $('#searchpoly').result(function (event, data, formatted) {
+            $('#searchpoly').val("");
+            $('#poly').val("");
+            $('#poly').val(data[1]);
+            $('#polyx').html(data[0]);
+            
+            cek_validasi_fp(data[1]);
+        });
+
+        $('#btn-clear-poly:not(.disabled)').click(function () {
+            $('#polyx').html("");
+            $('#poly').val("");
+            $('#searchpoly').focus();
+        });
+
+        $('#noskdp').keyup(function () {
+            var id = $(this).attr('id');
+            var value = $(this).val();
+
+            //max_input(id, 6, value, "No Surat Kontrol / SKDP  Maksimal 6 digit");
+        });
+
+        $('#searchdpjp').autocomplete("?mod=vclaim_nm&cmd=bpjs_dpjp_auto&{SID}", {
+            minChars: 3,
+            width: 350,
+            mustMatch: true
+        });
+
+        $('#searchdpjp').result(function (event, data, formatted) {
+            $('#searchdpjp').val("");
+            $('#kodeDPJP').val("");
+            $('#kodeDPJP').val(data[1]);
+            $('#namaDPJP').html(data[0]);
+        });
+
+        $('#btn-clear-dpjp').click(function () {
+            $('#namaDPJP').html("");
+            $('#kodeDPJP').val("");
+            $('#searchdpjp').focus();
+        });
+
+        $('#searchdpjp_layan').autocomplete("?mod=vclaim_nm&cmd=bpjs_dpjp_auto&{SID}", {
+            minChars: 3,
+            width: 350,
+            mustMatch: true
+        });
+
+        $('#searchdpjp_layan').result(function (event, data, formatted) {
+            $('#searchdpjp_layan').val("");
+            $('#searchdpjp_layan').css({'background-color' : 'transparent'});
+            $('#dpjpLayan').val("");
+            $('#dpjpLayan').val(data[1]);
+            $('#nma_dpjpLayan').html(data[0]);
+            $('#dpjpLayan_name').val(data[0]);
+        });
+
+        $('#btn-clear-dpjp-layan:not(.disabled)').click(function () {
+            $('#nma_dpjpLayan').html("");
+            $('#dpjpLayan_name').val("");
+            $('#dpjpLayan').val("");
+            $('#searchdpjp_layan').focus();
+        });
+
+        $('.lakalantas').click(function () {
+            var value = $(this).val();
+            click_lakalantas(value);
+        });
+
+        $('#provinsi').change(function () {
+            var value = $(this).val();
+            get_lokasi_laka('kabupaten', value);
+        });
+
+        $('#kabupaten').change(function () {
+            var value = $(this).val();
+            get_lokasi_laka('kecamatan', value);
+        });
+
+        $('#btn-create-sep:not(.disabled)').click(function () {
+            $(this).val('Please Wait ... ');
+            $(this).addClass('disabled');
+
+            var method = $('#method').val();
+            var nokartu = $('#nokartu').val();
+            var diagnosa = $('#diagnosa').val();
+            var catatan = $('#catatan').val();
+            var poly = $('#poly').val();
+            var no_rujukan = $('#no_rujukan').val();
+            var jp = $('#jp').val();
+            var pid = $('#pid').val();
+            var namaPasien = '{VPASIEN}'; 
+            var namapeserta = $('#namapeserta').val();
+            var tgl_rujukan = $('#tgl_rujukan').val();
+            var perujuk_rs = $('#perujuk_rs').val();
+            var haknya = $('#haknya').val(); //id hak kelasnya
+            var nmkelas = $('#kelasrawat').val(); //id kelas dipilih
+            var nmkelas_kartu = $('#nmkelas').val(); //nama kelas dipilih
+            var pembiayaan = $('#pembiayaan').val(); //pembiayaan ketika naik kelas
+            var penanggungJawab = $('#pembiayaan option:selected' ).text(); //nama penanggung Jawab ketika naik kelas
+            var ktp = $('#vktp').val();
+            var nik = $('#nik').val();
+            var tgl_sep = $('#tgl_sep').val();
+            var lakalantas1 = $('#lakalantas1').val();
+            var lakalantas2 = $('#lakalantas2').val();
+            var tgl_kejadian = $('#tgl_kejadian').val();
+
+            //var lokasilaka   = $('#lokasilaka').val();
+            var provinsi = $('#provinsi').val();
+            var kabupaten = $('#kabupaten').val();
+            var kecamatan = $('#kecamatan').val();
+
+            var nmjnspeserta = $('#nmjnspeserta').val();
+            var kdProvider = $('#kdProvider').val();
+            var nmProvider = $('#nmProvider').val();
+            var alamat_provider = '';
+            var tlahir = $('#tglLahir').val();
+
+            var asalrujukan = $('#asalrujukan').val();
+            var eksekutif = $('#eksekutif').val();
+            var cob = $('#cob').val();
+            var telppasien = $('#telppasien').val();
+            var penjamin = $('#penjamin');
+            var jaminanlaka = '0';
+            var keterangan = $('#keterangan').val();
+
+            var katarak = $('#katarak').val();
+            var suplesi = $('#suplesi').val();
+            var no_suplesi = $('#no_suplesi').val();
+
+            var noskdp = $('#noskdp').val();
+            var kodeDPJP = $('#kodeDPJP').val();
+            var prolprb = $('#prolprb').val();
+            
+            var tujuanKunj	  = $('#tujuanKunj').val();
+            var flagProcedure	= $('#flagProcedure').val();
+            var kdPenunjang	  = $('#kdPenunjang').val();
+            var kdPenunjang2	= $('#kdPenunjang2').val();
+            var assesmentPel	= $('#assesmentPel').val();
+            var dpjpLayan	= $('#dpjpLayan').val();
+
+            $.each(penjamin, function (k, v) {
+                // $("."+k).html(v);
+                if (v.selected) {
+                    jaminanlaka += ',' + v.value;
+                    // alert(v.value);
+                }
+            });
+
+            if (ktp != nik && nik != '') {
+                $("#cari").focus();
+                alert("NO KTP/NIK Tidak sama!.\nPastikan data Pasien di SIMRS dengan data Peserta BPJS sama!.\nSilahkan Edit No KTP/NIK terlebih dahulu jika Nama Pasien sama.");
+                $(this).val('Generate SEP ( Auto )');
+                $(this).removeClass('disabled');
+                return false;
+            }
+
+            if((namaPasien.trim()).toUpperCase() != (namapeserta.trim()).toUpperCase()) {
+                /*
+                $("#cari").focus();
+                alert("Nama Pasien ( "+(namaPasien.trim()).toUpperCase()+" ) dengan\nNama Peserta BPJS ( "+(namapeserta.trim()).toUpperCase()+" ) Tidak sama!.\nPastikan data Pasien di SIMRS dengan data Peserta BPJS sama!.");
+                $(this).val('Generate SEP ( Auto )');
+                $(this).removeClass('disabled');
+                return false;
+                */
+            }
+
+            if (asalrujukan == "") {
+                alert("Asal Rujukan Belum Di Pilih");
+                $(this).val('Generate SEP ( Auto )');
+                $(this).removeClass('disabled');
+                return false;
+            }
+
+            if (poly != "IGD") {
+                if (perujuk_rs == "") {
+                    alert("RS Perujuk Belum Di Isi");
+                    $(this).val('Generate SEP ( Auto )');
+                    $(this).removeClass('disabled');
+                    return false;
+                }
+
+                /*if(no_rujukan==""){ 
+                    alert("No Rujukan Belum Di Isi");   
+                    $(this).value='Generate SEP ( Auto )';
+                    $(this).removeClass('disabled');
+                    return false; 
+                }*/
+
+                if (tgl_rujukan == "") {
+                    alert("Tanggal Rujukan Belum Di Isi");
+                    $(this).val('Generate SEP ( Auto )');
+                    $(this).removeClass('disabled');
+                    return false;
+                }
+            }
+
+            /*if(poly!="IGD" && noskdp==""){ alert("Nomor Surat Kontrol Belum di Isi") ;
+                                        $(this).value='Generate SEP ( Auto )';
+                                        $(this).removeClass('disabled');
+                                        return false;}*/
+            if (jp == "") {
+                alert("Jenis Pelayanan Belum Di Isi");
+                $(this).val('Generate SEP ( Auto )');
+                $(this).removeClass('disabled');
+                return false;
+            }
+            
+            if (parseInt(jp) == 2 && dpjpLayan =='') {
+              $('#searchdpjp_layan').css({'background-color' : 'wheat'});
+              $('#searchdpjp_layan').focus();
+              alert("DPJP Layan belum dipilih!");
+              $(this).val('Generate SEP ( Auto )');
+              $(this).removeClass('disabled');
+              return false;
+            }
+            
+            //if(catatan==""){ alert("Catatan Belum Di Isi") ;  return false;}
+            if (poly == "" && jp == 2) {
+                alert("Poly Tujuan Belum Di Isi");
+                $(this).val('Generate SEP ( Auto )');
+                $(this).removeClass('disabled');
+                return false;
+            }
+
+            if (nmkelas == "" && jp == 1) {
+                alert("Kelas Belum Di Isi");
+                $(this).val('Generate SEP ( Auto )');
+                $(this).removeClass('disabled');
+                return false;
+            }
+            
+            if(parseInt(jp) == 1 && parseInt(haknya) > parseInt(nmkelas)){
+              if (pembiayaan=='') {
+                alert('Pembiayaan Tidak Boleh Kosong!');
+                $(this).val('Generate SEP ( Auto )');
+                $(this).removeClass('disabled');
+                return false;
+              }
+            }
+
+            if (diagnosa == "") {
+                alert("Diagnosa Belum Di Isi");
+                $(this).val('Generate SEP ( Auto )');
+                $(this).removeClass('disabled');
+                return false;
+            }
+
+            if ({TIPE_PASIEN} == 1 && (method == 'Peserta/nokartu' || method == 'Peserta/nik')) {
+                if (noskdp == "") {
+                    alert("No Surat Kontrol / SKDP Belum di Isi");
+                    $(this).val('Generate SEP ( Auto )');
+                    $(this).removeClass('disabled');
+                    return false;
+                }
+                
+                if (kodeDPJP == "") {
+                    alert("Dokter DPJP Belum Di Isi");
+                    $(this).val('Generate SEP ( Auto )');
+                    $(this).removeClass('disabled');
+                    return false;
+                }
+            }
+
+            if (katarak == "") {
+                alert("Katarak Belum Di Pilih");
+                $(this).val('Generate SEP ( Auto )');
+                $(this).removeClass('disabled');
+                return false;
+            }
+
+            if (($('#lakalantas1').attr('checked') == false) && ($('#lakalantas2').attr('checked') == false)) {
+                alert('Kecelakaan Lalu Lintas Belum Di pilih!!');
+                $(this).val('Generate SEP ( Auto )');
+                $(this).removeClass('disabled');
+                return false;
+            }
+
+            var lakalantas = 0;
+            if ($('#lakalantas1').attr('checked') == true) {
+                lakalantas = 1;
+
+                if (tgl_kejadian == '') {
+                    alert('Tanggal Kejadian Kecelakaan Belum Di Isi!!');
+                    $(this).val('Generate SEP ( Auto )');
+                    $(this).removeClass('disabled');
+                    $('tgl_kejadian').focus();
+                    return false;
+                }
+
+                if (provinsi == '') {
+                    alert('Lokasi Kecelakaan (Provinsi) Belum Di Isi!!');
+                    $(this).val('Generate SEP ( Auto )');
+                    $(this).removeClass('disabled');
+                    $('provinsi').focus();
+                    return false;
+                }
+
+                if (kabupaten == '') {
+                    alert('Lokasi Kecelakaan (Kabupaten) Belum Di Isi!!');
+                    $(this).val('Generate SEP ( Auto )');
+                    $(this).removeClass('disabled');
+                    $('kabupaten').focus();
+                    return false;
+                }
+
+                if (kecamatan == '') {
+                    alert('Lokasi Kecelakaan (Kecamatan) Belum Di Isi!!');
+                    $(this).val('Generate SEP ( Auto )');
+                    $(this).removeClass('disabled');
+                    $('kecamatan').focus();
+                    return false;
+                }
+
+                /*if (lokasilaka==''){
+                    alert('Lokasi Kecelakaan Belum Di Isi!!');
+                    $(this).value='Generate SEP ( Auto )';
+                    $(this).removeClass('disabled');
+                    $('lokasilaka').focus();
+                    return false;
+                }*/
+            }
+
+            if (suplesi == "") {
+                alert("Suplesi Belum Di Pilih");
+                $(this).val('Generate SEP ( Auto )');
+                $(this).removeClass('disabled');
+                return false;
+            }
+
+            if (suplesi == "1") {
+                if (no_suplesi == "") {
+                    alert("Nomor Suplesi Belum Diisi");
+                    $(this).val('Generate SEP ( Auto )');
+                    $(this).removeClass('disabled');
+                    return false;
+                }
+            }
+
+            if ($('#lakalantas2').attr('checked') == true) { lakalantas = 0 }
+
+            if (eksekutif == "" && {TIPE_PASIEN} != '1') {
+                alert("Poli Eksekutif Belum Di Pilih");
+                $(this).val('Generate SEP ( Auto )');
+                $(this).removeClass('disabled');
+                return false;
+            }
+
+            if (cob == "") {
+                alert("COB Belum Di Pilih");
+                $(this).val('Generate SEP ( Auto )');
+                $(this).removeClass('disabled');
+                return false;
+            }
+
+            if (telppasien == "") {
+                alert("Telp Pasien Belum Di Isi");
+                $(this).val('Generate SEP ( Auto )');
+                $(this).removeClass('disabled');
+                return false;
+            }
+            
+            var vkdPenunjang = '';
+            if (tujuanKunj==1){
+              if (flagProcedure=='') {
+                $('#flagProcedure').css({'background-color' : 'wheat'});
+                alert('Flag Procedure Tidak Boleh Kosong!');
+                $(this).val('Generate SEP ( Auto )');
+                $(this).removeClass('disabled');
+                return false;
+              }
+              if (flagProcedure==1) {
+                if (kdPenunjang=='') {
+                  $('#kdPenunjang').css({'background-color' : 'wheat'});
+                  alert('Kode Penunjang Tidak Boleh Kosong!');
+                  $(this).val('Generate SEP ( Auto )');
+                  $(this).removeClass('disabled');
+                  return false;
+                } else {
+                  vkdPenunjang = kdPenunjang;
+                }
+              }
+              if (flagProcedure==0) {
+                if (kdPenunjang2=='') {
+                  $('#kdPenunjang2').css({'background-color' : 'wheat'});
+                  alert('Kode Penunjang Tidak Boleh Kosong!');
+                  $(this).val('Generate SEP ( Auto )');
+                  $(this).removeClass('disabled');
+                  return false;
+                } else {
+                  vkdPenunjang = kdPenunjang2;
+                }
+              }
+            }
+            
+            if (tujuanKunj==2) {
+              if (assesmentPel=='') {
+                $('#assesmentPel').css({'background-color' : 'wheat'});
+                alert('Assesment Pel Tidak Boleh Kosong!');
+                $(this).val('Generate SEP ( Auto )');
+                $(this).removeClass('disabled');
+                return false;
+              }
+            }
+            
+            //console.log(nmkelas);		
+            $.ajax({
+                url: "?mod=vclaim_nm&cmd=get_sep&nokartu=" + nokartu + "&diagnosa=" + diagnosa + "&catatan=" + catatan + "&poly=" + poly + "&no_rujukan=" + no_rujukan
+                    + "&jp=" + jp + "&pid=" + pid + "&namapeserta=" + namapeserta + "&tgl_rujukan=" + tgl_rujukan 
+                    + '&perujuk_rs=' + perujuk_rs + '&nmkelas=' + nmkelas + '&tgl_sep=' + tgl_sep
+                    + '&katarak=' + katarak + '&lakalantas=' + lakalantas + '&tgl_kejadian=' + tgl_kejadian 
+                    + '&kelas_kartu=' + nmkelas_kartu + '&asalrujukan=' + asalrujukan
+                    + '&provinsi=' + provinsi + '&kabupaten=' + kabupaten + '&kecamatan=' + kecamatan + '&keterangan=' + keterangan
+                    + '&suplesi=' + suplesi + '&no_suplesi=' + no_suplesi
+                    + '&noskdp=' + noskdp + '&kodeDPJP=' + kodeDPJP + '&dpjpLayan=' + dpjpLayan
+                    + '&eksekutif=' + eksekutif + '&cob=' + cob + '&penjamin=' + jaminanlaka
+                    + '&notelp=' + telppasien + '&prolprb=' + prolprb
+                    + '&tujuanKunj='+tujuanKunj+'&flagProcedure='+flagProcedure+'&kdPenunjang='+vkdPenunjang
+                    + '&assesmentPel='+assesmentPel+'&haknya='+haknya+'&pembiayaan='+pembiayaan+'&penanggungJawab='+penanggungJawab,
+                type: "Json",
+                success: function (data) {
+                    var hasilx = $.evalJSON(data);
+                    var hasil = hasilx[0];
+                    var codestatus = hasilx[1];
+                    var message = hasilx[2];
+                    var sep = hasilx[3];
+                    //console.log(hasil);
+                    
+                    if (hasil == 200) {
+                        $('#sep').val(hasilx[2]);
+                        $('#sepnya').html(hasilx[2]);
+
+                        $.ajax({
+                            url: '?mod=vclaim_nm&cmd=reg_session_bpjs&verifikasi_bpjs=ok&namapeserta=' + namapeserta + '&nmjnspeserta=' + nmjnspeserta
+                                + '&nokartu=' + nokartu + '&nmkelas=' + nmkelas + '&nik=' + nik + '&is_manual=f&kdProvider=' + kdProvider + '&nmProvider=' + nmProvider
+                                + '&tgl_lahirbpjs=' + tlahir + '&no_rujukan=' + no_rujukan + '&tgl_rujukan=' + tgl_rujukan + '&jenis_pelayanan=' + jp + '&diagnosa_awal=' + diagnosa
+                                + '&catatan_bpjs=' + catatan + '&poli_tujuan=' + poly + '&bypass=f&status_kepesertaan=Kepesertaan Telah di Verifikasi&no_sjp=' + hasilx[2]
+                                + '&dari_bpjs=t&rujukan=4&alamat_provider=' + alamat_provider + '&tgl_sep=' + tgl_sep + '&pid={PID}' + '&lakalantas=' + lakalantas
+                                + '&kelas_kartu=' + nmkelas_kartu,
+                            type: "GET",
+                            success: function (data) {
+                                // SUKSES DAFTAR SESSION
+                            },
+                            error: function () {
+                                alert('ERROR REG SESSION !!!');
+                                $('#sepnya').html(codestatus + '  :: ' + message);
+                                $('#btn-create-sep').val('Generate SEP ( Auto )');
+                                $('#btn-create-sep').removeClass('disabled');
+                            }
+                        });
+
+                        send_bpjs(codestatus, message, lakalantas);
+                    } else {
+                        
+                        var message_late_sep = "Status Peserta : AKTIF.Peserta tersebut sudah melebihi batas pengurusan SEP Rawat Jalan..Silahkan Mengisi Form Pengurusan SEP dan Segera Hubungi PIC Rumah Sakit Untuk Persetujuan Form SEP";
+
+                        if (message_late_sep == codestatus) {
+                            note_confirm = message_late_sep.replace('..', '\n');
+                            note_confirm = note_confirm.replace('.', '\n');
+                            if (confirm(note_confirm)) {
+                                NewWindow('?mod=vclaim_nm&cmd=pengajuan_sep&from=sep&noka=' + nokartu + '&namapeserta=' + namapeserta + '&jp=' + jp + '&{SID}', 'pengajuan sep', 600, 400, true);
+                            }
+                        }
+
+                        console.log(message_late_sep == codestatus);
+                        console.log(message_late_sep);
+                        console.log(codestatus);
+
+                        $('#sepnya').html(hasil + '  :: ' + codestatus);
+                        $('#btn-create-sep').val('Generate SEP ( Auto )');
+                        $('#btn-create-sep').removeClass('disabled');
+                    }
+                }
+            });
+        });
+    });
+    
+    function tujuankunjunganak(tipekunjungan){
+      var flagProcedure = document.getElementById('flagProcedure');
+      var assesmentPel = document.getElementById('assesmentPel');
+      
+      flagProcedure.disabled = true;
+      
+      assesmentPel.disabled=true;
+      
+      if(tipekunjungan==1){
+        flagProcedure.disabled=false;
+      }else if(tipekunjungan==2){
+        assesmentPel.disabled=false;
+      }
+      
+      flagProcedure.value = '';
+      assesmentPel.value = '';
+      
+      pilihprocedure(-1);
+    }
+    
+    function pilihprocedure(tipeprocedure){
+      var kdPenunjang = document.getElementById('kdPenunjang');
+      var kdPenunjang2 = document.getElementById('kdPenunjang2');
+      
+      kdPenunjang.disabled = true;
+      kdPenunjang.style.display='none';
+      
+      kdPenunjang2.disabled = true;
+      kdPenunjang2.style.display='none';
+      
+      if(tipeprocedure==0){
+        kdPenunjang2.disabled=false;
+        kdPenunjang2.style.display='';
+      }else if(tipeprocedure==1){
+        kdPenunjang.disabled=false;
+        kdPenunjang.style.display='';
+      }
+      
+      kdPenunjang.value = '';
+      kdPenunjang2.value = '';
+    }
+
+    function placeholder_jenis_pencarian(id, value) {
+        $('#' + id).attr('placeholder', 'Masukkan ' + value);
+    }
+
+    function use_sep(sep, ppkPelayanan) {
+        if (ppkPelayanan != '') {
+            $.post('?mod=vclaim_nm&cmd=get_faskes_bpjs', { kode_faskes: ppkPelayanan, bycode: 'f' },
+                function (data) {
+                    var hasil = $.evalJSON(data);
+                    $('#asalrujukan option[value=' + hasil.asal_faskes + ']').attr('selected', 'selected');
+                    $("#perujuk_rs").val(hasil.kode_faskes);
+                    $("#perujuk_name").val(hasil.nama_faskes);
+                    $("#perujuk_rsname").html(hasil.kode_faskes + ' | ' + hasil.nama_faskes);
+                    $("#no_rujukan").focus();
+                    $("#no_rujukan").val(sep);
+                }
+            );
+        }
+    }
+
+    function max_input(id, maxText, inputText, msg) {
+        var sisa = maxText - inputText.length;
+        if (sisa < 0) {
+            alert(msg);
+            var hasil = inputText.substring(0, maxText);
+            $('#' + id).val(hasil);
+        }
+    }
+
+    function show_search_faskes(faskes) {
+        if (faskes == "1") {
+            $('#searchfaskes1').removeClass('hidden');
+            $('#searchfaskes2').addClass('hidden');
+        } else if ((faskes == "2")) {
+            $('#searchfaskes1').addClass('hidden');
+            $('#searchfaskes2').removeClass('hidden');
+        } else {
+            $('#searchfaskes1').addClass('hidden');
+            $('#searchfaskes2').addClass('hidden');
+        }
+    }
+
+    function click_lakalantas(mylaka) {
+        if (mylaka == 1) {
+            $('#penjamin').removeAttr('disabled');
+            $('#provinsi').removeAttr('disabled');
+            $('#kabupaten').removeAttr('disabled');
+            $('#kecamatan').removeAttr('disabled');
+            $('#keterangan').removeAttr('disabled');
+            $('#tgl_kejadian').removeAttr('disabled');
+            $('#kalender_kejadian').removeClass('hidden');
+
+            $('#suplesi').val("");
+            get_lokasi_laka('provinsi', 0);
+        } else {
+            $('#penjamin').attr('disabled', true);
+            $('#provinsi').attr('disabled', true);
+            $('#kabupaten').attr('disabled', true);
+            $('#kecamatan').attr('disabled', true);
+            $('#keterangan').attr('disabled', true);
+            $('#tgl_kejadian').attr('disabled', true);
+            $('#kalender_kejadian').addClass('hidden');
+
+            $('#suplesi').val(0);
+            $('#keterangan').val("");
+
+            $('#provinsi').html("<option value=''> -- Pilih Provinsi -- </option>");
+            $('#kabupaten').html("<option value=''> -- Pilih Kabupaten -- </option>");
+            $('#kecamatan').html("<option value=''> -- Pilih Kecamatan -- </option>");
+        }
+    }
+
+    function get_lokasi_laka(mytipe, myval) {
+      if (mytipe == "provinsi") {
+          $('#kabupaten').html("<option value=''> -- Pilih Kabupaten -- </option>");
+          $('#kecamatan').html("<option value=''> -- Pilih Kecamatan -- </option>");
+      } else if (mytipe == "kabupaten") {
+          $('#kecamatan').html("<option value=''> -- Pilih Kecamatan -- </option>");
+      }
+
+      var data = {
+          tipe: mytipe,
+          val: myval
+      };
+
+      var tipe = mytipe.charAt(0).toUpperCase() + mytipe.slice(1);
+
+      $.ajax({
+          type: "POST",
+          url: "?mod=vclaim_nm&cmd=lokasi_laka_search",
+          data: data,
+          success: function (result) {
+              var hasil = $.evalJSON(result);
+              var myoption = "";
+
+              myoption += "<option value=''> -- Pilih " + tipe + " -- </option>";
+
+              if (hasil != null) {
+                  for (var i = 0, len = hasil.length; i < len; i++) {
+                      myoption += '<option value="' + hasil[i]['kode'] + '">' + hasil[i]['nama'] + '</option>';
+                  }
+              }
+              $('#' + mytipe).html(myoption);
+          },
+          error: function (error) {
+            console.log(error);
+          }
+      });
+    }
+
+    function send_bpjs(codestatus, message, lakalantas) {
+      var ktp = $('#vktp').val();
+      var nik = $('#nik').val();
+
+      if (ktp != nik && nik != '') {
+        alert("NO KTP/NIK Tidak sama, Silakan Cek No KTP/NIK terlebih dahulu");
+        return false;
+      }
+      var sepnya = $('#sep').val();
+
+      if (sepnya == '') {
+        alert('ERROR !!! SEP Belum Dibuat');
+        $('#sepnya').html(codestatus + '  :: ' + message);
+        $('#btn-create-sep').val() = 'Generate SEP ( Auto )';
+        // $('#btn-create-sep').attr('disabled', false);
+        return false;
+      }
+
+      nmjnspeserta = $('#nmjnspeserta').val();
+      namapeserta = $('#namapeserta').val();
+      nmkelas = $('#kelasrawat').val();
+      var nokartu = $('#nokartu').val();
+      var diagnosa = $('#diagnosa').val();
+      var catatan = $('#catatan').val();
+      var poly = $('#poly').val();
+      var no_rujukan = $('#no_rujukan').val();
+      var jp = $('#jp').val();
+      var tgl_rujukan = $('#tgl_rujukan').val();
+      var tlahir = $('#tglLahir').val();
+      var kdProvider = $('#kdProvider').val();
+      var nmProvider = $('#nmProvider').val();
+      var sep = $('#sep').val();
+      var tgl_sep = $('#tgl_sep').val();
+      var alamat_provider = $('#alamat_provider').val();
+
+      var parentlocation = window.opener.document.URL;
+
+      if ($('#tipe').val() == 10) { //EDIT PENJAMIN
+        parentlocation = parentlocation.replace('reload=yes', '')
+        parentlocation = parentlocation + '&ifirm_id={IFIMBPJS}&';
+      }
+
+      var fullink = parentlocation + '&from_print={FROM_PRINT}' + '&verifikasi_bpjs=ok&namapeserta=' + namapeserta + '&nmjnspeserta=' + nmjnspeserta + '&nokartu=' + nokartu + '&nmkelas=' + nmkelas + '&nik=' + nik + '&is_manual=f&kdProvider=' + kdProvider + '&nmProvider=' + nmProvider + '&tgl_lahirbpjs=' + tlahir + '&no_rujukan=' + no_rujukan + '&tgl_rujukan=' + tgl_rujukan + '&jenis_pelayanan=' + jp + '&diagnosa_awal=' + diagnosa + '&catatan_bpjs=' + catatan + '&poli_tujuan=' + poly + '&bypass=f&status_kepesertaan=Kepesertaan Telah di Verifikasi&no_sjp=' + sep + '&dari_bpjs=t&rujukan=4&alamat_provider=' + alamat_provider + '&tgl_sep=' + tgl_sep + '&lakalantas=' + lakalantas;
+      //alert(fullink);
+
+      window.opener.document.location.replace(fullink);
+      window.close();
+
+      //  window.close();
+    }
+    
+    function cek_validasi_fp(did) {
+    
+      var data = {
+        did       : did,
+        noka      : $('#nokartu').val(),
+      };
+      
+      $.ajax({
+        type: "POST",
+        url: "?mod=vclaim_nm&cmd=cek_finger_print&{SID}",
+        data: data,
+        success: function (result) {
+          var hasil = $.evalJSON(result);
+          if(hasil.code == '200' && hasil.kode_valid == '0') {
+            $('#polyx').html("");
+            $('#poly').val("");
+            $('#searchpoly').focus();
+            alert('Respon BPJS : '+hasil.stat_valid);
+            return false;
+          } 
+        },
+        error: function (error) {
+          console.log(error);
+        }
+      });
+    }
+</script>
+<!-- end cari_pasien_bpjs_new.html -->

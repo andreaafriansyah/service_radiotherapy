@@ -1,0 +1,404 @@
+<!-- start medication_chart -->
+
+<!-- row -->
+<style>
+
+.mytable {
+  border-collapse: separate;
+  border-spacing: 0;
+  border-top: 1px solid grey;
+}
+
+td, th {
+  margin: 0;
+/*
+  border: 1px solid grey;
+*/
+  white-space: normal;
+  border-top-width: 0px;
+}
+
+
+.mydiv {
+  width: 60%;
+  overflow-x: scroll;
+  margin-left: 38.5em;
+  overflow-y: visible;
+  padding: 0;
+  margin: -2px 0 0 68.5em;
+}
+
+.hdr0 {
+  background-color: #eeeeee;
+}
+
+.headcol {
+  position: absolute;
+  width: 3em;
+  left: 0;
+  top: auto;
+  border-top-width: 1px;
+  margin-top: -1px;
+}
+
+.headcol1 {
+  position: absolute;
+  width: 16em;
+  left: 2.8em;
+  top: auto;
+  border-top-width: 1px;
+  margin-top: -1px;
+}
+
+.headcol2 {
+  position: absolute;
+  width: 5em;
+  left: 18.8em;
+  top: auto;
+  border-top-width: 1px;
+  margin-top: -1px;
+}
+
+.headcol3 {
+  position: absolute;
+  width: 27em;
+  left: 23em;
+  top: auto;
+  border-top-width: 1px;
+  margin-top: -1px;
+}
+
+.headcol4 {
+  position: absolute;
+  width: 12em;
+  left: 39em;
+  top: auto;
+  border-top-width: 1px;
+  margin-top: -1px;
+}
+
+.headcol5 {
+  position: absolute;
+  width: 8em;
+  left: 51em;
+  top: auto;
+  border-top-width: 1px;
+  margin-top: -1px;
+}
+
+.headcol6 {
+  position: absolute;
+  width: 7em;
+  left: 59em;
+  top: auto;
+  border-top-width: 1px;
+  margin-top: -1px;
+}
+
+.headcol7 {
+  position: absolute;
+  width: 7em;
+  left: 66em;
+  top: auto;
+  border-top-width: 1px;
+  margin-top: -1px;
+}
+
+.headcol8 {
+  position: absolute;
+  width: 6em;
+  left: 73em;
+  top: auto;
+  border-top-width: 1px;
+  margin-top: -1px;
+}
+
+.headcol9 {
+  position: absolute;
+  width: 10em;
+  left: 78em;
+  top: auto;
+  border-top-width: 1px;
+  margin-top: -1px;
+}
+
+
+
+
+</style>
+
+
+
+<div class="row">
+
+  <section>
+  
+    <div class="col-sm-12" style="margin: 10px 0;">
+
+      
+      <div class="col-xs-12 col-sm-12 no-padding">
+
+        {PROFILE_HEADER}
+
+        <div class="row">
+          <div class="col-xs-12 col-sm-12 col-lg12">
+            <div class="well well-clr no-padding txt-color-red">
+              <img src="{RELPATH}/img/icons/clipboard-checklist.png" alt="Examination Results" class="header-image">
+              <b class="font-lg">{{Medication Chart}}</b><br>
+              <small class="text-muted">&nbsp;click to view or change</small>
+            </div>
+          </div>
+        </div>        
+        
+        <section id="widget-grid">
+
+          <!-- row -->
+          <div class="row">
+{HIDE0}          
+<div id="allhide" style="display:{NONE}">
+
+              <div id="NotBill" class="font-xs ContenedorTabla mydiv">
+                
+                    <table id="tblNotBill" class="table font-xs mytable" >
+                        <tr>
+                          <td class="headcol"> Filter</td>
+                          <td class="headcol1"> : <select id="myfilter"><option value="All">All</option><option value="outstanding" {SEL0} >Outstanding</option>
+                          
+                          <option value="dokter" {SEL1} >Dokter</option>
+                          <option value="bydate" {SEL2} >Date</option>
+                          <option value="bydate0" {SEL3} >Start Date</option>
+                          <option value="bydate1" {SEL4} >End Date</option>
+                          <!-- option value="bysisa" {SEL3} >Sisa</option -->
+                          </select>
+                          </td>
+                          <td class="headcol2"> </td>
+                          <td class="headcol3" colspan="1">
+                          <input type="text" class="input dokter" id="val_dokter" style="display:none" value="{VALDOKTER}" placeholder="koma utk pemisah" title="gunakan koma sebaga pemisah"> <input type="button" class="dokter" value="filter" style="display:none" id="filter_dokter" > 
+
+                          <label class="input tgl00" style="display:none">                         
+                            <input type="text" name="tgl0" id="tgl0" placeholder="{{Dari Tanggal}}" value="{VALTGL0}" readonly>
+                          </label>
+                          <input type="button" class="tgl0" value="filter" style="display:none" id="filter_tanggal"> 
+                          <label class="input tgl01" style="display:none">                         
+                            <input type="text" name="tgl1" id="tgl1" placeholder="{{Sampai Tanggal}}" value="{VALTGL1}" readonly>
+                          </label>
+
+                          </td>
+                          <td class="headcol4"> </td>
+                          <td class="headcol5"> </td>
+                          <td class="headcol6"> </td>
+                          <td class="headcol7"> </td>
+                          <td class="headcol8"> </td>          
+                          <!--               
+                          <td class="headcol9"> </td>                         
+                          -->
+<!-- BEGIN DYNAMIC BLOCK: rowtop -->
+                          <td colspan="13" align="center" bgcolor="{WARNA}" data-tgljs="{tgl_js}"><b>{TGL}</b></td>                         
+<!-- END DYNAMIC BLOCK: rowtop -->
+                        </tr>
+                        <tr>
+                          <td class="headcol">&nbsp;</td>
+                          <td class="headcol1">&nbsp;</td>
+                          <td class="headcol2">&nbsp;</td>
+                          <td class="headcol3"></td>
+                          <td class="headcol4"></td>
+                          <td class="headcol5"></td>
+                          <td class="headcol6"></td>
+                          <td class="headcol7"></td>
+                          <td class="headcol8"></td>
+                          <!--
+                          <td class="headcol9"></td>
+                          -->
+<!-- BEGIN DYNAMIC BLOCK: rowhari -->
+                          <td colspan="6" align="center" bgcolor="#e8d3c7">{{PAGI}}</td>
+                          <td colspan="3" align="center" bgcolor="#e2da91">{{SIANG}}</td>
+                          <td colspan="3" align="center" bgcolor="#cca4d8">{{MALAM}}</td>
+                          <td rowspan="2" class="hdr0">{{Sisa}}</td>
+<!-- END DYNAMIC BLOCK: rowhari -->
+                        </tr>
+                        <tr class="hdr0 table-bordered">
+                          <td class="headcol hdr0" align="left">No</td>
+                          <td class="headcol1 hdr0" align="left" >{{Dokter Penulis}}</td>
+                          <td class="headcol2 hdr0">{{Type}}</td>
+                          <td class="headcol3 hdr0">{{Nama Obat}}</td>
+                          <td class="headcol4 hdr0" style="white-space:wrap" align="right">{{Jumlah}}</td>
+                          <!--
+                          <td class="headcol5 hdr0">{{Durasi (hari)}}</td>
+                        -->
+                          <td class="headcol5 hdr0">{{Start Date}}</td>
+                          <td class="headcol6 hdr0">{{End Date}}</td>
+                          <td class="headcol7 hdr0">{{Unit}}</td>
+                          <td class="headcol8 hdr0">{{Disiapkan}}</td>
+
+<!-- BEGIN DYNAMIC BLOCK: rowjam -->
+                          <td class="table-bordered">00</td>
+                          <td class="table-bordered">02</td>
+                          <td class="table-bordered">04</td>
+                          <td class="table-bordered">06</td>
+                          <td class="table-bordered">08</td>
+                          <td class="table-bordered">10</td>
+                          <td class="table-bordered">12</td>
+                          <td class="table-bordered">14</td>
+                          <td class="table-bordered">16</td>
+                          <td class="table-bordered">18</td>
+                          <td class="table-bordered">20</td>
+                          <td class="table-bordered">22</td>
+<!-- END DYNAMIC BLOCK: rowjam -->
+                        </tr>
+
+                      <tbody>
+<!-- BEGIN DYNAMIC BLOCK: row -->
+                        <tr class="table-bordered">
+                          <td class="headcol">{no}</td>
+                          <td class="headcol1">{dr}</td>
+                          <td class="headcol2">{UDD}</td>
+                          <td class="headcol3" data-toggle="tooltip" title="{tooltip}" >{obat}</td>
+                          <td class="headcol4" align="right">{qty}</td>
+                          <!--
+                          <td class="headcol5" align="center">{durasi}</td>
+                          -->
+                          <td class="headcol5">{startdate}</td>
+                          <td class="headcol6">{enddate}</td>
+                          <td class="headcol7">{sat}</td>
+                          <td class="headcol8">{diberi}</td>
+                          <!--td class="table-bordered">{durasi}</td>
+                          <td class="table-bordered">{startdate}</td>
+                          <td class="table-bordered">{enddate}</td>
+                          <td class="table-bordered">{sat}</td>
+                          <td class="table-bordered">{diberi}</td-->
+{detail}
+                        </tr>
+<!-- END DYNAMIC BLOCK: row -->
+                      </tbody>
+                    </table>
+
+              </div>
+<table>                    
+<tr>
+<td bgcolor="yellow"> &nbsp;&nbsp;&nbsp; </td><td> &nbsp;{{Sudah Disiapkan}} &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td>
+<td bgcolor="green"> &nbsp;&nbsp;&nbsp; </td><td> &nbsp;{{Sudah Diminum}} &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td>
+<td bgcolor="red"> &nbsp;&nbsp;&nbsp; </td><td> &nbsp;{{Menolak Diminum}} &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td>
+<!--
+<td bgcolor="blue"> &nbsp;&nbsp;&nbsp; </td><td> &nbsp;{{Retur}} &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td>
+-->
+<td bgcolor="#4287f5"> &nbsp;&nbsp;&nbsp; </td><td> &nbsp;{{Waktu Realisasi dan Jadwal Pemberian Berbeda}} &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td>
+
+<td bgcolor="grey"> &nbsp;&nbsp;&nbsp; </td><td> &nbsp;{{Di Hentikan}}</td>
+</table>                    
+
+{HIDE1}
+</div>
+
+</br></br>
+<div class="font-xs">
+<div class="row col-xs-2 col-sm-2">{{Obat Yang Dibawa Pasien}} : </div> <div class="row col-xs-10 col-sm-10" id="pat_notes" name="pat_notes">{PATOBAT}</div><br>
+<div class="row col-xs-2 col-sm-2">Nama Obat: </div> <div class="row col-xs-10 col-sm-10"><input type="text" id="obat" name="obat"> 
+<div class="row col-xs-12" />
+<div id="div_obat" class="row col-xs-12" />
+<input type="button" id="btnNote" value="Tambahkan Obat">
+</div>
+
+      </div>
+          </div>
+
+        </section>      
+
+      </div>
+
+    </div>
+
+  </section>    
+
+</div>
+
+<div class="modal fade" id="myModal" tabindex="-1" role="dialog" aria-labelledby="myModal" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-body">
+<h2>{{Pemberian Obat}}</h2>
+<form id="myfrmsave">
+<input type="hidden" name="regpid" id="regpid">
+<input type="hidden" name="kode_brg" id="kode_brg">
+<input type="hidden" name="kode_trans" id="kode_trans">
+<div class="col-xs-6 col-sm-4 col-lg-4 no-padding">{{Tanggal}}:</div><div class="col-xs-6 col-sm-8 col-lg-8 no-padding" id="mytgl"><input type="text" id="tanggalku" name="tanggalku" readonly> </div>
+<br/><br/>
+<div class="col-xs-6 col-sm-4 col-lg-4 no-padding">{{Jadwal Pemberian}}:</div><div class="col-xs-6 col-sm-8 col-lg-8 no-padding" id="mywaktu0"><input type="text" id="jamku0" name="jamku0" readonly/></div>
+<br/><br/>
+<div class="col-xs-6 col-sm-4 col-lg-4 no-padding">{{Realisasi Pemberian}}:</div><div class="col-xs-6 col-sm-8 col-lg-8 no-padding" id="mywaktu"><input type="text" id="jamku" name="jamku" onkeypress="/*return MedicationChart.isNumber(event)*/" readonly/><i id="currtime" style="display:none"></i></div>
+<br/><br/>
+<div class="col-xs-12 col-sm-12 col-lg-12 no-padding">{{Pasien Menolak Minum}}: <input type="checkbox" onChange="MedicationChart.action_reject();" id="is_reject" name="is_reject" value='t' /> </div>
+
+<br/><br/>
+<div class="col-xs-6 col-sm-4 col-lg-4 no-padding alasan">{{Alasan Menolak}}:</div><div class="col-xs-6 col-sm-8 col-lg-8 no-padding alasan"><input type="text" id="alasan" name="alasan" size="40"/></div>
+<div id="menolak">
+  <div class="col-xs-6 col-sm-4 col-lg-4 no-padding">{{Jumlah}}:</div><div class="col-xs-6 col-sm-8 col-lg-8 no-padding"><input type="text" id="jml" name="jml" readonly /></div>
+</div>
+<br><br>
+<div id="keterangan-container">
+  <div class="col-lg-4 no-padding">
+    {{keterangan}}
+  </div>
+  <div class="col-lg-8 no-padding">
+    <textarea name="keterangan" id="keterangan" style="width: 50%; resize: none;" rows="3"></textarea>
+  </div>
+</div>
+<br/><br/>
+<br/><br/>
+<div id="mynotes"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-default" id="btnSave" data-dismiss="modal">Save</button>      
+        <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>      
+    </div>
+</form>    
+  </div>
+</div>
+
+<div class="modal fade" id="myModalLoading" tabindex="-1" role="dialog" aria-labelledby="myModalLoading" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content"></div>
+  </div>
+</div>
+
+<!-- MODAL TEMPLATE LOADING -->
+<template id="tplModalLoading">
+  <center>
+    <div class="ajax-loading-animation"><i class="fa fa-refresh fa-spin fa-5x fa-white-large-transparent80"></i></div>
+  </center>
+</template>
+
+<!-- LOAD JS FILE -->
+<!--
+<script src="{RELPATH}/js/plugin/freeze-table/js/jquery.CongelarFilaColumna.js?rnd={RND}" ></script>
+<link href="{RELPATH}/js/plugin/freeze-table/css/ScrollTabla.css" rel="stylesheet" media="screen" />
+-->
+
+
+<script language="javascript">
+  function pad (str, max) {
+    str = str.toString();
+    return str.length < max ? pad("0" + str, max) : str;
+  }
+
+$(document).ready(function()
+{
+  drawBreadCrumb(["Patient", "Medication Chart"]);
+  //$('#tblNotBill').CongelarFilaColumna({Columnas:5});
+
+  var d = new Date();
+  var now = pad(d.getDate()-1, 2) +''+ pad(d.getMonth()+1, 2) +''+ pad(d.getFullYear(), 2);
+  var el = $('td[data-tgljs="'+now+'"]');
+  if ( el.length > 0 ) {
+    el = el.offset().left;
+    $('.mydiv').scrollLeft(el-200);
+  }
+
+  $('[data-toggle="tooltip"]').tooltip({html: true});
+});
+</script>
+
+<script src="{RELPATH}/modules/patient/patient_medication/medication_chart/medication_chart.js?rnd={RND}" ></script>
+<!-- end row -->
+
+
+<!-- end medication_chart -->

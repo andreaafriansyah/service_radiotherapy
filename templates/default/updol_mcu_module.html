@@ -1,0 +1,109 @@
+<!-- start updol_mcu_module.html -->
+
+<script language="JavaScript">
+var count = 0;
+function plwait()
+{
+  if (document.getElementById('file').value == "")
+  {
+    alert("Please fill file to upload");
+    return false;
+  }
+  obj1 = document.getElementById('frm');
+  obj2 = document.getElementById('msg');
+
+  obj1.style.visibility = "hidden";
+  obj1.style.display = "none";
+  obj2.style.visibility = "";
+  obj2.style.display = "";
+
+  updating(obj2); // disini terjadi sebuah looping
+  obj1.submit();
+}
+
+function updating(obj2)
+{
+  count++;
+  obj2.innerHTML = obj2.innerHTML + ".";
+  if(count < 60)
+  {
+    setTimeout("updating(obj2);", 200);
+  }
+}
+function download()
+{
+  var chkwith_data  = $('input[name="with_data"]').prop('checked');
+
+  window.location.replace('?mod={MOD}&cmd=mcu_updol_module&act=download&with_data='+chkwith_data+'&{SID}');
+}
+</script>
+
+<div class="general-container">
+  <div id="msg" class="header" style="width: 777; display:none; visibility:hidden;">Please Wait</div>
+
+  <form name="frm" id="frm" method="post" action="?mod={MOD}&cmd=mcu_updol_module&act=upload&{SID}" enctype="multipart/form-data" style="width: 800px;" class="forms">
+    <header>Upload Download MCU Module</header>
+    <div class="padding-10 form-bg">
+        <fieldset>
+            <div>
+                <label>File</label>
+                  <input id="file" name="file" type="file" size="40" > (*.XLS)
+            </div>
+        </fieldset>
+    </div>
+    <footer>
+        <div class="left">
+      <input class="btn btn-primary" type="button" name="Button" value="Upload"  onClick="plwait();"> 
+    </div>
+    <input class="btn btn-default" type="button" name="Button" value="Download"  onClick="download();"> 
+    <input type="checkbox" name="with_data" value="t"> Dengan Data
+    </footer>
+    </form>
+</div>
+
+<div class="general-container">
+    <table class="typ1 strp" style="width: 800px;">
+  <div class="header" style="width: 777;">Keterangan</div>
+    <tbody>     
+          <tr>
+              <td>* Isi data mastering di sheet "MCU MODULE"</td>
+          </tr>   
+          <tr>
+              <td>* Kolom dengan background MERAH bersifat mandatory</td>
+          </tr>    
+          <tr>
+              <td>
+                * Kolom ID : <br>
+                &nbsp;&nbsp;&nbsp; - kosong = tambah baru dengan kode otomatis<br>
+                &nbsp;&nbsp;&nbsp; - terisi = jika ditemukan data lama maka akan diedit, jika tidak akan ditambah baru <br>
+              </td>
+          </tr>  
+          <tr>
+              <td>* Untuk contoh pengisian bisa dilihat di sheet "CONTOH"</td>
+          </tr>   
+          <tr>
+              <td>* Untuk kolom Kode Kategori bisa dilihat di sheet "KATEGORI" kolom "KODE"</td>
+          </tr>    
+          <tr>
+              <td>* Untuk kolom Departemen bisa dilihat di sheet "TINDAKAN" kolom "DID" <br>
+                &nbsp;&nbsp;&nbsp; - 0 (Nol) = jika Kategori Biaya Peralatan<br>
+                &nbsp;&nbsp;&nbsp; - terisi = jika Kategori Biaya Tindakan <br>
+              </td>
+          </tr> 
+          <tr>
+              <td>* Untuk kolom Id Peralatan/Tindakan bisa dilihat di sheet : <br>
+                &nbsp;&nbsp;&nbsp; - jika Kategori Biaya Peralatan bisa dilihat di sheet "PERALATAN" kolom "EQID"<br>
+                &nbsp;&nbsp;&nbsp; - jika Kategori Biaya Tindakan bisa dilihat di sheet "TINDAKAN" kolom "PTIID"<br>
+                </td>
+          </tr>
+          <tr>
+              <td>* Untuk kolom Tipe Dokter bisa dilihat di sheet "TIPE DOKTER" kolom "TTID"</td>
+          </tr>
+          <tr>
+              <td>* Untuk kolom Template Hasil bisa dilihat di sheet "TEMPLATE HASIL" kolom "MSTID"</td>
+          </tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- end updol_mcu_module.html -->

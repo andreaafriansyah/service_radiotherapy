@@ -1,0 +1,59 @@
+<!-- START: laporan_pasien_otc_prn.html -->
+
+<style type="text/css" media="print">
+    @page {
+        margin-top: -1.5cm;
+        padding: 0;
+    }
+</style>
+
+<!-- BEGIN DYNAMIC BLOCK: XLSHIDE -->
+<div id="functions">
+    <ul>
+        <li><a href="#" onClick="window.print();">Cetak</a></li>
+        <li><a href="#" onClick="window.close();">Tutup</a></li>
+    </ul>
+</div>
+<!-- END DYNAMIC BLOCK: XLSHIDE -->
+
+<div id="previews">
+    <div id="lhd">
+        <div class="lgo"><img src="{RSLOGO}" class="omni"></div>
+        <div class="ttl">
+            <span class="nme">{RSNAME}</span>
+            <span>{RSADDR}</span>
+            <span>Phone : {RSPHONE}, Fax : {RSFAX}</span>
+            <span>{RSCITY} - {RSPROV}</span>
+        </div>
+    </div>
+
+    <h2 class="bdr">
+        {TITLE}
+        <span>{PERIODE} : {VTG1} S/D {VTG2}</span>
+    </h2>
+
+    <table width="100%" class="bdr1 pad">
+        <thead>
+            <tr>
+                <th width="5%">No</th>
+                <th width="5%">{TGL_REG}</th>
+                <th width="5%">{NO_REG}</th>
+                <th width="10%">{NAMA_PASIEN}</th>
+                <th width="10%">{UNIT}</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr>
+                <td align="center">{VNO}</td>
+                <td align="center">{VTGL_REG}</td>
+                <td align="center">{VNO_REG}</td>
+                <td>{VNAMA_PASIENL}</td>
+                <td align="center">{VUNIT}</td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+    </table>
+</div>
+
+<!-- END: laporan_pasien_otc_prn.html -->

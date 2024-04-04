@@ -1,0 +1,94 @@
+<!-- START laporan_kartu_identitas.html -->
+
+<h1>{TITLE}</h1>
+
+<!-- BEGIN DYNAMIC BLOCK: XLSHIDE -->
+<form name="frm" id="frm" class="centered" method="POST" action="?mod=report_noheader&cmd=lap_kartu_identitas&{SID}" style="width:50%">
+    <table width="100%">
+        <tr>
+            <td width="20%" class="label">{PERIODE}</td>
+            <td width="30%">
+                <input type="text" name="tgl1" id="tgl1" maxlength="10" value="{VTGL1}" readonly="readonly" style="width:30%;" /> 
+                <img src="images/date_picker.gif" width="16" align="top" onclick="return showCalendar('tgl1', 'dd-mm-y')" />
+                &nbsp; {SAMPAI} &nbsp;
+                <input type="text" name="tgl2" id="tgl2" maxlength="10" value="{VTGL2}" readonly="readonly" style="width:30%;" /> 
+                <img src="images/date_picker.gif" width="16" align="top" onclick="return showCalendar('tgl2', 'dd-mm-y')" />
+            </td>
+        </tr>
+        <tr>
+            <td class="label">{RM}</td>
+            <td>
+                <input type="text" name="norm" id="norm" value="{NORM}" />
+            </td>
+        </tr>
+    </table>
+
+    <input type="hidden" name="xls" id="xls" />
+    <input type="submit" name="tampil" id="tampil" value="{CARI}" />
+    <input type="button" name="xls" id="xls" value="{XLS}" onclick="document.getElementById('xls').value=1;document.getElementById('frm').submit();" />
+</form>
+<!-- END DYNAMIC BLOCK: XLSHIDE -->
+
+<div class="listing">
+    <div style="margin: 0;" class="tableTitle">{PRINT}
+        <table width="100%">
+            <thead>
+                <tr>
+                    <th width="5%">{NO}</th>
+                    <th width="10%">{TGL}</th>
+                    <th width="10%">{RM}</th>
+                    <th width="20%">{NAMA}</th>
+                    <th width="20%">{USER}</th>
+                    <th width="5%">{NOPRINT}</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- BEGIN DYNAMIC BLOCK: print -->
+                <tr>
+                    <td align="center">{VNO}</td>
+                    <td align="center">{VTGL}</td>
+                    <td align="center">{VRM}</td>
+                    <td>{VNAMA}</td>
+                    <td>{VUSER}</td>
+                    <td align="center">{VQTY}</td>
+                </tr>
+                <!-- END DYNAMIC BLOCK: print -->
+            </tbody>
+        </table>
+    </div>
+
+    <div style="margin: 0;" class="tableTitle">{BELI}
+        <table width="100%">
+            <thead>
+                <tr>
+                    <th width="5%">{NO}</th>
+                    <th width="10%">{TGL}</th>
+                    <th width="10%">{RM}</th>
+                    <th width="20%">{NAMA}</th>
+                    <th width="20%">{USER}</th>
+                    <th width="5%">{QTY}</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- BEGIN DYNAMIC BLOCK: beli -->
+                <tr>
+                    <td align="center">{VNO2}</td>
+                    <td align="center">{VTGL2}</td>
+                    <td align="center">{VRM2}</td>
+                    <td>{VNAMA2}</td>
+                    <td>{VUSER2}</td>
+                    <td align="center">{VQTY2}</td>
+                </tr>
+                <!-- END DYNAMIC BLOCK: beli -->
+            </tbody>
+	    <tfoot>
+                <tr>
+                    <td colspan="5" align="right">{TOTAL}</td>
+                    <td align="center">{VTOTQTY}</td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+</div>
+
+<!-- END laporan_kartu_identitas.html -->

@@ -1,0 +1,129 @@
+<script type="text/javascript">
+function do_printxls(type) {
+    $link = "printnew.php?mod=mutu_nh&cmd=lap_lab";
+    $link += "&tgl1=" + frm.tgl1.value;
+    $link += "&tgl2=" + frm.tgl2.value;
+    $link += "&inp=" + frm.inp.value;
+    $link += "&param=" + frm.param.value;
+    $link += "&param_id=" + frm.param_id.value;
+
+    if (type == 1) {
+        $link += "&is_excel=yes";
+        window.location.replace($link);
+    } else {
+        $link += "&is_print=yes";
+        popFullScreen($link);
+    };
+}
+
+$(document).ready(function() {
+
+    $("#param").autocomplete("?mod=mutu_nh&cmd=searchParamLab", {
+        minChars: 1,
+        width: 350,
+        mustMatch: false
+    });
+
+    $("#param").result(function(event, data, formatted) {
+        if (data) {
+            var param_id = data[1];
+            $("#param_id").val(param_id);
+        }
+
+    });
+});
+</script>
+<style type="text/css">
+.listing thead th {
+    white-space: nowrap;
+}
+
+.listing tbody td {
+    white-space: nowrap;
+    min-width: 100px;
+}
+</style>
+<!-- <h1>{TITLE}</h1> -->
+<div class="general-container" style="overflow: auto;">
+    <form name="frm" id="frm" method="POST" action="?mod=mutu&cmd=lap_lab&{SID}" class="forms" style="width: ;">
+        <header>{TITLE}</header>
+        <div class="padding-10 form-bg">
+            <fieldset class="fth">
+                <div>
+                    <label class="float-fix">Periode</label>
+                    <input type="text" size="25" name="tgl1" value="{TGL}" readonly class="float" style="width: 30%;">
+                    <span class="float append fas fa-calendar" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+                    <span class="float" style="width: 10%; text-align: center;">S/D</span>
+                    <input type="text" size="25" name="tgl2" value="{TGL2}" readonly class="float" style="width: 30%;">
+                    <span class="float append fas fa-calendar" onclick="return showCalendar('tgl2', 'dd-mm-y')"></span>
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label for="">Tipe Registrasi</label>
+                    {cbtipe}
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label for="">Parameter Lab</label>
+                    <input type="text" name="param" id="param" value="{param}"><input type="hidden" name="param_id" id="param_id" value="{param_id}">
+                </div>
+            </fieldset>
+        </div>
+        <!-- <table width="100%">
+		<tr>
+	    	<td class="Label" width="20%">Periode Order Lab</td>
+	    	<td>
+				<input type="text" id="tgl1" name="tgl1" value="{TGL}" maxlength="10" size="26" />
+				<img width="16"  onclick="return showCalendar('tgl1', 'dd-mm-y')" src="images/date_picker.gif" />
+	    		sampai
+				<input type="text" id="tgl2" name="tgl2" value="{TGL2}" maxlength="10" size="26" />
+				<img width="16"  onclick="return showCalendar('tgl2', 'dd-mm-y')" src="images/date_picker.gif" />
+	    	</td>
+	  	</tr>
+	  	<tr>
+	    	<td class="Label" width="20%">Tipe Registrasi</td>
+	    	<td>{cbtipe}</td>
+	    </tr>
+	    <tr>
+	    	<td class="Label" width="20%">Parameter Lab</td>
+	    	<td><input type="text" name="param" id="param" value="{param}"><input type="hidden" name="param_id" id="param_id" value="{param_id}"></td>
+	    </tr>
+	</table> -->
+        <footer>
+            <input type="submit" name="view" id="view" value="{{Lihat}}" />&nbsp;
+            <input type="button" name="xls" id="xls" value="{{Print}}" onclick="do_printxls(2);" />&nbsp;
+            <input type="button" name="xls" id="xls" value="{{Export ke Excel}}" onclick="do_printxls(1);" />&nbsp;
+        </footer>
+        <!-- <input type="button" name="print" id="print" value="{{Cetak}}" onclick="do_printxls();" /> -->
+    </form>
+    <table width="100%" class="typ1 strp">
+        <thead>
+            <tr>
+                <th width="5%">No</th>
+                <th width="7%">No. MR</th>
+                <th>Nama Pasien</th>
+                <th>Tgl. Order</th>
+                <th>Unit</th>
+                <th>Parameter</th>
+                <th>Hasil</th>
+                <th>Fungsi</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr style="background-color: {bghead}">
+                <td>{no}</td>
+                <td>{norm}</td>
+                <td>{nama}</td>
+                <td>{tgl}</td>
+                <td>{dept}</td>
+                <td>{param}</td>
+                <td>{hasil}</td>
+                <td align="center"><button onclick="popFullScreen('print.php?mod=laboratorium_list_order_search_detail_bridging&vo=1&locid={locid}&')">LIHAT HASIL</button></td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+    </table>
+</div>

@@ -1,0 +1,344 @@
+<!-- start patient_form_admit_jalan -->
+<script language="javascript">
+	var alm_lr;
+	
+	function chkform_addform(frm)
+	{
+		frm.save.value = "Please Wait";
+		frm.save.disabled = true;
+		if(document.frm.disable_doctor.value == 'true')
+		{
+			if(document.frm.doc_cad.value == '')
+			{
+				alert ('{Harap memilih dokter Pengganti} !');
+				document.frm.doc_cad.focus();
+				return false;
+			}
+		}
+		
+		if(frm.rujuk_id.disabled == false && frm.rujukan[0].checked == true)
+		{
+			if (!checkBlank(frm.rujuk_id)) return false;
+		}
+
+		if(frm.id_luar.disabled == false && frm.rujukan[1].checked == true)
+		{	
+			if (!checkBlank(frm.nama_luar)) return false;
+			if (!checkBlank(frm.alm_luar)) return false;
+		}
+		if(!checkBlank(frm.is_malam)) return false;	
+		return true;
+	}
+
+	function disable1()
+	{
+		document.getElementById('jamin').style.display='{VDISJAMIN}';
+		document.getElementById('jamin1').style.display='{VDISJAMIN}';
+		document.getElementById('jamin2').style.display='{VDISJAMIN}';
+		document.getElementById('jamin3').style.display='{VDISJAMIN}';
+		document.getElementById('jamin4').style.display='{VDISJAMIN}';
+		document.getElementById('jamin5').style.display='{VDISJAMIN}';
+		document.frm.d.disabled=true;
+		document.frm.m.disabled=true;
+		document.frm.y.disabled=true;
+		document.frm.did.disabled=true;
+		document.frm.dsid.disabled=true;
+   	document.frm.doctor_id.disabled=true;
+	
+		if (document.frm.rujukan[0].checked == true) {
+			document.frm.rujuk_id.disabled = false;
+			document.frm.id_luar.disabled =true;
+  	  document.getElementById('alm_luar').innerHTML = "";
+		}
+		
+		if (document.frm.rujukan[1].checked == true) {
+			document.frm.rujuk_id.disabled = true;
+			document.frm.id_luar.disabled =false;
+			document.getElementById('alm_luar').innerHTML = alm_lr;
+		}
+		
+		if (document.frm.rujukan[2].checked == true) {
+			document.frm.rujuk_id.disabled = true;
+			document.frm.id_luar.disabled =true;
+			document.getElementById('alm_luar').innerHTML = "";
+		}
+	}
+
+function opjamin()
+{
+	var pt;
+	if(document.frm.pasien_tipe[0].checked)
+		pt = 'umum';
+	if(document.frm.pasien_tipe[1].checked)
+		pt = 'perusahaan';
+	if(document.frm.pasien_tipe[2].checked)
+		pt = 'karyawan';
+		
+	var str;
+	str='?mod=lihat_jadwal_dokter&pid={PID}&numday={VNUMDAY}&currYear={YEAR}&currMonth={MONTH}&currDay={DAY}&from=jalan';
+	str+='&did='+document.frm.did.options[document.frm.did.selectedIndex].value;
+	str+='&pasien_tipe='+pt;
+	str+='&peid='+document.frm.peid.value;
+	if(document.frm.ifirm_id.options[document.frm.ifirm_id.selectedIndex].value!='')
+	{
+		str+='&ifirm_id='+document.frm.ifirm_id.options[document.frm.ifirm_id.selectedIndex].value;
+		str+='&firm_member='+document.frm.firm_member.options[document.frm.firm_member.selectedIndex].value;
+		str+='&bagian='+document.frm.bagian.value+'&subgroup='+document.frm.subgroup.value+'&nopeg='+document.frm.nopeg.value;
+		str+='&nama_pegawai='+document.frm.nama_pegawai.value+'&hub_pegawai='+document.frm.hub_pegawai.value;
+	}
+	
+	popFullScreen2(str);
+	//NewWindow(str,'jadwal','800','500','yes');
+	return false;
+}
+
+function opjamin_phone_call()
+{
+	var pt;
+	if(document.frm.pasien_tipe[0].checked)
+		pt = 'umum';
+	if(document.frm.pasien_tipe[1].checked)
+		pt = 'perusahaan';
+	if(document.frm.pasien_tipe[2].checked)
+		pt = 'karyawan';
+   
+   
+   alert($("input[name=pasien_tipe]").attr('checked', true));      
+	//alert(pt);	
+	var str;	
+	str='?mod=pop_phone_call_doctor&pid={PID}&numday={VNUMDAY}&currYear={YEAR}&currMonth={MONTH}&currDay={DAY}&tipe=1&from=jalan&popup=no';
+	str+='&did='+document.frm.did.options[document.frm.did.selectedIndex].value;
+	str+='&pasien_tipe='+pt;
+	str+='&peid='+document.frm.peid.value;
+	if(document.frm.ifirm_id.options[document.frm.ifirm_id.selectedIndex].value!='')
+	{
+		str+='&ifirm_id='+document.frm.ifirm_id.options[document.frm.ifirm_id.selectedIndex].value;
+		str+='&firm_member='+document.frm.firm_member.options[document.frm.firm_member.selectedIndex].value;
+		str+='&bagian='+document.frm.bagian.value+'&subgroup='+document.frm.subgroup.value+'&nopeg='+document.frm.nopeg.value;
+		str+='&nama_pegawai='+document.frm.nama_pegawai.value+'&hub_pegawai='+document.frm.hub_pegawai.value;
+	}
+    popFullScreen2(str);
+	
+	//return false;
+}
+
+function set_pasien_tipe(tipe_val)
+{
+	//window.alert("{VURL_PASIEN_TIPE}&pasien_tipe=" + tipe_val);
+	//document.locationClick="{VURL_PASIEN_TIPE}&pasien_tipe=" + tipe_val;	
+	document.location="{VURL_PASIEN_TIPE}&pasien_tipe=" + tipe_val;
+}
+
+function select_paket()
+{
+	NewWindow('?mod=patient_paket&cmd=paket&is_jalan=t&fgid='+document.getElementById('fgid').value+'&{SID}','Set_Paket','550','550','yes');		
+}
+
+function addPaket(nm, vl)
+{
+  var i,sel,f,o;
+  sel = document.frm.prid;
+
+  i = sel.length+1;
+  sel = sel.length;
+
+  document.frm.prid.length = i;
+  o = new Option(nm,vl);
+  document.frm.prid.options[sel]= o;
+  document.frm.prid.options[i-1].selected = true;
+  return true;
+}
+
+{AUTO_POP_JADWAL}
+</script>
+<div style="float: left; width: 75%;">
+
+        <font color="red" size="2"> 
+        <div align="center">{ERR_MSG}</div>
+		</font>         
+        <form  method="POST" enctype="multipart/form-data" action="?mod=patient_do_admit" name="frm" id="frm" onsubmit="return chkform_addform(this);">
+        <input type="hidden" name="tipe" value="1">
+        <input type="hidden" name="pid" value="{PID}">
+        <input type="hidden" name="regpid" value="{REGPID}">
+        <input type="hidden" name="dd" value="{DD}">
+        <input type="hidden" name="h" value="{H}">
+        <input type="hidden" name="i" value="{I}">
+        <input type="hidden" name="mm" value="{MM}">
+        <input type="hidden" name="yy" value="{YY}">
+        <input type="hidden" name="ddsid" value="{DDSID}">
+        <input type="hidden" name="ddoctor_id" value="{DDOCTOR_ID}">
+        <input type="hidden" name="ddid" value="{DDID}">
+        <input type="hidden" name="disable_doctor" value="{DISABLE_DOCTOR}">
+	<input type="hidden" name="is_perj" value="{IS_PERJ}">
+	<input type="hidden" name="is_phone_call" value="{IS_PHONE}">
+	<input type="hidden" name="peid" value="{vpeid}">
+<div class="tableInfo" style="margin:0;">{REGISTRASI}</div>
+<table width="100%">
+        <tr> 
+            <td class="label" width="20%">{NOREG}</td>
+            <td colspan="3"> {NOTYET}</td>
+          </tr>
+          <!--tr> 
+            <td class="label">{NORM}</td>
+            <td colspan="3">{NOREKMED}</td>
+          </tr-->
+          
+          {VIP_POSITION} 
+          <!--tr> 
+            <td class="label">{TEMPAT KERJA}</td>
+            <td colspan="3"><input name="workplace" type="text" id="workplace" value="{VWORKPLACE}" /></td>
+          </tr-->
+          <tr> 
+            <td class="label">{PATIENT_TYPE}</td>
+            <td colspan="3" valign="middle"><input type="radio" name="pasien_tipe" id="pasien_tipe" value="umum" onClick="set_pasien_tipe(this.value)" {VCHECK_PT_UMUM}>
+              {Umum} 
+			  &nbsp;&nbsp; <input type="radio" name="pasien_tipe" id="pasien_tipe" value="perusahaan" onClick="set_pasien_tipe(this.value);" {VCHECK_PT_PERUSAHAAN}>
+              {Perusahaan}
+			  &nbsp;&nbsp; <!--<input type="radio" name="pasien_tipe" id="pasien_tipe" value="karyawan" onClick="set_pasien_tipe(this.value);" {VCHECK_PT_KARYAWAN}>
+              {Karyawan}		  --></td>
+          </tr>
+          <tr> 
+            <td class="label">{PENJAMIN}</td>
+            <td colspan="3">{VPENJAMIN}
+            <input type="hidden" name="fgid" id="fgid" value="{VFGID}" /></td>
+      </tr>
+          <tr id="jamin"> 
+            <td class="label">{PENJAMIN_A}</td>
+            <td colspan="3">{VPENJAMIN_A}</td>
+          </tr>
+          <tr id="jamin1"> 
+            <td class="label">{NOPEG}</td>
+            <td colspan="3"> <input name="nopeg" type="text" id="nopeg" value="{VNOPEG}"></td>
+          </tr>
+          <tr id="jamin2"> 
+            <td class="label">{NAMAPEG}</td>
+            <td colspan="3"> <input name="nama_pegawai" type="text" id="nama_pegawai2" value="{VNAMAPEG}"></td>
+          </tr>
+          <tr id="jamin3"> 
+            <td class="label">{BAGIAN}</td>
+            <td colspan="3"><input name="bagian" type="text" id="bagian2" value="{VBAGIAN}"></td>
+          </tr>
+          <tr id="jamin4"> 
+            <td class="label">{GROUP}</td>
+            <td colspan="3"><input name="subgroup" type="text" id="subgroup2" value="{VGROUP}"></td>
+          </tr>
+          <tr id="jamin5"> 
+            <td class="label">{HUBPEG}</td>
+            <td colspan="3">
+            {VHUBPEG}</td>
+          </tr>
+		  <tr id="jamin5"> 
+            <td class="label">{PAKET}</td>
+            <td>
+            <select name="prid[]" id="prid" multiple size="10" style="width: 153px;height: 80px"></select>
+			<a href="" onclick="select_paket();return false;"><img src="images/icon/abstract.gif"  alt="{PAKET}" 
+			       border=0 align="bottom">
+            Set {Paket}</a>			</td>
+          </tr>
+          <tr>
+            <td class="label">{JADWAL}</td>
+            <td colspan="3"><img src="images/icon/dokter.gif" width="15" height="15" align="absmiddle">&nbsp;<a href="?mod=patient_admit&tipe=1&is_perj={IS_PERJ}&pid={PID}&{SID}&ifirm_id={vifirm_id}&pop_jadwal=yes" onclick="opjamin();return false;">{LIHAT_JADWAL_DOKTER}
+            </a>
+			&nbsp;&nbsp;
+			<img src="images/icon/dokter.gif" width="15" height="15" align="absmiddle">&nbsp;<a href="javascript:void(0);" onclick="opjamin_phone_call();return false;">{PHONE_CALL_DOKTER}</a>
+			<textarea name="phone_call_note" cols="50" rows="1" id="phone_call_note" style="display:none;">{VPHONE_CALL_NOTE}</textarea>			</td>
+          </tr>
+          <tr> 
+            <td class="label">{TGLREG}</td>
+            <td colspan="3">{VTGLREG}</td>
+          </tr>
+          <tr> 
+            <td class="label">{KLINIK_/_DEPARTMENT}</td>
+            <td colspan="3">{SELECT}</td>
+          </tr>
+          <tr> 
+            <td class="label">{SESI_PERIKSA}</td>
+            <td colspan="3">{SESI} &nbsp;&nbsp; 
+              <input name="waktu_periksa" type="hidden" id="waktu_periksa" value="{JAM_MASUK}" /></td>
+          </tr>
+          <tr> 
+            <td class="label">{NAMA_DOKTER}</td>
+            <td colspan="3">{VDOKTER} <br><font color="#FF0000" size="+2"><strong>{CEK_DOK}</strong></font></td>
+          </tr>
+          {DOC_CADANGAN} 
+          <tr> 
+            <td class="label">{POLI}</td>
+            <td colspan="3"><select name="is_malam" id="is_malam">
+                <option value=""></option>
+                <option value="f" {SELECT_PAGI}>{Pagi}</option>
+                <option value="t" {SELECT_SORE}>{Sore}</option>
+              </select>&nbsp;</td>
+          </tr>
+          <tr> 
+            <td rowspan="2" class="label">{Keterangan} </td>
+            <td colspan="3">
+                {No. Urut} &nbsp;
+                <input name="urutan" type=text id="urutan"  value="{NOURUT}" size="5" readonly>                 </td>
+          </tr>
+          <tr> 
+            <td colspan="3">{VOVERLOAD}               </td>
+          </tr>
+          <tr> 
+            <td class="label"> {DIRUJUK_OLEH}</td>
+            <td colspan="3"> 
+              
+              
+              
+              <div style="float:left;width: 100%;">
+                    <div style="float: left;width: 110px;">
+
+                         <input type="radio" name="rujukan" value="1" {VRUJUK_DALAM} onClick="return disable1();"> 
+                        &nbsp;{Dalam_Rumah_Sakit}&nbsp;
+                    </div>
+                    <div style="float: left;">{DLIST}</div>
+                </div>
+                <br>
+                <div style="float:left;width: 100%;margin-top: 5px;">
+                    <div style="float: left;width: 110px;">
+                        <input type="radio" name="rujukan" value="2" {VRUJUK_LUAR} onClick="return disable1();"> 
+                        &nbsp;{Luar_Rumah_Sakit}&nbsp;&nbsp;&nbsp;
+                    </div>
+                    <div style="float: left;">{VRJK_LUAR}</div>
+                </div>
+                <br>
+                
+                <div style="float: left;" id="alm_luar" name="alm_luar"> 
+                <table width="100%"  cellspacing="0" >
+                  <tr>
+                    <td width="70" class="label">{Nama}</td>
+                    <td ><input name="nama_luar" type="text" size="40" value="{VNAMA_LUAR}" style="width: 300px;"></td>
+                  </tr>
+                  <tr>
+                    <td class="label">{Alamat}</td>
+                    <td ><textarea name="alm_luar" id="textarea" cols="40" rows="4" style="width: 300px;">{VALM_LUAR}</textarea></td>
+                  </tr>
+                </table>
+                </div>
+                <div style="float:left;width: 100%;margin-top: 5px;">
+                  <input type="radio" name="rujukan" value="3" {VRUJUK_SENDIRI} onClick="return disable1();"> 
+                  &nbsp;{Keinginan Sendiri}           
+                </div>
+              
+              
+              </td>
+          </tr>
+          <tr style="display:none;">
+            <td>{CATATAN_RUJUKAN}</td>
+            <td colspan="3"><textarea name="catatan" cols="40" rows="4">{VNOTE}</textarea></td>
+          </tr>
+          </tr></table>
+    <input name="save" id="save" type="submit" class="buttons" value="{SAVE}" />
+    <input name="batal" type="button" class="buttons" value="{BATAL}" onClick="history.go(-1)">
+        </form>
+</div>      
+
+<div style="float: left; width: 25%;">
+    {ADMIT}
+</div>
+
+<script language="JavaScript" type="text/javascript">
+	alm_lr = document.getElementById('alm_luar').innerHTML;
+	document.getElementById('alm_luar').innerHTML = "";
+	disable1();
+</script>
+<!-- start patient_form_admit_jalan -->

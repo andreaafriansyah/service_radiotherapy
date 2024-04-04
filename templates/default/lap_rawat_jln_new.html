@@ -1,0 +1,244 @@
+<!-- start lap_rawat_jln_new.html -->
+<script type="text/javascript">
+function ch_dep(nilai){
+    if(nilai=='2'){
+        $('#dept').css('display','');
+        $('#pmed').css('display','none');
+    }else if(nilai=='3'){
+        $('#dept').css('display','none');
+        $('#pmed').css('display','');
+    }else{
+        $('#dept').css('display','none');
+        $('#pmed').css('display','none');
+    }
+}
+</script>
+
+<div class="general-container">
+
+    <form action="" name="frm" method="get" class="forms" style="display: {DISXLS};">
+        <header>{Sensus_Harian_Rawat_Jalan}</header>
+        <div class="padding-10 form-bg">
+            <fieldset class="fth">
+                <div>
+                    <label class="float-fix">{TANGGAL}</label>
+                    <input type="text" class="float" style="width: 28%; text-align: center;" name="tgl1" id="tgl1" size="20" maxlength="10" readonly="readonly" value="{tgl1}" /> 
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+                    <span class="float prepend text">Sampai</span>
+                    <input type="text" class="float" style="width: 28%; text-align: center;" name="tgl2" id="tgl2" size="20" maxlength="10" readonly="readonly" value="{tgl2}" /> 
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl2', 'dd-mm-y')"></span>
+                </div>
+            </fieldset>
+            <fieldset class="egt">
+                <div>
+                    <label>{TypePasien}</label>
+                    {VTYPE}
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{Dokter}</label>
+                    {cbDok}
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{USER}</label>
+                    {CBUSER}
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>Usia</label>
+                    {CBUSIA}
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>Penunjang & OTC</label>
+                    <span>
+                        <input type="radio" name="penunjang_otc" id="penunjang_otc1" value="t" {CHKPO1} /> Ya
+                        <input type="radio" name="penunjang_otc" id="penunjang_otc2" value="f" {CHKPO2} /> Tidak
+                    </span>
+                </div>
+            </fieldset>
+						<fieldset class="fot">
+                <div>
+                    <label>{{Religion}}</label>
+                    {CBRELIGION}
+                </div>
+            </fieldset>
+            <fieldset class="fot">
+                <div>
+                    <label>{Departement}</label>
+                    {PIL_DEPT}
+                </div>
+            </fieldset>
+            <fieldset class="fot">
+                <div>
+                    <label>&nbsp;</label>
+                    {VDEPT}{VPMED}
+                </div>
+            </fieldset>
+						
+        </div>
+
+        <footer>
+            <div class="left">
+                <input type="hidden" name="is_excel" id="is_excel" value="" />
+                <input type="hidden" name="mod" id="mod" value="sensus_harian_rawat_jalan_new" />
+                <input class="btn btn-default" type="button" name="button" id="btn_close" value="{{Tutup}}" onclick="window.close();" />
+            </div>
+            <input class="btn btn-primary" type="submit" name="Submit" id="btn_submit" value="{{Tampil}}" onclick="$('#is_excel').val('');" />
+            <input class="btn btn-default" type="submit" name="btn_excel" id="btn_excel" value="Excel" onclick="$('#is_excel').val('1');" />
+        </footer>
+    </form>
+
+    <table width="100%" class="typ1" style="display: {DTABEL};">
+        <div class="header" style="display: {DTABEL};">{DATE}</div>
+        <thead>
+            <tr>
+                <th width="22" rowspan="3">No.</th>
+                <th colspan="2" rowspan="2">{Nomor_Rekam_Medis} </th>
+                <th width="104" rowspan="3">{Nama_Dokter}</th>
+                <th width="104" rowspan="3">{Nama_Pasien}</th>
+                <th width="104" rowspan="3">{ALM}</th>
+								<th width="104" rowspan="3">{{No. Telp}}</th>
+								<th width="104" rowspan="3">{{Religion}}</th>
+                <th width="104" rowspan="3">{WIL}</th>
+                <th colspan="6">{Identitas_Pasien}</th>
+                <th width="75" rowspan="3">{Diagnosa}</th>
+                <th width="34" rowspan="3">ICD-X</th>
+                <th colspan="5">{Asal_Pasien} </th>
+                <th width="88" rowspan="3">{DEPT}</th>
+                <th width="88" rowspan="3">{PENJAMIN}</th>
+                <th width="88" rowspan="3">{Keterangan}</th>
+                <th width="88" rowspan="3">{USER}</th>
+            </tr>
+            <tr>
+              	<th colspan="2">{Pasien}</th>
+                <th colspan="2">{Umur}</th>
+                <th colspan="2">{Kasus}</th>
+                <th width="31" rowspan="2">DTS</th>
+                <th width="29" rowspan="2">PRJ</th>
+                <th colspan="3">{Rujukan}</th>
+            </tr>
+            <tr>
+                <th width="79">{Baru}</th>
+                <th width="85">{Lama}</th>
+            	<th width="27">P</th>
+                <th width="28">L</th>
+                <th width="27">P</th>
+                <th width="28">L</th>
+                <th width="24">B</th>
+                <th width="26">L</th>
+                <th width="30">DRS</th>
+                <th width="28">Pol</th>
+                <th width="35">LL</th>
+            </tr>
+       	</thead>
+        <tbody>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr>
+                <td>{no}&nbsp;</td>
+                <td>{baru}&nbsp;</td>
+                <td>{lama}&nbsp;</td>
+                <td>{dokter}&nbsp;</td>
+                <td>{pasien}&nbsp;</td>
+                <td>{valm}&nbsp;</td>
+								<td>{vtelp}&nbsp;</td>
+								<td>{vreligion}&nbsp;</td>
+                <td>{vwil}&nbsp;</td>
+                <td>{vpp}&nbsp;</td>
+                <td>{vpl}&nbsp;</td>
+            	<td>{up}&nbsp;</td>
+                <td>{lp}&nbsp;</td>
+                <td>{kb}&nbsp;</td>
+                <td>{kl}&nbsp;</td>
+                <td>{diagnosa}&nbsp;</td>
+                <td>{icdx}&nbsp;</td>
+                <td>{dts}&nbsp;</td>
+                <td>{prj}&nbsp;</td>
+                <td>{rdrs}&nbsp;</td>
+                <td>{rpol}&nbsp;</td>
+                <td>{rll}&nbsp;</td>
+                <td>{VDEPT}</td>
+                <td>{VPENJAMIN}</td>
+                <td>{ket}&nbsp;</td>
+                <td>{VUSER}&nbsp;</td>
+            </tr>
+        	<!-- END DYNAMIC BLOCK: row -->
+            <tr style="display: {DJML};">
+                <td align="center">{JML}</td>
+                <td align="center">{jbaru}&nbsp;</td>
+                <td align="center">{jlama}&nbsp;</td>
+                <td align="center">&nbsp;</td>
+								<td align="center">&nbsp;</td>
+                <td align="center">&nbsp;</td>
+                <td align="center">&nbsp;</td>
+                <td align="center">&nbsp;</td>
+								<td align="center">&nbsp;</td>
+                <td align="center">{jumpp}&nbsp;</td>
+            	<td align="center">{jumpl}&nbsp;</td>
+              	<td align="center">{jup}</td>
+                <td align="center">{jlp}&nbsp;</td>
+                <td align="center">{jkb}&nbsp;</td>
+                <td align="center">{jkl}&nbsp;</td>
+                <td align="center">&nbsp;</td>
+                <td align="center">&nbsp;</td>
+                <td align="center">{jdts}&nbsp;</td>
+                <td align="center">{jprj}&nbsp;</td>
+                <td align="center">{jrdrs}&nbsp;</td>
+                <td align="center">{jrpol}&nbsp;</td>
+                <td align="center">{jrll}&nbsp;</td>
+                <td align="center">&nbsp;</td>
+                <td align="center">&nbsp;</td>
+                <td align="center">&nbsp;</td>
+                <td align="center">&nbsp;</td>
+            </tr>
+        </tbody>
+    </table>
+
+
+
+    <table width="100%"  style="display: {DTABEL};">
+        <tfoot><tr><td>
+        <div><strong>{Keterangan} :</strong></div>
+        <div id="legend_bottom">
+
+        <div id="legend_bottom_menu">
+            P : Perempuan<br />
+            L : Laki-Laki<br />
+        </div>
+
+        <div id="legend_bottom_menu"> 
+            B : Baru<br />
+            L : Lama<br />
+        </div>
+
+        <div id="legend_bottom_menu">
+            DTS   : Datang Sendiri<br />
+            PRJ   : Perjanjian<br />
+        </div>
+
+        <div id="legend_bottom_menu">
+            POL : Kasus Polisi<br />
+            LL : Lain-lain</div>
+        </div>
+
+        <div id="legend_bottom_menu">
+            DRS : Dalam Rumah Sakit</div>
+        </div>
+
+        </td></tr>
+        </tfoot>
+    </table>
+
+    <!--input type="button" name="Button" class="btn btn-default" value=" Save To Excel " class="buttons" onclick="window.location.replace('?mod=sensus_harian_rawat_jalan_new&is_excel=1&tgl1={tgl1}&tgl2={tgl2}&is_malam={is_malam}&Submit=+Tampil+');"  style="display: {DTABEL};"-->
+
+</div>
+<script type="text/javascript">
+	if(typeof tableScroll == 'function'){tableScroll('scrolled');}
+</script>
+
+<!-- end lap_rawat_jln_new.html -->

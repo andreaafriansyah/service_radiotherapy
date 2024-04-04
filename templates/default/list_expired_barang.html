@@ -1,0 +1,44 @@
+<!-- start list_expired_barang.html -->
+<div class="popwrap">
+	<div class="popcontent">
+
+	   <table width='100%' class="typ1 strp">
+	   	<div class="header">List Expired Barang</div>
+		<thead>
+	   	<tr>
+			<th>No</th>
+			<th>Kode PO</th>
+			<th>Tanggal Terima</th>
+			<th>Kode Barang</th>
+			<th>Nama Barang</th>
+			<th>Jumlah Terima</th>
+			<TH>Jumlah Retur Ke Supplier</TH>
+			<TH>Jumlah Terima Retur Dari Supplier</TH>
+			<th>Expired Date</th>
+		</tr>
+		</thead>
+		<tbody>
+		<!-- BEGIN DYNAMIC BLOCK: row -->
+		<tr>
+			<td>{VNO}</td>
+			<td>{VPO}</td>
+			<td>{VTGL_TERIMA}</td>
+			<td>{VKD_BARANG}</td>
+			<td>{VNM_BARANG}</td>
+			<td>{VJML_TERIMA_ASLI} {VKODE_SATUAN_TERIMA} / {VJML_TERIMA} {VKODE_SATUAN_ASLI}</td>
+			  <td>{VJML_SISA} {VKODE_SATUAN_ASLI}</td>
+
+			<Td>{VJML_RETUR} {VKODE_SATUAN_ASLI}</Td>
+			<!--td>{VJML_SISA} {VKODE_SATUAN_ASLI}</td-->
+			<td>{VEXPIRED_BARANG}</td>
+		</tr>
+		<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+	   </table>
+		
+	</div>
+	<div class="popfooter">
+		<input type='button' value='Tutup' onclick='window.close()'/>
+	</div>
+</div>
+<!-- edn list_expired_barang.html -->

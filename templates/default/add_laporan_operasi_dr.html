@@ -1,0 +1,100 @@
+<!-- start add_laporan_operasi_dr.html --> 
+<script type="text/javascript" src="assets/tinymce/jscripts/tiny_mce/tiny_mce.js"></script>
+<script type="text/javascript">
+    tinyMCE.init({
+        // General options
+        mode : "textareas",
+        theme : "advanced",     
+        plugins : "table",
+        width : "100",
+        height: "185",
+        
+        // use <br> on enter
+        forced_root_block : false,
+        force_br_newlines : true,
+        force_p_newlines : false,
+
+        plugins : "pagebreak,style,layer,table,save,advhr,advimage,advlink,emotions,iespell,inlinepopups,insertdatetime,preview,media,searchreplace,print,paste,directionality,fullscreen,noneditable,visualchars,nonbreaking,xhtmlxtras,template,wordcount,advlist,autosave",
+
+        // Theme options
+        theme_advanced_buttons1 : "bold,italic,underline,strikethrough,|,justifyleft,justifycenter,justifyright,justifyfull,|,outdent,indent,blockquote,|,formatselect,fontselect,",
+        theme_advanced_buttons2 : "fontsizeselect,|,undo,redo,|,insertdate,inserttime,|,forecolor,backcolor,|,sub,sup,|,cleanup,code,|,preview,fullscreen,|,",
+        theme_advanced_buttons3 : "tablecontrols,|,hr,removeformat,visualaid",
+        //theme_advanced_buttons4 : "",
+        theme_advanced_toolbar_location : "top",
+        theme_advanced_toolbar_align : "left",
+        theme_advanced_statusbar_location : "bottom",
+        theme_advanced_resizing : true,
+
+        // Example content CSS (should be your site CSS)
+        content_css : "css/content.css",
+        
+        // Drop lists for link/image/media/template dialogs
+        template_external_list_url : "lists/template_list.js",
+        external_link_list_url : "lists/link_list.js",
+        external_image_list_url : "lists/image_list.js",
+        media_external_list_url : "lists/media_list.js",
+
+        // Style formats
+        style_formats : [
+            {title : 'Bold text', inline : 'b'},
+            {title : 'Red text', inline : 'span', styles : {color : '#ff0000'}},
+            {title : 'Red header', block : 'h1', styles : {color : '#ff0000'}},
+            {title : 'Table styles'},
+        ],
+
+        // Replace values for the template plugin
+        template_replace_values : {
+            username : "Some User",
+            staffid : "991234"
+        }
+    });
+</script>
+<!-- /TinyMCE -->
+<h1>{TITLE}</h1>
+<form id="addform" name="addform" action="?mod=operasi_noheader&cmd=add_lap_operasi_act" method="post">
+<input type="hidden" name="ooid" value="{ooid}" />
+<input type="hidden" name="ootid" value="{ootid}" />
+<input type="hidden" name="pid" value="{pid}" />
+<input type="hidden" name="regpid" value="{regpid}" />
+<table width="100%">
+    <tr>
+        <th colspan="4">{Data_pasien}</th>
+    </tr>
+    <tr>
+        <td class="label" width="20%">{No_rm}</td>
+        <td>{VNORM}</td>
+        <td class="label" width="20%">{No_reg}</td>
+        <td>{VNOREG}</td>
+    </tr>
+    <tr>
+        <td class="label">{Nama}</td>
+        <td>{VNAMA_PAS}</td>
+        <td class="label">{Kelas}</td>
+        <td>{VKELAS}</td>
+    </tr>
+    <tr>
+        <td class="label">{Tgl_operasi}</td>
+        <td>{VTGL_OP}</td>
+        <td class="label">{Tindakan}</td>
+        <td>{VTDK}</td>
+    </tr>
+    <tr>
+        <td class="label">{Bagian_operasi}</td>
+        <td>{VBAG_OP}</td>
+        <td class="label">{Dokter}</td>
+        <td>{VDR_OP}</td>
+    </tr>
+    <tr>
+        <th colspan="4">{Input laporan operasi dokter}</th>
+    </tr>
+    <tr>
+        <td colspan="4">
+            <textarea name="result_note" id="textarea" {HIDEDIS} >{VRESULT}</textarea>
+        </td>
+    </tr>
+</table>
+<input type="submit" name="btnsubmit" value="{Simpan}" onclick="" />
+<input type="button" name="btncancel" id="cancel" value="{Batal}"  onclick="window.close();"/>
+</form>
+<!-- end add_laporan_operasi_dr.html -->

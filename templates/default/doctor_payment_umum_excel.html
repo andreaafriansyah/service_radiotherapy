@@ -1,0 +1,151 @@
+<!-- start doctor_payment_umum_excel.html --> 
+<script language="javascript">
+function chkfrm(myform)
+{
+	if ((!checkBlank(myform.bpid))) return false;	
+	return true;
+}
+function cek_all(o)
+{
+	var ket='';
+	var checkRegpid = document.getElementById("regpidChecklist");
+	checkRegpid.value = '';	
+	
+	if(o.checked) var new_cek = true;
+	else var new_cek = false;
+	
+	for(i=1;	i<='{JUM_BPID}';	i++)
+	{
+		obj = MWJ_findObj("bpid"+i);
+		var no = MWJ_findObj("cekBPID"+obj.value).value;
+		var regpid = MWJ_findObj("regpid["+no+"]");
+		if(obj.disabled==false) {
+			obj.checked = new_cek;
+			
+			ket += regpid.value + ',';
+			if(o.checked) checkRegpid.value = ket.substr(0,--ket.length);			
+		}
+	}			
+}
+
+function checkRegpidNa()
+{
+	alert('test');
+}
+
+function checkRegpid()
+{
+	var ket='';
+	var countData = document.getElementById("countData").value;	
+	var checkRegpid = document.getElementById("regpidChecklist");
+	checkRegpid.value = '';	
+	var ok = false;
+	for(var i = 1; i < countData; i++) {		
+		var bpid = document.getElementById("bpid"+i);
+		var regpid = document.getElementById("regpid["+i+"]");
+		//alert(regpid.value);
+		if(bpid.checked) {			
+			ket += regpid.value + ',';
+			ok = true;
+		} 
+	}
+	
+	if(ok==true) {
+		checkRegpid.value = ket.substr(0,--ket.length);
+	} else checkRegpid.value = ket;
+}
+
+function popLinkCetakDetail()
+{
+	var checkRegpid = document.getElementById("regpidChecklist");	
+	if(checkRegpid.value == '') 
+		alert('{Pilih pasien terlebih dahulu}');		
+	else 	
+		popFullScreen('?mod=keuangan_doctor_payment_print&st={ST}&doctor_id={DOC_ID}&d={D}&m={M}&y={Y}&d2={D2}&m2={M2}&y2={Y2}&st={ST}&checkRegpid='+checkRegpid.value+'&{SID}');
+	return false;
+}
+</script>
+<h1>{DATA_BIAYA_PEMERIKSAAN_DOKTER}<span>{TGL2}{VDOKTER}</span></h1>
+<form name="myform" action="?mod=create_ap_doctor_fee&doc_id={DOC_ID}&doctor_id={DOC_ID}&pid={PID}&regpid={REGPID}&d={D}&m={M}&y={Y}&d2={D2}&m2={M2}&y2={Y2}&{SID}" method="POST" onsubmit="return chkfrm(this);" style="border: none; outline: none; padding: 0; margin: 0; background: none;" />
+
+<div class="listing">
+<table width="100%">
+    	<thead align="center"> 
+	
+    	<tr>
+    	  <th rowspan="2" align="center" valign="middle" >No.</th>
+	      	<th rowspan="2" align="center" valign="middle">{No. RM}</th>
+	      	<th rowspan="2" align="center" valign="middle">{Nama_Pasien}</th>
+	      	<th rowspan="2" align="center" valign="middle">Reg. Type</th>
+	      	<th rowspan="2" align="center" valign="middle">Pat. Type </th>
+	      	<th rowspan="2" align="center" valign="middle">{No.REG}</th>
+	      	<th rowspan="2" align="center" valign="middle">{No.Bill}</th>
+	      	<th rowspan="2" align="center" valign="middle">{Bill_Date}</th>
+          <th rowspan="2" align="center" valign="middle">{Penjamin}</th>
+	      	<th rowspan="2" align="center" valign="middle">{Total_Biaya_Dokter} </th>	
+	      	<th rowspan="2" align="center" valign="middle">{Biaya_Dokter_Dan_Rs} </th>	
+	      	<th align="center" valign="middle" colspan="3"> {Status_Pembayaran}</th>
+	</tr>	      	
+	<tr>
+		<th>{Bill_Total}</th>	
+		<th>{Total_Payment}</th>	
+		<th>%</th>	
+	</tr>
+    	</thead>	
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr>
+      <td align="center">{VNO}</td> 
+      <td align="center">{VRM}</td>
+      <td align="left">&nbsp;{VNAME}</td>
+      <td align="center">{VRT}</td>
+      <td align="center">{VPT}</td>
+      <td align="center">{VREG}</td>
+      <td align="center">{VBILL}</td>
+      <td align="center">{VBILL_DATE}</td>
+      <td align="center">{VPENJAMIN}</td>
+      <td align="right">{VSUB_DOC}</td>      
+      <td align="right" >{VDRRS} </td>
+      <td align="right" >{VSUB}</td>
+      <td align="right" >{VPAYMENT}</td>
+      <td align="center">{VPERCENT}</td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+    <tr>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="left">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="right">&nbsp;</td>
+      <td align="right">&nbsp;</td>
+      <td align="right">{VDOC_TOTAL}</td>
+      <td align="right">{VDOCRS_TOTAL}</td>
+      <td align="right" ><span>{VSUBTOTAL}</span></td>
+      <td align="right" >{VSUBPAYMENT}</td>
+      <td align="center">&nbsp;</td>
+    </tr>
+    <tr>
+      <td colspan="3" align="left"><span class="style1"></span> </td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="right">&nbsp;</td>
+      <td align="right">&nbsp;</td>
+      <td align="right" >&nbsp;</td>
+      <td align="right" >&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+    </tr>
+    <tr> 
+      <td align="center" colspan="16">&nbsp;</td>
+    </tr>
+</table>
+<input type="hidden" name="countData" id="countData" value="{VCOUNTDATA}" />
+<input type="hidden" name="regpidChecklist" id="regpidChecklist" />
+</div>
+</form>
+<!-- end doctor_payment_umum_excel.html --> 

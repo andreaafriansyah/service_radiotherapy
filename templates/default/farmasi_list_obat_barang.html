@@ -1,0 +1,354 @@
+<!-- start farmasi_list_obat_barang -->
+<style>
+.popup {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.4);
+  display: none;
+  justify-content: center;
+  align-items: center;
+}
+
+.popup img {
+  max-width: 80%;
+  max-height: 80%;
+}
+
+.close {
+  color: black;
+  font-size: 30px;
+  font-weight: bold;
+  position: absolute;
+  top: 50px;
+  right: 40px;
+  cursor: pointer;
+}
+
+</style>
+<div class="general-container">
+
+    <form method="post" id="myForm" action="?mod=farmasi_list_obat_barang&is_log={LOG}" class="forms">
+        <header>{Data Obat dan Barang}</header>
+        <input type="hidden" name="is_log" id="is_log" value="{LOG}" />
+        <input type="hidden" name="xls" value="" />
+        <div class="padding-10 form-bg">
+            <fieldset class="thd">
+                <div>
+                    <label>Kode/Nama Barang</label>
+                    <input type="text" size="67" name="key_name" value="{VKEY}" />
+                </div>
+            </fieldset>
+            <fieldset class="thd">
+                <div>
+                    <label>{Golongan Barang}</label>
+                    {VGOL}
+                </div>
+            </fieldset>
+            <fieldset class="thd">
+                <div>
+                    <label>{Kategori Barang}</label>
+                    {VKAT}
+                </div>
+            </fieldset>
+            <fieldset class="fixed">&nbsp;</fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label class="float-fix">
+                        Periode
+                        <input type="radio" name="tipe_periode" value="1" {tipe_periode1}> Tgl Input
+                        <input type="radio" name="tipe_periode" value="2" {tipe_periode2}> Tgl Edit
+                       
+                    </label>
+                    <input class="float" style="width: 30%;" type='text' class='textbox' name="tgl1" id="tgl1" value="{tgl1}" size='11' maxlength='10'>
+                    <span class="float fas fa-calendar-alt append mr-10" onclick="return showCalendar('tgl1', 'dd-mm-y');"></span>
+                    <span class="float" style="margin: 5px;">S/D</span>
+                    <input class="float" style="width: 30%;" type='text' class='textbox' name="tgl2" id="tgl2" value="{tgl2}" size='11' maxlength='10'>
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl2', 'dd-mm-y');"></span>
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>Keaktifan</label>
+                    {VAKTIF}
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{Komoditi}</label>
+                    {CBCOMO}
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>Opsi Penampilan Data</label>
+                     <select name="tipe_tampilan">
+                        <option value="1" {tipe_tampilan1}>Ringkas</option>
+                        <option value="2" {tipe_tampilan2}>Detail</option>
+                    </select>
+                    <!-- <input type="radio" name="tipe_tampilan" value="1" {tipe_tampilan1}> Compact
+                    <input type="radio" name="tipe_tampilan" value="2" {tipe_tampilan2}> Detail -->
+                </div>
+            </fieldset>
+						<div class="clear clear-fix"></div>
+            <fieldset class="thd">
+                <div>
+                    <label>{{Kode Barang Lama}}</label>
+                    <input type="text" size="67" name="kode_brg_lama" value="{VKODE_BRG_LAMA}" />
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <div class="left">
+                <input class="btn btn-default" type="button" value="Excel Detail" style="text-transform:none;"  onclick="myForm.xls.value='yes';this.form.action='?mod=farmasi_list_obat_barang_print&is_log={LOG}';myForm.submit();" />
+                <input class="btn btn-default" type="button" value="Excel Rekap" style="text-transform:none;"  onclick="myForm.xls.value='yes';this.form.action='?mod=farmasi_list_obat_barang_print&is_log={LOG}&is_rekap=t';myForm.submit();" />
+                <input class="btn btn-default" onclick="window.location.replace('?mod=farmasi_add_obat_barang&act=1&is_log={LOG}');" style="text-transform:none;"  type="button" name="btn_add" value="{TAMBAH}" />
+            </div>
+            <input class="btn btn-primary"  type="submit" style="text-transform:none;"  id="btn_search" name="btn_search" value="{CARI}" onclick="myForm.xls.value='';this.form.action='?mod=farmasi_list_obat_barang&is_log={LOG}';myForm.submit();"/>
+        </footer>
+    </form>
+
+    <table width="100%" class="typ1 strp" style="display: {disp_com}">
+        <div class="header" style="display: {disp_com}">Daftar {Obat dan Barang}</div>
+        <thead>
+            <tr>
+                <th colspan="10">
+                    <i class="fas fa-edit" title="Edit Barang" style="font-weight:bold;font-size:12pt;"></i> : Edit  Barang
+                    &nbsp;&nbsp;&nbsp;
+                    <i class="fas fa-history" title="Log Barang" style="font-weight:bold;font-size:12pt;"></i> : Log  Barang
+                    &nbsp;&nbsp;&nbsp;
+			<span style="display:{VDISLOG}">
+                    <i class="fas fa-image" title="Gambar Item" style="font-weight:bold;font-size:12pt;"></i> : <span style="font-weight:bold;">Gambar Item</span>
+			</span>
+                </th>
+            </tr>
+            <tr>
+                <th width="7%">Fungsi</th>
+                <th width="2%">No</th>
+                <th width="7%">Kode</th>
+                <th width="8%">Kode Barang Lama</th>
+                <th width="30%">Nama Obat/Alkes</th>
+                <th>Kategori Barang</th>
+                <th>Satuan Besar</th>
+                <th>Satuan Kecil</th>
+                <th>HNA</th>
+                <th>HNA + PPN</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row2 -->
+            <tr {VLEGEND}>
+                <td align="center">{FUNGSI2}</td>
+                <td align="center">{VNO2}</td>
+                <td align="left">{VKODE}</td>
+                <td align="left">{VKODE_BRG_LAMA}</td>
+                <td>{VNAME}</td>
+                <td>{VKATEGORI_BARANG}</td>
+                <td>{VSATUAN_BESAR}</td>
+                <td>{VSATUAN}</td>
+                <td align="right">{HNA}</td>
+                <td align="right">{VHARGAS}</td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row2 -->
+        </tbody>
+    </table>
+    <table width="100%" class="typ1" style="display: {disp_com}">
+        <tfoot>
+            <tr>
+                <td class="paging">{PREVNEXT}</td>
+            </tr>
+        </tfoot>
+    </table>
+
+    <table width="3000" id="scrolled" class="typ1 strp" style="display: {disp_det}">
+        <div class="header" style="display: {disp_det}">Daftar {Obat dan Barang}</div>
+    	<thead>
+        <tr>
+      <th width="2%" align="center">Fungsi</th>
+    	<th width="2%">No</th>
+    	<th>{Kode}</th>
+    	<th>{Nama Obat/Alkes}</th>
+        <th>{Kategori Barang}</th>
+        <th>{Satuan Besar}</th>
+        <th>{Satuan}</th>
+        <th>{Kode Golongan}</th>
+    	<th>{Golongan Obat/Alkes}</th>
+    	<th>{Material Group}</th>
+        <th>{Komoditi}</th>
+        <th>HNA</th>
+    	<th>{Harga Standar}</th>
+    	
+    	<!--th>{harga_jual}</th-->
+    	<th>{Principal}</th>
+    	<th width="10%" align="center">{USERINPUT}</th>
+    	<th width="10%" align="center">{USERUPDATE}</th>
+    	</tr>
+        </thead>
+    	<tbody>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <tr {VLEGEND}>
+            <td align="center">{FUNGSI}</td>
+            <td align="center">{VNO}</td>
+            <td align="left">{VKODE}</td>
+            <td>{VNAME}</td>
+            <td>{VKATEGORI_BARANG}</td>
+            <td>{VSATUAN_BESAR}</td>
+            <td>{VSATUAN}</td>
+            <td align="center">{VGOL}</td>
+            <td>{VGOLONGAN}</td>
+            <td>{VMATERIAL}</td>
+            <td>{VKOMODITI}</td>
+            <td align="right">{HNA}</td>
+            <td align="right">{VHARGAS}</td>
+           
+            <!--td align="right">{VJUAL}</td-->
+            <td>{VPRINCIPAL}</td>
+            <td align="center">{VUSERINPUT}</td>
+            <td align="center">{VUSERUPDATE}</td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+    </table>
+    <table width="100%" class="typ1" style="display: {disp_det}">
+        <tfoot>
+            <tr>
+                <td class="paging">{PREVNEXT}</td>
+            </tr>
+        </tfoot>
+    </table>
+
+<div id="popup" class="popup">
+  <span class="close" onclick="hidePopup()">X</span>
+  <img src="" id="gambar_popup" alt="Deskripsi Gambar" width="300px;">
+</div>
+
+</div>
+<script language="javascript">
+	function search_d() {
+		$('#content').fadeOut('5000');
+		var post = $('#myForm').serialize();
+		$('#content').load('?mod=farmasi_list_obat_barang&is_log={LOG}&'+post);
+		$('#content').fadeIn('5000');	
+		return false;
+	}
+    
+function removeObat(url,nama) {
+    var nama2 = "";
+    $.post('?mod=farmasi_list_obat_barang_getdata',{id:nama},
+        function(data){
+            if(data){
+                if(confirm('Item ['+data+'] akan dihapus?'))
+                {
+                    $.post(url,
+                        function (data) {
+                            if(data=='sukses') {
+                               window.location.replace('?mod=farmasi_list_obat_barang&is_log={LOG}');
+                               return false;
+                            }   
+                            else
+                               alert(data); 
+                        });    
+                }
+            }
+    });
+    
+    
+    
+}
+
+function removeObat_old(url,nama) {
+     
+    if(confirm('Item ['+nama+'] akan dihapus?'))
+    {
+        $.post(url,
+            function (data) {
+                if(data=='sukses') {
+                   window.location.replace('?mod=farmasi_list_obat_barang&is_log={LOG}');
+                   return false;
+                }   
+                else
+                   alert(data); 
+            });    
+    }
+    
+}
+
+function confirm_fungtion(url,type,pass=false)
+{
+	if (type=='3')
+	{
+		if(confirm('Apakah Anda Yakin Akan mengahpus data ini?'))
+		{
+			var post = $('#myForm').serialize();
+			var dataString = post;
+			$.ajax({
+				type: "POST",
+				url: url,
+				data: dataString,
+				dataType: "json",
+				success: function(res) {
+					if(res.status=='ok'){
+						alert(res.message);
+						window.location.replace('?mod=farmasi_list_obat_barang&is_log={LOG}'); 
+					}
+					else{
+						alert(res.message);
+						return false;
+					}
+				}
+			});
+			return false;
+		}
+	}
+	else{
+			if('{LOG}' == 'f' ){
+				NewWindow("?mod=authentifikasi&mode=editmasterbarang&autgid=92&id="+btoa("{VKODE}|"+url)+"&description=editmaster_barang_{VKODE}&{SID}", "ganti_status", 600, 500, "no");
+		    return false;	
+			}
+			$('#content').fadeOut('5000');
+			window.location.replace(url);
+			return false;
+	}
+}
+
+
+function set_val(id)
+{
+ var id  = atob(id).split('|');
+ var kode = id[0];
+ var url = id[1];
+ 
+ window.location.replace(url);
+    return false;
+}
+
+function showPopup(x) {
+	let link_gambar = 'photo_logistik/'+x;
+	var imageUrl = link_gambar;
+	var image = new Image();
+	
+	let kondisi = '';
+	image.onload = function() {
+		$('#gambar_popup').attr('src',link_gambar);
+		  document.getElementById("popup").style.display = "flex";
+	};
+
+	image.onerror = function() {
+		alert('Gambar Tidak Tersedia');
+	};
+
+	image.src = imageUrl;
+}
+
+function hidePopup() {
+  document.getElementById("popup").style.display = "none";
+}
+
+    //Freeze Table
+    {JS_DET}
+</script>
+
+
+<!-- end farmasi_list_obat_barang -->

@@ -1,0 +1,131 @@
+<!-- START: mcu_edit_tindakan.html -->
+
+<script type="text/javascript">
+    function checkCancel (is_cancel, mmid, id)
+    {
+      if (id == null)
+        {
+        var divPersentasePengurang = MWJ_findObj('divPersentasePengurang['+mmid+']');
+        var divNoteCancel = MWJ_findObj('divNoteCancel['+mmid+']');
+        var persentase_pengurang = MWJ_findObj('persentase_pengurang['+mmid+']');
+        var is_notcancel = document.getElementById('is_notcancel['+mmid+']');
+      }
+        else
+        {
+        var divPersentasePengurang = MWJ_findObj('divPersentasePengurang['+mmid+']['+id+']');
+	var divNoteCancel = MWJ_findObj('divNoteCancel['+mmid+']['+id+']');
+        var persentase_pengurang = MWJ_findObj('persentase_pengurang['+mmid+']['+id+']');
+        var is_notcancel = document.getElementById('is_notcancel['+mmid+']['+id+']');
+      }
+
+      if (is_cancel.checked)
+        {
+        persentase_pengurang.value = '';
+        divPersentasePengurang.style.display = 'none';
+	divNoteCancel.style.display = '';
+        is_notcancel.value = '';
+      }
+        else
+        {
+        divPersentasePengurang.style.display = 'none';
+	divNoteCancel.style.display = 'none';
+        is_notcancel.value = 't';
+      }
+    }
+</script>
+
+<form name="frm" method="POST" action="?mod=mcu&cmd=mcu_act_edit_tindakan&{SID}" class="forms" enctype="multipart/form-data">
+    <input type="hidden" name="mpaid" value="{VMPAID}" />
+    <input type="hidden" name="regpid" value="{VREGPID}" />
+    <input type="hidden" name="mpid" value="{VMPID}" />
+
+    <header>{{Edit Tindakan Tidak Dilakukan Didalam Paket}}</header>
+
+    <div class="form-bg padding-10">
+        <fieldset>
+            <div>
+                <label>{{Nama Pasien}}</label>
+                <span>{VNM}</span>
+            </div>
+        </fieldset>
+
+        <fieldset class="hlf">
+            <div>
+                <label>{{No. Rekam Medis}}</label>
+                <span>{VRM}</span>
+            </div>
+        </fieldset>
+
+        <fieldset class="hlf">
+            <div>
+                <label>{{No. Registrasi}}</label>
+                <span>{VREG}</span>
+            </div>
+        </fieldset>
+
+        <fieldset class="hlf">
+            <div>
+                <label>{{Nama Paket}}</label>
+                <span>{VPAKET}</span>
+            </div>
+        </fieldset>
+
+        <fieldset class="hlf">
+            <div>
+                <label>{{Koordinator Team Dokter}}</label>
+                {VKOOR}
+            </div>
+        </fieldset>
+    </div>
+
+    <table width="100%" class="typ2 strp">
+        <thead>
+            <tr>
+                <th width="4%">No</th>
+                <th>{{Module}}</th>
+                <th width="25%">{{Doctor}}</th>
+                <th width="25%">{{Fungsi}}</th>
+		<th>Alasan / Keterangan</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr {VNOTUSED}>
+                <td align="center">{VNO}</td>
+                <td>{VMOD}</td>
+                <td style="white-space: nowrap;">{CMBDOC}</td>
+                <td style="white-space: nowrap;">
+                    <div style="display: {tdcekcancelnone};">
+                        <input type="checkbox" name="is_cancel[{mmid}]{arrid}" id="is_cancel[{mmid}]{arrid}" value="t" onClick="checkCancel(this, {mmid}, {id});" {checked} /> {Tidak dilakukan},
+                    </div>
+
+                    <input type="hidden" name="is_notcancel[{mmid}]{arrid}" id="is_notcancel[{mmid}]{arrid}" />
+                </td>
+                <td>
+                    <div id="divPersentasePengurang[{mmid}]{arrid}" style="display: none;">
+                        <input type="text" name="persentase_pengurang[{mmid}]{arrid}" id="persentase_pengurang[{mmid}]{arrid}" value="{vpengurang}" size="3" maxlength="3" />%
+                    </div>
+		    <div style="display: {tdcekcancelnone};">
+			    <div id="divNoteCancel[{mmid}]{arrid}" style="display: {vdis_note_cancel};">
+        	                <input type="text" name="note_cancel[{mmid}]{arrid}" id="note_cancel" value="{vnote_cancel}" {vread_note} />
+	                    </div>
+		    </div>
+                </td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+        <tfoot>
+            <tr>
+                <td class="red"></td>
+                <td colspan="4">{{Tidak dilakukan}}</td>
+            </tr>
+        </tfoot>
+    </table>
+
+    <footer>
+        <input class="btn btn-primary" type="submit" name="save" value="{{Simpan}}" />
+        <input class="btn btn-default" type="button" name="button" value="{{Tutup}}" onClick="window.close();" />
+    </footer>
+</form>
+
+<!-- END: mcu_edit_tindakan.html -->

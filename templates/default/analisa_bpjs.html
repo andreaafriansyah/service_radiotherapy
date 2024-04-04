@@ -1,0 +1,202 @@
+
+  <script type="text/javascript">
+  window.onload = function () {
+    var chart = new CanvasJS.Chart("chartContainer",
+    {
+      title:{
+        text: ""    
+      },
+      axisY2: {
+      },
+      axisY: {
+        title: "Tarif"
+      },
+      legend: {
+        verticalAlign: "bottom"
+      },
+      data: [
+
+      {        
+		indexLabelFontSize:5,
+        type: "column",  
+        showInLegend: true, 
+        legendText: "Tarif Dijamin",
+        dataPoints: [      
+        { x: 10, y: {VDIJAMINPERSEN},  label: " " },
+
+
+        ]
+      },
+      {        
+        type: "column",  
+        axisYType: "primary",
+        showInLegend: true,
+        legendText: "Tarif INACBGS",
+        dataPoints: [      
+        { x: 10, y:{VPCBGPERSEN}, label: " " },
+
+        ]
+      }
+
+      ]
+    });
+
+chart.render();
+}
+</script>
+
+<script type="text/javascript" src="canvasjs.min.js"></script>
+
+<h1>Analisa BPJS</h1>
+
+<form name="analisa" method="post" style="width:50%; margin:auto; margin-bottom:10px;">
+<table width="100%" border="1">
+  <tr>
+    <td class="label">Perioda</td>
+    <td>{VBULAN}&nbsp;{VTAHUN} s/d {VBULAN2}&nbsp;{VTAHUN2}&nbsp;&nbsp;<input type="submit" value="Submit" id="submit" /></td>
+  </tr>
+</table>
+
+</form>
+
+
+<div style="width:50%; float:left">
+<h1>Trend Kunjungan Pasien BPJS</h1>
+ 	      <PARAM NAME="movie" VALUE="analisa_bpjs/StackedColumn3D.swf">
+              <PARAM NAME="quality" VALUE="high">
+		      <EMBED FlashVars="&debugMode=0&dataXML=
+					<graph  captionClick='Sensus Pasien' caption='Trend Kunjungan Pasien BPJS' xAxisName='Bulan' yAxisName='Jumlah'  formatNumberScale='0' >
+                        <categories>
+                        <!-- BEGIN DYNAMIC BLOCK: data -->
+                                <category label='{VBULAN}'/>
+                        <!-- END DYNAMIC BLOCK: data -->
+                        </categories>
+                        
+                        <dataset seriesname='Inpatient' COLOR='8BBA00'>
+                        {VINPATIENT}
+                        </dataset>
+                         <dataset seriesname='Outpatient' COLOR='F6BD0F' >
+                       {VOUTPATIENT}
+                                               </dataset>
+                    </graph >&chartWidth=500&chartHeight=400" src="analisa_bpjs/StackedColumn3D.swf" quality='high' WIDTH="500" HEIGHT="400" ALIGN="" TYPE="application/x-shockwave-flash" PLUGINSPAGE="http://www.macromedia.com/go/getflashplayer"></EMBED>
+	      </OBJECT>
+
+</div>
+
+<div style="width:50%; float:left">
+<h1>Nilai Transaksi</h1>
+
+<div id="chartContainer" style="width: 80%;
+ height: 400px;"></div>
+</div>
+
+
+<div style="width:50%; float:left">
+<h1>Top 20 Registrasi Berdasarkan Diagnosa</h1>
+
+<div class="listing">
+<table width="100%" border="1">
+<thead>
+  <tr>
+    <th>No</th>
+    <th>ICD 10</th>
+    <th>ICD9</th>
+    <th>Tarif Dijamin</th>
+    <th>Tarif CBG</th>
+  </tr>
+</thead>
+<tbody>
+<!-- BEGIN DYNAMIC BLOCK: data2 -->
+    <tr>
+        <td>{VNO}</td>
+        <td>{VKODE}</td>
+        <td>{VICD9}</td>
+        <td  align="right">{VDIJAMIN}</td>
+        <td align="right">{VBGD}</td>
+    </tr>
+    
+<!-- END DYNAMIC BLOCK: data2 -->
+</tbody>
+</table>
+</div>
+</div>
+
+
+<div style="width:50%; float:left">
+<h1>Top 20 Selisih Negatif</h1>
+<div class="listing">
+<table width="100%" border="1">
+<thead>
+  <tr>
+    <th>No</th>
+    <th>ICD 10</th>
+    <th>ICD9</th>
+    <th>Tarif Dijamin</th>
+    <th>Tarif CBG</th>
+    <th>Selisih</th>
+  </tr>
+</thead>
+<tbody>
+<!-- BEGIN DYNAMIC BLOCK: data3 -->
+    <tr>
+        <td>{VNO}</td>
+        <td>{VKODE}</td>
+        <td>{VICD9}</td>
+        <td  align="right">{VDIJAMIN}</td>
+        <td align="right">{VBGD}</td>
+        <td align="right">{VSEL}</td>
+    </tr>
+<!-- END DYNAMIC BLOCK: data3 -->
+</tbody>
+</table>
+</div>
+</div>
+
+
+<script src="analisa_bpjs/highcharts.js"></script>
+	<script type="text/javascript" >
+		$(function () {
+	    var chart;
+    
+    $(document).ready(function () {
+        
+        // Build the chart
+        chart = new Highcharts.Chart({
+			chart: {
+                renderTo: 'container',
+                plotBackgroundColor: null,
+                plotBorderWidth: null,
+                plotShadow: false
+            },
+            title: {
+                text: 'Nilai Transaksi'
+            },
+            tooltip: {
+                pointFormat: '{series.name}: <b>{point.percentage}%</b>',
+                percentageDecimals: 1
+            },
+            plotOptions: {
+                pie: {
+                    allowPointSelect: true,
+                    cursor: 'pointer',
+                    dataLabels: {
+                        enabled: false
+                    },
+                    showInLegend: true
+                }
+            },
+            series: [{
+                type: 'pie',
+                name: 'Presentase penjualan',
+                data: [
+                    ['Tagihan Pasien',   {VPERSENDIJAMIN}],
+                    ['Tarif Inacbgs',{VPERSENCBG}],
+                ]
+            }]
+        });
+    });
+    
+});
+
+</script>
+

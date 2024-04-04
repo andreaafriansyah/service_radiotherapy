@@ -1,0 +1,140 @@
+<!-- start lap_pasien_aktif_rawat_inap.html -->
+<script type="text/javascript">
+  function cek_all()
+  {
+    var c = document.getElementById('cek_jamin').value;
+
+    if(c != '')
+    {
+       document.getElementById('is_non_jkn').checked = false;
+    }
+    
+  }
+</script>
+<div class="general-container">
+
+    <form method="POST" action="?mod={VMOD}" name="frm" id="frm" class="forms">
+        <header>{Laporan Pasien Aktif Rawat Inap}</header>
+        <div class="padding-10 form-bg">
+            <fieldset class="sxt">
+                <div>
+                    <label class="float-fix">{Tanggal} Hari Aktif</label>
+                    <input class="float" style="width: 80%;" type="text" name="tgl1" id="tgl1" size="20" maxlength="10" readonly="readonly" value="{tgl1}" /> 
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+                </div>
+            </fieldset>
+            <fieldset class="thd">
+                <style>
+                    #sel-penjamin select { float: left; width: 70%; }
+                </style>
+                <div id="sel-penjamin">
+                    <label class="float-fix">{PENJAMIN}</label>
+                    {CPENJAMIN}
+                    <span class="float text append"><input type='checkbox' value='t' name='is_non_jkn' id='is_non_jkn' {VCHECKNONJKN}> Non JKN</span>
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>{Kelas}</label>
+                    {CKELAS}
+                </div>
+            </fieldset>
+            <fieldset class="thd">
+                <div>
+                    <label>Ruangan</label>
+                    {CROOM}
+                </div>
+            </fieldset>
+            <div class="clear-fix"></div>
+            <fieldset class="fth">
+                <div>
+                    <label>{{Nama Pasien}}</label>
+                    <input type="text" name="nama_pasien" id="nama_pasien" value="{VNAMA}" />
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{NAME_FAM}</label>
+                    <input type="text" name='keluarga' id='keluarga' value="{VKELUARGA}">
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label>{{Alamat}}</label>
+                    <input type="text" name="addr" id="addr" value="{VADDR}" />
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+		<!--            <div class="">-->
+                <input type="hidden" name="is_excel" id="is_excel" />
+                <input class="btn btn-default" type="button" name="button"  value="{Tutup}" onclick="window.close();" />
+                <input class="btn btn-default" type="submit" name="btn_excel" value="{{Simpan Ke Excel}}" onclick="frm.is_excel.value = '1';frm.action = '?mod=lap_pasien_aktif_rawat_inap_gizi_nh';" />
+<!--		</div>-->
+            <input name="tampil_button" type="submit" value="{Tampil}" class="btn btn-primary" onclick="frm.is_excel.value = '';" />
+        </footer>
+    </FORM>
+
+    <table  width="100%" class="typ1 strp">
+      <thead>
+      
+      <tr align="center"  >
+        <th width="5px">No.</th>
+        <th width="50px">Tgl. Registrasi</th>
+        <th>{Nama_Pasien} </th>
+        <th>{NAME_FAM}</th>
+	<th>{{Umur}}</th>
+        <th>{penanggung}</th>
+        <th>{Dokter}</th>
+        <th>{PENJAMIN}</th>
+        <th {VDISP_CRM}>{Diagnosa}</th>
+	<th>{{Diagnosa Akhir}}</th>
+        <th >Rujukan</th>
+        <th >{Kelas}</th>
+        <th>Diet</th>
+        <th>Bentuk Makanan</th>
+        <th>Keterangan</th>
+    	</tr>
+      </thead>
+      <tbody>
+      <!-- BEGIN DYNAMIC BLOCK: row -->
+      <tr >
+        <td align="center">{VNO}</td>
+        <td align="center">
+            {Vtgl}
+            <span>{Vnoreg}</span>
+        </td>
+        <td>
+            {Vnama_pasien} ({VSEX})
+            <span>{Vmrn}</span>
+            <!--span>{VUMUR}</span>
+            <span>{Valamat}, {VNOTELP}</span-->            
+        </td>
+
+        <td>{VNAME_FAM}</td>
+	<td>{VUMUR}</td>
+        <td align="center">{VPENANGGUNG}</td>
+        <td>{Vnama_dokter}</td>
+        <td>{VPenjamin}</td>
+        <td {VDISP_CRM}>{VDIAGNOSA}</td>
+	<td>{VDIAGNOSA_AKHIR}</th>
+        <td >{VRUJUK}</td>
+        <td >
+            <!--span {VDISP_CRM}>{VWARD}</span>
+            {Vkelas}
+            <span>{Vroom} ({VBED})</span-->
+            <span>{Vkelas} - {Vroom} {Vroom_nr} - {VBED}</span>
+        </td>
+        <td>{VDIET}</td>
+        <td>{VBENTUK_MAKANAN}</td>
+        <td>{VKET}</td>
+    	</tr>
+      <!-- END DYNAMIC BLOCK: row -->
+      </tbody>
+    	<tfoot>
+        	<tr><td colspan="16" class="paging">{PREVNEXT}</td></tr>
+        </tfoot>
+    </table>
+
+</div>
+<!-- End lap_pasien_aktif_rawat_inap.html -->

@@ -1,0 +1,79 @@
+<!-- start or_list_rb.html --> 
+<script language=javascript>
+function disable_form(frm)
+{
+		frm.addnew2.disabled=true;		
+		alert('{ANDA_TIDAK_BISA_MENAMBAHKAN_RUANG_MEDIK} \n {TAGIHAN_SUDAH_DIKONFIRMASI_OLEH_BAGIAN_KEUANGAN} \n {SILAHKAN_HUBUNGI_BAGIAN_KEUANGAN} !');
+}
+</script>
+<body {DISABLE}>
+<table width="100%"  cellspacing="0" >
+	<tr > 
+    <td colspan="2"></td>
+  </tr>
+	<tr>
+		<td width="2.5%"></td>
+    <td align="left" bgcolor="#F3F3F8">&nbsp;<b><font size="2" color="#000000"><img src="images/icon/i07_1.gif" width="16" align="absmiddle"> 
+      {LIST}</font></b></td>
+	</tr>
+	<tr > 
+    <td colspan="2"></td>
+  </tr>
+</table>
+<br>
+  <table width="100%" >
+    <tr>
+      <td width="30">&nbsp;</td>
+      <td width="181">{No. Registrasi} </td>
+      <td width="733">&nbsp;:&nbsp;{VREG}</td>
+    </tr>
+    <tr>
+      <td>&nbsp;</td>
+      <td>{No. Rekam Medis} </td>
+      <td>&nbsp;:&nbsp;{VRM}</td>
+    </tr>
+    <tr>
+      <td>&nbsp;</td>
+      <td>{Nama Pasien} </td>
+      <td>&nbsp;:&nbsp;{VNAME}</td>
+    </tr>
+  </table>
+  <br>
+  {PREVNEXT} <br>
+
+<table width="100%" height="44"    >
+  <tr bgcolor="#ADC2B3"> 
+    <td colspan="7" bgcolor="#000000"></td>
+  </tr>
+  <tr> 
+    <td width="50" align="center" ><div align="center">{NO}</div></td>
+    <td width="150" align="center" >{TGL}</td>
+    <td width="108" align="center" >{WAKTU}</td>
+    <td width="487" align="center" > <div align="center"><font color="#FFFFFF">{DIAGNOSA}</font></div></td>
+    <!-- Quoted, Firman Wandayandi <firman@php.net>, 2005/01/05 11:01:09 <td width="114" align="center"><font color="#FFFFFF">{LAP}</font></td> -->
+  </tr>
+  <tr bgcolor="#ADC2B3"> 
+    <td colspan="7" bgcolor="#000000"></td>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr > 
+    <td width="50" ><div align="center">{VNO}</div></td>
+    <td align="center">{VTGL}</td>
+    <td align="center">{VWAKTU}</td>
+    <td>{VDIAGNOSA}</td>
+    <!-- Quoted, Firman Wandayandi <firman@php.net>, 2005/01/05 11:01:09 <td align="center"><a href="?mod=rehab_laporan_detail&regpid={REGPID}&pid={PID}&jmid={JMID}&{SID}">{VLAP}</a></td> -->
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  <tr bgcolor="#F3F3F8"> 
+    <td colspan="7" align="center"><FONT COLOR="#CC0000"><i>{KET}</i></FONT></td>
+  </tr>
+</table>
+<br>
+<form name="form_list" id="form_list">
+<table width="100%"  cellspacing="0"><tr><td><div align="center">
+        <!--input type="button"  name="addnew" value="{ADDNEW}" onClick="window.location.replace('?mod=rehab_medik1&cmd=add_rehab&pid={PID}&regpid={REGPID}&{SID}');"-->
+        <input type="button"  name="addnew2" value="{ADDNEW2}" onClick="window.location.replace('?mod=rehab_medik_order&pid={PID}&regpid={REGPID}&{SID}');">
+        <input type="button"  name="tutup" value="{CLOSE}" onClick="window.close();">
+      </div></td><td align="center"></td></tr></table>
+</form>
+<!-- end or_list_rb.html -->

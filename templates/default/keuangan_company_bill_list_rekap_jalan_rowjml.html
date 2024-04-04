@@ -1,0 +1,37 @@
+<!-- start keuangan_company_bill_list_rekap_jalan_rowjml -->				
+				<TR > 
+					<TD height="19" colspan="10" align="right" class="prints">JUMLAH: 
+						</TD>
+					<TD align="right" class="prints">{VBJREG}</TD>
+					<TD align="right" class="prints">{VBJJDOK}</TD>
+					<TD align="right" class="prints">{VBJJDOK_L}</TD>
+					<TD align="right" class="prints">{VBJOBAT}</TD>
+					<TD align="right" class="prints">{VBJLAB}</TD>
+					<TD align="right" class="prints">{VBJRONT}</TD>
+					<TD align="right" class="prints">{VBJLAIN}</TD>
+					<TD align="right" class="prints">{VBJJML}</TD>
+					<TD class="prints">&nbsp;</TD>
+					<TD align="right" class="prints">&nbsp;</TD>
+				</TR>
+				<TR > 
+					<TD height="19" colspan="17" align="right" class="prints"> DISCOUNT&nbsp; 
+						<input name="disc_percent[{VINDEX}]" type="text"  id="disc_percent[{VINDEX}]" onChange="compDiscount({VINDEX}); updateTotal({VELMNUM});" value="0" size="5" />
+						%:
+					</TD>
+					<TD align="right" class="prints">
+					  <input type="hidden" name="jumlah[{VINDEX}]" id="jumlah[{VINDEX}]" value="{VBJJML_U}" />
+						<input name="disc_money[{VINDEX}]" type="text" class="texthide" id="disc_money[{VINDEX}]"  value="0" size="20" readonly />
+					</TD>
+					<TD class="prints">&nbsp;</TD>
+					<TD align="right" class="prints">&nbsp;</TD>
+				</TR>
+				<TR > 
+					<TD height="19" colspan="17" align="right" class="prints">SUB 
+						JUMLAH:</TD>
+					<TD align="right" class="prints">
+						<input name="sub_jumlah[{VINDEX}]" type="text" class="texthide" id="sub_jumlah[{VINDEX}]"  value="{VBJJML_U}" size="20" readonly />
+						</TD>
+					<TD class="prints">&nbsp;</TD>
+					<TD align="right" class="prints">&nbsp;</TD>
+				</TR>
+<!-- end keuangan_company_bill_list_rekap_jalan_rowjml -->				

@@ -1,0 +1,156 @@
+<!-- Formula_add.html -->
+<script language="javascript">
+    function chkform_addform (frm)
+    {
+    	if (!checkBlank(frm.title) || !checkBlank(frm.isi)) return false;
+
+    	return true;
+    }
+
+    function addItem (rsid, nama_param, kategori)
+    {
+        var tblList     = document.getElementById("tblParam");
+        var tblBody     = tblList.tBodies[0];
+        var lastRow     = tblBody.rows.length;
+        var row         = tblBody.insertRow(lastRow);
+
+        var newCell       = row.insertCell(0);
+        newCell.align     = "center";
+        newCell.innerHTML = lastRow + 1;
+
+        var newCell       = row.insertCell(1);
+        newCell.innerHTML = nama_param + "<input type='hidden' name='rsid[]' id='rsid[]' value='"+rsid+"' /><input type='hidden' name='nama_param[]' id='nama_param[]' value='"+nama_param+"' />";
+
+        var newCell       = row.insertCell(2);
+        newCell.align     = "center";
+        newCell.innerHTML = kategori;
+
+        var newCell       = row.insertCell(3);
+        newCell.align     = "center";
+        newCell.innerHTML = "<img src='images/mark1.gif' style='cursor: pointer; border: none;' onclick='removeItem("+lastRow+", this);' title='Remove item' />";
+
+        document.getElementById('cari_param').value = '';
+    }
+
+    function updateIndex ()
+    {
+        var tblList = document.getElementById("tblParam");
+        var tblBody = tblList.tBodies[0];
+        var rsid    = document.getElementsByName('rsid[]');
+        var nama_param    = document.getElementsByName('nama_param[]');
+
+        for (var i = 0; i < tblBody.rows.length; i++)
+        {
+            tblBody.rows[i].cells[0].innerHTML = i + 1;
+            tblBody.rows[i].cells[1].innerHTML = nama_param[i].value + "<input type='hidden' name='rsid[]' id='rsid[]' value='"+rsid[i].value+"' /><input type='hidden' name='nama_param[]' id='nama_param[]' value='"+nama_param[i].value+"' />";
+            tblBody.rows[i].cells[3].innerHTML = "<img src='images/mark1.gif' style='cursor: pointer; border: none;' onclick='removeItem("+i+", this);' title='Remove item' />";
+        }
+    }
+
+    function removeItem (id, objek)
+    {
+        var tblList = document.getElementById("tblParam");
+        var tblBody = tblList.tBodies[0];
+
+        tblBody.deleteRow(id);
+        updateIndex();
+    }
+</script>
+<div class="general-container">
+
+
+    <form name="frm" id="frm" method="POST" action="?mod={VMOD}&{CMD}&{SID}" onSubmit="return chkform_addform(this)" class="forms">
+        <header>{Formularium_Obat}</header>
+        <input type="hidden" name="tipe" id="tipe" value="{tipe}" />
+        {temp}
+        <div class="padding-10 form-bg">
+            <fieldset class="hlf" style="display: {none}">
+                <div>
+                    <label>{Dokter}</label>
+                    {VDOKTER}
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label>{Test/Tindakan}</label>
+                    <input type="text" name="title" id="title" value="{VTITLE}" size="55" />
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label>{Nilai_Normal}</label>
+                    <textarea name="isi" cols="55" id="textarea">{VISI}</textarea>
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label>{Deskripsi}</label>
+                    <textarea name="description" cols="55" id="description">{VDESC}</textarea>
+                </div>
+            </fieldset>
+            <fieldset {VRAD}>
+                <div>
+                    <label>{{Jenis Pemeriksaan}}</label>
+                    <input type="text" id="cari_param" name="cari_param" size="60" />
+                </div>
+            </fieldset>
+        </div>
+        <div class="form-bg" {VRAD}>
+            <table class="typ1 strp" id="tblParam" width="100%">
+                <thead>
+                    <tr>
+                        <th style="text-align: center;">{{No}}</th>
+                        <th style="text-align: center;">{{Nama Parameter}}</th>
+                        <th style="text-align: center;">{{Kategori Parameter}}</th>
+                        <th style="text-align: center;">&nbsp;</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    
+                </tbody>
+            </table>
+        </div>
+
+        <footer>
+            <input class="btn btn-default" type="button" name="Submit2" value="{Batal}" onClick="document.location='?mod={VMOD}&formula_list&tipe={TYPE}&{SID}';" />
+            <input class="btn btn-primary" type="submit" name="Submit" value="{Simpan}" />
+        </footer>
+
+    </form>
+
+</div>
+<script type="text/javascript">
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    addItem('{VRSID}', '{VPARAM}', '{VKATEGORI}');
+    <!-- END DYNAMIC BLOCK: row -->
+
+    $(document).ready(function()
+    {
+        $("#cari_param").autocomplete("?mod=formula_nh&cmd=searchLim",
+        {
+            minChars: 2,
+            width: 350,
+            mustMatch: true
+        });
+    });
+
+    $("#cari_param").result(function(event, data, formatted)
+    {
+        if (data)
+        {
+            var rsid = data[1];
+            var rsidList = document.getElementsByName('rsid[]');
+
+            for (var i = 0; i < rsidList.length; i++)
+            {
+                if (rsid == rsidList[i].value)
+                {
+                    alert('Parameter '+data[0]+' telah berada dilist !');
+                    return false;
+                }
+            }
+
+            addItem(data[1], data[0], data[2]);
+        }
+    });
+</script>

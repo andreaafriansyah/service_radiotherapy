@@ -1,0 +1,249 @@
+<!--start mcu_treadmill_form.html-->
+<script language="JavaScript">
+function status()
+{
+	 if ((!frm.finish[0].checked) && (!frm.finish[1].checked))
+  	{
+    	msgFilterErr('Harap memilih status pemeriksaan.',frm.finish[0]);
+    	return false;
+  	}
+	return true;
+}
+</script>
+<form action="?{SID}" method="get" enctype="multipart/form-data" name="frm" onSubmit="return status();">
+<input name="mod" type="hidden" value="mcu">
+<input name="cmd" type="hidden" value="act_mcu_patient">
+<input name="jenis" type="hidden" value="{VJNS}">
+<input name="mpaid" type="hidden" value="{VMPAID}">
+<input name="mpdid" type="hidden" value="{VMPDID}">
+  <table width="100%">
+	<tr bgcolor="677E88"> 
+      <td colspan="4"><font color="#FFFFFF" style="font-size:12px;text-transform:uppercase;font-weight:bold">Pemerikasan Treadmill</font></td>
+    </tr> 
+    <tr>
+      <td width="18%" bgcolor="#F3F3F8">Nama</td>
+      <td width="32%"><input type="text" name="col[0]" id="col[0]" value="{VCOL[0]}" size="40px" readonly="readonly" /></td>
+      <td width="18%" bgcolor="#F3F3F8">Tanggal Registrasi</td>
+      <td width="32%">
+		<input type="text" name="col[40]" id="col[40]" value="{VCOL[40]}" readonly="readonly"/>
+	  </td>
+    </tr>
+    <tr>
+      <td bgcolor="#F3F3F8">Umur</td>
+      <td><input type="text" name="col[2]" id="col[2]"  value="{VCOL[2]}" readonly="readonly" /></td>
+      <td width="18%" bgcolor="#F3F3F8">Tanggal Periksa</td>
+      <td width="32%">
+		<input type="text" name="col[1]" id="col[1]" value="{VCOL[1]}" readonly="readonly"/>
+	  </td>
+    </tr>
+    <tr>
+      <td bgcolor="#F3F3F8">Kelamin</td>
+      <td><input type="text" name="col[4]" id="col[4]"  value="{VCOL[4]}" size="10" readonly="readonly" /></td>
+      <td bgcolor="#F3F3F8">THR</td>
+      <td><input type="text" name="col[3]" id="col[3]"  value="{VCOL[3]}" size="10" /> 
+      X / menit(80m)</td>
+    </tr>
+    <tr>
+      <td bgcolor="#F3F3F8">Tinggi Badan</td>
+      <td><input type="text" name="col[6]" id="col[6]"  value="{VCOL[6]}" size="5" /> 
+        cm</td>
+      <td bgcolor="#F3F3F8">MAX HR</td>
+      <td><input type="text" name="col[5]" id="col[5]" value="{VCOL[5]}" size="10" />
+      X / menit</td>
+    </tr>
+    <tr>
+      <td bgcolor="#F3F3F8">Berat Badan</td>
+      <td><input type="text" name="col[9]" id="col[9]"  value="{VCOL[9]}" size="5" /> 
+      kg</td>
+      <td bgcolor="#F3F3F8">Tek. Darah</td>
+      <td><input type="text" name="col[7]" id="col[7]"  value="{VCOL[7]}" size="5" />
+      / 
+        <input type="text" name="col[8]" id="col[8]" value="{VCOL[8]}" size="5" />
+      mmHg</td>
+    </tr>
+    <tr>
+      <td bgcolor="#F3F3F8">Kiriman</td>
+      <td>Dr. 
+      <input type="text" name="col[11]" id="col[11]" value="{VCOL[11]}" /></td>
+      <td bgcolor="#F3F3F8">Nadi Awal</td>
+      <td><input type="text" name="col[10]" id="col[10]"  value="{VCOL[10]}" size="10" /> 
+        X / menit</td>
+    </tr>
+    <tr>
+      <td bgcolor="#F3F3F8">Indikasi</td>
+      <td ><textarea name="col[13]" id="col[13]" style="width: 280px; height: 35px;">{VCOL[13]}</textarea></td>
+      <td bgcolor="#F3F3F8">Pengobatan Sekarang</td>
+      <td><textarea name="col[12]" id="col[12]" style="width: 280px; height: 35px;">{VCOL[12]}</textarea></td>
+    </tr>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+    <tr>
+      <td bgcolor="#F3F3F8">Keluhan</td>
+      <td><input type="text" name="col[14]" id="col[14]" value="{VCOL[14]}" size="40" /></td>
+      <td bgcolor="#F3F3F8">Lama Test</td>
+      <td><input type="text" name="col[15]" id="col[15]" value="{VCOL[15]}"  size="5" />
+        menit</td>
+    </tr>
+    <tr>
+      <td bgcolor="#F3F3F8">Riwayat</td>
+      <td><input type="text" name="col[16]" id="col[16]" value="{VCOL[16]}" size="40" /></td>
+      <td bgcolor="#F3F3F8">Pencapaian HR</td>
+      <td><input type="text" name="col[17]" id="col[17]" value="{VCOL[17]}"  size="5" />
+        % (
+        <input type="text" name="col[18]" id="col[18]" value="{VCOL[18]}" size="5" />
+        X / menit)</td>
+    </tr>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td bgcolor="#F3F3F8">Indpoint</td>
+      <td><input type="text" name="col[19]" id="col[19]" value="{VCOL[19]}" size="40" /></td>
+    </tr>
+    <tr>
+      <td  bgcolor="#ACBABF" colspan="4">Resting</td>
+    </tr>
+    <tr>
+      <td bgcolor="#F3F3F8">- ECG SUPINE</td>
+      <td colspan="3"><input type="text" name="col[20]" id="col[20]" value="{VCOL[20]}" size="80" /></td>
+    </tr>
+    <tr>
+      <td bgcolor="#F3F3F8"> - ECG HYPERVENTILASI</td>
+      <td colspan="3"><input type="text" name="col[21]" id="col[21]" value="{VCOL[21]}" size="80" /></td>
+    </tr>
+    <tr>
+      <td bgcolor="#F3F3F8"> - ECG STANDING</td>
+      <td colspan="3"><input type="text" name="col[22]" id="col[22]" value="{VCOL[22]}" size="80" /></td>
+    </tr>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+    <tr>
+      <td bgcolor="#ACBABF" colspan="4">Exercise</td>
+    </tr>
+    <tr>
+      <td bgcolor="#F3F3F8">- ECG : ST-T Changes</td>
+      <td>ST depress/elevasi maksimal</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+    <tr>
+      <td>&nbsp;</td>
+      <td colspan="3"><input type="text" name="col[23]" id="col[23]" value="{VCOL[23]}" />
+        mm tipe 
+      <input type="text" name="col[24]" id="col[24]" value="{VCOL[24]}" /></td>
+    </tr>
+    <tr>
+      <td>&nbsp;</td>
+      <td colspan="3">pada menit ke 
+      <input type="text" name="col[25]" id="col[25]" value="{VCOL[25]}" /></td>
+    </tr>
+    <tr>
+      <td bgcolor="#F3F3F8">&nbsp;&nbsp; Arritima</td>
+      <td colspan="3"><input type="text" name="col[26]" id="col[26]" value="{VCOL[26]}" size="80" /></td>
+    </tr>
+    <tr>
+      <td bgcolor="#F3F3F8">- ECG STANDING</td>
+      <td colspan="3"><input type="text" name="col[27]" id="col[27]" value="{VCOL[27]}" size="80" /></td>
+    </tr>
+    <tr>
+      <td bgcolor="#F3F3F8">&nbsp;&nbsp; Keluhan</td>
+      <td colspan="3"><input type="text" name="col[28]" id="col[28]" value="{VCOL[28]}" size="80" /></td>
+    </tr>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+    <tr>
+      <td  bgcolor="#ACBABF" colspan="4">Recovery</td>
+    </tr>
+    <tr>
+      <td bgcolor="#F3F3F8">- ECG (ST-T Changes &amp; Arritmia) </td>
+      <td colspan="3"><input type="text" name="col[29]" id="col[29]" value="{VCOL[29]}" size="80" /></td>
+    </tr>
+    <tr>
+      <td bgcolor="#F3F3F8">- Hemodinamik</td>
+      <td colspan="3"><input type="text" name="col[30]" id="col[30]" value="{VCOL[30]}" size="80" /></td>
+    </tr>
+    <tr>
+      <td bgcolor="#F3F3F8">- Keluhan</td>
+      <td colspan="3"><input type="text" name="col[31]" id="col[31]" value="{VCOL[31]}" size="80" /></td>
+    </tr>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+    <tr>
+      <td  bgcolor="#ACBABF" colspan="4">Kesimpulan</td>
+    </tr>
+    <tr>
+      <td bgcolor="#F3F3F8">Tes Treadmill</td>
+      <td colspan="3">{VCOL[32]}</td>
+    </tr>
+    <tr>
+      <td bgcolor="#F3F3F8">Reaksi Hemodinamik</td>
+      <td colspan="3">{VCOL[33]}</td>
+    </tr>
+    <tr>
+      <td bgcolor="#F3F3F8">Kelas Fungsional</td>
+      <td colspan="3">{VCOL[34]}</td>
+    </tr>
+    <tr>
+      <td bgcolor="#F3F3F8">Kebugaran Jasmani</td>
+      <td colspan="3">{VCOL[35]}</td>
+    </tr>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+    <tr>
+      <td  bgcolor="#ACBABF" colspan="4">Anjuran Program latihan (Olahraga) </td>
+    </tr>
+    <tr>
+      <td bgcolor="#F3F3F8">- Jalan/Joging/Lari</td>
+      <td colspan="3">
+		<textarea name="col[36]" id="col[36]" cols="45" rows="5" style="width: 415px; height: 50px;">{VCOL[36]}</textarea>
+	  </td>
+    </tr>
+    <tr>
+      <td bgcolor="#F3F3F8">- Sepeda</td>
+      <td colspan="3">
+		<textarea name="col[37]" id="col[37]" cols="45" rows="5" style="width: 415px; height: 50px;">{VCOL[37]}</textarea>
+	  </td>
+    </tr>
+    <tr>
+      <td bgcolor="#F3F3F8">- Permainan</td>
+      <td colspan="3">
+		<textarea name="col[38]" id="col[38]" cols="45" rows="5" style="width: 415px; height: 50px;">{VCOL[38]}</textarea>
+	  </td>
+    </tr>
+    <tr>
+      <td bgcolor="#F3F3F8">- Anjuran Pengobatan</td>
+      <td colspan="3">
+		<textarea name="col[39]" id="col[39]" cols="45" rows="5" style="width: 415px; height: 50px;">{VCOL[39]}</textarea>
+	  </td>
+    </tr>
+	<tr> 
+      <td colspan="4">
+		  <input type="radio" name="finish" value="true"  {VCHECKED1} > Selesai &nbsp; 
+		  <input type="radio" name="finish" value="false" {VCHECKED2} > Belum Selesai 
+	  </td>
+    </tr>
+  </table>
+  <br>
+  <input name="button" type="submit"  value="Simpan" {VDISABLED}>
+  <input name="button3" type="button"  onClick="window.close();" value="Tutup">
+</form>
+<!--end mcu_treadmill_form.html-->

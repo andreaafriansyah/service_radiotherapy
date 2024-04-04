@@ -1,0 +1,104 @@
+<!-- START: laporan_perubahan_tarif.html -->
+<div class="general-container">
+  <h2>
+    LAPORAN KENAIKAN HNA OBAT APOTEK FARMARIN
+    <br>
+    PERIODE {tgl1} S/D {tgl2}
+  </h2>
+  <div class="listing">
+    <table width="100%" class="typ1 strp">
+    <thead>
+      <tr>
+        <th >No</th>
+        <th >Kode Obat</th>        
+        <th >Nama Obat</th>
+        <!-- <th rowspan="2">Periode Tarif</th> -->
+        <!-- <th rowspan="2">Group Tarif</th>
+        <th rowspan="2">Kelas</th>         -->
+        <th>HNA Satuan Lama (BLM PPN)</th>
+        <th>HNA Satuan Baru (BLM PPN)</th>
+        <th>Tgl Beli</th>        
+        <th>No. Faktur</th>        
+        <th>Supplier</th>        
+        <th>UNIT APOTEK</th>        
+        <!-- <th rowspan="2">User</th>
+        <th rowspan="2">Tanggal Edit</th>                 -->
+      </tr>
+      <!-- <tr>
+        <th>Harga Standar</th>
+        <th>Margin (%)</th>
+        <th>Margin (Rp)</th>
+        <th>Harga Jual</th>
+        <th>Harga Standar</th>
+        <th>Margin (%)</th>
+        <th>Margin (Rp)</th>
+        <th>harga Jual</th>
+      </tr> -->
+    </thead>
+    <tbody>
+      <!-- BEGIN DYNAMIC BLOCK: row -->
+      <tr>
+        <td>{no}</td>
+        <td>{kode_brg}</td>
+        <td>{nama_brg}</td>
+        <!-- <td>{periode_name}</td> -->
+        <!-- <td>{fgname}</td>
+        <td>{class_name}</td> -->
+        <td>{hna}</td>
+        <td>{hna_new}</td>
+        <td>{tgl_beli}</td>
+        <td>{no_faktur}</td>
+        <td>{supp}</td>
+        <td>{apotek}</td>
+        <!-- <td>{margin_persen}</td>
+        <td>{margin_rp}</td>
+        <td>{selling}</td>
+        <td>{margin_persen_new}</td>
+        <td>{margin_rp_new}</td>
+        <td>{selling_new}</td>
+        <td>{userby}</td>
+        <td>{createtime}</td> -->
+      </tr>
+      <!-- END DYNAMIC BLOCK: row -->
+    </tbody>
+  </table>
+  <br><br><br>
+  <table width="100%">
+    <tr>
+        <td></td>
+        <td>Diterima oleh :</td>
+        <td></td>
+        <td></td>
+        <td></td>
+        <td></td>
+        <td></td>
+        <td width="30%" rowspan="3" align="center" colspan="2">
+          {CITY}, {NOW}
+          <br><br><br><br>
+          <u>Irna Puspita</u>
+          <br>
+          Kabag.  Keuangan
+        </td>
+      </tr>
+      <tr>
+        <td></td>
+        <td>Nama :</td>
+        <td></td>
+        <td></td>
+        <td></td>
+        <td></td>
+        <td></td>
+      </tr>
+      <tr>
+        <td></td>
+        <td>Tanggal :</td>
+        <td></td>
+        <td></td>
+        <td></td>
+        <td></td>
+        <td></td>
+      </tr>
+  </table>
+  </div>
+</div>
+<!-- END: laporan_perubahan_tarif.html -->

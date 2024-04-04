@@ -1,0 +1,131 @@
+<!-- start popup_select_barang_rev.html -->
+<script language="javascript">
+
+$(document).ready(function()
+{
+   $("input#keyw").focus(); 
+});
+
+function pushData(id) {
+    
+    var coaid          = document.getElementsByName('coaid[]')[id].value;
+    var coacogs        = document.getElementsByName('coacogs[]')[id].value;
+    var is_cost_center = document.getElementsByName('is_cost_center[]')[id].value;
+    var kode_brg       = document.getElementsByName('kode_brg[]')[id].value;
+    var nama_brg       = document.getElementsByName('nama_brg[]')[id].value;
+    var satuan_default = document.getElementsByName('kode_satuan[]')[id].value;
+    var no_batch       = document.getElementsByName('no_batch[]')[id].value;
+    var kodeBrgList    = window.opener.document.getElementsByName('kode_brg[]');
+    var no_batchList   = window.opener.document.getElementsByName('no_batch[]');
+    
+    if(document.getElementById('kode_gk_tujuan').value=='1')
+        var stok    = document.getElementsByName('stok_all[]')[id].value;
+    else
+        var stok    = document.getElementsByName('stok[]')[id].value;
+    
+    for(var i=0;i<kodeBrgList.length;i++) {
+        if((kode_brg==kodeBrgList[i].value) && (no_batch==no_batchList[i].value)) {
+            return false;
+        }
+    }
+    
+    if(document.getElementById('is_batch').value=='yes') {
+        var kode_gk = document.getElementById('kode_gk').value;
+        var kode_gk_tujuan = document.getElementById('kode_gk_tujuan').value;
+        var list_id = document.getElementById('list_id').value;
+        var jum_konversi = window.opener.document.getElementsByName('jum_konversi[]')[list_id].value;
+    
+        window.opener.document.getElementsByName('stok[]')[list_id].value=stok;
+        window.opener.document.getElementsByName('no_batch[]')[list_id].value=no_batch;
+        window.opener.document.getElementById("list_barang").tBodies[0].rows[list_id].cells[3].innerHTML = no_batch;
+        window.opener.document.getElementById("list_barang").tBodies[0].rows[list_id].cells[3].innerHTML+=" <img src='images/search-small.png' border='0' title='edit' style='cursor: pointer;' onclick=\"NewWindow('?mod=farmasi_list_transfer_gudang&cmd=popup_select_barang_batch&kode_gk="+kode_gk+"&kode_gk_tujuan="+kode_gk_tujuan+"&kode_brg="+kode_brg+"&from={VFROM}&is_batch=yes&list_id="+list_id+"','select_item','800','600','yes');\" />";
+        window.opener.document.getElementById("list_barang").tBodies[0].rows[list_id].cells[4].innerHTML = stok+' ('+satuan_default.trim()+')';
+    
+        if(parseFloat(stok)<=0)
+            window.opener.document.getElementById("list_barang").tBodies[0].rows[list_id].setAttribute('style','color:red;');
+        else if(parseFloat(stok)<parseFloat(jum_konversi))
+            window.opener.document.getElementById("list_barang").tBodies[0].rows[list_id].setAttribute('style','color:purple;');
+        else
+            window.opener.document.getElementById("list_barang").tBodies[0].rows[list_id].setAttribute('style','color:black;');
+            
+        window.close();
+    } else
+    {
+        window.opener.addItem(coaid,coacogs,is_cost_center,kode_brg,nama_brg,'',satuan_default,no_batch,stok,'','','');
+    }
+    
+}
+</script>
+<h1>{TITLE}</h1>
+<div class="listing">
+<form name="frm" action="?mod=farmasi_list_transfer_gudang&cmd=popup_select_gudang_batch&from={VFROM}&{SID}" method="GET" {HIDE}>
+<input type="hidden" name="mod" value="farmasi_list_transfer_gudang" />
+<input type="hidden" name="cmd" value="popup_select_barang_batch" />
+<input type="hidden" name="kode_gk" id="kode_gk" value="{VKODE_GK}" />
+<input type="hidden" name="kode_gk_tujuan" id="kode_gk_tujuan" value="{VKODE_GK_TUJU}" />
+<input type="hidden" name="is_batch" id="is_batch" value="{VIS_BATCH}" />
+<input type="hidden" name="list_id" id="list_id" value="{VLIST_ID}" />
+<table width="100%">
+ <tr>
+    <td class="label"><NOBR>Kategori barang</td>
+    <td><input name="obat" id="obat" type="radio" value="t" {checked}>
+
+        Obat/Alkes
+        <input type="radio" name="obat" id="obat" value="f" {checked1}>
+        Logistik</td>
+  </tr>
+  <tr>
+    <td width="15%" class="label">{Cari}</td>
+    <td>
+         <input type="text" name="key" id="key" size="75" value="{VKEY}" />
+         <input name="button" type="submit"   value="{Cari}" />
+         <input type="button" value="{Tutup}" onclick="window.close();" />
+    </td>
+  </tr>
+</table>
+</form>
+
+<table width="100%">
+  <thead align="center">
+    <tr>
+        <th>{Kode Item}</th>
+        <th>{Nama Item}</th>
+        <th>{Satuan}</th>
+        <th>No Batch</th>
+        <th>{Stok}</th>
+        <th>{Expired}</th>
+        <th>{Sisa Stok}</th>
+        <th>{Action}</th>
+    </tr> 
+  </thead>
+  <tbody>
+<!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr align="left">
+        <td>{VKODE_BRG}</td>
+        <td>{VNAMA_BRG}</td>
+        <td>{VSAT}</td>
+        <td>{VNO_BATCH}</td>
+        <td align="right">{VSTOK}</td>
+        <td align="right">{VEXPIRED}</td>
+        <td align="right">{VSISA}</td>
+        <td align="center">
+            <input type="button" value="{Pilih}" name="btn_pilih" id="btn_pilih" onclick="pushData({VID})" />
+            <input type="hidden" name="coaid[]" id="coaid[]" value="{VCOAID}" />
+            <input type="hidden" name="coacogs[]" id="coacogs[]" value="{VCOA_COGS}" />
+            <input type="hidden" name="is_cost_center[]" id="is_cost_center[]" value="{VCOST_CENTER}" />
+            <input type="hidden" name="kode_brg[]" id="kode_brg[]" value="{VKODE_BRG}" />
+            <input type="hidden" name="nama_brg[]" id="nama_brg[]" value="{VNAMA_BRG}" />
+            <input type="hidden" name="kode_satuan[]" id="kode_satuan[]" value="{VSAT}" />
+            <input type="hidden" name="no_batch[]" id="no_batch[]" value="{VNO_BATCH}" />
+            <input type="hidden" name="stok[]" id="stok[]" value="{VSISA}" />
+            <input type="hidden" name="stok_all[]" id="stok_all[]" value="{VSTOK}" />
+        </td>
+    </tr>
+<!-- END DYNAMIC BLOCK: row -->
+</tbody>
+<tfoot>
+  <td colspan="8" align="center">&nbsp;{PREVNEXT}&nbsp;</td>
+</tfoot>
+</table>
+
+<!-- end popup_select_barang_rev.html -->

@@ -1,0 +1,73 @@
+<!-- start laporan_stok_rekap.html -->
+<div class="general-container">
+	<form method="post" name="myForm" id="myForm" action="index.php?mod=cssd&cmd=laporan_stok_rekap&{SID}" class="forms">
+        <input type="hidden" name="xls" value="">
+		<header>Stok Barang Di Ruangan [ REKAP ]</header>
+
+		<div class="padding-10 form-bg">
+            <fieldset class="sxt">
+                <div>
+                    <label class="float-fix">Tanggal Transaksi</label>
+                    <input class="float" style="width: 70%;" type="text" name="tgl_trans" id="tgl_trans" size="20" maxlength="10" readonly="readonly" value="{tgl_trans}" />
+                    <span class="float fas fa-calendar-alt append" style="margin-right: 5px;" onclick="return showCalendar('tgl_trans', 'dd-mm-y')"></span>
+                    </select>
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>Ruangan</label>
+                    {CMBGUDANG}
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>Kode / Nama Barang</label>
+                    <input type="text" size="67" name="key_name" value="{key_name}" />
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>Status</label>
+                    {CMB_STATUS}
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <div class="left">
+<!--                <input class="btn btn-default" type="button" value="Ekspor Ke Excel" style="text-transform:none;"  onclick="myForm.xls.value='yes';this.form.action='?mod=cssd_noheader&cmd=laporan_stok_rekap';myForm.submit();" />
+-->         </div>
+	    <input class="btn btn-default" type="button" value="Ekspor Ke Excel"  onclick="myForm.xls.value='yes';this.form.action='?mod=cssd_noheader&cmd=laporan_stok_rekap';myForm.submit();" />
+            <input class="btn btn-primary"  type="submit" style="text-transform:none;"  id="btn_search" name="btn_search" value="Cari" onclick="myForm.xls.value='';this.form.action='?mod=cssd&cmd=laporan_stok_rekap&';myForm.submit();"/>
+        </footer>
+
+	</form>
+
+    <table  style="width: 100%" class="typ1 strp">
+        
+        <thead>
+        <tr>
+            <th style="text-align: ;width: 15%">Kode</th>            
+            <th style="text-align: ;width: 35%">Nama Barang</th>
+            <th style="text-align: ;width: 10%">Satuan</th>
+            <th style="text-align: center;width: 10%">Total Stok</th>
+        </tr>
+        </thead>
+        <tbody>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <tr>
+            <td style="text-align: ;">{vkode_brg}</td>
+            <td style="text-align: ;">{vnama_item}</td>
+            <td style="text-align: ;">{vsatuan}</td>
+            <td style="text-align:center ;">{vqty}</td>        
+        </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+    </tbody>
+    </table>
+</div>
+
+<script>
+$(document).ready(function() {
+    if(typeof tableScroll == 'function'){tableScroll('scrolled');}
+});
+</script>
+<!-- end laporan_stok_rekap.html -->

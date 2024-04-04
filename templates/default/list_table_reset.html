@@ -1,0 +1,43 @@
+<div class="general-container">
+	<form name="frm_search" id="frm_search" method="POST" action="" class="forms">
+		<input type="hidden" name="excel" id="excel">
+		<input type="hidden" name="mod" id="mod">
+		<input type="hidden" name="cmd" id="cmd" value="list_table_reset">
+		<header>Form Pencarian Data</header>
+		<div class="padding-10 form-bg">
+			<fieldset>
+				<div>
+					<label>Nama Tabel</label>
+					<input type="text" name="nama" value="{nama}">
+				</div>
+			</fieldset>
+		</div>
+		<footer>
+			<input class="btn btn-default" type="button" name="add" id="add" value="Data Baru" style="float: left;" onclick="NewWindow('?mod=migrasi_panel_nh&cmd=add_list_table_reset&','adddata',600,380,'yes');">
+			<input class="btn btn-default" onclick="document.getElementById('excel').value='t';document.getElementById('mod').value='migrasi_panel_nh';document.getElementById('frm_search').submit();" type="button" name="cari" id="cari" value="Export Excel">
+			<input class="btn btn-primary" onclick="document.getElementById('excel').value='';document.getElementById('mod').value='migrasi_panel';document.getElementById('frm_search').submit();" type="button" name="cari" id="cari" value="Cari">
+		</footer>
+	</form>
+	<table width="100%" class="typ1">
+		<thead>
+			<tr>
+				<th width="1%">No</th>
+				<th width="30%">Nama Tabel</th>
+				<th width="30%">Keterangan</th>
+				<th width="30%">Log</th>
+				<th width="9%">Fungsi</th>
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr>
+				<td>{no}</td>
+				<td style="text-transform: none !important;">{nama}</td>
+				<td>{ket}</td>
+				<td>{log}</td>
+				<td align="center"><input class="btn btn-default" type="button" name="add" id="add" value="Edit" onclick="NewWindow('?mod=migrasi_panel_nh&cmd=add_list_table_reset&ltrid={ltrid}&','adddata',600,380,'yes');"></td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+	</table>
+</div>

@@ -1,0 +1,15 @@
+<?xml version="1.0"?>
+<layout>
+<top>
+<!--part type="graphical" name="user" sub="auth" />
+<part type="graphical" name="nurse" sub="view_module_name" />
+<part type="graphical" name="nurse" sub="nurse_menu" /-->
+<part type="graphical" name="user" sub="auth" />
+<part type="graphical" name="masterdata" sub="view_module_name" />
+<part type="graphical" name="masterdata" sub="masterdata_menu" />
+</top>
+<mid>
+<part type="graphical" name="nurse" sub="nurse_register" />
+</mid>
+<low><part type="graphical" name="blank" sub="" /></low>
+</layout>

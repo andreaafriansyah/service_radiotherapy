@@ -1,0 +1,155 @@
+<!-- B:rencana_kontrol_list_admission.html -->
+<link rel="stylesheet" type="text/css" href="assets/dataTables/datatables.min.css">
+<script language="javascript" type="text/javascript" src="assets/dataTables/datatables.min.js"></script>
+
+<style type="text/css">
+  table.dataTable thead th, table.dataTable tfoot th {
+    font-weight : normal;
+  }
+
+  #list_kontrol_spri_wrapper .dt-buttons {
+    float:right;
+  }
+
+  #list_kontrol_spri_wrapper .dataTables_filter {
+    color : #15428B;
+    float : left;
+    font : .9em Arial, Helvetica, sans-serif;
+    text-align : left;
+    text-shadow: 1px 1px 0 #ccc;
+    margin-right:10px;
+    padding-right : 15px;
+    border-right : 1px solid #aaa;
+  }
+
+  #list_kontrol_spri_wrapper .dataTables_filter input {
+    padding: 4px;
+    width : 300px;
+  }
+
+  #list_kontrol_spri_wrapper .dt-buttons button.dt-button{
+    font-weight : bold;
+    padding : .2em 2em;
+  }
+
+  #list_kontrol_spri_wrapper .dataTables_length{
+    color : #15428B;
+    font: .9em Arial, Helvetica, sans-serif;
+    text-shadow: 1px 1px 0 #ccc;
+  }
+  #list_kontrol_spri_wrapper .dataTables_length select {
+    font: .8em Arial, Helvetica, sans-serif;
+  }
+</style>
+
+<script type="text/javascript">
+  $(document).ready( function () {
+    /* dom option :
+      l - length changing input control
+      f - filtering input
+      t - The table!
+      i - Table information summary
+      p - pagination control
+      r - processing display element
+      B - Buttons
+      R - ColReorder
+      S - Scroller
+      P - SearchPanes
+      Q - SearchBuilder
+    */
+
+    $('#list_kontrol_spri').DataTable({
+      scrollY : '300px',
+      dom : 'Bflrtip',
+      buttons: [
+        'searchBuilder',
+      ]
+    });
+  } );
+
+  function pilihIni(no_surat) {
+          $(".btn-pilih").css('cursor','not-allowed');
+          $(".btn-pilih").attr('disabled','disabled');
+          $.ajax({
+                url     : '?mod=vclaim_spri_nh&cmd=pilih_skdp_admission',
+                data    : {noSurat:no_surat,act:'get_surat'},
+                success : function(data){
+                        var hasil = JSON.parse(data);
+                        console.log(hasil);
+                        if(hasil.code == '200'){
+                                window.opener.skdp_auto(no_surat, hasil.poliTujuan, hasil.namaPoliTujuan, hasil.kodeDokter, hasil.namaDokter, hasil.kodeDokterPembuat, hasil.namaDokterPembuat, hasil.jnsKontrol, hasil.diagnosa, hasil.noRujukan, hasil.kdProviderPerujuk, hasil.nmProviderPerujuk, hasil.asalRujukan);
+                                alert(hasil.message);
+                                window.close();
+                        }else{
+                                alert(hasil.message);
+                                $(".btn-pilih").css('cursor','pointer');
+                                $(".btn-pilih").removeAttr('disabled');
+                                return false;
+                        }
+                }
+          });
+  }
+
+</script>
+
+<div class="general-container">
+  <form name="frm_src" action="?mod=vclaim_spri_nh&cmd=pilih_skdp_admission&{SID}" method="POST" class="forms">
+    <header>{TITLE}</header>
+
+    <div class="form-bg padding-10">
+            <input type="hidden" name="nokartu" id="nokartu" value="{VNOKARTU}" />
+      <fieldset class="thd">
+          <div>
+              <label>{FILTER_BY}</label>
+              {CB_FILTER_TGL}
+          </div>
+      </fieldset>
+      <fieldset class="thd">
+          <div>
+              <label class="float-fix">{{Periode}}</label>
+              <input class="float" style="width: 32%; text-align: center;" type="text" name="tgl1" id="tgl1" value="{VTGL1}" readonly="readonly" />
+              <span class="float append fas fa-calendar-alt" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+              <span class="float" style="margin: 0 5px;">S/D</span>
+              <input class="float" style="width: 32%; text-align: center;" type="text" name="tgl2" id="tgl2" value="{VTGL2}" readonly="readonly" />
+              <span class="float append fas fa-calendar-alt" onclick="return showCalendar('tgl2', 'dd-mm-y')"></span>
+          </div>
+      </fieldset>
+    </div>
+
+    <footer>
+        <input class="btn btn-primary" type="submit" name="btn_submit" id="btn_submit" value="{Tampil}" />
+    </footer>
+
+  </form>
+
+  <table width="100%" class="typ1 strp" id="list_kontrol_spri">
+    <thead>
+      <tr>
+        <th class='td_fungsi' width="70px;">{FUNGSI}</th>
+        <th>{NO_KONTROL}</th>
+        <th>{JNS_KONTROL}</th>
+        <th>{TGL_RCN_KTRL}</th>
+        <th>{POLI_TUJUAN}</th>
+        <th>{DOKTER}</th>
+        <th>{NO_KARTU}</th>
+        <th>{NAMA}</th>
+      </tr>
+    </thead>
+    <tbody>
+      <!-- BEGIN DYNAMIC BLOCK: row -->
+      <tr>
+        <td align="center" class='td_fungsi'>{VFUNGSI}</td>
+        <td align="center">{VNO_KONTROL}</td>
+        <td align="center">{VJNS_KONTROL}</td>
+        <td align="center">{VTGL_RCN_KTRL}</td>
+        <td>{VPOLI_TUJUAN}</td>
+        <td>{VDOKTER}</td>
+        <td align="center">{VNO_KARTU}</td>
+        <td>{VNAMA}</td>
+      </tr>
+      <!-- END DYNAMIC BLOCK: row -->
+    </tbody>
+  </table>
+</div>
+
+<!-- E:rencana_kontrol_list_admission.html -->

@@ -1,0 +1,153 @@
+<!-- start farmasi_list_obat_barang_barcode.html -->
+<script language="javascript">
+function CekAll() {
+    var jum_row = document.getElementById('mainTable').tBodies[0].rows.length;
+    var chk;
+	
+    for(var i=1;i<=jum_row;i++) 
+	{
+	
+		if (document.getElementById('chk').checked==true)
+		{document.getElementById('chk['+i+']').checked=true;}
+		else
+		{document.getElementById('chk['+i+']').checked=false;}
+	
+    }
+}
+
+function IsiSemua() {
+    var jum_row = document.getElementById('mainTable').tBodies[0].rows.length;
+    var jmlall=document.getElementById('jml').value;
+	
+    for(var i=1;i<=jum_row;i++) 
+	{
+		document.getElementById('jml['+i+']').value=jmlall
+    }
+}
+
+function print_barcode() {
+    var jum_row = document.getElementById('mainTable').tBodies[0].rows.length;
+    var kode;
+	var jml;
+	var linkdata='';
+	var jmnext=document.getElementById('jmnext').value;
+    var awal;
+	if (jmnext==0)
+	{awal=1;}
+	else
+	{
+		awal=((jmnext)*30)+1;
+		jum_row=	jum_row+awal-1;
+	}
+
+	//alert(jum_row+'=='+awal);
+	for(var i=awal;i<=jum_row;i++) 
+	{
+			//alert(i+'=='+jum_row);
+			if (document.getElementById('chk['+i+']').checked==true)
+				{
+			
+					jml=document.getElementById('jml['+i+']').value;
+					kode=document.getElementById('kode['+i+']').value;
+					linkdata = linkdata + kode +';'+jml+':';
+					
+				}
+				
+    }
+	
+	if (linkdata=='')
+	{
+		alert('Data Obat/Barang Belum dipilih');
+		return false;
+		}
+	NewWindow('?mod=barcode_obat_print&cmd=print_barcode&kode='+linkdata, 'Print barcode', 520, 410, 'yes');
+}
+
+
+
+</script>
+
+<h1>{Data Obat dan Barang}</h1>
+<form method="post" id="myForm" action="?mod=barcode_obat&cmd=list_barang&is_log={LOG}" style="width:550px;" class="centered">
+<input type="hidden" name="is_log" id="is_log" value="{LOG}" />
+<input type="hidden" name="jmnext" id="jmnext" value="{ROWNYA}" />
+<table width="100%"   >
+  <tr> 
+    <td width="20%" class="label">{Nama}</td>
+    <td>
+        <input type="text" size="67" name="key_name"  id="key_name" value="{VKEY}" />        
+    </td>
+  </tr>
+  <tr>  
+    <td width="20%" class="label">{Golongan Barang}</td>
+    <td>{VGOL}</td>
+  </tr>
+</table>
+<input  type="submit"  name="submit" value="{CARI}" />  
+<input onclick="print_barcode();"  type="button" name="btn_add" value="{TAMBAH}" />
+</form>
+<div class="tableTitle">Daftar {Obat dan Barang}</div>
+<div class="listing">
+<table width="100%" id="mainTable">
+	<thead>
+    <tr>
+	<th width="30" align="center">
+		No
+	</th>
+	<th width="50" align="center">
+		{Kode}
+	</th>
+	<th width="250" align="center">
+		{Nama Obat/Alkes}
+	</th>
+	<th width="220" align="center">
+		{Golongan Obat/Alkes}
+	</th>
+	<th width="50" align="center">
+	  {Satuan}
+	  </th>
+	<th width="150" align="center">
+	  {Jumlah Di Print}
+	    <input type="text" name="jml" id="jml" value="1" size="5" />
+	    <span class="centered" style="width:550px;">
+	    <input  type="button"  name="submit2" value="Set" onclick="IsiSemua();" />
+	    </span></th>
+	<th width="50" align="center">
+		Print
+	    <span class="centered" style="width:550px;">
+	    <input name="chk" id="chk" type="checkbox" onclick="CekAll();" />
+	    </span></th>
+	</thead>
+	<tbody>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr {VLEGEND}>
+        <td align="center">
+            {VNO}
+        </td>
+        <td align="center">
+            {VKODE}
+        <input type="hidden" name="kode[{VNO}]" id="kode[{VNO}]" value="{VKODE}"/></td>
+        <td align="">
+            {VNAME}
+        </td>
+        <td align="">
+            {VGOLONGAN}
+        </td>
+        <td align="center">
+            {VSATUAN}
+        </td>
+        <td align="center">
+          <input type="text" name="jml[{VNO}]" id="jml[{VNO}]" value="1" size="5" />
+        </td>
+        <td align="center"><input name="chk[{VNO}]" id="chk[{VNO}]" type="checkbox" /></td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+    </tbody>
+    </table>
+    <div class="tableFoot">{PREVNEXT}<span class="centered" style="width:550px;"><span class="centered" style="width:550px;">
+      <input  type="button"  name="submit3" value="Print" onclick="print_barcode();"  />
+    </span></span></div>
+</div>
+
+
+<!-- end farmasi_list_obat_barang_barcode.html -->

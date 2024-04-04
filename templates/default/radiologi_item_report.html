@@ -1,0 +1,83 @@
+<!-- start radiologi_item_report.html -->
+<div class="general-container">
+
+    <form METHOD=get action="" class="forms">
+        <header>{PEMERIKSAAN_PER_ITEM}</header>
+        <input name="mod" type="hidden" value="{mod}">
+        <input name="cmd" type="hidden" value="item_report">
+        <div class="padding-10 form-bg">
+            <fieldset class="hlf">
+                <div>
+                    <label class="float-fix">{Perioda}</label>
+                    <select class="float" style="width: 10%;" name="d">{D}</select>
+                    <select class="float" style="width: 20%;" name="m">{M}</select>
+                    <select class="float" style="width: 12%;" name="y">{Y}</select>
+                    <span class="float" style="width: 15%; text-align: center;">S/D</span>
+                    <select class="float" style="width: 10%;" name="d2">{D2}</select>
+                    <select class="float" style="width: 20%;" name="m2">{M2}</select>
+                    <select class="float" style="width: 12%;" name="y2">{Y2}</select>
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>{Kategori}</label>
+                    {VRAD_GROUP}
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>{Perawatan}</label>
+                    <select name="is_inpatient" id="is_inpatient">
+                        <option></option>
+                        <option value="f" {VSELECT_F}>{Jalan}</option>
+                        <option value="t" {VSELECT_T}>{Inap}</option>
+                        <option value="18" {VSELECT_18}>{UGD}</option>
+                    </select> 
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>Jenis Pemeriksaan</label>
+                    {COMBO_JENIS}
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            {EXCEL}
+            <input class="btn btn-primary" name="button" type="submit"  value="{Lihat}">
+        </footer>
+    </form>
+
+    <h3>{Laporan_Radiologi_Pemeriksaan_Per_Item} : {DATE}</h3>
+
+    <table width="100%" class="typ1 strp">
+        <thead> 
+            <tr>
+            <th align="left" valign="middle">No</th>
+            <th align="center" valign="middle">{Jenis_Pemeriksaan}</th>
+            <th align="center" valign="middle">Harga</th>
+            <th align="center" valign="middle">{Dokter_Pemeriksa}</th>
+            <th align="center" valign="middle">Elective</th>
+            <th align="center" valign="middle">Cito</th>
+            <th align="center" valign="middle">{Jumlah}</th>
+        </thead>
+        <tbody>
+      <!-- BEGIN DYNAMIC BLOCK: row -->
+      <tr> 
+        <td align="center">&nbsp;{VNO}&nbsp;</td>
+        <td>&nbsp;{VJNS}&nbsp;</td>
+        <td align="right">{Harga}</td>
+        <td align="left">&nbsp;{VDOK}&nbsp;</td>
+        <td align="center">&nbsp;{VEL}&nbsp;</td>
+        <td align="center">&nbsp;{VCI}&nbsp;</td>
+        <td align="center">&nbsp;<a style='cursor:pointer;' onclick='NewWindow("?mod=radiologi_no_header&cmd=detail_pemeriksaan&tgl1={TGL1}&tgl2={TGL2}&rsid={VRSID}&tester={VTESTER}","",700,500,"yes")'>{VJML}</a>&nbsp;</td>
+      </tr>
+      <!-- END DYNAMIC BLOCK: row -->
+      </tbody>
+      <tfoot>
+      	<td colspan="7" align="right" class="paging">{PREVNEXT}</td>
+      </tfoot>
+    </table>
+
+</div>
+<!-- end radiologi_item_report.html -->

@@ -1,0 +1,176 @@
+<!-- start nutrient_order_answer.html -->
+<script language="JavaScript">
+<!--
+function chkform(frm)
+{
+  if (!checkBlank(frm.finished_day)) return false;
+  if (!checkBlank(frm.finished_time)) return false;
+  if (!checkBlank(frm.diag_akhir)) return false;
+  if ((!frm.is_finished[0].checked) && (!frm.is_finished[1].checked) )
+ {
+    msgFilterErr('{Apakah konsultasi ini akan dinyatakan selesai} ?.',frm.is_finished[0]);
+    return false;
+  }
+  
+  var regpid = frm.regpid.value;
+  var tdk_name = frm.tdk_name.value;
+  
+  if(tdk_name != null)
+  {
+	  $.post('?mod=nutrient_order_nomenu&cmd=cek_tarif_tdk_gizi',{regpid:regpid, tdk_name:tdk_name},
+			 function(data) {
+						if(data == 0)
+						{
+							alert("Tarif Tindakan Belum di Set!!");
+							return false;
+						}
+						else
+						{
+							frm.submit();
+						}
+			} 
+		);
+  }
+  else
+  {
+		frm.submit();
+  }
+}
+
+function refresh()
+{
+  window.location.replace(window.location);
+  return true;
+}
+
+function edit()
+{
+  window.location.replace('?mod=nutrient_order&cmd=answer_diagnosa&jmid={JMID}&mode=edit&{SID}');
+  return true;
+}
+
+function edit_cancel()
+{
+  window.location.replace('?mod=konsultasi&cmd=answer_diagnosa&okid={OKID}&{SID}');
+  return true;
+}
+function balas(f)
+{
+	var vis_show = MWJ_findObj('tabel_balas').value;
+	if (vis_show == "f")
+	{
+		MWJ_findObj('tabel_balas').style.display = "none";
+		f.value=" {Balas} ";
+		document.getElementById('tabel_balas').value = "t";
+	} else {
+		MWJ_findObj('tabel_balas').style.display = "";
+		f.value=" {Batal} ";
+		document.getElementById('tabel_balas').value = "f";
+	}
+}
+
+function isi_formula(isi,id)
+{
+	obj = MWJ_findObj('diag_akhir');
+	var a = new String(isi);
+	obj.value = a;
+}
+//-->
+</script>
+<div class="popwrap">
+
+	<h1>{TITLE}</h1>
+	<form>
+	<table width="100%"   >
+	<tr> 
+	<td width="20%" class="label">{NO_REG}</td>
+	<td>{NOREG}</td>
+	</tr>
+	<tr> 
+	<td class="label">{NAME_PATIENT}</td>
+	<td>{NAME_REAL} {NAME_FAMILY}</td>
+	</tr>
+	<tr> 
+	<td class="label">{NO_RM}</td>
+	<td>{VNOREG}</td>
+	</tr>
+	<!-- BEGIN DYNAMIC BLOCK: row -->
+	<!-- END DYNAMIC BLOCK: row -->
+	<tr> 
+	<th class="label">{TANGGAL} </th>
+	<th>{Diagnosa Pengantar Konsul}</th>
+	</tr>
+
+	<tr> 
+	<td align="center">{KONSUL_DAY}<br>
+	{KONSUL_TIME} <br> <br> <em><font size="1">Entry to system by 
+	:</font><font size="1"><br>
+	{ENTRY_BY}</font><br>
+	</em></td>
+
+	<td>
+	{Ke} 
+	: {TO_DOCTOR} &nbsp;&nbsp;&nbsp;&nbsp;||&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{Dari} 
+	: {FROM_DOCTOR}<br />
+	<br />
+	{VDIAG_AWAL}
+	</td>
+	</tr>
+	<tr align="right"> 
+	<td colspan="3">
+	<input type="button" name="Button" value="{Balas}"  onClick="balas(this);" style="display : {VDISP2}">    </td>
+	</tr>  
+	</table>
+	</form>
+
+	<h1>{FORM BALASAN KONSUL}</h1>
+	<form method="post" action="?mod=nutrient_order_nomenu&cmd=answer_diagnosa&jmid={JMID}&{SID}"  name='isi_formula' >
+	<input name="c_vr" type="hidden" value="{c_vr}" />
+	<input name="a" type="hidden" value="{SAVE}" />
+	<input name="regpid" type="hidden" value="{regpid}" />
+	<input name="tester_id" type="hidden" value="{tester_id}" />
+	<input name="jmid" type="hidden" value="{JMID}" />
+	<input name="pid" type="hidden" value="{pid}" />
+	<table width="100%" id="tabel_balas" style="display : {VDISP}">
+	<tr> 
+	<td width="20%" class="label">{Tanggal Konsultasi}</td>
+	<td width="30%">{VFINISHED_DAY} {VFINISHED_TIME}</td>
+	<td width="20%" class="label">{Dokter Konsultan}</td>
+	<td width="30%">{TO_DOCTOR}</td>
+	</tr>
+	<tr> 
+	<td class="label">{Diagnosa Hasil Konsultasi}</td>
+	<td colspan="3">
+	<input type="button" name="Button"  value="DIAGNOSA TEMPLATE" onclick="NewWindow('?mod=formula_select&roid={ID}&doc_id={DOCID}&{SID}','normal_value',800,600,'yes');return false;" />
+	</td>
+	</tr>
+	<tr> 
+	<td align="center" colspan="4">
+	{VDIAG_AKHIR}
+	<!-- END DYNAMIC BLOCK: row_edit -->
+	</td>
+	</tr>
+	<tr style="display : {VDISP3}">
+	<td class="label"> {TDK_LIST} </td>
+	<td colspan="3"> {VTDK_LIST} {STAT_BYR}</td>
+	</tr>
+	<tr style="display : {VDISP3}">
+	<td class="label">Status </td>
+	<td colspan="3"><input type="radio" name="is_finished" value="t" {VFINISHYES}>
+	{Selesai} 
+	<input type="radio" name="is_finished" value="f" {VFINISHNO}>
+	{Belum Selesai}</td>
+	</tr>
+	</table>
+	<!-- BEGIN DYNAMIC BLOCK: row_submit -->
+	<input name="submit1" type="button"   id="submit1" value="{SAVE}" onClick="chkform(this.form);" > 
+	<input name="kirim" type="submit" id="kirim"  value="{SUBMIT}" style="display:none;">
+	<!-- END DYNAMIC BLOCK: row_submit -->
+	<input type="button" name="Submit2" value="{TUTUP}"   onClick="window.close();"> 
+	&nbsp;&nbsp;  {EDIT}   &nbsp;&nbsp;  {PRINT}      
+	</form>
+	</div>
+	<!-- end nutrient_order_answer.html -->
+	<p class="textkonsul">&nbsp;</p>
+
+</div>

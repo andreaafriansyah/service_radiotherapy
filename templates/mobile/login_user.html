@@ -1,0 +1,51 @@
+<!-- start mobile/login_user.html -->
+<!doctype html PUBLIC "-//WAPFORUM//DTD XHTML Mobile 1.2//EN" "http://www.openmobilealliance.org/tech/DTD/xhtml-mobile12.dtd">
+
+<html lang="en">
+
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width; initial-scale=1.0; maximum-scale=1.0; user-scalable=0;" />
+    <meta name="HandheldFriendly" content="True" />
+    <title>teraMedik Mobile Beta</title>
+    <link rel="stylesheet" href="assets/mobile/all.css" media="all"/>
+    <link rel="canonical" href="http://www.teramedik.com/" />
+    <script src="assets/mobile/jquery.min.js"></script>
+    <script>
+		$(document).ready(function () {
+			$('#lheader').load('templates/mobile/lheader.html');
+			$('#footer').load('templates/mobile/footer.html');
+		});
+		</script>
+</head>
+
+<body>
+    <!-- B: Header -->
+    <header id="lheader"></header>
+    <!-- E: Header -->
+    <!-- B: Content -->
+		<article id="content" class="loginbox">
+    <form action="?mod={MOD}" method=post name="frm_login" id="frm_login">
+		<div class="login">
+            <label>Username</label>
+            <div>
+                <input type="text" name="username"/>
+            </div>
+            <label>Password</label>
+            <div>
+                <input type="password" name="password"/>
+            </div>
+            <div>
+                <input type='hidden' name='submod' value="">
+                <input name="dologin" value="Sign In" class="button" type="submit">
+            </div>
+		</div>
+		</form>
+		</article>
+    <!-- E: Content -->
+    <!-- B: Footer -->
+    <footer id="footer" class="foot"></footer>
+    <!-- E: Footer -->
+</body>
+</html>
+<!-- end mobile/login_user.html -->

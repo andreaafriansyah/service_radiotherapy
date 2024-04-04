@@ -1,0 +1,68 @@
+<!-- start report_sp_turunan.html -->
+<script languange='text/javascript'>
+function print_aja()
+{
+    NewWindow("cetak.php?mod=farmasi_purchasing_nh&cmd=report_sp_turunan&is_print=t&tgl1="+document.getElementById('tgl1').value+"&tgl2="+document.getElementById('tgl2').value+"&no_po="+document.frm.no_po.value,"","1900","1900","yes");
+}
+</script>
+
+<div class="general-container">
+
+	<form class="forms" action='?mod=farmasi_purchasing&cmd=report_sp_turunan' name='frm' id='frm' method='post'>
+		<header>Filter</header>
+		<input type='hidden' name='is_excel' id='is_axcel'/>	
+		<div class="padding-10 form-bg">
+			<fieldset class="fth">
+				<div>
+					<label class="float-fix">Periode</label>
+					<input class="float" style="width: 30%" type="text" name="tgl1" id="tgl1" size="20" maxlength="10" readonly="readonly" value="{tgl1}" />
+					<span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span> 
+					<span class="float" style="margin: 5px 10px;">S/D</span>
+					<input class="float" style="width: 30%" type="text" name="tgl2" id="tgl2" size="20" maxlength="10" readonly="readonly" value="{tgl2}" />
+					<span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl2', 'dd-mm-y')"></span> 
+				</div>
+			</fieldset>
+			<fieldset class="trd">
+				<div>
+					<label>No. Surat</label>
+					<input type='text' name='no_po' style='width:100%' value='{no_po}'/>
+				</div>
+			</fieldset>
+		</div>
+		<footer>
+			<div class="left"><input class="btn btn-default" type='button' value='Export Ke Excel' onclick="document.frm.action='?mod=farmasi_purchasing_nh&cmd=report_sp_turunan';document.frm.is_excel.value='t';document.frm.submit();" /></div>
+			<input class="btn btn-default" type='button' value='Cetak' onclick="print_aja();"/>
+			<input class="btn btn-primary" type='submit' value='Lihat' onclick="document.frm.action='?mod=farmasi_purchasing&cmd=report_sp_turunan';document.frm.is_excel.value='f'"/>
+		</footer>
+	</form>
+
+	<table width='100%' class="typ1 strp">
+		<div class="header">Laporan Surat Pesanan</div>
+		<thead>
+			<tr>
+				<th>No</th>
+				<th>No. SP Turunan</th>
+				<th>Nama Barang</th>
+				<th>Nama Supplier Turunan</th>
+				<th>Tgl Dibuat SP Turunan</th>
+				<th>No. SP Induk</th>
+				<th>Nama Supplier Induk</th>
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr>
+				<td>{VNO}</td>
+				<td>{VSPBGB_AWAL}</td>
+				<td>{VBRG}</td>
+				<td>{VSUPP_AWAL}</td>
+				<td>{VTGL_SPBGB_NEXT}</td>
+				<td>{VSPBGB_NEXT}</td>
+				<td>{VSUPP_NEXT}</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+	</table>
+
+</div>
+<!-- end report_sp_turunan.html -->

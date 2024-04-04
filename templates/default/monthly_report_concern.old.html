@@ -1,0 +1,96 @@
+<!-- start monthly_report_concern.html-->
+<h1>LIST PATIENT CONCERN</h1>
+<FORM METHOD=POST action="" name="login_form" style="width:900px;" class="centered">
+  <table width="100%">
+    <tr> 
+      <td class="label">{PERIODA}</td>
+      <td>
+        <select name="d" >
+          {D}
+        
+        </select>
+/
+<select name="m" >
+  {M}
+        
+</select>
+/
+<select name="y" >
+  {Y}
+        
+</select>
+&nbsp;-&nbsp;
+<select name="d2" >
+  {D2}
+        
+</select>
+/
+<select name="m2" >
+  {M2}
+        
+</select>
+/
+<select name="y2" >
+  {Y2}
+        
+</select></td>
+      <td class="label">{STATUS}</td>
+      <td>
+        <select name="status" style="width: 100%;" >
+          <option value="0"></option>
+          <option value="1">On Progreszz</option>
+          <option value="2">Ready To Approve</option>
+          <option value="3">Closed</option>
+      </select></td>
+      <td class="label">{TYPE}</td>
+      <td>{VTYPE}      </td>
+    </tr>
+  </table>
+  <input name="login_button" type="submit"  value=" {Tampil} " onClick="document.login_form.login_button.disabled=true;document.login_form.login_button.bgcolor='#ABB4CC';document.login_form.login_button.value='PLEASE WAIT ....';document.login_form.submit();"></td>
+</FORM>
+
+<h1>LIST PATIENT CONCERN</h1>
+<div class="listing">
+<table width="100%" >
+<thead>
+ <tr>
+    <th width="3%"  >NO</th>
+     <th width="4%"  >{DAY/DATE}</th>
+    <th width="4%"  >{MRN}</th>
+    <th width="10%"  >{NAME}</th>
+    <th width="7%"  >{VISIT}</th>
+    <th width="7%"  >DOCTOR</th>
+    <th width="7%"  >{TYPE}</th>
+	<th width="7%"  >CATAGORY</th>
+    <th width="20%"  >CONCERN</th>
+	<th width="10%"  >FURTHER FOLLOW UP</th>
+    <th width="6%"  >STATUS</th>
+    <th width="4%"  >RECOMENDED</th>
+  </tr>
+</thead>
+<tbody>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+    <td >{VNO}</td>
+     <td >{VDAYDATE}</td>
+    <td >{VMRN}</td>
+    <td>{VNAMA}</td>
+    <td >{VVISIT}</td>
+    <td >{VDOCTOR}</td>
+	<td >{VTYPE}</td>
+    <td>{VCATAGORY}</td>
+	<td align="left">{VCONCERN}</td>
+    <td align="left">{VFFOLLOWUP}</td>
+    <td align="left">{VSTATUS}</td>
+    <td >{VRECOM}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+</tbody>
+<tfoot>
+	<tr><td colspan="13"></td></tr>
+</tfoot>  
+</table>
+<input type="button" value = "{Tutup}" onClick="JavaScript:window.close();"  >
+{SAVE_TO_EXCEL}
+</div>
+<!-- end monthly_report_concern.html -->

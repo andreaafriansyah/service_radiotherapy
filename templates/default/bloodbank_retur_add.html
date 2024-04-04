@@ -1,0 +1,143 @@
+<!-- start bloodbank_retur_add.html -->
+<script src="images/calendar2.js" type="text/javascript"></script>
+<script src="images/calendar2-en.js" type="text/javascript"></script>
+<script src="images/calendar2-start.js" type="text/javascript"></script>
+<script language="javascript">
+function PopUp_noterima(tp){
+    NewWindow('?mod=bloodbank_inventory_new$cmd=retur_popup&tp='+tp+'&{SID}','Pilih_Penerimaan', 800, 610,'yes');
+}
+
+function addItem(){
+    var tblList = document.getElementById('list_item');
+    var tblBody = tblList.tBodies[0];
+    var lastRow = tblBody.rows.length;
+    var row     = tblBody.insertRow(lastRow);
+    
+    if(lastRow % 2 != 0){
+        row.setAttribute('class','even');
+    }else{
+        row.setAttribute('class','odd');
+    }
+    
+    var td0     = row.insertCell(0);
+    var td1     = row.insertCell(1);
+    var td2     = row.insertCell(2);
+    var td3     = row.insertCell(3);
+    var td4     = row.insertCell(4);
+    var td5     = row.insertCell(5);
+    
+    td0.align   = 'center';
+    td0.innerHTML = lastRow +1 ;
+    
+    td1.align   = 'center';
+    
+    td1.innerHTML = '{CB_JENIS_DARAH}';
+    
+    td2.align   = 'center';
+    
+    td2.innerHTML = '{CB_GOL_DARAH}';
+    
+    td3.align   = 'center';
+    
+    td3.innerHTML = '{CB_RHESUS}';
+    
+    td4.align   = 'center';
+    td4.innerHTML = '<input type="text" name="jml[]" id="jml[]" value="" />' ;
+    
+    td5.align   = 'center';
+    td5.innerHTML = "<a href=\"#bottom\"><img src=\"images/mark1.gif\" onclick=\"removeItem(" + lastRow + ");\" border=\"0\" title=\"Remove item\" {HIDE2} /></a>" ;
+}
+
+function removeItem(id) {
+    var tblList = document.getElementById("list_item");
+    var tblBody = tblList.tBodies[0];
+  
+    tblBody.deleteRow(id);
+    //updateIndex();
+    
+}
+
+function cancelItem(){
+    alert('Cancel');
+}
+</script>
+
+<form id="myform" name="myform" method="post" action="">
+<input type="hidden" name="xls" value="" />
+<div class="tableTitle" style="margin: 0;">{TITLE}</div>
+<table width="100%">
+<tr>
+    <td width="10%" class="label">{No_Retur}</td>
+    <td width="40%"><input type="text" name="no_retur" id="no_retur" value="{VNO_RETUR}" /></td>
+    <td width="10%" class="label">{No_Penerimaan}</td>
+    <td width="40%">
+    <input type="text" name="no_terima" id="no_terima" value="{VNO_TERIMA}" readonly="readonly" />
+    <input type="hidden"  id="terima_id" name="terima_id"  value="{TERIMA_ID}" />
+	<input type="button" name="btn_terima" {DISABLE} onclick="PopUp_noterima('noterima')" id="btn_terima" value="....." />
+    </td>
+</tr>
+<tr>
+    <td width="10%" class="label">{Tgl_Pengiriman}</td>
+    <td width="40%">
+	    <input type="text" name="tgl_kirim" id="tgl_kirim" maxlength="10" value="{VTGL_KIRIM}" readonly="readonly" />
+        <img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl_kirim', 'dd-mm-y')" />
+    </td>
+    <td class="label">{P_Pengiriman}</td>
+    <td><input type="text" name="p_kirim" id="p_kirim" value="{VP_KIRIM}" /></td>
+</tr>
+<tr>
+    <td class="label">{Tgl_Penerimaan}</td>
+    <td>
+	    <input type="text" name="tgl_terima" id="tgl_terima" maxlength="10" value="{VTGL_TERIMA}" readonly="readonly" />
+        <img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl_terima', 'dd-mm-y')" />
+    </td>
+    <td class="label">{P_Penerimaan}</td>
+    <td><input type="text" name="p_terima" id="p_terima" value="{VP_TERIMA}" readonly="readonly" /></td>
+</tr>
+<tr>
+    <td class="label">{Tgl_Permintaan}</td>
+    <td>
+	    <input type="text" name="tgl_minta" id="tgl_minta" maxlength="10" value="{VTGL_MINTA}" readonly="readonly" />
+    </td>
+    <td class="label">{P_Permintaan}</td>
+    <td><input type="text" name="p_minta" id="p_minta" value="{VP_MINTA}" readonly="readonly" /></td>
+</tr>
+<tr>    
+    <td class="label">{Ket}</td>
+    <td colspan="3"><input type="text" name="ket" id="ket" value="{VKET}" size="150" /></td>
+</tr>
+</table>
+
+<div  class="listing">
+<table width="100%" id="list_item">
+<thead>
+    <th width="5%">NO</th>
+    <th width="5%">{No_Stok}</th>
+	<th width="10%">{Jenis_Darah}</th>
+	<th width="10%">{Gol_Darah}</th>
+    <th width="5%">{Nat}</th>
+    <th width="10%">{Rhesus}</th>
+    <th width="10%">{Jml_Terima}</th>
+    <th width="10%">{Jml_Retur}</th>
+    <th width="10%">{Alasan}</th>
+    <th width="5%">{Action}</th>
+</thead>
+<tbody>
+</tbody>
+</table>
+<div style="text-align: right;">
+</div>
+</div>
+
+<div {SHOWBTN_SAVE}>
+    <input type="button" value="{Proses}" name="btn_submit" id="btn_submit" onclick="prosesPenerimaan();" {DISABLE} />
+    <input type="button" value="{Back}" name="btn_back" onclick="window.location.replace('?mod=bloodbank_inventory_new&cmd=retur_list&{SID}');" />
+</div>
+<div {SHOWBTN_PRINT}>
+    <input type="button" value="{PRINT_PENERIMAAN}" name="btn_print" onclick="popFullScreen('print.php?mod=bloodbank_inventory_new&cmd=retur_prn','print_retur', 900, 800,'yes');" />
+    <input type="button" value="{CANCEL_PENERIMAAN}" name="btn_cancel" onclick="if(confirm('Data retur akan dihapus ?'))window.location.replace('?mod=bloodbank_inventory_new&cdm=retur_del');" {HIDE} />
+    <input type="button" value="{Back}" name="btn_back" onclick="window.location.replace('?mod=bloodbank_inventory_new&cmd=retur_list&{SID}');" />
+</div>
+</form>
+
+<!-- end bloodbank_retur_add.html -->

@@ -1,0 +1,55 @@
+<!-- START crm.concern_event_add_edit.html -->
+<script language="javascript">
+function do_submit_form(frm)
+		{
+            if (!checkBlankText(frm.title_event)) return false;
+            if (!checkBlankText(frm.desc)) return false;
+			if (confirm('Save Data ?')) frm.submit();
+		}
+</script>
+
+<center>
+<h1>{TITLE}</h1>
+
+</center>
+<form method="POST" name="frm" id="frm" action="{HREFADD_ACT}" style="width: 500px; margin: 0 auto 10px auto;" class="forms">
+	<div class="padding-10 form-bg cls-insurance">
+    <input type="hidden" name="eid" value="{VEID}" />
+
+    <fieldset>
+    	<fieldset>
+    		<div>
+    			<label>{TITLE_EVENT}</label>
+    			<input type="text"  id="title_event" name="title_event" value="{VTITLE_EVENT}" />
+    		</div>
+    	</fieldset>
+
+<fieldset>
+    		<div>
+    			<label>{DESCRIPTION}</label>
+    			<textarea name="desc" id="desc" rows="5" cols="60">{VDESCRIPTION}</textarea>
+    		</div>
+    	</fieldset>
+
+    	<fieldset>
+    		<div>
+    			<label>{{PERIODA}}</label>
+      				<input class="float" style="width: 32%; text-align: center;" type="text" name="startdate" value="{VSTART}" readonly id='startdate' />
+      				<span class="float append fas fa-calendar-alt" onclick="return showCalendar('startdate', 'dd-mm-y')"></span>
+      				<span class="float" style="margin: 0 5px;">S/D</span>
+      				<input class="float" style="width: 32%; text-align: center;" type="text" name="finishtdate" value="{VFINISH}" readonly id='finishtdate' />
+      				<span class="float append fas fa-calendar-alt" onclick="return showCalendar('finishtdate', 'dd-mm-y')"></span>
+    		</div>
+    	</fieldset>
+
+    </fieldset>
+
+    <footer>
+    <input type="button" name="Submit" class="btn btn-primary" value="{SAVE}" onclick="do_submit_form(frm)"/>
+    <input type="button" name="Cancel" class="btn btn-primary" value="{CANCEL}" onclick="window.location='{HREF}';" />
+    </footer>
+</form>  
+
+<!-- END crm.concern_event_add_edit.html -->
+
+

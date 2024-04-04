@@ -1,0 +1,359 @@
+<!-- B:list_tpl_resep_elektronik.html -->
+<link rel="STYLESHEET" type="text/css" href="assets/dhtmlx/codebase/dhtmlxgrid.css">
+<link rel="stylesheet" type="text/css" href="assets/dhtmlx/codebase/skins/dhtmlxgrid_dhx_skyblue.css">
+<script  src="assets/dhtmlx/codebase/dhtmlxcommon.js"></script>
+<script  src="assets/dhtmlx/codebase/dhtmlxgrid.js"></script>		
+<script  src="assets/dhtmlx/codebase/dhtmlxgridcell.js"></script>	
+<script  src="assets/dhtmlx/codebase/ext/dhtmlxgrid_start.js"></script>
+<script>
+	dhtmlx.skin = "dhx_skyblue";
+</script>
+<style>
+.stop {
+	background-color:red;
+	border-color:red; 
+	border-style:solid;
+	margin-left:10px;
+}
+.today {
+	border-color:red; 
+	border-style:solid;
+}
+.finish {
+	border-color:red; 
+	border-style:solid;
+}
+</style>
+<script type="text/javascript">
+function acknowledge(kode_trans, noresep, type_data) {
+    
+    if(confirm('Resep '+noresep+' tidak akan ditebus pasien. Lakukan proses Acknowledge ?')) {
+        window.location.replace('?mod=resep_pasien_noheader&cmd=acknowledge_resep&kode_trans='+kode_trans+'&type_data='+type_data);
+    }
+}
+
+function print_nota_resep(kode_trans) {
+    window.open('?mod=resep_pasien_noheader&cmd=print_nota_resep&kode_trans='+kode_trans,'print nota resep','scrollbars=1, width=600,height=700');
+}
+
+function print_copy_resep(kode_trans) {
+    window.open('?mod=resep_pasien_noheader&cmd=print_copy_resep&kode_trans='+kode_trans+'&{SID}&asl=e_resep&is_copy_resep=t&edit_resep=1','print copy resep','scrollbars=1, width=600,height=700');
+}
+
+function print_resep(kode_trans,tgl,gltid,kode_gk) {
+		NewWindow('?mod=resep_pasien_noheader&cmd=printResepElektronik_daily&kode_trans='+kode_trans+'&{SID}&asl=e_resep&edit_resep=1', 'print resep', 800, 600, 'yes');
+
+}
+
+function free_text_copy_resep(kode_trans) {
+    window.open('?mod=resep_pasien_noheader&cmd=freeTextResep&kode='+kode_trans,'print free resep','scrollbars=1, width=600,height=500');
+
+}
+function whatOSthisMachine()
+{
+	var keyName="CTRL";
+	if (navigator.appVersion.indexOf("Win")!=-1) keyName="ALT";
+	if (navigator.appVersion.indexOf("Mac")!=-1) keyName="CTRL";
+	if (navigator.appVersion.indexOf("X11")!=-1) keyName="CTRL";
+	if (navigator.appVersion.indexOf("Linux")!=-1) keyName="CTRL";
+	return keyName;		
+}
+
+function getArgs() {
+	var args = new Object();
+	var query = location.search.substring(1);
+	var pairs = query.split("&");
+	for(var i = 0; i < pairs.length; i++) 
+	{
+		var pos = pairs[i].indexOf('=');
+		if (pos == -1) continue;
+		var argname = pairs[i].substring(0,pos);
+		var value = pairs[i].substring(pos+1);
+		args[argname] = unescape(value);
+	}
+	return args;
+} 
+
+function checkKey(e,val,f) {
+	var ank=e.charCode? e.charCode : e.keyCode;
+	if(ank==13) {
+		/*if(val.value.length<3) {
+			alert('{Karakter minimal 3 huruf} !');
+			return false;
+		}*/
+		document.getElementById('dolist').value = 't';
+		f.submit();
+	}	
+}
+
+function pilih_resep(tpid) {
+	window.opener.insert_resep_lama(tpid,'t');
+	
+	if(document.activeElement.value != undefined)
+	{
+		var actElem = document.activeElement.id;
+		document.getElementById(actElem).blur();
+	}
+	var id=mygrid.getSelectedRowId();
+	mygrid.selectRow(id-1);
+	window.close(); /* myTask : alergi obat pasien */
+	return false;
+}
+</script>
+<body onunload="window.opener.is_sounded=true;">
+
+<div class="popwrap">
+
+	<div class="popheader clear">
+
+		<form method="get" id="frm_main" action="?{sid}" class="forms clear">
+			<header>List Template Resep</header>
+			<input type="hidden" name="mod" value="{mod}" />
+			<input type="hidden" name="cmd" value="{cmd}" />
+			<input type="hidden" name="dolist" id="dolist" value="f" />
+			<input type="hidden" name="ada" id="ada" value="{ada}" />
+			<input type="hidden" name="rid" id="rid" value="{rid}" />
+			<input type="hidden" name="racik" id="racik" value="{racik}" />
+			<input type="hidden" name="parentid" id="parentid" value="{parentid}" />
+			<input type="hidden" name="asal" id="asal" value="{asal}" />
+			<input type="hidden" name="jamin" id="jamin" value="{jamin}" />
+			<input type="hidden" name="tuslah" id="tuslah" value="{tuslah}" />
+			<input type="hidden" name="dept" id="dept" value="{dept}" />
+			<input type="hidden" name="caption" id="caption" value="{dept}" />
+			<input type="hidden" name="mode" id="mode" value="{mode}" />
+			<input type="hidden" name="type_data" id="type_data" value="{VTYPE_DATA}" />
+			<input type="hidden" name="pid" id="pid" value="{PID}" />
+			<input type="hidden" name="regpid" id="regpid" value="{REGPID}" />
+			<input type="hidden" name="reload" id="reload" value="t" />
+			<div class="padding-10 form-bg">
+				<fieldset class="thd">
+					<div>
+						<label>{NMDOKTER}</label>
+						{CB_DOKTER}
+					</div>
+				</fieldset>
+				<fieldset class="thd">
+					<div>
+						<label>{{Judul Resep}}</label>
+						<input type="text" name="title_resep" id="title_resep" value="{TITLE_RESEP}">
+					</div>
+				</fieldset>
+				<fieldset class="thd">
+					<div>
+						<label>{{Deskripsi}}</label>
+						<input type="text" name="deskripsi" id="deskripsi" value="{DESKRIPSI_RESEP}">
+					</div>
+				</fieldset>
+			</div>
+			<footer>
+				<input type="hidden" name="tview" id="tview" value="f" />
+				<input class="btn btn-small btn-primary" type="button" value="Tampil" onclick="$('#tview').val('t');$('#frm_main').submit();" />
+			</footer>
+		</form>
+
+	</div>
+
+	<div class="popcontent">
+
+		<input type="hidden" name="tuslah" id="tuslah" value="" />
+		<div class="header">Header Resep Elektronik</div>
+		<table class="dhtmlxGrid typ1" gridHeight="auto" id="tblToGrid" imgpath="assets/dhtmlx/codebase/imgs/" style="width:100%;" align="center" lightnavigation="true">
+			<thead>
+				<tr>
+					<th width="305" type="ro">Judul Resep</th>
+					<th width="305" type="ro">Deskripsi</th>
+					<th width="200" type="ro">Dokter</th>
+					<th width="100" type="ro">Fungsi</th>
+				</tr>	
+			</thead>
+			<tbody>
+				<!-- BEGIN DYNAMIC BLOCK: row -->
+				<tr id="{vno}" {selected}>
+					<td>
+						{vjudul_resep}&nbsp;
+						<input type="hidden" name="tpid[{vno}]" id="tpid[{vno}]" value="{vtpid}">
+					</td>
+				  <td>{vdeskripsi}&nbsp;</td>
+				  <td>{vdokter}&nbsp;</td>
+					<td align="center">{VFUNGSI}</td>
+				</tr>
+				<!-- END DYNAMIC BLOCK: row -->
+			</tbody>
+		</table>
+		<table width="100%" class="typ1">
+			<tfoot>
+				<tr>
+					<td class="paging">{PREVNEXT}</td>
+				</tr>
+			</tfoot>
+		</table>
+
+		<div class="header">Detail Resep Elektronik <span id="respon" style="float: right; display: none;">Please wait .... <img src="images/loading16x16.gif"/></span></div>
+		<table class="gridbox typ1" gridHeight="auto" id="gridbox" imgpath="assets/dhtmlx/codebase/imgs/" style="width:100%;" lightnavigation="true" >
+		<thead>
+			<tr>		
+				<th width="35" type="ro">No</th>
+				<th width="35" type="ro">&nbsp;</th>
+				<th width="350" type="ro">Nama Barang</th>	
+		    <th width="100" type="ro">Satuan</th>
+				<th width="80" type="ro">Jumlah</th>
+		    <th width="155" type="ro">Signa</th>
+		    <th width="155" type="ro">Signa Tambahan</th>
+			</tr>	
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row2 -->	
+			<!-- END DYNAMIC BLOCK: row2 -->
+		</tbody>
+		</table>
+
+	</div>
+</div>
+<script>
+function domo(){
+	jQuery(document).bind('keydown', 'f2',function (evt){
+		
+		if(document.activeElement.value != undefined)
+		{
+			var actElem = document.activeElement.id;
+			document.getElementById(actElem).blur();
+		}
+        var id=mygrid.getSelectedRowId();
+		mygrid.selectRow(id-1);
+		return false;
+	});
+	jQuery(document).bind('keydown', 'f4',function (evt){
+		if(document.activeElement.value != undefined)
+		{
+			var actElem = document.activeElement.id;
+			document.getElementById(actElem).blur();
+		}
+		mygrid2.selectRow(0);
+		return false;
+	});
+	jQuery(document).bind('keydown', 'f8',function (evt){
+		document.getElementById('kode_otoritas_d').focus();
+	});
+	jQuery(document).bind('keydown', 'esc',function (evt){
+		window.close();
+	});
+	jQuery(document).bind('keydown', 'alt+p',function (evt){
+		document.getElementById('start_date').focus();
+		return showCalendar('start_date', 'dd-mm-y');
+	});
+	jQuery(document).bind('keydown', 'alt+r',function (evt){
+		document.getElementById('norek').focus();
+	});
+	jQuery(document).bind('keydown', 'alt+m',function (evt){
+		document.getElementById('nama_dokter').focus();
+	});
+	jQuery(document).bind('keydown', 'alt+s',function (evt){
+		document.getElementById('nama_pasien').focus();
+	});
+	jQuery(document).bind('keydown', 'alt+n',function (evt){
+		document.getElementById('no_resep').focus();
+	});	
+	
+}
+
+//jQuery(document).ready(domo);
+
+$(document).ready(function()
+{
+	domo();/*
+	document.getElementById('nama_pasien').focus();
+	tipes=1;
+	$.post("?mod=resep_pasien&cmd=getTuslah&{SID}", { tipes:tipes },function(data){
+		document.getElementById('tuslah').value = data;
+		var args = getArgs();
+		if (args.racik) racik = parseFloat(args.racik);
+		if(racik>0)
+		{
+			document.getElementById('tuslah').value = 0;
+		}		
+	});*/
+});
+
+function doOnEnter(rowId, cellInd) {
+	//alert('test');
+	return false;
+}
+
+
+mygrid2 = dhtmlXGridFromTable('gridbox');
+mygrid2.enableColSpan(true);
+mygrid2.enableMultiline(true);
+//mygrid2.attachHeader("#rspan,#rspan,Frekuensi,Kuantitas,Satuan,#rspan,#rspan"); 
+mygrid2.setSizes();//call this method if row was added after grid initialization 
+mygrid2.attachEvent("onEnter", doOnEnter);
+mygrid2.enableLightMouseNavigation(false); 
+
+// bukan constructur
+mygrid = dhtmlXGridFromTable('tblToGrid');
+mygrid.enableAlterCss("","");
+mygrid.enableLightMouseNavigation(false); //mematikan fungsi otomatis selected row jika cursor melewatinya :D
+mygrid.attachEvent("onMouseOver", function(){return false}); //memunculkan title element img, biar jelas icon print tuh print apaan :D
+mygrid.attachEvent("onEnter", function(id,ind){
+	//mygrid2.setColumnHidden(9,true);
+	document.getElementById('respon').style.display = '';
+	var id      = mygrid.getSelectedRowId();
+	var tpid = document.getElementById('tpid['+id+']').value;
+	var noresep = mygrid.cells(id,1).getValue();
+	if(tpid!='')
+	{	
+		$.post("?mod=patient_outpatient_resep_noheader&cmd=detailTplResep&{SID}", { tpid:tpid }, function(data){
+			mygrid2.clearAll(); 
+			mygrid2.parse(data);
+			//mygrid2.selectRow('0');
+			//mygrid2.selectAll();		
+			return true;
+		}, "xml");
+	}
+	document.getElementById('respon').style.display = 'none';
+	
+	/*if(document.activeElement.value != undefined)
+		{
+			var actElem = document.activeElement.id;
+			document.getElementById(actElem).blur();
+		}
+        var id=mygrid.getSelectedRowId();
+		mygrid.selectRow(id-1);
+		return false;
+		*/
+});
+
+
+function strstr (haystack, needle, bool) {
+    // Finds first occurrence of a string within another  
+    // 
+    // version: 1008.1718
+    // discuss at: http://phpjs.org/functions/strstr    // +   original by: Kevin van Zonneveld (http://kevin.vanzonneveld.net)
+    // +   bugfixed by: Onno Marsman
+    // +   improved by: Kevin van Zonneveld (http://kevin.vanzonneveld.net)
+    // *     example 1: strstr('Kevin van Zonneveld', 'van');
+    // *     returns 1: 'van Zonneveld'    // *     example 2: strstr('Kevin van Zonneveld', 'van', true);
+    // *     returns 2: 'Kevin '
+    // *     example 3: strstr('name@example.com', '@');
+    // *     returns 3: '@example.com'
+    // *     example 4: strstr('name@example.com', '@', true);    // *     returns 4: 'name'
+    var pos = 0;
+    
+    haystack += '';
+    pos = haystack.indexOf( needle );    if (pos == -1) {
+        return false;
+    } else{
+        if (bool){
+            return haystack.substr( 0, pos );        } else{
+            return haystack.slice( pos );
+        }
+    }
+}
+
+
+Array.prototype.exists = function(search){
+  for (var i=0; i<this.length; i++)
+    if (this[i] == search) return true;
+	  return false;
+} 
+</script>
+<!-- E:list_tpl_resep_elektronik.html -->

@@ -1,0 +1,473 @@
+<script language="javascript">
+
+Number.prototype.format = function(n, x, s, c) {
+    var re = '\\d(?=(\\d{' + (x || 3) + '})+' + (n > 0 ? '\\D' : '$') + ')',
+        num = this.toFixed(Math.max(0, ~~n));
+    
+    return (c ? num.replace('.', c) : num).replace(new RegExp(re, 'g'), '$&' + (s || ',')).replace(',00','');
+};
+
+
+function first_step_send_cbg(regpid,norm,pasien,sex,tgllahir,jnsbayar,nopeserta,nosep,jnsrawat,kelas,tglmasuk,tglkeluar,carakeluar,dpjp,berat_lahir,tarif_rs,srt_rujukan,bhp,severity3,adl,spec_proc,spec_dr,spec_inv,spec_prosth,diag1,diag2,diag3,diag4,diag5,diag6,diag7,diag8,diag9,diag10,diag11,diag12,diag13,diag14,diag15,diag16,diag17,diag18,diag19,diag20,diag21,diag22,diag23,diag24,diag25,diag26,diag27,diag28,diag29,diag30,proc1,proc2,proc3,proc4,proc5,proc6,proc7,proc8,proc9,proc10,proc11,proc12,proc13,proc14,proc15,proc16,proc17,proc18,proc19,proc20,proc21,proc22,proc23,proc24,proc25,proc26,proc27,proc28,proc29,proc30){
+	
+kelas_hak 	   = document.getElementById('kelas_hak_'+regpid).value;
+carakeluar		= document.getElementById('keluar_'+regpid).value;
+
+if(carakeluar==''){
+		alert("Cara Keluar Belum Di Pilih!!!");
+		return false;
+	}
+// sdrug_cbg
+ show_drug	= document.getElementById('show_drug'+regpid).value;
+	 if(jnsrawat==1){
+		 kelas		= kelas_hak;
+		 if(show_drug==1){
+			 spec_dr	= document.getElementById('sdrug_cbg').value;
+			}
+		tglkeluar		= document.getElementById('tgl_keluar_'+regpid).value;
+		tmasuk			= document.getElementById('tgl_masuk_'+regpid).value;
+		
+		if(tglkeluar < tmasuk){
+			alert('Tanggal Keluar Lebih Kecil Dari Tanggal Masuk!!!!!');
+			return false;
+			}
+	 }
+
+
+ $.ajax({
+		url : '?mod=inacbg_nh&cmd=get_tarif_cbg_json&norm='+norm+'&nm_pasien='+pasien+'&jns_kelamin='+sex+'&tgl_lahir='+tgllahir+'&jns_pbyrn='+jnsbayar+'&no_peserta='+nopeserta+'&no_sep='+nosep+'&jns_perawatan='+jnsrawat+'&kls_perawatan='+kelas+'&tgl_masuk='+tglmasuk+'&tgl_keluar='+tglkeluar+'&cara_keluar='+carakeluar+'&dpjp='+dpjp+'&berat_lahir='+berat_lahir+'&tarif_rs='+tarif_rs+'&srt_rujukan='+srt_rujukan+'&bhp='+bhp+'&severity3='+severity3+'&adl='+adl+'&spec_proc='+spec_proc+'&spec_dr='+spec_dr+'&spec_inv='+spec_inv+'&spec_prosth='+spec_prosth+'&diag1='+diag1+'&diag2='+diag2+'&diag3='+diag3+'&diag4='+diag4+'&diag5='+diag5+'&diag6='+diag6+'&diag7='+diag7+'&diag8='+diag8+'&diag9='+diag9+'&diag10='+diag10+'&diag11='+diag11+'&diag12='+diag12+'&diag13='+diag13+'&diag14='+diag14+'&diag15='+diag15+'&diag16='+diag16+'&diag17='+diag17+'&diag18='+diag18+'&diag19='+diag19+'&diag20='+diag20+'&diag21='+diag21+'&diag22='+diag22+'&diag23='+diag23+'&diag24='+diag24+'&diag25='+diag25+'&diag26='+diag26+'&diag27='+diag27+'&diag28='+diag28+'&diag29='+diag29+'&diag30='+diag30+'&proc1='+proc1+'&proc2='+proc2+'&proc3='+proc3+'&proc4='+proc4+'&proc5='+proc5+'&proc6='+proc6+'&proc7='+proc7+'&proc8='+proc8+'&proc9='+proc9+'&proc10='+proc10+'&proc11='+proc11+'&proc12='+proc12+'&proc13='+proc13+'&proc14='+proc14+'&proc15='+proc15+'&proc16='+proc16+'&proc17='+proc17+'&proc18='+proc18+'&proc19='+proc19+'&proc20='+proc20+'&proc21='+proc21+'&proc22='+proc22+'&proc23='+proc23+'&proc24='+proc24+'&proc25='+proc25+'&proc26='+proc26+'&proc27='+proc27+'&proc28='+proc28+'&proc29='+proc29+'&proc30='+proc30+'&regpid='+regpid,
+		type: 'GET',
+		crossDomain: true,
+		dataType: 'json',
+		success:function(data) {
+		var tarif		= data.tariff;
+		var cbg_code	= data.cbg_code;
+		var res = data;
+		var selisih = 0;
+		var ina = 0;
+				
+		var rs = $('#tdjamin_'+regpid).html();
+		rs		= rs.replace('.','');
+
+		if(data.tariff==null || data.tariff=='')
+		{
+			data.tariff = 0;
+//			$('#tdina_'+regpid).html('324445');
+//			$('#tdina_'+regpid).html(data.tariff);
+	//		ina = 0;
+			ina = data.tariff;
+			tarif = 0;
+		}
+		else
+		{
+//			$('#tdina_'+regpid).html(data.tariff);
+			ina = data.tariff;
+		}
+				
+		
+		if(data.status_msg=="OK" || data.status_msg=="Send Data Successful"){
+
+		tarif_sp		= (data.sproc_tarif);
+		tarif_sp		= parseFloat(tarif_sp).format(2, 3, '.', ',');
+						$('#tdproc_'+regpid).html(data.s_procedure);
+						$('#tdtarifproc_'+regpid).html(tarif_sp);
+
+		tarif_pros		= (data.tariff_spros);
+		tarif_pros		= parseFloat(tarif_pros).format(2, 3, '.', ',');
+						$('#tdprosth_'+regpid).html(data.s_prothesis);
+						$('#tdtarifprosth_'+regpid).html(tarif_pros);
+
+		tariff_sinv		= (data.tariff_sinv);
+		tariff_sinv		= parseFloat(tariff_sinv).format(2, 3, '.', ',');
+						$('#tdinvest_'+regpid).html(data.s_sinv);
+						$('#tdtarifinvest_'+regpid).html(tariff_sinv);
+
+
+		tariff_sdrug		= (data.tariff_sdrug);
+		tariff_sdrug		= parseFloat(tariff_sdrug).format(2, 3, '.', ',');
+						$('#tddrugs_'+regpid).html(data.s_drug);
+						$('#tdtarifdrugs_'+regpid).html(tariff_sdrug);
+
+
+
+		spesial		="&sa="+data.sa;
+		spesial		+= "&tarif_sa="+data.tariff_sa;
+		spesial		+= "&s_procedure="+data.s_procedure;
+		spesial		+= "&sproc_tarif="+data.sproc_tarif;
+		spesial		+= "&s_prothesis="+data.s_prothesis;
+		spesial		+= "&tariff_spros="+data.tariff_spros;
+		spesial		+= "&s_sinv="+data.s_sinv;
+		spesial		+= "&tariff_sinv="+data.tariff_sinv;
+		spesial		+= "&s_drug="+data.s_drug;
+		spesial		+= "&tariff_sdrug="+data.tariff_sdrug;
+		spesial		+= "&description="+data.description;
+
+		var tariff_all		= parseFloat(data.tariff_sa)+parseFloat(data.sproc_tarif)+parseFloat(data.tariff_spros)+parseFloat(data.tariff_sinv)+parseFloat(data.tariff_sdrug);
+
+		selisih = (parseFloat(tariff_all)+ parseFloat(tarif)) - parseFloat(rs);
+
+		$('#tdina_'+regpid).html(parseFloat(tariff_all)+ parseFloat(tarif));
+		$('#tdselisih_'+regpid).html(selisih);
+
+
+		$.ajax({
+			type: "POST",
+			url: "index.php?mod=inacbg_nh&cmd=insert_cbg&cbg_code="+cbg_code+"&tarif="+tarif+"&regpid="+regpid+"&pid="+norm+spesial+'&kelas='+kelas+'&cara_keluar='+carakeluar+'&tgl_keluar='+tglkeluar+'&tarif_hak_kelas='+data.total_cbg_tarif,
+			data: { res: res},
+			success:function(data){							
+			if(data=='ok'){
+
+ sendinacbg(regpid,norm,pasien,sex,tgllahir,jnsbayar,nopeserta,nosep,jnsrawat,kelas,tglmasuk,tglkeluar,carakeluar,dpjp,berat_lahir,tarif_rs,srt_rujukan,bhp,severity3,adl,spec_proc,spec_dr,spec_inv,spec_prosth,diag1,diag2,diag3,diag4,diag5,diag6,diag7,diag8,diag9,diag10,diag11,diag12,diag13,diag14,diag15,diag16,diag17,diag18,diag19,diag20,diag21,diag22,diag23,diag24,diag25,diag26,diag27,diag28,diag29,diag30,proc1,proc2,proc3,proc4,proc5,proc6,proc7,proc8,proc9,proc10,proc11,proc12,proc13,proc14,proc15,proc16,proc17,proc18,proc19,proc20,proc21,proc22,proc23,proc24,proc25,proc26,proc27,proc28,proc29,proc30)
+ 
+
+//				window.location.reload();
+				}
+			}
+		});}
+	},
+		error: function() {alert('gagal'); }
+	});
+
+
+ 
+}
+
+
+function sendinacbg(regpid,norm,pasien,sex,tgllahir,jnsbayar,nopeserta,nosep,jnsrawat,kelas,tglmasuk,tglkeluar,carakeluar,dpjp,berat_lahir,tarif_rs,srt_rujukan,bhp,severity3,adl,spec_proc,spec_dr,spec_inv,spec_prosth,diag1,diag2,diag3,diag4,diag5,diag6,diag7,diag8,diag9,diag10,diag11,diag12,diag13,diag14,diag15,diag16,diag17,diag18,diag19,diag20,diag21,diag22,diag23,diag24,diag25,diag26,diag27,diag28,diag29,diag30,proc1,proc2,proc3,proc4,proc5,proc6,proc7,proc8,proc9,proc10,proc11,proc12,proc13,proc14,proc15,proc16,proc17,proc18,proc19,proc20,proc21,proc22,proc23,proc24,proc25,proc26,proc27,proc28,proc29,proc30){
+
+kelas_hak 	   = document.getElementById('kelas_hak_'+regpid).value;
+carakeluar		= document.getElementById('keluar_'+regpid).value;
+
+if(carakeluar==''){
+		alert("Cara Keluar Belum Di Pilih!!!");
+		return false;
+	}
+// sdrug_cbg
+ show_drug	= document.getElementById('show_drug'+regpid).value;
+	 if(jnsrawat==1){
+		 kelas		= document.getElementById('kelas_kartu_'+regpid).value;
+		 if(show_drug==1){
+			 spec_dr	= document.getElementById('sdrug_cbg').value;
+			}
+		tglkeluar		= document.getElementById('tgl_keluar_'+regpid).value;
+		tmasuk			= document.getElementById('tgl_masuk_'+regpid).value;
+		
+		if(tglkeluar < tmasuk){
+			alert('Tanggal Keluar Lebih Kecil Dari Tanggal Masuk!!!!!');
+			return false;
+			}
+	 }
+
+
+ $.ajax({
+		url : '?mod=inacbg_nh&cmd=get_tarif_cbg_json&norm='+norm+'&nm_pasien='+pasien+'&jns_kelamin='+sex+'&tgl_lahir='+tgllahir+'&jns_pbyrn='+jnsbayar+'&no_peserta='+nopeserta+'&no_sep='+nosep+'&jns_perawatan='+jnsrawat+'&kls_perawatan='+kelas+'&tgl_masuk='+tglmasuk+'&tgl_keluar='+tglkeluar+'&cara_keluar='+carakeluar+'&dpjp='+dpjp+'&berat_lahir='+berat_lahir+'&tarif_rs='+tarif_rs+'&srt_rujukan='+srt_rujukan+'&bhp='+bhp+'&severity3='+severity3+'&adl='+adl+'&spec_proc='+spec_proc+'&spec_dr='+spec_dr+'&spec_inv='+spec_inv+'&spec_prosth='+spec_prosth+'&diag1='+diag1+'&diag2='+diag2+'&diag3='+diag3+'&diag4='+diag4+'&diag5='+diag5+'&diag6='+diag6+'&diag7='+diag7+'&diag8='+diag8+'&diag9='+diag9+'&diag10='+diag10+'&diag11='+diag11+'&diag12='+diag12+'&diag13='+diag13+'&diag14='+diag14+'&diag15='+diag15+'&diag16='+diag16+'&diag17='+diag17+'&diag18='+diag18+'&diag19='+diag19+'&diag20='+diag20+'&diag21='+diag21+'&diag22='+diag22+'&diag23='+diag23+'&diag24='+diag24+'&diag25='+diag25+'&diag26='+diag26+'&diag27='+diag27+'&diag28='+diag28+'&diag29='+diag29+'&diag30='+diag30+'&proc1='+proc1+'&proc2='+proc2+'&proc3='+proc3+'&proc4='+proc4+'&proc5='+proc5+'&proc6='+proc6+'&proc7='+proc7+'&proc8='+proc8+'&proc9='+proc9+'&proc10='+proc10+'&proc11='+proc11+'&proc12='+proc12+'&proc13='+proc13+'&proc14='+proc14+'&proc15='+proc15+'&proc16='+proc16+'&proc17='+proc17+'&proc18='+proc18+'&proc19='+proc19+'&proc20='+proc20+'&proc21='+proc21+'&proc22='+proc22+'&proc23='+proc23+'&proc24='+proc24+'&proc25='+proc25+'&proc26='+proc26+'&proc27='+proc27+'&proc28='+proc28+'&proc29='+proc29+'&proc30='+proc30+'&regpid='+regpid,
+		type: 'GET',
+		crossDomain: true,
+		dataType: 'json',
+		success:function(data) {
+		var tarif		= data.tariff;
+		var cbg_code	= data.cbg_code;
+		var res = data;
+		var selisih = 0;
+		var ina = 0;
+				
+		var rs = $('#tdjamin_'+regpid).html();
+		rs		= rs.replace('.','');
+
+		if(data.tariff==null || data.tariff=='')
+		{
+			data.tariff = 0;
+//			$('#tdina_'+regpid).html('324445');
+//			$('#tdina_'+regpid).html(data.tariff);
+	//		ina = 0;
+			ina = data.tariff;
+			tarif = 0;
+		}
+		else
+		{
+//			$('#tdina_'+regpid).html(data.tariff);
+			ina = data.tariff;
+		}
+				
+		alert(data.status_msg);
+		
+		if(data.status_msg=="OK" || data.status_msg=="Send Data Successful"){
+
+		tarif_sp		= (data.sproc_tarif);
+		tarif_sp		= parseFloat(tarif_sp).format(2, 3, '.', ',');
+						$('#tdproc_'+regpid).html(data.s_procedure);
+						$('#tdtarifproc_'+regpid).html(tarif_sp);
+
+		tarif_pros		= (data.tariff_spros);
+		tarif_pros		= parseFloat(tarif_pros).format(2, 3, '.', ',');
+						$('#tdprosth_'+regpid).html(data.s_prothesis);
+						$('#tdtarifprosth_'+regpid).html(tarif_pros);
+
+		tariff_sinv		= (data.tariff_sinv);
+		tariff_sinv		= parseFloat(tariff_sinv).format(2, 3, '.', ',');
+						$('#tdinvest_'+regpid).html(data.s_sinv);
+						$('#tdtarifinvest_'+regpid).html(tariff_sinv);
+
+
+		tariff_sdrug		= (data.tariff_sdrug);
+		tariff_sdrug		= parseFloat(tariff_sdrug).format(2, 3, '.', ',');
+						$('#tddrugs_'+regpid).html(data.s_drug);
+						$('#tdtarifdrugs_'+regpid).html(tariff_sdrug);
+
+
+
+		spesial		="&sa="+data.sa;
+		spesial		+= "&tarif_sa="+data.tariff_sa;
+		spesial		+= "&s_procedure="+data.s_procedure;
+		spesial		+= "&sproc_tarif="+data.sproc_tarif;
+		spesial		+= "&s_prothesis="+data.s_prothesis;
+		spesial		+= "&tariff_spros="+data.tariff_spros;
+		spesial		+= "&s_sinv="+data.s_sinv;
+		spesial		+= "&tariff_sinv="+data.tariff_sinv;
+		spesial		+= "&s_drug="+data.s_drug;
+		spesial		+= "&tariff_sdrug="+data.tariff_sdrug;
+		spesial		+= "&description="+data.description;
+
+		var tariff_all		= parseFloat(data.tariff_sa)+parseFloat(data.sproc_tarif)+parseFloat(data.tariff_spros)+parseFloat(data.tariff_sinv)+parseFloat(data.tariff_sdrug);
+
+		selisih = (parseFloat(tariff_all)+ parseFloat(tarif)) - parseFloat(rs);
+
+		$('#tdina_'+regpid).html(parseFloat(tariff_all)+ parseFloat(tarif));
+		$('#tdselisih_'+regpid).html(selisih);
+
+
+		$.ajax({
+			type: "POST",
+			url: "index.php?mod=inacbg_nh&cmd=insert_cbg&cbg_code="+cbg_code+"&tarif="+tarif+"&regpid="+regpid+"&pid="+norm+spesial+'&kelas='+kelas+'&cara_keluar='+carakeluar+'&tgl_keluar='+tglkeluar,
+			data: { res: res},
+			success:function(data){							
+			if(data=='ok'){
+				document.getElementById('tdrs_'+regpid).innerHTML=cbg_code;
+				document.getElementById('tdina_'+regpid).innerHTML=(parseFloat(tarif)+tariff_all).format(2, 3, '.', ',');
+				document.getElementById('tdtarif_'+regpid).innerHTML=(parseFloat(tarif)).format(2, 3, '.', ',');
+
+
+				document.getElementById('tdselisih_'+regpid).innerHTML=selisih.format(2, 3, '.', ',');
+//				window.location.reload();
+				}
+			}
+		});}
+	},
+		error: function() {alert('gagal'); }
+	});
+}
+
+
+function check_drugs(regpid){
+	
+		$.ajax({
+			type: "POST",
+		url: "index.php?mod=inacbg_nh&cmd=check_drugs",
+			success:function(data){							
+			if(data){
+		document.getElementById('sdrugselectop'+regpid).innerHTML=data;
+		document.getElementById('show_drug'+regpid).value='1';
+				}
+			}
+		});
+}
+
+
+
+function save_txt(){
+	status			= document.getElementById('status').value;
+	tipe			= document.getElementById('tipe').value;
+	rm				= document.getElementById('norm').value;
+	sep				= document.getElementById('no_sep').value;
+
+	if(status != 1){
+		alert("Pilih Status Yang Sudah Di Kirim!!!");
+		return false;
+		}	
+	window.location.replace('index.php?mod=inacbg_nh&cmd=export_inacbg&tgl1={tgl1}&tgl2={tgl2}&xls=1&ifirm={IFIRM2}&status='+status+'&norm='+rm+'&no_sep='+sep+'&tipe='+tipe+'&{MYSID}');
+
+	}
+			
+</script>
+<h1>Send Data ina-CBG</h1>
+<form style="width:100%; margin:auto" action="?mod={MOD}&cmd=export_inacbg&{MYSID}" method="post">
+  <table width="100%">
+<tr>
+    <td class="label" width="20%">Periode : </td>
+    <td><input type="text" name="tgl1" value="{tgl1}" id="tgl1" readonly="readonly" />
+      <img src="images/date_picker.gif" width="16"  align="top" onClick="return showCalendar('tgl1', 'dd-mm-y')" />
+      - 
+      <input type="text" name="tgl2" value="{tgl2}" id="tgl2" readonly="readonly"/>
+      <img src="images/date_picker.gif" width="16"  align="top" onClick="return showCalendar('tgl2', 'dd-mm-y')" />    </td>
+    <td class="label">Nama Penjamin</td>
+    <td>{IFIRM}</td>
+</tr>
+<tr>
+  <td class="label" style="background-color:#A4FFA4">Nomor RM Baru</td>
+  <td><input type="text" name="norm" value="{NORM}" id="norm" /></td>
+  <td class="label">No SEP</td>
+  <td><input type="text" name="no_sep" value="{NOSEP}" id="no_sep" /></td>
+</tr>
+<tr>
+  <td class="label" style="background-color:#FFA8A8">Nomor RM  Lama</td>
+  <td><input type="text" name="norm_lama" value="{NORM_LAMA}" id="norm_lama" /></td>
+  <td class="label">No Registrasi</td>
+  <td><input type="text" name="no_reg" value="{NOREG}" id="no_reg" /></td>
+</tr>
+<tr>
+  <td class="label">Status CBG</td>
+  <td>
+ 	<select name="status" id="status" >
+    	<option value=""></option>
+    	<option value="1" {VSEL1}>Sudah Dikirim</option>
+    	<option value="2" {VSEL2}>Belum Dikirim</option>
+    </select>
+  
+  </td>
+  <td class="label">Tipe</td>
+  <td>
+ 	<select name="tipe" id="tipe" >
+    	<option value=""></option>
+    	<option value="1" {VSELA}>RAWAT INAP</option>
+    	<option value="2" {VSELB}>RAWAT JALAN</option>
+    </select>
+  
+  </td>
+</tr>
+<tr>
+	<td colspan="4" align="center" class="label">
+    <input type="submit" name="submit" value="Lihat Data" onClick="" />
+    &nbsp;&nbsp;&nbsp;&nbsp;
+<input type="button" class="buttons" onClick="save_txt();" value="Export">
+
+</td>
+</tr>
+</table>
+</form>
+
+<p><br />
+</p>
+<div class="listing">
+  <table width="100%" id="tablex">
+  <thead>
+    <tr>
+      <th rowspan="2" style="width:1%">No</th>
+      <th rowspan="2" style="width:25%">No RM / Nama Pasien</th>
+      <th rowspan="2">Cara Keluar</th>
+      <th colspan="4">Tagihan</th>
+      <th rowspan="2" width="3%">Kode CBG</th>
+      <th colspan="4">Special CMG</th>
+      <th rowspan="2" width="6%">Tarif ina-CBG</th>
+      <th rowspan="2" width="6%">Selisih</th>
+      <th rowspan="2">FUNGSI</th>
+    </tr>
+    <tr>
+      <th width="5%">Total Tagihan</th>
+      <th width="5%">Total Dijamin</th>
+      <th width="5%">Jaminan Lain</th>
+      <th width="5%">Wajib Bayar</th>
+      <th width="6%">Proc</th>
+      <th width="9%">Drugs</th>
+      <th width="6%">Invest</th>
+      <th width="6%">Prosth</th>
+      </tr>
+    </thead>
+    <tbody>
+		<!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr style="border-top:#999 solid 2px;">
+      <td rowspan="3" align="center">{NO}</td>
+      <td rowspan="2" align="left">
+      
+      		<div style="font-size:10px;font-weight:bold">{NAMAPASIEN}</div>
+            <div style="font-size:9px;font-weight:bold;color:#FF0000">[{NORM}]</div>
+            <div style="font-weight:normal;font-size:9px; color:#666"># RM Lama : <font style="color:#FF0000;font-weight:bold">{VNORM_LAMA}</font></div>
+<div style="font-weight:normal;font-size:10px; color:#666"># No Kartu / No SEP : <font style="color:#000;font-weight:bold">{NOSEP}</font></div>
+
+
+<!-- ICD-->
+<div style="font-weight:normal;font-size:10px; color:#666"># ICD 10: <font style="color:#000;font-weight:bold">{VUTAMA}</font></div>
+<div style="font-weight:normal;font-size:10px; color:#666"># ICD 9 : <font style="color:#000;font-weight:bold">{V9}</font></div>
+</td>
+      <td rowspan="2">
+        
+  <div style="margin-bottom:5px; display:{VDISKEL}">
+    <input type="hidden" name="tgl_masuk_{regpid}" id="tgl_masuk_{regpid}" style="width:81%"  maxlength="10" readonly="readonly" value="{VMASUK2}" /> 
+    
+    
+    <input type="text" name="tgl_keluar_{regpid}" id="tgl_keluar_{regpid}" style="width:81%"  maxlength="10" readonly="readonly" value="{VKELUAR2}" /> 
+    <img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl_keluar_{regpid}', 'y-mm-dd')" alt="Tanggal Keluar CBG"/>
+  </div>
+        {CBKELUAR}
+        
+        {VKELASCBG} 
+      </td>
+
+
+      <td rowspan="2" align="right">{VTOTAL}</td>
+      <td rowspan="2" align="right"><div id="tdjamin_{regpid}">{VDJAMIN}</div></td>
+      <td rowspan="2" align="right">{VDIJAMINLAIN}</td>
+      <td rowspan="2" align="right">{VWAJIB}</td>
+      <td rowspan="2" align="center">
+              <div id="tdrs_{regpid}"><strong>{VCBGCODE}</strong></div>
+              <strong style="color:#F00" id="tdtarif_{regpid}">{TARIFINA}</strong>
+      </td>
+      <td rowspan="2" align="center">
+              <div id="tdproc_{regpid}">{KODEPROC}</div>
+              <strong style="color:#F00" id="tdtarifproc_{regpid}">{TARIFPR}</strong>
+      </td>
+      <td height="42" align="center">
+              <div id="tddrugs_{regpid}">{KODEDRUGS}</div>
+              <strong style="color:#F00" id="tdtarifdrugs_{regpid}">{TARIFDRUGS}</strong>
+              <div style="width:100%; border-top:#CCC solid 1px; padding-top:2px;">
+		   	   <img src="images/icons/modules/obat.png" style="float:right; margin-left:10px; cursor:pointer; display:{DISPRANAP}" onclick="check_drugs({regpid})" />
+               <div id="sdrugselectop{regpid}"></div>
+               <input type="hidden" value="" id="show_drug{regpid}" />
+              </div>
+      </td>
+      <td align="center">
+              <div id="tdinvest_{regpid}">{KODEINVEST}</div>
+              <strong style="color:#F00" id="tdtarifinvest_{regpid}">{TARIFINVEST}</strong>
+      
+      </td>
+      <td align="center">
+              <div id="tdprosth_{regpid}">{KODEPROSTH}</div>
+              <strong style="color:#F00" id="tdtarifprosth_{regpid}">{TARIFPROSTH}</strong>
+      </td>
+      <td align="right"><div id="tdina_{regpid}">{INA}</div></td>
+      <td align="right"><div id="tdselisih_{regpid}">{SEL}</div></td>
+      <td>{VFUNGSI}</td>
+    </tr>
+    <tr>
+      <td height="21" colspan="2" align="center"  style="background:#9C0"><strong>SELISIH KELAS DILUAR BPJS</strong></td>
+      <td colspan="4" align="center"  style="background:#9C0"><strong>SELISIH SESAMA KELAS BPJS</strong></td>
+      </tr>
+    <tr>
+      <td height="21" align="left">
+            <div style="font-weight:normal;font-size:9px; color:#666"># Unit Perawatan : <font style="color:#FF0000;font-weight:bold">{POLY}</font></div>
+            <div style="font-weight:normal;font-size:9px; color:#666"># Lama Perawatan : <font style="color:#FF0000;font-weight:bold">{VMASUK} s/d {VKELUAR}</font></div>      
+      </td>
+      <td align="left">
+<input type="hidden" name="kelas_hak_{regpid}" id="kelas_hak_{regpid}" style="width:81%"  maxlength="10" readonly="readonly" value="{KELASHAK}" /> 
+            <div style="font-weight:normal;font-size:9px; color:#000; font-weight:bold"># Kelas Tanggungan<br>
+              <font style="color:#FF0000;font-weight:bold">{KELASTANGGUNGAN} | {CBG_KARTU}</font></div>
+      
+      </td>
+      <td colspan="2" align="left">
+            <div style="font-weight:normal;font-size:9px; color:#000; font-weight:bold"># Kelas Perawatan<br>
+          <font style="color:#FF0000;font-weight:bold">{KELASRAWAT} | {CBG_RAWAT}</font></div>
+      
+      </td>
+      <td colspan="2" align="left">
+          <div style="font-weight:normal;font-size:9px; color:#000; font-weight:bold"># Kelas Kirim INACBG<br>
+            <font style="color:#FF0000;font-weight:bold">{KELASKIRIM} | {INA}</font></div>
+      
+      </td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td colspan="2" align="center" style="background:#CF6"><strong>{SELISIH_DILUAR_BPJS}</strong></td>
+      <td colspan="4" align="center" style="background:#CF6"><strong>{SELISIH_SESAMA_BPJS}</strong></td>
+    </tr>
+		<!-- END DYNAMIC BLOCK: row -->
+    </tbody>
+  </table>
+</div>

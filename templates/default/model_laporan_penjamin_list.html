@@ -1,0 +1,32 @@
+<!-- start model_laporan_penjamin_list.html -->
+
+<div class="general-container">
+<table width="100%" class="typ1">
+  <div class="header">{TITLE}</div>
+  <thead>
+    <tr>
+    <th width="2%">No.</th>
+    <th width="20%">{Nama_Tipe}</th>
+    <th width="30%">{Kolom_Yang_Ditampilkan}</th>
+    <th width="20%">{Digunakan_Oleh_Perusahaan}</th>
+    <th width="18%">{Fungsi}</th>    </tr>
+  </thead>
+<tbody>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr> 
+    <td>{VNO}</td>
+    <td><a href="?mod=penjamin_detail&ifirm_id={VIFIRM_ID}&{SID}" onClick="NewWindow(this.href,'detail_penjamin',screen.width,'450','auto');return false;">{VTIPE_NAME}</a></td>
+    <td> {VKOLOM}</td>
+    <td>{VFIRM}</td>
+    <td>{VFUNC}</td>
+    </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  </tbody>
+  <tfoot>
+  	<td colspan="5" class="paging">{PREVNEXT}</td>
+  </table>
+  <br>
+  <input class="btn btn-default" name="submit" type="submit"   value="{TAMBAH}" onClick="popFullScreen('?mod=penjamin_popup&cmd=tipe_laporan_add&is_inpatient={VIS_INP}&{SID}');">
+</div>
+
+<!-- end model_laporan_penjamin_list.html -->

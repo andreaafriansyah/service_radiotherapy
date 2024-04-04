@@ -1,0 +1,69 @@
+<!-- start r2k_prev2.html -->
+<script language="JavaScript"> 
+//function printPage() { 
+//if(document.all) { 
+//document.all.divButtons.style.visibility = 'hidden'; 
+//window.print(); 
+//document.all.divButtons.style.visibility = 'visible'; 
+//} else { 
+//document.getElementById('divButtons').style.visibility = 'hidden'; 
+//window.print(); 
+//document.getElementById('divButtons').style.visibility = 'visible'; 
+//} 
+//} 
+</script> 
+<!-- <body onLoad="printPage();"> -->
+<link href="images/print.css" rel="stylesheet" type="text/css">
+<br>
+<table width="754"  align="center" cellpadding="5" cellspacing="0">
+  <tr> 
+    <td class="leftrighttop"><span class="font_color"></span></td>
+  </tr>
+  <tr> 
+    <td height="670" class="leftright"><span class="font_color">&nbsp;{P_PENUNJANG}</span></td>
+  </tr>
+  <tr> 
+    <td class="leftright"><span class="font_color">&nbsp;</span></td>
+  </tr>
+  <tr> 
+    <td class="leftright"><span class="font_color">&nbsp;</span></td>
+  </tr>
+  <tr> 
+    <td class="leftright">&nbsp;</td>
+  </tr>
+  <tr> 
+    <td class="leftright">&nbsp;</td>
+  </tr>
+  <tr> 
+    <td height="80" class="leftrightdown"> <table width="300"  align="left"  cellspacing="0">
+        <tr> 
+          <td align="center" valign="middle">Tgl : <!-- {TGL} Jam {JAM} --> </td>
+        </tr>
+        <tr> 
+          <td align="center" valign="middle">Dokter</td>
+        </tr>
+        <tr> 
+          <td align="center" valign="middle"><p>&nbsp;</p>
+            <p>Ttd</p>
+            <p>&nbsp;</p></td>
+        </tr>
+        <tr> 
+          <td align="center" valign="middle">{NAMA_DOKTER}</td>
+        </tr>
+        <tr> 
+          <td align="center" valign="middle">HP. {NOHP_DOC}/ Pager. {NOPAGER_DOC}</td>
+        </tr>
+      </table></td>
+  </tr>
+</table>
+<br>
+<div id="divButtons" name="divButtons"> 
+<input type="button" value = " Print "  onClick="do_print_frame('printable')">
+&nbsp;&nbsp;&nbsp;&nbsp;
+<input type="button" value = "{BACK}"  onClick="window.location.replace('?mod=patient_r2k&pid={PID}&{SID}');"> 
+</div>
+<br>
+<iframe name="printable" src="?mod=r2k_act&regpid={REGPID}&pid={PID}&printable=yes&cmd=print2&{SID}" height="1" width="1">
+
+<!-- </body> -->
+<!-- end r2k_prev2.html -->

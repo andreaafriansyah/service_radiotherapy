@@ -1,0 +1,335 @@
+var pastVisite = {
+
+	datatableHelper			: undefined,
+	datatableFixedColumn 	: undefined,
+	datatableColReorder 	: undefined,
+	datatableTabletools 	: undefined,
+
+	breakpointDefinition: {
+		tablet : 1024,
+		phone : 480
+	},
+
+	configs: {
+		count_data: 10,
+	},
+
+	init: function () {
+		this.initDatePicker();
+
+		this.getData();
+
+		this.initEvent();
+	},
+
+	templateList: function () {
+		var tplBtnDtlPatient, tplCal, tplClock, tplBtnBtlPatient;
+	},
+
+	initEvent: function ()
+	{
+    	$(document).off('click', '#btn_search').on('click', '#btn_search', function ()
+		{
+			pastVisite.updateDatatable('reload');
+		});
+	},
+
+	initDatePicker: function ()
+	{
+		if ($.fn.datepicker)
+        {
+            $('.datepicker').each(function()
+            {
+                var $this = $(this),
+                    dataDateFormat = $this.attr('data-dateformat') || 'dd.mm.yy';
+
+                $this.datepicker({
+                    dateFormat  : dataDateFormat,
+                    prevText    : '<i class="fa fa-chevron-left"></i>',
+                    nextText    : '<i class="fa fa-chevron-right"></i>',
+                    todayBtn    : 'linked'
+                });
+
+                // clear memory reference
+                $this = null;
+            });
+        }
+	},
+
+	updateDatatable: function (param = '')
+	{
+		$.ajax({
+			url			: _PATH+'/modules/patient/past_visite',
+			data		: { cmd: 'apiGetHistoryPatient', JWT:_JWT, param: param, pid: _PID, sdate: $('#sdate').val(), edate: $('#edate').val() },
+			dataType	: 'JSON',
+			type 		: 'GET',
+
+			success 	: function (data)
+						{
+							$('#tblpast_visite').DataTable().clear().draw();
+            				$('#tblpast_visite').DataTable().rows.add(data);
+            				$('#tblpast_visite').DataTable().draw();
+						},
+
+			error 		: function (xhr, ajaxOptions, thrownError)
+						{
+							alert('Something wrong while updating data!');
+							return false;
+						},
+
+			async		: false,
+			cache		: false
+		});
+	},
+
+	getData: function() {
+		$.ajax({
+			url			: _PATH+'/modules/patient/past_visite',
+			data		: { cmd: 'apiGetHistoryPatient', JWT:_JWT, pid: _PID, sdate: $('#sdate').val(), edate: $('#edate').val() },
+			type 		: 'GET', // typena bisana GET uy ga bisa POST
+			dataType: 'JSON',
+			error		: function(req, stat, err){
+									alert('Something wrong while retrieving data');
+									return false;
+						  },
+			success	: function(data, text){
+									// expired JWT
+									if ( data.status == 'expired' ) {
+										getToken(_JWT,'pastVisite','getData',{});
+										return false;
+									} else {
+										if ( ! $.fn.DataTable.isDataTable( '#tblpast_visite' ) ) {
+											if (_PID == 0)
+												pastVisite.setDatatableOTC(data);
+											else
+												pastVisite.setDatatable(data);
+										}
+									}
+						  },
+      async   : false,
+      cache   : false
+		});
+	},
+
+	setDatatable: function(data){
+		$('#tblpast_visite').dataTable({
+
+			// custom tampilan datatable toolbar dengan menggunan class bootstrap
+			"sDom": "<'dt-toolbar'<'col-xs-12 col-sm-6'f><'col-sm-6 col-xs-12 hidden-xs'l>r>"+
+							"t"+
+							"<'dt-toolbar-footer'<'col-sm-6 col-xs-12 hidden-xs'i><'col-xs-12 col-sm-6'p>>",
+
+			// set autowidth
+			"autoWidth" : true,
+
+			// custom label search dengan glyphicon
+			"oLanguage": {
+			    "sSearch": '<span class="input-group-addon"><i class="glyphicon glyphicon-search"></i></span>'
+			},
+
+			// load datatable helper
+			"preDrawCallback" : function() {
+				// Initialize the responsive datatables helper once.
+				if (!this.datatableHelper) {
+					this.datatableHelper = new ResponsiveDatatablesHelper($('#tblpast_visite'), this.breakpointDefinition);
+				}
+			},
+			"rowCallback" : function(nRow) {
+				this.datatableHelper.createExpandIcon(nRow);
+			},
+			"drawCallback" : function(oSettings) {
+				this.datatableHelper.respond();
+			},
+
+			// set data
+			"data": data,
+
+			// targets : kolom ke berapa yg akan diset className nya, index awalnya dari 0
+			"columnDefs": [
+				// custom value
+				// referensi lengkap bisa dilihat disini : https://datatables.net/reference/option/columns.render
+				{
+	      	"targets": [ 0, 1 ],
+          "visible": false
+	      },
+	      {
+	      	"render": function( data, type, row, meta ) {	      		
+	      		
+	      		var arr = data.split('|');
+	      		return arr[1];
+	      		//return '<i class="fa fa-calendar"></i> ' + arr[0] + ' <i class="fa fa-clock-o"></i> ' + arr[1];
+	      	}, 
+	      	"targets": [2] 
+	      },
+	      {
+	      	"render": function( data, type, row, meta ) {	      		
+	      		var regDate = data;
+	      		var arr = regDate.split('|');
+	      		return tplCal.innerHTML.trim() + ' ' + arr[0] + ' ' + tplClock.innerHTML.trim() + ' ' + arr[1];
+	      		//return '<i class="fa fa-calendar"></i> ' + arr[0] + ' <i class="fa fa-clock-o"></i> ' + arr[1];
+	      	}, 
+	      	"targets": [5] 
+	      },
+	      {
+	      	"render": function( data, type, row, meta ) {	      		
+	      		var disDate = data;
+	      		var arr = disDate.split('|');
+	      		return tplCal.innerHTML.trim() + ' ' + arr[0] + ' ' + tplClock.innerHTML.trim() + ' ' + arr[1];
+	      		//return '<i class="fa fa-calendar"></i> ' + arr[0] + ' <i class="fa fa-clock-o"></i> ' + arr[1];
+	      	}, 
+	      	"targets": [6] 
+	      },
+	      {
+	      	"render": function( data, type, row, meta ) {
+
+	      		var arr = row[2].split('|');
+	      		var pulang = row[6].split('|');
+	      		var regpid = arr[0];
+	      		var regnum = arr[1];
+	      		var is_inp = arr[2];
+	      		var rajal = 'yes';
+
+	      		if (is_inp == 't') rajal = 'no';
+
+	      		tpl = $.parseHTML(tplBtnDtlPatient.innerHTML.trim());
+	      		tpl = $(tpl).attr({'data-regnum':regnum, 'data-pid':row[0]});
+
+	      		if (row[0])
+	      			tpl = $(tpl).attr({'href':'index5.php#m/patient/registration_detail/?pid='+row[0]+'&regnum='+regnum+'&regpid='+regpid});
+	      		else
+	      			tpl = $(tpl).attr({'href':'index5.php#m/patient/patient_dashboard/?pid='+row[0]+'&regnum='+regnum+'&regpid='+regpid});
+
+	      		tpl2 = $.parseHTML(tplBtnBtlPatient.innerHTML.trim());
+	      		tpl2 = $(tpl2).attr({'data-regnum':regnum, 'data-pid':row[0]});
+	      		tpl2 = $(tpl2).attr({'href':'index.php?mod=patient_bill_status&kembali=yes&cmd=update&rawat_jalan='+rajal+'&regpid='+regpid+'&pid='+row[0]+'&regnum='+regnum});
+	      		tpl2 = $(tpl2).attr({'onclick':'NewWindow(this.href);return false;'});
+	      		tpl2 = $(tpl2).attr({'title':'Batal Keluar'});
+
+	      		if (pulang[0] != '')
+	      			return tpl[0].outerHTML + tpl2[0].outerHTML;
+	      		else
+	      			return tpl[0].outerHTML;
+	      	},
+
+			"targets": [7]
+		},
+
+	    // set align : pakai className, text-left, text-right, text-center. no-wrap : text-nowrap
+	    // { className: "text-center", "targets": [8] }
+	    ]
+		});
+	},
+
+	setDatatableOTC: function(data){
+		$('#tblpast_visite').dataTable({
+
+			// custom tampilan datatable toolbar dengan menggunan class bootstrap
+			"sDom": "<'dt-toolbar'<'col-xs-12 col-sm-6'f><'col-sm-6 col-xs-12 hidden-xs'l>r>"+
+							"t"+
+							"<'dt-toolbar-footer'<'col-sm-6 col-xs-12 hidden-xs'i><'col-xs-12 col-sm-6'p>>",
+
+			// set autowidth
+			"autoWidth" : true,
+
+			// custom label search dengan glyphicon
+			"oLanguage": {
+			    "sSearch": '<span class="input-group-addon"><i class="glyphicon glyphicon-search"></i></span>'
+			},
+
+			// load datatable helper
+			"preDrawCallback" : function() {
+				// Initialize the responsive datatables helper once.
+				if (!this.datatableHelper) {
+					this.datatableHelper = new ResponsiveDatatablesHelper($('#tblpast_visite'), this.breakpointDefinition);
+				}
+			},
+			"rowCallback" : function(nRow) {
+				this.datatableHelper.createExpandIcon(nRow);
+			},
+			"drawCallback" : function(oSettings) {
+				this.datatableHelper.respond();
+			},
+
+			// set data
+			"data": data,
+
+			// targets : kolom ke berapa yg akan diset className nya, index awalnya dari 0
+			"columnDefs": [
+				// custom value
+				// referensi lengkap bisa dilihat disini : https://datatables.net/reference/option/columns.render
+				{
+	      	"targets": [ 0 ],
+          "visible": false
+	      },
+	      {
+	      	"render": function( data, type, row, meta ) {	      		
+	      		
+	      		var arr = data.split('|');
+	      		return arr[1];
+	      		//return '<i class="fa fa-calendar"></i> ' + arr[0] + ' <i class="fa fa-clock-o"></i> ' + arr[1];
+	      	}, 
+	      	"targets": [2] 
+	      },
+	      {
+	      	"render": function( data, type, row, meta ) {	      		
+	      		var regDate = data;
+	      		var arr = regDate.split('|');
+	      		return tplCal.innerHTML.trim() + ' ' + arr[0] + ' ' + tplClock.innerHTML.trim() + ' ' + arr[1];
+	      		//return '<i class="fa fa-calendar"></i> ' + arr[0] + ' <i class="fa fa-clock-o"></i> ' + arr[1];
+	      	}, 
+	      	"targets": [5] 
+	      },
+	      {
+	      	"render": function( data, type, row, meta ) {	      		
+	      		var disDate = data;
+	      		var arr = disDate.split('|');
+	      		return tplCal.innerHTML.trim() + ' ' + arr[0] + ' ' + tplClock.innerHTML.trim() + ' ' + arr[1];
+	      		//return '<i class="fa fa-calendar"></i> ' + arr[0] + ' <i class="fa fa-clock-o"></i> ' + arr[1];
+	      	}, 
+	      	"targets": [6] 
+	      },
+	      {
+	      	"render": function( data, type, row, meta ) {
+
+	      		var arr = row[2].split('|');
+	      		var pulang = row[6].split('|');
+	      		var regpid = arr[0];
+	      		var regnum = arr[1];
+	      		var is_inp = arr[2];
+	      		var rajal = 'yes';
+
+	      		if (is_inp == 't') rajal = 'no';
+
+	      		tpl = $.parseHTML(tplBtnDtlPatient.innerHTML.trim());
+	      		tpl = $(tpl).attr({'data-regnum':regnum, 'data-pid':row[0]});
+
+	      		if (row[0])
+	      			tpl = $(tpl).attr({'href':'index5.php#m/patient/registration_detail/?pid='+row[0]+'&regnum='+regnum+'&regpid='+regpid});
+	      		else
+	      			tpl = $(tpl).attr({'href':'index5.php#m/patient/patient_dashboard/?pid='+row[0]+'&regnum='+regnum+'&regpid='+regpid});
+
+	      		tpl2 = $.parseHTML(tplBtnBtlPatient.innerHTML.trim());
+	      		tpl2 = $(tpl2).attr({'data-regnum':regnum, 'data-pid':row[0]});
+	      		tpl2 = $(tpl2).attr({'href':'index.php?mod=patient_bill_status&kembali=yes&cmd=update&rawat_jalan='+rajal+'&regpid='+regpid+'&pid='+row[0]+'&regnum='+regnum});
+	      		tpl2 = $(tpl2).attr({'onclick':'NewWindow(this.href);return false;'});
+	      		tpl2 = $(tpl2).attr({'title':'Batal Keluar'});
+
+	      		if (pulang[0] != '')
+	      			return tpl[0].outerHTML + tpl2[0].outerHTML;
+	      		else
+	      			return tpl[0].outerHTML;
+	      	},
+
+			"targets": [7]
+		},
+
+	    // set align : pakai className, text-left, text-right, text-center. no-wrap : text-nowrap
+	    // { className: "text-center", "targets": [8] }
+	    ]
+		});
+	}
+};
+
+$(document).ready(function(){
+	pastVisite.init();
+});

@@ -1,0 +1,82 @@
+<!-- START haemdialisaterbayak.html -->
+<script language="javascript">
+function printPage() 
+{ 
+var tgl1		= document.getElementById('tgl1').value;
+var tgl2		= document.getElementById('tgl2').value;
+	$link  = 'print.php?mod=hemodialisa_report_noheader&cmd=pemterbanyak&is_print=1&tgl1='+ tgl1 + '&tgl2='+ tgl2;
+	popFullScreen($link);
+
+}
+function excel(){
+	
+var tgl1		= document.getElementById('tgl1').value;
+var tgl2		= document.getElementById('tgl2').value;
+	$link  = 'print.php?mod=hemodialisa_report_noheader&cmd=pemterbanyak&is_print=1&is_excel=1&tgl1='+ tgl1 + '&tgl2='+ tgl2;
+window.location.assign($link)
+window.close();
+	} 
+</script>
+<div class="general-container">
+
+<form action="?mod=hemodialisa_report&cmd=pemterbanyak" method="post" name="frm" enctype="multipart/form-data" class="forms">
+  <header>Filter</header>
+  <div class="padding-10 form-bg">
+    <fieldset>
+      <div>
+        <label>Perioda</label>
+        <input class="float" style="width: 10%;" type="text" name="tgl1" id="tgl1" size="20" maxlength="10" readonly="readonly" value="{tgl1}" />
+        <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl1', 'dd-mm-y')" style="margin-right: 5px;"></span> 
+        <input class="float" style="width: 10%;" type="text" name="tgl2" id="tgl2" size="20" maxlength="10" readonly="readonly" value="{tgl2}" />
+        <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl2', 'dd-mm-y')"></span>
+      </div>
+    </fieldset>
+  </div>
+    <footer>
+      <input class="btn btn-default" type="button" name="button" value="CETAK" onclick="printPage();" />
+      <input class="btn btn-default" type="button" name="button" value="sIMPAN KE Excel" onclick="excel();" />
+      <input class="btn btn-primary" type="submit" name="submit" value="Tampil" />
+    </footer>
+  </form>
+
+
+<table width="100%" class="typ1 strp">
+<div class="header">Laporan Pemeriksaan Terbanyak</div>
+<thead>
+  <tr align="center">
+    <th rowspan="2" width="10">No</th>
+    <th rowspan="2" width="80">Kode</th>
+    <th rowspan="2">Pemeriksaan</th>
+    <th rowspan="2" width="50" align="center">Jumlah</th>
+    <th colspan="2" align="center">Seks</th>
+  </tr>
+  <tr align="center">
+    <th align="center">L</th>
+    <th align="center">P</th>
+  </tr>
+
+</thead>
+<tbody>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+<tr>
+    <td>{VNO}</td>
+    <td>{VKODE}</td>
+    <td>{VTDK}</td>
+    <td align="center">{VJML}</td>
+    <td align="center">{VL}</td>
+    <td align="center">{VP}</td>
+</tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  </tbody>
+<tfoot>
+<tr>
+  <td colspan="3" align="right"><strong>Jumlah Pemeriksaan</strong></td>
+  <td align="center"  style="border-top:#000 solid 2px"><strong>{VTJML}</strong></td>
+  <td align="center"  style="border-top:#000 solid 2px"><strong>{VTL}</strong></td>
+  <td align="center"  style="border-top:#000 solid 2px"><strong>{VTP}</strong></td>
+</tr>
+</tfoot>
+</table>
+
+</div>
+<!-- END haemdialisaterbayak.html -->

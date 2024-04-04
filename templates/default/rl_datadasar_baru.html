@@ -1,0 +1,207 @@
+<!-- start rl_datadasar_baru.html -->
+<style media="print">
+    @page {
+                margin: .5cm; 
+
+    }
+   body { 
+        margin-top: -1.5cm; 
+    }
+</style>
+<div id="functions">
+    <ul>
+        <li>
+            <a href="#" onClick="javascript:window.print();">Print</a>
+            <a href="#" onClick="javascript:window.close();">Close</a>
+        </li>
+    </ul>
+</div>
+
+<div id="previews">
+
+    <h1 class="bdr">
+        <span class="rgt"><span class="til">Tahun</span><span>{VTAHUN}</span></span>
+        Formulir RL 1.1
+        <span>DATA DASAR RUMAH SAKIT</span>
+    </h1>
+
+    <table width="100%" class="pad">
+      <tr>
+        <td colspan="3"><strong>RL 1.1 Data Dasar Rumah Sakit</strong></td>
+        </tr>
+      <tr>
+        <td width="2%">1</td>
+        <td width="30%">Nomor Kode RS</td>
+        <td>{VKODERS}</td>
+      </tr>
+      <tr>
+        <td width="2%">2</td>
+        <td width="30%">Tanggal Registrasi</td>
+        <td>{VREGISTRASI_RS}</td>
+      </tr>
+      <tr>
+        <td width="2%">3</td>
+        <td width="30%">Nama Rumah Sakit</td>
+        <td>{VCOMPANY}</td>
+      </tr>
+      <tr>
+        <td width="2%">4</td>
+        <td width="30%">Jenis Rumah Sakit</td>
+        <td>{VJENIS_RS}</td>
+      </tr>
+      <tr>
+        <td width="2%">5</td>
+        <td width="30%">Kelas Rumah Sakit</td>
+        <td>{VKELAS}</td>
+      </tr>
+      <tr>
+        <td width="2%">6</td>
+        <td width="30%">Nama Direktur Rumah Sakit</td>
+        <td>{VDIREKTUR}</td>
+      </tr>
+      <tr>
+        <td width="2%">7</td>
+        <td width="30%">Nama Penyelenggara Rumah Sakit</td>
+        <td>{VPENYELENGGARA}</td>
+      </tr>
+      <tr>
+        <td width="2%">8</td>
+        <td width="30%">Alamat / Lokasi Rumah Sakit</td>
+        <td>{VADDRESS}</td>
+      </tr>
+      <tr>
+        <td width="2%">&nbsp;</td>
+        <td width="30%">8.1 &nbsp; Kab / Kota</td>
+        <td>{VCITY}</td>
+      </tr>
+      <tr>
+        <td width="2%">&nbsp;</td>
+        <td width="30%">8.2 &nbsp; Kode Pos</td>
+        <td>{VKODE_POS}</td>
+      </tr>
+      <tr>
+        <td width="2%">&nbsp;</td>
+        <td width="30%">8.3 &nbsp; Telepon</td>
+        <td>{VPHONE}</td>
+      </tr>
+      <tr>
+        <td width="2%">&nbsp;</td>
+        <td width="30%">8.4 &nbsp; Fax</td>
+        <td>{VFAX}</td>
+      </tr>
+      <tr>
+        <td width="2%">&nbsp;</td>
+        <td width="30%">8.5 &nbsp; E-Mail</td>
+        <td>{VMAIL}</td>
+      </tr>
+      <tr>
+        <td width="2%">&nbsp;</td>
+        <td width="30%">8.6 &nbsp; Nomor Telp Bag. Umum/Humas RS</td>
+        <td>{VNO_HUMAS}</td>
+      </tr>
+      <tr>
+        <td width="2%">&nbsp;</td>
+        <td width="30%">8.7 &nbsp; Website</td>
+        <td>{VWEBSITE}</td>
+      </tr>
+      <tr>
+        <td width="2%">9</td>
+        <td width="30%">Luas Rumah Sakit</td>
+        <td>&nbsp;</td>
+      </tr>
+      <tr>
+        <td width="2%">&nbsp;</td>
+        <td width="30%">9.1 &nbsp; Tanah</td>
+        <td>{VLUAS_TANAH}</td>
+      </tr>
+      <tr>
+        <td width="2%">&nbsp;</td>
+        <td width="30%">9.2 &nbsp; Bangunan</td>
+        <td>{VLUAS_BANGUNAN}</td>
+      </tr>
+      <tr>
+        <td width="2%">10</td>
+        <td width="30%">Surat Izin / Penetapan</td>
+        <td>&nbsp;</td>
+      </tr>
+      <tr>
+        <td width="2%">&nbsp;</td>
+        <td width="30%">10.1 &nbsp; Nomor</td>
+        <td>{VNO_IZIN}</td>
+      </tr>
+      <tr>
+        <td width="2%">&nbsp;</td>
+        <td width="30%">10.2 &nbsp; Tanggal</td>
+        <td>{VTGL_IZIN}</td>
+      </tr>
+      <tr>
+        <td width="2%">&nbsp;</td>
+        <td width="30%">10.3 &nbsp; Oleh</td>
+        <td>{VOLEH_IZIN}</td>
+      </tr>
+      <tr>
+        <td width="2%">&nbsp;</td>
+        <td width="30%">10.4 &nbsp; Sifat</td>
+        <td>{SIFAT_IZIN}</td>
+      </tr>
+      <tr>
+        <td width="2%">&nbsp;</td>
+        <td width="30%">10.5 &nbsp; Masa Berlaku s/d Tahun</td>
+        <td>{VMASA_BERLAKU_IZIN}</td>
+      </tr>
+
+      <tr>
+        <td width="2%">11</td>
+        <td width="30%">Status Penyelenggara Swasta</td>
+        <td>{VSTATUS_PENYELENGGARA}</td>
+      </tr>
+      <tr>
+        <td width="2%">12</td>
+        <td width="30%">Akreditasi Rumah Sakit</td>
+        <td>&nbsp;</td>
+      </tr>
+      <tr>
+        <td width="2%">&nbsp;</td>
+        <td width="30%">12.1 &nbsp; Pentahapan</td>
+        <td>{VAKREDITASI_PERTAHAPAN}</td>
+      </tr>
+      
+      <tr>
+        <td width="2%">&nbsp;</td>
+        <td width="30%">12.2 &nbsp; Status</td>
+        <td>{VAKREDITASI_STATUS}</td>
+      </tr>  <tr>
+        <td width="2%">&nbsp;</td>
+        <td width="30%">12.3 &nbsp; Tanggal Akreditasi</td>
+        <td>{VAKREDITASI_TGL}</td>
+      </tr>
+      <tr>
+        <td width="2%">13</td>
+        <td width="30%">Tempat Tidur</td>
+        <td>&nbsp;</td>
+      </tr>
+      <!-- BEGIN DYNAMIC BLOCK: row -->
+      <tr>
+        <td width="2%">&nbsp;</td>
+        <td width="30%">{TTNO} &nbsp; {VCLASS}</td>
+        <td>{vjum_bed}</td>
+      </tr>
+      <!-- END DYNAMIC BLOCK: row -->
+      <tr>
+        <td width="2%">14</td>
+        <td width="30%">Tenaga Medis</td>
+        <td>&nbsp;</td>
+      </tr>
+      <!-- BEGIN DYNAMIC BLOCK: row1 -->
+      <tr>
+        <td width="2%">{TNO1}</td>
+        <td width="30%">{TNO} &nbsp; {TITLE}</td>
+        <td> {vjum}</td>
+      </tr>
+      <!-- END DYNAMIC BLOCK: row1 -->
+    </table>
+    <br>
+    <em style="font-size:12px">* Ket. Data dapat diupdate sewaktu-waktu dalam aplikasi RS Online</em>
+
+</div>
+<!-- end rl_datadasar_baru.html -->

@@ -1,0 +1,188 @@
+<!--start mcu_mata_form.html-->
+
+
+
+<script language="JavaScript">
+	var arr_vcol2 = new Array();
+	
+	<!-- BEGIN DYNAMIC BLOCK: def_vcol -->
+	arr_vcol2[{vindex}] = '{VCOL_IDX}';
+	<!-- END DYNAMIC BLOCK: def_vcol -->
+
+	function setText(objId,pilihan,val)
+	{
+		txtTarget = document.getElementById('col['+ objId +'][0]');
+		txtTarget.value = val;
+		
+		/*
+			var pilihan :
+			1 --> ga ada isian, cuma pilihan saja
+			2 --> ada isian di salah satu pilihannya
+		*/
+		if (pilihan == 2) change_idKhusus(objId);
+	}
+	
+	function change_idKhusus(objId){
+			var txtTarget2 = document.getElementById('col['+ objId +'][1]');
+			var frm_chk = document.getElementsByName('chk1');
+			var temp = arr_vcol2[objId];
+			
+			
+			if(frm_chk[0].checked) 
+			{			
+				temp = txtTarget2.value;
+				txtTarget2.value = '';
+				txtTarget2.readOnly = true;
+			}
+			else
+			{			
+				txtTarget2.value = temp;
+				txtTarget2.readOnly = false;
+			}
+	}
+</script>
+
+<div class="general-containter">
+	<form class="forms">
+		<input name="mod" type="hidden" value="mcu">
+		<input name="cmd" type="hidden" value="act_mcu_patient">
+		<input name="jenis" type="hidden" value="{VJNS}">
+		<input name="mpaid" type="hidden" value="{VMPAID}">
+		<input name="mpdid" type="hidden" value="{VMPDID}">
+
+		<header>
+			Pemeriksaan Kesehatan Mata
+			<span style="float:right"><b>{VPASIEN}</b> - {VRM}</span>
+		</header>
+
+		<div class="padding-10 form-bg">
+			<fieldset>
+				<h2 class="txt-color-blue">{{I. Tajam Penglihatan}}</h2>
+				<fieldset class="hlf">
+					<div>
+						<label>
+							{{Mata Kanan}}
+						</label>
+						<input name="col[0][0]" type="text" id="col[0][0]" value="{VCOL[0][0]}" size="50px"/>
+					</div>
+				</fieldset>
+				<fieldset class="hlf">
+					<div>
+						<label>
+							{{Mata Kiri}}
+						</label>
+						<input name="col[0][1]" type="text" id="col[0][1]" value="{VCOL[0][1]}" size="50px"/>
+					</div>
+				</fieldset>
+			</fieldset>
+		</div>
+
+		<div class="padding-10 form-bg">
+			<fieldset>
+				<h2 class="txt-color-blue">{{II. Penglihatan warna}}</h2>
+				<fieldset>
+					<div>
+						<label>
+							{{Buta warna}}
+						</label>
+						<span>
+							<input id="chk1" name="chk1" type="radio" value="1" onclick="setText(1,2,'Tidak');" {vcheck_1_1}>
+							Tidak &nbsp;  
+							<input id="chk1" name="chk1" type="radio" value="2" onclick="setText(1,2,'Ya');" {vcheck_1_2}>
+							Ya &nbsp;  
+							<input type="hidden" id="col[1][0]" name="col[1][0]" value="{VCOL[1][0]}">
+							<input type="text" id="col[1][1]" name="col[1][1]" size="50px" value="{VCOL[1][1]}" {read2}>
+						</span>
+					</div>
+				</fieldset>
+			</fieldset>
+		</div>
+
+		<div class="padding-10 form-bg">
+			<fieldset>
+				<h2 class="txt-color-blue">{{III. Penyakit / Kelainan Mata Lainnya}}</h2>
+				<fieldset>
+					<div>
+						<label>
+							{{Keterangan}}
+						</label>
+						<input name="col[2]" type="text" id="col[2]" value="{VCOL[2]}" size="80px">
+					</div>
+				</fieldset>
+			</fieldset>
+		</div>
+
+		<div class="padding-10 form-bg">
+			<fieldset>
+				<h2 class="txt-color-blue">{{Kesimpulan}}</h2>
+				<fieldset>
+					<div>
+						<textarea name="col[3]" cols="148" rows="5" id="col[3]" class="textmcu">{VCOL[3]}</textarea>
+					</div>
+				</fieldset>
+			</fieldset>
+		</div>
+		<div class="padding-10 form-bg">
+			<fieldset style='text-align:center'>
+		        <div>
+		          <label>{{Status}}</label>
+		          <span>
+		            <input type="radio" name="finish" value="true" {VCHECKED1}> Selesai &nbsp; 
+		            <input type="radio" name="finish" value="false"{VCHECKED2} > Belum Selesai 
+		          </span>
+		        </div>
+		      </fieldset>
+		</div>
+
+		<footer>
+  			<input name="button3" type="button" class="btn btn-default"  onClick="window.close();" value="Tutup">
+			<input name="button" type="submit"  class="btn btn-primary" value="Simpan" {VDISABLED}>
+		</footer>
+	</form>
+</div>
+
+<!-- <h1>
+	<div class="div_rm">
+		Medical Record
+		<span>{VRM}</span>
+	</div>
+	Pemeriksaan Kesehatan Mata - MCU
+	<span>Nama Pasien : <b>{VPASIEN}</b></span>
+</h1>
+
+<form action="?{SID}" method="GET" enctype="multipart/form-data" name="frm" onSubmit="return status();">
+<input name="mod" type="hidden" value="mcu">
+<input name="cmd" type="hidden" value="act_mcu_patient">
+<input name="jenis" type="hidden" value="{VJNS}">
+<input name="mpaid" type="hidden" value="{VMPAID}">
+<input name="mpdid" type="hidden" value="{VMPDID}">
+
+  <table width="100%">		
+		<thead>
+			<tr> 
+				<th colspan="2" > Pemeriksaan</td>
+				<th width="70%" >Hasil Pemeriksaan</th>
+			</tr>
+		</thead>
+		<tbody>
+   
+    <tr> 
+      <td class="label"
+       colspan="2" ><b>III. Penyakit / Kelainan Mata Lainnya</b></td>
+			<td>
+				<input name="col[2]" type="text" id="col[2]" value="{VCOL[2]}" size="80px">
+			</td>
+    </tr>
+    <tr> 
+      <td colspan="4" align="center" class="label">Kesimpulan</td>
+    </tr>
+    <tr> 
+      <td colspan="4" ><textarea name="col[3]" cols="148" rows="5" id="col[3]" class="textmcu">{VCOL[3]}</textarea></td>
+    </tr>
+		</tbody>
+  </table>
+  <br>
+  <input name="button" type="submit"  value="Simpan" {VDISABLED}>
+  <input name="button3" type="button"  onClick="window.close();" value="Tutup">
+</form> -->
+<!--end mcu_mata_form.html-->

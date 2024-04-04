@@ -1,0 +1,90 @@
+<!-- START: list_etiket_gizi_ranap_prn.html -->
+
+<style type="text/css">
+	table tr th { vertical-align: middle; }
+	h2 span { text-transform: uppercase; font-weight: bold; }	
+</style>
+
+<!-- BEGIN DYNAMIC BLOCK: XLSHIDE -->
+<div id="functions">
+    <ul>
+        <li><a href="#" onClick="window.print();">Print</a></li>
+        <li><a href="#" onClick="window.close();">Close</a></li>
+    </ul>
+</div>
+<!-- END DYNAMIC BLOCK: XLSHIDE -->
+
+<div id="previews">
+	<div id="lhd" style="margin-top: -15px;">
+        <div class="lgo" style="margin-bottom: 60px;"><img src="{RSLOGO}" style="width: 110px; height: 110px;"></div>
+        <div class="ttl" style="margin-left: 10px; margin-top: 10px">
+            <span class="nme">{RSNAME}</span>
+            <span>{RSADDR}</span>
+            <span>Phone : {RSPHONE}, Fax : {RSFAX}</span>
+            <span>{RSCITY} - {RSPROV}</span>
+        </div>
+    </div>
+
+    <h2 class="bdr">{TITLE}</h2>
+
+    <table width="100%" class="bdr1 pad">
+		<thead>
+			<tr>
+		        <th rowspan="2" width="3%" >No.</th>
+		        <th rowspan="2">{KELAS}</th>
+		        <th rowspan="2">{RUANG_/_KAMAR}</th>
+		        <th rowspan="2">{NO._TEMPAT_TIDUR}</th>
+		        <!-- <th rowspan="2">{KAMAR_MIN}</th> -->
+		        <th rowspan="2">{NAMA_PASIEN}</th>
+						<th rowspan="2">Penjamin</th>
+		        <th rowspan="2">{DOKTER}</th>
+		        <th rowspan="2">{DIAGNOSA_AWAL}</th>
+		        <th rowspan="2">Jenis Diet</th>
+		        <th rowspan="2">Bentuk Makanan</th>
+		        <th rowspan="2">Status</th>
+		        <th colspan="{COL}">Menu</th>
+		        <th rowspan="2">{TANGGAL_REG} </th>
+		        <!-- <th>{PENJAMIN} </th> -->
+		      </tr>
+		      <tr>
+		        <th style="display: {pagi}">Pagi</th>
+		        <th style="display: {siang}">Siang</th>
+		        <th style="display: {malam}">Malam</th>
+						<th style="display: {snack_pagi}">S. Pagi</th>
+						<th style="display: {snack_siang}">S. Siang</th>
+						<th style="display: {snack_malam}">S. Malam</th>
+		      </tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			 <tr style="background-color: {bg}" {VCLASS}>
+		        <td align="center">{VNO}</td>
+		        <td align="center">{VKELAS}</td>
+		        <td align="center">{ROOMNO}</td>
+		        <td align="center" bgcolor="{CBEDTYPE}">{BEDNO}{BEDTYPE}</td>
+		        <!-- <td align="center" >{VKAMAR_MIN}</td> -->
+		        <td>
+		          <a href='?mod=patient_select&pid={IDPASIEN}&cmd=view_detail&'>{SEXIMG}{NAMA}</a><br />
+		          [{NOREG}]
+		        </td>
+						<td>{VPENJAMIN}</td>
+		        <td>{VDOK}</td>
+		        <td>{VDIAG}</td>
+		        <td>{VDIET}</td>
+		        <td>{VBENTUK}</td>
+		        <td>{VSTATUS}</td>
+		        <td style="display: {pagi}">{VPAGI}</td>
+		        <td style="display: {siang}">{VSIANG}</td>
+		        <td style="display: {malam}">{VMALAM}</td>
+						<td style="display: {snack_pagi}">{VSPAGI}</td>
+						<td style="display: {snack_siang}">{VSSIANG}</td>
+						<td style="display: {snack_malam}">{VSMALAM}</td>
+		        <td align="center">{VTANGGAL_REG}</td>
+		        <!-- <td align="center">{VPENJAMIN}</td> -->
+		      </tr>
+			<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+	</table>
+</div>
+
+<!-- END: list_etiket_gizi_ranap_prn.html -->

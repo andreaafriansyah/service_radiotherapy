@@ -1,0 +1,38 @@
+<!-- start add_ruangan_cssd.html -->
+<div class="general-container">
+	<form method="post" id="myForms" action="index.php?mod=cssd&cmd=add_ruangan&act={ACT}&cssdrid={VCSSDRID}&is_edit={IS_EDIT}" enctype="multipart/form-data" class="forms">
+		<input type="hidden" name="cssdrid" value="{VCSSDRID}">
+		<header>Tambah Ruangan</header>
+		<div class="padding-10 form-bg">
+			<fieldset class="sxt">
+				<div>
+					<label>Kode</label>
+					<input type="text" name="kode" id="kode" value="{VKODE}" required>
+				</div>
+			</fieldset>
+			<fieldset class="fth">
+				<div>
+					<label>Nama Ruangan</label>
+					<input type="text" name="nama" id="nama" value="{VNAMA}" required>
+				</div>
+			</fieldset>
+			<fieldset class="fth">
+				<div>
+					<label>Deskripsi</label>
+					<input type="text" name="deskripsi" value="{VDESKRIPSI}">
+				</div>
+			</fieldset>
+			<fieldset class="sxt">
+				<div>
+					<label>Tipe</label>
+					{CB_TIPE}
+				</div>
+			</fieldset>
+		</div>
+		<footer>
+			<input class="btn btn-primary" type="submit" name="simpan" value="Simpan" style="float: left;"> 
+			<input class="btn btn-default" type="button" name="kembali" value="Kembali" onclick="window.location.replace('index.php?mod=cssd&cmd=list_barang_cssd')">  
+		</footer>
+	</form>
+</div>
+<!-- end add_ruangan_cssd.html -->

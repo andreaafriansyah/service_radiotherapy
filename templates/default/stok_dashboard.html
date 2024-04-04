@@ -1,0 +1,70 @@
+<!-- stok_dashboard.html -->
+
+<script>
+    function set_value(type)
+    {
+        $("#img_"+type).attr('src', 'images/indicator.gif');
+        
+        url = "?mod=pharmacy_depot&cmd=stok_value&is_log={VIS_LOG}";
+        $.post(url, {type:type}, function(ret){
+            $("#"+type).val(ret);
+            $("#img_"+type).attr('src', 'images/refresh.png');     
+        });
+        
+    }
+</script>
+<div class="general-container">
+
+    <form class="forms">
+        <header>Stock Dashboard</header>
+
+        <table width="100%"  class="typ1">
+            <thead align=center>
+                <th>{STAT_STOK}</th>
+                <th>Jml Total</th>
+                <th></th>
+            </thead>
+            <tr>
+                <td>Minimal Stok < Sisa Stok</td>
+                <td align=center>
+                    <input type="text" id="less" style="width: 50px; text-align: center;" readonly /> 
+                    <img src="images/refresh.png" id="img_less" style="vertical-align: middle;" onclick="set_value('less');" /></td>
+                <td align=center>
+                    <a href="?mod=pharmacy_depot_print&cmd=stok_dashboard_detail&is_log={VIS_LOG}&type=less&{SID}" onclick="NewWindow2(this.href, 'dashboard_detail', 1200,600, 'yes'); return false; ">Detail</a> - 
+                    <a href="?mod=pharmacy_depot_print&cmd=stok_dashboard_detail&is_log={VIS_LOG}&type=less&mode=1&excel=1&{SID}">XLS</a>
+                </td>
+            </tr>
+            <tr>
+                <td>Minimal Stok = Sisa Stok</td>
+                <td align=center>
+                    <input type="text" id="equal" style="width: 50px; text-align: center;" readonly /> 
+                    <img src="images/refresh.png" id="img_equal" style="vertical-align: middle;" onclick="set_value('equal');" /></td>
+                <td align=center>
+                    <a href="?mod=pharmacy_depot_print&cmd=stok_dashboard_detail&is_log={VIS_LOG}&type=equal&{SID}" onclick="NewWindow2(this.href, 'dashboard_detail', 1200,600, 'yes'); return false; ">Detail</a> - 
+                    <a href="?mod=pharmacy_depot_print&cmd=stok_dashboard_detail&is_log={VIS_LOG}&type=equal&mode=1&excel=1&{SID}">XLS</a>
+                </td>
+            </tr>
+            <tr>
+                <td>Minimal Stok > Sisa Stok</td>
+                <td align=center>
+                    <input type="text" id="more" style="width: 50px; text-align: center;" readonly /> 
+                    <img src="images/refresh.png" id="img_more" style="vertical-align: middle;" onclick="set_value('more');"  /></td>
+                <td align=center>
+                    <a href="?mod=pharmacy_depot_print&cmd=stok_dashboard_detail&is_log={VIS_LOG}&type=more&{SID}" onclick="NewWindow2(this.href, 'dashboard_detail', 1200,600, 'yes'); return false; ">Detail</a> -
+                    <a href="?mod=pharmacy_depot_print&cmd=stok_dashboard_detail&is_log={VIS_LOG}&type=more&mode=1&excel=1&{SID}">XLS</a>
+                </td>
+            </tr>
+            <tr>
+                <td>Sisa Stok = 0</td>
+                <td align=center>
+                    <input type="text" id="stoknol" style="width: 50px; text-align: center;" readonly /> 
+                    <img src="images/refresh.png" id="img_stoknol" style="vertical-align: middle;" onclick="set_value('stoknol');"  /></td>
+                <td align=center>
+                    <a href="?mod=pharmacy_depot_print&cmd=stok_dashboard_detail&is_log={VIS_LOG}&type=stoknol&{SID}" onclick="NewWindow2(this.href, 'dashboard_detail', 1200,600, 'yes'); return false; ">Detail</a> -
+                    <a href="?mod=pharmacy_depot_print&cmd=stok_dashboard_detail&is_log={VIS_LOG}&type=stoknol&mode=1&excel=1&{SID}">XLS</a>
+                </td>
+            </tr>
+        </table>
+    </form>
+
+</div>

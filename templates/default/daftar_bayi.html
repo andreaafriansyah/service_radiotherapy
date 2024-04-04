@@ -1,0 +1,83 @@
+<!-- begin daftar_bayi.html -->
+<script language="javascript">
+    $(document).ready(function(){
+        $(".search-toggle a").click(function(){
+            $(".search-body-toggled").slideToggle();
+        });
+    });
+</script>
+<div class="general-container">
+    <h1>Pendaftaran Pasien Bayi</h1>
+
+    <form action="?mod=daftar_bayi" method="post" class="forms">
+        
+        <header>
+            <div class="search-toggle">
+                <a href="#"><img src="img/expand-arrow.png" alt=""></a>
+            </div>
+            Search Parameter
+        </header>
+
+        <div class="search-body-toggled" style="display: block;">
+            <div class="padding-10 form-bg">
+
+                <fieldset class="fth">
+                    <div>
+                        <label>Nomor RM</label>
+                        <input type="text" name="rm" id="rm" value="{RM}" placeholder="Contoh : 00-00-01-23">
+                    </div>
+                </fieldset>
+                <fieldset class="trd">
+                    <div>
+                        <label>Nama Pasien / Ibu</label>
+                        <input type="text" name="nama" id="nama" value="{NAMA}" placeholder="Contoh : Winda Waty">
+                    </div>
+                </fieldset>
+
+                <div class="clear-fix"></div>
+                
+            </div>
+            <footer>
+                <input type="submit" id="submit" name="submit" value="Cari" class="btn btn-primary">
+            </footer>
+        </div>
+
+    </form>
+
+    <br>
+
+    <table width="100%" class="typ1 strp"> 
+    	<thead align="center">       
+        <tr>
+    	   	<th width="3%" >No.</th>
+    		<th>KELAS</th>
+            <th>RUANG</th>
+            <th>NAMA PASIEN MELAHIRKAN</th>
+            <th>DOKTER</th>
+            <th>Registrasi Bayi</th>
+        </tr>
+        </thead>
+        <tbody>
+          <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr>
+                <td align="left">{VNO}</td>
+                <td align="left">{VKELAS}</td>
+                <td align="left">{ROOMNO}</td>
+                <td align="left"><a href='?mod=patient_select&pid={IDPASIEN}&cmd=view_detail&'>{SEXIMG}{NAMA}</a><br />
+                [{NOREG}]</td>
+                <td>{VDOK}</td>
+                <td align="center">
+                  <input type="button" class="btn btn-small btn-default" onClick="window.location.replace('index.php?mod=aksi_kelahiran&aksi=add&pid={IDPASIEN}&regpid={REGPID}')" name="registrasibayi" value="Registrasikan Bayi">
+                </td>
+            </tr>
+          <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+        <tfoot>
+            <tr>
+                <td colspan="6">{PREVNEXT}</td>
+            </tr>
+        </tfoot>
+    </table>
+          
+</div>
+<!-- end daftar_bayi.html -->

@@ -1,0 +1,61 @@
+<!-- start rl_lab_new.html -->
+<script language="javascript">
+function loadSearch(f)
+{
+	f.action = '?mod={mod}&cmd=lab_new';
+	f.submit();
+}
+
+function saveToExcel(f)
+{
+	f.action = 'print.php?exc=t&mod={mod}&cmd=lab_new';
+	f.submit();
+}
+</script>
+
+<div class="general-container">
+
+    <form action="" method="post" name="tampil" enctype="multipart/form-data" class="forms">
+    <header>{LAPORAN_PEMERIKSAAN_LABORATORIUM}</header>
+    <div class="padding-10 form-bg">
+        <fieldset class="egt">
+            <div><label for="">{TAHUN}</label>{VCB_YEAR}</div>
+        </fieldset>
+    </div>
+    <footer>
+        <div class="left">
+            {TAMPIL}
+        </div>
+        {EXCEL} 
+    </footer>
+    </form>
+
+  <table width="100%" class="typ1 strp">
+  <thead>
+    <tr align="center"> 
+      <th width="2%">No</th>
+      <th width="385" height="18" nowrap="nowrap" >{Jenis_Pemeriksaan}</th>
+      <th width="110" >{Total}</th>
+      </tr>
+      <tr>
+          <th width="50">1</th>
+          <th width="385">2</th>
+          <th width="110">3</th>
+        </tr>
+	</thead>
+    <tbody>
+	<!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr> 
+      <td>{VNO}</td>
+      <td height="18" align="left"{class}>{vjenis}</td>
+      <td  align="center"{class}>{vtotal}</td>
+    </tr>
+	   <!-- END DYNAMIC BLOCK: row -->
+       </tbody>
+    <tfoot>
+        <tr><td colspan="10" class="paging">{PREVNEXT}</td></tr>
+    </tfoot> 
+  </table> 
+
+</div> 
+<!-- end rl_lab_new.html -->

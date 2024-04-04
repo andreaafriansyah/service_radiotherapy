@@ -1,0 +1,38 @@
+<!-- start mobile/umenu.html -->
+<script type="text/javascript">
+$(document).ready(function () {
+
+	var $a = $('.usermenu a');
+	$a.click(function(){
+			$a.removeClass('current');
+			$(this).addClass('current');
+	});
+	
+	$(function() {
+			   
+		$('ul.usermenu a').click(function() {
+			$("#content").empty();
+			$('.loading').ajaxStart(function(){
+				$(this).fadeIn();
+				}).ajaxStop(function(){
+					$(this).fadeOut();
+			});
+			var url = $(this).attr('href');
+			$('#content').load(url);
+			return false;
+		});
+		
+	});
+	
+});
+</script>
+<ul class="usermenu">
+    <li><a href="index.php?mod=m_report&cmd=m_reportList"><img src="images/mobile/icons/home.png" alt="Home" /></a></li>
+    <li><a href="index.php?mod=m_messages"><img src="images/mobile/icons/messages.png" alt="Messages" /></a></li>
+    <li><a href="index.php?mod=m_report&cmd=m_reportList"><img src="images/mobile/icons/schedule.png" alt="Schedules" /></a></li>
+    <li><a href="index.php?mod=m_report&cmd=search"><img src="images/mobile/icons/search.png" alt="Search" /></a></li>
+    <li><a href="index.php?mod=m_report&cmd=m_reportList"><img src="images/mobile/icons/reports.png" alt="Reports" /></a></li>
+</ul>
+<div class="cleared"></div>
+<section class="loading" style="display:none;"><img src="images/mobile/ui/loader.gif" /></section>
+<!-- end mobile/umenu.html -->

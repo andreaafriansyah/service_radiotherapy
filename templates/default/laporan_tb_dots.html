@@ -1,0 +1,147 @@
+<!-- START: laporan_tb_dots.html -->
+
+<script type="text/javascript" language="Javascript" src="assets/dash/FusionChartsSuiteEval/FusionCharts XT/Charts/jquery.min.js"></script>
+<script type="text/javascript" language="Javascript" src="assets/dash/FusionChartsSuiteEval/FusionCharts XT/Charts/FusionCharts.js"></script>
+<script type="text/javascript" src="assets/scripts/jquery-ui-1.8.21.custom.min.js"></script>
+<script type="text/javascript" src="assets/scripts/ui.layout.js"></script>
+<script type="text/javascript" src="assets/scripts/jquery.json-2.2.js"></script>
+<script type="text/javascript" language="Javascript" src="assets/dash/FusionChartsSuiteEval/FusionCharts XT/Code/assets/ui/js/lib.js"></script>
+<script type="text/javascript" src="assets/scripts/droppy.js" language="javascript"></script>
+<script type="text/javascript">
+	function do_printxls (type) {
+		$link = "cetak.php?mod=report_noheader&cmd=laporan_tb_dots";
+		$link += "&y="+frm.y.value;
+		// $link += "&did="+frm.did.value;
+
+		if (type == 1) {
+			$link += "&is_excel=yes";
+			window.location.replace($link);
+		} else {
+			$link += "&is_print=yes";
+			$link += "&{SID}";
+
+			popFullScreen($link);
+		};
+	}
+</script>
+
+<h1>{TITLE}</h1>
+
+<form name="frm" id="frm" method="POST" action="?mod=report_noheader&cmd=laporan_tb_dots&{SID}" class="centered" style="width: 300px;">
+	<table width="100%">
+		<tr>
+			<td class="label" width="20%">{PERIODE}</td>
+			<td width="30%">{CBTHN}</td>
+		</tr>
+		<!--tr>
+			<td class="label">{DEPT}</td>
+			<td>{CBDEPT}</td>
+		</tr-->
+	</table>
+
+	<input type="submit" name="lihat" id="lihat" value="{LIHAT}" />&nbsp;
+	<input type="button" name="xls" id="xls" value="XLS" onclick="do_printxls(1);" />&nbsp;
+	<input type="button" name="print" id="print" value="Print" onclick="do_printxls();" />
+</form>
+
+<div class="listing">
+	<table width="100%">
+		<thead>
+			<tr>
+				<th rowspan="2" width="10%">{TRI}</th>
+				<th colspan="2">{JK}</th>
+				<th rowspan="2" width="5%">{JML}</th>
+				<th rowspan="2" width="10%">{BTA_POS}</th>
+				<th rowspan="2" width="10%">{BTA_NEG}</th>
+				<th rowspan="2" width="10%">{EXT_PARU}</th>
+				<th rowspan="2" width="5%">{TB_ANK}</th>
+				<th rowspan="2" width="5%">{JML}</th>
+				<th rowspan="2" width="5%">{SMBH}</th>
+				<th rowspan="2" width="5%">{LNKP}</th>
+				<th rowspan="2" width="5%">{GGL}</th>
+				<th rowspan="2" width="5%">{DEF}</th>
+				<th rowspan="2" width="5%">{MOVE}</th>
+				<th rowspan="2" width="5%">{DEAD}</th>
+				<th rowspan="2" width="5%">{JML}</th>
+				<th rowspan="2" width="5%">{TB_HIV}</th>
+			</tr>
+			<tr>
+				<th width="10%">{M}</th>
+				<th width="5%">{F}</th>
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr>
+				<td>{VTRI}</td>
+				<td align="center">{VM}</td>
+				<td align="center">{VF}</td>
+				<td align="center">{VJML}</td>
+				<td align="center">{VBTA_POS}</td>
+				<td align="center">{VBTA_NEG}</td>
+				<td align="center">{VEXT_PARU}</td>
+				<td align="center">{VTB_ANK}</td>
+				<td align="center">{VJMLB}</td>
+				<td align="center">{VSMBH}</td>
+				<td align="center">{VLNKP}</td>
+				<td align="center">{VGGL}</td>
+				<td align="center">{VDEF}</td>
+				<td align="center">{VMOVE}</td>
+				<td align="center">{VDEAD}</td>
+				<td align="center">{VJMLC}</td>
+				<td align="center">{VTB_HIV}</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+		<tfoot>
+			<tr>
+				<td align="right"><b>{TOTAL}</b></td>
+				<td align="center"><b>{VTOT_M}</b></td>
+				<td align="center"><b>{VTOT_F}</b></td>
+				<td align="center"><b>{VTOT_JML}</b></td>
+				<td align="center"><b>{VTOT_BTA_POS}</b></td>
+				<td align="center"><b>{VTOT_BTA_NEG}</b></td>
+				<td align="center"><b>{VTOT_EXT_PARU}</b></td>
+				<td align="center"><b>{VTOT_TB_ANK}</b></td>
+				<td align="center"><b>{VTOT_JMLB}</b></td>
+				<td align="center"><b>{VTOT_SMBH}</b></td>
+				<td align="center"><b>{VTOT_LNKP}</b></td>
+				<td align="center"><b>{VTOT_GGL}</b></td>
+				<td align="center"><b>{VTOT_DEF}</b></td>
+				<td align="center"><b>{VTOT_MOVE}</b></td>
+				<td align="center"><b>{VTOT_DEAD}</b></td>
+				<td align="center"><b>{VTOT_JMLC}</b></td>
+				<td align="center"><b>{VTOT_TB_HIV}</b></td>
+			</tr>
+		</tfoot>
+	</table>
+
+	<h1> <center> .: Grafik Bar :. </center> </h1>
+
+	<center>
+		<div id="chart_data" class="chart_data">Chart Content Will Be Displayed Here!</div>
+	</center>
+</div>
+
+<script type="text/javascript">
+	FusionCharts.setCurrentRenderer('javascript');
+
+	function getChartData (y, did) {
+		var chart_ = new FusionCharts("assets/dash/FusionChartsSuiteEval/FusionCharts XT/Charts/MSColumn3D.swf?ChartNoDataText=Chart Data", "chart_", "100%", "370", "0", "1");
+		
+		$.post('?mod=report_noheader&cmd=getChartTBDOTS', { y: y, did: did },
+			function(data) {
+				var hasil = $.evalJSON(data);
+				chart_.setDataXML(hasil.chart_);
+				chart_.render("chart_data");
+			}
+		);
+		
+		if (navigator.userAgent.search(/MSIE/) < 0 && !isJSRenderer(chart_)) 
+			FusionCharts.printManager.enabled(true);
+	}
+
+	getChartData('{VTHN}', '{VDID}');
+</script>
+
+<!-- END: laporan_tb_dots.html -->

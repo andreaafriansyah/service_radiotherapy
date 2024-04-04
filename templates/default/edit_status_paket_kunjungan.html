@@ -1,0 +1,35 @@
+<!-- START edit_status_paket_kunjungan.html -->
+
+<div class="general-container">
+<form action="?mod=kasir_paket_detail&cmd=edit_status_paket_kunjungan_act&act={VACT}&pid={VPID}&ppkid={VPPKID}&{SID}" method="post" name="frm" class="forms" >
+
+<header>{TITLE}</header>
+<table cellspacing="0"  width="100%" >
+    <tr> 
+        <td class="label" width="150">{PAKET}</td>
+        <td>{VPAKET}</td>
+  </tr>
+    <tr> 
+        <td class="label">{RM}</td>
+        <td>{VRM}</td>
+  </tr>
+    <tr> 
+        <td class="label">{PASIEN}</td>
+        <td>{VPASIEN}</td>
+  </tr>
+    <tr> 
+        <td class="label">{JMLKUNJ}</td>
+        <td>{VJMLKUNJ}</td>
+  </tr>
+    <tr> 
+        <td class="label">{JMLREG}</td>
+        <td>{VJMLREG}</td>
+  </tr>
+</table>
+<input type="submit" name="simpan" id="simpan" value="{SIMPAN}" class="btn btn-primary">
+<input type="button" name="tutup" id="tutup" value="{TUTUP}" onclick="window.close();" class="btn btn-default">
+</form>
+
+</div>
+
+<!-- END: edit_status_paket_kunjungan.html -->

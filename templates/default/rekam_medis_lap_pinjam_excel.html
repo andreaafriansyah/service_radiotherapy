@@ -1,0 +1,39 @@
+<!-- start rekam_medis_lap_pinjam_excel.html -->
+<h1>{JUDUL}</h1>
+<table width="100%">
+  <thead>
+    <tr> 
+      <th align="center" rowspan="2">{No}</th>
+      <th align="center" rowspan="2">{No.RM}</th>
+      <th align="center" rowspan="2">{Nama_Pasien} </th>
+      <th align="center" rowspan="2">{Tanggal_Pinjam} </th>
+      <th align="center" rowspan="2">{Petugas_Pinjam} </th>
+      <th align="center" rowspan="2">{Tanggal_Kembali}</th>
+      <th align="center" rowspan="2">{Petugas_Kembali}</th>
+      <th align="center" colspan="3">{Peminjam}</th>
+      <th align="center" rowspan="2">{Keterangan}</th>
+    </tr>
+   	<tr> 
+      <th align="center">{Unit}</th>
+      <th align="center">{Dokter}</th>
+      <th align="center">{Perawat}</th>
+    </tr>
+    </thead>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr> 
+      <td align="center">{VNO}</td>
+      <td align="center">{VNORM}</td>
+      <td>{VNAMA}</td>
+      <td align="center">{VTGL_P}</td>
+      <td align="center">{VPTGS_P}</td>
+      <td align="center">{VTGL_K}</td>
+      <td align="center">{VPTGS_K}</td>
+      <td align="center">{VUNIT}</td>
+      <td align="center">{VDOKTER}</td>
+      <td align="center">{VPERAWAT}</td>
+      <td align="center">{VKET}</td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+  </table> 
+ 
+<!-- end rekam_medis_lap_pinjam_excel.html -->

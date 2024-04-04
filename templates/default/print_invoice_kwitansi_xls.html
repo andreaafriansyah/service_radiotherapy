@@ -1,0 +1,123 @@
+<!-- start print_invoice_kwitansi.html -->
+<div class="print">
+<table border="2"  width="95%" style="visibility:hidden">
+<td>
+<table width="95%">
+  <tr>
+    <td class="hinfo"><img src="{VLOGO}">
+            <div class="hinfo">
+                <h1>{VCOMPANY}</h1>
+                <span>{VADDRESS}</span>
+                <span>Phone/Fax : {COMPANY_PHONE} / {COMPANY_FAX}</span>
+                <span>{VCITY} - {VPROV}</span>
+            </div>
+     </td>
+  </tr>
+</table>
+</td>
+</table>
+
+<table border="2"   width="95%" >
+<td>
+<div style="margin-bottom: 10px;">
+    <table width="5%"   > </table>
+	<table width="95%"   >
+		
+		<tr><td align="left" colspan="6" ><font size="4"><u> <b>KWITANSI </b> </u></font></td> </tr>
+		
+		<tr><td align="right" colspan="6" ><font size="2.5"><b>No: {VKWITANSI}</b></font></td> </tr> 
+			
+		<tr> 
+		  <td colspan="6" width="25%"align="left"><font size="2.5"><u>Sudah diterima dari</u><font></td>
+		</tr>
+		
+		<tr style="display:{DISPLAYJ}">
+		  <td align="left"><font size="2.5"><i>Nama {NAMAT} </i></td>
+		  <td align="left" ><font size="2.5">: </font>  </td>       
+		  <td align="left"> <font size="2.5">{VCONTACT_NAME}   </font></td>
+			<td align="left"><font size="2.5">Bagian</font></td>
+			<td align="left" ><font size="2.5">: </font>  </td>     
+			<td align="left"> <font size="2.5">{VDIVISION}   </font></td>  
+		</tr>
+		<tr>
+		  <td align="left"><font size="2.5"><i>Perusahaan</i></td>
+		  <td align="left" ><font size="2.5">: </font>  </td>       
+		  <td colspan="4" align="left"> <font size="2.5">{VBILL_TO}   </font>  </td>
+		</tr>
+		
+		<tr>
+		  <td align="left"> </td>
+		</tr>
+		  
+		<tr>
+		  <td colspan="6" align="left"><font size="2.5"><u>Banyaknya Uang</u></font></td>
+		</tr>
+		
+		<tr>
+		  <td align="left"><i><font size="2.5">Amount</font></i></td>
+		  <td align="left"><font size="2.5">:</font></td>
+		  <td align="left" colspan="4"><font size="2.5">{VTERBILANG}</font></td>
+		</tr>
+		
+		<tr>
+		  <td align="left" colspan="6"> </td>
+		</tr>
+	
+	 	<tr>
+		  <td colspan="6" align="left"><font size="2.5"><u>Untuk Pembayaran</u></td>
+		</tr>
+		 
+		 <tr>
+		  <td align="left"><i><font size="2.5">Payment Of</font></i></td>
+		  <td width="1%" align="left"><font size="2.5">:</font></td>  
+		  <td width="75%" colspan="4" align="left"><font size="2.5">Tagihan Pasien, sesuai dengan invoice No. {VREFERENCE}<br>{VDESC}</font></td>
+		 </tr>
+		 
+		<tr>
+		  <td align="left" colspan="6"> </td>
+		</tr>
+		  
+		<tr>
+	      <td align="center">&nbsp;</td>
+	      <td colspan="5" align="center">&nbsp;</td>
+       </tr>	  
+		  	  
+		<tr>
+		  <td align="left"></td>
+		  <td align="left"></td>
+		  <td align="left" colspan="4"> <font size="3.5"> <b> {VTOTAL}  </b> </font> </td>
+		 </tr>
+		
+			  
+		<tr>
+      		<td align="center">&nbsp;</td>
+      		<td colspan="5" align="center">&nbsp;</td>
+    	</tr>
+		  
+		<tr><td colspan="6" align="right" ><font size="2.5">Jakarta, {VDATE}</font></td> </tr>
+	      </table>
+		
+		<table width="95%"   >
+	    <tr> <td align="center">&nbsp;</td> </tr>
+	    <tr> <td align="center">&nbsp;</td> </tr>
+	    <tr> <td align="center">&nbsp;</td> </tr>
+	    <tr> <td align="center">&nbsp;</td> </tr>
+		    
+	    <tr>
+ 		 <td align="center">&nbsp;</td>
+		 <td colspan="2" width="30%" align="center"> <font size="2.5"> <u>{STAF}</u></td>
+			</tr>
+  		<tr>
+			<td align="center">&nbsp;</td>
+			<td colspan="2" width="30%" align="center"><font size="2.5">{JABFIN}</td>
+		</tr>
+	    
+  </table>
+    
+</td>
+</table>
+  
+</div>
+<br><br>
+</div>
+<!-- END print_invoice_kwitansi.html -->

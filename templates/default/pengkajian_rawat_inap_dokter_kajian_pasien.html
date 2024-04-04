@@ -1,0 +1,270 @@
+<!--Start pengkajian_rawat_inap_dokter_kajian_pasien.html-->
+<script type="text/javascript">
+  function cek_cara()
+  {
+     $('#btn_simpan').css('display','');
+     $('#btn_edit').css('display','none');
+    var z = document.querySelectorAll('#check_cara');
+    var y = document.querySelectorAll('.edukasinya');
+    var x = document.querySelectorAll('.edukasinya2');
+
+      for(i=0;i<=z.length;i++)
+      {
+        z[i].disabled=false;
+
+        if(y[0].checked)
+        {
+            y[2].disabled = true;
+        }
+
+        if(x[0].checked)
+        {
+            x[1].disabled = false;
+        }else{
+            x[1].disabled = true;
+        }
+      }
+  }
+
+  function edukasinya() {
+    var y = document.querySelectorAll('.edukasinya');
+
+    if (y[0].checked) {
+        y[2].disabled = true;
+    }else{
+        y[2].disabled = false;
+    }
+  }
+
+  function edukasinya2() {
+    var y = document.querySelectorAll('.edukasinya2');
+
+    if (y[0].checked) {
+        y[1].disabled = false;
+    }else{
+        y[1].disabled = true;
+    }
+  }
+</script>
+<div class="subwrap" ng-app="">
+    <h1>History Kajian Pasien</h1>
+    <div class="listing">
+        <table width="100%">
+            <thead>
+                <tr>
+                    <th width="10%">Tanggal</th>
+                    <th width="35%">Dokter</th>
+                    <th width="35%">Edited By</th>
+                    <!-- <th width="10%">Tanggal Input</th> -->
+                </tr>
+            </thead>
+            <tbody>
+                  <!-- BEGIN DYNAMIC BLOCK: row -->
+                  <tr> 
+                    <td align="center"><a href="?mod=ranap_pengkajian_dokter_kajian_pasien&ardkid={ARDKID}&pid={PID}&regpid={REGPID}&tampil=t">{DATE} {TIME}</a></td>
+                    <td>{NAMA_DOKTER}</td>
+                    <td align="center">{VUSER}</td>
+                  </tr>
+                  <!-- END DYNAMIC BLOCK: row -->
+            </tbody>
+        </table>
+    </div>
+    <h1>Kajian Pasien</h1>
+    <form action="?mod=ranap_pengkajian_dokter_kajian_pasien_add&pid={PID}&regpid={REGPID}" method="post" name="frm" id="frm">
+        <input type="hidden" name="doctor_id" value="{DOCTOR_ID}">
+        <table width="100%">
+            <tbody>
+                <tr>
+                    <td colspan="5" class="group tits">PENGKAJIAN AWAL</td>
+                </tr>
+                <tr>
+                    <td colspan="5" class="label">Keluhan Utama</td>
+                </tr>
+                <tr>
+                    <td colspan="5"><textarea name="keluhan_utama" rows="5" style="width: 100%;" {DISABLED} id='check_cara'>{KELUHAN_UTAMA}</textarea></td>
+                </tr>
+                <tr>
+                    <td colspan="5" class="label">Riwayat Penyakit Sekarang</td>
+                </tr>
+                <tr>
+                    <td colspan="5"><textarea name="riwayat_penyakit_sekarang"   rows="5" style="width: 100%;" {DISABLED} id='check_cara'>{RIWAYAT_PENYAKIT_SEKARANG}</textarea></td>
+                </tr>
+                <tr>
+                    <td colspan="5" class="label">Riwayat Penyakit Dahulu</td>
+                </tr>
+                <tr>
+                    <td colspan="5"><textarea name="riwayat_penyakit_dahulu"   rows="5" style="width: 100%;" {DISABLED} id='check_cara'>{RIWAYAT_PENYAKIT_DAHULU}</textarea></td>
+                </tr>
+                <tr>
+                    <td colspan="5" class="label">Riwayat Penyakit Keluarga</td>
+                </tr>
+                <tr>
+                    <td colspan="5"><textarea name="riwayat_penyakit_keluarga"   rows="5" style="width: 100%;" {DISABLED} id='check_cara'>{RIWAYAT_PENYAKIT_KELUARGA}</textarea></td>
+                </tr>
+                <tr>
+                    <td colspan="5" class="label">Obat yang Dikonsumsi Saat Ini</td>
+                </tr>
+                <tr>
+                    <td colspan="5"><textarea name="obat_yg_dikonsumsi"   rows="5" style="width: 100%;" {DISABLED} id='check_cara'>{OBAT_YG_DIKONSUMSI}</textarea></td>
+                </tr>
+                <tr>
+                    <td colspan="5" class="group tits">PEMERIKSAAN FISIK</td>
+                </tr>
+                <tr>
+                    <td colspan="5" class="label">Keadaan Umum</td>
+                </tr>
+                <tr>
+                    <td colspan="5"><textarea name="keadaan_umum"   rows="5" style="width: 100%;" {DISABLED} id='check_cara'>{KEADAAN_UMUM}</textarea></td>
+                </tr>
+                <tr>
+                    <td colspan="5" class="label">Tanda Vital</td>
+                </tr>
+                <tr>
+                    <td>BB : <input type="text" name="bb" value="{BB}" {DISABLED} id="check_cara"> kg TB : <input type="text" name="tb" value="{TB}" {DISABLED} id="check_cara">cm</td>
+                    <td>TD : <input type="text" name="td" value="{TD}" {DISABLED} id='check_cara'> mmHg</td>
+                    <td>Nadi : <input type="text" name="nadi" value="{NADI}" {DISABLED} id='check_cara'> x/m</td>
+                    <td>Suhu : <input type="text" name="suhu" value="{SUHU}" {DISABLED} id='check_cara'> 'C</td>
+                    <td>RR : <input type="text" name="rr" value="{RR}" {DISABLED} id='check_cara'> x/m</td>
+                </tr>
+                <tr>
+                    <td>GCS : E <input type="text" name="gcse" value="{GCSE}" {DISABLED} id="check_cara"></td>
+                    <td>M : <input type="text" name="gcsm" value="{GCSM}" {DISABLED} id="check_cara"></td>
+                    <td>V : <input type="text" name="gcsv" value="{GCSV}" {DISABLED} id="check_cara"></td>
+                    <td></td>
+                </tr>
+                <tr>
+                    <td colspan="5" class="label">Kulit</td>
+                </tr>
+                <tr>
+                    <td colspan="5"><textarea name="kulit"   rows="5" style="width: 100%;" {DISABLED} id='check_cara'>{KULIT}</textarea></td>
+                </tr>
+                <tr>
+                    <td colspan="5" class="label">Kepala - Leher</td>
+                </tr>
+                <tr>
+                    <td colspan="5"><textarea name="kepala_leher"   rows="5" style="width: 100%;" {DISABLED} id='check_cara'>{KEPALA_LEHER}</textarea></td>
+                </tr>
+                <tr>
+                    <td colspan="5" class="label">Dada</td>
+                </tr>
+                <tr>
+                    <td colspan="5"><textarea name="dada"   rows="5" style="width: 100%;" {DISABLED} id='check_cara'>{DADA}</textarea></td>
+                </tr>
+                <tr>
+                    <td colspan="5" class="label">Jantung</td>
+                </tr>
+                <tr>
+                    <td colspan="5"><textarea name="jantung"   rows="5" style="width: 100%;" {DISABLED} id='check_cara'>{JANTUNG}</textarea></td>
+                </tr>
+                <tr>
+                    <td colspan="5" class="label">Paru</td>
+                </tr>
+                <tr>
+                    <td colspan="5"><textarea name="paru"   rows="5" style="width: 100%;" {DISABLED} id='check_cara'>{PARU}</textarea></td>
+                </tr>
+                <tr>
+                    <td colspan="5" class="label">Abdomen</td>
+                </tr>
+                <tr>
+                    <td colspan="5"><textarea name="abdomen"   rows="5" style="width: 100%;" {DISABLED} id='check_cara'>{ABDOMEN}</textarea></td>
+                </tr>
+                <tr>
+                    <td colspan="5" class="label">Genitalia</td>
+                </tr>
+                <tr>
+                    <td colspan="5"><textarea name="genitalia"   rows="5" style="width: 100%;" {DISABLED} id='check_cara'>{GENITALIA}</textarea></td>
+                </tr>
+                <tr>
+                    <td colspan="5" class="label">Anggota Gerak</td>
+                </tr>
+                <tr>
+                    <td colspan="5"><textarea name="anggota_gerak"   rows="5" style="width: 100%;" {DISABLED} id='check_cara'>{ANGGOTA_GERAK}</textarea></td>
+                </tr>
+                <tr>
+                    <td colspan="5" class="label">Lainnya</td>
+                </tr>
+                <tr>
+                    <td colspan="5"><textarea name="lainnya"   rows="5" style="width: 100%;" {DISABLED} id='check_cara'>{LAINNYA}</textarea></td>
+                </tr>
+                <tr>
+                    <td colspan="5" class="label">Status Lokalis</td>
+                </tr>
+                <tr>
+                    <td colspan="5"><textarea name="status_lokalis"   rows="5" style="width: 100%;" {DISABLED} id='check_cara'>{STATUS_LOKALIS}</textarea></td>
+                </tr>
+                <tr>
+                    <td colspan="5" class="label">Pemeriksaan Penunjang</td>
+                </tr>
+                <tr>
+                    <td colspan="5"><textarea name="pemeriksaan_penunjang"   rows="5" style="width: 100%;" {DISABLED} id='check_cara'>{PEMERIKSAAN_PENUNJANG}</textarea></td>
+                </tr>
+                <tr>
+                    <td colspan="5" class="label">Diagnosa Kerja</td>
+                </tr>
+                <tr>
+                    <td colspan="5"><textarea name="diagnosa_utama"   rows="5" style="width: 100%;" {DISABLED} id='check_cara'>{DIAGNOSA_UTAMA}</textarea></td>
+                </tr>
+                <tr>
+                    <td colspan="5" class="label">Diagnosa Banding</td>
+                </tr>
+                <tr>
+                    <td colspan="5"><textarea name="diagnosa_banding"   rows="5" style="width: 100%;" {DISABLED} id='check_cara'>{DIAGNOSA_BANDING}</textarea></td>
+                </tr>
+                <tr>
+                    <td colspan="5" class="label">Daftar Masalah</td>
+                </tr>
+                <tr>
+                    <td colspan="5"><textarea name="daftar_masalah"   rows="5" style="width: 100%;" {DISABLED} id='check_cara'>{DAFTAR_MASALAH}</textarea></td>
+                </tr>
+                <tr>
+                    <td colspan="5" class="group tits">RENCANA PEMECAHAN MASALAH</td>
+                </tr>
+                <tr>
+                    <td colspan="5" class="label">Program</td>
+                </tr>
+                <tr>
+                    <td colspan="5"><textarea name="program"   rows="5" style="width: 100%;" {DISABLED} id='check_cara'>{PROGRAM}</textarea></td>
+                </tr>
+                <tr>
+                    <td colspan="5" class="label">Terapi</td>
+                </tr>
+                <tr>
+                    <td colspan="5"><textarea name="terapi"   rows="5" style="width: 100%;" {DISABLED} id='check_cara'>{TERAPI}</textarea></td>
+                </tr>
+                <tr>
+                    <td colspan="5" class="label">Edukasi awal</td>
+                </tr>
+                <tr>
+                    <td colspan="5">Tentang daignosa, rencana & tujuan terapi / tindakan, diberikan kepada:</td>
+                </tr>
+                <tr>
+                    <td><input type="radio" name="tindakan" value="pasien" {TINDAKAN1} {DISABLED} id='check_cara' class="edukasinya" onclick="edukasinya();">Pasien</td>
+                    <td colspan="2"><input type="radio" name="tindakan" value="keluarga" {TINDAKAN2} {DISABLED} id='check_cara' class="edukasinya" onclick="edukasinya();">Keluarga <input type="text" name="ket_keluarga" style="border: none; border-bottom: 1px solid black;" value="{KET_KELUARGA}" {DISABLED} id='check_cara' class="edukasinya"></td>
+                    <td colspan="2">({TTD})</td>
+                </tr>
+                <tr>
+                    <td colspan="5"><input type="checkbox" name="edukasi" value="y" {EDUKASI} {DISABLED} id='check_cara' class="edukasinya2" onclick="edukasinya2();">Tidak dapat diberikan edukasi karena <input type="text" name="ket_tidak_dapat_diberi_edukasi" style="border: none; border-bottom: 1px solid black; width: 300px;" value="{KET_TIDAK_DAPAT_DIBERI_EDUKASI}" {DISABLED} id='check_cara' class="edukasinya2"></td>
+                </tr>
+                <br><br>
+                <tr>
+                    <td colspan="5"> </td>
+                </tr>
+                <tr align="center">
+                    <td colspan="2">Semarang, {TGL}</td>
+                    <td>Jam {JAM} WIB</td>
+                    <td colspan="2"></td>
+                </tr>
+                <tr align="center">
+                    <td colspan="2">Dokter <br><br><br> {NAMA_DOKTER}</td>
+                    <td></td>
+                    <td colspan="2">Perawat <br><br><br> {PERAWAT} </td>
+                </tr>
+            </tbody>
+        </table>
+            <input type="submit" value="{VSUBMIT}" id="btn_simpan" style="display: {display}">
+            <input type="button" name="edit" value="Edit Data" onclick="cek_cara();" id="btn_edit" style="display: {display_edit}"/>
+            <input type="button" name="print" value="PRINT" onclick="popFullScreen('print.php?mod=print_pengkajian_dokter_kajian_pasien&cmd=pengkajian_rawat_inap_dokter_kajian_pasien&is_print=t&regpid={REGPID}&pid={PID}&ardkid={ARDKID}&tampil=t');return false;" style="display: {display_print}" />
+            <a href="?mod=print_pengkajian_dokter_kajian_pasien&cmd=pengkajian_rawat_inap_dokter_kajian_pasien&is_excel=t&regpid={REGPID}&pid={PID}&ardkid={ARDKID}&tampil=t"><input type="button" value="Export to Excel" style="display: {display_print}"></a>
+    </form>
+</div>
+    <!--End pengkajian_rawat_inap_dokter_kajian_pasien.html

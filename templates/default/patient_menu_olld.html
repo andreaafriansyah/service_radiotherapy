@@ -1,0 +1,27 @@
+<!-- start patient_menu --> 	
+<table   cellspacing="0" width="100%">
+  <tr> 
+    <td>
+	<div>
+		<ul class="modmenu" style="padding-left: 2px;">
+			<li><a href="?mod=person_add&{SID}">{BARU}</a></li>
+			<li><a href="?mod=patient_admission&{SID}">{REG}</a></li>
+			<li><a href="?mod=patient_inside&{SID}">{LIST}</a></li>
+			<li><a href="?mod=perjanjian&{SID}">{REG_JANJI}</a></li>
+			<li><a href="?mod=patient_perjanjian&is_inpatient=f&{SID}">{PERJANJIAN}</a></li>
+		</ul>
+	</div>
+	</td>
+    <form action="?mod=patient_search&{SID}" method="GET" name="search_pasien" id>
+      <td  align="right" valign="middle"  class=linebuttom width="300"> 
+        <!--{LOOK}--> 
+        <input type=hidden name=mod value='patient_search'> <input type=hidden name='cmd' value='view_detail'> 
+        <input name="keyword" type="text"  size="20"> <input type=submit name="dosearch" value="{CARI}"  onClick="if(!checkBlank(MWJ_findObj('keyword')))return false;"> 
+      &nbsp; </td>
+    </form>
+  </tr>
+</table>
+<script language="JavaScript1.2">
+document.forms['search_pasien'].elements['keyword'].focus();
+</script>
+<!-- end patient_menu -->

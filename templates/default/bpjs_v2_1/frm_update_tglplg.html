@@ -1,0 +1,41 @@
+<script type="text/javascript">
+	function checkFrm() {
+		var sep = document.getElementById('sep');
+		var tglplg = document.getElementById('tglplg');
+		
+		if (sep.value ==''){
+			sep.style.background = "wheat";
+			alert('SEP belum diisi.');
+			return false;
+		}
+		if(tglplg.value=='') {
+			sep.style.background = "wheat";
+			alert('tanggal pulang wajib diisi.');
+			return false;
+		}
+		
+		return true;
+	}
+</script>
+<h1>EDIT TANGGAL PULANG PASIEN BPJS</h1>
+<form name="form" id="form" method="post" action="?mod=verifikasi_bpjs&cmd=frm_update_tglplg&act=2" onSubmit="return checkFrm();" style="width:50%; margin:auto">
+<input type="hidden" name="pid" value="{PID}" />
+<table width="100%" border="1">
+  <tr>
+    <td class="label">Nama Pasien / RM
+    <td>{VNAMAPASIEN} / {VRM}</td>
+  </tr>
+  <tr>
+    <td class="label">SEP</td>
+    <td><input type="text" name="sep" id="sep" /></td>
+  </tr>
+  <tr>
+    <td class="label">Tgl. Pulang</td>
+    <td>
+		<input type="text" name="tglplg" id="tglplg"/>
+		<img width="16" align="top" onclick="return showCalendar('tglplg', 'y-mm-dd')" src="images/date_picker.gif">
+	</td>
+  </tr>
+</table>
+<input type="submit" value="Simpan Perubahan"  id="submit"/>
+</form>

@@ -1,0 +1,1132 @@
+<!--Start ranap_resiko_jatuh_anak.html-->
+<script type="text/javascript">
+    $(document).ready(function(){
+        var wrapper = document.getElementById("signature-pad"),
+	        clearButton = wrapper.querySelector("[data-action=clear]"),
+	        eraserButton = wrapper.querySelector("[data-action=eraser]"),
+	        writeButton = wrapper.querySelector("[data-action=write]"),
+	        saveButton = wrapper.querySelector("[data-action=save]"),
+	        canvas = wrapper.querySelector("#canvas-doc"),
+	        signaturePad, signaturePad_SOAP;
+
+	    // init
+	    $('#btn_eraser').show();
+	    $('#btn_write').hide();
+
+	    var signatureSOAPImage = function(canvas, signaturePad, saveButton, clearButton, eraserButton, writeButton) {
+	        function resizeCanvas () {
+	            var ratio =  Math.max(window.devicePixelRatio || 1, 1);
+	            canvas.width = canvas.offsetWidth * ratio;
+	            canvas.height = canvas.offsetHeight * ratio;
+	            canvas.getContext("2d").scale(ratio, ratio);
+	        }
+
+	        window.onresize = resizeCanvas;
+	        resizeCanvas();
+	        signaturePad = new SignaturePad(canvas);
+	        signaturePad_SOAP = new SignaturePad(canvas);
+
+	        clearButton.addEventListener("click", function (event) {
+	            event.preventDefault();
+	            signaturePad.clear();
+	        });
+
+	        eraserButton.addEventListener("click", function (event) {
+	            event.preventDefault();
+	            signaturePad.erase();
+	            $('#btn_eraser').hide();
+	            $('#btn_write').show();
+	        });
+
+	        writeButton.addEventListener("click", function (event) {
+	            event.preventDefault();
+
+	            signaturePad.minWidth = 0.5;
+	            signaturePad.maxWidth = 2.5;
+
+	            signaturePad._ctx.globalCompositeOperation = "source-over";
+	            signaturePad._ctx.strokeStyle = "rgb(66, 133, 244)";
+	            signaturePad._ctx.fillStyle = "rgb(66, 133, 244)";
+
+	            $('#btn_eraser').show();
+	            $('#btn_write').hide();
+	        });
+
+	        return signaturePad_SOAP;
+	    };
+
+	    signatureSOAPImage(canvas, signaturePad, saveButton, clearButton, eraserButton, writeButton);
+
+	    $('textarea').elastic();
+	    $('#btn_simpan').click(function(event) {
+	        //event.preventDefault();
+	        var diagnosa_soap = signaturePad_SOAP.toDataURL();
+
+	        if ($('#diagnosa_pentablet').val() == "")
+	            $('#diagnosa_pentablet').val(diagnosa_soap);
+	    });
+	  
+	    var vis_pentablet = $('#is_pentablet').val();
+	    var pentablet_def = '{pentablet_def}';
+	    if (vis_pentablet == 't') {
+	        $("#lbl_pentablet").html('With PenTablet');
+
+	        if (pentablet_def == '2') {
+	            $('#pentablet').attr('checked', true);
+	            var wrapper = document.getElementById("signature-pad"),
+	            clearButton = wrapper.querySelector("[data-action=clear]"),
+	            eraserButton = wrapper.querySelector("[data-action=eraser]"),
+	            saveButton = wrapper.querySelector("[data-action=save]"),
+	            canvas = wrapper.querySelector("#canvas-doc"),
+	            signaturePad, signaturePad_SOAP;
+
+	            $('#default_soap').css("display", "none");
+	            $('.def_soap').css("display", "none");
+	            $('#tablet_soap_dok').css('display', '');
+
+	            signatureSOAPImage(canvas, signaturePad, saveButton, clearButton, eraserButton, writeButton);
+	            $('#is_pentablet').val('t');
+	        } else {
+	            $('#pentablet').attr('checked',false);
+	            $('#default_soap').css('display','');
+	            $('.def_soap').css('display','');
+	            $('#tablet_soap_dok').css("display", "none");
+	            $('#is_pentablet').val('f');
+	        }
+	    } else {
+	        $("#lbl_pentablet").html('With PenTablet');
+	        $('#pentablet').attr('checked', false);
+	    }
+
+	    $('#pentablet').change(function(){
+	        var x = $('#pentablet').attr('checked') ? true : false;
+
+	        if ($(this).attr("checked")) {
+	            var wrapper = document.getElementById("signature-pad"),
+	                clearButton = wrapper.querySelector("[data-action=clear]"),
+	                eraserButton = wrapper.querySelector("[data-action=eraser]"),
+	                saveButton = wrapper.querySelector("[data-action=save]"),
+	                canvas = wrapper.querySelector("#canvas-doc"),
+	                signaturePad, signaturePad_SOAP;
+
+	            $('#default_soap').css("display", "none");
+	            $('.def_soap').css("display", "none");
+	            $('#tablet_soap_dok').css('display', '');
+
+	            signatureSOAPImage(canvas, signaturePad, saveButton, clearButton, eraserButton, writeButton);
+	            $('#is_pentablet').val('t');
+	        } else {
+	            $('#default_soap').css('display', '');
+	            $('.def_soap').css('display', '');
+	            $('#tablet_soap_dok').css("display", "none");
+	            $('#is_pentablet').val('f');
+	        }
+	    });
+    });
+
+var tambahan = 0;
+
+function add_tbl1(){
+	var tbl = document.getElementById('tblUtama'),i;
+	var dt 			= new Date();
+	var time 		= dt.getHours() + ":" + dt.getMinutes() ;
+	var string;
+    
+    tambahan = (tbl.rows[1].cells.length);
+     //alert(tbl.rows[1].cells.length);
+    // alert(tbl.rows[7].cells.length);
+    // alert(tbl.rows[8].cells.length);
+    //alert(tbl.rows.length);
+
+    $("#jum_cell").val(tbl.rows[7].cells.length + 1);
+    $("#jum_row").val(tbl.rows.length);
+    $("#tambahan").val(tambahan);
+
+	//var cell0 = tbl.rows[0].insertCell(tbl.rows[0].cells.length);
+	var cell0 = tbl.rows[0].appendChild(document.createElement('th'));
+	cell0.setAttribute("colspan","3");
+	cell0.innerHTML = 'Hari ke';
+
+    var cell1 = tbl.rows[1].appendChild(document.createElement('th'));
+    cell1.setAttribute("colspan","3");
+	cell1.innerHTML = '<input type="text" placeholder="00-00-0000" name="tanggal_aktifitas_'+tambahan+'" value="" onclick="return showCalendar(\'tanggal_aktifitas_'+tambahan+'\', \'dd-mm-y\')" readonly="readonly" size="10" ></input>';
+	cell1.innerHTML += '<br><input type="hidden" name="pemicu_'+tambahan+'" value="insert"></input>';
+
+	// var cell2 = tbl.rows[2].appendChild(document.createElement('td'));
+ //    cell2.setAttribute("colspan","3");
+ //    cell2.align = "center";
+	// cell2.innerHTML = '<input type="checkbox" name="skor1_1_['+tbl.rows[2].cells.length+']" onclick=""  />';
+
+	for(var x=2;x<=24;x++){
+		if(x==2){var skor=4;}
+		if(x==3){var skor=3;}if(x==4){var skor=2;}
+		if(x==5){var skor=1;}if(x==6){var skor=2;}
+		if(x==7){var skor=1;}if(x==8){var skor=4;}
+		if(x==9){var skor=3;}if(x==10){var skor=2;}
+		if(x==11){var skor=1;}if(x==12){var skor=3;}
+		if(x==13){var skor=2;}if(x==14){var skor=1;}
+		if(x==15){var skor=4;}if(x==16){var skor=3;}
+		if(x==17){var skor=2;}if(x==18){var skor=1;}
+		if(x==19){var skor=3;}if(x==20){var skor=2;}
+		if(x==21){var skor=1;}if(x==22){var skor=3;}
+		if(x==23){var skor=2;}if(x==24){var skor=1;}
+
+		var cell = tbl.rows[x].appendChild(document.createElement('td'));
+	    cell.setAttribute("colspan","3");
+	    cell.align = "center";
+		cell.innerHTML = '<input type="checkbox" id="skor_'+(x-1)+'_'+tambahan+'" name="skor_'+(x-1)+'_'+tambahan+'" onclick="tambah_skor('+skor+','+tambahan+',this)" value="t" />';
+	}
+   
+    var cell15 = tbl.rows[25].appendChild(document.createElement('td'));
+    cell15.setAttribute("colspan","3");
+    cell15.align = "center";
+	cell15.innerHTML = '<input type="text" name="total_skor_'+tambahan+'" id="total_skor_'+tambahan+'" readonly="readonly" size="4" value="0" style="text-align:center;" />';
+
+	var cell16 = tbl.rows[26].appendChild(document.createElement('td'));
+    cell16.setAttribute("colspan","3");
+    cell16.align = "center";
+    string = '<input type="checkbox" id="rt1_'+tambahan+'" value="rt" name="golongan_skor_'+tambahan+'" onclick="return false;" onkeydown="return false;">RT</input>&nbsp;&nbsp;';
+    string += '<input type="checkbox" id="rs1_'+tambahan+'" value="rs" name="golongan_skor_'+tambahan+'" onclick="return false;" onkeydown="return false;">RS</input>&nbsp;&nbsp;';
+	string += '<input type="checkbox" id="rr1_'+tambahan+'" value="rr" name="golongan_skor_'+tambahan+'" onclick="return false;" onkeydown="return false;" checked>RR</input>';
+	cell16.innerHTML = string; 
+
+	var cell17 = tbl.rows[27].appendChild(document.createElement('td'));
+    cell17.setAttribute("colspan","3");
+    cell17.align = "center";
+    string = '<input type="checkbox" id="rt2_'+tambahan+'" value="rt" name="golongan_skor_dokter_'+tambahan+'" onclick="return false;" onkeydown="return false;">RT</input>&nbsp;&nbsp;';
+    string += '<input type="checkbox" id="rs2_'+tambahan+'" value="rs" name="golongan_skor_dokter_'+tambahan+'" onclick="return false;" onkeydown="return false;">RS</input>&nbsp;&nbsp;';
+	string += '<input type="checkbox" id="rr2_'+tambahan+'" value="rr" name="golongan_skor_dokter_'+tambahan+'" onclick="return false;" onkeydown="return false;" checked>RR</input>';
+	cell17.innerHTML = string;
+
+	var cell18 = tbl.rows[28].appendChild(document.createElement('td'));
+    cell18.setAttribute("colspan","3");
+    cell18.align = "center";
+    var cbnurse = '{CBNURSE}';
+	cell18.innerHTML = cbnurse;
+
+	var cell19 = tbl.rows[29].appendChild(document.createElement('th'));
+    cell19.align = "center";
+	cell19.innerHTML = 'Pagi';
+
+	var cell19 = tbl.rows[29].appendChild(document.createElement('th'));
+    cell19.align = "center";
+	cell19.innerHTML = 'Siang';
+
+	var cell19 = tbl.rows[29].appendChild(document.createElement('th'));
+    cell19.align = "center";
+	cell19.innerHTML = 'Malam';
+
+	var cell20 = tbl.rows[30].appendChild(document.createElement('td'));
+    cell20.align = "center";
+    cell20.setAttribute("style","vertical-align:middle");
+    cell20.innerHTML = '<input type="checkbox" name="check_pagi_'+tambahan+'" id="check_pagi_'+tambahan+'" value="t" onclick="check_shift(1,'+tambahan+',this)"></input><br>'
+	cell20.innerHTML += '<input type="text" placeholder="00:00" style="width: 40px; text-align: center;" name="jam_pagi_'+tambahan+'" value="" id="jam_pagi_'+tambahan+'" style=";" readonly="readonly" />';
+
+	var cell20 = tbl.rows[30].appendChild(document.createElement('td'));
+    cell20.align = "center";
+    cell20.setAttribute("style","vertical-align:middle");
+    cell20.innerHTML = '<input type="checkbox" name="check_siang_'+tambahan+'" id="check_siang_'+tambahan+'" value="t" onclick="check_shift(2,'+tambahan+',this)"></input><br>'
+	cell20.innerHTML += '<input type="text" placeholder="00:00" style="width: 40px; text-align: center;" name="jam_siang_'+tambahan+'" value="" id="jam_siang_'+tambahan+'" style="vertical-align:middle;" readonly="readonly"  />';
+
+	var cell20 = tbl.rows[30].appendChild(document.createElement('td'));
+    cell20.align = "center";
+    cell20.setAttribute("style","vertical-align:middle");
+    cell20.innerHTML = '<input type="checkbox" name="check_malam_'+tambahan+'" id="check_malam_'+tambahan+'" value="t" onclick="check_shift(3,'+tambahan+',this)"></input><br>'
+	cell20.innerHTML += '<input type="text" placeholder="00:00" style="width: 40px; text-align: center;" name="jam_malam_'+tambahan+'" value="" id="jam_malam_'+tambahan+'" style="vertical-align:middle;" readonly="readonly" />';
+
+	var cell21 = tbl.rows[31].appendChild(document.createElement('td'));
+    cell21.align = "center";
+    var cbnurse = '<select name="perawat_pagi[]" id="perawat_pagi_'+tambahan+'" disabled><option></option>{CBNURSEPAGI}';
+	cell21.innerHTML = cbnurse;
+
+	var cell21 = tbl.rows[31].appendChild(document.createElement('td'));
+    cell21.align = "center";
+    var cbnurse = '<select name="perawat_siang[]" id="perawat_siang_'+tambahan+'" disabled><option></option>{CBNURSESIANG}';
+	cell21.innerHTML = cbnurse;
+
+	var cell21 = tbl.rows[31].appendChild(document.createElement('td'));
+    cell21.align = "center";
+    var cbnurse = '<select name="perawat_malam[]" id="perawat_malam_'+tambahan+'" disabled><option></option>{CBNURSEMALAM}';
+	cell21.innerHTML = cbnurse;
+
+	for(var x=32;x<=44;x++){
+		for(var y=1;y<=3;y++){
+			if(y==1){var kond='pagi';}else if(y==2){var kond='siang';}else if(y==3){var kond='malam';}
+			var cell = tbl.rows[x].appendChild(document.createElement('td'));
+		    cell.align = "center";
+		    cell.setAttribute("style","vertical-align:middle");
+			cell.innerHTML = '<input type="checkbox" id="skor_'+kond+'_'+(x-1)+'_'+tambahan+'" name="skor_'+kond+'_'+(x-1)+'_'+tambahan+'" onclick="" disabled />';
+		}
+	}
+
+	for(var x=46;x<=48;x++){
+		for(var y=1;y<=3;y++){
+			if(y==1){var kond='pagi';}else if(y==2){var kond='siang';}else if(y==3){var kond='malam';}
+			var cell = tbl.rows[x].appendChild(document.createElement('td'));
+		    cell.align = "center";
+		    cell.setAttribute("style","vertical-align:middle");
+			cell.innerHTML = '<input type="checkbox" id="skor_'+kond+'_'+(x-1)+'_'+tambahan+'" name="skor_'+kond+'_'+(x-1)+'_'+tambahan+'" onclick="" disabled />';
+		}
+	}
+}
+
+function tambah_skor(x,y,z){
+	
+	if(z.checked == true){
+		var hasil = parseInt(parseInt(x) + parseInt($("#total_skor_"+y).val()))
+		$("#total_skor_"+y).val(hasil);
+	}else{
+		var hasil = parseInt(parseInt($("#total_skor_"+y).val()) - parseInt(x))
+		$("#total_skor_"+y).val(hasil);
+	}
+
+	if(hasil >= 7 && hasil <= 11){
+		$("#rr1_"+y).attr("checked",true);
+		$("#rs1_"+y).attr("checked",false);
+		$("#rt1_"+y).attr("checked",false);
+
+		$("#rr2_"+y).attr("checked",true);
+		$("#rs2_"+y).attr("checked",false);
+		$("#rt2_"+y).attr("checked",false);
+	}
+	else if(hasil >= 12){
+		$("#rr1_"+y).attr("checked",false);
+		$("#rs1_"+y).attr("checked",false);
+		$("#rt1_"+y).attr("checked",true);
+
+		$("#rr2_"+y).attr("checked",false);
+		$("#rs2_"+y).attr("checked",false);
+		$("#rt2_"+y).attr("checked",true);
+	}
+	//alert(hasil);
+}
+
+function check_shift(x,y,z){
+	var dt 			= new Date();
+	var time 		= dt.getHours() + ":" + dt.getMinutes() ;
+
+	if(x == 1){
+		if(z.checked == true){
+			for(var x=31;x<=43;x++){$("#skor_pagi_"+x+"_"+y).attr("disabled","");}
+			for(var x=45;x<=47;x++){$("#skor_pagi_"+x+"_"+y).attr("disabled","");}
+			$("#jam_pagi_"+y).attr("readonly","");
+			$("#jam_pagi_"+y).val(time);
+			$("#perawat_pagi_"+y).attr("disabled","");
+		}
+		else{
+			for(var x=31;x<=43;x++){$("#skor_pagi_"+x+"_"+y).attr("disabled","disabled");}
+			for(var x=45;x<=47;x++){$("#skor_pagi_"+x+"_"+y).attr("disabled","disabled");}
+			$("#jam_pagi_"+y).attr("readonly","readonly");
+			$("#jam_pagi_"+y).val('');
+			$("#perawat_pagi_"+y).attr("disabled","disabled");
+		}
+	}
+	else if(x == 2){
+		if(z.checked == true){
+			for(var x=31;x<=43;x++){$("#skor_siang_"+x+"_"+y).attr("disabled","");}
+			for(var x=45;x<=47;x++){$("#skor_siang_"+x+"_"+y).attr("disabled","");}
+			$("#jam_siang_"+y).attr("readonly","");
+			$("#jam_siang_"+y).val(time);
+			$("#perawat_siang_"+y).attr("disabled","");
+		}
+		else{
+			for(var x=31;x<=43;x++){$("#skor_siang_"+x+"_"+y).attr("disabled","disabled");}
+			for(var x=45;x<=47;x++){$("#skor_siang_"+x+"_"+y).attr("disabled","disabled");}
+			$("#jam_siang_"+y).attr("readonly","readonly");
+			$("#jam_siang_"+y).val('');
+			$("#perawat_siang_"+y).attr("disabled","disabled");
+		}
+	}
+	else if(x == 3){
+		if(z.checked == true){
+			for(var x=31;x<=43;x++){$("#skor_malam_"+x+"_"+y).attr("disabled","");}
+			for(var x=45;x<=47;x++){$("#skor_malam_"+x+"_"+y).attr("disabled","");}
+			$("#jam_malam_"+y).attr("readonly","");
+			$("#jam_malam_"+y).val(time);
+			$("#perawat_malam_"+y).attr("disabled","");
+		}
+		else{
+			for(var x=31;x<=43;x++){$("#skor_malam_"+x+"_"+y).attr("disabled","disabled");}
+			for(var x=45;x<=47;x++){$("#skor_malam_"+x+"_"+y).attr("disabled","disabled");}
+			$("#jam_malam_"+y).attr("readonly","readonly");
+			$("#jam_malam_"+y).val('');
+			$("#perawat_malam_"+y).attr("disabled","disabled");
+		}
+	}
+}
+function createCell(cell, text, style) {
+    var div = document.createElement('div'), // create DIV element
+        txt = document.createTextNode(text); // create text node
+    div.appendChild(txt);                    // append text node to the DIV
+    div.setAttribute('class', style);        // set DIV class attribute
+    div.setAttribute('className', style);    // set DIV class attribute for IE (?!)
+    cell.appendChild(div);                   // append DIV to the table cell
+}
+$(document).ready(function(){
+	$("td").each(function() {
+	  $(this).attr("style","border:1px solid #777;vertical-align:middle;");
+	});
+	for(x=1;x<=$("#tambahan").val();x++){
+		if(document.getElementById("check_pagi_"+x).checked == false){
+			$("#jam_pagi_"+x).attr("readonly","readonly");
+			$("#perawat_pagi_"+x).attr("disabled","disabled");
+			for(var y=31;y<=43;y++){
+				$("#skor_pagi_"+y+"_"+x).attr("disabled","disabled");
+			}
+
+			for(var y=45;y<=47;y++){
+				$("#skor_pagi_"+y+"_"+x).attr("disabled","disabled");
+			}
+		}else{
+			$("#jam_pagi_"+x).attr("readonly","");
+			$("#perawat_pagi_"+x).attr("disabled","");
+			for(var y=31;y<=43;y++){
+				$("#skor_pagi_"+y+"_"+x).attr("disabled","");
+			}
+
+			for(var y=45;y<=47;y++){
+				$("#skor_pagi_"+y+"_"+x).attr("disabled","");
+			}
+		}
+
+		if(document.getElementById("check_siang_"+x).checked == false){
+			$("#jam_siang_"+x).attr("readonly","readonly");
+			$("#perawat_siang_"+x).attr("disabled","disabled");
+			for(var y=31;y<=43;y++){
+				$("#skor_siang_"+y+"_"+x).attr("disabled","disabled");
+			}
+
+			for(var y=45;y<=47;y++){
+				$("#skor_siang_"+y+"_"+x).attr("disabled","disabled");
+			}
+		}else{
+			$("#jam_siang_"+x).attr("readonly","");
+			$("#perawat_siang_"+x).attr("disabled","");
+			for(var y=31;y<=43;y++){
+				$("#skor_siang_"+y+"_"+x).attr("disabled","");
+			}
+
+			for(var y=45;y<=47;y++){
+				$("#skor_siang_"+y+"_"+x).attr("disabled","");
+			}
+		}
+
+		if(document.getElementById("check_malam_"+x).checked == false){
+			$("#jam_malam_"+x).attr("readonly","readonly");
+			$("#perawat_malam_"+x).attr("disabled","disabled");
+			for(var y=31;y<=43;y++){
+				$("#skor_malam_"+y+"_"+x).attr("disabled","disabled");
+			}
+
+			for(var y=45;y<=47;y++){
+				$("#skor_malam_"+y+"_"+x).attr("disabled","disabled");
+			}
+		}else{
+			$("#jam_malam_"+x).attr("readonly","");
+			$("#perawat_malam_"+x).attr("disabled","");
+			for(var y=31;y<=43;y++){
+				$("#skor_malam_"+y+"_"+x).attr("disabled","");
+			}
+
+			for(var y=45;y<=47;y++){
+				$("#skor_malam_"+y+"_"+x).attr("disabled","");
+			}
+		}
+	}
+	$("#frm textarea, select, input").each(function(){MWJ_findObj($(this).attr("disabled","disabled"))});
+	//$("#frm input").each(function(){MWJ_findObj($(this).click(function(){ return false; }))});
+	for(x=1;x<=$("#tambahan").val();x++){
+		$("#button_edit_"+x).attr("disabled","");
+	}
+	$("#tambahan").attr("disabled","");
+	$("#taktifitas").attr("disabled","");
+	$("#perawat_final").attr("disabled","");
+});
+
+function open_edit(z){
+	$("#bag_"+z+" input, #bag_"+z+" select").each(function(){MWJ_findObj($(this).attr("disabled",""))});
+	for(x=1;x<=$("#tambahan").val();x++){
+		if(document.getElementById("check_pagi_"+x).checked == false){
+			$("#jam_pagi_"+x).attr("readonly","readonly");
+			$("#perawat_pagi_"+x).attr("disabled","disabled");
+			for(var y=31;y<=43;y++){
+				$("#skor_pagi_"+y+"_"+x).attr("disabled","disabled");
+			}
+
+			for(var y=45;y<=47;y++){
+				$("#skor_pagi_"+y+"_"+x).attr("disabled","disabled");
+			}
+		}else{
+			$("#jam_pagi_"+x).attr("readonly","");
+			$("#perawat_pagi_"+x).attr("disabled","");
+			for(var y=31;y<=43;y++){
+				$("#skor_pagi_"+y+"_"+x).attr("disabled","");
+			}
+
+			for(var y=45;y<=47;y++){
+				$("#skor_pagi_"+y+"_"+x).attr("disabled","");
+			}
+		}
+
+		if(document.getElementById("check_siang_"+x).checked == false){
+			$("#jam_siang_"+x).attr("readonly","readonly");
+			$("#perawat_siang_"+x).attr("disabled","disabled");
+			for(var y=31;y<=43;y++){
+				$("#skor_siang_"+y+"_"+x).attr("disabled","disabled");
+			}
+
+			for(var y=45;y<=47;y++){
+				$("#skor_siang_"+y+"_"+x).attr("disabled","disabled");
+			}
+		}else{
+			$("#jam_siang_"+x).attr("readonly","");
+			$("#perawat_siang_"+x).attr("disabled","");
+			for(var y=31;y<=43;y++){
+				$("#skor_siang_"+y+"_"+x).attr("disabled","");
+			}
+
+			for(var y=45;y<=47;y++){
+				$("#skor_siang_"+y+"_"+x).attr("disabled","");
+			}
+		}
+
+		if(document.getElementById("check_malam_"+x).checked == false){
+			$("#jam_malam_"+x).attr("readonly","readonly");
+			$("#perawat_malam_"+x).attr("disabled","disabled");
+			for(var y=31;y<=43;y++){
+				$("#skor_malam_"+y+"_"+x).attr("disabled","disabled");
+			}
+
+			for(var y=45;y<=47;y++){
+				$("#skor_malam_"+y+"_"+x).attr("disabled","disabled");
+			}
+		}else{
+			$("#jam_malam_"+x).attr("readonly","");
+			$("#perawat_malam_"+x).attr("disabled","");
+			for(var y=31;y<=43;y++){
+				$("#skor_malam_"+y+"_"+x).attr("disabled","");
+			}
+
+			for(var y=45;y<=47;y++){
+				$("#skor_malam_"+y+"_"+x).attr("disabled","");
+			}
+		}
+		if(x != z){
+			//alert(x)
+			$("#bag_"+x+" input, #bag_"+x+" select").each(function(){MWJ_findObj($(this).attr("disabled","disabled"))});
+		}
+	}
+}
+</script>
+<div class="listing">
+<div id="test"></div>
+<h1>PENGKAJIAN ULANG RESIKO JATUH PASIEN RAWAT INAP ANAK  (HUMPTY DUMPTY)</h1>
+<div class="">
+<form method="post" name="frm" id="frm" action="?mod=ranap_pengkajian&cmd=act_resiko_jatuh2&dewasa=0&pid={VPID}&regpid={VREGPID}">
+<input type="hidden" id="tgl" name="tgl" value="{VTGL}"></input>
+<input type="hidden" id="jum_cell" name="jum_cell" value="{jum_cell}"></input>
+<input type="hidden" id="jum_row" name="jum_row" value="{jum_row}"></input>
+<input type="hidden" id="tambahan" name="tambahan" value="{tambahan}"></input>
+<input type="hidden" name="check" id="check" value={check}></input>
+<input type="button" value="Tambah Aktifitas" id="taktifitas" onclick="add_tbl1();">
+<table width="100%" border="1px" id="tblUtama">
+	<tbody>
+	<tr>
+		<th rowspan="26">S<br>K<br>O<br>R<br><br>R<br>E<br>S<br>I<br>K<br>O<br><br>J<br>A<br>T<br>U<br>H</th>
+		<th colspan="3" rowspan="2">PENILAIAN RESIKO JATUH
+		</th>
+		<th></th>
+		<!-- BEGIN DYNAMIC BLOCK: row1 -->
+		<th colspan="3"><input id="button_edit_{vno}" type="button" onclick="open_edit({vno})" value="Edit"><br>Hari Ke</th>
+		<!-- END DYNAMIC BLOCK: row1 -->
+	</tr>
+	<tr>
+		<th>Skor</th>
+		<!-- BEGIN DYNAMIC BLOCK: row2 -->
+		<th colspan="3" id="bag_{vno}">
+			<input type="text" placeholder="00-00-0000" id="tanggal_aktifitas_{vno}" name="tanggal_aktifitas_{vno}" value="{tanggal_aktifitas}" onclick="return showCalendar('tanggal_aktifitas_{vno}', 'dd-mm-y')" readonly="readonly" size="10" /><br>
+			<input type="hidden" name="pemicu_{vno}" value="edit"></input><br>
+			<input type="hidden" name="valedit_{vno}" value="{valedit}"></input>
+		</th>
+		<!-- END DYNAMIC BLOCK: row2 -->
+	</tr>
+	<tr>
+		<td align="center" rowspan="4"><b>Umur</b></td>
+		<td colspan="2">< 3 tahun</td>
+		<td align="center">4</td>
+		<!-- BEGIN DYNAMIC BLOCK: check1 -->
+		<td align="center" colspan="3" id="bag_{vno}">
+			<input type="checkbox" id="skor_{sno}_{vno}" name="skor_{sno}_{vno}" onclick="tambah_skor(4,{vno},this)" value="t" {CHKSKOR} />
+		</td>
+		<!-- END DYNAMIC BLOCK: check1 -->
+	</tr>
+	<tr>
+		<td colspan="2">3 - 7 tahun</td>
+		<td align="center">3</td>
+		<!-- BEGIN DYNAMIC BLOCK: check2 -->
+		<td align="center" colspan="3" id="bag_{vno}">
+			<input type="checkbox" id="skor_{sno}_{vno}" name="skor_{sno}_{vno}" onclick="tambah_skor(3,{vno},this)" value="t" {CHKSKOR} />
+		</td>
+		<!-- END DYNAMIC BLOCK: check2 -->
+	</tr>
+	<tr>
+		<td colspan="2">7 - 13 tahun</td>
+		<td align="center">2</td>
+		<!-- BEGIN DYNAMIC BLOCK: check3 -->
+		<td align="center" colspan="3" id="bag_{vno}">
+			<input type="checkbox" id="skor_{sno}_{vno}" name="skor_{sno}_{vno}" onclick="tambah_skor(2,{vno},this)" value="t" {CHKSKOR} />
+		</td>
+		<!-- END DYNAMIC BLOCK: check3 -->
+	</tr>
+	<tr>
+		<td colspan="2">&ge; 13 tahun</td>
+		<td align="center">1</td>
+		<!-- BEGIN DYNAMIC BLOCK: check4 -->
+		<td align="center" colspan="3" id="bag_{vno}">
+			<input type="checkbox" id="skor_{sno}_{vno}" name="skor_{sno}_{vno}" onclick="tambah_skor(1,{vno},this)" value="t" {CHKSKOR} />
+		</td>
+		<!-- END DYNAMIC BLOCK: check4 -->
+	</tr>
+	<tr>
+		<td align="center" rowspan="2"><b>Jenis kelamin</b></td>
+		<td colspan="2">Laki-laki</td>
+		<td align="center">2</td>
+		<!-- BEGIN DYNAMIC BLOCK: check5 -->
+		<td align="center" colspan="3" id="bag_{vno}">
+			<input type="checkbox" id="skor_{sno}_{vno}" name="skor_{sno}_{vno}" onclick="tambah_skor(2,{vno},this)" value="t" {CHKSKOR} />
+		</td>
+		<!-- END DYNAMIC BLOCK: check5 -->
+	</tr>
+	<tr>
+		<td colspan="2">Perempuan</td>
+		<td align="center">1</td>
+		<!-- BEGIN DYNAMIC BLOCK: check6 -->
+		<td align="center" colspan="3" id="bag_{vno}">
+			<input type="checkbox" id="skor_{sno}_{vno}" name="skor_{sno}_{vno}" onclick="tambah_skor(1,{vno},this)" value="t" {CHKSKOR} />
+		</td>
+		<!-- END DYNAMIC BLOCK: check6 -->
+	</tr>
+	<tr>
+		<td align="center" rowspan="4"><b>Diagnosa</b></td>
+		<td colspan="2">Diagnose neurologi</td>
+		<td align="center">4</td>
+		<!-- BEGIN DYNAMIC BLOCK: check7 -->
+		<td align="center" colspan="3" id="bag_{vno}">
+			<input type="checkbox" id="skor_{sno}_{vno}" name="skor_{sno}_{vno}" onclick="tambah_skor(4,{vno},this)" value="t" {CHKSKOR} />
+		</td>
+		<!-- END DYNAMIC BLOCK: check7 -->
+	</tr>
+	<tr>
+		<td colspan="2">Perubahan oksigenasi (diagnose , Respiratorik, Dehidrasi, Anemia, anoreksia, sinkop, pusing, dsb)</td>
+		<td align="center">3</td>
+		<!-- BEGIN DYNAMIC BLOCK: check8 -->
+		<td align="center" colspan="3" id="bag_{vno}">
+			<input type="checkbox" id="skor_{sno}_{vno}" name="skor_{sno}_{vno}" onclick="tambah_skor(3,{vno},this)" value="t" {CHKSKOR} />
+		</td>
+		<!-- END DYNAMIC BLOCK: check8 -->
+	</tr>
+	<tr>
+		<td colspan="2">Gangguan perilaku/psikiatri</td>
+		<td align="center">2</td>
+		<!-- BEGIN DYNAMIC BLOCK: check9 -->
+		<td align="center" colspan="3" id="bag_{vno}">
+			<input type="checkbox" id="skor_{sno}_{vno}" name="skor_{sno}_{vno}" onclick="tambah_skor(2,{vno},this)" value="t" {CHKSKOR} />
+		</td>
+		<!-- END DYNAMIC BLOCK: check9 -->
+	</tr>
+	<tr>
+		<td colspan="2">Diagnosis  lainnya</td>
+		<td align="center">1</td>
+		<!-- BEGIN DYNAMIC BLOCK: check10 -->
+		<td align="center" colspan="3" id="bag_{vno}">
+			<input type="checkbox" id="skor_{sno}_{vno}" name="skor_{sno}_{vno}" onclick="tambah_skor(1,{vno},this)" value="t" {CHKSKOR} />
+		</td>
+		<!-- END DYNAMIC BLOCK: check10 -->
+	</tr>
+	<tr>
+		<td align="center" rowspan="3"><b>Gangguan kognitif</b></td>
+		<td colspan="2">Tidak menyadari keterbatasan dirinya</td>
+		<td align="center">3</td>
+		<!-- BEGIN DYNAMIC BLOCK: check11 -->
+		<td align="center" colspan="3" id="bag_{vno}">
+			<input type="checkbox" id="skor_{sno}_{vno}" name="skor_{sno}_{vno}" onclick="tambah_skor(3,{vno},this)" value="t" {CHKSKOR} />
+		</td>
+		<!-- END DYNAMIC BLOCK: check11 -->
+	</tr>
+	<tr>
+		<td colspan="2">Lupa akan adanya keterbatasan</td>
+		<td align="center">2</td>
+		<!-- BEGIN DYNAMIC BLOCK: check12 -->
+		<td align="center" colspan="3" id="bag_{vno}">
+			<input type="checkbox" id="skor_{sno}_{vno}" name="skor_{sno}_{vno}" onclick="tambah_skor(2,{vno},this)" value="t" {CHKSKOR} />
+		</td>
+		<!-- END DYNAMIC BLOCK: check12 -->
+	</tr>
+	<tr>
+		<td colspan="2">Orientasi baik terhadap diri sendiri</td>
+		<td align="center">1</td>
+		<!-- BEGIN DYNAMIC BLOCK: check13 -->
+		<td align="center" colspan="3" id="bag_{vno}">
+			<input type="checkbox" id="skor_{sno}_{vno}" name="skor_{sno}_{vno}" onclick="tambah_skor(1,{vno},this)" value="t" {CHKSKOR} />
+		</td>
+		<!-- END DYNAMIC BLOCK: check13 -->
+	</tr>
+	<tr>
+		<td align="center" rowspan="4"><b>Faktor Lingkungan</b></td>
+		<td colspan="2">Riwayat jatuh/bayi diletakkan ditempat tidur dewasa</td>
+		<td align="center">4</td>
+		<!-- BEGIN DYNAMIC BLOCK: check14 -->
+		<td align="center" colspan="3" id="bag_{vno}">
+			<input type="checkbox" id="skor_{sno}_{vno}" name="skor_{sno}_{vno}" onclick="tambah_skor(4,{vno},this)" value="t" {CHKSKOR} />
+		</td>
+		<!-- END DYNAMIC BLOCK: check14 -->
+	</tr>
+	<tr>
+		<td colspan="2">Pasien menggunakan ayunan/bayi diletakkan dalam tempat tidur bayi/kereta dorong</td>
+		<td align="center">3</td>
+		<!-- BEGIN DYNAMIC BLOCK: check15 -->
+		<td align="center" colspan="3" id="bag_{vno}">
+			<input type="checkbox" id="skor_{sno}_{vno}" name="skor_{sno}_{vno}" onclick="tambah_skor(3,{vno},this)" value="t" {CHKSKOR} />
+		</td>
+		<!-- END DYNAMIC BLOCK: check15 -->
+	</tr>
+	<tr>
+		<td colspan="2">Pasien diletakkan di tempat tidur  Rumah sakit</td>
+		<td align="center">2</td>
+		<!-- BEGIN DYNAMIC BLOCK: check16 -->
+		<td align="center" colspan="3" id="bag_{vno}">
+			<input type="checkbox" id="skor_{sno}_{vno}" name="skor_{sno}_{vno}" onclick="tambah_skor(2,{vno},this)" value="t" {CHKSKOR} />
+		</td>
+		<!-- END DYNAMIC BLOCK: check16 -->
+	</tr>
+	<tr>
+		<td colspan="2">Area di luar rumah sakit  </td>
+		<td align="center">1</td>
+		<!-- BEGIN DYNAMIC BLOCK: check17 -->
+		<td align="center" colspan="3" id="bag_{vno}">
+			<input type="checkbox" id="skor_{sno}_{vno}" name="skor_{sno}_{vno}" onclick="tambah_skor(1,{vno},this)" value="t" {CHKSKOR} />
+		</td>
+		<!-- END DYNAMIC BLOCK: check17 -->
+	</tr>
+	<tr>
+		<td align="center" rowspan="3"><b>Respon terhadap Pembedahan / sedasi / anestesi</b></td>
+		<td colspan="2">Dalam 24 jam</td>
+		<td align="center">3</td>
+		<!-- BEGIN DYNAMIC BLOCK: check18 -->
+		<td align="center" colspan="3" id="bag_{vno}">
+			<input type="checkbox" id="skor_{sno}_{vno}" name="skor_{sno}_{vno}" onclick="tambah_skor(3,{vno},this)" value="t" {CHKSKOR} />
+		</td>
+		<!-- END DYNAMIC BLOCK: check18 -->
+	</tr>
+	<tr>
+		<td colspan="2">Dalam 48 jam</td>
+		<td align="center">2</td>
+		<!-- BEGIN DYNAMIC BLOCK: check19 -->
+		<td align="center" colspan="3" id="bag_{vno}">
+			<input type="checkbox" id="skor_{sno}_{vno}" name="skor_{sno}_{vno}" onclick="tambah_skor(2,{vno},this)" value="t" {CHKSKOR} />
+		</td>
+		<!-- END DYNAMIC BLOCK: check19 -->
+	</tr>
+	<tr>
+		<td colspan="2">48 jam atau tidak mengalami pembedahan/sedasi/anestesi </td>
+		<td align="center">1</td>
+		<!-- BEGIN DYNAMIC BLOCK: check20 -->
+		<td align="center" colspan="3" id="bag_{vno}">
+			<input type="checkbox" id="skor_{sno}_{vno}" name="skor_{sno}_{vno}" onclick="tambah_skor(1,{vno},this)" value="t" {CHKSKOR} />
+		</td>
+		<!-- END DYNAMIC BLOCK: check20 -->
+	</tr>
+	<tr>
+		<td align="center" rowspan="3"><b>Respon thd Penggunan medikamentosa</b></td>
+		<td colspan="2">Penggunaan multiple :sedative, obat hipnosis,
+barbiturate, fenotiasin, antidepresan, pencahar, diuretic(narkose)
+</td>
+		<td align="center">3</td>
+		<!-- BEGIN DYNAMIC BLOCK: check21 -->
+		<td align="center" colspan="3" id="bag_{vno}">
+			<input type="checkbox" id="skor_{sno}_{vno}" name="skor_{sno}_{vno}" onclick="tambah_skor(3,{vno},this)" value="t" {CHKSKOR} />
+		</td>
+		<!-- END DYNAMIC BLOCK: check21 -->
+	</tr>
+	<tr>
+		<td colspan="2">Penggunaan salah satu obat di atas</td>
+		<td align="center">2</td>
+		<!-- BEGIN DYNAMIC BLOCK: check22 -->
+		<td align="center" colspan="3" id="bag_{vno}">
+			<input type="checkbox" id="skor_{sno}_{vno}" name="skor_{sno}_{vno}" onclick="tambah_skor(2,{vno},this)" value="t" {CHKSKOR} />
+		</td>
+		<!-- END DYNAMIC BLOCK: check22 -->
+	</tr>
+	<tr>
+		<td colspan="2">Penggunaan medikasi lainnya/tidak lainnya/tidak ada respon </td>
+		<td align="center">1</td>
+		<!-- BEGIN DYNAMIC BLOCK: check23 -->
+		<td align="center" colspan="3" id="bag_{vno}">
+			<input type="checkbox" id="skor_{sno}_{vno}" name="skor_{sno}_{vno}" onclick="tambah_skor(1,{vno},this)" value="t" {CHKSKOR} />
+		</td>
+		<!-- END DYNAMIC BLOCK: check23 -->
+	</tr>
+	<tr>
+		<td colspan="3" align="center">SKOR TOTAL</td>
+		<td align="center">51</td>
+		<!-- BEGIN DYNAMIC BLOCK: row3 -->
+		<td align="center" colspan="3" id="bag_{vno}">
+			<input type="text" name="total_skor_{vno}" id="total_skor_{vno}" readonly="readonly" size="4" value="{total}" style="text-align:center;" />
+		</td>
+		<!-- END DYNAMIC BLOCK: row3 -->
+	</tr>
+	<tr>
+		<td colspan="4">Lingkari golongan Skor Resiko Jatuh setelah penilaian </td>
+		<td></td>
+		<!-- BEGIN DYNAMIC BLOCK: row4 -->
+		<td align="center" colspan="3" id="bag_{vno}">
+			<input type="checkbox" id="rt1_{vno}" value="rt" name="golongan_skor_{vno}" onclick="return false;" onkeydown="return false;" {CHKRT1}>RT</input>&nbsp;&nbsp;
+    		<!-- <input type="checkbox" id="rs1_{vno}" value="rs" name="golongan_skor_{vno}" onclick="return false;" onkeydown="return false;" {CHKRS1}>RS</input>&nbsp;&nbsp; -->
+			<input type="checkbox" id="rr1_{vno}" value="rr" name="golongan_skor_{vno}" onclick="return false;" onkeydown="return false;" {CHKRR1}>RR</input>
+		</td>
+		<!-- END DYNAMIC BLOCK: row4 -->
+	</tr>
+	<tr>
+		<td colspan="4">Dokter meminta untuk pencegahan resiko jatuh + Nilai Skor berapapun = RT </td>
+		<td></td>
+		<!-- BEGIN DYNAMIC BLOCK: row5 -->
+		<td align="center" colspan="3" id="bag_{vno}">
+			<input type="checkbox" id="rt2_{vno}" value="rt" name="golongan_skor_dokter_{vno}" onclick="return false;" onkeydown="return false;" {CHKRT2}>RT</input>&nbsp;&nbsp;
+    		<!-- <input type="checkbox" id="rs2_{vno}" value="rs" name="golongan_skor_dokter_{vno}" onclick="return false;" onkeydown="return false;" {CHKRS2}>RS</input>&nbsp;&nbsp; -->
+			<input type="checkbox" id="rr2_{vno}" value="rr" name="golongan_skor_dokter_{vno}" onclick="return false;" onkeydown="return false;" {CHKRR2}>RR</input>
+		</td>
+		<!-- END DYNAMIC BLOCK: row5 -->
+	</tr>
+	<tr>
+		<td colspan="5">Nama Perawat Penilai </td>
+		<!-- BEGIN DYNAMIC BLOCK: row6 -->
+		<td align="center" colspan="3" id="bag_{vno}">{CBNURSE1}</td>
+		<!-- END DYNAMIC BLOCK: row6 -->
+	</tr>
+	<tr>
+		<th colspan="4">INTERVENSI <br> PENCEGAHAN PASIEN JATUH</th>
+		<th>Shft</th>
+		<!-- BEGIN DYNAMIC BLOCK: row7 -->
+		{shift}
+		<!-- END DYNAMIC BLOCK: row7 -->
+	</tr>
+	<tr>
+		<td colspan="4">
+			Beri tanda cek (&#8730;) pada tindakan yang dilakukan<br>
+Resiko Tinggi   : Intervensi setiap 4 jam    Resiko Sedang : Intervensi setiap 8 jam
+		</td>
+		<th>Jam</th>
+		<!-- BEGIN DYNAMIC BLOCK: row8 -->
+		<td align="center" style="vertical-align:middle;" id="bag_{vno}">
+			<input type="checkbox" name="check_pagi_{vno}" id="check_pagi_{vno}" value="t" onclick="check_shift(1,{vno},this)" {CHKPAGI}></input><br>
+			<input type="text" placeholder="00:00" style="width: 40px; text-align: center;" name="jam_pagi_{vno}" value="{jam_pagi}" id="jam_pagi_{vno}" readonly="readonly" />
+		</td>
+		<td align="center" style="vertical-align:middle;" id="bag_{vno}">
+			<input type="checkbox" name="check_siang_{vno}" id="check_siang_{vno}" value="t" onclick="check_shift(2,{vno},this)" {CHKSIANG}></input><br>
+			<input type="text" placeholder="00:00" style="width: 40px; text-align: center;" name="jam_siang_{vno}" value="{jam_siang}" id="jam_siang_{vno}" style="vertical-align:middle;" readonly="readonly"  />
+		</td>
+		<td align="center" style="vertical-align:middle;" id="bag_{vno}">
+			<input type="checkbox" name="check_malam_{vno}" id="check_malam_{vno}" value="t" onclick="check_shift(3,{vno},this)" {CHKMALAM}></input><br>
+			<input type="text" placeholder="00:00" style="width: 40px; text-align: center;" name="jam_malam_{vno}" value="{jam_malam}" id="jam_malam_{vno}" style="vertical-align:middle;" readonly="readonly" />
+		</td>
+		<!-- END DYNAMIC BLOCK: row8 -->
+	</tr>
+		<tr>
+		<th>RT</th>
+		<th colspan="4">RESIKO JATUH TINGGI</th>
+		<!-- BEGIN DYNAMIC BLOCK: row9 -->
+		<td align="center" id="bag_{vno}">{CBNURSEPAGI}</td>
+		<td align="center" id="bag_{vno}">{CBNURSESIANG}</td>
+		<td align="center" id="bag_{vno}">{CBNURSEMALAM}</td>
+		<!-- END DYNAMIC BLOCK: row9 -->
+	</tr>
+	<tr>
+		<td>1</td>
+		<td colspan="4">Berikan orientasi ruangan sekitar</td>
+		<!-- BEGIN DYNAMIC BLOCK: row10 -->
+		<td align="center" style="vertical-align:middle;" id="bag_{vno}">
+			<input type="checkbox" id="skor_pagi_31_{vno}" name="skor_pagi_31_{vno}" {CHKPAGI} />
+		</td>
+		<td align="center" style="vertical-align:middle;" id="bag_{vno}">
+			<input type="checkbox" id="skor_siang_31_{vno}" name="skor_siang_31_{vno}" {CHKSIANG} />
+		</td>
+		<td align="center" style="vertical-align:middle;" id="bag_{vno}">
+			<input type="checkbox" id="skor_malam_31_{vno}" name="skor_malam_31_{vno}" {CHKMALAM} />
+		</td>
+		<!-- END DYNAMIC BLOCK: row10 -->
+	</tr>
+	<tr>
+		<td>2</td>
+		<td colspan="4">Sarankan untuk minta bantuan</td>
+		<!-- BEGIN DYNAMIC BLOCK: row11 -->
+		<td align="center" style="vertical-align:middle;" id="bag_{vno}">
+			<input type="checkbox" id="skor_pagi_32_{vno}" name="skor_pagi_32_{vno}" {CHKPAGI} />
+		</td>
+		<td align="center" style="vertical-align:middle;" id="bag_{vno}">
+			<input type="checkbox" id="skor_siang_32_{vno}" name="skor_siang_32_{vno}" {CHKSIANG} />
+		</td>
+		<td align="center" style="vertical-align:middle;" id="bag_{vno}">
+			<input type="checkbox" id="skor_malam_32_{vno}" name="skor_malam_32_{vno}" {CHKMALAM} />
+		</td>
+		<!-- END DYNAMIC BLOCK: row11 -->
+	</tr>
+	<tr>
+		<td>3</td>
+		<td colspan="4">Tempatkan bel panggilan dalam jangkauan tangan pasien</td>
+		<!-- BEGIN DYNAMIC BLOCK: row12 -->
+		<td align="center" style="vertical-align:middle;" id="bag_{vno}">
+			<input type="checkbox" id="skor_pagi_33_{vno}" name="skor_pagi_33_{vno}" {CHKPAGI} />
+		</td>
+		<td align="center" style="vertical-align:middle;" id="bag_{vno}">
+			<input type="checkbox" id="skor_siang_33_{vno}" name="skor_siang_33_{vno}" {CHKSIANG} />
+		</td>
+		<td align="center" style="vertical-align:middle;" id="bag_{vno}">
+			<input type="checkbox" id="skor_malam_33_{vno}" name="skor_malam_33_{vno}" {CHKMALAM} />
+		</td>
+		<!-- END DYNAMIC BLOCK: row12 -->
+	</tr>
+	<tr>
+		<td>4</td>
+		<td colspan="4">Tempatkan benda-benda milik pasien di dekat pasien</td>
+		<!-- BEGIN DYNAMIC BLOCK: row13 -->
+		<td align="center" style="vertical-align:middle;" id="bag_{vno}">
+			<input type="checkbox" id="skor_pagi_34_{vno}" name="skor_pagi_34_{vno}" {CHKPAGI} />
+		</td>
+		<td align="center" style="vertical-align:middle;" id="bag_{vno}">
+			<input type="checkbox" id="skor_siang_34_{vno}" name="skor_siang_34_{vno}" {CHKSIANG} />
+		</td>
+		<td align="center" style="vertical-align:middle;" id="bag_{vno}">
+			<input type="checkbox" id="skor_malam_34_{vno}" name="skor_malam_34_{vno}" {CHKMALAM} />
+		</td>
+		<!-- END DYNAMIC BLOCK: row13 -->
+	</tr>
+	<tr>
+		<td>5</td>
+		<td colspan="4">Pastikan tempat tidur dalam posisi rendah dan roda terkunci</td>
+		<!-- BEGIN DYNAMIC BLOCK: row14 -->
+		<td align="center" style="vertical-align:middle;" id="bag_{vno}">
+			<input type="checkbox" id="skor_pagi_35_{vno}" name="skor_pagi_35_{vno}" {CHKPAGI} />
+		</td>
+		<td align="center" style="vertical-align:middle;" id="bag_{vno}">
+			<input type="checkbox" id="skor_siang_35_{vno}" name="skor_siang_35_{vno}" {CHKSIANG} />
+		</td>
+		<td align="center" style="vertical-align:middle;" id="bag_{vno}">
+			<input type="checkbox" id="skor_malam_35_{vno}" name="skor_malam_35_{vno}" {CHKMALAM} />
+		</td>
+		<!-- END DYNAMIC BLOCK: row14 -->
+	</tr>
+	<tr>
+		<td>6</td>
+		<td colspan="4">Pastikan celana panjang pasien di atas mata kaki</td>
+		<!-- BEGIN DYNAMIC BLOCK: row15 -->
+		<td align="center" style="vertical-align:middle;" id="bag_{vno}">
+			<input type="checkbox" id="skor_pagi_36_{vno}" name="skor_pagi_36_{vno}" {CHKPAGI} />
+		</td>
+		<td align="center" style="vertical-align:middle;" id="bag_{vno}">
+			<input type="checkbox" id="skor_siang_36_{vno}" name="skor_siang_36_{vno}" {CHKSIANG} />
+		</td>
+		<td align="center" style="vertical-align:middle;" id="bag_{vno}">
+			<input type="checkbox" id="skor_malam_36_{vno}" name="skor_malam_36_{vno}" {CHKMALAM} />
+		</td>
+		<!-- END DYNAMIC BLOCK: row15 -->
+	</tr>
+	<tr>
+		<td>7</td>
+		<td colspan="4">Bantu pasien saat transfer/ambulasi</td>
+		<!-- BEGIN DYNAMIC BLOCK: row16 -->
+		<td align="center" style="vertical-align:middle;" id="bag_{vno}">
+			<input type="checkbox" id="skor_pagi_37_{vno}" name="skor_pagi_37_{vno}" {CHKPAGI} />
+		</td>
+		<td align="center" style="vertical-align:middle;" id="bag_{vno}">
+			<input type="checkbox" id="skor_siang_37_{vno}" name="skor_siang_37_{vno}" {CHKSIANG} />
+		</td>
+		<td align="center" style="vertical-align:middle;" id="bag_{vno}">
+			<input type="checkbox" id="skor_malam_37_{vno}" name="skor_malam_37_{vno}" {CHKMALAM} />
+		</td>
+		<!-- END DYNAMIC BLOCK: row16 -->
+	</tr>
+	<tr>
+		<td>8</td>
+		<td colspan="4">Pasangkan pengaman sisi tempat tidur </td>
+		<!-- BEGIN DYNAMIC BLOCK: row17 -->
+		<td align="center" style="vertical-align:middle;" id="bag_{vno}">
+			<input type="checkbox" id="skor_pagi_38_{vno}" name="skor_pagi_38_{vno}" {CHKPAGI} />
+		</td>
+		<td align="center" style="vertical-align:middle;" id="bag_{vno}">
+			<input type="checkbox" id="skor_siang_38_{vno}" name="skor_siang_38_{vno}" {CHKSIANG} />
+		</td>
+		<td align="center" style="vertical-align:middle;" id="bag_{vno}">
+			<input type="checkbox" id="skor_malam_38_{vno}" name="skor_malam_38_{vno}" {CHKMALAM} />
+		</td>
+		<!-- END DYNAMIC BLOCK: row17 -->
+	</tr>
+	<tr>
+		<td>9</td>
+		<td colspan="4">Pastikan kancing/label pasien resiko jatuh terpasang digelang pasien dan ditempel gambar resiko jatuh dipintu kamar pasien/bed pasien </td>
+		<!-- BEGIN DYNAMIC BLOCK: row18 -->
+		<td align="center" style="vertical-align:middle;" id="bag_{vno}">
+			<input type="checkbox" id="skor_pagi_39_{vno}" name="skor_pagi_39_{vno}" {CHKPAGI} />
+		</td>
+		<td align="center" style="vertical-align:middle;" id="bag_{vno}">
+			<input type="checkbox" id="skor_siang_39_{vno}" name="skor_siang_39_{vno}" {CHKSIANG} />
+		</td>
+		<td align="center" style="vertical-align:middle;" id="bag_{vno}">
+			<input type="checkbox" id="skor_malam_39_{vno}" name="skor_malam_39_{vno}" {CHKMALAM} />
+		</td>
+		<!-- END DYNAMIC BLOCK: row18 -->
+	</tr>
+	<tr>
+		<td>10</td>
+		<td colspan="4">Tawarkan ke pasien untuk ke toilet setiap 4 jam</td>
+		<!-- BEGIN DYNAMIC BLOCK: row19 -->
+		<td align="center" style="vertical-align:middle;" id="bag_{vno}">
+			<input type="checkbox" id="skor_pagi_40_{vno}" name="skor_pagi_40_{vno}" {CHKPAGI} />
+		</td>
+		<td align="center" style="vertical-align:middle;" id="bag_{vno}">
+			<input type="checkbox" id="skor_siang_40_{vno}" name="skor_siang_40_{vno}" {CHKSIANG} />
+		</td>
+		<td align="center" style="vertical-align:middle;" id="bag_{vno}">
+			<input type="checkbox" id="skor_malam_40_{vno}" name="skor_malam_40_{vno}" {CHKMALAM} />
+		</td>
+		<!-- END DYNAMIC BLOCK: row19 -->
+	</tr>
+	<tr>
+		<td>11</td>
+		<td colspan="4">Pasangkan tali pengaman bila perlu</td>
+		<!-- BEGIN DYNAMIC BLOCK: row20 -->
+		<td align="center" style="vertical-align:middle;" id="bag_{vno}">
+			<input type="checkbox" id="skor_pagi_41_{vno}" name="skor_pagi_41_{vno}" {CHKPAGI} />
+		</td>
+		<td align="center" style="vertical-align:middle;" id="bag_{vno}">
+			<input type="checkbox" id="skor_siang_41_{vno}" name="skor_siang_41_{vno}" {CHKSIANG} />
+		</td>
+		<td align="center" style="vertical-align:middle;" id="bag_{vno}">
+			<input type="checkbox" id="skor_malam_41_{vno}" name="skor_malam_41_{vno}" {CHKMALAM} />
+		</td>
+		<!-- END DYNAMIC BLOCK: row20 -->
+	</tr>
+	<tr>
+		<td>12</td>
+		<td colspan="4">Beritahukan efek dari obat/anestesi kepada pasien/keluarga</td>
+		<!-- BEGIN DYNAMIC BLOCK: row21 -->
+		<td align="center" style="vertical-align:middle;" id="bag_{vno}">
+			<input type="checkbox" id="skor_pagi_42_{vno}" name="skor_pagi_42_{vno}" {CHKPAGI} />
+		</td>
+		<td align="center" style="vertical-align:middle;" id="bag_{vno}">
+			<input type="checkbox" id="skor_siang_42_{vno}" name="skor_siang_42_{vno}" {CHKSIANG} />
+		</td>
+		<td align="center" style="vertical-align:middle;" id="bag_{vno}">
+			<input type="checkbox" id="skor_malam_42_{vno}" name="skor_malam_42_{vno}" {CHKMALAM} />
+		</td>
+		<!-- END DYNAMIC BLOCK: row21 -->
+	</tr>
+	<tr>
+		<td>13</td>
+		<td colspan="4">Kaji ulang setiap 2 hari sekali atau bila kondisi pasien berubah</td>
+		<!-- BEGIN DYNAMIC BLOCK: row22 -->
+		<td align="center" style="vertical-align:middle;" id="bag_{vno}">
+			<input type="checkbox" id="skor_pagi_43_{vno}" name="skor_pagi_43_{vno}" {CHKPAGI} />
+		</td>
+		<td align="center" style="vertical-align:middle;" id="bag_{vno}">
+			<input type="checkbox" id="skor_siang_43_{vno}" name="skor_siang_43_{vno}" {CHKSIANG} />
+		</td>
+		<td align="center" style="vertical-align:middle;" id="bag_{vno}">
+			<input type="checkbox" id="skor_malam_43_{vno}" name="skor_malam_43_{vno}" {CHKMALAM} />
+		</td>
+		<!-- END DYNAMIC BLOCK: row22 -->
+	</tr>
+	<tr>
+		<th>RR</th>
+		<th colspan="4">RESIKO JATUH RENDAH</th>
+		<!-- BEGIN DYNAMIC BLOCK: row23 -->
+		{dirow23}
+		<!-- END DYNAMIC BLOCK: row23 -->
+	</tr>
+	<tr>
+		<td>1</td>
+		<td colspan="4">Monitor kondisi umum dan tanda-tanda vital setiap 8 jam</td>
+		<!-- BEGIN DYNAMIC BLOCK: row24 -->
+		<td align="center" style="vertical-align:middle;" id="bag_{vno}">
+			<input type="checkbox" id="skor_pagi_45_{vno}" name="skor_pagi_45_{vno}" {CHKPAGI} />
+		</td>
+		<td align="center" style="vertical-align:middle;" id="bag_{vno}">
+			<input type="checkbox" id="skor_siang_45_{vno}" name="skor_siang_45_{vno}" {CHKSIANG} />
+		</td>
+		<td align="center" style="vertical-align:middle;" id="bag_{vno}">
+			<input type="checkbox" id="skor_malam_45_{vno}" name="skor_malam_45_{vno}" {CHKMALAM} />
+		</td>
+		<!-- END DYNAMIC BLOCK: row24 -->
+	</tr>
+	<tr>
+		<td>2</td>
+		<td colspan="4">Pastikan pengaman tempat tidur selalu tertutup ketika pasien tidur</td>
+		<!-- BEGIN DYNAMIC BLOCK: row25 -->
+		<td align="center" style="vertical-align:middle;" id="bag_{vno}">
+			<input type="checkbox" id="skor_pagi_46_{vno}" name="skor_pagi_46_{vno}" {CHKPAGI} />
+		</td>
+		<td align="center" style="vertical-align:middle;" id="bag_{vno}">
+			<input type="checkbox" id="skor_siang_46_{vno}" name="skor_siang_46_{vno}" {CHKSIANG} />
+		</td>
+		<td align="center" style="vertical-align:middle;" id="bag_{vno}">
+			<input type="checkbox" id="skor_malam_46_{vno}" name="skor_malam_46_{vno}" {CHKMALAM} />
+		</td>
+		<!-- END DYNAMIC BLOCK: row25 -->
+	</tr>
+	<tr>
+		<td>3</td>
+		<td colspan="4">Melakukan pengkajian ulang resiko jatuh 2 hari kemudian atau bila kondisi pasien berubah</td>
+		<!-- BEGIN DYNAMIC BLOCK: row26 -->
+		<td align="center" style="vertical-align:middle;" id="bag_{vno}">
+			<input type="checkbox" id="skor_pagi_47_{vno}" name="skor_pagi_47_{vno}" {CHKPAGI} />
+		</td>
+		<td align="center" style="vertical-align:middle;" id="bag_{vno}">
+			<input type="checkbox" id="skor_siang_47_{vno}" name="skor_siang_47_{vno}" {CHKSIANG} />
+		</td>
+		<td align="center" style="vertical-align:middle;" id="bag_{vno}">
+			<input type="checkbox" id="skor_malam_47_{vno}" name="skor_malam_47_{vno}" {CHKMALAM} />
+		</td>
+		<!-- END DYNAMIC BLOCK: row26 -->
+	</tr>
+	</tbody>
+</table>
+
+<input name="diagnosa_pentablet" type="hidden" id="diagnosa_pentablet" value="{diagnosa_pentablet}" />
+<img width="200px" height="100px" id="image_ttd_2" src="{SRC_IMAGE_TTD}" style="display:{DISTTD};"></img><br>
+<button type="button" id="ttd_pen" onclick="ttd_pentablet(2)" >TTD Pentablet</button>
+
+<br><br>
+
+<div style="font-size:10pt;">Nama Perawat :</div> {CBNURSEFINAL}<br><br>
+<button type="submit" id="btns" onclick="submit_ok()" {DISP_BTNS}>Simpan</button>&nbsp;&nbsp;
+<!-- <button type="button" id="btnf" onclick="open_edit();" {DISP_BTNE}>Edit</button> -->
+<button type="button" id="print" onclick="print_page();" {DISP_BTNE}>Print</button>
+</form>
+</div>
+<!--End ranap_resiko_jatuh_anak.html-->
+
+
+<script type="text/javascript">
+function submit_ok(){
+	$("#frm textarea, select, input").each(function(){MWJ_findObj($(this).attr("disabled",""))});
+	$("#frm").submit();
+}
+function print_page(){
+    popFullScreen("?mod=ranap_resiko_jatuh_2_nh&mode=tampil&pid={VPID}&regpid={VREGPID}&print=1");
+}
+
+function ttd_pentablet (x) {
+    NewWindow('?mod=ranap_pengkajian_noheader&cmd=ttd_pentablet&jenis='+x+'', 'pop', 800, 400, 'no');
+}
+
+function tampil_ttd (x, y) {
+    $("#diagnosa_pentablet").val(y);
+    $("#image_ttd_"+x).css("display","");
+    $("#image_ttd_"+x).attr("src",""+y+"");
+    $("#back_img_"+x).css("display","none");
+}
+
+function click_perawat () {
+    $("#back_img_1").css("display","");
+    $("#image_ttd_1").css("display","none");
+}
+</script>

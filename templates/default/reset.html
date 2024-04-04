@@ -1,0 +1,347 @@
+<script type="text/javascript">
+function doValidateForm()
+{
+  $('#vopsi').html($('#opsi option:selected').text());
+  $('#vtipe').html($('#tipe option:selected').text());
+  document.getElementById('preload').style.display=''; 
+  document.getElementById('btnPop_ok').style.display='';
+  return true;
+}
+
+function btnforAction(tipe){
+  if(tipe == '1'){
+    var opsi = document.getElementById('opsi').value;
+    var tipe_eksekusi = document.getElementById('tipe').value;
+    location.replace(opsi+'&tipe_eksekusi='+tipe_eksekusi);
+  }else{
+    document.getElementById('divbtnPop_batal').style.cssFloat='none';
+    document.getElementById('btnPop_ok').style.display='none';
+    document.getElementById('preload').style.display='none';
+  }
+}
+
+$(document).ready(function(){
+document.getElementById('preload').style.display='none';
+document.getElementById('divbtnPop_batal').style.cssFloat='none';
+document.getElementById('btnPop_ok').style.display='none';
+});
+</script>
+<style type="text/css">
+#preload{
+  background: rgba(0,0,0,0.2);
+  height: 2500px;
+  width: 100%;
+  position: fixed;
+  margin-top: -50px;
+  overflow: none !important;
+  z-index: 999999;
+  padding:30px;
+  font-family: 'Microsoft Sans Serif';
+}
+
+#preload2{
+  background: rgba(0,0,0,0.1);
+  height: 2500px;
+  width: 100%;
+  position: fixed;
+  margin-top: -50px;
+  overflow: none !important;
+  z-index: 999999;
+  padding:30px;
+  font-family: 'Microsoft Sans Serif';
+}
+
+#wrapper_preload{
+  border-radius: 15px;
+  width: 70%;
+  margin:auto;
+
+}
+#box_preload{
+  border-radius: 15px;
+  width: 100%;
+  border:1px solid black;
+  background: white;
+}
+#title_preload{
+  border-top-left-radius: 15px;
+  border-top-right-radius:15px;
+  padding:3px;
+  border-bottom:1px solid black;
+  font-weight: bold;
+  background: #3276B1;
+}
+#fill_title_preload{
+  text-align: center;
+  vertical-align: middle;
+  color:white;
+}
+#content_preload{
+  padding:5px;
+}
+
+#fill_content_preload p{
+  margin-left:10px;
+  font-size:12pt;
+  margin-top:5px;
+}
+
+#footer_preload{
+  text-align: center;
+  margin-top:10px;
+  padding:10px;
+}
+
+#content_footer_preload{
+  width: 33%;
+  margin:auto;
+  
+}
+
+.grid-containerx {
+    display: grid;
+    grid-template-columns: 100%;
+    padding: 10px;
+  }
+.card {
+  background: #fff;
+  border-radius: 2px;
+  display: inline-block;
+  /*margin: 1rem;*/
+  padding: 10px;
+  position: relative;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.12), 0 1px 2px rgba(0,0,0,0.24);
+    transition: all 0.3s cubic-bezier(.25,.8,.25,1);
+}
+</style>
+
+<style type="text/css">
+  .cm-s-monokai.CodeMirror {background: #272822; color: #f8f8f2;}
+.cm-s-monokai div.CodeMirror-selected {background: #49483E !important;}
+.cm-s-monokai .CodeMirror-gutters {background: #272822; border-right: 0px;}
+.cm-s-monokai .CodeMirror-linenumber {color: #d0d0d0;}
+.cm-s-monokai .CodeMirror-cursor {border-left: 1px solid #f8f8f0 !important;}
+
+.cm-s-monokai span.cm-comment {color: #75715e;}
+.cm-s-monokai span.cm-atom {color: #ae81ff;}
+.cm-s-monokai span.cm-number {color: #ae81ff;}
+
+.cm-s-monokai span.cm-property, .cm-s-monokai span.cm-attribute {color: #a6e22e;}
+.cm-s-monokai span.cm-keyword {color: #f92672;}
+.cm-s-monokai span.cm-string {color: #e6db74;}
+
+.cm-s-monokai span.cm-variable {color: #a6e22e;}
+.cm-s-monokai span.cm-variable-2 {color: #9effff;}
+.cm-s-monokai span.cm-def {color: #fd971f;}
+.cm-s-monokai span.cm-bracket {color: #f8f8f2;}
+.cm-s-monokai span.cm-tag {color: #f92672;}
+.cm-s-monokai span.cm-link {color: #ae81ff;}
+.cm-s-monokai span.cm-error {background: #f92672; color: #f8f8f0;}
+
+.cm-s-monokai .CodeMirror-activeline-background {background: #373831 !important;}
+.cm-s-monokai .CodeMirror-matchingbracket {
+  text-decoration: underline;
+  color: white !important;
+}
+</style>
+<script type="text/javascript">
+  function show(x){
+    var dmain = document.getElementById('main');
+    var dconf = document.getElementById('conf');
+    if (x == 1) {
+      if (dconf.style.display == 'none') {
+        if (dmain.style.display == '') {
+          dmain.style.display ='none';  
+        }
+        dconf.style.display = '';
+      }else{
+        dconf.style.display = 'none';
+      }
+    }else{
+      if (dmain.style.display == 'none') {
+        if (dconf.style.display == '') {
+          dconf.style.display ='none';  
+        }
+        dmain.style.display = '';
+      }else{
+        dmain.style.display ='none';
+      }
+    }
+  }
+
+  function hide(x){
+    var dmain = document.getElementById('main');
+    var dconf = document.getElementById('conf');
+    if (x == 1) {
+        dconf.style.display = 'none';
+    }else{
+        dmain.style.display ='none';
+    }
+  }
+</script>
+<div id='preload'>
+  <div id='wrapper_preload'>
+      <div id='box_preload'>
+        <div id='title_preload'>
+          <div id='fill_title_preload'>
+            ALERT KONFIRMASI !!!
+          </div>
+        </div>
+        <div id='content_preload'>
+           <div id='fill_content_preload'>
+             <table width="100%" class="typ1 strp">
+                 <tr>
+                     <td colspan="4" class="label">Anda akan melakukan proses reset aplikasi dengan detail sebagai berikut :</td>
+                 </tr>
+                 <tr>
+                     <td class="label" width="20%">Opsi Reset</td>
+                     <td width="80%"><b><font id='vopsi'></font></b></td>
+                 </tr>
+                 <tr>
+                     <td class="label" width="20%">Tipe Eksekusi</td>
+                     <td width="80%"><b><font id='vtipe'></font></b></td>
+                 </tr>
+             </table>
+             <br>
+             <center style="background: #dfeeea;"><b>Klik OK untuk melanjutkan proses !</b></center>
+           </div>
+        </div>
+        <div id='footer_preload'>
+          <table width="100%">
+          	<tr>
+          		<td width="50%" align="right">
+          			<div style='float:right;' id='divbtnPop_batal'><input type='button' class="btn btn-primary" id='btnPop_batal' value='Batal' onclick="btnforAction('0');"/></div>
+          		</td>
+          		<td width="50%" align="left">
+          			<div style='float:left;' id='divbtnPop_ok'><input type='button' class="btn btn-primary" id='btnPop_ok' value='OK' onclick="btnforAction('1');"/></div>
+          		</td>
+          	</tr>
+          </table>
+          <div id='content_footer_preload'>
+              <br style="clear: both">
+          </div>
+        </div>
+      </div>
+  </div>
+</div>
+<div class="messages info" style="display: {disp};">
+	<b>NOTE</b>
+	<br>
+	1. Pastikan file <b><a style="padding: 1px;font-size: 0.7em;" class="btn btn-xs" onclick="show(1)">konfigurasi</a></b> sudah sesuai dengan setup project.
+	<br>
+	2. Pastikan anda sudah melakukan validasi dan mapping ulang <b><u>List Table Reset</u></b> sebelum melakukan eksekusi.
+	<br>
+	3. <b><u>Echo SQL saja, tanpa eksekusi</u></b> = Hanya menampilkan query SQL yang akan dieksekusi.
+	<br>
+	4. <b><u>Langsung Eksekusi</u></b> = Query SQL akan langsung di eksekusi.
+</div>
+<div class="messages danger" style="display: {disp_notif};">
+  <b>PERHATIAN</b>
+  <br>
+  Halaman <b>RESET</b> tidak dapat di tampilkan. 
+  <br>
+  Harap set config ke <b>TRUE</b> bila ingin menampilkan halaman <b>RESET</b>
+</div>
+<div style="display: {disp};" class="general-container">
+	<form name="frm" id="frm" method="POST" action="?mod=migrasi_panel&cmd=hide_unhide&act=t&" class="forms">
+		<header>Reset Aplikasi <span style="font-weight: bold;font-size: 8pt;color: red;">Updated v.02 Agustus 2021</span></header>
+		<div class="padding-10 form-bg">
+			<fieldset class="hlf">
+				<div>
+					<label>Opsi Reset</label>
+					<select name="opsi" id="opsi">
+						<option value=""></option>
+						<option value="?mod=migrasi_panel&cmd=reset_trans&">RESET TRANS INCLUDE PASIEN (kecuali masterdata spt. dokter,obat,supplier dsj)</option>
+						<option value="?mod=migrasi_panel&cmd=reset_trans_reg&">RESET TRANS (kecuali masterdata spt. pasien,dokter,obat,supplier dsj)</option>
+						<option value="?mod=migrasi_panel&cmd=reset_part&tipe=dokter&">RESET Pasien, Dokter, User</option>
+						<option value="?mod=migrasi_panel&cmd=reset_part&tipe=obat&">RESET Obat, Supplier</option>
+						<option value="?mod=migrasi_panel&cmd=reset_part&tipe=tindakan&">RESET Tindakan, Persalinan, Operasi, Paket, Alat, Penjamin</option>
+						<option value="?mod=migrasi_panel&cmd=reset_part&tipe=masterlabrad&">RESET MASTER & TARIF Lab, Rad</option>
+						<option value="?mod=migrasi_panel&cmd=reset_part&tipe=labrad&">RESET ONLY TARIF Lab, Rad</option>
+						<option value="?mod=migrasi_panel&cmd=reset_all&">RESET ALL !</option>
+					</select>
+				</div>
+			</fieldset>
+			<fieldset class="hlf">
+				<div>
+					<label>Tipe Eksekusi</label>
+					<select name="tipe" id="tipe">
+						<option value=""></option>
+						<option value="echo">Echo SQL saja, tanpa eksekusi</option>
+						<option value="exec">Langsung Eksekusi</option> 
+					</select>
+				</div>
+			</fieldset>
+		</div>
+		<footer>
+			<input class="btn btn-primary" name="doSetup" type="button" id="doSetup" value="Proses" onclick="doValidateForm();">
+		</footer>
+	</form>
+
+  <div class="grid-containerx">
+    <div id="conf" class="card cm-s-monokai CodeMirror" style="display:none">
+      <table style="width: 100%;">
+        <tr>
+          <td><button style="background:#d54848 !important; color: white" class="btn btn-danger" onclick="hide(1);">Tutup</button></td>
+        </tr>
+      </table>
+      <br>
+      <hr style="border:1px dashed;">
+      <!-- {conf} -->
+      <table width="100%">
+        <tr>
+          <td class="label" width="20%">BASE URL</td>
+          <td style="text-transform: none;">{url}</td>
+        </tr>
+        <tr>
+          <td class="label" width="20%">BASE DIRECTORY</td>
+          <td style="text-transform: none;">{basedir}</td>
+        </tr>
+        <tr>
+          <td class="label" width="20%">DBHOST</td>
+          <td style="text-transform: none;">{dbhost}</td>
+        </tr>
+        <tr>
+          <td class="label" width="20%">DBNAME</td>
+          <td style="text-transform: none;">{dbname}</td>
+        </tr>
+        <tr>
+          <td class="label" width="20%">DBPORT</td>
+          <td style="text-transform: none;">{dbport}
+        </tr>
+      </table>
+    </div>
+    <div id="main" class="card cm-s-monokai CodeMirror" style="display:none">
+      <table style="width: 100%;">
+        <tr>
+          <td><button style="background:#d54848 !important; color: white" class="btn btn-danger" onclick="hide(2);">Tutup</button></td>
+        </tr>
+      </table>
+      <br>
+      <hr style="border:1px dashed;">
+      <!-- {main} -->
+      <table width="100%">
+        <tr>
+          <td class="label" width="20%">BASE URL</td>
+          <td style="text-transform: none;">{url}</td>
+        </tr>
+        <tr>
+          <td class="label" width="20%">BASE DIRECTORY</td>
+          <td style="text-transform: none;">{basedir}</td>
+        </tr>
+        <tr>
+          <td class="label" width="20%">DBHOST</td>
+          <td style="text-transform: none;">{dbhost}</td>
+        </tr>
+        <tr>
+          <td class="label" width="20%">DBNAME</td>
+          <td style="text-transform: none;">{dbname}</td>
+        </tr>
+        <tr>
+          <td class="label" width="20%">DBPORT</td>
+          <td style="text-transform: none;">{dbport}
+        </tr>
+      </table>
+    </div>
+  </div>
+</div>

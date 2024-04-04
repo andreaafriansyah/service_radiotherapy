@@ -1,0 +1,127 @@
+<!-- start resep_daily_v2 -->
+<script language="JavaScript">
+
+function addItem(kode_brg,nama_brg,mbid)
+{    
+    var ketemu      = false;
+    var tblList     = document.getElementById("tblObat");
+    var tblBody     = tblList.tBodies[0];
+    var lastRow     = tblBody.rows.length;
+    //var lk_brg      = document.getElementsByName('kode_brg[]');
+    //if(lastRow==0){
+        var row         = tblBody.insertRow(lastRow);
+        row.setAttribute("class", "odd");
+        var newCell = row.insertCell(0);
+        newCell.align ="center";
+        newCell.innerHTML = "<a href=\"#bottom\"><img src=\"images/mark1.gif\"  onclick=\"removeItem('" + kode_brg + "')\" border=\"0\" title=\"Remove item\" /></a>";
+    	var newCell = row.insertCell(1);
+    	newCell.innerHTML = "<input type='hidden' name='mbid[]' id='mbid[]' value='"+mbid+"' ><input type='hidden' name='kode_brg[]' id='kode_brg[]' value='"+kode_brg+"' >"+kode_brg;
+        var newCell = row.insertCell(2);
+    	newCell.innerHTML = "<input type='hidden' name='nama_brg[]' id='nama_brg[]' value='"+nama_brg+"' >"+nama_brg;
+    /*}else{
+        for(var i=0;i<lastRow;i++) {
+            if(kode_brg == lk_brg[i].value)
+            {
+                ketemu = true;   
+            }
+        }
+        if(ketemu == false){
+            //insert
+            var row         = tblBody.insertRow(lastRow);
+            row.setAttribute("class", "odd");
+            var newCell = row.insertCell(0);
+            newCell.align ="center";
+            newCell.innerHTML = "<a href=\"#bottom\"><img src=\"images/mark1.gif\"  onclick=\"removeItem('" + kode_brg + "')\" border=\"0\" title=\"Remove item\" /></a>";
+        	var newCell = row.insertCell(1);
+        	newCell.innerHTML = "<input type='hidden' name='mbid[]' id='mbid[]' value='"+mbid+"' ><input type='hidden' name='kode_brg[]' id='kode_brg[]' value='"+kode_brg+"' >"+kode_brg;
+            var newCell = row.insertCell(2);
+        	newCell.innerHTML = "<input type='hidden' name='nama_brg[]' id='nama_brg[]' value='"+nama_brg+"' >"+nama_brg;
+        }
+    }*/
+}
+
+$(document).ready(function()
+{
+    $("input#tdata").click(function(event)
+    {
+        NewWindow('?mod=patient_obat_daily_v2&cmd=popup_barang_all&{SID}&regpid={REGPID}&auto=t&kode_gk='+document.frm_main.kode_gk.options[document.frm_main.kode_gk.selectedIndex].value, 'resep_baru2', 800, 400, 'yes');  
+    });    
+});
+
+</script>
+
+<body>
+<form name="frm_main" id="frm_main" action="" method="post" enctype="multipart/form-data">
+<input type="hidden" name="id_resep" value="{ID_RESEP}">
+	
+    <table width="100%">
+	<tr><td colspan="4" class="label">{PASIEN}</td></tr>
+	<tr><td colspan="4"><div class="dname">{VPASIEN}</div></td></tr>
+	<tr><td width="20%" class="label">{NOREG}</td>
+		<td width="30%">{VREGPIDNEW}<input type="hidden" name="noreg_new" value="{VREGPIDNEW}" id="noreg_new"></td>
+		<td width="20%" class="label">{NORES}</td>
+		<td width="30%"><input type="text" name="nores2" value="{VNORES}" disabled><input type="hidden" name="nores_in" value="{VNORES}"></td>
+        </tr>
+	<tr><td class="label">{DOK}</td>
+		<td>{VDOK}</td>
+		<td class="label">{RUANG}</td>
+		<td>{VRUANG}</td>
+	    </tr>
+    <tr><td class="label">{TGL_BERI}</td>
+		<td><input type="text" name="tgl_beri" id="tgl_beri" size="11" maxlength="10" value="{VTGL_BERI}"/> 
+        <img src="images/date_picker.gif" width="16"  align="top" onClick="return showCalendar('tgl_beri', 'dd-mm-y')">
+		</td></tr>
+	</table>
+    
+    <div class="tableTitle" style="margin: 0;">{List_Resep_Daily}</div>
+    <div class="tableLegend" style="margin: 0;">
+    <img width="15" align="absmiddle" src="images/icons/functions/data-delete.png" alt="Stop">&nbsp;Stop&nbsp;&nbsp;&nbsp;
+    <img width="15" align="absmiddle" src="images/icons/functions/data-edit.png" alt="Edit">&nbsp;Edit&nbsp;&nbsp;&nbsp;
+    <img width="15" align="absmiddle" src="images/icons/cross.png" alt="Remove">&nbsp;Remove
+	<input type="button" style="float:right" name="tdata" id="tdata" value="Tambah List"><br><br>
+    </div>
+    
+    <div class="listing">
+	<table width="100%" id="tblObat">
+    <thead>
+	<tr><th width="8%" rowspan="2">{No}</th>
+		<th width="25%" rowspan="2">{Nama_Item}</th>
+		<th width="8%" colspan="3">{Pemakaian_Obat}</th>
+		<th width="9%" rowspan="2">{Jumlah_Hari}</th>
+		<th width="8%" rowspan="2">{Total_Jumlah}</th>
+		<th width="11%" rowspan="2">{Jumlah_Diberi}</th>
+		<th width="11%" rowspan="2">{Status}</th>
+		<th rowspan="2">{Fungsi}</th>
+	    </tr>
+	<tr><th width="11%">{Frekuensi}</th>
+	    <th width="11%">{Qty}</th>
+		<th width="11%">{Satuan}</th>
+		</tr>
+    </thead>
+    <tbody>         
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+	<tr><td align=center><input type="text" name="no_item[]" value="{VNO}" id="no_item">{VNO}</td>
+		<td><input type="text" name="kode_item[]" value="{VKODE_ITEM}" id="kode_item">
+            <input type="text" name="nama_item[]" value="{VNAMA_ITEM}" id="nama_item">
+            {VNAMA_ITEM}</td>
+		<td align=right>{VFREKUENSI}</td>
+        <td align=right>{VQTY}</td>
+		<td align=center>{VSATUAN}</td>
+		<td align=right>{VJUMLAH_HARI}</td>
+		<td align=right>{VTOTAL_JUMLAH}</td>
+		<td align=right>{VJUMLAH_DIBERI}</td>
+		<td align=center>{VSTATUS}</td>
+		<td width="100%">
+    		<a href="#" id="stop" name="stop[]" title="Stop Data Daily Dose"><img src="images/icons/functions/data-delete.png" alt="Stop"></a>
+    		<a href="#" id="edit" name="edit[]" title="Edit Data Daily Dose"><img src="images/icons/functions/data-edit.png" alt="Edit"></a>
+    		<a href="#" id="remove" name="remove[]" title="Remove Daily Dose"><img src="images/icons/cross.png" alt="Remove"></a>
+            </td></tr>
+	<!-- END DYNAMIC BLOCK: row -->
+    </tbody>
+	</table>
+    </div>
+<input type='button' name="btn_pesan" value=" {simpan_data}" >
+<input type="button" value=" {Tutup} " onClick="window.close();">
+</form>
+</body>
+<!-- end resep_daily_v2 -->

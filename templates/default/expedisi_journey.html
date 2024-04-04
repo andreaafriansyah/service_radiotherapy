@@ -1,0 +1,473 @@
+<!-- START expedisi_journey.html -->
+
+<!-- setup notif -->
+<script type="text/javascript" src="assets/antrian/script/soundmanager2-nodebug-jsmin.js"></script>
+<script type="text/javascript">
+soundManager.url='assets/antrian/swf/'; //harus ada
+soundManager.onready(function(){
+    setTimeout("get_neworder()", 15000);
+})
+
+function playthemusic(res){
+	obj = new Array();
+	//nilaiString = terbilang(nilai).trim();
+	//loketnya = terbilang(loket).trim();
+	//hapus spasi
+	//nilaiString=nilaiString.replace(/(\s+)/g,"-");
+	//prefix = 'nomorurut'+kode+'-';
+	//postfix = '-loket-'+loketnya;
+	nilaiString = 'alert_resep';//prefix+nilaiString+postfix;
+	daftarSuara = nilaiString.split("-");
+	obj = buatSuara(daftarSuara,res);
+	obj[0].play();
+    alert(res);
+}
+
+function buatSuara(daftarSuara){
+	i = 0;	j = 0;
+	while( i < daftarSuara.length ){
+		j =i.toString();
+		if( i != daftarSuara.length - 1) {
+			obj[i]=soundManager.createSound({
+				id:j,
+				volume:100,
+				url:'assets/'+daftarSuara[i]+'.mp3',
+				onfinish:function(){
+					//alert(this.sID);
+					var next = parseInt(this.sID) + 1;
+					obj[next].play();
+					this.destruct();
+				}
+			})
+		} 
+		else
+		{
+			obj[i]=soundManager.createSound({
+				id:i.toString(),
+				volume:100,
+				url:'assets/'+daftarSuara[i]+'.mp3',
+				onfinish: function(){this.destruct();}
+			})	
+		}
+		i++;		
+	}
+	return obj;
+}
+
+function get_neworder()
+{
+  setTimeout("get_neworder()", 15000);
+  //alert(1);
+  var url = "?mod=expedisi2&cmd=get_update_list_order";
+  var data = "";
+  $.post(url, data, function(res){   
+    
+    if(res != '')
+    {
+      playthemusic(res);
+      window.location.reload();
+    }
+      
+  });
+}
+</script>
+<!-- setup notif -->
+
+<script src="assets/jquery_select2/select2.full.min.js"></script>
+<link rel="stylesheet" href="assets/jquery_select2/select2.css">
+<style type="text/css">
+	.select2-container {
+		width: 100% !important;
+	}
+	form fieldset div span {
+		padding: 0px 0;
+		margin:0px 0;
+	}
+
+	.select2-container--default .select2-selection--single {
+		padding-left: 5px !important;
+	}
+	.select2-results {
+		font-size: 80%;
+	}
+	.select2-results ul li {
+		min-height: 12.8px;
+	}
+</style>
+
+<script type="text/javascript">
+$(document).ready(function(){
+  $(".search-toggle").click(function(){
+    $("#legend").slideToggle();
+  });
+
+  $('select').select2();
+
+  $(document).keyup(function(event) {
+    if(window.event.keyCode == 115)
+    {
+      $('#text_barcode').val('');
+      $('#text_barcode').focus();
+      event.preventDefault();  // this stops the default behavior
+    }
+  });
+
+  $('#text_barcode').focus(function () {
+    $(this).val('');
+  });
+  $('#text_barcode').keydown(function (e) {
+    var keyCode = e.keyCode || e.which;
+    if (keyCode === 13) {
+      e.preventDefault();
+      return false;
+    }
+  });
+  $('#text_barcode').keyup(setupTextBarcode);
+  $('#text_barcode').focus();
+});
+
+
+function setupTextBarcode(e) {
+  e.preventDefault();
+  let self = $(this);
+  let norm = self.val();
+
+  if (norm.length === 11) {
+    self.blur();
+    updateJourney(norm);
+  }
+}
+
+function updateJourney(norm, regpid) {
+  $.confirm({
+    ...confirmStyle,
+    title: '{{Harap Tunggu}}',
+    content: function(){
+      var self = this;
+      return $.ajax({
+        url: 'index.php?mod=expedisi_noheader&cmd=update_journey',
+        data: { norm, from: 'rm', regpid },
+        type: 'post',
+        dataType: 'json',
+      }).done(function (res) {
+        self.close();
+        if (res.success) {
+          const { taskid, regpid, task_user_name, task_timestamp } = res.data;
+          $(`#t${taskid}-${regpid}`).html(`${task_timestamp}<br><b>by ${task_user_name}</b>`);
+          // return tinfo(`Data berhasil disimpan`);
+        } else {
+					if (res.data?.type == 'pick_reg') return pickRegHandler(res);
+          return talert(res.message);
+        }
+      }).fail(function (res) {
+        self.close();
+        return talert('Something wrong while retrieving the data!');
+      });
+    },
+  });
+}
+
+function pickRegHandler(res) {
+	let regs = res.data?.reg;
+	let content = $('<div />' , { id: 'sel-reg', class: 'padding-10' });
+	for (reg of regs) {
+		let card = $($('#reg-template')[0].innerHTML.trim());
+		card.attr('id', reg.no_reg);
+		card.attr('data-regpid', reg.regpid);
+		Object.keys(reg).forEach(function (key) {
+			card.find(`[data-reg="${key}"]`).html(reg[key]);
+		});
+		content.append(card);
+	}
+	content.find('.card-reg').off('click').on('click', selCardRegHandler);
+  $.confirm({
+    ...confirmStyle,
+		backgroundDismiss: true,
+    title: res.message,
+		content: content,
+		buttons: {
+			ok: { isHidden: true },
+			close: { isHidden: true },
+		},
+	});
+}
+
+function selCardRegHandler() {
+	$('.jconfirm').remove();
+	let norm = $('#text_barcode').val();
+	let regpid = $(this).data('regpid');
+	return updateJourney(norm, regpid);
+}
+
+function printHandler(mode) {
+	console.log(mode);
+	let url = 'cetak.php?';
+	url += $('#frm').serialize();
+	url = url.replace('mod=expedisi', 'mod=expedisi_nh');
+	url += '&mode='+mode;
+
+	if (mode == 'excel') window.open(url);
+	else popFullScreen2(url);
+}
+</script>
+
+<style type="text/css">
+#btnx {
+  float: right;
+  background-color: #d54848;
+  border: none;
+  color: white;
+  padding: 8px 7px;
+  font-size: 11px;
+  font-weight: bold;
+  cursor: pointer;
+  margin-right: -10px;
+  margin-top: -5px;
+  border-top-left-radius: 10px;
+  border-bottom-left-radius: 10px;
+}
+
+/* Darker background on mouse-over */
+#btnx:hover {
+  background-color: #8e3535;
+  color: white;
+}
+
+.sex-img-container {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  width: 40px;
+  height: 50px;
+}
+
+.sex-img-container img {
+  margin: 0px;
+}
+
+.card-reg {
+	cursor: pointer;
+	margin-bottom: 12px;
+}
+
+.card-reg:hover {
+	box-shadow: 2px 2px 4px;
+}
+
+.card-reg:active {
+	background-color: #f6f6f6;
+}
+</style>
+
+<div class="general-container">
+	<form method="GET" id="frm" class="forms">
+		<input type="hidden" name="mod" value="{VMOD}">
+		<input type="hidden" name="cmd" value="view_patient_list_journey">
+		<header>
+			<a class="search-toggle" id="btnx"><i class="fas fa-question-circle"></i> Keteterangan Fitur</a>
+			{EKSPEDISI_REKAM_MEDIS(STATUS_DI_LUAR)}
+		</header>
+
+		<div class="padding-10 form-bg">
+	    <fieldset class="fth">
+	      <div>
+	        <label class="float-fix">{Periode}</label>
+	        <input class="float" style="width: 30%;" type="text" name="tgl1" id="tgl1" size="20" maxlength="10" readonly="readonly" value="{tgl1}" />
+	        <span class="float fas fa-calendar append" onClick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+	        <span class="float" style="width: 10%; text-align: center;">-</span>
+	        <input class="float" style="width: 30%;" type="text" name="tgl2" id="tgl2" size="20" maxlength="10" readonly="readonly" value="{tgl2}" /> 
+	        <span class="float fas fa-calendar append" onClick="return showCalendar('tgl2', 'dd-mm-y')"></span>
+	        <!-- <small style="display: block; clear: both;">
+	            <input type="checkbox" name="isall" id="isall" value="isall" alt="Jika di ceklis berarti menampilkan data per-periode / per-tanggal" {VALL}/>
+	&lt;= Show All <i style="font-size: 0.9em;">(tampilkan per-periode)</i>
+	        </small> -->
+	      </div>
+	    </fieldset>
+			<fieldset class="egt">
+				<div>
+					<label>No. RM</label>
+					<input name="pid" type="text" id="pid" value="{VPID}" />
+				</div>
+			</fieldset>
+	    <fieldset class="egt">
+		    <div>
+	        <label>{Tipe Rawat}</label>
+	        {CBTIPERAWAT}
+		    </div>
+	    </fieldset>
+	    <fieldset class="fth">
+	      <div>
+	        <label>{Nama} {{Pasien}}</label>
+	        <input name="nama" type="text" id="nama" value="{VNAMA}" />
+	      </div>
+	    </fieldset>
+	    <fieldset class="thd">
+	      <div>
+	        <label>{{Dokter}}</label>
+	        {CMBDOK}
+	      </div>
+	    </fieldset>
+	    <div class="clear-fix"></div>
+	    <fieldset class="sxt">
+	      <div id="ruang">
+	        <label class="float-fix">{{Kelas}}</label>
+	        <i id="span_ruang">{CMBKELAS}</i>
+	      </div>
+	    </fieldset>
+	    <fieldset class="sxt">
+	      <div id="ruang">
+	        <label class="float-fix">{{Ruang}}</label>
+	        <i id="span_ruang">{CMBRUANG}</i>
+	      </div>
+	    </fieldset>
+	    <fieldset class="thd">
+		    <div>
+	        <label>{{Pilih Departemen}}</label>
+	        <i id="span_poli">{CMBPOLI}</i>
+		    </div>
+	    </fieldset>
+	  </div>
+
+		<footer>
+			<fieldset class="sxt">
+				<div>
+					<input type="text" name="text_barcode" id="text_barcode" placeholder="Barcode [F4]">
+				</div>
+			</fieldset>
+
+			<input class="btn btn-default" name="bExcel" type="button" id="bExcel" value="simpan ke Excel" onClick="printHandler('excel');" />
+
+			<input class="btn btn-default" name="bPrint" type="button" id="bPrint" value="cetak" onClick="printHandler('print');" />
+			<input class="btn btn-primary" type="submit" name="Submit" value="{Cari}"/>
+		</footer>
+	</form>
+
+	<table class="typ1 strp" width="100%">
+		<thead>
+			<tr>
+				<th width="2%" rowspan="2">{{NO}}</th>
+				<th width="13%" rowspan="2">{{Identitas Pasien}}</th>
+				<th width="8%" rowspan="2">{Tgl.Masuk}</th>
+				<th width="15%" rowspan="2">{{Departemen / Kelas - Ruang}}</th>
+				<th width="12%" rowspan="2">{Dokter}</th>
+        <th width="45%" colspan="5">{{Log Waktu}}</th>
+        <th width="5%" rowspan="2">{{Fungsi}}</th>
+			</tr>
+      <tr>
+        <th width="9%">{{Waktu RM Siap}}</th>
+        <th width="9%">{{Waktu RM Kirim}}</th>
+        <th width="9%">{{Waktu Poli Terima}}</th>
+        <th width="9%">{{Waktu Poli Kirim}}</th>
+        <th width="9%">{{Waktu RM Terima}}</th>
+      </tr>
+		</thead>
+    <tbody>
+      <!-- BEGIN DYNAMIC BLOCK: row -->
+      <tr>
+        <td>{VNO}</td>
+        <td>
+            <div style="display: flex;">
+              <div class="sex-img-container">
+                <img src="img/icons/{VSEX_IMG}" alt="{VSEX}" style="width:30px;height: 30px;">
+              </div>
+              <div>
+                <span class="text-muted">{VNORM}</span>
+                <a href="?mod=patient_select&pid={PID}&regpid={REGPID}&cmd=view_detail&{SID}">
+                  {VNAMA}
+                </a>
+                <span><strong class="text-danger">{VNOREG}</strong></span>
+              </div>
+            </div>
+        </td>
+        <td align="center">{VREG_DATE}</td>
+        <td>{VCURRENT}</td>
+        <td>{VDOCTOR}</td>
+        <td id="t1-{REGPID}">
+          {VTASKID1}
+          <br>
+          {VTASKID1_USER}
+        </td>
+        <td id="t2-{REGPID}">
+          {VTASKID2}
+          <br>
+          {VTASKID2_USER}
+        </td>
+        <td id="t3-{REGPID}">
+          {VTASKID3}
+          <br>
+          {VTASKID3_USER}
+        </td>
+        <td id="t4-{REGPID}">
+          {VTASKID4}
+          <br>
+          {VTASKID4_USER}
+        </td>
+        <td id="t5-{REGPID}">
+          {VTASKID5}
+          <br>
+          {VTASKID5_USER}
+        </td>
+        <td></td>
+      </tr>
+      <!-- END DYNAMIC BLOCK: row -->
+    </tbody>
+	</table>
+</div>
+
+<div id="legend">
+  <div class="legend-container">
+    <table width="100%" class="typ2">
+      <tr>
+        <td colspan="5" class="bg-color-blue"><strong>Legenda</strong></td>
+      </tr>
+      <tr>
+        <td width="20%"><img src="images/icon/data_medis.gif"/> {Cetak_R2K} </td>
+        <td width="20%"><img src="images/icon/i07_1.gif"/> {Di_Kirim_Ke_Poli_Bersangkutan} </td>
+        <td width="20%"><img src="images/icon/i07_3.gif"/> {Tutup_Kunjungan}</td>
+        <td width="20%"><img src="images/icon/discharge.gif"/> {Label_Identitas}</td>
+        <td width="20%"><img src="images/icns/edit.gif"/> {Daftar_ICD}</td>
+      </tr>
+      <tr>
+        <td colspan="5" class="bg-color-blue"><strong>Legend Tipe Pasien</strong></td>
+      </tr>
+      <tr>
+        <td><span class="block-legend" style="background: #FFAA00;"></span> {Pasien_Baru}</td>
+        <td><span class="block-legend" style="background: #A4A4A4;"></span> {Pasien_Lama}</td>
+        <td></td>
+        <td></td>
+        <td></td>
+      </tr>
+      <tr>
+        <td colspan="5" class="bg-color-blue"><strong>Legenda Status Pasien</strong></td>
+      </tr>
+      <tr>
+        <td><span class="block-legend" style="background: #FFFFFF;"></span> {Pasien_Batal_Registrasi}</td>
+        <td><span class="block-legend" style="background: #CCFFCC;"></span> {Dikirim_Ke_Poli_Bersangkutan}</td>
+        <td><span class="block-legend" style="background: #99CCFF;"></span> {Sudah_Diterima_oleh_Poli_Bersangkutan}</td>
+        <td><span class="block-legend" style="background: #FFCCCC;"></span> {Belum_terima_dari_Poli_Bersangkutan}</td>
+        <td><span class="block-legend" style="background: #FF0000;"></span> {File_Tidak_Ada_di_Rekam_Medis}</td>
+      </tr>
+      <tr>
+        <td colspan="5" class="bg-color-blue"><strong>Legenda Lama Peminjaman</strong></td>
+      </tr>
+      <tr>
+        <td><span class="block-legend" style="background: #fff000;"></span> {lebih_dari_24_jam}</td>
+        <td><span class="block-legend" style="background: #fc8686;"></span> {lebih_dari_48_jam}</td>
+        <td></td>
+        <td></td>
+        <td></td>
+      </tr>
+    </table>
+  </div>
+</div>
+
+<template id="reg-template">
+	<div class="card card-reg">
+		<div class="pull-right padding-10 text-muted" data-reg="no_reg"></div>
+		<div class="card-header text-danger" data-reg="name_formal"></div>
+		<div class="card-header" data-reg="nama_dokter"></div>
+		</div>
+	</div>
+</template>
+
+<!-- END expedisi_journey.html -->

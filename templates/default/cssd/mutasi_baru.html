@@ -1,0 +1,95 @@
+<!--start penerimaan_baru.html -->
+<script type="text/javascript">
+    function check_all(is_check)
+    {
+            if(is_check)
+            {
+                    $('input[class=checkcssdiid]').each(function (id) {
+                            this.checked = true;
+                    });
+            }
+            else
+            {
+                    $('input[class=checkcssdiid]').each(function (id) {
+                            this.checked = false;
+                    });
+            }
+
+    }
+
+</script>
+<div class="general-container">
+	<form method="post" action="index.php?mod=cssd_noheader&cmd=mutasi_baru&{SID}" class="forms">
+
+		<header>Mutasi Barang CSSD <p1 style="float: right;color: red">*Klik Cari Terlebih Dahulu untuk memunculkan item barang.</p1></header>
+
+		<div class="padding-10 form-bg">
+            <fieldset class="fth">
+                <div>
+                    <label>Kode / Nama Barang</label>
+                    <input type="text" size="67" name="kode" value="{kode}" />
+                </div>
+            </fieldset>
+             <fieldset class="fth">
+                <div>
+                    <label>Ruangan Asal</label>
+                    {cb_ruang_asal}
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <div class="left">
+                <!-- <input class="btn btn-default" type="button" value="Ekspor Ke Excel" style="text-transform:none;"  onclick="myForm.xls.value='yes';this.form.action='?mod=farmasi_list_obat_barang_print&is_log={LOG}';myForm.submit();" /> -->
+            <input class="btn btn-primary"  type="submit" style="text-transform:none;"  id="btn_search" name="btn_search" value="Cari" onclick="myForm.xls.value='';this.form.action='?mod=cssd&cmd=list_barang_cssd&';myForm.submit();"/>
+            </div>
+        </footer>
+	</form>
+    <form method="POST" name="act_mutasi" action="index.php?mod=cssd_noheader&cmd=act_mutasi&">
+        <input type="hidden" name="kode_mutasi" value="{kode_mutasi}">
+        <input type="hidden" name="cssdrid" value="{vcssdrid}">
+        <table width="100%" class="typ2">
+            <tr>
+                <th width="15%">Kode Barang</th>
+                <th>Nama Barang</th>
+                <th width="15%" style="text-align: center;">Stok <br>Ruangan {vruang_asal}</th>
+                <th width="15%" style="text-align: center;">Jumlah Mutasi</th>
+                <th width="10"><input type="checkbox" value="all" name="checkall" id="checkall" onclick="check_all(this.checked);" /></th>
+            </tr>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr>
+                <td>{vkode_barang}</td>
+                <td>{vnama_barang}</td>
+                <td style="text-align: center;">{vstok}</td>
+                <td><input type="text" size="10" name="jml_mutasi[{vcssdiid}]" value="0"></td>
+                <td>
+                    <input type="checkbox" name="cssdiid[{vcssdiid}]" id="cssdiid[{vcssdiid}]" value="{vcssdiid}" class="checkcssdiid" /></td>
+                </td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+        </table>
+
+        <div class="padding-10 form-bg">
+            <fieldset class="fth">
+                <div>
+                    <label>Tanggal Terima</label>
+                    <input class="float" style="width: 50%;" type='text' class='textbox' name="tgl_mutasi" value="{vtgl_mutasi}" size='11' maxlength='10'>
+                    <span class="float fas fa-calendar append" style="margin-right: 10px;" onclick="return showCalendar('tgl_mutasi', 'dd-mm-y')"></span>
+                    <input name="jam" type="hidden" id="jam" value="{TIMENOW}" size="8">
+                </div>
+            </fieldset>
+             <fieldset class="fth">
+                <div>
+                    <label>Ruangan Tujuan</label>
+                    {cb_ruang}
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <div class="left">            
+                <input class="btn btn-primary"  type="submit" style="text-transform:none;"  id="btn_simpan" name="btn_simpan" value="SIMPAN"/>
+                <input class="btn btn-default" type="button" name="batal" id="batal" value="Batal"  onClick="window.close();" />
+            </div>
+        </footer>
+    </form>
+</div>
+<!-- end penerimaan_baru.html

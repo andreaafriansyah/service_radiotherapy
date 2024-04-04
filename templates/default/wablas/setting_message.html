@@ -1,0 +1,55 @@
+<!-- START: setting_message.html-->
+
+<script type="text/javascript">
+	function add_mess (type, id)
+	{
+		NewWindow('?mod=wablas_nh&cmd=add_mess&type=' + type + "&mtwid=" + id, 'add_mess', '600', '400', 'no');
+	}
+</script>
+
+<div class="general-container">
+	<form name='frm' id='frm' method="POST" style="width: 500px" class="forms">
+		<header>{{Setting Message}}</header>
+
+		<div class="padding-10 form-bg">
+            <fieldset>
+                <div>
+                    <label>{{Type Message}}</label>
+                    {VCOMBOTYPE}
+                </div>
+            </fieldset>
+        </div>
+
+		<footer>
+			<input class="btn btn-primary" type='submit' name='btn_submit' id='btn_submit' value='{{Cari}}' />
+			<input class="btn btn-default" type='button' name='btn_add' id='btn_add' value='Tambah' onclick="add_mess(1,0)" />
+		</footer>
+	</form>
+
+	<table width="100%" class="typ1 strp">
+		<thead>
+			<tr>
+				<th width="20%">{{Type Message}}</th>
+				<th>{{Isi Message}}</th>
+				<th width="15%">{{Status}}</th>
+				<Th width='15%'>&nbsp;</Th>
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr>
+				<td align='center'>{VTYPE}</td>
+				<td>{VISI}</td>
+				<td align='center'>{VSTATUS}</td>
+				<td align='center'>
+					<input class="btn btn-default" type='button' value='Edit' onclick="add_mess(2,{VMTWID});" />
+					<input class="btn btn-default" type='button' value='Hapus' onclick="add_mess(3,{VMTWID});" />
+					<input class="btn btn-default" type='button' value='{VAKTIF}' onclick="add_mess(4,{VMTWID});" />
+				</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+	</table>
+</div>
+
+<!-- END: setting_message.html-->

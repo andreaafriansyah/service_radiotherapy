@@ -1,0 +1,92 @@
+<!-- B: report_waktu_antrian_grid.html -->
+<script type="text/javascript">
+	function update_ambil_obat(kode_trans) {
+    /* update_penyerahan_lap */
+		/*$.post("?mod=ant_farmasi_user_nh&cmd=update_transaksi2&{SID}", {kode_trans:kode_trans},function(data){
+      if (data.status == '1') {
+        alert('Update waktu penyerahan berhasil.');
+        document.getElementById('selisih_'+kode_trans).innerHTML = data.selisih;
+        document.getElementById('waktu_serah_'+kode_trans).innerHTML = data.waktu_serah;
+      } else {
+        alert('Update waktu penyerahan gagal.');
+        document.getElementById('selisih_'+kode_trans).innerHTML = data.selisih;
+      }
+    }, "json");*/
+    $.post("?mod=ant_farmasi_user_nh&cmd=update_status&from=lap&{SID}", {kode_trans:kode_trans},function(data){
+			if (data.status == '1') {
+				alert('Update waktu penyerahan berhasil.');
+				document.getElementById('selisih_'+kode_trans).innerHTML = data.selisih;
+				document.getElementById('waktu_serah_'+kode_trans).innerHTML = data.waktu_serah;
+			} else {
+				alert('Update waktu penyerahan gagal.');
+				document.getElementById('selisih_'+kode_trans).innerHTML = data.selisih;
+			}
+		}, "json");
+	}
+
+function update_trans(no_rm, no_antrian, flag_antrian, kode_trans, tipe)
+{
+	let stat = (tipe == 1) ? 'siap' : 'selesai';
+	var kata = 'Apakah resep ini sudah '+stat+'? ';
+
+	if(confirm(kata)) {
+		$.ajax({
+			url: "?mod=ant_farmasi_user_noauth&cmd=update_status",
+			type: 'get',
+			data: { no_rm, no_antrian, flag_antrian, kode_trans, tipe, from: 'lap' },
+			success: function(res) {
+				let data = JSON.parse(res);
+				if (tipe == 2) {
+					$(`#row-${kode_trans} .wkt_siap`).html(data.waktu);
+					$(`#row-${kode_trans} .selisih`).html(data.selisih);
+				} else {
+					$(`#row-${kode_trans} .wkt_serah`).html(data.waktu);
+				}
+				debugger;
+			},
+		});
+	}
+}
+</script>
+
+<table width="100%" class="typ1 strp">
+  <thead>
+  <tr>
+    <th>NO</th>
+    <th>Tgl. Registrasi</th>
+    <th>No RM</th>
+    <th>Nama Pasien</th>
+    <th>Penjamin</th>
+    <th>Nomor Resep</th>
+    <th>Waktu Transaksi</th>
+    <th>Waktu Simpan Tagihan</th>
+    <th>Waktu Obat Siap</th>
+    <th>Waktu Obat Diberikan</th>
+    <th>Selisih Waktu</th>
+  </tr>
+  </thead>
+  <tbody>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr id="row-{KODE_TRANS}">
+    <td align="center">{VNO}</td>
+    <td align="center">{VREGDATE}</td>
+    <td align="center">{VRM}</td>
+    <td>{VNAMA}</td>
+    <td>{VIFIRM_NAME}</td>
+    <td align="center">{VNORES}</td>
+    <td align="center">{VTGL_RESEP}</td>
+    <td align="center">{VWKT_BILL}</td>
+    <td class="wkt_siap" align="center">{VWKT_SIAP}</td>
+    <td class="wkt_serah" align="center">{VWKT_SERAH}</td>
+    <td class="selisih" align="left">{VSELISIH}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  </tbody>
+  <tfoot>
+  <tr><td colspan="11" class="paging">{PREVNEXT}</td></tr>
+  </tfoot>
+</table>
+<br>
+<input class="btn btn-default" type="button" value="Print" style="width:80px" onclick="NewWindow('print.php?mod=ant_farmasi_user_nh&cmd=report_waktu_antrian_prn&tgl1={tgl1}&tgl2={tgl2}&tipe_resep={tipe_resep}&status_resep={status_resep}&kode_gk={kode_gk}&firm={firm}&{SID}', 'mt_detail', 800, 600, 'yes')" />
+</div>
+<!-- E:report_time_summary_daily_grid -->

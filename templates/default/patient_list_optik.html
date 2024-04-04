@@ -1,0 +1,240 @@
+<!-- start patient_list_optik.html -->
+<script type="text/javascript">
+
+function cetakList() {
+    var dt ='';
+    
+    dt += '&search='+document.getElementById('search').value;
+    dt += '&is_inp='+document.getElementById('is_inp').value;
+    dt += '&is_mcu='+document.getElementById('is_mcu').value;
+    dt += '&xls=';
+    dt += '&d='+document.getElementById('d').value;
+    dt += '&m='+document.getElementById('m').value;
+    dt += '&y='+document.getElementById('y').value;
+    dt += '&d2='+document.getElementById('d2').value;
+    dt += '&m2='+document.getElementById('m2').value;
+    dt += '&y2='+document.getElementById('y2').value;
+    dt += '&no_rm='+document.getElementById('no_rm').value;
+    dt += '&old_rm='+document.getElementById('old_rm').value;
+    dt += '&nama='+document.getElementById('nama').value;
+    dt += '&ortu='+document.getElementById('ortu').value;
+    dt += '&alamat='+document.getElementById('alamat').value;
+    dt += '&nohp='+document.getElementById('nohp').value;
+    dt += '&date_birth='+document.getElementById('date_birth').value;
+    dt += '&did='+document.getElementById('did').value;
+    dt += '&order_by='+document.getElementById('order_by').value;
+    dt += '&cetak=yes';
+    
+    popFullScreen('print.php?mod=print_list_patient'+dt, 'print_list_patient', 1024, 768, false);
+}
+</script>
+<div class="content">
+<!-- BEGIN DYNAMIC BLOCK: search -->
+<h1>{TITLE}</h1>
+  <form action="" method="GET" name="frm" id="frm" style="width: 650px; margin: 0 auto 10px auto;">
+    <input name="mod" id="mod" type="hidden" value="{MOD}" />
+    <input name="cmd" id="cmd" type="hidden" value="{CMD}" />
+    <input name="search" id="search" type="hidden" value="yes" />
+    <!-- <input name="is_inp" id="is_inp" type="hidden" value="{is_inp}" /> -->
+    <!-- <input name="is_mcu" id="is_mcu" type="hidden" value="{is_mcu}" /> -->
+        <input type="hidden" name="xls" id="xls" value="" />
+        <input type="hidden" name="cetak" id="cetak" value="" />
+    <table width="100%">
+    <tr>
+      <td class="label" width="25%">
+        Periode :
+      </td>
+      <td>
+        <select name="d" id="d" >
+          {D}
+        </select>
+         /
+        <select name="m" id="m" >
+          {M}
+        </select>
+         /
+        <select name="y" id="y" >
+          {Y}
+        </select>
+         To
+        <select name="d2" id="d2" >
+          {D2}
+        </select>
+         /
+        <select name="m2" id="m2" >
+          {M2}
+        </select>
+         /
+        <select name="y2" id="y2" >
+          {Y2}
+        </select>
+      </td>
+    </tr>
+    <tr>
+      <td class="label">
+        Rekam Medis :
+      </td>
+      <td width="80%">
+        <input name="no_rm" type="text"  id="no_rm" value="{VRM}">
+      </td>
+    </tr>
+    <tr>
+      <td class="label">No. RM Lama</td>
+      <td><input name="old_rm" type="text"  id="old_rm" value="{VCOLDRM}" /></td>
+      </tr>
+    <tr>
+      <td class="label">
+        {Nama}:
+      </td>
+      <td>
+        <input name="nama" type="text"  id="nama" value="{NAMA}" style="width: 50%;">
+      </td>
+    </tr>
+    <tr>
+      <td class="label">
+        {Nama Ibu}:
+      </td>
+      <td>
+        <input name="ortu" type="text"  id="ortu" value="{ORTU}" style="width: 50%;">
+      </td>
+    </tr>
+    <tr>
+      <td class="label">
+        {Alamat}:
+      </td>
+      <td>
+        <input name="alamat" type="text"  id="alamat" value="{VALM}" style="width: 50%;">
+      </td>
+    </tr>
+    <tr>
+      <td class="label">
+        {No.HP}:
+      </td>
+      <td>
+        <input name="nohp" type="text"  id="nohp" value="{NOHP}">
+      </td>
+    </tr>
+    <tr>
+      <td class="label">
+        {Tgl.Lahir}:
+      </td>
+      <td>
+        <input name="date_birth" type="text"  id="date_birth" value="{VLHR}">
+        {(Contoh:21-12-1998)}
+      </td>
+    </tr>
+    <tr>
+      <td class="label">
+        {Departemen}:
+      </td>
+      <td>
+        {DEPT}
+      </td>
+    </tr>
+    <tr>
+      <td class="label">
+        {Order_By}:
+      </td>
+      <td>
+        {ORDER_BY}
+      </td>
+    </tr>
+    </table>
+    <input type="submit" name="Submit"  value="{CARI}" onclick="document.getElementById('xls').value=''; document.getElementById('cetak').value='';" />
+    <!-- <input type="submit" name="admit_lab"  value="Pendaftaran Pasien Luar" onclick="document.getElementById('xls').value=''; popFullScreen('{URL}', 'myname', 750, 900, false);" /> -->
+        <input type="button" value="Ekspor ke Excel" onclick="document.getElementById('xls').value='yes'; document.getElementById('cetak').value='yes'; document.getElementById('frm').submit();" />
+        <input type="button" value="Print" onclick="cetakList()"/>
+  </form>
+
+
+
+          <div class="listing">
+    <table width="100%">
+    <thead>
+    <tr align="center">
+      <th width="7%" rowspan="2" valign="middle">
+        {No.Urut}
+      </th>
+      <th rowspan="2" valign="middle">
+        {No.RM}
+      </th>
+      <th width="15%"  rowspan="2" valign="middle">
+        <a href="{ACT_BYNAMA}" onclick="document.locationClick=this.href;return false;">{Nama}</a>
+      </th>
+      <th width="18%" rowspan="2" valign="middle">
+        {Alamat}
+      </th>
+      <th width="5%" rowspan="2" valign="middle" style="display : none">
+        {Tipe_Kunjungan}
+      </th>
+      <th width="13%" rowspan="2" valign="middle">
+        {Keterangan}
+      </th>
+      <th width="13%" rowspan="2" valign="middle">
+        {Dokter}
+      </th>
+      <th width="10%" rowspan="2" valign="middle">
+        <a href="{ACT_BYTGL}" onclick="document.locationClick=this.href;return false;">{Tgl.Masuk}</a>
+      </th>
+      <th colspan="2">
+        {Perusahaan}
+      </th      ><!-- <td width="10%">Pilihan</td> -->
+    </tr>
+    <tr align="center">
+      <th>
+        {Nama}
+      </th>
+      <th>
+        {Surat_Jaminan}
+      </th>
+    </tr>
+        </thead>
+        <tbody>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr align="center" >
+      <td align="center">
+        {NU}
+      </td>
+      <td align="center" valign="middle">
+        {VNORM} {VOLDRM}
+      </td>
+      <td align="left">
+        <a href="{HREF}" onclick="{VON}">{VICON} {VNAMA}</a> ({VVISIT})
+      </td>
+      <td align="left">
+        {VALAMAT}
+      </td>
+      <td align="left" style="display : none">
+        {VTIPE}
+      </td>
+      <td align="left">
+        {VDEPT}
+      </td>
+      <td align="left">
+        {VDOKTER}
+      </td>
+      <td align="center">
+        {VTGL}
+      </td>
+      <td width="21%" align="center">
+        {VPRSHN}
+      </td>
+      <td width="11%" align="center">
+        {VSRT_JAMIN}
+      </td>
+      <!-- <td>&nbsp;[{PILIH}]</td> -->
+    </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+     {KOSONG}
+         </tbody>
+    <tfoot>
+    <tr>
+      <td colspan="9">
+        {PREVNEXT}
+      </td>
+    </tr>
+    </tfoot>
+    </table>
+  </div>
+</div>
+<!-- end patient_list_optik.html

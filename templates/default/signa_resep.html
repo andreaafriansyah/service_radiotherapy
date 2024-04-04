@@ -1,0 +1,44 @@
+<div class="general-container">
+	<form name="frm_search" id="frm_search" method="POST" action="" class="forms">
+		<input type="hidden" name="excel" id="excel">
+		<input type="hidden" name="mod" id="mod" value="masterdata_ruprak">
+		<input type="hidden" name="cmd" id="cmd" value="signa_resep">
+		<header>Form Pencarian Data</header>
+		<div class="padding-10 form-bg">
+			<fieldset class="hlf">
+				<div>
+					<label>Kode Signa / Deskripsi</label>
+					<input type="text" name="key" value="{key}">
+				</div>
+			</fieldset>
+			<fieldset class="hlf">
+				<div>
+					<label>Tipe Signa</label>
+					{CBTIPE}
+				</div>
+			</fieldset>
+		</div>
+		<footer>
+			<input class="btn btn-default" onclick="document.getElementById('excel').value='t';document.getElementById('mod').value='masterdata_ruprak_nh';document.getElementById('frm_search').submit();" type="button" name="cari" id="cari" value="Export Excel">
+			<input class="btn btn-primary" onclick="document.getElementById('excel').value='';document.getElementById('mod').value='masterdata_ruprak';document.getElementById('frm_search').submit();" type="button" name="cari" id="cari" value="Cari">
+		</footer>
+	</form>
+	<table width="100%" class="typ1">
+		<thead>
+			<tr>
+				<th width="1%">No</th>
+				<th width="30%">Kode Signa</th>
+				<th width="30%">Deskripsi</th>
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr>
+				<td>{no}</td>
+				<td style="text-transform: none !important;">{scode}</td>
+				<td>{sdesc}</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+	</table>
+</div>

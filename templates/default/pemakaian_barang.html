@@ -1,0 +1,284 @@
+<!-- start pemakaian_barang -->
+<script language="JavaScript">
+
+function viewPrint() {
+    
+    var idxDept=document.getElementById('kodeGk').selectedIndex;
+    var idxPoli=document.getElementById('kodePoli').selectedIndex;
+    var idxGol=document.getElementById('kodeGol').selectedIndex;
+    var data='';
+    data += '&tgl1='+document.getElementById('tgl1').value;
+    data += '&tgl2='+document.getElementById('tgl2').value;
+    data += '&jenis_laporan='+document.getElementById('jenis_laporan').value;
+    data += '&dept='+document.getElementById('kodeGk').options[idxDept].text;
+    data += '&poli='+document.getElementById('kodePoli').options[idxPoli].text;
+    data += '&gol='+document.getElementById('kodeGol').options[idxGol].text;
+    data += '&generik='+document.getElementById('generik').value;
+    
+    if(document.getElementById('jenis_laporan').value=='1' || document.getElementById('jenis_laporan').value=='5' || document.getElementById('jenis_laporan').value=='7') {
+        data += '&kodeGk='+document.getElementById('kodeGk').value;
+        data += '&asal_pasien='+document.getElementById('asal_pasien').value;
+        data += '&item='+document.getElementById('item').value;
+		//data += '&kodeGol='+document.getElementById('kodeGol').value;
+        
+    } else if(document.getElementById('jenis_laporan').value=='2') {
+        data += '&pasien='+document.getElementById('pasien').value;
+        data += '&no_rm='+document.getElementById('no_rm').value;
+		
+        
+    } else if(document.getElementById('jenis_laporan').value=='3') {
+        data += '&kodePoli='+document.getElementById('kodePoli').value;
+        data += '&item='+document.getElementById('item').value;
+        
+    } else if(document.getElementById('jenis_laporan').value=='4') {
+        data += '&kodeGol='+document.getElementById('kodeGol').value;        
+    } 
+	
+	
+	if(document.getElementById('jenis_laporan').value=='6') 
+	{
+        data += '&kode_bentuk='+document.getElementById('kode_bentuk').value; 
+		if (document.getElementById('radio1').checked)
+		{data += '&typereport=rekap';}
+		else
+		{data += '&typereport=detail';} 
+		popFullScreen('print.php?mod=farmasi_report_stat&cmd=print_pemakaian_obat_materialgroup&{SID}'+data,'Window1','menubar=no,,,toolbar=no');
+		
+    }
+	
+	else if(document.getElementById('jenis_laporan').value=='7') 
+	{
+		data += '&hour_start='+document.getElementById('hour_start').value; 
+		data += '&hour_end='+document.getElementById('hour_end').value; 
+		data += '&minute_start='+document.getElementById('minute_start').value; 
+		data += '&minute_end='+document.getElementById('minute_end').value; 
+		popFullScreen('print.php?mod=farmasi_report_stat&cmd=print_pemakaian_obat_ruanganrekap&{SID}'+data,'Window1','menubar=no,,,toolbar=no');
+	}
+    else
+	{    
+		popFullScreen('print.php?mod=print_pemakaian_obat&{SID}'+data,'Window1','menubar=no,,,toolbar=no');
+	}
+		
+    
+}
+
+function pilihLaporan() {
+    var pilih = document.getElementById('jenis_laporan').value;
+   
+    if(pilih=='1' || pilih=='7') {
+        document.getElementById(1).style.display='';      //gudang  
+        document.getElementById(2).style.display='none';  // poliklinik
+        document.getElementById(3).style.display='';	 // asal pasien
+        document.getElementById(4).style.display='';     //nama obat
+        document.getElementById(5).style.display='none'; //nama pasien
+        document.getElementById(6).style.display='none'; //norm
+		document.getElementById(7).style.display='none';  
+		document.getElementById(8).style.display='none'; //golongan
+		document.getElementById(10).style.display='none'; 
+		if(pilih=='7') {document.getElementById(11).style.display=''; }
+    }
+    else if(pilih=='2') {
+        document.getElementById(1).style.display='none';        
+        document.getElementById(2).style.display='none';
+        document.getElementById(3).style.display='none';
+        document.getElementById(4).style.display='none';
+        document.getElementById(5).style.display='';
+        document.getElementById(6).style.display='';
+        document.getElementById(9).style.display=''; 
+		document.getElementById(10).style.display='none'; 
+		document.getElementById(11).style.display='none'; 
+    }
+    else if(pilih=='3') {
+        document.getElementById(1).style.display='none';        
+        document.getElementById(2).style.display='';
+        document.getElementById(3).style.display='none';
+        document.getElementById(4).style.display='';
+        document.getElementById(5).style.display='none';
+        document.getElementById(6).style.display='none';
+		document.getElementById(10).style.display='none'; 
+		document.getElementById(11).style.display='none'; 
+    }
+    else if(pilih=='4') {
+        document.getElementById(1).style.display='none';
+        document.getElementById(2).style.display='none';
+        document.getElementById(3).style.display='none';
+        document.getElementById(4).style.display='none';
+        document.getElementById(5).style.display='none';
+        document.getElementById(6).style.display='none';
+		document.getElementById(10).style.display='none'; 
+        document.getElementById(8).style.display=''; //golongan
+		document.getElementById(11).style.display='none'; 
+    } 
+	else if(pilih=='5') {
+        document.getElementById(1).style.display='';      //gudang  
+        document.getElementById(2).style.display='none';  // poliklinik
+        document.getElementById(3).style.display='';	 // asal pasien
+        document.getElementById(4).style.display='';     //nama obat
+        document.getElementById(5).style.display='none'; //nama pasien
+        document.getElementById(6).style.display='none'; //norm
+		document.getElementById(7).style.display='none';  
+		document.getElementById(8).style.display='none'; //golongan
+		document.getElementById(9).style.display='none'; 
+		document.getElementById(10).style.display='none'; 
+		document.getElementById(11).style.display='none'; 
+    }    
+	else if(pilih=='6') {
+        document.getElementById(1).style.display='none';      //gudang  
+        document.getElementById(2).style.display='none';  // poliklinik
+        document.getElementById(3).style.display='none';	 // asal pasien
+        document.getElementById(4).style.display='none';     //nama obat
+        document.getElementById(5).style.display='none'; //nama pasien
+        document.getElementById(6).style.display='none'; //norm
+		document.getElementById(7).style.display='none';  
+		document.getElementById(8).style.display='none'; //golongan
+		document.getElementById(9).style.display='none'; 
+		document.getElementById(10).style.display=''; 
+		document.getElementById(11).style.display='none'; 
+    }    
+}
+</script>
+
+<script src="images/calendar2.js" type="text/javascript"></script>
+<script src="images/calendar2-en.js" type="text/javascript"></script>
+<script src="images/calendar2-start.js" type="text/javascript"></script>
+
+<h1>{JUDUL_PEMAKAIAN BARANG}</h1>
+<form name="frmMain" method="get" style="width:50%;" class="centered">
+<table width="100%">
+	<tr>
+		<td width='13%' class="label">Periode </td>
+		<td width="18%">
+            <input type='text' name="tgl1" id="tgl1" size="12" maxlength="10" value="{tgl1}" readonly="readonly" /> 
+            <a href="#"><img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl1', 'dd-mm-y')" /></a>
+            &nbsp;&nbsp;&nbsp;-&nbsp;&nbsp;&nbsp;
+            <input type='text' name="tgl2" id="tgl2" size="12" maxlength="10" value="{tgl2}" readonly="readonly" /> 
+            <a href="#"><img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl2', 'dd-mm-y')" /></a>
+        </td>
+	</tr>
+    <tr>
+		<td class="label">Jenis Laporan </td>
+        <td><select name="jenis_laporan" id="jenis_laporan" onchange="pilihLaporan();">
+        		<option value="5" >Laporan Pemakaian Obat dan Tuslah</option>
+                <option value="1" >Laporan Pemakaian Obat</option>
+                <option value="2" >Laporan Pemakaian Obat Per Pasien</option>
+                <option value="3" >Laporan Pemakaian Obat Ruangan/Poliklinik</option>
+                <option value="4" >Laporan Pemakaian Obat Per Golongan Barang</option>
+                <option value="6" >Laporan Pemakaian Obat Per Material Group</option>
+                <option value="7" >Laporan Rekap Pemakaian Obat</option>
+            </select>
+        </td>     
+	</tr>
+	<tr id="1">
+		<td class="label">Gudang </td>
+        <td>{CB_RUANGAN}</td>        
+	</tr>
+    <tr id="2" style="display: none;">
+		<td class="label">Poliklinik </td>
+        <td>{CB_POLI}</td>        
+	</tr>
+	<tr id="8" style="display: none;">
+		<td class="label">Golongan </td>
+        <td>{CB_GOL}</td>        
+	</tr>
+    <tr id="3">
+		<td class="label">Asal Pasien </td>
+        <td>
+        <select name="asal_pasien" id="asal_pasien">
+                <option value="1" >ALL</option>
+                <option value="2" >RAWAT JALAN</option>
+                <option value="3" >RAWAT INAP</option>
+                <option value="4" >OTC</option>
+            </select>
+        </td>
+	</tr>
+	<tr id="4">
+		<td class="label">Nama Obat </td>
+        <td><input type='text' name='item' id="item" size="43" value="{VITEM}" /></td>
+	</tr>
+	<tr id="7" style="display:none" >
+		<td class="label">Kategori Generik Obat </td>
+        <td>
+                <select name="generik" id="generik">
+                <option value="1" >ALL</option>
+                <option value="2" >Non Generik</option>
+                <option value="3" >Generik</option>
+            </select>
+        </td>
+	</tr>
+
+    <tr id="5" style="display: none;">
+		<td class="label">Nama Pasien </td>
+        <td><input type='text' name='pasien' id="pasien" size="43" value="{VITEM}" /></td>
+	</tr>
+    <tr id="6" style="display: none;">
+		<td class="label">Nomor Rekam Medis </td>
+        <td><input type='text' name='no_rm' id="no_rm" size="43" value="{VITEM}" /></td>
+	</tr>
+	<tr id="9" style="display: none;">
+		<td class="label">Nomor Registrasi </td>
+        <td><input type='text' name='noreg' id="noreg" size="43" value="{VITEM}" /></td>
+	</tr>
+    <tr id="10" style="display: none;">
+		<td class="label">Material Group </td>
+        <td>{CB_MAT}
+          <label>
+            <input type="radio" name="radio" id="radio1" value="rekap" />
+        Rekap </label>  <label>
+            <input name="radio" type="radio" id="radio2" value="detail" checked="checked" />
+        Detail </label></td> 
+	</tr>
+     <tr id="11" style="display: none;">
+		<td class="label">Jam </td>
+        <td><select name="hour_start" id="hour_start">
+          
+            
+              
+                    {OPT_HOUR}
+                
+            
+          
+        </select>
+&nbsp;:
+<select name="minute_start" id="minute_start">
+  
+  
+  
+                    {OPT_MINUTE_S}
+                
+
+
+</select>
+&nbsp;To
+<select name="hour_end" id="hour_end">
+  
+  
+  
+  
+              
+                    {OPT_HOUR_E}
+                
+            
+
+
+
+</select>
+&nbsp;:
+<select name="minute_end" id="minute_end">
+  
+  
+  
+                     {OPT_MINUTE_E}
+                
+
+
+</select>
+&nbsp;</td> 
+	</tr>
+</table> 
+<input type='button' value=" Preview " name="btnView" onclick="viewPrint();" /> &nbsp; 
+<input type='button' value=" Setting " name="btnSetting" onclick="NewWindow('?mod=setup_penandatangan_report&cmd=setup_penandatangan&{SID}', 'setup_penandatangan', 600, 300, 'yes')" /> 
+
+</form> 
+<!--<div id="tblResult">{VLIST_REPORT}</div> -->
+
+<!-- end pemakaian_barang -->  

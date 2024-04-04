@@ -1,0 +1,416 @@
+<!-- start transaksi.html --> 
+
+<div class="detail">
+
+
+<form name="form1" method="post" action="" style="float: right;">
+    <!--input type="button" name="Submit" value="Save To Person Salary" onClick="document.location='?mod=payroll_transaksi_popup&cmd=save_to_person_salary&pid={PID}&bulan={VBULAN}&tahun={VTAHUN}'"{DISABLED_SAVE_TO_PERSON_SALARY}-->
+    <input type="button" name="Submit2" value="Close" onClick="window.close();">
+</form>
+<h1>
+	Salary Calculation 
+	<span>{VBULAN_DISP} {VTAHUN}</span>
+</h1>
+
+<table width="100%">
+    <tr>
+        <td>
+            <table width="100%">
+            	<tr>
+                	<td class="label" colspan="4">Name</td>
+                </tr>
+            	<tr>
+                	<td class="name" colspan="4">{NAME_REAL} {NAME_MARGA}</td>
+                </tr>
+                <tr>
+                    <td width="20%" class="label">NIK</td>
+                    <td width="30%">{NIK}</td>
+                    <td width="20%" class="label">Status</td>
+                    <td width="30%">{STATUS}</td>
+                </tr>
+                <tr>
+                    <td class="label">PID</td>
+                    <td colspan="3">{PID}</td>
+                </tr>
+            </table>
+
+		</td>
+    </tr>
+    <tr>
+        <td>
+
+            <table width="100%">
+            <tr>
+                <td colspan="2">
+                    Item
+                </td>
+                <td width="33%">
+                </td>
+                <td>
+                    Value
+                </td>
+            </tr>
+            <tr>
+                <td colspan="2">
+                    Basic Salary
+                </td>
+                <td>
+                </td>
+                <td>
+                    {VBASICSALLARY}
+                </td>
+            </tr>
+            <tr>
+                <td colspan="2">
+                    Base Salary
+                </td>
+                <td>
+                </td>
+                <td>
+                    {VSALLARY}
+                </td>
+            </tr>
+            <tr>
+                <td colspan="2">
+                    Overtime
+                </td>
+                <td>
+                </td>
+                <td>
+                    {VOVERTIME}
+                </td>
+            </tr>
+            <!-- BEGIN DYNAMIC BLOCK: row1 -->
+            <tr>
+                <td width="4%">
+                </td>
+                <td>
+                    {VTANGGAL}{VLOCATION_OVERTIME}
+                </td>
+                <td>
+                    {VNILAI_LOCATION_OVERTIME}
+                </td>
+                <td>
+                </td>
+                <!-- END DYNAMIC BLOCK: row1 -->
+            </tr>
+            <tr>
+                <td colspan="2">
+                    THR
+                </td>
+                <td>
+                </td>
+                <td>
+                    {VTHR}
+                </td>
+            </tr>
+            <tr>
+                <td colspan="2">
+                    THR Accrued
+                </td>
+                <td>
+                    {VLAMAKERJA}
+                </td>
+                <td>
+                    {VTHRACCRUED}
+                </td>
+            </tr>
+            <tr>
+                <td colspan="3">
+                    Geograpical Bonus
+                </td>
+                <td width="31%">
+                    {VGEOGRAPHICALBONUS}
+                </td>
+            </tr>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr>
+                <td>
+                </td>
+                <td>
+                    {VLOCATION}
+                </td>
+                <td>
+                    {VNILAI}
+                </td>
+                <td>
+                </td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+            <tr>
+                <td colspan="2">
+                    Leave Payment Based On Geographical Bonus
+                </td>
+                <td rowspan="2">
+                    Jumlah Hari Cuti : {VHARICUTI}
+                </td>
+                <td rowspan="2">
+                    {VLEAVEPAYMENT}
+                </td>
+            </tr>
+            <tr>
+                <td>
+                </td>
+                <td>
+                    {DETAIL_HARI_CUTI}
+                </td>
+            </tr>
+            <tr>
+                <td colspan="2">
+                    Stand By Bulan Ini: {STANDBY_DAY} hari
+                </td>
+                <td>
+                    Dibayarkan {STANDBY_BYR} hari
+                </td>
+                <td rowspan="2">
+                    {VLEAVEPAYMENT_STANDBY}
+                </td>
+            </tr>
+            <tr>
+                <td>
+                </td>
+                <td colspan="2">
+                    {DETAIL_STANDBY_BYR}
+                </td>
+            </tr>
+            <tr>
+                <td colspan="3">
+                    Pesangon
+                </td>
+                <td>
+                    {VPESANGON}
+                </td>
+            </tr>
+            <tr>
+                <td colspan="2">
+                    Pesangon Accrued
+                </td>
+                <td>
+                     {VPENGALIPESANGON}
+                </td>
+                <td>
+                     {VPESANGONACCRUED}
+                </td>
+            </tr>
+            <tr>
+                <td>
+                </td>
+                <td colspan="2">
+                </td>
+                <td>
+                </td>
+            </tr>
+            <tr>
+                <td colspan="3">
+                     Premi Jamsostek
+                </td>
+                <td>
+                     {VPREMIJAMSOSTEK}
+                </td>
+            </tr>
+            <!-- BEGIN DYNAMIC BLOCK: row2 -->
+            <tr>
+                <td>
+                </td>
+                <td>
+                     {VJAMSOSTEKNAME} ({VPROSENTASE})
+                </td>
+                <td>
+                     {VNILAIJAMSOSTEK}
+                </td>
+                <td>
+                </td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row2 -->
+            <tr>
+                <td colspan="3">
+                     Tax Allowance
+                </td>
+                <td>
+                     {VTUNJANGANPAJAK}
+                </td>
+            </tr>
+            <tr>
+                <td colspan="4">
+                </td>
+            </tr>
+            <tr>
+                <td colspan="3">
+                     Total Income
+                </td>
+                <td>
+                     {VTOTPENDAPATAN1}
+                </td>
+            </tr>
+            <tr>
+                <td colspan="3">
+                     Total Income with Gross Up
+                </td>
+                <td>
+                     {VTOTPENDAPATAN2}
+                </td>
+            </tr>
+            <tr>
+                <td colspan="4">
+                </td>
+            </tr>
+            <tr>
+                <td colspan="3">
+                     Biaya Jabatan
+                </td>
+                <td>
+                     {VBIAYAJABATAN}
+                </td>
+            </tr>
+            <tr>
+                <td colspan="3">
+                     Biaya Jabatan2
+                </td>
+                <td>
+                     {VBIAYAJABATAN2}
+                </td>
+            </tr>
+            <tr>
+                <td colspan="3">
+                     Jamsostek Individu
+                </td>
+                <td>
+                     {VJAMSOSTEKINDIVIDU}
+                </td>
+            </tr>
+            <tr>
+                <td colspan="3">
+                     Advance
+                </td>
+                <td>
+                     {VADVANCE}
+                </td>
+            </tr>
+            <tr>
+                <td colspan="4">
+                </td>
+            </tr>
+            <tr>
+                <td colspan="3">
+                     Total Pengurang
+                </td>
+                <td>
+                     {VTOTPENGURANG1}
+                </td>
+            </tr>
+            <tr>
+                <td colspan="3">
+                     Total Pengurang with Gross Up
+                </td>
+                <td>
+                     {VTOTPENGURANG2}
+                </td>
+            </tr>
+            <tr>
+                <td colspan="4">
+                </td>
+            </tr>
+            <tr>
+                <td colspan="3">
+                     Total Sebulan
+                </td>
+                <td>
+                     {VTOTALSEBULAN}
+                </td>
+            </tr>
+            <tr>
+                <td colspan="3">
+                     Total Setahun
+                </td>
+                <td>
+                     {VTOTALSETAHUN}
+                </td>
+            </tr>
+            <tr>
+                <td colspan="3">
+                     Total Sebulan With Gross Up
+                </td>
+                <td>
+                     {VTOTALSEBULAN2}
+                </td>
+            </tr>
+            <tr>
+                <td colspan="3">
+                     Total Setahun With Gross Up
+                </td>
+                <td>
+                     {VTOTALSETAHUN2}
+                </td>
+            </tr>
+            <tr>
+                <td colspan="4">
+                </td>
+            </tr>
+            <tr>
+                <td colspan="3">
+                     PTKP (Pendapatan Tidak Kena Pajak) :
+                </td>
+                <td>
+                     {VPTKP}
+                </td>
+            </tr>
+            <tr>
+                <td colspan="3">
+                     PKP
+                </td>
+                <td>
+                     {VPKP}
+                </td>
+            </tr>
+            <tr>
+                <td colspan="3">
+                     PKP With Gross Up
+                </td>
+                <td>
+                     {VPKP2}
+                </td>
+            </tr>
+            <tr>
+                <td colspan="4">
+                </td>
+            </tr>
+            <tr>
+                <td colspan="3">
+                     PPh 21 Setahun
+                </td>
+                <td>
+                     {VPPH21SETAHUN}
+                </td>
+            </tr>
+            <tr>
+                <td colspan="3">
+                     PPh 21 Sebulan
+                </td>
+                <td>
+                     {VPPH21SEBULAN}
+                </td>
+            </tr>
+            <tr>
+                <td colspan="3">
+                     PPh 21 ditanggung pemerintah
+                </td>
+                <td>
+                     {VPPH21DITANGGUNG}
+                </td>
+            </tr>
+            <tr>
+                <td colspan="3">
+                     PPh 21
+                </td>
+                <td>
+                     {VPPH21TERUTANG}
+                </td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: rowasdf -->
+            </table>
+            
+		</td>
+    </tr>
+</table>
+</div>              
+<!-- end transaksi.html -->

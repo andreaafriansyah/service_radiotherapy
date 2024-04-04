@@ -1,0 +1,59 @@
+<script type="text/javascript">
+	$(document).ready(function(){
+	  meh_alus();
+	});
+
+	function meh_alus(){
+	  $("input,textarea,select").each(function(){MWJ_findObj($(this).attr("readonly","readonly"))});
+	  $("input,textarea,select").each(function(){MWJ_findObj($(this).css("border","none"))});
+	  $("input,textarea,select").each(function(){MWJ_findObj($(this).css("background-color","white"))});
+	  $("input[type='radio'],input[type='checkbox']").each(function(){MWJ_findObj($(this).attr("disabled","disabled"))});
+	  $('input[type=radio]').each(function () {
+	      var sThisVal = (this.checked ? $(this).replaceWith("<img src='images/ceklist.gif'></img>") : "");
+	  });
+	  $('input[type=radio]').each(function () {
+	      var sThisVal = (this.checked ? $(this).replaceWith("<img src='images/ceklist.gif'></img>") : "");
+	  });
+	  $('input[type=checkbox]').each(function () {
+	      var sThisVal = (this.checked ? $(this).replaceWith("<img src='images/ceklist.gif'></img>") : "");
+	  });
+	  $('input[type=text]').each(function () {
+	      $(this).replaceWith("&nbsp;"+$(this).val()+"");
+	  });
+	  var nama_dok = [];
+	  var x = 1;
+	  var y = 1;
+	  x = parseInt(x);
+	  y = parseInt(y);
+	  $("select").each(function(){
+	    //alert(this.options[this.selectedIndex].text);
+	    var isiNama = this.options[this.selectedIndex].text;
+	    $(this).replaceWith(isiNama);
+	  });
+	  $("input[type='button'],button,input[src='images/mark1.gif']").each(function(){MWJ_findObj($(this).css("display",""))});
+	}
+
+</script>
+
+<style type="text/css">
+	table tr th { vertical-align: middle; }
+	h2 span { text-transform: uppercase; font-weight: bold; }	
+</style>
+
+<div class="print_function" id="divButtons" >  
+    <input name="Submit" type="submit" value="Print" onclick="window.print();">
+    <input type="button" value="Close" onClick="JavaScript:window.close();">
+</div>
+
+<div id="previews" class="print" style="font-size:12pt; width: 21cm; height: 29.7cm;">
+	<table width="100%">
+		<tr>
+			<td align="center" style="vertical-align: middle;"><img src="{RSLOGO}" style="width: 80px;"></td>
+			<td align="center" style="vertical-align: middle; font-weight: bold; font-size: 18px;"><b>KOMITE PENCEGAHAN DAN PENGENDALIAN INFEKSI<br>{RSNAME}</b><br>{RSADDR} {RSCITY}<br><img src="images/bismillah.png" width="200px"><br>LEMBAR OBSERVASI KEPATUHAN KEBERSIHAN TANGAN</td>
+		</tr>
+	</table>
+	<br><br><br><br>
+	<table width="100%" style="border: 1px solid;">
+		{isi}
+	</table>
+</div>

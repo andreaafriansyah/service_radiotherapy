@@ -1,0 +1,78 @@
+<!-- start patient_diagnosa_history.html --> af
+<link href="/images/style.css" rel="stylesheet" type="text/css">
+<table width="100%"   >
+  <tr> 
+    <td width="75%" align="left">	
+	<!-- mulai : history diagnosa -->	
+	<table width="100%"  align="center"   >
+    <tr> 
+      <td width="33">{NO_REG}</td>
+      <td width="132">: {NOREG}</td>
+      <td colspan="5" rowspan="7" align="center"><img src="images/icon/i07_1.gif" align="absmiddle"> {TITLE}</td>
+		</tr>
+		<tr> 
+      <td>{NO_RM}</td>
+      <td>: {VNO_RM}</td>
+    </tr>
+    <tr> 
+      <td>{NAME_PATIENT}</td>
+      <td>: {NAME_REAL} {NAME_FAMILY}</td>
+		</tr>  
+		<tr> 
+      <td>{JNS_KEL}</td>
+      <td>: {VJNS_KEL}</td>
+		</tr>
+		<tr> 
+      <td>{UMUR}</td>
+      <td>: {VUMUR}</td>
+		</tr>
+		<tr> 
+      <td>{DOKTER}</td>
+      <td>: {NAME_DOKTER}</td>
+    </tr>
+	<tr> 
+      <td>{POLI}</td>
+      <td>: {P}</td>
+    </tr>
+    <tr> 
+      <td colspan="7"><hr> </td>
+		</tr>
+		<tr align="left"> 
+        <td height="1" colspan="7"></td>
+		</tr>
+		<tr> 
+      		<td width="33" align="center" >{KODE_ICD}</td>
+			<td align="center" width="132" >{NM_ICD}</td>
+			<td align="center" width="3%" >{KDI}</td>
+			<td width="35%" align="center" >{NDI}</td>
+			<td align="center" width="5%" >{STATUS}</td>
+			<td align="center" >{ISB}</td>
+			<td align="center" width="3%" >{FUNGSI}</td>
+		</tr>
+		<tr align="left"> 
+        <td height="1" colspan="7"></td>
+		</tr>
+<!-- BEGIN DYNAMIC BLOCK: row --> 
+    <tr> 
+      <td>{VKODE_ICD}</td>
+      <td width="132">{VNAMA_ICD}</td>
+			<td width="3%">{VKDI}</td>
+			<td width="35%">{VNDI}</td>
+			<td width="5%">{VSTATUS}</td>
+			<td align="center" width="47">{IS_B}</td>
+			<td align="center" width="3%">{VFUNGSI}</td>
+    </tr>
+<!-- END DYNAMIC BLOCK: row -->
+		<tr> 
+			<td align="center" colspan="7">{KET}</td>
+    </tr>
+  </table>  
+	<!-- end : history diagnosa -->
+	</td>
+    <td width="25%" align="right"> {MED_MENU} <br>
+      {TOADMIT} <br>
+      {ADMIT} <br>
+      {OPS_MENU} </td>
+  </tr>
+</table>
+<!-- end patient_diagnosa_history.html -->

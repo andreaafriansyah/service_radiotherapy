@@ -1,0 +1,225 @@
+<!-- start latest_rain2.html -->
+<script language="javascript">
+function export_to_excel()
+{
+	document.tampil.action = '?mod=latest_rain2&cmd=act&{SID}&xls=t';
+	document.tampil.submit();
+}
+function tampil_data()
+{
+	document.tampil.action = '?mod=latest_rain2&cmd=act&{SID}&xls=f';
+	document.tampil.submit();
+}
+function disable1(){
+            var hcid = document.getElementById('hcid').value;
+            var hrid = document.getElementById('hrid').value;
+            //alert(hcid);
+            $.post('?mod=report&cmd=show_room_class', {hcid:hcid,hrid:hrid}, 
+				function(data) {
+					$('#ruangan').html(data[0].combo);
+				}, 'json'
+			);
+}
+
+function PrinxXLS (type) {
+  $link = "cetak.php?mod=latest_rain2&cmd=act";
+  $link += "&tgl1="+tampil.tgl1.value;
+  $link += "&tgl2="+tampil.tgl2.value;
+  $link += "&inout="+tampil.inout.value;
+  $link += "&hcid="+tampil.hcid.value;
+  $link += "&hnsid="+tampil.hnsid.value;
+  $link += "&dokter_id="+tampil.dokter_id.value;
+  $link += "&alamat="+tampil.alamat.value;
+  $link += "&room_id="+tampil.room_id.value;
+  //if (tampil.hcid.value)
+    //$link += "&ruangan="+tampil.ruangan.value;
+
+  if (type == 1) {
+    $link += "&xls=t";
+    window.location.replace($link);
+  } else {
+    $link += "&print=t";
+    popFullScreen($link);
+  };
+}
+</script>
+<div class="general-container">
+<form action="?mod=latest_rain2&cmd=act&from={VFROM}" method="post" name="tampil" id="tampil" enctype="multipart/form-data" style="width: 100%;" class="forms">
+    <header>{DATA PASIEN RAWAT INAP}</header>
+    <div class="padding-10 form-bg">
+      <fieldset class="hlf">
+        <div>
+            <label class="float-fix">{PERIODA}</label>
+            <input class="float" style="width: 30%;" type="text" name="tgl1" id="tgl1" size="20" maxlength="10" readonly="readonly" value="{tgl1}" /> 
+            <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+            <input class="float" style="width: 30%;" type="text" name="tgl2" id="tgl2" size="20" maxlength="10" readonly="readonly" value="{tgl2}" /> 
+            <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl2', 'dd-mm-y')"></span>
+        </div>
+      </fieldset>
+      <fieldset class="hlf">
+        <div>
+            <label class="float-fix">Status Masuk</label>
+            {masuk_keluar}
+        </div>
+      </fieldset>
+      <fieldset class="hlf">
+        <div>
+            <label class="float-fix">Kelas</label>
+            {CBCLASS}&nbsp;&nbsp;&nbsp;{CBHNSID}
+        </div>
+      </fieldset>
+      <fieldset class="hlf">
+        <div>
+            <label class="float-fix">{ADDR}</label>
+            <input type="text" name="alamat" id="alamat" value="{VADDR}" style="width: 100%;" />
+        </div>
+      </fieldset>
+      <fieldset class="hlf">
+        <div>
+            <label class="float-fix">DOKTER YANG MERAWAT</label>
+            {CBDOKTER}
+        </div>
+      </fieldset>
+      <fieldset class="hlf">
+        <div>
+            <label class="float-fix">Ruangan</label>
+            {CBROOM}
+        </div>
+      </fieldset>
+      <fieldset class="hlf">
+        <div>
+            <label class="float-fix">PENJAMIN</label>
+            {CBPENJAMIN}
+        </div>
+      </fieldset>
+    </div>  
+    <footer>
+        <div class="left">
+            <input type="submit" class="btn btn-primary" name="login_button"  value="{Tampil}" onclick="document.tampil.login_button.disabled=true;document.tampil.login_button.bgcolor='#ABB4CC';document.tampil.login_button.value='PLEASE WAIT ....';tampil_data();" /> &nbsp;
+            <input type="button" class="btn btn-default" name="print"  value="Print" onclick="PrinxXLS(0);" /> &nbsp;
+            <input type="button" class="btn btn-default" name="xls"  value="xls" onclick="PrinxXLS(1);" />
+        </div>
+    </footer>
+</form>
+</div>
+
+<div class="general-container">
+<table width="100%" class="typ1 strp">
+<thead>
+<tr> 
+  <th width="14" rowspan="2" align="center" >{No}</th>
+  <th width="74" rowspan="2" align="center" >{No RM}</th>
+  <th width="160" rowspan="2" align="center" >{Nama Pasien} </th>
+  <th width="5" rowspan="2" align="center" >{Jenis Kelamin}</th>
+  <th width="92" rowspan="2" align="center" >{Alamat}</th>
+  <th width="10" rowspan="2" align="center" >No Handphone</th>
+  <th width="10" rowspan="2" align="center" >Agama</th>
+  <th width="92" rowspan="2" align="center" >{Penjamin}</th>
+  <th width="92" rowspan="2" align="center" >{Kelas-Ruang}</th>
+  <th width="80" rowspan="2" align="center" >{Tanggal Masuk}</th>
+  <th width="80" rowspan="2" align="center" >{Tanggal Keluar}</th>
+  <th colspan="2" align="center" >{Masuk Melalui} </th>
+  <th colspan="2" align="center" >{Kedatangan}</th>
+  <th width="139" rowspan="2" align="center" >Dokter UGD</th>
+  <th width="139" rowspan="2" align="center" >{Dokter Yg Merawat}</th>
+  <th colspan="2" align="center" {VDISP_CRM}>{Diagnosa}</th>
+  <th colspan="3" align="center" {VDISP_CRM}>{Price}</th>
+</tr>
+<tr> 
+  <th width="37" align="center"  >{IGD}</th>
+  <th width="41" align="center" >{Poli}</th>
+  <th width="41" align="center" >{Dtg}
+    <br>
+    {Sendiri} </th>
+  <th width="80" align="center" >{Rujukan}</th>
+  <th width="87" align="center" {VDISP_CRM}>{Awal}</th>
+  <th width="73" align="center" {VDISP_CRM}>{Akhir}</th>
+  <th width="98" align="center" {VDISP_CRM}>{Total}</th>
+  <th width="90" align="center" {VDISP_CRM}>{Uang Muka}</th>
+  <th width="95" align="center" {VDISP_CRM}>{Selisih}</th>
+</tr>
+</thead>
+<tbody>
+<!-- BEGIN DYNAMIC BLOCK: row -->
+<tr > 
+  <td height="18" align="right" >{VNO}</td>
+  <td align="center" >{VNORM}</td>
+  <td >{VNAMA}</td>
+  <td align="center" >{VJK}</td>
+  <td >{VALM}</td>
+  <td >{VHP}</td>
+  <td align="center">{VREL}</td>
+  <td >{VFIRM}</td>
+  <td >{VRK}</td>
+  <td align="center" >{VTGL_M}</td>
+  <td align="center" >{VTGL_K}</td>
+  <td  align="center">{VIGD}</td>
+  <td  align="center">{VPOLY}</td>
+  <td  align="center">{VSENDIRI}</td>
+  <td  align="left">{VRUJUK}</td>
+  <td >{VDOKTERUGD}</td>
+  <td >{VDOKTER}</td>
+  <td {VDISP_CRM}>{VDIAG_A}</td>
+  <td {VDISP_CRM}>{VDIAG}</td>
+  <td align="right" {VDISP_CRM}>{TOTAL}</td>
+  <td align="right" {VDISP_CRM}>{U_MUKA}</td>
+  <td align="right" {VDISP_CRM}>{SELISIH}</td>
+</tr>
+<!-- END DYNAMIC BLOCK: row -->
+</tbody>
+</table>
+<div class="tableFoot">{PREVNEXT}</div>
+</div>
+
+<script type="text/javascript">
+	if(typeof tableScroll == 'function'){tableScroll('scrolled');}
+</script>
+<script type="text/javascript">
+//icep 031013, get data JSON dari fungsi show_room_class di report.inc.php
+//ruangan = document.getElementById('ruangan').innerHTML;
+//document.getElementById('ruangan').innerHTML = "";
+//disable1();
+$(document).ready(function() {
+	$('#hcid').change(function() {
+        /*
+        $.getJSON('?mod=report&cmd=show_room_class2',{action:'getRoom', hcid:$(this).val()}, function(json){
+            $('#list_room').html('');
+                $.each(json, function(index, data) {
+                    if(index==0){
+                        $('#ruangan').append('<option value=></option>');
+                    }else{
+                        $('#ruangan').append('<option value='+data.hrid+'>'+data.ruangan+'</option>');
+                    }
+            });
+        });
+        */
+        $.post('?mod=report&cmd=show_room_class', {hcid:$(this).val()}, 
+			function(data) {
+//				$('#ruangan').html(data[0].combo);
+				
+			}, 'json'
+		);
+	});
+    
+    //untuk lantai
+    $('#hnsid').change(function() {
+        var hcid = $('#hcid').val();//alert(hcid);
+        if(hcid!=''){
+            $.post('?mod=report&cmd=show_room_class', {hcid:hcid,hnsid:$(this).val()}, 
+    			function(data) {
+ //   				$('#ruangan').html(data[0].combo);
+    				
+    			}, 'json'
+    		);
+        }
+	});
+    
+});
+
+function get_hrid(id){
+    $('#hrid').val(id);
+    return false;
+}
+</script>
+
+  <!-- end latest_rain2.html -->

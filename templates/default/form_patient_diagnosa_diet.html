@@ -1,0 +1,78 @@
+<!-- start form_patient_diagnosa_diet.html --> 
+<script language="javascript">
+function chkfrm(frm)
+{
+	if ((!checkBlank(frm.diagnosa))||(!checkBlank(frm.diet))||(frm.vstatus == 0 )||(!checkBlank(frm.keterangan))) 	return false;	
+	return true;
+}
+
+function printPreview(){
+    var data ='';
+    data = data+'&pid={PID}';
+    data = data+'&regpid={REGPID}';
+    data = data+'&viewall=1';
+    data = data+'&is_print=t';
+    //alert(data);
+    popFullScreen('?mod=print_patient_diagnosa_diet&cmd=patient_diagnosa_diet'+data,'Window1','menubar=no,,,toolbar=no');
+}
+
+</script>
+<!--h1>{Detail Diagnosa/Diet Pasien}</h1-->
+<div class="listing">
+<table width="100%">
+<tr> 
+	<th width="5%" align="center" >{No.}</th>
+	<th width="10%" align="center" >{Date}</th>
+	<th width="10%" align="center" >{Time}</th>
+	<th width="20%" align="center" >&nbsp;{Diagnosa}</th>
+	<th width="20%" align="center" >&nbsp;{Diet}</th>
+  <th width="12%" align="center" >{Keterangan}</th>
+	<th width="10%" align="center" >{USERE}</th>
+</tr>
+<!-- BEGIN DYNAMIC BLOCK: row -->
+<tr> 
+	<td align="center">{NO}</td>
+	<td align="center">{DATE}</td>
+	<td align="center">{TIME}</td>
+	<td>{DIAG}</td>
+	<td>{DIET}</td>
+  <td align="center">{KET}</td>
+	<td align="center">{VUSERE}</td>
+</tr>
+<!-- END DYNAMIC BLOCK: row -->
+<tfoot>
+<tr> 
+	<td colspan="7" align="right">{lihatsemuaarsip}</td>
+</tr>
+</tfoot>
+</table>
+</div>
+<form name="frm" id="frm" action="?mod=patient_diagnosa_diet&cmd=patient_diagnosa_diet_act&idmak={IDMAK}&pid={PID}&regpid={REGPID}&{SID}&page=ranap" method="post" onsubmit="return chkfrm(this);" enctype="multipart/form-data">
+<table width="100%">
+  <tr>
+    <td width="18%" class="label">Diagnosa</td>
+    <td><textarea name="diagnosa" rows="5"  id="diagnosa" style="width:100%;">{DIAGNOSA}</textarea></td>
+  </tr>
+  <tr>
+    <td class="label">Diet</td>
+    <td><textarea name="diet" rows="5"  id="diet" style="width:100%;">{DIET}</textarea></td>
+  </tr>
+  <tr>
+    <td class="label">Keterangan</td>
+    <td><textarea name="keterangan" rows="5"  id="keterangan" style="width:100%;">{DESC}</textarea></td>
+  </tr>
+    <tr>
+    <td class="label">Status</td>
+    <td><select id="vstatus" name="vstatus" >
+    <option value="0" ></option>
+    <option value="1">Pasien Baru</option>
+    <option value="2">Perubahan Diet</option>
+    <option value="3">Pasien Puasa</option>
+    </select>
+    </td>
+  </tr>
+</table>
+<input type="submit" name="Submit" value="{Submit}"  />
+&nbsp;<input type="button" value=" &nbsp; Print Preview &nbsp; " onclick="printPreview();" />
+</form>
+<!-- end form_patient_diagnosa_diet.html -->

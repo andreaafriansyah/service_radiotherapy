@@ -1,0 +1,83 @@
+ <!-- start assign_icd_list.html -->
+<div class="general-container">
+
+	<form class="forms" action="?mod=icd_assign" method="get">
+		<input type="hidden" name="mod" value="icd_assign">
+		<header>Filter</header>
+		<div class="padding-10 form-bg">
+			<fieldset class="fth">
+				<div>
+					<label>{Pencarian Dengan Kode}</label>
+					<input type="text" name="kode"  value="{VKODE}">
+				</div>
+			</fieldset>
+			<fieldset class="fth">
+				<div>
+					<label>{pada}</label>
+					<select name="by" >
+						<option value="0"{SEL0}>All</option>
+						<option value="1"{SEL1}>ICD</option>
+						<option value="2"{SEL2}>{Diagnosa}</option>
+					</select> 
+				</div>
+			</fieldset>
+			<fieldset class="hlf">
+				<div>
+					<label>{Cari}</label>
+					<input type="text" name="key"  value="{KEY}">
+				</div>
+			</fieldset>
+		</div>
+		<footer>
+			<input class="btn btn-primary" type="submit" name="submit"  value="{Cari}">
+		</footer>
+	</form>
+
+	<table width="100%" class="typ1 strp">
+		<div class="header">{TITLE}</div>
+		<input type="hidden" name="mod" value="add_icdgroup_assign">
+		<input type="hidden" name="igid" value="{IGID}">
+		<input type="hidden" name="min" value="{MIN}">
+		<input type="hidden" name="max" value="{MAX}">
+		<thead>
+			<tr> 
+				<th width="10%" align="center">{KODE_ICD} </th>
+				<th align="center">{NM_ICD}</th>
+				<th width="10%" align="center">{KODE_D}</th>
+				<th width="30%" align="center">{NM_D}</th>
+				<th width="15%" align="center">{FUNGSI}</th>
+			</tr>
+		</thead>
+		<!-- BEGIN DYNAMIC BLOCK: row1 -->
+		<!-- {PARENT} -->
+		<tr> 
+			<td align="center">&nbsp;{VKODE_ICD}&nbsp;</td>
+			<td>{VNAMA_ICD}</td>
+			<td align="center">&nbsp;{K}&nbsp;</td>
+			<td>{D}&nbsp;</td>
+			<td align="center">
+				<input type="button" name="" value="Edit" class="btn btn-default btn-small" onClick="NewWindow('?mod=aksi_icdassign&aksi=edit&icdid={VICDID}&row={ROW}&{SID}','assign_icd','700','200','no');return false;">
+				<input type="button" name="" value="Hapus" class="btn btn-default btn-small" onClick="return confirm('{Anda_Yakin_akan_menghapus_Data_ICD} \'{VKODE_ICD_ORG}\'?'); NewWindow('mod=icd_assign_act&aksi=delete&row={ROW}&icdid={VICDID}&{SID}','assign_icd','700','200','no');return false;">
+				<!-- <a href="?mod=aksi_icdassign&aksi=edit&icdid={VICDID}&row={ROW}&{SID}" onClick="NewWindow(this.href,'assign_icd','700','200','no');return false;"><img src="images/icon/waiting.gif" align="absmiddle"></a> -->
+				<!-- <a href="?mod=icd_assign_act&aksi=delete&row={ROW}&icdid={VICDID}&{SID}" onClick="return confirm('{Anda_Yakin_akan_menghapus_Data_ICD} \'{VKODE_ICD_ORG}\'?');"><img src="images/icon/cancel_admission.gif" align="absmiddle"></a> -->
+			</td>
+		</tr>
+		<!-- {PARENT} --> 
+		<!-- END DYNAMIC BLOCK: row1 -->
+		<tfoot> 
+			<tr>
+				<td align="center" colspan="5">
+					<input class="btn btn-small btn-default" type="button" name="submit"  value="Add ICD" onClick="NewWindow('?mod=aksi_icdassign&aksi=add&row={ROW}&igid=&','assign_icd','500','250','no');return false;">
+				</td>
+			</tr>
+			<tr>
+				<td align="center" colspan="5">{KET}</td>
+			</tr>
+			<tr>
+				<td align="center" colspan="5" class="paging">{PREVNEXT}</td>
+			</tr>
+		</tfoot>
+	</table>
+
+</div>
+<!-- end assign_icd_list.html -->

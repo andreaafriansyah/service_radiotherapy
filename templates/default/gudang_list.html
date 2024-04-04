@@ -1,0 +1,65 @@
+<!-- START: gudang_list.html -->
+<div class="general-container">
+
+	<form name="form1" method="POST" action="?mod=gudang_list&{SID}" class="forms">
+		<header>
+	        <div class="search-toggle"></div>
+
+	        {daftar gudang}
+	    </header>
+
+	    <div class="form-bg padding-10">
+	    	<fieldset>
+	            <div>
+	                <label>{nama_gudang}</label>
+	                <input type="text" name="otoritas_d" id="otoritas_d" value="" />
+	            </div>
+	        </fieldset>
+	    </div>
+
+	    <footer>
+	  		<div class="left"><input class="btn btn-small btn-default" type="button" name="Button" value="Tambah" onclick="window.location.replace('?mod=gudang_add&{SID}');" /></div>
+	        <input class="btn btn-small btn-primary" type="submit" name="Submit" value="Cari" onclick="check_one_field(this.form);" />
+	    </footer>
+	</form>
+
+	<table width="100%" class="typ1 strp">
+		<thead>
+			<tr>
+				<!--th>{no}</th-->
+				<th style="text-align:center;">{nama_gudang}</th>
+				<th style="text-align:center;">{lokasi}</th>
+				<th style="text-align:center;">{is_apotek}</th>
+				<th style="text-align:center;">{cost_center}</th>
+				<th style="text-align:center;">User & Tanggal Input</th>
+				 <th style="text-align:center;">User & Tanggal Edit</th>
+				<!--th>{is_req_gudang}</th>
+				<th>{is_farmasi}</th -->
+				<th style="text-align:center;">{aksi}</th>
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr>
+				<!--td>{vno}</td-->
+				<td style="text-align:center;">{vnama_gudang}</td>
+				<td style="text-align:center;">{vlokasi}</td>
+				<td style="text-align:center;">{vis_apotek}</td>
+				<td style="text-align:center;">{vcost_center}</td>
+				<td style="text-align:center;">{vuser_input}</td>
+				<td style="text-align:center;">{vuser_edit}</td>
+				<!--td>{vis_req_gudang}</td>
+				<td>{vis_farmasi}</td-->
+				<td style="text-align:center;">{aksiUrll}&nbsp;&nbsp;{aksiUrl}</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+		<tfoot>
+			<tr>
+				<td colspan="6" align="right" class="paging">{PREVNEXT}</td>
+			</tr>
+	  	</tfoot>
+	</table>
+
+</div>
+<!-- END: gudang_list.html -->

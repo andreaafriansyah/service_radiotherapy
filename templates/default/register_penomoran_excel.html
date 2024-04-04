@@ -1,0 +1,41 @@
+<!-- start register_penomoran_excel.html --> 
+<h1>{TITLE}</h1>
+<table width="100%">
+	<thead>
+    <tr> 
+        <th colspan="2">{NOMOR}</th>
+        <th colspan="2">{NAMA}</th>
+        <th rowspan="2">{TGL_LHR}</th>
+        <th width="100" rowspan="2">{TGL_KUNJUNG1}</th>
+        <th width="150" rowspan="2">{DOKTER}</th>
+        <th width="150" rowspan="2">{USER}</th>
+        
+    </tr>
+    <tr> 
+        <th width="20"> {URUT}</th>
+        <th width="100">{RM}</th>
+        <th width="200">{NM_REAL}</th>
+        <th width="150">{NM_FAMILY}</th>
+        <!--th width="80">{IN_HOSPITAL}</th>
+        <th width="120">{EX_HOSPITAL}</th-->
+    </tr>    
+    </thead>
+    <tbody>  			
+    <!-- BEGIN DYNAMIC BLOCK: row --> 
+    <tr>
+        <td align="center">{VNO}</td>
+        <td align="center">{VRM}</td>
+        <td>{VNM_REAL}</td>
+        <td>{VNM_FML}</td>
+        <!--td>{VIN_HOSPITAL}</td>
+        <td>{VEX_HOSPITAL}</td-->
+        <td align="center">{VTGL_LHR}</td>
+        <td align="center">{VTGL_KUNJUNG1}</td>
+        <td>{VDOKTER}</td>
+        <td>{VUSER}</td>
+        
+    </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+    </tbody>
+</table>
+<!-- end register_penomoran_excel.html -->

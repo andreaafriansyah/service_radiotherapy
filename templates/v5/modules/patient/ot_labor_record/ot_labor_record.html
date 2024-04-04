@@ -1,0 +1,268 @@
+<!-- ot_labor_record.html -->
+
+
+<div class="row padding-10">
+
+	<!-- Sections Start -->
+	<section id="widget-grid">
+	
+		<!-- Left Block -->
+		<div class="col-xs-12 col-md-2">
+			
+			{NAV}
+
+		</div>
+		
+		<!-- Right Block -->
+		<div class="col-xs-12 col-md-10 no-padding">
+			
+			<article class="col-lg-12 col-xs-12 col-sm-12">
+			
+				{PROFILE_HEADER}
+
+				<div class="row">
+					<div class="col-xs-12 col-sm-12 col-lg12">
+						<div class="well well-clr no-padding txt-color-red">
+							<div class="pull-right" id="divOrder">
+								<a id="ORDER_OR_LABOR" class="btn btn-lg btn-default" data-placement="top" data-original-title="Entry ???" data-toggle="modal" data-target="#entryModal"><i class="fa fa-edit"></i></a> 
+							</div>
+							<img src="{RELPATH}/img/icons/clipboard-checklist.png" alt="Examination Results" class="header-image">
+							<b class="font-lg">{{OT/IBS/Kamar Bedah, LDS & Penunjang Lainnya}}</b><br> <!-- myTask : penunjang lainnya -->
+							<small class="text-muted">&nbsp;</small>
+						</div>
+					</div>
+				</div>				
+
+				<section id="widget-grid" class="">
+
+					<!-- row -->
+					<div class="row">
+
+						<div class="col-xs-12 col-sm-12 col-md-12 col-lg-12">
+
+							<ul id="myTab1" class="nav nav-tabs bordered">
+								<li id="tabOperation" class="active">
+									<a href="#Operation" data-toggle="tab" data-id='Operation'>{{OT/IBS/Kamar Bedah}}</a>
+								</li>
+								<li id="tabLabor" {HIDE_LDS_MALE}>
+									<a href="#Labor" data-toggle="tab" data-id='Labor'>{{LDS}}</a>
+								</li>
+								<!-- myTask : penunjang lainnya -->
+								<!-- BEGIN DYNAMIC BLOCK: dyn_tab_medical_support -->
+								<li id="tab{dept_code}">
+									<a href="#{dept_code}" data-toggle="tab" data-id='{dept_code}'>{name_formal}</a>
+								</li>
+								<!-- END DYNAMIC BLOCK: dyn_tab_medical_support -->
+								<!--li id="tabAll">
+									<a href="#All" data-toggle="tab" data-id='All'>{{Semua Order}}</a>
+								</li-->
+							</ul>
+
+							<div id="myTabContent1" class="tab-content clear">
+
+								<!-- Operation -->
+								<div class="tab-pane fade in active" id="Operation">
+								
+									<div class="reslist" id="idOperation">
+										<table id="tblOperation" class="table table-bordered" width="100%">
+											<thead>
+												<tr>
+													<th>&nbsp;</th>
+													<th>{{Tanggal Operasi}}</th>
+													<th>{{Dipesan Oleh}}</th>
+													<th>{{Tipe}}</th>
+													<th>{{Diagnosa Awal}}</th>
+													<th>{{Disetujui Oleh}}</th>
+													<th>{{Tanggal Disetujui}}</th>
+													<th>{{Keterangan Persetujuan}}</th>
+													<th>&nbsp;</th>
+												</tr>
+											</thead>
+										</table>
+									</div>
+
+								</div>
+								<!-- Operation -->
+
+								<!-- Labor -->
+								<div class="tab-pane fade in" id="Labor">
+								
+									<div class="reslist" id="idLabor">
+										<table id="tblLabor" class="table table-bordered" width="100%">
+											<thead>
+												<tr>
+													<th>&nbsp;</th>
+													<th>{{Tanggal Order}}</th>
+													<th>{{Dipesan Oleh}}</th>
+                          <th>{{Tindakan}}</th>
+													<th width="10%">&nbsp;</th>
+												</tr>
+											</thead>
+										</table>
+									</div>
+
+								</div>
+								<!-- Labor -->
+
+								<!-- myTask : penunjang lainnya -->
+								<!-- BEGIN DYNAMIC BLOCK: dyn_div_medical_support -->
+								<div class="tab-pane" id="{div_dept_code}">
+								
+									<div class="reslist" id="id{div_dept_code}">
+										<table id="tbl{div_dept_code}" class="table table-striped table-hover font-xs" width="100%">
+											<thead>
+												<tr>
+													<th>&nbsp;</th>
+													<th>{{Tanggal}}</th>
+													<th>{{Dipesan Oleh}}</th>
+													<th>{{Tipe}}</th>
+													<th>{{Diagnosa Awal}}</th>
+													<th>{{Disetujui Oleh}}</th>
+													<th>{{Tanggal Disetujui}}</th>
+													<th>{{Keterangan Persetujuan}}</th>
+													<th>&nbsp;</th>
+												</tr>
+											</thead>
+										</table>
+									</div>
+
+								</div>
+								<!-- END DYNAMIC BLOCK: dyn_div_medical_support -->
+								<!-- Penunjang Lainnya -->
+
+								<!-- All Orders -->
+								<div class="tab-pane" id="All">
+								
+									<div class="reslist" id="idAll">
+										<table id="tblAll" class="table table-bordered" width="100%">
+											<thead>
+												<tr>
+													<th>&nbsp;</th>
+													<th>{{Tgl. Verifikasi}}</th>
+													<th>{{Keterangan}}</th>
+													<th>{{Tgl. Transaksi}}</th>
+													<th>{{Jumlah}}</th>
+													<th>{{Dokter / Perawat}}</th>
+													<th>{{Kelas}}</th>
+													<th>{{Petugas Input}}</th>													
+												</tr>
+											</thead>
+											<tfoot>
+												<tr>
+													<td colspan="7">
+														<a class="btn btn-default font-xs confirmation">{{Konfirmasi}}</a>
+													</td>
+												</tr>
+											</tfoot>
+										</table>
+									</div>
+
+								</div>
+								<!-- All Orders -->
+
+							</div>
+
+						</div>
+
+					</div>
+
+				</section>	
+
+			</article>
+
+		</div>
+	
+	</section>
+
+</div>
+
+
+<div class="modal fade" id="myModal" tabindex="-1" role="dialog" aria-labelledby="myModal" aria-hidden="true">
+	<div class="modal-dialog modal-xl">
+		<div class="modal-content padding-15">
+			<div class="modal-body"></div>
+		</div>
+	</div>
+</div>
+
+<div class="modal fade" id="myModal2" tabindex="-1" role="dialog" aria-labelledby="myModal2" aria-hidden="true">
+	<div class="modal-dialog modal-xl">
+		<div class="modal-content padding-15">
+			<div class="modal-body"></div>
+		</div>
+	</div>
+</div>
+
+<div class="modal fade" id="myModalLoading" tabindex="-1" role="dialog" aria-labelledby="myModalLoading" aria-hidden="true">
+	<div class="modal-dialog">
+		<div class="modal-content"></div>
+	</div>
+</div>
+
+<template id="tplView">
+	<a class="btn btn-default btn-xs" class="btn btn-default btn-xs" id="callView" rel="tooltip" data-placement="bottom" data-original-title="Lihat Detail Order">
+		<i class="fa fa-eye"></i>
+	</a>
+</template>
+
+<template id="tplEdit">
+	<a class="btn btn-default btn-xs" class="btn btn-default btn-xs" id="callEdit" rel="tooltip" data-placement="bottom" data-original-title="Edit Order">
+		<i class="fa fa-edit"></i>
+	</a>
+</template>
+
+<template id="tplDel">
+	<a class="btn btn-default btn-xs" class="btn btn-default btn-xs" id="callDel" rel="tooltip" data-placement="bottom" data-original-title="Hapus Order">
+		<i class="fa fa-times"></i>
+	</a>
+</template>
+
+<!-- MODAL TEMPLATE LOADING -->
+<template id="tplModalLoading">
+	<center>
+		<div class="ajax-loading-animation"><i class="fa fa-refresh fa-spin fa-5x fa-white-large-transparent80""></i></div>
+	</center>
+</template>
+
+<!-- LOAD JS FILE -->
+<script src="{RELPATH}/modules/patient/ot_labor_record/ot_labor_record.js?v={randomId}"></script>
+<style type="text/css">
+.custom-dialog {
+  position:absolute;
+  top:50% !important;
+  transform: translate(0, -50%) !important;
+  -ms-transform: translate(0, -50%) !important;
+  -webkit-transform: translate(0, -50%) !important;
+  margin:auto 5%;
+  width:90%;
+  height:80%;
+}
+.custom-content {
+  min-height:100%;
+  position:absolute;
+  top:0;
+  bottom:0;
+  left:0;
+  right:0; 
+}
+.custom-body {
+  position:absolute;
+  top:45px;
+  bottom:45px;
+  left:0;
+  right:0;
+  overflow-y:auto;
+}
+.custom-footer {
+  position:absolute;
+  bottom:0;
+  left:0;
+  right:0;
+}
+</style>
+<script type="text/javascript">
+	$(document).ready(function() {
+		{JS_COMMAND}
+	});
+</script>
+<!-- end row -->

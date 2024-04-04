@@ -1,0 +1,124 @@
+<!-- start print_penerimaan.html-->
+<script type="text/javascript">
+function printPage() 
+{ 	
+	document.getElementById('divButtons').style.display='none'; 
+	window.print();
+    document.getElementById('divButtons').style.display='';
+	return false;
+} 
+
+</script>
+
+
+<div class="print">
+<div class="print_function" id="divButtons">        
+    <input type="button" value="Print" onclick="printPage();" />
+    <input type="button" value="Close" onclick="JavaScript:window.close();" /> 
+</div>
+
+<table width="95%">
+		<tr>
+    <td>
+    <h1>
+    <div>
+    	{Kode Penerimaan}
+    	<span style="font-style: normal; font-size: 12pt; display: block; padding: 4pt;">{VKODE_TERIMA}</span>
+    </div>
+	{SURAT TERIMA BARANG}
+    <span>{Tanggal Terima} : {VTGL_TERIMA}</span>
+</h1>
+    </td>
+    </tr>
+    <tr>
+		<td>
+        
+        <table width="100%">
+            <tr>
+                <td width="20%" class="label">{No Faktur}</td>
+                <td width="30%">{VNO_FAKTUR}</td>
+                <td class="label">{Asal Barang}</td>
+                <td>{VASAL_BARANG}</td>
+            </tr>
+            <tr>
+                <td class="label">{Tgl Faktur}</td>
+                <td>{VTGL_FAKTUR}</td>
+                <td class="label">{No. PO}</td>
+                <td>{VNO_PO}</td>
+            </tr>
+            <tr>
+                <td class="label">{Cara Bayar}</td>
+                <td>{VCARA_BAYAR}</td>
+                <td class="label">{Nama Supplier}</td>
+                <td>{VNAMA_SUPP}</td>
+            </tr>
+            <tr>
+                <td class="label">{Tanggal Jatuh tempo}</td>
+                <td>{VTGL_JATUH_TEMPO}</td>
+                <td width="20%" class="label">{Penerima}</td>
+                <td width="30%">{VPENERIMA}</td>                
+            </tr>
+            <tr>
+                <td class="label">{Keterangan}</td>
+                <td colspan="3">{VKETERANGAN}</td>
+            </tr>
+        </table>
+
+
+        </td>
+    </tr>
+    <tr>
+    	<td>
+        
+        
+<table width="100%" class="bordered">
+	<thead>
+    <tr>
+        <th>NO</th>
+        <th>NAMA ITEM</th>
+        <th>Batch Number</th>
+        <th>Expired Date</th>
+        <th>JML</th>
+        <th>SATUAN</th>
+    </tr>
+    </thead>
+    <tbody>
+    <!-- BEGIN DYNAMIC BLOCK: list -->
+    <tr>
+        <td>{VNO}</td>
+        <td>{VNAMA_ITEM}</td>
+        <td>{VBATCH}</td>
+        <td align="center">{VEXP}</td>
+        <td align="right">{VJML}</td>
+        <td>{VSATUAN}</td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: list -->
+    
+    </tbody>
+</table>
+
+
+        </td>
+    </tr>
+    </table>
+        
+        
+<table width="100%" class="cleared">
+	<tr>
+		<td width="30%" align="center" style="vertical-align: bottom;">
+            
+            
+            
+            
+            (<u> {NAME} </u>)
+        </td>
+		<td width="40%"></td>
+		<td width="30%" align="center" style="vertical-align: bottom;">
+             {KOTA}, {TANGGAL_LENGKAP}
+             <br /><br /><br /><br /><br /><br /><br /><br />
+            (<u> {NAME} </u>)
+        </td>
+    </tr>
+</table>
+</div>
+<!-- end print_penerimaan.html -->

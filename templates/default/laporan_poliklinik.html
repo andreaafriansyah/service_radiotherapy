@@ -1,0 +1,139 @@
+<!-- START: laporan_poliklinik.html -->
+
+<script language="javascript">
+	function print ()
+	{
+		$link = 'print.php?mod=laporan_poliklinik';
+		$link += '&mydate='+frm.mydate.value;
+		$link += '&mydate2='+frm.mydate2.value;
+		$link += '&did='+frm.did.value;
+		$link += '&doc_id='+frm.doc_id.value;
+		$link += '&jamin='+frm.jamin.value;
+		$link += '&status_pasien='+frm.status_pasien.value;
+		$link += '&print=1&{MYSID}';
+
+		popFullScreen($link);
+	}
+
+	function print_doc ()
+	{
+		$link = 'print.php?mod=laporan_poliklinik';
+		$link += '&mydate='+frm.mydate.value;
+		$link += '&mydate2='+frm.mydate2.value;
+		$link += '&did='+frm.did.value;
+		$link += '&doc_id='+frm.doc_id.value;
+		$link += '&jamin='+frm.jamin.value;
+		$link += '&print=2&{MYSID}';
+
+		popFullScreen($link);
+	}
+
+	function printRecap ()
+	{
+		$link = 'cetak.php?mod=report_pop&cmd=laporan_poliklinik_per_dokter';
+		$link += '&tgl1='+frm.mydate.value;
+		$link += '&tgl2='+frm.mydate2.value;
+		$link += '&did='+frm.did.value;
+		$link += '&doc_id='+frm.doc_id.value;
+		$link += '&jamin='+frm.jamin.value;
+		$link += '&print=3&{MYSID}';
+
+		popFullScreen($link);
+	}
+
+	function changeDokter () {
+		var did = frm.did.value;
+
+		$.post('?mod=report_pop&cmd=get_combo_doctor', { did: did},
+			function(data) {
+				$('#td_dokter').html(data[0].combo);
+			}, 'json'
+		);
+	}
+</script>
+<div class="general-container">
+
+<h1>Laporan Harian Poliklinik Per Dokter</h1>
+dddddddddddddddddd
+<form name="frm" id="frm" action="index.php?mod=laporan_poliklinik&{MYSID}" method="post" style="width:50%; margin:auto; margin-bottom:10px;">
+	<table width="100%" border="0">
+	  	<tr>
+	    	<td class="Label">Perioda</td>
+	    	<td>
+				<input type="text" id="mydate" name="mydate" value="{TGL}" maxlength="10" size="10" />
+				<img width="16"  onclick="return showCalendar('mydate', 'dd-mm-y')" src="images/date_picker.gif" />
+	    		sampai
+				<input type="text" id="mydate2" name="mydate2" value="{TGL2}" maxlength="10" size="10" />
+				<img width="16"  onclick="return showCalendar('mydate2', 'dd-mm-y')" src="images/date_picker.gif" />
+	    	</td>
+	  	</tr>
+	  	<tr>
+	    	<td class="Label">Poliklinik</td>
+	    	<td>{VDEPT}</td>
+	  	</tr>
+	    <tr>
+		    <td class="Label">Dokter</td>
+		    <td id="td_dokter">{VDOK}</td>
+	  	</tr>
+	  	<tr>
+	  		<td class="Label">Jenis Penjamin</td>
+	  		<td>{CBPENJAMIN}</td>
+	  	</tr>
+		<tr>
+	  		<td class="Label">Status Pasien</td>
+	  		<td>{CBSP}</td>
+	  	</tr>
+	</table>
+
+    <input type="hidden" name="is_excel" id="is_excel" value="" />
+    <input type="submit" name="submit" value="Tampil" onclick="$('#is_excel').val('f');" />
+    <input type="button" name="button" value="Print" onclick="print();" />
+    <input type="button" name="button" value="Print to Dokter" onclick="print_doc();" />
+    <input type="button" name="button" value="Print Rekap" onclick="printRecap();" />
+    <input type="submit" value="Excel" onclick="$('#is_excel').val('t');" />
+    <input type="button" name="tutup" value="Tutup" onclick="window.close();" />
+</form>
+
+
+	<table width="100%">
+	  	<thead>
+	    	<tr>
+	      		<th width="1%">No</th>
+	      		<th width="4%">Tanggal Daftar</th>
+			    <th width="5%">No. Reg</th>
+			    <th>No. RM</th>
+			    <th width="13%">Nama Pasien</th>
+			    <th>JK</th>
+			    <th width="8%">Umur / Tahun</th>
+			    <th>Alamat</th>
+			    <th>Penjamin</th>
+			    <th>Pengirim</th>
+			    <th>Petugas</th>
+			    <th>Email</th>
+			    <th>Phone</th>
+			    <th>Status Pasien</th>
+	  		</tr>
+	    </thead>
+	  	<tbody>
+	  		<!-- BEGIN DYNAMIC BLOCK: row -->
+	  		{DID}
+	  		{ISI}
+	  		<!-- END DYNAMIC BLOCK: row -->
+	    </tbody>
+	</table>
+
+	<table width="20%" border="0">
+	  	<tr>
+	    	<td class="label">Total Semua pasien Poly : {JMLSMUA}</td>
+	  	</tr>
+		<tr>
+	    	<td class="label">Total Semua pasien Baru Poly : {JMLBSMUA}</td>
+	  	</tr>
+	  	<tr>
+	    	<td class="label">Total Semua pasien Lama Poly : {JMLLSMUA}</td>
+	  	</tr>
+	</table>
+
+</div>
+
+<!-- END: laporan_poliklinik.html -->

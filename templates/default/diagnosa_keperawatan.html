@@ -1,0 +1,70 @@
+<!-- diagnosa_keperawatan-->
+<script language="javascript">
+
+function pilih(kid){
+	var from 	  = '{from}';
+	var kode	  = document.getElementById('kode_'+kid).value;
+	var diagnosa  = document.getElementById('diagnosa_'+kid).value;
+
+	if (from =='a'){
+			var diagnosa_a = window.opener.document.getElementById('diagnosa_a').value+'\n';
+			window.opener.document.getElementById('diagnosa_a').value = diagnosa_a+kode+'  '+diagnosa;
+		}else if (from =='cat_perawat_a'){
+			var diagnosa_a = window.opener.document.getElementById('cat_perawat_a').value+'\n';
+			window.opener.document.getElementById('cat_perawat_a').value = diagnosa_a+kode+'  '+diagnosa;
+		}else if (from =='cat_perawat_p'){
+			var diagnosa_a = window.opener.document.getElementById('cat_perawat_p').value+'\n';
+			window.opener.document.getElementById('cat_perawat_p').value = diagnosa_a+kode+'  '+diagnosa;
+		}else{
+			var diagnosa_a = window.opener.document.getElementById('diagnosa_p').value+'\n';
+			window.opener.document.getElementById('diagnosa_p').value = diagnosa_a+kode+'  '+diagnosa;
+		}
+	}
+
+</script>
+<div class="general-container">
+
+	<h1>Diagnosa Keperawatan</h1>
+xx
+	<form name="frm" id="frm" method="POST" action="?mod=diagnosa_keperawatan&from=cat_perawat_a" class="centered" style="width: 300px;">
+		<table width="100%">
+			<tr>
+				<td class="label">Key</td>
+				<td><input type="text" name="key" id="key" value="{VKEY}" style="width: 100%" /></td>
+			</tr>
+			<tr>
+				<td class="label">{TYPE}</td>
+				<td>{CBTYPE}</td>
+			</tr>
+		</table>
+
+		<input type="submit" name="view" id="view" value="{VIEW}" />
+	</form>
+
+	<table width="100%" class="typ1 strp">
+		<thead>
+		  <tr>
+		    <th>Domain</th>
+		    <th>Kode</th>
+		    <th>Diagnosa</th>
+		    <th>Pilih</th>
+		  </tr>
+		</thead>
+		<tbody>
+		  <!-- BEGIN DYNAMIC BLOCK: row -->
+		  <tr>
+		    <td>{DOMAIN}</td>
+		    <td align="center">{KODE}<input type="hidden" id="kode_{KID}" value="{KODE}"></td>
+		    <td>{DIAGNOSA}<input type="hidden" id="diagnosa_{KID}" value="{DIAGNOSA}"></td>
+		    <td align="center">
+		    <input class="btn btn-small btn-default" type="button" value="Pilih" onClick="pilih({KID})"></td>
+		  </tr>
+		  <!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+	</table>
+
+
+
+</div>
+
+<!-- diagnosa_keperawatan-->

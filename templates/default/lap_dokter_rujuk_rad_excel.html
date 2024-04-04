@@ -1,0 +1,47 @@
+<!-- start lap_dokter_rujuk2.html -->
+<h1>Laporan Dokter Pengirim Radiologi</h1>
+<table width="100%">
+  <thead> 
+  <tr>
+    <th width="5%">{NO}</th>
+    <th width="5%">Tgl. Transaksi</th>
+    <th width="10%">NO. ORDER / NO. FOTO</th>
+    <th>NAMA DOKTER PENGIRIM</th>
+    <th>No RM</th>
+    <th>NAMA PASIEN</th>
+    <th>LOKASI ORDER</th>
+    <th>DOKER YG MERAWAT (DPJP)</th>
+    <th>NAMA INSTANSI</th>
+    <th>RS DOKTER PENGIRIM</th>
+    <th>Kategori</th>
+    <th>Treatment</th>
+    <th width="10%">{JUMLAH_RP}</th>
+   </tr> 
+    </thead>
+    <tbody>
+   	<!-- BEGIN DYNAMIC BLOCK: row -->
+  	<tr> 
+   	    <td align="center">{VNO}</td>
+        <td align="center">{VTGL_TRX}</td>
+        <td>{VNO_ORDER}</td>
+        <td>{VNAMA_DOKTER}</td>
+        <td>{VNO_RM}</td>
+        <td>{VPASIEN}</td>
+        <td>{VRUANG}</td>
+        <td>{VDPJP}</td>
+        <td>{VINSTANSI}</td>
+        <td>{VRS_DOKTER_PENGIRIM}</td>
+        <td>{vkategori}</td>
+        <td>{vtretament}</td>
+        <td align="right">{VJUMLAH_RP}</td>
+    </tr>
+	<!-- END DYNAMIC BLOCK: row -->
+  	
+  	<tr style="font-weight: bold;">
+  	  <td align="right" colspan="4">TOTAL </td>
+  	  <td align="right">{VTOTAL_ORDER}</td>
+      <td align="right">{VTOTAL_KOMISI}</td>
+	  </tr>
+	</tbody>
+</table>
+<!-- end lap_dokter_rujuk2.html -->

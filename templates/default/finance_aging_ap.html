@@ -1,0 +1,124 @@
+<!-- start finance_aging_ap -->
+
+
+<script language="javascript">
+function just_reload()
+{
+	frm.action = frm.action + '&reload=t';
+	frm.submit();
+}
+</script>
+<div class="general-container">
+
+	<form name="frm" id="frm" action="?mod=finance_ap&cmd=aging_ap" method="post">
+		<h1>Aging A/P <span>Periode : {PERTGL}</span></h1>
+		<div class="padding-10 form-bg">
+		<table width="100%"   >
+		<tr> 
+		<td width="10%" class="label">Periode</td>
+		<td>
+		<input type="text" id="sdate" name="sdate" value="{sdate}" maxlength="10" size="10" readonly="" />
+		<img width="16"  onclick="return showCalendar('sdate', 'dd-mm-y')" src="images/date_picker.gif"/>
+		&nbsp; Sampai &nbsp;
+		<input type="text" id="edate" name="edate" value="{edate}" maxlength="10" size="10" readonly="" />
+		<img width="16"  onclick="return showCalendar('edate', 'dd-mm-y')" src="images/date_picker.gif"/> 
+		</td>
+		</tr>
+		<tr>
+		<td width="10%" class="label">COA</td>
+		<td>{coaid_ap}</td>
+		<td width="10%" class="label">Supplier</td>
+		<td>{coid}</td>
+		<td class="label">Currency</td>
+		<td>{VCURRENCY}</td>
+		</tr>
+		</table>
+		</div>
+		<footer>
+			<div class="left"><input class="btn btn-default" type="button" name="xls" value="To xls" class="button" 
+			onclick="window.location.href='print.php?mod=finance_ap_noheader&xls=t&print_plain=y&__submenu=1&cmd=aging_ap&sdate='+frm.sdate.value+'&edate='+frm.edate.value+'&coid='+frm.coid.value+'&{SID}&coaid_ap='+frm.coaid_ap.value"></div>
+			<input class="btn btn-primary" type="submit" value="Submit" class="button" />
+		</footer>
+	</form>
+
+
+	<table width="100%" class="typ1 strp">
+		<thead>
+		<tr> 
+			<th width="1%" rowspan="2">NO</th>
+		  <th rowspan="2">NAMA SUPPLIER</th>
+		  <th rowspan="2">NO PO</th>
+		  <th rowspan="2">NO INVOICE</th>
+		  <th width="1%" rowspan="2">TGL INVOICE</th>
+		  <th width="1%" rowspan="2">TGL JATUH TEMPO</th>
+		  <th rowspan="2">JUMLAH UANG</th>
+      <th rowspan="2">CURRENCY</th>
+      <th rowspan="2">CURRENCY RATE</th>
+      <th rowspan="2">JUMLAH UANG ASING</th>
+		  <th colspan="5">UMUR PEMBAYARAN</th>
+ 	  </tr>
+		<tr>
+		  <th>&lt;=0</th>
+		  <th>0-30</th>
+		  <th>30-60</th>
+		  <th>60-90</th>
+		  <th>&gt;90</th>
+	  </tr>
+	  </thead>
+	  <tbody>
+<!-- BEGIN DYNAMIC BLOCK: row -->
+
+<!-- BEGIN DYNAMIC BLOCK: anak -->
+		<tr> 
+			<td>{no}</td>
+			<td nowrap="nowrap">{coname}</td>
+			<td nowrap="nowrap">{no_po}</td>
+			<td nowrap="nowrap">{ref_text}</td>
+			<td nowrap>{mydate}</td>
+			<td nowrap>{duedate}</td>
+			<td align="right" nowrap="nowrap">{myamount}</td>
+      <td align="center" nowrap="nowrap">{vcurrency}</td>
+      <td align="center" nowrap="nowrap">{vcurrency_rate}</td>
+      <td align="right" nowrap="nowrap">{myamount_curr}</td>
+			<td align="right" nowrap>{up0}</td>
+			<td align="right" nowrap>{up1}</td>
+			<td align="right" nowrap>{up2}</td>
+			<td align="right" nowrap>{up3}</td>
+			<td align="right" nowrap>{up4}</td>
+	 	</tr>		
+		<!-- END DYNAMIC BLOCK: anak -->
+		<tr> 
+			<td align="right" colspan="3" class="label">{coname}</td>
+			<td align="right" class="label">Limit  {jml_mylimit}</td>
+			<td align="right" class="label" nowrap> Sisa Limit  {jml_sisa}</td>
+			<td align="right" class="label" nowrap>Total</td>
+			<td align="right" class="label" nowrap>{jml_myamount}</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+			<td align="right" class="label" nowrap>{jml_up0}</td>
+			<td align="right" class="label" nowrap>{jml_up1}</td>
+			<td align="right" class="label" nowrap>{jml_up2}</td>
+			<td align="right" class="label" nowrap>{jml_up3}</td>
+			<td align="right" class="label" nowrap>{jml_up4}</td>
+		</tr>
+		<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+		<tfoot>
+		<tr> 
+			<td align="right" colspan="6">TOTAL</td>
+			<td align="right" nowrap>{ttl_myamount}</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+			<td align="right" nowrap>{ttl_up0}</td>
+			<td align="right" nowrap>{ttl_up1}</td>
+			<td align="right" nowrap>{ttl_up2}</td>
+			<td align="right" nowrap>{ttl_up3}</td>
+			<td align="right" nowrap>{ttl_up4}</td>
+		</tr>
+        </tfoot>
+	</table>	
+
+</div>
+<!-- end finance_aging_ap -->

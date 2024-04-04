@@ -1,0 +1,88 @@
+<!-- diagnosa_gizi-->
+<script language="javascript">
+
+function pilih(gmid){
+	var from 	  = '{from}';
+	var kode	  = document.getElementById('kode_'+gmid).value;
+	var diagnosa  = document.getElementById('diagnosa_'+gmid).value;
+	var hasil  = document.getElementById('hasil_'+gmid).value;
+
+	if (from =='a'){
+		var anthropometri = window.opener.document.getElementById('anthropometri').value+'\n';
+		var diag = window.opener.document.getElementById('diag').value;
+
+		window.opener.document.getElementById('anthropometri').value = anthropometri+kode+'  '+diagnosa+'  '+hasil;
+		window.opener.document.getElementById('anthropometri2').value = anthropometri+kode+'  '+diagnosa+'  '+hasil;
+		window.opener.document.getElementById('diag').value = kode+';'+diag;
+		window.opener.mantap();
+	}else if (from =='b'){
+		var biokimia = window.opener.document.getElementById('biokimia').value+'\n';
+		var diag = window.opener.document.getElementById('diag').value;
+
+		window.opener.document.getElementById('biokimia').value = biokimia+kode+'  '+diagnosa+'  '+hasil;
+		window.opener.document.getElementById('biokimia2').value = biokimia+kode+'  '+diagnosa+'  '+hasil;
+		window.opener.document.getElementById('diag').value = kode+';'+diag;
+		window.opener.mantap();
+	}else if (from =='c'){
+		var klinis_fisik = window.opener.document.getElementById('klinis_fisik').value+'\n';
+		var diag = window.opener.document.getElementById('diag').value;
+
+		window.opener.document.getElementById('klinis_fisik').value = klinis_fisik+kode+'  '+diagnosa+'  '+hasil;
+		window.opener.document.getElementById('klinis_fisik2').value = klinis_fisik+kode+'  '+diagnosa+'  '+hasil;
+		window.opener.document.getElementById('diag').value = kode+';'+diag;
+		window.opener.mantap();
+	}else if (from =='d'){
+		var riwayat_gizi = window.opener.document.getElementById('riwayat_gizi').value+'\n';
+		var diag = window.opener.document.getElementById('diag').value;
+
+		window.opener.document.getElementById('riwayat_gizi').value = riwayat_gizi+kode+'  '+diagnosa+'  '+hasil;
+		window.opener.document.getElementById('diag').value = kode+';'+diag;
+		window.opener.mantap();
+	}else if (from =='e'){
+		var riwayat_personal = window.opener.document.getElementById('riwayat_personal').value+'\n';
+		var diag = window.opener.document.getElementById('diag').value;
+
+		window.opener.document.getElementById('riwayat_personal').value = riwayat_personal+kode+'  '+diagnosa+'  '+hasil;
+		window.opener.document.getElementById('diag').value = kode+';'+diag;
+		window.opener.mantap();
+	}else if (from =='diag'){
+		var diag = window.opener.document.getElementById('diagnosis_gizi').value+'\n';
+
+		window.opener.document.getElementById('diagnosis_gizi').value = diag+kode+'  '+diagnosa+'  '+hasil;
+		window.opener.mantap();
+	}
+}
+
+</script>
+<h1>Diagnosa Gizi</h1>
+ss
+<div class="listing">
+<table width="100%" border="0">
+<thead>
+  <tr>
+    <th style="display: {display};">Domain</th>
+    <th>Kode</th>
+    <th>{diagnosa}</th>
+    <th style="display: {display};">Hasil</th>
+    <th>Pilih</th>
+  </tr>
+</thead>
+<tbody>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+    <td style="display: {display}">{DOMAIN}</td>
+    <td>{KODE}<input type="hidden" id="kode_{GMID}" value="{KODE}"></td>
+    <td>{DIAGNOSA}<input type="hidden" id="diagnosa_{GMID}" value="{DIAGNOSA}"></td>
+    <td style="display: {display}">{HASIL}<input type="hidden" id="hasil_{GMID}" value="{HASIL}"></td>
+    <td align="center">
+    <input type="button" value="Pilih" onClick="pilih({GMID})"></td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+</tbody>
+</table>
+
+
+
+</div>
+
+<!-- diagnosa_gizi-->

@@ -1,0 +1,25 @@
+<!-- start mcu_paket_form_edit_name.html--> 
+<body onload="tarif();">
+<p align="center">
+<img src="images/data_medis.gif" width="16" align="absmiddle"> 
+<span class="pagetitle"><b>Medical Check Up</b></span></p>
+<form name="frm" method="post" action="?mod=mcu&cmd=act_paket_mcu&mpid={vmpid}&{SID}" onSubmit="if(!checkBlank(frm.nama)) return false;}">
+<input name="mpid" type="hidden" value="{vmpid}">
+<input name="subtot" type="hidden" value="{vsubtot}">
+<input name="total" type="hidden" value="{vsubtot}">
+<input name="tipe" type="hidden" value="{vtipe}">
+  <table width="100%"    >
+    <tr> 
+      <td colspan="5" class="subhead_double">{Paket_MCU}</td>
+    </tr>
+    <tr> 
+      <td colspan="2">&nbsp;{Nama_Paket}</td>
+      <td width="85%" colspan="3"><input type="text" name="nama"  value="{package_name}"></td>
+    </tr>
+  </table>  
+  <br>
+  <input type="submit" name="Submit" value="{Simpan}" >
+  <input name="button" type="button"  onClick="window.close();" value="{Tutup}">
+</form>
+</body>
+<!-- start mcu_paket_form_edit_name.html-->

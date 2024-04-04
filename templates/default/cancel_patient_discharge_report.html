@@ -1,0 +1,124 @@
+<!-- start cancel_patient_discharge_report.html -->
+<script type="text/javascript">
+  function printPreview (type) {
+    $link = "cetak.php?mod=report_pop&cmd=cancel_patient_discharge_report&command=act";
+    $link += "&tgl1="+tampil.tgl1.value;
+    $link += "&tgl2="+tampil.tgl2.value;
+    $link += "&did="+tampil.did.value;
+
+        //$link += "&hcid="+tampil.hcid.value;
+    //$link += "&wing="+tampil.wing.value;
+    $link += "&no_rm="+tampil.no_rm.value;
+    $link += "&patient_name="+tampil.patient_name.value;
+
+    if (type == 1) {
+      $link += "&is_excel=1";
+      window.location.replace($link);
+    } else if (type == 2) {
+      $link += "&is_rekap=1";
+      popFullScreen($link);
+    } else {
+      $link += "&is_print=1";
+      popFullScreen($link);
+    };
+  }
+
+
+  $(document).ready(function() {
+    {SCRIPT_INJECT}
+  });
+</script>
+<div class="popwrap">
+    <div class="general-container">
+
+        <form action="?mod=report_pop&cmd=cancel_patient_discharge_report&command=act" method="post" name="tampil" enctype="multipart/form-data" class="forms">
+          <input type="hidden" name="report_type" value="{report_type}">
+            <header>{JUDUL}</header>
+            <div class="padding-10 form-bg">
+                <fieldset class="fot">
+                    <div>
+                        <label class="float-fix">Periode Pembatalan Pasien Keluar</label>
+                        <input type="text" class="float" style="width: 32%;" name="tgl1" id="tgl1" size="20" maxlength="10" readonly="readonly" value="{tgl1}" />
+                        <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+                        <span class="float append text" style="border-right: none;"> - </span>
+                        <input type="text" class="float" style="width: 32%;" name="tgl2" id="tgl2" size="20" maxlength="10" readonly="readonly" value="{tgl2}" />
+                        <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl2', 'dd-mm-y')"></span>
+                    </div>
+                </fieldset>
+                <fieldset class="fot">
+                    <div>
+                        <label>Nama Pasien</label>
+                        <input type="text" name="patient_name" value="{patient_name}">
+                    </div>
+                </fieldset>
+                <fieldset class="fot">
+                    <div>
+                        <label>No. RM</label>
+                        <input type="text" name="no_rm" value="{no_rm}">
+                    </div>
+                </fieldset>
+
+
+                  <fieldset class="fot">
+                        <div>
+                            <label>Department</label>
+                            {CB_DEPT}
+                        </div>
+                    </fieldset>
+
+            </div>
+            <footer>
+                <div class="left">
+                        <p1 style="color:red;font-weight:bold" >Note : Laporan Batal Pasien Keluar mulai berlaku per tanggal 04 April 2024 09:00</p1>
+                    <!-- <input type="button" class="btn btn-default" name="print" value="Cetak" onclick="printPreview(0);" />&nbsp; -->
+                    <!-- <input type="button" class="btn btn-default" name="xls" value="Ekspor ke Excel" onclick="printPreview(1);" /></p> -->
+                </div>
+                <input type="button" class="btn btn-default" name="xls" value="Ekspor ke Excel" onclick="printPreview(1);" />
+                <input type="submit" class="btn btn-primary" name="login_button" class="buttons" value="Tampil" onClick="document.tampil.login_button.disabled=true;document.tampil.login_button.bgcolor='#ABB4CC';document.tampil.login_button.value='PLEASE WAIT ....';document.tampil.submit();">
+            </footer>
+        </form>
+
+        <table width="100%" id="mainTable" class="typ1">
+            <thead>
+            <tr>
+              <th rowspan="2">No</th>
+              <th rowspan="2">Tgl/Jam Registrasi</th>
+              <th rowspan="2">No RM</th>
+              <th rowspan="2">Nama Pasien</th>
+              <th rowspan="2">No. Registrasi</th>
+              <th rowspan="2">Department</th>
+              <th rowspan="2">Tgl/Jam Pembatalan</th>
+              <th rowspan="2">Petugas</th>
+            </tr>
+            </thead>
+            <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr>
+              <td>{VNO}</td>
+              <td>{VTGL}</td>
+              <td>{VNORM}</td>
+              <td>{VNAMAPASIEN}</td>
+              <td>{VNOREG}</td>
+              <td>{VDEPT}</td>
+              <td>{VCANCELON}</td>
+              <td>{VCANCELBY}</td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+            </tbody>
+        </table>
+        <table width="100%" class="typ1">
+        <tfoot>
+                <tr>
+                        <td colspan="16" align="left" class="paging">{PREVNEXT}</td>
+                </tr>
+        </tfoot>
+        </table>
+
+    </div>
+</div>
+
+<script type="text/javascript">
+        //if(typeof tableScroll == 'function'){tableScroll('mainTable');}
+</script>
+
+<!-- end cancel_patient_discharge_report.html -->

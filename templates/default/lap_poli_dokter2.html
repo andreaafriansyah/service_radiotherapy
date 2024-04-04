@@ -1,0 +1,79 @@
+<!-- start lap_poli_dokter2.html -->
+<script language="JavaScript">
+function stepdown(pid)
+{
+	window.opener.location = "?mod=patient_select&pid="+ pid +"&cmd=view_detail";
+	window.close();
+}
+function printPage() 
+{ 	//alert('{JMLID}');
+	document.getElementById('to_excel').style.display='none'; 
+    document.getElementById('to_print').style.display='none';
+    document.getElementById('lihat').style.display='none';
+    document.getElementById('loadClass1').className= 'print';
+    //document.getElementById('loadClass2').className= 'print';
+    for (i=1;i<={JMLID};i++){
+        document.getElementById('lihat'+i).style.display='none'; 
+    }
+	window.print();
+    document.getElementById('to_excel').style.display='';
+    document.getElementById('to_print').style.display='';
+    document.getElementById('lihat').style.display='';
+    document.getElementById('loadClass1').className= 'listing';
+    //document.getElementById('loadClass2').className= 'listing';
+    for (i=1;i<={JMLID};i++){
+        document.getElementById('lihat'+i).style.display=''; 
+    }
+	return false;
+} 
+function printPreview(){
+    var data ='';
+    
+    data = data+'&tgl1='+document.getElementById('tgl1').value;
+    data = data+'&tgl2='+document.getElementById('tgl2').value;
+    data = data+'&dept='+document.getElementById('dept').value;
+    data = data+'&is_excel=2';
+    //alert(data);
+    popFullScreen('print.php?mod=report_poli_dokter_tablist'+data,'Window1','menubar=no,,,toolbar=no');
+}
+</script>
+<div class="tableTitle" style="display: {DTABEL};">{DATE}</div>
+<div id="loadClass1" class="listing">
+<table width="100%" id="scrolled">
+  
+  <thead>
+  <tr > 
+    <th >{Dokter}</th>
+    <th align="center">{Batal Registrasi}</th>
+    <th align="center">{Pasien Teregistrasi}</th>
+    <th align="center">{Pasien Umum}</th>
+    <th>{Pasien Perusahaan}</th>
+    <th id="lihat">{Lihat}</th>
+  </tr>
+  </thead>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr bgcolor="{VBG}"> 
+    <td>&nbsp;&nbsp;{VDOK}</td>
+    <td align="center">{VJUM_CANCEL}</td>
+    <td align="center">{VJUM_P_ALL}</td>
+    <td align="center">{VJUM_P_UMUM}</td>
+    <td align="center">{VJUM_P_FIRM}</td>
+    <td align="center" id="lihat{ID}">{VDE}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  <tfoot>
+  <tr > 
+    <td colspan="6"></td>
+  </tr>
+  </tfoot>
+</table>
+{EXCEL} &nbsp;<!--input type="button" value="Print Page" onclick="printPage();" id="to_print" style="display: {PRINT};" /-->
+<input type="button" value="Print Preview" onclick="printPreview();" style="display: {PRINT};" />
+
+</div>
+
+<script type="text/javascript">
+	if(typeof tableScroll == 'function'){tableScroll('scrolled');}
+</script>
+
+<!-- end lap_poli_dokter2.html -->

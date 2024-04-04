@@ -1,0 +1,29 @@
+<!-- start fixed_asset_update_fa.html -->
+<div class="general-container">
+	
+	<form action="?mod={MOD}&cmd=update_fa_act&__submenu={SUB}&{SID}" method="post" name="frm" class="forms">
+		<header>PENYUSUTAN AKTIVA TETAP PER BULAN</header>
+		<div class="padding-10 form-bg">
+			<div>{MSG}</div>
+			<fieldset style="width: 20%">
+				<div>
+					<label class="float-fix">Depresiasi pada</label>
+					<input type="text" class="float" style="width: 30%;" name="depreon" value="{depreon}" size="11" maxlength="10" />
+					<span class="float fas fa-calendar-alt append" onclick="return showCalendar('depreon', 'mm-y')"></span>
+					<input name="radiobutton" type="hidden" value="true"/>  
+				</div>
+			</fieldset>
+			<fieldset style="width: 80%">
+				<div>
+					<label>Depresiasi per kode F/A</label>
+					<input type="text" class="box" name="facode" value="{facode}" size="24"/>
+				</div>
+			</fieldset>
+		</div>
+		<footer>
+			<input class="btn btn-primary" type="button"  name="save" value="Susutkan" onclick="if(confirm('Lakukan Penyusutan ?')) frm.submit();"/>
+		</footer>
+	</form>
+	{ECHO}
+</div>
+<!-- end fixed_asset_update_fa.html -->

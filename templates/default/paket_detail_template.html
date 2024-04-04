@@ -1,0 +1,265 @@
+<!-- START paket_detail_template.html -->
+<script language="javascript">
+function edit_tgl_paket(ppid)
+{
+	var href;
+	href = '?mod=kasir_paket_detail&cmd=edit_tgl_paket&regpid={REGPID}&ppid='+ ppid +'&{SID}';
+	NewWindow(href,'edit_item',400,400,'yes');
+}
+
+function edit_item(bprid)
+{
+	var href;
+	nmod = document.getElementById('newmode['+bprid+']');
+	ppid = document.getElementById('ppid['+bprid+']');
+	is_mcu = document.getElementById('is_mcu['+bprid+']');
+	href = '?mod=kasir_paket_detail&cmd=edit_item&regpid={REGPID}&pid={PID}&bprid='+ bprid +'&newmode=' + nmod.value + '&ppid='+ppid.value+'&is_mcu='+is_mcu.value+'&{SID}';
+	NewWindow(href,'edit_item',800,400,'yes');
+	//return false;
+}
+
+function cek_std_price(mybprid)
+{
+	var myuse_std = document.getElementById('use_std['+mybprid+']').checked;
+	if(myuse_std==true)
+	{
+		$.post('?mod=kasir_paket_detail&cmd=get_harga_std',{mybprid:mybprid,myregpid:{REGPID}},
+			function(data) 
+			{
+				var tmphasil = $.evalJSON(data);
+				
+				var hasil = tmphasil[0];
+				var cost_dr = tmphasil[1];
+								
+				if(hasil > 0)
+				{
+					document.getElementById('newtxtskb['+mybprid+']').value = 0;
+					document.getElementById('newtxtiur['+mybprid+']').value = document.getElementById('newnumcount['+mybprid+']').value * hasil;
+					document.getElementById('newshare_dr['+mybprid+']').value = document.getElementById('newnumcount['+mybprid+']').value * cost_dr;
+				}
+				else
+				{
+					document.getElementById('newtxtskb['+mybprid+']').value = document.getElementById('txtskb['+mybprid+']').value;
+					document.getElementById('newtxtiur['+mybprid+']').value = document.getElementById('txtiur['+mybprid+']').value;
+					document.getElementById('newshare_dr['+mybprid+']').value = document.getElementById('share_dr['+mybprid+']').value;
+				}
+			}
+        );	
+	}	
+	else
+	{
+		document.getElementById('newtxtskb['+mybprid+']').value = document.getElementById('txtskb['+mybprid+']').value;
+		document.getElementById('newtxtiur['+mybprid+']').value = document.getElementById('txtiur['+mybprid+']').value;
+		document.getElementById('newshare_dr['+mybprid+']').value = document.getElementById('share_dr['+mybprid+']').value;
+	}
+}
+
+
+function cek_use_selisih_umum(mybprid)
+{
+	var myuse_selisih_umum = document.getElementById('use_selisih_umum['+mybprid+']').checked;
+	var myppid = document.getElementById('ppid['+mybprid+']').value;
+	var myjaminan = document.getElementById('jaminan_hcid').value;
+	
+	if(myuse_selisih_umum==true)
+	{
+		document.getElementById('use_selisih_jamin['+mybprid+']').checked = false;
+		
+		if(myppid=='' && myjaminan=='')
+		{
+			alert('PILIH JAMINAN KELAS UNTUK TAGIHAN DILUAR PAKET TERLEBIH DAHULU.');
+			document.getElementById('jaminan_hcid').focus() ;
+			document.getElementById('use_selisih_umum['+mybprid+']').checked = false;
+			return;
+		}
+		
+		$.post('?mod=kasir_paket_detail&cmd=get_selisih_umum',{mybprid:mybprid,myregpid:{REGPID},myppid:myppid,jaminan:myjaminan},
+			function(data) 
+			{
+				var tmphasil = $.evalJSON(data);
+				
+				var hasil = tmphasil[0];
+				var cost_dr = tmphasil[1];
+				
+				if(hasil >= 0)
+				{
+					document.getElementById('newtxtskb['+mybprid+']').value = 0;
+					document.getElementById('newtxtiur['+mybprid+']').value = document.getElementById('newnumcount['+mybprid+']').value * hasil;
+					document.getElementById('newshare_dr['+mybprid+']').value = document.getElementById('newnumcount['+mybprid+']').value * cost_dr;
+				}
+				else
+				{
+					document.getElementById('newtxtskb['+mybprid+']').value = document.getElementById('txtskb['+mybprid+']').value;
+					document.getElementById('newtxtiur['+mybprid+']').value = document.getElementById('txtiur['+mybprid+']').value;
+					document.getElementById('newshare_dr['+mybprid+']').value = document.getElementById('share_dr['+mybprid+']').value;
+				}
+			}
+        );	
+		document.getElementById('newtxtiur['+mybprid+']').readOnly = false;
+	}	
+	else
+	{
+		if(myppid == '')
+		{
+			document.getElementById('newtxtskb['+mybprid+']').value = document.getElementById('txtskb['+mybprid+']').value;
+			document.getElementById('newtxtiur['+mybprid+']').value = document.getElementById('txtiur['+mybprid+']').value;
+		}
+		else
+		{
+			document.getElementById('newtxtskb['+mybprid+']').value = 0;
+			document.getElementById('newtxtiur['+mybprid+']').value = 0;
+		}
+		document.getElementById('newshare_dr['+mybprid+']').value = document.getElementById('share_dr['+mybprid+']').value;
+		document.getElementById('newtxtiur['+mybprid+']').readOnly = true;
+	}
+}
+
+function cek_use_selisih_jamin(mybprid)
+{
+	var myuse_selisih_jamin = document.getElementById('use_selisih_jamin['+mybprid+']').checked;
+	var myppid = document.getElementById('ppid['+mybprid+']').value;
+	var myjaminan = document.getElementById('jaminan_hcid').value;
+	
+	if(myuse_selisih_jamin==true)
+	{
+		document.getElementById('use_selisih_umum['+mybprid+']').checked = false;
+		
+		if(myppid=='' && myjaminan=='')
+		{
+			alert('PILIH JAMINAN KELAS UNTUK TAGIHAN DILUAR PAKET TERLEBIH DAHULU.');
+			document.getElementById('jaminan_hcid').focus() ;
+			document.getElementById('use_selisih_jamin['+mybprid+']').checked = false;
+			return;
+		}
+		
+		$.post('?mod=kasir_paket_detail&cmd=get_selisih_jamin',{mybprid:mybprid,myregpid:{REGPID},myppid:myppid,jaminan:myjaminan},
+			function(data) 
+			{
+				var tmphasil = $.evalJSON(data);
+				
+				var hasil = tmphasil[0];
+				var cost_dr = tmphasil[1];
+								
+				if(hasil >= 0)
+				{
+					document.getElementById('newtxtskb['+mybprid+']').value = 0;
+					document.getElementById('newtxtiur['+mybprid+']').value = document.getElementById('newnumcount['+mybprid+']').value * hasil;
+					document.getElementById('newshare_dr['+mybprid+']').value = document.getElementById('newnumcount['+mybprid+']').value * cost_dr;
+				}
+				else
+				{
+					document.getElementById('newtxtskb['+mybprid+']').value = document.getElementById('txtskb['+mybprid+']').value;
+					document.getElementById('newtxtiur['+mybprid+']').value = document.getElementById('txtiur['+mybprid+']').value;
+					document.getElementById('newshare_dr['+mybprid+']').value = document.getElementById('share_dr['+mybprid+']').value;
+				}
+			}
+        );	
+		document.getElementById('newtxtiur['+mybprid+']').readOnly = false;
+	}	
+	else
+	{
+		if(myppid == '')
+		{
+			document.getElementById('newtxtskb['+mybprid+']').value = document.getElementById('txtskb['+mybprid+']').value;
+			document.getElementById('newtxtiur['+mybprid+']').value = document.getElementById('txtiur['+mybprid+']').value;
+		}
+		else
+		{
+			document.getElementById('newtxtskb['+mybprid+']').value = 0;
+			document.getElementById('newtxtiur['+mybprid+']').value = 0;
+		}
+		document.getElementById('newshare_dr['+mybprid+']').value = document.getElementById('share_dr['+mybprid+']').value;
+		
+		document.getElementById('newtxtiur['+mybprid+']').readOnly = true;
+	}
+}
+
+function cek_input(obj){
+	var rdijamin  	= $(obj).parent().parent().find(".real_dijaminnya").val();
+	var rwajib_bayar = $(obj).parent().parent().find(".real_wajib_bayarnya").val();
+	var rdw = parseFloat(rdijamin) + parseFloat(rwajib_bayar);
+	
+	var myppid  	= $(obj).parent().parent().find(".myppid").val();
+	
+	var dijamin  	= $(obj).parent().parent().find(".dijaminnya").val();
+	var wajib_bayar = $(obj).parent().parent().find(".wajib_bayarnya").val();
+	var dw = parseFloat(dijamin) + parseFloat(wajib_bayar);
+
+	if(dw<rdw && myppid == ''){
+		alert('Total dijamin plus wajib bayar sekarang tidak boleh lebih kecil dari total sebelumnya');
+		$(obj).parent().parent().find(".dijaminnya").val(rdijamin);
+		$(obj).parent().parent().find(".wajib_bayarnya").val(rwajib_bayar);
+		return false;
+	}
+	
+}
+</script>
+
+<table width="100%" class="typ1 strp">
+	<thead>
+        <tr>
+            <th align="left">{VPAKET_NAME} &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; {JAMINKELAS}</th>
+            <th width="1%" align="center" {DISPEDIT}><a href="#" onclick="edit_tgl_paket({PPID});">[EDIT]</a></th>
+            <th width="1%" align="right" nowrap="nowrap">{TTARIF} :{VTARIF}</th>
+            <th width="1%" align="right" nowrap="nowrap">{TSKB} :{SKB}</th>
+            <th width="1%" align="right" nowrap="nowrap">{TIUR BAYAR} :{IURBAYAR}</th>
+        </tr>
+	</thead>
+</table>
+<table width="100%" class="typ1 strp">
+	<thead>
+  <tr align="center">
+    <td class="label" width="1%" rowspan="2"><strong>{NO}.</strong></td>
+    <td class="label" rowspan="2" style="display:{VIEWPICK}" ><strong>{Pick}</strong></td>
+    <td class="label" rowspan="2"><strong>{WAKTU TINDAKAN}</strong></td>
+    <td class="label" rowspan="2"><strong>{ITEM}</strong></td>
+    <td class="label" rowspan="2"><strong>STAT</strong></td>
+    <td class="label" width="1%" rowspan="2"><strong>{QTY}</strong></td>
+    <td class="label" rowspan="2" style="display:{VDISPAA}"><strong>{HARGA}</strong></td>
+    <td class="label" width="60" colspan="2" style="display:{VDISPBB}"><strong>{SELISIH}</strong></td>
+    <td class="label" width="1%" rowspan="2" style="display:{VDISP}"><strong>STD</strong></td> <!-- style="display:{VDISPSHARE}"--> 
+    <td class="label" width="1%" rowspan="2"><strong>{SHAREDR}</strong></td>
+    <td class="label" width="1%" rowspan="2" style="display:{VDISP}"><strong>{DIJAMIN}</strong></td>
+    <td class="label" width="1%" rowspan="2" style="display:{VDISP}"><strong>{WAJIB BAYAR}</strong></td>
+    <td class="label" width="1%" rowspan="2" style="display:{VDISPEDIT}"><strong>{FUNGSI}</strong></td>
+  </tr>
+  <tr align="center">
+    <td class="label" style="display:{VDISPBB}"><strong>{UMUM}</strong></td>
+    <td class="label" style="display:{VDISPBB}"><strong>{JAMIN}</strong></td>
+  </tr>
+  </thead>
+
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr> 
+    <td align="center" nowrap="nowrap">{VNO}<input name="no[{VNO}]" type="hidden" id="no[{VNO}]" value="{BPRID}" /></td>
+    <td align="center" style="display:{VIEWPICK}"><input type="checkbox" name="mypick[{BPRID}]" id="mypick[{BPRID}]" value="{BPRID}" onchange="check_mypick(this);" /></td>
+    <td align="center">&nbsp;{VORDERDATE}&nbsp;</td>
+    <td><a href="#" onclick="javascript: edit_item({BPRID}); return false;">{VITEM}</a></td>
+    <td align="center"><div id="updstat[{BPRID}]"></div></td>
+    <td align="center">{VQTY}
+    <input type="hidden" name="newnumcount[{BPRID}]" id="newnumcount[{BPRID}]" value="{VQTY}" /></td>
+    <td align="right" style="display:{VDISPAA}"><strong>{VAMOUNT}</strong></a></td>
+    <td align="center" style="display:{VDISPBB}"><input name="use_selisih_umum[{BPRID}]" id="use_selisih_umum[{BPRID}]" type="checkbox" onchange="cek_use_selisih_umum({BPRID});" /></td>
+    <td align="center" style="display:{VDISPBB}"><input name="use_selisih_jamin[{BPRID}]" id="use_selisih_jamin[{BPRID}]" type="checkbox" onchange="cek_use_selisih_jamin({BPRID});"/></td>
+    <td align="center" style="display:{VDISP}"><input name="use_std[{BPRID}]" id="use_std[{BPRID}]" type="checkbox" onchange="cek_std_price({BPRID});" {DISABLEPAKET} /></td>
+    <td align="right"> <!-- style="display:{VDISPSHARE}">-->
+    <input name="share_dr[{BPRID}]" id="share_dr[{BPRID}]" type="hidden" value="{VSHAREDR}" />
+    <input name="newshare_dr[{BPRID}]" type="text" id="newshare_dr[{BPRID}]" value="{VSHAREDR}" size="10" maxlength="14" style="text-align:right"  onkeypress="return cek_angka(event);" readonly="readonly" /></td>
+    <td align="center" style="display:{VDISP}">
+    <input name="txtskb[{BPRID}]" id="txtskb[{BPRID}]" type="hidden" value="{CURRSKB}" class="real_dijaminnya" />
+    <input name="newtxtskb[{BPRID}]" type="text" id="newtxtskb[{BPRID}]" value="{NEWSKB2}" size="10" maxlength="14" style="text-align:right" {READOPAKET}  onBlur="cek_input(this);" class="dijaminnya" onkeypress="return cek_angka(event);" />    </td>
+    <td align="center" style="display:{VDISP}">
+    <input name="txtiur[{BPRID}]" id="txtiur[{BPRID}]" type="hidden" value="{CURRIUR}" class="real_wajib_bayarnya" />
+    <input name="newtxtiur[{BPRID}]" type="text" id="newtxtiur[{BPRID}]" value="{NEWIUR2}" size="10" maxlength="14" style="text-align:right" {READOPAKET}  onBlur="cek_input(this);" class="wajib_bayarnya" onkeypress="return cek_angka(event);" />    </td>
+  	<td align="center" style="display:{VDISPEDIT}">
+    		<input type="hidden" name="lastmode[{BPRID}]" id="lastmode[{BPRID}]" value="{LASTMODE}" />
+        <input type="hidden" name="newmode[{BPRID}]" id="newmode[{BPRID}]" value="{NEWMODE}" />
+        <input type="hidden" name="currppid[{BPRID}]" id="currppid[{BPRID}]" value="{PPID}" />
+        <input type="hidden" name="ppid[{BPRID}]" id="ppid[{BPRID}]" value="{PPID}" class="myppid" />
+        <input type="hidden" name="is_mcu[{BPRID}]" id="is_mcu[{BPRID}]" value="{ISMCU}" />
+ 				[<a href="#" onclick="javascript: edit_item({BPRID}); return false;">Edit</a>]</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+</table>
+<br />
+  <!-- END paket_detail_template.html -->

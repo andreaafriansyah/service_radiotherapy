@@ -1,0 +1,55 @@
+<!-- start pricelist_markup_tarif.html -->
+<script>
+function ubah(myindex)
+{
+	document.getElementById('namagroup').value = document.getElementById('fgid').options[myindex].text;
+}
+</script>
+
+<div class="general-container">
+
+
+	<form name="form1" method="post" action="?mod=pricelist&cmd=markup_tarif&action=save&{SID}" onsubmit="if (!confirm('Ubah tarif ?')) {return false;}else{form1.Submit.value='Please Wait ...';form1.Submit.disabled='disabled';}" class="forms">
+		<header>{TITLE}</header>
+		<div class="padding-10 form-bg">
+			<fieldset class="thd">
+				<div>
+					<label>Periode Tarif</label>
+					{CMBPERIODETARIF}
+				</div>
+			</fieldset>
+			<fieldset class="thd" style="display:{SHOWCG}">
+				<div>
+					<label>{Group}</label>
+					{CGCOMBO}
+				</div>
+			</fieldset>
+			<fieldset class="thd" style="display:{SHOWCG}">
+				<div>
+					<label>{NamaGroup}</label>
+					<input type="text" name="namagroup" id="namagroup"/>
+				</div>
+			</fieldset>
+		</div>
+		<header>Tarif</header>
+		<div class="padding-10 form-bg">
+			<fieldset>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+				<fieldset class="hlf">
+					<div>
+						<span class="float prepend" style="width: 55%;"><strong>{TYPE}</strong></span>
+						<span class="float prepend text-muted"><strong>{Perubahan Tarif} = </strong></span>
+						<input class="float" style="width: 10%; text-align: center; padding: 7px; padding-bottom: 6px;" type="text" name="{NAME}" value="1" size='5'>
+						<span class="float append"><strong>X</strong></span>
+					</div>
+				</fieldset>
+			<!-- END DYNAMIC BLOCK: row -->
+			</fieldset>
+		</div>
+		<footer>
+			<input class="btn btn-primary" type="submit" name="Submit" value="SAVE">
+		</footer>
+	</form>
+
+</div>
+<!-- end pricelist_markup_tarif.html -->

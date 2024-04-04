@@ -1,0 +1,268 @@
+<!-- row -->
+<div class="row">
+	
+	<!-- col -->
+	<div class="col-xs-12 col-sm-7 col-md-7 col-lg-4">
+		<h1 class="page-title txt-color-blueDark">
+			
+			<!-- PAGE HEADER -->
+			<i class="fa-fw fa fa-home"></i> 
+			Today's Summary
+
+		</h1>
+	</div>
+	<!-- end col -->
+	
+	
+</div>
+<!-- end row -->
+
+<!-- row -->
+<section id="widget-grid">
+
+
+	<div class="row">
+		
+		<article class="col col-xs-12 col-sm-12 col-md-8 col-lg-8">
+
+			<div class="row">
+				<div class="col col-xs-12 col-sm-12 col-md-3 col-lg-3">
+					<div class="well no-padding clearing">
+						<div class="pull-left padding-10 bg-color-red text-center dash-count-icon" style="width: 50px;">
+							<i class="glyphicon glyphicon-calendar fa-2x"></i>
+						</div>
+						<div class="font-xs padding-5">
+							<span class="font-lg"><strong class="app_count">n/a</strong></span><br>
+							<span class="font-xs txt-color-red">APPOINTMENT</span>
+						</div>
+					</div>
+				</div>
+				<div class="col col-xs-12 col-sm-12 col-md-3 col-lg-3">
+					<div class="well no-padding clearing">
+						<div class="pull-left padding-10 bg-color-yellow text-center dash-count-icon" style="width: 50px;">
+							<i class="glyphicon glyphicon-share fa-2x"></i>
+						</div>
+						<div class="font-xs padding-5">
+							<span class="font-lg"><strong class="reff_count">n/a</strong></span><br>
+							<span class="font-xs txt-color-yellow">REFFERAL</span>
+						</div>
+					</div>
+				</div>
+				<div class="col col-xs-12 col-sm-12 col-md-3 col-lg-3">
+					<div class="well no-padding clearing">
+						<div class="pull-left padding-10 bg-color-blue text-center dash-count-icon" style="width: 50px;">
+							<i class="glyphicon glyphicon-list fa-2x"></i>
+						</div>
+						<div class="font-xs padding-5">
+							<span class="font-lg"><strong class="que_count">n/a</strong></span><br>
+							<span class="font-xs txt-color-blue">QUEUE</span>
+						</div>
+					</div>
+				</div>
+				<div class="col col-xs-12 col-sm-12 col-md-3 col-lg-3">
+					<div class="well no-padding clearing">
+						<div class="pull-left padding-10 bg-color-green text-center dash-count-icon" style="width: 50px;">
+							<i class="glyphicon glyphicon-ok-sign fa-2x"></i>
+						</div>
+						<div class="font-xs padding-5">
+							<span class="font-lg"><strong class="dis_count">n/a</strong></span><br>
+							<span class="font-xs txt-color-green">DISCHARGE</span>
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<div class="jarviswidget clear" id="wid-id-ds5"
+				data-widget-colorbutton="false"
+				data-widget-deletebutton="false"
+				data-widget-fullscreenbutton="false"
+				data-widget-editbutton="false"
+				data-widget-togglebutton="true"
+			>
+
+				<header>
+
+					<span class="widget-icon"><img src="{RELPATH}/img/icons/line-graphic.png" alt="Vital Statistics"></span>
+					<h2><font>Daily</font> Patients Chart</h2>
+
+					<div class="widget-toolbar no-border">
+
+						<div class="btn-group">
+							<button class="btn dropdown-toggle btn-xs btn-clear" data-toggle="dropdown">
+								<i class="fa fa-fw10 fa-ellipsis-v text-muted"></i>
+							</button>
+							<ul class="dropdown-menu pull-right">
+								<li><a class="cls_chart_weekly">Weekly</a></li>
+								<li><a class="cls_chart_this_month">This Month</a></li>
+								<li><a class="cls_chart_last_month">Last Month</a></li>
+							</ul>
+						</div>
+
+					</div>
+
+				</header>
+				
+
+				<div class="widget-body padding-10" id="idChart">
+					
+					<div style="height: 271px;" id="charts-disini">
+						<canvas id="bar-chart-grouped" height="85"></canvas>
+					</div>
+
+				</div>
+
+
+			</div>
+
+		</article>
+
+		<article class="col col-xs-12 col-sm-12 col-md-4 col-lg-4">
+
+			<div class="jarviswidget clear" id="wid-id-ds6"
+				data-widget-colorbutton="false"
+				data-widget-deletebutton="false"
+				data-widget-fullscreenbutton="false"
+				data-widget-editbutton="false"
+				data-widget-togglebutton="true"
+			>
+
+				<header>
+
+					<span class="widget-icon"><img src="{RELPATH}/img/icons/health-book.png" alt="Examination Result"></span>
+					<h2>Examination Results</h2>
+
+				</header>
+				
+				<div>
+
+					<div class="widget-body no-padding">
+
+						<ul id="internal-tab-1" class="nav nav-tabs tabs-pull-left font-xs" style="padding: 5px 5px 0 5px">
+							<li id="tabLab" class="active">
+								<a href="#reslab" data-toggle="tab" data-id='Lab'>Laboratory</a>
+							</li>
+							<li id="tabRad">
+								<a href="#resrad" data-toggle="tab" data-id='Rad'>Radiology</a>
+							</li>
+						</ul>
+
+						<div class="tab-content">
+
+							<div class="tab-pane active" id="reslab" style="background: #fff; height: 275px; overflow: auto;">
+
+								<ul class="reslist data-list font-xs" id="idLab"></ul>	
+
+								<ul class="data-list font-xs">
+									<li>
+										<button type="button" class="btn btn-default btn-sm btn-block" id="btnLabLoadMore" data-labcount="0">
+											LOAD MORE
+										</button>
+									</li>											
+								</ul>
+
+							</div>
+
+							<div class="tab-pane fade" id="resrad" style="background: #fff; height: 275px; overflow: auto;">
+
+								<ul class="reslist data-list font-xs" id="idRad"></ul>
+
+								<ul class="data-list font-xs">
+									<li>
+										<button type="button" class="btn btn-default btn-sm btn-block" id="btnRadLoadMore" data-radcount="0">
+											LOAD MORE
+										</button>
+									</li>
+								</ul>
+
+							</div>
+						</div>	
+
+						<div class="widget-footer padding-10">
+							<button type="button" class="btn btn-labeled btn-default font-xs" id="btnResultRefresh">
+							 <span class="btn-label">
+							  <i class="glyphicon glyphicon-refresh"></i>
+							 </span>Refresh
+							</button>
+						</div>
+
+					</div>
+
+				</div>
+
+			</div>
+
+		</article>
+
+
+	</div>
+
+</section>
+<!-- end row -->
+
+<template id="tplchart">
+	<div style="height: 271px;" id="charts-disini">
+		<canvas id="bar-chart-grouped" height="85"></canvas>
+	</div>
+</template>
+
+<template id="tplLabResult">
+	<!-- List Start -->
+	{|#LabResult|}
+	<li>
+		<img src="{RELPATH}/img/icons/person-{|gender|}.png" class="img-icons-md">
+		<div class="pull-right"><a id="idModalLab" class="btn  btn-{|alert|} btn-sm"><i class="fa fa-file-photo-o"></i></a></div>
+		<span class="data-name txt-color-blue">{|pasien|}</span>
+		<div class="pull-left"><small>Ordered @ {|tanggal|}</small></div>
+	</li>
+	{|/LabResult|}									
+	<!-- List End -->	
+</template>
+
+<template id="tplRadResult">
+	<!-- List Start -->
+	{|#RadResult|}
+	<li>
+		<img src="{RELPATH}/img/icons/person-{|gender|}.png" class="img-icons-md">
+		<div class="pull-right gambar"><a href="#m/patient/medical_support?cmd=print_result&mdl=rad&pid={|pid|}&regnum={|regnum|}&idorder={|id_order|}" class="btn  btn-default btn-sm"><i class="fa fa-file-text-o"></i></a></div>
+		<span class="data-name txt-color-blue">{|pasien|}</span>
+		<div class="pull-left"><small>{|parameter|} - Ordered @ {|tanggal|}</small></div>
+	</li>
+	{|/RadResult|}									
+	<!-- List End -->	
+</template>
+
+<div class="modal fade" id="myModal" tabindex="-1" role="dialog" aria-labelledby="myModal" aria-hidden="true">
+	<div class="modal-dialog">
+		<div class="modal-content"></div>
+	</div>
+</div>
+
+<template id="tplModalLab">
+	<div class="modal-body">
+		<div class="smart-form">
+			<header class="form-header">{{Search ICD 10}}</header>
+			<div class="font-sm margin-bottom-10" id="icdForm">
+				<b> {{Enter Name or Code of ICD 10}} </b>
+				<label class="input margin-bottom-10">
+					<input type="text" id="search_icd10">
+				</label>
+				<label class="checkbox margin-bottom-10">
+					<input type="checkbox" id="icd_tambahan">
+					<i></i>{{Check as Additional}}
+				</label>
+				<label class="select select-multiple">
+					<select id="icdList" multiple="true"></select>
+				</label>
+				<button class="btn btn-danger font-xs padding-5 margin-top-5" id="deleteICD"> {{Delete ICD}} </button> <br />
+				<small class="text-muted">{{* To delete ICD, select from existing ICD above, then click Delete ICD}}</small>
+			</div>
+
+			<footer>
+				<button class="btn btn-primary font-xs" id="inputICD"> {{Save}} </button>
+				<button class="btn btn-default font-xs" data-dismiss="modal" id="cancelICD"> {{Cancel}} </button>
+			</footer>
+		</div>
+	</div>
+</template>
+
+<script src="{RELPATH}/modules/doctor/doctor_dashboard/doctor_dashboard.js"></script>

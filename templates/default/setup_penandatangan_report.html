@@ -1,0 +1,30 @@
+<div class="general-container">
+<form name="frmMain" method="post" action="?mod=setup_penandatangan_report&cmd=setup_penandatangan&{SID}" style="width:100%;" class="forms">
+<header>{JUDUL}</header>
+<div class="padding-10 form-bg">
+	<fieldset class="thd">
+		<div>
+			<label>{Jabatan Farmasi}</label>
+			<input type="text" name="jbt_FM" id="jbt_FM" size="45" value="{VJAB}" />
+		</div>
+	</fieldset>
+	<fieldset class="thd">
+		<div>
+			<label>{Nama}</label>
+			<input type="text" name="nama_FM" id="nama_FM" size="45" value="{VNAMA}" />
+		</div>
+	</fieldset>
+	<fieldset class="thd">
+		<div>
+			<label>{NIP}</label>
+			<input type="text" name="nip_FM" id="nip_FM" size="45" value="{VNIP}" />
+		</div>
+	</fieldset>
+</div>
+<footer>
+<font color="red">{MSG}</font>
+<input type='submit' class="btn btn-primary" value=" {Simpan} " name="btnSimpan" /> &nbsp; 
+<input type='button' class="btn btn-default" value=" {Batal} " name="btnBatal" onclick="window.close();" />&nbsp;&nbsp;&nbsp;
+</footer>
+</form>
+</div>

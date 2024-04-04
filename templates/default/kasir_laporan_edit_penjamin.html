@@ -1,0 +1,96 @@
+<!-- B: kasir_laporan_edit_penjamin.html -->
+<script language="javascript">
+function _reload()
+{
+	frm.action = "?mod=kasir_laporan&cmd=laporan_edit_penjamin&{SID}";
+	frm.submit();
+}
+</script>
+<div class="general-container">
+
+    <form method="POST" action="?mod=kasir_laporan&cmd=laporan_edit_penjamin&{SID}" name="frm" class="forms">
+        <header>{TITLE}</header>
+        <input type="hidden" name="is_excel" value="0">
+        <div class="padding-10 form-bg">
+            <fieldset class="fth">
+                <div>
+                    <label class="float-fix">{PERIODE}</label>
+                    <input class="float" style="width: 30%" type="text" name="tgl1" id="tgl1" size="12" maxlength="10" readonly="readonly" value="{Vtgl1}" /> 
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+                    <span class="float" style="width: 15%;text-align: center;">{SAMPAI}</span>
+                    <input class="float" style="width: 30%" type="text" name="tgl2" id="tgl2" size="12" maxlength="10" readonly="readonly" value="{Vtgl2}" /> 
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl2', 'dd-mm-y')"></span>
+                </div>
+            </fieldset>
+            <fieldset class="fth" id="jamin" style="display :{DISP}">
+                <div>
+                    <label>{PENJAMIN_A}</label>
+                    {CBO_PENJAMIN_A}
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{NAMA}</label>
+                    <input type="text" name="nama" id="nama" size="50" value="{VSRCNAMA}" />
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{RM}</label>
+                    <input type="text" name="pid" id="pid" value="{VSRCPID}" />
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{NOREG}</label>
+                    <input type="text" name="noreg" id="noreg" value="{VSRCREG}" />
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <input type="hidden" name="show" value="t" />
+            <input  class="btn btn-default" type="button" name="excel"  value="Simpan Ke Excel" onclick="frm.action='?mod=kasir_controller_popup&cmd=laporan_edit_penjamin&is_excel=1'; frm.submit();">
+            <input  class="btn btn-primary" type="submit" name="Submit"  value="Lihat" />
+        </footer>
+    </form>
+
+
+    <table width="100%" class="typ1 strp">
+        <thead>
+            <tr>
+                <th rowspan="2">{NO}</th>
+                <th rowspan="2">{RM}</th>
+                <th rowspan="2">{NAMA}</th>
+                <th rowspan="2">{NOREG}</th>
+                <th rowspan="2">{REGDATE}</th>
+                <th rowspan="2">{EDITDATE}</th>
+                <th rowspan="2">{USER}</th>
+                <th colspan="2">{PENJAMIN}</th>
+            </tr>
+            <tr>
+                <th>{ASAL}</th>
+                <th>{KE}</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr>
+            <td align="center">{VNO}</td>
+            <td align="center">{VRM}</td>
+            <td>{VNAMA_PASIEN}</td>
+            <td align="center">{VNOREG}</td>
+            <td align="center">{VREGDATE}</td>
+            <td align="center">{VEDITDATE}</td>
+            <td align="center">{VUSER}</td>
+            <td align="center">{VASAL}</td>
+            <td align="center">{VKE}</td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+        <tfoot>
+            <tr><td colspan="9" class="paging">{PREVNEXT}</td></tr>
+        </tfoot>
+    </table>
+
+</div>
+<!-- E: kasir_laporan_edit_penjamin.html -->

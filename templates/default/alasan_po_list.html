@@ -1,0 +1,51 @@
+<!-- start alasan_po_list.html --> 
+<script type="text/javascript">
+    $(function(){
+        $('.ubah').click(function(){
+            var apoid = $(this).attr('data-id');
+            window.location.replace('?mod=alasan_po_form&type=edit&apoid='+apoid+'&{MYSID}');
+        });
+        $('.hapus').click(function(){
+            var apoid = $(this).attr('data-id');
+
+            var con = window.confirm("Yakin ingin menghapus data?");
+            if(con === true) {
+                window.location.replace('?mod=alasan_po_act&type=delete&apoid='+apoid+'&{MYSID}');
+            } else {
+                return false;
+            }
+        });
+    });
+</script>
+<div id="wrapper_submenu_alasan_po_add" class="general-container">
+    <table id="table_alasan_po" class="typ1 strp" width="100%">
+        <div class="header">{TITLE}</div>
+        <thead>
+            <th>No</th>
+            <th>Alasan PO</th>
+           <th>Tipe Alasan PO</th>
+            <th>Status</th>
+            <th>Aksi</th>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr>
+                <td>{VNO}</td>
+                <td>{VALASAN}</td>
+                <td>{VTIPEALASAN}</td>
+                <td>{VIS_ACTIVE}</td>
+                <td>
+                    <button class="ubah" data-id="{VAPOID}">Ubah</button>
+                    <button class="hapus" data-id="{VAPOID}">Hapus</button>
+                </td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+        <tfoot>
+            <tr>
+                <td colspan="5" class="paging">{PREVNEXT}</td>
+            </tr>
+        </tfoot>
+    </table>
+</div>
+<!-- end alasan_po_list.html -->

@@ -1,0 +1,115 @@
+<!-- start patient_form_assign_room -->
+<script>
+function chkform_addform(frm)
+{	
+	if (!checkBlank(frm.hcid)) return false;
+	if (!checkBlank(frm.exp_date)) return false;
+	return true;
+}
+
+function alert_msg(msg)
+{
+	alert(msg);
+}
+</script>
+<style>
+.text_disable {
+	background-color: #FFFFFF;
+	border: 1px solid #CCCCCC;
+	font-family: Verdana, Arial, Helvetica, sans-serif;
+	font-size: 10px;
+	font-weight: bold;
+	color: #000000; 
+}	
+</style>
+<body {ALERT}>
+<table width="100%"   >
+  <tr> 
+    <td align="left" > 
+{ERR_MSG}
+      <table width="100%"  align="left"  >
+        <form method="POST" enctype="multipart/form-data" action="?mod=patient_assign_room_do_admit" name="frm" id="frm" onsubmit="return chkform_addform(this);">
+		  <input type="hidden" name="act" value="{ACT}">
+          <input type="hidden" name="tipe" value="0">
+          <input type="hidden" name="pid" value="{PID}">
+		  <input type="hidden" name="hwid" value="{HWID}">
+          <tr align="left"> 
+            <td colspan="4" bgcolor="#677E88"><font size="2"><img src="images/icon/patient1.gif" width="20"  align="absmiddle"></font> 
+              <font color="#FFFFFF">{REGISTRASI}</font></td>
+          </tr>
+          <tr > 
+            <td height="25" colspan="4" align="left">{TGL_PESAN}&nbsp;:&nbsp;{VWAKTU}</td>
+          </tr>
+          <tr> 
+            <td width="34%" align="left" bgcolor="EAF6EC">{NORM}</td>
+            <td width="66%" colspan="3" align="left" >{NOREKMED}</td>
+          </tr>
+          <tr> 
+            <td width="34%" align="left" bgcolor="EAF6EC">{NAMA_PASIEN} 
+            </td>
+            <td colspan="3" align="left" >{VNAMA_PASIEN}</td>
+          </tr>
+          <tr> 
+            <td width="34%" align="left" bgcolor="EAF6EC">{NAMA_KELUARGA} 
+            </td>
+            <td colspan="3" align="left" >{VNAMA_KELUARGA}</td>
+          </tr>
+          <tr> 
+            <td width="34%" align="left" bgcolor="EAF6EC">{BIRTH} </td>
+            <td colspan="3" align="left" >{VBIRTH}</td>
+          </tr>
+          <tr> 
+            <td width="34%" height="17" align="left" bgcolor="EAF6EC">{JK} </td>
+            <td colspan="3" align="left" >{VJK} </td>
+          </tr>
+          <tr> 
+            <td width="34%" height="17" align="left" bgcolor="EAF6EC">{ALAMAT_RUMAH} 
+            </td>
+            <td colspan="3" align="left" >{VALAMAT_RUMAH}</td>
+          </tr>
+          <tr> 
+            <td colspan="4" align="left" >&nbsp;</td>
+          </tr>
+          <tr> 
+            <td width="34%" align="left" bgcolor="EAF6EC">{KELAS}</td>
+            <td colspan="3" align="left" >{VKELAS}<!-- {IMG} --></td>
+          </tr>
+          <tr> 
+            <td align="left" bgcolor="EAF6EC">{EXP_DATE}</td>
+            <td colspan="3" align="left" ><input name="exp_date" id="exp_date" type="text"  size="3" value="{VEXP_DATE}">
+              &nbsp;{HARI} </td>
+          </tr>
+          <tr> 
+            <td width="34%" align="left" bgcolor="EAF6EC">{CONTACT_NAME}</td>
+            <td colspan="3" align="left" > <input name="contact_name" id="contact_name" type="text"  size="30" value="{VCONTACT_NAME}"> 
+            </td>
+          </tr>
+          <tr> 
+            <td width="34%" align="left" bgcolor="EAF6EC">{CONTACT_PHONE}</td>
+            <td colspan="3" align="left" > <input name="contact_phone" id="contact_phone" type="text"  size="30" value="{VCONTACT_PHONE}"> 
+            </td>
+          </tr>
+          <tr> 
+            <td width="34%" align="left" bgcolor="EAF6EC">{ETC}</td>
+            <td colspan="3" align="left" ><textarea name="catatan" id="catatan" cols="40" rows="4" >{VETC}</textarea></td>
+          </tr>
+          <tr align="center"> 
+            <td colspan="4" ><br> <input name="save" type="submit"  value="{SAVE}"> 
+              &nbsp;&nbsp;&nbsp; <input name="batal" type="button"  value="{BATAL}" onClick="history.go(-1)"> 
+            </td>
+          </tr>
+        </form>
+      </table></td>
+    <td width="25%" align="right"> 
+    
+{MED_MENU}
+
+      <br>
+   {ADMIT}   
+
+
+    </td>
+  </tr>
+</table>
+</body>
+<!-- end patient_form_assign_room.html -->

@@ -1,0 +1,66 @@
+<!-- start persalinan_tarif_add.html -->
+<script language="JavaScript">
+
+function chkform_addform(frm)
+{
+	if (!checkBlank(frm.pjid)) return false;
+	if (!checkBlank(frm.hcid)) return false;
+	if (!checkBlankAndNumber(frm.tarif_kamar)) return false;
+	if (!checkBlankAndNumber(frm.tarif_jasa)) return false;
+	if (!checkBlankAndNumber(frm.is_doctor)) return false;
+	return true;
+}
+</script>
+
+<table width="100%"  cellspacing="0"  >
+  <tr>
+    <td height="21" ><font color="#FFFFFF">&nbsp;{TITLE_ADD}</font></td>
+  </tr>
+	<tr>
+		<td><center><font color="red">{ERRORMSG}</font></center></td>
+	</tr>
+</table>
+<form name="addform" method="post" action="?mod=persalinan_tarif_act&{SID}" onSubmit="return chkform_addform(this)">
+  <table width="100%"     >
+    <tr> 
+      <td >{PERSALINAN_JENIS}</td>
+      <td >{VPERSALINAN_JENIS}</td>
+    </tr>
+    <tr> 
+      <td >{HOTEL_CLASS}</td>
+      <td  >{VHOTEL_CLASS}</td>
+    </tr>
+    <tr> 
+      <td>{TARIF_KAMAR}</td>
+      <td ><input name="tarif_kamar"  type="text" value="{VTARIF_KAMAR}"></td>
+    </tr>
+	 <tr> 
+      <td >{TARIF_KAMAR_P}</td>
+      <td  ><input name="tarif_kamar_p"  type="text" value="{VTARIF_KAMAR_P}"></td>
+    </tr>
+    <tr> 
+      <td>{TARIF_JASA}</td>
+      <td ><input name="tarif_jasa"  type="text" value="{VTARIF_JASA}"></td>
+    </tr>
+	<tr> 
+      <td>{TARIF_JASA_P}</td>
+      <td ><input name="tarif_jasa_p"  type="text" value="{VTARIF_JASA_P}"></td>
+    </tr>
+    <tr>
+      <td>{DITANGANI}</td>
+      <td  ><input name="is_doctor" type="radio" value="t" {DOCTOR_CHECKED}>
+        {DOCTOR} 
+        <input name="is_doctor" type="radio" value="f" {NURSE_CHECKED}>
+        {NURSE}</td>
+    </tr>
+    <tr> 
+      <td>{KD_TRANS}</td>
+      <td  >{VKD_TRANS} </td>
+    </tr>
+  </table> 
+  <br>
+	<input name="prstid" type="hidden" value="{VPRSTID}">
+	<input name="action" type="hidden" value="{VEDIT}">
+  <input type="submit"  name="Submit" value="{TAMBAH}">&nbsp;&nbsp;  <input type="button" name="batal"  value="{BATAL}" onClick="window.location.replace('?mod=persalinan_tarif&{SID}')">
+</form>
+<!-- end persalinan_tarif_add.html -->

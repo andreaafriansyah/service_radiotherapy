@@ -1,0 +1,112 @@
+<!-- START: mutu_list_ikp_new_prn.html -->
+
+<style type="text/css">
+	table tr th { vertical-align: middle; }
+	h2 span { text-transform: uppercase; font-weight: bold; }	
+</style>
+
+<!-- BEGIN DYNAMIC BLOCK: XLSHIDE -->
+<div id="functions">
+    <ul>
+        <li><a href="#" onClick="window.print();">Print</a></li>
+        <li><a href="#" onClick="window.close();">Close</a></li>
+    </ul>
+</div>
+<!-- END DYNAMIC BLOCK: XLSHIDE -->
+
+<div id="previews">
+    <div id="lhd">
+        <div class="lgo" style="margin-bottom: 40px;"><img src="{RSLOGO}" style="width: 110px; height: 110px;"></div>
+        <div class="ttl" style="margin-left: 40px;">
+            <span class="nme">{RSNAME}</span>
+            <span>{RSADDR}</span>
+            <span>Phone : {RSPHONE}, Fax : {RSFAX}</span>
+            <span>{RSCITY} - {RSPROV}</span>
+        </div>
+    </div>
+
+    <h2 class="bdr">
+        {TITLE}
+        <span>{PERIODE} : {VBLN} {VTHN}</span>
+		<span>{DID} : {VDEPT}</span>
+		<span>{ROOM} : {VROOM}</span>
+    </h2>
+
+    <table width="100%" class="bdr1 pad">
+		<thead>
+			<tr>
+				<th rowspan="2">No</th>
+				<th rowspan="2">{TGL}</th>
+				<th rowspan="2">{JENIS_INS}</th>
+				<th colspan="5">{DAMPAK}</th>
+				<th colspan="5">{PROB}</th>
+				<th>{SKOR_RES}</th>
+				<th colspan="4">{BANDS}</th>
+				<th rowspan="2">{JEN_IKP}</th>
+				<th rowspan="2">{TDK}</th>
+				<th rowspan="2">{PEN_JAW}</th>
+			</tr>
+			<tr>
+				<th>1</th>
+				<th>2</th>
+				<th>3</th>
+				<th>4</th>
+				<th>5</th>
+				<th>1</th>
+				<th>2</th>
+				<th>3</th>
+				<th>4</th>
+				<th>5</th>
+				<th>1 - 25</th>
+				<th>L</th>
+				<th>M</th>
+				<th>H</th>
+				<th>E</th>
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr>
+				<td align="center">{VNO}</td>
+				<td align="center">{VTGL}</td>
+				<td>{VJENIS_INS}</td>
+				<td align="center">{VD1}</td>
+				<td align="center">{VD2}</td>
+				<td align="center">{VD3}</td>
+				<td align="center">{VD4}</td>
+				<td align="center">{VD5}</td>
+				<td align="center">{VP1}</td>
+				<td align="center">{VP2}</td>
+				<td align="center">{VP3}</td>
+				<td align="center">{VP4}</td>
+				<td align="center">{VP5}</td>
+				<td align="center">{VDXP}</td>
+				<td align="center">{VBL}</td>
+				<td align="center">{VBM}</td>
+				<td align="center">{VBH}</td>
+				<td align="center">{VBE}</td>
+				<td>{VJEN_IKP}</td>
+				<td align="center">{VTDK}</td>
+				<td>{VPEN_JAW}</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+		<tfoot>
+			<tr>
+				<td><strong>{LEGEND}</strong></td>
+				<td colspan="20">
+					<div class="tableLegend">
+					    <img width="15" align="absmiddle" src="images/0000FF.png"> 1 / L&nbsp;&nbsp;&nbsp;
+					    <img width="15" align="absmiddle" src="images/008000.png"> 2 / M&nbsp;&nbsp;&nbsp;
+					    <img width="15" align="absmiddle" src="images/FFFF00.png"> 3 / H&nbsp;&nbsp;&nbsp;
+					    <img width="15" align="absmiddle" src="images/FF9900.png"> 4&nbsp;&nbsp;&nbsp;
+					    <img width="15" align="absmiddle" src="images/FF0000.png"> 5 / E&nbsp;&nbsp;&nbsp;
+					</div>
+				</td>
+			</tr>
+		</tfoot>
+	</table>
+</div>
+
+<!-- END: mutu_list_ikp_new_prn.html -->
+

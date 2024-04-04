@@ -1,0 +1,28 @@
+<!-- B:add_pekerjaan.html -->
+<script>
+function submit_form(frm)
+{	
+    frm.aksi.value = 'ok';
+    frm.aksi.submit();
+}
+
+</script>
+<div class="general-container">
+    <form name="frm" id="frm" method="POST" action="" onsubmit="return submit_form(this);" class="forms">
+        <input type="hidden" name="aksi" id="aksi" value="" />
+        <header>{LIST TITLE}</header>
+        <div class="padding-10 form-bg">
+            <fieldset>
+                <div><label>
+          <td width="20%" class="label">Pekerjaan</label><input type="text" name="pekerjaan" id="pekerjaan"></div>
+            </fieldset>
+        </div>
+        <footer>
+            <div class="left">
+                <input class="btn btn-default" type="button" name="batal"  value="Batal" onclick="window.location.replace('?mod=masterdata_pekerjaan')" />
+            </div>
+            <input class="btn btn-primary" type="submit" name="Submit" value="Simpan"  />
+        </footer>  
+    </form>
+</div>
+<!-- E:add_pekerjaan.html -->

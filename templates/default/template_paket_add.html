@@ -1,0 +1,99 @@
+ <!-- start template_paket_add.html -->
+<script language="javascript">
+function chkform_addform()
+{
+	if ((!checkBlank(frm_pq.title)) || (!checkBlank(frm_pq.isi) ) || (!checkBlank(frm_pq.jmlline) )) 
+	{return false;}
+	else
+	{
+		frm_pq.action='?mod=template_paket&cmd=add&{SID}';
+		frm_pq.submit();
+	}
+}
+function showNama(nama)
+{	
+	var a ;//= new String(nama);
+	a=nama;
+	frm_pq.action='?mod=template_paket&cmd=add&act=adddetail&obat='+ a +'&title={VTITLE}&desc={VDESC}&tpid={TPID}&{SID}';
+	frm_pq.submit();
+	
+}
+function chkform_deleteform(namaobt,idx)
+{
+	
+	//onclick="if(window.confirm('Hapus obat {VNAMA}  ?')){window.location.replace('?mod=formula_resep&cmd=formula_resep_ip_act&act=hapusdetail&idx={VNO}&doc_id={doc_id}&title={VTITLE}&desc={VDESC}&fobid={FOBID}&{SID}');}else{return false;}"
+	
+	if (confirm('Hapus obat'+ namaobt) )
+	
+	{	frm_pq.action='?mod=template_paket&cmd=add&act=hapusdetail&idx='+ idx +'&title={VTITLE}&desc={VDESC}&tpid={TPID}&{SID}';
+		frm_pq.submit();
+	}
+	else
+	{
+	return false;
+	}
+}
+</script>
+
+<div class="general-container">
+
+    <form name="frm_pq" method="post" action="" class="forms">
+        <input  type="hidden" name="tpid" id="tpid" value="{TPID}"/>
+        <header>{tambah_template}</header>
+    <table width="100%"    >
+      <tr>
+          <td class="label">Type</td>
+          <td>{VTIPE}</td>
+      </tr>
+      <tr> 
+          <td width="19%" class="label">Nama Template</td>
+          <td width="81%" ><input type="hidden" name="jmlline" id="jmlline" value="{VJML}" />
+          <input name="fobid" type="hidden" id="fobid" value="{FOBID}" size="55" ><input name="title" type="text" id="title" value="{VTITLE}" size="55" ></td>
+      </tr>
+      <tr> 
+          <td class="label" valign="top">{Keterangan}</td>
+          <td >
+          <textarea name="description" cols="55" id="description" >{VDESC}</textarea>
+          </td>
+      </tr>
+
+      <tr>
+        <td colspan="2" ><table width="100%" border="0" cellspacing="0" cellpadding="0">
+          <tr>
+            <th >No</th>
+            <th >{Kode_Item}</th>
+            <th>{Nama_Item}</th>
+            <th>{Banyak}</th>
+            <th>{Satuan}</th>
+            <th>{Aturan_Pakai}</th>
+            <th>{fungsi}</th>
+          </tr>
+           <!-- BEGIN DYNAMIC BLOCK: row -->
+          <tr>
+            <td >{VNO}</td>
+            <td >{VKODE} <input type="hidden" name="kode[{VNO}]" id="kode[{VNO}]" value="{VKODE}" /></td>
+            <td>{VNAMA} <input type="hidden" name="nama[{VNO}]" id="nama[{VNO}]" value="{VNAMA}" /></td>
+            <td><input type="text" name="banyak[{VNO}]" id="banyak[{VNO}]" value="{VBANYAK}" /></td>
+            <td>{VSATUAN} <input type="hidden" name="satuan[{VNO}]" id="satuan[{VNO}]" value="{VSATUAN}" /></td>
+            <td><input type="text" name="aturan[{VNO}]" id="aturan[{VNO}]" value="{VATURAN}" /></td>
+            <td><input type="button" name="Button2" value="{Hapus}"  onclick="chkform_deleteform('{VNAMA}',{VNO});" /></td>
+          </tr>
+          <!-- END DYNAMIC BLOCK: row -->
+        </table></td>
+        </tr>
+      <tr>
+        <td ><input type="button" name="butt" value="{Tambah Obat}" onClick="NewWindow('?mod=template_paket&cmd=formula_select_item&formularesep=1&{SID}','select_formula_item',700,500,'yes');" ></td>
+        <td >&nbsp;</td>
+      </tr>
+      <tr>
+        <td >&nbsp;</td>
+        <td >&nbsp;</td>
+      </tr>
+    </table>
+    <br />
+    <input type="button" name="bSave" value="{Simpan}" onClick="chkform_addform();">
+    <input type="button" name="bCancel" value="{Batal}"  onClick="window.location.replace('?mod=template_paket&cmd=list&{SID}');">
+    </form>
+
+</div>
+<!-- end template_paket_add.html --> 

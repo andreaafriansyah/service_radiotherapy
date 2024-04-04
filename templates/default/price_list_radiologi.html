@@ -1,0 +1,54 @@
+<!-- start price_list_radiologi -->
+
+<table width="100%"  align="center"   style="border-bottom: 1px solid #ccc; padding-bottom: 5px;">  
+  <tr> 
+    <td align="left" class="pagetitle"><img src="images/icon/pack_go.gif" width="16" height="14" align="absmiddle">{TITLE} 
+    </td>
+  </tr>
+</table>
+<br />
+<form name="frm" action="?" method="get">
+<input type="hidden" name="mod" value="{mod}" />
+<input type="hidden" name="cmd" value="pricelist" />
+<table width="50%"  align="center"   >
+  <tr>
+    <td width="15%">{DEPT}</td>
+    <td>{VDEPT}</td>
+    <td width="20%">{FG}</td>
+    <td>{VFG}</td>    
+  </tr>
+</table>
+</form>
+<br>
+<table width="100%"  align="center"   >
+  <tr>
+    <td width="3%" rowspan="2" align="center" valign="middle" >{NO}</td>
+    <td width="10%" rowspan="2" align="center" valign="middle" >{GROUP}</td>
+    <td rowspan="2" align="center" valign="middle" >{NAMA}</td>
+    <td width="5%" rowspan="2" align="center" valign="middle"  style="display:{none};">{BH}</td>
+    <td align="center" valign="middle" >{STANDAR}</td>
+    <td width="3%" rowspan="2" align="center" valign="middle" >{FUNGSI}</td>
+  </tr>
+  <tr>
+    <td width="6%" align="center" valign="middle"  style="display:none;">{Doctor}</td>
+    <td width="6%" align="center" valign="middle"  style="display:none;">{RS}</td>
+    <td width="6%" align="center" valign="middle"  style="display:none;">{SERVICE}</td>
+    <td width="6%" align="center" valign="middle"  style="display:none;">{LAIN}</td>
+    <td width="6%" align="center" valign="middle" >{TOTAL}</td>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+    <td>{VNO}</td>
+    <td>{VGR}</td>
+    <td>{VNA}</td>
+    <td align="center" style="display:{none};">{VBH}</td>
+    <td align="right" style="display:none;">{VDOC}</td>
+    <td align="right" style="display:none;">{VRS}</td>
+    <td align="right" style="display:none;">{VSERV}</td>
+    <td align="right" style="display:none;">{VLAIN}</td>
+    <td align="right">{VTOT}</td>
+    <td align="center"><img src="images/icon/rp.gif" onClick="NewWindow('?mod=crm_popup&cmd=price_list_{radiologi}_popup&rsid={RSID}&fgid={FGID}&{SID}','TarifRadiologi','650','650','yes');return false;" alt="{TRF_KHS}!" border=0></td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+</table>
+<!-- end price_list_radiologi -->

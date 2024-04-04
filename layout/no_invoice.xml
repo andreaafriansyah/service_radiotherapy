@@ -1,0 +1,16 @@
+<?xml version="1.0"?>
+<layout>
+<top>
+  <part type="graphical" name="user" sub="auth" />
+  <part type="graphical" name="blank" sub="blank" />
+  <part type="graphical" name="blank" sub="blank" />
+  <!--part type="graphical" name="finance_ap" sub="finance_ap_menu" /-->
+  
+</top>
+<mid>
+  <part type="graphical" name="finance_ap" sub="controller" />
+</mid>
+<low>
+  <part type="graphical" name="blank" sub="blank" />
+</low>
+</layout>

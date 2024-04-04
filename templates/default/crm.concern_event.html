@@ -1,0 +1,62 @@
+<!-- start crm.concern_event.html -->
+<div class="general-container">
+<h1>{TITLE}</h1>
+<form method="POST" action="{HREF}" class="forms">
+	<div class="padding-10 form-bg cls-insurance">
+        <fieldset>
+            <fieldset class="hlf">
+                <div>
+                	<label>{TITLE_EVENT}</label>
+                	<input type="text"  id="src_title" name="src_title" value="{VSRCTITLE}" />
+                </div>
+            </fieldset>
+
+            <fieldset class="hlf">
+                <div>
+                	<label>{DESCRIPTION}</label>
+                	<input type="text"  id="src_desc" name="src_desc" value="{VSRCDESC}" />
+                </div>
+            </fieldset>
+        </fieldset>
+    </div>
+    <footer>
+    <input type="hidden" name="show" value="" />    
+    <input type="submit" class="btn btn-primary" name="Submit" value="{SRC}" onclick="document.form.login_button.disabled=true;document.form.login_button.bgcolor='#ABB4CC';document.form.show.value='t';document.form.login_button.value='PLEASE WAIT ....';document.form.submit();">
+    </footer>
+</form>  
+
+<div class="listing"> 
+<div style="margin: 0 auto 5px auto;">
+<input type="button" class="buttons btn btn-primary" onclick="location.replace('{HREFADD}')" value="{ADD}" />
+</div>
+<table width="100%" class="typ1 strp">
+<thead> 
+<tr>
+	<th align="center" width="5%">{NO}</th>
+	<th align="center" width="20%">{TITLE_EVENT}</th>
+    <th align="center" width="40%">{DESCRIPTION}</th>
+    <th align="center" width="8%">{START}</th>
+    <th align="center" width="8%">{FINISH}</th>
+	<th align="center" width="8%">{FUNGSI}</th>
+</tr>
+</thead>
+<!-- BEGIN DYNAMIC BLOCK: row -->
+<tr valign="top" bgcolor="#ffffff">
+	<td align="center"> &nbsp; {VNO} </td>
+	<td align="left">{VTITLE_EVENT}</td>
+    <td align="left">{VDESCRIPTION}</td>
+    <td align="left">{VSTART}</td>
+    <td align="left">{VFINISH}</td>
+	<td align="center">{VFUNGSI}</td>
+</tr>
+<!-- END DYNAMIC BLOCK: row -->
+<tfoot>
+  	<td colspan="9" align="right" valign="middle">&nbsp;{PREVNEXT}</td>
+</tfoot>
+</table>
+</div> 
+</div>
+
+<!-- end crm.concern_event.html -->
+
+

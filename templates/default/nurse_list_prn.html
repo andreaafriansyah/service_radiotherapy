@@ -1,0 +1,40 @@
+<!-- start nurse_list_prn.html -->
+<style type="text/css">
+.print table td {padding:4px;}
+.print table th {border: 1px solid #CCCCCC;text-transform:uppercase;}
+</style>
+<div id="divButtons" class="print_function">
+  <input name="doClose" type="button" id="doClose" value="Tutup"  onClick="window.close();">
+  <input type="button" value="Print" onclick="window.print();">
+  <input type="button" name="Button"  value="Export to Excel" onclick="window.location.replace('print_no_style.php?{LINK_EXCEL}');" />
+</div>
+<div class="print">
+<h1>DAFTAR PEGAWAI</h1> 
+<table width="100%" class="bordered">
+  <thead> 
+      <th align="center">NO.</th>
+      <th align="center" >{Titel}</th>
+        <th align="center">{Nama}</th>
+        <th align="center">{Jabatan}</th>
+        <th align="center">{Telepon}</th>
+        <th align="center">Handphone</th>
+        <th align="center">{Tanggal_Masuk}</th>
+        <th align="center">{Perawat} ?</th>
+  </thead>
+  {KOSONG} 
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr style="border-bottom: 1px solid #CCCCCC;"> 
+    <td align="center" style="border-left: 1px solid #CCCCCC;">{VNO}</td>
+    <td align="center">{TITEL}</td>
+    <td class="lightblue">{NAMA}</td>
+    <td align="center">{JABATAN}</td>
+    <td align="center">{TELEPON}</td>
+    <td align="center">{MOBILE}</td>
+    <td align="center">{JOIN}</td>
+    <td align="center">{STATUS}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+</table>
+</div>
+<!-- end nurse_list_prn.html -->
+

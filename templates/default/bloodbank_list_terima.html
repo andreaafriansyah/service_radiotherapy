@@ -1,0 +1,28 @@
+<!-- start bloodbank_list_terima.html -->
+<h1>{List_Penerimaan_Darah}</h1>
+
+<div class="listing">
+<table width="100%">
+  <tr> 
+    <th width="97">NO</th>
+    <th width="99" nowrap>{No.Terima} </th>
+    <th width="216" nowrap>{Tgl_Terima} </th>
+	<th width="408">{Jumlah_Terima}</th>
+	<th width="408">{Keterangan}</th>
+    <th width="95">{Fungsi}</th>
+  </tr>
+ 
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr> 
+    <td>{VNO}</td>
+	<td>{VNOT}</td>
+	<td>{VTGLT}</td>
+    <td>{JT}</td>
+    <td>{VKET}</td>
+    <td><a href="?mod=bloodbank_inventory&cmd={VCMD}&bboid={VBBOID}&{SID}"><img src="images/icon/{IMG}.gif" alt="Input No Kantong Darah" width="16"  align="absmiddle"></a>&nbsp;<!--{CONF} -->    </td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+</table>
+{PREVNEXT}
+</div>
+<!-- end bloodbank_list_terima.html -->

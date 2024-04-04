@@ -1,0 +1,483 @@
+<!-- start kalkulator_lab3.html -->
+<style type="text/css">
+
+.list_all {
+	padding: 5px;
+	border: 1px solid #E0E0E0; 
+	width: auto;
+	margin: 5px; 
+	float:left;   
+  -moz-border-radius:5px;
+  -webkit-border-radius: 5px;
+  font-family : Verdana,Tahoma, Arial, Helvetica, sans-serif;
+	font-size: 17px;  
+  position:relative;
+	left: 5%;
+  right:5%;
+}
+
+.list_left {
+	padding: 10px 5px 5px 5px;
+	border: 1px solid #E0E0E0;
+	width: 450px;
+	height:360px;
+	overflow:auto;
+	margin: 5px;
+	float:left;
+	-moz-border-radius:5px;
+	-webkit-border-radius: 5px;
+}
+.list_right { 
+	padding: 10px 5px 5px 5px;
+	border: 1px solid #E0E0E0; 
+	width: 450px;
+	margin: 5px;
+	float:left;
+  -moz-border-radius:5px;
+  -webkit-border-radius: 5px;	
+}
+</style>
+
+<script>
+/*function updateIndex() {
+	var tblList   = document.getElementById("tblList");
+	var tblBody   = tblList.tBodies[0];
+	var kode 	  = document.getElementsByName('kode[]');
+	var nama 	  = document.getElementsByName('nama[]');
+	for (var i = 0; i < tblBody.rows.length; i++) {
+		tblBody.rows[i].cells[0].innerHTML = "<img src=\"images/mark1.gif\" onclick=\"removeItem_viaImg('"+kode[i].value+"')\" border=\"0\" title=\"Remove item\" style=\"cursor:pointer;\" />";
+		tblBody.rows[i].cells[1].innerHTML = "<input type='hidden' name='kode[]' id='kode[]' value='"+kode[i].value+"' ><input type='hidden' name='nama[]' id='nama[]' value='"+nama[i].value+"' >"+nama[i].value;
+		tblBody.rows[i].cells[2].innerHTML = "<input type='text' style='border:none; background:none; text-align:right' name='harga["+kode[i].value+"]' id='harga[]' value='"+float2FormatMoney(harga[i].value)+"' >";
+	}
+}*/
+
+function addItem(lpid,nama,harga)
+{    
+	var ketemu      = false;
+	var tblList     = document.getElementById("tblList");
+	var tblBody     = tblList.tBodies[0];
+	var lastRow     = tblBody.rows.length;
+	var lk_brg      = document.getElementsByName('kode[]');
+	if(lastRow==0){
+		var row = tblBody.insertRow(lastRow);
+		row.setAttribute("class", "odd");
+		var newCell = row.insertCell(0);
+		newCell.align ="center";
+		newCell.innerHTML = "<img src=\"images/mark1.gif\" onclick=\"removeItem_viaImg('"+lpid+"')\" border=\"0\" title=\"Remove item\" style=\"cursor:pointer;\" />";
+		var newCell = row.insertCell(1);
+		newCell.innerHTML = "<input type='hidden' name='kode[]' id='kode[]' value='"+lpid+"' ><input type='hidden' name='nama[]' id='nama[]' value='"+nama+"' >"+nama;
+		var newCell = row.insertCell(2);
+		newCell.align ="right";
+		newCell.innerHTML = "<input type='text' style='border:none; background:none; text-align:right' name='harga["+lpid+"]' id='harga[]' value='"+float2FormatMoney(harga)+"' >";
+	}else{
+		for(var i=0;i<lastRow;i++) {
+			if(lpid == lk_brg[i].value)
+			{
+				ketemu = true;
+				break;
+			}
+		}
+		if(ketemu == false){
+			//insert
+			var row         = tblBody.insertRow(lastRow);
+			row.setAttribute("class", "odd");
+			var newCell = row.insertCell(0);
+			newCell.align ="center";
+			newCell.innerHTML = "<img src=\"images/mark1.gif\" onclick=\"removeItem_viaImg('"+lpid+"')\" border=\"0\" title=\"Remove item\" style=\"cursor:pointer;\" />";
+			var newCell = row.insertCell(1);
+			newCell.innerHTML =  "<input type='hidden' name='kode[]' id='kode[]' value='"+lpid+"' ><input type='hidden' name='nama[]' id='nama[]' value='"+nama+"' >"+nama;
+			var newCell = row.insertCell(2);
+			newCell.align ="right";
+			newCell.innerHTML = "<input type='text' style='border:none; background:none; text-align:right' name='harga["+lpid+"]' id='harga[]' value='"+float2FormatMoney(harga)+"' >";
+		}
+	}
+}
+
+function removeItem(lpid) {
+	var tblList     = document.getElementById("tblList");
+	var tblBody     = tblList.tBodies[0];
+	var lastRow     = tblBody.rows.length;
+	var lk_brg      = document.getElementsByName('kode[]');
+	if(lastRow==0){
+		tblBody.deleteRow(0);
+		updateIndex();     
+	}else{
+		for(var i=0;i<lastRow;i++) {
+			if(lpid == lk_brg[i].value)
+			{
+				tblBody.deleteRow(i);
+				//updateIndex();
+				break;
+			}
+		}        
+	}
+	
+}
+
+function removeRow(id) {
+	var tblList    = document.getElementById("list_barang");
+	var tblBody    = tblList.tBodies[0];
+	var jum_terima = document.getElementsByName('jum_terima[]');
+	
+	if(jum_terima[id].value>0) {
+		alert('Item telah diterima. Proses hapus ditolak!');
+		return false;
+	} else {
+		tblBody.deleteRow(id);
+		updateIndex();
+	}
+	
+}
+
+function update_subtotal(nilai){
+	var nilai_exist = $("#subtotal").val();
+	var nilai_tambah;
+	nilai_exist = nilai_exist.replace(/\./g, '');
+	nilai_exist = nilai_exist.replace(/,/g, '');
+	nilai_exist = nilai_exist.replace(/#/g, '');
+	nilai_tambah = parseFloat(nilai_exist) + parseFloat(nilai);
+	var edit_isi = float2FormatMoney(nilai_tambah);
+	$("#subtotal").val(edit_isi);
+}
+
+function tambah_list(objek)
+{
+	var fgid = $("#fgid").val();
+	var hcid = $("#hcid").val();
+	var periode = $("#periode").val();
+	var lpid = objek.val();
+	
+	var nama = objek.parent().find("#nm_LPID").val();
+	var obj  = objek;
+	var errorexp = "error";
+	var errormsg;
+	
+	$.post('?mod=kalkulator_rad&cmd=hitung_harga_rad',{lpid:lpid,fgid:fgid,hcid:hcid,periode:periode},
+		function(data) {
+			if(data.match(errorexp)){
+				obj.attr("checked", false);
+				errormsg = data.split(".");
+				alert(errormsg[1]);
+			}else{
+				var objx = $.evalJSON(data);
+				var sesion = sessionStorage.getItem('autosave_rad');
+				if(sesion == null){
+					sesion = [];
+				}
+				else{
+					sesion = JSON.parse(sesion);
+				}
+				var cek  = [objx['lpid'],nama,objx['tarif']];
+				console.log(sesion);
+				sesion.push(cek);
+
+				sessionStorage.setItem('autosave_rad', JSON.stringify(sesion));
+
+				if(objx['tarif']<1){
+					obj.parent().find("#harga_cek").val(0);
+					update_subtotal(0);
+					addItem(objx['lpid'],nama,0);
+				}else{
+					obj.parent().find("#harga_cek").val(objx['tarif']);
+					update_subtotal(objx['tarif']);
+					addItem(objx['lpid'],nama,objx['tarif']);
+				}
+			}
+		}
+	);
+}      
+
+function kurang_list(objek)
+{
+	var lpid = objek.val();
+	var minus  = objek.parent().find("#harga_cek").val();
+	var nilai_exist = $("#subtotal").val();
+	var nilai_minus;
+	nilai_exist = nilai_exist.replace(/\./g, '');
+	nilai_exist = nilai_exist.replace(/,/g, '');
+	nilai_exist = nilai_exist.replace(/#/g, '');
+	nilai_minus = parseFloat(nilai_exist) - parseFloat(minus);
+	var edit_isi = float2FormatMoney(nilai_minus);
+	update_subtotal(minus);
+	$("#subtotal").val(edit_isi);
+	objek.parent().find("#harga_cek").val(0);
+	removeItem(lpid);
+}
+
+function removeItem_viaImg(lpid) {
+	var objek = $("input[name='p["+lpid+"]']");
+	objek.attr("checked", false);
+
+	var sesion = sessionStorage.getItem("autosave_rad");
+	sesion = JSON.parse(sesion);
+	var data_periksa = [];
+
+	sesion.forEach(function(value) {
+		if(lpid != value[0]){
+			data_periksa.push(value);
+		}
+	});
+
+	sessionStorage.setItem("autosave_rad",JSON.stringify(data_periksa));
+
+	kurang_list(objek);
+}
+
+function change_harga(lpid,harga){
+	//kurang harga sebelumnya
+	var minus  = $("input[name='harga_cek["+lpid+"]']").val();
+	var nilai_exist = $("#subtotal").val();
+	var nilai_minus;
+	nilai_exist = nilai_exist.replace(/\./g, '');
+	nilai_exist = nilai_exist.replace(/,/g, '');
+	nilai_exist = nilai_exist.replace(/#/g, '');
+	nilai_minus = parseFloat(nilai_exist) - parseFloat(minus);
+	var edit_isi = float2FormatMoney(nilai_minus);
+	$("#subtotal").val(edit_isi);
+	//tambah harga baru
+	$("input[name='harga_cek["+lpid+"]']").val(harga);
+	$("input[name='harga["+lpid+"]']").val(float2FormatMoney(harga));
+	update_subtotal(harga);
+	
+	
+}
+
+function ganti_combo() {
+	var tblList   = document.getElementById("tblList");
+	var tblBody   = tblList.tBodies[0];
+	var kode 	  = document.getElementsByName('kode[]');
+	var nama 	  = document.getElementsByName('nama[]');
+	var harga 	  = document.getElementsByName('harga[]');
+	var errorexp = "error";
+	var errormsg;
+	
+	var fgid = $("#fgid").val();
+	var hcid = $("#hcid").val();
+	var periode = $("#periode").val();
+	
+	for (var i = 0; i < tblBody.rows.length; i++) {
+		var lpid      = kode[i].value;
+		var harga_cek = $("input[name='harga_cek["+lpid+"]']");
+		var url       = '?mod=kalkulator_rad&cmd=hitung_harga_rad';
+		var param     = { lpid:lpid,fgid:fgid,hcid:hcid,periode:periode };
+		$.post(url, param, function(data) {
+			var objx = $.evalJSON(data);
+			if(objx['tarif']<1){
+				change_harga(objx['lpid'],0);
+			}else{
+				change_harga(objx['lpid'],objx['tarif']);
+			}
+		});
+	}
+	// alert('xx');
+}
+
+
+
+$(document).ready(function()
+{
+
+	// Get the text field that we're going to track
+	var kode = document.getElementsByName('kode[]');
+	
+	console.log('a',sessionStorage.getItem("autosave_rad"))
+
+	// See if we have an autosave_rad value
+	// (this will only happen if the page is accidentally refreshed)
+	if (sessionStorage.getItem("autosave_rad")) {
+		var sesion = sessionStorage.getItem("autosave_rad");
+		sesion = JSON.parse(sesion);
+
+		sesion.forEach(function(value) {
+			 update_subtotal(value[2]); //uhuy
+	   		 addItem(value[0],value[1],value[2]);
+		});
+	 
+	}
+
+    $("input#p_LPID").click(function(event)
+    {
+        if(this.checked)
+        {
+            var objek = $(this);
+            tambah_list(objek);
+        }else{
+			var objek = $(this);
+            kurang_list(objek);
+		}
+    });
+    
+    $("input#p_LGDID").click(function(event)
+    {
+        var ref     = $(this).val();
+       	var valueid = ref.split(';');
+        for (x in valueid)
+    	{	
+    	    if(valueid[x]!=""){
+    	        var objek = $('#id_'+valueid[x]).siblings('#p_LPID');
+                //cek ada objeknya atau kaga
+                if(!objek.val()){
+                    //alert('Objek dengan LPID '+valueid[x]+', tidak terdefinisi');     
+                }else{
+                    if(this.checked){
+						if(objek.attr("checked")==false){
+							objek.attr("checked", true);
+							tambah_list(objek);
+						}
+                    }else{
+						objek.attr("checked", false);
+						kurang_list(objek);
+					}   
+                }
+            }
+        }
+    });
+
+});
+
+</script>
+
+
+<h1>{TITLE}</h1>
+<div class="list_all">
+
+<div class="general-container">
+	 <form name="frm" id="frm" method="GET" action="?mod=kalkulator_rad&cmd=list_depan"  class="forms">
+	 	<input type="hidden" name="mod" value="kalkulator_rad">
+	 	<input type="hidden" name="cmd" value="list_depan">
+	 	<div class="padding-10 form-bg">
+	 		<fieldset class="">
+              <div>
+                <label>Parameter</label>
+                <input type="text" name="param" id="param" value="{param}" />
+              </div>
+          </fieldset>
+        </div>
+        <footer>
+        	<input class="btn btn-primary" type="button" name="Submit" value="Cari" onclick="window.location.replace('?mod=kalkulator_rad&cmd=list_depan&param='+frm.param.value+'&')" />
+        </footer>
+	 </form>
+</div>
+
+<div class="list_left">
+<table  align="left"  cellspacing="0">
+<tr><td valign="top">
+		<table  align="left"  cellspacing="0">
+  		<tr><td valign="top">
+        	<div class="listing" style="display:none;">
+			<table width="190">
+			<!-- BEGIN DYNAMIC BLOCK: row_1g -->
+    		{DEPT}
+	  		<tr><td class="label"><input type="checkbox" name="g[{lgdid}]" id="p_LGDID" value="{valuegroup}" />{GROUP_TEXT}</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: row_1g -->
+			</table>
+            </div>
+		</td><td valign="top">
+        	<div class="listing" style="display:{none_2g}">
+    		<table width="190">
+			<!-- BEGIN DYNAMIC BLOCK: row_2g -->
+     		{DEPT}
+	  		<tr><td class="label"><input type="checkbox" name="g[{lgdid}]" id="p_LGDID" value="{valuegroup}" />{GROUP_TEXT}</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: row_2g -->
+			</table>
+            </div>
+		</td></tr>
+		</table>
+	</td></tr>
+<tr><td colspan="2">
+<div class="TableTitle">
+{LIST_TEST_LAB}
+</div>
+</td></tr>
+<tr><td valign="top">
+		<table  align="left"  cellspacing="0">
+  		<tr><td valign="top">
+        	<div class="listing" style="display:{none_1}">
+			<table width="190">
+			<!-- BEGIN DYNAMIC BLOCK: row_1 -->
+	  		{GROUP}
+	 	 	<tr><td class="label" id="k{LPID}"><input type="checkbox" name="p[{LPID}]" id="p_LPID" value="{LPID}" />
+                <input type="hidden" name="harga_cek[{LPID}]" id="harga_cek" value="0" />
+                {PARAM_TEXT}
+                <input name="id{LPID}" type="hidden" id="id_{LPID}"/>
+                <input name="gr{LPID}" type="hidden" id="nm_LPID" value="{PARAM_TEXT}"/>
+				</td></tr>
+            <!-- END DYNAMIC BLOCK: row_1 -->
+            </table>
+            </div>
+		</td><td valign="top">
+        	<div class="listing" style="display:{none_2}">
+			<table width="190"   >
+			<!-- BEGIN DYNAMIC BLOCK: row_2 -->
+	  		{GROUP}
+	  		<tr>
+			<td colspan="2" class="label" id="k{LPID}">
+                <input type="checkbox" name="p[{LPID}]" id="p_LPID" value="{LPID}" class="small_checkbox" />
+                <input type="hidden" name="harga_cek[{LPID}]" id="harga_cek" value="0" />
+                {PARAM_TEXT}
+                <input name="id{LPID}" type="hidden" id="id_{LPID}"/>
+                <input name="gr{LPID}" type="hidden" id="nm_LPID" value="{PARAM_TEXT}" />
+				</td></tr>
+			<!-- END DYNAMIC BLOCK: row_2 -->
+			</table>
+            </div>
+		</td></tr>
+		</table>
+	</td></tr>
+</table>
+
+</div>
+
+<div class="list_right">
+<form action="?" method="get" style="width:95%" class="centered">
+<input type="hidden" name="mod" value="{mod}"/>
+<input type="hidden" name="cmd" value="list_depan"/>
+<table width="100%">
+	<tr>
+	<td width="130px" class="label">Periode Tarif</td>
+    <td>
+        {VPERIOD}
+    </td>
+ </tr>
+<tr>
+	<td width="130px" class="label">{GROUPL}</td>
+    <td>
+        {VGROUP}
+    </td>
+ </tr>
+ <tr>
+	<td width="70" class="label">{CLASS}</td>
+    <td>
+        {VCLASS}
+    </td>
+</tr>
+</table>
+</form>
+
+<div class="listing">
+<table width="100%" id="tblList">
+	<thead>
+	<tr> 
+      <th width="10%" align="center">{FUNGSI}</th>
+   	  <th align="center">{NAMA_PARAM}</th>	    	
+   	  <th align="center">{HARGA}</th>
+   </tr>
+    </thead>
+    <tbody>
+    </tbody>
+    <tfoot>
+    <tr>
+      <td colspan="2">{SUBTOTAL}</td>
+      <td align="right"><input type="text" value="0" name="subtotal" id="subtotal" style="border:none; background:none; text-align:right" readonly /></td>
+    </tr>	
+    </tfoot>
+</table>
+</div>
+
+</div>
+
+</div>
+
+<!-- end kalkulator_lab3.html -->

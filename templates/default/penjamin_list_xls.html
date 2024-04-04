@@ -1,0 +1,72 @@
+<!-- start penjamin_list_xls.html -->
+<h1>{TITLE_PENJAMIN_LIST}</h1>
+ 
+<div class="listing">
+
+<table width="100%">
+  <thead>
+        <tr>
+            <th>{NO}</th>
+            <th>{TARIFF_GROUP}</th>
+            <th>{FIRM_NAME}</th>
+            <th>{{Periode Kerjasama}}</th>
+           <!--  <th>{CONTACT_PERSON}</th> -->
+            <th>{{Riwayat Ubah}}</th>
+        </tr>
+    </thead>
+    <tbody>
+  	<!-- BEGIN DYNAMIC BLOCK: penjamin -->
+        <tr class="{red}">
+            <td align="center">{VNO}</td>
+          	<td align="center">{VTARIF_GROUP}</td>
+      		<td class="{styblacklist}" title="{titleblacklist}">
+                <span style="padding: 0; font-size: 1.1em; cursor: pointer; color: #223551;" onClick="NewWindow('?mod=penjamin_detail&ifirm_id={VIFIRM_ID}&{SID}','detail_penjamin','800','600','yes');return false;">
+                    {VFIRM_NAME}  {VFIRM_ANAK}
+                <span style="display: inline; padding: 0; font: .8em normal Arial, Helvetica, sans-serif; font-style: italic; color: #666;">
+                        ( {VFIRM_TYPE} )
+                </span>
+                </span>
+                <span style="font: .95em normal Arial, Helvetica, sans-serif; padding: 0; color: #666;">
+                {VADDR} , Phone : {VPHONE_MAIN}, Fax : {VFAX_MAIN}
+        </span>
+            </td>
+                <td>
+                    <span style="font: .95em normal Arial, Helvetica, sans-serif; padding: 0; color: #666;">
+                        Awal : {SDATE}
+                        <br>
+                        Akhir : {EDATE}
+                    </span>
+                </td>
+           <!--  <td>
+                <span style="padding: 0; font-size: 1.2em;">
+                	{VCONTACT_PERSON}
+          		</span>
+                <span style="font: .95em normal Arial, Helvetica, sans-serif; padding: 0; color: #666;">
+                    Human Resource Divison
+              </span>
+            </td> -->
+            <td>
+                {VRIWAYATUSER} <br> 
+                <p1 style="color:red"> [ {VRIWAYATTIME} ] </p1>
+            </td>
+      </tr>
+  	<!-- END DYNAMIC BLOCK: penjamin -->
+    </tbody>
+    <tfoot>
+        <tr>
+            <td colspan="5" align="right">&nbsp;{PREVNEXT}&nbsp;</td>
+        </tr>
+    </tfoot>
+</table>
+<table>
+<tbody>
+<tr>
+<td width="20px" style="border: 1px solid #50274D; background: red;">&nbsp;</td>
+<td> Expired</td>
+<td width="20px" class="orange">&nbsp;</td>
+<td>Black list</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- end penjamin_list_xls.html -->

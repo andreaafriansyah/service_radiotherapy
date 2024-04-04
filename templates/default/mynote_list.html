@@ -1,0 +1,28 @@
+<!-- start mynote_list.html --> 
+<div style="border: 1px solid #99BBE8; margin: 0 5px;">
+	<h1>{My Notes}</h1>
+    <div class="listing">
+    <table width="100%">
+      <tr> 
+        <th width="12%">{Tanggal}</th>
+        <th width="20%">{Judul}</th>
+        <th width="40%">Note</th>
+        <th width="14%">User</th>
+        <th width="14%">{Fungsi}</th>
+      </tr>
+      <!-- BEGIN DYNAMIC BLOCK: row -->
+       <tr> 
+        <td align="center">{VTGL}</td>
+        <td>{VJUDUL}</td>
+        <td>{VISI}</td>
+        <td align="center">{VDOK}</td>
+        <td align="center" valign="middle">{VFUNGSI}</td>
+      </tr>
+      <!-- END DYNAMIC BLOCK: row -->
+      <tfoot>
+      	<tr><td colspan="5"></td></tr>
+      </tfoot>
+    </table>
+    </div>
+</div>
+<!-- end mynote_list.html -->

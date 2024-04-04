@@ -1,0 +1,27 @@
+<!-- start crm.treatment_history.html -->
+<div class="listing">
+<table width="100%">
+<thead>
+<tr>
+	<th width="10%" align="center" valign="middle" >{NOKUNJ}</th>
+    <th width="12%" align="center" valign="middle" >{DATE}</th>
+	<th width="20%" align="center" valign="middle" >{DEPARTMENT}</th>
+	<th width="30%" align="center" valign="middle" >{DOCTOR}</th>
+	<!--th width="29%" align="center" valign="middle" >{DIAGNOSE}</th-->
+</tr>	
+</thead>
+<!-- BEGIN DYNAMIC BLOCK: row -->
+<tr class="{CLASS}" /> 	
+	<td align="center">
+			<!--a href="#" title="Lihat Data" target="_blank" onclick="window.open('?mod=patient_ops_select_diagnosa&page=admit&va={VTIPE}&pid={PID}&regpid={REGPID}&{SID}');window.close();">{VNOREG}...</a-->
+            <a href="?mod=patient_ops_select_diagnosa&page=admit&va={VTIPE}&pid={PID}&regpid={REGPID}&{SID}" title="Lihat Data" target="_blank">{VNOREG}...</a>
+	</td>
+    <td align="center">{DATE}</td>
+	<td>{DEPARTMENT}</td>
+	<td>{DOCTOR}</td>
+	<!--td>{DIAGNOSE}</td-->
+</tr>
+<!-- END DYNAMIC BLOCK: row -->	
+</table>
+</div>
+<!-- END crm.treatment_history.html -->

@@ -1,0 +1,176 @@
+<!-- START: mutu_list_ikp_add.html -->
+
+<script type="text/javascript">
+	function cek_angka (e) {
+	    var ank = e.charCode ? e.charCode : e.keyCode;
+
+	    if (ank != 8 && ank != 46 && (!ank >= 37 || !ank <= 40)) {        
+	        if (ank < 48 || ank > 57) 
+	            return false;
+	    }
+	}
+
+	function reloadData () {
+		showOther();
+		document.frm.action = "?mod=mutu_nh&cmd=mutu_list_ikp_add&{SID}";
+		frm.submit();
+	}
+
+	function doAdmit () {
+		if (confirm('Proses Data ? '))
+            frm.submit();
+
+        return false;
+	}
+
+	function onloadFunction () {
+		showOther();
+		showOther(1);
+	}
+
+	function showOther (type) {
+		var parent_mmiid = $('#parent_mmiid').val();
+		var mmiid = $('#mmiid').val();
+
+		if (type == 1) {
+			if (mmiid == '127')
+				$("#ikp_other").show();
+			else
+				$("#ikp_other").hide();
+		} else{
+			if (parent_mmiid == '126')
+				$("#insiden_other").show();
+			else
+				$("#insiden_other").hide();
+		}
+	}
+</script>
+
+
+<body onload="onloadFunction();">
+	<h1>{TITLE}</h1>
+
+	<form name="frm" id="frm" method="POST" action="?mod=mutu_nh&cmd=mutu_list_ikp_add&act=yes&{SID}" class="centered">
+		<input type="hidden" name="mliid" id="mliid" value="{VMLIID}" />
+		<input type="hidden" name="m" id="m" value="{BLN}" />
+		<input type="hidden" name="y" id="y" value="{VTHN}" />
+
+		<table width="100%">
+			<tr>
+				<td class="label" width="20%">{JENIS_INS}</td>
+				<td width="30%">
+					{CBJENINS}
+					<input type="text" name="insiden_other" id="insiden_other" value="{VINS_OTHER}" style="width: 100%;" />
+				</td>
+				<td class="label" width="20%">{ROOM}</td>
+				<td width="30%">
+					{VROOM}
+					<input type="hidden" name="room_id" id="room_id" value="{ROOMID}" />
+				</td>
+			</tr>
+			<tr>
+				<td class="label">{TDK_SGR}</td>
+				<td><input type="text" name="tdk_sgr" id="tdk_sgr" value="{VTDK_SGR}" style="width: 100%;" /></td>
+				<td class="label">{LAPO_DATE}</td>
+				<td>
+					<input type="text" name="lap_tgl" id="lap_tgl" value="{VLAPO_DATE}" class="textbox" readonly="" />
+					<img width="16" align="top" onclick="return showCalendar('lap_tgl', 'dd-mm-y');" src="images/date_picker.gif" />
+				</td>
+			</tr>
+			<tr>
+				<td class="label">{AKAR_MASA}</td>
+				<td><textarea name="akmar" id="akmar" style="width: 100%;">{VAKMAR}</textarea></td>
+				<td class="label">{DAMPAK}</td>
+				<td>
+					<table width="100%">
+						<thead>
+							<tr>
+								<th>1</th>
+								<th>2</th>
+								<th>3</th>
+								<th>4</th>
+								<th>5</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr>
+								<td align="center"><input type="checkbox" name="d1" id="d1" value="1" {CHKD1} /></td>
+								<td align="center"><input type="checkbox" name="d2" id="d2" value="2" {CHKD2} /></td>
+								<td align="center"><input type="checkbox" name="d3" id="d3" value="3" {CHKD3} /></td>
+								<td align="center"><input type="checkbox" name="d4" id="d4" value="4" {CHKD4} /></td>
+								<td align="center"><input type="checkbox" name="d5" id="d5" value="5" {CHKD5} /></td>
+							</tr>
+						</tbody>
+					</table>
+				</td>
+			</tr>
+			<tr>
+				<td class="label">{PROB}</td>
+				<td>
+					<table width="100%">
+						<thead>
+							<tr>
+								<th>1</th>
+								<th>2</th>
+								<th>3</th>
+								<th>4</th>
+								<th>5</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr>
+								<td align="center"><input type="checkbox" name="p1" id="p1" value="1" {CHKP1} /></td>
+								<td align="center"><input type="checkbox" name="p2" id="p2" value="2" {CHKP2} /></td>
+								<td align="center"><input type="checkbox" name="p3" id="p3" value="3" {CHKP3} /></td>
+								<td align="center"><input type="checkbox" name="p4" id="p4" value="4" {CHKP4} /></td>
+								<td align="center"><input type="checkbox" name="p5" id="p5" value="5" {CHKP5} /></td>
+							</tr>
+						</tbody>
+					</table>
+				</td>
+				<td class="label">{SKOR_RES}</td>
+				<td>
+					<table width="100%">
+						<thead>
+							<tr>
+								<th>DXP</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr>
+								<td align="center"><input type="text" name="skor_res_dxp" id="skor_res_dxp" value="{VDXP}" style="width: 100%;" /></td>
+							</tr>
+						</tbody>
+					</table>
+				</td>
+			</tr>
+			<tr>
+				<td class="label">{PETA_RES}</td>
+				<td><input type="text" name="peta_res" id="peta_res" value="{VPETRES}" style="width: 100%;" /></td>
+				<td class="label">{JEN_IKP}</td>
+				<td>
+					{CBIKP}
+					<input type="text" name="ikp_other" id="ikp_other" value="{VIKP_OTHER}" style="width: 100%;" />
+				</td>
+			</tr>
+			<tr>
+				<td class="label">{TDK_LAN}</td>
+				<td><input type="text" name="tdk_lan" id="tdk_lan" value="{VTDK_LAN}" style="width: 100%;" /></td>
+				<td class="label">{TGL_SEL}</td>
+				<td>
+					<input type="text" name="tgl_sel" id="tgl_sel" value="{VTGL_SEL}" class="textbox" readonly="" />
+					<img width="16" align="top" onclick="return showCalendar('tgl_sel', 'dd-mm-y');" src="images/date_picker.gif" />
+				</td>
+			</tr>
+			<tr>
+				<td class="label">{PEN_JAW}</td>
+				<td>{CBNURSE}</td>
+			</tr>
+		</table>
+
+		<input type="button" name="save" id="save" value="{SAVE}" onclick="doAdmit();" />&nbsp;
+		<input type="button" name="close" id="close" value="{CLOSE}" onclick="window.close();" />
+	</form>
+</body>
+
+<!-- END: mutu_list_ikp_add.html -->

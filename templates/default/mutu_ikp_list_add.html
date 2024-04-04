@@ -1,0 +1,550 @@
+<script src="assets/scripts/jquery.maskedinput.js" type="text/javascript"></script>
+<script type="text/javascript">
+    jQuery(function($) {
+        $("#waktu").mask("99:99");
+        $("#waktu1").mask("99:99");
+    });
+
+/*    $(document).ready(function() {
+    	$("#col45").autocomplete("?mod=mutu_nh&cmd=searchRM", {
+        	minChars: 2,
+        	width: 350,
+	        mustMatch: false
+    	});
+
+      
+$("#col45").result(function(event, data, formatted) {
+        //alert(rowCount);
+      //alert(data);
+      var string = data;
+     // alert(string);
+      var explode = string.toString().split(",s");
+      //alert(explode[1]);
+      //alert("usia["+rowCount+']')
+      document.getElementById("col38").value =explode[1];
+      document.getElementById("col1").value =explode[3];
+      //alert(explode[2]);
+         if(explode[2] == 'f'){
+            document.getElementById("col37_2").checked = true;
+          }else if(explode[2] == 'm'){
+            document.getElementById("col37_1").checked = true;
+          }
+
+    });
+
+	});*/
+
+    $(document).ready(function() {
+      $("#col45").autocomplete("?mod=mutu_nh&cmd=searchPasien_new", {
+          minChars: 2,
+          width: 350,
+          mustMatch: false
+      });
+
+        $("#col45").result(function(event, data, formatted) {
+            if (data) {
+                var pid = data[1].replace(/-/g,'');
+               // alert(pid);
+                $.post('?mod=mutu_nh&cmd=getDetailPasien',{pid:pid},
+                        function(data) {
+                            var hasil = $.evalJSON(data);
+                            if(hasil[0].status=='1'){        
+                                $("#col1").val(hasil[1].name_real);
+                                $("#col45").val(hasil[1].pid);
+                                $("#col38").val(hasil[1].tahun+' thn '+hasil[1].bulan+' bln '+hasil[1].hari+' hr');
+
+                                if(hasil[1].sex == 'm') {
+                                    $("#col37_1").attr('checked', 'checked');
+                                }else{
+                                    $("#col37_2").attr('checked', 'checked');
+                                }
+
+
+                            } else {
+                                alert('Data Pasien Tidak Ada');
+                            }
+                        }
+                );   
+                $.post('?mod=mutu_nh&cmd=getKronologis',{pid:pid},
+                        function(data) {
+                            var hasil = $.evalJSON(data);
+                            if(hasil[0].status=='1'){        
+                                $("#col13").val(hasil[1].kronologis);
+                                $("#tanggal").val(hasil[1].tgl_insiden);
+                                $("#waktu").val(hasil[1].jam_insiden);
+
+                                if(hasil[1].grading == '1') {
+                                    $("#col10 option[value='1']").attr("selected","selected");
+                                }else if(hasil[1].grading == '2') {
+                                    $("#col10 option[value='2']").attr("selected","selected");
+                                }else if(hasil[1].grading == '3') {
+                                    $("#col10 option[value='3']").attr("selected","selected");
+                                }else{
+                                    $("#col10 option[value='4']").attr("selected","selected");
+                                }
+
+
+                            } else {
+                                alert('Tidak ada history kronologis');
+                            }
+                        }
+                );   
+            }
+                
+        });
+  });
+
+function txtDampakInvestigasi(x) {
+    //alert(x);
+    if(x = 1){
+        document.getElementById('col18').value = document.getElementById('col17').value;
+    }
+
+    if(x = 2){
+        document.getElementById('col21').value = document.getElementById('col20').value;
+    }
+
+    if(x = 3){
+        document.getElementById('col24').value = document.getElementById('col23').value;
+    }
+
+    if(x = 4){
+        document.getElementById('col27').value = document.getElementById('col26').value;
+    }
+
+}
+
+function change_jpid(x)
+{
+    $.ajax({
+            url:"?mod=mutu_nh&cmd=list_cb_jenis_masalah",
+            data: {col3:x},
+            success:function(val){
+                var data = JSON.parse(val);
+                $("#col6").empty();
+                let opt;
+                opt = new Option('','')
+                $("#col6").append(opt);
+                $.each(data,function(index, value){
+                    opt = new Option(value.name,value.id)
+                    $("#col6").append(opt);
+                });
+            }
+    });
+    // window.location.replace('?mod=mutu&cmd=mutu_list_ikp_new_add&col3='+x);
+}
+
+function change_col7(x)
+{
+    //alert('change_coll7');
+    $.ajax({
+            url:"?mod=mutu_nh&cmd=list_cb_kontributor",
+            data: {col7:x},
+            success:function(val){
+                var data = JSON.parse(val);
+                $("#col8").empty();
+                let opt;
+                opt = new Option('','')
+                $("#col8").append(opt);
+                $.each(data,function(index, value){
+[O                    opt = new Option(value.name,value.id)
+                    $("#col8").append(opt);
+                });
+            }
+    });
+}
+
+function change_col8(x)
+{
+    //alert('change_coll8');
+    $.ajax({
+            url:"?mod=mutu_nh&cmd=list_cb_kontributor1",
+            data: {col8:x},
+            success:function(val){
+                var data = JSON.parse(val);
+                $("#col9").empty();
+                let opt;
+                opt = new Option('','')
+                $("#col9").append(opt);
+                $.each(data,function(index, value){
+                    opt = new Option(value.name,value.id)
+                    $("#col9").append(opt);
+                });
+            }
+    });
+}
+</script>
+<style type="text/css">
+    .label {
+        text-align: ;
+    }
+
+    .txt {
+        width: 100%%
+    }.arrow {
+  width: 120px;
+}
+
+.line {
+  margin-top: 4px;
+  width: 90px;
+  background: black;
+  height: 5px;
+  float: left;
+}
+
+.point {
+  width: 0;
+  height: 0;
+  border-top: 7px solid transparent;
+  border-bottom: 7px solid transparent;
+  border-left: 30px solid black;
+  float: right;
+}
+</style>
+<form name="frm" id="frm" method="POST" action="?mod=mutu&cmd=act_mutu_ikp_list_add&action={VACTION}&mkklid={VMKKLID}&milid={VMILID}&{SID}" class="forms">
+    <table width="100%" class="typ1 strp">
+        <tr>
+            <td width="50%">
+
+                <table width="100%">
+                    <thead>
+                        <th colspan="3">
+                            A. PERMASALAHAN
+                        </th>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td width="50px">1.</td>
+                            <td>Identitas Pasien</td>
+                            <td>
+                                <table width="100%">
+                                    <tr>
+                                        <td class="label" width="20%" align="left">No. RM</td>
+                                        <td><input type="text" name="col45" id="col45" value="{VCOL45}" style="width: 90%"></td>
+                                    </tr>
+                                    <tr>
+                                        <td class="label" width="20%" align="left">Nama</td>
+                                        <td><input type="text" name="col1" id="col1" value="{VCOL1}" style="width: 90%"></td>
+                                    </tr>
+                                    <tr>
+                                        <td class="label" width="20%" align="left">Jenis Kelamin</td>
+                                        <td>
+                                            <input type="radio" name="col37" id="col37_1"  value="l"> Laki-laki
+                                            <input type="radio" name="col37" id="col37_2"  value="p"> Perempuan
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td class="label" width="20%" align="left">Umur</td>
+                                        <td><input type="text" name="col38" id="col38" value="{VCOL38}" style="width: 90%"></td>
+                                    </tr>
+                                </table>
+                                <!-- : <input type="text" name="col1" id="col1" value="{VCOL1}" style="width: 90%"> -->
+                            </td>
+                        </tr>
+                        <tr>
+                            <td width="50px">2.</td>
+                            <td>Insiden</td>
+                            <td>
+                                : <input type="text" name="col2" value="{VCOL2}" style="width: 90%">
+                            </td>
+                        </tr>
+                        <tr>
+                            <td width="50px">3.</td>
+                            <td>Jenis Insiden</td>
+                            <td>
+                               :{CMBTIPE}
+                            </td>
+                        </tr>
+                        <tr>
+                            <td width="50px">4.</td>
+                            <td>Tingkat Cedera</td>
+                            <td>
+                                :{CMBKET}
+                                <!-- <table width="100%">
+                                    <tr>
+                                        <td class="label" width="20%" align="left">Tidak Signifikan</td>
+                                        <td><input type="text" name="col39" id="col39" value="{VCOL39}" style="width: 90%"></td>
+                                    </tr>
+                                    <tr>
+                                        <td class="label" width="20%" align="left">Minor</td>
+                                        <td><input type="text" name="col40" id="col40" value="{VCOL40}" style="width: 90%"></td>
+                                    </tr>
+                                    <tr>
+                                        <td class="label" width="20%" align="left">Moderat</td>
+                                        <td><input type="text" name="col41" id="col41" value="{VCOL41}" style="width: 90%"></td>
+                                    </tr>
+                                    <tr>
+                                        <td class="label" width="20%" align="left">Mayor</td>
+                                        <td><input type="text" name="col42" id="col42" value="{VCOL42}" style="width: 90%"></td>
+                                    </tr>
+                                    <tr>
+                                        <td class="label" width="20%" align="left">Katastropik</td>
+                                        <td><input type="text" name="col43" id="col43" value="{VCOL43}" style="width: 90%"></td>
+                                    </tr>
+                                </table> -->
+                            </td>
+                        </tr>
+                        <tr>
+                            <td width="50px">5.</td>
+                            <td>Tipe Insiden</td>
+                            <td>
+                                 :{CMBJENIS}
+                            </td>
+                        </tr>
+                        <tr>
+                            <td width="50px">6.</td>
+                            <td>Sub Tipe</td>
+                            <td>
+                                <!--:<input type="text" name="col6" value="{VCOL6}">-->
+                                 : {CMBSUBJENIS}
+                            </td>
+                        </tr>
+                        <tr>
+                            <td width="50px">7.</td>
+                            <td>Factor Contributor</td>
+                            <td>
+                                :<!--<input type="text" name="col7" value="{VCOL7}" style="width: 90%">-->
+                                {CMBKONTRIBUTOR}
+                            </td>
+                        </tr>
+                        <tr>
+                            <td width="50px">8.</td>
+                            <td>Komponen</td>
+                            <td>
+                                :<!--<input type="text" name="col8" value="{VCOL8}" style="width: 90%">-->
+                                {CMBKONTRIBUTOR1}
+                            </td>
+                        </tr>
+                        <tr>
+                            <td width="50px">9.</td>
+                            <td>Sub Komponen</td>
+                            <td>
+                                :<!--<input type="text" name="col9" value="{VCOL9}"  style="width: 90%">-->
+                                {CMBKONTRIBUTOR2}
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td width="50px">10.</td>
+                            <td>Grading Resiko Kejadian</td>
+                            <td>
+                                :<!--<input type="text" name="col10" value="{VCOL10}"  style="width: 90%"> -->
+                                {CMBGRADING}
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+                <table>
+                    <thead>
+                        <th colspan="3">
+                            B. PEMBAHASAN
+                        </th>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>
+                                Tanggal Insiden :
+                                <input type="text" id="tanggal" name="tanggal" value="{TGL}" maxlength="10" size="10" />
+                                <img width="16" onclick="return showCalendar('tanggal', 'dd-mm-y')" src="images/date_picker.gif" />
+                            </td>
+                            <td>
+                                Jam : <input type="text" name="waktu" id="waktu" value="{VWAKTU}">
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                Tanggal Investigasi :
+                                <input type="text" id="create_time" name="create_time" value="{TGL}" maxlength="10" size="10" />
+                                <img width="16" onclick="return showCalendar('create_time', 'dd-mm-y')" src="images/date_picker.gif" />
+                            </td>
+                             <td>
+                                Jam : <input type="text" name="waktu1" id="waktu1" value="{VWAKTU1}">
+                            </td>
+                        </tr>
+                        <!--tr>
+                            <td>
+                                Tempat Kejadian
+                                <input type="text" name="col35" value="{VCOL35}">
+                            </td>
+                        </tr-->
+                        <tr>
+                            <td>
+                                Unit Pelapor
+                                {CMBUNIT}
+                            </td>
+                            <td>
+                                Unit Penyebab
+                                {CMBUNITP}
+                            </td>
+                        </tr>
+
+                    <tr>
+                        <td colspan="3">
+                            <h1>1.Kronologis : </strong></h3>
+                            <textarea style="width: 100%" name="col13" id="col13">{VCOL13}</textarea>
+                        </td>
+                    </tr>
+                </table>
+            </td>
+
+            <td width="50%">
+                <table width="100%">
+                    <tr>
+                        <td colspan="3">
+                            <h1>2.Hasil Investigasi : </strong></h3>
+                            VERIFIKASI DENGAN : <input type="text" name="col14" value="{VCOL14}">
+                            <table width="100%">
+                                <tr>
+                                    <th>Dampak</th>
+                                    <th>Disebabkan Oleh</th>
+                                    <th>Penyebab</th>
+                                </tr>
+
+                                <tr>
+                                    <td>
+                                        <input type="text" name="col15" value="{VCOL15}" style="width:100%">
+                                    </td>
+
+                                    <td align="center">
+                                         <div class="arrow"><div class="line"></div><div class="point"></div></div>
+                                    </td>
+
+                                    <td>
+                                        <input type="text" name="col17" value="{VCOL17}" style="width:100%"  id="col17" id="col17" onkeyup="txtDampakInvestigasi(1)">
+                                    </td>
+                                </tr>
+
+
+                                <tr>
+                                    <td>
+                                        <input type="text" name="col18" value="{VCOL18}" style="width:100%"  id="col18">
+                                    </td>
+
+
+                                    <td align="center">
+                                         <div class="arrow"><div class="line"></div><div class="point"></div></div>
+                                    </td>
+
+                                    <td>
+                                        <input type="text" name="col20" value="{VCOL20}" style="width:100%" id="col20"  onkeyup="txtDampakInvestigasi(2)">
+                                    </td>
+                                </tr>
+
+
+                                <tr>
+                                    <td>
+                                        <input type="text" name="col21" value="{VCOL21}" style="width:100%"  id="col21">
+                                    </td>
+
+
+                                    <td align="center">
+                                         <div class="arrow"><div class="line"></div><div class="point"></div></div>
+                                    </td>
+
+                                    <td>
+                                        <input type="text" name="col23" value="{VCOL23}" style="width:100%"  id="col23"   onkeyup="txtDampakInvestigasi(3)">
+                                    </td>
+                                </tr>
+
+
+                                <tr>
+                                    <td>
+                                        <input type="text" name="col24" value="{VCOL24}" style="width:100%"  id="col24">
+                                    </td>
+
+
+                                    <td align="center">
+                                         <div class="arrow"><div class="line"></div><div class="point"></div></div>
+                                    </td>
+
+                                    <td>
+                                        <input type="text" name="col26" value="{VCOL26}" style="width:100%" id="col26"   onkeyup="txtDampakInvestigasi(4)">
+                                    </td>
+                                </tr>
+
+
+                                <tr>
+                                    <td>
+                                        <input type="text" name="col27" value="{VCOL27}" id="col27" style="width:100%">
+                                    </td>
+
+
+                                    <td align="center">
+                                         <div class="arrow"><div class="line"></div><div class="point"></div></div>
+                                    </td>
+
+                                    <td>
+                                        <input type="text" name="col29" value="{VCOL29}" style="width:100%">
+                                    </td>
+                                </tr>
+
+                            </table>
+                        </td>
+                    </tr>
+
+                     <tr>
+                        <td colspan="3">
+                            <h1>3.Penyebab : </strong></h3>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td colspan="3">
+                            Penyebab Langsung : 
+                            <textarea style="width: 100%" name="col30">{VCOL30}</textarea>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td colspan="3">
+                            Penyebab Yang Melatar Belakangi : 
+                            <textarea style="width: 100%" name="col31">{VCOL31}</textarea>
+                        </td>
+                    </tr>
+                    </tbody>
+
+                </table>
+
+
+                <table width="100%">
+                    <thead>
+                        <th colspan="3">
+                            C. REKOMENDASI
+                        </th>
+                    </thead>
+                    <tbody>
+                        <tr>
+                        	<td>
+                        		1. Jangka Pendek : 
+                            <textarea style="width: 100%" name="col32">{VCOL32}</textarea>
+                        	</td>
+                        </tr>
+                        <tr>
+                        	<td>
+                        		2. Jangka Panjang : 
+                            <textarea style="width: 100%" name="col33">{VCOL33}</textarea>
+                        	</td>
+                        </tr>
+                        <tr>
+                        	<td>
+                        		3. SKP : 
+                            <input type="radio" name="col46" id="col46_1" value="1" {col46_1}> 1
+                            <input type="radio" name="col46" id="col46_2" value="2" {col46_2}> 2
+                            <input type="radio" name="col46" id="col46_3" value="3" {col46_3}> 3
+                            <input type="radio" name="col46" id="col46_4" value="4" {col46_4}> 4
+                            <input type="radio" name="col46" id="col46_5" value="5" {col46_5}> 5
+                            <input type="radio" name="col46" id="col46_6" value="6" {col46_6}> 6
+                            <textarea style="width: 100%" name="col36">{VCOL34}</textarea>
+                        	</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </td>
+    </table>
+    <footer>
+        <button class="btn btn-primary" type="submit">SIMPAN</button>
+        <button class="btn btn-secondary"type="button" onclick="history.back();">BACK</button>
+    </footer>
+</form>
+
+

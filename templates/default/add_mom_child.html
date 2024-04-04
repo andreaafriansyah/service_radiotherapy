@@ -1,0 +1,144 @@
+<!-- START: add_mom_child.html -->
+
+<script type="text/javascript">
+	function cek_angka (e) {
+	    var ank = e.charCode ? e.charCode : e.keyCode;
+
+	    if (ank != 8 && ank != 46 && (!ank >= 37 || !ank <= 40)) {        
+	        if (ank < 48 || ank > 57) 
+	            return false;
+	    }
+	}
+
+	function doAdmit () {
+		if (!checkBlank(frm.panjang, frm.berat, frm.bayi_ke, frm.kel_fisik, frm.kelahiran_ke)) return false;
+
+		if (frm.panjang.value == 'kembar')
+			if (!checkBlank(frm.jml_kembar)) return false;
+
+		if (frm.normal.checked == false && frm.ubnormal.checked == false) {
+			alert('Kelahiran Normal Belum Dipilih');
+			return false;
+		}
+
+		if (confirm('Proses Data ? '))
+            frm.submit();
+
+        return false;
+	}
+
+	function cekKembar (obj) {
+		if (obj.value == 'tunggal')
+			$('#jml_kembar').hide();
+		else if (obj.value == 'kembar')
+			$('#jml_kembar').show();
+
+		$('#jml_kembar').val('');	
+	}
+</script>
+
+<div class="general-container">
+	<form name="frm" id="frm" method="POST" action="?mod=mom_child&cmd=act_mom_child&{SID}" class="forms">	
+		<header>{TITLE}</header>
+		<div class="padding-10 form-bg">
+			<fieldset class="thd">
+                <div>
+                    <label>{{No. RM Bayi}}</label>
+                    {VRM_BAYI}
+                    <input type="hidden" name="pid_bayi" id="pid_bayi" value="{VPID_BAYI}" />
+					<input type="hidden" name="regpid_bayi" id="regpid_bayi" value="{VREGPID_BAYI}" />
+                </div>
+            </fieldset>
+            <fieldset class="thd">
+                <div>
+                    <label>{{Nama Bayi}}</label>
+                    {VNAMA_BAYI}
+                </div>
+            </fieldset>
+            <fieldset class="thd">
+                <div>
+                    <label>{{No. RM Ibu}}</label>
+                    {VRM_IBU}
+                    <input type="hidden" name="pid_ibu" id="pid_ibu" value="{VPID_IBU}" />
+					<input type="hidden" name="regpid_ibu" id="regpid_ibu" value="{VREGPID_IBU}" />
+                </div>
+            </fieldset>
+            <fieldset class="fixed">&nbsp;</fieldset>
+            <fieldset class="thd">
+                <div>
+                    <label>{{Nama Ibu}}</label>
+                    {VNAMA_IBU}
+                </div>
+            </fieldset>
+            <fieldset class="thd">
+                <div>
+                    <label>{{Jam Lahir}}</label>
+                    {CBJAM} <p class="float">&nbsp;&nbsp;:&nbsp;&nbsp;</p> {CBMENIT}
+                </div>
+            </fieldset>
+            <fieldset class="thd">
+                <div>
+                    <label>{{Panjang Bayi}}</label>
+                    <input type="text" name="panjang" id="panjang" onkeypress="return cek_angka(event);" />
+                </div>
+            </fieldset>
+            <fieldset class="fixed">&nbsp;</fieldset>
+            <fieldset class="thd">
+                <div>
+                    <label>{{Berat Bayi}}</label>
+                    <input type="text" name="berat" id="berat" onkeypress="return cek_angka(event);" />
+                </div>
+            </fieldset>
+            <fieldset class="thd">
+                <div>
+                    <label>{{No. Label}}</label>
+                    <input style="width: 40%" class="float" type="text" name="label" id="label" value="{VRM_IBU}" readonly="" />
+					<label class="float">&nbsp;&nbsp;Bayi Ke #&nbsp;&nbsp;</label>
+					<input style="width: 10%" class="float" type="text" id="bayi_ke" name="bayi_ke" value="{VBAYI_NO}" size="5" />
+                </div>
+            </fieldset>
+            <fieldset class="thd">
+                <div>
+                    <label>{{Kelahiran Normal}}</label>
+                    <input type="radio" name="kelahiran_normal" id="normal" value="spontan" /> Ya
+					<input type="radio" name="kelahiran_normal" id="ubnormal" value="-" /> Tidak
+                </div>
+            </fieldset>
+            <fieldset class="fixed">&nbsp;</fieldset>
+            <fieldset class="thd">
+                <div>
+                    <label>{{Kelahiran Tunggal / Kembar}}</label>
+                    <input type="radio" name="tunggal_kembar" id="tunggal" value="tunggal" checked="" onchange="cekKembar(this);" /> Tunggal
+					<input type="radio" name="tunggal_kembar" id="kembar" value="kembar" onchange="cekKembar(this);" /> Kembar
+					&nbsp;&nbsp;&nbsp;
+					<select name="jml_kembar" id="jml_kembar" style="display: none;">
+						<option value=""></option>
+						<option value="1">1</option>
+						<option value="2">2</option>
+						<option value="3">3</option>
+						<option value="4">4</option>
+						<option value="5">5</option>
+					</select>
+                </div>
+            </fieldset>
+            <fieldset class="thd">
+                <div>
+                    <label>{{Kelahiran Tunggal / Kembar Ke}}</label>
+                    <input type="text" name="kelahiran_ke" id="kelahiran_ke" onkeypress="return cek_angka(event);" />
+                </div>
+            </fieldset>
+            <fieldset class="thd">
+                <div>
+                    <label>{{Kelainan Fisik}}</label>
+                    <textarea rows="4" cols="40" id="kel_fisik" name="kel_fisik"></textarea>
+                </div>
+            </fieldset>
+		</div>
+		<footer>
+			<input type="button" class="btn btn-primary" name="lihat" id="lihat" value="{SAVE}" onclick="doAdmit();" />
+			<input type="button" class="btn btn-default" name="tutup" id="tutup" value="{BACK}" onclick="window.history.back();" />		
+		</footer>
+	</form>
+</div>
+
+<!-- END: add_mom_child.html --> 

@@ -1,0 +1,85 @@
+<!-- start printable_latest_rain.html -->
+<style>
+textarea {
+	background-color: #FEF7F5;
+}
+</style>
+<link href="images/print.css" rel="stylesheet" type="text/css">
+<style type="text/css">
+<!--
+.style5 {font-size: 11px}
+-->
+</style>
+<body>
+<table width="630"  align="center"  cellspacing="0">
+  <tr> 
+    <td width="150"><img src="images/{IMG_BANNER}" width="150" height="70"></td>
+    <td width="21" class="bg">&nbsp;</td>
+    <td width="589" align="center" class="bg"><span  class="font_color"><font size="3">{RS NAME}</font><br>
+      <font size="2">{RS ADDRESS}, {RS CITY}<br>
+      Telp : {RS PHONE}</font></span></td>
+  </tr>
+  <tr> 
+    <td colspan="3" class="down"><hr></td>
+  </tr>
+</table>
+<table width="630"  align="center"  cellspacing="0">
+  <tr> 
+    <td width="710" colspan="6" class="leftrightdown"><p><font size="2" class="font_color">Ciledug, 
+        {VDATE}</font></p>
+      <p><font size="2" class="font_color">Kepada Yth:<br>
+        {VNAME}, {VGEN}<br>
+        {VPENANGGUNG_J}<br>
+        Di Tempat</font></p>
+      <p><font size="2" class="font_color">Dengan Hormat,</font></p>
+      <p><font size="2" class="font_color"><br>
+        Bersama ini kami beritahukan, bahwa biaya perawatan atas nama :</font></p>
+      <table width="100%"  align="center" cellpadding="5" cellspacing="0">
+        <tr> 
+          <td><font size="2">Nama Pasien</font></td>
+          <td><font size="2">:&nbsp;&nbsp;<font class="font_color">{VNAME}, {VGEN}</font></font></td>
+        </tr>
+        <tr> 
+          <td><font size="2">Kelas</font></td>
+          <td><font size="2">:&nbsp;&nbsp;{VCLASS}</font></td>
+        </tr>
+        <tr> 
+          <td><font size="2">Tanggal Proses</font></td>
+          <td><font size="2">:&nbsp;&nbsp;{VTGL_M}&nbsp;-&nbsp;{VTGL_K}</font></td>
+        </tr>
+        <tr> 
+          <td><font size="2">Jumlah Tagihan</font></td>
+          <td><font size="2">:&nbsp;&nbsp;{VTOTAL}</font></td>
+        </tr>
+        <tr> 
+          <td width="26%"><font size="2">Uang Muka</font></td>
+          <td width="74%"><font size="2">:&nbsp;&nbsp;{VMUKA}</font></td>
+        </tr>
+      </table>
+      <p><font size="2">Agar kepada Bapak/Ibu untuk menambah uang muka, dan apabila 
+        ada biaya yang belum terhitung akan kami perhitungkan pada tagihan berikutnya.</font></p>
+      <p><font size="2">Demikian pemberitahuan kami, atas perhatian Bapak/Ibu 
+        kami ucapkan terima kasih. </font></p>
+      <p>&nbsp;</p>
+      <p><font size="2" class="font_color">Hormat Kami,<br>
+        {RS NAME}</font></p>
+      <p>&nbsp;</p>
+      <p><font size="2" class="font_color"><br>
+        <u>Yusuf Asnawi, SE</u><br>
+        Ka. Sie. Keuangan</font></p>
+      <p><font size="2" class="font_color"><br>
+        Tembusan:<br>
+        1. Bag. Keperawatan<br>
+        2. Arsip</font></p>
+      <p><font class="font_color"><span class="style5">Nota : Jumlah Tagihan di atas Belum 
+        Termasuk Biaya di Poli Umum, Laboratorium, Radiologi ( Bila biaya tersebut 
+        ada )</span></font><font class="font_color"></font><font size="2" class="font_color"><br>
+              </font></p></td>
+  </tr>
+</table>
+<input name="pid" type="hidden" id="pid" value="{PID}">
+<input name="regpid" type="hidden" id="regpid" value="{REGPID}">  
+<div align="center">    <br>
+    
+</body>
+<!-- end printable_latest_rain.html -->

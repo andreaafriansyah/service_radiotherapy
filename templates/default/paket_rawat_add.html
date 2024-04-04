@@ -1,0 +1,139 @@
+<!-- start paket_rawat_add.html -->
+
+<script>
+
+function show_kunjungan(is_show)
+{
+    if(is_show=='t')
+        document.getElementById('detail_kunjungan').style.display = '';
+    else
+        document.getElementById('detail_kunjungan').style.display = 'none';
+}
+
+function check_form()
+{
+    if (!checkBlank(MWJ_findObj('paket_name'))) return false;
+    if (!checkBlank(MWJ_findObj('paket_name_bill'))) return false;
+    if (!checkBlank(MWJ_findObj('coaid'))) return false;
+    if (!checkBlank(MWJ_findObj('coaid_out'))) return false;
+    
+    if(document.getElementById('is_paket_kunjungan1').checked == true)
+    {
+        if(document.getElementById('jumlah_paket_kunjungan').value=='' || document.getElementById('jumlah_paket_kunjungan').value < 1)
+        {
+            alert('Isi jumlah kunjungan paket.');
+            return false;
+        }
+    }
+    
+    return true;
+}
+
+</script>
+
+<div class="popwrap">
+    <div class="popcontent">
+
+        <form id="form1" name="form1" method="post" action="?mod=paket_rawat&cmd=paket_act_add&umum={VUMUM}&act={VACT}&prid={VPRID}&{SID}" class="forms clear" onsubmit="return check_form();">
+            <header>{TITLE}</header>
+            <div class="padding-10 form-bg">
+                <fieldset class="hlf">
+                    <div>
+                        <label>{NAMA} </label>
+                        <input name="paket_name" type="text" size="60" value="{VNAMA}" />
+                    </div>
+                </fieldset>
+                <fieldset class="hlf">
+                    <div>
+                        <label>Nama di Kwitansi</label>
+                        <input name="paket_name_bill" type="text" id="paket_name_bill" value="{VNAMA_BILL}" size="60" />
+                    </div>
+                </fieldset>
+                <fieldset class="thd">
+                    <div>
+                        <label class="float-fix">{{Masa Berlaku}}</label>
+                        <input type="text" id="period_from" name="period_from" value="{PERIOD_FROM}" maxlength="10" size="10" class="float prepend" style="width:32%;" >
+                        <span class="float fas fa-calendar-alt append" onclick="return showCalendar('period_from', 'dd-mm-y')" ></span>
+                        <span class="float append text" style="border-right: none;">-</span>
+                        <input type="text" id="period_to" name="period_to" value="{PERIOD_TO}" maxlength="10" size="10" class="float prepend" style="width:32%;" >
+                        <span class="float fas fa-calendar-alt append" onclick="return showCalendar('period_to', 'dd-mm-y')" >
+                    </div>
+                </fieldset>
+                <fieldset class="sxt">
+                    <div>
+                        <label class="float-fix">{{Lama Rawat}}</label>
+                        <input type="text" id="lama_rawat" name="lama_rawat" value="{VLAMA_RAWAT}" maxlength="3" size="3" class="float" style="width:75px; text-align: center;" /> 
+                        <span class="float append text">{{Hari}}</span>
+                    </div>
+                </fieldset>
+                <fieldset class="hlf">
+                    <div>
+                        <label>{{Tampilkan Detail di Kwitansi ?}}</label>
+                        <span>
+                            <input type="radio" name="is_show_detail" id="radio" value="t" {IS_SHOW_DETAIL_T}/> Ya
+                            <input type="radio" name="is_show_detail" id="radio" value="f" {IS_SHOW_DETAIL_F} /> Tidak
+                        </span>
+                    </div>
+                </fieldset>
+                <div class="clear-fix clear"></div>
+                <fieldset class="hlf">
+                    <div>
+                        <label>{COAID}</label>
+                        {VCOAID}
+                    </div>
+                    <div>
+                        <label>{COAID_OUT}</label>
+                        {VCOAID_OUT}
+                    </div>
+                </fieldset>
+                <fieldset class="hlf">
+                    <div>
+                        <label>{NOTE}</label>
+                        <textarea name="note">{VNOTE}</textarea>
+                    </div>
+                </fieldset>
+                <fieldset class="hlf">
+                    <div>
+                        <label>{COAID_DOCTOR}</label>
+                        {VCOAID_DOCTOR}
+                    </div>
+                    <div>
+                        <label>{COAID_DOCTOR_OUT}</label>
+                        {VCOAID_DOCTOR_OUT}
+                    </div>
+                </fieldset>
+                <fieldset class="hlf">
+                    <div>
+                        <label>{{Paket Kunjungan}}</label>
+                        <span>
+                        <input type="radio" name="is_paket_kunjungan" id="is_paket_kunjungan1" value="t" {IS_PAKET_KUNJUNGAN_T} onclick="show_kunjungan('t');"/> Ya
+                        <input type="radio" name="is_paket_kunjungan" id="is_paket_kunjungan2" value="f" {IS_PAKET_KUNJUNGAN_F} onclick="show_kunjungan('f');"/> Tidak
+                        </span>
+                    </div>
+                </fieldset>
+                <fieldset class="hlf">
+                    <div id="detail_kunjungan" {DISPJMLKUNJUNGAN}>
+                        <label>{{Jumlah Kunjungan}}</label>
+                        <input type="text" name="jumlah_paket_kunjungan" id="jumlah_paket_kunjungan" value="{JUMLAHPAKETKUNJUNGAN}" size="5" />
+                    </div>
+                </fieldset>
+                <div class="clear-fix clear"></div>
+                <fieldset class="hlf">
+                    <div>
+                        <label>{{Periode Tarif}}</label>
+                        {CMBPERIODE}
+                    </div>
+                </fieldset>
+            </div>
+            <footer>
+                <div class="left">
+                    <input type="button" name="Batal" value="Batal" onclick="window.close();" class="btn btn-default" />
+                </div>
+                <input type="submit" name="Submit" value="Simpan" class="btn btn-primary" />
+            </footer>
+        </form>
+
+    </div>
+</div>
+
+<!-- end paket_rawat_add.html -->

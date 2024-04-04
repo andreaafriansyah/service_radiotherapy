@@ -1,0 +1,277 @@
+<!-- start detail_sep.html -->
+<style type="text/css">
+	#frm {
+		width: 50%;
+		margin: auto;
+	}
+	input[disabled] {
+		cursor: not-allowed;
+		opacity: 0.5;
+	}
+	.danger {
+		border: 1px solid #F00 !important;
+	}
+	.general-container {
+		margin-bottom: 2%;
+	}
+	.txt-center {
+		text-align: center;
+	}
+	fieldset {
+		margin-bottom: 10px;
+	}
+	fieldset p {
+		font-size: 12px;
+	}
+	#btn-print-sep, #btn-tgl-pulang {
+		background: #5bc0de;
+		border: 1px solid #46b8da;
+		box-shadow: 0 -3px 1px #5bc0de inset, 0 0 2px rgba(255, 255, 255, 0.08);
+		color: #FFFFFF;
+	}
+	#btn-print-sep:hover, #btn-tgl-pulang:hover {
+		background: #31b0d5;
+		border: 1px solid #269abc;
+		box-shadow: 0 -3px 1px #31b0d5 inset, 0 0 2px rgba(255, 255, 255, 0.08);
+	}
+	#btn-mapping-sep, #btn-update-sep {
+		background: #f0ad4e;
+		border: 1px solid #eea236;
+		box-shadow: 0 -3px 1px #f0ad4e inset, 0 0 2px rgba(255, 255, 255, 0.08);
+		color: #FFFFFF;
+	}
+	#btn-mapping-sep:hover, #btn-update-sep:hover {
+		background: #d58512;
+		border: 1px solid #ec971f;
+		box-shadow: 0 -3px 1px #d58512 inset, 0 0 2px rgba(255, 255, 255, 0.08);
+	}
+	#btn-hapus-sep {
+		background: #d9534f;
+		border: 1px solid #d43f3a;
+		box-shadow: 0 -3px 1px #d9534f inset, 0 0 2px rgba(255, 255, 255, 0.08);
+		color: #FFFFFF;
+	}
+	#btn-hapus-sep:hover {
+		background: #c9302c;
+		border: 1px solid #ac2925;
+		box-shadow: 0 -3px 1px #c9302c inset, 0 0 2px rgba(255, 255, 255, 0.08);
+	}
+</style>
+<div class="general-container">
+	<form id="frm" class="forms" name="form" method="POST" action="?mod=vclaim&cmd=cari_detail_sep">
+		<header>Cari Surat Elegabilitas Peserta BPJS</header>
+		<div class="form-bg padding-10">
+			<fieldset>
+                <div>
+					<label class="float-fix">No. SEP</label>
+					<input id="cari" name="cari" type="text" value="{CARI}" placeholder="Masukkan Nomor SEP">
+					<label class="text-danger">{NOFOUNDSEP}</label>
+                </div>
+            </fieldset>
+		</div>
+		<footer>
+            <input id="btn-cari" class="btn btn-primary" name="cari" type="button" value="Cari"/>
+        </footer>
+	</form>
+</div>
+<div class="general-container" style="display:{DISP};">
+	<form id="frm-data" class="forms" name="form-data" method="POST" action=""">
+		<header>Detail Surat Elegabilitas Peserta BPJS</header>
+		<div class="form-bg padding-10">
+			<fieldset class="hlf">
+				<div>
+					<label class="float-fix">No SEP / Tanggal SEP</label>
+					<p>{VNOSEP} / {TGLSEP}</p>
+				</div>
+			</fieldset>
+			<fieldset class="hlf">
+				<div>
+					<label class="float-fix">Diagnosa Awal</label>
+					<p>{VDIAG}</p>
+				</div>
+			</fieldset>
+			<fieldset class="hlf">
+				<div>
+					<label class="float-fix">Jenis Pelayanan</label>
+					<p>{JENISP}</p>
+				</div>
+			</fieldset>
+			<fieldset class="hlf">
+				<div>
+					<label class="float-fix">Kelas Rawat</label>
+					<p>{KELASRAWAT}</p>
+				</div>
+			</fieldset>
+			<fieldset class="hlf">
+				<div>
+					<label class="float-fix">Penjamin</label>
+					<p>{PENJAMIN}</p>
+				</div>
+			</fieldset>
+			<fieldset class="hlf">
+				<div>
+					<label class="float-fix">Poli Tujuan</label>
+					<p>{VPOLY}</p>
+				</div>
+			</fieldset>
+			<fieldset class="hlf">
+				<div>
+					<label class="float-fix">Poli Eksekutif</label>
+					<p>{poliEksekutif}</p>
+				</div>
+			</fieldset>
+			<fieldset class="hlf">
+				<div>
+					<label class="float-fix">Catatan</label>
+					<p>{CATATAN}</p>
+				</div>
+			</fieldset>
+		</div>
+		<header>Data Peserta</header>
+		<div class="form-bg padding-10">
+			<fieldset class="hlf">
+				<div>
+					<label class="float-fix">Nama</label>
+					<p>{NAMAPESERTA} ({SEX2})</p>
+				</div>
+			</fieldset>
+			<fieldset class="hlf">
+				<div>
+					<label class="float-fix">Hak Kelas</label>
+					<p>{HAKKELAS}</p>
+				</div>
+			</fieldset>
+			<fieldset class="hlf">
+				<div>
+					<label class="float-fix">No Kartu</label>
+					<p>{NOKARTU}</p>
+				</div>
+			</fieldset>
+			<fieldset class="hlf">
+				<div>
+					<label class="float-fix">Jenis Peserta</label>
+					<p>{JNSPESERTA}</p>
+				</div>
+			</fieldset>
+			<fieldset class="hlf">
+				<div>
+					<label class="float-fix">No RM</label>
+					<p>{NORM}</p>
+				</div>
+			</fieldset>
+			<fieldset class="hlf">
+				<div>
+					<label class="float-fix">Tgl Lahir</label>
+					<p>{TGLLAHIR}</p>
+				</div>
+			</fieldset>
+			<fieldset class="hlf">
+				<div>
+					<label class="float-fix">Asuransi</label>
+					<p>{ASURANSI}</p>
+				</div>
+			</fieldset>
+		</div>
+		<header>Informasi Registrasi</header>
+		<div class="form-bg padding-10">
+			<header class="txt-center" style="color:#FFF; background:{BG};">{STATUS_MAP}</header>
+			<div class="form-bg padding-10">
+				<fieldset class="hlf">
+					<div>
+						<label class="float-fix">Nama</label>
+						<p>{VPASIEN}</p>
+					</div>
+				</fieldset>
+				<fieldset class="hlf">
+					<div>
+						<label class="float-fix">No Registrasi</label>
+						<p>{VNOREG}</p>
+					</div>
+				</fieldset>
+				<fieldset class="hlf">
+					<div>
+						<label class="float-fix">No RM</label>
+						<p>{VRM}</p>
+					</div>
+				</fieldset>
+				<fieldset class="hlf">
+					<div>
+						<label class="float-fix">POLY TUJUAN</label>
+						<p>{POLITUJUAN}</p>
+					</div>
+				</fieldset>
+				<fieldset class="hlf">
+					<div>
+						<label class="float-fix">Tanggal Registrasi</label>
+						<p>{REGDATE}</p>
+					</div>
+				</fieldset>
+				<fieldset class="hlf">
+					<div>
+						<label class="float-fix">Tanggal Pulang</label>
+						<p>{DISDATE}</p>
+					</div>
+				</fieldset>
+			</div>
+		</div>
+		<footer>
+			<input id="btn-tgl-pulang" class="btn" type="button" value="Tanggal Pulang"/>
+			<input id="btn-print-sep" class="btn" type="button" value="Print SEP"/>
+			<input id="btn-update-sep" class="btn" type="button" value="Update SEP"/>
+			<!-- <input id="btn-mapping-sep" class="btn" type="button" value="Maping SIMRS Ke SEP"/> -->
+			<input id="btn-hapus-sep" class="btn" type="button" value="Hapus SEP"/>
+		</footer>
+	</form>
+</div>
+<script type="text/javascript">
+	$(function() {
+		var sep = '{VNOSEP}';
+		var noreg = '{VNOREG}';
+		var regpid = '{REGPID}';
+
+		$('#cari').click(function(){
+			var cari = $('#cari').val();
+			$('#cari').removeClass('danger');
+			$('#btn-cari').removeAttr('disabled');
+		});
+		$('#btn-cari').click(function(){
+			var cari = $('#cari').val();
+			if(cari == '') {
+				alert('No. SEP harus di isi');
+				$('#cari').focus();
+				$('#cari').addClass('danger');
+				$(this).attr('disabled', true);
+				return false;
+			}
+			$(this).attr('disabled', true);
+			$(this).val('Please Wait ...');
+			$('#frm').submit();
+		});
+		$('#btn-tgl-pulang').click(function(){
+			NewWindow('?mod=vclaim_nm&cmd=update_tgl_pulang&sep='+sep,'Update Tanggal pulang',750,380,'yes');
+		});
+		$('#btn-print-sep').click(function(){
+			if (noreg == '' || regpid == '') {
+				alert("Belum Ada Registrasi, Untuk SEP Ini!!!");
+				return false;
+			}
+
+			popFullScreen('cetak.php?mod=print_sep&cmd=print_bpjs&regpid='+regpid);
+		});
+		$('#btn-update-sep').click(function(){
+			popFullScreen('index.php?mod=vclaim_nm&cmd=update_data_sep&sep='+sep);
+		});
+		$('#btn-mapping-sep').click(function(){
+			popFullScreen('?mod=vclaim_nm&cmd=mapping_transaksi&sep='+sep+'&noreg='+noreg);
+		});
+		$('#btn-hapus-sep').click(function(){
+			var r = confirm("Yakin Akan Hapus SEP Ini?");
+			if (r == true) {
+				popFullScreen('?mod=vclaim_nm&cmd=hapus_sep_bpjs&sep='+sep);
+			} else {
+				return false;
+			}
+		});
+	});
+</script>
+<!-- end detail_sep.html -->

@@ -1,0 +1,61 @@
+<!-- start kwitansi_piutang_perusahaan_rshj.html -->
+<script language="JavaScript">
+function print_and_close()
+{
+	MWJ_findObj('button').style.display = 'none';
+	//alert('tesrs');
+	window.print();
+	//MWJ_findObj('button').style.display = '';	
+	//window.close();
+}
+</script>
+<table width="100%"  cellspacing="0" cellpadding="4" class="Table_Border">
+  <tr>
+    <td width="10%" rowspan="6" class="border_kanan"><img src="images/rekap_hutang_perusahaan.png" width="76" height="273" /></td>
+    <td width="25%">No.</td>
+    <td width="40%"><span class="border_bawah">{VNO_KUI}</span></td>
+    <td>&nbsp;</td>
+  </tr>
+  <tr>
+    <td>Sudah Terima Dari </td>
+    <td colspan="2"><span class="us"><span class="border_bawah">{VFIRM_NAME}</span></span></td>
+  </tr>
+  <tr>
+    <td>Uang Sebanyak </td>
+    <td colspan="2"><table width="100%"  cellspacing="2" cellpadding="6" class="TableBorder2">
+        <tr>
+          <td>{VTERBILANG}</td>
+        </tr>
+      </table></td>
+  </tr>
+  <tr>
+    <td>Untuk Pembayaran </td>
+    <td colspan="2"><span class="border_bawah">{VDESC1} {VDESC3}</span></td>
+  </tr>
+  <tr>
+    <td>&nbsp;</td>
+	<td>&nbsp;</td>
+    <td align="center">Jakarta, {VNOW} </td>
+  </tr>
+  <tr>
+    <td colspan="2" valign="bottom"><table width="70%"  cellspacing="2" cellpadding="6" class="border_atas_bawah">
+      <tr>
+        <td width="30%">Jumlah Rp.</td>
+        <td><table width="100%"  cellspacing="2" cellpadding="6" class="TableBorder2">
+            <tr>
+              <td>{VJUMLAH}</td>
+            </tr>
+          </table></td>
+      </tr>
+    </table></td>
+	<td align="center" valign="bottom">{NAME}</td>
+  </tr>
+</table>
+<br />
+<div id="button" align="center">
+<input type="button" name="Button" value="Close"  onClick="window.close();" />
+</div>
+<script language="JavaScript">
+	print_and_close();
+</script>
+<!-- end kwitansi_piutang_perusahaan_rshj.html -->

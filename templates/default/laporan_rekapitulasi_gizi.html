@@ -1,0 +1,122 @@
+<!-- START: laporan_rekapitulasi_gizi.html -->
+
+<script type="text/javascript">
+	function printXLS (type)
+	{
+		$link = "cetak.php?mod=konsul_gizi_noheader&cmd=laporan_rekapitulasi_gizi";
+		$link += "&tgl1="+frm.tgl1.value;
+		$link += "&tgl2="+frm.tgl2.value;
+		$link += "&room_id="+frm.room_id.value;
+		$link += "&jenis_laporan="+frm.jenis_laporan.value;
+		$link += "&lihat=yes";
+
+		if (type == 1)
+		{
+			$link += "&is_excel=yes";
+			window.location.replace($link);
+		}
+		else
+		{
+			$link += "&is_print=yes";
+			popFullScreen($link);
+		};
+	}
+</script>
+
+<div class="general-container">
+<form name="frm" id="frm" method="POST" action="?mod=konsul_gizi&cmd=laporan_rekapitulasi_gizi&{SID}" class="forms">
+	<header>
+		<div class="search-toggle"></div>
+
+		{TITLE}
+	</header>
+
+	<div class="form-bg padding-10">
+        <fieldset class="thd">
+            <div>
+            	<label class="float-fix">{TGL}</label>
+                <input class="float" style="width: 32%; text-align: center;" type="text" name="tgl1" id="tgl1" value="{VTGL1}" readonly="" />
+                <span class="float append fas fa-calendar-alt" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+                <span class="float" style="margin: 0 5px;">S/D</span>
+                <input class="float" style="width: 32%; text-align: center;" type="text" name="tgl2" id="tgl2" value="{VTGL2}" readonly="" />
+                <span class="float append fas fa-calendar-alt" onclick="return showCalendar('tgl2', 'dd-mm-y')"></span>
+            </div>
+        </fieldset>
+
+        <fieldset class="thd">
+            <div>
+            	<label>{ROOM}</label>
+            	{CMBROOM}
+            </div>
+        </fieldset>
+
+        <fieldset class="thd">
+            <div>
+            	<label>{JENIS}</label>
+            	{CMBJENIS}
+            </div>
+        </fieldset>
+    </div>
+
+    <footer>
+	  	<input class="btn btn-primary" type="submit" name="lihat" id="lihat" value="Lihat" />
+		<input class="btn btn-default" type="button" name="xls" id="xls" value="Simpan Ke Excel" onclick="printXLS(1)" />
+	  	<input class="btn btn-default" type="button" name="print" id="print" value="Cetak" onclick="printXLS()" />
+	</footer>
+</form>
+
+<!-- BEGIN DYNAMIC BLOCK: detail -->
+<table width="100%" class="typ1 strp">
+	<thead>
+		<tr>
+			<th width="5%">No</th>
+			<th width="5%">{ROOM}</th>
+			<th width="5%">{NO_RM}</th>
+			<th width="10%">{NAMA_PASIEN}</th>
+			<th width="10%">{JENIS_DIET}</th>
+		</tr>
+	</thead>
+	<tbody>
+		<!-- BEGIN DYNAMIC BLOCK: row_detail -->
+		<tr>
+			<td align="center">{VNO}</td>
+			<td>{VROOM2}</td>
+			<td align="center">{VNO_RM}</td>
+			<td>{VNAMA_PASIEN}</td>
+			<td>{VJENIS_DIET}</td>
+		</tr>
+		<!-- END DYNAMIC BLOCK: row_detail -->
+	</tbody>
+	<tfoot>
+		<tr>
+			<td colspan="5">&nbsp;</td>
+		</tr>
+	</tfoot>
+</table>
+<!-- END DYNAMIC BLOCK: detail -->
+
+<!-- BEGIN DYNAMIC BLOCK: rekap -->
+<table width="100%" class="typ1 strp">
+	<thead>
+		<tr>
+			<th width="5%">{ROOM}</th>
+			<th width="10%">{JML_PAS_DIET}</th>
+		</tr>
+	</thead>
+	<tbody>
+		<!-- BEGIN DYNAMIC BLOCK: row_rekap -->
+		<tr>
+			<td>{VROOM3}</td>
+			<td align="center">{VJML_PAS_DIET}</td>
+		</tr>
+		<!-- END DYNAMIC BLOCK: row_rekap -->
+	</tbody>
+	<tfoot>
+		<tr>
+			<td colspan="2">&nbsp;</td>
+		</tr>
+	</tfoot>
+</table>
+<!-- END DYNAMIC BLOCK: rekap -->
+</div>
+<!-- END: laporan_rekapitulasi_gizi.html -->

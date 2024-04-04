@@ -1,0 +1,50 @@
+<!-- start mcu_firm_edit.html -->
+<script language="javascript">
+/**
+ * Refreshing form input for mcu.
+ */
+  function refresh_by_mpid(mpid)
+  {
+   		var link = '?mod=patient_mcu_edit&mpapid={mpapid}&mpid='+mpid+'&{SID}';				
+			window.location.replace(link);	
+  }
+</script>
+<div class="general-container">
+	<form method="POST" action="?mod=patient_mcu_edit&mpapid={mpapid}&act=edit" class="form">
+		<header>Edit Identitas Pasien MCU Pasien Perusahaan</header>
+	
+		<table width="100%" class="typ1 strp1">
+			<tr>
+				<td class="label">No RM</td>
+				<td><input type="text" name="pid" value="{vpid}" style="width:30%"></td>
+			</tr>
+			<tr>
+                                <td class="label">Nama</td>
+                                <td><input type="text" name="name_real" value="{vname_real}" style="width:30%"></td>
+                        </tr>
+			<tr>
+                                <td class="label">Jenis Kelamin</td>
+				<td><input type="text" name="gender" value="{vgender}" style="width:30%"><p1 style="color:red"> * contoh : m/F</p1></td>
+                        </tr>
+			<tr>
+				<td class="label">Tanggal Lahir</td>
+                                <td><input type="text" name="date_birth" value="{vdate_birth}" style="width:30%"><p1 style="color:red"> * contoh : 1997-02-23</p1></td>
+                        </tr>
+			<tr>
+				<td class="label">MCU Paket</td>
+				<td>{MCU_PAKET}</td>
+			</tr>
+			<!-- BEGIN DYNAMIC BLOCK: mcu_row_mod -->
+            <tr>
+                <td colspan="2">
+                    <label>{MCU_MODULE_NAME}</label>
+                    {MCU_MODULE_DOC}
+                </td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: mcu_row_mod -->
+		</table><br>
+		<input type="submit" value="Edit" class="btn btn-primary">&nbsp;
+		<input type="button" value="Tutup" class="btn btn-primary" onclick="window.close();">
+	</form>
+</div>
+<!-- end mcu_firm_edit.html -->

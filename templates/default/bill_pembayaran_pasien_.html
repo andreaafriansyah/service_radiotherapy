@@ -1,0 +1,211 @@
+<!-- start bill_pembayaran_pasien -->
+<body onLoad="{BODY_ONLOAD}">
+<div align="left"><font size="3" face="Verdana, Arial, Helvetica, sans-serif">&nbsp;&nbsp;<img src="images/icon/calc2.gif" align="absmiddle"> 
+  {TITLE} </font><br>
+</div>
+<table width="100%"   >
+	<tr> 
+		<td width="10%">{TANGGAL}</td>
+		<td>: {VTANGGAL}</td>
+		<td rowspan="7">
+		  <form action="" method="get">
+		   <table width="100%"   cellspacing="0">
+				<tr> 
+					<td>{PENJAMIN}</td>
+					<td>: {VPENJAMIN}</td>
+				</tr>
+				<!-- BEGIN DYNAMIC BLOCK: pdetail -->
+				<tr> 
+					<td>{PERUSAHAAN}</td>
+					<td>: {VPERUSAHAAN}</td>
+				</tr>
+				<tr> 
+					<td>{PEGAWAI}</td>
+					<td>:  
+						<input  type="text" name="nama_pegawai" maxlength="63" size="30" value="{VPEGAWAI}">
+						</td>
+				</tr>
+				<tr> 
+					<td>{NOPEG}</td>
+					<td>:  
+						<input  type="text" name="nopeg" maxlength="63" value="{VNOPEG}">
+						</td>
+				</tr>
+				<tr> 
+					<td>{BAGIAN}</td>
+					<td>:  
+						<input  type="text" name="bagian" maxlength="63" size="30" value="{VBAGIAN}">
+						</td>
+				</tr>
+				<tr> 
+					<td>{SUBGROUP}</td>
+					<td>:  
+						<input  type="text" name="subgroup" maxlength="63" size="30" value="{VSUBGROUP}">
+						</td>
+				</tr>
+				<tr> 
+					<td>{HUBUNG}</td>
+					<td>:  
+						<input  type="text" name="hub_pegawai" maxlength="63" size="30" value="{VHUBUNG}">
+						</td>
+				</tr>
+				<!-- END DYNAMIC BLOCK: pdetail -->
+			</table>
+		 </form>
+	   </td>
+	</tr>
+	<tr> 
+		<td>{NOREG}</td>
+		<td>: {VNOREG}</td>
+	</tr>
+	<tr> 
+		<td>{NAMA}</td>
+		<td>: {VNAMA}</td>
+	</tr>
+	<tr> 
+		<td>{ALMT}</td>
+		<td>: {VALMT}</td>
+	</tr>
+	<tr> 
+		<td>{NORM}</td>
+		<td>: {VNORM}</td>
+	</tr>
+	<tr> 
+		<td>&nbsp;</td>
+		<td>&nbsp;</td>
+	</tr>
+	<tr> 
+		<td>&nbsp;</td>
+		<td>&nbsp;</td>
+	</tr>
+</table>
+<br>
+
+<!-- BEGIN DYNAMIC BLOCK: singel -->
+<table width="100%"   >
+  <tr> 
+    <td width="18%" height="25" align="center" bgcolor="#DADDD0" class="linebuttom"><a href="?mod=kasir_lihat_bill&pid={PID}&regpid={REGPID}&{SID}">{TAGIHAN}</a></td>
+    <td width="19%" align="center" bgcolor="#ADB496" class="linebuttom" style="border: outset #eeeeee 2px;"><a href="?mod=kasir_payment&pid={PID}&regpid={REGPID}&{SID}">{PEMBAYARAN} </a></td>
+    <td width="16%" align="center" bgcolor="#DADDD0" class="linebuttom"><a href="?mod=kasir_down_payment&pid={PID}&regpid={REGPID}&{SID}">{DPAYMENT} </a></td>
+    <td width="16%" align="center" bgcolor="#DADDD0" class="linebuttom"><a href="?mod=patient_list_notes&regpid={REGPID}&pid={PID}&{SID}" onClick="NewWindow(this.href,'Notes','800','400','yes');return false;">{NOTES}{VIMGNOTES}</a></td>	 
+    <td class="linebuttom">&nbsp;</td>
+  </tr>
+</table>
+<!-- END DYNAMIC BLOCK: singel -->
+
+<table width="100%"   >
+  <tr align="center"> 
+    <td width="11%"  align="center" bgcolor="#ADC2B3" class="linebuttom"><font color="#000000">No 
+      / Tgl Tagihan</font></td>
+    <td width="12%" align="center" bgcolor="#ADC2B3" class="linebuttom"><font color="#000000">Tot 
+      Biaya </font></td>
+    <td width="14%" align="center" bgcolor="#ADC2B3" class="linebuttom"><font color="#000000">Jml 
+      Terjamin</font></td>
+    <td width="15%" align="center" bgcolor="#ADC2B3" class="linebuttom">Tagihan 
+      Pasien </td>
+    <td width="15%" align="center" bgcolor="#ADC2B3" class="linebuttom"><font color="#000000">Jml 
+      Terbayar</font> </td>
+    <td width="17%" align="center" bgcolor="#ADC2B3" class="linebuttom"> <font color="#000000">Sisa 
+      Tagihan Pasien</font> </td>
+    <td width="31%" align="center" bgcolor="#ADC2B3" class="linebuttom">&nbsp;</td>
+  </tr>
+  <form action="" method="POST" name="bill">
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr align="center" bgcolor="#DADDD0"> 
+      <td height="5" colspan="7" align="right"></td>
+    </tr>
+    <tr align="center"> 
+      <td align="center" >{VNKWI}<br>
+        {VTGLK} </td>
+      <td align="right" >{VTOTBILL}</td>
+      <td align="right" >{VJMLTERJAMIN}</td>
+      <td align="right" >{VJUMLAH}</td>
+      <td align="right" >{VJMLBAYAR}</td>
+      <td align="right" >{VJMLSISA}</td>
+      <td width="31%" align="center" > <table width="100%"    >
+          <tr> 
+            <td align="center" >{PAYSTATUS}</td>
+          </tr>
+          <tr> 
+            <td align="center" ><input style="width:170; display : {DISP_BUTTON};" onClick="popFullScreen('print.php?mod=kasir_preview_bill_rekap&regpid={REGPID}&pid={PID}&bpid={BPID}&printable=yes&is_rekap=1&tipe=a&{SID}');return false;" name="submit2" type="button" class="buttons2"  value="Print Rekap">
+               <input style="width:170" onClick="popFullScreen('print.php?mod=kasir_preview_bill_printable&regpid={REGPID}&pid={PID}&bpid={BPID}&printable=yes&tipe=a&{SID}');return false;" name="submit22" type="button" class="buttons2"  value="Print Detail Tanpa Obat">
+               <input style="width:170; display : {DISP_BUTTON};" onClick="popFullScreen('print.php?mod=kasir_preview_bill_printable&regpid={REGPID}&pid={PID}&bpid={BPID}&printable=yes&detail=yes&tipe=a&{SID}');return false;" name="submit23" type="button" class="buttons2"  value="Print Detail Dengan Obat"> 
+              <!-- <input style="width:170" onClick="popFullScreen('?mod=kasir_preview_bill&regpid={REGPID}&pid={PID}&bpid={BPID}&printable=yes&is_rekap=1&tipe=a&{SID}');return false;" name="submit23" type="button"   value="{TAGIH_LKP}.Orig"> -->
+            </td>
+          </tr>
+          {PAYBILLFIRM} 
+          <!--
+					<tr>
+					  <td align="center"><input onClick="popFullScreen('?mod=kasir_preview_bill&regpid={REGPID}&pid={PID}&bpid={BPID}&tipe=b&{SID}');return false;" name="submit2" type="button"   value="{TAGIH_PERU}"></td>
+					</tr>
+					-->
+          <tr> 
+            <td align="center" >{VIEWPAY}</td>
+          </tr>
+          <tr> 
+            <td align="center" ><input style="width:170" onClick="popFullScreen('?mod=kasir_preview_bill_printable&regpid={REGPID}&pid={PID}&bpid={BPID}&printable=yes&detail=yes&tipe=a&{SID}');return false;" name="submit2" type="button"   value="Export"> 
+            </td>
+          </tr>
+        </table></td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+    <tr align="center" bgcolor="#DADDD0"> 
+      <td colspan="7"></td>
+    </tr>
+    <tr align="center">
+      <td colspan="7" ><br> 
+        <!-- BEGIN DYNAMIC BLOCK: row_allbillsbtnA -->
+        <input name="btnAllBillsA" type="button"  value="Semua Tagihan Pasien" onClick="popFullScreen('?mod=kasir_allbillsdetail&regpid={REGPID}&tipe=a&{SID}');"> 
+        <!-- END DYNAMIC BLOCK: row_allbillsbtnA -->
+        <!-- BEGIN DYNAMIC BLOCK: row_allbillsbtnB -->
+        <input name="btnAllBillsB" type="button"  value="Semua Tagihan Perusahaan" onClick="popFullScreen('?mod=kasir_allbillsdetail&regpid={REGPID}&tipe=b&{SID}');"> 
+        <!-- END DYNAMIC BLOCK: row_allbillsbtnB -->
+        <!-- <input name="tracer" type="button"  value="Print Tracer" onClick="NewWindow('print.php?mod=print_tracer&regpid={REGPID}&{SID}','Tracer','490','150','no');return false;"> -->
+        <!-- <input name="button" type="button"  onClick="window.history.back(1);" value="Kembali">  -->
+      </td>
+    </tr>
+    <tr align="right"> 
+      <td colspan="7" ><table width="19%"   >
+          <tr>
+            <td width="81%" align="right" nowrap >Tagihan Pasien&nbsp;&nbsp;</td>
+            <td width="19%" bgcolor="#4FA945">&nbsp;</td>
+          </tr>
+          <tr>
+            <td align="right" nowrap > Tagihan Perusahaan&nbsp;&nbsp;</td>
+            <td bgcolor="#FF8040">&nbsp;</td>
+          </tr>
+        </table></td>
+    </tr>
+  </form>
+</table>
+<br>
+<table width="100%"   cellspacing="2" style="display : {VDISP_SHORTCUT}">
+  <tr>
+    <td align="center">&nbsp;</td>
+    <td align="center">&nbsp;</td>
+    <td align="center">&nbsp;</td>
+  </tr>
+  <tr> 
+    <td align="center">Shortcut </td>
+    <td align="center">:</td>
+    <td align="center"><input type="button" name="Button"  value="ke Pendaftaran Pasien Baru"
+						onClick="window.location.replace('?mod=person_add&{SID}');"> 
+      					<input type="button" name="Submit2"  value="Ke Pendaftaran Pasien Lama(Rawat Jalan)"
+	  					onClick="window.location.replace('?mod=patient_admission&{SID}');">
+      <input type="button" name="Button" value="Cetak Kartu ID"  onClick="NewWindow('?mod=print_pcard&pid={PID}&{SID}', 'myname', 360, 200, false);"> </td>
+  </tr>
+</table>
+<iframe name="printbill" id="printbill" src="{FRAME_SRC}" height="1" width="1"></iframe>
+<!--
+<input type="button" value=" Print "  onClick="go_print();">
+-->
+</body>
+<script language="javascript">
+function go_print()
+{
+	//jsPrint(GetObjectByName('printbill'), false);
+	{AUTOPRINT}
+}
+	{AUTOPRINT}
+</script>
+<!-- end bill_pembayaran_pasien -->

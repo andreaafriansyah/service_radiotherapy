@@ -1,0 +1,57 @@
+<!-- B: form_kelurahan.html -->
+<div class="general-container">
+    <form name="frm" id="frm" method="POST" action="" onsubmit="return cf(this);" class="forms">
+        <input type="hidden" name="id" id="id" value="{id}" />
+        <header>{{Form Kelurahan}}</header>
+        <div class="padding-10 form-bg">
+            <fieldset class="hlf">
+                <div>
+                    <label>{{Propinsi}}</label>
+                    {combo_propinsi}
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label>{{Kota/Kabupaten}}</label>
+                    {combo_kabupaten}
+                </div>
+            </fieldset>
+        </div>
+        <div class="padding-10 form-bg">
+            <fieldset class="hlf">
+                <div>
+                    <label>{{Kecamatan}}</label>
+                    {combo_kecamatan}
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label>{{Kelurahan}}</label>
+                    <input type="text" name="kelurahan" id="kelurahan" value="{kelurahan}" />
+                </div>
+            </fieldset>
+        </div>
+        <div class="padding-10 form-bg">
+            <fieldset class="hlf">
+                <div>
+                    <label>{{Kode Pos}}</label>
+                    <input type="text" name="kode_pos" id="kode_pos" value="{kode_pos}" />
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <div class="left">
+                <input class="btn btn-default" type="button" name="batal"  value="Batal" onclick="window.close()" />
+            </div>
+            <input class="btn btn-primary" type="submit" name="Submit" value="Simpan"  />
+        </footer>  
+    </form>
+</div>
+<script type="text/javascript">
+function cf(f)
+{
+    if(!checkBlank(document.getElementById('prov_id'),document.getElementById('kab_id'),document.getElementById('kec_id'),document.getElementById('kelurahan'),document.getElementById('kode_pos'))) return false;
+    return true;
+}
+</script>
+<!-- E: form_kelurahan.html -->

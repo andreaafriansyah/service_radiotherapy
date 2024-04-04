@@ -1,0 +1,83 @@
+<!-- start patient_list_rawat2 -->
+<h1>{TITLE}</h1>
+<form action="" method="GET" name="frm" id="frm">
+  <input name="mod" type="hidden" value="{MOD}">
+  <input name="search" type="hidden" value="yes">
+  <table width="100%"   >
+    <tr>
+      <td width="20%" class="label">Medical Record ID : </td>
+      <td width="30%" ><input name="no_rm" type="text"  id="no_rm" value="{VRM}">      </td>
+      <td width="20%" class="label">{Nama} :</td>
+      <td width="30%" ><input name="nama" type="text"  id="nama" value="{NAMA}">      </td>
+    </tr>
+    <tr>
+      <td class="label">{Nama_Ibu} :</td>
+      <td ><input name="ortu" type="text"  id="ortu" value="{ORTU}">      </td>
+      <td class="label">{Alamat} :</td>
+      <td ><input name="alamat" type="text"  id="alamat" value="{VALM}">      </td>
+    </tr>
+    <tr>
+      <td class="label">{No.HP} :</td>
+      <td ><input name="nohp" type="text"  id="nohp" value="{NOHP}">      </td>
+      <td class="label">{Tgl.Lahir} :</td>
+      <td ><input name="date_birth" type="text"  id="date_birth" value="{VLHR}">
+          <font size="1">{(Contoh:21-12-1998)}</font></td>
+    </tr>
+    <tr>
+      <td class="label">{Departemen} : </td>
+      <td >{DEPT}</td>
+      <td class="label">{Order By} :</td>
+      <td >{ORDER_BY}</td>
+    </tr>
+  </table>
+<input type="submit" name="Submit"  value="{CARI}" onClick="if((form1.pid.value=='')&&(form1.keyword1.value=='')&&(form1.keyword2.value=='')&&(form1.keyword3.value=='')&&(form1.date_birth.value=='')){checkBlank(form1.pid);return false;}">
+  <br>
+</form>
+{PREVNEXT}
+
+<ul class="tabs">
+	<div style="float: right">
+        <form action="?mod={VMOD}&{SID}" method="GET" name="search_pasien">
+            <input type=hidden name=mod value='{VMOD}'> 
+            <input type="hidden" name="dest" value="{VDEST}" >
+            <input type="text" name="keyword" style="font-size: .8em; padding: 3px;"> 
+            <input type=submit name="dosearch" value="{Cari}"  onClick="if(!checkBlank(search_pasien.keyword))return false;"> 
+        </form>
+    </div>
+	<li>{VMENU1}</li>
+	<li>{VMENU2}</li>
+	<li>{VMENU3}</li>
+</ul>
+
+
+<div class="listing">
+
+<table width="100%">
+	<tr>
+    	<th rowspan="2">No. RM</th>
+    	<th rowspan="2">Nama</th>
+    	<th rowspan="2">Alamat</th>
+    	<th rowspan="2">Keterangan</th>
+    	<th rowspan="2">Tgl. Masuk</th>
+    	<th colspan="2">Perusahaan</th>
+    </tr>
+    <tr>
+    	<th>Nama</td>
+    	<th>Surat Jaminan</td>
+    </tr>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr>
+    	<td>{VNORM}</td>	
+    	<td>{VNAMA}</td>	
+    	<td>{VALAMAT}</td>	
+    	<td>{VDEPT}</td>	
+    	<td>{VTGL}</td>	
+    	<td>{VPRSHN}</td>	
+    	<td>{VSRT_JAMIN}</td>	
+    </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+    {KOSONG} 
+</table>
+{PREVNEXT} 
+</div>
+<!-- end patient_list_rawat2 -->

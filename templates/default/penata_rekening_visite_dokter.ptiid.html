@@ -1,0 +1,67 @@
+<!-- start penata_rekening_visite_dokter.html -->
+  
+<table width="83%"  >
+  <tr align="center"> 
+    <td width="200" >{TANGGAL}</td>
+    <td width="358" >VISITE</td>
+    <td width="219" >{Dokter}</td>
+    <td width="213" >{Fungsi}</td>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr > 
+    <td align="center">{DATE} {TIME}</td>
+    <td>{TREATMENT}</td>
+    <td>{VDOKTER}</td>
+    <td align="center">{VFUNC}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  <tr> 
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+  </tr>
+</table>
+  <form method="post" name="frm" id="frm" action="?mod=pop_penata_rekening&cmd=patient_catper_add_penrek&regpid={REGPID}&pid={PID}&{SID}">
+  <table width="50%"   cellpadding="3" >
+    <tr > 
+      <td  colspan="5" align="center" valign="middle"  > <div align="center">INPUT 
+          VISIT {DOKTER}</div></td>
+    </tr>
+    <tr> 
+      <td align="right" valign="middle" >{TANGGAL} Visit 
+        : </td>
+      <td width="774"  colspan="4"  > 
+	  <!--
+        <input name="tanggal" type="text" value="{DATENOW}" size="10" style="text-align:center"> 
+	  -->
+        <select name="ddd" id="ddd">{DD}
+        </select> <select name="mmm" id="mmm">{MM}
+        </select> <select name="yyy" id="yyy">{YY}
+        </select>
+        {Jam} : 
+        <select name="hhh" id="hhh">{HH}
+        </select> <select name="iii" id="iii">{II}
+        </select></td>
+    </tr>
+    <tr> 
+      <td width="273" align="right" valign="middle" ><b>{DOKTER} 
+        : </b></td>
+      <td  colspan="4"  >{VDOC}</td>
+    </tr>
+    <tr>
+      <td align="right" valign="middle" >{TREATMENT_VISITE}:</td>
+      <td  colspan="4"  >{VTREAT_VISITE}</td>
+    </tr>
+	<tr style="display:none"> 
+      <td width="273" align="right" valign="middle" ><b>TUB 
+        : </b></td>
+      <td  colspan="4"  >{TUB}</td>
+    </tr>
+  </table>
+  <input type="submit" name="Submit" value="{Simpan}" >
+  <input type="hidden" name="waktu" value="{TIMENOW}">
+  <!--
+		<input type="hidden" name="Submit" value="ok"> 
+		-->
+</form>

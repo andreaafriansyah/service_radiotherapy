@@ -1,0 +1,56 @@
+<!-- start edit_daftar_tindakan --> 
+<script language="JavaScript">
+
+function chkform_addform(frm)
+{
+	if (!checkBlank(frm.coaid)) return false;
+	return true;
+}
+</script>
+
+
+<table width="100%"  cellspacing="0" >
+  <tr> 
+    <td><img src="images/icon/poliklinik.gif" width="150" height="26"></td>
+  </tr>
+  <tr> 
+    <td><hr size="1"></td>
+  </tr>
+  <tr> 
+    <td align="right"><img src="images/icon/write1a%5B1%5D.gif" width="32" height="32" align="absmiddle"> {TITLE} 
+    </td>
+  </tr>
+</table>
+<p>&nbsp; </p>
+<table width="100%"  cellspacing="0" >
+  <form action="?mod=edit_del_tindakan&did={DID}&max={MAX}&gctid=4" method="post">
+    <tr> 
+      <td width="50" align="center" bgcolor="677E88"><font color="#FFFFFF">&nbsp;</font></td>
+      <td align="center" bgcolor="677E88"><font color="#FFFFFF">{KODE_TDK} </font></td>
+      <td width="70%" align="left" bgcolor="677E88"><font color="#FFFFFF">{NM_TDK}</font></td>
+      <td align="center" bgcolor="677E88"><font color="#FFFFFF">{TARIF}(Rp.)</font></td>
+    </tr>
+
+    <!-- BEGIN DYNAMIC BLOCK: row1 -->
+    {PARENT} 
+    <tr> 
+      <td width="50" align="center" bgcolor="{BGCOLOR}">{CHECK}</td>
+      <td align="left" bgcolor="{BGCOLOR}">{VKODE_TDK}</td>
+      <td width="70%" bgcolor="{BGCOLOR}">{VNAMA_TDK}<BR>{SCURCOA}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{TOMPLUS}</td>
+      <td align="right" bgcolor="{BGCOLOR}">{VTARIF}</td>
+      <input type="hidden" name ="ptsid{NO}" value="{PTSID}">	  
+      <input type="hidden" name ="ptiid{NO}" value="{PTIID}">
+    </tr>
+    {PARENT} 
+    <!-- END DYNAMIC BLOCK: row1 -->
+
+    <tr>
+      <td align="center" colspan="4"><hr size="1"></td>
+    </tr>
+    <tr> 
+      <td align="center" colspan="4">{KET} {BUTTON} 
+        <input type="button" name="back"  value="{BACK}" onClick="window.history.back(1);"></td>
+    </tr>
+  </form>
+</table>
+<!-- end edit_daftar_tindakan -->

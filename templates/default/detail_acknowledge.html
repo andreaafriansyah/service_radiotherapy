@@ -1,0 +1,82 @@
+<!-- START detail_acknowledge.html -->
+<div class="general-container">
+	<form name="frm" id="frm" method="GET" class="forms">
+		<header>{{List Detail Resep}}</header>
+		<div class="padding-10 form-bg">
+			<fieldset class="sxt">
+				<div>
+					<label class="float-fix">{{MRN}}</label>
+					<span>{MRN}</span>
+				</div>
+			</fieldset>
+			<fieldset class="tsx">
+				<div>
+					<label>{{Nama Pasien}}</label>
+					<span>{NAME}</span>
+				</div>
+			</fieldset>
+			<fieldset class="sxt">
+				<div>
+					<label>{{Asal Pasien}}</label>
+					<span>{vasal_pasien}</span>
+				</div>
+			</fieldset>
+			<fieldset class="sxt">
+				<div>
+					<label>{{No. Resep}}</label>
+					<span>{vresep}</span>
+				</div>
+			</fieldset>
+			<fieldset class="thd">
+				<div>
+					<label>{{Dokter}}</label>
+					<span>{DOCTOR}</span>
+				</div>
+			</fieldset>
+			<fieldset class="thd">
+				<div>
+					<label>{{User Acknowledge}}</label>
+					<span>{vuser_ack}</span>
+				</div>
+			</fieldset>
+			<fieldset class="sxt">
+				<div>
+					<label>{{Tgl. Acknowledge}}</label>
+					<span>{vtanggal_ack}</span>
+				</div>
+			</fieldset>
+			<!-- <fieldset class="sxt">
+				<div>
+					<label>{{Keterangan}}</label>
+					<span>{DESC}</span>
+				</div>
+			</fieldset> -->
+		</div>
+
+		<table width="100%" id="list_data" class="typ1 strp">
+			<thead>
+				<tr align="center">
+					<th width="5px">No.</th>
+					<th>{{Nama Obat}}</th>
+					<th width="20%">{{Signa}}</th>
+					<th width="10%">{{Durasi}}</th>
+					<th width="5%">{{Qty}}</th>
+					<th width="10%">{{Satuan}}</th>
+				</tr>
+			</thead>
+			<tbody>
+				<!-- BEGIN DYNAMIC BLOCK: row -->
+				<tr>
+					<td align="right">{VNO}</td>
+					<td>{VNAMA_OBAT}</td>
+					<td>{VSIGNA}</td>
+					<td align="center">{VDURASI}</td> 
+					<td align="center">{VQTY}</td> 
+					<td align="center">{VSATUAN}</td> 
+				</tr>
+				<!-- END DYNAMIC BLOCK: row -->
+			</tbody>
+		</table>
+	</form>
+</div>
+<!-- END detail_acknowledge.html -->

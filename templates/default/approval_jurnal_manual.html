@@ -1,0 +1,119 @@
+<!-- START approval_jurnal_manual.html -->
+
+<script>
+	function cek_all(el) {
+		$('[name^="gltid["]').attr('checked', el.checked);
+	}
+</script>
+
+<style type="text/css">
+	.approved {
+		background-color: #dcf4e7 !important;
+	}
+	.approved:nth-child(2n) {
+		background-color: #b4e8cf !important;
+	}
+	.approved:hover {
+		background-color: #8ddcb6 !important;
+	}
+	.rejected {
+		background-color: #ffd5d3 !important;
+	}
+	.rejected:nth-child(2n) {
+		background-color: #ffbdb9 !important;
+	}
+	.rejected:hover {
+		background-color: #ff8d86 !important;
+	}
+</style>
+
+<div class="general-container">
+	<form name="frm" id="frm" method="GET" class="forms" >
+		<input type="hidden" name="mod" value="accounting">
+		<input type="hidden" name="cmd" value="approval_jurnal_manual">
+		<header>{{Approval Jurnal Manual}}</header>
+
+		<div class="padding-10 form-bg">
+
+			<fieldset class="fth">
+				<div>
+					<label class="float-fix">{{Tanggal}}</label>
+
+					<input class="float" style="width: 32%; text-align: center;" type="text" name="tgl1" id="tgl1" value="{VTGL1}" readonly="" />
+					<span class="float append fas fa-calendar-alt" onclick="return showCalendar('tgl1', 'dd-mm-y');"></span>
+					<span class="float" style="margin: 0 5px;">S/D</span>
+					<input class="float" style="width: 32%; text-align: center;" type="text" name="tgl2" id="tgl2" value="{VTGL2}" readonly="" />
+					<span class="float append fas fa-calendar-alt" onclick="return showCalendar('tgl2', 'dd-mm-y');"></span>
+				</div>
+			</fieldset>
+
+			<fieldset class="fot">
+				<div> 
+						<label>{{Status}}</label>
+						{CBSTATUS}
+				</div>
+			</fieldset>
+
+			<fieldset class="fot">
+				<div> 
+						<label>{{No. Doc}}</label>
+						<input type="text" name="gltid" id="gltid" value="{vgltid}" />
+				</div>
+			</fieldset>
+
+		</div>
+
+		<footer>
+			<input type="submit" class="btn btn-primary" name="lihat" id="lihat" value="{{Cari}}" /> &nbsp;
+		</footer>
+	</form>
+</div>
+
+<div class="general-container">
+	<form name="myform" id="myform" class="forms" method="POST" action="?mod=accounting_noheader&cmd=approval_jurnal_manual_act">
+		<input type="hidden" name="is_reject" id="is_reject" value="f">
+
+		<table width="100%" class="typ1 strp">
+			<thead>
+				<tr>
+					<th width="10%" style="text-align: center;">
+						<input type="checkbox" name="cekall" id="cekall" onclick="cek_all(this);" />
+						<input type="hidden" name="kbids" id="kbids" value="{VKBID}" />
+					</th>
+					<th width="22%">No. Doc</th>
+					<th width="23%">Tgl. Doc</th>
+					<th width="22%">Status</th>
+					<th width="23%">Petugas</th>
+				</tr>
+			</thead>
+			<tbody>
+				<!-- BEGIN DYNAMIC BLOCK: row -->
+				<tr class="{VCLASS}">
+					<td align="center">{VBTNAPP}</td>
+					<td align="center">
+						<a
+							style="display: flex; justify-content: center;"
+							onclick="popFullScreen2(this.href);return false;" 
+							href="?mod=accounting_noheader&cmd=detail_jurnal&__submenu=1&gltid={VNO}&from=approval_jurnal"
+						>
+							<img src="img/icons/analyze.png" title="Detail">
+							{VNO}
+						</a>
+					</td>
+					<td align="center">{VTGL}</td>
+					<td align="center">{VSTAT}</td>
+					<td>{VUSER}</td>
+				</tr>
+				<!-- END DYNAMIC BLOCK: row -->
+			</tbody>
+		</table>
+
+		<footer>
+		<input type="button" class="btn btn-danger" name="reject" id="reject" value="{{Reject}}" onclick="$('#is_reject').val('t');$('#myform').submit();" />
+		<input type="button" class="btn btn-primary" name="approve" id="approve" value="{{Approve}}" onclick="$('#is_reject').val('f');$('#myform').submit();" />
+		</footer>
+
+	</form>
+</div>
+
+<!-- END approval_jurnal_manual.html -->

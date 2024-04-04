@@ -1,0 +1,66 @@
+<!-- start adduser.html -->
+<script language="JavaScript">
+function checkInput(frm){
+	if(frm.username.value == ""){
+		window.alert("You Must Fill The User Name Field");
+		frm.username.focus();
+		return false;
+	}
+	if(frm.password.value == ""){
+		window.alert("You Must Fill The Password Field");
+		frm.password.focus();
+		return false;
+	}
+	if(frm.conf_password.value == ""){
+		window.alert("You Must Fill The Confirm Password Field");
+		frm.conf_password.focus();
+		return false;
+	}
+	if(frm.password.value != frm.conf_password.value){
+		window.alert("The Password And The Confirm Password Value is Different");
+		frm.password.focus();
+		return false;
+	}
+	if(frm.is_admin.value == ""){
+    window.alert("You Must Choose The Authorization for this user");
+    frm.is_admin.focus();
+    return false;
+  }
+  return true;
+}
+</script>
+{MESSAGE}
+<form name="form1" method="post" action="?mod=payroll_setupuser_popup&cmd=act_adduser" onSubmit="return checkInput(this);">
+    <table width="100%">
+        <tr> 
+            <td colspan="2">Add 
+                New User</td>
+        </tr>
+        <tr> 
+            <td>User Name</td>
+            <td><input name="username" type="text" value="{VUSERNAME}"></td>
+        </tr>
+        <tr> 
+            <td>Password</td>
+            <td><input name="password" type="password" value="{VPASSWORD}"></td>
+        </tr>
+        <tr> 
+            <td>Confirm Password</td>
+            <td><input name="conf_password" type="password" value="{VCONF_PASSWORD}"></td>
+        </tr>
+        <tr> 
+            
+			<td>User Authority</td>
+            <td><select name="is_admin">
+										{IS_ADMIN_MENUITEM}
+                </select></td>
+        </tr>
+        <tr> 
+            <td colspan="2">
+                    <input type="submit" name="Submit" value="OK">
+                    <input type="button" name="Submit2" value="Cancel" onClick="window.close()">
+                </td>
+        </tr>
+    </table>
+</form>
+<!-- end adduser.html -->

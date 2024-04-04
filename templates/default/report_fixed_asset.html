@@ -1,0 +1,149 @@
+<!-- start report_fixed_asset -->
+<div class="general-container">
+
+	<FORM METHOD="GET" action="?mod=fixed_asset&cmd=report_fa&{SID}" name="report_asset" class="forms">
+		<header>{FIXED_ASSET_REPORT}</header>
+		<input type='hidden' name='mod' value='fixed_asset'>
+		<input type='hidden' name='cmd' value='report_fa'>
+		<div class="padding-10 form-bg">
+			<fieldset class="fth">
+				<div>
+					<label>{ASSET_NO}</label>
+					<input type="text" name="asset_no" value="{ASSNO}">
+				</div>
+			</fieldset>
+			<fieldset class="fth">
+				<div>
+					<label>{OR_CODE}</label>
+					<input type="text" name="or_code" value="{ORCODE}">
+				</div>
+			</fieldset>
+			<fieldset class="hlf">
+				<div>
+					<label>{ASSET_NAME}</label>
+					<input type="text" name="asset_name" value="{ASSNAME}">
+				</div>
+			</fieldset>
+			<fieldset class="hlf">
+				<div>
+					<label>{Tipe_Fixed_Asset}</label>
+					{DR_KATEGORI}
+				</div>
+			</fieldset>
+			<style>#period select { float: left; width: 50%; }</style>
+			<fieldset class="sxt">
+				<div id="period">
+					<label class="float-fix">{Periode}</label>
+					<select  name="me">{VEM}</select><select name="ye">{VEY}</select>
+				</div>
+			</fieldset>
+			<fieldset class="thd">
+				<div>
+					<label>{Lokasi}</label>
+					{VCOMBO_LOK}
+				</div>
+			</fieldset>
+		</div>
+		<footer>
+			<input class="btn btn-default" type="button" name="to_excel" value="Simpan Ke Excel" onclick="window.location.replace('?mod=fixed_asset_noheader2&cmd=report_fa&xls=yes&{SID}&asset_no={ASSNO}&kategori={VKATEGORI}&lokasi={VLOKASI}&or_code={ORCODE}&asset_name={ASSNAME}&me={BULAN}&ye={YEAR}');">
+			<input class="btn btn-primary" type="submit" name="cari" value="Cari">
+		</footer>
+	</FORM>
+
+	<table align="center" class="typ1 strp">
+		<thead>
+			<tr>
+				<th align="center" >{NO}</th>
+				<th align="center" >{ASSET_NO}</th>
+				<th align="center" >{OR_CODE}</th>
+				<th align="center" >{OR_AC_DATE}</th>
+				<th align="center" >{AC_DATE}</th>
+				<th align="center" >{ASSET_NAME}</th>
+				<th align="center" >{Tipe_Fixed_Asset}</th>
+				<th align="center" >{AGE}</th>
+				<th align="center" >{DPR_COUNT}</th>
+				<th align="center" >{PUR_VAL}</th>
+				<th align="center" >{ACC_DEP}</th>
+				<th align="center" >{DEP_YEAR}</th>
+				<th align="center" >{DEP_MOUNT}</th>
+				<th align="center" >{BOOK_VAL}</th>
+				<th align="center" >{ACC_LEDGER}</th>
+				<th align="center" >Selisih Ledger</th>
+				<th align="center" >Alasan Revaluate</th>
+				<th align="center" >Sudah Revaluate</th>
+				<th align="center" >{COA_ASSET}</th>
+				<th align="center" >{COA_ACCU}</th>
+				<th align="center" >{COA_DEPRE}</th>
+				<th align="center" >{LOCATION}</th>
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr>
+				<td align="center" >{VNO}</td>
+				<td align="center" >{VASSET_NO}</td>
+				<td align="center" >{VOR_CODE}</td>
+				<td align="center" >{VOR_AC_DATE}</td>
+				<td align="center" >{VAC_DATE}</td>
+				<td align="center" >{VASSET_NAME}</td>
+				<td align="center" >{VTipe_Fixed_Asset}</td>
+				<td align="center" >{VAGE}</td>
+				<td align="center" >{VDPR_COUNT}</td>
+				<td align="center" >{VPUR_VAL}</td>
+				<td align="center" >{VACC_DEP}</td>
+				<td align="center" >{VDEP_YEAR}</td>
+				<td align="center" >{VDEP_MOUNT}</td>
+				<td align="center" >{VBOOK_VAL}</td>
+				<td align="center" >{VGL_ACCUM}</td>
+				<td align="center" >{VGL_ACCUM_SELISIH}</td>
+				<td align="center" >{VREASON}</td>
+				<td align="center" >{VREVALUATE}</td>
+				<td align="center" >{VCOA_ASSET}</td>
+				<td align="center" >{VCOA_ACCU}</td>
+				<td align="center" >{VCOA_DEPRE}</td>
+				<td align="center" >{VLOCATION}</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+			<tr style="display:{ASKATNO}">
+				<td colspan="9" align="right" class="label"> <strong><i>{TOTAL}</i></strong></td>
+				<td class="label"><strong><i>{VTOT1}</i></strong></td>
+				<td class="label"><strong><i>{VTOT2}</i></strong></td>
+				<td class="label"><strong><i>{VTOT3}</i></strong></td>
+				<td class="label"><strong><i>{VTOT4}</i></strong></td>
+				<td class="label"><strong><i>{VTOT5}</i></strong></td>
+				<td class="label">&nbsp;  </td>
+				<td class="label">&nbsp;  </td>
+				<td class="label">&nbsp;  </td>
+				<td class="label">&nbsp;  </td>
+				<td class="label">&nbsp;  </td>
+				<td class="label">&nbsp;  </td>
+				<td class="label">&nbsp;  </td>
+				<td class="label">&nbsp;  </td>
+			</tr>
+			<tr style="display:{ASKATNO}">
+                <td colspan="9" align="right" class="label"> <strong><i>Total All Page</i></strong></td>
+                <td class="label"><strong><i>{VTOTALL1}</i></strong></td>
+                <td class="label"><strong><i>{VTOTALL2}</i></strong></td>
+                <td class="label"><strong><i>{VTOTALL3}</i></strong></td>
+                <td class="label"><strong><i>{VTOTALL4}</i></strong></td>
+                <td class="label"><strong><i>{VTOTALL5}</i></strong></td>
+                <td class="label">&nbsp;  </td>
+                <td class="label">&nbsp;  </td>
+                <td class="label">&nbsp;  </td>
+                <td class="label">&nbsp;  </td>
+                <td class="label">&nbsp;  </td>
+                <td class="label">&nbsp;  </td>
+                <td class="label">&nbsp;  </td>
+                <td class="label">&nbsp;  </td>
+  </tr>
+		</tbody>
+		<tfoot>
+			<tr>
+				<td colspan="21" class="paging">{PREVNEXT}</td>
+			</tr>
+		</tfoot>
+	</table>
+
+</div>
+<!-- end report_fixed_asset -->
+

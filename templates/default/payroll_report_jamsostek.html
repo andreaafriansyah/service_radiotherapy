@@ -1,0 +1,188 @@
+<!-- B: payroll_report_jamsostek -->
+<div class="print_function">
+    <input type="button" name="Button" value="Close" onClick="window.close()">
+    <input name="button" type="button" onclick="window.print()" value = "Print">
+</div>
+
+<div class="print">
+<h1><img src="images/jamslogo.png" style="width: 169px; float: left; margin-right: 20px; margin-top: -10px;">PERHITUNGAN IURAN (F2)</h1>
+<table width="100%" class="bordered">
+  <tr>
+    <td colspan="6" class="label">BAGIAN I -  PERUSAHAAN    </td>
+    </tr>
+  <tr>
+    <td width="3%" align="center">1.1 </td>
+    <td colspan="2">Perusahaan:<br /><h3>RS. GRHA KEDOYA</h3></td>
+    <td colspan="2" align="center">No. Pendaftaran (NPP):<br />KK……..</td>
+  </tr>
+  <tr>
+    <td align="center">2.2</td>
+    <td colspan="4">Iuran untuk Bulan/Tahun: {VBLN} {VTHN}  </td>
+    </tr>
+  <tr>
+    <td align="center">3.3</td>
+    <td colspan="5">Iuran disetor melalui:<br /><h3>Bank Mandiri Cabang A. Yani No. Rek. 125-000-2339968</h3></td>
+  </tr>
+  <tr>
+    <td colspan="5" class="label">BAGIAN II - Rekapitulasi    tenaga kerja dan upah (JKK, JHT,JKM)  </td>
+  </tr>
+  <tr>
+    <td colspan="3" rowspan="2" align="center">Uraian</td>
+    <td colspan="2" align="center">Jumlah</td>
+    </tr>
+  <tr>
+    <td align="center">Tenaga Kerja</td>
+    <td align="center">Uang (Rp)</td>
+  </tr>
+  <tr>
+    <td align="center">A</td>
+    <td colspan="2">Bulan lalu    </td>
+    <td align="right">{TK_A}</td>
+    <td align="right">{U_A}</td>
+    </tr>
+  <tr>
+    <td align="center">B</td>
+    <td colspan="2">Penambahan tenaga kerja    (F1a)  </td>
+    <td align="right">{TK_B}</td>
+    <td align="right">{U_B}</td>
+    </tr>
+  <tr>
+    <td align="center">C</td>
+    <td colspan="2">Pengurangan tenagan    kerja (F1c)  </td>
+    <td align="right">{TK_C}</td>
+    <td align="right">{U_C}</td>
+    </tr>
+  <tr>
+    <td align="center">D</td>
+    <td colspan="2">Kenaikan Upah   </td>
+    <td align="right">{TK_D}</td>
+    <td align="right">{U_D}</td>
+    </tr>
+  <tr>
+    <td align="center">E</td>
+    <td colspan="2">Jumlah (A+B-C)   </td>
+    <td align="right">{TK_E}</td>
+    <td align="right">{U_E}</td>
+    </tr>
+  <tr>
+    <td colspan="5" class="label">BAGIAN IV - Rincian    Iuran Bulan ini    </td>
+    </tr>
+  <tr>
+    <td colspan="2" align="center">Program</td>
+    <td width="18%" align="center">Tarif</td>
+    <td width="18%" align="center">Jumlah Upah (Rp)</td>
+    <td width="18%" align="center"> Jumlah Iuran (Rp) </td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center">(1)</td>
+    <td align="center">(2)</td>
+    <td align="center">(3)</td>
+    <td align="center"> (4)=(2)x(3) </td>
+  </tr>
+  <tr>
+    <td align="center">A</td>
+    <td>Jaminan Kecelakaan Kerja    (JKK)</td>
+    <td align="right">{T_A}</td>
+    <td align="right">{JU_A}</td>
+    <td align="right">{JI_A}</td>
+    </tr>
+  <tr>
+    <td align="center">B</td>
+    <td>Jaminan Hari Tua (JHT)</td>
+    <td align="right">{T_B}</td>
+    <td align="right">{JU_B}</td>
+    <td align="right">{JI_B}</td>
+    </tr>
+  <tr>
+    <td align="center">C</td>
+    <td>Jaminan Kematian (JKM)</td>
+    <td align="right">{T_C}</td>
+    <td align="right">{JU_C}</td>
+    <td align="right">{JI_C}</td>
+    </tr>
+  <tr>
+    <td align="center">D</td>
+    <td>Jaminan Pemeliharaan    Kesehatan (JPK)</td>
+    <td align="right">{T_D}</td>
+    <td align="right">{JU_D}</td>
+    <td align="right">{JI_D}</td>
+    </tr>
+  <tr>
+    <td align="center"> </td>
+    <td>   </td>
+    <td align="right">&nbsp;</td>
+    <td align="right"> </td>
+    <td align="right"> </td>
+  </tr>
+  <t>
+    <tr>
+      <td align="center">E</td>
+    <td>Jumlah (A+B+C+D) </td>
+    <td align="right">{T_E}</td>
+    <td align="right">{JU_E}</td>
+    <td align="right">{JI_E}</td>
+    </tr>
+  <tr>
+    <td colspan="5" class="label">BAGIAN V -    Kekurangan/Kelebihan iuran untuk bulan/tahun **) 200.... </td>
+    </tr>
+  <tr>
+    <td colspan="4" align="center">Uraian</td>
+    <td align="center"> Jumlah   Iuran (Rp) </td>
+  </tr>
+  <tr>
+    <td align="center">A</td>
+    <td colspan="3">Jaminan Kecelakaan Kerja    (JKK)   </td>
+    <td align="right">{JI_AV}</td>
+    </tr>
+  <tr>
+    <td align="center">B</td>
+    <td colspan="3">Jaminan Hari Tua (JHT)   </td>
+    <td align="right">{JI_BV}</td>
+    </tr>
+  <tr>
+    <td align="center">C</td>
+    <td colspan="3">Jaminan Kematian (JKM)   </td>
+    <td align="right">{JI_CV}</td>
+    </tr>
+  <tr>
+    <td align="center">D</td>
+    <td colspan="3">Jaminan Pemeliharaan    Kesehatan (JPK)   </td>
+    <td align="right">{JI_DV}</td>
+    </tr>
+  <tr>
+    <td align="center">E</td>
+    <td colspan="3">Jumlah (A+B+C+D)    </td>
+    <td align="right">{JI_EV}</td>
+    </tr>
+  <tr>
+    <td colspan="5" class="label">BAGIAN VI - Denda Iuran    </td>
+    </tr>
+  <tr>
+    <td colspan="4">Jumlah Denda Iuran    </td>
+    <td align="right">{VJML_IURAN}</td>
+  </tr>
+  <tr>
+    <td colspan="5" class="label">BAGIAN VII - Jumlah    seluruhnya    </td>
+    </tr>
+  <tr>
+    <td colspan="4">Jumlah Seluruhnya    (IV+V+VI)   </td>
+    <td><strong>             {VJML_SELURUHNYA}</strong></td>
+  </tr>
+  </table>
+  
+  <div style="float: right; width: 40%;">
+  <table width="100%" class="cleared">
+  <tr>
+    <td align="center">&nbsp;</td>
+    <td align="center">
+    <div style="height: 100px;"></div>
+    {VTGL}</td>
+  </tr>
+  <tr>
+    <td align="center" style="border-top: 1px solid #dcdcdc;">Direktur</td>
+    <td align="center" style="border-top: 1px solid #dcdcdc;">Tanggal</td>
+  </tr>
+</table>
+</div>
+</div>
+<!-- E: payroll_report_jamsostek -->

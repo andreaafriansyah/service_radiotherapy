@@ -1,0 +1,158 @@
+<!-- START : bpjs/updol_sep_kartu.html -->
+<style type="text/css">
+    .fl {
+        float: left;
+    }
+    .txt-center {
+        text-align: center;
+    }
+    .txt-bold {
+        font-weight: bold;
+    }
+    .btn-info {
+        background: #f0ad4e;
+        border: 1px solid #eea236;
+        box-shadow: 0 -3px 1px #f0ad4e inset, 0 0 2px rgba(255, 255, 255, 0.08);
+        color: #FFFFFF;
+    }
+    .btn-info:hover {
+        background: #d58512;
+        border: 1px solid #ec971f;
+        box-shadow: 0 -3px 1px #d58512 inset, 0 0 2px rgba(255, 255, 255, 0.08);
+    }
+    #form {
+        width: 50%;
+        margin: auto;
+    }
+    #form .tanggal {
+        width: 20%;
+    }
+    #tbl-data {
+        margin-top: 20px;
+    }
+    img.eklaim {
+        cursor: pointer;
+        height: 17px;
+    }
+</style>
+<div class="general-container">
+    <form id="form" class="forms" action="?mod=verifikasi_bpjs_new&cmd=eclaim_list_patient" method="POST" style="width:100%;">
+        <header>Form Download Data</header>
+        <div class="form-bg padding-10">
+            <fieldset class="hlf">
+                <div>
+                    <label class="float-fix">Periode <select name="tipe_periode" id="tipe_periode" style="all: unset;color:black;background-color:white;border:1px solid black;padding:3px;cursor:pointer;"><option value="tgl_masuk" {SELMASUK}>Tanggal Masuk</option><option value="tgl_keluar" {SELKELUAR}>Tanggal Keluar</option></select></label>
+                    <input id="tgl1" class="tanggal float txt-center" name="tgl1" type="text" value="{tgl1}" style="width:30%!important;" readonly>
+                    <span class="float append fas fa-calendar-alt" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+                    <span class="fl txt-bold">&nbsp;-&nbsp;</span>
+                    <input id="tgl2" class="tanggal float txt-center" name="tgl2" type="text" value="{tgl2}" style="width:30%!important;" readonly>
+                    <span class="float append fas fa-calendar-alt" onclick="return showCalendar('tgl2', 'dd-mm-y')"></span>
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label class="float-fix">No RM</label>
+                    <input id="rm" name="rm" type="text" value="{VRM}" />
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                     <label class="float-fix">Old RM</label>
+                    <input id="oldrm" name="oldrm" type="text" value="{VOLDRM}" />
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                        <label class="float-fix">No. SEP</label>
+                    <input id="nosep" name="nosep" type="text" value="{VNOSEP}" />
+                </div>
+            </fieldset>
+       </div>
+       <div class="form-bg padding-10">
+            <fieldset class="sxt">
+                <div>
+                    <label class="float-fix">Tipe Registrasi</label>
+                    <select name="tipe" id="tipe">
+                        <option value=""></option>
+                        <option value="t" {CHTRI}>Rawat Inap</option>
+                        <option value="f" {CHTRJ}>Rawat Jalan</option>
+                    </select>
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label class="float-fix">Status Klaim</label>
+                    {STATUSF}
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label class="float-fix">Status Pasien</label>
+                    {STATUSPASIEN}
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label class="float-fix">Penjamin</label>
+                    {CBPENJAMIN}
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label class="float-fix">Status Grouping</label>
+                    {CBSTATGROUP}
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label class="float-fix">Status Tagihan</label>
+                    {CBSTATTAG}
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+	    <span style="float:left;width:55%;font-size:0.8em;line-height:1.2em;text-align:left;">
+                    * Note :<br>- Checklist "Dengan Data" jika ingin melakukan download dengan data pasien sesuai filter diatas
+            </span>
+            <input id="btn-download" class="btn btn-default" type="button" value="Download Data" onClick="download_data();" />
+	    <input type="checkbox" name="with_data" value="t" checked > Dengan Data
+        </footer>
+    </form>
+	<hr noshade>
+	<br>
+    <form class="forms centered" method="POST" enctype="multipart/form-data" action="?mod=webservice&cmd=updol_sep_kartu&act=upload" style="width:30%;margin:auto;">
+    	<header>Form Upload Data</header>
+        <div class="form-bg padding-10">
+		<fieldset>
+                <div>
+			<label>File</label>
+                  	<input id="file" name="file" type="file" size="40"> (*.XLS)
+		</div>
+	</div>
+   	<footer>
+            <input id="btn-upload" class="btn btn-primary" type="submit" value="Upload Data" />
+        </footer>	
+    </form>
+</div>
+<script>
+	function download_data(){
+		var chkwith_data  = $('input[name="with_data"]').prop('checked');
+
+		var url = 'index.php?mod=webservice&cmd=updol_sep_kartu&act=download';
+                url += '&tgl1='+$('#tgl1').val();
+                url += '&tgl2='+$('#tgl2').val();
+                url += '&tipe_periode='+$('#tipe_periode').val();
+                url += '&rm='+$('#rm').val();
+                url += '&oldrm='+$('#oldrm').val();
+                url += '&tipe='+$('#tipe').val();
+                url += '&statusf='+$('#statusf').val();
+                url += '&status_pasien='+$('#status_pasien').val();
+                url += '&penjamin='+$('#penjamin').val();
+                url += '&status_grp='+$('#status_grp').val();
+                url += '&nosep='+$('#nosep').val();
+                url += '&tagihan='+$('#tagihan').val();
+		url += '&with_data='+chkwith_data;
+                NewWindow(url,'down','700','550','yes');
+	}
+</script>
+<!-- END : bpjs/updol_sep_kartu.html -->

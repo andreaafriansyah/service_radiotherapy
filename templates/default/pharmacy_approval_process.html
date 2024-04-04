@@ -1,0 +1,734 @@
+<!-- start pharmacy_approval_process -->
+<script language="JavaScript">
+
+Number.prototype.formatMoney = function(c, d, t){
+	var n = this, c = isNaN(c = Math.abs(c)) ? 2 : c, d = d == undefined ? "," : d, t = t == undefined ? "." : t, s = n < 0 ? "-" : "", i = parseInt(n = Math.abs(+n || 0).toFixed(c)) + "", j = (j = i.length) > 3 ? j % 3 : 0;
+	return s + (j ? i.substr(0, j) + t : "") + i.substr(j).replace(/(\d{3})(?=\d)/g, "$1" + t) + (c ? d + Math.abs(n - i).toFixed(c).slice(2) : "");
+};
+
+function checkdo(do_it)	
+	{		
+		document.frm_app.action=do_it;
+		document.frm_app.submit;
+	}
+
+
+function list_cbsatuan()
+{
+  var i,j,k,f; 
+  var o;
+  j = 0;
+	alert(list_cbsatuan.arguments[0]);
+  if (list_cbsatuan.arguments.length > 0)
+  {
+		k = 1;
+		var okodesat = document.getElementById('satuan_app['+list_cbsatuan.arguments[0]+']');
+		
+		for (i=1; k<list_cbsatuan.arguments.length-3; i++)
+    	{
+      			//frm_app.satuan_app[list_cbsatuan.arguments[0]].length = i;
+				o = new Option(list_cbsatuan.arguments[k+1],list_cbsatuan.arguments[k]);
+				okodesat.options[i-1]= o;
+      		j++;
+	 		k = k + 2;
+    	}
+  }
+
+ // frm_input.btninp.disabled=false;
+ paste_barang(list_cbsatuan.arguments[7],list_cbsatuan.arguments[1],list_cbsatuan.arguments[6],list_cbsatuan.arguments[8],list_cbsatuan.arguments[0])
+}	
+
+
+function choose_supplier(kode_supp,nama_supp,harga_dasar)
+{
+	frm_input.kode_supp.value = kode_supp;
+	frm_input.nama_supp.value = nama_supp;
+	frm_input.harga_dasar.value = harga_dasar;
+}
+
+function paste_supplier(nama_supp,kode_supp,disc,harga,i)
+{
+	var namasupp = document.getElementById('nama_supp['+i+']');
+	namasupp.value = nama_supp;
+	var kodesupp = document.getElementById('kode_supp_app['+i+']');
+	kodesupp.value = kode_supp.trim();
+
+	var isikecil = document.getElementById('isikecil['+i+']').value;//add icep 240414
+
+	if(disc!='' && disc!='0') document.getElementById('discount_persen['+i+']').value=disc;
+	// if(harga!='' && harga!='0') document.getElementById('harga_app['+i+']').value=harga;
+	//update icep 240414
+	// if(harga!='' && harga!='0') {
+		document.getElementById('harga_app['+i+']').value=(harga*isikecil);
+	// }
+	//end icep
+	hitung_subtotal(i,1,'persen');
+}
+
+function paste_barang(kode_brg,kode_brg_asli,nama_brg,harga,i,kodesat)
+{
+	
+	var okode_brg = document.getElementById('kode_brg_app['+i+']');
+	var okode_brg_asli = document.getElementById('kode_brg_asli_app['+i+']');
+	var onama_brg = document.getElementById('nama_brg_app['+i+']');
+	var oharga_app = document.getElementById('harga_app['+i+']');
+	var osatuan_app = document.getElementById('satuan_app['+i+']');
+		okode_brg.value=kode_brg;
+		okode_brg_asli.value=kode_brg_asli;
+		onama_brg.value = nama_brg;
+		oharga_app.value = harga;
+		osatuan_app.value = kodesat;
+}
+	
+function getTE(pid,nama)
+{   
+    if(pid=='')
+    {
+        document.getElementById('finance_manager').checked=true;
+        document.getElementById('namate').value='';
+    }
+    else
+    {
+        document.getElementById('namate').value = nama;
+        document.getElementById('pid_te').value = pid;
+    }
+}
+
+function hitung_subtotal(i,j,tipe,aksi=false,apidd=0,nilai='d')
+{
+	var hrg         = document.getElementById('harga_app['+i+']');
+	var jml         = document.getElementById('jumlah_app['+i+']');
+	var disc        = document.getElementById('discount_app['+i+']');
+    var disc_persen = document.getElementById('discount_persen['+i+']');
+	var total       = document.getElementById('subtotal_app['+i+']');
+	
+    restore_moneyval();
+    
+    if(tipe=='amount') {
+        if(hrg.value=='' || hrg.value=='0')
+            disc_persen.value = '0';
+        else{
+            var diskon_persen = (parseFloat(disc.value)/parseFloat(hrg.value))*100;
+            disc_persen.value = diskon_persen;
+        }
+        
+    }
+    else {
+        var disc_amount = (parseFloat(disc_persen.value)/100)*parseFloat(hrg.value);
+        disc.value = disc_amount;
+    }
+    
+    total.value     =(parseFloat(hrg.value)-parseFloat(disc.value))*parseFloat(jml.value);
+    
+	var ket_det = document.getElementById('app_desc['+i+']');
+	// start hendri 14-05-2018
+	if(aksi != false) {
+		if ((j==2))	{
+			// var result=window.prompt("description");
+			// if (result!=null) {ket_det.value=result;}
+			/*var width = 1350;
+			var height = 850;
+			var left = (window.screen.width / 2) - ((width / 2) + 10);
+			var top = (window.screen.height / 2) - ((height / 2) + 50);
+			window.location.replace('?mod=cancel_po&cmd=approvalPO&index='+i+'&tipe=pending&aptype={VAPP}&apid={VAPID}&nomorpr={VPR}&pr={VPURCHASE}&note_revisi_batal={note_revisi_batal}&tipe_batal={tipe_batal}&{SID}','WindowCancel','menubar=no,scrollbars=yes,toolbar=no,width='+width+',height='+height+',left='+left+',top='+top+',screenX='+screenX+',screenY='+screenY);*/
+			NewWindow('?mod=cancel_po&cmd=approvalPO&index='+i+'&tipe=pending&aptype={VAPP}&apid={VAPID}&apidd='+apidd+'&nomorpr={VPR}&pr={VPURCHASE}&note_revisi_batal={note_revisi_batal}&tipe_batal={tipe_batal}&{SID}',"update_status",600,350,'no');
+		} else if ((j==3))	{
+			// var result=window.prompt("description");
+			// if (result!=null) {ket_det.value=result;}
+			/*var width = 1350;
+			var height = 850;
+			var left = (window.screen.width / 2) - ((width / 2) + 10);
+			var top = (window.screen.height / 2) - ((height / 2) + 50);
+			window.location.replace('?mod=cancel_po&cmd=approvalPO&index='+i+'&tipe=cancel&aptype={VAPP}&apid={VAPID}&nomorpr={VPR}&pr={VPURCHASE}&note_revisi_batal={note_revisi_batal}&tipe_batal={tipe_batal}&{SID}','WindowCancel','menubar=no,scrollbars=yes,toolbar=no,width='+width+',height='+height+',left='+left+',top='+top+',screenX='+screenX+',screenY='+screenY);*/
+			NewWindow('?mod=cancel_po&cmd=approvalPO&index='+i+'&tipe=cancel&aptype={VAPP}&apid={VAPID}&apidd='+apidd+'&nomorpr={VPR}&pr={VPURCHASE}&note_revisi_batal={note_revisi_batal}&tipe_batal={tipe_batal}&{SID}',"update_status",600,350,'no');
+		}
+
+		if($('#last_status_'+i).val()!=nilai)
+		{
+			$('#CHK'+i+$('#last_status_'+i).val()).prop("checked",true);
+
+		}
+		else{
+			$('#CHK'+i+nilai).prop("checked",true);
+		}
+	}
+	// end hendri 14-05-2018
+	refresh_total();
+    set_moneyval();
+}
+
+function refresh_total()
+{	
+	console.log('function refresh_total');
+	var total_app = document.getElementById('total_app');
+	var total_app_after_disc = document.getElementById('total_app_after_disc');
+	var total_discount = document.getElementById('total_discount');
+	var total_pending = document.getElementById('total_pending');
+	var total_pending_after_disc = document.getElementById('total_pending_after_disc');
+	var total_reject = document.getElementById('total_reject');
+	var total_reject_after_disc = document.getElementById('total_reject_after_disc');
+	var jmlrow = document.getElementById('jmlrow');
+	var total_pr = document.getElementById('total_pr');
+	var total_pr_after_disc = document.getElementById('total_pr_after_disc');
+	
+	var myvalue,tot_app,tot_pending,tot_reject,jml,tot_pr;
+	tot_app=0; tot_app_after_disc=0;
+	tot_pr=0; tot_pr_after_disc=0;
+	tot_pending=0; tot_pending_after_disc=0;
+	tot_reject=0; tot_reject_after_disc=0;
+	jml=jmlrow.value;
+  tot_disc = 0;
+	
+	for (i=1;i<=jml;i++) 
+		{
+			myvalue='';
+			var total = document.getElementById('subtotal_app['+i+']');
+			var mychka = document.getElementById('CHK'+i+'a');
+			var mychkb = document.getElementById('CHK'+i+'b');
+			var mychkc = document.getElementById('CHK'+i+'c');
+	    var disc = document.getElementById('discount_app['+i+']');
+	    var myjml = document.getElementById('jumlah_app['+i+']');
+			//var osubtotal = document.getElementById('subtotal['+i+']');
+      tot_disc = parseFloat(tot_disc)+(parseFloat(disc.value) * parseFloat(myjml.value));
+			
+			if (mychka.checked){myvalue='a';}
+			if (mychkb.checked){myvalue='b';}
+			if (mychkc.checked){myvalue='c';}
+
+			console.log($('#CHK'+i+'a').is(':checked'), $('#CHK'+i+'b').is(':checked'), $('#CHK'+i+'c').is(':checked'));
+			
+			//tot_pr=parseInt(tot_pr)+parseInt(osubtotal.value);
+			if (myvalue=='a')
+			{
+        tot_app=parseFloat(tot_app)+(parseFloat(total.value) + (parseFloat(myjml.value)*parseFloat(disc.value))); //tambah discountnya
+        tot_app_after_disc=parseFloat(tot_app_after_disc)+parseFloat(total.value);
+				mychka.value='a';
+			}
+			else if (myvalue=='b')
+			{
+        tot_pending=parseFloat(tot_pending)+(parseFloat(total.value) + (parseFloat(myjml.value)*parseFloat(disc.value))); //tambah discountnya
+        tot_pending_after_disc=parseFloat(tot_pending_after_disc)+parseFloat(total.value);	
+				mychkb.value='b';
+				}
+			else if (myvalue=='c')
+			{
+        tot_reject=parseFloat(tot_reject)+(parseFloat(total.value) + (parseFloat(myjml.value)*parseFloat(disc.value))); //tambah discountnya
+        tot_reject_after_disc=parseFloat(tot_reject_after_disc)+parseFloat(total.value);
+				mychkc.value='c';
+			}
+			console.log({
+				tot_app,
+				tot_pending,
+				tot_reject,
+			});
+		}
+		
+		total_app.value=parseFloat(tot_app);
+		total_reject.value=parseFloat(tot_reject);
+		total_pending.value=parseFloat(tot_pending);
+        total_discount.value = tot_disc;
+		total_app_after_disc.value=parseFloat(tot_app_after_disc);
+		total_reject_after_disc.value=parseFloat(tot_reject_after_disc);
+		total_pending_after_disc.value=parseFloat(tot_pending_after_disc);
+		//total_pr.value=parseInt(tot_pr);
+		
+	
+}
+
+function check_input(frm)
+{
+    restore_moneyval();
+  var jmlrow     = document.getElementById('jmlrow').value;
+  var ada        = false; 
+  var cancel_all = true;
+	var aptype = MWJ_findObj('aptype').value;
+
+  for(var i=1;i<=jmlrow;i++) {
+	//var jml_app = parseFloat(document.getElementById('jumlah_app['+i+']').value).toFixed(2);
+      if((document.getElementById('jumlah_app['+i+']').value=='') || (parseFloat(document.getElementById('jumlah_app['+i+']').value)==0)) {
+          alert('Jumlah item belum diisi!!');
+          set_moneyval();
+          document.getElementById('jumlah_app['+i+']').focus();
+          return false;
+      }
+      
+      if((document.getElementById('harga_app['+i+']').value=='') || (parseFloat(document.getElementById('harga_app['+i+']').value)==0)) {
+          alert('Harga item belum diisi!!');
+          set_moneyval();
+          document.getElementById('harga_app['+i+']').focus();
+          return false;
+      }
+      
+      chk = getCheckedValue(document.getElementById('CHK'+i+'b'));
+      chk_cancel =  getCheckedValue(document.getElementById('CHK'+i+'c'));			
+      /* if((aptype!='5')&&(aptype!='6')&&(document.getElementById('nama_supp['+i+']').value=='')&&(chk!='b') && (chk_cancel!='c') && (document.getElementById('btnClick').value=='final')) {				
+          alert('Supplier untuk item '+document.getElementById('nama_brg_app['+i+']').value +' belum dipilih!!');
+          document.getElementById('nama_supp['+i+']').focus();
+          set_moneyval();
+          return false;
+      } */
+
+			let is_log = '{is_log}';
+			let log_f_cond = is_log == 'f';
+			let log_t_cond = is_log == 't';
+			let app_condition = chk != 'b' && chk_cancel != 'c' && aptype == '-1'
+				&& document.getElementById('nama_supp['+i+']').value==''
+				&& document.getElementById('btnClick').value=='final';
+
+			console.log(log_t_cond, log_f_cond, app_condition);
+			if ((log_t_cond || log_f_cond) && app_condition) {
+          alert('Supplier untuk item '+document.getElementById('nama_brg_app['+i+']').value +' belum dipilih!!');
+          document.getElementById('nama_supp['+i+']').focus();
+          set_moneyval();
+          return false;
+      }
+
+      chk = getCheckedValue(document.getElementById('CHK'+i+'b'));
+      if((chk=='b') && (document.getElementById('btnClick').value=='final')){
+          ada=true;
+          break;
+      }
+
+      if(getCheckedValue(document.getElementById('CHK'+i+'c'))!='c')
+          cancel_all = false;
+  }
+  
+  if((ada) && (document.getElementById('btnClick').value=='final')){
+      alert('Purchase tidak dapat diproses.\t\nNote : Masih ada item yang berstatus pending\t\nLakukan \"Save Draft\" untuk menyimpan purchase sementara ');
+      set_moneyval();
+      return false;
+  }
+  document.getElementById('is_cancel_all').value = cancel_all;
+  if(confirm('Pastikan data-data telah diinput dengan benar. Lanjutkan proses ?'))
+      document.getElementById('frm_app').submit();  
+  else
+    set_moneyval();    
+}
+
+function getCheckedValue(radioObj) {
+	if(!radioObj)
+		return "";
+	var radioLength = radioObj.length;
+	if(radioLength == undefined)
+	if(radioObj.checked)
+		return radioObj.value;
+	else
+		return "";
+	for(var i = 0; i < radioLength; i++) {
+		if(radioObj[i].checked) {
+			return radioObj[i].value;
+		}
+	}
+	return "";
+}
+
+function cek_angka(e){
+    var ank=e.charCode? e.charCode : e.keyCode;
+    
+    if ((ank!=8) && (ank!=46) && (!(ank>=37)||!(ank<=40))){
+        if (ank<48||ank>57){ 
+            return false;
+        }
+    }
+}
+
+
+function restore_moneyval()
+{
+  $('.moneyval').each(function(){
+    restoreMoneyValue2($(this));
+  });
+}
+
+function set_moneyval()
+{
+  $('.moneyval').each(function(){
+    nilai = $(this).val();
+    $(this).val(float2FormatMoney2(nilai));
+    //$(this).val(nilai.formatMoney(5,'.',','));
+  });
+}
+
+//gun: condisional restore format money yang masih ada angka dibelakang koma
+function restoreMoneyValue2(obj)
+{	
+	if (obj && obj.name)
+  {
+    obj.value = restoreMoneyValue(obj);
+  }
+	else if (obj)
+  { 
+    for (var i=0; i<obj.length; i++)
+  	{			
+      obj[i].value = obj[i].value.replace(/[\,]/g, '');
+  	}
+  }
+  return true;
+}
+
+function float2FormatMoney2(f)
+{
+  // untuk convert float value (float ato string) menjadi format money standar
+	// return nya string ex : 1,000,000.1234
+	//                         |   |   |
+	//                        (titik)(koma)	
+	var sf = new String(f);
+    var n = new Number(parseFloat(sf));
+    n = isNaN(n) ? 0 : n;
+  
+  if(sf.substr(-1,1) == '.')
+    return sf;
+
+  var r = n.toLocaleString();
+  	
+  return r;
+}
+
+function show_tooltip(tipe)
+{
+    $("#legend1").slideToggle();
+}
+
+function changeSatuanHandler(el, no) {
+	let isikecil_new = $(el).val();
+	let satuan = $(el).find('option:selected').html();
+	let isikecil_orig = $(`[name="isikecil_orig[${no}]"]`).val();
+	let harga_app_orig = $(`[name="harga_app_orig[${no}]"]`).val();
+	let harga_kecil = harga_app_orig / isikecil_orig;
+	let jumlah = Math.ceil(isikecil_orig / isikecil_new);
+	let harga = harga_kecil * isikecil_new;
+	$(`[name="satuan_app[${no}]"]`).val(satuan);
+	$(`[name="jumlah_app[${no}]"]`).val(jumlah);
+	$(`[name="harga_app[${no}]"]`).val(harga);
+	$(`[name="isikecil[${no}]"]`).val(isikecil_new * jumlah);
+
+	hitung_subtotal(no, 1, 'satuan');
+}
+	
+</script>
+<style type="text/css">
+    .alert-warning {
+        border-color: #dfb56c;
+        color: #826430;
+        background-color: #efe1b3;
+    }
+
+    .alert {
+        margin-bottom: 20px;
+        margin-top: 0;
+        color: #675100;
+        border-width: 0;
+        border-left-width: 5px;
+        padding: 10px;
+        border-radius: 0;
+        -webkit-border-radius: 0;
+        -moz-border-radius: 0;
+    }
+
+    #legend1 {
+        display: none;
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        width: 100%;
+        z-index: 100000;
+    }
+
+		[hidden], .hidden {
+			display: none !important;
+		}
+</style>
+<div id="legend1" style="display: none;">
+    <div class="legend-container">
+        <table width="100%" class="typ2">
+            <tbody>
+                <tr>
+                    <td>
+                        <div class="alert alert-warning" style="text-align: justify;">
+                          <strong><i class="fa fa-info-circle"></i> Penjelasan Fitur : </strong>
+                          <br>
+                          <br>
+                          <p id="notif">List PBF yang muncul di fitur ini berpengaruh dari Ceklist MEDIS/UMUM (LOGISTIK) di master data PBF</p>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+<div class="general-container">
+
+	<form name="frm_app" id="frm_app" method="post" enctype="multipart/form-data" action="?mod=purchasing&cmd=approval_process_act&{SID}" class="forms">
+
+		<input type="hidden" name="aptype" value="{VAPP}" /> 
+		<input type="hidden" name="apid_parent" value="{VAPID_PARENT}" />
+		<input type="hidden" name="apid" value="{VAPID}" />
+		<input type="hidden" name="is_obat" id="is_obat" value="{IS_OBAT}" />
+		<input type="hidden" name="pid_te" id="pid_te" value="{VPID_TE}" />
+		<input type="hidden" name="pr" value="{VPURCHASE}" />
+		<input type="hidden" name="is_cancel_all" id="is_cancel_all" />
+		<input type="hidden" name="last_update_pr" value="{VLAST_UPDATE_PR}" />    
+		<header>{JUDUL_APPROVAL}</header>
+		<div class="padding-10 form-bg">
+			<fieldset class="hlf">
+				<div>
+					<fieldset class="hlf">
+						<div>
+							<label><strong>Purchase Request Info</strong></label>
+						</div>
+						<div>
+							<label>Number / Date</label>
+							<span>
+								{VPR} / {VTGLR}
+								<input type="hidden" name="nomorpr" value="{VPR}" />
+							</span>
+						</div>
+					</fieldset>
+					<fieldset class="hlf">
+						<div>
+							<label>&nbsp;</label>
+						</div>
+						<div>
+							<label>{Ruang}</label>
+							<span>{VRUANGR}</span>
+						</div>
+					</fieldset>
+					<fieldset class="hlf">
+						<div>
+							<label>{User}</label>
+							<span>
+								{VUSERR}
+							</span>
+						</div>
+					</fieldset>
+					<fieldset class="hlf">
+						<div>
+							<label>{Keterangan}</label>
+							<span>
+								{VKETR}
+							</span>
+						</div>
+					</fieldset>
+				</div>
+			</fieldset>
+			<fieldset class="hlf" {HIDE_PURCHASING}>
+				<div>
+					<fieldset class="hlf">
+						<div>
+							<label><strong>Approval Process {APP}</strong></label>
+						</div>
+						<div>
+							<label>No. Approval</label>
+							<input type="text"  name="apiddone" size="20" value="{VAPPDONE}" readonly="true"/>
+							<input type="hidden" name="apiddone" value="{VAPIDDONE}" />
+						</div>
+					</fieldset>
+					<fieldset class="hlf">
+						<div>
+							<label>&nbsp;</label>
+						</div>
+						<div>
+							<label class="float-fix">{Tanggal}</label>
+							<input class="float" style="width: 30%;" type='text' name="tgl1" id="tgl1" maxlength="10" value="{VTGL1}" readonly="readonly" />
+							<span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl1', 'dd-mm-y');"></span> 
+						</div>
+					</fieldset>
+					<fieldset>
+						<div>
+							<label>{Keterangan}</label>
+							<input type="text"  name="keterangan" size="50" value="{VKET}"/>
+						</div>
+					</fieldset>
+				</div>
+			</fieldset>
+		</div>
+		
+		<table width="100%" class="typ1 strp">
+			<thead class="multi-header">
+				<tr>
+					<th rowspan="2">OK</th>
+					<th rowspan="2" {HIDE_PURCHASING}>PND</th>
+					<th rowspan="2">CNL</th>
+					<th rowspan="2">NO.PR</th>
+					<th colspan="11">{Approved_items}</th>
+				</tr>
+				<tr>
+					<th width="20%">{Nama_Item}</th>
+					<th style="white-space: nowrap;">
+						<!-- {Kode_Satuan} -->
+						{{Purchase Unit}}
+					</th>
+					<th style="white-space: nowrap;">{STOK_SEL}</th>
+					<th>{jml}</th>
+					<th>{Harga}</th>
+					<th style="white-space: nowrap;">Disc (%)</th>
+					<th>Discount @</th>
+					<th style="white-space: nowrap;">{Sub_Total}</th>
+					<th width="10%">{Supplier} <a style="font-size: 8pt;" class="fas fa-question-circle" onclick="show_tooltip();"></a></th>
+					<th>{Keterangan}</th>
+					<th style="max-width: 64px;">{{Alasan Pembelian}}</th>
+				</tr>
+			</thead>
+			<tbody>
+				<!-- BEGIN DYNAMIC BLOCK: row -->
+				<input type='hidden' id='last_status_{VNO}' value='{VALL}'/>
+				<tr {VCLASS}>
+					<td>
+						<input name="CHK[{VNO}]" id="CHK{VNO}a" type="radio" value="a" {VOK} onclick="hitung_subtotal({VNO},1,null,false,'{VAPIDD}','{VALL}');"  />
+					</td>
+					<td {HIDE_PURCHASING}>
+						<input name="CHK[{VNO}]" id="CHK{VNO}b" type="radio" value="b" {VPND} onclick="hitung_subtotal({VNO},2,null,true,'{VAPIDD}','{VALL}');" />
+					</td>
+					<td>
+						<input name="CHK[{VNO}]" id="CHK{VNO}c" type="radio" value="c" {VCNL} onclick="hitung_subtotal({VNO},3,null,true,'{VAPIDD}','{VALL}');" />
+					</td>
+					<td style="white-space: nowrap;">
+						<input name="kode_gk_ruangan[{VNO}]" type="hidden"  id="kode_gk_ruangan[{VNO}]" value="{VKODEGKRUANGAN}" />
+						<input name="kode_gk_ruangan{VNO}" type="hidden"  id="kode_gk_ruangan{VNO}" value="{VKODEGKRUANGAN}" />
+						<input name="is_capex[{VNO}]" type="hidden" id="is_capex[{VNO}]" value="{VCAPEX}"/>
+						<input name="nomorpr_d[{VNO}]" type="hidden"  id="nomorpr_d[{VNO}]" value="{VNOPR}" />
+						<input name="status_item[{VNO}]" type="hidden"  id="status_item[{VNO}]" value="{VSTATUSITEM}" />
+						{VNOPR}
+					</td>
+					<td style="white-space: nowrap;">
+						<input name="button2" type="hidden"  onclick="NewWindow('?mod=purchasing_det&cmd=popup_select_item_approval&{SID}&i={VNO}', 'select_item', 800, 695, 'yes')" value="..." />
+						<input name="kode_brg_app[{VNO}]" type="hidden"  id="kode_brg_app[{VNO}]" value="{VKODE_BRGA}" />
+						<input name="kode_brg_app{VNO}" type="hidden"  id="kode_brg_app{VNO}" value="{VKODE_BRGA}" />
+						<input name="kode_satuan_app{VNO}" type="hidden"  id="kode_satuan_app{VNO}" value="{VKODE_SATUANA}" />
+						<input name="kode_brg[{VNO}]" type="hidden"  id="kode_brg[{VNO}]" value="{VKODE_BRG}" />
+						<input name="nama_brg_app{VNO}" type="hidden"  id="nama_brg_app{VNO}" value="{VITEMA}" />
+						<input name="satuan[{VNO}]" type="hidden"  id="satuan[{VNO}]" value="{VSATR}" />
+						<input name="jumlah[{VNO}]" type="hidden"  id="jumlah[{VNO}]" value="{VJMLR}" />
+						<input name="harga[{VNO}]" type="hidden"  id="harga[{VNO}]" value="{VHRGR}" />
+						<input name="subtotal[{VNO}]" type="hidden"  id="subtotal[{VNO}]" value="{VTOTR}" />
+						<input name="apidd_parent[{VNO}]" type="hidden"  id="apidd_parent[{VNO}]" value="{VAPIDD_PARENT}" />
+						<input name="nomorpr_d_old[{VNO}]" type="hidden"  id="nomorpr_d_old[{VNO}]" value="{VNOMORPROLD}" />
+						<input name="discount[{VNO}]" type="hidden"  id="discount[{VNO}]" value="{VDISCOUNT}" />
+						<input name="isikecil_orig[{VNO}]" type="hidden" id="isikecil_orig[{VNO}]" value="{VISIKECIL}"  />
+						<input name="isikecil[{VNO}]" type="hidden" id="isikecil[{VNO}]" value="{VISIKECIL}"  />
+						
+<!-- 						<input name="button" type="button"  value="info" />
+ -->					<input class="float" style="width: 85%; margin: 0;" name="nama_brg_app[{VNO}]" type="text"  id="nama_brg_app[{VNO}]" value="{VITEMA}" size="35" readonly="true" />
+ 						<span class="float fas fa-info-circle text-primary" style="cursor: pointer; margin: 5px 5px 0; font-size: 15px;" onclick=" NewWindow('?mod=purchasing_det&cmd=popup_item_approval_info&{SID}&i={VNO}&kode_brg='+kode_brg_app{VNO}.value, 'select_supp', 670, 530, 'yes');" ></span>
+            			<span class="float fa fa-book text-primary" style="cursor: pointer; margin: 5px 5px 0; font-size: 15px; display: none;" onclick=" NewWindow('?mod=farmasi_get_barang&cmd=popup_select_item_pr&keyw={VITEMA}&submit=Search&is_log=d2&type_pr=1&kel_brg=&kode=&', 'select_supp', 1000, 530, 'yes');" title="Devecta"></span>
+					</td>
+					<td align="center">
+						<input name="satuan_app[{VNO}]" id="satuan_app[{VNO}]" type="text" value="{VSATA}" size="10"  readonly="true" {HIDE_PURCHASING} />
+						{CBSAT}
+						<span class="float fas fa-info-circle text-primary" style="margin: 5px 5px 0; font-size: 15px;" title="{DESC_SAT}"></span>
+					</td>
+					<td align="right">
+						{VSTOK_SEL}
+					</td>
+					<td>
+					<input name="jumlah_app[{VNO}]" id="jumlah_app[{VNO}]" type="text" value="{VJMLA}" size="4" onkeypress="return cek_angka(event);" onkeyup="hitung_subtotal({VNO});" style="text-align: right;" />
+					</td>
+					<td>
+						<input name="harga_app[{VNO}]" id="harga_app[{VNO}]" type="{text}" value="{VHRGA}" size="10" onkeypress="return cek_angka(event);" onkeyup="hitung_subtotal({VNO});" style="text-align: right;" />
+						<input type="hidden" name="harga_app_orig[{VNO}]" id="harga_app_orig[{VNO}]" value="{VHRGA}" />
+					</td>
+					<td align="center"><input name="discount_persen[{VNO}]" id="discount_persen[{VNO}]" type="{text}" value="{VDISCPERSEN}" size="1" onkeypress="return cek_angka(event);" onkeyup="hitung_subtotal({VNO},1,'persen');" style="text-align: right;" /></td>
+					<td><input name="discount_app[{VNO}]" id="discount_app[{VNO}]" type="{text}" value="{VDISC}" size="10" onkeypress="return cek_angka(event);" onkeyup="hitung_subtotal({VNO},1,'amount');" style="text-align: right;" /></td>
+					<td><input name="subtotal_app[{VNO}]" id="subtotal_app[{VNO}]" type="{text}" value="{VTOTA}" size="14"  readonly="true" style="text-align: right;" /></td>
+					<td style="white-space: nowrap;">
+					<input name="kode_supp_app[{VNO}]" id="kode_supp_app[{VNO}]" type="hidden" value="{VKODESUPA}" />
+					
+					<input class="float" style="width: 70%" name="nama_supp[{VNO}]" id="nama_supp[{VNO}]" type="text"  readonly="true" value="{VSUPA}" />
+						<span class="float fas fa-search text-primary search-supplier" style="margin: 0 5px; cursor: pointer;" onclick=" NewWindow('?mod=purchasing_det&cmd=popup_select_supp_approval&is_log={is_log}&{SID}&i={VNO}&kode_brg='+kode_brg_app{VNO}.value+'&kode_satuan='+kode_satuan_app{VNO}.value+'&nama_brg='+encodeURI(nama_brg_app{VNO}.value), 'select_supp', 800, 500, 'yes');"></span>
+					</td>
+					<td style="white-space: nowrap;"><input name="app_desc[{VNO}]" id="app_desc[{VNO}]" type="text"  value="" /></td>
+					<td style="white-space: nowrap; text-overflow: ellipsis; overflow: hidden; max-width: 64px;" title="{alasan_pembelian}">{alasan_pembelian}</td>
+				</tr>
+				<!-- END DYNAMIC BLOCK: row -->
+			</tbody>
+		</table>
+
+		<table width="100%" class="typ1">
+			<tbody>
+				<tr>
+					<td width="30%"><input type="hidden" name="pesan" value=" Pesan Item " />
+						<input class="btn btn-small btn-default" type="button" name="btnpesan2" value="Back"  onclick="window.location.replace('?mod=approval_purchasing&cmd=list_outstandingpr&ordertype=approval&is_log={is_log}&is_inpatient={VIS_INPATIENT}&aptype={VAPP}');" />
+						<input class="btn btn-small btn-default" type="hidden" name="btnClick" id="btnClick" value="" />  
+						<input class="btn btn-small btn-default" style="display: none;" type="button" name="btndraft" value="Save Draft" onclick="getElementById('btnClick').value='draft'; return check_input();" />
+						<input class="btn btn-small btn-primary" type="button" name="btnfinal" id="btnfinal" value="Save" onclick="getElementById('btnClick').value='final'; return check_input();" />
+					</td>
+					<td width="17%" ><div align="right">{Total PR}</div></td>
+					<td width="1%">:</td>
+					<td width="18%">
+						<label>
+						<input name="total_pr_after_disc" id="total_pr_after_disc" class="" type="{text}" value="{VTOTPR_AFTER_DISC}" readonly="readonly" style="text-align: right;" />
+						<input name="total_pr" id="total_pr" class="" type="hidden"  value="{VTOTPR}" readonly="readonly" />
+						</label>
+					</td>
+					<td width="16%" {HIDE_PURCHASING}><div align="right">Total Pending </div></td>
+					<td width="1%" {HIDE_PURCHASING}>:</td>
+					<td width="17%" {HIDE_PURCHASING}>
+						<input name="total_pending_after_disc" id="total_pending_after_disc" class="" type="{text}"  value="{VTOTPND_AFTER_DISC}" readonly="readonly" style="text-align: right;" />
+						<input name="total_pending" id="total_pending" class="" type="hidden"  value="{VTOTPND}" readonly="readonly" style="text-align: right;" />
+					</td>
+				</tr>
+				<tr>
+					<td><input type="hidden" name="jmlrow" id="jmlrow" value="{VJMLROW}" /></td>
+					<td ><div align="right">{Total Approved}</div></td>
+					<td>:</td>
+					<td>
+						<input name="total_app_after_disc" id="total_app_after_disc" class="" type="{text}"  value="{VTOTAPP_AFTER_DISC}" readonly="readonly" style="text-align: right;" />
+						<input name="total_app" id="total_app" class="" type="hidden"  value="{VTOTAPP}" readonly="true" />
+					</td>
+					<td {HIDE_PURCHASING}><div align="right">Total Reject </div></td>
+					<td {HIDE_PURCHASING}>:</td>
+					<td {HIDE_PURCHASING}>
+						<input name="total_reject_after_disc" id="total_reject_after_disc" class="" type="{text}"  value="{VTOTREJ_AFTER_DISC}" readonly="readonly" style="text-align: right;" />
+						<input name="total_reject" id="total_reject" class="" type="hidden"  value="{VTOTREJ}" readonly="readonly" />
+					</td>
+				</tr>
+				<tr>
+					<td><input type="hidden" name="jmlrow2" id="jmlrow2" value="{VJMLROW}" /></td>
+					<td ><div align="right">Total All Discount</div></td>
+					<td>:</td>
+					<td><input name="total_discount" id="total_discount" class="" type="{text}"  value="{VTOTDISC}" readonly="readonly" style="text-align: right;" /></td>
+					<td >&nbsp;</td>
+					<td>&nbsp;</td>
+					<td>&nbsp;</td>
+				</tr>
+			</tbody>
+		</table>
+
+	 </form>
+
+</div>
+<!-- end pharmacy_approval_process -->
+
+<script type="text/javascript">
+$("document").ready(function() {
+    //set_moneyval();
+	// start hendri 14-05-2018
+	var app_desc_ket = document.getElementById('app_desc[{index}]');
+	var tipe_alasan = '{tipe_alasan}';
+	app_desc_ket.value = '{note_revisi}';
+
+	if(tipe_alasan == 'cancel') {
+		$('#CHK{index}c').attr('checked', true);
+		hitung_subtotal({index},2);
+	} else if(tipe_alasan == 'pending') {
+		$('#CHK{index}b').attr('checked', true);
+		hitung_subtotal({index},3);
+	} 
+	// end hendri 14-05-2018
+
+	//B: setup readonly
+	let is_log = '{is_log}';
+	let aptype = '{VAPP}';
+	let log_f_cond = is_log == 'f';
+	let log_t_cond = is_log == 't';
+	if ((log_t_cond || log_f_cond) && aptype != '-1') {
+		$('[name^="harga_app"], [name^="discount_persen"], [name^="discount_app"]').attr('readonly', true);
+		$('.search-supplier').remove();
+	} else {
+		$('[name^="jumlah"]').attr('readonly', true);
+	}
+	//E: setup readonly
+
+});
+</script>

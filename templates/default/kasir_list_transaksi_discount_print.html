@@ -1,0 +1,123 @@
+<!-- start kasir_list_transaksi_discount_print.html -->
+<script language="JavaScript">
+function printPage() { 
+	if(document.all) { 
+		document.all.divButtons.style.visibility = 'hidden'; 
+		/*document.all.prev_next.style.visibility = 'hidden'; */
+		window.print(); 
+		document.all.divButtons.style.visibility = 'visible'; 
+		/*document.all.prev_next.style.visibility = 'visible'; */
+	} else { 
+		document.getElementById('divButtons').style.visibility = 'hidden'; 
+		/*document.getElementById('prevnext').style.visibility = 'hidden'; */
+		window.print(); 
+		document.getElementById('divButtons').style.visibility = 'visible'; 
+		/*document.getElementById('prevnext').style.visibility = 'visible'; */
+	} 
+} 
+</script>
+<link href="images/print.css" rel="stylesheet" type="text/css">
+<table width="750"   >
+  <tr> 
+    <td colspan="2" align="center"> <u>LIST TRANSACTION WITH DISCOUNT IN CASHIER </u><br></td>
+  </tr>
+  <tr> 
+    <td width="632">{V_COMP_CITY}, {V_NOW}</td>
+    <td width="237" align="right">{VRAWAT}</td>
+  </tr>
+  <tr> 
+    <td colspan="2">&nbsp;</td>
+  </tr>
+  <tr> 
+    <td height="5" colspan="2"></td>
+  </tr>
+  <tr> 
+    <td colspan="2"><TABLE width="1493"    bgcolor="#000000" >
+        <TR >
+          <TH width="38" rowspan="2"><font size="1" face="Arial, Helvetica, sans-serif">No.</font></TH>
+          <TH width="54" rowspan="2"><font size="1" face="Arial, Helvetica, sans-serif">Officer</font></TH>
+          <TH width="54" rowspan="2"><font size="1" face="Arial, Helvetica, sans-serif">{No. Kwitansi}</font></TH>
+          <TH width="118" rowspan="2"><font size="1" face="Arial, Helvetica, sans-serif">{Tanggal}</font></TH>
+          <TH width="53" rowspan="2"><font size="1" face="Arial, Helvetica, sans-serif">{No.RM}</font></TH>
+          <TH width="101" rowspan="2"><font size="1" face="Arial, Helvetica, sans-serif">{No.Reg}</font></TH>
+          <TH width="291" rowspan="2"><font size="1" face="Arial, Helvetica, sans-serif">{Nama Pasien}</font></TH>
+          <TH width="197" rowspan="2"><font size="1" face="Arial, Helvetica, sans-serif">{Keterangan}</font></TH>
+          <TH width="72" rowspan="2"><font size="1" face="Arial, Helvetica, sans-serif">Bill</font></TH>
+          <TH width="72" rowspan="2"><font size="1" face="Arial, Helvetica, sans-serif">Discount</font></TH>
+          <TH height="15" colspan="5"><font size="1" face="Arial, Helvetica, sans-serif">{Pembayaran Tagihan Pasien}</font></TH>
+        </TR>
+        <TR bgcolor="#C0C0C0">
+          <TH width="72" height="15" ><font size="1" face="Arial, Helvetica, sans-serif">Cash</font></TH>
+          <TH width="72" ><font size="1" face="Arial, Helvetica, sans-serif">{Penjamin}</font></TH>
+          <TH width="72" ><font size="1" face="Arial, Helvetica, sans-serif">{Kartu Kredit}</font></TH>
+          <TH width="72" ><font size="1" face="Arial, Helvetica, sans-serif">Transfer</font></TH>
+          <TH width="79" ><font size="1" face="Arial, Helvetica, sans-serif">{Dari DP}</font></TH>
+        </TR>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        {PBREAK} 
+        <TR >
+          <TD align="center"><font size="1" face="Arial, Helvetica, sans-serif">{VURUT}</font></TD>
+          <TD align="left"><font size="1" face="Arial, Helvetica, sans-serif">{VPETUGAS}</font></TD>
+          <TD height="15" align="center"><font size="1" face="Arial, Helvetica, sans-serif">{VNO}</font></TD>
+          <TD align="center" nowrap><font size="1" face="Arial, Helvetica, sans-serif">{VTGL}</font></TD>
+          <TD align="center"><font size="1" face="Arial, Helvetica, sans-serif">{VPID}</font></TD>
+          <TD align="center"><font size="1" face="Arial, Helvetica, sans-serif">{VREG}</font></TD>
+          <TD align="left"><font size="1" face="Arial, Helvetica, sans-serif">{VPASIEN}</font></TD>
+          <TD align="left"><font size="1" face="Arial, Helvetica, sans-serif">{VKET}</font></TD>
+          <TD align="right"><font size="1" face="Arial, Helvetica, sans-serif">{VBILL}</font></TD>
+          <TD align="right"><font size="1" face="Arial, Helvetica, sans-serif">{VDISC}</font></TD>
+          <TD align="right"><font size="1" face="Arial, Helvetica, sans-serif">{V_AMT_CASH}</font></TD>
+          <TD align="right"><font size="1" face="Arial, Helvetica, sans-serif">{V_AMT_INS}</font></TD>
+          <TD align="right"><font size="1" face="Arial, Helvetica, sans-serif">{V_AMT_CC}</font></TD>
+          <TD align="right"><font size="1" face="Arial, Helvetica, sans-serif">{V_AMT_TRANS}</font></TD>
+          <TD align="right"><font size="1" face="Arial, Helvetica, sans-serif">{V_AMT_DP}</font></TD>
+        </TR>
+        <!-- END DYNAMIC BLOCK: row -->
+        <TR > 
+        <TD height="15" colspan="8" align="right"><font size="1" face="Arial, Helvetica, sans-serif">{JUMLAH}({Halaman_ini})</font></TD>
+          <TD align="right">&nbsp;</TD>
+          <TD align="right">&nbsp;</TD>
+          <TD align="right"><font size="1" face="Arial, Helvetica, sans-serif">{V_TOT_CASH}</font></TD>
+          <TD align="right"><font size="1" face="Arial, Helvetica, sans-serif">{V_TOT_INS}</font></TD>
+          <td align="right"><font size="1" face="Arial, Helvetica, sans-serif">{V_TOT_CC}</font></td>
+          <td align="right"><font size="1" face="Arial, Helvetica, sans-serif">{V_TOT_TRANS}</font></td>
+          <td align="right"><font size="1" face="Arial, Helvetica, sans-serif">{V_TOT_DP}</font></td>
+        </TR>
+        <TR > 
+          <TD height="15" colspan="8" align="right"><font size="1" face="Arial, Helvetica, sans-serif">TOTAL({halaman_ini})</font></TD>
+          <TD height="15" colspan="7" align="right"><font size="1" face="Arial, Helvetica, sans-serif">&nbsp;{VTOTAL}</font></TD>
+        </TR>
+        <TR > 
+          <TD height="15" colspan="8" align="right"><font size="1" face="Arial, Helvetica, sans-serif">{JUMLAH}({Semua})</font></TD>
+          <TD align="right">&nbsp;</TD>
+          <TD align="right">&nbsp;</TD>
+          <TD height="15" align="right"><font size="1" face="Arial, Helvetica, sans-serif">{V_ALL_CASH}</font></TD>
+          <TD height="15" align="right"><font size="1" face="Arial, Helvetica, sans-serif">{V_ALL_INS}</font></TD>
+          <TD height="15" align="right"><font size="1" face="Arial, Helvetica, sans-serif">{V_ALL_CC}</font></TD>
+          <TD align="right"><font size="1" face="Arial, Helvetica, sans-serif">{V_ALL_TRANS}</font></TD>
+          <TD height="15" align="right"><font size="1" face="Arial, Helvetica, sans-serif">{V_ALL_DP}</font></TD>
+        </TR>
+				<!-- BEGIN DYNAMIC BLOCK: modal -->
+				<!-- END DYNAMIC BLOCK: modal -->
+        <TR > 
+          <TD height="15" colspan="8" align="right"><font size="1" face="Arial, Helvetica, sans-serif">TOTAL({Semua})</font></TD>
+          <TD height="15" colspan="7" align="right"><font size="1" face="Arial, Helvetica, sans-serif">{VTOT_ALL}</font></TD>
+        </TR>
+      </TABLE></td>
+  </tr>
+</table>
+<table width="750" >
+  <tr>
+    <td align="right">{Halaman} {PAGE} {dari} {PAGES}</td>
+  </tr>
+  <tr> 
+    <td align="center"><div id="prev_next">{PREVNEXT}</div></td>
+  </tr>
+</table>
+<br>
+<div id="divButtons">
+  <input type="button" name="Button" value="Back to Search"  onclick="window.location.replace('?mod=report_bill_discount&cmd=search_form');"/>
+  <input name="doClose" type="button" id="doClose" value="{Tutup}"  onClick="javascript: window.close();">
+<input type="button" name="Button" value="Print" onClick="printPage();" >
+</div>
+<!-- end kasir_list_transaksi_discount_print.html -->

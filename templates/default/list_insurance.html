@@ -1,0 +1,50 @@
+<!-- START: list_insurance.html -->
+
+<form name="fsearch" id="fsearch" method="GET" class="forms">
+    <input type="hidden" name="mod" value="penjamin_noheader" />
+    <input type="hidden" name="cmd" value="list_insurance" />
+
+    <header>
+        <div class="search-toggle"></div>
+
+        {{Daftar Penjamin}}
+    </header>
+
+    <div class="form-bg padding-10">
+        <fieldset>
+            <div>
+                <label>{{Penjamin}}</label>
+                <input type="text" name="ifirmname" id="ifirmname" value="{ifirmname}" />
+            </div>
+        </fieldset>
+    </div>
+
+    <footer>
+        <input class="btn btn-primary" type="submit" name="bsearch" id="bsearch" value="{{Cari}}" />
+    </footer>
+</form>
+
+<table width="100%" id="tblObat" class="typ1 strp">
+    <thead>
+        <tr>
+            <th>{{Penjamin}}</th>
+            <th width="5%">&nbsp;</th>
+        </tr>
+    </thead>
+    <tbody>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <tr>
+            <td>{ifirm_name}</td>
+            <td width="5%"><input class="btn btn-default" type="button" name="bchoose" id="bchoose" value="{{Add}}" onclick="window.opener.addChoose({ifirm_id}, '{ifirm_name}');" /></td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+    </tbody>
+    <tfoot>
+        <tr>
+            <td class="paging">{PREVNEXT}</td>
+            <td><input class="btn btn-default" type="button" name="bclose" id="bclose" value="{{Tutup}}" onclick="window.close();" /></td>
+        </tr>
+    </tfoot>
+</table> 
+
+<!-- END: list_insurance.html -->

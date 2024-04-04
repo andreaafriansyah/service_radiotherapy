@@ -1,0 +1,187 @@
+<!-- B:rujukan_khusus.html -->
+<style type="text/css">
+  #form {
+    width: 50%;
+    margin: auto;
+  }
+</style>
+
+<div class="general-container">
+  <form action="?mod=vclaim_rujukan_nh&cmd=rujukan_khusus_act&{SID}" method="post" name="form" id="form" class="forms" onsubmit="return cek();">
+    <header>{{INSERT RUJUKAN KHUSUS}}</header>
+    
+    <input type="hidden" value="{BPJSID}" name="bpjsid" />
+    <input type="hidden" value="{RUJID}" name="rujid" />
+    <input type="hidden" value="{REGPID}" name="regpid" />
+    
+    <div class="form-bg padding-10">
+      <fieldset class="hlf">
+        <div>
+          <label>{{No. Rujukan}}</label>
+          <input type="text" value="{NORUJUKAN}" name="norujukan"  id="norujukan" />
+        </div>
+      </fieldset>
+      <fieldset class="hlf">
+        <div>
+          <label>{{No. SEP}}</label>
+          <input type="text" value="{NOSEP}" name="sep"  id="sep" readonly="readonly" />
+        </div>
+      </fieldset>
+      <fieldset>
+        <div>
+          <label>{{Diagnosa}}</label>
+          <table width="100%" id="list_icd10" class="icd_list">
+            <thead>
+              <tr>
+                <td colspan="2">
+                  <input id="is_sekunder" type="checkbox" name="is_sekunder"> Sekunder&nbsp;
+                  <input type="hidden" name="icd10send" id="icd10send" value="">
+                  <input type="text" name="key" id="key_icd10" class="textbox" value="" placeholder="Cari Diagnosa"/>
+                </td>
+              </tr>
+            </thead>
+            <tbody>
+            </tbody>
+          </table>
+        </div>
+      </fieldset>
+      <fieldset>
+        <div>
+          <label><i>Prosedur</i> / Tindakan</label>
+          <table width="100%" id="list_icd9" class="icd_list" >
+            <thead>
+              <tr>
+                <td colspan="2">
+                  <input type="hidden" name="icd9send" id="icd9send" value="">
+                  <input type="text" name="key_icd9" id="key_icd9" class="textbox" value="" autocomplete="off" placeholder="Cari Prosedur" />
+                </td>
+              </tr>
+            </thead>
+            <tbody>
+            </tbody>
+          </table>
+        </div>
+      </fieldset>
+    </div>
+    <footer>
+      <input class="btn btn-primary" type="submit" name="btn-submit" value="{{Simpan}}" />
+    </footer>
+  </form>
+</div>
+
+<script language="javascript">
+  $(function(){
+    //B:autocomplete ICD10 & ICD9
+    //B:ICD 10
+    $('#key_icd10').autocomplete("?mod=vclaim_nm&cmd=bpjs_diagnosa_auto&{SID}", {
+        minChars: 3,
+        width: 450,
+        mustMatch: true
+    });
+    
+    $("#key_icd10").result(function (event, data, formatted) {
+      var is_sekunder = $('#is_sekunder').is(":checked");
+      var kode = data[1];
+      var nama = data[0];
+      
+      add_icd10(kode, nama, is_sekunder);
+    });
+    //E:ICD 10
+
+    //B:ICD 9
+    $("#key_icd9").autocomplete("?mod=vclaim_nm&cmd=bpjs_procedure_auto&{SID}", {
+        minChars: 3,
+        width: 450,
+        mustMatch: true
+    });
+
+    $("#key_icd9").result(function (event, data, formatted) {
+      var kode = data[1];
+      var nama = data[0];
+      
+      add_icd9(kode, nama);
+    });
+    //E:ICD 9
+    //E:autocomplete ICD10 & ICD9
+  });
+  
+  function add_icd10(kode, nama, is_sekunder) {
+    var tblList = document.getElementById("list_icd10");
+    var tblBody = tblList.tBodies[0];
+    var lastRow = tblBody.rows.length;
+    var row = tblBody.insertRow(lastRow);
+    var utama = (is_sekunder) ? 'Sekunder' : 'Primer';
+    
+    var cellRemove = row.insertCell(0);
+    cellRemove.align = 'center';
+    cellRemove.width = '4px';
+    cellRemove.innerHTML = "<img src='images/mark1.gif' onclick='delete_icd10(\"" +lastRow+ "\");' border='0' alt='Remove this item' title='Hapus ICD ini' style='cursor:pointer;' />";
+    
+    var cellICD = row.insertCell(1);
+    cellICD.innerHTML = nama + " (<i>" + utama + "</i>)";
+    cellICD.innerHTML += "<input type='hidden' name='is_primer[]' id='is_primer[]' value='"+utama+"' >";
+    cellICD.innerHTML += "<input type='hidden' name='kode_diagnosa[]' id='kode_diagnosa[]' value='"+kode+"' >";
+    
+    $('#is_sekunder').attr("checked","checked");
+    $("#key_icd10").val("");
+  }
+
+  function delete_icd10(id) {
+    var tblList    = document.getElementById("list_icd10");
+    var tblBody    = tblList.tBodies[0];
+    
+    tblBody.deleteRow(id);
+    
+    for (var i = 0; i < tblBody.rows.length; i++)
+    {
+      tblBody.rows[i].cells[0].align = 'center';
+      tblBody.rows[i].cells[0].width = '4px';
+      tblBody.rows[i].cells[0].innerHTML = "<img src='images/mark1.gif' onclick='delete_icd10(\"" +i+ "\");' border='0' alt='Remove this item' title='Hapus ICD ini' style='cursor:pointer;' />";
+    }
+  }
+  
+  function add_icd9(kode, nama) {
+    var tblList = document.getElementById("list_icd9");
+    var tblBody = tblList.tBodies[0];
+    var lastRow = tblBody.rows.length;
+    var row = tblBody.insertRow(lastRow);
+    row.setAttribute("class", "odd");
+
+    var cellRemove = row.insertCell(0);
+    cellRemove.align = 'center';
+    cellRemove.width = '4px';
+    cellRemove.innerHTML = "<img src='images/mark1.gif' onclick='delete_icd9(\"" + lastRow + "\");' border='0' alt='Remove this item' title='Hapus ICD ini' style='cursor:pointer;' />";
+
+    var cellICD = row.insertCell(1);
+    cellICD.innerHTML = nama;
+    cellICD.innerHTML += "<input type='hidden' name='kode_prosedur[]' id='kode_prosedur[]' value='"+kode+"' >";
+    
+    $("#key_icd9").val("");
+  }
+
+  function delete_icd9(id) {
+    var tblList    = document.getElementById("list_icd9");
+    var tblBody    = tblList.tBodies[0];
+    
+    tblBody.deleteRow(id);
+    
+    for (var i = 0; i < tblBody.rows.length; i++)
+    {
+      tblBody.rows[i].cells[0].align = 'center';
+      tblBody.rows[i].cells[0].width = '4px';
+      tblBody.rows[i].cells[0].innerHTML = "<img src='images/mark1.gif' onclick='delete_icd9(\"" +i+ "\");' border='0' alt='Remove this item' title='Hapus ICD ini' style='cursor:pointer;' />";
+    }
+  }
+  
+  function cek(){
+    nokartu       = document.getElementById('nokartu').value;
+
+    if(nokartu==''){
+        alert("Nomor Kartu Belum di Isi");
+        document.getElementById('nokartu').focus();
+      return false;
+    }
+    return true;
+  }
+</Script>
+<!-- E:rujukan_khusus.html -->

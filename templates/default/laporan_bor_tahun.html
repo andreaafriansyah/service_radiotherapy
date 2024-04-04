@@ -1,0 +1,269 @@
+<!-- START: laporan_bor_tahun.html -->
+
+<script language="javascript">
+    function export_to_excel () {
+        document.tampil.action = '?mod=perb_kinerja_prof_thn&{SID}&xls=t';
+        document.tampil.submit();
+    }
+
+    function tampil_data () {
+        document.tampil.action = '?mod=perb_kinerja_prof_thn&{SID}&xls=f';
+        document.tampil.submit();
+    }
+		
+		function show_hide_class(room) {			
+			var obj_room = document.getElementsByClassName(room);
+			var disp_kls = obj_room[0].style.display;
+			
+			if(disp_kls == 'none') {
+				var disp = '';
+			} else {
+				var disp = 'none';
+			}
+			
+			for (var i=0 ; i < obj_room.length; i++) {
+				obj_room[i].style.display = disp;
+			}
+		}
+</script>
+
+<h1>
+    <strong>{LAPORAN REKAPITULASI HARIAN PERBANDINGAN DATA KINERJA PROFESIONAL TAHUNAN}</strong>
+    <span>(Comparative Data Of Profesional Performace)</span>
+</h1>
+
+<form class="centered" style="width: 600px;" action="?mod=perb_kinerja_prof_thn&{SID}" method="post" name="tampil">
+    <table width="100%" align="center">
+				<tr>
+					<td class="label">{{Tipe Laporan Berdasarkan}}</td>
+					<td>{CB_TIPE_LAPORAN}</td>
+				</tr>
+        <tr>
+            <td class="label" width="30%">{PERIODA}</td>
+            <!--td>
+                {BLN1} &nbsp;{THN} &nbsp;&nbsp;&nbsp; s.d. &nbsp;&nbsp;&nbsp; {BLN2} &nbsp;{THN2}
+            </td-->
+            <td>{THN}</td>
+        </tr>
+    </table>
+		<input type="submit" name="login_button" class="buttons" value="{TAMPIL}" onclick="document.tampil.login_button.disabled=true;document.tampil.login_button.bgcolor='#ABB4CC';document.tampil.login_button.value='PLEASE WAIT ....';tampil_data();" />&nbsp;
+                <input type="button" name="excel_button" class="buttons" value="{{Export Ke Excel}}" onclick="export_to_excel();" />
+</form>
+
+<div class="listing">
+    <table width="100%" cellpadding="0" cellspacing="1" >
+        <thead>
+            <tr>
+                <th width="4%" align="center">{NO}</th>
+                <th width="141"><div align="center"><p><strong><font size="1">{RUANGAN}</font></strong></p></div></th>
+                <th><div align="center"><p><strong><font size="1">{JML TEMPAT TIDUR}</font></strong></p></div></th>
+                <th><div align="center"><p><strong><font size="1">{JML PASIEN SEBELUM}</font></strong></p></div></th>
+                <th><div align="center"><p><strong><font size="1">{JML PASIEN MASUK}</font></strong></p></div></th>
+                <th><div align="center"><p><strong><font size="1">{JML PASIEN PINDAH}</font></strong></p></div></th>
+                <th><div align="center"><p><strong><font size="1">{JUMLAH PASIEN}</font></strong></p></div></th>
+                <th colspan="6"><div align="center"><p><strong><font size="1">{JUMLAH PASIEN KELUAR}</font></strong></p></div></th>
+                <th width="5" align="center" valign="middle"><div align="center"><p><strong><font size="1">HARI PERAWATAN</font></strong></p></div></th>
+                <th width="5" align="center" valign="middle"><div align="center"><p><strong><font size="1">JUMLAH LAMA RAWAT</font></strong></p></div></th>
+                <th bgcolor="#00FF00"><div align="center"><p><strong><font size="1">BOR<br />(%) </font></strong></p></div></th>
+                <th bgcolor="#33B9FF"><div align="center"><p><strong><font size="1">LOS<br />(%)</font></strong></p></div></th>
+                <th bgcolor="#FF66CC"><div align="center"><p><strong><font size="1">TOI<br />({HARI}) </font></strong></p></div></th>
+                <th bgcolor="#D6ADFA"><div align="center"><p><strong><font size="1">BTO<br />({KALI}) </font></strong></p></div></th>
+                <th bgcolor="#FFC500"><div align="center"><p><strong><font size="1">NDR<br />(&permil;)</font></strong></p></div></th>
+                <th bgcolor="#FFFB40"><div align="center"><p><strong><font size="1">GDR<br />(&permil;)</font></strong></p></div></th>
+            </tr>
+            <tr>
+                <th rowspan="2"><div align="center"><p><strong><font size="1">1</font></strong></p></div></th>
+                <th rowspan="2"><div align="center"><p><strong><font size="1">2</font></strong></p></div></th>
+                <th rowspan="2"><div align="center"><p><strong><font size="1">3</font></strong></p></div></th>
+                <th rowspan="2" align="center"><strong><font size="1">4</font></strong></th>
+                <th rowspan="2"><div align="center"><p><strong><font size="1">5</font></strong></p></div></th>
+                <th rowspan="2"><div align="center"><p><strong><font size="1">6</font></strong></p></div></th>
+                <th rowspan="2"><div align="center"><p><strong><font size="1">7</font></strong></p></div></th>
+                <th><div align="center"><p><strong><font size="1">{HIDUP}</font></strong></p></div></th>
+                <th><div align="center"><p><strong><font size="1">{RUJUK}</font></strong></p></div></th>
+                <th><div align="center"><p><strong><font size="1">{MATI} &le; 48 </font></strong></p></div></th>
+                <th><div align="center"><p><strong><font size="1">{MATI} &gt;48</font></strong></p></div></th>
+                <th><div align="center"><p ><strong><font size="1">{DIPINDAHKAN}</font></strong></p></div></th>
+                <th><div align="center"><p><strong><font size="1">{Jml}</font></strong></p></div></th>
+                <th rowspan="2"><div align="center"><p ><strong><font size="1">14</font></strong></p></div></th>
+                <th rowspan="2" bgcolor="#00FF00"><div align="center"><p><strong><font size="1">15</font></strong></p></div></th>
+                <th rowspan="2" bgcolor="#33B9FF"><div align="center"><p><strong><font size="1">16</font></strong></p></div></th>
+                <th rowspan="2" bgcolor="#FF66CC"><div align="center"><p><strong><font size="1">17</font></strong></p></div></th>
+                <th rowspan="2" bgcolor="#D6ADFA"><div align="center"><p><strong><font size="1">18</font></strong></p></div></th>
+                <th rowspan="2" bgcolor="#FFC500" ><div align="center"><p><strong><font size="1">19</font></strong></p></div></th>
+                <th rowspan="2" bgcolor="#FFFB40" ><div align="center"><p><strong><font size="1">20</font></strong></p></div></th>
+                <th rowspan="2" bgcolor="#FFFB40" ><div align="center"><p><strong><font size="1">21</font></strong></p></div></th>
+            </tr>
+            <tr>
+                <th><div align="center"><p><strong><font size="1">8</font></strong></p></div></th>
+                <th><div align="center"><p><strong><font size="1">9</font></strong></p></div></th>
+                <th><div align="center"><p><strong><font size="1">10</font></strong></p></div></th>
+                <th><div align="center"><p><strong><font size="1">11</font></strong></p></div></th>
+                <th><div align="center"><p><strong><font size="1">12</font></strong></p></div></th>
+                <th><div align="center"><p><strong><font size="1">13</font></strong></p></div></th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr>
+                <td align="center"><b>{VNO}</b></td>
+                <td>
+									<b>&nbsp;<a href="#" onclick="show_hide_class('{VROOM_ID}');">{VROOM}</a>&nbsp;</b>
+								</td>
+                <td align="right"><b>&nbsp;{VJTT_R}&nbsp;</b></td>
+                <td align="right"><b>&nbsp;{VJPS_R}&nbsp;</b></td>
+                <td align="right"><b>&nbsp;{VJPM_R}&nbsp;</b></td>
+                <td align="right"><b>&nbsp;{VJPP_R}&nbsp;</b></td>
+                <td align="right"><b>&nbsp;{VJP_R}&nbsp;</b></td>
+                <td align="right"><b>&nbsp;{JPKH_R}&nbsp;</b></td>
+                <td align="right"><b>&nbsp;{JPKRUJUK_R}</td>
+                <td align="right"><b>&nbsp;{VKMK24_R}&nbsp;</b></td>
+                <td align="right"><b>&nbsp;{VKML24_R}&nbsp;</b></td>
+                <td align="right"><b>&nbsp;{JPKPIN_R}&nbsp;</b></td>
+                <td align="right"><b>&nbsp;{VJMLK_R}&nbsp;</b></td>
+                <!--
+								<td align="right"><b>&nbsp;{VHR_R}&nbsp;</b></td>
+                <td align="right"><b>&nbsp;{VLR_R}&nbsp;</b></td>
+								-->
+								<td align="right" >
+									<b>&nbsp;<a href="#" onClick="popFullScreen2('{VHREF_HP}');">{VHR_R}</a>&nbsp;</b>
+								</td>
+								<td align="right" >
+									<b>&nbsp;<a href="#" onClick="popFullScreen2('{VHREF_LD}');">{VLR_R}</a>&nbsp;</b>
+								</td>
+                <td align="right" bgcolor="#00FF00"><b>&nbsp;{VBOR_R}&nbsp;</b></td>
+                <td align="right" bgcolor="#33B9FF"><b>&nbsp;{VLOS_R}&nbsp;</b></td>
+                <td align="right" bgcolor="#FF66CC"><b>&nbsp;{VTOI_R}&nbsp;</b></td>
+                <td align="right" bgcolor="#D6ADFA"><b>&nbsp;{VBTO_R}&nbsp;</b></td>
+                <td align="right" bgcolor="#FFC500"><b>&nbsp;{VNDR_R}&nbsp;</b></td>
+                <td align="right" bgcolor="#FFFB40"><b>&nbsp;{VGDR_R}&nbsp;</b></td>
+            </tr>
+            <!-- BEGIN DYNAMIC BLOCK: inrow -->
+						<tr style="display:none;" class="{VROOM_ID}">
+                <td align="center">&nbsp;</td>
+                <td>&nbsp;{VCLASS}</a>&nbsp;</td>
+                <td align="right"><i>&nbsp;{VJTT_C}&nbsp;</i></td>
+                <td align="right"><i>&nbsp;{VJPS_C}&nbsp;</i></td>
+                <td align="right"><i>&nbsp;{VJPM_C}&nbsp;</i></td>
+                <td align="right"><i>&nbsp;{VJPP_C}&nbsp;</i></td>
+                <td align="right"><i>&nbsp;{VJP_C}&nbsp;</i></td>
+                <td align="right"><i>{JPKH_C}</i></td>
+                <td align="right"><i>{JPKRUJUK_C}</i></td>
+                <td align="right"><i>&nbsp;{VKMK24_C}&nbsp;</i></td>
+                <td align="right"><i>&nbsp;{VKML24_C}&nbsp;</i></td>
+                <td align="right"><i>&nbsp;{JPKPIN_C}&nbsp;</i></td>
+                <td align="right"><i>&nbsp;{VJMLK_C}&nbsp;</i></td>
+								<td align="right" >
+									&nbsp;<a href="#" onClick="popFullScreen2('{VHREF_HP_C}');">{VHR_C}</a>&nbsp;
+								</td>
+								<td align="right" >
+									&nbsp;<a href="#" onClick="popFullScreen2('{VHREF_LD_C}');">{VLR_C}</a>&nbsp;
+								</td>
+                <td align="right" bgcolor="#00FF00"><i>&nbsp;{VBOR_C}&nbsp;</i></td>
+                <td align="right" bgcolor="#33B9FF"><i>&nbsp;{VLOS_C}&nbsp;</i></td>
+                <td align="right" bgcolor="#FF66CC"><i>&nbsp;{VTOI_C}&nbsp;</i></td>
+                <td align="right" bgcolor="#D6ADFA"><i>&nbsp;{VBTO_C}&nbsp;</i></td>
+                <td align="right" bgcolor="#FFC500"><i>&nbsp;{VNDR_C}&nbsp;</i></td>
+                <td align="right" bgcolor="#FFFB40"><i>&nbsp;{VGDR_C}&nbsp;</i></td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: inrow -->
+            <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+        <tfoot>
+            <tr>
+                <td bgcolor="#99CCCC" colspan="2" align="right"><strong>&nbsp;{JUMLAH}</strong></td>
+                <td align="right" bgcolor="#99CCCC"><strong>&nbsp;{VT_JTT}&nbsp;</strong></td>
+                <td align="right" bgcolor="#99CCCC"><strong>&nbsp;{VT_JPS}&nbsp;</strong></td>
+                <td align="right" bgcolor="#99CCCC"><strong>&nbsp;{VT_JPM}&nbsp;</strong></td>
+                <td align="right" bgcolor="#99CCCC"><strong>&nbsp;{VT_JPP}&nbsp;</strong></td>
+                <td align="right" bgcolor="#99CCCC"><strong>&nbsp;{VT_JP}&nbsp;</strong></td>
+                <td align="right" bgcolor="#99CCCC"><strong>&nbsp;{VT_PKH}&nbsp;</strong></td>
+                <td align="right" bgcolor="#99CCCC"><strong>&nbsp;{VT_PKRUJUK}&nbsp;</strong></td>
+                <td align="right" bgcolor="#99CCCC"><strong>&nbsp;{VT_KMK24}&nbsp;</strong></td>
+                <td align="right" bgcolor="#99CCCC"><strong>&nbsp;{VT_KML24}&nbsp;</strong></td>
+                <td align="right" bgcolor="#99CCCC"><strong>&nbsp;{VT_PKPIN}&nbsp;</strong></td>
+                <td align="right" bgcolor="#99CCCC"><strong>&nbsp;{VT_JMLK}&nbsp;</strong></td>
+                <td align="right" bgcolor="#99CCCC"><strong>&nbsp;{VT_HR}&nbsp;</strong></td>
+                <td align="right" bgcolor="#99CCCC"><strong>&nbsp;{VT_LR}&nbsp;</strong></td>
+                <td align="right" bgcolor="#00FF00"><strong>&nbsp;{VT_BOR}&nbsp;</strong></td>
+                <td align="right" bgcolor="#33B9FF"><strong>&nbsp;{VT_LOS}&nbsp;</strong></td>
+                <td align="right" bgcolor="#FF66CC"><strong>&nbsp;{VT_TOI}&nbsp;</strong></td>
+                <td align="right" bgcolor="#D6ADFA"><strong>&nbsp;{VT_BTO}&nbsp;</strong></td>
+                <td align="right" bgcolor="#FFC500"><strong>&nbsp;{VT_NDR}&nbsp;</strong></td>
+                <td align="right" bgcolor="#FFFB40"><strong>&nbsp;{VT_GDR}&nbsp;</strong></td>
+            </tr>
+        </tfoot>
+    </table>
+		<table width="100%" cellspacing="1" cellpadding="1" border="0" align="left" style="margin-top:20px;">
+        <tbody><tr class="odd">
+            <td width="2%">&nbsp;</td>
+            <td colspan="3"><strong>Keterangan :</strong></td>
+            <td width="18%">&nbsp;</td>
+            <td width="51%"><strong>Rumus :<strong></strong></strong></td>
+        </tr>
+        <tr class="even">
+            <td>&nbsp;</td>
+            <td width="2%" bgcolor="00FF00">&nbsp;</td>
+            <td width="1%">&nbsp;</td>
+            <td width="26%"><strong>BOR ( Bed Occupation Rates )</strong></td>
+            <td><strong> : 60 % - 85 %</strong></td>
+            <td bgcolor="00FF00">Rumus BOR=&nbsp;&nbsp; <u><strong>Hari perawatan</strong>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</u>&nbsp;<strong><em>x  100&nbsp;&nbsp;&nbsp; </em></strong><p></p><strong><em>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &nbsp;Jumlah tempat tidur x Jumlah hari dalam satu periode</em></strong>
+            </td>
+        </tr>
+        <tr class="odd">
+            <td>&nbsp;</td>
+            <td bgcolor="33B9FF">&nbsp;</td>
+            <td>&nbsp;</td>
+            <td><strong>Av LOS ( Average Length of Stay )</strong></td>
+            <td><strong> : 6 - 9 Hari</strong></td>
+            <td bgcolor="33B9FF">Rumus Av LOS=&nbsp;&nbsp; <u><strong>Jumlah lama dirawat</strong>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</u>&nbsp;<strong><em>&nbsp;&nbsp; </em></strong><p></p><strong><em>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &nbsp;Jml. Pasien keluar (H+M)</em></strong></td>
+        </tr>
+        <tr class="even">
+            <td>&nbsp;</td>
+            <td bgcolor="FF66CC">&nbsp;</td>
+            <td>&nbsp;</td>
+            <td><strong>TOI ( Turn Over Interval )</strong></td>
+            <td><strong> : 1 - 3 Hari</strong></td>
+            <td bgcolor="FF66CC">Rumus TOI=&nbsp;&nbsp; <u><strong>(Jml. TT X hari) - Hari Perawatan RS</strong>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</u>&nbsp;<strong><em>&nbsp;&nbsp; </em></strong>
+            <p></p><strong><em>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &nbsp;Jml. Pasien Keluar (H+M)</em></strong></td>
+        </tr>
+        <tr class="odd">
+            <td>&nbsp;</td>
+            <td bgcolor="D6ADFA">&nbsp;</td>
+            <td>&nbsp;</td>
+            <td><strong>BTO ( Bed Turn Over )</strong></td>
+            <td><strong> : 40 - 50 Kali</strong></td>
+            <td bgcolor="D6ADFA">Rumus BTO=&nbsp;&nbsp; <u><strong>Jml. Pasien Keluar (Hidup + Meninggal)</strong>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</u>&nbsp;<strong><em>&nbsp;&nbsp; </em></strong><p></p><strong><em>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &nbsp;Jumlah Tempat Tidur</em></strong></td>
+        </tr>
+        <tr class="even">
+            <td>&nbsp;</td>
+            <td bgcolor="FFC500">&nbsp;</td>
+            <td>&nbsp;</td>
+            <td><strong>NDR ( Net Death Rate )</strong></td>
+            <td><strong> : &lt; 25 %</strong></td>
+            <td bgcolor="FFC500">Rumus NDR=&nbsp;&nbsp; <u><strong>Jml. Pasien Meninggal &gt; 48 jam di rawat</strong>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</u>&nbsp;<strong><em>&nbsp;&nbsp;x  1000&nbsp;&nbsp;&nbsp;  </em></strong><p></p><strong><em>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &nbsp;Jml. Pasien Keluar (H+M)</em></strong></td>
+        </tr>
+        <tr class="odd">
+            <td>&nbsp;</td>
+            <td bgcolor="FFFB40">&nbsp;</td>
+            <td>&nbsp;</td>
+            <td><strong>GDR ( Gross Death Rate )</strong></td>
+            <td><strong>: &lt;= 45 %</strong></td>
+            <td bgcolor="FFFB40">Rumus GDR=&nbsp;&nbsp; <u><strong>Jumlah Pasien meninggal seluruhnya</strong>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</u>&nbsp;<strong><em>&nbsp;&nbsp;x  1000&nbsp;&nbsp;&nbsp;  </em></strong>
+            <p></p><strong><em>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &nbsp;Jml. Pasien Keluar (H+M)</em></strong></td>
+        </tr>
+        <tr class="even">
+            <td colspan="3">&nbsp;</td>
+            <td colspan="3"><p><strong><em></em></strong></p></td>
+        </tr>
+        <tr class="odd">
+            <td align="center" colspan="6">&nbsp;</td>
+        </tr>
+        <tr class="even">
+            <td align="center" colspan="6">&nbsp; <input type="button" onclick="window.close();" value="tutup" class="buttons" name="Input"></td>
+        </tr>
+    </tbody>
+		</table>
+</div>
+
+<!-- END: laporan_bor_tahun.html -->

@@ -1,0 +1,205 @@
+<!-- start nutrient_order_answer_print.html -->
+<script language="JavaScript">
+
+</script>
+
+<div class="print_function"> 
+<input type="button" value = "Print" onClick="JavaScript:window.print();)" >
+         
+        <input type="button" value = "{Tutup}" onClick="JavaScript:window.close();"  >
+</div>
+
+
+<div class="print">
+<h1>{TITLE}</h1>
+
+
+<table width="100%">
+  <tr> 
+    <td width="20%" class="label">{NO_REG}</td>
+    <td>{NOREG}</td>
+  </tr>
+   <tr> 
+    <td class="label">{UMUR}</td>
+    <td>{VUMUR} </td>
+  </tr>
+  <tr> 
+    <td class="label">{NAME_PATIENT}</td>
+    <td>{NAME_REAL} {NAME_FAMILY}</td>
+  </tr>
+  <tr> 
+    <td class="label">{NO_RM}</td>
+    <td>{VNOREG}</td>
+  </tr>
+  <tr> 
+    <td class="label">{TINGGI_BADAN}</td>
+    <td>{VTINGGI_BADAN} CM</td>
+  </tr>
+  <tr> 
+    <td class="label">{BERAT_BADAN}</td>
+    <td>{VBERAT_BADAN} Kg</td>
+  </tr>
+  <tr> 
+    <td class="label">{ALAMAT}</td>
+    <td>{VALAMAT}</td>
+  </tr>
+  <tr> 
+    <th class="label">{TANGGAL} </th>
+    <th>{Diagnosa Pengantar Konsul}</th>
+  </tr>
+  
+    <tr> 
+      <td align="center">{KONSUL_DAY}<br>
+        {KONSUL_TIME} <br> <br> <em><font size="1">Entry to system by 
+        :</font><font size="1"><br>
+        {ENTRY_BY}</font><br>
+         </em></td>
+      
+    <td>
+        {Ke} 
+          : {TO_DOCTOR} &nbsp;&nbsp;&nbsp;&nbsp;||&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{Dari} 
+            : {FROM_DOCTOR}<br />
+                  <br />
+          {VDIAG_AWAL}
+		</td>
+    </tr>
+</table>
+
+<h1>{FORM BALASAN KONSUL}</h1>
+	  <table width="100%" id="tabel_balas" style="display : {VDISP}">
+	    <tr> 
+	      <td width="20%" class="label">{Tanggal Konsultasi}</td>
+	      <td width="30%">{VFINISHED_DAY} {VFINISHED_TIME}</td>
+	      <td width="20%" class="label">{Dokter Konsultan}</td>
+	      <td width="30%">{TO_DOCTOR}</td>
+	    </tr>
+		<tr>
+			<td colspan="4" class="label"><input type="hidden" name="val_hide" value="t"><input type="button" name="menu_hide" value="HIDE MENU MAKAN" onclick="tombol_hide_menu(this);"></td>
+		</tr>
+        <tr id="hide_menu1" style="display:show;"> 
+	      <td class="label" rowspan="5"><br><br><br><br>{PAGI}</td>
+          <td class="label">{NASI_PAGI}</td>
+          <td colspan="2">
+		  <input type="text" name="nasi_pagi"  value="{VNASI_PAGI}" size="50" />
+		  </td>
+         </tr>
+         <tr id="hide_menu2" style="display:show;">
+          <td class="label">{TELUR_PAGI}</td>
+          <td colspan="2">
+		  <input type="text" name="telur_pagi"  value="{VTELUR_PAGI}" size="50" />
+		  </td>
+         </tr>
+         <tr id="hide_menu3" style="display:show;">
+          <td class="label">{SAYURAN_PAGI}</td>
+          <td colspan="2">
+		  <input type="text" name="sayuran_pagi"  value="{VSAYURAN_PAGI}" size="50" />
+		  </td>
+	    </tr>
+        <tr id="hide_menu4" style="display:show;">
+          <td class="label">{MINYAK_PAGI}</td>
+          <td colspan="2">
+		  <input type="text" name="minyak_pagi"  value="{VMINYAK_PAGI}" size="50" />
+		  </td>
+	    </tr>
+        <tr id="hide_menu5" style="display:show;">
+          <td class="label">{GULA_PAGI}</td>
+          <td colspan="2">
+		  <input type="text" name="gula_pagi"  value="{VGULA_PAGI}" size="50" />
+		  </td>
+	    </tr>
+        <tr id="hide_menu6" style="display:show;">
+            <td colspan="2" class="label">{PUKUL10}</td>
+            <td><textarea name="pukul10" cols="43" rows="3">{VPUKUL10}</textarea></td>
+        </tr>
+        <tr id="hide_menu7" style="display:show;"> 
+	      <td class="label" rowspan="5"><br><br><br><br>{SIANG}</td>
+          <td class="label">{NASI_SIANG}</td>
+          <td colspan="2">
+		  <input type="text" name="nasi_siang"  value="{VNASI_SIANG}" size="50" />
+		  </td>
+         </tr>
+         <tr id="hide_menu8" style="display:show;">
+          <td class="label">{TELUR_SIANG}</td>
+          <td colspan="2">
+		  <input type="text" name="telur_siang"  value="{VTELUR_SIANG}" size="50" />
+		  </td>
+         </tr>
+         <tr id="hide_menu9" style="display:show;">
+          <td class="label">{SAYURAN_SIANG}</td>
+          <td colspan="2">
+		  <input type="text" name="sayuran_siang"  value="{VSAYURAN_SIANG}" size="50" />
+		  </td>
+	    </tr>
+        <tr id="hide_menu10" style="display:show;">
+          <td class="label">{PEPAYA_SIANG}</td>
+          <td colspan="2">
+		  <input type="text" name="pepaya_siang"  value="{VPEPAYA_SIANG}" size="50" />
+		  </td>
+	    </tr>
+        <tr id="hide_menu11" style="display:show;">
+          <td class="label">{MINYAK_SIANG}</td>
+          <td colspan="2">
+		  <input type="text" name="minyak_siang"  value="{VMINYAK_SIANG}" size="50" />
+		  </td>
+	    </tr>
+        <tr id="hide_menu12" style="display:show;">
+            <td colspan="2" class="label">{PUKUL16}</td>
+            <td><textarea name="pukul16" cols="43" rows="3">{VPUKUL16}</textarea></td>
+        </tr>
+        <tr id="hide_menu13" style="display:show;"> 
+	      <td class="label" rowspan="5"><br><br><br><br>{MALAM}</td>
+          <td class="label">{NASI_MALAM}</td>
+          <td colspan="2">
+		  <input type="text" name="nasi_malam"  value="{VNASI_MALAM}" size="50" />
+		  </td>
+         </tr>
+         <tr id="hide_menu14" style="display:show;">
+          <td class="label">{TELUR_MALAM}</td>
+          <td colspan="2">
+		  <input type="text" name="telur_malam"  value="{VTELUR_MALAM}" size="50" />
+		  </td>
+         </tr>
+         <tr id="hide_menu15" style="display:show;">
+          <td class="label">{SAYURAN_MALAM}</td>
+          <td colspan="2">
+		  <input type="text" name="sayuran_malam"  value="{VSAYURAN_MALAM}" size="50"/>
+		  </td>
+	    </tr>
+        <tr id="hide_menu16" style="display:show;">
+          <td class="label">{MINYAK_MALAM}</td>
+          <td colspan="2">
+		  <input type="text" name="minyak_malam"  value="{VMINYAK_MALAM}" size="50"/>
+		  </td>
+	    </tr>
+        <tr  id="hide_menu17" style="display:show;"> 
+          <td class="label">{PISANG_MALAM}</td>
+          <td colspan="2">
+		  <input type="text" name="pisang_malam"  value="{VPISANG_MALAM}" size="50"/>
+		  </td>
+	    </tr>
+	    <tr> 
+	      <td class="label">{Diagnosa Hasil Konsultasi}</td>
+          <td colspan="3">
+		  <input type="button" name="Button"  value="DIAGNOSA TEMPLATE" onClick="NewWindow('?mod=formula_select&roid={ID}&doc_id={DOCID}&{SID}','normal_value',800,600,'yes');return false;" />
+		  </td>
+	    </tr>
+	    <tr> 
+	      <td align="center" colspan="4">
+                {VDIAG_AKHIR}
+	        <!-- END DYNAMIC BLOCK: row_edit -->
+	      </td>
+	    </tr>
+		<tr style="display : {VDISP3}">
+			<td class="label"> {TDK_LIST} </td>
+			<td colspan="3"> {VTDK_LIST} {STAT_BYR}</td>
+		</tr>
+	    <tr style="display : {VDISP3}">
+	      <td class="label">Status </td>
+	      <td colspan="3"><input type="radio" name="is_finished" value="t" {VFINISHYES}>
+	        {Selesai} 
+	          <input type="radio" name="is_finished" value="f" {VFINISHNO}>
+	        {Belum Selesai}</td>
+	    </tr>
+	  </table>
+</div>
+<!-- end nutrient_order_answer_print.html -->

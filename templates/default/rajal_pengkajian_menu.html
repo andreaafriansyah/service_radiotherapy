@@ -1,0 +1,21 @@
+<!-- START rajal_pengkajian_menu.html -->
+<style>
+	.ptab li { width: 25%; }
+  .vwrap { overflow: hidden; margin: 20px; }
+    .warning { color: #ff0000; display: block; background: #FCE8E7; border: 1px solid #EE7B75; font-size: 12px; font-family: 'Open Sans'; font-weight: bold; padding: 10px; margin: 5px; box-shadow: 0 0 2px rgba(0,0,0,.2); overflow: hidden; }
+    .warning .fa { font-size: 35px; float: left; margin-right: 10px; }
+
+    .information { color: #FFA129; display: block; background: #FAFFA0; border: 1px solid #FFCC00; font-size: 11px; font-family: 'Open Sans'; font-weight: bold; line-height: 1.5em; padding: 10px; margin: 5px; box-shadow: 0 0 2px rgba(0,0,0,.2); overflow: hidden; }
+    .information .fa { font-size: 35px; float: left; margin-right: 10px; }
+    
+</style>
+<ul class="tab">
+    <li><a href="?mod=rajal_pengkajian&cmd=perawat_pengkajian&page=perawat_pengkajian&regpid={VREGPID}&pid={VPID}&tipe=1&{SID}" {CURRENT_PERAWAT}>{PERAWAT}</a></li>
+    <li><a href="?mod=rajal_pengkajian_dokter&cmd=dokter_pengkajian&page=dokter&regpid={VREGPID}&pid={VPID}&{SID}" {CURRENT_DOKTER}>{DOKTER}</a></li>
+
+    <li><a href="?mod=rajal_pengkajian&cmd=catatan_terintegrasi_pengkajian&page=catatan_terintegrasi_pengkajian&regpid={VREGPID}&pid={VPID}&tipe=2&{SID}" {CURRENT_TERINTEGRASI}>{CATATAN TERINTEGRASI}</a></li>
+    <li><a href="?mod=rajal_pengkajian&cmd=resep_elektronik_pengkajian&page=resep_elektronik_pengkajian&regpid={VREGPID}&pid={VPID}&tipe=2&{SID}" {CURRENT_RESEP}>{RESEP ELEKTRONIK}</a></li>
+	<li><a href="?mod=rajal_pengkajian&cmd=pengkajian_resiko_jatuh&page=pengkajian_resiko_jatuh&regpid={VREGPID}&pid={VPID}&tipe=1&{SID}" {CURRENT_RESIKOJATUH}>{PENGKAJIAN RESIKO JATUH}</a></li>
+    <li><a href="?mod=rajal_pengkajian_gizi&cmd=asuhan_gizi&page=gizi&regpid={VREGPID}&pid={VPID}&tipe=1&{SID}" {CURRENT_GIZI}>{PENGKAJIAN GIZI}</a></li>
+</ul>
+<!-- END rajal_pengkajian_menu.html -->

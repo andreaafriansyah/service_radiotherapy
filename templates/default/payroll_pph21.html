@@ -1,0 +1,37 @@
+<!-- start pph21.html --> 
+<h1>PPH21</h1>
+<div class="listing">
+<table width="100%">
+<tr>
+	<th width="84%">
+		 {LAPISAN}
+	</th>
+	<th width="12%">
+		 {TARIF}
+	</th>
+	<th width="4%">
+	</th>
+</tr>
+<!-- BEGIN DYNAMIC BLOCK: row -->
+<form name="form1" method="post" action="?mod=payroll_pph21&cmd=add_pph21&status=edit&pphtid={PPHTID}&min_num={MIN_NUM}&max_num={MAX_NUM}&prosentase={PROSENTASE}">
+	<tr>
+		<td>
+			 Rp. {MIN_NUM},00 - Rp. {MAX_NUM},00
+		</td>
+		<td align="center">
+			 {PROSENTASE}%
+	  </td>
+		<td>
+			<input type="button" name="Submit" value="Edit" onclick="NewWindow('?mod=payroll_pph21_popup&cmd=add_pph21&status=edit&pphtid={PPHTID}&min_num={MIN_NUM}&max_num={MAX_NUM}&prosentase={PROSENTASE}', '', 400, 180, 'yes');">
+		</td>
+	</tr>
+</form>
+<!-- END DYNAMIC BLOCK: row -->
+<tfoot>
+<tr><td colspan="3"></td></tr>
+</tfoot>
+</table>
+<input type="button" name="Submit32" value="Add" onclick="NewWindow('?mod=payroll_pph21_popup&cmd=add_pph21&status=addnew', '', 400, 180, 'yes');">
+</div>        
+		
+<!-- end pph21.html -->

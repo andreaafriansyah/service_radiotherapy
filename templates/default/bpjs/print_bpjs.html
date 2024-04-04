@@ -1,0 +1,311 @@
+<!-- start print_karcis -->
+<style type="text/css">
+	#loading {
+		margin:auto;
+		text-align:center;
+		width:100%;	
+	}
+	
+	#lhd { border:none;margin : 0 0 5px 0; }
+	#lhd .ttl { padding:0 10px; margin-left:50px; }
+	#lhd .ttl span { font-size:1.5em; font-weight:bold; margin:5px 0; text-transform:uppercase; }
+	#lhd .ttl2 { float:right; font-size:1.1em; padding-top:15px; }
+	
+	table#datasep { font-size:1.2em; }
+	table#datasep td {padding: 2px;}
+	
+  #ftr .wpr div p {
+		margin : 0;
+	}
+
+	@media print {
+		#previews {
+			margin-top: 20px;
+			&.neutral {
+				margin: 0; 
+			}
+		}
+	}
+</style>
+
+<!-- tid=106685 -->
+<script src="assets/scripts/jqQrcode/jquery-qrcode-0.18.0.js"></script>
+<script type="text/javascript">
+	//B: tid=106685
+	$(document).ready(function(){
+		if("{VNOKARTU}" != "") {
+			$('#qr_noka').qrcode({
+				size : 60,
+				text : "{VNOKARTU}",
+			});
+		} else {
+			$('#qr_noka').height("63px");
+		}
+	});
+	//E: tid=106685
+
+	function printPageFirst() 
+	{
+		/*
+		document.getElementById('print').value = 'yes';
+		documen.frmprint.submit();
+		*/
+		document.getElementById('divButtons').style.display='none';
+		window.print();
+		document.getElementById('divButtons').style.display='';
+	}
+
+  function show_hide (val) {
+    if (val.innerHTML=='Show Old RM') {
+      val.innerHTML = 'Hide Old RM';
+      document.getElementById('old_rm').style.display='';
+    }else if (val.innerHTML=='Hide Old RM') {
+      val.innerHTML = 'Show Old RM';
+      document.getElementById('old_rm').style.display='none';
+    };
+  }
+  
+	/*
+	$('#sync').click(function () {
+			// add loading image to div
+			$('#loading').html('<img src="assets/bpjs/Preloader_8.gif" style="align:center">');
+			
+	});
+
+	*/
+
+	function singkron(get_sep,status_backup=2){
+		$('#previews').hide();
+		//	document.getElementById('datasep').style.display="none";	
+		$('#loading').html('<img src="assets/bpjs/Preloader_8.gif" style="align:center;margin-top:50px;">');
+		$.ajax({
+			url: "?mod=vclaim_nm&cmd=detail_sep&sep="+get_sep+"&status_backup="+status_backup+"&sep_old={VNOSEP}&regpid={VREGPID}",
+			success: function(data) {
+				//alert('test'); return false;
+				setTimeout(function () {
+					// window.location.replace('cetak.php?mod=verifikasi_bpjs&cmd=print_bpjs&regpid={VREGPID}');
+					window.location.reload();
+				}, 2000);
+			}
+		});
+	}
+ 
+	function edit_sep () {		
+		var hasil = new Array();
+		var sep = prompt("Masukan SEP : ", "");
+
+		if (sep != null) {
+			
+      $.post('?mod=vclaim_nm&cmd=get_data_from_sep2', { sepnya: sep, regpid: {VREGPID}, pid: {VPID} },
+        function (data)
+        {
+          hasil = data.split("|");
+        	
+          if (hasil[0] == 201)
+            {
+              alert(hasil[1]);
+              return false;
+              exit;
+            }
+            else
+            {
+            	$.post('?mod=vclaim_nm&cmd=edit_sep', { sepnya: sep, regpid: {VREGPID} },
+								function(data) {
+									hasil = data.split("|");
+									singkron(sep,3);
+								}
+							);
+            }
+         });
+		}
+	}
+ 
+	function print_bpjs_count() {
+		$.post("?mod=vclaim_nm&cmd=print_bpjs_count&{SID}",{regpid:{VREGPID}},
+			function(data){
+				window.print();
+			}
+		);
+	}
+	
+	function create_sep() {
+		popFullScreen2('index.php?mod=vclaim_nm&cmd=cari_pasien&pid={VPID}&regpid={VREGPID}&from_print=y&tipe=10&{SID}');
+	}
+</script>
+
+<body>
+	<div id="functions" style="display: {DISP_MERGE}">
+		<ul>
+			<li><a href="#" onClick="print_bpjs_count();">Print</a></li>
+			<li><a href="#" onClick="window.close();">Close</a></li>
+			<li style="display:none;"><a href="#" onClick="show_hide(this);">Hide Old RM</a></li>
+			<li><a href="#" onClick="singkron('{VNOSEP}');" style="{DISP_SYNC_SEP}">Sinkronisasi SEP</a></li>
+			<li><a href="#" onClick="return edit_sep(); return false;">Update SEP</a></li>
+			<li><a onClick="return create_sep(); return false;" style="{DISP_CR_SEP}cursor:pointer;">Create SEP</a></li>
+		</ul>
+	</div>
+	
+	<div id="loading" ></div>
+	
+	<div id="previews">
+		<div id="lhd">
+			<div class="lgo"><img src="images/logobpjs.jpg" style="height:35px;"></div>
+			<div class="ttl">
+				<span>SURAT ELEGIBILITAS PESERTA</span>
+				<span>{VRS}</span>
+			</div>
+			<div class="ttl2" style="display:none;">
+				<div id="old_rm">
+					No. RM LAMA
+					<span>: {VOLDRM}</span>
+				</div>
+				<div>
+					No. RM BARU
+					<span>: {VNOPID}</span>
+				</div>
+			</div>
+		</div>
+
+		<table width="100%" id="datasep" class="datasep">
+			<tr>
+				<td style="vertical-align:bottom;">No SEP</td>
+				<td style="vertical-align:bottom;">: {VNOSEP}</td>
+				<td colspan="2" style="font-weight:bold;padding-left:30px;">
+					{KET_PRB}
+					{KET_KATARAK}
+					{KET_SEP_MANUAL}
+				</td>
+			</tr>
+			<tr>
+				<td width="14%">Tgl. SEP</td>
+				<td width="40%">: {VTGLSEP}</td>
+				<td width="14%">Peserta</td>
+				<td width="32%">: {VPESERTA}</td>
+			</tr>
+			<tr>
+				<td>No. Kartu</td>
+				<td>: {VNOKARTU}&nbsp;&nbsp;( MR. {VNOPID} )</td>
+				<td>COB</td>
+				<td>:</td>
+			</tr>
+			<tr>
+				<td>Nama Peserta</td>
+				<td>: {NMPESERTA}</td>
+				<td>Jns Rawat</td>
+				<td>: {VJNSRAWAT}</td>
+			</tr>
+			<tr>
+				<td>Tgl Lahir</td>
+				<td>: {VLAHIR} ({UMUR})</td>
+				<td>Kls Hak</td>
+				<td>: {VKHAK}</td>
+			</tr>
+			<tr>
+				<!-- <td>No. Reg</td>
+				<td>: {VNOREG}</td> -->
+				<td>Jns Kelamin</td>
+				<td>: {VKELAMIN}</td>
+				<td>Kls Rawat</td>
+				<td>: {VKRAWAT}</td>
+			</tr>
+			<tr>
+				<td>No. Telepon</td>
+				<td>: {VNOTELP}</td>
+				<td>Penjamin</td>
+				<td>: {VPENJAMIN}</td>
+			</tr>
+			<tr>
+				<td>{VTUJUAN}</td>
+				<td>: {VPOLY}</td>
+				<td colspan="2" rowspan="4" style="display: none;">
+					<br>
+					<div style="border-bottom:solid 1px #000; width:150px; height:60px;">
+						Pasien/Keluarga Pasien
+					</div>
+				</td>
+			</tr>
+			<tr>
+				<td>Dokter</td>
+				<td>: {VDOCTOR_NM}</td>
+				<td>&nbsp;</td>
+				<td>&nbsp;</td>
+			</tr>
+			<tr>
+				<!--  <td>Asal Faskes Tk. I</td> -->
+				<td>Faskes Perujuk</td>
+				<td>: {VASAL} </td>
+			</tr>
+			<tr>
+				<td>Diagnosa Awal</td>
+				<td>: {VDIAG}</td>
+			</tr>
+			<!--tr>
+				<td >Catatan</td>
+				<td>: {VCATATAN}</td>
+			</tr-->
+			<tr style="display:none;">
+				<td colspan="4">
+					
+					<table width="100%">
+						<tr>
+							<td width="23%" style="border-bottom:solid 1px;">
+								Pasien/<br>
+								Keluarga Pasien
+								<br><br><br>
+							</td>
+							<td width="2.6%" >&nbsp;</td>
+							<td width="23%" style="border-bottom:solid 1px;">
+								Petugas<br>
+								BPJS Kesehatan
+								<br><br><br>
+							</td>
+							<td width="2.6%" >&nbsp;</td>
+							<td width="23%" style="border-bottom:solid 1px;">
+								Petugas<br>
+								Pendaftaran
+								<br><br><br>
+								{VLOGIN}
+							</td>	
+							<td width="2.6%" >&nbsp;</td>
+							<td width="23%" style="border-bottom:solid 1px;">
+								DPJP
+								<br><br><br>
+							</td>	
+						</tr>
+					</table>
+				</td>
+			</tr>
+		</table>
+		
+		<div id="ftr" class="tp2" style="margin:0;">
+			<div class="wpr" style="width:70%">
+				<div style="font-size:.9em; margin:0; padding:0; padding-top: 20px;">
+					<p>* Saya Menyetujui BPJS Kesehatan menggunakan informasi Medis Pasien jika diperlukan.</p>
+					<p>* SEP bukan sebagai bukti penjaminan peserta</p>
+					<p>* Peserta PBI sesuai dengan hak kelas tanggungan nya (<strong>tidak boleh naik kelas</strong>)</p>
+					<p>
+						<ul style="list-style: '**';">
+							<li style="margin-left: 8px;padding-left: 8px;line-height: 12px;">
+								Dengan tampilnya luaran SEP elektronik ini merupakan hasil validasi terhadap eligibilitas Pasie secara elektronik (validasi finger print atau biometrik / sistem validasi lain)<br>
+								dan selanjutnya Pasien dapat mengakses pelayanan kesehatan rujukan sesuai ketentuan berlaku.<br>
+								Kebenaran dan keaslian atas informasi data Pasien menjadi tanggung jawab penuh FKRTL<br>
+							</li>
+						</ul>
+					</p>
+					<p style="margin-top:10px;"><b>Cetakan ke {COUNTER_PRINT} - {VNOW}</b></p>
+				</div>
+			</div>
+			<div class="wpr" style="width:30%">
+				<div style="font-size: 12px; margin:0; padding:0;text-align:center;">
+					<!-- B: tid=106685 -->
+					<p>Pasien/Keluarga Pasien</p>
+					<div id="qr_noka" style="padding: 0; margin : 10px 0 3px 0; display: none;"></div>
+					<div style="height: 62px; margin: 0px 48px; border-bottom: 1px solid black;"></div>
+					<p>{NMPESERTA}</p>
+					<!-- E: tid=106685 -->
+				</div>
+			</div>
+		</div> 
+	</div>
+</body>
+<!-- start print_karcis -->

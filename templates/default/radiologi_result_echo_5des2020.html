@@ -1,0 +1,390 @@
+<!-- START: radiologi_result_echo.html -->
+
+<style type="text/css">
+.ttd {
+		background-image: url("{TTD_DOKTER}");
+		background-position: center center;
+    background-size: cover;
+    width: 150px;
+    height: 80px;
+    margin-left: 70px;
+	
+.print .kop { overflow: hidden; line-height: 1em; border-bottom: 1.6px solid #000; padding-bottom: 6px; }
+	.print .kop .hif { font-family: Arial; padding: 0; }
+	.print .kop .lbr { float: right; font-family: Arial; font-size: .8em; margin: 5px 0; }
+	.print .kop img { max-width: 100px; float: left; margin-right: 10px; }
+	.print .kop span { display: block; }
+	.print .kop span.tit { font-size: .7em; letter-spacing: 1px; }
+	.print .kop span.hnm { font-family: Cambria; font-size: 1em; letter-spacing: 1.5px; margin-bottom: 2px; font-weight: bold; }
+	.print .kop span.addr { font-size: .6em; line-height: 1.3em; }
+	.print .kop .hif2 { float: right; border: 1px solid #ccc; width: 180px; padding: 3px; margin-top: 20px; }
+	.print .kop .hif2 table.cleared td { padding: 0; }
+
+	.print table table td { padding: 1.9px 8px; font-size: 1em; }
+	.print table.cleared td { font-size: 1em; }
+	.print table table td.label .no_foto { margin-right: 20px; font-size: 1em; float: right; display: inline; }
+
+  .print table td span { font-size: 15px !important; font-style:normal; font-family:arial;}
+  br { display:block; margin-top:8px; line-height:18px; }
+</style>
+
+<style type="text/css" media="print">
+	@page { margin-top: 3.5cm; }
+
+	body { margin: 0; padding: 0; height: 60%; }
+
+    body .print { margin: 0 0 0 1cm; padding: 0; }
+
+	/*.printfooter { width: 100%; position: absolute; bottom: 70px; }*/
+	.printfooter { width: 100%; bottom: 70px; }
+	.print_function { display: none; }
+	br { display:block; margin-top:8px; line-height:18px; }
+</style>
+
+<script language="JavaScript">
+	function printPage ()
+	{
+		window.print();
+		window.location.replace('?mod=radiologi_result&romid={VROMID}&{MYSID}');
+	}
+
+	function printPageItem (id)
+	{
+		var i = 1;
+
+		if (document.all)
+		{
+			document.all.divButtons.style.visibility = 'hidden';
+
+			while (i <= {MAX})
+			{
+				if (i == id)
+				{
+					GetObjectByName('divPrintItem[' + i + ']').style.display = '';
+					GetObjectByName('divButtonItem[' + i + ']').style.display = 'none';
+				}
+
+				if (i != id)
+					GetObjectByName('divPrintItem[' + i + ']').style.display = 'none';
+
+				i = i + 1;
+			}
+
+			window.print();
+			document.all.divButtons.style.visibility = 'visible';
+		}
+		else
+		{
+	        document.all.divButtons.style.visibility = 'hidden';
+			jsPrint(window, true);
+			document.all.divButtons.style.visibility = 'visible';
+
+			while (i <= {MAX})
+			{
+				GetObjectByName('divPrintItem[' + i + ']').style.display = '';
+				GetObjectByName('divButtonItem[' + i + ']').style.display = '';
+			}
+		}
+	}
+
+	function printPreview ()
+	{
+		var language = $('#language').val();
+		NewWindow('print.php?mod=cek_radiologi_result&roid={VROID}&romid={VROMID}&language='+language+'&{SID}', 'print_lab', 350, 200, 'yes');
+
+		return false;
+	}
+</script>
+
+<!-- print page wrapper start -->
+<div class="print_function">
+	<form method="POST" action="?mod=radiologi_result&romid={VROMID}&{SID}">
+		<input type="button" name="button2" value="Print" onClick="printPreview();" />&nbsp;&nbsp;
+		<input type="button" value="Tutup" onClick="JavaScript:window.close();" />
+
+		<span style="margin-left: 20px;">
+			{{Bahasa}} : {COMBO_LANG}
+
+			<input type="submit" value="{{Refresh}}" />
+		</span>
+
+		<span style="float: right">{VGROUP} <input type="submit" value="View" /></span>
+	</form>
+</div>
+
+<div class="print" style="margin-top: -20px !important;">
+	<div style="padding: 10px">
+                        <img src="{RS_LOGO_PRINT}" class="omni" style="width: 120px;height: 110px;float: left;"><br>
+            <div style="font-size: 11px;line-height: 17px;font-size: 'Arial';padding-top: 0px;float: right;">
+                <span  style="font-weight: bold;font-size: 17px;padding-bottom: 10px">{NAME_RS}</span><br>
+                <span style="margin-top: 10px !important">{RS ADDRESS}</span><br>
+                <span>Phone : (022) 860 23 000, Fax : (022) 860 23 000</span><br>
+                <span>{RS CITY} - {RS PROVINSI}</span>
+            </div>
+        </div>
+
+	<h1 style="text-align: center;margin-top:"><u>{{HASIL PEMERIKSAAN RADIOLOGI<br>ECHOCARDIOGRAFI}}</u></h1>
+
+	<!-- print content start -->
+	<table width="100%">
+		<tr>
+			<td colspan="2" style="padding-bottom: 0;">
+				<table width="100%" style="font-size: 1.1em;">
+					<tbody>
+						<!--tr>
+							<td width="10%" class="label">{Nama}</td>
+							<td width="20%">: {NAMA_PASIEN}</td>
+							<td width="15%" class="label">{No.Order}</td>
+							<td width="30%">: {V_ROMID}</td>
+						</tr>
+						<tr>
+							<td class="label">{Usia}</td>
+							<td>: {UMUR}</td>
+							<td class="label">{Tgl. Pemeriksaan}</td>
+							<td>: {VTGL_PERIKSA}</td>
+						</tr>
+						<tr>
+							<td class="label">{{Jenis Kelamin}}</td>
+							<td>: {SEX}</td>
+							<td class="label">{{Alamat}}</td>
+							<td>: {VALAMAT}</td>
+						</tr>
+						<tr>
+							<td class="label">{Poly / Ward}</td>
+							<td>: {VPOLY} {VWARD}</td>
+							<td class="label">{Penjamin}</td>
+							<td>: {VPENJAMIN}</td>
+						</tr>
+						<tr>
+							<td class="label">{{No. Scan}}</td>
+							<td>: {Photo}</td>
+							<td class="label">{Dokter_Perujuk}</td>
+							<td colspan="3">: {DOKTER_PEMINTA}</td>
+						</tr-->
+            <tr>
+              <td class="label" width="20%">{TIPE} / {No_RM}</td>
+              <td>: {VTIPE} / {VNORM}</td>
+
+              <td class="label" width="20%">{Dokter_Perujuk}</td>
+              <td>: {DOKTER_PEMINTA}</td>
+            </tr>
+            <tr style="display: {DISP_OTC};">
+              <td class="label">{Poly / Ward}</td>
+              <td>: {VPOLY}</td>
+
+              <td class="label">{{Tanggal Lahir}}</td>
+              <td>: {VTGL_LHR}</td>
+            </tr>
+            <tr>
+              <td class="label">{{No. Registrasi}}</td>
+              <td>: {VNO_REGPID}</td>
+
+              <td class="label">{No.Order}</td>
+              <td>: {V_ROMID}</td>
+            </tr>
+            <tr>
+              <td class="label">{Nama}</td>
+              <td>: {NAMA_PASIEN}</td>
+
+              <td class="label">{Tgl. Pemeriksa}</td>
+              <td>: {VTGL_PERIKSA}</td>
+            </tr>
+            <tr>
+              <td class="label">{JENIS_KELAMIN} / {Usia}</td>
+              <td>: {SEX} / {UMUR}</td>
+            </tr>
+
+            <tr>
+		          <td style="border-bottom: #000 solid 2px;" height="10px" colspan="4"></td>
+		        </tr>
+					</tbody>
+				</table>
+			</td>
+		</tr>
+		<tr>
+			<td colspan="2">
+					<!-- BEGIN DYNAMIC BLOCK: row -->
+					<!-- END DYNAMIC BLOCK: row -->
+					<table width="100%" style="display: {disp_print}">
+				    <tr>
+				        <th></th>
+				        <th>pengukuran</th>
+				        <th>hasil</th>
+				        <th>normal</th>
+				        <th>pengukuran</th>
+				        <th>hasil</th>
+				        <th>normal</th>
+				    </tr>
+				    <tr>
+				        <td align="center">Aorta</td>
+				        <td align="center">Root Dimension</td>
+				        <td align="center">{hasil1}</td>
+				        <td align="center">20-37 mm</td>
+				        <td align="center">LV EDD</td>
+				        <td align="center">{hasil2}</td>
+				        <td align="center">35-52 mm</td>
+				    </tr>
+				    <tr>
+				        <td align="center">Atrium Kiri</td>
+				        <td align="center">Dimension</td>
+				        <td align="center">{hasil3}</td>
+				        <td align="center">15-40 mm</td>
+				        <td align="center">ESD</td>
+				        <td align="center">{hasil4}</td>
+				        <td align="center">26-36 mm</td>
+				    </tr>
+				    <tr>
+				        <td align="center"></td>
+				        <td align="center">LA/AO Ratio</td>
+				        <td align="center">{hasil5}</td>
+				        <td align="center">{hasil6}</td>
+				        <td align="center">IVSD</td>
+				        <td align="center">{hasil7}</td>
+				        <td align="center">7-11 mm</td>
+				    </tr>
+				    <tr>
+				        <td align="center">Vertikel Kanan</td>
+				        <td align="center">Dimension</td>
+				        <td align="center">{hasil8}</td>
+				        <td align="center">< 42 mm</td>
+				        <td align="center">IVSS</td>
+				        <td align="center">{hasil9}</td>
+				        <td align="center">{hasil10}</td>
+				    </tr>
+				    <tr>
+				        <td align="center">Fungsi Jantung</td>
+				        <td align="center">EF</td>
+				        <td align="center">{hasil11}</td>
+				        <td align="center">53-77 %</td>
+				        <td align="center">PW dtl</td>
+				        <td align="center">{hasil12}</td>
+				        <td align="center">7-11 mm</td>
+				    </tr>
+				    <tr>
+				        <td align="center">Katup Mitral</td>
+				        <td align="center">EPSS</td>
+				        <td align="center">{hasil13}</td>
+				        <td align="center">< 10 mm</td>
+				        <td align="center">PW stl</td>
+				        <td align="center">{hasil14}</td>
+				        <td align="center">{hasil15}</td>
+				    </tr>
+				    <tr>
+				        <td align="center"></td>
+				        <td align="center">MVA</td>
+				        <td align="center">{hasil16}</td>
+				        <td align="center">> 3cm2</td>
+				        <td align="center">PVaCT</td>
+				        <td align="center">{hasil17}</td>
+				        <td align="center">{hasil18}</td>
+				    </tr>
+				    <!-- <tr>
+				        <td colspan="7">
+				            <input type="radio" name="tipe_echo" value="1" {tipe_echo1}  onclick="show1();"> Anak
+				            <input type="radio" name="tipe_echo" value="2" {tipe_echo2}  onclick="show2();"> Dewasa
+				        </td>
+				    </tr> -->
+				</table>
+				<hr>
+				<table width="100%" id="dewasa" style="display: {DISP_OLD}">
+    <tr>
+        <td class="label" width="30%">Katup Mitral</td>
+        <td width="70%">{hasil19}</td>
+    </tr>
+    <tr>
+        <td class="label" width="30%">Katup Trikuspid</td>
+        <td width="70%">{hasil20}</td>
+    </tr>
+     <tr>
+        <td class="label" width="30%">Katup Plumonal</td>
+        <td width="70%">{hasil21}</td>
+    </tr>
+     <tr>
+        <td class="label" width="30%">Katup Aorta</td>
+        <td width="70%">{hasil22}</td>
+    </tr>
+     <!-- <tr>
+        <td class="label" width="30%">Penemuan Komentar</td>
+        <td width="70%">{hasil23}</td>
+    </tr> -->
+     <tr>
+        <td class="label" width="30%">Dim Ruang Jantung</td>
+        <td width="70%">{hasil24}</td>
+    </tr>
+     <tr>
+        <td class="label" width="30%">LVH</td>
+        <td width="70%">{hasil25}</td>
+    </tr>
+     <tr>
+        <td class="label" width="30%">Kontraktilitas LV</td>
+	<td width="70%">{hasil26} <p1 style="float:right;margin-rgiht:20px;">LVEF {hasil27}  %</p1></td>
+    </tr>
+     <tr>
+        <td class="label" width="30%">Analisa Segmental</td>
+        <td width="70%">{hasil28}</td>
+    </tr>
+    <!--  <tr>
+        <td class="label" width="30%">Katup-katup</td>
+        <td width="70%">{hasil29}</td>
+    </tr> -->
+     <tr>
+        <td class="label" width="30%">Doppler E/A Ratio</td>
+        <td width="70%">{hasil30}</td>
+    </tr>
+    <tr>
+        <td class="label" width="30%">Fungsi Distolik</td>
+        <td width="70%">{hasil31}</td>
+    </tr>
+    <tr>
+        <td class="label" width="30%">Fungsi RV</td>
+        <td width="70%">{hasil32}</td>
+    </tr>
+    <tr style="border-bottom:1px solid #000">
+        <td class="label" width="30%">Lain-lain</td>
+        <td width="70%">{hasil33}</td>
+    </tr>
+ 
+    <tr>
+        <td class="label" width="30%">Kesimpulan</td>
+        <td width="70%">{hasil34}</td>
+    </tr>
+</table>
+				<table width="100%" id="anak" style="display: {DISP_CHILD}">
+				    <tr>
+				        <td class="label" width="30%">Kesimpulan</td>
+				        <td>{hasil35} </td>
+				    </tr>
+				    <tr>
+				        <td class="label" width="30%">Kesan</td>
+				        <td>{hasil36} </td>
+				    </tr>
+				</table>
+			</td>
+        </tr>
+	</table>
+
+	<div class="printfooter">
+		<table width="100%" class="cleared">
+			<tr>
+				<td width="60%" style="vertical-align: bottom;">{printed_3}</td>
+				<td align="center" style="font-size: 12px !important">
+					<div>{{Dokter Pemeriksa}}</div>
+					<div class="ttd"></div>
+					<div>({DOCTOR_RAD})</div>
+					<div>SIP: {DOCTOR_SIP}</div>
+				</td>
+			</tr>
+		</table>
+	</div>
+<!-- print content end -->
+
+</div>
+<!-- print page wrapper end -->
+
+<script language="javascript">
+	{PRINT}
+</script>
+
+<!-- END: radiologi_result_echo.html -->
+
+

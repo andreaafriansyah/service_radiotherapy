@@ -1,0 +1,73 @@
+<!-- start cssd_list_active_inpatient -->
+<div class="general-container">
+
+    
+    <form class="forms clear"><header>{TITLE}</header>
+
+    <table width="100%" class="typ1 strp noborder"> 
+        <thead> 
+            <tr>   
+                <th width="3%" >No.</th>
+                <th>{TANGGAL_REG} </th>
+                <th>{KELAS}</th>
+                <!-- <th>{RUANG_/_KAMAR}</th> -->
+                <!-- <th>{NO._TEMPAT_TIDUR}</th> -->
+                <th>{KAMAR_MIN}</th>
+                <th>{NAMA_PASIEN}</th>
+                <!-- <th>{DOKTER}</th> -->
+                <th>{DIAGNOSA_AWAL}</th>
+                <th>{PENJAMIN} </th>
+                <!-- <th>{NAMA_KELUARGA}</th> -->
+                <!-- <th>{ALAMAT}</th> -->
+                <!--<th>TOTAL TAGIHAN</th>
+                <th>TOTAL UANG MUKA</th>-->
+                <th colspan="4">{FUNGSI}</th>
+            </tr>   
+        </thead>
+        <tbody>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr bgcolor="{BG_TITIPAN}">
+                <td align="left">{VNO}</td>
+                <td align="center">{VTANGGAL_REG}</td>
+                <td align="left" style="white-space: nowrap;">
+                    {VKELAS}
+                    <span>{ROOMNO} - {BEDNO} {BEDTYPE}</span>
+                    <span class="txt-color-green"><strong>{VDOK}</strong></span>
+                </td>
+                <!-- <td align="left">{ROOMNO}</td> -->
+                <!-- <td align="center" bgcolor="{CBEDTYPE}">{BEDNO}{BEDTYPE}</td> -->
+                <td align="center" >{VKAMAR_MIN}</td>
+                <td align="left">
+                    <!-- {SEXIMG} -->
+                    <a href='?mod=patient_select&pid={IDPASIEN}&cmd=view_detail&'>{NAMA}</a>
+                    <span>[{NOREG}]</span>
+                    <span class="text-muted">{VALAMAT}</span>
+                </td>
+                <!-- <td>{VDOK}</td> -->
+                <td>{VDIAG}</td>
+                <!-- <td align="center">{NOREG}</td> -->
+                <td>{VPENJAMIN}</td>
+                <!-- <td>{VNAMA_KELUARGA}</td> -->
+                <!-- <td>{VALAMAT}</td> -->
+                <!--<td align="left"><div align="center">{VFUNGSI}</div></td>-->
+                <!--<td align='right'>{VTOT_TAGIHAN}</td>
+                <td align='right'>{VTOT_DP}</td>-->
+                <td><a href="?mod=cssd_noheader&cmd=tambah_tindakan&pid={IDPASIEN}&jmid={CSSDOID}&regpid={REGPID} " onclick="popFullScreen(this.href);return false;"><img src="images/icon/closed.gif" alt="detail" width="18" height="18" border="0" align="absmiddle"></a></td>          
+            </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+        <tfoot>
+            <tr><td colspan="10">{PREVNEXT}</td></tr>
+        </tfoot>
+    </table>
+    </form>
+
+</div>
+<div id="legends">
+    <div class="legend-container">
+    <!-- BEGIN DYNAMIC BLOCK: legend_entry -->
+    <!-- {LEGEND_IMG} {LEGEND_DESC}  -->
+    <!-- END DYNAMIC BLOCK: legend_entry -->
+    </div>
+</div>
+<!-- end cssd_list_active_inpatient -->

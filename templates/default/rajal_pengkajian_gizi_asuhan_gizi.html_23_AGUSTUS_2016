@@ -1,0 +1,394 @@
+<script type="text/javascript">
+    function add_row(){
+        var tblList     = document.getElementById("table_makanan");
+        var tblBody     = tblList.tBodies[0];
+        var lastRow     = tblBody.rows.length;  
+        var row         = tblBody.insertRow(lastRow);
+        var dt          = new Date();
+        var time        = dt.getHours() + ":" + dt.getMinutes() ;  
+
+        var newCell0 = row.insertCell(0);
+        newCell0.align ="center";
+        newCell0.innerHTML = '<input type="hidden" name="add_makan[]" value="add"><table><tr><input type="text" placeholder="12/12/2016" style="width: 60px; text-align: center;" id="tanggal'+lastRow+'" name="tgl[]" value="{VNOW}" readonly><img width="16" src="images/date_picker.gif" onclick="return showCalendar(\'tanggal'+lastRow+'\', \'dd-mm-y\')"></tr></table>';
+
+        var newCell1 = row.insertCell(1);
+        newCell1.align ="center";
+        newCell1.innerHTML = '<select name="waktu[]"><option value="1">Pagi</option><option value="2">Siang</option><option value="3">Malam</option></select>';
+
+        var newCell2 = row.insertCell(2);
+        newCell2.align ="center";
+        newCell2.innerHTML = '<input type="text" style="width: 50px;" id="mp'+(lastRow + 1)+'" name="mp[]" onkeyup="calcKalori('+(lastRow + 1)+');">';    
+        
+        var newCell3 = row.insertCell(3);
+        newCell3.align ="center";
+        newCell3.innerHTML = '<input type="text" style="width: 50px;" id="daging_telur'+(lastRow + 1)+'" name="daging_telur[]" onkeyup="calcKalori('+(lastRow + 1)+');">';
+
+        var newCell4 = row.insertCell(4);
+        newCell4.align ="center";
+        newCell4.innerHTML = '<input type="text" style="width: 50px;" id="ayam_ikan'+(lastRow + 1)+'" name="ayam_ikan[]" onkeyup="calcKalori('+(lastRow + 1)+');">';
+    
+        var newCell5 = row.insertCell(5);
+        newCell5.align ="center";
+        newCell5.innerHTML = '<input type="text" style="width: 50px;" id="ln'+(lastRow + 1)+'" name="ln[]" onkeyup="calcKalori('+(lastRow + 1)+');">';
+
+        var newCell6 = row.insertCell(6);
+        newCell6.align ="center";
+        newCell6.innerHTML = '<input type="text" style="width: 50px;" id="sayur'+(lastRow + 1)+'" name="sayur[]" onkeyup="calcKalori('+(lastRow + 1)+');">';
+
+        var newCell7 = row.insertCell(7);
+        newCell7.align ="center";
+        newCell7.innerHTML = '<input type="text" style="width: 50px;" id="buah'+(lastRow + 1)+'" name="buah[]" onkeyup="calcKalori('+(lastRow + 1)+');">';
+    
+        var newCell8 = row.insertCell(8);
+        newCell8.align ="center";
+        newCell8.innerHTML = '<input type="text" style="width: 50px;" id="dm'+(lastRow + 1)+'" name="dm[]" onkeyup="calcKalori('+(lastRow + 1)+');">';
+        
+        var newCell9 = row.insertCell(9);
+        newCell9.align ="center";
+        newCell9.innerHTML = '<input type="text" style="width: 50px;" id="biasa'+(lastRow + 1)+'" name="biasa[]" onkeyup="calcKalori('+(lastRow + 1)+');">';
+
+        var newCell10 = row.insertCell(10);
+        newCell10.align ="center";
+        newCell10.innerHTML = '<input type="text" style="width: 50px;" id="snack'+(lastRow + 1)+'" name="snack[]" onkeyup="calcKalori('+(lastRow + 1)+');">';
+    
+        var newCell11 = row.insertCell(11);
+        newCell11.align ="center";
+        newCell11.innerHTML = '<input type="text" style="width: 50px;" id="kalori'+(lastRow + 1)+'" name="kalori[]" readonly>';
+    
+        var newCell12 = row.insertCell(12);
+        newCell12.align ="center";
+        newCell12.innerHTML = '<input type="text" id="masalah" name="masalah[]">';
+    
+        var newCell13 = row.insertCell(13);
+        newCell13.align ="center";
+        newCell13.innerHTML = '<input type="text" id="tindak_lanjut" name="tindak_lanjut[]">';
+    }
+
+    function bba(){
+        // var c = document.getElementById('bb').value;
+        // if (c != null || c != '') {
+        //     document.getElementById('bb1').value = c;
+        // }
+    }
+
+    function tba(){
+        // var c = document.getElementById('tb').value;
+        // if (c != null || c != '') {
+        //     document.getElementById('tb1').value = c;
+        // }
+    }
+
+    function lilaa(){
+        var c = document.getElementById('lila').value;
+        if (c != null || c != '') {
+            document.getElementById('lila1').value = c;
+        }
+    }
+
+    function imta(){
+        var c = document.getElementById('imt').value;
+        if (c != null || c != '') {
+            document.getElementById('imt1').value = c;
+        }
+    }
+
+    function calcKalori(x){
+        
+        var mp = document.getElementById("mp"+x).value;
+        var daging_telur = document.getElementById('daging_telur'+x).value;
+        var ayam_ikan = document.getElementById('ayam_ikan'+x).value;
+        var ln = document.getElementById('ln'+x).value;
+        var sayur = document.getElementById('sayur'+x).value;
+        var buah = document.getElementById('buah'+x).value;
+        var dm = document.getElementById('dm'+x).value;
+        var biasa = document.getElementById('biasa'+x).value;
+        var snack = document.getElementById('snack'+x).value;
+
+        var tot = + mp+  +daging_telur+  +ayam_ikan+  + ln+  +sayur+ + buah+  + dm + + biasa+  + snack;
+        document.getElementById('kalori'+x).value = tot;
+    }
+
+    function getDiag(){
+        var diag = document.getElementById('diag').value;
+    }
+    
+    function mantap(){
+        $( "#pemicu").unbind( "click" );
+        $("#pemicu").click(function(){
+            NewWindow("?mod=diagnosa_gizi&from=diag&val="+$("#diag").val()+"&ok=1,select_formula,800,400,yes");
+        });
+    }
+
+    function calcIMT(){
+        var bb = document.getElementById('bb').value;
+        var tb = document.getElementById('tb').value;
+
+        var total = bb / ((tb/100)*(tb/100));
+        var grand_total = Math.round(total).toFixed(2);
+
+        document.getElementById('imt').value = grand_total;
+        //document.getElementById('imt1').value = grand_total;
+    }
+
+    function calcIMT_bawah(){
+        var bb = document.getElementById('bb1').value;
+        var tb = document.getElementById('tb1').value;
+
+        var total = bb / ((tb/100)*(tb/100));
+        var grand_total = Math.round(total).toFixed(2);
+
+        document.getElementById('imt1').value = grand_total;
+    }
+
+    $(document).ready(function(){
+        mantap();
+        bba();
+        tba();
+        calcIMT();
+        calcIMT_bawah();
+    });
+</script>
+<style type="text/css">
+	td.group.tits.top     { background: #99BBE8; padding: 10px; }
+	td.label        { vertical-align: middle; }
+</style>
+<div class="subwrap">
+	<h1>Asuhan Gizi</h1>
+	<form action="?mod=rajal_asuhan_gizi_add&pid={VPID}&regpid={VREGPID}" method="post" name="frm" id="frm">
+		<table width="100%">
+			<tbody>
+				<tr>
+                    <td colspan="8" class="group tits" align="center">ASSESMENT GIZI</td>
+                </tr>
+                <tr>
+                	<td colspan="4" class="group tits top" width="50%" align="center">a. Anthropometri</td>
+                	<td colspan="4" class="group tits top" align="center">b. Biokimia</td>
+                </tr>
+                <tr>
+                	<td class="label">BB</td>
+                	<td><input type="text" name="bb" id="bb" style="width: 20%;" onkeyup="bba();calcIMT();" value="{BB}"> kg</td>
+                	<td class="label">TB</td>
+                	<td><input type="text" name="tb" id="tb" style="width: 20%;" onkeyup="tba();calcIMT();" value="{TB}"> cm</td>
+                	<td rowspan="3" colspan="4">
+                        <textarea name="biokimia" id="biokimia" style="width: 100%; height: 160px;">{BIOKIMIA}</textarea>
+                        <span style="text-align:right; width:100%; float:right"><a href="#" style="text-decoration:none; font-weight:bold" onClick="return NewWindow('?mod=diagnosa_gizi&from=b','select_formula',800,400,'yes');">Biokimia</a></span>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="label">LILA</td>
+                    <td><input type="text" name="lila" id="lila" style="width: 20%;" onkeyup="lilaa();" value="{LILA}"></td>
+                    <td class="label">IMT</td>
+                    <td><input type="text" name="imt" id="imt" style="width: 20%;" onkeyup="imta();" value="{IMT}" readonly="readonly"></td>
+                </tr>
+                <tr>
+                    <td colspan="4">
+                        <textarea name="anthropometri" id="anthropometri" style="width: 100%; height: 100px;">{ANTHROPOMETRI}</textarea>
+                        <span style="text-align:right; width:100%; float:right"><a href="#" style="text-decoration:none; font-weight:bold" onClick="return NewWindow('?mod=diagnosa_gizi&from=a','select_formula',800,400,'yes');">Anthropometri</a></span>
+                	</td>
+                </tr>
+                <tr>
+                	<td colspan="4" class="group tits top" width="50%" align="center">c. Klinis / Fisik</td>
+                	<td colspan="4" class="group tits top" align="center">d. Riwayat Gizi</td>
+                </tr>
+                <tr>
+                	<td colspan="4">
+                		<textarea name="klinis_fisik" id="klinis_fisik" style="width: 100%; height: 100px;">{KLINIS_FISIK}</textarea>
+                		<span style="text-align:right; width:100%; float:right"><a href="#" style="text-decoration:none; font-weight:bold" onClick="return NewWindow('?mod=diagnosa_gizi&from=c','select_formula',800,400,'yes');">Kinis / Fisik</a></span>
+                	</td>
+                	<td colspan="4">
+                		<textarea name="riwayat_gizi" id="riwayat_gizi" style="width: 100%; height: 100px;">{RIWAYAT_GIZI}</textarea>
+                		<span style="text-align:right; width:100%; float:right"><a href="#" style="text-decoration:none; font-weight:bold" onClick="return NewWindow('?mod=diagnosa_gizi&from=d','select_formula',800,400,'yes');">Riwayat Gizi</a></span>
+                	</td>
+                </tr>
+                <tr>
+                	<td colspan="4" class="group tits top" width="50%" align="center">e. Riwayat Personal</td>
+                	<td colspan="4" class="group tits top" width="50%" align="center"></td>
+                </tr>
+                <tr>
+                	<td colspan="8">
+                		<textarea name="riwayat_personal" id="riwayat_personal" style="width: 100%; height: 100px;">{RIWAYAT_PERSONAL}</textarea>
+                		<span style="text-align:right; width:100%; float:right"><a href="#" style="text-decoration:none; font-weight:bold" onClick="return NewWindow('?mod=diagnosa_gizi&from=e','select_formula',800,400,'yes');">Riwayat Personal</a></span>
+                	</td>
+                </tr>
+                <tr>
+                	<td colspan="8" class="group tits" align="center">DIAGNOSIS GIZI</td>
+                </tr>
+                <tr>
+                	<td colspan="8">
+                		<textarea name="diagnosis_gizi" id="diagnosis_gizi" style="width: 100%; height: 100px;">{DIAGNOSIS_GIZI}</textarea>
+                		<span style="text-align:right; width:100%; float:right"><a id="pemicu" href="#" style="text-decoration:none; font-weight:bold;">Diagnosis Gizi</a></span>
+                	</td>
+                </tr>
+                <tr>
+                	<td colspan="8" class="group tits" align="center">INTERVENSI GIZI</td>
+                </tr>
+                <tr>
+                	<td colspan="8" class="group tits top">a. Tujuan</td>
+                </tr>
+                <tr>
+                	<td colspan="8">
+                		<textarea name="tujuan" id="tujuan" style="width: 100%; height: 100px;">{TUJUAN}</textarea>
+                	</td>
+                </tr>
+                <tr>
+                	<td colspan="8" class="group tits top">b. Implementasi</td>
+                </tr>
+                <tr>
+                	<td class="label" colspan="2">Jenis diet</td>
+                	<td colspan="2"><input type="text" name="jenis_diet" id="jenis_diet" value="{JENIS_DIET}"></td>
+                	<td class="label" colspan="2">Kebutuhan gizi</td>
+                	<td colspan="2"><input type="text" name="kebutuhan_gizi" id="kebutuhan_gizi" value="{KEBUTUHAN_GIZI}"></td>
+                </tr>
+                <tr>
+                	<td class="label" colspan="2">Bentuk makanan</td>
+                	<td colspan="2"><input type="text" name="bentuk_makanan" id="bentuk_makanan" value="{BENTUK_MAKANAN}"></td>
+                	<td class="label" colspan="2">Energi</td>
+                	<td colspan="2"><input type="text" name="energi" id="energi" value="{ENERGI}"> Kal</td>
+                </tr>
+                <tr>
+                	<td class="label" colspan="2">Frekuensi</td>
+                	<td colspan="2"><input type="text" name="frekuensi" id="frekuensi" value="{FREKUENSI}"></td>
+                	<td class="label" colspan="2">Protein</td>
+                	<td colspan="2"><input type="text" name="protein" id="protein" value="{PROTEIN}"> g</td>
+                </tr>
+                <tr>
+                	<td class="label" colspan="2">Rute pemberian</td>
+                	<td colspan="2"><input type="text" name="rute_pemberian" id="rute_pemberian" value="{RUTE_PEMBERIAN}"></td>
+                	<td class="label" colspan="2">Lemak</td>
+                	<td colspan="2"><input type="text" name="lemak" id="lemak" value="{LEMAK}"> Kal</td>
+                </tr>
+                <tr>
+                	<td colspan="2"></td>
+                	<td colspan="2"></td>
+                	<td class="label" colspan="2">Karbohidrat</td>
+                	<td colspan="2"><input type="text" name="karbohidrat" id="karbohidrat" value="{KARBOHIDRAT}"> Kal</td>
+                </tr>
+                <tr>
+                	<td colspan="8" class="group tits top">c. Edukasi Awal</td>
+                </tr>
+                <tr>
+                	<td colspan="8">
+                		<textarea name="edukasi_awal" id="edukasi_awal" style="width: 100%; height: 100px;">{EDUKASI_AWAL}</textarea>
+                	</td>
+                </tr>
+                <tr>
+                	<td colspan="8" class="group tits" align="center">MONITORING DAN EVALUASI GIZI</td>
+                </tr>
+                <tr>
+                	<td colspan="8" class="group tits top">a. Asupan Makanan</td>
+                </tr>
+			</tbody>
+		</table>
+		<table width="100%" id="table_makanan">
+			<thead>
+				<tr>
+					<th rowspan="3">Tanggal</th>
+					<th rowspan="3">Waktu</th>
+					<th colspan="10">Asupan Makanan (%)</th>
+					<th rowspan="3">Identifikasi Masalah</th>
+					<th rowspan="3">Tindak Lanjut</th>
+				</tr>
+				<tr>
+					<th rowspan="2">MP</th>
+					<th colspan="2">LH</th>
+					<th rowspan="2">LN</th>
+					<th rowspan="2">Sayur</th>
+					<th rowspan="2">Buah</th>
+					<th colspan="2">Susu</th>
+					<th rowspan="2">Snack</th>
+                    <th rowspan="2">Jumlah Asupan</th>
+				</tr>
+				<tr>
+					<th>Daging/Telur</th>
+					<th>Ayam / Ikan</th>
+					<th>DM</th>
+					<th>BIASA</th>
+				</tr>
+			</thead>
+            <tbody>
+                <!-- BEGIN DYNAMIC BLOCK: row -->
+                <tr align="center">
+                    <td>
+                        <input type="hidden" name="add_makan[]" value="{VAMID}">
+                        <input type="hidden" placeholder="12/12/2016" style="width: 60px; text-align: center;" id="tgl{VNO}" name="tgl[]" value="{VTGL}" readonly><strong>{VTGL}</strong>
+                    </td>
+                    <td><input type="hidden" name="waktu[]" value="{VWAKTU}">{VWAKTU1}{VWAKTU2}{VWAKTU3}</td>
+                    <td><input type="hidden" style="width: 30px;" id="mp{VNO}" name="mp[]" value="{VMP}">{VMP}</td>
+                    <td><input type="hidden" style="width: 30px;" id="daging_telur{VNO}" name="daging_telur[]" value="{VDAGING_TELUR}">{VDAGING_TELUR}</td>
+                    <td><input type="hidden" style="width: 30px;" id="ayam_ikan{VNO}" name="ayam_ikan[]" value="{VAYAM_IKAN}">{VAYAM_IKAN}</td>
+                    <td><input type="hidden" style="width: 30px;" id="ln{VNO}" name="ln[]" value="{VLN}">{VLN}</td>
+                    <td><input type="hidden" style="width: 30px;" id="sayur{VNO}" name="sayur[]" value="{VSAYUR}">{VSAYUR}</td>
+                    <td><input type="hidden" style="width: 30px;" id="buah{VNO}" name="buah[]" value="{VBUAH}">{VBUAH}</td>
+                    <td><input type="hidden" style="width: 30px;" id="dm{VNO}" name="dm[]" value="{VDM}">{VDM}</td>
+                    <td><input type="hidden" style="width: 30px;" id="biasa{VNO}" name="biasa[]" value="{VBIASA}">{VBIASA}</td>
+                    <td><input type="hidden" style="width: 30px;" id="snack{VNO}" name="snack[]" value="{VSNACK}">{VSNACK}</td>
+                    <td><input type="hidden" id="kalori{VNO}" name="kalori[]" value="{VKALORI}">{VKALORI}</td>
+                    <td><input type="hidden" id="masalah{VNO}" name="masalah[]" value="{VMASALAH}">{VMASALAH}</td>
+                    <td><input type="hidden" id="tindak_lanjut{VNO}" name="tindak_lanjut[]" value="{VTINDAK_LANJUT}">{VTINDAK_LANJUT}</td>
+                </tr>
+                <!-- END DYNAMIC BLOCK: row -->
+            </tbody>
+		</table>
+        <input type="button" value="Tambah Baris" onclick="add_row();">
+		<table width="100%">
+			<tbody>
+				<tr>
+                	<td colspan="4" class="group tits top" width="50%" align="center">b. Anthropometri</td>
+                	<td colspan="4" class="group tits top" align="center">c. Biokimia</td>
+                </tr>
+                <tr>
+                	<td class="label">BB</td>
+                	<td><input type="text" id="bb1" style="width: 20%;" value="{BB1}" name="bb1" onkeyup="calcIMT_bawah();"></td>
+                	<td class="label">TB</td>
+                	<td><input type="text" id="tb1" style="width: 20%;" value="{TB1}" name="tb1" onkeyup="calcIMT_bawah();"></td>
+                	<td rowspan="3" colspan="4">
+                		<textarea id="biokimia2" style="width: 100%; height: 160px;" name="biokimia1">{BIOKIMIA1}</textarea>
+                        <span style="text-align:right; width:100%; float:right"><a href="#" style="text-decoration:none; font-weight:bold" onClick="return NewWindow('?mod=diagnosa_gizi_2&from=b','select_formula',800,400,'yes');">Biokimia</a></span>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="label">LILA</td>
+                    <td><input type="text" id="lila1" style="width: 20%;" value="{LILA1}" name="lila1"></td>
+                    <td class="label">IMT</td>
+                    <td><input type="text" id="imt1" style="width: 20%;" value="{IMT1}" name="imt1" readonly="readonly"></td>
+                </tr>
+                <tr>
+                    <td colspan="4">
+                        <textarea id="anthropometri2" style="width: 100%; height: 100px;" name="anthropometri1">{ANTHROPOMETRI1}</textarea>
+                        <span style="text-align:right; width:100%; float:right"><a href="#" style="text-decoration:none; font-weight:bold" onClick="return NewWindow('?mod=diagnosa_gizi_2&from=a','select_formula',800,400,'yes');">Anthropometri</a></span>
+                	</td>
+                </tr>
+                <tr>
+                	<td colspan="8" class="group tits top" width="50%">d. Klinis / Fisik</td>
+                </tr>
+                <tr>
+                	<td colspan="8">
+                		<textarea id="klinis_fisik2" style="width: 100%; height: 100px;" name="klinis_fisik1">{KLINIS_FISIK1}</textarea>
+                        <span style="text-align:right; width:100%; float:right"><a href="#" style="text-decoration:none; font-weight:bold" onClick="return NewWindow('?mod=diagnosa_gizi_2&from=c','select_formula',800,400,'yes');">Klinis / Fisik</a></span>
+                	</td>
+                </tr>
+                <tr>
+                	<td colspan="8" class="group tits top" width="50%">KESIMPULAN</td>
+                </tr>
+                <tr>
+                	<td colspan="8">
+                		<textarea name="kesimpulan" id="kesimpulan" style="width: 100%; height: 100px;">{KESIMPULAN}</textarea>
+                	</td>
+                </tr>
+                <tr>
+                    <td align="center" width="20%">
+                        Semarang, <br>
+                        Dietisien <br><br><br><br>
+                        {nurse}
+                    </td>
+                    <td colspan="7"></td>
+                </tr>
+			</tbody>
+		</table>
+        <input type="hidden" name="diag" id="diag" value="{VAL}">
+        <input type="hidden" name="mode" value="{vmode}">
+        <input type="submit" value="{VSUBMIT}" id="btn_simpan">
+        <input type="button" name="print" value="PRINT" onclick="popFullScreen('print.php?mod=print_asuhan_gizi&cmd=asuhan_gizi&is_print=t&regpid={VREGPID}&pid={VPID}');return false;" style="display: {display_print}" />
+        <a href="?mod=print_asuhan_gizi&cmd=asuhan_gizi&is_excel=t&regpid={VREGPID}&pid={VPID}"><input type="button" name="excel" value="Export To Excel" style="display: {display_print}"></a>
+	</form>
+</div>

@@ -1,0 +1,61 @@
+<!--start mcu_list_setup_report_template -->
+<script type="text/javascript" src="assets/thickbox/thickbox.js"></script>
+<style type="text/css" media="all">@import "assets/thickbox/thickbox.css";</style>
+
+<div class="general-container">
+
+    <form name="myform" method="post" action="?mod=mcu_sub_setup&cmd=mcu_setup_report_template&{sid}" class="forms">
+        <header>{daftar_setup_report_template}</header>
+        <div class="padding-10 form-bg">
+            <fieldset class="sxh">
+                <div>
+                    <label>{title}</label>
+                    <input type="text" name="title" value="{vtitle}">
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>{aktif}</label>
+                    {cbaktif}
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <div class="left">
+                <input class="btn btn-default" name="" type="button" value="{tambah}"  onClick="window.location.replace('?mod=mcu_sub_setup&cmd=mcu_setup_report_template_add&{sid}');">
+            </div>
+            <input class="btn btn-primary" type="submit" name="bSearch" value="{cari}">
+        </footer>
+    </form>
+   
+
+    <table width="100%" class="typ1 strp">
+      <thead> 
+        <th width="5%" >No</th>
+        <th>{title}</th>    
+        <th width="50%" >{format_template}</th>
+        <th width="5%" >{aktif}</th>
+        <th width="8%" >&nbsp;</th>
+      </thead>
+      <tbody>
+      <!-- BEGIN DYNAMIC BLOCK: row -->
+      <tr {CLASSNOTACTIVE}> 
+        	<td>{vno}</td>
+        	<td>{vtitle_list}</td>    	
+        	<td>
+    			<a class="thickbox" title="{vtitle_list}" href="" onclick="NewWindow('{vurl}', 'mcu_lihat_template', 800, 600, 'yes');">{vformat_template}</a>
+    		</td>
+        	<td>
+    			{vaktif}
+    			<input type="hidden" name="is_old" value="{vis_old}"/>
+    		</td>
+            <td>
+    		<img src="images/icon/note.gif" style="cursor:hand" alt="{Edit Template}" width="16"  align="absmiddle" onClick="window.location.replace('?mod=mcu_sub_setup&cmd=mcu_setup_report_template_add&mstid={vmstid}&{sid}');">&nbsp;<img src="images/icon/cancel_admission.gif" style="cursor:hand" alt="{Hapus_Template}" width="16"  align="absmiddle" onClick="if(confirm('{Apakah_anda_yakin?}'))window.location.replace('?mod=mcu&cmd=del_report_template&mstid={vmstid}&is_aktif={vis_aktif}&{sid}');">
+    		</td>
+      </tr>
+      <!-- END DYNAMIC BLOCK: row -->
+      </tbody>
+    </table>
+    
+</div>
+<!--end mcu_list_setup_report_template -->

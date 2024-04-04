@@ -1,0 +1,64 @@
+<!-- START: doctor_rekap_patient_list_print.html -->
+
+<div class="general-container">
+    <table width="100%" class="typ1 strp">
+      <thead>
+            <tr>
+                <th width="40">No</th>
+          <th width="95">{DATE}</th>
+          <th width="95">{TGL_TDK}</th>
+            <!--th width="89">{No.Reg}</th-->
+            <th width="71">{No.RM}</th>
+            <th width="298">{Nama_Pasien}</th>
+                <th width="106">{Reg_Type}</th>
+                <th width="106">{{Department}}</th>
+            <th width="106">{{Penjamin}}</th>
+            <!--th width="200">Receipt No</th>
+            <th width="90">{Tgl_Masuk}</th>
+            <th width="90">{Tgl_Keluar}</th-->
+            <th width="361">{Komponen}</th>
+                <th width="104">Qty</th>
+            <th width="116">Honor Awal</th>
+            <th width="116">{Diskon}</th>
+                <th width="116" style="display: {VSHOW1};">{{Total}}</th>
+                <th width="116">{STATUS}</th>
+            </tr>
+      </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr {VBG}>
+            <td align="center">{VNO}</td>
+          <td align="center">{VTGL}</td>
+          <td align="center">{VTGL_TDK}</td>
+            <!--td align="center">{VNOREG}</td-->
+            <td align="center">{VRM}</td>
+            <td>{VNM}</td>
+                <td align="center">{VREG_TYPE}</td>
+                <td align="center">{VDEPT}</td>
+            <td align="center">{VFIRM}</td>
+            <!--td>{VRECEIPT_NO}</td>
+            <td align="center">{VMSK}</td>
+            <td align="center">{VKRL}</td-->
+            <td>{VKOM}</td>
+            <td align="center">{VUNI}</td>
+                <td align="right">{VHARGABD}</td>
+                <td align="right">{VPOT}</td>
+                <td align="right" style="display: {VSHOW2};">{VHARGA}</td>
+                <td align="right">{VSTATUS}</td>
+          </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+        <tfoot>
+            <tr>
+                <td colspan="9" align="right"><b>{Jumlah} :</b></td>
+                <td align="center"><b>{VTOTUNIT}</b></td>
+                <td align="right"><b>{VTOTHARGABD}</b></td>
+                <td align="right"><b>{VTOTPOT}</b></td>
+                <td align="right" style="display: {VSHOW1};"><b>{VTOTHARGA}</b></td>
+                <td>&nbsp;</td>
+            </tr>
+        </tfoot>
+    </table>
+</div>
+
+<!-- END: doctor_rekap_patient_list_print.html -->

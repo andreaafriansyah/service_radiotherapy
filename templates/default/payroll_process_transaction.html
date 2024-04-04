@@ -1,0 +1,40 @@
+<!-- start payroll_process_transaction.html --> 
+<script language="JavaScript">
+
+</script>
+
+<h1>{TITLE}</h1>
+
+<form name="form1" method="post" action="{HREF}">
+<span>{MSG}</span>
+<table width="40%" align="center">
+          <tr>
+              <td colspan="2" class="label">
+                 Period</td>
+          </tr>
+          <tr>
+              <td width="30%" class="label">
+                  {BULAN}
+              </td>
+              <td>
+                  <select name="bulan">
+                       {MONTH_MENUITEM}
+                  </select>
+              </td>
+          </tr>
+          <tr>
+              <td class="label">
+                  {TAHUN}
+              </td>
+              <td>
+                  <select name="tahun">
+                       {YEAR_MENUITEM}
+                  </select>
+              </td>
+          </tr>
+</table>
+      <div class="tableFoot">
+          <input type="submit" name="Submit" class="buttons1" value="{FIND}">
+      </div>
+</form>
+<!-- end payroll_process_transaction.html -->

@@ -1,0 +1,92 @@
+<!-- start select_from_min_stok --> 
+
+
+<script language="javascript">
+function change_visible(vno)
+{ 
+	opt = document.getElementById('opt['+vno+']');
+	
+	if(opt.checked)
+	{
+		document.getElementById('jumlah['+vno+']').style.display = '';
+	}
+	else if(opt.checked== false)
+	{
+		document.getElementById('jumlah['+vno+']').style.display = 'none';
+		document.getElementById('jumlah['+vno+']').value = '';
+		document.getElementById('banyak['+vno+']').value = '';
+	}
+}
+</script>
+
+<h1>{LIST}</h1>
+<!-- BEGIN DYNAMIC BLOCK: xlshide -->
+
+<form id="frm" name="frm" action="?mod=pharmacy_depot_item&cmd=popup_select_item_min_stok&keyw_sta={VAMPRAH}&{SID}" method="GET" style="width: 700px;" class="centered">
+<input type="hidden" name="mod" value="pharmacy_depot_item">
+<input type="hidden" name="cmd" value="popup_select_item_min_stok">
+<input type="hidden" name="mode" value="{MODE}">
+<input type="hidden" name="xls" value="">
+<table width="100%">
+	<tr>
+    	<td width="20%" class="label">{EXP_TIME}</td>
+    	<td width="30%">{KEL_BRG}</td>
+    	<td width="20%" class="label">{GUDANG}</td>
+    	<td>{SGUDANG}</td>
+    </tr>
+	<tr>
+    	<td class="label">{NMBRG}</td>
+    	<td colspan="3"><input type="text" value="{BRG}" name="brg" style="width:100%"/></td>
+    </tr>
+</table>
+<input type="submit"  value="{LIHAT}" onClick="frm.xls.value='';"/>
+</form>
+
+<!-- END DYNAMIC BLOCK: xlshide -->
+
+<form style="width:100%; padding:0;" id="frmSave" name="frmSave" action="?mod=pharmacy_depot_item&cmd=act_select_item_min_stok&kode_gk={VKODEGK}&keyw_sta={VAMPRAH}&{SID}" method="POST"  class="centered"  enctype="multipart/form-data">
+<div class="listing">
+<table width="930" id="mainTable">
+  <thead align="center"> 
+      <th>{PILIH}</th>
+      <th>{JUMLAHPESAN}</th>
+      <th>{KODE}</th>
+    <th width="200">{NM_ITEM}</th>
+    <th>{TERSEDIA}</th>
+    <th>{EXP}</th>
+    <th>{MIN}</th>
+    <th>{UNIT}</th>
+  </thead>
+<tbody>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+    <td align="center"><input type="checkbox" name="opt[{VNO}]" id="opt[{VNO}]" onchange="change_visible({VNO});" /></td>
+    <td align="center"><input name="jumlah[{VNO}]" type="text" id="jumlah[{VNO}]" style="display:none" size="5" maxlength="5" />
+    
+												<input type="hidden" name="kode_brg[{VNO}]" id="kode_brg[{VNO}]" value="{CODE}" />
+    										<input type="hidden" name="kode_brg_asli[{VNO}]" id="kode_brg_asli[{VNO}]" value="{CODE}" />
+    										<input type="hidden" name="nama_brg[{VNO}]" id="nama_brg[{VNO}]" value="{NAME}" />
+                                                
+                        <input type="hidden" name="kode_satuan[{VNO}]" id="kode_satuan[{VNO}]" value="{UNIT}" />
+                        <input type="hidden" name="note[{VNO}]" id="note[{VNO}]" value="Jumlah stok sudah mencapai minimum stok." />
+                        <input type="hidden" name="kode_supp[{VNO}]" id="kode_supp[{VNO}]" value="" />
+                        <input type="hidden" name="harga_dasar[{VNO}]" id="harga_dasar[{VNO}]" value="" />
+                        <input type="hidden" name="nama_supp[{VNO}]" id="nama_supp[{VNO}]" value="" />
+    										<input type="hidden" name="status_item[{VNO}]" id="status_item[{VNO}]" value="reguler" />                        
+            </td> 
+    <td align="center">{CODES}</td>
+    <td>{NAME}</td>
+    <td align="center">{ONHAND}</td>
+    <td align="center">{EXP_UNIT}</td>
+    <td align="center">{MIN_UNIT}</td>
+    <td align="center">{UNIT}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+</tbody>
+</table>
+<div class="tableFoot"><input name="submitf" type="button" onclick="frmSave.submit();" value="{Pilih}" /><div style="float:right">{PREVNEXT}</div></div>
+
+</div>
+</form>
+
+<!-- end select_from_min_stok -->

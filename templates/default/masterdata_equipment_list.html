@@ -1,0 +1,74 @@
+<!-- start masterdata_equipment_list --> 
+<div class="general-container">
+
+    <form name="frmSearch" action="?{SID}" method="get" class="forms">
+        <header>{LIST}</header>
+        <input type="hidden" name="mod" value="{mod}" />
+        <input type="hidden" name="cmd" value="list" />
+        <input type="hidden" name="from" value="{from}" />
+        <div class="padding-10 form-bg">
+            <fieldset class="thd">
+                <div>
+                    <label>{TIPE_ITEM}</label>
+                    <select name="is_medical" class="textbox">
+                        <option value="t" {MEDIS}>{Medis}</option>
+                        <option value="f" {NONMEDIS}>Non {Medis}</option>
+                    </select> 
+                </div>
+            </fieldset>
+            <fieldset class="thd">
+                <div>
+                    <label>Nama</label>
+                    <input name="key" type="text" class="textbox" value="{vkey}" />
+                </div>
+            </fieldset>
+            <fieldset class="thd">
+                <div>
+                    <label>Status</label>
+                    {CBSTATUS}
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <div class="left">
+                <input type="button" class="btn btn-default" name="addb" onclick="NewWindow('?mod=masterdata_equipment_edit&cmd=add_equipment&is_medical={ISMEDIS}'+'&{SID}','tambah_equpment',700,600,'yes');" value="{TAMBAH}" style="display:{from_crm}" />
+                <!-- <input type="button" class="btn btn-default" name="addb" onclick="NewWindow('?mod=masterdata_equipment_nh&cmd=default_coa_equipment&{SID}','tambah_equpment',700,600,'yes');" value="{{DEFAULT COA}}" style="display:{from_crm}" /> -->
+            </div>
+            <input name="submit" type="submit" class="btn btn-primary" value=" Cari " />
+        </footer>
+    </form>
+
+    <table width="100%" class="typ1 strp">
+      <thead>
+      <tr> 
+        <th><strong>{NO}</strong></th>
+        <th><strong>{SNAME}</strong></th>
+        <th><strong>{LNAME}</strong></th>
+        <th><strong>{OPUNIT}</strong></th>
+	<th><strong>{{Riwayat Terakhir Ubah Tarif}}</strong></th>
+        <th><strong>{FUNGSI}</strong></th>
+      </tr>
+      </thead>
+        <tbody>
+      <!-- BEGIN DYNAMIC BLOCK: row -->
+      <tr> 
+        <td width="5%" align="center">{VNO}</td>
+        <td width="10%">{VSNAME}</td>
+        <td>{VLNAME}</td>
+        <td width="25%" align="center">{VOPUNIT}&nbsp;</td>
+	<td width="25%" align="center"><b>{VHISTORY_EDIT}</b>&nbsp;</td>
+        <td align="center" width="25%">
+            <input type="button" class="btn btn-small btn-default" name="addb" onclick="NewWindow('{url_lihat}','harga_khusus','1000','600','yes');return false;" value="{LIHAT}" />
+            <input type="button" class="btn btn-small btn-default" name="addb" onclick="NewWindow('?mod=masterdata_equipment_edit&cmd=edit_equipment&eqid={VEQID}&is_medical={ISMEDIS}&act=edit&{SID}','edit_equpment',700,600,'yes');return false;" value="{EDIT}" style="display:{from_crm}" />
+            <input type="button" class="btn btn-small btn-default" value="{VBANA}" onclick="window.location.replace('?mod=masterdata_equipment&cmd=edit_status_aktif&eqid={VEQID}&is_medical={ISMEDIS}&is_aktif={ISAKTIF}&{SID}');"  />
+    	</td>
+      </tr>
+      <!-- END DYNAMIC BLOCK: row -->
+      </tbody>
+      <tfoot>
+      	<td colspan="7" class="paging">&nbsp;{PREVNEXT}&nbsp;</td>
+      </tfoot>
+    </table>
+
+</div>
+<!-- end masterdata_equipment_list -->

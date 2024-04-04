@@ -1,0 +1,44 @@
+<!-- start settlement_pos_rugi_laba.html -->
+<body>
+	<div class="general-container">
+		<form action="?mod=accounting&cmd=settlement_pos_rugi_laba" method="post" id="frm" name="frm">
+			<header>List Setup POS Rugi Laba</header>
+			<table width="100%" class="typ1">
+				<tr>
+					<td class="label" width="5%">POS Rugi Laba </td><td width="25%">{cb_rugi_laba}</td>
+					<td class="label" width="5%">COA</td><td colspan="1" width="25%">{cb_coa}</td>
+				</tr>
+			</table>
+			<footer>
+				<input type="submit" name="cari" value="CARI" class="btn btn-primary">
+			</footer>
+		</form>
+		<form>
+			<header>List POS Rugi Laba</header>
+			<table width="100%" class="typ2">
+				<thead>
+					<tr>
+						<th style="text-align: center;display:none">No</th>
+						<th style="text-align: center;">COA</th>
+						<th style="text-align: center;">POS Rugi Laba</th>
+					</tr>
+				</thead>
+				<tbody>
+					<!-- BEGIN DYNAMIC BLOCK: row -->
+					<tr>
+						<td style="text-align: center;display:none">{no}</td>
+						<td style="text-align: left;"><a href="?mod=accounting_noheader&cmd=edit_coa&coaid={VCOAID}&coatid={VCOATID}&{SID}" onClick="NewWindow('?mod=accounting_noheader&cmd=edit_coa&coaid={VCOAID}&coatid={VCOATID}&{SID}','detail_coa',700,390,'yes');return false;">{coa}</a></td>
+						<td style="text-align: left;">{pos_rl}</td>
+					</tr>
+					<!-- END DYNAMIC BLOCK: row -->
+				</tbody>
+				<tfoot>
+            <tr>
+		    <td colspan="15" class="paging"><span>{PREVNEXT}</span>
+            </tr>
+        </tfoot>
+			</table>
+		</form>
+	</div>
+</body>
+<!-- end settlement_pos_rugi_laba.html -->

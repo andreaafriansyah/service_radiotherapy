@@ -1,0 +1,19 @@
+<!-- start bank_darah/update_alergi.html -->
+<div class="general-container">
+	<form method="POST" action="index.php?mod=bank_darah_noheader&cmd=update_alergi&bdid={bdid}&regpid={regpid}&act=yes" class="form" name="form">
+		<header>Update Reaksi Alergi</header>
+		<div class="padding-10 form-bg">
+		      <fieldset class="fth">
+			        <div>
+			          <label>Reaksi Alergi</label>
+			          {CB_ALERGI}
+			        </div>		
+		      </fieldset>
+		</div>
+		<footer>
+		      <input class="btn btn-primary" type="submit" name="simpan" value="Simpan">
+		      <input class="btn btn-default" type="button" name="kembali" value="Kembali" onclick="window.close();" style="float: left;">
+		</footer>
+	</form>
+</div>
+<!-- end bank_darah/update_alergi.html -->

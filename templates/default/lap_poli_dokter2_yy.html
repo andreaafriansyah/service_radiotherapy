@@ -1,0 +1,63 @@
+<!-- start lap_poli_dokter_yy.html -->
+<script language="JavaScript">
+function C()
+{
+    alert('tes');
+}
+
+function printPreview(){
+    var data ='';
+    
+    data = data+'&yy='+document.getElementById('yy').value;
+    data = data+'&dept='+document.getElementById('dept').value;
+    data = data+'&rep=yearly';
+    data = data+'&is_excel=2';
+    //alert(data);return true;
+    popFullScreen('print.php?mod=report_poli_dokter_tablist'+data,'Window1','menubar=no,,,toolbar=no');
+}
+</script>
+<div class="tableTitle" style="display: {DTABEL};">{DATE}</div>
+<div id="loadClass1" class="listing">
+<table width="100%" id="scrolled">
+  <thead>
+  <tr > 
+    <th >{Dokter}</th>
+    <!-- BEGIN DYNAMIC BLOCK: bln -->
+	<th align="center">{VBULAN}</th>
+	<!-- END DYNAMIC BLOCK: bln -->	
+    <th>{Total}</th>
+    <th id="lihat">%</th>
+  </tr>
+  </thead>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr> 
+    <!-- BEGIN DYNAMIC BLOCK: crow -->
+    {TD}
+    <!-- END DYNAMIC BLOCK: crow -->
+    <td align="center">{VPERSEN}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  <tfoot>
+  <tr style="font-weight: bold;">
+    <td>{Jumlah}&nbsp;</td>
+    <!-- BEGIN DYNAMIC BLOCK: trow -->
+    <td align="center">{vjml}</td>
+    <!-- END DYNAMIC BLOCK: trow -->
+    <td align="center">{vjml_tot}</td>
+    <td align="center"></td>
+  </tr>
+  <tr > 
+    <td colspan="17"></td>
+  </tr>
+  </tfoot>
+</table>
+{EXCEL} &nbsp;<!--input type="button" value="Print Page" onclick="printPage();" id="to_print" style="display: {PRINT};" /-->
+<input type="button" value="Print Preview" onclick="printPreview();" style="display: {PRINT};" />
+
+</div>
+
+<script type="text/javascript">
+	if(typeof tableScroll == 'function'){tableScroll('scrolled');}
+</script>
+
+<!-- end lap_poli_dokter_yy.html -->

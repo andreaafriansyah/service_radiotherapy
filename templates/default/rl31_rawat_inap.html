@@ -1,0 +1,88 @@
+<!-- start rl31_rawat_inap.html -->
+<div class="general-container">
+
+  <form action="?" method="get" name="tampil" class="forms">
+      <header>RL 3.1 {RAWAT_INAP}</header>
+      <input type="hidden" name="mod" value="{mod}" />
+      <input type="hidden" name="cmd" value="{cmd}" />
+      <input type="hidden" value="{SID}" />
+      <div class="padding-10 form-bg">
+          <fieldset>
+            <div>
+                  <label>Perioda</label>
+                  <input type="text" class="float" style="width: 80px;" name="tgl1" id="tgl1" size="20" maxlength="10" readonly="readonly" value="{tgl1}" /> 
+                  <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+                  <span class="float text append" style="border-right: none;">Sampai Dengan</span> 
+                  <input type="text" class="float" style="width: 80px;" name="tgl2" id="tgl2" size="20" maxlength="10" readonly="readonly" value="{tgl2}" /> 
+                  <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl2', 'dd-mm-y')"></span>
+            </div>
+          </fieldset>
+      </div>
+      <footer>
+        <div class="left">
+          <input type="button" class="btn btn-default" name="bExcel" id="bExcel" value="Export to Excel" onclick="window.location.replace('?mod={mod}&cmd={cmd}&tgl1='+tampil.tgl1.value+'&tgl2='+tampil.tgl2.value+'&is_excel=1&{SID}');" />  
+        </div>
+        <input name="submit" class="btn btn-primary" type="submit"  value=" {Tampil} " />
+      </footer>
+  </form>
+
+    <table width="100%" class="typ1 strp">
+    <thead>
+      <tr>
+        
+        <th width="50" rowspan="2" align="center" >NO</th>
+        <th width="19%" rowspan="2" align="center" >{JNS_PAYANAN}</th>
+        <th width="81" rowspan="2" align="center" >{AWAL}</th>
+        <th width="71" rowspan="2" align="center" >{MASUK}</th>
+        <th width="104" rowspan="2" align="center" >{KLR_HIDUP}</th>
+        <th colspan="2" align="center" >{MENINGGAL}</th>
+        <th width="169" rowspan="2" align="center" >{JML_LAMA_RAWAT}</th>
+        <th width="81" rowspan="2" align="center" >{AKHIR}</th>
+        <th width="174" rowspan="2" align="center" >{JML_HARI_RAWAT}</th>
+        <th colspan="{colspanKelas}" align="center" >{RINCI_PER_KELAS}</th>
+        </tr>
+      <tr>
+        <th width="90" align="center" ><u>&lt;</u> 48 {JAM}</th>
+        <th width="85" align="center" >&gt; 48 {JAM}</th>
+        <!-- BEGIN DYNAMIC BLOCK: hclass -->
+  	   <th width="175" align="center">{header_kelas}</th>
+  	  <!-- END DYNAMIC BLOCK: hclass -->
+      </tr>
+  	<tr>
+        <th>1</th>
+        <th>2</th>
+        <th>3</th>
+        <th>4</th>
+        <th>5</th>
+        <th>6</th>
+        <th>7</th>
+        <th>8</th>
+        <th>9</th>
+        <th>10</th>
+        <!-- BEGIN DYNAMIC BLOCK: noclass -->
+  	  <th>{nClass}</th>
+  	  <!-- END DYNAMIC BLOCK: noclass -->      	
+      </tr>
+      </thead>
+      <tbody>
+      <!-- BEGIN DYNAMIC BLOCK: row -->
+      <tr style="display:{display}">
+        <td >{VNO}</td>
+        <td >{VJNS_LAYANAN}</td>
+        <td align="right">{VPAWAL}</td>
+        <td align="right">{VPMSK}</td>
+        <td align="right">{VKHDP}</td>
+        <td align="right">{VMATI1} </td>
+        <td align="right">{VMATI2}</td>
+        <td align="right">{VLMRWT}</td>
+        <td align="right">{VAKHIR}</td>
+        <td align="right">{VJML_HR_RWT}</td>
+        {valClass}
+      </tr>
+      <!-- END DYNAMIC BLOCK: row -->
+    </tbody>
+    </table>
+
+</div>
+
+<!-- end rl31_rawat_inap.html -->

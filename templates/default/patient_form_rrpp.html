@@ -1,0 +1,182 @@
+<!-- start patient_form_rrpp -->
+<table width="100%"   >
+  <tr> 
+    <td width="71%" align="left"  >
+{ERRMSG}
+<form name="frm" id="frm" method="post" action="?mod=patient_list_ops&cmd=actadd_r2pp" enctype="multipart/form-data">
+<input type="hidden" name="regpid" value="{REGPID}">
+		<table width="100%"  align="left"  >
+          <tr align="left" bgcolor="#677E88"> 
+            <td colspan="6"><font size="2"><img src="images/icon/{ICON}" width="20"  align="absmiddle"></font> 
+              <font color="#FFFFFF">{JUDUL}</font></td>
+          </tr>
+
+
+  <tr> 
+    <td width="15%" height="17">Nama Lengkap</td>
+    <td width="3%" height="17" align="center">:</td>
+    <td width="31%" height="17">{VNAMA}</td>
+    <td width="20%" height="17">No. Rekam Medis</td>
+    <td width="2%" height="17" align="center">:</td>
+    <td width="29%" height="17">{VNORM}</td>
+  </tr>
+  <tr> 
+    <td height="17">Umur</td>
+    <td height="17" align="center">:</td>
+    <td height="17">{VUMUR}</td>
+    <td height="17">Ru / Lantai</td>
+    <td height="17" align="center">:</td>
+    <td height="17">{VLANTAI}&nbsp;</td>
+  </tr>
+  <tr> 
+    <td height="17">Jenis Kelamin</td>
+    <td height="17" align="center">:</td>
+    <td height="17">{VJK}</td>
+    <td height="17">Tgl. Masuk</td>
+    <td height="17" align="center">:</td>
+    <td height="17">{VTGLIN}</td>
+  </tr>
+  <tr> 
+    <td height="17">Suku Bangsa</td>
+    <td height="17" align="center">:</td>
+    <td height="17">{VSK}&nbsp;</td>
+    <td height="17">Tgl. Keluar</td>
+    <td height="17" align="center">:</td>
+    <td height="17">{VTGLOUT}</td>
+  </tr>
+  <tr> 
+    <td height="17">Agama</td>
+    <td height="17" align="center">:</td>
+    <td height="17">{VAGAMA}&nbsp;</td>
+    <td height="17">Dokter BRAWIJAYA</td>
+    <td height="17" align="center">:</td>
+    <td height="17">{VDOCTOR}&nbsp;</td>
+  </tr>
+  <tr> 
+    <td height="17">Pengirim</td>
+    <td height="17" align="center">:</td>
+    <td height="17">{VWHO}&nbsp;</td>
+    <td height="17">&nbsp;</td>
+    <td height="17">&nbsp;</td>
+    <td height="17">&nbsp;</td>
+  </tr>
+  <tr> 
+    <td height="17">Alamat</td>
+    <td height="17" align="center">:</td>
+    <td height="17">{VADDR}&nbsp;</td>
+    <td height="17">&nbsp;</td>
+    <td height="17">&nbsp;</td>
+    <td height="17">&nbsp;</td>
+  </tr>
+
+  <tr>
+    <td colspan="6" bgcolor="#677E88">
+
+<table width="100%"   cellpadding="3" >
+  <tr > 
+    <td width="20%" height="18" bgcolor="#E9E9E9">Diagnosa 
+      Akhir</td>
+    <td width="2%" height="18" align="center">:</td>
+    <td width="78%" height="18" ><textarea name="diagnosa" cols="40">{DIAG}</textarea></td>
+  </tr>
+  <tr> 
+    <td height="18" bgcolor="#E9E9E9">Anamnesa</td>
+    <td height="18" align="center">:</td>
+    <td height="18"><textarea name="anamnesa" cols="40">{ANAMNESA}</textarea></td>
+  </tr>
+  <tr> 
+    <td height="18" bgcolor="#E9E9E9">Pemeriksaan Fisik</td>
+    <td height="18" align="center">:</td>
+    <td height="18">&nbsp;</td>
+  </tr>
+  <tr > 
+    <td height="18" align="right" bgcolor="#E9E9E9">Keadaan Umum</td>
+    <td height="18" align="center">:</td>
+    <td height="18"><textarea name="keadaan" cols="40">{KEADAAN}</textarea></td>
+  </tr>
+  <tr> 
+    <td height="18" align="right" bgcolor="#E9E9E9">Faring</td>
+    <td height="18" align="center">:</td>
+    <td height="18"><textarea name="faring" cols="40">{FARING}</textarea></td>
+  </tr>
+  <tr > 
+    <td height="18" align="right" bgcolor="#E9E9E9">Cardio</td>
+    <td height="18" align="center">:</td>
+    <td height="18"><textarea name="cardio" cols="40">{CARDIO}</textarea></td>
+  </tr>
+  <tr> 
+    <td height="18" align="right" bgcolor="#E9E9E9">Pulmo</td>
+    <td height="18" align="center">:</td>
+    <td height="18"><textarea name="pulmo" cols="40">{PULMO}</textarea></td>
+  </tr>
+  <tr > 
+    <td height="18" align="right" bgcolor="#E9E9E9">Abdomen</td>
+    <td height="18" align="center">:</td>
+    <td height="18"><textarea name="abdomen" cols="40">{ABDOMEN}</textarea></td>
+  </tr>
+  <tr> 
+    <td height="18" align="right" bgcolor="#E9E9E9">Extremitas</td>
+    <td height="18" align="center">:</td>
+    <td height="18"><textarea name="extremitas" cols="40">{EXTREMITAS}</textarea></td>
+  </tr>
+  <tr > 
+    <td height="18" bgcolor="#E9E9E9">Pembedahan</td>
+    <td height="18" align="center">:</td>
+    <td height="18"><textarea name="pembedahan" cols="40">{PEMBEDAHAN}</textarea></td>
+  </tr>
+  <tr> 
+    <td height="18" bgcolor="#E9E9E9">Laboratorium</td>
+    <td height="18" align="center">:</td>
+    <td height="18"><textarea name="lab" cols="40">{LAB}</textarea></td>
+  </tr>
+  <tr > 
+    <td height="18" bgcolor="#E9E9E9">Radiologi</td>
+    <td height="18" align="center">:</td>
+    <td height="18"><textarea name="radiologi" cols="40">{RADIOLOGI}</textarea></td>
+  </tr>
+  <tr> 
+    <td height="18" bgcolor="#E9E9E9">Therapy</td>
+    <td height="18" align="center">:</td>
+    <td height="18"><textarea name="terapi" cols="40">{TERAPI}</textarea></td>
+  </tr>
+  <tr > 
+    <td height="18" bgcolor="#E9E9E9">Konsultasi</td>
+    <td height="18" align="center">:</td>
+    <td height="18"><textarea name="konsultasi" cols="40">{KONSULTASI}</textarea></td>
+  </tr>
+  <tr> 
+    <td height="18" bgcolor="#E9E9E9">Follow Up</td>
+    <td height="18" align="center">:</td>
+    <td height="18"><textarea name="followup" cols="40">{FOLLOWUP}</textarea></td>
+  </tr>
+  <tr >
+    <td height="18">&nbsp;</td>
+    <td height="18" align="center">&nbsp;</td>
+    <td height="18"><input name="save" type="submit"  value="Simpan">
+      &nbsp;&nbsp;&nbsp;
+<!--
+      <input name="preview" type="submit"  value="Lihat Hasil">
+-->
+      &nbsp;&nbsp;&nbsp;
+      <input name="Submit3" type="button"  onClick="history.back(-1);" value="Tutup"></td>
+  </tr>
+</table>
+</form>
+
+	</td>
+  </tr>
+
+</table>
+	</td>
+    <td width="29%" align="center">
+
+{MED_MENU}
+
+      <br>
+
+{OPS_MENU}
+      
+    </td>
+  </tr>
+</table>
+<!-- end patient_form_rrpp -->

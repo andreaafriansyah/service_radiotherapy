@@ -1,0 +1,47 @@
+<!-- start edit_mom_child -->
+
+<h1>{TITLE}</h1>
+<form style="width:600px; " class="center" method="post">
+	<table width="100%" align="center">
+    	<tr>
+        	<td class="label">Rekam Medis Mom</td>
+            <td><input type="text" name="rm" id="rm" value="{PID_RM}"></td>
+        </tr>
+    </table>
+    <input type="hidden" name="regpid_bayi" id="regpid_bayi" value="{REGPID_BAYI}">
+    <input type="hidden" name="pid_bayi" id="pid_bayi" value="{PID_BAYI}">
+    <input type="hidden" name="act" id="act">
+    <input type="submit" name="cari" value=" Cari " onClick="document.getElementById('act').value=1;">
+    <input type="button" name="tutup" value=" Tutup " onClick="window.close();">
+</form>
+
+
+<div class="listing">
+<table width="100%"  align="left"   >   
+    <thead>
+      <th>{RUANG_/_KAMAR}</th>
+      <th>{NAMA_PASIEN_MOM}</th>
+      <th>{NO_RM}</th>
+      <th>{NO_PASIEN}</th>
+      <th>{TANGGAL_REG}</th>
+      <th>{NO_RM_BAYI}</th>
+      <th>{NAME_BAYI}</th>
+      <th>{STATUS}</th>
+    </thead>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr>
+      <td align="left" bgcolor="{BGCOL}">{ROOMNO}</td>
+      <td align="left" bgcolor="{BGCOL}">{NAMA_MOM}</td>
+      <td align="center" bgcolor="{BGCOL}">{VRM}</td>
+      <td align="center" bgcolor="{BGCOL}">{NOREG}</td>
+      <td align="center" bgcolor="{BGCOL}">{VTANGGAL_REG}</td>
+      <td align="center" bgcolor="{BGCOL}">{VRM_BAYI}</td>
+      <td align="left" bgcolor="{BGCOL}">{VNAME_BAYI}</td>
+      <td align="left" bgcolor="{BGCOL}"><div align="center"><input type="button" name="pilih" value="pilih" id="pilih" onClick="if(!confirm('Yakin Anda akan Melanjutkan ?')){ return false; } window.location.replace('?mod=mom_child&cmd=list_mom_edit&mcid={VMCID}&regpid_mom={VREGPID_MOM}&rm={VPID_MOM}&regpid='+document.getElementById('regpid_bayi').value+'&pid='+document.getElementById('pid_bayi').value+'&act=2')"></div></td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+</table>
+
+</div>
+<!-- end edit_mom_child -->
+

@@ -1,0 +1,30 @@
+<!-- start keuangan_setup_system_coa_list -->
+<SCRIPT language="javascript">
+//_______________________________________________
+function undisplay(nmobject)
+{
+
+  disp =document.all(nmobject,0).style.display ;
+
+  if (disp=="") 
+    document.all(nmobject,0).style.display ='none' ;
+  else
+    document.all(nmobject,0).style.display ='' ;
+}
+//_______________________________________________
+
+</SCRIPT>
+<br>
+{TITLE}
+<br>
+<table width="100%" >
+	<tr bgcolor="#FBEE88" >
+	 <td>{TITLE_NAME}</td><td>{TITLE_TYPE}</td><td>{TITLE_BAL}</td>
+	</tr>
+	<!-- BEGIN DYNAMIC BLOCK: row -->
+	<tr bgcolor="#DADDD0" class="linebuttom" style="display:;" id="pcoaid{PCOAID}">
+	 <td><a href="?mod=keuangan_setup_system_edit_coa&cmd=edit_system_coa&syscid={SYSCID}&{SID}" onClick="NewWindow(this.href,'editcoa',600,400,'auto');return false;">{NAME}</a></td><td><a onClick="{ON}">{TYPE}</a></td><td>{BAL}</td>
+	</tr>
+	<!-- END DYNAMIC BLOCK: row -->
+</table>
+<!-- end keuangan_setup_system_coa_list -->

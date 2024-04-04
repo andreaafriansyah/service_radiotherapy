@@ -1,0 +1,515 @@
+<!-- start penerimaan_cssd.html -->
+<style type="text/css">
+
+/******************************************************
+JAPAR: [MODAL STYLING]
+*/
+.modal {
+  display: none; /* Hidden by default */
+  position: fixed; /* Stay in place */
+  z-index: 1; /* Sit on top */
+  padding-top: 100px; /* Location of the box */
+  left: 0;
+  top: 0;
+  width: 100%; /* Full width */
+  height: 100%; /* Full height */
+  overflow: auto; /* Enable scroll if needed */
+  background-color: rgb(0,0,0); /* Fallback color */
+  background-color: rgba(0,0,0,0.4); /* Black w/ opacity */
+}
+
+/* Modal Content */
+.modal-content {
+  position: relative;
+  background-color: #fefefe;
+  margin: auto;
+  padding: 0;
+  border: 1px solid #888;
+  width: 43%;
+  box-shadow: 0 4px 8px 0 rgba(0,0,0,0.2),0 6px 20px 0 rgba(0,0,0,0.19);
+  -webkit-animation-name: animatetop;
+  -webkit-animation-duration: 0.4s;
+  animation-name: animatetop;
+  animation-duration: 0.4s
+}
+
+/*Tambahin Animasi Biar Keren*/
+@-webkit-keyframes animatetop {
+  from {top:-300px; opacity:0} 
+  to {top:0; opacity:1}
+}
+
+@keyframes animatetop {
+  from {top:-300px; opacity:0}
+  to {top:0; opacity:1}
+}
+
+/* Buat Close */
+.close {
+  color: white;
+  float: right;
+  font-size: 28px;
+  font-weight: bold;
+}
+
+.close:hover,
+.close:focus {
+  color: #000;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.modal-header {
+  padding: 11px 16px;
+  background-color: rgba(33, 98, 149, 0.98);
+  color: white;
+}
+
+.modal-body {padding: 16px 5px;}
+
+.modal-footer {
+  padding: 11px 16px;
+  background-color: rgba(33, 98, 149, 0.98);
+  color: white;
+}
+/* END MODAL STYLING */
+
+
+/* BUAT ANIMASI INPUTAN */
+.fadeInput {
+    transition: color 2.5s;
+    color:#000;
+}
+.fadeStart {
+    color:#000 !important;
+}
+</style>
+<div id="content">
+<script type="text/javascript" src="assets/scripts/jquery.maskedinput.js"></script>
+<script type="text/javascript" language="javascript">
+/* JPR: FUNGSI UNTUK MEMBUKA MODAL, MASIH HANDMADE */
+function openModal(modalID) {
+    $("#"+modalID).show();
+}
+
+$(document).ready(function() {
+/******** [MODAL FUNCTION LIST]> *************/
+/* Ketika Pencet ESC auto Keluar Modal */
+    $(document).keyup(function(e) {
+        if (e.keyCode == 27) { // Esc
+            $('.closeMyModal').click();
+        }
+    });
+/* Ketika Pencet ESC auto Keluar Modal */
+
+/* Untuk Close Modal */
+$('.closeModal').click(function() {
+        var modalID = $(this).attr('data-modal');
+        $("#"+modalID).hide();
+    });
+/* Untuk Close Modal */
+
+/* Untuk Animasi Inputan Muncul */
+function animateInput(elem) {
+    elem.css('color','white');
+    elem.addClass("fadeStart");
+}
+/******** [MODAL FUNCTION LIST END]< *************/
+
+
+    /* [FUNCTION 1] Function Untuk Bagian Input Keterangan Supplier */
+    $('[name="toko_lain_lain"]').click(function() {
+        openModal('myModal');
+        $('[name="popup_keterangan_supplier"]').val('');
+        $('[name="popup_keterangan_supplier"]').focus();
+    });
+
+
+    $('[name="popup_keterangan_supplier"]').autocomplete("?mod=farmasi_penerimaan_obat_alkes&cmd=search_keterangan_supplier",
+            {
+                minChars: 2,
+                width: 350,
+                mustMatch: false
+    });
+
+    $('form.form_ket_supplier').submit(function(e) {
+        e.preventDefault();
+        $('.closeMyModal').click(); //Close Window
+        $('[name="toko_lain_lain"]').val($('[name="popup_keterangan_supplier"]').val());
+        animateInput($('[name="toko_lain_lain"]'));
+        $('[name="popup_keterangan_supplier"]').val('');
+    });
+    /* END FUNCTION [1] */
+});
+Number.prototype.formatMoney = function(c, d, t){
+   var n = this, c = isNaN(c = Math.abs(c)) ? 2 : c, d = d == undefined ? "," : d, t = t == undefined ? "." : t, s = n < 0 ? "-" : "", i = parseInt(n = Math.abs(+n || 0).toFixed(c)) + "", j = (j = i.length) > 3 ? j % 3 : 0;
+   return s + (j ? i.substr(0, j) + t : "") + i.substr(j).replace(/(\d{3})(?=\d)/g, "$1" + t) + (c ? d + Math.abs(n - i).toFixed(c).slice(2) : "");
+};
+
+function cek_angka(e){
+    var ank=e.charCode? e.charCode : e.keyCode;
+    
+    if ((ank!=8) && (ank!=46) && (ank != 44) && (!(ank>=37)||!(ank<=40))){        
+        if (ank<48||ank>57){ 
+            return false;
+        }
+    }
+}
+
+function PopupCariItem() {
+   
+    // updateArrList();
+           
+		NewWindow('?mod=cssd_noheader&cmd=pilih_item','Pilih_Item', 800, 600,'yes');
+   
+}
+
+function addItem(cssdiid,kode_brg,nama_brg,jum_terima,satuan,harga,is_tambahan) {
+  //console.log('brg:'+nama_brg);      
+
+  var tblList = document.getElementById("list_barang");
+  var tblBody = tblList.tBodies[0];
+  var lastRow = tblBody.rows.length;
+  var row     = tblBody.insertRow(lastRow);
+
+  var newCell = row.insertCell(0);
+  newCell.innerHTML = kode_brg+"<input type='hidden' name='kode_brg[]' id='kode_brg[]' value='"+kode_brg+"' /><input type='hidden' name='cssdiid[]' id='cssdiid[]' value='"+cssdiid+"' />";
+
+  var newCell = row.insertCell(1);
+  newCell.innerHTML = nama_brg+"<input type='hidden' name='nama_brg[]' id='nama_brg[]' value='"+nama_brg+"' />";
+
+  var newCell = row.insertCell(2);
+  newCell.innerHTML = "<input type='text' name='jum_terima[]' id='jum_terima[]' value='"+jum_terima+"' onkeypress='return cek_angka(event);'/>";
+
+  var newCell = row.insertCell(3);  
+  newCell.innerHTML = satuan+"<input type='hidden' name='satuan[]' id='satuan[]' value='"+satuan+"' />";
+
+  var newCell = row.insertCell(4);  
+  newCell.innerHTML = "<input type='text' name='harga[]' id='harga[]' value='"+harga+"' />";
+
+  var newCell = row.insertCell(5);
+  newCell.align='center';
+  newCell.innerHTML = "<a href=\"#bottom\"><img src=\"images/mark1.gif\" onclick=\"removeRow(" + lastRow + ")\" border=\"0\" alt=\"Remove this item\" title=\"{Hapus Item}\" style=\"text-align:center;\" /></a>";
+}
+
+function removeRow(id) {
+    var tblList    = document.getElementById("list_barang");
+    var tblBody    = tblList.tBodies[0];
+    var jum_terima = document.getElementsByName('jum_terima[]');
+    
+    // if(jum_terima[id].value>0) {
+    //     alert('Item telah diterima. Proses hapus ditolak!');
+    //     return false;
+    // } else {
+        tblBody.deleteRow(id);
+        updateIndex();
+    // }
+    
+}
+
+
+function prosesPenerimaan() {
+    
+    var tblList       = document.getElementById("list_barang");
+    var tblBody       = tblList.tBodies[0];    
+	  var lastRow       = tblBody.rows.length;
+    var cssdiid      = document.getElementsByName('cssdiid[]');
+    var kode_brg      = document.getElementsByName('kode_brg[]');
+    var nama_brg      = document.getElementsByName('nama_brg[]');
+    var satuan        = document.getElementsByName('satuan[]');
+    var jumlah        = document.getElementsByName('jum_terima[]');          
+	
+   if(lastRow<1) {
+        alert('List item belum dipilih !');
+        return false;
+    }
+   
+	
+    for(var i=0;i<lastRow;i++) {              
+        
+        if(jumlah[i].value=='' || parseFloat(jumlah[i].value)==0) {
+            alert('Jumlah barang ['+nama_brg[i].value+'] belum diisi !');
+            jumlah[i].focus();
+            return false;
+        }              
+  
+    }    
+  
+    if(confirm("Pastikan data telah diinput dengan benar. Lanjutkan proses ?")) {
+        restoreMoney();
+        document.getElementById('btn_submit').value ="Please Wait .....";
+        document.getElementById('btn_submit').disabled =true;
+        document.getElementById('myForm').action = "";
+        document.getElementById('myForm').action = "?mod=cssd&cmd=act_terima_cssd&";
+        document.getElementById('myForm').submit();
+    }
+    else {
+        document.getElementById('btn_submit').disabled =false;
+    }
+
+   // setMoney();
+}
+
+function proses_update(){
+    restoreMoney();
+    
+    var tblList       = document.getElementById("list_barang");
+    var tblBody       = tblList.tBodies[0];
+	var lastRow       = tblBody.rows.length;
+    var kode_brg      = document.getElementsByName('kode_brg[]');
+    var nama_brg      = document.getElementsByName('nama_brg[]');
+    var satuan        = document.getElementsByName('satuan[]');
+    var expired       = document.getElementsByName('expired[]');  
+    var jumlah        = document.getElementsByName('jum_terima[]');
+    var jum_belum     = document.getElementsByName('jum_belum[]');
+    var no_batch      = document.getElementsByName('no_batch[]');
+    var harga         = document.getElementsByName('beli_curr[]');
+    var harga_po      = document.getElementsByName('harga_po_curr[]');
+    var maks_beli     = parseFloat(document.getElementById('maks_beli').value);
+    var subtot_curr   = document.getElementsByName('subtotal_curr[]');
+    var totalall      = parseFloat(document.getElementById('totalall').value);
+    var asalBayar     = document.getElementById('asal_bayar').value;
+    var is_log        = document.getElementById('is_log').value;  
+    var is_konsinyasi = document.getElementsByName('is_konsinyasi[]');
+    var is_bonus      = document.getElementsByName('is_bonus[]');
+    var ppn_ptkp      = document.getElementsByName('ppn_ptkp[]');
+	
+    for(var i=0;i<lastRow;i++) {
+        
+        if((expired[i].value=='')) {
+            alert('Tanggal expired ['+nama_brg[i].value+'] belum diisi !');
+            return false;
+        }
+        
+        if(jumlah[i].value=='' || parseFloat(jumlah[i].value)==0) {
+            alert('Jumlah barang ['+nama_brg[i].value+'] belum diisi !');
+            jumlah[i].focus();
+            return false;
+        }
+        
+        //if(((harga[i].value=='') || (parseFloat(harga[i].value)==0)) && (is_bonus[i].checked!=true) && (is_konsinyasi[i].value!='t')) {
+        if(((harga[i].value=='') || (parseFloat(harga[i].value)==0)) && (is_bonus[i].checked!=true)) {
+            alert('Harga barang ['+nama_brg[i].value+'] belum diisi !');
+            harga[i].focus();
+            return false;
+        }
+        /*comment sementaun
+        if((parseFloat(harga[i].value) > parseFloat(harga_po[i].value)) && (asalBayar=='1') && (is_bonus[i].checked!=true)) {
+            alert('Harga ['+nama_brg[i].value+'] tidak boleh lebih dari harga PO!');
+            harga[i].focus();
+            return false;
+        }
+        */
+        //if((subtot_curr[i].value=='0') && (is_bonus[i].checked!=true) && (is_konsinyasi[i].value!='t')) {
+        if((subtot_curr[i].value=='0') && (is_bonus[i].checked!=true)) {
+            alert('Inputan tidak lengkap !');
+            subtot_curr[i].focus();
+            return false;
+        }
+        
+        /* SUDAH TIDAK MANDATORY LAGI :(
+        if((no_batch[i].value=='') && (is_log!='t')) {
+            alert('No Batch ['+nama_brg[i].value+'] belum diisi!');
+            no_batch[i].focus();
+            return false;
+        }
+        
+        */
+        for(var j=i+1;j<lastRow;j++) {
+            if((kode_brg[i].value==kode_brg[j].value) && (parseFloat(harga[i].value) != parseFloat(harga[j].value))&&(is_bonus[j].checked!=true) && (is_bonus[i].checked!=true) && (satuan[i].value==satuan[j].value)){
+                alert('Harga barang['+nama_brg[i].value+'] untuk item yang sama tidak boleh beda !');
+                return false;
+            }
+        }
+        
+        var totTerima = 0;
+        if(asalBayar=='1') {
+            for(var j=0;j<tblBody.rows.length;j++) {
+                if((document.getElementById('act').value=='1')&&(kode_brg[i].value==kode_brg[j].value)&&(is_bonus[j].checked!=true)&&(is_bonus[i].checked!=true)) {
+    			    jum = isNaN(parseInt(jumlah[j].value)) ? 0 : parseInt(jumlah[j].value);
+                    totTerima = totTerima + jum;
+                }
+            }
+            if(totTerima>parseInt(jum_belum[i].value)){
+                alert('Jumlah PO '+nama_brg[i].value+' tidak boleh melebihi jumlah yang belum diterima = '+jum_belum[i].value);
+                jumlah[i].value=0;
+                jumlah[i].focus();
+                return false;
+            }
+        }
+  
+    }
+	
+    if(confirm('Pastikan data-data yang update sudah benar. Lanjutkan proses ?')){
+        
+        document.getElementById('update_btn').value ="Please Wait .....";
+        document.getElementById('update_btn').disabled =true;
+        document.getElementById('myForm').action = "";
+        document.getElementById('myForm').action = "?mod=farmasi_penerimaan_obat_alkes&cmd=farmasi_update_penerimaan";
+        document.getElementById('myForm').submit();
+    }
+    else
+    {
+        document.getElementById('update_btn').disabled =false;
+    }
+
+    setMoney();
+}   																						 
+</script>
+<div class="general-container">
+<form method="post" id="myForm" name="myForm" action="" autocomplete="off" class="forms">
+    <input type='hidden' id='sum_aktif' value='0'/>
+    <input type="hidden" name="id" value="{ID}" />
+    <input type="hidden" name="act" id="act" value="{ACT}" />
+
+    <header>
+        <div class="search-toggle"></div>
+
+        {TITLE}
+    </header>
+
+<div class="padding-10 form-bg">
+    <fieldset class="fth">
+        <div>
+            <label>Gudang Penerima</label>
+            {CMBGUDANGTERIMA}
+        </div>
+    </fieldset>    
+    <fieldset class="sxt">
+        <div>
+            <label>{Tanggal Penerimaan}</label>
+            <input type="text" name="tgl_terima" id="tgl_terima" size="12" style="width: 100%;" maxlength="10" class="float" value="{VTGL_TERIMA}" readonly="readonly" onchange="CheckDate(this, '{VTGL_TERIMA}', -1);" />
+            <input name="jam" type="hidden" id="jam" value="{TIMENOW}" size="8">
+            <!-- <span class="float fas fa-calendar append" onclick="return showCalendar('tgl_terima', 'dd-mm-y')"></span> -->
+            <!-- <img src="images/date_picker.gif" width="16" {DISABLE} align="top" onclick="return showCalendar('tgl_terima', 'dd-mm-y')" /> -->
+        </div>
+    </fieldset>
+    <fieldset class="sxt">
+        <div>
+            <label>{{Keterangan}}</label>
+            <input type="text" name="keterangan" />
+            <!-- <span class="float fas fa-calendar append" onclick="return showCalendar('tgl_terima', 'dd-mm-y')"></span> -->
+            <!-- <img src="images/date_picker.gif" width="16" {DISABLE} align="top" onclick="return showCalendar('tgl_terima', 'dd-mm-y')" /> -->
+        </div>
+    </fieldset>   
+</div>
+    <div class="listing">
+    <input style="margin: 10px;" type="button" class="btn btn-primary" name="btn_add_barang" value="{Tambah Barang}" onclick="PopupCariItem();" />
+<table width="100%" id="list_barang" class="typ1 strp">
+<thead>
+	<tr>
+        <th width="5%">{{Kode Barang}}</th>
+        <th width="20%">{Nama Barang}</th>
+        <th width="5%">{Jumlah} {Terima}</th>
+        <th width="5%">{Satuan}</th>        
+        <th width="5%">{{Estimasi Harga}}</th>        
+        <th width="5%">{Action}</th>        
+	</tr>	
+ </thead>
+ <tbody>
+ </tbody>
+</table>
+</div>
+    <footer>
+        <div {SHOWBTN_SAVE}>
+            <input class="btn btn-primary" type="button" value="{Proses}" name="btn_submit" id="btn_submit" onclick="prosesPenerimaan();" {DISABLE} />
+            <input class="btn btn-default" type="button" value="{Back}" name="btn_back" onclick="window.location.replace('?mod=cssd&cmd=list_penerimaan');" style="float:left"/>
+        </div>
+        <div {SHOWBTN_PRINT}>
+            <input class="btn btn-default" type="button" value="{PRINT_PENERIMAAN}" name="btn_print" onclick="popFullScreen('print.php?mod=print_penerimaan_rev&gcssdtid={ID}&is_log={VIS_LOG}','print_penerimaan', 900, 800,'yes');" />
+            <input class="btn btn-primary" type="button" value="{CANCEL_PENERIMAAN}" name="btn_cancel" onclick="if(confirm('Data penerimaan akan dihapus ?'))window.location.replace('?mod=delete_penerimaan&gcssdtid={ID}&kode_po={NO_PO}&is_log={VIS_LOG}');" style="display: {DISP_CANCEL}" />
+            <input class="btn btn-primary" type="button" value="Update Penerimaan" id="update_btn" onclick="proses_update();" style="display: {VTOMBOL_UPDATE}" />
+            <input class="btn btn-default" type="button" value="{Back}" name="btn_back" onclick="window.location.replace('?mod=cssd&cmd=list_penerimaan');" style="float:left"/>
+        </div>
+    </footer>
+</form>
+
+
+<!-- [MODAL 1] Untuk Input Keterangan Supplier -->
+<div id="myModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+          <h2>Keterangan Supplier</h2>
+        </div>
+        <div class="modal-body">
+            <form class="form_ket_supplier">
+            <fieldset class="thd">
+                 <div>
+                    <input type="text" name="popup_keterangan_supplier">
+                </div>
+            </fieldset>
+
+          <button type="submit" class="btn btn-primary">Selesai [ENTER]</button>
+          <button type="button" class="btn btn-danger closeModal closeMyModal" data-modal="myModal">Batalkan [ESC]</button>
+
+      </form>
+        </div>
+      </div>
+</div>
+<!-- End Modal [1] -->
+<script type="text/javascript">
+<!-- BEGIN DYNAMIC BLOCK: row -->
+addItem('','{kode_brg}','{nama_brg}','{sudah_terima}','{satuan}','{beli}', '');
+<!-- END DYNAMIC BLOCK: row -->
+
+{EDITSCRIPT}
+
+    function restoreMoney ()
+    {
+        var tblList = document.getElementById("list_barang");
+        var tblBody = tblList.tBodies[0];
+
+        for (var i = 0; i < tblBody.rows.length; i++) {
+            // restoreMoneyValueFloat_Multi(document.getElementsByName('jum_terima[]')[i]);
+             restoreMoneyValueFloat_Multi(document.getElementsByName('beli_curr[]')[i]);
+             restoreMoneyValueFloat_Multi(document.getElementsByName('harga_po_curr[]')[i]);
+             restoreMoneyValueFloat_Multi(document.getElementsByName('discount[]')[i]);
+             restoreMoneyValueFloat_Multi(document.getElementsByName('disc_curr[]')[i]);
+             restoreMoneyValueFloat_Multi(document.getElementsByName('subtotal_curr[]')[i]);
+        }
+
+        // restoreMoneyValueFloat_Multi(document.myForm.materai);
+        // restoreMoneyValueFloat_Multi(document.myForm.ongkir);
+        // restoreMoneyValueFloat_Multi(document.myForm.diskon_final);
+        // restoreMoneyValueFloat_Multi(document.myForm.ppn_persen);
+        restoreMoneyValueFloat_Multi(document.myForm.totalall_curr);
+        restoreMoneyValueFloat_Multi(document.myForm.tot_ppn);
+    }
+
+    function setMoney ()
+    {
+        var tblList = document.getElementById("list_barang");
+        var tblBody = tblList.tBodies[0];
+
+        for (var i = 0; i < tblBody.rows.length; i++) {
+            // document.getElementsByName('jum_terima[]')[i].value = float2FormatMoney(document.getElementsByName('jum_terima[]')[i].value);
+             document.getElementsByName('beli_curr[]')[i].value = float2FormatMoney(document.getElementsByName('beli_curr[]')[i].value);
+             document.getElementsByName('harga_po_curr[]')[i].value = float2FormatMoney(document.getElementsByName('harga_po_curr[]')[i].value);
+             document.getElementsByName('discount[]')[i].value = float2FormatMoney(document.getElementsByName('discount[]')[i].value);
+             document.getElementsByName('disc_curr[]')[i].value = float2FormatMoney(document.getElementsByName('disc_curr[]')[i].value);
+             document.getElementsByName('subtotal_curr[]')[i].value = float2FormatMoney(document.getElementsByName('subtotal_curr[]')[i].value);
+        }
+
+        // document.getElementById('materai').value = float2FormatMoney(document.getElementById('materai').value);
+        // document.getElementById('ongkir').value = float2FormatMoney(document.getElementById('ongkir').value);
+        // document.getElementById('diskon_final').value = float2FormatMoney(document.getElementById('diskon_final').value);
+        // document.getElementById('ppn_persen').value = float2FormatMoney(document.getElementById('ppn_persen').value);
+        document.getElementById('totalall_curr').value = float2FormatMoney(document.getElementById('totalall_curr').value);
+        document.getElementById('tot_ppn').value = float2FormatMoney(document.getElementById('tot_ppn').value);
+    }
+
+    function setMoney2 (idx)
+    {
+        // document.getElementsByName('jum_terima[]')[idx].value = float2FormatMoney(document.getElementsByName('jum_terima[]')[idx].value);
+        document.getElementsByName('beli_curr[]')[idx].value = float2FormatMoney(document.getElementsByName('beli_curr[]')[idx].value);
+        document.getElementsByName('harga_po_curr[]')[idx].value = float2FormatMoney(document.getElementsByName('harga_po_curr[]')[idx].value);
+        document.getElementsByName('discount[]')[idx].value = float2FormatMoney(document.getElementsByName('discount[]')[idx].value);
+        document.getElementsByName('disc_curr[]')[idx].value = float2FormatMoney(document.getElementsByName('disc_curr[]')[idx].value);
+        document.getElementsByName('subtotal_curr[]')[idx].value = float2FormatMoney(document.getElementsByName('subtotal_curr[]')[idx].value);
+    }
+</script>
+</div>
+</div>
+<!-- end penerimaan_cssd.html -->
+
+

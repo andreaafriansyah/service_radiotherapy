@@ -1,0 +1,107 @@
+<!-- start print_karcis -->
+<style>
+.sm td, .sm th, .sm tr { padding:  1px 1px!important; border: none;}
+
+.print table td {
+    border-bottom: 0 solid #ccc;
+    padding: 2px;
+    vertical-align: top;
+  
+}
+
+</style>
+<script type="text/javascript">
+function printPageFirst() 
+{
+  /*
+  document.getElementById('print').value = 'yes';
+  documen.frmprint.submit();
+  */
+  document.getElementById('divButtons').style.display='none';
+  window.print();
+  document.getElementById('divButtons').style.display='';
+}
+
+/*
+$('#sync').click(function () {
+    // add loading image to div
+    $('#loading').html('<img src="assets/bpjs/Preloader_8.gif" style="align:center">');
+    
+});
+
+*/
+
+</script>
+<style type="text/css">
+#loading {
+    margin:auto;
+    text-align:center;
+    width:100%; 
+  }
+</style>
+<body>
+
+<div class="print_function" id="divButtons" style="{VIEW_ONLY}">
+    <input type="button" onclick="printPageFirst()" value="Print"/>
+      <input type="button" value="Close" onClick="JavaScript:window.close();" /><input name="id_show" id="id_show" type="hidden" value="n" /> 
+</div>
+  <div class="print" style="border: none;font-size: 14pt;" id="print">
+
+<div style="width:auto; margin:auto; text-align:center">
+<!-- <img src="images/logo_cilegon.png" style="float:left; height:50px; margin-top:-9px;">&nbsp;&nbsp; -->
+
+<img src="images/logobpjs.jpg" style="height:35px; float:left; margin-right:150px;margin-left:20px">
+<h1 style="font-size:.8em; float:left; border:none">SURAT RUJUKAN RUMAH SAKIT<br>{TIPERUJUKAN}
+</h1>
+
+</div>
+
+<table width="100%" border="1" style="font-size:.7em" class="cleared" id="datasep">
+  <tr >
+    <td>Kepada YTH</td>
+    <td> : {ppk_dirujuk_nama}
+            <br>
+            &nbsp;&nbsp;{poli_rujukan_nama}
+          </td>
+    <td>No. Rujukan</td>
+    <td> : {norujukan}</td>
+  </tr>
+  <tr >
+    <td></td>
+    <td></td>
+    <td>Asal Rumah Sakit</td>
+    <td> : {RSNAME}</td>
+  </tr>
+  <tr >
+    <td colspan="4">Mohon pemeriksaan dan penanganan lebih lanjut penderita :</td>
+  </tr>
+  <tr >
+    <td>Nama</td>
+    <td colspan="3"> : {NAMA}</td>
+  </tr>
+  <tr >
+    <td>No. Kartu BPJS</td>
+    <td> : {NOKA}</td>
+    <td>Jenis Kelamin</td>
+    <td> : {SEX}</td>
+  </tr>
+  <tr >
+    <td>Diagnosa</td>
+    <td> : {DIAGNOSA}</td>
+    <td>Rawat</td>
+    <td> : {RAWAT}</td>
+  </tr>
+  <tr >
+    <td>Ketarangan</td>
+    <td colspan="3">: {keterangan}</td>
+  </tr>
+  <tr >
+    <td colspan="2">Demikian atas bantuannya, diucapkan banyak terima kasih.</td>
+    <td colspan="2" align="center" style="padding-top: 6px;">{DATE}<br> Mengetahui<br><br><br><br><br><br><br>_______________________________</td>
+  </tr>
+</table>
+
+</div>
+</body>
+<!-- start print_karcis -->
+

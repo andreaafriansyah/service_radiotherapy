@@ -1,0 +1,48 @@
+<!-- start lap_igd_print.html -->
+<script type="text/javascript">
+function printPage() 
+{ 	
+	document.getElementById('divButtons').style.display='none'; 
+	window.print();
+    document.getElementById('divButtons').style.display='';
+	return false;
+} 
+
+</script>
+<div class="print">
+<div class="print_function" id="divButtons">        
+    <input type="button" value="Print" onclick="printPage();" />
+    <input type="button" value="Close" onclick="JavaScript:window.close();" /> 
+</div>
+<h1>{REKAPITULASI DATA KUNJUNGAN IGD PER DOKTER}
+    <span>{DATE}</span>
+</h1>
+<table width="100%">
+  <thead>
+  <tr> 
+    <th align="center">{Dokter}</th>
+    <th align="center">Cancel Registration </th>
+    <th align="center">{Jumlah Pasien}</th>
+  </tr>
+  </thead>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr> 
+    <td>&nbsp;&nbsp;{VDOK}</td>
+    <td align="center">{VJML_CANCEL}</td>
+    <td align="center">&nbsp;{VJML}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  <tfoot>
+  <tr style="font-weight: bold;">
+    <td>Total</td>
+    <td align="center">{VTJML_CANCEL}</td>
+    <td align="center">{VJTML}</td>
+    <td></td>
+  </tr>
+  <tr> 
+    <td colspan="4">&nbsp;</td>
+  </tr>
+  </tfoot>
+</table>
+</div>
+<!-- end lap_igd_print.html -->

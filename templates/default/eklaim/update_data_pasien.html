@@ -1,0 +1,167 @@
+<!-- start update_data_pasien.html -->
+<style type="text/css">
+	#btn-delete {
+		background: #d9534f;
+		border: 1px solid #d43f3a;
+		box-shadow: 0 -3px 1px #d9534f inset, 0 0 2px rgba(255, 255, 255, 0.08);
+		color: #FFFFFF;
+	}
+	#btn-delete:hover {
+		background: #c9302c;
+		border: 1px solid #ac2925;
+		box-shadow: 0 -3px 1px #c9302c inset, 0 0 2px rgba(255, 255, 255, 0.08);
+	}
+    #form {
+        width: 50%;
+        margin: auto;
+    }
+    #form-detail fieldset {
+        padding-bottom: 20px;
+    }
+    #form-detail fieldset p {
+        font-size: 12px;
+    }
+    #note {
+        margin-top: 20px;
+        font-size: 0.8em; 
+        color:#063; 
+        font-style:italic
+    }
+</style>
+<div class="general-container">
+    <form id="form" class="forms" action="?mod=eklaim&cmd=eclaim_update_data_pasien" method="POST">
+        <header>Update / Delete Data E-Klaim  Pasien</header>
+        <div class="form-bg padding-10">
+            <fieldset>
+                <div>
+                    <label class="float-fix">No RM</label>
+                    <input id="pid" name="pid" type="text" value="{VRM2}" />
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <input id="btn-search" class="btn btn-primary" type="submit" name="button" value="Cari Pasien"/>
+        </footer>
+    </form>
+    <form id="form-detail" class="forms" action="" method="POST">
+        <input id="nama" name="nama" type="hidden" value="{VNAMA}" />
+        <input id="rm" name="rm" type="hidden" value="{VNORM}" />
+        <input id="tgl_lahir" name="tgl_lahir" type="hidden" value="{VLAHIR2}" />
+        <input id="gender" name="gender" type="hidden" value="{SEX}" />
+        <div class="form-bg padding-10">
+            <fieldset class="thd">
+                <div>
+                    <label class="float-fix">Nama Pasien</label>
+                    <p>{VNAMA}</p>
+                </div>
+            </fieldset>
+            <fieldset class="thd">
+                <div>
+                    <label class="float-fix">No Rekam Medis</label>
+                    <p>{VNORM}</p>
+                </div>
+            </fieldset>
+            <fieldset class="thd">
+                <div>
+                    <label class="float-fix">Tgl Lahir</label>
+                    <p>{VLAHIR}</p>
+                </div>
+            </fieldset>
+            <fieldset class="thd">
+                <div>
+                    <label class="float-fix">Jenis Kelamin</label>
+                    <p>{VKELAMIN}</p>
+                </div>
+            </fieldset>
+            <fieldset class="thd">
+                <div>
+                    <label class="float-fix">No Kartu BPJS</label>
+                    <input id="nomorkartu" name="nomorkartu" type="text" value="{NOKA}" />
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <input id="btn-update" class="btn btn-primary" type="button" name="button" value="Update Data Pasien"/>
+            <input id="btn-delete" class="btn btn-danger" type="button" name="button" value="Hapus Data Pasien"/>
+        </footer>
+    </form>
+    <div id="note">
+        <span>
+            <strong>Nb :</strong> 
+            1. Fitur ini jika data (nomor_kartu,nomor_rm,nama_pasien,tgl_lahir,gender) berbeda dengan data RS<br>
+            2. Data yang di Update (nomor_kartu,nomor_rm,nama_pasien,tgl_lahir,gender)<br>
+            3. Jika mau merubah RM di , pastikan RM di SIMRS sudah betul<br>
+            4. Jika Ada RM lama Maka RM yang di pakai di eklaim adalah RM Lama
+        </span>
+    </div>
+</div>
+<script type="text/javascript">
+    $(function(){
+        $('#btn-update').click(function(){
+            var nama = $('#nama').val();
+            var rm = $('#rm').val();
+            var tgl_lahir = $('#tgl_lahir').val();
+            var gender = $('#gender').val();
+            var nomorkartu = $('#nomorkartu').val();
+
+
+            var norm = prompt("Masukan No Rekam Medis Sebelum nya (Yang ada di E-Klaim) Jika No RM di E-Claim Akan di Ganti : ", "");
+
+            if (norm != '') {
+                rmdieklaim = norm;
+            } else {
+                rmdieklaim = '';
+            }
+
+            $.ajax({
+                url: '?mod=eklaim_nh&cmd=eclaim_update_data_pasien_act&nama='
+                    + nama
+                    + '&rm=' + rm
+                    + '&tgl_lahir=' + tgl_lahir
+                    + '&gender=' + gender +
+                    '&nomorkartu=' + nomorkartu +
+                    '&rmdieklaim=' + rmdieklaim,
+                type: 'GET',
+                crossDomain: true,
+                dataType: 'json',
+                success: function (data) {
+                    if (data.response_code != 200) {
+                        alert('Response Code : \n [ ' + data.response_code + ' :: ' + data.response_msg + ' ]');
+                        return false;
+                    } else {
+                        alert(data.response_msg);
+                        window.location.reload();
+                    }
+                },
+                error: function () { alert('gagal'); }
+            });
+        });
+
+        $('#btn-delete').click(function(){
+            var txt;
+            var r = confirm("Data Pasien Akan di Hapus di E-Klaim?");
+            if (r == true) {
+                rm = $('#rm').val();
+                $.ajax({
+                    url: '?mod=eklaim_nh&cmd=eclaim_delete_patient&rm=' + rm,
+                    type: 'GET',
+                    crossDomain: true,
+                    dataType: 'json',
+                    success: function (data) {
+                        if (data.response_code != 200) {
+                            alert('Response Code : \n [ ' + data.response_code + ' :: ' + data.response_msg + ' ]');
+                            return false;
+                        } else {
+                            alert(data.response_msg);
+                            window.location.reload();
+                        }
+                    },
+                    error: function () { alert('gagal'); }
+                });
+            } else {
+                return false;
+            }
+        });
+    });
+</script>
+<!-- end update_data_pasien.html -->

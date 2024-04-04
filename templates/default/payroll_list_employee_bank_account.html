@@ -1,0 +1,103 @@
+<!-- start list_employee_bank_account.html --> 
+<script language="JavaScript">
+function getForm(){
+	//window.alert(document.form2.elements.length);
+	var str = "?mod=payroll_bank_account_bln_ini&cmd=act_add_bank_account_bln_ini";
+	
+	var ln = (document.form2.elements.length - 1); // -1 soalnya submitnya ga ikutan
+	str += "&ln=" + ln;
+	
+	str += "&bln={VBULAN}&thn={VTAHUN}&row={ROW}";
+	
+	for(i=0; i<document.form2.elements.length; i++){
+		//window.alert(document.form2.elements[i].name + " => " + document.form2.elements[i].value);
+		var nm = document.form2.elements[i].name;
+		var v = document.form2.elements[i].value;
+		// submitnya ga usah diikut sertain
+		if(nm != "Submit")
+		str += "&" + nm + "=" + v;
+	}
+	
+//	window.alert(str);
+	//document.location=str;
+	document.form2.action=str;
+	document.form2.submit();
+}
+</script>
+
+<h1>Set Payment Mode</h1>
+
+<form name="form1" method="post" action="?mod=payroll_bank_account_bln_ini" style="width: 300px;" class="centered">
+<h2>{SEARCH}</h2>
+<table width="100%">
+    <tr> 
+        <td width="30%" class="label">{NIK}</td>
+        <td><input type="text" name="nik"> </td>
+    </tr>
+    <tr> 
+        <td class="label">{NAMA}</td>
+        <td><input type="text" name="nama"></td>
+    </tr>
+    <tr> 
+        <td class="label">{BULAN}</td>
+        <td>
+            <select name="bulan">
+                {BULAN_MENUITEM}	
+            </select>
+        </td>
+    </tr>
+    <tr> 
+        <td class="label">{TAHUN}</td>
+        <td>
+            <select name="tahun">
+                {TAHUN_MENUITEM}
+            </select>
+        </td>
+    </tr>
+</table>
+<input type="submit" name="Submit2" value="Search" class="buttons1">
+</form>
+
+<h1>{TARGET}</h1>
+
+<form name="form2" action="" method="post" class="neutralize">
+<div class="listing">
+<table width="100%">
+    <tr> 
+        <th width="10%">{NIK}</th>
+        <th>{NAME}</th>
+        <!--th width="54%">{ADDRESS}</th-->
+        <th width="10%">{METHODE}</th>
+    </tr>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr> 
+        <td>{VNIK}</td>
+        <td>
+        	{NAME_REAL} {NAME_MARGA}
+        	<span style="display: block;">{ALAMAT}</span>
+        </td>
+        <!--td>{ALAMAT}</td-->
+        <td align="center">
+        <select name="emp[{VEMPID}]">
+        {VBACCID_MENUITEM}
+        </select>
+        </td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+    <tfoot>
+    	<tr>
+       	  <td colspan="4" align="right">
+          	<div style="float: left;">
+                <input name="Submit" type="button" class="buttons1" id="Submit" value="Set Up This Page" onClick="getForm()" {DISABLED_SAVE}>
+          	</div>
+            {PREVNEXT}
+          </td>
+        </tr>
+    </tfoot>
+</table>
+
+
+</div>
+</form>  
+        
+<!-- end list_employee_bank_account.html -->

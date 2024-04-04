@@ -1,0 +1,308 @@
+<!-- start mcu_paket_patient.html-->
+{VSCRIPT}
+<!-- <script type="text/javascript" src="assets/base/scripts/system/jquery.layout.min.js"></script>
+<script type="text/javascript">
+    var barLayout; 
+    $(document).ready(function () {
+
+        $('body').layout({ 
+            
+                applyDefaultStyles:     false
+            ,   center__paneSelector:   ".popwrap" 
+            ,   center__onresize:       "middleLayout.resizeAll" 
+
+        });
+
+        $('.popwrap').layout({ 
+            
+                applyDefaultStyles:     false
+            ,   center__paneSelector:   ".popcontent" 
+            ,   center__onresize:       "middleLayout.resizeAll" 
+            ,   north__paneSelector:    ".popheader" 
+            ,   north__size:            145
+            ,   north__resizable:       false
+            ,   north__closable:        false
+            ,   north__spacing_open:    0
+            ,   south__paneSelector:    ".popfooter" 
+            ,   south__size:            45
+            ,   south__resizable:       false
+            ,   south__closable:        false
+            ,   south__spacing_open:    0
+        });
+
+        $('.popcontent').perfectScrollbar();
+
+        $(".legend").click(function(){
+            $("#legend").slideToggle();
+        });
+
+    });
+</script> -->
+<script type="text/javascript">
+    $.fn.serializeObject = function() {
+        var o = {};
+        var a = this.serializeArray();
+        $.each(a, function() {
+            if (o[this.name]) {
+                if (!o[this.name].push) {
+                    o[this.name] = [o[this.name]];
+                }
+                o[this.name].push(this.value || '');
+            } else {
+                o[this.name] = this.value || '';
+            }
+        });
+        return o;
+    };
+
+    $(document).ready(function () { 
+        $('#check_print_all').click(function () {
+            $('.check_print').attr('checked', $(this).is(':checked'));
+        });
+        $('.check_print').click(function () {
+            $('#check_print_all').attr('checked', $('.check_print:not(:checked)').length === 0);
+        });
+        $('#button_print').click(function () {
+            let url = [];
+            $('.check_print:checked').parent().find('[name="cetak"]').each(function () {
+                // console.log($(this));
+                // console.log($(this).attr('data-href'));
+                url.push($(this).attr('data-href'));
+            });
+            // console.log(url);
+            let urlBase64 = btoa(JSON.stringify(url));
+            popFullScreen2('cetak.php?mod=mcu3&cmd=print_all&url='+urlBase64);
+        });
+        $('#button_save_dilakukan').click(function () {
+            let payload = $('.is_done').serializeObject();
+            let q = new URLSearchParams(payload);
+            let url = 'index.php?mod=mcu1&cmd=save_status_dilakukan&mpaid={VMPAID}&'+q.toString();
+            popFullScreen2(url);
+        });
+    });
+</script>
+<style type="text/css">
+    .btn2 {
+        background: #FFF;
+        border: none;
+        box-shadow: 0 -3px 1px #f2f2f2 inset, 0 0 2px rgb(0 0 0 / 8%);
+        box-sizing: border-box;
+        border: 1px solid #CCCCCC;
+        border-radius: 3px;
+        color: #333333;
+        cursor: pointer;
+        display: inline-block;
+        font-family: "Circular Std Book", Arial, Helvetica, Monospace, Sans Serif;
+        font-weight: 300;
+        font-size: 10px;
+        letter-spacing: 1px;
+        min-width: 75px;
+        margin-left: 1px;
+        margin-bottom: 1px;
+        padding: 8px 10px;
+        text-align: center;
+        text-shadow: none;
+        text-transform: uppercase;
+        text-decoration: none;
+        transition: all .2s ease;
+    }
+    #check_print_all, .check_print {
+        float: right;
+    }
+    .print-container {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+</style>
+<div class="popwrap">
+    <div class="popheader clear">
+
+        <form class="forms clear">  
+            <header>Medical Check Up</header>
+            <div class="padding-10 form-bg">
+                <fieldset class="sxt">
+                    <div>
+                        <label>{No.Rekam_Medis}</label>
+                        <span>{VRM}</span>
+                    </div>
+                </fieldset>
+                <fieldset class="sxt">
+                    <div>
+                        <label>{No.Registrasi}</label>
+                        <span>{VREG}</span>
+                    </div>
+                </fieldset>
+                <fieldset class="thd">
+                    <div>
+                        <label>{Nama_Pasien}</label>
+                        <span>{VNM}</span>
+                    </div>
+                </fieldset>
+                <fieldset class="sxt">
+                    <div>
+                        <label>{Nama_Paket}</label>
+                        <span>{VNAMA}</span>
+                    </div>
+                </fieldset>
+                <fieldset class="sxt">
+                    <div>
+                        <label>{Koordinator_Team_Dokter}</label>
+                        <span>{VKOOR}</span>
+                    </div>
+                </fieldset>
+            </div>
+
+
+        </form>
+
+    </div>
+    <form class="forms">
+            <header>{Modul_Medical_Check_Up}</header>
+        <table width="100%" class="typ1">
+                <thead>
+                    <tr>
+                        <th width="1%" align="center">NO</th>
+                        <th width='20%'>{Nama}</th>
+                        <th width='20%'>Dokter</th>
+                        <th width="15%">{Keterangan}</th>
+                        <th width="10%">Dokumen</th>
+                        <th width="10%">
+                            <div class="print-container">
+                                <span style="font-family: Helvetica Neue Md;">Print</span>
+                                <input type="checkbox" id="check_print_all">
+                            </div>
+                        </th>
+                        <th width='5%'>Sudah dilakukan?</th>
+                        <th width='10%'>Status</th>
+			<th width="20%">Alasan Tidak Dilakukan</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td align="center">0</td>
+                        <td>Cover Dokumen</td>
+                        <td>-</td>
+                        <td>-</td>
+                        <td>-</td>
+                        <td>
+                            <div class="print-container">
+                                <input type="button" class="btn btn-default " name="cetak" value="Print" data-href="cetak.php?mod=mcu3&cmd=mcu_person_print&regpid={VREGPID}&{SID}" onClick="NewWindow($(this).attr('data-href'), 'mcu_form_print', 800, 600, 'yes');">
+                                <input type="checkbox" class="check_print">
+                            </div>
+                        </td>
+                    </tr>
+                    <tr >
+                        <td align="center">1</td>
+                        <td>{Riwayat_Penyakit}</td>
+                        <td>-</td>
+                        <td>{Riwayat_Penyakit_Pasien}</td>
+                        <td>
+                            <input type="button" class="btn btn-default " name="dokumen" value="Dokumen" onClick="NewWindow('?mod=mcu1&cmd=mcu_riwayat&mpaid={VMPAID}&mpdid={VMPDID}&{SID}', 'mcu_form0', 990, 680, 'yes');">
+                        </td>
+                        <td>
+                            <div class="print-container">
+                                <input type="button" class="btn btn-default " name="cetak" value="Print" data-href="cetak.php?mod=mcu3&cmd=mcu_riwayat_print&mpaid={VMPAID}&{SID}" onClick="NewWindow($(this).attr('data-href'), 'mcu_form_print0', 990, 680, 'yes');">
+                                <input type="checkbox" class="check_print">
+                            </div>
+                        </td>
+                        <td align="center" style="vertical-align: middle;">
+                            <input type="checkbox" id="is_done_riwayat" name="is_done_riwayat" class="is_done" value="t" {VIS_DONE_RIWAYAT}>
+                        </td>
+                        <td align="center">{VSTATUS_RIWAYAT}</td>
+			<td></td>
+                    </tr>
+                  <!-- BEGIN DYNAMIC BLOCK: row -->
+                    <tr {VNOTUSED}>
+                        <td align="center">{VNO}</td>
+                        <td>
+                            {VNM} 
+                            <!-- <span class="txt-color-green">
+                                <i class="fas fa-stethoscope text-danger"></i> 
+                                <strong class="txt-color-pinkDark">{VDOK}</strong>
+                            </span> -->
+                            <span id="red">{messages}</span>
+                        </td>
+                        <td>
+                            <i class="fas fa-stethoscope text-danger"></i> 
+                            <strong class="txt-color-pinkDark">{VDOK}</strong>
+                        </td>
+                        <td id="ket{VIN}">{VKET}</td>
+                        <td>
+                            <input type="button" class="btn btn-default " name="dokumen" value="Dokumen" onClick="{VON}">
+                        </td>
+                        <td>
+                            <div class="print-container">
+                                <input type="button" class="btn btn-default " name="cetak" value="Print" data-href="{VHREF}" onClick="{VONP}">
+                                <input type="checkbox" class="check_print">
+                            </div>
+                        </td>
+                        <td align="center" style="vertical-align: middle;">
+                            <input type="checkbox" id="is_done[{MCUDID}]" name="is_done[{MCUDID}]" class="is_done" value="t" {VIS_DONE} {IS_DONE_DISABLED}>
+                        </td>
+                        <td align="center">{VSTATUS}</td>
+			<td>{VNOTE_CANCEL}</td>
+                    </tr>
+                    <!-- END DYNAMIC BLOCK: row -->
+                    <tr>
+                        <td align="center">{VNO1}</td>
+                        <td>{Kesimpulan}</td>
+                        <td>-</td>
+                        <td>{Kesimpulan_Medical_Check_Up}</td>
+                        <td>
+                            <input type="button" class="btn btn-default " name="dokumen" value="Dokumen" onClick="NewWindow('?mod=mcu1&cmd=mcu_simpul&mpaid={VMPAID}&mpdid={VMPDID}&{SID}', 'mcu_form{VNO1}', 990, 680, 'yes');">
+                        </td>
+                        <td>
+                            <div class="print-container">
+                                <input type="button" class="btn btn-default " name="cetak" value="Print" data-href="cetak.php?mod=mcu3&cmd=mcu_simpul_print&mpaid={VMPAID}&regpid={VREGPID}&{SID}" onClick="NewWindow($(this).attr('data-href'), 'mcu_form{VNO1}', 990, 680, 'yes');">
+                                <input type="checkbox" class="check_print">
+                            </div>
+                        </td>
+                        <td align="center" style="vertical-align: middle;">
+                            <input type="checkbox" id="is_done_kesimpulan" name="is_done_kesimpulan" class="is_done" value="t" {VIS_DONE_KESIMPULAN}>
+                        </td>
+                        <td>&nbsp;</td>
+                    </tr>
+                    <tr>
+                        <td align="center">{VNO2}</td>
+                        <td>Other</td>
+                        <td>-</td>
+                        <td>Lain-lain</td>
+                        <td>
+                            <input type="button" class="btn btn-default " name="dokumen" value="Dokumen" onClick="NewWindow('?mod=mcu1&cmd=mcu_other&mpaid={VMPAID}&{SID}', 'mcu_form{VNO2}', 990, 680, 'yes');">
+                        </td>
+                        <td>
+                            <div class="print-container">
+                                <input type="button" class="btn btn-default " name="cetak" value="Print" data-href="cetak.php?mod=mcu3&cmd=mcu_other_print&mpaid={VMPAID}&regpid={VREGPID}&{SID}" onClick="NewWindow($(this).attr('data-href'), 'mcu_form{VNO2}', 990, 680, 'yes');">
+                                <input type="checkbox" class="check_print">
+                            </div>
+                        </td>
+                        <td align="center" style="vertical-align: middle;">
+                            <input type="checkbox" id="is_done_other" name="is_done_other" class="is_done" value="t" {VIS_DONE_OTHER}>
+                        </td>
+                        <td>&nbsp;</td>
+                    </tr>
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <td colspan="9">
+                            <input type="text" readonly="" style="background-color: #FCD8D4;width: 3%;">
+                            <label> : Tidak Dilakukan</label>
+                        </td>
+                    </tr>
+                </tfoot>
+            </table>
+    </form>
+    <div class="popfooter">
+        <div class="left">
+            <input class="btn btn-default" name="button3" type="button"  onClick="window.close();" value="{Tutup}">
+        </div>
+        <!--input class="btn btn-primary" name="bEditTindakan" type="button" id="bEditTindakan"  onClick="NewWindow('?mod=mcu1&cmd=mcu_edit_tindakan&mpaid={VMPAID}&regpid={VREGPID}&pid={VPID}&{SID}', 'mcu_edit_tindakan', 800, 650, 'yes');" value="Edit Tindakan"-->
+        <input type="button" name="uploads" id="upload_file" onclick="popFullScreen2('index.php?mod=upload_file_lab&cmd=upload_file&regpid={VREGPID}&from=mcu');" value="Upload File PDF" class="btn btn-success">
+        <input class="btn btn-default" name="button_print" id="button_print" type="button" value="{{Cetak Pilihan}}">
+        <input class="btn btn-default" name="button_save_dilakukan" id="button_save_dilakukan" type="button" value="{{SIMPAN STATUS DILAKUKAN}}">
+        {BTN_EDIT_TDK}
+    </div>
+</div>
+
+<!-- start mcu_paket_patient.html-->

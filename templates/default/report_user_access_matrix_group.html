@@ -1,0 +1,84 @@
+<!-- start report_user_access_matrix_group.html --> 
+<script language="javascript">
+function chkform_addform(frm)
+{
+    link = '&startdate='+$("#startdate").val()+'&enddate='+$("#enddate").val();
+    link += '&kode_supp='+$("#kode_supp").val();
+    link += '&noap='+$("#noap").val();
+    link += '&nopo='+$("#nopo").val();
+    link += '&supinv='+$("#supinv").val();
+    link += '&tampil=1&{sid}';
+        
+    if($("#print").val()=='t'){
+        popFullScreen('{mod_excel}&prn=t'+link);
+    }else if($("#xls").val()=='t'){
+        window.location.replace('{mod_excel}&xls=t'+link);
+    }else{
+        window.location.replace('{mod_action}'+link);    
+    }
+    
+    $("#print").val('');
+    $("#xls").val('');
+}
+
+function printPage(){
+    document.getElementById('divButtons').style.display = 'none';
+    window.print();
+    document.getElementById('divButtons').style.display = '';
+}
+</script>
+<!-- BEGIN DYNAMIC BLOCK: print -->
+<div class="print_function" id="divButtons">
+  <input type="button" value="Print"  onclick="printPage();" />
+  <input type="button" value="Close" onclick="JavaScript:window.close();" />
+</div>
+<!-- END DYNAMIC BLOCK: print -->
+<h1>{TITLE}</h1>
+<!-- BEGIN DYNAMIC BLOCK: search -->
+<form method="POST" action="{ACTION}" name="login_form" style="width: 500px;" class="centered">
+<input type="hidden" name="xls" id="xls" value="" />
+<input type="hidden" name="print" id="print" value="" />
+<input type="hidden" name="tampil" id="tampil" value="" />
+  <table width="100%">
+  <tr>
+      <td class="label" width="15%">{{Username}}</td>
+      <td width="35%"><input type="text" name="keyuser" id="keyuser" value="{KEYUSER}" style="width: 250px;" /></td>
+    </tr>
+    <tr>
+      <td class="label">{{Name}}</td>
+      <td><input type="text" name="keyname" id="keyname" value="{KEYNAME}" style="width: 250px;" /></td>
+    </tr>
+  </table>
+  <input name="login_button" type="submit"  value=" {{Submit}} " onclick="document.login_form.login_button.disabled=true;document.login_form.login_button.bgcolor='#ABB4CC';document.login_form.login_button.value='PLEASE WAIT ....';document.login_form.tampil.value='1';document.login_form.submit();" /> &nbsp;
+  <input type="button" value=" Save to excel "onclick="javascript:document.getElementById('xls').value='t';chkform_addform(this);" /> &nbsp;
+</form>
+<!-- END DYNAMIC BLOCK: search -->
+<div class="{listing}" style="display: {SHOWRESULT};">
+<table width="100%" border="0" cellspacing="1" cellpadding="5">
+
+  <tr>
+    <th style="width: 50px;">{{No}}</th>
+    <th style="width: 30%;">{{Username}}</th>
+    <th style="width: 30%;">{{Name}}</th>
+    <th>{{Group}}</th>
+  </tr>
+
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+    <td>{VNO}</td>
+    <td>{VUSERNAME}</td>
+    <td>{VNAME}</td>
+    <td>{VGOURP}</td>
+  </tr>
+
+  <!-- END DYNAMIC BLOCK: row -->
+<tfoot>
+<tr class="odd">
+<td colspan="11">{PREVNEXT}</td>
+</tr>
+</tfoot>
+
+</table>
+</div>
+<!-- end report_user_access_matrix_group.html -->
+

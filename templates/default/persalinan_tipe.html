@@ -1,0 +1,38 @@
+<!-- start persalinan_tipe.html -->
+<div class="general-container">
+
+    <table width="100%" class="typ1 strp">
+        <div class="header">{TITLE_PERSALINAN}</div>
+        <thead>
+        	<tr>
+            	<th>No</th>
+            	<th>Tipe Persalinan</th>
+            	<th>Dokter Persalinan</th>
+            	<th>Dokter Anastesi</th>
+            	<th>Dokter Pediatric</th>
+            	<th>Ruang Bersalin</th>
+            	<th>Ruang Observasi</th>
+            	<th></th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->    
+            <tr>
+            	<td>{VNO}</td>
+            	<td>{VTIPE}</td>
+            	<td align="center">{VPERSALINAN}</td>
+            	<td align="center">{VANASTESI}</td>
+            	<td align="center">{VPEDIATRIC}</td>
+            	<td align="center">{VKAMAR}</td>
+            	<td align="center">{VOBSERVASI}</td>
+            	<td align="center">
+                    <input class="btn btn-default" name="edit" type="button" value=" Edit " onclick="window.location.replace('?mod=persalinan_tipe&cmd=persalinan_tipe_edit&act=edit&obtid={OBTID}&{SID}');" />
+                </td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->  
+        </tbody>
+    </table>
+    <br>
+    <input class="btn btn-default" name="tambah" type="button" value="Tambah" onclick="window.location.replace('?mod=persalinan_tipe&cmd=persalinan_tipe_edit&act=tambah&{SID}');" />
+</div>
+<!-- end persalinan_tipe.html -->

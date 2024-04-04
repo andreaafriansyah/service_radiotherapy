@@ -1,0 +1,234 @@
+<!-- start data_janji_operasi -->
+<style type="text/css">
+	table.detail tr td  {
+		border : 1px solid #CCCCCC !important;
+	}
+	table.detail tr th {
+		border : 1px solid #CCCCCC !important;
+		font-family: "Helvetica Neue Md";
+		font-size: 10px;
+		font-weight: 300;
+		letter-spacing: 1px;
+		vertical-align: middle;
+		text-align: left;
+		text-transform: uppercase;
+		text-shadow: none;
+		text-transform: capitalize;
+		letter-spacing: 0;
+		padding: 10px 8px;
+	}
+</style>
+<script type="text/javascript">
+    $(document).ready(function(){
+        $("#legend-toggle").click(function(){
+            $("#legend").slideToggle();
+        });
+    });
+
+		function cari_registrasi(pid,poid) {
+			NewWindow('?mod=janji_operasi_nh&cmd=regpatient_ok_list&poid='+poid+'&pid='+pid+'&{SID}', 'cari registrasi pasien janji', 800, 500, 'yes');
+		}
+
+    function show_detail(id)
+    {
+        $("#show_"+id).hide();
+        $("#hide_"+id).show();
+        $("#detail_"+id).show();
+    }
+
+    function hide_detail(id)
+    {
+        $("#show_"+id).show();
+        $("#hide_"+id).hide();
+        $("#detail_"+id).hide();
+    }
+</script>
+
+<div id="legend">
+    <div class="legend-container">
+        <table width="100%" class="pad sml">
+            <tbody>
+                <tr>
+                    <td colspan="4"><strong>Legenda</strong></td>
+                </tr>
+                <tr>
+                    <td width="33.33%"><img src="images/icon/admit.gif" /> Link Registrasi</td>
+                    <td width="33.33%"><img src="images/edit.gif" /> Edit</td>
+                    <td width="33.33%"><img src="images/mark1.gif" /> Hapus</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="general-container">
+
+    <form name="formcari" method="POST" action="?mod={mod}&cp={from_ok}&cmd=data_janji_operasi&from={VFROM}&{SID}" class="forms">
+
+        <input name="mod" id="mod" type="hidden" value="{mod}">
+        <input name="cmd" id="cmd" type="hidden" value="data_janji_operasi">
+        
+        <header>
+            <!-- <div class="search-toggle">
+                <img src="img/expand-arrow.png" id="legend-toggle">
+            </div>
+            <img src="img/icons/analyze.png" alt="">&nbsp; -->
+
+            {{Perjanjian Operasi}}
+        </header>
+        
+        <div class="padding-10 form-bg">
+            
+            <fieldset class="fth">
+                <div>
+                    <label class="float-fix">Tanggal</label>
+                    <input type="text" name="tgl1" id="tgl1" maxlength="10" readonly="readonly" value="{tgl1}"class="float" style="width: 30%;" />
+                    <a href="#" class="float" style="width: 5%;" onclick="return showCalendar('tgl1', 'dd-mm-y')" ><i class="fas fa-calendar append"></i></a> 
+                    <span class="float" style="width: 20%;text-align: center;">S/D</span>
+                    <input type="text" name="tgl2" id="tgl2" maxlength="10" readonly="readonly" value="{tgl2}"class="float" style="width: 30%;"/> 
+                    <a href="#" class="float" style="width: 5%;" onclick="return showCalendar('tgl2', 'dd-mm-y')" ><i class="fas fa-calendar append"></i></a>
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>Nomor RM</label>
+                    <input name="norm" type="text" value="{NORM}" placeholder="Contoh : 00-00-01-23 atau 00000123">
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>Nama Pasien</label>
+                    <input name="nama" id="nama" type="text" value="{NAMA}" placeholder="Contoh : Adam Hussein">
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>Dokter</label>
+                    {DOCTOR}
+                </div>
+            </fieldset>
+
+            <div class="clear-fix"></div>
+
+            <fieldset class="sxt">
+                <div>
+                    <label>Status Registrasi</label>
+                    {CMBSTAT}
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>Ruang Operasi</label>
+                    {CBROOM}
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>Kode Booking</label>
+                    <input name="kode_booking" id="kode_booking" type="text" value="{KODE_BOOKING}">
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>No. Kartu BPJS</label>
+                    <input name="no_kartu" id="no_kartu" type="text" value="{NO_KARTU}">
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>Munculkan hanya pasien JKN Operasi ?</label>
+                    <input type="checkbox" name="is_just_jkn" id="is_just_jkn" value="t" {CHK_JKN}> <font style="font-size:12px;">[Checklist Jika Ya]</font>
+                </div>
+            </fieldset>
+
+        </div>
+
+        <footer>
+            <input type="button" name="btnExcel" value="CETAK" onclick="popFullScreen('{urlprint}');" class="btn btn-default">
+            <input type="button" style="{DISP_ADD}" name="btnTambah" value="Tambah Perjanjian" onclick="window.location.replace('?mod=janji_operasi_new&cmd=tambah_janji_ok&{SID}');" class="btn btn-default" >
+            <input type="submit" name="btnCari" value="Cari" class="btn btn-primary">
+        </footer>
+
+    </form>
+    <!-- BEGIN DYNAMIC BLOCK: rowlegend -->
+    <!-- END DYNAMIC BLOCK: rowlegend -->
+
+    <table width="100%" class="typ1 strp">
+    <thead>
+    <tr>
+    	<th rowspan="2" width='10px;'>No.</th>
+			<th rowspan="2">#</th>
+    	<th rowspan="2">Ruang Operasi</th>
+    	<!--<th width="15px">No Urut</th>-->
+			<th rowspan="2">No Registrasi</th>
+			<th rowspan="2" width="75px">Waktu Operasi</th>
+			<th rowspan="2">Pasien</th>
+			<th rowspan="2" width="54px">No HP</th>
+			<!--<th width="24px">Umur</th>-->
+			<th rowspan="2">Operator</th>
+			<th rowspan="2">Jaminan</th>
+			<th rowspan="2">USER INPUT</th>
+			<th colspan="3">Data JKN Mobile</th>
+			<th rowspan="2" width="54px" {VDISP_KASIR}>Fungsi</th>
+		</tr>
+		<tr>
+			<th>Kode Booking</th>
+			<th>No. Kartu</th>
+			<th>Status Pengiriman Cloud</th>
+    </tr>
+    </thead>
+    <tbody>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr style="background-color:{warna}">
+    	<td align="center">{VNO}</td>
+			<td align="center" style="vertical-align: ;">
+				<i class="fa fa-plus-circle" id="show_{VPOID}" onclick="show_detail('{VPOID}')" style="font-size: 14px; color: #00cc66;"></i>
+				<i class="fa fa-minus-circle" id="hide_{VPOID}" onclick="hide_detail('{VPOID}')" style="font-size: 14px; color: #ff1a1a;display: none;"></i>
+			</td>
+    	<td align="center">{VOR}</td>
+			<td align="center">{VNOREG}</td>
+    	<td align="center">{VTGL_JANJI} {VJAM_JANJI}</td>
+    	<td><strong>[{VRM}] </strong>- {VPASIEN}</td>
+    	<td align="center">{VNOHP}</td>
+			<!--<td align="center">{VUMUR}</td>-->
+			<td>{VDR_OPR}</td>
+			<td>{VJAMINAN}</td>
+			<td align="center">{VUSER}</td>
+			<td align="center">{VKODE_BOOKING}</td>
+			<td align="center">{VNO_KARTU}</td>
+			<td>{VSTAT_CLOUD}</td>
+			<td align="center" {VDISP_KASIR}>{VPRINT_TRACER}&nbsp;&nbsp;{VFUNGSI}{VFUNGSIBARU}</td>
+    </tr>
+    <tr id="detail_{VPOID}" style="display: none;">
+			<td colspan="2"></td>
+			<td colspan="12">
+				<table width="100%" class="typ1 strp detail">
+					<tr>
+						<th>Tipe Anesthesi</th>
+						<th>Tindakan</th>
+						<th width="10%">Jenis Kelamin</th>
+						<th>Kelas</th>
+						<th>Diagnosa</th>
+						<th>Keterangan</th>
+					</tr>
+					<tr>
+						<td>{VANEST}</td>
+						<td>{VTDK}</td>
+						<td align="center">{VSEX}</td>
+						<td>{VKLAS}</td>
+						<td>{VDIAGNOSA}</td>
+						<td>{VCATATAN}</td>
+					</tr>
+				</table>
+			</td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+    </tbody>
+    <tfoot>
+    <tr><td colspan="17" class="paging">{PREVNEXT}</td></tr>
+    </tfoot>
+    </table>
+    </div>
+
+</div>
+<!-- start data_janji_operasi -->

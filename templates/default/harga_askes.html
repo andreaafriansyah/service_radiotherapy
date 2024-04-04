@@ -1,0 +1,36 @@
+ <!-- start harga_askes.html -->
+ <h1>{TITLE}</h1>
+<table width="100%">
+	<tr>
+		<td>{TITLE2} : {NM_ITEM}</td>
+	</tr>
+</table>
+<div class="listing">
+<table width="100%"  cellpadding="3"  >
+  <tr> 
+    <th align="center" width="150">{NAMA_CLASS}</th>
+    <th align="center" width="200">{HARGA_K}</th>
+    <th align="center" width="200">{HARGA_SKB}</th>
+    <th align="center" width="200">{IUR_BIAYA}</th>
+    <th align="center">&nbsp;</th>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr> 
+    <td bgcolor="EAF6EC" align="center">{VNAMA_CLASS}</td>
+    <td  align="center">{VHARGA_K}</td>
+    <td  align="center">{VHARGA_SKB}</td>
+    <td  align="center">{VIUR_BIAYA}</td>
+    <td  align="center">{VDELETE}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  <tfoot>
+  	<tr><td colspan="5"></td></tr>
+  </tfoot>
+</table> 
+</div>
+<form name="addform" method="post" action="?mod=harga_khusus_askes&cmd={CMD_ADD}&bill_id={VBILL_ID}&action={VACTION}&{SID}"> 
+{ADD_BUTTON} &nbsp;&nbsp;<input type="button"  name="cancel" value="{Tutup} Window" onClick="window.close();" >
+ &nbsp;&nbsp;
+</form><BR>
+
+<!-- end harga_askes.html -->

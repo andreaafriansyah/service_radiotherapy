@@ -1,0 +1,122 @@
+<!--  start keuangan_company_report_piutang_print -->
+<style type="text/css">
+<!--
+.style1 {color: #993300}
+.style6 {color: #003366; font-weight: bold; }
+-->
+</style>
+
+<table width="100%"  align="center" cellpadding="4" cellspacing="2">
+  <tr>
+    <td><img src="images/berkas_tagihan.png" width="356" height="76" /></td>
+  </tr>
+</table>
+
+<table width="100%"  align="center" cellpadding="4" cellspacing="2" class="Table_Border">
+  <tr>
+    <td width="70%">{HFIRM}</td>
+    <td>Tanggal : {TGL1} - {TGL2} </td>
+  </tr>
+</table>
+<table width="100%"  align="center"  cellspacing="0">
+  <tr>
+    <td height="5px"></td>
+  </tr>
+</table>
+<table width="100%"  align="center" cellpadding="4" cellspacing="2" class="Table_Border">
+  <tr>
+    <td>{AFIRM}</td>
+  </tr>
+</table>
+<!-- BEGIN DYNAMIC BLOCK: row -->
+<table width="100%"  align="center"  cellspacing="0">
+  <tr>
+    <td height="5px"></td>
+  </tr>
+</table>
+<table width="100%"  align="center" cellpadding="4" cellspacing="2" class="Table_Border" style="display:{NONE}">
+  <tr>
+    <td width="5%">&nbsp;</td>
+    <td width="5%">{VNO}</td>
+    <td width="10%">Pasien : </td>
+    <td width="40%"> {VRM} {VNM} </td>
+    <td width="20%">Nomor Kartu : </td>
+    <td>{NK}</td>
+  </tr>  
+  <tr>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+    <td>Diagnosa : </td>
+    <td>{DG}</td>
+    <td>Tanggal Masuk : </td>
+    <td>{VMSK}</td>
+  </tr>
+  <tr>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+    <td>Poliklinik : </td>
+    <td>{POLI}</td>
+  </tr>
+  <tr>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+    <td>Peserta : </td>
+    <td>{PES}</td>
+    <td>Dokter : </td>
+    <td>{DKT}</td>
+  </tr>
+  
+  <tr>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+    <td>Hubungan : </td>
+    <td>{HUB}</td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+  </tr>
+</table>
+<table width="100%"  align="center" cellpadding="4" cellspacing="0">
+
+  <tr>
+    <td width="5%">&nbsp;</td>
+    <td width="5%">&nbsp;</td>
+    <td class="border_bawah">{VKOM} </td>
+    <td width="20%" align="right" class="border_bawah">{VJUM}</td>
+  </tr>
+
+  <tr style="display:{NONE2}">
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+    <td><span class="style6">Sub Total : {VNM} </span></td>
+    <td align="right"><span class="style6">{SUB_TOTAL}</span></td>
+  </tr>
+</table>
+<table width="100%"  align="center"  cellspacing="0">
+  <tr>
+    <td height="5px"></td>
+  </tr>
+</table>
+<!-- END DYNAMIC BLOCK: row -->
+<table width="100%"  align="center" cellpadding="4" cellspacing="2" class="Table_Border">
+  <tr>
+    <td width="5%">&nbsp;</td>
+    <td width="15%"><span class="style1">Sub Total : </span></td>
+    <td><span class="style1">{HFIRM}</span></td>
+    <td width="20%" align="right"><span class="style1">{STOTAL}</span></td>
+  </tr>
+</table>
+<table width="100%"  align="center"  cellspacing="0">
+  <tr>
+    <td height="5px"></td>
+  </tr>
+</table>
+<table width="100%"  align="center" cellpadding="4" cellspacing="2">
+  <tr>
+    <td width="5%">&nbsp;</td>
+    <td width="15%">Terbilang :  </td>
+    <td>{TERBILANG}</td>
+  </tr>
+</table>
+<!--  end keuangan_company_report_piutang_print -->

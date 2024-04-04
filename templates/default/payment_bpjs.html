@@ -1,0 +1,60 @@
+<!-- start payment_bpjs.html -->
+<style type="text/css">
+    #frm {
+        width: 50%;
+        margin: auto;
+        margin-bottom: 10px;
+    }
+</style>
+<div class="general-container">
+    <form id="frm" class="forms" name="form" method="POST" action="index.php?mod=report_company_bill&cmd=ar_company_bill_list_bpjs">
+        <header>Payment A/R BPJS</header>
+        <div class="form-bg padding-10">
+            <fieldset>
+                <div>
+                    <label class="float-fix">Tanggal Transaksi</label>
+                    <input class="float" style="width: 32%; text-align: center;" type="text" name="tgl1" id="tgl1" value="{TGL1}" readonly="" />
+                    <span class="float append fas fa-calendar-alt" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+                    <span class="float" style="margin: 0 5px;">-</span>
+                    <input class="float" style="width: 32%; text-align: center;" type="text" name="tgl2" id="tgl2" value="{TGL2}" readonly="" />
+                    <span class="float append fas fa-calendar-alt" onclick="return showCalendar('tgl2', 'dd-mm-y')"></span>
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <input class="btn btn-primary" type="submit" name="login_button" value="Cari"/>
+        </footer>
+    </form>
+
+    <table width="100%" class="typ1 strp">
+        <thead>
+            <tr>
+                <th>No</th>
+                <th>Tanggal Transaksi</th>
+                <th>Nama File</th>
+                <th>Keterangan</th>
+                <th>Tarif RS</th>
+                <th>Tarif E-Klaim</th>
+                <th>Jumlah Yang Dibayar</th>
+                <th>Tanggal Upload</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr>
+                <td align="center">{VNO}</td>
+                <td>{TANGGALTRX}</td>
+                <td>{VNAMAFILE}</td>
+                <td>{KETERANGAN}</td>
+                <td>{TARIFRS}</td>
+                <td>{TARIFEKLAIM}</td>
+                <td>{SELISIH}</td>
+                <td>{TANGGALUPLOAD}</td>
+                <td>{FUNGSI}</td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+    </table>
+</div>
+<!-- end payment_bpjs.html -->

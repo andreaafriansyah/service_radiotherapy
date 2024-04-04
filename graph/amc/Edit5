@@ -1,0 +1,34 @@
+<?php
+//We've included ../Includes/FusionCharts.php, which contains functions
+//to help us easily embed the charts.
+include("../Includes/FusionCharts.php");
+?>
+<HTML>
+   <HEAD>
+      <TITLE>FusionCharts - Simple Column 3D Chart using dataXML method</TITLE> 
+   </HEAD>
+<BODY>
+
+<?php
+   //Create an XML data document in a string variable
+   $strXML  = "";
+   $strXML .= "<chart caption='Monthly Unit Sales' xAxisName='Month' yAxisName='Units' showValues='0'    formatNumberScale='0' showBorder='1'>";
+   $strXML .= "<set label='Jan' value='462' />";
+   $strXML .= "<set label='Feb' value='857' />";
+   $strXML .= "<set label='Mar' value='671' />";
+   $strXML .= "<set label='Apr' value='494' />";
+   $strXML .= "<set label='May' value='761' />";
+   $strXML .= "<set label='Jun' value='960' />";
+   $strXML .= "<set label='Jul' value='629' />";
+   $strXML .= "<set label='Aug' value='622' />";
+   $strXML .= "<set label='Sep' value='376' />";
+   $strXML .= "<set label='Oct' value='494' />";
+   $strXML .= "<set label='Nov' value='761' />";
+   $strXML .= "<set label='Dec' value='960' />";
+   $strXML .= "</chart>";
+
+   //Create the chart - Column 3D Chart with data from strXML variable using dataXML method
+   echo renderChartHTML("../../FusionCharts/Column3D.swf", "", $strXML, "myNext", 600, 300, false);
+?>
+</BODY>
+</HTML>

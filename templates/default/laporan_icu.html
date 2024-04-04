@@ -1,0 +1,251 @@
+<!-- B: laporan_icu.html -->
+
+<style type="text/css">
+	ul.diagnosa li:before {
+    content: "-";
+    padding-right: 5px;
+	}
+</style>
+
+<script type="text/javascript">
+	function do_preview() {
+		var url = "printnew.php?mod=monthly_report_ri&cmd=report_icu&is_print=t&{SID}";
+		url += "&m1="+frm_srch.m1.value;
+		url += "&y1="+frm_srch.y1.value;
+		popFullScreen2(url);
+	}
+</script>
+
+<h1>{TITLE}</h1>
+
+<form name="frm_srch" method="POST" class="centered" style="width:400px" action="?mod=monthly_report_ri&cmd=report_icu&{SID}">
+	<table width="100%">
+		<tr>
+			<td class="label" width="30%">Periode Tgl. Masuk</td>
+			<td>{BLN1} &nbsp;{THN1}</td>
+		</tr>
+	</table>
+	<input type="submit" name="btn_submit" id="btn_submit" value="Tampil" >
+	<input type="button" name="btn_preview" id="btn_preview" value="Print Preview" onClick="do_preview();">
+</form>
+
+<div class="listing">
+	<table width="100%">
+		<thead>
+			<tr>
+				<th>No.</th>
+				<th>Tgl. Masuk</th>
+				<th>Nama Pasien</th>
+				<th>No. Medrec</th>
+				<th>Asal Ruangan</th>
+				<th>DPJP</th>
+				<th>Diagnosa</th>
+				<th>Tagihan</th>
+				<th>Pindah Ke</th>
+				<th>Hari Perawatan</th>
+				<th>Total</th>
+				<th>Selisih</th>
+				<th>Yang dibayarkan</th>
+				<th>Biaya ICU</th>
+			</tr>
+		</thead>
+		<tbody>
+		<!-- BEGIN DYNAMIC BLOCK: row -->
+		<tr>
+			<td>{VNO}</td>
+			<td align="center">{VTGL}</td>
+			<td>{VNMA_PASIEN}</td>
+			<td align="center">{VRM}</td>
+			<td>{VROOM_ASAL}</td>
+			<td>{VDPJP}</td>
+			<td>{VDIAGNOSA}</td>
+			<td>{VTAGIHAN}</td>
+			<td>{VPINDAH_KE}</td>
+			<td align="right">{VHP}&nbsp;&nbsp;&nbsp;</td>
+			<td align="right">{VTOTAL_BILL}</td>
+			<td align="right">{VWAJIB_BAYAR}</td>
+                        <td align="right">{VDIJAMIN}</td>
+
+			<td align="right">{VBIAYA_ICU}</td>
+		</tr>
+		<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+		<tfoot>
+			<tr>
+				<td colspan="10" align="right" style="padding-right:35px;"><b>T O T A L</b></td>
+				<td align="right">{VT_TOTAL_BILL}</td>
+				<td align="right">{VT_WAJIB_BAYAR}</td>
+                                <td align="right">{VT_DIJAMIN}</td>
+				<td align="right">{VT_BIAYA_ICU}</td>
+			</tr>
+		</tfoot>
+	</table>
+</div>
+<div class="listing">
+	<div class="tableInfo">Rekapitulasi {TITLE}</div>
+	<table width="100%" class>
+		<tr>
+			<td>
+				<table width="100%">
+					<thead>
+						<tr>
+							<th colspan="2">Masuk</th>
+							<th colspan="2">Keluar</th>
+						</tr>
+						<tr>
+							<th>Ruang</th>
+							<th>Jml</th>
+							<th>Ruang</th>
+							<th>Jml</th>
+						</tr>
+					</thead>
+					<tbody>
+						<!-- BEGIN DYNAMIC BLOCK: row1 -->
+						<tr>
+							<td>{VMASUK}</td>
+							<td align="right">{VJML_MASUK}</td>
+							<td>{VKELUAR}</td>
+							<td align="right">{VJML_KELUAR}</td>
+						</tr>
+						<!-- END DYNAMIC BLOCK: row1 -->
+					</tbody>
+					<tfoot>
+						<tr>
+							<td>JUMLAH</td>
+							<td align="right">{VTOT_MASUK}</td>
+							<td></td>
+							<td align="right">{VTOT_KELUAR}</td>
+						</tr>
+					</tfoot>
+				</table>
+			</td>
+			<td>
+				<table width="100%">
+					<thead>
+						<tr>
+							<th colspan="2">Dokter yang Merawat</th>
+						</tr>
+					</thead>
+					<tbody>
+						<!-- BEGIN DYNAMIC BLOCK: row2 -->
+						<tr>
+							<td>{VDOKTER}</td>
+							<td align="right">{VJML}</td>
+						</tr>
+						<!-- END DYNAMIC BLOCK: row2 -->
+					</tbody>
+					<tfoot>
+						<tr>
+							<td>JUMLAH</td>
+							<td align="right">{VTOTAL_DOK}</td>
+						</tr>
+					</tfoot>
+				</table>
+			</td>
+			<td>
+				<table width="100%">
+					<thead>
+						<tr>
+							<th colspan="2">Rata-rata yg dibayar</th>
+						</tr>
+					</thead>
+					<tbody>
+						<!-- BEGIN DYNAMIC BLOCK: row5 -->
+						<tr>
+							<td>{VPENJAMIN}</td>
+							<td align="right">{VJML}</td>
+						</tr>
+						<!-- END DYNAMIC BLOCK: row5 -->
+					</tbody>
+				</table>
+			</td>
+			<td>
+				<table width="100%">
+					<thead>
+						<tr>
+							<th colspan="2">Rata-rata total tagihan</th>
+						</tr>
+					</thead>
+					<tbody>
+						<!-- BEGIN DYNAMIC BLOCK: row6 -->
+						<tr>
+							<td>{VPENJAMIN}</td>
+							<td align="right">{VJML}</td>
+						</tr>
+						<!-- END DYNAMIC BLOCK: row6 -->
+					</tbody>
+				</table></td>
+		</tr>
+		<tr>
+			<td>
+				<table width="100%">
+					<thead>
+						<tr>
+							<th colspan="2">Rata-rata</th>
+						</tr>
+					</thead>
+					<tbody>
+						<!-- BEGIN DYNAMIC BLOCK: row3 -->
+						<tr>
+							<td>{VPENJAMIN}</td>
+							<td align="right">{VRATA2_HP}</td>
+						</tr>
+						<!-- END DYNAMIC BLOCK: row3 -->
+					</tbody>
+				</table>
+			</td>
+			<td>
+				<table width="100%">
+					<thead>
+						<tr>
+							<th colspan="2">Tagihan</th>
+						</tr>
+					</thead>
+					<tbody>
+						<!-- BEGIN DYNAMIC BLOCK: row4 -->
+						<tr>
+							<td>{VPENJAMIN}</td>
+							<td align="right">{VJML}</td>
+						</tr>
+						<!-- END DYNAMIC BLOCK: row4 -->
+					</tbody>
+				</table>
+			</td>
+			<td>
+				<table width="100%">
+					<thead>
+						<tr>
+							<th colspan="2">Rata-rata Biaya ICU</th>
+						</tr>
+					</thead>
+					<tbody>
+						<!-- BEGIN DYNAMIC BLOCK: row7 -->
+						<tr>
+							<td>{VPENJAMIN}</td>
+							<td align="right">{VJML}</td>
+						</tr>
+						<!-- END DYNAMIC BLOCK: row7 -->
+					</tbody>
+				</table>
+			</td>
+			<td>
+				<table width="100%">
+					<thead>
+						<tr>
+							<th colspan="2">Rata-rata total selisih</th>
+						</tr>
+					</thead>
+					<tbody>
+						<!-- BEGIN DYNAMIC BLOCK: row8 -->
+						<tr>
+							<td>{VPENJAMIN}</td>
+							<td align="right">{VJML}</td>
+						</tr>
+						<!-- END DYNAMIC BLOCK: row8 -->
+					</tbody>
+				</table>
+			</td>
+		</tr>
+	</table>
+</div>
+<!-- E: laporan_icu.html -->

@@ -1,0 +1,37 @@
+<!-- start print_antrian -->
+<style media="print">
+    body { margin: 0 -.2cm; margin-top: -1.4cm; }
+</style>
+<script type="text/javascript">
+$(document).ready(function(){
+	window.print();
+	window.close();
+});
+</script>
+<body>
+	<div id="previews" style="width: 7cm;">
+
+        <div id="ftr" class="tp1" style="border: 1px solid #000">
+        	<div class="wpr">
+
+		        <div id="lhd" style="padding: 10px 0; margin: 0; text-align: center;display: none;">
+		        	<div><img src="images/logoRSDH.png" alt="" width="100"></div>
+		        </div>
+		        <h3 class="ctr">
+		        	{PRS}
+		        	<span>{JAM}</span>
+		        </h3>
+		        <h1 class="ctr" style="margin-bottom: 30px;">
+		        	<span>NOMOR ANTRIAN</span>
+		        	<strong style="font-size: 5rem;">{ANTRIAN}</strong>
+		        </h1>
+		        <h4 class="ctr">
+		        	SILAHKAN MENUNGGU PANGGILAN
+		        </h4>
+
+        	</div>
+        </div>  
+
+	</div>
+</body>
+<!-- end print_antrian -->

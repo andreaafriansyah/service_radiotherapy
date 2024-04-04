@@ -1,0 +1,137 @@
+<!-- START: ant_setting_plasma_poli.html -->
+<script src="templates/v5/js/plugin/audio/howler.js"></script>
+<script src="assets/antrian/script/terbilang.js"></script>
+<script>
+	function callQueue(urutan){
+		// alert(urutan);
+		var antrian = urutan.toString();
+		// alert(antrian);
+		var nilaiString = terbilang(antrian).trim();
+		// alert(nilaiString);
+		nilaiString 		= nilaiString.replace(/(\s+)/g,"-");
+		prefix 					= 'nomorurut-';
+		nilaiString 		= prefix+nilaiString;
+		daftarSuara 		= nilaiString.split("-");
+		play(daftarSuara);
+	}
+	function play(daftarSuara){
+		// delay time for first data
+		var t = 4300;
+		$.each(daftarSuara, function(k,v){
+			if ( k > 0 ) {
+				setTimeout(function(){
+					if ( k == (daftarSuara.length-1) )
+						execAudio('templates/v5/audio/'+v+'.wav',1);
+					else
+						execAudio('templates/v5/audio/'+v+'.wav',false);
+				},t);
+				// add delay for next data
+				t += 700;
+			} else {
+				execAudio('templates/v5/audio/'+v+'.wav');
+			}
+		});
+		return true;
+	}
+	function execAudio(src, regpid) {
+  	var sound = new Howl({
+			src: [src],
+		});
+		// let's play
+		sound.play();
+		// cek jika data = last_data
+
+		//RUBAH KE FALSE LAGI
+		if ({regpid_0} != 0) {
+			var isi_regpid = {regpid_0};
+		} else {
+			if ({regpid_1} != 0) {
+				var isi_regpid = {regpid_1};
+			} else {
+				if ({regpid_2} != 0) {
+					var isi_regpid = {regpid_2};
+				} else {
+					if ({regpid_3} != 0) {
+						var isi_regpid = {regpid_3};
+					} else {
+						//noact
+					}
+				}
+			}
+		}
+				$.ajax({
+					url 		: 'plasma.php?mod=ant_awal',
+					data 		: {cmd:'updateAntrian',regpid:isi_regpid},
+					type 		: 'GET', // typena bisana GET uy ga bisa POST
+					async 		: false,
+					dataType	: 'JSON',
+				});
+		//RUBAH KE FALSE LAGI
+
+		if ( regpid ) {
+			sound.on('end', function(){});
+		}
+  	}
+
+	$(document).ready(function () {
+		// alert({regpid_0});
+		// alert({regpid_1});
+		// alert({regpid_2});
+		// alert({regpid_3});
+		if ({regpid_0} != 0) {
+			callQueue({urutan_0});	
+		}else{
+			if ({regpid_1} != 0) {
+				callQueue({urutan_1});
+			}else{
+				if ({regpid_2} != 0) {
+					callQueue({urutan_2});	
+				}else{
+					if ({regpid_3} != 0) {
+						callQueue({urutan_3});	
+					}else{
+						//noact
+					}
+				}
+			}
+		}
+		
+
+		setTimeout(function(){
+		   window.location.reload();
+		}, 6000); //ini 6 detik ya
+	});
+</script>
+	<div style="width: 50%; height: 50%; float: left; background-color: #f9f9f9; margin-top: 5px;" align="center">
+		<b style="font-size: 20px">NOMOR ANTRIAN</b>
+		<br><br>
+		<b style="font-size: 95px; font-family: calibri; color: #dc0062">{NO_ANT_0}</b>
+		<br><br><br>
+		<b style="font-size: 15px">{POLI_0}</b><br>
+		<b style="font-size: 18px">{dokter_0}</b>
+	</div>
+	<div style="width: 50%; height: 50%; float: left; background-color: #f9f9f9; margin-top: 5px;" align="center">
+		<b style="font-size: 20px">NOMOR ANTRIAN</b>
+		<br><br>
+		<b style="font-size: 95px; font-family: calibri; color: #dc0062">{NO_ANT_1}</b>
+		<br><br><br>
+		<b style="font-size: 15px">{POLI_1}</b><br>
+		<b style="font-size: 18px">{dokter_1}</b>
+	</div>
+	<div style="width: 50%; height: 50%; float: left; background-color: #f9f9f9; margin-top: 5px;" align="center">
+		<b style="font-size: 20px">NOMOR ANTRIAN</b>
+		<br><br>
+		<b style="font-size: 95px; font-family: calibri; color: #dc0062">{NO_ANT_2}</b>
+		<br><br><br>
+		<b style="font-size: 15px">{POLI_2}</b><br>
+		<b style="font-size: 18px">{dokter_2}</b>
+	</div>
+	<div style="width: 50%; height: 50%; float: left; background-color: #f9f9f9; margin-top: 5px;" align="center">
+		<b style="font-size: 20px">NOMOR ANTRIAN</b>
+		<br><br>
+		<b style="font-size: 95px; font-family: calibri; color: #dc0062">{NO_ANT_3}</b>
+		<br><br><br>
+		<b style="font-size: 15px">{POLI_3}</b><br>
+		<b style="font-size: 18px">{dokter_3}</b>
+	</div>
+<!-- END: ant_setting_plasma_poli.html -->

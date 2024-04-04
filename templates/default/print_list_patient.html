@@ -1,0 +1,116 @@
+
+<!-- start print_list_patient.html -->
+
+<script type="text/javascript">
+function printPage() 
+{ 	
+	document.getElementById('divButtons').style.display='none'; 
+	window.print();
+    document.getElementById('divButtons').style.display='';
+	return false;
+} 
+
+</script>
+
+
+<div class="print">
+<div class="print_function" id="divButtons">        
+    <input type="button" value="Print" onclick="printPage();" />
+    <input type="button" value="Close" onclick="JavaScript:window.close();" /> 
+</div>
+<table width="95%">
+		<tr>
+    <td>
+    <h1>
+    <span>{TGL} : {VTGL}</span>    
+</h1>
+    </td>
+    </tr>
+    <tr>
+    	<td>
+        
+        
+<table width="100%" class="bordered">
+		<thead>
+		<tr align="center">
+			<th width="7%" rowspan="2" valign="middle">
+				{No.Urut}
+			</th>
+			<th rowspan="2" valign="middle">
+				{No.RM}
+	    </th>
+			<th width="15%"  rowspan="2" valign="middle">
+				{Nama}
+	    </th>
+			<th width="18%" rowspan="2" valign="middle">
+				{Alamat}
+	    </th>
+			<th width="5%" rowspan="2" valign="middle" style="display : none">
+				{Tipe_Kunjungan}
+	    </th>
+			<th width="13%" rowspan="2" valign="middle">
+				{Keterangan}
+	    </th>
+			<th width="13%" rowspan="2" valign="middle">
+				{Dokter}
+	    </th>
+			<th width="10%" rowspan="2" valign="middle">{Tgl.Masuk}
+	    </th>
+			<th colspan="2">
+				{Perusahaan}
+		  </th><!-- <td width="10%">Pilihan</td> -->
+		</tr>
+		<tr align="center">
+			<th>
+				{Nama}
+			</th>
+			<th>
+				{Surat_Jaminan}
+			</th>
+		</tr>
+        </thead>
+        <tbody>
+		<!-- BEGIN DYNAMIC BLOCK: row -->
+		<tr align="center" >
+			<td align="center">
+				{NU}
+			</td>
+			<td align="center" valign="middle">
+				{VNORM}
+			</td>
+			<td align="left">
+				<a href="{HREF}" onclick="{VON}">{VICON} {VNAMA}</a> ({VVISIT})
+			</td>
+			<td align="left">
+				{VALAMAT}
+			</td>
+			<td align="left" style="display : none">
+				{VTIPE}
+			</td>
+			<td align="left">
+				{VDEPT}
+			</td>
+			<td align="left">
+				{VDOKTER}
+			</td>
+			<td align="center">
+				{VTGL}
+			</td>
+			<td width="21%" align="center">
+				{VPRSHN}
+			</td>
+			<td width="11%" align="center">
+				{VSRT_JAMIN}
+			</td>
+			<!-- <td>&nbsp;[{PILIH}]</td> -->
+		</tr>
+		<!-- END DYNAMIC BLOCK: row -->
+		 {KOSONG}
+         </tbody>
+		</table>
+      </td>
+    </tr>
+    </table>
+</div>
+
+<!-- print_list_patient.html -->

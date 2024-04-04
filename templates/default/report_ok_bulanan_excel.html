@@ -1,0 +1,85 @@
+<!-- start report_ok_bulanan_excel.html -->
+
+<h1>{TITLE}</h1>
+<h3>{PERIODE}</h3>	
+<div class="print">
+<table width="100%" cellpadding="0" cellspacing="1" border="1" >
+    <thead>
+    <tr>
+        <th rowspan="3">{tanggal}</th>
+        <th colspan="9">{jml_kasus}</th>
+        <th colspan="2" rowspan="2">{jml_pelayanan}</th>
+        <th rowspan="3">{total}</th>
+    </tr>
+    <tr>
+        <th colspan="4">ODC</th>
+        <th colspan="5">{ranap}</th>
+    </tr>
+    <tr>
+        <th>{besar}</th>
+        <th>{sedang}</th>
+        <th>{kecil}</th>
+        <th>{other}</th>
+        <th>{khusus}</th>
+        <th>{besar}</th>
+        <th>{sedang}</th>
+        <th>{kecil}</th>
+        <th>{other}</th>
+        <th>ODC</th>
+        <th>{ranap}</th>
+    </tr>
+    </thead>
+    <tbody>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr>
+        <td align="center">{VTGL}</td>
+        <td align="center">{VODCBESAR}</td>
+        <td align="center">{VODCSEDANG}</td>
+        <td align="center">{VODCKECIL}</td>
+        <td align="center">{VODCOTHER}</td>
+        <td align="center">{VRIKHUSUS}</td>
+        <td align="center">{VRIBESAR}</td>
+        <td align="center">{VRISEDANG}</td>
+        <td align="center">{VRIKECIL}</td>
+        <td align="center">{VRIOTHER}</td>
+        <td align="center">{VJPODC}</td>
+        <td align="center">{VJPRI}</td>
+        <td align="center">{VTOT}</td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+    </tbody>
+    <tfoot>
+    <tr>
+        <td>{total}</td>
+        <td align="center">{VT_ODCBESAR}</td>
+        <td align="center">{VT_ODCSEDANG}</td>
+        <td align="center">{VT_ODCKECIL}</td>
+        <td align="center">{VT_ODCOTHER}</td>
+        <td align="center">{VT_RIKHUSUS}</td>
+        <td align="center">{VT_RIBESAR}</td>
+        <td align="center">{VT_RISEDANG}</td>
+        <td align="center">{VT_RIKECIL}</td>
+        <td align="center">{VT_RIOTHER}</td>
+        <td align="center">{VT_JPODC}</td>
+        <td align="center">{VT_JPRI}</td>
+        <td align="center">{VT_TOT}</td>
+    </tr>
+    <tr>
+        <td>{rata-rata}</td>
+        <td align="center">{VR_ODCBESAR}</td>
+        <td align="center">{VR_ODCSEDANG}</td>
+        <td align="center">{VR_ODCKECIL}</td>
+        <td align="center">{VR_ODCOTHER}</td>
+        <td align="center">{VR_RIKHUSUS}</td>
+        <td align="center">{VR_RIBESAR}</td>
+        <td align="center">{VR_RISEDANG}</td>
+        <td align="center">{VR_RIKECIL}</td>
+        <td align="center">{VR_RIOTHER}</td>
+        <td align="center">{VR_JPODC}</td>
+        <td align="center">{VR_JPRI}</td>
+        <td align="center">{VR_TOT}</td>
+    </tr>
+    </tfoot>
+</table>
+</div>
+<!-- end report_ok_bulanan_excel.html -->

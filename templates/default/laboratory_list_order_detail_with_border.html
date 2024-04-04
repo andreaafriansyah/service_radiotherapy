@@ -1,0 +1,108 @@
+<!-- start laboratory_list_order_detail.html -->
+<link href="images/printable_lab.css" rel="stylesheet" type="text/css">
+<style type="text/css">
+<!--
+.style1 {
+	color: #000000;
+	font-weight: bold;
+}
+-->
+</style>
+<table width="760"  align="center"  cellspacing="0">
+  <tr>
+    <td width="150" height="90">&nbsp;</td>
+    <td width="18">&nbsp;</td>
+    <td width="532" valign="middle">&nbsp;</td>
+  </tr>
+</table>
+<!-- BEGIN DYNAMIC BLOCK: atas -->
+<table width="760"  align="center"  cellspacing="0">
+    <tr> 
+      <td>
+				<table width="100%"    bgcolor="#000000">
+        <tr valign="middle" > 
+          <td  align="center">No.Rekam Medis</td>
+          <td width="51%">Nama</td>
+          <td align="center">Tgl</td>
+          <td align="center">Jam</td>
+        </tr>
+        <tr valign="middle" > 
+          <td width="17%"  align="center">{VNO_PID}</td>
+          <td>{VNAMA}</td>
+          <td width="18%" align="center">{VTGL_NOW}</td>
+          <td width="14%" align="center">{VJAM_NOW}</td>
+        </tr>
+        <tr valign="middle" > 
+          <td height="10" colspan="4" align="center"></td>
+        </tr>
+      </table>
+        
+      <table width="100%"    bgcolor="#000000">
+        <tr > 
+          <td width="17%" rowspan="2"><font color="#000000">&nbsp;Alamat</font></td>
+          <td width="34%" rowspan="2">{VALAMAT}</td>
+          <td width="17%"  align="right"><font color="#000000">Umur&nbsp;</font></td>
+          <td width="32%">{VUSIA}</td>
+        </tr>
+        <tr> 
+          <td  align="right" ><font color="#000000">Masuk&nbsp;</font></td>
+          <td >&nbsp;{VTGL_IN}</td>
+        </tr>
+        <tr> 
+          <td width="17%" ><font color="#000000">Jenis</font></td>
+          <td  align="left" ><font color="#000000">&nbsp;{VSEX}</font></td>
+          <td align="right" ><font color="#000000">Keluar&nbsp;</font></td>
+          <td >&nbsp;{VTGL_OUT}</td>
+        </tr>
+        <tr > 
+          <td><font color="#000000">&nbsp;No.Order</font></td>
+          <td >{VLOCID}</td>
+          <td align="right"><font color="#000000">Dokter 
+            Perujuk &nbsp;</font></td>
+          <td>{VDOKTER}</td>
+        </tr>
+      </table>
+				<!-- END DYNAMIC BLOCK: atas -->
+	  </td>
+    </tr>
+    <tr align="center"> 
+      <td><font size="2">&nbsp;</font></td>
+    </tr>
+    <tr align="center">
+      <td><table width="100%"    bgcolor="#000000">
+        <tr align="center" > 
+          <td height="35"><font color="#FFFFFF" face="Arial, Helvetica, sans-serif">&nbsp;&nbsp;</font><font face="Arial, Helvetica, sans-serif"><span class="style1">&nbsp;            &nbsp;PEMERIKSAAN</span></font></td>
+          <td height="35">HASIL</td>
+          <td height="35">NILAI NORMAL </td>
+          <td height="35">SATUAN</td>
+        </tr>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        
+        <tr valign="middle" > 
+          <td width="29%" >&nbsp;&nbsp;{VNAMA_PARAM}</td>
+          <td width="23%" align="center">&nbsp;{VRESULT}</td>
+          <td width="36%" align="center">{VNORMAL}</td>
+          <td width="12%" align="center">&nbsp;{VSATUAN}</td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+        <tr > 
+          <td height="10" colspan="4">&nbsp;</td>
+        </tr>
+      </table>
+			
+        <table width="100%"  align="center"  cellspacing="0">
+          <tr> 
+          <td width="71%" height="52"><font size="1">{VNOTE}</font></td>
+            
+          <td width="29%" align="center" ><font size="1">&nbsp; <br></font>
+           {VSPECIALIST}</td>
+          </tr>
+				  <tr>
+          <td><em>Printed by : {VPRINTED}</em></td>
+          <td>&nbsp;</td>
+        </tr>
+        </table></td>
+    </tr>
+</table> 
+  <br><br>
+<!-- end laboratory_list_order_detail.html -->

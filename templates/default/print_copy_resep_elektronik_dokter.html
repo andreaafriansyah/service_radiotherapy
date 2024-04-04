@@ -1,0 +1,70 @@
+<!-- start print_copy_resep_elektronik_dokter -->
+<script type="text/javascript">
+function printPage() 
+{ 	
+	document.getElementById('divButtons').style.display='none'; 
+	window.print();
+    document.getElementById('divButtons').style.display='';
+	return false;
+} 
+
+function printPage() 
+{ 	
+	document.getElementById('divButtons').style.display='none'; 
+	window.print();
+    document.getElementById('divButtons').style.display='';
+	return false;
+} 
+
+</script>
+<style type="text/css" media="All">
+    body { padding:  0; margin:  0; }
+    h1 { 
+        font-size: 1.2em!important; 
+        font-family: Candara;
+        text-align: center; 
+        border-bottom: 3px double #333;
+
+    }
+    td { 
+        line-height: 1.2em; 
+        font-size: .8em;
+        font-family: Arial;
+        padding: 4px!important;
+    }
+</style>
+<div class="print_function" id="divButtons">
+        <input type="button" value="Print" onclick="JavaScript:window.print();" />
+        <input type="button" value="Close" onclick="JavaScript:window.close();" />
+</div>
+
+<div class="print">
+
+<h1>Resep Elektronik Dokter</h1>
+
+<table width="100%">
+	<tr>
+    	<td width="25%">Tanggal</td>
+    	<td>: {VTGL_RESEP}</td>
+        <td width="20%">No Reg</td>
+        <td>: {VNOREG}</td>
+    </tr>
+	<tr>
+    	<td>No RM</td>
+    	<td colspan="3">: {VNORM}</td>
+    </tr>
+    <tr>
+        <td>Nama Pasien</td>
+        <td colspan="3">: {VNAMA}</td>
+    </tr>
+	<tr>
+	  <td>Resep</td>
+    	<td >:</td>
+    </tr>
+    <tr style="border-top: 1px dotted #333;">
+        <td colspan="2">{VRESEP}</td>
+    </tr>
+</table>
+
+</div>
+<!-- end print_copy_resep_elektronik_dokter -->

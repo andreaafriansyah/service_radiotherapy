@@ -1,0 +1,139 @@
+<!-- start laboratory_parameter_add.html -->
+<script language="JavaScript">
+function chkform_addform(frm)
+{
+	if (!checkBlank(frm.lpname)) return false;
+	SelectAllCBBox();
+	return true;
+}
+
+function SelectAllCBBox()
+{
+    len = GetObjectByName("group_kode_brg[]").options.length ;
+    for( i=len-1;i>=0;i--)
+      GetObjectByName("group_kode_brg[]").options[i].selected = true ;
+}
+
+function to_right()
+{
+	obj1 = addform.k_brg;
+	obj2 = GetObjectByName("group_kode_brg[]");
+	
+	//obj2 = frm.kolom;
+	exist = false; // exist = udah ada di kolom kanan
+	for(i=0; i<obj1.length; i++)
+	{
+		
+		if(obj1.options[i].selected)
+		{
+			for(j=0; j<obj2.length; j++)
+			{
+				if(obj1.options[i].value==obj2.options[j].value)
+				{
+					exist = true;
+					break;
+				}
+			}
+			if(!exist)
+			{
+				o = new Option(obj1.options[i].text,obj1.options[i].value);
+				obj2.options[obj2.length]= o;
+			}
+			exist = false;
+		}
+	}
+}
+
+function removeKolom()
+{
+	//obj2 = frm.kolom;
+	obj2 = GetObjectByName("group_kode_brg[]");
+	k = obj2.length - 1;
+	for(k; k > -1; k--)
+	{
+		if(obj2.options[k].selected)
+			obj2.options[k] = null;
+	}
+}
+</script>
+
+<br>
+<form name="addform" action="?mod=laboratory_parameter_act" method="post" onSubmit="return chkform_addform(this)">
+  <table width="70%"    >
+    <tr> 
+      <td  colspan="2"><img src="images/documents.gif" width="16" height="17" align="absmiddle"> 
+        {TITLE_ADD}</td>
+    </tr>
+    <tr> 
+      <td align="center">{NAMA_PARAM}</td>
+      <td >
+        <input type="text" name="lpname" id="lpname" size="20"  value="{VNAMA_PARAM}">
+      </td>
+		</tr>
+		
+		<tr> 
+      <td align="center">{SATUAN}</td>
+      <td >
+        <input type="text" name="lpsatuan" id="lpsatuan" size="20"  value="{VSATUAN}">
+      </td>
+		</tr>
+
+		<tr> 
+			
+      <td align="center">N.Reff</td>
+      <td > <textarea name="nreff" cols="60" rows="4"  id="nreff">{VNREFF}</textarea></td>
+		</tr>
+
+    <tr> 
+      <td align="center">{KETERANGAN}</td>
+      <td >
+        <textarea name="lpketerangan" cols="60" rows="3" wrap="VIRTUAL"    >{VLPKETERANGAN}</textarea>
+    </tr>
+    
+    <tr> 
+      <td align="center">{DATAROW}</td>
+      <td >
+        <select name="jml_row" onChange="window.location.replace('?mod=laboratory_parameter_add&jml_row='+this.options[this.selectedIndex].value+'&jml_col='+jml_col.options[jml_col.selectedIndex].value+'&action={FACTION}&{SID}');">
+	{VJMLROW}
+        </select>
+    </tr>    
+    <tr> 
+      <td align="center">{DATACOL}</td>
+      <td >
+        <select name="jml_col" onChange="window.location.replace('?mod=laboratory_parameter_add&jml_col='+this.options[this.selectedIndex].value+'&jml_row='+jml_row.options[jml_row.selectedIndex].value+'&action={FACTION}&{SID}');">
+		{VJMLCOL}
+        </select>
+    </tr>
+
+<!-- BEGIN DYNAMIC BLOCK: row -->    
+    <tr> 
+      <td align="center">{ROWTITLE}</td>
+      <td ><input type="text" name="{ROWNAME}" value="{ROWVALUE}" >
+    </tr>
+<!-- END DYNAMIC BLOCK: row -->    
+<tr> 
+      <td align="center">{VOA}</td>
+      <td>
+	<table width="100%"   >
+        <tr>
+        <td width="45%" >{VOA1}</td>
+        <td width="10%" align="center">
+		<input type="button" name="Button" value="   &gt;&gt;   "  onClick="to_right();">
+		<br> <br>
+		<input type="button" name="Button" value="   &lt;&lt;   "  onClick="removeKolom();"></td>
+            	<td >
+			<select name="group_kode_brg[]" id="group_kode_brg[]" size="10" multiple style="width:220px" >
+			{gkb}
+        		</select>
+		</td>
+          </tr>
+        </table></td>
+    </tr>
+  </table>
+  <br>
+  <input type="hidden" name="action" value="{VACTION}">
+  <input type="hidden" name="lpid" value="{VLPID}">
+  <input type="submit"  name="tambah" value="{TAMBAH}">
+	<input type="button" name="batal" id="batal"  value="{BATAL}" onClick="window.location.replace('?mod=laboratory_parameter&{SID}')">
+</form>
+<!-- end laboratory_parameter_add.html -->

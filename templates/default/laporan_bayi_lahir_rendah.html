@@ -1,0 +1,104 @@
+<!-- START: laporan_bayi_lahir_rendah.html -->
+
+<div class="general-container">
+	<form name='frm' id='frm' method='post' class="forms">
+		<header>Laporan Bayi Baru Lahir</header>
+
+		<div class="padding-10 form-bg">
+			<fieldset class="fth">
+				<div>
+					<label class="float-fix">Periode</label>
+					<input type="text" class="float" style="width: 30%;" name="tgl1" id="tgl1" size="20" maxlength="10" readonly="readonly" value="{tgl1}" /> 
+					<span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+					<span class="float text append" style="border-right: none;">Sampai</span>
+					<input type="text" class="float" style="width: 30%;" name="tgl2" id="tgl2" size="20" maxlength="10" readonly="readonly" value="{tgl2}" /> 
+					<span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl2', 'dd-mm-y')"></span>
+				</div>
+			</fieldset>
+
+			<fieldset class="sxt">
+				<div>
+					<label>Nama Ibu</label>
+					<input type='text' name='nama_ibu' value='{VIBU}'/>
+				</div>
+			</fieldset>
+
+			<fieldset class="sxt">
+				<div>
+					<label>Nama Bayi</label>
+					<input type='text' name='nama_bayi' value='{VBAYI}'/>
+				</div>
+			</fieldset>
+
+			<fieldset class="egt">
+				<div>
+					<label>RM Bayi</label>
+					<input type='text' name='rm_bayi' value='{PID_BAYI}'/>
+				</div>
+			</fieldset>
+
+			<fieldset class="sxt">
+				<div>
+					<label>Jenis Lahir</label>
+					<select name="bblr" id="bblr">
+						<option value="0" {sel0}></option>
+						<option value="1" {sel1}>Lahir Normal</option>
+						<option value="2" {sel2}>Lahir SC</option>
+					</select>
+				</div>
+			</fieldset>
+
+			<fieldset class="sxt">
+				<div>
+					<label>Keadaan Bayi</label>
+					{COMBO_DEAD}
+				</div>
+			</fieldset>
+		</div>
+
+		<footer>
+			<div class="left">
+				<input type='submit' class="btn btn-default" value='EXPOR KE EXCEL' onClick="document.frm.action='?mod=report_pop&cmd=laporan_bayi_lahir_rendah&excel=yes'"/>
+				<input type='submit' class="btn btn-default" value='CETAK' onClick="document.frm.action='?mod=report_pop&cmd=laporan_bayi_lahir_rendah&print=yes'"/>
+			</div>
+			<input type='submit' class="btn btn-primary" value='Cari' onClick="document.frm.action='?mod=report_pop&cmd=laporan_bayi_lahir_rendah&excel=no'"/>
+		</footer>
+	</form>
+
+	<table width='100%' class="typ1 strp">
+		<thead>
+			<tr>
+				<th>No</th>
+				<th>Nama Ibu</th>
+				<th>RM Ibu</th>
+				<th>Nama Bayi</th>
+				<th>RM Bayi</th>
+				<th>Tanggal Lahir Bayi</th>
+				<th>Berat Bayi</th>
+				<th>Panjang Bayi</th>
+				<th>Keadaan Bayi</th>
+				<th>Tipe Penjamin</th>
+				<th>Tindakan</th>
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr>
+				<td align='center'>{VNO}</td>
+				<td >{VNAMA_IBU}</td>
+				<td align='center'>{VRM_IBU}</td>
+				<td >{VNAMA_BAYI}</td>
+				<td align='center'>{VRM_BAYI}</td>
+				<td align='center'>{VTGLLAHIR_BAYI}</td>
+				<td align='center'>{VBERAT_BAYI}</td>
+				<td align='center'>{VPANJANG}</td>
+				<td align='center'>{VMENINGGAL}</td>
+				<td align="center">{VTIPE_PENJAMIN}</td>
+				<td align="center">{VTINDAKAN}</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+	</table>
+</div>
+
+<!-- EMD: laporan_bayi_lahir_rendah.html -->

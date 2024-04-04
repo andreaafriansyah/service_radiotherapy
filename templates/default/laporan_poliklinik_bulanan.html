@@ -1,0 +1,93 @@
+<!-- START laporan_poliklinik_bulanan.html -->
+
+<script language="javascript">
+function print(){
+	
+	$link  = 'print.php?mod=laporan_poliklinik_bulanan';
+	$link += '&mydate='+frm.mydate.value;
+  $link += '&mydate2='+frm.mydate2.value;
+	$link += '&jamin='+frm.jamin.value;
+	$link += '&print=1&{MYSID}';
+	
+	popFullScreen($link);
+	
+		}
+
+</script>
+
+<h1>Laporan Bulanan Poliklinik</h1>
+
+<form name="frm" id="frm" action="index.php?mod=laporan_poliklinik_bulanan&{MYSID}" method="post"  style="width:30%; margin:auto; margin-bottom:10px;">
+<table width="100%" border="0">
+  <tr>
+    <td class="label" style="widows:50%">Periode</td>
+    <td>
+<input type="text" id="mydate" name="mydate" value="{TGL}" maxlength="10" size="10">
+<img width="16"  onclick="return showCalendar('mydate', 'dd-mm-y')" src="images/date_picker.gif"/> 
+    &nbsp;&nbsp;&nbsp;&nbsp;
+    sampai 
+	&nbsp;&nbsp;&nbsp;&nbsp;    
+<input type="text" id="mydate2" name="mydate2" value="{TGL2}" maxlength="10" size="10">
+<img width="16"  onclick="return showCalendar('mydate2', 'dd-mm-y')" src="images/date_picker.gif"/> 
+
+    
+    </td>
+  </tr>
+  <tr>
+    <td class="label">Penjamin</td>
+    <td>{CBFIRM}</td>
+  </tr>
+  <tr>
+    <td>&nbsp;</td>
+    <td align="center">
+      <input type="submit" name="submit" value="Tampil" />
+      <input type="button" name="tutup" value="Tutup" onclick="window.close();" />
+      <input type="button" name="button" value="Print" onclick="print();" />
+      </td>
+  </tr>
+</table>
+
+</form>
+
+<div class="listing">
+  <table width="100%" border="0">
+    <thead>
+      <tr>
+        <th width="2%">No</th>
+        <th width="25%">Poliklinik</th>
+        <th>Lama</th>
+        <th>Baru</th>
+        <th>Total</th>
+        <th>LK</th>
+        <th>PR</th>
+        <th>Pegawai</th>
+      </tr>
+    </thead>
+    <tbody>
+  <!-- BEGIN DYNAMIC BLOCK: row --> 
+      <tr>
+        <td align="center">{VNO}</td>
+        <td>{POLY}</td>
+        <td align="center">{JMLLAMA}</td>
+        <td align="center">{JMLBARU}</td>
+        <td align="center">{TOTALP}</td>
+        <td align="center">{LK}</td>
+        <td align="center">{PR}</td>
+        <td align="center">{PEG}</td>
+      </tr>
+  <!-- END DYNAMIC BLOCK: row --> 
+      <tr  style="font-weight:bold">
+        <td colspan="2"  class="label" align="right">TOTAL</td>
+        <td align="center" class="label">{ALL_JMLLM}</td>
+        <td align="center" class="label">{ALL_JMLBR}</td>
+        <td align="center" class="label">{ALL_JMLTT}</td>
+        <td align="center" class="label">{ALL_JMLLK}</td>
+        <td align="center" class="label">{ALL_JMLPR}</td>
+        <td align="center" class="label">{ALL_JMLPEG}</td>
+      </tr>
+    </tbody>
+  </table>
+<br><br>
+</div>
+
+<!-- END laporan_poliklinik_bulanan.html -->

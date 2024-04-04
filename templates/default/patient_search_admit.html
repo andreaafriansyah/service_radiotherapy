@@ -1,0 +1,88 @@
+<!-- start patient_search_admit --> 
+<script language="JavaScript">
+function chkfrm()
+{
+	if((form1.pid.value=='')&&(form1.keyword1.value=='')&&(form1.keyword2.value=='')
+		&&(form1.keyword3.value=='')&&(form1.date_birth.value=='')&&(form1.ph_code.value=='')&&(form1.ph_nr.value=='')&&(form1.ortu.value==''))
+	{
+		checkBlank(form1.pid); 
+		return false;	
+	}
+}
+</script>
+
+
+<div class="general-container">
+
+  <h1>{TITLE}</h1>
+
+  <form class="forms" name="form1" method="GET" action="{AHREF}" onSubmit="return chkfrm(this);">
+    <input type="hidden" name="goto_poli" value="yes">
+
+    <header><img src="img/system/icons/analyze.png" alt="Title Icon">Search Filter</header>
+
+    <div class="padding-10 form-bg">
+
+      <fieldset class="fth">
+          <div>
+              <label>Nomor RM {HIDDEN}</label>
+              <input name="pid" type="text" value="{NO_RM}">
+          </div>
+      </fieldset>
+      <fieldset class="fth">
+          <div>
+              <label>{NAMA}</label>
+              <input name="keyword1" type="text" value="{VNAMA}">
+          </div>
+      </fieldset>
+      <!--
+      <fieldset class="fth">
+          <div>
+              <label>{Nama_Ibu}</label>
+              <input name="ortu" type="text" id="ortu" value="{ORTU}">
+          </div>
+      </fieldset>
+      -->
+      <fieldset class="fth">
+          <div>
+              <label>{ALAMAT}</label>
+              <input name="keyword2" type="text" value="{VALM}">
+          </div>
+      </fieldset>
+      <!--
+      <fieldset class="fth">
+          <div>
+              <label>{No.HP}</label>
+              <input name="keyword3" type="text" id="keyword3" value="{NOHP}">
+          </div>
+      </fieldset>
+      <fieldset class="fth">
+          <div>
+              <label>{No.Tlp.Rumah}</label>
+              <input name="ph_code" type="text" id="ph_code" value="{PHCODE}" style="width: 25%; float: left; margin-top: 0;"/><input name="ph_nr" type="text" id="ph_nr" value="{PHNR}" style="width: 75%"/>
+          </div>
+      </fieldset>
+    -->
+      <fieldset class="fth">
+          <div>
+              <label>{Tgl.Lahir}</label>
+              <input name="date_birth" type="text" id="date_birth" value="{LHR}" placeholder="{(Contoh:21-12-1998)}">
+          </div>
+      </fieldset>
+
+      <div class="clear-fix"></div>
+
+    </div>
+
+    <footer>
+      <div class="padding-5h">
+        <input type="button" class="btn" value="{PASIEN_BEBAS}" onClick="document.location.replace('?mod=patient_select&pid=0&cmd=view_detail&{SID}');">
+        <input type="submit" class="btn btn-primary" name="Submit" value="{FIND}"> 
+      </div>
+    </footer>
+
+
+  </form>
+
+</div>
+<!-- end patient_search_admit -->

@@ -1,0 +1,781 @@
+
+[10-May-2010 13:31:52] PHP Warning:  pg_connect() [<a href='function.pg-connect'>function.pg-connect</a>]: Unable to connect to PostgreSQL server: FATAL:  database &quot;teramedikv3_reloaded&quot; does not exist in /homealone/development2/sources/teramedikv3/cometchat/cometchat_init.php on line 96
+[10-May-2010 13:32:28] PHP Warning:  pg_connect() [<a href='function.pg-connect'>function.pg-connect</a>]: Unable to connect to PostgreSQL server: FATAL:  database &quot;teramedikv3_reloaded&quot; does not exist in /homealone/development2/sources/teramedikv3/cometchat/cometchat_init.php on line 96
+[10-May-2010 13:37:18] PHP Warning:  pg_query() [<a href='function.pg-query'>function.pg-query</a>]: Query failed: ERROR:  column web_users.foto does not exist
+LINE 2: ...      , web_users.lastvisit_date as lastactivity, web_users....
+                                                             ^ in /homealone/development2/sources/teramedikv3/cometchat/cometchat_receive.php on line 190
+[10-May-2010 13:37:18] PHP Warning:  pg_fetch_array() expects parameter 1 to be resource, boolean given in /homealone/development2/sources/teramedikv3/cometchat/cometchat_receive.php on line 194
+[10-May-2010 13:37:19] PHP Warning:  Cannot modify header information - headers already sent by (output started at /homealone/development2/sources/teramedikv3/cometchat/cometchat_receive.php:190) in /homealone/development2/sources/teramedikv3/cometchat/cometchat_receive.php on line 284
+[10-May-2010 13:37:39] PHP Warning:  pg_query() [<a href='function.pg-query'>function.pg-query</a>]: Query failed: ERROR:  column web_users.foto does not exist
+LINE 2: ...      , web_users.lastvisit_date as lastactivity, web_users....
+                                                             ^ in /homealone/development2/sources/teramedikv3/cometchat/cometchat_receive.php on line 190
+[10-May-2010 13:37:39] PHP Warning:  pg_fetch_array() expects parameter 1 to be resource, boolean given in /homealone/development2/sources/teramedikv3/cometchat/cometchat_receive.php on line 194
+[10-May-2010 13:37:39] PHP Warning:  Cannot modify header information - headers already sent by (output started at /homealone/development2/sources/teramedikv3/cometchat/cometchat_receive.php:190) in /homealone/development2/sources/teramedikv3/cometchat/cometchat_receive.php on line 284
+[10-May-2010 13:42:41] PHP Warning:  pg_query() [<a href='function.pg-query'>function.pg-query</a>]: Query failed: ERROR:  missing FROM-clause entry for table &quot;cometchat_cometchat_status&quot;
+LINE 3:        , web_users.pid as link, cometchat_cometchat_status.m...
+                                        ^ in /homealone/development2/sources/teramedikv3/cometchat/cometchat_receive.php on line 190
+[10-May-2010 13:42:41] PHP Warning:  pg_fetch_array() expects parameter 1 to be resource, boolean given in /homealone/development2/sources/teramedikv3/cometchat/cometchat_receive.php on line 194
+[10-May-2010 13:42:41] PHP Warning:  Cannot modify header information - headers already sent by (output started at /homealone/development2/sources/teramedikv3/cometchat/cometchat_receive.php:190) in /homealone/development2/sources/teramedikv3/cometchat/cometchat_receive.php on line 284
+[10-May-2010 13:51:52] PHP Warning:  pg_query() [<a href='function.pg-query'>function.pg-query</a>]: Query failed: ERROR:  syntax error at or near &quot;''&quot;
+LINE 2:        '' as link, c.message, c.status
+               ^ in /homealone/development2/sources/teramedikv3/cometchat/cometchat_receive.php on line 190
+[10-May-2010 13:51:52] PHP Warning:  pg_fetch_array() expects parameter 1 to be resource, boolean given in /homealone/development2/sources/teramedikv3/cometchat/cometchat_receive.php on line 194
+[10-May-2010 13:51:52] PHP Warning:  Cannot modify header information - headers already sent by (output started at /homealone/development2/sources/teramedikv3/cometchat/cometchat_receive.php:190) in /homealone/development2/sources/teramedikv3/cometchat/cometchat_receive.php on line 284
+[10-May-2010 13:54:04] PHP Warning:  pg_query() [<a href='function.pg-query'>function.pg-query</a>]: Query failed: ERROR:  syntax error at or near &quot;'?mod=nurse_detail&amp;pid='&quot;
+LINE 2:        '?mod=nurse_detail&amp;pid='||a.pid as link, c.message, c...
+               ^ in /homealone/development2/sources/teramedikv3/cometchat/cometchat_receive.php on line 190
+[10-May-2010 13:54:04] PHP Warning:  pg_fetch_array() expects parameter 1 to be resource, boolean given in /homealone/development2/sources/teramedikv3/cometchat/cometchat_receive.php on line 194
+[10-May-2010 13:54:04] PHP Warning:  Cannot modify header information - headers already sent by (output started at /homealone/development2/sources/teramedikv3/cometchat/cometchat_receive.php:190) in /homealone/development2/sources/teramedikv3/cometchat/cometchat_receive.php on line 284
+[10-May-2010 13:55:00] PHP Warning:  pg_query() [<a href='function.pg-query'>function.pg-query</a>]: Query failed: ERROR:  column c.pid does not exist
+LINE 5:      LEFT JOIN cometchat_status c ON (c.pid = a.pid)
+                                              ^ in /homealone/development2/sources/teramedikv3/cometchat/cometchat_receive.php on line 190
+[10-May-2010 13:55:00] PHP Warning:  pg_fetch_array() expects parameter 1 to be resource, boolean given in /homealone/development2/sources/teramedikv3/cometchat/cometchat_receive.php on line 194
+[10-May-2010 13:55:00] PHP Warning:  Cannot modify header information - headers already sent by (output started at /homealone/development2/sources/teramedikv3/cometchat/cometchat_receive.php:190) in /homealone/development2/sources/teramedikv3/cometchat/cometchat_receive.php on line 284
+[10-May-2010 14:10:28] PHP Warning:  pg_query() [<a href='function.pg-query'>function.pg-query</a>]: Query failed: ERROR:  table name &quot;person&quot; specified more than once in /homealone/development2/sources/teramedikv3/cometchat/cometchat_receive.php on line 190
+[10-May-2010 14:10:28] PHP Warning:  pg_fetch_array() expects parameter 1 to be resource, boolean given in /homealone/development2/sources/teramedikv3/cometchat/cometchat_receive.php on line 194
+[10-May-2010 14:10:28] PHP Warning:  Cannot modify header information - headers already sent by (output started at /homealone/development2/sources/teramedikv3/cometchat/cometchat_receive.php:190) in /homealone/development2/sources/teramedikv3/cometchat/cometchat_receive.php on line 284
+[10-May-2010 14:10:33] PHP Warning:  pg_query() [<a href='function.pg-query'>function.pg-query</a>]: Query failed: ERROR:  table name &quot;person&quot; specified more than once in /homealone/development2/sources/teramedikv3/cometchat/cometchat_receive.php on line 190
+[10-May-2010 14:10:33] PHP Warning:  pg_fetch_array() expects parameter 1 to be resource, boolean given in /homealone/development2/sources/teramedikv3/cometchat/cometchat_receive.php on line 194
+[10-May-2010 14:10:33] PHP Warning:  Cannot modify header information - headers already sent by (output started at /homealone/development2/sources/teramedikv3/cometchat/cometchat_receive.php:190) in /homealone/development2/sources/teramedikv3/cometchat/cometchat_receive.php on line 284
+[10-May-2010 14:41:50] PHP Warning:  pg_query() [<a href='function.pg-query'>function.pg-query</a>]: Query failed: ERROR:  column person.foto does not exist
+LINE 2: ...visit_date as lastactivity,  person.pid as link,  person.fot...
+                                                             ^ in /homealone/development2/sources/teramedikv3/cometchat/cometchat_getid.php on line 65
+[10-May-2010 14:41:50] PHP Warning:  pg_fetch_array() expects parameter 1 to be resource, boolean given in /homealone/development2/sources/teramedikv3/cometchat/cometchat_getid.php on line 69
+[10-May-2010 14:41:50] PHP Notice:  Undefined index:  message in /homealone/development2/sources/teramedikv3/cometchat/cometchat_getid.php on line 79
+[10-May-2010 14:41:50] PHP Notice:  Undefined index:  link in /homealone/development2/sources/teramedikv3/cometchat/cometchat_getid.php on line 83
+[10-May-2010 14:41:50] PHP Notice:  Undefined index:  avatar in /homealone/development2/sources/teramedikv3/cometchat/cometchat_getid.php on line 84
+[10-May-2010 14:41:50] PHP Notice:  Undefined index:  userid in /homealone/development2/sources/teramedikv3/cometchat/cometchat_getid.php on line 86
+[10-May-2010 14:41:50] PHP Notice:  Undefined index:  username in /homealone/development2/sources/teramedikv3/cometchat/cometchat_getid.php on line 86
+[10-May-2010 14:41:50] PHP Warning:  Cannot modify header information - headers already sent by (output started at /homealone/development2/sources/teramedikv3/cometchat/cometchat_getid.php:65) in /homealone/development2/sources/teramedikv3/cometchat/cometchat_getid.php on line 88
+[10-May-2010 14:42:05] PHP Warning:  pg_query() [<a href='function.pg-query'>function.pg-query</a>]: Query failed: ERROR:  column person.foto does not exist
+LINE 2: ...visit_date as lastactivity,  person.pid as link,  person.fot...
+                                                             ^ in /homealone/development2/sources/teramedikv3/cometchat/cometchat_getid.php on line 65
+[10-May-2010 14:42:05] PHP Warning:  pg_fetch_array() expects parameter 1 to be resource, boolean given in /homealone/development2/sources/teramedikv3/cometchat/cometchat_getid.php on line 69
+[10-May-2010 14:42:05] PHP Notice:  Undefined index:  message in /homealone/development2/sources/teramedikv3/cometchat/cometchat_getid.php on line 79
+[10-May-2010 14:42:05] PHP Notice:  Undefined index:  link in /homealone/development2/sources/teramedikv3/cometchat/cometchat_getid.php on line 83
+[10-May-2010 14:42:05] PHP Notice:  Undefined index:  avatar in /homealone/development2/sources/teramedikv3/cometchat/cometchat_getid.php on line 84
+[10-May-2010 14:42:05] PHP Notice:  Undefined index:  userid in /homealone/development2/sources/teramedikv3/cometchat/cometchat_getid.php on line 86
+[10-May-2010 14:42:05] PHP Notice:  Undefined index:  username in /homealone/development2/sources/teramedikv3/cometchat/cometchat_getid.php on line 86
+[10-May-2010 14:42:05] PHP Warning:  Cannot modify header information - headers already sent by (output started at /homealone/development2/sources/teramedikv3/cometchat/cometchat_getid.php:65) in /homealone/development2/sources/teramedikv3/cometchat/cometchat_getid.php on line 88
+[10-May-2010 14:49:44] PHP Warning:  pg_query() [<a href='function.pg-query'>function.pg-query</a>]: Query failed: ERROR:  column person.foto does not exist
+LINE 2: ...visit_date as lastactivity,  person.pid as link,  person.fot...
+                                                             ^ in /homealone/development2/sources/teramedikv3/cometchat/cometchat_getid.php on line 65
+[10-May-2010 14:49:44] PHP Warning:  pg_fetch_array() expects parameter 1 to be resource, boolean given in /homealone/development2/sources/teramedikv3/cometchat/cometchat_getid.php on line 69
+[10-May-2010 14:49:44] PHP Notice:  Undefined index:  message in /homealone/development2/sources/teramedikv3/cometchat/cometchat_getid.php on line 79
+[10-May-2010 14:49:44] PHP Notice:  Undefined index:  link in /homealone/development2/sources/teramedikv3/cometchat/cometchat_getid.php on line 83
+[10-May-2010 14:49:44] PHP Notice:  Undefined index:  avatar in /homealone/development2/sources/teramedikv3/cometchat/cometchat_getid.php on line 84
+[10-May-2010 14:49:44] PHP Notice:  Undefined index:  userid in /homealone/development2/sources/teramedikv3/cometchat/cometchat_getid.php on line 86
+[10-May-2010 14:49:44] PHP Notice:  Undefined index:  username in /homealone/development2/sources/teramedikv3/cometchat/cometchat_getid.php on line 86
+[10-May-2010 14:49:44] PHP Warning:  Cannot modify header information - headers already sent by (output started at /homealone/development2/sources/teramedikv3/cometchat/cometchat_getid.php:65) in /homealone/development2/sources/teramedikv3/cometchat/cometchat_getid.php on line 88
+[10-May-2010 14:50:52] PHP Warning:  pg_query() [<a href='function.pg-query'>function.pg-query</a>]: Query failed: ERROR:  column person.foto does not exist
+LINE 2: ...visit_date as lastactivity,  person.pid as link,  person.fot...
+                                                             ^ in /homealone/development2/sources/teramedikv3/cometchat/cometchat_getid.php on line 65
+[10-May-2010 14:50:52] PHP Warning:  pg_fetch_array() expects parameter 1 to be resource, boolean given in /homealone/development2/sources/teramedikv3/cometchat/cometchat_getid.php on line 69
+[10-May-2010 14:50:52] PHP Notice:  Undefined index:  message in /homealone/development2/sources/teramedikv3/cometchat/cometchat_getid.php on line 79
+[10-May-2010 14:50:52] PHP Notice:  Undefined index:  link in /homealone/development2/sources/teramedikv3/cometchat/cometchat_getid.php on line 83
+[10-May-2010 14:50:52] PHP Notice:  Undefined index:  avatar in /homealone/development2/sources/teramedikv3/cometchat/cometchat_getid.php on line 84
+[10-May-2010 14:50:52] PHP Notice:  Undefined index:  userid in /homealone/development2/sources/teramedikv3/cometchat/cometchat_getid.php on line 86
+[10-May-2010 14:50:52] PHP Notice:  Undefined index:  username in /homealone/development2/sources/teramedikv3/cometchat/cometchat_getid.php on line 86
+[10-May-2010 14:50:52] PHP Warning:  Cannot modify header information - headers already sent by (output started at /homealone/development2/sources/teramedikv3/cometchat/cometchat_getid.php:65) in /homealone/development2/sources/teramedikv3/cometchat/cometchat_getid.php on line 88
+[10-May-2010 14:53:38] PHP Warning:  pg_query() [<a href='function.pg-query'>function.pg-query</a>]: Query failed: ERROR:  column person.foto does not exist
+LINE 2: ...visit_date as lastactivity,  person.pid as link,  person.fot...
+                                                             ^ in /homealone/development2/sources/teramedikv3/cometchat/cometchat_getid.php on line 65
+[10-May-2010 14:53:38] PHP Warning:  pg_fetch_array() expects parameter 1 to be resource, boolean given in /homealone/development2/sources/teramedikv3/cometchat/cometchat_getid.php on line 69
+[10-May-2010 14:53:38] PHP Notice:  Undefined index:  message in /homealone/development2/sources/teramedikv3/cometchat/cometchat_getid.php on line 79
+[10-May-2010 14:53:38] PHP Notice:  Undefined index:  link in /homealone/development2/sources/teramedikv3/cometchat/cometchat_getid.php on line 83
+[10-May-2010 14:53:38] PHP Notice:  Undefined index:  avatar in /homealone/development2/sources/teramedikv3/cometchat/cometchat_getid.php on line 84
+[10-May-2010 14:53:38] PHP Notice:  Undefined index:  userid in /homealone/development2/sources/teramedikv3/cometchat/cometchat_getid.php on line 86
+[10-May-2010 14:53:38] PHP Notice:  Undefined index:  username in /homealone/development2/sources/teramedikv3/cometchat/cometchat_getid.php on line 86
+[10-May-2010 14:53:38] PHP Warning:  Cannot modify header information - headers already sent by (output started at /homealone/development2/sources/teramedikv3/cometchat/cometchat_getid.php:65) in /homealone/development2/sources/teramedikv3/cometchat/cometchat_getid.php on line 88
+[10-May-2010 14:53:50] PHP Warning:  pg_query() [<a href='function.pg-query'>function.pg-query</a>]: Query failed: ERROR:  column person.foto does not exist
+LINE 2: ...visit_date as lastactivity,  person.pid as link,  person.fot...
+                                                             ^ in /homealone/development2/sources/teramedikv3/cometchat/cometchat_getid.php on line 65
+[10-May-2010 14:53:50] PHP Warning:  pg_fetch_array() expects parameter 1 to be resource, boolean given in /homealone/development2/sources/teramedikv3/cometchat/cometchat_getid.php on line 69
+[10-May-2010 14:53:50] PHP Notice:  Undefined index:  message in /homealone/development2/sources/teramedikv3/cometchat/cometchat_getid.php on line 79
+[10-May-2010 14:53:50] PHP Notice:  Undefined index:  link in /homealone/development2/sources/teramedikv3/cometchat/cometchat_getid.php on line 83
+[10-May-2010 14:53:50] PHP Notice:  Undefined index:  avatar in /homealone/development2/sources/teramedikv3/cometchat/cometchat_getid.php on line 84
+[10-May-2010 14:53:50] PHP Notice:  Undefined index:  userid in /homealone/development2/sources/teramedikv3/cometchat/cometchat_getid.php on line 86
+[10-May-2010 14:53:50] PHP Notice:  Undefined index:  username in /homealone/development2/sources/teramedikv3/cometchat/cometchat_getid.php on line 86
+[10-May-2010 14:53:50] PHP Warning:  Cannot modify header information - headers already sent by (output started at /homealone/development2/sources/teramedikv3/cometchat/cometchat_getid.php:65) in /homealone/development2/sources/teramedikv3/cometchat/cometchat_getid.php on line 88
+[10-May-2010 14:58:13] PHP Warning:  pg_query() [<a href='function.pg-query'>function.pg-query</a>]: Query failed: ERROR:  column person.foto does not exist
+LINE 3:        ,CASE WHEN COALESCE(person.foto,'') &lt;&gt; '' THEN person...
+                                   ^ in /homealone/development2/sources/teramedikv3/cometchat/cometchat_receive.php on line 190
+[10-May-2010 14:58:13] PHP Warning:  pg_fetch_array() expects parameter 1 to be resource, boolean given in /homealone/development2/sources/teramedikv3/cometchat/cometchat_receive.php on line 194
+[10-May-2010 14:58:13] PHP Warning:  Cannot modify header information - headers already sent by (output started at /homealone/development2/sources/teramedikv3/cometchat/cometchat_receive.php:190) in /homealone/development2/sources/teramedikv3/cometchat/cometchat_receive.php on line 284
+[10-May-2010 14:58:15] PHP Warning:  pg_query() [<a href='function.pg-query'>function.pg-query</a>]: Query failed: ERROR:  column person.foto does not exist
+LINE 3:        ,CASE WHEN COALESCE(person.foto,'') &lt;&gt; '' THEN person...
+                                   ^ in /homealone/development2/sources/teramedikv3/cometchat/cometchat_receive.php on line 190
+[10-May-2010 14:58:15] PHP Warning:  pg_fetch_array() expects parameter 1 to be resource, boolean given in /homealone/development2/sources/teramedikv3/cometchat/cometchat_receive.php on line 194
+[10-May-2010 14:58:15] PHP Warning:  Cannot modify header information - headers already sent by (output started at /homealone/development2/sources/teramedikv3/cometchat/cometchat_receive.php:190) in /homealone/development2/sources/teramedikv3/cometchat/cometchat_receive.php on line 284
+[10-May-2010 14:58:26] PHP Warning:  pg_query() [<a href='function.pg-query'>function.pg-query</a>]: Query failed: ERROR:  column person.foto does not exist
+LINE 3:        ,CASE WHEN COALESCE(person.foto,'') &lt;&gt; '' THEN person...
+                                   ^ in /homealone/development2/sources/teramedikv3/cometchat/cometchat_receive.php on line 190
+[10-May-2010 14:58:26] PHP Warning:  pg_fetch_array() expects parameter 1 to be resource, boolean given in /homealone/development2/sources/teramedikv3/cometchat/cometchat_receive.php on line 194
+[10-May-2010 14:58:26] PHP Warning:  Cannot modify header information - headers already sent by (output started at /homealone/development2/sources/teramedikv3/cometchat/cometchat_receive.php:190) in /homealone/development2/sources/teramedikv3/cometchat/cometchat_receive.php on line 284
+[10-May-2010 14:58:38] PHP Warning:  pg_query() [<a href='function.pg-query'>function.pg-query</a>]: Query failed: ERROR:  column person.foto does not exist
+LINE 3:        ,CASE WHEN COALESCE(person.foto,'') &lt;&gt; '' THEN person...
+                                   ^ in /homealone/development2/sources/teramedikv3/cometchat/cometchat_receive.php on line 190
+[10-May-2010 14:58:38] PHP Warning:  pg_fetch_array() expects parameter 1 to be resource, boolean given in /homealone/development2/sources/teramedikv3/cometchat/cometchat_receive.php on line 194
+[10-May-2010 14:58:38] PHP Warning:  Cannot modify header information - headers already sent by (output started at /homealone/development2/sources/teramedikv3/cometchat/cometchat_receive.php:190) in /homealone/development2/sources/teramedikv3/cometchat/cometchat_receive.php on line 284
+[11-May-2010 09:37:36] PHP Notice:  Undefined variable: xn in /homealone/development2/sources/teramedikv3/cometchat/cometchat_receive.php on line 210
+[11-May-2010 09:37:36] PHP Warning:  Cannot modify header information - headers already sent by (output started at /homealone/development2/sources/teramedikv3/cometchat/cometchat_receive.php:210) in /homealone/development2/sources/teramedikv3/cometchat/cometchat_receive.php on line 285
+[11-May-2010 09:38:01] PHP Notice:  Undefined variable: xn in /homealone/development2/sources/teramedikv3/cometchat/cometchat_receive.php on line 210
+[11-May-2010 09:38:02] PHP Warning:  Cannot modify header information - headers already sent by (output started at /homealone/development2/sources/teramedikv3/cometchat/cometchat_receive.php:210) in /homealone/development2/sources/teramedikv3/cometchat/cometchat_receive.php on line 285
+[11-May-2010 09:38:18] PHP Notice:  Undefined variable: xn in /homealone/development2/sources/teramedikv3/cometchat/cometchat_receive.php on line 210
+[11-May-2010 09:38:18] PHP Warning:  Cannot modify header information - headers already sent by (output started at /homealone/development2/sources/teramedikv3/cometchat/cometchat_receive.php:210) in /homealone/development2/sources/teramedikv3/cometchat/cometchat_receive.php on line 285
+[29-Jun-2010 14:04:34] PHP Notice:  Undefined index:  timedifference in /homealone/development2/sources/teramedikv3/cometchat/cometchat_receive.php on line 260
+[29-Jun-2010 14:04:34] PHP Notice:  Undefined index:  timedifference in /homealone/development2/sources/teramedikv3/cometchat/cometchat_receive.php on line 260
+[29-Jun-2010 14:04:34] PHP Notice:  Undefined index:  timedifference in /homealone/development2/sources/teramedikv3/cometchat/cometchat_receive.php on line 260
+[29-Jun-2010 14:04:34] PHP Warning:  Cannot modify header information - headers already sent by (output started at /homealone/development2/sources/teramedikv3/cometchat/cometchat_receive.php:260) in /homealone/development2/sources/teramedikv3/cometchat/cometchat_receive.php on line 285
+[30-Jun-2010 10:50:08] PHP Notice:  Undefined index:  timedifference in /homealone/development2/sources/teramedikv3/cometchat/cometchat_receive.php on line 260
+[30-Jun-2010 10:50:08] PHP Warning:  Cannot modify header information - headers already sent by (output started at /homealone/development2/sources/teramedikv3/cometchat/cometchat_receive.php:260) in /homealone/development2/sources/teramedikv3/cometchat/cometchat_receive.php on line 285
+[30-Jun-2010 10:50:09] PHP Notice:  Undefined index:  timedifference in /homealone/development2/sources/teramedikv3/cometchat/cometchat_receive.php on line 260
+[30-Jun-2010 10:50:09] PHP Warning:  Cannot modify header information - headers already sent by (output started at /homealone/development2/sources/teramedikv3/cometchat/cometchat_receive.php:260) in /homealone/development2/sources/teramedikv3/cometchat/cometchat_receive.php on line 285
+[11-Aug-2010 08:54:13] PHP Notice:  Undefined index:  message in /homealone/development2/sources/teramedikv3/cometchat/cometchat_getid.php on line 79
+[11-Aug-2010 08:54:13] PHP Notice:  Undefined index:  link in /homealone/development2/sources/teramedikv3/cometchat/cometchat_getid.php on line 83
+[11-Aug-2010 08:54:13] PHP Notice:  Undefined index:  avatar in /homealone/development2/sources/teramedikv3/cometchat/cometchat_getid.php on line 84
+[11-Aug-2010 08:54:13] PHP Notice:  Undefined index:  userid in /homealone/development2/sources/teramedikv3/cometchat/cometchat_getid.php on line 86
+[11-Aug-2010 08:54:13] PHP Notice:  Undefined index:  username in /homealone/development2/sources/teramedikv3/cometchat/cometchat_getid.php on line 86
+[11-Aug-2010 08:54:13] PHP Warning:  Cannot modify header information - headers already sent by (output started at /homealone/development2/sources/teramedikv3/cometchat/cometchat_getid.php:79) in /homealone/development2/sources/teramedikv3/cometchat/cometchat_getid.php on line 88
+[11-Aug-2010 08:56:42] PHP Notice:  Undefined index:  message in /homealone/development2/sources/teramedikv3/cometchat/cometchat_getid.php on line 79
+[11-Aug-2010 08:56:42] PHP Notice:  Undefined index:  link in /homealone/development2/sources/teramedikv3/cometchat/cometchat_getid.php on line 83
+[11-Aug-2010 08:56:42] PHP Notice:  Undefined index:  avatar in /homealone/development2/sources/teramedikv3/cometchat/cometchat_getid.php on line 84
+[11-Aug-2010 08:56:42] PHP Notice:  Undefined index:  userid in /homealone/development2/sources/teramedikv3/cometchat/cometchat_getid.php on line 86
+[11-Aug-2010 08:56:42] PHP Notice:  Undefined index:  username in /homealone/development2/sources/teramedikv3/cometchat/cometchat_getid.php on line 86
+[11-Aug-2010 08:56:42] PHP Warning:  Cannot modify header information - headers already sent by (output started at /homealone/development2/sources/teramedikv3/cometchat/cometchat_getid.php:79) in /homealone/development2/sources/teramedikv3/cometchat/cometchat_getid.php on line 88
+[11-Aug-2010 08:56:43] PHP Notice:  Undefined index:  message in /homealone/development2/sources/teramedikv3/cometchat/cometchat_getid.php on line 79
+[11-Aug-2010 08:56:43] PHP Notice:  Undefined index:  link in /homealone/development2/sources/teramedikv3/cometchat/cometchat_getid.php on line 83
+[11-Aug-2010 08:56:43] PHP Notice:  Undefined index:  avatar in /homealone/development2/sources/teramedikv3/cometchat/cometchat_getid.php on line 84
+[11-Aug-2010 08:56:43] PHP Notice:  Undefined index:  userid in /homealone/development2/sources/teramedikv3/cometchat/cometchat_getid.php on line 86
+[11-Aug-2010 08:56:43] PHP Notice:  Undefined index:  username in /homealone/development2/sources/teramedikv3/cometchat/cometchat_getid.php on line 86
+[11-Aug-2010 08:56:43] PHP Warning:  Cannot modify header information - headers already sent by (output started at /homealone/development2/sources/teramedikv3/cometchat/cometchat_getid.php:79) in /homealone/development2/sources/teramedikv3/cometchat/cometchat_getid.php on line 88
+[11-Aug-2010 08:56:44] PHP Notice:  Undefined index:  message in /homealone/development2/sources/teramedikv3/cometchat/cometchat_getid.php on line 79
+[11-Aug-2010 08:56:44] PHP Notice:  Undefined index:  link in /homealone/development2/sources/teramedikv3/cometchat/cometchat_getid.php on line 83
+[11-Aug-2010 08:56:44] PHP Notice:  Undefined index:  avatar in /homealone/development2/sources/teramedikv3/cometchat/cometchat_getid.php on line 84
+[11-Aug-2010 08:56:44] PHP Notice:  Undefined index:  userid in /homealone/development2/sources/teramedikv3/cometchat/cometchat_getid.php on line 86
+[11-Aug-2010 08:56:44] PHP Notice:  Undefined index:  username in /homealone/development2/sources/teramedikv3/cometchat/cometchat_getid.php on line 86
+[11-Aug-2010 08:56:44] PHP Warning:  Cannot modify header information - headers already sent by (output started at /homealone/development2/sources/teramedikv3/cometchat/cometchat_getid.php:79) in /homealone/development2/sources/teramedikv3/cometchat/cometchat_getid.php on line 88
+[16-Aug-2010 16:57:17] PHP Warning:  pg_connect() [<a href='function.pg-connect'>function.pg-connect</a>]: Unable to connect to PostgreSQL server: FATAL:  database &quot;teramedikv3_reloaded2&quot; does not exist in /homealone/development2/sources/teramedikv3/cometchat/cometchat_init.php on line 96
+[16-Aug-2010 16:57:17] PHP Warning:  pg_connect() [<a href='function.pg-connect'>function.pg-connect</a>]: Unable to connect to PostgreSQL server: FATAL:  database &quot;teramedikv3_reloaded2&quot; does not exist in /homealone/development2/sources/teramedikv3/cometchat/cometchat_init.php on line 96
+[16-Aug-2010 16:57:17] PHP Warning:  pg_connect() [<a href='function.pg-connect'>function.pg-connect</a>]: Unable to connect to PostgreSQL server: FATAL:  database &quot;teramedikv3_reloaded2&quot; does not exist in /homealone/development2/sources/teramedikv3/cometchat/cometchat_init.php on line 96
+[16-Aug-2010 16:57:17] PHP Warning:  pg_connect() [<a href='function.pg-connect'>function.pg-connect</a>]: Unable to connect to PostgreSQL server: FATAL:  database &quot;teramedikv3_reloaded2&quot; does not exist in /homealone/development2/sources/teramedikv3/cometchat/cometchat_init.php on line 96
+[17-Sep-2010 16:15:01] PHP Warning:  pg_connect() [<a href='function.pg-connect'>function.pg-connect</a>]: Unable to connect to PostgreSQL server: could not connect to server: Connection refused
+	Is the server running on host &quot;192.168.0.19&quot; and accepting
+	TCP/IP connections on port 5433? in /homealone/development2/sources/teramedikv3/cometchat/cometchat_init.php on line 96
+[17-Sep-2010 16:15:01] PHP Warning:  pg_connect() [<a href='function.pg-connect'>function.pg-connect</a>]: Unable to connect to PostgreSQL server: could not connect to server: Connection refused
+	Is the server running on host &quot;192.168.0.19&quot; and accepting
+	TCP/IP connections on port 5433? in /homealone/development2/sources/teramedikv3/cometchat/cometchat_init.php on line 96
+[17-Sep-2010 16:15:03] PHP Warning:  pg_connect() [<a href='function.pg-connect'>function.pg-connect</a>]: Unable to connect to PostgreSQL server: could not connect to server: Connection refused
+	Is the server running on host &quot;192.168.0.19&quot; and accepting
+	TCP/IP connections on port 5433? in /homealone/development2/sources/teramedikv3/cometchat/cometchat_init.php on line 96
+[01-Oct-2010 15:20:31] PHP Warning:  pg_connect() [<a href='function.pg-connect'>function.pg-connect</a>]: Unable to connect to PostgreSQL server: FATAL:  the database system is in recovery mode
+FATAL:  the database system is in recovery mode in /homealone/development2/sources/teramedikv3/cometchat/cometchat_init.php on line 96
+[07-Jun-2012 12:18:26] PHP Warning:  pg_connect() [<a href='function.pg-connect'>function.pg-connect</a>]: Unable to connect to PostgreSQL server: FATAL:  the database system is in recovery mode
+FATAL:  the database system is in recovery mode in /homealone/development2/sources/teramedikv3.1/cometchat/cometchat_init.php on line 96
+[07-Jun-2012 12:18:27] PHP Warning:  pg_query() [<a href='function.pg-query'>function.pg-query</a>]: Query failed: server closed the connection unexpectedly
+	This probably means the server terminated abnormally
+	before or while processing the request. in /homealone/development2/sources/teramedikv3.1/cometchat/cometchat_receive.php on line 108
+[07-Jun-2012 12:18:27] PHP Warning:  Cannot modify header information - headers already sent by (output started at /homealone/development2/sources/teramedikv3.1/cometchat/cometchat_receive.php:108) in /homealone/development2/sources/teramedikv3.1/cometchat/cometchat_receive.php on line 284
+[07-Jun-2012 12:18:27] PHP Warning:  pg_connect() [<a href='function.pg-connect'>function.pg-connect</a>]: Unable to connect to PostgreSQL server: FATAL:  the database system is in recovery mode
+FATAL:  the database system is in recovery mode in /homealone/development2/sources/teramedikv3.1/cometchat/cometchat_init.php on line 96
+[08-Jun-2012 16:20:55] PHP Notice:  Undefined index:  timedifference in /homealone/development2/sources/teramedikv3.1/cometchat/cometchat_receive.php on line 259
+[08-Jun-2012 16:20:55] PHP Warning:  Cannot modify header information - headers already sent by (output started at /homealone/development2/sources/teramedikv3.1/cometchat/cometchat_receive.php:259) in /homealone/development2/sources/teramedikv3.1/cometchat/cometchat_receive.php on line 284
+[13-Jun-2012 09:45:27] PHP Notice:  Undefined index:  message in /homealone/development2/sources/teramedikv3.1/cometchat/cometchat_getid.php on line 79
+[13-Jun-2012 09:45:27] PHP Notice:  Undefined index:  link in /homealone/development2/sources/teramedikv3.1/cometchat/cometchat_getid.php on line 83
+[13-Jun-2012 09:45:27] PHP Notice:  Undefined index:  avatar in /homealone/development2/sources/teramedikv3.1/cometchat/cometchat_getid.php on line 84
+[13-Jun-2012 09:45:27] PHP Notice:  Undefined index:  userid in /homealone/development2/sources/teramedikv3.1/cometchat/cometchat_getid.php on line 86
+[13-Jun-2012 09:45:27] PHP Notice:  Undefined index:  username in /homealone/development2/sources/teramedikv3.1/cometchat/cometchat_getid.php on line 86
+[13-Jun-2012 09:45:27] PHP Warning:  Cannot modify header information - headers already sent by (output started at /homealone/development2/sources/teramedikv3.1/cometchat/cometchat_getid.php:79) in /homealone/development2/sources/teramedikv3.1/cometchat/cometchat_getid.php on line 88
+[13-Jun-2012 09:59:44] PHP Warning:  pg_connect() [<a href='function.pg-connect'>function.pg-connect</a>]: Unable to connect to PostgreSQL server: FATAL:  database &quot;teramedikv3.1&quot; does not exist
+DETAIL:  It seems to have just been dropped or renamed. in /homealone/development2/sources/teramedikv3.1/cometchat/cometchat_init.php on line 96
+[13-Jun-2012 09:59:46] PHP Warning:  pg_connect() [<a href='function.pg-connect'>function.pg-connect</a>]: Unable to connect to PostgreSQL server: FATAL:  database &quot;teramedikv3.1&quot; does not exist in /homealone/development2/sources/teramedikv3.1/cometchat/cometchat_init.php on line 96
+[13-Jun-2012 09:59:48] PHP Warning:  pg_connect() [<a href='function.pg-connect'>function.pg-connect</a>]: Unable to connect to PostgreSQL server: FATAL:  database &quot;teramedikv3.1&quot; does not exist in /homealone/development2/sources/teramedikv3.1/cometchat/cometchat_init.php on line 96
+[13-Jun-2012 09:59:48] PHP Warning:  pg_connect() [<a href='function.pg-connect'>function.pg-connect</a>]: Unable to connect to PostgreSQL server: FATAL:  database &quot;teramedikv3.1&quot; does not exist in /homealone/development2/sources/teramedikv3.1/cometchat/cometchat_init.php on line 96
+[13-Jun-2012 09:59:50] PHP Warning:  pg_connect() [<a href='function.pg-connect'>function.pg-connect</a>]: Unable to connect to PostgreSQL server: FATAL:  database &quot;teramedikv3.1&quot; does not exist in /homealone/development2/sources/teramedikv3.1/cometchat/cometchat_init.php on line 96
+[13-Jun-2012 09:59:51] PHP Warning:  pg_connect() [<a href='function.pg-connect'>function.pg-connect</a>]: Unable to connect to PostgreSQL server: FATAL:  database &quot;teramedikv3.1&quot; does not exist in /homealone/development2/sources/teramedikv3.1/cometchat/cometchat_init.php on line 96
+[13-Jun-2012 09:59:51] PHP Warning:  pg_connect() [<a href='function.pg-connect'>function.pg-connect</a>]: Unable to connect to PostgreSQL server: FATAL:  database &quot;teramedikv3.1&quot; does not exist in /homealone/development2/sources/teramedikv3.1/cometchat/cometchat_init.php on line 96
+[13-Jun-2012 09:59:52] PHP Warning:  pg_connect() [<a href='function.pg-connect'>function.pg-connect</a>]: Unable to connect to PostgreSQL server: FATAL:  database &quot;teramedikv3.1&quot; does not exist in /homealone/development2/sources/teramedikv3.1/cometchat/cometchat_init.php on line 96
+[17-May-2013 10:52:53] PHP Warning:  pg_query() [<a href='function.pg-query'>function.pg-query</a>]: Query failed: ERROR:  relation &quot;cometchat_status&quot; does not exist
+LINE 7:      LEFT JOIN cometchat_status on person.pid = cometchat_st...
+                       ^ in /homealone/development3/teramedik/devel/family_new/cometchat/cometchat_receive.php on line 189
+[17-May-2013 10:52:53] PHP Warning:  pg_fetch_array() expects parameter 1 to be resource, boolean given in /homealone/development3/teramedik/devel/family_new/cometchat/cometchat_receive.php on line 193
+[17-May-2013 10:52:53] PHP Warning:  Cannot modify header information - headers already sent by (output started at /homealone/development3/teramedik/devel/family_new/cometchat/cometchat_receive.php:189) in /homealone/development3/teramedik/devel/family_new/cometchat/cometchat_receive.php on line 284
+[14-Jun-2013 09:28:17] PHP Warning:  pg_query() [<a href='function.pg-query'>function.pg-query</a>]: Query failed: ERROR:  relation &quot;cometchat&quot; does not exist
+LINE 1: select id from cometchat order by id desc limit 1
+                       ^ in /homealone/development3/teramedik/devel/family_new/cometchat/cometchat_receive.php on line 164
+[14-Jun-2013 09:28:17] PHP Warning:  pg_fetch_array() expects parameter 1 to be resource, boolean given in /homealone/development3/teramedik/devel/family_new/cometchat/cometchat_receive.php on line 166
+[14-Jun-2013 09:28:17] PHP Warning:  pg_query() [<a href='function.pg-query'>function.pg-query</a>]: Query failed: ERROR:  relation &quot;cometchat&quot; does not exist
+LINE 2:      FROM cometchat 
+                  ^ in /homealone/development3/teramedik/devel/family_new/cometchat/cometchat_receive.php on line 243
+[14-Jun-2013 09:28:17] PHP Warning:  pg_fetch_array() expects parameter 1 to be resource, boolean given in /homealone/development3/teramedik/devel/family_new/cometchat/cometchat_receive.php on line 246
+[14-Jun-2013 09:28:17] PHP Warning:  pg_query() [<a href='function.pg-query'>function.pg-query</a>]: Query failed: ERROR:  relation &quot;person&quot; does not exist
+LINE 1: update person set lastvisit_date = '2013-06-14 09:28:17' whe...
+               ^ in /homealone/development3/teramedik/devel/family_new/cometchat/cometchat_receive.php on line 108
+[14-Jun-2013 09:28:17] PHP Warning:  Cannot modify header information - headers already sent by (output started at /homealone/development3/teramedik/devel/family_new/cometchat/cometchat_receive.php:164) in /homealone/development3/teramedik/devel/family_new/cometchat/cometchat_receive.php on line 284
+[27-Aug-2013 11:09:10] PHP Warning:  pg_connect() [<a href='function.pg-connect'>function.pg-connect</a>]: Unable to connect to PostgreSQL server: FATAL:  the database system is shutting down
+FATAL:  the database system is shutting down in /homealone/development3/teramedik/devel/family_new/cometchat/cometchat_init.php on line 96
+[27-Aug-2013 11:09:15] PHP Warning:  pg_connect() [<a href='function.pg-connect'>function.pg-connect</a>]: Unable to connect to PostgreSQL server: could not connect to server: Connection refused
+	Is the server running on host &quot;localhost&quot; and accepting
+	TCP/IP connections on port 5433? in /homealone/development3/teramedik/devel/family_new/cometchat/cometchat_init.php on line 96
+[13-Sep-2013 15:07:23] PHP Warning:  pg_query() [<a href='function.pg-query'>function.pg-query</a>]: Query failed: ERROR:  relation &quot;cometchat&quot; does not exist
+LINE 1: select id from cometchat order by id desc limit 1
+                       ^ in /homealone/development3/teramedik/devel/family_new/cometchat/cometchat_receive.php on line 164
+[13-Sep-2013 15:07:23] PHP Warning:  pg_fetch_array() expects parameter 1 to be resource, boolean given in /homealone/development3/teramedik/devel/family_new/cometchat/cometchat_receive.php on line 166
+[13-Sep-2013 15:07:23] PHP Warning:  pg_query() [<a href='function.pg-query'>function.pg-query</a>]: Query failed: ERROR:  relation &quot;cometchat&quot; does not exist
+LINE 2:      FROM cometchat 
+                  ^ in /homealone/development3/teramedik/devel/family_new/cometchat/cometchat_receive.php on line 243
+[13-Sep-2013 15:07:23] PHP Warning:  pg_fetch_array() expects parameter 1 to be resource, boolean given in /homealone/development3/teramedik/devel/family_new/cometchat/cometchat_receive.php on line 246
+[13-Sep-2013 15:07:23] PHP Warning:  pg_query() [<a href='function.pg-query'>function.pg-query</a>]: Query failed: ERROR:  relation &quot;person&quot; does not exist
+LINE 1: update person set lastvisit_date = '2013-09-13 15:07:23' whe...
+               ^ in /homealone/development3/teramedik/devel/family_new/cometchat/cometchat_receive.php on line 108
+[13-Sep-2013 15:07:23] PHP Warning:  Cannot modify header information - headers already sent by (output started at /homealone/development3/teramedik/devel/family_new/cometchat/cometchat_receive.php:164) in /homealone/development3/teramedik/devel/family_new/cometchat/cometchat_receive.php on line 284
+[03-Oct-2013 17:18:36] PHP Warning:  pg_query() [<a href='function.pg-query'>function.pg-query</a>]: Query failed: ERROR:  relation &quot;cometchat&quot; does not exist
+LINE 1: select id from cometchat order by id desc limit 1
+                       ^ in /homealone/development3/teramedik/devel/family_new/cometchat/cometchat_receive.php on line 164
+[03-Oct-2013 17:18:36] PHP Warning:  pg_fetch_array() expects parameter 1 to be resource, boolean given in /homealone/development3/teramedik/devel/family_new/cometchat/cometchat_receive.php on line 166
+[03-Oct-2013 17:18:36] PHP Warning:  pg_query() [<a href='function.pg-query'>function.pg-query</a>]: Query failed: ERROR:  relation &quot;cometchat&quot; does not exist
+LINE 2:      FROM cometchat 
+                  ^ in /homealone/development3/teramedik/devel/family_new/cometchat/cometchat_receive.php on line 243
+[03-Oct-2013 17:18:36] PHP Warning:  pg_fetch_array() expects parameter 1 to be resource, boolean given in /homealone/development3/teramedik/devel/family_new/cometchat/cometchat_receive.php on line 246
+[03-Oct-2013 17:18:36] PHP Warning:  pg_query() [<a href='function.pg-query'>function.pg-query</a>]: Query failed: ERROR:  relation &quot;person&quot; does not exist
+LINE 1: update person set lastvisit_date = '2013-10-03 17:18:36' whe...
+               ^ in /homealone/development3/teramedik/devel/family_new/cometchat/cometchat_receive.php on line 108
+[03-Oct-2013 17:18:36] PHP Warning:  Cannot modify header information - headers already sent by (output started at /homealone/development3/teramedik/devel/family_new/cometchat/cometchat_receive.php:164) in /homealone/development3/teramedik/devel/family_new/cometchat/cometchat_receive.php on line 284
+[07-Oct-2013 11:17:00] PHP Warning:  pg_query() [<a href='function.pg-query'>function.pg-query</a>]: Query failed: ERROR:  relation &quot;cometchat&quot; does not exist
+LINE 1: select id from cometchat order by id desc limit 1
+                       ^ in /homealone/development3/teramedik/devel/family_new/cometchat/cometchat_receive.php on line 164
+[07-Oct-2013 11:17:00] PHP Warning:  pg_fetch_array() expects parameter 1 to be resource, boolean given in /homealone/development3/teramedik/devel/family_new/cometchat/cometchat_receive.php on line 166
+[07-Oct-2013 11:17:00] PHP Warning:  pg_query() [<a href='function.pg-query'>function.pg-query</a>]: Query failed: ERROR:  relation &quot;cometchat&quot; does not exist
+LINE 2:      FROM cometchat 
+                  ^ in /homealone/development3/teramedik/devel/family_new/cometchat/cometchat_receive.php on line 243
+[07-Oct-2013 11:17:00] PHP Warning:  pg_fetch_array() expects parameter 1 to be resource, boolean given in /homealone/development3/teramedik/devel/family_new/cometchat/cometchat_receive.php on line 246
+[07-Oct-2013 11:17:00] PHP Warning:  pg_query() [<a href='function.pg-query'>function.pg-query</a>]: Query failed: ERROR:  relation &quot;person&quot; does not exist
+LINE 1: update person set lastvisit_date = '2013-10-07 11:17:00' whe...
+               ^ in /homealone/development3/teramedik/devel/family_new/cometchat/cometchat_receive.php on line 108
+[07-Oct-2013 11:17:00] PHP Warning:  Cannot modify header information - headers already sent by (output started at /homealone/development3/teramedik/devel/family_new/cometchat/cometchat_receive.php:164) in /homealone/development3/teramedik/devel/family_new/cometchat/cometchat_receive.php on line 284
+[17-Oct-2013 11:16:16] PHP Warning:  pg_query() [<a href='function.pg-query'>function.pg-query</a>]: Query failed: ERROR:  relation &quot;cometchat&quot; does not exist
+LINE 1: select id from cometchat order by id desc limit 1
+                       ^ in /homealone/development3/teramedik/devel/family_new/cometchat/cometchat_receive.php on line 164
+[17-Oct-2013 11:16:16] PHP Warning:  pg_fetch_array() expects parameter 1 to be resource, boolean given in /homealone/development3/teramedik/devel/family_new/cometchat/cometchat_receive.php on line 166
+[17-Oct-2013 11:16:16] PHP Warning:  pg_query() [<a href='function.pg-query'>function.pg-query</a>]: Query failed: ERROR:  relation &quot;cometchat&quot; does not exist
+LINE 2:      FROM cometchat 
+                  ^ in /homealone/development3/teramedik/devel/family_new/cometchat/cometchat_receive.php on line 243
+[17-Oct-2013 11:16:16] PHP Warning:  pg_fetch_array() expects parameter 1 to be resource, boolean given in /homealone/development3/teramedik/devel/family_new/cometchat/cometchat_receive.php on line 246
+[17-Oct-2013 11:16:16] PHP Warning:  Cannot modify header information - headers already sent by (output started at /homealone/development3/teramedik/devel/family_new/cometchat/cometchat_receive.php:164) in /homealone/development3/teramedik/devel/family_new/cometchat/cometchat_receive.php on line 284
+[01-Nov-2013 15:18:43] PHP Warning:  pg_query() [<a href='function.pg-query'>function.pg-query</a>]: Query failed: ERROR:  relation &quot;cometchat&quot; does not exist
+LINE 1: select id from cometchat order by id desc limit 1
+                       ^ in /homealone/development3/teramedik/devel/family_new/cometchat/cometchat_receive.php on line 164
+[01-Nov-2013 15:18:43] PHP Warning:  pg_fetch_array() expects parameter 1 to be resource, boolean given in /homealone/development3/teramedik/devel/family_new/cometchat/cometchat_receive.php on line 166
+[01-Nov-2013 15:18:43] PHP Warning:  pg_query() [<a href='function.pg-query'>function.pg-query</a>]: Query failed: ERROR:  relation &quot;cometchat&quot; does not exist
+LINE 2:      FROM cometchat 
+                  ^ in /homealone/development3/teramedik/devel/family_new/cometchat/cometchat_receive.php on line 243
+[01-Nov-2013 15:18:43] PHP Warning:  pg_fetch_array() expects parameter 1 to be resource, boolean given in /homealone/development3/teramedik/devel/family_new/cometchat/cometchat_receive.php on line 246
+[01-Nov-2013 15:18:43] PHP Warning:  Cannot modify header information - headers already sent by (output started at /homealone/development3/teramedik/devel/family_new/cometchat/cometchat_receive.php:164) in /homealone/development3/teramedik/devel/family_new/cometchat/cometchat_receive.php on line 284
+[06-Nov-2013 09:40:44] PHP Warning:  pg_query() [<a href='function.pg-query'>function.pg-query</a>]: Query failed: ERROR:  relation &quot;cometchat&quot; does not exist
+LINE 1: select id from cometchat order by id desc limit 1
+                       ^ in /homealone/development3/teramedik/devel/family_new/cometchat/cometchat_receive.php on line 164
+[06-Nov-2013 09:40:44] PHP Warning:  pg_fetch_array() expects parameter 1 to be resource, boolean given in /homealone/development3/teramedik/devel/family_new/cometchat/cometchat_receive.php on line 166
+[06-Nov-2013 09:40:44] PHP Warning:  pg_query() [<a href='function.pg-query'>function.pg-query</a>]: Query failed: ERROR:  relation &quot;cometchat&quot; does not exist
+LINE 2:      FROM cometchat 
+                  ^ in /homealone/development3/teramedik/devel/family_new/cometchat/cometchat_receive.php on line 243
+[06-Nov-2013 09:40:44] PHP Warning:  pg_fetch_array() expects parameter 1 to be resource, boolean given in /homealone/development3/teramedik/devel/family_new/cometchat/cometchat_receive.php on line 246
+[06-Nov-2013 09:40:44] PHP Warning:  Cannot modify header information - headers already sent by (output started at /homealone/development3/teramedik/devel/family_new/cometchat/cometchat_receive.php:164) in /homealone/development3/teramedik/devel/family_new/cometchat/cometchat_receive.php on line 284
+[08-Nov-2013 12:18:26] PHP Warning:  pg_query() [<a href='function.pg-query'>function.pg-query</a>]: Query failed: ERROR:  could not extend relation base/150189513/161562075: wrote only 4096 of 8192 bytes at block 214
+HINT:  Check free disk space. in /homealone/development3/teramedik/devel/family_new/cometchat/cometchat_receive.php on line 108
+[08-Nov-2013 12:18:26] PHP Warning:  Cannot modify header information - headers already sent by (output started at /homealone/development3/teramedik/devel/family_new/cometchat/cometchat_receive.php:108) in /homealone/development3/teramedik/devel/family_new/cometchat/cometchat_receive.php on line 284
+[08-Nov-2013 12:21:57] PHP Warning:  pg_query() [<a href='function.pg-query'>function.pg-query</a>]: Query failed: ERROR:  could not extend relation base/150189513/161562075: No space left on device
+HINT:  Check free disk space. in /homealone/development3/teramedik/devel/family_new/cometchat/cometchat_receive.php on line 108
+[08-Nov-2013 12:21:57] PHP Warning:  Cannot modify header information - headers already sent by (output started at /homealone/development3/teramedik/devel/family_new/cometchat/cometchat_receive.php:108) in /homealone/development3/teramedik/devel/family_new/cometchat/cometchat_receive.php on line 284
+[08-Nov-2013 12:21:59] PHP Warning:  pg_query() [<a href='function.pg-query'>function.pg-query</a>]: Query failed: ERROR:  could not extend relation base/150189513/161562075: No space left on device
+HINT:  Check free disk space. in /homealone/development3/teramedik/devel/family_new/cometchat/cometchat_receive.php on line 108
+[08-Nov-2013 12:21:59] PHP Warning:  Cannot modify header information - headers already sent by (output started at /homealone/development3/teramedik/devel/family_new/cometchat/cometchat_receive.php:108) in /homealone/development3/teramedik/devel/family_new/cometchat/cometchat_receive.php on line 284
+[08-Nov-2013 12:22:06] PHP Warning:  pg_query() [<a href='function.pg-query'>function.pg-query</a>]: Query failed: ERROR:  could not extend relation base/150189513/161562075: No space left on device
+HINT:  Check free disk space. in /homealone/development3/teramedik/devel/family_new/cometchat/cometchat_receive.php on line 108
+[08-Nov-2013 12:22:06] PHP Warning:  Cannot modify header information - headers already sent by (output started at /homealone/development3/teramedik/devel/family_new/cometchat/cometchat_receive.php:108) in /homealone/development3/teramedik/devel/family_new/cometchat/cometchat_receive.php on line 284
+[08-Nov-2013 12:35:54] PHP Warning:  pg_query() [<a href='function.pg-query'>function.pg-query</a>]: Query failed: ERROR:  could not extend relation base/150189513/161562075: No space left on device
+HINT:  Check free disk space. in /homealone/development3/teramedik/devel/family_new/cometchat/cometchat_receive.php on line 108
+[08-Nov-2013 12:35:54] PHP Warning:  Cannot modify header information - headers already sent by (output started at /homealone/development3/teramedik/devel/family_new/cometchat/cometchat_receive.php:108) in /homealone/development3/teramedik/devel/family_new/cometchat/cometchat_receive.php on line 284
+[20-Nov-2013 13:57:05] PHP Warning:  pg_connect() [<a href='function.pg-connect'>function.pg-connect</a>]: Unable to connect to PostgreSQL server: FATAL:  the database system is shutting down
+FATAL:  the database system is shutting down in /homealone/development3/teramedik/devel/family_new/cometchat/cometchat_init.php on line 96
+[20-Nov-2013 13:57:05] PHP Warning:  pg_connect() [<a href='function.pg-connect'>function.pg-connect</a>]: Unable to connect to PostgreSQL server: FATAL:  the database system is shutting down
+FATAL:  the database system is shutting down in /homealone/development3/teramedik/devel/family_new/cometchat/cometchat_init.php on line 96
+[20-Nov-2013 13:59:36] PHP Warning:  pg_connect() [<a href='function.pg-connect'>function.pg-connect</a>]: Unable to connect to PostgreSQL server: FATAL:  the database system is starting up
+FATAL:  the database system is starting up in /homealone/development3/teramedik/devel/family_new/cometchat/cometchat_init.php on line 96
+[22-Nov-2013 14:14:01] PHP Warning:  pg_query() [<a href='function.pg-query'>function.pg-query</a>]: Query failed: ERROR:  relation &quot;cometchat&quot; does not exist
+LINE 1: select id from cometchat order by id desc limit 1
+                       ^ in /homealone/development3/teramedik/devel/family_new/cometchat/cometchat_receive.php on line 164
+[22-Nov-2013 14:14:01] PHP Warning:  pg_fetch_array() expects parameter 1 to be resource, boolean given in /homealone/development3/teramedik/devel/family_new/cometchat/cometchat_receive.php on line 166
+[22-Nov-2013 14:14:01] PHP Warning:  pg_query() [<a href='function.pg-query'>function.pg-query</a>]: Query failed: ERROR:  relation &quot;cometchat&quot; does not exist
+LINE 2:      FROM cometchat 
+                  ^ in /homealone/development3/teramedik/devel/family_new/cometchat/cometchat_receive.php on line 243
+[22-Nov-2013 14:14:01] PHP Warning:  pg_fetch_array() expects parameter 1 to be resource, boolean given in /homealone/development3/teramedik/devel/family_new/cometchat/cometchat_receive.php on line 246
+[22-Nov-2013 14:14:01] PHP Warning:  Cannot modify header information - headers already sent by (output started at /homealone/development3/teramedik/devel/family_new/cometchat/cometchat_receive.php:164) in /homealone/development3/teramedik/devel/family_new/cometchat/cometchat_receive.php on line 284
+[13-Dec-2013 14:57:50] PHP Warning:  pg_connect() [<a href='function.pg-connect'>function.pg-connect</a>]: Unable to connect to PostgreSQL server: FATAL:  the database system is starting up
+FATAL:  the database system is starting up in /homealone/development3/teramedik/devel/family_new/cometchat/cometchat_init.php on line 96
+[23-Dec-2013 11:53:32] PHP Warning:  pg_query() [<a href='function.pg-query'>function.pg-query</a>]: Query failed: ERROR:  relation &quot;cometchat_status&quot; does not exist
+LINE 7:      LEFT JOIN cometchat_status on person.pid = cometchat_st...
+                       ^ in /homealone/development3/teramedik/devel/family_new/cometchat/cometchat_receive.php on line 189
+[23-Dec-2013 11:53:32] PHP Warning:  pg_fetch_array() expects parameter 1 to be resource, boolean given in /homealone/development3/teramedik/devel/family_new/cometchat/cometchat_receive.php on line 193
+[23-Dec-2013 11:53:32] PHP Warning:  pg_query() [<a href='function.pg-query'>function.pg-query</a>]: Query failed: ERROR:  relation &quot;cometchat&quot; does not exist
+LINE 1: select id from cometchat order by id desc limit 1
+                       ^ in /homealone/development3/teramedik/devel/family_new/cometchat/cometchat_receive.php on line 164
+[23-Dec-2013 11:53:32] PHP Warning:  pg_fetch_array() expects parameter 1 to be resource, boolean given in /homealone/development3/teramedik/devel/family_new/cometchat/cometchat_receive.php on line 166
+[23-Dec-2013 11:53:32] PHP Warning:  pg_query() [<a href='function.pg-query'>function.pg-query</a>]: Query failed: ERROR:  relation &quot;cometchat&quot; does not exist
+LINE 2:      FROM cometchat 
+                  ^ in /homealone/development3/teramedik/devel/family_new/cometchat/cometchat_receive.php on line 243
+[23-Dec-2013 11:53:32] PHP Warning:  pg_fetch_array() expects parameter 1 to be resource, boolean given in /homealone/development3/teramedik/devel/family_new/cometchat/cometchat_receive.php on line 246
+[23-Dec-2013 11:53:32] PHP Warning:  Cannot modify header information - headers already sent by (output started at /homealone/development3/teramedik/devel/family_new/cometchat/cometchat_receive.php:189) in /homealone/development3/teramedik/devel/family_new/cometchat/cometchat_receive.php on line 284
+[23-Dec-2013 11:53:42] PHP Warning:  pg_query() [<a href='function.pg-query'>function.pg-query</a>]: Query failed: ERROR:  relation &quot;cometchat&quot; does not exist
+LINE 1: select id from cometchat order by id desc limit 1
+                       ^ in /homealone/development3/teramedik/devel/family_new/cometchat/cometchat_receive.php on line 164
+[23-Dec-2013 11:53:42] PHP Warning:  pg_fetch_array() expects parameter 1 to be resource, boolean given in /homealone/development3/teramedik/devel/family_new/cometchat/cometchat_receive.php on line 166
+[23-Dec-2013 11:53:42] PHP Warning:  pg_query() [<a href='function.pg-query'>function.pg-query</a>]: Query failed: ERROR:  relation &quot;cometchat&quot; does not exist
+LINE 2:      FROM cometchat 
+                  ^ in /homealone/development3/teramedik/devel/family_new/cometchat/cometchat_receive.php on line 243
+[23-Dec-2013 11:53:42] PHP Warning:  pg_fetch_array() expects parameter 1 to be resource, boolean given in /homealone/development3/teramedik/devel/family_new/cometchat/cometchat_receive.php on line 246
+[23-Dec-2013 11:53:42] PHP Warning:  Cannot modify header information - headers already sent by (output started at /homealone/development3/teramedik/devel/family_new/cometchat/cometchat_receive.php:164) in /homealone/development3/teramedik/devel/family_new/cometchat/cometchat_receive.php on line 284
+[02-Jan-2014 13:15:32] PHP Warning:  pg_query() [<a href='function.pg-query'>function.pg-query</a>]: Query failed: ERROR:  relation &quot;cometchat&quot; does not exist
+LINE 1: select id from cometchat order by id desc limit 1
+                       ^ in /homealone/development3/teramedik/devel/family_new/cometchat/cometchat_receive.php on line 164
+[02-Jan-2014 13:15:32] PHP Warning:  pg_fetch_array() expects parameter 1 to be resource, boolean given in /homealone/development3/teramedik/devel/family_new/cometchat/cometchat_receive.php on line 166
+[02-Jan-2014 13:15:32] PHP Warning:  pg_query() [<a href='function.pg-query'>function.pg-query</a>]: Query failed: ERROR:  relation &quot;cometchat&quot; does not exist
+LINE 2:      FROM cometchat 
+                  ^ in /homealone/development3/teramedik/devel/family_new/cometchat/cometchat_receive.php on line 243
+[02-Jan-2014 13:15:32] PHP Warning:  pg_fetch_array() expects parameter 1 to be resource, boolean given in /homealone/development3/teramedik/devel/family_new/cometchat/cometchat_receive.php on line 246
+[02-Jan-2014 13:15:32] PHP Warning:  Cannot modify header information - headers already sent by (output started at /homealone/development3/teramedik/devel/family_new/cometchat/cometchat_receive.php:164) in /homealone/development3/teramedik/devel/family_new/cometchat/cometchat_receive.php on line 284
+[02-Jan-2014 13:15:33] PHP Warning:  pg_query() [<a href='function.pg-query'>function.pg-query</a>]: Query failed: ERROR:  relation &quot;cometchat&quot; does not exist
+LINE 1: select id from cometchat order by id desc limit 1
+                       ^ in /homealone/development3/teramedik/devel/family_new/cometchat/cometchat_receive.php on line 164
+[02-Jan-2014 13:15:33] PHP Warning:  pg_fetch_array() expects parameter 1 to be resource, boolean given in /homealone/development3/teramedik/devel/family_new/cometchat/cometchat_receive.php on line 166
+[02-Jan-2014 13:15:33] PHP Warning:  pg_query() [<a href='function.pg-query'>function.pg-query</a>]: Query failed: ERROR:  relation &quot;cometchat&quot; does not exist
+LINE 2:      FROM cometchat 
+                  ^ in /homealone/development3/teramedik/devel/family_new/cometchat/cometchat_receive.php on line 243
+[02-Jan-2014 13:15:33] PHP Warning:  pg_fetch_array() expects parameter 1 to be resource, boolean given in /homealone/development3/teramedik/devel/family_new/cometchat/cometchat_receive.php on line 246
+[02-Jan-2014 13:15:33] PHP Warning:  pg_query() [<a href='function.pg-query'>function.pg-query</a>]: Query failed: ERROR:  relation &quot;person&quot; does not exist
+LINE 1: update person set lastvisit_date = '2014-01-02 13:15:33' whe...
+               ^ in /homealone/development3/teramedik/devel/family_new/cometchat/cometchat_receive.php on line 108
+[02-Jan-2014 13:15:33] PHP Warning:  Cannot modify header information - headers already sent by (output started at /homealone/development3/teramedik/devel/family_new/cometchat/cometchat_receive.php:164) in /homealone/development3/teramedik/devel/family_new/cometchat/cometchat_receive.php on line 284
+[25-Feb-2014 13:36:52] PHP Warning:  pg_query() [<a href='function.pg-query'>function.pg-query</a>]: Query failed: ERROR:  could not extend relation base/150189513/176719455: No space left on device
+HINT:  Check free disk space. in /homealone/development3/teramedik/devel/family_new/cometchat/cometchat_receive.php on line 108
+[25-Feb-2014 13:36:53] PHP Warning:  Cannot modify header information - headers already sent by (output started at /homealone/development3/teramedik/devel/family_new/cometchat/cometchat_receive.php:108) in /homealone/development3/teramedik/devel/family_new/cometchat/cometchat_receive.php on line 284
+[25-Feb-2014 13:37:02] PHP Warning:  pg_query() [<a href='function.pg-query'>function.pg-query</a>]: Query failed: ERROR:  could not extend relation base/150189513/176719455: No space left on device
+HINT:  Check free disk space. in /homealone/development3/teramedik/devel/family_new/cometchat/cometchat_receive.php on line 108
+[25-Feb-2014 13:37:02] PHP Warning:  Cannot modify header information - headers already sent by (output started at /homealone/development3/teramedik/devel/family_new/cometchat/cometchat_receive.php:108) in /homealone/development3/teramedik/devel/family_new/cometchat/cometchat_receive.php on line 284
+[22-Apr-2014 08:34:06] PHP Warning:  pg_query() [<a href='function.pg-query'>function.pg-query</a>]: Query failed: server closed the connection unexpectedly
+	This probably means the server terminated abnormally
+	before or while processing the request. in /homealone/development3/teramedik/devel/family_new/cometchat/cometchat_receive.php on line 189
+[22-Apr-2014 08:34:06] PHP Warning:  pg_fetch_array() expects parameter 1 to be resource, boolean given in /homealone/development3/teramedik/devel/family_new/cometchat/cometchat_receive.php on line 193
+[22-Apr-2014 08:34:06] PHP Notice:  pg_query() [<a href='function.pg-query'>function.pg-query</a>]: Cannot set connection to blocking mode in /homealone/development3/teramedik/devel/family_new/cometchat/cometchat_receive.php on line 164
+[22-Apr-2014 08:34:06] PHP Warning:  pg_fetch_array() expects parameter 1 to be resource, boolean given in /homealone/development3/teramedik/devel/family_new/cometchat/cometchat_receive.php on line 166
+[22-Apr-2014 08:34:06] PHP Notice:  pg_query() [<a href='function.pg-query'>function.pg-query</a>]: Cannot set connection to blocking mode in /homealone/development3/teramedik/devel/family_new/cometchat/cometchat_receive.php on line 243
+[22-Apr-2014 08:34:06] PHP Warning:  pg_fetch_array() expects parameter 1 to be resource, boolean given in /homealone/development3/teramedik/devel/family_new/cometchat/cometchat_receive.php on line 246
+[22-Apr-2014 08:34:06] PHP Notice:  pg_query() [<a href='function.pg-query'>function.pg-query</a>]: Cannot set connection to blocking mode in /homealone/development3/teramedik/devel/family_new/cometchat/cometchat_receive.php on line 108
+[22-Apr-2014 08:34:06] PHP Warning:  Cannot modify header information - headers already sent by (output started at /homealone/development3/teramedik/devel/family_new/cometchat/cometchat_receive.php:189) in /homealone/development3/teramedik/devel/family_new/cometchat/cometchat_receive.php on line 284
+[22-May-2014 14:47:21] PHP Warning:  pg_query() [<a href='function.pg-query'>function.pg-query</a>]: Query failed: ERROR:  relation &quot;cometchat_status&quot; does not exist
+LINE 7:      LEFT JOIN cometchat_status on person.pid = cometchat_st...
+                       ^ in /homealone/development3/teramedik/devel/family_new/cometchat/cometchat_receive.php on line 189
+[22-May-2014 14:47:21] PHP Warning:  pg_fetch_array() expects parameter 1 to be resource, boolean given in /homealone/development3/teramedik/devel/family_new/cometchat/cometchat_receive.php on line 193
+[22-May-2014 14:47:21] PHP Warning:  pg_query() [<a href='function.pg-query'>function.pg-query</a>]: Query failed: ERROR:  relation &quot;cometchat&quot; does not exist
+LINE 1: select id from cometchat order by id desc limit 1
+                       ^ in /homealone/development3/teramedik/devel/family_new/cometchat/cometchat_receive.php on line 164
+[22-May-2014 14:47:21] PHP Warning:  pg_fetch_array() expects parameter 1 to be resource, boolean given in /homealone/development3/teramedik/devel/family_new/cometchat/cometchat_receive.php on line 166
+[22-May-2014 14:47:21] PHP Warning:  pg_query() [<a href='function.pg-query'>function.pg-query</a>]: Query failed: ERROR:  relation &quot;cometchat&quot; does not exist
+LINE 2:      FROM cometchat 
+                  ^ in /homealone/development3/teramedik/devel/family_new/cometchat/cometchat_receive.php on line 243
+[22-May-2014 14:47:21] PHP Warning:  pg_fetch_array() expects parameter 1 to be resource, boolean given in /homealone/development3/teramedik/devel/family_new/cometchat/cometchat_receive.php on line 246
+[22-May-2014 14:47:21] PHP Warning:  Cannot modify header information - headers already sent by (output started at /homealone/development3/teramedik/devel/family_new/cometchat/cometchat_receive.php:189) in /homealone/development3/teramedik/devel/family_new/cometchat/cometchat_receive.php on line 284
+[28-May-2014 10:38:05] PHP Warning:  pg_query() [<a href='function.pg-query'>function.pg-query</a>]: Query failed: ERROR:  relation &quot;cometchat_status&quot; does not exist
+LINE 7:      LEFT JOIN cometchat_status on person.pid = cometchat_st...
+                       ^ in /homealone/development3/teramedik/devel/family_new/cometchat/cometchat_receive.php on line 189
+[28-May-2014 10:38:05] PHP Warning:  pg_fetch_array() expects parameter 1 to be resource, boolean given in /homealone/development3/teramedik/devel/family_new/cometchat/cometchat_receive.php on line 193
+[28-May-2014 10:38:05] PHP Warning:  pg_query() [<a href='function.pg-query'>function.pg-query</a>]: Query failed: ERROR:  relation &quot;cometchat&quot; does not exist
+LINE 1: select id from cometchat order by id desc limit 1
+                       ^ in /homealone/development3/teramedik/devel/family_new/cometchat/cometchat_receive.php on line 164
+[28-May-2014 10:38:05] PHP Warning:  pg_fetch_array() expects parameter 1 to be resource, boolean given in /homealone/development3/teramedik/devel/family_new/cometchat/cometchat_receive.php on line 166
+[28-May-2014 10:38:05] PHP Warning:  pg_query() [<a href='function.pg-query'>function.pg-query</a>]: Query failed: ERROR:  relation &quot;cometchat&quot; does not exist
+LINE 2:      FROM cometchat 
+                  ^ in /homealone/development3/teramedik/devel/family_new/cometchat/cometchat_receive.php on line 243
+[28-May-2014 10:38:05] PHP Warning:  pg_fetch_array() expects parameter 1 to be resource, boolean given in /homealone/development3/teramedik/devel/family_new/cometchat/cometchat_receive.php on line 246
+[28-May-2014 10:38:05] PHP Warning:  Cannot modify header information - headers already sent by (output started at /homealone/development3/teramedik/devel/family_new/cometchat/cometchat_receive.php:189) in /homealone/development3/teramedik/devel/family_new/cometchat/cometchat_receive.php on line 284
+[13-Aug-2014 16:24:21] PHP Warning:  pg_connect() [<a href='function.pg-connect'>function.pg-connect</a>]: Unable to connect to PostgreSQL server: FATAL:  sorry, too many clients already in /homealone/development3/teramedik/devel/family_new/cometchat/cometchat_init.php on line 96
+[10-Nov-2014 14:15:19] PHP Warning:  pg_query() [<a href='function.pg-query'>function.pg-query</a>]: Query failed: ERROR:  relation &quot;cometchat&quot; does not exist
+LINE 1: select id from cometchat order by id desc limit 1
+                       ^ in /var/www/teramedik/rsia_gf/cometchat/cometchat_receive.php on line 164
+[10-Nov-2014 14:15:19] PHP Warning:  pg_fetch_array() expects parameter 1 to be resource, boolean given in /var/www/teramedik/rsia_gf/cometchat/cometchat_receive.php on line 166
+[10-Nov-2014 14:15:19] PHP Warning:  pg_query() [<a href='function.pg-query'>function.pg-query</a>]: Query failed: ERROR:  relation &quot;cometchat&quot; does not exist
+LINE 2:      FROM cometchat 
+                  ^ in /var/www/teramedik/rsia_gf/cometchat/cometchat_receive.php on line 243
+[10-Nov-2014 14:15:19] PHP Warning:  pg_fetch_array() expects parameter 1 to be resource, boolean given in /var/www/teramedik/rsia_gf/cometchat/cometchat_receive.php on line 246
+[10-Nov-2014 14:15:19] PHP Warning:  pg_query() [<a href='function.pg-query'>function.pg-query</a>]: Query failed: ERROR:  relation &quot;person&quot; does not exist
+LINE 1: update person set lastvisit_date = '2014-11-10 14:15:19' whe...
+               ^ in /var/www/teramedik/rsia_gf/cometchat/cometchat_receive.php on line 108
+[10-Nov-2014 14:15:19] PHP Warning:  Cannot modify header information - headers already sent by (output started at /var/www/teramedik/rsia_gf/cometchat/cometchat_receive.php:164) in /var/www/teramedik/rsia_gf/cometchat/cometchat_receive.php on line 284
+[13-Oct-2015 16:39:33] PHP Warning:  pg_query() [<a href='function.pg-query'>function.pg-query</a>]: Query failed: ERROR:  relation &quot;cometchat&quot; does not exist
+LINE 1: select id from cometchat order by id desc limit 1
+                       ^ in /var/www/teramedik/kasih_bunda/cometchat/cometchat_receive.php on line 164
+[13-Oct-2015 16:39:33] PHP Warning:  pg_fetch_array() expects parameter 1 to be resource, boolean given in /var/www/teramedik/kasih_bunda/cometchat/cometchat_receive.php on line 166
+[13-Oct-2015 16:39:33] PHP Warning:  pg_query() [<a href='function.pg-query'>function.pg-query</a>]: Query failed: ERROR:  relation &quot;cometchat&quot; does not exist
+LINE 2:      FROM cometchat 
+                  ^ in /var/www/teramedik/kasih_bunda/cometchat/cometchat_receive.php on line 243
+[13-Oct-2015 16:39:33] PHP Warning:  pg_fetch_array() expects parameter 1 to be resource, boolean given in /var/www/teramedik/kasih_bunda/cometchat/cometchat_receive.php on line 246
+[13-Oct-2015 16:39:33] PHP Warning:  pg_query() [<a href='function.pg-query'>function.pg-query</a>]: Query failed: ERROR:  relation &quot;person&quot; does not exist
+LINE 1: update person set lastvisit_date = '2015-10-13 16:39:33' whe...
+               ^ in /var/www/teramedik/kasih_bunda/cometchat/cometchat_receive.php on line 108
+[13-Oct-2015 16:39:33] PHP Warning:  Cannot modify header information - headers already sent by (output started at /var/www/teramedik/kasih_bunda/cometchat/cometchat_receive.php:164) in /var/www/teramedik/kasih_bunda/cometchat/cometchat_receive.php on line 284
+[13-Oct-2015 16:39:34] PHP Warning:  pg_query() [<a href='function.pg-query'>function.pg-query</a>]: Query failed: ERROR:  relation &quot;cometchat_status&quot; does not exist
+LINE 7:      LEFT JOIN cometchat_status on person.pid = cometchat_st...
+                       ^ in /var/www/teramedik/kasih_bunda/cometchat/cometchat_receive.php on line 189
+[13-Oct-2015 16:39:34] PHP Warning:  pg_fetch_array() expects parameter 1 to be resource, boolean given in /var/www/teramedik/kasih_bunda/cometchat/cometchat_receive.php on line 193
+[13-Oct-2015 16:39:34] PHP Warning:  pg_query() [<a href='function.pg-query'>function.pg-query</a>]: Query failed: ERROR:  relation &quot;cometchat&quot; does not exist
+LINE 1: select id from cometchat order by id desc limit 1
+                       ^ in /var/www/teramedik/kasih_bunda/cometchat/cometchat_receive.php on line 164
+[13-Oct-2015 16:39:34] PHP Warning:  pg_fetch_array() expects parameter 1 to be resource, boolean given in /var/www/teramedik/kasih_bunda/cometchat/cometchat_receive.php on line 166
+[13-Oct-2015 16:39:34] PHP Warning:  pg_query() [<a href='function.pg-query'>function.pg-query</a>]: Query failed: ERROR:  relation &quot;cometchat&quot; does not exist
+LINE 2:      FROM cometchat 
+                  ^ in /var/www/teramedik/kasih_bunda/cometchat/cometchat_receive.php on line 243
+[13-Oct-2015 16:39:34] PHP Warning:  pg_fetch_array() expects parameter 1 to be resource, boolean given in /var/www/teramedik/kasih_bunda/cometchat/cometchat_receive.php on line 246
+[13-Oct-2015 16:39:34] PHP Warning:  Cannot modify header information - headers already sent by (output started at /var/www/teramedik/kasih_bunda/cometchat/cometchat_receive.php:189) in /var/www/teramedik/kasih_bunda/cometchat/cometchat_receive.php on line 284
+[21-Jan-2016 16:52:30] PHP Warning:  pg_query() [<a href='function.pg-query'>function.pg-query</a>]: Query failed: ERROR:  relation &quot;cometchat&quot; does not exist
+LINE 1: select id from cometchat order by id desc limit 1
+                       ^ in /var/www/kasbun/cometchat/cometchat_receive.php on line 164
+[21-Jan-2016 16:52:30] PHP Warning:  pg_fetch_array() expects parameter 1 to be resource, boolean given in /var/www/kasbun/cometchat/cometchat_receive.php on line 166
+[21-Jan-2016 16:52:30] PHP Warning:  pg_query() [<a href='function.pg-query'>function.pg-query</a>]: Query failed: ERROR:  relation &quot;cometchat&quot; does not exist
+LINE 2:      FROM cometchat 
+                  ^ in /var/www/kasbun/cometchat/cometchat_receive.php on line 243
+[21-Jan-2016 16:52:30] PHP Warning:  pg_fetch_array() expects parameter 1 to be resource, boolean given in /var/www/kasbun/cometchat/cometchat_receive.php on line 246
+[12-Feb-2016 19:05:31] PHP Warning:  pg_connect() [<a href='function.pg-connect'>function.pg-connect</a>]: Unable to connect to PostgreSQL server: could not connect to server: Connection refused
+	Is the server running on host &quot;localhost&quot; (::1) and accepting
+	TCP/IP connections on port 5432?
+could not connect to server: Connection refused
+	Is the server running on host &quot;localhost&quot; (127.0.0.1) and accepting
+	TCP/IP connections on port 5432? in /var/www/kasbun/cometchat/cometchat_init.php on line 96
+[12-Feb-2016 19:05:31] PHP Warning:  pg_connect() [<a href='function.pg-connect'>function.pg-connect</a>]: Unable to connect to PostgreSQL server: could not connect to server: Connection refused
+	Is the server running on host &quot;localhost&quot; (::1) and accepting
+	TCP/IP connections on port 5432?
+could not connect to server: Connection refused
+	Is the server running on host &quot;localhost&quot; (127.0.0.1) and accepting
+	TCP/IP connections on port 5432? in /var/www/kasbun/cometchat/cometchat_init.php on line 96
+[13-Feb-2016 09:23:14] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[13-Feb-2016 09:37:07] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[13-Feb-2016 09:37:07] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[13-Feb-2016 22:01:40] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[13-Feb-2016 22:01:40] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[13-Feb-2016 22:01:40] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[15-Feb-2016 13:43:15] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[15-Feb-2016 13:43:15] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[15-Feb-2016 13:58:25] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[15-Feb-2016 13:58:25] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[15-Feb-2016 14:07:43] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[15-Feb-2016 14:07:43] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[23-Feb-2016 15:05:34] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[23-Feb-2016 15:05:34] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[23-Feb-2016 15:05:34] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[24-Feb-2016 13:34:40] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[24-Feb-2016 13:34:43] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[24-Feb-2016 13:34:48] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[24-Feb-2016 13:49:33] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[24-Feb-2016 13:49:33] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[24-Feb-2016 14:01:38] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[24-Feb-2016 14:01:38] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[24-Feb-2016 14:15:48] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[24-Feb-2016 14:15:48] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[24-Feb-2016 16:07:15] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[24-Feb-2016 16:07:15] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[25-Feb-2016 11:51:33] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[25-Feb-2016 11:51:33] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[25-Feb-2016 11:51:33] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[25-Feb-2016 13:34:10] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[25-Feb-2016 13:34:10] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[25-Feb-2016 13:34:10] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[25-Feb-2016 13:34:10] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[25-Feb-2016 13:34:10] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[25-Feb-2016 13:38:22] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[25-Feb-2016 14:29:47] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[25-Feb-2016 14:29:47] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[25-Feb-2016 14:29:47] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[25-Feb-2016 14:29:47] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[25-Feb-2016 14:29:47] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[26-Feb-2016 14:39:26] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_send.php on line 131
+[26-Feb-2016 14:39:29] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[26-Feb-2016 14:41:11] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_send.php on line 131
+[26-Feb-2016 14:50:01] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[26-Feb-2016 14:50:01] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[26-Feb-2016 14:50:01] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[26-Feb-2016 14:50:01] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[26-Feb-2016 14:50:01] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[26-Feb-2016 15:35:41] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[26-Feb-2016 15:35:41] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[26-Feb-2016 15:35:41] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[26-Feb-2016 15:35:41] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[26-Feb-2016 15:35:41] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[26-Feb-2016 15:35:41] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[26-Feb-2016 15:35:41] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[26-Feb-2016 15:35:41] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[26-Feb-2016 15:35:41] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[26-Feb-2016 15:35:41] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[07-Mar-2016 11:29:46] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[07-Mar-2016 13:22:24] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[07-Mar-2016 13:22:24] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[07-Mar-2016 13:22:24] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[07-Mar-2016 13:31:02] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[07-Mar-2016 13:31:02] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[07-Mar-2016 13:31:02] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[07-Mar-2016 13:31:02] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[07-Mar-2016 13:31:02] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[07-Mar-2016 13:31:02] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[07-Mar-2016 13:31:02] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[07-Mar-2016 13:31:02] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[07-Mar-2016 13:31:02] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[07-Mar-2016 13:31:02] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[07-Mar-2016 13:31:02] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[07-Mar-2016 13:31:02] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[07-Mar-2016 13:31:02] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[07-Mar-2016 14:04:15] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[07-Mar-2016 14:04:15] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[07-Mar-2016 14:04:15] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[07-Mar-2016 14:04:15] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[07-Mar-2016 14:04:15] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[07-Mar-2016 14:04:15] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[07-Mar-2016 14:04:15] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[07-Mar-2016 14:04:15] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[08-Mar-2016 16:55:09] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[08-Mar-2016 17:10:24] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[08-Mar-2016 17:34:23] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[11-Mar-2016 07:08:37] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[11-Mar-2016 07:08:37] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[11-Mar-2016 07:08:37] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[17-Mar-2016 13:20:18] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[17-Mar-2016 13:20:18] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[17-Mar-2016 13:20:18] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[18-Mar-2016 13:56:34] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_send.php on line 131
+[25-Mar-2016 21:14:35] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[25-Mar-2016 21:14:35] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[25-Mar-2016 21:14:35] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[25-Mar-2016 21:14:35] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[25-Mar-2016 21:14:35] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[25-Mar-2016 21:14:35] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[25-Mar-2016 21:14:35] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[25-Mar-2016 21:14:35] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[25-Mar-2016 21:14:35] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[25-Mar-2016 21:14:35] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[25-Mar-2016 21:14:35] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[31-Mar-2016 15:35:15] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[31-Mar-2016 15:35:15] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[31-Mar-2016 15:35:15] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[31-Mar-2016 15:35:15] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[31-Mar-2016 15:35:15] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[31-Mar-2016 15:35:15] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[31-Mar-2016 15:35:15] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[31-Mar-2016 15:35:15] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[31-Mar-2016 15:35:15] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[31-Mar-2016 15:35:15] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[31-Mar-2016 15:35:15] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[31-Mar-2016 15:35:15] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[31-Mar-2016 15:35:15] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[31-Mar-2016 15:35:15] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[31-Mar-2016 15:35:15] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[31-Mar-2016 15:35:15] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[31-Mar-2016 15:35:15] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[31-Mar-2016 15:35:15] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[31-Mar-2016 15:35:15] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[31-Mar-2016 15:35:15] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[31-Mar-2016 15:35:15] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[31-Mar-2016 15:35:15] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[31-Mar-2016 15:35:15] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[31-Mar-2016 15:35:15] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[31-Mar-2016 15:35:15] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[31-Mar-2016 15:35:15] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[31-Mar-2016 15:35:15] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[31-Mar-2016 15:35:15] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[31-Mar-2016 15:35:15] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[31-Mar-2016 15:35:15] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[31-Mar-2016 15:35:15] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[31-Mar-2016 15:35:15] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[31-Mar-2016 15:35:15] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[31-Mar-2016 15:35:15] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[31-Mar-2016 15:35:15] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[31-Mar-2016 15:35:15] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[31-Mar-2016 15:35:15] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[31-Mar-2016 15:35:15] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[31-Mar-2016 15:35:15] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[31-Mar-2016 15:35:15] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[31-Mar-2016 15:35:15] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[31-Mar-2016 15:35:15] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[31-Mar-2016 15:35:15] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[31-Mar-2016 15:35:15] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[31-Mar-2016 15:35:15] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[06-Apr-2016 11:02:12] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[06-Apr-2016 11:02:12] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[06-Apr-2016 11:02:12] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[06-Apr-2016 11:02:12] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[06-Apr-2016 11:02:12] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[06-Apr-2016 11:02:12] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[06-Apr-2016 11:02:12] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[06-Apr-2016 11:02:12] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[06-Apr-2016 11:02:12] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[06-Apr-2016 11:02:12] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[06-Apr-2016 11:02:12] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[06-Apr-2016 13:52:11] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[06-Apr-2016 13:52:11] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[06-Apr-2016 13:52:11] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[06-Apr-2016 13:52:11] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[06-Apr-2016 13:52:11] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[06-Apr-2016 13:52:11] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[06-Apr-2016 13:52:11] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[06-Apr-2016 13:52:11] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[06-Apr-2016 13:52:11] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[06-Apr-2016 13:52:11] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[06-Apr-2016 13:52:11] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[06-Apr-2016 14:38:30] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[06-Apr-2016 14:38:30] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[06-Apr-2016 14:57:53] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[06-Apr-2016 14:57:53] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[06-Apr-2016 14:57:53] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[06-Apr-2016 14:57:53] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[06-Apr-2016 14:57:53] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[06-Apr-2016 14:57:53] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[06-Apr-2016 14:57:53] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[06-Apr-2016 14:57:53] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[06-Apr-2016 14:57:53] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[06-Apr-2016 14:57:53] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[06-Apr-2016 15:51:33] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[06-Apr-2016 15:51:33] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[06-Apr-2016 15:51:33] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[06-Apr-2016 15:51:33] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[06-Apr-2016 15:51:33] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[06-Apr-2016 15:51:33] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[06-Apr-2016 15:51:33] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[06-Apr-2016 15:51:33] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[06-Apr-2016 15:51:33] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[06-Apr-2016 15:51:33] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[06-Apr-2016 15:51:33] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[06-Apr-2016 15:51:33] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[06-Apr-2016 15:51:33] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[06-Apr-2016 15:51:33] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[06-Apr-2016 15:51:33] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[06-Apr-2016 15:51:33] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[06-Apr-2016 15:51:33] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[06-Apr-2016 15:51:33] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[06-Apr-2016 15:51:33] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[06-Apr-2016 15:51:33] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[06-Apr-2016 15:51:33] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[06-Apr-2016 15:51:33] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[06-Apr-2016 15:51:33] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[06-Apr-2016 15:51:33] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[06-Apr-2016 15:51:33] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[06-Apr-2016 15:51:33] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[06-Apr-2016 15:51:33] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[06-Apr-2016 15:51:33] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[06-Apr-2016 15:51:33] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[06-Apr-2016 15:51:33] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[06-Apr-2016 15:51:33] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[06-Apr-2016 15:51:33] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[06-Apr-2016 15:51:33] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[06-Apr-2016 15:51:33] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[06-Apr-2016 15:51:33] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[06-Apr-2016 15:51:33] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[06-Apr-2016 15:51:33] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[07-Apr-2016 07:48:50] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[07-Apr-2016 07:48:50] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[07-Apr-2016 07:48:50] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[07-Apr-2016 07:48:50] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[07-Apr-2016 07:48:50] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[07-Apr-2016 07:48:50] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[07-Apr-2016 07:48:50] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[07-Apr-2016 07:48:50] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[07-Apr-2016 07:48:50] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[07-Apr-2016 07:48:50] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[07-Apr-2016 07:48:50] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[07-Apr-2016 07:48:50] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[07-Apr-2016 07:48:50] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[07-Apr-2016 07:48:50] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[07-Apr-2016 07:48:50] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[07-Apr-2016 07:48:50] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[07-Apr-2016 07:48:50] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[07-Apr-2016 07:48:50] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[07-Apr-2016 07:48:50] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[07-Apr-2016 07:48:50] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[07-Apr-2016 07:48:50] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[07-Apr-2016 07:48:50] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[07-Apr-2016 07:48:50] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[07-Apr-2016 07:48:50] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[07-Apr-2016 07:48:50] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[07-Apr-2016 07:48:50] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[07-Apr-2016 07:48:50] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[07-Apr-2016 07:48:50] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[07-Apr-2016 07:48:50] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[07-Apr-2016 07:48:50] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[07-Apr-2016 07:48:50] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[07-Apr-2016 07:48:50] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[07-Apr-2016 07:48:50] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[07-Apr-2016 07:48:50] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[07-Apr-2016 07:48:50] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[07-Apr-2016 07:48:50] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[07-Apr-2016 07:48:50] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[07-Apr-2016 07:48:50] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[07-Apr-2016 07:48:50] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[07-Apr-2016 07:48:50] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[07-Apr-2016 07:48:50] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[07-Apr-2016 07:48:50] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[07-Apr-2016 07:48:50] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[07-Apr-2016 07:48:50] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[07-Apr-2016 07:48:50] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[07-Apr-2016 07:48:50] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[07-Apr-2016 07:48:50] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[07-Apr-2016 07:48:50] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[07-Apr-2016 07:48:50] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[07-Apr-2016 07:48:50] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[07-Apr-2016 07:48:50] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[07-Apr-2016 07:48:50] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[07-Apr-2016 07:48:50] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[07-Apr-2016 07:48:50] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[07-Apr-2016 07:48:50] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[07-Apr-2016 07:48:50] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[07-Apr-2016 07:48:50] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[07-Apr-2016 11:56:33] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[07-Apr-2016 11:56:33] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[07-Apr-2016 11:56:33] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[07-Apr-2016 11:56:33] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[12-Apr-2016 09:39:57] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[12-Apr-2016 09:39:57] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[12-Apr-2016 09:39:57] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[12-Apr-2016 09:39:57] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[12-Apr-2016 09:39:57] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[12-Apr-2016 09:39:57] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[12-Apr-2016 09:39:57] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[12-Apr-2016 09:39:57] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[12-Apr-2016 09:39:57] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[12-Apr-2016 09:39:57] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[12-Apr-2016 12:15:53] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[12-Apr-2016 12:15:53] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[12-Apr-2016 14:26:42] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[12-Apr-2016 14:26:42] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[12-Apr-2016 14:26:42] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[12-Apr-2016 14:26:42] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[12-Apr-2016 14:26:42] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[12-Apr-2016 14:26:42] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[12-Apr-2016 14:26:42] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[12-Apr-2016 14:26:42] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[12-Apr-2016 14:26:42] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[12-Apr-2016 14:26:42] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[12-Apr-2016 14:26:42] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[12-Apr-2016 14:26:42] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[12-Apr-2016 16:08:13] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[12-Apr-2016 16:08:13] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[12-Apr-2016 16:08:13] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[12-Apr-2016 16:08:13] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[12-Apr-2016 16:08:13] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[12-Apr-2016 16:08:13] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[12-Apr-2016 20:00:17] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[12-Apr-2016 20:00:17] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[12-Apr-2016 20:00:17] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[12-Apr-2016 20:00:17] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[12-Apr-2016 20:00:17] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[12-Apr-2016 20:00:17] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[12-Apr-2016 20:00:17] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[12-Apr-2016 20:00:17] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[12-Apr-2016 20:00:17] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[12-Apr-2016 20:00:17] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[12-Apr-2016 20:00:17] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[12-Apr-2016 20:00:17] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259
+[12-Apr-2016 20:00:17] PHP Notice:  Undefined index:  timedifference in /var/www/kasbun/cometchat/cometchat_receive.php on line 259

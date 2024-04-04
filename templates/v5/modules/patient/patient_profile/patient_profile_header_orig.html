@@ -1,0 +1,139 @@
+<!-- start patient_profile_header -->
+<div class="well well-light padding-10" style=" margin-top: 20px;">
+
+    <div class="row">
+
+        <script type="text/javascript">
+        $(document).ready(function(){
+            $("#infos").click(function(){
+                $("#patient-info1, #patient-info2").slideToggle();
+            });
+        });
+        </script>
+        <style>
+            #patient-info1, #patient-info2 { display: none; }
+        </style>
+
+        <div class="col-sm-2 profile-pic">
+            <img src="{photo}" alt="{name_real}" style="border: 1px solid #E2E2E2; padding: 10px; background: #fff;">
+            <div style="padding: 10px 0;" id="patient-info1">
+                
+                <div class="col-sm-6">
+                    <div class="row">
+                        <h4 class="font-sm text-right" style="margin-bottom: 5px;">
+                            <strong class="txt-color-red">{weight}</strong> Kg
+                            <br>
+                            <small class="text-info">WEIGHT</small>
+                        </h4>
+                        <h4 class="font-sm text-right">
+                            <strong class="txt-color-red">{bmi}</strong> Kg/m<sup>2</sup>
+                            <br>
+                            <small class="text-info">BODY MASS</small>
+                        </h4>
+                    </div>
+                </div>
+                <div class="col-sm-6">
+                    <div class="row">
+                        <h4 class="font-sm text-right" style="margin-bottom: 5px;">
+                            <strong class="txt-color-red">{height}</strong> Cm
+                            <br>
+                            <small class="text-info">HEIGHT</small>
+                        </h4>
+                        <h4 class="font-sm text-right">
+                            <strong class="txt-color-red">{blood_group}</strong>
+                            <br>
+                            <small class="text-info">BLOODTYPE</small>
+                        </h4>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="col-sm-10">
+            
+            <h1>
+                {name_real}
+                <small style="display: block; font-size: 13px; margin: 5px 0; letter-spacing: 1px;" class="txt-color-red"><strong>{MRNUMBER}</strong></small>
+                <small style="display: block; font-size: 12px;" class="txt-color-orangeDark">{gender}, {date_birth} - {age}</small>
+            </h1>
+
+            <div class="row" id="patient-info2">
+            
+                <div class="col-sm-3">
+                    <span class="font-xs text-info" style="display: block; margin-bottom: 2px; text-transform: uppercase;">REGISTRATION INFO</span>
+
+                    <p style="margin: 0;">
+                        <strong>{no_reg}</strong>
+                    </p>
+                    <p class="font-xs txt-color-orange" style="margin: 0;">
+                        {reg_date}
+                    </p>
+                    <p style="margin: 0;">
+                        {tipe_pasien}
+                    </p>
+
+                </div>
+
+                <div class="col-sm-3">
+
+                   <span class="font-xs text-info" style="display: block; margin-bottom: 2px; text-transform: uppercase;">DOKTER / UNIT</span>
+
+                    <p style="margin: 0;">
+                        <strong>{doctor}</strong>
+                    </p>
+
+                    <p class="font-xs txt-color-orange"  style="margin: 0;">
+                        {name_formal}
+                    </p>
+
+                </div>
+
+                <div class="col-sm-3 xs-hidden">
+
+                    <span class="font-xs text-info" style="display: block; margin-bottom: 2px; text-transform: uppercase;">{{Informasi Rujukan}}</span>
+
+                    <p style="margin: 0;">
+                        <strong>{referrer_dr}</strong>
+                    </p>
+                    <p class="font-xs txt-color-orange" style="margin: 0;display: {none_referrer_internal_dr};">
+                        <strong><i class="text-danger">{referrer_internal_dr}</i></strong>
+                    </p>
+
+                    <p class="font-xs txt-color-orange" style="margin: 0;display: {none_referrer_internal_dr};">
+                        {referrer_name}
+                    </p>
+
+                    <p class="font-xs" style="margin: 0;display: {none_referrer_internal_dr};">
+                        {referrer_individu_perujuk}
+                    </p>
+
+                    <p class="font-xs" style="margin: 0;display: {none_referrer_internal_dr};">
+                        {referrer_address}
+                    </p>
+
+                </div>
+
+                <div class="col-sm-3 xs-hidden">
+
+                    <span class="font-xs text-info" style="display: block; margin-bottom: 2px; text-transform: uppercase;">CATATAN PENTING</span>
+                
+                    <p id="vip_position">{vip_position}</p>
+
+                    <p class="text-danger" style='display:{VNONE_BPJS}'><blink class="blink">TAGIHAN SUDAH MELEBIHI TAGIHAN BPJS</blink></p>
+
+                </div>
+
+            </div>
+
+            <div style="float: right; width: 25px; height: 25px; background: #FFF; cursor: pointer; margin-bottom: -23px; border: 1px solid #FFFFFF; border-bottom: 1px solid #E2E2E2; border-left: 1px solid #E2E2E2; border-radius: 50%; transform: rotate(-45deg); text-align: center; overflow: hidden; box-shadow: -1px 1px 1px rgba(0,0,0,.1);" id="infos">
+                <span class="txt-color-red fa fa-chevron-circle-down" style="color: #A1A1A1; float: left; font-size: 14px; display: block; text-align: center; border-radius: 50%; margin: 5px; transform: rotate(45deg);"></span> 
+            </div>
+
+
+        </div>
+
+    </div>
+
+</div>
+<!-- end patient_profile_header -->

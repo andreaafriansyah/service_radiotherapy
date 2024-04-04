@@ -1,0 +1,50 @@
+<!-- start promo_member_add.html -->
+
+<script src="assets/scripts/jquery.maskedinput.js" type="text/javascript"></script>
+<script language="javascript">
+
+
+</script>
+
+<h1>{TITLE}</h1>
+
+<form name="myfrm" action="?mod=promo_tarif_popup&cmd=promo_member_act&plid={PLID}&pmid={PMID}&{SID}" method="post">
+<table width="100%">  
+<!-- BEGIN DYNAMIC BLOCK: addnew -->
+    <tr>
+        <td class="label">{{Jumlah Card/Voucher}}</td>
+        <td><input id="qty" name="qty" type="text" value="{qty}" style="width:100%" /></td>
+    </tr>       
+    <tr>
+        <td class="label">{{Nomor Mulai Dari}}</td>
+        <td><input id="startnum" name="startnum" type="text" value="%latest%" style="width:100%" /></td>
+    </tr>       
+    <tr>
+        <td class="label">{{Format Nomor Voucher/Member}}</td>
+        <td><input id="fmtcode" name="fmtcode" type="text" value="{fmtcode}" style="width:100%" /> ex: RSCARD-[Y][m][d])-%n</td>
+    </tr>       
+<!-- END DYNAMIC BLOCK: addnew -->
+
+<!-- BEGIN DYNAMIC BLOCK: edit -->
+    <tr>
+        <td class="label">{{Voucher/Card Holder}}</td>
+        <td><input id="pmowner" name="pmowner" type="text" value="{pmowner}" style="width:100%" /></td>
+    </tr>       
+    <tr>
+        <td class="label">{{RM Pasien Pengguna}}</td>
+        <td><input id="pid" name="pid" type="text" value="{pid}" style="width:100%" /></td>
+    </tr>       
+    <tr>
+        <td class="label">{Active}</td>
+        <td><input name="is_valid" type="radio" value="t" {CHKTRUE} /> yes
+          <input name="is_valid" type="radio" value="f" {CHKFALSE} /> no</td>
+    </tr>     
+
+<!-- END DYNAMIC BLOCK: edit -->
+
+</table>
+<input type="submit" name="simpan" value="{Simpan}">
+<input type="button" name="batal" value="{Batal}" onClick="window.close();">
+</form>
+
+<!-- END promo_membar_add.html -->

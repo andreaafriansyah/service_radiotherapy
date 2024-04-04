@@ -1,0 +1,55 @@
+<!-- start mobile/laporan_dokter_frame.html -->
+<script type="text/javascript">
+$(document).ready(function () {
+
+	$('.tcontent').load('?mod=patient_select_soap&page=identity&pid={PID}&{SID}');
+	
+	var $a = $('.pmenu a');
+	$a.click(function(){
+			$a.removeClass('current');
+			$(this).addClass('current');
+	});
+	
+	$('ul.pmenu a').click(function() {
+		$(".tcontent").empty();
+		$('.tloading').ajaxStart(function(){
+			$(this).fadeIn();
+			}).ajaxStop(function(){
+				$(this).fadeOut();
+		});
+		var url = $(this).attr('href');
+		$('.tcontent').load(url);
+		return false;
+	});
+	
+	$('.soapheader').load('{V_TOPFRAME}');	
+			
+});
+</script>
+    <!-- B: Header -->
+    <header id="header"></header>
+    <!-- E: Header -->
+    <!-- B: User Menu -->
+    <article id="umenu"></article>
+    <!-- E: User Menu -->
+    <!-- B: Content -->
+    <article id="content">
+        <section>
+            <div class="soapheader" id="soapheader"></div>
+            <ul class="pmenu">
+            <li><a href="?mod=patient_select_soap&page=identity&pid={PID}&{SID}" class="current">Data</a></li>
+            <li><a href="?mod=patient_list_kunjungan_2&pid={PID}&{SID}">Visits</a></li>
+            <li><a href="?mod=m_laboratory_detail_inap_soap&pid={PID}&all=1&{SID}">Lab</a></li>
+            <li><a href="?mod=m_radiologi_detail_inap_soap_outpatient&temp_now=1&all=1&pid={PID}&{SID}">Rad</a></li>
+            </ul>
+            <div class="tabs">
+                <div class="tloading" style="display: none;"><img src="images/mobile/ui/loader.gif" /></div>
+                <div class="tcontent"></div>
+            </div>
+        </section>
+    </article>
+    <!-- E: Content -->
+    <!-- B: Footer -->
+    <footer id="footer"></footer>
+    <!-- E: Footer -->
+<!-- end mobile/laporan_dokter_frame.html -->

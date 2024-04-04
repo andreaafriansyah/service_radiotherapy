@@ -1,0 +1,128 @@
+<!-- start kasir_tambah_setoran.html --> 
+<script>
+	function cek_form(obj)
+	{
+		var amount = obj.amount;
+		var coaid = obj.coaid;
+		var kasir_id = obj.kasir_id;
+		var description = obj.description;
+		
+		if(!(document.getElementById('inout1').checked) && !(document.getElementById('inout2').checked))
+		{
+			alert("Pilih Transaksi!!");
+			return false;
+		}
+		if(!checkBlank(coaid)) return false;
+		if(!checkBlank(kasir_id)) return false;
+		if(!checkBlank(amount)) return false;
+		if(!checkBlank(description)) return false;
+		
+		obj.submit();
+		
+	}
+	
+	function cek_amount(nil)
+	{
+		var in_amount =document.getElementById('inout1');
+		var out_amount =document.getElementById('inout2');
+		var kasir_id=document.getElementById('kasir_id').value;
+		if(kasir_id==''){
+			alert("pilih kasir terlebih dahulu");
+			nil.value='';
+			return false;
+		}
+			
+	   $.post('?mod=kasir_inout_setoran&cmd=cek_uang_kasir',{kasir_id:kasir_id},
+            function(data) {
+				if(out_amount.checked == true)
+				{
+					if(parseFloat(nil.value) > parseFloat(data)){
+						alert("Jumlah uang tidak cukup!!");
+						nil.value = 0;
+						return false;
+					}
+				}
+			}
+		);
+	}
+</script>
+<div class="general-container">
+
+	<form name="frm" id="frm" action="?mod=kasir_inout_setoran&cmd=act_transaksi_kasir&{SID}" method="post" class="forms">
+		<input type="hidden" name="gltid" value="{VGLTID}" id="gltid">
+		<input type="hidden" name="mode" value="{VMODE}" id="mode">
+		<header>Transaksi Kasir {VGL}</header>
+		<div class="padding-10 form-bg">
+			<fieldset class="hlf">
+				<div>
+					<label class="required">Transaksi *</label>
+					<span>
+						<input id="inout1" type="radio" value="t" name="inout" {CHECKED1} />
+						Pemasukan
+						<input id="inout2" type="radio" value="f" name="inout" {CHECKED2} />
+						Pengeluaran
+					</span>
+				</div>
+			</fieldset>
+			<fieldset class="hlf">
+				<div>
+					<label class="required">Jumlah *</label>
+					<input type="text" name="amount" id="amount" value="{VAmount}" onchange="cek_amount(this);"> 
+				</div>
+			</fieldset>
+			<fieldset class="hlf">
+				<div>
+					<label class="required">Kode Transaksi *</label>
+					{VCOAID}
+				</div>
+			</fieldset>
+			<fieldset class="hlf">
+				<div>
+					<label class="required">Kasir *</label>
+					{VKasir}
+				</div>
+			</fieldset>
+			<fieldset>
+				<div>
+					<label class="required">Keterangan *</label>
+					<textarea name="description" id="description" >{DESC}</textarea>
+				</div>
+			</fieldset>
+		</div>
+		<footer>
+			<div class="left">
+				<input class="btn btn-default" type="button" name="back"  value="back" onclick="window.location.replace('?mod=kasir_inout_setoran&{SID}');" />
+			</div>
+			<input class="btn btn-default" type="{TYPE_B}" name="cancel" value="Cancel" onclick="if(confirm('Cancel Transaksi??')){window.location.replace('?mod=kasir_inout_setoran&cmd=act_transaksi_kasir&mode=cancel&gltid={VGLTID}');}" style="display:{VDIS2}"  />
+			<input class="btn btn-primary" type="button" name="savenow" style="display:{VDIS}" value=" {SAVE_TRANS} " onclick="cek_form(frm);" />
+		</footer>
+	</form>
+
+
+</div>
+<script language="javascript">
+$(document).ready(
+	function() {
+		$('#inout1').click(function() {
+			var $radios = $(this);
+			if($radios.is(':checked') === true) {
+				$("select#coaid")[0].selectedIndex = 0;
+				$("select#kasir_id")[0].selectedIndex = 0;
+				$('#amount').val('');
+				$('#description').val('');
+			}
+		});
+		
+		$('#inout2').click(function() {
+			var $radios = $(this);
+			if($radios.is(':checked') === true) {
+				$("select#coaid")[0].selectedIndex = 0;
+				$("select#kasir_id")[0].selectedIndex = 0;
+				$('#amount').val('');
+				$('#description').val('');
+			}
+		});
+	}
+);
+</script>
+<!-- end kasir_tambah_setoran.html -->

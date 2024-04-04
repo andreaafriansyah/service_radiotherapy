@@ -1,0 +1,59 @@
+<!-- start kunjungan_peserta.html -->
+<style type="text/css">
+    .txt-center {
+        text-align: center;
+    }
+    #form {
+        width: 50%;
+        margin: auto;
+    }
+    #tbl-kunjungan {
+        margin-top: 20px;
+    }
+</style>
+<div class="general-container">
+    <form id="form" class="forms" name="form" action="?mod=verifikasi_bpjs_new&cmd=kunjungan_peserta" method="POST">
+        <header>Data Kunjungan Peserta</header>
+        <div class="form-bg padding-10">
+            <fieldset>
+                <div>
+                    <label class="float-fix">NO SEP</label>
+                    <input id="cari" name="cari" type="text" value="{CARI}"/>
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <input class="btn btn-primary" type="submit" name="bsep" value="Cari"/>
+        </footer>
+    </form>
+
+    <table id="tbl-kunjungan" width="100%" class="typ1 strp">
+        <thead>
+            <tr>
+                <th rowspan="2">No</th>
+                <th rowspan="2">No SEP</th>
+                <th rowspan="2">No Kartu</th>
+                <th rowspan="2">Nama Peserta</th>
+                <th rowspan="2">No RM</th>
+                <th rowspan="2">Status SEP</th>
+                <th rowspan="2">Tgl SEP</th>
+                <th rowspan="2">Tgl Pulang</th>
+                <th rowspan="2">Jenis</th>
+                <th colspan="7" class="txt-center">Inacbg</th>
+            </tr>
+            <tr>
+                <th>Kode INA-CBGs</th>
+                <th>Kd Severity</th>
+                <th>Nama INA-CBGs</th>
+                <th>By Tagihan</th>
+                <th>By Tariff Grouper</th>
+                <th>By Tarif RS</th>
+                <th>By TopUp</th>
+            </tr>
+        </thead>
+        <tbody>
+            {DATA}
+        </tbody>
+    </table>
+</div>
+<!-- end kunjungan_peserta.html -->

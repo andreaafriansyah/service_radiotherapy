@@ -1,0 +1,182 @@
+<!-- B:form_add_edit_kategori.html -->
+<div class="general-container" style="margin: 14px;">
+	<form id="myform" method="POST" action="?mod=radiologi_no_header&cmd=act_add_edit_kategori&act={act}&rgrid={rgrid}&{SID}" class="forms">
+		<header>{TITLE}</header>
+		<div class="padding-10 form-bg">
+			<fieldset class="hlf">
+				<div>
+					<label>Nama Kategori</label>
+					<input type="text" name="kategori" id="kategori" value="{kategori}">
+				</div>
+			</fieldset>
+			<fieldset class="hlf">
+				<div>
+					<label>No. Urut</label>
+					<input type="text" name="no_urut" id="no_urut" value="{no_urut}">
+				</div>
+			</fieldset>
+
+    <fieldset class="hlf">
+				<div>
+      <label>Custom COA <input type="checkbox" name="show_coa" id="show_coa" onClick="show_hide_coa();" value="yes" /></label>
+      <label> </label>
+				</div>
+    </fieldset>
+    <fieldset class="mycoa hlf" >
+				<div>
+      <label> &nbsp;</label>
+      <label> &nbsp;</label>
+				</div>
+    </fieldset>
+
+    <fieldset class="mycoa" style="display:none">
+				<div>
+      <label>{COAIDIN}</label>
+      {VCOAIDIN}
+				</div>
+    </fieldset>
+    <fieldset class="mycoa " style="display:none">
+				<div>
+      <label>{COAIDOUT}</label>
+      {VCOAIDOUT}
+				</div>
+    </fieldset>
+    <fieldset class="mycoa " style="display:none">
+				<div>
+      <label>{COACOSTINP}</label>
+      {VCOACOSTINP}
+				</div>
+    </fieldset>
+    <fieldset class="mycoa " style="display:none">
+				<div>
+      <label>{COACOSTOUT}</label>
+      {VCOACOST}
+				</div>
+    </fieldset>
+    <fieldset class="mycoa " style="display:none">
+				<div>
+      <label>{COAPROV}</label>
+      {VCOAPROV}
+				</div>
+    </fieldset>
+    <fieldset class="mycoa " style="display:none">
+				<div>
+      <label>{COAJPIN}</label>
+      {VCOAJPIN}
+    </fieldset>
+    <fieldset class="mycoa " style="display:none">
+				<div>
+      <label>{COAJPOUT}</label>
+      {VCOAJPOUT}
+				</div>
+    </fieldset>
+    <fieldset class="mycoa " style="display:none">
+				<div>
+      <label>{COABAHPIN}</label>
+      {VCOABAHPIN}
+				</div>
+    </fieldset>
+    <fieldset class="mycoa " style="display:none">
+				<div>
+      <label>{COABAHPOUT}</label>
+      {VCOABAHPOUT}
+				</div>
+    </fieldset>
+    <fieldset class="mycoa " style="display:none">
+				<div>
+      <label>{COAOTHERIN}</label>
+      {VCOAOTHERIN}
+				</div>
+    </fieldset>
+    <fieldset class="mycoa " style="display:none">
+				<div>
+      <label>{COAOTHEROUT}</label>
+      {VCOAOTHEROUT}
+				</div>
+    </fieldset>
+    <fieldset class="mycoa " style="display:none">
+        <div>
+      <label>{COADOCTOROUT}</label>
+      {VCOADOCTOROUT}
+        </div>
+    </fieldset>
+    <fieldset class="mycoa " style="display:none">
+        <div>
+      <label>{COADOCTORIN}</label>
+      {VCOADOCTORIN}
+        </div>
+    </fieldset>
+
+
+		</div>
+		<footer>
+			<input class="btn btn-default" type="button" name="btn_cancel" id="btn_cancel" value="Batal" onClick="window.close();">
+			<input class="btn btn-primary" type="submit" name="btn_submit" id="btn_submit" value="Simpan">&nbsp;
+		</footer>
+	</form>
+</div>
+
+<script>
+var show_coa="{SHOW_COA}";
+
+function show_hide_coa() {
+  if ($('#show_coa').attr('checked')=='checked') { 
+    $('.mycoa').css('display','');
+  }
+  else {
+    $('.mycoa').css('display','none');
+  }
+}
+
+
+function post_form()
+{
+  //custom coa hrs ke isi semua!
+  var cek = 0;
+  var nocek = 0;
+  var myok = true;
+  $('.mycoa select').each(function(item) {
+      //console.log($(this).attr('name'));
+      if (($(this).val() == '') && (cek > 0)) {
+        alert('Please select/unselect all coa settings!');
+        $(this).focus();
+        myok = false;
+        return false;
+      }
+      if ($(this).val() != '') cek = cek + 1;
+      else nocek = nocek + 1;
+  });
+  if ((nocek > 0) && (cek > 0))
+  {
+    alert('Please select/unselect all coa settings!');
+    myok = false;
+  }
+
+  if (myok) {
+    if (confirm('Update ?')) {
+      return true;
+    }
+  }
+
+  return false;
+
+}
+
+$(document).ready(function() {
+    if (show_coa == 'yes') {
+      $('.mycoa').css('display','');
+      $('#show_coa').attr('checked','checked');
+    }
+
+    $('#myform').submit(function (event) {
+      if (post_form()==false) {
+        event.preventDefault();
+      }
+    });
+});
+
+
+</script>
+
+
+<!-- E:form_add_edit_kategori.html -->

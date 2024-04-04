@@ -1,0 +1,119 @@
+<!-- report_dp_new.html -->
+<script language="javascript">
+	function klik_cari()
+	{
+		var name  = document.getElementById('name_real').value;
+		var rm  = document.getElementById('nm_rm').value;
+		var tgl1  = document.getElementById('tgl1').value;
+		var tgl2  = document.getElementById('tgl2').value;
+		var remaining_balance = $('[name="remaining_balance"]:checked').val();
+		
+		window.location.replace('?mod=kasir_laporan&cmd=report_dp_detail&nm_rm='+rm+'&name_real='+name+'&tgl1='+tgl1+'&tgl2='+tgl2+'&remaining_balance='+remaining_balance+'&{SID}');
+	}
+
+	function print_xls (frm, type) {
+		$link = "cetak.php?mod=kasir_laporan_noheader&cmd=report_dp_detail";
+		$link += "&tgl1="+frm.tgl1.value;
+		$link += "&tgl2="+frm.tgl2.value;
+		$link += "&nm_rm="+frm.nm_rm.value;
+		$link += "&name_real="+frm.name_real.value;
+
+		if (type==0) {
+			$link += "&is_excel=yes";
+			window.location.replace($link);
+		} else {
+			$link += "&is_print=yes";
+			popFullScreen($link);
+		};
+	}
+</script>
+<!-- start report_dp_new.html -->
+<div class="general-container">
+
+	<form name="search" method="get" action="?" class="forms" style="padding: 0;">  
+		<header>{TITLE}</header>
+		<div class="padding-10 form-bg">
+			<fieldset class="thd">
+				<div>
+					<label class="float-fix">Perioda</label>
+					<input class="float" style="width: 30%" type="text" maxlength="10" size="11" value="{VTGL1}" id="tgl1" name="tgl1" class="textbox" readonly="" />
+					<span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl1', 'dd-mm-y');"></span>
+					<span class="float" style="width: 10%; text-align: center;">S/D</span>
+					<input class="float" style="width: 30%" type="text" maxlength="10" size="11" value="{VTGL2}" id="tgl2" name="tgl2" class="textbox" readonly="" />
+					<span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl2', 'dd-mm-y');"></span>
+				</div>
+			</fieldset>
+			<fieldset class="thd">
+				<div>
+					<label>{CARI_RM}</label>
+					<input type="text" size="25" name="nm_rm" id="nm_rm" value="{VCARI_RM}" />
+				</div>
+			</fieldset>
+			<fieldset class="thd">
+				<div>
+					<label>{CARI_NAMA}</label>
+					<input type="text" size="25" name="name_real" id="name_real" value="{VCARI_NAMA}" />
+				</div>
+			</fieldset>
+			<fieldset class="thd">
+				<div>
+					<label>{{Hanya Munculkan Pasien Dengan Deposit Masih Tersisa}}</label>
+					<input type="radio" name="remaining_balance" id="remaining_balance" value="1" {REM1}/> Ya &nbsp; <input type="radio" name="remaining_balance" id="remaining_balance" value="2" {REM2} /> Tidak
+				</div>
+			</fieldset>
+		</div>
+		<footer>
+			<input class="btn btn-default" type="button" name="xls" id="xls" value="{XLS}" onclick="print_xls(this.form, 0)" />
+			<input class="btn btn-default" type="button" name="print" id="print" value="{PRINT}" onclick="print_xls(this.form, 1)" />
+			<input class="btn btn-primary" type="button" name="Submit"  value="{FIND}" onclick="klik_cari()" >
+		</footer>
+	</form>
+
+
+	<table width="100%" class="typ1 strp">
+		  <thead> 
+		  <tr>
+			<th align="center" width="5%">{NO}</th>
+			<!--th align="center" width="10%">{TGL_PAY}</th-->
+			<th align="center" width="10%">{NO.RM}</th>
+			<!--th align="center" width="10%">{NO_REG}</th-->
+			<th align="center" width="25%">{NAMA}</th>
+			<th align="center" width="25%">{TGL_DP}</th>
+			<th align="center" width="15%">{JML_UANG}</th>
+<!-- 			<th align="center" width="15%">{PEMAKAIAN_UANG_MUKA}</th>
+			<th align="center" width="15%">{SISA}</th> -->
+			<th align="center" width="5%">&nbsp;  </th>
+		  </tr>
+		  </thead>
+		  <tbody>
+		  <!-- BEGIN DYNAMIC BLOCK: row -->
+		  <tr style="{DETAIL_STYLE}">
+				<td>{VNO}</td>
+				<!--td align="center">{VTGL_PAY}</td-->
+				<td>{VNO_RM}</td>
+				<!--td align="center">{VNO_REG}</td-->
+				<td>{VNAMA}</td>
+				<td align="{ALIGN_TGLDP}">{VTGL_DP}</td>
+				<td align="right">{VJML_UANG}</td>
+<!-- 				<td align="right">{VPEMAKAIAN_UANG_MUKA}</td>
+				<td align="right">{VSISA}</td> -->
+				<td align="center">{VDETAIL}</td>
+		  </tr>
+		  <!-- END DYNAMIC BLOCK: row -->
+		  </tbody>
+		  <tfoot>
+			<tr>
+				<td colspan="4" align="right"><strong>TOTAL  SEMUA UANG MUKA PASIEN</strong></td>
+				<td align="right">{VTOTDP}</td>
+				<!-- <td align="right">{VTOTUSE}</td>
+				<td align="right">{VTOTSISA}</td> -->
+				<td>&nbsp;</td>
+			</tr>
+			<tr><td colspan="8" class="paging">{PREVNEXT}</td></tr>
+		</tfoot>
+	</table>
+
+</div>
+<!-- report_dp_new.html -->
+
+

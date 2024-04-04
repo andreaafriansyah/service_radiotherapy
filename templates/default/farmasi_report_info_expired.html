@@ -1,0 +1,139 @@
+<!-- start farmasi_report_info_expired.html --> 
+<script type="text/javascript">
+    $(document).ready(function(){
+        $(".search-toggle a").click(function(){
+            $("#legend").slideToggle();
+        });
+    });
+
+    function change_filter(kondisi) {
+        
+        if(kondisi=='expired') {
+            //document.getElementById('tgl1').value = '';
+            //document.getElementById('tgl2').value = '';
+            //document.getElementById('img_tgl1').style.display = 'none';
+            //document.getElementById('img_tgl2').style.display = 'none';
+        } else {
+            document.getElementById('img_tgl1').style.display = '';
+            document.getElementById('img_tgl2').style.display = '';
+        }
+    }
+</script>
+<div class="general-container">
+
+    <!-- BEGIN DYNAMIC BLOCK: xlshide -->
+    <form id="frm" name="frm" action="" method="POST" class="forms">
+        <header><div class="search-toggle"><a class="fas fa-question-circle"></a></div>{LIST}</header>
+        <input type="hidden" name="mod" value="{VMOD}" />
+        <input type="hidden" name="cmd" value="list_info_expire" />
+        <input type="hidden" name="mode" value="{MODE}" />
+        <input type="hidden" name="xls" value="" />
+        <input type="hidden" name="ok" value="0" />
+        <div class="padding-10 form-bg">
+			
+			<fieldset class="sxt">
+                <div>
+                    <label>Berdasarkan Periode</label>
+                    <span>
+                        <input type="radio" name="is_expired" id="is_expired" value="expired" onclick="change_filter('expired');" {OP1} /> Tanggal Kadaluarsa  
+                        <input type="radio" name="is_expired" id="is_expired" value="all" onclick="change_filter('all');" {OP2} /> Tanggal Retur Suplier
+                    </span>
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label class="float-fix">{Periode}</label>
+                    <input class="float" style="width: 30%;" type="text" readonly="readonly" id="tgl1" name="tgl1" size="10" value="{VTGL1}" />
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl1', 'dd-mm-y')" id="img_tgl1"></span>
+                    <span class="float" style="margin: 5px 10px"> S/D </span>
+                    <input class="float" style="width: 30%;" type="text" readonly="readonly" id="tgl2" name="tgl2" size="10" value="{VTGL2}" />
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl2', 'dd-mm-y')" id="img_tgl2"></span>
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label>Kode / Nama Barang</label>
+                    <input type="text" name="item" value="{VITEM}">
+                </div>
+            </fieldset>
+            <fieldset class="fixed"></fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label>{VPABRIK}</label>
+                    {CPABRIK}
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label>{VGUDANG}</label>
+                    {CGUDANG}
+                </div>
+            </fieldset>
+            
+        </div>
+        <footer>
+            <div class="left"><input class="btn btn-default" type="button" value="Simpan ke Excel" onclick="frm.xls.value='yes';frm.ok.value=1;frm.submit();" /></div>
+            <input class="btn btn-primary" type="submit" value="{LIHAT}" id="btnsubmit" onclick="frm.xls.value='';frm.ok.value=1;"/>
+        </footer>
+    </form>
+
+    <div id="legend">
+        <div class="legend-container">
+        <table width="100%" class="typ2">
+            <thead>
+                <tr>
+                    <th colspan="4">LEGENDA</th>
+                </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td width="50%"><span class="block-legend bg-color-red"></span> Info Expired</td>
+                <td width="50%"><span class="block-legend bg-color-blue"></span>= Info Expired</td>
+              </tr>
+            </tbody>
+        </table>
+        </div>
+    </div>
+    <!-- END DYNAMIC BLOCK: xlshide -->
+
+    <table width="100%" class="typ1 strp">
+      <thead align="center">
+      <tr>
+        <th width="2%">{NO}</th>
+        <th>{NAMA}</th>
+        <th>{KODE_BRG}</th>
+        <th>{NAMA_BRG}</th>    
+        <th>{TGL}</th>  
+		<th>Tanggal Retur</th>  
+		<th>Keterangan Retur</th>  
+        <th>Nomor Batch</th>  
+        <th>{INFO}</th>
+        <th>{VGUDANG}</th>
+       </tr> 
+      </thead>
+    <tbody>
+      <!-- BEGIN DYNAMIC BLOCK: row -->
+      <tr {STATUS}>
+        <td>{1}</td>
+        <td>{2}</td>
+    	<td>{3}</td>
+        <td>{4}</td>
+        <td>{5}</td>
+		<td>{9}</td>
+		<td>{10}</td>
+        <td>{8}</td>
+        <td>{6}</td>
+    	<td>{7}</td>
+      </tr>
+      <!-- END DYNAMIC BLOCK: row -->
+    </tbody>
+    <tfoot>
+        <tr>
+            <td colspan="10" class="paging">{PREVNEXT}</td>
+        </tr>
+    </tfoot>
+    </table>
+
+</div>
+
+<!-- end farmasi_report_info_expired.html -->

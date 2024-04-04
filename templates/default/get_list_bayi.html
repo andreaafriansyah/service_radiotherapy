@@ -1,0 +1,55 @@
+<!-- start get_list_bayi.html -->
+<div class="general-container">
+<script type="text/javascript">
+        function set_value(pid_bayi,pid_ibu,nama_bayi,nama_ibu,mcid)
+        {
+                window.opener.document.getElementById('pid_bayi').value = pid_bayi;
+                window.opener.document.getElementById('pid_ibu').value = pid_ibu;
+                window.opener.document.getElementById('nama_bayi').innerHTML = nama_bayi;
+                window.opener.document.getElementById('mcidnya').value = mcid;
+                window.opener.document.getElementById('nama_ibu').innerHTML = pid_ibu+' - '+nama_ibu;
+
+                window.close();
+        }
+</script>
+<center>
+<form method='post' action='?mod=rekam_medis&cmd=get_list_bayi' class="forms">
+        <header>Lepas Relasi Bayi</header>
+        <table width='100%' class="typ1">
+                <tr>
+                        <Td class='label'>RM / Nama Bayi</Td>
+                        <td><input type='text' name='rm_bayi' style='width:100%' value='{vbayi}'/></td>
+                </tr>
+                <tr>
+                        <Td class='label'>RM / Nama Ibu</Td>
+                        <td><input type='text' name='rm_ibu' style='width:100%' value='{vibu}'/></td>
+                </tr>
+        </table>
+        <footer>
+                <div class="left">
+                        <input type='submit' value='Cari' class="btn btn-primary"/>       
+                </div>
+        </footer>
+</form></center>
+<div class='listing'>
+        <table width='100%' id='table bayi' class="typ1">
+        <thead>
+                <tr>
+                        <th>RM Bayi / Nama Bayi</th>
+                        <th>Rm Ibu / Nama Ibu</th>
+                        <th></th>
+                </tr>
+        </thead>
+        <tbody>
+                <!-- BEGIN DYNAMIC BLOCK: row -->
+                <tr>
+                        <td>{VNAMA_BAYI}</td>
+                        <td>{VNAMA_IBU}</td>
+                        <td><input type='button' value='Pilih' class="btn btn-primary btn-small" onClick="set_value({PID_BAY},{PID_MOM},'{NAMA_BAYI}','{NAMA_IBU}','{VMCID}');"/></td>
+                </tr>
+                <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+        </table>
+</div>
+</div>
+<!-- end get_list_bayi.html -->

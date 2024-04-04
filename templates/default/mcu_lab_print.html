@@ -1,0 +1,63 @@
+<!--start mcu_lab_print.html-->
+<div class="print_function">
+	<input type="button" value="PRINT" onclick="window.print();" />
+</div>
+<!-- B: Print Render -->
+<table width="100%">
+<thead>
+<tr>
+<td>
+<div class="print" style="padding-bottom:0; margin-bottom: 0;">
+<h1>
+    <div>
+        <!--{No.RM}-->Medical Record Number
+        <span>{VNOREKMED}</span>
+    </div>
+    Pemeriksaan Laboratorium
+    <span>{Pemeriksaan_Laboratorium}</span>
+</h1>
+</div>
+</td>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>
+<div class="print" style="padding-top:0; margin-top: 0;">
+<table width="100%" class="bordered">
+    <thead>
+        <tr align="center"> 
+            <th width="40%">{PEMERIKSAAN}</th>
+            <th width="30%">{HASIL}</th>
+            <th width="30%">{NILAI_NORMAL}</th>
+            <th width="5%">{SATUAN}</th>
+        </tr>
+    </thead>
+    <tbody>
+        <!-- BEGIN DYNAMIC BLOCK: row_group -->
+        <tr> 
+            <td colspan="4" class="label">{VNAMA_GROUP}</td>
+        </tr>
+        <!-- BEGIN DYNAMIC BLOCK: row_kat -->
+        <tr> 
+            <td>{VNAMA_PARAM}</td>
+            <td align="center">{VRESULT}</td>
+            <td align="center">{VNORMAL}</td>
+            <td align="center">{VSATUAN}</td>
+        </tr>
+        {ROWSUB} 
+        <!-- END DYNAMIC BLOCK: row_kat -->
+        <!-- END DYNAMIC BLOCK: row_group -->
+    </tbody>
+</table>
+<!-- BEGIN DYNAMIC BLOCK: bawah -->
+{PINHAL}
+<!-- END DYNAMIC BLOCK: bawah -->
+
+<!-- B: Print Render -->
+</div>
+</td>
+</tr>
+</tbody>
+</table>
+<!--end mcu_lab_print.html-->

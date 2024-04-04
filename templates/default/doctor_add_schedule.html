@@ -1,0 +1,275 @@
+<!-- start doctor_add_schedule.html -->
+<script language="javascript">
+var addform;
+var editform;
+var addbutton;
+{VAR_JAVA}
+function show_add_form()
+{
+	div_add.innerHTML = addform;
+	if (div_edit.innerHTML != '') editform = div_edit.innerHTML;
+	div_edit.innerHTML = '';
+	//addb.innerHTML = '';
+  if (addb.name == 'addb')
+  {
+	  addb.style.visibility = 'hidden';
+  }
+}
+
+
+function show_edit_form(starth,endh,jdid,wday,jpid,dsid)
+{
+	if (div_add.innerHTML != '') addform = div_add.innerHTML;
+	div_add.innerHTML = "";
+	div_edit.innerHTML = editform;
+	addb.innerHTML='';
+	selectCombo(frm2.hour_start,starth);
+	selectCombo(frm2.hour_end,endh+1);
+	selectCombo(frm2.bday,wday);
+	selectCombo(frm2.did,jdid);
+	selectCombo(frm2.pid,jpid);
+	frm2.dsid.value = dsid;
+	frm2.spare_time.value = arr_spare_time[dsid];
+}
+
+function hide_all_form()
+{
+	div_add.innerHTML = "";
+	div_edit.innerHTML = "";
+	addb.innerHTML = addbutton;
+}
+
+function chkform_addform(frm)
+{
+	var jam_awal = parseInt(frm.hour_start.value);
+	var jam_akhir = parseInt(frm.hour_end.value);
+	if(jam_awal > jam_akhir) 
+	{
+	   alert('Jam mulai tidak boleh lebih besar dari jam selesai !');
+	   frm.hour_start.focus();
+	   frm.hour_start.style.backgroundColor = 'wheat';
+	   return false;
+	}
+	return true;
+}
+function message(msg)
+{
+  var a = MWJ_findObj('pid');
+  var b = MWJ_findObj('did');
+  a.disabled = "disabled" ;
+  b.disabled = "disabled" ;
+	//document.all('pid',0).disabled = "disabled" ;
+	//document.all('did',0).disabled = "disabled" ;
+	//document.all('msgtxt',0).style.border = "";
+	//document.all('msgtxt',0).value = msg ;
+  var o = MWJ_findObj('msgtxt');
+  o.innerHTML = msg;
+}
+</script>
+<script language="javascript" src="images/tooltip.js"></script>
+<body onLoad="initToolTips()">
+<div id="toolTipLayer" style="position:absolute; visibility: hidden"></div>
+<table width="100%"  cellspacing="0">
+  <tr>
+		<td><center>{ERRORMSG}</center></td>
+  </tr>
+  <tr>
+		<td bgcolor="677E88"> <img src="images/show-calendar.gif" align="absmiddle"><b><font color="#FFFFFF">{Jadwal_Dokter}</font></b> </td>
+  </tr>
+  <tr>
+    <td> <br>
+<form name="frmsel">
+        <font color="#000000"> {Departemen}: {SELDEPT} &nbsp;&nbsp; {Dokter}: 
+        {SELDOC} </font> <font color="#000000">
+        
+        </font><br>
+</form>      
+      <center>
+        <!-- input name="msgtxt" type="text" style="border: 0px solid #ffffff; color: #FF0000;"  readonly  -->
+        <font color=red><b><a id="msgtxt" name="msgtxt"></a></b></font><br>
+
+      </center>
+      <table width="100%"  align="left"   bgcolor="666666">
+        <tr align="center"> 
+          <td rowspan="2" valign="middle" bgcolor="677E88"><font color="#FFFFFF">{Hari}</font></td>
+          <td colspan="24" bgcolor="677E88"><font color="#FFFFFF">{Jam}</font></td>
+        </tr>
+        <tr > 
+          <td width="18" align="center" bgcolor="#EAEAEA">00</td>
+          <td width="18" align="center" bgcolor="#EAEAEA">01</td>
+          <td width="18" align="center" bgcolor="#EAEAEA">02</td>
+          <td width="18" align="center" bgcolor="#EAEAEA">03</td>
+          <td width="18" align="center" bgcolor="#EAEAEA">04</td>
+          <td width="18" align="center" bgcolor="#EAEAEA">05</td>
+          <td width="18" align="center" bgcolor="#EAEAEA">06</td>
+          <td width="18" align="center" bgcolor="#EAEAEA">07</td>
+          <td width="18" align="center" bgcolor="#EAEAEA">08</td>
+          <td width="18" align="center" bgcolor="#EAEAEA">09</td>
+          <td width="18" align="center" bgcolor="#EAEAEA">10</td>
+          <td width="18" align="center" bgcolor="#EAEAEA">11</td>
+          <td width="18" align="center" bgcolor="#EAEAEA">12</td>
+          <td width="18" align="center" bgcolor="#EAEAEA">13</td>
+          <td width="18" align="center" bgcolor="#EAEAEA">14</td>
+          <td width="18" align="center" bgcolor="#EAEAEA">15</td>
+          <td width="18" align="center" bgcolor="#EAEAEA">16</td>
+          <td width="18" align="center" bgcolor="#EAEAEA">17</td>
+          <td width="18" align="center" bgcolor="#EAEAEA">18</td>
+          <td width="18" align="center" bgcolor="#EAEAEA">19</td>
+          <td width="18" align="center" bgcolor="#EAEAEA">20</td>
+          <td width="18" align="center" bgcolor="#EAEAEA">21</td>
+          <td width="18" align="center" bgcolor="#EAEAEA">22</td>
+          <td width="18" align="center" bgcolor="#EAEAEA">23</td>
+        </tr>
+        <!-- BEGIN DYNAMIC BLOCK: jadwal -->
+        <tr onMouseOut="this.style.backgroundColor='#F7F7F7'" onMouseOver="this.style.backgroundColor='#C1C1C1'" style="BACKGROUND-COLOR: #F7F7F7"> 
+          <td align="left"> &nbsp;{HARI}</td>
+          <td align="left" {BG0}>&nbsp;</td>
+          <td align="left" {BG1}>&nbsp;</td>
+          <td align="left" {BG2}>&nbsp;</td>
+          <td align="left" {BG3}>&nbsp;</td>
+          <td align="left" {BG4}>&nbsp;</td>
+          <td align="left" {BG5}>&nbsp;</td>
+          <td align="left" {BG6}>&nbsp;</td>
+          <td align="left" {BG7}>&nbsp;</td>
+          <td align="left" {BG8}>&nbsp;</td>
+          <td align="left" {BG9}>&nbsp;</td>
+          <td align="left" {BG10}>&nbsp;</td>
+          <td align="left" {BG11}>&nbsp;</td>
+          <td align="left" {BG12}>&nbsp;</td>
+          <td align="left" {BG13}>&nbsp;</td>
+          <td align="left" {BG14}>&nbsp;</td>
+          <td align="left" {BG15}>&nbsp;</td>
+          <td align="left" {BG16}>&nbsp;</td>
+          <td align="left" {BG17}>&nbsp;</td>
+          <td align="left" {BG18}>&nbsp;</td>
+          <td align="left" {BG19}>&nbsp;</td>
+          <td align="left" {BG20}>&nbsp;</td>
+          <td align="left" {BG21}>&nbsp;</td>
+          <td align="left" {BG22}>&nbsp;</td>
+          <td align="left" {BG23}>&nbsp;</td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: jadwal -->
+      </table>
+        </td>
+  </tr>
+	
+</table>
+<center id="addb" name="addb">
+<br>
+{BUTTON_ADD}
+</center>
+<!-- end doctor_list -->
+
+<div id="div_add" name="div_add">
+<form name="frm1" method="post" action="?mod=doctor_add_act_schedule" onSubmit="return chkform_addform(this);">
+  <table width="100%"   bordercolor="#666666" >
+    <tr bgcolor="#ADC2B3"> 
+			<td colspan="3">&nbsp;{TITLE}</td>
+		</tr>
+		<tr > 
+			<td colspan="2" bgcolor="EAF6EC">{NAMA_DEPARTEMEN}</td>
+			<td>{SELDEPT2}<input type="hidden" name="did" value="{VDID}"></td>
+    </tr>
+		<tr > 
+			<td colspan="2" bgcolor="EAF6EC">{NAMA_DOKTER}</td>
+			<td width="65%"> 
+				{DOCTSEL}</td>
+    </tr>
+    <tr > 
+			<td colspan="2" bgcolor="EAF6EC">{HARI}</td>
+			<td> 
+				<select name="bday"  id="bday">
+				{OPT_DAY}     
+        </select>
+        </td>
+    </tr>
+    <tr > 
+      <td colspan="3">&nbsp;</td>
+    </tr>
+    <tr > 
+			<td colspan="4">
+				{JAM_AWAL}&nbsp;&nbsp;&nbsp;
+				<select  name="hour_start">{OPT_HOUR}</select>:
+				<select name="minute_start"  id="minute_start">{OPT_MINUTE_S}
+				</select>&nbsp;&nbsp;
+				{JAM_AKHIR}&nbsp;&nbsp;&nbsp;<select name="hour_end" >{OPT_HOUR_E}</select>:
+				<select name="minute_end"  id="minute_end">
+				    {OPT_MINUTE_E}
+				    </select>
+          &nbsp;&nbsp; {Lama_Periksa_per_Pasien} 
+          <input name="spare_time" type="text"  id="spare_time" value="{VSPARE_TIME}" size="6">
+          {Menit}</td>
+    </tr>
+    <tr > 
+      <td colspan="4">&nbsp;</td>
+    </tr>
+    </table>
+    
+  
+  <br>
+	<input type="submit" name="simpan"  value="{Simpan}" > &nbsp;&nbsp;&nbsp;
+	<input type="button" name="cancel"  value="{Batal}" onClick="hide_all_form();" >
+</form>
+</div>
+
+<!-- end doctor_list -->
+<div id="div_edit" name="div_edit">
+<form name="frm2" method="post" action="?mod=doctor_add_act_schedule" onSubmit="return chkform_addform(this);">
+<input type="hidden" name="dsid" id="dsid">
+  <table width="100%"   bordercolor="#666666" >
+    <tr bgcolor="#ADC2B3"> 
+			<td colspan="3">&nbsp;{Edit_Jadwal_Dokter}</td>
+		</tr>
+		 <tr > 
+			<td colspan="2" bgcolor="EAF6EC">{NAMA_DEPARTEMEN}</td>
+			<td>{SELDEPT2}<input type="hidden" name="did" value="{VDID}"></td>
+    </tr>
+		<tr > 
+			<td colspan="2" bgcolor="EAF6EC">{NAMA_DOKTER}</td>
+			<td width="65%"> 
+				{DOCTSEL}</td>
+    </tr>
+    <tr > 
+			<td colspan="2" bgcolor="EAF6EC">{HARI}</td>
+			<td> 
+				<select name="bday"  id="bday">
+				{OPT_DAY}     
+        </select>
+        </td>
+    </tr>
+    <tr > 
+      <td colspan="3">&nbsp;</td>
+    </tr>
+    <tr > 
+			<td colspan="4">{JAM_AWAL}&nbsp;&nbsp;&nbsp;
+				<select  name="hour_start">{OPT_HOUR}</select>:
+				<select name="minute_start"  id="minute_start">{OPT_MINUTE_S}
+				</select>&nbsp;&nbsp;
+				{JAM_AKHIR}&nbsp;&nbsp;&nbsp;<select name="hour_end" >{OPT_HOUR_E}</select>:
+				<select name="minute_end"  id="minute_end">
+				    {OPT_MINUTE_E}
+				    </select>
+          &nbsp;&nbsp; {Lama_Periksa_per_Pasien} 
+          <input name="spare_time" type="text"  id="spare_time" value="{VSPARE_TIME}" size="6">
+          {Menit} </td>
+    </tr>
+    <tr > 
+      <td colspan="4">&nbsp;</td>
+    </tr>
+    </table>
+    
+  
+  <br>
+	<input type="submit" name="edit"  value="{Simpan}" >
+	<input type="submit" name="hapus"  value="{Hapus}" onClick="return confirm('Hapus jadwal ini ?');" >
+	<input type="button" name="cancel"  value="{Batal}" onClick="hide_all_form();" >
+</form>
+</div>
+<script language="javascript">
+addform = div_add.innerHTML;
+div_add.innerHTML = '';
+editform = div_edit.innerHTML;
+div_edit.innerHTML = '';
+addbutton = addb.innerHTML;
+</script>
+<!-- End doctor_add_schedule.html -->

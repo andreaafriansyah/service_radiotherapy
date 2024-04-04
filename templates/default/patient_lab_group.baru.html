@@ -1,0 +1,18 @@
+<!-- start patient_lab_group -->
+    
+<table width="100%"  align="left"  cellspacing="0">
+  <tr> 
+    <td height="18" align="left" valign="middle" bgcolor="#C1C1E8" class="garis">&nbsp;&nbsp;{GROUP}</td>
+  </tr>
+  <tr>
+    <td align="left"  height="5"></td>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr> 
+    <td align="left" id="k{LTPID}" class="linebuttom_grey"> &nbsp; 
+	<input type="checkbox" name="p[{LTPID}]" id="p[{LTPID}]" value="{LTPID}" class="small_checkbox"  onClick="update_item(this,'{PARAM}','{LTPID}',k{LTPID},{VHRG});">
+      {PARAM}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+</table>
+<!-- end patient_lab_group -->

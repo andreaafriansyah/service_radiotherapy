@@ -1,0 +1,164 @@
+<!-- start lap_honor_dokter_rinci_old.html -->
+<script language="javascript">
+function pilari()
+{
+	if(document.getElementById('doc_id').value=='')
+	{
+		alert('{Pilih dokter dulu} !');
+		return false;
+	}
+	
+	return true;
+}
+
+function print_and_close(mode)
+{
+	if (mode=='view'){
+		NewWindow('printnew.php?mod=rekap_jasa_medis_popup&cmd=lap_rekap_jasa_medis&prn=t&m={VM}&ryear={VYEAR}&{SID}', 'popHonorDokter', 800, 600, 'yes');
+		return false;
+	}else if(mode=='xls'){
+		form_id = document.getElementById('tabcar');
+		document.getElementById('to_excel').value='1';
+		form_id.action = 'printnew.php?mod=rekap_jasa_medis_popup&cmd=lap_rekap_jasa_medis';		
+		form_id.submit();		
+	}else {
+		return false;	
+	}
+	//window.close();	
+}
+</script>
+
+<form name="search" method="GET" style="width:500px;" class="centered" onsubmit="return pilari();">
+<input type="hidden" name="to_excel" id="to_excel" value="">
+<input type="hidden" name="mod" value="rekap_jasa_medis">
+<input type="hidden" name="cmd" value="rinci">
+  <table width="100%" >
+  	<tr>
+      <td width="40%" class="label"> &nbsp;&nbsp;{BULAN}</td>
+      <td >&nbsp;
+      	<select name="m" id="m">
+				{VCB_MONTH}
+        </select>
+    </td>
+    </tr>
+    <tr>
+      <td width="40%" class="label"> &nbsp;&nbsp;{TAHUN}</td>
+      <td >&nbsp;
+				{VCB_YEAR}
+     </td>
+    </tr>
+    <tr>
+      <td width="40%" class="label"> &nbsp;&nbsp;{DOKTER}</td>
+      <td >&nbsp;
+				{CBDOKTER}
+     </td>
+    </tr>
+  </table>
+  <input type="submit" name="Submit"  value="{CARI}" style="margin:auto" align="center" /> 
+  <input name="tombol" type="button"  id="tombol2" onclick="print_and_close('view');" value="Print" />
+  <input type="button" value="XLS" onclick="print_and_close('xls');" />
+</form>
+<div class="print">
+<table width="100%" border="0" style="border:none;">
+<tr>
+  <thead>
+  <td class="hinfo" colspan="3">
+	
+            <div class="hinfo">
+              <h1 style="font-family:Arial, Helvetica, sans-serif" align="center"> {JUDUL}<span style="font-style:normal;">Periode : {VBLN} {VYEAR}</span></h1>                
+                                
+</div>
+	</td>
+</tr>
+</thead>
+</table>
+</div>
+<br>
+<div class="listing">
+<table width="100%">
+<thead>
+  <tr>
+    <th>No.</th>
+    <th>{No Registrasi}</th>
+    <th>{Nama Pasien}</th>
+    <th>{Pelayanan/Tindakan}</th>
+    <th>{Jasa Dokter}</th>
+    <th>{Jasa Kena Pajak}</th>
+    <th>{No. Bayar}</th>
+  </tr>
+  </thead>
+<tbody>
+<tr>
+    <td colspan="7" class="bdr"><pre>{HONOR DOKTER - BELUM DIBAYAR}</pre></td>
+ </tr>
+<tr>
+	<td colspan="7" class="label">{PASIEN INSTANSI}</td>
+</tr>
+<!-- BEGIN DYNAMIC BLOCK: row -->
+  {TANGGAL}
+  <tr style="display:{none};">
+    <td>{vno}</td>
+    <td>{vnoreg}</td>
+    <td>{vnama}</td>
+    <td>{vtindakan}</td>
+    <td align="right">{vdr}</td>
+    <td align="right">{vjkp}</td>
+    <td>{vnobayar}</td>
+    </tr>
+    {SUBTOTAL}
+<!-- END DYNAMIC BLOCK: row -->
+<tr>
+	<td colspan="7" class="label">{PASIEN PRIBADI}</td>
+</tr>
+<!-- BEGIN DYNAMIC BLOCK: row2 -->
+  {TANGGAL2}
+  <tr>
+    <td>{vno2}</td>
+    <td>{vnoreg2}</td>
+    <td>{vnama2}</td>
+    <td>{vtindakan2}</td>
+    <td align="right">{vdr2}</td>
+    <td align="right">{vjkp2}</td>
+    <td>{vnobayar2}</td>
+    </tr>
+    {SUBTOTAL2}
+<!-- END DYNAMIC BLOCK: row2 -->
+<tr>
+    <td colspan="7" class="bdr"><pre>{HONOR DOKTER - PELUNASAN}</pre></td>
+</tr>
+<tr>
+	<td colspan="7" class="label">{PASIEN INSTANSI}</td>
+</tr>
+<!-- BEGIN DYNAMIC BLOCK: row3 -->
+  {TANGGAL3}
+  <tr>
+    <td>{vno3}</td>
+    <td>{vnoreg3}</td>
+    <td>{vnama3}</td>
+    <td>{vtindakan3}</td>
+    <td align="right">{vdr3}</td>
+    <td align="right">{vjkp3}</td>
+    <td>{vnobayar3}</td>
+    </tr>
+    {SUBTOTAL3}
+<!-- END DYNAMIC BLOCK: row3 -->
+<tr>
+	<td colspan="7" class="label">{PASIEN PRIBADI}</td>
+</tr>
+<!-- BEGIN DYNAMIC BLOCK: row4 -->
+  {TANGGAL4}
+  <tr>
+    <td>{vno4}</td>
+    <td>{vnoreg4}</td>
+    <td>{vnama4}</td>
+    <td>{vtindakan4}</td>
+    <td align="right">{vdr4}</td>
+    <td align="right">{vjkp4}</td>
+    <td>{vnobayar4}</td>
+    </tr>
+    {SUBTOTAL4}
+<!-- END DYNAMIC BLOCK: row4 -->
+</tbody>
+</table>
+</div>
+<!-- end lap_honor_dokter_rinci_old.html -->

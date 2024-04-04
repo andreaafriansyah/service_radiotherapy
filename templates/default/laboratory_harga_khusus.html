@@ -1,0 +1,29 @@
+<!-- start laboratory_harga_khusus.html -->
+<h1>{TITLE}</h1>
+<div class="tableTitle">{Nama_Tes} : {NM_TEST}</div>
+<div class="listing">
+<table width="100%"  cellpadding="3"  >
+  <tr> 
+    <th align="center" width="150" >{NAMA_CLASS}</th>
+    <th align="center" width="200" >{HARGA}</th>
+    <th align="center" >{HARGA_P}</th>
+    <th align="center" >&nbsp;</th>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: hot_class -->
+  <tr> 
+    <td align="center">{VNAMA_CLASS}</td>
+    <td  align="center">{VHARGA}</td>
+    <td  align="center">{VHARGA_P}</td>
+    <td  align="center">{VDELETE}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: hot_class -->
+  <tfoot>
+  	<tr><td colspan="4"></td></tr>
+  </tfoot>
+</table> 
+</div>
+  <form name="addform" method="post" action="?mod=laboratory_harga_khusus_add&ltpid={VLTPID}&action={VACTION}">
+ &nbsp;&nbsp;{ADD_BUTTON}&nbsp;&nbsp;<input type="button"  name="cancel" value="{Tutup} Window" onClick="window.close();" >&nbsp;&nbsp;<input type="button" name="Button"  value="{Tarif Askes}" onClick="NewWindow('?mod=harga_khusus_askes&cmd=laboratorium_askes&ltpid={VLTPID}','TarifAskes','550','550','yes');return false;">
+</form>
+
+<!-- end laboratory_harga_khusus.html -->

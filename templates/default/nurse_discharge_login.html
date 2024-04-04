@@ -1,0 +1,36 @@
+<!-- START: nurse_discharge_login.html -->
+
+<center>{ERRMSG}</center>
+
+
+<div class="popwrap">
+	<form method="POST" action="?mod=nurse_discharged&empid={VEMPID}&{SID}" class="forms" enctype="multipart/form-data">
+		<header>{TITLE}</header>
+
+		<div class="form-bg padding-10">
+            <fieldset class="hlf">
+                <div>
+                    <label>{ENTER}</label>
+                    <input type="password" name="pass" />
+                </div>
+            </fieldset>
+
+            <fieldset class="hlf">
+                <div>
+                    <label>{STATUS}</label>
+                    <span>
+                    	<input type="radio" name="active" value="f" {VCHECK_T} />&nbsp;{AKTIVE}
+                    	<input type="radio" name="active" value="t" {VCHECK_F} />&nbsp;{NONAKTIVE}
+                    </span>
+                </div>
+            </fieldset>
+        </div>
+
+		<footer>
+            <input class="btn btn-default" type="button" name="doclose" value="{CLOSE}"" onclick="window.close();" />
+            <input class="btn btn-primary" type="submit" name="dologin" value="{LOGIN}" />
+        </footer>
+	</form>
+</div>
+
+<!-- END: nurse_discharge_login.html -->

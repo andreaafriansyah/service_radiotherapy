@@ -1,0 +1,148 @@
+<!-- print_overiew_ledger_bs -->
+<style>
+{STYLE.CSS}
+</style>
+<script language="javascript">
+function printPage() { 
+	if(document.all) { 
+		document.all.divButtons.style.visibility = 'hidden'; 
+		window.print(); 
+		document.all.divButtons.style.visibility = 'visible';
+	} else { 
+		document.getElementById('divButtons').style.visibility = 'hidden'; 
+		window.print(); 
+		document.getElementById('divButtons').style.visibility = 'visible'; 
+	} 
+}
+</script>
+<div class="print_function" id="divButtons">
+<input type="button" onclick="javascript: window.close();" value="tutup" id="doClose" name="doClose">
+<input type="button" onclick="printPage();" value="Print" name="Button">
+</div>
+
+<div class="print">
+
+	<h1>
+	 Overview Ledger <span>Periode : {STARTDATE} Until {ENDDATE} <br> COA: {COA} UNTIL {COA2}</span>
+	</h1>
+    
+    <table width="100%">
+    	<tr>
+        	<td>
+                <table width="100%" class="bordered">
+                <thead>
+                <tr>
+                    <th align="center">
+                         Tgl. Trans
+                    </th>
+                    <th align="center">
+                         GL Account
+                    </th>
+                    <th align="center">
+                         Account Short Tex
+                    </th>
+                    <th align="center">
+                         Doc Number
+                    </th>
+                    <th align="center">
+                         Voucher#
+                    </th>
+                    <th align="center">
+                         Reff Code
+                    </th>
+                    <th align="center">
+                         Cost Center
+                    </th>
+                    <th align="center">
+                         Transaction Type
+                    </th>
+                    <th align="center">
+                         Reg. Number
+                    </th>
+                    <th align="center">
+                         Links
+                    </th>
+                    <th align="center">
+                         Debet
+                    </th>
+                    <th align="center">
+                         Credit
+                    </th>
+                    <th align="center">
+                         Balance
+                    </th>
+                    <th align="center">
+                         Description
+                    </th>
+		    <th align="center">
+                         Short Text
+                    </th>
+                    <th align="center">
+                         User Entry
+                    </th>
+                     {tby} {Kode Barang} {Kode Satuan} {volume} {other_info}
+                    </thead>
+                    <tbody>
+                    <!-- BEGIN DYNAMIC BLOCK: row -->
+                    <tr>
+                        <td align="right">
+                             {TGL}
+                        </td>
+                        <td align="right">
+                             {GL}
+                        </td>
+                        <td align="left">
+                             {ACC}
+                        </td>
+                        <td align="right">
+                             {ID}
+                        </td>
+                        <td align="right">
+                             {GCODE}
+                        </td>
+                        <td align="right">
+                             {RCODE}
+                        </td>
+                        {AJAXCOCE}
+                        <td align="left">
+                             {COCE}
+                        </td>
+                        <td align="left">
+                             {REF}
+                        </td>
+                        <td align="center">
+                             {JO}
+                        </td>
+                        <td align="center">
+                             {VRTYPE}
+                        </td>
+                        <td align="right">
+                             {DVAL}
+                        </td>
+                        <td align="right">
+                             {CVAL}
+                        </td>
+                        <td align="right">
+                             {VAL}
+                        </td>
+                        <td align="left">
+                             {DESC}
+                        </td>
+			<td align="left">
+                             {vshort_text}
+                        </td>
+                        <td align="left">
+                             {VUE}
+                        </td>
+                         {BY} {KDBRG} {KDSATUAN} {VOL} {INFO}
+                    </tr>
+                    <!-- END DYNAMIC BLOCK: row -->
+                    </tbody>
+                </table>
+            </td>
+        </tr>
+    </table>
+                    
+</div>
+
+<!-- print_overiew_ledger_bs -->

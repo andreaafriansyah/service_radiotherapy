@@ -1,0 +1,211 @@
+<!-- START: mutu_laporan_rekapan_sensus_harian.html -->
+<!-- <script type="text/javascript" language="Javascript" src="assets/dash/FusionChartsSuiteEval/FusionCharts XT/Charts/jquery.min.js"></script> -->
+<script type="text/javascript" language="Javascript" src="assets/dash/FusionChartsSuiteEval/FusionCharts XT/Charts/FusionCharts.js"></script>
+<script type="text/javascript" src="assets/scripts/jquery-ui-1.8.21.custom.min.js"></script>
+<script type="text/javascript" src="assets/scripts/ui.layout.js"></script>
+<script type="text/javascript" src="assets/scripts/jquery.json-2.2.js"></script>
+<script type="text/javascript" language="Javascript" src="assets/dash/FusionChartsSuiteEval/FusionCharts XT/Code/assets/ui/js/lib.js"></script>
+<script type="text/javascript" src="assets/scripts/droppy.js" language="javascript"></script>
+<script src="assets/scripts/highcharts.js"></script>
+<script src="assets/scripts/exporting.js"></script>
+<script type="text/javascript">
+function do_printxls(type) {
+    $link = "cetak.php?mod=mutu_nh&cmd=mutu_laporan_rekapan_sensus_harian";
+    $link += "&d1=" + frm.d1.value;
+    $link += "&m1=" + frm.m1.value;
+    $link += "&d2=" + frm.d2.value;
+    $link += "&m2=" + frm.m2.value;
+    $link += "&y=" + frm.y.value;
+    $link += "&did=" + frm.did.value;
+
+    if (type == 1) {
+        $link += "&is_excel=yes";
+        window.location.replace($link);
+    } else {
+        $link += "&is_print=yes";
+        popFullScreen($link);
+    };
+}
+
+/*
+function change_bln(v) {
+	var url = window.location.href;
+	window.location.replace(url + '&m=' + v);
+}
+*/
+function change_var(id) {
+    var dept = id.value;
+
+    $.post("?mod=mutu_nh&cmd=get_varible", { did: dept }, function(data) {
+
+        document.getElementById('isian_var').innerHTML = data;
+    });
+}
+</script>
+<!-- <h1 style="text-transform: uppercase;">{TITLE}</h1> -->
+<form name="frm" id="frm" method="POST" action="?mod=mutu&cmd=mutu_laporan_rekapan_sensus_harian&{SID}" class="forms">
+	<header>{TITLE}</header>
+    <div class="padding-10 form-bg">
+        <fieldset class="hlf">
+            <div>
+                <label for="">{{Periode Tanggal Bulan}}</label>
+                <div style="display: flex;">
+                    {CBDAY1} {CBBLN1} - {CBDAY2} {CBBLN2}
+                </div>
+            </div>
+        </fieldset>
+        <fieldset class="sxt">
+            <div>
+                <label for="">Periode Tahun</label>
+                {CBTHN}
+            </div>
+        </fieldset>
+        <fieldset class="sxt">
+            <div>
+                <label for="">Bagian</label>
+                {CBDID}
+            </div>
+        </fieldset>
+        
+    </div>
+    <!-- <table width="100%">
+        <tr>
+            <td class="label" width="33%">{{Periode Tanggal Bulan}}</td>
+            <td>
+                {CBDAY1} {CBBLN1} - {CBDAY2} {CBBLN2}
+            </td>
+        </tr>
+        <tr>
+            <td class="label">{{Periode Tahun}}</td>
+            <td>{CBTHN}</td>
+        </tr>
+        <tr>
+            <td class="label">{{Bagian}}</td>
+            <td>{CBDID}</td>
+        </tr>
+        <tr>
+            <td class='label'>Variabel</td>
+            <td>
+                <font id='isian_var'>{VCOMBO_VAR}</font>
+            </td>
+        </tr>
+    </table> -->
+    <footer>
+        <input type="submit" name="view" id="view" value="{{Lihat}}" />&nbsp;
+        <input type="button" name="xls" id="xls" value="{{Ekspor Ke Excel}}" onclick="do_printxls(1);" />&nbsp;
+        <input type="button" name="print" id="print" value="{{Cetak}}" onclick="do_printxls();" />
+    </footer>
+</form>
+<div class="listing">
+    <table width="100%" class="strp typ1">
+        <thead>
+            <tr>
+                <th rowspan="2">No</th>
+                <th rowspan="2">{VAR}</th>
+                <th colspan="{COLS_MONTH}">{BLN}</th>
+            </tr>
+            <tr>
+                <!-- BEGIN DYNAMIC BLOCK: bln -->
+                <th>{VBLN}</th>
+                <!-- END DYNAMIC BLOCK: bln -->
+                <th>{AVG}</th>
+                <th>{STD}</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr>
+                <td align="center">{VNO}</td>
+                <td>{VVAR}</td>
+                {VJML}
+                <td align="center">{VAVG}</td>
+                <td align="center">{VSTD}</td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+    </table>
+</div>
+<div class="listing">
+    <h1>
+        <center> .: Grafik Bar :. </center>
+    </h1>
+    <center>
+        <div id="chart_data" class="chart_data">Chart Content Will Be Displayed Here!</div>
+    </center>
+</div>
+<script type="text/javascript">
+$(function() {
+    $('#chart_data').highcharts({
+        chart: {
+            type: 'column'
+        },
+        title: {
+            text: 'Laporan Rekapan Sensus Harian'
+        },
+        subtitle: {
+            text: '{VTAHUN}'
+        },
+        xAxis: {
+            categories: [{ VCAT }]
+        },
+        yAxis: {
+            min: 0,
+            title: {
+                text: 'jumlah'
+            }
+        },
+        tooltip: {
+            headerFormat: '<span style="font-size:10px">{point.key}</span><table>',
+            pointFormat: '<tr><td style="color:{series.color};padding:0">{series.name}: </td>' +
+                '<td style="padding:0"><b>{point.y:.1f}</b></td></tr>',
+            footerFormat: '</table>',
+            shared: true,
+            useHTML: true
+        },
+        plotOptions: {
+            column: {
+                pointPadding: 0.2,
+                borderWidth: 0
+            }
+        },
+        series: [{ VSERIES }],
+    });
+});
+</script>
+<!--script type="text/javascript">
+	/*FusionCharts.setCurrentRenderer('javascript');
+
+	function getChartData(m, y, d) {
+		var chart_ = new FusionCharts("assets/dash/FusionChartsSuiteEval/FusionCharts XT/Charts/Column3D.swf?ChartNoDataText=Chart Data", "chart_", "100%", "370", "0", "1");
+		
+		$.post('?mod=mutu_nh&cmd=getChartDataSensus',{m:m,y:y,d:d},
+			function(data) {
+				var hasil = $.evalJSON(data);
+				chart_.setDataXML(hasil.chart_);
+				chart_.render("chart_data");
+			}
+		);
+		
+		if( navigator.userAgent.search(/MSIE/)<0 && !isJSRenderer(chart_) ) 
+			FusionCharts.printManager.enabled(true);
+	}
+	
+	//update chartnya ============================================================
+	function change_bln(v){
+		var m = $('select[name=m]').val();
+		var y = $('select[name=y]').val();
+		var d = $('select[name=did]').val();
+		
+		var chartReference2 = FusionCharts("chart_");		
+		$.post('?mod=mutu_nh&cmd=getChartDataSensus',{m:m,y:y,d:d},
+			function(data) {
+				var hasil = $.evalJSON(data);
+				chartReference2.setDataXML(hasil.chart_);
+			}
+		);		
+	}
+
+	getChartData({VMON}, {VTHN}, {VDID});*/
+
+</script-->
+<!-- END: mutu_laporan_rekapan_sensus_harian.html -->

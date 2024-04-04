@@ -1,0 +1,73 @@
+<!-- start doctor_list_pasien_on_call -->
+<style>
+  #dates select { float: left; width: 25%; }
+  #dates select:nth-child(3) { width: 50%; }
+</style>
+{TAB_TIPE}
+
+<div class="general-container">
+
+<form action="" method="GET" name="frm" class="forms">
+  <input type="hidden" name="mod" value="doctor_list_pasien">
+	<input type="hidden" name="tipe" value="{PATIENT_TYPE}">
+  <header>{DAFTAR_PASIEN_ON_CALL}</header>
+  <div class="padding-10 form-bg">
+    <fieldset class="fth">
+        <div id="dates">
+            <label class="float-fix">{Tanggal}</label>
+            {TGL}
+        </div>
+    </fieldset>
+    <fieldset class="trd">
+        <div>
+            <label>{Pilih_Dokter}</label>
+            {DOK}
+        </div>
+    </fieldset>
+  </div>
+  <footer>
+    <input name="Submit" type="submit"  id="Submit" value="{Search}" class="btn btn-primary" />
+  </footer>
+</form>
+
+<table width="100%" class="typ1 strp">
+	<thead>
+        <tr> 
+          <th width="4%" align="center">{No}</th>
+          <!--td width="11%" align="center">{Tanggal}</td-->
+          <th width="5%" align="center">{Jam}</th>
+          <th width="10%" align="center">{No.RM}</th>
+          <th width="30%" align="center">{Nama_Pasien}</th>
+          <th width="15%" align="center">{Penjamin}</th>
+          <th width="15%" align="center">{Departemen}</th>
+          <th width="6%" align="center">{SOAP}</th>
+      </tr>
+    </thead>
+        <tbody>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <tr> 
+          <td align="center" class="{plasma}">{VNO}&nbsp;</td>
+          <!--td align="center" class="{plasma}">{VTGL}&nbsp;</td-->
+          <td align="center" class="{plasma}">{VJAM}&nbsp;</td>
+          <td align="center" class="{plasma_plus}">{VRM}&nbsp;</td>
+          <td class="{plasma}"><a href="{urlnya}"><img src="images/{VIMG}" alt="{VALT}" border=0 align="absmiddle">{VPASIEN}</a>&nbsp;</td>
+          <td class="{plasma}">{VPEN}&nbsp;</td>
+          <td class="{plasma}">{VDEPT}&nbsp;</td>
+          <td align="center" class="{plasma}"><a href="print.php?mod=patient_ops&cmd=select_diagnosa&regpid={REGPID}&pid={PID}&{SID}" onClick="popFullScreen(this.href);return false;"><img src="images/nurse_report.gif" alt="{Catatan Perkembangan}" border=0 align="absmiddle"></a></td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+        <!-- BEGIN DYNAMIC BLOCK: rowEmpty -->
+        <tr> 
+          <!--td colspan="9" align="center"><em><font color='#FF0000'>&nbsp;{MSG}</font></em></td-->
+		  <td colspan="7" align="center">&nbsp;{MSG}</td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: rowEmpty -->
+        </tbody>
+        <tfoot>
+        	<tr>
+        	<td colspan="7">{PREVNEXT}&nbsp;</td>
+            </tr>
+        </tfoot>
+      </table>
+      </div>
+<!-- end doctor_list_pasien_on_call -->

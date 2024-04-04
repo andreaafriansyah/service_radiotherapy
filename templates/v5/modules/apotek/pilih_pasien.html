@@ -1,0 +1,402 @@
+<link rel="stylesheet" type="text/css" media="screen" href="{RELPATH}/js/plugin/datatables/keyTable.dataTables.min.css">
+
+
+<header class="form-header mp3">{{Pilih Pasien}} </header>
+
+<div class="smart-form font-sm">
+
+	<div class="col col-md-12 padding-10">
+		<section>
+			<label class="label">Tipe Rawat</label>
+			<div class="inline-group">
+				<label class="radio">
+					<input name="tipe_rawat" id="tipe_rawat1" type="radio" value="ip" onclick="changeTipeRawat(this.value);" tabindex="1/"> <i></i> IP <!-- [Alt+J] -->
+				</label>
+				<label class="radio">
+					<input name="tipe_rawat" id="tipe_rawat2" type="radio" value="op" onclick="changeTipeRawat(this.value);" tabindex="2/"> <i></i> OP <!-- [Alt+J] -->
+				</label>
+				<label class="radio">
+					<input name="tipe_rawat" id="tipe_rawat4" type="radio" value="all" onclick="changeTipeRawat(this.value);" tabindex="4/"> <i></i> ALL <!-- [Alt+J] -->
+				</label>
+				<label class="radio">
+					<input name="tipe_rawat" id="tipe_rawat5" type="radio" value="odc" onclick="changeTipeRawat(this.value);" tabindex="5/"> <i></i> OTC <!-- [Alt+J] -->
+				</label>
+				<label class="radio">
+					<input name="tipe_rawat" id="tipe_rawat6" type="radio" value="all_today" onclick="changeTipeRawat(this.value);" tabindex="6/"> <i></i> Registrasi Hari Ini <!-- [Alt+J] -->
+				</label>
+			</div>
+		</section>
+	
+		<section>
+			<div class="col-xs-6 col-md-2 col-md-offset-1" id="div_no_rm">
+				<label class="label not_otc">No. RM [F2]</label>
+				<label class="input">
+					<input class="not_otc" type="text" name="norm" id="norm" tabindex="3" size="8" maxlength="8" onkeypress="checkKey(event,document.getElementById('norm'),'f');">
+				</label>
+			</div>
+
+			<div class="col col-xs-6 col-md-2" id="div_no_reg">
+				<label class="label not_otc">No. Reg [F8]</label>
+				<label class="input">
+					<input class="not_otc" type="text" name="no_reg" id="no_reg" size="14" maxlength="10" onkeypress="checkKey(event,document.getElementById('no_reg'),'f');">
+				</label>
+			</div>
+
+			<div class="col col-xs-6 col-md-2">
+				<label class="label float-fix">Tgl Lahir [F9]</label>
+				<label class="input">
+					<i class="icon-append fa fa-calendar"></i>												
+					<input type="text" name="tgl_lahir" id="tgl_lahir" data-dateformat="dd-mm-yy" readonly="" placeholder="Tanggal Lahir" size="14">
+				</label>
+			</div>
+
+			<div class="col col-xs-6 col-md-3">
+				<!--
+				<input class="pull-right" type="checkbox" name="is_empa" id="is_empa" value="yes" style="display: none" onchange="changeTipeRawat('odc')" title="Centang jika akan mencari data pegawai">
+-->				
+
+
+
+				<label id="label_nama_pasien" class="label">Nama Pasien [F4]</label>
+				<label class="input">
+					<input name="name_real" type="text" tabindex="4" id="name_real" value="" size="20" onkeypress="checkKey(event,document.getElementById('name_real'),'t');">
+
+					<i class="icon-prepend fa fa-user is_emp" style="display: none;"></i>
+				
+					<input class="is_emp" name="myname_odc" type="text" tabindex="9" id="myname_odc" value="" size="30" style="display: none;">
+				</label>
+			</div>
+
+			<div class="col col-xs-3 col-md-2" id="isPegawai" style="display: none;">
+				
+
+					<input class="is_emp pull-right" type="checkbox" name="is_emp" id="is_emp" value="yes" onchange="changeTipeRawat('odc')"> Pegawai ?
+			</div>			
+
+			<div class="col col-xs-6 col-md-2">
+				<label class="label float-fix">No Telp.</label>
+				<label class="input">
+					<i class="icon-append fa fa-phone"></i>												
+					<input type="text" name="no_telp" id="no_telp" size="20">
+				</label>
+			</div>			
+		</section>
+	</div>
+
+	<footer>
+		<button class="btn btn-primary font-xs" id="searchBtn" tabindex="7"> {{Cari}} </button>
+	</footer>
+
+</div>
+
+<br/>
+
+<table id="mylist" class="table table-striped table-hover" cellspacing="1" width="100%" >
+	<thead>
+	<tr>
+		<th type="ro">{{No. RM}}</th>
+		<th type="ro">{{Nama Pasien}}</th>
+		<th type="ro">{{No. Reg}}</th>
+		<th type="ro">{{Tgl Lahir}}</th>
+		<th type="ro">{{Dept}}</th>
+		<th type="ro">{{Nama Dokter}}</th>
+		<th type="ro">{{Nama Penjamin}}</th>
+	</tr>
+	</thead>
+</table>
+
+<button class="btn btn-default font-xs" data-dismiss="modal" id="cancelSelect"> Cancel </button>
+
+<div class="modal fade" id="myModalLoading0" tabindex="-1" role="dialog" aria-labelledby="myModalLoading" aria-hidden="true">
+	<div class="modal-dialog">
+		<div class="modal-content"></div>
+	</div>
+</div>
+
+<script language="javascript">
+
+//===untuk auto select radio tipe rawat
+
+function setTipeRawat() {
+	var i = 1;
+
+	for (i=1; i<6; i++) {
+		$("#tipe_rawat"+i).prop('checked', false);
+	}
+
+	if (_MDL == 'ip') {
+		$("#tipe_rawat1").prop('checked', true);
+	}
+	else if (_MDL == 'op') {
+		$("#tipe_rawat2").prop('checked', true);
+		$("#tipe_rawat2").click();
+	}	
+	else if (_MDL == 'all') {
+		$("#tipe_rawat4").prop('checked', true);
+	}	
+	else if (_MDL == 'odc') {
+		$("#tipe_rawat5").prop('checked', true);
+	}	
+	else if (_MDL == 'all_today') {
+		$("#tipe_rawat6").prop('checked', true);
+	}		
+	else {
+		_MDL = 'ip';
+		$("#tipe_rawat1").prop('checked', true);
+	}
+
+}
+
+
+$('#tgl_lahir').datepicker({
+			dateFormat : 'yy-mm-dd',
+			prevText : '<i class="fa fa-chevron-left"></i>',
+			nextText : '<i class="fa fa-chevron-right"></i>',
+			changeYear: true,
+	    onClose: function(dateText, inst) { 
+	        setTimeout(function(){
+	            $("#tgl_lahir").blur();
+	        }, 200);
+	    }
+});
+
+function changeTipeRawat(myval) {
+	_MDL = myval;
+	//console.log(_MDL);
+	if (myval == 'odc') {
+		$("#isPegawai").attr('style','');
+		$(".is_emp").attr('style','');
+		$("#searchBtn").html("Save");
+		$("#name_real").attr('style','display:none');
+		$(".not_otc").attr('style','display:none');
+		
+		$("#div_no_rm").attr('style','display:none');
+		$("#div_no_reg").attr('style','display:none');
+
+		if ($("#is_emp").prop('checked')) 
+			setupNama(true);
+		else
+			setupNama(false);
+
+
+		
+	} else {
+		$("#isPegawai").attr('style','display:none');
+		$(".is_emp").attr('style','display:none');
+		$("#searchBtn").html("Search");
+		$("#name_real").attr('style','');
+		$(".not_otc").attr('style','');
+
+		$("#div_no_rm").attr('style','');
+		$("#div_no_reg").attr('style','');
+	}
+}
+
+function checkKey(myevent,myid,mytest) {
+	//console.log('test: ' + myid.id);
+}
+
+//=====set tipe rawat
+setTipeRawat();
+
+
+var mytable;
+//======setup datatable
+
+function initDataTable(){	
+	mytable = $('#mylist').dataTable({
+	  "keys": {
+	      columns: ':not(:first-child)'
+	  },
+	  "data": null,
+	  "searching": false, 
+	  "info": false,
+	  "pageLength": 6,
+	  "lengthChange": false,
+	});
+}
+
+
+	//=====search buttton clicked
+	$('#searchBtn').off('click').on('click',function(evt){
+		if ($('#searchBtn').html() != 'Save') {
+			//alert('btn clicked');
+			refreshData();
+			//$('#selectPatient').focus();
+			$("#cancelSelect").focus();
+			$('#mylist tbody tr:first td:nth-child(3)').focus().trigger('click');
+			//evt.preventDefault();			
+		} else { //OTC
+			//alert('OTC');
+			//console.log('ini:'+$('#myname_odc').val());
+			if ($('#myname_odc').val() == '') {
+				alert('Harap isi nama pasien.');
+				return;
+			}
+			Apotek.setPatientOTC($('#myname_odc').val(), $('#tgl_lahir').val(), $('#no_telp').val());
+			//$('#myModal').modal('hide');
+			closeModal('myModal');			
+
+		}
+
+	});
+
+	//==================is emp option
+	$('#is_emp').off('click').on('click', function(evt) {
+		setupNama($('#is_emp').prop('checked'));
+	});
+
+//=====setup binding keyboard
+
+	$("#myModal").off('keydown');
+	$("#myModal").keydown(function (evt) {
+		if (evt.keyCode == 27) //esc 
+		{
+			$("#myModal").modal('toggle');
+		}
+		else if (evt.keyCode == 113) //f2
+		{
+			document.getElementById('norm').focus();
+		}
+		else if (evt.keyCode == 120) //f9
+		{
+			document.getElementById('tgl_lahir').focus();
+		}	
+		else if (evt.keyCode == 115) //f4
+		{
+			document.getElementById('name_real').focus();
+		}		
+		else if (evt.keyCode == 119) //f8
+		{
+			evt.preventDefault();
+			document.getElementById('no_reg').focus();
+		}
+		else if ((evt.keyCode == 13) && (
+			(evt.target.name == 'name_real') ||
+			(evt.target.name == 'no_reg') ||
+			(evt.target.name == 'norm') ||
+			(evt.target.name == 'tgl_lahir')
+		)
+		) //enter
+		{
+			//console.log('pindah pressed:' + evt.keyCode);			
+			evt.preventDefault();
+			$('#searchBtn').focus();
+			refreshData();
+			$("#cancelSelect").focus();
+			$('#mylist tbody tr:first td:nth-child(3)').focus().trigger('click');			
+
+			//===harus bind lagi ... ga tau kenapa kl ngga gini suka hilang event click nya
+			$('#searchBtn').off('click').on('click',function(evt){
+				refreshData();
+				//$('#selectPatient').focus();
+				$("#cancelSelect").focus();
+				$('#mylist tbody tr:first td:nth-child(3)').focus().trigger('click');
+			});
+
+		}			
+		else if ((evt.keyCode == 13) && ($('#searchBtn').is(':focus')==false)) //enter select currentrow regpid
+		{						
+			if ($('#mylist tbody tr td[class=focus]').parent().find('td:nth-child(3)').text() != ''){
+				Apotek.setPatient($('#mylist tbody tr td[class=focus]').parent().find('td:nth-child(3)').text());
+				//$('#myModal').modal('hide');
+				closeModal('myModal');
+
+			}
+		}
+		else
+		{
+			//console.log('pressed:' + evt.keyCode);
+			//console.log(evt.target.name);
+		}
+	});
+
+if (modalLoaded == false) {
+
+	modalLoaded = true;
+
+	setupNama(false);
+
+	//init datatable
+	initDataTable();
+
+}
+
+
+function setupNama(is_emp) {
+	//autocomplete pasien OTC	
+	try {
+		$("#myname_odc").autocomplete('destroy');
+	} 
+	catch (err) {
+	}	
+
+	if (is_emp) {
+		//console.log('is_emp is true');
+	  $("#myname_odc").autocomplete({
+	    source: _PATH + "/modules/apotek/?cmd=apiCariPasienOTC&is_emp=" + is_emp,
+	    minLength: 3,
+	    select: function( event, ui ) {
+	    	//console.log(ui.item);
+	      //console.log( "Selected: " + ui.item.id + " aka " + ui.item.value );
+	    }                      
+	  });                    
+	  $("#myname_odc").autocomplete("option","appendTo", "#label_nama_pasien");			
+	}
+	else {
+		//console.log('is_emp false!');
+	}
+}
+
+
+
+//======setup datatable
+
+
+function refreshData() {
+
+		//console.log(mytable);
+
+
+		//reset datatable
+		$('#mylist').DataTable().destroy();
+		//init lagi
+		initDataTable();
+
+		//isi data
+		$.ajax({
+			url			: _PATH+"/modules/apotek/",
+			data 		: {cmd:'apiSearchPatient', tipe:_MDL, JWT:_JWT, name_real:$('#name_real').val(), norm:$('#norm').val(), no_reg:$('#no_reg').val(), tgl_lahir:$('#tgl_lahir').val()},
+			dataType	: 'JSON',
+			type 			: 'GET',
+			beforeSend: function() {
+				//Apotek.openModalLoading(tplModalLoading,'0');
+			},
+			complete: function() {
+				//Apotek.closeModalLoading();
+			},
+			success 	: function(data) {										
+										$('#mylist').DataTable().clear().draw();
+										$('#mylist').DataTable().rows.add(data);
+										$('#mylist').DataTable().draw();
+										//console.log(data);
+								},
+			error 		: function(xhr, ajaxOptions, thrownError) {
+										alert('Something wrong while updating data!');
+										return false;
+								},
+			async			: false,
+			cache			: false
+		});
+
+
+}
+
+$(document).ready(function(){
+	$('#is_emp').prop('checked', false);
+	$('#tipe_rawat1').prop('checked', true);
+	_MDL = 'ip';
+	//console.log('doc ready');
+});
+
+</script>

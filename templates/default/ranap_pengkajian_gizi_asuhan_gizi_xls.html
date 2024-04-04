@@ -1,0 +1,314 @@
+<script src="images/adm.js"></script>
+<script type="text/javascript">
+function printPage() 
+{   
+  document.getElementById('divButtons').style.display='none'; 
+  window.print();
+    document.getElementById('divButtons').style.display='';
+  return false;
+} 
+
+function hideMe(id) {
+    document.getElementById(id).style.display = 'none';  
+}
+
+</script>
+<style type="text/css">
+table {
+    border-collapse:inherit;
+    border-spacing: 0;
+    border-bottom: 1px solid black;
+    border-right: 1px solid black;
+}
+
+.label{
+    font-weight: bold;
+}
+
+.group .tits{
+    font-weight: bold;
+}
+
+.tits{
+    font-weight: bold;
+}
+
+.top{
+    font-weight: bold;
+}
+textarea{
+    border: none;
+}
+</style>
+
+<!-- B: Page Print -->
+<div class="print_function" id="divButtons">
+  <input type="button" id="print" name="print" value="Print" onclick="printPage();" />
+ <!-- <input type="button" id="show" value="Reload" onclick="window.location.reload();" />-->
+  <input type="button" value="Close" onclick="window.close();" />
+</div>   
+<div class="print">
+	<div class="subwrap">
+		<table width="100%" border="1">
+	        <tr>
+	            <td rowspan="7" colspan="2" align="center" width="15%" style="vertical-align: middle;"><img src="images/logo.png" width="50px;"><br><br><p style="font-size: 14px;"><b>RS ROEMANI MUHAMMADIYAH SEMARANG</b></p></td>
+	            <td colspan="12" align="center"><p style="font-size: 14px;"><b>LEMBAR ASUHAN GIZI</b></p></td>
+	        </tr>
+	        <tr>
+	        	<td colspan="12" align="center"><p style="font-size: 14px;"><b>(di isi oleh ahli di isi oleh ahli gizi)</b></p></td>
+	        </tr>
+	        <tr>
+	        	<td colspan="3">Nama</td>
+	        	<td colspan="3">: {NAMA_PASIEN}</td>
+	        	<td colspan="3">Ruang</td>
+	        	<td colspan="3">: {RUANG}</td>
+	        </tr>
+	        <tr>
+	        	<td colspan="3">NO RM</td>
+	        	<td colspan="3">: {NORM}</td>
+	        	<td colspan="3">Kelas</td>
+	        	<td colspan="3">: {KELAS}</td>
+	        </tr>
+	        <tr>
+	        	<td colspan="3">Tgl Lahir</td>
+	        	<td colspan="3">: {TGL_LAHIR}</td>
+	        	<td colspan="3">Tgl Masuk</td>
+	        	<td colspan="3">: {TGL_MASUK}</td>
+	        </tr>
+	        <tr>
+	        	<td colspan="3">Jenis Kelamin</td>
+	        	<td colspan="3">: {JK}</td>
+	        	<td colspan="3">Jam</td>
+	        	<td colspan="3">: {JAM}</td>
+	        </tr>
+	        <tr>
+	        	<td colspan="12" align="center" style="background-color: yellow; height: 20px;">Tempelkan barcot bila tersedia</td>
+	        </tr>
+	    </table>
+		<table width="100%" border="1">
+			<tbody>
+				<tr>
+                    <td colspan="14" class="group tits" style="font-weight: bold;" align="center">ASSESMENT GIZI</td>
+                </tr>
+                <tr>
+                	<td colspan="7" class="group tits top" style="font-weight: bold;" width="50%">a. Anthropometri</td>
+                	<td colspan="7" class="group tits top" style="font-weight: bold;" >b. Biokimia</td>
+                </tr>
+                <tr>
+                	<td class="label">BB</td>
+                	<td colspan="2">{BB}</td>
+                	<td class="label">TB</td>
+                	<td colspan="3">{TB}</td>
+                	<td rowspan="3" colspan="7">
+                        {BRBIOKIMIA}
+                    </td>
+                </tr>
+                <tr>
+                    <td class="label">LILA</td>
+                    <td colspan="2">{LILA}</td>
+                    <td class="label">IMT</td>
+                    <td colspan="3">{IMT}</td>
+                </tr>
+			<tr>
+                    <td class="label">Berat Bayi Lahir</td>
+                    <td colspan="2">{DBW}</td>
+		    <td class="label">Berat Badan Ideal</td>
+                    <td colspan="3">{BBI}</td>
+                </tr>
+                <tr>
+                    <td colspan="7">
+                        {BRANTHROPOMETRI}
+                	</td>
+                </tr>
+                <tr>
+                	<td colspan="7" class="group tits top" style="font-weight: bold;" width="50%">c. Klinis / Fisik</td>
+                	<td colspan="7" class="group tits top" style="font-weight: bold;">d. Riwayat Gizi</td>
+                </tr>
+                <tr>
+                	<td colspan="7">
+                		{BRKLINIS_FISIK}
+                	</td>
+                	<td colspan="7">
+                		{BRRIWAYAT_GIZI}
+                	</td>
+                </tr>
+                <tr>
+                	<td colspan="14" class="group tits top" style="font-weight: bold;" width="50%">e. Riwayat Personal</td>
+                </tr>
+                <tr>
+                	<td colspan="14">
+                		{BRRIWAYAT_PERSONAL}
+                	</td>
+                </tr>
+                <tr>
+                	<td colspan="14" class="group tits" style="font-weight: bold;" align="center">DIAGNOSIS GIZI</td>
+                </tr>
+                <tr>
+                	<td colspan="14">
+                		{BRDIAGNOSIS_GIZI}
+                	</td>
+                </tr>
+                <tr>
+                	<td colspan="14" class="group tits" style="font-weight: bold;" align="center">INTERVENSI GIZI</td>
+                </tr>
+                <tr>
+                	<td colspan="14" class="group tits top" style="font-weight: bold;">a. Tujuan</td>
+                </tr>
+                <tr>
+                	<td colspan="14">
+                		{BRTUJUAN}
+                	</td>
+                </tr>
+                <tr>
+                	<td colspan="14" class="group tits top" style="font-weight: bold;">b. Implementasi</td>
+                </tr>
+                <tr>
+                	<td class="label" colspan="3">Jenis diet</td>
+                	<td colspan="4">{JENIS_DIET}</td>
+                	<td class="label" colspan="3">Kebutuhan gizi</td>
+                	<td colspan="4">{KEBUTUHAN_GIZI}</td>
+                </tr>
+                <tr>
+                	<td class="label" colspan="3">Bentuk makanan</td>
+                	<td colspan="4">{BENTUK_MAKANAN}</td>
+                	<td class="label" colspan="3">Energi</td>
+                	<td colspan="4">{ENERGI} Kal</td>
+                </tr>
+                <tr>
+                	<td class="label" colspan="3">Frekuensi</td>
+                	<td colspan="4">{FREKUENSI}</td>
+                	<td class="label" colspan="3">Protein</td>
+                	<td colspan="4">{PROTEIN} g</td>
+                </tr>
+                <tr>
+                	<td class="label" colspan="3">Rute pemberian</td>
+                	<td colspan="4">{RUTE_PEMBERIAN}</td>
+                	<td class="label" colspan="3">Lemak</td>
+                	<td colspan="4">{LEMAK} Kal</td>
+                </tr>
+                <tr>
+                	<td colspan="3"></td>
+                	<td colspan="4"></td>
+                	<td class="label" colspan="3">Karbohidrat</td>
+                	<td colspan="4">{KARBOHIDRAT} Kal</td>
+                </tr>
+                <tr>
+                	<td colspan="14" class="group tits top" style="font-weight: bold;">c. Edukasi Awal</td>
+                </tr>
+                <tr>
+                	<td colspan="14">
+                		{BREDUKASI_AWAL}
+                	</td>
+                </tr>
+                <tr>
+                	<td colspan="14" class="group tits" style="font-weight: bold;" align="center">MONITORING DAN EVALUASI GIZI</td>
+                </tr>
+                <tr>
+                	<td colspan="14" class="group tits top" style="font-weight: bold;">a. Asupan Makanan</td>
+                </tr>
+			</tbody>
+		</table>
+		<table width="100%" id="table_makanan" border="1">
+			<thead>
+				<tr>
+					<th rowspan="3">Tanggal</th>
+					<th rowspan="3">Waktu</th>
+					<th colspan="9">Asupan Makanan (%)</th>
+					<th rowspan="3">Jumlah Asupan</th>
+					<th rowspan="3">Identifikasi Masalah</th>
+					<th rowspan="3">Tindak Lanjut</th>
+				</tr>
+				<tr>
+					<th rowspan="2">MP</th>
+					<th colspan="2">LH</th>
+					<th rowspan="2">LN</th>
+					<th rowspan="2">Sayur</th>
+					<th rowspan="2">Buah</th>
+					<th colspan="2">Susu</th>
+					<th rowspan="2">Snack</th>
+				</tr>
+				<tr>
+					<th>Daging/Telur</th>
+					<th>Ayam / Ikan</th>
+					<th>DM</th>
+					<th>BIASA</th>
+				</tr>
+			</thead>
+            <tbody>
+                <!-- BEGIN DYNAMIC BLOCK: row -->
+                <tr align="center">
+                    <td>
+                        <input type="hidden" name="add_makan[]" value="{VAMID}">
+                        <input type="hidden" placeholder="12/12/2016" style="width: 60px; text-align: center;" id="tgl{VNO}" name="tgl[]" value="{VTGL}" readonly><strong>{VTGL}</strong>
+                    </td>
+                    <td><input type="hidden" name="waktu{VNO}" value="{VWAKTU}">{VWAKTU1}{VWAKTU2}{VWAKTU3}</td>
+                    <td><input type="hidden" style="width: 30px;" id="mp{VNO}" name="mp[]" value="{VMP}">{VMP}</td>
+                    <td><input type="hidden" style="width: 30px;" id="daging_telur{VNO}" name="daging_telur[]" value="{VDAGING_TELUR}">{VDAGING_TELUR}</td>
+                    <td><input type="hidden" style="width: 30px;" id="ayam_ikan{VNO}" name="ayam_ikan[]" value="{VAYAM_IKAN}">{VAYAM_IKAN}</td>
+                    <td><input type="hidden" style="width: 30px;" id="ln{VNO}" name="ln[]" value="{VLN}">{VLN}</td>
+                    <td><input type="hidden" style="width: 30px;" id="sayur{VNO}" name="sayur[]" value="{VSAYUR}">{VSAYUR}</td>
+                    <td><input type="hidden" style="width: 30px;" id="buah{VNO}" name="buah[]" value="{VBUAH}">{VBUAH}</td>
+                    <td><input type="hidden" style="width: 30px;" id="dm{VNO}" name="dm[]" value="{VDM}">{VDM}</td>
+                    <td><input type="hidden" style="width: 30px;" id="biasa{VNO}" name="biasa[]" value="{VBIASA}">{VBIASA}</td>
+                    <td><input type="hidden" style="width: 30px;" id="snack{VNO}" name="snack[]" value="{VSNACK}">{VSNACK}</td>
+                    <td><input type="hidden" id="kalori{VNO}" name="kalori[]" value="{VKALORI}">{VKALORI}</td>
+                    <td><input type="hidden" id="masalah{VNO}" name="masalah[]" value="{VMASALAH}">{VMASALAH}</td>
+                    <td><input type="hidden" id="tindak_lanjut{VNO}" name="tindak_lanjut[]" value="{VTINDAK_LANJUT}">{VTINDAK_LANJUT}</td>
+                </tr>
+                <!-- END DYNAMIC BLOCK: row -->
+            </tbody>
+		</table>
+		<table width="100%" border="1">
+			<tbody>
+				<tr>
+                	<td colspan="7" class="group tits top" style="font-weight: bold;" width="50%">b. Anthropometri</td>
+                	<td colspan="7" class="group tits top" style="font-weight: bold;">c. Biokimia</td>
+                </tr>
+                <tr>
+                	<td class="label" colspan="2">BB</td>
+                	<td colspan="2">{BB}</td>
+                	<td class="label" colspan="2">TB</td>
+                	<td>{TB}</td>
+                	<td rowspan="3" colspan="7">
+                		{BRBIOKIMIA}
+                    </td>
+                </tr>
+                <tr>
+                    <td class="label" colspan="2">LILA</td>
+                    <td colspan="2">{LILA}</td>
+                    <td class="label" colspan="2">IMT</td>
+                    <td>{IMT}</td>
+                </tr>
+                <tr>
+                    <td colspan="7">
+                        {BRANTHROPOMETRI1}
+                	</td>
+                </tr>
+                <tr>
+                	<td colspan="14" class="group tits top" style="font-weight: bold;" width="50%">d. Klinis / Fisik</td>
+                </tr>
+                <tr>
+                	<td colspan="14">
+                		{BRKLINIS_FISIK1}
+                	</td>
+                </tr>
+                <tr>
+                	<td colspan="14" class="group tits top" style="font-weight: bold;" width="50%">KESIMPULAN</td>
+                </tr>
+                <tr>
+                	<td colspan="14">
+                		{BRKESIMPULAN}
+                	</td>
+                </tr>
+                <tr>
+                    <td align="center" width="20%">
+                        Semarang, <br>
+                        Dietisien <br><br><br><br>
+                        {PERAWATNYA}
+                    </td>
+                    <td colspan="13"></td>
+                </tr>
+			</tbody>
+		</table>
+	</div>
+</div>

@@ -1,0 +1,98 @@
+<!--start expedisi_peminjaman.html-->
+<script>
+    $(document).ready(function(){
+        $(".search-toggle a").click(function(){
+            $("#legend").slideToggle();
+        });
+    });
+</script>
+<div class="general-container">
+
+    <form name="frm" id="frm" action="?mod=expedisi&cmd=view_peminjaman&" method="post" class="forms" >
+        <header>
+            <div class="search-toggle"><a class="fas fa-question-circle"></a></div>
+            {EKSPEDISI_PEMINJAMAN}
+        </header>
+        <div class="padding-10 form-bg">
+            <fieldset class="thd">
+                <div>
+                    <label>{Rekam Medis}</label>
+                    <input name="vpid" type="text" class="textbox" id="pid" value="{VPID}" />
+                </div>
+            </fieldset>
+            <fieldset class="thd">
+                <div>
+                    <label>{Nama}</label>
+                    <input name="vnama" type="text" class="textbox" id="nama" value="{VNAMA}" />
+                </div>
+            </fieldset>
+            <fieldset class="thd">
+                <div>
+                    <label>Status</label>
+                    <span>
+                        <input name="pilih" type="radio" value="sedang" {CHKSEDANG} /> {Sedang Dipinjam}
+                        <input name="pilih" type="radio" value="semua" {CHKSEMUA} /> {Semua}
+                    </span>
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <input class="btn btn-primary" type="submit" name="Submit" value="{Cari}" class="buttons">            
+        </footer>
+    </form>
+
+    <div id="legend">
+        <div class="legend-container">
+            <table width="100%" class="typ2">
+                <tr>
+                    <td colspan="2">Legenda</td>
+                </tr>
+                <tr>
+                    <td width="50%"><img src="images/icon/discharge.gif"/> Pinjam Rekam Medis Pasien</td>
+                    <td><img src="images/icon/post_discussion.gif"/> Terima Rekam Medis Pasien</td>
+                </tr>
+            </table>
+        </div>
+    </div>
+
+    <table width="100%" class="typ1 strp">
+    <thead>
+    <tr align="center">
+        <th width="20" rowspan="2">{No}</th>
+        <th rowspan="2">{No. RM}</th>
+        <th rowspan="2">{Nama Pasien}</th>
+        <th rowspan="2">{Tgl. Masuk}</th>
+        <th rowspan="2">{Petugas RM}</th>
+        <th colspan="3">{Peminjaman}</th>
+        <th rowspan="2">{Keterangan}</th>
+        <th rowspan="2">{Fungsi}</th>
+    </tr>
+    <tr align="center">
+        <th>{Unit}</th>
+        <th>{Dokter}</th>
+        <th>{Perawat}</th>
+    </tr>
+    </thead>
+    <tbody>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr>
+        <td align="right">{VNO}</td>
+        <td align="center">{VRM}</td>
+        <td>{VNAMAPASIEN}</td>
+        <td align="center">{VTGL}</td>
+        <td align="center">{VPETUGAS}</td>
+        <td align="center">{VUNIT}</td>
+        <td>{VDOKTER}</td>
+        <td>{VPERAWAT}</td>
+        <td>{VKET}</td>
+        <td align="center">{VFUNGSI}</td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+    </tbody>
+    <tfoot>
+    <tr><td colspan="12" class="paging">{PREVNEXT}</td></tr>
+    </tfoot>
+    </table>
+
+</div>
+<!--end expedisi_peminjaman.html-->

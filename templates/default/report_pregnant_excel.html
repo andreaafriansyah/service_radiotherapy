@@ -1,0 +1,52 @@
+<!-- start report_pregnant_excel -->
+<FORM METHOD="POST" action="?mod=report_pop&cmd=pregnant_report" name="frm">
+  <table width="100%"  align="center"   >
+    <tr> 
+      <td colspan="2" ><img src="images/icon/tindakan.gif" width="27" height="17" align="absmiddle">REPORT PASIEN IBU HAMIL</td>
+    </tr>
+    <tr> 
+      <td width="10%">&nbsp;{PERIODA} : &nbsp; </td>
+      <td width="65%">&nbsp;{DATE1} - &nbsp;{DATE2}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td>
+    </tr>
+  </table>
+</FORM>
+<table width="100%"  align="center"  >
+    <tr> 
+      <td width="65%" align="center" colspan="8">{RS NAME}<br />
+        {RS ADDRESS}, {RS CITY}<br />
+        {RS PHONE}<br />
+        <br />
+        REPORT PASIEN IBU HAMIL </td>
+    </tr>
+</table>
+<br>
+<table width="100%"  align="center"   >
+  <tr>
+    <td width="5%" align="center" >NO</td>
+    <td width="6%" align="center" >{MRN}</td>
+    <td width="15%" align="center" >{NAME}</td>
+    <td width="10%" align="center" >{REGISTRATION NO.}</td>
+	  <td width="10%" align="center" >{REG DATE}</td>
+	  <td width="10%" align="center" >LMP</td>
+	  <td width="10%" align="center" >Trimester I <br />(0-12 Minggu) </td>
+    
+	<td width="10%" align="center" >Trimester II <br />(12-28 Minggu) </td>
+    <td width="11%" align="center" >Trimester III <br />
+      (28-42 Minggu) </td>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+    <td align="center">{NO}</td>
+    <td align="center">{MRN}</td>
+    <td>{NAME}</td>
+    <td align="center"><span >{VNOREG}</span></td>
+	  <td align="center">{VREGDATE}</td>
+	  <td align="center">{VLMP}</td>
+	  <td align="center">{VTRIM1}</td>
+    
+	<td align="center">{VTRIM2}</td>
+    <td align="center">{VTRIM3}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+</table>
+<!-- end report_pregnant_excel -->

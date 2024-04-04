@@ -1,0 +1,44 @@
+<!-- START: tgl_ob_sls.html-->
+
+
+<div class="general-container">
+    <form class="forms" name="frm" id="frm" method="post" action="?mod=operasi_noheader&cmd=act_update_ob_order&orvkid={ORVKID}&regpid={REGPID}&{SID}" enctype="multipart/form-data">
+            
+        <header>{DATA_OPERASI}</header>
+
+        <div class="padding-10 form-bg">
+            <fieldset>
+                <div>
+                    <label>{{Tanggal Mulai Bersalin}}</label>
+                    {VTGL_MULAI}
+                </div>
+            </fieldset>
+            <fieldset>
+                <div>
+                    <label>{TGL_SLS}</label>
+                    <select name="dd" id="dd" class="float" style="width:30%">{DD}</select>
+                    <select name="mm" id="mm" class="float" style="width:30%">{MM}</select>
+                    <select name="yy" id="yy" class="float" style="width:40%">{YY}</select>
+                </div>
+            </fieldset>
+            <fieldset>
+                <div>
+                    <label>{JAM_SLS}</label>
+                    <select name="hh" id="hh" class="float" style="width:25%">{HH}</select>
+                    <select name="ii" id="ii" class="float" style="width:25%">{II}</select>
+                </div>
+            </fieldset>
+            <fieldset>
+                <div>
+                    <label>{NP}</label>
+                    {VNP}
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <input type="button" value="{BATAL}" onClick="window.close();" class="btn btn-default"/>
+            <input type="submit" value="{SUBMIT}" class="btn btn-primary" />
+        </footer>
+    </form>
+</div>
+<!-- END: tgl_ob_sls.html -->

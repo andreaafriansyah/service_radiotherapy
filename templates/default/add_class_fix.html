@@ -1,0 +1,148 @@
+<!-- start add_class_fix.html -->
+{PESAN}
+<script language="JavaScript">
+
+function chkform_addform(frm)
+{
+	if ((!checkBlank(frm.nm_kelas))||(!checkBlank(frm.prefix))||(!checkBlank(frm.desc))||(!checkBlankAndNumber(frm.harga))||(!checkBlankAndNumber(frm.harga_p))) 
+        return false;
+
+    var urutan = $('select[name=urutan]').val();
+
+    if(!confirm('Kelas akan di simpan dengan urutan ke : '+urutan+', urutan kelas ini akan mempengaruhi perubahan tarif ketika transfer kamar, apakah anda yakin ingin melanjutkan?'))
+        return false;
+
+	return true;
+}
+
+function cek_angka(e){
+    var ank=e.charCode? e.charCode : e.keyCode;
+    
+    if ((ank!=8) && (ank!=46) && (!(ank>=37)||!(ank<=40))){        
+        if (ank<48||ank>57){
+            return false;
+        }
+    }
+}
+</script>
+
+<div class="general-container">
+
+    <form action="?mod=hotelservice_act_add_kelas" method="post" enctype="multipart/form-data" onSubmit="return chkform_addform(this)" class="forms">
+        <header>{RUBAH_KELAS}</header>
+
+        
+        
+        <div class="padding-10 form-bg">
+
+            <fieldset class="tsx">
+                <fieldset class="hlf">
+                    <div>
+                        <label>Nama {KELAS}</label>
+                        <input type="text" name="nm_kelas"  value=""> 
+                    </div>
+                </fieldset>
+                <fieldset class="egt">
+                    <div>
+                        <label>{LEVEL}</label>
+                        <select name="urutan" >
+                            {VCBO_LEVEL}
+                        </select>
+                    </div>
+                </fieldset>
+                <fieldset class="sxt">
+                    <div>
+                        <label>{PREFIX}</label>
+                        <input type="text" name="prefix"  value="{VPREFIX}">
+                    </div>
+                </fieldset>
+                <fieldset class="egt">
+                    <div>
+                        <label>{KAP}</label>
+                        <input name="kap" type="text"  id="kap" value="{VKAP}">
+                    </div>
+                </fieldset>
+                <fieldset class="egt">
+                    <div>
+                            <label>{{Kelas Khusus}}</label>
+                        <span>
+                            <input type="radio" name="is_icu" value="t" {VIS_ICU_T}> {{Ya}} 
+                            <input type="radio" name="is_icu" value="f" {VIS_ICU_F}> {{Tidak}}
+                        </span>
+                    </div>
+                </fieldset>
+                <fieldset class="hlf">
+                    <div>
+                        <label>COA PENDAPATAN PAKET</label>
+                        {VCOA_PAKET}
+                    </div>
+                </fieldset>
+                <fieldset class="hlf">
+                    <div>
+                        <label>{COSTC}</label>
+                        {VCOSTC}
+                    </div>
+                </fieldset>
+            </fieldset>
+            <fieldset class="thd">
+                <div>
+                    <label>{DESC}</label>
+                    <textarea name="desc" cols="60" rows="1" >{VDESC}</textarea>
+                </div>
+            </fieldset>
+
+            <fieldset class="hlf">
+                <div>
+                <label>{{COA}}</label>
+                    {CMBCOA}
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label>{{COAJP}}</label>
+                    {CMBCOAJP}
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label>{{COABAHP}}</label>
+                    {CMBCOABAHP}
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label>{{COAOTHER}}</label>
+                    {CMBCOAOTHER}
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label>Kelas Spesial</label>
+                    <span>
+                        <input type="radio" name="is_special_class" value="t" {VIS_SPECIAL_CLASS_T}> {{Ya}}
+                        <input type="radio" name="is_special_class" value="f" {VIS_SPECIAL_CLASS_F}> {{Tidak}}
+                    </span>
+                    <span style="color:#FF0000">[ Behubungan Dengan Tarif Bayi Mengacu Pada Ibunya, Jika Dipilih <b>Tidak</b> Tarif Mengikuti Harga Kelas Ibu ]</span>
+                    <span style="color:#FF0000">[ Jika <b>Ya</b>, maka pada saat transfer tidak ada update tarif jika asal atau tujuan dari kelas ini ]</span>
+                </div>
+            </fieldset>
+						<fieldset class="hlf">
+								<div>
+										<label>{{Critical Care?}}</label>
+										<span>
+												<input type="radio" name="is_critical_care" value="t" {VIS_CRITICAL_CARE_T}> {{Ya}} 
+												<input type="radio" name="is_critical_care" value="f" {VIS_CRITICAL_CARE_F}> {{Tidak}}
+										</span>
+								</div>
+						</fieldset>
+        </div>
+        <footer>
+            <div class="left">
+                <input class="btn btn-default" type="button" name="batal"  value="{BATAL}" onClick="window.location.replace('?mod=hotelservice_manage&{SID}')">
+            </div>
+            <input class="btn btn-primary" type="submit" name="submit"  value="{SIMPAN}"></td>
+        </footer>
+    </form>
+
+</div>
+<!-- end add_class_fix.html-->

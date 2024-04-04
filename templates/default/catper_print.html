@@ -1,0 +1,63 @@
+<!-- start catper_print.html -->
+<link href="images/print.css" rel="stylesheet" type="text/css"> 
+<body onLoad="print(document);return true;">
+
+<div class="print">
+
+<h1>
+    <div>
+        Medical Record Number
+        <span>{VNORM}</span>
+    </div>
+	PROGRESS NOTE
+	<span>Inpatient</span>
+</h1>
+
+<table width="100%" class="bordered">
+  <tbody>
+    <tr>
+      <td class="label" colspan="4">NAME</td>
+    </tr>
+    <tr>
+      <td class="name" colspan="4">&nbsp;{VNPASIEN}</td>
+    </tr>
+    <tr>
+      <td width="18%" class="label">SEX</td>
+      <td width="38%">: {VSEX}</td>
+      <td width="18%" class="label">ADMIT DATE </td>
+      <td width="27%">: {VTGL_MSK}</td>
+    </tr>
+    
+    <tr>
+      <td class="label">AGE</td>
+      <td>: {VUMUR}</td>
+      <td class="label">&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tbody>
+</table>
+<br>
+<table width="100%" align="center"  cellspacing="0" >
+  <tr > 
+    <td width="12%" align="center" class="label">{TGL}</td>
+    <td width="44%"  align="center" class="label"> {DOKTER}  </td>
+    <td width="44%" align="center" class="label">{PERAWAT}</td>
+  </tr>  
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr> 
+    <td width="12%" align="center" class="{CSSTYPE}"> &nbsp;{DATE}<br>
+      {TIME} 
+    </td>
+    <td align="left"> 
+              {VCATATAN_DOKTER} {VDOKTER} {VCATATAN_DOKTER2} {VDOKTER2} 
+							{ENTRY}<em>{VENTRY}</em>   
+    </td>
+    <td align="left"> 
+        		{VCATATAN_PERAWAT} {VPERAWAT} {BATAS2} {VCATATAN_PERAWAT2} {VPERAWAT2} 
+    </td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+</table>
+</div>
+</body>
+<!-- end catper_print.html -->

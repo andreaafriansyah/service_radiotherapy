@@ -1,0 +1,101 @@
+<!-- start lap_petugas_r.html -->
+<script src="assets/jquery_select2/select2.full.min.js"></script>
+<script src="assets/jquery_select2/select2-dropdownPosition.js"></script>
+<link rel="stylesheet" href="assets/jquery_select2/select2.css">
+<style type="text/css">
+	.select2-container {
+		width: 100% !important;
+	}
+	form fieldset div span {
+		padding: 0px 0;
+		margin:0px 0;
+	}
+
+	.select2-results__option:not([id]) {
+		min-height: 12.8px;
+	}
+	.select2-container--default .select2-selection--single {
+		padding-left: 5px !important;
+	}
+	.select2-results {
+		font-size: 80%;
+	}
+</style>
+<script type="text/javascript">
+	$(document).ready(function () {
+		$('#id_user, #penjamin').select2({
+			dropdownPosition: 'below',
+		});
+	});
+</script>
+<script>
+function cek_angka(e,id){
+    var ank=e.charCode? e.charCode : e.keyCode;
+    if (ank!=8){
+        if ((ank<48||ank>57)&&(ank!=46)&&(ank!=44)){
+            (id == 'jumlah') ? $("#errmsg").html("Harus berupa angka positif").show().fadeOut("slow") :
+			$("#errmsg2").html("Harus berupa angka positif").show().fadeOut("slow"); 
+            return false;
+        }
+    }
+}
+
+function printHandler() {
+	$('#is_show').val('t');
+	$('#mod').val('lap_petugas_r_nh');
+	$('#cmd').val('list_uang_r_prn');
+	if ($('#xls').val() == 't') window.open('print.php?'+$('#frm').serialize());
+	else popFullScreen('print.php?'+$('#frm').serialize());
+	$('#mod').val('lap_petugas_r');
+	$('#cmd').val('list_uang_r');
+}
+</script>
+<div class="general-container">
+
+    <form name="frm" id="frm" method="get" class="forms" >
+			<header>Laporan Pendapatan Tuslah</header>
+    	<input type="hidden" name="mod" id="mod" value="lap_petugas_r" />
+        <input type="hidden" name="cmd" id="cmd" value="list_uang_r" />
+        <div class="padding-10 form-bg">
+            <fieldset class="fth">
+                <div>
+                    <label class="float-fix">Periode Transaksi</label>
+                    <input class="float" style="width: 30%;" type="text" name="tgl1" id="tgl1" size="20" maxlength="10" readonly="readonly" value="{tgl1}" />
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span> 
+                    <span class="float" style="margin: 5px 10px;">S/D</span>
+                    <input class="float" style="width: 30%;" type="text" name="tgl2" id="tgl2" size="20" maxlength="10" readonly="readonly" value="{tgl2}" />
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl2', 'dd-mm-y')"></span> 
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>User</label>
+                    {CMBUSER}
+                </div>
+            </fieldset>
+						<fieldset class="fth">
+                <div>
+                    <label>Penjamin</label>
+                    {CMBPENJAMIN}
+                </div>
+            </fieldset>
+						<fieldset class="fth">
+                <div>
+                    <label>Jenis Registrasi</label>
+                    {CMBINPATIENT}
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <input type="hidden" name="is_show" id="is_show" />
+            <input type="hidden" name="xls" id="xls" />
+            <input type="hidden" name="prn" id="prn" />
+            <input class="btn btn-default" type="button" value="Excel" onclick="$('#xls').val('t');printHandler();" />
+            <input class="btn btn-default" type="button" value="Print" onclick="$('#xls').val('');printHandler();" />
+            <input class="btn btn-primary" type="submit" value="Tampil" onclick="$('#xls').val('');$('#is_show').val('t');" />
+        </footer>
+    </form>
+    {GRID}
+
+</div>
+<!-- end lap_petugas_r.html -->

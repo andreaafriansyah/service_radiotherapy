@@ -1,0 +1,56 @@
+<!-- START laporan_poliklinik -->
+<script language="javascript">
+
+function printPageFirst() 
+{ 	
+	document.getElementById('divButtons').style.display='none';
+	window.print();
+	window.close();
+} 
+
+</script>
+<div class="print_function" id="divButtons" style="display: {SHOW};">
+  <input type="button" value="Print"  onclick="printPageFirst();" />
+  <input type="button" value="Close" onclick="JavaScript:window.close();" />
+</div>
+
+<div class="print" style="padding: 0;">
+
+<h1>{JUDUL}</h1>
+
+<table width="100%" border="0" bgcolor="#CCCCCC">
+  <thead>
+    <tr>
+      <th width="1%">No</th>
+      <th width="5%">Tanggal Daftar</th>
+    <th width="5%">No. Reg</th>
+    <th>No. RM</th>
+    <th width="13%">Nama Pasien</th>
+    <th>JK</th>
+    <th width="8%">Umur / Tahun</th>
+    <th>Alamat</th>
+    <th>Penjamin</th>
+    <th>Pengirim</th>
+    <th>Petugas</th>
+    <th>Email</th>
+    <th>Phone</th>
+  </tr>
+    </thead>
+  <tbody>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  {DID}
+  {ISI}
+  <!-- END DYNAMIC BLOCK: row -->
+    </tbody>
+</table>
+
+<table width="20%" border="0">
+  <tr>
+    <td class="label" >Total Semua pasien Poly :&nbsp;{JMLSMUA} </td>
+  </tr>
+</table>
+
+</div>
+
+<!-- END laporan_poliklinik -->
+

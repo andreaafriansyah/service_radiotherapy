@@ -1,0 +1,65 @@
+<!-- start manage_inap -->
+<div class="general-container">
+	
+	<form style="display:{F_CRM};">
+		<header>{MANAJEMEN_RUANG_INAP}</header>
+		<div class="padding-10 form-bg">
+			<fieldset>
+				<div>
+					<label>{FGID}</label>
+					{CBFGID}
+				</div>
+			</fieldset>
+		</div>
+	</form>
+
+	<form name="form1" method="post" action="" style="display:{F_INP};" class="forms">
+
+		<table width="100%" class="typ1 strp">
+			<div class="header">Kelas Rawat Inap</div>
+			<thead align="center">
+				<tr>
+					<th width="2%">{{Urutan Kelas}}</th>
+					<th width="15%">{NM_KELAS}</th>
+					<th width="7%">{JML_RUANG}</th>
+					<th width="7%">{JML_TMPT_TIDUR}</th>
+					<th width="16%" style="display:{F_CRM};">{JTARIF}</th>
+					<th width="20%">{KET}</th>
+					<th width="23%" style="display:{F_INP};">{COST}</th>
+					<th colspan="4" style="display:{F_INP};">{FUNGSI}</th>
+				</tr>
+			</thead>
+			<tbody>
+				<!-- BEGIN DYNAMIC BLOCK: row --> 
+				<tr align="center" {BGROW}>
+					<td>{VURUTAN}</td>
+					<td>{CLASS_NAME}</td>
+					<td>{VJML_RUANG}</td>
+					<td>{VJML_TMPT_TIDUR}</td>
+					<td style="display:{F_CRM};">{VTARIF}</td>
+					<td align="left">{DESC}</td>
+					<td align="left" style="display:{F_INP};">{VCOST}</td>
+					<td style="display:{F_INP};">
+						<a href="?mod=hotelservice_popup&cmd=hotel_tarif&hcid={VHCID}"  onClick="NewWindow(this.href,'morbiditas','1000','500','yes');return false;">{TARIF}</a>
+					</td>
+					<td style="display:{F_INP};">
+						<a href="?mod=hotelservice_edit_kelas_masterdata&hcid={VHCID}">{EDIT}</a>
+					</td>
+					<td style="display:{F_INP};">
+						{DELETE}
+					</td>
+					<td style="display:{F_INP};">
+						{IS_AKTIF}
+					</td>
+				</tr>
+				<!-- END DYNAMIC BLOCK: row -->
+			</tbody>
+		</table>
+		<footer>
+			<input class="btn btn-primary" type="button" name="Button"  value="{TAMBAH_KELAS}" onClick="window.location='?mod=hotelservice_add_kelas&{SID}'" >
+		</footer>
+	</form>
+
+</div>
+<!-- end manage_inap -->
+

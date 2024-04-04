@@ -1,0 +1,12 @@
+<layout>
+<top>
+  <part type="graphical" name="user" sub="auth" />
+</top>
+<mid>
+  <part type="graphical" name="doctor_ap" sub="controller" />
+</mid>
+<low>
+  <part type="graphical" name="blank" sub="blank" />
+</low>
+</layout>
+

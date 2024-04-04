@@ -1,0 +1,243 @@
+<!-- start mcu_paket_form.html--> 
+<script language='javascript'>
+var l= new Array();
+var r= new Array();
+function tam_param_lab(nm,hrg,vid,b)
+{
+  var k,u,t,v,z,y,trf_l;
+	t=new Array();
+	
+	if(b=='add')
+	{
+		k=l.length;
+		l[k]=new Array();
+		l[k][0]=vid;
+		l[k][1]=nm;
+		l[k][2]=hrg; 
+	}
+	
+	if(b=='del')
+	{	
+		u=0;
+		for(j=0;j<l.length;j++)
+		{
+			if(l[j][0]!=vid)
+			{
+				t[u]=l[j];
+				u++;
+			}
+		}
+		l=new Array();
+		l=t;
+	}
+	
+	ket8.innerHTML='';
+	keta8.innerHTML='';
+	ketb8.innerHTML='';
+	hrg8.innerHTML='';
+	trf_l=0;
+	for(i=0;i<l.length;i++)
+	{
+		v="<table width='100%'><tr><td align='right' height='25'>"+l[i][1]+"</td></tr></table>";
+		v+="<input name=\"lab["+i+"][0]\" type=\"hidden\" value=\""+l[i][0]+"\">";
+		v+="<input name=\"lab["+i+"][1]\" type=\"hidden\" value=\""+l[i][1]+"\">";
+		v+="<input name=\"lab["+i+"][2]\" type=\"hidden\" value=\""+l[i][2]+"\">";
+		v+=ket8.innerHTML;
+		
+		z="<table width='100%'><tr><td height='25'>&nbsp&nbsp Rp. "+l[i][2]+",00</td></tr></table>";
+		z+=keta8.innerHTML;
+		
+		y="<table width='100%'><tr><td height='25'>";
+		y+="<input name=\"tar_lab["+i+"]\" type=\"text\" value=\""+l[i][2]+"\" class=\"textbox\" onBlur=\"tarif();\">";
+		y+="</td></tr></table>";
+		y+=ketb8.innerHTML;
+		//if(i!=l.length-1){v+='';}else{v+='';}
+		
+		trf_l=trf_l+l[i][2];  		
+		ket8.innerHTML=v;
+		keta8.innerHTML=z;
+		ketb8.innerHTML=y;
+		
+	}
+	
+	hrg8.innerHTML="Rp. "+trf_l+",00&nbsp&nbsp</b>";
+	if(trf_l<=0)MWJ_findObj('mmid[8]').checked=false;else MWJ_findObj('mmid[8]').checked=true;
+	return tarif();
+}
+function del_param_lab()
+{	
+	l=new Array();
+	ket8.innerHTML='';
+	keta8.innerHTML='';
+	ketb8.innerHTML='';
+	hrg8.innerHTML="Rp. 0,00&nbsp;&nbsp;";
+	return tarif();
+}
+//radioligi
+
+function tam_param_rad(nm,hrg,vid,b)
+{
+	
+  var k,u,t,v,trf_r;
+	t=new Array();
+	
+	if(b=='add')
+	{
+		k=r.length;
+		r[k]=new Array();
+		r[k][0]=vid;
+		r[k][1]=nm;
+		r[k][2]=hrg; 
+	}
+	
+	if(b=='del')
+	{	
+		u=0;
+		for(j=0;j<r.length;j++)
+		{
+			if(r[j][0]!=vid)
+			{
+				t[u]=r[j];
+				u++;
+			}
+		}
+		r=new Array();
+		r=t;
+	}
+	
+	ket9.innerHTML='';
+	keta9.innerHTML='';
+	ketb9.innerHTML='';
+	hrg9.innerHTML='';
+	trf_r=0;
+	for(i=0;i<r.length;i++)
+	{		
+		v="<table width='100%'><tr><td align='right' height='25'>"+r[i][1]+"</td></tr></table>";
+		v+="<input name=\"rad["+i+"][0]\" type=\"hidden\" value=\""+r[i][0]+"\">";
+		v+="<input name=\"rad["+i+"][1]\" type=\"hidden\" value=\""+r[i][1]+"\">";
+		v+="<input name=\"rad["+i+"][2]\" type=\"hidden\" value=\""+r[i][2]+"\">";
+		v+=ket9.innerHTML;
+		
+		z="<table width='100%'><tr><td height='25'>&nbsp&nbsp Rp. "+r[i][2]+",00</td></tr></table>";
+		z+=keta9.innerHTML;
+		
+		y="<table width='100%'><tr><td height='25'>";
+		y+="<input name=\"tar_rad["+i+"]\" type=\"text\" value=\""+r[i][2]+"\" class=\"textbox\" onBlur=\"tarif();\">";
+		y+="</td></tr></table>";
+		y+=ketb9.innerHTML;
+		//if(i!=r.length-1){v+=', ';}else{v+='.';}
+		trf_r=trf_r+r[i][2];  		
+		ket9.innerHTML=v;
+		keta9.innerHTML=z;
+		ketb9.innerHTML=y;
+	}
+	hrg9.innerHTML="Rp. "+trf_r+",00&nbsp&nbsp";
+	if(trf_r<=0)MWJ_findObj('mmid[9]').checked=false;else MWJ_findObj('mmid[9]').checked=true;
+	return tarif();
+}
+function del_param_rad()
+{	
+	r=new Array();
+	ket9.innerHTML='';
+	keta9.innerHTML='';
+	ketb9.innerHTML='';
+	hrg9.innerHTML="Rp. 0,00&nbsp;&nbsp;";
+	return tarif();
+}
+function tarif()
+{	
+	var trf,hrg,st,tot;
+	subtot.innerHTML="";
+	total.innerHTML="";
+	trf=tot=0;
+	for(i=1;i<=14;i++)
+	{
+		re = /Rp. /i;
+		hrg=eval("hrg"+i+".innerHTML");
+		if(MWJ_findObj('mmid['+i+']').checked) tot=tot+parseFloat(hrg.replace(re, ""));
+		if((i!=8)&&(i!=9))
+		{
+			if(!checkBlankAndNumber(MWJ_findObj('tarif['+i+']')))return false;
+			if(MWJ_findObj('mmid['+i+']').checked)
+			{
+				MWJ_findObj('tarif['+i+']').disabled=false;
+				trf=trf+parseFloat(MWJ_findObj('tarif['+i+']').value);	
+			}
+			else
+				MWJ_findObj('tarif['+i+']').disabled=true;
+		}
+		if((MWJ_findObj('mmid[8]').checked)&&(i==8))
+		{
+			if(l.length==0)MWJ_findObj('mmid[8]').checked=false;
+			for(j=0;j<l.length;j++)
+			{	
+				if(!checkBlankAndNumber(MWJ_findObj('tar_lab['+j+']')))return false;
+				trf=trf+parseFloat(MWJ_findObj('tar_lab['+j+']').value);	
+			}
+		}
+		if((MWJ_findObj('mmid[9]').checked)&&(i==9))
+		{
+			if(r.length==0)MWJ_findObj('mmid[9]').checked=false;
+			for(j=0;j<r.length;j++)
+			{	
+				if(!checkBlankAndNumber(MWJ_findObj('tar_rad['+j+']')))return false;
+				trf=trf+parseFloat(MWJ_findObj('tar_rad['+j+']').value);	
+			}
+		}
+		
+	}
+	frm.subtot.value=tot;
+	frm.total.value=trf;
+	subtot.innerHTML="Rp. "+tot+",00&nbsp;&nbsp;";
+	total.innerHTML="Rp. "+trf+",00&nbsp;&nbsp;";
+}
+</script>
+<p align="center">
+<img src="images/data_medis.gif" width="16" align="absmiddle"> 
+<span class="pagetitle"><b>Medical Check Up</b></span></p>
+<form name="frm" method="post" action="?mod=mcu&cmd=act_paket_mcu&{SID}" onSubmit="if(!checkBlank(frm.nama)) return false;if(frm.subtot.value<=0){alert('Pilihlah Module');return false;}">
+<input name="subtot" type="hidden" value="0"><input name="total" type="hidden" value="0">
+  <table width="100%"    >
+    <tr> 
+      <td colspan="5" class="subhead_double">{Paket_MCU}</td>
+    </tr>
+    <tr> 
+      <td colspan="2">&nbsp;{Nama_Paket}</td>
+      <td width="85%" colspan="3"><input type="text" name="nama" ></td>
+    </tr>
+  </table>
+  <table width="100%"    >
+    <tr> 
+      <td colspan="6" class="subhead_double">{Modul_MedicalCheckUp}</td>
+    </tr>
+    <tr> 
+      <td width="3%" >&nbsp;</td>
+      <td colspan="2" >{Nama}</td>
+      <td width="18%" >{Tarif_Dasar}</td>
+      <td width="19%" >{Harga}</td>
+      <td width="18%" >{Keterangan}</td>
+    </tr>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr> 
+      <td><input type="checkbox" name="mmid[{VIN}]" value="{VMID}" onClick="{VON}"></td>
+      <td colspan="2">{VNM}<br> <div id="ket{VIN}"></div></td>
+      <td align="right"><div id="hrg{VIN}">{VTRF}&nbsp;&nbsp;</div>
+        <div id="keta{VIN}"></div></td>
+      <td>{VHRG}
+<div id="ketb{VIN}"></div></td>
+      <td>{VKET}</td>
+    </tr> 
+	<!-- END DYNAMIC BLOCK: row -->
+    <tr>
+      <td>&nbsp;</td>
+      <td colspan="2" align="right">&nbsp;Total :&nbsp;&nbsp;&nbsp;        </td>
+      <td align="right"><div id="subtot">Rp. 0,00&nbsp;&nbsp;</div></td>
+      <td align="right"><div id="total">Rp. 0,00&nbsp;&nbsp;</div></td>
+      <td>&nbsp;</td>
+    </tr>
+  </table>
+  <br>
+  <input type="submit" name="Submit" value="{Simpan}" >
+  <input name="button" type="button"  onClick="window.close();" value="{Tutup}">
+</form>
+<!-- start mcu_paket_form.html-->

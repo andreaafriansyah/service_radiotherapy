@@ -1,0 +1,134 @@
+<!-- start catatan sedasi anastesi-->
+<script type="text/javascript">
+    function cek_cara(){
+        $('#btn_simpan').css('display','');
+        $('#btn_edit').css('display','none');
+        var z = document.querySelectorAll('#check_cara');
+    
+        for(i=0;i<=z.length;i++){
+            z[i].disabled=false;
+        }
+    }
+
+</script>
+<style type="text/css">
+	textarea{
+		height: 100%;
+		width: 100%;
+	}
+</style>
+<form name="frm" method="post" action="?mod=dok_keperawatan&cmd=catatan_operasi_add&regpid={REGPID}&pid={PID}&{SID}">
+	<div class="tableInfo" style="margin:0;">Catatan Opearsi</div>
+	<table width="100%">
+    	<tr>
+    		<td colspan="2" class="group tits">DIAGNOSIS</td>
+    		<td colspan="2" class="group tits">TINDAKAN OPERASI</td>
+    	</tr>
+    	<tr>
+    		<td class="label">Pra Bedah</td>
+    		<td><input id="check_cara" {DISABLED} type="text" name="pra_bedah" value="{pra_bedah}" style="width: 100%"></td>
+    		<td rowspan="2" colspan="2"><textarea name="tindakan_operasi" style="width: 100%;" id="check_cara" {DISABLED}>{tindakan}</textarea></td>
+    	</tr>
+    	<tr>
+    		<td class="label">Pasca Bedah</td>
+    		<td><input id="check_cara" {DISABLED} type="text" name="pasca_bedah" value="{pasca_bedah}" style="width: 100%"></td>
+    	</tr>
+    	<tr>
+    		<td class="label">Jenis Operasi</td>
+    		<td colspan="3">
+    			<input id="check_cara" {DISABLED} type="radio" name="jenis_operasi" value="1" {jenis_operasi1}>Khusus
+    			<input id="check_cara" {DISABLED} type="radio" name="jenis_operasi" value="2" {jenis_operasi2}>Besar
+    			<input id="check_cara" {DISABLED} type="radio" name="jenis_operasi" value="3" {jenis_operasi3}>Sedang 
+    			<input id="check_cara" {DISABLED} type="radio" name="jenis_operasi" value="4" {jenis_operasi4}>Kecil
+    		</td>
+    	</tr>
+    	<tr>
+    		<td class="label">Urgensi Operasi</td>
+    		<td><input id="check_cara" {DISABLED} type="radio" name="urgensi_operasi" value="1" {urgensi_operasi1}>Elektif</td>
+    		<td><input id="check_cara" {DISABLED} type="radio" name="urgensi_operasi" value="2" {urgensi_operasi2}>Darurat</td>
+    		<td><input id="check_cara" {DISABLED} type="radio" name="urgensi_operasi" value="3" {urgensi_operasi3}>One Day Care</td>
+    	</tr>
+    	<tr>
+    		<td class="label">Macam Operasi</td>
+    		<td><input id="check_cara" {DISABLED} type="radio" name="macam_operasi" value="bersih" {macam_operasi1}>Bersih</td>
+    		<td><input id="check_cara" {DISABLED} type="radio" name="macam_operasi" value="kontaminasi" {macam_operasi2}>Kontaminasi</td>
+    		<td><input id="check_cara" {DISABLED} type="radio" name="macam_operasi" value="kotor_infeksi" {macam_operasi3}>Kotor / Infeksi</td>
+    	</tr>
+    	<tr>
+    		<td class="label">Jumlah</td>
+    		<td colspan="3">
+    			<input id="check_cara" {DISABLED} type="radio" name="jumlah" value="1" {jumlah1}>1 &nbsp;&nbsp;&nbsp;&nbsp;
+    			<input id="check_cara" {DISABLED} type="radio" name="jumlah" value="2" {jumlah2}>2 &nbsp;&nbsp;&nbsp;&nbsp;
+    			<input id="check_cara" {DISABLED} type="radio" name="jumlah" value="3" {jumlah3}>3 &nbsp;&nbsp;&nbsp;&nbsp;
+    			<input id="check_cara" {DISABLED} type="radio" name="jumlah" value="lainnya" {jumlah4}> <input id="check_cara" {DISABLED} type="text" name="ket_jumlah" value="{ket_jumlah}">
+    		</td>
+    	</tr>
+    	<tr>
+    		<td class="label">Dokter Operator</td>
+    		<td>{CBDOK}</td>
+    		<td class="label">Dokter Anestesi</td>
+    		<td>{CBDOK2}</td>
+    	</tr>
+    	<tr>
+    		<td class="label">Asisten</td>
+    		<td>{CBDOK3}</td>
+    		<td class="label">Perawat</td>
+    		<td>{PERAWAT}</td>
+    	</tr>
+    	<tr>
+    		<td class="label" rowspan="2">
+    			Tanggal Operasi
+    			<input id="check_cara" {DISABLED} type="text" id="tgl_operasi" name="tgl_operasi" readonly value="{tgl_operasi}"> <img width="16" src="images/date_picker.gif" onclick="return showCalendar('tgl_operasi', 'y-mm-dd')">
+    		</td>
+    		<td class="label">Mulai Operasi Jam</td>
+    		<td><input id="check_cara" {DISABLED} type="text" name="mulai_operasi_jam" value="{mulai_operasi_jam}"> WIB</td>
+    		<td rowspan="2">Lama Operasi <input id="check_cara" {DISABLED} type="text" name="lama_operasi" value="{lama_operasi}"> jam / menit</td>
+    	</tr>
+    	<tr>
+    		<td class="label">Selesai Operasi Jam</td>
+    		<td><input id="check_cara" {DISABLED} type="text" name="selesai_operasi_jam" value="{selesai_operasi_jam}"> WIB</td>
+    	</tr>
+    	<tr>
+    		<td colspan="4" class="label">
+    			Catatan mengenai jalannya operasi, kesulitan-kesulitan yang dialami selama operasi berlangsung.
+    		</td>
+    	</tr>
+    	<tr>
+    		<td colspan="4">
+    			<textarea name="catatan_operasi" style="width: 100%; height: 300px;" id="check_cara" {DISABLED}>{catatan_operasi}</textarea>
+    		</td>
+    	</tr>
+    	<tr>
+    		<td class="label">Jumlah Perdarahan</td>
+    		<td><input id="check_cara" {DISABLED} type="text" name="jumlah_perdarahan" value="{jumlah_perdarahan}"> cc</td>
+    		<td colspan="2" align="center">Semarang, {TGL}</td>
+    	</tr>
+    	<tr>
+    		<td class="label">Jaringan</td>
+    		<td><input id="check_cara" {DISABLED} type="radio" name="jaringan" value="ada" {jaringan1}>Ada <input id="check_cara" {DISABLED} type="radio" name="jaringan" value="tidak" {jaringan2}>Tidak</td>
+    		<td colspan="2" align="center">Dokter Operator</td>
+    	</tr>
+    	<tr>
+    		<td class="label">Jenis Jaringan</td>
+    		<td><input id="check_cara" {DISABLED} type="text" name="jenis_jaringan" value="{jenis_jaringan}"></td>
+    		<td colspan="2"> </td>
+    	</tr>
+    	<tr>
+    		<td class="label">Pemeriksaan PA/Kultur</td>
+    		<td><input id="check_cara" {DISABLED} type="radio" name="pa_kultur" value="ya" {pa_kultur1}>Ya <input id="check_cara" {DISABLED} type="radio" name="pa_kultur" value="tidak" {pa_kultur2}>Tidak</td>
+    		<td colspan="2" align="center">{CBDOK}</td>
+    	</tr>
+    	<tr>
+    		<td class="label">Komplikasi</td>
+    		<td><input id="check_cara" {DISABLED} type="text" name="komplikasi" value="{komplikasi}"></td>
+    		<td colspan="2" align="center">Tanda tangan dan nama terang</td>
+    	</tr>
+	</table>
+	<hr style="border: 2px solid #99BBE8;">
+    <input type="hidden" name="mode" value="{vmode}">
+    <input type="submit" value="{VSUBMIT}" id="btn_simpan" style="display: {display}">
+    <input type="button" name="edit" value="Edit Data" onclick="cek_cara();" id="btn_edit" style="display: {display_edit}"/>
+    <input type="button" name="print" value="PRINT" onclick="popFullScreen('print.php?mod=dok_keperawatan_frame&cmd=catatan_operasi&is_print=t&regpid={REGPID}&pid={PID}');return false;" style="display: {display_print}" />
+    <!-- <a href="?mod=print_pengkajian_perawat_kajian_pasien&cmd=pengkajian_rawat_inap_perawat_kajian_pasien&is_excel=t&regpid={REGPID}&pid={PID}&arpkid={ARPKID}&tampil=t"><input id="check_cara" {DISABLED} id="check_cara" {DISABLED} id="check_cara" {DISABLED} type="button" name="excel" value="Export To Excel"  style="display: {display_print}"></a> -->
+</form>
+<!--end dok_keperawatan_pra1

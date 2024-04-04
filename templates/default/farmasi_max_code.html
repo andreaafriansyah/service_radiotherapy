@@ -1,0 +1,54 @@
+<!-- start farmasi_max_code -->
+<script>
+function terapkan()
+{
+    window.opener.kd_brg.value = $("#next_max_code").text();
+    window.close();
+}
+</script>
+
+<div class="popwrap" style="padding: 5px;">
+    
+    <div class="popheader" style="padding: 0; border: none;">
+        <form action="" method="GET" class="forms clear">
+            <div class="padding-10 form-bg">
+                <fieldset>
+                    <div>
+                        <span class="float prepend text txt-color-red" style="width: 15%;">CODE</span>
+                        <input type="hidden" value="farmasi_max_code" name="mod" />
+                        <input name="kode_brg" type="text" class="float" style="width: 46%;" maxlength="15" value="{KODEBRG}" />
+                        <input class="float append text" type="submit" value="Check" name="cari" style="width: 30%; padding: 6px; background: #3276B1; color: #FFF;" />
+                    </div>
+                </fieldset>
+            </div>
+        </form>
+    </div>
+
+    <div class="popcontent">
+        <table width="100%">
+        <!-- <tr>
+            <td style="font-size:42px; text-align: center;"> {MAXCODE} </td>
+        </tr> -->
+        <tr>
+            <td> {{Max Code}} </td>
+        </tr>
+        <tr>
+            <td style="font-size:42px; text-align: center;" id="max_code"> {MAXCODE} </td>
+        </tr>
+        <tr>
+            <td> {{Next Code}} </td>
+        </tr>
+        <tr>
+            <td style="font-size:42px; text-align: center;" id="next_max_code"> {NEXTMAXCODE} </td>
+        </tr>
+        </table>
+    </div>
+
+    <div class="popfooter" style="text-align: center; padding: 10px;">
+        <!-- <input type="button" class="btn btn-primary" value="close" onclick="window.close();"> -->
+        <input type="button" class="btn btn-primary" value="Terapkan" onclick="terapkan();">
+    </div>
+
+</div>
+<!-- end farmasi_max_code -->
+

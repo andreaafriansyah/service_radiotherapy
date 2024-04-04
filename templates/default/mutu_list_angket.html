@@ -1,0 +1,99 @@
+<!-- B:mutu_list_angket.html -->
+<script type="text/javascript">
+function viewData(mmaid, minggu, ang_kep) {
+    var tahun = frm_src.thn.value;
+    var bulan = frm_src.bln.value;
+
+    NewWindow("?mod=mutu_nh&cmd=mutu_list_angket_add&mmaid=" + mmaid + "&ang_kep=" + ang_kep + "&minggu=" + minggu + "&bulan=" + bulan + "&tahun=" + tahun + "&{SID}", "tambah_data", 900, 400, "yes");
+}
+
+function do_printxls(type) {
+    $link = "printnew.php?mod=mutu_nh&cmd=mutu_list_angket&{SID}";
+    $link += "&thn=" + frm_src.thn.value;
+    $link += "&bln=" + frm_src.bln.value;
+    $link += "&mgu=" + frm_src.mgu.value;
+
+    if (type == 1) {
+        $link += "&is_print=yes&is_excel=yes";
+        window.location.replace($link);
+    } else {
+        $link += "&is_print=yes";
+        popFullScreen($link);
+    };
+}
+</script>
+<!-- <h1>{TITLE}</h1> -->
+<form name="frm_src" id="frm_src" method="POST" action="?mod=mutu&cmd=mutu_list_angket&{SID}" class="forms" style="width:;">
+    <header>{TITLE}</header>
+    <div class="padding-10 form-bg">
+        <fieldset class="hlf">
+            <div>
+                <label for="">{{Periode Tanggal Bulan Tahun}}</label>
+                <div style="display: flex;">
+                    {CBBLN}&nbsp;&nbsp;{CBTHN}
+                </div>
+            </div>
+        </fieldset>
+        <fieldset class="hlf">
+            <div>
+                <label for="">{{Minggu}}</label>
+                <div style="display: flex;">
+                    {CBMGU}
+                </div>
+            </div>
+        </fieldset>
+    </div>
+    <!-- <table width="100%">
+		<tr>
+			<td class="label" width="35%">Periode Bulan Tahun</td>
+			<td>{CBBLN}&nbsp;&nbsp;{CBTHN}</td>
+		</tr>
+		<tr>
+			<td class="label">Minggu</td>
+			<td>{CBMGU}</td>
+		</tr>
+	</table> -->
+    <footer>
+        <input class="btn btn-primary" type="submit" name="btn_lihat" id="btn_lihat" value="Lihat">
+        <input class="btn btn-secondary" type="button" name="btn_xls" id="btn_xls" value="{{Export ke Excel}}" onclick="do_printxls(1);" />&nbsp;
+        <input class="btn btn-secondary" type="button" name="btn_print" id="btn_print" value="{{Cetak}}" onclick="do_printxls();" />
+    </footer>
+</form>
+<div class="listing">
+    <table width="100%" class="typ1 strp">
+        <thead>
+            <tr>
+                <th rowspan="2">No.</th>
+                <th rowspan="2">Karakteristik</th>
+                <!-- BEGIN DYNAMIC BLOCK: minggu1 -->
+                <th colspan="6">{MINGGU}</th>
+                <!-- END DYNAMIC BLOCK: minggu1 -->
+            </tr>
+            <tr>
+                <!-- BEGIN DYNAMIC BLOCK: minggu2 -->
+                <th>Sangat Tidak Puas</th>
+                <th>Tidak Puas</th>
+                <th>Cukup</th>
+                <th>Puas</th>
+                <th>Sangat Puas</th>
+                <th>Keterangan / saran</th>
+                <!-- END DYNAMIC BLOCK: minggu2 -->
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            {TR_TOTAL}
+            {HEAD_KARAKTER}
+            <tr>
+                <td>{VNO}</td>
+                <td nowrap="true">{VKARAKTER}</td>
+                <!-- BEGIN DYNAMIC BLOCK: inrow -->
+                <td align="{VALIGN}">{VJML}</td>
+                <!-- END DYNAMIC BLOCK: inrow -->
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+            {TR_TOTAL2}
+        </tbody>
+    </table>
+</div>
+<!-- E:mutu_list_angket.html -->

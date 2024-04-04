@@ -1,0 +1,168 @@
+<!-- start lap_rawat_jln_new.html -->
+<style type="text/css">
+#legend_bottom {
+   float: left;
+   clear: both;
+   width: 100%;
+}
+#legend_bottom_menu {
+   float: left;
+   width: 20%;
+   margin-right: 1%;
+}
+</style>
+<h1>{Sensus_Harian_Rawat_Jalan}</h1>
+
+<div style="display: {DISXLS};">
+	<form action="" name="frm" method="get" style="width: 640px;" class="centered" >
+      
+      <table width="100%">
+        <tr>
+          <td class="label" width="20%">
+          {TANGGAL}
+          </td>
+          <td>
+		  <input type="text" name="tgl1" id="tgl1" size="20" maxlength="10" readonly="readonly" value="{tgl1}" /> 
+   	      <img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl1', 'dd-mm-y')" />
+        	
+          &nbsp;&nbsp;-&nbsp;&nbsp; 
+		  <input type="text" name="tgl2" id="tgl2" size="20" maxlength="10" readonly="readonly" value="{tgl2}" /> 
+          <img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl2', 'dd-mm-y')" />
+        	
+		  &nbsp;&nbsp;
+          <select name="is_malam" id="is_malam" >
+            <option value=""></option>
+            <option value="f" {p}>Pagi</option>
+            <option value="t" {s}>Sore</option>
+          </select>
+		  	
+          </td>
+        </tr>
+        </table>
+        <input type="submit" name="Submit" value=" {Tampil} " style="display: {DISXLS};" />
+		<input type="button" name="button"  value="{Tutup}" onclick="window.close();"  style="display: {DISXLS};"/>
+        <input name="mod" type="hidden" value="sensus_harian_rawat_jalan_new"> 
+	</form>
+</div>  
+
+<div class="tableTitle" style="display: {DTABEL};">{DATE}</div>
+<div class="listing" style="display: {DTABEL};">
+<div class="listwrap">
+<table width="100%" border="1" id="scrolled">
+  <thead>
+  <tr>
+    <th rowspan="3">No.</th>
+    <th colspan="2" rowspan="2">{Nomor_Rekam_Medis} </th>
+    <th rowspan="3">{Departemen}</th>
+    <th rowspan="3">{Tgl_reg}</th>
+    <th rowspan="3">{Nama_Pasien}</th>
+    <th rowspan="3">{ALM}</th>
+    <th rowspan="3">{WIL}</th>
+    <th colspan="4">{Identitas_Pasien}</th>
+    <th rowspan="3">{Diagnosa}</th>
+    <th rowspan="3">ICD-X</th>
+    <th colspan="3">{Asal_Pasien} </th>
+    <th rowspan="3">{Penjamin}</th>
+    <th rowspan="3">{Keterangan}</th>
+    </tr>
+  <tr>
+    <th colspan="2">{Umur}</th>
+    <th colspan="2">{Kasus}</th>
+    <th rowspan="2">{Dalam RS}</th>
+    <th rowspan="2">{Luar RS}</th>
+    <th rowspan="2">{Datang S}</th>
+    </tr>
+  <tr>
+    <th>{Baru}</th>
+    <th>{Lama}</th>
+    <th>P</th>
+    <th>L</th>
+    <th>B</th>
+    <th>L</th>
+    </tr>
+   	</thead>
+    <tbody>
+	 <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+    <td>{no}&nbsp;</td>
+    <td>{baru}&nbsp;</td>
+    <td>{lama}&nbsp;</td>
+    <td>{depart}&nbsp;</td>
+    <td>{tglreg}&nbsp;</td>
+    <td>{pasien}&nbsp;</td>
+    <td>{valm}&nbsp;</td>
+    <td>{vwil}&nbsp;</td>
+    <td>{up}&nbsp;</td>
+    <td>{lp}&nbsp;</td>
+    <td>{kb}&nbsp;</td>
+    <td>{kl}&nbsp;</td>
+    <td>{diagnosa}&nbsp;</td>
+    <td>{icdx}&nbsp;</td>
+    <td>{dalam_rs}&nbsp;</td>
+    <td>{luar_rs}&nbsp;</td>
+    <td>{datang_s}&nbsp;</td>
+    <td>{penjamin}&nbsp;</td>
+    <td>{ket}&nbsp;</td>
+    </tr>
+	  <!-- END DYNAMIC BLOCK: row -->
+  <tr style="display: {DJML};">
+    <td>{JML}</td>
+    <td>{jbaru}&nbsp;</td>
+    <td>{jlama}&nbsp;</td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+    <td>{jup}&nbsp;</td>
+    <td>{jlp}&nbsp;</td>
+    <td>{jkb}&nbsp;</td>
+    <td>{jkl}&nbsp;</td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+    <td>{jdrs}&nbsp;</td>
+    <td>{jlrs}&nbsp;</td>
+    <td>{jdts}&nbsp;</td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+    </tr>
+    </tbody>
+</table>
+<table width="100%">
+<tfoot><tr><td>
+<div>{Keterangan} :</div>
+<div id="legend_bottom">
+
+<div id="legend_bottom_menu">
+P : Perempuan<br />
+L : Laki-Laki<br />
+B : Baru<br />
+L : Lama<br />
+</div>
+
+<div id="legend_bottom_menu">
+DTS   : Datang Sendiri<br />
+PHONE : Telepon<br />
+PRJ   : Datang Sendiri<br />
+COD   : Telepon<br />
+</div>
+
+<div id="legend_bottom_menu">
+POL : Datang Sendiri<br />
+LL : Telepon<br />
+RW : Telepon<br />
+</div>
+
+</div>
+
+</td></tr>
+</tfoot>
+</table>
+</div>
+<input type="button" name="Button" value=" Save To Excel " class="buttons" onclick="window.location.replace('?mod=sensus_harian_rawat_jalan_new&is_excel=1&tgl1={tgl1}&tgl2={tgl2}&is_malam={is_malam}&Submit=+Tampil+');">
+</div>
+<script type="text/javascript">
+	if(typeof tableScroll == 'function'){tableScroll('scrolled');}
+</script>
+
+<!-- end lap_rawat_jln_new.html -->

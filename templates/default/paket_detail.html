@@ -1,0 +1,69 @@
+<!-- start crm.reminder.html -->
+
+
+
+<script language="JavaScript" type="text/javascript">
+
+function delete_detail(jenis,detail_id)
+{
+location.href='?mod=package&cmd=delete_detail&paket_id={PAKET_ID}&jenis='+jenis+'&detail_id='+detail_id+'&{SID}';
+return true;
+}
+
+
+</script>
+
+<table width="100%"  align="center"   >
+    <tr> 
+      <td width="65%" align="center">{RS NAME}<br />
+        {RS ADDRESS}, {RS CITY}<br />
+        {RS PHONE}<br>
+        <br>
+        <font size="4"> PACKAGE REFFERENCE DETAIL </font> <br> 
+        (list drugs, dispossable and lab test) <br> <br>
+        </td> </td>
+    </tr>
+</table>	
+
+<table width="100%"  cellpadding="3" cellspacing="10">
+<tr>
+	<td> <image src="images/icon/paste.png" width="32" > <font size="3"> {NAMA_PAKET}</font> <td>
+	</tr>	
+</table>
+
+
+<table width="100%"  cellpadding="3" cellspacing="10">
+<tbody>
+	
+	<tr>
+	<td width="50%" align="left">		
+		<div style="padding: 2px; border: 1px solid #F0E1F0; background: #E8D0E7;">
+			<div style="background: #fff; padding: 2px;">
+				<div class="subsectiontitle2">DRUGS AND DISPOSABLE
+				</div>
+		  	
+		  	<div class="listing">
+					<!--iframe frame name="schedule_doctor" src="?mod=reminder_registration&cmd=reminder_registration{DATE}&{SID}" height="100%" width="100%">
+					</iframe!-->
+					{PAKET_OBAT}
+				</div>
+			</div>	
+		</div>
+	</td>
+
+	<!-- KESAMPING KANAN !-->
+	<td width="50%">
+		<div style="padding: 2px; border: 1px solid #F0E1F0; background: #E8D0E7;">
+		<div style="background: #fff; padding: 2px;">	
+		<div class="subsectiontitle2">LABORATORIUM
+				</div>
+		
+		<div class="listing"> 			
+				{PAKET_LAB}
+		</div>
+	</div>
+	</div>
+  </td></tr>    
+</tbody>
+</table>
+<!-- end crm.reminder.html --> 

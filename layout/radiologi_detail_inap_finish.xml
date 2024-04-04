@@ -1,0 +1,12 @@
+<?xml version="1.0"?>
+<layout>
+<top>
+<part type="graphical" name="user" sub="auth" />
+<part type="graphical" name="person.patient" sub="view_module_name" />
+</top>
+<mid>
+	<part type="graphical" name="person.patient.radiologi" sub="radiologi_detail_inap" />
+	<part type="graphical" name="person.patient.radiologi" sub="msg_finish" />
+</mid>
+<low><part type="graphical" name="blank" sub="blank" /></low>
+</layout>

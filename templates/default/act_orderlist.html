@@ -1,0 +1,33 @@
+<!-- start order_kiri -->
+<!--
+test
+-->
+<table width="100%"  cellspacing="0" >
+  <tr>
+    <td align="center" bgcolor="677E88"><b><font color="#FFFFFF" size="3">{LIST}</font></b></td>
+	</tr>	
+</table>
+<form action="?mod=pharmacy_act_order_list" method="post" enctype="multipart/form-data">  
+	{TGL_ORDER_DIBUAT} : {VTGL_ORDER_DIBUAT}
+	<table width="100%" height="44"   >
+  <tr bgcolor="#ADC2B3"> 
+    <td width="18%" colspan="2"><div align="center">{ID_ITEM}</div></td>
+    <td width="12%"><div align="center">{KODE}</div></td>
+    <td><div align="center">{NM_ITEM}</div></td>
+    <td width="15%"><div align="center">{PCS}</div></td>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr > 
+		<td width="18%" bgcolor="EAF6EC" colspan="2"><div align="center"><a href="?mod=pharmacy_act_orderlist&delete=TRUE&id_item={VID_ITEM}">{CANCEL}</a></div></td>
+    <td width="12%"><div align="center">{CODE}</div></td>
+    <td ><div align="center">{NAME}</div></td>
+		<td width="15%"><div align="center">{VJML_ORDER}</div></td>
+  </tr>
+	<!-- END DYNAMIC BLOCK: row -->
+	<tr bgcolor="#ADC2B3">
+		<td colspan="5"><div align="center"><input type="button" name="submit"  value="{DONE}"></div></td>
+  </tr>
+</table>
+</form>
+<!-- end order_kiri -->
+

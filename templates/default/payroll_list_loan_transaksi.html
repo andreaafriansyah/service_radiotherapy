@@ -1,0 +1,31 @@
+<!-- B: payroll_list_loan_transaksi -->
+<form name="form2" method="post" action="" enctype="multipart/form-data" onsubmit="return check_ts(this);">
+	<input type="hidden" name="numitem" value="{NUMVAL}">
+	<input type="hidden" name="bln2" value="{BLN}">
+	<input type="hidden" name="thn2" value="{THN}">
+	<input name="periodetahun" type="hidden" id="periodetahun" value="{VPERIODETAHUN}">
+	<input name="periode" type="hidden" id="periode" value="{VPERIODE}">
+    <div class="listing">
+    <h2>{TITLE1}</h2>
+    
+	<table width="100%">
+	<tr>
+		<th class="label">{TANGGAL}</th>
+		<th class="label"></th>
+		<th class="label">{JUMLAH}</th>
+		<th class="label"></th>
+	</tr>
+	<!-- BEGIN DYNAMIC BLOCK: row -->
+	<tr>
+		<td class="label">{VTANGGAL}</td>
+		<td class="label">{MYCOA}</td>
+		<td class="label">{VJUMLAH}</td>
+		<td class="label" align="center"><input name="select" type="button" id="select" onClick="" value="Select"></td>
+	</tr>
+	<!-- END DYNAMIC BLOCK: row -->
+	</table>
+  </div>
+	<input type="button" name="tutup" value="Close" onclick="window.close()">
+</form>
+
+<!-- E: payroll_list_loan_transaksi -->

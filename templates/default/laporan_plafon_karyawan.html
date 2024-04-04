@@ -1,0 +1,107 @@
+<!-- start laporan_plafon_karyawan.html --> 
+
+<script type="text/javascript">
+function do_printxls(tipe)
+{
+   var tgl1 = document.frm.tgl1.value;
+   var tgl2 = document.frm.tgl2.value;
+   var norm = document.frm.norm.value;
+   var noreg = document.frm.noreg.value;
+   var namap = document.frm.namap.value;
+   var namak = document.frm.namak.value;
+   if(tipe==0)
+   {
+      NewWindow("cetak.php?mod=kasir_controller_popup&cmd=laporan_plafon_karyawan&is_print=1&tgl1="+tgl1+"&tgl2="+tgl2+"&norm="+norm+"&noreg="+noreg+"&namap="+namap+"&namak="+namak,"","1800","1800","yes");
+   }
+   else
+   {
+      window.location.replace("?mod=kasir_controller_popup&cmd=laporan_plafon_karyawan&is_print=2&tgl1="+tgl1+"&tgl2="+tgl2+"&norm="+norm+"&noreg="+noreg+"&namap="+namap+"&namak="+namak);
+   }
+}
+</script>
+<div class='general-container'>
+   
+
+     <form name="frm" id="frm" method="POST" action="?mod=kasir_nh&cmd=laporan_plafon_karyawan&{SID}" class="forms">
+        <header>Laporan Penggunaan Plafon Karyawan</header>
+        <div class="padding-10 form-bg">
+          <fieldset class="thd">
+                                <div>
+                                        <label>{{Tgl Penggunaan}}</label>
+                                        <input class="float" style="width:40%" type="text" name="tgl1" id="tgl1" value="{VTGL1}" readonly="" />
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+					 
+					 <input class="float" style="width:40%" type="text" name="tgl2" id="tgl2" value="{VTGL2}" readonly="" />
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl2', 'dd-mm-y')"></span>
+                                </div>
+           </fieldset>
+           <fieldset class="sxt">
+                                <div>
+                                        <label>{{No. RM}}</label>
+                                        <input class="float"  type="text" name="norm" id="norm" value="{NORM}"  />
+
+                                </div>
+           </fieldset>
+            <fieldset class="sxt">
+                                <div>
+                                        <label>{{No. Reg}}</label>
+                                        <input class="float"  type="text" name="noreg" id="noreg" value="{NOREG}"  />
+
+                                </div>
+           </fieldset>
+           <fieldset class="sxt">
+                                <div>
+                                        <label>{{Nama Pasien}}</label>
+                                        <input class="float"  type="text" name="namap" id="namap" value="{NAMAP}"  />
+
+                                </div>
+           </fieldset>
+	    <fieldset class="sxt">
+                                <div>
+                                        <label>{{Nama Karyawan}}</label>
+                                        <input class="float"  type="text" name="namak" id="namak" value="{NAMAK}"  />
+
+                                </div>
+           </fieldset>
+        </div>
+        <footer>
+                        <!--input class="btn btn-default" type="button" name="xls" id="xls" value="Export Ke Excel" onclick="do_printxls(1);" /-->
+                        <input class="btn btn-default" type="button" name="print" id="print" value="Cetak" onclick="do_printxls(0);" />
+                        <input class="btn btn-primary" type="submit" name="view" id="view" value="Lihat" />&nbsp;
+                </footer>
+        </form>
+
+    <table width='100%' class='typ1 strp'>
+	<thead>
+	   <tr>
+		<th width='1%'>No</th>
+		<Th width='10%'>Tgl Penggunaan</th>
+		<Th width='10%'>No. RM</th>
+		<th width='10%'>No. Reg</th>
+		<Th width='20%'>Nama Pasien</th>
+       <th width='5%'>Nik</th>
+		<Th width='20%'>Nama Karyawan</th>
+		<th width='10%'>Plafon</th>
+		<th width='10%'>Penggunaan Plafon</th>
+		<th width='10%'>Sisa Plafon</th>
+	   </tr>	
+	</thead>
+	<tbody>
+	    <!-- BEGIN DYNAMIC BLOCK: row -->
+	    <tr>
+		<Td>{VNO}</td>	  
+		<td>{VTGL}</td>
+		<td>{VRM}</td>
+		<td>{VREG}</td>
+		<td>{VNAMAP}</td>
+    <td>{VNIK}</td>
+		<td>{VNAMAK}</td>
+		<td align='right'>{VPLAFON}</td>
+		<td align='right'>{VUSEPLAFON}</td>
+		<td align='right'>{VSISA}</td>
+	    </tr>
+	   <!-- END DYNAMIC BLOCK: row -->
+	</tbody>
+    </table>
+</div>
+<!-- end laporan_plafon_karyawan.html -->

@@ -1,0 +1,26 @@
+<!-- start inputbankname.html -->
+<script language="JavaScript">
+function checkForm(frm){
+	if(frm.bankname.value == ""){
+		window.alert("You Must Fill the Bank's Name");
+		frm.bankname.focus();
+		return false;
+	}
+	
+	return true;
+}
+</script>
+<h1>{TITLE}</h1>
+{MESSAGE}
+<form name="form1" method="post" action="?mod=payroll_bank_popup&cmd=act_add_bank_name" onSubmit="return checkForm(this);">
+<table width="100%">
+    <tr> 
+        <td width="40%" class="label">Bank's Name</td>
+        <td><input name="bankname" type="text" id="bankname" value="{VBANKNAME}"></td>
+    </tr>
+</table>
+<input type="submit" name="Submit" value="Save">
+<input type="button" name="Submit2" value="Cancel" onClick="window.close();">		
+</form>
+<!-- end inputbankname.html -->
+

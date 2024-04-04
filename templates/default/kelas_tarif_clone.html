@@ -1,0 +1,526 @@
+<!-- start kelas_tarif_clone -->
+
+<script language="javascript">
+function getTextTarif(tipe_text){
+  var namaTarif = "";
+        if(tipe_text=='lab'){
+          namaTarif = "Tarif Laboratorium";
+        }else if(tipe_text =='radiologi'){
+          namaTarif = "Tarif Radiologi";
+        }else if(tipe_text =='poliklinik'){
+          namaTarif = "Tarif Poliklinik";
+        }else if(tipe_text=='sewa_peralatan'){
+          namaTarif = "Tarif Sewa Peralatan";
+        }else if(tipe_text=='obat'){
+          namaTarif = "Tarif Obat";
+        }else if(tipe_text=='kamar'){
+          namaTarif = "Tarif Kamar";
+        }else if(tipe_text=='admkamar'){
+          namaTarif = "Tarif ADM Rawat Inap";
+        }else if(tipe_text=='visite_dokter'){
+          namaTarif = "Tarif Visite Dokter";
+        }else if(tipe_text=='operasi'){
+          namaTarif = "Tarif Operasi";
+        }else if(tipe_text=='persalinan'){
+          namaTarif = "Tarif Persalinan";
+        }else if(tipe_text=='tarif_statis'){
+          namaTarif = "Tarif ADM Pendaftaran";
+        }
+  return namaTarif;
+} 
+function doValidateForm()
+{
+
+   $('#periodeAcuan').html($('#srcperiode_id option:selected').text());
+   $('#groupAcuan').html($('#srcfgid option:selected').text());
+   $('#classAcuan').html($('#srcClass option:selected').text());
+   $('#tipeAcuan').html($('#srcTipe option:selected').text());
+   $('#periodeTujuan').html($('#dstperiode_id option:selected').text());
+   $('#groupTujuan').html($('#dstfgid option:selected').text());
+   $('#classTujuan').html($('#dstClass option:selected').text());
+   $('#tipeTujuan').html($('#dstTipe option:selected').text());
+   var listComp = '';
+   var listComp2 = '';
+   var headComp = '';
+   var noComp   = 0;
+   $( ".priceComponents" ).each(function( index ) {
+      if($(this).is(":checked")==true){
+          noComp = noComp + 1;
+          listComp += "<p>"+noComp+". "+getTextTarif($( this ).val())+"</p>";
+          listComp2 += getTextTarif($( this ).val())+"_";
+      } 
+    });
+
+   // $('#perubahan').html(listComp2);
+   document.getElementById('perubahan').value=listComp2;
+   if ( listComp != '' ){
+      headComp = '<p><b>Komponen Tarif</b></p>';
+      document.getElementById('btnPop_ok').style.display='';
+      document.getElementById('divbtnPop_batal').style.cssFloat='left';
+   }
+
+   $('#listKomponen').html(headComp+listComp);
+   document.getElementById('preload').style.display='';
+
+  // harusnya boleh aja kalau pengen menaikkan harga sekian persen
+  /*  
+  if(dstkelas == srckelas) 
+  {
+    alert('Kelas Asal dan Kelas Tujuan Tidak Boleh Sama');
+    return false;
+  }*/ 
+  
+  return true;
+}
+
+$(document).ready(function(){
+document.getElementById('preload').style.display='none';
+document.getElementById('divbtnPop_batal').style.cssFloat='none';
+document.getElementById('btnPop_ok').style.display='none';
+
+});
+
+
+function btnforAction(tipe){
+  if(tipe == '1'){
+    var periodeAcuan = ($('#srcperiode_id option:selected').text());
+    var groupAcuan = ($('#srcfgid option:selected').text());
+    var classAcuan = ($('#srcClass option:selected').text());
+    var tipeAcuan = ($('#srcTipe option:selected').text());
+    var periodeTujuan = ($('#dstperiode_id option:selected').text());
+    var groupTujuan = ($('#dstfgid option:selected').text());
+    var classTujuan = ($('#dstClass option:selected').text());
+    var tipeTujuan = ($('#dstTipe option:selected').text());
+
+    var id = periodeAcuan+'_'+groupAcuan+'_'+classAcuan+'_'+tipeAcuan+'_'+periodeTujuan+'_'+groupTujuan+'_'+classTujuan+'_'+tipeTujuan;
+    otorisasi(id);
+  }else{
+    document.getElementById('divbtnPop_batal').style.cssFloat='none';
+    document.getElementById('btnPop_ok').style.display='none';
+    document.getElementById('preload').style.display='none';
+  }
+}
+
+function set_val(id){
+    document.getElementById('preload').style.display='none';
+    document.getElementById('preload2').style.display='';
+    document.getElementById('frmCloneClass').submit();    
+}
+
+function otorisasi(id){
+    var datasplit = id.split("_");
+    var periode1   = datasplit[0];
+    var fgid1   = datasplit[1];
+    var hcid1   = datasplit[2];
+    var tid1   = datasplit[3];
+    var periode2   = datasplit[4];
+    var fgid2   = datasplit[5];
+    var hcid2   = datasplit[6];
+    var tid2   = datasplit[6];
+    var perubahan = document.getElementById('perubahan').value;
+    NewWindow("?mod=authentifikasi&mode=admin&autgid=25&id="+id+"&description=penyamaan_group_tarif::"+id+"::"+perubahan+"::&{sid}", "ganti_status", 600, 500, "no");
+    return false;
+}
+
+function cekInput(priceComponents,id) {
+    var rate = document.getElementById(id);
+    //alert(id+' '+rate.value);
+    if(priceComponents.checked) {
+        rate.disabled = false;
+        rate.focus();
+    } else {
+        rate.disabled = true;
+        rate.value = 100;
+    }
+}
+
+</script>
+<style type="text/css">
+#preload{
+  background: rgba(0,0,0,0.2);
+  height: 2500px;
+  width: 100%;
+  position: fixed;
+  margin-top: -50px;
+  overflow: none !important;
+  z-index: 999999;
+  padding:30px;
+  font-family: 'Microsoft Sans Serif';
+}
+
+#preload2{
+  background: rgba(0,0,0,0.1);
+  height: 2500px;
+  width: 100%;
+  position: fixed;
+  margin-top: -50px;
+  overflow: none !important;
+  z-index: 999999;
+  padding:30px;
+  font-family: 'Microsoft Sans Serif';
+}
+
+#wrapper_preload{
+  border-radius: 15px;
+  width: 70%;
+  margin:auto;
+
+}
+#box_preload{
+  border-radius: 15px;
+  width: 100%;
+  border:1px solid black;
+  background: white;
+}
+#title_preload{
+  border-top-left-radius: 15px;
+  border-top-right-radius:15px;
+  padding:3px;
+  border-bottom:1px solid black;
+  font-weight: bold;
+  background: #3276B1;
+}
+#fill_title_preload{
+  text-align: center;
+  vertical-align: middle;
+  color:white;
+}
+#content_preload{
+  padding:5px;
+}
+
+#fill_content_preload p{
+  margin-left:10px;
+  font-size:12pt;
+  margin-top:5px;
+}
+
+#footer_preload{
+  text-align: center;
+  margin-top:10px;
+  padding:10px;
+}
+
+#content_footer_preload{
+  width: 33%;
+  margin:auto;
+  
+}
+#spinningSquaresG{
+    margin-top: 230px;
+    margin-left: 480px;
+    position:relative;
+    width:300px;
+    height:36px;
+}
+
+.spinningSquaresG{
+    position:absolute;
+    top:0;
+    background-color:rgb(31,71,173);
+    width:36px;
+    height:36px;
+    animation-name:bounce_spinningSquaresG;
+        -o-animation-name:bounce_spinningSquaresG;
+        -ms-animation-name:bounce_spinningSquaresG;
+        -webkit-animation-name:bounce_spinningSquaresG;
+        -moz-animation-name:bounce_spinningSquaresG;
+    animation-duration:1.105s;
+        -o-animation-duration:1.105s;
+        -ms-animation-duration:1.105s;
+        -webkit-animation-duration:1.105s;
+        -moz-animation-duration:1.105s;
+    animation-iteration-count:infinite;
+        -o-animation-iteration-count:infinite;
+        -ms-animation-iteration-count:infinite;
+        -webkit-animation-iteration-count:infinite;
+        -moz-animation-iteration-count:infinite;
+    animation-direction:normal;
+        -o-animation-direction:normal;
+        -ms-animation-direction:normal;
+        -webkit-animation-direction:normal;
+        -moz-animation-direction:normal;
+    transform:scale(.3);
+        -o-transform:scale(.3);
+        -ms-transform:scale(.3);
+        -webkit-transform:scale(.3);
+        -moz-transform:scale(.3);
+}
+
+#spinningSquaresG_1{
+    left:0;
+    animation-delay:0.446s;
+        -o-animation-delay:0.446s;
+        -ms-animation-delay:0.446s;
+        -webkit-animation-delay:0.446s;
+        -moz-animation-delay:0.446s;
+}
+
+#spinningSquaresG_2{
+    left:38px;
+    animation-delay:0.5525s;
+        -o-animation-delay:0.5525s;
+        -ms-animation-delay:0.5525s;
+        -webkit-animation-delay:0.5525s;
+        -moz-animation-delay:0.5525s;
+}
+
+#spinningSquaresG_3{
+    left:75px;
+    animation-delay:0.659s;
+        -o-animation-delay:0.659s;
+        -ms-animation-delay:0.659s;
+        -webkit-animation-delay:0.659s;
+        -moz-animation-delay:0.659s;
+}
+
+#spinningSquaresG_4{
+    left:113px;
+    animation-delay:0.7755s;
+        -o-animation-delay:0.7755s;
+        -ms-animation-delay:0.7755s;
+        -webkit-animation-delay:0.7755s;
+        -moz-animation-delay:0.7755s;
+}
+
+#spinningSquaresG_5{
+    left:150px;
+    animation-delay:0.882s;
+        -o-animation-delay:0.882s;
+        -ms-animation-delay:0.882s;
+        -webkit-animation-delay:0.882s;
+        -moz-animation-delay:0.882s;
+}
+
+#spinningSquaresG_6{
+    left:188px;
+    animation-delay:0.9985s;
+        -o-animation-delay:0.9985s;
+        -ms-animation-delay:0.9985s;
+        -webkit-animation-delay:0.9985s;
+        -moz-animation-delay:0.9985s;
+}
+
+#spinningSquaresG_7{
+    left:225px;
+    animation-delay:1.105s;
+        -o-animation-delay:1.105s;
+        -ms-animation-delay:1.105s;
+        -webkit-animation-delay:1.105s;
+        -moz-animation-delay:1.105s;
+}
+
+#spinningSquaresG_8{
+    left:263px;
+    animation-delay:1.2115s;
+        -o-animation-delay:1.2115s;
+        -ms-animation-delay:1.2115s;
+        -webkit-animation-delay:1.2115s;
+        -moz-animation-delay:1.2115s;
+}
+
+
+
+@keyframes bounce_spinningSquaresG{
+    0%{
+        transform:scale(1);
+        background-color:rgb(48,111,166);
+    }
+
+    100%{
+        transform:scale(.3) rotate(90deg);
+        background-color:rgb(255,255,255);
+    }
+}
+
+@-o-keyframes bounce_spinningSquaresG{
+    0%{
+        -o-transform:scale(1);
+        background-color:rgb(48,111,166);
+    }
+
+    100%{
+        -o-transform:scale(.3) rotate(90deg);
+        background-color:rgb(255,255,255);
+    }
+}
+
+@-ms-keyframes bounce_spinningSquaresG{
+    0%{
+        -ms-transform:scale(1);
+        background-color:rgb(48,111,166);
+    }
+
+    100%{
+        -ms-transform:scale(.3) rotate(90deg);
+        background-color:rgb(255,255,255);
+    }
+}
+
+@-webkit-keyframes bounce_spinningSquaresG{
+    0%{
+        -webkit-transform:scale(1);
+        background-color:rgb(48,111,166);
+    }
+
+    100%{
+        -webkit-transform:scale(.3) rotate(90deg);
+        background-color:rgb(255,255,255);
+    }
+}
+
+@-moz-keyframes bounce_spinningSquaresG{
+    0%{
+        -moz-transform:scale(1);
+        background-color:rgb(48,111,166);
+    }
+
+    100%{
+        -moz-transform:scale(.3) rotate(90deg);
+        background-color:rgb(255,255,255);
+    }
+}
+
+</style>
+<div id='preload'>
+  <div id='wrapper_preload'>
+      <div id='box_preload'>
+        <div id='title_preload'>
+          <div id='fill_title_preload'>
+            Peringatan perubahan group tarif!!
+          </div>
+        </div>
+        <div id='content_preload'>
+           <div id='fill_content_preload'>
+             <table width="100%" class="typ1 strp">
+                 <tr>
+                     <td colspan="4" class="label">Anda akan melakukan proses penyamaan group tarif dengan detail berikut :</td>
+                 </tr>
+                 <tr>
+                     <td class="label" width="20%">Periode Acuan</td>
+                     <td width="30%"><b><font id='periodeAcuan'></font></b></td>
+                     <td class="label" width="20%">Periode Tujuan</td>
+                     <td width="30%"><b><font id='periodeTujuan'></font></b></td>
+                 </tr>
+                 <tr>
+                     <td class="label" width="20%">Group Tarif Acuan</td>
+                     <td width="30%"><b><font id='groupAcuan'></font></b></td>
+                     <td class="label" width="20%">Group Tarif Tujuan</td>
+                     <td width="30%"><b><font id='groupTujuan'></font></b></td>
+                 </tr>
+                 <tr>
+                     <td class="label" width="20%">Kelas Acuan</td>
+                     <td width="30%"><b><font id='classAcuan'></font></b></td>
+                     <td class="label" width="20%">Kelas Tujuan</td>
+                     <td width="30%"><b><font id='classTujuan'></font></b></td>
+                 </tr>
+                 <tr>
+                     <td class="label" width="20%">Tipe Tarif Acuan</td>
+                     <td width="30%"><b><font id='tipeAcuan'></font></b></td>
+                     <td class="label" width="20%">Tipe Tarif Tujuan</td>
+                     <td width="30%"><b><font id='tipeTujuan'></font></b></td>
+                 </tr>
+             </table>
+             <br>
+             <font id='listKomponen'></font>
+             <br>
+             <center style="background: #dfeeea;"><b>Klik OK untuk melanjutkan proses !</b></center>
+           </div>
+        </div>
+        <div id='footer_preload'>
+          <div id='content_footer_preload'>
+              <div style='float:left' id='divbtnPop_batal'><input type='button' class="btn btn-primary" id='btnPop_batal' value='Batal' onclick="btnforAction('0');"/></div>
+              <div style='float:right' id='divbtnPop_ok'><input type='button' class="btn btn-primary" id='btnPop_ok' value='OK' onclick="btnforAction('1');"/></div>
+              <br style="clear: both">
+          </div>
+        </div>
+      </div>
+  </div>
+</div>
+<div id='preload2' style="display: none;">
+    <div id="spinningSquaresG">
+        <div id="spinningSquaresG_1" class="spinningSquaresG"></div>
+        <div id="spinningSquaresG_2" class="spinningSquaresG"></div>
+        <div id="spinningSquaresG_3" class="spinningSquaresG"></div>
+        <div id="spinningSquaresG_4" class="spinningSquaresG"></div>
+        <div id="spinningSquaresG_5" class="spinningSquaresG"></div>
+        <div id="spinningSquaresG_6" class="spinningSquaresG"></div>
+        <div id="spinningSquaresG_7" class="spinningSquaresG"></div>
+        <div id="spinningSquaresG_8" class="spinningSquaresG"></div>
+    </div>
+</div>
+<div class="general-container">
+    <div id="progress-div"><div id="progress-bar"></div></div>
+    <div id="targetLayer"></div>
+    <!-- <div id="loader-icon" style="display:none;"><img src="loading.gif" /></div> -->
+    <form name="frmCloneClass" id="frmCloneClass" action="?mod=kelas_tarif_clone&cmd=act_kelas_tarif_clone&{SID}" method="post" onSubmit="javascript: return set_val(1);" class="forms">
+        <header>{FORM_TITLE}</header>
+        <input type="hidden" name="perubahan" id="perubahan" value="">
+        <div class="padding-10 form-bg">
+            <fieldset>
+                <fieldset class="hlf">
+                    <div>
+                        <label>Periode Acuan</label>
+                        {VPERIODE_ACUAN}
+                    </div>
+                    <div>
+                        <label>{FGID_ACUAN}</label>
+                        {VFGID_ACUAN}
+                    </div>
+                    <div>
+                        <label>{KELAS_ACUAN}</label>
+                        {VSRC_CLASSES}
+                    </div>
+                    <div>
+                        <label>{TTID_ACUAN}</label>
+                        {VTTID_ACUAN}
+                    </div>
+                </fieldset>
+                <fieldset class="hlf">
+                    <div>
+                        <label>Periode Tujuan</label>
+                        {VPERIODE_TUJUAN}
+                    </div>
+                    <div>
+                        <label>{FGID_TUJUAN}</label>
+                        {VFGID_TUJUAN}
+                    </div>
+                    <div>
+                        <label>{KELAS_TUJUAN}</label>
+                        {VDST_CLASSES}
+                    </div>
+                    <div>
+                        <label>{TTID_TUJUAN}</label>
+                        {VTTID_TUJUAN}
+                    </div>
+                </fieldset>
+            </fieldset>
+        </div>
+        <header>{KOMPONEN_TARIF}</header>
+        <div class="padding-10 form-bg">
+            
+            <fieldset>
+                <!-- BEGIN DYNAMIC BLOCK: row -->
+                <fieldset class="hlf">
+                    <div>
+                        <span class="float prepend" style="width: 55%;">
+                            <input name="priceComponents[]" type="checkbox" id="priceComponents[]" value="{VNAME}" onchange="cekInput(this,'{VNAME}');" class="priceComponents float" style="padding: 0; margin: 2px; margin-right: 10px;">
+                            <strong>{TYPE_NAME}</strong>
+                        </span>
+                        <span class="float prepend" style="width: 20%;"><strong>Rate Equation</strong></span>
+                        <input class="float" style="width: 10%; padding: 7px; text-align: center;" type="text" name="{VEQU}" id="{VNAME}" value="100" size='5'  disabled="disabled">
+                        <span class="float append" style="width: 2%;">%</span>
+                    </div>
+                </fieldset>
+                <!-- END DYNAMIC BLOCK: row -->
+            </fieldset>
+        </div>
+        <footer>
+            <!-- <input class="btn btn-default" name="doCancel" type="submit" id="doCancel" value="{Batal}" > -->
+            <input class="btn btn-primary" name="doSetup" type="button" id="doSetup" value="{Proses}" onclick="doValidateForm();">
+        </footer>
+    </form>
+
+</div>
+<!-- end kelas_tarif_clone -->
+

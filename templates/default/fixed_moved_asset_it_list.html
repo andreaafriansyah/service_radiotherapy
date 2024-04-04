@@ -1,0 +1,52 @@
+<!-- start fixed_moved_asset_it_list.html--> 
+<table width="100%"   ><tr>
+    <td ><img src="images/icon/i07_1.gif" width="16" align="absmiddle"> 
+      {TITLE} </td>
+  </tr></table><br>
+<br>
+<table width="100%" cellpadding="5" cellspacing="0"><tr>
+      <td align="left">
+       </td>
+      <td width="18%"align="right"><table cellspacing="5" >
+        <tr>
+          <td><div id="buttlink" style="width:90px;">
+              <div class="buttlink_in"><a href="?mod=masterdata_admin_movement&cmd=fixed_movement_add&{MYSID}" >ADD FIXED MOVEMENT</a></div>
+			  
+          </div></td>
+      <!--  <td><div id="buttlink" style="width:70px;">
+             <div class="buttlink_in"><a href="?mod=masterdata_admin_popup&cmd=search_asset_it&{MYSID}" onClick="NewWindow(this.href,'searchassetit','400','130','yes');return false;">SEARCH ITEM</a></div>
+          </div></td>-->
+        </tr>
+        </table>		
+		</td>
+    </tr>
+</table>
+<table width="100%"   >
+  <tr align="center"> 
+    <td width="5%"  >NO</td>
+    <td width="10%" ><a href="?mod=masterdata_admin_movement&cmd=permanent_movement_list&order=name&{MYSID}" onclick="window.opener.location.replace(this.href);" title="Order">NAME</a></a></td>
+    <td width="10%" ><a href="?mod=masterdata_admin_movement&cmd=permanent_movement_list&order=assetcode&{MYSID}" onclick="window.opener.location.replace(this.href);" title="Order">FIXED ASSET CODE</a></a></td>
+    <td width="10%"  ><a href="?mod=masterdata_admin_movement&cmd=permanent_movement_list&order=nassetcode&{MYSID}" onclick="window.opener.location.replace(this.href);" title="Order">NEW FIXED ASSET CODE</a></a></td>
+    <td width="10%" ><a href="?mod=masterdata_admin_movement&cmd=permanent_movement_list&order=loc&{MYSID}" onclick="window.opener.location.replace(this.href);" title="Order">LOCATION</a></a></td>
+    <td width="10%" ><a href="?mod=masterdata_admin_movement&cmd=permanent_movement_list&order=ccid&{MYSID}" onclick="window.opener.location.replace(this.href);" title="Order">COST CENTER</a></a></td>
+  	
+    <td width="10%"  ><a href="?mod=masterdata_admin_movement&cmd=permanent_movement_list&order=date&{MYSID}" onclick="window.opener.location.replace(this.href);" title="Order">MOVEMENT DATE</a></a></td>
+    <td width="10%"  >REASON</td>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr align="center"> 
+    <td align="center">{VID}</td>
+    <td align="left" >{VNAME}</td>
+    <td align="left">{VFACODE}</td>
+    <td align="left">{VNEWFACODE}</td>
+    <td align="left">{VLOCATION}</td>
+    <td align="left">{VCOSTCENTER}</td>
+     <td align="left">{VMOVEMENTDATE}</td>
+    <td align="left">{VREASON}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  <tfoot>
+  <td colspan="7" align="right" valign="middle">&nbsp;{PREVNEXT}&nbsp;</td>
+  <td width="1%"></tfoot>
+</table>
+<!-- end fixed_moved_asset_it_list.html -->

@@ -1,0 +1,53 @@
+<!-- terminologi_diagnosis_gizi-->
+<script language="javascript">
+
+function chk_frm(){
+	var kode  	 = document.getElementById('kode').value;	
+	var diagnosa = document.getElementById('diagnosa').value;	
+	
+	if (kode ==''){
+			alert('Kode Tidak Boleh Kosong');
+			return false;
+		}
+
+	if (diagnosa ==''){
+			alert('Diagnosa Tidak Boleh Kosong');
+			return false;
+		}
+
+	return true;
+	
+	}
+
+</script>
+
+
+<div class="general-container">
+
+    <form class="forms" method="post" action="?mod=masterdata_ruprak&cmd=act_terminologi_diagnosis_gizi" onsubmit="return chk_frm();">
+        <header>Terminologi Diagnosis Gizi</header>
+        <input type="hidden" value="{TDGID}" name="tdgid" />
+        <div class="padding-10 form-bg">
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <fieldset class="fth">
+                <div>
+                    <label>Kode Perkiraan Diagnosa</label>
+                    <input type="text" value="{KODE}" id="kode" name="kode" />
+                </div>
+            </fieldset>
+            <fieldset class="trd">
+                <div>
+                    <label>Terminologi Diagnosis Gizi</label>
+                    <input type="text" value="{DIAGNOSA}" name="diagnosa" id="diagnosa" />
+                </div>
+            </fieldset>
+            <!-- END DYNAMIC BLOCK: row -->
+        </div>
+        <footer>
+            <input class="btn btn-primary" type="submit" value="Simpan" name="simpan" id="simpan" />
+        </footer>
+    </form>
+
+</div>
+
+<!-- terminologi_diagnosis_gizi-->

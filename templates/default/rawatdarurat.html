@@ -1,0 +1,127 @@
+<!-- start report_kesehatan_jiwa-->
+<h1>RL. 3.2 KUNJUNGAN RAWAT DARURAT</h1>
+<form name="search" method="POST" action="?mod=report_rl3_list&cmd=rawatdarurat&{SID}" style="width:500px;" class="centered">
+  <table width="100%">
+    <tr>
+      <td class="label" width="40%">&nbsp;&nbsp;{TAHUN}</td>
+      <td >&nbsp;
+				{VCB_YEAR}
+      </td>
+    </tr>
+  </table>
+  <input type="submit" name="Submit"  value="{CARI}">
+  <span class="centered" style="width:500px;">
+  <input type="submit" name="Submit"  value="xls" />
+  </span>
+</form>
+<br>
+<div class="listing"> 
+<table width="100%" id="table_title">
+	<tr><td width="10%">{KODE_RS}</td><td>{VKODE_RS}</td></tr>
+	<tr><td width="10%">{NAMA_RS}</td><td>{VNAMA_RS}</td></tr>
+	<tr><td width="10%">{TAHUN}</td><td>{VTAHUN}</td></tr>
+</table>
+</div>
+<div class="listing">
+  <table cellspacing="0" cellpadding="0" width="100%">
+
+<thead>
+    <tr>
+      <th rowspan="2" width="33">NO</th>
+      <th rowspan="2" width="145">JENIS PELAYANAN</th>
+      <th colspan="2" width="124">TOTAL PASIEN</th>
+      <th colspan="3" width="172">TINDAK LANJUT PELAYANAN</th>
+      <th rowspan="2" width="52">MATI DI IGD</th>
+      <th rowspan="2" width="52">DOA</th>
+    </tr>
+    <tr>
+      <th width="124">RUJUKAN</th>
+      <th width="62">NON RUJUKAN</th>
+      <th width="172">DIRAWAT</th>
+      <th width="57">DIRUJUK</th>
+      <th width="54">PULANG</th>
+    </tr>
+    <tr>
+      <th width="33">1</th>
+      <th>2</th>
+      <th width="124">3</th>
+      <th width="62">4</th>
+      <th width="172">5</th>
+      <th width="57">6</th>
+      <th width="54">7</th>
+      <th width="52">8</th>
+      <th width="52">9</th>
+    </tr>
+</thead>
+<tbody>
+    <tr>
+      <td width="33">1</td>
+      <td width="145">Bedah</td>
+      <td width="124">&nbsp;</td>
+      <td width="62">&nbsp;</td>
+      <td width="172">&nbsp;</td>
+      <td width="57">&nbsp;</td>
+      <td width="54">&nbsp;</td>
+      <td width="52">&nbsp;</td>
+      <td width="52">&nbsp;</td>
+    </tr>
+    <tr>
+      <td width="33">2</td>
+      <td width="145">Non Bedah</td>
+      <td width="124">&nbsp;</td>
+      <td width="62">&nbsp;</td>
+      <td width="172">&nbsp;</td>
+      <td width="57">&nbsp;</td>
+      <td width="54">&nbsp;</td>
+      <td width="52">&nbsp;</td>
+      <td width="52">&nbsp;</td>
+    </tr>
+    <tr>
+      <td width="33">3</td>
+      <td width="145">Kebidanan</td>
+      <td width="124">&nbsp;</td>
+      <td width="62">&nbsp;</td>
+      <td width="172">&nbsp;</td>
+      <td width="57">&nbsp;</td>
+      <td width="54">&nbsp;</td>
+      <td width="52">&nbsp;</td>
+      <td width="52">&nbsp;</td>
+    </tr>
+    <tr>
+      <td width="33">4</td>
+      <td width="145">Psikiatrik</td>
+      <td width="124">&nbsp;</td>
+      <td width="62">&nbsp;</td>
+      <td width="172">&nbsp;</td>
+      <td width="57">&nbsp;</td>
+      <td width="54">&nbsp;</td>
+      <td width="52">&nbsp;</td>
+      <td width="52">&nbsp;</td>
+    </tr>
+    <tr>
+      <td width="33">5</td>
+      <td width="145">Anak</td>
+      <td width="124">&nbsp;</td>
+      <td width="62">&nbsp;</td>
+      <td width="172">&nbsp;</td>
+      <td width="57">&nbsp;</td>
+      <td width="54">&nbsp;</td>
+      <td width="52">&nbsp;</td>
+      <td width="52">&nbsp;</td>
+    </tr>
+    <tr>
+      <td width="33">99</td>
+      <td width="145">T O T A L</td>
+      <td width="124">&nbsp;</td>
+      <td width="62">&nbsp;</td>
+      <td width="172">&nbsp;</td>
+      <td width="57">&nbsp;</td>
+      <td width="54">&nbsp;</td>
+      <td width="52">&nbsp;</td>
+      <td width="52">&nbsp;</td>
+    </tr>
+</tbody>    
+  </table>
+</div>
+
+<!-- end report__kesehatan_jiwa -->

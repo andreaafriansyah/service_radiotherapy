@@ -1,0 +1,62 @@
+<!-- start rl51kunjunganrajal.html -->
+
+<div class="general-container">
+
+    <form action="?mod=report_rl5_list&cmd=rl52_kunjunganrajal&tipe=2" method="post" name="frm" class="forms">
+        <header>RL {TITLE} {JUDUL}</header>
+        <div class="padding-10 form-bg">
+            <fieldset class="egt">
+                <div>
+                    <label>Bulan</label>
+                    {VBULAN}
+                </div>
+            </fieldset>
+            <fieldset class="egt">
+                <div>
+                    <label>Tahun</label>
+                    {VTAHUN}
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <div class="left">
+                {EXCEL}
+                <!-- {EXCELL} -->
+            </div>
+            <input type="submit" name="submit" value="Search" class="btn btn-primary" />
+        </footer>
+    </form>
+
+    <table width="100%" class="typ1 strp">
+        <thead>
+            <tr align="center">
+                <th class="label" width="5%">NO</th>
+                <th class="label">JENIS KEGIATAN</th>
+                <th class="label" width="10%">JUMLAH</th>
+            </tr>
+            <tr align="center">
+                <th class="label">1</th>
+                <th class="label">2</th>
+                <th class="label">3</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr>
+                <td align="center">{VNO}</td>
+                <td>{VJENISKEGIATAN}</td>
+                <td align="right">{VJUMLAH}</td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+        <tfoot>
+            <tr>
+                <td  align="center" class="label"><strong>99</strong></td>
+                <td  class="label"><strong>TOTAL</strong></td>
+                <td  align="right"  class="label">{TMLTOT}</td>
+            </tr>
+        </tfoot>
+    </table>
+
+</div>
+<!-- end sl4ranap.html -->

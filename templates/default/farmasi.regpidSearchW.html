@@ -1,0 +1,103 @@
+<!-- start farmasi.regpidSearch --> 
+<div id="content_popup">
+<script type="text/javascript">	
+$(document).keypress(function(e){
+	if(e.keyCode==13) {
+		var post = $('#myForm').serialize();
+		$('#content_popup').load('popupW.php?mod=farmasi_transaksi_apotik&cmd=regpidSearch&'+post);
+		return false;
+	}
+});
+
+$(document).ready(function(){
+	document.getElementById('name_real').focus();
+	$("#datepicker").datepicker();
+	
+	var mygrid1=$("#table1").ingrid({
+		url:'popupW.php?mod=farmasi_transaksi_apotik&cmd=regpidSearch&{MYSID}',
+		height:350,
+		savedStateLoad:true,
+		rowClasses:[
+			'grid-row-style1',
+			'grid-row-style1',
+			'grid-row-style2',
+			'grid-row-style1',
+			'grid-row-style1',
+			'grid-row-style3'
+			],
+		onRowSelect:function(tr,selected){
+			var str=selected?'SELECTED':'UNSELECTED';
+			var tr_html=$(tr).html();
+			alert(str+' Row. InnerHTML is : '+tr_html);
+			}
+	});
+
+	$('#jump20').click(function(){
+		mygrid1.g.p.setPage(20)
+	});
+	
+	$('#sel-rows').click(function(){
+		var rows=mygrid1.g.getSelectedRows();
+		for(i=0;i<rows.length;i++){
+			var str='SELECTED ROW '+i+" - InnerHTML is : \n";
+			alert(str+$(rows[i]).html());
+		}
+	});
+});
+</script>
+<form  id="myForm" method="post">
+<table width="100%"  align="center"   >
+  <tr>
+    <td colspan="2">Pencarian Data Pasien <input type="hidden" name="act" value="search" /></td>
+  </tr>
+  <tr>
+    <td width="25%">Nama Pasien </td>
+    <td><input name="name_real" type="text" id="name_real" value="{name_real}"  style="width:80%;" /></td>
+  </tr>
+  <tr>
+    <td>No RM Pasien </td>
+    <td><input name="norm" type="text" id="norm" value="{norm}"  style="width:80%;" /></td>
+  </tr>
+  <tr>
+    <td>No Registrasi </td>
+    <td><input name="noreg" type="text" id="noreg" value="{noreg}"  style="width:80%;" /></td>
+  </tr>
+  <tr>
+    <td>Tgl Lahir </td>
+    <td><input id="datepicker" type="text"></td>
+  </tr>
+  <tr>
+    <td>Status Rawat </td>
+    <td><input name="status" type="radio" value="rj" {c_rj} />
+      Rawat Jalan [Alt+J]&nbsp;&nbsp;&nbsp;<input name="status" type="radio" value="ri" {c_ri} />
+    Rawat Inap [Alt+I]</td>
+  </tr>
+</table>
+</form>
+<br>
+<table id="table1">
+  <thead>
+  <tr>
+    <th>No</th>
+    <th>No. RM </th>
+    <th>No. Reg </th>
+    <th>Tgl. Lahir </th>
+    <th>Nama Pasien </th>
+    <th>Alamat</th>
+  </tr>
+  </thead>
+  <tbody>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+    <td>{no}</td>
+    <td>{norm}</td>
+    <td>{noreg}</td>
+    <td>{tgl_lahir}</td>
+    <td>{nama_pasien}</td>
+    <td>{alamat}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  </tbody>
+</table>
+</div>
+<!-- end farmasi.regpidSearch --> 

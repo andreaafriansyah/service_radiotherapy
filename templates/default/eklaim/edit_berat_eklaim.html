@@ -1,0 +1,51 @@
+<!-- START bpjs/edit_berat_eklaim.html -->
+<div class="general-container">
+
+<form action="?mod=eklaim_nh&cmd=edit_berat&regpid={VREGPID}&act=yes" method="post" style="width:90%;" class="centered forms">
+	<header>{{Edit Berat}}</header>
+<table width="100%" class="bdr typ1">
+	<tbody>
+        <tr>
+                <td width="35%" class="label">Berat (Gram)</td>
+                <td>
+                        <input type="text" name="berat" id="berat" value="{VBERAT}" onKeyup="checkInput(this)" />
+                </td>
+        </tr>
+	</tbody>
+	<tfoot>
+		<tr>
+			<td colspan="2">
+				<input type="submit" value="Simpan" class="btn btn-primary" />
+			</td>
+		</tr>
+	</tfoot>
+</table>
+</form>
+</div>
+<script type="text/javascript">
+function checkInput(obj)
+{
+  var pola = "^";
+  pola += "[0-9,\.]*";
+  pola += "$";
+  rx = new RegExp(pola);
+
+  if (!obj.value.match(rx))
+  {
+    alert('Tidak Boleh Huruf');
+    if (obj.lastMatched)
+    {
+      obj.value = obj.lastMatched;
+    }
+    else
+    {
+      obj.value = "";
+    }
+  }
+  else
+  {
+    obj.lastMatched = obj.value;
+  }
+}
+</script>
+<!-- END bpjs/edit_berat_eklaim.html -->

@@ -1,0 +1,151 @@
+<!-- start select_barang_po -->
+<script language="javascript">
+
+function input_kode(kode)
+{
+  obj1=MWJ_findObj('chk['+kode+']');
+  obj2=MWJ_findObj('jumlah_order['+kode+']');
+  objbrg=MWJ_findObj('kode_brg['+kode+']');
+  if(obj1.checked)
+  {
+  	obj2.disabled=false;
+	obj2.style.backgroundColor = "#FFFFFF";
+  	obj2.focus();
+	
+	input_item(kode);
+  }
+  else
+  {
+  	window.opener.remove_item(objbrg.value);
+  	obj2.disabled=true;
+	obj2.value='';
+	obj2.style.backgroundColor = "#CCCCCC";
+  }
+}
+
+function input_item(kode)
+{
+  
+  obj1=MWJ_findObj('chk['+kode+']');
+  obj2=MWJ_findObj('jumlah['+kode+']');
+  okodebrg=MWJ_findObj('kode_brg['+kode+']');
+  okodebrg_asli=MWJ_findObj('kode_brg_asli['+kode+']');
+  ojml_order=MWJ_findObj('jumlah_order['+kode+']');
+  okodesatuan=MWJ_findObj('kode_satuan['+kode+']');
+  onamabrg=MWJ_findObj('nama_brg['+kode+']');
+  oharga=MWJ_findObj('harga['+kode+']');
+  oapidd=MWJ_findObj('apidd['+kode+']');
+  onomorpr_d=MWJ_findObj('nomorpr_d['+kode+']');
+  okode_supp=MWJ_findObj('kode_supp');
+  
+  if(!checkBlankAndNumber(obj2)) return false;
+  selisih=MWJ_findObj('jumlah['+kode+']').value-MWJ_findObj('jumlah_order['+kode+']').value;
+  if(obj2.value>=selisih)
+  {
+  	if(obj2.value > 0)window.opener.update_item(okodebrg.value,obj2.value,ojml_order.value,okodesatuan.value,okodebrg_asli.value,onamabrg.value,oharga.value,oapidd.value,onomorpr_d.value,okode_supp.value);
+	//alert ('test');
+	return true;
+  }
+  else
+  {
+  	msgFilterErr('Jumlah Purchase Order Tidak Boleh Melebihi Jumlah Req Order',obj2);
+	return false;
+  }  
+}
+
+function windowclose()
+{
+  window.close();
+}
+
+</script>
+<table width="100%" align="center"   style="display:none">
+  <tr align="center" onmouseout="this.style.backgroundColor='#F5F5F5'" onmouseover="this.style.backgroundColor='#E0E4E4'" style="BACKGROUND-COLOR:#F5F5F5">
+    <td align="center">{SEARCH} &nbsp;: &nbsp;<input name="key" type="text"  id="key" value="{VSEARCH}" size="30"> 
+      &nbsp;
+    <input type=button class=buttons value="Select" onClick="window.opener.list_cbsatuan({VKODES});input_kode();"></td>
+  </tr>
+</table>
+	<center>
+	</center>
+
+<form action="?mod=pharmacy_depot_item&cmd=popup_select_item_for_po&{SID}" method="post" name="frm_select">
+<table width="100%"    >
+  <tr>
+    <td colspan="3"><div align="center"><span class="pagetitle">Select Item</span></div></td>
+    </tr>
+  <tr>
+    <td width="14%">Supplier</td>
+    <td width="1%">: </td>
+    <td width="85%">{VSUPP} </td>
+    </tr>
+  <tr>
+    <td>Status</td>
+    <td>:</td>
+    <td>
+      <input name="urgent" type="checkbox" value="urgent" {VCU} />
+    urgent 
+    <input type="checkbox" name="reguler" value="reguler" {VCR}/>
+    Reguler</td>
+  </tr>
+  <tr>
+    <td>Items Desc</td>
+    <td>:</td>
+    <td><input name="keyw" type="textbox" size="17" /></td>
+  </tr>
+  <tr>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+    <td><input type="submit" name="Submit" value="search"  />      <div align="right"></div></td>
+    </tr>
+</table>
+</form>
+<div class="listing">
+<form name="frm_select_app" method="POST" >
+<table width="100%"  >
+  <thead>
+  	<tr>
+  	  <th width="11%">Supplier</th>
+  	  <th width="11%">No.PR</th>
+      <th width="11%">Item Code</th>
+      <th width="36%">Item Name</th>
+    <th width="12%">UOM</th>
+    <th width="10%">QTY</th>
+    <th width="10%">QTY ORDER </th>
+    <th width="10%">Select</th>
+  </thead>
+
+<!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr align="center">
+    <td align="left">{VSUPPNAME}</td>
+    <td align="left">{VNOPR}<input type="hidden" name="kode_brg[{VNO}]" id="kode_brg[{VNO}]" value="{VKODEBRG}" /><input type="hidden" name="kode_brg_asli[{VNO}]" id="kode_brg_asli[{VNO}]" value="{VKODE}" />
+      <input type="hidden" name="apidd[{VNO}]" id="apidd[{VNO}]" value="{VAPIDD}" />
+      <input type="hidden" name="nomorpr_d[{VNO}]" id="nomorpr_d[{VNO}]" value="{VNOPR}" /></td>
+    <td align="left"><div align="center">{VKODE}</div></td>
+    <td align="left">{VITEM}
+      <input type="hidden" name="nama_brg[{VNO}]" id="nama_brg[{VNO}]" value="{VITEM}" />
+      <input type="hidden" name="harga[{VNO}]" id="harga[{VNO}]" value="{VHARGA}" /></td>
+    <td align="center">{VSAT}<input type="hidden" name="kode_satuan[{VNO}]" id="kode_satuan[{VNO}]" value="{VSAT}" /></td>
+    <td align="center">{VQTY}<input type="hidden" name="jumlah[{VNO}]" id="jumlah[{VNO}]" value="{VQTY}" /></td>
+    <td align="center"><label>
+      <input type="text" name="jumlah_order[{VNO}]" id="jumlah_order[{VNO}]" size="5" value="{VQTY}"  onchange="return input_item({VNO});" />
+    </label></td>
+    <td align="center"><input type="checkbox" name="chk[{VNO}]" id="chk[{VNO}]" value="{VNO}" onclick="return input_kode({VNO});" /></td>
+  </tr>
+<!-- END DYNAMIC BLOCK: row -->
+	<tr align="center">
+	  <td colspan="8" align="left"></td>
+  </tr>
+	<tr align="center">
+	  <td colspan="8" align="left">
+	    <div align="left">
+	      <input name="button" type="button"  onclick="window.close();"  value="Tutup" />  
+        </div></td>
+  </tr>
+	<tr align="center">
+    <td colspan="8" align="left"><div align="center">{PREVNEXT}&nbsp;</div></td>
+  </tr>
+</table>
+</td>
+</form>
+<!-- end select_mst_barang -->

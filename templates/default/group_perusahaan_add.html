@@ -1,0 +1,23 @@
+{ONE}
+<script language="javascript">
+function check_input()
+{
+	document.frm.ok.value='1';
+	document.frm.submit();
+}
+</script>
+<h1>{tambah_firm}</h1>
+<form method="post" id="frm" name="frm" action="" onsubmit="return check_input();">
+<input type="hidden" name="ok" id="ok" value="0" />
+<table cellpadding="0" cellspacing="0" border="0" width="100%">
+	<tr>
+		<td class="label">{firm_name}</td>
+		<td><input type="text" name="fgname" id="fgname" value="" /></td>
+	</tr>
+	<tr>
+		<td class="label">{price_notes}</td>
+		<td><textarea name="price_notes" id="price_notes" rows="5" cols="30"></textarea></td>
+	</tr>	
+</table>
+<input type="submit" value="{SIMPAN}" name="btn_submit" {DISABLE} />
+</form>

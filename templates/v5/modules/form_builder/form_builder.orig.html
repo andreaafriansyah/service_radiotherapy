@@ -1,0 +1,64 @@
+<!-- start form_builder -->
+<script src="{RELPATH}/js/plugin/formbuilder/form-builder.min.js"></script>
+<script src="{RELPATH}/js/plugin/formbuilder/form-render.min.js"></script>
+<script src="{RELPATH}/js/plugin/formbuilder/jquery.rateyo.min.js"></script>
+
+<div id="row">
+<h1>ASKEP Form Builder</h1>
+    <div class="col-xs-12 col-sm-2">ASKEP FORM ID:</div><div class="col-xs-12 col-sm-10"> <input type="text" id="askep_form" value="{ASKEP_FORM}" /></div>
+    <div class="col-xs-12 col-sm-2">PROVIDER</div><div class="col-xs-12 col-sm-10"> {PROV}</div>
+</div>
+
+  <div class="content">
+    <div id="stage1" class="build-wrap"></div>
+    <div id="stage2">
+    <form class="render-wrap"></form>
+    </div>
+    <button id="edit-form">Edit Form</button>
+<!--
+-->
+
+
+
+
+    <div class="action-buttons">
+      <!--
+      <h2>Actions</h2>
+      <button id="showData" type="button">Show Data</button>
+      <button id="clearFields" type="button">Clear All Fields</button>
+      <button id="getData" type="button">Get Data</button>
+      <button id="getXML" type="button">Get XML Data</button>
+      <button id="getJSON" type="button">Get JSON Data</button>
+      <button id="getJS" type="button">Get JS Data</button>
+      <button id="setData" type="button">Set Data</button>
+      <button id="addField" type="button">Add Field</button>
+      <button id="removeField" type="button">Remove Field</button>
+      <button id="testSubmit" type="submit">Test Submit</button>
+      <button id="resetDemo" type="button">Reset</button>
+      -->
+    </div>
+  </div>
+
+<div class="modal" tabindex="-1" role="dialog" id="myModal">
+  <div class="modal-dialog" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Preview</h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div id="myModalBody" class="modal-body">
+        <p>Modal body text goes here.</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<script src="{RELPATH}/modules/form_builder/form_builder.js?rnd={RND}"></script>
+
+<!-- end form_builder -->

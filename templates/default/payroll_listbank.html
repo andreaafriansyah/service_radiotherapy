@@ -1,0 +1,46 @@
+<!-- start listbank.html -->
+<h1>Setup Bank</h1>
+
+<form name="form3" method="post" action="?mod=payroll_bank&cmd=list_bank" style="width: 320px;" class="centered">
+<table width="100%">
+
+    <tr> 
+    <td width="30%" class="label">{TITLE}</td>
+    <td>{BANK_MENUITEM} <input type="submit" name="Submit4" value="Submit"></td>
+    </tr>
+</table>
+</form>
+<div class="tableTitle">{TITLE1} </div>
+<div class="listing">
+<table width="100%">
+        <tr> 
+          <th width="95%">{NAME_OF_BANK}</th>
+          <th width="5%"></th>
+    </tr>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <form name="form2" method="post" action="?mod=payroll_bank_popup&cmd=edit_delete_bank&Submit=E&bankid={BANKID}&bank_name={VNAME}&bank_cabang={VCABANG}">
+          <tr> 
+            <td>
+            	<span style="font-size: 1.2em; padding: 0;">{VNAME}</span>
+                <span style="display: block; text-transform: uppercase; font-size: .8em; padding: 0; letter-spacing: 1px; color: #333;">{VCABANG}</span>
+            </td>
+            <td style="white-space: nowrap;"> 
+              <input type="button" name="Submit" value="Edit" onClick="NewWindow('?mod=payroll_bank_popup&cmd=edit_delete_bank&Submit=E&bankid={BANKID}&bank_name={VNAME}&bank_cabang={VCABANG}','','400','150');"> 
+			<input type="button" name="Submit" value="Delete" onClick="if(window.confirm('Delete Record {VNAME} {VCABANG}?'))
+			{document.location='?mod=payroll_bank&cmd=edit_delete_bank&Submit=D&bankid={BANKID}';}">
+            </td>
+          </tr>
+        </form>
+        <!-- END DYNAMIC BLOCK: row -->
+        <tfoot>
+        <form name="form1" method="post" action="?mod=payroll_bank&cmd=add_bank">
+          <tr> 
+            <td height="0" colspan="2"> <input type="button" name="Submit2" value="Add Bank" onClick="NewWindow('?mod=payroll_bank_popup&cmd=add_bank_name','','300','130');"> 
+              <input type="button" name="Submit3" value="Add Bank's Branch" onClick="NewWindow('?mod=payroll_bank_popup&cmd=add_bank','','400','150');"> 
+            </td>
+          </tr>
+        </form>
+        </tfoot>
+  </table>
+</div>
+<!-- end listbank.html -->

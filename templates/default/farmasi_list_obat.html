@@ -1,0 +1,198 @@
+<!-- start farmasi_list_obat -->
+<script type="text/javascript" src="assets/base/scripts/system/jquery.layout.min.js"></script>
+<script language="javascript1.2">
+
+$(document).ready(function(){  
+   $('#keyw').focus();
+
+    $('body').layout({ 
+        
+            applyDefaultStyles:     false
+        ,   center__paneSelector:   ".popwrap" 
+        ,   center__onresize:       "middleLayout.resizeAll" 
+
+    });
+
+    $('.popwrap').layout({ 
+        
+            applyDefaultStyles:     false
+        ,   center__paneSelector:   ".popcontent" 
+        ,   center__onresize:       "middleLayout.resizeAll" 
+        ,   north__paneSelector:    ".popheader" 
+        ,   north__size:            165
+        ,   north__resizable:       false
+        ,   north__closable:        false
+        ,   north__spacing_open:    0
+        ,   south__paneSelector:    ".popfooter" 
+        ,   south__size:            45
+        ,   south__resizable:       false
+        ,   south__closable:        false
+        ,   south__spacing_open:    0
+    });
+
+});
+
+function cek_angka(e){
+    var ank=e.charCode? e.charCode : e.keyCode;
+    
+    if ((ank!=8) && (ank!=46) && (ank!=9) && (!(ank>=37)||!(ank<=40))){        
+        if (ank<48||ank>57){ 
+            return false;
+        }
+    }
+}
+
+function checkAll() {
+
+    var all      = document.getElementById('all').checked;
+    var cekList  = document.getElementsByName('tikma_item[]');
+    var kode_brg = document.getElementsByName('kode_brg[]');
+    var harga    = document.getElementsByName('harga[]');
+    var disc     = document.getElementsByName('disc_persen[]');
+    var is_tikma = document.getElementsByName('is_tikma[]');    
+    for(var i=0;i<kode_brg.length;i++) {
+        if(all) {
+            cekList[i].checked = true;
+            harga[i].readOnly = '';
+            disc[i].readOnly = '';
+            is_tikma[i].value = 'yes';
+        }
+        else {
+            cekList[i].checked = false;
+            harga[i].readOnly = 'readonly';
+            disc[i].readOnly = 'readonly';
+            is_tikma[i].value = '';
+        }
+    }
+
+}
+
+function cekInput(cek,id) {
+    
+    var harga    = document.getElementsByName('harga[]');
+    var disc     = document.getElementsByName('disc_persen[]');   
+    var is_tikma = document.getElementsByName('is_tikma[]');
+        
+    if(cek.checked) {
+        harga[id].readOnly = '';
+        harga[id].focus();
+        disc[id].readOnly = '';
+        is_tikma[id].value = 'yes';
+    } else {
+        harga[id].readOnly = 'readonly';
+        disc[id].readOnly = 'readonly';
+        harga[id].value = '';
+        disc[id].value = '';
+        is_tikma[id].value = '';
+    }
+}
+
+function prosesInput() {
+    
+    var kode_brg    = document.getElementsByName('kode_brg[]');
+    var nama_brg    = document.getElementsByName('nama_brg[]');
+    var harga       = document.getElementsByName('harga[]');
+    var disc_persen = document.getElementsByName('disc_persen[]');
+    var cek         = document.getElementsByName('tikma_item[]');
+    var ada         = false;
+    
+    for(var i=0; i<kode_brg.length;i++) {
+       
+        if((cek[i].checked) && (harga[i].value=='')) {
+            alert('Harga item '+nama_brg[i].value+' belum diisi !');
+            harga[i].focus();
+            return false;
+        }  
+        
+        if((cek[i].checked) && (disc_persen[i].value=='')) {
+            alert('Diskon item '+nama_brg[i].value+' belum diisi !');
+            disc_persen[i].focus();
+            return false;
+        } 
+        
+        if(cek[i].checked)
+            ada = true;
+    }
+    
+    if(ada)
+        document.getElementById('form_list').submit();
+
+}
+function IsiSemua() {
+    var jum_row = document.getElementById('mainTable').tBodies[0].rows.length;
+    var jmlall=document.getElementById('disc_persen').value;
+	
+    for(var i=1;i<=jum_row;i++) 
+	{
+		document.getElementById('disc_persen['+i+']').value=jmlall
+    }
+}
+</script>
+<div class="popwrap">
+    <div class="popheader clear">
+        <form method="POST" id="myForm" name="myForm" action="?mod=farmasi_list_obat&is_medis={IS_MEDIS}" class="forms clear">
+            <header>{List Obat}</header>
+            <input type="hidden" name="kode" id="kode" value="{VKODE}" />
+            <div class="padding-10 form-bg">
+                <fieldset class="hlf">
+                    <div>
+                        <label>{Principal}</label>
+                        {CB_PRINCIPAL}
+                    </div>
+                </fieldset>
+                <fieldset class="hlf">
+                    <div>
+                        <label>{Nama Obat / Alkes}</label>
+                        <input type="text"  name="name" id="name" value="{VNAME}"/>
+                    </div>
+                </fieldset>
+            </div>
+            <footer>
+                <input class="btn btn-primary" type="submit"  name="cari" value="{CARI}" />
+            </footer>
+        </form>
+    </div>
+    <div class="popcontent">
+        <form method="post" name="form_list" id="form_list" action="?mod=act_add_obat_pbf&is_medis={IS_MEDIS}">
+        <input type="hidden" name="kode_supp" id="kode_supp" value="{VKODE}" />
+        <table width="100%" class="typ1 strp">
+        	<thead>
+        	<tr>
+        		<th width="4%">No.</th>
+        		<th width="10%">{Kode}</th>
+        		<th>{Nama Obat / Alkes}</th>
+                <th hidden="hidden">{Harga}</th>
+                <th width="10%;">Disc (%)</th>
+                <th width="2%"><input type="checkbox" onclick="checkAll();" id="all" name="all" /></th>
+            </tr> 
+            </thead>
+        	<tbody>
+        	<!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr> 
+        		<td align="center">{VNO}</td>
+        		<td><NOBR>{VKODE_BRG}</td>
+                <td>{VNAME}</td>
+                <td align="center" hidden="hidden"><input type="text" name="harga[]" id="harga[]" value="{VHARGA}" onkeypress="return cek_angka(event)" style="text-align: right;" readonly="readonly" /></td>
+                <td align="center"><input type="text" name="disc_persen[]" id="disc_persen[]" value="0" size="1" onkeypress="return cek_angka(event)" style="text-align: right;" readonly="readonly"  /></td>
+        		<td align="center">
+                    <input type="checkbox" name="tikma_item[]" id="tikma_item[]" onchange="cekInput(this,'{VID}');"/>
+                    <input type="hidden" name="kode_brg[]" id="kode_brg[]" value="{VKODE_BRG}" />
+                    <input type="hidden" name="nama_brg[]" id="nama_brg[]" value="{VNAME}" />
+                    <input type="hidden" name="is_tikma[]" id="is_tikma[]" />
+                </td>
+            </tr>
+        	<!-- END DYNAMIC BLOCK: row -->
+            </tbody>
+            <tfoot>
+            <tr><td colspan="6" class="paging">{PREVNEXT}</td></tr>
+            </tfoot>
+        </table>
+    </form>
+    </div>
+    <div class="popfooter">
+        <input class="btn btn-default" type="button" value="{Tutup}" onclick="window.close();" />
+        <input class="btn btn-primary" type="button" value="Input" onclick="prosesInput();" />
+    </div>
+
+</div>
+<!-- end farmasi_list_obat -->

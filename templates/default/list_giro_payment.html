@@ -1,0 +1,117 @@
+<!-- start list_giro_payment -->
+<div class="general-container">
+
+    <form name="frm_main" id="frm_main" action="" method="get" enctype="multipart/form-data" class="forms">
+        <header>{TITLE}</header>
+        <input type="hidden" name="mod" value="payment" />
+        <input type="hidden" name="cmd" value="list_giro" />
+        <input type="hidden" name="xls" value="" />
+        <input type="hidden" name="aksi" id="aksi" value="" />
+        <div class="padding-10 form-bg">
+            <fieldset class="fth">
+                <div>
+                    <label class="float-fix">{tgl_awal}</label>
+                    <input class="float" style="width: 30%" type="text" name="tgl1" id="tgl1" maxlength="10" value="{tgl1}" readonly="readonly" />
+                    <span class="float fas fa-calendar-alt append" onClick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+                    <span class="float" style="margin: 5px 10px;">s/d</span> 
+                    <input class="float" style="width: 30%" type='text' name="tgl2" id="tgl2" maxlength="10" value="{tgl2}" readonly="readonly" />
+                    <span class="float fas fa-calendar-alt append" onClick="return showCalendar('tgl2', 'dd-mm-y')"></span>
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div id="cmb">
+                    <label>{STATUS}</label>
+                    {VSTATUS}
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>{GIRO}</label>
+                    <input name='giro' type='text' id="giro" value="{giro}" />
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>{BANK}</label>
+                    <input name='bank' type='text' id="bank" value="{bank}" />
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{SUPPLIER}</label>
+                    <input name="supplier" type="text" id="supplier" value="{supplier}" />
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <div class="left">
+                <input class="btn btn-default" type='button' value=" &nbsp;Ekspor Ke Excel&nbsp; " onClick="frm.xls.value='yes';frm.submit();"/>
+            </div>
+                <input class="btn btn-primary" type='submit' value=" Cari " onClick="frm.xls.value='';"/> &nbsp; 
+        </footer>
+    </form>
+
+<div class="listing" style="background-color: #FFFFFF; border:none"> 
+<form class="v3" name="flist" id="flist" action="" method="get">
+<input type="hidden" name="mod" value="payment" />
+<input type="hidden" name="cmd" value="list_giro" />
+<input type="hidden" name="tgl1" id="tgl1" maxlength="10" value="{tgl1}" />
+<input type="hidden" name="tgl2" id="tgl2" maxlength="10" value="{tgl2}" />
+<input type="hidden" name="pasien" id="pasien"  value="{nmpasien}" />
+<input type="hidden" name="norm" id="norm1" maxlength="10" value="{rm}" />
+<input type="hidden" name="per" id="per" value="{per}" maxlength="10"   />
+
+<table width="100%" class="typ1 strp">
+<thead>
+<tr> 
+
+<th width="3%" align="center"> 	NO 	</th>
+<th width="8%" align="center"> <a href="?mod=payment&cmd=list_giro&giros=yes&tgl1={tgl1}&tgl2={tgl2}&type={type}&giro={giro}&bank={bank}&supplier={supplier}">{GIRO}</a></th>
+<th width="11%" align="center"> 	{GIRODATE}</th>
+<th width="10%" align="center"> <a href="?mod=payment&cmd=list_giro&duedates=yes&tgl1={tgl1}&tgl2={tgl2}&type={type}&giro={giro}&bank={bank}&supplier={supplier}">{DUEDATE}</a></th>
+<th width="17%" align="center"> <a href="?mod=payment&cmd=list_giro&banks=yes&tgl1={tgl1}&tgl2={tgl2}&type={type}&giro={giro}&bank={bank}&supplier={supplier}">{BANK}</a></th>
+<th width="8%" align="center"> 	<a href="?mod=payment&cmd=list_giro&suppliers=yes&tgl1={tgl1}&tgl2={tgl2}&type={type}&giro={giro}&bank={bank}&supplier={supplier}">{SUPPLIER}</a>			</th>
+<th width="8%" align="center"> {DESKRIPSI}	</th>
+<th width="9%" align="center"> {CURRENCY}	</th>
+<th width="10%" align="center"> {AMOUNT}	</th>
+<!-- BEGIN DYNAMIC BLOCK: row_fungsi_atas -->
+<th align="center">	<a href="?mod=payment&cmd=list_giro&statuss=yes">{STATUS}</a></th>
+<!-- END DYNAMIC BLOCK: row_fungsi_atas -->
+</tr>
+</thead>
+<tbody>
+<!-- BEGIN DYNAMIC BLOCK: row -->
+<tr>
+<td align="center">				{vno}	</td>
+<td align="center">				{vgiro}	</td>
+<td align="center">				{vgirodate}	</td>
+<td align="center">				{vduedate}		</td>
+<td align="center">				{vbank}		</td>
+<td align="left">				{vsupplier}		</td>
+<td align="left">				{vdeskripsi}		</td>
+<td align="right">{vammountinvoice}</td>
+<td align="center">				{vcurrency}		</td>
+
+<td width="7%" align="center">
+<a href="?mod=payment&cmd=add_giro&__submenu=&cbistatus={VCBSTATUS}&glgid={GLGID}" style="display:{UNASSIGNED}"><img src="images/mark2.gif" width="16" height="16" align="absmiddle" title="Unassigned"></a>
+<a href="?mod=payment&cmd=add_giro&__submenu=&cbistatus={VCBSTATUS}&glgid={GLGID}" style="display:{ASSIGNED}"><img src="images/mark3.gif" width="16" height="16" align="absmiddle" title="Assigned"></a>
+<a href="?mod=payment&cmd=add_giro&__submenu=&cbistatus={VCBSTATUS}&glgid={GLGID}" style="display:{CASHED}"><img src="images/mark4.gif" width="16" height="16" align="absmiddle" title="Cashed"></a>
+<a href="?mod=payment&cmd=add_giro&__submenu=&cbistatus={VCBSTATUS}&glgid={GLGID}" style="display:{CANCELED}"><img src="images/mark1.gif" width="16" height="16" align="absmiddle" title="Deleted"></a>
+<a href="?mod=payment&cmd=add_giro&__submenu=&cbistatus={VCBSTATUS}&glgid={GLGID}" style="display:{UNASSIGNEDANDOVERDUEDATE}"><img src="images/mark5.gif" width="16" height="16" align="absmiddle" title="Unssigned And Over Due Date"></a>
+</td>
+</tr>
+<!-- END DYNAMIC BLOCK: row -->
+</tbody>
+<!-- BEGIN DYNAMIC BLOCK: row_nextprev -->
+<tfoot>
+<tr><td colspan="10"></td>
+<tr><td colspan="10" class="paging">{PREVNEXT}</td>
+</tr>
+</tfoot>
+<!-- END DYNAMIC BLOCK: row_nextprev -->
+</table>
+</form>
+</div>
+<!-- {LEGEND} -->
+</div>
+<!-- end list_giro_payment -->

@@ -1,0 +1,136 @@
+<!-- start data_antrian_jkn.html -->
+<script type="text/javascript">
+function do_printxls (type) {
+  $link = "cetak.php?mod=ant_awal_jkn&cmd=data_janji_jkn_mobile";
+  $link += "&tgl1="+frm.tgl1.value;
+  $link += "&tgl2="+frm.tgl2.value;
+  $link += "&noka="+frm.noka.value;
+  $link += "&nama="+frm.nama.value;
+  $link += "&nobooking="+frm.nobooking.value;
+  $link += "&rsstat="+frm.rsstat.value;
+  $link += "&dept="+frm.dept.value;
+  if($("#is_jkn_mobile").is(":checked")){
+  	$link += "&is_jkn_mobile=t";
+  }
+
+  if (type == 1) {
+    $link += "&is_excel=1";
+    window.location.replace($link);
+  } else {
+    $link += "&is_print=1";
+    popFullScreen($link);
+  };
+}
+</script>
+<div class="general-container">
+
+    <form name="frm" id="frm" method="get" class="forms">
+        <input type="hidden" name="mod" id="mod" value="ant_menu2" />
+        <input type="hidden" name="cmd" id="cmd" value="data_janji_jkn_mobile" />
+        <header>
+          Monitoring Antrian JKN Mobile
+        </header>
+        <div class="padding-10 form-bg">
+            <fieldset class="fth">
+                <div>
+                        <label class="float-fix">{{periode}}</label>
+                    <input class="float" style="width: 30%;" type="text" name="tgl1" id="tgl1" size="20" maxlength="10" readonly="readonly" value="{tgl1}" />
+                    <span class="float fas fa-calendar-alt append" style="margin-right: 5px;" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+                    <input class="float" style="width: 30%;" type="text" name="tgl2" id="tgl2" size="20" maxlength="10" readonly="readonly" value="{tgl2}" />
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl2', 'dd-mm-y')"></span>
+                </div>
+            </fieldset>
+            <fieldset class="egt">
+                <div>
+                    <label>{{No. Kartu}}</label>
+                    <input name="noka" id="noka" type="text" value="{NOKA}" style="width: 100%">
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>{{Nama Pasien}}</label>
+                    <input name="nama" id="nama" type="text" value="{NAMA}" style="width: 100%">
+                </div>
+            </fieldset>
+            <fieldset class="egt">
+                <div>
+                    <label>{{No Booking}}</label>
+                    <input name="nobooking" id="nobooking" type="text" value="{NOBOOKING}" style="width: 100%">
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>{{Status Registrasi}}</label>
+                    {RSSTAT}
+                </div>
+            </fieldset>
+	    <fieldset class="sxt">
+                <div>
+                    <label>{{Dept. Registrasi}}</label>
+		    {CBDEPT_REGIS}
+                </div>
+            </fieldset>
+	    <fieldset class="sxt">
+                <div>
+			<label>{{Hanya Pasien JKN Mobile ?}}</label>
+			<input type="checkbox" name="is_jkn_mobile" id="is_jkn_mobile" value="t" {VCHKIS_JKN_MOBILE} />
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <input class="btn btn-default" type="button" name="xls" id="xls" value="Simpan Ke Excel" onclick="do_printxls(1);" />
+            <input class="btn btn-default" type="button" name="print" id="print" value="Cetak" onclick="do_printxls();" />
+            <input class="btn btn-primary" name="submit2" type="submit" value=" CARI " />
+        </footer>
+    </form>
+
+    <table width="100%" class="typ1 strp">
+        <thead>
+                <tr>
+                    <th width='10px;' rowspan="2">No.</th>
+                    <th rowspan="2">No. Kartu</th>
+                    <th rowspan="2">Kode Booking</th>
+		    <th rowspan="2">Nama</th>
+                    <th rowspan="2">No. Antrian</th>
+                    <th rowspan="2">Departmen JKN</th>
+                    <th rowspan="2">Tanggal JKN</th>
+		    <th colspan="3" style="text-align:center;">Check-In JKN</th>
+                    <th colspan="4" style="text-align:center;">Data Resgistrasi</th>
+                </tr>
+                <tr>
+		    <th>Status</th>
+		    <th>Waktu</th>
+		    <th>Keterangan</th>
+                    <th>Status</th>
+		    <th>Tgl. Registrasi</th>
+                    <th>No. Registrasi</th>
+                    <th>Departmen Resgistrasi</th>
+                </tr>
+        </thead>
+        <tbody>
+                <!-- BEGIN DYNAMIC BLOCK: row -->
+                <tr style="background-color:{warna}">
+                    <td align="center">{VNO}</td>
+                    <td align="center">{VNO_PESERTA}</td>
+                    <td align="center">{VKODEBOOK}</td>
+		    <td>{VPASIEN}</td>
+                    <td align="center">{VNOANTRIAN}</td>
+                    <td>{VPOLI}</td>
+                    <td align="center">{VTGL_JKN}</td>
+		    <td align="center">{VSTATUS_CHECKIN}</td>
+		    <td>{VWAKTU_CHECKIN}</td>
+                    <td>{VKET_CHECKIN}</td>
+                    <td align="center">{VSTATUS_KEHADIRAN}</td>
+		    <td>{VTGL_REG}</td>
+                    <td align="center">{VNOREG}</td>
+                    <td>{VPOLI_ASLI}</td>
+
+                </tr>
+                <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+        <tfoot>
+                <tr><td colspan="20" class="paging">{PREVNEXT}</td></tr>
+        </tfoot>
+    </table>
+</div>
+<!-- end data_antrian_jkn.html -->

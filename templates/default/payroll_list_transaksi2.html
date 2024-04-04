@@ -1,0 +1,137 @@
+<!-- start list_employee.html --> 
+<script language="JavaScript">
+function asdf(pid){
+	var bulan = document.form1.bulan.value;
+	var tahun = document.form1.tahun.value;
+	
+	document.location="?mod=payroll_transaksi&cmd=view_flow&pid=" + pid + "&tahun=" + tahun + "&bulan=" + bulan + "&halamanmana=trans"
+	//window.alert("?mod=payroll_transaksi&cmd=view_flow&pid=" + pid + "&tahun=" + tahun + "&bulan=" + bulan);
+}
+function checkAll(frm){
+	//window.alert(frm.ok.length);
+	//window.alert(frm.ok.length);
+	if(frm.ok.length > 0){
+		for(var i = 0; i < frm.ok.length; i++){
+			if(frm.ok[i].disabled != true)
+				frm.ok[i].checked=frm.okall.checked;
+		}
+	}else{
+		if(frm.ok.disabled != true){
+			frm.ok.checked=frm.okall.checked;
+		}
+	}
+}
+function getSpecificEmp(frm){
+	document.location="?mod=payroll_transaksi&bulan=" + frm.bulan.value + "&tahun=" + frm.tahun.value + "&nik=" + frm.nik.value + "&nama=" + frm.nama.value;
+}
+function changingLah(path, w, h){
+	//document.location = path + "&bulan=" + document.all.form1.bulan.value + "&tahun=" + document.all.form1.tahun.value;
+	NewWindow(path,'time_sheet', w, h, 'yes');
+}
+</script>
+<table width="100%">
+ <tr>
+    <td><form name="form1" method="post" action="?mod=payroll_transaksi">
+        <table width="30%">
+          <tr> 
+            <td colspan="2">  {TITLE} 
+              </td>
+          </tr>
+          <tr> 
+            <td width="28%">{NIK}:</td>
+            <td><input name="nik" type="text" value="{VFINDNIK}">
+            </td>
+          </tr>
+          <tr> 
+            <td>{NAMA}</td>
+            <td><input name="nama" type="text" value="{VFINDNAMA}"> 
+            </td>
+          </tr>
+          <tr> 
+            <td>{BULAN}</td>
+            <td><select name="bulan">
+	  	{MONTH_MENUITEM}	
+              </select></td>
+          </tr>
+          <tr> 
+            <td>{TAHUN}</td>
+            <td><select name="tahun">
+  	{YEAR_MENUITEM}
+              </select></td>
+          </tr>
+        </table>
+        <input type="button" name="Submit" value="{FIND}" onClick="getSpecificEmp(this.form);">
+        
+      </form></td>
+ </tr>
+ <tr>
+    <td> 
+      
+	  <form name="wualah">
+        <table width="100%">
+          <tr> 
+            <td><img src="../../images/Appli%5B1%5D.gif" width="27" height="17" align="absmiddle"> 
+              Salary Transaction </td>
+  </tr>
+        </table>
+
+        <table width="100%">
+          <tr> 
+            <td>NIK</td>
+            <td>Name</td>
+            <td>Function </td>
+            <td> 
+              <input type="checkbox" name="checkbox2" value="checkbox" class="small_checkbox">
+              Status </td>
+          </tr>
+          <tr> 
+            <td width="10%"></td>
+            <td width="62%"><font size="1" face="Verdana, Arial, Helvetica, sans-serif">Riky 
+              Hendriyadi </td>
+            <td width="19%"><img src="../../images/RP.gif" width="20" height="21"> 
+              <img src="../../images/transfer.gif" width="23" height="21"> <img src="../../images/metdh.gif" width="25"></td>
+            <td width="9%"><input type="checkbox" name="checkbox" value="checkbox" class="small_checkbox"></td>
+          </tr>
+          <!-- BEGIN DYNAMIC BLOCK: row -->
+          <tr> 
+            <td></td>
+            <td></td>
+            <td> <input name="imageField" type="image" src="../../images/i07_1.gif" width="16">
+              <img src="../../images/icon/admit.gif" width="12" height="12"> </td>
+            <td></td>
+          </tr>
+          <!-- END DYNAMIC BLOCK: row -->
+          <tr> 
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+          </tr>
+          <tr> 
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+          </tr>
+          <tr> 
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+          </tr>
+          <tr> 
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+          </tr>
+        </table>
+	  </form>
+      
+        
+        {PREVNEXT}
+      </td>
+ </tr>
+</table>
+
+<!-- end list_employee.html -->

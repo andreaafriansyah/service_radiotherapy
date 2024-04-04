@@ -1,0 +1,458 @@
+<!-- start print_kajian_pasien_bayi.html -->
+<div class="print_function">
+  <input name="button2" type="button"  onClick="JavaScript:window.print();" value = "Print"  />
+  <input type="button" value = "Tutup" onClick="JavaScript:window.close();"  >
+</div>
+
+<div class="print">
+    <h1>Asuhan Keperawatan bayi baru lahir</h1>
+    	<div id="t1">
+            <table width="100%">
+                <tbody>
+					<tr>
+                        <td colspan="4" class="group tits">ANAMNESE</td>
+                    </tr>
+                    <tr>
+                        <td colspan="4" class="group tits">Biodata Bayi</td>
+                    </tr>
+                    <tr>
+                        <td width="20%" class="label">Nama Bayi</td>
+                        <td width="30%">: {BABYNAME}</td>
+						<td width="20%" class="label">No. RM Bayi</td>
+                        <td width="30%">: {CHILDPID}</td>
+                    </tr>
+                    <tr>
+                        <td width="20%" class="label">Tanggal / Jam Lahir</td>
+                        <td width="30%">: {BIRTHDATE}</td>
+                        <td width="20%" class="label">No. RM Ibu</td>
+                        <td width="30%">: {MOMPID}</td>
+                    </tr>
+                    <tr>
+                        <td width="20%" class="label">Jenis Kelamin</td>
+                        <td width="30%">: {CHK1}</td>
+                        <td width="20%" class="label">Ruang / Kelas</td>
+                        <td width="30%">: {RUANGAN}</td>
+                    </tr>
+                    <tr>
+                        <td width="50%" colspan="2"  class="group tits" align="center">IBU</td>
+                        <td width="50%" colspan="2"  class="group tits" align="center">AYAH</td>
+                    </tr>
+                    <tr>
+                        <td width="20%" class="label">Nama Ibu</td>
+                        <td width="30%">: {NAMAIBU}</td>
+                        <td width="20%" class="label">Nama Ayah</td>
+                        <td width="30%">: {NAMAAYAH}</td>
+                    </tr>
+                    <tr>
+                        <td width="20%" class="label">Umur</td>
+                        <td width="30%">: {UMUR_IBU}</td>
+                        <td width="20%" class="label">Umur</td>
+                        <td width="30%">: {UMUR_AYAH}</td>
+                    </tr>
+                    <tr>
+                        <td width="20%" class="label">Agama</td>
+                        <td width="30%">: {AGAMAIBU}</td>
+                        <td width="20%" class="label">Agama</td>
+                        <td width="30%">: {AGAMAAYAH}</td>
+                    </tr>
+                    <tr>
+                        <td width="20%" class="label">Suku / Bangsa</td>
+                        <td width="30%">: {SUKUIBU}</td>
+                        <td width="20%" class="label">Suku / Bangsa</td>
+                        <td width="30%">: {SUKUAYAH}</td>
+                    </tr>
+                    <tr>
+                        <td width="20%" class="label">Pendidikan</td>
+                        <td width="30%">: {PENDIDIKANIBU}</td>
+                        <td width="20%" class="label">Pendidikan</td>
+                        <td width="30%">: {PENDIDIKANAYAH}</td>
+                    </tr>
+                    <tr>
+                        <td width="20%" class="label">Pekerjaan</td>
+                        <td width="30%">: {PEKERJAANIBU}</td>
+                        <td width="20%" class="label">Pekerjaan</td>
+                        <td width="30%">: {PEKERJAANAYAH}</td>
+                    </tr>
+                    <tr>
+                        <td class="label">Alamat</td>
+                        <td colspan="3">: {ALAMATIBU}</td>
+                    </tr>
+                    <tr>
+                        <td colspan="4" class="group tits">Riwayat Kehamilan</td>
+                    </tr>
+                    <tr>
+                        <td width="20%" class="label">Pendarahan</td>
+                        <td width="30%">: {PENDARAHAAN}</td>
+                        <td width="20%" class="label">Pre Eklampsia</td>
+                        <td width="30%">: {PREEKLAMSIA}</td>
+                    </tr>
+                    <tr>
+                        <td width="20%" class="label">Eklamsia</td>
+                        <td width="30%">: {EKLAMSIA}</td>
+                        <td width="20%" class="label">Penyakit Kelamin</td>
+                        <td width="30%">: {PENYAKITKELAMIN}</td>
+                    </tr>
+                    <tr>
+                        <td width="20%" class="label">Lain-lain</td>
+                        <td colspan="3">: {LAINKEHAMILAN}</td>
+                    </tr>
+                    <tr>
+                        <td colspan="4" class="group tits">Kebiasaan Waktu Hamil</td>
+                    </tr>
+                    <tr>
+                        <td width="20%" class="label">Makanan</td>
+                        <td width="30%">: {MAKANAN}</td>
+                        <td width="20%" class="label">Obat Obatan</td>
+                        <td width="30%">: {OBATOBATAN}</td>
+                    </tr>
+                    <tr>
+                        <td width="20%" class="label">Merokok</td>
+                        <td width="30%">: {MEROKOK}</td>
+                        <td width="20%" class="label">Lain-lain</td>
+                        <td width="30%">: {LAINKEBIASAANHAMIL}</td>
+                    </tr>
+                    <tr>
+                        <td colspan="4" class="group tits">Riwayat Persalinan Sekarang</td>
+                    </tr>
+                    <tr>
+                        <td width="20%" class="label">Jenis Persalinan</td>
+                        <td width="30%">: {JENISPERSALINAN}</td>
+                        <td width="20%" class="label">Ditolong Oleh</td>
+                        <td width="30%">: {DITOLONGOLEH}</td>
+                    </tr>
+                    <tr>
+                        <td width="20%" class="label">Lama Persalinan</td>
+                        <td width="30%">
+                        Kalau I  &nbsp;{LAMASATU} 
+                        Kalau II &nbsp;{LAMADUA}
+                        </td>
+                        <td width="20%" class="label">Ketuban Pecah</td>
+                        <td width="30%">: {CHK3}</td>
+                    </tr>
+                    <tr>
+                        <td width="20%" class="label">Warna</td>
+                        <td colspan="3">: {WARNA}, &nbsp; {CHK2}</td>
+                    </tr>
+                    <tr>
+                        <td colspan="4" class="label">Komplikasi Persalinan</td>
+                    </tr>
+                    <tr>
+                        <td width="20%" class="label">Ibu</td>
+                        <td width="30%">: {KOMPLIKASIIBU}</td>
+                        <td width="20%" class="label">Bayi</td>
+                        <td width="30%">: {KOMPLIKASIBAYI}</td>
+                    </tr>
+                    <tr>
+                        <td colspan="4" class="group tits">Keadaan Persalinan Sekarang</td>
+                    </tr>
+                    <tr>
+                        <td colspan="4" class="group tits">Nilai Apgar</td>
+                    </tr>
+                    <tr>
+                        <td colspan="4" style="padding: 0;">
+                        	<table width="100%">
+                            	<tr>
+                                	<th width="50">Kriteria</th>
+                                	<th width="25%">0 - 1 Menit</th>
+                                	<th width="25%">5 Menit</th>
+                                </tr>
+                            	<tr>
+                                	<td width="50">Aperance ( Warna Kulit )</td>
+                                	<td width="25%">: {APEREANCE1}</td>
+                                	<td width="25%">: {APEREANCE2}</td>
+                                </tr>
+                            	<tr>
+                                	<td width="50">POLS / Denyut Nadi</td>
+                                	<td width="25%">: {NADI1}</td>
+                                	<td width="25%">: {NADI2}</td>
+                                </tr>
+                            	<tr>
+                                	<td width="50">Grimace / Reaksi Terhadap Rangsangan</td>
+                                	<td width="25%">: {GRIMACE1} </td>
+                                	<td width="25%">: {GRIMACE2} </td>
+                                </tr>
+                            	<tr>
+                                	<td width="50">Activity Ionus Otot</td>
+                                	<td width="25%">: {OTOT1} </td>
+                                	<td width="25%">: {OTOT2} </td>
+                                </tr>
+                            	<tr>
+                                	<td width="50">Respiratory</td>
+                                	<td width="25%">: {RESPIRATORY1} </td>
+                                	<td width="25%">: {RESPIRATORY2} </td>
+                                </tr>
+                            	<tr>
+                                	<td width="50">Total</td>
+                                	<td width="25%">: {TOTAL1} </td>
+                                	<td width="25%">: {TOTAL2} </td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td colspan="4" class="group tits">Resutitasi</td>
+                    </tr>
+                    <tr>
+                        <td width="20%" class="label">Pengisapan Lendir</td>
+                        <td width="30%">: {CHK4}</td>
+                        <td width="20%" class="label">Rangsangan</td>
+                        <td width="30%">: {CHK6}</td>
+                    </tr>
+                    <tr>
+                        <td width="20%" class="label">Ambu</td>
+                        <td width="30%">: {CHK5}</td>
+                        <td width="20%" class="label">Lamanya</td>
+                        <td width="30%">: {LAMANYAAMBU} Menit</td>
+                    </tr>
+                    <tr>
+                        <td width="20%" class="label">Massage Jantung</td>
+                        <td width="30%">: {CHK7}</td>
+                        <td width="20%" class="label">Lamanya</td>
+                        <td width="30%">: {LAMANYAMJANTUNG} Menit</td>
+                    </tr>
+                    <tr>
+                        <td width="20%" class="label">Intubasi Endotracheal</td>
+                        <td width="30%">: {CHK8}</td>
+                        <td width="20%" class="label">Lamanya</td>
+                        <td width="30%">: {LAMANYAINTUBASI} Menit</td>
+                    </tr>
+                    <tr>
+                        <td width="20%" class="label">Pemakaian Oksigen</td>
+                        <td width="30%">: {CHK9}</td>
+                        <td width="20%" class="label">Lamanya</td>
+                        <td width="30%">: {LAMANYAOKSIGEN} Menit</td>
+                    </tr>
+                    <tr>
+                        <td width="20%" class="label">Therapi</td>
+                        <td colspan="3">: {TERAPI} </td>
+                    </tr>
+                    <tr>
+                        <td width="20%" class="label">Keterangan</td>
+                        <td colspan="3">: {KETERANGAN} </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        
+        <div id="t2">
+            <table width="100%">
+            	<tbody>
+                    <tr>
+                        <td colspan="4" class="group tits">PEMERIKSAAN</td>
+                    </tr>
+                    <tr>
+                        <td colspan="4" class="group tits">Pemeriksaan Umum</td>
+                    </tr>
+                    <tr>
+                        <td width="20%" class="label">Keadaan Umum</td>
+                        <td width="30%">: {KEADAANUMUM} </td>
+                        <td width="20%" class="label">Suhu</td>
+                        <td width="30%">: {SUHU}<sup>o</sup>C</td>
+                    </tr>
+                    <tr>
+                        <td width="20%" class="label">Berat Badan</td>
+                        <td width="30%">: {BERATBADAN} Gram</td>
+                        <td width="20%" class="label">Panjang Badan</td>
+                        <td width="30%">: {PANJANGBADAN} Cm</td>
+                    </tr>
+                    <tr>
+                        <td width="20%" class="label">Pernapasan</td>
+                        <td width="30%">: {PERNAPASAN} x/Menit, {CHK10}</td>
+                        <td width="20%" class="label">Denyut Nadi</td>
+                        <td width="30%">
+							: {DENYUTNADI} x/Menit, {CHK11}</td>
+                    </tr>
+                    <tr>
+                        <td colspan="4" class="group tits">Pemeriksaan Fisik</td>
+                    </tr>
+                    <tr>
+                        <td colspan="4" class="group tits">Kepala</td>
+                    </tr>
+                    <tr>
+                        <td width="20%" class="label">Bentuk Kepala</td>
+                        <td width="30%">: {CHK12}</td>
+                        <td width="20%" class="label">Fontanel (Ubun-ubun)</td>
+                        <td width="30%">: {FONTANEL} </td>
+                    </tr>
+                    <tr>
+                        <td width="20%" class="label">Molding</td>
+                        <td width="30%">: {MOLDING} </td>
+                        <td width="20%" class="label">Muka</td>
+                        <td width="30%">: {MUKA} </td>
+                    </tr>
+                    <tr>
+                        <td width="20%" class="label">Caput Succedaneum</td>
+                        <td width="30%">: {CHK13}</td>
+                        <td width="20%" class="label">Cephal Hematoorn</td>
+                        <td width="30%">: {CHK14}</td>
+                    </tr>
+                    <tr>
+                        <td colspan="4" class="group tits">Mata</td>
+                    </tr>
+                    <tr>
+                        <td width="20%" class="label">Conjungtiva</td>
+                        <td width="30%">: {CHK15}</td>
+                        <td width="20%" class="label">Sclera</td>
+                        <td width="30%">: {CHK16}</td>
+                    </tr>
+                    <tr>
+                        <td width="20%" class="label">Bola Mata</td>
+                        <td width="30%">: {CHK26}</td>
+                        <td width="20%" class="label">Gerakan Bola Mata</td>
+                        <td width="30%">: {GERAKANBOLAMATA} </td>
+                    </tr>
+                    <tr>
+                        <td colspan="4" class="group tits">Telinga</td>
+                    </tr>
+                    <tr>
+                        <td width="20%" class="label">Bentuk</td>
+                        <td width="30%">: {BENTUKTELINGA} </td>
+                        <td width="20%" class="label">Posisi</td>
+                        <td width="30%">: {POSISITELINGA} </td>
+                    </tr>
+                    <tr>
+                        <td width="20%" class="label">Lobang</td>
+                        <td colspan="3">: {CHK25}</td>
+                    </tr>
+                    <tr>
+                        <td colspan="4" class="group tits">Bibir</td>
+                    </tr>
+                    <tr>
+                        <td width="20%" class="label">Bibir</td>
+                        <td colspan="3">: {CHK24}</td>
+                    </tr>
+                    <tr>
+                        <td colspan="4" class="group tits">Leher</td>
+                    </tr>
+                    <tr>
+                        <td width="20%" class="label">Leher</td>
+                        <td colspan="3">: {LEHER} </td>
+                    </tr>
+                    <tr>
+                        <td colspan="4" class="group tits">Dada</td>
+                    </tr>
+                    <tr>
+                        <td width="20%" class="label">Dada</td>
+                        <td colspan="3">: {CHK22}</td>
+                    </tr>
+                    <tr>
+                        <td colspan="4" class="group tits">Tali Pusat</td>
+                    </tr>
+                    <tr>
+                        <td width="20%" class="label">Tali Pusat</td>
+                        <td colspan="3">: {CHK21}</td>
+                    </tr>
+                    <tr>
+                        <td colspan="4" class="group tits">Punggung</td>
+                    </tr>
+                    <tr>
+                        <td width="20%" class="label">Posisi</td>
+                        <td width="30%">: {POSISIPUNGGUNG} </td>
+                        <td width="20%" class="label">Fleksibilitas Tulang Punggung</td>
+                        <td width="30%">: {TULANGPUNGGUNG} </td>
+                    </tr>
+                    <tr>
+                        <td width="20%" class="label">Kelainan Kelainan</td>
+                        <td colspan="3">: {KELAINANPUNGGUNG} </td>
+                    </tr>
+                    <tr>
+                        <td colspan="4" class="group tits">Eksternitas</td>
+                    </tr>
+                    <tr>
+                        <td width="20%" class="label">Atas</td>
+                        <td width="30%">: {EKSTERNITASATAS} </td>
+                        <td width="20%" class="label">Bawah</td>
+                        <td width="30%">: {EKSTERNITASBAWAH} </td>
+                    </tr>
+                    <tr>
+                        <td colspan="4" class="group tits">Abdomen</td>
+                    </tr>
+                    <tr>
+                        <td width="20%" class="label">Bentuk</td>
+                        <td width="30%">: {ABDOMENBENTUK} </td>
+                        <td width="20%" class="label">Palpasi</td>
+                        <td width="30%">: {ABDOMENPALPASI} </td>
+                    </tr>
+                    <tr>
+                        <td width="20%" class="label">Kelainan Kelainan</td>
+                        <td colspan="3">: {KELAINANABDOMEN} </td>
+                    </tr>
+                    <tr>
+                        <td colspan="4" class="group tits">Genetalia</td>
+                    </tr>
+                    <tr>
+                        <td width="20%" class="label">Jenis Kelamin</td>
+                        <td width="30%">: {GENETALIAJENISKELAMIN} </td>
+                        <td width="20%" class="label">Kelainan Kelainan</td>
+                        <td width="30%">: {KELAINANGENETALIA} </td>
+                    </tr>
+                    <tr>
+                        <td colspan="4" class="group tits">Anus</td>
+                    </tr>
+                    <tr>
+                        <td width="20%" class="label">Anus</td>
+                        <td colspan="3">: {CHK20}</td>
+                    </tr>
+                    <tr>
+                        <td colspan="4" class="group tits">Refleks</td>
+                    </tr>
+                    <tr>
+                        <td width="20%" class="label">Sucking (Menghisap)</td>
+                        <td width="30%">: {REFLEKSSUCKING} </td>
+                        <td width="20%" class="label">Rooling (Menoleh)</td>
+                        <td width="30%">: {REFLEKSROOLING} </td>
+                    </tr>
+                    <tr>
+                        <td width="20%" class="label">Grasp (Menggenggam)</td>
+                        <td width="30%">: {REFLEKSGRASP} </td>
+                        <td width="20%" class="label">Babinski</td>
+                        <td width="30%">: {REFLEKSBABINSKI} </td>
+                    </tr>
+                    <tr>
+                        <td width="20%" class="label">Moro</td>
+                        <td width="30%">: {REFLEKSMORO} </td>
+                        <td width="20%" class="label">Tonic Nack</td>
+                        <td width="30%">: {REFLEKSTONIC} </td>
+                    </tr>
+                    <tr>
+                        <td colspan="4" class="group tits">Antropometri</td>
+                    </tr>
+                    <tr>
+                        <td width="20%" class="label">Lingkar Kepala</td>
+                        <td width="30%">: {ANTROPOMETRIKEPALA} </td>
+                        <td width="20%" class="label">Lingkar Dada</td>
+                        <td width="30%">: {ANTROPOMETRIDADA} </td>
+                    </tr>
+                    <tr>
+                        <td width="20%" class="label">Lingkar Lengan Atas</td>
+                        <td width="30%" colspan="3">: {CHK19}</td>
+                    </tr>
+                    <tr>
+                        <td colspan="4" class="group tits">Eliminasi</td>
+                    </tr>
+                    <tr>
+                        <td width="20%" class="label">Miksi</td>
+                        <td width="30%">: {CHK17}</td>
+                        <td width="20%" class="label">Meconeum</td>
+                        <td width="30%">: {CHK18}</td>
+                    </tr>
+                    <tr>
+                        <td colspan="4" class="group tits">Pemeriksaan Laboratorium</td>
+                    </tr>
+                    <tr>
+                        <td width="20%" class="label">Hb</td>
+                        <td width="30%">: {LABHB} </td>
+                        <td width="20%" class="label">Gol</td>
+                        <td width="30%">: {LABGOL} </td>
+                    </tr>
+                    <tr>
+                        <td width="20%" class="label">Bilirubin</td>
+                        <td width="30%">: {LABBILIRUBIN} </td>
+                        <td width="20%" class="label">Ht</td>
+                        <td width="30%">: {LABHT} </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+</div>
+<!--end print_kajian_pasien_bayi.html-->

@@ -1,0 +1,39 @@
+<!-- start payroll_setup_biaya_jabatan -->
+<div id="listing">
+<script language="javascript">
+
+
+</script>
+
+<form method="post" id="myForm" action="?mod=payroll_setupdata&cmd=act_setup_coa">
+<table width="100%"  align="center"  >
+  <tr> 
+    <td  colspan="2"><b>Payroll Cost Position Setting</b></td>
+  </tr>
+  <!--   
+  <tr> 
+    <td>C.O.A Expense Gaji Karyawan (Debet)</td>
+    <td>{CB_EXP_SALARY}</td>
+  </tr>
+-->
+  <tr> 
+    <td width="15%">Persen Biaya Jabatan</td>
+    <td><input type="text" name="std_persen_biaya_jabatan" value="{PERSEN_JAB}" style="text-align:right" size="3" /> %</td>
+  </tr>  
+   <tr> 
+    <td>Maksimum Biaya Jabatan Per Bulan</td>
+    <td><input type="text" name="std_max_biaya_jabatan_bln" value="{MAX_JAB}" style="text-align:right" /></td>
+  </tr>
+
+  <tr> 
+     <td align="center" colspan="2">
+		 <input  type="submit" name="simpan" value="SAVE"> 
+		 <!--   
+		 <input  onclick="btn_back();" type="button" name="btn_cancel" value="CANCEL"> 
+		 -->
+	 </td>
+  </tr>
+</table>
+</form>
+</div>
+<!-- end payroll_setup_biaya_jabatan -->

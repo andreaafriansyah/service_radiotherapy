@@ -1,0 +1,76 @@
+<!-- START: mcu_lab_form.html -->
+
+<script type="text/javascript">
+    // edit icep 150814, ada tambahan untuk KSO lab
+	function add_item (mycheck, mylpid, myname, myharga, mycost_dr, mysales_rs, mycost_jp, mykso)
+	{
+		if (mycheck == true)
+			window.opener.add_item_lab(mylpid, myname, myharga, mycost_dr, mysales_rs, mycost_jp, mykso, '');
+		else
+			window.opener.removeItemLab(mylpid);
+	}
+
+	function check_yg_sudah_pilih ()
+	{
+		var checked_lpid = window.opener.document.getElementById("lab_lpid").value;
+		var arr_lpid = checked_lpid.split(',');
+		var countlpid = arr_lpid.length;
+
+		for (i = 1; i <= countlpid; i++)
+		{
+			if (arr_lpid[i] > 0)
+				document.getElementById('p'+arr_lpid[i]).checked = true;
+		}
+	}
+
+	check_yg_sudah_pilih();
+</script>
+
+<body>
+	<form class="forms" method="post" name="frm" action="?mod=mcu1&cmd=mcu_lab_param_page&mpid={MPID}&{SID}">
+		<header>
+			<img src="images/edit_modify.gif" width="32" height="32" align="absmiddle" />
+			{{LABORATORIUM TEST}}
+		</header>
+
+		<div class="padding-10 form-bg">
+	        <fieldset class="hlf">
+	            <div>
+	                <label class="float-fix">{{Group}}</label>
+	                {CMBGROUP}
+	            </div>
+	        </fieldset>
+	        <fieldset class="hlf">
+	            <div>
+	                <label class="float-fix">{{Test}}</label>
+	                <input type="text" name="test" value="{VTEST}">
+	            </div>
+	        </fieldset>
+	    </div>
+
+		<footer>
+	    	<input class="btn btn-default" type="button" name="submitBtn2" value="{{Tutup}}" onClick="window.close();" />
+        	<input type="submit" name="tampil" value="{{Cari}}" class="btn btn-primary">			
+		</footer>
+
+		<table width="100%" class="typ2 strp">
+			<tbody>
+				<!-- BEGIN DYNAMIC BLOCK: row -->
+				<tr> 
+			        <td>{P1}</td>
+			        <td>{P2}</td>
+			        <td>{P3} </td>
+			        <td>{P4}</td>
+			        <td>{P5}</td>
+			    </tr>
+		    	<!-- END DYNAMIC BLOCK: row -->
+		    </tbody>
+	    </table>
+
+	    <footer>
+	    	<input class="btn btn-default" type="button" name="submitBtn2" value="{{Tutup}}" onClick="window.close();" />
+	    </footer>
+	</form>
+</body>
+
+<!-- END: mcu_lab_form.html -->

@@ -1,0 +1,17 @@
+<header class="modal-header">{{Otentikasi Revisi SOAP}}</header>
+<input type="hidden" id="username" value="{username}">
+<input type="hidden" id="is_inpatient" value="{is_inpatient}">
+<input type="hidden" id="soap_id" value="{soap_id}">
+<input type="hidden" id="source" value="{source}">
+<div class="modal-body">
+	<div class="row padding-10">
+		<h4 class="text-center">{{Otentikasi ini diperlukan karena sudah melewati batas waktu perubahan catatan medis}}</h4>
+		<div class="col-sm-12 padding-10 text-center">
+			<div class="col-sm-6 col-sm-offset-3"><input type="password" id="password" class="form-control text-center" placeholder="{{Silakan masukan password anda}}"></div>
+		</div>
+	</div>
+</div>
+<footer class="modal-footer">
+	<button class="btn btn-default font-xs pull-left" id="cancelAuthSoapRevision"> <i class="fa fa-times"></i> {{Batal}} </button>
+	<button class="btn btn-primary font-xs" id="authSoapRevision"> <i class="fa fa-gear"></i> {{Proses}} </button>
+</footer>

@@ -1,0 +1,114 @@
+<!-- start select_cssd_item.html -->
+<script type="text/javascript" src="assets/base/scripts/system/jquery.layout.min.js"></script>
+<script language="javascript1.2">
+
+$(document).ready(function(){  
+   $('#keyw').focus();
+
+    $('body').layout({ 
+        
+            applyDefaultStyles:     false
+        ,   center__paneSelector:   ".popwrap" 
+        ,   center__onresize:       "middleLayout.resizeAll" 
+
+    });
+
+    $('.popwrap').layout({ 
+        
+            applyDefaultStyles:     false
+        ,   center__paneSelector:   ".popcontent" 
+        ,   center__onresize:       "middleLayout.resizeAll" 
+        ,   north__paneSelector:    ".popheader" 
+        ,   north__size:            112
+        ,   north__resizable:       false
+        ,   north__closable:        false
+        ,   north__spacing_open:    0
+        ,   south__paneSelector:    ".popfooter" 
+        ,   south__size:            45
+        ,   south__resizable:       false
+        ,   south__closable:        false
+        ,   south__spacing_open:    0
+    });
+
+});
+
+</script>
+<div class="popwrap">
+
+    <div class="popheader clear">
+        <form name="frm" action="" method="get" class="forms clear">
+            <input type="hidden" name="is_log" id="is_log" value="{IS_LOG}" />
+            <input type="hidden" name="mod" id="mod" value="{VMOD}" />
+            <input type="hidden" name="cmd" id="cmd" value="{VCMD}" />
+            <input type="hidden" name="target" id="target" value="{VTARGET}" />
+            <header>Select Items</header>
+            <div class="padding-10 form-bg">
+                <fieldset>
+                    <div>
+                        <label class="float-fix">Search</label>
+                        <input class="float" style="width: 90%;" type="text" name="keyw" size="60" id="keyw" value="{VKEYW}" />
+                        <input class="float append txt" style="padding: 5px 10px 4px 10px;" name="button" type="submit" value="Search" />
+                    </div>
+                </fieldset>
+            </div>        
+        </form>
+    </div>
+
+    <div class="popcontent">
+        <table width="100%" class="typ1 strp">
+            <thead align="center">
+                <tr>
+                    <th width="11%">Kode Item</th>
+                    <th>Nama Item</th>
+                    <th width="12%">Satuan</th>
+                    <th width="10%">&nbsp;</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                <!-- BEGIN DYNAMIC BLOCK: row -->
+                <tr align="center">
+                    <td align="left">{VKODE}</td>
+                    <td align="left">{VITEM}</td>
+                    <td align="center">{VSAT}</td>
+                    <td align="center">
+                        <input type="button" class="btn btn-small btn-default" name="pilih" id="pilih" value="{Pilih}" />
+                        <input type="hidden" id="cssdiid" name="cssdiid" value="{VCSSDIID}" />
+                        <input type="hidden" id="kode_brg" name="kode_brg" value="{VKODE}" />
+                        <input type="hidden" id="nama_brg" name="nama_brg" value="{VITEM}" />
+                        <input type="hidden" id="kode_satuan" name="kode_satuan" value="{VSAT}" />
+                    </td>
+                </tr>
+                <!-- END DYNAMIC BLOCK: row -->
+            </tbody>
+
+            <tfoot>
+                <td colspan="4" class="paging">{PREVNEXT}</td>
+            </tfoot>
+        </table>
+    </div>
+    
+    <div class="popfooter">
+        <input type="button" class="btn btn-primary" value="close" onclick="window.close();">
+    </div>
+
+</div>
+<script type="text/javascript">
+    $(document).ready(function() {
+        $("input#pilih").click(function() {
+            var nama_brg   = $(this).siblings("#nama_brg").val();
+            var kode_brg   = $(this).siblings("#kode_brg").val();
+            var uom        = $(this).siblings("#kode_satuan").val();
+            var cssdiid     = $(this).siblings("#cssdiid").val();
+
+            console.log({ nama_brg, kode_brg, uom });
+            window.opener.$('#item_produce').val(nama_brg);
+            window.opener.$('#kode_produce').val(kode_brg);
+            window.opener.$('#uom').val(uom);
+            window.opener.$('#cssdiid_produce').val(cssdiid);
+            window.close();
+            return false;
+        });
+    });
+</script>
+<!-- end select_cssd_item.html -->

@@ -1,0 +1,148 @@
+<!-- start doctor_list_pasien.html -->
+<form action="" method="GET" name="frm">
+<input type="hidden" name="mod" value="doctor_list_pasien">
+Pilih Dokter : {DOK}
+</form>
+{PREVNEXT}
+<br>
+<table width="100%"   cellpadding="3" bordercolor="#666666" >
+  <tr bgcolor="#D3C6A5"> 
+    <td colspan="3">DAFTAR PASIEN RAWAT INAP</td>
+  </tr>
+  <tr > 
+    <td width="7%">No</td>
+    <td width="23%" align="center">Tanggal Registrasi</td>
+    <td width="70%">Nama Pasien</td>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr > 
+    <td>{VNO}</td>
+    <td align="center">{VTGL}<!--  : {VJAM} --></td>
+    <td><a href="?mod=patient_select&cmd=view_detail&pid={PID}&{SID}"><img src="images/{VIMG}" alt="{VALT}" border=0 align="absmiddle">{VPASIEN}</a></td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  <tr > 
+    <td colspan="3" align="center"><em><font color='maroon'>&nbsp;{MSG1}</font></em></td>
+  </tr>
+</table>
+  <br>
+{PREVNEXT} <br>
+{PREVNEXT}
+<br>
+<table width="100%"   cellpadding="3" bordercolor="#666666" >
+  <tr bgcolor="#D3C6A5"> 
+    <td colspan="5">DAFTAR PASIEN RAWAT JALAN</td>
+  </tr>
+  <tr > 
+    <td width="4%">No</td>
+    <td width="22%">Tanggal</td>
+    <td width="12%">Jam</td>
+    <td>Nama Pasien</td>
+    <td width="26%">Departemen</td>
+  </tr>
+
+<!-- BEGIN DYNAMIC BLOCK: row2 -->  
+  <tr > 
+    <td>{VNO}</td>
+    <td>{VTGL}</td>
+    <td>{VJAM}</td>
+    <td><a href="?mod=patient_select&cmd=view_detail&pid={PID}&{SID}"><img src="images/{VIMG}" alt="{VALT}" border=0 align="absmiddle">{VPASIEN}</a></td>
+    <td>{VDEPT}</td>
+  </tr>
+<!-- END DYNAMIC BLOCK: row2 -->  
+
+  <tr > 
+    <td colspan="5" align="center"><em><font color='maroon'>&nbsp;{MSG11}</font></em></td>
+  </tr>
+ 
+  </table>
+  <br>
+{PREVNEXT} <br>
+<br>
+<table width="100%"   cellpadding="3" bordercolor="#666666" >
+  <tr bgcolor="#D3C6A5"> 
+    <td colspan="5">DAFTAR PASIEN PERJANJIAN</td>
+  </tr>
+  <tr > 
+    <td width="4%">No</td>
+    <td width="22%">Tanggal</td>
+    <td width="12%">Jam</td>
+    <td>Nama Pasien</td>
+    <td width="26%">Departemen</td>
+  </tr>
+
+<!-- BEGIN DYNAMIC BLOCK: row1 -->  
+  <tr > 
+    <td>{VNO}</td>
+    <td>{VTGL}</td>
+    <td>{VJAM}</td>
+    <td><!-- a href="?mod=patient_select&cmd=view_detail&pid={PID}&{SID}" --><img src="images/{VIMG}" alt="{VALT}" border=0 align="absmiddle">{VPASIEN}<!-- /a --></td>
+    <td>{VDEPT}</td>
+  </tr>
+<!-- END DYNAMIC BLOCK: row1 -->  
+
+  <tr > 
+    <td colspan="5" align="center"><em><font color='maroon'>{MSG}&nbsp;</font></em></td>
+  </tr>
+ 
+  </table>
+  <br>
+	<!-- {{{ Management didn't request this feature, Hide by Firman 2004/10/12
+  <table width="100%"   cellpadding="3" bordercolor="#666666" >
+  <tr bgcolor="#D3C6A5"> 
+    <td colspan="5">DAFTAR PASIEN KONSULTASI</td>
+  </tr>
+  <tr > 
+    <td width="4%">No</td>
+    <td width="12%">Tanggal</td>
+    <td width="22%">Nama Dokter</td>
+    <td>Nama Pasien</td>
+    <td width="26%">Departemen</td>
+  </tr>
+<!-- BEGIN DYNAMIC BLOCK: row3 -->  
+  <!--
+  <tr > 
+    <td>{VNO}</td>
+    <td>{VTGL}</td>
+    <td>{VDOK}</td>
+    <td><a href="?mod=konsultasi&cmd=answer_diagnosa&okid={OKID}&{SID}" onClick="popFullScreen(this.href);return false;"><img src="images/{VIMG}" alt="{VALT}" border=0 align="absmiddle">{VPASIEN}</a></td>
+    <td>{VDEPT}</td>
+  </tr>
+	-->
+<!-- END DYNAMIC BLOCK: row3 -->  
+  <!--
+	<tr bordercolor="#3366CC" > 
+    <td colspan="5" align="center"><em><font color='maroon'>{MSG3}&nbsp;</font></em></td>
+  </tr>
+  </table>
+	
+  <br>
+	}}} -->
+  <!-- BEGIN DYNAMIC BLOCK: mcu -->
+  {PREVNEXT}
+<br>
+<table width="100%"   cellpadding="3" bordercolor="#666666" >
+  <tr bgcolor="#D3C6A5"> 
+    <td colspan="4">DAFTAR PASIEN MEDICAL CHECK UP</td>
+  </tr>
+  <tr > 
+    <td width="7%">No</td>
+    <td width="23%" align="center">Tanggal Registrasi</td>
+    <td width="35%">Nama Pasien</td>
+    <td width="35%">Module</td>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row4 -->
+  <tr > 
+    <td>{VNO}</td>
+    <td align="center">{VTGL} 
+      <!--  : {VJAM} -->
+    </td>
+    <td><a href="" onClick="{VONCL}return false;"><img src="images/{VIMG}" alt="{VALT}" border=0 align="absmiddle">{VPASIEN}</a></td>
+    <td>{VMOD}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row4 -->
+</table>
+  <br>
+{PREVNEXT}
+<!-- END DYNAMIC BLOCK: mcu -->
+<!-- end doctor_list_pasien.html -->

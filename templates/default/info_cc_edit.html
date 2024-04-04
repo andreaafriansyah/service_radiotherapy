@@ -1,0 +1,52 @@
+<!-- BEGIN info_cc_edit.html -->
+<div class="general-container" style="margin: 2px;">
+	<form method="POST" name="frm" id="frm" action="?mod=kasir_dp_info_cc&cmd=info_cc_edit_act&{sid}">
+		<header>Edit pembayaran dengan debet atau credit</header>
+		<input type="hidden" name="regpid" id="regpid" value="{regpid}" />
+		<input type="hidden" name="bpdid" id="bpid" value="{bpdid}" />	
+		<input type="hidden" name="pid" id="pid" value="{pid}" />	
+	    <input type="hidden" name="cc_id" id="cc_id" value="{vcc_id}" />
+	    <input type="hidden" name="cc_status" id="cc_status" value="{vcc_status}" />
+	    <div class="padding-10 form-bg">
+	    	<fieldset class="hlf">
+	    		<div>
+	    			<label>{NOMOR}</label>
+	    			<input type="text" name="cc_number" id="cc_number" value="{cc_number}" />
+	    		</div>
+	    	</fieldset>
+	    	<fieldset class="hlf">
+	    		<div>
+	    			<label>{ORIGIN}</label>
+	    			{VORIGIN}
+	    		</div>
+	    	</fieldset>
+	    	<div class="clear-fix"></div>
+	    	<fieldset class="thd">
+	    		<div>
+	    			<label>{TYPE}</label>
+	    			<span>
+		    			<input name="cc_status" id="cc_status" type="radio" value="1" {cc1} {DISAB} /> Credit  
+		    			<input name="cc_status" id="cc_status" type="radio" value="2" {cc2} {DISAB} /> Debet  
+		    			<!-- <input name="cc_status" id="cc_status" type="radio" value="3" {cc3} {DISAB} /> BCA CARD  -->
+	    			</span>
+	    		</div>
+	    	</fieldset>
+	    	<fieldset class="thd">
+	    		<div>
+	    			<label><!-- {NAUTH} -->Auth. Number</label>
+	    			<input type="text" name="auth_num" id="auth_num" value="{auth_num}" />
+	    		</div>
+	    	</fieldset>
+	    	<fieldset class="thd">
+	    		<div>
+	    			<label>{BATCH}</label>
+	    			<input type="text" name="batch_num" id="batch_num" value="{batch}" />
+	    		</div>
+	    	</fieldset>
+		</div>
+		<footer>
+			<input class="btn btn-small btn-primary" type="submit" name="btnSubmit" id="btnSubmit" value=" {SIMPAN} " />
+		</footer>
+	</form>
+</div>
+<!-- END info_cc_edit.html -->

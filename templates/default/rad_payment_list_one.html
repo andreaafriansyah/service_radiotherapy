@@ -1,0 +1,52 @@
+<!-- start rad_payment_list_one -->
+<h1>{DATA PENDAPATAN DARI TRANSAKSI RADIOLOGI}<span style="font-size: .6em; font-weight: bold; letter-spacing: 2px;">{TGL1} - {TGL2}</span></h1>
+<div class="listing">
+<table width="100%">
+          <tr align="center"> 
+            <th width="12%">{No. RM} </th>
+            <th width="35%">{Nama Pasien} </th>
+            <th width="10%">Pasien</th>
+            <th width="14%">{No. REG}</th>
+            <th width="20%">Nama Dokter</th>
+            <th width="20%">Tindakan</th>
+            <th width="5%">JML</th>
+            <th >Harga / tindakan</th>
+            <th>{Total Biaya}</th>
+            <th width="13%">Cara Bayar</th>
+            <th width="13%">{Fungsi}</th>
+            <th> {Tanggal Masuk}</th>
+            <th> {Tanggal Keluar}</th>
+    </tr>
+          <!-- BEGIN DYNAMIC BLOCK: row -->
+          <tr> 
+            <td align="center">{VRM}</td>
+            <td align="left">&nbsp;{VNAME}</td>
+            <td>{VTIPE}</td>
+            <td align="center">{VREG}</td>
+            <td align="left">{VDOK}</td>
+            <td align="left">{VTIND}</td>
+            <td>{VJUM}</td>
+            <td align="right">{VTHRG}</td>
+            <td align="right">{VSUB}</td>
+            <td align="center">{CABAY}</td>
+            <td align="center"><a href="?mod=keuangan_dpay_popup&cmd=rad_list_payment_detail&pid={PID}&regpid={REGPID}&d={D}&m={M}&y={Y}&d2={D2}&m2={M2}&y2={Y2}&{SID}" onClick="NewWindow(this.href,'Detail',750,500,'yes');return false;"><img src="images/icon/tindakan.gif" alt="{Lihat Detail Komponen Biaya}" width="27" height="17"  align="absmiddle"></a></td>
+            <td align="center">{VTGLM}</td>
+            <td align="center">{VTGLK}</td>
+          </tr>
+          <!-- END DYNAMIC BLOCK: row -->
+		  <tfoot>
+          <tr > 
+            <td colspan="8" align="right">SUBTOTAL : </td>
+            <td align="right">{VSUBTOTAL}&nbsp;</td>
+            <td align="right" colspan="4">&nbsp;</td>
+          </tr>
+          <tr > 
+            <td colspan="8" align="right">TOTAL : </td>
+            <td align="right">{VTOTAL}&nbsp;</td>
+            <td align="right" colspan="4">&nbsp;</td>
+          </tr>
+          </tfoot>
+  </table>
+	<div class="tableFoot">{PREVNEXT}</div>    
+</div>
+<!-- end rad_payment_list_one -->

@@ -1,0 +1,138 @@
+<!-- START: mutu_list_ppi_form_sh_ido.html -->
+<script type="text/javascript">
+function viewData(mlpid, tgl, room_id) {
+    popFullScreen("?mod=mutu_nh&cmd=mutu_list_ppi_form_sh_ido_add&mlpid=" + mlpid + "&tgl=" + tgl + "&room_id=" + room_id + "&{SID}");
+}
+
+function hapusData(mlpid) {
+    if (confirm('Hapus Data ? '))
+        window.location.replace("?mod=mutu_nh&cmd=mutu_list_ppi_form_sh_ido_delete&mlpid=" + mlpid + "&{SID}");
+
+    return false;
+}
+
+function do_printxls(type) {
+    $link = "printnew.php?mod=mutu_nh&cmd=mutu_list_ppi_form_sh_ido";
+    // $link += "&m="+frm.m.value;
+    // $link += "&y="+frm.y.value;
+    $link += "&tgl1=" + frm.tgl1.value;
+    $link += "&tgl2=" + frm.tgl2.value;
+    $link += "&room_id=" + frm.room_id.value;
+
+    if (type == 1) {
+        $link += "&is_excel=yes";
+        window.location.replace($link);
+    } else {
+        $link += "&is_print=yes";
+        popFullScreen($link);
+    };
+}
+</script>
+<style type="text/css">
+.listing thead th {
+    white-space: nowrap;
+}
+
+.listing tbody td {
+    white-space: nowrap;
+    min-width: 100px;
+}
+</style>
+<div class="geneteral-container">
+    <form name="frm" id="frm" method="POST" action="?mod=mutu&cmd=mutu_list_ppi_form_sh_ido&{SID}" class="forms">
+        <header>{TITLE}</header>
+        <table width="100%" class="typ1 strp">
+            <tr>
+                <td class="label" width="15%">{PERIODE}</td>
+                <td width="30%">
+                    <!--{CBBLN}&nbsp;{CBTHN}-->
+                    <input type="text" name="tgl1" id="tgl1" value="{VTGL1}" readonly="" />
+                    <img width="16" align="top" onclick="return showCalendar('tgl1', 'dd-mm-y');" src="images/date_picker.gif" />
+                    &nbsp;S/D&nbsp;
+                    <input type="text" name="tgl2" id="tgl2" value="{VTGL2}" readonly="" />
+                    <img width="16" align="top" onclick="return showCalendar('tgl2', 'dd-mm-y');" src="images/date_picker.gif" />
+                </td>
+            </tr>
+            <tr>
+                <td class="label">{ROOM}</td>
+                <td>{CBROOM}</td>
+            </tr>
+        </table>
+        <footer>
+            <input class="btn btn-primary" type="submit" name="view" id="view" value="{{Lihat}}" />&nbsp;
+            <input class="btn btn-secondary" type="button" name="xls" id="xls" value="{{Ekspor Ke Excel}}" onclick="do_printxls(1);" />&nbsp;
+            <input class="btn btn-secondary" type="button" name="print" id="print" value="{{Cetak}}" onclick="do_printxls();" />
+        </footer>
+    </form>
+    <table width="100%" class="typ1 strp">
+        <thead>
+            <tr>
+                <th rowspan="2">No</th>
+                <th rowspan="2">{TGL}</th>
+                <th rowspan="2">{RM}</th>
+                <th rowspan="2">{NAMA}</th>
+                <th rowspan="2">{DIAG}</th>
+                <th rowspan="2">{DX_OP}</th>
+                <th colspan="4">{JEN_OP}</th>
+                <th colspan="6">{ASA_SC}</th>
+                <th colspan="3">{LAM_PEM}</th>
+                <th colspan="2">{AB}</th>
+                <th rowspan="2">&nbsp;</th>
+            </tr>
+            <tr>
+                <th>B</th>
+                <th>BT</th>
+                <th>T</th>
+                <th>K</th>
+                <th>1</th>
+                <th>2</th>
+                <th>3</th>
+                <th>4</th>
+                <th>5</th>
+                <th>{SC}</th>
+                <th>
+                    < 1 Jam</th> <th>> 1 Jam
+                </th>
+                <th>{SC}</th>
+                <th>{PROF}</th>
+                <th>{TER}</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr>
+                <td align="center">{VNO}</td>
+                <td align="center">{VTGL}</td>
+                <td align="center">{VRM}</td>
+                <td>{VNAMA}</td>
+                <td>{VDIAG}</td>
+                <td>{VDX_OP}</td>
+                <td align="center">{VJOP_B}</td>
+                <td align="center">{VJOP_BT}</td>
+                <td align="center">{VJOP_T}</td>
+                <td align="center">{VJOP_K}</td>
+                <td align="center">{VAS_1}</td>
+                <td align="center">{VAS_2}</td>
+                <td align="center">{VAS_3}</td>
+                <td align="center">{VAS_4}</td>
+                <td align="center">{VAS_5}</td>
+                <td align="center">{VAS_SC}</td>
+                <td align="center">{VLP_K1}</td>
+                <td align="center">{VLP_L1}</td>
+                <td align="center">{VLP_SC}</td>
+                <td>{VAB_PROF}</td>
+                <td>{VAB_TER}</td>
+                <td align="center">
+                    <input type="button" name="edit" id="edit" value="{EDIT}" onclick="viewData('{VMLPID}', '{VTGL2}', '{VROOM_ID}');" />
+                    <input type="button" name="hapus" id="hapus" value="{DEL}" onclick="hapusData('{VMLPID}');" />
+                </td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+    </table>
+    <footer>
+    	<input class="btn btn-secondary" type="button" name="tambah" id="tambah" value="{TAMBAH}" onclick="viewData('0', '{VTG}', '{VROOMID}');" />
+    </footer>
+    
+</div>
+<!-- END: mutu_list_ppi_form_sh_ido.html -->

@@ -1,0 +1,558 @@
+<!-- start igd_dokter_pengkajian.html-->
+<script src="assets/scripts/jquery.alt-checkbox.js"></script>
+<link rel="stylesheet" href="assets/styles/font-awesome.css">
+<script>
+    $(document).ready(function() {
+		jQuery("#checkbox").altCheckbox({
+		  iconClass: "fa-check"
+		});
+  });
+</script>
+<style>
+	td.group.tits			{ background: #99BBE8; padding: 10px; }
+	td.label				{ vertical-align: middle; }
+</style>
+<h1>Pengkajian Dokter</h1>
+
+<form action="?mod=igd_pengkajian&cmd=act_dokter_pengkajian2&mode={VMODE}&{SID}" method="post" name="frm">
+<!-- <form action="#" method="post" name="frm"> -->
+<input type="hidden" name="regpid" id="regpid"  value="{VREGPID}" />
+<input type="hidden" name="pid" id="pid" value="{VPID}" />
+<input type="hidden" name="icd_selected" id="icd_selected"  />
+
+	<table width="100%">
+		<tbody>
+			<tr>
+				<td colspan="4" class="group tits">Triage</td>
+			</tr>
+			<tr>
+				<td class="label">Keluhan Utama</td>
+				<td colspan="3"><input type="text" name="keluhan" value="{keluhan}" style="width: 100%;"></td>
+			</tr>
+			<tr>
+				<td class="label">Riwayat Penyakit Terdahulu</td>
+				<td colspan="3"><input type="text" name="riwayat_penyakit" value="{riwayat_penyakit}" style="width: 100%;"></td>
+			</tr>
+			<tr>
+				<td width="20%" class="label">Alergi</td>
+				<td width="30%">
+					<select name="is_alergi">
+						<option value="t" {CHKALERGI1} >Ya</option>
+						<option value="f" {CHKALERGI2} >Tidak</option>
+					</select>
+					<input type="text" name="alergi_note" value="{alergi_note}" placeholder="Sebutkan jika tidak"> 
+				</td>
+				<td width="20%" class="label">Jenis Kasus</td>
+				<td width="30%">
+					<select name="jenis_kasus" style="width: 100%">
+						<option value="1" {CHKKASUS1} >Bedah</option>
+						<option value="2" {CHKKASUS2} >Non Bedah</option>
+						<option value="3" {CHKKASUS3} >Kebidanan</option>
+					</select>
+				</td>
+			</tr>
+		</tbody>
+	</table>
+	<table width="100%">
+		<tbody>
+			<tr>
+				<td colspan="4" class="group tits">Skala Nyeri</td>
+			</tr>
+			<tr>
+				<td colspan="4"><img src="images/wongbaker" style="width: 100%;"></td>
+			</tr>
+			<tr>
+				<td class="label" width="20%">Skor Nyeri</td>
+				<td width="30%"><input type="text" name="skor_nyeri" value="{skor_nyeri}" style="width: 100%;"></td>
+				<td class="label" width="20%">Frekuensi Nyeri</td>
+				<td width="30%"><input type="text" name="frekuensi_nyeri" value="{frekuensi_nyeri}" style="width: 100%;"></td>
+			</tr>
+			<tr>
+				<td class="label">Lama Nyeri</td>
+				<td><input type="text" name="lama_nyeri" value="{lama_nyeri}" style="width: 100%;"></td>
+				<td class="label">Menjalar</td>
+				<td><input type="text" name="menjalar" value="{menjalar}" style="width: 100%;"></td>
+			</tr>
+			<tr>
+				<td class="label">Kualitas Nyeri</td>
+				<td colspan="3"><input type="text" name="kualitas_nyeri" value="{kualitas_nyeri}" style="width: 100%;"></td>
+			</tr>
+			<tr>
+				<td class="label">Faktor Pemicu</td>
+				<td><input type="text" name="faktor_pemicu" value="{faktor_pemicu}" style="width: 100%;"></td>
+				<td class="label">Faktor Pengurang</td>
+				<td><input type="text" name="faktor_pengurang" value="{faktor_pengurang}" style="width: 100%;"></td>
+			</tr>
+		</tbody>
+	</table>
+	<table width="100%">
+		<tbody>
+			<tr>
+				<td class="group tits">Skala FLACC</td>
+			</tr>
+		</tbody>
+	</table>
+	<table width="100%">
+		<thead>
+			<tr>
+				<th rowspan="2" width="10%">Kategori</th>
+				<th colspan="3">Parameter</th>
+				<th rowspan="2" width="10%">Skor</th>
+			</tr>
+			<tr>
+				<th>0</th>
+				<th>1</th>
+				<th>2</th>
+			</tr>
+		</thead>
+		<tbody>
+			<tr>
+				<td>Wajah<input type="hidden" name="skala_wajah" id="skala_wajah" value="{skala_wajah}" /></td>
+				<td><input type="checkbox" class="flacc_wajah" {CHKWAJAH0} value="0" > Tersenyum / tidak ada ekspresi khusus</td>
+				<td><input type="checkbox" class="flacc_wajah" {CHKWAJAH1} value="1" > Terkadang meringis / menarik diri</td>
+				<td><input type="checkbox" class="flacc_wajah" {CHKWAJAH2} value="2" > Sering menggetarkan dagu dan mengatupkan rahang</td>
+				<td><input type="text" name="skor_wajah" value="{skor_wajah}" style="width: 100%;"></td>
+			</tr>
+			<tr>
+				<td>Kaki<input type="hidden" name="skala_kaki" id="skala_kaki" value="{skala_kaki}" /></td>
+				<td><input type="checkbox" class="flacc_kaki" {CHKKAKI0} value="0" > Gerakan normal /relaksasi</td>
+				<td><input type="checkbox" class="flacc_kaki" {CHKKAKI1} value="1" > Tidak tenang / tegang</td>
+				<td><input type="checkbox" class="flacc_kaki" {CHKKAKI2} value="2" > Kaki dibuat menendang / menarik diri</td>
+				<td><input type="text" name="skor_kaki" value="{skor_kaki}" style="width: 100%;"></td>
+			</tr>
+			<tr>
+				<td>Aktivitas<input type="hidden" name="skala_aktivitas" id="skala_aktivitas" value="{skala_aktivitas}" /></td>
+				<td><input type="checkbox" class="flacc_aktivitas" {CHKACT0} value="0" > Tidur, posisi normal, mudah bergerak</td>
+				<td><input type="checkbox" class="flacc_aktivitas" {CHKACT1} value="1" > Gerakan menggeliat, berguling, kaku</td>
+				<td><input type="checkbox" class="flacc_aktivitas" {CHKACT2} value="2" > Melengkungkan punggung/ kaku/ menghentak</td>
+				<td><input type="text" name="skor_aktivitas" value="{skor_aktivitas}" style="width: 100%;"></td>
+			</tr>
+			<tr>
+				<td>Menangis<input type="hidden" name="skala_menangis" id="skala_menangis" value="{skala_menangis}" /></td>
+				<td><input type="checkbox" class="flacc_menangis" {CHKMENANGIS0} value="0" > Tidak menangis (bangun/tidur)</td>
+				<td><input type="checkbox" class="flacc_menangis" {CHKMENANGIS1} value="1" > Mengerang, merengek-rengek</td>
+				<td><input type="checkbox" class="flacc_menangis" {CHKMENANGIS2} value="2" > Menangis terus-menerus, terhisak, menjerit</td>
+				<td><input type="text" name="skor_menangis" value="{skor_menangis}" style="width: 100%;"></td>
+			</tr>
+			<tr>
+				<td>Bersuara<input type="hidden" name="skala_bersuara" id="skala_bersuara" value="{skala_bersuara}" /></td>
+				<td><input type="checkbox" class="flacc_bersuara" {CHKBERSUARA0} value="0" > Bersuara normal, tenang</td>
+				<td><input type="checkbox" class="flacc_bersuara" {CHKBERSUARA1} value="1" > Tenang bila dipeluk, digendong, atau diajak bicara</td>
+				<td><input type="checkbox" class="flacc_bersuara" {CHKBERSUARA2} value="2" > Sulit untuk ditenangkan</td>
+				<td><input type="text" name="skor_bersuara" value="{skor_bersuara}" style="width: 100%;"></td>
+			</tr>
+		</tbody>
+	</table>
+	<table width="100%">
+		<tbody>
+			<tr>
+				<td colspan="2" class="group tits">Pengkajian Medis</td>
+			</tr>
+			<tr>
+				<td class="group tits" width="50%">Subjektif</td>
+				<td rowspan="4" class="label">
+					<div style="padding: 10px 5px;">Isi Resep <br />
+                        <textarea name="textarea_2" readonly="readonly" id="textarea_2" cols="76" rows="12"  wrap="physical" class="soap" style="{VDISPLAY1}" onblur="save_soap_session();">{textarea_2}</textarea>
+                        <span style="display: block; margin: 10px 0;">
+<input type="button" value="Resep Elektronik" id="btn_resep" onclick="popFullScreen('index.php?mod=patient_outpatient_resep_noheader&cmd=resep_daily&regpid={REGPID}&pid={PID}&type_data=2&from=soap&{SID}')" disabled="disabled"  />&nbsp;&nbsp;
+&nbsp;&nbsp;
+<input type="button" name="Button2" id="btn_soap_template" value="Soap Template"  onClick="NewWindow('?mod=soap_object_select&roid=3&doc_id={DOC_ID}&from=igd_pengkajian&{SID}','select_formula',800,400,'yes');"  disabled="disabled" />
+						            </span>
+                        
+
+                    </div>                
+				</td>
+			</tr>
+			<tr>
+				<td><textarea name="pengkajian_subjektif" id="pengkajian_subjektif" style="width: 100%; height: 100px;" onblur="save_soap_session();">{pengkajian_subjektif}</textarea></td>
+			</tr>
+			<tr>
+				<td class="group tits">Objektif</td>
+			</tr>
+			<tr>
+				<td><textarea name="pengkajian_objektif" id="pengkajian_objektif" style="width: 100%; height: 100px;" onblur="save_soap_session();">{pengkajian_objektif}</textarea></td>
+			</tr>
+		</tbody>
+	</table>
+	<table width="100%">
+		<tbody>
+			<tr>
+				<td colspan="2" class="group tits">Pemeriksaan Penunjang</td>
+			</tr>
+			<tr>
+				<td class="label" width="20%"><input type="checkbox" name="is_ekg" value="t" {CHKEKG} > EKG</td>
+				<td><input type="text" name="ekg_note" value="{ekg_note}" style="width: 100%;"></td>
+			</tr>
+			<tr>
+				<td class="label" width="20%"><input type="checkbox" name="is_rad" value="t" {CHKRAD} > Radiologi</td>
+				<td><input type="text" name="rad_note" value="{rad_note}" style="width: 100%;"></td>
+			</tr>
+			<tr>
+				<td
+			<tr>
+				<td colspan="2" class="group tits">Assesment</td>
+			</tr>
+			<tr>
+				<td class="label" width="50%">
+					<textarea name="pengkajian_assesment" id="pengkajian_assesment" style="width: 100%; height: 100px;" onblur="save_soap_session();">{pengkajian_assesment}</textarea>
+					<select name="select-from" id="select-from" multiple size="4" style="width: 100%; height: 50px;">{icd_data_opt}
+					</select>
+					 <input type="button" name="btn-remove" id="btn-remove" class="buttons" value="{REMOVE}" disabled="disabled" />
+				</td>
+				<td class="label"> 
+						<strong>ICD - 10</strong><br/>
+                        <input type="text" name="key" id="keycari" class="textbox" value="{VKEY}" size="50"  />&nbsp;
+                        <input type="checkbox" id="is_tambahan" name="is_tambahan" /> Tambahan  &nbsp;&nbsp; 
+                        <input type="button" name="btncari" id="btncari" class="buttons" value="{FIND}" onClick="popup_addicd()" disabled="disabled"  /> 
+                       
+                </td>
+			<tr>
+				<td class="label" width="20%"><input type="checkbox" name="is_diag_kerja" value="t" {CHKDIAGKERJA} > Diagnosa Kerja</td>
+				<td><input type="text" name="diag_kerja_note" value="{diag_kerja_note}" style="width: 100%;"></td>
+			</tr>
+			<tr>
+				<td class="label" width="20%"><input type="checkbox" name="is_diag_banding" value="t" {CHKDIAGBANDING} > Diagnosa Banding</td>
+				<td><input type="text" name="diag_banding_note" value="{diag_banding_note}" style="width: 100%;"></td>
+			</tr>
+		</tbody>
+	</table>
+	<table width="100%">
+		<tbody>
+			<tr>
+				<td class="group tits">Planning</td>
+			</tr>
+			<tr>
+				<td><textarea name="planning" id="planning" style="width: 100%; height: 100px;" onblur="save_soap_session();">{planning}</textarea></td>
+			</tr>
+		</tbody>
+	</table>
+	<table width="100%">
+		<tbody>
+			<tr>
+				<td class="group tits">Instruksi</td>
+			</tr>
+			<tr>
+				<td><textarea name="instruksi" id="instruksi" style="width: 100%; height: 100px;">{instruksi}</textarea></td>
+			</tr>
+		</tbody>
+	</table>
+	<input type="hidden" id="edit_form" name="edit_form" value="0" />
+	<input type="submit" value="Simpan" id="btn_simpan" {DISP_BTN} > <input type="button" value="Edit" {DISP_BTN} onclick="open_edit(); if(document.frm.edit_form.value==1) { document.frm.edit_form.value=0; $(this).val('Edit'); } else { document.frm.edit_form.value=1; $(this).val('Batal Edit'); }">
+</form>
+<script>
+
+function save_soap_session()
+{
+  var diagnosa_s = $("#pengkajian_subjektif").val();
+  var diagnosa_o = $("#pengkajian_objektif").val();
+  var diagnosa_a = $("#pengkajian_assesment").val();
+  var diagnosa_p = $("#planning").val();
+  var textarea_2 = $("#textarea_2").val();
+  var url = "?mod=patient_noheader&cmd=save_session_soap";
+  var data = {regpid:{REGPID}, diagnosa_s:diagnosa_s, diagnosa_o:diagnosa_o, diagnosa_a:diagnosa_a, diagnosa_p:diagnosa_p, textarea_2:textarea_2};
+  
+	$.post(url, data, function(res){
+		//console(res);
+	});
+}
+
+function open_edit()
+{
+	var edit = $('#edit_form').val();
+	if(edit == 1)
+	{
+		$(":input").each(function(){
+			var alt = $(this);
+			if(alt.attr("type")!= "button")
+				alt.attr("disabled","true");
+		});	
+	}
+	else
+	{
+		$(":input").each(function(){
+			var alt = $(this);
+			if(alt.attr("type")!= "button")
+				alt.removeAttr("disabled");
+
+			$('#btn_resep').removeAttr("disabled");
+            $('#btn_soap_template').removeAttr("disabled");
+            $('#btncari').removeAttr("disabled");
+            $('#btn-remove').removeAttr("disabled");
+
+
+		});
+	}
+}
+
+$('.flacc_wajah').click(function(){
+	var alt = $(this);
+	
+	$('.flacc_wajah').each(function(){
+		if(alt.attr("value") != $(this).attr("value"))
+			$(this).removeAttr("checked");	
+	});	
+		
+	if (alt.attr("checked")) {
+		$('#skala_wajah').val(alt.attr("value"));
+	}
+	else {
+		$('#skala_wajah').removeAttr("value");
+	}
+});	
+
+$('.flacc_kaki').click(function(){
+	var alt = $(this);
+	
+	$('.flacc_kaki').each(function(){
+		if(alt.attr("value") != $(this).attr("value"))
+			$(this).removeAttr("checked");	
+	});	
+		
+	if (alt.attr("checked")) {
+		$('#skala_kaki').val(alt.attr("value"));
+	}
+	else {
+		$('#skala_kaki').removeAttr("value");
+	}
+});	
+
+$('.flacc_aktivitas').click(function(){
+	var alt = $(this);
+	
+	$('.flacc_aktivitas').each(function(){
+		if(alt.attr("value") != $(this).attr("value"))
+			$(this).removeAttr("checked");	
+	});	
+		
+	if (alt.attr("checked")) {
+		$('#skala_aktivitas').val(alt.attr("value"));
+	}
+	else {
+		$('#skala_aktivitas').removeAttr("value");
+	}
+});	
+
+$('.flacc_menangis').click(function(){
+	var alt = $(this);
+	
+	$('.flacc_menangis').each(function(){
+		if(alt.attr("value") != $(this).attr("value"))
+			$(this).removeAttr("checked");	
+	});	
+		
+	if (alt.attr("checked")) {
+		$('#skala_menangis').val(alt.attr("value"));
+	}
+	else {
+		$('#skala_menangis').removeAttr("value");
+	}
+});
+
+$('.flacc_bersuara').click(function(){
+	var alt = $(this);
+	
+	$('.flacc_bersuara').each(function(){
+		if(alt.attr("value") != $(this).attr("value"))
+			$(this).removeAttr("checked");	
+	});	
+		
+	if (alt.attr("checked")) {
+		$('#skala_bersuara').val(alt.attr("value"));
+	}
+	else {
+		$('#skala_bersuara').removeAttr("value");
+	}
+});
+
+function popup_addicd(){
+    var key = $('#keycari').val();
+    NewWindow('?mod=cari_icd10&pid={VPID}&regpid={VREGPID}&key='+key+'&did={VDID}&fnew={fnew}&{SID}','cari_icd10',925,600,'yes');
+}
+
+function cek_diagnosa_icd10(kode){
+    console.log('cari kode : '+kode);
+  $('.icd_utama').each(function(index, value){
+    var icd = $("#utama_"+(index+1)).attr('data-icd_code');
+      console.log(icd);
+      if(kode==icd){
+        return false;
+      }
+  });
+  $('.icd_tambahan').each(function(index, value){
+     
+      var icd = $("#tambahan_"+(index+1)).attr('data-icd_code');
+      console.log(icd);
+      if(kode==icd){
+        return false;
+      }
+  });
+
+  return true;
+}
+
+var ret;
+function insert_icd10_patient(regpid,icdid,status,is_utama){
+  console.log('insert data icd10');
+  $.ajax({
+      url: "?mod=patient_icd_noheader&cmd=insert_dataIcd10" ,
+      data :{
+        regpid:regpid,
+    icdid:icdid,
+    status:status,
+    is_utama:is_utama,
+      },
+      dataType :"json",
+      success : function(data){
+          console.log(data);
+          if(data.success==true){
+            //alert(data.message);
+            // window.reload();
+            //location.reload(); 
+            ret = true;
+            return  ret;
+          }else{
+            alert(data.message);
+            ret = false;
+            return ret;
+          }
+      }
+    });
+    //console.log(ret); 
+    //return ret; 
+}
+
+function isi_object(isi,vid)
+{		
+	if(isi=='soap')
+	{
+		$.post('?mod=doctor_soap_template&cmd=get_template_soap&{SID}', {id:vid}, 
+			function(data) {
+				$('#pengkajian_subjektif').val(data.s);
+				$('#pengkajian_objektif').val(data.o);
+				$('#pengkajian_assesment').val(data.a);
+				$('#planning').val(data.p);
+				
+				return false;
+			}, 'json'
+		);
+	}
+}
+
+function multiselect_collect(){
+	var foo = ""; 
+	$('#select-from option').each(function(i){ 
+	  foo.append($(this).attr('data-icdid')+','+$(this).attr('data-status')+','+$(this).attr('data-is_tambahan')+','+$(this).attr('data-kode')+';');
+	});
+	$('#icd_selected').val(foo);
+	console.log(foo);
+}
+
+$(document).ready(function(){
+// 	BEGIN DOCUMENT RAEDY
+
+	$(":input").each(function(){
+		var alt = $(this);
+		if(alt.attr("type")!= "button")
+			alt.attr("disabled","true");
+	});
+
+	$('#select-from option').attr('selected', '');
+	
+
+
+	 //autocomplete for icd10
+  $("#keycari").autocomplete("?mod=patient_icd_noheader&cmd=serach_icd10", {
+        minChars: 3,
+      width: 350,
+      mustMatch: true
+    });
+
+  $("#keycari").result(function(event, data, formatted) {
+    // console.log('result: '+data);
+    if (data) {
+        var kode = data[1];
+        //console.log(data);
+        //console.log(aui);
+      //alert(data);
+      // var regpid = document.getElementById('regpid').value;
+      var regpid = $('#regpid').val();
+      var pid = document.getElementById('pid').value;
+      // var did = document.getElementById('did').value;
+      var ok; 
+      $.post('?mod=patient_icd_noheader&cmd=get_icd10',{kode:kode},
+              function(data) {
+                  var hasil = $.evalJSON(data);
+                  console.log('clean');
+                  console.log('status : '+hasil[0].status);
+                  console.log('kode   : '+hasil[1].kode);
+                  console.log('icdid  : '+hasil[1].icdid);
+                  console.log('nama   : '+hasil[1].nama);
+                  console.log('regpid : '+regpid);
+                  console.log('pid    : '+pid);
+                  // console.log('did    : '+did);
+
+                  if(hasil[0].status=='1'){   
+                      if(cek_diagnosa_icd10(hasil[1].kode) == true){
+
+                        var is_tambahan = $('#is_tambahan').attr('checked')?false:true;
+                        var prefix  = (is_tambahan==true)?'Utama':'Tambahan';
+                        console.log(hasil[1].kode+' - '+hasil[1].nama);
+                        // $('#pengkajian_assesment').val($('#pengkajian_assesment').val()+ hasil[1].kode+' - '+hasil[1].nama+'\n');
+                         $("#select-from").append('<option name="select-icd[]" value="'+ hasil[1].kode+'"  data-kode="'+ hasil[1].kode+'"  data-is_tambahan="'+is_tambahan+'" data-status="'+hasil[0].status+'" data-icdid="'+hasil[1].icdid+'" ><strong>'+ prefix+ '</strong> : '+hasil[1].kode+' - '+hasil[1].nama+'</option>');
+                        // $('#diagnosa_a').val(function(_, val){
+                        //     return val + hasil[1].kode+' - '+hasil[1].nama+'<br/>'; 
+                        // }); 
+                      
+                        //insert_icd10_patient(regpid,hasil[1].icdid,hasil[0].status,is_tambahan);
+                        console.log('ret : '+ret);
+                      
+                        //location.reload();
+                        document.getElementById('keycari').value='';
+
+                      }
+                      else{
+                        alert("Kode ICD 10: "+kode+" Sudah ada di list");
+                        document.getElementById('keycari').value='';
+                      }
+                  }else {
+                    alert('Parameter tersebut tidak tersedia di sistem !');
+                    document.getElementById('keycari').value='';
+                  }
+              }
+      );   
+    } 
+  });
+
+	$('#btn-remove').click(function(){
+        $('#select-from option:selected').each( function() {
+            $(this).remove();
+        });
+    });
+
+	$('#btn_simpan').click(function(){
+		// ?mod=igd_pengkajian&cmd=act_dokter_pengkajian&mode={VMODE}&{SID}
+		$('#select-from option').attr('selected', 'selected');
+		$('#icd_selected').val('');
+		var allVals = [];
+        $('#select-from option').each(function(index,obj){
+        	item = {}
+            item ["kode"]            = $('#select-from option').attr('data-kode');
+            item ["is_tambahan"]     = $('#select-from option').attr('data-is_tambahan');
+            item ["status"]          = $('#select-from option').attr('data-status');
+            item ["icdid"]           = $('#select-from option').attr('data-icdid');
+            allVals.push(item);
+        });
+        console.log(allVals);
+        console.log(JSON.stringify(allVals));
+		$('#icd_selected').val(JSON.stringify(allVals));
+	
+	});
+
+
+	
+// 	END DOCUMENT RAEDY
+});
+
+
+</script>
+<!--end igd_dokter_pengkajian.html

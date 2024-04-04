@@ -1,0 +1,81 @@
+<!-- popup_opbal.html -->
+<div class="general-container">
+    <form method="post" name="form1" id="form1" class="forms">
+        <input type="hidden" name="doc_id" id="doc_id" value="{VDOC_ID}" />
+        <input type="hidden" name="cbiid" id="cbiid" value="{VCBIID}" />
+        <input type="hidden" name="tahun_pajak" id="tahun_pajak" value="{YEAR}" />
+        <header>Setup Opening Balance {YEAR}</header>
+        <div class="padding-10 form-bg">
+            <fieldset>
+                <div>
+                    <label>Doctor Name</label>
+                    <span>{VDOC_NAME}</span>
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label>Gross Income</label>
+                    <input type="text" name="opbal_gross" id="opbal_gross" />
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label>Income Tax (Pph21)</label>
+                    <input type="text" name="opbal_tax" id="opbal_tax" />
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <div class="left">
+                <input class="btn btn-default" type="button" value="Close" onclick="window.close();" />
+            </div>
+            <input class="btn btn-primary" type="button" value="Save" onclick="proses_update();" />
+        </footer>
+    </form>
+</div>
+<script type="text/javascript">
+
+function proses_update(){
+    
+    var opbal_gross = $('#opbal_gross').val();
+    
+    var opbal_tax = $('#opbal_tax').val();
+    
+    var doc_id = $('#doc_id').val();
+
+    var cbiid = $('#cbiid').val();
+
+    var tahun_pajak = $('#tahun_pajak').val();
+    
+    $.post('?mod=doctor_ap_popup&cmd=update_opening_balance',{opbal_gross:opbal_gross,opbal_tax:opbal_tax, doc_id:doc_id, cbiid:cbiid, tahun_pajak:tahun_pajak},
+        function(data){
+            var hasil = $.evalJSON(data);
+            //alert(hasil.tax+' '+ hasil.gross);
+            
+            opbal_tax = (isNaN(parseFloat(opbal_tax)))?0:parseFloat(opbal_tax);
+            opbal_gross = (isNaN(parseFloat(opbal_gross)))?0:parseFloat(opbal_gross);
+            
+            total_gross = parseFloat(restoreMoneyValueFloat(window.opener.document.getElementById('myprev_gross'))) + opbal_gross;
+            total_tax = parseFloat(restoreMoneyValueFloat(window.opener.document.getElementById('prev_tax'))) + opbal_tax;
+            
+            window.opener.document.getElementById('opbal_gross').innerHTML = float2FormatMoney(hasil.gross); 
+            window.opener.document.getElementById('prev_gross').innerHTML = float2FormatMoney(total_gross);
+            window.opener.document.getElementById('myprev_gross').value = float2FormatMoney(total_gross);
+			
+
+
+            window.opener.document.getElementById('opbal_tax').innerHTML = float2FormatMoney(hasil.tax); 
+            window.opener.document.getElementById('myprev_tax').innerHTML = float2FormatMoney(total_tax);
+            window.opener.document.getElementById('prev_tax').value = total_tax;
+
+
+	       window.opener.calculate_total_all();
+	       window.opener.calculate_gross_income();
+
+
+
+            window.close();
+            
+        });
+}
+</script>

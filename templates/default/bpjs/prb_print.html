@@ -1,0 +1,126 @@
+<!-- B:prb_print.html -->
+
+<style type="text/css">
+  @media print {
+    #previews {
+      margin: 20px;
+    }
+  }
+  #lhd {border : none !important;}
+  
+  #lhd .lgo {
+    margin : 0px 25px 5px 0;
+    height : auto; 
+    width : auto; 
+  }
+  #lhd .lgo img {height:35px;}
+  
+  #lhd .ttl {padding-top : 0;}
+  #lhd .ttl span.nme {
+    font-size : 12pt;
+    font-weight : bold;
+  }
+  
+  #lhd span.rgt{
+    float: right;
+    font-size : 11pt;
+    font-weight : bold;
+  }
+  
+  table.data_prb td {
+    font-size : 10pt; 
+    padding: 3px 4px;
+  }
+  
+  table.data_prb td table.data_obat td {
+    font-size : 8pt;
+  }
+  
+  #ftr {font-size : 10pt;}
+</style>
+
+<div id="functions">
+  <ul>
+    <li><a href="#" onClick="window.print();">Print</a></li>
+    <li><a href="#" onClick="window.close();">Close</a></li>
+  </ul>
+</div>
+<div id="previews">
+  <div id="lhd">
+    <div class="lgo">
+      <img src="images/logobpjs.jpg">
+    </div>
+    <div class="ttl">
+      <span class="nme">{TITLE}</span>
+      <span class="nme">{VNAMA_RS}</span>
+    </div>
+    <span class="rgt">
+      No. SRB {VNO_SURAT}<br>
+      Tanggal {VTGL_SRB}
+    </span>
+  </div>
+  <table width="100%" class="data_prb">
+    <colgroup>
+      <col width="19%">
+      <col width="2%">
+      <col width="30%">
+      <col width="39%">
+    </colgroup>
+    <tr>
+      <td>Kepada Yth</td>
+      <td colspan="2">: {VDPJP}</td>
+      <td>&nbsp;</td>
+    </tr>
+    <tr>
+      <td colspan="3">&nbsp;</td>
+      <td rowspan="9">{VOBAT}</td>
+    </tr>
+    <tr>
+      <td colspan="3">
+        Mohon Pemeriksaan dan Penanganan Lebih Lanjut :
+      </td>
+    </tr>
+    <tr>
+      <td>No. Kartu</td>
+      <td>:</td>
+      <td>{VNO_KARTU}</td>
+    </tr>
+    <tr>
+      <td>Nama Peserta</td>
+      <td>:</td>
+      <td>{VNAMA_PESERTA} ({VJK})</td>
+    </tr>
+    <tr>
+      <td>Tgl. Lahir</td>
+      <td>:</td>
+      <td>{VTGL_LAHIR}</td>
+    </tr>
+    <tr>
+      <td>Diagnosa</td>
+      <td>:</td>
+      <td>{VDIAGNOSA}</td>
+    </tr>
+    <tr>
+      <td>Keterangan</td>
+      <td>:</td>
+      <td>{VKETERANGAN}</td>
+    </tr>
+    <tr>
+      <td colspan="3">Saran Pengelolaan Lanjutan di FKTP : </td>
+    </tr>
+    <tr>
+      <td colspan="3" style="padding-left:20px;">{VSARAN}</td>
+    </tr>
+  </table>
+  <div id="ftr" class="tp2" style="margin-bottom:0;">
+    <div class="wpr" style="width:60% !important;">
+      <div style="margin-left:0;padding-left:0;height:30px;">Demikian atas bantuannya, diucapkan banyak terimakasih.</div>
+      <div style="margin-left:0;padding-left:0;font-size:7pt;">Tgl. Cetak : {VTGL_TODAY}</div>
+    </div>
+    <div class="wpr" style="width:40% !important;">
+      <div style="height:30px;">Mengetahui,</div>
+      <div><u>{VMENGETAHUI}</u></div>
+    </div>
+  </div>
+</div>
+<!-- E:prb_print.html -->

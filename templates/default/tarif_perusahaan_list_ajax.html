@@ -1,0 +1,359 @@
+<script language="javascript">
+
+//fungsi ketika value Margin OP berubah----------------
+function UbahMargOP(baris)
+{
+	var hitungpersen;
+	var hasilnya;
+	hitungpersen  = parseFloat(document.keyform.harga_dasar[baris].value) * parseFloat(document.keyform.persenop[baris].value) / 100;
+	hasilnya = parseFloat(document.keyform.harga_dasar[baris].value) + parseFloat(hitungpersen);
+	document.keyform.sellingop[baris].value = hasilnya;
+	document.keyform.hargaop[baris].value = hitungpersen;
+}
+
+//fungsi ketika value Margin IP berubah----------------
+function UbahMargIP(baris)
+{
+	var hitungpersen;
+	var hasilnya;
+	hitungpersen  = parseFloat(document.keyform.harga_dasar[baris].value) * parseFloat(document.keyform.persenip[baris].value) / 100;
+	hasilnya = parseFloat(document.keyform.harga_dasar[baris].value) + parseFloat(hitungpersen);
+	document.keyform.sellingip[baris].value = hasilnya;
+	document.keyform.hargaip[baris].value = hitungpersen;
+}
+
+//fungsi ketika value Harga OP berubah-----------------
+function UbahHargOP(baris)
+{
+	var hitungpersen;
+	var hasilnya;
+	hitungpersen  = (parseFloat(document.keyform.hargaop[baris].value) / parseFloat(document.keyform.harga_dasar[baris].value)) * 100;
+	hasilnya =  parseFloat(document.keyform.hargaop[baris].value) + parseFloat(document.keyform.harga_dasar[baris].value);
+	document.keyform.persenop[baris].value = hitungpersen;
+	document.keyform.sellingop[baris].value = hasilnya;
+}
+
+//fungsi ketika value Harga IP berubah-----------------
+function UbahHargIP(baris)
+{
+	var hitungpersen;
+	var hasilnya;
+	hitungpersen  = (parseFloat(document.keyform.hargaip[baris].value) / parseFloat(document.keyform.harga_dasar[baris].value)) * 100;
+	hasilnya =  parseFloat(document.keyform.hargaip[baris].value) + parseFloat(document.keyform.harga_dasar[baris].value);
+	document.keyform.persenip[baris].value = hitungpersen;
+	document.keyform.sellingip[baris].value = hasilnya;
+}
+
+//fungsi ketika value Selling OP berubah---------------
+function UbahSellOP(baris)
+{
+	var hitungpersen;
+	var selisih;
+	hitungpersen  = ((parseFloat(document.keyform.sellingop[baris].value) - parseFloat(document.keyform.harga_dasar[baris].value)) / parseFloat(document.keyform.harga_dasar[baris].value))*100;
+	selisih =  parseFloat(document.keyform.sellingop[baris].value) - parseFloat(document.keyform.harga_dasar[baris].value);
+	document.keyform.persenop[baris].value = hitungpersen;
+	document.keyform.hargaop[baris].value = selisih;
+}
+
+//fungsi ketika value Selling IP berubah---------------
+function UbahSellIP(baris)
+{
+	var hitungpersen;
+	var selisih;
+	hitungpersen  = ((parseFloat(document.keyform.sellingip[baris].value) - parseFloat(document.keyform.harga_dasar[baris].value)) / parseFloat(document.keyform.harga_dasar[baris].value))*100;
+	selisih =  parseFloat(document.keyform.sellingip[baris].value) - parseFloat(document.keyform.harga_dasar[baris].value);
+	document.keyform.persenip[baris].value = hitungpersen;
+	document.keyform.hargaip[baris].value = selisih;
+}
+
+function removeThis(id)
+{
+	$("#"+id).remove();
+}
+
+function setTozero(nama)
+{
+	if(nama=='margin_op_persen')
+	{
+		document.getElementById('margin_op_rp').value = 0;
+	}
+	else if(nama=='margin_ip_persen')
+	{
+		document.getElementById('margin_ip_rp').value = 0;
+	}
+	else if(nama=='margin_op_rp')
+	{
+		document.getElementById('margin_op_persen').value = 0;
+	}
+	else if(nama=='margin_ip_rp')
+	{
+		document.getElementById('margin_ip_persen').value = 0;	
+	}
+}
+
+function resetIt()
+{
+	kode_brg = document.keyform.kode_brg;
+	sellingop = document.keyform.sellingop;
+	sellingip = document.keyform.sellingip;
+	hsellingop = document.keyform.hsellingop;
+	hsellingip = document.keyform.hsellingip;	
+	marginop = document.keyform.persenop;
+	marginip = document.keyform.persenip;
+	marginoprp = document.keyform.hargaop;
+	marginiprp = document.keyform.hargaip;
+
+	if(!kode_brg.length || kode_brg.length == 1)
+	{
+			sellingop[0].value =  hsellingop[0].value;
+			sellingip[0].value =  hsellingip[0].value;
+			// Reset
+			marginop[0].value = 0;
+			marginip[0].value = 0;						
+			marginoprp[0].value = 0;
+			marginiprp[0].value = 0;
+	}	else {
+		for (var loop = 0; loop<kode_brg.length; loop++)
+		{		
+				sellingop[loop].value =  hsellingop[loop].value;
+				sellingip[loop].value =  hsellingip[loop].value;
+				// Reset
+				marginop[loop].value = 0;
+				marginip[loop].value = 0;						
+				marginoprp[loop].value = 0;
+				marginiprp[loop].value = 0;
+		}
+	}
+}
+
+
+function set__(id)
+{
+	var hasil = 0;
+	kode_brg = document.keyform.kode_brg;	
+	nama_brg = document.keyform.nama_brg;
+	kode_satuan = document.keyform.kode_satuan
+	sellingop = document.keyform.sellingop;
+	sellingip = document.keyform.sellingip;
+	marginop = document.keyform.persenop;
+	marginip = document.keyform.persenip;
+	marginoprp = document.keyform.hargaop;
+	marginiprp = document.keyform.hargaip;
+	hargadsr = document.keyform.harga_dasar;
+//r_kosong = document.frm2.r_kosong.value;
+
+	if(document.getElementById('kode_brg')===undefined || document.getElementById('kode_brg')===null)
+	{
+		alert('undefined');
+	}
+	else
+	{		
+		<!-- if else kode_brg.length -->
+		if(!kode_brg.length || kode_brg.length == 1)
+		{
+		
+					if(document.getElementById('margin_op_persen').value!="")
+					{
+						//$ppn = (($ppn/100) * $tot);
+						// OP <<
+						op = parseFloat(hargadsr[0].value);
+						mop = parseFloat(document.getElementById('margin_op_persen').value);
+						hasil = (((mop/100)*op)+op);			
+						sellingop[0].value = hasil;
+						marginop[0].value = document.getElementById('margin_op_persen').value;
+						// >>
+					}
+					
+					if(document.getElementById('margin_ip_persen').value!="")
+					{
+						// IP <<
+						ip = parseFloat(hargadsr[0].value);
+						mip = parseFloat(document.getElementById('margin_ip_persen').value);
+						hasil2 = (((mip/100)*ip)+ip);			
+						sellingip[0].value = hasil2;
+						marginip[0].value = document.getElementById('margin_ip_persen').value;						
+						// >>
+					}
+					
+					if(document.getElementById('margin_op_rp').value!="")
+					{
+						// OP <<
+						op = parseFloat(hargadsr[0].value);
+						mop = parseFloat(document.getElementById('margin_op_rp').value);
+						hasil = (((mop/100)*op)+op);			
+						sellingop[0].value = hasil;
+						marginoprp[0].value = document.getElementById('margin_op_rp').value;						
+						// >>
+					}
+						
+					if(document.getElementById('margin_ip_rp').value!="")
+					{
+						// IP <<
+						ip = parseFloat(hargadsr[0].value);
+						mip = parseFloat(document.getElementById('margin_ip_rp').value);
+						hasil2 = (((mip/100)*ip)+ip);			
+						sellingip[0].value = hasil2;
+						marginiprp[0].value = document.getElementById('margin_ip_rp').value;												
+						// >>
+					}
+		}	
+		else 
+		{
+			<!-- looping kode_brg row -->
+			for (var loop = 0 ; loop<kode_brg.length; loop++)
+			{		
+					if((document.getElementById('margin_op_persen').value!="0")&&(document.getElementById('margin_op_persen').value!=null))
+					{
+						//$ppn = (($ppn/100) * $tot);
+						// OP <<
+						op = parseFloat(hargadsr[loop].value);
+						mop = parseFloat(document.getElementById('margin_op_persen').value);
+						persenoprp = (mop*op/100);
+						hasil = (persenoprp+op);	
+						marginoprp[loop].value = persenoprp;
+						sellingop[loop].value = hasil;
+						marginop[loop].value = document.getElementById('margin_op_persen').value;
+						// >>
+					}
+					
+					if((document.getElementById('margin_ip_persen').value!="0")&&(document.getElementById('margin_ip_persen').value!=null))
+					{
+						// IP <<
+						ip = parseFloat(hargadsr[loop].value);
+						mip = parseFloat(document.getElementById('margin_ip_persen').value);
+						perseniprp = (mip*ip/100);
+						hasil2 = (perseniprp+ip);	
+						marginiprp[loop].value = perseniprp;		
+						sellingip[loop].value = hasil2;
+						marginip[loop].value = document.getElementById('margin_ip_persen').value;
+						// >>
+					}
+					
+					if((document.getElementById('margin_op_rp').value!="0")&&(document.getElementById('margin_op_rp').value!=null))
+					{
+						// OP <<
+						op = parseFloat(hargadsr[loop].value);
+						mop = parseFloat(document.getElementById('margin_op_rp').value);
+						hasil = (mop+op);			
+						persenop = ((mop/op)*100);
+						marginop[loop].value = persenop;
+						sellingop[loop].value = hasil;
+						marginoprp[loop].value = document.getElementById('margin_op_rp').value;						
+						// >>
+					}
+					
+					if((document.getElementById('margin_ip_rp').value!="0")&&(document.getElementById('margin_ip_rp').value!=null))
+					{
+						// IP <<
+						ip = parseFloat(hargadsr[loop].value);
+						mip = parseFloat(document.getElementById('margin_ip_rp').value);
+						hasil2 = (mip+ip);			
+						persenip = ((mip/ip)*100);
+						marginip[loop].value = persenip;
+						sellingip[loop].value = hasil2;
+						marginiprp[loop].value = document.getElementById('margin_ip_rp').value;
+						// >>
+					}
+					
+			}
+			<!-- end looping kode_brg row -->
+		}
+		<!-- end if else kode_brg.length -->		
+	}
+}
+</script>
+<script language="javascript">
+// simpan items
+$('#btn_simpan_item').click(function() {	
+	var post = $('#keyform').serialize();
+	var dataString = post;	
+	$.ajax({
+		type: "POST",
+		url: "?mod=tarif_perusahaan_ajax&cmd=simpan_items&{SID}",
+		data: dataString,
+		dataType: "json",
+		success: function(msg) {
+			if(msg.status=='ok')
+			{
+			    $("div#content").fadeOut(300); 
+                $("select#fgid").val(""); 
+				//window.location.replace('index.php?mod=tarif_perusahaan&cmd=tarif_perusahaan_list&{SID}');
+			}
+			else
+			{
+				alert(msg.status);
+			}
+		}
+	});
+});
+
+
+$("input#search").keyup(function(event)
+{
+    var img = "<tr><td align=\"center\" colspan=\"10\"<img src=\"images/ajax-loader.gif\"></td></tr>";
+    $("tbody#tablebody").empty().append(img);
+    
+    var srch = $(this);
+    
+    $.ajax({
+		type: "POST",
+		url: "?mod=tarif_perusahaan_ajax&cmd=cari_barang&{SID}",
+		data: {"namabrg" : srch.val(),
+               "fgid"  : $("input#grupid").val()		  
+		},
+		success: function(msg) {
+		    if (msg != "")
+            {  
+			     $("tbody#tablebody").empty().append(msg);
+            }
+            else
+            {
+                $("tbody#tablebody").empty().append("<tr><td colspan=\"11\" style=\"font-size:15px\"><b>tidak ada data</b></td></tr>");
+            }
+            
+		}
+	});
+});
+
+</script>
+<div class="listing">
+<table width="100%" id="mytable">
+  <thead> 
+    <tr>
+        <th width="50" align="center">{NO}</th>
+        <th align="center" width="110">{ITEM_NAME}</th>
+		<th width="118" align="center">{SATUAN}</th>
+		<th width="118" align="center">{HARGADSR}</th>			
+		<th width="139" align="center">{MARGIN_OP}&nbsp;%</th>
+		<th width="81" align="center">{MARGIN_IP}&nbsp;%</th>
+		<th width="139" align="center">{MARGIN_OP_RP}</th>
+		<th width="81" align="center">{MARGIN_IP_RP}</th>
+        <th width="139" align="center">{SELLING_OP}</th>
+		<th width="81" align="center">{SELLING_IP}</th>
+    </tr>
+  </thead>
+  <tbody id="tablebody">
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr> 
+    <td align="center">{VNO}&nbsp;</td>
+    <td align="left"><input type="text" name="nama_brg" id="nama_brg" value="{VITEM_NAME}" readonly="readonly" /></td>
+    <td align="center">{VSATUAN}&nbsp;</td>
+    <td align="right">{VHARGADSR}</td>
+    <td align="right">{VMARGIN_OP}&nbsp;</td>
+    <td align="right">{VMARGIN_IP}&nbsp;</td>
+    <td align="right">{VMARGIN_OP_RP}&nbsp;</td>
+    <td align="right">{VMARGIN_IP_RP}&nbsp;</td>	
+    <td align="right">{VSELLING_OP}&nbsp;</td>
+    <td align="right">{VSELLING_IP}&nbsp;</td>	
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  </tbody>
+	<tfoot>
+		<td colspan="10" align="right">&nbsp;{PREVNEXT}&nbsp;</td>
+	</tfoot>
+</table>
+<div align="right">
+<input type="hidden" name="save" id="save" value="" />
+<input type="button" name="btn_simpan_item" id="btn_simpan_item" {DISABLE} value="{Simpan Item}" onclick="document.getElementById('save').value='ok';">
+</div>
+</div>

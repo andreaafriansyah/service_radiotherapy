@@ -1,0 +1,37 @@
+<!-- START report_jangmed.html -->
+<h1>Report Options</h1>
+<form action="print_no_style.php?mod=report_jangmed&cmd=gen_report_jangmed" method="post" style="width: 700px;" class="centered">
+<table width="100%">
+          <tr>
+              <td class="label" width="15%">Type</td>
+              <td>
+              {JANGMED_TYPE}
+            </td>
+              <td class="label" width="15%">Period</td>
+              <td>
+              <select name="d">
+                 {D} 
+              </select>
+              <select name="m">
+                 {M} 
+              </select>
+              <select name="y">
+                 {Y} 
+              </select>
+               Until 
+              <select name="d2">
+                 {D2} 
+              </select>
+              <select name="m2">
+                 {M2} 
+              </select>
+              <select name="y2">
+                 {Y2} 
+              </select>
+            </td>
+          </tr>
+        </table>
+          <input name="doSearch" type="submit" id="doSearch" value="Save to Excel" />
+  <input name="doSearch" type="button" id="doSearch" value="      Close      " />
+</form>
+<!-- END report_jangmed.html -->

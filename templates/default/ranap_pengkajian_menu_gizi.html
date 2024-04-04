@@ -1,0 +1,18 @@
+<!-- START ranap_pengkajian_menu_gizi.html -->
+<style>
+	.ptab li { width: 25%; }
+  .vwrap { overflow: hidden; margin: 20px; }
+    .warning { color: #ff0000; display: block; background: #FCE8E7; border: 1px solid #EE7B75; font-size: 12px; font-family: 'Open Sans'; font-weight: bold; padding: 10px; margin: 5px; box-shadow: 0 0 2px rgba(0,0,0,.2); overflow: hidden; }
+    .warning .fa { font-size: 35px; float: left; margin-right: 10px; }
+
+    .information { color: #FFA129; display: block; background: #FAFFA0; border: 1px solid #FFCC00; font-size: 11px; font-family: 'Open Sans'; font-weight: bold; line-height: 1.5em; padding: 10px; margin: 5px; box-shadow: 0 0 2px rgba(0,0,0,.2); overflow: hidden; }
+    .information .fa { font-size: 35px; float: left; margin-right: 10px; }
+    
+</style>
+<ul class="tab">
+    <li><a href="?mod=ranap_pengkajian_gizi&cmd=asuhan_gizi&page=asuhan_gizi&regpid={VREGPID}&pid={VPID}&{SID}" {CURRENT_ASUHAN}>{ASUHAN}</a></li>
+    <li><a href="?mod=ranap_pengkajian_gizi&cmd=permintaan_konseling_gizi&page=permintaan_konseling_gizi&regpid={VREGPID}&pid={VPID}&{SID}" {CURRENT_KONSELING}>{KONSELING}</a></li>
+    <li><a href="?mod=ranap_pengkajian_gizi&cmd=recall&page=recall&regpid={VREGPID}&pid={VPID}&{SID}" {CURRENT_RECALL}>{RECALL}</a></li>
+    <li><a href="?mod=ranap_pengkajian_gizi&cmd=skrinning_must&page=skrinning_must&regpid={VREGPID}&pid={VPID}&{SID}" {CURRENT_SKRINNING}>{SKRINNING}</a></li>
+</ul>
+<!-- END ranap_pengkajian_menu_gizi.html -->

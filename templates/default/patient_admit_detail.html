@@ -1,0 +1,380 @@
+<!-- start patient_admit_detail -->
+<script language="JavaScript">
+function band()
+{
+	//a=prompt('Jumlah label yang akan di cetak ?','');
+	NewWindow('?mod=wirstband&regpid={REGPID}&{SID}','wirstband','350','100','no');
+	return false;
+}
+
+function set_val(id){
+	var datasplit = id.split("_");
+	if (datasplit[0] == 'editDiagnosa' ) {
+		var regpid = datasplit[1];
+		var pid    = datasplit[2];
+		NewWindow('?mod=patient_popup&cmd=edit_diagnosa_awal&act=tampil&regpid='+regpid+'&PID='+pid+'&{SID}','dokter','800','350','yes');
+	} else {
+		var pid    = datasplit[1];
+		var regpid = datasplit[0];
+		NewWindow('?mod=edit_kamar_reason&regpid='+regpid+'&pid='+pid+'&{sid}','kamar','800','350','yes');
+	}
+}
+
+function otorisasi(id){
+	var datasplit = id.split("_");
+	var pid    = datasplit[1];
+	var regpid = datasplit[0];
+	NewWindow("?mod=authentifikasi&mode=admin&autgid=6&id="+id+"&description=editkamar_regpid"+regpid+"_pid"+pid+"&{sid}", "ganti_status", 600, 500, "no");
+	return false;
+}
+
+function edit_diagnosa_awal(diagnosa){
+	diagnosa = diagnosa.trim();
+	
+	if (diagnosa==''){
+		NewWindow('?mod=patient_popup&cmd=edit_diagnosa_awal&act=tampil&regpid={VREGPID}&PID={VPID}&{SID}','dokter','800','350','yes');
+	} else {
+		var id = "editDiagnosa";
+		id += "_{VREGPID}";
+		id += "_{VPID}";
+		id += "_"+diagnosa;
+		//alert(id);return false;
+		NewWindow("?mod=authentifikasi&mode=admin&autgid=10&id="+id+"&description=editDiagnosa_regpid{VREGPID}_pid{VPID}_referrerNotes"+diagnosa+"&{SID}", "ganti_status", 600, 500, "no");
+	}
+	return false;
+}
+
+</script>
+<div style="margin: 0 5px">
+
+	<div style="float: left; width: 70%;">
+
+		<form class="forms">
+
+			<header>
+				<div class="search-toggle">{No.Urut} : {NOURUT}<!-- {VSTATUS} --></div>
+				Info Registrasi
+			</header>
+
+			<div class="padding-10 form-bg">
+				<fieldset class="fth">
+					<div>
+						<label>{NOREG}</label>
+						<span>{VNO._REGISTRASI}</span>
+					</div>
+				</fieldset>
+				<fieldset class="fth">
+					<div>
+						<label>{TGLREG}</label>
+						<span>{VTGL_REGISTRASI}</span>
+					</div>
+				</fieldset>
+				<fieldset class="fth">
+					<div>
+						<label>Tanggal Pulang</label>
+						<span>
+							<div class="function">
+								<a href="" title="Edit Tanggal Pulang" class="fas fa-edit" onclick="NewWindow('?mod=patient_noheader&cmd=edit_tanggal_pulang&regpid={REGPID}&pid={VPID}&{SID}','dokter','800','350','yes');return false;"></a>
+							</div>
+							{VTANGGAL_PULANG}
+						</span>
+					</div>
+				</fieldset>
+				<fieldset class="fth">
+					<div>
+						<label>{PETUGAS_REGISTRASI}</label>
+						<span>{VPETUGAS_REGISTRASI}</span>
+					</div>
+				</fieldset>
+
+				<fieldset style="display: {VDISP_DIAG};">
+					<div>
+						<label>{CATATAN_RUJUKAN}</label>
+						<span>
+							<div class="function">
+								<a href="#" class="fas fa-edit" title="Edit Diagnosa" onclick="edit_diagnosa_awal('{VCATATAN_RUJUKAN}');"></a>
+							</div>
+							{VCATATAN_RUJUKAN}&nbsp;&nbsp;
+						</span>
+					</div>
+				</fieldset>
+
+				<!-- BEGIN DYNAMIC BLOCK: other -->
+				<fieldset class="hlf">
+					<div>
+						<label>{DEPT}</label>
+						<span style="display: {SHW_URUT1};">{VDEPT} <!-- {WLIST} --></span>
+						<span style="display: {SHW_URUT2};">{VDEPT}</span>
+					</div>
+				</fieldset>
+				<fieldset class="hlf">
+					<div>
+						<label>{DOCTOR}</label>
+						<span>
+							<div class="function">
+								<a style="display:{display_ugd}" class="fas fa-edit" href=""
+		         onclick="NewWindow('?mod=edit_kamar_reason&doctor_id={DOCTOR_ID}&regpid={REGPID}&pid={VPID}&halo={halo}&{SID}','dokter','800','500','yes');return false;"></a>
+		     				</div>
+							{VDOCTOR} 
+						</span>
+					</div>
+				</fieldset>
+				<!-- END DYNAMIC BLOCK: other -->
+
+				<!-- BEGIN DYNAMIC BLOCK: odc -->
+				<fieldset class="">
+					<div>
+						<label>{DOCTOR}</label>
+						<span>
+							<div class="function">
+								 <a href="" title="Edit Dokter" class="fas fa-edit"
+				         onclick="NewWindow('?mod=edit_kamar_reason&doctor_id={DOCTOR_ID}&regpid={REGPID}&tipe=inap&pid={VPID}&halo=odcdokter&{SID}','dokter','800','500','yes');return false;"></a>
+							</div>
+							{VDOCTOR}
+						</span>
+					</div>
+				</fieldset>
+				<!-- END DYNAMIC BLOCK: odc -->
+
+				<fieldset class="hlf">
+					<div>
+						<label>{DIRUJUK_OLEH}</label>
+						<span>{VDIRUJUK_OLEH}</span>
+					</div>
+				</fieldset>
+
+				<fieldset class="hlf">
+					<div>
+						<label>{PERUSAHAAN_/_ASURANSI}</label>
+						<span>{VPERUSAHAAN_/_ASURANSI}</span>
+					</div>
+				</fieldset>
+
+
+<table>
+		<!-- BEGIN DYNAMIC BLOCK: inap -->
+		<tr>
+			<td class="label">{DOCTOR}</td>
+			<td>
+				 {VDOCTOR} <a href=""
+		         onclick="NewWindow('?mod=edit_kamar_reason&doctor_id={DOCTOR_ID}&regpid={REGPID}&pid={VPID}&halo=dokter&{SID}','dokter','800','500','yes');return false;"> 
+		         [ Ubah {Dokter} ]</a>	</td> 
+			<td width="20%" class="label" style="background:#ccffcc">&nbsp;</td>
+		</tr>
+		<tr>
+			<td class="label">
+				 {KELAS}	</td>
+			<td>
+				 {VKELAS}	</td>
+			<td width="20%" class="label" style="background:#ccffcc">&nbsp;</td>
+		</tr>
+		<tr>
+			<td class="label">
+				 {KAMAR_/_RUANG}	</td>
+			<td>
+				 {VKAMAR_/_RUANG}	</td>
+			<td width="20%" class="label" style="background:#ccffcc">&nbsp;</td>
+		</tr>
+		<tr>
+			<td class="label">
+				 {NO._TEMPAT_TIDUR}	</td>
+			<td>
+					 {VNO._TEMPAT_TIDUR}	</td>
+			<td width="20%" class="label" style="background:#ccffcc">&nbsp;</td>
+		</tr>
+		<tr>
+			<td class="label">
+				 {KLS_MIN}	</td>
+			<td>
+				 {VKLS_MIN}	</td>
+			<td width="20%" class="label" style="background:#ccffcc">&nbsp;</td>
+		</tr>
+		<tr style="display:{SHOWEDITMOM}">
+			<td class="label">
+				 {EDIT_MOM}	</td>
+			<td>
+
+		        <a style="display: {HIDEMCU}" href="#" onclick="NewWindow('?mod=mom_child&cmd=list_mom_child&regpid={REGPID}&pid={VPID}&{SID}', 'mom_child', '800', '500', 'yes');return false;">{EDIT_MOM}</a>
+			<td width="20%" class="label" style="background:#ccffcc">&nbsp;</td>
+		</tr>
+		<tr>
+			<td class="label">ICD IGD</td>
+			<td>{VICD_IGD}</td>
+		</tr>
+		<!-- END DYNAMIC BLOCK: inap -->
+
+</table>
+
+			</div>
+
+		<table width="100%">
+
+		 {VIP_POSITION}
+
+
+
+
+		<tr style="display:{DISP_EMGTYPE}">
+			<td class="label">
+				 {Emergency_Type}	</td>
+			<td class="label">
+				 {VEmergency_Type}	</td>
+			<td width="20%" class="label" style="background:#ccffcc">&nbsp;</td>
+		</tr>
+
+			{RUJUK} 
+
+
+
+
+			<tr style="display : {VDISPH_OTC}">
+				<td class="label">
+					{ALAMAT_BEBAS}
+				</td>
+				<td>
+					{VALAMAT_BEBAS}
+				</td>
+				<td width="20%" class="label" style="background:#ccffcc">&nbsp;</td>
+			</tr>
+			<tr style="display : {VDISPH_OTC}">
+				<td class="label">
+					{PHONE_MOBILE_NR2}
+				</td>
+				<td>
+					{VPHONE_MOBILE_NR}
+				</td>
+				<td width="20%" class="label" style="background:#ccffcc">&nbsp;</td>
+			</tr>
+
+				<tr style="display : {VDISP}">
+					<td class="label">
+						 {PENJAMIN_A}			</td>
+					<td>
+						 {VPENJAMIN}			</td>
+					<td width="20%" class="label" style="background:#ccffcc">&nbsp;</td>
+				</tr>
+				<tr style="display : {VDISP}">
+					<td class="label">
+						 {NOPEG}			</td>
+					<td>
+						 {VNOPEG}		 <strong style="color:red">{VSEP}</strong>	</td>
+					<td width="20%" class="label" style="background:#ccffcc">&nbsp;</td>
+				</tr>
+				<tr style="display : {VDISP}">
+					<td class="label">
+						 {NAMAPEG}			</td>
+					<td>
+						 {VNAMAPEG}			</td>
+					<td width="20%" class="label" style="background:#ccffcc">&nbsp;</td>
+				</tr>
+				<tr style="display : {VDISP}">
+					<td class="label">
+						 {BAGIAN}			</td>
+					<td>
+						 {VBAGIAN}			</td>
+					<td width="20%" class="label" style="background:#ccffcc">&nbsp;</td>
+				</tr>
+				<tr style="display : {VDISP}">
+					<td class="label">
+						 {GROUP}			</td>
+					<td>
+						 {VGROUP}			</td>
+					<td width="20%" class="label" style="background:#ccffcc">&nbsp;</td>
+				</tr>
+				<tr style="display : {VDISP}">
+					<td class="label">
+						 {HUBPEG}			</td>
+					<td>
+						 {VHUBPEG}			</td>
+					<td width="20%" class="label" style="background:#ccffcc">&nbsp;</td>
+				</tr>
+
+			</table>
+			{BACK}
+
+			<hr>
+			<table width="100%" id="amenu">
+				<tr>
+					<td width='25%'>
+						{EDIT_P} 
+					</td>
+					<td width='25%'>
+						<input name="cetak" type="button" value="Cetak Label RM" onclick="NewWindow('?mod=wirstband2&pid={VPID}&regpid={VREGPID}&dept={VDEPT}&{SID}', 'wirstband', 600, {VPOPHEIGHT}, 'yes');" style="{DISP_BUTTON_PASIEN}"/>
+									</td>
+					<td width='25%'>
+						<input name="cetak" type="button" value="Cetak Cover RM" onclick="NewWindow('?mod=wirstband2&rm=2&pid={VPID}&regpid={VREGPID}&{SID}', 'wirstband', 600, {VPOPHEIGHT}, 'yes');" style="{DISP_BUTTON_PASIEN}"/>
+					</td>
+					<td width='25%'>
+						<input name="cetak" type="button" value="Cetak Label Gelang" onclick="NewWindow('?mod=wirstband2&rm=1&pid={VPID}&regpid={VREGPID}&{SID}', 'wirstband', 600, {VPOPHEIGHT}, 'yes');" style="{DISP_BUTTON_PASIEN}"/>
+					</td>
+				</tr>
+				<tr>
+					<td><input type="button" name="btnaskes" value="Penjamin Tambahan" style="background:#cccc00;{DISP_BUTTON_PASIEN}" onclick="NewWindow('?mod=penjamin_tambahan&amp;cmd=list_penjamin_tambahan&amp;regpid={VREGPID}&amp;pid={VPID}&amp;{SID}','paket_detail','1000','600','yes');" /></td>
+					<td><input name="cetak4" type="button" value="Print SEP" style="background:#ff6666;{DISP_BUTTON_PASIEN}" onclick="popFullScreen('?mod=kasir_controller_popup&amp;cmd=print_bpjs&amp;regpid={VREGPID}&amp;{SID}');" /></td>
+					<td><input name="cetak2" type="button" value="Print Kartu Pasien" onclick="NewWindow('?mod=print_pcard&amp;pid={VPID}&amp;{SID}', 'myname', 360, 222, false);" style="{DISP_BUTTON_PASIEN}"/></td>
+					<td><input name="cetak6" type="button" value="Print Antrian" onclick="popFullScreen('?mod=print_antrian&amp;cmd=print_antrian&amp;regpid={VREGPID}&amp;{SID}');" style="{DISP_BUTTON_PASIEN}"/></td>
+				</tr>
+				<tr>
+					<td>
+						<input name="cetak7" type="button" style="display:{VTRACER};{DISP_BUTTON_PASIEN}" value="Print Tracer" onclick="NewWindow('?mod=print_tracer&amp;regpid={VREGPID}&amp;dari_detail=yes&amp;{SID}', 'wirstband', 600, {VPOPHEIGHT}, 'yes');" />
+					</td>
+					<td>
+						<input name="bEditKeadaanKeluar" type="button" id="bEditKeadaanKeluar" onclick="NewWindow('?mod=editStatusKeadaanKeluar&amp;pid={VPID}&amp;regpid={VREGPID}&amp;{SID}', 'editStatusKeadaanKeluar', 360, 312, false);" value="Edit Status Keadaan Keluar" style="{DISP_BUTTON_PASIEN}"/>
+					</td>
+					<td>
+						<input name="cetak" type="button" value="Surat Keterangan Kesehatan" onclick="popFullScreen('printnew.php?mod=formulir_patient&cmd=print_surat_sehat&regpid={VREGPID}&{SID}');" >
+					</td>
+					<td><input name="cetak8" type="button" value="Form Masuk dan Keluar" onclick="popFullScreen('print_no_style.php?mod=formulir_patient&amp;cmd=patient_list_ops_add_r2mk&amp;pid={VPID}&amp;regpid={VREGPID}&amp;{SID}','myname'); return false;" style="display:none;" /></td>
+				</tr>
+				<tr>
+					<td> {CETAK_JP}</td>
+					<td>
+		        <input name="cetak3" type="button" value="Cetak Label Gelang Bayi" onclick="NewWindow('?mod=wirstband2&amp;from=gelang_bayi&amp;pid={VPID}&amp;regpid={VREGPID}&amp;{SID}', 'wirstband', 600, {VPOPHEIGHT}, 'yes');" style="display:none;" /></td>
+					<td>
+						<input name="cetak5" type="button" value="Print Slip Dokter" onclick="NewWindow('?mod=print_slip_dokter&amp;pid={VPID}&amp;regpid={VREGPID}&amp;{SID}', 'myname', 360, 530, 'yes');" style="display:none;" /></td>
+					<td>{FORMULIR_IP}</td>
+				</tr>
+				<tr>
+					<td>
+						<input name="cetak" type="button" value="Surat Kuasa" onclick="popFullScreen('?mod=surat_kuasa&pid={VPID}&regpid={VREGPID}','myname'); return false;" style="display:none;">
+					</td>
+					<td>
+						<input name="cetak" type="button" value="Print Pengantar" onclick="NewWindow('cetak.php?mod=kasir_controller_popup&cmd=print_pengantar&regpid={REGPID}&{SID}', 'rincian_biaya', 800, 800, 'yes');" style="display:none;" />
+					</td>
+					<td>
+						<input type="button" name="sk" value="Surat Keterangan" onclick="popFullScreen('cetak.php?mod=patient_noheader&cmd=print_surat_keterangan&regpid={VREGPID}&{SID}');" style="display:none;" />
+					</td>
+					<td>
+						<input type="button" name="skp" value="Surat Keterangan Perawatan" onclick="popFullScreen('cetak.php?mod=patient_noheader&cmd=print_surat_keterangan_perawatan&regpid={VREGPID}&{SID}');" style="display:none;" />
+					</td>
+				</tr>
+				<tr>
+					<td>
+						<input type="button" name="sks" value="Surat Keterangan Sakit" onclick="popFullScreen('cetak.php?mod=patient_noheader&cmd=print_surat_keterangan_sakit&regpid={VREGPID}&{SID}');" style="display:none;" />
+					</td>
+					<td>
+						<input type="button" name="skj" value="Surat Keterangan Jenazah" onclick="popFullScreen('cetak.php?mod=patient_noheader&cmd=print_surat_keterangan_jenazah&regpid={VREGPID}&{SID}');" style="display:none;" />
+					</td>
+					<td></td>
+					<td></td>
+				</tr>
+			</table>
+
+			<footer>
+				xxxx
+			</footer>
+
+		</form>
+
+	</div>
+
+	<div style="float: left; width: 30%;">
+
+		{OPS_MENU}
+		{ADMIT}
+
+	</div>
+
+</div>
+<!-- end patient_admit_detail --> 
+

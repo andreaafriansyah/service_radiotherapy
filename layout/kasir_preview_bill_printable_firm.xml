@@ -1,0 +1,16 @@
+<?xml version="1.0"?>
+<layout>
+<top>
+	<!--
+	<part type="graphical" name="user" sub="auth" />
+	-->
+	<part type="graphical" name="blank" sub="blank" />
+</top>
+	<mid>
+		<part type="graphical" name="kasir.printout" sub="printout_bill_printable_firm" />
+		<!--part type="graphical" name="kasir.printout" sub="printout_button" /--> 
+	</mid>
+<low>
+	<part type="graphical" name="blank" sub="blank" />
+</low>
+</layout>

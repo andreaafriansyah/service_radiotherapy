@@ -1,0 +1,111 @@
+<!-- start popup_utang_dokter.html -->
+
+
+<div class="general-container" style="text-align: center;">
+<form class='forms'>
+<header style='text-align:left'>Daftar Jaminan Dokter ({vnama_dokter})</header>
+<table style="width: 100%;" class='typ1 strp'>
+<tr>
+	<th width="16%">Tanggal</th>
+    <th width="16%">No.Reg</th>
+    <th width="16%">Bill No.</th>
+    <th width="16%">Pasien</th>
+    <th width="16%">Bill Dokter</th>
+    <th width="16%">Sisa Hutang</th>
+    <th style="width: 1%;"><input type="checkbox" id="pilih_all" onclick="checkAll();" /></th>
+</tr>
+<!-- BEGIN DYNAMIC BLOCK: row -->
+<tr>
+	<td>{vtanggal}</td>
+    <td>{vnoreg}</td>
+    <td>{vbillno}</td>
+    <td>{vpasien}</td>
+    <td align='right'>{vnominal}</td>
+    <td align='right'><font id='text_nominal[{vbpayid}]'>{vnominal_sisa}</font><input type="text"  name="nominal[]" id="nominal{vbpayid}" value="{nominal_sisa}" style='display:none' /></td>
+    <td>
+        <input type="checkbox" name="bpayid[]" id="check_{vbpayid}" value="{vbpayid}" onclick="change('{vbpayid}');"/>
+        
+    </td>
+</tr>
+<!-- END DYNAMIC BLOCK: row -->
+<tfoot>
+    <tr>
+        <td colspan='4' align='right'><b>Total</b></td>
+        <td align='right'><B>{VTOTAL_BILL}</B></td>
+        <td align='right'><B>{VTOTAL_SISA}</B></td>
+    </tr>
+</tfoot>
+
+</table>
+<footer>
+    <input type="button" value="Pilih" onclick="pilih_piutang();" class='btn btn-primary'/> <input type="button" value="Tutup" onclick="window.close();" class='btn btn-default'/>
+</footer>
+</form>
+</div>
+<script type="text/javascript">
+
+function change(id){
+    if(document.getElementById('check_'+id).checked == true){
+        document.getElementById("text_nominal["+id+"]").style.display='none';
+        document.getElementById("nominal"+id+"").style.display='';
+
+    }else{
+        document.getElementById("text_nominal["+id+"]").style.display='';
+        document.getElementById("nominal"+id+"").style.display='none';
+
+       
+
+    }
+}
+
+function checkAll() {
+    var bpayid  = document.getElementsByName('bpayid[]');
+    var nominal = document.getElementsByName('nominal[]');
+    var all      = document.getElementById('pilih_all').checked;
+    var total = 0;
+        
+    for(var i=0;i<bpayid.length;i++) {
+        if(all) {
+            bpayid[i].checked = true;
+            total = total + parseFloat(nominal[i].value ? nominal[i].value : 0);
+        }
+        else {
+            bpayid[i].checked = false;
+        }
+            
+    }
+}
+
+function pilih_piutang(){
+    
+    var bpayid  = document.getElementsByName('bpayid[]');
+    var nominal = document.getElementsByName('nominal[]');
+    var all      = document.getElementById('pilih_all').checked;
+    var total_pilih = document.getElementById('total_pilih'); 
+    var total = 0;
+    var list_bpayid = '';
+    var inputan = "";
+    for(var i=0;i<bpayid.length;i++) {
+        if(bpayid[i].checked) {
+            
+            total = total + parseFloat(nominal[i].value ? nominal[i].value : 0);
+            list_bpayid += bpayid[i].value+',';
+
+            inputan += "<input type='text' name='nom_pay["+bpayid[i].value+"]' value='"+parseFloat(nominal[i].value ? nominal[i].value : 0)+"'/>";
+        }   
+    }
+    
+    window.opener.document.getElementById('tot_hutang').value = total;
+    entryFormatMoneyFloat(window.opener.document.getElementById('tot_hutang'));
+    window.opener.document.getElementById('list_bpayid').value = list_bpayid;
+    window.opener.calculate_total_all();
+
+
+    window.opener.document.getElementById('list_bpa').innerHTML = inputan;
+
+    window.close();
+}
+</script>
+
+<!-- end popup_utang_dokter.html -->
+

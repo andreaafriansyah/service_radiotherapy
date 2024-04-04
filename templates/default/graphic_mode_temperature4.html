@@ -1,0 +1,112 @@
+<!-- start graphic_mode_temperature4.html -->
+<script type="text/javascript" src="newchr/js/jquery.min-182.js"></script>
+<script src="newchr/js/highcharts.js"></script>
+<script type="text/javascript">
+$(function () {
+    $('#respiration').highcharts({
+chart: {
+marginTop:30
+},
+/* legend: {
+align: 'right',
+verticalAlign: 'top',
+layout: 'layout:horizontal',
+x: 0,
+y: 100
+}, */
+title: {
+text: 'Respirations'
+},
+subtitle: {
+// text: 'Periode 2014-04-01 untill 2014-04-01'
+},
+colors: ['#4682B4', '#9ACD32', '#25E4BC'],
+xAxis: {
+title: {
+// text: 'Time'
+},
+gridLineWidth: 1,
+categories: [{TIME}],
+labels: {
+overflow: 'justify',
+rotation: 90
+}
+},
+yAxis: {
+title: {
+text: ''
+},
+min: 0,
+numVDivlines:2,
+minorGridLineWidth: 0,
+gridLineWidth: 1,
+alternateGridColor: null,
+plotBands: [{ // Light air
+from: 10,
+to: 20,
+color: 'rgb(271, 205, 239)',
+label: {
+text: 'Range',
+y : 10,
+style: {
+color: '#000',
+}
+}
+}]
+},
+tooltip: {
+// valueSuffix: ' C'
+},
+plotOptions: {
+spline: {
+lineWidth: 3,
+states: {
+hover: {
+lineWidth: 3
+}
+},
+marker: {
+enabled: true,
+radius: 4,
+lineColor: '#FFFFFF',
+lineWidth: 2,
+fillColor: '#87BCC2'
+},
+}
+},
+series: [{
+lineWidth: 2,
+// color: '#808080',
+shadow: false,
+data: {RESP},
+lineWidth: 3,
+name: 'Respirations',
+
+}]
+,
+navigation: {
+menuItemStyle: {
+fontSize: '10px'
+}
+}
+    });
+});
+
+function changePage() {
+var page = document.getElementById('is_page').value;
+    if(page == 1) {
+        window.location.replace("index.php?mod=print_grafik_vital&cmd=xmltemperature&pid={VPID}&regpid={VREGPID}&is_print=t&is_page=1&{SID}");
+    }else if (page == 2) {
+        window.location.replace("index.php?mod=print_grafik_vital&cmd=xmltemperature&pid={VPID}&regpid={VREGPID}&is_print=t&is_page=2&{SID}");
+    }else if(page == 3) {
+        window.location.replace("index.php?mod=print_grafik_vital&cmd=xmltemperature&pid={VPID}&regpid={VREGPID}&is_print=t&is_page=3&{SID}");
+    }else if(page == 4) {
+        window.location.replace("index.php?mod=print_grafik_vital&cmd=xmltemperature&pid={VPID}&regpid={VREGPID}&is_print=t&is_page=4&{SID}");
+    }
+}
+</script>
+<h1 style="padding-left: 30px; padding-top: 30px">Vital Sign&nbsp;<br>{CBPAGE}</h1>
+<div style="margin: 0px !important;">
+<div id="respiration" style="width:100%"></div>
+</div>
+<!-- end graphic_mode_temperature4.html -->

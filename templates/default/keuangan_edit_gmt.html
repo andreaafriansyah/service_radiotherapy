@@ -1,0 +1,35 @@
+<!-- start keuangan_edit_coa -->
+<Script language="javascript">
+function checkTrans(frm)
+{
+  if (!checkBlankText(frm.gmtcode)) return false;
+  if (!checkBlankText(frm.gmtdesc)) return false;
+  return true;
+}
+</script>
+<font color="maroon">{MSG}</font>
+<table width="100%"   >
+<form action="?mod=keuangan_setup_system&cmd={CMD}&{SID}" method="post" enctype="multipart/form-data" name="frm" onSubmit="return checkTrans(this);">
+<input type="hidden" name="gmtid" value="{GMTID}">
+<tr>
+  <td colspan="2" >{OPS}</td>
+  </tr>
+<tr><td>{COA}</td><td >{VCOA}</td></tr>
+<tr><td>{COAPOS}</td><td >
+<input type="radio" name="coaid_pos" value="D" onClick="sk2.checked = true;return true;" id="sd1" {SD}> Debit &nbsp;&nbsp;&nbsp; 
+<input type="radio" name="coaid_pos" value="K" onClick="sd2.checked = true;" id="sk1" {SK}> 
+{Kredit}</td>
+</tr>
+<tr><td>{BAL_COA}</td><td >{VBAL_COA}</td></tr>
+<tr><td>{BAL_COAPOS}</td><td >
+<input type="radio" name="bal_coaid_pos" value="D" onClick="sk1.checked = true;return true;" id="sd2" {SD2}> Debit &nbsp;&nbsp;&nbsp; 
+<input type="radio" name="bal_coaid_pos" value="K" onClick="sd1.checked=true;" id="sk2" {SK2}> 
+{Kredit}</td>
+</tr>
+<tr><td>{KODE}</td><td ><input type="text" name="gmtcode"  value="{VGMTCODE}"></td></tr>
+<tr><td>{DESC}</td><td ><input type="text" name="gmtdesc"  value="{VDESC}" size="95"></td></tr>
+<tr><td>{NOTE}</td><td ><input type="text" name="mynote"  value="{VNOTE}" size="105"></td></tr>
+<tr><td colspan="2" align="center"><INPUT type="submit"  value="{SUBMIT}"> &nbsp;&nbsp;<INPUT type="button"  value="{BATAL}" onClick="window.close();"></td></tr>
+</form>
+</table>
+<!-- end keuangan_edit_coa -->

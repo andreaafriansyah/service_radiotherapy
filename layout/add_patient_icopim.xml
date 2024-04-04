@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<layout>
+<top>
+<part type="graphical" name="user" sub="auth" />
+</top>
+<mid>
+<part type="graphical" name="person.patient.icd" sub="add_patient_icopim" />
+<part type="graphical" name="person.patient.icd" sub="patient_icd" />
+<part type="graphical" name="person.patient.icd" sub="act_patient_icopim" />
+</mid>
+<low>
+	<part type="graphical" name="blank" sub="blank" />
+</low>
+</layout>

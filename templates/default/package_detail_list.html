@@ -1,0 +1,39 @@
+<!-- start package_detail_list -->
+<script language="JavaScript1.2">
+	
+function update_item(obj,nm,vl,k,hrg, id, hrg1, hrg2, hrg3, hrg4)
+//function update_item(obj,nm,vl,k,hrg)
+{
+	//var f = window.opener.document.frm;
+	if (obj.checked)
+	{
+		k.bgColor="#BEBEBE";
+		//window.opener.tam_param_rad(nm,hrg,vl,'add',ket, keta, ketb, hrg,bphid);	
+		window.opener.tam_param_rad(nm,hrg,vl,'add',id,  hrg1, hrg2, hrg3, hrg4);	
+	}
+	else
+	{
+		k.bgColor="";	
+		//window.opener.tam_param_rad(nm,hrg,vl,'del',ket, keta, ketb, hrg,bphid);		
+		window.opener.tam_param_rad(nm,hrg,vl,'del',id);		
+	}
+}
+
+</script>  
+<body> 
+ <img src="images/icon/write1a[1].gif" width="32" height="32" align="absmiddle"> 
+        <font size="3">{TITLE}</font>
+     <table width="100%"  align="left"  >
+<!-- BEGIN DYNAMIC BLOCK: row -->
+          <tr> 
+            <td align="left" >{P}</td>
+          </tr>
+<!-- END DYNAMIC BLOCK: row -->
+		 <tr>
+            <td align="center" colspan="4">
+							<!--<input type="submit" name="submitBtn" value=" OK " >-->
+        &nbsp;&nbsp;&nbsp; <input type="button" name="submitBtn2" value=" {VTUTUP} "  onClick="window.close();"></td>
+       </tr>
+  </table>
+</body>		
+<!-- end package_detail_list -->

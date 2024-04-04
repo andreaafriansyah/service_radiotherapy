@@ -1,0 +1,53 @@
+<!-- START: patient_edit_nik_keterangan.html -->
+
+<script type="text/javascript">
+    function doAdmit () {
+        if (!checkBlank(frm.nik_kps)) return false;
+        if (!checkBlank(frm.keterangan_kps)) return false;
+
+        if (confirm('Proses Data ? '))
+            frm.submit();
+
+        return false;
+    }
+</script>
+
+<h1>{TITLE}</h1>
+
+<form name="frm" id="frm" method="POST" action="?mod=report_company_bill_noheader&cmd=patient_edit_nik_keterangan&act=yes&regpid={VREGPID}&ifirm_id={VIFIRM_ID}&{SID}">
+    <table width="100%">
+        <tr>
+            <td class="label" width="10%">{NO_RM}</td>
+            <td width="20%">{VNO_RM}</td>
+        </tr>
+        <tr>
+            <td class="label">{NAMA_PAS}</td>
+            <td>{VNAMA_PAS}</td>
+        </tr>
+        <tr>
+            <td class="label">{NO_REG}</td>
+            <td>{VNO_REG}</td>
+        </tr>
+        <tr>
+            <td class="label">{REG_DATE}</td>
+            <td>{VREG_DATE}</td>
+        </tr>
+        <tr>
+            <td class="label">{FIRM}</td>
+            <td>{VFIRM}</td>
+        </tr>
+        <tr>
+            <td class="label">NIK</td>
+            <td><input type="text" name="nik_kps" id="nik_kps" style="width: 50%;" /></td>
+        </tr>
+        <tr>
+            <td class="label">{KET}</td>
+            <td><textarea name="keterangan_kps" id="keterangan_kps" style="width: 50%;"></textarea></td>
+        </tr>
+    </table>
+
+    <input type="button" name="simpan" id="simpan" value="{SAVE}" onclick="doAdmit();" />
+    <input type="button" name="close" id="close" value="{TUTUP}" onclick="window.close();" />
+</form>
+
+<!-- END: patient_edit_nik_keterangan.html -->

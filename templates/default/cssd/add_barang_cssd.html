@@ -1,0 +1,44 @@
+<!-- start add_barang_cssd.html -->
+<div class="general-container">
+	<form method="post" id="myForms" action="index.php?mod=cssd&cmd=add_barang_cssd&act={ACT}&is_edit={IS_EDIT}" enctype="multipart/form-data" class="forms">
+		<header>Tambah Barang CSSD</header>
+		<div class="padding-10 form-bg">
+			<fieldset class="sxt">
+				<div>
+					<label>Kode Barang</label>
+					<input type="text" name="kode_brg" id="kode_brg" value="{VKODE_BRG}" required>
+				</div>
+			</fieldset>
+			<fieldset class="fth">
+				<div>
+					<label>Nama Barang</label>
+					<input type="text" name="nama_brg" id="nama_brg" value="{VNAMA_BRG}" required>
+				</div>
+			</fieldset>
+			<fieldset class="sxt">
+				<div>
+					<label>Satuan</label>
+					<input type="text" name="satuan" id="satuan" value="{VSATUAN}" required>
+				</div>
+			</fieldset>
+			<fieldset class="sxt">
+				<div>
+					<label>Estimasi Harga</label>
+					<input type="text" name="estimasi_harga" value="{VESTIMASI_HARGA}">
+				</div>
+			</fieldset>
+			<fieldset class="fth">
+				<div>
+					<label>Status</label>
+					<input type="radio" name="is_aktif" value="t" {CHK_AKTIF1}> Aktif
+					<input type="radio" name="is_aktif" value="f" {CHK_AKTIF2}> Non Aktif
+				</div>
+			</fieldset>
+		</div>
+		<footer>
+			<input class="btn btn-primary" type="submit" name="simpan" value="Simpan" style="float: left;"> 
+			<input class="btn btn-default" type="button" name="kembali" value="Kembali" onclick="window.location.replace('index.php?mod=cssd&cmd=list_barang_cssd')">  
+		</footer>
+	</form>
+</div>
+<!-- end add_barang_cssd.html -->

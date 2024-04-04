@@ -1,0 +1,375 @@
+<!-- start laporan_dokter_11.html -->
+<script language="JavaScript">
+<!--
+// {{{ changeSubmited()
+
+/**
+ * Change appearence of submit button on ed.
+ *
+ * @param object btn Button object.
+ *
+ * @todo fix this functions.
+ */
+/*
+function submit_form(frm)
+{
+    frm.submit.bgcolor = '#ABB4CC';
+    frm.submit.value =  'PLEASE WAIT...';
+    frm.submit.disabled = true;
+    return true;
+}
+*/
+
+// }}}
+// {{{ disable_formSOAP()
+
+/**
+ * Disable SOAP form.
+ *
+ * @param object frm Form object.
+ *
+ * @throw alert
+ */
+ 
+ function isi_formula(isi,id)
+{
+/*
+	frm = MWJ_findObj('addform');
+	obj = frm.resep;
+	var a = new String(isi);
+*/
+//	var b = a.replace('<','\n');
+	//obj = MWJ_findObj('textarea_2');
+	//var a = new String(isi);
+	//obj.value = a;
+	
+	
+	frm = MWJ_findObj('frm_soap');
+	obj = frm.textarea_2;
+	var a = new String(isi);
+//	var b = a.replace('<','\n');	
+	obj.value = a;
+	
+	//obj = MWJ_findObj('textarea_2');
+	//var a = new String(isi);
+	//obj.value = a;
+}
+function disable_formSOAP(frm)
+{
+    frm.tanggal.disabled = true;
+    frm.waktu.disabled = true;
+    frm.diagnosa_s.disabled = true;
+    frm.diagnosa_o.disabled = true;
+    frm.diagnosa_a.disabled = true;
+    frm.diagnosa_p.disabled = true;
+    //frm.submit.disabled = true;
+    alert('{Anda Tidak Bisa Input Data Untuk Registrasi Pasien yang Lalu} !');
+}
+
+// }}}
+// {{{ check_form()
+
+/**
+ * Validate form.
+ *
+ * @param object form From object
+ *
+ * @return bool TRUE if form fields are valid, otherwise FALSE.
+ */
+function check_formAddSOAP(frm)
+{
+  if (!checkBlank(frm.diagnosa_s)) return false;
+  if (!checkBlank(frm.diagnosa_o)) return false;
+  if (!checkBlank(frm.diagnosa_a)) return false;
+  if (!checkBlank(frm.diagnosa_p)) return false;
+  frm.data.value = document.drew.getData();
+  return true;
+}
+
+function cek(a){			
+	var c = MWJ_findObj('obt_alergi');		
+	obt = document.getElementById('obt');
+	if(a=="t"){	
+		//c.disabled=false;
+		obt.style.display="";
+		c.focus();
+	}
+	else{	
+		c.disabled="true";
+		obt.style.display="none";
+	}
+}
+function fungsi_bmi()
+{
+	
+	A=document.frm_soap.height_2.value;
+	B=document.frm_soap.weight.value;
+
+	if(A!='' && B!='')
+	{
+		A=A/100;
+	
+		C = B/(A*A);
+		//alert('C : ' + C);
+		//alert('round(C) : ' + Math.round(C,2));
+		//document.frm_soap.bmi.value=Math.round(C,2);
+		document.frm_soap.bmi.value=C;
+	}
+	
+	
+}
+// }}}
+// {{{ swap_applet()
+
+/**
+ * Show/Hide applet object.
+ */
+
+var applet_visible = false;
+function swap_applet()
+{
+  if (!applet_visible) {
+    applet_visible = true;
+    document.getElementById('applet_div',0).style.display='';
+  } else {
+    applet_visible = false;
+    document.getElementById('applet_div',0).style.display='none';
+  }
+}
+/*
+function isi_formula(isi)
+{
+	frm = MWJ_findObj('frm_soap');
+	obj = frm.resep;
+	var a = new String(isi);
+//	var b = a.replace('<','\n');	
+	obj.value = a;
+}
+*/
+function put_o_mata(isi)
+{
+	frm = MWJ_findObj('frm_soap');
+	obj = frm.diagnosa_o;
+	obj.value = isi;
+}
+// }}}
+-->
+</script>
+
+<body {DISABLE}>
+<table width="100%"  align="center"  >
+  <tr>
+    <td>
+      <form name="frm_soap" id="frm_soap" action="?mod=patient_diagnosa_add&is_done={IS_DONE}&vis_break={VIS_BREAK}&is_break={IS_BREAK}&bbreak={BBREAK}&dsid={DSID}&doctor_id={DOCTOR_ID}&regpid={REGPID}&pid={PID}" method="post" onSubmit="return check_formAddSOAP(this);">
+        <input name="genid" type="hidden" value="{VGENID}">
+		<table width="100%"    >
+          <tr style="display:none"> 
+            <td height="22" colspan="4" >SOAP</td>
+          </tr>
+          <tr> 
+            <td width="180" align="center" >{TANGGAL}</td>
+            <td width="260" align="center" >{CATATAN}</td>
+            <td colspan="2" align="center" >&nbsp;</td>
+          </tr>
+          <!-- BEGIN DYNAMIC BLOCK: row -->
+          <tr {VBGCOLOR}> 
+            <td align="center">{DATE}<br />
+              {TIME}<br /> <font size="1">{ENTRY}<br /> <font size="1"><em>{VENTRY}</em></font>            </td>
+            <!--bgcolor="#DEE0E0"-->
+            <td width="450" colspan="3" align="left">{H}&nbsp;&nbsp;{W}&nbsp;&nbsp;{BMI}&nbsp;&nbsp;{BP}&nbsp;&nbsp;{PR}&nbsp;&nbsp;{RR}&nbsp;&nbsp;{TEMP}&nbsp;&nbsp;{ALRG}&nbsp;&nbsp;{OBTALRG}<br> <br>
+             
+              {CHECKED} {NOTE} {RESEP} {IMG} 
+              <!-- {HAPUS} -->            </td>
+          </tr>
+          <!-- END DYNAMIC BLOCK: row -->
+          <tr> 
+            <td colspan="4" align="center">&nbsp;</td>
+          </tr>
+          <tr> 
+            <td colspan="4" align="left" >{CATATAN}</td>
+          </tr>
+          <tr>
+            <td colspan="4" align="center">
+			<table width="100%"  cellspacing="3" cellpadding="3" style="display:none">
+              <tr>
+                <td > {Tanggal} :
+                  <input name="tanggal" value="{DATENOW}" type="text"  size="15" />
+                  &nbsp;&nbsp;
+                  <input name="jam" value="{HOUR}" type="text"  size="15" />
+                  <br>
+                  <br>
+                  Height :
+                  <input type="text" name="height_2" size="5"  value="{height_2}">
+                  Cm &nbsp;&nbsp;&nbsp;Weight :
+                  <input name="weight" type="text" size="5"  value="{weight}" onKeyUp="fungsi_bmi();">
+                  Kg &nbsp;&nbsp;&nbsp;BMI :
+                  <input name="bmi" type="text" size="5"  value="{bmi}">
+                  &nbsp;&nbsp;&nbsp; B/P &nbsp;&nbsp;&nbsp;&nbsp;:
+                  <input name="bp" type="text" size="5"  value="{bp}">
+                  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;PR/Min :
+                  <input type="text" name="pr" size="5"  value="{pr}">
+                  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;RR :
+                  <input type="text" name="rr" size="5"  value="{rr}">
+                  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Temperature :
+                  <input type="text" name="temperature" size="5"  value="{temperature}">
+                  &nbsp;&nbsp;&nbsp;&nbsp;Alergi :
+                  <input type="radio" name="alergi" value="t" id="alergi1" onClick="cek(this.value);" {CHK1} > ya
+                  <input type="radio" name="alergi" value="f" id="alergi2" onClick="cek(this.value);" {CHK2} /> tidak <div style="display:none" id="obt" >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Obat Alergi :<input type="text" name="obt_alergi" size="20"  value="{obt_alergi}" /></div>
+                  <br></td>
+              </tr>
+            </table></td>
+          </tr>
+          <tr> 
+            <td colspan="4" align="center"><table width="100%"  cellspacing="0" >
+              <tr>
+                <td width="49%" height="166"><div style="margin: 8px auto;">S : {Data_Subjektif} {Apa_yang_pasien_katakan_dengan_masalahnya}</div>
+                  <textarea name="diagnosa_s"  wrap="OFF" style="background-image: url('images/garis.gif'); border: 1px solid #ccc; width: 98%; height: 129px;" cols="58" onKeyDown="if(event.keyCode==9){getElementById('frm_soap').diagnosa_o.focus();return false;}">{diagnosa_s}</textarea></td>
+                <td width="51%">
+								<!--<table width="100%"  cellspacing="0" >
+                  <tr>
+                    <td colspan="2"><table width="200" >
+                      <tr>
+                        <td width="180">{Konsultasi}</td>
+                      </tr>
+                    </table>
+                      <iframe src="?mod=konsultasi_soap&c_vr=0&pid={p_id}&regpid={regp_id}&SID={SID}" width="450" height="150"  style="border:thin; margin-bottom: 10px;width: 100%;" scrolling="auto" id="frm_kosultasi" name="frm_konsultasi"></iframe>
+                      <br>
+                      <br>
+                      <br>
+                      <div align="right">
+                        <input type="button" name="btnsht3" value="{Konsultasi}"   onClick="NewWindow('?mod=konsultasi&regpid={regp_id}&c_vr=1&pid={p_id}&{SID}','select_formula',1024,850,'yes');" />
+  &nbsp;&nbsp;&nbsp;</div></td>
+                  </tr>-->
+                  <!--<tr>
+                    <td colspan="2"><table width="200" >
+                      <tr>
+                        <td width="180">{Laboratorium Order}</td>
+                      </tr>
+                    </table>
+                      <iframe src="?mod=lab_detail_inap_finish_soap&pid={p_id}&regpid={regp_id}&SID={SID}" width="450" height="150"  style="border:thin; margin-bottom: 10px; width: 100%;" scrolling="auto" id="frm_lab" name="frm_lab"> </iframe>
+                      <br>
+                      <div align="right">
+                        <input type="button" name="btnsht2" value="{Laboratorium Order}"  onClick="NewWindow('?mod=lab_detail_inap&regpid={regp_id}&c_vr=1&pid={p_id}&{SID}','select_formula',1024,850,'yes');" />
+  &nbsp;&nbsp;&nbsp;</div></td>
+                  </tr>-->
+                  <!--<<tr>
+                    <td colspan="2">table width="200" >
+                      <tr>
+                        <td width="180">{Radiologi_Order}</td>
+                      </tr>
+                    </table>
+                      <iframe src="?mod=radiologi_detail_inap_soap&c_vr=0&pid={PID}&regpid={REGPID}&SID={SID}" width="450" height="150"  style="border:thin;margin-bottom: 10px; width: 100%;" scrolling="auto" id="frm_rad" name="frm_rad"> </iframe>
+                      <br>
+                      <div align="right">
+                        <input type="button" name="btnsht22" value="{Radiologi_Order}"  onClick="NewWindow('?mod=radiologi_detail_inap&regpid={regp_id}&c_vr=1&pid={p_id}&{SID}','select_formula',1024,850,'yes');" />
+  &nbsp;&nbsp;&nbsp;</div></td>
+                  </tr>-->
+                  <!--<tr>
+                    <td width="70%"><table width="200" >
+                      <tr>
+                        <td width="180">{Order_Fisioterapi}</td>
+                      </tr>
+                    </table>
+                      <iframe src="?mod=rehab_medik_order_soap&c_vr=0&pid={PID}&regpid={REGPID}&SID={SID}" width="100%" height="150px"  style="border:thin; margin-bottom: 10px;" scrolling="auto" id="frm_fisio" name="frm_fisio"> </iframe></td>
+                    <td width="30%" align="center">--><!--<table width="148" height="46"    >
+                      <tr>
+                        <td align="center"  style="border: outset #eeeeee 1px;"  class="subhead2">{Kunjungan Ke}</td>
+                      </tr>
+                      <tr>
+                        <td><br>
+                            <div align="center"><font size="5">{NILAI}</font></div>
+                          <br></td>
+                      </tr>
+                      <tr>
+                        <td align="right"><input type="button" name="btnsht22222" value="{Order_Fisioterapi}"  onClick="NewWindow('?mod=rehab_medik_order&regpid={regp_id}&c_vr=1&pid={p_id}&{SID}','select_formula',1024,850,'yes');" /></td>
+                      </tr>
+                    </table></td>
+                  </tr>-->
+                  <!--<tr>
+                    <td colspan="2"><table width="200" >
+                      <tr>
+                        <td width="180">{ICD - ID}</td>
+                      </tr>
+                    </table>
+                      <iframe src="?mod=patient_icd_soap&c_vr=0&pid={PID}&regpid={REGPID}&SID={SID}" width="450" height="150"  style="border:thin; width: 100%; margin-bottom: 10px;" scrolling="auto" id="frm_icd" name="frm_icd"></iframe>
+                      <br>
+                      <div align="right">
+                        <input type="button" name="btnsht2222" value="{ICD - ID}"  onClick="NewWindow('?mod=patient_icd&regpid={regp_id}&c_vr=1&pid={p_id}&{SID}','select_formula',1024,850,'yes');" />
+</div></td>
+                    </tr>
+                </table>-->
+								<div style="margin: 8px auto;">O : {Data_Objektif} 
+              {Apa_yang_diamati_tentang_masalah_pasien}{BUTTON_MATA}								</div>
+              <textarea name="diagnosa_o" wrap="OFF" style="background-image: url('images/garis.gif'); border: 1px solid #ccc; width: 98%; height: 129px;" cols="58" id="textarea" onKeyDown="if(event.keyCode==9){getElementById('frm_soap').diagnosa_a.focus();return false;}">{diagnosa_o}</textarea>								</td>
+              </tr>
+              <!--tr>
+                <td><div style="margin: 8px auto;">O : {Data_Objektif} 
+              {Apa_yang_diamati_tentang_masalah_pasien}<br>
+              {BUTTON_MATA}</div>
+              <textarea name="diagnosa_o" wrap="OFF" style="background-image: url('images/garis.gif'); border: 1px solid #ccc; width: 98%; height: 129px;" cols="58" id="textarea" onKeyDown="if(event.keyCode==9){getElementById('frm_soap').diagnosa_a.focus();return false;}">{diagnosa_o}</textarea>              </td>
+                <td width="51%">&nbsp;</td>
+              </tr-->
+              <tr>
+                <td><div style="margin: 8px auto;">A : {Pengkajian_/_Analisa} 
+              {Keadaan_masalah}</div>
+                  <textarea name="diagnosa_a"   wrap="OFF" style="background-image: url('images/garis.gif'); border: 1px solid #ccc; width: 98%; height: 129px;" cols="58" id="textarea2" onKeyDown="if(event.keyCode==9){getElementById('frm_soap').diagnosa_p.focus();return false;}">{diagnosa_a}</textarea></td>
+                <td width="51%"><div style="margin: 8px auto;">P : {Rencana} {Tujuan_dan_intervensi}</div>
+                  <textarea name="diagnosa_p" wrap="OFF" style="background-image: url('images/garis.gif');  border: 1px solid #ccc; width: 98%; height: 129px;" cols="58" id="textarea3" onKeyDown="if(event.keyCode==9){getElementById('frm_soap').resep.focus();return false;}">{diagnosa_p}</textarea></td>
+              </tr>
+              <!--tr>
+                <td><div style="margin: 8px auto;">P : {Rencana} {Tujuan_dan_intervensi}</div>
+                  <textarea name="diagnosa_p" wrap="OFF" style="background-image: url('images/garis.gif');  border: 1px solid #ccc; width: 98%; height: 129px;" cols="58" id="textarea3" onKeyDown="if(event.keyCode==9){getElementById('frm_soap').resep.focus();return false;}">{diagnosa_p}</textarea></td>
+                <td width="51%">&nbsp;</td>
+              </tr-->
+              <tr>
+                <td colspan="2">{PENULISAN_RESEP_OBAT}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 
+              &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 
+              &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <br>
+<br>
+<textarea name="textarea_2"  wrap="OFF" style="background-image: url('images/garis_putih.gif'); border: 1px solid #ccc; width: 50%; height: 129px;" cols="76" >{textarea_2}</textarea>
+&nbsp;&nbsp;&nbsp;&nbsp; &nbsp;&nbsp;
+<input type="button" name="Button2" value="Medicine"  onClick="NewWindow('?mod=patient_obat&pid={VNOREG2}&regpid={NOREG2}&{SID}','select_formula',1024,900,'yes');">
+&nbsp;&nbsp;
+<input type="button" name="Button2" value="formularium"  onClick="NewWindow('?mod=formula_select&roid=3&doc_id={DOC_ID}&{SID}','select_formula',600,400,'yes');">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                </tr>
+            </table></td>
+          </tr>
+          
+          <tr> 
+            <td colspan="3"><br /> <div name="applet_div" id="applet_div" style="display: none; margin: 0px;"> 
+                <applet codebase="classes/modules/draw_applet/" code="DrawTest.class" width="600" height="350" name="drew" id="drew" >
+                  <param name="img" value="index.php?mod=poly_image_show&cmd=real_show_image&dimgid={DIMGID}&{SID}&tipe=png.png" />
+                  alt="Your browser understands the &lt;APPLET&gt; tag but isn't 
+                  running the applet, for some reason." Your browser is completely 
+                  ignoring the &lt;APPLET&gt; tag! 
+                </applet>
+                <br />
+                <br />
+                {SIMG} </div>
+              <input type="hidden" name="data" /> <input type="hidden" name="w" value="610" /> 
+              <input type="hidden" name="h" value="360" /> <input type="checkbox" name="v_applet" onClick="swap_applet();" />
+              {Tampilkan_Edit_Gambar}</td>
+          </tr>
+          <tr> 
+            <td colspan="4" align="center"> <br /> <input type="hidden" name="doctor_id" value="{DOC_ID}"> 
+              <input type="submit" name="submit"  value="{SAVE}" /> 
+               
+              <input type="button" name="btnsht" value="{Patient's Visit List}"  onClick="NewWindow('?mod=patient_list_kunjungan_2&regpid={regp_id}&pid={p_id}&{SID}','select_formula',850,600,'yes');" /> 
+              <input type="button" name="Button" value="Next" onClick="window.location.replace(	'?mod=next_patient_queue&regpid={regpid}&doctor_id={doc_id}&tutup=1&dsid={dsid}&{SID}');"  style="display:{none_next}" /> 
+              <!--input type="button" name="Button" value="{Break}" onClick="window.location.replace('?mod=break_patient_queue&tutup=1&bbreak={bbreak}&is_break={is_break}&dsid={dsid}&doctor_id={doc_id}&{SID}');" style="display:{none_break}"  /--> 
+              <!-- BEGIN DYNAMIC BLOCK: row8 -->
+              <!--{NEXT}
+			  {BREAK}-->
+              <!-- END DYNAMIC BLOCK: row8 -->
+              <input type="hidden" size="3" name="is_done" value="{is_done}"> 
+              <input type="hidden" size="3" name="is_break" value="{is_break}"> 
+              <input type="hidden" size="3" name="vis_break" value="{vis_break}"> 
+              <input type="hidden" size="3" name="bbreak" value="{bbreak}"> <input type="hidden" size="3" name="dsid" value="{dsid}"> 
+              <input type="hidden" size="3" name="doctor_id" value="{doctor_id}">            </td>
+          </tr>
+        </table>
+      </form>
+    </td>
+  </tr>
+</table>
+<!-- end laporan_dokter_11.html -->

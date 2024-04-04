@@ -1,0 +1,203 @@
+<!-- start print_penerimaan.html-->
+<script type="text/javascript">
+function printPage() 
+{ 	
+	document.getElementById('divButtons').style.display='none'; 
+	window.print();
+    document.getElementById('divButtons').style.display='';
+	return false;
+} 
+
+</script>
+<style>
+	body { margin: -10px; }
+	.print { margin: 0 20px; }
+	.print h1 { margin: 2px 0; }
+	h1 { border-bottom: 3px double #5B5B5B!important; }
+	h1 span { font-size: .55em!important; }
+	h1 div { margin: 8px 0; }
+	h1 div span { font-size: 1.8em!important; }
+	.print td { border: none!important; }
+	#sinfo td { padding: 2px 0; vertical-align: text-top; border:none;}
+	/*#sinfo tr { border-bottom: 1px solid #DDDDDD!important; }*/
+	#sinfo tr { border: none; }
+	#list thead { border-top: 1px solid #5B5B5B; border-bottom: 3px double #5B5B5B; letter-spacing: 1px; }
+	#list tr { border-bottom: 1px solid #FFF!important; }
+    #list td { padding: 2.5px; vertical-align: text-top; border:1px solid #5B5B5B !important;}
+	#list tbody { border-bottom: 3px double #5B5B5B!important; }
+		
+	.print table th {padding: 5px 8px; border:1px solid #5B5B5B;}
+	
+	.print .kop { overflow: hidden; line-height: 1em; }
+	.print .kop .hif {font-family: Arial; padding: 0;}
+	.print .kop .lbr { float: right; font-family: Arial; font-size: .8em; margin: 5px 0; }
+	.print .kop img { max-width: 100px; float: left; margin-right: 10px;}
+	.print .kop span { display: block; }
+	.print .kop span.tit { font-size: .7em; letter-spacing: 1px; }
+	.print .kop span.hnm { font-family: Cambria;font-size: 1.3em; letter-spacing: 1.5px; margin-bottom: 2px;font-weight:bold;}
+	.print .kop span.addr { font-size: .6em; line-height: 1.3em; }
+</style>
+<style type="text/css" media="print">
+    @page {
+        margin: 20px 0;
+    }
+</style>
+<div class="print_function" id="divButtons">        
+    <input type="button" value="Print" onclick="printPage();" />
+    <input type="button" value="Close" onclick="JavaScript:window.close();" /> 
+</div>
+
+<div class="print">
+
+
+	<div class="kop">
+      <img src="{RS_LOGO_PRINT}" style="height: 55px;" />
+      <div class="hif" style="float:left;margin-top:0px;">
+        <span class="hnm">{PT PENERIMAAN}</span>
+        <span class="addr">{RS ADDRESS}</span>
+        <span class="addr">Phone. {RS PHONE} , Fax. {RS_FAX} </span>
+        <span class="addr">{RS CITY} - {RS PROVINSI}.</span>
+      </div> 
+      
+    </div>
+
+<h1>
+    <div>
+    	{Kode Penerimaan}
+    	<span>{VKODE_TERIMA}</span>
+    </div>
+	{SURAT TERIMA BARANG}
+    <span>{Tanggal Terima} : {VTGL_TERIMA}</span>
+</h1>
+
+<table width="100%" id="sinfo">
+    <tr>
+        <td width="18%">No Faktur / Surat Jalan</td>
+        <td width="32%">: {VNO_FAKTUR}</td>
+        <td width="18%">{Asal Barang}</td>
+        <td width="32%">: {VASAL_BARANG}</td>
+    </tr>
+    <tr>
+        <td>{Tgl Faktur}</td>
+        <td>: {VTGL_FAKTUR}</td>
+        <td>{No. PO}</td>
+        <td>: {VNO_PO}</td>
+    </tr>
+    <tr>
+        <td>{Cara Bayar}</td>
+        <td>: {VCARA_BAYAR}</td>
+        <td>{Nama Supplier}</td>
+        <td>: {VNAMA_SUPP} &nbsp; {LAIN-LAIN} </td>
+    </tr>
+    <tr>
+        <td>{Tanggal Jatuh tempo}</td>
+        <td>: {VTGL_JATUH_TEMPO}</td>
+        <td>{Penerima}</td>
+        <td>: {VPENERIMA}</td>                
+    </tr>
+    <tr>
+      <td>PO Term of Payment</td>
+      <td colspan="3">: {POToP}</td>
+    </tr>
+    <tr>
+        <td>{Keterangan}</td>
+        <td colspan="3">: {VKETERANGAN}</td>
+    </tr>
+</table>
+
+<table width="100%" id="list">
+	<thead>
+    <tr>
+        <th width="2%">NO</th>
+        <th colspan="2">NAMA ITEM</th>
+        <th>JML</th>
+        <th>SATUAN</th>
+        <th style="{VDISP}">@ HARGA {CURR}</th>
+        <th style="{VDISP}">DISKON (%)</th>
+        <th style="{VDISP}">DISKON {CURR}</th>
+        <th style="{VDISP}">SUB TOTAL</th>
+        <th style="{VDISP_BARU}">EXPIRED DATE</th>
+        <th style="{VDISP_BARU}">NO BATCH</th>
+    </tr>
+    </thead>
+    <tbody>
+    <!-- BEGIN DYNAMIC BLOCK: list -->
+    <tr>
+        <td align="center">{VNO}</td>
+        <td colspan="2">{VNAMA_ITEM}</td>
+        <td align="right">{VJML}</td>
+        <td>{VSATUAN}</td>
+        <td align="right" style="{VDISP}">{VHARGA}</td>
+        <td align="right" style="{VDISP}">{VDISKON}</td>
+        <td align="right" style="{VDISP}">{VAFTER_DISC}</td>
+        <td align="right" style="{VDISP}">{VSUB_TOTAL}</td>
+        <td align="center" style="{VDISP_BARU}">{VEXPIRE}</td>
+        <td align="center" style="{VDISP_BARU}">{VBATCH}</td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: list -->
+    
+    
+    <tr style="{VDISP}">
+        <!-- <td>&nbsp;</td>
+        <td align="right"><b>TOTAL DISKON</b></td>
+        <td align="right">{VTOTAL_DISC}</td> -->
+        <td colspan="8" align="right"><b>TOTAL</b>&nbsp;&nbsp;&nbsp;</td>
+        <td align="right">{VTOTAL}</td>
+        <td colspan='2'></td>
+    </tr>
+    <tr style="{VDISP}">
+        <td colspan="8" align="right"><b>DISKON FINAL</b>&nbsp;&nbsp;&nbsp;</td>
+        <td align="right">{VDISKON_FINAL}</td>
+        <td colspan='2'></td>
+    </tr>
+    <tr style="{VDISP}">
+        <td colspan="8" align="right"><b>PPn</b>&nbsp;&nbsp;&nbsp;</td>
+        <td align="right">{VPPN}</td>
+        <td colspan='2'></td>
+    </tr>
+    <tr style="{VDISP}">
+        <!-- <td>&nbsp;</td>
+        <td colspan="5" align="right"><b>Potongan Tambahan</b></td>
+        <td align="right">{VPOTONGAN_TAMBAHAN}</td> -->
+        <td colspan="8" align="right"><b>MATERAI</b>&nbsp;&nbsp;&nbsp;</td>
+        <td align="right">{VMATERAI}</td>
+        <td colspan='2'></td>
+    </tr>
+    <tr style="{VDISP}">
+        <td colspan="8" align="right"><b>ONGKOS KIRIM</b>&nbsp;&nbsp;&nbsp;</td>
+        <td align="right">{VONGKIR}</td>
+        <td colspan='2'></td>
+    </tr>
+    <tr style="{VDISP_ROUND}">
+        <td colspan="8" align="right"><b>BIAYA PEMBULATAN</b>&nbsp;&nbsp;&nbsp;</td>
+        <td align="right">{VROUNDING}</td>
+        <td colspan='2'></td>
+    </tr>
+    <tr style="{VDISP}">
+        <td colspan="8" align="right"><b>GRAND TOTAL</b>&nbsp;&nbsp;&nbsp;</td>
+        <td align="right">{VGRAND_TOTAL}</td>
+        <td colspan='2'></td>
+    </tr>
+
+    </tbody>
+</table>
+<table width="100%">
+	<tr>
+		<td width="30%" align="center" style="vertical-align: bottom;">
+			<NOBR>(<u> {NAME} </u>)<br />
+			<span style="letter-spacing: 5px; font-style: normal;">PENGIRIM</span>
+		</td>
+		<td width="40%" align="center" style="vertical-align: bottom;">
+			<span style="font-style: normal;"><NOBR>(<u> {NAME2} </u>)<br /></span>
+			<span style="letter-spacing: 3px; font-style: normal;">{TTD_NAME2}</span>
+		</td>
+		<td width="30%" align="center" style="vertical-align: bottom;">
+			{KOTA}, {TANGGAL_LENGKAP}
+			<br /><br /><br /><br />
+			<NOBR>(<u> {VNAME} </u>)<br />
+			<span style="letter-spacing: 5px; font-style: normal;">PEMBELIAN</span>
+		</td>
+	</tr>
+</table>
+</div>
+<!-- end print_penerimaan.html -->

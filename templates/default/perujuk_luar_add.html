@@ -1,0 +1,91 @@
+<!-- start perujuk_luar_add.html -->
+<script language="javascript">
+function ck(f)
+{
+	if(!checkBlank(f.tipe_perujuk,f.nama,f.telp)) return false;
+	return true;
+}
+
+$(document).ready(function() {
+  showHideDok();
+});
+
+function showHideDok ()
+{
+  var id_luar = $('#tipe_perujuk').val();
+
+  
+  $('#c_type').hide();
+
+  if (id_luar == 1 || id_luar == 2) 
+  {
+        if(id_luar == 1)
+        {
+            
+            $('#c_type').show();
+        }
+
+        $('#dokter_luar_rujuk').show();
+  }
+  else 
+  {
+        $('#combo_type').val('');
+        $('#dokter_luar_rujuk').hide();
+  }
+}
+</script>
+<div class="popwrap">
+    <div class="popcontent">
+
+        <form name="fs" id="fs" onsubmit="return ck(this);" method="POST" class="forms clear">
+            <header>{LIST}</header>
+            <input type="hidden" name="plid" value="{vplid}" />
+            <div class="padding-10 form-bg">
+                <fieldset class="sxt">
+                    <div>
+                        <label>{Tipe}</label>
+                        {CBTIPE}
+                    </div>
+                </fieldset>
+                <fieldset class="thd">
+                    <div>
+                        <label>{Nama}</label>
+                        <input type="text" name="nama" id="nama" value="{vnama}">
+                    </div>
+                </fieldset>
+                <fieldset class="thd" id="dokter_luar_rujuk">
+                    <div>
+                        <label>{Nama} Dokter</label>
+                        <input type="text" name="individu_perujuk" id="individu_perujuk" value="{VIND_PERJ}">
+                    </div>
+                </fieldset>
+                <fieldset class="sxt">
+                    <div>
+                        <label>{No. Telp}</label>
+                        <input type="text" name="telp" id="telp" value="{vtelp}">
+                    </div>
+                </fieldset>
+                <fieldset class="sxt" id='c_type'>
+                    <div>
+                        <label>{{Type RS}}</label>
+                        {COMBO_TYPE}
+                    </div>
+                </fieldset>
+                <fieldset class='hlf'>
+                    <div>
+                        <label>{Alamat}</label>
+                        <input type="text" name="alamat" id="alamat" value="{valm}">
+                    </div>
+                </fieldset>
+            </div>
+            <footer>
+                <div class="left">
+                    <input class="btn btn-default" type="button" name="bClose"  value="{Tutup}" onclick="window.close();" />
+                </div>
+                <input class="btn btn-primary" type="submit" name="Submit"  value="{ADD}" />
+            </footer>
+        </form>
+
+    </div>
+</div>
+<!-- end perujuk_luar_add.html -->

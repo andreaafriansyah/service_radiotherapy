@@ -1,0 +1,13 @@
+<?xml version="1.0"?>
+<layout>
+<top>
+<part type="graphical" name="user" sub="auth" />
+<part type="graphical" name="pharmacy" sub="view_module_name" />
+<part type="graphical" name="pharmacy" sub="pharmacy_menu" />
+<part type="graphical" name="inventory.setup" sub="setup_menu" />
+</top>
+<mid>
+<part type="graphical" name="pharmacy" sub="view_flow" />
+</mid>
+<low><part type="graphical" name="blank" sub="blank" /></low>
+</layout>

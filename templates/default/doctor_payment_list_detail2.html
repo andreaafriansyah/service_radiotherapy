@@ -1,0 +1,54 @@
+<!-- start doctor_payment_list_detail2 -->
+<style>body{background:#F5F7FA;}</style>
+<div class="general-container">
+
+    <table width="100%" class="typ1 strp">
+        <div class="header">Data Tindakan</div>
+        <thead>
+            <tr> 
+                <th width="5%" align="center">No. </td>
+                <th width="10%" align="center">{create}</td>
+                <th width="46%" align="center">{Komponen_Biaya} </td>
+                <th width="13%" align="center">{Harga}</td>
+                <th width="7%" align="center">Unit</td>
+                <th width="7%" align="center">{Diskon}</td>
+                <th width="6%" align="center">{Ket}</td>
+                <th width="13%" align="center">{Jumlah}</td>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr> 
+                <td align="right">{VNUM}.</td>
+                <td align="center">{VCREATE}</td>
+                <td>{VDESC}</td>
+                <td align="right">{VHRG}</td>
+                <td align="center">{VUNIT}</td>
+                <td align="right">{VPOT}</td>
+                <td align="center">{VKET}</td>
+                <td align="right">{VSUBTOT}</td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+        <tfoot>
+            <tr> 
+                <td colspan="6" align="right"><strong>TOTAL</strong></td>
+                <td colspan="2" align="right"><strong>{VTOTAL}</strong></td>
+            </tr>
+        </tfoot>
+    </table>
+
+    <table width="100%" class="typ2">
+        <tr>
+            <td colspan="3"><strong>{Keterangan}</strong></td>
+        </tr>
+        <tr> 
+            <td width="33.33%">N : Normal </td>
+            <td width="33.33%">F : FOC (Free Of Charge)</td>
+            <td width="33.33%">D : Discount </td>
+        </tr>
+    </table>
+
+</div>
+<!-- end doctor_payment_list_detail2 -->
+

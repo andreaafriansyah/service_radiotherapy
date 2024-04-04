@@ -1,0 +1,153 @@
+<!--Begin mcu_faal_paru.html-->
+
+<div class="general-container">
+    <form class="forms" action="?{SID}" method="get" enctype="multipart/form-data" name="frm" id="frm">
+    <input name="mod" type="hidden" value="mcu">
+    <input name="cmd" type="hidden" value="act_mcu_patient">
+    <input name="mpdid" type="hidden" value="{VMPDID}">
+    <input name="jenis" type="hidden" value="{VJNS}">
+    <input name="mpaid" type="hidden" value="{VMPAID}">
+      <header>{MCU_PARU}</header>
+        <div class="padding-10 form-bg">
+            <fieldset class="hlf">
+                <div>
+                  <label class="float-fix">{Berat_badan}</label>
+                  <input class="float" type="text" name="col[1]" id="berat_badan" value="{VCOL[1]}" style="width:93%">
+                  <span class="float">&nbsp; Kg</span>
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                  <label class="float-fix">{Tinggi_badan}</label>
+                  <input class="float" type="text" name="col[2]" id="tinggi_badan" value="{VCOL[2]}" style="width:93%">
+                  <span class="float">&nbsp; Cm</span>
+                </div>
+            </fieldset>
+            <fieldset>
+                <div>
+                  <label>{Ket_klinik}</label>
+                  <textarea name="col[3]" cols="50" rows="5" id="ket_klinik">{VCOL[3]}</textarea>
+                </div>
+            </fieldset>
+            <fieldset>
+              <div>
+                <label>&nbsp;</label>
+                <table width="100%" class="typ2 strp">
+                      <tr><th width="20%">{Hasil_periksa}</th>
+                          <th width="20%">{Meas}</th>
+                          <th width="20%">{PR}</th>
+                          <th width="20%">{PPR}</th>
+                      </tr>
+                      <tr>
+                        <td>{VHASIL_1}</td>
+                        <td><input type='text' name='col[4]' id='vmeas1' value='{VCOL[4]}'></td>
+                        <td><input type='text' name='col[12]' id='vpr1' value='{VCOL[12]}'></td>
+                        <td><input type='text' name='col[20]' id='vppr1' value='{VCOL[20]}'></td>
+                      </tr>
+                      <tr>
+                        <td>{VHASIL_2}</td>
+                        <td><input type='text' name='col[5]' id='vmeas2' value='{VCOL[5]}'></td>
+                        <td><input type='text' name='col[13]' id='vpr2' value='{VCOL[13]}'></td>
+                        <td><input type='text' name='col[21]' id='vppr2' value='{VCOL[21]}'></td>
+                      </tr>
+                      <tr>
+                        <td>{VHASIL_3}</td>
+                        <td><input type='text' name='col[6]' id='vmeas3' value='{VCOL[6]}'></td>
+                        <td><input type='text' name='col[14]' id='vpr3' value='{VCOL[14]}'></td>
+                        <td><input type='text' name='col[22]' id='vppr3' value='{VCOL[22]}'></td>
+                      </tr>
+                      <tr>
+                        <td>{VHASIL_4}</td>
+                        <td><input type='text' name='col[7]' id='vmeas4' value='{VCOL[7]}'></td>
+                        <td><input type='text' name='col[15]' id='vpr4' value='{VCOL[15]}'></td>
+                        <td><input type='text' name='col[23]' id='vppr4' value='{VCOL[23]}'></td>
+                      </tr>
+                      <tr>
+                        <td>{VHASIL_5}</td>
+                        <td><input type='text' name='col[8]' id='vmeas5' value='{VCOL[8]}'></td>
+                        <td><input type='text' name='col[16]' id='vpr5' value='{VCOL[16]}'></td>
+                        <td><input type='text' name='col[24]' id='vppr5' value='{VCOL[24]}'></td>
+                      </tr>
+                      <tr>
+                        <td>{VHASIL_6}</td>
+                        <td><input type='text' name='col[9]' id='vmeas6' value='{VCOL[9]}'></td>
+                        <td><input type='text' name='col[17]' id='vpr6' value='{VCOL[17]}'></td>
+                        <td><input type='text' name='col[25]' id='vppr6' value='{VCOL[25]}'></td>
+                      </tr>
+                      <tr>
+                        <td>{VHASIL_7}</td>
+                        <td><input type='text' name='col[10]' id='vmeas7' value='{VCOL[10]}'></td>
+                        <td><input type='text' name='col[18]' id='vpr7' value='{VCOL[18]}'></td>
+                        <td><input type='text' name='col[26]' id='vppr7' value='{VCOL[26]}'></td>
+                      </tr>
+                      <tr>
+                        <td>{VHASIL_8}</td>
+                        <td><input type='text' name='col[11]' id='vmeas8' value='{VCOL[11]}'></td>
+                        <td><input type='text' name='col[19]' id='vpr8' value='{VCOL[19]}'></td>
+                        <td><input type='text' name='col[27]' id='vppr8' value='{VCOL[27]}'></td>
+                      </tr>
+                 </table>
+              </div>
+            </fieldset>
+            <fieldset>
+                <div>
+                    <label>{Kesan}</label>
+                    <span>
+                      <div class="float">
+                      <input type='radio' name='col[31]' id='vnormal' value='1' {VSELECTED1}>{VNORMAL}&nbsp;&nbsp;&nbsp;&nbsp;
+                      <input type='radio' name='col[31]' id='vobstruksi' value='2' {VSELECTED2} >{VOBSTRUKSI}
+                      </div>{VCOMB_OBS}&nbsp;&nbsp;&nbsp;&nbsp;
+                      <div class="float" style="margin-top:10px;">
+                      <input type='radio' name='col[31]' id='vrestriksi' value='3' {VSELECTED3}>{VRESTRIKSI}
+                      </div> 
+                      {VCOMB_RES}
+                    </span>
+                </div>
+            </fieldset>
+            <fieldset>
+              <div>
+                <label>{Anjuran}</label>
+                <textarea name="col[28]" cols="50" rows="5" id="anjuran">{VCOL[28]}</textarea>
+              </div>
+            </fieldset>
+        </div>
+        <div class="padding-10 form-bg">
+          <fieldset style='text-align:center'>
+            <div>
+              <label>{{Status}}</label>
+              <span>
+                <input type="radio" name="finish" value="true" {VCHECKED1}> Selesai &nbsp; 
+                <input type="radio" name="finish" value="false"{VCHECKED2} > Belum Selesai 
+              </span>
+            </div>
+          </fieldset>
+        </div>
+      <footer>
+          <input name="button3" type="button"  class="btn btn-default" onClick="window.close();" value="Tutup">
+          <input name="button" type="submit"  class="btn btn-primary"  value="Simpan" {VDISABLED}>
+      </footer>
+    </form>
+</div>
+
+<!-- <h1>{MCU_PARU}</h1>
+
+<form action="?{SID}" method="get" enctype="multipart/form-data" name="frm" id="frm">
+<input name="mod" type="hidden" value="mcu">
+<input name="cmd" type="hidden" value="act_mcu_patient">
+<input name="mpdid" type="hidden" value="{VMPDID}">
+<input name="jenis" type="hidden" value="{VJNS}">
+<input name="mpaid" type="hidden" value="{VMPAID}">
+<br/>
+<br/>asdasdasd
+<table width="100%">
+  <tr><td class="label" width="20%">{Kesan}</td><td width="70%">
+      <input type='radio' name='col[31]' id='vnormal' value='1' {VSELECTED1}>{VNORMAL}&nbsp;&nbsp;&nbsp;&nbsp;
+      <input type='radio' name='col[31]' id='vobstruksi' value='2' {VSELECTED2} >{VOBSTRUKSI} {VCOMB_OBS}&nbsp;&nbsp;&nbsp;&nbsp;
+      <input type='radio' name='col[31]' id='vrestriksi' value='3' {VSELECTED3}>{VRESTRIKSI} {VCOMB_RES}</td></tr>
+  <tr><td class="label" >{Anjuran}</td><td><textarea name="col[28]" cols="50" rows="5" id="anjuran">{VCOL[28]}</textarea></td></tr>
+</table>
+<input name="button" type="submit"  value="Simpan" {VDISABLED}>
+<input name="button3" type="button"  onClick="window.close();" value="Tutup">
+</form> -->
+
+<!--end mcu_faal_paru.html-->

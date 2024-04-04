@@ -1,0 +1,130 @@
+<!-- begin jaminan_surat.html -->
+<script language="JavaScript"> 
+function printPage() { 
+if(document.all) { 
+document.all.divButtons.style.visibility = 'hidden'; 
+window.print(); 
+document.all.divButtons.style.visibility = 'visible'; 
+} else { 
+document.getElementById('divButtons').style.visibility = 'hidden'; 
+window.print(); 
+document.getElementById('divButtons').style.visibility = 'visible'; 
+} 
+} 
+</script> 
+<body onLoad="moveTo(0,0);resizeTo(screen.width,screen.height);">
+<table width="755"  align="center"  cellspacing="0">
+<tr>
+    <td height="60">&nbsp;</td>
+  </tr>
+<tr><td>
+<p align="right">PASIEN &nbsp;{VBYR}</p>
+<p align="center"><B>SURAT KETERANGAN PERNYATAAN RAWAT INAP</B></p>
+<table width="100%" >
+
+  <tr> 
+    <td colspan="2"><div align="left">Saya yang bertanda tangan dibawah ini </div></td>
+    <td width="60%">:</td>
+  </tr>
+  <tr> 
+    <td width="14%">&nbsp;</td>
+    <td width="26%">Nama </td>
+    <td>:&nbsp;{VNAMA}</td>
+  </tr>
+  <tr> 
+    <td>&nbsp;</td>
+    <td>Pekerjaan</td>
+    <td>:&nbsp;{VJOB}</td>
+  </tr>
+  <tr> 
+    <td>&nbsp;</td>
+    <td>Alamat (sumber KTP)</td>
+    <td>:&nbsp;{VADDR_KTP}</td>
+  </tr>
+  <tr> 
+    <td>&nbsp;</td>
+    <td>Alamat Tempat Tinggal</td>
+    <td>:&nbsp;{VADDR}</td>
+  </tr>
+  <tr> 
+    <td colspan="2" align="right"><div align="left">Sehubungan dengan perawatan 
+        / opname dari</div></td>
+    <td>:</td>
+  </tr>
+  <tr> 
+    <td>&nbsp;</td>
+    <td>Nama Penderita</td>
+    <td>:&nbsp;{VNMP}</td>
+  </tr>
+  <tr> 
+    <td>&nbsp;</td>
+    <td>No. Medical Record </td>
+    <td>:&nbsp;{VREGPID}</td>
+  </tr>
+  <tr> 
+    <td>&nbsp;</td>
+    <td>Dirawat di Kelas / Ruang</td>
+    <td>:&nbsp;{VKLS}</td>
+  </tr>
+  <tr> 
+    <td>&nbsp;</td>
+    <td>Hubungan Keluarga</td>
+    <td>:&nbsp;{VHUB}</td>
+  </tr>
+</table>
+
+<div align="left">
+  <ol>
+    <li> Pasien dengan pembayaran Tunai *) 
+      <ol type="a">
+        <li>Sanggup membayar seluruh biaya perawatan.</li>
+        <li>Sanggup membayar uang muka perawatan.</li>
+      </ol>
+    </li>
+    <li>Pasien dengan Jaminan Perusahaan dan ASKES*)</li>
+    <ol type="a">
+            <li>Sanggup menyelesaikan semua prasayaratan / jaminan biaya rawat 
+              inapdi {RS NAME} dalam waktu paling lama 2 x 24 jam untuk pasien 
+              Jaminan Perusahaan dan 3 x 24 jam untuk pasien Jaminan ASKES.</li>
+            <li>Sanggup membayar semua kelebihan baiaya atas selisih antara biaya perawatan 
+        seluruhnya dengan biaya yang diatanggung oleh Perusahaan / ASKES.</li>
+    </ol>
+          <li>Sanggup menaati dan memenuhi seluruh peraturan yang berlaku di {RS NAME} </li>
+          <li>Surat pernyataan ini tidak akan dirubah setelah 2 x 24 jam.<br>
+    </li>
+  </ol>
+  <ol>
+  </ol>
+</div>
+<p align="left"><br>
+  Demikian surat pernyataan ini saya buat dengan penuh tanggung jawab tanpa ada 
+  paksaan dari siapapun dan untuk dapat digunakan seperlunya.</p>
+<table width="100%" >
+  <tr> 
+    <td width="40%" align="center">Mengetahui <br>
+      Petugas Penerimaan Pasien </td>
+    <td width="20%" align="center">&nbsp;</td>
+          <td width="40%" align="center">Jakarta, {DATE}<br>
+      Pembuat Pernyataan</td>
+  </tr>
+  <tr> 
+    <td align="center"> <br><br>TTD<br><br></td>
+    <td align="center">&nbsp;</td>
+    <td align="center"><br>Materai 2000<br>
+      TTD </td>
+  </tr>
+  <tr> 
+    <td align="center">({VNMPE})<br> </td>
+    <td align="center">&nbsp; </td>
+    <td align="center">({VNAMA})</td>
+  </tr>
+</table>
+<BR>
+<CENTER><div id="divButtons" name="divButtons"> 
+<input type="button" value = "Print" onClick="printPage()" >
+        &nbsp;&nbsp;&nbsp; 
+        <input type="button" value = "Tutup" onClick="JavaScript:window.close();"  ></div></CENTER>
+
+</td></tr></TABLE></body>
+<!-- end jaminan_surat.html -->
+

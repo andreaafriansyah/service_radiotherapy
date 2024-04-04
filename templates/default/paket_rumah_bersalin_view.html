@@ -1,0 +1,47 @@
+<!-- start paket_rumah_bersalin_view.html -->
+<form name="frm" action="?mod=paket_rumah_bersalin&act=edit&regpid={REGPID}&{SID}" method="GET" enctype="multipart/form-data">
+
+<input type="hidden" name="mod" value="paket_rumah_bersalin">
+<input type="hidden" name="act" value="edit">
+<input type="hidden" name="regpid" value="{REGPID}">
+<input type="hidden" name="update" value="yes">
+<table width="100%" >
+<tr>
+<td  colspan="2" bgcolor="#bfbffb"><b>Informasi Paket Rumah Bersalin</b></td>
+</tr>
+<tr>
+<td width="22%">Tanggal Operasi</td>
+<td width="78%">
+: &nbsp;{DATENOW} - {MONTHNOW} - {YEARNOW}&nbsp;Jam {VJAM}
+</td>
+</tr>
+<tr>
+<td>Biaya Kamar</td>
+<td>: &nbsp;{VBIAYA_KAMAR}</td>
+</tr>
+<tr>
+<td>Biaya Asisten Operasi</td>
+<td>: &nbsp;{VBIAYA_ASST}</td>
+</tr>
+<tr>
+<td>Biaya Obat / AlKes </td>
+<td>: &nbsp;{VBIAYA_ALKES}</td>
+</tr>
+<tr>
+<td>Nama Asisten Operasi</td>
+<td>: &nbsp;{VASST}</td>
+</tr>
+<tr>
+<td>Catatan Sebelum Operasi</td>
+<td>: &nbsp;{BEFORE}</td>
+</tr>
+<tr>
+<td>Catatan Sesudah Operasi</td>
+<td>: &nbsp;{AFTER}</td>
+</tr>
+<tr>
+<td colspan="2" align="center"><input type="submit"  value=" Edit "> &nbsp;&nbsp;&nbsp; <input type="button"  value=" Tutup " onClick="window.close();"></td>
+</tr>
+</table>
+</form>
+<!-- end paket_rumah_bersalin_view.html -->

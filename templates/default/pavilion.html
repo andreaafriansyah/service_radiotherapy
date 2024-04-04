@@ -1,0 +1,52 @@
+<script language="JavaScript" src="images/tooltip.js"></script>
+<body onLoad="initToolTips()">
+<div id="toolTipLayer" style="position:absolute; visibility: hidden"></div>
+<script language="JavaScript">
+function go_cari()
+{
+	key1 = GetObjectByName('keyword');
+	key2 = GetObjectByName('hnsid');
+	document.location = '?mod=penata_rekening&cmd=nurse_station&keyword=' + key1.value + '&hnsid=' + key2.value;
+}
+</script>
+<table width="100%" >
+  <tr>
+    <td align="center">&nbsp;</td>
+    <td align="center">&nbsp;</td>
+  </tr>
+  <tr> 
+    <td width="200" align="center">Nurse Station</td>
+    <td align="right"><input name="keyword" type="text"  id="keyword" value="{VKEYWORD}" onKeyPress="if(event.keyCode==13) go_cari();">
+      {CBNS} 
+      <input type="button" name="Button" value="   Cari   "  onClick="go_cari();"></td>
+  </tr>
+  <tr> 
+    <td align="center"><table width="100%"   cellspacing="0" class="tabel_boxed">
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <tr> 
+          <td height="30" align="center" bgcolor="{VBGCOLOR}" style="border: outset #eeeeee 2px;" valign="middle"><a href="?mod=penata_rekening&cmd=nurse_station&hnsid={VHNSID}"><font color="#FFFFFF">{VPAVILION}</font></a></td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+      </table></td>
+    <td align="center"> <table width="100%"    bgcolor="#666666">
+        <tr bgcolor="#7DAAAA"> 
+          <td>Bed</td>
+          <td>RM</td>
+          <td>Nama Pasien</td>
+          <td>Tgl. Masuk</td>
+        </tr>
+        <tr bgcolor="#666666"> 
+          <td height="3" colspan="4" ></td>
+        </tr>
+        <!-- BEGIN DYNAMIC BLOCK: rew -->
+        {VROOM} 
+        <tr onmouseout="this.style.backgroundColor='{VBGCOLOR2}'" onmouseover="this.style.backgroundColor='#E0E4E4'" style="BACKGROUND-COLOR:{VBGCOLOR2}"> 
+          <td>{VBED}</td>
+          <td>{VRM}</td>
+          <td>{VCLASSROOMBED}</td>
+          <td>{VTGLMASUK}</td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: rew -->
+      </table></td>
+  </tr>
+</table>

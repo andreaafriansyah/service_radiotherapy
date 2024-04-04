@@ -1,0 +1,103 @@
+<!-- START: bpjs_laporan_kunjungan_peserta.html -->
+<style type="text/css">
+  #datesel select
+  {
+    float: left;
+    width: 25%;
+  }
+
+  #datesel select:nth-child(2)
+  {
+    width: 50%;
+  }
+</style>
+
+<script type="text/javascript">
+  function search (tipe)
+  {
+    if (tipe == 'xls')
+    {
+      $('#flt').attr('action', '?mod=pasien_bpjs_nh&cmd=laporan_kunjungan_peserta&{sid}');
+      $('#xls').val('t');
+      $('#flt').submit();
+    }
+    else
+    {
+      $('#flt').attr('action', '?mod=pasien_bpjs&cmd=laporan_kunjungan_peserta&{sid}');
+      $('#xls').val('');
+      $('#flt').submit();
+    }
+  }
+
+  function _print ()
+  {
+    var url = '?mod=pasien_bpjs&cmd=laporan_kunjungan_peserta';
+    url += '&tgl1='+$('#tgl1').val();
+    url += '&tgl2='+$('#tgl2').val();
+    url += '&y='+$('#y').val();
+    url += '&print=t';
+
+    popFullScreen(url);
+  }
+</script>
+
+<div class="general-container">
+  <form name="flt" id="flt" method="POST" action="" class="forms">
+    <input type="hidden" name="xls" id="xls" value="" />
+
+    <header>{{Laporan Kunjungan Peserta}}</header>
+
+    <div class="padding-10 form-bg">
+      <fieldset class="thd">
+        <div>
+          <label class="float-fix">Periode Input Tindakan</label>
+          <input class="float" style="width: 30%" id="tgl1" type="text" value="{tgl1}" readonly="readonly" maxlength="10" size="10" name="tgl1">
+          <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+          <span class="float" style="margin: 5px 10px;">s/d</span>
+          <input class="float" style="width: 30%" id="tgl2" type="text" value="{tgl2}" readonly="readonly" maxlength="10" size="10" name="tgl2">
+          <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl2', 'dd-mm-y')"></span>
+        </div>
+      </fieldset>
+    </div>
+
+    <footer>
+      <input class="btn btn-secondary" type="button" value="{{XLS}}" onclick="search('xls');" />
+      <input class="btn btn-primary" type="button" value="{{Search}}" onclick="search('html');" />
+    </footer>
+  </form>
+
+  <table width="100%" class="typ1 strp">
+    <thead>
+      <tr>
+        <th>{{No}}</th>
+        <th>{{Nama Pasien}}</th>
+        <th>{{No Reg}}</th>        
+        <th>{{No SEP}}</th>
+        <th>{{No Kartu}}</th>
+        <th>{{Tgl Masuk}}</th>
+        <th>{{Tgl Keluar}}</th>
+        <th>{{Tgl Lahir}}</th>        
+      </tr>
+    </thead>
+    <tbody>
+      <!-- BEGIN DYNAMIC BLOCK: row -->
+      <tr>
+        <td>{no}</td>
+        <td>{name_real}</td>
+        <td>{no_reg}</td>
+        <td>{sep}</td>
+        <td>{no_kartu}</td>
+        <td>{reg_date}</td>
+        <td>{discharge_date}</td>
+        <td>{date_birth}</td>
+      </tr>
+      <!-- END DYNAMIC BLOCK: row -->
+    </tbody>    
+    <tfoot>
+      <tr>
+        <td colspan="8">{PREVNEXT}</td>
+      </tr>
+    </tfoot>
+  </table>
+</div>
+<!-- END: bpjs_laporan_kunjungan_peserta.html -->

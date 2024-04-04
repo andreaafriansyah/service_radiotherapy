@@ -1,0 +1,179 @@
+<!-- START list_keranjang_rop.html-->
+<script type="text/javascript">
+window.setInterval(refresh_data, 2000);
+
+
+//var google = NewWindow('?mod=farmasi_purchasing_nh&cmd=pesan_pr&act=act_pesan&is_log=f&mode=amprah&from=','','900','1000','yes');
+
+var openPopup = function() {
+        /*var popupWindow = window.open("?mod=farmasi_purchasing_nh&cmd=pesan_pr&act=act_pesan&mode=amprah&from=&is_rop=yes&is_log={VIS_LOG}","pagename","width=1800, height=1800");
+        window.onbeforeunload = function() {
+            //popupWindow.close();
+        };*/
+        window.location.replace("?mod=farmasi_purchasing_nh&cmd=pesan_pr&act=act_pesan&mode=amprah&from=&is_rop=yes&is_log={VIS_LOG}");
+    }
+
+$(document).ready(function(){
+	
+	var is_reload = '{IS_RELOAD}';
+
+if(is_reload == 't')
+{	
+
+//	alert(is_reload);
+	window.opener.location.reload();
+	window.close();
+}
+	
+});
+
+function cek_all()
+{
+     var d = document.querySelectorAll('.untuk_semua');
+
+     if(document.getElementById('untuk_all').checked == true)
+     	{
+     		for(i=0;i<d.length;i++)
+     		{
+     		   d[i].checked = true;
+
+     		   cek_item(d[i].value);
+     		}
+     	}
+     	else
+     	{
+     		for(i=0;i<d.length;i++)
+     		{
+     		   d[i].checked = false;
+     		   cek_item(d[i].value);
+     		}	
+     	}
+}
+
+function cek_item(id)
+{
+	if(document.getElementById('hapus_'+id).checked == true)
+	{
+		$('#id_thr_'+id).val(1);
+	}
+	else
+	{
+		$('#id_thr_'+id).val(0);
+	}
+}
+
+function refresh_data()
+{
+ 	var current = '{JML}';
+
+ 	$.post("?mod=farmasi_report_apotek_nh&cmd=ajax_new_data",{tes:1},function(data){
+
+ 	if(current != data)
+ 	{
+ 		//alert(current);
+ 		//alert('ada_update');
+ 		window.location.reload();
+ 	}
+ 	else
+ 	{
+ 		//alert(data);
+ 	}
+
+ 	});
+}
+
+function uncheck_data(id,id_table)
+{
+	/*if($('#flag_'+id).val()==1)
+	{
+		$('#flag_'+id).val(0);
+		document.getElementById('data_'+id).style.backgroundColor='red';
+
+		$.post("?mod=farmasi_report_apotek_nh&cmd=ajax_update_status",{id:id_table,status:'f'},function(data){
+
+			console.log(data);
+		});
+
+	}
+	else
+	{
+		$('#flag_'+id).val(1);
+		document.getElementById('data_'+id).style.backgroundColor='';
+		$.post("?mod=farmasi_report_apotek_nh&cmd=ajax_update_status",{id:id_table,status:'t'},function(data){
+
+
+		});
+
+	}*/
+}
+
+function delHistory()
+{	
+
+		if(confirm('Anda yakin ingin menghapus barang tersebut dari keranjang ?'))
+		{
+		
+			var bpayid = [];
+			$('.untuk_semua:checked').each(function() {
+			bpayid.push($(this).val());
+			});
+
+			$.post("?mod=farmasi_report_apotek_nh&cmd=hapus_keranjang&bpayid="+bpayid,{id:1},function(data){
+				window.opener.location.reload();
+			 	window.location.reload();
+			});
+		}
+
+}
+
+
+
+</script>
+<style type="text/css">
+	.listing table tr td:hover
+	{
+		cursor: pointer !important;
+	}
+</style>
+<h1>List Keranjang ROP </h1>
+
+<div class='listing'>
+<input type='hidden' id='status_tab' value='0'/>
+	<table width='100%'>
+		<thead>
+			<tr>
+				<th>No</th>
+				<th>Kode Barang</th>
+				<th>Nama Barang</th>
+				<th>ROP</th>
+				<th>ROP+SS</th>
+				<th width='5%'>Fungsi
+				<input type='checkbox' id='untuk_all' onclick='cek_all();'/>
+				</th>
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<input type='hidden' id='flag_{VNO}' value='1'/>
+			<tr id='data_{VNO}' onclick='uncheck_data({VNO},{VTHRID});'>
+				<td>{VNO}</td>
+				<td>{VKODE_BRG}</td>
+				<td>{VNAMA_BRG}</td>
+				<td>{VROP}</td>
+				<td>{VROP_SS}</td>
+				<td align='center'>
+				<input type='checkbox' value='{VTHRID}' id='hapus_{VTHRID}' class='untuk_semua' name='is_hapus[{VTHRID}]' onclick='cek_item({VTHRID})'/>
+				<input type='hidden' name='id_thr[]' value='0' id='id_thr_{VTHRID}'/>
+				</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+
+		</tbody>
+	</table>
+	<a href='javascript:void();' onclick='openPopup()'><input type='button' value='Update / Buatkan PR'/></a>
+	<a href='javascript:void();' onclick='delHistory()'><input type='button' value='Hapus dari Keranjang'/></a>
+</div>
+<font style="color:red;font-family:'comic sans'">
+	<i>* NB : Jika ada barang yang tidak jadi dibuatkan PR, klik pada baris data barang nya</i>
+</font>
+<!-- END list_keranjang_rop.html-->

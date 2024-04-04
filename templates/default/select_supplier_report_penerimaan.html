@@ -1,0 +1,67 @@
+<!-- start select_supplier_report_penerimaan -->
+<body>
+<div class="general-container">
+<center>
+<form id="myform" method="post" style="width: 50%;" >
+<header>{List Supplier}</header>
+<table width="100%">
+<tr> 
+    <td class="label">&nbsp;{Nama Supplier}</td>
+    <td>
+        <input type="text" name="nama_supplier" size="60" value="{VNAMA_SUPPLIER}" />
+    </td>
+</tr>
+<tr> 
+    <td class="label">&nbsp;{Kode Supplier}</td>
+    <td>
+        <input type="text" name="kode_supplier" size="60" value="{VKODE_SUPPLIER}" />
+    </td>
+</tr>
+</table>
+<input type="submit" class="btn btn-primary" id="btn_search" name="btn_search" value="{Cari}" style="float:left;margin-top:10px;" />
+</form>  
+</center>
+<br>
+<div class="legend-container" >
+<table width="100%" id="mainTable" class="typ2">
+<thead>
+	<tr>
+		<th>NO</th>
+		<th>{Supplier}</th>
+		<th>{Alamat}</th>
+		<th>{Kota}</th>
+        <th>{Action}</th>
+    </tr> 
+</thead>
+<tbody>
+	<!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+	  <td>{VNO}</td>
+	  <td>{VNAMA_SUPP}</td>
+	  <td>{VALAMAT}</td>
+	  <td>{VKOTA}</td>
+      <td align="center">
+        <input type="button" name="pilih_supp" id="pilih_supp" value="Select" class="btn btn-primary"/>
+        <input type="hidden" name="kode_supp" id="kode_supp" value="{VKODE_SUPP}"/>
+        <input type="hidden" name="coid" id="coid" value="{VCOID}"/>
+        <input type="hidden" name="nama_supp" id="nama_supp" value="{VNAMA_SUPP}"/>
+      </td>		
+  </tr>
+	<!-- END DYNAMIC BLOCK: row -->
+</tbody>
+</table>
+    <div class="tableFoot">{PREVNEXT}</div>
+</div>
+</div>
+</body>
+<script type="text/javascript">
+$(document).ready(function() {
+    $("input#pilih_supp").click(function() {
+        window.opener.document.getElementById('nama_supp').value = $(this).siblings('#nama_supp').val();
+        window.opener.document.getElementById('kode_supp').value = $(this).siblings('#kode_supp').val();
+        window.opener.document.getElementById('coid').value = $(this).siblings('#coid').val();
+        window.close();
+    });
+});
+</script>
+<!-- end select_supplier_report_penerimaan -->

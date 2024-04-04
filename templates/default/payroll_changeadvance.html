@@ -1,0 +1,58 @@
+<!-- start changeadvance.html -->
+<script language="JavaScript">
+function checkInput(frm){
+	var tmp = frm.advance.value;
+	
+	if(tmp == ""){
+		window.alert("You must enter a valid value for advance");
+		frm.advance.focus();
+		frm.advance.select();
+		return false;
+	}
+	
+	if(isNaN(tmp)){
+		window.alert("You must only fill number values in advance field");
+		frm.advance.focus();
+		frm.advance.select();
+		return false;
+	}
+	
+	frm.submit();
+}
+</script>
+<h1>Set Advance For This Month</h1>
+<form action="?mod=payroll_transaksi_popup&cmd=act_set_advance&pid={PID}" method="post" onSubmit="checkInput(this);return false;">
+  <input name="nik" type="hidden" id="nik" value="{VPREVNIK}">
+  <input name="nama" type="hidden" id="nama" value="{VPREVNAMA}">
+  <input name="bulan" type="hidden" id="bulan" value="{VPREVBULAN}">
+  <input name="tahun" type="hidden" id="tahun" value="{VPREVTAHUN}">
+  <table width="100%">
+    <tr> 
+      <td width="50%" class="label">{NIK}</td>
+      <td>{VNIK}</td>
+    </tr>
+    <tr> 
+      <td class="label">{NAME}</td>
+      <td>{VNAME}</td>
+    </tr>
+    <tr> 
+      <td class="label">{SUBTOTAL}</td>
+      <td>{VSUBTOTAL}</td>
+    </tr>
+    <tr> 
+      <td class="label">{TOTAL}</td>
+      <td>{VTOTAL}</td>
+    </tr>
+    <tr>
+      <td class="label">{ADV}</td>
+      <td>{VADV}</td>
+    </tr>
+    <tr> 
+      <td class="label">{ADVANCE}</td>
+      <td><input name="advance" type="text" id="advance" value="{VADVANCE}" {DISABLED_INPUT}></td>
+    </tr>
+  </table>
+  <input type="submit" name="Submit" value="OK" class="buttons4" {DISABLED_INPUT}>
+  <input type="button" name="Submit2" value="Cancel" class="buttons4" onClick="window.close();">
+</form>
+<!-- end changeadvance.html -->

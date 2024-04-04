@@ -1,0 +1,117 @@
+<!-- START doctor_list_payment.html -->
+<script type="text/javascript">
+    $(document).ready(function(){
+        $(".search-toggle a").click(function(){
+            $("#legend").slideToggle();
+        });
+    });
+</script>
+<style type="text/css">
+    .select2-container { width: 480px !important; }
+
+    form fieldset div span { padding: 0px 0; margin:0px 0; }
+
+    .select2-container--default .select2-selection--single { padding-left: 5px !important; }
+
+    .select2-results { font-size: 80%; }
+</style>
+<script type="text/javascript" src="assets/scripts/jquery.chainedSelects.js"></script>
+<link rel="stylesheet" type="text/css" media="screen, projection" href="{RELPATH}v5/js/plugin/select2/css/select2.min.css">
+<script src="{RELPATH}v5/js/plugin/select2/js/select2.min.js"></script>
+        <script>
+                $(document).ready(function() {
+                        $('[name="doc_id"]').select2();
+                });
+        </script>
+
+<div class="general-container">
+
+    <form method="get" action="?mod=doctor_ap&cmd=list_doctor_payment" class="forms">
+        <header><div class="search-toggle"><a class="fa fa-question-circle"></a></div>{TITLE}</header>
+        <input type="hidden" name="mod" value="doctor_ap" />
+        <input type="hidden" name="cmd" value="list_doctor_payment" />
+        <div class="padding-10 form-bg">
+            <fieldset class="fth">
+                <div>
+                    <label>Tanggal Bayar</label>
+                    <input class="float" style="width: 30%" type="text" name="tgl1" id="tgl1" maxlength="10" value="{vtgl1}" readonly="readonly" /> 
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+                    <span class="float" style="margin: 5px 10px;"></span>
+                    <input class="float" style="width: 30%" type="text" name="tgl2" id="tgl2" maxlength="10" value="{vtgl2}" readonly="readonly" /> 
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl2', 'dd-mm-y')"></span>
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>Filter</label>
+                    <select name="cbistatus" id="type">
+                        <option value="2" {SELECT_2}>Status Not Processed</option>
+                        <option value="4" {SELECT_4}>Status Approved</option>
+                        <option value="1" {SELECT_1}>Status Rejected</option>
+                        <option value="0" {SELECT_0}>ALL</option>
+                    </select> 
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label>Dokter</label>
+                    {cb_doc}
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <div class="left">
+                <input class="btn btn-default" type="button" class="buttons" onClick="location.replace('?mod=doctor_ap&cmd=input_payment&{SID}')" value="Tambah Pembayaran Hutang Dokter"/>
+            </div>
+            <input class="btn btn-primary" type="submit" name="Submit" value="Cari">
+        </footer>
+    </form>
+
+    
+    <table width="100%" class="typ1 strp">
+        <thead> 
+        <tr>
+            <TH align="center" width="1%">No.</TH>
+            <TH align="center">DOCTOR</TH>
+            <TH align="center" width="5%">PAYCODE</TH>
+            <TH align="center" width="10%">TANGGAL JURNAL</TH>
+            <TH align="center" width="10%">TANGGAL BAYAR</TH>
+            <TH align="center" width="10%">AMOUNT</TH>
+            <TH align="center" width="8%">STATUS</TH>
+            </tr>
+        </thead>
+        <tbody>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <tr valign="top">
+            <td align="center">{VNO}</td>   
+            <td>{VDOC}</td>
+            <td align="center">{VPAYCODE}</td>
+            <td align="center">{VDATE2}</td>
+            <td align="center">{VDATE}</td>
+            <td align="right">{VAMOUNT}</td>
+            <td align="center">{VSTATUS} {PRINT_DETAIL} {EXCEL_DETAIL}</td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+        <tfoot>
+            <tr><td colspan="7" class="paging">{PREVNEXT}</td></tr>
+        </tfoot>
+    </TABLE>
+
+    <div id="legend">
+        <div class="legend-container">
+            <table width="100%" class="typ2">
+                <tr>
+                    <td colspan="3">Legenda</td>
+                </tr>
+                <tr>
+                    <td width="33.33%"><img src="images/mark2.gif" width="16" align="absmiddle"> Not Processed</td>
+                    <td width="33.33%"><img src="images/mark4.gif" width="16" align="absmiddle"> Approved</td>
+                    <td width="33.33%"><img src="images/mark1.gif" width="16" ialign="absmiddle"> Rejected</td>
+                </tr>
+            </table>
+        </div>
+    </div>
+
+</div>
+<!-- END doctor_list_payment.html -->

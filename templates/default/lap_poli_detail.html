@@ -1,0 +1,59 @@
+<!-- start lap_poli_detail.html --> 
+<script language="JavaScript">
+function stepdown(pid)
+{
+	window.opener.stepdown(pid);
+	window.close();
+}
+</script>
+<h1>{Daftar Pasien}</h1>
+<div class="listing">
+<table width="100%" >
+  <tr>
+    <td width="20%" class="label">{Department}</td>
+    <td>{VDEP}</td>
+  </tr>
+  <tr> 
+    <td class="label">{Dokter}</td>
+    <td>{VDOK}</td>
+  </tr>
+  <tr> 
+    <td class="label">{Tanggal}</td>
+    <td>{DATE}</td>
+  </tr>
+</table>
+
+<table width="100%"   >
+<thead>
+  <tr align="center" >
+    <th width="9%">{No. RM}</th>
+    <th width="9%">{No. REG}</th>
+    <th width="9%" >{Tgl.Kunjungan}</th>
+    <th width="20%">{Nama}</th>
+    <th>{Alamat}</th>
+   <!-- <th width="10%">{Pendapatan}</th> -->
+  </tr>
+  </thead>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr align="center" > 
+    <td align="center">&nbsp;{VNORM}</td>
+    <td align="center">&nbsp;{VNOREG}</td>
+    <td align="center">&nbsp;{VTGLREG}</td>
+    <td align="left">&nbsp;<img src="images/icon/{VSEX}" alt="{SEX}"  > <a href="#" onClick="stepdown({PID});return false;">{NAMA}</a>    </td>
+    <td align="left">&nbsp;{ALAMAT}</td>
+    <!-- <td align="right">&nbsp;{VHARGA}</td> -->
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  <!--<tr align="center" > 
+    <td colspan="5" align="right">{Total} : &nbsp;</td>
+    <td align="right">{VTOT}</td>
+  </tr>-->
+  <tfoot>
+  	<tr>
+    	<td colspan="6">{PREVNEXT}</td>
+    </tr>
+  </tfoot>
+</table>
+<input type="button" value = "Tutup" onClick="JavaScript:window.close();"  >
+</div>
+<!-- end lap_poli_detail.html -->

@@ -1,0 +1,65 @@
+<!-- B:laporan_sep_print.html -->
+<style type="text/css">
+table.bdr1 th {border:1px solid #000 !important;}
+table.bdr1 td {border:1px solid #000 !important;}
+table.pad th {padding: 5px;}
+table.pad td {padding: 3px 5px;}
+
+@media print {
+	#previews {
+		margin-top: 15px;
+	} 
+}
+</style>
+
+<!-- BEGIN DYNAMIC BLOCK: print -->
+<div id="functions">
+	<ul>
+		<li><a href="#" onClick="window.print();">Print</a></li>
+		<li><a href="#" onClick="window.location.replace('print_no_style.php?{URL_XLS}');">Export to Excel</a></li>
+		<li><a href="#" onClick="window.close();">Close</a></li>
+	</ul>
+</div>
+<!-- END DYNAMIC BLOCK: print -->
+
+<div id="previews">
+
+	<h2>{TITLE}</h2>
+	
+	<table width="100%" class="bdr1 pad" border="1">
+		<thead>
+			<tr>
+				<th width="3%">No.</th>
+				<th width="6%">No.RM</th>
+				<th>Nama Pasien</th>
+				<th width="10%">No. Kartu</th>
+				<th width="9%">No. Registrasi</th>
+				<th width="7%">Tgl. SEP</th>
+				<th width="13%">Status SEP</th>
+				<th width="13%">No. SEP</th>
+				<th width="8%">Tipe SEP</th>
+				<th>Petugas</th>
+			</tr>
+		</thead>
+		<tbody>
+		<!-- BEGIN DYNAMIC BLOCK: row -->
+		<tr>
+			<td>{VNO}</td>
+			<td align="center">{VRM}</td>
+			<td>{VPASIEN}</td>
+			<td align="center">
+				<span style="color:#fff;display:inline;">'</span>
+				{VNO_KARTU}
+			</td>
+			<td align="center">{VNOREG}</td>
+			<td align="center">{VTGL_SEP}</td>
+			<td>{VSTATUS_SEP}</td>
+			<td align="center">{VNO_SEP}</td>
+			<td align="center">{VTIPE_SEP}</td>
+			<td>{VUSER}</td>
+		</tr>
+		<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+	</table>
+</div>
+<!-- E:laporan_sep_print.html -->

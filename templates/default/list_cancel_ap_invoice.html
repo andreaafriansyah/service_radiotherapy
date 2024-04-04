@@ -1,0 +1,113 @@
+<!-- START list_cancel_ap_invoicel -->
+<script type="text/javascript">
+$(document).ready(function(){
+    $(".search-toggle a").click(function(){
+        $("#legend").slideToggle();
+    });
+});
+</script>
+<div class="general-container">
+
+    <form method="GET" action="?mod=finance_ap&cmd=list_c_ap&{SID}" class="forms">
+        <header>
+            <div class="search-toggle"><a class="fas fa-question-circle"></a></div>
+            {TITLE}
+        </header>
+        <input type="hidden" name="mod" value="finance_ap">
+        <input type="hidden" name="cmd" value="list_c_ap">
+        <div class="padding-10 form-bg">
+            <fieldset class="fth">
+                <div>
+                    <label>Status</label>
+                    <select name="filter">
+                        <option value="" selected>ALL</option>
+                        <option value="2" {filt2}>Not Processed</option>
+                        <option value="3" {filt3}>Tobe Approved By Manager</option>
+                        <option value="4" {filt4}>Approved</option>
+                        <option value="1" {filt1}>Rejected</option>
+                    </select>                    
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label class="float-fix">Tanggal AP</label>
+                    <input class="float" style="width: 30%;" type="text"  readonly="readonly" class="textbox" name="startdate" value="{TGLS}" size="11" maxlength="10" />
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('startdate', 'dd-mm-y')"></span>
+                    <span class="float" style="margin: 5px;">s/d</span>
+                    <input class="float" style="width: 30%;" type="text"  readonly="readonly" class="textbox" name="enddate" value="{TGLE}" size="11" maxlength="10" />
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('enddate', 'dd-mm-y')"></span>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>No. Hutang</label>
+                    <input type="text" name="noap" id="noap" value="{APVALUE}" />
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>No. Surat Pesanan</label>
+                    <input type="text" name="nopo" id="nopo" value="{POVALUE}" />
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>Supplier</label>
+                    <input type="text" name="supp" id="supp" value="{SUPVALUE}" />
+                </div>
+            </fieldset>
+        </div>
+        <footer><input class="btn btn-primary" type="submit" name="Submit" value="  Cari  "></footer>
+    </form>  
+
+
+    <table width="100%" class="typ1 strp">
+    <thead> 
+    <tr>
+    <TH align="center">No.</TH>
+    <TH align=center>No. Hutang</TH>
+    <TH align=center>No. Surat Pesanan</TH>
+    <TH align=center>Supplier</TH>
+    <TH align=center>Jumlah</TH>
+    <TH align=center>DIBATALKAN OLEH</TH>
+    <!--TH align=center>A/P GL#</TH-->
+    <TH align=center>A/P Date</TH>
+    <TH align=center>Status</TH>
+    </tr>
+    </thead>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <TR valign=top bgcolor=#ffffff>
+    <TD align="center"> &nbsp; {VNO} </TD>	
+    <TD>{VAP}</TD>
+    <TD align="center">{VPO}</TD>
+    <TD>{VSUPLIER}</TD>
+    <TD align="right">{VJUMLAH}</TD>
+    <TD>{VCANCELBY} </TD>
+    <!--TD>{VGL}</TD-->
+    <TD align="right">{VAPDATE}</TD>
+    <TD align="center">{VSTATUS}</TD>
+    </TR>
+    <!-- END DYNAMIC BLOCK: row -->
+    <tfoot>
+    <tr><td colspan="9">{PREVNEXT}</td></tr>
+    </tfoot>
+    </TABLE>
+
+    <div id="legend">
+        <div class="legend-container">
+            <table width="100%" class="typ2">
+                <div class="header">Legenda</div>
+                <tbody>
+                    <tr>
+                        <td width="25%"><img src="images/mark3.gif" width="16" align="absmiddle"> Menunggu Persetujuan</td>
+                        <td width="25%"><img src="images/mark2.gif" width="16" align="absmiddle"> Tidak Diproses</td>
+                        <td width="25%"><img src="images/mark4.gif" width="16" align="absmiddle"> Disetujui</td>
+                        <td width="25%"><img src="images/mark1.gif" width="16" align="absmiddle"> Ditolak</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+
+</div>
+<!-- END list_cancel_ap_invoice-->

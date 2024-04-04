@@ -1,0 +1,135 @@
+<!-- start rehab_medik_pendaftaran.html -->
+<script lang="javascript">
+function preview_print(is_excel)
+{
+	myaction = '?mod=rehab_medik_nomenu&cmd=rekap_pendaftaran&show=1';
+	myaction +='&tgl1='+document.getElementById('tgl1').value;
+    myaction +='&tgl2='+document.getElementById('tgl2').value;
+    myaction +='&no_rm='+document.getElementById('no_rm').value;
+    myaction +='&nama_pasien='+document.getElementById('nama_pasien').value;
+		myaction +='&tipe_penjamin='+document.getElementById('tipe_penjamin').value;
+		myaction +='&tipe_reg='+document.getElementById('tipe_reg').value;
+
+	if(is_excel== 'excel')
+	{
+		myaction +='&is_excel=1';
+		window.location.replace(myaction);
+	}
+	else	
+	{
+		myaction +='&is_excel=0';		
+    	popFullScreen('print.php'+myaction,'Window1','menubar=no,,,toolbar=no');
+	}
+}
+</script>
+<div class="general-container">
+
+
+    <form name="frmMain" id="frmMain" method="post" class="forms" action="?mod=rehab_medik_pendaftaran&from=rehab_medik&{SID}">
+        <header>{TITLE}</header>
+        <div class="padding-10 form-bg">
+            <fieldset class="thd">
+                <div>
+                    <label class="float-fix">{Periode}</label>
+                    <input class="float" style="width: 25%; text-align: center;" type='text' name="tgl1" id="tgl1" size="12" maxlength="10" value="{tgl1}" /> 
+                    <span class="float fas fa-calendar-alt append" style="margin-right: 5px;" onClick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+                    <input class="float" style="width: 25%; text-align: center;" type='text' name="tgl2" id="tgl2" size="12" maxlength="10" value="{tgl2}" /> 
+                    <span class="float fas fa-calendar-alt append" onClick="return showCalendar('tgl2', 'dd-mm-y')"></span>
+                </div>
+            </fieldset>
+            <fieldset class="thd">
+                <div id="rm">
+                    <label>{Nomor Rekam Medis}</label>
+                    <input type='text' name='no_rm' id="no_rm" size="43" value="{VRM}" />
+                </div>
+            </fieldset>
+            <fieldset class="thd">
+                <div id="pasien">
+                    <label>{Nama Pasien}</label>
+                    <input type='text' name='nama_pasien' id="nama_pasien" size="43" value="{VNAMA}" />
+                </div>
+            </fieldset>
+						<fieldset class="thd">
+                <div id="penjamin">
+                    <label>Tipe Penjamin</label>
+                    {CB_PENJAMIN}
+                </div>
+            </fieldset>
+						<fieldset class="thd">
+                <div id="registrasi">
+                    <label>Tipe Registrasi</label>
+                    {CB_REGIS}
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <input name="show" id="show" value="" type="hidden" />
+            <input class="btn btn-default" type='button' value=" Cetak " name="btnView" onclick="preview_print('')" /> 
+            <input class="btn btn-default" type='button' value=" Simpan Ke Excel " name="btnExcel" onclick="preview_print('excel')" />
+            <input class="btn btn-primary" type='button' value=" Tampil " name="btnSetting" id="login_button" onClick="document.frmMain.show.value=1;document.frmMain.login_button.disabled=true;document.frmMain.login_button.bgcolor='#ABB4CC';document.frmMain.login_button.value='PLEASE WAIT ....';document.frmMain.submit();" /> &nbsp;
+        </footer>
+    </form>
+
+    <table width="100%" class="typ1 strp">
+        <div class="header">{SEARCHRESULT}</div>
+        <thead class="multi-header">
+            <tr>
+            <th rowspan="2">No</th>
+            <th rowspan="2">Tgl &amp; Hari</th>
+            <th rowspan="2">Nama Pasien</th>
+						<th rowspan="2">Tipe Penjamin</th>
+            <th colspan="2">Jenis Kelamin</th>
+            <th rowspan="2">Dokter Perujuk</th>
+            <th colspan="3">Rujukan</th>
+            <th colspan="2">Pasien</th>
+            <th colspan="2">Rawat</th>
+            <th rowspan="2">Diagnosa</th>
+            <th rowspan="2">Tindakan</th>
+            </tr>
+            <tr>
+            <th>L</th>
+            <th>P</th>
+            <th>Dtg Sendiri</th>
+            <th>Dr. Dalam</th>
+            <th>Dr. Luar</th>
+            <th>L</th>
+            <th>B</th>
+            <th>Inap</th>
+            <th>Jalan</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr>
+            <td>{NO}</td>
+            <td>{VTGL_HR}</td>
+            <td>
+                <strong>{VPASIEN}</strong>
+                <span class="text-muted">{VUSIA}</span>
+                <span class="text-danger">{VRM}</span>
+                <span class="text-success">{VALAMAT}</span>
+            </td>
+						<td>{VTIPE_PENJAMIN}</td>
+            <td>{VKL}</td>
+            <td>{VKP}</td>
+            <td>{VDOC_PERUJUK}</td>
+            <td>{VSENDIRI}</td>
+            <td>{VDRDALAM}</td>
+            <td>{VDRLUAR}</td>
+            <td>{VLAMA}</td>
+            <td>{VBARU}</td>
+            <td>{VRI}</td>
+            <td>{VRJ}</td>
+            <td>{VDIAGNOSA}</td>
+            <td>{VTDK}</td>
+            <!--td>{VTARIF}</td-->
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+        <tfoot>
+            <tr><td colspan="16" align="center" class="paging">{PREVNEXT}</td></tr>
+        </tfoot> 
+    </table>
+
+</div>
+<!-- end rehab_medik_pendaftaran.html -->

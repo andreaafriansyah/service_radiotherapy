@@ -1,0 +1,563 @@
+<!-- start catatan sedasi anastesi-->
+<script src="charts/Highcharts/js/highcharts.js"></script>
+<script src="charts/Highcharts/js/highcharts-more.js"></script>
+<script src="charts/Highcharts/js/modules/exporting.js"></script>
+
+<script type="text/javascript">
+	function cek_cara(){
+    	$('#btn_simpan').css('display','');
+    	$('#btn_edit').css('display','none');
+    	$('#tambah_baris').css('display','');
+    	var z = document.querySelectorAll('#check_cara');
+
+	    for(i=0;i<=z.length;i++){
+	        z[i].disabled=false;
+	    }
+  	}
+
+  	function add_row(){
+        var tblList     = document.getElementById("table_catatan");
+        var tblBody     = tblList.tBodies[0];
+        var lastRow     = tblBody.rows.length;  
+        var row         = tblBody.insertRow(lastRow);
+        var dt          = new Date();
+        var time        = dt.getHours() + ":" + dt.getMinutes() ;  
+
+        // var cb_nurse = '{CBPERAWAT}';
+        // cb_nurse = cb_nurse.replace('name="nurse_id[]"', 'name="nurse_id[]" id="nurse_id_'+lastRow+'"');
+
+
+        var newCell0 = row.insertCell(0);
+        newCell0.align ="center";
+        newCell0.innerHTML = '<input type="hidden" name="add[]" value="add"><input type="text" placeholder="00:00" style="width: 40px; text-align: center;" id="jamm" name="jamm[]" value="'+time+'">';
+
+        var newCell1 = row.insertCell(1);
+        newCell1.align ="center";
+        newCell1.innerHTML = '<input type="text" id="siastolik" name="siastolik[]">';
+
+        var newCell2 = row.insertCell(2);
+        newCell2.align ="center";
+        newCell2.innerHTML = '<input type="text" id="diastolik" name="diastolik[]">';
+        
+        var newCell3 = row.insertCell(3);
+        newCell3.align ="center";
+        newCell3.innerHTML = '<input type="text" id="nadi" name="nadi[]">';
+
+        var newCell4 = row.insertCell(4);
+        newCell4.align ="center";
+        newCell4.innerHTML = '<input type="text" id="rr" name="rr[]">';
+    }  
+
+    $(function () {
+
+	    var tensi = [{tensinya}],
+	        rr = [{rrnya}],
+	        nadi = [{nadinya}];
+	    
+	    var maxArray = [];
+	    var minArray = [];
+	    var dataArrayLength = tensi.length;
+	    for (var i = 0; i < dataArrayLength; i++) {
+	        minArray[i] = [tensi[i][0], tensi[i][1]];
+	        maxArray[i] = [tensi[i][0], tensi[i][2]];
+	    }
+
+	    $('#container').highcharts({
+
+	        title: {
+	            text: 'Catatan Pasien'
+	        },
+
+	        xAxis: {
+	            categories: [{jamnya}]
+	        },
+
+	        yAxis: {
+	            title: {
+	                text: null
+	            }
+	        },
+
+	        tooltip: {
+	            crosshairs: true,
+	            shared: true
+	        },
+
+	        legend: {
+	        },
+					
+	        colors: ['#f15c80', '#90ed7d', '#263249'],
+
+	        series: [{
+	            name: 'Sistolik',
+	            data: minArray,
+	            zIndex: 1,
+	            color: Highcharts.getOptions().colors[3],
+	            marker: {
+	                fillColor: 'white',
+	                lineWidth: 2,
+	                lineColor: Highcharts.getOptions().colors[3],
+	            }
+	        }, {
+	            name: 'Diastolik',
+	            showInLegend: true, 
+	            data: maxArray,
+	            zIndex: 1,
+	            color: Highcharts.getOptions().colors[1],
+	            marker: {
+	                fillColor: 'white',
+	                lineWidth: 2,
+	                lineColor: Highcharts.getOptions().colors[1],
+	            }
+	        }, {
+	            name: 'Nadi',
+	            data: nadi,
+	            zIndex: 1,
+	            marker: {
+	                fillColor: 'white',
+	                lineWidth: 2,
+	                lineColor: Highcharts.getOptions().colors[5]
+	            }
+	        }, {
+	            name: 'RR',
+	            data: rr,
+	            zIndex: 1,
+	            marker: {
+	                fillColor: 'white',
+	                lineWidth: 2,
+	                lineColor: Highcharts.getOptions().colors[2]
+	            }
+	        },{
+	            name: 'Tensi',
+	            data: tensi,
+	            type: 'arearange',
+	            lineWidth: 0,
+	            color: Highcharts.getOptions().colors[0],
+	            fillOpacity: 0.3,
+	            zIndex: 0
+	        }]
+	    });
+	});
+
+
+	function addItem(kode_brg,nama_brg,kode_satuan,jumlah,hari,diberi,status,signa,dosis,signa_free,harga, zat_aktif, zat_aktif2, dosis,is_fornas)
+	{
+
+		var tblList     = document.getElementById("tblObat");
+	    var tblBody     = tblList.tBodies[0];
+		var lastRow     = tblBody.rows.length;
+		var row         = tblBody.insertRow(lastRow);
+	    // var signa       = "{VCB_SIGNA}";
+
+	    var newCell0      = row.insertCell(0);
+	    newCell0.align  = "center";
+		newCell0.innerHTML = '';
+		//newCell0.style = flaging;
+	    
+		var newCell1 = row.insertCell(1);
+		newCell1.innerHTML ="<input type='hidden' name='add2[]' value='add2'><input type='hidden' name='nama_brg[]' id='nama_brg[]' value='"+nama_brg+"' />"+nama_brg+"";
+	    	   
+	 //    var newCell2 = row.insertCell(2);
+	 //    newCell2.align ="center";
+		// newCell2.innerHTML = "<img src='images/mark1.gif' style='cursor:pointer;border:none;display:{HIDE2}' onclick='removeItem(" + lastRow + ",this);' title='Remove item' />";
+
+	    document.getElementById('cari_obat').value = '';
+	}
+
+
+	function removeItem(id,objek) {
+		//var nilai_diberi = $(objek).parent().parent().find('.diberinya').val();
+	    var type_data    =  document.getElementById('type_data').value;
+	 
+		var tblList = document.getElementById("tblObat");
+		var tblBody = tblList.tBodies[0];
+		tblBody.deleteRow(id);
+		updateIndex();
+	    hitungTotal();
+	    clearListPengganti();
+	}
+</script>
+<style type="text/css">
+	textarea{
+		height: 100%;
+		width: 100%;
+	}
+</style>
+<form name="frm" method="post" action="?mod=dok_keperawatan&cmd=catatan_sedasi_anestesi_add&regpid={REGPID}&pid={VPID}&{SID}">
+	<div class="tableInfo" style="margin:0;">Catatan Sedasi / Anastesi</div>
+		<table width="100%">
+	    	<tr>
+	    		<td class="label">Dokter Bedah</td>
+	    		<td  colspan="2">{CBDOK}</td>
+	    		<td class="label">Dokter Anastesi</td>
+	    		<td>{CBDOK2}</td>
+	    		<td class="label">Perawat</td>
+	    		<td colspan="2">{PERAWAT}</td>
+	    	</tr>
+	    	<tr>
+	    		<td class="label" rowspan="2">Diagnosa Pre Op</td>
+	    		<td rowspan="2" colspan="2"><textarea id="check_cara" {DISABLED} name="diag_pre_op" style="width: 100%">{diag_pre_op}</textarea></td>
+	    		<td class="label" rowspan="2">Jenis Anestesi</td>
+	    		<td><input id="check_cara" {DISABLED} type="checkbox" value="t" name="inhalasi" {inhalasi}>Inhalasi</td>
+	    		<td><input id="check_cara" {DISABLED} type="checkbox" value="t" name="balance" {balance}>Balance</td>
+	    		<td><input id="check_cara" {DISABLED} type="checkbox" value="t" name="umum" {umum}>Umum</td>
+	    		<td><input id="check_cara" {DISABLED} type="checkbox" value="t" name="blok_perifer" {blok_perifer}>Blok perifer</td>
+	    	</tr> 
+	    	<tr>
+	    		<td><input id="check_cara" {DISABLED} type="checkbox" value="t" name="spinal" {spinal}>Spinal</td>
+	    		<td><input id="check_cara" {DISABLED} type="checkbox" value="t" name="epidural" {epidural}>Epidural</td>
+	    		<td colspan="2"><input id="check_cara" {DISABLED} type="checkbox" value="t" name="lokal" {lokal}>Lokal</td>
+	    	</tr>
+	    	<tr>
+	    		<td class="label" rowspan="3">Diagnosa Post Op</td>
+	    		<td rowspan="3" colspan="2"><textarea id="check_cara" {DISABLED} name="diag_post_op" style="width: 100%">{diag_post_op}</textarea></td>
+	    		<td class="label" rowspan="3">Tehnik Anestesi</td>
+	    		<td><input id="check_cara" {DISABLED} type="checkbox" value="t" name="et" {et}>ET</td>
+	    		<td><input id="check_cara" {DISABLED} type="checkbox" value="t" name="nt" {nt}>NT</td>
+	    		<td><input id="check_cara" {DISABLED} type="checkbox" value="t" name="lma" {lma}>LMA</td>
+	    		<td><input id="check_cara" {DISABLED} type="checkbox" value="t" name="sr" {sr}>SR</td>
+	    	</tr> 
+	    	<tr>
+	    		<td><input id="check_cara" {DISABLED} type="checkbox" value="t" name="cr" {cr}>CR</td>
+	    		<td><input id="check_cara" {DISABLED} type="checkbox" value="t" name="ar" {ar}>AR</td>
+	    		<td><input id="check_cara" {DISABLED} type="checkbox" value="t" name="semi_closed" {semi_closed}>Semi Closed</td>
+	    		<td><input id="check_cara" {DISABLED} type="checkbox" value="t" name="so" {so}>SO</td>
+	    	</tr>
+	    	<tr>
+	    		<td><input id="check_cara" {DISABLED} type="checkbox" value="t" name="tangan" {tangan}>Tangan</td>
+	    		<td><input id="check_cara" {DISABLED} type="checkbox" value="t" name="mesin" {mesin}>Mesin</td>
+	    		<td><input id="check_cara" {DISABLED} type="checkbox" value="t" name="iv" {iv}>IV</td>
+	    		<td><input id="check_cara" {DISABLED} type="checkbox" value="t" name="iv_lokal" {iv_lokal}>IV Lokal</td>
+	    	</tr>
+	    	<tr>
+	    		<td class="label" rowspan="2">Macam Operasi</td>
+	    		<td rowspan="2" colspan="2"><textarea id="check_cara" {DISABLED} name="macam_operasi" style="width: 100%">{macam_operasi}</textarea></td>
+	    		<td class="label">Premidikasi</td>
+	    		<td colspan="2"><input id="check_cara" {DISABLED} type="checkbox" value="t" name="sulfas_antropin" {sulfas_antropin}>Sulfas Antropin <input id="check_cara" {DISABLED} type="text" name="ket_sulfas_antropin" value="{ket_sulfas_antropin}"> mg</td>
+	    		<td colspan="2"><input id="check_cara" {DISABLED} type="checkbox" value="t" name="pethidin" {pethidin}>Pethidin <input id="check_cara" {DISABLED} type="text" name="ket_pethidin" value="{ket_pethidin}"> mg</td>
+	    	</tr>
+	    	<tr>
+	    		<td class="label">Jam <input id="check_cara" {DISABLED} type="text" name="jam" value="{jam}"></td>
+	    		<td colspan="2"><input id="check_cara" {DISABLED} type="checkbox" value="t" name="ondansentron" {ondansentron}>Ondansentron <input id="check_cara" {DISABLED} type="text" name="ket_ondansentron" value="{ket_ondansentron}"> mg</td>
+	    		<td colspan="2"><input id="check_cara" {DISABLED} type="checkbox" value="t" name="midazalon" {midazalon}>Midazalon <input id="check_cara" {DISABLED} type="text" name="ket_midazalon" value="{ket_midazalon}"> mg</td>
+	    	</tr>
+	    	<tr>
+	    		<td class="label" rowspan="2">Tanggal Operasi</td>
+	    		<td rowspan="2"><input type="text" id="tgl_operasi" name="tgl_operasi" readonly id='check_cara' value="{tgl_operasi}"> <img width="16" src="images/date_picker.gif" onclick="return showCalendar('tgl_operasi', 'dd-mm-y')"></td>
+	    		<td class="label">Mulai Anestesi Jam</td>
+	    		<td><input id="check_cara" {DISABLED} type="text" name="mulai_anastesi_jam" value="{mulai_anestesi_jam}"></td>
+	    		<td class="label">Selesai Anestesi Jam</td>
+	    		<td><input id="check_cara" {DISABLED} type="text" name="selesai_anastesi_jam" value="{selesai_anestesi_jam}"></td>
+	    		<td class="label">Lama Anestesi</td>
+	    		<td><input id="check_cara" {DISABLED} type="text" name="lama_anastesi" value="{lama_anestesi}"></td>
+	    	</tr>
+	    	<tr>
+	    		<td class="label">Mulai Operasi Jam</td>
+	    		<td><input id="check_cara" {DISABLED} type="text" name="mulai_operasi_jam" value="{mulai_operasi_jam}"></td>
+	    		<td class="label">Selesai Operasi Jam</td>
+	    		<td><input id="check_cara" {DISABLED} type="text" name="selesai_operasi_jam" value="{selesai_operasi_jam}"></td>
+	    		<td class="label">Lama Operasi</td>
+	    		<td><input id="check_cara" {DISABLED} type="text" name="lama_operasi" value="{lama_operasi}"></td>
+	    	</tr>
+		</table>
+		<table width="100%">
+			<tr>
+				<td width="70%">
+					<table width="100%" id="table_catatan">
+						<thead>
+							<tr>
+								<th rowspan="2">Jam</th>
+								<th colspan="2">Tensi</th>
+								<th rowspan="2">Nadi</th>
+								<th rowspan="2">RR</th>
+								<th rowspan="2">Aksi</th>
+							</tr>
+							<tr>
+								<th>Siatolik</th>
+								<th>Diastolik</th>
+							</tr>
+						</thead>
+						<tbody>
+							<!-- BEGIN DYNAMIC BLOCK: row -->
+							<tr>
+								<td>
+									{jamm}
+			                        <!-- <input type="hidden" name="add[]" value="{dkcpid}">
+			                        <input type="hidden" name="jamm[]" value="{jamm}" id="jamm{VNO}"> -->
+			                    </td>
+			                    <td><!-- <input type="hidden" id="siastolik{VNO}" name="siastolik[]" value="{siastolik}"> -->{siastolik}</td>
+			                    <td><!-- <input type="hidden" id="diastolik{VNO}" name="diastolik[]" value="{diastolik}"> -->{diastolik}</td>
+			                    <td><!-- <input type="hidden" id="nadi{VNO}" name="nadi[]" value="{nadi}"> -->{nadi}</td>
+			                    <td><!-- <input type="hidden" id="rr{VNO}" name="rr[]" value="{rr}"> -->{rr}</td>
+			                    <td align="center"><input type="button" id="hapus" value="Hapus" onclick="window.location.replace('?mod=dok_keperawatan_frame&cmd=delete_catatan_pasien&dkcpid={dkcpid}&regpid={VREGPID}&pid={VPID}&{SID}');"></td>
+							</tr>
+							<!-- END DYNAMIC BLOCK: row -->
+						</tbody>
+					</table>
+					<input type="button" value="Tambah Baris" onclick="add_row();" id="tambah_baris" style="display: {display_tb}">
+					<div id="container" style="min-width: 310px; height: 400px; margin: 0 auto"></div>
+				</td>
+				<td width="30%">
+					<table width="100%">
+						<tr>
+							<td class="label">Oksigenasi</td>
+							<td><input id="check_cara" {DISABLED} type="text" name="oksigenasi" value="{oksigenasi}"> menit</td>
+						</tr>
+						<tr>
+							<td class="group tits" colspan="2">Induksi</td>
+						</tr>
+						<tr>
+							<td><input id="check_cara" {DISABLED} type="checkbox" name="propofol" value="t" {propofol}>Propofol</td>
+							<td><!-- <input id="check_cara" {DISABLED} type="text" name="ket_propofol" value="{ket_propofol}"> mg --></td>
+						</tr>
+						<tr>
+							<td><input id="check_cara" {DISABLED} type="checkbox" name="pentothal" value="t" {pentothal}>Pentothal</td>
+							<td><!-- <input id="check_cara" {DISABLED} type="text" name="ket_pentothal" value="{ket_pentothal}"> mg --></td>
+						</tr>
+						<tr>
+							<td><input id="check_cara" {DISABLED} type="checkbox" name="atracurium" value="t" {atracurium}>Atracurium</td>
+							<td><!-- <input id="check_cara" {DISABLED} type="text" name="ket_atracurium" value="{ket_atracurium}"> mg --></td>
+						</tr>
+						<tr>
+							<td><input id="check_cara" {DISABLED} type="checkbox" name="vecuronium" value="t" {vecuronium}>Vecuronium</td>
+							<td><!-- <input id="check_cara" {DISABLED} type="text" name="ket_vecuronium" value="{ket_vecuronium}"> mg --></td>
+						</tr>
+						<tr>
+							<td class="label">Nama Obat</td>
+							<td><input type="text" id="cari_obat" name="cari_obat"/></td>
+						</tr>
+						<tr>
+							<td colspan="2">
+								<table width="100%" id="tblObat">
+								    <thead>
+									<tr><th width="5%">{{No}}</th>
+										<th>{{Nama Obat}}</th>
+								    </tr>
+								    </thead>
+								    <tbody>
+								    	<!-- BEGIN DYNAMIC BLOCK: row2 -->
+								    	<tr>
+								    		<td align="center">{VNO}</td>
+								    		<td>{nama_brg}</td>
+								    	</tr>
+										<!-- END DYNAMIC BLOCK: row2 -->
+								    </tbody>
+								</table>
+							</td>
+						</tr>
+						<tr>
+							<td class="group tits" colspan="2">Intubasi</td>
+						</tr>
+						<tr>
+							<td><input id="check_cara" {DISABLED} type="checkbox" name="et_2" value="t" {et_2}>ET <input id="check_cara" {DISABLED} type="checkbox" name="nt_2" value="t" {nt_2}>NT</td>
+							<td>No <input id="check_cara" {DISABLED} type="text" name="no" value="{no}"></td>
+						</tr>
+						<tr>
+							<td><input id="check_cara" {DISABLED} type="radio" name="mudah" value="mudah" {mudah}>Mudah</td>
+							<td><input id="check_cara" {DISABLED} type="radio" name="mudah" value="sukar" {mudah}>Sukar</td>
+						</tr>
+						<tr>
+							<td class="label">Karena</td>
+							<td><input id="check_cara" {DISABLED} type="text" name="karena" value="{karena}"></td>
+						</tr>
+						<tr>
+							<td class="group tits" colspan="2">Sectio Caesarea</td>
+						</tr>
+						<tr>
+							<td class="label">Anak lahir</td>
+							<td>
+								<select name="anak_lahir">
+									<option value=""></option>
+									<option value="lk" {anak_lahir1}>Laki - Laki</option>
+									<option value="pr" {anak_lahir2}>Perempuan</option>
+								</select>
+							</td>
+						</tr>
+						<tr>
+							<td class="label">Jam</td>
+							<td><input id="check_cara" {DISABLED} type="text" name="jam_lahir" value="{jam_lahir}"></td>
+						</tr>
+						<tr>
+							<td class="label">APGAR Score</td>
+							<td><input id="check_cara" {DISABLED} type="text" name="apgar_score" value="{apgar_score}"></td>
+						</tr>
+					</table>
+				</td>
+			</tr>
+		</table>
+		<table width="100%">
+			<tr>
+				<td width="25%">
+					<table width="100%">
+						<tr>
+							<th>Anestesi</th>
+							<th>v/m%</th>
+							<th>Total ml</th>
+						</tr>
+						<tr>
+							<td>Sevoflurane</td>
+							<td><input id="check_cara" {DISABLED} type="text" name="v_sevoflurane" value="{v_sevoflurane}"></td>
+							<td><input id="check_cara" {DISABLED} type="text" name="t_sevoflurane" value="{t_sevoflurane}"></td>
+						</tr>
+						<tr>
+							<td>Isoflurane</td>
+							<td><input id="check_cara" {DISABLED} type="text" name="v_isoflurane" value="{v_isoflurane}"></td>
+							<td><input id="check_cara" {DISABLED} type="text" name="t_isoflurane" value="{t_isoflurane}"></td>
+						</tr>
+						<tr>
+							<td>Enflurane</td>
+							<td><input id="check_cara" {DISABLED} type="text" name="v_enflurane" value="{v_enflurane}"></td>
+							<td><input id="check_cara" {DISABLED} type="text" name="t_enflurane" value="{t_enflurane}"></td>
+						</tr>
+					</table>
+				</td>
+				<td width="20%">
+					<table width="100%">
+						<tr>
+							<th colspan="2">Flow ltr/mnt</th>
+						</tr>
+						<tr>
+							<td>O2</td>
+							<td><input id="check_cara" {DISABLED} type="text" name="o2" value="{o2}"></td>
+						</tr>
+						<tr>
+							<td>N2O</td>
+							<td><input id="check_cara" {DISABLED} type="text" name="n2o" value="{n2o}"></td>
+						</tr>
+					</table>
+				</td>
+				<td width="25%">
+					<table width="100%">
+						<tr>
+							<td class="label">Cairan</td>
+							<td><input id="check_cara" {DISABLED} type="text" name="cairan" value="{cairan}"></td>
+						</tr>
+						<tr>
+							<td class="label">Kristaloid</td>
+							<td><input id="check_cara" {DISABLED} type="text" name="kristaloid" value="{kristaloid}"> ml</td>
+						</tr>
+						<tr>
+							<td class="label">Koloid</td>
+							<td><input id="check_cara" {DISABLED} type="text" name="koloid" value="{koloid}"> ml</td>
+						</tr>
+					</table>
+				</td>
+				<td width="30%" colspan="2" rowspan="2">
+					<table width="100%">
+						<tr>
+							<td class="label">Obat Lain</td>
+						</tr>
+						<tr>
+							<td><textarea id="check_cara" {DISABLED} name="obat_lain">{obat_lain}</textarea></td>
+						</tr>
+						<tr>
+							<td><br><br><br><br><br><br><br><br><br><br><br></td>
+						</tr>
+						<tr>
+							<td align="center">Dokter Anestesi<br><br><br></td>
+						</tr>
+						<tr>
+							<td align="center">{DOK_ANAS}</td>
+						</tr>
+					</table>
+				</td>
+			</tr>
+			<tr>
+				<td>
+					<table width="100%">
+						<tr>
+							<td class="label">Golongan Darah</td>
+							<td><input id="check_cara" {DISABLED} type="text" name="goldar" value="{goldar}"></td>
+						</tr>
+						<tr>
+							<td class="label">Transfusi Sebelumnya</td>
+							<td><input id="check_cara" {DISABLED} type="text" name="transfusi_sebelumnya" value="{transfusi_sebelumnya}"></td>
+						</tr>
+						<tr>
+							<td class="label"><b><i>Catatan</i></b></td>
+							<td><textarea id="check_cara" {DISABLED} name="catatan">{catatan}</textarea></td>
+						</tr>
+					</table>
+				</td>
+				<td>
+					<table width="100%">
+						<tr>
+							<td class="label">HB</td>
+							<td><input id="check_cara" {DISABLED} type="text" name="hb" value="{hb}"> mg%</td>
+							<td class="label">BP</td>
+							<td><input id="check_cara" {DISABLED} type="text" name="bp" value="{bp}"> mmHg</td>
+						</tr>
+						<tr>
+							<td class="label">BB</td>
+							<td><input id="check_cara" {DISABLED} type="text" name="bb" value="{bb}"> kg</td>
+							<td class="label">HR</td>
+							<td><input id="check_cara" {DISABLED} type="text" name="hr" value="{hr}"> x/mnt</td>
+						</tr>
+						<tr>
+							<td class="label">TB</td>
+							<td><input id="check_cara" {DISABLED} type="text" name="tb" value="{tb}"> cm</td>
+							<td class="label">Temp</td>
+							<td><input id="check_cara" {DISABLED} type="text" name="temp" value="{temp}"> 'C</td>
+						</tr>
+						<tr>
+							<td class="label">Keadaan Pernafasan</td>
+							<td colspan="3"><input id="check_cara" {DISABLED} type="text" name="keadaan_pernafasan" value="{keadaan_pernafasan}"></td>
+						</tr>
+						<tr>
+							<td class="label">Status Gizi</td>
+							<td><input id="check_cara" {DISABLED} type="text" name="status_gizi" value="{status_gizi}"></td>
+							<td char="label">ASA</td>
+							<td><input id="check_cara" {DISABLED} type="text" name="asa" value="{asa}"></td>
+						</tr>
+					</table>
+				</td>
+			</tr>
+		</table>
+ 		<hr style="border: 2px solid #99BBE8;">
+ 		<input type="hidden" name="mode" value="{vmode}">
+        <input type="submit" value="{VSUBMIT}" id="btn_simpan" style="display: {display}">
+        <input type="button" name="edit" value="Edit Data" onclick="cek_cara();" id="btn_edit" style="display: {display_edit}"/>
+        <input type="button" name="print" value="PRINT" onclick="popFullScreen('print.php?mod=dok_keperawatan_frame&cmd=catatan_sedasi_anestesi&is_print=t&regpid={REGPID}&pid={PID}');return false;" style="display: {display_print}" />
+        <!-- <a href="?mod=print_pengkajian_perawat_kajian_pasien&cmd=pengkajian_rawat_inap_perawat_kajian_pasien&is_excel=t&regpid={REGPID}&pid={PID}&arpkid={ARPKID}&tampil=t"><input id="check_cara" {DISABLED} type="button" name="excel" value="Export To Excel"  style="display: {display_print}"></a> -->
+</form>
+
+<script type="text/javascript">
+
+	$(document).ready(function() {
+	    $("#cari_obat").autocomplete("?mod=dok_keperawatan_noheader&cmd=searchLim", {
+	        minChars: 2,
+	    	width: 350,
+	    	mustMatch: true
+	    });
+    
+	});
+	$("#cari_obat").result(function(event, data, formatted) {
+			if (data) {
+			    var kode_brg = data[1];    
+				
+			    $.post('?mod=dok_keperawatan_noheader&cmd=getItem',{kode_brg:kode_brg,regpid:{REGPID}},
+	                    function(data) {
+	                        var hasil = $.evalJSON(data);
+	                        
+	                        if(hasil[0].status=='1'){        
+	                            var kodeBrgList = document.getElementsByName('kode_brg[]');
+	                            for(var i=0;i<kodeBrgList.length;i++) {
+	                                if((hasil[1].kode_brg==kodeBrgList[i].value)) {
+	                                    alert('Obat '+hasil[1].nama_brg+' telah berada dilist !');
+	                                    return false;
+	                                }        
+	                            }
+	                                              
+	                        addItem(hasil[1].kode_brg,hasil[1].nama_brg,hasil[1].kode_satuan,'','','','','','','',hasil[1].harga,hasil[1].zat_aktif,hasil[1].zat_aktif2,hasil[1].dosis,hasil[1].is_fornas);
+	                    
+
+	                        } else {
+	                            alert('Obat yang dimaksud tidak tersedia di sistem !');
+	                        }
+	                    }
+	            );   
+			}
+	        	
+	});
+</script>
+<!--end dok_keperawatan_catatan_sedasi_anestesi

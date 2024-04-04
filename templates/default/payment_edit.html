@@ -1,0 +1,810 @@
+<!-- start payment_edit -->
+<style type="text/css">
+    .select2-container { width: 480px !important; }
+
+    form fieldset div span { padding: 0px 0; margin:0px 0; }
+
+    .select2-container--default .select2-selection--single { padding-left: 5px !important; }
+
+    .select2-results { font-size: 80%; }
+</style>
+<script type="text/javascript" src="assets/scripts/jquery.chainedSelects.js"></script>
+<link rel="stylesheet" type="text/css" media="screen, projection" href="{RELPATH}v5/js/plugin/select2/css/select2.min.css">
+<script src="{RELPATH}v5/js/plugin/select2/js/select2.min.js"></script>
+        <script>
+                $(document).ready(function() {
+                        $('#coid').select2();
+                });
+        </script>
+
+{MSG}
+<script language="javascript">
+function add_sj(tid_tpo){
+	var frm= GetObjectByName('frm1');
+	frm.tid_tpo.value=tid_tpo;
+	frm.action="?mod={MOD}&cmd=input_payment&__submenu=6&{SID}"
+	//frm.payment_coaid_amount.value = restoreMoneyValue(frm.payment_coaid_amount);
+	//frm.payment_hutang_amount.value = restoreMoneyValue(frm.payment_hutang_amount);
+	frm.submit();
+}
+
+function changeBank(frm)
+{
+	window.location.replace('?mod={MOD}&cmd=input_payment&bank_id='+frm.bank_id.value+'&coid='+frm.coid.value+'&cbidate='+frm.cbidate.value+'&__submenu=6&{SID}');
+}
+
+function changeCompany(frm)
+{
+	window.location.replace('?mod={MOD}&cmd=input_payment&bank_id='+frm.bank_id.value+'&coid='+frm.coid.value+'&cbidate='+frm.cbidate.value+'&__submenu=6&{SID}');
+}
+
+function do_submit_form(frm)
+{	
+	
+	if (!checkBlankText(frm.invcode)) return false;
+	if (!checkBlankText(frm.tid_tpo)) return false;
+	if (!checkBlankText(frm.ref_id)) return false;
+	if (!checkBlankText(frm.cbidate)) return false;
+	if (!checkBlankText(frm.payment_type)) return false;
+	if (!checkBlankText(frm.payment_type)) return false;
+	if (!checkBlankText(frm.cbinote)) return false;
+	if (!checkBlankText(frm.coaid_bank)) return false;
+	if (!checkBlankText(frm.coaid_bank)) return false;  
+	if (confirm('Save Data ?')) 
+	{
+		//frm.payment_coaid_amount.value = restoreMoneyValue(frm.payment_coaid_amount);
+		//frm.payment_hutang_amount.value = restoreMoneyValue(frm.payment_hutang_amount);
+		//var frm;
+		//frm=document.frm1;
+		
+		restoreMoneyValueFloat_Multi(frm.pay);
+		restoreMoneyValueFloat_Multi(frm.pay2);
+		//frm.pph.value = restoreMoneyValueFloat(frm.pph);
+		frm.pot.value = restoreMoneyValueFloat(frm.pot);
+		
+		/*if (frm.pay && frm.pay.name) 
+		{
+			frm.pay.value = restoreMoneyValue(frm.pay);
+			//frm.pay2.value = restoreMoneyValue(frm.pay2); 			
+		}
+		else if (frm.pay) for (var i=0; i<frm.pay.length; i++)
+		{			
+			frm.pay[i].value = restoreMoneyValue(frm.pay[i]);
+			//frm.pay2[i].value = restoreMoneyValue(frm.pay2[i]);			
+		}*/
+
+		//B : add Rahmat 08-10-2020 - Adopsi BWCH Antasari
+		pdb_1 = document.getElementById('paydb[-1]');		pdb_1.value = restoreMoneyValueFloat(pdb_1);
+		pdb_2 = document.getElementById('paydb[-2]');		pdb_2.value = restoreMoneyValueFloat(pdb_2);
+		pdb_3 = document.getElementById('paydb[-3]');		pdb_3.value = restoreMoneyValueFloat(pdb_3);
+		pdb_4 = document.getElementById('paydb[-4]');		pdb_4.value = restoreMoneyValueFloat(pdb_4);
+		pdb_5 = document.getElementById('paydb[-5]');		pdb_5.value = restoreMoneyValueFloat(pdb_5);
+		pcr_1 = document.getElementById('paycr[-1]');		pcr_1.value = restoreMoneyValueFloat(pcr_1);
+		pcr_2 = document.getElementById('paycr[-2]');		pcr_2.value = restoreMoneyValueFloat(pcr_2);
+		pcr_3 = document.getElementById('paycr[-3]');		pcr_3.value = restoreMoneyValueFloat(pcr_3);
+		pcr_4 = document.getElementById('paycr[-4]');		pcr_4.value = restoreMoneyValueFloat(pcr_4);
+		pcr_5 = document.getElementById('paycr[-5]');		pcr_5.value = restoreMoneyValueFloat(pcr_5);
+		//E : add Rahmat 08-10-2020 - Adopsi BWCH Antasari
+		
+		frm.submit();
+	}
+}
+
+function auto_value (sisa,obj)
+{
+	//obj.value = sisa;
+	obj.value = float2FormatMoney (sisa);
+	//obj.value = entryFormatMoneyFloat(obj);
+	//obj.value = float2FormatMoney(this.value);
+}
+
+function calculate(sisa,obj)
+{
+	if (restoreMoneyValueFloat(obj) > sisa )
+	{
+		alert ("Jumlah Yang akan dibayarkan melebihi jumlah sisa pembayaran..");
+		obj.value=0;
+	}
+	
+	var frm;
+	var tot=0;
+	frm=document.frm1;
+	if (frm.pay && frm.pay.name) 
+	{
+ 		//tot = restoreMoneyValue(frm.pay);
+		tot = restoreMoneyValueFloat(frm.pay) * frm.curr.value;
+		frm.pay2.value=float2FormatMoney(restoreMoneyValueFloat(frm.pay) * (frm.curr.value));
+		//entryFormatMoney(frm.pay2); 			
+	}
+	else if (frm.pay) for (var i=0; i<frm.pay.length; i++)
+	{			
+		//tot += restoreMoneyValue(frm.pay[i]);
+		//alert(frm.curr[i].value);
+		frm.pay2[i].value= float2FormatMoney(restoreMoneyValueFloat(frm.pay[i]) * (frm.curr[i].value));
+		//entryFormatMoney(frm.pay2[i]);
+		tot += restoreMoneyValueFloat(frm.pay[i]) * (frm.curr[i].value);			
+	}
+	frm.totpay.value=float2FormatMoney(tot);
+	//entryFormatMoney(frm.totpay);
+	calculate_tot_payall();
+}
+
+function calculate_giro()
+{
+  var total = 0;
+  var frm;
+  frm=document.frm1;
+  //alert (frm.giro[0].value);
+  if (frm.giro && frm.giro.name)
+  {
+  	if (frm.giro.checked)
+		total = frm.giro.value;
+  }
+  else if (frm.giro) for (var i=0; i<frm.giro.length; i++)
+  {
+  	if (frm.giro[i].checked)
+		total += parseFloat(frm.giro[i].value);	
+  }   	
+  //alert (total);
+  var n = new Number(total);
+  MWJ_findObj('total').innerHTML = '<b>' + n.toLocaleString().replace(/[,\.]00$/, '') +'</b>';    
+}
+
+// B : add Rahmat 08-10-2020 - Adopsi BWCH Antasari add/less
+function calculate_db_cr(obj)
+{	
+	var frm;
+	frm = document.frm1;
+	
+	var totdb = 0;
+	var totcr = 0;
+	pdb_1 = document.getElementById('paydb[-1]');		pdb_1.value = restoreMoneyValueFloat(pdb_1);
+	pdb_2 = document.getElementById('paydb[-2]');		pdb_2.value = restoreMoneyValueFloat(pdb_2);
+	pdb_3 = document.getElementById('paydb[-3]');		pdb_3.value = restoreMoneyValueFloat(pdb_3);
+	pdb_4 = document.getElementById('paydb[-4]');		pdb_4.value = restoreMoneyValueFloat(pdb_4);
+	pdb_5 = document.getElementById('paydb[-5]');		pdb_5.value = restoreMoneyValueFloat(pdb_5);
+	totdb = parseFloat(pdb_1.value) + parseFloat(pdb_2.value) + parseFloat(pdb_3.value) + parseFloat(pdb_4.value) + parseFloat(pdb_5.value);
+	
+	pcr_1 = document.getElementById('paycr[-1]');		pcr_1.value = restoreMoneyValueFloat(pcr_1);
+	pcr_2 = document.getElementById('paycr[-2]');		pcr_2.value = restoreMoneyValueFloat(pcr_2);
+	pcr_3 = document.getElementById('paycr[-3]');		pcr_3.value = restoreMoneyValueFloat(pcr_3);
+	pcr_4 = document.getElementById('paycr[-4]');		pcr_4.value = restoreMoneyValueFloat(pcr_4);
+	pcr_5 = document.getElementById('paycr[-5]');		pcr_5.value = restoreMoneyValueFloat(pcr_5);
+	totcr = parseFloat(pcr_1.value) + parseFloat(pcr_2.value) + parseFloat(pcr_3.value) + parseFloat(pcr_4.value) + parseFloat(pcr_5.value);
+	
+  
+	//cek nilai total tidak boleh minus
+	valtotpay = restoreMoneyValueFloat(frm.totpay);
+	valpph23  = 0;
+	valpot    = restoreMoneyValueFloat(frm.pot);
+	console.log('Total A/P : '+valtotpay+' tot Add/Less DB : '+totdb+' tot Add/Less CR : '+totcr);
+
+	if( (parseFloat(valtotpay) + parseFloat(totdb) - parseFloat(totcr) - parseFloat(valpph23) - parseFloat(valpot)) < 0 ){
+		console.log('Total Payment tidak boleh minus, harap sesuaikan nilai Add/Less !')
+		alert('Total Payment tidak boleh minus, harap sesuaikan nilai Add/Less !');
+		if(obj) obj.value = 0;
+		return false;
+	}
+	
+	pdb_1.value = float2FormatMoney(pdb_1.value);		pcr_1.value = float2FormatMoney(pcr_1.value);
+	pdb_2.value = float2FormatMoney(pdb_2.value);		pcr_2.value = float2FormatMoney(pcr_2.value);
+	pdb_3.value = float2FormatMoney(pdb_3.value);		pcr_3.value = float2FormatMoney(pcr_3.value);
+	pdb_4.value = float2FormatMoney(pdb_4.value);		pcr_4.value = float2FormatMoney(pcr_4.value);
+	pdb_5.value = float2FormatMoney(pdb_5.value);		pcr_5.value = float2FormatMoney(pcr_5.value);
+	
+	frm.totpaydb.value=float2FormatMoney(totdb);
+	frm.totpaycr.value=float2FormatMoney(totcr);
+
+	//hitung total payment all
+	calculate_tot_payall();	
+}
+
+function calculate_tot_payall()
+{
+	var frm;
+	frm = document.frm1;
+
+	var total_pay_all = 0;
+
+	var total_ap = restoreMoneyValueFloat(frm.totpay);
+	var pph = 0;
+	var pot = restoreMoneyValueFloat(document.getElementById('pot'));
+	var totpaydb = restoreMoneyValueFloat(document.getElementById('totpaydb'));
+	var totpaycr = restoreMoneyValueFloat(document.getElementById('totpaycr'));
+
+	total_pay_all = parseFloat(total_ap) - parseFloat(pph) - parseFloat(pot) + parseFloat(totpaydb) - parseFloat(totpaycr);
+
+	console.log('total A/P:'+parseFloat(total_ap)+' pph:'+parseFloat(pph)+' pot:'+parseFloat(pot)+' paydb:'+parseFloat(totpaydb)+' paycr:'+parseFloat(totpaycr)+' tot pay all:'+parseFloat(total_pay_all));
+
+	$('#curr_totpayall').html(float2FormatMoney(total_pay_all));
+}
+// E : add Rahmat 08-10-2020 - Adopsi BWCH Antasari add/less
+
+function otorisasi(id) {
+	var datasplit	= id.split("_");
+	var cbiid		= datasplit[0];
+
+	if (frm1.cbiid.value != 0) {
+		if (confirm('Delete This Payment ? '))
+			if (frm1.cbistatus.value == 4) {
+				if (confirm('Payment is already approved / posted! Continue to Delete ? '))
+					NewWindow("?mod=authentifikasi&mode=admin&autgid=13&id="+id+"&description=purchasing_cbiid"+cbiid+"&{SID}", "ganti_status", 600, 500, "no");
+			} else
+				NewWindow("?mod=authentifikasi&mode=admin&autgid=13&id="+id+"&description=purchasing_cbiid"+cbiid+"&{SID}", "ganti_status", 600, 500, "no");
+	} else
+		location.replace('?mod={MOD}&cmd=list_payment&__submenu=6&{SID}');
+
+	return false;
+}
+
+function set_val (id) {
+	var datasplit	= id.split("_");
+	var cbiid		= datasplit[0];
+
+	location.replace('?mod={MOD}&cmd=input_payment_act&subcmd=delete&cbiid={cbiid}&__submenu=6&{SID}');
+	return false;
+}
+</script>
+<div class="general-container">
+
+	<form class="forms" method="post" action="?mod=payment&cmd=input_payment_act" enctype="multipart/form-data" name="frm1">
+		<header>Pembayaran Ke Supplier &nbsp;{VGL}</header>
+		<div class="padding-10 form-bg">
+
+			<fieldset class="thd">
+				<div>
+					<label class="float-fix">Tanggal</label>
+					<input class="float" style="width: 80%;" type=text name="cbidate" value="{cbidate}" size=11 maxlength=10 onCHange="changeBank(frm1)" {reado}> 
+					<span class="float fas fa-calendar-alt append" onClick="if ('{reado}'=='') return showCalendar('cbidate', 'dd-mm-y')"></span>
+				</div>
+				<fieldset>
+					<div>
+						<label>Supplier</label>
+						<input type="hidden" name="tid_tpo" value="{tid_tpo}" />
+						<input type="hidden" name="ref_id2" value="{ref_id}" />
+						<input type="hidden" name="cbiid" value="{cbiid}" />
+						<input type="hidden" name="cbistatus" value="{cbistatus}" />
+						<input type="hidden" name="__submenu" value="6" />
+						{coid}
+					</div>
+				</fieldset>
+				<fieldset class="thd">
+					<div>
+						<label>Bank PBF</label>
+						<span>{bank_pbf}</span>
+					</div>
+				</fieldset>
+				<fieldset class="thd">
+					<div>
+						<label>No Rek PBF</label>
+						<span>{rek_pbf}</span>
+					</div>
+				</fieldset>
+				<fieldset class="thd">
+					<div>
+						<label>Currency</label>
+						<span>{gcid}</span>
+					</div>
+				</fieldset>
+			</fieldset>
+			<fieldset class="thd">
+				<div>
+					<label>Bank</label>
+					{bank_id}
+				</div>
+				<!-- <div>
+					<label>Potongan</label>
+					<input type='text' id='pot' name='pot' value="{pot}" size="20" onkeyup="entryFormatMoneyFloat(this)" {reado}>
+					{COA_POT}
+				</div> -->
+				<div>
+					<label>Deskripsi</label>
+					<input type='text' name='cbinote' value="{cbinote}" {reado}>
+				</div>
+			</fieldset>
+			<fieldset class="thd">
+
+				<div>
+					<label>Tipe Pembayaran</label>
+					{paytype}
+				</div>
+
+				<div style="{giro_form}" id="paytype4" name="paytype4">
+					<div>
+						<label>List Giro Yang Sudah Terdaftar Pada Bank bersangkutan</label>
+						<!-- BEGIN DYNAMIC BLOCK: giro_list -->
+						<span>
+							<input name="giro[{glgid}]" type="checkbox" id="giro" onchange="calculate_giro()" value="{value}" {check}/>{giro_code}
+							{giro_value}
+						</span>
+						<!-- END DYNAMIC BLOCK: giro_list -->
+					</div>
+					<div>
+						<label>Total Giro</label>
+						<span id="total" name="total">{TOTAL}</span>
+					</div>
+				</div>
+				<fieldset class="hlf" id="paytype1" name="paytype1" style="display:{showt}">
+					<div>
+						<label>Nomor</label>
+						<input type='text' name='paycode' class='box' value='{paycode}' {reado}>
+					</div>
+				</fieldset>
+				<fieldset class="hlf" id="paytype2" name="paytype2"  style="display:{showt}">
+					<div>
+						<label class="float-fix">Tanggal</label>
+						<input class="float" style="width: 72%; text-align: center;" type='text' name='paydate' class='box' value="{paydate}" {reado}>
+						<span class="float fas fa-calendar-alt append" onClick="if ('{reado}'=='') return showCalendar('paydate', 'dd-mm-y')"></span>
+					</div>
+				</fieldset>
+				<!-- <fieldset id="paytype3" name="paytype3" style="display:{showt}">
+					<div>
+						<label>Keterangan</label>
+						<input type='text' name='payket' class='box' value="{payket}" {reado}>
+					</div>
+				</fieldset> -->
+			</fieldset>
+
+		</div>
+		
+		<div class="padding-10 form-bg">
+
+			<table width="100%" class="typ1" style="display:{show_retur}">
+				<div class="header" style="display:{show_retur}">Retur Barang</div>
+				<thead>
+					<tr> 
+						<th width="2%" align="center"><b>Tanggal</b></th>
+						<th width="2%" align="center">{{Kode Retur}}</th>
+						<th align="center"><b>Item</b></th>
+						<th width="10%" align="center"><b>Satuan</b></th>
+						<th width="5%" align="center"><b>Qty</b></th>
+						<th width="10%" align="center"><b>Amount (Rp.)</b></th>
+						<th width="2%"></th>
+					</tr>
+				</thead>
+				<tbody>
+					<!-- BEGIN DYNAMIC BLOCK: retur -->
+					<tr {STYLE}> 
+						<td>{tgl}</td>
+						<td align="center">{VKODERETUR}</td>
+						<td>{item}</td>
+						<td>{sat}</td>
+						<td>{qty}</td>
+						<td align="right">{amount} </td>
+						<td>{cb}</th>
+					</tr>
+					<!-- END DYNAMIC BLOCK: retur -->
+				</tbody>
+			</table> 
+
+<br>
+
+<br>
+
+			<table width="100%" class="typ1">
+				<div class="header">Add/Less</div>
+				<thead>
+					<tr> 
+						<th width="17%">COA</th>
+						<th width="18%">Debet</th>
+						<th width="19%">Credit</th>
+						<th width="46%">Keterangan</th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr>
+						<td align="center">{COA-1}</td>
+						<td align="center">
+							<input name="paydb[-1]" type="text" id="paydb[-1]" style="text-align:right" onkeyup="entryFormatMoneyFloat(this);" value="{paydb-1}" size="15" onblur="calculate_db_cr(this)" maxlength="15" {reado} />
+						</td>
+						<td align="center">
+							<input name="paycr[-1]" type="text" id="paycr[-1]" style="text-align:right"  onkeyup="entryFormatMoneyFloat(this)" onblur="calculate_db_cr(this)" value="{paycr-1}" size="15" maxlength="15" {reado} />
+						</td>
+						<td align="center"><input name="adles_ket[-1]" type="text" id="adles_ket[-1]" value="{ket-1}" size="50" {reado}/></td>
+					</tr>
+						<tr>
+						<td align="center">{COA-2}</td>
+						<td align="center"><input name="paydb[-2]" type="text" id="paydb[-2]" style="text-align:right" 
+						onkeyup="entryFormatMoneyFloat(this)" 
+						onblur="calculate_db_cr(this)"
+						value="{paydb-2}" size="15" 
+						maxlength="15" {reado} /></td>
+						<td align="center"><input name="paycr[-2]" type="text" id="paycr[-2]" style="text-align:right" 
+						onkeyup="entryFormatMoneyFloat(this)"
+						onblur="calculate_db_cr(this)"
+						value="{paycr-2}" size="15" 
+						maxlength="15" {reado} /></td>
+						<td align="center"><input name="adles_ket[-2]" type="text" id="adles_ket[-2]" value="{ket-2}" size="50" {reado}/></td>
+						</tr>
+						<tr>
+						<td align="center">{COA-3}</td>
+						<td align="center"><input name="paydb[-3]" type="text" id="paydb[-3]" style="text-align:right" 
+						onkeyup="entryFormatMoneyFloat(this)"
+						onblur="calculate_db_cr(this)"
+						value="{paydb-3}" size="15" 
+						maxlength="15" {reado} /></td>
+						<td align="center"><input name="paycr[-3]" type="text" id="paycr[-3]" style="text-align:right" 
+						onkeyup="entryFormatMoneyFloat(this)"
+						onblur="calculate_db_cr(this)"
+						value="{paycr-3}" size="15" 
+						maxlength="15" {reado} /></td>
+						<td align="center"><input name="adles_ket[-3]" type="text" id="adles_ket[-3]" value="{ket-3}" size="50" {reado}/></td>
+						</tr>
+						<tr>
+						<td align="center">{COA-4}</td>
+						<td align="center"><input name="paydb[-4]" type="text" id="paydb[-4]" style="text-align:right" 
+						onkeyup="entryFormatMoneyFloat(this)"
+						onblur="calculate_db_cr(this)"
+						value="{paydb-4}" size="15" 
+						maxlength="15" {reado} /></td>
+						<td align="center"><input name="paycr[-4]" type="text" id="paycr[-4]" style="text-align:right" 
+						onkeyup="entryFormatMoneyFloat(this)"
+						onblur="calculate_db_cr(this)"
+						value="{paycr-4}" size="15" 
+						maxlength="15" {reado} /></td>
+						<td align="center"><input name="adles_ket[-4]" type="text" id="adles_ket[-4]" value="{ket-4}" size="50" {reado}/></td>
+						</tr>
+						<tr>
+						<td align="center">{COA-5}</td>
+						<td align="center"><input name="paydb[-5]" type="text" id="paydb[-5]" style="text-align:right" 
+						onkeyup="entryFormatMoneyFloat(this)"
+						onblur="calculate_db_cr(this)"
+						value="{paydb-5}" size="15" 
+						maxlength="15" {reado} /></td>
+						<td align="center"><input name="paycr[-5]" type="text" id="paycr[-5]" style="text-align:right" 
+						onkeyup="entryFormatMoneyFloat(this)"
+						onblur="calculate_db_cr(this)"
+						value="{paycr-5}" size="15" 
+						maxlength="15" {reado} /></td>
+						<td align="center"><input name="adles_ket[-5]" type="text" id="adles_ket[-5]" value="{ket-5}" size="50" {reado}/></td>
+						</tr>
+						<tr>
+						<td align="right">Total : </td>
+						<td align="center"><input name="totpaydb" type="text" id="totpaydb" style="text-align:right;" value="{totpaydb}" size="15" {reado} /></td>
+						<td align="center"><input name="totpaycr" type="text" id="totpaycr" style="text-align:right;" value="{totpaycr}" size="15" {reado} /></td>
+						<td align="center">&nbsp;</td>
+					</tr>
+				</tbody>
+			</table> 
+
+<br />
+
+<table width="100%" class="typ1 strp">
+	<div class="header">List A/P</div>
+<thead class="multi-header">
+<tr>
+<th align="center">InvoiceA/P</th>
+<th align="center">Supplier Invoice</th>
+<th align="center" rowspan=2><b>No. Tagihan / <br>No. Tukar Faktur</b></th>
+<th align="center" rowspan=2><b>Amount (Original) </b></th>
+<th align="center" rowspan=2>Outstanding ({gcid})</th>
+<th align="center" rowspan=2><b>Pembayaran<br>(Original) </b></th>
+<th align="center" rowspan=2><b>Pembayaran<br>({gcid})</b></th>
+<th align="center">Currency</th>
+</tr>
+<tr>
+<th align="center">Due Date </th>
+<th align="center">Keterangan</th>
+<th align="center">Rate {gcid} to Original</th>
+</tr>
+</thead>
+
+<!-- BEGIN DYNAMIC BLOCK: list_ap -->
+<tr class="{DUEDATE_CLS}">
+<td align="center">{invcode}<br>{due_date}</td>
+<td height="23" align="center">{supplinv}<br>{ket}</td>
+<td height="23" align="center">{vno_tagihan}</td>
+<td align="right">{myamount}</td>
+<td align="right">{sisa}</td>
+<td align="right">
+<input type="text" name="pay[{id_inv}]" id="pay" value="{pay}" 
+ondblclick="if (''=='{reado}') auto_value({sisa2},this)"
+onkeyup="entryFormatMoneyFloat(this)" 
+onblur="calculate({sisa2},this)"
+maxlength="15" style="text-align:right" {reado} 
+/>
+<input type="hidden" name="pays[{id_inv}]" id="pays" value="{sisa3}" maxlength="15" style="text-align:right" {reado}/>
+<input type="hidden" name="pays_round[{id_inv}]" id="pays_round" value="{sisa2}" maxlength="15" style="text-align:right" readonly/>
+</td>
+<td align="right">
+<input type="text" name="pay2[{id_inv}]" id="pay2" value="{pay2}" readonly maxlength="15" style="text-align:right" readonly />
+</td>
+<td align="center">{gcid_ori}<br>Rate: {curr_rate_gc}</td>
+</tr>
+<!-- END DYNAMIC BLOCK: list_ap -->
+<tr>
+<td align="center" colspan="2">&nbsp;</td>
+<td height="23" align="center">Total A/P</td>
+<td align="right">&nbsp;</td>
+<td align="right"><!--{totmyamount}--></td>
+<td align="right">&nbsp;</td>
+<td align="right">
+<input type="text" name="totpay" value="{totpay}"  onkeyup="entryFormatMoney(this)" maxlength="15" style="text-align:right" readonly/>	  </td>
+<td align="right">&nbsp;</td>
+</tr>
+<tr>
+<td align="center" colspan="2">&nbsp;</td>
+<td height="23" align="center">Potongan</td>
+<td align="right">&nbsp;</td>
+<td align="right"><!--{totmyamount}--></td>
+<td align="right">{CB_COAPOT}</td>
+<td align="right">
+<input type='text' id='pot' name='pot' value="{pot}" size="20" onkeyup="entryFormatMoneyFloat(this);" onblur="calculate_tot_payall();" style="text-align: right;" {reado}></td>
+<td align="right">&nbsp;</td>
+</tr>
+<tr>
+<td align="center" colspan="2">&nbsp;</td>
+<td height="23" align="center">Keterangan</td>
+<td align="right">&nbsp;</td>
+<td align="right"><!--{totmyamount}--></td>
+<td align="right"><input type='text' name='payket' class='box' value="{payket}" {reado}></td>
+<td align="right"></td>
+<td align="right">&nbsp;</td>
+</tr>
+<tr>
+<td align="center" colspan="2">&nbsp;</td>
+<td height="23" align="center">Total Payment</td>
+<td align="right">&nbsp;</td>
+<td align="right">&nbsp;</td>
+<td align="right">&nbsp;</td>
+<td align="right">
+<b id='curr_totpayall'>{total_payment}</b>	  </td>
+<td align="right">&nbsp;</td>
+</tr>
+</table>
+
+			<div class="messages info">
+				pink is sudah masuk jatuh tempo
+			</div>
+
+		</div>
+
+		<footer>
+			<!-- BEGIN DYNAMIC BLOCK: showhide_save -->
+			<div class="left"><input type="button" value="Cancel / Delete" class="btn btn-default" onClick="otorisasi('{cbiid}');" /></div>
+			<!-- BEGIN DYNAMIC BLOCK: showhide_saveonly -->
+			<input type='button' value='Save' class='btn btn-primary' onClick="do_submit_form(frm1);">
+			<!-- END DYNAMIC BLOCK: showhide_saveonly -->
+			<!-- END DYNAMIC BLOCK: showhide_save -->
+		</footer>
+	</form>
+
+
+
+	<!-- BEGIN DYNAMIC BLOCK: approval_form -->
+	<form class="forms" name="frm3" id="frm3" action="?mod={MOD}&__submenu=6&cmd=approve_input_payment_act&{SID}" method="post">
+		<header>Approval Note</header>
+		<div class="padding-10 form-bg">
+			<fieldset>
+				<div>
+					<label> Tanggal Approve </label>
+					<input type="text" name="aldate" readonly id="aldate" style="width: 150px; text-align: center; float: left;" value="{tgl_now}">
+					<img src="images/date_picker.gif" width="16" align="top" onclick="return showCalendar('aldate', 'dd-mm-y')" style="cursor: pointer;" />
+				</div>
+			</fieldset>
+			<fieldset>
+				<div>
+					<label> Notes </label>
+					<input type="hidden" name="alstatus" id="alstatus">
+					<input type="hidden" name="ref_id" id="ref_id" value="{cbiid}">
+					<textarea name="alnote" cols="150" rows="5"></textarea>
+				</div>
+			</fieldset>
+		</div>
+		<footer>
+			<div class="left">
+				<input class="btn btn-default" name="Input" type="button" class="button" value="Reject" onClick="if (confirm('Reject ?')) {frm3.alstatus.value=0;frm3.submit();}">
+			</div>
+			<input class="btn btn-primary" name="button" type="button" class="button" onClick="if (confirm('Approve Now?')) {frm3.alstatus.value=1;frm3.submit();}" value="Approve">
+		</footer>
+	</form>
+	<!-- END DYNAMIC BLOCK: approval_form -->
+
+	<table width="100%" class="typ1">
+		<div class="header">Approval History</div>
+		<thead>
+			<tr>
+				<td width="18%" align="center" class="title">Date</td>
+				<td width="64%" align="center" class="title">Notes</td>
+				<td width="18%" align="center" class="title">By</td>
+				<td align="center" class="title">Approval</td>
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: log -->
+			<tr>
+				<td align="center">{log_date}</td>
+				<td align="left">{log_note}</td>
+				<td align="left">{log_by}</td>
+				<td align="left">{log_app}</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: log -->
+		</tbody>
+	</table>
+
+
+</div>
+<script language="JavaScript">
+	this.onload= function()
+	{
+		//entryFormatMoney(GetObjectByName('payment_coaid_amount'));
+		//entryFormatMoney(GetObjectByName('payment_hutang_amount'));		
+		var frm;		
+		var tot=0;
+		frm = document.frm1;
+		
+		if (frm.pay && frm.pay.name) 
+		{
+			//frm.pay.value = restoreMoneyValue(frm.pay); 			
+			//tot = frm.pay.value;
+			float2FormatMoney_Multi(frm.pay);
+			
+			tot = frm.pay2.value;
+			//entryFormatMoney(frm.pay2);
+			float2FormatMoney_Multi(frm.pay2);
+		}
+		else if (frm.pay) for (var i=0; i<frm.pay.length; i++)
+		{			
+			//frm.pay[i].value = restoreMoneyValue(frm.pay[i]);			
+			//tot += parseFloat(frm.pay[i].value);
+			float2FormatMoney_Multi(frm.pay[i]);
+			
+			tot += parseFloat(frm.pay2[i].value);
+			//entryFormatMoney(frm.pay2[i]);
+			float2FormatMoney_Multi(frm.pay2[i]);
+		}
+		frm.totpay.value=float2FormatMoney(tot);
+		//entryFormatMoney(frm.totpay);
+		//frm.pph.value=float2FormatMoney(frm.pph.value);
+		frm.pot.value=float2FormatMoney(frm.pot.value);
+	}
+</script>
+<!-- START : ICEP 121012 -->
+<link rel="stylesheet" href="assets/autocomplete_cp/css/jquery.ui.all_cp.css">
+<!--<script src="assets/autocomplete_cp/js/jquery-1.8.0.js"></script> -->
+<script type="text/javascript" src="assets/scripts/jquery.json-2.2.js"></script>
+<script src="assets/autocomplete_cp/js/jquery.ui.core_cp.js"></script>
+<script src="assets/autocomplete_cp/js/jquery.ui.widget_cp.js"></script>
+<script src="assets/autocomplete_cp/js/jquery.ui.button_cp.js"></script>
+<script src="assets/autocomplete_cp/js/jquery.ui.position_cp.js"></script>
+<script src="assets/autocomplete_cp/js/jquery.ui.autocomplete_cp.js"></script>
+<style>
+.ui-combobox {
+	position: relative;
+	display: inline-block;
+}
+.ui-combobox-toggle {
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	margin-left: -1px;
+	padding: 0;
+	/* adjust styles for IE 6/7 */
+	*height: 1.7em;
+	*top: 0.1em;
+}
+.ui-combobox-input {
+	margin: 0;
+	padding: 0.3em;
+}
+</style>
+<script>
+(function( $ ) {
+	$.widget( "ui.combobox", {
+		_create: function() {
+			var input,
+				self = this,
+				select = this.element.hide(),
+				selected = select.children( ":selected" ),
+				value = selected.val() ? selected.text() : "",
+				wrapper = this.wrapper = $( "<span>" )
+					.addClass( "ui-combobox" )
+					.insertAfter( select );
+
+			input = $( "<input size='50'>" )
+                .attr( "title", "Silakan ketik nama penjamin yang dicari !" )
+				.appendTo( wrapper )
+				.val( value )
+				.addClass( "ui-state-default ui-combobox-input" )
+				.autocomplete({
+					delay: 0,
+					minLength: 0,
+					source: function( request, response ) {
+						var matcher = new RegExp( $.ui.autocomplete.escapeRegex(request.term), "i" );
+						response( select.children( "option" ).map(function() {
+							var text = $( this ).text();
+							if ( this.value && ( !request.term || matcher.test(text) ) )
+								return {
+									label: text.replace(
+										new RegExp(
+											"(?![^&;]+;)(?!<[^<>]*)(" +
+											$.ui.autocomplete.escapeRegex(request.term) +
+											")(?![^<>]*>)(?![^&;]+;)", "gi"
+										), "<font style='font-size: 1em; font-weight:bold;'>$1</font>" ),
+									value: text,
+									option: this
+								};
+						}) );
+					},
+					select: function( event, ui ) {
+						ui.item.option.selected = true;
+						self._trigger( "selected", event, {
+							item: ui.item.option
+						});
+                      				changeCompany(frm1);
+					},
+					change: function( event, ui ) {
+						if ( !ui.item ) {
+							var matcher = new RegExp( "^" + $.ui.autocomplete.escapeRegex( $(this).val() ) + "$", "i" ),
+								valid = false;
+							select.children( "option" ).each(function() {
+								if ( $( this ).text().match( matcher ) ) {
+									this.selected = valid = true;
+                                  
+									return false;
+								}
+							});
+							if ( !valid ) {
+								// remove invalid value, as it didn't match anything
+								$( this ).val( "" );
+								select.val( "" );
+								input.data( "autocomplete" ).term = "";
+								return false;
+							}
+						}
+					}
+				})
+				.addClass( "ui-widget ui-widget-content ui-corner-left" );
+
+			input.data( "autocomplete" )._renderItem = function( ul, item ) {
+				return $( "<li></li>" )
+					.data( "item.autocomplete", item )
+					.append( "<a>" + item.label + "</a>" )
+					.appendTo( ul );
+			};
+
+			$( "<a>" )
+				.attr( "tabIndex", -1 )
+				.attr( "title", "Show All Items" )
+				.appendTo( wrapper )
+				.button({
+					icons: {
+						primary: "ui-icon-triangle-1-s"
+					},
+					text: false
+				})
+				.removeClass( "ui-corner-all" )
+				.addClass( "ui-corner-right ui-combobox-toggle" )
+				.click(function() {
+					// close if already visible
+					if ( input.autocomplete( "widget" ).is( ":visible" ) ) {
+						input.autocomplete( "close" );
+						return;
+					}
+
+					// work around a bug (likely same cause as #5265)
+					$( this ).blur();
+
+					// pass empty string as value to search for, displaying all results
+					input.autocomplete( "search", "" );
+					input.focus();
+				});
+		},
+
+		destroy: function() {
+			this.wrapper.remove();
+			this.element.show();
+			$.Widget.prototype.destroy.call( this );
+           
+		}
+	});
+    
+})( jQuery );
+
+// $(function() {
+// 	$( "#coid" ).combobox();
+// });
+
+</script>
+<!-- END : ICEP -->
+<!-- end payment_edit -->

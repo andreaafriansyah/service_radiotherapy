@@ -1,0 +1,169 @@
+<!-- START: mutu_laporan_rekapan_sensus_harian.html -->
+
+<script type="text/javascript" language="Javascript" src="assets/dash/FusionChartsSuiteEval/FusionCharts XT/Charts/jquery.min.js"></script>
+<script type="text/javascript" language="Javascript" src="assets/dash/FusionChartsSuiteEval/FusionCharts XT/Charts/FusionCharts.js"></script>
+<script type="text/javascript" src="assets/scripts/jquery-ui-1.8.21.custom.min.js"></script>
+<script type="text/javascript" src="assets/scripts/ui.layout.js"></script>
+<script type="text/javascript" src="assets/scripts/jquery.json-2.2.js"></script>
+<script type="text/javascript" language="Javascript" src="assets/dash/FusionChartsSuiteEval/FusionCharts XT/Code/assets/ui/js/lib.js"></script>
+<script type="text/javascript" src="assets/scripts/droppy.js" language="javascript"></script>
+<script src="assets/scripts/highcharts.js"></script>
+<script src="assets/scripts/exporting.js"></script>
+
+<script type="text/javascript">
+	function doPrint(){
+		var freetext = document.getElementsByName ('analisa');
+	    var isi_freetext = document.getElementsByName ('vanalisa');
+    
+    	alert(isi_freetext.length);
+	    for (var i=0 ; i<freetext.length ; i++) {
+	        isi_freetext[i].innerHTML = freetext[i].value;
+      		freetext[i].style.display = 'none';
+    	}
+    
+    	window.print();
+    
+    	for (var i=0 ; i<freetext.length ; i++) {
+      		isi_freetext[i].innerHTML = '';
+      		freetext[i].style.display = '';
+    	}
+	}
+</script>
+
+<div id="functions">
+    <ul>
+        <li><a href="#" onClick="doPrint()">Cetak</a></li>
+        <li><a href="#" onClick="window.close();">Tutup</a></li>
+    </ul>
+</div>
+
+
+<div id="previews">
+<!--     <div id="lhd" style="margin-top: -5px;">
+        <div class="lgo" style="margin-bottom: 25px;"><img src="{RSLOGO}" style="height: 95px;"></div>
+        <div class="ttl" style="margin-left: 10px ; margin-top: 10px">
+            <span class="nme">{RSNAME}</span>
+            <span>{RSADDR}</span>
+            <span>Phone : {RSPHONE}, Fax : {RSFAX}</span>
+            <span>{RSCITY} - {RSPROV}</span>
+        </div>
+    </div> -->
+
+     <h2 class="bdr">
+        {TITLE}
+        <span>Perioda : {TGL} - {TGL2}</span>
+    </h2>
+
+	<table width="100%" class="bdr1 pad">
+		<thead>
+			<thead>
+				<th>Bulan</th>
+				<th>Angka Kejadian</th>
+				<th>Jenis Kejadian</th>
+				<th>Unit Kerja</th>
+				<th>Pelaporan Hari</th>
+				<th>Analisa dan Tindakan Lanjut</th>
+			</thead>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+<!-- 			<tr>
+				<td align="center">{VBULAN}</td>
+				<td>{VANGKAKEJ}</td>
+				<td>{VJENISKEJ}</td>
+				<td>{VUNITKEJ}</td>
+				<td>{VHARI}</td>
+				<td>{VANALISA}</td>
+			</tr> -->
+			<!-- END DYNAMIC BLOCK: row -->
+
+			{VTABLE}
+		</tbody>
+	</table>
+</div>
+<!-- 
+<div class="listing">
+
+	<h1> <center> .: Grafik Bar :. </center> </h1>
+
+	<center><div id="chart_data" class="chart_data">Chart Content Will Be Displayed Here!</div></center>
+</div>
+<script type="text/javascript">
+    $(function () {
+        $('#chart_data').highcharts({
+            chart: {
+                type: 'column'
+            },
+            title: {
+                text: 'Laporan Rekapan Sensus Harian'
+            },
+            subtitle: {
+                text: '{VTAHUN}'
+            },
+            xAxis: {
+                categories: [{VCAT}]
+            },
+            yAxis: {
+                min: 0,
+                title: {
+                    text: 'jumlah'
+                }
+            },
+            tooltip: {
+                headerFormat: '<span style="font-size:10px">{point.key}</span><table>',
+                pointFormat: '<tr><td style="color:{series.color};padding:0">{series.name}: </td>' +
+                    '<td style="padding:0"><b>{point.y:.1f}</b></td></tr>',
+                footerFormat: '</table>',
+                shared: true,
+                useHTML: true
+            },
+            plotOptions: {
+                column: {
+                    pointPadding: 0.2,
+                    borderWidth: 0
+                }
+            },
+            series: [{VSERIES}],
+        });
+    });
+</script> -->
+<!--script type="text/javascript">
+	/*FusionCharts.setCurrentRenderer('javascript');
+
+	function getChartData(m, y, d) {
+		var chart_ = new FusionCharts("assets/dash/FusionChartsSuiteEval/FusionCharts XT/Charts/Column3D.swf?ChartNoDataText=Chart Data", "chart_", "100%", "370", "0", "1");
+		
+		$.post('?mod=mutu_nh&cmd=getChartDataSensus',{m:m,y:y,d:d},
+			function(data) {
+				var hasil = $.evalJSON(data);
+				chart_.setDataXML(hasil.chart_);
+				chart_.render("chart_data");
+			}
+		);
+		
+		if( navigator.userAgent.search(/MSIE/)<0 && !isJSRenderer(chart_) ) 
+			FusionCharts.printManager.enabled(true);
+	}
+	
+	//update chartnya ============================================================
+	function change_bln(v){
+		var m = $('select[name=m]').val();
+		var y = $('select[name=y]').val();
+		var d = $('select[name=did]').val();
+		
+		var chartReference2 = FusionCharts("chart_");		
+		$.post('?mod=mutu_nh&cmd=getChartDataSensus',{m:m,y:y,d:d},
+			function(data) {
+				var hasil = $.evalJSON(data);
+				chartReference2.setDataXML(hasil.chart_);
+			}
+		);		
+	}
+
+	getChartData({VMON}, {VTHN}, {VDID});*/
+
+</script-->
+
+<!-- END: mutu_laporan_rekapan_sensus_harian.html -->
+
+

@@ -1,0 +1,127 @@
+body {
+	overflow: hidden;
+	padding: 0;
+	margin: 0;
+	background: #F1F4F8 url("../../img/system/backgrounds/login.png") center center no-repeat;
+	font-family: Arial, Helvetica, sans-serif;
+}
+.wrapper {
+	background: radial-gradient(#F1F4F8 10%, #F1F4F8 20%, #F1F4F8 30%, transparent);
+	box-shadow: 0 0 50px rgba(241, 244, 248, 0.5);
+	border-radius: 50%;
+	width: 300px;
+	height: 300px;
+	padding: 50px; 
+	margin: 10% auto; 
+	overflow: hidden; 
+}
+.appbox {
+	text-align: left; 
+	text-shadow: 0 0 2px rgba(0,0,0,.2);
+	text-align: center;
+	margin-bottom: 10px;
+}
+.title {
+	display: block; 
+	font-size: 32px; 
+	color: #4869A1;
+}
+.title_latihan {
+	display: block; 
+	font-size: 1.2em; 
+	color: #CF3B2F;
+}
+.titlered {
+	color: #DF0202; 
+	font-weight: bold;
+}
+.titledesc {
+	font-size: 8px; 
+	display: block; 
+	letter-spacing: 1px;
+}
+.client {
+	color: #1C3F80; 
+	font-size: .65em; 
+	font-weight: bold; 
+	display: block; 
+	letter-spacing: 1px; 
+	text-transform: uppercase;
+}
+.userbox {
+	margin: 0 5px; 
+	font-size: 12px;
+}
+.passbox {
+	margin: 0 5px; 
+	font-size: 12px;
+}
+.selectbox {
+	margin: 5px; 
+	font-size: 12px;
+}
+.buttonbox, .messagebox {
+	margin: 5px;
+}
+.message {
+	background: rgba(223, 232, 243, .3); 
+	padding: 11px; 
+	font-size: .7em; 
+	text-align: center; 
+}
+
+.info {
+    font-size: .6em;
+    text-align: center;
+    padding-top: 5px;
+    clear: both;
+}
+
+form {
+	padding: 0px; 
+	overflow: hidden; 
+}
+input {
+	box-sizing:border-box;
+	-moz-box-sizing:border-box;
+	-webkit-box-sizing:border-box;
+	font-size: 1em;
+	padding: 10px;
+	margin: 5px 0;
+}
+input[type=text]:focus, input[type=password]:focus, select:focus {
+	text-shadow: 1px 1px 1px rgba(0,0,0,.3);
+	box-shadow: 0 0 2px rgba(0,0,0,.2) inset;
+	color: #1E3D78;
+}
+input[type=text] {
+	width: 100%; 
+	border: 1px solid #BACFE6; 
+}
+input[type=password] {
+	width: 100%; 
+	border: 1px solid #BACFE6;
+}
+input[type=submit] {
+	background: #1D3C77; 
+	color: #FFF; 
+	width: 100%; 
+	border: 1px solid rgba(221, 231, 242, .6); 
+	font-size: .8em; 
+	padding: 10px; 
+	letter-spacing: 10px;
+	cursor: pointer;
+	box-shadow: 0 1px 0 1px rgba(221, 231, 242, .1) inset, 0 0 2px rgba(0,0,0,.5);
+}
+input[type=submit]:hover {
+	background: #13274E;
+}
+input[type=submit]:active {
+	background: #183163;
+}
+select {
+	font-size: 1em;
+	padding: 5px;
+	width: 100%; 
+	border: 1px solid #BACFE6;
+}

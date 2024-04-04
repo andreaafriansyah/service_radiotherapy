@@ -1,0 +1,107 @@
+<!-- start rl_3_6_pembedahan.html -->
+<script language="javascript">
+function chkform_addform(frm)
+{
+    link = '&ryear='+$("#ryear").val();
+    link += '&aksi=1&{sid}';
+        
+    if($("#print").val()=='t'){
+        popFullScreen('{mod_excel}&prn=t'+link);
+    }else if($("#xls").val()=='t'){
+        window.location.replace('{mod_excel}&xls=t'+link);
+    }else{
+        window.location.replace('{mod_action}'+link);    
+    }
+    
+    $("#print").val('');
+    $("#xls").val('');
+}
+
+function printPage(){
+    document.getElementById('divButtons').style.display = 'none';
+    window.print();
+    document.getElementById('divButtons').style.display = '';
+}
+</script>
+<!-- BEGIN DYNAMIC BLOCK: print -->
+<div class="print_function" id="divButtons">
+  <input type="button" value="Print"  onclick="printPage();" />
+  <input type="button" value="Close" onclick="JavaScript:window.close();" />
+</div>
+<!-- END DYNAMIC BLOCK: print -->
+<h1>{{RL. 3.6 KEGIATAN PEMBEDAHAN}}</h1>
+<!-- BEGIN DYNAMIC BLOCK: search -->
+<form  name="login_form" method="POST" action="?mod=report_rl3_list&cmd=pembedahan&{SID}" style="width:500px;" class="centered">
+<input type="hidden" name="xls" id="xls" value="" />
+<input type="hidden" name="print" id="print" value="" />
+  <table width="100%">
+    <tr>
+      <td class="label" width="40%">&nbsp;&nbsp;{TAHUN}</td>
+      <td >&nbsp;
+				{VCB_YEAR}
+      </td>
+    </tr>
+  </table>
+  <input name="login_button" type="submit"  value=" {{Tampil}} " onclick="document.login_form.login_button.disabled=true;document.login_form.login_button.bgcolor='#ABB4CC';document.login_form.login_button.value='PLEASE WAIT ....';document.login_form.submit();" /> &nbsp;
+  <input type="button" value=" Print "onclick="javascript:document.getElementById('print').value='t';chkform_addform(this);" /> &nbsp; 
+  <input type="button" value=" Save to excel "onclick="javascript:document.getElementById('xls').value='t';chkform_addform(this);" /> &nbsp;
+</form>
+<!-- END DYNAMIC BLOCK: search -->
+
+<div class="{listing}"> 
+<table width="100%" id="table_title">
+	<tr><td width="10%">{KODE_RS}</td><td>{VKODE_RS}</td></tr>
+	<tr><td width="10%">{NAMA_RS}</td><td>{VNAMA_RS}</td></tr>
+	<tr><td width="10%">{TAHUN}</td><td>{VTAHUN}</td></tr>
+</table>
+</div>
+<div class="{listing}">
+<table width="100%" id="table_title">
+<thead>
+    <tr align="center">
+      <th width="26" class="label">NO</th>
+      <th colspan="2"class="label">SPESIALISASI</th>
+      <th width="64" class="label">TOTAL</th>
+      <th width="64" class="label">KHUSUS</th>
+      <th width="64" class="label">BESAR</th>
+      <th width="64" class="label">SEDANG</th>
+      <th width="64" class="label">KECIL</th>
+    </tr>
+    <tr align="center">
+      <th width="26">1</th>
+      <th colspan="2">2</th>
+      <th width="64">3</th>
+      <th width="64">4</th>
+      <th width="64">5</th>
+      <th width="64">6</th>
+      <th width="64">7</th>
+    </tr>
+</thead>
+<tbody>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr>
+      <td width="26">{VNO}</td>
+      <td colspan="2">{VSPES}</td>
+      <td width="64" style="text-align: center;">&nbsp;{VTOT}&nbsp;</td>
+      <td width="64" style="text-align: center;">&nbsp;{VKHUSUS}&nbsp;</td>
+      <td width="64" style="text-align: center;">&nbsp;{VBESAR}&nbsp;</td>
+      <td width="64" style="text-align: center;">&nbsp;{VSEDANG}&nbsp;</td>
+      <td width="64" style="text-align: center;">&nbsp;{VKECIL}&nbsp;</td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+</tbody>
+<tfoot>
+    <tr>
+      <td width="26">99</td>
+      <td colspan="2">T O T A L</td>
+      <td width="64" style="text-align: center;">&nbsp;{VA_TOT}&nbsp;</td>
+      <td width="64" style="text-align: center;">&nbsp;{VA_KHUSUS}&nbsp;</td>
+      <td width="64" style="text-align: center;">&nbsp;{VA_BESAR}&nbsp;</td>
+      <td width="64" style="text-align: center;">&nbsp;{VA_SEDANG}&nbsp;</td>
+      <td width="64" style="text-align: center;">&nbsp;{VA_KECIL}&nbsp;</td>
+    </tr>
+</tfoot>
+  </table>
+</div>
+
+<!-- end rl_3_6_pembedahan.html  -->

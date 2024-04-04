@@ -1,0 +1,67 @@
+<!-- start laporan_piutang_perusahaan.html -->
+
+<h1>{TITLE}</h1>
+
+<form action="?mod=accounting&cmd=laporan_piutang_perusahaan" method="post" name="frmcari" class="centered" style="width:600">
+	<table width="100%">
+    	<tr>
+            <td class="label">{Periode}</td>
+            <td>
+				<!-- // di buat up to tgl'a  by : teguh
+				<input type="text" id="mydate1" name="mydate1" value="{VMYDATE1}" maxlength="10" size="10">
+            	<img width="16"  onclick="return showCalendar('mydate1', 'dd-mm-y')" src="images/date_picker.gif"/>
+                {SAMPAI}
+				-->
+                <input type="text" id="mydate2" name="mydate2" value="{VMYDATE2}" maxlength="10" size="10">
+            	<img width="16"  onclick="return showCalendar('mydate2', 'dd-mm-y')" src="images/date_picker.gif"/>
+			</td>
+        </tr>
+    	<tr>
+            <td class="label">{Perusahaan}</td>
+            <td>{CMBPERUSHAAN}</td>
+        </tr>
+    </table>
+	<input type="submit" value="{CARI}" name="btncari" id="btncari">
+</form>
+
+<div class="listing">
+  <table width="100%">
+    <tr>
+      <th width="10" rowspan="2">No</th>
+      <th rowspan="2">{TGL_BILL}</th>
+      <th rowspan="2">{NOBILL}</th>
+      <th rowspan="2">{RM}</th>
+      <th rowspan="2">{NAMA_PASIEN}</th>
+      <th rowspan="2">{JUMLAH_TAGIHAN}</th>
+      <th colspan="2">{SISA_PIUTANG}</th>
+      <th rowspan="2">{SALDO}</th>
+    </tr>
+    <tr>
+      <th >{SISA_PASIEN}</th>
+      <th>{SISA_PERUSAHAAN}</th>
+    </tr>
+    <tr >
+      <td colspan="8" class="label"><b>{SALDO_AWAL}</b></td>
+      <td align="right" class="label"><b>{VSALDO_AWAL}</b></td>
+    </tr>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr >
+      <td>{VNO}</td>
+      <td>{VTGL_BILL}</td>
+      <td>{VNOBILL}</td>
+      <td>{VRM}</td>
+      <td>{VNAMA_PASIEN}</td>
+      <td align="right">{VJUMLAH_TAGIHAN}</td>
+      <td align="right">{VSISA_PASIEN}</td>
+      <td align="right">{VSISA_PERUSAHAAN}</td>
+      <td align="right">{VSALDO}</td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+    <tr >
+      <td colspan="8" class="label"><b>{SALDO_AKHIR}</b></td>
+      <td align="right" class="label"><b>{VSALDO_AKHIR}</b></td>
+    </tr>
+  </table>
+</div>
+
+<!-- end laporan_piutang_perusahaan.html -->

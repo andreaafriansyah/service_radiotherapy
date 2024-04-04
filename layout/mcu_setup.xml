@@ -1,0 +1,11 @@
+<?xml version="1.0"?>
+<layout>
+<top>
+<part type="graphical" name="user" sub="auth" />
+<part type="graphical" name="masterdata" sub="view_module_name" />
+<part type="graphical" name="masterdata" sub="masterdata_menu" />
+<part type="graphical" name="mcu" sub="menu_mcu_setup" />
+</top>
+<mid><part type="graphical" name="mcu" sub="view_flow" /></mid>
+<low><part type="graphical" name="blank" sub="blank" /></low>
+</layout>

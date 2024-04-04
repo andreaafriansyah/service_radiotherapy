@@ -1,0 +1,54 @@
+<!-- start add_periode_akunting.html -->
+<script type="text/javascript">
+	function do_submit_form(frm)
+	{
+		if (!checkBlankText(frm.gpbegin)) return false;
+		if (!checkBlankText(frm.gpend)) return false;
+		if (!checkBlankText(frm.description)) return false;
+
+		if (confirm('Save Data ?')) frm.submit();
+	}
+</script>
+
+
+{OLD_PERIOD}
+
+<div class="general-container">
+<form action="?mod=accounting_noheader&cmd=?mod=accounting&cmd=act_close_open_periode&{SID}" method="post" enctype="multipart/form-data" name="frm" class="forms" onsubmit="return do_submit_form(this)">
+
+<header>{TITLE}</header>
+
+	<div class="padding-10 form-bg">
+
+		<fieldset>
+		    <div>
+		        <label class="float-fix">{{Keterangan}}</label>
+		        <input type='text' name='description' class=formfield value="" size="40">
+		    </div>
+		</fieldset>
+
+		<fieldset class="hlf">
+		    <div>
+		        <label class="float-fix">{{Awal Periode}}</label>
+				<input class="float" type="text" id="gpbegin" name="gpbegin" value="" maxlength="10" size="10" style="width:100px" >
+				<span class="float fas fa-calendar-alt append" onclick="return showCalendar('gpbegin', 'dd-mm-y')" ></span>
+		    </div>
+		</fieldset>
+		<fieldset class="hlf">
+		    <div>
+		        <label class="float-fix">{{Akhir Periode}}</label>
+				<input class="float" type="text" id="gpend" name="gpend" value="" maxlength="10" size="10" style="width:100px" >
+				<span class="float fas fa-calendar-alt append" onclick="return showCalendar('gpend', 'dd-mm-y')" ></span>
+		    </div>
+		</fieldset>
+
+	</div>
+
+	<footer>
+		<INPUT class="btn btn-primary" type="submit"  value="Save" />
+		<INPUT class="btn btn-default" type="button"  value="Cancel" onClick="window.location.replace('?mod=keuangan_setup&cmd=list_acc_periode&{SID}');" />
+	</footer>
+</form>
+
+</div>
+<!-- end add_periode_akunting.html -->

@@ -1,0 +1,69 @@
+<!-- start doctor_payment_adv_form_doc.html -->
+<script language="javascript">
+function print2excel()
+{
+	url  = 'print_no_style.php?mod=keuangan_dpay_popup&cmd=list_unbilled_one_keu&dolist=yes';
+	url += '&d='+frm.d.value+'&m='+frm.m.value+'&y='+frm.y.value;
+	url += '&d2='+frm.d2.value+'&m2='+frm.m2.value+'&y2='+frm.y2.value;
+	url += '&doctor_id='+frm.doctor_id.value;
+	url += '&st='+frm.st.value;
+	url += '&is_excel=1';
+	//alert(url);
+	//return false;
+	popFullScreen(url);
+}
+</script>
+<h1>Doctor Fees</h1>
+<form method="GET" action="?" name="frm" id="frm" />
+    <input type="hidden" name="mod" value="{VMOD}">
+    <input type="hidden" name="cmd" value="list_unbilled_keu">
+	<input type="hidden" name="dolist" value="">
+	<div class="tableTitle" style="margin:0;">{LIHAT_TRANSAKSI_DOKTER}</div>
+<table width="100%"    >
+    <tr> 
+      <td align="left" valign="middle" class="label">&nbsp;{Perioda_Tanggal} </td>
+      <td align="left" valign="middle" colspan="5"> 
+
+	  <select name="d" >
+{DAYS}
+        </select>
+        - 
+        <select name="m"  >
+{MONTHS}
+        </select>
+        - 
+        <select name="y"  >
+{YEARS}
+        </select>
+        {Sampai} 
+        <select name="d2"  >
+{DAYS2}
+        </select>
+        - 
+        <select name="m2"  >
+{MONTHS2}
+        </select>
+        - 
+        <select name="y2"  >
+{YEARS2}
+        </select>		</td>
+        <td></td>
+    </tr>
+    <tr> 
+      <td width="20%" align="left" valign="middle" class="label">&nbsp;{Nama_Dokter} </td>
+      <td width="30%" align="left" valign="middle" > {LSTDOKTER}      </td>
+      <td width="20%" align="left" valign="middle" class="label">&nbsp;{AP_Status} </td>
+      <td width="30%" align="left" valign="middle" > 
+   	  <select name="st" id="st" >
+      		<option value="0" {SELECT0} /> {ALL}</option>
+      		<option value="1" {SELECT1} /> {BELUM_DIBUAT_AP}</option>
+      		<option value="2" {SELECT2} /> {SUDAH_DIBUAT_AP}</option>
+      	</select>      </td>
+      <td class="label" nowrap>{PAYMENT_STATUS}</td>
+      <td>{VPAYMENT_STATUS}</td>
+  </tr>
+</table>
+<input name="submit" type="submit" onclick="frm.dolist.value='yes';"  value="{Lihat}" />
+<input name="Reset" type="reset"  value="Reset" />
+<input name="button" type="button"  onclick="print2excel();" value="Export to Excel" /></form>
+<!-- end doctor_payment_adv_form_doc.html -->

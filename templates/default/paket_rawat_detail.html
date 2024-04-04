@@ -1,0 +1,294 @@
+<!--start paket_rawat_detail.html-->
+<!--<script language="javascript">
+function MenghitungTotal() 
+{
+	var totArray = document.getElementById('totArray').value;	
+	if(totArray > 0) {
+		var cost_drTemp = 0; var cost_jpTemp = 0; var cost_otherTemp = 0; var sales_rsTemp = 0;		
+		for(var i = 0; i < totArray; i++) {			
+			var idArray = document.getElementById('idArray['+i+']').value;
+			var cost_dr = document.getElementById('cost_dr['+idArray+']').value;
+			var cost_jp = document.getElementById('cost_jp['+idArray+']').value;
+			var cost_other = document.getElementById('cost_other['+idArray+']').value;
+			var sales_rs = document.getElementById('sales_rs['+idArray+']').value;
+			cost_drTemp += parseFloat(cost_dr);
+			cost_jpTemp += parseFloat(cost_jp);
+			cost_otherTemp += parseFloat(cost_other);
+			sales_rsTemp += parseFloat(sales_rs);
+		}
+		
+		document.getElementById('cost_drTot').value = cost_drTemp;	
+		document.getElementById('cost_jpTot').value = cost_jpTemp;	
+		document.getElementById('cost_otherTot').value = cost_otherTemp;	
+		document.getElementById('sales_rsTot').value = sales_rsTemp;			
+	}
+}
+</script>-->
+
+<script language="javascript">
+function cekcostdr(id_cost) 
+{
+	var cost_dr = document.getElementById('cost_dr['+id_cost+']').value;
+	var real_cost_dr = document.getElementById('real_cost_dr['+id_cost+']').value;
+			
+	if(real_cost_dr=='') real_cost_dr = 0;
+	
+	tmp_real = parseFloat(real_cost_dr);
+	tmp_new = parseFloat(cost_dr);	
+		
+	if(tmp_real < tmp_new)
+	{
+		//alert('Share DR tidak boleh lebih besar dari Real Share DR [ '+tmp_new+' > '+tmp_real+' ]');	
+		//document.getElementById('cost_dr['+id_cost+']').value = 0;
+	}
+}
+
+function ceksales(id_sales) 
+{
+    var sales_rs = document.getElementById('sales_rs['+id_sales+']').value;
+    var real_sales_rs = parseFloat(document.getElementById('real_sales_rs['+id_sales+']').value ? document.getElementById('real_sales_rs['+id_sales+']').value : 0);
+            
+    tmp_real = parseFloat(real_sales_rs);
+    tmp_new = parseFloat(sales_rs);  
+        
+    if(tmp_real < tmp_new)
+    {
+        //alert('Share RS tidak boleh lebih besar dari Real Share RS [ '+tmp_new+' > '+tmp_real+' ]');    
+        //document.getElementById('sales_rs['+id_sales+']').value = 0;
+    }
+}
+
+function MenghitungTotal() 
+{
+	var totArray = document.getElementById('totArray').value;
+	var lama_rawat = document.getElementById('lama_rawat').value;
+	lama_rawat	= parseFloat(lama_rawat);
+		
+	if(totArray > 0) {
+		var realcost_drTot = tot_sales_rs_ori = 0;
+		var cost_drTemp = sales_rs_temp = 0; 
+		for(var i = 0; i < totArray; i++) {	
+		
+			var real_cost_dr 	= document.getElementById('real_cost_dr['+i+']').value; 
+			var real_sales_rs	= document.getElementById('real_sales_rs['+i+']').value; 
+			
+			var cost_dr			= document.getElementById('cost_dr['+i+']').value;
+            var sales_rs		= document.getElementById('sales_rs['+i+']').value;
+						
+			if(real_cost_dr=='') real_cost_dr = 0;
+			if(real_sales_rs=='') real_sales_rs = 0;
+			if(cost_dr=='') cost_dr = 0;
+			if(sales_rs=='') sales_rs = 0;
+			
+			real_cost_dr		= parseFloat(real_cost_dr);
+			real_sales_rs		= parseFloat(real_sales_rs);
+            sales_rs			= parseFloat(sales_rs);
+            sales_rs			= parseFloat(sales_rs);
+			
+			var satquota	= document.getElementById('satquota['+i+']').value;
+			var jumlah 		= document.getElementById('jumlah['+i+']').value;
+			jumlah	= parseFloat(jumlah);
+						
+			if(satquota=='r')
+			{
+				realcost_drTot += real_cost_dr * jumlah;
+				tot_sales_rs_ori += real_sales_rs * jumlah;
+				
+				cost_drTemp += cost_dr * jumlah;
+				sales_rs_temp += sales_rs * jumlah;
+			}
+			else if(satquota=='h')
+			{
+				realcost_drTot += real_cost_dr * jumlah * lama_rawat;
+				tot_sales_rs_ori += real_sales_rs * jumlah * lama_rawat;
+				
+				cost_drTemp += cost_dr * jumlah * lama_rawat;
+				sales_rs_temp += sales_rs * jumlah * lama_rawat;
+			}
+		}		
+				
+		document.getElementById('realcost_drTot').value = realcost_drTot;		
+        document.getElementById('tot_sales_rs_ori').value = tot_sales_rs_ori;
+		
+		document.getElementById('cost_drTot').value = cost_drTemp;		
+        document.getElementById('sales_rsTot').value = sales_rs_temp;      
+	}
+}
+function display_form_get(myval)
+{
+	if(myval=='Close')
+	{
+		document.getElementById('get_from').style.display='none';
+		document.getElementById('button_get').value='{{Ambil dari group dan kelas}}';
+		document.getElementById('button_act_get').style.display='none';
+	}
+	else
+	{
+		document.getElementById('get_from').style.display='';
+		document.getElementById('button_get').value='Close';
+		document.getElementById('button_act_get').style.display='';
+	}
+}
+function act_get_from()
+{
+	var vget_prid = document.getElementById('vget_prid').value;
+	var vget_fgid = document.getElementById('vget_fgid').value;
+	var vget_hcid = document.getElementById('vget_hcid').value;
+
+	if(vget_prid=='')
+	{
+		alert('Pilih Paket');
+		return false;
+	}
+	if(vget_fgid=='')
+	{
+		alert('Pilih group perusahaan');
+		return false;
+	}
+	if(vget_hcid=='')
+	{
+		alert('Pilih kelas');
+		return false;
+	}
+	
+	window.location.replace('?mod=paket_rawat&cmd=paket_detail&fgid={FGID}&hcid={HCID}&vget_prid='+vget_prid+'&vget_fgid='+vget_fgid+'&vget_hcid='+vget_hcid+'&disp_item=false&umum={VUMUM}&prid={VPRID}&{SID}');
+}
+
+function insert_template_resep(tpid){
+    
+    f = MWJ_findObj('frm');
+    f.action = '?mod=paket_rawat_add&cmd=paket_act_add_detail_toform&bphid=16&prid={VPRID}&fgid={FGID}&hcid={HCID}&umum=t&tpid='+tpid;
+    f.submit();
+}
+
+function samakan(myobj, myidx)
+{
+	if(myobj=='cost_dr')
+	{
+		document.getElementById('cost_dr['+myidx+']').value = document.getElementById('real_cost_dr['+myidx+']').value; 
+	}
+
+	if(myobj=='sales_rs')
+	{
+		document.getElementById('sales_rs['+myidx+']').value = document.getElementById('real_sales_rs['+myidx+']').value; 
+	}	
+	
+	MenghitungTotal();
+}
+
+function get_tarif(myrow)
+{
+	var bphid			= document.getElementById('bphid['+myrow+']').value;
+	var base_id			= document.getElementById('item_id['+myrow+']').value;
+	var fgid			= document.getElementById('fgid').value;
+	var hcid			= document.getElementById('hcid').value;
+	var ttid			= document.getElementById('ttid['+myrow+']').value;
+	var periode_id		= document.getElementById('periode_id').value;
+
+	$.post('?mod=paket_rawat_add&cmd=get_tarif_detail',{bphid:bphid, base_id:base_id, fgid:fgid, hcid:hcid, ttid:ttid, periode_id:periode_id},
+		function(data) 
+		{
+			var hasil = $.evalJSON(data);
+			myhasil = hasil.split('::');
+			document.getElementById('real_cost_dr['+myrow+']').value = myhasil[0];
+			document.getElementById('real_sales_rs['+myrow+']').value = myhasil[1];
+
+			MenghitungTotal();
+		}
+	);
+}
+
+</script>
+
+<div class="general-container">
+<form id="frm" name="frm" method="post" action="?mod=paket_rawat&cmd=act_simpan_detail&umum={VUMUM}&prid={VPRID}&{SID}" class="forms">
+	<input type="hidden" name="lama_rawat" id="lama_rawat" value="{VLAMARAWAT}">
+	<input type="hidden" name="periode_id" id="periode_id" value="{VPERIODEID}">
+
+    <header>{TITLE}</header>
+    <table width="100%" class="typ1 strp">
+        <tr>
+            <td class="label" width="25%">{FIRM GROUP}</td>
+            <td width="25%">{CMBFG}</td>
+            <td rowspan="4"> 
+                <div id="get_from" style="display:{DISP_FORM_GET};">
+                <table width="100%">
+                  <tr>
+                    <td class="label" width="25%">{{PAKET}}</td>
+                    <td>{VGETCMBPAKET}</td>
+                  </tr>
+                  <tr>
+                    <td class="label" width="25%">{FIRM GROUP}</td>
+                    <td>{VGETCMBFG}</td>
+                  </tr>
+                  <tr>
+                    <td class="label" width="25%">Kelas</td>
+                    <td>{VGETcmb_kelas}</td>
+                  </tr>
+                </table>
+                </div>
+                <input class="btn btn-primary" type="button" name="button_act_get" id="button_act_get" value="{Ambil}" onclick="act_get_from()" style="display:{DISP_BTN_GET};"/>
+                <input class="btn btn-default" type="button" name="button_get" id="button_get" value="{Ambil dari group dan kelas}" onclick="display_form_get(this.value)"/>
+            </td>
+        </tr>
+        <tr>
+            <td class="label" width="25%">Kelas</td>
+            <td>{cmb_kelas}</td>
+        </tr>
+		<tr>
+			<td class="label" width="25%">{{Periode tarif}}</td>
+			<td>{VEPRIODE_TARIF}</td>
+		</tr>
+		<tr>
+			<td class="label" width="25%">&nbsp;</td>
+			<td></td>
+		</tr>
+    </table>
+    
+    <table width="100%" class="typ1 strp">
+    	<!-- BEGIN DYNAMIC BLOCK: row -->
+        <thead>
+        <tr>
+            <th>{VADD}</th>
+            <th colspan="{VCOLMERGE}"  align="left">{SUBTITLE} {COLTITLE}</th>
+            <th width="120"  style="display:{NONE};">Tipe Dokter </th>
+            <th width="100"  style="display:{NONE};">Real Share DR </th>
+            <th style="display:{NONE};">Share DR </th>
+            <th width="100"  style="display:{NONE};">Real Share RS </th>
+            <th style="display:{NONE};">Share RS </th>
+            <th colspan="3">Quota </th>
+        </tr>		
+        </thead>      
+            <!-- BEGIN DYNAMIC BLOCK: riw -->
+            <tr>
+                <td width="20" align="right">{VNO}</td>
+                <td>{KOMPONEN}{VPRDID}{VITEM_ID}{VKOMPONEN}{VBPHID}{VPTSID}</td>
+                <td width="120" align="center" style="display:{NONE};">{CMBTIPETARIF}</td>
+                <td width="50" align="right" class="bg-color-redLight" style="display:{NONE};">{VREALCOSTDR}</td>
+                <td width="50" align="right" class="bg-color-greenLight">{VTARIF}</td>
+                <td width="50" align="right" class="bg-color-redLight" style="display:{NONE};">{VREAL_SHARERS}</td>
+                <td width="50" align="right" class="bg-color-greenLight">{VTARIF_RS}</td>
+                <td width="50" align="right">{VJUMLAH}</td>
+                <td width="30">{VSATUAN}</td>
+                <td width="120" align="center">{VQUOTA}{VSATQUOTA}</td>
+            </tr>	
+            <!-- END DYNAMIC BLOCK: riw -->
+    	<!-- END DYNAMIC BLOCK: row -->	
+        <tr style="display:{NONE};" class="green">
+            <td align="right">&nbsp;</td>
+            <td align="right">&nbsp;</td>
+            <td><strong>{TOTAL}{VTOTARRAY}</strong></td>
+            <td align="right">{VTOTREALTARIF}</td>
+            <td align="right">{VTOTTARIF}</td>
+            <td align="right">{VTOT_SALES_RS_ORI}</td>
+            <td>{VTOT_SALES_TARIF}</td>
+            <td align="center">&nbsp;</td>
+        </tr>
+    </table>
+  <footer>
+    <input type="button" name="button" value="Batal" onclick="window.location.replace('?mod=paket_rawat&cmd=daftar_paket_rawat');" class="btn btn-default" />
+    {BTNSIMPAN}
+  </footer>
+</form>
+</div>
+<!--end paket_rawat_detail.html-->

@@ -1,0 +1,455 @@
+<!-- start patient_form_edit_insurance.html -->
+<style type="text/css">
+    .select2-container { width: 100% !important; }
+
+    form fieldset div span { padding: 0px 0; margin:0px 0; }
+
+    .select2-container--default .select2-selection--single { padding-left: 5px !important; }
+
+    .select2-results { font-size: 80%; }
+</style>
+<script type="text/javascript" src="assets/scripts/jquery.chainedSelects.js"></script>
+<link rel="stylesheet" type="text/css" media="screen, projection" href="/master/latest/teramedik/templates/v5/js/plugin/select2/css/select2.min.css">
+<script src="/master/latest/teramedik/templates/v5/js/plugin/select2/js/select2.min.js"></script>
+        <script>
+                $(document).ready(function() {
+                        $('[name="ifirm_id"]').select2();
+                });
+        </script>
+<script>
+$(function() {
+	// $( "#combobox" ).combobox();
+	$( "#toggle" ).click(function() {
+		$( "#combobox" ).toggle();
+        _reload();
+	});
+});
+
+function _reload(){
+    
+    var ifirm_id = document.getElementById('combobox');
+    {ON_CH}
+}
+</script>
+<!-- END : ICEP -->
+<script language="JavaScript">
+var count = 0;
+function _reload()
+{
+	frm.action = "?mod=edit_penjamin&reload=yes&regpid={REGPID}&{SID}";
+	frm.submit();
+}
+function plwait()
+{
+	//buat penjamin
+	if(document.getElementById('combobox').value!=''){
+		// if (document.getElementById('ifirm_id').value!=''){
+		// if (!checkBlank(MWJ_findObj('nopeg'))) return false;
+		// if (!checkBlank(MWJ_findObj('nat_idnr'))) return false;
+		// if (!checkBlank(MWJ_findObj('nama_pegawai2'))) return false;
+		// if (!checkBlank(MWJ_findObj('bagian'))) return false;
+		// if (!checkBlank(MWJ_findObj('subgroup2'))) return false;
+		// if (!checkBlank(MWJ_findObj('hub_pegawai'))) return false;
+		
+		//B : cv 280115, cek kalo BPJS nomor SEP dan tgl SEP harus di isi
+		var ifirmId = document.getElementById('combobox').value;
+		var arr_ifirmbpjs = [{IFIRMBPJS}];
+		//if(document.getElementById('combobox').value=={IFIRMBPJS}){
+		if((arr_ifirmbpjs.indexOf(parseInt(ifirmId))) >= 0) {
+			if (!checkBlank(MWJ_findObj('tgl_sep'))) return false;
+			if (!checkBlank(MWJ_findObj('no_sep'))) return false;
+		}
+		//E : cv
+	}
+	obj1 = document.getElementById('frm');
+	obj2 = document.getElementById('msg');
+	obj1.style.visibility = "hidden";
+	obj1.style.display = "none";
+	obj2.style.visibility = "";
+	obj2.style.display = "";
+	updating(obj2); // disini terjadi sebuah looping
+	obj1.submit();
+}
+function updating(obj2)
+{
+	count++;
+	obj2.innerHTML = obj2.innerHTML + ".";
+	if(count < 35)
+	{
+		setTimeout("updating(obj2);", 200);
+	}
+}
+
+//---- start add cv 27 Jan 2015 ---
+$( document ).ready(function() {
+	var ifirmId = frm.ifirm_id.value;
+	var arr_ifirmbpjs = [{IFIRMBPJS}];
+	
+	// if(frm.ifirm_id.value=={IFIRMBPJS}){
+	if((arr_ifirmbpjs.indexOf(parseInt(ifirmId))) >= 0){
+		document.getElementById('bpjs').style.display = '';
+		document.getElementById('jamin9').style.display = '';
+		document.getElementById('jamin10').style.display = '';
+	}else{
+		document.getElementById('bpjs').style.display = 'none';
+		document.getElementById('jamin9').style.display = 'none';
+		document.getElementById('jamin10').style.display = 'none';
+	}
+});
+
+function bpjs_popup(){
+	
+	var ifirm = document.getElementById('combobox').value;
+	var ifirmId = ifirm;
+	var arr_ifirmbpjs = [{IFIRMBPJS}];
+	//    var ifirm = $('#ifirm_id').val();
+	//alert(ifirm);
+	
+	// if(ifirm=={IFIRMBPJS}){
+	if((arr_ifirmbpjs.indexOf(parseInt(ifirmId))) >= 0){
+		// popFullScreen2('?mod=vclaim_nm&cmd=cari_pasien&pid={PID}&regpid={REGPID}&tipe=10&{SID}');
+    if ('{IS_USE_NEW_BPJS_UI}' == 't') {
+      popFullScreen2(`?mod=vclaim_nm&cmd=vclaim_index&pid={PID}&tipe={TIPE}&did={DID}&{SID}`); // jknvalidate || tambah addurl
+    } else {
+      popFullScreen2('?mod=vclaim_nm&cmd=cari_pasien&pid={PID}&regpid={REGPID}&tipe=10&did={DID}&{SID}');
+      // popFullScreen2(`?mod=vclaim_nm&cmd=cari_pasien&pid={PID}&tipe=2${didParam}&{SID}`+addurl); // jknvalidate || tambah addurl
+    }
+		return false;
+		NewWindow('?mod=vclaim_nm&cmd=cari_pasien&pid={PID}&tipe=10&{SID}','reg_info',850,580,'yes');
+	}else{
+		alert('Silahkan Pilih Penjamin BPJS');
+		return false;
+	}
+}
+
+function bpjs_susulan_new() {
+ var ifirm = document.getElementById('combobox').value;
+  //var ifirm = $('#ifirm_id').val();
+ var hasil = new Array();
+
+ if(ifirm=={IFIRMBPJS}){
+  var sep = prompt("Masukan SEP : ","");
+  
+  if (sep != null) {
+  
+   $("#bpjs_susulan").hide();
+   document.getElementById('verifikasi_bpjs_show').innerHTML='Please wait...';
+   
+   $.post('?mod=vclaim_nm&cmd=get_data_from_sep2',{sepnya:sep,regpid:0,pid:{PID}},
+    function(data) {
+     
+     $("#bpjs_susulan").show();
+     document.getElementById('verifikasi_bpjs_show').innerHTML='';
+     
+     hasil = data.split("|");
+     if (hasil[0]==1){
+      //alert('Registrasi Tidak Bisa Dilanjutkan, No SEP sudah Teregistrasi di Hari Yang Sama!');
+      //return false;
+     }
+
+     // if (hasil[0]==201) {
+     //  alert(hasil[1]);
+     //  return false;
+     //  exit;
+     // }
+
+     if (hasil[0]==201) {
+      alert(hasil[1]);
+      return false;
+      exit;
+     } else {   
+      document.getElementById('verifikasi_bpjs').value = 'sep_susulan';
+      document.getElementById('no_sep').value = sep;
+      document.getElementById('namapeserta').value = hasil[2];
+      document.getElementById('nama_pegawai2').value = hasil[2];
+      document.getElementById('nmjnspeserta').value= hasil[8];
+      document.getElementById('nopeg').value = hasil[3];
+      document.getElementById('nokartu').value = hasil[3];
+      document.getElementById('no_rujukan').value = hasil[6];
+      document.getElementById('tglLahir').value = hasil[7];
+      document.getElementById('poli_tujuan').value = hasil[0];
+      document.getElementById('tgl_sep').value = hasil[1].replace('00:00:00','');
+      document.getElementById('jenis_pelayanan').value = hasil[5];
+      document.getElementById('nik').value = hasil[4];
+      document.getElementById('is_manual').value = 't';
+      document.getElementById('catatan').value = 'SEP SUSULAN (EDIT PENJAMIN)';
+      document.getElementById('verifikasi_bpjs_show').innerHTML='Verifikasi SEP Susulan Berhasil<br>(Gunakan sinkronisasi untuk menyamakan data)';
+      document.getElementById('nmkelas').value = hasil[10];
+      document.getElementById('kdProvider').value = hasil[11];
+      document.getElementById('nmProvider').value = hasil[12];
+
+      document.getElementById('tgl_rujukan').value = hasil[13];
+      document.getElementById('diagnosa_awal').value = hasil[14];
+
+      //cari data kepesertaan
+      //data_peserta_bpjs(hasil[3]);
+     }   
+    }    
+   ); 
+  }
+ }else{
+  alert('SIlahkan Pilih Penjamin BPJS / JKN');
+  return false;
+ }
+}
+
+function bpjs_susulan() {
+	var ifirm = document.getElementById('combobox').value;
+//    var ifirm = $('#ifirm_id').val();
+	var hasil = new Array();
+	if(ifirm=={IFIRMBPJS}){
+		var sep = prompt("Masukan SEP : ","");
+		
+		if (sep != null)
+		$.post('?mod=vclaim_nm&cmd=get_data_from_sep2',{sepnya:sep,regpid:{REGPID},pid:{PID}},
+			function(data) {
+				hasil = data.split("|");
+			//	alert(hasil);
+
+				if (hasil[0] == 1) {
+					alert('Registrasi Tidak Bisa Dilanjutkan, No SEP sudah Teregistrasi di Hari Yang Sama!');
+					return false;
+				}
+
+				if (hasil[0]=='404') {
+					alert(hasil[1]);
+					exit;
+				} else if (hasil[0] == 201) {
+					alert(hasil[1]);
+				} else {				
+					document.getElementById('verifikasi_bpjs').value = 'sep_susulan';
+					document.getElementById('no_sep').value = sep;
+					document.getElementById('no_sep').readOnly=true;
+					document.getElementById('namapeserta').value = hasil[2];
+					document.getElementById('nopeg').value = hasil[3];
+					document.getElementById('nokartu').value = hasil[3];
+					document.getElementById('no_rujukan').value = hasil[6];
+					document.getElementById('tglLahir').value = hasil[7];
+					document.getElementById('poli_tujuan').value = hasil[0];
+					document.getElementById('jenis_pelayanan').value = hasil[5];
+					document.getElementById('nik').value = hasil[4];
+					document.getElementById('is_manual').value = 't';
+					document.getElementById('catatan').value = 'Edit Penjamin.';
+					document.getElementById('nmjnspeserta').value = hasil[8];
+					document.getElementById('nmkelas').value = hasil[10];
+					document.getElementById('kdProvider').value = hasil[11];
+					document.getElementById('nmProvider').value = hasil[12];
+					document.getElementById('tgl_rujukan').value = hasil[13];
+					document.getElementById('diagnosa_awal').value = hasil[14];
+					document.getElementById('bypass').value = 't';
+					//cari data kepesertaan
+					//data_peserta_bpjs(hasil[3]);
+				}			
+			}				
+		); 
+
+	}else{
+		alert('SIlahkan Pilih Penjamin BPJS / JKN');
+		return false;
+	}
+}
+
+$(document).ready(function(){
+        $(".search-toggle a").click(function(){
+            $("#legend").slideToggle();
+        });
+
+        $(".toggle1 a").click(function(){
+            $("#legend1").slideToggle();
+        });
+    });
+
+// End add cv 27 Jan 2015 //
+</script>
+<div class="general-container">
+<style type="text/css">
+	#legend1 {
+	    display: none;
+	    position: fixed;
+	    bottom: 0;
+	    left: 0;
+	    right: 0;
+	    width: 100%;
+	    z-index: 100000;
+	}
+
+	
+	.alert-warning {
+	    border-color: #dfb56c;
+	    color: #826430;
+	    background-color: #efe1b3;
+	}
+
+	.alert {
+	    margin-bottom: 20px;
+	    margin-top: 0;
+	    color: #675100;
+	    border-width: 0;
+	    border-left-width: 5px;
+	    padding: 10px;
+	    border-radius: 0;
+	    -webkit-border-radius: 0;
+	    -moz-border-radius: 0;
+	}
+</style>
+<div id="legend1" style="display: none;">
+	<div class="legend-container">
+		<table width="100%" class="typ2">
+			<tbody>
+				<tr>
+					<td>
+						<div class="alert alert-warning" style="text-align: justify;">
+						  <strong><i class="fa fa-info-circle"></i> Penjelasan Fitur : </strong>
+						  <br>
+						  <b>Semua kecuali komponen layanan yang tidak dijamin </b> : Untuk memisahkan komposisi bayar per-detail/komponen tagihan satu persatu di awal
+						  <br>
+						  <b>Jaminan dengan sejumlah uang</b> : Pemisahan komposisi bayar dilakukan berdasarkan jumlah uang bukan per-detail/komponen di akhir
+						</div>
+					</td>
+				</tr>
+			</tbody>
+		</table>
+	</div>
+</div>
+	<form method="POST" name="frm" id="frm" action="?mod=act_edit_penjamin&regpid={REGPID}&{SID}" class="forms">
+		<header>{Data Perubahan Edit Penjamin}</header>
+		<table width="100%" class="typ1 noshadow">
+			<thead>
+				<tr valign="top">
+					<th width="3%" rowspan="2" align="center">No</th>
+					<th width="15%" rowspan="2" align="center">{Tanggal}</th>
+					<th align="center">{TAwal}</th>
+					<th align="center">{TAkhir}</th>
+					<th align="center">{User}</th>
+					<th width="25%" align="center">{Penjamin}{Asal}</th>
+					<th width="25%" align="center">{Penjamin}{Ke}</th>
+				</tr>
+			</thead>
+			<tbody>
+				<!-- BEGIN DYNAMIC BLOCK: row -->
+				<tr valign="top">
+					<td>{vno}</td>
+					<td>{vtgl}</td>
+					<td>{vtawal}</td>
+					<td>{vtakhir}</td>
+					<td>{vuser}</td>
+					<td>{vasal}</td>
+					<td>{vke}</td>
+				</tr>
+				<!-- END DYNAMIC BLOCK: row -->
+			</tbody>
+		</table>
+		<header>{REGISTRASI}</header>
+		<div class="padding-10 form-bg">
+			<fieldset class="hlf">
+				<div>
+					<label class="float-fix">{TGL_MULAI}</label>
+					<input class="float" style="width: 30%;" type="text" value="{VTGLMULAI}" maxlength="10" id="tgl_mulai" name="tgl_mulai" readonly>
+					<span class="float fas fa-calendar-alt append" onclick="/*return showCalendar('tgl_mulai', 'dd-mm-y')*/"></span>
+					<span class="float" style="margin: 5px 10px;">Sampai</span>
+					<input class="float" style="width: 30%;" type="text" value="{VTGLSELESAI}" maxlength="10" id="tgl_selesai" name="tgl_selesai" readonly>
+					<span class="float fas fa-calendar-alt append" onclick="/*return showCalendar('tgl_selesai', 'dd-mm-y')*/"></span>
+				</div>
+			</fieldset>
+			<fieldset class="hlf">
+				<div>
+					<label>{PENJAMIN}</label>
+					{VPENJAMIN}
+					<input type="button" class="btn btn-primary btn-small" onclick="$('#combobox').val(false).trigger( 'change' );" value="Hapus Penjamin">
+					<span id="bpjs">
+					<input type="hidden" name="verifikasi_bpjs" id="verifikasi_bpjs"  readonly="readonly" value="{VERIFBPJS}"/>
+					<input type="hidden" name="namapeserta" id="namapeserta"  readonly="readonly" value="{NP}"/>
+					<input type="hidden" name="nmjnspeserta" id="nmjnspeserta"  readonly="readonly" value="{JNSPESERTA}"/>
+					<input type="hidden" name="nokartu" id="nokartu"  readonly="readonly" value="{NOKARTU}"/>
+					<input type="hidden" name="nmkelas" id="nmkelas"  readonly="readonly" value="{NMKELAS}"/>
+					<input type="hidden" name="nik" id="nik"  readonly="readonly" value="{NIK}"/>
+					<input type="hidden" name="is_manual" id="is_manual"  readonly="readonly" value="{IS_MANUAL}"/>
+					<input type="hidden" name="kdProvider" id="kdProvider"  readonly="readonly" value="{KODEPROVIDER}"/>
+					<input type="hidden" name="nmProvider" id="nmProvider"  readonly="readonly" value="{NMPROVIDER}"/>
+					<input type="hidden" name="tgl_lahirbpjs" id="tglLahir"  readonly="readonly" value="{TGLLHRBPJS}"/>
+					<input type="hidden" name="no_rujukan" id="no_rujukan"  readonly="readonly" value="{NORUJUKAN}"/>
+					<input type="hidden" name="tgl_rujukan" id="tgl_rujukan"  readonly="readonly" value="{TGLRUJUKAN}"/>
+					<input type="hidden" name="jenis_pelayanan" id="jenis_pelayanan"  readonly="readonly" value="{JNSPELAYANAN}"/>
+					<input type="hidden" name="diagnosa_awal" id="diagnosa_awal"  readonly="readonly" value="{DAWAL}"/>
+					<input type="hidden" name="poli_tujuan" id="poli_tujuan"  readonly="readonly" value="{POLYTUJUAN}"/>
+					<input type="hidden" name="bypass" id="bypass" value="{BYPASS}" />
+
+					<input type="button" class="btn btn-small btn-default" name="bpjs" id="bpjs" value="Verifikasi BPJS" onclick="bpjs_popup();" />
+					<input type="button" class="btn btn-small btn-default" name="bpjs_susulan" id="bpjs_susulan" value="SEP Susulan" onclick="bpjs_susulan_new();"/>
+						<div id="verifikasi_bpjs_show">{VERIF}</div>
+					</span>  
+				</div>
+			</fieldset>
+		</div>
+		<div class="padding-10 form-bg" style="display :{DISP}">
+			<fieldset class="hlf" id="jamin">
+				<div>
+					<label>{PENJAMIN_A}</label>
+					{VPENJAMIN_A}
+				</div>
+			</fieldset>
+			<fieldset class="fth" id="jamin9">
+				<div>
+					<label class="float-fix">{{Tgl SEP}}</label>
+					<input class="float" style="width: 80%;text-align: center;" type="text" name="tgl_sep" id="tgl_sep" value="{VTGL_SEP}" size="20" maxlength="10" readonly="readonly"  />
+					<span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl_sep', 'dd-mm-y')"></span> 
+				</div>
+			</fieldset>
+			<fieldset class="fth" id="jamin10">
+				<div>
+					<label>No SEP</label>
+					<input name="no_sep" type="text"  id="no_sep" value="{VNO_SEP}" readonly="readonly" style="text-align: center;" />
+				</div>
+			</fieldset>
+			<fieldset class="hlf" id="jamin2">
+				<div>
+					<label>{NAMAPEG}</label>
+					<input name="nama_pegawai" type="text"  id="nama_pegawai2" value="{VNAMAPEG}">
+				</div>
+			</fieldset>
+			<fieldset class="fth" id="jamin1">
+				<div>
+					<label>{NOPEG}</label>
+					<input name="nopeg" type="text"  id="nopeg" value="{VNOPEG}" style="text-align: center;">
+				</div>
+			</fieldset>
+			<fieldset class="fth" id="jamin3">
+				<div>
+					<label>{BAGIAN}</label>
+					<input name="bagian" type="text"  id="bagian" value="{VBAGIAN}">
+				</div>
+			</fieldset>
+			<fieldset class="hlf" id="jamin4">
+				<div>
+					<label>{GROUP}</label>
+					<input name="subgroup" type="text"  id="subgroup2" value="{VGROUP}">
+				</div>
+			</fieldset>
+			<fieldset class="hlf" id="jamin5">
+				<div>
+					<label>{HUBPEG}</label>
+					<input name="hub_pegawai" type="text"  id="hub_pegawai" value="{VHUBPEG}">
+				</div>
+			</fieldset>
+			<fieldset class="hlf" id="jamin6">
+				<div>
+					<label>{TIPE_JAMIN} <div style="margin-top: -9px; margin-left: 50px;" class="toggle1"><a style="font-size: 8pt;" class="fas fa-question-circle"></a></div></label>
+					<span>
+						<input type="radio" name="ins_pay_type" value="0" {VCHECK_IPT_0}> {Semua_kecuali_komponen_layanan_yang_tidak_dijamin}. 
+						 <br>
+						<input type="radio" name="ins_pay_type" value="1" {VCHECK_IPT_1}> {Jaminan_dengan_sejumlah_uang}.
+					</span>
+				</div>
+			</fieldset>
+		</div>
+		<footer>
+			<div class="left">
+				<input class="btn btn-default" name="batal" type="button"  value="{BATAL}" onClick="window.close();">
+			</div>	
+			<input class="btn btn-primary" name="save" type="button"  value="{SAVE}" onClick="plwait();">
+		</footer>
+	<font color="#FF0000" size="4">
+	<div id="msg" style="display:none; visibility:hidden;">Please Wait</div>
+
+</div>
+<!-- end patient_form_edit_insurance.html -->

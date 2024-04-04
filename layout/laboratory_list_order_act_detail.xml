@@ -1,0 +1,15 @@
+<?xml version="1.0"?>
+<layout>
+<top>
+<part type="graphical" name="user" sub="auth" />
+<part type="graphical" name="laboratory" sub="view_module_name" />
+<part type="graphical" name="laboratory" sub="laboratorium_menu" />
+</top>
+<mid>
+<part type="graphical" name="laboratory.list_order" sub="laboratorium_list_order" />
+<part type="graphical" name="laboratory.list_order" sub="laboratorium_list_order_act_detail" />
+</mid>
+<low>
+<part type="graphical" name="blank" sub="blank" />
+</low>
+</layout>

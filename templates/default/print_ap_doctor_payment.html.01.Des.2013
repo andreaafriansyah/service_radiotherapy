@@ -1,0 +1,161 @@
+<!-- START print_ap_doctor_payment.html -->
+<div class="print_function">
+    <input type="button" value="Print" onClick="window.print();" >
+    <input type="button" name="Button" value="Tutup" onClick="window.close();" >
+</div>
+
+<!--<h1>A/P Doctor Payment</h1>-->
+
+<style type="text/css">
+  td { padding: 3px!important; }
+  #list td { font-family: Calibri; }
+  #apteam {  border: 3px double #333; padding: 10px; font-size: .7em; width: 300px; margin: 10px auto; margin-top: 50px; }
+  #apteam span { display: block; font-family: Calibri; margin: 2px 0; }
+  #apteam span.ttl { text-align:  center; font-size: 1.2em; margin-bottom: 10px;  padding-bottom: 10px; border-bottom: 1px solid #333; }
+  #apteam span span { display: inline-block; width: 100px; }
+</style>
+
+<div class="print" style="padding:0;">
+<table width="100%" class="cleared" style="padding:0;">
+	<tr>
+	  <td class="hinfo" colspan="4">
+		<div class="reg"></div>         
+		<img src="{VLOGO}" width="200">
+		<div class="hinfo" style="border-bottom: 3px double #000; padding: 5px 0;">
+			<h1 style="margin: 0;">{VCOMPANY}</h1>
+			<span>{VADDRESS}</span>
+			<span>Phone/Fax : {VPHONE} / {VFAX}</span>
+			<span>{VCITY} - {VPROV}</span>
+			<span>NPWP : {VNPWP} </span> 
+		</div>
+	  </td>
+	</tr>
+	<tr>
+		<td width="20%">{NAMA_DOCTOR}</td>
+		<td>: {VNAMA_DOCTOR}</td>
+		<td width="20%">{TANGGAL}</td>
+		<td>: {VTANGGAL}</td>		
+	</tr>
+	<tr>
+		<td>{CARA_BAYAR}</td>
+		<td>: {VCARA_BAYAR}</td>
+		<td>{NOREK}</td>
+		<td>: {VNOREK}</td>
+	</tr>
+	<tr>
+		<td>{TGL_BAYAR}</td>
+		<td>: {VTGL_BAYAR}</td>
+		<td colspan="2">&nbsp;</td>
+	</tr>
+	<tr>
+		<td>{KETERANGAN}</td>
+		<td>: {VKETERANGAN}</td>
+		<td colspan="2">&nbsp;</td>
+	</tr>
+</table>
+<table width="100%" style="padding:0;border-top: 1px solid #333;" id="list">
+  <tr style="border-bottom: 3px double #333;">
+    <th style="width: 12%;">{TGL_BILL}</th>
+    <th style="width: 12%;">{TGL_AP_DOKTER}</th>
+    <th>{NAMA_PASIEN}</th>
+    <th style="width: 10%;">{NO_REG}</th>
+    <th style="width: 12%;">Total Gross</th>
+    <th style="width: 12%;">{JUMLAH} DR</th>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+    <td align="center">{VTGL_BILL}</td>
+    <td align="center">{VTGL_AP_DOKTER}</td>
+    <td>{VNAMA_PASIEN}</td>
+    <td align="center">{VNO_REG}</td>
+    <td align="right">{VGROSS}</td>
+    <td align="right">{VJUMLAH}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  <tr style="border-top: 1px solid #CCC;">
+    <td colspan="4" align="right"><b>SUBTOTAL&nbsp;&nbsp;:</b></td>
+    <td align="right"><b>(C) : {VSUB_TOTAL_GROSS}</b></td>
+    <td align="right"><b>(A) : {VSUB_TOTAL_AP}</b></td>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row_addlessap -->
+  <tr>
+	<td colspan="2">&nbsp;</td>
+	<td colspan="2" >{keterangan} [{db/cr}] </td>
+	<td align="right">&nbsp;</td>
+	<td align="right">{VADD_LESS_AP}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row_addlessap -->
+  </tr>
+	<tr>
+	  <td colspan="4" align="right"><b>{SUB_TOTAL_ADDLESSAP}&nbsp;&nbsp;(B) :</b></td>
+	  <td align="right">&nbsp;</td>
+	<td align="right"><b>{VSUB_TOTAL_ADDLESSAP}</b></td>
+  </tr>
+  <tr>
+    <td colspan="4" align="right">{TOTAL A/P}&nbsp;<strong>&nbsp;(A+B)</strong> :</td>
+    <td align="right">&nbsp;</td>
+    <td align="right">{VTOTAL_AP}</td>
+  </tr>
+</table>
+
+
+<h2 style="page-break-before: always;">{Rincian Pajak Penghasilan (PPh 21)}</h2>
+<table width="100%">
+  <tr>
+      <td class="label" width="30%">Current Total Gross Income</td>
+      <td>{CURRGROSS}</td>
+  </tr>
+  <tr>
+    <td class="label">Previous Total Income Tax 21</td>
+    <td align="right">{VPREVTAX21}</td>
+  </tr>
+  <tr>
+      <td class="label">NPWP (Tersedia/Tidak Tersedia)<br>Tidak Tersedia berarti naik <b style="color:#f00;">20%</b></td>
+      <td align="right">{VDOCNPWP}</td>
+  </tr>
+  <tr>
+      <td class="label">PPh21 calculation</td>
+      <td align="right">{VCALPPh21}</td>
+  </tr>
+    <tr>
+      <td align="right">{PPH21}</td>
+      <td align="right" valign="bottom">{VPPH21}</td>
+    </tr>
+    <tr>
+      <td align="right">{POT_CC}</td>
+      <td align="right">{VPOT_CC}</td>
+    </tr>
+    <tr>
+      <td align="right">{KESKAR}</td>
+      <td align="right">{VKESKAR}</td>
+    </tr>
+     <!-- BEGIN DYNAMIC BLOCK: row_addless -->
+    <tr>
+    	<td>{keterangan} [{db/cr}]</td>
+    	<td align="right">{VADD_LESS}</td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: row_addless -->
+    </tr>
+  	<tr>
+  	  <td align="right"><b>{SUB_TOTAL_ADDLESS}</b></td>
+    	<td align="right"><b>{VSUB_TOTAL_ADDLESS}</b></td>
+    </tr>
+    <tr>
+      <td align="right">{HUTANG_DR}</td>
+      <td align="right">{VHUTANG_DR}</td>
+    </tr>
+    <tr>
+      <td align="right"><b>{TOTAL_RECEIVE}</b></td>
+      <td align="right"><b>{VTOTAL_RECEIVE}</b></td>
+    </tr>
+  </table>
+  
+  <div id="apteam">
+    <span class="ttl">TIM JASA MEDIS DOKTER</span>
+    <span><span class="label">Contact Person</span>: Dian & Terra</span>
+    <span><span class="label">Telp</span>: 021 - 2967 3734 (Direct)</span>
+    <span><span class="label">&nbsp;</span>:  021 - 2967 3777 ext. (705)</span>
+  </div>
+
+</div>
+<!-- END print_ap_doctor_payment.html -->

@@ -1,0 +1,16 @@
+<?xml version="1.0"?>
+<layout>
+<top>
+<part type="graphical" name="user" sub="auth" />
+<part type="graphical" name="indexpage" sub="navbar" />
+
+</top>
+<mid><part type="graphical" name="blank" sub="blank" /></mid>
+<low>
+<part type="graphical" name="blank" sub="blank" />
+<!--
+<part type="graphical" name="indexpage" sub="footer" />
+<part type="graphical" name="indexpage" sub="footer_script" />
+-->
+</low>
+</layout>

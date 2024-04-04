@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<layout>
+<top>
+<part type="graphical" name="user" sub="auth" />
+<part type="graphical" name="laboratorium" sub="view_module_name" />
+<part type="graphical" name="laboratorium" sub="laboratorium_menu" />
+</top>
+<mid>
+<part type="graphical" name="person.patient" sub="patient_search_result_rujukan" />
+</mid>
+<low>
+<part type="graphical" name="blank" sub="blank" />
+</low>
+</layout>

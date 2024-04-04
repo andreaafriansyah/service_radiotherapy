@@ -1,0 +1,323 @@
+<!-- START: askep_form_builder -->
+<!--
+<script src="{RELPATH}/js/plugin/formbuilder/form-render.min.js"></script>
+-->
+<style>
+    .fb-render {
+      margin: auto;
+      max-width: 1280px
+    }
+    </style>
+    
+    <div class="row">
+        <section id="widget-grid">
+            <div class="col-sm-12" style="margin: 10px 0;">
+                <div class="{class_nav}">
+                    <div class="side-nav no-padding">
+                        {NAV}
+                    </div>
+                </div>
+    
+                <!-- NEW COL START -->
+                <div class="col-xs-12 {class_nav_col}">
+                    {PROFILE_HEADER}
+                    <input type="hidden" id='json_data' value="{RESULTS}">
+                    <input type="hidden" id='err_data' value="{MSG_ERR}">
+                    <div class="row {class_hide}">
+                    <div class="col-xs-12 col-sm-12 col-lg12">
+                <div class="well well-clr no-padding txt-color-red">
+                  <div class="pull-right" id="divBtnCI">                
+                    <a id="myhistIntergrasi" class="btn btn-lg btn-default" data-placement="top" data-original-title="Catatan Terintegrasi" data-toggle="modal" data-target="#entryModal" title="Show History"><i class="fa fa-outdent"></i></a>
+                  </div>
+                </div>
+              </div>
+            </div>
+    
+            <section id="widget-grid" class="">
+              <!-- row -->
+              <div class="row">
+                <div class="col-xs-12 col-sm-12 col-md-12 col-lg-12">
+    
+                  <div id="myTabContent1" class="tab-content clear">
+                    <!-- Upload Dokumen -->
+                    <div class="tab-pane fade in active" id="Upl">
+                      <ul class="neutral-list" id="idUpl">
+                        <div class="jarviswidget clear" id="wid-id-0">
+                          <header>
+                            <span class="widget-icon"><i class="fa fa-user"></i></span>
+                            <h2>{{Fill Askep Form}}</h2>
+                          </header>
+													
+													<div id="fb" class="fb-render">
+													
+													{DATA}
+													
+													</div>
+													
+													<input class="form-control" type="hidden" myid="check_cara" name="alid" value="{ALID}">
+													<input class="form-control" type="hidden" myid="check_cara" name="pid" value="{PID}">
+													<input class="form-control" type="hidden" myid="check_cara" name="regpid" value="{REGPID}">
+													<input class="form-control" type="hidden" myid="check_cara" name="regnum" value="{regnum}">
+													<footer>
+													<!--
+														<input class="btn btn-primary" type="button" onClick="AskepForm.saveAskep();" value=" Save "> </input>
+													-->
+													<input id="save_draft" class="btn btn-primary" type="button" onClick="AskepForm.saveAskep('draft', '{caller}');" value=" Save Draft "> </input>
+													<input id="save_final" name="save_final" class="btn btn-primary" type="button" onClick="AskepForm.saveAskep('final', '{caller}');" value=" Save Final "> </input>
+													<input id="butuh_verif" name="butuh_verif" type="checkbox" value="t" {chk_butuh_verif} {disable_verif}> Butuh Verifikasi DPJP</input>
+														
+													</footer>
+
+                        </div>
+                      </ul>
+                    </div>
+    
+    
+                  </div>
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
+      </section>
+    </div>
+    
+    <div class="ajax-loading-animation" id="loading" style="display:none">please wait ...</div>
+    
+    <style type="text/css">
+      .col-lg-offset-1 { margin-left: 0 !important; }
+    </style>
+    
+    <template id="tplPatientNotesFromDocument">
+      {|#DataSOAP|}
+      <li class="well well-light margin-10v">
+        <div class="pull-right">
+          <!-- <button class="btn btn-sm btn-default" data-id={|id|} rel="tooltip" title="Print"><i class="fa fa-print"></i></button>
+          <button class="btn btn-sm btn-default" data-id={|id|} rel="tooltip" title="Edit"><i class="fa fa-edit"></i></button> -->
+          <!--button class="btn btn-sm btn-default" id="revisi-note-{|id|}" data-id={|id|} data-source={|source|} rel="tooltip" title="{{Revisi SOAP}}" data-placement="left">
+            <i class="fa fa-edit"></i>
+          </button-->
+          &nbsp;
+          <button class="btn btn-sm btn-default" id="toggle-note-{|id|}" data-id={|id|} rel="tooltip" title="{{Show / Hide Detail}}" data-placement="left">
+            <i class="fa fa-angle-double-down"></i>
+          </button>
+        </div>
+        <strong class="txt-color-red font-md">{{SOAP}} {|source|}</strong> <br>
+        <span id="regis_info" class="text-success">{|tipe|}</span> <br />
+        <span class="text-muted">{{Added on}} <span class="text-primary">{|diag_date|}</span> at <span class="text-primary">{|diag_time|}</span>
+        <strong>{{by}}</strong> <span class="text-primary">{|doctor|}</span></span>
+    
+        {|#BlockVerifPerawat|}
+          {|#ctn_verif_true|}
+            <br />
+            <span class="text-muted" id="verifSoap">
+              {{verified on}} <span class="text-primary">{|verif_date|}</span> at <span class="text-primary">{|verif_time|}</span>
+              <strong>{{by}}</strong> <span class="text-primary">{|verif_by|}</span>
+            </span>
+          {|/ctn_verif_true|}
+    
+          {|#ctn_verif_false|}
+            <br />
+            <a class="btn btn-primary btn-xs" id="VerifSOAP" data-id={|id|} data-source={|source|}>
+              <i class="fa fa-certificate"></i>
+              {{Verif SOAP}}
+            </a>
+          {|/ctn_verif_false|}
+        {|/BlockVerifPerawat|}
+    
+        <div class="soap-wrapper" id="med-note-{|id|}">
+          <div class="row">
+    
+            <div class="col-xs-12 col-sm-12 col-lg-{|nomor_class|} col-lg-offset-1">
+              <h5 class="text-success no-margin font-md"><strong>{{SUBJECTIVE}}</strong></h5>
+              {|#DataSubjective|}
+                
+                {|data_subjective|}
+    
+                {|#cc_hpi|}
+                  <strong class="font-sm text-primary">CC + HPI :</strong>
+                  <div class="more">{|data_cc_hpi|}</div>
+                {|/cc_hpi|}
+    
+                {|#pmh|}
+                  <strong class="font-sm text-primary">{{PAST MEDICAL HISTORY}} :</strong>
+                  <div class="more">{|data_pmh|}</div>
+                {|/pmh|}
+    
+                {|#psh|}
+                  <strong class="font-sm text-primary">{{PAST SURGICAL HISTORY}} :</strong>
+                  <div class="more">{|data_psh|}</div>
+                {|/psh|}
+    
+                {|#alergi|}
+                  <strong class="font-sm text-primary">{{ALLERGIES}} :</strong>
+                  <div class="more">{|data_alergi|}</div>
+                {|/alergi|}
+    
+                {|#other|}
+                  <strong class="font-sm text-primary">{{OTHER}} :</strong>
+                  <div class="more"> {|data_other|} </div>
+                {|/other|}
+              {|/DataSubjective|}
+            </div>
+    
+            <div class="col-xs-12 col-sm-12 col-lg-{|nomor_class|}">
+              <h5 class="text-success no-margin font-md"><strong>{{OBJECTIVE}}</strong></h5>
+              {|#DataObjective|}
+    
+                {|data_objective|}
+    
+                {|#vital|}
+                  <strong class="font-sm text-primary">{{VITALS}} :</strong>
+                  <div class="more">{|data_vital|}</div>
+                {|/vital|}
+    
+                {|#pexam|}
+                  <strong class="font-sm text-primary">{{PHYSICAL EXAMINATION}} :</strong>
+                  <div class="more">{|data_pexam|}</div>
+                {|/pexam|}
+    
+                {|#data_gambar|}
+                  <a style='text-decoration: italic;cursor: pointer;color:red' href="index.php?mod=patient_noheader&cmd=show_gambar&odid={|odids|}" onclick="NewWindow(this.href,'','width=500,height=400,menubar=yes,resizable=yes,scrollbars=no');return false;">{|img|}</a>
+                {|/data_gambar|}
+    
+                {|#sexam|}            
+                  <strong class="font-sm text-primary">{{SYSTEMIC EXAMINATION}} :</strong>
+                  <div class="more">{|data_sexam|}</div>
+                {|/sexam|}
+    
+                {|#obser|}
+                  <strong class="font-sm text-primary">{{OBSERVATION}} :</strong>
+                  <div class="more">{|data_obser|}</div>
+                {|/obser|}
+    
+                {|#other|}
+                  <strong class="font-sm text-primary">{{OTHER}} :</strong>
+                  <div class="more"> {|data_other|} </div>
+                {|/other|}
+              {|/DataObjective|}
+            </div>
+    
+            <div class="col-xs-12 col-sm-12 col-lg-{|nomor_class|}">
+              <h5 class="text-success no-margin font-md"><strong>{{ASSESMENT}}</strong></h5>
+              {|#DataAssesment|}
+    
+                {|data_assesment|}
+    
+                {|#diagnosis|}
+                  <strong class="font-sm text-primary">{{DIAGNOSIS}} :</strong>
+                  <div class="more">{|data_diagnosis|}</div>
+                {|/diagnosis|}
+    
+                {|#problem|}
+                  <strong class="font-sm text-primary">{{PROBLEMS}} :</strong>
+                  <div class="more">{|data_problem|}</div>
+                {|/problem|}
+    
+                {|#pnote|}
+                  <strong class="font-sm text-primary">{{PROGRESS NOTE}} :</strong>
+                  <div class="more">{|data_pnote|}</div>
+                {|/pnote|}
+    
+                {|#other|}
+                  <strong class="font-sm text-primary">{{OTHER}} :</strong>
+                  <div class="more"> {|data_other|} </div>
+                {|/other|}
+              {|/DataAssesment|}
+            </div>
+    
+            <div class="col-xs-12 col-sm-12 col-lg-{|nomor_class|}">
+              <h5 class="text-success no-margin font-md"><strong>{{PLANNING}}</strong></h5>
+              {|#DataPlanning|}
+    
+                {|data_planning|}
+    
+                {|#order|}
+                  <strong class="font-sm text-primary">{{ORDER}} :</strong>
+                  <div class="more">{|data_order|}</div>
+                {|/order|}
+    
+                {|#advice|}
+                  <strong class="font-sm text-primary">{{ADVICE}} :</strong>
+                  <div class="more">{|data_advice|}</div>
+                {|/advice|}
+    
+                {|#prescrip|}
+                  <strong class="font-sm text-primary">{{PRESCRIPTION}} :</strong>
+                  <div class="more"> {|data_prescrip|} </div>
+                {|/prescrip|}
+    
+                {|#konsul|}
+                  <strong class="font-sm text-primary">{{KONSUL INTERNAL}} :</strong>
+                  <div class="more"> {|data_konsul|} </div>
+                {|/konsul|}
+    
+                {|#orderokvk|}
+                  <strong class="font-sm text-primary">{{ORDER OK VK}} :</strong>
+                  <div class="more"> {|data_orderokvk|} </div>
+                {|/orderokvk|}
+    
+                {|#other|}
+                  <strong class="font-sm text-primary">{{OTHER}} :</strong>
+                  <div class="more"> {|data_other|} </div>
+                {|/other|}
+    
+                {|#prescrip_tmp|}
+                  <strong class="font-sm text-primary">{{PRESCRIPTION}} :</strong>
+                  <div>
+                    <ul class="prescription-list">
+                      {|#data_prescrip|}
+                      <li>
+                        <div class="pull-right">{|jml|} {|satuan|}</div>
+                        <strong>{|nama_obat|}</strong>
+                        <div class="text-success">{|signa|}</div>
+                      </li>
+                      {|/data_prescrip|}
+                    </ul>
+                  </div>  
+                {|/prescrip_tmp|}
+              {|/DataPlanning|}
+            </div>
+    
+            {|#BlockVerifPerawat|}
+              <div class="col-xs-12 col-sm-12 col-lg-2">
+                <h5 class="text-success no-margin font-md"><strong>{{INTRUKSI}}</strong></h5>
+                {|#DataIntruksi|}
+                  {|data_intruksi|}
+                {|/DataIntruksi|}
+              </div>
+            {|/BlockVerifPerawat|}
+          </div>
+        </div>
+      </li>
+      {|/DataSOAP|}
+    </template>
+    
+    <template id="tplAllDataSoapFromDocument">
+      <div class="modal-body">
+        <button class="btn btn-default font-xs pull-right" data-dismiss="modal"> <i class="fa fa-times"></i> {{Tutup}} </button>
+        <br><br>
+        <div class="col-xs-14 col-sm-14 col-lg-14 no-padding">
+          <ul class="neutral-list font-xs" id="allDataNotesFromDocument"></ul>
+        </div>
+      </div>
+    </template>
+    
+    <script>
+    var _PATH = '{RELPATH}';
+    var myrnd='{RND}';
+    // Nasrul
+    var tgl_masuk='{VTGL_MASUK}';
+    // isal - flagging askep laporan operasi
+    var alid='{ALID}';
+    
+    var _RELIGION = '{RELIGION}';
+    var _LAST_EDUCATION = '{LAST_EDUCATION}';
+		var myjson = null;
+    
+    var arr_select = [];
+    </script>
+    
+    <script src="{RELPATH}/modules/patient/patient_medical_document/myaskep_form.js?rnd={RND}"></script>
+    <!-- END: askep_form_builder -->
+    

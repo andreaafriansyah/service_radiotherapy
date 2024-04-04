@@ -1,0 +1,144 @@
+<!-- START: laporan_pengajuan_pembayaran_pbf_2.html -->
+
+<script type="text/javascript">
+    function add_row () {
+        var tblList     = document.getElementById("pengajuan_pbf");
+        var tblBody     = tblList.tBodies[0];
+        var lastRow     = tblBody.rows.length;  
+        var row         = tblBody.insertRow(lastRow);
+        var dt          = new Date();
+        var time        = dt.getHours() + ":" + dt.getMinutes();
+
+        var newCell0 = row.insertCell(0);
+        newCell0.innerHTML = lastRow + 1;
+
+        var newCell1 = row.insertCell(1);
+        newCell1.align = "center";
+        newCell1.innerHTML = "<input type='text' name='nomor_faktur[]' style='text-align:center;' />";
+
+        var newCell2 = row.insertCell(2);
+        newCell2.align = "center";
+        newCell2.innerHTML = '<input type="text" name="nama_pbf[]" value="" style="width:100%" />';
+
+        var newCell3 = row.insertCell(3);
+        newCell3.align = "center";
+        newCell3.innerHTML = "<input type='text' name='jml[]' style='text-align:right' />";
+
+        var newCell4 = row.insertCell(4);
+        newCell4.align = "center";
+        newCell4.innerHTML = "<input type='text' name='transfer[]' style='text-align:right' />";
+
+        var newCell5 = row.insertCell(5);
+        newCell5.align = "center";
+        newCell5.innerHTML = "<input type='text' name='total[]' style='text-align:right' />";
+
+        var newCell6 = row.insertCell(6);
+        newCell6.align = "center";
+        newCell6.innerHTML = '<a onclick="removeItem('+lastRow+')"><img src="images/mark1.gif"></a>';
+    }
+
+    function removeItem (id) {
+        var tblList = document.getElementById("pengajuan_pbf");
+        var tblBody = tblList.tBodies[0];
+        var lastRow = tblBody.rows.length;
+
+        tblBody.deleteRow(id);
+        updateIndex();
+    }
+
+    function simpan_data_manual ()
+    {
+        var c = document.getElementById('fakturs').value;
+
+        alert(c);
+    }
+
+    function do_printxls (type) {
+        $link = "?mod=finance_ap_report_noheader&cmd=pengajuan_pemby_pbf";
+        $link += "&sdate="+frm.sdate.value;
+        $link += "&edate="+frm.edate.value;
+        $link += "&tipe="+frm.tipe.value;
+        $link += "&paystat="+frm.paystat.value;
+
+        if (type == 1) {
+            $link += "&exc=t";
+            window.location.replace($link);
+        } else {
+            $link += "&prn=t";
+            popFullScreen($link);
+        };
+    }
+</script>
+
+<form name="frm" id="frm" method="POST" style="width: 500px;" class="centered" action="?mod=finance_ap_report&cmd=pengajuan_pemby_pbf&{SID}">
+	<table width="100%">
+        <tr>
+    		<td CLASS='label'>{PERIODE_TANGGAL}</td>
+    		<td>
+    			<input id="sdate" type="text" readonly="" size="12" value="{SDATE}" name="sdate" />
+    			<img width="16" onclick="return showCalendar('sdate', 'dd-mm-y')" src="images/date_picker.gif" />
+    			<input id="edate" type="text" readonly="" size="12" value="{EDATE}" name="edate" />
+    			<img width="16" onclick="return showCalendar('edate', 'dd-mm-y')" src="images/date_picker.gif" />
+    		</td>
+        </tr>
+        <tr>
+            <td class='label'>Tipe Laporan</td>
+            <td>{VCOMBO_TIPE}</td>
+        </tr>
+        <tr>
+            <td class="label">Status Pembayaran</td>
+            <td>{CMBPAYSTAT}</td>
+        </tr>
+    </table>
+
+	<input type="submit" name="act" id="act" value="Cari" />&nbsp;
+    <input type="button" name="xls" id="xls" value="Export to Excel" onclick="do_printxls(1);" />&nbsp;
+    <input type="button" name="print" id="print" value="Print" onclick="do_printxls();" />
+</form>
+
+<center><h1>Laporan Pengeluaran Bank Mandiri</h1></center>
+
+<div class="listing">
+    Tgl. Jatuh Tempo : {SUB_TITLE}
+
+    <table width="100%" id='pengajuan_pbf'>
+        <thead>
+            <tr>
+                <th class="subhead">{NO}</th>
+                <th class='subhead' width='10%'>No Tukar Faktur</th>
+                <th class="subhead" width='50%'>{NAMA_PBF}</th>
+                <th class="subhead" width='10%'>{JUMLAH}</th>
+                <th class='subhead' width='10%'>By Transfer</th>
+                <th class='subhead' width='10%'>Total Proses</th>
+                <!--th class="subhead">{TGL_JATUH_TEMP}</th-->
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr>
+                <td align='center' width="3%">{VNO}</td>
+                <td align='center'>#{VNO_INVOICE}</td>
+                <td>{VNAMA_PBF} / {VNO_REKENING}</td>
+                <td align="right">{VJUMLAH}</td>
+                <td></td>
+                <td align='right'>{VJUMLAH}</td>
+                <!--td width="10%" align="center">{VTGL_JATUH_TEMP}</td-->
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+    </table>
+
+    <table width='100%'>
+        <tfoot>
+            <tr>
+                <td colspan="8">{PREVNEXT}</td>
+            </tr>
+            <tr>
+                <td align="center" valign="top" colspan="5" class="subhead"><B>GRAND TOTAL</B></td>
+                <td align="right" valign="top" class="subhead">{VTOTALALL}</td>
+            </tr>
+        </tfoot>
+    </table>
+</div>
+
+<!-- END: laporan_pengajuan_pembayaran_pbf_2.html -->

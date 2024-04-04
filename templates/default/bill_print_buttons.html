@@ -1,0 +1,23 @@
+<!-- start bill_print_buttons.html -->
+<table width="760"   >
+  <tr>
+    <td align="center">
+		<div id="divButtons" name="divButtons"> 
+<!-- <input type="button" value = "Print" onClick="printPage()" > -->
+<input type="button" value="Print Dengan Obat"  onClick="parent['printable_d'].focus();parent['printable_d'].print();">
+        &nbsp;&nbsp;&nbsp; 
+<input type="button" value="Print Tanpa Obat"  onClick="parent['printable'].focus();parent['printable'].print();">
+        &nbsp;&nbsp;&nbsp; 
+<input type="button" value="Print Rekap"  onClick="parent['printable_rekap'].focus();parent['printable_rekap'].print();">
+        &nbsp;&nbsp;&nbsp; 
+        <input type="button" value = "Tutup" onClick="JavaScript:window.close();"  >
+      </div>					
+
+	</td>
+  </tr>
+</table>
+
+<iframe name="printable" src="print.php?mod=kasir_preview_bill_printable&regpid={REGPID}&pid={PID}&bpid={BPID}&printable=yes&tipe={PTIPE}&{SID}" height="0" width="0"></iframe>
+<iframe name="printable_d" src="print.php?mod=kasir_preview_bill_printable&regpid={REGPID}&pid={PID}&bpid={BPID}&printable=yes&detail=yes&tipe={PTIPE}&{SID}" height="0" width="0"></iframe>
+<iframe name="printable_rekap" src="print.php?mod=kasir_preview_bill_rekap&regpid={REGPID}&pid={PID}&bpid={BPID}&printable=yes&is_rekap=1&tipe={PTIPE}&{SID}" height="0" width="0"></iframe>
+<!-- end bill_print_buttons.html -->

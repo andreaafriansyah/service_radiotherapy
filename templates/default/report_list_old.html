@@ -1,0 +1,856 @@
+<!-- START report_list -->
+<script type="text/javascript" src="assets/scripts/tools.js" language="javascript"></script>
+<script type="text/javascript" src="assets/base/scripts/system/jquery.layout.min.js"></script>
+<script type="text/javascript">
+
+    $(document).ready(function () {
+        $('body').layout({ 
+                applyDefaultStyles:     false
+            ,   center__paneSelector:   "#repwr" 
+            ,   center__onresize:       "middleLayout.resizeAll" 
+        });
+        
+        $('#repwr').layout({ 
+                center__paneSelector:   "#repcntn" 
+            ,   center__onresize:       "middleLayout.resizeAll" 
+            ,   west__paneSelector:     "#reptype" 
+            ,   west__size:             200
+            ,   west__resizable:        false
+            ,   west__closable:         false
+            ,   west__spacing_open:     0
+        }); 
+        
+    });
+
+    $(document).ready(function () {
+
+		$(function () {
+			var tabContainers = $('#repcntn > div');
+			
+			$('ul.replist a').click(function () {
+				tabContainers.hide().filter(this.hash).fadeIn(1000);
+				
+				$('ul.replist a').removeClass('current');
+				$(this).addClass('current');
+				
+				return false;
+			}).filter(':first').click();
+		});		
+			
+	});
+</script>
+<style media="All">
+    body { margin: 0!important; }
+    .top-navigation { display: none; }
+    #repcntn .lap li a {
+        color: #000;
+        text-decoration: none;
+        text-shadow: 0 0 1px rgba(0, 0, 0, 0.2);
+        display: block;
+        overflow: hidden;
+    }
+    #reptype .replist li a {
+        color: #000;
+        text-shadow: 0 0 1px rgba(0, 0, 0, 0.2);
+    }
+</style>
+<div class="general-container">
+
+<div id="repwr">
+
+    <div id="reptype">
+    	
+        <ul class="replist">
+            <li><a href="#typ1"><img src="img/system/icons/report-group.png"><span>{Laporan_Rawat_Jalan}</span></a></li>
+            <li><a href="#typ2"><img src="img/system/icons/report-group.png"><span>Laporan Rawat Inap</span></a></li>
+            <li><a href="#typ3"><img src="img/system/icons/report-group.png"><span>Laporan Front Office</span></a></li>
+            <li><a href="#typ4"><img src="img/system/icons/report-group.png"><span>Laporan Lainnya</span></a></li>
+            <li><a href="#typ5"><img src="img/system/icons/report-group.png"><span>Laporan Grafik</span></a></li>
+            <li><a href="#typ6"><img src="img/system/icons/report-group.png"><span>Laporan RL</span></a></li>
+        </ul>
+        
+    </div>
+    
+    <div id="repcntn">
+        
+        <div id="typ1">
+            <h1>Laporan Rawat Jalan</h1>
+            <ul class="lap">
+                <li style="display:{DISPLAY}">
+                    <a href="?mod=laporan_poliklinik&{SID}" onclick="popFullScreen2(this.href);return false;">
+                        <img src="images/icons/reports/rp_hos.png">
+                        <span>{Laporan_Harian_Poliklinik}</span>
+                    </a>
+                </li>
+                <li style="display:{DISPLAY_ADMIN}">
+                    <a href="?mod=report_top&cmd=daily_report_er&{SID}" onclick="popFullScreen2(this.href);return false;">
+                        <img src="images/icons/reports/rp_hos.png">
+                        <span style="color:red;">Laporan Pasien Rawat Darurat (ER)*</span>
+                    </a>
+                </li>
+                <li style="display:{DISPLAY}">
+                    <a href="?mod=report_top&cmd=daily_report&{SID}" onclick="popFullScreen2(this.href);return false;">
+                        <img src="images/icons/reports/rp_hos.png">
+                        <span style="color:black;font-weight: normal;">Laporan Kedatangan Pasien Poliklinik</span>
+                    </a>
+                </li>
+                <li style="display:;">
+                    <!--a href="?mod=laporan_penyakit_terbesar" onclick="NewWindow(this.href,'morbiditas','900','600','yes');return false;">
+                        <img src="images/icons/reports/rp_hos.png">
+                        <span>{Laporan Penyakit Terbesar}</span>
+                    </a-->
+                    <a href="?mod=laporan_penyakit_terbesar" onclick="popFullScreen2(this.href);return false;">
+                        <img src="images/icons/reports/rp_hos.png">
+                        <span>{Laporan Penyakit Terbesar}</span>
+                    </a>
+                </li>
+                <li style="display:{DISPLAY}">
+                    <a href="?mod=report_per_day&cmd=rekap_tindakan_pasien&jenis=f&{SID}" onclick="popFullScreen2(this.href);return false;">
+                        <img src="images/icons/reports/rp_hos.png">
+                        <span>Laporan Tindakan Pasien Rawat Jalan</span>
+                    </a>
+                </li>
+                <li style="display:{DISPLAY}">
+                        <a href="?mod=report_wilayah" onclick="popFullScreen2(this.href);return false;">
+                            <img src="images/icons/reports/rp_hos.png">
+                            <span>{Rekapitulasi_Jumlah_Kunjungan_Poliklinik_Per_Wilayah}</span>
+                        </a>
+                    </li>
+                 <li style="display:{DISPLAY}">
+                    <a href="?mod=rekap_rajal_rujuk" onclick="popFullScreen2(this.href);return false;">
+                        <img src="images/icons/reports/rp_hos.png">
+                        <span>{Rekapitulasi_Pasien_Rujukan_Rawat_Jalan}</span>
+                    </a>
+                </li>
+                <li style="display:{DISPLAY}">
+                    <a href="?mod=sensus_harian_rawat_jalan_new&{SID}" onclick="popFullScreen2(this.href);return false;">
+                        <img src="images/icons/reports/rp_hos.png">
+                        <span>{Sensus_Harian_Pasien_Rawat_Jalan}</span>
+                    </a>
+                </li>
+                <li style="display:{DISPLAY_ADMIN}">
+                    <a href="?mod=report_per_day&cmd=report_opd_dokter&{SID}" onclick="popFullScreen2(this.href);return false;">
+                        <img src="images/icons/reports/rp_hos.png">
+                        <span style="color:red;">OUTPATIENT DAILY PER DOCTOR*</span>
+                    </a>
+                </li>
+                <li style="display:{DISPLAY_ADMIN}">
+                    <a href="?mod=report_per_day&cmd=report_opd_segment&{SID}" onclick="popFullScreen2(this.href);return false;">
+                        <img src="images/icons/reports/rp_hos.png">
+                        <span style="color:red;">OUTPATIENT DAILY SEGMENT*</span>
+                    </a>
+                </li>
+                
+                </li>
+            </ul>
+        </div>
+        
+        <div id="typ2">
+            <h1>Laporan Rawat Inap</h1>
+        	<ul class="lap">
+                <li style="display:{DISPLAY}">
+                    <a href="?mod=report_pop&cmd=daily_report_inpatient_admission&{SID}" onclick="popFullScreen2(this.href);return false;">
+                        <img src="images/icons/reports/rp_hos.png">
+                        <span style="color: #000;">Inpatient Admission *</span>
+                    </a>
+                </li>
+                <li style="display:{DISPLAY}">
+                    <a href="?mod=laporan_pasien_ranap_aktif&{SID}" onclick="popFullScreen2(this.href); return false;">
+                        <img src="images/icons/reports/rp_hos.png">
+                        <span>Laporan Pasien Aktif Rawat Inap</span>
+                    </a>
+                </li>
+                <li style="display:{DISPLAY}">
+                    <a href="?mod=report_per_day&cmd=rekap_tindakan_pasien&jenis=t&{SID}" onclick="popFullScreen2(this.href);return false;">
+                        <img src="images/icons/reports/rp_hos.png">
+                        <span>Laporan Tindakan Pasien Rawat Inap</span>
+                    </a>
+                </li>
+                <li style="display:{DISPLAY}">
+                    <a href="?mod=top_penyakit" onclick="popFullScreen2(this.href); return false;">
+                        <img src="images/icons/reports/rp_hos.png">
+                        <span>Rekapitulasi Data Penyakit Terbanyak</span>
+                    </a>
+                </li>
+                <li style="display:{DISPLAY}">
+                    <a href="?mod=rekap_rain" onclick="popFullScreen2(this.href);return false;">
+                        <img src="images/icons/reports/rp_hos.png">
+                        <span>{Rekapitulasi Pasien Rawat Inap}</span>
+                    </a>
+                </li>
+                <li style="display:{DISPLAY_ADMIN}">
+                    <a href="?mod=rekap_rain_new" onclick="popFullScreen2(this.href);return false;">
+                        <img src="images/icons/reports/rp_hos.png">
+                        <span style="color:red;">{{Rekapitulasi Pasien Rawat Inap (Per Registrasi) [NEW]}}</span>
+                    </a>
+                </li>                        
+                <li style="display:{DISPLAY_ADMIN}">
+                    <a href="?mod=report_per_day&cmd=bor_daily&jenis=class&{SID}" onclick="popFullScreen2(this.href);return false;">
+                        <img src="images/icons/reports/rp_hos.png">
+                        <span style="color:red;">Laporan BOR Harian Pasien Rawat Inap*</span>
+                    </a>
+                </li>
+
+                <li style="display:{DISPLAY}">
+                    <a href="?mod=report_discharge&cmd=report_discharge_per_penjamin&jenis=class&{SID}" onclick="popFullScreen2(this.href);return false;">
+                        <img src="images/icons/reports/rp_hos.png">
+                        <span style="color:#000;">Rekapitulasi Pasien Rawat Inap (Pasien Keluar) Berdasarkan Jaminan Pembayaran *</span>
+                    </a>
+                </li>
+                <li style="display:{DISPLAY}">
+                    <a href="?mod=sensus_harian_perbulan" onclick="popFullScreen2(this.href);return false;">
+                        <img src="images/icons/reports/rp_hos.png">
+                        <span>{Sensus_Harian_Pasien_Rawat_Inap_per_Bulan}</span>
+                    </a>
+                </li>
+                <li style="display:{DISPLAY_ADMIN}">
+                    <a href="?mod=report_pasien_masuk_pop&cmd=report_harian_pasien_masuk&{SID}" onclick="popFullScreen2(this.href);return false;">
+                        <img src="images/icons/reports/rp_hos.png">
+                        <span style="color: red;">Laporan Harian Pasien Masuk *</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+        
+        <div id="typ3">
+            <h1>Laporan Front Office</h1>
+        	<ul class="lap">
+                <li>
+                    <a href="?mod=report_reg_cancel" onclick="NewWindow(this.href,'morbiditas','1024','900','yes');return false;">
+                        <img src="images/icons/reports/rp_hos.png">
+                        <span>{Cancel_Registrasi}</span>
+                    </a>
+                </li>
+                 <li style="display:{DISPLAY};">
+                    <a href="?mod=report_traffic_patient_ctrl&cmd=laporan_sep&{SID}" onclick="popFullScreen2(this.href);return false;">
+                        <img src="images/icons/reports/rp_hos.png">
+                        <span>Laporan SEP</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="?mod=lap_ruangan_transfer" onclick="NewWindow(this.href,'morbiditas','1024','900','yes');return false;">
+                        <img src="images/icons/reports/rp_hos.png">
+                        <span>{Report_Transfer_Ruangan}</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="?mod=rekap_perusahaan" onclick="popFullScreen2(this.href);return false;">
+                        <img src="images/icons/reports/rp_hos.png">
+                        <span>{Rekapitulasi_Pasien_Perusahaan}</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="?mod=top_up_deposit" onclick="NewWindow(this.href,'morbiditas','1024','900','yes');return false;">
+                        <img src="images/icons/reports/rp_hos.png">
+                        <span>{Top_Up_Deposit_Status_Report}</span>
+                    </a>
+                </li>
+                <li style="display:{DISPLAY_ADMIN}">
+                    <a href="?mod=report_per_day&cmd=summary_mr&{SID}" onclick="popFullScreen2(this.href);return false;">
+                        <img src="images/icons/reports/rp_hos.png">
+                        <span style="color:red;">SUMMARY MR*</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+            
+        <div id="typ4">
+            <h1>Laporan Lainnya</h1>
+        	<ul class="lap">
+                <li>
+                    <a href="?mod=report_discharge" onclick="popFullScreen2(this.href);return false;">
+                        <img src="images/icons/reports/rp_hos.png">
+                        <span>Discharge Patient Report</span>
+                    </a>
+                </li>
+                <li style="display:{DISPLAY}">
+                    <a href="?mod=report_pop&cmd=lap_list_pasien_baru_perhari" onclick="NewWindow(this.href,'morbiditas','1024','900','yes');return false;">
+                        <img src="images/icons/reports/rp_hos.png">
+                        <span>{Laporan_Pasien_baru_per_hari}</span>
+                    </a>
+                </li>
+                <li style="display:{DISPLAY}">
+                    <a href="?mod=report_pop&cmd=laporan_waiting_time" onclick="popFullScreen2(this.href);return false;">
+                        <img src="images/icons/reports/rp_hos.png">
+                        <span>{Laporan_waiting_time}</span>
+                    </a>
+                </li>
+                <li style="display:{DISPLAY}">
+                    <a href="?mod=perb_kinerja_prof_bln" onclick="popFullScreen2(this.href);return false;">
+                        <img src="images/icons/reports/rp_hos.png">
+                        <span>{Laporan_Rekapitulasi_Harian_Perbandingan_Data_Kinerja_Profesional}</span>
+                    </a>
+                </li>
+                <li style="display:{DISPLAY}">
+                    <a href="?mod=odc_report&cmd=odc_report" onclick="popFullScreen2(this.href);return false;">
+                        <img src="images/icons/reports/rp_hos.png">
+                        <span>{Laporan ODC}</span>
+                    </a>
+                </li>
+
+                <li style="display:{DISPLAY}">
+                    <a href="?mod=report_mcu_perdok" onclick="popFullScreen2(this.href);return false;">
+                        <img src="images/icons/reports/rp_hos.png">
+                        <span>{Laporan_Medical_Check_Up_Per_Dokter}</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="?mod=report_pregnacy" onclick="popFullScreen2(this.href);return false;">
+                        <img src="images/icons/reports/rp_hos.png">
+                        <span>{Laporan Ibu Melahirkan}</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="?mod=kasir_nh&cmd=laporan_plafon_karyawan&{SID}" onclick="popFullScreen2(this.href);return false;">
+                        <img src="images/icons/reports/rp_hos.png">
+                        <span>Laporan Penggunaan Plafon Karyawan</span>
+                    </a>
+                </li>
+                <li style="display:{DISPLAY}">
+                    <a href="?mod=report_bill_cancel" onclick="popFullScreen2(this.href);return false;">
+                        <img src="images/icons/reports/rp_hos.png">
+                        <span>{Laporan Cancel Bill}</span>
+                    </a>
+                </li>
+                <li style="display:{DISPLAY}">
+                    <a href="?mod=report_bill_cancel_payment" onclick="popFullScreen2(this.href);return false;">
+                        <img src="images/icons/reports/rp_hos.png">
+                        <span>{Laporan Cancel Payment}</span>
+                    </a>
+                </li>
+                <li style="display:{DISPLAY}">
+                    <a href="?mod=report_bill_uncheck" onclick="popFullScreen2(this.href);return false;">
+                        <img src="images/icons/reports/rp_hos.png">
+                        <span>{Laporan Uncheck Bill}</span>
+                    </a>
+                </li>
+                <li style="display:{DISPLAY}">
+                    <a href="?mod=report_dead_patient" onclick="popFullScreen2(this.href);return false;">
+                        <img src="images/icons/reports/rp_hos.png">
+                        <span>{Laporan Pasien Meninggal}</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="?mod=mcu_report_perdok" onclick="popFullScreen2(this.href);return false;">
+                        <img src="images/icons/reports/rp_hos.png">
+                        <span>{Laporan Pasien MCU}</span>
+                    </a>
+                </li>
+                <!--
+                <li style="display:{DISPLAY}">
+                    <a href="?mod=report_pop&cmd=lap_cancel_resep" onclick="NewWindow(this.href,'morbiditas','1024','900','yes');return false;">
+                        <img src="images/icons/reports/rp_hos.png">
+                        <span>{lap_delete_resep}</span>
+                    </a>
+                </li>
+                -->
+                <!--li style="display:{DISPLAY}">
+                    <a href="?mod=pasien_baru_smf&cmd=pasien_baru_smf" onclick="NewWindow(this.href,'lap_pasien_baru_lama','1024','900','yes');return false;">
+                        <img src="images/icons/reports/rp_hos.png">
+                        <span>{Laporan pasien baru/lama per/SMF}</span>
+                    </a>
+                </li-->
+                <li style="display:{DISPLAY}">
+                    <a href="?mod=report_pop&cmd=laporan_bayi_lahir_rendah" onclick="popFullScreen2(this.href);return false;">
+                        <img src="images/icons/reports/rp_hos.png">
+                        <span>Laporan Bayi Baru Lahir</span>
+                    </a>
+                </li>
+                <li style="display:{DISPLAY}">
+                    <a href="?mod=report_pop&cmd=laporan_10_tindakan_terbanyak" onclick="popFullScreen2(this.href);return false;">
+                        <img src="images/icons/reports/rp_hos.png">
+                        <span>Laporan 10 Tindakan Terbanyak Di Ruangan</span>
+                    </a>
+                </li>
+                <li style="display:{DISPLAY}">
+                    <a href="?mod=report_pop&cmd=laporan_pasien_otc&{SID}" onclick="popFullScreen2(this.href);return false;">
+                        <img src="images/icons/reports/rp_hos.png">
+                        <span>Laporan Pasien Luar (OTC)</span>
+                    </a>
+                </li>
+                <li >
+                    <a href="?mod=report_pop&cmd=laporan_kunjungan_rujukan&{SID}" onclick="popFullScreen2(this.href);return false;">
+                        <img src="images/icons/reports/rp_hos.png">
+                        <span>Laporan Kunjungan Berdasarkan Rujukan</span>
+                    </a>
+                </li>
+                <li style="display:{DISPLAY}">
+                    <a href="?mod=report_radiologi&cmd=lap_dokter_rujukan&{SID}" onclick="popFullScreen2(this.href);return false;">
+                        <img src="images/icons/reports/rp_hos.png">
+                        <span>Laporan Dokter Pengirim Radiologi</span>
+                    </a>
+                </li>
+                <li style="display:{DISPLAY}">
+                    <a href="?mod=report_ok&{SID}" onclick="popFullScreen2(this.href);return false;">
+                        <img src="images/icons/reports/rp_hos.png">
+                        <span>{Laporan Kunjungan OK}</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="?mod=report_discharge&cmd=lap_pasien_keluar" onclick="popFullScreen(this.href);return false;">
+                        <img src="images/icons/reports/rp_hos.png">
+                        <span>Laporan Pasien Keluar</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="?mod=keuangan_pendapatan2_noheader&cmd=report_bill_patient&{SID}" onclick="popFullScreen2(this.href);return false;">
+                        <img src="images/icons/reports/rp_hos.png">
+                        <span>Report Bill Patient</span>
+                    </a>
+                </li>
+                <li style="display:{DISPLAY}">
+                    <a href="?mod=rekap_kunj_pershn" onclick="popFullScreen2(this.href);return false;">
+                        <img src="images/icons/reports/rp_hos.png">
+                        <span>{Rekapan_Kunjungan_Perusahaan_Rekanan}</span>
+                    </a>
+                </li>
+                <li style="display:{DISPLAY}">
+                    <a href="?mod=report_pop&cmd=laporan_hapus_soap_perawat" onclick="popFullScreen2(this.href);return false;">
+                        <img src="images/icons/reports/rp_hos.png">
+                        <span>{{Laporan Hapus SOAP Perawat}}</span>
+                    </a>
+                </li>
+                <li style="display: {DISPLAY_ADMIN}">
+                    <a href="?mod=report_vk&cmd=daily_report&{SID}" onclick="popFullScreen2(this.href);return false;">
+                        <img src="images/icons/reports/rp_hos.png">
+                        <span style="color:red;">{{VK Daily Report}}*</span>
+                    </a>
+                </li>
+                <li style="display: {DISPLAY_ADMIN}">
+                    <a href="?mod=report_ok&cmd=daily_report&{SID}" onclick="popFullScreen2(this.href);return false;">
+                        <img src="images/icons/reports/rp_hos.png">
+                        <span style="color:red;">{{OK Daily Report}}*</span>
+                    </a>
+                </li>
+                <li style="display: {DISPLAY_ADMIN}">
+                    <a href="?mod=report_ok&cmd=drspesialis_daily_report&{SID}" onclick="popFullScreen2(this.href);return false;">
+                        <img src="images/icons/reports/rp_hos.png">
+                        <span style="color:red;">{{OK dr Spesialis & Umum Daily Report}}*</span>
+                    </a>
+                </li>
+                <li style="display: {DISPLAY_ADMIN}">
+                    <a href="?mod=report_hd_nh&cmd=daily_report&{SID}" onclick="popFullScreen2(this.href);return false;">
+                        <img src="images/icons/reports/rp_hos.png">
+                        <span style="color:red;">{{HD Daily Report}}*</span>
+                    </a>
+                </li>
+                <!-- start hendri 14-08-2018 -->
+                <li style="display: {DISPLAY_ADMIN}">
+                    <a href="?mod=report_rehab&cmd=daily_report&{SID}" onclick="popFullScreen2(this.href);return false;">
+                        <img src="images/icons/reports/rp_hos.png">
+                        <span style="color:red;">{{Laporan Tindakan Rehabilitasi Medik}}*</span>
+                    </a>
+                </li>
+                <!-- end hendri 14-08-2018 -->
+                <!-- <li style="display:none;">
+                    <a href="?mod=report_vk&cmd=daily_report&{SID}" onclick="popFullScreen2(this.href);return false;">
+                        <img src="images/icons/reports/rp_hos.png">
+                        <span>{{Laboratory Daily Report}}</span>
+                    </a>
+                </li> -->
+                <li style="display: {DISPLAY_ADMIN}">
+                    <a href="?mod=report_de&cmd=daily_report&{SID}" onclick="popFullScreen2(this.href);return false;">
+                        <img src="images/icons/reports/rp_hos.png">
+                        <span style="color:red;">{{Diagnostic Electromedic}}*</span>
+                    </a>
+                </li>
+                <li style="display: {DISPLAY_ADMIN}">
+                    <a href="?mod=report_endoscopy&cmd=daily_report&{SID}" onclick="popFullScreen2(this.href);return false;">
+                        <img src="images/icons/reports/rp_hos.png">
+                        <span style="color:red;">{{Endoscopy Daily Report}}*</span>
+                    </a>
+                </li>
+                <li style="display: {DISPLAY_ADMIN}">
+                    <a href="?mod=report_rujukan&cmd=monthly_report&{SID}" onclick="popFullScreen2(this.href);return false;">
+                        <img src="images/icons/reports/rp_hos.png">
+                        <span style="color:red;">{{Reference Inpatient Monthly Report}}*</span>
+                    </a>
+                </li>
+                <li style="display: {DISPLAY_ADMIN}">
+                    <a href="?mod=report_top&cmd=daily_report_mcu&{SID}" onclick="popFullScreen2(this.href);return false;">
+                        <img src="images/icons/reports/rp_hos.png">
+                        <span style="color:red;">Health Promotion (Medical Checkup)*</span>
+                    </a>
+                </li>
+                <li style="display: {DISPLAY_ADMIN}">
+                    <a href="?mod=report_mortality&{SID}" onclick="popFullScreen2(this.href);return false;">
+                        <img src="images/icons/reports/rp_hos.png">
+                        <span style="color:red;">Mortality*</span>
+                    </a>
+                </li>
+                <li style="display: {DISPLAY_ADMIN}">
+                    <a href="?mod=report_top&cmd=report_key_revenue_activity&{SID}" onclick="popFullScreen2(this.href);return false;">
+                        <img src="images/icons/reports/rp_hos.png">
+                        <span style="color:red;">Laporan Key Revenue Activities*</span>
+                    </a>
+                </li>
+                <li style="display: {DISPLAY_ADMIN}">
+                    <a href="?mod=report_rujukan_bpjs&cmd=daily_report&{SID}" onclick="popFullScreen2(this.href);return false;">
+                        <img src="images/icons/reports/rp_hos.png">
+                        <span style="color:red;">Laporan Rujukan Pasien BPJS*</span>
+                    </a>
+                </li>
+                <li style="display: {DISPLAY_ADMIN}">
+                    <a href="?mod=report_farmasi&cmd=laporan_resep_farmasi_new&{SID}" onclick="popFullScreen2(this.href);return false;">
+                        <img src="images/icons/reports/rp_hos.png">
+                        <span style="color: red;">Laporan Resep Farmasi *</span>
+                    </a>
+                </li>
+		<li style="">
+                    <a href="?mod=report_pop&cmd=laporan_revisi_soap_dokter" onclick="popFullScreen2(this.href);return false;">
+                        <img src="images/icons/reports/rp_hos.png">
+                        <span>Laporan Revisi SOAP Dokter *</span>
+                    </a>
+                </li>
+
+            </ul>
+        </div>
+        
+        <div id="typ5">
+            <h1>Laporan Grafik</h1>
+        	<ul class="lap">
+                <li style="display:{DISPLAY}">
+                    <a href="?mod=chart&cmd=chart_census&{SID}" onclick="popFullScreen2(this.href);return false;">
+                        <img src="images/icons/reports/rp_hos.png">
+                        <span>{Grafik_Perbandingan_Kunjungan}</span>
+                    </a>
+                </li>
+                <li style="display:{DISPLAY}">
+                    <a href="?mod=chart&cmd=chart_census_inap&{SID}" onclick="popFullScreen2(this.href);return false;">
+                        <img src="images/icons/reports/rp_hos.png">
+                        <span>{Grafik_Perbandingan_Kunjungan_in}</span>
+                    </a>
+                </li>
+                <li style="display:{DISPLAY}">
+                    <a href="?mod=chart&cmd=chart_region_census&{SID}" onclick="popFullScreen2(this.href);return false;">
+                        <img src="images/icons/reports/rp_hos.png">
+                        <span>{Grafik_Perbandingan_Kunjungan_regional}</span>
+                    </a>
+                </li>
+                <!--li style="display:{DISPLAY}">
+                    <a href="?mod=chart&cmd=chart_ok&{SID}" onclick="popFullScreen2(this.href);return false;">
+                        <img src="images/icons/reports/rp_hos.png">
+                        <span>{Grafik_Pasien_OK}</span>
+                    </a>
+                </li>
+                <li style="display:{DISPLAY}">
+                    <a href="?mod=chart&cmd=chart_list_lap_igd&{SID}" onclick="popFullScreen2(this.href);return false;">
+                        <img src="images/icons/reports/rp_hos.png">
+                        <span>Grafik List Lap IGD</span>
+                    </a>
+                </li-->
+                <li style="display:{DISPLAY}">
+                    <a href="?mod=chart&cmd=chart_vk&{SID}" onclick="popFullScreen2(this.href);return false;">
+                        <img src="images/icons/reports/rp_hos.png">
+                        <span>{Grafik_Pasien_VK}</span>
+                    </a>
+                </li>
+                <li style="display:{DISPLAY}">
+                    <a href="?mod=graph_report&cmd=barberjohnson_new&{SID}" onclick="popFullScreen2(this.href);return false;">
+                        <img src="images/icons/reports/rp_hos.png">
+                        <span>{Grafik_Barberjohnson}</span>
+                    </a>
+                </li>
+                <li style="display:{DISPLAY}">
+                    <a href="?mod=chart&cmd=chart_people_died&{SID}" onclick="popFullScreen2(this.href);return false;">
+                        <img src="images/icons/reports/rp_hos.png">
+                        <span>{Grafik_Pasien_Meninggal}</span>
+                    </a>
+                </li>
+                <!--li style="display:{DISPLAY}">
+                    <a href="?mod=chart&cmd=chart_bor&{SID}" onclick="popFullScreen2(this.href);return false;">
+                        <img src="images/icons/reports/rp_hos.png">
+                        <span>{{Grafik Laporan BOR}}</span>
+                    </a>
+                </li-->
+            </ul>
+        </div>
+
+    	<div id="typ6">
+            <h1>Laporan RL</h1>
+            <ul class="lap">
+                <li style="display:{DISPLAY}">
+                    <a href="cetak.php?mod=report_rl_list&cmd=rl_data_dasar&{SID}" onclick="popFullScreen2(this.href);return false;">
+                        <img src="images/icons/reports/rp_hos.png">
+                        <span>{RL1.1DATADASAR}</span>
+                    </a>
+                </li>
+                <li style="display:{DISPLAY}">
+                    <a href="cetak.php?mod=report_rl_list&cmd=indikator_pelayanan&{SID}" onclick="popFullScreen2(this.href);return false;">
+                        <img src="images/icons/reports/rp_ser.png">
+                        <span>{RL1.2indikator_pelayanan}</span>
+                    </a>
+                </li>
+                <li style="display:{DISPLAY}">
+                    <a href="?mod=report_rl_list&cmd=tempattidur" onclick="popFullScreen2(this.href);return false;">
+                        <img src="images/icons/reports/rp_bed.png">
+                        <span>{RL1.3tempat_tidur}</span>
+                    </a>
+                </li>
+                <li style="display:{DISPLAY}">
+                    <a href="?mod=report_rl_list&cmd=ketenagaan" onclick="popFullScreen2(this.href);return false;">
+                        <img src="images/icons/reports/rp_emp.png">
+                        <span>{RL2ketenagaan}</span>
+                    </a>
+                </li>
+                <li style="display:{DISPLAY}">
+                    <a href="?mod=report_rl3_list&cmd=rawat_inap&{SID}" onclick="popFullScreen2(this.href);return false;">
+                        <img src="images/icons/reports/rp_rip.png">
+                        <span>{RL3.1rawatinap}</span>
+                    </a>
+                </li>
+                <li style="display:{DISPLAY}">
+                    <a href="?mod=report_rl3_list&cmd=rawatdarurat&{SID}" onclick="popFullScreen2(this.href);return false;">
+                        <img src="images/icons/reports/rp_ems.png">
+                        <span>{RL3.2.rawatdarurat}</span>
+                    </a>
+                </li>
+                <li style="display:{DISPLAY}">
+                    <a href="?mod=report_rl3_list&cmd=gigimulut&{SID}" onclick="popFullScreen2(this.href);return false;">
+                        <img src="images/icons/reports/rp_tot.png">
+                        <span>{RL3.3.gigimulut}</span>
+                    </a>
+                </li>
+                <li style="display:{DISPLAY}">
+                    <a href="?mod=report_rl3_list&cmd=kebidanan&{SID}" onclick="popFullScreen2(this.href);return false;">
+                        <img src="images/icons/reports/rp_mif.png">
+                        <span>{RL3.4.kebidanan}</span>
+                    </a>
+                </li>
+                <li style="display:{DISPLAY}">
+                    <a href="?mod=report_rl3_list&cmd=perinatologi&{SID}" onclick="popFullScreen2(this.href);return false;">
+                        <img src="images/icons/reports/rp_per.png">
+                        <span>{RL3.5.perinatologi}</span>
+                    </a>
+                </li>
+                <li style="display:{DISPLAY}">
+                    <a href="?mod=report_rl3_list&cmd=pembedahan&{SID}" onclick="popFullScreen2(this.href);return false;">
+                        <img src="images/icons/reports/rp_sur.png">
+                        <span>{RL3.6.pembedahan}</span>
+                    </a>
+                </li>
+                <li style="display:{DISPLAY}">
+                    <a href="?mod=report_rl3_list&cmd=radiologi&{SID}" onclick="popFullScreen2(this.href);return false;">
+                        <img src="images/icons/reports/rp_rad.png">
+                        <span>{RL3.7.radiologi}</span>
+                    </a>
+                </li>
+                <li style="display:{DISPLAY}">
+                    <a href="?mod=report_rl3_list&cmd=lab_new&{SID}" onclick="popFullScreen2(this.href);return false;">
+                        <img src="images/icons/reports/rp_lab.png">
+                        <span>{RL3.8.laboratorium}</span>
+                    </a>
+                </li>
+                <li style="display:{DISPLAY}">
+                    <a href="?mod=report_rl3_list&cmd=rehab_medik&{SID}" onclick="popFullScreen2(this.href);return false;">
+                        <img src="images/icons/reports/rp_reh.png">
+                        <span>{RL3.9.rehabmedik}</span>
+                    </a>
+                </li>
+                <li style="display:{DISPLAY}">
+                    <a href="?mod=report_rl3_list&cmd=pelayanan_khusus&{SID}" onclick="popFullScreen2(this.href);return false;">
+                        <img src="images/icons/reports/rp_esr.png">
+                        <span>{RL3.10.pelayanankhusus}</span>
+                    </a>
+                </li>
+                <li style="display:{DISPLAY}">
+                    <a href="?mod=report_rl3_list&cmd=kesehatan_jiwa&{SID}" onclick="popFullScreen2(this.href);return false;">
+                        <img src="images/icons/reports/rp_msk.png">
+                        <span>{RL3.11.kesehatanjiwa}</span>
+                    </a>
+                </li>
+                <li style="display:{DISPLAY}">
+                    <a href="?mod=report_rl3_list&cmd=report_kb&{SID}" onclick="popFullScreen2(this.href);return false;">
+                        <img src="images/icons/reports/rp_keb.png">
+                        <span>{RL3.12.keluargaberencana}</span>
+                    </a>
+                </li>
+                <li style="display:{DISPLAY}">
+                    <a href="?mod=report_rl3_list&cmd=report_obat&{SID}" onclick="popFullScreen2(this.href);return false;">
+                        <img src="images/icons/reports/rp_phm.png">
+                        <span>{RL3.13.obat}</span>
+                    </a>
+                </li>
+                <li style="display:{DISPLAY}">
+                    <a href="?mod=report_rl3_list&cmd=report_rujukan&{SID}" onclick="popFullScreen2(this.href);return false;">
+                        <img src="images/icons/reports/rp_ref.png">
+                        <span>{RL3.14.rujukan}</span>
+                    </a>
+                </li>
+                <li style="display:{DISPLAY}">
+                    <a href="?mod=report_rl3_list&cmd=report_cara_bayar&{SID}" onclick="popFullScreen2(this.href);return false;">
+                        <img src="images/icons/reports/rp_wat.png">
+                        <span>{RL3.15.carabayar}</span>
+                    </a>
+                </li>
+                <li style="display:{DISPLAY}">
+                    <a href="?mod=report_rl_list&cmd=penyakit_ranap&rep=daily&tipe=2&kecelakaan=f&{SID}" onclick="popFullScreen2(this.href);return false;">
+                        <img src="images/icons/reports/rp_dip.png">
+                        <span>{RL4.A.penyakitrawatinap}</span>
+                    </a>
+                </li>
+                <li style="display:{DISPLAY}">
+                    <a href="?mod=report_rl_list&cmd=penyakit_ranap&rep=daily&tipe=2&kecelakaan=t" onclick="popFullScreen2(this.href);return false;">
+                        <img src="images/icons/reports/rp_dip.png">
+                        <span>{RL4.A.penyakitrawatinap-penyebabkecelakaan}</span>
+                    </a>
+                </li>
+                <li style="display:{DISPLAY}">
+                    <a href="?mod=report_rl_list&cmd=penyakit_rajal&rep=daily&tipe=1&kecelakaan=f" onclick="popFullScreen2(this.href);return false;">
+                        <img src="images/icons/reports/rp_dop.png">
+                        <span>{RL4.B.penyakitrawatjalan}</span>
+                    </a>
+                </li>
+                <li style="display:{DISPLAY}">
+                    <a href="?mod=report_rl_list&cmd=penyakit_rajal&rep=daily&tipe=1&kecelakaan=t" onclick="popFullScreen2(this.href);return false;">
+                        <img src="images/icons/reports/rp_dop.png">
+                        <span>{RL4.B.penyakitrawatjalan-penyebabkecelakaan}</span>
+                    </a>
+                </li>
+                <li style="display:{DISPLAY}">
+                    <a href="?mod=report_rl5_list&cmd=rl51_pengunjung&tipe=2&{SID}" onclick="popFullScreen2(this.href);return false;">
+                        <img src="images/icons/reports/rp_pep.png">
+                        <span>{RL5.1.pengunjung}</span>
+                    </a>
+                </li>
+                <li style="display:{DISPLAY}">
+                    <a href="?mod=report_rl5_list&cmd=rl52_kunjunganrajal&tipe=2&{SID}" onclick="popFullScreen2(this.href);return false;">
+                        <img src="images/icons/reports/rp_pot.png">
+                        <span>{RL5.2.kunjunganrawatjalan}</span>
+                    </a>
+                </li>
+                <li style="display:{DISPLAY}">
+                    <a href="?mod=report_rl5_list&cmd=rl53_pennyakitranaprajal&tipe=inap&{SID}" onclick="popFullScreen2(this.href);return false;">
+                        <img src="images/icons/reports/rp_gp1.png">
+                        <span>{RL5.3.10besarpenyakitrawatinap}</span>
+                    </a>
+                </li>
+                <li style="display:{DISPLAY}">
+                    <a href="?mod=report_rl5_list&cmd=rl53_pennyakitranaprajal&tipe=jalan&{SID}"  onclick="popFullScreen2(this.href);return false;">
+                        <img src="images/icons/reports/rp_gp2.png">
+                        <span>{RL5.4.10besarpenyakitrawatjalan}</span>
+                    </a>
+                </li>
+            </ul>
+        </div>               
+
+        <!-- Laporan Lainnya * Belum Dipake -->
+        <!--
+        <li style="display:{DISPLAY}">
+            <a href="?mod=report_pop&cmd=report_pemakaian_peralatan" onclick="popFullScreen2(this.href);return false;">
+                <span>{{Laporan Sewa Alat dan Pemakaian Oksigen}}</span>
+            </a>
+        </li>
+        <li style="display:{DISPLAY}">
+            <a href="?mod=report_per_day&cmd=rekap_tindakan_medis&{SID}" onclick="popFullScreen2(this.href,'morbiditas');return false;">
+                <span>Laporan Rekapitulasi Layanan Tindakan Medis</span>
+            </a>
+        </li>
+        <li style="display:{DISPLAY}">
+            <a href="?mod=report_per_day" onclick="popFullScreen2(this.href);return false;">
+                <span>{Laporan Harian Kunjungan Pasien}</span>
+            </a>
+        </li>
+        <li style="display:{DISPLAY}">
+            <a href="?mod=perb_kinerja_prof_thn" onclick="popFullScreen2(this.href);return false;">
+                <span>{Laporan_Rekapitulasi_Harian_Perbandingan_Data_Kinerja_Profesional_2}</span>
+            </a>
+        </li>
+        <li>
+            <a href="?mod=report_imunisasi" onclick="popFullScreen2(this.href);return false;">
+                <span>{Rekapitulasi_Kunjungan_Imunisasi}</span>
+            </a>
+        </li>
+        <li>
+            <a href="?mod=report_pop&cmd=report_lama_entry_icd" onclick="popFullScreen2(this.href);return false;">
+                <span>Laporan lama entry ICD</span>
+            </a>
+        </li>
+        <li>
+            <a href="?mod=report_pregnan_new" onclick="popFullScreen2(this.href);return false;">
+                <span>{Laporan Kebidanan}</span>
+            </a>
+        </li>
+        <li style="display:{DISPLAY}">
+            <a href="?mod=report_pregnan" onclick="popFullScreen2(this.href);return false;">
+                <span>{Laporan Ibu Hamil}</span>
+            </a>
+        </li>
+        <li style="display:{DISPLAY}">
+            <a href="?mod=report_vk" onclick="popFullScreen2(this.href);return false;">
+                <span>{Laporan Kunjungan VK}</span>
+            </a>
+        </li>
+        <li>
+            <a href="?mod=report_ok" onclick="popFullScreen2(this.href);return false;">
+                <span>{Laporan Kunjungan OK}</span>
+            </a>
+        </li>
+        <li>
+            <a href="?mod=report_ok&cmd=report_ok_bulanan" onclick="popFullScreen2(this.href);return false;">
+                <span>{Laporan Bulanan OK}</span>
+            </a>
+        </li>
+        <li>
+            <a href="?mod=report_soap_op" onclick="popFullScreen2(this.href);return false;">
+                <span>{Laporan Soap OP}</span>
+            </a>
+        </li>
+        <li>
+            <a href="?mod=report_hasil_imunisasi" onclick="popFullScreen2(this.href);return false;">
+                <span>{Laporan Hasil Imunisasi}</span>
+            </a>
+        </li>
+        <li>
+            <a href="?mod=report_pop&cmd=report_indikator_statistik" onclick="popFullScreen2(this.href);return false;">
+                <span>{Laporan Indikator Statistik}</span>
+            </a>
+        </li>
+        <li>
+            <a href="?mod=report_patient_visit" onclick="popFullScreen2(this.href);return false;">
+                <span>{Laporan Patient Visit Lebih dari 2 Jam}</span>
+            </a>
+        </li>
+        <li style="display:{DISPLAY}">
+            <a href="?mod=report_sensus_soap" onclick="popFullScreen2(this.href);return false;">
+                <span>{Laporan Sensus SOAP}</span>
+            </a>
+        </li>
+        <li style="display:{DISPLAY}">
+            <a href="?mod=report_ugd_order_labrad&cmd=list_lap_ugd" onclick="NewWindow(this.href,'lap_ugd','1024','900','yes');return false;">
+                <span>{lap_list_ugd}</span>
+            </a>
+        </li>
+        <li style="display:{DISPLAY}">
+            <a href="?mod=report_ugd_order_labrad&cmd=lap_ranap_labrad" onclick="popFullScreen2(this.href);return false;">
+                <span>Laporan Pasien Rawat Inap Yang Order Lab / Radiologi</span>
+            </a>
+        </li>
+        <li style="display:{DISPLAY}">
+            <a href="?mod=report_pop&cmd=lap_bank_tali_pusar_bayi" onclick="popFullScreen2(this.href);return false;">
+                <span>{{Laporan Bank Tali Pusar Bayi}}</span>
+            </a>
+        </li>
+        <li style="display:{DISPLAY}">
+            <a href="?mod=report_pop&cmd=laporan_akte_kelahiran" onclick="popFullScreen2(this.href);return false;">
+                <span>Laporan Surat Keterangan Lahir ( SKL )</span>
+            </a>
+        </li>
+        <li style="display:{DISPLAY}">
+            <a href="?mod=report_pop&cmd=laporan_rekapan_ok&{SID}" onclick="popFullScreen2(this.href);return false;">
+                <span>Laporan Rekapan OK</span>
+            </a>
+        </li>
+        <li style="display:{DISPLAY}">
+            <a href="?mod=report_pop&cmd=report_ok_umum&{SID}" onclick="popFullScreen2(this.href);return false;">
+                <span>Laporan Ok Umum</span>
+            </a>
+        </li>
+        -->
+    
+    </div> <!-- id="repcntn" -->
+</div> <!-- end id="repwr" -->
+
+</div>
+<!-- START report_list -->
+

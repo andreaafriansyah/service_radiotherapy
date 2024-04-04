@@ -1,0 +1,157 @@
+<!-- start poly_view_detail -->
+<div class="general-container">
+
+    <form class="forms">
+        <header>{TITLE}</header>
+        <div class="padding-10 form-bg">
+            <fieldset class="sxt">
+                <div>
+                    <label>{KODE}</label>
+                    <span>
+                        {DEPT_CODE}
+                    </span>
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>Kode BPJS</label>
+                    <span>
+                        {BPJS_DEPT_CODE}
+                    </span>
+                </div>
+            </fieldset>
+            <fieldset class="thd">
+                <div>
+                    <label>{NAMA}</label>
+                    <span>
+                        {DEPTNAME}
+                    </span>
+                </div>
+            </fieldset>
+            <fieldset class="thd">
+                <div>
+                    <label>{NAMA_LONG}</label>
+                    <span>
+                        {DEPTNAME_LONG}
+                    </span>
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>{TELEPON}</label>
+                    <span>
+                        {IPHONE}
+                    </span>
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label>{DESKRIPSI}</label>
+                    <span>
+                        {DESCRIPTION}
+                    </span>
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>{JAM_KERJA}</label>
+                    <span>
+                        {START} - {END}
+                    </span>
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>{LOKASI}</label>
+                    <span>
+                        {DEPT_LOCATION}
+                    </span>
+                </div>
+            </fieldset>
+            <fieldset class="thd">
+                <div>
+                    <label>{LOKASI PLASMA}</label>
+                    <span>
+                        {PLASMA_LOCATION}
+                    </span>
+                </div>
+            </fieldset>
+            <fieldset class="thd">
+                <div>
+                    <label>{TCOST}</label>
+                    <span>
+                        {VCOST}
+                    </span>
+                </div>
+            </fieldset>
+            <fieldset class="thd">
+                <div>
+                    <label>{JDOC}</label>
+                    <span>
+                        {VJDOC}
+                    </span>
+                </div>
+            </fieldset>
+            <fieldset class="thd">
+                <div>
+                    <label>{{SMF GROUP}}</label>
+                    <span>
+                        {VSMFG}
+                    </span>
+                </div>
+            </fieldset>
+        </div>
+        <header>Chart Of Account</header>
+        <table width="100%" class="typ1">
+            <thead>
+                <tr> 
+                    <th>{COA}</th>
+                    <th>SALES</th>
+                    <th>COST OF SALES</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- BEGIN DYNAMIC BLOCK: row -->
+                <tr> 
+                    <td class="label">{TCOA}</td>
+                    <td>{VCOA}</td>
+                    <td>{VCOACOGS}</td>
+                </tr>
+                <!-- END DYNAMIC BLOCK: row -->
+                <tr> 
+                  <td class="label">POS Rugi Laba Tindakan Medik</td>
+                  <td >:&nbsp;{tindakan_medik}</td>
+                  <td >:&nbsp;</td>
+                </tr>
+                <tr>
+                  <td class="label">POS Rugi Laba Tindakan Keperawatan</td>
+                  <td >:&nbsp;{tindakan_keperawatan}</td>
+                  <td >:&nbsp;</td>
+                </tr>
+                <tr>
+                  <td class="label">POS Rugi Laba BHP</td>
+                  <td >:&nbsp;{tindakan_bhp}</td>
+                  <td >:&nbsp;</td>
+                </tr>
+                <tr>
+                  <td class="label">POS Rugi Laba Alat(Menu Equipment)</td>
+                  <td >:&nbsp;{tindakan_alat}</td>
+                  <td >:&nbsp;</td>
+                </tr>
+                <tr>
+                  <td class="label">POS Rugi Laba Administrasi</td>
+                  <td >:&nbsp;{tindakan_adm}</td>
+                  <td >:&nbsp;</td>
+                </tr>
+            </tbody>
+        </table>
+        <footer>
+            <div class="left">
+                <input class="btn btn-default" type="button" name="Submit2"   value="{DOBACK}" onClick="window.location.replace('?mod=poly_list&{SID}')">
+            </div>
+            <input class="btn btn-primary" type="button" name="Button"  value="{DOEDIT}"  onClick="window.location.replace('?mod=poly_edit&did={DID}&{SID}')">
+        </footer>
+    </form>
+
+</div>
+<!-- end poly_view_detail -->

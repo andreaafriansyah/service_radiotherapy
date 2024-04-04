@@ -1,0 +1,139 @@
+<!-- start pharmacy_depot_adjustment_list.html --> 
+<script language="javascript">        
+    function add(url) 
+    {
+	   document.location.replace('?mod=farmasi_revaluation&cmd=stock_adjustment&awal=true&{SID}');
+    }
+
+    function set_val (id)
+    {
+        var datasplit   = id.split("_");
+        var tgl         = datasplit[2];
+        var nama        = datasplit[1];
+        var pid         = datasplit[0];
+
+        window.location.replace('?mod=farmasi_revaluation&cmd=stock_adjustment&awal=true&{SID}');
+    }
+
+    function otorisasi (id) {
+        var datasplit   = id.split("_");
+        var tgl         = datasplit[2];
+        var nama        = datasplit[1];
+        var pid         = datasplit[0];
+
+        NewWindow("?mod=authentifikasi&mode=admin&autgid=11&id="+id+"&description=add_adjustment_pid"+pid+"_nama"+nama+"_tgl"+tgl+"&{SID}", "ganti_status", 500, 310, "no");
+        return false;
+    }
+</script>
+
+<div class="general-container">
+
+    <!-- BEGIN DYNAMIC BLOCK: xlshide -->
+
+    <form id="frm" name="frm" action="?mod=pharmacy_depot&cmd=adjustment&{SID}" method="GET" class="forms">
+        <input type="hidden" name="mod" value="pharmacy_depot" />
+        <input type="hidden" name="cmd" value="adjustment" />
+        <input type="hidden" name="sr" value="{VSR}" />
+        <input type="hidden" name="mode" value="{MODE}" />
+        <input type="hidden" name="xls" value="" />
+        <header>{LIST}</header>
+        
+        <div class="padding-10 form-bg">
+
+            <fieldset class="fth">
+                <div>
+                    <label class="float-fix">{tanggal}</label>
+                    <input class="float" style="width: 30%;" type="text" name="tgl1" id="tgl1" size="11" maxlength="10" value="{tgl1}" />
+                    <span class="float fas fa-calendar append" onclick="return showCalendar('tgl1', 'dd-mm-y')" style="margin-right: 5px;"></span>
+                    <input class="float" style="width: 30%;" type="text" name="tgl2" id="tgl2" size="11" maxlength="10" value="{tgl2}" />
+                    <span class="float fas fa-calendar append" onclick="return showCalendar('tgl2', 'dd-mm-y')"></span>
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>{GUDANG}</label>
+                    {SGUDANG}
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>{NMKEL_BRG}</label>
+                    {KEL_BRG}
+                </div>
+            </fieldset>
+            <fieldset class="fot">
+                <div>
+                    <label>{NMBRG}</label>
+                    <input type="text" value="{BRG}" name="brg"/>
+                </div>
+            </fieldset>
+            <fieldset class="fot">
+                <div>
+                    <label>{Tampilkan}</label>
+                    <span><input type="checkbox" name="exp" id="exp" {VCEK} /> {Include_EXP}</span>
+                </div>
+            </fieldset>
+
+        </div>
+
+        <footer>
+            <input class="btn btn-default" type=button value="Ekspor Ke Excel" onClick="frm.xls.value='yes';frm.submit();">
+            <input class="btn btn-default" type={VTIPE} value="Adjustment" onClick="otorisasi('{VUSER}_{VUSERN}_{VDATE}');">
+            <input class="btn btn-primary" type="submit"  value="{LIHAT}" onClick="frm.xls.value='';"/>
+        </footer>
+    </form>
+
+    <!-- END DYNAMIC BLOCK: xlshide -->
+
+    <table width="100%" class="typ1 strp">
+        <thead align="center"> 
+            <tr>
+                <th>{NM_RUANG}</th>
+                <th>{TGL_ADJ}</th>
+                <th>{KODE_ADJ}</th>
+                <th>{NM_ITEM}</th>
+                <th>{EXP}</th>
+                <th>{NOBATCH}</th>
+                <th>{Stock System Sebelum Adj}</th>
+                <th>{Adjustment}</th>
+                <th>Nominal</th>
+                <th>{Stock Fisik Sesudah Adj}</th>
+                <th>{User}</th>
+                <th>{Keterangan}</th>
+                <th {HILANG}>FUNGSI</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr>
+                <td>{VRUANG}</td>
+                <td>{VTGLADJ}</td>
+                <td>{VKODEADJ}</td> 
+                <td>{NAME}</td>
+                <td align="center">{VEXP}</td>
+                <td align="center">{VNOB}</td>
+                <td align="center">{VSS}</td>
+                <td align="center">{VADJ}</td>
+                <td align="center">{VNOMINAL}</td>
+                <td align="center">{VSF}</td>
+                <td align="center">{VU}</td>
+                <td align="center">{VKET}</td>
+                <td align="center" {HILANG}>{DEL_BUTT}</td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+        <tfoot>
+            <tr>
+                <td colspan="13" class="paging">{PREVNEXT}</td>
+            </tr>
+        </tfoot>
+    </table>
+
+</div>
+
+<script>
+//if(typeof tableScroll == 'function'){tableScroll('mainTable');}
+</script>
+
+<!-- end pharmacy_depot_adjustment_list.html -->

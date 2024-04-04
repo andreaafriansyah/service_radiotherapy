@@ -1,0 +1,49 @@
+<!-- start summary_potongan_form.html -->
+<table width="100%"    >
+  <tr align="left" valign="middle"> 
+    <td height="25" colspan="4" ><img src="images/icon/show-calendar.gif" width="26" height="22" align="absmiddle">{SUMMARY_POTONGAN}</td>
+  </tr>
+  <form method="POST" action="?" name="frm">
+    <input type="hidden" name="mod" value="report_keuangan_potong_search">
+<!--    <input type="hidden" name="cmd" value="potongan_list"> -->
+    <tr> 
+      <td align="left" valign="middle"> {Perioda_Tanggal} </td>
+      <td colspan="3" align="left" valign="middle"> <select name="d" >
+{DAYS}
+        </select>
+        - 
+        <select name="m"  >
+{MONTHS}
+        </select>
+        - 
+        <select name="y"  >
+{YEARS}
+        </select>
+        {Sampai} 
+        <select name="d2"  >
+{DAYS2}
+        </select>
+        - 
+        <select name="m2"  >
+{MONTHS2}
+        </select>
+        - 
+        <select name="y2"  >
+{YEARS2}
+       </select></td>
+    </tr>
+    <tr> 
+      <td height="5" colspan="4" align="left" valign="middle"><input name="imageField" type="image" src="images/blank_image.gif" width="1" height="1" ></td>
+    </tr>
+
+    <tr align="center" valign="bottom"> 
+      <td height="30" colspan="4"> <input type="submit"  value="{Lihat}"> 
+        &nbsp;&nbsp;&nbsp; <input name="Reset" type="reset"  value="Reset" onClick="window.location.replace('?mod=report_keuangan&cmd=summary&{SID}');"> 
+      </td>
+    </tr>
+  </form>
+</table>
+<div align="center"><br>
+  <font color="maroon"><em>{ERRORMSG}</em></font><br>
+</div>
+  <!-- end summary_potongan_form.html -->

@@ -1,0 +1,29 @@
+<!-- start keuangan_setup_system_gmtcode_list -->
+<SCRIPT language="javascript">
+</SCRIPT>
+<br>
+{TITLE}
+<br>
+<div align="right"><div id="buttlink" style="width: 140px; margin-right: 15px;"><div class="buttlink_in"><input type="button"  value="{ADD}" onClick="NewWindow('?mod=keuangan_edit_gmt&cmd=add_master_transaction&{SID}','editcoa',800,500,'auto');return false;"></div></div></div>
+<div class="listing">
+<table width="100%"   >
+	<thead>
+	 <th>{T_CODE}</th>
+	 <th>{T_DESC}</th>
+	 <th align="center">{T_COAID}</th>
+	 <th align="center">{T_BAL_COAID}</th>
+	</thead>
+	<!-- BEGIN DYNAMIC BLOCK: row -->
+	<tr id="pcoaid{GMTID}">
+	 <td align="center"><a name="gmte" href="?mod=keuangan_edit_gmt&cmd=edit_system_gmt&gmtid={GMTID}&{SID}" onClick="NewWindow(this.href,'editgmt',800,500,'auto');return false;">{GMTCODE}</a></td>
+   <td><a href="?mod=keuangan_edit_gmt&cmd=edit_system_gmt&gmtid={GMTID}&{SID}" onClick="NewWindow(this.href,'editgmt',800,300,'auto');return false;">{GMTDESC}</a></td>
+   <td align="center">{COAID} ({COAID_POS})<br> 
+     {COANAME}</td><td align="center">{BAL_COAID} ({BAL_COAID_POS})<br>
+       {BAL_COANAME}</td>
+	</tr>
+	<!-- END DYNAMIC BLOCK: row -->
+	<tfoot>
+		<td colspan="4" align="right">&nbsp;{PREVNEXT}&nbsp;</td>
+	</tfoot>
+</table>
+<!-- end keuangan_setup_system_gmtcode_list -->

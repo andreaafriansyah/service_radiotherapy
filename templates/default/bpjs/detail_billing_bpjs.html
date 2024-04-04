@@ -1,0 +1,29 @@
+<!-- START : detail_billing_bpjs.html -->
+<div class="general-container">
+	<h1>{TITLE}</h1>
+	<div class="listing">
+		<table width="100%" class="typ1 strp">
+			<thead>
+			<tr>
+				<th width="5%">{{No}}</th>
+				<th width="65%">{{Deskripsi}}</th>
+				<th width="10%">{{QTY}}</th>
+				<th width="%">{{Nominal}}</th>
+			</tr>
+			</thead>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr>
+				<td align="center">{VNO}</td>
+				<td>{VDESC}</td>
+				<td align="center">{VQTY}</td>
+				<td align="right">{VNOMINAL}</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+			<tr>
+				<td class="label" colspan="3"><b>TOTAL ALL</b></td>
+				<td class="label" align="right"><b>{VTOTAL_ALL}</b></td>
+			</tr>
+		</table>
+	</div>
+</div>
+<!-- END : detail_billing_bpjs.html -->

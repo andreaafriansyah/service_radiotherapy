@@ -1,0 +1,160 @@
+<!-- start rehab_medik_order_soap_outpatient.html -->
+<script language="javascript">
+function check_form(frm)
+{
+	if(frm.ptiid_sum.value < 1) {
+		alert('{Tidak Ada Tindakan}');
+		return false;
+	}
+	return true;	
+}
+
+function count_ptiid(obj)
+{
+	id_sum = MWJ_findObj('ptiid_sum');
+	if(obj.checked) {
+		id_sum.value = parseInt(id_sum.value) + 1;
+	} else {
+		id_sum.value = parseInt(id_sum.value) - 1;
+	}
+}
+
+function istub(f,r,p)
+{
+	f.vis_tub.value = 't';
+	alert('[FOC] & NON [FOC] ?');
+	f.submit();
+}
+</script>  
+<form method="post" name="frm2" action="?mod=rehab_medik_order&cmd=del_tindakan&regpid={REGPID}&pid={PID}&{SID}" enctype="multipart/form-data" onSubmit="if(confirm('{Apakah Anda Yakin?}'))return true;return false;">
+<input type="hidden" name="vis_tub">
+
+ <input type="hidden" value="{diagnosa_s}" name="diagnosa_s" />
+  <input type="hidden" value="{diagnosa_o}" name="diagnosa_o" />
+  <input type="hidden" value="{diagnosa_a}" name="diagnosa_a"  />
+  <input type="hidden" value="{diagnosa_p}" name="diagnosa_p"  />
+  <input type="hidden" value="{height_2}" name="height_2"  />
+  <input type="hidden" value="{weight}" name="weight"  />
+  <input type="hidden" value="{bmi}" name="bmi"  />
+  <input type="hidden" value="{bp}" name="bp"  />
+  <input type="hidden" value="{pr}" name="pr"  />
+  <input type="hidden" value="{c_vr}" name="c_vr"  />
+  <input type="hidden" value="{textarea_2}" name="textarea_2"  />
+  <input type="hidden" value="{temp_now}" name="temp_soap" />
+  
+  
+<table width="100%"   border="3">
+  <tr>
+    <td width="7%" rowspan="2" align="center" >{TANGGAL}</td>
+    <td width="5%" rowspan="2" align="center" >{WAKTU}</td>
+    <td rowspan="2" align="center" >{TINDAKAN}</td>
+    <td rowspan="2" align="center" >{Tarif}</td>
+    <td colspan="2" align="center"  style="display:none"> {Jasa_Medik} </td>
+    <td rowspan="2" align="center" >{Dokter_/_Perawat}</td>
+    <td rowspan="2" align="center" >{Dokter_Konsulen} </td>
+    <td width="246" rowspan="2" align="center" >{CLASS}</td>
+    <td rowspan="2" align="center" >{CATATAN}</td>
+    <td width="3%" rowspan="2" align="center" ></td>
+  </tr>
+  <tr>
+    <td align="center"  style="display:none">{Dokter}</td>
+    <td align="center"  style="display:none">{Rumah_Sakit} </td>
+  </tr>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr>
+      <td align="center" class="{class}">{DATE}</td>
+      <td align="center" class="{class}">{TIME}</td>
+      <td align="center" class="{class}">{ACT}</td>
+      <td align="center" class="{class}">{VT}</td>
+      <td align="center" class="{class}" style="display:none">{JDK}</td>
+      <td align="center" class="{class}" style="display:none">{JRS}</td>
+      <td align="center" class="{class}">{VDOKTER}</td>
+      <td align="center" class="{class}">{DOK_K}</td>
+      <td align="center" class="{class}">{VKELAS}</td>
+      <td width="246" class="{class}">{NOTE}{TUB}</td>
+      <td align="center" class="{class}"><input name="del[]" type="checkbox" value="{VDEL}" /></td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+    <tr>
+      <td  colspan="11" align="right">
+	  <table width="50%"  align="left"  cellspacing="0">
+        <tr>
+          <td width="10%">&nbsp;</td>
+          <td width="10%" class="spesialis">&nbsp;</td>
+          <td>&nbsp;&nbsp;{SPLC}</td>         
+        </tr>
+      </table>
+        {HAPUS}{IS_TUB}</td>
+    </tr>
+</table>  
+</form>
+<br>
+<form action="?mod=rehab_medik_order&cmd=rehab_medik_act&regpid={REGPID}&pid={PID}&{SID}" method="post" enctype="multipart/form-data" name="frm" id="frm" onsubmit="return check_form(this);">
+
+  <input type="hidden" value="{diagnosa_s}" name="diagnosa_s" />
+  <input type="hidden" value="{diagnosa_o}" name="diagnosa_o" />
+  <input type="hidden" value="{diagnosa_a}" name="diagnosa_a"  />
+  <input type="hidden" value="{diagnosa_p}" name="diagnosa_p"  />
+  <input type="hidden" value="{height_2}" name="height_2"  />
+  <input type="hidden" value="{weight}" name="weight"  />
+  <input type="hidden" value="{bmi}" name="bmi"  />
+  <input type="hidden" value="{bp}" name="bp"  />
+  <input type="hidden" value="{pr}" name="pr"  />
+  <input type="hidden" value="{c_vr}" name="c_vr"  />
+  <input type="hidden" value="{textarea_2}" name="textarea_2"  />
+  <input type="hidden" value="{temp_now}" name="temp_soap" />
+  
+  
+<table width="100%"    >
+  <tr>
+    <td colspan="3" >{Diagnosa Awal}</td>
+  </tr>
+  <tr>
+    <td colspan="3"><textarea name="diagnosa" cols="35"  id="diagnosa"></textarea></td>
+	</tr>
+  <tr>
+    <td colspan="3" >{Tindakan_Rehab_Medik} </td>
+    </tr>
+	<tr>
+      <td colspan="3" valign="middle">{Dokter} : {PIL_DOK}&nbsp;<span class="{class}">
+        <input name="is_subspecialist" type="checkbox" id="is_subspecialist" value="t">
+      </span>Subspecialist&nbsp;<span class="{class}">
+      <input name="is_tub" type="checkbox" id="is_tub" value="t">
+      </span>[FOC]</td>
+    </tr>
+	
+	<tr>
+      <td colspan="3" valign="middle">{Tanggal} : <select name="tgl"  >{DATENOW} 
+        </select>
+        , 
+        <select name="bln" >{MONTHNOW}
+          
+        </select>
+        , 
+        <select name="thn" >{YEARNOW}
+          
+        </select>
+		&nbsp;
+		<input name="waktu" value="{TIMENOW}" type="text"  size="6">	  </td>
+    </tr>
+	<!-- BEGIN DYNAMIC BLOCK: rew -->    
+    <tr>
+    <td width="5%" align="center" valign="middle"><span class="{class}">
+      <input name="ptiid[{ID}]" type="checkbox" id="ptiid[{ID}]" value="{ID}" onClick="count_ptiid(this);" />
+    </span></td>
+    <td valign="middle">{VNAME}</td>
+	<td width="20%" valign="middle"><!--strong>{Kelas} :  {VCLASS}--></td>
+	</tr>
+  <!-- END DYNAMIC BLOCK: rew -->
+  <tr>
+      <td colspan="3" align="center" valign="middle">
+	  <input type="submit" name="Submit" value=" {SAVE} "  />&nbsp;
+      <input type="button" name="button"  value="{TUTUP}"  onClick="{VAR_P5}" />
+	  <input name="ptiid_sum" type="hidden" id="ptiid_sum" value="0" />	  </td>
+    </tr>
+</table>
+
+</form>
+
+
+<!-- end rehab_medik_order_soap_outpatient.html -->

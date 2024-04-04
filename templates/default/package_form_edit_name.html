@@ -1,0 +1,29 @@
+<!-- start package_form_edit_name.html--> 
+<body onLoad="tarif();">
+<p align="center">
+<img src="images/data_medis.gif" width="16" align="absmiddle"> 
+<span class="pagetitle"><b>Edit Package </b></span></p>
+<form name="frm" method="post" action="?mod=package&cmd=act_paket&ptiid={ptiid}&{SID}" onSubmit="if(!checkBlank(frm.tdkcode)) return false;if(!checkBlank(frm.tdkname)) return false;">
+<input name="mpid" type="hidden" value="{vmpid}">
+<input name="subtot" type="hidden" value="{vsubtot}">
+<input name="total" type="hidden" value="{vsubtot}">
+<input name="tipe" type="hidden" value="{vtipe}">
+  <table width="100%"    >
+    <tr> 
+      <td colspan="5" class="subhead_double">{Modul_Package}</td>
+    </tr>
+    <tr> 
+      <td colspan="2">&nbsp;{Kode_Paket}</td>
+      <td width="85%" colspan="3"><input type="text" name="tdkcode"  value="{package_code}"></td>
+    </tr>
+    <tr> 
+      <td colspan="2">&nbsp;{Nama_Paket}</td>
+      <td width="85%" colspan="3"><input type="text" name="tdkname"  value="{package_name}"></td>
+    </tr>
+  </table>  
+  <br>
+  <input type="submit" name="Submit" value="{Simpan}" >
+	<input name="back" type="button"  value="Back" onClick="window.history.back();" >
+</form>
+</body>
+<!-- start package_form_edit_name.html-->

@@ -1,0 +1,106 @@
+<!-- Start mcu_print_rekap.html -->
+<div class="print_function">
+	<input type="button" value="Print" onClick="window.print();">
+</div>
+<div class="print">
+<h1 style="text-align: center;">
+	Hasil Medical Check Up
+	<span>CALON KARYAWAN {VPUSHN}</span>
+</h1>
+<table width="100%" class="cleared">
+    <tr>
+        <td width="11%">No.</td>
+        <td colspan="4">: /MCU/MCS/RSSA/{KD1}/{KD2}</td>
+    </tr>
+    <tr>
+        <td>Perihal</td>
+        <td>: Hasil MCU {VPUSHN} </td>
+    </tr>
+    <tr>
+        <td>Kepada Yth, </td>
+        <td></td>
+    </tr>
+    <tr>
+        <td colspan="2">HRD {VPUSHN} </td>
+    </tr>
+    <tr>
+        <td colspan="2">Up. {VPTGJWB} </td>
+    </tr>
+    <tr>
+        <td colspan="2">Setelah dilakukan Medical Check Up Calon Karyawan {VPUSHN}, tanggal {VREG_DATE} yang berjumlah {VJUM} orang dengan ini kami informasikan : </td>
+    </tr>
+  </table>
+  <br>
+      <table width="100%">
+    <tr>
+        <td style="padding:2px;">
+        
+	<table width="100%">
+    <tr> 
+        <th width="3%">No. </th>
+        <th width="21%">Nama</th>
+        <th width="7%">Usia</th>
+        <th width="7%">Divisi</th>
+        <th width="7%">Departemen</th>
+        <th width="29%">Hasil MCU </th>
+        <th width="29%">Anjuran</th>
+        <th width="11%">Rekomendasi</th>
+    </tr>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr valign="middle"> 
+        <td align="center">{VNO}</td>
+        <td>
+            {VNAMA} </td>
+        <td align="center">{VUSIA}</td>
+        <td align="center">{VDIVISI}</td>
+        <td align="center">{VBAGIAN}</td>
+        <td align="center">
+                <table width="100%"   align="center"  cellspacing="0">
+                <tr>
+                    <td>{VHMCU}</td>
+                </tr>
+            </table>
+        </td>
+        <td>
+            <table width="100%"   align="center"  cellspacing="0">
+                <tr>
+                    <td>{VANJURAN} </td>
+                </tr>
+            </table>
+        </td>
+        <td align="center">{VREKOMENDASI}</td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+</table>
+       </td>
+    </tr>
+    </table>
+    
+    <table width="100%" class="cleared">
+    <tr>
+        <td colspan="5">
+        	<div class="pnote">Demikianlah informasi ini kami sampaikan, atas perhatian dan kerjasama yang terjalin baik selama ini kami ucapkan terimakasih.</div>         </td>
+    </tr>
+    <tr>
+        <td></td>
+        <td width="50%" align="center">Tangerang, {VTGL_SKR}</td>
+    </tr>
+    <tr>
+        <td></td>
+        <td align="center">Mengetahui,</td>
+    </tr>
+    <tr>
+      <td></td>
+      <td align="center" style="height: 50px;">&nbsp;</td>
+    </tr>
+    <tr>
+        <td></td>
+        <td align="center">{VNM_DOK}</td>
+    </tr>
+    <tr>
+        <td></td>
+        <td align="center"><span style="text-decoration: underline;">Dokter Pemeriksa Medical Check Up</span></td>
+    </tr>
+</table>
+</div>
+<!-- End mcu_print_rekap.html -->

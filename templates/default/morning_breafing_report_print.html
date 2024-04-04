@@ -1,0 +1,211 @@
+<!-- B:morning_breafing_report_print.html -->
+<style type="text/css">
+	#previews{font-size: 0.8em;}
+
+	#lhd {margin-top:0;}
+	#lhd .ttl {padding: 5px 0 4px;line-height: 1em;}
+	#lhd .ttl span.nme {font-family: Cambria;font-size:1.7em;}
+	#lhd .ttl span {font-size:.8em;}
+	#lhd .lgo {height: auto;width: auto;}
+	
+	#hhr ul {margin: 0;margin-left: 8px;}	
+	#hhr ul li {margin: 3px 0;}
+	
+	.tableTitle{font-weight:bold;text-transform:uppercase;padding-top: 5px;}
+	
+	table.pad th {padding:2px;}
+	table.pad td {padding-right:6px;}
+	table.bdr1.pad td {padding:1.5px 5px;border: 1px solid #000 !important;}
+	table.bdr1 th {border: 1px solid #000 !important;}
+	
+	@media print {
+		#previews {
+			margin: .5cm;
+		}
+	}
+</style>
+<script type="text/javascript">
+	function do_print() {
+		var ruang = document.getElementById('ruang');
+		var petugas = document.getElementById('petugas');
+		
+		ruang.style.display = 'none';
+		petugas.style.display = 'none';
+		document.getElementById('ruang_txt').innerHTML = ruang.value;
+		document.getElementById('petugas_txt').innerHTML = petugas.value;
+		
+		window.print();
+		
+		ruang.style.display = '';
+		petugas.style.display = '';
+		document.getElementById('ruang_txt').innerHTML = '';
+		document.getElementById('petugas_txt').innerHTML = '';
+		
+	}
+	
+	function do_excel() {
+		var ruang = document.getElementById('ruang').value;
+		var petugas = document.getElementById('petugas').value;
+		window.location.replace('printnew.php?{VURL_XLS}&ruang='+ruang+'&petugas='+petugas);
+	}
+</script>
+
+<div id="functions">
+	<ul>
+		<li><a href="#" onClick="do_print();">Print</a></li>
+		<li><a href="#" onClick="do_excel();">Export to Excel</a></li>
+		<li><a href="#" onClick="window.close();">Close</a></li>
+	</ul>
+</div>
+<div id="previews">
+	<div id="lhd">
+		<div class="lgo"><img src="{RS_LOGO_PRINT}" height="45px"></div>
+		<div class="ttl">
+			<span class="nme">{RS NAME}</span>
+			<span>{RS ADDRESS}</span>
+			<span>Phone : {RS PHONE}, Fax : {RS_FAX}</span>
+			<span>{RS CITY} - {RS PROVINSI}</span>
+		</div>
+	</div>
+	
+	<h3 class="ctr" style="margin:0;padding:2px;font-weight:bold;">Laporan <i>Morning Briefing</i></h1>
+	
+	<div id="hhr" class="hlf">
+		<ul>
+			<li>
+				<span>Ruang</span>: 
+				<div id="ruang_txt"></div>
+				<input name="ruang" id="ruang" value="{VRUANG}" size="30px">
+			</li>
+			<li>
+				<span>Tanggal</span>: {VTGL1}
+			</li>
+			<li>
+				<span>Petugas</span>: 
+				<div id="petugas_txt"></div>
+				<input name="petugas" id="petugas" value="{VPETUGAS}" size="30px">
+			</li>
+		</ul>
+	</div>
+
+	<table width="100%" class="pad">
+		<tr>
+            <td width="65%" valign="top">
+				<div class="tableTitle">Pasien Rawat Inap Masuk</div>
+				<div class="listing">
+					<table class="bdr1 pad" width="95%">
+						<thead>
+							<tr>
+								<th width="4%" rowspan="2" >NO.</th>
+								<th width="42%" colspan="3">STATUS</th>
+								<th rowspan="2">KETERANGAN</th>
+							</tr>
+							<tr>
+								<th width="12%">UMUM</th>
+								<th width="12%">KONTRAKTOR</th>
+								<th width="12%">JKN</th>
+							</tr>
+						</thead>
+						<tbody>
+							<!-- BEGIN DYNAMIC BLOCK: row_ip_in -->
+							<tr>
+								<td align="center">{VNO}</td>
+								<td align="center">{VUMUM}</td>
+								<td align="center">{VKONTRAKTOR}</td>
+								<td align="center">{VJKN}</td>
+								<td>{VKETERANGAN}</td>
+							</tr>
+							<!-- END DYNAMIC BLOCK: row_ip_in -->
+						</tbody>
+					</table>
+				</div>
+            </td>
+            <td width="35%" valign="top">
+				<div class="tableTitle">Pasien Rawat Inap Pulang</div>
+				<div class="listing">
+					<table class="bdr1 pad" width="100%">
+						<thead>
+							<tr>
+								<th width="4%">NO.</th>
+								<th height="36px">KETERANGAN</th>
+							</tr>
+						</thead>
+						<tbody>
+							<!-- BEGIN DYNAMIC BLOCK: row_ip_out -->
+							<tr>
+								<td align="center">{VNO}</td>
+								<td>{VKETERANGAN}</td>
+							</tr>
+							<!-- END DYNAMIC BLOCK: row_ip_out -->
+						</tbody>
+					</table>
+				</div>
+            </td>
+		</tr>
+		<tr>
+			<td colspan="2" valign="top">
+				<div class="tableTitle">Pasien Rawat Jalan</div>
+				<div class="listing">
+					<table class="bdr1 pad" width="100%">
+						<thead>
+							<tr>
+								<th width="4%" rowspan="2">NO</th>
+								<th width="12%" rowspan="2">JADWAL</th>
+								<th width="24%" colspan="3">UMUM</th>
+								<th width="24%" colspan="3">KONTRAKTOR</th>
+								<th width="24%" colspan="3">JKN</th>
+								<th width="8%" rowspan="2">JUMLAH</th>								
+							</tr>
+							<tr>
+								<th width="8%">SPESIALIS</th>
+								<th width="8%">UGD</th>
+								<th width="8%">HD</th>
+								<th width="8%">SPESIALIS</th>
+								<th width="8%">UGD</th>
+								<th width="8%">HD</th>
+								<th width="8%">SPESIALIS</th>
+								<th width="8%">UGD</th>
+								<th width="8%">HD</th>
+							</tr>
+						</thead>
+						<tbody>
+							<!-- BEGIN DYNAMIC BLOCK: row_op -->
+							<tr>
+								<td align="center">{VNO}</td>
+								<td style="text-transform:uppercase;" align="center">{VJADWAL}</td>
+								<td align="right">{VUMUM_SP}</td>
+								<td align="right">{VUMUM_UGD}</td>
+								<td align="right">{VUMUM_HD}</td>
+								<td align="right">{VKONTRAK_SP}</td>
+								<td align="right">{VKONTRAK_UGD}</td>
+								<td align="right">{VKONTRAK_HD}</td>
+								<td align="right">{VJKN_SP}</td>
+								<td align="right">{VJKN_UGD}</td>
+								<td align="right">{VJKN_HD}</td>
+								<td align="right">{VJUMLAH}</td>
+							</tr>
+							<!-- END DYNAMIC BLOCK: row_op -->
+						</tbody>
+						<tfoot>
+							<tr>
+								<td align="center" colspan="2"><b>TOTAL</b></td>
+								<td align="right">{VTOT_UMUM_SP}</td>
+								<td align="right">{VTOT_UMUM_UGD}</td>
+								<td align="right">{VTOT_UMUM_HD}</td>
+								<td align="right">{VTOT_KONTRAK_SP}</td>
+								<td align="right">{VTOT_KONTRAK_UGD}</td>
+								<td align="right">{VTOT_KONTRAK_HD}</td>
+								<td align="right">{VTOT_JKN_SP}</td>
+								<td align="right">{VTOT_JKN_UGD}</td>
+								<td align="right">{VTOT_JKN_HD}</td>
+								<td align="right">{VTOT_JUMLAH}</td>
+							</tr>
+						</tfoot>
+					</table>
+				</div>
+			</td>
+		</tr>
+	</table>
+</div>
+
+<!-- E:morning_breafing_report_print.html -->

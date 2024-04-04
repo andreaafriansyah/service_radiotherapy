@@ -1,0 +1,225 @@
+<!-- start list_person_timesheet.html --> 
+<script language="JavaScript" src="images/popUp.js">
+</script>
+<script language="JavaScript">
+function getSpecificEmp(){
+	var did = document.form1.did.value;
+	var etid = document.form1.etid.value;
+	var lid = document.form1.lid.value;
+	var bulan = document.form1.bulan.value;
+	var tahun = document.form1.tahun.value;
+	
+	document.location="?mod=payroll_timesheet&cmd=list_timesheet_person&prevdid=" + did + "&prevetid=" + etid + "&prevlid=" + lid + "&bulan=" + bulan + "&tahun=" + tahun;
+}
+function getTimeSheet(pid, bulan, tahun, edit){
+	var did = document.form1.did.value;
+	var etid = document.form1.etid.value;
+	var lid = document.form1.lid.value;
+	//window.alert("?mod=payroll_transaksi&cmd=time_sheet&pid=" + pid + "&bln=" + bulan + "&thn=" + tahun + "&halamanmana={HALAMANMANA}&did=" + did + "&etid=" + etid + "&lid=" + lid);
+	NewWindow("?mod=payroll_transaksi_popup&cmd=time_sheet&pid=" + pid + "&periode=" + bulan + "&bln=" + bulan + "&periodetahun=" + tahun + "&thn=" + tahun + "&ins=" + edit + "&halamanmana={HALAMANMANA}&prevdid=" + did + "&prevetid=" + etid + "&prevlid=" + lid,'time_sheet', 800, 500, 'yes');
+//document.location="?mod=payroll_transaksi_popup&cmd=time_sheet&pid=" + pid + "&periode=" + bulan + "&bln=" + bulan + "&periodetahun=" + tahun + "&thn=" + tahun + "&halamanmana={HALAMANMANA}&prevdid=" + did + "&prevetid=" + etid + "&prevlid=" + lid;
+}
+function getOvertime(pid, bulan, tahun, edit){
+	var did = document.form1.did.value;
+	var etid = document.form1.etid.value;
+	var lid = document.form1.lid.value;
+	//window.alert("?mod=payroll_transaksi&cmd=time_sheet&pid=" + pid + "&bln=" + bulan + "&thn=" + tahun + "&halamanmana={HALAMANMANA}&did=" + did + "&etid=" + etid + "&lid=" + lid);
+	NewWindow("?mod=payroll_timesheet_popup&cmd=add_timesheet_overtime&pid=" + pid + "&periode=" + bulan + "&bln=" + bulan + "&periodetahun=" + tahun + "&thn=" + tahun + "&ins=" + edit + "&halamanmana={HALAMANMANA}&prevdid=" + did + "&prevetid=" + etid + "&prevlid=" + lid,'time_sheet', 800, 500, 'yes');
+//document.location="?mod=payroll_transaksi_popup&cmd=time_sheet&pid=" + pid + "&periode=" + bulan + "&bln=" + bulan + "&periodetahun=" + tahun + "&thn=" + tahun + "&halamanmana={HALAMANMANA}&prevdid=" + did + "&prevetid=" + etid + "&prevlid=" + lid;
+}
+</script>
+<table width="100%">
+  <tr>
+    <td>
+	<form name="form1">
+        <input name="button" type="button" onClick="getTimeSheet({PID}, {VBULAN}, {VTAHUN}, '{VEDIT}')" value="Time Sheet" {DISABLED}>
+        <table width="40%">
+          <tr> 
+            <td rowspan="8" width="35"></td>
+            <td colspan="5"><img src="images/sort_by.jpg" width="171"></td>
+            <td rowspan="8" width="13"><img src="images/blank.gif" width="1" height="1"></td>
+          </tr>
+          <tr> 
+            <td width="119"><img src="images/departement3.gif" width="120"></td>
+            <td width="14">:</td>
+            <td width="182">{DEPARTMENT_MENUITEM} 
+            </td>
+            <td colspan="2" > </td>
+          </tr>
+          <tr> 
+            <td width="119"><img src="images/type.gif" width="120"></td>
+            <td width="14">:</td>
+            <td>{TYPE_MENUITEM} 
+            </td>
+            <td colspan="2" > </td>
+          </tr>
+          <tr> 
+            <td><img src="images/location.gif" width="120"></td>
+            <td>:</td>
+            <td>{LOCATION_MENUITEM}</td>
+            <td colspan="2"></td>
+          </tr>
+          <tr>
+            <td><img src="images/periode.gif" width="120"></td>
+            <td>:</td>
+            <td><select name="bulan">
+	  		{BULAN_MENUITEM}
+			  </select></td>
+            <td colspan="2"></td>
+          </tr>
+          <tr> 
+            <td width="119"><img src="images/year.gif" width="120"></td>
+            <td width="14">:</td>
+            <td> 
+              <select name="tahun">
+			{TAHUN_MENUITEM}
+		      </select></td>
+            <td colspan="2"></td>
+          </tr>
+          <tr> 
+            <td width="119"></td>
+            <td width="14"></td>
+            <td colspan="2"> 
+              <!--input type="submit" name="Submit2" value="Submit"-->
+              <input type="button" name="Submit2" value="Submit" onClick="getSpecificEmp()"> 
+            </td>
+            <td width="12"></td>
+          </tr>
+          <tr> 
+            <td colspan="5"></td>
+          </tr>
+        </table>
+        <input type="button" name="Button" value="Overtime" onClick="getOvertime({PID}, {VBULAN}, {VTAHUN}, '')" {OVERTIME_DISABLED}>
+      </form>
+	</td>
+  </tr>
+  <tr><td><table width="70%">
+  <tr>
+          <td><img src="images/show-calendar.gif" width="26"> 
+            Person Time Sheet 
+            </td>
+  </tr>
+</table>
+</td></tr>
+  <tr>
+    <td > <table width="100%">
+        <tr> 
+          <td width="7%" rowspan="2">NIK</td>
+          <td width="7%" rowspan="2">Name</td>
+          <td width="8%" rowspan="2"></td>
+          <td colspan="16">Mei 
+            </td>
+          <td colspan="14">Juni 
+            </td>
+        </tr>
+        <tr> 
+          <td width="3%">16</td>
+          <td width="2%">17</td>
+          <td width="2%">18</td>
+          <td width="2%">19</td>
+          <td width="2%">20</td>
+          <td width="2%">21</td>
+          <td width="2%">22</td>
+          <td width="2%">23</td>
+          <td width="2%">24</td>
+          <td width="2%">25</td>
+          <td width="2%">26</td>
+          <td width="2%">27</td>
+          <td width="2%">28</td>
+          <td width="2%">29</td>
+          <td width="3%">30</td>
+          <td width="3%">31</td>
+          <td width="2%">1</td>
+          <td width="2%">2</td>
+          <td width="2%">3</td>
+          <td width="2%">4</td>
+          <td width="2%">5</td>
+          <td width="2%">6</td>
+          <td width="2%">7</td>
+          <td width="2%">8</td>
+          <td width="2%">9</td>
+          <td width="3%">10</td>
+          <td width="3%">11</td>
+          <td width="3%">12</td>
+          <td width="3%">13</td>
+          <td width="3%">14</td>
+        </tr>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <tr> 
+          <td rowspan="2" {WARNA}>{VNIK}</td>
+          <td rowspan="2" {WARNA}><a href="?mod=payroll_timesheet_popup&cmd=detail_timesheet_person&pid={PID}&name={VNAME}&bulan={VBULAN}&tahun={VTAHUN}" title="Lihat Data Detail Timesheet" onClick="NewWindow(this.href, '', 600, 550, 'yes');return false;">{VNAME}</a></td>
+          <td {WARNA}><a href="?mod=payroll_timesheet_popup&cmd=detail_timesheet_person&pid={PID}&name={VNAME}&bulan={VBULAN}&tahun={VTAHUN}" title="Lihat Data Detail Timesheet" onClick="NewWindow(this.href, '', 600, 550, 'yes');return false;"> 
+            </a>Work Hour</td>
+          <td height="26" > </td>
+          <td ></td>
+          <td ></td>
+          <td ></td>
+          <td ></td>
+          <td ></td>
+          <td ></td>
+          <td ></td>
+          <td ></td>
+          <td ></td>
+          <td ></td>
+          <td ></td>
+          <td ></td>
+          <td ></td>
+          <td ></td>
+          <td ></td>
+          <td ></td>
+          <td ></td>
+          <td ></td>
+          <td ></td>
+          <td ></td>
+          <td ></td>
+          <td ></td>
+          <td ></td>
+          <td ></td>
+          <td ></td>
+          <td ></td>
+          <td ></td>
+          <td ></td>
+          <td ></td>
+        </tr>
+        <tr> 
+          <td {WARNA}>Over Time</td>
+          <td ></td>
+          <td ></td>
+          <td ></td>
+          <td ></td>
+          <td ></td>
+          <td ></td>
+          <td ></td>
+          <td ></td>
+          <td ></td>
+          <td ></td>
+          <td ></td>
+          <td ></td>
+          <td ></td>
+          <td ></td>
+          <td ></td>
+          <td ></td>
+          <td ></td>
+          <td ></td>
+          <td ></td>
+          <td ></td>
+          <td ></td>
+          <td ></td>
+          <td ></td>
+          <td ></td>
+          <td ></td>
+          <td ></td>
+          <td ></td>
+          <td ></td>
+          <td ></td>
+          <td ></td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+      </table>
+      
+      {PREVNEXT}</td>
+  </tr>
+</table>
+
+
+<!-- end list_person_timesheet.html -->

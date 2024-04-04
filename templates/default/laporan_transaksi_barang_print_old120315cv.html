@@ -1,0 +1,89 @@
+<!-- start laporan_transaksi_barang_print.html -->
+
+
+<script language="javascript">
+function check_order()
+{
+  obj1=MWJ_findObj('amprah');
+  obj2=MWJ_findObj('pr');
+  if(obj1.checked && obj2.checked)
+   {window.location.replace('?mod={VMOD}&cmd=stock_detail&amprah=amprah&is_pr=pr&{SID}&from={VFROM}');}
+  else if (obj1.checked)
+   {window.location.replace('?mod={VMOD}&cmd=stock_detail&amprah=amprah&is_pr=&{SID}&from={VFROM}');}   
+  else if (obj2.checked)  
+  {window.location.replace('?mod={VMOD}&cmd=stock_detail&amprah=&is_pr=pr&{SID}&from={VFROM}');}   
+  else
+  { obj1.checked;
+    window.location.replace('?mod={VMOD}&cmd=stock_detail&amprah=amprah&is_pr=&{SID}&from={VFROM}');
+  }
+   
+}
+</script>
+<script src="images/adm.js" type="text/javascript"></script>
+<script src="images/calendar2.js" type="text/javascript"></script>
+
+<script src="images/calendar2-en.js" type="text/javascript"></script>
+<script src="images/calendar2-start.js" type="text/javascript"></script>
+
+<div id="divButtons" class="print_function">
+  <input name="doClose" type="button" id="doClose" value="Tutup"  onClick="javascript: window.close();">
+  <!--input type="button" name="Button"  value="Print" onclick="window.location.replace('print.php{LINK_PRINT}');" /-->
+  <input type="button" value="Print" onclick="window.print();">
+  
+</div>
+
+<h1>{TITLE}</h1>
+
+<div class="print">
+
+<table  width="100%">
+
+  <thead align="center">
+  		<th >{TANGGAL}</th>
+      	<th >{KODE}</th>
+        <th >{ITEM}</th>
+        <th>{SAT}</th>
+        <th >{GOL}</th>
+        <th>{MATERIAL GROUP}</th>
+        <!--<th>Rak Penyimpanan</th>-->
+        <th>{KOMODITI}</th>
+        <th>WACC</th>
+        <th>{AMOUNT}</th>
+        <th>{STOK}</th>
+        <th>{AKTIF}</th>
+        <!--<th>{FUNGSI}</th>-->
+  </thead>
+  <tbody>
+<!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr align="center"> 
+  	<td align="center">{VTANGGAL}</td>
+    <td align="left">{VKODE}</td>
+    <td align="left">{VITEM}</td>
+    <td align="Left">{VSAT}</td>
+    <td align="left">{VGOL}</td>
+    <td align="left">{VMATERIAL GROUP}</td>
+    <!--<td align="left">{VRAK_PENYIMPANAN}</td>-->
+    <td align="left">{VKOMODITI}</td>
+    <td align="right">{VWACC}</td>
+    <td align="right">{VAMOUNT}</td>
+    <td align="right">{VSTOK}</td>
+   	<td align="right">{VAKTIF}</td>
+    <!--<td align="center">{VFUNGSI}</td>-->
+  </tr>
+<!-- END DYNAMIC BLOCK: row -->
+</tbody>
+<tfoot style="display:{TVT}">
+  <tr>
+  	<td colspan="7"><strong>Total</strong></td>
+    <td align="right">{VTOT_WACC}</td>
+    <td align="right">{VTOT_AMOUNT}</td>
+    <td align="right">{VTOT_STOK}</td>
+    <td>&nbsp;</td>
+  </tr>
+</tfoot>
+</table>
+
+<script>
+if(typeof tableScroll == 'function'){tableScroll('mainTable');}
+</script>
+<!-- end  laporan_transaksi_barang_print.html-->

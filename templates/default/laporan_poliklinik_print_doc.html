@@ -1,0 +1,49 @@
+<!-- START: laporan_poliklinik_print_doc.html -->
+
+<script language="javascript">
+    function printPageFirst ()
+    {
+        document.getElementById('divButtons').style.display = 'none';
+        window.print();
+    	document.getElementById('divButtons').style.display = '';
+    }
+</script>
+
+<div class="print_function" id="divButtons" style="display: {SHOW};">
+    <!--input type="button" value="Print"  onclick="printPageFirst();" /-->
+    <input type="button" value="Print"  onclick="window.print();" />
+    <input type="button" value="Close" onclick="JavaScript:window.close();" />
+</div>
+
+<div class="print" style="padding: 0;">
+    <h1>Laporan Harian Poliklinik Per Dokter
+	<span>{VDEPTH} {VDOKH}</span>
+        <span>Perioda : {TGL} - {TGL2}</span>
+    </h1>
+
+    <table width="100%">
+        <thead>
+            <tr>
+                <th width="2%">No</th>
+                <th width="8%">Tanggal Daftar</th>
+                <th width="8%">No. Reg</th>
+                <th width="8%">No. RM</th>
+                <th align="left">Nama Pasien</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            {DID}
+            {ISI}
+            <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+    </table>
+
+    <!--table width="20%" border="0">
+        <tr>
+            <td class="label" >Total Semua pasien Poly :&nbsp;{JMLSMUA} </td>
+        </tr>
+    </table-->
+</div>
+
+<!-- END: laporan_poliklinik_print_doc.html -->

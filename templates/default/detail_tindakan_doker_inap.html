@@ -1,0 +1,148 @@
+<!-- START: detail_tindakan_doker_inap.html -->
+
+<script language="JavaScript">
+    function disableCtrlKeyCombination(e){
+        //list all CTRL + key combinations you want to disable
+        var key;
+        var isCtrl;
+
+        if(window.event){
+            key = window.event.keyCode;     //IE
+
+            if(window.event.ctrlKey){
+                alert('Gunakan tombol print di pojok kiri atas!!');
+  				return false;//isCtrl = true;
+            }
+        }else{
+            key = e.which;     //firefox
+
+            if(e.ctrlKey){
+                alert('Gunakan tombol print di pojok kiri atas!!');
+  				return false;
+            }
+        }
+
+        return true;
+    }
+</script> 
+
+<style>
+	body {margin: 0;padding: 0;}
+	td {padding: 2px!important;}
+</style>
+
+<style media="print">
+	@page {
+		size: A5;
+		margin: 0;
+		margin-top: 1.5cm; 
+		padding: 0;
+	}
+
+    .print_function{
+        display: none;
+    }
+</style>
+
+<body onKeyPress="return disableCtrlKeyCombination(event);" leftmargin="0" topmargin=0" rightmargin="0" bottommargin="0" marginwidth="0" marginheight=0">
+    <!-- BEGIN DYNAMIC BLOCK: XLSHIDE -->
+    <div class="print_function" id="divButtons">       
+        <input type="button" value="{PRINT}" onClick="printPageFirst();">
+        <input type="button" value="{CLOSE}" onClick="JavaScript:window.close();">
+        <input type="button" value="{XLS}" onClick="{URLXLS}">
+    </div>
+    <!-- END DYNAMIC BLOCK: XLSHIDE -->
+
+    <div class="bill" style="margin: 0; padding: 0; width:9.5cm;">
+        <!-- B: Block Info -->
+        <table style="width: 100%; font-size: .7em; width: 7.5cm; font-family: Calibri!important; margin-top: 10px;" align="left">
+            <tr>
+                <td>
+                    <div style="overflow: hidden;">
+                        <div style="float: left; width: 4.8cm; margin-left: 3.2cm;">
+                            <span style="display: block; font-family: Cambria; font-size: 1.8em;">{NAMERS}</span>
+                            <span style="display: block; font-family: Calibri; line-height: 1.1em;">{RSADD}</span>
+                        </div>
+                    </div>
+                </td>
+            </tr>
+            <tr><td><h1 align="center">{TITLE}</h1></td></td></tr>
+            <tr>
+                <td>
+                    <table  style="width: 100%; font-size: 8pt;" align="left">
+                        <tr>
+                            <td>{NAMA_DOKTER}</td>
+                            <td>:</td>
+                            <td>{VNAMA_DOKTER}</td>
+                            <td>{NAMA_PASIEN}</td>
+                            <td>:</td>
+                            <td>{VNAMA_PASIEN}</td>
+                        </tr>
+                        <tr>
+                            <td>{TANGGAL}</td>
+                            <td>:</td>
+                            <td>{VTANGGAL}</td>
+                            <td>{RM}</td>
+                            <td>:</td>
+                            <td>{VRM}</td>
+                        </tr>
+                        <tr>
+                            <td>{LAMARAWAT}</td>
+                            <td>:</td>
+                            <td>{VLAMARAWAT}</td>
+                            <td>{RUANG_KELAS}</td>
+                            <td>:</td>
+                            <td>{VRUANG_KELAS}</td>
+                        </tr>
+                        <tr>
+                            <td colspan="4">&nbsp;</td>
+                        </tr>
+                    </table>
+                    <!-- E: Block Info -->
+
+                    <!-- S: Block Data -->
+                    <table width="100%" class="cleared">
+                        <thead>
+                            <tr>
+                                <th>{KET}</th>
+                                <th>{QTY}</th>
+                                <th>{NILAI}</th>
+                                <th>{TOTAL}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- BEGIN DYNAMIC BLOCK: row -->
+                            {TR_HDR}
+                            <tr>
+                                <td>{VKET}</td>
+                                <td align="center">{VQTY}</td>
+                                <td align="right">{VNILAI}</td>
+                                <td align="right">{VTOTAL}</td>
+                            </tr>
+                            <!-- END DYNAMIC BLOCK: row -->
+                            <tr><td colspan="3">&nbsp;</td></tr>
+                        </tbody>
+                        <tfoot>
+                            <tr style="border-top: 3px double #000;">
+                                <td colspan="3"><strong>{TOTAL2}</strong></td>
+                                <td align="right"><strong>{VTOTALL}</strong></td>
+                            </tr>
+                            <tr><td colspan="3">&nbsp;</td></tr>
+                            <tr><td colspan="3">&nbsp;</td></tr>
+                            <tr><td colspan="3">{VDOC}</td></tr>
+                            <tr><td colspan="3">&nbsp;</td></tr>
+                            <tr><td colspan="3">{BY}</td></tr>
+                        </tfoot>
+                    </table>
+                </td>
+            </tr>
+        </table>
+        <!-- E: Block Data -->
+    </div>
+</body>
+
+<script language="javascript">
+    {VONLOAD}
+</script> 
+
+<!-- END: detail_tindakan_doker_inap.html -->

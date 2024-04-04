@@ -1,0 +1,43 @@
+<!-- start list_uploaded_file.html -->
+<script language="javascript">
+function submit_form(frm)
+{
+	if (!checkBlankText(frm.upload_file)) return false;
+	if (!checkBlankText(frm.sfgid)) return false;
+}
+		</script>
+<h1>{TITLE}</h1>        
+<div style="float: left; width: 30%;">
+	
+    <form>
+    <input type="button" style="display:none" name="cari" id="cari" value="Search visit number" onclick="NewWindow('?mod=patient_list_kunjungan_pop&pop=yes&pid={VPID}&{SID}','visit_list','680','420','yes');return false;"/>
+    <input style="width:100%;margin-bottom: 5px;" type="button" name="upload" id="upload" value="{NEWFILE}" onclick="window.location.replace('?mod=uploaded_file&cmd=list_uploaded_file&show=add&pid={VPID}&regpid={VREGPID}&va={VVNUM}&{SID}')" {DISABLED_UP}/>
+    <table width="100%">
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <tr>
+            <td class="label">{VCAT}</td>
+        </tr>
+        <tr>
+            <td align="left">{VCHILD}</td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: row -->	
+    </table>
+    </form>     
+</div>
+
+<div style="float: left; width: 70%;">
+	
+    <form name="upload" action="?mod=uploaded_file&cmd=act_add_file&pid={VPID}&regpid={VREGPID}&va={VVNUM}&{SID}" enctype="multipart/form-data" method="post">
+        <!-- BEGIN DYNAMIC BLOCK: row_img -->
+        <div>{VIMG}</div>
+        <!-- END DYNAMIC BLOCK: row_img -->
+    	<table width="100%">
+            <tr><td>{VINPUT_TYPE}</td><td>{VCAT}</td></tr>
+            <tr><td colspan="2">{VBUTTON}</td>
+            </tr>
+        </table>
+    </form>
+    
+</div>
+
+<!-- end list_uploaded_file.html -->

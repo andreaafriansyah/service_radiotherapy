@@ -1,0 +1,124 @@
+<!-- START: show_all_rekap_kso_print_admin.html -->
+
+<style type="text/css">
+    table tr th { vertical-align: middle; text-transform: uppercase; }
+</style>
+
+<style type="text/css" media="print">
+    @page {
+        margin-top: -1.5cm;
+        padding: 0;
+    }
+</style>
+
+<!-- BEGIN DYNAMIC BLOCK: XLSHIDE -->
+<div id="functions">
+    <ul>
+        <li><a href="#" onClick="window.print();">Cetak</a></li>
+        <li><a href="#" onClick="window.close();">Tutup</a></li>
+    </ul>
+</div>
+<!-- END DYNAMIC BLOCK: XLSHIDE -->
+
+<div id="previews">
+    <div id="lhd">
+        <div class="lgo"><img src="{IMG_BANNER}" class="omni"></div>
+        <div class="ttl">
+            <span class="nme">{RSNAME}</span>
+            <span>{RSADDR}</span>
+            <span>Phone : {RSPHONE}, Fax : {RSFAX}</span>
+            <span>{RSCITY} - {RSPROV}</span>
+        </div>
+    </div>
+
+    <h2 class="bdr">
+        Laporan Rekap (KSO)
+        <span>Periode : {tgl1} S/D {tgl2}</span>
+    </h2>
+
+    <table width="100%" class="bdr1 pad">
+        <thead>
+            <tr>
+                <th>{{Tipe Pasien}}</th>
+                <th>{{Jaminan}}</th>
+                <th style="text-align: center">{{Jumlah Kunjungan}}</th>
+                <th style="text-align: center; display: {is_admin1};">Rp.</th>
+                <th style="text-align: center; display: {is_admin1};">{{Summary}}</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row_kunjungan -->
+            <tr style="background-color: {kunjungan_color};">
+                <td>{kunjungan_name}</td>
+                <td align="center">{kunjungan_jaminan}</td>
+                <td align="center">{kunjungan_jml}</td>
+                <td align="right" style="display: {is_admin1}">{kunjungan_tarif}</td>
+                <td align="right" style="display: {is_admin1}">{kunjungan_amount}</td>
+            </tr>
+            {kunjungan_row_sum}
+            {kunjungan_row_empty}
+            <!-- END DYNAMIC BLOCK: row_kunjungan -->
+
+            <tr>
+                <td colspan="2"><b>{{TOTAL SEMUA}}</b></td>
+                <td align="center"><b>{tot_kunjungan_jml}</b></td>
+                <td colspan="2" align="right" style="display: {is_admin1}"><b>{tot_kunjungan_amount}</b></td>
+            </tr>
+        </tbody>
+    </table>
+
+    <br>
+    <table width="100%" class="bdr1 pad">
+        <thead>
+            <tr>
+                <th rowspan="2">{{Department}}</th>
+                <th colspan="3">{{Jaminan}}</th>
+            </tr>
+            <tr>
+                {thead_jaminan}
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row_kunjungan_dept -->
+            <tr>
+                <td>{dept}</td>
+                {dept_jaminan}
+            </tr>
+            <!-- END DYNAMIC BLOCK: row_kunjungan_dept -->
+            <tr>
+                <td><b>{{TOTAL}}</b></td>
+                {tot_dept_jaminan}
+            </tr>
+        </tbody>
+    </table>
+
+    <br><br>
+    <table width="100%" class="bdr1 pad">
+        <thead>
+            <tr>
+                <th rowspan="2">
+                    Kelas Perawatan<br>
+                    (Kelas Terakhir)
+                </th>
+                <th colspan="3">RAWAT INAP</th>
+            </tr>
+            <tr>
+                {thead_jaminan}
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row_kunjungan_class -->
+            <tr>
+                <td>{class}</td>
+                {class_jaminan}
+            </tr>
+            <!-- END DYNAMIC BLOCK: row_kunjungan_class -->
+            <tr>
+                <td><b>{{TOTAL}}</b></td>
+                {tot_class_jaminan}
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<!-- END: show_all_rekap_kso_print_admin.html -->

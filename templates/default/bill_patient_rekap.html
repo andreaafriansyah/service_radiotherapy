@@ -1,0 +1,141 @@
+<!-- start bill_patient_rekap.html -->
+	<link href="images/tprint_3.css" rel="stylesheet" type="text/css">
+	<link href="images/tprint_real_bill.css" rel="stylesheet" type="text/css" media="print">
+		
+<!-- Dudun Edit --><div id="boundwrap">
+	<div id="contentprt">
+		<table width="100%"  align="center"  cellspacing="0">
+			<tr align="center">
+				<td>
+					<h2 style="border: none;"><u>PATIENT BILL</u></h2>
+				</td>
+			</tr>
+			<tr align="center">
+				<td>&nbsp;</td>
+			</tr>
+			<tr>
+			<td>
+			<div class="patientinfo_nb">
+			<!-- BEGIN DYNAMIC BLOCK: atas -->
+				<table width="100%"  cellspacing="0" >
+					<tr>
+						<th align="left"><b>MRN</b></th>
+						<td align="left">:&nbsp;{NOPID}</td>
+						<th width="17%" align="left"><b>Reg. Date</b></th>
+						<td width="30%">:&nbsp;{REGDATE}</td>
+					</tr>
+					<tr>
+						<th align="left"><b>Name</b></th>
+						<td align="left">:&nbsp;{NAMA}</td>
+						<th align="left"><b>Age</b></th>
+						<td>: {VUMUR}</td>
+					</tr>
+					<tr>
+						<th align="left"><b>Insurer</b></th>
+						<td>: 
+							<!-- BEGIN DYNAMIC BLOCK: rowPasienFirm -->{P_FIRMNAME}&nbsp;
+							<!-- END DYNAMIC BLOCK: rowPasienFirm -->						</td>
+						<th align="left"><b>Doctor</b></th>
+						<td>: {DOKTER}</td>
+					</tr>
+					<tr>
+						<th align="left"><b>Address</b></th>
+						<td colspan="3">: {ADDR}</td>
+					</tr>
+					<tr>
+					  <th align="left">&nbsp;</th>
+					  <td colspan="3">&nbsp;</td>
+				  </tr>
+				</table>
+			<!-- END DYNAMIC BLOCK: atas -->
+			</div>
+			</td>
+		</table>
+		<div id="itemlist_nb">
+		<table width="100%" cellspacing="0" >
+		<tr>
+		<td colspan="3" align="left" >
+		  <b>{URAIAN}xxx</b></td>
+		<td align="right" >&nbsp;</td>
+		<td align="right" >					
+		{TOTAL}</td>
+		</tr>
+		<!-- BEGIN DYNAMIC BLOCK: row_sub_detail -->
+		{BSUBDETAIL} 
+		<!-- END DYNAMIC BLOCK: row_sub_detail -->
+		
+		<!-- BEGIN DYNAMIC BLOCK: row_total_tagihan -->
+		<tr>
+		<td colspan="3" align="right" >&nbsp;</td>
+		<td align="right" >Rp.</td>
+		<td width="20%" align="right" >{TOTBAYAR}</td>
+		</tr>
+		<!-- END DYNAMIC BLOCK: row_total_tagihan -->	
+		<tr style="display:{DISP2}">
+		<td colspan="3">{EXTRA}</td>
+		
+		<td align="right">&nbsp;</td>
+		<td align="right">{VEXTRA}</td>
+		</tr>		                           
+		<!-- BEGIN DYNAMIC BLOCK: row_potongan -->
+		<tr style="display : {DISP_POT}">
+		<td colspan="3">DISC{PERSEN}</td>
+		
+		<td align="right">&nbsp;</td>
+		<td align="right">{TOTPOTONGAN}</td>
+		</tr>
+		<tr style="display : {DISP_POT}">
+		<td colspan="3">{SISA TAGIHAN}</td>
+		
+		<td align="right">&nbsp;</td>
+		<td align="right">{TT_MIN_POT}</td>
+		</tr>
+		<!-- END DYNAMIC BLOCK: row_potongan -->						  
+		<!-- BEGIN DYNAMIC BLOCK: row_firm_bill -->						  
+		<!-- END DYNAMIC BLOCK: row_firm_bill -->
+		<!-- BEGIN DYNAMIC BLOCK: row_pembayaran -->						  
+		<!-- END DYNAMIC BLOCK: row_pembayaran -->
+		
+		<!-- BEGIN DYNAMIC BLOCK: row_back_deposit -->
+		<!-- END DYNAMIC BLOCK: row_back_deposit -->
+		<!-- BEGIN DYNAMIC BLOCK: row_bawah -->
+		<!-- END DYNAMIC BLOCK: row_bawah -->
+		<tr>
+		<td colspan="3" align="right" >TOTAL BILL</td>
+		<td align="right" >Rp. </td>
+		<td width="20%" align="right" >{TOTALLTAGIHAN}</td>
+		</tr>
+		<tr>
+		<td colspan="5" align="right">{NOMINAL}</td>
+		</tr>
+		<!-- BEGIN DYNAMIC BLOCK: row_patient_bill -->
+		<tr>
+		<td colspan="3" align="right" >OUTSTANDING AMOUNT </td>
+		<td align="right" >Rp.</td>
+		<td width="20%" align="right" >{SISA}</td>
+		</tr>
+		<!-- END DYNAMIC BLOCK: row_patient_bill -->
+		<!-- BEGIN DYNAMIC BLOCK: row_pembayaran_detail -->	
+		<tr style="display : "> 
+		<td colspan="5">
+		<div align="center" style="padding: 5px; font: normal 12pt Arial, Helvetica, sans-serif;">
+		<table width="100%"  class="invhdr">
+		<tr> 
+		<td width="18%">&nbsp;</td>
+		<td width="68%">**&nbsp;{NUM} 
+		{JENIS_BAYAR}</td>
+		<td width="14%" align="right" nowrap>{SUBBAYAR}</td>
+		</tr>
+		</table>
+		</div>		</td>
+		</tr>					  
+		<!-- END DYNAMIC BLOCK: row_pembayaran_detail -->
+		</table>	
+		</div>
+		  
+	</div>
+</div>
+
+<!-- Dudun Edit -->
+
+<!-- end bill_patient_rekap.html -->

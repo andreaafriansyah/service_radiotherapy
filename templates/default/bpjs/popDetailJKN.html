@@ -1,0 +1,66 @@
+<!-- START : bpjs/popDetailJKN.html -->
+<style>
+td {
+        text-transform :none !important;
+}
+
+.btn-cancel {
+	float: right;
+	margin-top: -8px;
+}
+</style>
+
+<div class="general-container">
+	<form action="#" class="forms" onSubmit="return false;" >
+		<header>
+			{VKET} {VBTN_CANCEL}
+		</header>
+
+		<table width="100%" class="typ1 strp">
+			<thead>
+			<tr>
+				<th>URL</th>
+				<th>Request</th>
+				<th>Response</th>
+			</tr>
+			</thead>
+			<tbody>
+			<tr>
+				<td>{VURL}</td>
+				<td>{VREQUEST}</td>
+				<td style="line-height:10pt;">{VRESPONSE}</td>
+			</tr>
+			</tbody>
+		</table>
+	</form>
+</div>
+
+<script type="text/javascript">
+	function batal_antrean(kode_booking)
+	{
+		if(confirm("Anda Yakin Akan Membatalkan Pengiriman JKN {VKET} Dengan Kode Booking "+kode_booking+" ? ")){
+			$.ajax({
+				url 	: 'index.php?mod=webservice_jkn_v2&cmd=popDetailJKN&act=batal_antrean&kode_booking='+kode_booking,
+				success : function(ret){
+					res = JSON.parse(ret);
+					if(res.status_code == '200'){
+						alert("Berhasil Proses Batal Antrean");
+						window.opener.location.reload();
+						window.close();
+					}
+					else{
+						alert("Gagal Proses Batal Antrean ("+res.msg+")");
+						return false;
+					}
+				},
+				error: function (request, status, error) {
+					alert("Gagal Proses Batal Antrean !");
+					return false;
+				}
+			});
+		}else{
+			return false;
+		}
+	}
+</script>
+<!-- END : bpjs/popDetailJKN.html -->

@@ -1,0 +1,57 @@
+<!-- B:rl2_detail_pasien.html -->
+<script type="text/javascript">
+  function eport()
+  {
+    url = location.href;
+
+    window.location.replace(url+'&is_excel=1');
+   // window.location.replace(url);
+  }
+</script>
+<!-- BEGIN DYNAMIC BLOCK: XLSHIDE -->
+<div id="functions">
+    <ul>
+        <li><a href="#" onClick="window.print();">Print</a></li>
+        <li><a href="" onClick="eport();return false;">Export Ke Excel</a></li>
+        <li><a href="#" onClick="window.close();">Tutup</a></li>
+    </ul>
+</div>
+<!-- END DYNAMIC BLOCK: XLSHIDE -->
+
+<div id='previews'>
+<h1>{LIST PASIEN}</h1>
+<table width="100%"  cellpadding="1" cellspacing="1" id="tbl_normal" class='bdr1 pad'>
+<thead>
+  <tr>
+		<th align="center" width="4%" class="label"><strong>No</strong></th>
+    <th align="center" class="label"><strong>MRN</strong></th>
+    <th align="center" class="label"><strong>{Nama}</strong></th>
+    <th align="center" class="label"><strong>{Tgl.Reg}</strong></th>
+    <th align="center" class="label"><strong>{Dokter Pemeriksa}</strong></th>
+    <th align="center" class="label"><strong>{Kd. ICD}</strong></th>
+    <th align="center" class="label"><strong>{Diagnosa}</strong></th>
+    <!--<th align="center" class="label"><strong>Fungsi</strong></th>-->
+  </tr>
+ </thead>
+  <tbody>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+		<td align="center">{VNO}</td> 
+    <td width="%">{VMRN}</td>
+    <td width="20%" >{vnones_d}<img src="images/icon/{SEX}.gif" alt="{SEX}" border="0" style='display: '>{vnones_b} 
+      {NAME}</td>
+    <td width="10%"align="center">{REG_DATE}</td>
+    <td width="15%">{DOC_NAME}</td>
+    <td width="8%" >{VICDID}</td>
+    <td width="%" >{DIAGNOSIS}</td>
+    <!--<td width="%" align="center">{FUNGSI}</td>-->
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+	</tbody>
+</table>
+</div>
+
+
+<!--<input type="button" class="buttons" name="button" value="{Kembali}"   onClick="window.location='javascript:history.back(1)'">-->
+
+<!-- E:rl2_detail_pasien.html -->

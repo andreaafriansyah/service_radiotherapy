@@ -1,0 +1,89 @@
+
+<style>
+html,body{
+	background: #FFF;	
+	}
+
+.ui-combobox {
+	position: relative;
+	display: inline-block;
+}
+.ui-combobox-toggle {
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	margin-left: -1px;
+	padding: 0;
+	/* adjust styles for IE 6/7 */
+	*height: 1.7em;
+	*top: 0.1em;
+}
+.ui-combobox-input {
+	margin: 0;
+	padding: 0.3em;
+}
+
+.bpjst tr td {
+	padding:7px;
+	font-size:.78em	
+	}
+</style>
+
+<div class="general-container">
+
+    <form action="?mod=verifikasi_bpjs_new&cmd=integrasi_inacbg" name="form1"  id="form1" method="post" style="display:{DISP};" class="forms">
+        <header>Integrasi SEP dengan INA-CBGs</header>
+        <div class="padding-10 form-bg">
+            <fieldset>
+                <div>
+                    <input type="text" name="cari" id="cari" value="{CARI}" style="text-align: center;" placeholder="Masukkan nomor SEP lalu tekan enter" />
+                </div>
+            </fieldset>
+        </div>
+    </form>
+
+    <table width="100%" class="bpjst typ1 strp">
+        <div class="header">Integrasi SEP dengan INA-CBGs</div>
+        <tbody style="display:{VDIS}">
+            <!-- BEGIN DYNAMIC BLOCK: last_row -->
+              <tr>
+                <td class="label" width="20%">JENIS KELAMIN</td>
+                <td>{VKELASMIN}</td>
+              </tr>
+              <tr>
+                <td class="label">KELAS RAWAT</td>
+                <td>{VKELAS}</td>
+              </tr>
+              <tr>
+                <td class="label">NAMA</td>
+                <td>{VNAMA}</td>
+              </tr>
+              <tr>
+                <td class="label">KARTU BPJS</td>
+                <td>{VKARTU}</td>
+              </tr>
+              <tr>
+                <td class="label">NO RM</td>
+                <td>{VRM}</td>
+              </tr>
+              <tr>
+                <td class="label">NO RUJUKAN</td>
+                <td>{VRUJUK}</td>
+              </tr>
+              <tr>
+                <td class="label">TANGGAL LAHIR</td>
+                <td>{VTANGGALLAHIR}</td>
+              </tr>
+              <tr>
+                <td class="label">TANGGAL PELAYANAN</td>
+                <td>{VPELAYANAN}</td>
+              </tr>
+              <tr>
+                <td  class="label">TKT PELAYANAN</td>
+                <td>{TKTPELAYANAN}</td>
+              </tr>
+            <!-- END DYNAMIC BLOCK: last_row -->
+        </tbody>
+    </table>
+
+</div>

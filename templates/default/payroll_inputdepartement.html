@@ -1,0 +1,48 @@
+<!-- start inputdepartement.html -->
+<script language="JavaScript">
+function checkInput(frm){
+	if((frm.dept_code.value == '') || (frm.name_short.value == '')){
+		window.alert("You Must Field Code and Name of Departement");
+		return false;
+	}else{
+		
+	}
+}
+
+</script>
+<h1>{TITLE}</h1>
+<form name="form1" method="post" action="?mod=payroll_department&cmd=act_add_department&did={DID}">
+    <table width="100%">
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <tr> 
+            <td width="40%" class="label">{CODE}</td>
+            <td width="60%" > 
+            <input type="text" name="dept_code" value="{VCODE}" {READONLY}>
+            </td>
+        </tr>
+        <tr> 
+            <td class="label">{NAME}</td>
+            <td > 
+            <input type="text" name="name_short" value="{VNAME}">
+            </td>
+        </tr>
+        <!-- 
+        <tr> 
+            <td class="label">Chart Of Account Beban Gaji</td>
+            <td > 
+            {VCOACODE}
+            </td>
+        </tr>
+        -->
+        <tr> 
+            <td class="label">Cost Center</td>
+            <td > 
+            {VCCCODE}
+            </td>
+        </tr>                       
+        <!-- END DYNAMIC BLOCK: row -->
+    </table>
+        <input type="submit" name="Submit" value="Save" onClick="return checkInput(this.form);">
+        <input type="button" name="Button" value="Cancel" onClick="window.close();">
+</form>
+<!-- end inputdepartement.html -->

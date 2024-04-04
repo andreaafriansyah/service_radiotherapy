@@ -1,0 +1,40 @@
+<!-- start kasir_tarif_standart --> 
+<table width="100%"  cellspacing="0" >
+  <tr> 
+    <td width="17%" align="right"><img src="images/icon/kasir.gif" width="148" height="33"> 
+    </td>
+  </tr>
+  <tr> 
+    <td>
+      <font color="#000000"><img src="images/icon/rd_tri%5B1%5D.gif" width="20" height="10" align="absmiddle"> 
+      {TITLE} </font></td>
+  </tr>
+</table>
+<br>
+<table width="100%"  cellspacing="0" >
+	<form action="?mod=aksi_tarif&max={MAX}" method="post">
+    <tr bgcolor="677E88"> 
+      <td width="50"  align="center"><font color="#FFFFFF">&nbsp;</font></td>
+      <td align="left" bgcolor="677E88"><font color="#FFFFFF">{NM_TARIF} 
+        </font></td>
+      <td align="left"><font color="#FFFFFF">{TIPE_TARIF}</font></td>
+      <td align="center"><font color="#FFFFFF">{TARIF}(Rp)</font></td>
+    </tr>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr bgcolor="{BGCOLOR1}"> 
+      <td width="50" align="center" bgcolor="{BGCOLOR2}" class="linebuttom">{CHECK}</td>
+      <td class="linebuttom">{VNM_TARIF}</td>
+      <td class="linebuttom">{VTIPE_TARIF}</td>
+			<td width="110" align="right" class="linebuttom">{VTARIF}&nbsp;</td>			
+    </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+    <tr valign="middle" >
+      <td  colspan="4" align="center">&nbsp;</td>
+    </tr>
+    <tr valign="middle" > 
+      <td height="30" colspan="4" align="center"> {KET} {BUTTON} 
+				<input type="button" name="add"  value="{ADD}" onClick="NewWindow('?mod=kasir_addtarif_std&{SID}','Kasir','850','250','auto');return false;"></td>
+    </tr>
+  </form>
+</table>
+<!-- end kasir_tarif_standart -->

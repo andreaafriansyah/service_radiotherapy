@@ -1,0 +1,240 @@
+<!-- START : report_summary_mr.html -->
+<script type="text/javascript">
+function popup(tipe){
+  if(tipe == 'xls'){
+    window.location.replace('?mod=report_per_day&cmd=summary_mr&type='+$("#type").val()+'&m='+$("#m").val()+'&y='+$("#y").val()+'&excel=1');
+  }
+}
+</script>
+<style>
+  #datesel select { float: left; width: 25%; }
+  #datesel select:nth-child(2) { width: 50%; }
+</style>
+<div class="general-container">
+  <form action="?mod=report_per_day&cmd=summary_mr&{sid}" method="get" name="flt" id="flt" class="forms">
+    <header>SUMMARY MR</header>
+    <input type="hidden" name="mod" value="report_per_day">
+    <input type="hidden" name="cmd" value="summary_mr">
+    <div class="padding-10 form-bg">
+      <fieldset class="egt">
+        <div>
+          <label class="float-fix">{{Type Report}}</label>
+          <select name="type" id="type">
+            <option value="Daily" {chk_daily}>{{Daily}}</option>
+            <option value="Monthly" {chk_monthly}>{{Monthly}}</option>
+          </select> 
+        </div>
+      </fieldset>
+      <fieldset class="fth">
+        <div id="datesel">
+          <label class="float-fix">{{Periode}}</label>
+          <select name="m" id="m">{cbm}</select> 
+          <select name="y" id="y" style="margin-left: 10px">{cby}</select> 
+        </div>
+      </fieldset>
+    </div>
+    <footer>
+      <input class="btn btn-default" value="XLS" onclick="popup('xls');" type="button">
+      <input class="btn btn-primary" value="Tampil" type="submit">
+    </footer>
+  </form>
+</div>
+
+<div class="general-container">
+<table width="100%" class="typ1 strp">
+  <thead>
+    <tr>
+      <th rowspan="2">{{No}}</th>
+      <th rowspan="2">{{Description}}</th>
+      <th colspan="{VCOLS1}">{{DATE}}</th>
+      <!-- BEGIN DYNAMIC BLOCK: xls_none -->
+      <th colspan="{VCOLS2}" style="display:{VDISMON};">{DATE}</th>
+      <!-- END DYNAMIC BLOCK: xls_none -->
+      <th rowspan="2" style="display:;">{{Total}}</th>
+    </tr>
+    <tr>
+      {VDATE1}
+      {VDATE2}
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td align="center"><b>1</b></td>
+      <td><b>Pasien Masuk</b></td>
+      {VPASIEN_MASUK}
+    </tr>
+    <tr>
+      <td align="center"><b>2</b></td>
+      <td><b>Pasien Keluar</b></td>
+      {VPASIEN_KELUAR}
+    </tr>
+    <tr>
+      <td align="center"><b>3</b></td>
+      <td style="background-color:yellow;"><b>Hari Perawatan</b></td>
+      {VHARI_PERAWATAN}
+    </tr>
+    <tr>
+      <td align="center"><b>4</b></td>
+      <td style="background-color:yellow;"><b>Average Length Of Stay (ALOS)</b></td>
+      {VALOS}
+    </tr>
+    <tr>
+      <td align="center"><b>5</b></td>
+      <td><b>Kunjungan Poli Spesialis</b></td>
+      {VKUNJ_POLI_SPEC}
+    </tr>
+    <tr>
+      <td align="center"><b>6</b></td>
+      <td><b>Emergency (UGD)</b></td>
+      {VEMERGENCY}
+    </tr>
+    <tr>
+      <td align="center"><b>7</b></td>
+      <td><b>Operasi</b></td>
+      <td colspan="100"></td>
+    </tr>
+    <tr>
+      <td align="center"></td>
+      <td> - General</td>
+      {VGENERAL}
+    </tr>
+    <tr>
+      <td align="center"></td>
+      <td> - Neuro-Surgery</td>
+      {VNEURO}
+    </tr>
+    <tr>
+      <td align="center"></td>
+      <td> - Orthopedy</td>
+      {VORTO}
+    </tr>
+    <tr>
+      <td align="center"></td>
+      <td> - Gynecology & Obstetry</td>
+      {VOBGYN}
+    </tr>
+    <tr>
+      <td align="center"></td>
+      <td> - Urologi</td>
+      {VURO}
+    </tr>
+    <tr>
+      <td align="center"></td>
+      <td style="background-color:yellow;"> - Opthalmology</td>
+      {VOPTHAL}
+    </tr>
+    <tr>
+      <td align="center"></td>
+      <td style="background-color:yellow;"> - Open Heart (CABG)</td>
+      {VOPEN}
+    </tr>
+    <tr>
+      <td align="center"></td>
+      <td> - Oncology</td>
+      {VONCO}
+    </tr>
+    <tr>
+      <td align="center"></td>
+      <td> - Lainnya</td>
+      {VLAIN}
+    </tr>
+    <tr>
+      <td align="center"><b>8</b></td>
+      <td><b>Cathlab</b></td>
+      <td colspan="100"></td>
+    </tr>
+    <tr>
+      <td align="center"></td>
+      <td> - Cath</td>
+      {VCATH}
+    </tr>
+    <tr>
+      <td align="center"></td>
+      <td style="background-color:yellow;"> - PCI</td>
+      {VPCI}
+    </tr>
+    <tr>
+      <td align="center"><b>9</b></td>
+      <td><b>Farmasi</b></td>
+      <td colspan="100"></td>
+    </tr>
+    <tr>
+      <td align="center"><b></b></td>
+      <td><b> - Lembar Resep</b></td>
+      <td colspan="100"></td>
+    </tr>
+    <tr>
+      <td align="center"></td>
+      <td> &nbsp;&nbsp;&nbsp;&nbsp;- Rawat Jalan</td>
+      {VLRRJ}
+    </tr>
+    <tr>
+      <td align="center"></td>
+      <td> &nbsp;&nbsp;&nbsp;&nbsp;- UGD</td>
+      {VLRUGD}
+    </tr>
+    <tr>
+      <td align="center"></td>
+      <td> &nbsp;&nbsp;&nbsp;&nbsp;- Rawat Inap</td>
+      {VLRRI}
+    </tr>
+    <tr>
+      <td align="center"></td>
+      <td> &nbsp;&nbsp;&nbsp;&nbsp;- Langsung</td>
+      {VLRLANGSUNG}
+    </tr>
+    <tr>
+      <td align="center"><b></b></td>
+      <td><b> - Item Obat</b></td>
+      <td colspan="100"></td>
+    </tr>
+    <tr>
+      <td align="center"></td>
+      <td> &nbsp;&nbsp;&nbsp;&nbsp;- Rawat Jalan</td>
+      {VIORJ}
+    </tr>
+    <tr>
+      <td align="center"></td>
+      <td> &nbsp;&nbsp;&nbsp;&nbsp;- UGD</td>
+      {VIOUGD}
+    </tr>
+    <tr>
+      <td align="center"></td>
+      <td> &nbsp;&nbsp;&nbsp;&nbsp;- Rawat Inap</td>
+      {VIORI}
+    </tr>
+    <tr>
+      <td align="center"></td>
+      <td> &nbsp;&nbsp;&nbsp;&nbsp;- Langsung</td>
+      {VIOLANGSUNG}
+    </tr>
+    <tr>
+      <td align="center"><b></b></td>
+      <td><b> - Jumlah R/ </b></td>
+      <td colspan="100"></td>
+    </tr>
+    <tr>
+      <td align="center"></td>
+      <td> &nbsp;&nbsp;&nbsp;&nbsp;- Rawat Jalan</td>
+      {VJRRJ}
+    </tr>
+    <tr>
+      <td align="center"></td>
+      <td> &nbsp;&nbsp;&nbsp;&nbsp;- UGD</td>
+      {VJRUGD}
+    </tr>
+    <tr>
+      <td align="center"></td>
+      <td> &nbsp;&nbsp;&nbsp;&nbsp;- Rawat Inap</td>
+      {VJRRI}
+    </tr>
+    <tr>
+      <td align="center"></td>
+      <td> &nbsp;&nbsp;&nbsp;&nbsp;- Langsung</td>
+      {VJRLANGSUNG}
+    </tr>
+  </tbody>
+  <tfoot></tfoot>
+</table>
+</div>
+<!-- END : report_summary_mr.html -->

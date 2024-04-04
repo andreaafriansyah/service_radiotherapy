@@ -1,0 +1,23 @@
+<div class="general-container">
+	<form name="frm" id="frm" action="#" method="post" class="forms">
+		<header>List Gudang</header>
+		<div class="padding-10 form-bg">
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<fieldset class="thd">
+                <div>
+                    <label>
+                    	<input type="checkbox" name="gudang" value="{VNAMA_GUDANG}" data-id="{VKODE}" onclick="pilih(this,'{VKODE}','{VNAMA_GUDANG}')" {VCHECKED}>
+                    	{VNAMA_GUDANG}
+                    </label>
+                </div>
+            </fieldset>
+			<!-- END DYNAMIC BLOCK: row -->
+		</div>
+	</form>
+</div>
+<script type="text/javascript">
+	function pilih(val,kode,nama_gudang)
+	{
+		window.opener.select_gudang(val.checked,kode,nama_gudang);
+	}
+</script>

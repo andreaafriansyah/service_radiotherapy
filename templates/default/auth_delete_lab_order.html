@@ -1,0 +1,63 @@
+<!-- START: auth_delete_lab_order.html -->
+
+<script type="text/javascript">
+    function go_enter (frm)
+    {
+    	// window.alert('test...aaaaaa');
+    	// frm.submit();
+    }
+
+    function doAdmit ()
+    {
+    	var result = "";
+        result = window.prompt("Alasan Hapus Order :");
+
+        if (result != null)
+        {
+            if (result != '')
+            {
+                frm.action += '&deldesc='+result;
+                frm.submit();
+            }
+            else
+            {
+            	alert('Alasan Hapus Order Harus Diisi !');
+                return false;
+            };
+        }
+    }
+</script>
+
+<body onLoad="frm.pass.focus();">
+    <div align="popwrap">
+        <form name="frm" id="frm" method="POST" action="?mod=laboratory_list_order_delete&locid={LOCID}&{SID}" class="forms" enctype="multipart/form-data">
+            <input type="hidden" name="c_vr" value="{c_vr}" />
+            <input type="hidden" name="regpid" value="{regpid}" />
+            <input type="hidden" name="pid" value="{pid}" />
+            <input type="hidden" name="temp_soap_out" value="{temp_soap_out}" />
+
+            <div class="messages info">
+                <span>{{Perhatian}}</span>
+                {ALERTMSG}
+            </div>
+
+            <header>{TITLE}</header>
+
+            <div class="form-bg padding-10">
+                <fieldset>
+                    <div>
+                        <label>{PASSWD}</label>
+                        <input type="password" name="pass" id="pass" onKeyPress="if (event.keyCode == 13)go_enter(this.form);" />
+                    </div>
+                </fieldset>
+            </div>
+
+            <footer>
+                <input class="btn btn-primary" type="button" name="doAuth" id="doAuth" value="{{OK}}" onclick="doAdmit();" />
+                <input class="btn btn-default" type="button" name="doclose" value="{{Cancel}}" onClick="{TUTUP}" />
+            </footer>
+        </form>
+    </div>
+</body>
+
+<!-- END: auth_delete_lab_order.html -->

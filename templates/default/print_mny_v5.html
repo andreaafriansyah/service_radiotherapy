@@ -1,0 +1,99 @@
+<!-- START : print_mny_v5.html -->
+
+<!--link rel="stylesheet/less" type="text/css" href="assets/styles/frame.css" /-->
+<style type="text/css">
+    .font_badag { font-size: 1.2em !important; }
+</style>
+
+<br/><br/>
+<table width="100%">
+    <tr>
+        <td align="center" width="30%">
+            <font style="font-size: 50px; font-family: 'Times New Roman', Times, serif">
+                <font style="font-size: 35px; font-family: 'Times New Roman', Times, serif;line-height:30px">RS Sentra Medika <br>Cibinong</font>
+            </font>
+        </td>
+        <td align="center" width="20%"></td>
+        <td align="center" width="30%">
+            <font style="font-size: 30px; font-family: 'Times New Roman', Times, serif">
+                MONITORING NYERI
+            </font>
+        </td>
+    </tr>
+</table>
+
+<br/><br/>
+<div class="print" style="text-align: center;">
+    <center>
+        <img src="images/askep/wongbaker.png" style="width: 80%;" />
+
+        <table width="80%" style="font-weight: bold;">
+            <tr>
+                <td class="font_badag" align="center" width="15%">Tidak</td>
+                <td class="font_badag" align="center"></td>
+                <td class="font_badag" align="center" width="15%">Nyeri</td>
+                <td class="font_badag" align="center"></td>
+                <td class="font_badag" align="center" width="15%">Sedang</td>
+                <td class="font_badag" align="center"></td>
+                <td class="font_badag" align="center" width="15%"></td>
+                <td class="font_badag" align="center"></td>
+                <td class="font_badag" align="center" width="15%">Berat</td>
+                <td class="font_badag" align="center"></td>
+                <td class="font_badag" align="center" width="15%"></td>
+            </tr>
+            <tr>
+                <td class="font_badag" align="center">0</td>
+                <td class="font_badag" align="center">1</td>
+                <td class="font_badag" align="center">2</td>
+                <td class="font_badag" align="center">3</td>
+                <td class="font_badag" align="center">4</td>
+                <td class="font_badag" align="center">5</td>
+                <td class="font_badag" align="center">6</td>
+                <td class="font_badag" align="center">7</td>
+                <td class="font_badag" align="center">8</td>
+                <td class="font_badag" align="center">9</td>
+                <td class="font_badag" align="center">10</td>
+                <!--td align="center">
+                    1 &nbsp;&nbsp;&nbsp; 2 &nbsp;&nbsp;&nbsp; 3
+                </td>
+                <td align="center">
+                    4 &nbsp;&nbsp;&nbsp; 5
+                </td>
+                <td align="center">
+                    6 &nbsp;&nbsp;&nbsp; 7 &nbsp;&nbsp;&nbsp; 8 &nbsp;&nbsp;&nbsp; 9 &nbsp;&nbsp;&nbsp; 10
+                </td-->
+            </tr>
+        </table>
+
+        <br/>
+        Untuk digunakan pada pasien dengan nyeri yang memerlukan monitoring, tindakan dan evaluasi ( Penilaian nyeri lebih dari 3 kali sehari ).
+        <br/><br/>
+        <table border="1" width="80%">
+            <thead>
+                <tr>
+                    <td colspan="5">{Title1}</td>
+                </tr>
+                <tr>
+                    <td align="center" width="100px">{TglJam}</td>
+                    <td align="center">{keluhan}</td>
+                    <td align="center">{SkalaNyeri}</td>
+                    <td align="center">{Tindakan}</td>
+                    <td align="center">{Petugas}</td>
+                </tr>
+            </thead>
+            <tbody id="BodyTable">
+                <!-- BEGIN DYNAMIC BLOCK: tableRow -->
+                <tr>
+                    <td align="center">{VJAM}</td>
+                    <td align="">{VKELUHAN}</td>
+                    <td align="center">{VSKALA}</td>
+                    <td align="">{VTINDAKAN}</td>
+                    <td align="center">{VPETUGAS}</td>
+                </tr>
+                <!-- END DYNAMIC BLOCK: tableRow -->
+            </tbody>
+        </table>
+    </center>
+</div>
+
+<!-- END : print_mny_v5.html -->

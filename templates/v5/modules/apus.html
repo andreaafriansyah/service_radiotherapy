@@ -1,0 +1,965 @@
+
+COBA LIHAT DIBAWAH: <br>
+<!--
+<div id="myExcelDiv" style="width: 500px; height: 500px"></div>
+
+<script>
+
+if (typeof(_ExcelJs)==='undefined') {
+    var _ExcelJs=function() {}
+    ;
+    _ExcelJs.icd=true;
+    _ExcelJs.hpf=function(b, f) {
+        if (f) {
+            var p=f.split('/');
+            if(p.length!==3)return false;
+            b('Fi', p[0]);
+            b('su', p[1]);
+            b('ak', p[2]);
+        }
+        b('C', _ExcelJs.dch);
+        return true;
+    }
+    ;
+    _ExcelJs.dch='5_810_SKY-WAC-WSHI';
+    ;
+    _ExcelJs.pl= {
+        "ImageClusters":[ {
+            "ImageName": "EwaCommon.png", "ImagePath": "https:\/\/c1-excel-15.cdn.office.net:443\/x\/s\/1694135028__layouts\/Resources\/1033\/EwaCommon.png", "Localizable": true, "SubstitutionToken": "EWA_COMMON_CLUSTER", "Type": 0
+        }
+        ,
+        {
+            "ImageName": "EwaEdit.png", "ImagePath": "https:\/\/c1-excel-15.cdn.office.net:443\/x\/s\/1694135028__layouts\/Resources\/1033\/EwaEdit.png", "Localizable": true, "SubstitutionToken": "EWA_EDIT_CLUSTER", "Type": 1
+        }
+        ,
+        {
+            "ImageName": "ewais.png", "ImagePath": "https:\/\/c1-excel-15.cdn.office.net:443\/x\/s\/1694135028__layouts\/Resources\/1033\/ewais.png", "Localizable": true, "SubstitutionToken": "", "Type": 2
+        }
+        ,
+        {
+            "ImageName": "EwaOther.png", "ImagePath": "https:\/\/c1-excel-15.cdn.office.net:443\/x\/s\/1694135028__layouts\/Resources\/1033\/EwaOther.png", "Localizable": true, "SubstitutionToken": "EWA_OTHER_CLUSTER", "Type": 3
+        }
+        ,
+        {
+            "ImageName": "EwaRibbonChart.png", "ImagePath": "https:\/\/c1-excel-15.cdn.office.net:443\/x\/s\/1694135028__layouts\/Resources\/EwaRibbonChart.png", "Localizable": false, "SubstitutionToken": "EWA_CHART_TAB_CLUSTER", "Type": 4
+        }
+        ,
+        {
+            "ImageName": "EwaRibbonInsert.png", "ImagePath": "https:\/\/c1-excel-15.cdn.office.net:443\/x\/s\/1694135028__layouts\/Resources\/EwaRibbonInsert.png", "Localizable": false, "SubstitutionToken": "EWA_INSERT_TAB_CLUSTER", "Type": 5
+        }
+        ,
+        {
+            "ImageName": "EwaRibbonData.png", "ImagePath": "https:\/\/c1-excel-15.cdn.office.net:443\/x\/s\/1694135028__layouts\/Resources\/1033\/EwaRibbonData.png", "Localizable": true, "SubstitutionToken": "EWA_DATA_TAB_CLUSTER", "Type": 11
+        }
+        ,
+        {
+            "ImageName": "EwaRibbonReview.png", "ImagePath": "https:\/\/c1-excel-15.cdn.office.net:443\/x\/s\/1694135028__layouts\/Resources\/EwaRibbonReview.png", "Localizable": false, "SubstitutionToken": "EWA_REVIEW_TAB_CLUSTER", "Type": 12
+        }
+        ,
+        {
+            "ImageName": "EwaRibbonView.png", "ImagePath": "https:\/\/c1-excel-15.cdn.office.net:443\/x\/s\/1694135028__layouts\/Resources\/EwaRibbonView.png", "Localizable": false, "SubstitutionToken": "EWA_VIEW_TAB_CLUSTER", "Type": 7
+        }
+        ,
+        {
+            "ImageName": "EwaMenu.png", "ImagePath": "https:\/\/c1-excel-15.cdn.office.net:443\/x\/s\/1694135028__layouts\/Resources\/1033\/EwaMenu.png", "Localizable": true, "SubstitutionToken": "EWA_MENU_CLUSTER", "Type": 8
+        }
+        ,
+        {
+            "ImageName": "EwaFieldList.png", "ImagePath": "https:\/\/c1-excel-15.cdn.office.net:443\/x\/s\/1694135028__layouts\/Resources\/EwaFieldList.png", "Localizable": false, "SubstitutionToken": "EWA_FIELDLIST_CLUSTER", "Type": 9
+        }
+        ,
+        {
+            "ImageName": "EwaNov.png", "ImagePath": "https:\/\/c1-excel-15.cdn.office.net:443\/x\/s\/1694135028__layouts\/Resources\/EwaNov.png", "Localizable": false, "SubstitutionToken": "EWA_NOV_CLUSTER", "Type": 10
+        }
+        ,
+        {
+            "ImageName": "EwaDialogs.png", "ImagePath": "https:\/\/c1-excel-15.cdn.office.net:443\/x\/s\/1694135028__layouts\/Resources\/1033\/EwaDialogs.png", "Localizable": true, "SubstitutionToken": "", "Type": 13
+        }
+        ,
+        {
+            "ImageName": "progress.gif", "ImagePath": "https:\/\/c1-excel-15.cdn.office.net:443\/x\/s\/1694135028__layouts\/Resources\/1033\/progress.gif", "Localizable": true, "SubstitutionToken": "EWA_SPINNER_CLUSTER", "Type": 14
+        }
+        ],
+        "ResourceURIs":["nov",
+        "ts",
+        "ev",
+        "evc",
+        "",
+        "acc",
+        "bi",
+        "tp",
+        "tm",
+        "tmcore",
+        "cl",
+        "rt",
+        "",
+        "kpae",
+        "kmhv",
+        "kxta",
+        "kffa",
+        "nav",
+        "rn",
+        "om",
+        "commentpane",
+        "commonui",
+        "agave",
+        "anonymouscreation",
+        "cuixas",
+        "gridprefetcher",
+        "shell",
+        "chat",
+        "AccInfrequent",
+        "tlv",
+        "cardview",
+        "pi",
+        "calc",
+        "safelinks",
+        "le",
+        "policy",
+        "https:\/\/c1-excel-15.cdn.office.net:443\/x\/s\/1694135028__layouts\/App_Scripts\/OsfRuntimeExcelWac.js",
+        "https:\/\/c1-excel-15.cdn.office.net:443\/x\/s\/1694135028__layouts\/App_Scripts\/jquery.js",
+        "https:\/\/c1-excel-15.cdn.office.net:443\/x\/s\/1694135028__layouts\/App_Scripts\/es6-promise.auto.min.js",
+        "https:\/\/c1-excel-15.cdn.office.net:443\/x\/s\/1694135028__layouts\/App_Scripts\/excelOnline.min.js",
+        "https:\/\/c1-excel-15.cdn.office.net:443\/x\/s\/1694135028__layouts\/App_Scripts\/Ewa.bootcomplete.js",
+        "https:\/\/c1-excel-15.cdn.office.net:443\/x\/s\/1694135028__layouts\/App_Scripts\/numberFormattingCalculator.min.js",
+        "https:\/\/c1-excel-15.cdn.office.net:443\/x\/s\/1694135028__layouts\/App_Scripts\/morphdom.min.js",
+        "https:\/\/c1-excel-15.cdn.office.net:443\/x\/s\/1694135028__layouts\/App_Scripts\/sharedcomments.min.js",
+        "https:\/\/c1-excel-15.cdn.office.net:443\/x\/s\/1694135028__layouts\/App_Scripts\/cardviewui.min.js",
+        "https:\/\/c1-excel-15.cdn.office.net:443\/x\/s\/1694135028__layouts\/App_Scripts\/copyPasteInfra.min.js",
+        "https:\/\/c1-excel-15.cdn.office.net:443\/x\/s\/1694135028__layouts\/App_Scripts\/clipboardPlatform.min.js",
+        "https:\/\/c1-excel-15.cdn.office.net:443\/x\/s\/1694135028__layouts\/App_Scripts\/excelOnlineCalc.min.js",
+        "https:\/\/ecs-SEA.analysis.windows.net\/ReportServer\/InteractiveReportAPI.js",
+        "https:\/\/c1-excel-15.cdn.office.net:443\/x\/s\/1694135028__layouts\/App_Scripts\/Ewa.ta.js",
+        "https:\/\/c1-excel-15.cdn.office.net:443\/x\/s\/1694135028__layouts\/App_Scripts\/1033\/Ewa.ReadToolbar.js",
+        "https:\/\/c1-excel-15.cdn.office.net:443\/x\/s\/1694135028__layouts\/App_Scripts\/1033\/Ewa.Ribbon.js",
+        "https:\/\/c1-excel-15.cdn.office.net:443\/x\/s\/1694135028__layouts\/App_Scripts\/1033\/Ewa.StatusBar.js",
+        "https:\/\/c1-excel-15.cdn.office.net:443\/x\/s\/1694135028__layouts\/App_Scripts\/1033\/Ewa.Floatie.js",
+        "https:\/\/c1-excel-15.cdn.office.net:443\/x\/s\/1694135028__layouts\/App_Scripts\/1033\/Ewa.CommonIntl.js",
+        "https:\/\/c1-excel-15.cdn.office.net:443\/x\/s\/1694135028__layouts\/App_Scripts\/1033\/TellMe.Strings.Wac.js",
+        "https:\/\/c1-excel-15.cdn.office.net:443\/x\/s\/1694135028__layouts\/App_Scripts\/1033\/Excel.Wac.TellMeModel.js",
+        "https:\/\/c1-excel-15.cdn.office.net:443\/x\/s\/1694135028__layouts\/App_Scripts\/Excel.Wac.TellMeSuggestionModel.js",
+        "https:\/\/c1-excel-15.cdn.office.net:443\/x\/s\/1694135028__layouts\/Resources\/1033\/BIExplore.css",
+        "https:\/\/c1-excel-15.cdn.office.net:443\/x\/s\/1694135028__layouts\/Resources\/1033\/EwrNov.css",
+        "https:\/\/c1-excel-15.cdn.office.net:443\/x\/s\/1694135028__layouts\/Resources\/1033\/EwaOther.png",
+        "https:\/\/c1-excel-15.cdn.office.net:443\/x\/s\/1694135028__layouts\/Resources\/1033\/ewr080.png",
+        "https:\/\/c1-excel-15.cdn.office.net:443\/x\/s\/1694135028__layouts\/Resources\/1033\/EmptyPivotImage.png",
+        "https:\/\/c1-excel-15.cdn.office.net:443\/x\/s\/1694135028__layouts\/Resources\/1033\/progress16.gif",
+        "https:\/\/c1-excel-15.cdn.office.net:443\/x\/s\/1694135028__layouts\/Resources\/1033\/moe_default_icon.png",
+        "https:\/\/c1-excel-15.cdn.office.net:443\/x\/s\/1694135028__layouts\/Resources\/1033\/agavedefaulticon96x96.png",
+        "https:\/\/c1-excel-15.cdn.office.net:443\/x\/s\/1694135028__layouts\/Resources\/1033\/progress.gif",
+        null,
+        "https:\/\/webtoad.corp.microsoft.com\/Scripts\/TestHarness.js",
+        "https:\/\/c1-excel-15.cdn.office.net:443\/x\/s\/1694135028__layouts\/Resources\/1033\/formatpainterobject.cur",
+        "https:\/\/c1-excel-15.cdn.office.net:443\/x\/s\/1694135028__layouts\/Resources\/1033\/rotatehandlecursor.cur"],
+        "StaticContentUrlPrefix":"https:\/\/c1-excel-15.cdn.office.net:443\/x\/s\/1694135028_",
+        "LayoutsContentUrlPrefix":"https:\/\/excel.officeapps.live.com\/x\/_layouts",
+        "ServerUriBase":"https:\/\/excel.officeapps.live.com\/x",
+        "StaticContentQueryParameter":"",
+        "CommonImageBase":"_layouts\/Resources\/1033\/",
+        "UICultureTag":"en-US",
+        "UICultureTagLcid":1033,
+        "OsfOmexBaseUrl":"https:\/\/store.office.com",
+        "OneDriveCatalogBaseApiUrl":"https:\/\/api.onedrive.com\/v1.0\/drive",
+        "DevCatalogUrl":"http:\/\/localhost:7010\/devcatalog",
+        "InteractiveReportServiceUrl":"https:\/\/ecs-sea.analysis.windows.net\/ReportServer\/PowerView.html?ServiceName=ExcelServices&culture=en-US&uiculture=en-US#ViewMode=ExcelO365&DeferredInitialization=true&Fit=true&PreviewBar=false&BackgroundColor=White&AllowSectionNavigation=false&AllowEditViewMode=false&AllowFullScreenViewMode=false&EnableKeepAlive=true",
+        "InteractiveReportApiUrl":"https:\/\/ecs-SEA.analysis.windows.net\/ReportServer\/InteractiveReportAPI.js",
+        "OfferPowerBiTrialUrl":"https:\/\/portal.office.com\/Start?sku=a403ebcc-fae0-4ca2-8c8c-7a907fd6c235&pbi_source=pbiewa",
+        "OfferPowerBiTrialCompleteSignUpParameter":"https%3A%2F%2Fpreview.powerbi.com",
+        "FirstPartyAddInManifestCDN":"https:\/\/contentstorage.osi.office.net"
+    }
+    ;
+    _ExcelJs.ls="\/_layouts";
+}
+
+if (typeof(_ExcelJs.eb)==='undefined') {
+    (function(n) {
+        function y(n, t, i) {
+            n&&(n.addEventListener?n.addEventListener(t, i, !1): n.attachEvent("on"+t, i))
+        }
+        function p(n, t, i) {
+            n&&(n.removeEventListener?n.removeEventListener(t, i, !1): n.detachEvent("on"+t, i))
+        }
+        function ut() {
+            return navigator.userAgent.indexOf(" MSIE ")>-1
+        }
+        function ft(n, t, i, r, u) {
+            function c() {
+                if(p(e, "load", c), h) {
+                    var n;
+                    try {
+                        n=e.contentWindow.document!=null
+                    }
+                    catch(i) {
+                        function t() {
+                            p(e, "load", t);
+                            u(e)
+                        }
+                        y(e, "load", t);
+                        e.src="javascript:'<script>document.write(\\'<script>document.domain=\\\""+document.domain+"\\\";<\\\\/script>\\');document.close();<\/script>'"
+                    }
+                    n&&u(e)
+                }
+                else u(e)
+            }
+            function f(n, t) {
+                s(o, n, t)
+            }
+            var h=ut(), e=n.createElement("iframe"), o;
+            e.frameBorder=0;
+            e.allowTransparency="true";
+            o=e.style;
+            f(["borderSpacing", "borderWidth", "margin", "outline", "outlineOffset", "padding", "rotation"], "0");
+            f(["opacity"], "1");
+            f(["fitPosition"], "0% 0%");
+            f(["alignmentAdjust", "bottom", "clip", "columns", "crop", "cursor", "dominantBaseline", "icon", "left", "lineBreak", "markerOffset", "navDown", "navIndex", "navLeft", "navRight", "navUp", "page", "renderingIntent", "right", "rubyAlign", "size", "top", "zIndex"], "auto");
+            f(["alignmentBaseline", "baselineShift", "verticalAlign"], "baseline");
+            f(["rubyPosition"], "before");
+            f(["boxSizing"], "content-box");
+            f(["fit"], "fill");
+            f(["inlineBoxAlign"], "last");
+            f(["animation", "background", "binding", "boxShadow", "clear", "columnRule", "float", "gridColumns", "gridRows", "marks", "quotes", "resize", "rubyOverhang", "rubySpan", "transition", "transform"], "none");
+            f(["appearance", "content", "moveTo", "unicodeBidi"], "normal");
+            f(["emptyCells"], "show");
+            f(["boxDecorationBreak"], "slice");
+            f(["pagePolicy"], "start");
+            f(["position"], "static");
+            f(["visibility"], "visible");
+            f(["filter"], "");
+            r&&r(o);
+            h||(e.readyState="loaded");
+            y(e, "load", c);
+            i&&(e.src=i);
+            t.appendChild(e)
+        }
+        function s(n, t, i) {
+            for(var r=0;
+            r<t.length;
+            r++)try {
+                n[t[r]]=i
+            }
+            catch(u) {}
+        }
+        function h(t, i) {
+            if(n._csfs||(n._csfs=t.ScriptFiles, n._cdsfs=t.DependentScriptFiles), n._sav) {
+                if(t.Version!==n._sav&&i.rvm) {
+                    i.sr(!0);
+                    return
+                }
+            }
+            else n._sav=t.Version, n.eb=t.Endpoint;
+            i.pr(t, function(n) {
+                !n._ewa_css&&(n._ewa_css=t.CssFiles)&&yt(n, n._ewa_css);
+                et(n, t.AjaxUrl)
+            }
+            )
+        }
+        function et(n, t) {
+            function i() {
+                return n.Sys!==undefined
+            }
+            i()?w(n):n._ewa_ase||(n._ewa_ase=l(n, t, i, w, u))
+        }
+        function w(t) {
+            var r, i, f;
+            if(t._ewa_ase=null, g(t))u(t);
+            else if(!t._ewa_sls)for(t._ewa_sls=!0, r=ot(n._csfs), i=0, f=r.length;
+            i<f;
+            i++)l(t, r[i], function() {
+                return!0
+            }
+            , function() {
+                t._Ewa&&t._Ewa.Gim&&t._EwaS&&t._EwaS.StringManagerData&&(t._Ewa.Gim.sdui(n.pl), t._Ewa.Gim.lsru(st(n._cdsfs), function() {
+                    u(t)
+                }
+                ))
+            }
+            , u)
+        }
+        function ot(n) {
+            return b(n, function(n) {
+                return n.Url
+            }
+            )
+        }
+        function st(n) {
+            return b(n, function(n) {
+                return n.StaticResourceUri
+            }
+            )
+        }
+        function b(n, t) {
+            for(var r=[], i=0, u=n.length;
+            i<u;
+            i++)r[i]=t(n[i]);
+            return r
+        }
+        function u(t) {
+            for(var u, i=0, r=n.rs.length;
+            i<r;
+            i++)u=n.rs[i], u.w==t&&n.rs[i].fr()
+        }
+        function k(n, t, i) {
+            var r, u, e;
+            if(i)for(r in t)r!=="_d"&&(u=t[r], u._d&&k(n, u, i[r]), e=i[r], typeof e===u.t&&f(n, u.q, e))
+        }
+        function ht(t, i) {
+            return n.hpf(function(n, i) {
+                f(t, n, i)
+            }
+            , i)
+        }
+        function f(n, t, i) {
+            d(n);
+            n[n.length]=encodeURIComponent(t);
+            n[n.length]="=";
+            n[n.length]=encodeURIComponent(i)
+        }
+        function ct(n, t) {
+            d(n);
+            n[n.length]=t
+        }
+        function d(n) {
+            var t="&";
+            n.hp||(n.hp=!0, t="?");
+            n[n.length]=t
+        }
+        function g(t) {
+            var r, i, u;
+            if(!n._csfs)return!1;
+            for(r=n._csfs.concat(n._cdsfs), i=0, u=r.length;
+            i<u;
+            i++)if(!lt(t, r[i].TypeName))return!1;
+            return!0
+        }
+        function lt(n, t) {
+            for(var u=t.split("."), i=n, r=0;
+            i&&r<u.length;
+            r++)i=i[u[r]];
+            return i
+        }
+        function c(n, t) {
+            try {
+                var i=document.getElementById(n).getElementsByTagName("iframe")[0].contentWindow;
+                return t(i, i.document.body)
+            }
+            catch(r) {}
+            return null
+        }
+        function nt(n, t, i, r, u, f, e) {
+            this.c=n;
+            this.d=t;
+            this.r=i;
+            this.s=r;
+            this.u=u;
+            this.e=f;
+            this.i=e
+        }
+        function at() {
+            function e(n) {
+                return n<0||n>=i.length?null: i[n]
+            }
+            function o() {
+                return i.length
+            }
+            function f() {
+                if(!u)if(window._ExcelWp)for(var n in _ExcelWp.wprs)_ExcelWp.wprs.hasOwnProperty(n)&&u++;
+                else u=1;
+                return i.length>=u
+            }
+            function s(t) {
+                f()?t():n[n.length]= {
+                    h: t, o: !0
+                }
+            }
+            function h(t) {
+                for(var i=0;
+                i<n.length;
+                i++)if(n[i].h==t) {
+                    n.splice(i, 1);
+                    return
+                }
+            }
+            function c(t) {
+                if(i.push(t), f()) {
+                    for(var r=0;
+                    r<n.length;
+                    r++)n[r].h();
+                    n=[]
+                }
+            }
+            function l(n) {
+                for(var i=0;
+                i<r.length;
+                i++)n(r[i]);
+                t[t.length]= {
+                    h: n, o: !0
+                }
+            }
+            function a(n) {
+                for(var i=0;
+                i<t;
+                i++)if(t[i].h==n) {
+                    t.splice(i, 1);
+                    return
+                }
+            }
+            function v(n) {
+                if(n.getEwaControl()) {
+                    for(var i=0;
+                    i<t.length;
+                    i++)t[i].h(n);
+                    r[r.length]=n
+                }
+            }
+            var i=[], u=0, n=[], t, r;
+            window._ewaApplicationReadyHandlers&&(n=window._ewaApplicationReadyHandlers, window._ewaApplicationReadyHandlers=[]);
+            t=[];
+            r=[];
+            this.getItem=e;
+            this.getCount=o;
+            this._a=s;
+            this._r=h;
+            this._add=c;
+            this._aeclc=l;
+            this._reclc=a;
+            this._notify=v
+        }
+        function l(n, t, i, r, u) {
+            return tt(n, function(f) {
+                var e=function() {
+                    f.readyState?f.onreadystatechange=null: f.onload=f.onerror=null;
+                    i()?r&&r(n): u&&u(n)
+                }
+                ;
+                f.readyState?f.onreadystatechange=function() {
+                    (f.readyState==="loaded"||f.readyState==="complete")&&e()
+                }
+                :f.onload=f.onerror=e;
+                f.src=t
+            }
+            , i, r, u)
+        }
+        function vt(n, t) {
+            return tt(n, function(i) {
+                try {
+                    i.appendChild(n.document.createTextNode(t))
+                }
+                catch(r) {
+                    i.text=t
+                }
+            }
+            )
+        }
+        function tt(n, t) {
+            var r=n.document, i=r.createElement("script");
+            return i.setAttribute("type", "text/javascript"), i.setAttribute("charset", "utf-8"), i.setAttribute("defer", "defer"), t(i), r.getElementsByTagName("head")[0].appendChild(i), i
+        }
+        function yt(n, t) {
+            for(var i, u=n.document, f=t.length, e=u.getElementsByTagName("head")[0], r=0;
+            r<f;
+            r++)i=u.createElement("link"), i.setAttribute("rel", "stylesheet"), i.setAttribute("type", "text/css"), i.setAttribute("charset", "utf-8"), i.setAttribute("href", t[r]), e.appendChild(i)
+        }
+        function a() {}
+        function v(t, i, r) {
+            function u(n) {
+                s(n, ["width", "height"], "100%")
+            }
+            function f(n) {
+                var t=n.contentDocument.body.style;
+                s(t, ["margin", "padding", "top", "bottom", "left", "right"], 0);
+                t.backgroundColor="White";
+                t.position="absolute"
+            }
+            ft(document, t.d, r, u, function(r) {
+                f(r);
+                t.w=r.contentWindow;
+                t.f=r;
+                vt(t.w, n.sbb);
+                i()
+            }
+            )
+        }
+        function t(n, t, r, u, f) {
+            if(this.init(u, f), this.t=n, this.d=t, this.o=r, !n||typeof n!="string") {
+                this.ab(i.FileOpenError);
+                return
+            }
+            if(!t||t._ewaSyndicated||t.offsetWidth==0||t.offsetHeight==0) {
+                this.ab(i.InvalidElement);
+                return
+            }
+            if(document.documentMode&&document.documentMode<7) {
+                this.ab(i.HtmlDocumentModeNotSupported);
+                return
+            }
+            t._ewaSyndicated=!0
+        }
+        function it(t) {
+            t.f.contentDocument.body.innerHTML=t.rr.Html;
+            t.w.Ewa.EwaControl.bds(t.d, t.b, t.ctid?document.getElementById(t.ctid):t.f.contentDocument.getElementById(t.b.WorkbookContextJsonTargetElementId), t.p, function(i) {
+                (n._ewas._notify(i), i.getSucceeded()||!i.getEwaControl())&&(n._ewas._add(i.getEwaControl()), t.w._Ewa.Gim.swpce(t.d), t.c&&t.c(i))
+            }
+            , t.u)
+        }
+        function e(n) {
+            this.init(null, null);
+            this.did=n.DivId
+        }
+        function rt(n) {
+            if(window._ExcelWp) {
+                var t=_ExcelWp.wprs[n.rr.DivId];
+                n.b.FullViewBaseUrl=t.fvu;
+                t.prms&&(n.b.SlicerParameters=t.prms);
+                n.ctid=t.ctid
+            }
+        }
+        function o() {
+            this.init(null, null);
+            this.rvm=!1
+        }
+        var i, r;
+        n.gwlo=document.readyState==="complete"?1:0;
+        n.rs=[];
+        n.ri=0;
+        n.pr=function(t) {
+            var i=n.rs[t.Index];
+            i&&h(t, i)
+        }
+        ;
+        n.pplr=function(n) {
+            h(n, new e(n))
+        }
+        ;
+        n.bfcr=function(n) {
+            h(n, new o)
+        }
+        ;
+        window.EwaReloadWorkbook=function(n) {
+            c(n, function(n, t) {
+                n._Ewa.Gim.erw(t)
+            }
+            )
+        }
+        ;
+        window.EwaGetSessionId=function(n) {
+            return c(n, function(n, t) {
+                return n._Ewa.Gim.egsi(t)
+            }
+            )
+        }
+        ;
+        window.getHighlightedCellA1Reference=function(n) {
+            return c(n, function(n, t) {
+                return n._Ewa.Gim.ghcr(t)
+            }
+            )
+        }
+        ;
+        nt.prototype= {
+            getCode:function() {
+                return this.c
+            }
+            , getDescription:function() {
+                return this.d
+            }
+            , getReturnValue:function() {
+                return this.r
+            }
+            , getSucceeded:function() {
+                return this.s
+            }
+            , getUserContext:function() {
+                return this.u
+            }
+            , getEwaControl:function() {
+                return this.e
+            }
+            , getCorrelationId:function() {
+                return this.i
+            }
+        }
+        ;
+        try {
+            Type.registerNamespace("Ewa")
+        }
+        catch(pt) {
+            Ewa=function() {}
+            ;
+            Ewa.__namespace=!0;
+            Ewa.__typeName="Ewa";
+            Ewa.getName=function() {
+                return this.__typeName
+            }
+        }
+        i=Ewa.AsyncErrorCode=function() {}
+        ;
+        Ewa.AsyncErrorCode.prototype= {
+            Success: 0, InternalError: 1, TimedOut: 2, AccessDenied: 3, InvalidMode: 4, FileOpenError: 5, InvalidNamedItem: 6, SettingValuesError: 7, RangeSizeError: 8, BrowserNotSupported: 9, HtmlDocumentModeNotSupported: 10, InvalidElement: 11, FileGenerationError: 12, BrowserUdfNotCalculated: 13
+        }
+        ;
+        Ewa.NamedItemType=function() {}
+        ;
+        Ewa.NamedItemType.prototype= {
+            NamedRange: 0, Parameter: 1, Table: 2, PivotTable: 3, Chart: 4, WebExtension: 5, Picture: 6, Shape: 7, Slicer: 8
+        }
+        ;
+        Ewa.SelectionType=function() {}
+        ;
+        Ewa.SelectionType.prototype= {
+            Range: 0, NamedItem: 1
+        }
+        ;
+        Ewa.SessionMode=function() {}
+        ;
+        Ewa.SessionMode.prototype= {
+            View: 0, Edit: 1
+        }
+        ;
+        Ewa.SheetType=function() {}
+        ;
+        Ewa.SheetType.prototype= {
+            Worksheet: 0, Chart: 1
+        }
+        ;
+        Ewa.SheetVisibility=function() {}
+        ;
+        Ewa.SheetVisibility.prototype= {
+            Visible: 0, Hidden: 1, VeryHidden: 2
+        }
+        ;
+        Ewa.ValuesFormat=function() {}
+        ;
+        Ewa.ValuesFormat.prototype= {
+            Unformatted: 0, Formatted: 1
+        }
+        ;
+        typeof Ewa.EwaControl=="undefined"&&(Ewa.EwaControl=function() {}
+        );
+        n._ewas||(r=n._ewas=new at, Ewa.EwaControl.getInstances=function() {
+            return r
+        }
+        , Ewa.EwaControl.add_applicationReady=function(n) {
+            r._a(n)
+        }
+        , Ewa.EwaControl.remove_applicationReady=function(n) {
+            r._r(n)
+        }
+        , Ewa.EwaControl.add_ewaControlLoadComplete=function(n) {
+            r._aeclc(n)
+        }
+        , Ewa.EwaControl.remove_ewaControlLoadComplete=function(n) {
+            r._reclc(n)
+        }
+        );
+        a.prototype= {
+            init:function(t, i) {
+                this.c=t;
+                this.u=i;
+                this.s=0;
+                this.r=!1;
+                this.i=n.ri++;
+                n.rs[this.i]=this;
+                this.rvm=!0
+            }
+            , ab:function(n) {
+                this.s>1||(this.s=3, this.c&&this.c(new nt(n, null, null, !1, this.u, null)))
+            }
+            , sr:function(t) {
+                var r;
+                if(this.s===0) {
+                    if(this.r) {
+                        this.ab(i.InternalError);
+                        return
+                    }
+                    if(this.r=t, r=[n.eb, this.gre()], !r||!this._aps(r)) {
+                        this.ab(i.FileOpenError);
+                        return
+                    }
+                    f(r, "dsri", this.i);
+                    f(r, "dspl", n.pl.UICultureTag);
+                    var u=this, e=function() {
+                        return u.s>0||u.r
+                    }
+                    , o=function() {
+                        u.ab(i.InternalError)
+                    }
+                    ;
+                    l(window, r.join(""), e, function() {}
+                    , o)
+                }
+            }
+            , fr:function() {
+                this.s===1&&(g(this.w)?(this.s=2, this._sc()): this.ab(i.InternalError))
+            }
+            , pr:function(n, t) {
+                this.s=1;
+                this._pri?this._pri(n, t): t(this.w=window)
+            }
+        }
+        ;
+        n._lea=function(n, i, r, u, f) {
+            var e=i&&typeof i=="string"?document.getElementById(i):null, o=new t(n, e, r|| {}
+            , u, f);
+            o.sr(!1)
+        }
+        ;
+        t.prototype=new a;
+        t.prototype._pri=function(n, t) {
+            var i=this;
+            i.rr=n;
+            v(i, function() {
+                i._prh(n, t)
+            }
+            )
+        }
+        ;
+        t.prototype._prh=function(n, t) {
+            this.b=n.BootstrapContext;
+            this.p=n.PlatformData;
+            t(this.w)
+        }
+        ;
+        t.prototype._aps=function(n) {
+            return ht(n, this.t)?(k(n, new t._tlt, this.o), !0): !1
+        }
+        ;
+        t.prototype._sc=function() {
+            it(this)
+        }
+        ;
+        t.prototype.gre=function() {
+            return n.ls+"/EwaContentHandler.ashx"
+        }
+        ;
+        t._tlt=function() {}
+        ;
+        t._tlt.prototype= {
+            item: {
+                t: "string", q: "dsitem"
+            }
+            , uiOptions: {
+                _d:!0, showParametersTaskPane: {
+                    t: "boolean", q: "dsptp"
+                }
+                , showDownloadButton: {
+                    t: "boolean", q: "dssdb"
+                }
+                , showGridlines: {
+                    t: "boolean", q: "dssg"
+                }
+                , showRowColumnHeaders: {
+                    t: "boolean", q: "dssrch"
+                }
+                , selectedCell: {
+                    t: "string", q: "dssc"
+                }
+                , showTaskPaneApps: {
+                    t: "boolean", q: "dssatp"
+                }
+            }
+            , interactivityOptions: {
+                _d:!0, allowTypingAndFormulaEntry: {
+                    t: "boolean", q: "dsat"
+                }
+                , allowParameterModification: {
+                    t: "boolean", q: "dspm"
+                }
+                , allowSorting: {
+                    t: "boolean", q: "dsas"
+                }
+                , allowFiltering: {
+                    t: "boolean", q: "dsaf"
+                }
+                , allowPivotTableInteractivity: {
+                    t: "boolean", q: "dspti"
+                }
+                , allowHyperlinkNavigation: {
+                    t: "boolean", q: "dshn"
+                }
+                , allowFieldList: {
+                    t: "boolean", q: "dsfl"
+                }
+            }
+        }
+        ;
+        Ewa.EwaControl.loadEwaAsync=n._lea;
+        e.prototype=new t;
+        e.prototype._pri=function(n, t) {
+            var i=this;
+            i.d=document.getElementById(n.DivId);
+            i.rr=n;
+            v(i, function() {
+                i._prh(n, function(n) {
+                    rt(i);
+                    t(n)
+                }
+                )
+            }
+            , typeof _ExcelWp=="undefined"?null:_ExcelWp.burl||"/_layouts/blank.htm")
+        }
+        ;
+        e.prototype._aps=function(n) {
+            return window._ExcelWp&&_ExcelWp.wprs&&_ExcelWp.wprs[this.did]?(ct(n, _ExcelWp.wprs[this.did].vru), !0): !1
+        }
+        ;
+        o.prototype=new a;
+        o.prototype._pri=function(n, t) {
+            var i=this;
+            i.did=n.DivId;
+            i.d=document.getElementById(n.DivId);
+            v(i, function() {
+                t(i.w)
+            }
+            , _ExcelWp.burl||"/_layouts/blank.htm")
+        }
+        ;
+        o.prototype._sc=function() {
+            var t=this, i=_ExcelWp.wprs[this.did];
+            t.w._Ewa.Gim.lefc(t.did, i.pbc, i.sdps, n.eb, function(n) {
+                t.rr=n;
+                t.b=n.BootstrapContext;
+                t.p=n.PlatformData;
+                rt(t);
+                it(t)
+            }
+            )
+        }
+    }
+    )(_ExcelJs);
+    ;
+    _ExcelJs.eb="https:\/\/sg2-excel.officeapps.live.com\/x";
+    _ExcelJs.sbb="window._Stw||(window._Stw={});_Stw.nt=function(){var n=window.performance,t=n&&n.now&&Math.floor(n.now())||(new Date).getTime();return{m:t}};_Stw.app=new Date;_Stw.rap=_Stw.nt();_Stw.swc=[];_Stw.swpc={};_Stw.ssw=function(n,t){return{s:_Stw.nt(),o:n,t:t}};_Stw.esw=function(n){n&&(n.e=_Stw.nt(),_Stw.swc.push(n))};_Stw.spsw=function(n,t){typeof _Stw.swpc[n+t]==\"undefined\"&&(_Stw.swpc[n+t]=_Stw.ssw(n,t))};";
+    function _ewa_oile(a, b) {
+        a.alt=b;
+        a.className='ewrchart-img-err';
+        a.scrollLeft=a.scrollTop=0;
+    }
+    ;
+}
+
+;
+_ExcelJs.pplr( {
+    "AjaxUrl":"https:\/\/c1-excel-15.cdn.office.net:443\/x\/s\/1694135028__layouts\/App_Scripts\/Aacorlib.js", "CssFiles":["https:\/\/c1-excel-15.cdn.office.net:443\/x\/s\/1694135028__layouts\/Resources\/1033\/EwrDefault.css", "https:\/\/c1-excel-15.cdn.office.net:443\/x\/s\/1694135028__layouts\/Resources\/1033\/excelframe.css"], "DependentScriptFiles":[ {
+        "ExternalUrl": null, "FileKey": "Ewa.om.js", "Localizable": false, "StaticResourceUri": 19, "TypeName": "Ewa.Range", "Url": "https:\/\/c1-excel-15.cdn.office.net:443\/x\/s\/1694135028__layouts\/App_Scripts\/Ewa.om.js"
+    }
+    ], "DivId":"myExcelDiv", "Endpoint":"https:\/\/sg2-excel.officeapps.live.com\/x", "Index":-1, "ScriptFiles":[ {
+        "ExternalUrl": null, "FileKey": "Ewa.js", "Localizable": false, "StaticResourceUri": 0, "TypeName": "_Ewa.Gim.becs", "Url": "https:\/\/c1-excel-15.cdn.office.net:443\/x\/s\/1694135028__layouts\/App_Scripts\/Ewa.js"
+    }
+    , {
+        "ExternalUrl": null, "FileKey": "Ewa.Strings.Wac.js", "Localizable": true, "StaticResourceUri": 0, "TypeName": "_EwaS.StringManagerData", "Url": "https:\/\/c1-excel-15.cdn.office.net:443\/x\/s\/1694135028__layouts\/App_Scripts\/1033\/Ewa.Strings.Wac.js"
+    }
+    ], "Version":"16.0.9413.5028", "BootstrapContext": {
+        "AccessToken":null, "BWsaStartTime":131709342368931012, "BWsaUploadPath":"https:\/\/sg2-excel.officeapps.live.com\/x\/_layouts\/WsaUpload.ashx", "CloseUri":"", "DataCultureTag":"en-US", "DocumentHostInfo": {
+            "AccessTokenParamName": "access_token", "BasicOptions": [2181656], "ClusterId": 0, "DisableSynchronousXMLHttpExecutor": "false", "FeedbackDescription": "OneDriveWOPI", "FileExtension": ".xlsx", "FileName": "Book.xlsx", "FileSize": 11047, "FileSource": "OneDriveWOPI", "FileSourceId": 34173765, "HideAppsExtensionUrl": "\/hideappsserviceextension.aspx?authType=1", "HostNameToIncludeInSavedStatus": "OneDrive", "HostTier": "Tier1", "Id": "https%3A%2F%2Fwopi%2Eonedrive%2Ecom%2Fwopi%2Ffiles%2FF237152480B62616%212513", "JavaScriptCrashJsonTagEnabled": "true", "LastModifiedTime": null, "LicenseCheckRedirectUrl": "", "NewDocumentDestinationHost": "", "OpenMenuBrowseMoreHostName": "OneDrive", "OpenMenuBrowseMoreHostUrl": "https:\/\/onedrive.live.com", "QuerySignatureWithoutVersion": "WOPIsrc=https%3A%2F%2Fwopi%2Eonedrive%2Ecom%2Fwopi%2Ffiles%2FF237152480B62616%212513&access_token=4w8GQ9bx7hsVolBI20Z087Oz9sKb93VQu3kJcAcsWgQNGz3zXVUZZ4uTWGp1%2D%2DuO0iiZjtNO6JP3Fdp0K0iN9rO4JQNonoRt7%5FCOe4IBWzjUN2EwbHhQTIGn9xTN2X4tyvNTNw4g06nCL0zMHg8nVWeA&access_token_ttl=1528275034563", "ServerDocId": "9312d4f1-8e26-4399-a525-4db43abb25d8", "SkypeApiKey": "b28f4819-da61-4880-94ab-4198414ff64c", "SkypeBootstrapUrl": "https:\/\/shellprod.msocdn.com\/swx\/shared\/v\/1.2.35\/SkypeBootstrap.min.js", "SkypeExperience": "1", "SubscriberId": "f237152480b62616-Public", "TimeZone": "+0000#0000-00-00-00T00:00:00:0000#+0000#0000-00-00-00T00:00:00:0000#+0000", "UserFriendlyName": "Guest User", "UserId": "", "WildFireAdjustLinkExcelWac": "https:\/\/app.adjust.com\/c2x7h6_3my6kw", "WildFireUrlChinaStoreAndroid": "https:\/\/www.microsoft.com\/china\/o365consumer\/products\/officeandroid.html", "WildFireUrlExcelAndroid": "https:\/\/play.google.com\/store\/apps\/details?id=com.microsoft.office.excel", "WildFireUrlExceliOS": "geo.itunes.apple.com\/us\/app\/microsoft-excel\/id586683407?mt=8"
+        }
+        , "Errors":[], "EwaControlDomElementId":"ewaSyndmyExcelDiv_ctl15_ewaCtl_m_ewa", "ExcelFeatures":[1441917298, -273321732, -1688147342, -2044875792, 1183700743, 278712095, -1447034880, -2100551168, 37749953, 54558857, -2096620544, -2086438262, 356920954, -465547264, -888856059, 7888], "FlightHolder": {
+            "FlightOverride": null, "FlightId": "XLS_XLSurveyEnabled"
+        }
+        , "HostName":"OneDriveWOPI", "HostPageLoadInfo": {
+            "HostPageLoadDiagnostics": null, "IsBundleSrcReceived": false, "IsSessionCreatedByDocAspx": false
+        }
+        , "IsCrossDomain":true, "MSCCCookies":null, "MSCCEnabled":false, "MSCCMarkup":null, "MachineCluster":"SG2", "Options":[14092544], "PageGenerationMetrics": {
+            "OfficeFrameServerFirstFlushTime": 0, "OfficeFrameServerStartTime": 1526460634674, "TimeToCompleteFirstFlush": 0
+        }
+        , "RtcAllowCrossDomainAccessEnabled":true, "RtcTransportProtocol":"", "SkipAuthentication":true, "SqmQoSDataPoints":null, "TimeZone":null, "UICultureTag":"en-US", "UICultureTagLcid":1033, "UserSessionId":"aa20b6dd-aa17-4a27-a95c-ee7c54553239", "UserType":"WOPI", "WacHostId":3, "WorkbookContextJsonSourceElementId":"ewaSyndmyExcelDiv_ctl15_ewaCtl_m_workbookContextJson", "AccessTokenExpirationInMs":0, "AccessTokenExpirationPromptSeconds":600, "AccessTokenValidTo":0, "ActiveCellParameter":null, "AppSleepInterval":420, "AriaLoggingIsEnabled":true, "AssistanceContext": {
+            "AssistanceIsEnabled": true, "AssistancePaneIsEnabled": false, "AssistanceSearchUrl": "https:\/\/o15.officeredir.microsoft.com\/r\/rlidOfficeWebHelp"
+        }
+        , "BootstrapCommand":1461300262, "BrandingUIRootId":"ewaSyndmyExcelDiv_m_root", "BrowserNameAndVersion":"Wget 1.19.1", "BrowserUlsTraceLevel":50, "BuildVersion":"16.0.9413.5028", "Canary":"fyP3XzTOuGTWS6Q3b8qM0YFA6D1pceA6g36oApJs0WA=,636620574369087280", "ChromeClipboardAccessExtensionId":"ifbmcpbgkhlpfcodhjhdbllhiaomkdej", "ClipboardPromiseTimeoutInMinutes":2, "CookieTTLInMsForOpenWindow":15000, "CreateWorkbookMaxAllowedBase64Size":31457280, "DeviceName":"Other", "DirectPrintSetting": {
+            "DirectPrintEnabledForEdge": true, "DirectPrintEnabledForInternetExplorer": true, "DirectPrintImmersivePreviewPlugins": "Chrome PDF Viewer,Edge PDF Viewer", "DirectPrintIsEnabled": true, "DirectPrintMinimalSupportedEdgeVersion": "14.14393", "DirectPrintProbeIsEnabled": true, "DirectPrintSupportedMimeTypes": "application\/pdf", "DirectPrintSupportedPlugins": "Adobe Reader,Adobe PDF,Acrobat,AcroPDF.PDF,PDF.PdfCtrl"
+        }
+        , "DiscardUnifiedStringInAppModeExtended":true, "EditMode":false, "EditNotificationTimeIntervalMs":300000, "EmbedCodeConstructionData":null, "EmbedConfiguratorUrl":"https:\/\/excel.officeapps.live.com\/x\/_layouts\/xlembedconfigurator.aspx?ui=en%2DUS&rs=en%2DUS&hid=8fcff02f%2D8c36%2D4c1b%2Dbd83%2D017ec72810a0&WOPISrc=https%3A%2F%2Fwopi%2Eonedrive%2Ecom%2Fwopi%2Ffiles%2FF237152480B62616%212513&access_token=4w8GQ9bx7hsVolBI20Z087Oz9sKb93VQu3kJcAcsWgQNGz3zXVUZZ4uTWGp1%2D%2DuO0iiZjtNO6JP3Fdp0K0iN9rO4JQNonoRt7%5FCOe4IBWzjUN2EwbHhQTIGn9xTN2X4tyvNTNw4g06nCL0zMHg8nVWeA&access_token_ttl=1528275034563&sc=host%3D%26qt%3DFolders%26pt%3Dem&wdDivId=%22myExcelDiv%22&wdAllowTyping=1", "EmbedUrl":null, "EnrichmentPaneUrl":"https:\/\/enrichment.osi.office.net\/OfficeEnrichment\/web\/view\/web\/main.cshtml", "Environment":"2", "FeedbackDescription":null, "FileHandlerRelativeUri":"\/_layouts\/XlFileHandler.aspx", "FlightingSettings": {
+            "ChartAddin": "Control", "SortVersion": "Control"
+        }
+        , "FormLightBoxUrl":"https:\/\/sg2-excel.officeapps.live.com\/x\/_layouts\/xlform.aspx", "FullViewBaseUrl":null, "GetFileCopyFileHandlerRelativeUri":"\/_layouts\/GetFileCopyFileHandler.aspx", "GetMoreInfoRetryIntervalsInMs":"0,30000,60000", "GetRangeContentPrefetchDelayInMs":20, "GridPerformanceImprovementType":0, "InsertPicturUnsupportedExtensionsForLogging":[".emf", ".wmf", ".jfif", ".jpe", ".dib", ".rle", ".emz", ".wmz", ".pcz", ".eps", ".pct", ".pict", ".wpg", ".svg"], "InsertPictureMaxFileSizeBytes":20971520, "IsDataLossPreventionEnabledForUser":false, "IsSafeLinksEnabledForUser":false, "IsSqmCommandEventSourceEnabled":true, "LayoutsRelativeUri":"\/_layouts", "MaxAllowedSelectionDimensionOnOpen":10, "MaxCommandClickedEventQueueSize":70, "MaxConsecutiveSilentReloadAllowed":10, "MaxGetPolicyRetries":1, "MruPollingIntervalInMs":1200000, "MruServerReadRetryIntervalsInMs":"0,30000,60000", "MruServerWriteRetryIntervalsInMs":"0,30000,60000", "MruWriteFileIdInHeader":false, "MsFormBaseUrl":"https:\/\/forms.office.com", "NewMenuMoreTemplatesUrl":"https:\/\/go.microsoft.com\/fwlink\/?LinkID=330345", "OfficeAddinTelemetryDataSourceCode":1, "OfficeOnlineChromeExtensionId":"ndjpnladcallmjemlbaebfadecfhkepb", "OneDriveApiUrl":"https:\/\/js.live.net\/v5.0\/wl.ms.js", "OneDriveApiV72ClientId":"67e3df25-268a-4324-a550-0de1c7f97287", "OneDriveApiV72Url":"https:\/\/js.live.net\/v7.2\/OneDrive.js", "PageRefreshActivityWithoutCookies":true, "PlatformNameAndVersion":"Other ", "RenderingOptions":0, "ReportOnBlockingUIInMs":50000, "RequestedUILcid":1033, "ResourceLoggerDomainAllowList":"[\".office.net\",\".live.com\",\".live.net\",\".microsoft.com\",\".office.com\",\".office.de\",\".skypeassets.com\",\".onenote.com\",\".onenote.net\",\".office365.us\",\".office365.com\",\".officewebapps.cn\",\".outlook.cn\",\".lync.com\",\".svc.ms\",\".microsoftonline.cn\"]", "RoamingAppsControlInstallerUrl":"https:\/\/r.office.microsoft.com\/r\/rlidJolokiaIE?p1=rtm", "RoamingAppsFirefoxExtensionUrl":"https:\/\/r.office.microsoft.com\/r\/rlidJolokiaFF?p1=rtm", "RoamingAppsX86RootUrl":"https:\/\/officecdn.microsoft.com\/pr\/O15\/", "SafeLinksMaxGetPolicyBootRetries":2, "SafeLinksMaxGetPolicyOnLinkClickRetries":1, "SafeLinksUnsupportedProtocols":"[\"file:\\\/\\\/\",\"mailto:\"]", "SafeLinksUseDebugHeader":false, "SafeLinksWorkloadIdHeaderValue":"5ACBFD62-7369-432F-9340-F0FAC54410D6", "SchemaOfGetGridBlockContentResponse": {
+            "FloatingObjects": null, "Information": null, "PeriodicRefreshExpiryInSeconds": 0, "Autofilters": null, "Content": null, "FirstFloatingObject": null, "Hyperlinks": null, "NamedObjects": null, "PaneViewData": null, "Ranges": null, "RichValueFields": null, "Sparklines": null, "UsedRangeOnSheetOrNamedObject": null
+        }
+        , "SessionStartInfoJson":"", "SharedClipboardExpirationInMinutes":3600, "SharedClipboardHostingApp":"excel", "SharedClipboardHostingApps":"[\"broadcast\", \"excel\", \"onenote\", \"powerpoint\", \"view\", \"visio\", \"word-edit\", \"word-view\"]", "SharedClipboardHostingEnvironments":"[\"officeapps.live.com\", \"officeapps-df.live.com\", \"online.office.de\", \"gov.online.office365.us\", \"dod.online.office365.us\", \"partner.officewebapps.cn\"]", "SharedClipboardSchemaVersion":1, "ShortTimeFormat":"h:mm tt", "ShouldDisableNewAndOpen":false, "SlicerParameters":null, "SurveyRedirectUrl":null, "TellMeMaxRecommendedResultsToReturn":3, "ThemedBackgroundColor":"", "ThemedTextColor":"", "TimeUntilInactiveInMs":420000, "UploadToSkyDriveClientId":"1208936158", "ViewportScollExtentLimit":10000000, "VisibleItem":"", "WebServiceBase":"", "WorkbookCacheMode":1, "WorkbookCacheSchemaVersion":2
+    }
+    , "Html":"<input type=\"hidden\" name=\"__VIEWSTATE\" id=\"__VIEWSTATE\" value=\"\/wEPDwUBMGRkd4IeYuhjEDU3AF5CfuqKKbDU\/CU98kT6DwQgqH\/xxlM=\" \/>\u000d\u000a<div id=\"ewaSyndmyExcelDiv_m_root\" class=\"ewa-embed-root ewa-embed-ltr\" dir=\"ltr\">\u000d\u000a\u0009\u000d\u000a\u0009<noscript class=\"ewa-root-noscript\">\u000d\u000a\u0009\u0009Unable to load because JavaScript is disabled.  Enable JavaScript and try again.\u000d\u000a\u0009<\/noscript>\u000d\u000a\u0009<div id=\"ewaSyndmyExcelDiv_m_ewaContainer\" style=\"position:absolute;top:0;left:0;right:0;bottom:26px;\">\u000d\u000a\u0009\u0009\u000d\u000a\u0009\u0009\u000d\u000a\u000d\u000a\u000d\u000a<div id=\"ewaSyndmyExcelDiv_ctl15_ewaCtl_m_ewa\" class=\"ewa-root-ltr\" role=\"application\" dir=\"ltr\" lang=\"en-US\">\u000d\u000a\u0009\u0009\u0009\u000d\u000a\u0009<div id=\"ewaSyndmyExcelDiv_ctl15_ewaCtl_msospAFrameContainer\" class=\"msospAFrameContainer\">\u000d\u000a\u0009\u0009\u000d\u000a\u000d\u000a\u0009\u0009<input name=\"ewaSyndmyExcelDiv$ctl15$ewaCtl$m_workbookContextJson\" type=\"text\" id=\"ewaSyndmyExcelDiv_ctl15_ewaCtl_m_workbookContextJson\" style=\"display:none\" value=\"{&quot;ActiveNamedObject&quot;:&quot;&quot;,&quot;ActiveSheetName&quot;:&quot;&quot;,&quot;ArrAffinityCookieName&quot;:null,&quot;ArrAffinityCookieValue&quot;:null,&quot;ClientId&quot;:null,&quot;ClientUrl&quot;:null,&quot;CloseUri&quot;:&quot;&quot;,&quot;Configurations&quot;:1704320,&quot;CurrentVisibleSelection&quot;:null,&quot;DefaultHyperlinkStyle&quot;:null,&quot;DxDigitNormal&quot;:0,&quot;EditUrl&quot;:&quot;&quot;,&quot;Errors&quot;:null,&quot;ExcelFeatures&quot;:null,&quot;FullDocumentInfo&quot;:{&quot;BinaryConversionSuccessUrl&quot;:null,&quot;BreadcrumbBrandName&quot;:null,&quot;BreadcrumbBrandUrl&quot;:null,&quot;BreadcrumbDocName&quot;:null,&quot;BreadcrumbFolderName&quot;:null,&quot;BreadcrumbFolderUrl&quot;:null,&quot;Cid&quot;:null,&quot;CloseUrl&quot;:null,&quot;CopyAndEditUrl&quot;:null,&quot;DirectInvokeDAVUrl&quot;:null,&quot;DownloadACopyUrl&quot;:null,&quot;EmbeddingPageOrigin&quot;:null,&quot;EmbeddingPageSessionInfo&quot;:null,&quot;ExcelMashupUrl&quot;:null,&quot;FileEmbedCommandUrl&quot;:null,&quot;FileSharingUrl&quot;:null,&quot;FileVersionUrl&quot;:null,&quot;FullOptions&quot;:[0,0,0],&quot;HostCreateFormUrl&quot;:null,&quot;HostEditUrl&quot;:null,&quot;HostEmbeddedViewUrl&quot;:null,&quot;HostViewUrl&quot;:null,&quot;InteractiveReportsApiUrl&quot;:null,&quot;InteractiveReportsServiceUrl&quot;:null,&quot;IrmPolicyDescription&quot;:null,&quot;IrmPolicyTitle&quot;:null,&quot;LoggableOwnerId&quot;:null,&quot;LoggableUserId&quot;:null,&quot;MaxFileNameLength&quot;:0,&quot;O365AdPaneRedirectedURL&quot;:null,&quot;O365AdPaneShowingDuration&quot;:0,&quot;OpenInClientCommandUrl&quot;:null,&quot;PostMessageOrigin&quot;:null,&quot;PrivacyUrl&quot;:null,&quot;ReplyWithChangesUrl&quot;:null,&quot;ReportAbuseUrl&quot;:null,&quot;SafeLinksHashedUserId&quot;:null,&quot;ShareFormCommandUrl&quot;:null,&quot;SigninUrl&quot;:null,&quot;SignoutUrl&quot;:null,&quot;TermsOfUseUrl&quot;:null,&quot;WorkbookPath&quot;:null,&quot;WorkflowPostMessage&quot;:false,&quot;WorkflowType&quot;:null,&quot;WorkflowUrl&quot;:null},&quot;InitialBlockAreaTopLeft&quot;:null,&quot;InitialEditSessionHasMultipleCoauthors&quot;:false,&quot;InitialStateId&quot;:0,&quot;IsWorkbookPublished&quot;:false,&quot;MsFormId&quot;:null,&quot;NamedObjects&quot;:null,&quot;NavigationCommand&quot;:1461300262,&quot;NovMode&quot;:0,&quot;Options&quot;:0,&quot;OriginalFileId&quot;:null,&quot;PermissionFlags&quot;:343992,&quot;PrefetchedGridBlockPositions&quot;:null,&quot;RedirectReason&quot;:null,&quot;RedirectUrl&quot;:null,&quot;ReloadUrl&quot;:null,&quot;RequestId&quot;:null,&quot;SessionId&quot;:null,&quot;SessionSiteIdentifier&quot;:null,&quot;SheetTabs&quot;:null,&quot;SurveyTitle&quot;:null,&quot;TaskPaneParameters&quot;:null,&quot;TransientEditSessionToken&quot;:null,&quot;UserEmail&quot;:null,&quot;ViewSessionLoadedFromCache&quot;:false,&quot;WebExtensions&quot;:null,&quot;WorkbookFileName&quot;:null,&quot;WorkbookFileVersionId&quot;:null,&quot;WorkbookMetadataState&quot;:null,&quot;WorkbookUri&quot;:&quot;WOPIsrc=https%3A%2F%2Fwopi%2Eonedrive%2Ecom%2Fwopi%2Ffiles%2FF237152480B62616%212513&amp;access_token=4w8GQ9bx7hsVolBI20Z087Oz9sKb93VQu3kJcAcsWgQNGz3zXVUZZ4uTWGp1%2D%2DuO0iiZjtNO6JP3Fdp0K0iN9rO4JQNonoRt7%5FCOe4IBWzjUN2EwbHhQTIGn9xTN2X4tyvNTNw4g06nCL0zMHg8nVWeA&amp;access_token_ttl=1528275034563&amp;sc=host%3D%26qt%3DFolders%26pt%3Dem&quot;}\" \/>\u000d\u000a\u0009\u0009<div id=\"ewaSyndmyExcelDiv_ctl15_ewaCtl_headerDiv\">\u000d\u000a\u0009\u0009\u0009<div id=\"ewaSyndmyExcelDiv_ctl15_ewaCtl_infoBarDiv\">\u000d\u000a\u0009\u0009\u0009\u0009\u000d\u000a\u0009\u0009\u0009<\/div>\u000d\u000a\u0009\u0009\u0009\u000d\u000a\u0009\u0009\u0009\u000d\u000a\u0009\u0009\u0009<div id=\"ewaSyndmyExcelDiv_ctl15_ewaCtl_businessBar\" aria-live=\"assertive\"><\/div>\u000d\u000a\u0009\u0009\u0009<div id=\"ewaSyndmyExcelDiv_ctl15_ewaCtl_m_formulaBar\"><\/div>\u000d\u000a\u0009\u0009<\/div>\u000d\u000a\u0009\u0009<div id=\"ewaSyndmyExcelDiv_ctl15_ewaCtl_clientAreaDiv\" class=\"ewa-clientarea ewa-clientarea-read\" style=\"top:0px;\">\u000d\u000a\u0009\u0009\u0009<div id=\"ewaSyndmyExcelDiv_ctl15_ewaCtl_m_parametersTaskPane_m_root\" class=\"ewa-ptp-ltr ewa-ptp-border-ltr\" dir=\"ltr\" dir=\"ltr\" style=\"display:none\">\u000d\u000a\u0009\u0009\u0009\u0009\u000d\u000a\u000d\u000a\u0009\u0009\u0009<\/div>\u000d\u000a\u000d\u000a\u0009\u0009\u0009<div id=\"ewaSyndmyExcelDiv_ctl15_ewaCtl_contentAreaDiv\" role=\"main\" class=\"ewa-contentarea\">\u000d\u000a\u000d\u000a\u0009\u0009\u0009\u0009<textarea name=\"ewaSyndmyExcelDiv$ctl15$ewaCtl$gridKeyboardInput\" id=\"ewaSyndmyExcelDiv_ctl15_ewaCtl_gridKeyboardInput\" spellcheck=\"false\" autocomplete=\"false\" autocorrect=\"off\" wrap=\"virtual\" class=\"ewa-gridKeyHandler\"><\/textarea>\u000d\u000a\u0009\u0009\u0009\u0009<div id=\"ewaSyndmyExcelDiv_ctl15_ewaCtl_gridDiv\" class=\"ewa-grid-ltr\"><\/div>\u000d\u000a\u0009\u0009\u0009\u0009<div id=\"ewaSyndmyExcelDiv_ctl15_ewaCtl_m_sheetTabBar\" style=\"display:none;visibility:false\" role=\"presentation\"><\/div> \u000d\u000a\u0009\u0009\u0009\u0009\u000d\u000a\u0009\u0009\u0009<\/div>\u000d\u000a\u0009\u0009\u0009<div id=\"ewaSyndmyExcelDiv_ctl15_ewaCtl_statusBarContainer\" role=\"presentation\"><\/div>\u000d\u000a\u0009\u0009<\/div>\u000d\u000a\u0009<\/div>\u000d\u000a\u000d\u000a\u0009\u0009<\/div>\u000d\u000a<input style=\"display:none\" id=\"__spPickerHasReturnValue\" type=\"text\" value=\"0\" \/>\u000d\u000a<input style=\"display:none\" id=\"__spPickerReturnValueHolder\" type=\"text\" value=\"0\" \/>\u000d\u000a<script type=\"text\/javascript\"><\/script><input name=\"ewaSyndmyExcelDiv$ctl15$ewaSyndmyExcelDiv_ctl15_ewaCtl_m_ewa_m_postOpenWorkbookContextJson\" type=\"hidden\" id=\"ewaSyndmyExcelDiv_ctl15_ewaCtl_m_ewa_m_postOpenWorkbookContextJson\" value=\"{&quot;ActiveNamedObject&quot;:&quot;&quot;,&quot;ActiveSheetName&quot;:&quot;List&quot;,&quot;ArrAffinityCookieName&quot;:&quot;SG2-Excel-ARRAffinity&quot;,&quot;ArrAffinityCookieValue&quot;:&quot;aefae159a095b90a296bc53db865c1b756484a3fb1ac30c85f8c234b7af66966&quot;,&quot;ClientId&quot;:null,&quot;ClientUrl&quot;:&quot;&quot;,&quot;CloseUri&quot;:&quot;&quot;,&quot;Configurations&quot;:1704848,&quot;CurrentVisibleSelection&quot;:{&quot;ActiveCellLeft&quot;:4,&quot;ActiveCellTop&quot;:6,&quot;ScrollableLeftOffset&quot;:0,&quot;ScrollableTopOffset&quot;:0,&quot;SelectionBottom&quot;:6,&quot;SelectionLeft&quot;:4,&quot;SelectionRight&quot;:4,&quot;SelectionTop&quot;:6},&quot;DefaultHyperlinkStyle&quot;:&quot;color:#1CA1C4;text-decoration:underline;&quot;,&quot;DxDigitNormal&quot;:8,&quot;EditUrl&quot;:&quot;&quot;,&quot;Errors&quot;:[],&quot;ExcelFeatures&quot;:[1441917298,-290098948,-1688147342,-2044875792,1183696647,278712095,-1447034880,-2100551168,37749953,54558857,-2096620544,-2086438262,356920954,-465547264,-888856059,7888],&quot;FullDocumentInfo&quot;:{&quot;BinaryConversionSuccessUrl&quot;:&quot;&quot;,&quot;BreadcrumbBrandName&quot;:&quot;OneDrive&quot;,&quot;BreadcrumbBrandUrl&quot;:&quot;&quot;,&quot;BreadcrumbDocName&quot;:&quot;Book.xlsx&quot;,&quot;BreadcrumbFolderName&quot;:&quot;&quot;,&quot;BreadcrumbFolderUrl&quot;:&quot;&quot;,&quot;Cid&quot;:&quot;&quot;,&quot;CloseUrl&quot;:&quot;&quot;,&quot;CopyAndEditUrl&quot;:&quot;&quot;,&quot;DirectInvokeDAVUrl&quot;:&quot;&quot;,&quot;DownloadACopyUrl&quot;:&quot;https:\\\/\\\/onedrive.live.com\\\/redir?resid=F237152480B62616%212513&amp;authkey=%21AKixCUeyYf31T2c&amp;page=Download&quot;,&quot;EmbeddingPageOrigin&quot;:&quot;&quot;,&quot;EmbeddingPageSessionInfo&quot;:&quot;&quot;,&quot;ExcelMashupUrl&quot;:null,&quot;FileEmbedCommandUrl&quot;:&quot;&quot;,&quot;FileSharingUrl&quot;:&quot;&quot;,&quot;FileVersionUrl&quot;:&quot;&quot;,&quot;FullOptions&quot;:[1582776352,-1633708587,20],&quot;HostCreateFormUrl&quot;:&quot;&quot;,&quot;HostEditUrl&quot;:&quot;&quot;,&quot;HostEmbeddedViewUrl&quot;:&quot;https:\\\/\\\/onedrive.live.com\\\/embed?resid=F237152480B62616%212513&amp;authkey=%21AKixCUeyYf31T2c&amp;em=2&quot;,&quot;HostViewUrl&quot;:&quot;https:\\\/\\\/onedrive.live.com\\\/redir?resid=F237152480B62616%212513&amp;authkey=%21AKixCUeyYf31T2c&amp;page=View&quot;,&quot;InteractiveReportsApiUrl&quot;:&quot;&quot;,&quot;InteractiveReportsServiceUrl&quot;:&quot;&quot;,&quot;IrmPolicyDescription&quot;:&quot;&quot;,&quot;IrmPolicyTitle&quot;:&quot;&quot;,&quot;LoggableOwnerId&quot;:&quot;f237152480b62616&quot;,&quot;LoggableUserId&quot;:&quot;&quot;,&quot;MaxFileNameLength&quot;:250,&quot;O365AdPaneRedirectedURL&quot;:&quot;https:\\\/\\\/www.microsoftstore.com.cn\\\/cart\\\/add\\\/qq2-00009?WT.mc_id=Weiyun{0}_o365personal_cart&quot;,&quot;O365AdPaneShowingDuration&quot;:60,&quot;OpenInClientCommandUrl&quot;:&quot;&quot;,&quot;PostMessageOrigin&quot;:&quot;https:\\\/\\\/onedrive.live.com\\\/&quot;,&quot;PrivacyUrl&quot;:&quot;https:\\\/\\\/go.microsoft.com\\\/fwlink\\\/?LinkId=521839&quot;,&quot;ReplyWithChangesUrl&quot;:&quot;&quot;,&quot;ReportAbuseUrl&quot;:&quot;https:\\\/\\\/go.microsoft.com\\\/fwlink\\\/?LinkID=85433&quot;,&quot;SafeLinksHashedUserId&quot;:&quot;e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855&quot;,&quot;ShareFormCommandUrl&quot;:&quot;&quot;,&quot;SigninUrl&quot;:&quot;https:\\\/\\\/login.live.com\\\/login.srf?wa=wsignin1.0&amp;rpsnv=13&amp;ct=1526460634&amp;rver=6.7.6631.0&amp;wp=MBI_SSL&amp;wreply=https:%2F%2Fonedrive.live.com%2Fredir%3Fresid%3DF237152480B62616%25212513%26authkey%3D%2521AKixCUeyYf31T2c%26page%3DView&amp;lc=1033&amp;id=281053&amp;cbcxt=sky&amp;lw=1&amp;fl=easi2&quot;,&quot;SignoutUrl&quot;:&quot;&quot;,&quot;TermsOfUseUrl&quot;:&quot;https:\\\/\\\/go.microsoft.com\\\/fwlink\\\/p\\\/?LinkID=316967&quot;,&quot;WorkbookPath&quot;:null,&quot;WorkflowPostMessage&quot;:false,&quot;WorkflowType&quot;:&quot;None&quot;,&quot;WorkflowUrl&quot;:&quot;&quot;},&quot;InitialBlockAreaTopLeft&quot;:{&quot;X&quot;:0,&quot;Y&quot;:0,&quot;PaneType&quot;:1},&quot;InitialEditSessionHasMultipleCoauthors&quot;:false,&quot;InitialStateId&quot;:0,&quot;IsWorkbookPublished&quot;:false,&quot;MsFormId&quot;:null,&quot;NamedObjects&quot;:[{&quot;Attributes&quot;:0,&quot;Height&quot;:29,&quot;ImageId&quot;:null,&quot;Name&quot;:&quot;ColumnTitle1&quot;,&quot;NamedStringRefersTo&quot;:null,&quot;ObjectId&quot;:0,&quot;PaneViewData&quot;:null,&quot;SheetName&quot;:&quot;List&quot;,&quot;Type&quot;:3,&quot;UsedRange&quot;:{&quot;FirstColumn&quot;:1,&quot;FirstRow&quot;:2,&quot;LastColumn&quot;:1,&quot;LastRow&quot;:2,&quot;RangeType&quot;:1},&quot;Width&quot;:143,&quot;Xluid&quot;:null},{&quot;Attributes&quot;:48,&quot;Height&quot;:189,&quot;ImageId&quot;:null,&quot;Name&quot;:&quot;List&quot;,&quot;NamedStringRefersTo&quot;:null,&quot;ObjectId&quot;:2,&quot;PaneViewData&quot;:null,&quot;SheetName&quot;:&quot;List&quot;,&quot;Type&quot;:2,&quot;UsedRange&quot;:{&quot;FirstColumn&quot;:1,&quot;FirstRow&quot;:2,&quot;LastColumn&quot;:3,&quot;LastRow&quot;:6,&quot;RangeType&quot;:1},&quot;Width&quot;:563,&quot;Xluid&quot;:&quot;{00000000-000C-0000-FFFF-FFFF00000000}&quot;},{&quot;Attributes&quot;:0,&quot;Height&quot;:29,&quot;ImageId&quot;:null,&quot;Name&quot;:&quot;List!Print_Titles&quot;,&quot;NamedStringRefersTo&quot;:null,&quot;ObjectId&quot;:0,&quot;PaneViewData&quot;:null,&quot;SheetName&quot;:&quot;List&quot;,&quot;Type&quot;:3,&quot;UsedRange&quot;:{&quot;FirstColumn&quot;:0,&quot;FirstRow&quot;:2,&quot;LastColumn&quot;:16383,&quot;LastRow&quot;:2,&quot;RangeType&quot;:1},&quot;Width&quot;:1179893,&quot;Xluid&quot;:null}],&quot;NavigationCommand&quot;:1461300262,&quot;NovMode&quot;:0,&quot;Options&quot;:12,&quot;OriginalFileId&quot;:null,&quot;PermissionFlags&quot;:360443,&quot;PrefetchedGridBlockPositions&quot;:null,&quot;RedirectReason&quot;:null,&quot;RedirectUrl&quot;:null,&quot;ReloadUrl&quot;:&quot;https:\\\/\\\/onedrive.live.com\\\/redir?resid=F237152480B62616%212513&amp;authkey=%21AKixCUeyYf31T2c&amp;page=View&quot;,&quot;RequestId&quot;:null,&quot;SessionId&quot;:&quot;12.81d8c70cb13a1.A80.1.V25.15922x8PpkFLtQsYY5cCsS2f614.5.en-US5.en-US23.f237152480b62616-Public1.S1.N14.16.0.9413.502814.5.en-US5.en-US1.V1.N0.1.S&quot;,&quot;SessionSiteIdentifier&quot;:&quot;66cbdf26-4b36-4e92-905f-e97deae1c6d4&quot;,&quot;SheetTabs&quot;:[{&quot;AllowSheetProtectionFeatures&quot;:0,&quot;MasterPaneFirstVisibleColumn&quot;:1,&quot;MasterPaneFirstVisibleRow&quot;:1,&quot;PaneViewData&quot;:null,&quot;SelectionRangeInformation&quot;:{&quot;ActiveCellLeft&quot;:4,&quot;ActiveCellTop&quot;:6,&quot;ScrollableLeftOffset&quot;:0,&quot;ScrollableTopOffset&quot;:0,&quot;SelectionBottom&quot;:6,&quot;SelectionLeft&quot;:4,&quot;SelectionRight&quot;:4,&quot;SelectionTop&quot;:6},&quot;SheetId&quot;:&quot;{00000000-0001-0000-0000-000000000000}&quot;,&quot;SheetName&quot;:&quot;List&quot;,&quot;SheetOptions&quot;:20,&quot;SheetType&quot;:0,&quot;TabColor&quot;:&quot;#1C639E&quot;,&quot;Visible&quot;:0}],&quot;SurveyTitle&quot;:null,&quot;TaskPaneParameters&quot;:null,&quot;TransientEditSessionToken&quot;:null,&quot;UserEmail&quot;:null,&quot;ViewSessionLoadedFromCache&quot;:false,&quot;WebExtensions&quot;:null,&quot;WorkbookFileName&quot;:&quot;Book.xlsx&quot;,&quot;WorkbookFileVersionId&quot;:&quot;aRjIzNzE1MjQ4MEI2MjYxNiEyNTEzLjIx&quot;,&quot;WorkbookMetadataState&quot;:{&quot;MetadataVersion&quot;:0,&quot;ServerEventVersion&quot;:0},&quot;WorkbookUri&quot;:&quot;WOPIsrc=https%3A%2F%2Fwopi%2Eonedrive%2Ecom%2Fwopi%2Ffiles%2FF237152480B62616%212513&amp;access_token=4w8GQ9bx7hsVolBI20Z087Oz9sKb93VQu3kJcAcsWgQNGz3zXVUZZ4uTWGp1%2D%2DuO0iiZjtNO6JP3Fdp0K0iN9rO4JQNonoRt7%5FCOe4IBWzjUN2EwbHhQTIGn9xTN2X4tyvNTNw4g06nCL0zMHg8nVWeA&amp;access_token_ttl=1528275034563&amp;sc=host%3D%26qt%3DFolders%26pt%3Dem&quot;}\" \/><script type=\"text\/javascript\">window._ewaRenderCalled = false;window.ewarender = function() {if(typeof(_Ewa)!='undefined' && typeof(_Ewa.Gim)!='undefined' && typeof(_Ewa.Gim.nwcr)!='undefined' && !window._ewaRenderCalled) {_Ewa.Gim.nwcr('ewaSyndmyExcelDiv_ctl15_ewaCtl_m_ewa', 'ewaSyndmyExcelDiv_ctl15_ewaCtl_m_ewa_m_postOpenWorkbookContextJson', 'ewaSyndmyExcelDiv_ctl15_ewaCtl_m_workbookContextJson');window._ewaRenderCalled = true;}; }; window.ewarender();<\/script><style type=\"text\/css\">@font-face { font-family: THSarabunPSK; src: local('THSarabunPSK'), url('https:\/\/fs-edog.microsoft.com\/fs\/4.2\/rawguids\/40796829544'); }<\/style>\u000d\u000a\u0009\u000d\u000a\u0009<\/div>\u000d\u000a\u0009<div id=\"ewaSyndmyExcelDiv_m_ewaEmbedBackstage\" role=\"alert\" class=\"ewa-embed-backstage-root ewa-hidden\">\u000d\u000a\u0009\u0009<div class=\"ewa-embed-backstage-background\"><\/div>\u000d\u000a\u0009\u0009<div class=\"ewa-embed-header\">\u000d\u000a\u0009\u0009\u0009<a id=\"ewaSyndmyExcelDiv_m_closeButton\" tabindex=\"0\" role=\"button\" class=\"ewa-embed-close-button ewa-embed-anchor-button\" onclick=\"return false;\"><div class=\"clip16x16\">\u000d\u000a\u0009\u0009<img src=\"https:\/\/c1-excel-15.cdn.office.net:443\/x\/s\/1694135028__layouts\/Resources\/ewaembed.png\" class=\"ewaembed_close\" alt=\"Close\" title=\"Close\" \/>\u000d\u000a\u0009<\/div><\/a>\u000d\u000a\u0009\u0009\u0009<div id=\"ewaSyndmyExcelDiv_m_filenameDiv\" role=\"heading\" class=\"ewa-embed-filename\"><\/div>\u000d\u000a\u0009\u0009<\/div>\u000d\u000a\u0009\u0009<div class=\"ewa-embed-table-cont\">\u000d\u000a\u0009\u0009\u0009\u000d\u000a\u0009\u0009\u0009<table id=\"ewaSyndmyExcelDiv_m_divSyndicationContent\" style=\"visibility:hidden\">\u000d\u000a\u0009\u0009<tr id=\"ewaSyndmyExcelDiv_m_divSyndicationMessageContainer\" class=\"ewa-embed-divsynd-message\">\u000d\u000a\u0009\u0009\u0009<td class=\"ewa-embed-info-icon\">\u000d\u000a\u0009\u0009\u0009\u0009\u0009\u0009<div class=\"clip32x32\">\u000d\u000a\u0009\u0009\u0009\u0009<img src=\"https:\/\/c1-excel-15.cdn.office.net:443\/x\/s\/1694135028__layouts\/Resources\/1033\/EwaCommon.png\" class=\"ewaboot_info32\" alt=\"Learn more about how you can put Excel on your website\" title=\"Learn more about how you can put Excel on your website\" \/>\u000d\u000a\u0009\u0009\u0009<\/div>\u000d\u000a\u0009\u0009\u0009\u0009\u0009<\/td>\u000d\u000a\u0009\u0009\u0009<td class=\"ewa-embed-message\">\u000d\u000a\u0009\u0009\u0009\u0009\u0009\u0009<a id=\"ewaSyndmyExcelDiv_m_divSyndicationInfoMessage\" tabindex=\"0\" role=\"link\" onclick=\"return false;\">Learn more about how you can put Excel on your website<\/a>\u000d\u000a\u0009\u0009\u0009\u0009\u0009<\/td>\u000d\u000a\u0009\u0009<\/tr>\u000d\u000a\u0009\u0009<tr id=\"ewaSyndmyExcelDiv_m_divSyndicationFeedbackContainer\" class=\"ewa-embed-divsynd-message\">\u000d\u000a\u0009\u0009\u0009<td class=\"ewa-embed-info-icon\">\u000d\u000a\u0009\u0009\u0009\u0009\u0009\u0009<div class=\"clip32x32\">\u000d\u000a\u0009\u0009\u0009\u0009<img src=\"https:\/\/c1-excel-15.cdn.office.net:443\/x\/s\/1694135028__layouts\/Resources\/ewaembed.png\" class=\"ewaembed_feedbackbig\" alt=\"Tell Microsoft your thoughts about using this embedded spreadsheet.\" title=\"Tell Microsoft your thoughts about using this embedded spreadsheet.\" \/>\u000d\u000a\u0009\u0009\u0009<\/div>\u000d\u000a\u0009\u0009\u0009\u0009\u0009<\/td>\u000d\u000a\u0009\u0009\u0009<td class=\"ewa-embed-message\">\u000d\u000a\u0009\u0009\u0009\u0009\u0009\u0009<a id=\"ewaSyndmyExcelDiv_m_divSyndicationFeedbackLink\" tabindex=\"0\" role=\"link\" onclick=\"return false;\">Tell Microsoft your thoughts about using this embedded spreadsheet.<\/a>\u000d\u000a\u0009\u0009\u0009\u0009\u0009<\/td>\u000d\u000a\u0009\u0009<\/tr>\u000d\u000a\u0009<\/table>\u000d\u000a\u0009\u000d\u000a\u0009\u0009<\/div>\u000d\u000a\u0009\u0009<div class=\"ewa-embed-privacy-terms-links\">\u000d\u000a\u0009\u0009\u0009<a id=\"ewaSyndmyExcelDiv_m_termsLink\" tabindex=\"0\" class=\"ewa-hidden\">Terms of Use<\/a>\u000d\u000a\u0009\u0009\u0009<a id=\"ewaSyndmyExcelDiv_m_privacyLink\" tabindex=\"0\" class=\"ewa-hidden\">Privacy and Cookies<\/a>\u000d\u000a\u0009\u0009<\/div>\u000d\u000a\u0009<\/div>\u000d\u000a\u0009<div id=\"ewaSyndmyExcelDiv_m_ewaEmbedViewerBar\" class=\"ewa-embed-footer ewaembed_gradientBG\" style=\"background-image:url(https:\/\/c1-excel-15.cdn.office.net:443\/x\/s\/1694135028__layouts\/Resources\/ewaembed.png);\">\u000d\u000a\u0009\u0009<a id=\"ewaSyndmyExcelDiv_m_brandingAnchor\" tabindex=\"0\" role=\"link\" class=\"ewa-embed-branding-anchor\" onclick=\"window.open(&#39;\/\/r.office.microsoft.com\/r\/rlidExcelEmbedView&#39;); return false;\" href=\"#\"><div style=\"overflow:hidden;\">\u000d\u000a\u0009\u0009<img src=\"https:\/\/c1-excel-15.cdn.office.net:443\/x\/s\/1694135028__layouts\/Resources\/excelembed28.png\" alt=\"Microsoft Excel Online Preview\" height=\"24\" width=\"24\" \/>\u000d\u000a\u0009<\/div><\/a>\u000d\u000a\u0009\u0009<div class=\"ewa-embed-buttons\">\u000d\u000a\u0009\u0009\u0009\u000d\u000a\u0009\u0009\u0009<a id=\"ewaSyndmyExcelDiv_m_feedbackAnchor\" tabindex=\"0\" role=\"button\" class=\"ewa-embed-anchor-button\" onclick=\"return false;\"><div class=\"clip22x22\">\u000d\u000a\u0009\u0009<img src=\"https:\/\/c1-excel-15.cdn.office.net:443\/x\/s\/1694135028__layouts\/Resources\/ewaembed.png\" class=\"ewaembed_feedback\" alt=\"Tell Microsoft your thoughts about using this embedded spreadsheet.\" title=\"Tell Microsoft your thoughts about using this embedded spreadsheet.\" \/>\u000d\u000a\u0009<\/div><\/a>\u000d\u000a\u0009\u0009\u0009<a id=\"ewaSyndmyExcelDiv_m_backstageAnchor\" tabindex=\"0\" role=\"button\" class=\"ewa-embed-anchor-button\" onclick=\"return false;\"><div class=\"clip22x22\">\u000d\u000a\u0009\u0009<img src=\"https:\/\/c1-excel-15.cdn.office.net:443\/x\/s\/1694135028__layouts\/Resources\/ewaembed.png\" class=\"ewaembed_backstage\" alt=\"Information about this workbook\" title=\"Information about this workbook\" \/>\u000d\u000a\u0009<\/div><\/a>\u000d\u000a\u0009\u0009\u0009\u000d\u000a\u0009\u0009<\/div>\u000d\u000a\u0009<\/div>\u000d\u000a\u000d\u000a<\/div>\u000d\u000a\u000d\u000a<input type=\"hidden\" name=\"__VIEWSTATEGENERATOR\" id=\"__VIEWSTATEGENERATOR\" value=\"C21772F6\" \/>\u000d\u000a<input type=\"hidden\" name=\"__EVENTVALIDATION\" id=\"__EVENTVALIDATION\" value=\"\/wEdAARVucNryu81TDhXLdQ+PuNoy73Va8MWKBon4SeJc4XbU37Kn3p2Vy5HG8XlBt4i22xtpWKp\/kc1xRsZCfXuifaaIURTZqbonnJ3c3KgB3WDiTNXcSHY94DPR74o46jyVeY=\" \/>", "PlatformData": {
+        "ImageClusters":[ {
+            "ImageName": "EwaCommon.png", "ImagePath": "https:\/\/c1-excel-15.cdn.office.net:443\/x\/s\/1694135028__layouts\/Resources\/1033\/EwaCommon.png", "Localizable": true, "SubstitutionToken": "EWA_COMMON_CLUSTER", "Type": 0
+        }
+        , {
+            "ImageName": "EwaEdit.png", "ImagePath": "https:\/\/c1-excel-15.cdn.office.net:443\/x\/s\/1694135028__layouts\/Resources\/1033\/EwaEdit.png", "Localizable": true, "SubstitutionToken": "EWA_EDIT_CLUSTER", "Type": 1
+        }
+        , {
+            "ImageName": "ewais.png", "ImagePath": "https:\/\/c1-excel-15.cdn.office.net:443\/x\/s\/1694135028__layouts\/Resources\/1033\/ewais.png", "Localizable": true, "SubstitutionToken": "", "Type": 2
+        }
+        , {
+            "ImageName": "EwaOther.png", "ImagePath": "https:\/\/c1-excel-15.cdn.office.net:443\/x\/s\/1694135028__layouts\/Resources\/1033\/EwaOther.png", "Localizable": true, "SubstitutionToken": "EWA_OTHER_CLUSTER", "Type": 3
+        }
+        , {
+            "ImageName": "EwaRibbonChart.png", "ImagePath": "https:\/\/c1-excel-15.cdn.office.net:443\/x\/s\/1694135028__layouts\/Resources\/EwaRibbonChart.png", "Localizable": false, "SubstitutionToken": "EWA_CHART_TAB_CLUSTER", "Type": 4
+        }
+        , {
+            "ImageName": "EwaRibbonInsert.png", "ImagePath": "https:\/\/c1-excel-15.cdn.office.net:443\/x\/s\/1694135028__layouts\/Resources\/EwaRibbonInsert.png", "Localizable": false, "SubstitutionToken": "EWA_INSERT_TAB_CLUSTER", "Type": 5
+        }
+        , {
+            "ImageName": "EwaRibbonData.png", "ImagePath": "https:\/\/c1-excel-15.cdn.office.net:443\/x\/s\/1694135028__layouts\/Resources\/1033\/EwaRibbonData.png", "Localizable": true, "SubstitutionToken": "EWA_DATA_TAB_CLUSTER", "Type": 11
+        }
+        , {
+            "ImageName": "EwaRibbonReview.png", "ImagePath": "https:\/\/c1-excel-15.cdn.office.net:443\/x\/s\/1694135028__layouts\/Resources\/EwaRibbonReview.png", "Localizable": false, "SubstitutionToken": "EWA_REVIEW_TAB_CLUSTER", "Type": 12
+        }
+        , {
+            "ImageName": "EwaRibbonView.png", "ImagePath": "https:\/\/c1-excel-15.cdn.office.net:443\/x\/s\/1694135028__layouts\/Resources\/EwaRibbonView.png", "Localizable": false, "SubstitutionToken": "EWA_VIEW_TAB_CLUSTER", "Type": 7
+        }
+        , {
+            "ImageName": "EwaMenu.png", "ImagePath": "https:\/\/c1-excel-15.cdn.office.net:443\/x\/s\/1694135028__layouts\/Resources\/1033\/EwaMenu.png", "Localizable": true, "SubstitutionToken": "EWA_MENU_CLUSTER", "Type": 8
+        }
+        , {
+            "ImageName": "EwaFieldList.png", "ImagePath": "https:\/\/c1-excel-15.cdn.office.net:443\/x\/s\/1694135028__layouts\/Resources\/EwaFieldList.png", "Localizable": false, "SubstitutionToken": "EWA_FIELDLIST_CLUSTER", "Type": 9
+        }
+        , {
+            "ImageName": "EwaNov.png", "ImagePath": "https:\/\/c1-excel-15.cdn.office.net:443\/x\/s\/1694135028__layouts\/Resources\/EwaNov.png", "Localizable": false, "SubstitutionToken": "EWA_NOV_CLUSTER", "Type": 10
+        }
+        , {
+            "ImageName": "EwaDialogs.png", "ImagePath": "https:\/\/c1-excel-15.cdn.office.net:443\/x\/s\/1694135028__layouts\/Resources\/1033\/EwaDialogs.png", "Localizable": true, "SubstitutionToken": "", "Type": 13
+        }
+        , {
+            "ImageName": "progress.gif", "ImagePath": "https:\/\/c1-excel-15.cdn.office.net:443\/x\/s\/1694135028__layouts\/Resources\/1033\/progress.gif", "Localizable": true, "SubstitutionToken": "EWA_SPINNER_CLUSTER", "Type": 14
+        }
+        ], "ResourceURIs":["nov", "ts", "ev", "evc", "", "acc", "bi", "tp", "tm", "tmcore", "cl", "rt", "", "kpae", "kmhv", "kxta", "kffa", "nav", "rn", "om", "commentpane", "commonui", "agave", "anonymouscreation", "cuixas", "gridprefetcher", "shell", "chat", "AccInfrequent", "tlv", "cardview", "pi", "calc", "safelinks", "le", "policy", "https:\/\/c1-excel-15.cdn.office.net:443\/x\/s\/1694135028__layouts\/App_Scripts\/OsfRuntimeExcelWac.js", "https:\/\/c1-excel-15.cdn.office.net:443\/x\/s\/1694135028__layouts\/App_Scripts\/jquery.js", "https:\/\/c1-excel-15.cdn.office.net:443\/x\/s\/1694135028__layouts\/App_Scripts\/es6-promise.auto.min.js", "https:\/\/c1-excel-15.cdn.office.net:443\/x\/s\/1694135028__layouts\/App_Scripts\/excelOnline.min.js", "https:\/\/c1-excel-15.cdn.office.net:443\/x\/s\/1694135028__layouts\/App_Scripts\/Ewa.bootcomplete.js", "https:\/\/c1-excel-15.cdn.office.net:443\/x\/s\/1694135028__layouts\/App_Scripts\/numberFormattingCalculator.min.js", "https:\/\/c1-excel-15.cdn.office.net:443\/x\/s\/1694135028__layouts\/App_Scripts\/morphdom.min.js", "https:\/\/c1-excel-15.cdn.office.net:443\/x\/s\/1694135028__layouts\/App_Scripts\/sharedcomments.min.js", "https:\/\/c1-excel-15.cdn.office.net:443\/x\/s\/1694135028__layouts\/App_Scripts\/cardviewui.min.js", "https:\/\/c1-excel-15.cdn.office.net:443\/x\/s\/1694135028__layouts\/App_Scripts\/copyPasteInfra.min.js", "https:\/\/c1-excel-15.cdn.office.net:443\/x\/s\/1694135028__layouts\/App_Scripts\/clipboardPlatform.min.js", "https:\/\/c1-excel-15.cdn.office.net:443\/x\/s\/1694135028__layouts\/App_Scripts\/excelOnlineCalc.min.js", "https:\/\/ecs-SEA.analysis.windows.net\/ReportServer\/InteractiveReportAPI.js", "https:\/\/c1-excel-15.cdn.office.net:443\/x\/s\/1694135028__layouts\/App_Scripts\/Ewa.ta.js", "https:\/\/c1-excel-15.cdn.office.net:443\/x\/s\/1694135028__layouts\/App_Scripts\/1033\/Ewa.ReadToolbar.js", "https:\/\/c1-excel-15.cdn.office.net:443\/x\/s\/1694135028__layouts\/App_Scripts\/1033\/Ewa.Ribbon.js", "https:\/\/c1-excel-15.cdn.office.net:443\/x\/s\/1694135028__layouts\/App_Scripts\/1033\/Ewa.StatusBar.js", "https:\/\/c1-excel-15.cdn.office.net:443\/x\/s\/1694135028__layouts\/App_Scripts\/1033\/Ewa.Floatie.js", "https:\/\/c1-excel-15.cdn.office.net:443\/x\/s\/1694135028__layouts\/App_Scripts\/1033\/Ewa.CommonIntl.js", "https:\/\/c1-excel-15.cdn.office.net:443\/x\/s\/1694135028__layouts\/App_Scripts\/1033\/TellMe.Strings.Wac.js", "https:\/\/c1-excel-15.cdn.office.net:443\/x\/s\/1694135028__layouts\/App_Scripts\/1033\/Excel.Wac.TellMeModel.js", "https:\/\/c1-excel-15.cdn.office.net:443\/x\/s\/1694135028__layouts\/App_Scripts\/Excel.Wac.TellMeSuggestionModel.js", "https:\/\/c1-excel-15.cdn.office.net:443\/x\/s\/1694135028__layouts\/Resources\/1033\/BIExplore.css", "https:\/\/c1-excel-15.cdn.office.net:443\/x\/s\/1694135028__layouts\/Resources\/1033\/EwrNov.css", "https:\/\/c1-excel-15.cdn.office.net:443\/x\/s\/1694135028__layouts\/Resources\/1033\/EwaOther.png", "https:\/\/c1-excel-15.cdn.office.net:443\/x\/s\/1694135028__layouts\/Resources\/1033\/ewr080.png", "https:\/\/c1-excel-15.cdn.office.net:443\/x\/s\/1694135028__layouts\/Resources\/1033\/EmptyPivotImage.png", "https:\/\/c1-excel-15.cdn.office.net:443\/x\/s\/1694135028__layouts\/Resources\/1033\/progress16.gif", "https:\/\/c1-excel-15.cdn.office.net:443\/x\/s\/1694135028__layouts\/Resources\/1033\/moe_default_icon.png", "https:\/\/c1-excel-15.cdn.office.net:443\/x\/s\/1694135028__layouts\/Resources\/1033\/agavedefaulticon96x96.png", "https:\/\/c1-excel-15.cdn.office.net:443\/x\/s\/1694135028__layouts\/Resources\/1033\/progress.gif", null, "https:\/\/webtoad.corp.microsoft.com\/Scripts\/TestHarness.js", "https:\/\/c1-excel-15.cdn.office.net:443\/x\/s\/1694135028__layouts\/Resources\/1033\/formatpainterobject.cur", "https:\/\/c1-excel-15.cdn.office.net:443\/x\/s\/1694135028__layouts\/Resources\/1033\/rotatehandlecursor.cur"], "StaticContentUrlPrefix":"https:\/\/c1-excel-15.cdn.office.net:443\/x\/s\/1694135028_", "LayoutsContentUrlPrefix":"https:\/\/excel.officeapps.live.com\/x\/_layouts", "ServerUriBase":"https:\/\/sg2-excel.officeapps.live.com\/x", "StaticContentQueryParameter":"", "CommonImageBase":"_layouts\/Resources\/1033\/", "UICultureTag":"en-US", "UICultureTagLcid":1033, "OsfOmexBaseUrl":"https:\/\/store.office.com", "OneDriveCatalogBaseApiUrl":"https:\/\/api.onedrive.com\/v1.0\/drive", "DevCatalogUrl":"http:\/\/localhost:7010\/devcatalog", "InteractiveReportServiceUrl":"https:\/\/ecs-sea.analysis.windows.net\/ReportServer\/PowerView.html?ServiceName=ExcelServices&culture=en-US&uiculture=en-US#ViewMode=ExcelO365&DeferredInitialization=true&Fit=true&PreviewBar=false&BackgroundColor=White&AllowSectionNavigation=false&AllowEditViewMode=false&AllowFullScreenViewMode=false&EnableKeepAlive=true", "InteractiveReportApiUrl":"https:\/\/ecs-SEA.analysis.windows.net\/ReportServer\/InteractiveReportAPI.js", "OfferPowerBiTrialUrl":"https:\/\/portal.office.com\/Start?sku=a403ebcc-fae0-4ca2-8c8c-7a907fd6c235&pbi_source=pbiewa", "OfferPowerBiTrialCompleteSignUpParameter":"https%3A%2F%2Fpreview.powerbi.com", "FirstPartyAddInManifestCDN":"https:\/\/contentstorage.osi.office.net"
+    }
+}
+
+)
+
+
+</script>
+-->
+
+
+<!-- * This code uses the Microsoft Office Excel Javascript object model to programmatically insert the
+   * Excel Web App into a div with id=myExcelDiv. The full API is documented at
+     * https://msdn.microsoft.com/en-US/library/hh315812.aspx. There you can find out how to programmatically get
+       * values from your Excel file and how to use the rest of the object model. -->
+<!--       
+       <script type="text/javascript" src="https://onedrive.live.com/embed?resid=F237152480B62616%212513&authkey=%21AKixCUeyYf31T2c&em=3&wdDivId=%22myExcelDiv%22&wdAllowTyping=1"></script>
+<input type="button" value="cek" onclick="console.log($('#myExcelDiv'));">
+-->
+
+
+       ATAU GOOGEL:<br>
+<iframe src="https://docs.google.com/spreadsheets/d/e/2PACX-1vQkXMe26ASxJ48JYhg9HYjMlXcsRIAtL-kPKM--85K35jWElCjF6LudMiFqf6ppDwwiAIGED2VH-pH3/pubhtml?widget=true&amp;headers=false" width="75%" height="500"></iframe>       
+
+
+<script>
+
+$(document).ready(function() {
+  //console.log($(_ExcelJs));
+  //console.log($('#myExcelDiv'));
+  //console.log($('#ewaSyndmyExcelDiv_m_root'));
+});
+
+
+function onEwaLoaded(result) {
+ /*
+  * Add code here to interact with the embedded Excel web app.
+  * Find out more at http://msdn.microsoft.com/en-US/library/hh315812.aspx.
+  */
+  //xl = new XL( Ewa.EwaControl.getInstances().getItem(0) );
+  //$(‘button#shake’).click( onShakeButtonClick );
+alert('testah');
+}
+
+</script>

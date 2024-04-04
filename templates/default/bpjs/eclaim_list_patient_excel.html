@@ -1,0 +1,66 @@
+<!-- START :  -->
+<div id="previews">
+<table id="tbl-data" width="100%" class="typ1 strp">
+        <thead>
+            <tr>
+                <th>No</th>
+		<th>Tgl. Masuk</th>
+		<th>Tgl. Pulang</th>
+		<th>No. RM</th>
+                <th>Nama Pasien</th>
+		<th>No. Reg</th>
+		<th>No SEP</th>
+		<th>INACBG</th>
+		<th>Total Tarif</th>
+		<th>Tarif RS</th>
+		<th>Jenis</th>
+		<!--
+                <th>Penjamin</th>
+                <th>No Kartu BPJS</th>
+                <th>No SEP</th>
+                <th>Tarif Rs</th>
+                <th>Tarif Alt Kelas 1</th>
+                <th>Tarif Alt Kelas 2</th>
+                <th>Tarif Alt Kelas 3</th>
+                <th>Tipe Selisih</th>
+                <th>Selisih Tarif</th>
+                <th>Status</th>
+		-->
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr>
+                <td align="center">{VNO}</td>
+		<td align="center">{VTGL_MASUK}</td>
+		<td align="center">{VTGL_KELUAR}</td>
+		<td align="center">{RMEXCEL}</td>
+		<td>{VPASIEN}</td>
+		<td>{VNOREG}</td>
+		<td>{VSEP}</td>
+		<td>{VCBG}</td>
+		<td align="right">{TARIFRS}</td>
+		<td align="right">{TARIFCBG}</td>
+		<td align="center">{VJENIS}</td>
+		<!--
+
+                <td><strong>{RMVIEW} <br>{VPASIEN}</strong> &nbsp;[{VSEX}]
+                    <br><strong>{VTIPE} [ {VNOREG} ]</strong><br>{VTGL}</td>
+                <td>{VPENJ}</td>
+                <td>{VNOKA}<br />{KELASKARTU}</td>
+                <td>{VSEP}</td>
+                <td align="right">{TARIFRS}</td>
+                <td align="right">{TAK1}</td>
+                <td align="right">{TAK2}</td>
+                <td align="right">{TAK3}</td>
+                <td>{TS}</td>
+                <td align="right">{ST}</td>
+                <td>{STATUS}</td>
+                <td></td>
+		-->
+	     </tr>
+	     <!-- END DYNAMIC BLOCK: row -->
+	</tbody>
+</table>
+</div>
+<!-- END :  -->

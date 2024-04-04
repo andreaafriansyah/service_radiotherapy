@@ -1,0 +1,189 @@
+<!-- start pr_patient_in_bed.html -->
+<script language="JavaScript">
+var curr_action = '&action=viewBill';
+function loadFrame(action)
+{
+	myIframe = GetObjectByName('detail_frame');
+	//myIframe = document.getElementById('detail_frame');
+	//myIframe = MWJ_findObj('detail_frame');
+	url = "?mod=penata_rekening_frame&cmd=load_frame&pid={VPID}&regpid={VREGPID}";
+	url += action;
+/*
+	url += "&d=" + frm.d.value;
+	url += "&m=" + frm.m.value;
+	url += "&y=" + frm.y.value;
+	url += "&dd=" + frm.dd.value;
+	url += "&mm=" + frm.mm.value;
+	url += "&yy=" + frm.yy.value;
+*/
+ 	myIframe.location = url;
+	curr_action = action;
+}
+function reload_date()
+{
+	dateIframe = GetObjectByName('date_frame');
+	durl = "?mod=pop_penata_rekening&cmd=patient_in_bed&pid={VPID}&regpid={VREGPID}&";
+	//url += curr_action;
+	durl += "&d=" + frm.d.value;
+	durl += "&m=" + frm.m.value;
+	durl += "&y=" + frm.y.value;
+	durl += "&dd=" + frm.dd.value;
+	durl += "&mm=" + frm.mm.value;
+	durl += "&yy=" + frm.yy.value;
+ 	dateIframe.location = durl;
+	
+	myIframe = GetObjectByName('detail_frame');
+	//myIframe = document.getElementById('detail_frame');
+	//myIframe = MWJ_findObj('detail_frame');
+	url = "?mod=penata_rekening_frame&cmd=load_frame&pid={VPID}&regpid={VREGPID}";
+	url += curr_action;
+	url += "&d=" + frm.d.value;
+	url += "&m=" + frm.m.value;
+	url += "&y=" + frm.y.value;
+	url += "&dd=" + frm.dd.value;
+	url += "&mm=" + frm.mm.value;
+	url += "&yy=" + frm.yy.value;
+ 	myIframe.location = url;
+	
+}
+</script>
+<h1>{VTITLE}</h1>
+<div class="listing">
+<table width="100%"   >  
+    <td width="17%">&nbsp;</td>
+    <td width="1%" align="center">&nbsp;</td>
+    <td width="40%">&nbsp;</td>
+    <td width="38%" rowspan="7" align="center"> 
+    		<table width="100%"   cellspacing="0" style="display:{VDISP_PENJ}">
+        <tr> 
+          <td width="30" class="label">{Penjamin}</td>
+          <td width="76%">: {VPENJAMIN} 
+            <input type="hidden" name="ifirm_id" id="ifirm_id" value="{VIFIRM_ID}">
+            <input type="hidden" name="firm_member" id="firm_member" value="{VFIRM_MEMBER}">
+            <input  type="hidden" name="nama_pegawai" maxlength="63" size="30" value="{VPEGAWAI}">
+            <input  type="hidden" name="nopeg" maxlength="63" value="{VNOPEG}">
+            <input  type="hidden" name="bagian" maxlength="63" size="30" value="{VBAGIAN}">
+            <input  type="hidden" name="subgroup" maxlength="63" size="30" value="{VSUBGROUP}">
+            <input  type="hidden" name="hub_pegawai" maxlength="63" size="30" value="{VHUBUNG}">            </td>
+        </tr>
+        <!-- BEGIN DYNAMIC BLOCK: pdetail -->
+        <tr> 
+          <td height="15" class="label">{Perusahaan}</td>
+          <td>: {VPERUSAHAAN} </td>
+        </tr>
+        <tr> 
+          <td class="label">{Pegawai}</td>
+          <td>:   {VPEGAWAI}  </td>
+        </tr>
+        <tr> 
+          <td class="label">{No.Peg}</td>
+          <td>:  {VNOPEG} </td>
+        </tr>
+        <tr> 
+          <td class="label">{Bagian}</td>
+          <td>:  {VBAGIAN}  </td>
+        </tr>
+        <tr> 
+          <td class="label">Sub Group</td>
+          <td>:  {VSUBGROUP}  </td>
+        </tr>
+        <tr> 
+          <td class="label">{Hubungan}</td>
+          <td>:  {VHUBUNG}  </td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: pdetail -->
+      </table></td>
+  </tr>
+  <tr>
+    <td class="label">{Nama Pasien}</td>
+    <td align="center">:</td>
+    <td>{VNAMA}</td>
+  </tr>
+  <tr>
+    <td class="label">{No. RM}</td>
+    <td align="center">:</td>
+    <td>{VRM}</td>
+  </tr>
+  <tr>
+    <td class="label">{No. Registrasi}</td>
+    <td align="center">:</td>
+    <td>{VNOREG}</td>
+  </tr>
+  <tr>
+    <td class="label">{Tgl. Registrasi}</td>
+    <td align="center">:</td>
+    <td>{VTGL_REG}</td>
+  </tr>
+   <tr>
+    <td class="label">Package</td>
+    <td align="center">:</td>
+    <td><font color="#FF0000" size="2" > <blink> <b> {VPAKET} </b> </blink> </font> </td>
+  </tr>
+  <tr>
+    <td>&nbsp;</td>
+    <td align="center">&nbsp;</td>
+    <td>&nbsp;</td>
+  </tr>
+</table>
+</div>
+<!--
+<form name="frm" id="frm" method="post" action="?mod=pop_penata_rekening&cmd=patient_in_bed&pid={VPID}&regpid={VREGPID}&" onSubmit="">
+  <table width="500"  >
+    <tr bgcolor="#ADC2B3"> 
+      <td bgcolor="#ADC2B3">&nbsp;</td>
+    </tr>
+    <tr> 
+      <td align="center">Periode: <select name="d" id="d" >
+	{D}
+        </select> <select name="m" id="m" >
+	  {M}
+        </select> <select name="y" id="y" >
+	  {Y}
+        </select>
+        S/D 
+        <select name="dd" id="dd" >
+	  {DD}
+        </select> <select name="mm" id="mm" >
+	  {MM}
+        </select> <select name="yy" id="yy" >
+	  {YY}
+        </select>
+		<input type="button" name="Button" value="Refresh"  onClick="reload_date();"> &nbsp; 
+      </td>
+    </tr>
+  </table>
+</form>
+-->
+<!--
+<table width="100%"  >
+  <tr align="center" height="30"> 
+    <td width="10%" align="center"   style="border: outset #eeeeee 2px;"  onMouseOver="this.style.cursor='Hand'"><font color="#FFFFFF"><a href="?mod=penata_rekening_frame&cmd=load_frame&pid={VPID}&regpid={VREGPID}&action=viewBill" target="detail_frame" >{Tagihan Pasien}</a></font></td>
+    <td width="10%" align="center"   style="border: outset #eeeeee 2px;" onMouseOver="this.style.cursor='Hand'"><font color="#FFFFFF"><a href="?mod=penata_rekening_frame&cmd=load_frame&pid={VPID}&regpid={VREGPID}&action=addBill" target="detail_frame" >{Tindakan}</a></font></td>
+    <td width="15%" align="center"   style="border: outset #eeeeee 2px;" onMouseOver="this.style.cursor='Hand'">
+		<font color="#FFFFFF"><a href="?mod=penata_rekening_frame&cmd=load_frame&pid={VPID}&regpid={VREGPID}&action=pamr" target="detail_frame" >{Pemakaian Alat} </a></font></td>
+	<td width="15%" align="center"   style="border: outset #eeeeee 2px; onMouseOver="this.style.cursor='Hand'"><font color="#FFFFFF"><a href="?mod=penata_rekening_frame&cmd=load_frame&pid={VPID}&regpid={VREGPID}&action=obat" target="detail_frame" >{Pemakaian Obat dan Alat kesehatan}</a></font></td>
+    <td width="12%" align="center"   style="border: outset #eeeeee 2px; onMouseOver="this.style.cursor='Hand'"><font color="#FFFFFF"><a href="?mod=penata_rekening_frame&cmd=load_frame&pid={VPID}&regpid={VREGPID}&action=visdok" target="detail_frame" >{Visit Dokter}</a></font></td>
+    	{VMENU_ASKES}
+	<td width="12%" align="center"  style="border: outset #eeeeee 2px;"><font color="#FFFFFF"><a href="?mod=ruang_operasi_order&regpid={VREGPID}&pid={VPID}&{SID}" target="detail_frame">{Ruang Operasi}</a></font></td>
+	<td width="13%" align="center"   style="border: outset #eeeeee 2px;"><font color="#FFFFFF"><a href="?mod=patient_persalinan&regpid={VREGPID}&pid={VPID}&{SID}" target="detail_frame"> {Ruang Bersalin}</a></font></td>
+	<td align="center"  style="border: outset #eeeeee 2px;" onMouseOver="this.style.cursor='Hand'"><font color="#FFFFFF"><a href="?mod=patient_notes&regpid={VREGPID}&pid={VPID}&{SID}" target="detail_frame" >Notes</a></font></td>
+  </tr>
+  <tr> 
+    <td colspan="9"><iframe id="detail_frame" name="detail_frame" width="100%" height="500" frame></iframe></td>
+  </tr>
+</table>-->
+
+<ul class="tab">
+  <li><a href="?mod=penata_rekening_frame&cmd=load_frame&pid={VPID}&regpid={VREGPID}&action=viewBill" target="detail_frame" >{Tagihan Pasien}</a></li>  
+  <li><a href="?mod=penata_rekening_frame&amp;cmd=load_frame&amp;pid={VPID}&amp;regpid={VREGPID}&amp;action=medTreat" target="detail_frame" >{Tindakan}</a></li>  
+  <li><a href="?mod=penata_rekening_frame&cmd=load_frame&pid={VPID}&regpid={VREGPID}&action=addBill" target="detail_frame" style="display:none" >{Tindakan}.old</a></li>
+  <li><a href="?mod=penata_rekening_frame&cmd=load_frame&pid={VPID}&regpid={VREGPID}&action=pamr" target="detail_frame" >{Pemakaian Alat} </a></li>
+  <li><a href="?mod=penata_rekening_frame&cmd=load_frame&pid={VPID}&regpid={VREGPID}&action=obat" target="detail_frame" >{Pemakaian Obat dan Alat kesehatan}</a></li>
+  <li><a href="?mod=penata_rekening_frame&cmd=load_frame&pid={VPID}&regpid={VREGPID}&action=visdok" target="detail_frame" >{Visit Dokter}</a></li>
+  <li><a href="?mod=ruang_operasi_order&regpid={VREGPID}&pid={VPID}&{SID}" target="detail_frame">{Ruang Operasi}</a></li>
+  <li><a href="?mod=patient_persalinan&regpid={VREGPID}&pid={VPID}&{SID}" target="detail_frame"> {Ruang Bersalin}</a></li>
+  <li><a href="?mod=patient_notes&regpid={VREGPID}&pid={VPID}&{SID}" target="detail_frame" >Notes</a></li>
+</ul>
+<iframe id="detail_frame" name="detail_frame" width="100%" height="400" frame></iframe>
+<iframe id="date_frame" name="date_frame" width="1%" height="1%" frame></iframe>
+<!-- end pr_patient_in_bed.html -->

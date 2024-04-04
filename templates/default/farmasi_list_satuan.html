@@ -1,0 +1,95 @@
+<!-- start farmasi_list_satuan -->
+<script type="text/javascript" src="assets/base/scripts/system/jquery.layout.min.js"></script>
+<script type="text/javascript">
+
+    $(document).ready(function () {
+
+        $('body').layout({ 
+            
+                applyDefaultStyles:     false
+            ,   center__paneSelector:   ".popwrap" 
+            ,   center__onresize:       "middleLayout.resizeAll" 
+
+        });
+
+        $('.popwrap').layout({ 
+            
+                applyDefaultStyles:     false
+            ,   center__paneSelector:   ".popcontent" 
+            ,   center__onresize:       "middleLayout.resizeAll" 
+            ,   north__paneSelector:    ".popheader" 
+            ,   north__size:            70
+            ,   north__resizable:       false
+            ,   north__closable:        false
+            ,   north__spacing_open:    0
+            ,   south__paneSelector:    ".popfooter" 
+            ,   south__size:            45
+            ,   south__resizable:       false
+            ,   south__closable:        false
+            ,   south__spacing_open:    0
+        });
+
+        $('.popcontent').perfectScrollbar();
+
+    });
+
+var rowCount = 0;
+if(opener.document.getElementById('row').value==''){
+	rowCount=0;
+}
+else {
+	
+	row=opener.document.getElementById('row').value.split(',');
+	for(var a in row) { 
+		rowCount=(a*1)+1;
+	}
+}
+		
+</script>
+
+<div class="popwrap">
+	<div class="popheader clear">
+		<form class="forms clear" action="" method="GET">
+		    <input type="hidden" value="farmasi_list_satuan_pop" name="mod" />
+		    <div class="padding-10 form-bg">
+		    	<fieldset>
+		    		<div>
+		    			<label class="float-fix">{SATUAN}</label>
+		    			<input class="float" style="width: 85%" type="text" name="satuan" class="textbox" />
+		    			<input class="float append button" type="submit" value="{CARI}" name="cari" />
+		    		</div>
+		    	</fieldset>
+		    </div>
+		</form>		
+	</div>
+	<div class="popcontent">
+		<table width="100%" id="mainTable" class="typ1 strp">
+			<thead>
+				<tr>
+					<th width="10%" align="center" >No</th>
+					<th align="center" >{Satuan}</th>
+					<th width="10%" align="center" >&nbsp;</th>
+				<tr>
+			</thead>
+			<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+				<tr> 
+					<td align="center">{VNO}</td>
+					<td align="">{VSATUAN}</td>
+					<td align="">{PILIH}<input value="Pilih" class="btn btn-small btn-default" type="button" name="btn_pil{VNO}" onclick="window.opener.addItem('{VSATUAN}','{KODESAT}','1','t','newadd');window.close();" /></td>
+				</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+			</tbody>
+		</table>
+	</div>
+	<div class="popfooter">
+		<button class="btn btn-primary">Tutup</button>		
+	</div>
+</div>
+
+
+
+<div class="listing">
+
+</div>
+<!-- end farmasi_list_satuan -->

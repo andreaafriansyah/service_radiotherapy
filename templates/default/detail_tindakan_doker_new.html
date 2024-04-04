@@ -1,0 +1,99 @@
+<!-- START: report_tindakan_dokter_new.html -->
+
+<h1>{JUDUL}</h1>
+
+<form method="POST" action="?mod=report_tindakan_dokter&cmd=report_tindakan_dokter_list&{SID}" name="login_form" style="width: 850px;" class="centered">
+    <table width="100%">
+        <tr>
+            <td class="label" width="10%">{PERIODA}</td>
+            <td width="25%">
+                <input type="text" name="tgl1" id="tgl1" size="12" maxlength="10" readonly="readonly" value="{VTGL1}" onchange="get_jadwal_dokter();" /> 
+                <img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl1', 'dd-mm-y')" />
+                &nbsp; {SAMPAI} &nbsp; 
+                <input type="text" name="tgl2" id="tgl2" size="12" maxlength="10" readonly="readonly" value="{VTGL2}" onchange="get_jadwal_dokter();" /> 
+                <img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl2', 'dd-mm-y')" /> 
+            </td>
+            <td class="label" width="10%">{TYPE}</td>
+            <td width="25%">{CBTYPE}</td>
+        </tr>
+        <tr>
+            <td class="label">{DOC}</td>
+            <td>{CBDOC}</td>
+            <td class="label">{MRN}</td>
+            <td><input type="text" name="norm" id="norm" value="{VRM}" /> </td>
+        </tr>
+        <tr>
+            <td class="label">{JAMPRAK}</td>
+            <td>
+                <span id="list_jadwal"></span>
+                <input type="hidden" name="dsid_new" id="dsid_new" value="{VDSID}" />
+            </td>
+        </tr>
+    </table>
+
+    <input name="tampil" type="submit" value="{CARI}" />
+    <input type="button" value="Print" name="{PRINT}" onclick="print_preview(this.form);">
+</form>
+
+<div class="listing">
+    <table width="100%" align="center">
+        <tr>
+            <th width="5%">{NO}</th>
+            <th width="10%">{MRN}</th>
+            <th width="15%">{NAME}</th>
+            <th width="10%">{NOREG}</th>
+            <th width="10%">{DATE}</th>
+            <th width="15%">{TREATMENT}</th>
+            <th width="15%">{DOC}</th>
+            <th width="10%">{COST_DR}</th>
+            <th width="5%"></th>
+        </tr>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <tr>
+            <td align="center">{VNO}</td>
+            <td align="center">{VMRN}</td>
+            <td>{VNAME}</td>
+            <td align="center">{VNOREG}</td>
+            <td align="center">{VDATE}</td>
+            <td>{VTREATMENT}</td>
+            <td>{VDOC2}</td>
+            <td align="right">{VCOST_DR}</td>
+            <td align="center">
+                <img title="Edit Dokter" onclick="popFullScreen2('?mod=report_tindakan_dokter&cmd=detail_tindakan_doker&doc_id={VDOC_ID}&regpid={VREGPID}&tgl1={VTGL1}&tgl2={VTGL2}&dsid={VDSID}&{SID}');" style="cursor: pointer;" src="images/patient_report.gif">
+            </td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+        <tfoot>
+            <tr>
+                <td class="label" colspan="7" align="right">{TOTAL}</td>
+                <td class="label" align="right">{VTOTAL_DOKTER}</td>
+                <td class="label" align="right"></td>
+            </tr>
+            <!--tr><td colspan="9">{PREVNEXT}</td></tr></tfoot-->
+    </table>
+</div>
+
+<script type="text/javascript">
+    function get_jadwal_dokter(){
+        var tgl1 = document.getElementById('tgl1').value;
+        var tgl2 = document.getElementById('tgl2').value;
+        var is_inp = document.getElementById('is_inp').value;
+        var doc_id = document.getElementById('doc_id').value;
+        var dsid = document.getElementById('dsid_new').value;
+
+        if (doc_id != '' && is_inp == 'f') {
+            $.post('?mod=report_tindakan_dokter&cmd=jadwal_dokter', {doc_id:doc_id, tgl1:tgl1, tgl2:tgl2}, 
+                function(data) {
+                    $('#list_jadwal').html(data[0].combo);
+                    
+                }, 'json'
+            );
+        }else{
+            $('#list_jadwal').html('');
+        };
+    }
+
+    this.onload = get_jadwal_dokter();
+</script>
+
+<!-- END: report_tindakan_dokter_new.html -->

@@ -1,0 +1,190 @@
+<div class="general-container">
+	<form class="forms">
+		<header>Relasi Keluarga Pasien</header>
+		<table width="100%" class="typ1 strp">
+			<thead>
+				<tr>
+					<th width="15%">No. RM</th>
+					<th>Nama</th>
+					<th width="20%">Hubungan</th>
+					<th width="20%">Fungsi</th>
+				</tr>
+			</thead>
+			<tbody>
+				<!-- BEGIN DYNAMIC BLOCK: row -->
+				<tr>
+					<td align="center">{norm}</td>
+					<td>{nama}</td>
+					<td>
+						<label id="hub_{fid}" style="display:">{hubungan}</label>
+						<select name="hubungan_{fid}" id="hubungan_{fid}" style="display:none;">
+    						<option value="1" {hubungan1}>Istri/Suami</option>
+    						<option value="2" {hubungan2}>Anak</option>
+    						<option value="3" {hubungan3}>Orang Tua</option>
+    					</select>
+					</td>
+					<td align="center">
+						<button class="btn btn-info" type="button" id="btn_batal{fid}" onclick="batal_edit('{fid}')" style="display:none;">BATAL</button>
+						<button class="btn btn-default" type="button" id="btn_edit{fid}" onclick="edit_data('{fid}')">EDIT</button>
+						<button class="btn btn-danger" type="button" id="btn_hapus{fid}" onclick="hapus_data('{fid}')">HAPUS</button>
+						<button class="btn btn-primary" type="button" id="btn_simpan{fid}" onclick="simpan_data('{fid}')" style="display:none;">SIMPAN</button>
+					</td>
+				</tr>
+				<!-- END DYNAMIC BLOCK: row -->
+			</tbody>
+		</table>
+	</form>
+	<form class="forms" method="POST" action="?mod=patient_noheader&cmd=realsi_keluarga_act&pid={pid}">
+		<header>Tambah Relasi Keluarga</header>
+		<div class="padding-10 form-bg">
+			<fieldset>
+	          	<div>
+	              	<label class="">Cari Data Keluarga</label>
+	              	<input type="text" name="src" id="src" value="" placeholder="Cari berdasarkan nama pasien / nomor rekam medis">
+	          	</div>
+      		</fieldset>
+		</div>
+		<table width="100%" class="typ1 strp" id="tbl_cari">
+			<thead>
+				<tr>
+					<th width="2%">#</th>
+					<th width="15%">No. RM</th>
+					<th width="10%">NIK</th>
+					<th>Nama</th>
+					<th width="30%">Alamat</th>
+					<th width="20%">Tgl. Lahir</th>
+					<th width="10%">Hubungan</th>
+				</tr>
+			</thead>
+			<tbody id="data_cari"></tbody>
+		</table>
+		<footer>
+			<button type="submit" class="btn btn-primary">SIMPAN</button>
+		</footer> 
+	</form>
+</div>
+<script type="text/javascript">
+	$("#src").autocomplete("?mod=patient_noheader&cmd=searchPatient", {
+        minChars: 1,
+        width: 700,
+        mustMatch: false
+    });
+
+    $("#src").result(function(event, data, formatted) {
+        if (data) 
+        { 
+            var list = `<tr id="tr_`+data[1]+`">
+            				<td style="vertical-align:middle" align="center">
+            					<i class="fas fa-times" style="color:red" onclick="del_row(`+data[1]+`)"></i>
+            				</td>
+            				<td style="vertical-align:middle">
+            					<input type="hidden" name="pid_fam[]" value="`+data[1]+`">
+            					`+data[5]+`
+            				</td>
+            				<td style="vertical-align:middle">
+            					`+data[4]+`
+            				</td>
+            				<td style="vertical-align:middle">
+            					`+data[2]+`
+            				</td>
+            				<td style="vertical-align:middle">
+            					`+data[3]+`
+            				</td>
+            				<td style="vertical-align:middle">
+            					`+data[6]+`
+            				</td>
+            				<td style="vertical-align:middle">
+            					<select name="hubungan[]">
+            						<option value="1">Istri/Suami</option>
+            						<option value="2">Anak</option>
+            						<option value="3">Orang Tua</option>
+            					</select>
+            				</td>
+            			</tr>`
+            $("#data_cari").append(list)
+            $("#src").val('');
+        }
+    });
+
+    function del_row(pid)
+    {
+    	$("#tr_"+pid).remove()
+    }
+
+    function edit_data(id)
+    {
+    	$("#hub_"+id).hide();
+    	$("#btn_edit"+id).hide();
+    	$("#btn_hapus"+id).hide();
+    	$("#hubungan_"+id).show();
+    	$("#btn_batal"+id).show();
+    	$("#btn_simpan"+id).show();
+    }
+
+    function batal_edit(id)
+    {
+    	$("#hub_"+id).show();
+    	$("#btn_edit"+id).show();
+    	$("#btn_hapus"+id).show();
+    	$("#hubungan_"+id).hide();
+    	$("#btn_batal"+id).hide();
+    	$("#btn_simpan"+id).hide();
+    }
+
+    function simpan_data(id)
+    {
+    	const hubungan = $("#hubungan_"+id).val()
+    	$.ajax({
+        url : '?mod=patient_noheader&cmd=update_hubungan',
+        data: {fid:id,hubungan:hubungan},
+        type: 'POST',
+        dataType: 'JSON',
+        success: function(ret){
+          if (ret.message == 'success') {
+          	alert('Data berhasil di update')
+     		$("#hub_"+id).show();
+	    	$("#btn_edit"+id).show();
+	    	$("#btn_hapus"+id).show();
+	    	$("#hubungan_"+id).hide();
+	    	$("#btn_batal"+id).hide();
+	    	$("#btn_simpan"+id).hide();     	
+	    	location.reload();
+          }else{
+          	alert('Data Gagal di update')
+          }
+        },
+        error: function(err){
+          console.log(err)
+        }
+      })
+    }
+
+    function hapus_data(id)
+    {
+    	if (confirm('Apakah anda yakin ingin hapus data ini ?')) {
+    		$.ajax({
+		        url : '?mod=patient_noheader&cmd=update_hubungan',
+		        data: {fid:id,is_del:'t'},
+		        type: 'POST',
+		        dataType: 'JSON',
+		        success: function(ret){
+		          if (ret.message == 'success') {
+		          	alert('Data berhasil di hapus')
+		     		$("#hub_"+id).show();
+			    	$("#btn_edit"+id).show();
+			    	$("#btn_hapus"+id).show();
+			    	$("#hubungan_"+id).hide();
+			    	$("#btn_batal"+id).hide();
+			    	$("#btn_simpan"+id).hide();     	
+			    	location.reload();
+		          }else{
+		          	alert('Data Gagal di hapus')
+		          }
+		        },
+		        error: function(err){
+		          console.log(err)
+		        }
+		      })
+    	}
+    }
+</script>

@@ -1,0 +1,120 @@
+<!-- start bill_patient_inap.html -->
+<link href="images/tprint_2.css" rel="stylesheet" type="text/css">
+<style type="text/css">
+<!--
+.upwords {	text-transform: uppercase;
+}
+-->
+</style>
+</head>
+<!-- BEGIN DYNAMIC BLOCK: rowPasienFirm --> 
+<!-- END DYNAMIC BLOCK: rowPasienFirm -->
+  <div id="invitem">
+					      <table width="100%"  cellspacing="0" >
+						  <tr>
+						  	
+      <td width="15%" align="left" bgcolor="#B877B7" style="color: #fff; border: 1px solid #723B71;">&nbsp; 
+        ORDER DATE</td>   
+							
+      <td width="60%" colspan="2" align="left" bgcolor="#B877B7" style="color: #fff; border: 1px solid #723B71;">&nbsp; 
+        DESCRIPTION</td>   
+							
+      <td width="5%" bgcolor="#B877B7" style="color: #fff; border: 1px solid #723B71;">QTY.</td>
+							<td width="5%" align="right" bgcolor="#B877B7" style="color: #fff; border: 1px solid #723B71;">&nbsp;</td>
+							
+      <td width="27%" align="right" bgcolor="#B877B7" style="color: #fff; border: 1px solid #723B71;"> 
+        PAYABLE</td>
+						  </tr>
+						<!-- BEGIN DYNAMIC BLOCK: row_sub_detail -->
+						{BSUBDETAIL} 
+						<!-- END DYNAMIC BLOCK: row_sub_detail -->		
+						<!-- BEGIN DYNAMIC BLOCK: row_total_tagihan -->						  
+						  <tr style="display:none;">
+							<td colspan="4" bgcolor="#B877B7" style="color: #fff; border: 1px solid #723B71;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;SUB TOTAL {TAGIHAN}</td>
+							
+                  <td align="right" bgcolor="#B877B7" style="color: #fff; border: 1px solid #723B71;">&nbsp;</td>
+							<td align="right" bgcolor="#B877B7" style="color: #fff; border: 1px solid #723B71;">{TOTBAYAR}</td>
+						  </tr>
+						  <!-- END DYNAMIC BLOCK: row_total_tagihan -->	
+						  <tr style="display:none">
+								<td colspan="4">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{EXTRA}</td>
+								
+                  <td align="right">&nbsp;</td>
+								<td align="right">{VEXTRA}</td>
+							</tr>				  		                           
+							<!-- BEGIN DYNAMIC BLOCK: row_potongan -->
+						  <tr style="display : {DISP_POT}">
+						  	<td colspan="4">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;DISC{PERSEN}<font size="2">&nbsp; </font></td>
+						    
+                  <td align="right">&nbsp;</td>
+						    <td align="right"><font size="2">{TOTPOTONGAN}</font></td>
+						    </tr>
+						  <tr style="display : {DISP_POT}">
+						  <td colspan="4">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{SISA TAGIHAN}</td>                            
+							
+                  <td align="right">&nbsp;</td>
+							  <td align="right"><h3 style="margin:0;"><font size="3">{TT_MIN_POT}</font></h3></td>
+                            </tr>
+						  <!-- END DYNAMIC BLOCK: row_potongan -->						  
+						  <!-- BEGIN DYNAMIC BLOCK: row_firm_bill -->						  
+						  <!-- END DYNAMIC BLOCK: row_firm_bill -->
+						  <!-- BEGIN DYNAMIC BLOCK: row_pembayaran -->						  
+						  <!-- END DYNAMIC BLOCK: row_pembayaran -->
+						  
+						  <!-- BEGIN DYNAMIC BLOCK: row_back_deposit -->
+						  <!-- END DYNAMIC BLOCK: row_back_deposit -->
+						  <!-- BEGIN DYNAMIC BLOCK: row_bawah -->
+						  <!-- END DYNAMIC BLOCK: row_bawah -->						  
+                            <tr style="display:{DISP1}">
+                              <td colspan="4" align="right" bgcolor="#B877B7" style="color: #fff; border: 1px solid #723B71;">TOTAL BILL</td>
+							 	<td align="right" bgcolor="#B877B7" style="color: #fff; border: 1px solid #723B71;"><font size="2">Rp. </font></td>
+                              <td width="27%" align="right" bgcolor="#B877B7" style="color: #fff; border: 1px solid #723B71;">{TOTALLTAGIHAN}</td>
+                            </tr>
+                            <tr style="display:none"> <!-- default display:{DISP3} -->
+                              <td colspan="6" align="right">{NOMINAL}</td>
+                            </tr>
+							<!-- BEGIN DYNAMIC BLOCK: row_pembayaran_detail -->
+							<tr>
+                              <td colspan="4" align="left"><font size="2">**&nbsp;{NUM} 
+              {JENIS_BAYAR}</font></td>
+							  <td align="right">&nbsp;</td>
+                              <td width="27%" align="right"><font size="2"><u>{SUBBAYAR}</u></font></td>
+                            </tr>
+							<!-- END DYNAMIC BLOCK: row_pembayaran_detail -->
+							<!-- BEGIN DYNAMIC BLOCK: row_patient_bill -->
+                            <tr>
+                              <td colspan="4" align="left" bgcolor="#B877B7" style="color: #fff; border: 1px solid #723B71;">PAYMENT REQUIRED </td>
+							  <td align="right" bgcolor="#B877B7" style="color: #fff; border: 1px solid #723B71;"><font size="2">Rp. </font></td>
+                              <td width="27%" align="right" bgcolor="#B877B7" style="color: #fff; border: 1px solid #723B71;">{SISA}</td>
+                            </tr>
+                            <tr>
+                              <td colspan="6" align="left" bgcolor="#B877B7" style="color: #fff; border: 1px solid #723B71;">AMOUNT : {NOMINAL_SISA}</td>
+                            </tr>
+							<!-- END DYNAMIC BLOCK: row_patient_bill -->
+		<tr style="display:{DISP1}">
+					    <td colspan="6" align="left" valign="middle">
+							<div style="text-align: right; padding-right: 50px; margin-bottom: 5px; color: #ccc;">
+								<br>
+								<br>
+								<br>
+								<br>
+								<br>
+								<br>								
+								<br>
+								{ROW_PETUGAS}
+								<br>								
+								<br>
+							</div>						</td>
+				      </tr>
+                          </table>
+			<div style="display: block; clear: both; height: 50px; margin: 15px 10px 5px 10px;">
+				<div style="float:left; text-align: left; font-size: 11px;">
+					<b>Note</b>:<br>
+					This is a computer generated document and does not require any signature<br>All prices are inclusive tax.
+				</div>
+				<div style="float: right;  font-size: 11px; margin-top: 12px;">
+					Page {PAGENUM} of {TOTPAGES}
+				</div>
+			</div>
+  </div>
+<!-- end bill_patient_inap.html -->

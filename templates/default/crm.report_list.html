@@ -1,0 +1,135 @@
+<!-- start crm.report_list.html -->
+<h1>LIST PATIENT CONCERN</h1>
+ <FORM METHOD=POST action="" name="login_form" style="width: 500px;" class="centered">
+  <table width="100%">
+    <tr> 
+      <td class="label" width="20%">{PERIODA}</td>
+      <td>
+       <select name="d" >{D}
+        </select>
+        / 
+        <select name="m" >{M}
+        </select>
+        / 
+        <select name="y" >{Y}
+        </select>  -  <select name="d2" >{D2}
+        </select>
+        / 
+        <select name="m2" >{M2}
+        </select>
+        / 
+      <select name="y2" >{Y2}
+        </select>
+	  </td>
+    </tr>
+  </table>
+  <input name="login_button" type="submit"  value=" {Tampil} " onClick="document.login_form.login_button.disabled=true;document.login_form.login_button.bgcolor='#ABB4CC';document.login_form.login_button.value='PLEASE WAIT ....';document.login_form.submit();">
+</FORM>
+
+<h3>{REPORT}</h3>
+<form>
+<table width="100%"  cellpadding="3" cellspacing="20">
+	<tr>
+	  <td width="50%" align="center" style="visibility:{vhidden}">			
+		  <div style="padding: 2px; border: 1px solid #F0E1F0;">
+		    <div class="subsectiontitle2">Concern By Type :</div>
+				  <!-- untuk FushionCharts v.3 --- GRAPH_BY_TYPE !-->
+		    <OBJECT classid="clsid:D27CDB6E-AE6D-11cf-96B8-444553540000" codebase="http://download.macromedia.com/pub/shockwave/cabs/flash/swflash.cab#versionClick=6,0,0,0" WIDTH="450" HEIGHT="375" ALIGN="">
+		      <PARAM NAME="FlashVars" VALUE="&dataXML=
+                        {addXML}
+						<graph captionClick='{TITLE1}' subcaptionClick='' xAxisName='{TYPE}' yAxisName='{QTY}' numberPrefix='' showNames='1' rotateNames='1'>
+						<!-- BEGIN DYNAMIC BLOCK: data1 -->
+						   <set name='{NAME}' value='{VALUE}' color='{COLOR}' link='{LINK}'/> 
+						<!-- END DYNAMIC BLOCK: data1 -->
+						</graph>&chartWidth='450'&chartHeight='375' ">
+		      <PARAM NAME="movie" VALUE="charts/FC_2_3_Column3D.swf">
+		      <PARAM NAME="quality" VALUE="high">
+		      <EMBED FlashVars="&dataXML=
+						<graph  captionClick='{TITLE1}' subcaptionClick='' xAxisName='{TYPE}' yAxisName='{QTY}' numberPrefix='' showNames='1' rotateNames='1' >
+						<!-- BEGIN DYNAMIC BLOCK: data2 -->
+						 <set name='{NAME}' value='{VALUE}' color='{COLOR}' link='{LINK}'/> 
+						<!-- END DYNAMIC BLOCK: data2 -->
+						</graph>&chartWidth=450&chartHeight=375" src="charts/FC_2_3_Column3D.swf" quality='high' WIDTH="450" HEIGHT="375" ALIGN="" allowScriptAccess="sameDomain" TYPE="application/x-shockwave-flash" PLUGINSPAGE="http://www.macromedia.com/go/getflashplayer"></EMBED>
+	      </OBJECT>
+     </div></td>
+	<td width="50%" align="center" style="visibility:{vhidden}" >
+			<div style="padding: 2px; border: 1px solid #F0E1F0;">
+				<div class="subsectiontitle2">Concern By Category : <font color="#000000">{VCAT}</font></div> 
+				<div align="center">	
+			  <object classid="clsid:D27CDB6E-AE6D-11cf-96B8-444553540000" codebase="http://download.macromedia.com/pub/shockwave/cabs/flash/swflash.cab#versionClick=6,0,0,0" width="350" height="240" align="center">
+          <param name=movie value="charts/FC_2_3_Pie3D.swf" />
+          <param name=quality value=high />
+					<PARAM NAME=bgcolor VALUE=#CCCCCC> 
+          <embed flashvars="&dataXML=
+							<graph captionClick='{TITLE3}' subcaptionClick='' xAxisName='{CATEGORY}' yAxisName='{QTY2}' numberPrefix=''>
+								<!-- BEGIN DYNAMIC BLOCK: data4 -->
+				   				<set name='{NAME}' value='{VALUE}' color='{COLOR}' isSliced='1' /> 
+								<!-- END DYNAMIC BLOCK: data4 -->
+							</graph>" src="charts/FC_2_3_Pie3D.swf?chartHeight=240&chartWidth=350" quality=high width="350" height="240" type="application/x-shockwave-flash" pluginspage="http://www.macromedia.com/go/getflashplayer" >					
+					</embed>
+        </object>
+			  <object classid="clsid:D27CDB6E-AE6D-11cf-96B8-444553540000" codebase="http://download.macromedia.com/pub/shockwave/cabs/flash/swflash.cab#version=6,0,0,0" width="350" height="140" align="center">
+          <param name=movie value="charts/FC_2_3_SSGrid.swf" />
+          <param name=quality value=high />
+          <param name=bgcolor value=#CCCCCC />
+          <embed flashvars="&dataXML=
+							<graph captionClick='{TITLE3}' subcaptionClick='' xAxisName='{CATEGORY}' yAxisName='{QTY2}' numberPrefix='' showNames='1' rotateNames='1'>
+								<!-- BEGIN DYNAMIC BLOCK: data3 -->
+				   				<set name='{NAME2}' value='{VALUE}' color='{COLOR}'/> 
+								<!-- END DYNAMIC BLOCK: data3 -->
+							</graph>" src="charts/FC_2_3_SSGrid.swf?chartHeight=140&chartWidth=350" quality=high width="350" height="140" type="application/x-shockwave-flash" pluginspage="http://www.macromedia.com/go/getflashplayer" > </embed>
+        </object>
+				</div>
+				<br />
+				<div align="center"></div>
+			</div>		</td>
+	</tr>
+	<tr>
+		<td width="50%" align="center" colspan="2">
+			<div style="padding: 2px; border: 1px solid #F0E1F0;">
+				<h3>Concern Trend By Month</h3>
+					<!-- Untuk FushionChartPie  v.3 GRAPH_BY_MONTH -->
+					<OBJECT classid="clsid:D27CDB6E-AE6D-11cf-96B8-444553540000" codebase="http://download.macromedia.com/pub/shockwave/cabs/flash/swflash.cab#versionClick=6,0,0,0" WIDTH="650" HEIGHT="375" id="FC_2_3_Column2D" ALIGN="">
+						<PARAM NAME="FlashVars" VALUE="&dataXML=
+						<graph captionClick='{TITLE2}' subcaptionClick='' xAxisName='{MONTH}' yAxisName='{QTY3}' numberPrefix='' showNames='1' rotateNames='1'>
+						<!-- BEGIN DYNAMIC BLOCK: data5 -->
+						   <set name='{NAME}' value='{VALUE}' color='{COLOR}' /> 
+						<!-- END DYNAMIC BLOCK: data5 -->
+						</graph>&chartWidth='450'&chartHeight='375' ">
+						<PARAM NAME="movie" VALUE="charts/FC_2_3_Column3D.swf">
+						<PARAM NAME="quality" VALUE="high">
+						<EMBED FlashVars="&dataXML=
+						<graph captionClick='{TITLE2}' subcaptionClick='' xAxisName='{MONTH}' yAxisName='{QTY3}' numberPrefix='' showNames='1' rotateNames='1'>
+						<!-- BEGIN DYNAMIC BLOCK: data6 -->
+						   <set name='{NAME}' value='{VALUE}' color='{COLOR}' /> 
+						<!-- END DYNAMIC BLOCK: data6 -->
+						</graph>" src="charts/FC_2_3_Column3D.swf?chartWidth=750&chartHeight=375" quality='high' WIDTH="750" HEIGHT="375" NAME="FC_2_3_Column2D" ALIGN="" TYPE="application/x-shockwave-flash" PLUGINSPAGE="http://www.macromedia.com/go/getflashplayer"></EMBED>
+					</OBJECT>
+			</div>		</td>
+		<!--td width="50%">	
+			<div style="padding: 2px; border: 1px solid #F0E1F0;">
+				<div class="subsectiontitle2">Concern By Type Services</div>	
+					<OBJECT classid="clsid:D27CDB6E-AE6D-11cf-96B8-444553540000" codebase="http://download.macromedia.com/pub/shockwave/cabs/flash/swflash.cab#versionClick=6,0,0,0" WIDTH="450" HEIGHT="375" id="FC_2_3_Column2D" ALIGN="">
+					<PARAM NAME=movie VALUE="charts/FC_2_3_Column2D.swf">
+					<PARAM NAME="FlashVars" VALUE="&dataXML=
+					<graph captionClick='{TITLE3}' subcaptionClick='' xAxisName='{SERVICES}' yAxisName='{QTY4}' numberPrefix='' showNames='1' rotateNames='1'-->
+					<!-- BEGIN DYNAMIC BLOCK: data7 -->
+				   <!--set name='' value='' color='{COLOR}' isSliced='1' /--> 
+					<!-- END DYNAMIC BLOCK: data7 -->
+					<!--/graph>">
+					<PARAM NAME=movie VALUE="charts/FC_2_3_Column2D.swf">
+					<PARAM NAME=quality VALUE=high> 
+					<EMBED FlashVars="&dataXML=
+					<graph captionClick='{TITLE3}' subcaptionClick='' xAxisName='{SERVICES}' yAxisName='{QTY4}' numberPrefix='' showNames='1' rotateNames='1'-->
+					<!-- BEGIN DYNAMIC BLOCK: data8 -->
+				   <!--set name='' value='' color='{COLOR}' isSliced='1' /--> 
+					<!-- END DYNAMIC BLOCK: data8 -->
+					<!--/graph>" src="charts/FC_2_3_Column2D.swf" quality=high WIDTH="450" HEIGHT="375" NAME="FC_2_3_Column2D" ALIGN="" TYPE="application/x-shockwave-flash" PLUGINSPAGE="http://www.macromedia.com/go/getflashplayer">
+					</EMBED>
+					</OBJECT>
+		</div>
+	</td-->
+</tr>
+</table>
+</form>
+<!-- end crm.report_list.html --> 

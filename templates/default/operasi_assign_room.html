@@ -1,0 +1,49 @@
+<!-- start operasi_assign_room.html --> 
+
+<div align="center"> 
+  <table width="100%"    >
+
+  </table>
+  <p>{ERRORMSG}
+  <script language="JavaScript">
+
+function chkform_addform(frm)
+{
+	if (!checkBlank(frm.room_name)) return false;
+	if (!checkBlank(frm.room_location)) return false;
+	
+	return true;
+}
+</script>
+  </p>
+  <form action="?mod={URL}" name="addform" method="post" ENCTYPE="multipart/form-data" onSubmit="return chkform_addform(this)">
+    <br>
+    <table width="100%"    >
+      <tr align="left"> 
+        <td colspan="3" class="subhead_double"> &nbsp;&nbsp;{TITLE_P}</td>
+      </tr>
+      <tr align="left"> 
+        <td width="3%" align="right">&nbsp;</td>
+        <td width="20%">{ROOM_NAME}</td>
+        <td width="80%"><i><font size="1"> 
+          <input name="room_name" type="text"  value="{VROOM_NAME}" size="50" >
+          </i> </td>
+      </tr>
+      <tr align="left"> 
+        <td width="3%" align="right">&nbsp;</td>
+        <td width="20%">{ROOM_LOCATION}</td>
+        <td width="80%"><i><font size="1"> 
+          <input name="room_location" type="text"  value="{VROOM_LOCATION}" size="50" >
+          </i> </td>
+      </tr>
+    </table>
+    <div align="center"><br>
+			<input type="hidden" name="orrid" value="{VORRID}">
+			<input type="hidden" name="act" value="{VACT}">
+			&nbsp;{SUBMIT}&nbsp;{DEL}
+      <input name="batal" type="button" id="batal" value="{CANCEL}"  onClick="window.locationClick='?mod={URL_2}&{SID}'">
+    </div>
+<p>&nbsp;</p>
+ </form><!-- <onClick="window.location.replace('?mod=doctor_search_result&{SID}');"> -->
+<!-- end operasi_assign_room.html -->
+</div>

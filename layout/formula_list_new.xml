@@ -1,0 +1,10 @@
+<?xml version="1.0"?>
+<layout>
+<top>
+<part type="graphical" name="user" sub="auth" />
+<part type="graphical" name="doctor" sub="view_module_name" />
+<part type="graphical" name="doctor" sub="doctor_menu" />
+</top>
+<mid><part type="graphical" name="doctor" sub="formula_list" /></mid>
+<low><part type="graphical" name="blank" sub="blank" /></low>
+</layout>

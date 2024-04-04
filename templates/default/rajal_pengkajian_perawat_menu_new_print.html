@@ -1,0 +1,304 @@
+<!--Start pengkajian_rawat_inap_dokter_kajian_pasien.html-->
+<script src="images/adm.js"></script>
+<script type="text/javascript">
+function printPage() 
+{   
+  document.getElementById('divButtons').style.display='none'; 
+  window.print();
+    document.getElementById('divButtons').style.display='';
+  return false;
+} 
+
+function hideMe(id) {
+    document.getElementById(id).style.display = 'none';  
+}
+
+</script>
+<style type="text/css">
+table {
+    border-collapse:inherit;
+    border-spacing: 0;
+}
+.label{
+
+}
+</style>
+
+<!-- B: Page Print -->
+<div class="print_function" id="divButtons">
+  <input type="button" id="print" name="print" value="Print" onclick="printPage();" />
+ <!-- <input type="button" id="show" value="Reload" onclick="window.location.reload();" />-->
+  <input type="button" value="Close" onclick="window.close();" />  
+  <div style="float: right; font-family: arial verdana; display:none"></div>
+</div>   
+<div class="print" style="font-size: 1.1em;">
+	<table width="100%" border="1" style="border-bottom: 1px solid black;border-right: 1px solid black;">
+		<tr>
+			<td rowspan="2" width="15%" align="center"><img src="images/logo.png" width="40px"><br><br>RS ROEMANI <br>MUHAMMADIYAH <br>SEMARANG
+			</td>
+			<td align="center" style="font-weight:bold;" >ASESMEN AWAL PASIEN<br> RAWAT JALAN</td>
+			<td>Nama : {VNAMA}<br><br> No RM : {VNORM}<br><br> Tanggal Lahir : {VTGLLHR}</td>
+		</tr>
+		<tr>
+			<td colspan="2" height="5%">Tempelkan barcot bila tersedia</td>
+		</tr>
+	</table>
+	<table width="100%">
+		<tr style="font-weight:bold">
+			<td class="group tits">Tanggal Kunjungan : {TGL_MASUK_RS}</td>
+			<td class="group tits">Waktu Kunjungan : {JAM_MASUK_RS}</td>
+		</tr>
+	</table>
+        <table width="100%">
+        	<tbody>
+            	
+				<tr>
+                	<td  class="label"> Riwayat Alergi Obat dan Makanan  :     </td>
+					<td>
+                  {CHK_RA}, &nbsp;&nbsp;&nbsp; {ket_riwayat_alergi}
+                  </td>
+                </tr>
+               <tr>
+                	<td style=";" class="label"> Skrening Nyeri  :   </td>
+					<td>
+                  {CHK_SN}                  
+                  </td>
+                </tr>
+				 <tr>
+                	<td style=";"  class="label">  Skor skala nyeri VAS / Wong Baker  :     </td>
+					<td>{ket_skrening_nyeri}
+                  </td>
+                </tr>
+				<tr>
+                	<td style=";" width="25%" class="label"> <r style="font-weight:bold">Pengkajian Resiko Jatuh</r> Metode :   </td>
+					<td>
+					{jawaban_getup}
+					</td>
+				</tr>
+					<td style=";" class="label">Skor </td>
+					<td>{SKOR JATUH}
+					{CHK_HASIL_1}
+					{CHK_HASIL_2}
+					{CHK_HASIL_3}
+					<!--<input type="checkbox" name="tidak_beresiko" value="t" {jawaban_tb}> Tidak beresiko &nbsp; <input type="checkbox" name="resiko_rendah" value="t" {jawaban_rr}> Resiko rendah <input type="checkbox" name="resiko_sedang" value="t" {jawaban_rs}>Resiko Sedang <input type="checkbox" name="resiko_tinggi" value="t" {jawaban_rt}>Resiko Tinggi-->
+					</td>
+				</tr>
+				<tr>
+                	<td colspan="2"> 
+					BB : {weight}&nbsp;
+                     Kg</span> &nbsp;&nbsp;&nbsp;&nbsp;
+					TB : {height_2}&nbsp;
+                     Cm &nbsp;&nbsp;&nbsp;&nbsp;
+					TD : {bp}&nbsp;
+                     mm Hg &nbsp;&nbsp;&nbsp;&nbsp;
+                	Nadi : {pr}&nbsp;
+                     x / menit &nbsp;&nbsp;&nbsp;&nbsp;
+					Suhu : {temperature}&nbsp;
+                     C  &nbsp;&nbsp;&nbsp;&nbsp;
+					RR : {rr}&nbsp;
+                     x / menit 
+					 </td>
+				</tr>
+				 <tr>
+            <td colspan="2"> 
+            GCS : E {e} &nbsp;M {m} V {v} &nbsp;&nbsp;&nbsp;&nbsp;
+              SpO2 : {spo}&nbsp;%
+          </td>
+        </tr>
+            </tbody>
+        </table>
+		<table width="100%">
+        	<tbody>
+            	<tr>
+                	<td class="group tits" colspan="2">Asesmen Awal Pasien Rawat Jalan</td>
+                </tr>
+				<tr>
+                	<td class="label"> Informasi didapat dari :   </td>
+					<td> {CHK_INFO} , {NAMA INFO} &nbsp;&nbsp;&nbsp; Hubungan dengan pasien :&nbsp;&nbsp;&nbsp; {HUBUNGAN INFO}
+                  </td>
+                </tr>
+               <tr>
+				<td class="label">Keluhan Utama : </td>
+					<td>{KELUHAN UTAMA}
+				 </td>
+			   </tr>
+			   <tr>
+				<td class="label">Riwayat Penyakit : </td>
+					<td>
+					{RIWAYAT PENYAKIT}
+				 </td>
+			   </tr>
+			  <tr>
+				<td class="label">Obat yang dikonsumsi saat ini / dibawa saat ini :</td>
+					<td>
+					{OBAT_KONSUMSI}
+				 </td>
+			   </tr>
+			    <tr>
+				<td class="label">Psikologi : </td>
+					<td>
+					{CHK_PSIKOLOG_1} 
+					{CHK_PSIKOLOG_2}  
+					{CHK_PSIKOLOG_3}  
+					{CHK_PSIKOLOG_4} 
+					{CHK_PSIKOLOG_5} 
+					{CHK_PSIKOLOG_6}  
+				 </td>
+			   </tr>
+			   <tr>
+				<td colspan="2" class="group tits">
+					Sosial Ekonomi
+				 </td>
+			   </tr>
+			    <tr>
+				<td class="label">Status Pernikahan :</td>
+				<td>
+					{CHK_SP_1} 
+					{CHK_SP_2} 
+					{CHK_SP_3}
+	   		 </td>
+			   </tr>
+			    <tr>
+				<td class="label">Hubungan pasien dengan anggota keluarga  :</td>
+				<td>
+					{CHK_HP} 
+				 </td>
+			   </tr>
+			    <tr>
+				<td class="label">Tempat Tinggal :</td>
+				<td>
+					{CHK_TT_1}
+					{CHK_TT_2}
+					{CHK_TT_3} 
+					{keterangan tinggal}
+				 </td>
+			   </tr>
+			   <tr>
+				<td style="margin-left:20px; padding-left:10px;" width="25%" class="label">Pekerjaan :</td>
+				<td>
+					{pekerjaan}</td>
+			  </tr>
+			  <tr>
+				<td class="label">Hasil Pemeriksaan Penunjang  yang sudah ada :</td>
+				<td>
+					{hasil pemeriksaan}
+				 </td>
+			   </tr>
+			   <tr>
+                	<td class="group tits" colspan="2">Catatan Khusus Pediatrik</td>
+                </tr>
+			   <tr>
+				<td colspan="2">
+					<table width="100%">
+						<tr>
+							<td>Anak ke {anak ke} dari {jumlah anak} anak</td>
+							<td></td>
+							<td></td>
+						</tr>
+						<tr>
+							<td>Lahir di {tempat lahir} </td>
+							<td>Ditolong oleh {ditolong} </td>
+							<td>BB {bb} kg &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; TB {tb} cm</td>
+						</tr>
+						<tr>
+							<td>Periksa pos natal di {pos natal} </td>
+							<td>Vaksinasi {vaksinasi} </td>
+							<td>Lainnya {lainnya} </td>
+						</tr>
+					</table>
+				</td>
+			   </tr>
+			   <tr>
+                	<td class="group tits" colspan="2">Catatan Khusus Kebidanan :&nbsp;&nbsp;&nbsp;&nbsp; G {g}&nbsp;&nbsp;&nbsp;&nbsp; P {p} &nbsp;&nbsp;&nbsp;&nbsp; A {a} &nbsp;&nbsp;&nbsp;&nbsp; 
+					HPHT : {hpht} &nbsp;&nbsp;&nbsp;&nbsp;
+					HPL : {hpl} &nbsp;&nbsp;&nbsp;&nbsp;
+					Kontrol ANC : {kontrol anc}
+					</td>
+                </tr>
+				<tr>
+					<td colspan="2">
+					 <table width="100%"  id="table_anak">
+						<thead>
+							<tr>
+								<th>No</th>
+								<th>Keadaan Kehamilan / Persalinan</th>
+								<th width="30%"> Lahir Hidup / Meninggal</th>
+								<th width="5%">Umur</th>
+								<th width="20%">Penolong Persalinan</th>
+							</tr>
+						</thead>
+						<tbody>
+						 <!-- BEGIN DYNAMIC BLOCK: anak -->
+							<tr>
+								 <td align="center" id="no_obat">{VANAK_NO}</td>
+								<td align="center">{VKEADAAN}</td>
+								<td align="center">{VSTATUS}</td>
+								<td align="center">{VUMUR}</td>
+								<td align="center">{VPENOLONG}</td>
+							</tr>
+						  <!-- END DYNAMIC BLOCK: anak -->
+						</table>
+					</td>
+				</tr>
+				<tr>
+					<td class="label">Keadaan umum :</td>
+					<td>
+					{CHK_KU_1} 
+					{CHK_KU_2}
+					{CHK_KU_3} 
+					{CHK_KU_4}
+					Lainnya {ket keadaanumum}
+					</td>
+				</tr>
+				<tr>
+					<td class="label">Pemeriksaan Fisik :</td>
+					<td>
+						{pemeriksaan fisik}
+					</td>
+				</tr>
+				</tr>
+				<td class="label">Informasi Tambahan :  </td>
+				<td>
+					{info tambahan}
+				</tr>
+				<tr>
+					<td class="label">Diagnosa kerja / banding :  </td>
+				<td>
+					{diagnosa kerja}
+				</tr>
+				<tr>
+					<td colspan="2">
+						<table width="100%">
+							<tr>
+								<td>Daftar Masalah Medis</td>
+								<td>Intervensi Awal / Terapi</td>
+							</tr>
+							<tr>
+								<td>{masalah medis}</td>
+								<td>{intervensi awal}</td>
+							</tr>
+						</table>
+					</td>
+				</tr>
+				<tr>
+					<td colspan="2">
+						<table width="100%" >
+							<tr>
+								<td align="center">Semarang, {DATENOW}</td>
+								<td align="center">Jam {HOUR} WIB</td>
+							</tr>
+							<tr>
+								<td align="center">DPJP </td>
+								<td align="center">Perawat</td>
+							</tr>
+							<tr>
+								<td align="center"><br><br><br><br><br><br>({LSTDOKTER})</td>
+								<td align="center"><br><br><br><br><br><br>({LSTPERAWAT})</td>
+							</tr>
+						</table>
+					</td>
+				</tr>
+            </tbody>
+        </table>
+</div>
+    <!--End pengkajian_rawat_inap_dokter_kajian_pasien.html

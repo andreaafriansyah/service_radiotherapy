@@ -1,0 +1,474 @@
+<!-- start ar_company_bill_list.html -->
+<script language=javascript>
+
+function update_total(amo,cek,ischeck)
+{
+  var objamo  = GetObjectByName(amo);
+  var objamo2 = GetObjectByName('real_'+amo);
+  var objamo_tmp = GetObjectByName('tmp_'+amo);
+  var objcek  = GetObjectByName(cek);
+  var objtot  = GetObjectByName('mytot');
+  var objtotv = GetObjectByName('mytotv');
+  
+  var objgaaid_no = GetObjectByName('gaaid_no_'+amo);
+  var objgaaid_disc_persen = GetObjectByName('discount['+objgaaid_no.value+']');
+    
+  var tmp1,tmp2,tmp3;
+  
+  if(objamo.value==''){ objamo.value = 0; }
+  if(objamo2.value==''){ objamo2.value = 0; }
+  if(objamo_tmp.value==''){ objamo_tmp.value = 0; }
+  if(objtot.value==''){ objtot.value = 0; }
+  if(objtotv.value==''){ objtotv.value = 0; }
+  
+  tmp1 = parseFloat(objtot.value);
+  tmp2 = parseFloat(objamo2.value);
+  tmp3 = parseFloat(objamo.value);
+  
+  //check
+  if (tmp2 > tmp3)
+  {
+    objamo2.value = objamo.value;
+    tmp2 = tmp3;
+  }
+  if (tmp2 < 0)
+  {
+    objamo2.value = 0;
+    tmp2 = 0;
+  }
+  
+  
+  //alert('tmp1='+tmp1);
+  if (ischeck)
+  {
+    if (objcek.checked)
+    {
+      tmp1 -= parseFloat(objamo_tmp.value);
+      tmp1 += parseFloat(objamo.value);
+      objamo2.value = objamo.value;
+      objamo_tmp.value = objamo.value;
+    }
+    else
+    {
+      //tmp1 -= parseFloat(objamo.value);
+      tmp1 -= parseFloat(objamo2.value);
+      objamo2.value = 0;
+      objamo_tmp.value = 0;
+    }
+  }
+  else
+  {
+    tmp1 -= parseFloat(objamo_tmp.value);
+    tmp1 += tmp2;
+    objamo_tmp.value = objamo2.value;
+  }
+
+  objtot.value = tmp1;
+  objtotv.innerHTML = float2FormatMoney(objtot.value);
+  
+  // hitung lagi diskonnya (yang persen)
+  update_total_discount(objgaaid_no.value,objgaaid_disc_persen.value);
+}
+
+function update_total_discount(mygaaid, mydisc_persen)
+{	
+	var mysemua_gajidnya_gaaid  = GetObjectByName('semua_gajidnya_gaaid['+mygaaid+']');
+	var mydiscount  = GetObjectByName('discount['+mygaaid+']');
+	var mydiscount_rp  = GetObjectByName('discount_rp['+mygaaid+']');
+	var mytmp_discount_rp  = GetObjectByName('tmp_discount_rp['+mygaaid+']');
+  	var mytotal  = GetObjectByName('mytot');
+  	var objtotv = GetObjectByName('mytotv');
+	
+	if(mydisc_persen == '' || mydisc_persen > 100)
+		mydisc_persen = 0;
+		
+	mydiscount.value = parseFloat(mydisc_persen);
+		
+	mygajid = mysemua_gajidnya_gaaid.value.split(',');
+	
+	var subtot = 0;
+	
+	x = mygajid.length;
+	
+	for (i=0;i<=x;i++)
+	{
+		if(mygajid[i] > 0)
+		{
+			//alert('real_paid_amount['+mygajid[i]+']');
+			myrealamount = GetObjectByName('real_paid_amount['+mygajid[i]+']');
+			subtot += parseFloat(myrealamount.value);
+		}
+	}
+	
+	mydiscount_rp.value = Math.round((parseFloat(mydisc_persen) /100) * subtot);
+		
+	mytotal.value = Math.round(parseFloat(mytotal.value) - (parseFloat(mydiscount_rp.value) - parseFloat(mytmp_discount_rp.value)));
+  	objtotv.innerHTML = float2FormatMoney(Math.round(mytotal.value));
+	
+	mytmp_discount_rp.value = Math.round(mydiscount_rp.value);
+}
+
+function update_total_discount_rp(mygaaid, mydisc_rp)
+{	
+	var mysemua_gajidnya_gaaid  = GetObjectByName('semua_gajidnya_gaaid['+mygaaid+']');
+	var mydiscount  = GetObjectByName('discount['+mygaaid+']');
+	var mydiscount_rp  = GetObjectByName('discount_rp['+mygaaid+']');
+	var mytmp_discount_rp  = GetObjectByName('tmp_discount_rp['+mygaaid+']');
+  	var mytotal  = GetObjectByName('mytot');
+  	var objtotv = GetObjectByName('mytotv');
+			
+	mygajid = mysemua_gajidnya_gaaid.value.split(',');
+	
+	var subtot = 0;
+	
+	x = mygajid.length;
+	
+	for (i=0;i<=x;i++)
+	{
+		if(mygajid[i] > 0)
+		{
+			//alert('real_paid_amount['+mygajid[i]+']');
+			myrealamount = GetObjectByName('real_paid_amount['+mygajid[i]+']');
+			subtot += parseFloat(myrealamount.value);
+		}
+	}
+	
+	if((mydiscount_rp.value < 0 && mydiscount_rp.value < subtot) || (mydiscount_rp.value > 0 && mydiscount_rp.value > subtot))
+		mydiscount_rp.value = 0;
+	
+	if(mydiscount_rp.value == 0)
+		mydiscount.value = 0;
+	else
+		mydiscount.value = Math.round(parseFloat((parseFloat(mydiscount_rp.value) / subtot) * 100));
+			
+	mytotal.value = Math.round(parseFloat(mytotal.value) - (parseFloat(mydiscount_rp.value) - parseFloat(mytmp_discount_rp.value)));
+  	objtotv.innerHTML = float2FormatMoney(Math.round(mytotal.value));
+	
+	mytmp_discount_rp.value = Math.round(mydiscount_rp.value);
+}
+
+function cancel_invoice(f)
+{
+  var inv_checked = false;
+  $('input[id=cancel_inv_id]').each(function(i,v) {
+    if($(this).attr('checked') == true)
+    {
+      inv_checked = true;
+    }
+  });
+  
+  if(!inv_checked)
+  {
+    alert('Please select invoice to cancel.');
+  }
+  else
+  {
+    if(confirm('Cancel Invoice?'))
+    {
+      f.action = "?mod=report_company_bill&cmd=ar_company_bill_cancel";
+      f.submit();  
+    }
+    
+  }
+  
+}
+
+function cek_receive_pay() {
+	var coaid = document.getElementById('coaid').value;
+	var cbidate = document.getElementById('cbidate').value;
+	
+	if (coaid == '') {
+		document.frmx.coaid.focus();
+		document.frmx.coaid.style.backgroundColor = "#f5deb3";
+		alert('Bank belum dipilih!');
+		return false;
+	}
+	
+	if (cbidate == '') {
+		document.frmx.cbidate.focus();
+		document.frmx.cbidate.style.backgroundColor = "#f5deb3";
+		alert('Tanggal penerimaan payment belum dipilih!');
+		return false;
+	}
+	
+	if ((coaid != '') && (cbidate != '')) frmx.submit();
+}
+
+function cek_angka(e,id){
+    var ank=e.charCode? e.charCode : e.keyCode;
+    if (ank!=8){
+        if ((ank<48||ank>57)&&(ank!=46)&&(ank!=44)){
+            (id == 'jumlah') ? $("#errmsg").html("Harus berupa angka positif").show().fadeOut("slow") :
+			$("#errmsg2").html("Harus berupa angka positif").show().fadeOut("slow"); 
+            return false;
+        }
+    }
+}
+
+function checkAllFields(ref)
+{
+var chkAll = document.getElementById('checkAll');
+var checks = document.getElementsByClassName('paid[]');
+var gajidna = document.getElementsByClassName('gajidna[]');
+var total = 0;
+var objtot  = GetObjectByName('mytot');
+//var removeButton = document.getElementById('removeChecked');
+var boxLength = checks.length;
+var allChecked = false;
+var totalChecked = 0;
+	if (ref == 1)
+	{
+		if ( chkAll.checked == true )
+		{
+			for ( i=0; i < boxLength; i++ ){
+				checks[i].checked = true;
+				//alert(gajidna[i].value);
+				document.getElementById('tmp_paid_amount['+gajidna[i].value+']').value = document.getElementById('paid_amount['+gajidna[i].value+']').value;
+				document.getElementById('real_paid_amount['+gajidna[i].value+']').value = document.getElementById('paid_amount['+gajidna[i].value+']').value;
+				total += parseFloat(document.getElementById('real_paid_amount['+gajidna[i].value+']').value);
+			}
+			//if(checks[i].value < 10000)
+			
+			//tmp_paid_amount[i] = 1000;
+			//
+			
+		}
+		else
+		{
+			for ( i=0; i < boxLength; i++ ){
+				checks[i].checked = false;
+				document.getElementById('tmp_paid_amount['+gajidna[i].value+']').value = 0;
+				document.getElementById('real_paid_amount['+gajidna[i].value+']').value = 0;
+				total += parseFloat(document.getElementById('real_paid_amount['+gajidna[i].value+']').value);
+			}
+			
+			//document.getElementById('tmp_paid_amount['+gajidna[i]+']').value = 0;
+		}
+		
+	}
+	else
+	{
+		for ( i=0; i < boxLength; i++ )
+		{
+			if ( checks[i].checked == true )
+			{
+			allChecked = true;
+			continue;
+			}
+			else
+			{
+			allChecked = false;
+			break;
+			}
+		}
+		if ( allChecked == true )
+		chkAll.checked = true;
+		else
+		chkAll.checked = false;
+	}
+	for ( j=0; j < boxLength; j++ )
+	{
+		if ( checks[j].checked == true )
+		totalChecked++;
+	}
+	objtot.value = total;
+	GetObjectByName('mytotv').innerHTML = float2FormatMoney(objtot.value);
+	//removeButton.value = "Send SMS for ["+totalChecked+"] Selected";
+}
+</script>
+<script src="images/calendar2.js" type=text/javascript></script>
+
+<script src="images/calendar2-en.js" type=text/javascript></script>
+<script src="images/calendar2-start.js" type=text/javascript></script>
+<link title=win2k-1 media=all href="images/calendar2-blue.css" type=text/css rel=stylesheet>
+
+<h1>{LIST_OF_AR}</h1>
+<font color="#FF0000">{ERRMSG}</font>
+
+
+  <form method="GET" action="?" name="frm" style="width: 700px;" class="centered">
+    <input type="hidden" name="mod" value="report_company_bill">
+    <input type="hidden" name="cmd" value="ar_company_bill_list">
+    <input type="hidden" name="is_excel" value="0">
+    <table width="100%">
+    <tr>
+      <td width="25%" class="label">{PERIODA_TGL}</td>
+      <td colspan="3" >
+        <select name="d_s" >
+{CBO_DAYS_S}
+        </select>
+        -
+        <select name="m_s"  >
+{CBO_MONTHS_S}
+        </select>
+        -
+        <select name="y_s"  >
+{CBO_YEARS_S}
+        </select>
+        {SAMPAI}
+        <select name="d_e"  >
+{CBO_DAYS_E}
+        </select>
+        -
+        <select name="m_e"  >
+{CBO_MONTHS_E}
+        </select>
+        -
+        <select name="y_e"  >
+{CBO_YEARS_E}
+        </select>      </td>
+    </tr>
+    <tr>
+      <td class="label">{NAMA_PERUSAHAAN}</td>
+      <td >
+        {CBO_FIRM}      </td>
+    </tr>
+    </table>
+        <input type="submit" name="doList"  value="{Lihat}" onclick="this.form.is_excel.value='0';">
+        <input type="submit" name="excel"  value="Export To Excel" onclick="this.form.is_excel.value='1'; this.form.mod.value='report_company_bill_noheader';">
+        <input name="Reset" type="reset"  value="Reset" onClick="window.location.replace('?mod=report_company_bill&{SID}');"> 
+  </form>
+
+
+
+<form name="frmx" id="frmx" action="?mod=report_company_bill&cmd=receive_company_bill&{SID}" method="post">
+  <div class="tableTitle" style="margin: 0;">Receive Payment</div>
+  <table width="100%">
+    <tr>
+      <td width="35%" class="label">Cash / Bank Account</td>
+      <td >
+        {CBA}
+        
+        <input type=hidden name="d_s" value="{d_s}">
+        <input type=hidden name="m_s" value="{m_s}">
+        <input type=hidden name="y_s" value="{y_s}">
+        <input type=hidden name="d_e" value="{d_e}">
+        <input type=hidden name="m_e" value="{m_e}">
+        <input type=hidden name="y_e" value="{y_e}">
+        <input type=hidden name="is_inpatient" value="{is_inpatient}">
+        
+          <input type=hidden name="ifirm_id" value="{IFIRM_ID}"> 
+		  <input type=text class=box name="cbidate" id="cbidate" value="" size=11 maxlength=10 > 
+		&nbsp; <img src="images/date_picker.gif" width="16"  align="top" onClick="if (''=='') return showCalendar('cbidate', 'dd-mm-y')"> dd-mm-yyyy	
+    </tr>
+    <tr>
+      <td class="label">Total Received</td>
+      <td >
+      <input type="hidden" name="mytot" value=0>
+        <b><div id=mytotv name=mytotv>{TOT}</div></b>      </td>
+    </tr>
+    <tr>
+    	<td class="label">Keterangan</td>
+        <td><input type="text" style="width:100%" name="keterangan_ar" value="" /></td>
+    </tr>
+         
+</table>
+<br />
+<table width="100%">
+	<tr>
+      		<th width="5%"  rowspan="2" />{NO}</td>
+      		<th width="20%" align="center"  rowspan="2">{NAMA_PASIEN}</th>
+      		<th width="14%" align="center"  rowspan="2">{PAYMENT_DATE}</th>
+      		<th width="9%" align="center"  rowspan="2">{DUE_DATE}</th>
+      		<th width="10%" align="center"  rowspan="2">{TOTAL_HUTANG}</th>
+      		<th align="center"  rowspan="2">{FUNGSI} <div><input id="checkAll" type="checkbox" onClick="javascript:checkAllFields(1);"></div></th>      		      		
+      		<th colspan="5" align="center"  >Due Date Period (in days)</th>
+		<th rowspan="2">Cancel ?</th>
+	</tr>
+	<tr>
+		<th align="center" >&lt;=0</th>
+		<th align="center" >0-15</th>
+		<th align="center" >16-30</th>
+		<th align="center" >31-60</th>
+		<th align="center" >&gt;60</th>
+	</tr>
+	      	
+     	<!-- BEGIN DYNAMIC BLOCK: grp -->
+     	<tr>
+     		<td colspan="4" >{FIRM} (<font size="0.5pt">Ref : {INV_NUM}</font>) (Total Invoice : {INV_AMT})</td>     		
+     		<td align="right">&nbsp;</td>
+     		<td width="3%" ><a href="#" Onclick="NewWindow('?mod=print_invoice_company_bill&cmd=print_invoice_company_bill&gaaid={GAAID}&inv_num={INV_NUM}&firm_id={FIRM_ID}&is_printed=t&is_inpatient={IS_INPATIENT}&{SID}','Print_Invoice_Company_Bill',600,800,'yes');return false;"><img src="images/icons/payment/invoice.png" alt="{Print_Invoice}" width="16"  align="absmiddle" title="invoice" /></a>
+     						<a href="#" Onclick="NewWindow('?mod=print_invoice_company_bill&cmd=print_invoice_cover_letter&gaaid={GAAID}&inv_num={INV_NUM}&firm_id={FIRM_ID}&is_printed=t&is_inpatient={IS_INPATIENT}&{SID}','Print_Invoice_Company_Bill',600,800,'yes');return false;"><img src="images/icons/payment/coverletter.png" alt="{Print_Invoice}" width="16"  align="absmiddle" title="cover letter" />
+     						<a href="#" Onclick="NewWindow('?mod=print_invoice_company_bill&cmd=print_invoice_kwitansi&gaaid={GAAID}&inv_num={INV_NUM}&firm_id={FIRM_ID}&is_printed=t&is_inpatient={IS_INPATIENT}&{SID}','Print_Invoice_Company_Bill',700,550,'yes');return false;"><img src="images/icons/payment/kwitansi.png" alt="{Print_Invoice}" width="16"  align="absmiddle" title="kwitansi" /></a>
+     						<a href="#" Onclick="NewWindow('?mod=print_invoice_company_bill&cmd=print_invoice_tanda_terima&gaaid={GAAID}&firm_id={FIRM_ID}&inv_num={INV_NUM}&is_printed=t','Print_Invoice_Company_Bill',800,550,'yes');return false;"><img src="images/icons/payment/tandaterima.png" alt="{Print_Invoice}" width="16"  align="absmiddle" title="tanda terima" /></a></td>    		     		    		
+     		<td colspan="5" >&nbsp;</td>
+		<td align="center"><input type="checkbox" name="cancel_inv[{GAAID}]" id="cancel_inv_id" style="display: {DISP_CANCEL};" /></td>
+     	</tr>
+     	<!-- BEGIN DYNAMIC BLOCK: row -->
+    	<tr >
+      		<td align="right">{VNO}</td>
+      		<td>{VPATIENT}</td>
+      		<td>{VPAYMENT_DATE}</td>
+      		<td>{VDUE_DATE}</td>
+      		<td align="right">
+								
+   		    {VBILL}
+			</td >      	      		
+      		<td align="right" nowrap>
+          <input type=checkbox name="paid[{GAJID}]" class="paid[]" value="t" onClick="update_total('paid_amount[{GAJID}]','paid[{GAJID}]',true)">
+          <input type=text size="9" name="real_paid_amount[{GAJID}]" id="real_paid_amount[{GAJID}]" value="0" onkeypress="return cek_angka(event);" onkeyup="update_total('paid_amount[{GAJID}]','paid[{GAJID}]');">
+          <input type=hidden name="tmp_paid_amount[{GAJID}]" id="tmp_paid_amount[{GAJID}]" value="0" class="tmp_paid_amount[]">
+          <input type=hidden name="gajidna[]" value="{GAJID}" class="gajidna[]">
+          <input type=hidden name="paid_amount[{GAJID}]" id="paid_amount[{GAJID}]" value="{VAMOUNT}" class="paid_amount[]">
+          <input type=hidden name="billno[{GAJID}]" value="{VNO}">
+          <input type=hidden name="gaaid_no_paid_amount[{GAJID}]" value="{GAAID_NO}">
+          </td>      		
+      		<td align="right" nowrap>{up0}</td>
+		<td height="25" align="right" nowrap>{up1}</td>
+		<td height="25" align="right" nowrap>{up2}</td>
+		<td height="25" align="right" nowrap>{up3}</td>
+		<td height="25" align="right" nowrap>{up4}</td>
+		<td>&nbsp;</td>
+      	</tr>
+    	<!-- END DYNAMIC BLOCK: row -->    	
+    	<tr >
+    	  <td align="right" colspan="6" class="label">Discount : {CMBCOADISC} &nbsp;&nbsp;&nbsp;
+          <input type=hidden name="semua_gajidnya_gaaid[{GAAID}]" value="{ALLGAJID}">          
+          <input type=text size="2" name="discount[{GAAID}]" value="0" onkeypress="return cek_angka(event);" onkeyup="update_total_discount({GAAID},this.value);"> 
+          % = 
+          <input type=text size="9" name="discount_rp[{GAAID}]" value="0" onkeypress="return cek_angka(event);" onkeyup="update_total_discount_rp({GAAID},this.value);">
+          <input type=hidden name="tmp_discount_rp[{GAAID}]" value="0">          
+          </td>
+    	  <td height="25" align="right" nowrap class="label">&nbsp;</td>
+    	  <td height="25" align="right" nowrap class="label">&nbsp;</td>
+    	  <td height="25" align="right" nowrap class="label">&nbsp;</td>
+    	  <td height="25" align="right" nowrap class="label">&nbsp;</td>
+    	  <td height="25" align="right" nowrap class="label">&nbsp;</td>
+    	  <td class="label">&nbsp;</td>
+  	  </tr>
+    	<tr >
+      		<td align="right" colspan="6" class="label">{Sub_Total}</td>
+      		<td height="25" align="right" nowrap class="label">{jml_up0}</td>
+      		<td height="25" align="right" nowrap class="label">{jml_up1}</td>
+		<td height="25" align="right" nowrap class="label">{jml_up2}</td>
+		<td height="25" align="right" nowrap class="label">{jml_up3}</td>
+		<td height="25" align="right" nowrap class="label">{jml_up4}</td>
+		<td class="label">&nbsp;</td>
+      	</tr>
+    	<!-- END DYNAMIC BLOCK: grp -->    	
+    	<tr>
+    		<td colspan="6" align="right" class="label">{Total}</td>    	
+    		<td align="right" nowrap class="label">{jml20}</td>
+    		<td height="25" align="right" nowrap class="label">{jml21}</td>
+		<td height="25" align="right" nowrap class="label">{jml22}</td>
+		<td height="25" align="right" nowrap class="label">{jml23}</td>
+		<td height="25" align="right" nowrap class="label">{jml24}</td>	    	
+		<td class="label">&nbsp;</td>	
+		
+    	</tr>
+    	<tr>
+    		<td colspan="6" align="right" class="label">Total Summary</td>    	
+    		<td align="right" nowrap colspan=5 class="label">{totsum}</td>
+		<td class="label">&nbsp;</td>	
+    	</tr>
+			<tr>
+				<td class="label" colspan="12">					
+					<!--input type="button" name="doList"  value="Receive Payment" onClick="if(frmx.coaid.value != ''){ if (confirm('Receive Payment?')) frmx.submit();} else {alert('Please Select Bank');}" -->
+					
+				</td>
+			</tr>
+</table>
+  <input type="button" name="doList"  id="doList" value="Receive Payment" onclick="return cek_receive_pay();">
+	<input type="button" name="doCancel" value="Cancel Invoice" onclick="cancel_invoice(frmx);" />
+  </form>
+<!-- end ar_company_bill_list.html -->

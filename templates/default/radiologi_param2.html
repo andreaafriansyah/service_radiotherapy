@@ -1,0 +1,53 @@
+<!-- start radiologi_param2.html -->
+<h1>{LIST_ORDER_RADIOLOGI_HARIAN}</h1>
+  <form method="GET" action="?" name="frm" style="width: 550px;" class="centered">
+    <input type="hidden" name="cmd" value="penggunaan_film">
+    <input type="hidden" name="mod" value="radiologi_report">
+    <input type="hidden" name="dolist" value="yes">
+<table width="100%">
+    <tr> 
+      <td align="left" valign="middle" class="label" width="18%">{Perioda_Tanggal}</td>
+      <td colspan="3"> 
+      <select name="d" >
+{DAYS}
+        </select>
+        - 
+        <select name="m"  >
+{MONTHS}
+        </select>
+        - 
+        <select name="y"  >
+{YEARS}
+        </select> &nbsp;&nbsp;-&nbsp;&nbsp; <select name="d2" >
+{DAYS2}
+        </select>
+        - 
+        <select name="m2"  >
+{MONTHS2}
+        </select>
+        - 
+        <select name="y2"  >
+{YEARS2}
+        </select> </td>
+    </tr>
+    <!--tr>
+      <td class="label">{Kategori}</td>
+      <td> 
+      {VGROUP}
+      </td>
+      <td class="label" width="18%">{Pemeriksaan}</td>
+      <td> 
+      <select name="bhn" id="bhn" style="width: 100%;">
+          <option></option>
+          <option value="1">{Dengan Bahan Kontras}</option>
+          <option value="2">{Tanpa Bahan Kontras}</option>
+        </select>
+      </td>
+    </tr-->
+</table>
+<input type="submit"  value="{Lihat}">
+    <script language="javascript">
+	//frm.bhn.options[{BHN}].selected = true;
+</script>
+  </form>
+<!-- end radiologi_param2.html -->

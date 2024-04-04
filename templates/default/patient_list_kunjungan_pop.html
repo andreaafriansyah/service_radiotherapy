@@ -1,0 +1,40 @@
+<!-- start patient_list_kunjungan_pop.html --> 
+<table width="100%"   >
+  <tr> 
+    <td width="75%" align="left">
+	  <span class="pagetitle"><img src="images/icon/patient1.gif" width="20"  align="absmiddle"> {TITLE}</span><br />
+	  <br />
+	  {PREVNEXT} 
+      <table width="100%"   >
+				<tr align="center"> 
+					<td width="15%">{Tipe_Kunjungan}</td>
+					<td width="15%">{Tgl.Masuk}</td>
+					<td>{Tgl.Keluar}</td>
+					<td width="21%">{Unit_Layanan}</td>
+					<td width="19%">{Dokter}</td>
+					<!-- <td width="8%">Pilihan</td> -->
+				</tr>
+				<!-- BEGIN DYNAMIC BLOCK: row -->
+				<tr align="center"> 
+					<td align="center"><input type="button" width="50" size="50"  name="visit" value="{VTIPE}" onclick="popFullScreen('?mod=uploaded_file&cmd=list_uploaded_file&pid={PID}&regpid={REGPID}&{QVT}&{SID}');window.close();return false;"></td>
+					<td align="center">{VTGL}</td>
+					<td align="center">{VDISC_DATE}</td>
+					<td align="left">{VDEPT}</td>
+					<td align="left">{VDOC}</td>
+					<!-- <td>&nbsp;<a href="?mod=patient_view_admit&pid={PID}&regpid={REGPID}&{SID}">[{PILIH}]</a></td> -->
+				</tr>
+				<!-- END DYNAMIC BLOCK: row -->
+				<!--    <tr align="center" > 
+    <td align="left">&nbsp;</td>
+    <td align="left">&nbsp;</td>
+    <td align="left">&nbsp;</td>
+    <td align="left">&nbsp;</td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+  </tr> -->
+	  </table>
+      {PREVNEXT} </td>
+  </tr>
+</table>
+
+<!-- end patient_list_kunjungan_pop.html -->

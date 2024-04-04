@@ -1,0 +1,637 @@
+<!-- start patient_form_admit_radiologi -->
+<script language='javascript'>
+function add_param(nm,vl)
+{
+  var i,sel,f,o;
+  sel = document.frm.rsid;
+  i = sel.length+1;
+  sel = sel.length;
+
+  document.frm.rsid.length = i;
+  o = new Option(nm,vl);
+  document.frm.rsid.options[sel]= o;
+  document.frm.rsid.options[i-1].selected = true;
+  return true;
+
+}
+//tambahan icep
+function checkInput(obj){
+    var pola = "^[0-9]+$";
+    rx = new RegExp(pola);
+    if (!obj.value.match(rx))
+        {
+            if (obj.lastMatched)
+            {
+                //obj.value = obj.lastMatched;
+                obj.value = "";
+            }
+            else
+            {
+                obj.value = "";
+            }
+        }
+        else
+        {
+            obj.lastMatched = obj.value;
+        }
+}
+function cek_data(frm)
+{
+
+
+	// Pasien bebas.
+	if(frm.pid.value=="0")
+	{
+            var xx 	  = document.getElementById('cto').value;
+            var xrsid = document.getElementById('rsid').value;
+			
+		/*
+			if(xx == "t" && xrsid =="") {
+				alert('1');
+			} else {
+				alert(xx);
+			}
+//			alert(xx.checked);return false;
+		if (xrsid == "" && xx.checked == 't') {
+		
+			alert(xx);
+		 	alert('parameter harus di isi jika cito di cheklist');
+			return false;
+		}*/
+		
+		if (!checkBlank(frm.nama_bebas)) return false;
+		if (!checkBlank(frm.lahir_bebas_dd)) return false;
+		if (!checkBlank(frm.lahir_bebas_mm)) return false;
+		if (!checkBlank(frm.lahir_bebas_yy)) return false;
+		if (!checkBlank(frm.alamat_bebas)) return false;
+        
+        //B : coding icep 15-3-12
+        //tambahan icep untuk ngecek tanggal lahir 27-3-2012
+            // mendapatkan tanggal sekarang
+            var date    = new Date();
+            var d       = date.getDate();
+            var day     = (d < 10)? '0' + d : d;
+            var m       = date.getMonth() + 1;
+            var month   = (m < 10) ? '0' + m : m;
+            var yy      = date.getYear();
+            var year    = (yy < 1000) ? yy + 1900 : yy;
+            var tanggal1 = new Date( );
+            tanggal1.setDate(d);
+            tanggal1.setMonth(m);
+            tanggal1.setYear(yy);
+            
+            //mendapatkan tanggal inputan
+            var d_cek = document.getElementById('lahir_bebas_dd');
+            var m_cek = document.getElementById('lahir_bebas_mm');
+            var y_cek = document.getElementById('lahir_bebas_yy');
+            var d_bebas = document.getElementById('lahir_bebas_dd').value;
+            var m_bebas = document.getElementById('lahir_bebas_mm').value;
+            var y_bebas = document.getElementById('lahir_bebas_yy').value;
+            var tanggal2 = new Date( );
+            tanggal2.setDate(d_bebas);
+            tanggal2.setMonth(m_bebas);
+            tanggal2.setYear(y_bebas);
+            
+            // pengecekan
+            if(d_bebas > 31){
+                d_cek.focus();
+                d_cek.style.backgroundColor = "wheat";
+                alert ('Tanggal tidak valid !');
+                return false;
+            }else{
+                d_cek.style.backgroundColor = "";
+            }
+            if(m_bebas > 12){
+                m_cek.focus();
+                m_cek.style.backgroundColor = "wheat";
+                alert ('Bulan tidak valid !');
+                return false;
+            }else{
+                m_cek.style.backgroundColor = "";
+            }
+            
+            //new tambah pengecekan tanggal dan bulan 10-4-12
+            if (m_bebas==2 && y_bebas%4 != 0 ){
+                if(d_bebas > 28){
+                    d_cek.focus();
+                    d_cek.style.backgroundColor = "wheat";
+                    alert ('Tanggal tidak boleh lebih dari 28!');
+                    return false;
+                }else{
+                    d_cek.style.backgroundColor = "";
+                }
+            }
+            if(m_bebas == 2 && d_bebas >29){
+                d_cek.focus();
+                d_cek.style.backgroundColor = "wheat";
+                alert ('Tanggal tidak boleh lebih dari 29!');
+                return false;
+            }else{
+                d_cek.style.backgroundColor = "";
+            }
+            if((m_bebas == 4 || m_bebas == 6 || m_bebas == 9 || m_bebas == 11) && d_bebas > 30){
+                d_cek.focus();
+                d_cek.style.backgroundColor = "wheat";
+                alert ('Tanggal tidak boleh lebih dari 30!');
+                return false;
+            }else{
+                d_cek.style.backgroundColor = "";
+            }
+            if((m_bebas == 1 || m_bebas == 3 || m_bebas == 5 || m_bebas == 7 || m_bebas == 8 || m_bebas == 10 || m_bebas == 12) && d_bebas > 31){
+                d_cek.focus();
+                d_cek.style.backgroundColor = "wheat";
+                alert ('Tanggal tidak boleh lebih dari 31!');
+                return false;
+            }else{
+                d_cek.style.backgroundColor = "";
+            }
+            //end new
+            if(tanggal2.getTime() > tanggal1.getTime()) {
+                if(y_bebas > year){ //jika tahun lebih besar maka alert
+                    y_cek.focus();
+                    y_cek.style.backgroundColor = "wheat";
+                    alert ('Tahun tidak boleh lebih besar dari tahun sekarang ('+year+')');
+                    return false;
+                }else{ //jika tahun lebih kecil atau sama maka cek bulan
+                    y_cek.style.backgroundColor = "";
+                }
+                //jika tahun lebih kecil atau sama maka cek bulan
+                if(y_bebas == year && m_bebas > m){
+                    m_cek.focus();
+                    m_cek.style.backgroundColor = "wheat";
+                    alert ('Bulan tidak boleh lebih besar dari bulan sekarang ('+month+'/'+year+')');
+                    return false;
+                }else{
+                     m_cek.style.backgroundColor = "";
+                }
+                //jika tahun sama dengan tahun sekarang dan bulan sama dengan bulan sekarang maka cek tanggal
+                if(y_bebas == year && m_bebas == m && d_bebas > d){
+                    d_cek.focus();
+                    d_cek.style.backgroundColor = "wheat";
+                    alert ('Tanggal tidak boleh lebih besar dari tanggal sekarang ('+day+'/'+month+'/'+year+')');
+                    return false;
+                }else{
+                    d_cek.style.backgroundColor = "";
+                }
+            } 
+            //end tambahan icep
+        
+    	if (frm.sex_bbs.value == '') {alert('Silahkan pilih jenis kelamin'); return false;}
+    
+        var mobile_nr_bebas = document.getElementById('mobile_nr_bebas');
+        var ph_code_bebas = document.getElementById('ph_code_bebas');
+        var ph_nr_bebas = document.getElementById('ph_nr_bebas');
+        if(mobile_nr_bebas.value=='' && ph_code_bebas.value=='' && ph_nr_bebas.value==''){
+            if(mobile_nr_bebas.value==''){
+                mobile_nr_bebas.focus();
+                mobile_nr_bebas.style.backgroundColor = "wheat";
+                alert('Please fill with data first');
+                return false;
+            }else{
+                mobile_nr_bebas.style.backgroundColor = "";
+            }
+            if(ph_code_bebas.value==''){
+                ph_code_bebas.focus();
+                ph_code_bebas.style.backgroundColor = "wheat";
+                alert('Please fill with data first');
+                return false;
+            }else{
+                ph_code_bebas.style.backgroundColor = "";
+            }
+            if(ph_nr_bebas.value==''){
+                ph_nr_bebas.focus();
+                ph_nr_bebas.style.backgroundColor = "wheat";
+                alert('Please fill with data first');
+                return false;
+            }else{
+                ph_nr_bebas.style.backgroundColor = "";
+            }
+        }else{
+            mobile_nr_bebas.style.backgroundColor = "";
+            ph_code_bebas.style.backgroundColor = "";
+            ph_nr_bebas.style.backgroundColor = "";
+        }
+            
+        //E : coding icep 15-3-12
+	}
+	//============================
+	if ((!document.getElementById('rujukan1').checked)&&(!document.getElementById('rujukan2').checked)&&(!document.getElementById('rujukan3').checked)) {
+		alert('Harap memilih jenis rujukan');
+		return false;
+	}
+	
+	if(document.frm.disable_doctor.value == 'true')
+	{
+		if(document.frm.doc_cad.value == '')
+		{
+			alert ('Harap memilih dokter Pengganti !');
+			document.frm.doc_cad.focus();
+			return false;
+		}
+	}
+
+	if(frm.rujuk_id.disabled == false && frm.rujukan[0].checked == true)
+	{
+		if (!checkBlank(frm.rujuk_id)) return false;
+	}
+
+	if(frm.id_luar.disabled == false && frm.rujukan[1].checked == true)
+	{
+		if (!checkBlank(document.frm.nama_luar)) return false;
+		if (!checkBlank(document.frm.alm_luar)) return false;
+	}
+
+	return true;
+}
+
+function disable1()
+{	
+
+	MWJ_findObj('jamin').style.display='{VDISJAMIN}';
+	MWJ_findObj('jamin1').style.display='{VDISJAMIN}';
+	MWJ_findObj('jamin2').style.display='{VDISJAMIN}';
+	MWJ_findObj('jamin3').style.display='{VDISJAMIN}';
+	MWJ_findObj('jamin4').style.display='{VDISJAMIN}';
+	MWJ_findObj('jamin5').style.display='{VDISJAMIN}';
+	//document.frm.d.disabled=true;
+//	document.frm.m.disabled=true;
+//	document.frm.y.disabled=true;
+	//document.frm.dsid.disabled=true;
+	//document.frm.doctor_id.disabled=true;
+	
+	
+	if (document.frm.rujukan[0].checked == true) {			
+		document.frm.rujuk_id.disabled = false;
+			document.getElementById('tbl_alm_luar').style.display = "none";
+		document.frm.id_luar.disabled =true;
+		document.frm.nama_luar.disabled =true;
+		document.frm.alm_luar.disabled =true;
+	}
+		
+	if (document.frm.rujukan[1].checked == true) {			
+		document.frm.rujuk_id.disabled = false;
+			document.getElementById('tbl_alm_luar').style.display = "";
+		document.frm.id_luar.disabled =false;
+		document.frm.nama_luar.disabled =false;
+		document.frm.alm_luar.disabled =false;
+	}
+	if (document.frm.rujukan[2].checked == true)	{		
+		document.frm.rujuk_id.disabled = true;
+			document.getElementById('tbl_alm_luar').style.display = "none";
+		document.frm.id_luar.disabled =true;
+		document.frm.nama_luar.disabled =true;
+		document.frm.alm_luar.disabled =true;
+	}
+}
+
+function select_rad()
+{
+	//NewWindow('?mod=patient_radiologi_select&pid={PID}&tipe={TIPE}&ifirm_id=' + document.frm.ifirm_id.value + '&{SID}','Set','550','550','yes');		
+	NewWindow('?mod=radiologi_setradbebas&regpid={REGPID}&pid={PID}&from=radbebas&{SID}','Set','800','550','yes');
+}
+/*function ReVal()
+{
+	f = document.frm;
+	//window.alert("?mod=patient_admit_radiologi&tipe=4&cmd=admit_radiologi&pid=" + f.pid.value);
+	f.action = "?mod=patient_admit_radiologi&tipe=4&cmd=admit_radiologi&pid=" + f.pid.value;
+	f.submit();
+}*/
+function set_pasien_tipe(tipe_val)
+{
+	//window.alert("{VURL_PASIEN_TIPE}&pasien_tipe=" + tipe_val);
+	document.location="{VURL_PASIEN_TIPE}&pasien_tipe=" + tipe_val;
+}
+
+function addRecipient(text, value, type)
+{
+  var newRecipient = new Option(text, value);
+  var obj;
+  //var exists = false;
+
+  if (type == 'did') {
+    obj = MWJ_findObj('vToDid').options;
+  } else {
+    obj = MWJ_findObj('vToPid').options;
+  }
+
+  var count = (typeof(obj.length) != 'undefined') ? obj.length : 0;
+  for (var i = 0; i < count; i++)
+  {
+    if (typeof(obj[i].value) != 'undefined' && obj[i].value == value) {
+      return true;
+    }
+  }
+
+	i = obj.length + 1;
+	last = obj.length;
+	obj[last] = newRecipient;
+	selectAllRecipients();
+	return true;
+}
+
+function remove_entry(e) {
+	var f = window.document.frm;
+	var maxnum = f.rsid.options.length;
+	for(i=0;i<maxnum;i++)
+	{
+		if (f.rsid.options[i].value==e.value)
+		{
+	 		f.rsid.options[i] = null;
+		}
+	}
+	return true;
+}
+
+
+$(document).ready(function() {
+    $("#cari_param").autocomplete("?mod=radiologi_no_header&cmd=searchRad", {
+        minChars: 2,
+    	width: 350,
+    	mustMatch: true
+    });
+});
+
+$(document).ready(function() {
+$("#cari_param").result(function(event, data, formatted) {
+		if (data) {
+		    var rsid = data[1];  
+			
+		    $.post('?mod=radiologi_no_header&cmd=getItem',{rsid:rsid},
+                    function(data) {
+                        var hasil = $.evalJSON(data);
+                        if(hasil[0].status=='1'){                        
+                            
+                            var rsidList = document.getElementsByName('rsid[]');
+                            for(var i=0;i<rsidList.length;i++) {
+                                if((hasil[1].rsid==rsidList[i].value)) {
+                                    alert('Pemeriksaan '+hasil[1].jenis_periksa+' telah berada dilist !');
+                                    return false;
+                                }        
+                            }
+							
+							if((parseInt(hasil[1].tarif_khusus)==null) || (parseInt(hasil[1].tarif_khusus)==0) || isNaN(parseInt(hasil[1].tarif_khusus)))
+							{
+								 alert('Parameter '+hasil[1].jenis_periksa+' belum memiliki tarif !');
+								 document.getElementById('cari_param').value = '';
+								 return false;
+							}
+							else
+							{
+								addItem(hasil[1].rsid,hasil[1].jenis_periksa,hasil[1].tarif_khusus);
+								document.getElementById('cari_param').value = '';
+							}
+
+                        } else {
+                            alert('Parameter tersebut tidak tersedia di sistem !');
+                        }
+                    }
+            );   
+		}	
+});
+});
+
+
+
+function addItem(vl,nm,harga)
+{
+    var tblList = document.getElementById("list_parRad");
+    var tblBody = tblList.tBodies[0];
+	var lastRow = tblBody.rows.length;
+	var row     = tblBody.insertRow(lastRow);	
+	row.setAttribute("class", "odd");
+
+    
+    var newCell = row.insertCell(0);
+	newCell.innerHTML = lastRow+1;
+    			
+	var newCell = row.insertCell(1);
+	newCell.innerHTML = nm;
+	newCell.innerHTML+= "<input type='hidden' name='rsid[]' id='rsid["+lastRow+"]' value='"+vl+"' />";
+    
+    var newCell = row.insertCell(2);
+	newCell.align='center';
+	newCell.innerHTML = '<i>Rp.'+harga+'</i>';
+    
+    var newCell = row.insertCell(3);
+	newCell.align='center';
+	newCell.innerHTML = "<img src=\"images/mark1.gif\" onclick=\"removeRow(" + lastRow + ")\" border=\"0\" alt=\"Remove this item\" style=\"cursor:pointer;\" />";
+}
+
+
+function updateIndex() {
+    var tblList         = document.getElementById("list_parRad");
+    var tblBody         = tblList.tBodies[0];
+	
+    for (var i = 0; i < tblBody.rows.length; i++) {
+		tblBody.rows[i].cells[3].innerHTML ="<img src=\"images/mark1.gif\" onclick=\"removeRow(" +i+ ")\" border=\"0\" title=\"{Hapus Item}\" style=\"cursor:pointer;\" />";
+        tblBody.rows[i].cells[0].innerHTML  =i+1;
+    }
+}
+
+function removeRow(id) {
+    var tblList    = document.getElementById("list_parRad");
+    var tblBody    = tblList.tBodies[0];
+	tblBody.deleteRow(id);
+	updateIndex();
+}
+
+</script>
+<div style="float: left; width: 75%">
+<form method="POST" enctype="multipart/form-data" action="?mod=patient_admit_radiologi&cmd=act_admit_radiologi&{SID}" name="frm" id="frm" onsubmit="return cek_data(this);">
+<input type="hidden" name="tipe" value="3">
+<input type="hidden" name="did" value="{DID}">
+<input type="hidden" name="pid" value="{PID}">
+<input type="hidden" name="regpid" value="{REGPID}">
+<input type="hidden" name="dd" value="{DD}">
+<input type="hidden" name="mm" value="{MM}">
+<input type="hidden" name="yy" value="{YY}">
+<input type="hidden" name="ddsid" value="{DDSID}">
+<input type="hidden" name="ddoctor_id" value="{DDOCTOR_ID}">
+<input type="hidden" name="ddid" value="{DDID}">
+<input type="hidden" name="disable_doctor" value="{DISABLE_DOCTOR}">
+<input type="hidden" name="is_perj" value="{IS_PERJ}">
+<div class="tableInfo" style="margin:0;">{REGISTRASI}</div>
+<table width="100%">
+        <div>{ERR_MSG}</div>      
+          <tr>
+            <td width="20%" class="label">{NOREG}</td>
+            <td colspan="3" >{NOTYET}</td>
+          </tr>
+          <tr valign="top"> 
+            <td height="16" colspan="4" align="left" class="white">&nbsp;</td>
+          </tr>
+          <tr valign="top"> 
+            <td height="16" align="left" class="label">{NORM}</td>
+            <td align="left" class="white">{NOREKMED}</td>
+            <td align="left" class="label">{BIRTH} </td>
+            <td align="left" class="white">
+			
+				{VBIRTH}            </td>
+          </tr>
+          <tr valign="top"> 
+            <td height="16" align="left" class="label">{NAMA_PASIEN} *</td>
+            <td align="left" class="white">{VNAMA_PASIEN}<!--  {VNAMA_KELUARGA} --></td>
+            <td height="17" align="left" class="label">{JK} *</td>
+            <td align="left" class="white">{VJK} </td>
+          </tr>
+          <tr valign="top" style="display : {VDISPH_NR}"> 
+            <td class="label">{MOBILE_NR} *</td>
+            <td ><input name="mobile_nr_bebas" type="text"  id="mobile_nr_bebas" value="{VMOBILE_NR}" maxlength="16" />
+            <td class="label">{PH_NR}</td>
+            <td><input name="ph_code_bebas" type="text"  id="ph_code_bebas" value="{VPH_CODE}" size="6" maxlength="4" />
+            <input name="ph_nr_bebas" type="text"  id="ph_nr_bebas" value="{VPH_NR}" maxlength="10" /></td>
+          </tr>
+          <tr valign="top"> 
+            <td height="17" align="left" class="label">{ALAMAT_RUMAH} *</td>
+            <td colspan="3" align="left" class="white">{VALAMAT_RUMAH} </td>
+          </tr>
+          {VIP_POSITION}
+          <tr valign="top">
+            <td colspan="4" align="left" class="white">&nbsp;</td>
+          </tr>
+     		  <tr style="display : {VDISP}" >
+            <td class="label">{PATIENT_TYPE}</td>
+            <td valign="middle" ><input type="radio" name="pasien_tipe" id="pasien_tipe" value="umum" onClick="set_pasien_tipe(this.value)" {VCHECK_PT_UMUM}>
+              {Umum} 
+            
+                      <input type="radio" name="pasien_tipe" id="pasien_tipe" value="perusahaan" onClick="set_pasien_tipe(this.value);" {VCHECK_PT_PERUSAHAAN} />
+            {Perusahaan}
+			  <!-- <input type="radio" name="pasien_tipe" id="pasien_tipe" value="karyawan" onClick="set_pasien_tipe(this.value);" {VCHECK_PT_KARYAWAN}>
+              {Karyawan}	-->		</td>
+      </tr>
+          <tr style="display : {VDISP}"> 
+            <td class="label">{PENJAMIN}</td>
+            <td >{VPENJAMIN}</td>
+          </tr>
+		   <tr id="jamin"> 
+            <td class="label">{PENJAMIN_A}</td>
+            <td >{VPENJAMIN_A}</td>
+      </tr>
+		  <tr id="jamin3">
+            <td class="label">{NOPEG} / {No.Polis}</td>
+            <td ><input name="nopeg" type="text"  id="nopeg" value="{VNOPEG}"></td>
+      </tr>
+          <tr id="jamin4"> 
+            <td>{NAMAPEG}</td>
+            <td ><input name="nama_pegawai" type="text"  id="nama_pegawai" value="{VNAMAPEG}"></td>
+          </tr>
+          <tr id="jamin1"> 
+            <td class="label">{BAGIAN}</td>
+            <td ><input name="bagian" type="text"  id="bagian" value="{VBAGIAN}"></td>
+          </tr>
+          <tr id="jamin2"> 
+            <td class="label">{GROUP}</td>
+            <td ><input name="subgroup" type="text"  id="subgroup" value="{VGROUP}"></td>
+          </tr>
+          <tr id="jamin5"> 
+            <td class="label">{HUBPEG}</td>
+            <td>{VHUBPEG}</td>
+          </tr>
+          <tr style="display : {VDISP}"> 
+            <td ></td>
+          </tr>
+          <tr style="display : {VDISP}"> 
+            <td class="label">{TGLREG}</td>
+            <td >{VTGLREG}            </td>
+          </tr>
+          <tr> 
+            <td class="label"> {DIRUJUK_OLEH} *</td>
+            <td colspan="3"> 
+            <div style="float:left;width: 100%;">
+                <div style="float: left;width: 110px;">
+                    <input type="radio" name="rujukan" id="rujukan1" value="1" {VRUJUK_DALAM} onClick="return disable1();"> 
+                  &nbsp;{Dalam_Brawijaya}&nbsp;                </div>
+                <div style="float: left;width: 110px;">{DLIST}</div>
+            </div><br> 
+            <div style="float:left;width: 100%;margin-top: 5px;">
+                <div style="float: left;width: 110px;">
+                    <input type="radio" name="rujukan" id="rujukan2" value="2" {VRUJUK_LUAR} onClick="return disable1();"> 
+              &nbsp;{Luar Brawijaya}                </div>
+                <div style="float: left;width: 110px;">{VRJK_LUAR}</div>
+            </div>    
+              <br> 
+                <table border="0" cellpadding="2" cellspacing="1" bgcolor="#CCCCCC" id="tbl_alm_luar" style="display:none;">
+                  <tr> 
+                    <td width="80" bgcolor="#EAF6EC">{Nama}</td>
+                    <td bgcolor="#F5F5F5"><input name="nama_luar" type="text" class="textbox" size="40" value="{VNAMA_LUAR}" style="width: 300px;"></td>
+                  </tr>
+                  <tr> 
+                    <td valign="top" bgcolor="#EAF6EC">{Alamat}</td>
+                    <td bgcolor="#F5F5F5"><textarea name="alm_luar" id="textarea" cols="40" rows="4" class="textbox" style="width: 300px;">{VALM_LUAR}</textarea></td>
+                  </tr>
+                </table>
+               
+               <div style="float:left;width: 100%;margin-top: 5px;">
+                    <input type="radio" name="rujukan" id="rujukan3" value="3" {VRUJUK_SENDIRI} onClick="return disable1();">
+                    &nbsp;{Keinginan Sendiri}               </div>              </td>
+          </tr>
+          <tr> 
+            <td class="label">{CATATAN_RUJUKAN}<br>
+              ( {Ringkasan_Klinis} )</td>
+            <td valign="top" ><textarea name="catatan" cols="40" rows="2" >{VNOTE}</textarea></td>
+            <td  colspan="2" valign="top" >&nbsp;
+			 <!-- <select name="rsid[]" id="rsid" size="10" multiple style="width: 253px;height: 50px; margin-bottom:10px" ondblclick="remove_entry(this)" >
+               BEGIN DYNAMIC BLOCK: radio --
+                <option value="{VALUE_RADIO_ID}"  SELECTED>{VALUE_RADIO}</option>
+                -- END DYNAMIC BLOCK: radio --
+              </select>            
+            <a href="" onClick="select_rad();return false;">
+                <input type="button" onClick="select_rad();return false;" value="{Set_Pemeriksaan_Radiologi}" onClick="select_rad();return false;" />
+            </a> -->           
+           </td>
+          </tr>
+		  <tr>
+				<td class="label" colspan="4" align="center"><strong>List Pesanan Radiologi</strong></td>
+		  </tr>
+		  <tr>
+			<td class="label"><strong>Nama Pemeriksaan: &nbsp;&nbsp;&nbsp;&nbsp;</td><td colspan="3"> <input type="text" id="cari_param" name="cari_param" size="53" class="ac_input" autocomplete="off" /></strong></td>
+		  </tr>
+		  <tr> 
+            <td valign="top" class="label" colspan="4" style="padding:4;">
+			<div class="listing" style="margin: 2px; margin-top: 0;">
+			<table width="100%" id="list_parRad">
+					<thead>
+					<tr>
+						<th colspan="4" class="label" align="center"> <input type="button" value="{Set_Pemeriksaan_Radiologi}" onClick="select_rad();return false;" />	</th>
+					</tr>
+					<tr>
+						<th>NO</th><th class="label">Pemeriksaan Radiologi</th><th class="label">Harga</th><th class="label">Action</th>
+					</tr>
+					</thead>
+					<tbody>
+					</tbody>
+			</table>
+			</div>
+			</td>
+          </tr>
+          <tr style="display:none"> 
+            <td  class="label">Total (Rp.) 
+              : 
+              <input type="button" class="textbox2" name="total" value="{VTOTAL},00" size="10" style="text-align:right;">            </td>
+          </tr>
+          <tr> 
+          <td class="label"></td>
+            <td colspan="3">  
+              &nbsp;&nbsp;&nbsp;&nbsp;
+			</td>
+          </tr>
+          <tr> 
+            <td valign="middle" class="label">{Permintaan_Test_Cito} ?</td>
+            <td  colspan="3" ><input type="radio" name="cito" value="t" id="cto">
+              {Ya} 
+                <input name="cito" type="radio" value="f" checked id="cto">
+              {Tidak} </td>
+          </tr>
+    </table>
+<input name="save" type="submit"  value="{SAVE}"> 
+               <input name="batal" type="button"  value="{BATAL}" onClick="history.go(-1)">
+</form>
+</div>
+
+<div style="float: right; width: 25%;">
+    {ADMIT}</div>
+
+<script language="JavaScript" type="text/javascript">	
+	disable1();
+</script>
+<!-- end patient_form_admit_radiologi -->

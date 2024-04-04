@@ -1,0 +1,76 @@
+<!-- start bb_retur_detail.html -->
+<script language="javascript">
+function chkform_addform(frm)
+{
+	<!-- BEGIN DYNAMIC BLOCK: rowjs -->
+	if (!checkBlank(GetObjectByName("gol[{VPARAMID}]"))) return false;
+	if (!checkBlank(GetObjectByName("rh[{VPARAMID}]"))) return false;
+	if (!checkBlankAndNumber(GetObjectByName("cc[{VPARAMID}]"))) return false;
+	if (!checkBlank(GetObjectByName("ktg[{VPARAMID}]"))) return false;
+	<!-- END DYNAMIC BLOCK: rowjs -->
+	return true;
+}
+</script>
+<input type="hidden" name="bboid" value="{VBBOID}" />
+<table width="100%"  cellspacing="0" >  
+  <tr> 
+    <td align="left"><img src="images/icon/pack_go.gif" width="16" height="14" align="absmiddle">{TITLE} 
+    </td>
+  </tr>
+</table>
+  <table width="100%"   >
+  <tr>
+    <td class="garis">
+      <table width="100%"    >
+      <tr>
+        <td colspan="6" bgcolor="#ADC2B3">I. RETUR DARAH  </td>
+        </tr>
+      
+      <tr>
+        <td bgcolor="EAF6EC">No Penerimaan </td>
+        <td colspan="5" bgcolor="EAF6EC">{V_NT}</td>
+      </tr>
+      
+      <tr>
+        <td bgcolor="EAF6EC">Tanggal Masuk </td>
+        <td colspan="5" bgcolor="EAF6EC">{V_TGL} / {V_BLN} / {V_THN} </td>
+        </tr>
+      <tr>
+        <td bgcolor="EAF6EC">Keterangan</td>
+        <td colspan="5" bgcolor="EAF6EC">{V_KET}</td>
+        </tr>
+      
+      <tr>
+        <td colspan="6" bgcolor="#ADC2B3">II. DAFTAR DARAH RETUR </td>
+        </tr>
+		 <tr>
+          <th bgcolor="EAF6EC">JENIS DARAH </th>
+          <th bgcolor="EAF6EC">ABO</th>
+          <th bgcolor="EAF6EC">RHESUS</th>
+          <th bgcolor="EAF6EC">VOLUME</th>
+          <th bgcolor="EAF6EC">NO KANTONG </th>
+          <th width="13%" bgcolor="EAF6EC">&nbsp;</th>
+          </tr>
+		<!-- BEGIN DYNAMIC BLOCK: row -->
+       
+        <tr>
+        <td colspan="6" bgcolor="EAF6EC">&nbsp;<u>{VGROUP}</u></td>
+        </tr>
+	  <!-- BEGIN DYNAMIC BLOCK: row1 -->
+      <tr>
+        <td width="23%" bgcolor="EAF6EC">{VPARAM}</td>
+        <td width="9%" align="center" bgcolor="EAF6EC"><input type="hidden" name="bbodid[{VPARAMID}]" value="{VPARAMID}" />
+		{VGOL}		</td>
+        <td width="14%" align="center" bgcolor="EAF6EC">        {VRH}</td>
+        <td width="19%" align="center" bgcolor="EAF6EC">{VCC}          cc</td>
+        <td width="22%" align="center" bgcolor="EAF6EC">{VK}</td>
+        <td bgcolor="EAF6EC">&nbsp;</td>
+        </tr>
+		
+		<!-- END DYNAMIC BLOCK: row1 -->
+		 <!-- END DYNAMIC BLOCK: row -->
+    </table>      </td>
+  </tr>
+</table>
+    <!-- end bb_retur_detail.html -->
+ 

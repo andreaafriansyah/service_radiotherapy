@@ -1,0 +1,92 @@
+<!-- start transaksi_farmasi_regpatient_list -->	
+<link rel="STYLESHEET" type="text/css" href="assets/dhtmlx/dhtmlxgrid.css">
+<script  src="assets/dhtmlx/dhtmlxcommon.js"></script>
+<script  src="assets/dhtmlx/dhtmlxgrid.js"></script>		
+<script  src="assets/dhtmlx/dhtmlxgridcell.js"></script>	
+<script  src="assets/dhtmlx/ext/dhtmlxgrid_start.js"></script>
+	
+<script type="text/javascript">
+function checkKey(e) {
+	var ank=e.charCode? e.charCode : e.keyCode;
+	if(ank==13) {
+		
+	}
+	$('#gridbox').load('?mod=transaksi_farmasi_noheader&cmd=tester');
+}
+
+function domo(){
+	jQuery(document).bind('keydown', 'esc',function (evt){window.close();});
+	jQuery(document).bind('keydown', 'alt+j',function (evt){alert('Alt+J');});
+	jQuery(document).bind('keydown', 'alt+i',function (evt){alert('Alt+I');});	
+}
+
+jQuery(document).ready(domo);
+</script>
+<body onLoad="frm_main.norm.focus();checkKey(event);">
+<div id="content">
+<form method="get" id="frm_main" action="?{sid}">
+<input type="hidden" name="mod" value="{mod}" />
+<input type="hidden" name="cmd" value="{cmd}" />
+<input type="hidden" name="dolist" value="t" />
+<table width="100%">
+  <tr>
+    <td class="label">{Tipe Rawat}</td>
+    <td><input name="tipe_rawat" type="radio" value="ipop" {c1} onClick="changeTipeRawat(this.value);" />
+      IP/OP [Alt+J] 
+        <input name="tipe_rawat" type="radio" value="otc" {c2} onClick="changeTipeRawat(this.value);" /> 
+        OTC [Alt+I]</td>
+    <td colspan="2" align="center"><b>{title}</b></td>
+    </tr>
+  <tr> 
+    <td class="label">{No. RM}</td>
+    <td><input type="text" name="norm" id="norm" size="8" maxlength="8" value="{vnorm}" onKeyPress="checkKey(event);" />      </td>
+    <td class="label">{Nama Pasien}</td>
+    <td><input  name="name_real" type="text" id="name_real" value="{vname_real}" size="35" maxlength="5" onKeyPress="checkKey(event);" /></td>
+  </tr> 
+  <tr> 
+    <td class="label">{No. Reg}</td>
+    <td colspan=""><input type="text" name="no_reg" id="no_reg" size="20" maxlength="10" value="{vno_reg}" onKeyPress="checkKey(event);" /></td>
+    <td class="label">{Tgl Lahir}</td>
+    <td><input type="text" name="reg_date" id="reg_date" size="10" maxlength="10" value="{vreg_date}" onKeyPress="checkKey(event);" />
+        <img src="images/date_picker.gif" width="16"  align="top" onClick="return showCalendar('reg_date', 'dd-mm-y')" /> </td>
+  </tr>
+</table>
+</form>
+<div class="listing">
+<table width="100%" class="dhtmlxGrid" imgpath="assets/dhtmlx/imgs/">
+<thead>
+	<tr>
+		<th>No</th>
+		<th>{No. RM}</th>
+		<th>{No. Reg}</th>
+	    <th>{Dept}</th>
+	    <th>{Tgl Lahir}</th>
+	    <th>{Nama Pasien}</th>
+	    <th>{Alamat Pasien}</th>
+	    <th>&nbsp;</th>
+	</tr>
+</thead>
+<tbody>
+	<!-- BEGIN DYNAMIC BLOCK: row -->
+	<tr>
+	  <td>{vno}</td>
+	  <td>{vnorm}</td>
+	  <td>{vno_reg}</td>
+	  <td>{vdept}</td>
+	  <td>{vtgllahir}</td>
+	  <td><img src="images/icon/{vsex}.gif" />&nbsp;{vnamapasien}</td>
+	  <td>{valamat}</td>
+	  <td align="center"><input name="bChoose" type="button" id="bChoose" value="..." /></td>
+	</tr>
+	<!-- END DYNAMIC BLOCK: row -->
+</tbody>
+	<tfoot>
+	<tr><td colspan="12">{PREVNEXT}</td></tr>
+</tfoot>
+</table>
+</div>
+</div>
+<div id="gridbox" width="100%" height="250px" style="background-color:white;"></div>
+</body>
+
+<!-- end transaksi_farmasi_regpatient_list -->

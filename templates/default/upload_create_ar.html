@@ -1,0 +1,95 @@
+<!-- START: upload_create_ar.html -->
+
+<script type="text/javascript">
+    function upload_cek ()
+    {
+        obj1 = document.getElementById('frm');
+
+        if (!checkBlank(MWJ_findObj('ifirm_id'))) return false;
+        if (!checkBlank(MWJ_findObj('due_date'))) return false;
+        if (!checkBlank(MWJ_findObj('keterangan'))) return false;
+
+        if (document.getElementById('file').value == "")
+        {
+            alert("Please fill file to upload");
+            return false;
+        }
+
+        obj1.submit();
+    }
+
+    function download ()
+    {
+        window.location.replace('?mod=report_company_bill_noheader&cmd=act_download_payment_ar&{SID}');
+    }
+</script>
+
+<div class="popwrap">
+    <form name="frm" id="frm" method="POST" enctype="multipart/form-data" action="?mod=report_company_bill_noheader&cmd=save_upload_create_ar&{SID}" class="forms">
+        <header>
+            <div class="search-toggle"></div>
+
+            {TITLE}
+        </header>
+
+        <div class="form-bg padding-10">
+            <fieldset class="fot">
+                <div>
+                    <label>{{Penjamin}}</label>
+                    {CMBPENJAMIN}
+                </div>
+            </fieldset>
+
+            <fieldset class="fot">
+                <div>
+                    <label>{{Due Date}}</label>
+                    {CDUE_DATE}
+                </div>
+            </fieldset>
+
+            <fieldset class="fot">
+                <div>
+                    <label>{{File}}</label>
+                    <input type="file" id="file" name="file" />(*.XLS)
+                </div>
+            </fieldset>
+
+            <fieldset class="fot">
+                <div>
+                    <label>{{Upload Dengan Selisih}}</label>
+                    <span><input type="checkbox" value="t" name="selisih" checked="" /></span>
+                </div>
+            </fieldset>
+
+            <fieldset class="fot">
+                <div>
+                    <label class="float-fix">{{Tanggal Transaksi}}</label>
+                    <input type="text" name="tgl" id="tgl" value="{VTGL}" class="float" style="width: 75%; text-align: center;" maxlength="10" readonly="" />
+                    <span class="float append fas fa-calendar-alt" onclick="return showCalendar('tgl', 'dd-mm-y')"></span>
+                </div>
+            </fieldset>
+
+            <fieldset>
+                <div>
+                    <label>{{Keterangan}}</label>
+                    <input type="text" name="keterangan" id="keterangan" />
+                </div>
+            </fieldset>
+        </div>
+
+        <div style="clear: both;"></div>
+
+        <div class="messages info">
+            <span>{{NOTE}} :</span>
+            Jika Upload Dengan Selisih di ceklist, maka jika ada selisih inacbg di aplikasi dengan inacbg (diajukan) dari BPJS maka proses dilanjutkan dengan adanya selisih (inacbg aplikasi dan file umpan balik kolom disetujui)
+        </div>
+
+        <div style="clear: both;"></div>
+
+        <footer>
+            <input class="btn btn-primary" type="button" name="Button" value="{{Upload}}" onClick="upload_cek();" />
+        </footer>
+    </form>
+</div>
+
+<!-- END: upload_create_ar.html -->

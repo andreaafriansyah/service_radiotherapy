@@ -1,0 +1,104 @@
+<!-- start laporan_kunjungan_rujukan.html -->
+<!-- sfii all -->
+<script type="text/javascript">
+	$( document ).ready(function() {
+		$('#rujukan').change(function(){
+			// 1 $sql = "SELECT a.nama,a.pid FROM list_dokter a";
+			var rujukan = $('#rujukan').val();
+			var uri_conf = "index.php?mod=report_pop&cmd=list_rujukan_for_report&idrujukan="+rujukan;
+			$.ajax({
+	            type: "POST",
+	            url: uri_conf,
+	            async:false,
+	            data:{
+	              Uri_conf:uri_conf,
+	            },
+	            dataType: "json",
+	            success: function(data){
+	            	alert('sukses');
+	              console.log(data);
+	              if(data.success==true){
+	                var optionn = '';
+	                $.each(data.data.tdkname, function(i, item) {
+	                    
+	                    optionn += "<option value='"+data.data.id[i]+"'>"+data.data.tdkname[i]+"</option>";
+	                });
+	                var select = "<select class='textbox' name='treatment_list'>"+optionn+"</select>";
+	                $('#select_treatment_list').html(select);
+	              }else{
+	                  
+	                  alert('error');
+	                  
+	              }
+	            },
+	            error:function(e){
+	                console.log(e.responseText);
+	                alert('error');
+	            }
+	      	});
+		});
+	});
+</script>
+
+<h1>Laporan Kunjungan Rujukan</h1>
+
+<form style='width:550px;margin:auto' method='post' name='frm' id='frm'>
+	<table width='100%'>
+		<tr>
+			<td class='label'>Periode Tanggal</td>
+			<TD>
+				<input type="text" name="tgl1" id="tgl1" size="20" maxlength="10" readonly="readonly" value="{tgl1}" /> 
+			    <img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl1', 'dd-mm-y')" />
+			    &nbsp; - &nbsp; 
+			    <input type="text" name="tgl2" id="tgl2" size="20" maxlength="10" readonly="readonly" value="{tgl2}" /> 
+			    <img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl2', 'dd-mm-y')" />
+			</TD>
+		</tr>
+		<tr>
+			<td class='label'>No RM</td>
+			<TD>
+				<input type="text" name="norm" id="norm" size="20" value="{norm}" /> 
+			</TD>
+		</tr>
+		<tr>
+			<td class="label">
+				Tipe Rujukan
+			</td>
+			<TD>
+				<select id="rujukan" name="rujukan">
+					<option value=""></option>
+					<option value="1">Dalam RS</option>
+					<option value="2">Luar RS</option>
+					<option value="3">Faskes BPJS</option>
+				</select>
+			</TD>
+		</tr>
+	</table>
+	<input type='submit' value='Cari' onClick="document.frm.action='?mod=report_pop&cmd=laporan_kunjungan_rujukan&excel=no'"/>
+	<!-- <input type='submit' value='Excel' onClick="document.frm.action='?mod=report_pop&cmd=laporan_10_tindakan_terbanyak&excel=yes'"/> -->
+</form>
+<br>
+<div class='listing'>
+	<table width='100%'>
+		<tr>
+			<th >No</th>
+			<th >Tgl Registrasi</th>
+			<th >Nama Pasien</th>
+			<th >No RM</th>
+			<th >Poly/ Layanan Tujuan</th>
+			<th >Asal Rujukan</th>
+		</tr>
+		<!-- BEGIN DYNAMIC BLOCK: row -->
+		<tr>
+			<td >{VNO}</td>
+			<td >{VREGDATE}</td>
+			<td >{VNAMA}</td>
+			<td>{VNORM}</td>
+			<td>{VPOLY}</td>
+			<td>{VREFERRER_DR}</td>
+			
+		</tr>
+		<!-- END DYNAMIC BLOCK: row -->
+	</table>
+</div>
+<!-- end laporan_kunjungan_rujukan.html

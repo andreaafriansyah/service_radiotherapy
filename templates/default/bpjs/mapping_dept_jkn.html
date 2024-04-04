@@ -1,0 +1,44 @@
+<!-- B: mapping_dept_jkn.html -->
+<div class="general-container">
+    <form id="form" class="forms" action="?mod=verifikasi_bpjs_new&cmd=mapping_dept_jkn_act" method="POST">
+        <header>{{Mapping Department - JKN}}</header>
+
+
+<input type="submit" value="SIMPAN" style="float:right;margin: 9px 15px;" class="btn btn-primary" />
+<table width="100%" class="typ1 strp">
+        <thead>
+        <tr>
+                <th width="35%" style="text-align: center;">DEPARTEMEN</th>
+                <th width="15%" style="text-align: center;">Kode Poli JKN</th>
+                <th width="20%" style="text-align: center;">Loket Antrian</th>
+                <!-- B: JKN Mobile 2.0 -->
+                <th width="15%" style="text-align: center;">Kuota JKN</th>
+                <th width="%" style="text-align: center;">Kuota NON JKN</th>
+                <!-- E: JKN Mobile 2.0 -->
+        </tr>
+</thead>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <tr>
+                <td>{VNAME_FORMAL}</td>
+                <td>
+                        <input type="text" style="width:100%;" name="bpjs_dept_code[{VDID}]" id="bpjs_dept_code[]" value="{VBPJS_DEPT_CODE}" />
+                </td>
+                <td align="center">
+                        {CBLOKET}
+                </td>
+                <!-- B: JKN Mobile 2.0 -->
+                <td align="center">
+                  <input type="text" style=" width:50%" name="kuota_jkn_dept[{VDID}]" id="kuota_jkn_dept[{VDID}]" value="{VKUOTA_JKN}" />
+                </td>
+                <td align="center">
+                  <input type="text" style=" width:50%" name="kuota_non_dept[{VDID}]" id="kuota_non_dept[{VDID}]" value="{VKUOTA_NON}" />
+                </td>
+                <!-- E: JKN Mobile 2.0 -->
+        </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+        <tr><td colspan="5" class="label">
+                <input type="submit" value="SIMPAN" style="float:right;" class="btn btn-primary"/>
+        </td></tr>
+</table>
+</form>
+<!-- E: mapping_dept_jkn.html -->

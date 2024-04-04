@@ -1,0 +1,140 @@
+<!-- start crm.form_search_patient.html--> 
+<script src="images/calendar2.js" type=text/javascript></script>
+<script src="images/calendar2-en.js" type=text/javascript></script>
+<script src="images/calendar2-start.js" type=text/javascript></script>
+<script language="JavaScript">
+function chkfrm()
+{
+  if((form1.pid.value=='')&&(form1.keyword1.value=='')&&(form1.keyword2.value=='')
+    &&(form1.keyword3.value=='')&&(form1.date_birth.value==''))
+  {
+    checkBlank(form1.pid); 
+    return false; 
+  }
+}function chkform_addform(addform)
+{
+  if (!checkBlank(addform.start_date)) return false;
+  if (!checkBlank(addform.finish_date)) return false;
+  return true;
+}
+</script>
+
+<div class="general-container">
+ <!-- Mulai table untuk search pasien-->
+    <ul class="pages-tab two">
+      <li><a href="?mod=crm_patient_search&cmd=form_search_patient&{SID}">{TITLE}</a></li>
+      <li><a href="?mod=crm_patient_search&cmd=form_search_patient&tipe=pasien&{SID}">{TITLE2}</a></li>
+      <!-- <li><a href="?mod=crm_patient_search&cmd=form_search_patient&tipe=header&{SID}">{TITLE3}</a></li> -->
+  </ul>
+
+<form name="form1" method="GET" action="{AHREF}" onSubmit="return chkfrm(this);" style="display:{TBL_DISP}"  class="forms">
+
+<header><img src="img/system/icons/analyze.png" alt="Title Icon">Search Filter</header>
+<input type="hidden" name="goto_poli" value="yes">
+  <div class="padding-10 form-bg cls-insurance">
+  <fieldset class="fth"> 
+    <div>
+      <label>Medical Record ID {HIDDEN}</label>
+      <input name="pid" type="text"  value="{NO_RM}">
+    </div>
+  </fieldset>
+  <fieldset class="fth"> 
+    <div>
+      <label>{NAMA}</label>
+      <input name="keyword1" type="text"  value="{VNAMA}">
+    </div>
+  </fieldset>
+  <fieldset class="hlf"> 
+    <div>
+      <label>{ALAMAT}</label>
+      <input name="keyword2" type="text"  value="{VALM}">
+    </div>
+  </fieldset>
+  <div class="clear-fix"></div>
+  </div>
+  <footer>
+      <div class="padding-5h">
+      <input type="submit" name="Submit"  value="{FIND}" class="btn btn-primary">
+  </div>
+</footer>
+</form>  
+ <!-- akhir table untuk search pasien-->
+ 
+ <!-- Mulai table untuk search concern-->
+    <form name="addform" method="GET" action="{AHREF}" onSubmit="return chkform_addform(this)" style="display:{TBL_DISP2}" class="forms">
+
+<header><img src="img/system/icons/analyze.png" alt="Title Icon">Search Filter</header>
+<div class="padding-10 form-bg cls-insurance">
+
+  <fieldset class="fth">
+  <div>
+    <label class="float-fix">{RECIEVED_DATE}</label>
+    <input class="float" style="width: 32%; text-align: center;" type="text" name="start_date" value="{VMULAI}" readonly id='start_date' />
+    <span class="float append fas fa-calendar-alt" onclick="return showCalendar('start_date', 'dd-mm-y')"></span>
+    <span class="float" style="margin: 0 5px;">S/D</span>
+    <input class="float" style="width: 32%; text-align: center;" type="text" name="finish_date" value="{VAKHIR}" readonly id='finish_date' />
+    <span class="float append fas fa-calendar-alt" onclick="return showCalendar('finish_date', 'dd-mm-y')"></span>
+  </div>
+</fieldset> 
+
+<fieldset class="fth" id="jamin4"> 
+    <div>
+      <label>{CONCERN_DET} </label>
+      <input name="desc" type="text" value="{VDESC}"/><span><em>* Biarkan kosong untuk pencarian semua tipe perhatian</em></span>
+    </div>
+  </fieldset>
+
+  <fieldset class="fth" id="jamin4"> 
+    <div>
+      <label>{CONCERN_TYPE}</label>
+      {VCON_TYPE}<span><em>* Biarkan kosong untuk pencarian semua tipe perhatian</em></span>
+    </div>
+  </fieldset>
+
+  <fieldset class="fth" id="jamin4"> 
+    <div>
+      <label>{CONCERN_CAT} </label>
+      {VCON_CAT}<span><em>{VCON_TYPE_PEN}</em></span>
+    </div>
+  </fieldset>
+
+<div class="clear-fix"></div>
+  </div>
+  <footer>
+     <div class="padding-5h">
+          <input type=hidden name=mod value='crm_concern_search_result'>
+          <input type=hidden name=tipe value='pasien'>
+          <input type=hidden name=type value='{TYPE}'>
+          <input type="submit" name="Submit"  value="{FIND}" class="btn btn-primary">
+     </div>
+  </footer>
+</div>
+</form> 
+ <!-- akhir table untuk search concern-->
+ 
+ <!-- Mulai table untuk search concern header-->
+<form name="addform" method="GET" action="{AHREF}" onSubmit="return chkform_addform(this)" style="display:{TBL_DISP3}">
+  <table width="100%">
+    <tr>
+      <td width="20%" class="label">{RECIEVED_DATE}</td>
+      <td ><span class="rowA">
+        <input type='text' name='start_dateh' id='start_date' class="formfield" value="{VMULAI}" readonly />
+        <img width="16"  align="top" onclick="return showCalendar('start_dateh', 'dd-mm-y')" src="images/date_picker.gif"/><em>Until
+        <input type='text' name='finish_dateh' id='finish_date' class="formfield" value="{VAKHIR}" readonly />
+      <img width="16"  align="top" onclick="return showCalendar('finish_dateh', 'dd-mm-y')" src="images/date_picker.gif"/> </em></span></td>
+    </tr>
+    <tr>
+      <td class="label">{CONCERN_DET}</td>
+      <td ><input name="desc" type="text"   value="{VDESC}"/>
+      &nbsp;&nbsp; <em>* Leave it blank  to search all detail </em></td>
+    </tr>
+  </table>
+  <input type=hidden name=mod value='crm_concern_search_result_header'><input type=hidden name=tipe value='header'><input type=hidden name=type value='{TYPE}'>
+                <input type="submit" name="Submit"  value="{FIND}">
+</form> 
+</div>
+</div>
+  <!-- akhir table untuk search concern header-->
+<!-- end crm.form_search_patient.html -->
+
+

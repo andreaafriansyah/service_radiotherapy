@@ -1,0 +1,83 @@
+<!-- start print_report_penerimaan_diskon.html-->
+<script type="text/javascript">
+function printPage() 
+{ 	
+	document.getElementById('divButtons').style.display='none'; 
+	window.print();
+    document.getElementById('divButtons').style.display='';
+	return false;
+} 
+
+</script>
+
+
+<div class="print">
+    <!-- BEGIN DYNAMIC BLOCK: XLSHIDE -->
+<div class="print_function" id="divButtons">        
+    <input type="button" value="Print" onclick="printPage();" />
+    <input type="button" value="Xls" onclick="JavaScript:window.location.replace('{XLSLINK}');" /> 
+    <input type="button" value="Close" onclick="JavaScript:window.close();" /> 
+</div>
+    <!-- END DYNAMIC BLOCK: XLSHIDE -->
+<h1>
+    <div>{VPRINCIPAL}</div>
+	{JUDUL}
+    <span>{Tanggal Laporan} : {VTGL}</span>
+</h1>
+<table width="100%">
+<tr {BARANG}>
+    <td><b>[{VKODE_BRG}] {VNAMA_BRG}</b></td>
+</tr>
+<tr>
+	<td>
+            
+<table width="100%" class="bordered" {NONBARANG}>
+	<thead>
+    <tr>
+        <th>Tanggal</th>
+        <th>No Invoice</th>
+        <th>GRN</th>
+        <th>Nama Supplier</th>
+        <th>Subtotal</th>
+        <th>Diskon (item)</th>
+        <th>PPn</th>
+        <th>Total</th>
+        <th>Diskon (Final)</th>
+        <th>Materai</th>
+        <th>Ongkos Kirim</th>
+        <th>Total Net Hutang</th>
+    </tr>
+    </thead>
+    <tbody>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr>
+        <td width="10%">{VTGL_TERIMA}</td>
+        <td width="10%">{VNOINV}</td>
+        <td width="8%" align="center">{VGRN}</td>
+        <td width="15%">{VNAMA_SUPP}</td>
+        <td width="8%" align="right">{VSUBTOT}</td>
+        <td width="7%" align="right">{VDISKON}</td>
+        <td width="7%" align="right">{VPPN}</td>
+        <td width="8%" align="right">{VTOTAL}</td>
+        <td width="7%" align="right">{VDISKON_FINAL}</td>
+        <td width="7%" align="right">{VMATERAI}</td>
+        <td width="7%" align="right">{VONGKIR}</td>
+        <td width="8%" align="right">{VTOTAL_NET}</td>
+    </tr>
+    
+    <!-- END DYNAMIC BLOCK: row -->
+    <tr class="green">
+        <td colspan="4" align="right"><b>{GRAND TOTAL} (RP)</b></td>
+        <td align="right">{VTSUBTOTAL}</td>
+        <td align="right">{VTDISKON}</td>
+        <td align="right">{VTPPN}</td>
+        <td align="right">{VGRAND_TOT1}</td>
+        <td align="right">{VTDISKON_FINAL}</td>
+        <td align="right">{VTMATERAI}</td>
+        <td align="right">{VTONGKIR}</td>
+        <td align="right">{VGRAND_TOT_NET}</td>
+    </tr>
+    </tbody>
+</table>
+</div>
+<!-- end print_report_penerimaan_diskon.html -->

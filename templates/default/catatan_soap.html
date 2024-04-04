@@ -1,0 +1,42 @@
+<!-- start catatan_soap.html -->
+<h1>{Catatan Diagnosa}</h1>
+<div class="listing">
+  <table width="100%">
+	<tr>
+		<th>
+			ID</th>
+		<th>
+			{KELUHAN}</th>
+	  <th>SOAP IGD </th>
+		<!-- BEGIN DYNAMIC BLOCK: top -->
+	  <th>{HARI KE} {N} </th>
+		<!-- END DYNAMIC BLOCK: top -->
+	</tr>
+	<tr>
+		<td>
+			{PASIEN}({NORM})({UMUR})</td>
+		<td>
+			{VKELUHAN}</td>
+	  <td>
+			<!-- BEGIN DYNAMIC BLOCK: igd -->
+			{VSOAPIGD}
+			<!-- END DYNAMIC BLOCK: igd -->
+		</td>
+		<!-- BEGIN DYNAMIC BLOCK: row -->
+	  <td>{VSOAP}</td>
+		<!-- END DYNAMIC BLOCK: row -->
+	</tr>
+	</table>
+    
+<input name="bPrint" type="button" id="bPrint" onclick="onPrint();" value="Print">
+</div>
+<script language="JavaScript">
+function onPrint()
+{
+	document.getElementById('bPrint').style.display = 'none';
+	window.print();
+	window.close();
+}
+</SCRIPT>
+<!-- end catatan_soap.html -->
+

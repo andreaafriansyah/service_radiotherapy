@@ -1,0 +1,64 @@
+<!-- start kasir_search_cancel --> 
+<script language="JavaScript" type="text/javascript">
+function checkForm(theForm) {
+  if (theForm.pid.value == '' &&
+	    theForm.regpid.value == '' &&
+			theForm.nama.value == '')
+	{
+	   alert('Harap isi salah satu parameter pencarian');
+	   theForm.pid.style.backgroundColor = "wheat";
+		 theForm.regpid.style.backgroundColor = "wheat";
+		 theForm.nama.style.backgroundColor = "wheat";
+		 return false;
+	} else {
+	  if (!checkNumber(theForm.regpid)) {
+		  theForm.pid.style.backgroundColor = "white";
+		  theForm.regpid.style.backgroundColor = "wheat";
+		  theForm.nama.style.backgroundColor = "white";
+			return false;
+		}
+	}
+	return true;
+}
+</script>
+<div class="general-container">
+    <form class="forms" name="form1" action="?mod={VMOD}" method="GET" onSubmit="javascript: return checkForm(this);">
+        <input type="hidden" name="mod" value="{VMOD}">
+        <input type="hidden" name="cmd" value="{VCMD}">
+        <header>{TITLE}</header>
+        <div class="padding-10 form-bg">
+            <fieldset class="fth">
+                <div>
+                    <label>{MRID}</label>
+                    <input type="text" name="pid"  value="{VPID}" />
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{REGID}</label>
+                    <input type="text" name="regpid"  value="{VREGPID}" />
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{NAMA}</label>
+                    <input type="text" name="nama"  value="{VNAMA}" />
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>&nbsp;</label>
+                    <span>
+                        <input type="checkbox" name="lastreg"  value="yes" {lastchecked} />
+                        <input type="hidden" name="is_bebas"  value="f"/> {LASTREG}
+                    </span>
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <input type="submit" name="Submit" class="btn btn-primary" value="{FIND}">
+        </footer>
+    </form>
+    <div style="color: #ff0000;">{PAGEMSG}</div>
+</div>
+<!-- end kasir_search_cancel -->

@@ -1,0 +1,86 @@
+<!-- start rep_pembayaran_prn.html -->
+<!-- BEGIN DYNAMIC BLOCK: header -->
+<script>
+function disableCtrlKeyCombination(e)
+{
+        //list all CTRL + key combinations you want to disable
+       var key;
+        var isCtrl;
+
+        if(window.event)
+        {
+                key = window.event.keyCode;     //IE
+                if(window.event.ctrlKey)
+				{
+                        alert('Gunakan tombol print di pojok kiri atas!!');
+						return false;//isCtrl = true;
+                }
+        }
+        else
+        {
+                key = e.which;     //firefox
+                if(e.ctrlKey)
+				{
+                        alert('Gunakan tombol print di pojok kiri atas!!');
+						return false;
+                }
+        }
+
+        return true;
+}
+</script>
+
+<body onKeyPress="return disableCtrlKeyCombination(event);">
+<div class="print_function" id="divButtons">
+  <form name="frmprint" id="frmprint" method="post" action="">
+    <input type="button" value="Print"  onclick="window.location.replace('{PRNLINK}');">
+    <input type="button" value="Close" onclick="JavaScript:window.close();">
+  </form> 
+</div>
+<!-- END DYNAMIC BLOCK: header -->
+<div class="bill">
+<table style="width: 100%;border: none;">
+<tbody style="border: none;">
+    <tr style="border: none;"><td style="border: none;text-align: center;font-weight: bold;font-size: 14pt;" colspan="6">Report Payment A/R Guarantor</td></tr>
+    <tr style="border: none;"><td style="border: none;text-align: center;" colspan="6">Periode {tgl1} s/d {tgl2}</td></tr>
+    <tr style="border: none;"><td style="border: none;" colspan="8">&nbsp;</td></tr>
+</tbody>
+</table>
+
+
+<table style="width: 100%;">
+<thead>
+<tr style='font-family: Calibri;font-size:10pt;font-weight: bold;color: white;background: black;'>
+    <th>Nama Pasien</th>
+    <th style="width: 120px;">Tgl. Bill</th>
+    <th style="width: 120px;">No. Bill</th>
+    <th style="width: 120px;">Tgl. Pembayaran</th>
+    <th style="width: 120px;">No. Invoice</th>
+    <th style="width: 120px;">Jumlah Pembayaran</th>
+</tr>
+</thead>
+<tbody>
+<!-- BEGIN DYNAMIC BLOCK: row -->
+{VPERUSAHAAN}
+<tr style="font-family: Tahoma;font-size:8pt;">
+	<td>{VNAMA_PASIEN}</td>
+    <td>{VTGL_TRANS}</td>
+    <td>{VNOINV}</td>
+	<td>{VTGL_BYR}</td>
+	<td>{VNOTRANS}</td>
+	<td style="text-align: right;">{VJML_BYR}</td>
+</tr>
+<!-- END DYNAMIC BLOCK: row -->
+</tbody>
+<tfoot>
+    <tr style="font-family: Calibri;font-size:10pt;text-align: right;font-weight: bold;color: blue;"><td colspan="5">Total PEMBAYARAN :</td><td style="text-align: right; text-decoration: underline;">{VTOTALL}</td></tr>
+    <tr><td colspan="8">&nbsp;</td></tr>
+</tfoot>
+</table>
+</div>
+<!-- BEGIN DYNAMIC BLOCK: footer -->
+</body>
+<script language="javascript">{VONLOAD}</script> 
+<!-- END DYNAMIC BLOCK: footer -->
+
+<!-- End rep_pembayaran_prn.html -->

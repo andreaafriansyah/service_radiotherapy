@@ -1,0 +1,30 @@
+<!-- B:add_pendidikan.html -->
+<script>
+function submit_form(frm)
+{	
+    frm.aksi.value = 'ok';
+    frm.aksi.submit();
+}
+
+</script>
+<div class="general-container">
+    <form name="frm" id="frm" method="POST" action="" onsubmit="return submit_form(this);" class="forms">
+        <header>{LIST TITLE}</header>
+        <input type="hidden" name="aksi" id="aksi" value="" />
+        <div class="padding-10 form-bg">
+            <fieldset>
+                <div>
+                    <label>Pendidikan</label>
+                    <input type="text" name="pendidikan" id="Pendidikan" required />
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <div class="left">
+                <input class="btn btn-default" type="button" name="batal"  value="Batal" onclick="window.location.replace('?mod=masterdata_pendidikan')" />
+            </div>
+            <input class="btn btn-primary" type="submit" name="Submit" value="Simpan"  />
+       </footer>
+    </form>
+</div>
+<!-- E:add_pendidikan.html -->

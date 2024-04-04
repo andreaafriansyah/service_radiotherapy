@@ -1,0 +1,201 @@
+<!-- start detailemployee.html -->
+<script language="javascript">
+function onoff_jamsostek(pid)
+{
+	url = '';
+	$.post(url, {pid:pid}, function(res){
+		
+	});
+	return false;
+}
+</script>
+<h1>Employee Detail</h1>
+
+<div class="tableTitle">Personal Related Information</div>
+<div class="photodetail_small"><img src="{PHOTO}" height="100" width="100" /></div>
+
+<form style="padding-left: 106px; margin-top: 5px;">
+      <table width="100%">
+		<tr>
+		  <td colspan="4" height="28">
+        <div class="dname">{VNIK}&nbsp;&nbsp; - &nbsp;&nbsp;{VNAMA}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+        </div>
+      </td>
+	  </tr>
+        
+        <tr >
+          <td class="label" width="10%">Sex /  {AGE}</td>
+          <td width="20%"><strong>{VSEX}</strong> / {VAGE}</td>
+          <td class="label" width="15%">{POB}&amp; {DOB}</td>
+          <td width="20%">{VPOB} {VDOB} </td>
+          <td width="10%" class="label">{TELP}</td>
+          <td>{VTELP}</td>
+        </tr>
+        <!--tr  >
+          <td class="label">{NO_ID}</td>
+          <td>{NOIDBMC}</td>
+        </tr-->
+        <tr>
+          <td class="label">{START_DATE}</td>
+          <td>{VSTART_DATE}</td>
+          <td class="label">{BLOOD_TYPE}</td>
+          <td>{VBLOOD_TYPE}&nbsp;</td>
+          <td class="label">{MOBILE}</td>
+          <td>{VMOBILE}</td>
+        </tr>
+        <tr>
+          <td class="label">{ADDR}</td>
+          <td colspan="5">{VADDR}</td>
+        </tr>
+      </table>
+</form>
+
+<div class="tableTitle">Position/Location</div>
+<form>
+<table width="100%">
+<tr>
+	<td width="15%" class="label">
+		{TYPE}
+	</td>
+	<td width="15%">
+		{VTYPER}
+	</td>
+	<td width="15%" class="label">
+		{DEPARTMENT}
+	</td>
+	<td width="15%">
+		{VDEPARTMENT}
+	</td>
+	<td width="15%" class="label">
+		{POSITION}
+	</td>
+	<td width="15%">
+		{VPOSITION}
+	</td>
+</tr>
+</table>
+</form>
+<div class="tableTitle">Salary Related Information</div>
+<form>
+<table width="100%">
+<!-- BEGIN DYNAMIC BLOCK: row -->
+<tr>
+<td class="label" style="width:15%">{VNAMA_COMPONENT}</td>
+<td>{VVALUE}</td>
+</tr>
+<!-- END DYNAMIC BLOCK: row -->
+<!--<tr>
+	<td width="15%" class="label">
+		{BASESALARY}
+	</td>
+	<td width="15%">
+		{VBASESALARY}
+	</td>
+	<td width="15%" class="label">
+		{NONFIXSALARY}
+	</td>
+	<td width="15%">
+		{VNONFIXSALARY}
+	</td>
+	<td width="15%" class="label">
+		{THR}
+	</td>
+	<td width="15%">
+		{VTHR}
+	</td>
+</tr>
+<tr>
+	<td class="label">
+		{JAMSOSTEK}
+	</td>
+	<td>
+		{VJAMSOSTEK}
+	</td>
+	<td class="label">
+		{PESANGON}
+	</td>
+	<td>
+		{VPESANGON}
+	</td>
+	<td class="label">
+		{GEOGRAPHICALBONUS}
+	</td>
+	<td>
+		{VGEOGRAPHICALBONUS}
+	</td>
+</tr>
+<tr>
+	<td class="label">
+		{OVERTIME}
+	</td>
+	<td>
+		{VOVERTIME}
+	</td>
+	<td class="label">
+		{LEAVEPAYMENT}
+	</td>
+	<td>
+		{VLEAVEPAYMENT}
+	</td>
+	<td class="label">
+		{JAMSOSTEKCOMPANY}
+	</td>
+	<td>
+		{VJAMSOSTEKCOMPANY}
+	</td>
+
+<tr>
+	<td class="label">
+		{BIAYAJABATAN}
+	</td>
+	<td>
+		{VBIAYAJABATAN}
+	</td>
+	<td></td>
+	<td></td>
+</tr></tr>-->
+</table>
+</form>
+<div class="tableTitle">Others</div>
+<form>
+<table width="100%">
+<tr>
+  <td class="label" width="15%">NPWP</td>
+  <td width="35%">{VNPWP}</td>
+  <td class="label" width="15%">PPH Yang Telah Dipotong Masa Sebelumnya</td>
+  <td width="35%">{VPPH_YG_TELAH_DIPOTONG}</td>
+</tr>
+<tr>
+  <td class="label"><span>Nomor Jamsostek</span></td>
+  <td>{VNO_JAMSOSTEK}</td>
+  <td class="label">Penghasilan Sebelumnya</td>
+  <td>{VPENGHASILAN_SEBELUMNYA}</td>
+</tr>
+<tr>
+  <td class="label">Status Jamsostek</td>
+  <td colspan="3"><a href="" onclick="NewWindow('?mod=payroll_person_popup&cmd=set_onoff_jamsostek&pid={VPID}&type={VTYPE}','set_jamsostek', 400, 300, 'yes')" />{VAKTIF_JS}</a></td>
+</tr>
+<tr>
+  <td width="15%" class="label">
+    {NKP}
+    </td>
+  <td colspan="3">
+    {VNKP}
+    </td>
+</tr>
+<!-- BEGIN DYNAMIC BLOCK: inap -->
+<!-- END DYNAMIC BLOCK: inap -->
+<!-- BEGIN DYNAMIC BLOCK: other -->
+<tr>
+	<td width="15%" class="label">
+		{BANKACCOUNT}
+	</td>
+	<td colspan="3">
+		{VBANKACCOUNT}
+	</td>
+</tr>
+</table>
+<input name="Edit" type="button" id="Edit2" onclick="document.location='?mod=payroll_person&cmd=add_person&pid={PID}&status=edit'" value=" edit ">
+<input name="tracer" type="button" value="Print" onclick="NewWindow('?mod=payroll_print_tracer&regpid={REGPID}&{SID}','Tracer','490','150','no');return false;">
+</form>
+<!-- end detailemployee.html -->

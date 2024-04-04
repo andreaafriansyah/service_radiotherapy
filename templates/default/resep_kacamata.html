@@ -1,0 +1,254 @@
+<!--START resep_kacamata.html -->
+
+<script type="text/javascript" src="assets/scripts/tabs.js" language="javascript"></script>
+<script type="text/javascript" language="javascript">
+    $(document).ready(function() {
+
+        $("#versions").tinytabs({
+             effect: "default",
+             speed: "fast",
+             selected: "#IDN"
+        });
+    });
+</script>
+<style>
+    .lang           { border-bottom: 1px solid #ccc; }
+    .lang li        { display: inline-block; font-weight: bold; padding: 10px 5px; }
+    .lang li a      { text-decoration: none; }
+</style>
+<style media="print">
+  @page { margin: .5cm 1cm; }
+  .lang { display: none; }
+</style>  
+
+<!-- B: Functions -->
+<div id="functions">
+  <ul>
+      <li><a href="#" onClick="window.print();">Print</a></li>
+      <li><a href="#" onClick="window.close();">Close</a></li>
+    </ul>
+</div>
+<!-- E: Functions -->
+
+<!-- B: Print View -->
+<div id="previews">
+
+    <div id="versions">
+
+        <ul class="lang">
+            <li>Bahasa : </li>
+            <li><a href="#IDN">Indonesia</a></li>
+            <li>&bull;</li>
+            <li><a href="#ENG">English</a></li>
+        </ul>
+
+        <div id="IDN">
+
+          <div id="lhd">
+              <div class="lgo"><img src="images/logoRSDH.png"></div>
+              <div class="ttl">
+                  <span>RS DIAN HARAPAN</span>
+                  <span>Jl. Teruna Bakti, Kel. Yabansai - Heram </span>
+                  <span>Telp 0967-573479, 572325 Fax. 0967-573362 JAYAPURA, PAPUA </span>
+              </div>
+          </div>
+
+          <h2 class="ctr">Resep Kacamata</h2>
+
+          <table width="100%" class="pad">
+            <tbody>
+              <tr>
+                <td width="15%">No Rekam Medis</td>
+                <td width="35%">: {NORM}</td>
+                <td width="15%">Nama Pasien</td>
+                <td width="35%">: {NAMA}</td>
+              </tr>
+              <tr>
+                <td>Jenis Kelamin</td>
+                <td>: {JENISKELAMIN}</td>
+                <td>Umur</td>
+                <td>: {UMUR}</td>
+              </tr>
+              <tr>
+                <td>Nomor Resep Kacamata</td>
+                <td>: {NO_RESEP_KACAMATA}</td>
+                <td></td>
+                <td></td>
+              </tr>
+            </tbody>
+          </table>
+          
+          <br>
+
+          <table width="100%" class="pad lrg">
+            <tbody>
+              <tr>
+                <th align="left">{VFOCUS}</th>
+              </tr>
+            </tbody>
+          </table>
+
+          <table width="100%" class="typ2 pad bdr1 lrg">
+            <thead>
+              <tr>
+                <th colspan="4">Mata Kanan / OD</th>
+                <th colspan="3">Mata Kiri / OS</th>
+                <th width="12%" rowspan="2">PD</th>
+              </tr>
+              <tr>
+                <th width="15%"></th>
+                <th width="12%">Spheris</th>
+                <th width="12%">Cyl</th>
+                <th width="12%">Axis</th>
+                <th width="12%">Spheris</th>
+                <th width="12%">Cyl</th>
+                <th width="12%">Axis</th>
+                
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td align="center">Jauh</td>
+                <td align="center">{vod_dv_spher}</td>
+                <td align="center">{vod_dv_cyl}</td>
+                <td align="center">{vod_dv_axis}</td>
+                <td align="center">{vos_dv_spher}</td>
+                <td align="center">{vos_dv_cyl}</td>
+                <td align="center">{vos_dv_axis}</td>
+                <td align="center">{vos_dv_pd}</td>
+              </tr>
+            </tbody>
+            <tfoot>
+              <tr>
+                <td align="center">Add</td>
+                <td align="center">{vadd}</td>
+                <td colspan="2"></td>
+                <td align="center">{vadd_os}</td>
+                <td colspan="2"></td>
+                <td align="center">{vod_dv_pd}</td>
+              </tr>
+            </tfoot>
+          </table>
+          <br>
+          
+          <table width="100%" class="pad lrg">
+            <tbody>
+              <tr>
+                <td width="50%">&nbsp;</td>
+                <td width="50%" align="center">
+                  Jayapura, {VDATE}<br><br><br><br><br>
+                  (<u> <strong>{DOCTOR}</strong> </u>)
+                </td>
+              </tr>
+            </tbody>
+          </table>
+
+        </div>
+
+        <div id="ENG">
+
+          <div id="lhd">
+              <div class="lgo"><img src="images/logoRSDH.png"></div>
+              <div class="ttl">
+                  <span>RS DIAN HARAPAN</span>
+                  <span>Jl. Teruna Bakti, Kel. Yabansai - Heram </span>
+                  <span>Telp 0967-573479, 572325 Fax. 0967-573362 JAYAPURA, PAPUA </span>
+              </div>
+          </div>
+
+          <h2 class="ctr">Spectacles Prescription</h2>
+
+          <table width="100%" class="pad">
+            <tbody>
+              <tr>
+                <td width="15%">Medical Record #</td>
+                <td width="35%">: {NORM}</td>
+                <td width="15%">Patient's Name</td>
+                <td width="35%">: {NAMA}</td>
+              </tr>
+              <tr>
+                <td>Gender</td>
+                <td>: {JENISKELAMIN_EN}</td>
+                <td>Age</td>
+                <td>: {UMUR_EN}</td>
+              </tr>
+              <tr>
+                <td>Spectacles Prescription Number</td>
+                <td>: {NO_RESEP_KACAMATA}</td>
+                <td></td>
+                <td></td>
+              </tr>
+            </tbody>
+          </table>
+          
+          <br>
+
+          <table width="100%" class="pad lrg">
+            <tbody>
+              <tr>
+                <th align="left">{VFOCUS}</th>
+              </tr>
+            </tbody>
+          </table>
+
+          <table width="100%" class="typ2 pad bdr1 lrg">
+            <thead>
+              <tr>
+                <th colspan="4">Right Eye / OD</th>
+                <th colspan="3">Left Eye / OS</th>
+                <th width="12%" rowspan="2">PD</th>
+              </tr>
+              <tr>
+                <th width="15%"></th>
+                <th width="12%">Spheris</th>
+                <th width="12%">Cyl</th>
+                <th width="12%">Axis</th>
+                <th width="12%">Spheris</th>
+                <th width="12%">Cyl</th>
+                <th width="12%">Axis</th>
+                
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td align="center">Far</td>
+                <td align="center">{vod_dv_spher}</td>
+                <td align="center">{vod_dv_cyl}</td>
+                <td align="center">{vod_dv_axis}</td>
+                <td align="center">{vos_dv_spher}</td>
+                <td align="center">{vos_dv_cyl}</td>
+                <td align="center">{vos_dv_axis}</td>
+                <td align="center">{vos_dv_pd}</td>
+              </tr>
+            </tbody>
+            <tfoot>
+              <tr>
+                <td align="center">Add</td>
+                <td align="center">{vadd}</td>
+                <td colspan="2"></td>
+                <td align="center">{vadd_os}</td>
+                <td colspan="2"></td>
+                <td align="center">{vod_dv_pd}</td>
+              </tr>
+            </tfoot>
+          </table>
+          <br>
+          
+          <table width="100%" class="pad lrg">
+            <tbody>
+              <tr>
+                <td width="50%">&nbsp;</td>
+                <td width="50%" align="center">
+                  Jayapura, {VDATE}<br><br><br><br><br>
+                  (<u> <strong>{DOCTOR}</strong> </u>)
+                </td>
+              </tr>
+            </tbody>
+          </table>
+
+        </div>
+
+    </div>
+
+</div>
+<!-- END resep_kacamata.html

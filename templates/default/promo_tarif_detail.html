@@ -1,0 +1,182 @@
+
+<!-- start promo_tarif_detail.html -->
+
+<script>
+function check_form()
+{
+	if (!checkBlank(MWJ_findObj('copy_plid'))) return false;
+	
+	return true;
+}
+</script>
+
+
+<div class="general-container">
+<form name="myfrm" action="?mod=promo_tarif&cmd=copy_promo_tarif_detail&plid={PLID}&{SID}" method="post" class="forms" onsubmit="return check_form();">
+        <header>{{Copy Detail dari Promo lain}}</header>
+        <div class="padding-10 form-bg">
+            <fieldset>
+                <div>
+                    <label>{{Nama Promo}}</label>
+                    {CMBPROMOFROM}
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label>{{Copy Tipe}}</label>
+                    <span>
+                        <input type="checkbox" name="rule_type[]" value="1" checked="checked" >{{Group Billing}}
+                        <input type="checkbox" name="rule_type[]" value="2" checked="checked" >{{Range Harga}}
+                        <input type="checkbox" name="rule_type[]" value="3" checked="checked" >{{Detail Billing}}
+                    </span>
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label>{{Kondisi yang sama}}</label>
+                    <span>
+                        <input type="radio" name="rule_status" value="1" checked="checked" >{{Kecuali detail yang sama}}
+                        <input type="radio" name="rule_status" value="2" >{{Ubah detail lama yang sama}}
+                        <input type="radio" name="rule_status" value="3" >{{Hapus semua detail lama}}
+                    </span>
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+     	   <input type="submit" name="tampil" value="{{Copy Detail}}" class="btn btn-primary">
+        </footer>
+  </form>
+</div>
+
+<div class="general-container">
+<table width="100%" class="typ1 strp"> 
+	<div class="header">{{GROUP BILLING}}</div>
+	<thead>  
+      <tr>
+        <th width="10">No</th>
+        <th width="350">{{Group Billing}}</th>
+        <th width="100">{{Diskon Tipe}}</th>
+        <th width="80">{{Diskon}} (%)</th>
+        <th width="100">{{Diskon}} (Rp.)</th>
+        <th>{{Note}}</th>
+      </tr>
+	</thead> 
+      
+      <!-- BEGIN DYNAMIC BLOCK: row_header -->
+      <tr class="{CLASS}">
+        <td>{VNO}</td>
+        <td>{hdrname}</td>
+        <td align="center">{discount_type}</td>
+        <td align="right">{discount_percent}</td>
+        <td align="right">{discount_amount}</td>
+        <td>{notes}</td>
+      </tr>
+      <!-- END DYNAMIC BLOCK: row_header -->     
+</table>
+<input type="button" name="add_bphid" value="{Edit}" onClick="NewWindow('?mod=promo_tarif_popup&cmd=promo_detail_add_bphid&plid={PLID}&{SID}','promo_tarif','1000','600','yes'); return false;" class="btn btn-primary">
+</div>
+
+
+<div class="general-container">
+<table width="100%" class="typ1 strp">  
+	<div class="header">{{RANGE HARGA}}</div>
+	<thead> 
+      <tr>
+        <th width="10">No</th>
+        <th width="350">{{Group Billing}}</th>
+        <th width="100">{{Harga Dari}}</th>
+        <th width="100">{{Harga Sampai}}</th>
+        <th width="100">{{Diskon Tipe}}</th>
+        <th width="80">{{Diskon}} (%)</th>
+        <th width="100">{{Diskon}} (Rp.)</th>
+        <th>{{Note}}</th>
+        <th>&nbsp;</th>
+      </tr>
+	</thead> 
+      
+      <!-- BEGIN DYNAMIC BLOCK: row_range -->
+      <tr class="{CLASS}">
+        <td>{VNO}</td>
+        <td>{hdrname}</td>
+        <td align="right">{price_from}</td>
+        <td align="right">{price_to}</td>
+        <td align="right">{discount_type}</td>
+        <td align="right">{discount_percent}</td>
+        <td align="right">{discount_amount}</td>
+        <td>{notes}</td>
+        <td align="center"><input type="button" name="add_new2" value="{Edit}" onclick="NewWindow('?mod=promo_tarif_popup&cmd=promo_detail_add&plid={PLID}&prid={PRID}&rule_type=2&{SID}','promo_tarif','1000','600','yes');return false;" class="btn btn-small btn-default" />
+        <input type="button" name="rules2" value="{{Delete}}" onclick="if(confirm('Delete this rule?')) {NewWindow('?mod=promo_tarif_popup&cmd=promo_detail_del&plid={PLID}&prid={PRID}&rule_type=2&{SID}','promo_tarif','600','600','yes');}" class="btn btn-small btn-default" /></td>
+      </tr>
+      <!-- END DYNAMIC BLOCK: row_range -->     
+</table>
+<input type="button" name="add_new" value="{Tambah}" onClick="NewWindow('?mod=promo_tarif_popup&cmd=promo_detail_add&plid={PLID}&rule_type=2&{SID}','promo_tarif','1000','600','yes');return false;" class="btn btn-primary" >
+<input type="button" name="add_range" value="{Tambah}" onClick="NewWindow('?mod=promo_tarif_popup&cmd=promo_detail_add_range&plid={PLID}&{SID}','promo_tarif','1000','600','yes'); return false;" class="btn btn-primary" >
+</div>
+
+<div class="general-container">
+<table width="100%" class="typ1 strp">  
+	<div class="header">{{KATEGORI BARANG}}</div>
+	<thead> 
+      <tr>
+        <th width="10">No</th>
+        <th width="350">{{Kategori Barang}}</th>
+        <th width="100">{{Diskon Tipe}}</th>
+        <th width="80">{{Diskon}} (%)</th>
+        <th width="100">{{Diskon}} (Rp.)</th>
+        <th>{{Note}}</th>
+        <th>&nbsp;</th>
+      </tr>
+	</thead> 
+      
+      <!-- BEGIN DYNAMIC BLOCK: row_kategori -->
+      <tr class="{CLASS}">
+        <td>{VNO}</td>
+        <td>{komponenbilling}</td>
+        <td align="right">{discount_type}</td>
+        <td align="right">{discount_percent}</td>
+        <td align="right">{discount_amount}</td>
+        <td>{notes}</td>
+        <td align="center"><input type="button" name="add_new2" value="{Edit}" onclick="NewWindow('?mod=promo_tarif_popup&cmd=promo_detail_add_kategori&plid={PLID}&prid={PRID}&rule_type=4&{SID}','promo_tarif','1000','600','yes');return false;" class="btn btn-small btn-default" />
+        <input type="button" name="rules2" value="{{Delete}}" onclick="if(confirm('Delete this rule?')) {NewWindow('?mod=promo_tarif_popup&cmd=promo_detail_del&plid={PLID}&prid={PRID}&rule_type=4&{SID}','promo_tarif','600','600','yes');}" class="btn btn-small btn-default" /></td>
+      </tr>
+      <!-- END DYNAMIC BLOCK: row_kategori -->     
+</table>
+<input type="button" name="add_new" value="{Tambah}" onClick="NewWindow('?mod=promo_tarif_popup&cmd=promo_detail_add_kategori&plid={PLID}&rule_type=4&{SID}','promo_tarif','1000','600','yes');return false;" class="btn btn-primary" >
+</div>
+
+<div class="general-container">
+<table width="100%" class="typ1 strp"> 
+	<div class="header">{{DETAIL BILLING}}</div>
+	<thead>  
+      <tr>
+        <th width="10">No</th>
+        <th>{{Group Billing}}</th>
+        <th>{{Komponen Billing}}</th>
+        <th>{{Diskon Tipe}}</th>
+        <th>{{Diskon}} (%)</th>
+        <th>{{Diskon}} (Rp.)</th>
+        <th>{{Note}}</th>
+        <th></th>
+      </tr>
+	</thead> 
+      
+      <!-- BEGIN DYNAMIC BLOCK: row_detail -->
+      <tr class="{CLASS}">
+        <td>{VNO}</td>
+        <td>{hdrname}</td>
+        <td>{komponenbilling}</td>
+        <td>{discount_type}</td>
+        <td>{discount_percent}</td>
+        <td>{discount_amount}</td>
+        <td>{notes}</td>
+        <td align="center">
+        <input type="button" name="add_new" value="{Edit}" onClick="NewWindow('?mod=promo_tarif_popup&cmd=promo_detail_add&plid={PLID}&prid={PRID}&rule_type=3&{SID}','promo_tarif','1000','600','yes');return false;" class="btn btn-small btn-default">
+        <input type="button" name="rules" value="{{Delete}}" onClick="if(confirm('Delete this rule?')) {NewWindow('?mod=promo_tarif_popup&cmd=promo_detail_del&plid={PLID}&prid={PRID}&rule_type=3&{SID}','promo_tarif','600','600','yes');}" class="btn btn-small btn-default">
+        </td>
+      </tr>
+      <!-- END DYNAMIC BLOCK: row_detail -->
+</table>
+<input type="button" name="add_new" value="{Tambah}" onClick="NewWindow('?mod=promo_tarif_popup&cmd=promo_detail_add&plid={PLID}&rule_type=3&{SID}','promo_tarif','1000','600','yes');return false;" class="btn btn-primary">
+</div>
+
+<!-- END promo_tarif_detail.html -->

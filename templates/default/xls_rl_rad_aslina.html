@@ -1,0 +1,44 @@
+<!-- start xls_rl_rad_aslina-->
+<h1>RL. 3.7 KEGIATAN RADIOLOGI</h1>
+<div class="listing"> 
+<table width="100%" id="table_title">
+  <tr align="center">
+    <td class="label">Kode Propinsi</td>
+	<td class="label">Kab/Kota</td>
+	<td class="label">Kode RS</td>
+	<td class="label">Nama RS</td>
+	<td class="label">Tahun</td>
+    <td rowspan="2" width="26" class="label">NO</td>
+    <td colspan="2" rowspan="2" class="label">JENIS KEGIATAN</td>
+    <td rowspan="2" width="123" class="label">JUMLAH</td>
+  </tr>
+  <tr> </tr>
+  <tr align="center">
+    <td>1</td>
+	<td>2</td>
+	<td>3</td>
+	<td>4</td>
+	<td>5</td>
+    <td width="26">6</td>
+    <td colspan="2">7</td>
+    <td width="123">8</td>
+  </tr>
+  
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+    <td>{VKODE_PROP}</td>
+	<td>{VCITY}</td>
+	<td>{VKODE_RS2}</td>
+	<td>{VNAMA_RS}</td>
+	<td>{VTAHUN}</td>
+    <td width="26" align="left">{VNO}</td>
+    <td colspan="2">{VDESC}</td>
+    <td width="123" align="right">{VJUM}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  
+</table>
+
+</div>
+
+<!-- end xls_rl_rad_aslina -->

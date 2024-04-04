@@ -1,0 +1,592 @@
+<!--start dok_keperawatan_intra-->
+<script type="text/javascript">
+function cek_enable(me, obj)
+{
+	if (me.checked)
+	{
+		eval('frm.' + obj + '.disabled=false' );	
+	}
+	else
+	{
+		eval('frm.' + obj + '.disabled=true' );	
+	}
+}
+
+function rad_enable(me, obj)
+{
+		if (me.value == '1')
+		{
+			eval('frm.' + obj + '.disabled=false' );	
+		}
+		else
+		{
+			eval('frm.' + obj + '.disabled=true' );	
+		}
+}
+
+</script>
+
+<form name="frm" method="post" action="?mod=dok_keperawatan&cmd=act_save&regpid={REGPID}&cmd_to={v_cmd_to}&{SID}">
+  <div class="tableInfo" style="margin:0;">{Dokumen Keperawatan intra operasi (diisi oleh Perawat Kamar Operasi)}</div>
+	<table width="100%"    >
+		<tr> 
+			<td height="35" colspan="5">
+				<table>
+					<tr>
+						<td class="label">{Jam Mulai} </td>
+						<td><input name="c_time1" type="checkbox" value="1" {che_c_time1} onclick="cek_enable(this, 'c_mulai_anestesi')" {check_mode} />{Anastesi} </td>
+						<td><input name="c_mulai_anestesi"  type="text" value="{v_c_mulai_anestesi}" {dis_c_mulai_anestesi} {text_mode}/></td>
+						<td class="label">{Jam Selesai} </td>
+						<td><input name="c_time2" type="checkbox" value="1" {che_c_time2} {check_mode}  onclick="cek_enable(this, 'c_selesai_anestesi')" />{Anastesi} </td>
+						<td><input name="c_selesai_anestesi"  type="text" value="{v_c_selesai_anestesi}" {dis_c_selesai_anestesi} {text_mode}/></td>
+					</tr>
+					<tr>
+						<td class="label">&nbsp; </td>
+						<td><input name="c_time3" type="checkbox" value="1" {che_c_time3} {check_mode} onclick="cek_enable(this, 'c_mulai_pembedahan')">{Pembedahan} </td>
+						<td><input name="c_mulai_pembedahan"  type="text" value="{v_c_mulai_pembedahan}" {dis_c_mulai_pembedahan} {text_mode}/></td>
+						<td class="label">&nbsp; </td>
+						<td><input name="c_time4" type="checkbox" value="1" {che_c_time4} {check_mode} onclick="cek_enable(this, 'c_selesai_pembedahan')"/>{Pembedahan} </td>
+						<td><input name="c_selesai_pembedahan"  type="text" value="{v_c_selesai_pembedahan}" {dis_c_selesai_pembedahan} {text_mode}/></td>
+					</tr>
+		</table>	</tr>
+	 
+		<tr> 
+			 <td width="2%" align="right" class="label">1.</td>
+			 <td width="26%" class="label"> {Type Operasi}</td>
+		  <td width="22%"><input name="c_type_operasi1" type="checkbox" value="1" {che_c_type_operasi1}  {check_mode} /> {Elektif} </td>
+			 <td width="22%"><input name="c_type_operasi2" type="checkbox" value="1" {che_c_type_operasi2} {check_mode}  /> {Darurat} </td>
+			 <td width="22%"><input name="c_type_operasi3" type="checkbox" value="1" {che_c_type_operasi3} {check_mode} /> {ODC} </td>
+    </tr>
+		
+    <tr> 
+			 <td align="right" class="label">2.</td>
+			 <td class="label"> {Type Pembiusan}</td>
+			 <td><input name="c_type_pembiusan1" type="checkbox" value="1" {che_c_type_pembiusan1} {check_mode} /> {Umum} </td>
+		  <td><input name="c_type_pembiusan2" type="checkbox" value="1" {che_c_type_pembiusan2} {check_mode} />  {Lokal} </td>
+			 <td><input name="c_type_pembiusan3" type="checkbox" value="1" {che_c_type_pembiusan3} {check_mode} /> {Regional} </td>
+    </tr>
+
+    <tr> 
+			 <td align="right" class="label">3.</td>
+			 <td class="label"> {Kesadaran}</td>
+			 <td><input name="c_kesadaran1" type="checkbox" value="1" {che_c_kesadaran1} {check_mode}  /> {Terjaga} </td>
+			 <td colspan="2"><input name="c_kesadaran2" type="checkbox" value="1" {che_c_kesadaran2} {check_mode}  /> {Mudah Dibangunkan} </td>
+    </tr>
+    <tr> 
+			 <td align="right" class="label">&nbsp;</td>
+			 <td class="label">&nbsp;</td>
+ 		   <td colspan="3"><input name="c_kesadaran3" type="checkbox" value="1" {che_c_kesadaran3} {check_mode} onclick="cek_enable(this, 'c_kesadaran_lain')"/> {Lainnya} 
+		   <input name="c_kesadaran_lain"  type="text" value="{v_c_kesadaran_lain}" {dis_c_kesadaran_lain} {text_mode}/></td>
+    </tr>
+		
+
+    <tr> 
+			 <td align="right" class="label">4.</td>
+			 <td class="label"> {Status Emosi}</td>
+			 <td><input name="c_status_emosi1" type="checkbox" value="1" {che_c_status_emosi1} {check_mode} /> {Rileks} </td>
+			 <td><input name="c_status_emosi2" type="checkbox" value="1" {che_c_status_emosi2} {check_mode} /> {Gelisah} </td>
+			 <td><input name="c_status_emosi3" type="checkbox" value="1" {che_c_status_emosi3} {check_mode} /> {Tidak ada respon} </td>
+    </tr>
+		
+
+    <tr> 
+			 <td align="right" class="label">5.</td>
+			 <td class="label"> {Posisi Canul Intravena}</td>
+			 <td><input name="c_posisi_ci1" type="checkbox" value="1" {che_c_posisi_ci1} {check_mode} /> {Tangan ka/ki} </td>
+		  <td><input name="c_posisi_ci2" type="checkbox" value="1" {che_c_posisi_ci2} {check_mode} />	 {Kaki ka/ki} </td>
+			 <td><input name="c_posisi_ci3" type="checkbox" value="1" {che_c_posisi_ci3} {check_mode} /> {Arteriline} </td>
+    </tr>
+    <tr> 
+			 <td align="right" class="label">&nbsp;</td>
+			 <td class="label">&nbsp;</td>
+		   <td><input name="c_posisi_ci4" type="checkbox" value="1" {che_c_posisi_ci4} {check_mode} /> {CVP} </td>
+		   <td colspan="2"><input name="c_posisi_ci5" type="checkbox" value="1" {che_c_posisi_ci5} {check_mode} onclick="cek_enable(this, 'c_posisi_ci_lain')"/> {Lainnya} 
+		   <input name="c_posisi_ci_lain"  type="text" value="{v_c_posisi_ci_lain}" {dis_c_posisi_ci_lain} {text_mode}/></td>
+    </tr>
+    <tr> 
+			 <td align="right" class="label">6.</td>
+			 <td class="label"> {Jenis Operasi}</td>
+			 <td><input name="c_jenis_operasi1" type="checkbox" value="1" {che_c_jenis_operasi1} {check_mode} /> {Bersih} </td>
+			 <td colspan="2"><input name="c_jenis_operasi2" type="checkbox" value="1" {che_c_jenis_operasi2} {check_mode} /> {Terkontaminasi} </td>
+    </tr>
+    <tr> 
+			 <td align="right" class="label">&nbsp;</td>
+			 <td class="label">&nbsp;</td>
+			 <td><input name="c_jenis_operasi3" type="checkbox" value="1" {che_c_jenis_operasi3} {check_mode} /> {Bersih Terkontaminasi} </td>
+			 <td colspan="2"><input name="c_jenis_operasi4" type="checkbox" value="1" {che_c_jenis_operasi4} {check_mode} /> {Kotor dengan infeksi} </td>
+    </tr>
+		
+    <tr> 
+			 <td align="right" class="label">7.</td>
+			 <td class="label"> {Posisi Operasi} </td>
+			 <td><input name="c_posisi_operasi1" type="checkbox" value="1" {che_c_posisi_operasi1} {check_mode} /> {Terlentang} </td>
+			 <td><input name="c_posisi_operasi2" type="checkbox" value="1" {che_c_posisi_operasi2} {check_mode} /> {Litotomi} </td>
+			 <td><input name="c_posisi_operasi3" type="checkbox" value="1" {che_c_posisi_operasi3} {check_mode} /> {Tengkurap} </td>
+    </tr>
+    <tr> 
+			 <td align="right">&nbsp;</td>
+			 <td> {diawasi oleh} <input name="c_posisi_operasi_diawasi"  type="text" value="{v_c_posisi_operasi_diawasi}"  {text_mode} /></td>
+			 <td><input name="c_posisi_operasi4" type="checkbox" value="1" {che_c_posisi_operasi4} {check_mode} /> {Lateral Ka /Ki} </td>
+		   <td colspan="2"><input name="c_posisi_operasi5" type="checkbox" value="1" {che_c_posisi_operasi5} {check_mode} onclick="cek_enable(this, 'c_posisi_operasi_lain')"/> {Lainnya} 
+		   <input name="c_posisi_operasi_lain"  type="text" value="{v_c_posisi_operasi_lain}" {dis_c_posisi_operasi_lain} {text_mode}/></td>
+    </tr>		
+		
+    <tr> 
+			 <td align="right" class="label">8.</td>
+			 <td class="label"> {Posisi Lengan} </td>
+			 <td><input name="c_posisi_lengan1" type="checkbox" value="1" {che_c_posisi_lengan1} {check_mode} /> {Terlentang} </td>
+			 <td colspan="2"><input name="c_posisi_lengan2" type="checkbox" value="1" {che_c_posisi_lengan2} {check_mode} /> {Terlipat} </td>
+    </tr>
+		
+    <tr> 
+			 <td align="right" class="label">9.</td>
+			 <td class="label"> {Kateter Urin} </td>
+		  <td><input name="c_kateter_urin6" type="radio" value="1" {rad_c_kateter_urin1} {radio_mode} 
+					onclick= "rad_enable(this, 'c_kateter_urin1');
+										rad_enable(this, 'c_kateter_urin2');
+										rad_enable(this, 'c_kateter_urin3');
+										rad_enable(this, 'c_kateter_urin4');"/> 
+	    {Ya} </td>
+			 <td colspan="2"><input name="c_kateter_urin6" type="radio" value="0" {rad_c_kateter_urin0} {radio_mode} 
+					onclick= "rad_enable(this, 'c_kateter_urin1');
+										rad_enable(this, 'c_kateter_urin2');
+										rad_enable(this, 'c_kateter_urin3');
+										rad_enable(this, 'c_kateter_urin4');
+										rad_enable(this, 'c_kateter_pemasang');"/> {Tidak} </td>
+    </tr>
+    <tr> 
+			 <td align="right" class="label">&nbsp;</td>
+			 <td class="label">&nbsp;</td>
+		   <td><input name="c_kateter_urin1" type="checkbox" value="1" {che_c_kateter_urin1} {dis_c_kateter_urin1} {check_mode} /> {Ok} </td>
+			 <td><input name="c_kateter_urin2" type="checkbox" value="1" {che_c_kateter_urin2} {dis_c_kateter_urin2} {check_mode} /> {Ruangan} </td>
+			 <td><input name="c_kateter_urin3" type="checkbox" value="1" {che_c_kateter_urin3} {dis_c_kateter_urin3} {check_mode} /> {Dijepit} </td>
+    </tr>
+    <tr> 
+			 <td align="right" class="label">&nbsp;</td>
+			 <td class="label">&nbsp;</td>
+	    <td colspan="3"><input name="c_kateter_urin4" type="checkbox" value="1" {che_c_kateter_urin4}  {dis_c_kateter_urin4} {check_mode} onclick="cek_enable(this, 'c_kateter_pemasang')"/> {Dipasang oleh}: 
+	        <input name="c_kateter_pemasang"  type="text" value="{v_c_kateter_pemasang}" {dis_c_kateter_pemasang} {text_mode}/></td>
+    </tr>
+		
+		
+	  <tr> 
+			 <td align="right" class="label">10.</td>
+			 <td class="label"> {Disinfeksi Kulit} </td>
+			 <td><input name="c_disinfeksi_kulit1" type="checkbox" value="1" {che_c_disinfeksi_kulit1} {check_mode} /> Yodium Tinture 1% </td>
+			 <td><input name="c_disinfeksi_kulit2" type="checkbox" value="1" {che_c_disinfeksi_kulit2} {check_mode} /> Chlorhexedin 4%</td>
+			 <td><input name="c_disinfeksi_kulit3" type="checkbox" value="1" {che_c_disinfeksi_kulit3} {check_mode} /> Alcohol 70% </td>
+    </tr>
+	  <tr> 
+			 <td align="right" class="label">&nbsp;</td>
+			 <td class="label">&nbsp;</td>
+			 <td colspan="3"><input name="c_disinfeksi_kulit4" type="checkbox" value="1" {che_c_disinfeksi_kulit4} {check_mode} /> Providone Iodine</td>
+    </tr>
+	
+	  <tr> 
+			 <td align="right" class="label">11.</td>
+			 <td class="label"> {Insisi Kulit} </td>
+			 <td><input name="c_insisi_kulit1" type="checkbox" value="1" {che_c_insisi_kulit1} {check_mode} /> {Mediana} </td>
+			 <td><input name="c_insisi_kulit2" type="checkbox" value="1" {che_c_insisi_kulit2} {check_mode}  /> {Pranmetial} </td>
+		  <td><input name="c_insisi_kulit3" type="checkbox" value="1" {che_c_insisi_kulit3} {check_mode} onclick="cek_enable(this, 'c_insisi_kulit_lain')"/>
+					<input name="c_insisi_kulit_lain"  type="text" value="{v_c_insisi_kulit_lain}" {dis_c_insisi_kulit_lain} {text_mode}/></td>
+    </tr>
+	
+	  <tr> 
+			 <td align="right" class="label">12.</td>
+			 <td class="label"> {Posisi alat bantu yang digunakan} </td>
+			 <td><input name="c_posisi_alat_bantu1" type="checkbox" value="1" {che_c_posisi_alat_bantu1} {check_mode} /> {Papan Lengan Penyangga} </td>
+			 <td><input name="c_posisi_alat_bantu2" type="checkbox" value="1" {che_c_posisi_alat_bantu2} {check_mode} /> {Peminjak Kaki} </td>
+		  <td><input name="c_posisi_alat_bantu3" type="checkbox" value="1" {che_c_posisi_alat_bantu3} {check_mode} onclick="cek_enable(this, 'c_posisi_alat_bantu_lain')"/>
+					<input name="c_posisi_alat_bantu_lain"  type="text" value="{v_c_posisi_alat_bantu_lain}" {dis_c_posisi_alat_bantu_lain} {text_mode}/></td>
+    </tr>
+	
+	
+	  <tr> 
+			 <td align="right" class="label">13.</td>
+			 <td class="label"> {Pemakaian diatermi} </td>
+			 <td><input name="c_diatermi4" type="radio" value="0" {rad_c_diatermi0}  {radio_mode} 
+					onclick= "rad_enable(this, 'c_diatermi1');
+										rad_enable(this, 'c_diatermi2');"/> {Tidak} </td>
+			 <td colspan="2"><input name="c_diatermi4" type="radio" value="1" {rad_c_diatermi1}  {radio_mode} 
+					onclick= "rad_enable(this, 'c_diatermi1');
+										rad_enable(this, 'c_diatermi2');"/> {Ya} </td>
+	  </tr>
+	  <tr> 
+			 <td align="right" class="label">&nbsp;</td>
+			 <td class="label">&nbsp; </td>
+			 <td><input name="c_diatermi1" type="checkbox" value="1" {che_c_diatermi1} {dis_c_diatermi1} {check_mode} /> {Monopolar} </td>
+			 <td colspan="2"><input name="c_diatermi2" type="checkbox" value="1" {che_c_diatermi2} {dis_c_diatermi2} {check_mode} /> {Bipolar} </td>
+	  </tr>
+	  <tr> 
+			 <td align="right" class="label">&nbsp;</td>
+			 <td class="label">{lokasi netral elektrode} </td>
+			 <td><input name="c_lokasi_netral1" type="checkbox" value="1" {che_c_lokasi_netral1} {check_mode} /> {Bokong Ka / Ki} </td>
+			 <td colspan="2"><input name="c_lokasi_netral2" type="checkbox" value="1" {che_c_lokasi_netral2} {check_mode} /> {Tungkai atas Ka / Ki} </td>
+	  </tr>
+	  <tr> 
+			 <td align="right" class="label">&nbsp;</td>
+			 <td class="label">&nbsp; </td>
+			 <td><input name="c_lokasi_netral3" type="checkbox" value="1" {che_c_lokasi_netral3} {check_mode} /> {Bahu} </td>
+			 <td colspan="2"><input name="c_lokasi_netral4" type="checkbox" value="1" {che_c_lokasi_netral4} {check_mode} /> {Tungkai bawah Ka / Ki} </td>
+	  </tr>
+	  <tr> 
+			 <td align="right" class="label">&nbsp;</td>
+			 <td class="label">{Dipasang oleh} </td>
+			 <td colspan="3"><input name="c_lokasi_netral_pemasang"  type="text" value="{v_c_lokasi_netral_pemasang}" {text_mode}/></td>
+	  </tr>
+    <tr> 
+			 <td align="right" class="label">&nbsp;</td>
+			 <td class="label">{Pemeriksaan kulit sblm op}</td>
+		   <td><input name="c_pemeriksa_seblm_op1" type="checkbox" value="1" {che_c_pemeriksa_seblm_op1} {check_mode} /> {Utuh} </td>
+			 <td><input name="c_pemeriksa_seblm_op2" type="checkbox" value="1" {che_c_pemeriksa_seblm_op2} {check_mode} /> {Menggelembung} </td>
+		   <td><input name="c_pemeriksa_seblm_op3" type="checkbox" value="1" {che_c_pemeriksa_seblm_op3} {check_mode} onclick="cek_enable(this, 'c_pemeriksa_seblm_op_lain')"/> {Lain} 
+			 		 <input name="c_pemeriksa_seblm_op_lain"  type="text" value="{v_c_pemeriksa_seblm_op_lain}" {dis_c_pemeriksa_seblm_op_lain} {text_mode}/></td>
+    </tr>
+    <tr> 
+			 <td align="right" class="label">&nbsp;</td>
+			 <td class="label">{Pemeriksaan kulit ssdh op}</td>
+		   <td><input name="c_pemeriksa_sesdh_op1" type="checkbox" value="1" {che_c_pemeriksa_sesdh_op1} {check_mode} /> {Utuh} </td>
+			 <td><input name="c_pemeriksa_sesdh_op2" type="checkbox" value="1" {che_c_pemeriksa_sesdh_op2} {check_mode} /> {Menggelembung} </td>
+		   <td><input name="c_pemeriksa_sesdh_op3" type="checkbox" value="1" {che_c_pemeriksa_sesdh_op3} {check_mode} onclick="cek_enable(this, 'c_pemeriksa_sesdh_op_lain')"/> {Lain} 
+			 		 <input name="c_pemeriksa_sesdh_op_lain"  type="text" value="{v_c_pemeriksa_sesdh_op_lain}" {dis_c_pemeriksa_sesdh_op_lain} {text_mode}/></td>
+    </tr>
+    <tr> 
+			<td align="right" class="label">&nbsp;</td>
+			<td class="label">{Kode Unit elektrosurgical}</td>
+			<td><input name="c_kode_unit1" type="checkbox" value="1" {che_c_kode_unit1} {check_mode} /> {Valley Lab} </td>
+			<td><input name="c_kode_unit2" type="checkbox" value="1" {che_c_kode_unit2} {check_mode} /> {Aesculap} </td>
+			<td><input name="c_kode_unit3" type="checkbox" value="1" {che_c_kode_unit3} {check_mode} /> {Storz} </td>
+    </tr>
+
+
+	  <tr> 
+			<td align="right" class="label">14.</td>
+			<td class="label"> {Unit Pemanas / Pendingin} </td>
+			<td><input name="c_unit_pemanas" type="radio" value="1" {rad_c_unit_pemanas1} {radio_mode} 
+					onclick= "rad_enable(this, 'c_unit_pemanas_kode');
+										rad_enable(this, 'c_unit_pemanas_temp');
+										rad_enable(this, 'c_unit_pemanas_mulai');
+										rad_enable(this, 'c_unit_pemanas_selesai');"/> 
+		  {Ya} </td>
+			<td colspan="2"><input name="c_unit_pemanas" type="radio" value="0" {rad_c_unit_pemanas0} {radio_mode} 
+					onclick= "rad_enable(this, 'c_unit_pemanas_kode');
+										rad_enable(this, 'c_unit_pemanas_temp');
+										rad_enable(this, 'c_unit_pemanas_mulai');
+										rad_enable(this, 'c_unit_pemanas_selesai');"/> {Tidak} </td>
+	  </tr>
+	  <tr> 
+			<td align="right" class="label">&nbsp;</td>
+			<td class="label">&nbsp; </td>
+			<td>{Kode Unit} <input name="c_unit_pemanas_kode"  type="text" value="{v_c_unit_pemanas_kode}" {dis_c_unit_pemanas_kode} {text_mode}/></td>
+			<td colspan="2">{Temperatur} <input name="c_unit_pemanas_temp" style="width:60px"  type="text" value="{v_c_unit_pemanas_temp}" {dis_c_unit_pemanas_temp} {text_mode}/></td>
+	  </tr>
+	  <tr> 
+			<td align="right" class="label">&nbsp;</td>
+			<td class="label">&nbsp; </td>
+			<td>{Jam Mulai} <input name="c_unit_pemanas_mulai"  style="width:60px" type="text" value="{v_c_unit_pemanas_mulai}" {dis_c_unit_pemanas_mulai} {text_mode} /></td>
+			<td colspan="2">{Jam Selesai} <input name="c_unit_pemanas_selesai"  style="width:60px" type="text" value="{v_c_unit_pemanas_selesai}" {dis_c_unit_pemanas_selesai} {text_mode} /></td>
+	  </tr>
+
+	  <tr> 
+			<td align="right" class="label">15.</td>
+			<td class="label">{Pemakaian Tourniquet}</td>
+			<td><input name="c_tourniquet1" type="checkbox" value="1" {che_c_tourniquet1}  {check_mode} 
+			 onclick="cek_enable(this, 'c_tourniquet_lengan_mulai');
+			 					cek_enable(this, 'c_tourniquet_lengan_selesai');
+								cek_enable(this, 'c_tourniquet_lengan_tek');"/> 
+		  {Lengan Ka / Ki} </td>
+			<td>{Jam Mulai}  <input name="c_tourniquet_lengan_mulai"  type="text" style="width:60px" value="{v_c_tourniquet_lengan_mulai}" {dis_c_tourniquet_lengan_mulai} {text_mode} /></td>
+			<td>{Jam Selesai}<input name="c_tourniquet_lengan_selesai"  type="text" style="width:60px" value="{v_c_tourniquet_lengan_selesai}" {dis_c_tourniquet_lengan_selesai} {text_mode} />Tek
+		  <input name="c_tourniquet_lengan_tek"  type="text" style="width:60px" value="{v_c_tourniquet_lengan_tek}" {dis_c_tourniquet_lengan_tek} {text_mode} /></td>
+	  </tr>
+	  <tr> 
+			<td align="right">&nbsp;</td>
+			<td> {diawasi oleh} <input name="c_tourniquet_oleh"  type="text" value="{v_c_tourniquet_oleh}" {text_mode}  /></td>
+			<td><input name="c_tourniquet2" type="checkbox" value="1" {che_c_tourniquet2} {check_mode}  
+			 onclick="cek_enable(this, 'c_tourniquet_kaki_mulai');
+			 					cek_enable(this, 'c_tourniquet_kaki_selesai');
+								cek_enable(this, 'c_tourniquet_kaki_tek');" /> {Kaki Ka / Ki} </td>
+								
+			<td>{Jam Mulai}  <input name="c_tourniquet_kaki_mulai"  type="text" style="width:60px" value="{v_c_tourniquet_kaki_mulai}" {dis_c_tourniquet_kaki_mulai} {text_mode} /></td>
+			<td>{Jam Selesai}<input name="c_tourniquet_kaki_selesai"  type="text" style="width:60px" value="{v_c_tourniquet_kaki_selesai}" {dis_c_tourniquet_kaki_selesai} {text_mode} />Tek
+		  <input name="c_tourniquet_kaki_tek"  type="text" style="width:60px" value="{v_c_tourniquet_kaki_tek}" {dis_c_tourniquet_kaki_tek} {text_mode} /></td>
+	  </tr>
+
+	  <tr> 
+			<td align="right" class="label">16.</td>
+			<td class="label"> {Pemakaian Implant} </td>
+			<td><input name="c_implant_yn" type="radio" value="1" {rad_c_implant_yn1} {radio_mode} 
+					onclick= "rad_enable(this, 'c_implant_jenis');
+										rad_enable(this, 'c_implant_lokasi');"/> {Ya} </td>
+			<td colspan="2"><input name="c_implant_yn" type="radio" value="0" {rad_c_implant_yn0} {radio_mode} 
+					onclick= "rad_enable(this, 'c_implant_jenis');
+										rad_enable(this, 'c_implant_lokasi');"/> {Tidak} </td>
+	  </tr>
+
+	  <tr> 
+			<td align="right" class="label">&nbsp;</td>
+			<td class="label">&nbsp;</td>
+			<td> {Jenis} 
+		  <input name="c_implant_jenis"  type="text" value="{v_c_implant_jenis}" {dis_c_implant_jenis} {text_mode} /></td>
+			<td colspan="2"> {Lokasi} 
+		  <input name="c_implant_lokasi"  type="text" value="{v_c_implant_lokasi}" {dis_c_implant_lokasi} {text_mode} /></td>
+	  </tr>
+
+
+	  <tr> 
+			<td align="right" class="label">17.</td>
+			<td class="label"> {Pemakaian Drain} </td>
+			<td><input name="c_drain_yn" type="radio" value="1" {rad_c_drain_yn1} {radio_mode} 
+					onclick= "rad_enable(this, 'c_drain_jenis1');
+										rad_enable(this, 'c_drain_lokasi1');
+										rad_enable(this, 'c_drain_jenis2');
+										rad_enable(this, 'c_drain_lokasi2');"/> {Ya} </td>
+			<td colspan="2"><input name="c_drain_yn" type="radio" value="0" {rad_c_drain_yn0} {radio_mode} 
+					onclick= "rad_enable(this, 'c_drain_jenis1');
+										rad_enable(this, 'c_drain_lokasi1');
+										rad_enable(this, 'c_drain_jenis2');
+										rad_enable(this, 'c_drain_lokasi2');"/> {Tidak} </td>
+	  </tr>
+	  <tr> 
+			<td align="right" class="label">&nbsp;</td>
+			<td class="label">&nbsp;</td>
+			<td> {Jenis}		  
+		  <input name="c_drain_jenis1"  type="text" value="{v_c_drain_jenis1}" {dis_c_drain_jenis1} {text_mode} /></td>
+			<td colspan="2"> {Lokasi} 
+		  <input name="c_drain_lokasi1"  type="text" value="{v_c_drain_lokasi1}" {dis_c_drain_lokasi1} {text_mode} /></td>
+	  </tr>		
+	  <tr> 
+			<td align="right" class="label">&nbsp;</td>
+			<td class="label">&nbsp;</td>
+			<td> {Jenis} 
+		  <input name="c_drain_jenis2"  type="text" value="{v_c_drain_jenis2}" {dis_c_drain_jenis2} {text_mode} /></td>
+			<td colspan="2"> {Lokasi} 
+		  <input name="c_drain_lokasi2"  type="text" value="{v_c_drain_lokasi2}" {dis_c_drain_lokasi2} {text_mode} /></td>
+	  </tr>
+
+
+	  <tr> 
+			<td align="right" class="label">18.</td>
+			<td class="label"> {Irigasi Luka} </td>
+			<td><input name="c_irigasi_luka_yn" type="radio" value="1" {rad_c_irigasi_luka_yn1} {radio_mode} 
+					onclick= "rad_enable(this, 'c_irigasi_luka1');
+										rad_enable(this, 'c_irigasi_luka2');
+										rad_enable(this, 'c_irigasi_luka3');
+										rad_enable(this, 'c_irigasi_luka4');
+										rad_enable(this, 'c_irigasi_luka_jenis_lain');"/> {Ya} </td>
+			<td colspan="2"><input name="c_irigasi_luka_yn" type="radio" value="0" {rad_c_irigasi_luka_yn0} {radio_mode} 
+					onclick= "rad_enable(this, 'c_irigasi_luka1');
+										rad_enable(this, 'c_irigasi_luka2');
+										rad_enable(this, 'c_irigasi_luka3');
+										rad_enable(this, 'c_irigasi_luka4');
+										rad_enable(this, 'c_irigasi_luka_jenis_lain');"/> {Tidak} </td>
+	  </tr>
+	  <tr> 
+			<td align="right" class="label">&nbsp;</td>
+			<td class="label">&nbsp;</td>
+			<td><input name="c_irigasi_luka1" type="checkbox" value="1" {che_c_irigasi_luka1} {dis_c_irigasi_luka1} {check_mode} />  NaCl &nbsp;&nbsp;
+				 	<input name="c_irigasi_luka2" type="checkbox" value="1" {che_c_irigasi_luka2} {dis_c_irigasi_luka2} {check_mode} /> H2O2</td>
+			<td><input name="c_irigasi_luka3" type="checkbox" value="1" {che_c_irigasi_luka3} {dis_c_irigasi_luka3} {check_mode} /> {Antibiotik} </td>
+			<td><input name="c_irigasi_luka4" type="checkbox" value="1" {che_c_irigasi_luka4} {dis_c_irigasi_luka4} {check_mode} onclick="cek_enable(this, 'c_irigasi_luka_jenis_lain')"/> {Lain} 
+		  <input name="c_irigasi_luka_jenis_lain"  type="text" value="{v_c_irigasi_luka_jenis_lain}" {dis_c_irigasi_luka_jenis_lain} {text_mode} /></td>
+	  </tr>
+
+	  <tr> 
+			<td align="right" class="label">19.</td>
+			<td class="label"> {Tampon} </td>
+			<td><input name="c_tampon_yn" type="radio" value="1" {rad_c_tampon_yn1} {radio_mode} 
+					onclick= "rad_enable(this, 'c_tampon1');
+										rad_enable(this, 'c_tampon2');"/> {Ya} </td>
+			<td colspan="2"><input name="c_tampon_yn" type="radio" value="0" {rad_c_tampon_yn0} {radio_mode} 
+					onclick= "rad_enable(this, 'c_tampon1');
+										rad_enable(this, 'c_tampon2');"/> {Tidak} </td>
+	  </tr>
+	  <tr> 
+			<td align="right" class="label">&nbsp;</td>
+			<td class="label">&nbsp;</td>
+			<td colspan="2"><input name="c_tampon1" type="checkbox" value="1" {che_c_tampon1} {dis_c_tampon1} {check_mode} onclick="cek_enable(this, 'c_tampon_lokasi')"/> {Lokasi} 
+		  <input name="c_tampon_lokasi"  type="text" value="{v_c_tampon_lokasi}" {dis_c_tampon_lokasi} {text_mode} /></td>
+			<td><input name="c_tampon2" type="checkbox" value="1" {che_c_tampon2} {dis_c_tampon2} {check_mode} onclick="cek_enable(this, 'c_tampon_jumlah')"/> 			{Jumlah} 
+		    <input name="c_tampon_jumlah"  type="text" value="{v_c_tampon_jumlah}" {dis_c_tampon_jumlah} {text_mode} /></td>
+	  </tr>		
+		
+		
+	  <tr> 
+			<td align="right" class="label">20.</td>
+			<td class="label"> {Pemakaian Cairan} </td>
+			<td colspan="3" class="label">&nbsp;</td>
+	  </tr>
+	  <tr> 
+			<td align="right">&nbsp;</td>
+			<td colspan="4"><table>
+        <tr> </tr>
+			  <thead>
+        </thead>
+			  <th>{Cairan Masuk}</th>
+			      <th>{Jumlah}</th>
+			    <th>{Cairan Keluar}</th>
+			    <th>{Jumlah}</th>
+			    </tr>
+        <tr>
+          <td><input name="c_pemakaian_cairan_masuk1"  type="text" value="{v_c_pemakaian_cairan_masuk1}" {text_mode} /></td>
+          <td><input name="c_pemakaian_cairan_masuk_jml1"  type="text" value="{v_c_pemakaian_cairan_masuk_jml1}" {text_mode} /></td>
+          <td><input name="c_pemakaian_cairan_keluar1"  type="text" value="{v_c_pemakaian_cairan_keluar1}" {text_mode} /></td>
+          <td><input name="c_pemakaian_cairan_keluar_jml1"  type="text" value="{v_c_pemakaian_cairan_keluar_jml1}" {text_mode} /></td>
+        </tr>
+        <tr>
+          <td><input name="c_pemakaian_cairan_masuk2"  type="text" value="{v_c_pemakaian_cairan_masuk2}" {text_mode} /></td>
+          <td><input name="c_pemakaian_cairan_masuk_jml2"  type="text" value="{v_c_pemakaian_cairan_masuk_jml2}" {text_mode} /></td>
+          <td><input name="c_pemakaian_cairan_keluar2"  type="text" value="{v_c_pemakaian_cairan_keluar2}" {text_mode} /></td>
+          <td><input name="c_pemakaian_cairan_keluar_jml2"  type="text" value="{v_c_pemakaian_cairan_keluar_jml2}" {text_mode} /></td>
+        </tr>
+        <tr>
+          <td><input name="c_pemakaian_cairan_masuk3"  type="text" value="{v_c_pemakaian_cairan_masuk3}" {text_mode} /></td>
+          <td><input name="c_pemakaian_cairan_masuk_jml3"  type="text" value="{v_c_pemakaian_cairan_masuk_jml3}" {text_mode} /></td>
+          <td><input name="c_pemakaian_cairan_keluar3"  type="text" value="{v_c_pemakaian_cairan_keluar3}" {text_mode} /></td>
+          <td><input name="c_pemakaian_cairan_keluar_jml3"  type="text" value="{v_c_pemakaian_cairan_keluar_jml3}" {text_mode} /></td>
+        </tr>
+      </table></td>
+	  </tr>
+		
+	  <tr> 
+			<td align="right" class="label">21.</td>
+			<td class="label"> {Spesimen} </td>
+			<td><input name="c_spesimen1" type="checkbox" value="1" {che_c_spesimen1} {check_mode} onclick="cek_enable(this, 'c_spesimen_histology')"/> {Histology}</td>
+			<td colspan="2"> {Jenis} 
+		  <input name="c_spesimen_histology"  type="text" value="{v_c_spesimen_histology}" {dis_c_spesimen_histology} {text_mode} /></td>
+	  </tr>
+	  <tr> 
+			<td align="right" class="label">&nbsp;</td>
+			<td class="label">&nbsp;</td>
+			<td><input name="c_spesimen2" type="checkbox" value="1" {che_c_spesimen2} {check_mode} onclick="cek_enable(this, 'c_spesimen_cystology')"/> 
+			{Cystology}</td>
+			<td colspan="2"> {Jenis} 
+		  <input name="c_spesimen_cystology"  type="text" value="{v_c_spesimen_cystology}" {dis_c_spesimen_cystology} {text_mode} /></td>
+	  </tr>
+		
+	  <tr> 
+			<td align="right" class="label">22.</td>
+			<td class="label"> {Jumlah kassa sblm operasi} </td>
+			<td><input name="c_jml_kassa_pra_op"  type="text" value="{v_c_jml_kassa_pra_op}" {text_mode} /> </td>
+			<td class="label"> {Jumlah kassa stlh operasi} </td>
+			<td><input name="c_jml_kassa_pasca_op"  type="text" value="{v_c_jml_kassa_pasca_op}" {text_mode} /> </td>
+	  </tr>
+		
+		
+	  <tr> 
+			<td align="right" class="label">23.</td>
+			<td class="label"> {Jumlah roll kassa sblm operasi} </td>
+			<td><input name="c_jml_roll_kassa_pra_op"  type="text" value="{v_c_jml_roll_kassa_pra_op}" {text_mode} /> </td>
+			<td class="label"> {Jumlah roll kassa stlh operasi} </td>
+			<td><input name="c_jml_roll_kassa_pasca_op"  type="text" value="{v_c_jml_roll_kassa_pasca_op}" {text_mode} /> </td>
+	  </tr>
+		
+	  <tr> 
+			<td align="right" class="label">24.</td>
+			<td class="label"> {Jumlah jarum sblm operasi} </td>
+			<td><input name="c_jml_jarum_pra_op"  type="text" value="{v_c_jml_jarum_pra_op}" {text_mode} /></td>
+			<td class="label"> {Jumlah jarum stlh operasi} </td>
+			<td><input name="c_jml_jarum_pasca_op"  type="text" value="{v_c_jml_jarum_pasca_op}" {text_mode} /> </td>
+	  </tr>
+		
+	  <tr> 
+			<td align="right" class="label">25.</td>
+			<td class="label"> {Jumlah bisturi sblm operasi} </td>
+			<td><input name="c_jml_bisturi_pra_op"  type="text" value="{v_c_jml_bisturi_pra_op}" {text_mode} /> </td>
+			<td class="label"> {Jumlah bisturi stlh operasi} </td>
+			<td><input name="c_jml_bisturi_pasca_op"  type="text" value="{v_c_jml_bisturi_pasca_op}" {text_mode} /> </td>
+	  </tr>
+		
+	  <tr> 
+			<td align="right" class="label">26.</td>
+			<td class="label"> {Jumlah Depper sblm operasi} </td>
+			<td><input name="c_jml_depper_pra_op"  type="text" value="{v_c_jml_depper_pra_op}" {text_mode} /> </td>
+			<td class="label"> {Jumlah Depper stlh operasi} </td>
+			<td><input name="c_jml_depper_pasca_op"  type="text" value="{v_c_jml_depper_pasca_op}" {text_mode} /> </td>
+	  </tr>
+  </table>
+  <table width="100%"    >
+    <thead align="center"> 
+    	<tr><th width="2%" >No</th>
+      <th width="24" colspan="2" >Diagnosa Keperawatan</th>
+      <th width="34%" >Intervensi / Implementasi</th>
+      <th colspan="2" align="center" >Evaluasi<br />
+        (Nama & Paraf)
+        </thead></th>
+    <tr> 
+      <td>1.</td>
+      <td colspan="2">Risiko Cidera b.d:<br /><br />
+      	<input name="c_jawaban1" type="checkbox" value="1" {che_c_jawaban1} {check_mode} /> Pemajanan peralatan, posisi <br /><br />
+      	<input name="c_jawaban2" type="checkbox" value="1" {che_c_jawaban2} {check_mode} /> 
+      	Hipoksia jaringan, perubahan faktor pembekuan, kerusakan kulitr<br />
+      	<br /></td>
+      <td>
+				<input name="c_intervensi1" type="checkbox" value="1" {che_c_intervensi1} {check_mode} /> Lepaskan gigi palsu/kawat gigi, kontak lensa, perhiasan sesuai protokol pra op<br /><br />
+				<input name="c_intervensi2" type="checkbox" value="1" {che_c_intervensi2} {check_mode} /> Periksa identitas pasien dan jadual prosedur operasi, bandingkan gelang nama dengan jadual <br /><br />
+				<input name="c_intervensi3" type="checkbox" value="1" {che_c_intervensi3} {check_mode} /> Stabilkan brankar atau pun meja operasi pada waktu memindahkan pasien<br /><br />
+				<input name="c_intervensi4" type="checkbox" value="1" {che_c_intervensi4} {check_mode} /> Pastikan penggunaan sabuk pengaman pada paha sesuai dengan kebutuhan<br /><br />			
+ 				<input name="c_intervensi5" type="checkbox" value="1" {che_c_intervensi5} {check_mode} /> Siapkan peralatan dan bantalan untuk posisi<br /><br />			
+ 				<input name="c_intervensi6" type="checkbox" value="1" {che_c_intervensi6} {check_mode} /> Pastikan keamanan elektrikal selama prosedur operasi<br /><br />			
+ 				<input name="c_intervensi7" type="checkbox" value="1" {che_c_intervensi7} {check_mode} /> Letakkan patient plate sesuai prosedur<br /><br />			
+ 				<input name="c_intervensi8" type="checkbox" value="1" {che_c_intervensi8} {check_mode} /> Pantau input dan output cairan<br /><br />			
+ 				<input name="c_intervensi9" type="checkbox" value="1" {che_c_intervensi9} {check_mode} />	Pastikan dan catat jumlah pemakaian<br /><br />			
+ 				<input name="c_intervensi10" type="checkbox" value="1" {che_c_intervensi10} {check_mode} /> Kassa, alat, jarum dan mata pisau<br /><br />			</td>
+			<td width="36%">
+				<input name="c_eval1" type="checkbox" value="1" {che_c_eval1} {check_mode} /> Posisi pasien sesuai kebutuhan sirkulasi darah tidak terganggu, tidak ada penekanan pada sistem persyaratan<br /><br /><br />
+				<input name="c_eval2" type="checkbox" value="1" {che_c_eval2} {check_mode} /> Penggunaan alat eletrisurgical sesuai prosedur<br /><br /><br />
+				<input name="c_eval3" type="checkbox" value="1" {che_c_eval3} {check_mode} /> Jumlah kassa, jarum, instrumen, mata pisau sebelum dan sesudah operasi sesuai<br /><br /><br />
+				<br />
+				<br />
+				<br />
+				<input name="c_eval_ttd1" type="textbox" style="width:100%"  value="{v_c_eval_ttd1}" {text_mode} /></td>
+    </tr>
+    <tr>
+      <td>2. </td>
+      <td colspan="2">Risiko tinggi infeksi b.d<br /><br />
+				<input name="c_jawaban3" type="checkbox" value="1" {che_c_jawaban3} {check_mode} /> Kulit yang rusak <br /><br /><br />
+				<input name="c_jawaban4" type="checkbox" value="1" {che_c_jawaban4} {check_mode} /> Pemajanan Lingkungan<br /><br /><br />			</td>
+      <td>
+				<input name="c_intervensi11" type="checkbox" value="1" {che_c_intervensi11} {check_mode} /> Pastikan bahwa semua tim bedah telah melakukan cuci tangan secara benar<br /><br /><br />
+				<input name="c_intervensi12" type="checkbox" value="1" {che_c_intervensi12} {check_mode} /> Siapkan lokasi operasi dan bersihkan dengan menggunakan antiseptik (alkohol, Bethadinm, Iodine)<br /><br /><br />
+				<input name="c_intervensi13" type="checkbox" value="1" {che_c_intervensi13} {check_mode} /> Cek kadaluarsa alakes yang digunakan<br /><br /><br />
+				<input name="c_intervensi14" type="checkbox" value="1" {che_c_intervensi14} {check_mode} /> Pertahankan sterilitas selama pembedahan<br /><br /><br />
+				<input name="c_intervensi15" type="checkbox" value="1" {che_c_intervensi15} {check_mode} /> Tutup luka dengan pembalut steril<br /><br /><br />			</td>
+      <td>
+				<input name="c_eval4" type="checkbox" value="1" {che_c_eval4} {check_mode} /> Selama operasi lingkungan yang steril dapat dipertahankan<br /><br />
+				<br />
+				<input name="c_eval5" type="checkbox" value="1" {che_c_eval5} {check_mode} onclick="cek_enable(this, 'c_eval_ket')"/>
+				<input name="c_eval_ket" type="textbox" style="width:50%"  value="{v_c_eval_ket}" {dis_c_eval_ket} {text_mode} />
+				<br />
+				<br /><br />			
+				<input name="c_eval_ttd2" type="textbox" style="width:100%"  value="{v_c_eval_ttd2}" {text_mode} />			</td>
+    </tr>
+    <tr>
+      <td>3.</td>
+      <td colspan="2">	Risiko tinggi perubahan suhu tubuh b.d<br /><br /><br />			
+				<input name="c_jawaban5" type="checkbox" value="1" {che_c_jawaban5} {check_mode} /> Pemajanan suhu yang tidak baik<br /><br /><br />			
+				<input name="c_jawaban6" type="checkbox" value="1" {che_c_jawaban6} {check_mode} /> Penggunaan obat, zat anestesi<br /><br /><br />			
+				<input name="c_jawaban7" type="checkbox" value="1" {che_c_jawaban7} {check_mode} /> Dehidrasi<br /><br /><br />			</td>
+      <td>
+				<input name="c_intervensi16" type="checkbox" value="1" {che_c_intervensi16} {check_mode} /> Catat Suhu pra operasi<br /><br /><br />			
+			  <input name="c_intervensi17" type="checkbox" value="1" {che_c_intervensi17} {check_mode} /> Kaji suhu lingkungan dan modifikasi sesuai kebutuhan (selimut penghangat)<br /><br /><br />			
+				<input name="c_intervensi18" type="checkbox" value="1" {che_c_intervensi18} {check_mode} /> meningkatkan suhu ruangan Kolaburasi<br /><br /><br />			
+				<input name="c_intervensi19" type="checkbox" value="1" {che_c_intervensi19} {check_mode} /> Pengunaan obat<br /><br /><br />			</td>
+      <td>
+				<input name="c_eval6" type="checkbox" value="1" {che_c_eval6} {check_mode} /> Pasien tidak mengeluh dingin<br /><br /><br />			
+				<input name="c_eval7" type="checkbox" value="1" {che_c_eval7} {check_mode} /> Pasien tidak menggigil<br /><br /><br />			
+				<input name="c_eval8" type="checkbox" value="1" {che_c_eval8} {check_mode} onclick="cek_enable(this, 'c_eval_suhu')" />			  Suhu : 
+				<input name="c_eval_suhu" type="textbox" style="width:20%"  value="{v_c_eval_suhu}" {dis_c_eval_suhu} {text_mode} /> 
+				C<br />
+				<br /><br />
+				<input name="c_eval_ttd3" type="textbox" style="width:100%"  value="{v_c_eval_ttd3}" {text_mode} />			</td>
+    </tr>
+	  <tr>
+	    <td colspan="2" width="25%" class="label" align="right">Perawat Instrumen</td>
+	    <td>{VPerawat_Instrumen}</td>
+      <td class="label" width="25%" align="right">Perawat Sirkuler</td>
+      <td>{VPerawat_Sirkuler}</td>
+	  </tr>
+	</table>
+	{v_button}
+</form>
+<!--end dok_keperawatan_intra-->

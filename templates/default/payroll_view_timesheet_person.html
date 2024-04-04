@@ -1,0 +1,116 @@
+<!-- start view_timesheet_person.html -->
+<script language="JavaScript">
+function getDetail(){
+	if(document.form1.tahun.value=="" || isNaN(document.form1.tahun.value)){
+		window.alert("Field Tahun Harus Berisi Angka dengan Format 4 Angka");
+		return false;
+	}else{
+		var bln = document.form1.bulan.value;
+		var thn = document.form1.tahun.value;
+		/*
+		window.alert("?mod=payroll_timesheet&cmd=detail_timesheet_person&pid={VNIK},name={VNAMA},bulan=" + bln + ",tahun=" + thn);
+		*/
+		document.location=
+			"?mod=payroll_timesheet_popup&cmd=detail_timesheet_person&pid={VNIK}&name={VNAMA}&bulan=" + bln + "&tahun=" + thn;
+	}
+}
+</script>
+<table width="100%">
+  <tr> 
+    <td colspan="2"></td>
+  </tr>
+  <tr> 
+    <td> <form name="form1" method="post" onSubmit="return getDetail();">
+        <table width="300">
+          <!--DWLayoutTable-->
+          <tr> 
+            <td colspan="2">Person 
+              Timesheet</td>
+          </tr>
+          <tr> 
+            <td width="52%">{NIK}</td>
+            <td width="48%">{VNIK}</td>
+          </tr>
+          <tr> 
+            <td width="52%">{NAMA}</td>
+            <td width="48%">{VNAMA}</td>
+          </tr>
+          <tr> 
+            <td width="52%">{BULAN}</td>
+            <td width="48%"> 
+			<select name="bulan">
+				{BULAN_MENUITEM}
+             </select> 
+			 </td>
+          </tr>
+          <tr> 
+            <td width="52%">{TAHUN}</td>
+            <td width="48%"><input name="tahun" type="text" value="{VTAHUN}"></td>
+          </tr>
+          <tr> 
+            <td height="26" colspan="2">  
+              <input type="button" name="Submit" value="View Data" onClick="getDetail();">
+               </td>
+          </tr>
+        </table>
+      </form></td>
+  </tr>
+  <tr> 
+    <td> 
+	<!-- BEGIN DYNAMIC BLOCK: row0 -->
+	<table width="80%">
+        <tr> 
+          <td colspan='6'> 
+            List Timesheet For Day Effective Work</td>
+        </tr>
+        <tr> 
+          <td width="100">{TANGGAL}</td>
+          <td width="163">{LOKASI}</td>
+          <td colspan="2">{DURASI}</td>
+          <td width="103">{STATUS}</td>
+          <td width="100">{LIBUR}</td>
+        </tr>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <tr> 
+          <td>{VTANGGAL}</td>
+          <td>{VLOKASI}</td>
+          <td colspan="2">{VDURASI}</td>
+          <td>{VSTATUS}</td>
+          <td>{VLIBUR}</td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+      </table>
+	<!-- END DYNAMIC BLOCK: row0 -->
+      {VSTATUSDATA}
+       
+	  <!-- BEGIN DYNAMIC BLOCK: row1 -->
+      <table width="80%">
+        <tr> 
+          <td colspan='6'> 
+            List Timesheet For Overtime</td>
+        </tr>
+        <tr> 
+          <td width="100">{TANGGAL}</td>
+          <td width="163">{LOKASI}</td>
+          <td colspan="2">{DURASI}</td>
+          <td width="103">{STATUS}</td>
+          <td width="100">{LIBUR}</td>
+        </tr>
+        <!-- BEGIN DYNAMIC BLOCK: row2 -->
+        <tr> 
+          <td>{VTANGGAL}</td>
+          <td>{VLOKASI}</td>
+          <td colspan="2">{VDURASI}</td>
+          <td>{VSTATUS}</td>
+          <td>{VLIBUR}</td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: row2 -->
+      </table>
+	  <!-- END DYNAMIC BLOCK: row1 -->
+      
+        <input type="button" name="Submit2" value="Close" onClick="window.close()">
+      
+      </td>
+  </tr>
+</table>
+<!-- end view_timesheet_person.html -->

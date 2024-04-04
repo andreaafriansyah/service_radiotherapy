@@ -1,0 +1,152 @@
+<!-- START: list_uploaded_image.html -->
+
+<script language="javascript">
+    function submit_form (frm)
+    {
+        if (!checkBlankText(frm.upload_file)) return false;
+        if (!checkBlankText(frm.sfgid)) return false;
+    }
+
+    function UploadNew ()
+    {
+        window.location.replace('?mod=radiologi_upload_img&cmd=list_uploaded_image&show=add&regpid={VREGPID}&noreg={VNOREG}&romid={VROMID}&roid={VROID}&va={VVNUM}&edit={VEDIT}&{SID}');
+    }
+</script>
+
+<style type="text/css">
+    .img_hasil_rad { width: 70% !important; height: 70% !important; }
+</style>
+
+<form name="upload" method="POST" action="?mod=radiologi_upload_img&cmd=act_add_file&pid={VPID}&regpid={VREGPID}&noreg={VNOREG}&romid={VROMID}&roid={VROID}&edit={VEDIT}&{SID}" enctype="multipart/form-data" class="forms">
+    <header>
+        <div class="search-toggle"></div>
+
+        {Upload Image}
+    </header>
+
+    <table width="100%" class="typ2">
+        <tr>
+            <td width="50%" style="padding: 0;">
+                <!-- B: Kiri -->
+                <table width="100%">
+                    <tbody>
+                        <tr>
+                            <td colspan="6" class="label" style="font-size: 1.1em;"><strong>{DATA PASIEN}</strong></td>
+                        </tr>
+                        <tr>
+                            <td class="label" width="30%">{NO_PID}</td>
+                            <td>{VNO_PID}</td>
+                            <td class="label">{No.Reg}</td>
+                            <td>{VNOREG}</td>
+                            <td class="label">{TGL_REG}</td>
+                            <td>{VTGL_REG}</td>
+                        </tr>
+                        <tr>
+                            <td class="label">{NAMA}</td>
+                            <td colspan="6">{VNAMA} {VTKUNJUNGAN}</td>
+                        </tr>
+                        <tr>
+                            <td class="label">{SEX}</td>
+                            <td>{VSEX}</td>
+                            <td class="label">{UMUR}</td>
+                            <td colspan="4">{VUMUR}</td>
+                        </tr>
+                        <tr>
+                            <td class="label">{RUANGAN}</td>
+                            <td colspan="6">{VRUANGAN}</td>
+                        </tr>
+                        <tr>
+                            <td class="label">{DIAGNOSA}</td>
+                            <td colspan="6">{REF_NOTES}</td>
+                        </tr>
+                        <tr>
+                            <td class="label">{PENJAMIN}</td>
+                            <td colspan="6">{VPENJAMIN}</td>
+                        </tr>
+                        <tr>
+                            <td class="label">{PERUSAHAAN}</td>
+                            <td colspan="6">{VPERUSAHAAN}</td>
+                        </tr>
+                    </tbody>
+                </table>
+                <!-- E: Kiri -->
+            </td>
+            <td width="50%" style="padding: 0;">
+                <!-- B: Kanan -->
+                <table width="100%">
+                    <tbody>
+                        <tr>
+                            <td colspan="2" class="label" style="font-size: 1.1em;"><strong>{DATA ORDER}</strong></td>
+                        </tr>
+                        <tr>
+                            <td class="label" width="30%">{ROMID}</td>
+                            <td>{V_ROMID}</td>
+                        </tr>
+                        <tr>
+                            <td class="label">{DOK_REQ}</td>
+                            <td>{VDOK_REQ}</td>
+                        </tr>
+                        <tr>
+                            <td class="label">{DOK_RAD}</td>
+                            <td>{VDOKRAD}</td>
+                        </tr>
+                        <!--tr>
+                            <td class="label">{NOSCAN}</td>
+                            <td>{VNOSCAN}</td>
+                        </tr-->
+                        <tr>
+                            <td class="label">{TINDAKAN}</td>
+                            <td>{VTINDAKAN}</td>
+                        </tr>
+                        <tr>
+                            <td class="label">{JMLFILM}</td>
+                            <td>{VJMLFILM}</td>
+                        </tr>
+                        <tr>
+                            <td class="label">{TGLSELESAI}</td>
+                            <td>{VTGLSELESAI}</td>
+                        </tr>
+                    </tbody>
+                </table>
+                <!-- E: Kanan -->
+            </td>
+        </tr>
+    </table>
+
+    <footer>
+        <input class="btn btn-default" type="button" name="Button" value="{CLOSE}" onclick="window.close();" />
+        <input class="btn btn-default" type="button" name="upload" id="upload" value="{UPLOADNEW}" onclick="UploadNew();" style="display: {DISRAD};" {DISABLED_UP} />
+
+        <div class="left" style="display: {DISRAD};">
+            {VINPUT_TYPE}
+            {VBUTTON}
+        </div>
+    </footer>
+</form>
+
+<div class="listing">
+    <table width="100%" class="typ1 strp">
+        <thead>
+            <tr>
+                <th width="20%">{LIST}</th>
+                <th>{IMAGE}</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td width="20%">
+                    <!-- BEGIN DYNAMIC BLOCK: row -->
+                    <div style="margin: 5px;" class="label">{VCHILD}</div>
+                    <!-- END DYNAMIC BLOCK: row --> 
+                </td>
+                <td>
+                    <!-- BEGIN DYNAMIC BLOCK: row_img -->
+                    <div style="margin: 5px;">{VIMG}</div>
+                    <!-- END DYNAMIC BLOCK: row_img --> 
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<!-- END: list_uploaded_image.html -->

@@ -1,0 +1,223 @@
+<!-- start bill_patient_new2x.html -->
+
+<body>
+	<div class="print">
+		<table width="100%">
+			<tr>
+				<td colspan="5" width="50%"><h2>{VTITLE}</h2></td>
+				<td width="50%" align="right">
+					<table border="1">
+						<tr>
+							<td>NO</td>
+							<td>{VBILL_NO}</td>
+							<td>{VPRINT}</td>
+						</tr>
+					</table>
+				</td>
+			</tr>
+		</table>
+		<!--<span>{VPRINT}</span>-->
+		{THEAD_B}
+		<table width="100%">
+			<tr>
+				<td>
+					<!-- B: Block Info -->
+					<table width="100%" class="cleared">
+						<tr>
+							<td colspan="2" width="20%">{{Nama Pasien}}</td>
+							<td colspan="2" width="30%">: {VNAMA}</td>
+							<td colspan="2" width="20%">{NO. MR}</td>
+							<td colspan="2" width="30%">: {VNOPID}</td>
+						</tr>
+						<tr>
+							<td colspan="2">{{Alamat}}</td>
+							<td colspan="2">: {VALAMAT}</td>
+							<td colspan="2">{NO. REG}</td>
+							<td colspan="2">: {VNOREG}</td>
+						</tr>
+						<tr>
+							<td colspan="2">{{Tanggal Masuk}}</td>
+							<td colspan="2">: {VREGDATE}</td>
+							<!-- BEGIN DYNAMIC BLOCK: R_DISP_INP -->
+							<td colspan="2" style="display: {DISP_INP}">{{Tanggal Keluar}}</td>
+							<td colspan="2" style="display: {DISP_INP}">: {VDISCDATE}</td>
+							<!-- END DYNAMIC BLOCK: R_DISP_INP -->
+						</tr>
+						<tr>
+							<td colspan="2">{{Penanggung}}</td>
+							<td colspan="2">: {VPENANGGUNG}</td>
+							<td colspan="2">{{nama dokter}}</td>
+							<td colspan="2">: {VDOKUTA}</td>
+						</tr>
+						<tr>
+							<td colspan="2">{{Penjamin}}</td>
+							<td colspan="2">: {VPENJAMIN}</td>
+							<td colspan="2">{{ICD}}</td>
+							<td colspan="2">: {VICD}</td>
+						</tr>
+					</table>
+					<!-- E: Block Info -->
+				</td>
+			</tr>
+			{THEAD_E}
+			<tr>
+				<td>
+					<table width="100%">
+						<thead>
+							<tr>
+								<th>{{Tanggal}}</th>
+								<th colspan="3">{{Keterangan}}</th>
+								<th width="10%">{{Qty}}</th>
+								<th width="10%">{{Biaya}} (Rp)</th>
+								<th width="10%">{{Disc}}(Rp)</th>
+								<th width="15%">{{Total}}</th>
+							</tr>
+						</thead>
+						<tbody>
+							<!-- BEGIN DYNAMIC BLOCK: row -->
+							{VSUB_TOTAL}
+							{VHDR_NAME}
+							<tr style="{DISP_REKAP}">
+								<td width="20%">{VTGL_HEAD}</td>
+								<td colspan="3">{VKET_HEAD}</td>
+								<td align="right">{VJML_HEAD}</td>
+								<td align="right">{VNILAI_HEAD_SBLM}</td>
+								<td align="right">{VNILAI_DISC}</td>
+								<td align="right">{VNILAI_HEAD}</td>
+							</tr>
+							<!-- END DYNAMIC BLOCK: row -->
+							{vtot_per_bphid}
+
+						</tbody>
+					</table>
+					<table width="100%">
+						<!-- BEGIN DYNAMIC BLOCK: row_total_tagihan -->
+						<!-- END DYNAMIC BLOCK: row_total_tagihan -->
+						<tr>
+							<td width="85%" colspan="{colspan_subtotal}" align="right" class="label">{{Subtotal}}</td>
+							<td align="right" class="label">{VTOTALLTAGIHAN}</td>
+						</tr>
+						<!-- BEGIN DYNAMIC BLOCK: R_DISP_RANAP -->
+						<tr style="display: {DISP_RANAP};">
+							<td width="85%" colspan="{colspan_subtotal}" align="right" class="label">{{Total Admin 6.5%}}</td>
+							<td align="right" class="label">{VTOTALADMIN}</td>
+						</tr>
+						<!-- END DYNAMIC BLOCK: R_DISP_RANAP -->
+					</table>
+					<!-- BEGIN DYNAMIC BLOCK: R_HIDE_BPJS_1 -->
+					<table width="100%" style="display: {HIDE_BPJS};">
+						<tr>
+							<td width="85%" colspan="{colspan_subtotal}" align="right" class="label">{{Disc. Akhir}}</td>
+							<td align="right" class="label">{VDISKON_BAYAR}</td>
+						</tr>
+						<tr>
+							<td colspan="{colspan_subtotal}" align="right" class="label">{{Pembulatan}}</td>
+							<td align="right" class="label">{VPEMBULATAN}</td>
+						</tr>
+					</table>
+					<!-- END DYNAMIC BLOCK: R_HIDE_BPJS_1 -->
+					<table width="100%">
+						<tr>
+							<td width="85%" colspan="{colspan_subtotal}" align="right" class="label">{{Total Tagihan}}</td>
+							<td align="right" class="label">{VTOTALLTAGIHANAKHIR}</td>
+						</tr>
+						<!-- BEGIN DYNAMIC BLOCK: R_DISP4_NOBPJS -->
+						<tr style="display: {DISP4_NOBPJS}">
+							<td width="85%" colspan="{colspan_subtotal}" align="right" class="label">{{Total Tagihan Penjamin}}</td>
+							<td align="right" class="label">{VTOTALLTAGIHANFIRM}</td>
+						</tr>
+						<!-- END DYNAMIC BLOCK: R_DISP4_NOBPJS -->
+						<!-- 
+						<tr style="display: none">
+							<td colspan="{colspan_subtotal}" align="right" class="label">{{Total Tagihan Pasien}}</td>
+							<td align="right" class="label">{VTOTALLTAGIHANPAS}</td>
+						</tr>
+						-->
+					</table>
+					<table width="100%">
+						<tr>
+							<td width="60%" colspan="7">
+								<div style="display: flex; align-items: start;">
+									<span style="display: inline-block; width: 20%; line-height: 1.5;">
+										{Terbilang}
+										<div style="float: right; margin-right: 10px;">:</div>
+									</span>
+									<span style="display: inline-block; width: 80%; line-height: 1.5;">{VTOTALLTAGIHANTEXT}</span>
+								</div>
+							</td>
+							<td width="40%"></td>
+						</tr>
+					</table>
+					<!-- BEGIN DYNAMIC BLOCK: R_HIDE_BPJS_2 -->
+					<!-- BEGIN DYNAMIC BLOCK: row_bayar -->
+					<table width="100%" style="display: {HIDE_BPJS};">
+						<tr>
+							<td width="15%" class="label">{VTGL_BAYAR}</td>
+							<td width="70%" colspan="{COLSPAN_KWT}" align="right">{VCARA_BAYAR}</td>
+							<td align="right">{VNILAI_BAYAR}</td>
+						</tr>
+					</table>
+					<!-- END DYNAMIC BLOCK: row_bayar -->
+					<!-- END DYNAMIC BLOCK: R_HIDE_BPJS_2 -->
+					<!-- BEGIN DYNAMIC BLOCK: R_HIDE_BPJS_3 -->
+					<table width="100%" style="display: {HIDE_BPJS};">
+						<!-- BEGIN DYNAMIC BLOCK: R_DISP2NEWWB -->
+						<tr style="display: {DISP2NEWWB}">
+							<td width="85%" colspan="7" align="right" class="label">
+								{{Total Sudah Bayar}} </td>
+							<td align="right" class="label">
+								{VTOTALBAYAR} </td>
+						</tr>
+						<!-- END DYNAMIC BLOCK: R_DISP2NEWWB -->
+						<!-- BEGIN DYNAMIC BLOCK: R_DISP2NEW -->
+						<tr style="display: {DISP2NEW}">
+							<td width="85%" colspan="7" align="right" class="label">
+								{{Sisa Bayar}} </td>
+							<td align="right" class="label">
+								{VSISABAYAR} </td>
+						</tr>
+						<tr style="display: {DISP2NEW}">
+							<td width="85%" colspan="7" align="right">
+								{{Kembalian}} </td>
+							<td align="right">
+								{VKEMBALIAN} </td>
+						</tr>
+						<!-- END DYNAMIC BLOCK: R_DISP2NEW -->
+						<tr>
+							<td colspan="8">{KET_ADM_KARTU}</td>
+						</tr>
+					</table>
+					<!-- END DYNAMIC BLOCK: R_HIDE_BPJS_3 -->
+				</td>
+			</tr>
+		</table>
+		<table width="100%" class="pad">
+			<tbody>
+				<tr>
+					<td colspan="4" width="50%" align="center">{{Penerima}}</td>
+					<td colspan="4" width="50%" align="center">{RS_NAME_LONG}</td>
+				</tr>
+				<tr>
+					<td colspan="4" align="center">
+						<br><br><br><br>
+						(&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;)
+					</td>
+					<td colspan="4" align="center">
+						<br><br><br><br>
+						({VPETUGAS})
+						<br>
+						KASIR
+						<br>
+						{{Tanggal}} : {VNOW}
+					</td>
+				</tr>
+			</tbody>
+		</table>
+	</div>
+</body>
+
+
+<!-- BEGIN DYNAMIC BLOCK: row_penjamin -->
+<!-- END DYNAMIC BLOCK: row_penjamin -->
+
+<!-- end bill_patient_new2x.html -->

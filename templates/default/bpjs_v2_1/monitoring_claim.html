@@ -1,0 +1,129 @@
+<link rel="stylesheet" type="text/css" href="assets/bpjs/css/default2.css"/>
+<style>
+html,body{
+	background: #FFF;	
+	}
+
+.ui-combobox {
+	position: relative;
+	display: inline-block;
+}
+.ui-combobox-toggle {
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	margin-left: -1px;
+	padding: 0;
+	/* adjust styles for IE 6/7 */
+	*height: 1.7em;
+	*top: 0.1em;
+}
+.ui-combobox-input {
+	margin: 0;
+	padding: 0.3em;
+}
+
+.bpjst tr td {
+	padding:7px;
+	font-size:.78em	
+	}
+</style>
+<h1> Monitoring Verifikasi Klaim Pelayanan</h1>
+<div style="display:{DISP}; margin-top:2%">
+<div style="text-align:right; margin:1%"></div>
+<form style="width:60%; margin:auto" action="?mod=verifikasi_bpjs_new&cmd=monitoring_verifikasi_claim" method="post" name="frm1" id="frm1">
+
+          <table width="100%" border="0" style="font-size:.9em;" class="bpjst">
+          <tr>
+            <td class="label"  style="width:25%; font-weight:bold" >TANGGAL MASUK</td>
+            <td>
+                <input type="text" id="tglmasuk" name="tglmasuk" readonly="readonly" value="{TGLMASUK}"/>
+                <img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tglmasuk', 'y-mm-dd')" />
+            </td>
+            <td class="label"  style="width:25%; font-weight:bold">TANGGAL KELUAR</td>
+            <td>
+                <input type="text" id="tglkeluar" name="tglkeluar" readonly="readonly" value="{TGLKELUAR}"/>
+                <img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tglkeluar', 'y-mm-dd')" />
+            </td>
+          </tr>
+          <tr>
+            <td class="label"  style="width:25%; font-weight:bold">KELAS RAWAT</td>
+            <td><select name="kelasrawat" id="kelasrawat">
+              <option value=""> -- Pilih --</option>
+              <option value="1" {CHKK1} >Kelas I</option>
+              <option value="2" {CHKK2}>Kelas II</option>
+              <option value="3" {CHKK3}>Kelas III</option>
+            </select></td>
+            <td class="label"  style="width:25%; font-weight:bold">JENIS PELAYANAN</td>
+            <td>
+            <select name="jp" id="jp">
+              <option value=""> -- Pilih --</option>
+              <option value="1" {DRANAP}>Rawat Inap</option>
+              <option value="2" {DRAJAL}>Rawat Jalan</option>
+            </select></td>
+          </tr>
+          <tr>
+            <td class="label"  style="width:25%; font-weight:bold">CARI</td>
+            <td><select name="cari" id="cari">
+              <option value="0" {CHKC0} >Tanggal Masuk</option>
+              <option value="1" {CHKC1}>Tanggal keluar</option>
+            </select></td>
+            <td class="label"  style="width:25%; font-weight:bold">STATUS</td>
+            <td>
+<select name="status">
+		<option value="">-- Pilih --</option>
+		<option value="00" {CHS1}>Klaim Baru</option>
+		<option value="10" {CHS2}>Klaim Terima CBG</option>
+		<option value="21" {CHS3}>Klaim Layak</option>
+		<option value="22" {CHS4}>Klaim Tidak Layak</option>
+		<option value="23" {CHS5}>Klaim Pending</option>
+		<option value="30" {CHS6}>Terverifikasi</option>
+		<option value="40"{CHS7}>Proses Cabang</option>
+</select>
+            
+             
+            </td>
+          </tr>
+          <tr>
+            <td colspan="4" class="label" >
+				<input type="submit" name="bsep" value="Cari" />
+            </td>
+          </tr>
+        
+        </table>
+</form>
+</div>
+</div>
+<br>
+<div class="listing">
+<table width="100%" border="0">
+<thead>
+  <tr>
+    <th rowspan="2">No</th>
+    <th rowspan="2">No SEP</th>
+    <th rowspan="2">No Kartu</th>
+    <th rowspan="2">Nama Peserta</th>
+    <th rowspan="2">No RM</th>
+    <th rowspan="2">Status SEP</th>
+    <th rowspan="2">Tgl SEP</th>
+    <th rowspan="2">Tgl Pulang</th>
+    <th rowspan="2">Jenis</th>
+    <th colspan="7">Inacbg</th>
+    </tr>
+  <tr>
+    <th>Kode INA-CBGs</th>
+    <th>Kd Severity</th>
+    <th>Nama INA-CBGs</th>
+    <th>By Tagihan</th>
+    <th>By Tariff Grouper</th>
+    <th>By Tarif RS</th>
+    <th>By TopUp</th>
+  </tr>
+
+</thead>
+<tbody>
+{DATA}
+</tbody>
+</table>
+
+</div>

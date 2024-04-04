@@ -1,0 +1,99 @@
+<!-- start report_rl1 -->
+<h1>RL1</h1>
+<FORM METHOD="POST" action="?mod=report_pop&cmd=report_rl1" name="frm" style="width: 400px;" class="centered">
+  <table width="100%">
+    <tr> 
+      <td class="label" width="30%">{PERIODA}</td>
+      <td>
+        <select name="m" >{M}
+        </select>
+        / 
+      <select name="y" >{Y}
+        </select>
+      - 
+      
+      <select name="m2" >
+  {M2}
+        
+</select>
+/
+<select name="y2" >
+  {Y2}
+        
+</select>
+
+      </td>
+    </tr>
+  </table>
+  <input name="login_button" type="submit"  value=" {Tampil} " onClick="document.login_form.login_button.disabled=true;document.login_form.login_button.bgcolor='#ABB4CC';document.login_form.login_button.value='PLEASE WAIT ....';document.login_form.submit();">
+</FORM>
+<div class="listing">
+<div class="listwrap">
+<table width="1500" id="scrolled">
+<thead>
+  <tr>
+    <th width="5%" rowspan="2" align="center" valign="middle" >NO</th>
+    <th width="6%" rowspan="2" align="center" valign="middle" >JENIS PELAYANAN</th>
+    <th width="15%" rowspan="2" align="center" valign="middle" >PASIEN AWAL TRIWULAN</th>
+    <th width="10%" rowspan="2" align="center" valign="middle" >PASIEN MASUK</th>
+    <th width="10%" rowspan="2" align="center" valign="middle" >PASIEN KELUAR HIDUP</th>
+    <th colspan="3" align="center" valign="middle" >PASIEN KELUAR MATI</th>
+    <th width="11%" rowspan="2" align="center" valign="middle" >JUMLAH LAMA DIRAWAT</th>
+    <th width="11%" rowspan="2" align="center" valign="middle" >PASIEN AKHIR TRIWULAN</th>
+    <th width="11%" rowspan="2" align="center" valign="middle" >JUMLAH HARI PERAWATAN</th>
+    <th align="center" valign="middle"  colspan="{VSPAN_CLASS}">RINCIAN HARI PERAWATAN PER KELAS</th>
+  </tr>
+  <tr>
+    <th width="10%" align="center" valign="middle"  nowrap>&lt; 48 JAM </th>
+	  <th width="10%" align="center" valign="middle"  nowrap>&lt; 48 JAM</th>
+    
+	<th width="10%" align="center" valign="middle" >JUMLAH</th>
+   <!-- BEGIN DYNAMIC BLOCK: class_name -->
+	 {VCLASS_NAME}
+	 <!-- END DYNAMIC BLOCK: class_name -->
+  </tr>
+  </thead>
+  <tbody>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+    <td align="center">{NO}</td>
+    <td align="left" nowrap>{VJENIS}</td>
+    <td align="center">{VAWAL}</td>
+    <td align="center"><span >{VMASUK}</span></td>
+	  <td align="center">{VKELUAR}</td>
+	  <td align="center">{VK48}</td>
+	  <td align="center">{VL48}</td>
+	<td align="center">{VJUMLAH}</td>
+    <td align="center">{VDIRAWAT}</td>
+    <td align="center">{VAKHIR}</td>
+    <td align="center">{VINAP}</td>
+    {VCLASS}
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+	<tr style="border-top: 1px solid #99BBE8;">
+    <td align="center"></td>
+    <td align="center"><strong>TOTAL</strong></td>
+    <td align="center"><strong>{VSUM_AWAL}</strong></td>
+    <td align="center"><strong>{VSUM_MASUK}</strong></td>
+    <td align="center"><strong>{VSUM_KELUAR}</strong></td>
+    <td align="center"><strong>{VSUM_K48}</strong></td>
+    <td align="center"><strong>{VSUM_L48}</strong></td>
+    <td align="center"><strong>{VSUM_JUMLAH}</strong></td>
+    <td align="center"><strong>{VSUM_DIRAWAT}</strong></td>
+    <td align="center"><strong>{VSUM_AKHIR}</strong></td>
+    <td align="center"><strong>{VSUM_INAP}</strong></td>
+     <!-- BEGIN DYNAMIC BLOCK: sum_class -->
+    {VSUM_CLASS}
+     <!-- END DYNAMIC BLOCK: sum_class -->
+  </tr>
+  </tbody>
+</table>
+</div>
+<input type="button" value = "{Tutup}" onClick="JavaScript:window.close();"  >
+{SAVE_TO_EXCEL}
+</div>
+<script type="text/javascript">
+	if(typeof tableScroll == 'function'){tableScroll('scrolled');}
+</script>
+
+<!-- end report_rl1 -->

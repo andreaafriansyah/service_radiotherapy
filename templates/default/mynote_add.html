@@ -1,0 +1,30 @@
+<!-- start mynote_add.html -->
+<script type="text/javascript" src="assets/scripts/jquery.js"></script>
+<script type="text/javascript" src="assets/scripts/elastic.js"></script>
+<script type="text/javascript"> 
+	$(document).ready(function() { 
+		$('textarea').elastic();
+	}); 
+</script>
+<div style="border: 1px solid #99BBE8; margin: 0 5px;">
+	<h1>Add Notes</h1>
+    <form name="frm" method="post" action="?mod=mynote&{CMD}&{SID}"> 
+    <table width="100%">
+        <tr> 
+            <td class="label">{Judul}</td>
+        </tr>
+        <tr> 
+            <td><input name="judul" type="text" id="judul" value="{VJUDUL}" style="width: 100%"></td>
+        </tr>
+        <tr> 
+            <td class="label">{Isi}</td>
+        </tr>
+        <tr> 
+            <td><textarea name="isi" rows="5" id="isi" style="width: 100%">{VISI}</textarea></td>
+        </tr>
+    </table>
+    <input type="submit" name="Submit" value="{Simpan}" >
+    <input type="button" name="Submit2" value="{Batal}"  onClick="history.go(-1);">
+    </form>
+</div>
+<!-- end mynote_add.html -->

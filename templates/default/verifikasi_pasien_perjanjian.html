@@ -1,0 +1,44 @@
+ <!-- start verifikasi_pasien_perjanjian.html -->
+ <style type="text/css">
+         table td img {
+            width: 20% !important;
+            height: 20% !important;
+            margin-right: 10px !important;
+        }
+ </style>
+<div class="general-container">
+  <form name="login_pass" method="post" action="?mod=perjanjian_cmd_noheader&cmd=do_verif_penjamin&act=verif&peid={VPEID}&is_inpatient={is_inpatient}&{SID}">
+    <header>{TITLE}</header>
+    <div class="padding-10 form-bg">
+     <table width="100%" class="typ1 strp">
+                <thead>
+                        <tr>
+                                <th width="100%" style="text-align: center;">Dokumen Surat Jaminan</th>
+                        </tr>
+                </thead>
+                <tbody>
+                        <tr>
+                                <td align="center">
+                                  <img src="{img}" width="100%">
+                                </td>
+                        </tr>
+                </tbody>
+            <tfoot>
+                <tr>
+                        <td colspan="10" style="text-align: right;"> <input type="submit" class="btn btn-primary font-xs"  name="add" value="{SUBMIT}">
+  <input type="button" name="cancel" class="btn font-xs" value="Tutup" onclick="window.close();"></td>
+                </tr>
+            </tfoot>
+        </table>
+         
+    </div>
+    <footer>
+     
+    </footer>
+  </form>
+</div>
+
+
+ 
+</form>
+<!-- end verifikasi_pasien_perjanjian.html -->

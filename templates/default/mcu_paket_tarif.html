@@ -1,0 +1,35 @@
+<!--start mcu_paket_tarif.html-->
+<div class="popwrap">
+
+    <div class="popcontent">
+        <form id="form1" name="form1" method="post" action="?mod=mcu1&cmd=act_mcu_tarif&{SID}" class="forms clear">    
+            <header>TARIF PAKET MCU : {NAMAPAKET}</header>
+            <table width="100%" class="typ1">
+                <thead>
+                    <tr>
+                        <th>{FGNAME}</th>
+                        <th width="20%">{HARGA}</th>
+                        <th width="20%">{SKB}</th>
+                        <th width="20%">{IUR}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- BEGIN DYNAMIC BLOCK: row -->
+                    <tr>
+                        <td align="left">{VFGNAME} <input type="hidden" name="fgid[{VFGID}]" value="{VFGID}" /></td>
+                        <td align="center"><input type="text" name="tarif[{VFGID}]" value="{VTARIF}" size="17" readonly /></td>
+                        <td align="center"><input type="{HIDE}" name="skb[{VFGID}]" value="{VSKB}" size="17" /></td>
+                        <td align="center"><input type="{HIDE}" name="iur[{VFGID}]" value="{VIUR}" size="17" /></td>
+                    </tr>
+                    <!-- END DYNAMIC BLOCK: row -->
+                </tbody>
+            </table>
+            <footer>
+            	<input type="hidden" name="mpid" value="{VMPID}">	
+                <div class="left"><input class="btn btn-default" type="button" class="buttons" name="cancel" value="Batal" onclick="window.close();" /></div>
+                <!-- <input class="btn btn-primary" type="submit" class="buttons" name="add" value="Simpan" /> -->
+            </footer>
+        </form>
+    </div>
+</div>
+<!--end mcu_paket_tarif.html-->

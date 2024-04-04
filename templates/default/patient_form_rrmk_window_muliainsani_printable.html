@@ -1,0 +1,135 @@
+<!-- start patient_form_rrmk_window_muliainsani_printable.html -->
+<script language="JavaScript"> 
+function printPage() { 
+	jsPrint(window, true);
+	window.location.replace('?mod=patient_ops_select_r2mk&regpid={REGPID}&{SID}');
+} 
+</script> 
+<link href="images/print.css" rel="stylesheet" type="text/css"> 
+<body onLoad="printPage();">
+<table width="100%" cellpadding="0" cellspacing="0">
+  <tr> 
+    <td height="75" colspan="3">&nbsp;</td>
+  <tr>
+	  <td width="140">&nbsp;</td>
+    <td align="center">&nbsp;</td>
+	  <td width="175"> {NORM}</td>
+  </tr>
+</table>
+<table width="100%" cellpadding="0" cellspacing="0">
+  <tr> 
+  	<td width="18%" height="50">&nbsp;</td>
+    <td colspan="2" valign="middle">&nbsp;{VNM_LENGKAP}</td>
+    <td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{NORM}</td>
+  </tr>
+  <tr> 
+  	<td height="50">&nbsp;</td>
+    <td colspan="2" valign="middle">&nbsp;{VUMUR}</td>
+    <td width="18%"><br>&nbsp;{VAGAMA}</td>
+    <td width="24%" align="center"><br>&nbsp;{VSEX}</td>
+  </tr>
+  <tr>
+    <td height="35">&nbsp;</td>
+    <td colspan="2" valign="middle">&nbsp;{PEKERJAAN}</td>
+    <td rowspan="2">&nbsp;</td>
+    <td>&nbsp;</td>
+  </tr>
+  <tr>
+    <td height="50" colspan="3"><br>
+      {VSTATUS}</td>
+    <td>&nbsp;</td>
+  </tr>
+  <tr>
+    <td colspan="3" rowspan="2">{VALMT_TETAP}</td>
+    <td height="50">&nbsp;</td>
+    <td>{VPROSEDUR_MASUK}</td>
+  </tr>
+  <tr>
+    <td height="50" colspan="2">&nbsp;</td>
+  </tr>
+  <tr>
+    <td height="40">&nbsp;</td>
+    <td colspan="2" valign="middle"><br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{VNM_CONTACT}</td>
+    <td rowspan="4">&nbsp;</td>
+    <td rowspan="4">{TGL} {JAM}</td>
+  </tr>
+  <tr>
+    <td height="30">&nbsp;</td>
+    <td colspan="2" valign="middle">&nbsp;</td>
+  </tr>
+  <tr>
+    <td height="30">&nbsp;</td>
+    <td colspan="2" valign="middle">&nbsp;</td>
+  </tr>
+  <tr>
+    <td height="30">&nbsp;</td>
+    <td colspan="2" valign="middle">&nbsp;{VALMT_CONTACT},      &nbsp;{VALMT_CONTACT_CITY}</td>
+  </tr>
+  <tr>
+    <td height="40" align="center"><br>
+    {VROOM_NR}</td>
+    <td colspan="2" align="center" valign="middle"><br>
+    {VKELAS}</td>
+    <td rowspan="2">&nbsp;</td>
+    <td>&nbsp;</td>
+  </tr>
+  <tr>
+    <td colspan="3">
+    <br>
+      <table width="98%" border="0" cellspacing="0" cellpadding="2">
+        <tr>
+          <td width="61%">&nbsp;</td>
+          <td width="39%">&nbsp;</td>
+          <td width="39%">&nbsp;</td>
+        </tr>
+        <tr>
+          <td>&nbsp;</td>
+          <td>&nbsp;</td>
+          <td>&nbsp;</td>
+        </tr>
+        <tr>
+          <td>&nbsp;</td>
+          <td>&nbsp;</td>
+          <td>&nbsp;</td>
+        </tr>
+        <tr>
+          <td>&nbsp;</td>
+          <td>&nbsp;</td>
+          <td>&nbsp;</td>
+        </tr>
+        <tr>
+          <td>&nbsp;</td>
+          <td>&nbsp;</td>
+          <td>&nbsp;</td>
+        </tr>
+        <tr>
+          <td>&nbsp;</td>
+          <td>&nbsp;</td>
+
+          <td>&nbsp;</td>
+        </tr>
+      </table>    </td>
+    <td>&nbsp;</td>
+  </tr>
+  <tr>
+    <td rowspan="2">&nbsp;</td>
+    <td width="10%" valign="middle">&nbsp;</td>
+    <td height="40" valign="middle">{VDIAG_UTAMA}</td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+  </tr>
+  <tr>
+    <td valign="middle">&nbsp;</td>
+    <td height="40" valign="middle">&nbsp;</td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+  </tr>
+  <tr>
+    <td height="40">&nbsp;</td>
+    <td valign="middle">&nbsp;</td>
+    <td valign="middle">&nbsp;</td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+  </tr>
+</table>
+<!-- end patient_form_rrmk_window_muliainsani_printable.html -->

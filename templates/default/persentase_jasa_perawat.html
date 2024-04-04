@@ -1,0 +1,130 @@
+<script language="javascript"> 
+	function display_kelas(obj)
+	{
+		if(obj.checked)
+		{
+			document.getElementById('is_perkelas').style.display='';
+			document.getElementById('is_pergr').style.display='';
+			document.getElementById('is_persen').style.display='none';
+		}
+	}
+	
+	function display_persen(obj)
+	{
+		if(obj.checked)
+		{
+			document.getElementById('is_perkelas').style.display='none';
+			document.getElementById('is_pergr').style.display='none';
+			document.getElementById('is_persen').style.display='';
+		}
+	}
+	
+	function cek_val(obj)
+	{
+		if(obj.value > 100)
+		{
+			alert('{war_val_per}');
+			obj.value = '100';
+			return false;
+		}
+	}
+</script>
+
+<!-- START persentase_jasa_perawat.html -->
+<div class="general-container">
+
+    <form action="?mod=masterdata_ruprak&cmd=act_jasa_keperawatan&fgid={FGID}&{SID}" method="post" class="forms">
+        <header>{TITLE}</header>
+        <div class="padding-10 form-bg">
+            <fieldset class="hlf">
+                <div>
+                    <label>{Periode}</label>
+                    {CMBPERIODE}
+                </div>
+            </fieldset>
+            <fieldset class="hlf" hidden="hidden">
+                <div>
+                    <label>{General Setup}</label>
+                    <span>{VGENERAL} <font color="red">* Control Panel</font></span>
+                </div>
+            </fieldset>
+        </div>
+
+        <table width="100%" class="typ1 strp">
+
+            <tr id="is_pergr" style="display:{DISPKELAS}">
+                <td class="label"  width="20%">{Firm Group}</td>
+                <td>{CBOGROUP}</td>
+            </tr>
+            <tr  id="is_perkelas" style="display:{DISPKELAS}" >
+                <td class="label"  width="20%">{Tarif Perkelas}<br /><br />
+                <font color="red">* Hanya digunakan untuk general setup : <strong>Perkelas</strong></font>
+                </td>
+                <td>        
+                    <table width="70%" class="typ1 strp">
+                        <tr>
+                            <th>{KELAS}</th>
+                            <th>{TARIF}</th>
+                        </tr>
+                        <!-- BEGIN DYNAMIC BLOCK: row -->
+                        <tr>
+                            <td>{VKELAS}</td>
+                            <td align="right">{VTARIF}</td>
+                        </tr>
+                        <!-- END DYNAMIC BLOCK: row -->
+                    </table>
+                </td>
+            </tr>
+
+        </table>
+
+        <table width="100%" id="is_persen" style="display: {DISPERCEN}" class="typ1 strp">
+            <thead>
+                <tr>
+                    <th>{Group}</th>
+                    <!-- <th>{{Penjamin}}</th> -->
+                    <th>{Persentasi}</th>
+                    <th>{Minimum}</th>
+                    <th>{FMinimum}</th>
+                    <th>{Maximum}</th>
+                    <th>{FMaximum}</th>
+                    <!-- <th width="120"></th> -->
+                </tr>
+            </thead>
+            <tbody>
+                <!-- BEGIN DYNAMIC BLOCK: riw -->
+                <tr>
+                    <td>
+                        {VGROUP}
+                        <input type="hidden" name="fgid_arr[{VAJPID}]" id="fgid[{VAJPID}]" value="{FGID_V}" readonly >
+                    </td>
+                    <td hidden="hidden">
+                        {VPENJAMIN}
+                        <input type="hidden" name="ifirm_id_arr[{VAJPID}]" id="ifirm_id[{VAJPID}]" value="{IFIRMID_V}" readonly >
+                    </td>
+                    <td align="right">{VPERSENTASI}</td>
+                    <td align="right">
+                        <input type="checkbox" name="is_min[{VAJPID}]" id="is_min[{VAJPID}]" value="t" {CEK_MIN} {DISMIN} onchange="if(this.checked){document.getElementById('harga_min[{VAJPID}]').disabled=false;}else{document.getElementById('harga_min[{VAJPID}]').value='';document.getElementById('harga_min[{VAJPID}]').disabled=true;}" >
+                    </td>
+                    <td align="right">{HRG_MIN}</td>
+                    <td align="right">
+                        <input type="checkbox" name="is_max[{VAJPID}]" id="is_max[{VAJPID}]" value="t" {CEK_MAX} {DISMAX} onchange="if(this.checked){document.getElementById('harga_max[{VAJPID}]').disabled=false;}else{document.getElementById('harga_max[{VAJPID}]').value='';document.getElementById('harga_max[{VAJPID}]').disabled=true;}" >
+                    </td>
+                    <td align="right">{HRG_MAX}</td>
+                    <!-- <td align="right">{TAMBAHPENJAMIN}</td> -->    
+                </tr>
+                <!-- END DYNAMIC BLOCK: riw -->
+            </tbody>
+        </table>
+        <footer>
+            <div class="left">
+                <input class="btn btn-default" name="batal" type="button" onclick="window.location.replace('?mod=masterdata_ruprak&cmd=jasa_keperawatan&fgid={FGID}&{SID}')" value="{Batal}" style="display:{DISPSAVE}" />
+            </div>
+            <input class="btn btn-default" name="edit" type="button" onclick="window.location.replace('?mod=masterdata_ruprak&cmd=jasa_keperawatan&mode=edit&periode_id='+document.getElementById('periode_id').value+'&fgid='+document.getElementById('fgid').value+'&{SID}')" value="Edit Tarif" style="display:{DISPEDIT}" />
+            <input class="btn btn-primary" name="submit" type="submit" value="{Simpan}" style="display:{DISPSAVE}" />
+        </footer>
+    </form>
+
+</div>
+<!-- END persentase_jasa_perawat.html -->
+

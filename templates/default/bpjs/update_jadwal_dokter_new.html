@@ -1,0 +1,273 @@
+<!-- START : bpjs/update_jadwal_dokter_new.html -->
+<style>
+#legend1 {
+        display: none;
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        width: 100%;
+        z-index: 100000;
+    }
+
+.label {
+  font-weight:bold;
+  background-color:#F3F6FB !important;
+  border:1px solid #CCCCCC !important;
+}
+
+th {
+  text-align:center !important;
+}
+
+.waktu_jkn{
+  width:60px;
+}
+
+.btn-success {
+        background: #0F9F66;
+        border: 1px solid #0F9F66;
+        box-shadow: 0 -3px 1px #0F9F66 inset, 0 0 2px rgba(255, 255, 255, 0.08);
+        color: #FFFFFF;
+}
+
+.btn-success:hover {
+        background: #086b43;
+        border: 1px solid #086b43;
+        box-shadow: 0 -3px 1px #086b43 inset, 0 0 2px rgba(255, 255, 255, 0.08);
+}
+
+b.info-fitur {
+  color: #006BC8;
+  font-style: italic;
+}
+
+div.list-info{
+  border-bottom:1px solid #CCCCCC;
+  margin-top:5px;
+  margin-bottom:5px;
+}
+</style>
+<div class="general-container">
+  <form name="frm1" id="frm1" method="post" action="?mod=webservice_jkn_v2_head&cmd=update_jadwal_dokter_new" class="forms" style="width:70%;margin:auto;" onSubmit="return checkForm(this);" >
+      <header>UPDATE JADWAL DOKTER JKN</header>
+      <div class="form-bg padding-10">
+        <fieldset class="thd">
+          <div>
+            <label>NAMA DEPARTEMEN</label>
+            {VDEPT}
+          </div>
+        </fieldset>
+        <fieldset class="thd">
+          <div>
+            <label>NAMA SUB SPESIALIS</label>
+            {VSUBS}
+          </div>
+        </fieldset>
+        <fieldset class="thd">
+          <div>
+            <label>DOKTER</label>
+            {VDOK}
+          </div>
+        </fieldset>
+      </div>
+      <footer>
+        <span style="float:left;width:75%;font-size:1em;line-height:1.2em;text-align:left;">
+        * Informasi Fitur &nbsp;<a style="font-size: 10pt;cursor:pointer;" class="fas fa-question-circle" onclick="show_tooltip(1);" title="Klik untuk menampilkan informasi fitur update jadwal dokter JKN"></a> <br>
+        </span>
+        <input type="submit" name="lihat" value="Lihat" class="btn btn-primary">
+      </footer>
+  </form>
+
+  <table width="100%" style="display:{VDISUTAMA};">
+    <tr>
+      <td style="width:59%;">
+        <form name="frm2" id="frm2" method="post" action="?mod=webservice_jkn_v2_head&cmd=act_update_jadwal_dokter_new" class="forms" onSubmit="return kirimJadwal();" >
+          <input type="hidden" id="ada_jadwal" name="ada_jadwal" value="{VADA_JADWAL}" />
+          <input type="hidden" id="kd_dpjp" name="kd_dpjp" value="{VKD_DPJP}" />
+          <input type="hidden" id="bpjs_dept_code" name="bpjs_dept_code" value="{VBPJS_DEPT_CODE}" />
+          <input type="hidden" id="bpjs_dept_codes" name="bpjs_dept_codes" value="{VBPJS_DEPT_CODES}" />
+          <header>
+            Jadwal Untuk Pengiriman ke JKN [{VINFODOK}]
+            <div style="float:right;margin-top:-6px;"><input type="button" class="btn btn-success" value="Copy Dari Jadwal SIMRS" onclick="copySIM();"></div>
+          </header>
+          <div class="form-bg padding-10">
+            <table width="100%" class="typ1 strp">
+              <thead>
+              <tr>
+                <th>Hari</th>
+                <th width="20%">Waktu Mulai</th>
+                <th width="20%">Waktu Selesai</th>
+                <th>Terdapat Jadwal ?</th>
+                <th>Info</th>
+                <th>Status Pengiriman</th>
+              </tr>
+              </thead>
+              <tbody>
+              <!-- BEGIN DYNAMIC BLOCK: row_jkn -->
+              <tr>
+                <td class="label" id="nama_hari_{VIDX}">{VHARI_JKN}</td>
+                <td align="center">{VJAM_MULAI} : {VMENIT_MULAI}</td>
+                <td align="center">{VJAM_SELESAI} : {VMENIT_SELESAI}</td>
+                <td align="center">
+                  <input type="checkbox" name="is_kirim[{VIDX}]" id="is_kirim_{VIDX}" value="t" {CHKISKIIRM} />
+                </td>
+                <td>
+                  <b>Tgl Kirim :</b>{VTGLKIRIM}<br>
+                  <b>Respon BPJS :</b>{VRESPMSG}<br>
+                  <div id="resp_{VIDX}" style="display:none;">{VRESP}</div>
+                  <div id="req_{VIDX}" style="display:none;">{VREQ}</div>
+                </td>
+                <td align="center"><b style="color:blue;cursor:pointer;" onCLick="detail_send('{VIDX}');">[Detail]</b></td>
+              </tr>
+              <!-- END DYNAMIC BLOCK: row_jkn -->
+              </tbody>
+              <tfoot>
+              <tr>
+                <td colspan="6" align="right">
+                  <input type="submit" value="Kirim Data Jadwal" class="btn btn-primary" />
+                </td>
+              </tr>
+              </tfoot>
+            </table>
+          </div>
+        </form>
+      </td>
+      <td></td>
+      <td style="width:39%;">
+        <form name="frm3" id="frm3" class="forms" >
+          <header>Jadwal SIMRS</header>
+          <div class="form-bg padding-10">
+            <table width="100%" class="typ1 strp">
+              <thead>
+              <tr>
+                <th>Hari</th>
+                <th>Jadwal Dokter</th>
+              </tr>
+              </thead>
+              <tbody>
+              <!-- BEGIN DYNAMIC BLOCK: row -->
+              <tr>
+                <td class="label">{VHARI}</td>
+                <td align="center">
+                  {VJADWAL}
+                  <input type="hidden" id="jam_mulai_{IDX}" value="{VJAM_MULAI_SIM}" />
+                  <input type="hidden" id="menit_mulai_{IDX}" value="{VMENIT_MULAI_SIM}" />
+                  <input type="hidden" id="jam_selesai_{IDX}" value="{VJAM_SELESAI_SIM}" />
+                  <input type="hidden" id="menit_selesai_{IDX}" value="{VMENIT_SELESAI_SIM}" />
+                </td>
+              </tr>
+              <!-- END DYNAMIC BLOCK: row -->
+              </tbody>
+            </table>
+          </div>
+        </form>
+
+        <form name="frm4" id="frm4" class="forms" style="display:none;">
+          <header>Status Pengiriman (<b id="show_hari"></b>)</header>
+          <div class="form-bg padding-10">
+            <table width="100%" class="typ1 strp">
+              <thead>
+              <tr>
+                <th width="50%">JSON Req</th>
+                <th>JSON Resp</th>
+              </tr>
+              </thead>
+              <tbody>
+              <tr>
+                <td id="show_req"></td>
+                <td id="show_resp"></td>
+              </tr>
+              </tbody>
+            </table>
+          </div>
+        </form>
+      </td>
+    </tr>
+  </table>
+</div>
+
+<div id="legend1" style="display: none;">
+    <div class="legend-container">
+        <table width="100%" class="typ2">
+            <tbody>
+                <tr>
+                    <td>
+                        <div class="alert alert-warning" style="text-align: justify;font-size:11pt;line-height:19pt;padding:15px;">
+                          <b><i class="fa fa-info-circle"></i> Penjelasan Fitur : </b>
+                          <div class="list-info">- Tombol <b class="info-fitur">"Copy Dari Jadwal SIMRS"</b> digunakan untuk menyalin inputan dari <b class="info-fitur">"jadwal SIMRS"</b> (Kecuali Hari libur nasional). Setelah Copy tetap klik tombol <b class="info-fitur">"Kirim Data Jadwal"</b></div>
+                          <div class="list-info">- Apabila jadwal dalam satu hari pada <b class="info-fitur">"Jadwal SIMRS"</b> lebih dari satu, maka secara default akan terambil jadwal dengan jam paling akhir saat klik <b class="info-fitur">"Copy Dari Jadwal SIMRS"</b></div>
+                          <div class="list-info">- Pengiriman data berdasarkan ceklis-an pada kolom <b class="info-fitur">"Terdapat Jadwal ?"</b>. Apabila tidak di ceklis, maka data di hari tersebut akan dikirim kosong</div>
+                          <div class="list-info">- Hari berjalan/realtime tidak akan dikirim dan di ceklis karena dari BPJS tidak bisa melakukan perubahan jadwal di hari berjalan</div>
+                          <div class="list-info">- <b class="info-fitur">"Tgl Kirim"</b> pada kolom <b class="info-fitur">"Info"</b> berisi informasi tanggal terakhir dilakukan pengiriman</div>
+                          <div class="list-info">- <b class="info-fitur">"Respon BPJS"</b> pada kolom <b class="info-fitur">"Info"</b> berisi informasi respon terakhir dari BPJS saat proses pengiriman</div>
+                          <div class="list-info">- <b class="info-fitur">"Jadwal SIMRS"</b> berisi informasi jadwal dokter pada aplikasi teraMedik</div>
+                          <div class="list-info">- Klik <b class="info-fitur">"[Detail]"</b> untuk melihat informasi respon maupun request pada saat data dikirimkan</div>
+                          <b><i class="fa fa-file"></i> Catatan : </b><br>
+                          <div class="list-info">- Data yang berhasil disimpan menunggu aproval dari BPJS</div>
+                          <div class="list-info">- Penambahan logic otomatis approve jadwal dokter oleh sistem, misal pengajuan perubahan jadwal oleh RS diantara jam 00.00 - 20.00 , kemudian alokasi approve manual oleh BPJS/cabang di jam 20.01-00.00.</div>
+                          <div class="list-info">- Jika pukul 00.00 belum dilakukan aproval oleh kantor cabang, maka otomatis approve by sistem akan dilaksanakan setelah jam 00.00 dan yang berubahnya esoknya (H+1).</div>
+                          <p id="notif"></p>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+<script>
+function checkForm(addform){
+  if (!checkBlank(addform.doc_id)) return false;
+  else return true;
+}
+
+function show_tooltip(tipe)
+{
+    $("#legend1").slideToggle();
+}
+
+function copySIM()
+{
+  if($("#ada_jadwal").val() == 't'){
+    if(confirm("Apakah Anda Yakin Copy Dari Jadwal SIMRS ?")){
+      for(var x = 0; x <= 6; x++){
+        //Reset dulu semua
+        $("#jam_mulai_jkn_"+x).val('');
+        $("#menit_mulai_jkn_"+x).val('');
+        $("#jam_selesai_jkn_"+x).val('');
+        $("#menit_selesai_jkn_"+x).val('');
+
+
+        $("#jam_mulai_jkn_"+x).val($("#jam_mulai_"+x).val());
+        $("#menit_mulai_jkn_"+x).val($("#menit_mulai_"+x).val());
+        $("#jam_selesai_jkn_"+x).val($("#jam_selesai_"+x).val());
+        $("#menit_selesai_jkn_"+x).val($("#menit_selesai_"+x).val());
+
+      }
+      alert('Berhasil Copy dari jadwal SIMRS, silahkan lakukan "Kirim Data Jadwal" untuk proses pengiriman ke JKN ');
+    }
+  }else{
+    alert('Jadwal Dokter SIMRS Tidak Ada');
+  }
+}
+
+function kirimJadwal(){
+  if(confirm("Kirim Jadwal JKN ?")){
+    return true;
+  }else{
+    return false;
+  }
+}
+
+function detail_send(idx){
+  $("#show_hari").html($("#nama_hari_"+idx).html());
+  $("#show_req").html($("#req_"+idx).html());
+  $("#show_resp").html($("#resp_"+idx).html());
+  $("#frm4").css("display","");
+}
+
+$(document).ready(function(){
+  {VJS_LOOP}
+});
+</script>
+<!-- END : bpjs/update_jadwal_dokter_new.html -->

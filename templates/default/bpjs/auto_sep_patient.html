@@ -1,0 +1,1753 @@
+<!-- START : bpjs/auto_sep_patient.html -->
+<link rel="stylesheet" type="text/css" href="templates/v5/css/bootstrap.min.css">
+<link rel="stylesheet" type="text/css" href="templates/v5/css/sweetalert2.min.css">
+<style type="text/css">
+	.container {
+		margin-top: 1em;
+		padding: 1em;
+		border: 1px solid #ddd;
+	}
+	.form-control {
+		border-radius: 0.25em;
+	}
+	.btn-xs {
+		min-width: 25px;
+		min-height: 25px;
+		padding: 5px;
+		align-items: center;
+		justify-content: center;
+		display: flex;
+	}
+	.float-right {
+		float: right;
+		position: relative;
+	}
+	.center {
+		display: flex;
+		justify-content: center;
+		align-items: center;
+	}
+	.d-inline-block {
+		display: inline-block;
+	}
+	.d-none {
+		display: none;
+	}
+	.d-flex {
+		display: flex;
+	}
+	.text-center {
+		text-align: center;
+	}
+	.font-weight-normal {
+		font-weight: normal;
+	}
+	.text-bold {
+		font-weight: bold;
+	}
+	.text-underline {
+		text-decoration: underline;
+	}
+	.w-25 {
+		width: 25%;
+	}
+	.w-50 {
+		width: 50%;
+	}
+	.w-75 {
+		width: 75%;
+	}
+	.w-100 {
+		width: 100%;
+	}
+	.loading {
+		height: 50px;
+		width: auto;
+	}
+	.flex-end {
+		justify-content: flex-end;
+	}
+	.flex-space-between {
+		justify-content: space-between;
+	}
+	.my-1 {
+		margin-top: 1em;
+		margin-bottom: 1em;
+	}
+
+    .mt-10 {
+        margin-top: 10px;
+    }
+
+    .mr-10 {
+        margin-right: 10px;
+    }
+
+    .hlf-5 {
+        width: 49%;
+    }
+
+    .fr {
+        float: right;
+    }
+
+    .hidden {
+        display: none !important;
+    }
+
+    :disabled {
+        cursor: not-allowed;
+    }
+
+    input[disabled] {
+        cursor: not-allowed;
+        opacity: 0.5;
+    }
+
+    form header.no-border {
+        border: none;
+    }
+
+    hr {
+        border: 2px solid #0f9f66;
+    }
+
+    fieldset {
+        margin-bottom: 10px;
+    }
+
+    fieldset p {
+        font-size: 12px;
+    }
+
+    .txt-small {
+        font-size: 12px;
+    }
+
+    .txt-bpjs {
+        color: #0f9f66 !important;
+    }
+
+    .txt-danger {
+        color: #F00 !important;
+    }
+
+    .danger {
+        border-color: #F00 !important;
+    }
+
+    .short-select {
+        width: 20%;
+    }
+
+    .mid-select,
+    .mid-input {
+        float: left;
+        width: 45% !important;
+        margin-right: 10px;
+    }
+
+    .btn-create {
+        background: #0F9F66;
+        border: 1px solid #0F9F66;
+        box-shadow: 0 -3px 1px #0F9F66 inset, 0 0 2px rgba(255, 255, 255, 0.08);
+        color: #FFFFFF;
+    }
+
+    .btn-create:hover {
+        background: #086b43;
+        border: 1px solid #086b43;
+        box-shadow: 0 -3px 1px #086b43 inset, 0 0 2px rgba(255, 255, 255, 0.08);
+    }
+
+    .btn-update {
+        background: #f0ad4e;
+        border: 1px solid #eea236;
+        box-shadow: 0 -3px 1px #f0ad4e inset, 0 0 2px rgba(255, 255, 255, 0.08);
+        color: #FFFFFF;
+    }
+
+    .btn-update:hover {
+        background: #d58512;
+        border: 1px solid #ec971f;
+        box-shadow: 0 -3px 1px #d58512 inset, 0 0 2px rgba(255, 255, 255, 0.08);
+    }
+
+    .btn-danger {
+        background: #d9534f;
+        border: 1px solid #d43f3a;
+        box-shadow: 0 -3px 1px #d9534f inset, 0 0 2px rgba(255, 255, 255, 0.08);
+        color: #FFFFFF;
+    }
+
+    .btn-danger:hover {
+        background: #c9302c;
+        border: 1px solid #ac2925;
+        box-shadow: 0 -3px 1px #c9302c inset, 0 0 2px rgba(255, 255, 255, 0.08);
+    }
+
+    .btn.disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+
+    #frm #wrapper-search {
+        width: 50%;
+        margin: auto;
+        border: 1px solid rgba(0, 0, 0, 0.2);
+        box-shadow: 0 0 2px rgba(0, 0, 0, 0.2);
+    }
+
+    #frm #logo-bpjs {
+        margin-top: 7px;
+        margin-right: 20px;
+        height: 40px;
+        float: left;
+    }
+
+    .bpjst {
+        width: 100%;
+        border: none;
+        box-shadow: 0 0 2px rgba(0, 0, 0, 0.2);
+    }
+
+    .bpjst tr td.label {
+        width: 12%;
+        font-weight: bold;
+    }
+
+    .bpjst tr td.isi {
+        width: 38%;
+    }
+
+    .bpjst .short-select {
+        width: 20%;
+    }
+
+    .bpjst #asalrujukan {
+        width: 40%;
+    }
+
+    .bpjst .txt-select {
+        clear: both;
+        font-weight: bold;
+        color: #F00;
+        margin-left: 10px;
+    }
+
+    .bpjst .searchfaskes {
+        width: 60%;
+    }
+
+    .bpjst #perujuk_rsalamat {
+        clear: both;
+        font-weight: bold;
+        color: #0F0;
+        margin-left: 10px;
+    }
+
+    .bpjst #searchdiagnosa {
+        width: 70%
+    }
+
+    form fieldset div label {
+    	padding: 0px;
+    }
+
+    fieldset {
+    	margin-bottom: 0px;
+    }
+
+    .btn {
+    	font-size: 10px;
+    }
+
+    span.glyphicon {
+    	position: unset;
+    }
+
+    header {
+    	font-size: 11pt;
+    }
+
+    .sub-head {
+    	font-size: 9pt;
+    	color: red;
+    	font-weight: bold;
+    }
+
+    .swal2-popup {
+    	background-color: #e6faff;
+    }
+
+    .swal2-title {
+    	background-color: white;
+    	padding: 20px;
+    	line-height : 16pt;
+    }
+
+    .swal2-confirm {
+    	font-size: 16pt;
+    }
+
+    .reload-btn {
+    	float: right
+    }
+</style>
+<script src="templates/v5/js/libs/jquery-3.2.1.min.js"></script>
+<script src="templates/v5/js/bootstrap/bootstrap.min.js"></script>
+<script src="templates/v5/js/sweetalert2.all.min.js"></script>
+<script src="templates/v5/js/lodash.min.js"></script>
+<div class="general-container">
+    <form id="frm" class="forms padding-10" name="form" action="#">
+        <img id="logo-bpjs" src="assets/bpjs/img/bpjs_verif.png" />
+        <header class="no-border">Verifikasi Kepesertaan BPJS (AUTO)</header>
+        <label class="txt-small txt-bpjs {DISP_CONNECTED}">{VSTATUSSERVER}</label>
+        <b style="float:right;color:red;">{VTXT_DSID}</b>
+              <input type="hidden" name="bpjs_dept_code" id="bpjs_dept_code" value="{VBPJS_DEPT_CODE}" />
+              <input type="hidden" name="kd_dpjp" id="kd_dpjp" value="{VKD_DPJP}" />
+              <input type="hidden" name="asspel_new" id="asspel_new" value="" /> <!-- mobilejkn_aspel -->
+        <hr>
+    </form>
+
+    <form class="forms padding-0" action="#" onsubmit="return false;">
+	    <table width="100%">
+			<tr>
+				<td width="75%" style="">
+				    <div id="frm-data_pasien" class="padding-10 bpjst" style="min-height:200px;padding: 0px;">
+				        <header class="head_bpjs">DATA PESERTA BPJS (NIK : {VNIK})
+				        	<button class="btn btn-default btn-xs reload-btn" data-type="data_patient" style="margin-top: -5px;float: right;"> 
+				        		<span class="glyphicon glyphicon-refresh" aria-hidden="true"></span> &nbsp;
+				        		Refresh Data Peserta
+				        	</button>
+
+									<button class="btn btn-primary btn-xs edit-identitas" style="margin-top: -5px;float: right;margin-right: 15px;">
+										<span class="glyphicon glyphicon-edit" aria-hidden="true"></span> &nbsp;
+										Edit Data Identitas
+									</button>
+				        </header>
+				        <div class="loading_data_patient" style="margin:60px;text-align:center;">
+				        	<img src="images/loading.gif" style="width:100px !important;height:100px !important;float:none;" />
+				        </div>
+				        <div class="error_data_patient" style="margin-top:20px;display:none;">
+				        	<b style="color:red;">Respon Data Peserta : </b>
+				        	<font class="error_txt_data_patient"></font>
+				        </div>
+				        <div class="form-bg padding-10 data_patient" style="display: none;">
+				            <fieldset class="fth">
+				                <div>
+				                    <label class="float-fix">Nama Peserta</label>
+				                    <p class="data_patient_nama"></p>
+				                </div>
+				            </fieldset>
+				            <fieldset class="fth">
+				                <div>
+				                    <label class="float-fix">No. KTP / NIK</label>
+				                    <p class="data_patient_nik"></p>
+				                </div>
+				            </fieldset>
+				            <fieldset class="fth">
+				                <div>
+				                    <label class="float-fix">Jenis Kelamin</label>
+				                    <p class="data_patient_sex"></p>
+				                </div>
+				            </fieldset>
+				            <fieldset class="fth">
+				                <div>
+				                    <label class="float-fix">Tanggal Lahir</label>
+				                    <p class="data_patient_tglLahir"></p>
+				                </div>
+				            </fieldset>
+					    <fieldset class="fth">
+                                                <div>
+                                                    <label class="float-fix">No. Kartu BPJS &nbsp; | &nbsp; Status Peserta</label>
+                                                    <p>
+							<font class="data_patient_noKartu"></font> &nbsp;|&nbsp; <font class="txt-danger data_patient_statusPesertaketerangan"></font>
+						    </p>
+                                                </div>
+                                            </fieldset>
+				            <fieldset class="fth">
+				                <div>
+				                    <label class="float-fix">Faskes Peserta</label>
+				                    <p>
+				                    	<font class="data_patient_kdProvider"></font> | <font class="data_patient_nmProvider"></font>
+				                    </p>
+				                </div>
+				            </fieldset>
+				            <fieldset class="fth">
+				                <div>
+				                    <label class="float-fix">Kelas Tanggungan</label>
+				                    <p>
+				                    	[<font class="data_patient_hakKelaskode"></font>]&nbsp;
+				                    	<font class="data_patient_hakKelasketerangan"></font>
+				                	</p>
+				                </div>
+				            </fieldset>
+				            <fieldset class="fth">
+				                <div>
+				                    <label class="float-fix">Jenis Kepesertaan</label>
+						    <p class="data_patient_jenisPesertaketerangan"></p>
+				                </div>
+				            </fieldset>
+				            <fieldset class="fth">
+				                <div>
+				                    <label class="float-fix">Tanggal TAT</label>
+				                    <p class="data_patient_tglTAT"></p>
+				                </div>
+				            </fieldset>
+				            <fieldset class="fth">
+				                <div>
+				                    <label class="float-fix">Tanggal TMT</label>
+				                    <p class="data_patient_tglTMT"></p>
+				                </div>
+				            </fieldset>
+				            <fieldset class="fth">
+				                <div>
+				                    <label class="float-fix">Umur Sekarang</label>
+				                    <p class="data_patient_umurSekarang"></p>
+				                </div>
+				            </fieldset>
+				            <fieldset class="fth">
+				                <div>
+				                    <label class="float-fix">PISA</label>
+				                    <p class="data_patient_pisa"></p>
+				                </div>
+				            </fieldset>
+				            <fieldset class="fth">
+				                <div>
+				                    <label class="float-fix">Dinsos</label>
+				                    <p class="data_patient_dinsos"></p>
+				                </div>
+				            </fieldset>
+				            <fieldset class="fth">
+				                <div>
+				                    <label class="float-fix">Iuran</label>
+				                    <p class="data_patient_iuran"></p>
+				                </div>
+				            </fieldset>
+				            <fieldset class="fth">
+				                <div>
+				                    <label class="float-fix">No SKTM</label>
+				                    <p class="data_patient_noSKTM"></p>
+				                </div>
+				            </fieldset>
+				            <fieldset class="fth">
+				                <div>
+				                    <label class="float-fix">Prolanis PRB</label>
+				                    <p class="data_patient_prolanisPRB"></p>
+				                </div>
+				            </fieldset>
+				        </div>
+				    </div>
+				</td>
+				<td></td>
+				<td width="23%">
+					<div id="frm-hasil_auto" class="padding-10 bpjst" style="min-height:200px;padding: 0px;" >
+				        <header class="head_bpjs">HASIL VERIFIKASI</header>
+				        <div class="form-bg padding-10">
+				            <fieldset>
+				                <div>
+				                    <label class="float-fix">Status JKN Mobile <font class="status_auto_jkn"></font></label>
+				                    <b class="hasil_auto_jkn">-</b>
+				                </div>
+				            </fieldset>
+				            <fieldset>
+				                <div>
+				                    <label class="float-fix">Status SEP <font class="status_auto_sep"></font></label>
+				                    <b class="hasil_auto_sep">-</b>
+				                </div>
+				            </fieldset>
+				        </div>
+				    </div>
+				</td>
+			</tr>
+		</table>
+	</form>
+    <input type="hidden" id="noka_patient">
+    <input type="hidden" id="kode_booking_jkn">
+    <input type="hidden" id="no_rujukan_session">
+    <input type="hidden" id="poli_tujuan_session">
+    <input type="hidden" id="sep_akhir">
+    <input type="hidden" id="rujukan_sep_skrg">
+    <input type="hidden" id="rujukan_jkn">
+    <input type="hidden" id="flag_from_jkn" />
+    <input type="hidden" class="inp_data_patient_nama" />
+	<input type="hidden" class="inp_data_patient_nik" />
+	<input type="hidden" class="inp_data_patient_sex" />
+	<input type="hidden" class="inp_data_patient_tglLahir" />
+	<input type="hidden" class="inp_data_patient_kdProvider" />
+	<input type="hidden" class="inp_data_patient_nmProvider" />
+	<input type="hidden" class="inp_data_patient_hakKelaskode" />
+	<input type="hidden" class="inp_data_patient_hakKelasketerangan" />
+	<input type="hidden" class="inp_data_patient_jenisPesertaketerangan" />
+	<input type="hidden" class="inp_data_patient_statusPesertaketerangan" />
+	<input type="hidden" class="inp_data_patient_tglTAT" />
+	<input type="hidden" class="inp_data_patient_tglTMT" />
+	<input type="hidden" class="inp_data_patient_umurSekarang" />
+	<input type="hidden" class="inp_data_patient_pisa" />
+	<input type="hidden" class="inp_data_patient_dinsos" />
+	<input type="hidden" class="inp_data_patient_iuran" />
+	<input type="hidden" class="inp_data_patient_noSKTM" />
+	<input type="hidden" class="inp_data_patient_prolanisPRB" />
+	
+    <form class="forms padding-0" action="#" onsubmit="return false;">
+        <div class="form-bg padding-0">
+        	<table width="100%">
+        		<tr>
+        			<td width="50%">
+        				<fieldset class="bpjst">
+							<header class="head_bpjs">DATA RUJUKAN PESERTA
+								&nbsp;&nbsp;&nbsp;
+								<button class="btn btn-default btn-xs reload-btn" data-type="history_rujukan">
+									<span class="glyphicon glyphicon-refresh" aria-hidden="true"></span> &nbsp;
+									Refresh Data Rujukan
+								</button>
+								<br>
+								<i class="sub-head">Khusus Pasien Rawat Jalan (RJTL)</i>
+							</header>
+							<div class="loading_history_rujukan" style="margin:60px;text-align:center;">
+								<img src="images/loading.gif" style="width:100px !important;height:100px !important;float:none;" />
+							</div>
+							<div class="error_history_rujukan" style="margin-top:20px;display:none;">
+								<b style="color:red;">Respon Data Histori Rujukan : </b>
+								<font class="error_txt_history_rujukan"></font>
+							</div>
+							<div class="form-bg padding-10 history_rujukan" style="display: none;">
+								<table width="100%" border="0" id="rujukan_aktif" class="typ2 small add">
+									<thead>
+										<tr>
+											<th>No Rujukan</th>
+											<th>Tgl. Rujukan</th>
+											<th>Poli Rujukan</th>
+											<th>Aksi</th>
+										</tr>
+									</thead>
+									<tbody>
+									</tbody>
+								</table>
+							</div>
+			            </fieldset>
+        			</td>
+        			<td></td>
+        			<td width="50%">
+        				<fieldset class="bpjst">
+							<header class="head_bpjs">DATA HISTORI SEP PESERTA
+								&nbsp;&nbsp;&nbsp;
+								<button class="btn btn-default btn-xs reload-btn" data-type="history_sep">
+									<span class="glyphicon glyphicon-refresh" aria-hidden="true"></span> &nbsp;
+									Refresh Data Histori SEP
+								</button>
+								<br>
+								<i class="sub-head">Khusus Pasien Pasca Ranap</i>
+							</header>
+							<div class="loading_history_sep" style="margin:60px;text-align:center;">
+								<img src="images/loading.gif" style="width:100px !important;height:100px !important;float:none;" />
+							</div>
+							<div class="error_history_sep" style="margin-top:20px;display:none;">
+								<b style="color:red;">Respon Data Histori SEP : </b>
+								<font class="error_txt_history_sep"></font>
+							</div>
+							<div class="form-bg padding-10 history_sep" style="display: none;">
+								<table width="100%" border="0" id="sep_aktif" class="typ2 small add">
+									<thead>
+										<tr>
+											<th>No SEP</th>
+											<th>Tgl. SEP</th>
+											<th>Poli</th>
+											<th>Tipe Pelayanan</th>
+											<th>Aksi</th>
+										</tr>
+									</thead>
+									<tbody>
+									</tbody>
+								</table>
+							</div>
+			            </fieldset>
+        			</td>
+        		</tr>
+        	</table>
+        </div>
+    </form>
+</div>
+
+<div class="loading_all" style="display: none;">
+	<div style="position:absolute;background-color:grey;width:100%;height:100%;top:0;opacity:0.3;"></div>
+	<div style="position:absolute;width:40%;height:30%;top:20%;left:30%;">
+	<table style="width:100%;border-radius: 20px;padding:20px;">
+			<tr>
+				<td align="center" style="padding-top:20px;padding-left:10px;padding-right:10px;"><h1 class="head_load_all"></h1></td>
+			</tr>
+			<tr>
+				<td align="center">
+					<!-- <img src="images/loading.gif" style="width:150px !important;height:150px !important;float:none;" /> -->
+				</td>
+			</tr>
+	</table>
+	</div>
+</div>
+<script type="text/javascript">
+	$(document).ready(function(){
+		get_auto_sep('data_patient');
+
+		$(".reload-btn").click(function(){
+			// console.log($(this).attr('data-type'));
+			var type = $(this).attr('data-type');
+			showLoading(type);
+			if(type == 'data_patient')
+				get_auto_sep(type);
+			else
+				get_auto_sep(type);
+		});
+
+		check_session();
+		check_is_mjkn();
+
+		$(".edit-identitas").click(function(){
+			edit_identitas();
+		});
+	});
+
+	function edit_identitas(){
+		if($(".status_auto_jkn").html() == '[OK]') // Jika sudah berhasil JKN, di blok karna data JKN bisa jadi dari data sebelumnya
+		{
+			alert("Data JKN Sudah Terbentuk, SIlahkan Cancel JKN Untuk Mengganti Data Identitas");
+			return false;
+		}else{
+			NewWindow('index.php?mod=patient_noheader&cmd=edit_data_pasien_only&mrn={VNORM}','edit-identitas','600','600','yes');
+			return false;
+		}
+	}
+
+	function get_auto_sep(type, data_noka = ''){
+		if(type == 'data_patient'){
+			showLoading('history_rujukan');
+			showLoading('history_sep');
+		}else{
+			if(data_noka == '') data_noka = $("#noka_patient").val();
+		}
+
+		const data_send = {
+			nik : '{VNIK}'
+		}
+
+		if(data_noka != '') data_send.noka = data_noka;
+		// console.log(data_send);
+		$.ajax({
+			url			: '?mod=vclaim_nm&cmd=get_auto_sep&type='+type,
+			data 		: data_send,
+			success		: function(d){
+				var h = JSON.parse(d);
+
+				if(h.resp.metaData.code == '200'){
+					showData(type, h.resp.metaData.code);
+
+					if(type == 'data_patient') // jika berhasil ambil data peserta BPJS
+					{
+						setData(type, h.resp.response);
+						var noka = h.resp.response.peserta.noKartu;
+						$("#noka_patient").val(noka);
+						get_auto_sep('history_rujukan',noka); // ambil data rujukan berdasarkan nomor kartu
+						get_auto_sep('history_sep',noka); // ambil data sep berdasarkan nomor kartu
+					}
+					else if(type == 'history_rujukan'){
+						$('#rujukan_aktif tbody').html('');
+						// console.log(h.resp.response);
+						var rujukan = h.resp.response;
+						if (rujukan.length > 0) {
+							$.each(rujukan, function (index, val) {
+								var no_rujukan = val['no_rujukan'];
+								var tgl_rujukan = val['data']['tglKunjungan'];
+								var poliRujukan = val['data']['poliRujukan']['nama'];
+								var kodeprovPerujuk = val['data']['provPerujuk']['kode'];
+								var namaprovPerujuk = val['data']['provPerujuk']['nama'];
+								var kodepoliRujukan = val['data']['poliRujukan']['kode'];
+								var diagnosa = val['data']['diagnosa']['kode'];
+								var klsRawatHak = val['data']['peserta']['hakKelas']['kode'];
+
+								var list_data = 'no_rujukan:kodeprovPerujuk:kodepoliRujukan:diagnosa:tgl_rujukan:klsRawatHak:namaprovPerujuk;'+no_rujukan+':'+kodeprovPerujuk+':'+kodepoliRujukan+':'+diagnosa+':'+tgl_rujukan+':'+klsRawatHak+':'+namaprovPerujuk;
+								//console.log(val['data']);
+								var html = "<tr>\n\
+								<td>"+ no_rujukan + "</td>\n\
+								<td>"+ tgl_rujukan + "</td>\n\
+								<td>"+ poliRujukan + "</td>\n\
+								<td style='text-align:center;'><input type='button' class='pilih_rujukan btn btn-primary pilih-pilihan' id='pilih_rujukan_"+no_rujukan+"' onClick=\"showSwal('generate_sep', 'Lakukan pembuatan SEP dari nomor rujukan "+no_rujukan+" ?', 'rujukan', '"+ list_data + "');\" value='pilih'></td>\n\
+								</tr>";
+
+								$('#rujukan_aktif tbody').append(html);
+							});
+
+						} else {
+							var html = "<tr><td colspan='4' align='center'>tidak ada data</td></tr>";
+							$('#rujukan_aktif tbody').append(html);
+						}
+					}
+					else if(type == 'history_sep'){
+						const date_now = new Date('{VDATE_NOW}');
+						$('#sep_aktif tbody').html('');
+						// console.log(h.resp.response);
+						var sep = h.resp.response.histori;
+						if (sep.length > 0) {
+							// console.log(sep);
+							var tgl_compare = tgl_besar = sep_akhir = '';
+							$.each(sep, function (index, val) {
+								// var no_sep = val['no_sep'];
+								// var tgl_sep = val['data']['tglKunjungan'];
+								// var polisep = val['data']['polisep']['nama'];
+
+								if(val.jnsPelayanan == '1'){
+									var list_data = 'no_sep;'+val.noSep;
+									var tplayan = "RANAP";
+									var fungsi = "<input type='button' class='pilih_sep btn btn-primary pilih-pilihan' id='pilih_sep_"+val.noSep+"' value='PILIH' onClick=\"showSwal('generate_sep', 'Lakukan pembuatan SEP Pasca Ranap dari nomor SEP "+val.noSep+" ?', 'sep', '"+ list_data + "');\" />";
+								}else{
+									var tplayan = "RAJAL";
+									var fungsi = "";
+
+									const date_sep = new Date(val.tglSep);
+
+									if(date_now.getTime() == date_sep.getTime())
+									{
+										$("#rujukan_sep_skrg").val(val.noRujukan); // Untuk patokan rujukan internal tgl sama dgn SEP pertama
+									}
+								}
+
+								fungsi += "<input type='hidden' class='sep_rujukan_"+val.noRujukan+"' value='"+val.noSep+"' data-tgl='"+val.tglSep+"' />";
+
+								//B: Cari SEP paling akhir, buat patokan auto SKDP
+								// Dipindah ke bagian aksi klik Rujukan
+								/*
+								if(tgl_compare == ''){
+									tgl_compare = val.tglSep;
+									sep_akhir = val.noSep;
+								}
+								else
+								{
+									const x = new Date(tgl_compare);
+									const y = new Date(val.tglSep);
+
+									if( y > x )
+									{
+										tgl_compare = val.tglSep;
+										sep_akhir = val.noSep;
+									}
+								}
+								*/
+								//E: Cari SEP paling akhir, buat patokan auto SKDP
+
+								// console.log(val.noSep);
+								var html = "<tr>\n\
+								<td>"+ val.noSep + "<br><i>("+ val.ppkPelayanan +")</i></td>\n\
+								<td>"+ val.tglSep + "</td>\n\
+								<td>"+ val.poli + "</td>\n\
+								<td>"+ tplayan + "</td>\n\
+								<td style='text-align:center;'>"+ fungsi +"</td>\n\
+								</tr>";
+
+								$('#sep_aktif tbody').append(html);
+							});
+
+							if('{VAUTO_JKN}' == 't') // merupakan janji JKN
+							{
+								$("#flag_from_jkn").val('t');
+								{VBLOCK_JKN}
+							}
+
+							//$("#sep_akhir").val(sep_akhir); // Set SEP paling akhir, patokan buat auto SKDP
+						} else {
+							var html = "<tr><td colspan='5' align='center'>tidak ada data</td></tr>";
+							$('#sep_aktif tbody').append(html);
+						}
+						// console.log(h);
+					}
+
+					check_session();
+				}else{
+					$(".error_txt_"+type).html('['+h.resp.metaData.code+'] '+h.resp.metaData.message);
+					showData(type, h.resp.metaData.code);
+					if(type == 'history_sep' && '{VAUTO_JKN}' == 't') // Jika pasien mobile JKN tapi gagal pencarian rujukan
+					{
+						if($("#flag_from_jkn").val() == ''){
+							{VBLOCK_JKN}
+						}
+						// showSwal('error_close', 'Gagal Proses Pencarian Rujukan dari perjanjian JKN, SIlahkan coba beberapa saat lagi');
+					}
+				}
+				// console.log(h.response.metaData.code);
+			}
+		});
+	}
+
+	function setData(type, resp, custom_key = ''){
+		// console.log(resp);
+		var p = resp;
+		for (var key in p) {
+			if (p.hasOwnProperty(key)) {
+				if(typeof p[key] === 'object' && p[key] !== null){
+					setData(type, p[key], key);
+				}else{
+					// console.log(key + " -> "+p[key]);
+					// console.log(custom_key + " -> "+p[key]);
+					$("."+type+"_"+key).html(p[key]);
+					$("."+type+"_"+custom_key+key).html(p[key]);
+
+					$(".inp_"+type+"_"+key).val(p[key]);
+					$(".inp_"+type+"_"+custom_key+key).val(p[key]);
+				}
+			}
+		}
+	}
+
+	function showData(type, status_code){
+		$(".loading_"+type).fadeOut();
+		if(status_code == '200'){
+			setTimeout(function(){
+				$("."+type).fadeIn();
+			},500);
+		}else{
+			setTimeout(function(){
+				$(".error_"+type).fadeIn();
+			},500);
+		}
+	}
+
+	function showLoading(type){
+		$("."+type).css("display","none");
+		$(".error_"+type).css("display","none");
+		$(".loading_"+type).css("display","");
+	}
+
+	function generate_sep(from, data){
+		block_all();
+		if(from == 'rujukan') // click dari rujukan
+		{
+			var arr_data = data.split(";");
+			var arr_key = arr_data[0].split(":");
+			var arr_val = arr_data[1].split(":");
+			var data_send = {};
+			for (var i = 0; i < Object.keys(arr_val).length; i++){
+				data_send[arr_key[i]] = arr_val[i];
+			}
+			data_send['pid'] = '{VNORM}';
+
+			var from_session = 'f';
+			if($("#kode_booking_jkn").val() != '' && $("#no_rujukan_session").val() != '') // jika kode booking jkn sudah ada, cek apakah rujukan/poli nya sama atau tidak
+			{
+				if(data_send['no_rujukan'] != $("#no_rujukan_session").val()){
+					showSwal('error', "Kode Booking JKN ("+$("#kode_booking_jkn").val()+") sudah terbentuk dengan nomor rujukan "+$("#no_rujukan_session").val()+", Harap hapus Kode Booking tersebut apabila akan membuat SEP dengan nomor rujukan lain ! ");
+					return false;
+				}
+				else if($("#poli_tujuan_session").val() != '{VBPJS_DEPT_CODE}'){
+					showSwal('error', "Kode Booking JKN ("+$("#kode_booking_jkn").val()+") sudah terbentuk dengan POLI "+$("#poli_tujuan_session").val()+", Harap hapus Kode Booking tersebut apabila akan membuat SEP dengan Poli Tujuan lain ! ");
+					return false;
+				}
+				else{
+					from_session = 't';
+				}
+			}
+
+			if(from_session == 'f'){
+	            showSwal('info', 'Proses Pencarian Jumlah SEP...');
+				// $(".head_load_all").html('Proses Pencarian Jumlah SEP...');
+				$.ajax({
+					url		: '?mod=vclaim_nm&cmd=get_auto_sep&type=jml_sep_by_rujukan',
+					data 	: data_send,
+					success : function(d){
+						var h = JSON.parse(d);
+						if(h.resp.metaData.code == '200'){
+							var jumlahSEP = h.resp.response.jumlahSEP; // jumlah SEP
+							var asal_faskes = h.resp.custom.asal_faskes;
+							var poli_rujukan = h.resp.custom.kodepoliRujukan;
+							var no_rujukan = h.resp.custom.no_rujukan;
+							// console.log(asal_faskes);
+							var jenis_kunjungan = '';
+							if(jumlahSEP == 0 && asal_faskes == 1) // Jika belum ada SEP yg dibentuk dan faskes 1 
+							{
+								if(poli_rujukan != '{VBPJS_DEPT_CODE}') // Blocking, karna aturan dari BPJS, pasien FKTP tidak boleh beda antara poly rujukan dan regis
+								{
+									showSwal('error', 'Poli Registrasi ({VBPJS_DEPT_CODE}) Tidak Sama Dengan Data Poli Rujukan ('+poli_rujukan+') ! (Pasien FKTP)');
+									return false;
+								}
+								jenis_kunjungan = '1';
+								nomorreferensi = no_rujukan;
+
+								//Langsung Proses Kirim data JKN, dilanjut create SEP (syncronous)
+								showSwal('info', 'Proses Pengiriman data JKN Mobile (Pasien FKTP) dan Pembuatan SEP');
+								send_mjkn(nomorreferensi, jenis_kunjungan, poli_rujukan, asal_faskes, no_rujukan, '', jumlahSEP, 'rujukan').then(
+									response_jkn => create_sep(response_jkn, h.resp.custom)
+								);
+							}
+							else if(jumlahSEP == 0 && asal_faskes == 2) // Jika belum ada SEP yg dibentuk dan faskes 2
+							{
+								if(poli_rujukan != '{VBPJS_DEPT_CODE}') // Blocking, karna aturan dari BPJS, pasien FKRTL tidak boleh beda antara poly rujukan dan regis
+								{
+									showSwal('error', 'Poli Registrasi ({VBPJS_DEPT_CODE}) Tidak Sama Dengan Data Poli Rujukan ('+poli_rujukan+') ! (Pasien FKRTL)');
+									return false;
+								}
+								jenis_kunjungan = '4';
+								nomorreferensi = no_rujukan;
+
+								//Langsung Proses Kirim data JKN, dilanjut create SEP (syncronous)
+								showSwal('info', 'Proses Pengiriman data JKN Mobile (Pasien FKRTL) dan Pembuatan SEP');
+								send_mjkn(nomorreferensi, jenis_kunjungan, poli_rujukan, asal_faskes, no_rujukan, '', jumlahSEP, 'rujukan').then(
+									response_jkn => create_sep(response_jkn, h.resp.custom)
+								);
+							}
+							else if(jumlahSEP > 0)
+							{
+								if(poli_rujukan != '{VBPJS_DEPT_CODE}') // beda poli rujukan dgn poli tujuan (registrasi)
+								{
+									jenis_kunjungan = '2';
+									nomorreferensi = '';
+
+									//Tanya dulu apakah memang internal atau bukan, karna resikonya SEP akan sama dengan kunjungan pertama
+									Swal.fire({
+										title: "Poli Rujukan ("+poli_rujukan+") yang dipilih tidak sama dengan poli Registrasi ({VBPJS_DEPT_CODE}), Apakah pasien merupakan kunjungan RUJUK INTERNAL ? ",
+										showCancelButton: true,
+										confirmButtonText: '<b style="font-size:11pt;"><i class="glyphicon glyphicon-ok"></i> Ya</b>',
+										cancelButtonText: '<b style="font-size:11pt;"><i class="glyphicon glyphicon-remove"></i> Tidak</b>',
+										confirmButtonColor: "#00BB49",
+										cancelButtonColor: "#FF0000",
+										allowOutsideClick: false,
+										allowEscapeKey: false,
+									}).then((result) => {
+										console.log(result);
+									  if (result.isConfirmed) {
+
+									  	if(no_rujukan == $("#rujukan_sep_skrg").val()) // Jika rujukan yg diklik, sama dgn rujukan SEP hari ini, maka asesmenPel kosong
+										{
+											h.resp.custom.customAPel = '';
+										}
+										else // asesmenPel hardcode 4 (Atas Instruksi RS)
+										{
+											h.resp.custom.customAPel = '4';
+										}
+
+										//Langsung Proses Kirim data JKN, dilanjut create SEP (syncronous)
+										showSwal('info', 'Proses Pengiriman data JKN Mobile (Pasien Rujuk Internal) dan Pembuatan SEP');
+										send_mjkn(nomorreferensi, jenis_kunjungan, poli_rujukan, asal_faskes, no_rujukan, '', jumlahSEP, 'rujukan').then(
+											response_jkn => create_sep(response_jkn, h.resp.custom)
+										);
+									  
+									  } else if ( (result.isDismissed) || (result.isDenied) ) {
+									    block_all('t');
+										return false;
+									  }
+									});
+								}
+								else
+								{
+									jenis_kunjungan = '3';
+									showSwal('info', 'Proses Pencarian Surkon di Hari ini');
+						            // $(".head_load_all").html('Proses Pencarian Surkon...');
+									var data_send_surkon = {
+										noka : $("#noka_patient").val(),
+									};
+
+									$.ajax({
+										url		: '?mod=vclaim_nm&cmd=get_auto_sep&type=get_surkon',
+										data 	: data_send_surkon,
+										success : function(d_surkon){
+											var result_surkon = JSON.parse(d_surkon);
+											
+											// console.log(result_surkon);
+											if(result_surkon.resp.metaData.code == '200') // Jika ada surkon di hari ini
+											{
+												//Cek poli tujuan dan poli regis, kudu sama
+												if('{VBPJS_DEPT_CODE}' != result_surkon.resp.response.poliTujuan)
+												{
+													showSwal('error',"Poli Pada Surkon "+result_surkon.resp.response.noSuratKontrol+" ("+result_surkon.resp.response.namaPoliTujuan+"), tidak sama dengan poli registrasi !! ");
+													return false;
+												}
+												else
+												{
+													$("#asspel_new").val(result_surkon.resp.response.assPelNew); // mobilejkn_aspel_new
+
+													nomorreferensi = result_surkon.resp.response.noSuratKontrol;
+													//Langsung Proses Kirim data JKN, dilanjut create SEP (syncronous)
+													showSwal('info', 'Proses Pengiriman data JKN Mobile (Pasien Kontrol) dan Pembuatan SEP');
+													send_mjkn(nomorreferensi, jenis_kunjungan, poli_rujukan, asal_faskes, no_rujukan, result_surkon.resp.response.noSuratKontrol, jumlahSEP, 'rujukan', result_surkon.resp.response).then(
+														response_jkn => create_sep(response_jkn, h.resp.custom)
+													);
+												}
+											}
+											else
+											{
+												if(result_surkon.resp.metaData.code != '201' && result_surkon.resp.metaData.code != '-999') // gagal akses API surkon
+												{
+													showSwal('error', result_surkon.resp.metaData.message);
+													return false;
+												}
+												else // Beneran tidak ada surkon
+												{
+													if('{VIS_AUTO_SKDP}' == 't') // Jika config auto SKDP bernilai "t"
+													{
+														//var sep_akhir = $("#sep_akhir").val();
+														var tgl_compare = tgl_besar = sep_akhir = '';
+														var sep_rujukan = $(".sep_rujukan_"+data_send['no_rujukan']);
+                                                                                                                if(typeof sep_rujukan === 'object' && sep_rujukan !== null){
+                                                                                                                	sep_rujukan.each(function(aa){
+																//B: Cari SEP paling akhir, buat patokan auto SKDP
+								                                                                if(tgl_compare == ''){
+                                                                								        tgl_compare = $(this).attr('data-tgl');
+								                                                                        sep_akhir = $(this).val();
+                                                                								}
+                                                                								else
+                                                                								{
+                                                                								        const x = new Date(tgl_compare);
+								                                                                        const y = new Date($(this).attr('data-tgl'));
+
+                                                                        								if( y > x )
+                                                                        								{
+                                                                								                tgl_compare = $(this).attr('data-tgl');
+								                                                                                sep_akhir = $(this).val();
+                                                                        								}
+                                                                								}
+								                                                                //E: Cari SEP paling akhir, buat patokan auto SKDP
+																//console.log($(this).attr('data-tgl'));
+															});
+                                                                                                                }
+														//console.log(sep_rujukan);
+														if(sep_akhir == ''){
+															showSwal('error', 'SEP terakhir dengan nomor rujukan '+data_send['no_rujukan']+' tidak ditemukan pada kunjungan 3 bulan terakhir, Proses pembuatan surkon otomatis tidak dapat dilakukan!');
+															return false;
+														}
+														else
+														{
+															Swal.fire({
+																title: 'Surkon Tidak Ditemukan, Lakukan proses pembuatan surkon otomatis dari SEP '+sep_akhir+' ?',
+																showCancelButton: true,
+																confirmButtonText: '<b style="font-size:11pt;"><i class="glyphicon glyphicon-ok"></i> Ya</b>',
+																cancelButtonText: '<b style="font-size:11pt;"><i class="glyphicon glyphicon-remove"></i> Tidak</b>',
+																confirmButtonColor: "#00BB49",
+																cancelButtonColor: "#FF0000",
+																allowOutsideClick: false,
+																allowEscapeKey: false,
+															}).then((result) => {
+																console.log(result);
+															  if (result.isConfirmed) {
+															  	showSwal('info', 'Proses Pembuatan Surkon Otomatis..');
+
+															    var data_create_surkon = {
+																	noSEP : sep_akhir,
+																	kodeDokter : '{VKD_DPJP}',
+																	poliKontrol : '{VBPJS_DEPT_CODE}',
+																	noka : $("#noka_patient").val(),
+																	namapeserta : $(".inp_data_patient_nama").val(),
+																	namaPoli : '{VDEPT_NAME}',
+																	namaDokter : '{VNAMA_DOKTER}'
+																};
+
+																$.ajax({
+																	url		: '?mod=vclaim_nm&cmd=get_auto_sep&type=create_surkon',
+																	data 	: data_create_surkon,
+																	success : function(d_create){
+																		var r_create_surkon = JSON.parse(d_create);
+																		
+																		// console.log(r_create_surkon);
+																		if(r_create_surkon.resp.metaData.code == '200') // Jika ada surkon di hari ini
+																		{
+																			nomorreferensi = r_create_surkon.resp.response.noSuratKontrol;
+																			var resp_create = {
+																				kodeDokterPembuat : '{VKD_DPJP}',
+																			}
+																			//Langsung Proses Kirim data JKN, dilanjut create SEP (syncronous)
+																			showSwal('info', 'Proses Pengiriman data JKN Mobile (Pasien Kontrol) dan Pembuatan SEP !');
+																			send_mjkn(nomorreferensi, jenis_kunjungan, poli_rujukan, asal_faskes, no_rujukan, nomorreferensi, jumlahSEP, 'rujukan', resp_create).then(
+																				response_jkn => create_sep(response_jkn, h.resp.custom)
+																			);
+																		}
+																		else{
+																			showSwal(
+																				'error', 
+																				'['+r_create_surkon.resp.metaData.code+'] '+r_create_surkon.resp.metaData.message
+																			);
+																			return false;
+																		}
+																	}
+																});
+																
+															  } else if ( (result.isDismissed) || (result.isDenied) ) {
+															    block_all('t');
+																return false;
+															  }
+															});
+														}
+													}
+													else {
+														showSwal('error', 'Tidak ditemukan surat kontrol untuk kunjungan {VDEPT_NAME} di hari ini !');
+														return false;
+													}
+												}
+											}
+											// console.log(h);
+										}
+									});
+								}
+							}
+
+						}else{
+							showSwal('error', '['+h.resp.metaData.code+'] '+h.resp.metaData.message);
+							return false;
+						}
+						// console.log(h);
+					}
+				});
+			}
+			else // dari session
+			{
+				create_sep('', '', 't');
+			}	
+		}
+		else if(from == 'sep') // Klik dari SEP (Pasca Ranap)
+		{
+			jenis_kunjungan = '3';
+			var arr_data = data.split(";");
+			var arr_key = arr_data[0].split(":");
+			var arr_val = arr_data[1].split(":");
+			var data_send = {};
+			for (var i = 0; i < Object.keys(arr_val).length; i++){
+				data_send[arr_key[i]] = arr_val[i];
+			}
+			data_send['pid'] = '{VNORM}';
+
+			var from_session = 'f';
+			if($("#kode_booking_jkn").val() != '' && $("#no_rujukan_session").val() != '') // jika kode booking jkn sudah ada, cek apakah rujukan/poli nya sama atau tidak
+			{
+				if(data_send['no_sep'] != $("#no_rujukan_session").val()){
+					showSwal('error', "Kode Booking JKN ("+$("#kode_booking_jkn").val()+") sudah terbentuk dari SEP Pasca Ranap dengan nomor SEP "+$("#no_rujukan_session").val()+", Harap hapus Kode Booking tersebut apabila akan membuat SEP dengan nomor lain ! ");
+					return false;
+				}
+				else if($("#poli_tujuan_session").val() != '{VBPJS_DEPT_CODE}'){
+					showSwal('error', "Kode Booking JKN ("+$("#kode_booking_jkn").val()+") sudah terbentuk dengan POLI "+$("#poli_tujuan_session").val()+", Harap hapus Kode Booking tersebut apabila akan membuat SEP dengan Poli Tujuan lain ! ");
+					return false;
+				}
+				else{
+					from_session = 't';
+				}
+			}
+
+			if(from_session == 'f'){
+				showSwal('info', 'Proses Pencarian Surkon...');
+				var data_send_surkon = {
+					noka : $("#noka_patient").val(),
+					from : from,
+				};
+
+				$.ajax({
+					url		: '?mod=vclaim_nm&cmd=get_auto_sep&type=get_surkon',
+					data 	: data_send_surkon,
+					success : function(d_surkon){
+						var result_surkon = JSON.parse(d_surkon);
+						
+						// console.log(result_surkon);
+						if(result_surkon.resp.metaData.code == '200') // Jika ada surkon di hari ini
+						{
+							//Cek poli tujuan dan poli regis, kudu sama
+							if('{VBPJS_DEPT_CODE}' != result_surkon.resp.response.poliTujuan)
+							{
+								showSwal('error', "Poli Pada Surkon "+result_surkon.resp.response.noSuratKontrol+" ("+result_surkon.resp.response.namaPoliTujuan+"), tidak sama dengan poli registrasi !! ");
+								return false;
+							}
+							else
+							{
+								$("#asspel_new").val(result_surkon.resp.response.assPelNew); // mobilejkn_aspel_new
+
+								nomorreferensi = result_surkon.resp.response.noSuratKontrol;
+								//Langsung Proses Kirim data JKN, dilanjut create SEP (syncronous)
+								showSwal('info', 'Proses Pengiriman data JKN Mobile (Pasien Pasca Ranap) dan Pembuatan SEP');
+								send_mjkn(nomorreferensi, jenis_kunjungan, result_surkon.resp.response.poliTujuan, '', nomorreferensi, nomorreferensi, '', 'sep', result_surkon.resp.response).then(
+									response_jkn => create_sep(response_jkn, result_surkon.resp.response)
+								);
+							}
+						}
+						else
+						{
+							if(result_surkon.resp.metaData.code != '201' && result_surkon.resp.metaData.code != '-999') // gagal akses API surkon
+							{
+								showSwal('error', result_surkon.resp.metaData.message);
+								return false;
+							}
+							else // Beneran tidak ada surkon
+							{
+								if('{VIS_AUTO_SKDP}' == 't') // Jika config auto SKDP bernilai "t"
+								{
+									var sep_akhir = data_send['no_sep']; // SEP yang di klik (Pasca Ranap)
+									if(sep_akhir == ''){
+										showSwal('error', 'SEP Pasca Ranap tidak ditemukan, Proses pembuatan surkon otomatis tidak dapat dilakukan !! ');
+										return false;
+									}
+									else
+									{
+										Swal.fire({
+											title: 'Surkon Tidak Ditemukan, Lakukan proses pembuatan surkon otomatis dari SEP '+sep_akhir+' ?',
+											showCancelButton: true,
+											confirmButtonText: '<b style="font-size:11pt;"><i class="glyphicon glyphicon-ok"></i> Ya</b>',
+											cancelButtonText: '<b style="font-size:11pt;"><i class="glyphicon glyphicon-remove"></i> Tidak</b>',
+											confirmButtonColor: "#00BB49",
+											cancelButtonColor: "#FF0000",
+											allowOutsideClick: false,
+											allowEscapeKey: false,
+										}).then((result) => {
+
+										  if (result.isConfirmed) {
+										  	showSwal('info', 'Proses Pembuatan Surkon Otomatis...');
+
+											var data_create_surkon = {
+												noSEP : sep_akhir,
+												kodeDokter : '{VKD_DPJP}',
+												poliKontrol : '{VBPJS_DEPT_CODE}',
+												noka : $("#noka_patient").val(),
+												namapeserta : $(".inp_data_patient_nama").val(),
+												namaPoli : '{VDEPT_NAME}',
+												namaDokter : '{VNAMA_DOKTER}',
+												from : from
+											};
+
+											$.ajax({
+												url		: '?mod=vclaim_nm&cmd=get_auto_sep&type=create_surkon',
+												data 	: data_create_surkon,
+												success : function(d_create){
+													var r_create_surkon = JSON.parse(d_create);
+													
+													// console.log(r_create_surkon);
+													if(r_create_surkon.resp.metaData.code == '200') // Jika ada surkon di hari ini
+													{
+														nomorreferensi = r_create_surkon.resp.response.noSuratKontrol;
+														var resp_create = {
+															kodeDokterPembuat : '{VKD_DPJP}',
+														}
+
+														if(r_create_surkon.resp.detail_surkon.metaData.code == '200')
+														{
+															r_create_surkon.resp.detail_surkon.response.custom = result_surkon.resp.response.custom;
+															//Langsung Proses Kirim data JKN, dilanjut create SEP (syncronous)
+															showSwal('info', 'Proses Pengiriman data JKN Mobile (Pasien Pasca Ranap) dan Pembuatan SEP !');
+															send_mjkn(nomorreferensi, jenis_kunjungan, '{VBPJS_DEPT_CODE}', '', nomorreferensi, nomorreferensi, '', 'sep', resp_create).then(
+																response_jkn => create_sep(response_jkn, r_create_surkon.resp.detail_surkon.response)
+															);
+														}
+														else
+														{
+															showSwal('error', "["+r_create_surkon.resp.detail_surkon.metaData.code+"] - "+r_create_surkon.resp.detail_surkon.metaData.message);
+															return false;
+														}
+													}
+													else{
+														showSwal('error', '['+r_create_surkon.resp.metaData.code+'] '+r_create_surkon.resp.metaData.message);
+														return false;
+													}
+												}
+											});
+										  } else if ( (result.isDismissed) || (result.isDenied) ) {
+										    block_all('t');
+											return false;
+										  }
+
+										});
+									}
+								}
+								else {
+									showSwal('error', 'Tidak ditemukan surat kontrol untuk kunjungan {VDEPT_NAME} di hari ini !!');
+									return false;
+								}
+							}
+						}
+						// console.log(h);
+					}
+				});
+			}			
+			else // dari session
+			{
+				create_sep('', '', 't');
+			}	
+
+		}
+		
+		// alert(data);
+	}
+
+        // B: mobilejkn_aspel
+        function create_sep_asspel(response_jkn, data_custom, is_from_session, asspel_new){
+                create_sep(response_jkn, data_custom, is_from_session);
+        }
+        // E: mobilejkn_aspel
+
+	function create_sep(response_jkn, data_custom, is_from_session = 'f')
+	{
+
+		var is_success_jkn = isJson(response_jkn);
+                var asspel_new = document.getElementById('asspel_new').value; // mobilejkn_aspel
+		if( (is_success_jkn) || is_from_session == 't' ){
+			var sukses_jkn = 'f';
+			if(is_from_session == 't'){
+				sukses_jkn = 't';
+			}else{
+				var result_jkn = JSON.parse(response_jkn);
+				if(result_jkn.resp.metaData.code == '200') sukses_jkn = 't';
+			}
+			
+			if(sukses_jkn == 't') // JKN Berhasil terbentuk
+			{
+				showSwal('info', 'Proses Pembuatan SEP...');
+				// console.log(data_custom);
+				if(is_from_session == 't'){
+					var data_send = JSON.parse('{VJSON_SESS_JKN}');
+                                        console.log(data_send);
+                                        // b: mobilejkn_aspel
+                                        if(data_send.jeniskunjungan == '2'){ // hanya kondisi rujuk internal, untuk kondisi kontrol acuan data diambil ketika buat surkon
+                                                if(asspel_new == ''){                                                                                                                                           NewWindow("index.php?mod=vclaim_nm_nh&cmd=select_asspel&no_surkon="+data_send.no_kontrol+"&response_jkn="+JSON.stringify(data_send)+"&data_custom="+JSON.stringify(data_custom)+"&is_from_session="+is_from_session+"&jeniskunjungan=2", "ganti_status", 600, 500, "no"); // mobilejkn_aspel_new (tambah jeniskunjungan)
+                                                                //console.log(kondisi1);
+                                                                return false;
+                                                }else{
+                                                        data_send.assPelNew = asspel_new;
+                                                        //console.log(kondisi2);
+                                                }
+                                        }
+                                        // e: mobilejkn_aspel
+
+					// B: mobilejkn_aspel_new
+					if(data_send.jeniskunjungan == '3' && data_send.jkn_from == 'rujukan') // Jika jenis kunjungan kontrol dan bukan pasca ranap
+					{
+						if(asspel_new == ''){
+							NewWindow("index.php?mod=vclaim_nm_nh&cmd=select_asspel&no_surkon="+data_send.no_kontrol+"&response_jkn="+JSON.stringify(data_send)+"&data_custom="+JSON.stringify(data_custom)+"&is_from_session="+is_from_session+"&jeniskunjungan=3", "ganti_status", 600, 500, "no");
+                                                        return false;
+                                                }else{
+                                                        data_send.assPelNew = asspel_new;
+                                                }
+					}
+					// E: mobilejkn_aspel_new
+				}else{
+					set_status_jkn(result_jkn.resp.metaData.code, result_jkn.resp.metaData.message);
+
+					if(result_jkn.resp.custom.jkn_from == 'rujukan') // RJTL
+					{
+                                                // b: mobilejkn_aspel || mobilejkn_aspel_new (tambah kondisi if untuk jeniskunjungan 3)
+                                                if(result_jkn.resp.custom.jeniskunjungan == '2' || result_jkn.resp.custom.jeniskunjungan == '3'){// hanya kondisi rujuk internal, untuk kondisi kontrol acuan data diambil ketika buat surkon
+                                                        if(asspel_new == ''){
+                                                                NewWindow("index.php?mod=vclaim_nm_nh&cmd=select_asspel&no_surkon="+result_jkn.resp.custom.noskdp+"&response_jkn="+response_jkn+"&data_custom="+JSON.stringify(data_custom)+"&is_from_session="+is_from_session+"&jeniskunjungan="+result_jkn.resp.custom.jeniskunjungan, "ganti_status", 600, 500, "no"); // mobilejkn_aspel_new (tambah jeniskunjungan)
+                                                        //      console.log(kondisi3);
+                                                                return false;
+                                                        }
+                                                }
+                                                // e: mobilejkn_aspel
+						var customAPel = '';
+						if (typeof data_custom.customAPel !== 'undefined') {
+							customAPel = data_custom.customAPel;
+						}
+
+						var data_send = {
+							diagnosa : data_custom.diagnosa,
+							kodeprovPerujuk : data_custom.kodeprovPerujuk,
+							asal_faskes : data_custom.asal_faskes,
+							tgl_rujukan : data_custom.tgl_rujukan,
+							no_rujukan : data_custom.no_rujukan,
+							noka : $("#noka_patient").val(),
+							bpjs_dept_code : '{VBPJS_DEPT_CODE}',
+							kd_dpjp : '{VKD_DPJP}',
+							mobile_nr1 : '{VMOBILE_NR1}',
+							klsRawatHak : data_custom.klsRawatHak,
+							no_kontrol : result_jkn.resp.custom.noskdp,
+							jeniskunjungan : result_jkn.resp.custom.jeniskunjungan,
+							norm : '{VNORM}',
+
+							//tambahan kebutuhan session
+							namapeserta : $(".inp_data_patient_nama").val(),
+							nmjnspeserta : $(".inp_data_patient_jenisPesertaketerangan").val(),
+							nokartu : $("#noka_patient").val(),
+							nmkelas : '3', // Kelas III (disamakan dgn isian di popUp Veirfikasi rajal)
+							nik : '{VNIK}',
+							is_manual : 'f',
+							kdProvider : data_custom.kodeprovPerujuk,
+							nmProvider : data_custom.namaprovPerujuk,
+							tgl_lahirbpjs : $(".inp_data_patient_tglLahir").val(),
+							jenis_pelayanan : '2', // 1) Ranap, 2) Rajal
+							diagnosa_awal : data_custom.diagnosa,
+							catatan_bpjs : '',
+							poli_tujuan : '{VBPJS_DEPT_CODE}',
+							bypass : 'f',
+							status_kepesertaan : 'Kepesertaan Telah di Verifikasi',
+							no_sjp : '', // di set lagi setelah berhasil
+							dari_bpjs : 't',
+							rujukan : '4',
+							alamat_provider : '',
+							tgl_sep : '', // di set lagi setelah berhasil
+							pid : '{VNORM}',
+							lakalantas : '0',
+							kelas_kartu : $(".inp_data_patient_hakKelasketerangan").val(),
+
+							kode_booking_jkn : result_jkn.resp.metaData.message,
+							jkn_from : result_jkn.resp.custom.jkn_from,
+                                                        assPelNew : asspel_new, //mobilejkn_aspel
+							customAPel : customAPel
+						};
+					}
+					else // Pascar Ranap
+					{
+						var diagnosa = '';
+						if(data_custom.sep.diagnosa != ''){
+							var arr_diagnosa = (data_custom.sep.diagnosa).split(" - ");
+							if(arr_diagnosa[0] != ''){
+								diagnosa = arr_diagnosa[0].trim();
+							}
+						}
+
+						var data_send = {
+							diagnosa : diagnosa,
+							kodeprovPerujuk : data_custom.custom.kode_faskes,
+							asal_faskes : data_custom.custom.asal_faskes,
+							tgl_rujukan : '',
+							no_rujukan : data_custom.sep.noSep,
+							noka : $("#noka_patient").val(),
+							bpjs_dept_code : '{VBPJS_DEPT_CODE}',
+							kd_dpjp : '{VKD_DPJP}',
+							mobile_nr1 : '{VMOBILE_NR1}',
+							klsRawatHak : $(".inp_data_patient_hakKelaskode").val(),
+							no_kontrol : data_custom.noSuratKontrol,
+							jeniskunjungan : '3', // pasca ranap dipastikan 3
+							norm : '{VNORM}',
+
+							//tambahan kebutuhan session
+							namapeserta : $(".inp_data_patient_nama").val(),
+							nmjnspeserta : $(".inp_data_patient_jenisPesertaketerangan").val(),
+							nokartu : $("#noka_patient").val(),
+							nmkelas : '3', // Kelas III (disamakan dgn isian di popUp Veirfikasi rajal)
+							nik : '{VNIK}',
+							is_manual : 'f',
+							kdProvider : data_custom.custom.kode_faskes,
+							nmProvider : data_custom.custom.nama_faskes,
+							tgl_lahirbpjs : $(".inp_data_patient_tglLahir").val(),
+							jenis_pelayanan : '2', // 1) Ranap, 2) Rajal
+							diagnosa_awal : diagnosa,
+							catatan_bpjs : '',
+							poli_tujuan : '{VBPJS_DEPT_CODE}',
+							bypass : 'f',
+							status_kepesertaan : 'Kepesertaan Telah di Verifikasi',
+							no_sjp : '', // di set lagi setelah berhasil
+							dari_bpjs : 't',
+							rujukan : '4',
+							alamat_provider : '',
+							tgl_sep : '', // di set lagi setelah berhasil
+							pid : '{VNORM}',
+							lakalantas : '0',
+							kelas_kartu : $(".inp_data_patient_hakKelasketerangan").val(),
+
+							tipe_pasien : 'pasca_ranap',
+							kode_booking_jkn : result_jkn.resp.metaData.message,
+							jkn_from : result_jkn.resp.custom.jkn_from
+						};
+					}
+				}
+					
+				 // console.log(data_send);
+
+				$.ajax({
+					url		: '?mod=vclaim_nm&cmd=get_auto_sep&type=create_sep',
+					data 	: data_send,
+					async	: false,
+					success : function(d){
+						var h = JSON.parse(d);
+						// console.log(h);
+						set_status_sep(h.resp.metaData.code, h.resp);
+						if(h.resp.metaData.code == '200'){
+							block_all('t');
+							alert("Berhasil proses data :\nKode Booking JKN : "+h.resp.custom.kode_booking_jkn+"\nNo. SEP : "+h.resp.response.sep.noSep);
+							var parentlocation = window.opener.document.URL;
+							var fullink = parentlocation + '&verifikasi_bpjs=ok&namapeserta=' + h.resp.custom.namapeserta + '&nmjnspeserta=' + h.resp.custom.nmjnspeserta + '&nokartu=' + h.resp.custom.nokartu + '&nmkelas=' + h.resp.custom.nmkelas + '&nik=' + h.resp.custom.nik + '&is_manual=f&kdProvider=' + h.resp.custom.kdProvider + '&nmProvider=' + h.resp.custom.nmProvider + '&tgl_lahirbpjs=' + h.resp.custom.tgl_lahirbpjs + '&no_rujukan=' + h.resp.custom.no_rujukan + '&tgl_rujukan=' + h.resp.custom.tgl_rujukan + '&jenis_pelayanan=' + h.resp.custom.jenis_pelayanan + '&diagnosa_awal=' + h.resp.custom.diagnosa_awal + '&catatan_bpjs=' + h.resp.custom.catatan_bpjs + '&poli_tujuan=' + h.resp.custom.poli_tujuan + '&bypass=f&status_kepesertaan=Kepesertaan Telah di Verifikasi&no_sjp=' + h.resp.response.sep.noSep + '&dari_bpjs=t&rujukan=4&alamat_provider=&tgl_sep=' + h.resp.custom.tgl_sep + '&lakalantas=0';
+							//alert(fullink);
+
+							window.opener.document.location.replace(fullink);
+							window.close();
+						}else{
+
+							Swal.fire({
+								icon: 'error',
+								title: '['+h.resp.metaData.code+'] '+h.resp.metaData.message,
+								allowOutsideClick: false,
+								allowEscapeKey: false,
+							}).then((result) => {
+								if ((result.isConfirmed) || (result.isDismissed) || (result.isDenied))
+								{
+									block_all('t');
+
+									if(is_from_session == 'f')
+										location.reload(); // jika JKN berhasil terbentuk, tapi SEP gagal, di reload supaya ada session JKN nya
+								}
+							});
+
+						}
+					}
+				});
+			}
+			else // JKN Gagal terbentuk
+			{
+				set_status_jkn(result_jkn.resp.metaData.code, result_jkn.resp.metaData.message);
+				showSwal('error', "Gagal Proses JKN Mobile \n"+"["+result_jkn.resp.metaData.code+"] "+result_jkn.resp.metaData.message);
+				return false;
+			}
+		}
+		else{
+			set_status_jkn('', response_jkn);
+			showSwal('error', "Gagal Proses JKN Mobile \n"+response_jkn);
+			return false;
+		}
+	}
+
+	function send_mjkn(nomorreferensi ='', jeniskunjungan ='', poli_rujukan ='', asal_faskes = '', no_rujukan = '', noskdp = '', jumlahSEP = '', jkn_from = '', resp_surkon = ''){
+
+		var kodeDokterPembuat = '';
+		if(resp_surkon != ''){
+			if(isJson(resp_surkon)) kodeDokterPembuat = resp_surkon.kodeDokterPembuat
+		}
+
+		var data_send = {
+			nomorreferensi : nomorreferensi, 
+			jeniskunjungan : jeniskunjungan,
+			jumlahSEP : jumlahSEP,
+			dsid : '{VDSID}',
+			poly_rujukan : poli_rujukan,
+			asalrujukan : asal_faskes,
+			no_rujukan : no_rujukan,
+			norm : '{VNORM}',
+			noskdp : noskdp,
+			poly : '{VBPJS_DEPT_CODE}',
+			peid : '{VPEID}',
+			nokartu : $("#noka_patient").val(),
+			bpjs_dept_code : '{VBPJS_DEPT_CODE}',
+			kd_dpjp : '{VKD_DPJP}',
+			is_use_jkn_validate : '{VISUSERJKNVALIDATE}',
+			kodeDokterPembuat : kodeDokterPembuat,
+			jkn_from : jkn_from,
+			peid : '{VPEID}'
+		};
+			
+		return $.ajax({
+			url		: '?mod=vclaim_nm&cmd=get_auto_sep&type=send_mjkn',
+			data 	: data_send,
+        	async	: false
+		});
+	}
+
+	function set_status_jkn(code, message)
+	{
+		if(code == '200'){
+			$(".status_auto_jkn").css("color","green");
+			$(".status_auto_jkn").html("[OK]");
+			$(".hasil_auto_jkn").html("Kode Booking : <b style='color:green;'>"+message+"</b> &nbsp; <b style='color:blue;cursor:pointer;' onClick='showDetailJKN(\""+message+"\");'>[Detail]</b>");
+			$("#kode_booking_jkn").val(message);
+		}
+		else{
+			$(".status_auto_jkn").css("color","red");
+			$(".status_auto_jkn").html("[GAGAL]");
+			$(".hasil_auto_jkn").html("<font style='color:red;'>"+message+"</font>");
+			$("#kode_booking_jkn").val('');
+		}
+	}
+
+	function set_status_sep(code, resp)
+	{
+		if(code == '200'){
+			$(".status_auto_sep").css("color","green");
+			$(".status_auto_sep").html("[OK]");
+			$(".hasil_auto_sep").html("No. SEP : <font style='color:green;'>"+resp.response.sep.noSep+"</font>");
+		}
+		else{
+			$(".status_auto_sep").css("color","red");
+			$(".status_auto_sep").html("[GAGAL]");
+			$(".hasil_auto_sep").html("<font style='color:red;'>"+resp.metaData.message+"</font>");
+		}
+	}
+
+	function block_all(is_release = 'f'){
+		if(is_release == 'f'){
+			$(".pilih-pilihan").attr('disabled','disabled');
+			$(".loading_all").fadeIn();
+		}else{
+			$(".pilih-pilihan").removeAttr('disabled');
+			$(".loading_all").fadeOut();
+			swal.close();
+		}
+	}
+
+	function isJson(str) {
+		try {
+			JSON.parse(str);
+		} catch (e) {
+			return false;
+		}
+		return true;
+	}
+
+	function getDetailSKDP(no_surkon) {
+		block_all();
+		showSwal('info', 'Proses Pencarian Data Surkon-JKN..');
+		var data_send_surkon = {
+			no_surkon : no_surkon
+		}
+		$.ajax({
+			url		: '?mod=vclaim_nm&cmd=get_auto_sep&type=get_surkon_detail',
+			data 	: data_send_surkon,
+			success : function(d_surkon){
+				var result_surkon = JSON.parse(d_surkon);
+				
+				 // console.log(result_surkon);
+				if(result_surkon.resp.metaData.code == '200') // Jika ada surkon di hari ini
+				{
+					//Cek poli tujuan dan poli regis, kudu sama
+					if('{VBPJS_DEPT_CODE}' != result_surkon.resp.response.poliTujuan)
+					{
+						showSwal('error', "Poli Pada Surkon "+result_surkon.resp.response.noSuratKontrol+" ("+result_surkon.resp.response.namaPoliTujuan+"), tidak sama dengan poli registrasi !!! ");
+						return false;
+					}
+					else
+					{
+						//Cek Jenis SEP Pembentuk Kontrol, buat nentuin pasca ranap atau bukan
+						var jnsPelayanan = result_surkon.resp.response.sep.jnsPelayanan;
+						if(jnsPelayanan == 'Rawat Inap') // Merupakan pasca ranap
+						{
+							var noSep = result_surkon.resp.response.sep.noSep;
+							// alert(resp_no_rujuk);
+
+							if(typeof $("#pilih_sep_"+noSep).val() !== 'undefined'){
+								$("#pilih_sep_"+noSep).click(); // Proses auto pilih rujukan dgn SKDP yg ada
+							}else{
+								showSwal('error_close', "Nomor SEP "+noSep+" tidak ditemukan pada histori SEP");
+							}
+						}
+						else
+						{
+							var resp_no_rujuk = result_surkon.resp.response.sep.provPerujuk.noRujukan;
+							// alert(resp_no_rujuk);
+
+							if(typeof $("#pilih_rujukan_"+resp_no_rujuk).val() !== 'undefined'){
+								$("#pilih_rujukan_"+resp_no_rujuk).click(); // Proses auto pilih rujukan dgn SKDP yg ada
+							}else{
+								showSwal('error_close', "Nomor Rujukan "+resp_no_rujuk+" tidak ditemukan pada histori rujukan");
+							}
+						}
+					}
+				}
+				else
+				{
+					showSwal('error_close', 'Gagal Mengambil Data Surkon ('+ result_surkon.resp.metaData.code +' - '+ result_surkon.resp.metaData.message +')');
+				}
+				// console.log(h);
+			}
+		});
+	}
+
+	function autoRujukan(no_rujukan)
+	{
+		if(typeof $("#pilih_rujukan_"+no_rujukan).val() !== 'undefined'){
+			$("#pilih_rujukan_"+no_rujukan).click(); // Proses auto pilih rujukan
+		}else{
+			showSwal('error_close', "Nomor Rujukan "+no_rujukan+" tidak ditemukan pada histori rujukan !");
+		}
+	}
+
+	function showSwal(type, data1 = '', data2 = '', data3 = '', data4 = '', data5 = '')
+	{
+		console.log(type+" => "+data1);
+		Swal.hideLoading();
+		Swal.close();
+
+		if(type == 'generate_sep'){
+			Swal.fire({
+				title: data1,
+				showCancelButton: true,
+				confirmButtonText: '<b style="font-size:11pt;"><i class="glyphicon glyphicon-ok"></i> Ya</b>',
+				cancelButtonText: '<b style="font-size:11pt;"><i class="glyphicon glyphicon-remove"></i> Tidak</b>',
+				confirmButtonColor: "#00BB49",
+				cancelButtonColor: "#FF0000",
+				allowOutsideClick: false,
+				allowEscapeKey: false,
+			}).then((result) => {
+			  if (result.isConfirmed) {
+			    generate_sep(data2, data3);
+			  } else if ( (result.isDismissed) || (result.isDenied) ) {
+			    return false;
+			  }
+			});
+		}
+		else if(type == 'error')
+		{
+			Swal.fire({
+				icon: 'error',
+				title: data1,
+				allowOutsideClick: false,
+				allowEscapeKey: false,
+			}).then((result) => {
+				if ((result.isConfirmed) || (result.isDismissed) || (result.isDenied))
+				{
+					block_all('t')
+				}
+			});
+		}
+		else if(type == 'error_close')
+		{
+			Swal.fire({
+				icon: 'error',
+				title: data1,
+				allowOutsideClick: false,
+				allowEscapeKey: false,
+			}).then((result) => {
+				if ((result.isConfirmed) || (result.isDismissed) || (result.isDenied))
+				{
+					window.close();
+				}
+			});
+		}
+		else if(type == 'info')
+		{
+			Swal.fire({
+				title: data1,
+				showCancelButton: false,
+				showConfirmButton: false,
+				allowOutsideClick: false,
+				allowEscapeKey: false,
+				footer: '<img src="images/loading.gif" style="width:50px !important;height:50px !important;float:none;" />'
+			});
+		}
+
+		$(".swal2-confirm").addClass("btn");
+		$(".swal2-cancel").addClass("btn");
+	}
+
+	function showDetailJKN(kode_booking_jkn)
+	{
+		NewWindow2('index.php?mod=webservice_jkn_v2&cmd=popDetailJKN&taskid=-1&kode_booking='+kode_booking_jkn, 'jkn', '800', '600', 'yes');
+	}
+
+	function check_is_mjkn() {
+		if('{VAUTO_JKN}' == 't') // merupakan janji JKN
+		{
+			$(".pilih-pilihan").attr('disabled','disabled');
+		}
+	}
+
+	function check_session() {
+		if(isJson('{VJSON_SESS_JKN}')){
+			var json_sess = JSON.parse('{VJSON_SESS_JKN}');
+			if(json_sess.kode_booking_jkn != ''){ // bila sudah pernah berhasil tambah antrean
+				set_status_jkn('200', json_sess.kode_booking_jkn);
+				if(json_sess.jkn_from == 'rujukan'){
+					$(".pilih_sep").attr('disabled','disabled');
+					$("#no_rujukan_session").val(json_sess.no_rujukan);
+					$("#poli_tujuan_session").val(json_sess.poli_tujuan);
+				}
+				else if(json_sess.jkn_from == 'sep'){
+					$(".pilih_rujukan").attr('disabled','disabled');
+					$("#no_rujukan_session").val(json_sess.no_rujukan);
+					$("#poli_tujuan_session").val(json_sess.poli_tujuan);
+				}
+			}
+		}
+		// alert('{VJSON_SESS_VCLAIM}');
+		if(isJson('{VJSON_SESS_VCLAIM}')){
+			var json_sess_vclaim = JSON.parse('{VJSON_SESS_VCLAIM}');
+			console.log(json_sess_vclaim);
+			if(json_sess_vclaim.no_sjp != ''){ // bila sudah pernah berhasil bikin SEP
+				showSwal('error_close', "SEP sudah terbentuk dengan nomor "+json_sess_vclaim.no_sjp);
+			}
+		}
+	}
+</script>
+<!-- END : bpjs/auto_sep_patient.html -->

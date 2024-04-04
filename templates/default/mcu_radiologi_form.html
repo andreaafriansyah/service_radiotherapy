@@ -1,0 +1,71 @@
+<!-- START: mcu_radiologi_form.html -->
+
+<script type="text/javascript">
+	function add_item (mycheck, myrsid, myname, myharga, mycost_dr, mysales_rs, mycost_jp)
+	{
+		if (mycheck == true)
+			window.opener.add_item_rad(myrsid, myname, myharga, mycost_dr, mysales_rs, mycost_jp, '');
+		else
+			window.opener.removeItemRad(myrsid);
+	}
+
+	function check_yg_sudah_pilih()
+	{
+		var checked_rsid = window.opener.document.getElementById("rad_rsid").value;
+		var arr_rsid = checked_rsid.split(',');
+		var countrsid = arr_rsid.length;
+
+		for (i = 1; i <= countrsid; i++)
+		{
+			if (arr_rsid[i] > 0)
+				document.getElementById('p'+arr_rsid[i]).checked = true;
+		}
+	}
+
+	check_yg_sudah_pilih();
+</script>
+
+<body>
+	<form class="forms" method="post" name="frm" action="?mod=mcu1&cmd=mcu_rad_param_page&mpid={MPID}&{SID}">
+		<header>
+			<img src="images/edit_modify.gif" width="32" height="32" align="absmiddle" />
+			{{RADIOLOGI TEST}}
+		</header>
+
+		<div class="padding-10 form-bg">
+	        <fieldset class="hlf">
+	            <div>
+	                <label class="float-fix">{{Group}}</label>
+	                {CMBGROUP}
+	            </div>
+	        </fieldset>
+	        <fieldset class="hlf">
+	            <div>
+	                <label class="float-fix">{{Test}}</label>
+	                <input type="text" name="test" value="{VTEST}">
+	            </div>
+	        </fieldset>
+	    </div>
+
+		<footer>
+	    	<input class="btn btn-default" type="button" name="submitBtn2" value="{{Tutup}}" onClick="window.close();" />
+        	<input type="submit" name="tampil" value="{{Cari}}" class="btn btn-primary">			
+		</footer>
+
+		<table width="100%" class="typ2 strp">
+			<tbody>
+			    <!-- BEGIN DYNAMIC BLOCK: row -->
+			    <tr> 
+			    	<td>{P}</td>
+			    </tr>
+			    <!-- END DYNAMIC BLOCK: row -->
+			</tbody>
+		</table>
+
+		<footer>
+	    	<input class="btn btn-default" type="button" name="submitBtn2" value="{{Tutup}}" onClick="window.close();" />
+	    </footer>
+	</form>
+</body>
+
+<!-- END: mcu_radiologi_form.html -->

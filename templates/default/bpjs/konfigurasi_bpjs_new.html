@@ -1,0 +1,148 @@
+<!-- START : bpjs/konfigurasi_bpjs_new.html -->
+<style>
+    .label {
+	text-transform:unset;
+	background-color:#eaf2f8 !important;
+	font-weight:bold;
+    }
+
+    .alert-warning {
+        border-color: #dfb56c;
+        color: #826430;
+        background-color: #efe1b3;
+    }
+
+    .alert {
+        margin-bottom: 20px;
+        margin-top: 0;
+        color: #675100;
+        border-width: 0;
+        border-left-width: 5px;
+        padding: 10px;
+        border-radius: 0;
+        -webkit-border-radius: 0;
+        -moz-border-radius: 0;
+    }
+    #legend1 {
+        display: none;
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        width: 100%;
+        z-index: 100000;
+	text-transform: unset !important;
+    }
+	
+    td {
+	text-transform: unset !important;
+    }
+
+    p {
+	line-height: 14pt;
+    }
+</style>
+<div class="general-container">
+        <form id="form" class="forms" action="?mod=verifikasi_bpjs_new&cmd=save_konfigurasi_new&tipe={tipe}" method="POST" style="width:100%;">
+                <header>
+			Konfigurasi Bridging BPJS {judul}
+			<a style="font-size: 8pt;float:right;cursor:pointer;" class="fas fa-question-circle" onclick="show_tooltip(1);"> </a>
+		</header>
+                <div class="form-bg padding-10">
+	            <table width="100%" class="typ1 strp">
+			<thead>
+			<tr>
+				<th width="20%">{{Konfigurasi}}</th>
+				<th width="50%">{{Data}}</th>
+				<th>{{Keterangan}}</th>
+			</tr>
+			</thead>
+			<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr>
+				<td class="label">{vdescription}</td>
+				<td>
+					<input type="text" style="width:100%" name="{vconfname}" id="{vconfname}" value="{vdata}" class="ipt">
+				</td>
+				<td style="text-transform:unset;">
+					<b>Tipe Data :</b> {vdata_type}
+				</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+			</tbody>
+		    </table>
+		</div>
+		<footer>
+			<label style="float: left; border: 2px solid #205E61; background: #AAE3E2; padding: 3px; color: #205E61; font-weight: bold;border-radius: 5px; display: {disp_vclaim};">
+				Versi
+				<input type="text" name="versi_vclaim" id="versi_vclaim" value="{versi_vclaim}" style="margin-left :10px;background-color: DEFCF9; border:1px solid #3F979B;border-radius: 5px;">
+			</label>
+			<label style="float: left; border: 2px solid #205E61; background: #AAE3E2; padding: 3px; color: #205E61; font-weight: bold;border-radius: 5px; display: {disp_eklaim};">
+				Versi
+				<input type="text" name="versi_eclaim" id="versi_eclaim" value="{versi_eclaim}" style="margin-left :10px;background-color: DEFCF9; border:1px solid #3F979B;border-radius: 5px;">
+			</label>
+			<label style="float: left; border: 2px solid #205E61; background: #AAE3E2; padding: 3px; color: #205E61; font-weight: bold;border-radius: 5px; display: {disp_apli};">
+				Versi
+				<input type="text" name="versi_apli" id="versi_apli" value="{versi_apli}" style="margin-left :10px;background-color: DEFCF9; border:1px solid #3F979B;border-radius: 5px;">
+			</label>
+			<label style="float: left; border: 2px solid #205E61; background: #AAE3E2; padding: 3px; color: #205E61; font-weight: bold;border-radius: 5px; display: {disp_mjkn};">
+				Versi
+				<input type="text" name="versi_mjkn" id="versi_mjkn" value="{versi_mjkn}" style="margin-left :10px;background-color: DEFCF9; border:1px solid #3F979B;border-radius: 5px;">
+			</label>
+			<input id="btn-edit" name="tampil" class="btn btn-default btn-small" type="button" value="Edit Konfigurasi"/>
+			<input id="btn-batal" style="display: none;" name="tampil" class="btn btn-default btn-small" type="button" value="Batal"/>
+			<input id="btn-lihat" name="tampil" class="btn btn-primary btn-small" type="submit" value="Simpan"/>
+		</footer>
+	</form>
+</div>
+
+<div id="legend1" style="display: none;">
+    <div class="legend-container">
+        <table width="100%" class="typ2">
+            <tbody>
+                <tr>
+                    <td>
+                        <div class="alert alert-warning" style="text-align: justify;">
+                          <strong><i class="fa fa-info-circle"></i> Penjelasan Fitur : </strong>
+                          <br>
+                          <b><p id="notif"></p></b>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+<script type="text/javascript">
+    $('.ipt').attr('readonly', true);
+    $('.ipt').css('cursor','not-allowed');
+
+    $( "#btn-edit" ).on( "click", function() {
+        $('.ipt').each(function(i, obj) {
+            $(this).attr('readonly', false);
+	    $(this).css('cursor','auto');
+        });
+        $("#btn-batal").show();
+        $("#btn-edit").hide();
+    });
+
+     $( "#btn-batal" ).on( "click", function() {
+        $('.ipt').each(function(i, obj) {
+            $(this).attr('readonly', true);
+	    $('.ipt').css('cursor','not-allowed');
+        });
+        $("#btn-batal").hide();
+        $("#btn-edit").show();
+    });
+	
+    function show_tooltip(tipe)
+    {
+        $("#legend1").slideToggle();
+        if (tipe==1) {
+            document.getElementById('notif').innerHTML = '- Klik tombol "EDIT KONFIGURASI" untuk melakukan perubahan data <br>';
+	    document.getElementById('notif').innerHTML += '- Harap isi data sesuai keterangan dan tipe data setiap konfigurasinya <br>';
+	    document.getElementById('notif').innerHTML += '- Apabila terdapat <i>alert</i> gagal akibat "Permission file konfigurasi", perubahan selain settingan yang dicantumkan pada <i>alert</i> tersebut tetap akan terubah';
+        }
+    }
+</script>
+<!-- END : bpjs/konfigurasi_bpjs_new.html -->

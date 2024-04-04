@@ -1,0 +1,74 @@
+<!-- diagnosa_keperawatan-->
+<script>
+    function pilih(tipe, diag)
+    {
+        if(tipe=='a') myobj = 'assesment';
+        else myobj = 'intruksi';
+        //else myobj = 'planning';
+
+        var currtxt = window.opener.$("#"+myobj).val();
+
+        if(currtxt=='') currtxt = diag;
+        else currtxt = currtxt + '\n' + diag
+
+        window.opener.$("#"+myobj).val(currtxt);
+        window.opener.$("#"+myobj).trigger("change");
+    }
+</script>
+
+
+<div class="general-container">
+
+
+    <form name="frm" id="frm" action="?mod={MOD}&cmd=diagnosa_keperawatan&from={from}" method="post" class="forms">
+        <header>Diagnosa Keperawatan</header>
+        <div class="padding-10 form-bg">
+            <fieldset  class="hlf">
+                <div>
+                    <label>{{Tipe}}</label>
+                    {CMBTIPE}
+                </div>
+            </fieldset>
+            <fieldset  class="hlf">
+                <div>
+                    <label>{{Kode/Diagnosa}}</label>
+                    <input type="text" value="{CARI}" name="cari" />
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <div class="left">
+                <input class="btn btn-default" type="button" value="Tambah" name="tambah" id="tambah" onclick="window.location.replace('?mod=masterdata_ruprak&cmd=edit_diagnosa_perawat')" style="display:{DISP}" /></td>
+            </div>
+            <input class="btn btn-primary" type="submit" value="Search" name="search" />&nbsp;
+        </footer>
+    </form>
+
+    <table width="100%" class="typ1 strp">
+        <thead>
+          <tr>
+            <th>Tipe</th>
+            <th>Domain</th>
+            <th>Kode</th>
+            <th>Diagnosa</th>
+            <th>Pilih</th>
+          </tr>
+        </thead>
+        <tbody>
+          <!-- BEGIN DYNAMIC BLOCK: row -->
+          <tr>
+            <td>{TIPE}</td>
+            <td>{DOMAIN}</td>
+            <td align="center">{KODE}<input type="hidden" id="kode_{KID}" value="{KODE}"></td>
+            <td>{DIAGNOSA}<input type="hidden" id="diagnosa_{KID}" value="{DIAGNOSA}"></td>
+            <td align="center">
+                {BTNPILIH}
+            <input class="btn btn-small btn-default" type="button" value="Edit" onClick="window.location.replace('?mod=masterdata_ruprak&cmd=edit_diagnosa_perawat&kid={KID}')" style="display:{DISP}" /></td>
+          </tr>
+          <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+    </table>
+
+</div>
+
+<!-- diagnosa_keperawatan-->

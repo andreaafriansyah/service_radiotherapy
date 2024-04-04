@@ -1,0 +1,1676 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<!-- start detail.html -->
+<html>
+<head>
+<title>teraMedik : Healthcare Informatics</title>
+<meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1" />
+ <!-- start head.html -->
+
+    <!-- B: V3 -->
+	<style type="text/css">
+      @import url("assets/styles/reset.css");
+      @import url("assets/styles/frame.css");
+    </style>
+	<style type="text/css" media="print">
+      @import url("assets/styles/print.css");
+    </style>
+    <link title=win2k-1 media=all href="images/calendar2-blue.css" type=text/css rel=stylesheet>
+    
+	<script src="images/calendar2.js" type="text/javascript"></script>
+    <script src="images/calendar2-en.js" type="text/javascript"></script>
+    <script src="images/calendar2-start.js" type="text/javascript"></script>
+    <script src="images/adm.js"></script>
+    <script language="JavaScript" src="images/popUp.js"></script>
+    
+    <script type="text/javascript" src="assets/scripts/jquery.js" language="javascript"></script>
+    <!--script type="text/javascript" src="assets/scripts/jquery-1.4.2.min.js" language="javascript"></script-->
+    <script type="text/javascript" src="assets/scripts/freezetables.js" language="javascript"></script>
+    <script type="text/javascript" src="assets/scripts/droppy.js" language="javascript"></script>
+    <script type="text/javascript" src="assets/scripts/jquery.json-2.2.js"></script>
+	<script type="text/javascript" src="assets/scripts/jquery.hotkeys.js"></script>
+	<!--script type="text/javascript" src="assets/scripts/shortcut.js" language="javascript"></script-->
+	<script type="text/javascript" src="assets/scripts/jquery.validate.js"></script>
+		
+	<!-- auto complete text box -->
+    <script src="assets/scripts/bsn.AutoSuggest_2.1.3.js"></script>
+    <link rel="stylesheet" type="text/css" href="assets/styles/autosuggest_inquisitor.css">
+	
+    <link rel="stylesheet" href="assets/styles/autocomplete_cx.css" type="text/css" />
+    <script type="text/javascript" src="assets/scripts/autocomplete_custom_by_cx.js"></script>
+    <script type="text/javascript">
+    
+      window.onload = function(){
+        $("tr:nth-child(even)").addClass("even");
+        $("tr:nth-child(odd)").addClass("odd");
+      };
+    
+      $(document).ready(function() {
+        $('.submenu').droppy();
+            $("#listing tr:odd").addClass("odd"); 
+            $("#listing tr:even").addClass("even"); 	
+      });
+    </script>
+    <!-- E: V3 -->
+    
+<!-- end head.html -->
+
+</head>
+<body>
+  
+
+ <!-- start laporan_penjualan_barang_perobat.html -->
+<style type="text/css">	
+	table.bdr1 {border: 1px solid #000 !important;}
+	table.pad th { padding: 5px 8px;}
+	table.bdr1 th {border: 1px solid #000 !important;}
+	table.bdr1 td {border: 1px solid #000 !important;}
+	
+	@media print {
+		#previews {
+			margin-top: 15px;
+		}		
+	}
+</style>
+
+
+<div id="previews">
+<h2>
+    Laporan Penjualan Obat Per Dokter <br />
+    
+    <span>Tanggal : 14-03-2016 s.d. 17-03-2016</span>
+</h2>
+
+<table width="100%" class="bdr1 pad" border="1">
+    <thead>
+    <tr>
+        <th rowspan="2" >Tanggal</th>
+        <th rowspan="2">Departemen</th>
+        <th rowspan="2">Gudang</th>
+        <th rowspan="2" >User</th>
+        <th rowspan="2">Kode Item</th>
+        <th rowspan="2">NamaItem</th>
+        <th rowspan="2">Satuan</th>
+        <th rowspan="2" >Jumlah</th>
+        <th rowspan="2">Subtotal</th>
+        <th colspan="3">Pasien</th>
+        <th colspan="2">Dokter</th>
+        <th colspan="2">Dokter</th>
+        <th rowspan="2" style="display:none">Pabrik</th>
+    </tr>
+    <tr>
+		<th>No Reg</th>
+        <th>Penjamin</th>
+        <th>No RM</th>
+        <th>Nama</th>
+        <th>Nama</th>
+        <th>No.Resep</th>
+    </tr>
+    </thead>
+    <tbody>
+   
+    <tr><td colspan="15"><strong>LUKMANA LOKARJANA., SPB.KBD. DR.</strong></td></tr>
+    <tr>
+        <td align="center">14-03-2016</td>
+        <td>VIP :BIMA[VIP1]</td>
+        <td>INSTALASI FARMASI RAWAT JALAN</td>
+        <td></td>
+        <td>ALK00029</td>
+        <td>BLOOD SET NIPRO</td>
+        <td>PCS</td>
+        <td align="right">2</td>
+        <td align="right">63.420</td>
+        <td align="center">1603140250</td>
+        <td align="center">JKN</td>
+        <td align="center">09-06-38</td>
+        <td>YENI</td>
+        <td>Lukmana Lokarjana., SpB.KBD. dr.</td>
+        <td align="center">R20160303904</td>
+        <td style="display:none"></td>
+        <td style="display:none">NIPRO</td>
+    </tr>
+    
+    
+    <tr>
+        <td align="center">14-03-2016</td>
+        <td>VIP :BIMA[VIP1]</td>
+        <td>INSTALASI FARMASI RAWAT JALAN</td>
+        <td></td>
+        <td>OBT01737</td>
+        <td>RINGER LACTAT(RL) 500 ML WIDATRA</td>
+        <td>BTL</td>
+        <td align="right">3</td>
+        <td align="right">48.143</td>
+        <td align="center">1603140250</td>
+        <td align="center">JKN</td>
+        <td align="center">09-06-38</td>
+        <td>YENI</td>
+        <td>Lukmana Lokarjana., SpB.KBD. dr.</td>
+        <td align="center">R20160303904</td>
+        <td style="display:none"></td>
+        <td style="display:none">WIDATRA BHAKTI</td>
+    </tr>
+    
+    
+    <tr>
+        <td align="center">14-03-2016</td>
+        <td>VIP :BIMA[VIP1]</td>
+        <td>INSTALASI FARMASI RAWAT JALAN</td>
+        <td></td>
+        <td>ALK00004</td>
+        <td>ABBOCATH NO 18 FLASHREMEDI</td>
+        <td>PCS</td>
+        <td align="right">1</td>
+        <td align="right">21.125</td>
+        <td align="center">1603140250</td>
+        <td align="center">JKN</td>
+        <td align="center">09-06-38</td>
+        <td>YENI</td>
+        <td>Lukmana Lokarjana., SpB.KBD. dr.</td>
+        <td align="center">R20160303904</td>
+        <td style="display:none"></td>
+        <td style="display:none">REMEDI</td>
+    </tr>
+    
+    
+    <tr>
+        <td align="center">14-03-2016</td>
+        <td>VIP :BIMA[VIP1]</td>
+        <td>INSTALASI FARMASI RAWAT JALAN</td>
+        <td></td>
+        <td>ALK00421</td>
+        <td>REMEDISOFT IV 6X8 CM</td>
+        <td>PCS</td>
+        <td align="right">1</td>
+        <td align="right">3.550</td>
+        <td align="center">1603140250</td>
+        <td align="center">JKN</td>
+        <td align="center">09-06-38</td>
+        <td>YENI</td>
+        <td>Lukmana Lokarjana., SpB.KBD. dr.</td>
+        <td align="center">R20160303904</td>
+        <td style="display:none"></td>
+        <td style="display:none">REMEDI</td>
+    </tr>
+    
+    
+    <tr>
+        <td align="center">14-03-2016</td>
+        <td>VIP :BIMA[VIP1]</td>
+        <td>INSTALASI FARMASI RAWAT JALAN</td>
+        <td></td>
+        <td>OBT00231</td>
+        <td>CEFEPIME 1 GR INJ (+)</td>
+        <td>VIAL</td>
+        <td align="right">1</td>
+        <td align="right">55.500</td>
+        <td align="center">1603140250</td>
+        <td align="center">JKN</td>
+        <td align="center">09-06-38</td>
+        <td>YENI</td>
+        <td>Lukmana Lokarjana., SpB.KBD. dr.</td>
+        <td align="center">R20160303904</td>
+        <td style="display:none"></td>
+        <td style="display:none">DARYA VARIA</td>
+    </tr>
+    
+    
+    <tr>
+        <td align="center">14-03-2016</td>
+        <td>VIP :BIMA[VIP1]</td>
+        <td>INSTALASI FARMASI RAWAT JALAN</td>
+        <td></td>
+        <td>ALK00116</td>
+        <td>DISP SYRINGE WITH NEEDLE 10CC (+)</td>
+        <td>PCS</td>
+        <td align="right">1</td>
+        <td align="right">2.738</td>
+        <td align="center">1603140250</td>
+        <td align="center">JKN</td>
+        <td align="center">09-06-38</td>
+        <td>YENI</td>
+        <td>Lukmana Lokarjana., SpB.KBD. dr.</td>
+        <td align="center">R20160303904</td>
+        <td style="display:none"></td>
+        <td style="display:none">TERUMO</td>
+    </tr>
+    
+    
+    <tr>
+        <td align="center">14-03-2016</td>
+        <td>VIP :BIMA[VIP1]</td>
+        <td>INSTALASI FARMASI RAWAT JALAN</td>
+        <td></td>
+        <td>ALK00117</td>
+        <td>DISP SYRINGE WITH NEEDLE 1CC (+)</td>
+        <td>PCS</td>
+        <td align="right">1</td>
+        <td align="right">2.425</td>
+        <td align="center">1603140250</td>
+        <td align="center">JKN</td>
+        <td align="center">09-06-38</td>
+        <td>YENI</td>
+        <td>Lukmana Lokarjana., SpB.KBD. dr.</td>
+        <td align="center">R20160303904</td>
+        <td style="display:none"></td>
+        <td style="display:none">TERUMO</td>
+    </tr>
+    
+    
+    <tr>
+        <td align="center">14-03-2016</td>
+        <td>VIP :BIMA[VIP1]</td>
+        <td>INSTALASI FARMASI RAWAT JALAN</td>
+        <td></td>
+        <td>OBT02149</td>
+        <td>AQUA PRO 50 ML INJ ETHICA</td>
+        <td>VIAL</td>
+        <td align="right">1</td>
+        <td align="right">17.000</td>
+        <td align="center">1603140250</td>
+        <td align="center">JKN</td>
+        <td align="center">09-06-38</td>
+        <td>YENI</td>
+        <td>Lukmana Lokarjana., SpB.KBD. dr.</td>
+        <td align="center">R20160303904</td>
+        <td style="display:none"></td>
+        <td style="display:none">ETHICA</td>
+    </tr>
+    
+    
+    <tr>
+        <td align="center">14-03-2016</td>
+        <td>VIP :BIMA[VIP1]</td>
+        <td>INSTALASI FARMASI RAWAT INAP</td>
+        <td></td>
+        <td>OBT02123</td>
+        <td>YAL</td>
+        <td>PCS</td>
+        <td align="right">1</td>
+        <td align="right">121.500</td>
+        <td align="center">1603140250</td>
+        <td align="center">JKN</td>
+        <td align="center">09-06-38</td>
+        <td>YENI</td>
+        <td>Lukmana Lokarjana., SpB.KBD. dr.</td>
+        <td align="center">R20160304033</td>
+        <td style="display:none"></td>
+        <td style="display:none">Lain-Lain</td>
+    </tr>
+    
+    
+    <tr>
+        <td align="center">14-03-2016</td>
+        <td>VIP :BIMA[VIP1]</td>
+        <td>DEPO OK</td>
+        <td></td>
+        <td>ALK00458</td>
+        <td>SPINAL NEEDLE 26G</td>
+        <td>PCS</td>
+        <td align="right">1</td>
+        <td align="right">46.750</td>
+        <td align="center">1603140250</td>
+        <td align="center">JKN</td>
+        <td align="center">09-06-38</td>
+        <td>YENI</td>
+        <td>Lukmana Lokarjana., SpB.KBD. dr.</td>
+        <td align="center">I20160300098</td>
+        <td style="display:none"></td>
+        <td style="display:none">B BRAUND</td>
+    </tr>
+    
+    
+    <tr>
+        <td align="center">14-03-2016</td>
+        <td>VIP :BIMA[VIP1]</td>
+        <td>DEPO OK</td>
+        <td></td>
+        <td>ALK00119</td>
+        <td>DISP SYRINGE WITH NEEDLE 3CC (+)</td>
+        <td>PCS</td>
+        <td align="right">1</td>
+        <td align="right">1.201</td>
+        <td align="center">1603140250</td>
+        <td align="center">JKN</td>
+        <td align="center">09-06-38</td>
+        <td>YENI</td>
+        <td>Lukmana Lokarjana., SpB.KBD. dr.</td>
+        <td align="center">I20160300098</td>
+        <td style="display:none"></td>
+        <td style="display:none">TERUMO</td>
+    </tr>
+    
+    
+    <tr>
+        <td align="center">14-03-2016</td>
+        <td>VIP :BIMA[VIP1]</td>
+        <td>DEPO OK</td>
+        <td></td>
+        <td>ALK00120</td>
+        <td>DISP SYRINGE WITH NEEDLE 5CC (+)</td>
+        <td>PCS</td>
+        <td align="right">1</td>
+        <td align="right">1.685</td>
+        <td align="center">1603140250</td>
+        <td align="center">JKN</td>
+        <td align="center">09-06-38</td>
+        <td>YENI</td>
+        <td>Lukmana Lokarjana., SpB.KBD. dr.</td>
+        <td align="center">I20160300098</td>
+        <td style="display:none"></td>
+        <td style="display:none">TERUMO</td>
+    </tr>
+    
+    
+    <tr>
+        <td align="center">14-03-2016</td>
+        <td>VIP :BIMA[VIP1]</td>
+        <td>DEPO OK</td>
+        <td></td>
+        <td>ALK00116</td>
+        <td>DISP SYRINGE WITH NEEDLE 10CC (+)</td>
+        <td>PCS</td>
+        <td align="right">2</td>
+        <td align="right">4.476</td>
+        <td align="center">1603140250</td>
+        <td align="center">JKN</td>
+        <td align="center">09-06-38</td>
+        <td>YENI</td>
+        <td>Lukmana Lokarjana., SpB.KBD. dr.</td>
+        <td align="center">I20160300098</td>
+        <td style="display:none"></td>
+        <td style="display:none">TERUMO</td>
+    </tr>
+    
+    
+    <tr>
+        <td align="center">14-03-2016</td>
+        <td>VIP :BIMA[VIP1]</td>
+        <td>DEPO OK</td>
+        <td></td>
+        <td>ALK00176</td>
+        <td>FOLLEY CATHETER 2WAY NO 16 REMEDI</td>
+        <td>PCS</td>
+        <td align="right">1</td>
+        <td align="right">26.125</td>
+        <td align="center">1603140250</td>
+        <td align="center">JKN</td>
+        <td align="center">09-06-38</td>
+        <td>YENI</td>
+        <td>Lukmana Lokarjana., SpB.KBD. dr.</td>
+        <td align="center">I20160300098</td>
+        <td style="display:none"></td>
+        <td style="display:none">PRO DEVICE</td>
+    </tr>
+    
+    
+    <tr>
+        <td align="center">14-03-2016</td>
+        <td>VIP :BIMA[VIP1]</td>
+        <td>DEPO OK</td>
+        <td></td>
+        <td>ALK00215</td>
+        <td>HANDSCOEN T-GLOVE STERIL NO. 7</td>
+        <td>PCS</td>
+        <td align="right">6</td>
+        <td align="right">94.878</td>
+        <td align="center">1603140250</td>
+        <td align="center">JKN</td>
+        <td align="center">09-06-38</td>
+        <td>YENI</td>
+        <td>Lukmana Lokarjana., SpB.KBD. dr.</td>
+        <td align="center">I20160300098</td>
+        <td style="display:none"></td>
+        <td style="display:none">TUNAS</td>
+    </tr>
+    
+    
+    <tr>
+        <td align="center">14-03-2016</td>
+        <td>VIP :BIMA[VIP1]</td>
+        <td>DEPO OK</td>
+        <td></td>
+        <td>ALK00091</td>
+        <td>CURASPON TAMPON</td>
+        <td>PCS</td>
+        <td align="right">1</td>
+        <td align="right">158.125</td>
+        <td align="center">1603140250</td>
+        <td align="center">JKN</td>
+        <td align="center">09-06-38</td>
+        <td>YENI</td>
+        <td>Lukmana Lokarjana., SpB.KBD. dr.</td>
+        <td align="center">I20160300098</td>
+        <td style="display:none"></td>
+        <td style="display:none">GELITA</td>
+    </tr>
+    
+    
+    <tr>
+        <td align="center">14-03-2016</td>
+        <td>VIP :BIMA[VIP1]</td>
+        <td>DEPO OK</td>
+        <td></td>
+        <td>ALK00531</td>
+        <td>URINE BAG </td>
+        <td>PCS</td>
+        <td align="right">1</td>
+        <td align="right">11.000</td>
+        <td align="center">1603140250</td>
+        <td align="center">JKN</td>
+        <td align="center">09-06-38</td>
+        <td>YENI</td>
+        <td>Lukmana Lokarjana., SpB.KBD. dr.</td>
+        <td align="center">I20160300098</td>
+        <td style="display:none"></td>
+        <td style="display:none">FRESCO</td>
+    </tr>
+    
+    
+    <tr>
+        <td align="center">14-03-2016</td>
+        <td>VIP :BIMA[VIP1]</td>
+        <td>DEPO OK</td>
+        <td></td>
+        <td>ALK00073</td>
+        <td>CHROMIC CATGUT APEX 0 CAT 40-0</td>
+        <td>PCS</td>
+        <td align="right">1</td>
+        <td align="right">71.500</td>
+        <td align="center">1603140250</td>
+        <td align="center">JKN</td>
+        <td align="center">09-06-38</td>
+        <td>YENI</td>
+        <td>Lukmana Lokarjana., SpB.KBD. dr.</td>
+        <td align="center">I20160300098</td>
+        <td style="display:none"></td>
+        <td style="display:none">APEX SUTURE</td>
+    </tr>
+    
+    
+    <tr>
+        <td align="center">14-03-2016</td>
+        <td>VIP :BIMA[VIP1]</td>
+        <td>DEPO OK</td>
+        <td></td>
+        <td>ALK00074</td>
+        <td>CHROMIC CATGUT APEX 1</td>
+        <td>PCS</td>
+        <td align="right">1</td>
+        <td align="right">83.875</td>
+        <td align="center">1603140250</td>
+        <td align="center">JKN</td>
+        <td align="center">09-06-38</td>
+        <td>YENI</td>
+        <td>Lukmana Lokarjana., SpB.KBD. dr.</td>
+        <td align="center">I20160300098</td>
+        <td style="display:none"></td>
+        <td style="display:none">APEX SUTURE</td>
+    </tr>
+    
+    
+    <tr>
+        <td align="center">14-03-2016</td>
+        <td>VIP :BIMA[VIP1]</td>
+        <td>DEPO OK</td>
+        <td></td>
+        <td>ALK00046</td>
+        <td>CATGUT CHROMIC 2/0 HR 26</td>
+        <td>PCS</td>
+        <td align="right">1</td>
+        <td align="right">85.938</td>
+        <td align="center">1603140250</td>
+        <td align="center">JKN</td>
+        <td align="center">09-06-38</td>
+        <td>YENI</td>
+        <td>Lukmana Lokarjana., SpB.KBD. dr.</td>
+        <td align="center">I20160300098</td>
+        <td style="display:none"></td>
+        <td style="display:none">SMI</td>
+    </tr>
+    
+    
+    <tr>
+        <td align="center">14-03-2016</td>
+        <td>VIP :BIMA[VIP1]</td>
+        <td>DEPO OK</td>
+        <td></td>
+        <td>OBT01737</td>
+        <td>RINGER LACTAT(RL) 500 ML WIDATRA</td>
+        <td>BTL</td>
+        <td align="right">3</td>
+        <td align="right">47.643</td>
+        <td align="center">1603140250</td>
+        <td align="center">JKN</td>
+        <td align="center">09-06-38</td>
+        <td>YENI</td>
+        <td>Lukmana Lokarjana., SpB.KBD. dr.</td>
+        <td align="center">I20160300098</td>
+        <td style="display:none"></td>
+        <td style="display:none">WIDATRA BHAKTI</td>
+    </tr>
+    
+    
+    <tr>
+        <td align="center">14-03-2016</td>
+        <td>VIP :BIMA[VIP1]</td>
+        <td>DEPO OK</td>
+        <td></td>
+        <td>OBT01694</td>
+        <td>REGIVELL INJ</td>
+        <td>VIAL</td>
+        <td align="right">1</td>
+        <td align="right">48.400</td>
+        <td align="center">1603140250</td>
+        <td align="center">JKN</td>
+        <td align="center">09-06-38</td>
+        <td>YENI</td>
+        <td>Lukmana Lokarjana., SpB.KBD. dr.</td>
+        <td align="center">I20160300098</td>
+        <td style="display:none"></td>
+        <td style="display:none">NOVELL PHARM</td>
+    </tr>
+    
+    
+    <tr>
+        <td align="center">14-03-2016</td>
+        <td>VIP :BIMA[VIP1]</td>
+        <td>DEPO OK</td>
+        <td></td>
+        <td>OBT02172</td>
+        <td>DEXAMETASON INJ INDOFARMA</td>
+        <td>AMP</td>
+        <td align="right">2</td>
+        <td align="right">4.998</td>
+        <td align="center">1603140250</td>
+        <td align="center">JKN</td>
+        <td align="center">09-06-38</td>
+        <td>YENI</td>
+        <td>Lukmana Lokarjana., SpB.KBD. dr.</td>
+        <td align="center">I20160300098</td>
+        <td style="display:none"></td>
+        <td style="display:none">OGB INDOFARMA</td>
+    </tr>
+    
+    
+    <tr>
+        <td align="center">14-03-2016</td>
+        <td>VIP :BIMA[VIP1]</td>
+        <td>DEPO OK</td>
+        <td></td>
+        <td>OBT00973</td>
+        <td>KETOROLAC 30 MG INJ DEXA</td>
+        <td>AMP</td>
+        <td align="right">3</td>
+        <td align="right">25.062</td>
+        <td align="center">1603140250</td>
+        <td align="center">JKN</td>
+        <td align="center">09-06-38</td>
+        <td>YENI</td>
+        <td>Lukmana Lokarjana., SpB.KBD. dr.</td>
+        <td align="center">I20160300098</td>
+        <td style="display:none"></td>
+        <td style="display:none">OGB DEXA</td>
+    </tr>
+    
+    
+    <tr>
+        <td align="center">14-03-2016</td>
+        <td>VIP :BIMA[VIP1]</td>
+        <td>DEPO OK</td>
+        <td></td>
+        <td>OBT01438</td>
+        <td>ONDANSETRON 4 MG/2ML INJ OGB DEXA</td>
+        <td>AMP</td>
+        <td align="right">1</td>
+        <td align="right">6.875</td>
+        <td align="center">1603140250</td>
+        <td align="center">JKN</td>
+        <td align="center">09-06-38</td>
+        <td>YENI</td>
+        <td>Lukmana Lokarjana., SpB.KBD. dr.</td>
+        <td align="center">I20160300098</td>
+        <td style="display:none"></td>
+        <td style="display:none">OGB DEXA</td>
+    </tr>
+    
+    
+    <tr>
+        <td align="center">15-03-2016</td>
+        <td>VIP :BIMA[VIP1]</td>
+        <td>INSTALASI FARMASI RAWAT JALAN</td>
+        <td></td>
+        <td>OBT01540</td>
+        <td>PETHIDIN HCL 50MG/ML INJ</td>
+        <td>AMP</td>
+        <td align="right">1</td>
+        <td align="right">16.989</td>
+        <td align="center">1603140250</td>
+        <td align="center">JKN</td>
+        <td align="center">09-06-38</td>
+        <td>YENI</td>
+        <td>Lukmana Lokarjana., SpB.KBD. dr.</td>
+        <td align="center">R20160304191</td>
+        <td style="display:none"></td>
+        <td style="display:none">KIMIA FARMA</td>
+    </tr>
+    
+    
+    <tr>
+        <td align="center">15-03-2016</td>
+        <td>VIP :BIMA[VIP1]</td>
+        <td>INSTALASI FARMASI RAWAT JALAN</td>
+        <td></td>
+        <td>OBT01190</td>
+        <td>MILOZ 5MG INJ</td>
+        <td>AMP</td>
+        <td align="right">1</td>
+        <td align="right">28.000</td>
+        <td align="center">1603140250</td>
+        <td align="center">JKN</td>
+        <td align="center">09-06-38</td>
+        <td>YENI</td>
+        <td>Lukmana Lokarjana., SpB.KBD. dr.</td>
+        <td align="center">R20160304191</td>
+        <td style="display:none"></td>
+        <td style="display:none">NOVELL PHARM</td>
+    </tr>
+    
+    
+    <tr>
+        <td align="center">15-03-2016</td>
+        <td>VIP :BIMA[VIP1]</td>
+        <td>INSTALASI FARMASI RAWAT JALAN</td>
+        <td></td>
+        <td>OBT00231</td>
+        <td>CEFEPIME 1 GR INJ (+)</td>
+        <td>VIAL</td>
+        <td align="right">2</td>
+        <td align="right">110.500</td>
+        <td align="center">1603140250</td>
+        <td align="center">JKN</td>
+        <td align="center">09-06-38</td>
+        <td>YENI</td>
+        <td>Lukmana Lokarjana., SpB.KBD. dr.</td>
+        <td align="center">R20160304244</td>
+        <td style="display:none"></td>
+        <td style="display:none">DARYA VARIA</td>
+    </tr>
+    
+    
+    <tr>
+        <td align="center">15-03-2016</td>
+        <td>VIP :BIMA[VIP1]</td>
+        <td>INSTALASI FARMASI RAWAT JALAN</td>
+        <td></td>
+        <td>OBT01737</td>
+        <td>RINGER LACTAT(RL) 500 ML WIDATRA</td>
+        <td>BTL</td>
+        <td align="right">3</td>
+        <td align="right">48.143</td>
+        <td align="center">1603140250</td>
+        <td align="center">JKN</td>
+        <td align="center">09-06-38</td>
+        <td>YENI</td>
+        <td>Lukmana Lokarjana., SpB.KBD. dr.</td>
+        <td align="center">R20160304244</td>
+        <td style="display:none"></td>
+        <td style="display:none">WIDATRA BHAKTI</td>
+    </tr>
+    
+    
+    <tr>
+        <td align="center">15-03-2016</td>
+        <td>VIP :BIMA[VIP1]</td>
+        <td>INSTALASI FARMASI RAWAT JALAN</td>
+        <td></td>
+        <td>OBT00454</td>
+        <td>DEXTROSE 5 % 500ML WIDATRA</td>
+        <td>FLS</td>
+        <td align="right">3</td>
+        <td align="right">43.880</td>
+        <td align="center">1603140250</td>
+        <td align="center">JKN</td>
+        <td align="center">09-06-38</td>
+        <td>YENI</td>
+        <td>Lukmana Lokarjana., SpB.KBD. dr.</td>
+        <td align="center">R20160304244</td>
+        <td style="display:none"></td>
+        <td style="display:none">WIDATRA BHAKTI</td>
+    </tr>
+    
+    
+    <tr>
+        <td align="center">15-03-2016</td>
+        <td>VIP :BIMA[VIP1]</td>
+        <td>INSTALASI FARMASI RAWAT JALAN</td>
+        <td></td>
+        <td>ALK00116</td>
+        <td>DISP SYRINGE WITH NEEDLE 10CC (+)</td>
+        <td>PCS</td>
+        <td align="right">4</td>
+        <td align="right">9.452</td>
+        <td align="center">1603140250</td>
+        <td align="center">JKN</td>
+        <td align="center">09-06-38</td>
+        <td>YENI</td>
+        <td>Lukmana Lokarjana., SpB.KBD. dr.</td>
+        <td align="center">R20160304244</td>
+        <td style="display:none"></td>
+        <td style="display:none">TERUMO</td>
+    </tr>
+    
+    
+    <tr>
+        <td align="center">15-03-2016</td>
+        <td>VIP :BIMA[VIP1]</td>
+        <td>INSTALASI FARMASI RAWAT JALAN</td>
+        <td></td>
+        <td>ALK00119</td>
+        <td>DISP SYRINGE WITH NEEDLE 3CC (+)</td>
+        <td>PCS</td>
+        <td align="right">4</td>
+        <td align="right">5.304</td>
+        <td align="center">1603140250</td>
+        <td align="center">JKN</td>
+        <td align="center">09-06-38</td>
+        <td>YENI</td>
+        <td>Lukmana Lokarjana., SpB.KBD. dr.</td>
+        <td align="center">R20160304244</td>
+        <td style="display:none"></td>
+        <td style="display:none">TERUMO</td>
+    </tr>
+    
+    
+    <tr>
+        <td align="center">15-03-2016</td>
+        <td>VIP :BIMA[VIP1]</td>
+        <td>INSTALASI FARMASI RAWAT JALAN</td>
+        <td></td>
+        <td>OBT02283</td>
+        <td>DEXTOFEN INJ</td>
+        <td>AMP</td>
+        <td align="right">2</td>
+        <td align="right">83.000</td>
+        <td align="center">1603140250</td>
+        <td align="center">JKN</td>
+        <td align="center">09-06-38</td>
+        <td>YENI</td>
+        <td>Lukmana Lokarjana., SpB.KBD. dr.</td>
+        <td align="center">R20160304244</td>
+        <td style="display:none"></td>
+        <td style="display:none">DARYA VARIA</td>
+    </tr>
+    
+    
+    <tr>
+        <td align="center">15-03-2016</td>
+        <td>VIP :BIMA[VIP1]</td>
+        <td>INSTALASI FARMASI RAWAT JALAN</td>
+        <td></td>
+        <td>OBT02268</td>
+        <td>OZID INJ (+)</td>
+        <td>VIAL</td>
+        <td align="right">1</td>
+        <td align="right">45.531</td>
+        <td align="center">1603140250</td>
+        <td align="center">JKN</td>
+        <td align="center">09-06-38</td>
+        <td>YENI</td>
+        <td>Lukmana Lokarjana., SpB.KBD. dr.</td>
+        <td align="center">R20160304244</td>
+        <td style="display:none"></td>
+        <td style="display:none">DARYA VARIA</td>
+    </tr>
+    
+    
+    <tr>
+        <td align="center">15-03-2016</td>
+        <td>VIP :BIMA[VIP1]</td>
+        <td>INSTALASI FARMASI RAWAT INAP</td>
+        <td></td>
+        <td>OBT00231</td>
+        <td>CEFEPIME 1 GR INJ (+)</td>
+        <td>VIAL</td>
+        <td align="right">2</td>
+        <td align="right">110.500</td>
+        <td align="center">1603140250</td>
+        <td align="center">JKN</td>
+        <td align="center">09-06-38</td>
+        <td>YENI</td>
+        <td>Lukmana Lokarjana., SpB.KBD. dr.</td>
+        <td align="center">R20160304321</td>
+        <td style="display:none"></td>
+        <td style="display:none">DARYA VARIA</td>
+    </tr>
+    
+    
+    <tr>
+        <td align="center">15-03-2016</td>
+        <td>VIP :BIMA[VIP1]</td>
+        <td>INSTALASI FARMASI RAWAT INAP</td>
+        <td></td>
+        <td>OBT02268</td>
+        <td>OZID INJ (+)</td>
+        <td>VIAL</td>
+        <td align="right">1</td>
+        <td align="right">45.531</td>
+        <td align="center">1603140250</td>
+        <td align="center">JKN</td>
+        <td align="center">09-06-38</td>
+        <td>YENI</td>
+        <td>Lukmana Lokarjana., SpB.KBD. dr.</td>
+        <td align="center">R20160304321</td>
+        <td style="display:none"></td>
+        <td style="display:none">DARYA VARIA</td>
+    </tr>
+    
+    
+    <tr>
+        <td align="center">15-03-2016</td>
+        <td>VIP :BIMA[VIP1]</td>
+        <td>INSTALASI FARMASI RAWAT INAP</td>
+        <td></td>
+        <td>OBT02149</td>
+        <td>AQUA PRO 50 ML INJ ETHICA</td>
+        <td>VIAL</td>
+        <td align="right">1</td>
+        <td align="right">17.000</td>
+        <td align="center">1603140250</td>
+        <td align="center">JKN</td>
+        <td align="center">09-06-38</td>
+        <td>YENI</td>
+        <td>Lukmana Lokarjana., SpB.KBD. dr.</td>
+        <td align="center">R20160304321</td>
+        <td style="display:none"></td>
+        <td style="display:none">ETHICA</td>
+    </tr>
+    
+    
+    <tr>
+        <td align="center">15-03-2016</td>
+        <td>VIP :BIMA[VIP1]</td>
+        <td>INSTALASI FARMASI RAWAT INAP</td>
+        <td></td>
+        <td>ALK00116</td>
+        <td>DISP SYRINGE WITH NEEDLE 10CC (+)</td>
+        <td>PCS</td>
+        <td align="right">3</td>
+        <td align="right">7.214</td>
+        <td align="center">1603140250</td>
+        <td align="center">JKN</td>
+        <td align="center">09-06-38</td>
+        <td>YENI</td>
+        <td>Lukmana Lokarjana., SpB.KBD. dr.</td>
+        <td align="center">R20160304321</td>
+        <td style="display:none"></td>
+        <td style="display:none">TERUMO</td>
+    </tr>
+    
+    
+    <tr>
+        <td align="center">16-03-2016</td>
+        <td>VIP :BIMA[VIP1]</td>
+        <td>INSTALASI FARMASI RAWAT INAP</td>
+        <td></td>
+        <td>OBT02274</td>
+        <td>ARDIUM TAB</td>
+        <td>TAB</td>
+        <td align="right">10</td>
+        <td align="right">97.240</td>
+        <td align="center">1603140250</td>
+        <td align="center">JKN</td>
+        <td align="center">09-06-38</td>
+        <td>YENI</td>
+        <td>Lukmana Lokarjana., SpB.KBD. dr.</td>
+        <td align="center">R20160304499</td>
+        <td style="display:none"></td>
+        <td style="display:none">SERVIER</td>
+    </tr>
+    
+    
+    <tr>
+        <td align="center">16-03-2016</td>
+        <td>VIP :BIMA[VIP1]</td>
+        <td>INSTALASI FARMASI RAWAT INAP</td>
+        <td></td>
+        <td>OBT01934</td>
+        <td>TOFEDEX 25MG TAB</td>
+        <td>TAB</td>
+        <td align="right">10</td>
+        <td align="right">72.000</td>
+        <td align="center">1603140250</td>
+        <td align="center">JKN</td>
+        <td align="center">09-06-38</td>
+        <td>YENI</td>
+        <td>Lukmana Lokarjana., SpB.KBD. dr.</td>
+        <td align="center">R20160304499</td>
+        <td style="display:none"></td>
+        <td style="display:none">LAPI</td>
+    </tr>
+    
+    
+    <tr>
+        <td align="center">16-03-2016</td>
+        <td>VIP :BIMA[VIP1]</td>
+        <td>INSTALASI FARMASI RAWAT INAP</td>
+        <td></td>
+        <td>OBT00235</td>
+        <td>CEFIXIME 200MG CAP</td>
+        <td>CAP</td>
+        <td align="right">10</td>
+        <td align="right">50.930</td>
+        <td align="center">1603140250</td>
+        <td align="center">JKN</td>
+        <td align="center">09-06-38</td>
+        <td>YENI</td>
+        <td>Lukmana Lokarjana., SpB.KBD. dr.</td>
+        <td align="center">R20160304499</td>
+        <td style="display:none"></td>
+        <td style="display:none">OGB DEXA</td>
+    </tr>
+    
+    
+    <tr>
+        <td align="center">16-03-2016</td>
+        <td>VIP :BIMA[VIP1]</td>
+        <td>INSTALASI FARMASI RAWAT INAP</td>
+        <td></td>
+        <td>OBT01389</td>
+        <td>NUTRIFLAM</td>
+        <td>TAB</td>
+        <td align="right">15</td>
+        <td align="right">176.150</td>
+        <td align="center">1603140250</td>
+        <td align="center">JKN</td>
+        <td align="center">09-06-38</td>
+        <td>YENI</td>
+        <td>Lukmana Lokarjana., SpB.KBD. dr.</td>
+        <td align="center">R20160304504</td>
+        <td style="display:none"></td>
+        <td style="display:none">TROPICA MAS</td>
+    </tr>
+    
+    
+    <tr>
+        <td align="center">16-03-2016</td>
+        <td>VIP :BIMA[VIP1]</td>
+        <td>INSTALASI FARMASI RAWAT INAP</td>
+        <td></td>
+        <td>OBT02268</td>
+        <td>OZID INJ (+)</td>
+        <td>VIAL</td>
+        <td align="right">1</td>
+        <td align="right">45.531</td>
+        <td align="center">1603140250</td>
+        <td align="center">JKN</td>
+        <td align="center">09-06-38</td>
+        <td>YENI</td>
+        <td>Lukmana Lokarjana., SpB.KBD. dr.</td>
+        <td align="center">R20160304504</td>
+        <td style="display:none"></td>
+        <td style="display:none">DARYA VARIA</td>
+    </tr>
+    
+    
+    <tr>
+        <td align="center">16-03-2016</td>
+        <td>VIP :BIMA[VIP1]</td>
+        <td>INSTALASI FARMASI RAWAT INAP</td>
+        <td></td>
+        <td>OBT00231</td>
+        <td>CEFEPIME 1 GR INJ (+)</td>
+        <td>VIAL</td>
+        <td align="right">2</td>
+        <td align="right">110.500</td>
+        <td align="center">1603140250</td>
+        <td align="center">JKN</td>
+        <td align="center">09-06-38</td>
+        <td>YENI</td>
+        <td>Lukmana Lokarjana., SpB.KBD. dr.</td>
+        <td align="center">R20160304504</td>
+        <td style="display:none"></td>
+        <td style="display:none">DARYA VARIA</td>
+    </tr>
+    
+    
+    <tr>
+        <td align="center">16-03-2016</td>
+        <td>VIP :BIMA[VIP1]</td>
+        <td>INSTALASI FARMASI RAWAT INAP</td>
+        <td></td>
+        <td>OBT02283</td>
+        <td>DEXTOFEN INJ</td>
+        <td>AMP</td>
+        <td align="right">2</td>
+        <td align="right">83.000</td>
+        <td align="center">1603140250</td>
+        <td align="center">JKN</td>
+        <td align="center">09-06-38</td>
+        <td>YENI</td>
+        <td>Lukmana Lokarjana., SpB.KBD. dr.</td>
+        <td align="center">R20160304504</td>
+        <td style="display:none"></td>
+        <td style="display:none">DARYA VARIA</td>
+    </tr>
+    
+    
+    <tr>
+        <td align="center">16-03-2016</td>
+        <td>VIP :BIMA[VIP1]</td>
+        <td>INSTALASI FARMASI RAWAT INAP</td>
+        <td></td>
+        <td>OBT01737</td>
+        <td>RINGER LACTAT(RL) 500 ML WIDATRA</td>
+        <td>BTL</td>
+        <td align="right">3</td>
+        <td align="right">48.143</td>
+        <td align="center">1603140250</td>
+        <td align="center">JKN</td>
+        <td align="center">09-06-38</td>
+        <td>YENI</td>
+        <td>Lukmana Lokarjana., SpB.KBD. dr.</td>
+        <td align="center">R20160304504</td>
+        <td style="display:none"></td>
+        <td style="display:none">WIDATRA BHAKTI</td>
+    </tr>
+    
+    
+    <tr>
+        <td align="center">16-03-2016</td>
+        <td>VIP :BIMA[VIP1]</td>
+        <td>INSTALASI FARMASI RAWAT INAP</td>
+        <td></td>
+        <td>OBT00454</td>
+        <td>DEXTROSE 5 % 500ML WIDATRA</td>
+        <td>FLS</td>
+        <td align="right">2</td>
+        <td align="right">29.420</td>
+        <td align="center">1603140250</td>
+        <td align="center">JKN</td>
+        <td align="center">09-06-38</td>
+        <td>YENI</td>
+        <td>Lukmana Lokarjana., SpB.KBD. dr.</td>
+        <td align="center">R20160304504</td>
+        <td style="display:none"></td>
+        <td style="display:none">WIDATRA BHAKTI</td>
+    </tr>
+    
+    
+    <tr>
+        <td align="center">16-03-2016</td>
+        <td>VIP :BIMA[VIP1]</td>
+        <td>INSTALASI FARMASI RAWAT INAP</td>
+        <td></td>
+        <td>ALK00116</td>
+        <td>DISP SYRINGE WITH NEEDLE 10CC (+)</td>
+        <td>PCS</td>
+        <td align="right">4</td>
+        <td align="right">9.452</td>
+        <td align="center">1603140250</td>
+        <td align="center">JKN</td>
+        <td align="center">09-06-38</td>
+        <td>YENI</td>
+        <td>Lukmana Lokarjana., SpB.KBD. dr.</td>
+        <td align="center">R20160304504</td>
+        <td style="display:none"></td>
+        <td style="display:none">TERUMO</td>
+    </tr>
+    
+    
+    <tr>
+        <td align="center">16-03-2016</td>
+        <td>VIP :BIMA[VIP1]</td>
+        <td>INSTALASI FARMASI RAWAT INAP</td>
+        <td></td>
+        <td>ALK00119</td>
+        <td>DISP SYRINGE WITH NEEDLE 3CC (+)</td>
+        <td>PCS</td>
+        <td align="right">2</td>
+        <td align="right">2.902</td>
+        <td align="center">1603140250</td>
+        <td align="center">JKN</td>
+        <td align="center">09-06-38</td>
+        <td>YENI</td>
+        <td>Lukmana Lokarjana., SpB.KBD. dr.</td>
+        <td align="center">R20160304504</td>
+        <td style="display:none"></td>
+        <td style="display:none">TERUMO</td>
+    </tr>
+    
+    
+    <tr>
+        <td align="center">17-03-2016</td>
+        <td>VIP :BIMA[VIP1]</td>
+        <td>APOTIK</td>
+        <td></td>
+        <td>OBT01737</td>
+        <td>RINGER LACTAT(RL) 500 ML WIDATRA [Retur]</td>
+        <td>BTL</td>
+        <td align="right">-3</td>
+        <td align="right">-48.143</td>
+        <td align="center">1603140250</td>
+        <td align="center">JKN</td>
+        <td align="center">09-06-38</td>
+        <td>YENI</td>
+        <td>Lukmana Lokarjana., SpB.KBD. dr.</td>
+        <td align="center">RFP-16-0000405</td>
+        <td style="display:none"></td>
+        <td style="display:none">WIDATRA BHAKTI</td>
+    </tr>
+    
+    
+    <tr>
+        <td align="center">17-03-2016</td>
+        <td>VIP :BIMA[VIP1]</td>
+        <td>APOTIK</td>
+        <td></td>
+        <td>ALK00119</td>
+        <td>DISP SYRINGE WITH NEEDLE 3CC (+) [Retur]</td>
+        <td>PCS</td>
+        <td align="right">-1</td>
+        <td align="right">-1.201</td>
+        <td align="center">1603140250</td>
+        <td align="center">JKN</td>
+        <td align="center">09-06-38</td>
+        <td>YENI</td>
+        <td>Lukmana Lokarjana., SpB.KBD. dr.</td>
+        <td align="center">RFP-16-0000405</td>
+        <td style="display:none"></td>
+        <td style="display:none">TERUMO</td>
+    </tr>
+    
+    
+    <tr>
+        <td align="center">17-03-2016</td>
+        <td>VIP :BIMA[VIP1]</td>
+        <td>APOTIK</td>
+        <td></td>
+        <td>ALK00116</td>
+        <td>DISP SYRINGE WITH NEEDLE 10CC (+) [Retur]</td>
+        <td>PCS</td>
+        <td align="right">-2</td>
+        <td align="right">-4.476</td>
+        <td align="center">1603140250</td>
+        <td align="center">JKN</td>
+        <td align="center">09-06-38</td>
+        <td>YENI</td>
+        <td>Lukmana Lokarjana., SpB.KBD. dr.</td>
+        <td align="center">RFP-16-0000405</td>
+        <td style="display:none"></td>
+        <td style="display:none">TERUMO</td>
+    </tr>
+    
+    
+    <tr>
+        <td align="center">17-03-2016</td>
+        <td>VIP :BIMA[VIP1]</td>
+        <td>APOTIK</td>
+        <td></td>
+        <td>OBT02283</td>
+        <td>DEXTOFEN INJ [Retur]</td>
+        <td>AMP</td>
+        <td align="right">-1</td>
+        <td align="right">-41.500</td>
+        <td align="center">1603140250</td>
+        <td align="center">JKN</td>
+        <td align="center">09-06-38</td>
+        <td>YENI</td>
+        <td>Lukmana Lokarjana., SpB.KBD. dr.</td>
+        <td align="center">RFP-16-0000405</td>
+        <td style="display:none"></td>
+        <td style="display:none">DARYA VARIA</td>
+    </tr>
+    
+    
+    <tr>
+        <td align="center">17-03-2016</td>
+        <td>VIP :BIMA[VIP1]</td>
+        <td>APOTIK</td>
+        <td></td>
+        <td>OBT00231</td>
+        <td>CEFEPIME 1 GR INJ (+) [Retur]</td>
+        <td>VIAL</td>
+        <td align="right">-2</td>
+        <td align="right">-110.500</td>
+        <td align="center">1603140250</td>
+        <td align="center">JKN</td>
+        <td align="center">09-06-38</td>
+        <td>YENI</td>
+        <td>Lukmana Lokarjana., SpB.KBD. dr.</td>
+        <td align="center">RFP-16-0000405</td>
+        <td style="display:none"></td>
+        <td style="display:none">DARYA VARIA</td>
+    </tr>
+    
+    
+    <tr>
+        <td align="center">17-03-2016</td>
+        <td>VIP :BIMA[VIP1]</td>
+        <td>APOTIK</td>
+        <td></td>
+        <td>OBT00454</td>
+        <td>DEXTROSE 5 % 500ML WIDATRA [Retur]</td>
+        <td>FLS</td>
+        <td align="right">-3</td>
+        <td align="right">-43.880</td>
+        <td align="center">1603140250</td>
+        <td align="center">JKN</td>
+        <td align="center">09-06-38</td>
+        <td>YENI</td>
+        <td>Lukmana Lokarjana., SpB.KBD. dr.</td>
+        <td align="center">RFP-16-0000405</td>
+        <td style="display:none"></td>
+        <td style="display:none">WIDATRA BHAKTI</td>
+    </tr>
+    
+    
+    <tr>
+        <td align="center">17-03-2016</td>
+        <td>VIP :BIMA[VIP1]</td>
+        <td>INSTALASI FARMASI RAWAT INAP</td>
+        <td></td>
+        <td>OBT00764</td>
+        <td>HAEMOCAIN OINTMENT</td>
+        <td>TUBE</td>
+        <td align="right">1</td>
+        <td align="right">59.281</td>
+        <td align="center">1603140250</td>
+        <td align="center">JKN</td>
+        <td align="center">09-06-38</td>
+        <td>YENI</td>
+        <td>Lukmana Lokarjana., SpB.KBD. dr.</td>
+        <td align="center">R20160304809</td>
+        <td style="display:none"></td>
+        <td style="display:none">GALENIUM</td>
+    </tr>
+    
+    
+    <tr>
+        <td align="center">17-03-2016</td>
+        <td>VIP :NAKULA[VIP2]</td>
+        <td>INSTALASI FARMASI RAWAT JALAN</td>
+        <td></td>
+        <td>OBT01737</td>
+        <td>RINGER LACTAT(RL) 500 ML WIDATRA</td>
+        <td>BTL</td>
+        <td align="right">3</td>
+        <td align="right">48.143</td>
+        <td align="center">1603170144</td>
+        <td align="center">JKN</td>
+        <td align="center">09-07-86</td>
+        <td>PIPIN SUPARTINI</td>
+        <td>Lukmana Lokarjana., SpB.KBD. dr.</td>
+        <td align="center">R20160304899</td>
+        <td style="display:none"></td>
+        <td style="display:none">WIDATRA BHAKTI</td>
+    </tr>
+    
+    
+    <tr>
+        <td align="center">17-03-2016</td>
+        <td>VIP :NAKULA[VIP2]</td>
+        <td>INSTALASI FARMASI RAWAT JALAN</td>
+        <td></td>
+        <td>ALK00029</td>
+        <td>BLOOD SET NIPRO</td>
+        <td>PCS</td>
+        <td align="right">1</td>
+        <td align="right">31.960</td>
+        <td align="center">1603170144</td>
+        <td align="center">JKN</td>
+        <td align="center">09-07-86</td>
+        <td>PIPIN SUPARTINI</td>
+        <td>Lukmana Lokarjana., SpB.KBD. dr.</td>
+        <td align="center">R20160304899</td>
+        <td style="display:none"></td>
+        <td style="display:none">NIPRO</td>
+    </tr>
+    
+    
+    <tr>
+        <td align="center">17-03-2016</td>
+        <td>VIP :NAKULA[VIP2]</td>
+        <td>INSTALASI FARMASI RAWAT JALAN</td>
+        <td></td>
+        <td>ALK00421</td>
+        <td>REMEDISOFT IV 6X8 CM</td>
+        <td>PCS</td>
+        <td align="right">2</td>
+        <td align="right">6.600</td>
+        <td align="center">1603170144</td>
+        <td align="center">JKN</td>
+        <td align="center">09-07-86</td>
+        <td>PIPIN SUPARTINI</td>
+        <td>Lukmana Lokarjana., SpB.KBD. dr.</td>
+        <td align="center">R20160304899</td>
+        <td style="display:none"></td>
+        <td style="display:none">REMEDI</td>
+    </tr>
+    
+    
+    <tr>
+        <td align="center">17-03-2016</td>
+        <td>VIP :NAKULA[VIP2]</td>
+        <td>INSTALASI FARMASI RAWAT JALAN</td>
+        <td></td>
+        <td>ALK00004</td>
+        <td>ABBOCATH NO 18 FLASHREMEDI</td>
+        <td>PCS</td>
+        <td align="right">2</td>
+        <td align="right">41.750</td>
+        <td align="center">1603170144</td>
+        <td align="center">JKN</td>
+        <td align="center">09-07-86</td>
+        <td>PIPIN SUPARTINI</td>
+        <td>Lukmana Lokarjana., SpB.KBD. dr.</td>
+        <td align="center">R20160304899</td>
+        <td style="display:none"></td>
+        <td style="display:none">REMEDI</td>
+    </tr>
+    
+    
+    <tr>
+        <td align="center">17-03-2016</td>
+        <td>VIP :NAKULA[VIP2]</td>
+        <td>INSTALASI FARMASI RAWAT JALAN</td>
+        <td></td>
+        <td>OBT01447</td>
+        <td>ONDANSETRON 8MG/4ML INJ DEXA</td>
+        <td>AMP</td>
+        <td align="right">3</td>
+        <td align="right">33.500</td>
+        <td align="center">1603170144</td>
+        <td align="center">JKN</td>
+        <td align="center">09-07-86</td>
+        <td>PIPIN SUPARTINI</td>
+        <td>Lukmana Lokarjana., SpB.KBD. dr.</td>
+        <td align="center">R20160304899</td>
+        <td style="display:none"></td>
+        <td style="display:none">OGB DEXA</td>
+    </tr>
+    
+    
+    <tr>
+        <td align="center">17-03-2016</td>
+        <td>VIP :NAKULA[VIP2]</td>
+        <td>INSTALASI FARMASI RAWAT JALAN</td>
+        <td></td>
+        <td>OBT01674</td>
+        <td>RANITIDIN INJ OGB DEXA</td>
+        <td>AMP</td>
+        <td align="right">3</td>
+        <td align="right">10.139</td>
+        <td align="center">1603170144</td>
+        <td align="center">JKN</td>
+        <td align="center">09-07-86</td>
+        <td>PIPIN SUPARTINI</td>
+        <td>Lukmana Lokarjana., SpB.KBD. dr.</td>
+        <td align="center">R20160304899</td>
+        <td style="display:none"></td>
+        <td style="display:none">OGB DEXA</td>
+    </tr>
+    
+    
+    <tr>
+        <td align="center">17-03-2016</td>
+        <td>VIP :NAKULA[VIP2]</td>
+        <td>INSTALASI FARMASI RAWAT JALAN</td>
+        <td></td>
+        <td>OBT02149</td>
+        <td>AQUA PRO 50 ML INJ ETHICA</td>
+        <td>VIAL</td>
+        <td align="right">1</td>
+        <td align="right">17.000</td>
+        <td align="center">1603170144</td>
+        <td align="center">JKN</td>
+        <td align="center">09-07-86</td>
+        <td>PIPIN SUPARTINI</td>
+        <td>Lukmana Lokarjana., SpB.KBD. dr.</td>
+        <td align="center">R20160304899</td>
+        <td style="display:none"></td>
+        <td style="display:none">ETHICA</td>
+    </tr>
+    
+    
+    <tr>
+        <td align="center">17-03-2016</td>
+        <td>VIP :NAKULA[VIP2]</td>
+        <td>INSTALASI FARMASI RAWAT JALAN</td>
+        <td></td>
+        <td>ALK00116</td>
+        <td>DISP SYRINGE WITH NEEDLE 10CC (+)</td>
+        <td>PCS</td>
+        <td align="right">3</td>
+        <td align="right">7.214</td>
+        <td align="center">1603170144</td>
+        <td align="center">JKN</td>
+        <td align="center">09-07-86</td>
+        <td>PIPIN SUPARTINI</td>
+        <td>Lukmana Lokarjana., SpB.KBD. dr.</td>
+        <td align="center">R20160304899</td>
+        <td style="display:none"></td>
+        <td style="display:none">TERUMO</td>
+    </tr>
+    
+    
+    <tr>
+        <td align="center">17-03-2016</td>
+        <td>VIP :NAKULA[VIP2]</td>
+        <td>INSTALASI FARMASI RAWAT JALAN</td>
+        <td></td>
+        <td>ALK00120</td>
+        <td>DISP SYRINGE WITH NEEDLE 5CC (+)</td>
+        <td>PCS</td>
+        <td align="right">3</td>
+        <td align="right">5.555</td>
+        <td align="center">1603170144</td>
+        <td align="center">JKN</td>
+        <td align="center">09-07-86</td>
+        <td>PIPIN SUPARTINI</td>
+        <td>Lukmana Lokarjana., SpB.KBD. dr.</td>
+        <td align="center">R20160304899</td>
+        <td style="display:none"></td>
+        <td style="display:none">TERUMO</td>
+    </tr>
+    
+    
+    <tr>
+        <td align="center">17-03-2016</td>
+        <td>VIP :NAKULA[VIP2]</td>
+        <td>INSTALASI FARMASI RAWAT JALAN</td>
+        <td></td>
+        <td>ALK00006</td>
+        <td>ABBOCATH NO 20 FLASHREMEDI</td>
+        <td>PCS</td>
+        <td align="right">2</td>
+        <td align="right">41.750</td>
+        <td align="center">1603170144</td>
+        <td align="center">JKN</td>
+        <td align="center">09-07-86</td>
+        <td>PIPIN SUPARTINI</td>
+        <td>Lukmana Lokarjana., SpB.KBD. dr.</td>
+        <td align="center">R20160304899</td>
+        <td style="display:none"></td>
+        <td style="display:none">REMEDI</td>
+    </tr>
+    
+    
+    <tr>
+        <td align="center">17-03-2016</td>
+        <td>VIP :NAKULA[VIP2]</td>
+        <td>INSTALASI FARMASI RAWAT INAP</td>
+        <td></td>
+        <td>OBT01319</td>
+        <td>NEXIUM INJ (+)</td>
+        <td>PCS</td>
+        <td align="right">2</td>
+        <td align="right">175.500</td>
+        <td align="center">1603170144</td>
+        <td align="center">JKN</td>
+        <td align="center">09-07-86</td>
+        <td>PIPIN SUPARTINI</td>
+        <td>Lukmana Lokarjana., SpB.KBD. dr.</td>
+        <td align="center">R20160305057</td>
+        <td style="display:none"></td>
+        <td style="display:none">ASTRAZENECA</td>
+    </tr>
+    
+    
+    <tr>
+        <td align="center">17-03-2016</td>
+        <td>VIP :NAKULA[VIP2]</td>
+        <td>INSTALASI FARMASI RAWAT INAP</td>
+        <td></td>
+        <td>OBT01135</td>
+        <td>MELOXICAM 15MG TAB</td>
+        <td>TAB</td>
+        <td align="right">5</td>
+        <td align="right">7.995</td>
+        <td align="center">1603170144</td>
+        <td align="center">JKN</td>
+        <td align="center">09-07-86</td>
+        <td>PIPIN SUPARTINI</td>
+        <td>Lukmana Lokarjana., SpB.KBD. dr.</td>
+        <td align="center">R20160305057</td>
+        <td style="display:none"></td>
+        <td style="display:none">OGB DEXA</td>
+    </tr>
+    
+    
+    <tr>
+        <td align="center">17-03-2016</td>
+        <td>VIP :NAKULA[VIP2]</td>
+        <td>INSTALASI FARMASI RAWAT INAP</td>
+        <td></td>
+        <td>OBT01271</td>
+        <td>NECIBLOK SUSP 100 ML</td>
+        <td>FLS</td>
+        <td align="right">1</td>
+        <td align="right">62.375</td>
+        <td align="center">1603170144</td>
+        <td align="center">JKN</td>
+        <td align="center">09-07-86</td>
+        <td>PIPIN SUPARTINI</td>
+        <td>Lukmana Lokarjana., SpB.KBD. dr.</td>
+        <td align="center">R20160305057</td>
+        <td style="display:none"></td>
+        <td style="display:none">KALBE FARMA</td>
+    </tr>
+    
+    
+    <tr>
+        <td align="center">17-03-2016</td>
+        <td>VIP :NAKULA[VIP2]</td>
+        <td>INSTALASI FARMASI RAWAT INAP</td>
+        <td></td>
+        <td>OBT01449</td>
+        <td>ONDANSETRON 8MG/4ML INJ NOVEL</td>
+        <td>AMP</td>
+        <td align="right">3</td>
+        <td align="right">69.800</td>
+        <td align="center">1603170144</td>
+        <td align="center">JKN</td>
+        <td align="center">09-07-86</td>
+        <td>PIPIN SUPARTINI</td>
+        <td>Lukmana Lokarjana., SpB.KBD. dr.</td>
+        <td align="center">R20160305099</td>
+        <td style="display:none"></td>
+        <td style="display:none">OGB NOVELL</td>
+    </tr>
+    
+    
+    <tr>
+        <td align="center">17-03-2016</td>
+        <td>VIP :NAKULA[VIP2]</td>
+        <td>INSTALASI FARMASI RAWAT INAP</td>
+        <td></td>
+        <td>ALK00116</td>
+        <td>DISP SYRINGE WITH NEEDLE 10CC (+)</td>
+        <td>PCS</td>
+        <td align="right">4</td>
+        <td align="right">9.452</td>
+        <td align="center">1603170144</td>
+        <td align="center">JKN</td>
+        <td align="center">09-07-86</td>
+        <td>PIPIN SUPARTINI</td>
+        <td>Lukmana Lokarjana., SpB.KBD. dr.</td>
+        <td align="center">R20160305099</td>
+        <td style="display:none"></td>
+        <td style="display:none">TERUMO</td>
+    </tr>
+    
+    
+    <tr>
+        <td align="center">17-03-2016</td>
+        <td>VIP :NAKULA[VIP2]</td>
+        <td>INSTALASI FARMASI RAWAT INAP</td>
+        <td></td>
+        <td>OBT02149</td>
+        <td>AQUA PRO 50 ML INJ ETHICA</td>
+        <td>VIAL</td>
+        <td align="right">1</td>
+        <td align="right">17.000</td>
+        <td align="center">1603170144</td>
+        <td align="center">JKN</td>
+        <td align="center">09-07-86</td>
+        <td>PIPIN SUPARTINI</td>
+        <td>Lukmana Lokarjana., SpB.KBD. dr.</td>
+        <td align="center">R20160305099</td>
+        <td style="display:none"></td>
+        <td style="display:none">ETHICA</td>
+    </tr>
+    
+    
+    <tr>
+        <td align="center">17-03-2016</td>
+        <td>VIP :NAKULA[VIP2]</td>
+        <td>INSTALASI FARMASI RAWAT INAP</td>
+        <td></td>
+        <td>OBT01737</td>
+        <td>RINGER LACTAT(RL) 500 ML WIDATRA</td>
+        <td>BTL</td>
+        <td align="right">2</td>
+        <td align="right">32.262</td>
+        <td align="center">1603170144</td>
+        <td align="center">JKN</td>
+        <td align="center">09-07-86</td>
+        <td>PIPIN SUPARTINI</td>
+        <td>Lukmana Lokarjana., SpB.KBD. dr.</td>
+        <td align="center">R20160305099</td>
+        <td style="display:none"></td>
+        <td style="display:none">WIDATRA BHAKTI</td>
+    </tr>
+    
+    <tr>
+        <td colspan="8" align="right"><b>Total :</b></td>
+        <td align="right">2.777.820</td>
+        <td colspan="6">&nbsp;</td>
+    </tr>
+    </tbody>
+</table>
+<br>
+<table width="100%" class="cleared">
+  <tr>
+		<td width="40%"></td>
+		<td width="30%" align="center" style="vertical-align: bottom;">
+             CIMAHI, 11 April 2016
+             <br />
+             PENANGGUNG JAWAB
+             <br />
+             Ka. Instalasi Farmasi
+             <br /><br /><br /><br /><br />
+            <u> Nofiana Aristiani S.Farm, APT </u>
+            <br />
+            -
+        </td>
+    </tr>
+</table>
+</div>
+<!-- end laporan_penjualan_barang_perobat.html -->
+ 
+
+  
+
+</body>
+</html>
+<!-- end detail.html -->

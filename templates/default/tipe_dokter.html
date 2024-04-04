@@ -1,0 +1,60 @@
+<!-- START: tipe_dokter.html -->
+
+<script type="text/javascript">
+  function addNew (ttid)
+  {
+    NewWindow("?mod=masterdata_ruprak_nh&cmd=tipe_dokter_add&ttid="+ttid+"&{SID}", "tambah_tipe_dokter", 700, 200, "yes");
+  }
+</script>
+
+<div class="general-container">
+  <form name="frm" id="frm" method="POST" action="?mod=masterdata_ruprak&cmd=tipe_dokter&{SID}" class="forms">
+    <header>{{Master Tipe Dokter}}</header>
+
+    <div class="padding-10 form-bg">
+      <fieldset>
+        <div>
+          <label>{{Key}}</label>
+          <input type="text" name="key" id="key" value="{VKEY}" placeholder='Contoh : Spesialis A' class='form-control' />
+        </div>
+      </fieldset>
+    </div>
+
+    <footer>
+      <input class="btn btn-primary" type="submit" name="cari" id="cari" value="{{Cari}}" />
+      <input class="btn btn-default" type="button" name="addnew" id="addnew" value="{{Tambah}}" onclick="addNew(0);" />
+    </footer>
+  </form>
+
+  <table class="typ1 strp" width="100%">
+    <thead>
+      <tr>
+        <th>No</th>
+        <th>{{Tipe Dokter}}</th>
+        <th>{{Petugas Input}}</th>
+        <th>{{Petugas Edit}}</th>
+        <th>&nbsp;</th>
+      </tr>
+    </thead>
+    <tbody>
+      <!-- BEGIN DYNAMIC BLOCK: row -->
+      <tr>
+        <td align="center">{VNO}</td>
+        <td>{VTIPE_DOKTER}</td>
+        <td align="center">{VUSER_INPUT}</td>
+        <td align="center">{VUSER_EDIT}</td>
+        <td align="center">
+          <input class="btn btn-default" type="button" name="edit" id="edit" value="{{Edit Data}}" onclick="addNew('{VTTID}');" />
+        </td>
+      </tr>
+      <!-- END DYNAMIC BLOCK: row -->
+    </tbody>
+    <tfoot>
+      <tr>
+        <td colspan="5" class="paging">&nbsp;</td>
+      </tr>
+    </tfoot>
+  </table>
+</div>
+
+<!-- END: tipe_dokter.html -->

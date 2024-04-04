@@ -1,0 +1,147 @@
+<!-- start patient_search_hotelservice --> 
+<script src="assets/jquery_select2/select2.full.min.js"></script>
+<script src="assets/jquery_select2/select2-dropdownPosition.js"></script>
+<link rel="stylesheet" href="assets/jquery_select2/select2.css">
+<style type="text/css">
+	.select2-container {
+		width: 100% !important;
+	}
+	form fieldset div span {
+		padding: 0px 0;
+		margin:0px 0;
+	}
+
+	.select2-results__option:not([id]) {
+		min-height: 12.8px;
+	}
+	.select2-container--default .select2-selection--single {
+		padding-left: 5px !important;
+	}
+	.select2-results {
+		font-size: 80%;
+	}
+</style>
+<script type="text/javascript">
+	$(document).ready(function () {
+		$('#kelas, #doctor_id, #ruangan, [name="penjamin"], [name="is_critical_care"]').select2({
+			dropdownPosition: 'below',
+		});
+	});
+</script>
+<script type="text/javascript">
+    $(document).ready(function(){
+        // Show Info
+        $("#detail_hunian").click(function(){
+            $("#wing-panel").slideToggle();
+        });
+    });
+</script>
+<style>
+    #wing-panel { overflow: hidden; margin: 2px; font-family: 'Montserrat'; }
+    #wing-panel .wing { float: left; width: 25%; }  
+    #wing-panel .wing .wing-wrap { margin: 2px; background: #DFE8F6; border: 1px solid #99BBE8; box-shadow: 0 0 2px rgba(0,0,0,.2); }  
+    #wing-panel .wing .wing-wrap .wing-content { border-top: 1px solid rgba(255,255,255,.5); color: #0D213C; padding: 10px 15px; line-height: 1.2em; font-size: 12px; }
+    form input[type=text], form select { width: 100%; }
+    form input[type=submit] { text-transform: uppercase; letter-spacing: 2px; }
+
+  </style>
+
+<div class="general-container">    
+
+    <form class="forms" action="?mod={VMOD}" name="form1" method="POST">
+        <header>
+            <style>
+            .btnx {
+              background-color: #d54848;
+              border: none;
+              color: white;
+              padding: 8px 7px;
+              font-size: 11px;
+              font-weight: bold;
+              cursor: pointer;
+              margin-left: -10px;
+              border-top-right-radius: 10px;
+              border-bottom-right-radius: 10px;
+            }
+
+            /* Darker background on mouse-over */
+            .btnx:hover {
+              background-color: #8e3535;
+              color: white;
+            }
+            </style>
+            <a class="btnx" id="detail_hunian"><i class="fas fa-info-circle"></i> LIHAT / SEMBUNYIKAN DETAIL HUNIAN</a>
+            <!-- {TITLE} -->
+        </header>
+        <div id="wing-panel" style="display: none;">
+            <!-- BEGIN DYNAMIC BLOCK: jumlah_pasien -->
+            <div class="wing">
+                <div class="wing-wrap">
+                    <div class="wing-content">{VRUANGAN}</div>
+                </div>
+            </div>
+            <!-- END DYNAMIC BLOCK: jumlah_pasien -->
+        </div>
+        <div class="padding-10 form-bg">
+            <fieldset class="egt">
+                <div>
+                    <label>No. RM</label>
+                    <input type="text" name="pid"  value="{VPID}">
+                </div>
+                <div>
+                    <label>No Reg</label>
+                    <input type="text" name="noreg"  value="{VNOREG}" />
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{NAMA}</label>
+                    <input type="text" name="nama"  value="{VNAMA}"/>
+                </div>
+                <div>
+                    <label>{{Nama Keluarga}}</label>
+                    <input type="text" name="nama_family" value="{VNAMA_FAM}"/>
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>{KELAS}</label>
+                    {VKELAS}
+                </div>
+                <div>
+                    <label>{RUANGAN}</label>
+                    {COMBORUANGAN}
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{DOKTER}</label>
+                    {CBDOK}
+                </div>
+
+                <div>
+                    <label>{PENJAMIN}</label>
+                    {VPENJAMIN}
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{ALAMAT}</label>
+                    <textarea name="alamat" id="alamat">{VALMT}</textarea>
+                </div>
+            </fieldset>
+						<div class="clear clear-fix"></div>
+						<fieldset class="fth">
+								<div>
+										<label>{{Critical Care?}}</label>
+                    {CB_CRITICAL}
+								</div>
+						</fieldset>
+        </div>
+        <footer>
+            <input class="btn btn-primary" type="submit" name="Submit"  value="{C A R I}">
+        </footer>
+    </form>
+
+</div>
+<!-- end patient_search_hotelservice -->

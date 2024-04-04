@@ -1,0 +1,226 @@
+<!-- B:laporan_operasi_print.html -->
+
+<style type="text/css">
+	table.bdr1.pad td {
+		border : 1px solid #000 !important;
+		padding-right : 10px;
+		padding-left : 10px;
+	}
+
+	table.bdr1.pad td span.label {
+		color: #000;
+		font-size: 1.1em;
+		font-weight: bold;
+		margin-left:-5px;
+		margin-bottom:4px;
+	}
+	
+	@media print {
+		#previews {margin:0;}
+	
+		@page { 
+			margin : 20px;
+		}		
+	}
+</style>
+
+<script type="text/javascript">
+	function change_tdk_ok(ootid) {
+		window.location.replace("?mod=dok_keperawatan_frame&cmd=form_operation_report&pid={PID}&regpid={REGPID}&ooid={OOID}&ootid="+ootid+"&viewonly=no&{SID}");
+	}
+	
+	function cek_cara(){
+		$('#btn_submit').css('display','');
+		$('#btn_edit').css('display','none');
+		var z = document.querySelectorAll('.disabled_frm');
+		
+		for(i=0;i<z.length;i++){
+			z[i].disabled=false;
+		}
+	}
+	
+	function do_print(id) {
+		if(id == 1) {
+			$('#print1').css('display','');
+			$('#print2').css('display','none');
+		} else if(id == 2) {
+			$('#print1').css('display','none');
+			$('#print2').css('display','');
+		} else {
+			$('#print1').css('display','');
+			$('#print2').css('display','');
+		}
+		window.print();
+		$('#print1').css('display','');
+		$('#print2').css('display','');
+	}
+</script>
+
+<div id="functions">
+	<ul>
+		<li><a href="#" onClick="do_print(0);">Print</a></li>
+		<li><a href="#" onClick="do_print(1);">Print Form 1</a></li>
+		<li><a href="#" onClick="do_print(2);">Print Form 2</a></li>
+		<li><a href="#" onClick="window.close();">Close</a></li>
+	</ul>
+</div>
+
+<div id="previews">
+	<table width="100%" class="bdr1 pad"  style="border: none !important;">
+		<thead>
+			<tr>
+				<th style="padding:0;margin:0;background:none;">
+					<table width="100%">
+						<tr>
+							<td width="30%" style="font-weight:bold;text-align:center;font-size:1.7em;padding:4px 0px;vertical-align:middle;">LAPORAN OPERASI</td>
+							<td width="55%" style="padding:4px 8px;">
+								<img src="{RS_LOGO_PRINT}" height="65px" style="float:left;">
+								<div style="text-align:center;">
+									<span style="text-transform:uppercase;font:1.55em times new rowman;margin:-2px 0;color:#000;font-weight:bold;">{RS_NAME_LONG}</span>
+									{RS ADDRESS} {RS_ZIP}<br>
+									Telp. {RS PHONE}, Fax. {RS_FAX}<br>
+									{RS_CITY} - {RS_PROVINSI}
+								</div>
+							</td>
+							<td width="15%" style="font-size:1.2em;" align="center">
+								RM
+								<br><br>
+								<b>{VRM}</b>
+							</td>
+						</tr>
+					</table>
+				</th>
+			</tr>
+			<tr style="border: none !important;">
+				<th colspan="6" style="border: none !important;background:none;padding:2px;margin:2px;"></th>
+			</tr>
+		</thead>
+		<tbody>
+			<tr id="print1">
+				<td style="padding:0;margin:0;border:none !important;">
+					<table width="100%">
+						<tr>
+							<td colspan="3">
+								<span class="label">Nama Pasien</span>
+								{VNAMA}
+							</td>
+							<td colspan="3" rowspan="2">
+								<span class="label up">Ruangan</span><br>
+								{VROOM}
+							</td>
+						</tr>
+						<tr>
+							<td colspan="3">
+								<span class="label" class="label">Usia</span>
+								{VUSIA}
+							</td>
+						</tr>
+						<tr>
+							<td colspan="2">
+								<span class="label up ctr">Nama Ahli Bedah</span>
+								{VDOK_OP}
+							</td>
+							<td colspan="2">
+								<span class="label up ctr">Nama Asisten</span>
+								{VASIST_DOK_OP}
+							</td>
+							<td colspan="2" rowspan="2">
+								<span class="label up ctr">Nama Perawat</span><br>
+								{PERAWAT_TXT}
+							</td>
+						</tr>
+						<tr>
+							<td colspan="2">
+								<span class="label up ctr">Nama Ahli Anestesi</span>
+								{VDOK_ANES}
+							</td>
+							<td colspan="2" align="center">
+								<span class="label up ctr">Jenis Anestesi</span>
+								{VJENIS_ANES}
+							</td>
+						</tr>
+						<tr>
+							<td colspan="6">
+								<span class="label up">Diagnosis Pre-Operatif</span>
+								{VDIAGNOSIS_AWAL}
+							</td>
+						</tr>
+						<tr>
+							<td colspan="6">
+								<span class="label up">Diagnosis Post-Operatif</span>
+								{VDIAGNOSIS_AKHIR}
+							</td>
+						</tr>
+						<tr>
+							<td colspan="5">
+								<span class="label up">Nama Tindakan Operatif</span>
+								{VNAMA_TDK_OP} : &nbsp;{VDET_TDK_OP}
+							</td>
+							<td>
+								<span class="label up">Tipe Penggunaan</span>
+								<span style="font-size:1.5em;font-weight:bold;margin-right:2px;display: inline;">{VIS_ELEKTIF}</span>
+								Elektif <br>
+								<span style="font-size:1.5em;font-weight:bold;margin-right:2px;display: inline;">{VIS_CITO}</span>
+								Cito <br>
+							</td>
+						</tr>
+						<tr>
+							<td colspan="5">
+								<span class="label up">Jaringan yang dieksisi/insisi</span>
+								{VJENIS_JARINGAN}
+							</td>
+							<td>
+								<span class="label up">Dikirim untuk pemeriksaan PA</span>
+								<span style="font-size:1.5em;font-weight:bold;margin-right:2px;display: inline;">{VIS_PA_YES}</span>
+								Ya <br>
+								<span style="font-size:1.5em;font-weight:bold;margin-right:2px;display: inline;">{VIS_PA_NO}</span>
+								Tidak <br>
+							</td>
+						</tr>
+					</table>
+				</td>
+			</tr>
+			<tr>
+				<td style="padding:2;margin:2;border:none !important;"></td>
+			</tr>
+			<tr id="print2">
+				<td style="padding:0;margin:0;border:none !important;">
+					<table width="100%">
+						<tr>
+							<td width="25%" align="center">
+								<span class="label up ctr">Tanggal Operasi</span>
+								{VTGL_OPERASI}
+							</td>
+							<td width="25%" align="center" colspan="2">
+								<span class="label up ctr">Jam Mulai Operasi</span>
+								{VJAM_OPERASI_MULAI}
+							</td>
+							<td width="25%" align="center" colspan="2">
+								<span class="label up ctr">Jam Selesai Operasi</span>
+								{VJAM_OPERASI_SELESAI}
+							</td>
+							<td width="25%" align="center">
+								<span class="label up ctr">Durasi Operasi</span>
+								{VDURASI_OPERASI}
+							</td>
+						</tr>
+						<tr>
+							<td colspan="6">
+								<span class="label up">Laporan Operasi (jika perlu dapat dilanjutkan di halaman sebaliknya)</span>
+								{VLAPORAN_OP}
+								<br><br><br>
+								<div style="text-align:center;float:right;">
+									Operator
+									<br><br><br><br><br>
+									({TTD_DOK_OP})<br>
+									Tanda tangan &amp; Nama Dokter
+								</div>
+							</td>
+						</tr>
+					</table>
+				</td>
+			</tr>					
+		</tbody>
+	</table>
+</div>
+<!-- E:laporan_operasi_print.html -->

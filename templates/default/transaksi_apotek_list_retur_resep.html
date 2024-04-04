@@ -1,0 +1,113 @@
+<!-- start transaksi_apotek_list_retur_resep.html -->
+<div class="general-container">
+
+<!-- BEGIN DYNAMIC BLOCK: html -->
+
+    <!-- BEGIN DYNAMIC BLOCK: xlshide -->
+    <form method="GET" id="frm1" name="frm1" class="forms">
+        <header>{TITLE}</header> 
+        <input type="hidden" name="mod" value="" />
+        <input type="hidden" name="cmd" value="list_retur">
+        <input type="hidden" name="xls" value="">
+        <input type="hidden" name="aksi" id="aksi" value="">
+        <div class="padding-10 form-bg">
+            <fieldset class="fth">
+                <div>
+                    <label class="float-fix">{tanggal}</label>
+                    <input class="float" style="width: 30%" type=text name="tgl1" id="tgl1" size=11 maxlength=10 value="{tgl1}" />
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+                    <span class="float" style="margin: 5px 10px;">S/D</span>
+                    <input class="float" style="width: 30%" type=text name="tgl2" id="tgl2" size=11 maxlength=10 value="{tgl2}" />
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl2', 'dd-mm-y')"></span>
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{wing}</label>
+                    {vwing}
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>{norm}</label>
+                    <input type="text" name="norm" id="norm" value="" />
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>{noreg}</label>
+                    <input type="text" name="noreg" id="noreg" value="" />
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>{noretur}</label>
+                    <input type="text" name="noretur" id="noretur" value="" />
+                </div>
+            </fieldset>
+            <div class="clear-fix clear"></div>
+            <fieldset class="hlf">
+                <div>
+                    <label>{nama pasien}</label>
+                    <input type="text" name="nama_pasien" id="nama_pasien" value="" />
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>No Resep</label>
+                    <input type="text" name="no_resep" value="{NO_RESEP}"/>
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            
+                <input class="btn btn-default" type=button value="Simpan Ke Excel" onClick="document.frm1.mod.value='retur_resep_xls';frm1.aksi.value='ok';frm1.xls.value='yes';frm1.submit();"/> 
+                <input class="btn btn-default" type=button value="Tambah" onClick="window.location.replace('?mod=retur_resep&cmd=cari_registrasi&{SID}');">
+            
+	    <input class="btn btn-primary" type=button value="CARI" name="search" onClick="document.frm1.mod.value='retur_resep';frm1.aksi.value='ok';frm1.xls.value='';frm1.submit();"/>
+        </footer>
+    </form>
+    <!-- END DYNAMIC BLOCK: xlshide -->
+
+<!-- END DYNAMIC BLOCK: html -->
+
+
+    <table width="100%" class="typ1 strp" >
+      <thead align="center"> 
+            <tr><th width="30">{No}</th>
+              <th width="50">{TGLRETUR}</th>
+              <th width="50">{noretur}</th>
+              <th width="50">{norm}</th>
+            <th>{Nama}</th>
+            <th width="50">{noreg}</th>        
+            <th width="100">{TGLREG}</th>
+            <th>{penjamin}</th>
+            <th width="50">{GK}</th>
+            <th width="50">{RUANG}</th>
+            <th width="50">{TOTAL}</th>
+            <th width="50">{FUNGSI}</th>
+      </thead>
+      <tbody>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+      <tr align="center"> 
+        <td align="center">{VNO}</td>
+        <td align="left" nowrap>{VTGLRETUR}</td>
+        <td align="left" nowrap><a href="printnew.php?mod=retur_resep_popup&cmd=retur_resep_detail&gltid={VGLTID}&regpid={VREGPID}&{SID}" onclick="NewWindow(this.href,'detil retur','360','600','yes');return false;">{VNORETUR}</a></td>
+        <td align="left" nowrap>{VNORM}</td>
+        <td align="left" nowrap>{VNAMA}</td>
+        <td align="left" nowrap>{VNOREG}</td>    
+        <td align="left" nowrap>{VTGL}</td>
+        <td align="left" nowrap>{VPENJAMIN}</td>
+        <td align="left" nowrap>{VGK}</td>
+        <td align="left" nowrap>{VRUANG}</td>
+        <td align="right" nowrap>{VTOTAL}</td>
+        <td align="left" nowrap>{VFUNGSI}</td>
+      </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+    </tbody>
+    </table>
+    <div class="tableFoot">{PREVNEXT}</div>
+
+</div>
+
+<!-- end transaksi_apotek_list_retur_resep.html -->

@@ -1,0 +1,209 @@
+<!--start print_rad3.html -->
+<style type="text/css">
+	.print .kop { overflow: hidden; line-height: 1em;border-bottom: 1.6px solid #000;padding-bottom:6px;}
+	.print .kop .hif {font-family: Arial; padding: 0;}
+	.print .kop .lbr { float: right; font-family: Arial; font-size: .8em; margin: 5px 0; }
+	.print .kop img { max-width: 100px; float: left; margin-right: 10px;}
+	.print .kop span { display: block; }
+	.print .kop span.tit { font-size: .7em; letter-spacing: 1px; }
+	.print .kop span.hnm { font-family: Cambria;font-size: 1.3em; letter-spacing: 1.5px; margin-bottom: 2px;font-weight:bold;}
+	.print .kop span.addr { font-size: .6em; line-height: 1.3em; }
+	.print .kop .hif2 { float:right; border:1px solid #ccc;width:180px; padding:3px;margin-top: 20px;}
+	.print .kop .hif2 table.cleared td { padding:0; }
+	.print table table td { padding: 1.9px 8px; font-size: 1.3em;}
+	
+	.print table.cleared td { font-size: 1.3em; }
+	
+	.print table table td.label .no_foto{margin-right:20px;font-size:1em;float:right;display:inline;}
+</style>
+
+<style type="text/css" media="print">
+	body {
+		height:60%;
+	}
+	
+	.printfooter {
+		width:100%;
+		position: absolute;
+		bottom: 70px;
+	}
+</style>
+
+<script language="JavaScript"> 
+function printPage() 
+{ 
+    //document.getElementById('divButtons').style.visibility = 'hidden'; 
+	//document.getElementById('divGroup').style.visibility = 'hidden'; 
+	//jsPrint(window, true);
+	window.print();
+	//document.getElementById('divButtons').style.visibility = 'visible';
+	//document.getElementById('divGroup').style.visibility = 'visible';  
+	window.location.replace('?mod=radiologi_result&romid={VROMID}&{MYSID}');
+	
+} 
+
+function printPageItem(id)
+{
+	var i=1;
+	if(document.all) 
+	{
+		document.all.divButtons.style.visibility = 'hidden'; 
+		//document.all.divGroup.style.visibility = 'hidden';
+		
+		while (i<={MAX})
+		{
+			if(i==id) {
+				GetObjectByName('divPrintItem[' + i + ']').style.display = '';
+				GetObjectByName('divButtonItem[' + i + ']').style.display = 'none';	
+			} 
+			if(i!=id) {
+				GetObjectByName('divPrintItem[' + i + ']').style.display = 'none';		
+			}
+			
+			i = i + 1;		
+		}
+		window.print(); 
+		document.all.divButtons.style.visibility = 'visible'; 
+		//document.all.divGroup.style.visibility = 'visible';
+	}
+	else
+	{
+        document.all.divButtons.style.visibility = 'hidden'; 
+		//document.all.divGroup.style.visibility = 'hidden';
+		jsPrint(window, true);
+		document.all.divButtons.style.visibility = 'visible'; 
+		//document.all.divGroup.style.visibility = 'visible';
+		while (i<={MAX})
+		{
+			GetObjectByName('divPrintItem[' + i + ']').style.display = '';
+			GetObjectByName('divButtonItem[' + i + ']').style.display = '';
+		}
+	}
+	
+}
+</script> 
+
+<!-- print page wrapper start -->
+<div class="print_function">
+<form method="post" action="?mod=radiologi_result&romid={VROMID}&{SID}"> 
+     <input name="button2" type="button"  onClick="NewWindow('print.php?mod=cek_radiologi_result&roid={VROID}&romid={VROMID}&{SID}','print_lab',350,200,'yes');return false;" value = "Print"  />&nbsp;&nbsp;<input type="button" value = "Tutup" onClick="JavaScript:window.close();"  >
+ <span style="float: right">{VGROUP} <input type="submit" value = "View"  ></span>
+</form> 
+</div>
+
+<div class="print">
+
+	<div class="kop">
+      <img src="{RS_LOGO_PRINT}" style="height: 100px;" />
+      <div class="hif" style="float:left;margin-top:20px;">
+        <span class="hnm">{RS NAME}</span>
+        <span class="addr">{RS ADDRESS}</span>
+        <span class="addr">Phone. {RS PHONE} , Fax. {RS_FAX} </span>
+        <span class="addr">{RS CITY} - {RS PROVINSI}.</span>
+      </div> 
+	  <div class="hif2" style="display:none;">
+		<table width="100%" class="cleared" style="margin-top:0;">
+			<tr>
+				<td width="45%">&nbsp;</td>
+				<td style="padding-left:10px;">&nbsp;</td>
+			</tr>
+		</table>  
+      </div>
+	</div>  
+	
+	<h1 style="margin-bottom : 0;">
+		<div>
+			Medical Record Number
+			<span>{VNORM}</span>
+		</div>
+		Hasil Radiologi
+		<span>X Ray Examination - {TGL}, {JAM}</span>
+	</h1>
+
+	<!-- print content start -->
+	<table width="100%">
+		<tr>
+			<td colspan="2" style="padding-bottom:0;">
+				<table width="100%" style="border: 1px solid #ccc;">
+					<tbody>
+						<tr>
+							<td width="10%"  class="label">{Nama}</td>
+							<!-- <td class="name" colspan="4">&nbsp;{NAMA_PASIEN}</td> -->
+							<td width="20%">: {NAMA_PASIEN}</td>
+							<td width="15%" class="label">{No.Order}</td>
+							<td width="30%">: {V_ROMID}</td>
+						</tr>
+						<tr>
+							<td class="label">{Usia}</td>
+							<td >: {UMUR}</td>
+							<td class="label">{Tgl. Pemeriksaan}</td>
+							<td>: {VTGL_PERIKSA}</td>
+						</tr>
+						<tr>
+							<td class="label">Jenis Kelamin</td>
+							<td>: {SEX}</td>
+							<td class="label">Alamat</td>
+							<td>: {VALAMAT}</td>
+						</tr>
+						<tr>
+							<td class="label">{Poly / Ward}</td>
+							<td>: {VPOLY} {VWARD}</td>
+							<td class="label">{Penjamin}</td>
+							<td>: {VPENJAMIN}</td>
+						</tr>
+						<tr>
+							<td class="label">No. Scan</td>
+							<td>: {Photo}</td>
+							<td class="label">{Dokter_Perujuk}</td>
+							<td>: {DOKTER_PEMINTA}</td>
+						</tr>
+					</tbody>
+				</table>		  
+			</td>
+		</tr>
+		<tr >
+			<td colspan="2" >
+				<table width="100%" >
+					<!-- BEGIN DYNAMIC BLOCK: row -->
+					<tr>
+					  <td class="label" colspan="2">{VNO} {VTEST} <!--span class="no_foto">No. Foto : <b>{VNO_FOTO}</b></span--></td>
+				    </tr>
+					<tr>
+					  <td > <div style="margin-left:30;">{VDIAGNOSE}</div></td>
+                      <td width="5%">
+                        <div id="gambar[]" style="display: {DISIMAGES};">
+                        <a onclick="NewWindow(this.href,'rad_list_order_image','1000','600','yes');return false;" href="?mod=radiologi_upload_img&roid={vroid}&regpid={vregpid}&romid={vromid}&edit=f&{SID}">
+                        <img border="0" align="absmiddle" alt="Lihat Hasil Radiologi" src="images/icons/soap/uploaded_images.png" />
+                        </a>
+                        &nbsp;
+                        <a onclick="NewWindow(this.href,'rad_item_order_image','1000','600','yes');return false;" href="?mod=radiologi_no_header&cmd=print_radiologi_peritem&roid={vroid}&{SID}">
+                        <img border="0" align="absmiddle" alt="Lihat Hasil Radiologi Per Item" src="images/icon/bubble-jet-printer-icon.png" />
+                        </a>
+                        </div>
+                      </td>
+				    </tr>
+					<!-- END DYNAMIC BLOCK: row -->
+				</table>            
+			</td>
+        </tr>
+	</table>
+	<div class="printfooter" >
+	<table width="100%" class="cleared">
+		<tr>
+			<td width="60%" style="vertical-align:bottom;">{printed_3}</td>
+		  <td align="center">
+			<div style="height: 60px;">Dokter Ahli Radiologi</div>
+			<div>({DOCTOR_RAD})</div>                      </td>
+		</tr>
+	</table>
+	</div>
+<!-- print content end -->
+
+</div>
+<!-- print page wrapper end -->
+
+<script language="javascript">
+{PRINT}
+</script>
+
+<!--start print_rad3.html -->

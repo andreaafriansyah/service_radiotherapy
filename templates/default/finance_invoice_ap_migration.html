@@ -1,0 +1,352 @@
+<!-- start finance_invoice_ap_migration.html -->
+<script src="images/calendar2.js" type=text/javascript></script>
+<script src="images/calendar2-en.js" type=text/javascript></script>
+<script src="images/calendar2-start.js" type=text/javascript></script>
+<link title=win2k-1 media=all href="images/calendar2-blue.css" type=text/css rel=stylesheet>
+
+<script language="javascript">
+function add_sj(tid_tpo){
+	//restoreMoney();
+	var frm= GetObjectByName('frm1');
+	frm.tid_tpo.value=tid_tpo;
+	frm.action="?mod=finance_ap&cmd=input_ap&__submenu=5&{SID}"
+	frm.submit();
+}
+
+function reloadpage()
+{
+	var frm= GetObjectByName('frm1');
+	//frm.tid_tpo.value=tid_tpo;
+	frm.action="?mod={MOD}&cmd=input_ap_migration&__submenu={sub}&{SID}"
+	restoreMoney();
+	frm.submit();
+}
+
+function mycheck_input(frm)
+{
+  if (!checkBlank(frm.coid,frm.mydate,frm.mynote,frm.duedate,frm.ref_text)) return false;
+  if (confirm('Save ?')) 
+  {
+	  //restoreMoney();
+	  frm.action="?mod={MOD}&cmd=input_ap_migration_act&__submenu={sub}&{SID}";
+    frm.submit();
+  }
+}
+
+function calculate(maxjo,maxpo,obj)
+{
+	var ppn = 10/100;
+	var frm=document.frm1;
+	var tot=0;
+	if (restoreMoneyValue(obj) <= maxjo) 
+	{		
+		if (frm.invjo && frm.invjo.name) 
+		{
+			tot = restoreMoneyValue(frm.invjo); 			
+		}
+		else if (frm.invjo) for (var i=0; i<frm.invjo.length; i++)
+		{			
+			tot += restoreMoneyValue(frm.invjo[i]);			
+		}
+		
+		if (tot > maxpo)
+		alert("Nilai yang akan di Invoice lebih besar dari pada nilai PO nya"); 
+		frm.myamount.value = parseFloat(tot) + parseFloat(tot * ppn);
+		entryFormatMoney(frm.myamount);
+		frm.TOT.value = tot;
+		entryFormatMoney(frm.TOT);
+	}
+	else 
+	{
+		obj.value=0;
+		alert("Nilai yang akan di Invoice lebih besar dari pada nilai JO nya"); 
+	}
+}
+  
+function restoreMoney()
+{
+  document.frm1.transport.value = restoreMoneyValue(document.frm1.transport);
+	
+	restoreMoneyValue2(document.frm1["idpricem2"]);
+/*  document.frm1.TOT.value = restoreMoneyValue(document.frm1.TOT);
+  var frm;
+  frm=document.frm1;
+	if (frm.invjo && frm.invjo.name) 
+	{
+		frm.invjo.value = restoreMoneyValue(frm.invjo); 			
+	}
+	else if (frm.invjo) for (var i=0; i<frm.invjo.length; i++)
+	{			
+		frm.invjo[i].value = restoreMoneyValue(frm.invjo[i]);			
+	}
+	*/
+}
+
+</script>
+
+<b>A/P &gt; Invoice For Migration {VGL}</b>
+{MSG}
+<div id="tableOut">							
+  <table width="100%"   >
+    <form name="frm1" id="frm1" method="post">
+      <input type="hidden" name="gaaid" value="{gaaid}" >
+      <tr> 
+        <td class="grayed">Supplier</td>
+        <td:></td>
+				<td>{coid}</td>
+				<td class="grayed"></td>
+        <td></td>
+        <td></td>
+      </tr>
+<!--
+      <tr> 
+        <td width="17%" valign="middle" class="grayed">SPBK Order</td>
+        <td width="2%" valign="middle">:</td>
+        <td width="33%" valign="middle">{spbkid}</td>
+        <td width="17%" class="grayed"></td>
+        <td width="1%"></td>
+        <td width="30%"></td>
+      </tr>
+      <tr> 
+        <td valign="middle" class="grayed">Tanggal SPBK Order</td>
+        <td>:</td>
+        <td>{spbkdate}</td>
+				<td class="grayed"></td>
+        <td></td>
+        <td></td>
+      </tr>
+-->      
+      <tr> 
+        <td class="grayed">Invoice Date </td>
+        <td>:</td>
+        <td><input type="text" name="mydate" id="mydate" value="{mydate}" {readapp}> 
+          <img src="images/date_picker.gif" width="16"  align="top" onClick="if ('{readapp}'=='') return showCalendar('mydate', 'dd-mm-y')"></td>
+        <td class="grayed">Nomor Invoice</td>
+        <td>:</td>
+        <td>{ref_text}</td>
+      </tr>
+      <tr> 
+        <td class="grayed">Due Date </td>
+        <td>:</td>
+        <td>{numbdue}          {duedate}</td>
+        <td class="grayed">Discount</td>
+        <td>:</td>
+        <td> <input type="text" name="discount" id="discount" value="{discount}" size="3" style="text-align:right" {readapp} onchange="reloadpage()"> %</td>
+      </tr>
+      <tr> 
+        <td class="grayed" rowspan="4">Description</td>
+        <td rowspan="4">:</td>
+        <td rowspan="4"><textarea name="mynote" id="textarea" {readapp}>{mynote}</textarea></td>
+        <td class="grayed">PPN</td>
+        <td>:</td>
+        <td><input type="text" name="ppn" id="ppn" value="{ppn}" size="3" style="text-align:right" {readapp} onchange="reloadpage()"/>%
+          <input type="hidden" name="mystatus" value="{mystatus}"></td>
+      </tr>
+      <tr style="display:none">
+        <td class="grayed">PPH Impor </td>
+        <td>:</td>
+        <td><input type="text" name="pph" id="pph" value="{pph}" size="3" style="text-align:right" {readapp}/>
+        %</td>
+      </tr>
+      <tr>
+        <td class="grayed">Biaya Lain-lain</td>
+        <td>:</td>
+        <td><input type="text" name="transport" id="transport" value="{transport}" onkeyup="return  true;entryFormatMoney(this);" style="text-align:right" {readapp} onchange="reloadpage()"/>
+        </td>
+      </tr>
+      <tr>
+        <td class="grayed">Nomor Faktur Pajak </td>
+        <td>:</td>
+        <td><input type="text" name="faktur_pajak" value="{faktur_pajak}" {readapp} /></td>
+      </tr>
+      <!--tr>
+        <td class="grayed">Currency</td>
+        <td>:</td>
+        <td>{gcid}</td>
+      </tr>
+      <tr> 
+        <td class="grayed">Currency Rate </td>
+        <td>:</td>
+        <td>{gcrid}</td>
+      </tr-->
+      <tr> 
+        <td>&nbsp;</td>
+        <td>&nbsp;</td>
+        <td colspan="4">&nbsp;</td>
+      </tr>
+      <tr> 
+        <td colspan="6"><b>Detail Item Unbill</b></td>
+      </tr>
+      <tr> 
+        <td colspan="6"><hr size="1" noshade color="#CECFCE"></td>
+      </tr>
+      <tr> 
+        <td colspan="6">
+		<div id="tableIn"> 
+            <table width="100%"    >
+              <tr> 
+                <td width="9%" align="center" class="title">No</td>
+                <td width="13%" align="center" class="title">Deskripsi</td>
+                <td width="17%" align="center" class="title">Jumlah</td>
+                <td width="12%" align="center" class="title"><!--Harga Satuan</strong--></td>
+                <td width="23%" align="center" class="title">SubTotal</td>
+              </tr>
+              <!-- BEGIN DYNAMIC BLOCK: row -->
+              <tr class="{ROWTYPE}"> 
+                <td align="center" >{no} </td>
+                <td align="left" nowrap>{desk}</td>
+                <td align=right>{jml}</td>
+                <td align=center><input type="checkbox" name="unbill[{gltdid}]" value="{unbill_value}" {checked} onchange="reloadpage()">
+                  </td--> 
+                <td align=right>{total}</td>
+              </tr>
+              <!-- END DYNAMIC BLOCK: row -->
+              <tr> 
+                <td>&nbsp;</td>
+                <td>&nbsp;</td>
+                <td align=right>&nbsp;</td>
+                <td align=right>Sub Total</td>
+                <td align=right>{ttl}</td>
+              </tr>
+              <tr> 
+                <td>&nbsp;</td>
+                <td>&nbsp;</td>
+                <td align=right>&nbsp;</td>
+                <td align=right>Discount</td>
+                <!--td align=right></td-->
+                <td align=right>{sum_disc_amount}</td>
+              </tr>
+			  <tr style="display:none"> 
+                <td>&nbsp;</td>
+                <td>&nbsp;</td>
+                <td align=right>&nbsp;</td>
+                <td align=right>PPH</td>
+                <!--td align=right></td-->
+                <td align=right><input type="hidden" name="pph_amount" value="{pph_val}">{pph_val_mon}</td>
+              </tr>
+              <tr> 
+                <td>&nbsp;</td>
+                <td>&nbsp;</td>
+                <td align=right>&nbsp;</td>
+                <td align=right>PPN</td>
+                <!--td align=right></td-->
+                <td align=right><input type="hidden" name="ppn_amount" value="{ppn_val}">{ppn_val_mon}</td>
+              </tr>
+              <tr>
+                <td>&nbsp;</td>
+                <td>&nbsp;</td>
+                <td align=right>&nbsp;</td>
+                <td align=right>Biaya Lain-lain</td>
+                <!--td align=right>&nbsp;</td-->
+                <td align=right>{biaya_lain}</td>
+              </tr>
+              <tr>
+                <td>&nbsp;</td>
+                <td>&nbsp;</td>
+                <td align=right>&nbsp;</td>
+                <td align=right>Total</td>
+                <!--td align=right>&nbsp;</td-->
+                <td align=right>{TOT}</td>
+              </tr>
+            </table>
+          </div>
+		  </td>
+      </tr>
+      <tr> 
+        <td colspan="6"> 
+          <!-- BEGIN DYNAMIC BLOCK: showhide_save -->
+          <br /> <input type="button" name="button1" value=" Save Draft" class="button" onClick="frm1.mystatus.value='2';mycheck_input(frm1);"> 
+          &nbsp;&nbsp;&nbsp; <input type="button" name="button12" value=" Save Final " class="button" onclick="frm1.mystatus.value='3';mycheck_input(frm1);" > 
+          <!-- END DYNAMIC BLOCK: showhide_save -->        
+		  </td>
+      </tr>
+    </form>
+    <!-- BEGIN DYNAMIC BLOCK: approval -->
+    <tr> 
+      <td colspan="6"> <div id="tableOff"> 
+          <table width="100%" >
+            <tr> 
+              <td align="left" valign="middle" scope="col"><hr size="1" noshade color="#CECFCE"></td>
+            </tr>
+            <tr> 
+              <td> <div id="div"> 
+                  <!-- BEGIN DYNAMIC BLOCK: approval_form -->
+                  <form name="frm3" id="frm3" action="?mod=finance_ap&__submenu=5&cmd=approve_ap_migrasi_act&gaaid={gaaid}&{SID}" method="post">
+                    <table width="100%" >
+                      <tr> 
+                        <td width="12%" scope="col">Approval Note 
+                          : </td>
+                        <td width="88%" scope="col"> <textarea name="alnote" cols="30"></textarea></td>
+                      </tr>
+                      <tr> 
+                        <td colspan="2"><div id="subLk"> 
+                            
+                            <input type="hidden" name="alstatus">
+                            <input name="button3" type="button" class="button" onClick="if (confirm('Approve Now?')) {frm3.alstatus.value=1;frm3.submit();}" value="Approve">
+                            <input name="Input" type="button" class="button" value="Reject" onClick="if (confirm('Reject ?')) {frm3.alstatus.value=0;frm3.submit();}">
+                          </div></td>
+                      </tr>
+                    </table>
+                  </form>
+                  <!-- END DYNAMIC BLOCK: approval_form -->
+                  <br>
+                  <h4><b>Approval History </b></h4>
+                  <div id="tableIn"> 
+                    <table width="100%"   >
+                      <tr> 
+                        <td width="18%" align="center" class="title">Date</td>
+                        <td width="64%" align="center" class="title">Notes</td>
+                        <td width="18%" align="center" class="title">By</td>
+                        <td align="center" class="title">Approval</td>
+                      </tr>
+                      <!-- BEGIN DYNAMIC BLOCK: log -->
+                      <tr> 
+                        <td align="center">{log_date}</td>
+                        <td align="left">{log_note}</td>
+                        <td align="left">{log_by}</td>
+                        <td align="left">{log_app}</td>
+                      </tr>
+                      <!-- END DYNAMIC BLOCK: log -->
+                    </table>
+                  </div>
+                </div></td>
+            </tr>
+          </table>
+        </div></td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: approval -->
+    <tr> 
+      <td colspan="6"><hr size="1" noshade color="#CECFCE"></td>
+    </tr>
+  </table>
+</div>
+<script language="JavaScript">
+	this.onload= function()
+	{
+		//var ppn = {PPN}/100;		
+
+		//entryFormatMoney(GetObjectByName('transport'));		
+		//entryFormatMoney(GetObjectByName('TOT'));		
+		/*var frm;
+		var tot=0;
+		frm = document.frm1;
+		if (frm.invjo && frm.invjo.name) 
+		{
+			tot = frm.invjo.value;
+			entryFormatMoney(frm.invjo);
+			//entryFormatMoney(frm.hrg);
+		}
+		else if (frm.invjo) for (var i=0; i<frm.invjo.length; i++)
+		{		
+			tot = frm.invjo[i].value;
+			entryFormatMoney(frm.invjo[i]);
+			//entryFormatMoney(frm.hrg[i]);			
+		}
+		frm.myamount.value = parseFloat(tot) + parseFloat(tot * ppn);
+		entryFormatMoney(frm.myamount);
+		frm.TOT.value = tot;
+		entryFormatMoney(frm.TOT);		
+		entryFormatMoney(frm.total);*/
+	}
+</script>
+<!-- end finance_invoice_ap_migration.html -->

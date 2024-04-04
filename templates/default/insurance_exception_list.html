@@ -1,0 +1,259 @@
+<!-- start insurance_exception_list -->
+<script language="JavaScript" type="text/javascript">
+function refreshPage(ifirm_id, bphid, rand, sid)
+{
+    var url = '?mod=penjamin_serv_exception&cmd=penjamin_serv_exception_list' +
+			  '&ifirm_id=' + ifirm_id +
+			  '&bphid=' + bphid +
+			  '&rand=' + rand +
+			  '&' + sid;
+    /*if(bphid==16){
+        NewWindow('?mod=patient_obat&cmd=popup_select_item&'+sid, 'resep_baru2', 500, 400, 'yes')
+    }*/		  
+	window.location.replace(url);
+  			   
+}
+
+function refreshPage_operasi(ifirm_id, bphid, rand, sid, orkid, orjid)
+{
+	var url = '?mod=penjamin_serv_exception&cmd=penjamin_serv_exception_list' +
+			  '&ifirm_id=' + ifirm_id +
+			  '&bphid=' + bphid +
+			  '&orkid=' + orkid +
+			  '&orjid=' + orjid +
+			  '&rand=' + rand +
+			  '&' + sid;
+			  
+	window.location.replace(url);			   
+}
+
+function checkFormAdd()
+{
+  if (!checkBlank(document.formAdd.bphid) ||
+      !checkBlank(document.formAdd.service_id))
+  {
+    return false;
+  }
+  return true;	
+}
+
+function docheck_box(idPref, idSuf, start, end)
+{
+  var objID;
+  var all = document.getElementById('all2').checked;
+  
+  if(all==true){
+      for (var i = start; i <= end; i++)
+      {
+        objID = GetObjectByName(idPref + i + idSuf);
+        if (objID.checked == false) {
+            objID.checked = true;
+        }
+      }
+  }else{
+      for (var i = start; i <= end; i++)
+      {
+        objID = GetObjectByName(idPref + i + idSuf);
+        if (objID.checked == true) {
+            objID.checked = false;
+        }
+      }  
+  }
+}
+
+function deleteMulti(idPref, idSuf, start, end)
+{
+  var objID;
+  var isChecked = false;
+
+  for (var i = start; i <= end; i++)
+  {
+    objID = GetObjectByName(idPref + i + idSuf);
+    if (objID != null && objID.checked) {
+        isChecked = true;
+        break;
+    }
+  }
+
+  if (isChecked) {
+    if (confirm('{Anda yakin akan layanan terpilih}?')) {
+      document.formSelect.action = '?mod=penjamin_serv_exception&cmd=penjamin_serv_exception_delete&{SID}';
+      return true;
+    }
+  }
+
+  return false;
+}
+
+function addItem(kode_brg,nama_brg,mbid)
+{    
+    var ketemu      = false;
+    var tblList     = document.getElementById("tblObat");
+    var tblBody     = tblList.tBodies[0];
+    var lastRow     = tblBody.rows.length;
+    var lk_brg      = document.getElementsByName('kode_brg[]');
+    if(lastRow==0){
+        var row         = tblBody.insertRow(lastRow);
+        row.setAttribute("class", "odd");
+        var newCell = row.insertCell(0);
+        newCell.align ="center";
+        newCell.innerHTML = "<a href=\"#bottom\"><img src=\"images/mark1.gif\"  onclick=\"removeItem('" + kode_brg + "')\" border=\"0\" title=\"Remove item\" /></a>";
+    	var newCell = row.insertCell(1);
+    	newCell.innerHTML = "<input type='hidden' name='mbid[]' id='mbid[]' value='"+mbid+"' ><input type='hidden' name='kode_brg[]' id='kode_brg[]' value='"+kode_brg+"' >"+kode_brg;
+        var newCell = row.insertCell(2);
+    	newCell.innerHTML = "<input type='hidden' name='nama_brg[]' id='nama_brg[]' value='"+nama_brg+"' >"+nama_brg;
+    }else{
+        for(var i=0;i<lastRow;i++) {
+            if(kode_brg == lk_brg[i].value)
+            {
+                ketemu = true;   
+            }
+        }
+        if(ketemu == false){
+            //insert
+            var row         = tblBody.insertRow(lastRow);
+            row.setAttribute("class", "odd");
+            var newCell = row.insertCell(0);
+            newCell.align ="center";
+            newCell.innerHTML = "<a href=\"#bottom\"><img src=\"images/mark1.gif\"  onclick=\"removeItem('" + kode_brg + "')\" border=\"0\" title=\"Remove item\" /></a>";
+        	var newCell = row.insertCell(1);
+        	newCell.innerHTML = "<input type='hidden' name='mbid[]' id='mbid[]' value='"+mbid+"' ><input type='hidden' name='kode_brg[]' id='kode_brg[]' value='"+kode_brg+"' >"+kode_brg;
+            var newCell = row.insertCell(2);
+        	newCell.innerHTML = "<input type='hidden' name='nama_brg[]' id='nama_brg[]' value='"+nama_brg+"' >"+nama_brg;
+        }
+    }
+}
+
+function removeItem(kode_brg) {
+    var tblList     = document.getElementById("tblObat");
+    var tblBody     = tblList.tBodies[0];
+    var lastRow     = tblBody.rows.length;
+    var lk_brg      = document.getElementsByName('kode_brg[]');
+    if(lastRow==0){
+        tblBody.deleteRow(0);
+        updateIndex();     
+    }else{
+        for(var i=0;i<lastRow;i++) {
+            if(kode_brg == lk_brg[i].value)
+            {
+                tblBody.deleteRow(i);
+                updateIndex();                        
+            }
+        }        
+    }
+}  
+</script> 
+
+<div class="popwrap">
+
+    <div class="popcontent">
+
+        <form name="formSelect" method="post" action="" class="forms clear">
+            <table width="100%" class="typ1">
+                <thead>
+                    <tr>
+                        <th width="3%" align="center">
+                            <input type="checkbox" name="masterChk" id="all2" value="" onclick="javascript: docheck_box('ieid[', ']', 0, {V_COUNT}, this.checked);">
+                        </th>
+                        <th>
+                            {Layanan}
+                        </th>
+                        <th width="3%" align="center">
+                            &nbsp;
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- BEGIN DYNAMIC BLOCK: BlockEmpty -->
+                    <tr>
+                        <td colspan="3" align="center">
+                            {Tidak ada data}
+                        </td>
+                    </tr>
+                    <!-- END DYNAMIC BLOCK: BlockEmpty -->
+                    <!-- BEGIN DYNAMIC BLOCK: BlockData -->
+                    <tr>
+                        <td align="center">
+                            &nbsp;{V_CHECK}&nbsp;
+                        </td>
+                        <td>
+                            {V_TITLE}
+                        </td>
+                        <td align="center">
+                            &nbsp;{V_IMG}&nbsp;
+                        </td>
+                    </tr>
+                    <!-- END DYNAMIC BLOCK: BlockData -->
+                </tbody>
+                <tfoot>
+                    <tr align="right">
+                        <td colspan="3">
+                            <input type="submit" name="Submit" value="{Hapus Pilihan}" onclick="javascript: return deleteMulti('ieid[', ']', 0, {V_COUNT});" class="btn btn-default">
+                        </td>
+                    </tr>
+                </tfoot>
+            </table>
+            <input type="hidden" name="ifirm_id" value="{V_IFIRM_ID}">
+        </form>
+
+        <form name="formAdd" method="post" action="?mod=penjamin_serv_exception&cmd=penjamin_serv_exception_add&{SID}" onsubmit="javascript: return checkFormAdd();" class="forms clear">
+            <header>{Komponen Layanan Yang Tidak Dijamin}</header>
+            <div class="padding-10 form-bg">
+                <fieldset class="fth">
+                    <div>
+                        <label>{Jenis Layanan}</label>
+                        {V_SELHEADER}
+                    </div>
+                </fieldset>
+                <!-- BEGIN DYNAMIC BLOCK: BlockLayanan -->
+                <fieldset class="fth">
+                    <div>
+                        <label>{Layanan}</label>
+                        {V_SELCOMPT}
+                    </div>
+                </fieldset>
+                <!-- END DYNAMIC BLOCK: BlockLayanan -->
+
+                <!-- BEGIN DYNAMIC BLOCK: rowOprs -->
+                <fieldset class="hlf" style="display : {DISP}">
+                    <div>
+                        <label>xx</label>
+                        {VCB}>
+                    </div>
+                </fieldset>
+                <fieldset class="hlf" style="display : {DISP}">
+                    <div>
+                        <label>xx</label>
+                        {VNAME}
+                    </div>
+                </fieldset>
+                <!-- END DYNAMIC BLOCK: rowOprs -->
+
+            </div>
+            <table width=100% id="tblObat" class="typ1" style="display : {DISPOBAT}">
+                <thead>
+                    <tr>
+                        <th colspan="3">
+                           <input class="btn btn-default" type=button value='Tambah Obat' onclick="NewWindow('?mod=exception_drugs&cmd=exception_drugs&{SID}', 'tambah_obat', 600, 400, 'yes')"> 
+                        </th>
+                    </tr>
+                    <tr>
+                        <th>No</th>
+                        <th>Kode</th>
+                        <th>Nama Obat/Alkes </th>
+                    </tr>
+                </thead>
+                <tbody>         
+                </tbody>
+            </table>
+            <footer>
+            <input type="hidden" name="ifirm_id" value="{V_IFIRM_ID}">
+                <input class="btn btn-default" type="button" name="Button" value="{Tutup}" onclick="window.close();">
+                <input class="btn btn-primary" name="doAdd" type="submit" id="doAdd" value="{Tambah}">
+            </footer>
+        </form>
+
+    </div>
+
+</div>
+<!-- end insurance_exception_list -->

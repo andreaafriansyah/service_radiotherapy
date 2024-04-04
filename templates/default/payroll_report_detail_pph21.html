@@ -1,0 +1,49 @@
+<!-- B: payroll_report_detail_pph21.html -->
+<div class="print_function">
+    <input type="button" name="Button" value="Close" onClick="window.close()">
+    <input name="button" type="button" onclick="window.print()" value = "Print">
+</div>
+
+<h1>Report Detail PPh21<span>Periode: {BULAN} {TAHUN}</span></h1>
+<form name="frm2" method="post">
+
+<table width="100%">
+	<tr>
+  	<td class="label" width="15%">NIK</td>
+    <td width="35%">{VNIK}</td>
+    <td class="label" width="15%">Name</td>
+    <td width="35%">{VNAME}</td>
+  </tr>
+  <tr>
+  	<td class="label">NPWP</td>
+    <td>{VNPWP}</td>
+    <td class="label">Jabatan</td>
+    <td>{VJABATAN}</td>
+  </tr>
+  <tr>
+  	<td class="label">Status Kawin</td>
+    <td>{VKAWIN}</td>
+    <td class="label">Jumlah Tanggungan</td>
+    <td>{VJML_TANGGUNGAN}</td>
+  </tr>
+  
+</table>
+<table width="100%">
+	<tr>
+  	<th colspan="2">Keterangan</th>
+    <th>{BULAN}</th>
+    <th>s/d {BULAN_BEFF}</th>
+    <th>s/d {BULAN}</th>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+  	<td class="label" width="5%">{VNO}</td>
+    <td class="label">{VKETERANGAN}</td>
+    <td align="right">{VGAJI_1}</td>
+    <td align="right">{VGAJI_2}</td>
+    <td align="right">{VGAJI_3}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+</table>
+</form>
+<!-- E: payroll_report_detail_pph21.html -->

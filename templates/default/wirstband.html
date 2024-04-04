@@ -1,0 +1,52 @@
+<!-- end wirstband.html -->
+
+<script language="JavaScript"> 
+function printPage() { 
+	if(document.all) { 
+		document.all.divButtons.style.visibility = 'hidden'; 
+		window.print(); 
+		document.all.divButtons.style.visibility = 'visible'; 
+	} else { 
+		document.getElementById('divButtons').style.visibility = 'hidden'; 
+		window.print(); 
+		document.getElementById('divButtons').style.visibility = 'visible'; 
+	} 
+} 
+</script>
+<div class="print_function">
+<input type="button" value ="  Print  "  onClick="printPage();">
+<input type="button" value ="  Tutup  "  onClick="window.close();">
+</div>
+
+<table  cellspacing="0" >
+<tr>
+<!-- BEGIN DYNAMIC BLOCK: row -->
+{TR}
+<td height="50">&nbsp;
+<table width="275"   >
+<tr align="right">
+  <td>&nbsp;&nbsp;&nbsp;</td>
+	<td>
+	<h4>{VNO_RM}</h4>	</td>
+</tr>
+  <tr>
+    <td>&nbsp;</td>
+    <td>
+		<!-- img src="?mod=gen_barcode&RND={RND}&pid={PID}&{SID}&png.png" width="100" align="absmiddle"> 
+      <br -->
+      {NAMA}<!-- br> {NO_RM} : {VNO_RM}</strong --><br>
+       {VTGL_LHR} &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{KELAMIN}<br>
+	  {ADDR_STR}	 <br />
+	  {TELP} {HP} {MOBILE_NR} </td>
+  </tr>
+  <!-- tr> 
+    <td height="35">&nbsp;</td>
+  </tr -->
+</table>
+</td>
+<!-- END DYNAMIC BLOCK: row -->
+</tr>
+</table>
+<br>
+
+<!-- end wirstband.html -->

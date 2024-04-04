@@ -1,0 +1,152 @@
+<script language="javascript">
+
+	function hapus_data(){
+
+			var txt;
+			var r = confirm("Data Pasien Akan di Hapus di E-Klaim?");
+			if (r == true) {
+					
+		
+				rm 	      = document.getElementById("rm").value;
+				 $.ajax({
+						url : '?mod=webservice&cmd=eclaim_delete_patient&rm='+rm,
+						type: 'GET',
+						crossDomain: true,
+						dataType: 'json',
+						success:function(data) {
+								
+								if (data.response_code != 200){
+										alert('Response Code : \n [ '+data.response_code+' :: '+data.response_msg+' ]');
+										return false;
+								}else{
+										alert(data.response_msg);
+										window.location.reload();
+									}
+								
+							},
+						error: function() {alert('gagal'); }
+					});
+		
+			} else {
+			
+			return false;
+			
+			}
+
+
+		}
+
+	function update_data(){
+
+		nama      = document.getElementById("nama").value;
+		rm 	      = document.getElementById("rm").value;
+		tgl_lahir = document.getElementById("tgl_lahir").value;
+		gender    = document.getElementById("gender").value;
+		nomorkartu    = document.getElementById("nomorkartu").value;
+
+
+		var norm = prompt("Masukan No Rekam Medis Sebelum nya (Yang ada di E-Klaim) Jika No RM di E-Claim Akan di Ganti : ","");
+		
+		if (norm != ''){
+				rmdieklaim   = norm;
+		}else{
+				rmdieklaim   = '';
+		}
+
+		 $.ajax({
+				url : '?mod=webservice&cmd=eclaim_update_data_pasien_act&nama='
+										+nama
+										+'&rm='+rm
+										+'&tgl_lahir='+tgl_lahir
+										+'&gender='+gender+
+										'&nomorkartu='+nomorkartu+
+										'&rmdieklaim='+rmdieklaim,
+				type: 'GET',
+				crossDomain: true,
+				dataType: 'json',
+				success:function(data) {
+						
+						if (data.response_code != 200){
+								alert('Response Code : \n [ '+data.response_code+' :: '+data.response_msg+' ]');
+								return false;
+						}else{
+								alert(data.response_msg);
+								window.location.reload();
+							}
+						
+					},
+				error: function() {alert('gagal'); }
+			});
+			
+
+	}
+	    
+    
+ </script>
+<h1>Update / Delete Data E-Klaim  Pasien</h1>
+
+<form style="width:80%; margin:auto" action="?mod=verifikasi_bpjs_new&cmd=eclaim_update_data_pasien" method="post">
+  <table width="100%">
+<tr>
+  <td width="20%" class="label">No RM</td>
+  <td><input type="text" name="pid" value="{VRM2}" id="pid" />
+    <input type="submit" name="submit" value="Cari Pasien" onclick="" />
+	</td>
+  </tr>
+</table>
+</form>
+
+<p><br />
+</p>
+<div class="listing" style="width:80%; margin:auto">
+<input type="hidden" name="nama" id="nama" value="{VNAMA}" />
+<input type="hidden" name="rm" id="rm" value="{VNORM}" />
+<input type="hidden" name="tgl_lahir" id="tgl_lahir" value="{VLAHIR2}" />
+<input type="hidden" name="gender" id="gender" value="{SEX}" />
+
+<table width="100%" border="1">
+  <tr>
+    <td class="label" width="30%">Nama Pasien</td>
+    <td>{VNAMA}</td>
+  </tr>
+  <tr>
+    <td class="label">No Rekam Medis</td>
+    <td>{VNORM}</td>
+  </tr>
+  <tr>
+    <td class="label">Tgl Lahir</td>
+    <td>{VLAHIR}</td>
+  </tr>
+  <tr>
+    <td class="label">Jenis Kelamin</td>
+    <td>{VKELAMIN}</td>
+  </tr>
+  <tr>
+    <td class="label">No Kartu BPJS</td>
+    <td>
+<input type="text" name="nomorkartu" id="nomorkartu" value="{NOKA}" />
+    
+    </td>
+  </tr>
+  <tr>
+    <td >&nbsp;</td>
+    <td>
+    <input type="button" name="button" value="Update Data Pasien" onclick="update_data()" />
+    &nbsp;&nbsp;
+	<input type="button" name="button" id="buttonsRed" value="Hapus Data Pasien" onclick="hapus_data()" />
+    </td>
+  </tr>
+</table>
+
+
+</div>
+
+<div style="color:#063; font-size:.86em; margin:2%; margin-left:10%">
+	Note :<br>
+    1. Fitur ini jika data (nomor_kartu,nomor_rm,nama_pasien,tgl_lahir,gender) berbeda dengan data RS<br>
+    2. Data yang di Update (nomor_kartu,nomor_rm,nama_pasien,tgl_lahir,gender)<br>
+    3. Jika mau merubah RM di , pastikan RM di SIMRS sudah betul<br>
+    4. Jika Ada RM lama Maka RM yang di pakai di eklaim adalah RM Lama
+    
+    
+</div>

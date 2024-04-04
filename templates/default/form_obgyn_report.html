@@ -1,0 +1,51 @@
+<!-- start form_obgyn_report -->
+<h1>Obgyn Report</h1>
+<div class="listing">
+<table width="100%"    >
+  <thead>
+  <tr> 
+	<th width="90" align="center" >DATE</th>
+	<th width="728" align="center" >NOTES</th>
+	<th width="329" align="center" >Doctor </th>
+  </tr>
+  </thead>
+  <tbody>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr> 
+	<td align="center">{VDATENOW}</td>
+	<td>{VCATATAN}</td>
+	<td align="center">{VNURSE}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  </tbody>
+</table>
+</div>
+<br>
+<form name="frm" id="frm" action="?mod=dok_keperawatan_frame&cmd=form_obgyn_report_act&regpid={REGPID}&doc_id={DOC_ID}&oboid={OBOID}" method="post" onSubmit="if (!checkBlank(this.form.catatan)) return false; else return true;">	  
+        <table width="100%"    >
+          
+          <tr>
+            <td class="label" width="200">DATE</td>
+            <td class="" width="">
+                <input name="notes_date" type="text"  id="notes_date" value="{DATENOW}" size="10" {ENABLED} />
+                <input name="notes_hour" type="text"  id="notes_hour" value="{TIMENOW}" size="5" {ENABLED} />
+            </td>
+          </tr>
+          <tr>
+            <td class="label" width="">NOTES</td>
+            <td class="" width="">
+                <textarea name="notes" rows="10" class="textbox2" id="notes" style="width:90%;" {ENABLED}>{CATATAN}</textarea>
+            </td>
+          </tr>
+          <tr>
+            <td class="label" width="">Doctor</td>
+            <td class="" width="">
+              {NURSE}
+              
+            </td>
+          </tr>
+          
+        </table>
+</form>
+
+<!-- end form_obgyn_report -->

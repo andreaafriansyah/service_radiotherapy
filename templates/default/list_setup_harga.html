@@ -1,0 +1,62 @@
+<!-- start list_setup_harga -->
+<div id="content">
+<script language="javascript">
+	function choseOption(id,name){
+		opener.document.getElementById('kd_principal').value=id;
+		opener.document.getElementById('nm_principal').value=name;
+		window.close();
+	}
+</script>
+<h1>{Setup Harga}</h1>
+<form action="?mod=list_principal_select" id="myForm" method="post" style="width: 300px;" class="centered">
+<table width="100%"   >
+  <tr> 
+    <td class="label" width="30%">&nbsp;{Nama}</td>
+	    <td class=""><input type="text"   name="name" value="{VKEY}" style="width: 100%;"></td>
+  </tr>
+  <tr>
+    <td class="label">&nbsp;{Kategori}</td>
+    <td class="">{CMBKAT}</td>
+  </tr>
+  <tr> 
+    <td class="label">&nbsp;{Golongan}</td>
+	    <td class="">{CMBGOL}</td>
+  </tr>
+</table>
+<input  type="submit" name="submit" value="{CARI}" />
+</form>
+<div class="listing">
+<table width="1250" id="mainTable">
+    <thead>
+        <tr>
+            <th>&nbsp;</th>
+            <th width="5%" >No</th>
+            <th>{Kode Principal}</th>
+            <th>{Nama Principal}</th>
+            <th>{Alamat}</th>
+            <th>{Kota}</th>
+            <th>{Keterangan}</th>
+            <th>{Kontak Person}</th>
+        <tr> 
+    </thead>
+    <tbody>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <tr> 
+            <td><input type="button"  value="select" name="pilih" onclick="choseOption('{VKODE}','{VNAME}');"></td>
+            <td>{VNO}</td>
+            <td>{VKODE}</td>
+            <td>{VNAME}</td>
+            <td>{VADDRESS}</td>
+            <td>{VCITY}</td>
+            <td>{VKET}</td>
+            <td>{VKONTAK}</td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+    </tbody>
+</table>
+<div class="tableFoot">{PREVNEXT}</div>
+<script type="text/javascript">
+	if(typeof tableScroll == 'function'){tableScroll('mainTable');}
+</script>
+</div>
+<!-- end list_setup_harga -->

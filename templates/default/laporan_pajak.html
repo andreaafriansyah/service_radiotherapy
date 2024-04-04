@@ -1,0 +1,302 @@
+<!-- start laporan pajak -->
+<script language="javascript">
+function fungsiTampil(){
+	var regpid = frm.regpid.value;
+	var noreg = frm.no_reg.value;
+	var doctor_id = frm.doc_id.value;
+	var ifirm_id = frm.ifirm_id.value;
+	var kode_supp = frm.kode_supp.value;
+	var subledger = frm.subledger.value;
+	var account = frm.account.value;
+	var startdate = frm.startdate.value;
+	var enddate = frm.enddate.value;
+
+	var r_type = frm.r_type.value;
+
+	var urlnya = 'print.php?mod=accounting_noheader&cmd=popup_laporan_pajak&startdate='+startdate+'&enddate='+enddate+'&account='+account;
+
+	if(account == 'MY_PPH21_CONSULTANT'){
+		
+		var subled		= 'dokter';
+			if(subled!='') {
+				urlnya = urlnya+'&subled='+subled;
+			}
+		
+			if(doctor_id!='') {
+				urlnya = urlnya+'&doctor_id='+doctor_id;
+			}
+		
+		}else if (account == 'MY_PPN_MASUK'){
+			
+			var subled		= 'supplier';
+				if(subled!='') {
+					urlnya = urlnya+'&subled='+subled;
+				}
+			
+				if(kode_supp!='') {
+					urlnya = urlnya+'&coid='+kode_supp;
+				}
+		
+				urlnya = urlnya+'&r_type='+r_type;
+
+		}else if (account == 'MY_PPN_KELUAR'){
+
+			var subled		= 'registrasi';
+				if(subled!='') {
+					urlnya = urlnya+'&subled='+subled;
+				}
+			
+				if(regpid!='') {
+					urlnya = urlnya+'&regpid='+regpid;
+				}
+			
+				if(noreg!='') {
+					urlnya = urlnya+'&noreg='+noreg;
+				}
+
+				urlnya = urlnya+'&detail_rekap='+$('[name="detail_rekap"]:checked').val();
+		}
+
+	popFullScreen2(urlnya, 'report_pajak', 900, 800, 'yes');
+
+/*
+	var urlnya = '?mod=accounting_noheader&cmd=popup_laporan_pajak&startdate='+startdate+'&enddate='+enddate+'&account='+account;
+	if(subledger =='doctor_id') {
+		
+		var subled		= 'dokter';
+
+			if(subled!='') {
+				urlnya = urlnya+'&subled='+subled;
+			}
+		
+			if(doctor_id!='') {
+				urlnya = urlnya+'&doctor_id='+doctor_id;
+			}
+		
+	}else if(subledger =='kode_supp'){
+		
+		var subled		= 'supplier';
+			if(subled!='') {
+				urlnya = urlnya+'&subled='+subled;
+			}
+		
+			if(kode_supp!='') {
+				urlnya = urlnya+'&coid='+kode_supp;
+			}
+
+			
+	}else if(subledger =='ifirm_id'){
+		
+		var subled		= 'perusahaan';
+			if(subled!='') {
+				urlnya = urlnya+'&subled='+subled;
+			}
+		
+			if(ifirm_id!='') {
+				urlnya = urlnya+'&ifirm_id='+ifirm_id;
+			}
+		
+	}else if(subledger =='regpid'){
+		
+		var subled		= 'dokter';
+			if(subled!='') {
+				urlnya = urlnya+'&subled='+subled;
+			}
+		
+			if(regpid!='') {
+				urlnya = urlnya+'&regpid='+regpid;
+			}
+		
+			if(noreg!='') {
+				urlnya = urlnya+'&noreg='+noreg;
+			}
+	}
+	popFullScreen2(urlnya, 'report_pajak', 900, 800, 'yes');
+	*/
+	
+}
+
+function cari_noreg(){
+	popFullScreen2('?mod=accounting_noheader&cmd=popup_cari_noreg', 'popup_cari_noreg', 600, 500, 'yes');
+}
+
+function tambahNoreg(noreg,regpid){
+	$('#no_reg').val(noreg);
+	$('#regpid').val(regpid);
+}
+
+
+function change_subledger(tipe)
+{
+  MWJ_findObj('td_doctor_id').style.display = 'none';
+  MWJ_findObj('td_doctor_id_x').style.display = 'none';
+  MWJ_findObj('td_kode_supp').style.display = 'none';
+  MWJ_findObj('td_kode_supp_x').style.display = 'none';
+  MWJ_findObj('td_ifirm_id').style.display = 'none';
+  MWJ_findObj('td_ifirm_id_x').style.display = 'none';
+  MWJ_findObj('td_regpid').style.display = 'none';
+  MWJ_findObj('td_regpid_x').style.display = 'none';
+
+  if (tipe != '')
+  {
+    MWJ_findObj('td_'+tipe).style.display = '';
+    MWJ_findObj('td_'+tipe+'_x').style.display = '';
+  }
+//	window.location.reload();
+  return true;
+}
+
+function change_pajak(){
+
+var pilih = document.getElementById('account').value;
+	$('.filter').hide();
+	if(pilih == "MY_PPH21_CONSULTANT"){
+		document.getElementById('dokter').value = 'doctor_id';
+		document.getElementById('dokter').style.display = "";
+		document.getElementById('supplier').style.display = "none";
+		document.getElementById('regis').style.display = "none";
+		document.getElementById('td_doctor_id_x').style.display = "";
+		document.getElementById('td_doctor_id').style.display = "";
+		document.getElementById('td_kode_supp').style.display = "none";
+		document.getElementById('td_kode_supp_x').style.display = "none";
+		document.getElementById('tr_masukan_jenis').style.display = "none";
+		
+	}else if(pilih == "MY_PPN_KELUAR"){
+		$(`.filter.${pilih}`).show();
+		document.getElementById('supplier').value = 'kode_supp';		
+		document.getElementById('supplier').style.display = "none";
+		document.getElementById('dokter').style.display = "none";
+		document.getElementById('regis').style.display = "";
+		document.getElementById('td_kode_supp').style.display = "none";
+		document.getElementById('td_kode_supp_x').style.display = "none";
+		document.getElementById('td_doctor_id_x').style.display = "none";
+		document.getElementById('td_doctor_id').style.display = "none";
+		document.getElementById('td_regpid').style.display = "";	
+		document.getElementById('td_regpid_x').style.display = "";	
+		document.getElementById('tr_masukan_jenis').style.display = "none";
+
+	}else if(pilih == "MY_PPN_MASUK"){
+		document.getElementById('regis').value = 'regpid';	
+		document.getElementById('regis').style.display = "none";
+		document.getElementById('td_regpid').style.display = "none";	
+		document.getElementById('td_regpid_x').style.display = "none";	
+		document.getElementById('dokter').style.display = "none";
+		document.getElementById('supplier').style.display = "";
+		document.getElementById('td_kode_supp').style.display = "";
+		document.getElementById('td_kode_supp_x').style.display = "";
+		document.getElementById('td_doctor_id_x').style.display = "none";
+		document.getElementById('td_doctor_id').style.display = "none";	
+		document.getElementById('tr_masukan_jenis').style.display = "";
+	}else{
+		document.getElementById('regis').style.display = "none";
+		document.getElementById('td_regpid').style.display = "none";	
+		document.getElementById('td_regpid_x').style.display = "none";	
+		document.getElementById('dokter').style.display = "none";
+		document.getElementById('supplier').style.display = "none";
+		document.getElementById('td_kode_supp').style.display = "none";
+		document.getElementById('td_kode_supp_x').style.display = "none";
+		document.getElementById('td_doctor_id_x').style.display = "none";
+		document.getElementById('td_doctor_id').style.display = "none";	
+		document.getElementById('tr_masukan_jenis').style.display = "none";
+		
+		}
+}
+
+
+</script>
+<div class="general-container">	
+
+	<form name="frm" id="frm" action="?mod=accounting&cmd=overview_bs&{SID}" method="POST" class="forms">
+		<header>{Laporan_Pajak}</header>
+		<div class="padding-10 form-bg">
+			<fieldset class="fth">
+				<div>
+					<label class="float-fix">Periode Tanggal</label>
+					<input type='text' class='float' style="width: 30%;" name="startdate" value="{VSTGL}" size="20" maxlength="10" readonly="readonly" >
+					<span class="float fas fa-calendar-alt append" onclick="return showCalendar('startdate', 'dd-mm-y')"></span>
+					<span class="float" style="width: 15%; text-align: center;">S/D</span>
+					<input type='text' class='float' style="width: 30%;" name="enddate" value="{VETGL}"  size="20" maxlength="10" readonly="readonly" >
+					<span class="float fas fa-calendar-alt append" onclick="return showCalendar('enddate', 'dd-mm-y')"></span>
+				</div>
+			</fieldset>
+			<fieldset class="hlf">
+				<div>
+					<label>Pajak</label>
+					{cb_pajak}
+				</div>
+			</fieldset>
+			<fieldset class="fth">
+				<div>
+					<label>Berdasarkan</label>
+					<select name="subledger" onChange="return change_subledger(this.value);" style="display:none" id="dokter">
+						<option></option>
+						<option value="doctor_id" selected="selected">Dokter</option>
+					</select>
+
+					<select name="subledger" onChange="return change_subledger(this.value);" style="display:none" id="supplier">
+						<option></option>
+						<option value="kode_supp" selected="selected">Supplier</option>
+					</select>
+
+					<select name="subledger" onChange="return change_subledger(this.value);" style="display:none" id="regis">
+						<option></option>
+						<option value="regpid" selected="selected">Registrasi Pasien</option>
+					</select>					
+				</div>
+			</fieldset>
+		</div>
+		<div class="padding-10 form-bg">
+			<fieldset id="td_doctor_id" style="display:none">
+				<div>
+					<label>Dokter</label>
+					<i id="td_doctor_id_x" style="display:none">{cb_doktor}</i>
+				</div>
+			</fieldset>
+			<fieldset class="fth" id="td_regpid" style="display:none">
+				<div>
+					<label class="float-fix">Noreg Pasien</label>
+					<i id="td_regpid_x" style="display:none">
+						<span class="float fas fa-search prepend"  onclick="cari_noreg();"></span>
+						<input class="float" style="width: 85%" type="text" name="no_reg" id="no_reg" value="{no_reg}" readonly="readonly" />
+						<input type="hidden" name="regpid" id="regpid" value="{regpid}"/>
+					</i>
+				</div>
+			</fieldset>
+			<fieldset class="fth filter MY_PPN_KELUAR" style="display:none">
+				<div>
+					<label>Tampilkan data per komponen (lebih lambat) </label>
+					<input type="radio" name="detail_rekap" value="t" /> Ya
+					<input type="radio" name="detail_rekap" value="f" checked /> Tidak
+				</div>
+			</fieldset>
+			<fieldset class="fth" id="td_kode_supp" style="display:none">
+				<div>
+					<label>Supplier</label>
+					<i>{cb_supplier}</i>
+				</div>
+			</fieldset>
+			<fieldset class="fth" id="td_kode_supp_x" style="display:none">
+				<div>
+					<label>Laporan</label>
+					<i id="tr_masukan_jenis" style="display:none">
+						<select name="r_type" id="r_type">
+							<option value="1">GL</option>
+							<option value="2" selected="selected">Detail</option>
+							<option value="3">Rekap</option>
+						</select>
+					</i>
+				</div>
+			</fieldset>
+			<fieldset class="hlf" id="td_ifirm_id" style="display:none">
+				<div>
+					<label>Perusahaan</label>
+					<i id="td_ifirm_id_x" style="display:none">{cb_penjamin}</i>
+				</div>
+			</fieldset>
+		</div>
+		<footer>
+			<input class="btn btn-primary" type="button" name="brnhtml" value="Lihat" onClick="fungsiTampil()" />
+		</footer>
+	</form>
+
+</div>

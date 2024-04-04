@@ -1,0 +1,40 @@
+[11-May-2010 16:29:50] PHP Warning:  pg_query() [<a href='function.pg-query'>function.pg-query</a>]: Query failed: ERROR:  operator does not exist: integer = character varying
+LINE 2:  where  f.pid = m1.&quot;from&quot; and t.pid = m1.&quot;to&quot; and ((m1.&quot;from...
+                      ^
+HINT:  No operator matches the given name and argument type(s). You might need to add explicit type casts. in /homealone/development2/sources/teramedikv3/cometchat/plugins/chathistory/index.php on line 172
+[11-May-2010 16:29:50] PHP Warning:  pg_fetch_array() expects parameter 1 to be resource, boolean given in /homealone/development2/sources/teramedikv3/cometchat/plugins/chathistory/index.php on line 177
+[12-May-2010 13:28:37] PHP Warning:  pg_query() [<a href='function.pg-query'>function.pg-query</a>]: Query failed: ERROR:  operator does not exist: integer = character varying
+LINE 2:  where  f.pid = m1.&quot;from&quot; and t.pid = m1.&quot;to&quot; and ((m1.&quot;from...
+                      ^
+HINT:  No operator matches the given name and argument type(s). You might need to add explicit type casts. in /homealone/development2/sources/teramedikv3/cometchat/plugins/chathistory/index.php on line 172
+[12-May-2010 13:28:37] PHP Warning:  pg_fetch_array() expects parameter 1 to be resource, boolean given in /homealone/development2/sources/teramedikv3/cometchat/plugins/chathistory/index.php on line 177
+[12-May-2010 13:30:59] PHP Warning:  pg_query() [<a href='function.pg-query'>function.pg-query</a>]: Query failed: ERROR:  operator does not exist: integer = character varying
+LINE 2:  where  f.pid = m1.&quot;from&quot; and t.pid = m1.&quot;to&quot; and ((m1.&quot;from...
+                      ^
+HINT:  No operator matches the given name and argument type(s). You might need to add explicit type casts. in /homealone/development2/sources/teramedikv3/cometchat/plugins/chathistory/index.php on line 172
+[12-May-2010 13:30:59] PHP Warning:  pg_fetch_array() expects parameter 1 to be resource, boolean given in /homealone/development2/sources/teramedikv3/cometchat/plugins/chathistory/index.php on line 177
+[12-May-2010 13:31:01] PHP Warning:  pg_query() [<a href='function.pg-query'>function.pg-query</a>]: Query failed: ERROR:  operator does not exist: integer = character varying
+LINE 2:  where  f.pid = m1.&quot;from&quot; and t.pid = m1.&quot;to&quot; and ((m1.&quot;from...
+                      ^
+HINT:  No operator matches the given name and argument type(s). You might need to add explicit type casts. in /homealone/development2/sources/teramedikv3/cometchat/plugins/chathistory/index.php on line 172
+[12-May-2010 13:31:01] PHP Warning:  pg_fetch_array() expects parameter 1 to be resource, boolean given in /homealone/development2/sources/teramedikv3/cometchat/plugins/chathistory/index.php on line 177
+[12-May-2010 13:31:14] PHP Warning:  pg_query() [<a href='function.pg-query'>function.pg-query</a>]: Query failed: ERROR:  operator does not exist: integer = character varying
+LINE 2:  where  f.pid = m1.&quot;from&quot; and t.pid = m1.&quot;to&quot; and ((m1.&quot;from...
+                      ^
+HINT:  No operator matches the given name and argument type(s). You might need to add explicit type casts. in /homealone/development2/sources/teramedikv3/cometchat/plugins/chathistory/index.php on line 173
+[12-May-2010 13:31:14] PHP Warning:  pg_fetch_array() expects parameter 1 to be resource, boolean given in /homealone/development2/sources/teramedikv3/cometchat/plugins/chathistory/index.php on line 178
+[12-May-2010 13:31:16] PHP Warning:  pg_query() [<a href='function.pg-query'>function.pg-query</a>]: Query failed: ERROR:  operator does not exist: integer = character varying
+LINE 2:  where  f.pid = m1.&quot;from&quot; and t.pid = m1.&quot;to&quot; and ((m1.&quot;from...
+                      ^
+HINT:  No operator matches the given name and argument type(s). You might need to add explicit type casts. in /homealone/development2/sources/teramedikv3/cometchat/plugins/chathistory/index.php on line 173
+[12-May-2010 13:31:16] PHP Warning:  pg_fetch_array() expects parameter 1 to be resource, boolean given in /homealone/development2/sources/teramedikv3/cometchat/plugins/chathistory/index.php on line 178
+[12-May-2010 13:31:29] PHP Warning:  pg_query() [<a href='function.pg-query'>function.pg-query</a>]: Query failed: ERROR:  operator does not exist: integer = character varying
+LINE 2:  where  f.pid = m1.&quot;from&quot; and t.pid = m1.&quot;to&quot; and ((m1.&quot;from...
+                      ^
+HINT:  No operator matches the given name and argument type(s). You might need to add explicit type casts. in /homealone/development2/sources/teramedikv3/cometchat/plugins/chathistory/index.php on line 173
+[12-May-2010 13:31:29] PHP Warning:  pg_fetch_array() expects parameter 1 to be resource, boolean given in /homealone/development2/sources/teramedikv3/cometchat/plugins/chathistory/index.php on line 178
+[12-May-2010 13:32:14] PHP Warning:  pg_query() [<a href='function.pg-query'>function.pg-query</a>]: Query failed: ERROR:  operator does not exist: integer = character varying
+LINE 2:  where  f.pid = m1.&quot;from&quot; and t.pid = m1.&quot;to&quot; and ((m1.&quot;from...
+                      ^
+HINT:  No operator matches the given name and argument type(s). You might need to add explicit type casts. in /homealone/development2/sources/teramedikv3/cometchat/plugins/chathistory/index.php on line 173
+[12-May-2010 13:32:14] PHP Warning:  pg_fetch_array() expects parameter 1 to be resource, boolean given in /homealone/development2/sources/teramedikv3/cometchat/plugins/chathistory/index.php on line 178

@@ -1,0 +1,101 @@
+<!-- start farmasi_add_satuan.html -->
+<script type="text/javascript">
+
+	function btn_back(url) {
+			$('#content').fadeOut('5000');
+			$('#content').load(url);	
+			$('#content').fadeIn('5000');		
+			return false;
+	}
+	function add_data(){		
+		
+		if(document.getElementById('kode_satuan').value=='') {
+        alert("Kode satuan belum diisi !");
+        document.getElementById('kode_satuan').focus();
+        return false;
+    }
+    
+    if(document.getElementById('satuan').value=='') {
+        alert("Nama satuan belum diisi !");
+        document.getElementById('satuan').focus();
+        return false;
+    }
+
+    if(confirm("Pastikan data-data telah diinput dengan benar. Lanjutkan proses ?")) {
+        document.getElementById('frm_main').submit(); 
+
+    }
+		
+	}
+
+function cek_key(e){
+    var ank=e.charCode? e.charCode : e.keyCode;
+    
+        if (ank==32){
+            return false;
+        }
+}       
+
+function add_gol() {
+    
+    if(document.getElementById('kode_satuan').value=='') {
+        alert("Kode satuan belum diisi !");
+        document.getElementById('kode_satuan').focus();
+        return false;
+    }
+    
+    if(document.getElementById('satuan').value=='') {
+        alert("Nama satuan belum diisi !");
+        document.getElementById('satuan').focus();
+        return false;
+    }
+
+    if(confirm("Pastikan data-data telah diinput dengan benar. Lanjutkan proses ?")) {
+        document.getElementById('frm_main').submit(); 
+
+    }
+        
+}
+</script>
+
+<div class="general-container">
+
+    <form class="forms" method="post" id="frm_main" name="frm_main" action="?mod=farmasi_satuan_obat&cmd=farmasi_add_satuan_obat&act={ACT}&main=t">
+        <header>{Data satuan}</header>
+        <div class="padding-10 form-bg">
+            <fieldset class="fth">
+                <div>
+                    <label>{Kode Satuan}</label>
+                    <input type="text" name="kode_satuan" id="kode_satuan" value="{VKODE_SAT}" onkeypress="return cek_key(event);"  maxlength="10" size="20" {HIDE} />
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{Nama Satuan}</label>
+                    <input type="text"  name="satuan" id="satuan" value="{VSATUAN}" />
+            <input type="hidden"  name="namaori" value="{VNAMAORI}" />
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{Etiket Awal}</label>
+                    <input type="text"  name="desc" id="desc" value="{VDESC}" />
+                </div>
+            </fieldset>
+            <fieldset class="fth" {SHOW}>
+                <div>
+                    <label>{Etiket Akhir}</label>
+                    <input type="text"  name="desc2" id="desc2" value="{VDESC2}" />
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <div class="left">
+                <input class="btn btn-default"  onclick="window.location.replace('?mod=farmasi_satuan_obat');" type="button" name="btn_cancel" value="{Batal}" />
+            </div>
+            <input class="btn btn-primary"  type="button" onclick="add_data();"  name="tambah" value="{Simpan}" /> 
+        </footer>
+    </form> 
+
+</div>
+<!-- end farmasi_add_satuan.html -->

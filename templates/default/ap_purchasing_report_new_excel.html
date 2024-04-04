@@ -1,0 +1,26 @@
+<!-- start advance_settlement_report -->
+<script src="images/calendar2.js" type=text/javascript></script>
+<script src="images/calendar2-en.js" type=text/javascript></script>
+<script src="images/calendar2-start.js" type=text/javascript></script>
+
+<h1>Report Ap Purchasing New</h1>
+<h3>Periode {sdate} - {edate}</h3>
+
+<div class="listing">
+  <table width="100%">
+  <tr>
+  <Th colspan='2' style='background-color: #FF7266;'> MASIH ADA SISA HUTANG </Th>
+  <th colspan="7"></th>
+  </tr>
+<!-- BEGIN DYNAMIC BLOCK: row -->
+    {ADD_SUPP}
+    {TABLE_DP}
+    {TABLE_CICILAN}
+    {TAMBAHAN} 
+<!-- END DYNAMIC BLOCK: row -->
+   
+   
+  </table>  
+</div>
+<!-- end advance_settlement_report -->
+

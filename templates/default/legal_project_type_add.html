@@ -1,0 +1,80 @@
+<!-- start crm.reminder_registration.html -->
+
+<script language="JavaScript">
+
+function check_input(frm)
+{
+	if (!checkBlank(frm.project_type_name)) return false;
+	
+	answer = confirm("Apakah anda akan simpan penambahan data")
+	
+	if (answer =0) return false;
+			
+	return true;
+}
+</script>
+
+<form name="add_package" method=post action="?" onSubmit="return check_input(this)">
+<input type="hidden" name="mod" value="legal_input">
+<input type="hidden" name="cmd" value="project_type_update_act">
+<input type="hidden" name="project_type_id" value={VPROJECT_TYPE_ID}>
+<input type="hidden" name="update_type" value={VUPDATE_TYPE}>
+
+<table width="70%"  align="center"   >
+    <tr> 
+        <td align="center">
+        <font size="4"> {VTITLE}</font> 
+        </td> 
+    </tr>
+</table>	
+
+<font size="4">
+
+<table width="70%" align="center"     >
+	<tr>
+		<td width="20%">&nbsp; Project Type </td>
+		<td> : <input type="text" size="90" maxlength="100" name="project_type_name"  value="{VPROJECT_TYPE}"> </td>
+	</tr>
+	 		 	
+</table>
+
+<table width="100" align="center"   >
+	<tr>
+		<td width="50%" align="center"><INPUT TYPE="image" SRC="images/icon/ok.png" WIDTH="24"  ALT="Save Package" onclick="check_input"></td>
+		<td width="50%" align="center"><a href="?mod=legal_input&cmd=project_type_update&update_type=add&{SID}"> <image src="images/icon/cancel.png"  title="Add Package"></a></td>
+	</tr>
+	<tr>
+		<td width="50%" align="center">SAVE</td>
+		<td width="50%" align="center">RESET</td>
+	</tr>	 		 	
+</table>
+
+</font>
+
+<table width="100%" align="center"     >
+	
+	<br>
+	<thead>
+  		<tr>
+  			<th width="80%">PROJECT TYPE</td>
+  			<th width="20%" align="center">FUNGSI</td>
+  		</tr>
+	</thead>  		
+  		
+  		<!-- BEGIN DYNAMIC BLOCK: row -->
+  		<tr class="{CLASS}">
+  			<td>&nbsp;&nbsp;{VPROJECT_TYPE}</td>
+  			<td align="center" >{OPEN_DETAIL} <a href="?mod=package&cmd=project_delete&project_id={VPROJECT_ID}&{SID}" onclick="if (! confirm('Are you sure deleting project ->{PAKET}')) return false;" ><image src="images/icon/del.png"  title="Delete Project"></a></td>
+  		</tr>
+  		<!-- END DYNAMIC BLOCK: row -->  		  		
+	
+	<tfoot>
+		<tr>
+			<td align="right" valign="middle" colspan="4" ></td>		
+		</tr>
+	</tfoot> 	
+</table>
+
+	
+</form>
+<!-- END crm.reminder_registration.html -->

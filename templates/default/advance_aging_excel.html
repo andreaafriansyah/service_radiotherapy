@@ -1,0 +1,75 @@
+<!-- start advance_aging_excel -->
+<script src="images/calendar2.js" type=text/javascript></script>
+
+<script src="images/calendar2-en.js" type=text/javascript></script>
+<script src="images/calendar2-start.js" type=text/javascript></script>
+
+<h2>Aging Advance <font size=1>As Per {PERTGL}</font></h2>
+
+<script language="javascript">
+function just_reload()
+{
+	frm.action = frm.action + '&reload=t';
+	frm.submit();
+}
+</script>
+<div id="tableIn">
+	<table width="100%" >
+		<tr> 
+			<td width="1%" align="center" valign="middle" class="title" rowspan="2">NO</td>
+			<td align="center" valign="middle" class="title" rowspan="2">NAMA PENGAJU </td>
+			<td align="center" valign="middle" class="title" rowspan="2">KETERANGAN PENGAJUAN </td>
+			<td align="center" valign="middle" class="title" rowspan="2">DEPARTEMEN </td>
+			<td align="center" valign="middle" class="title" rowspan="2">KODE PENCAIRAN </td>
+			<td width="1%" align="center" valign="middle" class="title" rowspan="2">TGL PENCAIRAN </td>
+			<td align="center" valign="middle" class="title" rowspan="2">JUMLAH UANG</td>
+			<td align="center" valign="middle" class="title" colspan="5">UMUR PEMBAYARAN</td>
+	 	</tr>
+		<tr>
+		  <td align="center" valign="middle" class="title">&lt;=0</td>
+			<td align="center" valign="middle" class="title">0-15</td>
+			<td align="center" valign="middle" class="title">16-30</td>
+			<td align="center" valign="middle" class="title">31-60</td>
+			<td align="center" valign="middle" class="title">&gt;60</td>
+		</tr>
+<!-- BEGIN DYNAMIC BLOCK: row -->
+
+<!-- BEGIN DYNAMIC BLOCK: row_d -->
+		<tr class=""> 
+			<td height="25" align="center" valign="middle">{no}</td>
+			<td height="25" align="left" valign="middle" nowrap="nowrap">{vpengaju}</td>
+			<td height="25" align="center" valign="middle" nowrap="nowrap">{vketaju}</td>
+			<td height="25" align="center" valign="middle" nowrap="nowrap">{vdept}</td>
+			<td height="25" align="center" valign="middle" nowrap="nowrap">{penc_code}</td>
+			<td height="25" align="center" valign="middle" nowrap="nowrap">{penc_date}</td>
+			<td height="25" align="right" valign="middle" nowrap>{myamount}</td>
+			<td align="right" valign="middle" nowrap>{up0}</td>
+			<td height="25" align="right" valign="middle" nowrap>{up1}</td>
+			<td height="25" align="right" valign="middle" nowrap>{up2}</td>
+			<td height="25" align="right" valign="middle" nowrap>{up3}</td>
+			<td height="25" align="right" valign="middle" nowrap>{up4}</td>
+	 	</tr>		
+<!-- END DYNAMIC BLOCK: row_d -->
+		<tr class="rowB"> 
+			<td height="25" align="right" valign="middle" colspan="6">Total &nbsp;{vpengaju}</td>
+			<td height="25" align="right" valign="middle" nowrap>{jml_myamount}</td>
+			<td align="right" valign="middle" nowrap>{jml_up0}</td>
+			<td height="25" align="right" valign="middle" nowrap>{jml_up1}</td>
+			<td height="25" align="right" valign="middle" nowrap>{jml_up2}</td>
+			<td height="25" align="right" valign="middle" nowrap>{jml_up3}</td>
+			<td height="25" align="right" valign="middle" nowrap>{jml_up4}</td>
+		</tr>
+<!-- END DYNAMIC BLOCK: row -->
+		<tr class="rowSum"> 
+			<td height="25" align="right" valign="middle" colspan="6">TOTAL</td>
+			<td height="25" align="right" valign="middle" nowrap>{ttl_myamount}</td>
+			<td align="right" valign="middle" nowrap>{ttl_up0}</td>
+			<td height="25" align="right" valign="middle" nowrap>{ttl_up1}</td>
+			<td height="25" align="right" valign="middle" nowrap>{ttl_up2}</td>
+			<td height="25" align="right" valign="middle" nowrap>{ttl_up3}</td>
+			<td height="25" align="right" valign="middle" nowrap>{ttl_up4}</td>
+		</tr>
+	</table>	
+</div>
+
+<!-- end advance_aging_excel -->

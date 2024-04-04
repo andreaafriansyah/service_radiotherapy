@@ -1,0 +1,71 @@
+<!-- start list_result_of_pr -->
+
+  <table width="2000" id="scrolled" class="typ1 strp">
+    <thead>
+      <tr>
+        <!--<th rowspan="2">NO</th>-->
+        <th rowspan="2">NO PR</th>
+        <th rowspan="2">Ruangan</th>
+        <th rowspan="2">Nama Item</th>
+        <th rowspan="2">Tanggal PR</th>
+        <!--th colspan="3">Purchasing Manager</th-->
+        <!--<th colspan="3">TE</th>-->
+        <!--th colspan="3">Finance Manager</th>
+        <th colspan="3">CEO</th-->
+	<!-- rubah icep, PM di hapus, FM di ganti jadi KB dan CEO diganti jadi PM -->
+        <th colspan="3">Kepala Bagian</th>
+        <th colspan="3">Purchasing Manager</th>
+        </tr>  
+      <tr>
+        <!--<th>Status</th>
+        <th>Tgl</th>
+        <th>Duration</th>-->
+        <!--th>Status</th>
+        <th>Tgl</th>
+        <th>Duration</th-->
+        <th>Status</th>
+        <th>Tgl</th>
+        <th>Duration</th>
+        <th>Status</th>
+        <th>Tgl</th>
+        <th>Duration</th>
+      </tr>
+    </thead>
+    <tbody>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr align="center">
+      <!--<td align="left">{VNO}</td> -->  
+      <td align="center">{VNOPRD}</td>
+      <td align="left">{VRUANGAN}</td>
+      <td align="left">{VITEM}</td>
+      <td align="center">{VTGLPR}</td>
+	<!-- close icep -->
+      <!--td align="center">{VSTAT_PM}</td>
+      <td align="center">{VTGL_PM}</td>
+      <td align="right">{VLAMA_PM}</td-->
+      <!--<td align="center">{VSTAT_TE}</td>
+      <td align="center">{VTGL_TE}</td>
+      <td align="right">{VLAMA_TE}</td>-->
+      <td align="center">{VSTAT_FM}</td>
+      <td align="center">{VTGL_FM}</td>
+      <td align="right">{VLAMA_FM}</td>
+      <td align="center">{VSTAT_CEO}</td>
+      <td align="center">{VTGL_CEO}</td>
+      <td align="right">{VLAMA_CEO}</td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+    </tbody>
+  <!-- BEGIN DYNAMIC BLOCK: hide_in_xls -->
+    <tfoot>
+      <tr>
+        <td colspan="10" class="paging">{PREVNEXT}</td>
+      </tr>
+    </tfoot>
+  <!-- END DYNAMIC BLOCK: hide_in_xls -->
+  </table>
+
+<script type="text/javascript">
+	if(typeof tableScroll == 'function'){tableScroll('scrolled');}
+</script>
+
+<!-- end list_result_of_pr -->

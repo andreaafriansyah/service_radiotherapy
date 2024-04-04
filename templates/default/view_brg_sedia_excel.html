@@ -1,0 +1,44 @@
+<!-- start view_brg_sedia -->
+<h1>{STATUS_HUNIAN_KAMAR}</h1>
+ 
+<!-- BEGIN DYNAMIC BLOCK: legend_entry -->
+<!--{LEGEND_IMG} {LEGEND_DESC} -->
+<!-- END DYNAMIC BLOCK: legend_entry -->
+<div class="tableLegend"> 
+    <ul class="colors">
+    <li>{JML_ALL_BEDS}</li>
+    <li>{JML_EMPTY_BEDS}</li>
+    <li>{JML_BEDS_FILLED}</li>
+    <li>{JML_BEDS_LOCKIN}</li>
+    </ul>
+    <div style="clear: both;"></div>
+</div>  
+
+<table width="100%" border="1">
+<thead align="center"> 
+<tr>
+<th style="display:">{RUANG_/_KAMAR}</th>
+<th>{NO._TEMPAT_TIDUR}</th>
+<th>{NAMA_PASIEN}</th>
+<th>{DOKTER}</th>
+<th>{DIAGNOSA_AWAL}</th>
+<th>{TANGGAL_REG}</th>
+<th>{PENJAMIN}</th>
+</tr>
+</thead>
+<!-- BEGIN DYNAMIC BLOCK: row -->
+<tr> 
+<td align="left" style="display:">{ROOMNO}&nbsp;</td>
+<td align="center" bgcolor="{CBEDTYPE}">{BEDNO}{BEDTYPE}&nbsp;</td>
+
+<td align="left">{NOREG}{NAMA}&nbsp;</td>
+<td>{VDOK}</td>
+<td>{VDIAG}</td>
+<td align="center">{VTANGGAL_REG}&nbsp;</td>
+<td align="center">{VPENJAMIN}&nbsp;</td>
+</tr>
+<!-- END DYNAMIC BLOCK: row -->
+</table>
+      
+
+<!-- end view_brg_sedia -->

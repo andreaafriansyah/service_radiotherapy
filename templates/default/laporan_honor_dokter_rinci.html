@@ -1,0 +1,127 @@
+<!-- START: laporan_honor_dokter_rinci.html -->
+
+<script language="javascript">
+    function pilari() {
+        if (!checkBlank(MWJ_findObj('doc_id'))) return false;
+    }
+
+    function print_xls (frm, type) {
+        if (!checkBlank(MWJ_findObj('doc_id'))) return false;
+
+        $link = "?mod=rekap_ap_dokter_nomenu&cmd=rinci";
+        $link += "&tgl1="+frm.tgl1.value;
+        $link += "&tgl2="+frm.tgl2.value;
+        $link += "&doc_id="+frm.doc_id.value;
+        $link += "&{SID}";
+
+        if (type==1) {
+            $link += "&to_excel=t";
+            window.location.replace($link);
+        } else {
+            $link += "&prn=t";
+            popFullScreen($link);
+        };
+    }
+</script>
+
+<!-- BEGIN DYNAMIC BLOCK: search -->
+<form name="frm" method="POST" style="width:500px;" class="centered" id="frm" action="?mod=rekap_ap_dokter&cmd=rinci&{SID}" onsubmit="return pilari();">
+    <table width="100%">
+  	    <tr>
+            <td width="40%" class="label">Periode Tanggal</td>
+            <td>
+                <input type="text" readonly="readonly" id="tgl1" name="tgl1" size="10" value="{VTGL1}" />
+                <img src="images/date_picker.gif" width="16" align="top" onclick="return showCalendar('tgl1', 'dd-mm-y')" /> Sampai 
+                <input type="text" readonly="readonly" id="tgl2" name="tgl2" size="10" value="{VTGL2}" />
+                <img src="images/date_picker.gif" width="16" align="top" onclick="return showCalendar('tgl2', 'dd-mm-y')" />
+            </td>
+        </tr>
+        <tr>
+            <td width="40%" class="label">{DOKTER}</td>
+            <td>{CBDOKTER}</td>
+        </tr>
+    </table>
+
+    <input type="submit" name="Submit" value="{CARI}" style="margin:auto" align="center" /> 
+    <input name="tombol" type="button" id="tombol2" onclick="print_xls(this.form);" value="Print" />
+    <input type="button" value="XLS" onclick="print_xls(this.form, 1);" />
+</form>
+<!-- END DYNAMIC BLOCK: search -->
+
+<h1 align="center">
+    {JUDUL}
+    <span style="font-style:normal;">Periode : {VTGLNOW}</span>
+</h1>
+
+<div class="listing">
+    <table width="100%">
+        <thead>
+            <tr>
+                <th>No.</th>
+                <th>{Tgl}</th>
+                <th>{No Registrasi}</th>
+                <th>{Nama Pasien}</th>
+                <th>{Pelayanan/Tindakan}</th>
+                <th>{No. Bayar}</th>
+                <th>{Jasa Dokter}</th>
+                <th>{Jasa Kena Pajak}</th>
+            </tr>
+        </thead>
+        <tbody>
+						<tr><td colspan="8" class="bdr"><pre>{HONOR DOKTER - PELUNASAN}</pre></td></tr>
+            <!-- BEGIN DYNAMIC BLOCK: row2 -->
+            {TOTINS2}
+            {INSTANSI2}
+     {RAJAL2}
+            <tr>
+                <td align="center">{vno2}</td>
+                <td align="center">{vtgl2}</td>
+                <td align="center">{vnoreg2}</td>
+                <td>{vnama2}</td>
+                <td>{vtindakan2}</td>
+                <td>{vnobayar2}</td>
+                <td align="right">{vdr2}</td>
+                <td align="right">{vjkp2}</td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row2 -->
+            <tr>
+                <td colspan="6" align="right" class="sum td_border">TOTAL PASIEN {TITYPE2}</td>
+                <td align="right" class="sum td_border">{TOTINSTDR2}</td>
+                <td align="right" class="sum td_border">{TOTINSTJKP2}</td>
+            </tr>
+            <tr>
+                <td colspan="6" align="right" class="subtotal td_border">TOTAL HONOR DOKTER - PELUNASAN:</td>
+                <td align="right" class="subtotal td_border">{TOTINSTDRNON2}</td>
+                <td align="right" class="subtotal td_border">{TOTINSTJKPNON2}</td>
+            </tr>
+            <tr><td colspan="8" class="bdr"><pre>{HONOR DOKTER - BELUM DIBAYAR}</pre></td></tr>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            {TOTINS}
+            {INSTANSI}
+		 {RAJAL}
+            <tr>
+                <td align="center">{vno}</td>
+                <td align="center">{vtgl}</td>
+                <td align="center">{vnoreg}</td>
+                <td>{vnama}</td>
+                <td>{vtindakan}</td>
+                <td>{vnobayar}</td>
+                <td align="right">{vdr}</td>
+                <td align="right">{vjkp}</td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+            <tr>
+                <td colspan="6" align="right" class="sum td_border">TOTAL PASIEN {TITYPE}</td>
+                <td align="right" class="sum td_border">{TOTINSTDR}</td>
+                <td align="right" class="sum td_border">{TOTINSTJKP}</td>
+            </tr>
+            <tr>
+                <td colspan="6" align="right" class="subtotal td_border">TOTAL HONOR DOKTER - BELUM DIBAYAR:</td>
+                <td align="right" class="subtotal td_border">{TOTINSTDRNON}</td>
+                <td align="right" class="subtotal td_border">{TOTINSTJKPNON}</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<!-- END: laporan_honor_dokter_rinci.html -->

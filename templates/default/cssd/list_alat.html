@@ -1,0 +1,147 @@
+<!-- start list_alat.html -->
+<div class="general-container">
+
+    <form method="post" id="myForm" action="?mod=cssd&cmd=list_alat&" class="forms">
+        <header>{{Data Alat Steril}}</header>
+        <input type="hidden" name="xls" value="" />
+        <div class="padding-10 form-bg">
+            <fieldset class="fth">
+                <div>
+                    <label>{{Nama}}</label>
+                    <input type="text" size="67" name="key_name" value="{VKEY}" />
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <div class="left">
+                <!-- <input class="btn btn-default" type="button" value="Ekspor Ke Excel" style="text-transform:none;"  onclick="myForm.xls.value='yes';this.form.action='?mod=farmasi_list_obat_ruangan_print&is_log={LOG}';myForm.submit();" /> -->
+<!--                <input class="btn btn-default" onclick="window.location.replace('?mod=cssd&cmd=add_ruangan&');" style="text-transform:none;"  type="button" name="btn_add" value="{TAMBAH}" />
+-->
+	</div>
+		<input class="btn btn-default" onclick="window.location.replace('?mod=cssd&cmd=add_alat&');" type="button" name="btn_add" value="{TAMBAH}" style="display: none" />
+	<input class="btn btn-primary"  type="submit" style="text-transform:none;"  id="btn_search" name="btn_search" value="{CARI}" onclick="myForm.xls.value='';this.form.action='?mod=cssd&cmd=list_alat&';myForm.submit();"/>
+        </footer>
+    </form>
+
+    <!-- <table width="100%" id="scrolled" class="typ1 strp"> -->
+    <table width="100%" class="typ1 strp">
+        <div class="header">Daftar Alat Steril</div>
+    	<thead>
+        <tr>
+    	<th width="2%" style="text-align: center;">No</th>
+    	<th style="text-align: center;" width="25%">Nama Alat Steril</th>
+    	<th style="text-align: center;" width="13%" align="center">{USERINPUT}</th>
+    	<th style="text-align: center;" width="13%" align="center">{USERUPDATE}</th>
+        <th style="text-align: center;" width="5%" align="center">Fungsi</th>
+    	</tr>
+        </thead>
+    	<tbody>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <tr {VLEGEND}>
+            <td align="center">{VNO}</td>
+            <td align="center">{VNAME}</td>
+            <td align="center">{VUSERINPUT}</td>
+            <td align="center">{VUSERUPDATE}</td>
+            <td align="center"><img border='0' src='images/icns/edit.gif' style='cursor: pointer;' onclick="window.location.replace('index.php?mod=cssd&cmd=add_alat&cssdstid={VCSSDSTID}&nama={VNAME}&&act=2')"></td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+    </table>
+    <table width="100%" class="typ1">
+        <tfoot>
+            <tr>
+                <td class="paging">{PREVNEXT}</td>
+            </tr>
+        </tfoot>
+    </table>
+
+</div>
+<script language="javascript">
+	function search_d() {
+		$('#content').fadeOut('5000');
+		var post = $('#myForm').serialize();
+		$('#content').load('?mod=farmasi_list_obat_ruangan&is_log={LOG}&'+post);
+		$('#content').fadeIn('5000');	
+		return false;
+	}
+    
+function removeObat(url,nama) {
+    var nama2 = "";
+    $.post('?mod=farmasi_list_obat_ruangan_getdata',{id:nama},
+        function(data){
+            if(data){
+                if(confirm('Item ['+data+'] akan dihapus?'))
+                {
+                    $.post(url,
+                        function (data) {
+                            if(data=='sukses') {
+                               window.location.replace('?mod=farmasi_list_obat_ruangan&is_log={LOG}');
+                               return false;
+                            }   
+                            else
+                               alert(data); 
+                        });    
+                }
+            }
+    });
+    
+    
+    
+}
+
+function removeObat_old(url,nama) {
+     
+    if(confirm('Item ['+nama+'] akan dihapus?'))
+    {
+        $.post(url,
+            function (data) {
+                if(data=='sukses') {
+                   window.location.replace('?mod=farmasi_list_obat_ruangan&is_log={LOG}');
+                   return false;
+                }   
+                else
+                   alert(data); 
+            });    
+    }
+    
+}
+
+function confirm_fungtion(url,type)
+{
+	if (type=='3')
+	{
+		if(confirm('Apakah Anda Yakin Akan mengahpus data ini?'))
+		{
+			var post = $('#myForm').serialize();
+			var dataString = post;
+			$.ajax({
+				type: "POST",
+				url: url,
+				data: dataString,
+				dataType: "json",
+				success: function(res) {
+					if(res.status=='ok'){
+						alert(res.message);
+						window.location.replace('?mod=farmasi_list_obat_ruangan&is_log={LOG}'); 
+					}
+					else{
+						alert(res.message);
+						return false;
+					}
+				}
+			});
+			return false;
+		}
+	}
+	else{
+			$('#content').fadeOut('5000');
+			window.location.replace(url);
+			return false;
+	}
+}
+    //Freeze Table
+    if(typeof tableScroll == 'function'){tableScroll('scrolled');}
+</script>
+
+
+<!-- end list_ruangan.html -->

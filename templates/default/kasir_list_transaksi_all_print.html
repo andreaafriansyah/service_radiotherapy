@@ -1,0 +1,192 @@
+<!-- start kasir_list_transaksi_all_print -->
+<script language="JavaScript">
+function printPage() { 
+	if(document.all) { 
+		document.all.divButtons.style.visibility = 'hidden'; 
+		/*document.all.prev_next.style.visibility = 'hidden'; */
+		window.print(); 
+		document.all.divButtons.style.visibility = 'visible'; 
+		/*document.all.prev_next.style.visibility = 'visible'; */
+	} else { 
+		document.getElementById('divButtons').style.visibility = 'hidden'; 
+		/*document.getElementById('prevnext').style.visibility = 'hidden'; */
+		window.print(); 
+		document.getElementById('divButtons').style.visibility = 'visible'; 
+		/*document.getElementById('prevnext').style.visibility = 'visible'; */
+	} 
+} 
+</script>
+<style>
+  .print table th {padding:5px;}
+  thead { border-bottom:  1px solid #000!important; }
+  thead th { vertical-align: middle; font-family: Calibri; }
+  tbody tr { border-bottom: 1px solid #EEE; }
+  tbody td { font-family: Calibri; padding:  2px 4px!important; font-size: .95em; letter-spacing: 1px; }
+</style>
+<div id="divButtons" class="print_function">
+  <input name="doClose" type="button" id="doClose" value="{Tutup}"  onClick="javascript: window.close();">
+  <!--input type="button" name="Button"  value="Print" onclick="window.location.replace('print.php{LINK_PRINT}');" /-->
+  <input type="button" value="Print" onclick="window.print();">
+  <input type="button" name="Button"  value="Export to Excel" onclick="window.location.replace('print_no_style.php{LINK_EXCEL}');" />
+</div>
+
+<div class="print">
+
+<h1 style="font-size: 1.2em; border-bottom: 2px solid #000; margin-bottom: 0;">
+	<div style="font-size: .5em;">
+  {V_COMP_CITY}, {V_NOW}
+  	<span style="font-size: 2.2em;">{VRAWAT}</span>
+  </div>
+  {DAFTAR SEMUA TRANSAKSI MASUK DI KASIR}
+  <span>{TGL1} - {TGL2}</span>
+  <span>SHIFT : {VSHIFT}</span>
+</h1>
+<table width="100%">
+  <tr> 
+    <td style="font-size: 1.4em;">{VOP}</td>
+  </tr>
+  <tr> 
+    <td style="padding: 0;"><TABLE width="100%">
+        <thead>
+        <TR >
+          <TH width="38" rowspan="3">No.</TH>
+          <TH width="54" rowspan="3">{No. Kwitansi}</TH>
+          <TH width="118" rowspan="3" style="display:none">{Tanggal}</TH>
+          <TH width="53" rowspan="3">{No.RM}</TH>
+          <TH width="101" rowspan="3">{No.Reg}</TH>
+          <TH width="291" rowspan="3">{Nama Pasien}</TH>
+          <TH width="197" rowspan="3">{Keterangan}</TH>
+          <TH width="197" rowspan="3">{Ket. Kartu Kredit}</TH>
+          <!-- <TH width="197" rowspan="3">{Ket. Transfer}</TH> -->
+          <!-- <TH width="197" rowspan="3">{Ket. Piutang Karyawan}</TH> -->
+          <TH height="15" colspan="{VCOP}">{Pembayaran Tagihan Pasien}</TH>
+        </TR>
+        <TR>
+          <TH width="72" rowspan="2" style="display:{VSHOWCASH}">Cash</TH>
+          <th width="72" rowspan="2" >{Penjamin}</th>
+          <!--th width="72" rowspan="2" >Transfer</th-->
+          <TH height="15" colspan="2" >{Kartu Kredit}</TH>
+          <TH width="72" rowspan="2" >Dari Transfer</TH>
+          <TH width="79" rowspan="2" >{Dari DP}</TH>
+          <TH width="79" rowspan="2" >{Piutang Karyawan}</TH>
+        </TR>
+
+        <TR> 
+          <TH width="72" height="15" >Debett</TH>
+          <TH width="72" >Credit</TH>
+          <!--<TH width="72" > BCA CARD </TH>-->
+          </TR>
+        </thead>
+        <tbody style="font-size: 1.4em;">
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        {PBREAK} 
+        <TR >
+          <TD align="center">{VURUT}</TD>
+          <TD height="15" align="center">{VNO}</TD>
+          <TD align="center" nowrap  style="display:none">{VTGL}</TD>
+          <TD align="center">{VPID}</TD>
+          <TD align="center">{VREG}</TD>
+          <TD align="left" style="white-space: nowrap;">{VPASIEN}</TD>
+          <TD align="left" style="white-space: nowrap;">{VKET}</TD>
+           <TD style="white-space: nowrap;">{VKETCC}</TD>
+           <!-- <TD>{VKETT}</TD> -->
+           <!-- <TD align="center">{VKETPK}</TD> -->
+           <TD align="right" style="display:{VSHOWCASH}">{V_AMT_CASH}</TD>
+          <td align="right">{V_AMT_INS}</td>
+          <!--td align="right">{V_AMT_DPTRANS}</td-->
+          <TD align="right">{V_AMT_CCDEBET} -</TD>
+          <TD align="right">{V_AMT_CC}</TD>
+          <!--<TD align="right">{V_AMT_CCBCA}</TD>-->
+          <TD align="right">{V_AMT_TRANS}</TD>
+          <TD align="right">{V_AMT_DP}</TD>
+          <TD align="right">{V_AMT_PK}</TD>
+        </TR>
+        <!-- END DYNAMIC BLOCK: row -->
+        <TR > 
+        <TD height="15" colspan="{VCOP1}" align="right">{JUMLAH}({Halaman_ini})</TD>
+          <TD align="right" style="display:{VSHOWCASH}">{V_TOT_CASH}</TD>
+          <td align="right">{V_TOT_INS}</td>
+          <!-- <td align="right">{V_TOT_DPTRANS}</td> -->
+          <td align="right">{V_TOT_CCDEBET}</td>
+          <td align="right">{V_TOT_CC}</td>
+          <!--<td align="right">{V_TOT_CCBCA}</td>-->
+          <td align="right">{V_TOT_TRANS}</td>
+          <td align="right">{V_TOT_DP}</td>
+         <td align="right">{V_TOT_PK}</td>
+        </TR>
+        <TR > 
+          <TD height="15" colspan="{VCOP1}" align="right">TOTAL({halaman_ini})</TD>
+          <TD height="15" colspan="7" align="right">&nbsp;{VTOTAL}</TD>
+        </TR>
+		<!-- <TR > 
+          <TD height="15" colspan="{VCOP1}" align="right">TOTAL - TANPA KOLOM DARI DP({halaman_ini})</TD>
+          <TD height="15" colspan="{VCOP1}" align="right">&nbsp;{VTOTALTANPADARIDP}</TD>
+        </TR> -->
+        <TR > 
+          <TD height="15" colspan="{VCOP1}" align="right">{JUMLAH}({Semua})</TD>
+          <TD height="15" align="right" style="display:{VSHOWCASH}">{V_ALL_CASH}</TD>
+          <TD align="right">{V_ALL_INS}</TD>
+          <!-- <TD height="15" align="right">{V_ALL_DPTRANS}</TD> -->
+          <TD align="right">{V_ALL_CCDEBET}</TD>
+          <TD align="right">{V_ALL_CC}</TD>
+          <!--<TD height="15" align="right">{V_ALL_CCBCA}</TD>-->
+          <TD align="right">{V_ALL_TRANS}</TD>
+          <TD height="15" align="right">{V_ALL_DP}</TD>
+          <TD align="right">{V_ALL_PK}</TD>
+        </TR>
+				<!-- BEGIN DYNAMIC BLOCK: modal -->
+				<TR > 
+          <TD height="15" colspan="{VCOP1}">{nr}</TD>
+          <TD height="15" colspan="7" align="right">{VM}</TD>
+        </TR>
+				<!-- END DYNAMIC BLOCK: modal -->
+        <TR>
+          <TD height="15" colspan="{VCOP1}" align="right">TOTAL CASH + MODAL({Semua})</TD>
+          <TD height="15" colspan="7" align="right">{VTOT_CASH_MDL}</TD>
+        </TR>
+        <TR > 
+          <TD height="15" colspan="{VCOP1}" align="right">TOTAL({Semua})</TD>
+          <TD height="15" colspan="7" align="right">{VTOT_ALL}</TD>
+        </TR>
+	<!-- <TR > 
+          <TD height="15" colspan="{VCOP1}" align="right">TOTAL - TANPA KOLOM DARI DP({Semua})</TD>
+          <TD height="15" colspan="{VCOP1}" align="right">{VTOTANPADARIDP_ALL}</TD>
+        </TR> -->
+      </tbody>
+      </TABLE></td>
+  </tr>
+</table>
+<table class="cleared" width="100%">
+	<tr style="text-align:center;">
+		<td width="25%">
+			Petugas Kasir 
+			<br><br><br><br><br>
+			({VUSER})
+		</td>
+		<td width="25%">
+			Pj. Kasir
+			<br><br><br><br><br>
+			({VSPV_KASIR})
+		</td>
+		<!--td width="25%">
+			Akunting 
+			<br><br><br><br><br>
+			({VKA_AKUNTING})
+		</td>
+		<td width="25%">
+			Keuangan
+			<br><br><br><br><br>
+			({VKA_KEUANGAN})
+		</td-->
+	</tr>
+</table>
+<!--table width="100%" >
+  <tr>
+    <td align="left"><div id="prev_next">{PREVNEXT}</div></td>
+    <td align="right">{Halaman} {PAGE} {dari} {PAGES}</td>
+  </tr>
+</table-->
+</div>
+
+
+<!-- end kasir_list_transaksi_all_print -->

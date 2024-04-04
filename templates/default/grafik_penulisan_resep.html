@@ -1,0 +1,90 @@
+<!-- B:grafik_penulisan_resep.html -->
+<script src="assets/scripts/highcharts.js"></script>
+<script src="assets/scripts/exporting.js"></script>
+
+<script type="text/javascript">
+	function change_jp(v) {
+		var url = window.location.href;
+		url += "&y={VTAHUN}&jns_pasien={JNS_PASIEN}&jns_pasien2="+v;
+		console.log(url);
+		window.location.replace(url);
+	}
+</script>
+
+<div class="listing">
+	{NOTE_NULL}
+	<div id="graph-container" class="graph-container" style="display:{HIDE};"></div>
+</div>
+
+<script type="text/javascript">
+$(function () {
+    $('#graph-container').highcharts({
+        chart: {
+            type: 'column'
+        },
+        title: {
+            text: '{TITLE} ({JNS_PASIEN2})'
+        },
+        subtitle: {
+            text: '{SUBTITLE}'
+        },
+        xAxis: {
+            categories: [
+						'Januari',
+            'Februari',
+            'Maret',
+            'April',
+            'Mei',
+            'Juni',
+            'Juli',
+            'Agustus',
+            'September',
+            'Oktober',
+            'November',
+            'Desember'
+						]
+        },
+        yAxis: {
+            min: 0,
+            title: {
+                text: 'Jumlah'
+            },
+						labels: {
+							formatter: function () {
+								return this.value;
+							}
+						}					
+        },
+        tooltip: {
+            headerFormat: '<span style="font-size:10px">{point.key}</span><table width="210px">',
+            pointFormat: '<tr><td style="color:{series.color};padding:0"><b>{series.name}</b></td>' +
+                '<td style="padding:0">: <span style="float:right;display:inline;padding:0 2px 0 0;"><b>{point.y:.1f}</b><span></td></tr>',
+            footerFormat: '</table>',
+            shared: true,
+            useHTML: true
+        },
+        plotOptions: {
+            column: {
+                pointPadding: 0.2,
+                borderWidth: 0
+            }
+        },
+        series: [
+					<!-- BEGIN DYNAMIC BLOCK: series -->
+					 {VSERIES} 
+					<!-- END DYNAMIC BLOCK: series -->
+					/*{
+							name: 'Obat Generik',
+							data: [49.9, 71.5, 106.4, 129.2, 144.0, 176.0, 135.6, 148.5, 216.4, 194.1, 95.6, 54.4]
+
+					}, 
+					{
+							name: 'Non Generik (Formularium)',
+							data: [83.6, 78.8, 98.5, 93.4, 106.0, 84.5, 105.0, 104.3, 91.2, 83.5, 106.6, 92.3]
+
+					},*/
+				]
+    });
+});
+</script>
+<!-- E:grafik_penulisan_resep.html -->

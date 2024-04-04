@@ -1,0 +1,58 @@
+<!-- start doctor_group_tarif_list.html -->
+<table width="100%" ><tr>
+    <td><b><img src="images/documents.gif" width="16" height="17" align="absmiddle"> 
+      {LIST}</b> </td>
+  </tr>
+</table>
+<br>
+<table width="100%"    >
+  <tr >
+    <td width="3%" rowspan="3" align="center" >No</td>
+    <td width="20%" rowspan="3" align="center" >{Group}</td>
+    <td colspan="4" align="center" >{Poliklinik_Pagi}</td>
+    <td width="5%" rowspan="3" align="center" >{Sharing Konsul} (%) </td>
+    <td colspan="4" align="center" >{Poliklinik_Sore}</td>
+    <td width="5%" rowspan="3" align="center" >{Sharing Konsul} (%) </td>
+    <td width="7%" rowspan="3" align="center" >{Status}</td>
+  </tr>
+  <tr >
+    <td colspan="2" align="center" >{Tarif Konsul}</td>
+    <td colspan="2" align="center" >{Jasa RM}</td>
+    <td colspan="2" align="center" >{Tarif Konsul}</td>
+    <td colspan="2" align="center" >{Jasa RM}</td>
+  </tr>
+  <tr >
+	<td width="5%" align="center" >{PU} </td>
+    <td width="5%" align="center" >{PP}</td>
+    <td width="5%" align="center" >{PU} </td>
+    <td width="5%" align="center" >{PP}</td>
+    <td width="5%" align="center" >{PU} </td>
+    <td width="5%" align="center" >{PP}</td>
+	<td width="5%" align="center" >{PU} </td>
+	<td width="5%" align="center" >{PP}</td>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+		<td align="center">{no}</td> 
+    <td style="BACKGROUND-COLOR:#F3F3F8"> 
+      {egname}</td>
+    <td align="center">{egstdrate}</td>
+    <td>{egstdrate_p}</td>
+    <td>{egtarif_rs}</td>
+    <td align="center">{egtarif_rs_p}</td>
+    <td align="center">{egshare_konsul}</td>
+    <td align="center">{egstdrate_malam}</td>
+    <td>{egstdrate_p_malam}</td>
+    <td>{egtarif_rs_malam}</td>
+    <td align="center">{egtarif_rs_p_malam}</td>
+    <td align="center">{egshare_konsul_m}</td>
+    <td align="center"><img src="images/edit_modify.gif"  align="absmiddle" alt="{edit}" onClick="NewWindow('?mod=popup_group_tarif&cmd=group_tarif_edit&egid={egid}&{SID}','popup_group_tarif',600,600,'yes');return false;">&nbsp;<img src="images/delete.gif"  align="absmiddle" alt="{delete}" onClick="if (confirm('{delete}')) {window.location.replace('?mod=popup_group_tarif&cmd=group_tarif_delete&egid={egid}&{SID}');return false;}"></td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  <tr>
+		<td colspan="13">{PREVNEXT}</td> 
+  </tr>
+</table>
+<br>
+<input type="button" name="Button" value="{Tambah}"  onClick="NewWindow('?mod=popup_group_tarif&cmd=group_tarif_edit','popup_group_tarif',600,600,'yes');return false;" />
+<!-- end doctor_group_tarif_list.html -->

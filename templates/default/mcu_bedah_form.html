@@ -1,0 +1,234 @@
+<!--start mcu_bedah_form.html-->
+<script language="JavaScript">
+function status()
+{
+	 if ((!frm.finish[0].checked) && (!frm.finish[1].checked))
+  	{
+    	msgFilterErr('Harap memilih status pemeriksaan.',frm.finish[0]);
+    	return false;
+  	}
+	return true;
+}
+</script>
+<div class="general-containter">
+  <form class="forms" action="?{SID}" method="post" enctype="multipart/form-data" name="frm" onSubmit="return status();"> 
+    <input name="mod" type="hidden" value="mcu">
+    <input name="cmd" type="hidden" value="act_mcu_patient">
+    <input name="jenis" type="hidden" value="{VJNS}">
+    <input name="mpaid" type="hidden" value="{VMPAID}">
+    <input name="mpdid" type="hidden" value="{VMPDID}">
+    <header>{{Pemeriksaan Bedah}}</header>
+    <div class="padding-10 form-bg">
+      <fieldset>
+          <h2 class="txt-color-blue">{{I. Kepala &amp; Leher}}</h2>
+          <fieldset class="hlf">
+            <div>
+              <label>
+                  {{a. Kelenjar getah bening}}
+              </label>
+                <input name="col[0]" type="text" id="col[0]" value="{VCOL[0]}">
+            </div>
+          </fieldset>
+          <fieldset class="hlf">
+            <div>
+              <label>
+                  {{b. Tumor}}
+              </label>
+                <input name="col[1]" type="text" id="col[1]" value="{VCOL[1]}">
+            </div>
+          </fieldset>
+          <fieldset class="hlf">
+            <div>
+              <label>
+                  {{c. Deformitas otot}}
+              </label>
+                <input name="col[2]" type="text" id="col[2]" value="{VCOL[2]}">
+            </div>
+          </fieldset>
+          <fieldset class="hlf">
+            <div>
+              <label>
+                  {{d. Struma}}
+              </label>
+                <input name="col[3]" type="text" id="col[3]" value="{VCOL[3]}">
+            </div>
+          </fieldset>
+      </fieldset>
+    </div>
+    <div class="padding-10 form-bg">
+      <fieldset>
+          <h2 class="txt-color-blue">{{II. Thoraco Abdominal}}</h2>
+          <fieldset class="thd">
+            <div>
+              <label>
+                  {{a. Pulmo}}
+              </label>
+                <input name="col[4]" type="text" id="col[4]" value="{VCOL[4]}">
+            </div>
+          </fieldset>
+          <fieldset class="thd">
+            <div>
+              <label>
+                  {{b. COR}}
+              </label>
+                <input name="col[5]" type="text" id="col[5]" value="{VCOL[5]}">
+            </div>
+          </fieldset>
+          <fieldset class="thd">
+            <div>
+              <label>
+                  {{c. Abdomen}}
+              </label>
+                <input name="col[6]" type="text" id="col[6]" value="{VCOL[6]}">
+            </div>
+          </fieldset>
+          <fieldset>
+            <div>
+              <label>{{d. Tumor}}</label>
+            </div>
+          </fieldset>
+          <fieldset class='fth'>
+            <div>
+              <label>{{Hernia}}</label>
+              <input name="col[7]" type="text" id="col[7]" value="{VCOL[7]}">
+            </div>
+          </fieldset>
+          <fieldset class='fth'>
+            <div>
+              <label>{{Hepar}}</label>
+              <input name="col[8]" type="text" id="col[8]" value="{VCOL[8]}">
+            </div>
+          </fieldset>
+          <fieldset class='fth'>
+            <div>
+              <label>{{Lien}}</label>
+              <input name="col[9]" type="text" id="col[9]" value="{VCOL[9]}">
+            </div>
+          </fieldset>
+          <fieldset class='fth'>
+            <div>
+              <label>{{Ginjal}}</label>
+              <input name="col[10]" type="text" id="col[10]" value="{VCOL[10]}">
+            </div>
+          </fieldset>
+      </fieldset>
+    </div>
+
+    <div class="padding-10 form-bg">
+        <h2 class="txt-color-blue">{{III. Ano Genital}}</h2>
+        <fieldset class='fot'>
+            <div>
+              <label>
+                {{Hemoroid}}
+              </label>
+              <input name="col[11]" type="text" id="col[11]" value="{VCOL[11]}">
+            </div>
+        </fieldset>
+        <fieldset class='fot'>
+            <div>
+              <label>
+                {{Para anal Fistulae}}
+              </label>
+              <input name="col[12]" type="text" id="col[12]" value="{VCOL[12]}">
+            </div>
+        </fieldset>
+        <fieldset class='fot'>
+            <div>
+              <label>
+                {{Pembesaran prostate}}
+              </label>
+              <input name="col[13]" type="text" id="col[13]" value="{VCOL[13]}">
+            </div>
+        </fieldset>
+        <fieldset class='fot'>
+            <div>
+              <label>
+                {{Tumor}}
+              </label>
+              <input name="col[14]" type="text" id="col[14]" value="{VCOL[14]}">
+            </div>
+        </fieldset>
+        <fieldset class='fot'>
+            <div>
+              <label>
+                {{Testis}}
+              </label>
+              <input name="col[15]" type="text" id="col[15]" value="{VCOL[15]}">
+            </div>
+        </fieldset>
+    </div>
+
+    <div class="padding-10 form-bg">
+        <h2 class="txt-color-blue">{{IV. Extremitas}}</h2>
+        <fieldset class='hlf'>
+            <div>
+              <label>
+                {{Varices tungkai}}
+              </label>
+              <input name="col[16]" type="text" id="col[16]" value="{VCOL[16]}">
+            </div>
+        </fieldset>
+        <fieldset class='hlf'>
+            <div>
+              <label>
+                {{Callosum}}
+              </label>
+              <input name="col[17]" type="text" id="col[17]" value="{VCOL[17]}">
+            </div>
+        </fieldset>
+    </div>
+
+    <div class="padding-10 form-bg">
+        <h2 class="txt-color-blue">{{Kesan}}</h2>
+        <fieldset class="trd">
+            <div>
+              <label>
+                {{Kesan}}
+              </label>
+              <textarea name="col[18]" cols="70" rows="3" id="col[18]" class="textmcu">{VCOL[18]}</textarea>
+            </div>
+        </fieldset>
+        <fieldset class="fth">
+            <div>
+              <label>
+                {{Status}}
+              </label>
+              <span>
+                <input type="radio" name="finish" value="true" {VCHECKED1}> Selesai &nbsp; 
+                <input type="radio" name="finish" value="false" {VCHECKED2}> Belum Selesai 
+              </span>
+            </div>
+        </fieldset>
+    </div>
+    <footer>
+        <input name="button3" type="button" class="btn btn-default"  onClick="window.close();" value="Tutup">
+        <input name="button" type="submit"  class="btn btn-primary" value="Simpan" {VDISABLED}>
+    </footer>
+  </form>
+</div>
+<!-- <form action="?{SID}" method="post" enctype="multipart/form-data" name="frm" onSubmit="return status();">
+<input name="mod" type="hidden" value="mcu">
+<input name="cmd" type="hidden" value="act_mcu_patient">
+<input name="jenis" type="hidden" value="{VJNS}">
+<input name="mpaid" type="hidden" value="{VMPAID}">
+<input name="mpdid" type="hidden" value="{VMPDID}">
+  <table width="100%"    >
+      <td colspan="4" bgcolor="#ACBABF">Kesan</td>
+    </tr>
+    <tr> 
+      <td bgcolor="F3F3F8">&nbsp;</td>
+      <td colspan="2" bgcolor="F3F3F8">Kesan</td>
+      <td ><textarea name="col[18]" cols="70" rows="5" id="col[18]" class="textmcu">{VCOL[18]}</textarea></td>
+    </tr>
+    <tr> 
+      <td colspan="3" bgcolor="F3F3F8"> <input type="radio" name="finish" value="true" {VCHECKED1}>
+        Selesai &nbsp; <input type="radio" name="finish" value="false" {VCHECKED2}>
+        Belum Selesai </td>
+      <td >&nbsp;</td>
+    </tr>
+  </table>
+  <br>
+  <input name="button" type="submit"  value="Simpan" {VDISABLED}>
+  <input name="button3" type="button"  onClick="window.close();" value="Tutup">
+</form> -->
+<!--end mcu_bedah_form.html-->

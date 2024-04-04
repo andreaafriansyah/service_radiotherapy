@@ -1,0 +1,12 @@
+<!-- START poligigi_pengkajian_menu.html -->
+<style>
+	.ptab li { width: 14.28%; }
+</style>
+<ul class="tab">
+    <li><a href="?mod=poligigi_pengkajian&cmd=perawat_pengkajian&regpid={VREGPID}&pid={VPID}&{SID}" {CURRENT_PERAWAT}>{PERAWAT}</a></li>
+    <li><a href="?mod=poligigi_pengkajian_dokter&cmd=dokter_pengkajian&regpid={VREGPID}&pid={VPID}&{SID}" {CURRENT_DOKTER}>{DOKTER}</a></li>
+	<!-- <li><a href="?mod=poligigi_pengkajian&cmd=catatan_terintegrasi&regpid={VREGPID}&pid={VPID}&{SID}" {CURRENT_CATATAN}>{CATATAN}</a></li>-->
+    <li><a href="?mod=poligigi_pengkajian&cmd=catatan_terintegrasi&regpid={VREGPID}&pid={VPID}&tipe=1&{SID}" {CURRENT_CATATAN}>{CATATAN}</a></li>
+    <li><a href="?mod=poligigi_pengkajian&cmd=pengkajian_resiko_jatuh&regpid={VREGPID}&pid={VPID}&tipe=1&{SID}" {CURRENT_RESIKO_JATUH}>{PENGKAJIAN RESIKO JATUH}</a></li>
+</ul>
+<!-- END poligigi_pengkajian_menu.html -->

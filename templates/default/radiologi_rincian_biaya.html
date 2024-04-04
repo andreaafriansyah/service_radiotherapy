@@ -1,0 +1,202 @@
+<!-- start : radiologi_rincian_biaya -->
+<script language="JavaScript">
+function di_print()
+{
+	document.all.button.style.visibility = 'hidden';
+	window.print();
+	document.all.button.style.visibility = 'visible'; 
+}
+</script>
+<style type="text/css">
+<!--
+.borderline {
+	border-top-width: thin;
+	border-right-width: thin;
+	border-bottom-width: thin;
+	border-left-width: thin;
+	border-bottom-style: solid;
+	border-top-color: #000000;
+	border-right-color: #000000;
+	border-bottom-color: #000000;
+	border-left-color: #000000;
+}
+.upBorder {
+	border-top-width: 1px;
+	border-right-width: 1px;
+	border-bottom-width: 1px;
+	border-left-width: 1px;
+	border-top-style: solid;
+	border-top-color: #000000;
+	border-right-color: #000000;
+	border-bottom-color: #000000;
+	border-left-color: #000000;
+}
+.upDownBorder {
+	border-top-width: 1px;
+	border-right-width: 1px;
+	border-bottom-width: 1px;
+	border-left-width: 1px;
+	border-top-style: solid;
+	border-bottom-style: solid;
+	border-top-color: #000000;
+	border-right-color: #000000;
+	border-bottom-color: #000000;
+	border-left-color: #000000;
+}
+
+-->
+</style>
+<style type="text/css">
+<!--
+.upwords {
+	text-transform: uppercase;
+}
+-->
+</style>
+<br>
+<br>
+<br>
+<br>
+<table width="410"   >
+  <tr align="left"> 
+    <td colspan="5"><div align="right"> 
+        <table width="400"  align="left">
+          <tr> 
+            <td width="171" nowrap>&nbsp;</td>
+            <td width="219" align="right"><font size="2">&nbsp;{TANGGAL}<br>
+			    {JAM}&nbsp;</font><font size="3">{NOURUT}</font></td>
+          </tr>
+        </table>
+      </div></td>
+  </tr>
+  <tr> 
+    <td colspan="5" align="center"><font size="2"><U>INVOICE PEMBAYARAN</U>      </font></td>
+  </tr>
+  <tr> 
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+  </tr>
+  <tr>
+    <td><font face="Arial, Helvetica, sans-serif">No. Reg</font></td>
+    <td>: <font size="2"><span >{NOREG}</span></font></td>
+    <td>&nbsp;</td>
+    <td>MASUK</td>
+    <td><span>: {REGDATE}</span></td>
+  </tr>
+  <tr> 
+    <td width="23%"><div align="left"><font face="Arial, Helvetica, sans-serif">No. 
+        RM</font></div></td>
+    <td width="26%"><div align="left">: {NOPID}</div></td>
+    <td width="3%"><div align="left"></div></td>
+    <td width="13%"><div align="left">UMUR</div></td>
+    <td width="35%"><div align="left" class="upwords">: {VUMUR}</div></td>
+  </tr>
+  <tr> 
+    <td><div align="left">NAMA</div></td>
+    <td colspan="4"><div align="left" class="upwords">: {NAMA}</div>      <div align="left"></div>      <div align="left"></div>      <div align="left" class="upwords"></div></td>
+  </tr>
+  <tr> 
+    <td><div align="left">ALAMAT</div></td>
+    <td colspan="4"><div align="left" class="upwords">:<span ><font color="#000000"> {ADDR}</font></span></div>
+      <div align="left"></div>
+      <div align="left"></div>
+      <div align="left"><font size="1"><span ></span></font></div></td>
+  </tr>
+  <tr style="display:none;">
+    <td>P.JAWAB</td>
+    <td colspan="4"><span class="upwords">: {PAID_BY}</span></td>
+  </tr>
+  <tr> 
+    <td><div align="left">DOKTER</div></td>
+    <td colspan="4"><div align="left" class="upwords">: <span >{DOKTER}</span></div>      <div align="left"></div>      <div align="left"></div>      <div align="left" class="upwords"></div></td>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: rowp -->
+  <tr style="display:{NONE};">
+    <td>Perusahaan</td>
+    <td colspan="4">: {P_FIRMNAME}</td>
+  </tr>
+  <tr style="display:{NONE};"> 
+    <td>ID/ASURANSI</td>
+    <td colspan="4">: {P_ASSURANCEID}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: rowp -->
+  <tr> 
+    <td colspan="5" class="borderline">&nbsp;</td>
+  </tr>
+  <tr> 
+    <td colspan="5" height="5"></td>
+  </tr>
+
+  <tr> 
+    <td colspan="5"><table width="400"  align="left">
+        <tr> 
+          <td colspan="2"><div align="justify"><font size="2">Biaya Tindakan</font></div></td>
+        </tr>
+		<!-- BEGIN DYNAMIC BLOCK: row -->
+		<tr> 
+          <td><div align="justify"><font size="1">{JENIS_PERIKSA}</font></div></td>
+          <td width="20%"><div align="right"><font size="1">{HARGA}</font></div></td>
+        </tr>
+		<!-- END DYNAMIC BLOCK: row -->
+      </table></td>
+  </tr>
+  <tr> 
+    <td colspan="5" class="borderline">&nbsp;</td>
+  </tr>
+  <tr> 
+    <td colspan="5" height="2"></td>
+  </tr>
+  <tr> 
+    <td colspan="5"><table width="400" >
+      <tr>
+        <td width="5%"><div align="justify"><font size="1">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font></div>
+        </td>
+        <td width="40%"><div align="center"><font size="2"> TOTAL TAGIHAN</font></div></td>
+        <td><div align="right"><font size="2">{TOTBAYAR}</font></div>
+        </td>
+        </tr>
+    </table></td>
+  </tr>
+  <tr> 
+    <td colspan="5" height="5">&nbsp;</td>
+  </tr>
+  <tr> 
+    <td colspan="5"><table width="300"  >
+      <tr>
+        <td height="30" valign="middle">{NOMINAL}</td>
+        </tr>
+    </table></td>
+  </tr>
+  <tr> 
+    <td colspan="5" height="5">&nbsp;</td>
+  </tr>
+  <tr>
+    <td colspan="5"><table width="100%"  align="center"  cellspacing="0">
+      <tr>
+        <td width="65%"></td>
+        <td align="center">Jakarta, {DATENOW}<br>
+          <br>
+          <br>
+          <br>
+          <br>
+          Petugas : {PTGS}</td>
+      </tr>
+    </table></td>
+  </tr>
+  <tr id="button"> 
+    <td colspan="5"><input type="button" name="Button" value="Print"  onClick="di_print();"></td>
+  </tr>
+</table>
+<br>
+<br>
+<br>
+<br>
+<br>
+<br>
+<br>
+<br>
+<br>
+<!-- end : radiologi_rincian_biaya -->

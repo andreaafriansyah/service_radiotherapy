@@ -1,0 +1,69 @@
+<!-- start rekap_perusahaan.html -->
+<style type="text/css">
+{STYLE.CSS}
+</style>
+
+<div class="print_function">
+    <input type="button" value="Print" onclick="window.print()" />
+    <input type="button" value="Close Window" onclick="window.close()" />
+</div>
+
+<p align="center">REKAPITULASI PASIEN PERUSAHAAN<br>{VPERIODE} : {START} s/d {END}</p>
+
+<div class="print">
+  <table width="2000">
+  <thead>
+    <tr> 
+      <th width="50" align="center" > {No}</th>
+      <th width="74" align="center" >{No.RM}</th>
+      <th width="281" align="center" >{Nama_Pasien} </th>
+      <th width="177" align="center" >{Tanggal_Masuk} </th>
+      <th width="168" align="center" >{Tanggal_Keluar}</th>
+      <th width="140" align="center" >{UNIT}</th>
+      <th width="112" align="center" >{Penjamin}</th>
+      <th width="229" align="center" >{Perusahaan}</th>
+      <th width="205" align="center" >{No_Pegawai/No.Polis}</th>
+      <th width="182" align="center" >{Nama_Pegawai}</th>
+      <th width="101" align="center" >{Bagian}</th>
+      <th width="101" align="center" >{Group}</th>
+      <th width="124" align="center" >{Hubungan}</th>
+    <th width="124" align="center" >{Jenis}</th>
+  <th width="124" align="center" >{Total Asuransi}</th>
+    <th width="124" align="center" >{Ket.}</th>
+    </tr>
+    </thead>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr> 
+      <td align="center" >{VNO}</td>
+      <td align="center" >{VNORM}</td>
+      <td>{VNAMA}</td>
+      <td align="center" >{VTGL_M}</td>
+      <td align="center" >{VTGL_K}</td>
+      <td align="center">{VUNIT}</td>
+      <td align="center">{VJAMIN}</td>
+      <td align="center">{VUSAHA}</td>
+      <td align="center">{VPOLIS}</td>
+      <td align="center">{VPEG}</td>
+      <td align="center" >{VBAG}</td>
+      <td align="center" >{VGRP}</td>
+      <td align="center" >{VHUB}</td>
+    <td align="center" >{VJENIS}</td>
+   <td align="right" >{VTOTASURANSI}</td>
+    <td align="right" >{VKET}</td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+    <tfoot>
+    <tr>
+      <td colspan="14" align="right">Total Per Halaman</td>
+        <td align="right">{vtotal_perhalaman}</td>
+        <td>&nbsp;</td>
+    </tr>
+    <tr>
+      <td colspan="16">TOTAL PASIEN : {VTOT_PASIEN}</td>
+    </tr>
+    </tfoot>
+  </table> 
+  </div>
+  <!-- end rekap_perusahaan.html -->
+
+

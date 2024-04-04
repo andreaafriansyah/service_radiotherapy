@@ -1,0 +1,287 @@
+<!-- start formulir_selisih_biaya.html -->
+<style type="text/css"> 
+  #lhd {
+    border-bottom: 3px double #000;
+  }
+  
+  #lhd .ttl { padding : 15px 0 5px; }
+  
+  #previews h2.ctr span.no_skk {display:inline-block;font-size:.7em;}
+  #previews h2.ctr input#txt_no_skk {font-size:.65em;text-align:center;}
+  
+  #previews p {
+    font-size:15px;
+    padding : 5px 0;
+    line-height: 2;
+  }
+  
+  #previews p#txt_ket_kesehatan {padding:4px 0; font-weight:bold;text-align:justify;}
+  
+  #previews p table.pad td {
+    padding : 5px 0;
+  }
+  
+  #previews p table td ul li {
+    padding : 5px 0;
+  }
+  
+  #previews p table td ul li span {
+    color: #000;
+    display: inline-block;
+    font-size: 1em;
+    width: 120px;
+  }
+  
+  @media print {
+    #previews {
+      margin-top: 20px;
+    }
+    @page  
+    { 
+      margin: 1cm 2cm;
+    } 
+  }
+</style>
+
+<script type="text/javascript">
+  function nl2br (str, is_xhtml) {
+      var breakTag = (is_xhtml || typeof is_xhtml === 'undefined') ? '<br />' : '<br>';
+      return (str + '').replace(/([^>\r\n]?)(\r\n|\n\r|\r|\n)/g, '$1' + breakTag + '$2');
+  }
+
+  function do_print(){
+    var fasilitas       = document.getElementById('fasilitas');
+    var keterangan      = document.getElementById('keterangan');
+    var png_jawab       = document.getElementById('png_jawab');
+    var no_identitas    = document.getElementById('no_identitas');
+    var alamat        = document.getElementById('alamat');
+    var hubungan      = document.getElementById('hubungan');
+    var rt_rw         = document.getElementById('rt_rw');
+    var txt_fasilitas     = document.getElementById('txt_fasilitas');
+    var txt_keterangan    = document.getElementById('txt_keterangan');
+    var txt_png_jawab     = document.getElementById('txt_png_jawab');
+    var txt_no_identitas  = document.getElementById('txt_no_identitas');
+    var txt_alamat      = document.getElementById('txt_alamat');
+    var txt_rt_rw       = document.getElementById('txt_rt_rw');
+    var txt_hubungan    = document.getElementById('txt_hubungan');
+    var txt_pilih       = '';
+
+    if(hubungan.value==1) {txt_pilih='Saya Sendiri';}
+    else if(hubungan.value==2) {txt_pilih='Istri';}
+    else if(hubungan.value==3) {txt_pilih='Suami';}
+    else if(hubungan.value==4) {txt_pilih='Anak';}
+    else if(hubungan.value==5) {txt_pilih='Orang Tua';}
+    else if(hubungan.value==6) {txt_pilih='Saudara';}
+
+    fasilitas.style.display   = 'none';
+    keterangan.style.display  = 'none';
+    png_jawab.style.display   = 'none';
+    no_identitas.style.display  = 'none';
+    alamat.style.display    = 'none';
+    rt_rw.style.display     = 'none';
+    hubungan.style.display    = 'none';
+    txt_fasilitas.innerHTML   = nl2br(fasilitas.value);
+    txt_keterangan.innerHTML  = nl2br(keterangan.value);
+    txt_png_jawab.innerHTML   = nl2br(png_jawab.value);
+    txt_no_identitas.innerHTML  = nl2br(no_identitas.value);
+    txt_alamat.innerHTML    = nl2br(alamat.value);
+    txt_rt_rw.innerHTML     = nl2br(rt_rw.value);
+    txt_hubungan.innerHTML    = nl2br(txt_pilih);
+    window.print();
+    fasilitas.style.display   = '';
+    keterangan.style.display  = '';
+    png_jawab.style.display   = '';
+    no_identitas.style.display  = '';
+    alamat.style.display    = '';
+    rt_rw.style.display     = '';
+    hubungan.style.display    = '';
+    txt_fasilitas.innerHTML   = '';
+    txt_keterangan.innerHTML  = '';
+    txt_png_jawab.innerHTML   = '';
+    txt_no_identitas.innerHTML  = '';
+    txt_alamat.innerHTML    = '';
+    txt_rt_rw.innerHTML     = '';
+    txt_hubungan.innerHTML    = '';
+  }
+</script>
+<div id="functions" style="">
+  <ul>
+    <li><a href="#" onclick="do_print();">Print</a></li>
+    <li><a href="#" onclick="window.close();">Close</a></li>
+  </ul>
+</div>
+
+<div id="previews">
+  <div id="lhd">
+    <div style="margin-top: 20px;" class="lgo"><img src="{RS_LOGO_PRINT}" width="50px"></div>
+    <div style="margin-left: 20px;" class="ttl">
+        <span class="nme">{RS NAME}</span>
+        <span>{RS ADDRESS} {RS_ZIP}</span>
+        <span>Phone : {RS PHONE}, Fax : {RS_FAX}</span>
+        <span>{RS CITY} - {RS PROVINSI}</span>
+      </div>
+  </div>
+  <br>
+  <table width="100%" border="0">
+    <tr>
+      <td width="13%" class="label">{{No. Rekam Medis}}</td>
+      <td width="1%">:</td>
+      <td width="36%">{VNORM}</td>
+      <td width="13%" class="label">{{NIP/No. Polis/No.}}</td>
+      <td width="1%">:</td>
+      <td width="36%">{VPOLIS}</td>
+    </tr>
+    <tr>
+      <td class="label">{{No. Registrasi}}</td>
+      <td>:</td>
+      <td>{VNOREG}</td>
+      <td class="label">{{Perusahaan / Asuransi}}</td>
+      <td>:</td>
+      <td>{VPENJAMIN}</td>
+    </tr>
+    <tr>
+      <td class="label">{{Nama Pasien}}</td>
+      <td>:</td>
+      <td>{VNAMAPASIEN}</td>
+      <td class="label">{{Fasilitas / Kelas}}</td>
+      <td>:</td>
+      <td><label id="txt_fasilitas"></label><input type="text" name="fasilitas" id="fasilitas" value="" size="35px" style="font-size:11px !important; vertical-align:middle !important;"></td>
+    </tr>
+    <tr>
+      <td class="label">{{No. Telp / No. HP}}</td>
+      <td>:</td>
+      <td colspan="4">{VPHONE}</td>
+    </tr>
+    <tr>
+      <td class="label">{{No. KTP / SIM}}</td>
+      <td>:</td>
+      <td colspan="4">{VKTP}</td>
+    </tr>
+    <tr>
+      <td class="label">{{Alamat}}</td>
+      <td>:</td>
+      <td colspan="4">{VALAMAT}</td>
+    </tr>
+    <tr>
+      <td class="label">{{Keterangan}}</td>
+      <td>:</td>
+      <td colspan="4"><label id="txt_keterangan"></label><input type="text" name="keterangan" id="keterangan" value="" size="35px" style="font-size:11px !important; vertical-align:middle !important;"></td>
+    </tr>
+  </table>
+  <br>
+  <table width="100%" border="0">
+    <tr>
+      <td colspan="5">{{Saya yang bertanda tangan dibawah ini :}}</td>
+    </tr>
+    <tr>
+      <td width="13%" class="label">{{Penanggung Jawab}}</td>
+      <td width="1%">:</td>
+      <td colspan="3"><label id="txt_png_jawab"></label><input type="text" name="png_jawab" id="png_jawab" value="" size="35px" style="font-size:11px !important; vertical-align:middle !important;"></td>
+    </tr>
+    <tr>
+      <td class="label">{{No. Telp / No. HP}}</td>
+      <td>:</td>
+      <td colspan="3"><label id="txt_no_identitas"></label><input type="text" name="no_identitas" id="no_identitas" value="" size="35px" style="font-size:11px !important; vertical-align:middle !important;"></td>
+    </tr>
+    <tr>
+      <td class="label">{{Alamat}}</td>
+      <td>:</td>
+      <td width="44%"><label id="txt_alamat"></label><input type="text" name="alamat" id="alamat" value="" size="50px" style="font-size:11px !important; vertical-align:middle !important;"></td>
+      <td width="5%" class="label">{{RT./}}</td>
+      <td width="35%"><label id="txt_rt_rw"></label><input type="text" name="rt_rw" id="rt_rw" value="" size="35px" style="font-size:11px !important; vertical-align:middle !important;"></td>
+    </tr>
+    <tr>
+      <td colspan="5">&nbsp;</td>
+    </tr>
+    <tr>
+      <td colspan="5">&nbsp;</td>
+    </tr>
+    <tr>
+      <td>{{Hubungan Dengan Pasien}}</td>
+      <td>:</td>
+      <td colspan="3"><label id="txt_hubungan"></label>{CBHUBUNGAN}</td>
+    </tr>
+  </table>
+  <br>
+  <br>
+  <table width="100%" border="0">
+    <tr>
+      <td colspan="2">{{Menyatakan dengan sesungguhnya bahwa saya : }}</td>
+    </tr>
+    <tr>
+      <td width="2%">{{1.}}</td>
+      <td style="text-align: justify !important;">{{Menyadari dan mengetahui manfaat asuransi kesehatan mempunyai batasan telah ditentukan dalam polis asuransi.}}</td>
+    </tr>
+    <tr>
+      <td>{{2.}}</td>
+      <td style="text-align: justify !important;">{{Berkewajiban membayar selisih biaya (excess) kepada Rumah Sakit Edelweiss oleh sebab apapun juga, pada saat saya telah menjalani rawat inap / rawat jalan di Rumah Sakit Edelweiss, apabila saya rawat inap/jalan menimbbukan selisih biaya dan tidak sesuai dengan manfaat asuransi uang saya miliki.}}</td>
+    </tr>
+    <tr>
+      <td>{{3.}}</td>
+      <td style="text-align: justify !important;">{{Berkewajiban membayar selisih biaya (excess) kepada Rumah Sakit Edelweiss yang diberitahukan dikemudian hari, apabila selisih biaya tersebut tidak sesuai dengan manfaat asuransi yang saya miliki.}}</td>
+    </tr>
+    <tr>
+      <td>{{4.}}</td>
+      <td style="text-align: justify !important;">{{Bersedia untuk membayar seluruh biaya perawatan, apabila penjaminan pada diagnosa akhir berbeda dengan diagnosa awal yang menybabkan hilangnya manfaat asuransi.}}</td>
+    </tr>
+    <tr>
+      <td>{{5.}}</td>
+      <td style="text-align: justify !important;">{{Wajib membayar seluruh biaya perawatan / pelayanan kesehatan sebagai pasien umum, apabila menurut keetentuan polis biaya terjadi tidak dijamin}}</td>
+    </tr>
+    <tr>
+      <td>{{6.}}</td>
+      <td style="text-align: justify !important;">{{Bersedia diperlukan sebagai pasien umum apabila dalam waktu 2 X 24 jam belum mendapatkan penjaminan dari Asuransi / TPA.}}</td>
+    </tr>
+    <tr>
+      <td>{{7.}}</td>
+      <td style="text-align: justify !important;">{{Apabila ada ketidak sesuaian dengan pelaksanaan point 1 sampai 6 maka saya bersedia untuk diproses sesuai hukum yang berlaku.}}</td>
+    </tr>
+    <tr>
+      <td colspan="2">{{Demikian surat pernyataan ini saya buat dalam keadaan sadar, tanpa tekanan dan paksaandari pihak manapun dan dapat dipertanggung jawabkan dengan sebaik - baiknya.}}</td>
+    </tr>
+  </table>
+  <br>
+  <br>
+  <br>
+  <br>
+  <div ></div>
+  <table width="100%" border="0" align="center">
+    <tr>
+      <td width="40%"></td>
+      <td width="40%" align="center">{RS CITY},</td>
+    </tr>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+    <tr>
+      <td></td>
+      <td align="center"><label style="color:#6b6b6b !important;"><i>Materai Rp. 6000</i></label></td>
+    </tr>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+    <tr>
+      <td align="center"><label style="border-top:1px solid #000 !important;">Paraf dan Nama Petugas Edelweiss</label></td>
+      <td align="center"><label style="border-top:1px solid #000 !important;">Nama &amp; Tanda Tangan Pasien / Wali</label></td>
+    </tr>
+  </table>
+</div>
+<!-- endd formulir_selisih_biaya.html -->

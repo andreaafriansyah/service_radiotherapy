@@ -1,0 +1,79 @@
+<script type="text/javascript">
+function get_xls(){
+    
+    document.getElementById('is_xls').value='1';
+    document.getElementById('form1').action='?mod=keuangan_pendapatan2_noheader&cmd=pendapatan_diagnostik'; 
+    document.getElementById('form1').submit();
+}
+
+function tampil(){
+    
+    document.getElementById('is_xls').value='';
+    document.getElementById('form1').action='?mod=keuangan_pendapatan2&cmd=pendapatan_diagnostik'; 
+    document.getElementById('form1').submit();
+}
+</script>
+<!-- start rad_payment_list_one -->
+<h1>Laporan Pendapatan Diagnostik<span style="font-size: .6em; font-weight: bold; letter-spacing: 2px;">{TGL1} - {TGL2}</span></h1>
+<!-- BEGIN DYNAMIC BLOCK: search -->
+<form method="post" style="width: 600px; margin: 0 auto;" action="?mod=keuangan_pendapatan2&cmd=pendapatan_diagnostik" id="form1" >
+<input type="hidden" id="is_xls" name="is_xls" value="" />
+<table style="width: 100%;">
+<tr>
+    <td class="label">Periode Awal</td>
+    <td><input type="text" id="tgl1" name="tgl1" value="{VTGL1}" /><img width="16" align="top" onclick="return showCalendar('tgl1', 'dd-mm-y')" src="images/date_picker.gif" /></td>
+    <td class="label">Periode Akhir</td>
+    <td><input type="text" id="tgl2" name="tgl2" value="{VTGL2}" /><img width="16" align="top" onclick="return showCalendar('tgl2', 'dd-mm-y')" src="images/date_picker.gif" /></td>
+</tr>
+</table>
+<input type="button" value="Tampil" onclick="tampil();" />
+<input type="button" value="XLS" onclick="get_xls();" />
+</form>
+<!-- END DYNAMIC BLOCK: search -->
+<br />
+<div class="listing">
+<table width="100%">
+          <tr align="center"> 
+            <th width="12%">{No. RM} </th>
+            <th width="35%">{Nama Pasien} </th>
+            <th width="14%">{No. REG}</th>
+            <th width="20%">Nama Dokter</th>
+            <th width="20%">Tindakan</th>
+            <th width="5%">JML</th>
+            <th >Harga / tindakan</th>
+            <th>{Total Biaya}</th>
+            <th width="13%">Cara Bayar</th>
+            <th> {Tanggal Masuk}</th>
+            <th> {Tanggal Keluar}</th>
+    </tr>
+          <!-- BEGIN DYNAMIC BLOCK: row -->
+          <tr> 
+            <td align="center">{VRM}</td>
+            <td align="left">&nbsp;{VNAME}</td>
+            <td align="center">{VREG}</td>
+            <td align="left">{VDOK}</td>
+            <td align="left">{VTIND}</td>
+            <td>{VJUM}</td>
+            <td align="right">{VTHRG}</td>
+            <td align="right">{VSUB}</td>
+            <td align="center">{CABAY}</td>
+            <td align="center">{VTGLM}</td>
+            <td align="center">{VTGLK}</td>
+          </tr>
+          <!-- END DYNAMIC BLOCK: row -->
+		  <tfoot>
+          <tr > 
+            <td colspan="7" align="right">SUBTOTAL : </td>
+            <td align="right">{VSUBTOTAL}&nbsp;</td>
+            <td align="right" colspan="3">&nbsp;</td>
+          </tr>
+          <tr > 
+            <td colspan="7" align="right">TOTAL : </td>
+            <td align="right">{VTOTAL}&nbsp;</td>
+            <td align="right" colspan="3">&nbsp;</td>
+          </tr>
+          </tfoot>
+  </table>
+	<div class="tableFoot">{PREVNEXT}</div>    
+</div>
+<!-- end rad_payment_list_one -->

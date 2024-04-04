@@ -1,0 +1,36 @@
+ <!-- start laporan_kujungan_rujukan_print.html-->
+<html moznomarginboxes mozdisallowselectionprint>
+<div id="functions">
+    <ul>
+        <li><a href="#" onclick="window.print();">Print</a></li>
+        <li><a href="#" onclick="window.close();">Close</a></li>
+    </ul>
+</div>
+<div id='previews'>
+    <h1>Laporan Kunjungan Rujukan</h1>
+    <div class='listing'>
+        <table width='100%' border="1" class='bdr1 pad'>
+            <tr>
+                    <th >No</th>
+                    <th >Tgl Registrasi</th>
+                    <th >Nama Pasien</th>
+                    <th >No RM</th>
+                    <th >Poly/ Layanan Tujuan</th>
+                    <th >Asal Rujukan</th>
+            </tr>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr>
+                <td >{VNO}</td>
+                <td >{VREGDATE}</td>
+                <td >{VNAMA}</td>
+                <td>{VNORM}</td>
+                <td>{VPOLY}</td>
+                <td>{VREFERRER_DR}</td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+        </table>
+    </div>
+</div>
+</html>
+<!-- end laporan_kujungan_rujukan_print.html-->
+                                            

@@ -1,0 +1,43 @@
+<!-- start credit_note_receipt -->
+
+<html>
+<body>
+<h1>CREDIT NOTE PAYMENT RECEIPT<span>{RS NAME}</span></h1>
+
+<form style="width: 400px;">
+<table width="100%">
+<tr><td class="label">C.N #</td><td>{CN}</td></tr>
+<tr><td class="label">DATE</td><td>{DATE}</td></tr>
+<tr><td class="label">MRN</td><td>{MRN}</td></tr>
+<tr><td class="label">DEBITOR &nbsp;</td><td>{NAME}</td></tr>
+<tr><td class="label">BILL</td><td>{BILL}</td></tr>
+<tr><td class="label">INPUT BY</td><td>{BY}</td></tr>
+<tr><td class="label">SIGN</td><td>&nbsp;<br><br><br></td></tr>
+</table>
+</form>
+<br />
+
+<div class="listing">
+<table width="100%">
+<thead>
+<tr>
+    <th><b>BILL ITEM</th>
+    <th><b>QTY</b></th>
+    <th><b>TOTAL AMOUNT</b></th>
+</tr>
+<!-- BEGIN DYNAMIC BLOCK: row -->
+<tr><td>{ITEM} &nbsp;</td><td>&nbsp;{QTY}</td><td>&nbsp;{AMOUNT}</td></tr>
+<!-- END DYNAMIC BLOCK: row -->
+<tr><td colspan="2"><b>TOTAL</b></td><td><b>{TOT}</b></td></tr>
+</table>
+</div>
+<br />
+
+<table width='25%' border='0'>
+<tr><td align="center">{TGL}</td></tr>
+<tr><td align="center"><br /><br /><br />( {REC} )</td></tr>
+</table>
+
+</body>
+</html>
+<!-- end credit_note_receipt -->

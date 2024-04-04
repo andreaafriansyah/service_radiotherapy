@@ -1,0 +1,238 @@
+<!-- START: laporan_honor_dokter_rinci_prn.html -->
+
+<!-- B: Functions -->
+	<style type="text/css">
+      @import url("assets/styles/reset.css");
+      @import url("assets/styles/frame.css");
+    </style>
+	<style type="text/css" media="print">
+      @import url("assets/styles/print.css");
+    </style>
+
+    <script type="text/javascript" src="assets/scripts/jquery.js" language="javascript"></script>
+    <script language="JavaScript" src="images/popUp.js"></script>
+<script type="text/javascript">
+function show_setting() 
+{
+	if(document.getElementById('id_show').value == 'n')
+	{
+		document.getElementById('id_show').value = 'y';
+		document.getElementById('dsetting').style.display = '';
+	}
+	else
+	{
+		document.getElementById('id_show').value = 'n';
+		document.getElementById('dsetting').style.display = 'none';
+	}
+}
+
+function print_page() 
+{
+	//window.print();
+	if(document.getElementById('dsetting').style.display == ''){
+		document.getElementById('dsetting').style.display = 'none';
+		window.print();
+	}else{
+		window.print();
+	}
+	
+}
+
+function setting(){
+
+	if ((document.getElementById('vdetai_CC').checked)) {
+                document.getElementById('detail_CC').style.display = '';
+				document.getElementById('detail_CC2').style.display = '';
+				document.getElementById('detail_CC3').style.display = '';
+				document.getElementById('detail_CC4').style.display = '';
+                return false;
+    }
+	
+	if ((document.getElementById('vdetai_CC2').checked)) {
+                 document.getElementById('detail_CC').style.display = 'none';
+				 document.getElementById('detail_CC2').style.display = 'none';
+				 document.getElementById('detail_CC3[]').style.display = 'none';
+				 document.getElementById('detail_CC4').style.display = 'none';
+                return false;
+    }
+	
+}
+</script>
+<style>
+	body {
+		margin: 0;
+		padding: 0;
+	}
+	td {
+		padding: 2px!important;
+	}
+	
+	form {
+    -moz-outline-radius: 3px;
+    background: none repeat scroll 0 0 #DFE8F6;
+    border: 1px solid #FFFFFF;
+    margin: 0 5px 10px;
+    outline: 1px solid #99BBE8;
+    padding: 5px;
+    text-align: left;
+}
+.print table tbody { border: 1px solid #ccc; }
+.print table th { padding: 8px; background: #5A5A5A; color: #f1f1f1; font-weight: bold; border: 1px solid #ccc; }
+.print table td { padding: 8px; vertical-align: top; border-bottom: 1px solid #ccc; }
+
+</style>
+
+
+<!-- BEGIN DYNAMIC BLOCK: XLSHIDE -->
+<div id="functions" style="display:none">
+    <ul>
+        <li><a href="#" onClick="window.print();">Print This Page</a></li>
+        <li><a href="#" onclick="window.close();">Close Page</a></li>
+		<li><a href="#" onclick="show_setting();">Show Hide Setting</a></li>
+    </ul>
+</div>
+<!-- E: Functions -->
+
+<!-- B: Print View -->
+<div class="print_function" id="divButtons" style="{VIEW_ONLY}">
+  <form name="frmprint" id="frmprint" method="post" action="?mod=kasir_preview_bill_printable_new&regpid={REGPID}&pid={PID}&bpid={BPID}&print=no&tipe={TIPE}&printable=notyet&{SID}">       
+    <input type="button" value="Print"  onClick="print_page();">
+    <input type="button" value="Close" onClick="JavaScript:window.close();"><input name="id_show" id="id_show" type="hidden" value="n" />
+    <input id="bsetting" name="bsetting" type="button" value = "Show/Hide Settings" onClick="show_setting();">
+  </form> 
+</div>
+<div class="setfloat" id="dsetting" style="display:none">
+<form id="frm" name="frm" action="?mod=kasir_preview_bill_printable_new&regpid={REGPID}&pid={PID}&bpid={BPID}&printable=notyet&tipe={TIPE}&reload=1&{SID}" method="post"> 
+      <input name="print" id="print" type="hidden" value="" />
+      <input name="dijamin" id="dijamin" type="hidden" value="{DIJAMIN}" />
+      <div class="tableTitle frm">Print Settings</div>
+      <table width="100%">
+        <tbody>
+        <tr>
+          <td class="label" style="vertical-align: middle;">Tampilkan Detail Credit Card</td>
+          <td> <input name="vdetail"  id = "vdetai_CC" type="radio" value="yes" onclick="setting();" /> Ya
+          		 <input name="vdetail" id = "vdetai_CC2" type="radio" value="no" onclick="setting();" /> Tidak          </td>
+        </tr>
+              </tbody>
+      </table>
+  </form>
+   </div>
+  <!-- END DYNAMIC BLOCK: XLSHIDE -->
+
+<div id="previews">
+
+	<h1 class="ctr" >{JUDUL}</h1>
+  <h2 class="ctr" style="text-align:left;padding-left:20px">
+    Periode : {VBULAN} <br>
+    {DOKTER} : {VDOKTER}
+  </h2>
+  <div class="print">
+    <table width="100%">
+<thead>
+  <tr>
+    <th>No.</th>
+    <th>{Tgl}</th>
+    <th>{No Registrasi}</th>
+    <th>{Nama Pasien}</th>
+    <th>{Pelayanan/Tindakan}</th>
+    <th>{Jasa Dokter}</th>
+    <th>{Jasa Kena Pajak}</th>
+    <!--<th>{No. Bayar}</th> -->
+  </tr>
+  </thead>
+<tbody>
+
+<tr style="display: none;">
+    <td colspan="8" class="bdr"><pre>{HONOR DOKTER - BELUM DIBAYAR}</pre></td>
+ </tr>
+<!-- BEGIN DYNAMIC BLOCK: row -->
+<!--
+{SUBTOTAL_UNIT}
+{SUBTOTAL_INSTANSI}
+{INSTANSI}
+-->
+  <tr style="display: none;">
+    <td>{vno}</td>
+    <td align="center">{vtgl}</td>
+    <td align="center">{vnoreg}</td>
+    <td>{vnama}</td>
+    <td>{vtindakan}</td>
+    <td align="right">{vdr}</td>
+    <td align="right">{vjkp}</td>
+    <!--<td>{vnobayar}</td> -->
+    </tr>
+<!-- END DYNAMIC BLOCK: row -->
+<!--{SUBTOTAL_UNIT_LAST_OLD}
+{SUBTOTAL_INSTANSI_LAST_OLD}-->
+<!-- BEGIN DYNAMIC BLOCK: row2 -->
+{SUBTOTAL_BULAN}
+{SUBTOTAL_UNIT2}
+{SUBTOTAL_INSTANSI2}
+{INSTANSI2}
+
+  <tr>
+    <td>{vno2}</td>
+    <td align="center">{vtgl2}</td>
+    <td align="center">{vnoreg2}</td>
+    <td>{vnama2}</td>
+    <td>{vtindakan2}</td>
+    <td align="right">{vdr2}</td>
+    <td align="right">{vjkp2}</td>
+    <!--<td>{vnobayar2}</td> -->
+    </tr>
+<!-- END DYNAMIC BLOCK: row2 -->
+{SUBTOTAL_BULAN_LAST}
+{SUBTOTAL_UNIT_LAST2}
+{SUBTOTAL_INSTANSI_LAST2}
+{ADD/LESS}
+<!-- BEGIN DYNAMIC BLOCK: row3 -->
+<tr style="display:{none3};">
+    <td>{vno3}</td>
+    <td align="center">{vtgl3}</td>
+    <td align="center">{vnoreg3}</td>
+    <td>{vnama3}</td>
+    <td>{vtindakan3}</td>
+    <td align="right">{vdr3}</td>
+    <td align="right">{vjkp3}</td>
+</tr>
+<!-- END DYNAMIC BLOCK: row3 -->
+{VTOT_JASMED_NETT}
+</tbody>
+</table>
+
+<div id="detail_CC">
+<table width="100%">
+<tr>
+<td colspan="7" class="label td_border" >Detail Credit Card</td>
+</tr>
+<tr>
+    <th class="sum">Tanggal</th>
+    <th class="sum">CC Number</th>
+    <th class="sum">RM</th>
+    <th class="sum" align="center">No Registrasi</th>
+    <th class="sum" >Nama Pasien</th>
+    <th class="sum" align="right">Jasa Dokter</th>
+    <th class="sum">Potongan</th>
+</tr>
+
+<!-- BEGIN DYNAMIC BLOCK: row5 -->
+<tr>
+    <td>{VTGL_PAY}</td>
+    <td>{VCC_NUM}</td>
+    <td>{VRM}</td>
+    <td align="center">{VNOREG}</td>
+    <td >{VNAMA_PASIEN}</td>
+    <td align="right">{VJASA_DOK}</td>
+    <td align="right">{VPOTONGAN}</td>
+</tr>
+<!-- END DYNAMIC BLOCK: row5 -->
+
+<tr><td colspan="6" align="right"><b>Total Potongan CC :</b></td><td align="right"><strong>{VTOTAL_CC}</strong></td></tr>
+</table>
+</div>
+
+</div>
+</div>
+<!-- E: Print View -->
+
+<!-- END: laporan_honor_dokter_rinci_prn.html -->

@@ -1,0 +1,88 @@
+<!-- start pharmacy_depot_stok_item_depo --> 
+
+<script lang="javascript">
+function preview_print(is_excel)
+{
+	myaction = '?mod=room_depot_noheader&cmd=list_stok&&print=1';
+	myaction +='&kode_golbrg='+document.getElementById('kode_golbrg').value;
+    myaction +='&mat_group='+document.getElementById('mat_group').value;
+    myaction +='&kode_gk='+document.getElementById('kode_gk').value;
+    myaction +='&kode_brg='+document.getElementById('kode_brg').value;
+    myaction +='&nama_brg='+document.getElementById('nama_brg').value;
+    myaction +='&from='+document.getElementById('from').value;
+	
+	if(is_excel== 'excel')
+	{
+		myaction +='&is_excel=1';
+		window.location.replace(myaction);
+	}
+	else	
+	{
+		myaction +='&is_excel=0';		
+    	popFullScreen('print.php'+myaction,'Window1','menubar=no,,,toolbar=no');
+	}
+}
+
+</script>
+
+<script language="javascript">
+
+function printx(){
+
+	document.getElementById('printnya').style.display='none';
+	window.print();
+	document.getElementById('printnya').style.display='';
+
+	}
+</script>
+<div class="print_function" id="printnya">
+  <input type="button" value="Print" onclick="printx();" />
+  <input type="button" value="Tutup" onclick="window.close();" />
+</div>
+<h1>{LIST}</h1>
+<!-- BEGIN DYNAMIC BLOCK: xlshide --><!-- END DYNAMIC BLOCK: xlshide -->
+
+<div class="print">
+<!--div class="listwrap"-->
+<!--table width="1000" id="mainTable"-->
+<table width="100%" style="border:1px solid" border="1">
+  <thead align="center"> 
+    <tr>
+        <th width="8%">{KODE}</th>
+        <th>{NM_ITEM}</th>
+        <th width="8%">{UNIT}</th>
+        <th>{Golongan}</th>
+        <th>{Material Group}</th>
+        <th>{Komoditi}</th>
+        <th width="6%">{STOK}</th>
+        <th width="6%">{EXP}</th>
+        <th width="6%">{SISA STOK}</th>
+        <th width="5%">{MIN}</th>
+        <th width="5%">Aktif</th>
+      </tr>
+  </thead>
+
+<tbody>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr {ALERT}> 
+        <td>{CODES}</td>
+        <td>{NAME}</td>
+        <td align="center">{UNIT}</td>
+        <td>{VGOL}</td>
+        <td>{VMATERIAL}</td>
+        <td>{VKOMODITI}</td>
+        <td align="right">{VSTOK}</td>
+        <td align="right">{VEXPIRED}</td>
+        <td align="right">{VSISA}</td>
+        <td align="right">{MIN_UNIT}</td>
+        <td align="center">{VAKTIF}</td>
+      </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+</tbody>
+</table>
+</div>
+<script>
+//if(typeof tableScroll == 'function'){tableScroll('mainTable');}
+</script>
+
+<!-- end pharmacy_depot_stok_item_depo -->

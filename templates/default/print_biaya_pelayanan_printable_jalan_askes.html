@@ -1,0 +1,251 @@
+<style type="text/css">
+<!--
+.borderline {
+	border-top-width: thin;
+	border-right-width: thin;
+	border-bottom-width: thin;
+	border-left-width: thin;
+	border-bottom-style: solid;
+	border-top-color: #000000;
+	border-right-color: #000000;
+	border-bottom-color: #000000;
+	border-left-color: #000000;
+}
+.upBorder {
+	border-top-width: 1px;
+	border-right-width: 1px;
+	border-bottom-width: 1px;
+	border-left-width: 1px;
+	border-top-style: solid;
+	border-top-color: #000000;
+	border-right-color: #000000;
+	border-bottom-color: #000000;
+	border-left-color: #000000;
+}
+.upDownBorder {
+	border-top-width: 1px;
+	border-right-width: 1px;
+	border-bottom-width: 1px;
+	border-left-width: 1px;
+	border-top-style: solid;
+	border-bottom-style: solid;
+	border-top-color: #000000;
+	border-right-color: #000000;
+	border-bottom-color: #000000;
+	border-left-color: #000000;
+}
+
+-->
+</style>
+<style type="text/css">
+<!--
+.upwords {
+	text-transform: uppercase;
+}
+.kapital {
+	text-transform:capitalize;
+	}
+-->
+</style>
+<br>
+<br>
+<br>
+<br>
+<table width="410"   >
+  <tr align="left"> 
+    <td colspan="5"><div align="right"> 
+        <table width="400"  align="left">
+          <tr> 
+            <td width="171" nowrap>&nbsp;</td>
+            <td width="219" align="right"><font size="2">&nbsp;{TANGGAL}<br>
+			    {JAM}&nbsp;</font><font size="3">{NOURUT}</font></td>
+          </tr>
+        </table>
+      </div></td>
+  </tr>
+  <tr> 
+    <td colspan="5" align="center"><font size="2"><U>INVOICE PEMBAYARAN</U><BR>
+      <!--
+      <span >{NOREG}</span>/<span ><font color="#000000">{NKW}</font></span>/<span >{NKP}</span>/{NOKWI}</font></td>
+	 -->
+    <span >{NOREG}</span></font></td>
+  </tr>
+  <tr> 
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+  </tr>
+  <tr> 
+    <td width="23%"><div align="left"><font face="Arial, Helvetica, sans-serif">{No. 
+        RM</font>}</div></td>
+    <td width="26%"><div align="left">: {NOPID}</div></td>
+    <td width="3%"><div align="left"></div></td>
+    <td width="13%"><div align="left">{MASUK}</div></td>
+    <td width="35%"><div align="left" class="upwords"><span>: {REGDATE}</span></div></td>
+  </tr>
+  <tr> 
+    <td><div align="left">{NAMA }</div></td>
+    <td><div align="left" class="upwords">: {NAMA}</div></td>
+    <td><div align="left"></div></td>
+    <td><div align="left">{UMUR}</div></td>
+    <td><div align="left" class="upwords">: {VUMUR}</div></td>
+  </tr>
+  <tr> 
+    <td><div align="left">{ALAMAT}</div></td>
+    <td colspan="4"><div align="left" class="upwords">:<span ><font color="#000000"> {ADDR}</font></span></div>
+      <div align="left"></div>
+      <div align="left"></div>
+      <div align="left"><font size="1"><span ></span></font></div></td>
+  </tr>
+  <tr>
+    <td>{P.JAWAB}</td>
+    <td colspan="4"><span class="upwords">: {PAID_BY}</span></td>
+  </tr>
+  <tr> 
+    <td><div align="left">{DOKTER}</div></td>
+    <td colspan="4"><div align="left" class="upwords">: <span >{DOKTER}</span></div>      <div align="left"></div>      <div align="left"></div>      <div align="left" class="upwords"></div></td>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: rowPasienFirm -->
+  <tr>
+    <td>{Perusahaan}</td>
+    <td colspan="4">: {P_FIRMNAME}</td>
+  </tr>
+  <tr> 
+    <td>ID/ASURANSI</td>
+    <td colspan="4">: {P_ASSURANCEID}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: rowPasienFirm -->
+  <tr> 
+    <td colspan="5" class="borderline">&nbsp;</td>
+  </tr>
+  <tr> 
+    <td colspan="5"><table width="400" >
+        <tr> 
+          <td width="77" align="left"><div align="right"></div></td>
+          <td align="left"><div align="right"></div></td>
+          <td width="15" align="right"><div align="right"></div></td>
+          <td width="10" align="right"><div align="right"></div></td>
+          <td width="68" align="right"><div align="right"></div></td>
+        </tr>
+        <!-- BEGIN DYNAMIC BLOCK: row_sub_detail -->
+        {BSUBDETAIL} 
+        <!-- END DYNAMIC BLOCK: row_sub_detail -->
+      </table></td>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row_total_tagihan -->
+  <tr style="display : none"> 
+    <td colspan="5"><table width="400" >
+        <tr> 
+          <td width="18%"><div align="justify"><font size="1">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font></div></td>
+          <td width="68%"><div align="justify"><font size="2">SUB TOTAL {TAGIHAN}</font></div></td>
+          <td width="14" align="right">Rp.</td>
+          <td width="68"><div align="right"><font size="2">{TOTBAYAR}</font></div></td>
+        </tr>
+      </table></td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row_total_tagihan -->
+  <tr style="display : {DISP4}"> 
+    <td colspan="5"><table width="400" >
+        <tr> 
+          <td width="10"><div align="justify"><font size="1">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font></div></td>
+          <td><div align="justify"><font size="2">TOTAL {TAGIHAN}</font></div></td>
+          <td width="10" align="right" nowrap class="upBorder">Rp.</td>
+          <td width="68" nowrap class="upBorder"><div align="right"><font size="2">{TT_MIN_POT}</font></div></td>
+        </tr>
+      </table></td>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row_potongan -->
+  <tr style="display : none"> 
+    <td colspan="5"><table width="400" >
+        <tr style="display : {DISP_DISC}">
+          <td width="10" align="left">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td>
+          <td align="left">DISC{PERSEN}</td>
+          <td width="5" align="right" nowrap >Rp.</td>
+          <td width="68" align="right" nowrap ><font size="2">{TOTPOTONGAN}</font></td>
+        </tr>
+        <tr>
+          <td align="left">&nbsp;</td>
+          <td align="left">{SISA TAGIHAN}</td>
+          <td width="5" align="right" nowrap class="upDownBorder">Rp.</td>
+          <td width="68" align="right" nowrap class="upDownBorder"><font size="3">{TT_MIN_POT}</font></td>
+        </tr>
+      </table></td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row_potongan -->
+  <tr style="display : {DISP4}"> 
+    <td colspan="5"><table width="400" >
+        <tr> 
+          <td><div align="right">{NOMINAL}</div>
+            <div align="right"></div></td>
+        </tr>
+      </table></td>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row_firm_bill -->
+  <tr> 
+    <td colspan="5" style="display : none"><table width="400" >
+        <tr> 
+          <td width="18%"><div align="justify"><font size="2">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font></div></td>
+          <td width="68%"><div align="justify"><font size="2">TOTAL {TAGIHAN} {FIRM_NAME}</font></div></td>
+          <td width="14%"><div align="right"><font size="2">{TOTBAYAR_FIRM}</font></div></td>
+        </tr>
+      </table></td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row_firm_bill -->
+  <!-- BEGIN DYNAMIC BLOCK: row_pembayaran -->
+  <tr style="display : none"> 
+    <td colspan="5"><table width="400" >
+        <tr> 
+          <td width="18%"><div align="justify"><font size="1">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font></div></td>
+          <td width="68%"><div align="justify"><font size="2">{PEMBAYARAN} :</font></div></td>
+          <td width="14%"><div align="right"></div></td>
+        </tr>
+      </table></td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row_pembayaran -->
+  <!-- BEGIN DYNAMIC BLOCK: row_pembayaran_detail -->
+  <tr style="display : none"> 
+    <td colspan="5"><table width="400" >
+        <tr> 
+          <td width="18%"><div align="justify"><font size="1">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font></div></td>
+          <td width="68%"><div align="justify"><font size="2">**&nbsp;{NUM} 
+              {JENIS_BAYAR}</font></div></td>
+          <td width="14%" nowrap><div align="right"><font size="2"><u>{SUBBAYAR}</u></font></div></td>
+        </tr>
+      </table></td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row_pembayaran_detail -->
+  <!-- BEGIN DYNAMIC BLOCK: row_patient_bill -->
+  <tr style="display : none"> 
+    <td colspan="5"><table width="400" >
+        <tr> 
+          <td width="18%"><div align="justify"><font size="1">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font></div></td>
+          <td width="68%"><div align="justify"><font size="2">{SISA TAGIHAN}</font></div></td>
+          <td width="14%" nowrap><div align="right"><font size="2"><u>{SISA}</u></font></div></td>
+        </tr>
+      </table></td>
+  </tr>
+  <tr> 
+    <td colspan="5"><font class="kapital">{ROW_PETUGAS}</font></td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row_patient_bill -->
+  <!-- BEGIN DYNAMIC BLOCK: row_back_deposit -->
+  <!-- END DYNAMIC BLOCK: row_back_deposit -->
+  <!-- BEGIN DYNAMIC BLOCK: row_bawah -->
+  <!-- END DYNAMIC BLOCK: row_bawah -->
+</table>
+<font size="1"> 
+<script language='javascript'>
+  {AUTOPRINT}
+</script>
+</font>
+<br>
+<br>
+<br>
+<br>
+<br>
+<br>
+<br>
+<br>
+<br>

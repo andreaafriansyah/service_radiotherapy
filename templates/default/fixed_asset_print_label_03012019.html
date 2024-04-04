@@ -1,0 +1,71 @@
+<!-- START: fixed_asset_print_label.html -->
+
+<script type="text/javascript" src="assets/scripts/jquery-barcode.js"></script>
+<script type="text/javascript" src="assets/scripts/jsBarcode/CODE128.js"></script>
+<script type="text/javascript" src="assets/scripts/jsBarcode/JsBarcode.js"></script>
+<script type="text/javascript">
+    $(document).ready(function ()
+    {
+        $(".toggle_container").show();
+
+        $(".trigger").click(function ()
+        {
+            $(this).toggleClass("active").parent().fadeOut("fast");
+            $(this).fadeOut("fast");
+        });
+
+        $(".barc").JsBarcode("{FACODE}",
+        {
+            width: 3,
+            quite: 10,
+            format: "CODE128",
+            displayValue: false,
+            font: "monospace",
+            textAlign: "center",
+            fontSize: 11,
+            backgroundColor: "",
+            lineColor: "#000"
+        });
+    });
+</script>
+
+<style type="text/css">
+    .barcode2 { padding: 0px; overflow: auto; }
+    .barcode2 img { width: 3.9cm; height: .54cm; }
+</style>
+
+<style media="print">
+    @page {
+        margin: 0;
+        padding: 0;
+    }
+    body {
+        margin-left: -.5cm !important;
+        margin-top: -1.9cm !important;
+    }
+</style>
+
+<div id="functions">
+    <ul>
+        <li><a href="#" onClick="window.print();">Print</a></li>
+        <li><a href="#" onClick="window.close();">Close</a></li>
+    </ul>
+</div>
+
+<div id="previews">
+    <div id="label-wrap">
+        <div class="trigger"><a href="#"><img src="images/icons/close.png" /></a></div>
+
+        <div class="patient-label">
+            <div class="barcode2"><img class="barc" /></div>
+            <div class="name" style="font-size: 1rem;">{FACODE}</div>
+        </div>
+
+        <div class="patient-label">
+            <div class="barcode2"><img class="barc" /></div>
+            <div class="name" style="font-size: 1rem;">{FACODE}</div>
+        </div>
+    </div>
+</div>
+
+<!-- END: fixed_asset_print_label.html -->

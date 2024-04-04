@@ -1,0 +1,163 @@
+<!-- end wirstband2.html -->
+
+<script language="JavaScript"> 
+function printPage() { 
+	vcek1 = document.getElementById('cek1');
+	vcek2 = document.getElementById('cek2');
+	vcek3 = document.getElementById('cek3');
+	vcek4 = document.getElementById('cek4');
+	vcek5 = document.getElementById('cek5');
+	vcek6 = document.getElementById('cek6');
+	vcek7 = document.getElementById('cek7');
+	vcek8 = document.getElementById('cek8');
+	
+	document.all.div1.style.visibility = 'hidden'; 
+	document.all.div2.style.visibility = 'hidden'; 
+	document.all.div3.style.visibility = 'hidden'; 
+	document.all.div4.style.visibility = 'hidden'; 
+	document.all.div5.style.visibility = 'hidden'; 
+	document.all.div6.style.visibility = 'hidden'; 
+	document.all.div7.style.visibility = 'hidden'; 
+	document.all.div8.style.visibility = 'hidden';
+
+		document.all.divButtons.style.visibility = 'hidden'; 
+		if(vcek1.checked == true) {	
+			document.all.div1.style.visibility = 'visible'; 
+		}
+		if(vcek2.checked == true) {
+			document.all.div2.style.visibility = 'visible'; 
+		}
+		if(vcek3.checked == true) {
+			document.all.div3.style.visibility = 'visible'; 
+		}
+		if(vcek4.checked == true) {
+			document.all.div4.style.visibility = 'visible'; 
+		}
+		if(vcek5.checked == true) {
+			document.all.div5.style.visibility = 'visible'; 
+		}
+		if(vcek6.checked == true) {
+			document.all.div6.style.visibility = 'visible'; 
+		}
+		if(vcek7.checked == true) {
+			document.all.div7.style.visibility = 'visible'; 
+		}
+		if(vcek8.checked == true) {
+			document.all.div8.style.visibility = 'visible'; 
+		}
+		
+		vcek1.style.visibility = 'hidden';
+		vcek2.style.visibility = 'hidden';
+		vcek3.style.visibility = 'hidden';
+		vcek4.style.visibility = 'hidden';
+		vcek5.style.visibility = 'hidden';
+		vcek6.style.visibility = 'hidden';
+		vcek7.style.visibility = 'hidden';
+		vcek8.style.visibility = 'hidden';
+		window.print(); 
+		
+		vcek1.style.visibility = 'visible';
+		vcek2.style.visibility = 'visible';
+		vcek3.style.visibility = 'visible';
+		vcek4.style.visibility = 'visible';
+		vcek5.style.visibility = 'visible';
+		vcek6.style.visibility = 'visible';
+		vcek7.style.visibility = 'visible';
+		vcek8.style.visibility = 'visible'; 
+		document.all.divButtons.style.visibility = 'visible'; 		
+		document.all.div1.style.visibility = 'visible'; 
+		document.all.div2.style.visibility = 'visible'; 
+		document.all.div3.style.visibility = 'visible'; 
+		document.all.div4.style.visibility = 'visible'; 
+		document.all.div5.style.visibility = 'visible'; 
+		document.all.div6.style.visibility = 'visible'; 
+		document.all.div7.style.visibility = 'visible'; 
+		document.all.div8.style.visibility = 'visible';
+		
+} 
+function on_load()
+{
+	document.all.cek1.checked = true;
+	document.all.cek2.checked = true;
+	document.all.cek5.checked = true;
+	document.all.cek6.checked = true;
+}
+</script>
+<br><br><!-- br><br -->
+<body onLoad="on_load();">
+<table width="100%"  align="center"  cellspacing="20">
+  <tr>
+    <td>
+	<div id="div1" name="div1">
+	<table width="100%"    class="textbykel">
+      <tr align="right">
+        <td>&nbsp;
+          <input name="cek1" type="checkbox" id="cek1" value="checkbox">
+          &nbsp;</td>
+        <td>
+          <h4>{VNO_RM}</h4>
+        </td>
+      </tr>
+      <tr>
+        <td>&nbsp;</td>
+        <td>
+          <!-- img src="?mod=gen_barcode&RND={RND}&pid={PID}&{SID}&png.png" width="100" align="absmiddle"> 
+      <br -->
+      {NAMA}
+            <!-- br> {NO_RM} : {VNO_RM}</strong -->
+            <br>
+      {VTGL_LHR} &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{KELAMIN}<br>
+      {ADDR_STR} <br />
+      {TELP} {HP} {MOBILE_NR} </td>
+      </tr>
+      <!-- tr> 
+    <td height="35">&nbsp;</td>
+  </tr -->
+    </table>
+	</div>
+	</td>
+    <td>
+	<div id="div5" name="div5">
+	<table width="100%"    class="textbykel">
+      <tr align="right">
+        <td>&nbsp;
+          <input name="cek5" type="checkbox" id="cek5" value="checkbox">
+          &nbsp;</td>
+        <td>
+          <h4>{VNO_RM}</h4>
+        </td>
+      </tr>
+      <tr>
+        <td>&nbsp;</td>
+        <td>
+          <!-- img src="?mod=gen_barcode&RND={RND}&pid={PID}&{SID}&png.png" width="100" align="absmiddle"> 
+      <br -->
+      {NAMA}
+            <!-- br> {NO_RM} : {VNO_RM}</strong -->
+            <br>
+      {VTGL_LHR} &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{KELAMIN}<br>
+      {ADDR_STR} <br />
+      {TELP} {HP} {MOBILE_NR} </td>
+      </tr>
+      <!-- tr> 
+    <td height="35">&nbsp;</td>
+  </tr -->
+    </table>
+	</div>
+	</td>
+  </tr>
+  
+ 
+ 
+  
+  <tr align="center">
+  <td colspan="2">
+  <div id="divButtons" name="divButtons">
+<input type="button" value ="  Print  "  onClick="printPage();">
+<input type="button" value ="  {Tutup}  "  onClick="window.close();">
+</div>
+  </td>
+  </tr>
+</table>
+</body>
+<!-- end wirstband2.html -->

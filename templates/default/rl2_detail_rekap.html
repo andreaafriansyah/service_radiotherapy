@@ -1,0 +1,43 @@
+<!-- START: rl2_detail_rekap.html -->
+
+<div id="loadClass1" class="listing">
+    <div class="header" style="display: {DTABEL};">
+        {MORBIDITAS}{JNSPASIEN}
+        {DATE}
+    </div>
+
+    <!--{EXCEL} {PRINT}-->
+    <table width="1500px;" id="scrolled" class="typ1 strp">
+        <thead>
+            <tr>
+                <th>No</th>
+                <th>{Top_dis}</th>
+                <!-- BEGIN DYNAMIC BLOCK: bln -->
+                <th align="center">{VBULAN}</th>
+                <!-- END DYNAMIC BLOCK: bln -->	
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr> 
+                <!-- BEGIN DYNAMIC BLOCK: crow -->
+                {TD}
+                <!-- END DYNAMIC BLOCK: crow -->
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+        <tfoot>
+            <tr>
+                <td colspan="14"></td>
+            </tr>
+        </tfoot>
+    </table>
+
+    <!--{EXCEL} {PRINT}-->
+</div>
+
+<script type="text/javascript">
+	if (typeof tableScroll == 'function') tableScroll('scrolled');
+</script>
+
+<!-- END: rl2_detail_rekap.html -->

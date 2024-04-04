@@ -1,0 +1,103 @@
+<!-- START: hd_daily_report.html -->
+
+<!-- BEGIN DYNAMIC BLOCK: filter -->
+<style>
+	#datesel select {
+		float: left;
+		width: 25%;
+	}
+
+	#datesel select:nth-child(2) {
+		width: 50%;
+	}
+</style>
+<div class="general-container">
+	<form action="" method="post" name="flt" id="flt" class="forms">
+		<input type="hidden" name="xls" id="xls" value=""/>
+		<header>{{HD Daily Report Filter}}</header>
+		<div class="padding-10 form-bg">
+			<fieldset class="egt">
+				<div>
+					<label class="float-fix">{{Type Report}}</label>
+					<select name="type" id="type">
+						<option value="Daily" {DSELECT} >{{Daily}}</option>
+						<option value="Monthly" {MSELECT}>{{Monthly}}</option>
+					</select>
+				</div>
+			</fieldset>
+			<fieldset class="fth">
+				<div id="datesel">
+					<label class="float-fix">{{Periode}}</label>
+					<select name="m" id="m">{cbm}</select>
+					<select name="y" id="y">{cby}</select>
+				</div>
+			</fieldset>
+		</div>
+		<footer>
+			<!--input class="btn btn-primary" value="XLS" onclick="search('xls');" type="button"-->
+			<input class="btn btn-primary" value="Search" onclick="search('html');" type="button">
+		</footer>
+	</form>
+</div>
+
+<script>
+	function search(tipe) {
+		if(tipe == 'xls') {
+			$('#xls').val('t');
+			$('#flt').submit();
+		}else{
+			$('#xls').val('');
+			$('#flt').submit();
+		}
+	}
+
+	function _print() {
+		var url = '?mod=report_hd_nh&cmd=daily_report';
+				url += '&type='+$('#type').val();
+				url += '&print=t';
+				url += '&m='+$('#m').val()
+				url += '&y=' + $('#y').val()
+
+				popFullScreen(url);
+	}
+
+</script>
+<!-- END DYNAMIC BLOCK: filter -->
+{PRINTYES}
+
+
+<div class="general-container">
+	<form action="?{sid}" method="post" name="flt" id="flt" class="forms">
+		<header>{Daily Report}</header>
+		<div class="padding-10 form-bg">
+			<fieldset class="egt">
+				<div>
+					<label class="float-fix">{{Periode}}</label>
+					<span>{vperiode}</span>
+				</div>
+			</fieldset>
+		<footer id="idprint">
+			<input class="btn btn-primary" value="Print" onclick="_print();" style="display: {SHOWPRINT}" type="button">
+		</footer>
+	</form>
+
+	<table width="100%" class="typ1 strp">
+		<thead>
+			<tr>
+				<th rowspan="2">{{ No }}</th>
+				<th rowspan="2">{{ Deskripsi }}</th>
+				<th colspan="{colspan}">{{ Tanggal }}</th>
+				<th rowspan="2">{Total}</th>
+				<th colspan="{colspan_weekly}" style="display: {display_daily};">{{Weekly}}</th>
+			</tr>
+			<tr>
+				{LTGL}
+				{LW}
+			</tr>
+		</thead>
+		<tbody>
+			{ROW}
+		</tbody>
+</div>
+
+<!-- END: hd_daily_report.html -->

@@ -1,0 +1,85 @@
+<!-- start print_voucher_payment_ap_dokter.html-->
+<style>
+.bordered td{border: 1px solid #000 !important;}
+.outer {border: 3px double #000 !important; padding: 10px;}
+h1{text-align: center; margin: 0;}
+</style>
+<div class="print_function" id="divButtons">        
+    <input type="button" value="Print" onclick="printPage();" />
+    <input type="button" value="Close" onclick="JavaScript:window.close();" />
+</div>
+<div class="print">
+<div style="float: left; border: none!important; margin-right: 10px;">
+<img src="images/logo_print2.png" />
+</div>
+<div class="lhtemporal" style="border: none!important;">             
+    <span class="haddr" style="width: 350px; height: 40px;">{VADDRESS}</span>
+    <!--span class="haddr">Phone/Fax : {VPHONE} / {VFAX}</span> -->           
+</div>
+<div class="outer">
+<h1>VOUCHER PEMBAYARAN KAS / BANK</h1>
+<table width="100%">
+<tr>
+    <td width="18%"><strong>Pembayaran</strong></td><td>: {VKEPADA}</td>
+</tr>
+<tr>
+    <td><strong>Tanggal</strong></td><td>: {VTANGGAL}</td>
+</tr>
+<tr>
+    <td><strong>Cara Pembayaran</strong></td><td>: Transfer</td>
+</tr>
+</table>
+<table width="100%" class="bordered">
+<tbody>
+<tr>
+    <td align="center"><strong>Keterangan</strong></td>
+    <td align="center" width="20%"><strong>Jumlah</strong></td>
+</tr>
+<!-- BEGIN DYNAMIC BLOCK: row -->
+<tr>
+    <td align="center"><input type="text" value="{VKETERANGAN}" style="border: 0; width: 100%; text-align: center; font: 1em Arial,Helvetica,sans-serif; color: #333333;" /></td>
+    <td align="right">Rp. {VNOMINAL}</td>
+</tr>
+<!-- END DYNAMIC BLOCK: row -->
+<tr>
+    <td colspan="2" style="text-align: center; line-height: 30px; font-weight: bold;">{VTERBILANG}</td>
+</tr>
+</tbody>
+</table>
+<br />
+<table width="100%" class="bordered">
+<tr>
+    <td colspan="2" align="center"><strong>Pemohon</strong></td>
+    <td align="center"><strong>Acc</strong></td>
+    <td align="center"><strong>Penerima</strong></td>
+    <td colspan="2" align="center"><strong>Akunting</strong></td>
+</tr>
+<tr>
+    <td width="16.66%" align="center"><strong>Dibuat</strong></td>
+    <td width="16.66%" align="center"><strong>Disetujui</strong></td>
+    <td width="16.66%" align="center"><strong>Director</strong></td>
+    <td width="16.66%" align="center"><strong>Diterima</strong></td>
+    <td width="16.66%" align="center"><strong>Diperiksa</strong></td>
+    <td align="center"><strong>Dibukukan</strong></td>
+</tr>
+<tr>
+    <td height="80px">&nbsp;</td>
+    <td></td>
+    <td></td>
+    <td></td>
+    <td></td>
+    <td></td>
+</tr>
+</table>
+</div>
+</div>
+<script type="text/javascript">
+function printPage() 
+{ 	
+	document.getElementById('divButtons').style.display='none'; 
+	window.print();
+    document.getElementById('divButtons').style.display='';
+	return false;
+} 
+</script>
+<!-- end print_voucher_payment_ap_dokter.html.html-->

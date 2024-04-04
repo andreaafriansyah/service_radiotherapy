@@ -1,0 +1,69 @@
+<!-- start doctor_payment_list_one -->
+<table width="100%"   >
+  <tr>
+    <td align="center"><font size="2"><u>DATA BIAYA PEMERIKSAAN DOKTER</u> 
+      <br>
+      </font>{TGL1} - {TGL2}<br> &nbsp;<br>
+      <hr></td>
+  </tr>
+	<tr> 
+    <td align="right">
+		<!--<A HREF="?mod=keuangan_doctor_payment_print&doctor_id={DOC_ID}&d={D}&m={M}&y={Y}&d2={D2}&m2={M2}&y2={Y2}&{SID}" onClick="popFullScreen(this.href);return false;">
+		Print</A>&nbsp;&nbsp;&nbsp;&nbsp;-->
+		<input type="button"  value="Cetak Detail" onClick="popFullScreen('?mod=keuangan_doctor_payment_print&doctor_id={DOC_ID}&d={D}&m={M}&y={Y}&d2={D2}&m2={M2}&y2={Y2}&{SID}');return false;">
+		</td>
+  </tr>
+  <tr> 
+    <td height="30" align="left">Nama Dokter : {VDOKTER}</td>
+  </tr>
+  <tr> 
+    <td width="75%" align="center" > 
+{PREVNEXT}    
+    <table width="100%"  align="left"  >
+        <form>
+          <tr align="center"> 
+            <td width="4%" bgcolor="677E88"> </td>
+            <td width="12%" bgcolor="677E88"><font color="#FFFFFF">No. 
+              RM </font></td>
+            <td width="35%" bgcolor="677E88"><font color="#FFFFFF">Nama 
+              Pasien </font></td>
+            <td width="14%" bgcolor="677E88"><font color="#FFFFFF">No. 
+              REG</font></td>
+            <td width="22%" bgcolor="677E88"><font color="#FFFFFF">Total 
+              Biaya Dokter</font></td>
+            <td width="13%" bgcolor="677E88"><font color="#FFFFFF">Fungsi</font></td> 
+			<td bgcolor="677E88"><font color="#FFFFFF"> Tanggal Masuk</font></td>
+			<td bgcolor="677E88"><font color="#FFFFFF"> Tanggal Keluar</font></td>
+          </tr>
+<!-- BEGIN DYNAMIC BLOCK: row -->          
+          <tr style="BACKGROUND-COLOR:{VBG}" onmouseover="this.style.backgroundColor='#B8C0C0'" onmouseout="this.style.backgroundColor='{VBG}'"> 
+            <td align="center"><input name="regpid[]" type="checkbox" class="small_checkbox" value="{REGPID}" checked></td>
+            <td align="center">{VRM}</td>
+            <td align="left">&nbsp;{VNAME}</td>
+            <td align="center">{VREG}</td>
+            <td align="right">{VSUB}&nbsp;</td>
+            <td align="center"><a href="?mod=keuangan_dpay_popup&cmd=list_payment_detail&doctor_id={DOC_ID}&pid={PID}&regpid={REGPID}&d={D}&m={M}&y={Y}&d2={D2}&m2={M2}&y2={Y2}&{SID}" onClick="NewWindow(this.href,'Detail',750,500,'yes');return false;"><img src="images/icon/tindakan.gif" alt="Lihat Detail Komponen Biaya" width="27" height="17"  align="absmiddle"></a></td>
+			<td align="center">{VTGLM}</td>
+			<td align="center">{VTGLK}</td>
+          </tr>
+<!-- END DYNAMIC BLOCK: row -->          
+          <tr style="BACKGROUND-COLOR:#F5F5F5" onmouseover="this.style.backgroundColor='#B8C0C0'" onmouseout="this.style.backgroundColor='#F5F5F5'"> 
+            <td align="center" colspan="8">&nbsp;</td>
+          </tr>
+          <tr > 
+            <td colspan="4" align="right">SUBTOTAL : </td>
+            <td align="right">{VSUBTOTAL}&nbsp;</td>
+            <td align="right" colspan="3">&nbsp;</td>
+          </tr>
+          <tr > 
+            <td colspan="4" align="right">TOTAL : </td>
+            <td align="right">{VTOTAL}&nbsp;</td>
+            <td align="right" colspan="3">&nbsp;</td>
+          </tr>
+        </form>
+      </table></td>
+  </tr>
+</table>
+<p></p>
+<span style="background: #FFFFCC; border: solid 1px #000000;">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;Pasien belum keluar 
+<!-- end doctor_payment_list_one -->

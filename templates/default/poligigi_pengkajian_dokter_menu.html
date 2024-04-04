@@ -1,0 +1,499 @@
+<!--START rajal_pengkajian_dokter_menu.html -->
+
+<style>
+  .vwrap { overflow: hidden; margin: 20px; }
+  .vwrap .vittitle { font-family: 'Montserrat'; padding: 0 5px 10px 5px; text-transform: uppercase; }
+  .vwrap .vittitle .date { float: right; font-size: 12px; margin-top: 5px; letter-spacing: 2px; font-family: 'Open Sans'; }
+  .vwrap .vittitle i { color: #358226; }
+  .vwrap .halfb { float: left; width: 50%; }
+  .vwrap .halfb .blocks { margin: 3px; font-family: 'Open Sans'; font-size: 13px; line-height: 1.6em; text-shadow: 0 0 2px rgba(0,0,0,.2); }
+  .vwrap .halfb .blocks .soapblock { min-height: 80px; }
+  .vwrap .halfb .blocks label { border-bottom: 1px solid #DFE8F6; color: #EC102D; font-family: 'Montserrat'; display: block; font-size: 10px; font-weight: normal; text-transform: uppercase; letter-spacing: 2px; padding: 2px 0; margin-bottom: 2px; }
+  .vwrap .header { clear: both; color: #4A8D68; font-family: 'Montserrat'; display: block; font-size: 16px; font-weight: normal; text-transform: uppercase; letter-spacing: 2px; margin: 5px 3px; padding-top: 10px; }
+  .vwrap .header span { color: #358226; display: block; font-family: 'Open Sans'; font-size: 11px; text-transform: capitalize; }
+  .vwrap .vitals { float: left; width: 25%; }
+  .vwrap .vitals div { background: #DFE8F6; border: 1px solid #99BBE8; margin: 3px; font-family: 'Open Sans'; padding: 10px; box-shadow: 0 0 2px rgba(0,0,0,.2); }
+  .vwrap .vitals div .vtitle { font-family: 'Montserrat'; font-weight: normal; font-size: 12px; text-transform: uppercase; }
+  .vwrap .vitals div .vvalue { color: #078574; float: right; font-family: 'Open Sans'; font-weight: bold; font-size: 12px; }
+  .vwrap .vitals div .vvalue span { font-weight: normal; color: #EC102D; text-shadow: 0 0 2px rgba(0,0,0,.2); }
+  .vwrap .vitals div .vvalue sup { vertical-align: top; font-size: 7px; }
+
+    td.group.tits     { background: #99BBE8; padding: 10px; }
+  td.label        { vertical-align: middle; }
+  
+</style>
+<script type="text/javascript">
+
+function save_soap_session()
+{
+  var diagnosa_s = $("#diagnosa_s").val();
+  var diagnosa_o = $("#diagnosa_o").val();
+  var diagnosa_a = $("#diagnosa_a").val();
+  var diagnosa_p = $("#diagnosa_p").val();
+  var textarea_2 = $("#textarea_2").val();
+  var url = "?mod=patient_noheader&cmd=save_session_soap";
+  var data = {regpid:{REGPID}, diagnosa_s:diagnosa_s, diagnosa_o:diagnosa_o, diagnosa_a:diagnosa_a, diagnosa_p:diagnosa_p, textarea_2:textarea_2};
+  
+  $.post(url, data, function(res){
+    //console(res);
+  });
+}
+function popup_addicd(){
+    var key = $('#keycari').val();
+    NewWindow('?mod=cari_icd10&pid={VPID}&regpid={VREGPID}&key='+key+'&did={VDID}&fnew={fnew}&{SID}','cari_icd10',925,600,'yes');
+}
+
+function cek_diagnosa_icd10(kode){
+    console.log('cari kode : '+kode);
+  $('.icd_utama').each(function(index, value){
+    var icd = $("#utama_"+(index+1)).attr('data-icd_code');
+      console.log(icd);
+      if(kode==icd){
+        return false;
+      }
+  });
+  $('.icd_tambahan').each(function(index, value){
+     
+      var icd = $("#tambahan_"+(index+1)).attr('data-icd_code');
+      console.log(icd);
+      if(kode==icd){
+        return false;
+      }
+  });
+
+  return true;
+}
+
+var ret;
+function insert_icd10_patient(regpid,icdid,status,is_utama){
+  console.log('insert data icd10');
+  $.ajax({
+      url: "?mod=patient_icd_noheader&cmd=insert_dataIcd10" ,
+      data :{
+        regpid:regpid,
+    icdid:icdid,
+    status:status,
+    is_utama:is_utama,
+      },
+      dataType :"json",
+      success : function(data){
+          console.log(data);
+          if(data.success==true){
+            //alert(data.message);
+            // window.reload();
+            //location.reload(); 
+            ret = true;
+            return  ret;
+          }else{
+            alert(data.message);
+            ret = false;
+            return ret;
+          }
+      }
+    });
+    //console.log(ret); 
+    //return ret; 
+}
+
+function isi_object(isi,vid)
+{   
+  if(isi=='soap')
+  {
+    $.post('?mod=doctor_soap_template&cmd=get_template_soap&{SID}', {id:vid}, 
+      function(data) {
+		//console.log(data);
+        //$('#pengkajian_subjektif').val(data.s);
+        //$('#pengkajian_objektif').val(data.o);
+        //$('#pengkajian_assesment').val(data.a);
+        //$('#planning').val(data.p);
+        
+		$('#diagnosa_s').val(data.s);
+        $('#diagnosa_o').val(data.o);
+        $('#diagnosa_a').val(data.a);
+        $('#diagnosa_p').val(data.p);
+        return false;
+      }, 'json'
+    );
+  }
+}
+
+function multiselect_collect(){
+  var foo = ""; 
+  $('#select-from option').each(function(i){ 
+    foo.append($(this).attr('data-icdid')+','+$(this).attr('data-status')+','+$(this).attr('data-is_tambahan')+','+$(this).attr('data-kode')+';');
+  });
+  $('#icd_selected').val(foo);
+  console.log(foo);
+}
+
+
+$(document).ready(function(){
+
+	var apakah_diijinkan_akses = '{VAKSES}';
+	
+	$('#soap_image').fadeOut();
+	
+	if(apakah_diijinkan_akses!='t'){
+	
+		$(":input").each(function(){
+			var alt = $(this);
+			if(alt.attr("type")!= "button")
+				alt.attr("disabled","true");
+			if(alt.attr("type")=="button" && alt.attr("value")=="Simpan")	
+				alt.attr("disabled","true");
+		});
+		
+		$("#submit").hide();
+		$("#next").hide();
+	}
+<!-- // BEGIN DOCUMENT READY  -->
+<!-- // note:  document ready like body onLoad in javascript -->
+   //autocomplete for icd10
+  $("#keycari").autocomplete("?mod=patient_icd_noheader&cmd=serach_icd10", {
+        minChars: 3,
+      width: 350,
+      mustMatch: true
+    });
+
+  $("#keycari").result(function(event, data, formatted) {
+    // console.log('result: '+data);
+    if (data) {
+      var kode = data[1];
+      var regpid = $('#regpid').val();
+      var pid = document.getElementById('pid').value;
+      // var did = document.getElementById('did').value;
+      var ok; 
+      $.post('?mod=patient_icd_noheader&cmd=get_icd10',{kode:kode},
+              function(data) {
+                  var hasil = $.evalJSON(data);
+                  console.log('clean');
+                  console.log('status : '+hasil[0].status);
+                  console.log('kode   : '+hasil[1].kode);
+                  console.log('icdid  : '+hasil[1].icdid);
+                  console.log('nama   : '+hasil[1].nama);
+                  console.log('regpid : '+regpid);
+                  console.log('pid    : '+pid);
+                  // console.log('did    : '+did);
+
+                  if(hasil[0].status=='1'){   
+                      if(cek_diagnosa_icd10(hasil[1].kode) == true){
+
+                        var is_tambahan = $('#is_tambahan').attr('checked')?false:true;
+                        var prefix  = (is_tambahan==true)?'Utama':'Tambahan';
+                        console.log(hasil[1].kode+' - '+hasil[1].nama);
+                        var data = hasil[1].icdid+';'+hasil[1].kode+';'+hasil[0].status+';'+is_tambahan;
+                        $("#select-from").append('<option name="select-icd[]" value="'+ data+'"  data-kode="'+ hasil[1].kode+'"  data-is_tambahan="'+is_tambahan+'" data-status="'+hasil[0].status+'" data-icdid="'+hasil[1].icdid+'" ><strong>'+ prefix+ '</strong> : '+hasil[1].kode+' - '+hasil[1].nama+'</option>');
+                        // $('#pengkajian_assesment').val($('#pengkajian_assesment').val()+ hasil[1].kode+' - '+hasil[1].nama+'\n');
+                         //$("#select-from").append('<option name="select-icd[]" value="'+ hasil[1].kode+'"  data-kode="'+ hasil[1].kode+'"  data-is_tambahan="'+is_tambahan+'" data-status="'+hasil[0].status+'" data-icdid="'+hasil[1].icdid+'" ><strong>'+ prefix+ '</strong> : '+hasil[1].kode+' - '+hasil[1].nama+'</option>');
+                        // $('#diagnosa_a').val(function(_, val){
+                        //     return val + hasil[1].kode+' - '+hasil[1].nama+'<br/>'; 
+                        // }); 
+                      
+                        //insert_icd10_patient(regpid,hasil[1].icdid,hasil[0].status,is_tambahan);
+                        console.log('ret : '+ret);
+                      
+                        //location.reload();
+                        document.getElementById('keycari').value='';
+
+                      }
+                      else{
+                        alert("Kode ICD 10: "+kode+" Sudah ada di list");
+                        document.getElementById('keycari').value='';
+                      }
+                  }else {
+                    alert('Parameter tersebut tidak tersedia di sistem !');
+                    document.getElementById('keycari').value='';
+                  }
+              }
+      );   
+    } 
+  });
+
+  $('#btn-remove').click(function(){
+        $('#select-from option:selected').each( function() {
+            $(this).remove();
+        });
+    });
+
+  $('#submit').click(function(){
+    // ?mod=igd_pengkajian&cmd=act_dokter_pengkajian&mode={VMODE}&{SID}
+    $('#select-from option').attr('selected', 'selected');
+    $('#icd_selected').val('');
+    var allVals = [];
+        $('#select-from option').each(function(index,obj){
+          item = {}
+            // item ["kode"]            = $('#select-from option').attr('data-kode');
+            // item ["is_tambahan"]     = $('#select-from option').attr('data-is_tambahan');
+            // item ["status"]          = $('#select-from option').attr('data-status');
+            // item ["icdid"]           = $('#select-from option').attr('data-icdid');
+            item [index]           = $(obj).val();
+            allVals.push(item);
+        });
+        console.log(allVals);
+        console.log(JSON.stringify(allVals));
+    $('#icd_selected').val(JSON.stringify(allVals));
+	
+	var c 	= document.getElementById("canvas_soap");
+    	var ctx = c.getContext("2d");
+		var img	= document.getElementById('bk');
+
+		ctx.globalCompositeOperation='destination-over';
+        ctx.drawImage(bk, 0, 0);
+        ctx.globalCompositeOperation='source-over';
+		document.getElementById("url_canvas").value = c.toDataURL();
+
+	
+  
+  });
+  $('#check_image').change(function () {
+        if (this.checked) 
+           $('#soap_image').fadeIn();
+        else
+        {
+          var canvas = document.getElementById('canvas_soap');
+          var ctx = canvas.getContext('2d');
+          // console.log(canvas.toDataURL());
+           $('#reset_canvas').click(function(){
+             sktch.sketch().actions = [];
+             ctx.clearRect(0, 0, canvas.width, canvas.height);
+            });
+          $('#soap_image').fadeOut();
+        }
+  });
+  
+
+  
+});
+<!-- // END DOCUMENT READY -->
+
+
+</script>
+  <style>
+
+
+#wrapper{positon:relative;}
+#bk,#canvas_soap{position:absolute;cursor:pointer;}
+
+</style>
+<div class="vwrap">
+  <div class="vittitle">
+    <div class="date"><i class="fa fa-calendar"></i> {DATENOW} <i class="fa fa-clock-o"></i> {HOUR}</div>
+    Vital Signs 
+  </div>
+  <div class="vitals"><div><span class="vvalue">{height_2} <span>Cm</span></span><span class="vtitle">Height</span></div></div>
+  <div class="vitals"><div><span class="vvalue">{weight} <span>Kg</span></span><span class="vtitle">Weight</span></div></div>
+  <div class="vitals"><div><span class="vvalue">{bmi} <span>Kg/m<sup>2</sup></span></span><span class="vtitle">Body Mass Index</span></div></div>
+  <div class="vitals"><div><span class="vvalue">{bp} <span>mm Hg</span></span><span class="vtitle">Blood Pressure</span></div></div>
+  <div class="vitals"><div><span class="vvalue">{pr} <span>BPM</span> </span><span class="vtitle">Pulse Rate</span></div></div>
+  <div class="vitals"><div><span class="vvalue">{rr} <span>Breaths/Minute</span></span><span class="vtitle">Respiration Rate</span></div></div>
+  <div class="vitals"><div><span class="vvalue">{temperature} <span>C</span></span><span class="vtitle">Temperature</span></div></div>
+  <div class="vitals"><div><span class="vvalue">{head_circumference} <span>Cm</span></span><span class="vtitle">Head Circumference</span></div></div>
+  
+  <div class="halfb">
+    <div class="blocks">
+      <label for="">Prediagnosis</label>
+      {referrer_notes}
+    </div>
+  </div>
+
+  <div class="halfb">
+    <div class="blocks">
+      <label for="">Allergies</label>
+      {vket_alergi}
+    </div>
+  </div>
+
+  <div class="vitals"><div><span class="vvalue"><span>E</span>&nbsp;&nbsp;{es} &nbsp;&nbsp;&nbsp;<span>M &nbsp;&nbsp;</span>{me}&nbsp;&nbsp;&nbsp;<span>V</span>&nbsp;&nbsp;{vo}&nbsp;&nbsp;&nbsp;<span>SpO2</span>&nbsp;&nbsp;{spo} %</span></span><span class="vtitle">GCS</span></div></div>
+
+  <!--div class="vitals"><div><span class="vvalue">{es} &nbsp;&nbsp;<span>E</span>&nbsp;&nbsp;{me}&nbsp;&nbsp;<span>&nbsp;&nbsp;M&nbsp;&nbsp;</span>{vo}&nbsp;&nbsp;<span>V</span>&nbsp;&nbsp;{spo} % &nbsp;&nbsp;<span>SPO2</span></span><span class="vtitle">GCS</span></div></div-->
+
+  <div class="header">
+    Doctor SOAP
+  </div>
+  <br>
+  <div class="warning"><div class="fa fa-warning"></div>{TAMBAHAN}</div>
+
+</div>
+
+<form name="frm_soap" id="frm_soap" action="?mod=rajal_pengkajian_noheader&cmd=act_rajal_dokter_pengkajian&is_done={IS_DONE}&vis_break={VIS_BREAK}&is_break={IS_BREAK}&bbreak={BBREAK}&dsid={DSID}&doctor_id={DOCTOR_ID}&regpid={REGPID}&pid={PID}" method="post"  style="margin: 10px 20px;display:{VNONE}" > 
+    <input type="button" name="Button2" value="Soap Template"  onClick="NewWindow('?mod=soap_object_select&roid=3&doc_id={DOC_ID}&{SID}','select_formula',800,400,'yes');" style="float:right;margin-bottom:5px;" />
+ 
+<input name="genid" type="hidden" value="{VGENID}">
+<input type="hidden" name="regpid" id="regpid"  value="{REGPID}" />
+<input type="hidden" name="pid" id="pid" value="{PID}" />
+<input name="save_soap" type="hidden" id="save_soap" value="" />
+<input type="hidden" name="icd_selected" id="icd_selected"  />
+
+
+			<table width="100%" style="">
+          <tr> 
+            <td colspan="5" align="right">
+           
+            <table width="100%" >
+              <tbody>
+                <tr>
+                  <td  class="group tits">Subjective</td>
+                  <td  class="group tits">Objective</td>
+                  
+                </tr>
+                <tr>
+                  <td  width="50%"> 
+                    <textarea name="diagnosa_s" cols="58" wrap="physical" id="diagnosa_s" class="soap" style="width: 100%; height: 100px;" onblur="save_soap_session();">{diagnosa_s}
+                    </textarea>
+                  </td>
+                  <td>
+                     
+                      <textarea name="diagnosa_o" wrap="physical" cols="58" id="diagnosa_o" class="soap" style="width: 100%; height: 100px;" onblur="save_soap_session();">{diagnosa_o}</textarea>
+                      
+                  </td>
+                  
+                </tr>
+                <tr>
+                 
+                 <td  class="group tits">Assesment</td>
+                  <td  class="group tits">Planning</td>
+                </tr>
+                <tr>
+                  <td> <textarea name="diagnosa_a"   wrap="physical" cols="58" id="diagnosa_a" class="soap" style="width: 100%; height: 100px;" onblur="save_soap_session();">{diagnosa_a}</textarea>                    </td>
+                  <td>  <textarea name="diagnosa_p" wrap="physical" cols="58" id="diagnosa_p" class="soap" style="width: 100%; height: 100px;" onblur="save_soap_session();">{diagnosa_p}</textarea></td>
+                 
+                </tr>
+                 <tr>
+                  <td class="group tits">Resep
+                  <input type="button" value="Resep Elektronik" onclick="popFullScreen('index.php?mod=patient_outpatient_resep_noheader&cmd=resep_daily&regpid={REGPID}&pid={PID}&type_data=2&from=soap&{SID}')" style="float:right" />
+                  </td>
+                  <td class="group tits">ICD 10</td>
+                </tr>
+                <tr>
+                  <td  width="50%">  <textarea name="textarea_2" readonly="readonly" id="textarea_2" cols="76" rows="5"  wrap="physical" class="soap" style="{VDISPLAY1}" onblur="save_soap_session();">{textarea_2}</textarea>
+
+                  </td>
+                  <td rowspan="2"  width="50%">
+                      <strong>ICD - 10</strong><br/>
+                        <input type="text" name="key" id="keycari" class="textbox" value="{VKEY}" size="50"  />&nbsp;
+                        <input type="checkbox" id="is_tambahan" name="is_tambahan" /> Tambahan  &nbsp;&nbsp; 
+                         <input type="button" name="btncari" id="btncari" class="buttons" value="{FIND}" onClick="popup_addicd()"   />&nbsp;&nbsp;&nbsp; 
+                         <input type="button" name="btn-remove" id="btn-remove" class="buttons" value="{REMOVE}" style="margin-bottom:10px"  />
+                        <select name="select-from" id="select-from" multiple size="4" style="width: 100%; height: 50px;">{icd_data_opt}
+					</select>
+                        
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+            
+            
+            <table width="100%" style="{VDISPLAY2}">
+                <tr>
+                  <td> {VMSG}</td>
+                </tr>
+            </table>
+            
+            </td>
+          </tr>
+          <tr id="soap_image" style="height:500px">
+            <td colspan="2">
+            	
+          		<div id='wrapper' style="margin-left:250px">
+                <img id="bk" src="dept_image/{VIMAGE}" /> 
+                <canvas id='canvas_soap' height="450px" width="600px" ></canvas>
+                	
+                	<input id="reset_canvas" value="Clear" type="button" style="margin-top:470px">
+                    <h1 style="margin-left:440px;margin-top:-30px;border:none">Fasilitas Menggambar</h1>
+                </div>
+               
+                
+                <input id="url_canvas" type="hidden" name="url_canvas">
+            </td>
+          </tr>
+          <tr> 
+            <td colspan="4">
+              <!-- <div name="applet_div" id="soap_image" style="display: none; margin: 0px;"> 
+                <applet codebase="classes/modules/draw_applet/" code="DrawTest.class" width="600" height="550" name="drew" id="drew" >
+                  <param name="img" value="index.php?mod=poly_image_show&cmd=real_show_image&dimgid={DIMGID}&{SID}&tipe=png.png" />
+                  alt="Your browser understands the &lt;APPLET&gt; tag but isn't 
+                  running the applet, for some reason." Your browser is completely 
+                  ignoring the &lt;APPLET&gt; tag! 
+                </applet>
+                <br />
+                <br />
+                {SIMG} </div> -->
+              <input type="hidden" name="data" /> <input type="hidden" name="w" value="610" /> <input type="hidden" id="imagenya" name="imagenya" value="" />
+              <input type="hidden" name="h" value="550" /> <input type="checkbox" name="v_applet" id="check_image"/>
+              <strong>Tampilkan Fasilitas Menggambar</strong></td>
+          </tr>
+          
+  </table>
+			<input type="hidden" name="doctor_id" value="{DOC_ID}"> 
+			<input type="submit" name="submit" id="submit" onclick="document.getElementById('save_soap').value='yes';" value="{SAVE}" />  
+			<input type="button" id="next" name="button"  value=" {NEXT} " onClick="top.frames['content'].location.href='?mod=next_patient_queue&regpid={regpid}&doctor_id={doc_id}&dsid={VDSID}&{SID}';" style="display:{SHOWNEXT}" />
+			<input type="button" name="button"  value=" {TUTUP} " onClick="window.close();" style="display:{POPUP}" />              
+
+			<input type="hidden" size="3" name="is_done" value="{is_done}"> 
+			<input type="hidden" size="3" name="is_break" value="{is_break}"> 
+			<input type="hidden" size="3" name="vis_break" value="{vis_break}"> 
+			<input type="hidden" size="3" name="bbreak" value="{bbreak}"> <input type="hidden" size="3" name="dsid" value="{dsid}"> 
+			<input type="hidden" size="3" name="doctor_id" value="{doctor_id}">
+							</td>
+</form>
+
+<form id="frm_icd" name="frm_icd" style="display:none">    
+<h1 style="display:{mcunone};">ICD - 9</h1>
+<table style="border:none; width:100%;display:{mcunone};">
+<tr><td class="Label" style="width: 100px;"><strong>Search ICD 9</strong></td>
+    <td class="Label"><input type="text" size="50" name="key_icd9" id="key_icd9" class="textbox" value="" class="ac_input" autocomplete="off" />&nbsp;
+        <input type="button" name="browse" value="Cari" class="buttons" onClick="browseAllICd9(this)" />
+    </td>
+</tr>
+</table>
+<table width="100%">
+<tr id="row_browse_all" style="display:none">
+  <td align="center" class="label" colspan="4" style="padding:4;">
+    <strong>Tindakan ICD-9</strong>
+    <div class="listing">
+    <table id="list_browse_icd9" width="100%">
+      <thead>
+        <tr>
+        <td class="label" id="row_action_browse" style="display:none;" colspan="2">
+          <img src="images/up.gif" style="cursor:pointer" title="Back To Top Level" onClick="backToTop();">
+          &nbsp;&nbsp;
+          <img src="images/br.gif" style="cursor:pointer" title="Back To Previous" onClick="prev_page();">
+        </td>
+        </tr>
+      </thead>
+      <tbody>
+      </tbody>
+    </table>
+    </div>
+  </td>
+</tr>
+</table>
+      
+<table width="100%" id="list_icd9" style="display:{mcunone};">
+<thead>
+<tr>
+    <th>NO</th><th>Code</th><th>ICD 9 Name</th><th>Action</th>
+</tr>
+</thead>
+<tbody></tbody>
+</table>
+<input type="hidden" name="regpid" id="regpid" value="{VREGPID}" />
+<input type="hidden" name="pid" id="pid" value="{VPID}" />
+<input type="hidden" name="did" id="did" value="{VDID}" />
+<input type="hidden" name="deftab" id="did" value="tab-3"  />
+</form>
+<script type='text/javascript'>
+/*
+                    $(function () {
+                      var sktch = $('#canvas_soap').sketch();
+                      var canvas = document.getElementById('canvas_soap');
+                      var ctx = canvas.getContext('2d');
+                      $('#reset_canvas').click(function(){
+                        sktch.sketch().actions = [];
+                        ctx.clearRect(0, 0, canvas.width, canvas.height);
+                       });
+                      document.getElementById('url_canvas').value=canvas.toDataURL();
+                    });
+*/					
+                </script>
+<!-- END rajal_pengkajian_dokter_menu.html>>>

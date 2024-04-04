@@ -1,0 +1,54 @@
+<!-- list_margin_jual.html -->
+
+<div class="general-container">
+
+    <form method="post" name="form1" id="form1" action="?mod=tarif_perusahaan&cmd=list_margin_jual" class="forms">
+        <header>Setup Margin Jual</header>
+        <div class="padding-10 form-bg">
+            <fieldset class="hlf">
+                <div>
+                    <label>Kategori Barang</label>
+                    {cb_kategori}
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>Group Tarif</label>
+                    {cb_fgid}
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>Tipe Kategori</label>
+                    <select name="is_logistik" id="is_logistik">
+                        <option value=""></option>
+                        <option value="f" {sel1}>FARMASI</option>
+                        <option value="t" {sel2}>LOGISTIK</option>
+                    </select>
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <div class="left">
+                <input class="btn btn-default" type="button" value="Update Margin" onclick="window.location.replace('?mod=tarif_perusahaan&cmd=proses_margin_jual_barang');" />
+            </div>
+            <input class="btn btn-primary" type="submit" value="Search" />
+        </footer>
+    </form>
+
+    <table width="100%" class="typ1 strp">
+        <thead>
+            <tr>
+                <th>No</th><th>Kategori</th><th>Tipe Kategori</th><th>Group Tarif</th><th>Ranges</th><th>Margin(%)</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr>
+                <td>{vno}</td><td>{vkategori}</td><td>{vtipe_kategori}</td><td>{vgroup_tarif}</td><td>{vrange}</td><td align="right">{vmargin}</td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+    </table>
+
+</div>

@@ -1,0 +1,61 @@
+<!-- START: radiologi_list_order_daily.html -->
+<div class="general-container">
+
+    {PARAM}
+
+    <table width="100%" class="typ1 strp">
+        <thead>
+            <th align="center">NO</th>
+            <th width="10%" align="center">{NO_ORDER}</th>
+            <!-- <th align="center">{TGL_ORDER}</th> -->
+            <th align="center">{NO_RM}</th>
+            <!-- <th align="center">{NM_PASIEN}</th> -->
+            <th align="center">{RGN}</th>
+            <th align="center">{KATEGORI}</th>
+            <!-- <th align="center">{JNS_PE}</th> -->
+            <th align="center">{Jml_Film}</th>
+            <th align="center">{{Perujuk}}</th>
+            <th align="center">{DRP}</th>
+            <th align="center">{PENJAMIN}</th>
+            <th align="center">Tagihan</th>
+        </thead>
+        <tbody>
+        {KOSONG}
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <tr>
+            <td align="center">{VNO}</td>
+            <td><strong>{VTGL_ORDER}</strong><span class="text-danger">{VNO_ORDER}</span></td>
+            <!-- <td align="center"></td> -->
+            <td><strong>{VNM_PASIEN}</strong><span class="text-danger">{VNO_RM}</span></td>
+            <!-- <td></td> -->
+            <td>{VRGN}</td>
+            <td>{VGROUP}<span><strong>{PRT}</strong></span></td>
+            <!-- <td>{PRT}</td> -->
+            <td align="center">{VJMLFILM}</td>
+            <td>{VPRJK}</td>
+            <td>{VDRP}</td>
+            <td align="center">{VPENJAMIN}</td>
+            <td align="right">{VTAG}</td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+        <tfoot>
+            <tr>
+                <td colspan="9" align="right"><b>{TOTAL}</b></td>
+                <td align="right"><b>{VTOTAL}</b></td>
+            </tr>
+            <tr>
+                <td colspan='10'><b>Jumlah Seluruh Pemeriksaan : {VJUMLAH_PASIEN}</b></td>
+            </tr>
+	    <tr>
+                <td colspan='10'><b>Jumlah Pasien Yang Melakukan Pemeriksaan : {VJUMLAH_PASIEN_PER_DAY}</b></td>
+            </tr>
+            <tr>
+                <td colspan="10" align="center" class="paging">{PREVNEXT}</td>
+            </tr>
+        </tfoot>
+    </table>
+
+</div>
+
+<!-- END: radiologi_list_order_daily.html -->

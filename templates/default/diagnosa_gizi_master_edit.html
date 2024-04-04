@@ -1,0 +1,90 @@
+<!-- diagnosa_gizi-->
+<script language="javascript">
+
+function chk_frm(){
+	var domain 	 = document.getElementById('domain').value;	
+	var kode  	 = document.getElementById('kode').value;	
+	var diagnosa = document.getElementById('diagnosa').value;	
+	var tipe 	 = document.getElementById('tipe').value;	
+	var hasil 	 = document.getElementById('hasil').value;
+	
+	if (domain ==''){
+			alert('Domain Tidak Boleh Kosong');
+			return false;
+		}
+
+	if (kode ==''){
+			alert('Kode Tidak Boleh Kosong');
+			return false;
+		}
+
+	if (diagnosa ==''){
+			alert('Diagnosa Tidak Boleh Kosong');
+			return false;
+		}
+
+	if (tipe ==''){
+			alert('Tipe Tidak Boleh Kosong');
+			return false;
+		}
+
+	return true;
+	
+	}
+
+</script>
+<div class="general-container">
+
+	<form method="post" action="?mod=masterdata_ruprak&cmd=act_diagnosa_gizi" onsubmit="return chk_frm();" class="forms">
+		<input type="hidden" value="{GMID}" name="gmid" />
+		<header>Diagnosa Gizi</header>
+		<div class="padding-10 form-bg">
+		<!-- BEGIN DYNAMIC BLOCK: row -->
+			<fieldset class="sxt">
+				<div>
+					<label>Domain</label>
+					<input type="text" value="{DOMAIN}" name="domain" id="domain"/>
+				</div>
+			</fieldset>
+			<fieldset class="thd">
+				<div>
+					<label>Kode Perkiraan Diagnosa</label>
+					<input type="text" value="{KODE}" id="kode" name="kode" />
+				</div>
+			</fieldset>
+			<fieldset class="sxt">
+				<div>
+					<label>Parameter</label>
+					<input type="text" value="{DIAGNOSA}" name="diagnosa" id="diagnosa" />
+				</div>
+			</fieldset>
+			<fieldset class="sxt">
+				<div>
+					<label>Hasil</label>
+					<input type="text" value="{HASIL}" name="hasil" id="hasil" />
+				</div>
+			</fieldset>
+			<fieldset class="sxt">
+				<div>
+					<label>Tipe</label>
+					<select name="tipe" id="tipe">
+						<option value=""></option>
+						<option value="a" {ch1}>Anthropometri</option>
+						<option value="b" {ch2}>Biokimia</option>
+						<option value="c" {ch3}>Klinis / Fisik</option>
+						<option value="d" {ch4}>Riwayat Gizi</option>
+						<option value="e" {ch5}>Riwayat Personal</option>
+						<option value="f" {ch6}>Diagnosis Gizi</option>
+					</select>
+				</div>
+			</fieldset>
+		<!-- END DYNAMIC BLOCK: row -->
+		</div>
+		<footer>
+			<input class="btn btn-primary" type="submit" value="Simpan" name="simpan" id="simpan" />
+		</footer>
+	</form>
+
+</div>
+
+<!-- diagnosa_gizi-->

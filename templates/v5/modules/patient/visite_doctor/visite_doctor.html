@@ -1,0 +1,131 @@
+<!-- start pastVisite.html -->
+
+<div class="row">
+
+	<section id="widget-grid">
+	
+		<div class="col-sm-12" style="margin: 10px 0;">
+
+			<div class="col-xs-12 col-sm-2 no-padding">
+
+				<div class="side-nav no-padding">
+
+					{NAV}
+
+				</div>
+
+			</div>
+
+
+		<!-- NEW COL START -->
+
+			<div class="col-xs-12 col-sm-10">
+
+				{PROFILE_HEADER}
+
+				<div class="row">
+					<div class="col-xs-12 col-sm-12 col-lg12">
+						<div class="well well-clr no-padding txt-color-red">
+							<div class="pull-right">
+								<a id="ORDER_VISITE" class="btn btn-lg btn-default" data-placement="top" data-original-title="Entry ???" data-toggle="modal" data-target="#entryModal"><i class="fa fa-send-o"></i></a> 
+							</div>
+
+							<img src="{RELPATH}/img/icons/history.png" alt="Visit History" class="header-image">
+							<b class="font-lg">{{Visite Doctor}}</b>
+						</div>
+					</div>
+				</div>
+
+
+				<div class="row">
+
+					<article class="col-lg-12 col-xs-12 col-sm-12">
+							
+						<div class="jarviswidget clear" id="wid-id-B1"
+							data-widget-colorbutton="false"
+							data-widget-deletebutton="false"
+							data-widget-fullscreenbutton="false"
+							data-widget-editbutton="false"
+							data-widget-togglebutton="false"
+						>
+
+							<header>
+
+								<span class="widget-icon"><img src="{RELPATH}/img/icons/history.png" alt="Visit History"></span>
+								<h2 class="color-red">List Visite</h2>
+
+							</header>
+							
+							<div>
+
+								<div class="widget-body no-padding">
+
+									<table id="tblVisiteDoctor" class="table table-striped table-hover font-xs" width="100%">
+										<thead>
+											<tr>
+												<th>&nbsp;</th>
+												<th>Tanggal</th>
+												<th>Dokter</th>
+												<th>Dokter Pengganti</th>
+												<th>Kelas</th>
+												<th>User Input</th>												
+												<th></th>
+											</tr>
+										</thead>
+									</table>
+								
+								</div>
+							</div>
+
+						</div>
+
+					</article>
+					
+				</div>
+
+			</div>
+
+
+
+		</div>
+
+	</section>		
+
+</div>
+
+<!-- end row -->
+
+<div class="modal fade" id="myModal" tabindex="-1" role="dialog" aria-labelledby="myModal" aria-hidden="true">
+	<div class="modal-dialog custom-dialog">
+		<div class="modal-content custom-content">
+			<div class="modal-body custom-body"></div>
+		</div>
+	</div>
+</div>
+
+<template id="tplModalAdd">
+	<div class="modal-content modal-lg">
+		<div class="modal-header">
+			<button type="button" class="close" data-dismiss="modal" aria-hidden="true">
+				&times;
+			</button>
+			<h4 class="modal-title">
+				Upload Image Radiology
+			</h4>
+		</div>
+
+		<div class="modal-body no-padding">
+			<div id="imgRad">-</div>			
+		</div>
+	</div><!-- /.modal-content -->
+</template>
+
+<template id="tplBtnDelVisiteDoctor">
+	<a class="btn btn-default btn-xs" class="btn btn-default btn-xs" id="btnDel">
+		<i class="fa fa-times"></i>
+	</a>
+</template>
+<!--<a href="#m/patient/patient_profile/?pid='+row[0]+'&regnum='+row[1]+'" class="btn btn-default btn-xs"><i class="fa fa-eye"></i></a>-->
+
+<script src="{RELPATH}/modules/patient/visite_doctor/visite_doctor.js?v={randomId}"></script>
+<!-- end pastVisite.html -->

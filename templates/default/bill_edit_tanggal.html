@@ -1,0 +1,51 @@
+<!-- START: bill_edit_tanggal.html -->
+
+<br>
+<hr width="90%">
+
+<form method="POST" action="?mod=bill_edit_tanggal_act&pbuid={PBUID}&pid={PID}&regpid={REGPID}" class="forms">
+    <header>FORM EDIT TANGGAL PERAWATAN</header>
+
+    <table width="75%" cellpadding="4" class="typ2">
+        <tr align="center" bgcolor="#A0B8A7"></tr>
+        <tr valign="middle">
+            <td width="10%" bgcolor="#E2E7DE">{{Kelas}}</td>
+            <td>{VKAMAR}</td>
+        </tr>
+        <tr valign="middle">
+            <td height="29" bgcolor="#E2E7DE">{{Masuk}}</td>
+            <td>
+                {{Tanggal}}
+                <select name="start_d">{START_D}</select>
+                <select name="start_m">{START_M}</select>
+                <select name="start_y">{START_Y}</select>
+        		&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                {{Jam}}
+                <select name="start_h">{START_H}</select>
+                :
+                <select name="start_i">{START_I}</select>
+            </td>
+        </tr>
+        <tr valign="middle">
+            <td bgcolor="#E2E7DE">{{Keluar}}</td>
+            <td>
+                {{Tanggal}}
+                <select name="end_d">{END_D}</select>
+                <select name="end_m">{END_M}</select>
+                <select name="end_y">{END_Y}</select>
+                &nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 
+                {{Jam}}
+                <select name="end_h">{END_H}</select>
+                :
+                <select name="end_i">{END_I}</select>
+            </td>
+        </tr>
+    </table>
+
+    <footer>
+        <input class="btn btn-primary" type="submit" name="Submit" value="Simpan" />
+        <input class="btn btn-default" type="button" name="Submit2" value="Batal" onClick="window.location.replace('?mod=bill_list_tanggal&pid={PID}&regpid={REGPID}');" />
+    </footer>
+</form>
+
+<!-- END: bill_edit_tanggal.html -->

@@ -1,0 +1,33 @@
+<!-- start list_ytd2_section.html -->
+<script language="JavaScript">
+function updateForm(frm){
+	var periode = frm.periode.value;
+	var periodetahun = frm.periodetahun.value;
+	var lid = frm.lid.value;
+	
+	//NewWindow("?mod=payroll_report_section_popup&periode=" + periode + "&periodetahun=" + periodetahun + "&lid=" + lid, '', 900, 500, 'yes');
+	popFullScreen("?mod=payroll_ytd2_section_popup&periode=" + periode + "&periodetahun=" + periodetahun + "&lid=" + lid);
+}
+</script>
+
+<h1>Report Month To Date Per Section</h1>
+<form style="width: 500px;" class="centered">
+<table width="100%">
+    <tr> 
+        <td width="15%" class="label">Periode</td>
+        <td> <select name="periode" id="periode">
+        {BULAN_MENUITEM}
+        </select> </td>
+        <td width="15%" class="label">Year</td>
+        <td> <select name="periodetahun" id="periodetahun">
+        {TAHUN_MENUITEM}
+        </select> </td>
+        <td width="15%" class="label">Location</td>
+        <td> 
+        {LID_MENUITEM} 
+        </td>
+    </tr>
+</table>
+<input type="submit" name="Submit" value="Submit" onClick="updateForm(this.form);return false;">
+</form>
+<!-- end list_list_ytd2_section.html -->

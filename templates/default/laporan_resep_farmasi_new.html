@@ -1,0 +1,187 @@
+<!-- START : laporan_resep_farmasi_new.html -->
+<!-- START: laboratory_pemeriksaan.html -->
+
+<script language="javascript">
+    function loadSearch (f) {
+        f.action = '?mod={mod}&cmd=laporan_resep_farmasi_new&aksi=act';
+        f.submit();
+    }
+
+    function saveToExcel (f)
+    {
+        // $link = "print.php?mod=laboratory_pemeriksaan_excel";
+        $link = "print.php?mod=apotek_pharmacy_depot_noheader&cmd=laporan_resep_farmasi_new";
+        $link += "&d="+f.d.value;
+        $link += "&m="+f.m.value;
+        $link += "&y="+f.y.value;
+        $link += "&d2="+f.d2.value;
+        $link += "&m2="+f.m2.value;
+        $link += "&y2="+f.y2.value;
+	// $link += "&lpid="+f.lpid.value;
+        // $link += "&ifirm_id="+f.ifirm_id.value;
+        $link += "&type_report="+f.type_report.value;
+        $link += "&firm_id="+f.firm_id.value;
+        $link += "&exc=t";
+        $link += "&aksi=act";
+
+        window.location.replace($link);
+    }
+</script>
+<style>
+    #datesel select { float: left; width: 10%; }
+    #datesel select:nth-child(3),#datesel select:nth-child(7) { width: 20%; }
+    #datesel select:nth-child(4),#datesel select:nth-child(8) { width: 12%; }
+</style>
+<div class="general-container">
+
+    <!-- BEGIN DYNAMIC BLOCK: XLSHIDE -->
+    <form action="?mod={mod}&cmd=laporan_resep_farmasi_new&aksi=act" method="post" name="tampil" enctype="multipart/form-data" class="forms">
+        <header>{{Laporan Resep Farmasi}}</header>
+        <div class="padding-10 form-bg">
+            <fieldset class="hlf">
+                <div id="datesel">
+                    <label class="float-fix">{Periode}</label>
+                    <div style="display:none;">{AWAL} <span class="float" style="width: 8%; text-align: center;">{s/d}</span></div> 
+                    {AKHIR}
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{{Type Report}}</label>
+                    {CB_TYPE_REPORT}
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{{Penjamin}}</label>
+                    {CB_FIRM}
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+           {EXCEL} {TAMPIL} 
+        </footer>
+    </form>
+    <!-- END DYNAMIC BLOCK: XLSHIDE -->
+
+    <table width="100%" class="typ1 strp">
+        <thead>
+            <tr align="center">
+                <th width="20" height="18" nowrap="nowrap">{{No}}</th>
+                <th>{{Description}}</th>
+                {TH}
+                <th width="129">{Total}</th>
+                <th width="129">{YTD}</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!--  B: Lembar Resep-->
+            <tr>
+                <td align="center">{{1}}</td>
+                <td align="">{{Lembar Resep}}</td>
+                <td colspan="30"></td>
+            </tr>
+            <tr>
+                <td align=""></td>
+                <td align=""> - {{Policlinic}}</td>
+                {TD_LR_POLI}
+            </tr>
+            <tr>
+                <td align=""></td>
+                <td align=""> - {{Emergency}}</td>
+                {TD_LR_EMER}
+            </tr>
+            <tr>
+                <td align=""></td>
+                <td align=""> - {{Inpatient}}</td>
+                {TD_LR_INP}
+            </tr>
+            <tr>
+                <td align=""></td>
+                <td align=""> - {{Langsung}}</td>
+                {TD_LR_LANGSUNG}
+            </tr>
+            <tr>
+                <td align=""></td>
+                <td align=""> {{Total Lembar Resep}}</td>
+                {TD_LR_TOTAL}
+            </tr>
+            <!--  E: Lembar Resep-->
+
+            <!--  B: Item Obat-->
+            <tr>
+                <td align="center">{{2}}</td>
+                <td align="">{{Item Obat}}</td>
+                <td colspan="30"></td>
+            </tr>
+            <tr>
+                <td align=""></td>
+                <td align=""> - {{Policlinic}}</td>
+                {TD_IO_POLI}
+            </tr>
+            <tr>
+                <td align=""></td>
+                <td align=""> - {{Emergency}}</td>
+                {TD_IO_EMER}
+            </tr>
+            <tr>
+                <td align=""></td>
+                <td align=""> - {{Inpatient}}</td>
+                {TD_IO_INP}
+            </tr>
+            <tr>
+                <td align=""></td>
+                <td align=""> - {{Langsung}}</td>
+                {TD_IO_LANGSUNG}
+            </tr>
+            <tr>
+                <td align=""></td>
+                <td align=""> {{Total Item Obat}}</td>
+                {TD_IO_TOTAL}
+            </tr>
+            <!--  E: Item Obat-->
+
+            <!--  B: Total R/-->
+            <tr>
+                <td align="center">{{3}}</td>
+                <td align="">{{Total R/}}</td>
+                <td colspan="30"></td>
+            </tr>
+            <tr>
+                <td align=""></td>
+                <td align=""> - {{Policlinic}}</td>
+                {TD_R_POLI}
+            </tr>
+            <tr>
+                <td align=""></td>
+                <td align=""> - {{Emergency}}</td>
+                {TD_R_EMER}
+            </tr>
+            <tr>
+                <td align=""></td>
+                <td align=""> - {{Inpatient}}</td>
+                {TD_R_INP}
+            </tr>
+            <tr>
+                <td align=""></td>
+                <td align=""> - {{Langsung}}</td>
+                {TD_R_LANGSUNG}
+            </tr>
+            <tr>
+                <td align=""></td>
+                <td align=""> {{Total R/}}</td>
+                {TD_R_TOTAL}
+            </tr>
+            <!--  E: Total R/-->
+            <tr>
+                <td colspan="2" height="18" align="left"><b>{Jumlah}</b></td>
+                {TD_TOTAL}
+                {TD_TOTAL_ALL}
+            </tr>
+        </tbody>
+    </table>
+
+</div>
+<!-- END: laboratory_pemeriksaan.html -->
+
+<!-- END : laporan_resep_farmasi_new.html -->

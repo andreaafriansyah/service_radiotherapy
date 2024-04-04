@@ -1,0 +1,130 @@
+<!-- START: setup_rop_add.html -->
+
+<script type="text/javascript">
+	Number.prototype.formatMoney = function(c, d, t) {
+   		var n = this, c = isNaN(c = Math.abs(c)) ? 2 : c, d = d == undefined ? "," : d, t = t == undefined ? "." : t, s = n < 0 ? "-" : "", i = parseInt(n = Math.abs(+n || 0).toFixed(c)) + "", j = (j = i.length) > 3 ? j % 3 : 0;
+
+   		return s + (j ? i.substr(0, j) + t : "") + i.substr(j).replace(/(\d{3})(?=\d)/g, "$1" + t) + (c ? d + Math.abs(n - i).toFixed(c).slice(2) : "");
+	};
+
+	function cek_angka (e) {
+	    var ank = e.charCode ? e.charCode : e.keyCode;
+
+	    if (ank != 8 && ank != 46 && (!ank >= 37 || !ank <= 40)) {        
+	        if (ank < 48 || ank > 57) 
+	            return false;
+	    }
+	}
+
+	function hitungHasil () {
+		var tot_req = (isNaN(parseFloat(frm.tot_req.value))) ? 0 : parseFloat(frm.tot_req.value);
+		var jum_day_work = (isNaN(parseFloat(frm.jum_day_work.value))) ? 0 : parseFloat(frm.jum_day_work.value);
+		var lead_time = (isNaN(parseFloat(frm.lead_time.value))) ? 0 : parseFloat(frm.lead_time.value);
+		var hasil = 0;
+
+		hasil = parseFloat((tot_req / jum_day_work) * lead_time);
+		hasil = (isNaN(parseFloat(hasil))) ? 0 : parseFloat(hasil.formatMoney(4,'.',''));
+
+		$('#rop').val(hasil);
+	}
+
+	function doAdmit () {
+		if (frm.kode_brg.value == '') {
+			alert('Barang Belum Dipilih !!!');
+			return false;
+		}
+
+		if (!checkBlank(frm.tot_req)) return false;
+		if (!checkBlank(frm.jum_day_work)) return false;
+		if (!checkBlank(frm.lead_time)) return false;
+
+		if (confirm('Proses Data ? '))
+            frm.submit();
+
+        return false;
+	}
+</script>
+
+<h1>{TITLE}</h1>
+
+<form name="frm" id="frm" method="POST" action="?mod=farmasi_setup_nh&cmd=setup_rop_add&act=yes&{SID}" class="centered" style="width: 500px;">
+	<table width="100%">
+		<tr>
+			<td class="label" width="20%">Cari Barang</td>
+			<td width="15%"><input type="text" name="cari_barang" id="cari_barang" style="width: 75%;" /></td>
+		</tr>
+		<tr>
+			<td class="label">Kode Barang</td>
+			<td><input type="text" name="kode_brg" id="kode_brg" value="{VKODE_BRG}" style="width: 75%; border: none; background: #fff;" readonly="" /></td>
+		</tr>
+		<tr>
+			<td class="label">Nama Barang</td>
+			<td><input type="text" name="nama_brg" id="nama_brg" value="{VNAMA_BRG}" style="width: 75%; border: none; background: #fff;" readonly="" /></td>
+		</tr>
+		<tr>
+			<td class="label">Kode Satuan</td>
+			<td><input type="text" name="kode_satuan" id="kode_satuan" value="{VKODE_SATUAN}" style="width: 75%; border: none; background: #fff;" readonly="" /></td>
+		</tr>
+		<tr>
+			<td class="label">Total Permintaan Barang Dalam 1 Tahun</td>
+			<td><input type="text" name="tot_req" id="tot_req" value="{VTOT_REQ}" onkeypress="return cek_angka(event);" onchange="hitungHasil();" style="width: 75%;" /></td>
+		</tr>
+		<tr>
+			<td class="label">Jumlah Hari Kerja Dalam 1 Tahun</td>
+			<td><input type="text" name="jum_day_work" id="jum_day_work" value="{VJUM_DAY_WORK}" onkeypress="return cek_angka(event);" onchange="hitungHasil();" style="width: 75%;" /></td>
+		</tr>
+		<tr>
+			<td class="label">Lead Time</td>
+			<td><input type="text" name="lead_time" id="lead_time" value="{VLEAD_TIME}" onkeypress="return cek_angka(event);" onchange="hitungHasil();" style="width: 75%;" /></td>
+		</tr>
+		<tr>
+			<td class="label">ROP</td>
+			<td>
+				<input type="text" name="rop" id="rop" value="{VROP}" style="width: 75%; border: none; background: #fff;" readonly="" />
+			</td>
+		</tr>
+	</table>
+
+  	<input type="button" name="save" id="save" value="Simpan" onclick="doAdmit();" />&nbsp;
+  	<input type="button" name="close" id="close" value="Tutup" onclick="window.close();" />
+</form>
+
+<script type="text/javascript">
+	$(document).ready(function() {
+	    $("#cari_barang").autocomplete("?mod=farmasi_setup_nh&q="+$("#cari_barang").val()+"&cmd=search_item", {
+	        minChars: 2,
+	    	width: 350,
+	    	mustMatch: true
+	    });
+	});
+
+	$("#cari_barang").result(function(event, data, formatted) {	
+		if (data) {
+			var kode_brg = data[1];
+			var cari_barang = $('#cari_barang');
+
+			$.post('?mod=farmasi_setup_nh&cmd=getItem', { kode_brg: kode_brg },
+				function(data) {
+					var hasil = $.evalJSON(data);
+
+					if (hasil[0].status == '1') {
+						$('#kode_brg').val(hasil[1].kode_brg);
+						$('#nama_brg').val(hasil[1].nama_brg);
+						$('#kode_satuan').val(hasil[1].kode_satuan);
+						$('#tot_req').val(hasil[1].tot_req);
+						$('#jum_day_work').val(hasil[1].jum_day_work);
+						$('#lead_time').val(hasil[1].lead_time);
+						$('#rop').val(hasil[1].rop);
+						cari_barang.val('');
+                    } else {
+                        alert('Obat yang dimaksud tidak tersedia di sistem !');
+						cari_barang.val('');
+						cari_barang.focus('');
+                    }
+	        	}
+	        );  
+		}
+	});
+</script>
+
+<!-- END: setup_rop_add.html -->

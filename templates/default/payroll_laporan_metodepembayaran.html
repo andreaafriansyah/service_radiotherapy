@@ -1,0 +1,72 @@
+<!-- start laporan_metodepembayaran.html -->
+<div class="print">
+<h1>
+	Laporan Transfer Bank Gaji Karyawan
+    <span>PERIODE : {VBULAN} {VTAHUN}</span>
+</h1>
+
+<table width="100%">
+    <thead>
+    <tr> 
+        <th width="60">NIK</th>
+        <th width="165" >NAME</th>
+        <th width="88">AMOUNT</th>
+        <th width="167">BENEFICIARY</th>
+        <th width="137">ACCOUNT NO</th>
+        <th width="97">BANK</th>
+        <th width="236">ADDRESS</th>
+    </tr>
+    </thead>
+    <tbody>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr> 
+        <td align="center">{VNIK}</td>
+        <td>{VNAME}</td>
+        <td align="right">{VAMOUNT}</td>
+        <td>{VACCOUNTNAME}</td>
+        <td>{VACCOUNTNO}</td>
+        <td>{VBANKNAME}</td>
+        <td>{VBANKCABANG}</td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+    </tbody>
+</table>
+
+<table width="100%" class="cleared">
+<tr>
+	<td colspan="2">
+		<table width="100%">
+		<tr>
+			<td width="20%"><strong>
+				Total This Page
+			</strong></td>
+			<td><strong>
+				{VTOTAL}
+			</strong></td>
+		</tr>
+		<tr>
+			<td><strong>
+				GRAND TOTAL
+			</strong></td>
+			<td><strong>
+				{VGTOTAL}
+			</strong></td>
+		</tr>
+		</table>
+	</td>
+	<td align="center">
+		Received by,
+	</td>
+</tr>
+<tr>
+	<td>
+	</td>
+	<td>
+	</td>
+	<td width="324" align="center">
+		Name &amp; Signature<br />Bank {bank_name}<!-- Mandiri Cab. Thamrin Jakarta -->
+	</td>
+</tr>
+</table>
+</div>
+<!-- end laporan_metodepembayaran.html -->

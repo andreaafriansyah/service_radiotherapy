@@ -1,0 +1,156 @@
+<!-- start laboratory_list_order_detail.html -->
+<script language="JavaScript"> 
+function printPage() { 
+	if(document.all) { 
+		document.all.divButtons.style.visibility = 'hidden'; 
+		window.print(); 
+		document.all.divButtons.style.visibility = 'visible'; 
+	} else { 
+		document.getElementById('divButtons').style.visibility = 'hidden'; 
+		window.print(); 
+		document.getElementById('divButtons').style.visibility = 'visible'; 
+	} 
+} 
+</script> 
+<link href="images/print.css" rel="stylesheet" type="text/css">
+<table width="760"  align="center"  cellspacing="0">
+  <tr>
+    <td width="150"><img src="images/logo2.gif" width="150" height="59"></td>
+    <td width="18" class="bg">&nbsp;</td>
+    <td width="532" valign="middle" class="bg"><font size="3">BOGOR MEDICAL CENTER</font><br>
+      <font size="2">Jl. Padjajaran Indah V No. 97 Phone/Fax : 0251 - 346 002<br>
+      Bogor - Jawa Barat</font></td>
+  </tr>
+  <tr>
+    <td class="down">&nbsp;</td>
+    <td class="down">&nbsp;</td>
+    <td class="down">&nbsp;</td>
+  </tr>
+</table><br>
+	<!-- BEGIN DYNAMIC BLOCK: atas -->
+  <table width="760"  align="center"  cellspacing="0">
+    <tr> 
+      <td><table width="100%"   cellspacing="0">
+          <tr align="center"> 
+            <td width="18%" class="bgborder"><font color="#FFFFFF">No. 
+              Rekam Medis</font></td>
+            <td width="51%" class="bgborder1"><font color="#FFFFFF">Nama</font></td>
+            <td width="2%">&nbsp;</td>
+            <td width="17%" class="bgborder"><font color="#FFFFFF">Tanggal</font></td>
+            <td width="12%" class="bgborder1"><font color="#FFFFFF">Jam</font></td>
+          </tr>
+          <tr> 
+            <td class="borderbutt" align="center">{VNO_PID}</td>
+            <td class="borderbutt1">{VNAMA}</td>
+            <td>&nbsp;</td>
+            <td align="center" class="borderbutt">{VTGL_NOW}</td>
+            <td align="center" class="borderbutt1">{VJAM_NOW}</td>
+          </tr>
+        </table>
+        <br>
+        <table width="100%"  cellspacing="0" >
+          <tr> 
+            <td width="18%" rowspan="3" class="bgborder"><font color="#FFFFFF">Alamat</font></td>
+            <td width="38%" rowspan="3" class="up">{VALAMAT}</td>
+            
+          <td width="17%" align="right" class="bgborder"><font color="#FFFFFF">Usia&nbsp;:</font></td>
+            <td width="27%" class="between">{VUSIA}</td>
+          </tr>
+          <tr> 
+            <td align="right" class="bgborder"><font color="#FFFFFF">Masuk 
+              :</font></td>
+            <td class="between">&nbsp;{VTGL_IN}</td>
+          </tr>
+          <tr> 
+            <td align="right" class="bgborder"><font color="#FFFFFF">Keluar 
+              :</font></td>
+            <td class="between">&nbsp;{VTGL_OUT}</td>
+          </tr>
+          <tr> 
+            <td class="bgborder2"><font color="#FFFFFF">No. 
+              Order :</font></td>
+            <td class="updown">{VLOCID}</td>
+            <td align="right" class="bgborder2"><font color="#FFFFFF">Dokter Perujuk 
+              :</font></td>
+            <td class="borderbutt1">{VDOKTER}</td>
+          </tr>
+        </table>
+					<!-- END DYNAMIC BLOCK: atas -->
+				</td>
+    </tr>
+    <tr align="center"> 
+      <td><font size="2">PERINCIAN LAPORAN LABORATORIUM</font></td>
+    </tr>
+    <tr align="center">
+      <td><table width="100%"  cellspacing="0" >
+          <tr align="center"> 
+            <td width="29%" class="bgborder"><font color="#FFFFFF">PEMERIKSAAN</font></td>
+            <td width="23%" class="bgborder1"><font color="#FFFFFF">HASIL</font></td>
+            <td width="36%" class="bgborder1"><font color="#FFFFFF">NILAI NORMAL
+              </font></td>
+            <td width="12%" class="bgborder1"><font color="#FFFFFF">SATUAN</font></td>
+          </tr>
+					  <!-- BEGIN DYNAMIC BLOCK: row_group -->
+					
+						<tr>
+							<td class="{TOP}">{VNAMA_GROUP}</td>
+							<td align="left" class="{BETWEEN}">&nbsp;</td>
+							<td align="left" class="{BETWEEN}">&nbsp;</td>
+							<td align="left" class="{BETWEEN}">&nbsp;</td>
+						</tr>
+								<!-- BEGIN DYNAMIC BLOCK: row_kat -->
+								
+								<tr> 
+									<td class="{TOP}">&nbsp;&nbsp;{VNAMA_PARAM}</td>
+									<td align="center" class="{BETWEEN}">&nbsp;{VRESULT}</td>
+									<td align="center" class="{BETWEEN}">{VNORMAL}</td>
+									<td align="center" class="{BETWEEN}">&nbsp;{VSATUAN}</td>
+								</tr>
+								{ROWSUB}
+								<!-- END DYNAMIC BLOCK: row_kat -->
+						<!-- END DYNAMIC BLOCK: row_group -->
+						<!-- BEGIN DYNAMIC BLOCK: bawah -->
+						<tr> 
+							<td class="{TOP}">&nbsp;</td>
+							<td align="left" class="{BETWEEN}">&nbsp;</td>
+							<td align="left" class="{BETWEEN}">&nbsp;</td>
+							<td align="left" class="{BETWEEN}">&nbsp;</td>
+		        </tr>
+						<!-- END DYNAMIC BLOCK: bawah -->
+					<tr> 
+            <td class="topDown">&nbsp;</td>
+            <td align="left" class="topDown">&nbsp;</td>
+            <td align="right" class="topDown">&nbsp;</td>
+            <td align="right" class="topDown">&nbsp;</td>
+          </tr>
+        </table>
+        <table width="100%"  align="center"  cellspacing="0">
+          <tr> 
+          <td width="71%" class="pbreak"><font size="1">CATATAN : </font><br>{VNOTE}</td>
+            
+          <td width="29%"  class="pbreak"><font size="1">Penanggung 
+            jawab, </font><br>
+              <br>
+              <br>
+              <br>
+              <br>
+              <br>
+            {VSPECIALIST}<hr size="1" noshade> </td>
+          </tr>
+		  <tr>
+          <td class="pbreak">Printed by : {VPRINTED}</td>
+          <td class="pbreak">SPESIALIS PATOLOGI KLINIK</td>
+        </tr>
+				<tr>
+          <td class="pbreak" align="center" colspan="2">
+<div id="divButtons" name="divButtons"> 
+<input type="button" value = "Print" onClick="printPage()" >
+        &nbsp;&nbsp;&nbsp; 
+				        <input type="button" value = "Tutup" onClick="JavaScript:window.close();"  >
+								      </div>
+					</td>
+        </tr>
+        </table></td>
+    </tr>
+  </table>
+<!-- end laboratory_list_order_detail.html -->

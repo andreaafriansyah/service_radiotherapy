@@ -1,0 +1,61 @@
+<!-- START: pr_select_dokper.html -->
+
+<script type="text/javascript">
+    function direct_data (regpid, keydok)
+	{
+		var g_regpid  	= opener.document.getElementById('regpid');
+		var g_keydok  	= opener.document.getElementById('keydok');
+
+		g_regpid.value  = regpid;
+		g_keydok.value  = keydok;
+
+		window.close();
+	}
+</script>
+
+<div class="general-container">
+    <form name="frm" id="frm" method="POST" action="?mod=konsul_gizi_noheader&cmd=dokper_list&{SID}" class="forms">
+         <div class="form-bg padding-10">
+            <fieldset>
+                <div>
+                    <label>{{Nama Dokter}}</label>
+                    <input type="text" name="keydok" id="keydok" value="{VKEY}" />
+                </div>
+            </fieldset>
+        </div>
+
+        <footer>
+            <input class="btn btn-default" type="button" value="{Tutup}" onClick="window.close();" />
+            <input class="btn btn-primary" type="submit" value="{{Cari}}" />
+        </footer>
+    </form>
+
+    <table width="100%" class="typ1 strp">
+        <thead> 
+            <tr>
+                <th colspan="2" class="paging">{PREVNEXT}</th>
+            </tr>
+            <tr>
+                <th>{{Nama Dokter}}</th>
+                <th width="10%">&nbsp;</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr> 
+                <td>{VITEM}</td>
+                <td align="center">
+                    <input class="btn btn-default" type="button" value="{{Select}}" onClick="direct_data('{VREGPID}', '{VITEM}');" />
+                </td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+        <tfoot>
+            <tr>
+                <td colspan="2" class="paging">{PREVNEXT}</td>
+            </tr>
+        </tfoot>
+    </table>
+</div>
+
+<!-- END: pr_select_dokper.html -->

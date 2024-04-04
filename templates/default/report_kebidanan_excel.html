@@ -1,0 +1,44 @@
+<!-- start report_kebidanan_excel-->
+<table width="100%"  align="center"  >
+    <tr> 
+      <td width="65%" align="center">
+        <H2>LAPORAN KEBIDANAN</H2></td>
+    </tr>
+</table>
+<br>
+<table width="100%"  align="center">
+  <tr>
+    <th width="5%" align="center" >NO</th>
+    <th width="6%" align="center" >{MRN}</th>
+    <th width="10%" align="center" >{NAME}</th>
+    <th width="10%" align="center" >{ADM DATE}</th>
+  	<th width="10%" align="center" >DOCTOR</th>
+    <th width="6%" align="center" >NO REGISTRASI</th>
+  	<th width="15%" align="center" >ADDRESS</th>
+    <th width="10%" align="center" >PHONE NUMBER</th>
+    <th width="5%" align="center" >ICD</th>
+    <th width="5%" align="center" >DIAGNOSA</th>
+  	<th width="15%" align="center" >STATUS</th>
+    <th width="15%" align="center" >SOAP</th>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+    <td align="center">{NO}</td>
+    <td align="center">{MRNUMBER}</td>
+    <td>{NAME_REAL}</td>
+    <td align="center">{ADM DATE}</td>
+  	<td align="center">{DOCTOR}</td>
+    <td>{NO REGISTRASI}</td>
+  	<td align="left">{ADDRESS}</td>
+    <td align="center">{VPHONE}</td>
+    <td align="center">{ICD}</td>
+    <td align="center">{VDIAG}</td>
+    <td align="left">{STATUS}</td>
+    <td align="left">{SOAP}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+</table>
+<br><br>
+<input type="button" value = "{Tutup}" onClick="JavaScript:window.close();"  >
+&nbsp;{SAVE_TO_EXCEL}
+<!-- end report_kebidanan_excel -->

@@ -1,0 +1,46 @@
+<!-- start laboratory_listinap.html -->
+<form name="addform" action="?mod=laboratory_detail_inap" method="post" onSubmit="return chkform_addform(this);">
+<table width="100%" colspan="0" cellspacing="0" >
+	<tr>
+    <td bgcolor="#677E88" colspan="2"> <b><font color="#FFFFFF"><img src="images/documents.gif" width="16" height="17" align="absmiddle"> 
+      {TITLE_LIST_ORDER_DETAIL} : {VNO_LOCID}</font></b>
+		</td>
+	</tr>
+	<tr>
+		<td width="150"> {TGL_ORDER}</td><td>: {VTGL_ORDER}</td>
+	</tr>
+	<tr>
+		<td> {TGL_FINISH}</td><td>: {VTGL_FINISH}</td>
+	</tr>
+	<tr>
+		<td> {FINISH_NOTE}</td><td>: {VFINISH_NOTE}</td>
+	</tr>
+	<tr>
+		<td> {NO_LAB}</td><td>: {VNO_LAB}</td>
+	</tr>
+</table>
+<table width="100%"    >
+  <tr bgcolor="#ADC2B3">
+    <td align="center" width="100">{NO_PARAM}</td>
+		<td align="center">{NAMA_KAT}</td>
+    <td align="center">{NAMA_PARAM}</td>
+    <td align="center">{RESULT}</td>
+		<td align="center">{CAT_RESULT}</td>
+   </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr bgcolor="#EEEEEE">
+    <td align="center">{VNO_PARAM}</td>
+    <td align="center">{VNAMA_KAT}</td>
+    <td align="center">{VNAMA_PARAM}</td>
+		<td align="center">{VRESULT}</td>
+		<td align="center">{VCAT_RESULT}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+	</table><br>	
+	<input type="hidden" name="locid" value="{VNO_LOCID}">
+	<input type="hidden" name="pid" value="{PID}">
+	<input type="hidden" name="regpid" value="{REGPID}">
+	<input name="cancel" type="submit" id="cancel" value="{CANCEL}" >
+	</form>
+	<BR>
+<!-- end laboratory_listinap.html -->

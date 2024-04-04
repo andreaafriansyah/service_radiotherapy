@@ -1,0 +1,114 @@
+<!-- start print_kwitansi_doctor_payment.html -->
+<script language="javascript">
+function printPage() 
+{ 
+	jsPrint(window, true);
+	window.location.replace('?mod=doctor_ap_popup&cmd=kwitansi_doctor_payment&cbiid={CBIID}&doc_id={DOC_ID}&prin=no&reload=1&{SID}');	
+} 
+</script>
+<body onLoad="printPage();">
+
+
+ <div class="setfloat" id="dsetting" style="display: none;"> 
+		<form id="frm" name="frm" action="?mod=kasir_preview_kwitansi&regpid={vregpid}&pid={vpid}&bpid={vbpid}&prin=no&reload=1&{SID}" method="post">
+      <div class="tableTitle frm">Print Settings</div>
+      <table width="100%">
+        <tbody>
+        	<tr>
+            	<th>ITEM TO PRINT : </th>
+            </tr>
+            <tr>
+                <td colspan="2">
+                  <div class="setscroll">
+                  <table width="100%">
+                  <tbody>
+                  <!-- BEGIN DYNAMIC BLOCK: row_setting --> 
+                  {GROUPSETTING}
+                  <tr>
+                    <td align="center" width="5%" style="vertical-align: middle">
+                    	<input name="toprint[{BPRID}]" id="toprint[{BPRID}]" type="checkbox" value="t" {checked} /></td>
+                    <td style="vertical-align: middle">{NAMAITEM}</td>
+                  </tr>
+                  <!-- END DYNAMIC BLOCK: row_setting -->
+                  </tbody>
+                </table>
+                </div>
+              </td>
+           </tr>
+        </tbody>
+      </table>
+      <input name="submit" type="submit" value="{reload}" />
+   </form>
+</div>  
+
+<div class="print">
+	<table width="100%">
+    	<tr>
+        	<td class="hinfo">
+            <div class="reg">
+                <table width="100%" class="cleared" style="margin: 0;">
+                    <tr>
+                        <td width="71">Payment No.</td>
+                        <td width="117">: {VPAYNO}</td>
+                    </tr>
+                    <tr>
+                        <td width="71">Payment Date</td>
+                        <td width="117">: {VDATE}</td>
+                    </tr>
+                      
+                </table>  
+             </div>         
+            <img src="{VLOGO}">
+            <div class="hinfo">
+                <h1>{VCOMPANY}</h1>
+                <span>{VADDRESS}</span>
+                <span>Phone/Fax : {VPHONE} / {VFAX}</span>
+                <span>{VCITY} - {VPROV}</span>
+            </div>
+            </td>
+        </tr>
+    	<tr>
+        	<td class="group label" align="center">KWITANSI</td>
+        </tr>
+    	<tr>
+        	<td style="padding: 2px;">
+            	<!-- B: Content -->
+                <table width="100%">
+                	<tr>
+                        <td width="20%" class="label">{Sudah terima dari}</td>
+                        <td>{NAMA}</td>
+                    </tr>
+                	<tr>
+                	  <td class="label">{DOKTER}</td>
+                	  <td><strong>{VDOKTER}</strong></td>
+              	  </tr>
+                	<tr>
+                        <td class="label">{Banyaknya uang}</td>
+                        <td><i>{VTERBILANG}</i></td>
+                    </tr>
+                    <tr>
+                        <td class="label">{Untuk pembayaran}</td>
+                        <td><!--<textarea name="ket" id="ket" cols="45" rows="5" style="width:100%;">{TEXT_BAYAR}</textarea>-->{TEXT_BAYAR}</td>
+                    </tr>
+                	<tr>
+                        <td class="label">{Jumlah}</td>
+                        <td><strong>Rp. {BAYAR}.00</strong></td>
+                    </tr>
+                </table>
+           	  <!-- E: Content -->
+            </td>
+        </tr>
+    	<tr>
+        	<td>
+                <div style="text-align: center; padding-left: 80%;">
+                {VCITY}, {DATE}
+                <span style="display: block; height: 40px;"></span>
+                ({VLOGIN})
+                </div>
+            </td>
+        </tr>
+    </table>
+</div>
+
+
+<!-- end print_kwitansi_doctor_payment.html -->

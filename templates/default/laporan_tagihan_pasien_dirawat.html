@@ -1,0 +1,150 @@
+<!-- START laporan_tagihan_pasien_dirawat.html -->
+<script src="assets/jquery_select2/select2.full.min.js"></script>
+<script src="assets/jquery_select2/select2-dropdownPosition.js"></script>
+<link rel="stylesheet" href="assets/jquery_select2/select2.css">
+<style type="text/css">
+	.select2-container {
+		width: 100% !important;
+	}
+	form fieldset div span {
+		padding: 0px 0;
+		margin:0px 0;
+	}
+
+	.select2-results__option:not([id]) {
+		min-height: 12.8px;
+	}
+	.select2-container--default .select2-selection--single {
+		padding-left: 5px !important;
+	}
+	.select2-results {
+		font-size: 80%;
+	}
+</style>
+<script type="text/javascript">
+	$(document).ready(function () {
+		$('#ifirm_id, #room').select2({
+			dropdownPosition: 'below',
+		});
+	});
+</script>
+<script type="text/javascript">
+	function submitHandler(type) {
+		let form = $('#frm').serialize();
+		form = form.replace(/mod=.*?\&/, 'mod=report_rawat_inap&');
+		form += '&mode='+type;
+
+		if (type == 'is_excel') window.open('cetak.php?'+form);
+		else if (type == 'is_print') popFullScreen('cetak.php?'+form);
+	}
+</script>
+<style type="text/css">
+	.text-blue {
+		color: #0000B3;
+	}
+</style>
+
+<div class="general-container">
+	<form name="frm" id="frm" method="GET" class="forms">
+		<input type="hidden" name="mod" value="report_rawat_inap_kasir" />
+		<input type="hidden" name="cmd" value="laporan_tagihan_pasien_dirawat" />
+		<header>{TITLE}</header>
+		<div class="padding-10 form-bg">
+			<fieldset class="fth">
+				<div>
+					<label class="float-fix">{{Tanggal Registrasi}}</label>
+					<input class="float" style="width: 30%;" type="text" name="tgl1" id="tgl1" size="20" maxlength="10" readonly="" value="{tgl1}" />
+					<span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+					<span class="float" style="margin: 5px 5px;">S/D</span>
+					<input class="float" style="width: 30%;" type="text" name="tgl2" id="tgl2" size="20" maxlength="10" readonly="" value="{tgl2}" />
+					<span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl2', 'dd-mm-y')"></span>
+				</div>
+			</fieldset>
+			<fieldset class="egt">
+				<div>
+					<label>{{RM}}</label>
+					<input type="text" name="norm" placeholder="00-00-00-00" value="{norm}" />
+				</div>
+			</fieldset>
+			<fieldset class="sxt">
+				<div>
+					<label>{{Nama Pasien}}</label>
+					<input type="text" name="nama" placeholder="John Doe" value="{nama}" />
+				</div>
+			</fieldset>
+			<fieldset class="sxt">
+				<div>
+					<label>{{Ruangan}}</label>
+					{CBROOM}
+				</div>
+			</fieldset>
+			<fieldset class="thd">
+				<div>
+					<label>{{Penjamin}}</label>
+					{CBFIRM}
+				</div>
+			</fieldset>
+		</div>
+		<footer>
+			<div class="left">
+				<input class="btn btn-default" type="button" name="xls" id="xls" value="Export ke Excel" onclick="submitHandler('is_excel');" >
+				<input class="btn btn-default" type="button" name="print" id="print" value="Cetak" onclick="submitHandler('is_print');" />
+			</div>
+			<input class="btn btn-primary" type="submit" name="tampil_button" value="{{Tampil}}" onclick="$('#mode').val('');" />
+		</footer>
+	</form>
+
+	<table width="100%" id="list_data" class="typ1 strp">
+		<thead>
+			<tr align="center">
+				<th width="5px">No.</th>
+				<th width="50px">{{No. Registrasi}}</th> 
+				<th>{{No. RM}}</th>
+				<th>{{Nama Pasien}}</th>
+				<th>{{Dokter}}</th>
+				<th>{{No. Bed}}</th>
+				<th>{{Kelas Perawatan}}</th>
+				<th>{{Lama Rawat}} (hari)</th>
+				<th>{{Total Tagihan}}</th>
+				<th>{{Administrasi}}</th>
+				<th>{{Uang Ansuran}}</th>
+				<th>{{Diskon}}</th>
+				<th>{{Plafond}}</th>
+				<th>{{Sisa Tagihan}}</th>
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			{VTOTAL_ROOM}
+			{VTOTAL_FIRM}
+			{VFIRM}
+			{VROOM}
+			<tr>
+				<td align="center">{VNO}</td>
+				<td align="center">{VNOREG}</td> 
+				<td>{VMRN}</td>
+				<td>{VNAMA}</td>
+				<td>{VDOKTER}</td>
+				<td>{VNOBED}</td>
+				<td align="center">{VKELASRAWAT}</td>
+				<td align="center">{VLAMARAWAT}</td>
+				<td align="right">{VTOTAL_BILLING}</td>
+				<td align="right">{VADMIN}</td>
+				<td align="right">{VDP}</td>
+				<td align="right">{VDISKON}</td>
+				<td align="right">{VPLAFOND}</td>
+				<td align="right">{VSISA_TAGIHAN}</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+			{VLAST_TOTAL_ROOM}
+			{VLAST_TOTAL_FIRM}
+		</tbody>
+		<tfoot>
+			<tr>
+				<td class="paging" colspan="14">{PREVNEXT}</td>
+			</tr>
+		</tfoot>
+	</table>
+
+</div>
+<!-- END laporan_tagihan_pasien_dirawat.html -->

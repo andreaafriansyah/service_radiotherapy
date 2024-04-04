@@ -1,0 +1,68 @@
+<!-- bill_merge_baby_to_mom.html -->
+<script>
+
+function action_merge_bayi()
+{
+	var child_regpid_temp = [];
+	var i = 0;
+	
+	//alert('action');
+	
+	$('input[id=child_chk]').each(function (id) {
+		if(this.checked)
+		{
+			child_regpid_temp[i++] = this.value;
+		}
+	});
+	
+	child_regpid = child_regpid_temp.join(',');
+	
+	//alert(child_regpid);
+	window.location.replace('?mod=bill_merge_baby_to_mom&mregpid={MREGPID}&mpid={MPID}&discharge_bayi='+document.getElementById('discharge_bayi').checked+'&chk_cregpid='+child_regpid+'&{SID}');
+}
+
+</script>
+
+<table width="100%" class="typ1">
+    <div class="header" style="margin: 0;">Tagihan Lainnya</div>
+    <thead>
+<tr> 
+<td class="hdr">&nbsp;</td>
+<td class="hdr" align="center"><strong>RM.</strong></td>
+<td class="hdr" align="center"><strong>{No.Registrasi}</strong></td>
+<td class="hdr" align="center">Pilih</td>
+</tr>
+</thead>
+<tbody>
+<tr> 
+<td class="hdr"><strong>{Ibu}</strong></td>
+<td align="center">{MRM}</td>
+<td align="center">{MNOREG}</td>
+<td></td>
+</tr>
+
+<!-- BEGIN DYNAMIC BLOCK: row_mom_child -->  
+<tr> 
+<td class="hdr"><strong>- {Bayi}</strong></td>
+<td align="center">{CPID}</td>
+<td align="center">{CNOREG}</td>
+<td align="center"><input type="checkbox" name="child_chk" id="child_chk" value="{CHKREGPID}" checked="checked"></td>
+</tr>  
+<!-- END DYNAMIC BLOCK: row_mom_child -->    
+</tbody>
+<tfoot>
+<tr> 
+
+<td colspan="4">{Tutup Kunjungan Bayi}
+&nbsp;&nbsp;&nbsp;
+<input name="discharge_bayi" type="radio" id="discharge_bayi" value="t">{Yes}
+&nbsp;&nbsp;&nbsp;
+<input name="discharge_bayi" type="radio" id="discharge_bayi2" value="f">{No}</td>
+</tr>
+<tr> 
+<td colspan="4">{MERGE_BUTT} {CANCELMERGEBAYI}</td>
+</tr>
+</tfoot>
+</table>
+
+<!-- bill_merge_baby_to_mom.html -->

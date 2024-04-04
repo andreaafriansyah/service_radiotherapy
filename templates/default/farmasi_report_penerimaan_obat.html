@@ -1,0 +1,140 @@
+<!-- start farmasi_report_penerimaan_obat.html --> 
+<h1>{LIST}</h1>
+<!-- BEGIN DYNAMIC BLOCK: xlshide -->
+
+<form id="frm" name="frm" action="" method="GET" style="width: 500px;" class="centered">
+<input type="hidden" name="mod" value="farmasi_report" />
+<input type="hidden" name="cmd" value="penerimaan" />
+<input type="hidden" name="mode" value="{MODE}" />
+<input type="hidden" name="xls" value="" />
+<input type="hidden" name="ok" value="0" />
+<table width="100%">
+	<tr>
+    	<td class="label">{VTAMPIL}</td>
+    	<td><input type="text" name="judul_atas" id="judul_atas" value="{VJUDUL1}" />
+    	<br /><input type="text" name="judul_bawah" id="judul_bawah" value="{VJUDUL2}" size="50"/></td>
+    </tr>
+	<tr>
+    	<td class="label">{VTGL}</td>
+    	<td colspan="3"><input type="text" name="tgl_awal" id="tgl_awal" size="11" maxlength="10" value="{tgl_awal}" /> 
+        	<img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl_awal', 'dd-mm-y')" /> - <input type=text name="tgl_akhir" id="tgl_akhir" size="11" maxlength="10" value="{tgl_akhir}"> 
+        	<img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl_akhir', 'dd-mm-y')" />
+        </td>
+    </tr>
+</table>
+<input type="submit"  value="{LIHAT}" onclick="frm.xls.value='';frm.ok.value=1;"/>
+<input type="button" value="XLS" onclick="frm.xls.value='yes';frm.ok.value=1;frm.submit();" />
+</form>
+
+<!-- END DYNAMIC BLOCK: xlshide -->
+
+<div class="listing">
+<div class="listwrap">
+<table width="1000" id="mainTable">
+  <thead align="center"> 
+  <tr>
+    <th width="8%">{NO}</th>
+    <th width="8%">{TGL}</th>
+    <th colspan="2" width="8%">{NAMA}</th>
+    <th width="7%">{JUMLAH}</th>
+    <th width="7%">{SATUAN}</th>
+    <th width="8%">{HARGA}</th>
+    <th width="15%">{DISCOUNT}</th>
+    <th width="8%">{HARGABELI}</th>
+    <th width="8%">{SUBTOT}</th>
+  </tr>
+  </thead>
+  <tr>
+	<td colspan="7">{company_name}</td>
+	<td colspan="3">{judul_atas}</td>
+  </tr>
+  <tr>
+    <td colspan="10">{company_phone}</td>
+  </tr>
+  <tr>
+    <td colspan="10">&nbsp;</td>
+  </tr>
+  <tr>
+    <td colspan="10" align="center"><span><strong>{judul_bawah}</strong></span></td>
+  </tr>
+  <tr>
+    <td colspan="4">&nbsp;</td>
+    <td colspan="6">{periode}</td>
+	</tr>
+	<tr>
+    <td colspan="10"></td>
+  </tr>	
+<tbody>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+	<tr>
+  <td colspan="10">{pbf}</td>
+  </tr>
+	<!-- BEGIN DYNAMIC BLOCK: row1 -->
+  <tr>
+    <td>{1}</td>
+    <td>{2}</td>
+	<td>{3}</td>
+    <td>{4}</td>
+    <td>{5} </td>
+    <td>{6}</td>
+    <td>{7}</td>
+    <td>{8}</td>
+    <td>{9}</td>
+    <td>{10}</td>
+  </tr>
+	<!-- END DYNAMIC BLOCK: row1 -->
+  <tr>
+    <td colspan="9">&nbsp;</td>
+  </tr>
+  <tr>
+    <td colspan="4">&nbsp;</td>
+    <td colspan="3">Sub Total - GRN : {code}</td>
+    <td>{tot_discount}</td>
+		<td>&nbsp;</td>
+		<td>{subtotal}</td>
+  </tr>
+  <tr>
+    <td colspan="4">&nbsp;</td>
+    <td colspan="3">PPn</td>
+		<td colspan="2">&nbsp;</td>
+    <td>{ppn}</td>
+  </tr>
+  <tr>
+    <td colspan="10">&nbsp;</td>
+  </tr>
+  <tr>
+    <td colspan="4">&nbsp;</td>
+    <td colspan="3">Materai</td>
+    <td colspan="2">&nbsp;</td>
+    <td>{materai}</td>
+  </tr>
+  <tr>
+    <td colspan="4">&nbsp;</td>
+    <td colspan="3">TOTAL</td>
+    <td colspan="2">&nbsp;</td>
+    <td>{total}</td>
+	</tr>
+  <!-- END DYNAMIC BLOCK: row -->
+		<tr>
+		<td colspan="10">&nbsp;</td>
+	</tr>
+	<tr>
+		<td colspan="10">&nbsp;</td>
+	</tr>
+	<tr>
+    <td colspan="4">&nbsp;</td>
+    <td colspan="3"><strong>{TXTOTAL}</strong></td>
+    <td>{total_discount}</td>
+		<td>&nbsp;</td>
+    <td>{total_all}</td>
+	</tr>
+</tbody>
+</table>
+</div>
+<div class="tableFoot">{PREVNEXT}</div>
+</div>
+<script>
+if(typeof tableScroll == 'function'){tableScroll('mainTable');}
+</script>
+
+<!-- end farmasi_report_penerimaan_obat.html -->

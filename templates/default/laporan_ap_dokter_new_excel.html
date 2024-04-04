@@ -1,0 +1,65 @@
+<!-- start laporan ap dokter new -->
+
+<h1>Report Analysis Doctor Tax</h1>
+
+<h3>Dokter : {VNAMA_DOKTER}</h3>
+<h3>Tahun : {VTAHUNS}</h3>
+
+
+<div class='listing'>
+<table width='100%' border='1'>
+	<tr>
+		<th rowspan="2">BULAN</th>
+		<th rowspan="2">GUARANTI INCOME</th>
+		<th rowspan="2">JASA DOKTER</th>
+		<th rowspan="2">JASA DOKTER KENA PAJAK</th>
+		<th colspan="2">ADD LESS BEFORE TAX</th>
+		<th rowspan="2">TOTAL JASA DOKTER</th>
+		<th rowspan="2">TOTAL JASA DOKTER SETAHUN</th>
+		<th rowspan="2">DPP SETELAH DIPOTONG 50%</th>
+		<th rowspan="2">DPP PPh 21 Kumulatif</th>
+		<th colspan="4">Tarif Pasal 17 ayat (1) huruf a UU PPh (%)</th>
+		<th rowspan="2">Pajak Dokter</th>
+		<th colspan="2">ADD LESS AFTER TAX</th>
+		<th rowspan="2">AP DOKTER SETELAH PAJAK</th>
+		
+	</tr>
+	<tr>
+		<Th>D</Th>
+		<Th>C</Th>
+		<Th>5</Th>
+		<Th>15</Th>
+		<Th>25</Th>
+		<Th>30</Th>
+		<Th>D</Th>
+		<Th>C</Th>
+	</tr>
+	
+	{ISIAN}
+
+	<tr>
+		<Th colspan='18' align='left'>KETENTUAN TARIF PASAL AYA (1) HURUF A UU PPH</Th>
+	</tr>
+	<tr>
+		<td colspan='4' class='label'> DPP PPh 21 Kumulatif <= Rp. 50.000.000,-</td>
+		<td  colspan='14' align='left'> 5%</td>
+	
+	</tr>
+	<tr>
+		<td colspan='4' class='label'> DPP PPh 21 Kumulatif > Rp. 50.000.000,- <= Rp. 250.000.000,- </td>
+		<td colspan='14' align='left'> 15%</td>
+		
+	</tr>
+	<tr>
+		<td colspan='4' class='label'> DPP PPh 21 Kumulatif > Rp. 250.000.000,- <= Rp. 500.000.000</td>
+		<td colspan='14' align='left'> 25%</td>
+	
+	</tr>
+	<tr>
+		<td colspan='4' class='label'> DPP PPh 21 Kumulatif > Rp. 500.000.000,-</td>
+		<td colspan='14' align='left'> 30%</td>
+	
+	</tr>
+</table>
+</div>
+<!-- end laporan ap dokter new -->

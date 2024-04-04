@@ -1,0 +1,74 @@
+<style type="text/css">
+.listing thead th {
+    white-space: nowrap;
+}
+
+.listing tbody td {
+    white-space: nowrap;
+    min-width: 100px;
+}
+</style>
+<!-- <h1>{TITLE}</h1> -->
+<div class="general-container">
+    <form name="frm" id="frm" method="POST" action="?mod=mutu&cmd=lap_ido_add&act=yes&{SID}" class="forms">
+        <header>{TITLE}</header>
+        <div class="padding-10 form-bg">
+            <fieldset class="sxt">
+                <div>
+                    <label for="">Nama Pasien</label>
+                    <input type="text" name="nama" id="nama" value="{nama}">
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label for="">No RM</label>
+                    <input type="text" name="norm" id="norm" value="{norm}">
+                </div>
+            </fieldset>
+        </div>
+        <!-- <table width="100%">
+        <tr>
+            <td class="Label" width="20%">Nama Pasien</td>
+            <td><input type="text" name="nama" id="nama" value="{nama}"></td>
+        </tr>
+        <tr>
+            <td class="Label" width="20%">No RM</td>
+            <td><input type="text" name="norm" id="norm" value="{norm}"></td>
+        </tr>
+    </table> -->
+        <footer>
+            <input class="btn btn-primary" type="submit" name="view" id="view" value="{{CARI}}" />&nbsp;
+            <button class="btn btn-secondary" type="button" onclick="history.back();">KEMBALI</button>
+        </footer>
+    </form>
+    <div class="listing" style="overflow: auto;">
+        <table width="100%" class="typ1 strp">
+            <thead>
+                <tr>
+                    <th width="5%">No</th>
+                    <th width="7%">No. MR</th>
+                    <th>No Registrasi</th>
+                    <th>Nama Pasien</th>
+                    <th>Tgl. Lahir</th>
+                    <th>Umur</th>
+                    <th>Ruang</th>
+                    <th>Fungsi</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- BEGIN DYNAMIC BLOCK: row -->
+                <tr>
+                    <td>{no}</td>
+                    <td>{norm}</td>
+                    <td>{noreg}</td>
+                    <td>{nama}</td>
+                    <td>{tgl}</td>
+                    <td>{umur}</td>
+                    <td>{ruang}</td>
+                    <td align="center"><a href="?mod=mutu&cmd=lap_ido_add_laporan&regpid={regpid}&{MYSID}" onclick="location.replace(this.href);"><input type="button" name="edit" value="INPUT"></a></td>
+                </tr>
+                <!-- END DYNAMIC BLOCK: row -->
+            </tbody>
+        </table>
+    </div>
+</div>

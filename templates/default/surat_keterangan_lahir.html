@@ -1,0 +1,217 @@
+<!-- START: surat_keterangan_lahir_baru.html -->
+
+<style type="text/css">
+    .lng li span { width: 50% !important; }
+
+		.add-colon tr td:nth-of-type(3)::before {
+			content: ': ';
+		}
+</style>
+
+<style type="text/css" media="print">
+    @page { margin: 1cm; padding: 0; }
+    body { padding: 0; }
+    body #previews { padding: 0; }
+</style>
+
+<div id="functions">
+    <ul>
+        <li><a href="#" onClick="window.print();">{{Print}}</a></li>
+        <li><a href="#" onClick="window.close();">{{Close}}</a></li>
+    </ul>
+</div>
+
+<!-- B: Print View -->
+<div id="previews">
+    <div id="logo" style="float: left;">
+        <div style="float: left;"><img src="{RS_LOGO_PRINT}" width="175"></div>
+    </div>
+
+    <div id="lhd" style="border-bottom: none;">
+        <h3 class="ctr">
+            SURAT KETERANGAN LAHIR
+            <span style="font-size: .8em;">No. {VNOMOR_SKL}</span>
+        </h3>
+    </div>
+
+    <div id="ftr" class="tp1">
+			<div class="wpr">
+				<div class="npm" style="font-size: 1.1em; margin: 0 0;">
+					<p style="margin: 0px; font-weight: bold;">Yang bertandatangan di bawah ini:</p>
+				</div>
+			</div>
+    </div>
+
+    <table class="pad add-colon" width="100%">
+			<tr>
+        <td width="1%" align="right">1.</td>
+				<td colspan="3">Penolong Persalinan</td>
+			</tr>
+      <tr align="left">
+        <td></td>
+        <td width="30%" class="label" colspan="2">{{Nama}}</td>
+        <td>{VDOKTER_SKL}</td>
+      </tr>
+      <tr align="left">
+        <td></td>
+        <td class="label" colspan="2">{{Profesi}}</td>
+        <td>{VJABATAN}</td>
+      </tr>
+      <tr align="left">
+        <td></td>
+        <td class="label" colspan="2">{{SIP}}</td>
+        <td>{VSIP}</td>
+      </tr>
+      <tr align="left">
+        <td class="label" colspan="4">&nbsp;</td>
+      </tr>
+			<tr>
+        <td>2.</td>
+				<td colspan="3">Pihak Rumah Sakit</td>
+			</tr>
+      <tr align="left">
+        <td></td>
+        <td class="label" colspan="2">{{Nama}}</td>
+        <td>{VPIHAK_RS}</td>
+      </tr>
+      <tr align="left">
+        <td></td>
+        <td class="label" colspan="2">{{Jabatan}}</td>
+        <td>Direktur Rumah Sakit</td>
+      </tr>
+		</table>
+
+    <div id="ftr" class="tp1">
+			<div class="wpr">
+				<div class="npm" style="font-size: 1.1em; margin: 0 0;">
+					<p style="margin: 0px; font-weight: bold;">Menerangkan dengan sesungguhnya bahwa telah lahir seorang bayi :</p>
+				</div>
+			</div>
+    </div>
+
+    <table class="pad add-colon" width="100%">
+			<tr align="left">
+        <td></td>
+        <td class="label" colspan="2">{{Nama}}</td>
+        <td>{VNAME_BAYI_SKL} </td>
+      </tr>
+			<tr align="left">
+        <td></td>
+        <td class="label" colspan="2">{{No. Rekam Medis}}</td>
+        <td >{NORM_BAYI}</td>
+      </tr>
+			<tr align="left">
+        <td></td>
+        <td class="label" colspan="2">{JNS_KELAMIN}</td>
+        <td>{KEL}</td>
+      </tr>
+			<tr align="left">
+        <td></td>
+        <td class="label" colspan="2">{PANJANG}</td>
+        <td>{VPANJANG} cm </td>
+      </tr>
+      <tr align="left">
+        <td></td>
+        <td class="label" colspan="2">{{Berat Badan}}</td>
+        <td>{VBERAT} gr </td>
+      </tr>
+			<tr align="left">
+        <td></td>
+        <td class="label" colspan="2">{{Cara Persalinan}}</td>
+        <td>{VKELAHIRAN_NORMAL} {VSPONTAN_LABOR_TXT}</td>
+      </tr>
+			<tr align="left">
+        <td></td>
+        <td class="label" colspan="2">{{Kelainan Bawaan}}</td>
+        <td>{VKEL_FISIK}</td>
+      </tr>
+			<tr align="left">
+        <td class="label" colspan="4">&nbsp;</td>
+      </tr>
+			<tr align="left">
+        <td></td>
+        <td class="label" colspan="2">{{Anak dari Ibu}}</td>
+        <td colspan="2"  >{VNAMA_IBU_SKL}</a></td>
+      </tr>
+			<tr align="left">
+        <td></td>
+        <td class="label" colspan="2">{{No. Rekam Medis}}</td>
+        <td colspan="2">{VNORM_IBU}</a></td>
+      </tr>
+      <tr align="left">
+        <td></td>
+        <td class="label" colspan="2">{{NIK/Paspor}}</td>
+        <td colspan="2"  >{VIDCARD_IBU}</a></td>
+      </tr>
+      <tr align="left">
+        <td></td>
+        <td class="label" colspan="2">{{Alamat}}</td>
+        <td colspan="2"  >{VADDR_IBU}</a></td>
+      </tr>
+			<tr align="left">
+        <td class="label" colspan="4">&nbsp;</td>
+      </tr>
+      <tr align="left">
+        <td width="1%" align="right"></td>
+        <td width="30%" class="label" colspan="2">{{Pada Hari}}</td>
+        <td>{VDAYB_BAYI}</td>
+      </tr>
+      <tr align="left">
+        <td></td>
+        <td class="label" colspan="2">{{Tanggal}}</td>
+        <td>{TGLLAHIR}</td>
+      </tr>
+      <tr align="left">
+        <td></td>
+        <td class="label" colspan="2">{{Pukul}}</td>
+        <td>{VPUKUL}</td>
+      </tr>                                    
+      <tr align="left">
+        <td></td>
+        <td class="label" colspan="2">{KELAHIRAN_KE}</td>
+        <td>{VKELAHIRAN_KE}</td>
+      </tr>
+      <tr align="left">
+        <td class="label" colspan="4">&nbsp;</td>
+      </tr>      
+     </table>
+
+		<div style="display: flex; padding: 24px">
+			<table class="pad" width="50%">
+				<tr align="center">
+					<td>
+						<div style="min-height: 30px; width: 60%; text-align: left;">
+							Cibinong, {VTGL_NOW}
+							<br>
+							Penolong Persalinan
+						</div>
+					</td>
+				</tr>
+				<tr align="center">
+					<td>
+						<div style="height: 90px;"></div>
+						( <div style="display: inline-block;">{VDOKTER_SKL}</div> )
+					</td>
+				</tr>
+				<tr align="center">
+				</tr>
+			</table>
+			<table class="pad" width="50%">
+				<tr align="center">
+					<td>
+						<div style="min-height: 30px;">
+							Pihak Rumah Sakit
+						</div>
+					</td>
+				</tr>
+				<tr align="center">
+					<td>
+						<div style="height: 90px;"></div>
+						( <div style="display: inline-block;">{VPIHAK_RS}</div> )
+					</td>
+				</tr>
+			</table>
+		</div>
+</div>
+
+<!-- END: surat_keterangan_lahir_baru.html -->

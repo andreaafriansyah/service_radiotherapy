@@ -1,0 +1,99 @@
+<!-- START progress_note_ip_menu.html -->
+<script language="JavaScript">
+
+function fungsi_bmi()
+{
+	
+	A=document.frm.height_2.value;
+	B=document.frm.weight.value;
+
+	if(A!='' && B!='')
+	{
+		A=A/100;
+	
+		C = B/(A*A);
+		document.frm.bmi.value=C;
+	}
+	
+	
+}
+
+
+
+function chkform_addform(frm)
+{
+//	cat dok
+  if(frm.cat_dokter_s.value!="" || frm.cat_dokter_o.value!="" || frm.cat_dokter_a.value!="" || frm.cat_dokter_p.value!="")
+  {
+	if(frm.doc_id.selectedIndex == 0)
+	{
+		document.frm.button_login.value="{SAVE}";
+		document.frm.button_login.disabled=false;
+		return msgFilterErr('Harap mengisi dokter',frm.doc_id);
+	}
+  }
+// cat peraw  
+  if(frm.cat_perawat_s.value!="" || frm.cat_perawat_o.value!="" || frm.cat_perawat_a.value!="" || frm.cat_perawat_p.value!="")  
+  {
+	  if (frm.perawat_id.selectedIndex == 0)
+	  {
+			document.frm.button_login.value="{SAVE}";
+			document.frm.button_login.disabled=false;
+			return msgFilterErr('Maaf Anda tidak bisa mengisi form inputan perawat',frm.perawat_id);
+	  }
+  }
+  	  
+  if(frm.cat_dokter_s.value=="" && frm.cat_dokter_o.value=="" && frm.cat_dokter_a.value=="" && frm.cat_dokter_p.value=="" && frm.cat_perawat_s.value=="" && frm.cat_perawat_o.value=="" && frm.cat_perawat_a.value=="" && frm.cat_perawat_p.value=="" && frm.doc_id.selectedIndex == 0 && frm.perawat_id.selectedIndex == 0)
+  {
+	  	window.alert('Form Harap diisi');
+		document.frm.button_login.value="{SAVE}";
+		document.frm.button_login.disabled=false;
+	return false;
+  }
+	frm.submit();
+}
+
+function disable_form(frm)
+{		
+		alert('Anda Tidak Bisa Input Data Untuk Registrasi Pasien yang Lalu !');
+		frm.button_login.disabled=true;
+}
+function disable_form_confirm(frm)
+{		
+		alert('ANDA TIDAK BISA MENAMBAHKAN PENULISAN SOAP VISITE DOKTER,\n TAGIHAN SUDAH DIVALIDASI OLEH BAGIAN KEUANGAN \n SILAHKAN HUBUNGI BAGIAN KEUANGAN !');
+		frm.cat_dokter_s.disabled=true;
+		frm.cat_dokter_o.disabled=true;
+		frm.cat_dokter_a.disabled=true;
+		frm.cat_dokter_p.disabled=true;
+		frm.doc_id.disabled=true;
+//		frm.button_login.disabled=true;
+		frm.Hapus.disabled=true;
+}
+</SCRIPT>
+<ul class="tab">
+    <li>
+    	<a href="?mod=patient_ops_select_catper&regpid={VREGPID}&pid={VPID}&{SID}" target="maincontent" {CURRENT_SOAP}><!--img src="images/icons/soap/soap.png" width="14" height="12" /-->SOAP</a>
+    </li>
+    <li>
+				<a href="?mod=patient_keseimbangan_cairan&regpid={VREGPID}&pid={VPID}&{SID}" target="maincontent" {CURRENT_GRAFIK}><!--img src="images/icons/soap/grafik.png" width="14" height="12" /-->{GRAFIK_KESEIMBANGAN}</a>
+    </li>
+    <li>
+    	<a href="?mod=patient_diagnosa_diet&cmd=patient_diagnosa_diet&regpid={VREGPID}&pid={VPID}&{SID}" target="maincontent" {CURRENT_DIET}><!--img src="images/icons/soap/diagnosa.png" width="14" height="12" /-->{DIAGNOSA_DIET}</a>
+    </li>
+    <li>
+    	<a href="?mod=patient_ops_select_diagnosa_perawat&regpid={VREGPID}&pid={VPID}&{SID}" target="maincontent" {CURRENT_CATAT}><!--img src="images/icons/soap/catatan.png" width="14" height="12" /-->{CATATAN_PERAWATAN}</a>
+    </li>
+    <li>
+    	<a href="?mod=patient_ops_input_his&regpid={VREGPID}&pid={VPID}&{SID}" target="maincontent" {CURRENT_HIS}><!--img src="images/icons/soap/his.png" width="14" height="12" /-->{HIS_INPUT}  </a>
+    </li>
+    <li>
+    	<a href="?mod=grafik_vital&cmd=daftar_kontrol_istimewa&regpid={VREGPID}&pid={VPID}&{SID}" target="maincontent" {CURRENT_KONTROL}><!--img src="images/icons/soap/kontrol.png" width="14" height="12" /--> {KONTROL_ISTIMEWA}  </a>
+    </li>
+    <li>
+    	<a href="?mod=patient_ops_select_r2pp&regpid={VREGPID}&pid={VPID}&{SID}" target="maincontent" {CURRENT_RESUME} onClick="NewWindow(this.href,'resume','800','700','yes');return false;"><!--img src="images/icons/soap/kontrol.png" width="14" height="12" /--> {RESUME_MEDIS}  </a>
+    </li>
+    <li>
+    	<a href="?mod=patient_outpatient_resepe_inap&type_data=3&regpid={VREGPID}&pid={VPID}&{SID}" target="maincontent" {CURRENT_RESEP}><!--img src="images/icons/soap/kontrol.png" width="14" height="12" /--> {RESEP ELEKTRONIK}  </a>
+    </li>
+</ul>
+<!-- END progress_note_ip_menu.html -->

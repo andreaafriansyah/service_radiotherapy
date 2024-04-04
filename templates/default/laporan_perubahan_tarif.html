@@ -1,0 +1,145 @@
+<!-- START: laporan_perubahan_tarif.html -->
+<style type="text/css">
+  #datesel select
+  {
+    float: left;
+    width: 25%;
+  }
+
+  #datesel select:nth-child(2)
+  {
+    width: 50%;
+  }
+</style>
+
+<script type="text/javascript">
+  function search (tipe)
+  {
+    if (tipe == 'xls')
+    {
+      $('#xls').val('t');      
+      $('#flt').attr('action', '?mod=histori_tarif_nh&cmd=laporan_perubahan_tarif&{sid}');
+      $('#flt').submit();
+    }
+    else
+    {
+      $('#xls').val('');
+      $('#flt').submit();
+    }
+  }
+
+  function _print ()
+  {
+    var url = 'cetak.php?mod=histori_tarif_nh&cmd=laporan_perubahan_tarif';
+		url += '&'+$('#flt').serialize();
+    url += '&is_print=1';
+
+    popFullScreen(url);
+  }
+</script>
+
+<div class="general-container">
+  <form name="flt" id="flt" method="POST" action="" class="forms">
+    <input type="hidden" name="xls" id="xls" value="" />
+
+    <header>{{Laporan Perubahan Tarif}}</header>
+
+    <div class="padding-10 form-bg">
+      <fieldset class="sxt">
+        <div>
+          <label class="float-fix">Periode</label>
+          <input class="float" style="width: 30%" id="tgl1" type="text" value="{tgl1}" readonly="readonly" maxlength="10" size="10" name="tgl1">
+          <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+          <span class="float" style="margin: 5px 10px;">s/d</span>
+          <input class="float" style="width: 30%" id="tgl2" type="text" value="{tgl2}" readonly="readonly" maxlength="10" size="10" name="tgl2">
+          <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl2', 'dd-mm-y')"></span>
+        </div>
+      </fieldset>
+      <fieldset class="sxt">
+        <div>
+          <label class="float-fix">Periode Tarif</label>
+          {cbPeriodeTarif}
+        </div>
+      </fieldset>
+      <fieldset class="sxt">
+        <div>
+          <label class="float-fix">Group Tarif</label>
+          {cbGroup}
+        </div>
+      </fieldset>
+      <fieldset class="sxt">
+        <div>
+          <label class="float-fix">Kelas</label>
+          {cbClass}
+        </div>
+      </fieldset>
+      <fieldset class="thd">
+        <div>
+          <label class="float-fix">Barang</label>
+          <input class="float" id="key" type="text" value="{key}" name="key">
+        </div>
+      </fieldset>
+    </div>
+
+    <footer>
+      <input class="btn btn-secondary" type="button" value="{{Print}}" onclick="_print();" />
+      <input class="btn btn-secondary" type="button" value="{{XLS}}" onclick="search('xls');" />
+      <input class="btn btn-primary" type="button" value="{{Search}}" onclick="search('html');" />
+    </footer>
+  </form>
+
+  <table width="100%" class="typ1 strp">
+    <thead>
+      <tr>
+        <th rowspan="2">{{No}}</th>
+        <th rowspan="2">{{Kode Barang}}</th>        
+        <th rowspan="2">{{Nama Barang}}</th>
+        <th rowspan="2">{{Periode Tarif}}</th>
+        <th rowspan="2">{{Group Tarif}}</th>
+        <th rowspan="2">{{Kelas}}</th>        
+        <th colspan="4">{{Data Harga Lama}}</th>
+        <th colspan="4">{{Data Harga Baru}}</th>
+        <th rowspan="2">{{User}}</th>
+        <th rowspan="2">{{Tanggal Edit}}</th>                
+      </tr>
+      <tr>
+        <th>{{HNA}}</th>
+        <th>{{Margin (%)}}</th>
+        <th>{{Margin (Rp)}}</th>
+        <th>{{Harga Jual}}</th>
+        <th>{{HNA}}</th>
+        <th>{{Margin (%)}}</th>
+        <th>{{Margin (Rp)}}</th>
+        <th>{{harga Jual}}</th>
+      </tr>
+    </thead>
+    <tbody>
+      <!-- BEGIN DYNAMIC BLOCK: row -->
+      <tr>
+        <td>{no}</td>
+        <td>{kode_brg}</td>
+        <td>{nama_brg}</td>
+        <td>{periode_name}</td>
+        <td>{fgname}</td>
+        <td>{class_name}</td>
+        <td>{hna}</td>
+        <td>{margin_persen}</td>
+        <td>{margin_rp}</td>
+        <td>{selling}</td>
+        <td>{hna_new}</td>
+        <td>{margin_persen_new}</td>
+        <td>{margin_rp_new}</td>
+        <td>{selling_new}</td>
+        <td>{userby}</td>
+        <td>{createtime}</td>
+      </tr>
+      <!-- END DYNAMIC BLOCK: row -->
+    </tbody>    
+    <tfoot>
+      <tr>
+        <td colspan="16" class="paging">{PREVNEXT}</td>
+      </tr>
+    </tfoot>
+  </table>
+</div>
+<!-- END: laporan_perubahan_tarif.html -->

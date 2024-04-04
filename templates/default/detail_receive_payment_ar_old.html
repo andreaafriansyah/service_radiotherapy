@@ -1,0 +1,35 @@
+<!-- B: detail_receive_payment_ar.html -->
+<h1>{TITLE} </h1>
+<div class="listing">
+  <table width="100%">
+    <tr>
+      <th colspan="2">No.</th>
+      <th>{No. Bill}</th>
+      <th>{Tanggal}</th>
+      <th>{Nama Pasien}</th>
+      <th>{Jumlah Tagihan}</th>
+      <th>{Jumlah Payment}</th>
+    </tr>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    {MYPAYMENT}
+    <tr>
+      <td>&nbsp;</td>
+      <td>{VNO}</td>
+      <td>{VBill}</td>
+      <td>{VTanggal}</td>
+      <td>{VNamaPasien}</td>
+      <td align="right">{VJumlahTagihan}</td>
+      <td align="right">{VJumlahPayment}</td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+	<tfoot>
+	<tr>
+		<td colspan="5" align="center"><b>T O T A L</b></td>
+		<td align="right"><b>{VtotJmlTagihan}</b></td>
+		<td align="right"><b>{VtotJmlPayment}</b></td>
+	</tr>
+	</tfoot>
+  </table>
+</div>
+
+<!-- B: detail_receive_payment_ar.html -->

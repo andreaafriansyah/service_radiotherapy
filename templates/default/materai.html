@@ -1,0 +1,69 @@
+<!-- start materai -->
+<div class="general-container">
+
+    <form name="frmadd" id="frmadd" action="?mod=masterdata_materai&cmd=view_masterdata_materai&act=add&{SID}" method="post" enctype="multipart/form-data" class="forms">
+        <header>{TITLE}</header>
+        <div class="padding-10 form-bg">
+            <fieldset class="hlf">
+                <div>
+                    <label>{Periode}</label>
+                    {CMBPERIODE}
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>Min</label>
+                    <input name="addmin" type="text" value="0" />
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>Max</label>
+                    <input name="addmax" type="text" value="0" />
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>Biaya</label>
+                    <input name="addbiaya" type="text" value="0" />
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <input class="btn btn-primary" name="submit" type="submit" value="Simpan" />
+        </footer>
+    </form>
+
+    <form name="frmupdate" action="?mod=masterdata_materai&cmd=view_masterdata_materai&act=update&{SID}" method="post" class="forms">
+        <header>{TITLELIST}</header>
+        <table width="100%" class="typ1 strp">
+            <thead>
+                <tr>
+                    <th>{BiayaMaterai}</th>
+                    <th width="15%">Min</th>
+                    <th width="15%">Max</th>
+                    <th width="15%">Biaya</th>
+                    <th width="5%"></th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- BEGIN DYNAMIC BLOCK: row -->
+                <tr>
+                    <td>{VPeriode}</td>
+                    <td><input name="min[{MATID}]" type="text" value="{VMIN}" /></td>
+                    <td><input name="max[{MATID}]" type="text" value="{VMAX}" /></td>
+                    <td><input name="biaya[{MATID}]" type="text" value="{VBIAYA}" /></td>
+                    <td>
+                        <input class="btn btn-small btn-default" name="del" type="button" value="Delete" onclick="if(confirm('Anda yakin hapus biaya matarai ini??')) window.location.replace('?mod=masterdata_materai&cmd=view_masterdata_materai&act=delete&matid={MATID}&{SID}');" />
+                    </td>
+                </tr>
+                <!-- END DYNAMIC BLOCK: row -->
+            </tbody>
+        </table>
+        <footer>
+            <input class="btn btn-primary" name="submit" type="submit" value="Update" />
+        </footer>
+    </form>
+
+</div>
+<!-- end materai -->

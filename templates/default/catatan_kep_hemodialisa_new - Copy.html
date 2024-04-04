@@ -1,0 +1,699 @@
+<!--start catatan_kep_hemodialisa.html-->
+
+<style type="text/css">
+
+table tr td input {
+border:none;
+border-bottom:#000 dotted 1px;
+}
+
+</style>
+
+<script>
+
+$(document).ready(function() {
+{ROW}
+
+	$('#addrow').click(function() {
+		addRow('','','','','','','','','','','');
+	});
+
+
+});
+//		function addRow(tableID) {
+
+		function addRow(jam,ob,tekvena,tmp,uf,td,nadi,suhu,heparin,ptt,penyulit) {
+
+			var table = document.getElementById("tbl_hd");
+
+			var rowCount = table.rows.length;
+			var row = table.insertRow(rowCount);
+
+			var cell1 = row.insertCell(0);
+			var element1 = document.createElement("input");
+			element1.type = "checkbox";
+			element1.name="chkbox[]";
+			cell1.appendChild(element1);
+
+
+			var cell1 = row.insertCell(1);
+			cell1.innerHTML = "<input type='text' name='jam["+rowCount+"]' value='"+jam+"'  style='width:90%'>";
+
+
+			var cell2 = row.insertCell(2);
+			cell2.innerHTML = "<input type='text' name='ob["+rowCount+"]' value='"+ob+"' style='width:90%'>";
+
+			var cell3 = row.insertCell(3);
+			cell3.innerHTML = "<input type='text' name='tekvena["+rowCount+"]' value='"+tekvena+"' style='width:90%'>";
+
+			var cell4 = row.insertCell(4);
+			cell4.innerHTML = "<input type='text' name='tmp["+rowCount+"]' value='"+tmp+"' style='width:90%'>";
+
+			var cell5 = row.insertCell(5);
+			cell5.innerHTML = "<input type='text' name='uf["+rowCount+"]' value='"+uf+"' style='width:90%'>";
+
+			var cell6 = row.insertCell(6);
+			cell6.innerHTML = "<input type='text' name='td["+rowCount+"]' value='"+td+"' style='width:90%'>";
+
+			var cell7 = row.insertCell(7);
+			cell7.innerHTML = "<input type='text' name='nadi["+rowCount+"]' value='"+nadi+"' style='width:90%'>";
+
+			var cell8 = row.insertCell(8);
+			cell8.innerHTML = "<input type='text' name='suhu["+rowCount+"]' value='"+suhu+"' style='width:90%'>";
+
+			var cell9 = row.insertCell(9);
+			cell9.innerHTML = "<input type='text' name='heparin["+rowCount+"]' value='"+heparin+"' style='width:90%'>";
+
+			var cell10 = row.insertCell(10);
+			cell10.innerHTML = "<input type='text' name='ptt["+rowCount+"]' value='"+ptt+"' style='width:90%'>";
+
+			var cell11 = row.insertCell(11);
+			cell11.innerHTML = "<input type='text' name='penyulit["+rowCount+"]' value='"+penyulit+"' style='width:90%'>";
+	
+
+		}
+
+		function deleteRow(tableID) {
+			try {
+			var table = document.getElementById(tableID);
+			var rowCount = table.rows.length;
+
+				for(var i=0; i<rowCount; i++) {
+				var row = table.rows[i];
+				var chkbox = row.cells[0].childNodes[0];
+				if(null != chkbox && true == chkbox.checked) {
+					table.deleteRow(i);
+					rowCount--;
+					i--;
+				}
+
+
+			}
+			}catch(e) {
+				alert(e);
+			}
+		}
+
+
+function tampilpage1()
+{
+	document.getElementById('page1').style.display = '';
+	document.getElementById('page2').style.display = 'none';
+}
+
+function tampilpage2()
+{
+	document.getElementById('page1').style.display = 'none';
+	document.getElementById('page2').style.display = '';
+}
+
+</script>
+
+<form name="frm" method="post" action="?mod=hemodialisa_nomenu&cmd=hemodialisa_catper_actnew&{MYSID}">
+
+<input name="hcpid" type="hidden" id="hcpid" value="{vhcpid}"> 
+<input name="pid" type="hidden" id="pid" value="{vpid}">
+<input name="regpid" type="hidden" id="regpid" value="{vregpid}">
+<input name="jmid" type="hidden" id="jmid" value="{vjmid}">
+<input name="ptid" type="hidden" id="ptid" value="{vptid}" />
+<input name="hhepid" type="hidden" id="hhepid" value="{vhhepid}" />
+<input name="page1" type="button" value="&nbsp;&nbsp;&nbsp;Page 1&nbsp;&nbsp;&nbsp;" onclick="tampilpage1()" />
+<input name="page2" type="button" value="&nbsp;&nbsp;&nbsp;Page 2&nbsp;&nbsp;&nbsp;" onclick="tampilpage2()" />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+<input name="btnprint" type="submit" value="Print" />
+<br /><br />
+
+<div id="page1" >
+
+<div align="right" style="text-align:left; width:50%; float:right">
+
+<h1 style="margin:auto">HASIL DIALISA HARIAN</h1>
+<table width="100%" border="0">
+  <tr>
+    <td>Nama</td>
+    <td>: {VNAMAPASIEN}</td>
+    <td>No. RM</td>
+    <td>: {VNORM}</td>
+  </tr>
+  <tr>
+    <td>Tanggal</td>
+    <td colspan="3">: 
+      <input type="text" name="tglstart" id="tglstart" size="10" readonly="readonly" value="{VSTART}"/>
+      <img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tglstart', 'dd-mm-y')" /></td>
+    </tr>
+</table>
+
+</div>
+
+<div style="clear:both">
+<H3>PEMERIKSAAN DARAH PRA - DIALISA</H3>
+</div>
+<table width="100%" border="0">
+  <tr>
+    <td width="5" class="label">1</td>
+    <td width="50" class="label">KELUHAN</td>
+    <td width="85%"><input type="text" name="keluhan" value="{VKELUHAN}" width="99%" size="99%" style="border:none; border-bottom:#000 dotted 1px;width:95%"/></td>
+  </tr>
+  <tr>
+    <td class="label">2</td>
+    <td class="label">PEMR FISIK</td>
+    <td>
+<input type="radio" name="pfisik"  id="pfisika" value="jvp"  {VPFISIKA}/>JVP 
+	<input type="text" name="jvptext" value="{VPFISIKJVP}" style="border:none; border-bottom:#000 dotted 1px; width:50px" />cm
+<input type="radio" name="pfisik" id="pfisik" value="dehidrasi" {VPFISIKB}/> dehidrasi
+<input type="radio" name="pfisik" id="pfisik" value="overhidrasi"  {VPFISIKC}/> overdehidrasi
+<input type="radio" name="pfisik" id="pfisik" value="other"  {VPFISIKD}/> 
+	<input type="text" name="othertext" value="{VPFISIKOTHER}" style="border:none; border-bottom:#000 dotted 1px; width:100px" />
+
+</td>
+  </tr>
+  <tr>
+    <td class="label">&nbsp;</td>
+    <td class="label">Keadaan umum</td>
+    <td>
+<input type="radio" name="kumum" value="baik" {VKUMUMA} />  Baik  
+<input type="radio" name="kumum" value="sedang" {VKUMUMB}/>  Sedang  
+<input type="radio" name="kumum" value="buruk" {VKUMUMC}/>   Buruk 
+<input type="radio" name="kumum" value="pre-koma" {VKUMUMD}/>  Pre-Koma  
+<input type="radio" name="kumum" value="other" {VKUMUME}/> <input type="text" name="kumumothertext" value="{VKEADAANUMUMOTHER}" size="20px" style="border:none; border-bottom:#000 dotted 1px" />   
+    </td>
+  </tr>
+  <tr>
+    <td class="label">&nbsp;</td>
+    <td class="label">Respirasi</td>
+    <td>
+<input type="radio" name="respirasi" value="normal" {VRESA} />  Normal  
+<input type="radio" name="respirasi" value="asidosis" {VRESB}/>  Asidosis  
+<input type="radio" name="respirasi" value="frekw" {VRESC}/>  Frekw : <input type="text" name="respirasifrekw" value="{VRESFREK}" size="20px" style="border:none; border-bottom:#000 dotted 1px" />  
+Sifat : <input type="text" name="respirasisifat" value="{VRESSIFAT}" size="20px" style="border:none; border-bottom:#000 dotted 1px" />  
+    </td>
+  </tr>
+  <tr>
+    <td class="label">&nbsp;</td>
+    <td class="label">Nadi</td>
+    <td>
+	<input type="radio" name="nadi" value="normal" {VNADA} />  Normal      
+	<input type="radio" name="nadi" value="ireguler" {VNADB}/>  Ireguler      
+<input type="radio" name="nadi" value="frekw" {VNADC}/>  Frekw : <input type="text" name="nadifrekw" value="{VNADIFREK}" size="20px" style="border:none; border-bottom:#000 dotted 1px" />  
+Sifat : <input type="text" name="nadisifat" value="{VNADISIFAT}" size="20px" style="border:none; border-bottom:#000 dotted 1px" />  
+    </td>
+  </tr>
+  <tr>
+    <td class="label">&nbsp;</td>
+    <td class="label">Pemr ORGAN</td>
+    <td>
+    <input type="text" name="perorgan" value="{VORGAN}" size="100%"  style="border:none; border-bottom:#000 dotted 1px; width:95%"/>
+    </td>
+  </tr>
+  <tr>
+    <td class="label">3</td>
+    <td class="label">KESIMPULAN</td>
+    <td>
+    <input type="text" name="kesimpulan" value="{VKESIMPULAN}" size="100%" style="border:none; border-bottom:#000 dotted 1px;width:95%" />    
+    </td>
+  </tr>
+</table>
+
+<H3 style="text-decoration:underline">Prescription for HD</H3>
+
+<table width="100%">
+  <tr>
+    <td colspan="6" class="group">DIALISA</td>
+  </tr>
+  <tr>
+    <td class="label" width="16%"> Dialisis Ke : </td>
+    <td width="29%"><input id="dialisis" name="dialisis_ke" value="{VDIALISIS}" maxlength="50" />    </td>
+    <td class="label" width="13%"> Mesin	Nomor	: </td>
+    <td width="13%"><input id="mesin"  name="mesin" width="30" value="{VMESIN}" /></td>
+    <td width="7%">Mulai Jam</td>
+    <td width="22%"><select name="jamulai">
+      {VHH}
+    </select>
+:
+<select name="menitmulai">
+  {VMM}
+</select></td>
+  </tr>
+  <tr>
+    <td class="label">Tipe Ginjal</td>
+    <td><input id="tipeginjal" name="tipeginjal" value="{VGINJAL}" maxlength="50" /> (N/R)</td>
+    <td class="label">  Selesai</td>
+    <td colspan="3"><input type="text" name="tglend" id="tglend" size="10" readonly="readonly" value="{VEND}"/>
+      <img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tglend', 'dd-mm-y')" /></td>
+    </tr>
+  <tr>
+    <td >&nbsp;</td>
+    <td>&nbsp;</td>
+    <td class="label"><span class="label">(A)</span> &nbsp; &nbsp; &nbsp;Lama</td>
+    <td colspan="3"><input id="a" name="lama" value="{VLAMA}" maxlength="50" />
+    (jam/menit)</td>
+  </tr>
+  <tr>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+    <td class="label"><span class="label">(B)</span>&nbsp; &nbsp; &nbsp;TMP / UF</td>
+    <td colspan="3"><input id="b" name="tmp" value="{VTMP}" maxlength="50" />
+      &nbsp;Qb.&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:
+      <input id="qb" name="uf" value="{VUF}" maxlength="50" /></td>
+  </tr>
+  <tr>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+    <td class="label"><span class="label">(AB)</span> &nbsp;BBKering</td>
+    <td colspan="3"><input id="ab" name="bbkering" value="{VBBKERING}" maxlength="50" />
+      &nbsp;Kg
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Tek. Vena 
+: 
+<input id="qb" name="tekvena" value="{VVENA}" maxlength="50" />    </td>
+  </tr>
+  <tr>
+    <td class="label">Dialisa</td>
+    <td colspan="5">
+      <input type="radio" name="dialisa" value="asetat" {VDIALISAA}/>  asetat<br>
+      <input type="radio" name="dialisa" value="bikarbonat" {VDIALISAB}/>  bikarbonat 
+      &nbsp;&nbsp;<input type="text" name="bikarbonattext" value="{VBKARBON}" style="border:none; border-bottom:#000 dotted 1px;"/> meg/L BB &nbsp;&nbsp;&nbsp;&nbsp;Pasca HD y.l 
+      &nbsp;&nbsp;<input type="text" name="bbpascahd" value="{VBKARBONP}" style="border:none; border-bottom:#000 dotted 1px;" /> Kg<br>
+      <input type="radio" name="dialisa" value="asetat + bik. nat" {VDIALISAC}/>  asetat + bik. nat<br>
+      <input type="radio" name="dialisa" value="kalsium" {VDIALISAD} />  Kalsium (K)<br>
+      
+      
+    </td>
+    </tr>
+  <tr>
+    <td class="label">Jenis Dialisa</td>
+    <td>
+    <input type="radio" name="jenisdialisa" value="1" {VJDIALA}/> single needle<br>
+    <input type="radio" name="jenisdialisa" value="2" {VJDIALB}/> double<br>
+    <input type="radio" name="jenisdialisa" value="3" {VJDIALC}/> Lain Lain : <input type="text" name="jenisdialisalain" value="{VDIALAIN}" style="border:none; border-bottom:#000 dotted 1px;" /></td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+  </tr>
+  <tr>
+    <td class="label">Conductivity</td>
+    <td><input type="text" name="conductivity" value="{VCONDUCT}" style="border:none; border-bottom:#000 dotted 1px;" /> 
+    ms</td>
+    <td colspan="4" rowspan="4" align="center">
+    
+    <table width="60%">
+      <tr align="center">
+        <td>&nbsp;</td>
+        <td class="label">Pra HD</td>
+        <td class="label">Pasca HD</td>
+      </tr>
+      <tr>
+        <td class="label">Berat badan ( Kg )</td>
+        <td><input type="text" name="prahd_bb" value="{PRA_BB}" style="border:none; border-bottom:#000 dotted 1px;" /></td>
+        <td><input type="text" name="pascahd_bb" value="{PASCA_BB}" style="border:none; border-bottom:#000 dotted 1px;" /></td>
+      </tr>
+      <tr>
+        <td class="label">Tek Darah (mmHg)</td>
+        <td><input type="text" name="prahd_tekdarah" value="{PRA_TEKDA}" style="border:none; border-bottom:#000 dotted 1px;" /></td>
+        <td><input type="text" name="pascahd_tek_darah" value="{PASCA_TEKDA}" style="border:none; border-bottom:#000 dotted 1px;" /></td>
+      </tr>
+      <tr>
+        <td class="label">HB (gr %)</td>
+        <td><input type="text" name="prahd_hb" value="{PRA_HB}" style="border:none; border-bottom:#000 dotted 1px;" /></td>
+        <td><input type="text" name="pascahd_hb" value="{PASCA_HB}" style="border:none; border-bottom:#000 dotted 1px;" /></td>
+      </tr>
+      <tr>
+        <td class="label">Lekosit</td>
+        <td><input type="text" name="prahd_lekosit" value="{PRA_LEK}" style="border:none; border-bottom:#000 dotted 1px;" /></td>
+        <td><input type="text" name="pascahd_lekosit" value="{PASCA_LEK}" style="border:none; border-bottom:#000 dotted 1px;" /></td>
+      </tr>
+      <tr>
+        <td class="label">Urea N ( mg % )</td>
+        <td><input type="text" name="prahd_urea" value="{PRA_UREA}" style="border:none; border-bottom:#000 dotted 1px;" /></td>
+        <td><input type="text" name="pascahd_urea" value="{PASCA_UREA}" style="border:none; border-bottom:#000 dotted 1px;" /></td>
+      </tr>
+      <tr>
+        <td class="label">Kreatinin ( mg % )</td>
+        <td><input type="text" name="prahd_kreatinin" value="{PRA_KREA}" style="border:none; border-bottom:#000 dotted 1px;" /></td>
+        <td><input type="text" name="pascahd_kreatinin" value="{PASCA_KREA}" style="border:none; border-bottom:#000 dotted 1px;" /></td>
+      </tr>
+      <tr>
+        <td class="label">Na (Meg/1 )</td>
+        <td><input type="text" name="prahd_na" value="{PRA_NA}" style="border:none; border-bottom:#000 dotted 1px;" /></td>
+        <td><input type="text" name="pascahd_na" value="{PASCA_NA}" style="border:none; border-bottom:#000 dotted 1px;" /></td>
+      </tr>
+      <tr>
+        <td class="label">K (Meg/1 )</td>
+        <td><input type="text" name="prahd_k" value="{PRA_K}" style="border:none; border-bottom:#000 dotted 1px;" /></td>
+        <td><input type="text" name="pascahd_k" value="{PASCA_K}" style="border:none; border-bottom:#000 dotted 1px;" /></td>
+      </tr>
+    </table></td>
+    </tr>
+  <tr>
+    <td colspan="2" class="group">HEPRARINISASI</td>
+  </tr>
+  <tr>
+    <td colspan="2" class="label">INTERMITEN ( I )</td>
+    </tr>
+  <tr>
+    <td colspan="2" align="center">
+    
+    <table width="95%" border="0">
+      <tr>
+        <td width="34%" class="label">Dosis Awal</td>
+        <td width="21%">: <input type="text" name="dosisawalintermiten" style="border:none; border-bottom:#000 dotted 1px; width:50px" value="{DOSISAWAL}"/>
+          U.</td>
+        <td width="18%" class="label">Jam Ke 1</td>
+        <td width="27%">
+ : 
+ <input type="text" name="jam1" style="border:none; border-bottom:#000 dotted 1px; width:50px"  value="{JAM1}"/> U.        </td>
+      </tr>
+      <tr>
+        <td class="label">Jam ke 2</td>
+        <td>: 
+          <input type="text" name="jam2" style="border:none; border-bottom:#000 dotted 1px; width:50px"  value="{JAM2}"/>
+U. </td>
+        <td class="label">Jam ke 3</td>
+        <td>: 
+          <input type="text" name="jam3" style="border:none; border-bottom:#000 dotted 1px; width:50px"  value="{JAM3}"/>
+U. </td>
+      </tr>
+      <tr>
+        <td class="label">Jam ke 4</td>
+        <td>: 
+          <input type="text" name="jam4" style="border:none; border-bottom:#000 dotted 1px; width:50px" value="{JAM4}" />
+U. </td>
+        <td class="label">Jam Ke 5</td>
+        <td>: 
+          <input type="text" name="jam5" style="border:none; border-bottom:#000 dotted 1px; width:50px"  value="{JAM5}"/>
+U. </td>
+      </tr>
+      <tr>
+        <td class="label">Jam ke 6</td>
+        <td>: 
+          <input type="text" name="jam6" style="border:none; border-bottom:#000 dotted 1px; width:50px"  value="{JAM6}"/>
+U. </td>
+        <td class="label">Jam ke <input type="text" name="jamkelain" style="border:none; border-bottom:#000 dotted 1px; width:30px"  value="{JAMKE}"/></td>
+        <td>: 
+          <input type="text" name="jamlain" style="border:none; border-bottom:#000 dotted 1px; width:50px"  value="{JAMLAIN}"/>
+U. </td>
+      </tr>
+      <tr>
+        <td class="label">KONTINU (k)</td>
+        <td colspan="3">:
+          <input type="text" name="kontinu" style="border:none; border-bottom:#000 dotted 1px; width:90%" value="{KONTINU}" /></td>
+        </tr>
+      <tr>
+        <td class="label">Dosis Awal</td>
+        <td>: 
+          <input type="text" name="dosis_awal_kontinu" style="border:none; border-bottom:#000 dotted 1px; width:50px" value="{DOSKON}" />
+U. </td>
+        <td colspan="2"><input type="text" name="dosis_awal_kontinu2" style="border:none; border-bottom:#000 dotted 1px; width:50px" value="{KONTINU2}"  />
+U. /jam</td>
+        </tr>
+      <tr>
+        <td class="label">REGIONAL (R)</td>
+        <td colspan="3">: 
+          <input type="text" name="regional" style="border:none; border-bottom:#000 dotted 1px; width:90%" value="{REGIONAL}" />
+U. </td>
+        </tr>
+      <tr>
+        <td class="label">Heparin</td>
+        <td colspan="3">:
+          <input type="text" name="heparin" style="border:none; border-bottom:#000 dotted 1px; width:90%" value="{HEPARIN}" />
+          ml</td>
+        </tr>
+      <tr>
+        <td class="label">Protamin S</td>
+        <td colspan="3">:
+          <input type="text" name="protamin" style="border:none; border-bottom:#000 dotted 1px; width:90%" value="{PROTAMIN}" /></td>
+        </tr>
+      <tr>
+        <td class="label">Free Heparin</td>
+        <td colspan="3">:
+          <input type="text" name="free_heparin" style="border:none; border-bottom:#000 dotted 1px; width:90%" value="{FREEHEPARIN}" /></td>
+        </tr>
+      <tr>
+        <td class="label">Blood Access</td>
+        <td colspan="3">:
+          <input type="text" name="blood_access" style="border:none; border-bottom:#000 dotted 1px; width:90%" value="{BA}"/></td>
+      </tr>
+    </table>
+   </td>
+  </tr>
+  </table>
+
+
+<table width="100%" border="0">
+  <tr>
+    <td colspan="4" class="group">PENYULIT SELAMA HD</td>
+  </tr>
+  <tr>
+    <td width="25%"><input type="radio" name="penyulithd" value="1" {PENYUL1}/>Shunt progblem</td>
+    <td width="25%"><input type="radio" name="penyulithd" value="2" {PENYUL2}/>Sakit kepala</td>
+    <td width="25%"><input type="radio" name="penyulithd" value="3" {PENYUL3}/>
+    Sakit Dada</td>
+    <td width="25%"><input type="radio" name="penyulithd" value="4" {PENYUL4}/>
+      Mengigil / Dingin</td>
+  </tr>
+  <tr>
+    <td><input type="radio" name="penyulithd" value="5" {PENYUL5}/>Pendarahan</td>
+    <td><input type="radio" name="penyulithd" value="6" {PENYUL6}/>Mual &amp; Muntah</td>
+    <td><input type="radio" name="penyulithd" value="7" {PENYUL7}/>Aritmia</td>
+    <td><input type="radio" name="penyulithd" value="8" {PENYUL8}/>Panas Badan</td>
+  </tr>
+  <tr>
+    <td><input type="radio" name="penyulithd" value="9" {PENYUL9}/>
+    Pelemahan Umum </td>
+    <td><input type="radio" name="penyulithd" value="10" {PENYUL10}/>
+    Penglihatan Kabur</td>
+    <td><input type="radio" name="penyulithd" value="11" {PENYUL11}/>
+    Hipotensi</td>
+    <td><input type="radio" name="penyulithd" value="12" {PENYUL12}/>
+      Kram Badan</td>
+  </tr>
+  <tr>
+    <td><input type="radio" name="penyulithd" value="13" {PENYUL13}/>
+    Dehidrasi</td>
+    <td><input type="radio" name="penyulithd" value="14" {PENYUL14}/>
+    Muscle Twithing</td>
+    <td><input type="radio" name="penyulithd" value="15" {PENYUL15}/>
+    Hipertensi</td>
+    <td><input type="radio" name="penyulithd" value="16" {PENYUL16}/>
+      Mialgis</td>
+  </tr>
+  <tr>
+    <td><input type="radio" name="penyulithd" value="17" {PENYUL17}/>
+    Pucat</td>
+    <td><input type="radio" name="penyulithd" value="18" {PENYUL18}/>
+    Kejang (seizures)</td>
+    <td><input type="radio" name="penyulithd" value="19" {PENYUL19}/>
+    Lekemia</td>
+    <td><input type="radio" name="penyulithd" value="20" {PENYUL20}/>
+      Lumbago</td>
+  </tr>
+  <tr>
+    <td><input type="radio" name="penyulithd" value="21" {PENYUL21}/>
+    Gatal-gatal</td>
+    <td><input type="radio" name="penyulithd" value="22" {PENYUL22}/>
+    Koma</td>
+    <td><input type="radio" name="penyulithd" value="23" {PENYUL23}/>
+    Perikarditis</td>
+    <td><input type="radio" name="penyulithd" value="24" {PENYUL24}/>
+      Nyeri Sendi</td>
+  </tr>
+  <tr>
+    <td><input type="radio" name="penyulithd" value="25" {PENYUL25}/>
+    Alergi thd. Dialyzor</td>
+    <td><input type="radio" name="penyulithd" value="26" {PENYUL26}/>
+    Pusing</td>
+    <td><input type="radio" name="penyulithd" value="27" {PENYUL27}/>
+      <input type="text" name="penyulithdlain" style="border:none; border-bottom:#000 dotted 1px; width:50%" value="{PENYULTEXT}" /></td>
+  </tr>
+</table>
+
+
+
+
+
+
+
+
+
+
+<table width="100%" border="0">
+  <tr>
+    <td colspan="4" class="group">PENGOBATAN SELAMA HD</td>
+  </tr>
+  <tr>
+    <td colspan="2"><strong>1. TRANSFUSI DARAH
+      &nbsp;&nbsp;&nbsp;<input type="text" name="transfusi" style="border:none; border-bottom:#000 dotted 1px; width:50px"  value="{TRANSFUSI}"/>&nbsp;&nbsp;
+      Labu</strong></td>
+    <td colspan="2"><strong>2. TERAPI CAIRAN</strong></td>
+    </tr>
+  <tr>
+    <td><strong>&nbsp;&nbsp;&nbsp;&nbsp;Golongan Darah </strong></td>
+    <td>: 
+      <input type="radio" name="goldar" value="a" {GOLDARA}/>
+A
+  <input type="radio" name="goldar" value="b" {GOLDARB}/>
+B
+<input type="radio" name="goldar" value="ab" {GOLDARC}/>
+AB
+<input type="radio" name="goldar" value="o" {GOLDARD}/>
+O</td>
+    <td width="16%"><strong>&nbsp;&nbsp;&nbsp;&nbsp;Na CL 0,9 %</strong></td>
+    <td width="11%">: <span class="label">
+      <input type="text" name="terapi_nacl9" style="border:none; border-bottom:#000 dotted 1px; width:100px" value="{TERAPI_9}" /> 
+      cc
+    </span></td>
+  </tr>
+  <tr>
+    <td width="10%"><strong>3. OBAT - OBATAN </strong></td>
+    <td width="14%" >: 
+      <input type="text" name="pengobatan_obat" style="border:none; border-bottom:#000 dotted 1px; width:100px" value="{OBATAN}" /></td>
+    <td><strong>&nbsp;&nbsp;&nbsp;&nbsp;Na CL 3 %</strong></td>
+    <td>: <span class="label">
+      <input type="text" name="terapi_nacl3" style="border:none; border-bottom:#000 dotted 1px; width:100px"  value="{TERAPI_3}"/>
+    </span> cc</td>
+  </tr>
+  <tr>
+    <td>&nbsp;&nbsp;&nbsp;&nbsp;
+      <input type="text" name="pengobatan_lain" value="{OBATLAIN}" style="border:none; border-bottom:#000 dotted 1px; width:90%" /></td>
+    <td>: <span class="label">
+      <input type="text" name="pengobatan_lain_isi" value="{OBAT_LAIN_ISI}" style="border:none; border-bottom:#000 dotted 1px; width:100px" />
+    </span></td>
+    <td><strong>&nbsp;&nbsp;&nbsp;&nbsp;Glukosa 40 %</strong></td>
+    <td>: <span class="label">
+      <input type="text" name="terapi_glukosa" style="border:none; border-bottom:#000 dotted 1px; width:100px" value="{TERAPI_GLU}"/>
+    </span> cc</td>
+  </tr>
+  <tr>
+    <td>&nbsp;&nbsp;&nbsp;&nbsp;<input type="text" value="{OBATLAIN2}" name="pengobatan_lain2" style="border:none; border-bottom:#000 dotted 1px; width:90%" /></td>
+    <td>: <span class="label">
+      <input type="text" value="{OBAT_LAIN_ISI2}" name="pengobatan_lain2_isi" style="border:none; border-bottom:#000 dotted 1px; width:100px" />
+    </span></td>
+    <td><strong><span class="label">
+      </span>&nbsp;&nbsp;&nbsp;&nbsp;<span class="label">
+      <input type="text" name="terapi_lainnya" style="border:none; border-bottom:#000 dotted 1px; width:100px"  value="{TERAPI_LAIN}"/>
+      </span> %</strong></td>
+    <td>: <span class="label">
+      <input type="text" name="terapi_lainnya_isi" style="border:none; border-bottom:#000 dotted 1px; width:100px" value="{TERAPI_LAIN_ISI}" />
+    </span> cc</td>
+  </tr>
+</table>
+
+<table width="100%" border="0">
+  <tr>
+    <td colspan="4" class="group">PEMERIKSAAN PASCA - DIALIS</td>
+  </tr>
+  <tr>
+    <td width="30%">1. Keluhan</td>
+    <td width="33%">: 
+      <input type="text" name="pasca_keluhan" style="border:none; border-bottom:#000 dotted 1px; width:90%" value="{PASCA_KELUHAN}" /></td>
+    <td width="37%" rowspan="3" style="text-align:left">
+    Catatan Untuk HD yad :
+    <textarea style="width:90%; height:100px" name="catatan">{CATATAN}</textarea>
+    
+    </td>
+  </tr>
+  <tr>
+    <td>2. PEMR. FISIK</td>
+    <td>: 
+      <input type="text" name="pasca_pemrfisik" value="{PASCA_PEMRFISIK}" style="border:none; border-bottom:#000 dotted 1px; width:90%" /></td>
+    </tr>
+  <tr>
+    <td>3. KESIMPULAN</td>
+    <td>: 
+      <input type="text" name="pasca_kesimpulan" value="{PASCA_KESIMPULAN}" style="border:none; border-bottom:#000 dotted 1px; width:90%" /></td>
+    </tr>
+</table>
+</div>
+
+<div id="page2" style="display:none">
+
+<table width="100%" border="0" style="font-weight:bold">
+  <tr>
+    <td colspan="5" class="group">PENGAWASAN SELAMA HD</td>
+  </tr>
+  <tr>
+    <td width="13%">1. Vol Priming</td>
+    <td width="19%" align="right"><input type="text" name="volpriming" value="{VOLPRIMING}" style="border:none; border-bottom:#000 dotted 1px; width:100px" /> 
+      cc</td>
+    <td width="21%">&nbsp;</td>
+    <td width="23%">Substitusi Bikarbonat </td>
+    <td width="24%">:
+<input type="text" name="substkarbonat" value="{SUBSTKARBON}" style="border:none; border-bottom:#000 dotted 1px; width:100px" /></td>
+  </tr>
+  <tr>
+    <td>2. Cairan Masuk</td>
+    <td align="right"><input type="text" value="{CAIRANMASUK}" name="cairanmasuk" style="border:none; border-bottom:#000 dotted 1px; width:100px" />      cc</td>
+    <td>&nbsp;</td>
+    <td colspan="2">(Dosis = 0.014mol &nbsp;&nbsp;&nbsp;/kg/BB/menit)</td>
+    </tr>
+  <tr>
+    <td>&nbsp;&nbsp;&nbsp;&nbsp;Sisa Priming</td>
+    <td align="right"><input type="text" name="sisapriming" style="border:none; border-bottom:#000 dotted 1px; width:100px" value="{SISAPRIMING}" />
+    cc</td>
+    <td >&nbsp;</td>
+    <td >DOSIS BIKARBONAT </td>
+    <td >: 
+      <input type="text" name="dosiskarbonat" style="border:none; border-bottom:#000 dotted 1px; width:100px" value="{DOSISKARBON}" />
+CC/JAM tts/menit</td>
+  </tr>
+  <tr>
+    <td >&nbsp;&nbsp;&nbsp;&nbsp;Cairan Drips</td>
+    <td align="right"><input type="text" name="cairandrips" style="border:none; border-bottom:#000 dotted 1px; width:100px" value="{CAIRANDRIPS}" />
+    cc</td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+  </tr>
+  <tr>
+    <td>&nbsp;&nbsp;&nbsp;&nbsp;Darah</td>
+    <td align="right"><input type="text" name="darah" style="border:none; border-bottom:#000 dotted 1px; width:100px"  value="{DARAH}"/>
+    cc</td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+  </tr>
+  <tr>
+    <td>&nbsp;&nbsp;&nbsp;&nbsp;Wash Out</td>
+    <td align="right"><input type="text" name="washout" value="{WASHOUT}" style="border:none; border-bottom:#000 dotted 1px; width:100px" />
+    cc</td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+  </tr>
+  <tr>
+    <td>JUMLAH</td>
+    <td style="border-top:#000 solid 2px">&nbsp;</td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+  </tr>
+</table>
+<!--jam,ob,tekvena,tmp,uf,td,nadi,suhu,heparin,ptt,penyulit
+-->	<INPUT type="button" value="Add Row" id="addrow" />
+
+	<input type="button" value="Delete Row" onclick="deleteRow('tbl_hd')" />
+<div style="clear:both; height:10px"></div>
+
+<table width="100%" border="0" id="tbl_hd">
+  <tr align="center">
+    <td class="label">Hapus</td>
+    <td class="label">JAM</td>
+    <td class="label">Ob</td>
+    <td class="label">Tek. Vena</td>
+    <td class="label">TMP</td>
+    <td class="label">UF</td>
+    <td class="label">TD</td>
+    <td class="label">Nadi</td>
+    <td class="label">Suhu</td>
+    <td class="label">Heparin</td>
+    <td class="label">PTT</td>
+    <td class="label">Penyulit/Tindakan</td>
+  </tr>
+</table>
+</div>
+
+<input type="submit" name="submit"  value="{SUBMIT}">
+<input name="batal" type="button" id="batal" value="{CANCEL}"  onClick="window.location.replace('?mod=tindakan_hemodialisa&pid={vpid}&jmid={vjmid}&regpid={vregpid}');">
+
+</form>
+<!--end catatan_kep_hemodialisa.html-->

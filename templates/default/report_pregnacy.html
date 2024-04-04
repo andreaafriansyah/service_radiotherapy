@@ -1,0 +1,160 @@
+<!-- start report_pregnacy-->
+<div class="general-container">
+
+  <form method="POST" action="" name="login_form" class="forms">
+    <header>{JUDUL}</header>
+    <div class="padding-10 form-bg">
+      <fieldset class="thd">
+        <div>
+          <label class="float-fix">Periode</label>
+            <select name="tgltype" id="tgltype" class="float" style="width: 30%;">
+               <option value="tgl_lahir">TGL.LAHIR</option>
+               <option value="tgl_masuk">TGL.MASUK</option>
+               <option value="tgl_keluar">TGL.KELUAR</option>
+            </select>
+            <input type="text" class="float" style="width: 20%" name="tgl1" id="tgl1" size="20" maxlength="10" readonly="readonly" value="{tgl1}" /> 
+            <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+            <span class="float text append" style="border-right: none;">-</span>
+            <input type="text" class="float" style="width: 20%" name="tgl2" id="tgl2" size="20" maxlength="10" readonly="readonly" value="{tgl2}" />
+            <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl2', 'dd-mm-y')"></span> 
+        </div>
+      </fieldset>
+      <fieldset class="thd">
+        <div>
+          <label>Keadaan Pulang</label>
+          {CBDISTAT}
+        </div>
+      </fieldset>
+    </div>
+     <footer>
+       <div class="left">
+         <!--{SAVE_TO_EXCEL}-->
+         <input type="button" class="btn btn-default" value="{Tutup}" onclick="JavaScript:window.close();" />
+       </div>
+       <input name="login_button" class="btn btn-primary" type="submit" value=" {Tampil} " onclick="document.login_form.login_button.disabled=true;document.login_form.login_button.bgcolor='#ABB4CC';document.login_form.login_button.value='PLEASE WAIT ....';document.login_form.submit();" />
+     </footer>
+  </form>
+
+    <table width="1500" id="scrolled" class="typ1 strp">
+      <thead>
+       <tr>
+          <th width="5%" align="center">
+             NO
+          </th>
+          <th width="6%" align="center">
+             NO REGISTRASI
+          </th>
+          <th width="6%"align="center">
+             KELAS
+          </th>
+          <!--th width="6%" align="center">
+             ADDRESS
+             </th-->
+          <th width="15%" align="center">
+             IBU
+          </th>
+          <th width="15%" align="center">
+             BAYI
+          </th>
+          <th width="10%" align="center">
+             {ADM DATE}
+          </th>
+          <th width="10%" align="center">
+             TGL.KELUAR
+          </th>
+          <th width="10%" align="center">
+             KEADAAN PULANG
+          </th>
+          <th align="center">
+             BILL IBU
+          </th>
+          <th align="center">
+             CN IBU
+          </th>
+          <th align="center">
+             BILL BAYI
+          </th>
+          <th align="center">
+             CN BAYI
+          </th>
+          <th width="13%" align="center">
+             TGL.LAHIR
+          </th>
+          <th width="13%" align="center">
+             JAM.LAHIR
+          </th>
+          <th width="10%" align="center">
+             DOKTER
+          </th>
+          <th width="10%" align="center">
+             DOKTER RESUSITATOR
+          </th>
+          <th width="150px" align="center">
+             TINDAKAN
+          </th>
+       </tr>
+       </thead>
+       <tbody>
+       <!-- BEGIN DYNAMIC BLOCK: row -->
+       <tr>
+          <td align="center">
+             {NO}
+          </td>
+          <td align="center">
+             {NO REGISTRASI}
+          </td>
+          <td align="center" nowrap>
+             {CLASS}
+          </td>
+          <!--td align="center">
+             {VADDRESS}
+             </td-->
+          <td>[<b>{MRNUMBER}</b>] {NAME_REAL}</td>
+          <td>[<b>{MRNUMBER1}</b>] {NAME_REAL1}</td>
+          <td align="center">
+             {ADM DATE}
+          </td>
+          <td align="center">
+             {DISCHARGE DATE}
+          </td>
+          <td align="center">
+             {DISCHARGE STAT}
+          </td>
+          <td align="center">
+             {BILL_MOM}
+          </td>
+          <td align="center">
+             {CN_MOM}
+          </td>
+          <td align="center">
+             {BILL_CHILD}
+          </td>
+          <td align="center">
+             {CN_CHILD}
+          </td>
+          <td>
+             {BORN DATE}
+          </td>
+          <td>
+             {BORN HOUR}
+          </td>
+          <td align="left">
+             {DOCTOR}
+          </td>
+          <td align="left">
+             {DOCTOR_RES}
+          </td>
+          <td align="left">
+             {VTREATMENT}
+          </td>
+       </tr>
+       <!-- END DYNAMIC BLOCK: row -->
+       </tbody>
+    </table>
+
+</div>
+
+<script type="text/javascript">
+	if(typeof tableScroll == 'function'){tableScroll('scrolled');}
+</script>
+<!-- end report_pregnacy -->

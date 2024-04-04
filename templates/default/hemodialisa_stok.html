@@ -1,0 +1,86 @@
+<!-- start hemodialisa_stok -->
+<script language="javascript1.2">
+function kurangi_stok(obj,id)
+{
+	if (obj.checked)
+	{
+		document.all.total.value=(parseInt(document.all.total.value)+1);
+		MWJ_findObj('jumlah[' + id + ']').disabled = false;
+		MWJ_findObj('stok[' + id + ']').disabled = false;
+	}
+	else
+	{
+		document.all.total.value=(parseInt(document.all.total.value)-1);
+		MWJ_findObj('jumlah[' + id + ']').disabled = true;
+		MWJ_findObj('stok[' + id + ']').disabled = true;
+	}
+}
+
+function chkfrm(frm)
+{
+	if(document.all.total.value < 1) {
+		alert('Check Item');
+		return false;
+	}
+	return true;
+}
+</script>
+<table width="100%" align="center"   >
+  <tr align="center" onmouseout="this.style.backgroundColor='#F5F5F5'" onmouseover="this.style.backgroundColor='#E0E4E4'" style="BACKGROUND-COLOR:#F5F5F5">
+    <td width="31%" align="right">{SEARCH} &nbsp;:&nbsp;</td>
+    <td width="69%" align="left" >&nbsp;
+      <input name="key" type="text"  id="key" value="{VSEARCH}" size="30"> 
+      &nbsp;
+    <input name="Button" type="button"  id="button" onClick="window.location.replace('?mod=tindakan_pasien_inap&cmd=hemodialisa_stok&ptiid={PTIID}&key=' + document.all.key.value + '&{SID}');" value="Search"></td>
+  </tr>
+</table>
+<center>
+  {Select Item}
+</center>
+<br>
+<form name="frm" id="frm" action="?mod=tindakan_pasien_inap&cmd=hemodialisa_stok_act&ptiid={PTIID}&{SID}" method="post" onSubmit="return chkfrm(this);">
+<input name="total" type="hidden" id="total" value="0">
+<input name="diagnosa_s" type="hidden" value="{diagnosa_s}">
+<input name="diagnosa_o" type="hidden" value="{diagnosa_o}">
+<input name="diagnosa_a" type="hidden" value="{diagnosa_a}">
+<input name="diagnosa_p" type="hidden" value="{diagnosa_p}">
+<input name="textarea_2" type="hidden" value="{textarea_2}">
+<input name="height_2" type="hidden" value="{height_2}">
+<input name="weight" type="hidden" value="{weight}">
+<input name="c_vr" type="hidden" value="{c_vr}">
+<input name="bmi" type="hidden" value="{bmi}">
+<input name="bp" type="hidden" value="{bp}">
+<input name="pr" type="hidden" value="{pr}">
+
+
+{PREVNEXT}
+<br>
+<table width="100%"   >
+
+  <tr align="center">
+  
+    <td width="15%" >{Kode Item}</td>
+    <td >{Nama Item}</td>
+    <td width="10%" >{Satuan}</td>
+    <td width="10%" >{Stok}</td>
+    <td width="5%" >{Jumlah}</td>
+    <td width="5%" >&nbsp;</td>
+  </tr>
+
+<!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr align="center" onmouseout="this.style.backgroundColor='#F5F5F5'" onmouseover="this.style.backgroundColor='#E0E4E4'" style="BACKGROUND-COLOR:#F5F5F5">
+    <td align="left">{VKODE}</td>
+    <td align="left">{VITEM}</td>
+    <td align="center">{VSAT}</td>
+    <td align="center">{VSTOK}<input name="stok[{IDSTOK}]" type="hidden" id="stok[{IDSTOK}]" value="{VSTOK}" size="5" disabled></td>
+    <td align="center"><input name="jumlah[{IDSTOK}]" type="text" id="jumlah[{IDSTOK}]" value="1" size="5" disabled></td>
+    <td align="center"><input name="id_stok[{IDSTOK}]" type="checkbox" id="id_stok[{IDSTOK}]" value="{IDSTOK}" onClick="kurangi_stok(this, {IDSTOK});"></td>
+  </tr>
+<!-- END DYNAMIC BLOCK: row -->
+</table>
+{PREVNEXT}
+<br><br>
+<div align="center"><input name="submit" type="submit" value=" {Simpan} " >
+</div>
+</form>
+<!-- end hemodialisa_stok -->

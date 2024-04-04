@@ -1,0 +1,394 @@
+<!-- start set_all_disc-->
+
+<script>
+var ins_pay_type = {ins_pay_type};
+var is_dijamin = {is_dijamin};
+
+function showBillType(myno)
+{
+	var is_check = document.getElementById('chk['+myno+']').checked;
+		
+	if(is_check==true)
+	{
+		document.getElementById('bill_type['+myno+']').disabled = false;
+		if(ins_pay_type==0 && is_dijamin == 'yes')
+			document.getElementById('jamin_persen['+myno+']').disabled = false;
+	}
+	else
+	{
+		document.getElementById('bill_type['+myno+']').disabled = true;
+		if(ins_pay_type==0 && is_dijamin == 'yes')
+			document.getElementById('jamin_persen['+myno+']').disabled = true;
+	}
+}
+
+function show_disc_input(myno)
+{
+	var mybill_type = document.getElementById('bill_type['+myno+']').value;
+	
+	if(mybill_type=='n')
+	{
+		document.getElementById('diskon_persen['+myno+']').disabled = true;
+		document.getElementById('diskon_persen_pas['+myno+']').disabled = true;
+	}
+	else
+	{
+		document.getElementById('diskon_persen['+myno+']').disabled = false;
+		
+		if(mybill_type=='s')
+			document.getElementById('diskon_persen_pas['+myno+']').disabled = false;
+		else
+			document.getElementById('diskon_persen_pas['+myno+']').disabled = true;
+	}
+}
+
+function set_all()
+{
+	var max_row = {MAX} -1;
+	var is_check = document.getElementById('chkall').checked;
+	
+	if(is_check==true)
+	{
+		document.getElementById('bill_type_all').disabled = false;
+		if(ins_pay_type==0 && is_dijamin == 'yes')
+			document.getElementById('jamin_persen_all').disabled = false;
+	}
+	else
+	{
+		document.getElementById('bill_type_all').disabled = true;
+		if(ins_pay_type==0 && is_dijamin == 'yes')
+			document.getElementById('jamin_persen_all').disabled = true;
+	}	
+	
+	for (myrow=1;myrow<=max_row;myrow++)
+	{
+		if(is_check==true)
+		{
+			document.getElementById('chk['+myrow+']').checked = true;
+		}
+		else
+		{
+			document.getElementById('chk['+myrow+']').checked = false;
+		}
+		
+		showBillType(myrow);
+	}
+}
+
+function show_disc_input_all()
+{
+	var max_row = {MAX} -1;
+	var mybill_type = document.getElementById('bill_type_all').value;
+	var myindex = document.getElementById('bill_type_all').selectedIndex;
+	
+	if(mybill_type=='n')
+	{
+		document.getElementById('diskon_persen_all').disabled = true;
+		document.getElementById('diskon_persen_pas_all').disabled = true;
+	}
+	else
+	{
+		document.getElementById('diskon_persen_all').disabled = false;
+		if(mybill_type=='s')
+			document.getElementById('diskon_persen_pas_all').disabled = false;
+		else
+			document.getElementById('diskon_persen_pas_all').disabled = true;
+	}
+	
+	for (myrow=1;myrow<=max_row;myrow++)
+	{
+		if(mybill_type=='n')
+		{
+			document.getElementById('bill_type['+myrow+']').selectedIndex = myindex;
+			document.getElementById('diskon_persen['+myrow+']').disabled = true;
+			document.getElementById('diskon_persen_pas['+myrow+']').disabled = true;
+		}
+		else
+		{
+			document.getElementById('bill_type['+myrow+']').selectedIndex = myindex;
+			document.getElementById('diskon_persen['+myrow+']').disabled = false;
+			
+			if(mybill_type=='s')
+				document.getElementById('diskon_persen_pas['+myrow+']').disabled = false;
+			else
+				document.getElementById('diskon_persen_pas['+myrow+']').disabled = true;
+		}
+		show_disc_input(myrow);
+	}
+	
+}
+
+function set_all_disc()
+{
+	var max_row = {MAX} -1;
+	var my_val = document.getElementById('diskon_persen_all').value;
+		
+	for (myrow=1;myrow<=max_row;myrow++)
+	{
+		document.getElementById('diskon_persen['+myrow+']').value = my_val;
+	}
+	
+}
+
+function set_all_disc_pas()
+{
+	var max_row = {MAX} -1;
+	var my_val = document.getElementById('diskon_persen_pas_all').value;
+		
+	for (myrow=1;myrow<=max_row;myrow++)
+	{
+		document.getElementById('diskon_persen_pas['+myrow+']').value = my_val;
+	}
+	
+}
+
+function set_all_jamin()
+{
+	var max_row = {MAX} -1;
+	var my_val = document.getElementById('jamin_persen_all').value;
+	
+	for (myrow=1;myrow<=max_row;myrow++)
+	{
+		document.getElementById('jamin_persen['+myrow+']').value = my_val;	
+	}
+	
+}
+
+function hitung()
+{	
+	window.opener.restore_moneyval();
+	var max_row = {MAX} -1;
+	var my_val = document.getElementById('jamin_persen_all').value;
+	var mybprid = Array();
+	
+	<!-- BEGIN DYNAMIC BLOCK: rew -->
+	{DEFINE} mybprid[{MYBPHID}][{VNO}] = {VROW};
+	<!-- END DYNAMIC BLOCK: rew -->
+  
+	for (myrow=1;myrow<=max_row;myrow++)
+	{
+		var is_check = document.getElementById('chk['+myrow+']').checked;
+		if(is_check)
+		{
+			window.opener.restore_moneyval();
+			var bphid = document.getElementById('bphid['+myrow+']').value;
+			var bphid_discount = parseFloat(document.getElementById('diskon_persen['+myrow+']').value);
+			var bphid_discount_pas = parseFloat(document.getElementById('diskon_persen_pas['+myrow+']').value);
+			var bphid_jamin = parseFloat(document.getElementById('jamin_persen['+myrow+']').value);
+			var bphid_type = document.getElementById('bill_type['+myrow+']').value;
+			var myindex = document.getElementById('bill_type['+myrow+']').selectedIndex;
+		
+			mylen = mybprid[bphid].length - 1;
+			
+			for (myrew=0;myrew<=mylen;myrew++)
+			{					
+				window.opener.restore_moneyval();
+				var curr_no = mybprid[bphid][myrew];
+				
+				var wopotongan 			= window.opener.MWJ_findObj('potongan['+curr_no+']');
+				var wocost_dr 			= window.opener.MWJ_findObj('cost_dr['+curr_no+']');
+				var wosales_rs 			= window.opener.MWJ_findObj('sales_rs['+curr_no+']');
+				var wocompdiscount 		= window.opener.MWJ_findObj('company_disc['+curr_no+']');
+				var wocompcost_dr 		= window.opener.MWJ_findObj('company_cost_dr['+curr_no+']');
+				var wocompsales_rs 		= window.opener.MWJ_findObj('company_sales_rs['+curr_no+']');
+				var wobill_type			= window.opener.MWJ_findObj('bill_type['+curr_no+']');
+				var wojumlah			= window.opener.MWJ_findObj('jumlah['+curr_no+']');
+				var woper_pot			= window.opener.MWJ_findObj('per_pot['+curr_no+']');
+				var wocost_dr_old		= window.opener.MWJ_findObj('oldcost_dr['+curr_no+']');
+				var wosharga			= window.opener.MWJ_findObj('sharga['+curr_no+']');
+				
+				
+				//alert(wopotongan.value+':'+wojumlah.value+':'+wocost_dr.value+':'+wosales_rs.value);
+				if(wocost_dr.value == 0 && wosales_rs.value == 0 && (wopotongan.value != 0 || wojumlah.value != 0))
+					wosales_rs.value = parseFloat(wopotongan.value) + parseFloat(wojumlah.value);
+				
+				//alert('potongan : '+wopotongan.value+', wajib:'+wojumlah.value+', cost_dr:'+wocost_dr.value+', sales_rs:'+wosales_rs.value);	
+					
+				if(wocompdiscount.value != 0) // ini untuk yang udah di simpan diskon sebelumnya (save draft)
+				{
+					wosales_rs.value = wosharga.value - wocost_dr_old.value;
+					wocost_dr.value = wocost_dr_old.value;
+				}
+				
+				// ------------------------- DISKON -----------------------------------------------							
+				if(bphid_type == 'n')
+				{
+					wobill_type.options[myindex].selected = true;
+					woper_pot.value = 0;
+					wocompcost_dr.value 	= 0;
+					wocompsales_rs.value 	= 0;
+					wocompdiscount.value	= 0;
+				}
+				else
+				{
+					if(bphid_discount >= 0 && bphid_discount <= 100)
+					{				
+						wobill_type.options[myindex].selected = true;
+						
+						if(bphid_type == 'f')
+						{
+							var my_disc = (bphid_discount / 100) * parseFloat(wocost_dr.value);
+							if(is_dijamin == 'yes')
+							{
+								wocompdiscount.value	= my_disc;
+								wocompcost_dr.value 	= parseFloat(wocost_dr.value) - my_disc;
+								wocompsales_rs.value 	= wosales_rs.value;
+							}
+							else
+							{
+								woper_pot.value = bphid_discount;
+							}
+						}
+						else if(bphid_type == 's')
+						{
+							var my_disc = (bphid_discount / 100) * parseFloat(wosales_rs.value);
+							if(is_dijamin == 'yes')
+							{
+								wocompdiscount.value	= my_disc;
+								wocompcost_dr.value 	= wocost_dr.value;
+								wocompsales_rs.value 	= parseFloat(wosales_rs.value) - my_disc;
+							}
+							else
+							{
+								woper_pot.value = bphid_discount;
+							}
+						}
+						else if(bphid_type == 'd')
+						{
+							var my_disc_dr = (bphid_discount / 100) * parseFloat(wocost_dr.value);
+							var my_disc_rs = (bphid_discount / 100) * parseFloat(wosales_rs.value);
+							
+				
+							if(is_dijamin == 'yes')
+							{
+								wocompdiscount.value	= my_disc_dr + my_disc_rs;
+								wocompcost_dr.value 	= parseFloat(wocost_dr.value) - my_disc_dr;
+								wocompsales_rs.value 	= parseFloat(wosales_rs.value) - my_disc_rs;
+							}
+							else
+							{
+								woper_pot.value = bphid_discount;
+							}
+							//alert('discount : '+wocompdiscount.value+', cost_dr:'+my_disc_dr.value+', sales_rs:'+my_disc_rs.value);	
+						}
+					}
+				}
+				
+				if(bphid_type == 'n' || (bphid_discount >= 0 && bphid_discount <= 100))
+				{
+					if(is_dijamin == 'yes')
+					{
+						wocompdiscount.value	= Math.round(wocompdiscount.value,0);
+						wocompcost_dr.value 	= Math.round(wocompcost_dr.value,0);
+						wocompsales_rs.value 	= Math.round(wocompsales_rs.value,0);
+					}
+					else
+					{
+						woper_pot.value 		= Math.round(woper_pot.value,0);
+					}
+										
+					if(is_dijamin == 'yes')
+					{
+						window.opener.hitungPotongan(curr_no);	
+					}
+					else
+					{
+						window.opener.set_pot(woper_pot,curr_no);
+					}	
+				}
+				
+				// ------------------------- JAMINAN -----------------------------------------------
+				
+				if(parseFloat(bphid_jamin) >= 0 && parseFloat(bphid_jamin) <= 100)
+				{			
+					woper_pot.value = bphid_jamin;
+					window.opener.set_pot(woper_pot,curr_no);
+				}
+				
+				
+				// ------------------------- DISKON KHUSUS PASIEN -----------------------------------------------
+				
+				if(parseFloat(bphid_discount_pas) > 0 && parseFloat(bphid_discount_pas) <= 100 )
+				{			
+					window.opener.restore_moneyval();
+					var my_disc_dr = 0;
+					my_disc = Math.round((bphid_discount_pas/100) * wojumlah.value);
+					
+					wobill_type.options[myindex].selected = true;
+										
+					if(my_disc > wosales_rs.value) // kalo jumlah diskonnya lebih besar dari share rumah sakit (otomatis kurangi dari dokter)
+					{
+						my_disc_dr  = my_disc - parseFloat(wosales_rs.value);
+						my_disc 	= wosales_rs.value;
+					}					
+										
+					if(is_dijamin == 'yes')
+					{
+						wocompdiscount.value	= parseFloat(my_disc) + parseFloat(my_disc_dr);
+						wocompcost_dr.value 	= parseFloat(wocost_dr.value) - my_disc_dr;
+						wocompsales_rs.value 	= parseFloat(wosales_rs.value) - my_disc;
+						window.opener.hitungPotongan(curr_no);	
+					}
+					else
+					{
+						/*woper_pot.value = bphid_discount_pas;
+						wopotongan.value = (parseFloat(my_disc) + parseFloat(my_disc_dr));
+						wojumlah.value = parseFloat(wojumlah.value) - (parseFloat(my_disc) + parseFloat(my_disc_dr)); 
+						wocost_dr.value 	= parseFloat(wocost_dr.value) - parseFloat(my_disc_dr);
+						wosales_rs.value 	= parseFloat(wosales_rs.value) - parseFloat(my_disc); */							
+						woper_pot.value = bphid_discount_pas;
+						window.opener.set_pot(woper_pot,curr_no);
+					}
+				}
+			}		
+		}
+	}	
+	
+	if(is_dijamin == 'yes')
+		window.opener.set_moneyval();
+		
+	window.close();
+}
+</script>
+
+<h1>{TITLE}</h1>
+
+<div class="listing">
+	<table width="100%">
+    	<tr>
+        	<th width="20"><input name="chkall" id="chkall" type="checkbox" value="set" onchange="set_all()" /></th>
+        	<th>{Description}</th>
+        	<th>{Disctype} <br>
+            	<select name="bill_type_all" id="bill_type_all" disabled="disabled" onchange="show_disc_input_all()">
+                    <option value="n" {bill_type_n}>Normal</option>
+                    <option value="f" {bill_type_f}>Disc. Dr.</option>
+                    <option value="s" {bill_type_s}>Sales RS</option>
+                    <option value="d" {bill_type_d}>Disc. All</option>
+            	</select></th>
+        	<th>{Disc%} <br> <input name="diskon_persen_all" id="diskon_persen_all" size="3" type="text" disabled="disabled" onchange="set_all_disc()" /></th>
+        	<th>{DiscPasien%} <br> <input name="diskon_persen_pas_all" id="diskon_persen_pas_all" size="3" type="text" disabled="disabled" onchange="set_all_disc_pas()" /></th>
+        	<th>{Jamin%} <br> <input name="jamin_persen_all" id="jamin_persen_all" size="3" type="text" disabled="disabled" onchange="set_all_jamin()" /></th>
+		</tr>            
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+    	<tr>
+        	<td><input name="chk[{VNO}]" id="chk[{VNO}]" type="checkbox" value="set" onchange="showBillType({VNO})" />
+            	<input name="bphid[{VNO}]" id="bphid[{VNO}]" type="hidden" value="{BPHID}" /></td>
+        	<td>{VDESK}</td>
+        	<td align="center">
+            <select name="bill_type[{VNO}]" id="bill_type[{VNO}]" disabled="disabled" onchange="show_disc_input({VNO})">
+                <option value="n" {bill_type_n}>Normal</option>
+                <option value="f" {bill_type_f}>Disc. Dr.</option>
+                <option value="s" {bill_type_s}>Sales RS</option>
+                <option value="d" {bill_type_d}>Disc. All</option>
+            </select></td>
+        	<td align="center"><input name="diskon_persen[{VNO}]" id="diskon_persen[{VNO}]" size="3" type="text" disabled="disabled" /></td>
+        	<td align="center"><input name="diskon_persen_pas[{VNO}]" id="diskon_persen_pas[{VNO}]" size="3" type="text" disabled="disabled" /></td>
+        	<td align="center"><input name="jamin_persen[{VNO}]" id="jamin_persen[{VNO}]" size="3" type="text" disabled="disabled" /></td>
+		</tr>            
+  <!-- END DYNAMIC BLOCK: row -->
+    </table>
+  <input name="set_act" type="button" value="Set" onclick="hitung()" />
+    <input name="tutup" type="button" value="Tutup" onclick="window.close();" />
+</div>
+
+<!-- end set_all_disc -->

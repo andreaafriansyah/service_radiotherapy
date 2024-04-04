@@ -1,0 +1,47 @@
+<!-- start patient_list_rawat_perjanjian_hari_ini.html --><br> 
+<SCRIPT LANGUAGE="JavaScript">
+<!--
+	function bukan(){
+		window.alert("{Pasien Tidak dijadwalkan registrasi untuk hari ini}");
+		return false;
+	}
+//-->
+</SCRIPT>
+<table width="100%"    >
+  <tr>
+    <td ><img src="images/icon/admit.gif" align="absmiddle"> 
+      {TITLE} </td>
+  </tr>
+</table>
+ 
+{PREVNEXT} 
+<table width="100%"   >
+  <tr align="center"> 
+    <td width="7%" >{No.Urut}</td>
+    <td width="7%" >{No.RM}</td>
+    <td width="10%" >{Tgl_Janji} </td>
+    <td width="23%" >{Nama}</td>
+    <td width="23%" >{Alamat}</td>
+    <td width="15%" >{Dokter}</td>
+    <td width="3%" >&nbsp;</td>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr align="center"> 
+    <td align="center">{NOJUMLAH}</td>
+    <td align="center">{VNORM}</td>
+    <td align="center" nowrap>{VTGL_JANJI}{VJAM_JANJI}</td>
+    <td align="left">{VNAMA}</td>
+    <td align="left">{VALAMAT}</td>
+    <td align="center">{VDEPT}</td>
+    <td align="center">&nbsp;&nbsp; <img src="images/icon/cancel_admission.gif" alt="Batal Perjanjian" width="16"  style="cursor:hand" {ON_CANCEL}>&nbsp; 
+    </td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  {KOSONG} 
+</table>
+{PREVNEXT} 
+<br>
+<span class="Expired">&nbsp;&nbsp;&nbsp;&nbsp;</span> :{Waktu_Perjanjian_Pasien_Sudah_Lewat}<br>
+  <!-- <input type="button" name="Button" value="Print Perjanjian Hari Ini"  onClick="popFullScreen('{PRINT_URL2}');" style="width:'150';height:'20';">
+<br>
+<!-- end patient_list_rawat_perjanjian_hari_ini.html -->

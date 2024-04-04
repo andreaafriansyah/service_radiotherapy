@@ -1,0 +1,9 @@
+<?xml version="1.0"?>
+<layout>
+<top>
+<part type="graphical" name="user" sub="auth" />
+<part type="graphical" name="radiologi" sub="menu_radiologi" />
+</top>
+<mid><part type="graphical" name="radiologi.kalkulator_rad" sub="controller" /></mid>
+<low><part type="graphical" name="blank" sub="blank" /></low>
+</layout>

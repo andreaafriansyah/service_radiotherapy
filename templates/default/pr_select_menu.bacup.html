@@ -1,0 +1,26 @@
+<!-- start pr_select_menu.html -->
+
+<center>
+  {Pilih} Item
+</center>
+<br>
+{PREVNEXT}
+<br>
+<div class="listing">
+<table width="100%"  >
+  <thead> 
+      <th>{Nama_Item}</th>
+        <th width="10%">&nbsp;</th>
+  </thead>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr align="center" onmouseout="this.style.backgroundColor='#F5F5F5'" onmouseover="this.style.backgroundColor='#E0E4E4'" style="BACKGROUND-COLOR:#F5F5F5"> 
+    <td align="left">{VITEM}</td>
+    <td align="center"><input type="button"  value="{Pilih}" onClick="window.opener.document.frm.tmp_mid.value='{VMID}';window.opener.document.frm.keyword.value='{VITEM}';window.close();"></td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+</table>
+</div>
+<br>
+{PREVNEXT}<BR><BR><CENTER><input type="button" value=" {Tutup} "  onClick="window.close();">
+</CENTER>
+<!-- end pr_select_menu.html -->

@@ -1,0 +1,177 @@
+<!-- start report_rujukan-->
+<h1>Report Cara Bayar</h1>
+<form name="search" method="POST" action="?mod=report_rl3_list&cmd=report_cara_bayar&{SID}" style="width:500px;" class="centered">
+  <table width="100%">
+    <tr>
+      <td class="label" width="40%">&nbsp;&nbsp;{TAHUN}</td>
+      <td >&nbsp;
+				{VCB_YEAR}
+      </td>
+    </tr>
+  </table>
+  <input type="submit" name="Submit"  value="{CARI}">
+</form>
+<br>
+<div class="listing"> 
+<table width="100%" id="table_title">
+	<tr><td width="10%">{KODE_RS}</td><td>{VKODE_RS}</td></tr>
+	<tr><td width="10%">{NAMA_RS}</td><td>{VNAMA_RS}</td></tr>
+	<tr><td width="10%">{TAHUN}</td><td>{VTAHUN}</td></tr>
+</table>
+<table width="100%">
+	<thead>
+		<tr>
+			<th rowspan="2">{NO}</th>
+			<th rowspan="2">{CARA_BAYAR}</th>
+			<th colspan="2">{PASIEN_RAWAT}</th>
+			<th rowspan="2">{JML_PAS_RAJAL}</th>
+			<th colspan="3">{JML_PAS_RAJAL}</th>
+		</tr>
+		<tr>
+			<th>{JML_PAS_KELUAR}</th>
+			<th>{JML_LAMA_DORAWAT}</th>
+			<th>{LABORATORIUM}</th>
+			<th>{RADIOLOGI}</th>
+			<th>{LAIN_LAIN}</th>
+		</tr>
+		<tr style="background-color:grey;">
+			<td align="center">1</td>
+			<td align="center">2</td>
+			<td align="center">3</td>
+			<td align="center">4</td>
+			<td align="center">5</td>
+			<td align="center">6</td>
+			<td align="center">7</td>
+			<td align="center">8</td>
+		</tr>
+	</thead>
+	<tbody>
+		<tr>
+			<td>1.</td>
+			<td>{MEMBAYAR}</td>
+			<td colspan="6"></td>
+		</tr>
+		<tr>
+			<td>1.1</td>
+			<td>{PENUH}</td>
+			<td align="center"></td>
+			<td align="center"></td>
+			<td align="center"></td>
+			<td align="center"></td>
+			<td align="center"></td>
+			<td align="center"></td>
+		</tr>
+		<tr>
+			<td>1.2</td>
+			<td>{KERINGANAN}</td>
+			<td align="center"></td>
+			<td align="center"></td>
+			<td align="center"></td>
+			<td align="center"></td>
+			<td align="center"></td>
+			<td align="center"></td>
+		</tr>
+		<tr>
+			<td>2.</td>
+			<td>{ASURANSI}</td>
+			<td align="center"></td>
+			<td align="center"></td>
+			<td align="center"></td>
+			<td align="center"></td>
+			<td align="center"></td>
+			<td align="center"></td>
+		</tr>
+		<tr>
+			<td>2.1</td>
+			<td>{ASKES}</td>
+			<td align="center"></td>
+			<td align="center"></td>
+			<td align="center"></td>
+			<td align="center"></td>
+			<td align="center"></td>
+			<td align="center"></td>
+		</tr>
+		<tr>
+			<td>2.2</td>
+			<td>{ASURANSI_LAIN}</td>
+			<td align="center"></td>
+			<td align="center"></td>
+			<td align="center"></td>
+			<td align="center"></td>
+			<td align="center"></td>
+			<td align="center"></td>
+		</tr>
+		<tr>
+			<td>2.3</td>
+			<td>{JAMKESMAS}</td>
+			<td align="center"></td>
+			<td align="center"></td>
+			<td align="center"></td>
+			<td align="center"></td>
+			<td align="center"></td>
+			<td align="center"></td>
+		</tr>
+		<tr>
+			<td>2.4</td>
+			<td>{KONTRAK}</td>
+			<td align="center"></td>
+			<td align="center"></td>
+			<td align="center"></td>
+			<td align="center"></td>
+			<td align="center"></td>
+			<td align="center"></td>
+		</tr>
+		<tr>
+			<td>3.</td>
+			<td>{GRATIS}</td>
+			<td align="center"></td>
+			<td align="center"></td>
+			<td align="center"></td>
+			<td align="center"></td>
+			<td align="center"></td>
+			<td align="center"></td>
+		</tr>
+		<tr>
+			<td>3.1</td>
+			<td>{KARTU_SEHAT}</td>
+			<td align="center"></td>
+			<td align="center"></td>
+			<td align="center"></td>
+			<td align="center"></td>
+			<td align="center"></td>
+			<td align="center"></td>
+		</tr>
+		<tr>
+			<td>3.2</td>
+			<td>{KETERANGAN_TIDAK_MAMPU}</td>
+			<td align="center"></td>
+			<td align="center"></td>
+			<td align="center"></td>
+			<td align="center"></td>
+			<td align="center"></td>
+			<td align="center"></td>
+		</tr>
+		<tr>
+			<td>3.3</td>
+			<td>{LAIN_LAIN}</td>
+			<td align="center"></td>
+			<td align="center"></td>
+			<td align="center"></td>
+			<td align="center"></td>
+			<td align="center"></td>
+			<td align="center"></td>
+		</tr>
+		<tr>
+			<td>99</td>
+			<td>{TOTAL}</td>
+			<td align="center"></td>
+			<td align="center"></td>
+			<td align="center"></td>
+			<td align="center"></td>
+			<td align="center"></td>
+			<td align="center"></td>
+		</tr>
+	</tbody>
+</table>
+</div>
+<!-- end report_rujukan -->

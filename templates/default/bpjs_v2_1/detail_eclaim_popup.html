@@ -1,0 +1,601 @@
+<style type="text/css">
+.htitle {
+		border:#B7B7B7  solid 1px; 
+		font-weight:bold; 
+		font-family:Arial, Helvetica, sans-serif; 
+		background:#FFF; 
+		padding:7px; 
+		width:auto; 
+		float:left; 
+		margin-left:10px; 
+		border-radius: 5px;
+		box-shadow: inset 0px 0px 2px rgba(0,0,0,0.2);
+		font-size:.8em
+	}
+
+ table tr td {
+		font-size:1em ;
+		background:#FFF;
+		border:#CCC solid 1px;
+	 }
+
+.label {
+
+		font-size:1.4em;
+		height:30px;
+
+	}
+
+.hasil {
+		font-size:2em;
+}
+	
+</style>
+
+
+<script language="javascript">
+
+
+	function nolkan_tarif_eks(iki){
+		
+		if (iki==3){
+				document.getElementById('tarif_poly_eks').value=0;
+				document.getElementById('eks1').style.display='none';
+				document.getElementById('eks2').style.display='none';
+			}else{
+				document.getElementById('eks1').style.display='';
+				document.getElementById('eks2').style.display='';
+				}
+		}
+
+	function open_intensif(){
+		var intensif 		= document.getElementById('ari').checked;
+		if (intensif==true){
+				document.getElementById('row_rawat_intensif').style.display='';
+			}else{
+				document.getElementById('row_rawat_intensif').style.display='none';
+			}
+		
+	}
+
+	function open_naik_kelas(){
+		var naik 		= document.getElementById('naik').checked;
+		if (naik==true){
+				document.getElementById('row_naik_kelas').style.display='';
+			}else{
+				document.getElementById('row_naik_kelas').style.display='none';
+			}
+		
+	}
+	
+	
+	function fill_update_date_claim(){
+
+	var sep 			= '{SEP}';
+	var regdate			= '{SENDREGDATE}';
+	var disdate			= '{SENDDISDATE}';
+	var jnsrawat		= '{SENDJNSRAWAT}';
+	var klsrawat		= document.getElementById('sendkelas').value;
+	var berat 			= '{BERAT}';	
+	var disstatus		=  document.getElementById('keluar').value;
+	var icd10 			= '{ICD10SEND}';
+	var icd9 			= '{ICD9SEND}';
+	var subacute		=  document.getElementById('sub_acute').value;
+	var cronic 			=  document.getElementById('cronic').value;
+	var tarif_rs		= '{TARIFRS}';
+	var tarif_poly_eks	= document.getElementById('tarif_poly_eks').value;
+	var dpjp 			= '{DOKTER}';
+	
+	var intensif 		= document.getElementById('ari').checked;
+	if (intensif==true){
+		var icu_indikator	= 1;
+		}else{
+		var icu_indikator	= 0;
+		}
+
+	var icu_los			=  document.getElementById('rawat_intensif').value;
+	var ventilator		=  document.getElementById('ventilator').value;
+
+// NAIK KELAS
+	var naik_kelas 		= document.getElementById('naik').checked;
+	
+	if (naik_kelas==true){
+		var naik 		= 't';
+
+					if (document.getElementById('naik_kelas2').checked) {
+					  			naik_ke_kelas = document.getElementById('naik_kelas2').value;
+					}else if (document.getElementById('naik_kelas1').checked){
+					  			naik_ke_kelas = document.getElementById('naik_kelas1').value;
+					}else if (document.getElementById('naik_kelasvip').checked){
+					  			naik_ke_kelas = document.getElementById('naik_kelasvip').value;
+					}
+		var los_naikkelas = document.getElementById('los_naikkelas').value;
+		}else{
+		var naik 		  = 'f';
+		var naik_ke_kelas = 0;
+		var los_naikkelas = 0;
+		}
+// end naik keas
+
+	var kodetarif		=  document.getElementById('kodetarif').value;
+	var payor_id		= '{PAYOR_ID}';
+	var payor_cd		= document.getElementById('payor_cd').value;
+	var coder_nik		= '{CODERNIK}';
+
+
+	if (payor_cd==''){
+			alert('Jaminan Belum di Pilih!');
+			document.getElementById('keluar').focus();
+			return false;
+		}
+
+
+	if (disstatus==''){
+			alert('Cara Pulang Belum di Pilih!');
+			document.getElementById('keluar').focus();
+			return false;
+		}
+
+	if (kodetarif==''){
+			alert('Jenis TarifBelum di Pilih!');
+			document.getElementById('kodetarif').focus();
+			return false;
+		}
+
+
+
+var url = 'sep='+sep+'&regdate='+regdate+'&disdate='+disdate+'&jnsrawat='+jnsrawat+'&klsrawat='+klsrawat+'&berat='+berat+'&disstatus='+disstatus;
+var url = url+'&icd10='+icd10+'&icd9='+icd9+'&subacute='+subacute+'&cronic='+cronic+'&tarif_rs='+tarif_rs+'&tarif_poly_eks='+tarif_poly_eks;
+var url = url+'&dpjp='+dpjp+'&icu_indikator='+icu_indikator+'&icu_los='+icu_los+'&ventilator='+ventilator+'&kodetarif='+kodetarif;
+var url = url+'&payor_cd='+payor_cd+'&coder_nik='+coder_nik+'&naik_kelas='+naik+'&naik_ke_kelas='+naik_ke_kelas+'&los_naikkelas='+los_naikkelas;
+		 $.ajax({
+				url : '?mod=webservice&cmd=eclaim_fill_update&regpid={REGPID}&'+url,
+				type: 'GET',
+				crossDomain: true,
+				dataType: 'json',
+				success:function(data) {
+						
+						if (data.response_code != 200){
+								alert('Response Code :: '+data.response_code+'  \nResponse Message :: '+data.response_msg);
+								return false;
+						}else{
+								alert(data.response_msg);
+								window.location.reload();
+							}
+						
+					},
+				error: function() {alert('gagal'); }
+			});
+
+		}
+		
+		
+		function grouping_pertama(){
+
+		var sep 			= '{SEP}';
+		var url 			= 'sep='+sep;
+		 $.ajax({
+				url : '?mod=webservice&cmd=eclaim_grouping_stage1&regpid={REGPID}&'+url,
+				type: 'GET',
+				crossDomain: true,
+				dataType: 'json',
+				success:function(data) {
+						
+						if (data.response_code != 200){
+								alert('Response Code :: '+data.response_code+'  \nResponse Message :: '+data.response_msg);
+								return false;
+						}else{
+								alert(data.response_msg);
+								window.location.reload();
+							}
+						
+					},
+				error: function() {alert('gagal'); }
+			});
+
+			}		
+
+		function grouping_kedua(){
+	
+		var sep 			= '{SEP}';
+		var sp 				= 'sp_'+document.getElementById('special_SP').value;
+		var spro			= 'spro_'+document.getElementById('special_SPRO').value;
+		var si				= 'si_'+document.getElementById('special_SI').value;
+		var sd				= 'sd_'+document.getElementById('special_SD').value;
+		
+		var selected_sp 	= document.getElementById('special_SP').value;
+		var selected_spro 	= document.getElementById('special_SPRO').value;
+		var selected_sinv	= document.getElementById('special_SI').value;
+		var selected_sdrug 	= document.getElementById('special_SD').value;
+		
+		var special_cmg 	= sp+'#'+spro+'#'+si+'#'+sd;
+		var special_cmg     = special_cmg.replace('sp_#','');
+		var special_cmg     = special_cmg.replace('spro_#','');
+		var special_cmg     = special_cmg.replace('si_#','');
+		var special_cmg     = special_cmg.replace('sd_#','');
+		var special_cmg     = special_cmg.replace('sp_','');
+		var special_cmg     = special_cmg.replace('spro_','');
+		var special_cmg     = special_cmg.replace('si_','');
+		var special_cmg     = special_cmg.replace('sd_','')+'#';
+		var special_cmg     = special_cmg.replace('##','');
+		var special_cmg     = special_cmg.replace('#','-');
+
+//		alert(special_cmg);
+
+		var urlselectedcmg 	= '&sp='+selected_sp+'&spro='+selected_spro+'&sinv='+selected_sinv+'&sdrug='+selected_sdrug;
+
+		var url 			= 'sep='+sep+'&special_cmg='+special_cmg+urlselectedcmg;
+		 $.ajax({
+				url : '?mod=webservice&cmd=eclaim_grouping_stage2&regpid={REGPID}&'+url,
+				type: 'GET',
+				crossDomain: true,
+				dataType: 'json',
+				success:function(data) {
+						
+						if (data.response_code != 200){
+								alert('Response Code :: '+data.response_code+'  \nResponse Message :: '+data.response_msg);
+								return false;
+						}else{
+								alert(data.response_msg);
+								window.location.reload();
+							}
+						
+					},
+				error: function() {alert('gagal'); }
+			});
+
+		}		
+
+		function final(){
+
+		var sep 			= '{SEP}';
+		var url 			= 'sep='+sep;
+		 $.ajax({
+				url : '?mod=webservice&cmd=eclaim_final&regpid={REGPID}&'+url,
+				type: 'GET',
+				crossDomain: true,
+				dataType: 'json',
+				success:function(data) {
+						
+						if (data.response_code != 200){
+								alert('Response Code :: '+data.response_code+'  \nResponse Message :: '+data.response_msg);
+								return false;
+						}else{
+								alert(data.response_msg);
+								window.location.reload();
+							}
+						
+					},
+				error: function() {alert('gagal'); }
+			});
+
+		}		
+
+		function reedit(){
+
+		var sep 			= '{SEP}';
+		var url 			= 'sep='+sep;
+		 $.ajax({
+				url : '?mod=webservice&cmd=eclaim_reedit&regpid={REGPID}&'+url,
+				type: 'GET',
+
+
+				crossDomain: true,
+				dataType: 'json',
+				success:function(data) {
+						
+						if (data.response_code != 200){
+								alert('Response Code :: '+data.response_code+'  \nResponse Message :: '+data.response_msg);
+								return false;
+						}else{
+								alert(data.response_msg);
+								window.location.reload();
+							}
+						
+					},
+				error: function() {alert('gagal'); }
+			});
+
+		}		
+		
+		function send_claim_data_center_individual(){
+
+		var sep 			= '{SEP}';
+		var url 			= 'sep='+sep;
+		 $.ajax({
+				url : '?mod=webservice&cmd=eclaim_data_center_individual&regpid={REGPID}&'+url,
+				type: 'GET',
+				crossDomain: true,
+				dataType: 'json',
+				success:function(data) {
+						
+						if (data.response_code != 200){
+								alert('Response Code :: '+data.response_code+'  \nResponse Message :: '+data.response_msg);
+								return false;
+						}else{
+								alert(data.response_msg);
+								window.location.reload();
+							}
+						
+					},
+				error: function() {alert('gagal'); }
+			});
+
+		}			
+
+	function cetak_klaim(){
+			
+			popFullScreen2('printnew.php?mod=webservice&cmd=eclaim_print&regpid={REGPID}');
+			return false;
+
+		}			
+</script>
+
+
+<div style="width:auto; background:#FFA062; padding:10px; height:auto">
+<div class="htitle">
+{VRM} / {VNOKA}
+</div>
+<div class="htitle">
+{VPASIEN} / {VSEX} / {TGLLAHIR}
+</div>
+<div style="clear:both"></div>
+</div>
+<h1>KLAIM</h1>
+
+
+<div class="listing">
+
+
+<table width="100%" border="0">
+  <tr>
+    <td class="label">Tanggal Masuk</td>
+    <td class="label">Tanggal Pulang</td>
+    <td class="label">Jaminan</td>
+    <td class="label">No SEP</td>
+    <td class="label">Tipe</td>
+    <td class="label">CBG</td>
+    <td class="label">Status</td>
+    <td class="label">Petugas</td>
+    </tr>
+  <tr>
+    <td>{REGDATE}</td>
+    <td>{DISDATE}</td>
+    <td>{PENJAMIN}</td>
+    <td>{VSEP}</td>
+    <td>{TIPE}</td>
+    <td>{CBG}</td>
+    <td>{STATUS}</td>
+    <td>{PETUGAS}</td>
+    </tr>
+  <tr>
+    <td height="42" colspan="8">&nbsp;</td>
+    </tr>
+  <tr>
+    <td height="90" colspan="8" align="center" style="background:#FFF; padding:10px;">
+    
+                <table width="70%" border="0">
+                      <tr>
+                        <td class="label" style="font-size:1.2em; text-align:center; width:30%">Jaminan</td>
+                        <td class="label" style="font-size:1.2em; text-align:center; width:30%">No. Peserta</td>
+                        <td class="label" style="font-size:1.2em; text-align:center; width:30%">Nomor Surat Eligibilitas Peserta<br>(SEP)</td>
+                      </tr>
+                      <tr>
+                        <td style="text-align:center; font-size:1em">{PAYORCD}</td>
+                        <td style="text-align:center; font-size:1em">{VNOKA}</td>
+                        <td style="text-align:center; font-size:1em">{VSEP}</td>
+                      </tr>
+                </table>
+        
+    </td>
+    </tr>
+
+
+  <tr>
+    <td  colspan="8" align="center" valign="top" style=" padding:10px;">
+    
+    
+<table width="100%" border="0">
+	<tr>
+		<td height="71" class="label" style="font-size:1.2em; width:20%">Jenis Rawat</td>
+		<td style="width:30%" style="font-size:1.2em;">
+			<div style="font-size:1.5em;float:left;">
+			{JNSRAWAT}
+			</div>
+			<div style="font-size:1.5em;float:right; text-align:right; margin-right:20px;">
+			<input type="checkbox" name="ari" id="ari" {VCHECKEDARI} onclick="open_intensif()" {DISRJ}/> <strong>Ada Rawat Intensif</strong>
+			</div>
+			<div style="font-size:1.5em;float:right; text-align:right; margin-right:20px;">
+			<input type="checkbox" name="naik" id="naik" {VCHECKNAIK} onclick="open_naik_kelas()" {DISRJ}/> <strong>Naik Kelas</strong>
+			</div>
+		</td>
+		<td class="label" style="font-size:1.2em; width:20%">Kelas Rawat</td>
+		<td style="font-size:1.2em;">{DROPKELAS}</td>
+	</tr>
+	<tr>
+		<td class="label" style="font-size:1.2em; width:20%">Tanggal rawat</td>
+		<td style="font-size:1.2em;">
+			<div style="width:50%; float:left">
+			<strong>Tgl Masuk :</strong> {REGDATE}
+			</div>                        
+			<div style="width:50%; float:left">
+			<strong>Tgl Pulang : </strong>{DISDATE}
+			</div>    
+		</td>
+		<td class="label" style="font-size:1.2em; width:20%">Umur</td>
+		<td style="font-size:1.2em;">{VUMUR} Tahun</td>
+	</tr>
+	<tr id="row_naik_kelas" style="display:{ROWNAIKKELAS}">
+		<td class="label" style="font-size:1.2em; width:20%">Naik Kelas Rawat
+			<span style="font-size:.8em; margin:auto; padding:0; color:#F00; font-weight:100">  Masukan kenaikan kelas yang di ambil pasien</span>
+		</td>
+		<td style="font-size:1.2em;">
+			<input type="radio" name="naik_kelas_ke" id="naik_kelas2" value="kelas_2" {CHKK2} /> Kelas 2 &nbsp;
+			<input type="radio" name="naik_kelas_ke" id="naik_kelas1" value="kelas_1" {CHKK1}/> Kelas 1 &nbsp;
+			<input type="radio" name="naik_kelas_ke" id="naik_kelasvip" value="vip" {CHKKVIP}/> VIP &nbsp;
+		</td>
+		<td class="label" style="font-size:1.2em; width:20%">Lama Naik Kelas (Hari)</td>
+		<td style="font-size:1.2em;"><input type="text" id="los_naikkelas" name="los_naikkelas" value="{LOASNAIKKELAS}" style="width:40px" /></td>
+	</tr>
+	<tr id="row_rawat_intensif" style="display:{ROWINTENSIF}">
+		<td class="label" style="font-size:1.2em; width:20%">
+			Rawat Intensif (hari)
+			<span style="font-size:.8em; margin:auto; padding:0; color:#F00; font-weight:100">
+				Untuk Perbaikan tarif :<br> Masukan Jumlah Hari Total Rawat Intensif
+			</span>
+		</td>
+		<td style="font-size:1.2em;">
+			<input type="text" id="rawat_intensif" name="rawat_intensif" value="{RAWATINTENSIF}" style="width:40px" />                        
+		</td>
+		<td class="label" style="font-size:1.2em; width:20%">Ventilator (jam)</td>
+		<td><input type="text" id="ventilator" name="ventilator" value="{VENTILATOR}" style="width:40px" /></td>
+	</tr>
+	<tr>
+		<td class="label" style="font-size:1.2em; width:20%">LOS (Hari)</td>
+		<td style="font-size:1.2em;">{LOS}</td>
+		<td class="label" style="font-size:1.2em; width:20%">Berat Lahir (gram)</td>
+		<td style="font-size:1.2em;">{BERAT}</td>
+	</tr>
+	<tr>
+		<td class="label" style="font-size:1.2em; width:20%">ADL Score</td>
+		<td style="font-size:1.2em;">
+			<div style="width:50%; float:left">
+				<strong>Sub Acute : </strong>
+				<input type="text" value="{SUBACUTE}" id="sub_acute" name="sub_acute" style="width:50px;" />
+			</div>                        
+			<div style="width:50%; float:left">
+				<strong>Cronic : </strong>
+				<input type="text" value="{CRONIC}" id="cronic" name="cronic" style="width:50px;" />
+			</div>                            
+		</td>
+		<td class="label" style="font-size:1.2em; width:20%">Cara Pulang</td>
+		<td style="font-size:1.2em;">{CARAPULANG}</td>
+	</tr>
+	<tr>
+		<td class="label" style="font-size:1.2em; width:20%">DPJP</td>
+		<td style="font-size:1.2em;">{DOKTER}</td>
+		<td class="label" style="font-size:1.2em; width:20%">Tarif Rumah Sakit</td>
+		<td style="font-size:1.2em;">{VTARIFRS}</td>
+	</tr>
+	<tr>
+		<td class="label" style="font-size:1.2em; width:20%">Jenis Tarif</td>
+		<td style="font-size:1.2em;">{JENISTARIF}</td>
+		<td class="label" style="font-size:1.2em; width:20%; display:{DISEKS}" id="eks1">
+			Tarif Poly Eksekutif<br>
+		</td>
+		<td style="font-size:1.2em; display:{DISEKS}" id="eks2">
+			<input type="text" id="tarif_poly_eks" name="tarif_poly_eks" value="{TARIF_POLY_EKS}"/>
+			<span style="font-size:1em; margin:auto; padding:0; color:#F00; font-weight:100"> *
+			(Masukan nilai tagihan untuk poly eksekutif <br><b style="font-weight:bold; font-style:italic">yang dibayarkan oleh pasien.</b> Mohon isi dengan benar)</span>
+		</td>
+	</tr>
+</table>    
+    
+    </td>
+    </tr>
+  <tr>
+    <td colspan="8" align="left" style="padding:20px; font-size:1.2em">
+    <strong>Diagnosa (ICD-10): {FUNGSI}</strong><br>
+    {ICD10}
+		<br><br>
+    <strong>Prosedur (ICD-9-CM):</strong><br>
+    {ICD9}
+
+
+    </td>
+    </tr>
+  <tr style="display:{DISSTAGE1}">
+    <td colspan="8" align="left" style="padding:20px; font-size:1.2em; text-align:center"><strong>Hasil Grouper
+    <br><br>
+    </strong>
+      <table width="100%" border="1" class="hasil">
+        <tr>
+    <td width="20%"><strong>Info</strong></td>
+    <td colspan="3">{INFO}</td>
+    </tr>
+  <tr>
+    <td><strong>Jenis Rawat</strong></td>
+    <td colspan="3">{JENISRAWAT}</td>
+    </tr>
+  <tr>
+    <td><strong>Group</strong></td>
+    <td width="50%">{DESCRIPTION}</td>
+    <td>{CBGCODE}</td>
+    <td>{TARIF}</td>
+  </tr>
+  <tr>
+    <td><strong>Sub Acute</strong></td>
+    <td>{SUBACUTE}</td>
+    <td>&nbsp;</td>
+    <td>{TARIFF_ACUTE}</td>
+  </tr>
+  <tr>
+    <td><strong>Chronic</strong></td>
+    <td>{CRONIC}</td>
+    <td>&nbsp;</td>
+    <td>{TARIF_CRONIC}</td>
+  </tr>
+  <tr>
+    <td><strong>Special Procedure</strong></td>
+    <td>{SPROCEDUREOPTION}</td>
+    <td>{SPROCEDURE}</td>
+    <td>{TARIF_SPROC}</td>
+  </tr>
+  <tr>
+    <td><strong>Special Prosthesis</strong></td>
+    <td>{SPROSTESISOPTION}</td>
+    <td>{SPROSTESIS}</td>
+    <td>{TARIF_SPROS}</td>
+  </tr>
+  <tr>
+    <td><strong>Special Investigation</strong></td>
+    <td>{SINVESOPTION}</td>
+    <td>{SINVES}</td>
+    <td>{TARIF_INVE}</td>
+  </tr>
+  <tr>
+    <td><strong>Special Drug</strong></td>
+    <td>{SDRUGOPTION}</td>
+    <td>{SDRUG}</td>
+    <td>{TARIF_SDRUG}</td>
+  </tr>
+  <tr>
+    <td colspan="3" align="right"><strong>TOTAL</strong></td>
+    <td><strong>{TOTAL}</strong></td>
+  </tr>
+  <tr style="color:{FINALISASICOLOR}">
+    <td colspan="3" align="right" ><strong>STATUS CLAIM</strong></td>
+    <td><strong>{FINALISASI}</strong></td>
+  </tr>
+      </table>
+
+    </td>
+  </tr>
+</table>
+<br>
+
+<div style="padding:.5%; widows:100%">
+<input type="button" value="Reload" id="buttonsRed" onclick="window.location.reload();" />
+&nbsp;
+<input type="button" value="Input / Update Data Klaim" onclick="fill_update_date_claim();" />
+&nbsp;
+<input type="button" value="Grouping Stage 1" onclick="grouping_pertama();" />
+&nbsp;
+<input type="button" value="Grouping Stage 2" onclick="grouping_kedua();" />
+
+&nbsp;
+<input type="button" value="Final Claim" id="buttonsGreen" onclick="final();" />
+
+
+&nbsp;
+<input type="button" value="Cetak Claim" id="buttonsGreen" onclick="cetak_klaim();" style="background:#CCC" />
+
+
+&nbsp;
+<input type="button" value="Edit Ulang Claim" id="buttonsRed" onclick="reedit();" />
+
+&nbsp;
+<input type="button" value="Send Individual Claim to Data Center" id="buttonsRed" onclick="send_claim_data_center_individual();" />
+
+</div>
+</div>

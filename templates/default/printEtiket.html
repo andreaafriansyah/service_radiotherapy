@@ -1,0 +1,102 @@
+<!-- START: printEtiket.html -->
+
+<script src="assets/scripts/jquery.maskedinput.js" type="text/javascript"></script>
+<script type="text/javascript" src="assets/scripts/jsBarcode/CODE128.js"></script>
+<script type="text/javascript" src="assets/scripts/jsBarcode/JsBarcode.js"></script>
+<script language="JavaScript">
+	jQuery(function($){
+//	   $("#ed").mask("99-99-9999");
+	   	
+			
+		var ex = document.querySelectorAll(".exp_all");
+
+		for(i=0;i<ex.length;i++)
+		{
+			 $(ex[i]).mask("99-99-9999");
+		}
+		
+	  
+	});
+
+	$(document).ready(function(){
+
+      var resep = '{NOMOR_RESEP}';
+	  $(".barc").JsBarcode(resep, {
+            quite: 10,
+            format: "CODE128",
+            displayValue: false,
+            height:17,
+            width:2,
+            font:"monospace",
+            textAlign:"center",
+            fontSize: 11,
+            backgroundColor:"",
+            lineColor:"#000"
+        });
+
+
+	});
+</script>
+
+<style media="print">
+    @page {
+        margin: 0;
+        padding: 0;
+    }
+    body {
+        margin-left: -.4cm !important;
+        margin-top: -1cm !important;
+    }
+
+    .label-wrap { margin-top: 0px; }
+</style>
+<style type="text/css">
+    table td
+    {
+        font-size:10px !important;
+        padding:2px !important;
+        
+    }
+</style>
+
+<div id="functions">
+	<ul>
+		<li><a href="#" onclick="JavaScript:window.print();">Print</a></li>
+		<li><a href="#" onclick="JavaScript:window.close();">Close</a></li>
+	</ul>
+</div>
+
+<div id="previews">
+
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <div id="label-wrap">
+        <div class="patient-label etiket">
+        	<div style="height: .78cm;"></div>
+            <div class="def right small" style="font-size: 10px;">{VRESEP} - {VTGL}</div>
+            <div class="def aleft small" style="font-size: 11px;"><strong>{VJK}/ {VNAMAPASIEN}</strong></div>
+            <div class="def right small" style="font-size: 10px;">{DOC}</div>
+            <div class="def aleft small" style="font-size: 10px;"><strong>DOB : {TGL_LAHIR} {VNORM}</strong></div>
+			<div style="display: {VNONE_PATEN}; height: {VHEIGHT_RACIK};"></div>
+	    	<div class="def aleft" style='{VSTYLE_RACIK};font-size: 11px;'><strong>{VNMOBAT}</strong></div>
+	    	<div class="def right small" style="font-size: 10px; padding: 2px 0;display:{VNONE_RACIK}">QTY : {VQTY}</div>
+	    	<div class="def aleft"  style='display:{VNONE_RACIK}'><strong>{VSIGNA} </strong>({VACDCPC})</div>
+	    	<div class="def aleft"  style='display:{VNONE_RACIK}'>{VWARNING}</div>
+	    	<div class="def aleft"  style='display:{VNONE_RACIK}'>{VROUTE}</div>
+	    	<div class="def aleft"  style='display:{VNONE_PATEN}'>{VDETAIL_RACIKAN}</div>
+	    	<div class="def aleft" style='display:{VNONE_RACIK}; padding: 0;'>
+
+	    		<div style="float: right; font-size: 10px;">
+	    			<span style="float: left; white-space: nowrap;">Expired : {EXP_DATE_ETIKET}</span> 
+	    		</div>
+    			<img class='barc' style='width: 180px; height: .5cm;'>
+
+	    	</div>
+            <div style="height: {VHEIGHT_PATEN};"></div> 
+
+        </div>
+    </div>
+    <!-- END DYNAMIC BLOCK: row -->
+
+</div>
+
+<!-- END: printEtiket.html -->

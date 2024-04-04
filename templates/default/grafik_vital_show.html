@@ -1,0 +1,530 @@
+<!-- start grafik_vital_show.html -->
+
+    <script language="javascript" >
+<!-- 
+function gethelp(x,s,x1,x2,x3,x4)
+{
+  if (!x) x="";
+  urlholder="../../main/help-router.php?sid=f46373ea596e23dde094a301a103dd28&lang=en&helpidx="+x+"&src="+s+"&x1="+x1+"&x2="+x2+"&x3="+x3+"&x4="+x4;
+  helpwin=window.open(urlholder,"helpwin","width=790,height=540,menubar=no,resizable=yes,scrollbars=yes");
+  window.helpwin.moveTo(0,0);
+}
+// -->
+
+</script> 
+<link rel="stylesheet" href="../../css/themes/default/default.css" type="text/css">
+<script language="javascript" src="../../js/hilitebu.js"></script>
+
+<STYLE TYPE="text/css">
+A:link  {color: #000066;}
+A:hover {color: #cc0033;}
+A:active {color: #cc0000;}
+A:visited {color: #000066;}
+A:visited:active {color: #cc0000;}
+A:visited:hover {color: #cc0033;}
+</style>
+<script language="JavaScript">
+<!--
+function popPic(pid,nm){
+
+ if(pid!="") regpicwindow = window.open("../../main/pop_reg_pic.php?sid=f46373ea596e23dde094a301a103dd28&lang=en&pid="+pid+"&nm="+nm,"regpicwin","toolbar=no,scrollbars,width=180,height=250");
+
+}
+// -->
+</script>
+
+    
+<style type="text/css" name="2">
+
+.pblock{ font-family: verdana,arial; }
+div.box { border: solid; border-width: thin; width: 100% }
+div.pcont{ margin-left: 3; }
+.a12{ font-family: verdana,arial; font-size:12;}
+.a10{ font-family: arial; font-size:10;}
+
+</style>
+
+<script language="javascript">
+<!-- 
+  var urlholder="";
+  var infowinflag=0;
+  var sw=window.screen.width/2;
+  var sh=window.screen.height/2;
+  var w600=700;
+  var h400=400;
+  var h600=600;
+function popgetinfowin(winID,patientID,jahrID,monatID,tagID,tagS,tagN)
+  {
+  urlholder="nursing-popgetinfo.php?sid=f46373ea596e23dde094a301a103dd28&lang=en&edit=1&winid=" + winID + "&station=VIP&pn=" + patientID + "&yr=" + jahrID + "&mo=" + monatID + "&dy="+ tagID+ "&dystart="+ tagS + "&dyname="+ tagN;
+  infowin=window.open(urlholder,"kurvendaten","width="+w600+",height="+h400+",menubar=no,resizable=yes,scrollbars=yes");
+    window.infowin.moveTo(sw-(w600/2),sh-(h400/2));
+    infowinflag=1;
+  }
+function popgetdailyinfo(winID,patientID,jahrID,monatID,tagID,tagIDX,jahrS,monatS,tagS,tagN)
+  {
+  urlholder="nursing-getdailyinfo.php?sid=f46373ea596e23dde094a301a103dd28&lang=en&edit=1&winid=" + winID + "&station=VIP&pn=" + patientID + "&yr=" + jahrID + "&mo=" + monatID + "&dy="+ tagID + "&dyidx="+ tagIDX+"&yrstart="+jahrS+"&monstart="+monatS+"&dystart="+ tagS + "&dyname="+ tagN ;
+  dailywin=window.open(urlholder,"dailydaten","width=600,height=400,menubar=no,resizable=yes,scrollbars=yes");
+    infowinflag=1;
+  }
+function popgetdailybpt(winID,patientID,jahrID,monatID,tagID,tagIDX,jahrS,monatS,tagS,tagN)
+  {
+  urlholder="?mod=grafik_vital&cmd=daily_check&lang=en&edit=1&winid=" + winID + "&station=VIP&regpid=" + patientID + "&yr=" + jahrID + "&mo=" + monatID + "&dy="+ tagID + "&dyidx="+ tagIDX +"&yrstart="+jahrS+"&monstart="+monatS+"&dystart="+ tagS + "&dyname="+ tagN ;
+  //urlholder="nursing-getdailybp_t.php?sid=f46373ea596e23dde094a301a103dd28&lang=en&edit=1&winid=" + winID + "&station=VIP&pn=" + patientID + "&yr=" + jahrID + "&mo=" + monatID + "&dy="+ tagID + "&dyidx="+ tagIDX +"&yrstart="+jahrS+"&monstart="+monatS+"&dystart="+ tagS + "&dyname="+ tagN ;
+  dailybpt=window.open(urlholder,"dailybpt","width="+w600+",height="+h600+",menubar=no,resizable=yes,scrollbars=yes");
+    window.dailybpt.moveTo(sw-(w600/2),sh-(h600/2));
+    infowinflag=1;
+  }
+function popgetmedx(winID,patientID,tagID)
+  {
+  w=700;
+  urlholder="nursing-getmedx.php?sid=f46373ea596e23dde094a301a103dd28&lang=en&edit=1&winid=" + winID + "&station=VIP&pn=" + patientID + "&yr=2007&mo=11&dystart=25&dyname=0&dy=" + tagID ;
+  dailymedx=window.open(urlholder,"medx","width="+w+",height="+h600+",menubar=no,resizable=yes,scrollbars=yes");
+    window.dailymedx.moveTo(sw-(w/2),sh-(h600/2));
+    infowinflag=1;
+  }
+function popgetdailymedx(winID,patientID,jahrID,monatID,tagID,tagIDX,jahrS,monatS,tagS,tagN)
+  {
+  urlholder="nursing-getdailymedx.php?sid=f46373ea596e23dde094a301a103dd28&lang=en&edit=1&winid=" + winID + "&station=VIP&pn=" + patientID + "&yr=" + jahrID + "&mo=" + monatID + "&dy="+ tagID + "&dyidx="+ tagIDX+"&yrstart="+jahrS+"&monstart="+monatS+"&dystart="+ tagS + "&dyname="+ tagN ;
+  dailymedx=window.open(urlholder,"dailymedx","width="+w600+",height="+h600+",menubar=no,resizable=yes,scrollbars=yes");
+    window.dailymedx.moveTo(sw-(w600/2),sh-(h600/2));
+    infowinflag=1;
+  }
+  
+function setStartDate(winID,patientID,jahrID,monatID,tagID,station,tagN){
+
+    {
+    // alert("left click"); 
+    urlholder="?mod=grafik_vital&cmd=show_vital&lang=en&edit=1&"+winID+"=1&regpid=" + patientID + "&jahr=" + jahrID + "&kmonat=" + monatID + "&tag="+ tagID + "&station="+station+"&tagname="+ tagN ;
+    window.location.replace(urlholder);
+      }
+}
+
+function closeifok()
+{
+  ok=0;
+  if (infowinflag){
+    if (window.infowin)
+    { if (window.infowin.closed) ok=1;
+      else
+      {
+        window.infowin.focus()
+        window.infowin.alert("Ein Eingabefenster ist noch nicht abgeschlossen") 
+      }
+    }
+    else ok=1;
+  } 
+  else ok=1;
+  if(ok)
+  {
+    window.opener.focus();
+    window.close();
+  }
+} 
+  
+function returnifok(){
+  if (infowinflag){
+    if(window.infowin.closed)  history.go(-2)
+  window.infowin.focus()
+  window.infowin.alert("Ein Eingabefenster ist noch nicht abgeschlossen") 
+  }
+  else history.back()
+  }
+//-->
+</script>
+ 
+<table width=100% border=0 cellspacing=0 height=100%>
+<tbody class="main">
+  <tr>
+    <td  align="middle" height="35">
+    <b>FEVER CHART <br>
+      {REGNO} <br>
+      {PIDNO}{NAMA_REAL}
+    </b>
+ </td>
+  </tr>
+
+  <tr>
+    <td bgcolor=#ffffff valign=top>
+
+                          
+<script language="">
+<!-- Script Begin
+var dblclk=0;
+//  Script End -->
+</script>
+
+<form name="berichtform">
+
+    <table    cellspacing=1  >
+    <tr  >
+    <!--
+    <td bgcolor="aqua" class=pblock><font size="2" ><div class=pcont><b>{REGNO}</b></div></td>
+    <td bgcolor="white" >
+      <a href="javascript:popgetinfowin('allergy','{REGPID}','2007','11','25','25','0')">
+
+      <font face="verdana,arial" size="2" color=red >Allergy:
+      <img src="gui/img/common/default/clip2.gif" border=0 width="12" height="10" alt="Click to enter Allergy" ></a>
+      
+    </td>
+    -->
+    <td colspan="7"> 
+    <table   cellspacing="0"  width="100%"><tr>
+    <td>&nbsp;</td>
+
+{PREVNEXT_TGL}
+
+<!--    
+<td bgcolor="orange" align=left width="98"><a href="#">
+    <img src="gui/img/common/default/l_arrowgrnsm.gif" border=0 width="12" height="12" alt="Move back 1 day. (right click to enter any date)" onMouseDown="setStartDate('dayback','{REGPID}','{THN}','{BLN}','{HR}','DUMMY','0');return false;"></a>
+  <font face="verdana,arial" size="2" color="#000000" >25/11 . Su</td>
+<td bgcolor="white" align=center width="98">
+  <font face="verdana,arial" size="2" color="#000000" >26/11 . Mo</td>
+
+<td bgcolor="white" align=center width="98">
+  <font face="verdana,arial" size="2" color="#000000" >27/11 . Tu</td>
+<td bgcolor="white" align=center width="98">
+  <font face="verdana,arial" size="2" color="#000000" >28/11 . We</td>
+<td bgcolor="white" align=center width="98">
+  <font face="verdana,arial" size="2" color="#000000" >29/11 . Th</td>
+<td bgcolor="white" align=center width="98">
+  <font face="verdana,arial" size="2" color="#000000" >30/11 . Fr</td>
+<td bgcolor="#ffffcc" align=right width="98">
+
+  <font face="verdana,arial" size="2" color="#000000" >1/12 . Sa <a href="#">
+    <img src="gui/img/common/default/r_arrowgrnsm.gif" border=0 width="12" height="12" alt="Move forward 1 day. (right click to enter any date)" onMouseDown="setStartDate('dayfwd','{REGPID}','{THN}','{BLN}','{HR}','VIP','0')"></a></td>
+-->
+
+</tr>
+<!--
+<tr>
+  <td bgcolor=white align=center class="a12" width="98">
+  <a href="javascript:popgetdailyinfo('diet','{REGPID}','2007','11','25','0','2007','11','25','0')" title="Click to plan the diet for this day">
+  <font face="verdana,arial" size="2" color="#0" >Diet plan
+  <td bgcolor=white align=center class="a12" width="98">
+  <a href="javascript:popgetdailyinfo('diet','{REGPID}','2007','11','26','1','2007','11','25','0')" title="Click to plan the diet for this day">
+  <font face="verdana,arial" size="2" color="#0" >Diet plan
+  <td bgcolor=white align=center class="a12" width="98">
+
+  <a href="javascript:popgetdailyinfo('diet','{REGPID}','2007','11','27','2','2007','11','25','0')" title="Click to plan the diet for this day">
+  <font face="verdana,arial" size="2" color="#0" >Diet plan
+  <td bgcolor=white align=center class="a12" width="98">
+  <a href="javascript:popgetdailyinfo('diet','{REGPID}','2007','11','28','3','2007','11','25','0')" title="Click to plan the diet for this day">
+  <font face="verdana,arial" size="2" color="#0" >Diet plan
+  <td bgcolor=white align=center class="a12" width="98">
+  <a href="javascript:popgetdailyinfo('diet','{REGPID}','2007','11','29','4','2007','11','25','0')" title="Click to plan the diet for this day">
+  <font face="verdana,arial" size="2" color="#0" >Diet plan
+  <td bgcolor=white align=center class="a12" width="98">
+  <a href="javascript:popgetdailyinfo('diet','{REGPID}','2007','11','30','5','2007','11','25','0')" title="Click to plan the diet for this day">
+
+  <font face="verdana,arial" size="2" color="#0" >Diet plan
+  <td bgcolor=white align=center class="a12" width="98">
+  <a href="javascript:popgetdailyinfo('diet','{REGPID}','2007','12','1','6','2007','11','25','0')" title="Click to plan the diet for this day">
+  <font face="verdana,arial" size="2" color="#0" >Diet plan</a></td>
+    </tr></table> 
+    
+    </td>
+    </tr>
+    -->
+    <tr  >
+    <!--
+    <td bgcolor="#ffffcc" class=pblock><font size=2>
+
+    <div class=pcont><b>{NAME_REAL}</b> <br>
+    <font color=maroon>{REGDATE}</font> <p>
+    </div></td>
+    -->
+    <td bgcolor=white ><font face="verdana,arial" size="2" color=red ><img src="gui/img/common/default/scale.gif" border=0 align="right" width="28" height="135"></td>
+
+    <td bgcolor=white colspan="7">
+    <MAP NAME="FrontPageMap">
+{MAPRECT}
+    <!--
+    <AREA SHAPE="RECT" COORDS="0,0,99,133" HREF="javascript:popgetdailybpt('bp_temp','{REGPID}','2007','11','25','0','2007','11','25','0')" title="Click to enter Temperature/Blood pressure for this day" >
+    <AREA SHAPE="RECT" COORDS="100,0,199,133" HREF="javascript:popgetdailybpt('bp_temp','{REGPID}','2007','11','26','1','2007','11','25','0')" title="Click to enter Temperature/Blood pressure for this day" >
+    <AREA SHAPE="RECT" COORDS="200,0,299,133" HREF="javascript:popgetdailybpt('bp_temp','{REGPID}','2007','11','27','2','2007','11','25','0')" title="Click to enter Temperature/Blood pressure for this day" >
+    <AREA SHAPE="RECT" COORDS="300,0,399,133" HREF="javascript:popgetdailybpt('bp_temp','{REGPID}','2007','11','28','3','2007','11','25','0')" title="Click to enter Temperature/Blood pressure for this day" >
+    <AREA SHAPE="RECT" COORDS="400,0,499,133" HREF="javascript:popgetdailybpt('bp_temp','{REGPID}','2007','11','29','4','2007','11','25','0')" title="Click to enter Temperature/Blood pressure for this day" >
+    <AREA SHAPE="RECT" COORDS="500,0,599,133" HREF="javascript:popgetdailybpt('bp_temp','{REGPID}','2007','11','30','5','2007','11','25','0')" title="Click to enter Temperature/Blood pressure for this day" >
+    <AREA SHAPE="RECT" COORDS="600,0,699,133" HREF="javascript:popgetdailybpt('bp_temp','{REGPID}','2007','12','1','6','2007','11','25','0')" title="Click to enter Temperature/Blood pressure for this day" >
+    -->
+
+    </MAP>
+    <img ismap usemap="#FrontPageMap" src="?mod=grafik_vital&cmd=datacurve&ntid=false&lang=en&regpid={REGPID}&max=15&yr={THN}&mo={BLN}&dy={HR}" height=135 width=700 border=0 >
+    </td>
+    </tr>
+    <!--
+    <tr   >
+    <td bgcolor=white colspan="2" height="150">
+    <font size=1 face="verdana,arial">
+     <a href="javascript:popgetinfowin('diag_ther','{REGPID}','2007','11','25','25','0')">Diagnosis / Therapy
+    <img src="gui/img/common/default/clip2.gif" border=0 width="12" height="10" alt="Click to enter Diagnosis / Therapy" ></a><br>fghfhfh<br>,hj</td>
+
+    <td bgcolor=white  height="150" width="98"><font face="verdana,arial" size="1" color="#000000">
+    <a href="javascript:popgetdailyinfo('diag_ther_dailyreport','{REGPID}','2007','11','25','0','2007','11','25','0')">rtryryrtyryrt</a>
+  </td>
+    <td bgcolor=white  height="150" width="98"><font face="verdana,arial" size="1" color="#000000">
+    <a href="javascript:popgetdailyinfo('diag_ther_dailyreport','{REGPID}','2007','11','26','1','2007','11','25','0')"><img src="gui/img/common/default/pixel.gif" width="97" height="148"  border=0 alt="Click to enter Diagnosis / Therapy for this day" ></a>
+  </td>
+    <td bgcolor=white  height="150" width="98"><font face="verdana,arial" size="1" color="#000000">
+    <a href="javascript:popgetdailyinfo('diag_ther_dailyreport','{REGPID}','2007','11','27','2','2007','11','25','0')"><img src="gui/img/common/default/pixel.gif" width="97" height="148"  border=0 alt="Click to enter Diagnosis / Therapy for this day" ></a>
+
+  </td>
+    <td bgcolor=white  height="150" width="98"><font face="verdana,arial" size="1" color="#000000">
+    <a href="javascript:popgetdailyinfo('diag_ther_dailyreport','{REGPID}','2007','11','28','3','2007','11','25','0')"><img src="gui/img/common/default/pixel.gif" width="97" height="148"  border=0 alt="Click to enter Diagnosis / Therapy for this day" ></a>
+  </td>
+    <td bgcolor=white  height="150" width="98"><font face="verdana,arial" size="1" color="#000000">
+    <a href="javascript:popgetdailyinfo('diag_ther_dailyreport','{REGPID}','2007','11','29','4','2007','11','25','0')"><img src="gui/img/common/default/pixel.gif" width="97" height="148"  border=0 alt="Click to enter Diagnosis / Therapy for this day" ></a>
+  </td>
+    <td bgcolor=white  height="150" width="98"><font face="verdana,arial" size="1" color="#000000">
+    <a href="javascript:popgetdailyinfo('diag_ther_dailyreport','{REGPID}','2007','11','30','5','2007','11','25','0')"><img src="gui/img/common/default/pixel.gif" width="97" height="148"  border=0 alt="Click to enter Diagnosis / Therapy for this day" ></a>
+
+  </td>
+    <td bgcolor=white  height="150" width="98"><font face="verdana,arial" size="1" color="#000000">
+    <a href="javascript:popgetdailyinfo('diag_ther_dailyreport','{REGPID}','2007','12','1','6','2007','11','25','0')"><img src="gui/img/common/default/pixel.gif" width="97" height="148"  border=0 alt="Click to enter Diagnosis / Therapy for this day" ></a>
+  </td>
+    </tr>
+
+
+    <tr  >
+    <td bgcolor=white colspan="2" height="50">
+<font size=1 face="verdana,arial">
+  <a href="javascript:popgetinfowin('xdiag_specials','{REGPID}','2007','11','25','25','0')">Notes, extra diagnoses <img src="gui/img/common/default/clip2.gif" border=0 width="12" height="10" alt="Click to enter Notes, extra diagnoses" ></a></td>
+
+    <td bgcolor=white  height="50"><font face="verdana,arial" size="1" color="#000000">
+    <a href="javascript:popgetdailyinfo('kg_atg_etc','{REGPID}','2007','11','25','0','2007','11','25','0')" title="Click to enter PT,Atg,etc for this day">PT,Atg,etc:</a><br>
+    </td>
+    <td bgcolor=white  height="50"><font face="verdana,arial" size="1" color="#000000">
+    <a href="javascript:popgetdailyinfo('kg_atg_etc','{REGPID}','2007','11','26','1','2007','11','25','0')" title="Click to enter PT,Atg,etc for this day">PT,Atg,etc:</a><br>
+    </td>
+    <td bgcolor=white  height="50"><font face="verdana,arial" size="1" color="#000000">
+    <a href="javascript:popgetdailyinfo('kg_atg_etc','{REGPID}','2007','11','27','2','2007','11','25','0')" title="Click to enter PT,Atg,etc for this day">PT,Atg,etc:</a><br>
+
+    </td>
+    <td bgcolor=white  height="50"><font face="verdana,arial" size="1" color="#000000">
+    <a href="javascript:popgetdailyinfo('kg_atg_etc','{REGPID}','2007','11','28','3','2007','11','25','0')" title="Click to enter PT,Atg,etc for this day">PT,Atg,etc:</a><br>
+    </td>
+    <td bgcolor=white  height="50"><font face="verdana,arial" size="1" color="#000000">
+    <a href="javascript:popgetdailyinfo('kg_atg_etc','{REGPID}','2007','11','29','4','2007','11','25','0')" title="Click to enter PT,Atg,etc for this day">PT,Atg,etc:</a><br>
+    </td>
+    <td bgcolor=white  height="50"><font face="verdana,arial" size="1" color="#000000">
+
+    <a href="javascript:popgetdailyinfo('kg_atg_etc','{REGPID}','2007','11','30','5','2007','11','25','0')" title="Click to enter PT,Atg,etc for this day">PT,Atg,etc:</a><br>
+    </td>
+    <td bgcolor=white  height="50"><font face="verdana,arial" size="1" color="#000000">
+    <a href="javascript:popgetdailyinfo('kg_atg_etc','{REGPID}','2007','12','1','6','2007','11','25','0')" title="Click to enter PT,Atg,etc for this day">PT,Atg,etc:</a><br>
+    </td>
+    </tr>
+    <tr  >
+    <td bgcolor=#ffffff colspan="2"> <font size=1 face="verdana,arial"><font size=1 face="verdana,arial">
+
+         <a href="javascript:popgetinfowin('anticoag','{REGPID}','2007','11','25','25','0')">Anticoagulant(s)
+        <img src="gui/img/common/default/clip2.gif" border=0 width="12" height="10" alt="Click to enter Anticoagulant(s)" ></a></font></td>
+  <td bgcolor=white><font face="verdana,arial" size="1" color="#000000">
+  <a href="javascript:popgetdailyinfo('anticoag_dailydose','{REGPID}','2007','11','25','0','2007','11','25','0')" title="Click to enter Anticoagulant(s) for this day" ><img src="p.gif" width="95" height="12"  align="absmiddle"  border=0 alt="Click to enter Anticoagulant(s) for this day" ></a>
+  </td>
+  <td bgcolor=white><font face="verdana,arial" size="1" color="#000000">
+  <a href="javascript:popgetdailyinfo('anticoag_dailydose','{REGPID}','2007','11','26','1','2007','11','25','0')" title="Click to enter Anticoagulant(s) for this day" ><img src="p.gif" width="95" height="12"  align="absmiddle"  border=0 alt="Click to enter Anticoagulant(s) for this day" ></a>
+  </td>
+  <td bgcolor=white><font face="verdana,arial" size="1" color="#000000">
+
+  <a href="javascript:popgetdailyinfo('anticoag_dailydose','{REGPID}','2007','11','27','2','2007','11','25','0')" title="Click to enter Anticoagulant(s) for this day" ><img src="p.gif" width="95" height="12"  align="absmiddle"  border=0 alt="Click to enter Anticoagulant(s) for this day" ></a>
+  </td>
+  <td bgcolor=white><font face="verdana,arial" size="1" color="#000000">
+  <a href="javascript:popgetdailyinfo('anticoag_dailydose','{REGPID}','2007','11','28','3','2007','11','25','0')" title="Click to enter Anticoagulant(s) for this day" ><img src="p.gif" width="95" height="12"  align="absmiddle"  border=0 alt="Click to enter Anticoagulant(s) for this day" ></a>
+  </td>
+  <td bgcolor=white><font face="verdana,arial" size="1" color="#000000">
+  <a href="javascript:popgetdailyinfo('anticoag_dailydose','{REGPID}','2007','11','29','4','2007','11','25','0')" title="Click to enter Anticoagulant(s) for this day" ><img src="p.gif" width="95" height="12"  align="absmiddle"  border=0 alt="Click to enter Anticoagulant(s) for this day" ></a>
+  </td>
+  <td bgcolor=white><font face="verdana,arial" size="1" color="#000000">
+
+  <a href="javascript:popgetdailyinfo('anticoag_dailydose','{REGPID}','2007','11','30','5','2007','11','25','0')" title="Click to enter Anticoagulant(s) for this day" ><img src="p.gif" width="95" height="12"  align="absmiddle"  border=0 alt="Click to enter Anticoagulant(s) for this day" ></a>
+  </td>
+  <td bgcolor=white><font face="verdana,arial" size="1" color="#000000">
+  <a href="javascript:popgetdailyinfo('anticoag_dailydose','{REGPID}','2007','12','1','6','2007','11','25','0')" title="Click to enter Anticoagulant(s) for this day" ><img src="p.gif" width="95" height="12"  align="absmiddle"  border=0 alt="Click to enter Anticoagulant(s) for this day" ></a>
+  </td>
+    </tr>
+    <tr  >
+    <td bgcolor=white width="130" class="a10">
+     <a href="javascript:popgetinfowin('lot_mat_etc','{REGPID}','2007','11','25','25','0')">Notes: <img src="gui/img/common/default/clip2.gif" border=0 width="12" height="10"  alt="Click to enter Notes" ></a></td>
+
+    <td  ><nobr><font size=1 face="verdana,arial" ><a href="javascript:popgetmedx('medication','{REGPID}','25')" title="Click to enter Medication">Medication</a> <font color="#ff3366">Intravenous></font></font></nobr><br>
+<table border=0    cellspacing="0" width="100%">
+  <tr>
+    <td bgcolor="#cfcfcf">
+  <table     width="100%"><tr><td bgcolor=#ffffff class="a10">&nbsp;
+      </td></tr>
+<tr><td bgcolor=#efefef class="a10">&nbsp;
+      </td></tr>
+
+<tr><td bgcolor=#ffffff class="a10">&nbsp;
+      </td></tr>
+<tr><td bgcolor=#efefef class="a10">&nbsp;
+      </td></tr>
+<tr><td bgcolor=#ffffff class="a10">&nbsp;
+      </td></tr>
+<tr><td bgcolor=#efefef class="a10">&nbsp;
+      </td></tr>
+<tr><td bgcolor=#ffffff class="a10">&nbsp;
+      </td></tr>
+<tr><td bgcolor=#efefef class="a10">&nbsp;
+      </td></tr>
+
+<tr><td bgcolor=#ffffff class="a10">&nbsp;
+      </td></tr>
+<tr><td bgcolor=#efefef class="a10">&nbsp;
+      </td></tr>
+</table>
+</td>
+  </tr>
+</table></td>
+  <td valign="bottom" bgcolor=white><font face="verdana,arial" size="1" color="#000000"><a href="javascript:popgetdailyinfo('iv_needle','{REGPID}','2007','11','25','0','2007','11','25','0')" title="Click to enter Intravenous for this day"><img src="p.gif" width="95" height="9"  align="absmiddle"  border=0 alt="Click to enter Intravenous for this day"></a>
+  <table border=0    cellspacing="0" width="100%">
+  <tr>
+
+    <td bgcolor="#cfcfcf">
+  <table     width="100%"><tr><td   class="a10">&nbsp;<a href="javascript:popgetdailymedx('medication','{REGPID}','2007','11','25','0','2007','11','25','0')" title="Click to plan Medication for this day"><img src="p.gif" width="90" height="9"  align="absmiddle"  border=0></a></td></tr>
+<tr><td   class="a10">&nbsp;<a href="javascript:popgetdailymedx('medication','{REGPID}','2007','11','25','0','2007','11','25','0')" title="Click to plan Medication for this day"><img src="p.gif" width="90" height="9"  align="absmiddle"  border=0></a></td></tr>
+<tr><td   class="a10">&nbsp;<a href="javascript:popgetdailymedx('medication','{REGPID}','2007','11','25','0','2007','11','25','0')" title="Click to plan Medication for this day"><img src="p.gif" width="90" height="9"  align="absmiddle"  border=0></a></td></tr>
+<tr><td   class="a10">&nbsp;<a href="javascript:popgetdailymedx('medication','{REGPID}','2007','11','25','0','2007','11','25','0')" title="Click to plan Medication for this day"><img src="p.gif" width="90" height="9"  align="absmiddle"  border=0></a></td></tr>
+<tr><td   class="a10">&nbsp;<a href="javascript:popgetdailymedx('medication','{REGPID}','2007','11','25','0','2007','11','25','0')" title="Click to plan Medication for this day"><img src="p.gif" width="90" height="9"  align="absmiddle"  border=0></a></td></tr>
+<tr><td   class="a10">&nbsp;<a href="javascript:popgetdailymedx('medication','{REGPID}','2007','11','25','0','2007','11','25','0')" title="Click to plan Medication for this day"><img src="p.gif" width="90" height="9"  align="absmiddle"  border=0></a></td></tr>
+<tr><td   class="a10">&nbsp;<a href="javascript:popgetdailymedx('medication','{REGPID}','2007','11','25','0','2007','11','25','0')" title="Click to plan Medication for this day"><img src="p.gif" width="90" height="9"  align="absmiddle"  border=0></a></td></tr>
+<tr><td   class="a10">&nbsp;<a href="javascript:popgetdailymedx('medication','{REGPID}','2007','11','25','0','2007','11','25','0')" title="Click to plan Medication for this day"><img src="p.gif" width="90" height="9"  align="absmiddle"  border=0></a></td></tr>
+<tr><td   class="a10">&nbsp;<a href="javascript:popgetdailymedx('medication','{REGPID}','2007','11','25','0','2007','11','25','0')" title="Click to plan Medication for this day"><img src="p.gif" width="90" height="9"  align="absmiddle"  border=0></a></td></tr>
+<tr><td   class="a10">&nbsp;<a href="javascript:popgetdailymedx('medication','{REGPID}','2007','11','25','0','2007','11','25','0')" title="Click to plan Medication for this day"><img src="p.gif" width="90" height="9"  align="absmiddle"  border=0></a></td></tr>
+</table>
+    </td>
+  </tr>
+
+</table></td>
+  <td valign="bottom" bgcolor=white><font face="verdana,arial" size="1" color="#000000"><a href="javascript:popgetdailyinfo('iv_needle','{REGPID}','2007','11','26','1','2007','11','25','0')" title="Click to enter Intravenous for this day"><img src="p.gif" width="95" height="9"  align="absmiddle"  border=0 alt="Click to enter Intravenous for this day"></a>
+  <table border=0    cellspacing="0" width="100%">
+  <tr>
+    <td bgcolor="#cfcfcf">
+  <table     width="100%"><tr><td   class="a10">&nbsp;<a href="javascript:popgetdailymedx('medication','{REGPID}','2007','11','26','1','2007','11','25','0')" title="Click to plan Medication for this day"><img src="p.gif" width="90" height="9"  align="absmiddle"  border=0></a></td></tr>
+<tr><td   class="a10">&nbsp;<a href="javascript:popgetdailymedx('medication','{REGPID}','2007','11','26','1','2007','11','25','0')" title="Click to plan Medication for this day"><img src="p.gif" width="90" height="9"  align="absmiddle"  border=0></a></td></tr>
+<tr><td   class="a10">&nbsp;<a href="javascript:popgetdailymedx('medication','{REGPID}','2007','11','26','1','2007','11','25','0')" title="Click to plan Medication for this day"><img src="p.gif" width="90" height="9"  align="absmiddle"  border=0></a></td></tr>
+<tr><td   class="a10">&nbsp;<a href="javascript:popgetdailymedx('medication','{REGPID}','2007','11','26','1','2007','11','25','0')" title="Click to plan Medication for this day"><img src="p.gif" width="90" height="9"  align="absmiddle"  border=0></a></td></tr>
+<tr><td   class="a10">&nbsp;<a href="javascript:popgetdailymedx('medication','{REGPID}','2007','11','26','1','2007','11','25','0')" title="Click to plan Medication for this day"><img src="p.gif" width="90" height="9"  align="absmiddle"  border=0></a></td></tr>
+<tr><td   class="a10">&nbsp;<a href="javascript:popgetdailymedx('medication','{REGPID}','2007','11','26','1','2007','11','25','0')" title="Click to plan Medication for this day"><img src="p.gif" width="90" height="9"  align="absmiddle"  border=0></a></td></tr>
+<tr><td   class="a10">&nbsp;<a href="javascript:popgetdailymedx('medication','{REGPID}','2007','11','26','1','2007','11','25','0')" title="Click to plan Medication for this day"><img src="p.gif" width="90" height="9"  align="absmiddle"  border=0></a></td></tr>
+
+<tr><td   class="a10">&nbsp;<a href="javascript:popgetdailymedx('medication','{REGPID}','2007','11','26','1','2007','11','25','0')" title="Click to plan Medication for this day"><img src="p.gif" width="90" height="9"  align="absmiddle"  border=0></a></td></tr>
+<tr><td   class="a10">&nbsp;<a href="javascript:popgetdailymedx('medication','{REGPID}','2007','11','26','1','2007','11','25','0')" title="Click to plan Medication for this day"><img src="p.gif" width="90" height="9"  align="absmiddle"  border=0></a></td></tr>
+<tr><td   class="a10">&nbsp;<a href="javascript:popgetdailymedx('medication','{REGPID}','2007','11','26','1','2007','11','25','0')" title="Click to plan Medication for this day"><img src="p.gif" width="90" height="9"  align="absmiddle"  border=0></a></td></tr>
+</table>
+    </td>
+  </tr>
+</table></td>
+  <td valign="bottom" bgcolor=white><font face="verdana,arial" size="1" color="#000000"><a href="javascript:popgetdailyinfo('iv_needle','{REGPID}','2007','11','27','2','2007','11','25','0')" title="Click to enter Intravenous for this day"><img src="p.gif" width="95" height="9"  align="absmiddle"  border=0 alt="Click to enter Intravenous for this day"></a>
+  <table border=0    cellspacing="0" width="100%">
+  <tr>
+    <td bgcolor="#cfcfcf">
+
+  <table     width="100%"><tr><td   class="a10">&nbsp;<a href="javascript:popgetdailymedx('medication','{REGPID}','2007','11','27','2','2007','11','25','0')" title="Click to plan Medication for this day"><img src="p.gif" width="90" height="9"  align="absmiddle"  border=0></a></td></tr>
+<tr><td   class="a10">&nbsp;<a href="javascript:popgetdailymedx('medication','{REGPID}','2007','11','27','2','2007','11','25','0')" title="Click to plan Medication for this day"><img src="p.gif" width="90" height="9"  align="absmiddle"  border=0></a></td></tr>
+<tr><td   class="a10">&nbsp;<a href="javascript:popgetdailymedx('medication','{REGPID}','2007','11','27','2','2007','11','25','0')" title="Click to plan Medication for this day"><img src="p.gif" width="90" height="9"  align="absmiddle"  border=0></a></td></tr>
+<tr><td   class="a10">&nbsp;<a href="javascript:popgetdailymedx('medication','{REGPID}','2007','11','27','2','2007','11','25','0')" title="Click to plan Medication for this day"><img src="p.gif" width="90" height="9"  align="absmiddle"  border=0></a></td></tr>
+<tr><td   class="a10">&nbsp;<a href="javascript:popgetdailymedx('medication','{REGPID}','2007','11','27','2','2007','11','25','0')" title="Click to plan Medication for this day"><img src="p.gif" width="90" height="9"  align="absmiddle"  border=0></a></td></tr>
+<tr><td   class="a10">&nbsp;<a href="javascript:popgetdailymedx('medication','{REGPID}','2007','11','27','2','2007','11','25','0')" title="Click to plan Medication for this day"><img src="p.gif" width="90" height="9"  align="absmiddle"  border=0></a></td></tr>
+<tr><td   class="a10">&nbsp;<a href="javascript:popgetdailymedx('medication','{REGPID}','2007','11','27','2','2007','11','25','0')" title="Click to plan Medication for this day"><img src="p.gif" width="90" height="9"  align="absmiddle"  border=0></a></td></tr>
+<tr><td   class="a10">&nbsp;<a href="javascript:popgetdailymedx('medication','{REGPID}','2007','11','27','2','2007','11','25','0')" title="Click to plan Medication for this day"><img src="p.gif" width="90" height="9"  align="absmiddle"  border=0></a></td></tr>
+<tr><td   class="a10">&nbsp;<a href="javascript:popgetdailymedx('medication','{REGPID}','2007','11','27','2','2007','11','25','0')" title="Click to plan Medication for this day"><img src="p.gif" width="90" height="9"  align="absmiddle"  border=0></a></td></tr>
+<tr><td   class="a10">&nbsp;<a href="javascript:popgetdailymedx('medication','{REGPID}','2007','11','27','2','2007','11','25','0')" title="Click to plan Medication for this day"><img src="p.gif" width="90" height="9"  align="absmiddle"  border=0></a></td></tr>
+</table>
+    </td>
+  </tr>
+</table></td>
+
+  <td valign="bottom" bgcolor=white><font face="verdana,arial" size="1" color="#000000"><a href="javascript:popgetdailyinfo('iv_needle','{REGPID}','2007','11','28','3','2007','11','25','0')" title="Click to enter Intravenous for this day"><img src="p.gif" width="95" height="9"  align="absmiddle"  border=0 alt="Click to enter Intravenous for this day"></a>
+  <table border=0    cellspacing="0" width="100%">
+  <tr>
+    <td bgcolor="#cfcfcf">
+  <table     width="100%"><tr><td   class="a10">&nbsp;<a href="javascript:popgetdailymedx('medication','{REGPID}','2007','11','28','3','2007','11','25','0')" title="Click to plan Medication for this day"><img src="p.gif" width="90" height="9"  align="absmiddle"  border=0></a></td></tr>
+<tr><td   class="a10">&nbsp;<a href="javascript:popgetdailymedx('medication','{REGPID}','2007','11','28','3','2007','11','25','0')" title="Click to plan Medication for this day"><img src="p.gif" width="90" height="9"  align="absmiddle"  border=0></a></td></tr>
+<tr><td   class="a10">&nbsp;<a href="javascript:popgetdailymedx('medication','{REGPID}','2007','11','28','3','2007','11','25','0')" title="Click to plan Medication for this day"><img src="p.gif" width="90" height="9"  align="absmiddle"  border=0></a></td></tr>
+<tr><td   class="a10">&nbsp;<a href="javascript:popgetdailymedx('medication','{REGPID}','2007','11','28','3','2007','11','25','0')" title="Click to plan Medication for this day"><img src="p.gif" width="90" height="9"  align="absmiddle"  border=0></a></td></tr>
+<tr><td   class="a10">&nbsp;<a href="javascript:popgetdailymedx('medication','{REGPID}','2007','11','28','3','2007','11','25','0')" title="Click to plan Medication for this day"><img src="p.gif" width="90" height="9"  align="absmiddle"  border=0></a></td></tr>
+<tr><td   class="a10">&nbsp;<a href="javascript:popgetdailymedx('medication','{REGPID}','2007','11','28','3','2007','11','25','0')" title="Click to plan Medication for this day"><img src="p.gif" width="90" height="9"  align="absmiddle"  border=0></a></td></tr>
+<tr><td   class="a10">&nbsp;<a href="javascript:popgetdailymedx('medication','{REGPID}','2007','11','28','3','2007','11','25','0')" title="Click to plan Medication for this day"><img src="p.gif" width="90" height="9"  align="absmiddle"  border=0></a></td></tr>
+<tr><td   class="a10">&nbsp;<a href="javascript:popgetdailymedx('medication','{REGPID}','2007','11','28','3','2007','11','25','0')" title="Click to plan Medication for this day"><img src="p.gif" width="90" height="9"  align="absmiddle"  border=0></a></td></tr>
+
+<tr><td   class="a10">&nbsp;<a href="javascript:popgetdailymedx('medication','{REGPID}','2007','11','28','3','2007','11','25','0')" title="Click to plan Medication for this day"><img src="p.gif" width="90" height="9"  align="absmiddle"  border=0></a></td></tr>
+<tr><td   class="a10">&nbsp;<a href="javascript:popgetdailymedx('medication','{REGPID}','2007','11','28','3','2007','11','25','0')" title="Click to plan Medication for this day"><img src="p.gif" width="90" height="9"  align="absmiddle"  border=0></a></td></tr>
+</table>
+    </td>
+  </tr>
+</table></td>
+  <td valign="bottom" bgcolor=white><font face="verdana,arial" size="1" color="#000000"><a href="javascript:popgetdailyinfo('iv_needle','{REGPID}','2007','11','29','4','2007','11','25','0')" title="Click to enter Intravenous for this day"><img src="p.gif" width="95" height="9"  align="absmiddle"  border=0 alt="Click to enter Intravenous for this day"></a>
+  <table border=0    cellspacing="0" width="100%">
+  <tr>
+    <td bgcolor="#cfcfcf">
+  <table     width="100%"><tr><td   class="a10">&nbsp;<a href="javascript:popgetdailymedx('medication','{REGPID}','2007','11','29','4','2007','11','25','0')" title="Click to plan Medication for this day"><img src="p.gif" width="90" height="9"  align="absmiddle"  border=0></a></td></tr>
+
+<tr><td   class="a10">&nbsp;<a href="javascript:popgetdailymedx('medication','{REGPID}','2007','11','29','4','2007','11','25','0')" title="Click to plan Medication for this day"><img src="p.gif" width="90" height="9"  align="absmiddle"  border=0></a></td></tr>
+<tr><td   class="a10">&nbsp;<a href="javascript:popgetdailymedx('medication','{REGPID}','2007','11','29','4','2007','11','25','0')" title="Click to plan Medication for this day"><img src="p.gif" width="90" height="9"  align="absmiddle"  border=0></a></td></tr>
+<tr><td   class="a10">&nbsp;<a href="javascript:popgetdailymedx('medication','{REGPID}','2007','11','29','4','2007','11','25','0')" title="Click to plan Medication for this day"><img src="p.gif" width="90" height="9"  align="absmiddle"  border=0></a></td></tr>
+<tr><td   class="a10">&nbsp;<a href="javascript:popgetdailymedx('medication','{REGPID}','2007','11','29','4','2007','11','25','0')" title="Click to plan Medication for this day"><img src="p.gif" width="90" height="9"  align="absmiddle"  border=0></a></td></tr>
+<tr><td   class="a10">&nbsp;<a href="javascript:popgetdailymedx('medication','{REGPID}','2007','11','29','4','2007','11','25','0')" title="Click to plan Medication for this day"><img src="p.gif" width="90" height="9"  align="absmiddle"  border=0></a></td></tr>
+<tr><td   class="a10">&nbsp;<a href="javascript:popgetdailymedx('medication','{REGPID}','2007','11','29','4','2007','11','25','0')" title="Click to plan Medication for this day"><img src="p.gif" width="90" height="9"  align="absmiddle"  border=0></a></td></tr>
+<tr><td   class="a10">&nbsp;<a href="javascript:popgetdailymedx('medication','{REGPID}','2007','11','29','4','2007','11','25','0')" title="Click to plan Medication for this day"><img src="p.gif" width="90" height="9"  align="absmiddle"  border=0></a></td></tr>
+<tr><td   class="a10">&nbsp;<a href="javascript:popgetdailymedx('medication','{REGPID}','2007','11','29','4','2007','11','25','0')" title="Click to plan Medication for this day"><img src="p.gif" width="90" height="9"  align="absmiddle"  border=0></a></td></tr>
+<tr><td   class="a10">&nbsp;<a href="javascript:popgetdailymedx('medication','{REGPID}','2007','11','29','4','2007','11','25','0')" title="Click to plan Medication for this day"><img src="p.gif" width="90" height="9"  align="absmiddle"  border=0></a></td></tr>
+</table>
+    </td>
+  </tr>
+</table></td>
+  <td valign="bottom" bgcolor=white><font face="verdana,arial" size="1" color="#000000"><a href="javascript:popgetdailyinfo('iv_needle','{REGPID}','2007','11','30','5','2007','11','25','0')" title="Click to enter Intravenous for this day"><img src="p.gif" width="95" height="9"  align="absmiddle"  border=0 alt="Click to enter Intravenous for this day"></a>
+
+  <table border=0    cellspacing="0" width="100%">
+  <tr>
+    <td bgcolor="#cfcfcf">
+  <table     width="100%"><tr><td   class="a10">&nbsp;<a href="javascript:popgetdailymedx('medication','{REGPID}','2007','11','30','5','2007','11','25','0')" title="Click to plan Medication for this day"><img src="p.gif" width="90" height="9"  align="absmiddle"  border=0></a></td></tr>
+<tr><td   class="a10">&nbsp;<a href="javascript:popgetdailymedx('medication','{REGPID}','2007','11','30','5','2007','11','25','0')" title="Click to plan Medication for this day"><img src="p.gif" width="90" height="9"  align="absmiddle"  border=0></a></td></tr>
+<tr><td   class="a10">&nbsp;<a href="javascript:popgetdailymedx('medication','{REGPID}','2007','11','30','5','2007','11','25','0')" title="Click to plan Medication for this day"><img src="p.gif" width="90" height="9"  align="absmiddle"  border=0></a></td></tr>
+<tr><td   class="a10">&nbsp;<a href="javascript:popgetdailymedx('medication','{REGPID}','2007','11','30','5','2007','11','25','0')" title="Click to plan Medication for this day"><img src="p.gif" width="90" height="9"  align="absmiddle"  border=0></a></td></tr>
+<tr><td   class="a10">&nbsp;<a href="javascript:popgetdailymedx('medication','{REGPID}','2007','11','30','5','2007','11','25','0')" title="Click to plan Medication for this day"><img src="p.gif" width="90" height="9"  align="absmiddle"  border=0></a></td></tr>
+<tr><td   class="a10">&nbsp;<a href="javascript:popgetdailymedx('medication','{REGPID}','2007','11','30','5','2007','11','25','0')" title="Click to plan Medication for this day"><img src="p.gif" width="90" height="9"  align="absmiddle"  border=0></a></td></tr>
+<tr><td   class="a10">&nbsp;<a href="javascript:popgetdailymedx('medication','{REGPID}','2007','11','30','5','2007','11','25','0')" title="Click to plan Medication for this day"><img src="p.gif" width="90" height="9"  align="absmiddle"  border=0></a></td></tr>
+<tr><td   class="a10">&nbsp;<a href="javascript:popgetdailymedx('medication','{REGPID}','2007','11','30','5','2007','11','25','0')" title="Click to plan Medication for this day"><img src="p.gif" width="90" height="9"  align="absmiddle"  border=0></a></td></tr>
+<tr><td   class="a10">&nbsp;<a href="javascript:popgetdailymedx('medication','{REGPID}','2007','11','30','5','2007','11','25','0')" title="Click to plan Medication for this day"><img src="p.gif" width="90" height="9"  align="absmiddle"  border=0></a></td></tr>
+<tr><td   class="a10">&nbsp;<a href="javascript:popgetdailymedx('medication','{REGPID}','2007','11','30','5','2007','11','25','0')" title="Click to plan Medication for this day"><img src="p.gif" width="90" height="9"  align="absmiddle"  border=0></a></td></tr>
+
+</table>
+    </td>
+  </tr>
+</table></td>
+  <td valign="bottom" bgcolor=white><font face="verdana,arial" size="1" color="#000000"><a href="javascript:popgetdailyinfo('iv_needle','{REGPID}','2007','12','1','6','2007','11','25','0')" title="Click to enter Intravenous for this day"><img src="p.gif" width="95" height="9"  align="absmiddle"  border=0 alt="Click to enter Intravenous for this day"></a>
+  <table border=0    cellspacing="0" width="100%">
+  <tr>
+    <td bgcolor="#cfcfcf">
+  <table     width="100%"><tr><td   class="a10">&nbsp;<a href="javascript:popgetdailymedx('medication','{REGPID}','2007','12','1','6','2007','11','25','0')" title="Click to plan Medication for this day"><img src="p.gif" width="90" height="9"  align="absmiddle"  border=0></a></td></tr>
+<tr><td   class="a10">&nbsp;<a href="javascript:popgetdailymedx('medication','{REGPID}','2007','12','1','6','2007','11','25','0')" title="Click to plan Medication for this day"><img src="p.gif" width="90" height="9"  align="absmiddle"  border=0></a></td></tr>
+
+<tr><td   class="a10">&nbsp;<a href="javascript:popgetdailymedx('medication','{REGPID}','2007','12','1','6','2007','11','25','0')" title="Click to plan Medication for this day"><img src="p.gif" width="90" height="9"  align="absmiddle"  border=0></a></td></tr>
+<tr><td   class="a10">&nbsp;<a href="javascript:popgetdailymedx('medication','{REGPID}','2007','12','1','6','2007','11','25','0')" title="Click to plan Medication for this day"><img src="p.gif" width="90" height="9"  align="absmiddle"  border=0></a></td></tr>
+<tr><td   class="a10">&nbsp;<a href="javascript:popgetdailymedx('medication','{REGPID}','2007','12','1','6','2007','11','25','0')" title="Click to plan Medication for this day"><img src="p.gif" width="90" height="9"  align="absmiddle"  border=0></a></td></tr>
+<tr><td   class="a10">&nbsp;<a href="javascript:popgetdailymedx('medication','{REGPID}','2007','12','1','6','2007','11','25','0')" title="Click to plan Medication for this day"><img src="p.gif" width="90" height="9"  align="absmiddle"  border=0></a></td></tr>
+<tr><td   class="a10">&nbsp;<a href="javascript:popgetdailymedx('medication','{REGPID}','2007','12','1','6','2007','11','25','0')" title="Click to plan Medication for this day"><img src="p.gif" width="90" height="9"  align="absmiddle"  border=0></a></td></tr>
+<tr><td   class="a10">&nbsp;<a href="javascript:popgetdailymedx('medication','{REGPID}','2007','12','1','6','2007','11','25','0')" title="Click to plan Medication for this day"><img src="p.gif" width="90" height="9"  align="absmiddle"  border=0></a></td></tr>
+<tr><td   class="a10">&nbsp;<a href="javascript:popgetdailymedx('medication','{REGPID}','2007','12','1','6','2007','11','25','0')" title="Click to plan Medication for this day"><img src="p.gif" width="90" height="9"  align="absmiddle"  border=0></a></td></tr>
+</table>
+    </td>
+  </tr>
+  
+  -->
+  
+</table></td></tr>
+  </table>
+</form>
+
+    </td>
+  </tr>
+  
+
+
+  </tbody>
+ </table>
+
+
+<!-- end grafik_vital_show.html -->

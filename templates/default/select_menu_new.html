@@ -1,0 +1,21 @@
+<!-- start select_menu -->
+
+<center>Select Item</center>
+<br>
+{PREVNEXT}
+<br>
+<table width="100%"   >
+  <tr align="center"> 
+    <td >{Nama Item}</td>
+    <td width="10%" ><font color="#000000">&nbsp;</font></td>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr align="center" onmouseout="this.style.backgroundColor='#F5F5F5'" onmouseover="this.style.backgroundColor='#E0E4E4'" style="BACKGROUND-COLOR:#F5F5F5"> 
+    <td align="left">{VITEM}</td>
+    <td align="center"><input type="button"  value="Select" onClick="window.opener.location.replace('?mod=makanan&cmd=menu_baru&item=pilih&idmak={VIDMAK}&mid={VMID}&regpid={VREGPID}&pid={VPID}&{SID}');window.close();"></td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+</table>
+<br>
+{PREVNEXT}<BR><BR><CENTER><input type="button" value=" {Tutup} "  onClick="window.close();"></CENTER>
+<!-- end select_menu -->

@@ -1,0 +1,87 @@
+<style type="text/css">
+.card {
+  background: #fff;
+  border-radius: 2px;
+  display: inline-block;
+  /*margin: 1rem;*/
+  padding: 10px;
+  position: relative;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.12), 0 1px 2px rgba(0,0,0,0.24);
+    transition: all 0.3s cubic-bezier(.25,.8,.25,1);
+}
+
+.cm-s-monokai.CodeMirror {background: #272822; color: #f8f8f2;}
+.cm-s-monokai div.CodeMirror-selected {background: #49483E !important;}
+.cm-s-monokai .CodeMirror-gutters {background: #272822; border-right: 0px;}
+.cm-s-monokai .CodeMirror-linenumber {color: #d0d0d0;}
+.cm-s-monokai .CodeMirror-cursor {border-left: 1px solid #f8f8f0 !important;}
+
+.cm-s-monokai span.cm-comment {color: #75715e;}
+.cm-s-monokai span.cm-atom {color: #ae81ff;}
+.cm-s-monokai span.cm-number {color: #ae81ff;}
+
+.cm-s-monokai span.cm-property, .cm-s-monokai span.cm-attribute {color: #a6e22e;}
+.cm-s-monokai span.cm-keyword {color: #f92672;}
+.cm-s-monokai span.cm-string {color: #e6db74;}
+
+.cm-s-monokai span.cm-variable {color: #a6e22e;}
+.cm-s-monokai span.cm-variable-2 {color: #9effff;}
+.cm-s-monokai span.cm-def {color: #fd971f;}
+.cm-s-monokai span.cm-bracket {color: #f8f8f2;}
+.cm-s-monokai span.cm-tag {color: #f92672;}
+.cm-s-monokai span.cm-link {color: #ae81ff;}
+.cm-s-monokai span.cm-error {background: #f92672; color: #f8f8f0;}
+
+.cm-s-monokai .CodeMirror-activeline-background {background: #373831 !important;}
+.cm-s-monokai .CodeMirror-matchingbracket {
+  text-decoration: underline;
+  color: white !important;
+}
+</style>
+<div class="general-container">
+	<form class="forms">
+		<header>Konfigurasi Aplikasi</header>
+		<div class="messages info" style="display: ;">
+			<!-- <i class="fa fa-code" style="font-size:24px"></i> -->
+			<b>BASE URL : </b> {url}
+			<br>
+			<b>BASE DIRECTORY : </b> {basedir}
+			<br>
+			<b>DBHOST : </b> {dbhost}
+			<br>
+			<b>DBNAME : </b> {dbname}
+			<br>
+			<b>DBPORT : </b> {dbport}
+			<br>
+		</div>
+			<!-- <tr>
+				<td>
+					<div style="width: 100%" class="card cm-s-monokai CodeMirror">
+				      {isi}
+				    </div>
+				</td>
+			</tr> -->
+		<!-- <table width="100%">
+			<tr>
+				<td class="label" width="20%">BASE URL</td>
+				<td>{url}</td>
+			</tr>
+			<tr>
+				<td class="label" width="20%">BASE DIRECTORY</td>
+				<td>{basedir}</td>
+			</tr>
+			<tr>
+				<td class="label" width="20%">DBHOST</td>
+				<td>{dbhost}</td>
+			</tr>
+			<tr>
+				<td class="label" width="20%">DBNAME</td>
+				<td>{dbname}</td>
+			</tr>
+			<tr>
+				<td class="label" width="20%">DBPORT</td>
+				<td>{dbport}
+			</tr>
+		</table> -->
+	</form>
+</div>

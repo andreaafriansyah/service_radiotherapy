@@ -1,0 +1,57 @@
+<!-- start delete_membership.html -->
+<script lang="javascript">
+function chk_form(frm)
+{
+    if($('#note_del').val()==''){
+        alert('Please fill with data first'); 
+        $("#note_del").css("background-color","wheat");
+        $("#note_del").focus();
+        return false;   
+    }else{
+        $("#note_del").css("background-color","");
+        
+    }
+    
+    answer = confirm("Are you sure you want to delete the membership ?")
+    if (answer ==0) return false;
+    
+    $("#form").submit();
+    
+}
+</script>
+<h1>{{Confirm Delete Membership}}</h1>
+<form action="index.php?mod=patient_reg_member&cmd=act_delete_member&{SID}" method="post" name="form" id="form">
+<input type="hidden" value="{VPID}" name="pid"/>
+<input type="hidden" value="{VMPID}" name="mpid"/>
+<input type="hidden" value="{VMEMBER_CODE}" name="member_code"/>
+<table style="width: 100%; margin: 0px auto;">
+<thead>
+<tr>
+    <th colspan="2">{KET}</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+    <td class="label" width="25%">{{Patient Name}}</td>
+    <td>{VNAME}</td>
+</tr>
+<tr>
+    <td class="label">{{Membership}}</td>
+    <td>{VMEMBER}</td>
+</tr>
+<tr>
+    <td class="label">{{Validate Date}}</td>
+    <td>{VSDATE} - {VEDATE}</td>
+</tr>
+<tr>
+    <td class="label">{{Note}}</td>
+    <td>
+        <textarea style="height:40px; font-size:.8em; width:100%; margin-bottom:5px;" name="note_del" id="note_del"></textarea>
+    </td>
+</tr>
+</tbody>
+</table>
+<input type="button" name="confirm" value="{{Confirm}}" onclick="chk_form(this);" />&nbsp;
+<input type="button" name="cancel" value="Cancel" onclick="window.close();"/>
+</form>
+<!-- end delete_membership.html -->

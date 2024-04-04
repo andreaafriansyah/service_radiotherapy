@@ -1,0 +1,55 @@
+<!-- start doctor_point_xls.html -->
+<br><br>
+<table width="100%"    >
+    	<thead align="center"> 
+    	<tr>
+    	  <th colspan="11" align="LEFT" valign="middle"><span class="pagetitle"><u><b>{DATA_BIAYA_PEMERIKSAAN_DOKTER}</b></u> <br />
+          </span><!--{TGL1} ---> {TGL2}</th>
+    	  </tr>
+    	<tr>
+    	    <th align="center" valign="middle">No.</th>
+	      	<th align="center" valign="middle">MRN</th>
+	      	<th align="center" valign="middle">Patient's Name</th>
+	      	<th align="center" valign="middle">Adm. No</th>
+	      	<th align="center" valign="middle">Adm. Date </th>
+	      	<th align="center" valign="middle">Bill No</th>
+	      	<th align="center" valign="middle">Type Of Treatment</th>
+	      	<th align="center" valign="middle">Qty</th>
+	      	<th align="center" valign="middle">From</th>
+	      	<th align="center" valign="middle">Categories</th>
+	      	<th align="center" valign="middle">Remark</th>
+      	  </tr>
+    	</thead>	
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr>
+      <td>&nbsp;{VNO}</td>
+      <td align="center">{VRM}</td>
+      <td align="left">&nbsp;{VNAME}</td>
+      <td align="center">{VNO_VISIT}</td>
+      <td align="center">&nbsp;{VREG_DATE}</td>
+      <td align="left">{VBILL_NO}</td>
+      <td align="left">&nbsp;{VITEM}</td>
+      <td align="right">{VQTY}</td>
+      <td align="left">{VFROM}</td>
+      <td align="left">{VCAT}</td>
+      <td align="right">{VNOTE}</td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+    <tr>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;Total Point</td>
+      <td align="right">{VTOT}</td>
+    </tr>
+</table>
+<script language="javascript">
+//window.close();
+</script>
+<!-- end doctor_point_xls.html -->

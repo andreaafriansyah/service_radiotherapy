@@ -1,0 +1,40 @@
+<!-- start rldb_detail.html -->
+
+<h1><img src="images/documents.gif" width="16" height="17" align="absmiddle"> 
+      {LIST PASIEN}</h1>
+
+<div class="listing">
+<table width="97%"  cellpadding="1" cellspacing="1"id="tbl_normal">
+<thead>
+  <tr>
+	<th align="center" width="4%" class="label"><strong>No</strong></th>
+    <th align="center" class="label"><strong>MRN</strong></th>
+    <th align="center" class="label"><strong>{Nama}</strong></th>
+    <th align="center" class="label"><strong>{Tgl.Reg}</strong></th>
+    <th align="center" class="label"><strong>{Dokter Pemeriksa}</strong></th>
+    <th align="center" class="label"><strong>{Kd. ICD}</strong></th>
+    <th align="center" class="label"><strong>{Diagnosa}</strong></th>
+    <!--<th align="center" class="label"><strong>Fungsi</strong></th>-->
+  </tr>
+ </thead>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tbody>
+  <tr bgcolor="#EEEEEE">
+		<td align="center">{VNO}</td> 
+    <td width="%">{VMRN}</td>
+    <td width="20%" bgcolor="F3F3F8"><img src="images/icon/{SEX}.gif" alt="{SEX}" border="0"> 
+      {NAME}</td>
+    <td width="10%"align="center">{REG_DATE}</td>
+    <td width="15%">{DOC_NAME}</td>
+    <td width="8%" >{VICDID}</td>
+    <td width="%" >{DIAGNOSIS}</td>
+    <!--<td width="%" align="center">{FUNGSI}</td>-->
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+</table>
+</div>
+
+
+<!--<input type="button" class="buttons" name="button" value="{Kembali}"   onClick="window.location='javascript:history.back(1)'">-->
+<input type="button" class="buttons" name="button" value="{Tutup}" onClick="window.close();">
+<!-- end rldb_detail.html -->

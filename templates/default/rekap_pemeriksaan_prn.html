@@ -1,0 +1,78 @@
+<!-- START: rekap_pemeriksaan_prn.html -->
+
+<style type="text/css">
+    table tr th { vertical-align: middle; text-transform: uppercase; }
+    h2 { text-transform: uppercase; }
+</style>
+
+<style type="text/css" media="print">
+    @page {
+        margin-top: -1.5cm;
+        padding: 0;
+    }
+</style>
+
+<!-- BEGIN DYNAMIC BLOCK: XLSHIDE -->
+<div id="functions">
+    <ul>
+        <li><a href="#" onClick="window.print();">Cetak</a></li>
+        <li><a href="#" onClick="window.close();">Tutup</a></li>
+    </ul>
+</div>
+<!-- END DYNAMIC BLOCK: XLSHIDE -->
+
+<div id="previews">
+    <div id="lhd" style="margin-top: -5px;">
+        <div class="lgo" style="margin-bottom: 25px;"><img src="{RSLOGO}" style="height: 95px;"></div>
+        <div class="ttl" style="margin-left: 10px ; margin-top: 10px">
+            <span class="nme">{RSNAME}</span>
+            <span>{RSADDR}</span>
+            <span>Phone : {RSPHONE}, Fax : {RSFAX}</span>
+            <span>{RSCITY} - {RSPROV}</span>
+        </div>
+    </div>
+
+    <h2 class="bdr">
+        {TITLE}
+        <span>{PERIODE} : {VBLN}&nbsp;{VYEAR}</span>
+        <span>{KAT} : {VKAT}</span>
+        <span>{DEPT} : {VDEPT}</span>
+        <span>{ROOM} : {VROOM}</span>
+        <span>{CLASS} : {VCLASS}</span>
+        <span>{FIRM} : {VFIRM}</span>
+        <span>{RUJUK} : {VRUJUK}</span>
+    </h2>
+
+    <table width="100%" class="bdr1 pad">
+        <thead>
+            <tr>
+                <th width="5%" rowspan="2">No</th>
+                <th width="20%" rowspan="2">{PARAM}</th>
+                <th width="5%" rowspan="2">{JML}</th>
+                <th colspan="{VCOLS}">{TGL}</th>
+            </tr>
+            <tr>
+                <!-- BEGIN DYNAMIC BLOCK: tgl -->
+                <th>{VTGL}</th>
+                <!-- END DYNAMIC BLOCK: tgl -->
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr>
+                <td align="center">{VNO}</td>
+                <td>{VPARAM}</td>
+                <td align="center">{VJML}</td>
+                {TR_JML}
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+            <tr>
+                <td align="right" colspan="2"><b>{TOT}</b></td>
+                <td align="center"><b>{VTOT}</b></td>
+                {TOT_PER_DAY}
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<!-- END: rekap_pemeriksaan_prn.html -->

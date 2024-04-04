@@ -1,0 +1,63 @@
+<!-- start rl_datadasar_xls.html -->
+<br />
+<h1>Formulir RL 1.2</h1>
+<h1>INDIKATOR PELAYANAN RUMAH SAKIT</h1>
+
+
+<div class="print" id="loadClass1">
+<table width="50%" border="0" cellspacing="2" cellpadding="5" align="left">
+  <tr>
+    <td class="label" width="40%">Kode RS</td>
+    <td>&nbsp;</td>
+  </tr>
+  <tr>
+    <td class="label">Nama RS</td>
+    <td>{VRS}</td>
+  </tr>
+  <tr>
+    <td class="label">Tahun</td>
+    <td>{VTAHUN}</td>
+  </tr>
+</table>
+
+<div style="clear:both; margin-top:10%"></div>
+<table width="100%" border="1" bordercolor="#CCCCCC" cellspacing="2" cellpadding="5">
+  <tr>
+    <th colspan="8">RL 1.2 Indikator Pelayanan Rumah Sakit </th>
+    </tr>
+  <tr align="center" style="font-weight:bold">
+    <td width="10%">Tahun</td>
+    <td width="10%">BOR</td>
+    <td width="10%">LOS</td>
+    <td width="10%">BTO</td>
+    <td width="10%">TOI</td>
+    <td width="10%">NDR</td>
+    <td width="10%">GDR</td>
+    <td width="10%">Rata-rata Kunjungan</td>
+  </tr>
+  <tr align="center">
+    <td class="label">1</td>
+    <td class="label">2</td>
+    <td class="label">3</td>
+    <td class="label">4</td>
+    <td class="label">5</td>
+    <td class="label">6</td>
+    <td class="label">7</td>
+    <td class="label">8</td>
+  </tr>
+      <!-- BEGIN DYNAMIC BLOCK: row -->
+      <!-- END DYNAMIC BLOCK: row -->      
+ <tr align="center">
+    <td>{VTAHUN}</td>
+    <td>&nbsp;{VT8}</td>
+    <td>{VT9}</td>
+    <td>{VT11}</td>
+    <td>&nbsp;{VT10}&nbsp;</td>
+    <td><strong>&nbsp;{TVNDR}&nbsp;</strong></td>
+    <td><strong>&nbsp;{TVGDR}&nbsp;</strong></td>
+    <td>&nbsp;</td>
+  </tr>
+</table>
+
+</div>
+<!-- end rl_datadasar_xls.html -->

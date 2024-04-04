@@ -1,0 +1,84 @@
+<!-- start keuangan_posting -->
+<script language="javascript">
+var ops = false;
+</script>
+
+<form action="" method="GET">
+<input type="hidden" name="mod" value="keuangan_posting">
+<input type="hidden" name="cmd" value="regular_posting">
+  <table    width="95%">
+    <tr> 
+      <td colspan="2" bgcolor="#677E88"><img src="images/icon/tindakan.gif" width="27" height="17" align="absmiddle">
+      <font color="#FFFFFF" size="2">{LISTJURNAL}</font>
+      </td>
+    </tr>
+    <tr>
+      <td  width="20%">
+        <font color=#ff0000>&nbsp;{PERIOD}</font>: &nbsp;
+      </td>
+    <td >
+        <select name="d" >{D}</select>/
+        <select name="m" >{M}</select>/
+        <select name="y" >{Y}</select>
+        &nbsp; - &nbsp;
+        <select name="d2" >{D2}</select>/
+        <select name="m2" >{M2}</select>/
+        <select name="y2" >{Y2}</select>
+    &nbsp;</td>
+    </tr>
+    <tr>
+      <td > &nbsp;Tipe:
+      </td>
+      <td >Manual Jurnal <input type="checkbox" name="mjurnal" value="yes" {VMJURNAL}> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Automated Jurnal <input type="checkbox" name="ajurnal" value="yes" {VAJURNAL}>
+      </td>
+    </tr>
+    <tr>
+      <td > &nbsp;Status:
+      </td>
+      <td >
+      <select name="status" class="texbox">
+        <option value="0" {S0}>Belum di posting</option>
+        <option value="1" {S1}>Sudah posting</option>
+        <option value="2" {S2}>Semua</option>
+      </select>
+
+        &nbsp;&nbsp;&nbsp;
+        <input name="cari" type="submit"  value="{GO}">
+      </td>
+    </tr>
+  </table>
+</form>
+<br>
+
+<!-- BEGIN DYNAMIC BLOCK: raw -->
+{PREVNEXT}
+  <table width="100%"    >
+<form name="frm" action="?mod=keuangan_posting" method="POST" enctype="multipart/form-data">
+    <tr align="center" > 
+      <td colspan="5" align="absmiddle"><font color="#000000">{LISTTITLE}</font></td>
+    </tr>
+    <tr align="center" bgcolor="#ADC2B3"> 
+      <td align="absmiddle"><font color="#000000">{TGL}</font></td>
+      <td align="absmiddle"><font color="#000000">{SRC}</font></td>
+      <td align="absmiddle"><font color="#000000">{TRID}</font></td>
+      <td align="absmiddle"><font color="#000000">{DESC}</font></td>
+      <td align="absmiddle" colspan="1"><font color="#000000">{OPT}</font></td>
+    </tr>
+<!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr align="left"> 
+      <td width="90" align="right" bgcolor="#EAF6EC">{VTGL}</td>
+      <td  width="150"><a href="" onClick="NewWindow('?mod=keuangan_gl_detail_jurnal&cmd=detail_jurnal&gltid={VGLTID}&{SID}','detail',600,500,'auto');return false;">{VSRC}</a></td>
+      <td  width="80"><a href="" onClick="NewWindow('?mod=keuangan_gl_detail_jurnal&cmd=detail_jurnal&gltid={VGLTID}&{SID}','detail',600,500,'auto');return false;">{GLTID}</a></td>
+      <td >{VDESC}</td>
+      <td colspan="1" >{VOPT}</td>
+    </tr>
+<!-- END DYNAMIC BLOCK: row -->
+    <tr align="center" >
+    <td colspan="4" align="center">&nbsp;<input type="submit" value="Post Transaksi Hal. Ini" ></td>
+    <td><a href='' onClick="ops = !ops;docheck_box('topos[',']',{BEG},{END},ops);return false;">[(un)select]</a></td>
+    </tr>
+</table>
+{PREVNEXT}
+<!-- END DYNAMIC BLOCK: raw -->
+
+<!-- end keuangan_posting -->

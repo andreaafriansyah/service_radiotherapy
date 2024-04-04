@@ -1,0 +1,59 @@
+<!-- start medrec_rekap_patient.html -->
+<form method="POST" action="?mod=medrec_rekap_patient&dolist=yes" name="frm" id="frm">
+<table width="100%"    >
+  <tr align="left" valign="middle"> 
+    <td height="25" colspan="4" ><img src="images/icon/show-calendar.gif" width="26" height="22" align="absmiddle">{LIHAT_TRANSAKSI_DOKTER}</td>
+  </tr>
+    <tr> 
+      <td align="left" valign="middle">&nbsp;{Perioda_Tanggal} </td>
+      <td colspan="3" align="left" valign="middle" > <select name="d" >
+{DAYS}
+        </select>
+        - 
+        <select name="m"  >
+{MONTHS}
+        </select>
+        - 
+        <select name="y"  >
+{YEARS}
+        </select>
+        {Sampai} 
+        <select name="d2"  >
+{DAYS2}
+        </select>
+        - 
+        <select name="m2"  >
+{MONTHS2}
+        </select>
+        - 
+        <select name="y2"  >
+{YEARS2}
+        </select></td>
+    </tr>
+    <!-- <tr> 
+    <td height="5" colspan="4" align="left" valign="middle"><input name="imageField" type="image" src="images/blank_image.gif" width="1" height="1" ></td>
+  </tr> -->
+    <!-- tr>
+      <td align="left" valign="middle">&nbsp;{Departemen}</td>
+      <td colspan="3" align="left" valign="middle" >{DEPT}</td>
+    </tr !-->
+    <tr> 
+      <td align="left" valign="middle">&nbsp;{Nama_Dokter} </td>
+      <td colspan="3" align="left" valign="middle" > {LSTDOKTER}      </td>
+    </tr>
+    
+    <tr align="center" valign="bottom"> 
+      <td height="30" colspan="4"> <input type="submit" name="submit"  value="{Lihat}">
+        &nbsp;&nbsp;&nbsp; <input name="Reset" type="reset"  value="Reset">      </td>
+    </tr>
+</table>
+</form>
+<br>
+<br>
+<script language="javascript">
+function test()
+{
+	alert(frm.rad[0].value);
+}
+</script>
+<!-- end medrec_rekap_patient.html -->

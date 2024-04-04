@@ -1,0 +1,45 @@
+<!-- START: laporan_pengajuan_pembayaran_pbf_prn.html -->
+
+<center><h1>{TITLE}</h1>{SUB_TITLE}</center>
+
+<div class="print">
+    <table width="100%">
+        <tr>
+            <th valign="top">{NO}</th>
+            <th valign="top">{NAMA_PBF}</th>
+            <th valign="top">No Tukar Faktur</th>
+            <th valign="top">{ATAS_NAMA}</th>
+            <th valign="top">{NO_REKENING}</th>
+            <th valign="top">{BANK}</th>
+            <th valign="top">{JUMLAH}</th>
+            <th valign="top">{TGL_JATUH_TEMP}</th>
+        </tr>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <tr>
+            <td align='center' valign="top">{VNO}</td>
+            <td valign="top">{VNAMA_PBF}</td>
+            <td align='center' valign="top">{VNO_INVOICE}</td>
+            <td valign="top">{VATAS_NAMA}</td>
+            <td valign="top">{VNO_REKENING}</td>
+            <td valign="top">{VBANK}</td>
+            <td align="right" valign="top">{VJUMLAH}</td>
+            <td align="center" valign="top">{VTGL_JATUH_TEMP}</td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+        <tfoot>
+            <tr>
+                <td align="center" valign="top" colspan="6">{TITLETOT_ALL}</td>
+            	<td align="right" valign="top">{VTOTALALL}</td>
+            	<td align="center" valign="top"></td>
+            </tr>
+        </tfoot>
+    </table>
+</div>
+
+<script language="javascript1.2">
+    this.onload = function (){
+        window.print();
+    }
+</script>
+
+<!-- END: laporan_pengajuan_pembayaran_pbf_prn.html -->

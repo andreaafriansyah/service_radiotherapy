@@ -1,0 +1,79 @@
+<style type="text/css">
+<!--
+.style3 {font-weight: bold; color: #000000;}
+-->
+</style>
+<table width="100%"  align="center">
+  <tr>
+    <td colspan="3" align="center">REKAPITULASI TAGIHAN RAWAT JALAN </td>
+  </tr>
+  <tr>
+    <td width="41%" align="right">PERUSAHAAN/ASKES:</td>
+    <td colspan="2">{VIFRIM}
+    </td>
+  </tr>
+  <tr>
+    <td align="right">PERIODE:</td>
+    <td width="32%">&nbsp;</td>
+    <td width="27%">&nbsp;</td>
+  </tr>
+</table>
+<br>
+<table width="100%"  cellspacing="0" >
+  <tr bgcolor="#E4E4E4">
+    <td width="24" rowspan="3" align="center" class="TDBorder"> <font color="#000000" size="1">No 
+    </font></td>
+    <td width="56" rowspan="3" align="center" class="TDBorder"><font color="#000000" size="1">Tanggal</font></td>
+    <td width="158" rowspan="3" align="center" class="TDBorder"><font color="#000000" size="1">Nama 
+    Pasien </font></td>
+    <td width="85" rowspan="3" align="center" class="TDBorder"><font color="#000000" size="1">Status <d wis="TDBorder"><font color="#0dth="85" rowspan="3" align="center" class="TDBorder"><font color="#000000" size="1">Nama Perusahaan </font></td>
+    <td width="100" rowspan="3" align="center" class="TDBorder"><font color="#000000" size="1">No. Polis/ Pegawai/ ID </font></td>
+    <td width="80" rowspan="3" align="center" class="TDBorder"><font color="#000000" size="1">No. Regu </font></td>
+    <td width="180" rowspan="3" align="center" class="TDBorder"><font color="#000000" size="1">Group</font></td>
+    <td width="65" rowspan="3" align="center" class="TDBorder"><font color="#000000" size="1">Seksi/ Bagian </font></td>
+    <td colspan="9" align="center" class="TDBorder  style3">Biaya</td>
+    <td width="72" rowspan="3" align="center" class="TDBorder">Diagnose</td>
+    <td width="60" rowspan="3" align="center" class="TDBorder">Periksa Dokter </td>
+  </tr>
+  <tr bgcolor="#E4E4E4">
+    <td width="130" rowspan="2" align="center" class="TDBorder"><font color="#000000" size="1">Registrasi</font></td>
+    <td width="130" rowspan="2" align="center" class="TDBorder">Jasa Dokter </td>
+    <td width="130" rowspan="2" align="center" class="TDBorder">Obat</td>
+    <td width="130" rowspan="2" align="center" class="TDBorder">Fisiotherapy</td>
+    <td colspan="2" align="center" class="TDBorder">P.Medik</td>
+    <td width="130" rowspan="2" align="center" class="TDBorder">Di jamin</td>
+    <td width="130" rowspan="2" align="center" class="TDBorder">Di bayar Pasien </td>
+    <td width="130" rowspan="2" align="center" class="TDBorder">Jumlah</td>
+  </tr>
+  <tr bgcolor="#E4E4E4"> 
+    <td width="130" align="center" class="TDBorder">Lab</td>
+    <td width="130" align="center" class="TDBorder">Ront</td>
+    <!-- <td width="53" rowspan="3" align="center" class="TDBorder"><font color="#000000" size="1">LAMA RAWAT<br>
+					(LOS)<br>(dlm. Jam)</font></td> -->
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr bgcolor="{VBG}"> 
+    <td height="18" align="right" class="TDBorder">{VNO}&nbsp;</td>
+    <td align="center" class="TDBorder">{VTGL}</td>
+    <td class="TDBorder">&nbsp;{VNAMA}</td>
+    <td align="center" class="TDBorder">{VSTATUS}</td>
+    <td align="center" class="TDBorder">{VPRSHN}</td>
+    <td class="TDBorder" align="center">&nbsp;{VPOLIS}</td>
+    <td class="TDBorder" align="center">&nbsp;{VREGU}</td>
+    <td class="TDBorder" align="center">&nbsp;{VGRP}</td>
+    <td class="TDBorder" align="center">&nbsp;{VBAG}</td>
+    <td class="TDBorder" align="center">{VREG}</td>
+    <td class="TDBorder" align="center">{VJASADOK}</td>
+    <td class="TDBorder" align="center">{VOBAT}</td>
+    <td class="TDBorder" align="center">{VFISIO}</td>
+    <td class="TDBorder" align="center">{VLAB}}</td>
+    <td class="TDBorder" align="center">{VRONT}}</td>
+    <td class="TDBorder" align="center">{VJAMIN}</td>
+    <td class="TDBorder" align="center">{VBYR}</td>
+    <td class="TDBorder" align="center">{VJUM}</td>
+    <td align="center" class="TDBorder">{VDIAG}</td>
+    <!-- <td class="TDBorder" align="right">&nbsp;{VLMRWT}</td> -->
+    <td align="center" class="TDBorder">{VDOK}&nbsp;</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+</table>

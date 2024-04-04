@@ -1,0 +1,67 @@
+<!-- start laboratory_inap_soap_rajal.html -->
+<!--<script language="javascript" type="text/javascript" src="assets/scripts/jquery-1.2.3.pack.js"></script>
+<script language="javascript" type="text/javascript" src="assets/scripts/jquery.truncate-2.3.js"></script>
+<script type="text/javascript" src="assets/scripts/tools.js" language="javascript"></script>
+<script language="javascript" type="text/javascript">
+$(function() {
+
+    $(".example_1").truncate( 50, {
+        chars: /\s/,
+        trail: [ "  <a href='#' class='truncate_show'>more</a> . . . ", " <a href='#' class='truncate_hide'>less</a>  . . . " ]
+    });
+
+keluarga
+});
+</script>-->
+<div class="general-container">
+
+<h2>List Order Laboratorium</h2><br>
+
+<div class="listing">
+  <table width="100%"   class="typ1 strp" >
+    <thead>
+      <tr >
+        <th align="center" >{Pilih}</th> 
+        <th width="138" align="center" >{NO_REG}  </th>
+        <th width="138" align="center" >{NO_ORDER}  </th>
+        <th align="center"  width="163">{ORDER_DATE}</th>
+        <th align="center"  width="228">{DR_PERUJUK}</th>
+        <th align="center"  width="418">{PARAM}</th>
+        <th width="260" align="center"  >{HASIL}</th>
+        <th width="100" align="center"  >CETAK</th>
+        <th align="center" style="display:none;">&nbsp;</th>
+        <th align="center">&nbsp;</th>
+      </tr>
+    </thead>
+  <!-- BEGIN DYNAMIC BLOCK: row1 --> 
+
+  <input type="hidden" name="orderdate" value="{ORDERDATE}">
+      <tr >
+        <td align="center">{VPILIH}</td> 
+        <td align="center">{VNO_REG}</td>
+        <td align="center">{VNO_ORDER}</td>
+        <td width="163" align="center">{VORDER_DATE}</td>
+        <td width="228" align="center">{VDR_PERUJUK}</td>
+        <td width="418"><div class="example_1">{VPARAM}</div></td>
+        <td ><div align="center">{VPDF}<em>{VFUNGSI}</em></div></td>
+       <td width="4%">
+          <a href="#" onClick="NewWindow('print.php?mod=laboratory_detail_inap_soap_noheader&regpid={REGPID}&pid={PID}&print=1&noorder={VNO_ORDER}','print_lab',800,600,'yes')" title="Print Copy Order Rab">
+          <img src="images/icon/print.gif" alt="Print Copy Order Lab " width="16"  align="absmiddle"></a>
+      </td>
+        <td align="center" style="display:none;">{VDEL}</td>
+        <td align="center" style="display:none">{VPDF}</td>
+      </tr>
+  <!-- END DYNAMIC BLOCK: row1 -->
+      <tr> 
+        <td align="center" colspan="9">{KET}</td>
+      </tr>
+    <tfoot>
+      <tr >
+        <td align="left" colspan="5"><input type="button"  class="btn btn-primary" id="btn" name="btn" value="{SUBMIT}" onClick="NewWindow('index.php?mod=laboratory_compare_result&result=yes{PILIHAN}&temp_now=1&all={VALL}&page=lab&regpid={REGPID}&pid={PID}&cmd=compare_result&{SID}','popup_compare_result_lab',1000,600,'yes');">&nbsp;&nbsp;<input type="button" name="print" value="Print" onClick="NewWindow('print.php?mod=laboratory_detail_inap_soap_noheader&regpid={REGPID}&pid={PID}&print=1&type=all','print_lab',800,600,'yes')"  class="btn btn-default"></td>
+        <td align="right" colspan="4" ><a href="{VLINK}">{LINK}</a></td>
+      </tr>
+    </tfoot>    
+  </table>
+</div>  
+</div>
+<!-- end laboratory_inap_soap_rajal.html -->

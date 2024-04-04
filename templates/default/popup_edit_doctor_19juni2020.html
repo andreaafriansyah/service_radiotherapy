@@ -1,0 +1,85 @@
+<!-- popup_edit_doctor.html -->
+<style>body{background:#F5F7FA;}</style>
+<div class="general-container">
+        <form method="post" name="form1" id="form1" class="forms">
+        <input type="hidden" name="doc_id" id="doc_id" value="{VDOC_ID}" />
+        <input type="hidden" name="regpid" id="regpid" value="{VREGPID}" />
+        <input type="hidden" name="bpid" id="bpid" value="{VBPID}" />
+        <input type="hidden" name="pid" id="pid" value="{VPID}" />
+        <header>Edit Doctor</header>
+        <table style="width: 100%;" class="typ1 noborder noshadow">
+        <thead><tr><th>RM</th><th>Nama Pasien</th><th>No Registrasi</th><th>TGL DIBUAT</th><th>Doctor</th><th>Komponen Biaya</th><th>Harga</th><th>Unit</th><th>Diskon</th><th>Jumlah</th><th>Action</th></tr></thead>
+        <tbody>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <tr>
+            <td>{VNO_RM}</td>
+            <td>{VNAMA_PASIEN}</td>
+            <td>{VNO_REG}</td>
+            <td>{VCREATE}</td>
+            <td>{VDOC}</td>
+            <td>{VKOMPONEN}</td>
+            <td>{VHARGA}</td>
+            <td>{VUNIT}</td>
+            <td>{VDISKON}</td>
+            <td><input name="cost_dr_{VBPRID}" id="cost_dr_{VBPRID}" type="text" value="{VJUMLAH}" size="12" /></td>
+            <td>{VPROSES}</td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+        </table>
+        <footer><input class="btn btn-primary" type="button" value="Close" onclick="window.close();" /></footer>
+    </form>
+</div>
+<script type="text/javascript">
+
+function update_doctor(myid, bprid){
+    
+    var doctor_id = $('#'+myid).val(), bpid = $('#bpid').val();
+	var  cost_dr = $('#cost_dr_'+bprid).val();
+	
+    $.post('?mod=keuangan_dpay_popup&cmd=act_update_doctor',{bprid:bprid,doctor_id:doctor_id, bpid:bpid, cost_dr:cost_dr},function(data){
+        
+        $('#btn_'+bprid).val('Please Wait');
+        
+        $('#btn_'+bprid).attr("disabled", true);
+        
+        if(data=='1'){
+            
+            alert('Edit Data Dokter Berhasil !');
+            
+            window.opener.location.reload();
+            
+            window.close();
+        }
+        else if(data=='2'){
+            
+            alert('Edit Data Dokter GAGAL !');
+            
+            $('#btn_'+bprid).val('Save');
+            
+            $('#btn_'+bprid).attr("disabled", false);
+        }else if(data=='4'){
+            
+            alert('Proses Sedang Didevelop');
+            
+            $('#btn_'+bprid).val('Save');
+            
+            $('#btn_'+bprid).attr("disabled", false);
+        }
+        else{
+            
+            alert('Telah dibuatkan Hutang Dokter untuk tindakan ini. Edit Dokter Ditolak !');
+
+            $('#btn_'+bprid).val('Save');
+            
+            $('#btn_'+bprid).attr("disabled", false);
+            
+           // window.opener.location.reload();
+            
+           /// window.close();
+        }
+        
+    });
+}
+</script>
+<!-- popup_edit_doctor.html -->

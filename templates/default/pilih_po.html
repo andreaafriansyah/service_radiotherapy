@@ -1,0 +1,84 @@
+<!-- start pilih_po.html -->
+<script language="javascript1.2">
+
+function input_kode(kode)
+{
+  window.close();
+}
+
+//dipake di register invoice
+function push_data(nomor_po,nilai_invoice, nomor_inv, mystatus, gltid, sjsid){
+    /*
+    if(mystatus!='')
+    {
+        if(confirm('Invoice telah diterima. Terima ulang invoice ?'))
+    }
+    else
+    */
+    window.opener.addListPO(nomor_po,nilai_invoice,nomor_inv,'','-1', '',gltid, sjsid,'','');
+    window.close();
+}
+
+</script>
+<h1>{TITLE}</h1>
+<div align="center">
+<form action="" method="get">
+<input name="mod" type="hidden" value="pilih_po" />
+<input name="cmd" type="hidden" value="pilih_po" />
+<input type="hidden" name="coid" value="{coid}" />
+  <table width="100%">
+  <tr style=" display:none">
+    <td width='17%' class="label">{tgl_awal} </td>
+    <td><input type="text" name="tgl1" id="tgl1" maxlength="10" value="{tgl1}" readonly="readonly" />
+        <a href="#"><img src="images/date_picker.gif" width="16"  align="top" onClick="return showCalendar('tgl1', 'dd-mm-y')" border="0" /></a> :s/d: 
+        <input type='text' name="tgl2" id="tgl2" maxlength="10" value="{tgl2}" readonly="readonly" />
+      <a href="#"><img src="images/date_picker.gif" width="16"  align="top" onClick="return showCalendar('tgl2', 'dd-mm-y')" /></a> </td>
+  </tr>
+    <tr>
+      <td width="20%" class="label">Nomor PO</td>
+      <td width="74%"><input name="kode_po" type="text"  style="width: 100%;" value="{kode_po}"/></td>
+    </tr>
+    <tr>
+      <td width="20%" class="label">Nomor Invoice</td>
+      <td width="74%"><input name="nomor_inv" type="text"  style="width: 100%;" value="{vnomor_inv}"/></td>
+    </tr>
+    <tr>
+      <td class="label">Status</td>
+      <td>{CBSTAT}</td>
+    </tr>
+  </table>
+        <input type="submit" name="Submit" value=" Cari "  />
+</form>
+
+<div class="listing"> 
+<table width="100%">
+  <tr align="center">
+    <th width="20%" >{Kode_PO}</th>
+    <th width="10%">NO Invoice</th>
+    <th width="20%">Nilai Invoice</th>
+    <th width="25%" >{Nama_SUPP}</th>
+    <th width="10%">Tgl Tukar</th>
+    <th width="5%">Status</th>
+    <th width="10%" >&nbsp;</th>
+  </tr>
+
+<!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+    <td align="left">{VKODE_PO}</td>
+    <td>{VNO_INV}</td>
+    <td style="text-align: right;">{VNILAI_INVOICE}</td>
+    <td align="left">{VNAMA_SUPP}</td>
+    <td>{VTGL_TUKAR}</td>
+    <td style="text-align: center;">{VSTATUS}</td>
+    <td align="center"><input type="button"  value="Select" onClick="push_data('{VKODE_PO}','{VNILAI_INVOICE2}','{VNO_INV}','{VMYSTATUS}','{VGLTID}', '{VSJSID}');" /></td>
+  </tr>
+<!-- END DYNAMIC BLOCK: row -->
+<tfoot>
+  	<tr>
+    	<td colspan="8" align="left">{PREVNEXT}</td>
+    </tr>
+  </tfoot>
+</table>
+<input type="button" value=" Tutup "  onClick="window.close();">
+</div>
+<!-- end pilih_po.html -->

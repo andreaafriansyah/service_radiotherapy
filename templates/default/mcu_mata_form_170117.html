@@ -1,0 +1,123 @@
+<!--start mcu_mata_form.html-->
+<script language="JavaScript">
+function status()
+{
+	 if ((!frm.finish[0].checked) && (!frm.finish[1].checked))
+  	{
+    	msgFilterErr('Harap memilih status pemeriksaan.',frm.finish[0]);
+    	return false;
+  	}
+	return true;
+}
+</script>
+<form action="?{SID}" method="post" enctype="multipart/form-data" name="frm" onSubmit="return status();">
+<input name="mod" type="hidden" value="mcu">
+<input name="cmd" type="hidden" value="act_mcu_patient">
+<input name="jenis" type="hidden" value="{VJNS}">
+<input name="mpaid" type="hidden" value="{VMPAID}">
+<input name="mpdid" type="hidden" value="{VMPDID}">
+  <table width="100%"    >
+    <tr bgcolor="#000000"> 
+      <td colspan="4"></td>
+    </tr>
+    <tr bgcolor="677E88"> 
+      <td colspan="4"><font color="#FFFFFF">Pemeriksaan Mata</font></td>
+    </tr>
+    <tr bgcolor="#000000"> 
+      <td colspan="4"></td>
+    </tr>
+    <tr> 
+      <td colspan="4" ></td>
+    </tr>
+    <tr bgcolor="#000000"> 
+      <td colspan="4"></td>
+    </tr>
+    <tr> 
+      <td colspan="2" align="center" bgcolor="#ACBABF"> Pemeriksaan</td>
+      <td width="28%" align="center" bgcolor="#ACBABF">Mata kanan</td>
+      <td width="30%" align="center" bgcolor="#ACBABF">Mata kiri</td>
+    </tr>
+    <tr bgcolor="#000000"> 
+      <td colspan="4"></td>
+    </tr>
+    <tr > 
+      <td colspan="4">I. Visus </td>
+    </tr>
+    <tr> 
+      <td width="1%" bgcolor="F3F3F8">a.</td>
+      <td width="41%" bgcolor="F3F3F8"> Penglihatan dekat </td>
+      <td align="center" ><input name="col[0][0]" type="text" id="col[0][0]" value="{VCOL[0][0]}"></td>
+      <td align="center" ><input name="col[0][1]" type="text" id="col[0][1]" value="{VCOL[0][1]}"></td>
+    </tr>
+    <tr> 
+      <td bgcolor="F3F3F8">b.</td>
+      <td bgcolor="F3F3F8"> Penglihatan jauh </td>
+      <td align="center" ><input name="col[1][0]" type="text" id="col[1][0]" value="{VCOL[1][0]}"></td>
+      <td align="center" ><input name="col[1][1]" type="text" id="col[1][1]" value="{VCOL[1][1]}"></td>
+    </tr>
+    <tr> 
+      <td bgcolor="F3F3F8">&nbsp;</td>
+      <td align="center" bgcolor="F3F3F8">- Tanpa koreksi</td>
+      <td align="center" ><input name="col[2][0]" type="text" id="col[2][0]" value="{VCOL[2][0]}"></td>
+      <td align="center" ><input name="col[2][1]" type="text" id="col[2][1]" value="{VCOL[2][1]}"></td>
+    </tr>
+    <tr> 
+      <td bgcolor="F3F3F8">&nbsp;</td>
+      <td align="center" bgcolor="F3F3F8">- Dengan koreksi</td>
+      <td align="center" ><input name="col[3][0]" type="text" id="col[3][0]" value="{VCOL[3][0]}"></td>
+      <td align="center" ><input name="col[3][1]" type="text" id="col[3][1]" value="{VCOL[3][1]}"></td>
+    </tr>
+    <tr > 
+      <td colspan="4">II. Penglihatan warna </td>
+    </tr>
+    <tr> 
+      <td bgcolor="F3F3F8">a.</td>
+      <td bgcolor="F3F3F8">Penglihatan warna </td>
+      <td align="center" ><input name="col[4][0]" type="text" id="col[4[0]" value="{VCOL[4][0]}"></td>
+      <td align="center" ><input name="col[4][1]" type="text" id="col[4][1]" value="{VCOL[4][1]}"></td>
+    </tr>
+    <tr> 
+      <td colspan="4" >III. Tonometri </td>
+    </tr>
+    <tr> 
+      <td bgcolor="F3F3F8">a.</td>
+      <td bgcolor="F3F3F8">Tonometri </td>
+      <td align="center" ><input name="col[5][0]" type="text" id="col[5][0]" value="{VCOL[5][0]}"></td>
+      <td align="center" ><input name="col[5][1]" type="text" id="col[5][1]" value="{VCOL[5][1]}"></td>
+    </tr>
+    <tr > 
+      <td colspan="4">IV. Funduskopi</td>
+    </tr>
+    <tr> 
+      <td bgcolor="F3F3F8">a.</td>
+      <td bgcolor="F3F3F8">Funduskopi</td>
+      <td align="center" ><input name="col[6][0]" type="text" id="col[6][0]" value="{VCOL[6][0]}"></td>
+      <td align="center" ><input name="col[6][1]" type="text" id="col[6][1]" value="{VCOL[6][1]}"></td>
+    </tr>
+    <tr bgcolor="#000000"> 
+      <td colspan="4"></td>
+    </tr>
+    <tr> 
+      <td colspan="4" align="center" bgcolor="#ACBABF">Kesan</td>
+    </tr>
+    <tr bgcolor="#000000"> 
+      <td colspan="4"></td>
+    </tr>
+    <tr> 
+      <td bgcolor="F3F3F8">&nbsp;</td>
+      <td bgcolor="F3F3F8">Kesan</td>
+      <td colspan="2" ><textarea name="col[7]" cols="60" rows="5" id="col[7]" class="textmcu">{VCOL[7]}</textarea></td>
+    </tr>
+    <tr> 
+      <td colspan="2" bgcolor="F3F3F8"> 
+        <input type="radio" name="finish" value="true" {VCHECKED1}>
+        Selesai &nbsp; <input type="radio" name="finish" value="false" {VCHECKED2}>
+        Belum Selesai </td>
+      <td colspan="2" >&nbsp;</td>
+    </tr>
+  </table>
+  <br>
+  <input name="button" type="submit"  value="Simpan" {VDISABLED}>
+  <input name="button3" type="button"  onClick="window.close();" value="Tutup">
+</form>
+<!--end mcu_mata_form.html-->

@@ -1,0 +1,1216 @@
+<!-- start farmasi_add_obat_barang -->
+<script src="{RELPATH}/v5/js/notification/smartnotif.js"></script>
+<link rel="stylesheet" type="text/css" media="screen" href="{RELPATH}/v5/css/smartadmin-production-plugins.min.css">
+<link rel="stylesheet" type="text/css" media="screen" href="{RELPATH}/v5/css/font-awesome.min.css">
+
+<style type="text/css">
+  .alert-warning {
+      border-color: #dfb56c;
+      color: #826430;
+      background-color: #efe1b3;
+  }
+
+  .alert {
+      margin-bottom: 20px;
+      margin-top: 0;
+      color: #675100;
+      border-width: 0;
+      border-left-width: 5px;
+      padding: 10px;
+      border-radius: 0;
+      -webkit-border-radius: 0;
+      -moz-border-radius: 0;
+  }
+
+  [hidden] {
+  	display: none;
+  }
+</style>
+
+<script>
+	var blockSatuanTerkecil = '{BLOCK_EDIT_SATUAN_TERKECIL}'; // 1 or 0
+$(document).ready(function() {
+	tampilGambar();
+	var defaultKatBrg = $('select[name="kate_brg"] > option:selected').val();
+	$('[name="satuan[1][2]"]').click(function(e) {
+		if(blockSatuanTerkecil == 1) {
+			e.preventDefault();
+			$.bigBox({
+		        title : "Warning",
+		        content : "Status Satuan Barang Terkecil Tidak Dapat Dirubah Karena Sudah Ada Transaksi Stok.",
+		        color : "#E43C3A",
+		        icon : "fa fa-warning shake animated"
+		    });
+		}
+	});
+
+	$('[name="kate_brg"]').change(function(e) {
+		if(blockSatuanTerkecil == 1) {
+			$(this).val(defaultKatBrg);
+			$.bigBox({
+		        title : "Warning",
+		        content : "Kategori Barang Tidak Dapat Dirubah Karena Sudah Ada Transaksi Stok.",
+		        color : "#E43C3A",
+		        icon : "fa fa-warning shake animated"
+		    });
+		}
+	});
+
+	if($('#id_gambar').attr('src') != ''){
+		$('#id_gambar').css('display','');
+	}else{
+		$('#id_gambar').css('display','');
+	}
+	if(document.getElementById('nm_principal').value == ''){
+		if('{DISP_LOG}' != ''){
+			document.getElementById('kd_principal').value='xx';
+			document.getElementById('nm_principal').value='LAIN-LAIN';
+			$('#id_gambar').css('display','');
+			$('#id_gambar').attr('src','photo_logistik/'+$('#kd_brg').val());
+		}
+	}
+
+	$('#file_upload').change(() => {
+		previewImages()
+	});
+
+	var addLogistik = '{ADD_LOGISTIK}';
+if(addLogistik == 1) {
+$('[name="paten_generik"]').val(4);
+$('[name="lokasi"]').val(8);
+$('[name="mat_group"]').val('M014');
+}
+});
+
+</script>
+
+
+<script language="javascript">
+var defaultc = false;
+
+var rowCount=0;
+
+Number.prototype.formatMoney = function(c, d, t){
+	var n = this, c = isNaN(c = Math.abs(c)) ? 2 : c, d = d == undefined ? "," : d, t = t == undefined ? "." : t, s = n < 0 ? "-" : "", i = parseInt(n = Math.abs(+n || 0).toFixed(c)) + "", j = (j = i.length) > 3 ? j % 3 : 0;
+	return s + (j ? i.substr(0, j) + t : "") + i.substr(j).replace(/(\d{3})(?=\d)/g, "$1" + t) + (c ? d + Math.abs(n - i).toFixed(c).slice(2) : "");
+};
+    function cek_angka (e)
+  {
+    var ank = e.charCode ? e.charCode : e.keyCode;
+
+      if (ank != 8 && ank != 9 && ank != 44 && ank != 46 && (!ank >= 37 || !ank <= 40))
+        if (ank < 48 || ank > 57) return false;
+  }
+
+		function removeItem(id) {
+
+  			if(blockSatuanTerkecil == 1 && id == 1) {
+  				$.bigBox({
+			        title : "Warning",
+			        content : "Satuan Barang Terkecil Tidak Dapat Dihapus Karena Sudah Ada Transaksi Stok.",
+			        color : "#E43C3A",
+			        icon : "fa fa-warning shake animated"
+		    	});
+  			} else {
+
+				var tbl = document.getElementById("tbl_satuan");
+				if (tbl.rows.length > 1) {
+					var row = document.getElementById('item'+id);
+					var par = row.parentNode;
+					par.removeChild(row);                                
+				}
+	            
+	            if (tbl.rows.length > 1)
+	            {
+	                cekRadio(1);
+	            }
+	                           
+	           // rowCount--;                        
+	            
+	            $.ajax({
+	                url : "?mod=farmasi_rem_satuan",
+	                method : "GET",
+	                data : {"count" : id,
+					  		"rowCount" : rowCount
+	                }
+	            });
+
+	        }
+                        
+		}
+
+
+
+		function removeItemBackup(id) {
+			var tbl = document.getElementById("tbl_satuan");
+			if (tbl.rows.length > 1) {
+				var row = document.getElementById('item'+id);
+				var par = row.parentNode;
+				par.removeChild(row);                                
+			}
+            
+            if (tbl.rows.length > 1)
+            {
+                cekRadio(1);
+            }
+                           
+           // rowCount--;                        
+            
+            $.ajax({
+                url : "?mod=farmasi_rem_satuan",
+                method : "GET",
+                data : {"count" : id,
+				  		"rowCount" : rowCount
+                }
+            });
+                        
+		}
+		
+		function GetUomItem(id) {
+			var tbl = document.getElementById("tbl_satuan");
+			if (tbl.rows.length > 1) {
+				var row = document.getElementById('item'+id);
+				var par = row.parentNode;
+				par.removeChild(row);
+			}rowCount--;
+		}
+        
+		function hrgStandar(){
+      restoreMoney();
+
+			var hrg_bli=document.getElementById('hrg_bli').value;
+			var hrg_stndr=document.getElementById('hrg_stndr').value;
+			var hrg_dsr=document.getElementById('hrg_dsr').value;
+			var hrg_dsr2=document.getElementById('hrg_dsr2').value;
+			var ppn_ip=document.getElementById('ppn_ri').value;
+			var ppn_op=document.getElementById('ppn_rj').value;
+			var mrgn_op=document.getElementById('mrgn_op').value;
+			
+			hrg_dsr2=((hrg_dsr/100)*hrg_bli)+ hrg_bli*1;
+			document.getElementById('hrg_dsr2').value = hrg_dsr2.formatMoney(0,'','');
+			
+			hrg_stndr2=((hrg_stndr/100)*hrg_dsr2+(1*hrg_dsr2));
+			document.getElementById('hrg_stndr2').value=hrg_stndr2.formatMoney(0,'','');
+			
+			hrg_mrgn_op=((mrgn_op/100)*hrg_stndr2)+(hrg_stndr2*1);
+			document.getElementById('mrgn_op2').value=hrg_mrgn_op.formatMoney(0,'','');
+            
+            hrg_ppn_ip=((ppn_ip/100)*hrg_mrgn_op)+(hrg_mrgn_op*1);
+			document.getElementById('ppn_ri2').value=hrg_ppn_ip.formatMoney(0,'','');
+			hrg_ppn_op=((ppn_op/100)*hrg_mrgn_op)+(hrg_mrgn_op*1);
+			document.getElementById('ppn_rj2').value=hrg_ppn_op.formatMoney(0,'','');
+
+      setMoney();
+		}
+        
+		function addItem(satuan,kode,kecil,is_aktif,newadd)
+		{
+			rowCount++; 
+			var tbl = document.getElementById("tbl_satuan");
+			var lastRow = tbl.rows.length;
+			var row = tbl.insertRow(lastRow);				
+			var strRoom = "satuan[" + rowCount + "][0]";	
+			document.getElementById('row').value=document.getElementById('row').value+','+rowCount;						
+			
+			row.setAttribute("id", "item" + rowCount);
+			row.setAttribute("class", "odd");
+			if ((rowCount % 2) == 1) {
+				var idx = "td_white";
+			} else {
+				var idx = "";
+			} 
+			del="<a href=\"javascript:;\"><img id=\"remove\" src=\"images/mark1.gif\" onclick=\"removeItem(" + rowCount + ")\" border=\"0\" alt=\"Remove this item\" /></a>";		
+			var cek='';
+			if(satuan==kode && rowCount==1) 
+				var cek="checked='checked'";
+				
+			var newCell = row.insertCell(0);
+			newCell.innerHTML = "<input style=\"display:none\" type='radio' name='default' id='default"+rowCount+"' onClick=\"ChangeDefaultSatuan('default"+rowCount+"','"+rowCount+"')\" value='"+kode+"'"+cek+" >";
+			//newCell.innerHTML = "<input style=\"display:block\" type='radio' name='default' id='default"+rowCount+"' onClick=\"ChangeDefaultSatuan('default"+rowCount+"','"+rowCount+"')\" value='"+kode+"'"+cek+" >";
+            //newCell.innerHTML += "<input type='radio' name='defaultxxx' id='default"+rowCount+"' onClick=\"ChangeDefaultSatuan('default"+rowCount+"','"+rowCount+"')\" value='"+kode+"'"+cek+" disabled >";
+            //newCell.innerHTML += "<input type='hidden' name='default' id='default"+rowCount+"' value='"+kode+"' >";
+			newCell.setAttribute("id", idx);
+
+			var newCell = row.insertCell(1);
+			newCell.innerHTML = "1";
+			newCell.setAttribute("id", idx);
+			
+			var newCell = row.insertCell(2);
+			newCell.innerHTML = kode+"<input type='hidden' name='satuan["+rowCount+"][0]' class='satuan' id='satuan["+rowCount+"][0]' value='"+kode+"'>";
+			newCell.setAttribute("id", idx);
+			
+			var newCell = row.insertCell(3);
+			newCell.innerHTML = "<input type='text' name='satuan["+rowCount+"][1]' class='satuan' id='satuan["+rowCount+"][1]' value='"+kecil+"' onkeyup='ceksatuandefault("+rowCount+");'>";
+			newCell.setAttribute("id", idx);
+			
+            var satuan_x = document.getElementById('default1');
+            satuan_x = satuan_x ? satuan_x.value : 0;
+			var newCell = row.insertCell(4);
+			newCell.innerHTML = "<input class=\"satuan_x\"  type='text' size='10' value='"+satuan_x+"' name='nilai_default' id='nilai_default"+rowCount+"' readonly />";
+			newCell.setAttribute("id", idx);
+											
+            if(is_aktif=='t') {
+                var newCell = row.insertCell(5);
+                newCell.align ="center";
+    			newCell.innerHTML = "<input type='checkbox' name='satuan["+rowCount+"][2]' id='satuan["+rowCount+"][2]' value='t' checked='checked' />";
+    			newCell.setAttribute("id", idx);
+            }
+            else {
+                var newCell = row.insertCell(5);
+                newCell.align ="center";
+    			newCell.innerHTML = "<input type='checkbox' name='satuan["+rowCount+"][2]' id='satuan["+rowCount+"][2]' value='t' />";
+    			newCell.setAttribute("id", idx);
+            }                                
+                                            																																																																																	
+			var newCell = row.insertCell(6);
+			newCell.innerHTML = del;
+			newCell.setAttribute("id", idx); 
+			if(satuan==kode && rowCount==1) 
+				ChangeDefaultSatuan('default'+rowCount,rowCount);
+                
+            if (tbl.rows.length > 1)
+            {
+                cekRadio(1);
+            }
+                
+            if (newadd=="newadd")
+            {    
+                $.ajax({
+                    url : "?mod=farmasi_ins_satuan",
+                    method : "GET",
+                    data : {"kode_satuan" : kode, 
+                            "isikecil" : kecil, 
+                            "count" : rowCount
+                    },
+                    success : function(msg){
+                        if (msg.indexOf("ada") != -1)
+                        {
+                            alert("kode satuan \"" + satuan + "\" sudah ada dalam list" );
+                            
+                            var tbl = document.getElementById("tbl_satuan");
+                			if (tbl.rows.length > 1) {
+                				var row = document.getElementById('item'+rowCount);
+                				var par = row.parentNode;
+                				par.removeChild(row);
+                			}
+                            
+                            rowCount--;
+                        }   
+                    }                    
+                });
+            }                                            
+		}
+        
+ function ceksatuandefault(id)
+   {
+	   if (id==1)
+	   {
+	   	   var jml= document.getElementById('satuan[1][1]').value
+		   if (jml!=1)
+			   {
+					alert ('Isi satuan default(terkecil) dengan 1 \nTambahkan satuan besar, jika obat tersebut memiliki beberapa satuan');
+					document.getElementById('satuan[1][1]').value=1;
+				    return false;
+			   }
+	   }
+	   else
+	   {
+		   	var jmlisi= document.getElementById('satuan['+id+'][1]').value
+	   		var satuan1=document.getElementById('nilai_default'+id).value
+	   		var satuan2=document.getElementById('satuan['+id+'][0]').value;
+			if (satuan1==satuan2 && jmlisi >1)
+			   {
+				   alert ('Isi satuan default(terkecil) dengan 1 \nTambahkan satuan besar, jika obat tersebut memiliki beberapa satuan');
+				   document.getElementById('satuan['+id+'][1]').value=1;
+				   return false;
+			   }  
+		   
+	   }
+   }      
+		
+function chkform_(frm)
+{
+	var countsatuan = 0;
+	var count_kode = document.getElementById("kd_brg").value.length;
+	//alert(count_kode);
+	if ((!checkBlank(frm.kd_brg))||(!checkBlank(frm.nm_brg))||(!checkBlank(frm.kate_brg))||(!checkBlank(frm.gol))||(!checkBlank(frm.stok_min))||(!checkBlank(frm.kd_principal))) {
+	    return false;	
+    
+    }
+    if ( document.getElementById("kd_brg").value.indexOf(' ') > 0 ) 
+	{
+    	alert('Kode barang tidak boleh ada spasi !!!');
+		return false;
+	}
+
+	if(count_kode < 4){
+                alert('Silahkan Klik Next Kode Barang Terlebih Dahulu !');
+                return false;
+        }
+
+
+    restoreMoney();
+
+    if((document.getElementById('hrg_bli').value=='') || (parseFloat(document.getElementById('hrg_bli').value)<=0)) {
+        alert('Harga beli belum diisi !');
+        document.getElementById('hrg_bli').focus();
+        return false;
+    }
+
+    setMoney();	
+	
+	var tblList       = document.getElementById("tbl_satuan");
+	var tblBody       = tblList.tBodies[0];
+	var lastRow       = tblBody.rows.length;
+	var jmlisi ;
+	//alert(lastRow);
+	for(var i=1;i<=lastRow;i++) 
+	 {
+	 	// kalau row pertama dihapus maka indexing nya juga hilang, jadi satuan[1][1] itu sudah hilang (indexingnya tidak terupdate)
+		/*if (document.getElementById('satuan[1][1]') == null)		
+		{
+			alert('Satuan Masih Kosong');
+			return false; 
+		}*/		
+		$('input[class=satuan]').each(function (id) {
+			 countsatuan++;
+		});
+		if(countsatuan==0)
+		{
+			alert('Satuan Masih Kosong');
+			return false; 
+		}
+
+		if (document.getElementById('satuan['+i+'][1]') != null)
+		 {
+			var satuan1=document.getElementById('nilai_default'+i).value
+			var satuan2=document.getElementById('satuan['+i+'][0]').value;
+			jmlisi = document.getElementById('satuan['+i+'][1]').value;
+			//alert(i+' isinya:'+jmlisi);
+			if (jmlisi>1 && satuan1==satuan2 )
+					   {
+							alert ('Isi satuan default(terkecil) dengan 1 \nTambahkan satuan besar, jika obat tersebut memiliki beberapa satuan');
+							document.getElementById('satuan['+i+'][1]').value=1;
+							return false;
+					   }	
+		 }
+	 }
+	
+    restoreMoney();	
+	
+    if(confirm('Pastikan data-data telah diisi dengan benar. Lanjutkan proses ?'))
+	    return true;
+    else
+    {
+      setMoney();
+
+        return false; 
+    }	
+}	
+function ChangeDefaultSatuan(id,no) {
+    
+    //document.getElementById('default1').checked=true;
+    
+    cekRadio(1);
+    
+	def=document.getElementById(id);	
+	def_nilai=def.value;
+	//document.getElementById('satuan['+no+'][1]').value='1';
+	//document.getElementById('satuan['+no+'][1]').disabled='disabled';
+	row=document.getElementById('row').value.split(',');
+	/*for(var a in row) { 
+		if(document.getElementById('nilai_default'+a)!=null){
+			document.getElementById('nilai_default'+a).value=def_nilai;
+			if(no!=a){ 
+				document.getElementById('satuan['+a+'][1]').disabled='';
+			}
+		}
+	}  */
+}
+
+function set_val(id){
+	var datasplit = id.split("_");
+	var pid = datasplit[1];
+	var regpid = datasplit[0];
+	//window.location.replace('?mod=kasir_lihat_bill&pid='+pid+'&regpid='+regpid+'&{sid}');
+
+  restoreMoney();
+	frm.submit();
+  setMoney();
+}
+
+function otorisasi(id){
+	
+	var tblList       = document.getElementById("tbl_satuan");
+	var tblBody       = tblList.tBodies[0];
+	var lastRow       = tblBody.rows.length;
+	var jmlisi ;
+	for(var i=1;i<=lastRow;i++) 
+	 {
+		if (document.getElementById('satuan['+i+'][1]') != null)
+		 {
+			var satuan1=document.getElementById('nilai_default'+i).value
+			var satuan2=document.getElementById('satuan['+i+'][0]').value;
+			jmlisi = document.getElementById('satuan['+i+'][1]').value;
+			//alert(i+' isinya:'+jmlisi);
+			if (jmlisi>1 && satuan1==satuan2 )
+					   {
+							alert ('Isi satuan default(terkecil) dengan 1 \nTambahkan satuan besar, jika obat tersebut memiliki beberapa satuan');
+							document.getElementById('satuan['+i+'][1]').value=1;
+							return false;
+					   }	
+		 }
+ 	}
+	
+    var description = document.getElementById('kd_brg').value+ '::'+document.getElementById('nm_brg').value;
+    
+	NewWindow("?mod=authentifikasi&mode=admin&autgid=2&description="+description+"&{sid}", "ganti_status", 500, 400, "no");
+	return false;
+}
+
+function cekRadio(count)
+{
+    var obj = document.getElementById('default'+count);
+    
+    if (obj)
+    {
+        obj.checked = true;
+        //alert($("input.satuan").val());
+        $("input.satuan_x").each(function()
+        {
+            $(this).val(obj.value);             
+        });
+        
+        return 0;
+    }
+    else
+    {
+        cekRadio(count+1);
+    }
+}
+
+
+function addItemGenerik(namagen) {
+    
+    def=document.getElementById('komp');	
+	document.getElementById('komp').value=def.value+';'+namagen;
+}
+
+
+$(document).ready(function()
+{
+
+    setMoney();
+    hrgStandar();
+
+    $("#kate_brg").change(function() {
+    	if ('{ACT}' == 1) {
+    		var id = this.value;
+
+	        $.ajax({
+	            type: "POST",
+	            url: '?mod=farmasi_master_nh&cmd=cek_kode_barang_last',
+	            async: false,
+	            data: {kel_brg:id},
+
+	            success: function (hasil) {
+/*	                if (hasil)
+	                    $('#last_code').html('Kode Terakhir : <strong>'+hasil+' </strong>');
+	                else
+	                    $('#last_code').html(' : <strong> </strong>');*/
+	            }
+	        });
+
+	        return false;
+    	}
+    });
+});
+
+function setRoute(data) {
+	var el = $('#route');
+	var el_val = $('#route').val();
+
+	if ( el_val.length > 0 )
+		$(el).val(el_val + ', ' + data);
+	else
+		$(el).val(data);
+
+}
+
+function setAtcClass(acid,data) {
+	$('#atc_class_id').val(acid);
+	$('#atc_class').val(data);
+}
+
+function setRegulatory(reguid,data) {
+	$('#regulatory_id').val(reguid);
+	$('#regulatory').val(data);
+}
+
+function cek_alias(id){
+
+	var nm_brg_alias = $('#nm_brg_alias').val();
+
+	if(nm_brg_alias == ''){
+		//$('#hrg_bli').attr('readonly',false);
+		return false;
+	
+	}else{
+		
+		//$('#hrg_bli').attr('readonly',true);
+		var description = document.getElementById('kd_brg').value+ '::'+document.getElementById('nm_brg').value+ '::'+document.getElementById('nm_brg_alias').value;
+    
+		if(id=='1'){
+			
+			NewWindow("?mod=authentifikasi&mode=admin&autgid=17&description="+description+"&{sid}", "ganti_status", 500, 400, "no");
+			
+		}
+	
+		return false;
+	}
+
+}
+
+function set_val2(id){
+	$('#hrg_bli').attr('readonly',false);
+}
+
+function setMoney ()
+{
+    document.getElementById('hrg_bli').value = float2FormatMoney(document.getElementById('hrg_bli').value);
+    document.getElementById('hrg_stndr2').value = float2FormatMoney(document.getElementById('hrg_stndr2').value);
+    document.getElementById('dosis').value = float2FormatMoney(document.getElementById('dosis').value);
+}
+
+function restoreMoney ()
+{
+  restoreMoneyValueFloat_Multi(document.frm.hrg_bli);
+  restoreMoneyValueFloat_Multi(document.frm.hrg_stndr2);
+  restoreMoneyValueFloat_Multi(document.frm.dosis);
+}	
+
+function cek_char(e){
+    var ank = e.charCode ? e.charCode : e.keyCode;
+      if ( ank == 60 || ank == 62 || ank == 38 || ank == 34 || ank == 39 ) {
+            alert('Karakter tidak diizinkan, silakan inputkan karakter atau teks selain yg disebutkan dibawah ini :\n \
+                            & (simbol dan), < (simbol kurang dari), > (simbol lebih dari), " (kutip dua), \' (kutip satu)');
+                return false;
+                  }
+}
+
+function cek_val(v){
+    if ( v.includes('&') || v.includes('<') || v.includes('>') || v.includes('"') || v.includes("'") ) {
+          $('#instruksi_tambahan').val('');
+              alert('Karakter tidak diizinkan, silakan inputkan karakter atau teks selain yg disebutkan dibawah ini :\n \
+                              & (simbol dan), < (simbol kurang dari), > (simbol lebih dari), " (kutip dua), \' (kutip satu)');
+                  return false;
+                    }
+}
+
+function setKarakter(id){
+	 $.ajax({
+        url: "index.php?mod=set_karakter&cmd=set_karakter_barang&kel_brg="+id,
+        type: "POST",
+        data: {
+        kel_brg: id,
+        },
+        success: function(hasil){
+            if(hasil != ''){
+                document.getElementById("kd_brg").value = hasil;
+            }
+
+        }
+    });
+}
+
+function maxKarakter(){
+	var kd_brg = document.getElementById("kd_brg").value;
+	if(kd_brg != ''){
+		if(kd_brg.length <= 3){
+			$.ajax({
+		        url: "index.php?mod=set_karakter&cmd=get_max_karakter_barang&kd_brg="+kd_brg,
+		        type: "POST",
+		        data: {
+		        kd_brg: kd_brg,
+		        },
+		        success: function(hasil){
+		            if(hasil != ''){
+		                document.getElementById("kd_brg").value = hasil;
+		            }
+
+		        }
+		    });
+		}
+	}else{
+		alert("Kode Karakter Belum di Set");
+	}
+}
+
+function cek_stok(is_aktif){
+//	var stok = '{BLOCK_EDIT_SATUAN_TERKECIL}';
+	var stok = "{STOCK_LEFT}";
+	var aksi = '{ACT}';
+	if(stok>0 && aksi==2 && is_aktif != 't'){
+
+		if(is_aktif=='t'){
+			document.getElementById("aktif_t").checked = false;
+			alert('Status Tidak Dapat Dirubah Karena Sudah Ada Transaksi Stok. Sisa Stok Saat Ini '+stok);
+			return false;
+		}
+		else{
+			document.getElementById("aktif_t").checked = true;
+			alert('Status Tidak Dapat Dirubah Karena Sudah Ada Transaksi Stok. Sisa Stok Saat Ini '+stok);
+			return false;
+		}
+	}
+}
+
+function show_tooltip(tipe)
+{
+    $("#legend1").slideToggle();
+    if (tipe==1) {
+        document.getElementById('notif').innerHTML = 'List ini berasal dari menu <b>Gudang -> Master Data -> Golongan Obat</b>';
+    }else if (tipe==2) {
+        document.getElementById('notif').innerHTML = ' List ini berasal dari menu <b>Gudang -> Master Data -> Data Satuan</b>';
+    }else if (tipe==3) {
+        document.getElementById('notif').innerHTML = 'List ini berasal dari menu <b>Gudang -> Settings -> Chart Of Account Kategori</b>, untuk merubah list Kategori Barang pastikan anda sudah berkoordinasi dengan PIC Gudang dan Keuangan';
+    }else if (tipe==4) {
+        document.getElementById('notif').innerHTML = 'Nominal ini akan menjadi acuan harga standar di setup harga jual';
+    }else if (tipe==5) {
+        document.getElementById('notif').innerHTML = 'Konfigurasi PPN Keluaran untuk registrasi IGD, Rawat Jalan dan OTC, untuk config apakah PPN Menambah Margin jual atau tidak, silahkan cek control panel';
+    }else if (tipe==6) {
+        document.getElementById('notif').innerHTML = 'Konfigurasi PPN Keluaran untuk registrasi Rawat Inap, untuk config apakah PPN Menambah Margin jual atau tidak, silahkan cek control panel';
+    }else if (tipe==7) {
+        document.getElementById('notif').innerHTML = 'List ini akan berpengaruh pada fitur list obat pengganti di halaman resep elektronik berdasarkan zat aktif yang sama';
+    }else if (tipe==8) {
+        document.getElementById('notif').innerHTML = 'List ini berasal dari menu <b>Gudang -> Master Data -> Data Principal</b>';
+    }else if (tipe==9) {
+        document.getElementById('notif').innerHTML = 'Apabila di set ke "Tidak", maka data tidak akan dapat di transaksikan kembali di menu penjualan. Pastikan sebelum anda menonaktifkan data, barang sudah tidak memiliki stok aktif di Gudang/Depo.';
+    }else if (tipe==10) {
+        document.getElementById('notif').innerHTML = 'Fitur ini berpengaruh pada konversi satuan dosis dalam pembuatan resep racikan resep elektronik';
+    }else if (tipe==11) {
+        document.getElementById('notif').innerHTML = 'Ceklist "Ya" apabila stok keluar dari resep racikan akan dibulatkan, atau abaikan bila stok yang akan dikeluarkan akan dihitung komma/desimal sesuai hasil input';
+    }else if (tipe==12) {
+        document.getElementById('notif').innerHTML = 'Harga dasar/beli barang dari penerimaan';
+    }else if (tipe==13) {
+        document.getElementById('notif').innerHTML = 'Berkaitan dengan proses PR dan laporan tertentu';
+    }else if (tipe==14) {
+        document.getElementById('notif').innerHTML = 'Berkaitan dengan kebutuhan laporan tertentu';
+    }else if (tipe==15) {
+        document.getElementById('notif').innerHTML = 'Berpengaruh terhadap penggunaan pengulangan resep Rawat Inap';
+    }else if (tipe==16) {
+        document.getElementById('notif').innerHTML = 'Keterangan tambahan yang tampil di list resep elektronik, akan muncul juga di list obat yang telah di resepkan';
+    }else if (tipe==17) {
+        document.getElementById('notif').innerHTML = 'Material Prekusor, Psikotropika, Narkotika dan Obat-Obatan Tertentu berpengaruh pada default penampilan barang di printout PO/Pengadaan';
+    }else if (tipe==18) {
+        document.getElementById('notif').innerHTML = 'Berpengaruh pada pengelompokan data berdasarkan coomodity obat di laporan Farmasi';
+    }else if (tipe==19) {
+        document.getElementById('notif').innerHTML = 'Berpengaruh pada print etiket saat ada penjualan obat, jika termasuk obat luar maka etiket akan di print menggunakan default etiket biru';
+    }else if (tipe==20) {
+        document.getElementById('notif').innerHTML = 'Penanda Obat dengan High Alert, akan memunculkan info pada saat pemilihan resep elektronik di Farmasi bahwa resep mengandung obat high alert';
+    }
+}
+
+function tampilGambar(){
+	var kd_brg = document.getElementById("kd_brg").value;
+	var gambarUrl = 'photo_logistik/'+kd_brg;
+  	var preview = document.querySelector('#preview');
+        var reader = new FileReader();
+        var img = new Image();
+	
+        img.onload = function() {
+		let img = `<img src="${gambarUrl}" alt="Gambar Item" style="height:100">`;
+		$('#preview').html(img);
+        };
+
+        img.onerror = function() {
+            console.log('Gambar tidak ditemukan atau gagal dimuat.');
+        };
+
+        img.src = gambarUrl;
+}
+
+function previewImages() {
+$('#preview').html('');
+  var preview = document.querySelector('#preview');
+  var files = document.querySelector('input[type=file]').files;
+
+  function readAndPreview(file) {
+    if (/\.(jpe?g|png|gif)$/i.test(file.name)) {
+      var reader = new FileReader();
+
+      reader.addEventListener('load', function () {
+        var image = new Image();
+        image.height = 100;
+        image.title = 'Gambar Item';
+        image.src = this.result;
+        preview.appendChild(image);
+      });
+
+      reader.readAsDataURL(file);
+    }
+  }
+
+  if (files) {
+    [].forEach.call(files, readAndPreview);
+  }
+}
+
+
+</script>
+<style type="text/css">
+    .max-brg-code {
+        position: absolute;
+        top: 23.4px;
+        right: 0;
+        width: 3px;
+    }
+</style>
+
+<style type="text/css">
+    .alert-warning {
+        border-color: #dfb56c;
+        color: #826430;
+        background-color: #efe1b3;
+    }
+
+    .alert {
+        margin-bottom: 20px;
+        margin-top: 0;
+        color: #675100;
+        border-width: 0;
+        border-left-width: 5px;
+        padding: 10px;
+        border-radius: 0;
+        -webkit-border-radius: 0;
+        -moz-border-radius: 0;
+    }
+
+    #legend1 {
+        display: none;
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        width: 100%;
+        z-index: 100000;
+    }
+</style>
+<div id="legend1" style="display: none;">
+    <div class="legend-container">
+        <table width="100%" class="typ2">
+            <tbody>
+                <tr>
+                    <td>
+                        <div class="alert alert-warning" style="text-align: justify;">
+                          <strong><i class="fa fa-info-circle"></i> Penjelasan Fitur : </strong>
+                          <br>
+                          <br>
+                          <p id="notif"></p>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="general-container">
+
+	<form name="frm" id="frm" onsubmit="return chkform_(this);"  action="?mod=farmasi_add_obat_barang&act={ACT}&main=t&is_log={LOG}&" method="post" enctype="multipart/form-data" class="forms">
+		<input type="hidden" name='id' id='id' value="{ID_BRG}" />
+		<input type="hidden" id="row" value="" />
+		<input type="hidden" name="is_bayangan" id="is_bayangan">
+		<input type="hidden" name="harga_bayangan" id="harga_bayangan" />
+		<input type="hidden" name="kode_spbgk" id="kode_spbgk" />
+		<header>{Data Obat/Alkes}</header>
+		<div class="padding-10 form-bg">
+			
+			<!-- B: Left Side -->
+			<fieldset class="hlf">
+
+				<fieldset class="">
+					<div>
+						<label class="required">{nama barang} *</label>
+						<input size="70"   type="text" id="nm_brg" name="nm_brg" value="{VNM_BRG}" />
+					</div>
+				</fieldset>
+				<fieldset class="hlf" hidden="hidden">
+					<div>
+						<label>{nama barang} Alias</label>
+						<input size="70"   type="text" id="nm_brg_alias" name="nm_brg_alias" value="{VNM_BRG_ALIAS}" onblur="cek_alias(2);" />
+					</div>
+				</fieldset>
+				<fieldset {DISP_LOG}>
+					<div>
+						<label class="required">{golongan barang} * <a style="font-size: 8pt;" class="fas fa-question-circle" onclick="show_tooltip(1);"></a></label>
+						{COMB_GOL_BRG}
+					</div>
+				</fieldset>
+				<fieldset class="hlf" {DISP_LOG}>
+					<div>
+						<label>{Commodity} <a style="font-size: 8pt;" class="fas fa-question-circle" onclick="show_tooltip(18);"></a></label>
+						{COMB_LOKASI_BRG}
+					</div>
+				</fieldset>
+				<fieldset class="hlf" {DISP_LOG}>
+					<div>
+						<label>{Material Group} <a style="font-size: 8pt;" class="fas fa-question-circle" onclick="show_tooltip(17);"></a></label>
+						{COMB_MATERIAL_GROUP}
+					</div>
+				</fieldset>
+				<fieldset class="hlf" {DISP_LOG}>
+					<div>
+						<label>Is Generik</label>
+						<select name="paten_generik" id="paten_generik">
+							<option value="1" {CHKGENERIK1}>GENERIK</option>
+							<option value="2" {CHKGENERIK2}>NON GENERIK</option>
+							<option value="3" {CHKGENERIK3}>LAIN-LAIN</option>
+							<!-- <option value="4" {CHKGENERIK4}>Tidak Didefinisikan</option> -->
+						</select>
+					</div>
+				</fieldset>
+				<fieldset class="hlf" {DISP_LOG}>
+					<div>
+						<label>Product Type</label>
+						{COMB_PRODUCT_TYPE}
+					</div>
+				</fieldset>
+				<fieldset class="hlf" {DISP_LOG}>
+					<div>
+						<label>
+							{{Obat High Alert}}
+							<a style="font-size: 8pt;" class="fas fa-question-circle" onclick="show_tooltip(20);"></a>
+						</label>
+						<span>
+							<input type="radio" name="is_high_alert" value="t" {IS_HIGH_ALERT_T}> Ya
+							<input type="radio" name="is_high_alert" value="f" {IS_HIGH_ALERT_F}> Tidak
+						</span>
+					</div>
+				</fieldset>
+				
+				<div class="clear-fix clear"></div>
+
+				<div style="margin: 5px; ">
+
+					<table width="100%" id="tbl_satuan" class="typ2">
+						<div class="header" style="margin: 0;">{Input Satuan Barang Dari Yang Terkecil} * <a style="font-size: 8pt;" class="fas fa-question-circle" onclick="show_tooltip(2);"></a></div>
+
+						<tr>
+							<th width="16%" style="display:none">{Default}</th>
+							<th width="7%" >&nbsp;</th>
+							<th width="10%">{Isi}</th>
+							<th width="23%">{Satuan Besar}</th>
+							<th width="16%">{Isi}</th>
+							<th width="21%">{Satuan Kecil}</th>
+							<th>Aktif</th>
+							<th width="7%"></th>
+						</tr>
+
+					</table>
+
+					 <footer style="border: 1px solid #ccc;">
+					 	<!--input class="btn btn-default" type="button" onclick="NewWindow('popupW.php?mod=farmasi_list_satuan_pop','Pilih_Satuan', 400, 430,'yes');return false;" name="add_satuan"  value="{TAMBAH SATUAN}" /-->
+					 	<input class="btn btn-default" type="button" onclick="NewWindow('index.php?mod=farmasi_list_satuan_pop','Pilih_Satuan', 400, 430,'yes');return false;" name="add_satuan"  value="{TAMBAH SATUAN}" />
+					 </footer>
+				</div>
+
+				<style>#dosage select { float: left; width: 75%; }</style>
+				<fieldset class="hlf" {DISP_LOG}>
+					<div id="dosage">
+						<label>Satuan Dosis + Dosis <a style="font-size: 8pt;" class="fas fa-question-circle" onclick="show_tooltip(10);"></a></label>
+						{COMB_SATUAN_DOSIS}
+						<input type="text" class="float" name="dosis" id="dosis" value="{VDOSIS}" onkeypress="return cek_angka(event);" style="text-align: right; width: 25%;" />
+					</div>
+				</fieldset>
+				<fieldset class="hlf" {DISP_LOG}>
+					<div>
+						<label>Pembulatan Stok Racikan <a style="font-size: 8pt;" class="fas fa-question-circle" onclick="show_tooltip(11);"></a></label>
+						<span>
+							<input type="checkbox" name="is_pembulatan" id="is_pembulatan" value="t" {IS_CHECKED} /> Ya
+						</span>
+					</div>
+				</fieldset>
+				<!--fieldset class="hlf" {DISP_LOG}>
+					<div>
+						<label>Etiket</label>
+						<span>
+							<input type="radio" name="cls_type" value="1" {TYPE_A} /> Putih
+							<input type="radio" name="cls_type" value="2" {TYPE_B} /> Biru
+						</span>
+					</div>
+				</fieldset-->
+				<!--	<fieldset class="hlf" {DISP_LOG}> -->
+				<fieldset class="hlf" style="display: ;">
+					<div>
+						<label>{{Jenis Penjamin}}</label>
+						<span>
+							<!--input type="radio" name="jenis_penjamin" value="umum" {c_umum} > Umum 
+							<input type="radio" name="jenis_penjamin" value="bpjs" {c_bpjs} > BPJS 
+							<input type="radio" name="jenis_penjamin" value="inhealth" {c_inhealth} > Inhealth -->
+							<input type="checkbox" name="jenis_penjamin_umum" id="jenis_penjamin_umum" class="jenis_penjamin" value="t" {c_umum} > Umum
+              <input type="checkbox" name="jenis_penjamin_bpjs" id="jenis_penjamin_bpjs" class="jenis_penjamin" value="t" {c_bpjs} > BPJS
+						</span>
+					</div>
+				</fieldset>
+				<fieldset class="hlf" {DISP_LOG}>
+					<div>
+						<label>{{Lama Hari Pengulangan}} <a style="font-size: 8pt;" class="fas fa-question-circle" onclick="show_tooltip(15);"></a></label>
+						<span>
+							<input type="text" name="lama_hari" value="{vlama_hari}" style="width:50px;" placeholder="{{Hari}}">
+						</span>
+					</div>
+				</fieldset>
+
+				<fieldset class="hlf" {DISP_LOG}>
+					<div>
+						<label>{{Keterangan Dosis}} <a style="font-size: 8pt;" class="fas fa-question-circle" onclick="show_tooltip(16);"></a></label>
+						<span>
+							<input type="text" name="keterangan_dosis" value="{vketerangan_dosis}" style="width:100px;">
+						</span>
+					</div>
+				</fieldset>
+
+				<fieldset class="hlf" {DISP_LOG}>
+					<div>
+						<label>{{Ijin Edar}}
+						<span>
+							<input type="text" name="ijin_edar" value="{vijin_edar}"> 
+						</span>
+					</div>
+				</fieldset>
+
+			</fieldset>
+			<!-- E: Left Side -->
+
+			<!-- B: Right Side -->
+			<fieldset class="hlf">
+
+				<fieldset class="hlf">
+					<div>
+						<label class="required">{kategori barang} * <a style="font-size: 8pt;" class="fas fa-question-circle" onclick="show_tooltip(3);"></a></label>
+						{COMB_KEL_BRG}
+						<label class="required" {DISP_LOG}>Tipe Tarif * <a style="font-size: 8pt;" class="fas fa-question-circle" onclick="show_tooltip(3);"></a></label>
+                        <select name="skid" id="skid" {DISP_LOG}>
+                                <option value="1" {CHKTIPETARIF1}>DRUGS</option>
+                                <option value="2" {CHKTIPETARIF2}>CONSUMABLE</option>
+                        </select>
+					</div>
+				</fieldset>
+				<fieldset class="hlf">
+					<div>
+						<label class="required float-fix">{kode barang} *</label>
+						<input class="float" style="width: 100%; text-align: center;" type="text" name="kd_brg" id="kd_brg" value="{VKD_BRG}" maxlength="15" {read_kode}/> 
+						<font color="red" id="last_code">{KODE}<strong>{LASTCODE} </strong></font>
+						<button style="margin-top: 2px !important;display: {disp_kode}" type="button" class="btn btn-sm" onClick="maxKarakter();"><i class="fa fa-fast-forward"></i></button>
+						<!-- <input class="float append text-danger" style="padding: 6px 10px; font-size: 12px; background: #3276B1; color: #FFF;display: {disp_kode}" type="button" onclick="NewWindow('popupW.php?mod=farmasi_max_code','Pilih_Satuan', 300, 200,'yes');return false;" name="max_code"  value="Check Max Code" /> -->
+					</div>
+				</fieldset>
+				<fieldset class="fixed">&nbsp;</fieldset>
+				<fieldset class="hlf">
+					<div>
+						<label>{Harga Beli} <a style="font-size: 8pt;" class="fas fa-question-circle" onclick="show_tooltip(12);"></a></label>
+            <!--
+						<input type="text" onchange="hrgStandar();" onclick="cek_alias(1);" onkeypress="return cek_angka(event);cek_alias(1);" onkeyup="entryFormatMoneyFloat(this);cek_alias(1);" style="text-align:right" id="hrg_bli" name="hrg_bli" value="{VHRG_BLI}" />
+            -->
+            <input type="text" onchange="cek_alias(1);hrgStandar();" onkeypress="return cek_angka(event);" onkeyup="entryFormatMoneyFloat(this);" style="text-align:right" id="hrg_bli" name="hrg_bli" value="{VHRG_BLI}" />
+					</div>
+				</fieldset>
+				<fieldset class="hlf">
+					<div>
+						<label class="float-fix">{Harga Standar} <a style="font-size: 8pt;" class="fas fa-question-circle" onclick="show_tooltip(4);"></a></label>
+						<input class="float" type="text" onkeyup="hrgStandar();" onkeypress="return cek_angka(event);" style="text-align:right; width: 20%;" id="hrg_stndr" name="hrg_stndr" value="{VHRG_STNDR}" size="1" />
+						<span class="float append text" style="width: 6%; margin-right: 2px;">%</span>
+						<input id="hrg_stndr2" style="text-align:right; width: 66%;" readonly="readonly" class="float"  type="text" name="hrg_stndr2" value="{VHRG_STNDR2}" />
+						<input type="hidden"  onkeyup="hrgStandar();" onkeypress="return cek_angka(event);" style="text-align:right" id="hrg_dsr" name="hrg_dsr" value="{VHRG_DSR2}" size="1" />
+						<input type="hidden" id="hrg_dsr2" readonly="readonly" name="hrg_dsr2" value="{VHRG_DSR}" />
+					</div>
+				</fieldset>
+
+				<fieldset class="thd">
+					<div>
+						<label class="float-fix">PPN RaJal <a style="font-size: 8pt;" class="fas fa-question-circle" onclick="show_tooltip(5);"></a></label>
+						<input id="mrgn_op" type="hidden" style="text-align:right" onkeyup="hrgStandar();" onkeypress="return cek_angka(event);" name="mrgn_op" value="{VMRGN_OP}" size="1" />
+						<input readonly="true"  type="hidden" id="mrgn_op2" name="mrgn_op2"  value="{VMRGN_OP2}" />
+						<input class="float" type="text" style="text-align:right; width: 80%;" id="ppn_rj" name="ppn_rj" onkeyup="hrgStandar();" onkeypress="return cek_angka(event);" value="{VPPN_RJ}" size="1" />
+						<span class="float append text">%</span> 
+						<input id="ppn_rj2" readonly="readonly"  type="hidden" name="ppn_rj2" value="{VPPN_RJ2}" />
+					</div>
+				</fieldset>
+				<fieldset class="thd">
+					<div>
+						<label class="float-fix">PPN RaNap <a style="font-size: 8pt;" class="fas fa-question-circle" onclick="show_tooltip(6);"></a></label>
+						<input class="float" type="text" style="text-align:right; width: 80%;" id="ppn_ri" name="ppn_ri" onkeyup="hrgStandar();" onkeypress="return cek_angka(event);" value="{VPPN_RI}" size="1" />
+						<span class="float append text">%</span>
+						<input id="ppn_ri2" style="text-align:right" readonly="readonly"  type="hidden" name="ppn_ri2" value="{VPPN_RI2}" />
+					</div>
+				</fieldset>
+
+				<fieldset class="thd" {DISP_LOG}>
+					<div>
+						<label class="required">{Stok Minimal} <a style="font-size: 8pt;" class="fas fa-question-circle" onclick="show_tooltip(13);"></a></label>
+						<input type="text" id="stok_min"  name="stok_min"  value="{VSTOK_MIN}" style="text-align: right;" />
+					</div>
+				</fieldset>
+				<fieldset {DISP_LOG}>
+					<div>
+						<label>{Indikasi} </label>
+						<input type="text" name="indikasi" id="indikaasi" value="{VINDIKASI}" size="55" />
+					</div>
+				</fieldset>
+				<fieldset {DISP_LOG}>
+					<div>
+						<label><i class="fas fa-plus-circle text-danger" style="float: right; cursor: pointer;" onclick="NewWindow('popupW.php?mod=select_zat_aktif&cmd=farmasi_list_nama_zataktif','Pilih_Zat_Aktif', 800, 600,'yes');return false;"></i>{Zat Aktif} <a style="font-size: 8pt;" class="fas fa-question-circle" onclick="show_tooltip(7);"></a></label>
+						<textarea name="komp" id="komp" readonly="">{VKOMP}</textarea>
+					</div>
+				</fieldset>
+
+				<fieldset class="hlf" hidden>
+					<div>
+						<label>Bentuk dan Kekuatan Sediaan <a style="font-size: 8pt;" class="fas fa-question-circle" onclick="show_tooltip(14);"></a></label>
+						<input type="text" name="ket" value="{VKET}" size="55">
+					</div>
+				</fieldset>
+				<fieldset class="hlf">
+					<div>
+						<label class="required"><i class="fas fa-plus-circle text-danger" onclick="NewWindow('popupW.php?mod=list_principal_select','Pilih_Principal', 1200, 600,true);return false;" style="float: right; cursor: pointer;"></i>Principal <a style="font-size: 8pt;" class="fas fa-question-circle" onclick="show_tooltip(8);"></a></label>
+						<input readonly="true" id="nm_principal" type="text" name="nm_principal" value="{VNM_PRINCIPAL}" size="50" />
+                        <input readonly="true" type="hidden" id="kd_principal" name="kd_principal" value="{VKD_PRINCIPAL}" /> 
+					</div>
+				</fieldset>
+				<fieldset class="hlf" {DISP_LOG}>
+					<div>
+						<label>{Expire}</label>
+						{COMB_EXPIRE}
+					</div>
+				</fieldset>
+				<fieldset class="hlf">
+					<div>
+						<label>{Aktif} <a style="font-size: 8pt;" class="fas fa-question-circle" onclick="show_tooltip(9);"></a></label>
+						<span>
+							<input type="radio" id="aktif_t" name="aktif" value="t" {AKTIF_T} onclick="cek_stok('t');" /> {Ya}
+							<input id="aktif_f" type="radio" name="aktif" value="f" {AKTIF_F} onclick="cek_stok('f');" /> {Tidak}
+						</span>
+					</div>
+				</fieldset>
+				<fieldset id="id_gambar">
+					<div>
+						<label>{{UPLOAD GAMBAR}} <a style="font-size: 8pt;" class="fas fa-question-circle" onclick="show_tooltip(9);"></a></label>
+						<span>
+							<input type="file" id="file_upload" name="file_upload"/>
+							<div id="preview"></div>
+						</span>
+					</div>
+				</fieldset>
+				<fieldset {DISP_LOG} class="hlf">
+					<div>
+						<label>Apakah Termasuk Obat Luar <a style="font-size: 8pt;" class="fas fa-question-circle" onclick="show_tooltip(19);"></a></label>
+						<span>
+							<input type="checkbox" name="is_obat_luar" id="is_obat_luar" value="t" {IS_CHECKED_OL} /> Ya
+						</span>
+					</div>
+				</fieldset>
+				<fieldset class="hlf">
+          <div>
+            <label>Depleting Stok<a style="font-size: 8pt;" class="fas fa-question-circle" onclick="show_tooltip(20);"></a></label>
+            <span>
+              <input type="checkbox" name="is_depleting_stok" id="is_depleting_stok" value="t" {IS_CHECKED_DS} /> Ya
+            </span>
+          </div>
+        </fieldset>
+				<!--				<fieldset class="hlf" {DISP_LOG}> -->
+					<fieldset class="hlf" style="display: none;">
+					<div>
+						<label>{Jenis}</label>
+						<span>
+							<input type="checkbox" name="askes" id="askes" value="t" {CENTANG} /> Fornas
+							<!--<input type="checkbox" name="is_oot" id="is_oot" value="t" {CHKOOT} /> ({{Obat - Obatan Tertentu}}) -->
+							<input type="radio" name="tipe_obat" value="1" {vchk_kemo}> {{Obat Kemoterapi}} <!-- dyn_grouping -->
+							<input type="radio" name="tipe_obat" value="2" {vchk_kronis}> {{Obat Kronis}} <!-- dyn_grouping -->
+						</span>
+					</div>
+				</fieldset>
+				<fieldset class="fixed">&nbsp;</fieldset>
+				<div style="{DISP_ADMIN}">
+					<fieldset class="hlf" {DISP_LOG}>
+						<div>
+							<label><i class="fas fa-plus-circle text-danger" style="float: right; cursor: pointer;" onclick="NewWindow('index.php?mod=getRoute','Pilih Route Obat', 800, 500,'yes'); return false;"></i>{{Route}}</label>
+							<input type="text" name="route" id="route" value="{vroute}" />
+						</div>
+					</fieldset>
+					<fieldset class="hlf" {DISP_LOG}>
+						<div>
+							<label>{{Instruksi Tambahan}}</label>
+							<input type="text" name="instruksi_tambahan" id="instruksi_tambahan" value="{vinstruksi_tambahan}" onkeypress='return cek_char(event);' onchange="return cek_val(this.value);" /> 
+						</div>
+					</fieldset>
+				</div>
+				<div style="{DISP_ADMIN}">
+					<fieldset class="hlf" {DISP_LOG}>
+						<div>
+							<label>
+								<i class="fas fa-plus-circle text-danger" style="float: right; cursor: pointer;" onclick="NewWindow('index.php?mod=getAtcClass','Pilih ATC Class', 800, 500,'yes'); return false;"></i>
+								{{ATC Class}}
+							</label>
+							<input type="text" name="atc_class" id="atc_class" value="{vatc_class}" readonly="readonly" /> 
+							<input type="hidden" name="atc_class_id" id="atc_class_id" value="{vatc_class_id}" /> 
+						</div>
+					</fieldset>
+
+					<fieldset class="hlf" {DISP_LOG}>
+						<div>
+							<label>
+								<i class="fas fa-plus-circle text-danger" style="float: right; cursor: pointer;" onclick="NewWindow('index.php?mod=getRegulatory','Pilih Regulatory', 800, 500,'yes'); return false;"></i>
+								{{Regulatory}}
+							</label>
+							<input type="text" name="regulatory" id="regulatory" value="{vregulatory}" readonly="readonly" /> 
+							<input type="hidden" name="regulatory_id" id="regulatory_id" value="{regulatory_id}" /> 
+						</div>
+					</fieldset>
+				</div>
+			</fieldset>
+			<!-- E: Right Side -->
+
+		</div>
+
+		<!-- BEGIN DYNAMIC BLOCK: row -->
+		<script>
+	        addItem('{NAME}','{KODE}','{KECIL}','{IS_AKTIF}','no');
+	        // alert('{KECIL}');
+	        if ("{NAME}" == "{KODE}")
+	        {
+	            document.getElementById('default' + ({NO}+1)).checked = true;
+	            defaultc = true;    
+	        }
+	        else
+	        {
+	            if (!defaultc)
+	            {
+	                document.getElementById('default1').checked = true;
+	            }   
+	        }
+	    </script>
+	    <input type="hidden" name="lama[{NO}][0]" value="{KODE}" />
+	    <input type="hidden" name="lama[{NO}][1]" value="{KECIL}" /> 
+		<!-- END DYNAMIC BLOCK: row -->
+
+		<footer>
+			<div class="left">
+				<input class="btn btn-default" type="button" name="btn_cancel" value="{Batal}" onclick="javascript:window.location.replace('?mod=farmasi_list_obat_barang&is_log={LOG}');" />
+				<input type="hidden" name="default_lama" value="{DEFAULT_LAMA}" />
+			</div>
+
+			<input class="btn btn-default" type="button" onclick="NewWindow('?mod=item_pr_bayangan&is_log={LOG}', 'Item Bayangan', 700, 500, 'yes');" name="item_pr_bayangan" value="{{Item PR Bayangan}}" {ONLY_ADD} />
+
+			{BTN_SIMPAN}
+		</footer>
+		     
+	<div class="alert alert-warning" style="text-align: justify;">
+	  <strong><i class="fa fa-info-circle"></i> Penjelasan Fitur : </strong> Aksi update harga jual otomatis/manual ketika tombol SIMPAN di klik berpengaruh dari config Control Panel : <strong>Auto update margin jual ketika tambah/edit data barang.</strong>
+	</div>
+
+	</form> 
+
+</div>
+
+<!-- end farmasi_add_obat_barang -->

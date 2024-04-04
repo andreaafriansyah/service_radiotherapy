@@ -1,0 +1,129 @@
+<!-- B:report_penulisan_resep_prn.html -->
+<style type="text/css">
+table.bdr1.pad th {
+	border:1px solid #000 !important;
+	padding:4px 8px;
+}
+
+table.bdr1.pad td {
+	border:1px solid #000 !important;
+	padding:3px 4px;
+}
+
+table.bdr1.pad th.split {
+  background-image: linear-gradient(
+    to top right,
+    #d9d9d9 49%,
+    #000,
+    #d9d9d9 51%
+  );
+}
+
+@media print {
+	table.bdr1.pad th {
+		padding:2px 4px;
+	}
+
+	table.bdr1.pad td {
+		padding:3px 3px;
+	}
+
+	#previews {
+		margin-top: 0;
+		font-size:.8em;
+	}	
+	
+	@page {
+		margin: 25px;
+	}
+}
+</style>
+
+<script type="text/javascript">
+	function do_preview() {
+		popFullScreen2("printnew.php?mod=farmasi_report_apotek_nh&cmd=report_penulisan_resep&is_print=t&y="+frm_src.y.value+"&{SID}");
+	}
+</script>
+
+<!-- BEGIN DYNAMIC BLOCK: print -->
+<div id="functions">
+	<ul>
+		<li><a href="#" onClick="window.print()">Print</a></li>
+		<li><a href="#" onClick="window.location.replace('print_no_style.php?{URL_XLS}')">Export to Excel</a></li>
+		<li><a href="#" onClick="window.close()">Close</a></li>
+	</ul>
+</div>
+<!-- END DYNAMIC BLOCK: print -->
+
+<div id="previews">
+	<h2 class="ctr">
+		{TITLE}<br>
+		Tahun {VTAHUN}
+	</h2>
+
+	<table width="100%" border="1" class="bdr1 pad">
+		<thead>
+			<tr>
+				<th rowspan="3" class="split" width="100px">
+					<span style="float:right;padding-bottom:30%;">{Ruangan}</span>
+					<br>
+					<span style="float:left;padding-top:30%;">Periode</span>
+				</th>
+				{B_CMNT_1}<th colspan="{CSP_TH1}">Rawat Inap</th>{E_CMNT_1}
+				{B_CMNT_2}<th colspan="{CSP_TH1}">Rawat Jalan</th>{E_CMNT_2}
+				{B_CMNT_3}<th colspan="{CSP_TH1}">Rawat Darurat</th>{E_CMNT_3}
+				{B_CMNT_4}<th colspan="{CSP_TH1}">Penjualan Bebas</th>{E_CMNT_4}
+				<th rowspan="3">Total R/</th>
+			</tr>
+			<tr>
+				{B_CMNT}<th rowspan="2">Jml Resep</th>{E_CMNT}
+				{B_CMNT_1}<th rowspan="2">Obat Genrik</th>{E_CMNT_1}
+				{B_CMNT_1}<th colspan="2">Non Genrik</th>{E_CMNT_1}
+				{B_CMNT}<th rowspan="2">Jml Resep</th>{E_CMNT}
+				{B_CMNT_2}<th rowspan="2">Obat Genrik</th>{E_CMNT_2}
+				{B_CMNT_2}<th colspan="2">Non Genrik</th>{E_CMNT_2}
+				{B_CMNT}<th rowspan="2">Jml Resep</th>{E_CMNT}
+				{B_CMNT_3}<th rowspan="2">Obat Genrik</th>{E_CMNT_3}
+				{B_CMNT_3}<th colspan="2">Non Genrik</th>{E_CMNT_3}
+				{B_CMNT}<th rowspan="2">Jml Resep</th>{E_CMNT}
+				{B_CMNT_4}<th rowspan="2">Obat Genrik</th>{E_CMNT_4}
+				{B_CMNT_4}<th colspan="2">Non Genrik</th>{E_CMNT_4}
+			</tr>
+			<tr>
+				{B_CMNT_1}<th>Formularium</th>{E_CMNT_1}
+				{B_CMNT_1}<th>Non Formularium</th>{E_CMNT_1}
+				{B_CMNT_2}<th>Formularium</th>{E_CMNT_2}
+				{B_CMNT_2}<th>Non Formularium</th>{E_CMNT_2}
+				{B_CMNT_3}<th>Formularium</th>{E_CMNT_3}
+				{B_CMNT_3}<th>Non Formularium</th>{E_CMNT_3}
+				{B_CMNT_4}<th>Formularium</th>{E_CMNT_4}
+				{B_CMNT_4}<th>Non Formularium</th>{E_CMNT_4}
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr>
+				<td>{VMONTH}</td>
+				{B_CMNT}<td align="right">{VRESEP_RI}</td>{E_CMNT}
+				{B_CMNT_1}<td align="right">{VGENERIK_RI}</td>{E_CMNT_1}
+				{B_CMNT_1}<td align="right">{VFORNAS_RI}</td>{E_CMNT_1}
+				{B_CMNT_1}<td align="right">{VNON_FORNAS_RI}</td>{E_CMNT_1}
+				{B_CMNT}<td align="right">{VRESEP_RJ}</td>{E_CMNT}
+				{B_CMNT_2}<td align="right">{VGENERIK_RJ}</td>{E_CMNT_2}
+				{B_CMNT_2}<td align="right">{VFORNAS_RJ}</td>{E_CMNT_2}
+				{B_CMNT_2}<td align="right">{VNON_FORNAS_RJ}</td>{E_CMNT_2}
+				{B_CMNT}<td align="right">{VRESEP_UGD}</td>{E_CMNT}
+				{B_CMNT_3}<td align="right">{VGENERIK_UGD}</td>{E_CMNT_3}
+				{B_CMNT_3}<td align="right">{VFORNAS_UGD}</td>{E_CMNT_3}
+				{B_CMNT_3}<td align="right">{VNON_FORNAS_UGD}</td>{E_CMNT_3}
+				{B_CMNT}<td align="right">{VRESEP_OTC}</td>{E_CMNT}
+				{B_CMNT_4}<td align="right">{VGENERIK_OTC}</td>{E_CMNT_4}
+				{B_CMNT_4}<td align="right">{VFORNAS_OTC}</td>{E_CMNT_4}
+				{B_CMNT_4}<td align="right">{VNON_FORNAS_OTC}</td>{E_CMNT_4}
+				<td align="right">{VTOTAL_R}</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+	</table>
+</div>
+<!-- E:report_penulisan_resep_prn.html -->

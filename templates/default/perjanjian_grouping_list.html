@@ -1,0 +1,117 @@
+<!-- start perjanjian_grouping_list.html --> 
+<script language="javascript">
+
+function chkform_addform(frm)
+{
+    //alert($("#print").val());
+    if($("#did").val()==''){
+        alert('{Departemen belum di pilih} !'); 
+        $("#did").css("background-color","wheat");
+        $("#did").focus();
+        return false;   
+    }else{
+        $("#did").css("background-color","");
+    }
+    
+    link = '&tgl1='+$("#tgl1").val();
+    link += '&doctor_id='+$("#doctor_id").val();
+    link += '&did='+$("#did").val();
+    link += '&aksi=1&{sid}';
+        
+    if($("#print").val()=='t'){
+        popFullScreen('{mod_excel}&prn=t'+link);
+    }else if($("#xls").val()=='t'){
+        window.location.replace('{mod_excel}&xls=t'+link);
+    }else{
+        //window.location.replace('{mod_action}&tgl1='+$("#tgl1").val()+'&doctor_id='+$("#doctor_id").val()+'&did='+$("#did").val()+'&aksi=1&{sid}');
+        window.location.replace('{mod_action}'+link);    
+    }
+    
+    $("#print").val('');
+    $("#xls").val('');
+    //$("#frm").submit();
+}
+
+</script>
+<!-- BEGIN DYNAMIC BLOCK: print -->
+<div class="print_function" id="divButtons">
+  <input type="button" value="Print"  onclick="window.print();" />
+  <input type="button" value="Close" onclick="JavaScript:window.close();" />
+</div>
+<!-- END DYNAMIC BLOCK: print -->
+<!-- BEGIN DYNAMIC BLOCK: search -->
+<form method="post" action="{mod_action}&{sid}" id="frm" name="frm" style="width:100%;" class="forms" >
+    <header>
+        {TITLE}
+    </header>
+<input type="hidden" name="xls" id="xls" value="" />
+<input type="hidden" name="print" id="print" value="" />
+<table width="100%">
+    <tr>
+        <td width='15%' class="label">{Periode} </td>
+        <td width='45%'>
+            <input type="text" name="tgl1" id="tgl1" maxlength="10" value="{tgl1}" readonly="readonly" /> 
+            <a href="#"><img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl1', 'dd-mm-y')" /></a>
+        </td>
+    </tr>
+    <tr>
+        <td class="label">{Dokter}</td>
+        <td>{VDOCTOR}</td>
+    </tr>
+    <tr>
+        <td class="label">{Departemen}</td>
+        <td>{VDEPT}</td>
+    </tr>
+    <!--tr>
+        <td class="label">{Tipe rawat}</td>
+        <td>{VTIPE}</td>
+    </tr-->
+</table>
+    <input type="button" class="btn btn-primary" value=" Cari "onclick="chkform_addform(this);" /> &nbsp; 
+    <input type="button" class="btn btn-default" value=" Cetak "onclick="javascript:document.getElementById('print').value='t';chkform_addform(this);" /> &nbsp; 
+    <input type="button" class="btn btn-default" value=" Simpan ke excel "onclick="javascript:document.getElementById('xls').value='t';chkform_addform(this);" /> &nbsp; 
+</form>
+<!-- END DYNAMIC BLOCK: search -->
+
+<!-- BEGIN DYNAMIC BLOCK: row -->
+<div class="{listing}">
+<table width="100%">
+<thead>
+<tr>
+    <td width="25%">{DAFTAR_PASIEN_DR}</td>
+    <td width="5%">:</td>
+    <td>{VDR}</td>
+</tr>
+<tr>
+    <td>{HARI}</td>
+    <td>:</td>
+    <td>{VHARI}</td>
+</tr>
+<tr>
+    <td>{TANGGAL}</td>
+    <td>:</td>
+    <td>{VTGL}</td>
+</tr>
+<tr>
+    <td></td>
+    <td></td>
+    <td></td>
+</tr>
+</thead>
+</table>
+
+<!-- BEGIN DYNAMIC BLOCK: row_detail -->
+{MYHEADER}
+<tr>
+    <td>{vno}</td>
+    <td>{vnama}</td>
+    <td>{vmr_ttl}</td>
+    <td>{vtelp}</td>
+    </td>
+</tr>
+{MYFOOTER}
+<!-- END DYNAMIC BLOCK: row_detail -->
+</div><br />
+<!-- END DYNAMIC BLOCK: row -->
+
+<!-- end perjanjian_grouping_list.html -->

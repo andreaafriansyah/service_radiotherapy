@@ -1,0 +1,29 @@
+<!-- start settlement_list_excel.html -->
+<h1>{TITLE}</h1>
+
+<div class="listing">
+
+  <table width="100%"  align="center" border="0" cellspacing="1" cellpadding="5">
+
+  <tr>
+    <th>{NO}</th>
+    <th>{DATE}</th>
+    <th>{TRANS}</th>
+    <th>{BANK}</th>
+    <th>{BANK#}</th>
+    </tr>
+
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr class="{LABEL}">
+    <td>{VNO}</td>
+    <td>{VDATE}</td>
+    <td><div align="center">{VTRANS}</div></td>
+    <td><div align="left">{VBANK}</div></td>
+    <td align="right">{VBANK#}</td>
+    </tr>
+	{DETAIL}
+  <!-- END DYNAMIC BLOCK: row -->
+  
+</table>
+</div>
+<!-- end settlement_list_excel.html -->

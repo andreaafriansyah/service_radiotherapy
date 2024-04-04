@@ -1,0 +1,219 @@
+<!-- start credit_note_add -->
+
+<script type="text/JavaScript">
+function cek_angka(e,id){
+    var ank=e.charCode? e.charCode : e.keyCode;
+    if (ank!=8){
+        if ((ank<48||ank>57)&&(ank!=46)&&(ank!=44)){
+            (id == 'jumlah') ? $("#errmsg").html("Harus berupa angka positif").show().fadeOut("slow") :
+			$("#errmsg2").html("Harus berupa angka positif").show().fadeOut("slow"); 
+            return false;
+        }
+    }
+}
+
+var mytot = 0;
+function check_one_field()
+{
+    var tipecnnya = $('#tipecnnya').val();
+	if(tipecnnya =='amount')
+	{
+		var nilaicoa= $("#coaid").val();
+		if(nilaicoa==''){
+			alert('Coa harus disii');
+			$("#coaid").css('backgroundColor','wheat');
+			$("#coaid").focus();
+			return false;
+		}else{
+			$("#coaid").css('backgroundColor','');
+		}
+		var cnamount= $("#cn_amount").val();
+		if(cnamount==''){
+			alert('Amount CN harus disii');
+			$("#cn_amount").css('backgroundColor','wheat');
+			$("#cn_amount").focus();
+			return false;
+		}else{
+			$("#cn_amount").css('backgroundColor','');
+		}
+	}
+	
+	if (confirm('Add CN ?'))
+  	return true;
+  else return false;
+}
+
+function myupdate_total(origqty,oldqty,newqty,price,cnbefore)
+{
+  if (checkNumber(newqty))
+  {
+  	var orimincn = parseFloat(origqty.value)-parseFloat(cnbefore.value);
+  	//alert(orimincn);
+    //if (newqty.value > parseFloat(origqty.value))
+	if (newqty.value > orimincn)
+    {
+      alert('Qty ('+ newqty.value  +') can not exceed [ original qty ('+ origqty.value +') - cn qty ('+ cnbefore.value +') ] ');
+      newqty.value=oldqty.value;
+    }
+    else
+    {
+      mytot -= (oldqty.value * price.value);
+      mytot += (newqty.value * price.value)
+      oldqty.value=newqty.value;
+	  a = frm.total_credit;
+	  a.value = mytot;
+      GetObjectByName('tot').innerHTML = float2FormatMoney(mytot);
+    }
+  }
+}
+
+
+</script>
+<style type="text/css">
+<!--
+.style1 {font-weight: bold}
+-->
+</style>
+<script type="text/javascript" src="assets/scripts/jquery.chainedSelects.js"></script>
+<link rel="stylesheet" href="templates/v5/js/plugin/select2/css/select2.min.css">
+<script src="templates/v5/js/plugin/select2/js/select2.min.js"></script>
+<style type="text/css">
+    .select2-container { width: 480px !important; }
+
+    form fieldset div span { padding: 0px 0; margin:0px 0; }
+
+    .select2-container--default .select2-selection--single { padding-left: 5px !important; }
+
+    .select2-results { font-size: 80%; }
+</style>
+<script type="text/javascript">
+	$(document).ready(function ()
+	  {
+	        $( "#coaid" ).select2();
+	  });
+</script>
+<div class="general-container">
+<form name="frm" id="frm" action="?mod=credit_note" method="POST" onSubmit="return check_one_field();">
+<header>{TITLE}</header>
+<input type="hidden" name="mod" value="credit_note">
+<input type="hidden" name="cmd" value="act_add">
+<input type="hidden" name="bpid" value="{BPID}">
+<input type="hidden" name="regpid" value="{VREGPID}">
+<input type="hidden" name="pid" value="{VPID}">
+<input type="hidden" name="tipecnnya" id="tipecnnya" value="{VTYPECN}">
+  <table width="100%" class="typ1 strp">
+    <tr> 
+            <td width="258">{MRID}: </td>
+            <td colspan=3>{VPID}</td>
+    </tr>
+          <tr> 
+            <td width="258">{REGID}: </td>
+            <td colspan=3>{NOREG}</td>
+          </tr>
+          <tr>
+            <td>{NAMA}:</td>
+            <td colspan=3>{VNAMA} </td>
+          </tr>
+          <!--
+          <tr>
+            <td>{PAYTYPE}</td>
+            <td colspan=3><label>
+              <input name="paytype" type="radio" value="cash" checked="checked"/>
+Cash</label>
+              <label> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+              <input name="paytype" type="radio" value="transfer" />
+Transfer</label></td>
+          </tr>
+          <tr>
+            <td>{COA}</td>
+            <td colspan=3><label></label><label>{BANK_TRANSFER} </label></td>
+          </tr>
+          <tr>
+            <td>{PAYCODE}</td>
+            <td colspan=3>
+              <input name="paycode" type="text"  id="paycode" style="width:150px"/>            </td>
+          </tr>
+          -->
+          <tr>
+            <td>Bill {DESC}</td>
+            <td colspan=3><textarea name="description" cols="40" rows="2" id="description"></textarea></td>
+          </tr>
+          <tr>
+            <td>&nbsp;</td>
+            <td colspan=3>&nbsp;<input class="btn btn-primary" type=button value=" CN BY QTY "  onClick="location.replace('?mod=credit_note&cmd=add&pid={VPID}&regpid={VREGPID}&bpid={BPID}&{MYSID}')">&nbsp;
+            <input class="btn btn-primary" type=button value=" CN BY AMOUNT "  onClick="location.replace('?mod=credit_note&cmd=add&tipe=amount&pid={VPID}&regpid={VREGPID}&bpid={BPID}&{MYSID}')"></td>
+          </tr>
+          <tr>
+            <td>&nbsp;</td>
+            <td colspan=3>&nbsp;</td>
+          </tr>
+</table>
+<!-- BEGIN DYNAMIC BLOCK: cnbill -->
+<table width="100%" class="typ1 strp">
+<thead>
+          <tr>
+          	<th rowspan="2" width="90px">Tgl Input</th>
+          	<th rowspan="2">Bill Description</th>
+            <th rowspan="2">@Harga</th>
+            <th colspan="3">Kuantitas</th>
+          </tr>
+          <tr>
+          <th width="50px">Original</th>
+          <th width="50px">CN Sebelumnya</th>
+          <th width="50px">CN Sekarang</th>
+          </tr>
+</thead>  
+<!-- BEGIN DYNAMIC BLOCK: row -->
+			{HEADER}
+          <tr>
+          	 <td align="center">{VTGL_INPUT}</td>
+          	<td>&nbsp;&nbsp;&nbsp;&nbsp;{DESC}</td>
+            <td align="right">{VPRICETEX}<input type="hidden" name="price[{BPRID}]" id="price[{BPRID}]" value="{VPRICE}" /></td>
+            <td align="right">{JML}
+                <input type="hidden" name="ojml[{BPRID}]" id="ojml[{BPRID}]" value="{JML}">
+                <input type="hidden" name="jml_before[{BPRID}]" id="jml_before[{BPRID}]" value="0">
+                <input type="hidden" name="cn_before[{BPRID}]" id="cn_before[{BPRID}]" value="{CN_ANGKA}">
+                </td>
+            <td align="right">{CNBEFORE}</td>
+            <td align="right"> <input name="jml[{BPRID}]" type="text" id="jml[{BPRID}]" onKeyUp="myupdate_total(GetObjectByName('ojml[{BPRID}]'),GetObjectByName('jml_before[{BPRID}]'),this,GetObjectByName('price[{BPRID}]'),GetObjectByName('cn_before[{BPRID}]'));" value="0" size="4" style="text-align:right" onkeypress="return cek_angka(event);"> </td>
+          </tr>
+<!-- END DYNAMIC BLOCK: row -->
+
+          <tr> 
+            <td colspan=5 class="Label">SUBTOTAL</td>
+            <td class="Label"><div id="tot" name="tot" style="text-align:right">0</div><input name="total_credit" type="hidden" id="total_credit" value="0" /></td>
+          </tr>
+</table>
+<!-- END DYNAMIC BLOCK: cnbill -->
+
+<!-- BEGIN DYNAMIC BLOCK: cnall -->
+<table width="100%">
+<thead>
+          <tr> 
+            <th>Remark For Finance</td>
+            <th width="179" align="right"  colspan=2>C.O.A</th>
+            <th align="right" >Amount To Credit</th>
+          </tr>
+</thead>
+          <tr> 
+            <td>
+            <textarea name="cn_note" cols="40" rows="2" id="cn_note"></textarea>
+            </td>
+            <td width="179" align="left" colspan=2>{COA}</td>
+            <td align="left"><input type="text" id="cn_amount" name="cn_amount" onkeypress="return cek_angka(event);"></td>
+          </tr>
+          
+<!-- END DYNAMIC BLOCK: cnall -->
+
+
+      </td>
+    </tr>
+  </table>
+  <input type="submit" name="mysubmit" id="mysubmit" class="btn btn-primary"  value="     ADD CN     ">
+
+</form> 
+</div>
+<script language="JavaScript1.2">
+</script>
+
+<!-- end credit_note_add -->

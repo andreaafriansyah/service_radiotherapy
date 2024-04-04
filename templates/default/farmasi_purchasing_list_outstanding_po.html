@@ -1,0 +1,143 @@
+
+<!-- start farmasi_purchasing_list_outstanding_po.html -->
+<!-- BEGIN DYNAMIC BLOCK: search -->
+<script src="images/calendar2.js" type="text/javascript"></script>
+<script src="images/calendar2-en.js" type="text/javascript"></script>
+<script src="images/calendar2-start.js" type="text/javascript"></script>
+<script>
+    
+    function create_po_turunan(po)
+    {
+        var kode_brga = [];
+        $('.cek_kode_brg_po:checked').each(function() {
+            kode_brga.push($(this).val());
+        });
+
+        if (kode_brga == '') {
+            alert('Tidak bisa proses PO turunan jika tidak ada item yang dipilih');
+            return false;
+        }
+
+        NewWindow("?mod=farmasi_purchasing_nh&cmd=pesanPO&act=act_pesanPO&po_id={po_idnya}&spbgb="+po+"&po_turunan=yes&kode_brga="+kode_brga+"&is_log={IS_LOG}&is_inpatient={VIS_INPATIENT}",'','1800','1800','yes');
+    }
+</script>
+
+<style type="text/css">
+  tr.green { background: #CCFFCC !important; }
+</style>
+
+<div class="general-container">
+
+    <form action="" method="get" id="frm" name="frm" class="forms">
+        <input type="hidden" name="mod" value="farmasi_purchasing" />
+        <input type="hidden" name="cmd" value="list_outstanding_po" />
+        <input type="hidden" name="is_log" id="is_log" value="{IS_LOG}" />
+        <input type="hidden" name="is_inpatient" id="is_inpatient" value="{VIS_INPATIENT}" />
+        <input type="hidden" name="xls" value="" />
+        <header>Surat Pesanan Yang Tertunda</header>
+        <div class="padding-10 form-bg">
+            <fieldset class="sxt">
+                <div>
+                    <label class="float-fix">{tgl_awal}</label>
+                    <input class="float" style="width: 80%" type='text' name="tgl1" id="tgl1" maxlength="10" value="{tgl1}" /> 
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label class="float-fix">{tgl_akhir}</label>
+                    <input class="float" style="width: 80%" type='text' name="tgl2" id="tgl2" maxlength="10" value="{tgl2}" /> 
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl2', 'dd-mm-y')"></span>
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>Supplier</label>
+                    <input type='text' name='pbf' value="{pbf}" />
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>{barang}</label>
+                    <input type='text' name='brg' value="{brg}" />
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>Kode PO</label>
+                    <input type='text' name='po' value="{po}" />
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>Status</label>
+                    {CBSTATUS}
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <input class="btn btn-default" type='button' value="ekspor ke excel " onclick="frm.xls.value='yes';frm.submit();" /> 
+            <input class="btn btn-primary" type='submit' value="cari " onclick="frm.xls.value='';"/> 
+        </footer>
+    </form> 
+
+
+
+    <table width="100%" class="typ1 strp">
+        <div class="header">Data Surat Pesanan Yang Tertunda</div>
+        <thead class="multi-header">
+            <tr>
+                <th>KETERANGAN</th>
+                <th colspan='14' style='background: #CCFFCC'> SUDAH DIBUAT PO TURUNAN </th>
+            </tr>
+            <tr style='display:{vnone_po3}'>
+                <th colspan="14" align="right"><input type='button' class="btn btn-default" value='Buat PO Turunan' onclick="create_po_turunan('{po}')"></th>
+            </tr>
+            <tr> 
+                <th>Kode PO.</th>
+                <th>Tgl. Pesan</th>
+                <th>Tgl. Kirim</th>
+                <th>PBF</th>
+                <th>Item</th>
+                <th>Jumlah</th>
+                <th>Jumlah Terima</th>
+                <th>Jumlah Belum Terima</th>
+                <th>Satuan</th>
+                <th>Total</th>
+                <th>Persentase Penerimaan Barang</th>
+                <th>Petugas</th>
+                <th>Status</th>
+                <th style='display:{vnone_po3}'>Pilih</th>
+            </tr>
+        </thead>
+        <tbody>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr class='{VCLASS_COLOR}' {HEADER}>
+                <td>{kode}</td>
+                <td>{date}</td>
+                <td>{tgl_kirim}</td>
+                <td>{pbf}</td>
+                <td>{VITEM}</td>
+                <td align="right">{VQTY}</td>
+                <td align="right">{VTERIMA}</td>
+                <td align="right">{VBELUM}</td>
+                <td align="center">{VSATUAN}</td>
+                <td align="right">{total}</td>
+                <td align="right">{persentase}</td>
+                <td>{user}</td>
+                <td>{VSTATUS}<!--{status}--></td>
+                <td align='center' style='display:{vnone_po2}'>{VCHECK_PO}</td>
+            </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+        <tfoot>
+            <tr>
+                <td colspan="14" class="paging">{PREVNEXT}</td>
+            </tr>
+        </tfoot>
+    </table>
+
+</div>
+
+
+<!-- end farmasi_purchasing_list_outstanding_po.html -->

@@ -1,0 +1,303 @@
+<!-- start laboratory_list_order_search_result.html -->
+<script type="text/JavaScript">
+<!--
+function MM_swapImgRestore() { //v3.0
+  var i,x,a=document.MM_sr; for(i=0;a&&i<a.length&&(x=a[i])&&x.oSrc;i++) x.src=x.oSrc;
+}
+
+function MM_preloadImages() { //v3.0
+  var d=document; if(d.images){ if(!d.MM_p) d.MM_p=new Array();
+    var i,j=d.MM_p.length,a=MM_preloadImages.arguments; for(i=0; i<a.length; i++)
+    if (a[i].indexOf("#")!=0){ d.MM_p[j]=new Image; d.MM_p[j++].src=a[i];}}
+}
+
+function MM_findObj(n, d) { //v4.01
+  var p,i,x;  if(!d) d=document; if((p=n.indexOf("?"))>0&&parent.frames.length) {
+    d=parent.frames[n.substring(p+1)].document; n=n.substring(0,p);}
+  if(!(x=d[n])&&d.all) x=d.all[n]; for (i=0;!x&&i<d.forms.length;i++) x=d.forms[i][n];
+  for(i=0;!x&&d.layers&&i<d.layers.length;i++) x=MM_findObj(n,d.layers[i].document);
+  if(!x && d.getElementById) x=d.getElementById(n); return x;
+}
+
+function MM_swapImage() { //v3.0
+  var i,j=0,x,a=MM_swapImage.arguments; document.MM_sr=new Array; for(i=0;i<(a.length-2);i+=3)
+   if ((x=MM_findObj(a[i]))!=null){document.MM_sr[j++]=x; if(!x.oSrc) x.oSrc=x.src; x.src=a[i+2];}
+}
+
+function update_locid(obj,locid)
+{	
+	if(obj.checked)
+	{
+		document.getElementById('vlocid').value = document.getElementById('vlocid').value+','+locid;
+		document.getElementById('vlocid').value = document.getElementById('vlocid').value+',0';
+	}
+	else
+	{
+		document.getElementById('vlocid').value = document.getElementById('vlocid').value.replace(','+locid+',0','');
+	}
+}
+//-->
+
+function otorisasi (id)
+{
+    NewWindow("?mod=authentifikasi&mode=personincharge&autgid=3&id="+id+"&description=editorderlab_locid"+id+"&{SID}", "ganti_status", 600, 500, "no");
+    return false;
+}
+
+function set_val(id)
+{
+    window.location.replace('?mod=laboratory_list_order_edit_1&locid='+id+'&&action=edit&{SID}');
+    return false;
+}
+
+function cek_all (o)
+  {
+    var new_cek = o.checked ? true : false;
+
+    for (i = 1; i < '{VJML}'; i++)
+    {
+      obj = MWJ_findObj("is_finish" + i);
+      if(obj.className!='none')
+        obj.checked = new_cek;
+    }
+  }
+
+function cek_blank ()
+  {
+    cek = 0;
+
+    for (i = 1; i < '{VJML}'; i++)
+    {
+      obj = MWJ_findObj("is_finish" + i);
+
+      if (obj.checked) cek++;
+    }
+
+    if (cek == 0)
+    {
+      window.alert("Harap Memilih Pasien Terlebih Dahulu");
+      return false;
+    }
+  }
+
+function do_all_unfinish ()
+  {
+    if (cek_blank() == false) return false;
+
+    var addUrl = '';
+    addUrl += '&locid=';
+
+    var koma = '';
+    started = false;
+    arr = new Array();
+    for (i = 1; i < '{VJML}'; i++)
+    {
+        obj = MWJ_findObj("is_finish" + i);
+
+        if (obj.checked && obj.className!='none')
+        {
+            if (started) koma = ",";
+
+            addUrl += koma + obj.value;
+            started = true;
+        }
+    }
+    // alert(addUrl);
+    var url = "?mod=laboratory_list_order_nh&cmd=finish_all&tipe=un&"+addUrl+"&rs_mentari=ssg6v4iqqtc3u2ir31ahqn4ek7";
+
+    NewWindow(url, 'print_etiket_gizi', 810, 1024, 'yes');
+  }
+
+  function otorisasi2 (id)
+{
+    NewWindow("?mod=authentifikasi&mode=group&autgid=3&description=batal_selesai_all_lab&{SID}", "ganti_status", 600, 500, "no");
+    return false;
+}
+
+function send_wa ()
+{
+    var datas = '';
+    var first = 0;
+
+    $('.wa_kann').each(function (a, b)
+    {
+        if ($(this).is(':checked'))
+        {
+            var koma = first == 0 ? '' : ',';
+
+            datas += koma + $(this).val();
+
+            first = 1;
+        }
+    });
+
+    if (datas != '')
+    {
+        document.getElementsByClassName('luar')[0].style.display = '';
+
+        $.post('?mod=wablas_nh&cmd=send_wa_ajax', { id: datas, tipe: 2 }, function (data)
+        {
+            document.getElementsByClassName('luar')[0].style.display = 'none';
+
+            if (data == '1') alert('Pesan Whatsapp Sedang Diproses');
+            else alert('Send Wa Gagal');
+
+            window.location.reload();
+        });
+    }
+    else
+    {
+        alert('Data Send WA Belum Dipilih !!! ');
+        return false;
+    }
+}
+
+$(document).ready(function ()
+{
+    document.getElementsByClassName('luar')[0].style.display = 'none';
+});
+
+    function send_to_patient(locid,regpid){
+        //console.log(locid);
+        if(confirm('Apakah anda yakin untuk merubah status pengiriman hasil laboratorium ?')){
+            $.post('?mod=laboratory_no_header&cmd=send_result_to_patient',{locid:locid,regpid:regpid},function(res){
+                // console.log(res.success);
+                if(res.success){
+
+                    if(!alert('Perubahan Status Berhasil')){
+                            window.location.reload();
+                    }
+
+                }
+            },'json');
+        }else{
+            alert('Proses perubahan status di batalkan');
+	    return false;
+        }
+
+    }
+
+</script>
+
+<style type="text/css">
+    .loader {
+        border: 16px solid #F8F2F8; /* Light grey */
+        border-top: 16px solid #3276B1; /* Blue */
+        border-radius: 50%;
+        width: 120px;
+        height: 120px;
+        animation: spin 2s linear infinite;
+        display: ;
+        position: absolute;
+        margin-left: 660px;
+        margin-top: 270px;
+    }
+
+    @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+
+    .luar {
+        width: 100%;
+        height: 100%;
+        top : 0;
+        bottom: 0;
+        /*background: rgba(255, 255, 255, 0.8);*/
+        background: rgba(255, 255, 255, 0.8);
+        position: fixed;
+    }
+</style>
+
+<div class='luar'>
+    <div class="loader"></div>
+</div>
+
+<div class="general-container">
+
+    <!-- {TITLE_RESULT} -->
+
+    <table width="100%" class="typ1 strp">
+        <thead>
+             <tr>
+                <th colspan='6' style='background: #CCFFCC;'>BERSEDIA KIRIM NOTIF VIA WA <input class="btn btn-default" type='button' value='Send WA' id='btn_wa' name='btn_wa' onclick='send_wa()'/></th>
+                <th colspan='9'>&nbsp;</th>
+            </tr>
+            <tr>
+                <th align="center" width="40">
+                    <input type="checkbox" name="cekall" id="cekall" onclick="cek_all(this);">
+                    <a style="font-size: 8pt;" class="fas fa-question-circle" onclick="show_tooltip(1);" />
+                </th>
+                <th align="center">{NO}</th>
+                <th align="center" width="10">Pilih WA</th>
+                <th align='center' width="15">Sudah Kirim WA</th>
+                <th align="center" style="display:{DISPPIL}">{PILIH}</th>
+                <th align="center"><a href="{ACT_BYDATE}">{TGL_ORDER}</a></th>
+                <th align="center">{NO_ORDER}</th>
+                <th align="center">{NO_REGISTRASI}</th>
+                <th align="center">{NO_RM}</th>
+                <th align="center"><a href="{ACT_BYNAMA}">{NAMA_PASIEN}</a></th>
+                <th align="center">{STATUS}</th>
+                <th align="center">ORDER</th>
+                <th align="center">UNIT/Departemen</th>
+                <th align="center">{{Status Tagihan}}</th>
+		<th align="center" width="200">{{STATUS KIRIM}}</th>
+                <th align="center">FUNCTION</th>
+            </tr>
+        </thead>
+        <tbody>
+        {KOSONG} 
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr class="{VCLASS}"> 
+                <td align="center"><input type="checkbox" name="is_finish{VNOO}" id="is_finish{VNOO}" class="{DISPCHK}" value="{LOCID}" style="display:{DISPCHK}"></td>
+                <td align="center">{VNO}</td>
+                <td align='center' style='background: {VCOLORREAL};'>{VCHECKBOX}</td>
+                <td align='center'>{SUDAHSENDWA}</td>
+                <td align="center" style="display:{DISPPIL};"><input name="pilih" id="pilih" type="checkbox" value="{LOCID}" onchange="update_locid(this,{LOCID});" /></td>
+                <td align="center">{VTGL_ORDER}</td>
+                <td align="center">{VNO_REGISTRASI}</td>
+                <td align="center">{VNO_ORDER}</td>
+                <td align="center">{VNO_RM}</td>
+                <td align="center"><a href="#" onclick="NewWindow('cetak.php?mod=kasir_controller_popup&cmd=print_pengantar&locid={VNO_REGISTRASI}&regpid={VREGPID}&from=lab&{SID}', 'rincian_biaya', 800, 800, 'yes');">{VNAMA_PASIEN}</a></td>
+                <td align="center">{VSTATUS}</td>
+                <td align="center" class="bfunc">{VORDER}</td>
+                <td align="center" class="bfunc">{VUNIT}</td>
+                <td align="center" class="bfunc">{VBILL_STATUS}</td>
+		<td align="center">{VSTATUS_SENT}</td>
+                <td class="bfunc">
+
+                    <!-- [SEBELUM DIRUBAH]
+                    <a href="print.php?mod=laboratory_list_order_search_detail&locid={VNO_REGISTRASI}&{SID}" onClick="popFullScreen(this.href,'lab_list_order_detail','600','700','yes');return false;">{IMG_DETAIL}</a>
+
+                    <a href="?mod=laboratory_list_order_edit_1&locid={VNO_REGISTRASI}&action=edit&{SID}" {ONCLICK}><span>EDIT</span></a>
+
+                    <a href="#" onclick="NewWindow('cetak.php?mod=kasir_controller_popup&cmd=print_pengantar&locid={VNO_REGISTRASI}&regpid={VREGPID}&from=lab&{SID}', 'rincian_biaya', 800, 800, 'yes');"><span>{RINCIAN}</span></a>
+
+                    <a href="" onClick="NewWindow('?mod=print_label_lab&cmd=print_label_lab&regpid={VREGPID}&locid={LOCID}&{SID}','print',800,450,'yes');return false;"><span>Label</span></a>
+                        -->
+                    <a href="" onClick="NewWindow('sysmex/pdf/{LOCID}.pdf','print',1024,800,'yes');return false;" title="Print Hasil LIS"><img src="images/icon/print[1].gif"></a>
+                    <a style="display:none" href="print.php?mod=laboratory_list_order_search_detail&locid={VNO_REGISTRASI}&{SID}" onClick="popFullScreen(this.href,'lab_list_order_detail','600','700','yes');return false;" title="Print Hasil Teramedik"><img src="images/print.gif"></a>
+                    <a href="?mod=laboratory_list_order_edit_1&locid={VNO_REGISTRASI}&action=edit&{SID}" {ONCLICK} title="Detail Order"><img src="images/icon/note.gif"></a>
+                    <a href="" onClick="NewWindow('?mod=print_label_lab&cmd=print_label_lab&regpid={VREGPID}&locid={LOCID}&{SID}','print',800,450,'yes');return false;" title="Print Label"><img src="images/data_medis.gif"></a>
+
+		    <a {DISPSENTTO_PATIENT} href='#' onclick="send_to_patient('{LOCID}', '{VREGPID}');" title="{{Berikan Hasil Ke Pasien}}"><img src="images/icon/paper-plane2.png" alt="Berikan Hasil Ke Pasien" width="16" align="absmiddle"></a>
+                </td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+        <tfoot>
+            <td colspan="15" align="right" class="paging">
+                <div style="float: left;">
+                    <input type="button" class="btn" name="btn" value="{SUBMIT}" onClick="NewWindow('index.php?mod=laboratory_compare_result&result=yes&vlocid='+document.getElementById('vlocid').value+'&temp_now=1&all=1&page=lab&regpid={REGPID}&pid={PID}&cmd=compare_result&{SID}','popup_compare_result_lab',1000,600,'yes');" style="display:{DISPPIL}">
+                </div>
+                {PREVNEXT}
+            </td>
+        </tfoot>
+    </table>
+
+
+<span class="cito"></span> : CITO <input name="vlocid" id="vlocid" type="hidden" value="0" />
+
+
+</div>
+<!-- end laboratory_list_order_search_result.html -->

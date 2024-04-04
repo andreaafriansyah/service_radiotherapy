@@ -1,0 +1,68 @@
+<!-- start rekap_rain.html -->
+<form action="?mod=rekap_rain_rujuk&cmd=act" method="post" name="tampil" enctype="multipart/form-data">
+  <p align="center">  <br>
+  
+  
+  <table width="100%"  align="center"    >
+    <tr> 
+      <td colspan="3" ><img src="images/icon/tindakan.gif" width="27" height="17" align="absmiddle">{REKAPITULASI_PASIEN_RUJUKAN_RAWAT_INAP}</td>
+    </tr>
+    <tr> 
+      <td width="15%">&nbsp;{PERIODA} : &nbsp; </td>
+      <td width="60%">{AWAL}&nbsp;{s/d} {AKHIR}&nbsp;</td>
+      <td width="25%"><input type="submit" name="login_button"  value="{Tampil}" onClick="document.tampil.login_button.disabled=true;document.tampil.login_button.bgcolor='#ABB4CC';document.tampil.login_button.value='PLEASE WAIT ....';document.tampil.submit();" /></td>
+    </tr>
+    
+    <tr  >
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </table>
+  </p>
+<div class="listing">
+  <table width="1500"    >
+  <thead>
+    <tr> 
+      <th align="center" > {No}</th>
+      <th align="center"  style="display : {DISPLAY0}">{No RM} </th>
+      <th align="center"  style="display : {DISPLAY1}">{Nama_Pasien} </th>
+      <th align="center"  style="display : {DISPLAY0}">{Alamat}</th>
+      <th align="center"  style="display : {DISPLAY0}">{Penjamin}</th>
+      <th align="center"  style="display : {DISPLAY0}">{Kelas-Ruang}</th>
+      <th align="center"  style="display : {DISPLAY0}">{Tanggal_Masuk} </th>
+      <th align="center"  style="display : {DISPLAY0}">{Tanggal_Keluar}</th>
+      <th align="center"  style="display : {DISPLAY0}">{Dokter_Pemeriksa}</th>
+      <th align="center"  style="display : {DISPLAY0}">{Asal_Rujukan} </th>
+      <th align="center"  style="display : {DISPLAY0}">{Dokter/Nama_Perujuk} </th>
+      <th width="120" align="center"  style="display : {DISPLAY0}">{Alamat_Perujuk}</th>
+      <th align="center"  style="display : {DISPLAY0}">{No_Telp}.</th>
+      <th align="center"  style="display : {DISPLAY0}">{Jumlah_Tagihan/Kwitansi} </th>
+      <!-- <td width="53" rowspan="3" align="center" ><font color="#000000" size="1">LAMA RAWAT<br>
+					(LOS)<br>(dlm. Jam)</font></td> -->
+    </tr>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr > 
+      <td height="18" align="right" >{VNO}&nbsp;</td>
+      <td align="center" nowrap  style="display : {DISPLAY0}">&nbsp;{VNORM}&nbsp;</td>
+      <td  style="display : {DISPLAY1}">{VNAMA}</td>
+      <td  style="display : {DISPLAY0}">{VALM}</td>
+      <td  style="display : {DISPLAY0}">{VFIRM}</td>
+      <td  style="display : {DISPLAY0}">&nbsp;{VRK}</td>
+      <td   style="display : {DISPLAY0}">&nbsp;{VTGL_M}</td>
+      <td   style="display : {DISPLAY0}">&nbsp;{VTGL_K}</td>
+      <td align="center"  style="display : {DISPLAY0}">&nbsp;{VDOKTER}</td>
+      <td  align="center" style="display : {DISPLAY0}">{VASAL_P}</td>
+      <td  style="display : {DISPLAY0}">&nbsp;{VPERUJUK}</td>
+      <td  style="display : {DISPLAY0}">&nbsp;{VA_PERUJUK}</td>
+      <td align="center"  style="display : {DISPLAY0}">{VTELP_PERUJUK}</td>
+      <td align="right" style="display : {DISPLAY0}">{VJUMLAH_KWI}</td>
+      <!-- <td class="TDBorder" align="right">&nbsp;{VLMRWT}</td> -->
+    </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+	</thead>
+  </table>
+  </div>
+  {PREVNEXT} 
+  <!-- end rekap_rain.html -->
+</form>

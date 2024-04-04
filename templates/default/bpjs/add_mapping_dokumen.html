@@ -1,0 +1,46 @@
+<!-- start add_mapping_dokumen.html -->
+<link rel="stylesheet" href="templates/v5/js/plugin/select2/css/select2.min.css">
+<script type="text/javascript" src="templates/v5/js/plugin/select2/js/select2.min.js"></script>
+<style>
+    #tombolz select { float: left!important; width: 20%; }
+    .select2-results{
+        font-size: 80%;
+    }
+    .select2-dropdown--below {
+        top: -0.3rem;
+        width: 80%;
+    }
+
+    .select2 {
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    .select2 span {
+        margin: 0 3px !important;
+        padding: 0 !important;
+        line-height: 14px !important;
+    }
+</style>
+<div class="general-container">
+	<form class="forms" method="post" name='frm' id='frm' action='?mod=eklaim_nh&cmd=add_mapping_dokumen_act'>
+		<header>Tambah Dokumen Kelengkapan Berkas BPJS</header>	
+		<div class="padding-10 form-bg">
+            <fieldset class="">
+                <div>
+                    <label>Cari Dokumen</label>
+                    {CBDOKUMEN}
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+        	<input class="btn btn-primary" type="submit" name="Submit" value="Simpan">
+        </footer>
+	</form>
+</div>
+<script type="text/javascript">
+    $(document).ready(function(){
+        $('#alid').select2()
+    })
+</script>
+<!-- end add_mapping_dokumen.html -->

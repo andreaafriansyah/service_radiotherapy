@@ -1,0 +1,21 @@
+<!-- start payroll_setup_overtime_rule -->
+<script language="JavaScript">
+function checkForm(frm){
+
+	
+	return true;
+}
+</script>
+<h1>{TITLE}</h1>
+<form name="form1" method="post" action="?mod=payroll_overtime&cmd=act_update_setup" onSubmit="return checkForm(this);">
+    <table width="100%">
+        <tr> 
+            <td width="53%" class="label">{NILAI}</td>
+            <td width="47%"><input size="5" type="text" name="divider" value="{VNILAI}"> {SAT}</td>
+        </tr>
+    </table>
+    <input type="hidden" name="keyname" value="{keyname}"></input>
+    <input type="submit" name="Submit" value="Save">
+    <input type="button" name="Button" value="Cancel" onclick="window.close();">
+</form>
+<!-- end payroll_setup_overtime_rule -->

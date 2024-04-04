@@ -1,0 +1,59 @@
+<!-- START: delete_perjanjian_operasi.html -->
+
+<script type="text/javascript">
+  function check_form ()
+  {
+    var batal = document.getElementsByName('batal');
+    var len = batal.length;
+    var chosen = null;
+
+    for (i = 0; i < len; i++)
+      if (batal[i].checked) chosen = batal[i].value;
+
+    if  (chosen == null)
+    {
+      alert('Batal / hapus operasi belum dipilih!');
+      return false;
+    }
+
+    if ($("input[name=batal]:checked").val() == '')
+    {
+      alert('Batal / hapus tindakan belum dipilih!');
+      return false;
+    }
+
+    if (!checkBlank(MWJ_findObj('delete_note'))) return false;
+
+    return true;
+  }
+</script>
+
+<form name="frm" method="POST" action="?mod=janji_operasi_nh&cmd=act_tambah_janji_ok&id={POID}&act=3" class="forms" onsubmit="return check_form();">
+  <header>Hapus Perjanjian Operasi</header>
+
+  <div class="form-bg padding-10">
+        <fieldset class="fth">
+            <div>
+                <label>{{Batal / Hapus Operasi}}</label>
+                <span>
+                  <input type="radio" name="batal" id="batal[1]" value="1" /> {{Hapus Operasi}}
+                  <input type="radio" name="batal" id="batal[2]" value="2" /> {{Batal Operasi}}
+                </span>
+            </div>
+        </fieldset>
+
+        <fieldset class="trd">
+            <div>
+                <label>{{Keterangan}}</label>
+                <textarea name="delete_note" id="delete_note"></textarea>
+            </div>
+        </fieldset>
+    </div>
+
+  <footer>
+      <input  class="btn btn-primary" type="submit" name="simpan" value="{{Simpan}}" />
+      <input  class="btn btn-default" type="button" name="tutup" value="{{Batal}}" onclick="window.close();" />
+  </footer>
+</form>
+
+<!-- END: delete_perjanjian_operasi.html -->

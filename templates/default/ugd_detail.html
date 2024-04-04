@@ -1,0 +1,71 @@
+<!-- start ugd_detail.html --> 
+<script language="javascript">
+function winconfirm(){
+	question = confirm("{Hapus Data Tindakan UGD} ?");
+	if (question != "0"){
+		window.location.replace('?mod=ugd_register&act=delete&ptiid={VPTIID}&{SID}');
+	}
+}
+</script>
+ 
+
+<br>
+<table width="100%"    >
+  <tr> 
+    <td height="1" colspan="3" bgcolor="#000000"></td>
+  </tr>
+  <tr align="left"> 
+    <td colspan="3" bgcolor="677E88"><font color="#FFFFFF">&nbsp;{TITLE_DETAIL}</font></td>
+  </tr>
+  <tr> 
+    <td height="1" colspan="3" bgcolor="#000000"></td>
+  </tr>
+  <tr> 
+    <td width="3%" align="right" bgcolor="F3F3F8">1.</td>
+    <td width="21%" align="left" bgcolor="F3F3F8">{NAMA_TINDAKAN}</td>
+    <td  align="left" >: {VNAMA_TINDAKAN}</td>
+  </tr>
+  <tr> 
+    <td align="right" bgcolor="F3F3F8">2.</td>
+    <td align="left" bgcolor="F3F3F8">{HARGA}(Rp)</td>
+    <td  align="left" >: {VHARGA}</td>
+  </tr>
+  <tr> 
+    <td align="right" bgcolor="F3F3F8">3.</td>
+    <td align="left" bgcolor="F3F3F8">{HARGA_P}(Rp)</td>
+    <td  align="left" >: {VHARGA_P}</td>
+  </tr>
+   <tr> 
+    <td align="right" bgcolor="F3F3F8">4.</td>
+    <td align="left" bgcolor="F3F3F8">{COANAME}</td>
+    <td  align="left" >: {VCOANAME}</td>
+  </tr>
+   <tr> 
+    <td align="right" bgcolor="F3F3F8">5.</td>
+    <td align="left" bgcolor="F3F3F8">{DSHARE}</td>
+    <td  align="left" >: {VDSHARE}</td>
+  </tr>
+   <tr> 
+    <td align="right" bgcolor="F3F3F8">6.</td>
+    <td align="left" bgcolor="F3F3F8">{HSHARE}</td>
+    <td  align="left" >: {VHSHARE}</td>
+  </tr>
+
+  <tr> 
+    <td colspan="3" class="linebuttom">&nbsp;</td>
+  </tr>
+</table>
+<p><form action="?mod=ugd_act_detail&{SID}" method="post">
+  <input name="ptiid" type="hidden" value="{VPTIID}">
+  <input name="coaid" type="hidden" value="{VCOAID}">
+  <input name="nm_tindakan" type="hidden" value="{VNAMA_TINDAKAN}">
+  <input name="harga" type="hidden" value="{VHARGA}">
+  <input name="harga_p" type="hidden" value="{VHARGA_P}">
+  <input name="doctor_share" type="hidden" value="{VDSHARE}">
+  <input name="hospital_share" type="hidden" value="{VHSHARE}">
+  <br>
+	<input name="list" type="button" value="{LIST}"  onClick="window.locationClick='?mod=ugd_list&{SID}'">
+  <input name="edit" type="submit"  value="{EDIT}">
+  <input name="delete" type="button"  value="{DELETE}" onClick="winconfirm(); return false;">
+</p></form>
+  <!-- end ugd_detail.html -->

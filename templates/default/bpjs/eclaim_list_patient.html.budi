@@ -1,0 +1,187 @@
+<script language="javascript">
+	function send_claim(noka,sep,rm,nama,lahir,gender){
+
+	document.getElementById(sep).style.display='';
+	document.getElementById(sep).value='.';
+	var dots = window.setInterval( function() {
+				var wait = document.getElementById(sep);
+							if ( wait.innerHTML.length > 5 ){
+								wait.innerHTML = "";
+								document.getElementById(sep).style.display='none';
+							}else{
+								wait.innerHTML += ".";
+							}
+						}, 300
+				);
+				
+									
+		 $.ajax({
+				url : '?mod=webservice&cmd=send_new_claim_and_reg&nomor_kartu='+noka+'&nomor_sep='+sep+'&nomor_rm='+rm+'&nama_pasien='+nama+'&tgl_lahir='+lahir+'&gender='+gender,
+				type: 'GET',
+				crossDomain: true,
+				dataType: 'json',
+				success:function(data) {
+						
+						if (data.response_code != 200){
+								alert('Response Code : \n [ '+data.response_code+' :: '+data.response_msg+' ]');
+								return false;
+						}else{
+								alert(data.response_msg);
+							}
+						
+					},
+				error: function() {alert('gagal'); }
+			});
+	}
+
+
+
+	function fill_claim(noka,sep,rm,nama,lahir,gender){
+
+	document.getElementById(sep).style.display='';
+	document.getElementById(sep).value='.';
+	var dots = window.setInterval( function() {
+				var wait = document.getElementById(sep);
+							if ( wait.innerHTML.length > 5 ){
+								wait.innerHTML = "";
+								document.getElementById(sep).style.display='none';
+							}else{
+								wait.innerHTML += ".";
+							}
+						}, 300
+				);
+				
+									
+		 $.ajax({
+				url : '?mod=webservice&cmd=eclaim_fill_update&nomor_kartu='+noka+'&nomor_sep='+sep+'&nomor_rm='+rm+'&nama_pasien='+nama+'&tgl_lahir='+lahir+'&gender='+gender,
+				type: 'GET',
+				crossDomain: true,
+				dataType: 'json',
+				success:function(data) {
+						
+						if (data.response_code != 200){
+								alert('Response Code : \n [ '+data.response_code+' :: '+data.response_msg+' ]');
+								return false;
+						}
+						
+					},
+				error: function() {alert('gagal'); }
+			});
+
+
+	}
+	
+	function pull_claim(){
+			var tgl1 = document.getElementById('tgl1').value;
+			var tgl2 = document.getElementById('tgl2').value;
+			var tipe = document.getElementById('tipe').value;
+			
+			popFullScreen2('index.php?mod=webservice&cmd=eclaim_pull_data&tgl1='+tgl1+'&tgl2='+tgl2+'&tipe='+tipe);return false;
+		
+		}
+
+
+
+	function get_claim(sep){
+					
+			popFullScreen2('index.php?mod=webservice&cmd=eclaim_get_per_claim&nomor_sep='+sep);return false;
+
+	}
+	    
+    
+ </script>
+<h1>E-Klaim Data Pasien</h1>
+
+<form style="width:80%; margin:auto" action="?mod=verifikasi_bpjs_new&cmd=eclaim_list_patient" method="post">
+  <table width="100%">
+<tr>
+    <td class="label" width="20%">Periode : </td>
+    <td><input type="text" name="tgl1" value="{tgl1}" id="tgl1" readonly="readonly" />
+      <img src="images/date_picker.gif" width="16"  align="top" onClick="return showCalendar('tgl1', 'dd-mm-y')" />
+      - 
+      <input type="text" name="tgl2" value="{tgl2}" id="tgl2" readonly="readonly"/>
+      <img src="images/date_picker.gif" width="16"  align="top" onClick="return showCalendar('tgl2', 'dd-mm-y')" /></td>
+    <td class="label">No Sep</td>
+    <td><input type="text" name="sep" value="{SEP}" id="sep" /></td>
+    </tr>
+<tr>
+  <td class="label">No RM</td>
+  <td><input type="text" name="rm" value="{VRM}" id="rm" /></td>
+  <td class="label">Tipe Reg</td>
+  <td><select name="tipe" id="tipe">
+    <option value=""></option>
+    <option value="t" {CHTRI}>Rawat Inap</option>
+    <option value="f" {CHTRJ}>Rawat Jalan</option>
+  </select></td>
+</tr>
+<tr>
+  <td class="label">Status</td>
+  <td>{STATUSF}</td>
+  <td class="label">&nbsp;</td>
+  <td>&nbsp;</td>
+</tr>
+<tr>
+  <td colspan="4" align="left" class="label">
+    <input type="submit" name="submit" value="Lihat Data" onClick="" />
+    
+    &nbsp;&nbsp;
+    <input type="button" class="buttons" id="buttonsRed" onclick="pull_claim()" value="Lihat Data dari E-Klaim">
+    
+    </td>
+</tr>
+</table>
+</form>
+
+<p><br />
+</p>
+<div class="listing">
+
+
+<table width="100%" border="0">
+<thead>
+  <tr>
+    <th>No</th>
+    <th>Nama Pasien</th>
+    <th>No RM</th>
+    <th>No Registrasi</th>
+    <th>Tanggal Lahir</th>
+    <th>No Kartu BPJS</th>
+    <th>No SEP</th>
+    <th>Tarif Rs</th>
+    <th>Status</th>
+    <th>Fungsi</th>
+    </tr>
+</thead>
+<tbody>
+		<!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+    <td>{VNO}</td>
+    <td><strong>{VPASIEN}</strong> &nbsp;[{VSEX}]
+    <br>{VTGL}<br><strong>{VTIPE}</strong></td>
+    <td>{VRM}</td>
+    <td>{VNOREG}</td>
+    <td>{VLAHIR}</td>
+    <td>{VNOKA}</td>
+    <td>{VSEP}</td>
+    <td align="right">{TARIFRS}</td>
+    <td>{STATUS}</td>
+    <td>
+
+    <img src="bpjs/send.png" onclick="send_claim('{NOKA}','{SEP}','{RM}','{NAMA}','{TGLLAHIR}','{GENDER}');" title="Klaim Baru" alt="Klaim Baru" height="17px" style="cursor:pointer" />
+    &nbsp;
+    <img src="bpjs/fill_sep.png" onclick="popFullScreen2('index.php?mod=webservice&cmd=detail_eclaim_popup&regpid={REGPID}');return false;" title="Input / Update Data Klaim" alt="Input / Update Data Klaim" height="17px" style="cursor:pointer" />
+    &nbsp;
+
+    <img src="bpjs/update_data_pasien.png" onclick="update_data_pasien();" title="Update Data Pasien" alt="Update Data Pasien" height="17px" style="cursor:pointer; display:none" />
+    &nbsp;
+    <img src="bpjs/claim.png" onclick="get_claim('{SEP}');" title="Hapus Data Claim" alt="Hapus Data Claim" height="17px" style="cursor:pointer" />
+
+    &nbsp;
+    <img src="bpjs/delete.png" onclick="update_data_pasien();" title="Hapus Data Claim" alt="Hapus Data Claim" height="17px" style="cursor:pointer; display:none" />
+    <div id="{SEP}" style="font-size:2em; font-weight:bold; color:#039"></div>
+    </td>
+    </tr>
+		<!-- END DYNAMIC BLOCK: row -->
+</tbody>
+</table>
+</div>

@@ -1,0 +1,60 @@
+<!-- start inputlocation.html -->
+<script language="JavaScript">
+function checkForm(frm){
+	if(frm.code.value == ""){
+		window.alert("You Must Fill The Code For This Location");
+		frm.code.focus();
+		return false;
+	}
+	if(frm.name.value == ""){
+		window.alert("You Must Fill The Name For This Location");
+		frm.name.focus();
+		return false;	
+	}
+	if(frm.amount.value == "" || isNaN(frm.amount.value)){
+		window.alert("You Must Fill The Amount For This Location With Number Only");
+		frm.amount.focus();
+		return false;	
+	}
+	if(frm.pembagi.value == "" || isNaN(frm.amount.value)){
+		window.alert("You Must Fill The Majoration For This Location With Number Only");
+		frm.pembagi.focus();
+		return false;
+	}
+	
+	return true;
+}
+</script>
+<h1>{TITLE}</h1>
+{MESSAGE}
+<form name="form1" method="post" action="?mod=payroll_location_popup&cmd=act_add_location&lid={LID}" onSubmit="return checkForm(this);">
+<table width="100%">
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr> 
+        <td width="40%" class="label">{CODE}</td>
+        <td><input name="code" type="text" value="{VCODE}" maxlength="8" {DISABLED_CODE}></td>
+    </tr>
+    <tr> 
+        <td class="label">{NAME}</td>
+        <td > 
+        <input name="name" type="text" value="{VNAME}" maxlength="64">
+        </td>
+    </tr>
+    <tr> 
+        <td class="label">{AMOUNT}</td>
+        <td><input name="amount" type="text" value="{VAMOUNT}" size="10" maxlength="5">
+        % </td>
+    </tr>
+    <tr>
+        <td class="label">{PEMBAGI}</td>
+        <td><input name="pembagi" type="text" id="pembagi" value="{VPEMBAGI}" size="10" maxlength="5"></td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+</table>
+<input type="submit" name="Submit" value="Save">
+<input type="button" name="Button" value="Cancel" onClick="window.close();">
+</form>
+<script language="JavaScript">
+form1.code.focus();
+</script>
+<!-- end inputposition.html -->

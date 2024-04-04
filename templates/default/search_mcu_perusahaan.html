@@ -1,0 +1,70 @@
+<!-- start search_mcu_perusahaan -->
+<script language="javascript">
+function go_print(f)
+{
+/*
+	oifirm_id = document.getElementById('ifirm_id');
+	odoc_id = document.getElementById('doc_id');
+	odd = document.getElementById('dd');
+	omm = document.getElementById('mm');
+	oyy = document.getElementById('yy');
+*/
+	oifirm_id = f.ifirm_id;
+	odoc_id = f.doc_id;
+	odd = f.dd;
+	omm = f.mm;
+	oyy = f.yy;
+	url = "?mod=mcu_print_rekap"
+			+ "&ifirm_id=" + oifirm_id.value
+			+ "&doc_id=" + odoc_id.value
+			+ "&dd=" + odd.value
+			+ "&mm=" + omm.value
+			+ "&yy=" + oyy.value
+			;
+	popFullScreen(url);
+}
+function check_form()
+{
+	if(!checkBlank(document.forms['formc'].elements['ifirm_id'])) return false;
+	//if(!checkBlank(document.forms['formc'].elements['doc_id'])) return false;
+
+	return true;
+}
+</script>
+<table width="100%"  cellspacing="0" >
+  <tr>
+    <td bgcolor="#677E88"><font color="#FFFFFF">Cari Pasien MCU Perusahaan </font></td>
+  </tr>
+</table>
+<form name="formc" method="POST" action="?mod=patient_mcu_firm" onSubmit="return check_form(this.form);">
+  <table width="100%"   >
+    <tr> 
+      <td width="45%" bgcolor="EAF6EC">Nama Perusahaan : </td>
+      <td width="55%" >{VIFIRM_ID}</td>
+    </tr>
+	<!--
+    <tr> 
+      <td bgcolor="EAF6EC">Dokter Pemeriksa :</td>
+      <td >{VDOK_ID}</td>
+    </tr>
+	-->
+    <tr> 
+      <td height="21" bgcolor="EAF6EC">Tanggal Registrasi : </td>
+      <td ><select name="dd" id="dd">
+		{DD}
+      
+      </select>
+          <select name="mm" id="mm">{MM}
+          
+          </select>
+          <select name="yy" id="yy">{YY}
+          
+          </select>          </td>
+    </tr>
+  </table>
+  <br>
+  <input type="submit" name="Submit"  value="Cari">
+	<input type="button" value="PRINT REKAP"  onClick="go_print(this.form);">
+  <br>
+</form>
+<!-- end search_mcu_perusahaan -->

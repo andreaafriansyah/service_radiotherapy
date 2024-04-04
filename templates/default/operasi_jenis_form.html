@@ -1,0 +1,50 @@
+<!-- START: operasi_jenis_form.html -->
+
+<div class="popwrap">
+	<form name="frm_operasi" method="POST" action="?mod=operasi_jenis&cmd=setup_jenis_operasi_act&act={act}&{SID}" class="forms">
+		<input type="hidden" name="orjid" value="{ORJID}" />
+
+		<header>
+			<div class="search-toggle"></div>
+
+			{TITLE}
+		</header>
+
+		<div class="padding-10 form-bg">
+			<fieldset class="hlf">
+				<div>
+					<label>{DEPT}</label>
+					{VDEPT}
+				</div>
+			</fieldset>
+
+			<fieldset class="hlf">
+				<div>
+					<label>{NAMA_JNS}</label>
+					<input type="text" name="jenis" id="jenis" value="{JENIS}" />
+				</div>
+			</fieldset>
+			<fieldset>
+				<div>
+					<label>{{Cardilogist}} <i style="color:red">*Untuk Kebutuhan Jasa Dokter BPJS</i></label>
+					<input type="checkbox" name="cardiologist" id="cardiologist" value="t" {CHKCARDIOLOGIST} />
+				</div>
+			</fieldset>
+
+			<!-- myTask : penunjang lainnya -->
+			<fieldset>
+				<div>
+					<label>{{Sub Jenis}} <i style="color:red">*Untuk kebutuhan penunjang lainnya</i></label>
+					{SUB_JENIS_RADIO}
+				</div>
+			</fieldset>
+		</div>
+
+		<footer>
+			<input class="btn btn-primary" type="submit" name="simpan" id="simpan" value="{Simpan}" />
+			<input class="btn btn-default" type="button" name="cancel" id="cancel" value="{Batal}" onClick="window.close();" />
+		</footer>
+	</form>
+</div>
+
+<!-- END: operasi_jenis_form.html -->

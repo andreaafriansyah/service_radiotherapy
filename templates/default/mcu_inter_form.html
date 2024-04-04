@@ -1,0 +1,303 @@
+<!--start mcu_inter_form.html-->
+<script language="JavaScript">
+function status()
+{
+	 if ((!frm.finish[0].checked) && (!frm.finish[1].checked))
+  	{
+    	msgFilterErr('Harap memilih status pemeriksaan.',frm.finish[0]);
+    	return false;
+  	}
+	return true;
+}
+
+function massa()
+{
+	tinggi = MWJ_findObj('col[34]');	
+	berat = MWJ_findObj('col[35]');
+	massa_index = MWJ_findObj('col[41]');	
+	//if(!checkNumber(tinggi,berat)) return false;
+	if((berat.value!='') && (tinggi.value!=''))
+	{		
+		tinggi = parseFloat(tinggi.value) / 100;
+		massa_index.value = (parseFloat(berat.value) / (parseFloat(tinggi) * parseFloat(tinggi)));			
+	}
+}
+</script>
+
+<div class="general-container">
+   <form class="forms" action="?{SID}" method="get" enctype="multipart/form-data" name="frm" onSubmit="return status();">
+    <input name="mod" type="hidden" value="mcu">
+    <input name="cmd" type="hidden" value="act_mcu_patient">
+    <input name="jenis" type="hidden" value="{VJNS}">
+    <input name="mpaid" type="hidden" value="{VMPAID}">
+    <input name="mpdid" type="hidden" value="{VMPDID}">
+    
+    <header>Pemeriksaan Internist</header>
+
+    <div class="padding-10 form-bg">
+      <fieldset class="thd">
+          <div>
+              <label>
+                {Nama_Pemeriksa}
+              </label>
+              {VDOK}
+          </div>
+      </fieldset> 
+      <fieldset class="thd">
+          <div>
+              <label class="float-fix">
+                  {Tekanan_Darah}
+              </label>
+              <input name="col[30]" class="float" type="text" id="col[30]" value="{VCOL[30]}" size="20" style="width:80%"> 
+              <span class="float">&nbsp;&nbsp; mmHg</span>
+          </div>
+      </fieldset>
+      <fieldset class="thd">
+          <div>
+              <label>
+                  {{Lingkaran Dada}}
+              </label>
+              &nbsp;
+          </div>
+      </fieldset>
+      <fieldset class="hlf">
+           <div>
+              <label class="float-fix">
+                  {Denyut_Nadi}
+              </label>
+              <input name="col[31]" class="float" type="text" id="col[31]" value="{VCOL[31]}" size="20" style="width:85%"> 
+              <span class="float">&nbsp;&nbsp; x / {menit}</span>
+          </div>
+      </fieldset>
+       <fieldset class="hlf">
+           <div>
+              <label class="float-fix">
+                  {{Ekspirasi}}
+              </label>
+              <input name="col[36]" class="float" type="text" id="col[36]" value="{VCOL[36]}" size="20" style="width:90%"> 
+              <span class="float">&nbsp;&nbsp; cm</span>
+          </div>
+      </fieldset>
+
+      <fieldset class="hlf">
+           <div>
+              <label class="float-fix">
+                  {Suhu}
+              </label>
+              <input name="col[32]" class="float" type="text" id="col[32]" value="{VCOL[32]}" size="20" style="width:90%"> 
+              <span class="float">&nbsp;&nbsp;  &ordm; C</span>
+          </div>
+      </fieldset>
+       <fieldset class="hlf">
+           <div>
+              <label class="float-fix">
+                  {{Inspirasi}}
+              </label>
+              <input name="col[37]" class="float" type="text" id="col[37]" value="{VCOL[37]}" size="20" style="width:90%"> 
+              <span class="float">&nbsp;&nbsp; cm</span>
+          </div>
+      </fieldset>
+
+      <fieldset class="hlf">
+           <div>
+              <label class="float-fix">
+                  {Frekuensi_pernafasan}
+              </label>
+              <input name="col[33]" class="float" type="text" id="col[33]" value="{VCOL[33]}" size="20" style="width:85%"> 
+              <span class="float">&nbsp;&nbsp; x / {menit}</span>
+          </div>
+      </fieldset>
+       <fieldset class="hlf">
+           <div>
+              <label class="float-fix">
+                  {{Lingkaran Perut}}
+              </label>
+              <input name="col[38]" class="float" type="text" id="col[38]" value="{VCOL[38]}" size="20" style="width:90%"> 
+              <span class="float">&nbsp;&nbsp; cm</span>
+          </div>
+      </fieldset>
+
+      <fieldset class="hlf">
+           <div>
+              <label class="float-fix">
+                  {Tinggi_Badan}
+              </label>
+              <input name="col[34]" class="float" type="text" id="col[34]" value="{VCOL[34]}" size="20" style="width:90%"> 
+              <span class="float">&nbsp;&nbsp; cm</span>
+          </div>
+      </fieldset>
+       <fieldset class="hlf">
+           <div>
+              <label class="float-fix">
+                  {{Lingkar Pinggang}}
+              </label>
+              <input name="col[39]" class="float" type="text" id="col[39]" value="{VCOL[39]}" size="20" style="width:90%"> 
+              <span class="float">&nbsp;&nbsp; cm</span>
+          </div>
+      </fieldset>
+
+       <fieldset class="thd">
+           <div>
+              <label class="float-fix">
+                  {Berat_Badan}
+              </label>
+              <input name="col[35]" class="float" type="text" id="col[35]" value="{VCOL[35]}" size="20" style="width:90%"> 
+              <span class="float">&nbsp;&nbsp; kg</span>
+          </div>
+      </fieldset>
+       <fieldset class="thd">
+           <div>
+              <label class="float-fix">
+                  {{Lingkar Pinggul}}
+              </label>
+              <input name="col[40]" class="float" type="text" id="col[40]" value="{VCOL[40]}" size="20" style="width:85%"> 
+              <span class="float">&nbsp;&nbsp; cm</span>
+          </div>
+      </fieldset>
+
+      <fieldset class="thd">
+           <div>
+              <label class="float-fix">
+                  {Massa_Indeks_Tubuh}
+              </label>
+              <input name="col[41]" class="float" type="text" id="col[41]" value="{VCOL[41]}" size="20" style="width:80%"> 
+              <span class="float">&nbsp;&nbsp; kg/m<sup>2</sup></span>
+          </div>
+      </fieldset>
+
+      <fieldset class="hlf">
+        <div>
+          <label>{{Kulit}}</label>
+          <textarea name="col[0]" cols="30" rows="4" class="textmcu" id="col[0]">{VCOL[0]}</textarea>
+        </div>
+      </fieldset>
+       <fieldset class="hlf">
+        <div>
+          <label>{{Perut}}</label>
+          <textarea name="col[8]" id="textarea13" cols="30" rows="4" class="textmcu">{VCOL[8]}</textarea>
+        </div>
+      </fieldset>
+
+      <fieldset class="hlf">
+        <div>
+          <label>{{Kepala}}</label>
+          <textarea name="col[1]" cols="30" rows="4" class="textmcu" id="col[1]">{VCOL[1]}</textarea>
+        </div>
+      </fieldset>
+       <fieldset class="hlf">
+        <div>
+          <label>{{Hati &amp; Kandung Empedu}}</label>
+          <textarea name="col[9]" id="textarea14" cols="30" rows="4" class="textmcu">{VCOL[9]}</textarea>
+        </div>
+      </fieldset>
+
+       <fieldset class="hlf">
+        <div>
+          <label>{{Leher}}</label>
+          <textarea name="col[2]" cols="30" rows="4" class="textmcu" id="col[2]">{VCOL[2]}</textarea>
+        </div>
+      </fieldset>
+       <fieldset class="hlf">
+        <div>
+          <label>{{Limpa}}</label>
+          <textarea name="col[10]" id="textarea15" cols="30" rows="4" class="textmcu">{VCOL[10]}</textarea>
+        </div>
+      </fieldset>
+
+       <fieldset class="hlf">
+        <div>
+          <label>{{Kelenjar Getah Bening}}</label>
+          <textarea name="col[3]" id="col[3]" cols="30" rows="4" class="textmcu">{VCOL[3]}</textarea>
+        </div>
+      </fieldset>
+       <fieldset class="hlf">
+        <div>
+          <label>{{Ginjal}}</label>
+          <textarea name="col[11]" id="textarea16" cols="30" rows="4" class="textmcu">{VCOL[11]}</textarea>
+        </div>
+      </fieldset>
+
+       <fieldset class="hlf">
+        <div>
+          <label>{{Kelenjar Gondok}}</label>
+          <textarea name="col[4]" id="col[4]" cols="30" rows="4" class="textmcu">{VCOL[4]}</textarea>
+        </div>
+      </fieldset>
+       <fieldset class="hlf">
+        <div>
+          <label>{{Usus}}</label>
+          <textarea name="col[12]" id="textarea17" cols="30" rows="4" class="textmcu">{VCOL[12]}</textarea>
+        </div>
+      </fieldset>
+
+       <fieldset class="hlf">
+        <div>
+          <label>{{Dada}}</label>
+         <textarea name="col[5]" cols="30" rows="4" class="textmcu" id="textarea11">{VCOL[5]}</textarea>
+        </div>
+      </fieldset>
+       <fieldset class="hlf">
+        <div>
+          <label>{{Dubur Poros Anus}}</label>
+          <textarea name="col[13]" id="textarea18" cols="30" rows="4" class="textmcu">{VCOL[13]}</textarea>
+        </div>
+      </fieldset>
+
+      <fieldset class="hlf">
+        <div>
+          <label>{{Paru-paru}}</label>
+          <textarea name="col[6]" cols="30" rows="4" class="textmcu" id="textarea12">{VCOL[6]}</textarea>
+        </div>
+      </fieldset>
+       <fieldset class="hlf">
+        <div>
+          <label>{{Sistem Urogenitalia}}</label>
+          <textarea name="col[14]" cols="30" rows="4" id="textarea19" class="textmcu">{VCOL[14]}</textarea>
+        </div>
+      </fieldset>
+
+      <fieldset class="hlf">
+        <div>
+          <label>{{Jantung}}</label>
+          <textarea name="col[7]" cols="30" rows="4" class="textmcu" id="col[13]2">{VCOL[7]}</textarea>
+        </div>
+      </fieldset>
+       <fieldset class="hlf">
+        <div>
+          <label>{{Sistem Syaraf Pusat}}</label>
+          <textarea name="col[17]" cols="30" rows="4" id="col[17]" class="textmcu">{VCOL[17]}</textarea>
+        </div>
+      </fieldset>
+
+       <fieldset class="hlf">
+        <div>
+          <label>{{Lain-lain}}</label>
+          <textarea name="col[16]" cols="30" rows="4" id="textarea21" class="textmcu">{VCOL[16]}</textarea>
+        </div>
+      </fieldset>
+       <fieldset class="hlf">
+        <div>
+          <label>{{Anggota Gerak}}</label>
+          <textarea name="col[15]" cols="30" rows="4" id="textarea20" class="textmcu">{VCOL[15]}</textarea>
+        </div>
+      </fieldset>
+       <fieldset style='text-align:center'>
+        <div>
+          <label>{{Status}}</label>
+          <span>
+            <input type="radio" name="finish" value="true" {VCHECKED1}> Selesai &nbsp; 
+            <input type="radio" name="finish" value="false"{VCHECKED2} > Belum Selesai 
+          </span>
+        </div>
+      </fieldset>
+    </div>
+
+
+      <footer>
+        <input name="button3" class="btn btn-default" type="button"  onClick="window.close();" value="Tutup"/>
+        <input type="submit"  class="btn btn-primary" value="Simpan" {VDISABLED}/>
+      </footer>
+   </form>
+</div>
+
+<!--end mcu_inter_form.html-->

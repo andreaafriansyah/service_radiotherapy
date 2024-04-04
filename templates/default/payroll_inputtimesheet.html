@@ -1,0 +1,178 @@
+<!-- start inputtimesheet.html -->
+<script language="javascript">
+function remove_ts(kode)
+{
+  var s = '';
+  
+  //s += '&thn=' + document.form1.bln.options[document.form1.thn.selectedIndex].value;
+  //s += '&bln=' + document.form1.thn.options[document.form1.bln.selectedIndex].value;
+
+  window.location.replace('?mod=payroll_transaksi_popup&cmd=time_sheet&ins=remove&pid={PID}&bln={VBULAN}&thn={VTAHUN}&periodetahun={VTAHUN}&periode={VBULAN}&num='+kode+s+'&{SID}');
+  //window.alert("asdf");
+}
+function check_input(frm)
+{
+  getDateMonth();
+  if ((!checkBlankAndNumber(frm.durasi)) || (!checkBlank(frm.durasi)))
+  {
+    return false;
+  }
+   return true;
+}
+function check_ts(frm)
+{
+	 if (frm.numitem.value == '0')
+  {
+    alert('Anda Belum Memasukkan Data');
+    return false;
+  }
+  
+  return true;
+}
+function getDateMonth(){
+	var tanggal = document.form1.tgl.value;
+	var tahun = {VPERIODETAHUN};
+	
+	if(tanggal > 15){
+		var bulan = {VPERIODE} - 1;
+		if(bulan < 1){
+			bulan=12;
+			tahun = tahun - 1;
+		}
+	}else{		// tanggal < 16
+		var bulan = {VPERIODE};
+	}
+	
+	//document.form1.tgl.value = tanggal;
+	document.form1.bln.value = bulan;
+	document.form1.thn.value = tahun;
+	//window.alert("bulan = " + bulan);
+	//window.alert("document.form1.bln.value" + bulan);
+}
+function changeTransaksi(status){
+	if(status == "t"){
+		document.all.tgl.disabled=false;
+		document.all.form1["satuan"].value="Hours";
+	}else if(status == "f"){
+		document.all.tgl.disabled=true;
+		document.all.form1["satuan"].value="Days";
+	}
+}
+</script>
+<table width="100%">
+  <tr> 
+    <td colspan="3"></td>
+  </tr>
+  <tr> 
+    <td width="3%"></td>
+    <td width="93%">
+			<form name="form1" method="post" action="?mod=payroll_transaksi_popup&cmd=time_sheet&pid={PID}&halamanmana={HALAMANMANA}&prevdid={DID}&prevetid={ETID}&prevlid={LID}" onSubmit="return check_input(this);" enctype="multipart/form-data">
+        <table width="352">
+          <!--DWLayoutTable-->
+          <tr> 
+            <td colspan="2">{TITLE1}</td>
+          </tr>
+          <tr> 
+            <td width="94">{NAMA}</td>
+            <td width="229">{VNAMA} </td>
+          </tr>
+          <tr> 
+            <td>{EMPTYPE}</td>
+            <td>{VEMPTYPE} </td>
+          </tr>
+          <tr> 
+            <td>{TANGGAL}</td>
+            <td> 
+              <!-- select name="tgl" {TANGGAL_DISABLED} -->
+              {TANGGAL_MENUITEM} 
+              <!--/select -->
+            </td>
+          </tr>
+          <tr> 
+            <td>{BULAN} </td>
+            <td> 
+              <!-- SELECT NAME="bln">{VBULAN}</SELECT -->
+              <input type="hidden" value="{VBULAN}" name="bln">
+              {VBULAN2} 
+              <input name="periode" type="hidden" id="periode" value="{VPERIODE}"> 
+              <input name="periodetahun" type="hidden" id="periodetahun" value="{VPERIODETAHUN}"> 
+            </td>
+          </tr>
+          <tr> 
+            <td>{TAHUN}</td>
+            <td> 
+              <!-- SELECT NAME="thn">{VTAHUN}</SELECT -->
+              <input type="hidden" value="{VTAHUN}" name="thn">
+              {VTAHUN} </td>
+          </tr>
+          <tr> 
+            <td>{LOKASI}</td>
+            <td>{LOKASI_M}</td>
+          </tr>
+          <tr> 
+            <td>{DURASI}</td>
+                        <td>
+                            <!--input name="durasi" type="text" value="0"> 
+              <input name="satuan" type="text" size="10" value="{VSATUAN}" readonly="true" disabled="true"-->
+                            <input type="radio" name="durasi" value="Yes">
+                            Yes 
+                            <input name="durasi" type="radio" value="No" checked>
+                            No 
+                            <div id="satuan"></td>
+          </tr>
+          
+        </table>
+         
+          <input type="submit" name="ins" value="Insert To List">
+          
+        
+      </form>
+</td></tr>
+<tr><td></td><td>
+		<form name="form2" method="post" action="?mod=payroll_transaksi&cmd=act_time_sheet&pid={PID}&halamanmana={HALAMANMANA}&prevdid={DID}&prevetid={ETID}&prevlid={LID}" enctype="multipart/form-data" >
+        <!-- onSubmit="return check_ts(this);" -->
+        
+          <input type="hidden" name="numitem" value="{NUMVAL}">
+          <input type="hidden" name="bln" value="{BLN}">
+          <input type="hidden" name="thn" value="{THN}">
+          <input name="periodetahun" type="hidden" id="periodetahun" value="{VPERIODETAHUN}">
+          <input name="periode" type="hidden" id="periode" value="{VPERIODE}">
+          <!-- BEGIN DYNAMIC BLOCK: row0 -->
+        
+        <table width="66%">
+          <tr>
+            <td>{TITLE}</td>
+          </tr>
+        </table>
+        
+        <table width="66%">
+          <tr> 
+            <td width="116">{TANGGAL}</td>
+            <td width="107">{LOKASI1}</td>
+            <td width="83">{DURASI1}</td>
+            <td width="109">{STATUS}</td>
+            <td width="110">{LIBUR}</td>
+            <td width="53"><!--DWLayoutEmptyCell--></td>
+          </tr>
+          <!-- BEGIN DYNAMIC BLOCK: row -->
+          <tr> 
+            <td>{VTANGGAL}</td>
+            <td>{VLOKASI}</td>
+            <td>{VDURASI}</td>
+            <td>{VSTATUS}</td>
+            <td>{VLIBUR}</td>
+            <td> <input name="button" type="button" value="Delete"  onClick="remove_ts('{VNUM}');"></td>
+          </tr>
+          <!-- END DYNAMIC BLOCK: row -->
+        </table>
+		<!-- END DYNAMIC BLOCK: row0 -->
+         
+          <input type="submit" name="save" value="Save">
+          <input type="button" name="tutup" value="Close" onClick="window.close()">
+        
+			</form></td>
+  </tr>
+</table>
+
+
+<!-- end inputtimesheet.html -->

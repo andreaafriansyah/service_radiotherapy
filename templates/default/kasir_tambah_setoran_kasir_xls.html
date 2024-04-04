@@ -1,0 +1,59 @@
+<!-- start kasir_tambah_setoran_kasir_xls.html --> 
+
+
+<strong>{{Detail Setoran}}</strong>
+<br>
+<i>Periode : {tgl1} Sampai {tgl2}</i>
+<br />
+
+<table width="100%">
+	<tr>
+		<th width="30px" style='text-align: center'>No</th>
+		<th>Nama</th>
+		<th>No. Registrasi</th>
+		<th>Keterangan</th>
+		<th>Amount</th>
+	</tr>
+
+	<!-- BEGIN DYNAMIC BLOCK: detail_billing -->
+	{SUM_JENIS_PASIEN}
+	{JENIS_PASIEN}
+	<tr>
+		<td align="center">{VNO}</td>
+		<td align="left">{VNAMA_PASIEN}</td>
+		<td align="left">{VNO_REG}</td>
+		<td align="left">{VKET}</td>
+		<td align="right">{VCASH}</td>
+	</tr>
+	<!-- END DYNAMIC BLOCK: detail_billing -->
+
+	<tr>
+		<td align="right" colspan="4"><b>TOTAL SETORAN</b></td>
+		<td align="right">
+			<b>{VTOTAL_SETORAN_FORMATTED}</b>
+		</td>
+	</tr>
+
+
+	<!-- BEGIN DYNAMIC BLOCK: row_kasir_billing -->
+	{SUM_JENIS_PASIEN}
+	{JENIS_PASIEN}
+	<tr>
+		<td align="center">{VNO}</td>
+		<td align="left">{VNAMA_PASIEN}</td>
+		<td align="left">{VNO_REG}</td>
+		<td align="left">{VKET}</td>
+		<td align="right">{VCASH}</td>
+	</tr>
+	<!-- END DYNAMIC BLOCK: row_kasir_billing -->
+
+	<tr>
+		<td align="right" colspan="4"><b>TOTAL SETORAN + KASIR MODAL</b></td>
+		<td align="right">
+			<b>{VTOTAL_SETORANMODAL}</b>
+		</td>
+	</tr>	
+
+</table>
+
+<!-- end kasir_tambah_setoran_kasir_xls.html -->

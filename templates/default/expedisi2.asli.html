@@ -1,0 +1,183 @@
+<!-- start expedisi -->
+<!--META http-equiv="refresh" content="30;URL={URL}index.php?mod=expedisi&cmd=view_patient_list&SID"-->
+<script language="JavaScript">
+
+function rst()
+{
+	frm.pid.value = '';
+	frm.nama.value = '';
+}
+
+function eksekusistatus(link){
+    window.location.replace(link);
+}
+
+function band(id)
+{
+	//a=prompt('Jumlah label yang akan di cetak ?','');	
+	NewWindow('?mod=wirstband2&regpid=' + id + '&{SID}','wirstband','800','600','yes');
+	return false;
+}
+function cekisi(link,pid,regpid,msg){
+   // alert(link+'===='+pid);
+	//return false;
+	if (confirm(msg))
+	{
+	$.ajax({
+        url : "index.php?mod=expedisi&cmd=cek_total_regpasien",
+        type: "POST",
+        data: { pid: pid, regpid: regpid },
+        success: function(data){
+            if(data=='1'){
+                window.location.replace(link);
+            }else{
+                NewWindow('?mod=expedisi2&cmd=view_patient_list_personal&pid=' + pid + '','pasien_status','1000','400','yes');
+            }
+        }
+    });
+	}
+	else
+	{return false;}
+}
+function cekALLisi(msg)
+{
+	//alert(link+'  Kirim Juragan ?');
+	if (confirm(msg))
+	{	
+		document.frmlist.submit();
+	}
+	else
+	{return false;}
+	
+	
+}
+
+function changeTipeRawat(val)
+{
+	if(val=='f') {
+		document.getElementById('span_label_poli').style.display = '';
+		document.getElementById('span_poli').style.display = '';
+	} else {
+		document.getElementById('span_label_poli').style.display = 'none';
+		document.getElementById('span_poli').style.display = 'none';
+	}
+}
+</script>
+<body onLoad="changeTipeRawat('{VAL}');">
+<h1>{EKSPEDISI_REKAM_MEDIS(STATUS_DI_LUAR)}</h1>
+<center>
+<form name="frm" id="frm" method="get">
+<input type="hidden" name="mod" value="expedisi" />
+<input type="hidden" name="cmd" value="view_patient_list" />
+<table width="100%" align="center" cellpadding="0" cellspacing="1" id="tbl_normal">
+<tr>
+  <td class="label">Medical Record ID</td>
+  <td><input name="pid" type="text" class="textbox" id="pid" value="{VPID}" /></td>
+  <td class="label">{Nama}</td>
+  <td><input name="nama" type="text" class="textbox" id="nama" value="{VNAMA}"  /></td>
+</tr>
+<tr> 
+  <td class="label" width="100px">{Tipe Rawat}</td>
+  <td width="230px">{cbTipeRawat}</td>
+  <td class="label" width="100px"><span id="span_label_poli">Poliklinik</span></td>
+  <td width="230px"><span id="span_poli">{CMBPOLI}</span></td>
+</tr>
+<tr>
+  <td class="label">{Status Rekam Medis}</td>
+  <td>{cbStatusRM}</td>
+  <td class="label">&nbsp;</td>
+  <td>&nbsp;</td>
+</tr>
+</table>
+<input type="submit" name="Submit" value="{Cari}" class="buttons" />
+<input name="bExcel" type="button" id="bExcel" value="Export To Excel" onClick="window.location.replace('?mod=expedisi_exc&cmd=view_patient_list&pid='+frm.pid.value+'&nama='+frm.nama.value+'&is_inpatient='+frm.is_inpatient.value+'&did='+frm.did.value+'&file_status='+frm.file_status.value+'&exc=t&{SID}');" />
+<input name="bPrint" type="button" id="bPrint" value="Print" onClick="window.location.replace('?mod=expedisi_exc&cmd=view_patient_list&pid='+frm.pid.value+'&nama='+frm.nama.value+'&is_inpatient='+frm.is_inpatient.value+'&did='+frm.did.value+'&file_status='+frm.file_status.value+'&prn=t&{SID}');" />
+</form>
+</center>
+<form name="frmlist" id="frmlist" method="post" action="?mod=expedisi&cmd=update_file_status_all&is_kirim={VKIRIM}&{SID}">
+<div class="tableLegend">
+<img src="images/icon/data_medis.gif" border="0" width="16" /> {Cetak_R2K} &nbsp;&nbsp;
+<img src="images/icon/i07_1.gif" border="0" width="16" /> {Di_Kirim_Ke_Poli_Bersangkutan} &nbsp;&nbsp;
+<img src="images/icon/i07_3.gif" border="0" width="16" /> {Tutup_Kunjungan} &nbsp;&nbsp;
+<img src="images/icon/discharge.gif" border="0" width="16" /> {Label_Identitas}  &nbsp;&nbsp; 
+<img src="images/icns/edit.gif" border="0" width="16" /> {Daftar_ICD} <br />
+</div>
+<div class="listing">
+<table width="100%" border="1" cellpadding="2" cellspacing="0">
+  <thead>
+  <tr> 
+    <th width="3%">NO</th>
+    <th width="7%">No. RM</th>
+    <th width="15%">{Nama_Pasien}</th>
+    <th width="10%">{Tgl.Masuk}</th>
+    <th width="16%">{Poli}</th>
+    <th width="5%">{Ruang}</th>
+    <th width="5%">{Kelas}</th>
+    <th width="17%">{Dokter}</th>
+    <th width="10%">{DIPINJAM}</th>
+    <th width="10%">{JAM_KELUAR}</th>
+    <th width="10%">{Fungsi}&nbsp;&nbsp;&nbsp;{ST}<span style="width: 700px;">
+      
+    </span></th>
+  </tr>
+  </thead>
+  <tbody>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr> 
+    <td align="center" bgcolor="{VBGCOLOR}">{VNO}</td>
+    <td align="center" bgcolor="{VBGCOLOR}"><strong>{VNORM}</strong>&nbsp;</td>
+    <td align="left" bgcolor="{VBG}"><a href="{HREF}" onClick="">{VSEX} {VNAMA} </a>&nbsp;</td>
+    <td align="center" bgcolor="{VBGCOLOR}" nowrap> {VTGLM}&nbsp;</td>
+    <td align="center" bgcolor="{VBGCOLOR}">{VPOLI}&nbsp;</td>
+    <td align="center" bgcolor="{VBGCOLOR}">{VRUANG}&nbsp;</td>
+    <td align="center" bgcolor="{VBGCOLOR}">{VKELAS}&nbsp;</td>
+    <td align="center" bgcolor="{VBGCOLOR}">{VDOK}&nbsp;</td>
+    <td align="center" bgcolor="{VBGCOLOR}">{VDIPINJAM}</td>
+    <td align="center" bgcolor="{VBGCOLOR}">{VJAM_KELUAR}</td>
+    <td align="center" bgcolor="{VBGCOLOR}"><img src="images/icon/data_medis.gif" border="0" width="16" onClick="popFullScreen2(this.href='?mod=patient_icd&pid={VPID}&regpid={VREGPID}&did={VDID}&{SID}');return false;" style="cursor: pointer;"/> {VFUNC}&nbsp;
+    <input type="hidden" name="did[{VNO}]" id="did[{VNO}]" value="{VDID}">
+    <input type="hidden" name="regpid[{VNO}]" id="regpid[{VNO}]" value="{VREGPID}">
+    <input type="hidden" name="pid[{VNO}]" id="pid[{VNO}]" value="{VPID}">
+    <input type="hidden" name="fs[{VNO}]" id="fs[{VNO}]" value="{VFS}">
+    <input type="hidden" name="fsr[{VNO}]" id="fsr[{VNO}]" value="{VFSR}">
+    <input type="hidden" name="is_inp[{VNO}]" id="is_inp[{VNO}]" value="{VISNP}">
+    </td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  </tbody>
+  <tfoot>
+  <tr><td colspan="12">{PREVNEXT}</td></tr>
+  </tfoot>
+</table>
+</div>
+</form>
+<table width="95%" border="0" cellpadding="2" cellspacing="1" style="font-family: sans-serif; font-size: x-small;">
+<tr><td>&nbsp;</td>
+
+    <td width="15%" valign="top">
+    <table border="0" align="center" cellpadding="2" cellspacing="2">
+    <tr><td style="border: 1px solid #50274D; background: #FFAA00;" width="20px">&nbsp;</td>
+        <td>{Pasien_Baru} </td></tr>
+    <tr><td style="border: 1px solid #50274D; background: #A4A4A4;">&nbsp;</td>
+        <td>{Pasien_Lama} </td></tr>
+    </table>
+    </td>
+    
+    <td>
+    <table border="0" align="center" cellpadding="2" cellspacing="2">
+    <tr><td width="20px" style="border: 1px solid #50274D; background: #FFFFFF;">&nbsp;</td>
+        <td>{Pasien_Batal_Registrasi}  </td></tr>
+    <tr><td style="border: 1px solid #50274D; background: #CCFFCC;">&nbsp;</td>
+        <td>{Dikirim_Ke_Poli_Bersangkutan} </td></tr>
+    <tr><td style="border: 1px solid #50274D; background: #99CCFF;">&nbsp;</td>
+        <td>{Sudah_Diterima_oleh_Poli_Bersangkutan} </td></tr>
+    <tr><td style="border: 1px solid #50274D; background: #FFCCCC;">&nbsp;</td>
+        <td>{Belum_terima_dari_Poli_Bersangkutan} </td></tr>
+    <tr><td style="border: 1px solid #50274D; background: #FF0000;">&nbsp;</td>
+        <td>{File_Tidak_Ada_di_Rekam_Medis} </td></tr>
+    </table>
+    </td>
+</tr>
+</table>
+
+<!-- end expedisi -->

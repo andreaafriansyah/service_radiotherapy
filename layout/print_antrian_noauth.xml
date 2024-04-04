@@ -1,0 +1,10 @@
+<?xml version="1.0"?>
+<layout>
+<top>
+<part type="graphical" name="blank" sub="blank" />
+</top>
+<mid>
+<part type="graphical" name="person.patient" sub="print_antrian" />
+</mid>
+<low><part type="graphical" name="blank" sub="" /></low>
+</layout>

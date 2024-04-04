@@ -1,0 +1,119 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<!-- start detail.html -->
+<html>
+<head>
+<title>teraMedik : Healthcare Informatics</title>
+<meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1" />
+ <!-- start head.html -->
+
+    <!-- B: V3 -->
+	<style type="text/css">
+      @import url("assets/styles/reset.css");
+      @import url("assets/styles/frame.css");
+    </style>
+	<style type="text/css" media="print">
+      @import url("assets/styles/print.css");
+    </style>
+    <link title=win2k-1 media=all href="images/calendar2-blue.css" type=text/css rel=stylesheet>
+    
+	<script src="images/calendar2.js" type="text/javascript"></script>
+    <script src="images/calendar2-en.js" type="text/javascript"></script>
+    <script src="images/calendar2-start.js" type="text/javascript"></script>
+    <script src="images/adm.js"></script>
+    <script language="JavaScript" src="images/popUp.js"></script>
+    
+    <script type="text/javascript" src="assets/scripts/jquery.js" language="javascript"></script>
+    <!--script type="text/javascript" src="assets/scripts/jquery-1.4.2.min.js" language="javascript"></script-->
+    <script type="text/javascript" src="assets/scripts/freezetables.js" language="javascript"></script>
+    <script type="text/javascript" src="assets/scripts/droppy.js" language="javascript"></script>
+    <script type="text/javascript" src="assets/scripts/jquery.json-2.2.js"></script>
+	<script type="text/javascript" src="assets/scripts/jquery.hotkeys.js"></script>
+	<!--script type="text/javascript" src="assets/scripts/shortcut.js" language="javascript"></script-->
+	<script type="text/javascript" src="assets/scripts/jquery.validate.js"></script>
+		
+	<!-- auto complete text box -->
+    <script src="assets/scripts/bsn.AutoSuggest_2.1.3.js"></script>
+    <link rel="stylesheet" type="text/css" href="assets/styles/autosuggest_inquisitor.css">
+	
+    <link rel="stylesheet" href="assets/styles/autocomplete_cx.css" type="text/css" />
+    <script type="text/javascript" src="assets/scripts/autocomplete_custom_by_cx.js"></script>
+    <script type="text/javascript" src="assets/base/scripts/system/jquery.easymenu.js"></script>
+    <script type="text/javascript">
+    
+      window.onload = function(){
+        $("tr:nth-child(even)").addClass("even");
+        $("tr:nth-child(odd)").addClass("odd");
+      };
+    
+      $(document).ready(function() {
+        $('.submenu').droppy();
+            $("#listing tr:odd").addClass("odd"); 
+            $("#listing tr:even").addClass("even"); 	
+      });
+    </script>
+    <!-- E: V3 -->
+    
+<!-- end head.html -->
+
+</head>
+<body>
+
+  
+
+ <!-- start one_var -->
+<!-- start one_var -->
+<!-- end one_var -->
+<!-- start one_var -->
+
+	  <script language="javascript">
+		function do_submit_form(frm)
+		{
+		if (!checkBlankText(frm.gcid)) return false;
+if (!checkBlankText(frm.from_date)) return false;
+if (!checkBlankText(frm.xrate)) return false;
+			if (confirm('Save Data ?')) frm.submit();
+		}
+		</script>
+<center>
+<FORM METHOD="POST" ACTION={ACTION} name="auto_frm">
+<TABLE bordercolor='#8CACBB' CELLPADDING='3' cellspacing='1' width="50%" id="normaltext" style="margin-top:50px;">
+<TR>
+<TD align=left class="rowB" width="1%" nowrap="nowrap">Currency :</TD>
+<TD align=left class="rowA">
+{MATA}
+</TD></TR>
+<TR >
+<TD align=left class="rowB" width="1%" nowrap="nowrap">From Date :</TD>
+<TD align=left class="rowA"> 
+<input type='text' name='from_date' id='from_date' class="formfield" value="{FROM}">
+<img width="16" height="16" border="0" align="top" onClick="return showCalendar('from_date', 'y-mm-dd')" src="images/date_picker.gif"/><em>Format: yyyy-mm-dd</em> </TD></TR>
+<TR >
+<TD align=left class="rowB" width="1%" nowrap="nowrap">Until Date :</TD>
+<TD align=left class="rowA">
+<input type='text' name='until_date' id='until_date' class="formfield" value="{UNTILL}">
+<img width="16" height="16" border="0" align="top" onClick="return showCalendar('until_date', 'y-mm-dd')" src="images/date_picker.gif"/> <em>Format: yyyy-mm-dd</em> </TD>
+</TR>
+<TR >
+<TD align=left class="rowB" width="1%" nowrap="nowrap">Rate :</TD>
+<TD align=left class="rowA"> 
+<input type='text' name='xrate' class=formfield value="{RATE}" size="40"> </TD></TR>
+<input type=hidden name='gcrid' value='{GCRID}'>
+</TABLE><br>
+						<div id="fm-submit">
+						<div align="left">
+							<input type='button' class="btn btn-primary" value='Save' class='buttons' onClick="do_submit_form(auto_frm);" style="width: 80px"> &nbsp;&nbsp;&nbsp;
+							<input type='button' class="btn btn-primary" value='Cancel' class='buttons' onClick="window.history.back(-1);" style="width: 80px">
+		    		</div>
+						</div>  
+			</form>
+</center>
+		
+		
+<!-- end one_var -->
+<!-- end one_var --> 
+
+  
+
+</body>
+</html>
+<!-- end detail.html -->

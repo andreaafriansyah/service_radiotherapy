@@ -1,0 +1,107 @@
+<!-- start kasir_list_transaksi_misc_edit_excel -->
+<link href="images/print.css" rel="stylesheet" type="text/css">
+<div class="print">
+<h1>
+  {DAFTAR TRANSAKSI LAIN-LAIN MASUK DI KASIR}
+  <span>{TGL1} - {TGL2}<br />
+		{V_COMP_CITY}, {V_NOW}<br />
+        <strong>{VOP}</strong>
+	</span>
+</h1>
+</div>
+
+<table width="100%">
+  <tr> 
+    <td height="167" colspan="2">
+		<TABLE width="100%" >
+        <TR >
+          <TH width="25" height="30" >No.</TH>
+          <TH width="70" >{Petugas}</TH>
+          <TH width="70" >{No.Reg}</TH>
+          <TH width="70" height="30" >{Bill No.}</TH>
+          <TH width="120" height="30" >{Tanggal}</TH>
+          <TH width="54" height="30" >{No.RM}</TH>
+          <TH width="190" height="30" >{Nama Pasien}</TH>
+          <TH width="150" >{Doc_Name}</TH>
+          <TH width="200" height="30" >{Keterangan}</TH>
+          <TH width="160" >{Note}</TH>
+          <TH width="90" >{Amount}</TH>
+          <TH width="90" >coaid</TH>
+          <TH width="90" >coaid cost </TH>
+          <TH width="90" >coaid charges </TH>
+          <TH width="90" >{Doc_Name}(Edit)</TH>
+          <TH width="90" >Doctor fee </TH>
+          </TR>
+        
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        {PBREAK} 
+        <TR bgcolor="{TRCOLOR}">
+          <TD align="center"><font size="1" face="Arial, Helvetica, sans-serif">{VURUT}</font></TD>
+          <TD align="center" nowrap="nowrap"><font size="1" face="Arial, Helvetica, sans-serif">{VPETUGAS}</font></TD>
+          <TD align="center" nowrap="nowrap"><font size="1" face="Arial, Helvetica, sans-serif">{VNO_VISIT}</font></TD>
+          <TD height="15" align="center" nowrap="nowrap"><font size="1" face="Arial, Helvetica, sans-serif">{VBILL_NO}</font></TD>
+          <TD align="center" nowrap><font size="1" face="Arial, Helvetica, sans-serif">{VTGL}</font></TD>
+          <TD align="center" nowrap="nowrap"><font size="1" face="Arial, Helvetica, sans-serif">{VPID}</font></TD>
+          <TD align="left"><font size="1" face="Arial, Helvetica, sans-serif">{VPASIEN}</font></TD>
+          <TD align="left"><font size="1" face="Arial, Helvetica, sans-serif">{VDOC_NAME}</font></TD>
+          <TD align="left"><font size="1" face="Arial, Helvetica, sans-serif">{VKET}</font></TD>
+          <TD><font size="1" face="Arial, Helvetica, sans-serif">{VNOTE}</font></TD>
+          <TD align="right" nowrap="nowrap"><font size="1" face="Arial, Helvetica, sans-serif">            
+          {V_AMOUNT}</font></TD>
+          <TD nowrap="nowrap"><div id="div_coaid[{BPRID}]">{COA}</div>
+            </TD>
+          <TD nowrap="nowrap"><div id="div_coaid_co[{BPRID}]">{COA_CO}</div>
+            </TD>
+          <TD nowrap="nowrap"><div id="div_coaid_ch[{BPRID}]">{COA_CH}</div>
+            </TD>
+          <TD nowrap="nowrap"><div id="div_doctor_id[{BPRID}]">{VDOC_ID}
+            
+          </div></TD>
+          <TD align="right" nowrap="nowrap">
+						<!--<input name="cost_dr[{BPRID}]" type="text" id="cost_dr[{BPRID}]" value="{COST_DR}" onkeyup="checkval_dr({BPRID})" size="17" style="text-align:right"/>-->
+						<div id="div_cost_dr[{BPRID}]">			  
+					  {COST_DR}</div></TD>
+          </TR>
+        <!-- END DYNAMIC BLOCK: row -->
+        <TR > 
+        <TD height="25" colspan="9" align="right" valign="bottom"><font size="1" face="Arial, Helvetica, sans-serif">{JUMLAH}({Halaman_ini})</font></TD>
+          <TD align="right" valign="bottom" nowrap="nowrap">&nbsp;</TD>
+          <TD align="right" valign="bottom" nowrap="nowrap"><font size="1" face="Arial, Helvetica, sans-serif">Rp. {V_TOT_AMOUNT}</font></TD>
+          <TD align="right" valign="bottom" nowrap="nowrap">&nbsp;</TD>
+          <TD align="right" valign="bottom" nowrap="nowrap">&nbsp;</TD>
+          <TD align="right" valign="bottom" nowrap="nowrap">&nbsp;</TD>
+          <TD align="right" valign="bottom" nowrap="nowrap">&nbsp;</TD>
+          <TD align="right" valign="bottom" nowrap="nowrap">&nbsp;</TD>
+          </TR>
+        <TR > 
+          <TD height="15" colspan="9" align="right">&nbsp;</TD>
+          <TD align="right">&nbsp;</TD>
+          <TD align="right">&nbsp;</TD>
+          <TD align="right">&nbsp;</TD>
+          <TD align="right">&nbsp;</TD>
+          <TD align="right">&nbsp;</TD>
+          <TD align="right">&nbsp;</TD>
+          <TD align="right">&nbsp;</TD>
+          </TR>
+        <TR > 
+          <TD height="25" colspan="9" align="right" valign="bottom"><font size="1" face="Arial, Helvetica, sans-serif">{JUMLAH}({Semua})</font></TD>
+          <TD align="right" valign="bottom">&nbsp;</TD>
+          <TD align="right" valign="bottom"><font size="1" face="Arial, Helvetica, sans-serif">Rp. {V_TOT_ALL}</font></TD>
+          <TD align="right" valign="bottom">&nbsp;</TD>
+          <TD align="right" valign="bottom">&nbsp;</TD>
+          <TD align="right" valign="bottom">&nbsp;</TD>
+          <TD align="right" valign="bottom">&nbsp;</TD>
+          <TD align="right" valign="bottom">&nbsp;</TD>
+          </TR>
+				<!-- BEGIN DYNAMIC BLOCK: modal -->
+				<!-- END DYNAMIC BLOCK: modal -->
+      </TABLE></td>
+  </tr>
+</table>
+
+<br>
+<div id="divButtons" align="center" style="width:2135px">{Halaman} {PAGE} {dari} {PAGES}<br>{PREVNEXT}
+<br>
+<br>
+</div>
+<!-- end kasir_list_transaksi_misc_edit_excel -->

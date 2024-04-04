@@ -1,0 +1,331 @@
+<!-- start patient_discharge_auth2_baru.html -->
+<script language="javascript">
+function checkform(frm)
+{
+  var cek_ranap = document.getElementById('cek_ranap').value;
+  var status   = document.frmq.reg_status.value;//icep 040314
+
+  if(status=='rujuk' && $("#nama_luar").val()=='' && $("#telp_luar").val()=='' && $("#textarea").val()==''){
+    alert('Keterangan (dirujuk) harus di isi (Nama, No. Tlp, Alamat) !');
+    return false;
+  }
+  
+  if(cek_ranap == 't')
+  {
+        if((!document.getElementById('patient_in0').checked) && (!document.getElementById('patient_in1').checked)){
+            alert('Apakah pasien masih di ruangan atau tidak ?');
+            return false;
+        }
+    
+    if((!document.getElementById('resep_done1').checked) && (!document.getElementById('resep_done2').checked)){
+            alert('Apakah Resep Pasien, Resep Pulang/Retur Resep Sudah Semua ?');
+            return false;
+        }
+        //else{
+        //    document.getElementById('dologin').value = 't';
+        //    document.forms["frmq"].submit();
+        //}
+  }
+  //add icep 040314
+  if((status=='dead') && (!document.getElementById('jkematian0').checked) && (!document.getElementById('jkematian1').checked)){
+            alert('Pilih salah satu jenis kematian ?');
+            return false;
+        }
+  //alert('stop heula');return false;
+  if (document.frmq.reg_status.value == '')
+  {
+        alert('Pilih Salah Satu Alasan Keluar Pasien');
+        return false;
+  }
+  else
+  {
+      document.getElementById('dologin').value = '{LOGIN}';
+       frmq.submit();
+  }
+}
+function is_entering(obj)
+{
+  if (obj.checked)
+  {
+    selectCombo(document.frmq.reg_status,'inpatient');
+  }
+  return true;
+}
+
+
+
+
+
+function select_ubah()
+{
+var status   = document.frmq.reg_status.value;  
+
+$("#keter_rujuk1").css("display","none");
+$("#keter_rujuk2").css("display","none");
+
+if(status=='sembuh'){
+  document.getElementById('radio').checked= true;
+  document.getElementById('meninggal').style.display = 'none';  
+  document.getElementById('ket_meninggal').style.display = 'none';
+  document.getElementById('js_kematian').style.display = 'none';//icep 040314
+}else if(status=='dead'){   
+
+  var tgl_reg     = document.getElementById('tgl_reg').value;
+  var tgl_keluar    = document.getElementById('tgl_keluar').value;
+  tgl_reg       = tgl_reg.split('-');
+  tgl_keluar      = tgl_keluar.split('-');
+  var tgl_reg     = new Date(parseInt(tgl_reg[2]),parseInt(tgl_reg[1]),parseInt(tgl_reg[0]));//document.getElementById('tgl_reg').value;
+  var tgl_keluar      = new Date(parseInt(tgl_keluar[2]),parseInt(tgl_keluar[1]),parseInt(tgl_keluar[0]));
+    var one_day=1000*60*60*24;
+  var date1_ms = tgl_reg.getTime();
+    var date2_ms = tgl_keluar.getTime();
+  var difference_ms = date2_ms - date1_ms;
+    var selisih  = Math.round(difference_ms/one_day); 
+  document.getElementById('meninggal').style.display = '';  
+    document.getElementById('ket_meninggal').style.display = '';
+    document.getElementById('js_kematian').style.display = '';//icep 040314
+  
+  if(selisih < 48){
+      document.getElementById('radio5').checked= true;
+    }else{
+      document.getElementById('radio4').checked= true;  
+    }
+
+}else if(status=='rujuk'){
+
+  document.getElementById('meninggal').style.display = 'none';  
+  document.getElementById('radio2').checked= true;
+  document.getElementById('ket_meninggal').style.display = 'none';
+  document.getElementById('js_kematian').style.display = 'none';//icep 040314
+
+    $("#text_ket").html("Keterangan (dirujuk)");
+    $("#ket").val("");
+    $('#plid').val('');
+    $('#nama_luar').val('');
+    $('#telp_luar').val('');
+    $('#textarea').val('');
+
+    // S: RUJUK RASA PENDAFTARAN ADOPSI RS MATA YAP 02-08-2016
+    $("#keter_rujuk1").css("display","");
+    $("#keter_rujuk2").css("display","");
+    var id_luar = $("#id_luar option:selected").val();
+
+    $.post('?mod=person_cmd&cmd=get_perujuk', {id_luar:id_luar},
+        function (data) {
+          $('#perujuk_luar').html(data[0].combo);
+        }, 'json'
+      );
+    // E: RUJUK RASA PENDAFTARAN ADOPSI RS MATA YAP 02-08-2016
+}else if(status=='pulang_paksa'){
+
+  document.getElementById('meninggal').style.display = 'none';  
+    document.getElementById('radio').checked= false;
+    document.getElementById('radio2').checked= false;
+    document.getElementById('radio3').checked= false;
+    document.getElementById('radio4').checked= false;
+    document.getElementById('radio5').checked= false;
+    document.getElementById('ket_meninggal').style.display = 'none';
+    document.getElementById('js_kematian').style.display = 'none';//icep 040314
+}else if(status=='tidak_tahu'){
+
+  document.getElementById('meninggal').style.display = 'none';  
+    document.getElementById('radio').checked= false;
+    document.getElementById('radio2').checked= false;
+    document.getElementById('radio3').checked= false;
+    document.getElementById('radio4').checked= false;
+    document.getElementById('radio5').checked= false;
+    document.getElementById('ket_meninggal').style.display = 'none';
+    document.getElementById('js_kematian').style.display = 'none';//icep 040314
+
+}else{
+
+  document.getElementById('meninggal').style.display = 'none';  
+    document.getElementById('radio').checked= false;
+    document.getElementById('radio2').checked= false;
+    document.getElementById('radio3').checked= false;
+    document.getElementById('radio4').checked= false;
+    document.getElementById('radio5').checked= false; 
+    document.getElementById('ket_meninggal').style.display = 'none';
+    document.getElementById('js_kematian').style.display = 'none';//icep 040314
+}
+/*
+  if (document.frmq.reg_status.value == 'inpatient')
+  {
+    document.frmq.is_enter.checked = true;
+  }
+  else
+  {
+    document.frmq.is_enter.checked = false;
+  }
+  return true;
+  */
+}
+
+// S: RUJUK RASA PENDAFTARAN ADOPSI RS MATA YAP 02-08-2016
+$(document).ready(function() {
+  $('#id_luar').change(function() {
+      var id_luar = $("#id_luar option:selected").val(); console.log(id_luar);
+    $.post('?mod=person_cmd&cmd=get_perujuk', {id_luar:id_luar}, 
+      function(data) {
+        $('#perujuk_luar').html(data[0].combo);
+        
+        $('#plid').val('');
+        $('#nama_luar').val('');
+        $('#telp_luar').val('');
+        $('#textarea').val('');
+      }, 'json'
+    );
+  });
+});
+
+function get_perujuk(id)
+{
+  $.post('?mod=person_cmd&cmd=get_info_perujuk', {id_perujuk_luar:id}, 
+    function(data) {
+      $('#plid').val(data[0].plid);
+      $('#nama_luar').val(data[0].nama_luar);
+      $('#telp_luar').val(data[0].telp_luar);
+      $('#textarea').val(data[0].alm_luar);
+      
+      return false;
+    }, 'json'
+  );
+  
+  return false;
+}
+</script>
+wawaw
+<h1>{TITLE}</h1>
+<div class="alert">{ALERTMSG}</div>
+<p>{ERRMSG}</p>
+<form action="?mod={HREF}&pid={PID}&regpid={REGPID}" method="post" enctype="multipart/form-data" name="frmq" id="frmq" onsubmit="checkform(this.frmq);return false;">
+
+  <table width="100%">
+    <tr>
+      <td class="label">Info Tanggal Registrasi</td>
+      <td ><input type='text' class='textbox' name="date_time2" value="{REGDATE}" id="tgl_reg" size='11' maxlength='10' readonly="readonly" />
+            /
+            
+            <input type="text" id="jam" value="{HOURS2}"  readonly="readonly" size="2"/> : 
+            <input type="text" id="menit" value="{MINUTE2}" readonly="readonly" size="2" />
+</td>
+    </tr>
+    <tr> 
+      <td class="label" width="50%">{REASON}</td>
+      
+<td > {VREASON} </td>
+    </tr>
+    <tr {display} style="display:none"> 
+      <td class="label" >{Langsung Masuk Rawat Inap} ? </td>
+      <td > <input type="checkbox" name="is_enter" value="inpatient" onClick="return is_entering(this);"> 
+      {YA}        </td>
+    </tr>
+    <tr id="meninggal" style="display:none">
+      <td class="label">{TGL_KELUAR}</td>
+      <td><input type='text' class='textbox' name="date_time" value="{VDISCHARGE_DATE}" size='11' maxlength='10' readonly id="tgl_keluar"  onchange="select_ubah();"/>
+      <img src="images/date_picker.gif" width="16" align="top" onclick="return showCalendar('date_time', 'dd-mm-y');" /> / 
+      <select name="hour" id="hour">{HOURS}</select>:<select name="minute" id="minute">{MINUTE}</select></td>
+    </tr>
+
+    <tr id="ket_meninggal" style="display:none" > 
+        <td class="label">{KET}</td>
+        <td><input type="text"  name="ket" id="ket" size="50" /></td>
+    </tr>
+
+    <!-- S: RUJUK RASA PENDAFTARAN ADOPSI RS MATA YAP 02-08-2016 -->
+    <tr id="keter_rujuk1" style="display: none;">
+        <td class="label">{{Keterangan (dirujuk)}}</td>
+        <td>
+            <div style="float: left;">{VRJK_LUAR}</div>
+            <div id="perujuk_luar"></div>
+        </td>
+    </tr>
+    <tr id="keter_rujuk2" style="display: none;">
+        <td class="label"></td>
+        <td>
+            <div style="float: left;" id="alm_luar" name="alm_luar"> 
+                <input type="hidden" name="plid" id="plid" value="{VPLID}">
+                <table width="100%"  cellspacing="0" style="font-size: 0.7em;" >
+                  <tr>
+                    <td width="70" class="label">{{Nama}}</td>
+                    <td ><input name="nama_luar" id="nama_luar" type="text" size="40" value="" style="width: 300px;" /></td>
+                  </tr>
+                  <tr>
+                    <td width="70" class="label">{{No. Telp}}</td>
+                    <td ><input name="telp_luar" type="text" id="telp_luar" style="width: 300px;" value="" size="40" /></td>
+                  </tr>
+                  <tr>
+                    <td class="label">{{Alamat}}</td>
+                    <td ><textarea name="alm_luar" id="textarea" cols="40" rows="4" style="width: 300px;"></textarea></td>
+                  </tr>
+                </table>
+                </div>
+        </td>
+    </tr>
+    <!-- E: RUJUK RASA PENDAFTARAN ADOPSI RS MATA YAP 02-08-2016 -->
+
+        <tr> 
+            <td class="label">{PASSWD}</td>
+            <td><input type="password"  name="pass" id="pass" onkeypress="if(event.keyCode == 13){go_enter(this.form);}"></td>
+        </tr>
+        <tr>
+          <td valign="top" class="label">{Keadaan Keluar}</td>
+          <td valign="top"><table width="100%" border="0" cellspacing="0" cellpadding="0">
+            <tr>
+              <td width="1"><input type="radio" name="keadaan_keluar" id="radio" value="1" /></td>
+              <td><strong>{Sembuh}</strong></td>
+            </tr>
+            <tr>
+              <td>&nbsp;</td>
+              <td><strong>{Belum Sembuh}</strong></td>
+            </tr>
+            <tr>
+              <td>&nbsp;</td>
+              <td><input type="radio" name="keadaan_keluar" id="radio2" value="2" /> 
+                {Membaik}</td>
+            </tr>
+            <tr>
+              <td>&nbsp;</td>
+              <td><input type="radio" name="keadaan_keluar" id="radio3" value="3" />
+{Memburuk}</td>
+            </tr>
+            <tr>
+              <td><input type="radio" name="keadaan_keluar" id="radio4" value="4" /></td>
+              <td><strong>{Mati} &gt; {48 jam}</strong></td>
+            </tr>
+            <tr>
+              <td><input type="radio" name="keadaan_keluar" id="radio5" value="5" /></td>
+              <td><strong>{Mati} &lt; {48 jam}</strong></td>
+            </tr>
+          </table></td>
+        </tr>
+        <tr {display2}>
+            <td class="label">{Pasien masih di ruangan}</td>
+            <td>
+            <label><input type="radio" name="patient_in" id="patient_in0" value="t" /> {Yes}</label>
+            <label><input type="radio" name="patient_in" id="patient_in1" value="f" /> {No}</label>
+            </td>
+        </tr>
+        <tr {display2}>
+            <td class="label">Resep Pasien, Resep Pulang/Retur Resep Sudah Semua</td>
+            <td>
+            <label><input type="radio" name="resep_done" id="resep_done1" value="t" /> {Yes}</label>
+            <label><input type="radio" name="resep_done" id="resep_done2" value="f" /> {No}</label>
+            </td>
+        </tr>
+        <tr id="js_kematian" style="display:none">
+            <td class="label">{Jenis Kematian}</td>
+            <td>
+            <label><input type="radio" name="jkematian" id="jkematian0" value="DOA" /> {DOA}</label>
+            <label><input type="radio" name="jkematian" id="jkematian1" value="DNR" /> {DNR}</label>
+            </td>
+        </tr>
+  </table>
+<input type="hidden"  name="act_ref" value="{VACT_REF}"> 
+    <input type="hidden"  name="romid" value="{V_ROMID}"> 
+    <input type="hidden" name="special_id" value="{VSPECIAL_ID}">
+    <input type="submit"  name="dologin" value="{LOGIN}">&nbsp;&nbsp;
+    <input type="button"  name="doclose" value="{CLOSE}" onClick="window.close();return false;"><br>
+    <input type="hidden" name="cek_ranap" id="cek_ranap" value="{vcek_ranap}" />
+</form>
+<!-- end patient_discharge_auth2.html -->

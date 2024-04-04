@@ -1,0 +1,50 @@
+<!-- START: bpjs/eclaim_detail_billing.html -->
+
+<div class="general-container">
+    <div class="header">{{Detail Transaksi}}</div>
+    <table class="typ1 strp" width="100%">
+        <thead>
+            <tr>
+                <th>{{Tgl Transaksi}}</th>
+                <th>{{Nomor Bill}}</th>
+                <!--th>{{Kode Layan}}</th-->
+                <th>{{Nama Layan}}</th>
+                <th>{{Tarif - Diskon}}</th>
+                <th>{{Tarif Coding}}</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr>
+                <td align="center">{vtgl_trans}</td>
+                <td align="center">{vno_bill}</td>
+                <!--td align="center">{vkode_layan}</td-->
+                <td>{vnama_layan}</td>
+                <td align="right">{vtarif_bill}</td>
+                <td align="right">{vtarif_coding}</td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+        <tfoot>
+            <tr>
+                <td align="right" colspan="4"><b>{{Total Transaksi}} :</b></td>
+                <td align="right"><b>{vtot_tarif_bill}</b></td>
+            </tr>
+            <tr>
+                <td align="right" colspan="4"><b>{{INACBG'S}} :</b></td>
+                <td align="right"><b>{vtot_tarif_inacbg}</b></td>
+            </tr>
+            <tr>
+                <td align="right" colspan="4"><b>{{Selisih}} :</b></td>
+                <td align="right"><b>{vtot_selisih}</b></td>
+            </tr>
+            <tr>
+                <td align="right" colspan="6">
+                    <input class="btn btn-default" type="button" name="btn_close" id="btn_close" value="{{Tutup}}" onclick="window.close();" />
+                </td>
+            </tr>
+        </tfoot>
+    </table>
+</div>
+
+<!-- END: bpjs/eclaim_detail_billing.html -->

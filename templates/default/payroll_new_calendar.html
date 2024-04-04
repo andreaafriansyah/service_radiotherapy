@@ -1,0 +1,223 @@
+<!-- start new_calendar.html -->
+<script language="JavaScript">
+function updateList(){
+//	var bulan = document.CalOptions.bulan.value;
+	var tahun = document.CalOptions.tahun.value;
+	
+	document.location="?mod=payroll_calendar&cmd=list_calendar&tahun=" + tahun;
+}
+</script>
+<h1>Setup Holiday</h1>
+
+<form name="CalOptions" style="width: 200px;" class="centered">
+    <table width="100%">
+        <tr> 
+            <td width="40%" class="label">{TAHUN}</td>
+            <td>
+                <select name="tahun">
+                {TAHUN_MENUITEM}
+                </select> <input type="button" name="Submit" value="View" onClick="updateList()"> 
+            </td>
+        </tr>
+    </table>
+</form>
+            
+<div class="listing">            
+ <table width="100%">
+				<tr> 
+					<td width="8%" style="padding: 1px; font-size: 1.3em;">  
+							<table width="100%" >
+								<tr> 
+									<td width="4%" class="label" style="text-align: center;">January</td>
+								</tr>
+								<!-- BEGIN DYNAMIC BLOCK: row1 -->
+								<tr> 
+									<td align="center">{VTANGGAL1} {TDELETE}</td>
+								</tr>
+								<!-- END DYNAMIC BLOCK: row1 -->
+								<tr> 
+									<td></td>
+								</tr>
+							</table>
+						</td>
+					<td width="8%" style="padding: 1px; font-size: 1.3em;">  
+							<table >
+								<tr> 
+									<td width="4%" class="label" style="text-align: center;">February</td>
+								</tr>
+								<!-- BEGIN DYNAMIC BLOCK: row2 -->
+								<tr> 
+									<td align="center">{VTANGGAL2} {TDELETE}</td>
+								</tr>
+								<!-- END DYNAMIC BLOCK: row2 -->
+								<tr> 
+									<td height="10"></td>
+								</tr>
+							</table>
+				  </td>
+					<td width="8%" style="padding: 1px; font-size: 1.3em;">  
+							<table >
+								<tr> 
+									<td width="4%" class="label" style="text-align: center;">Maret</td>
+								</tr>
+								<!-- BEGIN DYNAMIC BLOCK: row3 -->
+								<tr> 
+									<td align="center">{VTANGGAL3} 
+											{TDELETE}</td>
+								</tr>
+								<!-- END DYNAMIC BLOCK: row3 -->
+								<tr> 
+									<td></td>
+								</tr>
+							</table>
+				  </td>
+					<td width="8%" style="padding: 1px; font-size: 1.3em;">  
+							<table width="100%" >
+								<tr> 
+								  <td width="4%" class="label" style="text-align: center;">April</td>
+								</tr>
+								<!-- BEGIN DYNAMIC BLOCK: row4 -->
+								<tr> 
+									<td align="center">{VTANGGAL4} {TDELETE}</td>
+								</tr>
+								<!-- END DYNAMIC BLOCK: row4 -->
+								<tr> 
+									<td></td>
+								</tr>
+							</table>
+				  </td>
+					<td width="8%" style="padding: 1px; font-size: 1.3em;">  
+							<table width="100%" >
+								<tr> 
+									<td width="4%" class="label" style="text-align: center;">May</td>
+								</tr>
+								<!-- BEGIN DYNAMIC BLOCK: row5 -->
+								<tr> 
+									<td align="center">{VTANGGAL5} {TDELETE}</td>
+								</tr>
+								<!-- END DYNAMIC BLOCK: row5 -->
+								<tr> 
+									<td></td>
+								</tr>
+							</table>
+				  </td>
+					<td width="8%" style="padding: 1px; font-size: 1.3em;">  
+							<table >
+								<tr> 
+									<td width="4%" class="label" style="text-align: center;">June</td>
+								</tr>
+								<!-- BEGIN DYNAMIC BLOCK: row6 -->
+								<tr> 
+									<td align="center">{VTANGGAL6} 
+											{TDELETE}</td>
+								</tr>
+								<!-- END DYNAMIC BLOCK: row6 -->
+								<tr> 
+									<td></td>
+								</tr>
+							</table>
+				  </td>
+					<td width="8%" style="padding: 1px; font-size: 1.3em;">  
+							<table >
+								<tr> 
+									<td width="4%" class="label" style="text-align: center;">July</td>
+								</tr>
+								<!-- BEGIN DYNAMIC BLOCK: row7 -->
+								<tr> 
+									<td align="center">{VTANGGAL7} {TDELETE}</td>
+								</tr>
+								<!-- END DYNAMIC BLOCK: row7 -->
+								<tr> 
+									<td></td>
+								</tr>
+							</table>
+				  </td>
+					<td width="8%" style="padding: 1px; font-size: 1.3em;">  
+							<table height="100%" >
+								<tr> 
+									<td width="4%" class="label" style="text-align: center;">Agustus</td>
+								</tr>
+								<!-- BEGIN DYNAMIC BLOCK: row8 -->
+								<tr> 
+									<td align="center">{VTANGGAL8} {TDELETE}</td>
+								</tr>
+								<!-- END DYNAMIC BLOCK: row8 -->
+								<tr> 
+									<td></td>
+								</tr>
+							</table>
+				  </td>
+					<td width="8%" style="padding: 1px; font-size: 1.3em;">  
+							<table height="100%" >
+								<tr> 
+									<td width="4%" class="label" style="text-align: center;">September</td>
+								</tr>
+								<!-- BEGIN DYNAMIC BLOCK: row9 -->
+								<tr> 
+									<td align="center">{VTANGGAL9} 
+											{TDELETE}</td>
+								</tr>
+								<!-- END DYNAMIC BLOCK: row9 -->
+								<tr> 
+									<td></td>
+								</tr>
+							</table>
+				  </td>
+					<td width="8%" style="padding: 1px; font-size: 1.3em;">  
+							<table height="100%" >
+								<tr> 
+									<td width="4%" class="label" style="text-align: center;">October</td>
+								</tr>
+								<!-- BEGIN DYNAMIC BLOCK: row10 -->
+								<tr> 
+									<td align="center">{VTANGGAL10} {TDELETE}</td>
+								</tr>
+								<!-- END DYNAMIC BLOCK: row10 -->
+								<tr> 
+									<td></td>
+								</tr>
+							</table>
+				  </td>
+					<td width="8%" style="padding: 1px; font-size: 1.3em;">  
+							<table >
+								<tr> 
+									<td width="4%" class="label" style="text-align: center;">November</td>
+								</tr>
+								<!-- BEGIN DYNAMIC BLOCK: row11 -->
+								<tr> 
+									<td align="center">{VTANGGAL11} 
+											{TDELETE}</td>
+								</tr>
+								<!-- END DYNAMIC BLOCK: row11 -->
+								<tr> 
+									<td></td>
+								</tr>
+							</table>
+				  </td>
+					<td width="8%" style="padding: 1px; font-size: 1.3em;">  
+							<table width="100%" >
+								<tr> 
+									<td width="4%" class="label" style="text-align: center;">December</td>
+								</tr>
+								<!-- BEGIN DYNAMIC BLOCK: row12 -->
+								<tr> 
+									<td align="center">{VTANGGAL12} 
+											{TDELETE}</td>
+								</tr>
+								<!-- END DYNAMIC BLOCK: row12 -->
+								<tr> 
+									<td></td>
+								</tr>
+							</table>
+				  </td>
+				</tr>
+                <tfoot>
+                	<tr>
+                    	<td colspan="12"><a href="?mod=payroll_calendar_popup&cmd=add_calendar&currMonth={VBULAN}&currYear={VTAHUN}" onClick="NewWindow(this.href, '', '400', '400','yes');return false;">Add</a></td>
+                    </tr>
+                </tfoot>
+			</table>
+			
+</div>
+
+<!-- end new_calendar.html -->

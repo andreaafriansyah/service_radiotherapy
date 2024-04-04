@@ -1,0 +1,45 @@
+<!-- START patient_check_double.html -->
+<style type="text/css">
+<!--
+.style1 {
+	color: #FF0000;
+	font-weight: bold;
+}
+-->
+</style>
+
+<div class="general-container">
+  <form class="forms">
+    <header>{TITLE}</header>
+    <div  class="messages info">
+      Pasien dengan nama <b style="font-weight: bolder; font-family: arial">'{VNAME_REAL}'</b> telah terdaftar di sistem.
+    </div>
+    <table class="typ1 strp" width="100%">
+      <thead>
+        <tr>
+          <th >{NO_RM}</th>
+          <th >{NAMA}</th>
+          <th >{TEMPAT_LAHIR}</th>
+          <th >{TGL_LAHIR}</th>
+          <th width="10%"> &nbsp; </th>
+        </tr>
+      </thead>
+      <tbody>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <tr>
+          <td>{VRM}</td>
+          <td>{VNAMA}</td>
+          <td>{VTEMPAT_LAHIR}</td>
+          <td>{VTGL_LAHIR}</td>
+          <td align="center"><input type="button" name="Button" class="btn btn-default" value="{PILIH}"  onClick="window.opener.location='?mod=patient_ops_select_diagnosa&pid={PID}&page=identity&is_janji=f&{SID}';window.close();"></td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+      </tbody>
+    </table>
+    <footer>
+      <input type="button" class="btn btn-primary" name="Button" value="Teruskan dan buat MRN baru"  onClick="window.opener.simpan_data();window.close();">
+      <input type="button" class="btn btn-danger" name="Button" value="Batalkan registrasi pasien baru"  onClick="window.opener.location='?mod=patient';window.close();">
+      <input type="button" class="btn btn-default" style="float: left;" name="Button2" value="Tutup"  onClick="window.close();">
+    </footer>
+  </form>
+</div>

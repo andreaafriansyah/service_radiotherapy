@@ -1,0 +1,69 @@
+<!-- start kr_cash_flow -->
+<div align="center">
+	<h3>Laporan Arus Kas (Cash Flow)<br>
+    {RS NAME}</h3>
+    
+  Periode Tahun {VTHN}<br>&nbsp;<br>
+  
+</div>
+<table cellspacing="0"  width="100%" >
+  <tr > 
+    <td> 
+	  <table cellspacing="0"  width="100%" >
+        <tr align="center" bgcolor="#C0C0C0"> 
+          <td  width="5" class="bgborder">No.</td>
+          <td class="bgborder1">Uraian</td>
+					<td class="bgborder">Jumlah</td>
+			<td class="bgborder2">Hasil</td>
+		</tr>
+        <tr > 
+					<td align="right" class="bgborder"><b>A</b></td>
+					<td class="bgborder1"><b>AKTIVITAS OPERASIONAL</b></td>
+          <td class="bgborder">&nbsp;</td>
+					<td align="right" class="bgborder2">&nbsp;</td>
+        </tr>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <tr > 
+          <td align="right" class="bgborder">{VNO}</td>
+          <td class="bgborder1">{VCOA}</td>
+          <td class="bgborder" align="right" >{VDESC}</td>
+          <td align="right" class="bgborder2">{SBLN}</td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+        <tr align="center" bgcolor="#C0C0C0"> 
+					<td  width="5" class="bgborder">&nbsp;</td>
+					<td class="bgborder1">Jumlah saldo kas dan bank</td>
+					<td class="bgborder" align="right" >{TOT}</td>
+					<td class="bgborder2">Saldo Tahun {VTHN}</td>
+		</tr>
+        <tr > 
+          <td colspan="4" align="right" class="bgborder1">&nbsp;</td>
+        </tr>
+      </table></td>
+	  <td width="15">&nbsp;</td>
+  </tr>
+</table>
+<br>
+<table cellspacing="0"  width="100%" >
+  <tr > 
+    <td> 
+	  <table cellspacing="0"  width="100%" >
+        <tr align="center" bgcolor="#C0C0C0"> 
+					<td colspan="3"  class="bgborder">Perhitungan Cash Flow</td>
+					<td class="bgborder2" >Keterangan</td>
+		</tr>
+
+				<!-- BEGIN DYNAMIC BLOCK: rew -->
+        <tr > 
+					<td  width="5" align="right" class="bgborder">{VNO}</td>
+					<td class="bgborder2">{VCOA}</td>
+					<td class="bgborder2" align="right" >{VDESC}</td>
+					<td class="bgborder2">{SBLN}</td>
+				</tr>
+				<!-- END DYNAMIC BLOCK: rew -->
+
+        <tr > 
+          <td colspan="4" align="right" class="bgborder1">&nbsp;</td>
+        </tr>
+</table>
+<!-- end kr_cash_flow -->

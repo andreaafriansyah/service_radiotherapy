@@ -1,0 +1,87 @@
+<!-- start list_member_mst.html -->
+<script language="javascript">
+function chkform_addform(frm)
+{
+    link = '&memname='+$("#memname").val();
+    link += '&code='+$("#code").val();
+        
+    if($("#print").val()=='t'){
+        popFullScreen('{mod_excel}&prn=t'+link);
+    }else if($("#xls").val()=='t'){
+        window.location.replace('{mod_excel}&xls=t'+link);
+    }else{
+        window.location.replace('{ACTION}'+link);    
+    }
+    
+    $("#print").val('');
+    $("#xls").val('');
+}
+
+function printPage(){
+    document.getElementById('divButtons').style.display = 'none';
+    window.print();
+    document.getElementById('divButtons').style.display = '';
+}
+</script>
+<!-- BEGIN DYNAMIC BLOCK: print -->
+<div class="print_function" id="divButtons">
+  <input type="button" value="Print"  onclick="printPage();" />
+  <input type="button" value="Close" onclick="JavaScript:window.close();" />
+</div>
+<!-- END DYNAMIC BLOCK: print -->
+<h1>{{Membership Master Data}}</h1>
+<!-- BEGIN DYNAMIC BLOCK: search -->
+<form method="POST" action="{ACTION}" name="login_form" style="width: 500px;" class="centered">
+<input type="hidden" name="xls" id="xls" value="" />
+<input type="hidden" name="print" id="print" value="" />
+  <table width="100%">
+  <tr>
+      <td class="label" width="15%">{{Member Name}}</td>
+      <td width="35%"><input type="text" name="memname" id="memname" value="{KEYMEMNAME}" style="width: 90%;" /></td>
+    </tr>
+    <tr>
+      <td width="15%" class="label">{{Code}}</td>
+      <td><input type="text" name="code" id="code" value="{KEYCODE}" style="width: 90%;" /></td>
+    </tr>
+    
+  </table>
+  <input name="login_button" type="submit"  value=" {{Show}} " onclick="document.login_form.login_button.disabled=true;document.login_form.login_button.bgcolor='#ABB4CC';document.login_form.login_button.value='PLEASE WAIT ....';document.login_form.submit();" /> &nbsp;
+  <input type="button" value=" Print "onclick="javascript:document.getElementById('print').value='t';chkform_addform(this);" /> &nbsp; 
+  <input type="button" value=" Save to excel "onclick="javascript:document.getElementById('xls').value='t';chkform_addform(this);" /> &nbsp;
+  <input type="button" value=" Add New "onclick="window.location.replace('?mod=mst_membership&cmd=detail_mst_member');" /> &nbsp;
+</form>
+<!-- END DYNAMIC BLOCK: search -->
+<div class="{listing}">
+<table width="100%" border="0" cellspacing="1" cellpadding="5">
+
+  <tr>
+    <th style="width: 5%;">{{No}}</th>
+    <th>{{Member Name}}</th>
+    <th style="width: 10%;">{{Member Code}}</th>
+    <th style="width: 20%;">{{Note}}</th>
+    <th style="width: 10%;">{{Minimum Age Limit}}</th>
+    <th style="width: 10%;">{{Maximum Age Limit}}</th>
+    <th style="width: 10%; display: {DISP_PRN};">{Action}</th>
+  </tr>
+
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+    <td style="text-align: center;">{VNO}</td>
+    <td>{VMEMNAME}</td>
+    <td>{VCODE}</td>
+    <td>{VNOTE}</td>
+    <td style="text-align: center;">{VMINAGE}</td>
+    <td style="text-align: center;">{VMAXAGE}</td>
+    <td style="text-align: center; display: {DISP_PRN};">{VACTION}</td>
+  </tr>
+
+  <!-- END DYNAMIC BLOCK: row -->
+<tfoot>
+<tr class="odd">
+<td colspan="7">{PREVNEXT}</td>
+</tr>
+</tfoot>
+
+</table>
+</div>
+<!-- end list_member_mst.html -->

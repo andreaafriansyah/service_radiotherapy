@@ -1,0 +1,179 @@
+<script type="text/javascript">
+function open_new() {
+    window.location.replace("?mod=mutu&cmd=lap_ido_add");
+}
+
+
+function do_printxls(type) {
+    $link = "printnew.php?mod=mutu_nh&cmd=lap_ido";
+    $link += "&nama=" + frm.nama.value;
+    $link += "&norm=" + frm.norm.value;
+    $link += "&ruang=" + frm.ruang.value;
+    $link += "&kelas=" + frm.kelas.value;
+    $link += "&tgl1=" + frm.tgl1.value;
+    $link += "&tgl2=" + frm.tgl2.value;
+    $link += "&act=yes";
+
+    if (type == 1) {
+        $link += "&is_excel=yes";
+        window.location.replace($link);
+    } else {
+        $link += "&is_print=yes";
+        popFullScreen($link);
+    };
+}
+
+function delete_handler(miid) {
+    let url = '?mod=mutu&cmd=lap_ido_delete&miid=' + miid + '&regpid={regpid}&{MYSID}';
+    if (confirm('Anda yakin akan menghapus data ini?')) {
+        // Save it!
+        console.log('Thing was deleted from the database.');
+        window.location.replace(url);
+    } else {
+        // Do nothing!
+        console.log('Thing was not deleted from the database.');
+    }
+}
+
+function form_check() {
+    if (!frm.nama.value && !frm.norm.value && !frm.kelas.value && !frm.ruang.value && !frm.tgl1.value && !frm.tgl2.value) {
+        alert('Harap Isi Salah Satu Parameter Pencarian Terlebih Dahulu !');
+        return false;
+    } else {
+        frm.submit();
+    }
+}
+</script>
+<style type="text/css">
+.listing thead th {
+    white-space: nowrap;
+}
+
+.listing tbody td {
+    white-space: nowrap;
+    min-width: 100px;
+}
+</style>
+<h1></h1>
+<div class="general-container">
+    <form name="frm" id="frm" method="POST" action="?mod=mutu&cmd=lap_ido&act=yes&{SID}" class="forms" >
+        <header>{TITLE}</header>
+        <div class="padding-10 form-bg">
+            <fieldset class="sxt">
+                <div>
+                    <label for="">Nama Pasien</label>
+                    <input type="text" name="nama" id="nama" value="{nama}">
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label for="">No RM</label>
+                    <input type="text" name="norm" id="norm" value="{norm}">
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label for="">Ruangan</label>
+                    {cbruang}
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label for="">Kelas</label>
+                    {cbkelas}
+                </div>
+            </fieldset>
+            <!-- <fieldset class="fth">
+                <div>
+                    <label for="">Periode</label>
+                    <input type="text" readonly="" id="tgl1" name="tgl1" value="{vtgl1}" maxlength="10" size="10" />
+                    <img width="16" onclick="return showCalendar('tgl1', 'dd-mm-y')" src="images/date_picker.gif" />
+                    &emsp; s/d &emsp;
+                    <input type="text" readonly="" id="tgl2" name="tgl2" value="{vtgl2}" maxlength="10" size="10" />
+                    <img width="16" onclick="return showCalendar('tgl2', 'dd-mm-y')" src="images/date_picker.gif" />
+                </div>
+            </fieldset> -->
+            <fieldset class="fth">
+                <div>
+                    <label class="float-fix">Periode</label>
+                    <input type="text" size="25" name="tgl1" value="{TGL}" readonly class="float" style="width: 30%;">
+                    <span class="float append fas fa-calendar" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+                    <span class="float" style="width: 10%; text-align: center;">S/D</span>
+                    <input type="text" size="25" name="tgl2" value="{TGL2}" readonly class="float" style="width: 30%;">
+                    <span class="float append fas fa-calendar" onclick="return showCalendar('tgl2', 'dd-mm-y')"></span>
+                </div>
+            </fieldset>
+        </div>
+        <!-- <table width="100%">
+            <tr>
+                <td class="Label">Periode</td>
+                <td>
+                    <input type="text" id="tgl1" name="tgl1" value="{TGL}" maxlength="10" size="10" />
+                    <img width="16" onclick="return showCalendar('tgl1', 'dd-mm-y')" src="images/date_picker.gif" />
+                    sampai
+                    <input type="text" id="tgl2" name="tgl2" value="{TGL2}" maxlength="10" size="10" />
+                    <img width="16" onclick="return showCalendar('tgl2', 'dd-mm-y')" src="images/date_picker.gif" />
+                </td>
+            </tr>
+            <tr>
+                <td class="Label" width="20%">Nama Pasien</td>
+                <td><input type="text" name="nama" id="nama" value="{nama}"></td>
+            </tr>
+            <tr>
+                <td class="Label" width="20%">No RM</td>
+                <td><input type="text" name="norm" id="norm" value="{norm}"></td>
+            </tr>
+            <tr>
+                <td class="Label" width="20%">Ruangan</td>
+                <td>{cbruang}</td>
+            </tr>
+            <tr>
+                <td class="Label" width="20%">Kelas</td>
+                <td>{cbkelas}</td>
+            </tr>
+        </table> -->
+        <footer>
+            <input class="btn btn-primary" type="button" name="view" id="view" value="{{Lihat}}" onclick="form_check();" />&nbsp;
+            <input class="btn btn-secondary" type="button" name="new" id="new" value="{{New}}" onclick="open_new();" />&nbsp;
+            <!-- <input type="button" name="xls" id="xls" value="{{Print}}" onclick="do_printxls(2);" />&nbsp; -->
+            <input class="btn btn-secondary" type="button" name="xls" id="xls" value="{{Export ke Excel}}" onclick="do_printxls(1);" />&nbsp;
+            <!-- <input type="button" name="print" id="print" value="{{Cetak}}" onclick="do_printxls();" /> -->
+        </footer>
+    </form>
+    <div class="listing" style="overflow: auto;">
+        <table width="100%" class="typ1 strp">
+            <thead>
+                <tr>
+                    <th width="2%">No</th>
+                    <th width="7%">No. MR</th>
+                    <th>No Registrasi</th>
+                    <th>Nama Pasien</th>
+                    <th>Tgl. Lahir</th>
+                    <th>Umur</th>
+                    <th>Ruang</th>
+                    <th>Kelas</th>
+                    <th>Fungsi</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- BEGIN DYNAMIC BLOCK: row -->
+                <tr>
+                    <td>{no}</td>
+                    <td>{norm}</td>
+                    <td>{noreg}</td>
+                    <td>{nama}</td>
+                    <td>{tgl}</td>
+                    <td>{umur}</td>
+                    <td>{ruang}</td>
+                    <td>{kelas}</td>
+                    <td align="center">
+                        <a href="?mod=mutu&cmd=lap_ido_add_laporan&miid={miid}&regpid={regpid}&{MYSID}" onclick="location.replace(this.href);"><input type="button" name="edit" value="Edit Data"></a>
+                        <a onclick="popFullScreen('printnew.php?mod=mutu_nh&cmd=lap_ido_add_laporan&print=t&miid={miid}&regpid={regpid}&{MYSID}');"><input type="button" name="print" value="History"></a>
+                        <a onclick="delete_handler('{miid}');"><input type="button" name="delete" value="Delete"></a>
+                    </td>
+                </tr>
+                <!-- END DYNAMIC BLOCK: row -->
+            </tbody>
+        </table>
+    </div>
+</div>

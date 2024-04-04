@@ -1,0 +1,30 @@
+ <!-- start ugd_harga_khusus.html -->
+<table width="100%"  cellspacing="0" >
+  <tr>
+    <td bgcolor="677E88"><font size="2" color="#FFFFFF">&nbsp;{TITLE}</font></td>
+  </tr>
+		<tr>
+		<td>&nbsp;</td>
+	</tr>
+</table>
+<table width="100%"  cellpadding="3"  >
+  <tr bgcolor="#ADC2B3"> 
+    <td align="center" width="150">{NAMA_CLASS}</td>
+    <td align="center" width="200">{HARGA}</td>
+    <td align="center" width="200">{HARGA_P}</td>
+    <td align="center">&nbsp;</td>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr> 
+    <td bgcolor="EAF6EC" align="center">{VNAMA_CLASS}</td>
+    <td  align="center">{VHARGA}</td>
+    <td  align="center">{VHARGA_P}</td>
+    <td  align="center">{VDELETE}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+</table> 
+  <form name="addform" method="post" action="?mod=ugd_harga_khusus_add&ptiid={VPTIID}&action={VACTION}&{SID}">
+ &nbsp;&nbsp;<input type="submit"  name="add" value="Add / Edit Data" >&nbsp;&nbsp;<input type="button"  name="cancel" value="{Tutup} Window" onClick="window.close();" >&nbsp;&nbsp;
+</form><BR> 
+
+<!-- end ugd_harga_khusus.html -->

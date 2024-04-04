@@ -1,0 +1,74 @@
+<!-- start patient_radiologi_group -->
+<script src="images/adm.js" type=text/javascript></script>
+<script src="images/calendar2.js" type=text/javascript></script>
+
+<script src="images/calendar2-en.js" type=text/javascript></script>
+<script src="images/calendar2-start.js" type=text/javascript></script>
+
+<script>
+//icep
+function set_read(frmname){
+
+    var tblList = document.getElementById("list_radiologi1");
+    var tblBody = tblList.tBodies[0];
+	var lastRow = tblBody.rows.length;
+   
+    //var cek_read = document.getElementById('read[]');
+    var cek_rsid = document.getElementsByName("p[]");
+    var cek_read = document.getElementsByName('read[]');
+    //var cek_rsid = document.getElementById('rsid[]');
+    
+    for (var i = 0; i < lastRow; i++) 
+	{
+       cek_read[i].disabled = false;
+	}
+     /*
+    if(cek_rsid.checked == true){
+        cek_read.disabled = false;
+    }else{
+         cek_read.disabled = true;
+    }*/
+}
+</script>
+<body {DISABLE}>
+<table width="100%"  align="left"  cellspacing="0">
+<tr><td width="25%">
+
+<table width="100%" id="list_radiologi1"  align="left"  cellspacing="0" >
+    <!-- BEGIN DYNAMIC BLOCK: row_1 -->
+    <tr><td style="display: {grp_hide} " class="subhead"><strong>{grp}</strong></td></tr>
+    <tr><td class="label">
+    	<div class="label" style="float: left;width: 80%;" height="15" align="left" bgcolor="{BGCOLOR}" id="k{RSID}"> 
+        &nbsp; 
+        <input type="checkbox" name="p[{RSID}]" id="rsid" value="{RSID}" class="small_checkbox" {DISABLE} {VCHECKED} />
+        <input type="hidden" name="harga_cek" id="harga_cek" value="0" />
+        <input type="hidden" name="nama_tindakan" id="nama_tindakan" value="{RADIO}" />
+        &nbsp; {RADIO}</div>
+        &nbsp;&nbsp;&nbsp;
+        
+    </td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: row_1 -->
+ </table>
+
+</td><td width="25%">
+
+<table width="100%"  align="left"  cellspacing="0">
+    <!-- BEGIN DYNAMIC BLOCK: row_2 -->
+    <tr><td style="display: {grp_hide} " class="subhead"><strong>{grp}</strong></td></tr>
+    <tr><td class="label">
+    	<div class="label" style="float: left;width: 80%;" height="15" align="left" bgcolor="{BGCOLOR}" id="k{RSID}"> 
+        &nbsp; 
+        <input type="checkbox" name="p[{RSID}]" id="rsid" value="{RSID}" class="small_checkbox" {DISABLE} {VCHECKED} />
+        <input type="hidden" name="harga_cek" id="harga_cek" value="0" />
+        <input type="hidden" name="nama_tindakan" id="nama_tindakan" value="{RADIO}" />
+        &nbsp; {RADIO}</div>
+        &nbsp;&nbsp;&nbsp;
+        
+    </td></tr>
+    <!-- END DYNAMIC BLOCK: row_2 -->
+ </table>
+
+</td></tr>
+</table>
+<!-- end patient_radiologi_group -->

@@ -1,0 +1,99 @@
+<!-- START: laporan_pengajuan_pembayaran_pbf.html -->
+
+<script type="text/javascript">
+    function do_printxls (type) {
+        $link = "?mod=finance_ap_report_noheader&cmd=pengajuan_pemby_pbf";
+        $link += "&sdate="+frm.sdate.value;
+        $link += "&edate="+frm.edate.value;
+        $link += "&tipe="+frm.tipe.value;
+        $link += "&paystat="+frm.paystat.value;
+
+        if (type == 1) {
+            $link += "&exc=t";
+            window.location.replace($link);
+        } else {
+            $link += "&prn=t";
+            popFullScreen($link);
+        };
+    }
+</script>
+<div class="general-container">
+
+    <form name="frm" id="frm" method="POST" class="forms" action="?mod=finance_ap_report&cmd=pengajuan_pemby_pbf&{SID}">
+        <header>Filter</header>
+        <div class="padding-10 form-bg">
+            <fieldset class="thd">
+                <div>
+                    <label class="float-fix">{PERIODE_TANGGAL}</label>
+                    <input class="float" style="width: 35%;" id="sdate" type="text" readonly="" size="12" value="{SDATE}" name="sdate" />
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('sdate', 'dd-mm-y')"></span>
+                    <span class="float" style="margin: 5px 10px;">{S_D}</span>
+                    <input class="float" style="width: 35%;" id="edate" type="text" readonly="" size="12" value="{EDATE}" name="edate" />
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('edate', 'dd-mm-y')"></span>
+                </div>
+            </fieldset>
+            <fieldset class="thd">
+                <div>
+                    <label>Tipe Laporan</label>
+                    {VCOMBO_TIPE}
+                </div>
+            </fieldset>
+            <fieldset class="thd">
+                <div>
+                    <label>Status Pembayaran</label>
+                    {CMBPAYSTAT}
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <div class="left">
+                <input class="btn btn-default" type="button" name="xls" id="xls" value="Ekspor Ke Excel" onclick="do_printxls(1);" />
+                <input class="btn btn-default" type="button" name="print" id="print" value="Print" onclick="do_printxls();" />
+            </div>
+            <input class="btn btn-primary" type="submit" name="act" id="act" value="Cari" />
+        </footer>
+    </form>
+
+    <table width="100%" class="typ1 strp">
+        <div class="header">{TITLE} - {SUB_TITLE}</div>
+        <thead>
+            <tr>
+                <th class="subhead">{NO}</th>
+                <th class='subhead' width='10%'>No Tukar Faktur</th>
+                <th class="subhead">{NAMA_PBF}</th>
+                <th class="subhead">{ATAS_NAMA}</th>
+                <th class="subhead">{NO_REKENING}</th>
+                <th class="subhead">{BANK}</th>
+                <th class="subhead">{JUMLAH}</th>
+                <th class="subhead">{TGL_JATUH_TEMP}</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr>
+                <td align='center' width="3%">{VNO}</td>
+                <td align='center'>#{VNO_INVOICE}</td>
+                <td>{VNAMA_PBF}</td>
+                <td>{VATAS_NAMA}</td>
+                <td>{VNO_REKENING}</td>
+                <td>{VBANK}</td>
+                <td align="right">{VJUMLAH}</td>
+                <td width="10%" align="center">{VTGL_JATUH_TEMP}</td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+        <tfoot>
+            <tr>
+                <td colspan="8" class="paging">{PREVNEXT}</td>
+            </tr>
+            <tr>
+                <td align="center" valign="top" colspan="6" class="subhead">{TITLETOT_ALL}</td>
+            	<td align="right" valign="top" class="subhead">{VTOTALALL}</td>
+            	<td align="center" valign="top" class="subhead"></td>
+            </tr>
+        </tfoot>
+    </table>
+
+</div>
+
+<!-- END: laporan_pengajuan_pembayaran_pbf.html -->

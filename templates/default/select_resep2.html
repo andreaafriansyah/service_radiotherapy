@@ -1,0 +1,63 @@
+<!-- start select_resep2 -->
+<script language="javascript1.2">
+
+function input_kode(kode)
+{
+  window.close();
+}
+</script>
+<h1>{TITLE}</h1>
+<div align="center">
+<form action="" method="get">
+<input name="mod" type="hidden" value="formula_select_item" />
+<input name="regpid" type="hidden" value="{REGPID}" />
+<input name="var_temp" type="hidden" value="1" />
+<input name="var_textarea_2" value="{var_textarea_2}" type="hidden" />
+<input name="formularesep" value="{formularesep}" type="hidden" />
+
+  <table width="100%">
+    <tr>
+      <td width="20%" class="label">&nbsp;{Kode_Item}</td>
+      <td width="74%"><input name="keyw" type="text"  style="width: 100%;" value="{VCARI}"/></td>
+      <td width="6%" align="center">
+      </td>
+    </tr>
+    <tr  {DISPDIJAMIN}>
+      <td width="20%" class="label">&nbsp;{dijamin}</td>
+      <td width="74%"><label><input name="dijamin" type="radio" value="t" {CHKDIJAMIN} />{Obat dijamin}</label>
+      				  <label><input name="dijamin" type="radio" value="f" {CHKTDKDIJAMIN} />{tidak dijamin}</label></td>
+      <td width="6%" align="center">
+      </td>
+    </tr>
+  </table>
+        <input type="submit" name="Submit" value=" {Cari} "  />
+</form>
+
+<div class="listing"> 
+<table width="100%">
+  <tr align="center">
+    <th width="11%" >{Kode_Item}</th>
+    <th >{Nama_Item}</th>
+    <th width="12%" >{Satuan}</th>
+    <th width="12%" style="display:none" >{HARGA}</th>
+    <th width="10%" >&nbsp;</th>
+  </tr>
+
+<!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+    <td align="left">{VKODE}</td>
+    <td align="left">{VITEMNAMA}</td>
+    <td align="center">{VSAT}</td>
+    <td align="right" style="display:none">{VHARGA}</td>
+    <td align="center"><input type="button"  value="Select" onClick="window.opener.showNama('{VITEM}');window.close();"></td>
+  </tr>
+<!-- END DYNAMIC BLOCK: row -->
+  <tfoot>
+  	<tr>
+    	<td colspan="5" align="right">{PREVNEXT}</td>
+    </tr>
+  </tfoot>
+</table>
+<input type="button" value=" {Tutup} "  onClick="window.close();">
+</div>
+<!-- end select_resep2 -->

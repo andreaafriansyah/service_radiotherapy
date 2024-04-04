@@ -1,0 +1,76 @@
+<!-- start: chart_bor.html -->
+<script type='text/javascript' src='assets/scripts/jquery-1.9.1.js'></script>
+<script src="assets/scripts/highcharts.js"></script>
+<script src="assets/scripts/exporting.js"></script>
+<script type="text/javascript" src="assets/scripts/droppy.js" language="javascript"></script>
+<div class="general-container">
+
+    <form name="fs" id="fs" class="forms" method="post">
+        <header>{TITLE}</header>
+        <div class="padding-10 form-bg">
+            <fieldset class="sxt">
+                <div>
+                    <label>{{Laporan Berdasarkan}}</label>
+                    {CB_TIPE_LAPORAN}
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <style>#period select { float: left; width: 20%; }</style>
+                <div id="period">
+                    <label class="float-fix">{PERIODA}</label>
+                    {BLN1}
+                    {THN}
+                    <span class="float text append" style="border-right: none;">Sampai Dengan</span>
+                    {BLN2}
+                    {THN2}
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <input type="submit" class="btn btn-primary" name="btn_submit" value="Lihat" />
+        </footer>
+    </form>
+
+    <div id="container" style="border: 1px solid #CCCCCC; box-shadow: 0 0 2px rgba(0,0,0,.2); display:{HIDE};"></div>
+
+</table>
+<script type="text/javascript">
+$(function () {
+    $('#container').highcharts({
+        chart: {
+            type: 'column'
+        },
+        title: {
+            text: '{TITLE}'
+        },
+        subtitle: {
+            text: '{SUBTITLE}'
+        },
+        xAxis: {
+            categories: [{VCAT}]
+        },
+        yAxis: {
+            min: 0,
+            title: {
+                text: '{JUMLAH}'
+            }
+        },
+        tooltip: {
+            headerFormat: '<span style="font-size:10px">{point.key}</span><table>',
+            pointFormat: '<tr><td style="color:{series.color};padding:0">{series.name}: </td>' +
+                '<td style="padding:0"><b>{point.y:.2f}</b></td></tr>',
+            footerFormat: '</table>',
+            shared: true,
+            useHTML: true
+        },
+        plotOptions: {
+            column: {
+                pointPadding: 0.2,
+                borderWidth: 0
+            }
+        },
+        series: [{VSERIES}]
+    });
+});
+</script>
+<!-- end: chart_bor.html -->

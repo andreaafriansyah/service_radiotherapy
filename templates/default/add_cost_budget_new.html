@@ -1,0 +1,134 @@
+<!-- START: add_cost_budget_new.html -->
+
+<script type="text/javascript">
+    $(document).ready(function ()
+    {
+        $(":input").each(function ()
+        {
+            var alt = $(this);
+
+            if (alt.attr("type") == "text") alt.attr("disabled", "true");
+        });
+    });
+
+    function enable_text (val)
+    {
+        if ($("#" + val).is(":checked")) $("." + val).removeAttr("disabled");
+        else $("." + val).attr('disabled', true);
+    }
+</script>
+
+<form method="POST" action="?mod=report_company_bill&cmd=add_budget_cost_center" class="forms">
+    <header>{{Setup Budget Cost Center}}</header>
+
+    <div class="form-bg padding-10">
+        <fieldset class="thd">
+            <div>
+                <label>{{Tahun}}</label>
+                {CMB_TAHUN}
+            </div>
+        </fieldset>
+
+        <fieldset class="thd">
+            <div>
+                <label>{{COA}}</label>
+                {CMB_COA}
+            </div>
+        </fieldset>
+
+        <fieldset class="thd">
+            <div>
+                <label>{{Cost Center}}</label>
+                {CMB_COS}
+            </div>
+        </fieldset>
+    </div>
+
+    <footer>
+        <input class="btn btn-primary" type="submit" value="{{Cari Data}}" />
+    </footer>
+</form>
+
+<form name="frm_simpan" method="POST" action="?mod=report_company_bill&cmd=act_register_budget_new" class="forms">
+    <input type="hidden" name="tahun_budget" value="{VTAHUN}" />
+    <input type="hidden" name="dccid_budget" value="{VDCCID}" />
+
+    <div class="messages info">
+        <span>{{Information}}</span>
+        * {{Catatan : Ceklist Coa Yang Akan Diedit}}
+    </div>
+
+	<table width="1305">
+    	<thead>
+        	<tr>
+            	<th colspan="14">
+                	<input class="btn btn-primary" type="submit" name="submit_atas" value="{{Simpan Data}}" style="float: right;" />
+                </th>
+            </tr>
+        	<tr>
+            	<th>{{COA}}</th>
+                <th>&nbsp;</th>
+                <th>{{Januari}}</th>
+                <th>{{Februari}}</th>
+                <th>{{Maret}}</th>
+                <th>{{April}}</th>
+                <th>{{Mei}}</th>
+                <th>{{Juni}}</th>
+                <th>{{July}}</th>
+                <th>{{Agustus}}</th>
+                <th>{{September}}</th>
+                <th>{{Oktober}}</th>
+                <th>{{November}}</th>
+                <th>{{Desember}}</th>
+            </tr>
+        </thead>
+        <tbody>
+        	<!-- BEGIN DYNAMIC BLOCK: row -->
+        	<tr>
+            	<td style="padding-left: {PADDING}px;">{COA}</td>
+                <td align="center" class="label">
+                	<input type="checkbox" name="coaid[{COAID}]" id="{COAID}" value="{COAID}" onchange="enable_text({COAID});" />
+                </td>
+                <td align="center">
+                    <input type="text" name="1_[{COAID}]" value="{VJAN}" size="7" title="Januari" class="{COAID}" />
+                </td>
+                <td align="center">
+                    <input type="text" name="2_[{COAID}]" value="{VFEB}" size="7" title="Februari" class="{COAID}" />
+                </td>
+                <td align="center">
+                    <input type="text" name="3_[{COAID}]" value="{VMAR}" size="7" title="Maret" class="{COAID}" />
+                </td>
+                <td align="center">
+                    <input type="text" name="4_[{COAID}]" value="{VAPR}" size="7" title="April" class="{COAID}" />
+                </td>
+                <td align="center">
+                    <input type="text" name="5_[{COAID}]" value="{VMEI}" size="7" title="Mei" class="{COAID}" />
+                </td>
+                <td align="center">
+                    <input type="text" name="6_[{COAID}]" value="{VJUN}" size="7" title="Juni" class="{COAID}" />
+                </td>
+                <td align="center">
+                    <input type="text" name="7_[{COAID}]" value="{VJUL}" size="7" title="Juli" class="{COAID}" />
+                </td>
+                <td align="center">
+                    <input type="text" name="8_[{COAID}]" value="{VAGS}" size="7" title="Agustus" class="{COAID}" />
+                </td>
+                <td align="center">
+                    <input type="text" name="9_[{COAID}]" value="{VSEP}" size="7" title="September" class="{COAID}" />
+                </td>
+                <td align="center">
+                    <input type="text" name="10_[{COAID}]" value="{VOKT}" size="7" title="Oktober" class="{COAID}" />
+                </td>
+                <td align="center">
+                    <input type="text" name="11_[{COAID}]" value="{VNOV}" size="7" title="November" class="{COAID}" />
+                </td>
+                <td align="center">
+                    <input type="text" name="12_[{COAID}]" value="{VDES}" size="7" title="Desember" class="{COAID}" />
+                </td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+    </table>
+</form>
+
+<!-- END: add_cost_budget_new.html -->

@@ -1,0 +1,67 @@
+<script>
+function viewPrint() {    
+    var idxPid=document.getElementById('pid').selectedIndex;
+    var data='';
+    data += '&tgl1='+document.getElementById('tgl1').value;
+    data += '&tgl2='+document.getElementById('tgl2').value;   
+    data += '&item='+document.getElementById('item').value;
+    data += '&pasien='+document.getElementById('pasien').value;
+    data += '&no_rm='+document.getElementById('no_rm').value;
+    data += '&nama_dokter='+document.getElementById('pid').options[idxPid].text;
+    data += '&pid='+document.getElementById('pid').value;
+	if (document.getElementById('radio1').checked)
+		{data += '&typereport=rekap';}
+		else
+		{data += '&typereport=detail';} 
+	
+    
+    popFullScreen('print.php?mod=print_pemakaian_obat_perdokter&{SID}'+data,'Window1','menubar=no,,,toolbar=no');
+    
+}
+</script>
+<h1>{JUDUL_PEMAKAIAN BARANG}</h1>
+<form name="frmMain" method="get" style="width:50%;" class="centered">
+<table width="100%">
+	<tr>
+		<td width='13%' class="label">{Periode} </td>
+		<td width="18%">
+            <input type='text' name="tgl1" id="tgl1" size="12" maxlength="10" value="{tgl1}" /> 
+            <a href="#"><img src="images/date_picker.gif" width="16"  align="top" onClick="return showCalendar('tgl1', 'dd-mm-y')" /></a>
+            &nbsp;&nbsp;&nbsp;-&nbsp;&nbsp;&nbsp;
+            <input type='text' name="tgl2" id="tgl2" size="12" maxlength="10" value="{tgl2}" /> 
+            <a href="#"><img src="images/date_picker.gif" width="16"  align="top" onClick="return showCalendar('tgl2', 'dd-mm-y')" /></a>
+        </td>
+	</tr>
+	<tr>
+		<td class="label">{DOKTER} </td>
+        <td>{CB_DOKTER}</td>        
+	</tr>    
+	<tr>
+		<td class="label">{Nama Obat}</td>
+        <td><input type='text' name='item' id="item" size="43" value="{VOBAT}" /></td>
+	</tr>
+    <tr>
+		<td class="label">{Nama Pasien}</td>
+        <td><input type='text' name='pasien' id="pasien" size="43" value="{VPASIEN}" /></td>
+	</tr>
+    <tr>
+		<td class="label">{Nomor Rekam Medis}</td>
+        <td><input type='text' name='no_rm' id="no_rm" size="43" value="{VNORM}" /></td>
+	</tr>
+    <tr >
+		<td class="label">Jenis laporan </td>
+        <td>
+          <label>
+            <input type="radio" name="radio" id="radio1" value="rekap" />
+        Rekap </label>  <label>
+            <input name="radio" type="radio" id="radio2" value="detail" checked="checked" />
+        Detail </label></td> 
+	</tr>
+</table> 
+<input type='button' value=" Preview " name="btnView" onclick="viewPrint();" /> &nbsp; 
+<input type='button' value=" Setting " name="btnSetting" onclick="NewWindow('?mod=setup_penandatangan_report&cmd=setup_penandatangan&{SID}', 'setup_penandatangan', 600, 300, 'yes')" /> 
+
+</form> 
+<!--<div id="tblResult">{VLIST_REPORT}</div> -->
+
+<!-- end params_pemakaian_obat_per_dokter.html -->  

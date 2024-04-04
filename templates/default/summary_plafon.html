@@ -1,0 +1,60 @@
+<!-- start summary_plafon.html -->
+
+
+<div class='general-container'>
+
+	<form name="frm_search" action="?mod=report_company_bill&cmd=summary_plafon" method="post" class="forms">
+		<header>Laporan Summary Plafon</header>
+		<div class="padding-10 form-bg">
+			<fieldset class="hlf">
+				<div>
+					<label class="float-fix">Periode</label>
+					<input class="float" style="width: 30%" type="text" size="12" name="tgl1" id="tgl1"  value="{Vtgl1}" readonly> 
+					<span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+				</div>
+			</fieldset>
+			<fieldset class="hlf">
+				<div>
+					<label>Penjamin</label>
+					{Vpenjamin}
+				</div>
+			</fieldset>
+		</div>
+		<footer>
+			<input class="btn btn-primary" type="submit" name="cari" id="cari" value="Cari">
+		</footer>
+	</form>
+
+	<table width="100%" class="typ1 strp">
+		 <div><input type="" name="" style="background-color: #f0ab9f;border: none;width: 20px;height: 20px;margin: 10px;" disabled="true">Total Tagihan Lebih Besar Dari Plafon</b></div>
+	  <thead>
+	  	<tr>
+	  		<th width='1%' rowspan="2">No</th>
+	  		<th width='30%' rowspan="2">Nama Penjamin</th>
+	  		<th width='13%' rowspan="2">Plafon</th>
+	  		<Th colspan='4' style='text-align: center !important;'>Tagihan</Th>
+	  	</tr>
+	  	<Tr>
+	  		<th width='13%'>Oustanding AR (Aging)</th>
+	  		<th width='13%'>Sudah Bill Belum Create AR</th>
+	  		<tH width='13%'>Dalam Perawatan</tH>
+	  		<th width="20%" align='center' >Total</th>
+	  	</Tr>
+	  </thead>
+	  <tbody>
+	  	<!-- BEGIN DYNAMIC BLOCK: row -->
+	  	<tr style='background: {VBG}'>
+	  		<td>{VNO}</td>
+	  		<td>{VJAMIN}</td>
+	  		<td style='text-align: right !important;'>{VPLAFON}</td>
+	  		<td style='text-align: right !important;'>{VAGING}</td>
+	  		<td style='text-align: right !important;'>{VBILL}</td>
+	  		<td style='text-align: right !important;'>{VRAWAT}</td>
+	  		<td style='text-align: right !important;'>{VTOTAL}</td>
+	  	</tr>
+	  	<!-- END DYNAMIC BLOCK: row -->
+	  </tbody>
+	 </table>
+</div>
+
+<!-- end summary_plafon.html -->

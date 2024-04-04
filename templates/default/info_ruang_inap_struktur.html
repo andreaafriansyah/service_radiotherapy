@@ -1,0 +1,143 @@
+<!-- start info_ruang_inap_struktur -->
+<script type="text/javascript">
+var theObj="";
+
+function toolTip(text, photo, ktp, me) {
+  theObj=me;
+  theObj.onmousemove=updatePos;
+
+  var mytext = '<table>' + 
+                     ' <tbody>' + 
+                     '   <tr>' + 
+                     '     <td rowspan="2">'+text+'</td>' + 
+                     '     <td><img src="photo/'+photo+'" style="width:100px; height: 100px;" ></td>' + 
+                     '   </tr>' + 
+                     '   <tr>' + 
+                     '     <td><img src="upload_identity_card/'+ktp+'" style="width:150px; height: 100px;"></td>' + 
+                     '   </tr>' + 
+                     ' </tbody>' + 
+                     '</table>';
+                     
+  document.getElementById('toolTipBox').innerHTML=mytext;
+  document.getElementById('toolTipBox').style.display="block";
+  window.onscroll=updatePos;
+}
+
+function updatePos() {
+  var ev=arguments[0]?arguments[0]:event;
+  var x=ev.clientX;
+  var y=ev.clientY;
+  diffX=24;
+  diffY=0;
+  document.getElementById('toolTipBox').style.top  = y-2+diffY+document.body.scrollTop+ "px";
+  document.getElementById('toolTipBox').style.left = x-2+diffX+document.body.scrollLeft+"px";
+  theObj.onmouseout=hideMe;
+}
+function hideMe() {
+  document.getElementById('toolTipBox').style.display="none";
+}
+</script>
+
+<body onLoad="initToolTips()">
+<div id="toolTipLayer"></div>
+<!-- BEGIN DYNAMIC BLOCK: legend -->
+<!-- <img src="images/icon/{LEGEND_IMG}" width="22" height="28"  align="absmiddle" />&nbsp;{LEGEND_TXT}{LEGEND_SPR} -->
+<!-- END DYNAMIC BLOCK: legend -->
+
+<div class="general-container">
+    <form name="frm" action="?mod=hotelservice_ruang_info" method="post" enctype="multipart/form-data" style="margin-top: 50px;" class="forms">
+      <header>{INFO_RUANG_INAP}</header>
+      <div class="padding-10 form-bg">
+          <fieldset class="hlf">
+            <label class="float-fix">{KAMAR}</label>
+            {LIST_HCID}
+          </fieldset>
+      </div>
+      <footer>
+          <input class="btn btn-primary" name="Button" type="button"  value="{LIHAT}" onClick="document.location='?mod=hotelservice_ruang_info_struktur_all&hcid='+frm.hcid.value;">&nbsp;
+          <input class="btn btn-default" name="Button2" type="button"  value="{LIHAT_ALL}" onClick="document.location='?mod=hotelservice_ruang_info_struktur_all';">
+          <input type="button" class="btn btn-default" name="Button1"  value="{KEMBALI}" onClick="window.close();"> 
+
+          <br><br>
+      </footer>
+    </form> 
+    <form class="forms">
+        <div class="tableLegend">
+          <ul class="colors">
+            <li>{JML_ALL_BEDS}</li>
+            <li>{JML_EMPTY_BEDS}</li>
+            <li>{JML_BEDS_FILLED}</li>
+            <li>{JML_BEDS_LOCKIN}</li>
+          </ul>
+
+          <div style="clear: both;"></div>
+        </div>
+
+        <div class="tableFoot" style="margin-bottom: 2px;">
+            <ul class="colors">
+                <li><span class="wgrey"></span>Empty</li>
+                <li><span class="wyellow"></span>Entered</li>
+                <li><span class="wblue"></span>Booked Not Entered</li>
+                <li><span class="wred"></span>Entered By Ensurfing Patient</li>
+            </ul>
+            <div style="clear: both;"></div>
+        </div>
+        <div id="toolTipBox">
+          <span class="tip1">Haikal Rakhim Madolang Hutapea</span>
+          <span class="tip2">MRN : 00-00-0000</span>
+          <span class="tip3">Admitted :  January 27, 2010, 17:00</span>
+          <span class="tip4">Doctor</span>
+          <span class="tip5">Djoko Agus Riyanto dr Med SPOG (K)</span>
+          <span class="tip6">Diagnose :</span>
+          <span class="tip7">Penyakit Kelamin Lion King</span>
+        </div>
+    </form> 
+</div>
+
+<table width="100%" class="ward">
+	<tbody>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+        <tr style="display : {VDISP}">
+            <td class="label">
+            	<span>{KELAS}</span>
+            </td>
+        </tr>
+        <tr style="display : {VDISP}">
+            <td class="beds">
+                <!--div>
+                	<span>
+                        <span>Room # <span>100</span></span>
+                        <ul>
+                        	<li><img src="http://alive/devel2/sources/teramedikv3/images/icon/psn1_1_1.gif"></li>
+                        	<li><img src="http://alive/devel2/sources/teramedikv3/images/icon/psn1_1_1.gif"></li>
+                        	<li><img src="http://alive/devel2/sources/teramedikv3/images/icon/psn1_1_1.gif"></li>
+                        	<li><img src="http://alive/devel2/sources/teramedikv3/images/icon/psn1_1_1.gif"></li>
+                        	<li><img src="http://alive/devel2/sources/teramedikv3/images/icon/psn1_1_1.gif"></li>
+                        </ul>
+                   </span>
+                </div-->
+                {TPL_CLASS}
+            </td>
+        </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+    </tbody>
+</table> 
+
+
+
+<!--div class="listing">
+<table width="100%">
+    <tr style="display : {VDISP}">
+    	<td class="group label">
+            
+        </td>
+    </tr>
+    <tr> 
+        <td>
+            {TPL_CLASS}
+        </td>
+    </tr>
+</table>
+</div-->
+<!-- end info_ruang_inap_struktur -->
+

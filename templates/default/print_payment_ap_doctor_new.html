@@ -1,0 +1,306 @@
+
+<script type="text/javascript">
+	function show_setting()
+	{
+		if(document.getElementById('show_set').value=='n')
+		{
+			document.getElementById('show_set').value='y';	
+			document.getElementById('form_setting').style.display='';
+		}
+
+		else if(document.getElementById('show_set').value=='y')
+		{
+			document.getElementById('show_set').value='n';	
+			document.getElementById('form_setting').style.display='none';
+		}
+		/*if(document.getElementById('show_set').value=='y')
+		{
+			document.getElementById('show_set').value='n';	
+			$('#form_setting').css('display','none');
+		}*/
+	}
+
+	function setting()
+	{
+		if(document.getElementById('vdetai_CC').checked)
+		{
+			 var des = document.querySelectorAll('.show_pengurangan');
+             
+              for(i=0;i<des.length;i++)
+              {
+                des[i].style.display = '';
+              }
+		}
+		else
+		{	
+			 var des = document.querySelectorAll('.show_pengurangan');
+             
+              for(i=0;i<des.length;i++)
+              {
+                des[i].style.display = 'none';
+              }
+
+		}
+	}
+
+	function set_rekap(isi){
+		window.location.replace('cetak.php?mod=doctor_ap_popup&cmd=print_payment_ap_doctor_new&cbiid={vcbiid}&doc_id={vdoc_id}&is_rekap='+isi);
+	}
+</script>
+
+<style media="print">
+	@page {
+		margin : .5cm;
+		margin-top: 2cm;
+	}
+	
+	body {
+		margin-top: -2cm;
+	}
+</style>
+<style>
+	.head-table span {
+		display: inline-block;
+	}
+</style>
+
+<!-- BEGIN DYNAMIC BLOCK: print_function -->
+<div id="functions">
+	<div id='form_setting' style="float: right; margin-right: 30px;">
+		<form>
+			<input type="hidden" name="cbiid" value="{vcbiid}">
+			<input type="hidden" name="doc_id" value="{vdoc_id}">
+			<input type="hidden" name="is_rekap" value="{vis_rekap}">
+			<table width='100%'>
+				<tr>
+					<td class='label'>Rekap</td>
+					<td style="padding-right: 50px!important">
+						<input name="vrekap"  id ="vrekap_ya" type="radio" value="yes" onclick="set_rekap(this.value);" {checkedya} /> Ya
+	          		 	<input name="vrekap" id ="vrekap_tidak" type="radio" value="no" onclick="set_rekap(this.value);" {checkedtidak}/> Tidak          
+					</td>
+					<td class='label'>Tampilkan Rincian Pajak Penghasilan</td>
+					<td>
+						<input name="vdetail"  id = "vdetai_CC" type="radio" value="yes" onclick="setting();" /> Ya
+	          		 	<input name="vdetail" id = "vdetai_CC2" type="radio" value="no" onclick="setting();" /> Tidak          
+					</td>
+				</tr>
+			</table>
+		</form>
+	</div>
+	<ul>
+			<li><a href="#" onClick="window.print();">Print</a></li>
+			<li><a href="#" onClick="window.close();">Close</a></li>
+			<!-- <li><a href="#" onClick="show_setting();">Setting</a></li> -->
+		</ul>	
+    	<input type='hidden' id='show_set' value='n'/>
+</div>
+<!-- END DYNAMIC BLOCK: print_function -->
+
+<div id="previews">
+
+	<h2 class="bdr">Rekapitulasi Jasmed Dokter</h2>
+
+	<table width="100%" class="head-table">
+	<tr>
+	<td width="50%">
+    <table width="100%">
+    	<tr>
+        	<td width="30%"><span>{NAMA_DOCTOR}</span></td>
+					<td>: {VNAMA_DOCTOR}</td>
+			</tr>
+    	<tr>
+        	<td><span>{CARA_BAYAR}</span></td>
+					<td>: {VCARA_BAYAR}</td>
+			</tr>
+    	<tr>
+        	<td><span>{TGL_BAYAR}</span></td>
+					<td>: {VTGL_BAYAR}</td>
+			</tr>
+    	<tr>
+        	<td><span>{KETERANGAN}</span></td>
+					<td>: {VKETERANGAN}</td>
+			</tr>
+    </table>
+    
+	</td>
+	<td width="50%">
+    <table width="100%">
+    	<tr>
+        	<td width="30%"><span>{TANGGAL}</span></td>
+					<td>: {VTANGGAL}</td>
+			</tr>
+    	<tr>
+        	<td><span>{NO_PAY}</span></td>
+					<td>: {VNO_PAY}</td>
+			</tr>
+    	<tr>
+        	<td><span>{NOREK}</span></td>
+					<td>: {VNOREK}</td>
+			</tr>
+    </table>
+	</td>
+	</tr>
+	</table>
+
+	<table width="100%" id="list" class="bdr1 pad">
+		<thead>
+			<tr style="border-bottom: 3px double #333;">
+			    <th style="width: 5%;">{TGL_BILL}</th>
+			    <th style="width: 5%;{DISP_REKAP}">{TGL_TDK}</th>
+			    <!-- <th style="width: 3%;">{NO_RM}</th> -->
+			    <th style="width: 10%;">{NAMA_PASIEN}</th>
+			    <!-- <th style="width: 4%;">{NO_REG}</th> -->
+			    <th style="width: 8%;">{PENJAMIN}</th>
+			    <th style="width: 5%;">{KELAS}</th>
+			    <th style="width: 10%;">{TINDAKAN}</th>
+			    <th style="width: 1%;{DISP_REKAP2}">QTY</th>
+			    <th style="width: 5%;">{TARIFDR}</th>
+			    <th style="width: 5%;">Gross</th>
+	  		</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row2 -->
+			<strong>{PELUNASAN}</strong>
+			<strong>{TYPERAWAT}</strong>
+  			<tr>
+    			<td align="center">{VTGL_BILL}</td>
+    			<td align="center" style="{DISP_REKAP}">{VTGL_TDK}</td>
+    			<td>
+    				<strong>{VNAMA_PASIEN}</strong>
+    				<span>MRN# : {VNO_RM}</span>
+    				<span>REG# : {VNO_REG}</span>
+    			</td>
+    			<td align="center">{VPEN}</td>
+    			<td align="center">{VKELAS}</td>
+    			<td>{VTINDAKAN}</td>
+    			<td style="{DISP_REKAP2}">{VQTY}</td>
+    			<td align="right">{VJUMLAH}</td>
+    			<td align="right">{VGROSS}</td>
+  			</tr>
+  			<!-- END DYNAMIC BLOCK: row2 -->
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			{PELUNASAN}
+			{TYPERAWAT}
+  			<tr>
+    			<td align="center">{VTGL_BILL}</td>
+    			<td align="center" style="{DISP_REKAP}">{VTGL_TDK}</td>
+    			<td>
+    				<strong>{VNAMA_PASIEN}</strong>
+    				<span>MRN# : {VNO_RM}</span>
+    				<span>REG# : {VNO_REG}</span>
+    			</td>
+    			<td align="center">{VPEN}</td>
+    			<td align="center">{VKELAS}</td>
+    			<td>{VTINDAKAN}</td>
+    			<td style="{DISP_REKAP2}">{VQTY}</td>
+    			<td align="right">{VJUMLAH}</td>
+    			<td align="right">{VGROSS}</td>
+  			</tr>
+  			<!-- END DYNAMIC BLOCK: row -->
+			<tr style="border-top: 1px solid #CCC;">
+    			<td colspan="6" align="right"><b>{SUBTOTAL}&nbsp;&nbsp;(A) :</b></td>
+    			<td align="right"><b> {VSUB_TOTAL_AP}</b></td>
+    			<td align="right"><b> {VSUB_TOTAL_GROSS}</b></td>
+  			</tr>
+  			<!-- BEGIN DYNAMIC BLOCK: row_addlessap -->
+  			<tr>
+				<td colspan="6" align="right">{keterangan} [{db/cr}] </td>
+				<td align="right">{VADD_LESS_AP}</td>
+				<td align="right"></td>
+  			</tr>
+  			<!-- END DYNAMIC BLOCK: row_addlessap -->
+  			<tr>
+	  			<td colspan="6" align="right"><b>{SUB_TOTAL_ADDLESSAP}&nbsp;&nbsp;(B) :</b></td>
+				<td align="right"><b>{VSUB_TOTAL_ADDLESSAP}</b></td>
+				<td align="right"></td>
+  			</tr>
+  			<tr>
+	  			<td colspan="6" align="right"><b>Guarantee Income&nbsp;&nbsp;(D) :</b></td>
+				<td align="right"><b>{VGI}</b></td>
+				<td align="right"></td>
+  			</tr>
+  			<tr>
+    			<td colspan="6" align="right">{TOTAL A/P}&nbsp;<strong>&nbsp;(A+B+D)</strong> :</td>
+    			<td align="right">{VTOTAL_AP}</td>
+    			<td align="right"></td>
+  			</tr>
+		</tbody>
+	</table>
+
+	<h2 class="show_pengurangan bdr" style="page-break-before: always;">Rincian Pajak Penghasilan</h2>
+	
+	<table width="100%" class="bdr2 pad">
+
+		<tr class='show_pengurangan'>
+			<td class="label" width="30%">{Current Total Gross Income}</td>
+			<td>{CURRGROSS}</td>
+		</tr>
+		<tr class='show_pengurangan' style="display: {DISP2023}">
+			<td class="label">{Previous Total Income Tax 21}</td>
+			<td align="right">{VPREVTAX21}</td>
+		</tr>
+		<tr class='show_pengurangan'>
+			<td class="label">{NPWP (Tersedia/Tidak Tersedia)}<br>{Tidak Tersedia berarti naik} <b style="color:#f00;">20%</b></td>
+			<td align="right">{VDOCNPWP}</td>
+		</tr>
+		<tr class='show_pengurangan'>
+			<td class="label">{PPh21 calculation}</td>
+			<td align="right">{VCALPPh21}</td>
+		</tr>
+		<tr>
+  			<td align="right">Total A/P</td>
+  			<td align="right" valign="bottom">{VTOTAL_AP}</td>
+		</tr>
+		<tr>
+  			<td align="right">{PPH21}</td>
+  			<td align="right" valign="bottom">({VPPH21})</td>
+		</tr>
+	    <tr style="display:none">
+	      	<td align="right">{POT_CC}</td>
+	      	<td align="right">{VPOT_CC}</td>
+	    </tr>
+	    <tr style="display: none;">
+	      	<td align="right">{KESKAR}</td>
+	      	<td align="right">{VKESKAR}</td>
+	    </tr>
+	     <!-- BEGIN DYNAMIC BLOCK: row_addless -->
+	    <tr>
+	    	<td>{keterangan} [{db/cr}]</td>
+	    	<td align="right">{VADD_LESS}</td>
+	    </tr>
+	    <!-- END DYNAMIC BLOCK: row_addless -->
+	    </tr>
+	  	<tr>
+	  	  	<td align="right"><b>{SUB_TOTAL_ADDLESS}</b></td>
+	    	<td align="right"><b>{VSUB_TOTAL_ADDLESS}</b></td>
+	    </tr>
+	    <tr>
+	      	<td align="right">{HUTANG_DR}</td>
+	      	<td align="right">{VHUTANG_DR}</td>
+	    </tr>
+	    <tr>
+	      	<td align="right"><b>{TOTAL_RECEIVE}</b></td>
+	      	<td align="right"><b>{VTOTAL_RECEIVE}</b></td>
+	    </tr>
+  	</table>
+	<br>
+	<table width="100%;" class="pad">
+		<tbody>
+			<tr>
+				<td width="50%" align="center"><strong>Dibuat Oleh</strong></td>
+				<td width="50%" align="center"><strong>Mengetahui</strong></td>
+			</tr>
+			<tr>
+				<td align="center" style="padding-top: 2cm;"><strong><u>( {USER} )</u></strong></td>
+				<td align="center" style="padding-top: 2cm;"><strong><u>( {MANAGER} )</u></strong></td>
+			</tr>
+			<tr>
+				<td align="center" ><strong>PIC AP DOCTOR FEE</strong></td>
+				<td align="center" ><strong>FINANCE CONTROLLER</strong></td>
+			</tr>
+		</tbody>
+	</table>
+
+</div>
+
+<!-- END: print_payment_ap_doctor_new.html

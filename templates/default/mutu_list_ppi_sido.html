@@ -1,0 +1,137 @@
+<!-- START: mutu_list_ppi_sido.html -->
+
+<script type="text/javascript">
+	function viewData (mlpid) {
+		popFullScreen("?mod=mutu_nh&cmd=mutu_list_ppi_sido_add&mlpid="+mlpid+"&{SID}");
+	}
+
+	function do_printxls (type) {
+		$link = "printnew.php?mod=mutu_nh&cmd=mutu_list_ppi_sido";
+		//$link += "&m="+frm.m.value;
+		//$link += "&y="+frm.y.value;
+		$link += "&tgl1="+frm.tgl1.value;
+		$link += "&tgl2="+frm.tgl2.value;
+		$link += "&room_id="+frm.room_id.value;
+
+		if (type == 1) {
+			$link += "&is_excel=yes";
+			window.location.replace($link);
+		} else {
+			$link += "&is_print=yes";
+			popFullScreen($link);
+		};
+	}
+</script>
+
+<!-- <h1>{TITLE}</h1> -->
+<div class="general-container">
+<form name="frm" id="frm" method="POST" action="?mod=mutu&cmd=mutu_list_ppi_sido&{SID}" class="forms">
+	<header>{TITLE}</header>
+	<div class="padding-10 form-bg">
+        
+        <fieldset class="fth">
+            <div>
+                <label class="float-fix">{PERIODE}</label>
+                <input type="text" size="25" name="tgl1"  value="{VTGL1}" readonly class="float" style="width: 30%;"> 
+                <span class="float append fas fa-calendar" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+                <span class="float" style="width: 10%; text-align: center;">S/D</span>
+                <input type="text" size="25" name="tgl2"  value="{VTGL2}" readonly class="float" style="width: 30%;"> 
+                <span class="float append fas fa-calendar" onclick="return showCalendar('tgl2', 'dd-mm-y')"></span>
+            </div>
+        </fieldset>
+        <fieldset class="sxt">
+            <div>
+                <label>{ROOM}</label>
+               	{CBROOM}
+            </div>
+        </fieldset>
+
+    </div>
+	<!-- <table width="100%">
+		<tr>
+			<td class="label" width="10%">{PERIODE}</td>
+			<td width="20%">
+				<input type="text" id="tgl1" name="tgl1" value="{VTGL1}" readonly="" />
+				<img width="16" onclick="return showCalendar('tgl1', 'dd-mm-y')" src="images/date_picker.gif" />
+	    		&nbsp;S/D&nbsp;
+				<input type="text" id="tgl2" name="tgl2" value="{VTGL2}" readonly="" />
+				<img width="16" onclick="return showCalendar('tgl2', 'dd-mm-y')" src="images/date_picker.gif" />
+			</td>
+		</tr>
+		<tr>
+			<td class="label">{ROOM}</td>
+			<td>{CBROOM}</td>
+		</tr>
+	</table> -->
+	<footer>
+		<div style="float: left; vertical-align: middle;">
+		<input  class="btn btn-primary" type="submit" name="view" id="view" value="{{Lihat}}" />&nbsp;
+		<input  class="btn btn-primary" type="button" name="xls" id="xls" value="{{Ekspor Ke Excel}}" onclick="do_printxls(1);" />&nbsp;
+		<input  class="btn btn-primary" type="button" name="print" id="print" value="{{Cetak}}" onclick="do_printxls();" />
+		</div>
+	</footer>
+
+	
+</form>
+
+<!-- <div class="listing" style="overflow: auto;"> -->
+	<table width="100%" class="typ1 strp">
+		<thead>
+			<tr>
+				<th width="5%">No</th>
+				<th width="5%">{TGL}</th>
+				<th width="5%">{RM}</th>
+				<th width="10%">{NAMA}</th>
+				<th width="5%">{UMUR}</th>
+				<th width="5%">{SEX}</th>
+				<th width="10%">{ADDR}</th>
+				<th width="10%">{DOC}</th>
+				<th width="10%">{ROOM}</th>
+				<th width="5%">{LAMA}</th>
+				<th width="10%">{DIAG}</th>
+				<th width="10%">{JEN_OP}</th>
+				<th width="5%">{TGL_OP}</th>
+				<th width="5%">{TGL_KON1}</th>
+				<th width="5%">{TGL_KON2}</th>
+				<th width="5%">{TGL_KON3}</th>
+				<th width="5%">{TGL_KON4}</th>
+				<th width="10%">{PEN_PEN}</th>
+				<!-- <th width="10%">{NUT}</th> -->
+				<th width="10%">{GANBAL}</th>
+				<th width="5%">&nbsp;</th>
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr>
+				<td align="center">{VNO}</td>
+				<td align="center">{VTGL}</td>
+				<td align="center">{VRM}</td>
+				<td>{VNAMA}</td>
+				<td align="center">{VUMUR}</td>
+				<td align="center">{VSEX}</td>
+				<td>{VADDR}</td>
+				<td>{VDOC}</td>
+				<td>{VROOM}</td>
+				<td align="center">{VLAMA}</td>
+				<td>{VDIAG}</td>
+				<td>{VJEN_OP}</td>
+				<td align="center">{VTGL_OP}</td>
+				<td align="center">{VTGL_KON1}{VKET_KTRL1}</td>
+				<td align="center">{VTGL_KON2}{VKET_KTRL2}</td>
+				<td align="center">{VTGL_KON3}{VKET_KTRL3}</td>
+				<td align="center">{VTGL_KON4}{VKET_KTRL4}</td>
+				<td>{VPEN_PEN}</td>
+				<!-- <td>{VNUT}</td> -->
+				<td>{VGANBAL}</td>
+				<td align="center">{VFUNGSI}</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+	</table>
+
+	<input class="btn btn-primary" type="button" name="tambah" id="tambah" value="{TAMBAH}" onclick="viewData('0');" />
+<!-- </div> -->
+</div>
+
+<!-- END: mutu_list_ppi_sido.html -->

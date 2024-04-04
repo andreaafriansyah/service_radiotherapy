@@ -1,0 +1,98 @@
+<script language="javascript">
+function excel_page()
+{
+	var kasir  = document.getElementById('kasir_id').value; 
+	var status = document.getElementById('status').value; 
+	var scari_tgl = document.getElementById('stanggal_order').value; 
+	var ecari_tgl = document.getElementById('etanggal_order').value; 
+	NewWindow('?mod=kasir_billing_setoran_noheader&cmd=list_setoran_kasir_excel&stanggal='+scari_tgl+'&etanggal='+ecari_tgl+'&kasir_id='+kasir+'&status='+status+'','Jasa Dokter',800,600,'yes');
+}
+</script>
+<!-- start list_setoran_kasir -->
+<div class="general-container">
+
+	<form name="frm_search" action="" method="get" class="forms">
+		<input name="mod" type="hidden" value="kasir_billing_setoran" />
+		<header>{TITLE}</header>
+
+		<div class="padding-10 form-bg">
+			<fieldset class="thd">
+				<div>
+					<label class="float-fix">{Tanggal}</label>
+					<input class="float" style="width: 30%" type="text" size="12" name="stanggal_order" id="stanggal_order"  value="{VSCARI_TANGGAL}" readonly> 
+					<span class="float fas fa-calendar-alt append" onclick="return showCalendar('stanggal_order', 'dd-mm-y')"></span>
+					<span class="float" style="width: 10%; text-align: center;">{SD}</span>
+					<input class="float" style="width: 30%" type="text" size="12" name="etanggal_order" id="etanggal_order"  value="{VECARI_TANGGAL}" readonly> 
+					<span class="float fas fa-calendar-alt append" onclick="return showCalendar('etanggal_order', 'dd-mm-y')"></span>
+				</div>
+			</fieldset>
+			<fieldset class="thd">
+				<div>
+					<label>{Kasir}</label>
+					{VListKasir}
+				</div>
+			</fieldset>
+			<fieldset class="thd">
+				<div>
+					<label>{Status}</label>
+					{VListStatus}
+				</div>
+			</fieldset>
+		</div>
+		<footer>
+			<div class="left">
+				<input class="btn btn-default" type="button" name="add2"  value="{ADD}" onClick="window.location.replace('?mod=kasir_billing_setoran&cmd=tambah_setoran&new=1&{SID}');return false;">
+			</div>
+			<input class="btn btn-default" type="button" name="Excel" value="SImpan Ke Excel" onClick="excel_page();">
+			<input class="btn btn-primary" type="submit" name="cari" id="cari" value="Cari">
+		</footer>
+	</form>
+
+
+	<table width="100%" class="typ1 strp">
+	  <thead align="center">
+	  	<tr> 
+	    <th width="50" >{No}</th>
+	    <th width="120">{Tanggal}</th>
+		<th width="130">{Penanggungjawab}</th>
+	    <th width="103">{Petugas}</th>
+	    <th width="143">{Tarif}(Rp.)</th>
+	    <th width="90">{Status}</th>
+		<th width="130">{Approved}</th>
+		<th width="90">{Fungsi}</th>
+	    </tr>
+	  </thead>
+	  <tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr> 
+				<td width="50" align="center">{VNO}</td>
+				<td width="120">{VTanggal_trans}</td>
+				<td width="100" align="center">{VPenanggungjawab}</td>
+				<td width="103" align="center">{VPetugas}</td>
+				<td width="143" align="right">{VTarif}</td>
+				<td width="90">{VStatus}</td>
+				<td width="130">{VApproved}</td>
+				<td width="90" align="center">{VFungsi}</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+			<tr>
+				<td colspan="8"><hr></td>
+			</tr>
+			<tr>
+				<td colspan="4" align="right" style="background-color:#a6c1ff"><strong>Total Perhalaman</strong></td>
+				<td align="right" style="background-color:#a6c1ff"><strong>{VTOTAL}</strong></td>
+				<td colspan="3" style="background-color:#a6c1ff"></td>
+			</tr>
+			<tr>
+				<td colspan="4" align="right" style="background-color:#a6c1ff"><strong>Total Seluruh</strong></td>
+				<td align="right" style="background-color:#a6c1ff"><strong>{VTOTAL_2}</strong></td>
+				<td colspan="3" style="background-color:#a6c1ff"></td>
+			</tr>
+		</tbody>
+		<tfoot>
+			<td colspan="8" class="paging">{PREVNEXT}</td>
+		</tfoot>
+	</table>
+	
+</div>
+<!-- end list_setoran_kasir -->

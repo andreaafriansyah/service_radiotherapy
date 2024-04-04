@@ -1,0 +1,201 @@
+<!-- start add_user_ss.html --> 
+<script language="javascript">
+function chkfrm(frm)
+{
+	if ((!checkBlank(frm.datecomplain))||(!checkBlank(frm.jam1))||(!checkBlank(frm.driver_id))
+	||(!checkBlank(frm.jam2))||(!checkBlank(frm.pemakai))||(!checkBlank(frm.COMPLAINNOTE))) 	return false;	
+	
+	return true;
+}
+</script>
+<script type="text/javascript">
+
+/***********************************************
+* Textarea Maxlength script- © Dynamic Drive (www.dynamicdrive.com)
+* This notice must stay intact for legal use.
+* Visit http://www.dynamicdrive.com/ for full source code
+***********************************************/
+
+function ismaxlength(obj){
+var mlength=obj.getAttribute? parseInt(obj.getAttribute("maxlength")) : ""
+if (obj.getAttribute && obj.value.length>mlength)
+obj.value=obj.value.substring(0,mlength)
+}
+
+</script>
+
+
+<h1>{data penyewaan kendaraan dinas}</h1>
+
+<form action="?mod=input_extra_app_driver&cmd=driver&{MYSID}" name="srcfrm" method="post" ENCTYPE="multipart/form-data" style="width:450;">
+    <table align="center" width="100%">
+        <tr>
+            <td class="label">{Periode}</td>
+            <td>
+            <input name="tgl1" type="text" id="tgl1" value="{VTGL1}" size="10" class="textbox">
+            <img src="images/date_picker.gif" width="16" height="16" border="0" align="top" onClick="return showCalendar('tgl1', 'dd-mm-y')"> {sampai} 
+            <input name="tgl2" type="text" id="tgl2" value="{VTGL2}" size="10" class="textbox">
+            <img src="images/date_picker.gif" width="16" height="16" border="0" align="top" onClick="return showCalendar('tgl2', 'dd-mm-y')">    
+            </td>
+        </tr>
+	<tr>
+	    <td class="label">{{Driver}}</td>
+	    <td><input type="text" name="driver_name" id="driver_name" size="40" value="{VDRIVER_NME}"></td>
+	</tr>
+    </table>
+    <input name="lihat" type="submit" id="lihat" class="buttons" value="{cari}">
+</form>
+
+<div class="listing">
+
+<table width="100%">
+    <tr > 
+        <th width="3%">No. </th>
+        <th width="8%">{DATETIMEINPUT}</th>
+        <th width="7%">{USERINPUT}</th>    
+        <th width="7%"> {Tanggal Request} </th>
+        <th width="11%"> {Jam Pemakaian}</th>
+        <th width="7%">{user pemakai}</th>
+        <th width="18%">{Keterangan}</th>
+        <th width="7%">Status</th>
+        <th width="6%">Driver</th>
+        <th width="26%">{fungsi}</th>
+    </tr>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr> 
+        <td align="center" valign="top">{no}</td>
+        <td align="center" valign="top">{tglcreate} </td>
+        <td valign="top">{pembuat}</td>
+        <td valign="top">{tgl_pesan}</td>
+    
+        <td valign="top" align="center"> {jam_pesan1} </td>
+        <td  valign="top"><b>{user_pesan}</b></td>
+        <td  valign="top">{keterangan}</td>
+        <td valign="top">{cancel} <div>{cancel1}</div></td>
+        <td valign="top">{driver_id}</td>
+        <td align="center" valign="left" class="bfunc"> <a href="?mod=input_extra_app&cmd=cancel_driver&aksi=1&nodrive={nodrive}" onClick="NewWindow(this.href,'Confim','300','200','no');return false;"><span>{batal}</span></a> &nbsp;&nbsp;
+    <a href="?mod=input_extra_app&cmd=cancel_driver&aksi=2&nodrive={nodrive}" onClick="NewWindow(this.href,'Confim','300','200','no');return false;"><span>{selesai}</span></a> &nbsp;&nbsp; <a href="?mod=input_extra_app&cmd=cancel_driver&aksi=3&nodrive={nodrive}" onClick="NewWindow(this.href,'Confim','300','200','no');return false;"><span>{pending}</span></a>
+        </td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+</table>
+
+</div>
+
+
+<h1>{form pengajuan driver}</h1>
+
+  {ERRORMSG}
+
+  <form action="?mod=input_extra_app&cmd=driver1&{MYSID}" method="post" name="frm" id="frm" onSubmit="return chkfrm(frm)" ENCTYPE="multipart/form-data" style="width:600" class="centered" >
+  
+    <table width="100%">
+     
+      <tr align="left" valign="top"> 
+        <td class="label">1.</td>
+        <td class="label">{DATETIMEINPUT}</td>
+        <td width="54%" class="white">{VDATEINPUT}</td>
+      </tr>
+      <tr align="left" valign="top"> 
+        <td class="label">2.</td>
+        <td class="label">{USERINPUT}</td>
+        <td class="white" width="54%">{VUSERINPUT}</td>
+      </tr>
+      <tr align="left" valign="top"> 
+        <td class="label">3.</td>
+        <td class="label">{Tanggal Request}</td>
+        <td class="white" width="54%"> 
+       <input name="datecomplain" type="text" id="datecomplain" value="{cdatecomplain}" size="10" class="textbox">
+       <img src="images/date_picker.gif" width="16" height="16" border="0" align="top" onClick="return showCalendar('datecomplain', 'dd-mm-y')"></td>
+      </tr>
+      <tr align="left" valign="top"> 
+        <td class="label">4.</td>
+        <td class="label">{Jam Pemakaian}</td>
+        <td class="white" width="54%"> 
+        
+	
+<select name="jam1" class="textbox">
+<option value="">--</option>
+	<option value="8">08</option>
+	<option value="9">09</option>
+	<option value="10">10</option>
+	<option value="11">11</option>
+	<option value="12">12</option>
+	<option value="13">13</option>
+	<option value="14">14</option>
+	<option value="15">15</option>
+	<option value="16">16</option>
+	<option value="17">17</option>
+	<option value="18">18</option>
+	<option value="19">19</option>
+	<option value="20">20</option>
+	</select> : 
+<select name="jam12" class="textbox">
+	<option value="00">00</option>
+	<option value="30">30</option>
+	</select> 
+
+ s/d 
+
+<select name="jam2" class="textbox">
+<option value="">--</option>
+	<option value="8">08</option>
+	<option value="9">09</option>
+	<option value="10">10</option>
+	<option value="11">11</option>
+	<option value="12">12</option>
+	<option value="13">13</option>
+	<option value="14">14</option>
+	<option value="15">15</option>
+	<option value="16">16</option>
+	<option value="17">17</option>
+	<option value="18">18</option>
+	<option value="19">19</option>
+	<option value="20">20</option>
+	</select> : 
+<select name="jam22" class="textbox">
+	<option value="00">00</option>
+	<option value="30">30</option>
+	</select> 
+
+
+
+     </td>
+      </tr>
+      <tr align="left" valign="top"> 
+        <td class="label">5.</td>
+        <td class="label">{user pemakai}</td>
+        <td class="white" width="54%">
+        <textarea name="pemakai" cols="30" rows="2" class="textbox" id="pemakai" placeholder="maks: 20 char input name, ex: team bwch, team MPD, dll" maxlength="20" onkeyup="return ismaxlength(this)" title="maks 20 char yoo.."></textarea>
+<blink></blink>
+        </td>
+      </tr>
+      <tr align="left" valign="top"> 
+            <td class="label">6.</td>
+            <td class="label">Driver</td>
+            <td class="white" width="54%">{CMBDRIVER}</td>
+      </tr>
+      <tr align="left" valign="top"> 
+        <td class="label">7.</td>
+        <td class="label">{Keterangan}</td>
+        <td class="white" width="54%">
+        <textarea name="COMPLAINNOTE" cols="40" rows="3" class="textbox" id="COMPLAINNOTE" placeholder="keterangan berupa tujuan, list tumpangan dll.." maxlength="200" onkeyup="return ismaxlength(this)" title="no max char..">{VCOMPLAINNOTE}</textarea>							</td>
+      </tr>
+      <!--
+      <tr align="left" valign="top"> 
+        <td class="label">7.</td>
+        <td class="label">{CITO}</td>
+        <td class="white" width="54%"><input name="cito" type="radio" value="true"  {yes_checked} />
+{YA}
+  <input name="cito" type="radio" value="false" {no_checked} />
+{TIDAK}</td>
+      </tr>
+      -->
+   </table>
+	  <input name="kirim" type="submit" id="kirim" class="buttons" onClick="" value="{SUBMIT}">
+      <input name="batal" type="button" id="batal" value="{CANCEL}" class="buttons" onClick="window.history.back();">
+      <input name="pid" type="hidden" id="pid" value="{VPID}">
+</form>
+
+
+

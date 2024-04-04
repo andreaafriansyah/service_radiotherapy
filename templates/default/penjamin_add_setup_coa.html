@@ -1,0 +1,52 @@
+<!-- START: penjamin_add_setup_coa.html -->
+<script language="javascript">
+    function add_data () {
+        var post = $('#myForm').serialize();
+        var dataString = post;
+
+        $.ajax({
+            type: "POST",
+            url: "?mod=penjamin_noheader&cmd=penjamin_add_setup_coa&act={ACT}&main=t&{MYSID}",
+            data: dataString,
+            dataType: "json",
+
+            success: function (res) {
+                alert(res.message);
+
+                if (res.status == 'ok')
+                {
+                    //edit by zuly
+			         window.opener.location.reload();
+                     window.close();
+                }
+                else return false;
+            }
+        });
+
+        return false;
+    }
+</script>
+
+<div class="general-container">
+
+    <form method="post" id="myForm" action="" class="forms">
+        <header>{{Tambah Setup COA Penjamin}}</header>
+        <input type="hidden" name="id" value="{ID}" />  
+        <div class="padding-10 form-bg">      
+            <fieldset>
+                <div>
+                    <label>COA ID</label>
+                    {VCOAID}
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <div class="left">
+                <input class="btn btn-primary" type="button" onclick="add_data();" name="submit" value="{{Simpan}}" />
+                <input class="btn btn-primary" onclick="window.close();" type="button" name="btn_cancel" value="{{Batal}}" />
+            </div>
+        </footer>
+    </form>
+</div>
+
+<!-- END: penjamin_add_setup_coa.html -->

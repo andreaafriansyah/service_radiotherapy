@@ -1,0 +1,136 @@
+<!-- START: laporan_pasien_ranap_aktif.html -->
+
+        <script type="text/javascript">
+            function do_printxls (type) {
+                $link = "cetak.php?mod=report_pop&cmd=laporan_pasien_ranap_aktif&room_id={VROOM_ID}";
+                $link += "&tgl1="+frm.tgl1.value;
+                $link += "&penjamin="+frm.penjamin.value;
+                $link += "&hcid="+frm.hcid.value;
+                $link += "&nama_pasien="+frm.nama_pasien.value;
+                $link += "&addr="+frm.addr.value;
+                $link += "&keluarga="+frm.keluarga.value;
+
+                if (type == 1) {
+                    $link += "&is_excel=1";
+                    window.location.replace($link);
+                } else {
+                    $link += "&is_print=1";
+                    popFullScreen($link);
+                };
+            }
+        </script>
+
+        <form name="frm" id="frm" method="POST" action="?mod=laporan_pasien_ranap_aktif&room_id={VROOM_ID}" class="forms">
+            <header>{TITLE}</header>
+            <div class="padding-10 form-bg">
+                <fieldset class="sxt">
+                    <div>
+                        <label class="float-fix">{Tanggal} Hari Aktif</label>
+                         <input class="float" style="width: 70%;" type="text" name="tgl1" id="tgl1" size="20" maxlength="10" readonly="" value="{tgl1}" />
+                         <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+                    </div>
+                </fieldset>
+                <fieldset class="sxt">
+                    <div>
+                        <label>{PENJAMIN}</label>
+                        {CPENJAMIN}
+                    </div>
+                </fieldset>
+                <fieldset class="sxt">
+                    <div>
+                        <label>{Kelas}</label>
+                        {CKELAS}
+                    </div>
+                </fieldset>
+                <fieldset class="sxt">
+                    <div>
+                        <label>{{Nama Pasien}}</label>
+                        <input type="text" name="nama_pasien" id="nama_pasien" value="{VNAMA}" />
+                    </div>
+                </fieldset>
+                <fieldset class="sxt">
+                    <div>
+                        <label>{{Alamat}}</label>
+                        <input type="text" name="addr" id="addr" value="{VADDR}" />
+                    </div>
+                </fieldset>
+                <fieldset class="sxt">
+                    <div>
+                        <label>{NAME_FAM}</label>
+                        <input type="text" name='keluarga' id='keluarga' value="{VKELUARGA}" >
+                    </div>
+                </fieldset>
+            </div>
+            <footer>
+                <div class="left">
+                    <input class="btn btn-default" type="button" name="xls" id="xls" value="Export ke Excel" onclick="do_printxls(1);" >
+                    <input class="btn btn-default" type="button" name="print" id="print" value="Cetak" onclick="do_printxls();" />
+                </div>
+                <input class="btn btn-primary" type="submit" name="tampil_button" value="{Tampil}" />
+            </footer>
+        </form>
+
+
+        <table width="100%" class="typ1 strp">
+            <thead>
+                <tr align="center">
+                    <th width="5px">No.</th>
+                    <th width="50px">{No.Rm}</th> 
+                    <th width="50px">{Tipe Visit}</th>
+                    <th>{Nama_Pasien}</th>
+                    <th>{NAME_FAM}</th>
+                    <th>Alamat</th>
+                    <th>No. Telp</th>
+                    <th>{penanggung}</th>
+                    <th width="15px">Sex</th>
+                    <th width="130px">{Umur}</th>
+                    <th width="60px">Tgl. Registrasi</th>
+                    <th>{Dokter}</th>
+                    <th>{PENJAMIN}</th>
+										<th>Tipe Penjamin</th>
+                    <th>{Diagnosa}</th>
+                    <th>{{ICD 9}}</th>
+                    <th>Rujukan</th>
+                    <th>{Kelas}</th>
+                    <th>{Room}</th>
+                    <th>{Bed}</th>
+                    <th>{Ward}</th>
+                    <th>{{Hari Perawatan}}</th>
+                    <th>Ina CBG</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- BEGIN DYNAMIC BLOCK: row -->
+                <tr>
+                    <td align="center">{VNO}</td>
+                    <td align="center">{Vmrn}</td> 
+                    <td align="center">{Vnoreg}</td>
+                    <td>{Vnama_pasien}</td>
+                    <td>{VNAME_FAM}</td>
+                    <td>{Valamat}</td>
+                    <td>{VNOTELP}</td>
+                    <td align="center">{VPENANGGUNG}</td>
+                    <td align="center">{VSEX}</td>
+                    <td align="center">{VUMUR}</td>
+                    <td align="center">{Vtgl}</td>
+                    <td>{Vnama_dokter}</td>
+                    <td>{VPenjamin}</td>
+										<td>{VTIPE_PENJAMIN}</td>
+                    <td>{VDIAGNOSA}</td>
+                    <td>{VICD9BOX}</td>
+                    <td>{VRUJUK}</td>
+                    <td>{Vkelas}</td>
+                    <td>{Vroom}</td>
+                    <td>{VBED}</td>
+                    <td>{VWARD}</td>
+                    <td>{Vdays}</td>
+                    <Td>{Vinacbg}</Td>
+                </tr>
+                <!-- END DYNAMIC BLOCK: row -->
+            </tbody>
+        </table>
+
+    </div>
+
+</div>
+<!-- END: laporan_pasien_ranap_aktif.html -->

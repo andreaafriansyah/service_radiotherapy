@@ -1,0 +1,202 @@
+<!-- start xls_tpl.html -->
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html>
+<head>
+<title>{TITLE}</title>
+<meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">
+  <style type="text/css" media="screen, print">
+    body {
+      font: 11px "Arial";
+    }
+    #printprev {
+      padding: 5px;
+    }
+    
+    #printprev h2 {
+      border-bottom: 1px solid #ccc;
+      padding-bottom: 5px;
+    }
+    
+    #printlist {
+      background: #fff;
+      padding-left: 15px;
+      /*overflow: auto;
+      overflow-x: auto;
+      overflow-y: hidden;*/
+      padding: 1px;
+      position: relative;
+      width: 100%;
+      _padding-bottom: 18px;
+    }
+    
+    #printlist table
+    {
+    border-collapse: collapse;
+    font-size: 12px;
+    font-family: "Arial", helvetica, sans-serif;
+    white-space: nowrap;
+    border: 1px solid #000;
+    }
+    
+    #printlist thead th
+    {
+    background: #eaeaea;
+    padding: auto 5px;
+    border: 1px solid #000;
+    border-bottom: 2px solid #000;
+    font-size: 12px;
+    font-family: "Arial";
+    }
+    
+    #printlist td
+    {
+    padding: 2px 5px;
+    font-size: 1em;
+    font-family: "Arial";
+    border-bottom: 1px solid #000;
+    border-left: 1px solid #000;
+    white-space: inherit;
+    }
+    
+    #printlist .sum
+    {
+    background: #AEBBAE;
+    font-weight: bold;
+    }   
+    
+    #printlist .nbbt
+    {
+      border-bottom: none;
+    }
+    
+    #printlist .nbbtron
+    {
+      border-bottom: none;
+      border-right: 1px solid #000;
+    }
+            
+    #printlist .nbbtrton
+    {
+      border-top: 1px solid #000;
+      border-bottom: none;
+      border-right: 1px solid #000;
+    }
+    
+    #printlist .nbltbt
+    {
+      border-bottom: none;
+      border-left: none;
+    }
+        
+    #printlist .nblt
+    {
+      border-left: none;
+    } 
+      
+    #printlist .nb
+    {
+      border: none;
+    }
+        
+    #printlist .fb
+    {
+      border: 2px solid #000;
+    } 
+      
+    #printlist .fbbt
+    {
+      border: none;
+      border-bottom: 1px solid #000;
+    } 
+      
+    #printlist .fbtp
+    {
+      border-top: 1px solid #000;
+    } 
+      
+    #printlist .fbtprt
+    {
+      border-top: 1px solid #000;
+      border-right: 1px solid #000;
+    }   
+    
+    #printprev #prtsubLk{
+      font: 12px "Arial"; padding: 6px 2px 6px 2px;
+      text-transform: capitalize;
+      clear: both;
+      margin-top: 10px;
+    }
+    
+    #printprev #prtsubLk a {
+      border: 1px solid #9C9A9C;
+      padding: 1px 10px 1px 10px;
+      background: #ccc; 
+      text-decoration: none;
+      color: #333;
+    }
+    
+    #printprev #prtsubLk a:hover {
+      color:#9C9A9C;
+      text-decoration: none;
+      background: #ccc; 
+    }
+    
+     fieldset {
+      border: none;
+    }
+    
+    #printlist label {
+      float: left;
+      width : 120px;
+      line-height: 15px;
+    }
+    
+    #printprev .frmout { margin-left: 120px; line-height: 15px; 
+    }
+    #printprev .frmout:before {
+      content: ": ";
+    }
+    #printlist .bdrt
+    {
+      border-right: 1px solid #000;
+    }
+    #printlist .bdtprt
+    {
+      border-right: 1px solid #000;
+      border-top:  1px solid #000;
+    }
+    #printprev .frmout2 { margin-left: 95px; line-height: 15px; text-align: left;
+    }
+    #printprev .frmout2:before {
+      content: ": ";
+    }
+    .companybox {
+      font: 8px normal Arial, Helvetica, sans-serif; padding: 5px; text-align: center;
+    }
+    .companytitle {
+      font: 11px bold Arial, Helvetica, sans-serif;
+    }
+    .title {
+      font: 18px bold Arial, Helvetica, sans-serif;
+    }
+    </style>
+  <style type="text/css" media="print">
+    #header { display: none;}
+  </style>
+</head>
+
+
+<div id="printprev">
+<h2>
+{TITLE}
+</h2>
+{PARAM}<br>
+<div id="printlist">
+{BODY}
+</div>
+</div>
+
+</body>
+</html>
+
+<!-- end xls_tpl.html -->

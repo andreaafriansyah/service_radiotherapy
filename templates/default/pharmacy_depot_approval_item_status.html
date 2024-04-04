@@ -1,0 +1,129 @@
+<!-- start pharmacy_depot_approval_item_status --> 
+<script src="images/calendar2.js" type=text/javascript></script>
+<script src="images/calendar2-en.js" type=text/javascript></script>
+<script src="images/calendar2-start.js" type=text/javascript></script>
+
+
+<table width="100%"    >
+	<tr>
+    <td align="left" ><img src="images/icon/i07_1.gif" width="16" align="absmiddle"> {LIST}</td>
+	</tr>
+	<tr> 
+		<td>
+</td>
+  </tr>
+</table>
+
+<form action="?mod=pharmacy_depot&cmd=list_approval_item_status&{SID}" method="POST">
+<input type="hidden" name="mod" value="pharmacy_depot">
+<input type="hidden" name="cmd" value="list_approval_item_status">
+
+
+<table width="100%"    >
+ 
+  <tr>
+    <td colspan="2">Period</td>
+    <td>Type</td>
+    <td>Approve by </td>
+  </tr>
+  <tr>
+    <td>{MULAI}</td>
+    <td><span class="rowA">
+      &nbsp;:
+<input type='text' name='start_date' id='start_date' class="formfield" value="{VMULAI}" />
+      <img width="16"  align="top" onclick="return showCalendar('start_date', 'dd-mm-y')" src="images/date_picker.gif"/> <em>Format: dd-m-yyyy</em></span></td>
+    <td><input name="cha" type="radio" value="app" {CHAA} />      
+      Approved</td>
+    <td><label>
+      <input name="chpm" type="radio" value="pm" {CHPMP}  />
+    Puchasing Manager [PM] </label></td>
+    </tr>
+  <tr>
+    <td>{AKHIR}</td>
+    <td><span class="rowA">&nbsp;:
+<input type='text' name='finish_date' id='finish_date' class="formfield" value="{VAKHIR}" />
+      <img width="16"  align="top" onclick="return showCalendar('finish_date', 'dd-mm-y')" src="images/date_picker.gif"/> <em>Format: dd-m-yyyy</em></span></td>
+    <td><input name="cha" type="radio" value="pnd" {CHAP} />
+Pending</td>
+    <td><input name="chpm" type="radio" value="te" {CHPMT} />
+Technical Expert [TE] </td>
+    </tr>
+  <tr>
+    <td>{NAMA_ITEM}</td>
+    <td><span class="rowA">&nbsp;:
+        <input name="keyw" type="text"  id="keyw" value="{VNAMABRG}" />
+&nbsp;</span></td>
+    <td><input name="cha" type="radio" value="cnl" {CHAC} />
+      Reject/Cancel</td>
+    <td><input name="chpm" type="radio" value="fm" {CHPMF} />
+Finance Manager [FM] </td>
+    </tr>
+  <tr>
+    <td>{RUANGAN}</td>
+    <td>&nbsp;:
+    {COMBO_RUANGAN} </td>
+    <td>&nbsp;</td>
+    <td><input name="chpm" type="radio" value="ceo" {CHPMC} /> 
+      C E O</td>
+    </tr>
+  <tr>
+    <td colspan="4"><div align="center">
+      <input name="submit" type="submit"  value="{LIHAT}" />
+    
+    <input name="ba" type="button"  value="BACK" onclick="history.go(-1)" />
+    </div></td>
+    </tr>
+</table>
+
+</form>
+<table width="100%"    >
+  <tr>
+    <td align="left" >{LIST_D}</td>
+  </tr>
+  <tr>
+    <td>
+      <table width="100%"    >
+        <tr align="center">
+          <td rowspan="2" >PO#</td>
+          <td rowspan="2" >{KODE_ITEM}</td>
+          <td rowspan="2" >{NAMA_ITEM}</td>
+          <td colspan="2" >Requested items </td>
+          <td colspan="2" >Approved Items </td>
+          <td rowspan="2" >{KET}</td>
+        </tr>
+        <tr align="center">
+          <td >QTY</td>
+          <td >UOM</td>
+          <td >QTY</td>
+          <td >UOM</td>
+        </tr>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <tr align="center">
+          <td align="center">{VPO}</td>
+          <td align="left">{VCODE}</td>
+          <td align="left">{VNAME}</td>
+          <td align="center">{VQTYR}</td>
+          <td align="center">{VUOMR}</td>
+          <td align="center">{VQTYA}</td>
+          <td align="center">{VUOMA}</td>
+          <td align="center">{VKET}</td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+        <tr align="center">
+          <td align="center">&nbsp;</td>
+          <td align="center">&nbsp;</td>
+          <td align="center">&nbsp;</td>
+          <td align="center">&nbsp;</td>
+          <td align="center">&nbsp;</td>
+          <td align="center">&nbsp;</td>
+          <td align="center">&nbsp;</td>
+          <td align="center">&nbsp;</td>
+        </tr>
+        <tr align="center">
+          <td colspan="8" align="center">{PREVNEXT} </td>
+        </tr>
+      </table></td>
+  </tr>
+</table>
+<p>&nbsp;</p>
+<!-- end pharmacy_depot_approval_item_status -->

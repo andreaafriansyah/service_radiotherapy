@@ -1,0 +1,71 @@
+<!-- start laboratory_preview_order  -->
+<!--link href="images/print_white.css" rel="stylesheet" type="text/css"-->
+<h1 style="text-align:center">{TITLE_LIST_ORDER_DETAIL}</h1> 
+<form style="-moz-border-radius: 0; -moz-outline-radius: 0; width: 60%; margin: 5px auto;">
+  <table width="100%">
+    <tr> 
+      <td width="20%" class="label">{NO_PID}</td>
+      <td>{VNO_PID}</td>
+    </tr>
+    <tr> 
+      <td class="label">{NO_REGPID}</td>
+      <td>{VNO_REGPID}</td>
+    </tr>
+    <tr> 
+      <td class="label">{BAG}</td>
+      <td>{VBAG}</td>
+    </tr>
+    <tr> 
+      <td class="label">{NO_LOCID}</td>
+      <td>{VNO_LOCID}</td>
+    </tr>
+    <tr> 
+      <td class="label">{NAMA}</td>
+      <td>{VNAMA}</td>
+    </tr>
+    <tr> 
+      <td class="label">{UMUR}</td>
+      <td>{VUMUR}</td>
+    </tr>
+    <tr> 
+      <td class="label">{TGL_REGISTRASI}</td>
+      <td>{VTGL_REGISTRASI}</td>
+    </tr>
+    <tr> 
+      <td class="label">{RUJUKAN}</td>
+      <td colspan="2">{VRUJUKAN}</td>
+    </tr>
+    <tr> 
+      <td class="label">{DIAG_KLINIK}</td>
+      <td>{VDIAG_KLINIK}</td>
+    </tr>
+  </table>
+</form>
+<div class="listing" style="width:60%; margin: 5px auto;">
+	<table width="100%">
+		<tr>
+			<th width="8%">{NO}</th>
+			<th width="32%">{NAMA_KAT}</th>
+			<th width="60%">{NAMA_PARAM}</th>
+	  </tr>
+
+		<!-- BEGIN DYNAMIC BLOCK: row -->
+		<tr>
+			<td align="center">{VNO}</td> 
+			<td>{VNAMA_KAT}</td>
+			<td>{VNAMA_PARAM}</td>
+		</tr>
+{ROWSUB}
+		<!-- END DYNAMIC BLOCK: row -->
+        <tfoot>
+        	<tr>
+            	<td colspan="3"></td>
+            </tr>
+        </tfoot>
+	</table>
+    <div id="buttonwrap"> 
+        <input type="button" value = "Print" onClick="printPage()" >
+        <input type="button" value = "{Tutup}" onClick="JavaScript:window.close();"  >
+  </div>
+</div>    
+<!-- end laboratory_preview_order  -->

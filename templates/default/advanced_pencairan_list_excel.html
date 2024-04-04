@@ -1,0 +1,41 @@
+<!-- start advanced_pencairan_list.html -->
+<h1>{judul}</h1>
+<div class="listing" style="display: {DTABEL};">
+<table width="100%" border="1">
+<thead>
+<tr><th rowspan="2" width="15px">{no}</th>
+	<th colspan="4">Pengajuan</th>
+	<th colspan="5">Pencairan</th>
+</tr>
+<tr><th>{nm_pengaju}</th>
+    <th width="75px">{tglaju}</th>
+	<th width="125px">{jumlah_aju}</th>
+    <th width="75px">{sisa}</th>
+    <th width="145px">{kode}</th>
+    <th width="75px">{tanggal}</th>
+    <th width="125px">{jumlah}</th>
+    <th>{user}</th>
+    <th>{keterangan}</th>
+</tr>
+</thead>
+<tbody>
+<!-- BEGIN DYNAMIC BLOCK: row -->
+<tr style="background-color:{vwarna}"><td align="center">{vno}</td> 
+    <td align="left">{vnm_pengaju}</td>
+    <td align="center">{vtglaju}</td>
+    <td align="right">{vjumlah_aju}</td>
+    <td align="right">{vsisa}</td>
+    <td align="center">{vkode}</td>
+    <td align="center">{vtanggal}</td>
+    <td align="right">{vjumlah}</td>
+    <td align="left">{vuser}</td>
+    <td align="left">{vketerangan}</td>
+</tr>
+<!-- END DYNAMIC BLOCK: row -->
+</tbody>
+<tfoot>
+<tr><td colspan="10">{PREVNEXT}</td></tr>
+</tfoot>
+</table>
+</div>
+<!-- End advanced_pencairan_list.html -->

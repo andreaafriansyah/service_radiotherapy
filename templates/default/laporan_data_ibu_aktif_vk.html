@@ -1,0 +1,88 @@
+<!-- START: laporan_data_ibu_aktif_vk.html -->
+
+<script type="text/javascript">
+    function do_printxls (type) {
+        $link = "cetak.php?mod=report_pop&cmd=laporan_data_ibu_aktif_vk&room_id={VROOM_ID}";
+        $link += "&tgl="+frm.tgl.value;
+        $link += "&no_rm="+frm.no_rm.value;
+        $link += "&ruangan_id="+frm.ruangan_id.value;
+        $link += "&hcid="+frm.hcid.value;
+
+        if (type == 1) {
+            $link += "&is_excel=1";
+            window.location.replace($link);
+        } else {
+            $link += "&is_print=1";
+            popFullScreen($link);
+        };
+    }
+
+    function changeClass () {
+        var ruangan_id = frm.ruangan_id.value;
+
+        $.post('?mod=report_per_day&cmd=get_combo_kelas', { room_id: ruangan_id },
+            function(data) {
+                $('#td_class').html(data[0].combo);
+            }, 'json'
+        );
+    }
+</script>
+
+<h1>{TITLE}</h1>
+
+<form name="frm" id="frm" method="POST" action="?mod=data_ibu_aktif_vk&room_id={VROOM_ID}&{SID}" class="centered" style="width: 450px;">
+	<table width="100%">
+        <tr>
+            <td class="label" width="10%">{UN_TGL}</td>
+            <td width="20%">
+				<input type="text" name="tgl" id="tgl" size="20" maxlength="10" readonly="" value="{VTGL}" />
+				<img src="images/date_picker.gif" width="16" align="top" onclick="return showCalendar('tgl', 'dd-mm-y')" />
+			</td>
+        </tr>
+        <tr>
+            <td class="label">{NO_RM}</td>
+            <td><input type="text" name="no_rm" id="no_rm" value="{VRM}" /></td>
+        </tr>
+        <tr>
+            <td width="15%" class="label">{ROOM}</td>
+            <td width="35%">{CBROOM}</td>
+        </tr>
+        <tr>
+			<td width="15%" class="label">{CLASS}</td>
+			<td width="35%" id="td_class">{CBCLASS}</td>
+        </tr>
+    </table>
+
+	<input type="submit" name="tampil" id="tampil" value="Tampil" />&nbsp;
+    <input type="button" name="xls" id="xls" value="Export ke Excel" onclick="do_printxls(1);" />&nbsp;
+    <input type="button" name="print" id="print" value="Cetak" onclick="do_printxls();" />
+</form>
+
+<div class="listing">
+    <table width="100%">
+        <thead>
+            <tr>
+                <th width="5%">No</th>
+                <th width="10%">{TGL_VK}</th>
+                <th width="5%">{NO_RM}</th>
+                <th width="10%">{NAMA_PASIEN}</th>
+                <th width="10%">{ROOM}</th>
+                <th width="10%">{CLASS}</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr>
+                <td align="center">{VNO}</td>
+                <td align="center">{VTGL_VK}</td>
+                <td align="center">{VNO_RM}</td>
+                <td>{VNAMA_PASIEN}</td>
+                <td align="center">{VROOML}</td>
+                <td align="center">{VCLASSL}</td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+    </table>
+</div>
+
+<!-- END: laporan_data_ibu_aktif_vk.html -->

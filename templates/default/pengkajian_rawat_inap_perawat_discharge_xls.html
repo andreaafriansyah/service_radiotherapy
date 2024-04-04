@@ -1,0 +1,320 @@
+<!--Start pengkajian_rawat_inap_perawat_discharge_print.html-->
+<script src="images/adm.js"></script>
+<script type="text/javascript">
+function printPage() 
+{   
+  document.getElementById('divButtons').style.display='none'; 
+  window.print();
+    document.getElementById('divButtons').style.display='';
+  return false;
+} 
+
+function hideMe(id) {
+    document.getElementById(id).style.display = 'none';  
+}
+
+</script>
+<style type="text/css">
+table {
+    border-collapse:inherit;
+    border-spacing: 0;
+    border-right: 1px solid black;
+    border-bottom: 1px solid black;
+}
+
+.label{
+    font-weight: bold;
+}
+</style>
+
+<div class="subwrap">
+        <table width="100%" border="1">
+            <tr>
+                <td rowspan="4" align="center" width="15%"><img src="images/logo.png" width="50px;"><br><br><p style="font-size: 14px;"><b>RS ROEMANI MUHAMMADIYAH SEMARANG</b></p></td>
+                <td rowspan="3" align="center"><p style="font-size: 14px;"><b>PERENCANAAN PULANG (DISCHARGE PLANNING)</b></p></td>
+                <td colspan="2" width="40%">Nama : {NAMA_PASIEN}</td>
+            </tr>
+            <tr>
+                <td colspan="2">NO RM : {NORM}</td>
+            </tr>
+            <tr>
+                <td colspan="2">Tgl Lahir / Umur : {TGL_LAHIR}</td>
+            </tr>
+            <tr>
+                <td colspan="3" align="center">Tempelkan barcot / stiker identaitas pasien bila tersedia</td>
+            </tr>
+        </table>
+        <form action="?mod=ranap_pengkajian_perawat_discharge_add&regpid={REGPID}&pid={PID}&{SID}" method="post" name="frm" id="frm">
+            <table width="100%" border="1">
+                <tbody>
+                    <tr>
+                        <td class="label" width="25%">
+                            Tanggal Masuk RS :
+                        </td>
+                        <td width="25%">
+                            {TGL_MASUK}
+                        </td>
+                        <td class="label" width="25%">
+                            Tanggal Keluar RS :
+                        </td>
+                        <td width="25%">
+                            {TGL_KELUAR}
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="label">
+                            Nama Dokter / Instansi Pengirim :
+                        </td>
+                        <td colspan="3">
+                            {DOKTER_PENGIRIM}
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="label">
+                            Nama Utama/ DPJP :
+                        </td>
+                        <td colspan="3">
+                            {DOKTER}
+                        </td>
+                    </tr>
+                    <tr>
+                        <td colspan="4" class="group tits" style="font-weight: bold">
+                            A. SAAT MASUK RUMAH SAKIT
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="label">
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Alasan masuk rumah sakit :
+                        </td>
+                        <td colspan="3">
+                            {VALASAN_MASUK_RS}
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="label">
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Diagnosa Medis :
+                        </td>
+                        <td colspan="3">
+                            {VDIAGNOSA_MEDIS}
+                        </td>
+                    </tr>
+                    <tr>
+                        <td colspan="4" class="group tits" style="font-weight: bold">
+                            B. KRITERIA DISCHARGE PLANNING
+                        </td>
+                    </tr>
+                    <tr>
+                        <td colspan="4">
+                            <table width="100%" border="1">
+                                <thead>
+                                    <tr>
+                                        <th >NO</th>
+                                        <th >KRITERIA</th>
+                                        <th colspan="2">KETERANGAN</th>
+                                    </tr>
+                                 </thead>
+                                 <tbody>
+                                    <tr>
+                                        <td align="center">
+                                            1
+                                        </td>
+                                        <td align="left">
+                                            Usia lebih dari 65 tahun
+                                        </td>
+                                        <td align="center" colspan="2">
+                                            {USIA1}{USIA2}
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td align="center">
+                                            2
+                                        </td>
+                                        <td align="left">
+                                            Percobaan bunuh diri
+                                        </td>
+                                        <td align="center" colspan="2">
+                                            {PERCOBAAN1}{PERCOBAAN2}
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td align="center">
+                                            3
+                                        </td>
+                                        <td align="left">
+                                            Korban dan kasus kriminal
+                                        </td>
+                                        <td align="center" colspan="2">
+                                            {KORBAN1}{KORBAN2}
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td align="center">
+                                            4
+                                        </td>
+                                        <td align="left">
+                                            Keterbatasan mobilitas
+                                        </td>
+                                        <td align="center" colspan="2">
+                                            {KETERBATASAN1}{KETERBATASAN2}
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td align="center">
+                                            5
+                                        </td>
+                                        <td align="left">
+                                            Perawatan dan pengobatan lanjutan
+                                        </td>
+                                        <td align="center" colspan="2">
+                                            {PERAWATAN1}{PERAWATAN2}
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td align="center">
+                                            6
+                                        </td>
+                                        <td align="left">
+                                            Bantuan untuk melakukan aktifitas sehari-hari
+                                        </td>
+                                        <td align="center" colspan="2">
+                                            {BANTUAN1}{BANTUAN2}
+                                        </td>
+                                    </tr>
+                                 </tbody>
+                             </table>
+                          </td>
+                    </tr>
+                    <tr>
+                        <td colspan="4">
+                            Bila  salah satu  jawaban di atas "YA" maka dilanjutkan dengan mengisi perencanaan pulang di bawah ini
+                        </td>
+                    </tr>
+                    <tr>
+                        <td colspan="4" class="group tits" style="font-weight: bold">
+                            C. PERENCANAAN PULANG
+                        </td>
+                    </tr>
+                    <tr>
+                        <td colspan="2">
+                            &nbsp;&nbsp;&nbsp; 1.   Alat transportasi yang digunakan untuk pulang
+                        </td>
+                        <td colspan="2">
+                            {VALAT_TRANSPORTASI_PULANG}
+                        </td>
+                    </tr>
+                    <tr>
+                        <td colspan="2">
+                            &nbsp;&nbsp;&nbsp; 2.   Apakah pasien tinggal sendiri setelah keluar dari rumah sakit?
+                        </td>
+                        <td colspan="2">
+                            {PASIEN_TINGGAL_SENDIRI1}{PASIEN_TINGGAL_SENDIRI2}
+                        </td>
+                    </tr>
+                    <tr>
+                        <td colspan="2">
+                            &nbsp;&nbsp;&nbsp; 3.   Siapakah orang yang bertanggung jawab  merawat pasien ?jelaskan
+                        </td>
+                        <td colspan="2">
+                            {VTANGGUNG_JAWAB}
+                        </td>
+                    </tr>
+                    <tr>
+                        <td colspan="2">
+                            &nbsp;&nbsp;&nbsp; 4.   Dimanakah  letak kamar pasien di rumah?
+                        </td>
+                        <td colspan="2">
+                            {LETAK_KAMAR}, {VKET_LETAK_KAMAR}
+                        </td>
+                    </tr>
+                    <tr>
+                        <td colspan="2">
+                            &nbsp;&nbsp;&nbsp; 5.   Bagaimana kondisi penerangan di rumah?
+                        </td>
+                        <td colspan="2">
+                            {KONDISI_PENERANGAN}
+                        </td>
+                    </tr>
+                    <tr>
+                        <td colspan="2">
+                            &nbsp;&nbsp;&nbsp; 6.   Lokasi kamar pasien dengan kamar mandi?
+                        </td>
+                        <td colspan="2">
+                            {LOKASI_KAMAR_MANDI} {VKET_LOKASI_KAMAR_MANDI}
+                        </td>
+                    </tr>
+                    <tr>
+                        <td colspan="2">
+                            &nbsp;&nbsp;&nbsp; 7.   Penggunaan WC di rumah?
+                        </td>
+                        <td colspan="2">
+                            {WC_DUDUK} {WC_JONGKOK}
+                        </td>
+                    </tr>
+                    <tr>
+                        <td colspan="2">
+                            &nbsp;&nbsp;&nbsp; 8.   Apa saja perawatan kebutuhan dasar yang perlu dibantu?
+                        </td>
+                        <td colspan="2">
+                            {MAKAN} {MINUM} {MANDI} {BERPAKAIAN} {BAB_BAK} {LAINNYA_PER}
+                            {VKET_PERAWATAN_DASAR}
+                        </td>
+                    </tr>
+                    <tr>
+                        <td colspan="2">
+                            &nbsp;&nbsp;&nbsp; 9.   Apakah pasien menggunakan peralatan medis di rumah setelah keluar rumah sakit? (kateter, NGT,oksigen dll)
+                        </td>
+                        <td colspan="2">
+                            {PERALATAN_MEDIS1}{PERALATAN_MEDIS2}, {VKET_PERALATAN_MEDIS}
+                        </td>
+                    </tr>
+                    <tr>
+                        <td colspan="2">
+                            &nbsp;&nbsp;&nbsp; 10.  Apakah pasien memerlukan alat bantu setelah keluar dari rumah sakit? ( tongkat, kursi roda, walker dll )
+                        </td>
+                        <td colspan="2">
+                            {ALAT_BANTU1}{ALAT_BANTU2}, {VKET_ALAT_BANTU}
+                        </td>
+                    </tr>
+                    <tr>
+                        <td colspan="2" >
+                            &nbsp;&nbsp;&nbsp; 11.  Apakah memerlukan bantuan / perawatan khusus di rumah ?( home care, home visit tertentu  dll )
+                        </td>
+                        <td colspan="2">
+                            {PERAWATAN_KHUSUS1}{PERAWATAN_KHUSUS2}, {VKET_PERAWATAN_KHUSUS}
+                        </td>
+                    </tr>
+                    <tr>
+                        <td colspan="4" class="group tits" style="font-weight: bold" style="width:100%">
+                            D. CATATAN LAIN
+                        </td>
+                    </tr>
+                    <tr>
+                        <td colspan="4">
+                            {VCATATAN_LAIN}
+                        </td>
+                    </tr>
+                    <tr>
+                        <td align="center">Semarang, tanggal {TGL}</td>
+                        <td colspan="3"></td>
+                    </tr>
+                    <tr>
+                        <td align="center">Perawat</td>
+                        <td align="center" colspan="2"></td>
+                        <td align="center">Pasien / Keluarga</td>
+                    </tr>
+                    <tr>
+                        <td align="center"> {nurse_diagnosa_pentablet_canvas}</td>
+                        <td colspan="2"><br><br></td>
+                        <td align="center">{diagnosa_pentablet_canvas}</td>
+                    </tr>
+                    <tr>
+                        <td align="center">{VPERAWAT}</td>
+                        <td colspan="2"></td>
+                        <td align="center">{NAMA_PASIEN}</td>
+                    </tr>
+                </tbody>
+            </table>
+            
+        </form>
+</div>
+<!--End pengkajian_rawat_inap_perawat_discharge.html -->

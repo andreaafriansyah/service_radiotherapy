@@ -1,0 +1,118 @@
+<!-- start restore_form_rm.html --> 
+<script language="javascript">
+
+function selesai(id){
+    //alert(id);
+    var pid = $('#pid').val();
+    var desc = $('#description').val();
+    
+    if($('#description').val()==''){
+        alert('Keterangan restore harap di isi'); 
+        $("#description").css("background-color","wheat");
+        $("#description").focus();
+        return false;   
+    }else{
+        $("#description").css("background-color","");
+    }
+    
+    window.location.replace('{mod_selesai}&pbid='+id+'&pid='+pid+'&description='+desc+'&{sid}');
+    return false;
+}
+
+function cancel(id){
+    //alert(id);
+    window.location.replace('{mod_cancel}&pid='+id+'&{sid}');
+    return false;
+}
+
+</script>
+<body onLoad="document.getElementById('pid').focus();">
+<h1>{TITLE}</h1>
+<form name="frmSave" id="frmSave" action="{mod_action}&{sid}" method="post">
+<input type="hidden" name="pid" id="pid" value="{vpid}" />
+<input type="hidden" name="pbid" id="pbid" value="{vpbid}" />
+<table width="100%">
+<tr>
+    <td colspan="2">
+    <div style="font-weight: bold;"><h2 style="font-size: 20px;">Notification !!!</h2><strong style="font-size: 14px;">{KETERANGAN}</strong></div>
+    </td>
+</tr>
+<tr>
+    <th width="50%" colspan="2">{Patient Information}</th>
+</tr>
+<tr>
+	<td width="50%" >
+		<table width="100%" id="leftTable">
+		<tr>
+		  <td width="25%">{No. RM}</td>
+			<td>{vnorm}</td>
+		</tr>
+		<tr>
+		  <td>{NO_KTP}</td>
+		  <td>{vno_ktp}</td>
+		</tr>
+		<tr>
+		  <td>{Nama}</td>
+			<td>{vnama}</td>
+		</tr>
+		<tr>
+		  <td>{Tempat.TglLahir}</td>
+		  <td>{vttl}</td>
+		</tr>
+		<tr>
+		  <td>{Jenis Kelamin}</td>
+		  <td>{vsex}</td>
+		</tr>
+		<tr>
+		  <td>{Status}</td>
+		  <td>{vstatus}</td>
+		</tr>
+		<tr>
+		  <td>{Agama}</td>
+		  <td>{vagama}</td>
+		</tr>
+		
+		</table>
+    	<!-- E: Left Table -->	
+     </td>
+     <td>
+    	<!-- B: Right Table -->
+    	<table width="100%" id="rightTable">
+        <tr>
+            <td>{Email}</td>
+            <td>{vemail}</td>
+        </tr>
+		<tr>
+            <td>{Alamat}</td>
+            <td>{valamat}></td>
+        </tr>
+		<tr>
+            <td>{No. Telp}</td>
+            <td>{vtelp}</td>
+        </tr>
+        <tr>
+            <td width="25%">{Tgl.Backup}</td>
+            <td>{vtgl_backup}</td>
+        </tr>
+        <tr>
+            <td>{User Backup}</td>
+            <td>{vuser}</td>
+        </tr>
+        <tr>
+            <td>{Ket Backup}</td>
+            <td>{vket_backup}</td>
+        </tr>
+        <tr>
+            <td>{Ket Restore}</td>
+            <td><textarea name="description" id="description" style="width: 100%;" cols="20" rows="3"></textarea></td>
+        </tr>
+        </table>
+    	<!-- E: Right Table -->	
+     </td>	
+	
+</tr>
+</table>
+<input type="button" name="bFinish" id="bFinish" value="Finish" onclick="if (confirm('Finish ?')) {selesai($('#pbid').val());return false;}" style="display: ;" />&nbsp;&nbsp;
+<input type="button" name="bCancel" id="bCancel" value="Cancel" onclick="cancel({vpid});" style="display: ;" />
+
+<!-- end restore_form_rm.html -->

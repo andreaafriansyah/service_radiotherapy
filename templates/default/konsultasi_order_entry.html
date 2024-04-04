@@ -1,0 +1,165 @@
+<!-- start konsultasi_order_entry.html -->
+<script language="JavaScript">
+function chkform(frm)
+{
+  if (!checkBlank(frm.konsul_day)) return false;
+  if (!checkBlank(frm.konsul_time)) return false;
+  if (!checkBlank(frm.dsid)) return false;
+  if (!checkBlank(frm.no_urut)) return false;
+  if (!checkBlank(frm.diag_awal)) return false;  
+  return true;
+}
+function change_dept()
+{
+	f = document.frm ;
+	
+	f.action = 	"?mod=konsultasi&did="+f.did.options[f.did.selectedIndex].value+"&"+
+                "dsid="+f.dsid.options[f.dsid.selectedIndex].value+"&"+
+				"d="+GetObjectByName('d').value+"&"+
+				"m="+GetObjectByName('m').value+"&"+
+				"y="+GetObjectByName('y').value+"&"+
+                "regpid={REGPID}&diagnosa_s={diagnosa_s}&c_vr={c_vr}&diagnosa_o={diagnosa_o}&diagnosa_a={diagnosa_a}&diagnosa_p={diagnosa_p}&height_2={height_2}&weight={weight}&bmi={bmi}&bp={bp}&pr={pr}&textarea_2={textarea_2}&pid={PID}&addnew=t&{SID}#form_isi";
+	f.submit();
+}
+</script>
+<style type="text/css">
+<!--
+@import url("style.css");
+body { margin: 5px; background: none; }
+-->
+</style>
+<table width="100%"   >
+  <tr> 
+    <td>{NO_REG}</td>
+    <td>: {NOREG}</td>
+    <td colspan="2" rowspan="4" align="center"><font size="3">{TITLE}</td>
+  </tr>
+  <tr> 
+    <td>{NAME_PATIENT}</td>
+    <td>: {NAME_REAL} {NAME_FAMILY}</td>
+  </tr>
+  <tr> 
+    <td>{NO_RM}</td>
+    <td>: {VNOREG}</td>
+  </tr>
+  <tr> 
+    <td>{FROM_DOCTOR}</td>
+    <td>: {NAME_DOCTOR}</td>
+  </tr>
+  <tr> 
+    <td colspan="4"><hr> </td>
+  </tr>
+  <tr> 
+    <td width="20%" align="center">&nbsp;</td>
+    <td width="25%" align="center">&nbsp;</td>
+    <td width="25%" align="center">&nbsp;</td>
+    <td align="center">&nbsp;</td>
+  </tr>
+  <tr> 
+    <td align="center" >{TANGGAL}</td>
+    <td  colspan="2" align="center" >&nbsp;{DIAGNOSA}</td>
+    <td width="40" align="center" >&nbsp;</td>
+  </tr>
+  <form name="frm_konsul_del" action="?mod=konsultasi&cmd=del_konsul_entry&regpid={REGPID}" method="post" onSubmit="if(confirm('{Anda yakin akan menghapus entri}?'))return true;return false;">
+  
+  <input type="hidden" value="{diagnosa_s}" name="diagnosa_s" />
+  <input type="hidden" value="{diagnosa_o}" name="diagnosa_o" />
+  <input type="hidden" value="{diagnosa_a}" name="diagnosa_a"  />
+  <input type="hidden" value="{diagnosa_p}" name="diagnosa_p"  />
+  <input type="hidden" value="{height_2}" name="height_2"  />
+  <input type="hidden" value="{weight}" name="weight"  />
+  <input type="hidden" value="{bmi}" name="bmi"  />
+  <input type="hidden" value="{bp}" name="bp"  />
+  <input type="hidden" value="{pr}" name="pr"  />
+  <input type="hidden" value="{textarea_2}" name="textarea_2"  />
+  <input type="hidden" value="{c_vr}" name="c_vr"  />
+  
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr> 
+      <td align="center" bgcolor="{BGCOLOR}">{VDATE}<br>
+        {VTIME}</td>
+      <td colspan="2" align="center"> <table width="100%"  cellpadding="3" cellspacing="3">
+          <tr> 
+            <td background="images/garis.gif"><font size="2" face="Arial, Helvetica, sans-serif"><em>TO 
+              : {VTO_DOKTER} &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br>
+              <br>
+              {VDIAGNOSA}</em> <br>
+              {VDIAG_AKHIR} </td>
+          </tr>
+        </table>
+        <br>
+      </td>
+      <td align="center" bgcolor="{BGCOLOR}">{CHK_DEL}</td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+    <!-- BEGIN DYNAMIC BLOCK: row_del -->
+    <tr> 
+      <td  align="left">&nbsp;</td>
+      <td  align="right">&nbsp;</td>
+      <td  align="right">&nbsp;</td>
+      <td  align="right"><input type="submit" name="submit" value="{HAPUS}" ></td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: row_del -->
+  </form>
+  <tr>
+    <td  colspan="4"><br>
+      {KETERANGAN} : <br>
+      {Warna} <span style="background-color: #FFCC99;"> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span> 
+      {menunjukan konsultasi telah dijawab oleh dokter tujuan konsul}.</td>
+  </tr>
+  <tr> 
+    <td  colspan="4" align="center">{MESSAGE}</td>
+  </tr>
+  <tr style="display : {VDISP}"> 
+    <td  colspan="4" align="left" >{FORMULIR_ISIAN_KONSUL} :</td>
+  </tr>
+  <tr style="display : {VDISP}"> 
+    <td align="center" >{TANGGAL} 
+      </td>
+    <td align="center" >{TO_DOCTOR}</td>
+    <td  colspan="2" align="center" >{DIAGNOSA}</td>
+  </tr>
+  <form method="post" action="?mod=konsultasi&cmd=set_diagnosa&regpid={REGPID}&pid={PID}&{SID}"  name='frm' onSubmit="return chkform(this)">
+  <input type="hidden" value="{diagnosa_s}" name="diagnosa_s" />
+  <input type="hidden" value="{diagnosa_o}" name="diagnosa_o" />
+  <input type="hidden" value="{diagnosa_a}" name="diagnosa_a"  />
+  <input type="hidden" value="{diagnosa_p}" name="diagnosa_p"  />
+  <input type="hidden" value="{height_2}" name="height_2"  />
+  <input type="hidden" value="{weight}" name="weight"  />
+  <input type="hidden" value="{bmi}" name="bmi"  />
+  <input type="hidden" value="{bp}" name="bp"  />
+  <input type="hidden" value="{pr}" name="pr"  />
+  <input type="hidden" value="{textarea_2}" name="textarea_2"  />
+  <input type="hidden" value="{c_vr}" name="c_vr"  />
+  
+    <input type="hidden" name="from_doctor_id" value="{FROM_DOCTOR_ID}">
+    <tr style="display : {VDISP}"> 
+      <td align="center"> 
+        <!-- input name="konsul_day" type="text"  id="konsul_day" value="{DAYNOW}" size="15" -->
+		{TGL}
+        <br>
+        <!--input name="konsul_time" type="text"  id="konsul_time" value="{TIMENOW}" size="5"-->
+        {SCETIME}</td>
+      <td align="center"> {DEPT} 
+        : {LS_DEPT}<br> <br /> {DOCT} : {LS_DOCTOR}<br /> </td>
+      <td colspan="2" align="center"><textarea name="diag_awal" cols="60" rows="11" wrap="OFF" style="font-size: 12px; line-height: 15px; padding: 1px; background-image: url('images/garis.gif'); border: 0px;" id="diag_awal" {DISABLE}>{TEXT_DAWAL}</textarea> 
+      </td>
+    </tr>
+    <tr> 
+      <td colspan="4" align="center"><br>
+        {ADDNEW} 
+        <input style="display : {VDISP}" type="submit" name="Submitt"  {DISABLE} value="{SAVE}">&nbsp; 
+        <input type="button" name="Submit2" value="{TUTUP}"   onClick="{VAR_O}">
+      </td>
+    </tr>
+    <tr style="display : {VDISP}"> 
+      <td colspan="4" align="left"><br>
+        {PETUNJUK PENGISIAN} :<br>
+        1. {Pilih terlebih dahulu departemen / poliklinik dokter tujuan konsul}<br>
+        2. {Pilih nama dokter tujuan konsul}<br>
+        3. {Masukan diagnosa pengantar untuk dokter tujuan konsul}<br>
+        4. {Tekan tombol &quot;Simpan&quot;}<br> <br> <br> </td>
+    </tr>
+  </form>
+</table>
+<!-- end konsultasi_order_entry.html -->

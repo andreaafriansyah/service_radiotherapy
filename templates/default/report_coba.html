@@ -1,0 +1,44 @@
+<!-- start report_bmc -->
+
+<table width="100%"  align="center"  >
+    <tr> 
+      <td width="65%" align="center">BRAWIJAYA WOMEN &amp; CHILDREN HOSPITAL<br />
+        JALAN TAMAN BRAWIJAYA NO. 1 CIPETE UTARA, KEBAYORAN BARU, JAKARTA SELATAN<br />
+        021-7211337 021-7211364<br />
+        <br />
+        BMC PATIENT REPORT </td>
+    </tr>
+</table>
+<br>
+<table width="100%"  align="center"   >
+  <tr>
+    <td width="3%" align="center" >NO</td>
+    <td width="20%" align="center" >{MRM}</td>
+    <td width="15%" align="center" >{NAME}</td>
+    <td width="10%" align="center" >{TANGGAL LAHIR}</td>
+	<td width="10%" align="center" >{ALAMAT}</td>
+    <td width="10%" align="center" >{NO TLP}</td>
+    <td width="15%" align="center" >{TANGGAL REGISTRASI}</td>
+	<td width="15%" align="center" >{TANGGAL RAGISTRASI BMC}</td>
+    <td width="10%" align="center" >{ID BMC}</td>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+    <td align="center">{NO}</td>
+    <td align="center">{VMRN}</td>
+    <td>{VNAME}</td>
+    <td align="center">{VBIRTHDATE}</td>
+    <td>{VADRESS}</td>
+     <td>{VPHONE}</td>
+    <td align="center">{VREGDATE}</td>
+	<td align="center">{VREGBMC}</td>
+    <td>{VIDBMC}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  
+</table>
+<br><br>
+<input type="button" value = "{Tutup}" onClick="JavaScript:window.close();"  >
+ <input name="haitid" type="hidden" id="haitid"  value="{VAITID}">
+&nbsp;{SAVE_TO_EXCEL}
+<!-- end report_bmc -->

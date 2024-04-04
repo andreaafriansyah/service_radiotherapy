@@ -1,0 +1,48 @@
+<!-- start operasi_nursing_notes -->
+<div class="listing">
+<div class="tableInfo" style="margin:0;">Anasthesy Operative Record</div>
+<table width="100%">
+ <thead>   
+  <tr> 
+	<th width="90" align="center" >DATE</th>
+	<th width="728" align="center" >NOTES</th>
+	<th width="329" align="center" >Doctor Anasthesy </th>
+  </tr>
+  </thead>
+  <tbody>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr> 
+	<td align="center">{VDATENOW}</td>
+	<td>{VCATATAN}</td>
+	<td align="left">{VNURSE}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  </tbody>
+</table>
+</div>
+
+<form name="frm" id="frm" action="?mod=dok_keperawatan_frame&cmd=operasi_nursing_notes_act&regpid={REGPID}&pid={PID}&ooid={VOOID}&oboid={VOBOID}&{SID}" method="post" onSubmit="if (!checkBlank(this.form.catatan)) return false; else return true;">	  
+<input name="oboid" type="hidden" value="{VOBOID}" />
+        <table width="100%"    >
+          <tr>
+            <td class="label" width="200">DATE</td>
+            <td class="" width="">
+                <input name="notes_date" type="text"  id="notes_date" value="{DATENOW}" size="10" {ENABLED} />
+                <input name="notes_hour" type="text"  id="notes_hour" value="{TIMENOW}" size="5" {ENABLED} /></td>
+          </tr>
+          <tr>
+            <td class="label" width="">NOTES</td>
+            <!--td class="" width=""><textarea name="notes" rows="10" class="textbox2" id="notes" style="width:90%;" {enabled}>{CATATAN}</textarea></td-->
+						<td><textarea name="notes" style="width: 100%" wrap="VIRTUAL" class="soap" id="notes"></textarea></td>
+          </tr>
+          <tr>
+            <td class="label" width="">Doctor Anasthesy</td>
+            <td class="" width="">
+              {NURSE}
+              <input name="doc_id" type="hidden" id="doc_id" value="{DOC_ID}" /></td>
+          </tr>
+        </table>
+        <input type="submit" name="submit"  value=" Submit " />
+</form>
+
+<!-- end operasi_nursing_notes -->

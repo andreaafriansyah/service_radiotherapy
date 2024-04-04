@@ -1,0 +1,74 @@
+<!-- start report_outstand_bill_new.html -->
+
+<table width="100%"  align="center"   >
+    <tr> 
+      <td width="65%" align="center">{RS NAME}<br />
+        {RS ADDRESS}, {RS CITY}<br />
+        {RS PHONE}<br />
+        <br />
+        <font size="4"> SUBSIDIARY AR </font> </td>
+    </tr>
+    
+    
+</table>
+
+
+<br>
+<table width="100%"  align="center"   >
+  <tr>
+    <td width="7%" align="center" >NO</td>
+    <td  align="center" >DATE</td>
+    <td  align="center" >INVOICE NO.</td>
+    <td  align="center" >INVOICE AMOUNT</td>
+    <td  align="center" >PAYMENT AMOUNT</td>
+    <td  align="center" >BANK </td>
+  </tr>
+ 
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+  	<td align="center">{NO}</td>
+    <td align="center">{DATE}</td>
+    <td>{INVOICE_NO}</td>
+    <td align="right">{INVOICE_AMT} </td>
+    <td align="right">{PAYMENT_AMT}</td>
+    <td>{BANK}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  
+  <tr>
+    <td colspan="3" align="right">TOTAL</td>
+    <td align="right">{VTOTAL_INV}</td>
+    <td align="right">{VTOTAL_PAY}</td>
+    <td align="right"></td>
+  </tr>
+  
+  <tr>
+    <td colspan="6" align="right"></td>
+  </tr>
+  
+  <tr>
+    <td colspan="3" align="right"><b>THIS PERIODE OUTSTANDING</b></td>
+    <td align="right"></td>
+    <td align="right"><b>{VSELISIH}</b></td>
+    <td align="right"></td>
+  </tr>
+  
+  <tr>
+    <td colspan="3" align="right">PREVIOUS OUTSTANDING</td>
+    <td align="right"></td>
+    <td align="right">{VPREV_OUT}</td>
+    <td align="right"></td>
+  </tr>
+  
+  <tr>
+    <td colspan="3" align="right"><b>TOTAL OUTSTANDING UNTIL {DATE_END}</b></td>
+    <td align="right"></td>
+    <td align="right"><b>{VTOT_OUT}</b></td>
+    <td align="right"></td>
+  </tr>
+  
+</table>
+<br><br>
+<!--<input type="button" value = "{Tutup}" onClick="JavaScript:window.close();"  >-->
+
+<!-- end report_outstand_bill_new.html -->

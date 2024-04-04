@@ -1,0 +1,89 @@
+<link rel="stylesheet" type="text/css" href="assets/bpjs/css/default2.css"/>
+<style>
+html,body{
+	background: #FFF;	
+	}
+
+.ui-combobox {
+	position: relative;
+	display: inline-block;
+}
+.ui-combobox-toggle {
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	margin-left: -1px;
+	padding: 0;
+	/* adjust styles for IE 6/7 */
+	*height: 1.7em;
+	*top: 0.1em;
+}
+.ui-combobox-input {
+	margin: 0;
+	padding: 0.3em;
+}
+
+.bpjst tr td {
+	padding:7px;
+	font-size:.78em	
+	}
+</style>
+<h1>Riwayat Pelayanan Peserta</h1>
+<div style="display:{DISP}; margin-top:2%">
+<div style="text-align:right; margin:1%"></div>
+<form action="?mod=verifikasi_bpjs_new&cmd=riwayat_pelayanan" name="form1"  id="form1" method="post" style="width:60%; margin:auto">
+
+<table width="100%" border="0">
+  <tr>
+    <td class="label"  style="width:25%; font-weight:bold; font-size:1.5em">NO KARTU BPJS</td>
+    <td>
+  <input type="text" name="cari" id="cari" value="{CARI}" style="width:96%; font-size:2em" />       
+      
+  <img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('cari', 'y-mm-dd')" style="display:none" id="tglnya" />
+      
+  &nbsp;&nbsp;&nbsp;</td>
+  </table>
+</form>
+
+</div>
+</div>
+<br>
+<div class="listing">
+<table width="100%" border="0">
+<thead>
+  <tr>
+    <th rowspan="2">No</th>
+    <th rowspan="2">Biaya Tagihan</th>
+    <th colspan="2">DIAGNOSA</th>
+    <th rowspan="2">Jenis Pelayanan</th>
+    <th rowspan="2">No SEP</th>
+    <th colspan="2">POLY TUJUAN</th>
+    <th rowspan="2">Tanggal SEP</th>
+    <th rowspan="2">Tanggal Pulang</th>
+    </tr>
+  <tr>
+    <th>Kode Diagnosa</th>
+    <th>Nama Diagnosa</th>
+    <th>Kode Poly</th>
+    <th>Nama Poly</th>
+    </tr>
+</thead>
+<!-- BEGIN DYNAMIC BLOCK: last_row -->
+  <tr>
+    <td>{VNO}</td>
+    <td>{VTAG}</td>
+    <td>{VDIAG}</td>
+    <td>{VDIAG2}</td>
+    <td>{VJNSPELAYANAN}</td>
+    <td>{VSEP}</td>
+    <td>{KDPOLY}</td>
+    <td>{NMPOLY}</td>
+    <td>{TGLSEP}</td>
+    <td>{TGLPLG}</td>
+  </tr>
+<!-- END DYNAMIC BLOCK: last_row -->
+
+
+</table>
+
+</div>

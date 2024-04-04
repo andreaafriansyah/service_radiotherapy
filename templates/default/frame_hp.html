@@ -1,0 +1,70 @@
+<table width="100%"  cellspacing="0" >
+<tr> 
+<td><font face="Arial, Helvetica, sans-serif" size="2">&nbsp;View : <font color="#FF0000">
+	<a href=atas.php?jenis=<?=$jenis?>>All</a></font>
+		  <?for($i=0;$i<sizeof($arr_abjad);$i++){
+			  if($arr_abjad[$i]==$abjad){
+				  echo" <a href=atas.php?abjad=$arr_abjad[$i]&jenis=$jenis><b><font color=#000000>".ucwords($arr_abjad[$i])."</font></b></a> ";
+			  }else{
+				  echo" <font color=#FF0000><a href=atas.php?abjad=$arr_abjad[$i]&jenis=$jenis>".ucwords($arr_abjad[$i])."</a></font> ";
+			  }
+		  }
+	    ?>
+     </font> 
+  	<div align="right"></div>
+</td>
+</tr>
+</table>
+<TABLE width="480" BORDER=0 CELLPADDING=0 CELLSPACING=0>
+  <TR> 
+    <TD> <IMG SRC="gambar/spacer.gif" WIDTH=10 HEIGHT=1></TD>
+    <TD> <IMG SRC="gambar/spacer.gif" WIDTH=110 HEIGHT=1></TD>
+    <TD> <IMG SRC="gambar/spacer.gif" WIDTH=120 HEIGHT=1></TD>
+    <TD> <IMG SRC="gambar/spacer.gif" WIDTH=230 HEIGHT=1></TD>
+    <TD> <IMG SRC="gambar/spacer.gif" WIDTH=10 HEIGHT=1></TD>
+  </TR>
+  <TR> 
+    <TD COLSPAN=2> <a href="atas.php?jenis=1"><IMG SRC="<?=$kata_1?>" WIDTH=120 HEIGHT=30 ></a></TD>
+    <TD> <a href="atas.php?jenis=2"><IMG SRC="<?=$kata_2?>" WIDTH=120 HEIGHT=30 ></a></TD>
+    <TD> <IMG SRC="gambar/HandPhone-Slice_03.gif" WIDTH=230 HEIGHT=30></TD>
+    <TD> <IMG SRC="gambar/HandPhone-Slice_04.gif" WIDTH=10 HEIGHT=30></TD>
+  </TR>
+  <TR> 
+    <TD background="gambar/HandPhone-Slice_05.gif">&nbsp; </TD>
+    <TD COLSPAN=3 background="gambar/HandPhone-Slice_06.gif">
+      <table width="100%"   cellspacing="0">
+        <tr bgcolor="#6666FF">
+          <td width="10%">&nbsp;</td>
+          <td width="36%"> 
+            <div align="center"><font size="2" face="Arial, Helvetica, sans-serif">HandPhone</font></div>
+          </td>
+          <td width="54%"> 
+            <div align="center"><font size="2" face="Arial, Helvetica, sans-serif">Nama</font></div>
+          </td>
+        </tr>
+<?
+if($nums>0){
+	for($i=0;$i<$nums;$i++){
+		$r = pg_fetch_array($result,$i);
+?>
+
+        <tr>
+          <td width="10%"><input type="checkbox" value="<?=trim($r[nomor_hp])?>" name="cekbox[]">
+</td>
+          <td width="36%"><font face="Arial,Helvetica,Geneva,Swiss,SunSans-Regular"  size="2"><?=$r[nomor_hp]?></font></td>
+          <td width="54%"><font face="Arial,Helvetica,Geneva,Swiss,SunSans-Regular" size="2"> 
+        <?=$r[nama_depan]?> <?=$r[nama_belakang]?></font></td>
+        </tr>
+<?
+	}
+}
+?>
+    <input type="hidden" name="arrhpnumber">
+      </table>
+    </TD>
+    <TD background="gambar/HandPhone-Slice_07.gif">&nbsp; </TD>
+  </TR>
+  <TR> 
+    <TD COLSPAN=5> <IMG SRC="gambar/HandPhone-Slice_08.gif" WIDTH=480 HEIGHT=10></TD>
+  </TR>
+</TABLE>

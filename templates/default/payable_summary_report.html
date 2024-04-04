@@ -1,0 +1,75 @@
+<!-- start payable_summary_report -->
+
+
+<h1>Payable Summary</h1>
+
+<script language="JavaScript" src="images/popUp.js">
+</script>
+<script language="JavaScript">
+function getSpecificEmp(){
+	var did = document.form1.did.value;
+	var bulan = document.form1.bulan.value;
+	var tahun = document.form1.tahun.value;
+	
+	document.location="?mod=payroll_slipgaji&cmd=list_slipgaji&did=" + did + "&bulan=" + bulan + "&tahun=" + tahun;
+}
+function getTimeSheet(pid, bulan, tahun){
+	var did = document.form1.did.value;
+	var etid = document.form1.etid.value;
+	var lid = document.form1.lid.value;
+	//window.alert("?mod=payroll_transaksi&cmd=time_sheet&pid=" + pid + "&bln=" + bulan + "&thn=" + tahun + "&halamanmana={HALAMANMANA}&did=" + did + "&etid=" + etid + "&lid=" + lid);
+	NewWindow("?mod=payroll_transaksi&cmd=time_sheet&pid=" + pid + "&bln=" + bulan + "&thn=" + tahun + "&halamanmana={HALAMANMANA}&did=" + did + "&etid=" + etid + "&lid=" + lid,'time_sheet', 800, 500, 'yes')
+}
+</script>
+<form name="form1" style="width: 500px;" class="centered" method="post">
+	<table width="100%">
+	<tr>
+		<td width="15%" class="label">
+			Department
+		</td>
+		<td>
+			{DEPARTMENT_MENUITEM}
+		</td>
+		<td width="15%" class="label">
+			Periode
+		</td>
+		<td>
+			<select name="bulan">
+				 {BULAN_MENUITEM}
+			</select>
+		</td>
+		<td width="15%" class="label">
+			Tahun
+		</td>
+		<td>
+			<select name="tahun">
+				 {TAHUN_MENUITEM}
+			</select>
+		</td>
+	</tr>
+	</table>
+	<input type="submit" name="Submit2" value="Submit" >
+</form>
+<div class="listing">
+<table width="100%">
+<tr>
+	<th >
+		Department
+	</th>
+	<th > C.O.A</th>
+	<th >Amount</th>
+</tr>
+<!-- BEGIN DYNAMIC BLOCK: row -->
+<tr>
+	<td>
+		{VDEPARTMENT}
+	</td>
+	<td>{VCOA}</td>
+	<td align="right">{VAMOUNT}</td>
+</tr>
+<!-- END DYNAMIC BLOCK: row -->
+<tfoot><tr><td colspan="3"></td></tr>
+</table>
+<div class="tableFoot">{PREVNEXT}</div>
+</div>
+<!-- end payable_summary_report -->

@@ -1,0 +1,70 @@
+<!-- start view_bill_xml.html -->
+<rows pos="0">
+    <!-- BEGIN DYNAMIC BLOCK: head --><head>
+        <column id="selected" type="ch" width="50" align="center" sort="na"></column>
+        <column id="no" type="ron" width="50" align="center" sort="int">  No.</column>
+        <column id="input_date" type="dhxCalendar" width="150" align="center" format="%d %M %Y %H:%i:%s">{TGL}</column>
+        <column id="description" type="ro" width="300" align="left" sort="str">{KET}</column>
+        <column id="numcount" type="edn" width="50" align="center" sort="int">{UNIT}</column>
+        <column id="total_harga" type="ron" width="100" align="right" format="0,000" sort="int">{THARGA}</column>
+        <column id="discount_type" type="co" width="100" align="center" sort="na">Discount {#set_discount}</column>
+        <column id="discount_persen" type="edn" width="50" align="right" format="0,000" sort="int">#cspan</column>
+        <column id="discount_rp" type="edn" width="100" align="right" format="0,000" sort="int">#cspan</column>
+        <column id="dijamin_persen" type="{VEDITABLE_DIJAMIN}" width="50" align="right" format="0,000" sort="na" {COL_HIDE}>{DIJAMIN}</column>
+        <column id="dijamin_rp" type="{VEDITABLE_DIJAMIN}" width="100" align="right" format="0,000" sort="int" {COL_HIDE}>#cspan</column>
+        <column id="wajib_bayar" type="edn[=c5-c8-c10]" width="100" align="right" format="0,000" sort="na">{WAJIB}</column>
+        <column id="discount_rp_orig" type="edn" width="100" align="right" format="0,000" sort="int" hidden="true">Disc Orig</column>
+        <column id="dijamin_rp_orig" type="edn" width="100" align="right" format="0,000" sort="int" hidden="true">Dijamin Orig</column>
+        <column id="wajib_bayar_orig" type="edn" width="100" align="right" format="0,000" sort="int" hidden="true">{WAJIB}_ORIG</column>
+        <column id="cost_dr" type="edn" width="100" align="right" format="0,000" sort="int" hidden="true">Cost Dr.</column>
+        <column id="sales_rs" type="edn" width="100" align="right" format="0,000" sort="int" hidden="true">Sales RS</column>
+        <column id="cost_dr_orig" type="edn" width="100" align="right" format="0,000" sort="int" hidden="true">Orig. Cost Dr.</column>
+        <column id="sales_rs_orig" type="edn" width="100" align="right" format="0,000" sort="int" hidden="true">Orig. Sales RS</column>
+        <column id="header" type="ro" width="0" align="center" hidden="true">{BPHEADER}</column>
+        <column id="is_paket" type="ro" width="0" align="center" hidden="true">IS_PAKET</column>
+        <column id="uncheck_notes" type="ro" width="0" align="center" hidden="true">uncheck_notes</column>
+        <column id="tarif_jkid" type="ro" width="0" align="center" hidden="true">tarif_kelas</column>
+        <column id="disc_wajib_bayar" type="ro" width="0" align="center" hidden="true">disc_wajib_bayar</column>
+        <column id="bphid" type="ro" width="0" align="center" hidden="true">bphid</column>
+        <column id="plid" type="ro" width="0" align="center" hidden="true">plid</column>
+        <settings>
+            <colwidth>px</colwidth>
+        </settings>
+        <afterInit>
+            <call command="attachHeader"><param>#rspan,#rspan,#rspan,#custom_filter,#rspan,#rspan,Type,%,Rp.,%,Rp.,#set_discount,#rspan,#rspan,#rspan,#rspan,#rspan,#rspan,#rspan</param></call>
+            <call command="attachFooter"><param>Total,#cspan,#cspan,#cspan,#cspan,#custom_stat_total,,,#custom_stat_total,,#custom_stat_total,#custom_stat_total</param></call>	
+        </afterInit>
+    </head>
+    <!-- END DYNAMIC BLOCK: head -->
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <row id="{ID}" {FLAGCOLOR}>
+        <cell>true</cell>
+        <cell>{NO}</cell>
+        <cell>{TGL}</cell>
+        <cell>{KET}</cell>
+        <cell>{UNIT}</cell>
+        <cell>{THARGA}</cell>
+        <cell xmlcontent="true">{DISCOUNT_TYPE}<option value="n">Normal</option><option value="f">Disc. Dr.</option><option value="s">Disc. RS</option><option value="d">Discount Semua</option></cell>
+        <cell>{DISCOUNT_P}</cell>
+        <cell>{DISCOUNT_RP}</cell>
+        <cell>{DIJAMIN_P}</cell>
+        <cell>{DIJAMIN}</cell>
+        <cell></cell>
+        <cell>{DISCOUNT_RP_ORIG}</cell>
+        <cell>{DIJAMIN_ORIG}</cell>
+        <cell>{WAJIB_ORIG}</cell>
+        <cell>{COST_DR}</cell>
+        <cell>{SALES_RS}</cell>
+        <cell>{COST_DR_ORIG}</cell>
+        <cell>{SALES_RS_ORIG}</cell>
+        <cell>{BPHEADER}</cell>
+        <cell>{IS_PAKET}</cell>
+        <cell></cell>
+        <cell>{TARIF_JKID}</cell>
+        <cell>{DISC_WAJIB_BAYAR}</cell>
+        <cell>{BPHID}</cell>
+        <cell>{PLID}</cell>
+    </row>
+    <!-- END DYNAMIC BLOCK: row -->
+</rows>
+<!-- end view_bill_xml.html -->

@@ -1,0 +1,360 @@
+<!-- start konfirm_transfer_obat_alkes.html -->
+<style type="text/css">
+.listing input.btn_grey[type="button"] {
+    -moz-outline-radius: 2px;
+    background: url("images/interface/btn-m.png") repeat-x scroll center center rgba(0, 0, 0, 0);
+    border: 1px solid #FFFFFF;
+    color: #333333;
+    cursor: pointer;
+    font: 11px Arial,Helvetica,sans-serif;
+    outline: 1px solid #999999;
+    padding: 2px 4px;
+    text-shadow: 1px 1px 0 #FFFFFF;
+}
+</style>
+<div id="content">
+<script type="text/javascript" language="javascript">
+
+Number.prototype.formatMoney = function(c, d, t){
+   var n = this, c = isNaN(c = Math.abs(c)) ? 2 : c, d = d == undefined ? "," : d, t = t == undefined ? "." : t, s = n < 0 ? "-" : "", i = parseInt(n = Math.abs(+n || 0).toFixed(c)) + "", j = (j = i.length) > 3 ? j % 3 : 0;
+   return s + (j ? i.substr(0, j) + t : "") + i.substr(j).replace(/(\d{3})(?=\d)/g, "$1" + t) + (c ? d + Math.abs(n - i).toFixed(c).slice(2) : "");
+};
+
+function cek_angka(e){
+    var ank=e.charCode? e.charCode : e.keyCode;
+    
+    if ((ank!=8) && (ank!=46) && (!(ank>=37)||!(ank<=40))){        
+        if ((ank<48||ank>57) && (ank!=9)){ 
+            return false;
+        }
+    }
+}
+
+function selisihnya2(i) {
+	var jmlpesanverif  = document.getElementById("jmlpesanverif").value;
+	var jmlverif  = document.getElementById("jmlverif").value;
+	var btn_edit = document.getElementById("btn_edit["+i+"]");
+	var hitsel;
+	
+    hitsel=jmlverif-jmlpesanverif;
+	document.getElementById("selisihverif").value=hitsel;
+	document.getElementById("jml_barcode["+i+"]").value = jmlverif;
+	document.getElementById("jml_selisih["+i+"]").value=hitsel;
+	
+	if (parseInt(hitsel) > 0) {
+		btn_edit.disabled=false;
+		btn_edit.className=btn_edit.className.replace("btn_grey","");
+	} else {
+		btn_edit.disabled=true;
+		btn_edit.className=btn_edit.className.replace("btn_grey","");
+		btn_edit.className = btn_edit.className + "btn_grey";
+	}
+}
+
+function selisihnya(i) {
+	var rownya = document.getElementById("rownya").value;
+	var jmlterima  = document.getElementById("jml_terima["+i+"]").value;
+    var jmlbarcode = document.getElementById("jml_barcode["+i+"]").value;
+	var btn_edit = document.getElementById("btn_edit["+i+"]");
+	var hitsel;
+	
+    hitsel=jmlbarcode-jmlterima;
+	document.getElementById("jml_selisih["+i+"]").value=hitsel;
+	
+	if (rownya == i) {
+		document.getElementById("selisihverif").value=hitsel;
+		document.getElementById("jmlverif").value = jmlbarcode;
+	}
+	
+	if (parseInt(hitsel) > 0) {
+		btn_edit.disabled=false;
+		btn_edit.className=btn_edit.className.replace("btn_grey","");
+	} else {
+		btn_edit.disabled=true;
+		btn_edit.className=btn_edit.className.replace("btn_grey","");
+		btn_edit.className = btn_edit.className + "btn_grey";
+	}
+	
+}
+
+
+
+// CEK apakah Data PO tersebut Sudah Dirubah Atau Dihapus ....
+//seharunya disini juga dicek lagi karena masih ada jeda waktu antara penerimaan dan konfirmasi penerimaan
+// fungsi is_alive di farmasi_add_penerimaan_obat_alkes_rev.html.
+
+function prosesPenerimaan() {
+    
+    var tblList       = document.getElementById("list_barang");
+    var tblBody       = tblList.tBodies[0];
+	var lastRow       = tblBody.rows.length;
+  var all_jml_barcode = 0;    
+    
+    for(var i=1;i<=lastRow;i++) 
+	{
+      /*break; //di skip disininya, handle di phpnya aja biar bisa partial konfirm itemnya    
+			if(document.getElementById('jml_barcode['+i+']').value=='' || parseFloat(document.getElementById('jml_barcode['+i+']').value)==0) {
+				document.getElementById('jml_barcode['+i+']').focus();
+				document.getElementById('jml_barcode['+i+']').style.background="wheat";
+				alert('Item barang '+document.getElementById('nama_brg['+i+']').value+' masih kosong !!!');
+				return false;
+			}*/
+			
+			if(parseFloat(document.getElementById('jml_selisih['+i+']').value)<0 ) {
+				document.getElementById('jml_barcode['+i+']').focus();
+				document.getElementById('jml_barcode['+i+']').style.background="wheat";
+				alert('Item barang '+document.getElementById('nama_brg['+i+']').value+' Lebih kecil dari Pengiriman');
+				 document.getElementById('btn_submit').disabled = false; 
+		document.getElementById('btn_submit').value = '{Proses}';
+				return false;
+			}
+			/*if(parseFloat(document.getElementById('jml_selisih['+i+']').value)!=0 && document.getElementById('ket['+i+']').value=='') {*/
+			if(parseFloat(document.getElementById('jml_selisih['+i+']').value)>0) {
+				/*document.getElementById('ket['+i+']').focus();
+				document.getElementById('ket['+i+']').style.background="wheat";
+				alert('Item Barcode barang "'+document.getElementById('nama_brg['+i+']').value+'" lebih besar dari Jumlah Kirim.\n Keterangan Wajib Isi !!!');*/
+				document.getElementById('jml_barcode['+i+']').focus();
+				document.getElementById('jml_barcode['+i+']').style.background="wheat";
+				alert('Item Barcode barang "'+document.getElementById('nama_brg['+i+']').value+'" lebih besar dari Jumlah Kirim.');
+				 document.getElementById('btn_submit').disabled = false; 
+		document.getElementById('btn_submit').value = '{Proses}';
+				return false;
+			}
+    
+      all_jml_barcode += parseFloat(document.getElementById('jml_barcode['+i+']').value);
+      all_jml_barcode = isNaN(all_jml_barcode) ? 0 : all_jml_barcode;
+	    
+	}
+
+    //alert(all_jml_barcode);
+    if (all_jml_barcode == 0 ) {
+      alert("Semua item barcode masih kosong!!.");
+       document.getElementById('btn_submit').disabled = false; 
+		document.getElementById('btn_submit').value = '{Proses}';
+      return false;
+    }
+   
+    if(confirm("Pastikan data telah diinput dengan benar. Lanjutkan proses ?")) {
+	
+		document.getElementById('btn_submit').value = "Please Wait";
+        document.getElementById('btn_submit').disabled = true;
+        document.getElementById('myForm').action = "";
+        document.getElementById('myForm').action = "?mod={vmod}&cmd=insert_konfirm";
+        document.getElementById('myForm').submit();
+	}
+    else{
+        //document.getElementById('btn_submit').disabled = false;
+	 document.getElementById('btn_submit').disabled = false; 
+		document.getElementById('btn_submit').value = '{Proses}';
+    } 
+    
+}
+
+function otoritas(id){
+	NewWindow("?mod=authentifikasi&mode=admin&autgid=11&id="+id+"&description=editJumlahTransferItemBarcode_gltdid&{SID}", "edit_item_barcode", 600, 500, "no");
+}
+
+function set_val(id) {
+	document.getElementById("jml_barcode["+id+"]").readOnly=false;
+}
+</script>
+<div class="general-container">
+
+	<form method="post" id="myForm" name="myForm" action="" class="forms">
+	<input type="hidden" name="gltid" value="{ID}" />
+	<input type="hidden" name="kode_gk_tujuan" value="{GDTUJUAN}" />
+	<input type="hidden" name="from" value="{VFROM}" />
+  <input type="hidden" name="t_konfirm" id="t_konfirm" value="{t_konfirm}" />
+
+	<header>{TITLE}</header>
+	<div class="padding-10 form-bg">
+		<fieldset class="thd">
+        <div>
+            <label>{{Surat Jalan}}</label>
+            <span>{NO_FAKTUR}</span>
+        </div>
+    </fieldset>
+    <fieldset class="thd">
+        <div>
+            <label>{{Nomor PO}}</label>
+            <span>{NO_PO}</span>
+        </div>
+    </fieldset>
+    <fieldset class="thd">
+        <div>
+            <label>{{Tanggal Penerimaan}}</label>
+            <span>{VTGL_TERIMA}</span>
+        </div>
+    </fieldset>
+    <fieldset class="fix"></fieldset>
+    <fieldset class="thd">
+        <div>
+            <label>{{Asal Gudang}}</label>
+            <span>{VGUDANG}</span>
+        </div>
+    </fieldset>
+    <fieldset class="thd">
+        <div>
+            <label>{{Petugas Penerima}}</label>
+            <span>{VPETUGAS}</span>
+        </div>
+    </fieldset>
+    <fieldset class="thd">
+        <div>
+            <label>{{Gudang Penerima}}</label>
+            <span>{VGUDANGP}</span>
+        </div>
+    </fieldset>
+    <fieldset class="fix"></fieldset>
+    <fieldset class="">
+        <div>
+            <label>{{Keterangan}}</label>
+            <span>{KET}</span><input type="hidden" id="keterangan" name="keterangan" value="{KET}" />
+        </div>
+    </fieldset>
+	</div>
+
+  <table width="100%" class="typ1 strp">
+	  <tr>
+		  <td>Barcode [F4] : <input type="text" id="skode_brg" name="skode_brg" style="width: 75%;" onkeypress="return cek_angka_positif(event);" /> </td>
+		  <td><input type="text" id="namaverif" name="namaverif" size="60%" readonly="readonly" /></td>
+		  <td>    <input type="text" id="jmlpesanverif" name="jmlpesanverif" size="10%" readonly="readonly" /></td>
+		  <td>    <input type="text" id="jmlverif" name="jmlverif" size="10%" readonly="readonly" onchange="return selisihnya2(myForm.rownya.value);" /></td>
+		  <td><input type="text" id="selisihverif" name="selisihverif" size="10%" readonly="readonly" /></td>
+		  <td><input type="hidden" id="rownya" name="rownya" readonly="readonly" /></td>
+    <input type="hidden" id="kode_spbgk" name="kode_spbgk" value="{NO_PO}" />
+    <input type="hidden" id="max_terima_obat" name="max_terima_obat" readonly="readonly" value="{JML_TERIMA_OBAT}" /></td>
+  </table>
+  <table width="100%" id="list_barang" class="typ1 strp">
+  <thead>
+		<tr>
+			<th>No</th>
+			<th>{Nama Barang}</th>
+			<th>{Satuan}</th>
+			<th>{Jumlah Terima}</th>
+			<th>{Item barcode}</th>
+			<th>{selisih}</th>
+			<th>Keterangan</th>
+			<th>Fungsi</th>
+		</tr>
+	</thead>
+	<tbody>
+	<!-- BEGIN DYNAMIC BLOCK: row -->
+ 	<tr>
+		<td>{VNO}</td>
+		<td>
+			<input type="hidden" id="mbid[{VNO}]" name="mbid[{VNO}]" value="{mbid}">
+			<input type="hidden" id="gltdid[{VNO}]" name="gltdid[{VNO}]" value="{gltdid}">
+			<input type="hidden" id="kode_brg[{VNO}]" name="kode_brg[{VNO}]" value="{kode_brg}">
+			<input type="text" id="nama_brg[{VNO}]" name="nama_brg[{VNO}]" value="{nama_brg}" size="75" readonly="readonly" >
+			<input type="hidden" id="satuan_default[{VNO}]" name="satuan_default[{VNO}]" value="{satuan}">
+			<input type='hidden' name='coaid[{VNO}]' id='coaid[{VNO}]' value='{COAID}' />
+		</td>
+		<td>{satuan}</td>
+		<td><input type="text" id="jml_terima[{VNO}]" name="jml_terima[{VNO}]" value="{jum_terima}" readonly="readonly" size="10"> </td>
+    <td>
+      <!--input type="text" id="jml_barcode[{VNO}]" name="jml_barcode[{VNO}]" onchange="return selisihnya({VNO});" value="0" onkeypress="return cek_angka(event);"  size="10" {VREADONLY}-->
+      <input type="text" id="jml_barcode[{VNO}]" name="jml_barcode[{VNO}]" onchange="return selisihnya({VNO});" value="{jum_terima}" onkeypress="return cek_angka(event);" size="10" readonly="readonly">
+    </td>
+		<td><input type="text" id="jml_selisih[{VNO}]" name="jml_selisih[{VNO}]" readonly="readonly"  size="10"></td>
+		<td><input type="text" id="ket[{VNO}]" name="ket[{VNO}]" value="{VKET}" > </td>
+		<td><input type="button" name="btn_edit[{VNO}]" id="btn_edit[{VNO}]" value="Edit" onClick="if(confirm('Jumlah item barcode akan di rubah ?'))otoritas({VNO});" disabled="disabled" class="btn btn-default"/></td>
+	</tr>
+ 	<!-- END DYNAMIC BLOCK: row -->   
+ 	</tbody>	 
+	</table>	
+
+	<footer>
+    <input type="button" class="btn btn-primary" value="{Proses}" name="btn_submit" id="btn_submit" onclick="this.value='Please Wait...';this.disabled=true;prosesPenerimaan();" />
+    <input type="button" class="btn btn-default" value="{Back}" name="btn_back" onclick="window.location.replace('?mod={vmod}&cmd=farmasi_list_transfer_obat_alkes&is_log={VIS_LOG}&t_konfirm={t_konfirm}');" />
+	</footer>
+
+	</form>
+
+</div>
+
+<script type="text/javascript">
+
+$(document).ready(function(){
+    
+    $(document).bind('keydown', 'f4',function (){
+		$('#skode_brg').focus();
+	});
+    
+    $('#skode_brg').bind('keypress', function(e)
+    {
+         if(e.keyCode == 13)
+         {
+             if(this.value=='') return false;
+             
+         	 	var tblList       = document.getElementById("list_barang");
+				var tblBody       = tblList.tBodies[0];
+				var lastRow       = tblBody.rows.length;
+			    var j=0;
+				var ada=false;
+				
+				for(var i=1;i<=lastRow;i++) 
+				{
+						if(document.getElementById('mbid['+i+']').value==this.value) 
+						{
+							j=document.getElementById('jml_barcode['+i+']').value;
+							j++;	
+							//document.getElementById('jml_barcode['+i+']').value=j;
+							//selisihnya(i);
+							ada=true;
+							document.getElementById("skode_brg").value='';
+							document.getElementById("skode_brg").focus();
+							document.getElementById('namaverif').value=document.getElementById('nama_brg['+i+']').value;
+							document.getElementById('jmlpesanverif').value=document.getElementById('jml_terima['+i+']').value;
+							
+							if (parseInt(document.getElementById('jml_terima['+i+']').value) > parseInt(document.getElementById('max_terima_obat').value)){
+								document.getElementById('jmlverif').readOnly= false;
+							} else {
+								document.getElementById('jmlverif').readOnly= true;
+							}
+
+              //rino biar bisa koma stok nya
+              var jml_pesan_split = document.getElementById('jmlpesanverif').value;
+              jmlpesan_array = jml_pesan_split.split(".");
+              
+              var nom_persatuannya = jml_pesan_split/jmlpesan_array[0];
+              
+              if(j>1)
+                nom_persatuannya = parseFloat(nom_persatuannya)+parseFloat(document.getElementById('jml_barcode['+i+']').value);
+              //nom_persatuannya += nom_persatuannya;
+              
+              document.getElementById('jml_barcode['+i+']').value=nom_persatuannya;
+              selisihnya(i);
+              //end rino
+							
+							document.getElementById('rownya').value=i;
+							document.getElementById('jmlverif').value=j;
+							document.getElementById('selisihverif').value=parseInt(j)-parseInt(document.getElementById('jmlpesanverif').value);
+							if (parseInt(document.getElementById('selisihverif').value)>=0)
+							{
+								document.getElementById('jml_barcode['+i+']').style.background="#390";
+							}
+							return false;
+						}
+			   }
+			   if(ada==false)
+				{
+					alert('Item tidak ditemukan !!!');
+					document.getElementById("skode_brg").value='';
+					return false;
+				}	 
+            
+            
+         }
+    });
+    
+	
+  
+   
+});
+
+<!-- END DYNAMIC BLOCK: row -->
+
+</script>
+</div>
+<!-- end konfirm_transfer_obat_alkes.html -->

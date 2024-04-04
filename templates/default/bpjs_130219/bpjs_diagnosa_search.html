@@ -1,0 +1,43 @@
+<!-- START: bpjs_diagnosa_search.html -->
+
+<script type="text/javascript">
+	function pilih (kode, nama)
+    {
+        window.opener.document.getElementById('diagnosa').value = kode;
+        window.opener.document.getElementById('diagnosax').innerHTML = nama;
+
+        window.close();
+	}
+</script>
+
+<form name="form1" id="form1" method="POST" action="?mod=verifikasi_bpjs&cmd=bpjs_diagnosa_search" class="forms">
+    <input type="hidden" name="pid" id="pid" value="{PID}" />
+
+    <header>{{Pencarian Kode ICD-10 Diagnosa Awal}}</header>
+
+    <div class="form-bg padding-10">
+        <fieldset>
+            <div>
+                <label>{{Nama Diagnosa / Kode ICD}}</label>
+                <input type="text" name="cari" id="cari" value="{CARI}" />
+            </div>
+        </fieldset>
+    </div>
+
+    <footer>
+        <input class="btn btn-primary" type="submit" name="submit" value="{{CARI}}" />
+    </footer>
+</form>
+
+<table width="100%" border="1" class="typ2 strp">
+    <thead>
+        <tr>
+            <th>{{Kode ICD}}</th>
+            <th>{{Nama Diagnosa}}</th>
+            <th>{{Pilih}}</th>
+        </tr>
+    </thead>
+    <tbody>
+        {DATA}
+    </tbody>
+</table>

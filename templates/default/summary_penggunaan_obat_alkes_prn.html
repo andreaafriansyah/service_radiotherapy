@@ -1,0 +1,69 @@
+<!-- START: summary_penggunaan_obat_alkes_prn.html -->
+
+<style type="text/css">
+	table tr th { vertical-align: middle; }
+	h2 span { text-transform: uppercase; font-weight: bold; }	
+</style>
+
+<!-- BEGIN DYNAMIC BLOCK: XLSHIDE -->
+<div id="functions">
+    <ul>
+        <li><a href="#" onClick="window.print();">Print</a></li>
+        <li><a href="#" onClick="window.close();">Close</a></li>
+    </ul>
+</div>
+<!-- END DYNAMIC BLOCK: XLSHIDE -->
+
+<div id="previews">
+    <h2 class="bdr">
+    	<span class="rgt"><span class="til">No RM</span><span>{VRM}</span></span>
+    	{TITLE}
+        <span>{SUBTITLE}</span>
+    </h2>
+
+    <h3>
+        <span style="font-weight: normal; color: #333;">{NAMA}</span>
+    	{VNAMA}
+    </h3>
+
+    <div class="hlf" id="hhr">
+    	<ul>
+        	<li><span>{REG_DATE}</span>: {VREG_DATE}</li>
+        	<li><span>{NO_REG}</span>: {VNO_REG}</li>
+        </ul>
+    </div>
+
+    <div class="hlf" id="hhr">
+    	<ul>
+        	<li><span>{POLI}</span>: {VPOLI}</li>
+        	<li><span>{DOK}</span>: {VDOK}</li>
+        </ul>
+    </div>
+
+    <table width="100%" class="bdr1 pad">
+		<thead>
+			<tr>
+				<th width="5%">No</th>
+				<th width="5%">{KODE_BRG}</th>
+				<th width="10%">{NAMA_BRG}</th>
+				<th width="5%">{SAT}</th>
+				<th width="5%">{QTY}</th>
+				<th width="5%">{RETUR}</th>
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr>
+				<td align="center">{VNO}</td>
+				<td align="center">{VKODE_BRG}</td>
+				<td>{VNAMA_BRG}</td>
+				<td align="center">{VSAT}</td>
+				<td align="center">{VQTY}</td>
+				<td align="center">{VRETUR}</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+	</table>
+</div>
+
+<!-- END: summary_penggunaan_obat_alkes_prn.html -->

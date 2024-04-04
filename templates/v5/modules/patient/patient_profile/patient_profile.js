@@ -1,0 +1,362 @@
+var PatientProfile = {
+
+  init: function() {
+    this.fillProfile();
+
+    if ( parseInt(pid) > 0 ) {
+      this.fillRegs();
+      this.checkBillStatus();
+    }
+
+    this.adminMenu();  
+
+    /* init event */
+    this.initEvent();
+  },
+
+  initEvent: function() {
+    $(document).off('click', 'a.liApp').on('click', 'a.liApp', function(){    
+      window.location.replace($(this).data('link'))
+    });
+
+    $(document).off('click', 'a.liDead').on('click', 'a.liDead', function(){    
+
+      return false;
+
+      var pid = $(this).attr('data-pid'),
+          regpid = $(this).attr('data-regpid'),
+          mysid = $(this).attr('data-sid');
+
+      $("#myModal").modal({
+        remote: 'index.php?mod=patient_ops&cmd=select_catper&regpid='+regpid+'&pid='+pid+'&'+mysid
+      });
+    });
+
+     $(document).off('click', 'button#print_profile').on('click', 'button#print_profile', function(){
+
+       var pid = $(this).attr('data-pid');
+       NewWindow("cetak.php?mod=patient_noheader&cmd=print_profile&pid="+pid,"",800,400,"yes");
+      // NewWindow("index5.php#m/patient/patient_profile/?cmd=apites&pid="+pid+"&regnum=&regpid=","",800,400,"yes");
+     });
+
+    //mobile_jknv2_new (edit_data_pasien_only)
+    $(document).off('click', 'button#edit_data_pasien_only').on('click', 'button#edit_data_pasien_only', function(){
+      NewWindow('index.php?mod=patient_noheader&cmd=edit_data_pasien_only&mrn='+pid+'&'+_SID, 'myname', 500, 300, false); return false;
+    });
+
+    $(document).off('click', 'button#edit_data_pasien_bl').on('click', 'button#edit_data_pasien_bl', function(){
+      NewWindow('index.php?mod=patient_noheader&cmd=edit_data_pasien_bl&mrn='+pid+'&'+_SID, 'myname', 500, 300, false); return false;
+    });
+
+
+    $(document).off('click', 'button#kartu_pasien').on('click', 'button#kartu_pasien', function(){
+      /*
+      $("#myModal").modal({
+        remote: 'index.php?mod=print_pcard&pid='+pid
+      });
+      */
+      NewWindow('index.php?mod=print_pcard&pid='+pid+'&{SID}', 'myname', 320, 210, false); return false;
+    });
+
+    if (_LAST_REGPID != 0)
+    {
+      $(document).off('click', '#label_rm').on('click', '#label_rm', function(){
+        NewWindow('cetak.php?mod=wirstband2&pid='+pid+'&regpid='+_LAST_REGPID+'&'+_SID, '', 600, 400, 'yes');
+      });
+
+      $(document).off('click', '#cover_rm').on('click', '#cover_rm', function(){
+        NewWindow('cetak.php?mod=wirstband2&rm=2&pid='+pid+'&regpid='+_LAST_REGPID+'&'+_SID, 'myname', 600, 225, false); return false;
+      });
+    }
+    else
+      $('#label_rm, #cover_rm').addClass('hidden');
+
+    $(document).off('click', '#surat_kematian').on('click', '#surat_kematian', function ()
+    {
+      window.location.hash = '#m/patient/patient_profile/?cmd=form_ringkasan_pasien_pulang_meninggal&pid='+_PID;
+      window.location.reload();
+    });
+
+    $(document).off('click', '#btn_waconfirm').on('click', '#btn_waconfirm', function ()
+    {
+      NewWindow('index.php?mod=patient_noheader&cmd=setting_wa&pid=' + _PID, 'setting_wa', 600, 650, 'no');
+    });
+
+    $(document).off('click', '#btn_family').on('click', '#btn_family', function ()
+    {
+      NewWindow('index.php?mod=patient_noheader&cmd=relasi_keluarga&pid=' + _PID, 'relasi_keluarga', 1200, 650, 'no');
+    });
+
+  },
+
+  getToken: function(XJWT,func_name,myparam='') {
+    $.get(_PATH+'/modules/lib/?cmd=cToken&XJWT='+XJWT, function(data){
+      // invalid req jika XJWT tidak valid
+      if ( data.status == 'Invalid Request' ) {
+        alert('Invalid Request! Cannot be processed, please try to Reload your page');
+        return false;
+      } else {
+        // valid request
+        PatientDashboard[funcName](myparam);
+      }
+    },'JSON');
+  },
+
+  fillProfile: function(myparam='') {
+    $.ajax( {
+      type: "GET",
+      url: 'templates/v5/modules/patient/patient_profile/index.php?cmd=apiGetProfile&JWT=' + token + "&pid="+pid,
+      dataType: "json",
+      error   : function(req, stat, err){
+                  alert('Something wrong while retrieving data');
+                  return false;
+      },
+      success: function( data ) {
+
+        // expired JWT
+        if ( data.status == 'expired' ) {
+          PatientDashboard.getToken(token,'fillProfile');
+          return false;
+        } else {
+          $.each(data, function (k,v) {
+              // if (k == 'alergy') {
+              //   $("#alergy").css({ 'background-color': 'green' });
+              // }
+              if (!v) {
+                $("#"+k).html('<i class="text-danger">N/A</i>');
+              }else{
+                $("#"+k).html(v);
+              }
+
+              if(k == 'pasien_lama'){
+                if(v=='t'){
+                  $("#"+k).html('Pasien Lama');   
+                }else{
+                  $("#"+k).html('Pasien Baru');   
+                }
+              }
+
+              // info blacklist
+              if(k == 'is_blacklist') 
+              {
+                if(v == 't') {
+                  $('#blacklist_status').css('width', '20px');
+
+                  $('#blacklist_status').css('color', 'red');
+
+                  $('#blacklist_status').html('(BLACKLIST)');
+                }
+
+                if(v == 'f') {
+                  $('#blacklist_status').html('<i class="text-danger">N/A</i>');
+                }                
+
+                //$('#patient_status').html('(Blacklist)');
+              }
+
+              // foto
+              if(k == 'photo') 
+              {
+                if(v=='')
+                {
+                  if(data['sex']=='m')
+                    v = 'male.jpeg';
+                  else
+                    v = 'female.jpg';
+                }
+                
+                $('#photo').html('<img src="photo/'+v+'" alt="photo" class="img-thumbnail"  width="320" height="240" >'); 
+              }
+              if (k == 'photo2') {
+                if(v==''){
+                  $('#photo2').html('<i class="text-danger">N/A</i>');   
+                }else{
+                  $('#photo2').html('<a onclick="NewWindow(\'photo/'+v+'\', \'myname\', 900, 900, false);">LIHAT</a>'); 
+                }
+              }
+              
+              if (k == 'file_ktp') {
+                if(v==''){
+                  $('#file_ktp').html('<i class="text-danger">N/A</i>'); 
+                }else{
+                  $('#file_ktp').html('<a onclick="NewWindow(\'upload_identity_card/'+v+'\', \'myname\', 900, 900, false);">LIHAT</a>'); 
+                }
+              }
+
+              if(k == 'bscolor') $('#bsname').css('color', v);
+
+              if (k === 'mobile_sync_status') {
+                if (v === 't') {
+                  $('#status_integrasi').html('TERHUBUNG');
+                  $('#status_integrasi').removeClass('label-danger');
+                  $('#status_integrasi').addClass('label-primary');
+                } else {
+                  $('#status_integrasi').html('BELUM TERHUBUNG');
+                  $('#status_integrasi').removeClass('label-primary');
+                  $('#status_integrasi').addClass('label-danger');
+                }
+              }
+
+          });
+        }
+      }
+    });
+  },
+
+  fillRegs: function(myparam='') {
+    $.ajax( {
+      type: "GET",
+      url: 'templates/v5/modules/patient/patient_profile/index.php?cmd=apiGetActiveReg&JWT=' + token + "&pid="+pid,
+      dataType: "json",
+      error   : function(req, stat, err){
+                  alert('Something wrong while retrieving data');
+                  return false;
+      },
+      success: function( data ) {
+
+        // expired JWT
+        if ( data.status == 'expired' ) {
+          PatientDashboard.getToken(token,'fillRegs');
+          return false;
+        } else {
+          var buf = "";
+          $.each(data, function (k,v) {
+            buf += "<li><a href=\"#m/patient/registration_detail/?pid="+v.pid+"&regpid="+v.regpid+"&regnum="+v.regnum+"\"><span class=\"data-name font-md\">" + v.name_short + "</span><div><span class=\"text-danger\">REG#"+ v.regnum +" , " + v.myregdate  +"</span></div><div><span class=\"font-md\">"+ v.penjamin +"</span></div></a></li>";
+          });
+
+          $("#active_reg").html(buf);
+
+        }
+      }
+    });
+  },
+
+  checkBillStatus: function(myparam='') {
+    $.ajax( {
+      type: "GET",
+      url: 'templates/v5/modules/patient/patient_profile/index.php?cmd=apiCheckBillStatus&JWT=' + token + "&pid="+pid,
+      dataType: "json",
+      error   : function(req, stat, err){
+                  alert('Something wrong while retrieving data (check bill status)');
+                  return false;
+      },
+      success: function( data ) {
+
+        var notif = "";
+
+        if(data=='t') // jika ada unbill dan unpaid
+        {
+          notif = '<div class="alert alert-warning text-danger"> <i class="fa fa-warning"></i> Pasien masih memiliki tagihan atau pembayaran yang belum diselesaikan. Silahkan hubungi bagian kasir.</div>';
+          alert('Pasien masih memiliki tagihan atau pembayaran yang belum diselesaikan. Silahkan hubungi bagian kasir.');
+        }
+        
+        $("#notif_unpaid").html(notif);
+      }
+    });
+  },
+
+  adminMenu: function(myparam='') {
+    $.ajax( {
+      type: "GET",
+      url: 'templates/v5/modules/patient/patient_profile/index.php?cmd=apiGetAdminMenu&JWT=' + token + "&pid="+pid,
+      dataType: "json",
+      error   : function(req, stat, err){
+                  alert('Something wrong while retrieving data');
+                  return false;
+      },
+      success: function( data ) {
+
+        // expired JWT
+        if ( data.status == 'expired' ) {
+          PatientProfile.getToken(token,'adminMenu');
+          return false;
+        } else {
+
+          if(data.tipe=='dead') {
+            $('h2.c_select_service').html(data.title_header);
+            var submenu = "";
+            $.each(data.rec, function (k,v) {
+              submenu = '<li><a style="cursor:pointer;" class="liDead" data-pid="'+v.pid+'" data-regpid="'+v.regpid+'" data-sid="'+v.sid+'" data-link="'+v.onclick+'"><i class="fa fa-2x fa-windows side-icons"></i><span class="data-name font-md">'+v.title_menu+'</span></a></li>';
+            });
+          }else if(data.tipe=='appointment'){
+            $('h2.c_select_service').html(data.title_header);
+            var submenu = "";
+            $.each(data.rec, function (k,v) {
+              submenu = '<li><a style="cursor:pointer;" class="liApp" data-pid="'+v.pid+'" data-regpid="'+v.regpid+'" data-sid="'+v.sid+'" data-link="'+v.onclick+'"><i class="fa fa-2x fa-windows side-icons"></i><span class="data-name font-md">'+v.title_menu+'</span></a></li>';
+            });
+          } else {
+
+            var submenu = "";
+            $.each(data.rec, function (k,v) {
+
+              //buf += "<li><a href=\"#m/patient/patient_dashboard/?regnum="+v.regnum+"\" onclick=""><span class=\"data-name font-md\">" + v.name_short + "</span><div><span class=\"pull-left\">REG#"+ v.regnum +" , " + v.myregdate  +"</span> </div></a></li>";
+              submenu += '<li><a style="cursor:pointer;" onclick="'+v.onclick+'"><i class="fa fa-windows side-icons"></i><span class="data-name font-md">'+v.title_menu+'</span></a></li>';            
+            });
+
+          }          
+
+          $("ul#select_service").html(submenu);
+
+        }
+      }
+    });
+  },
+
+  // start hendri 13-05-2018
+  confirmUbahData: function (e) {
+    $("#confirm").modal('show');
+  },
+
+  saveCatatan: function (e) {
+    $("#loading").html('<div class="ajax-loading-animation"><div><i class="fa fa-circle-o-notch fa-spin fa-3x fa-fw"></i><span>Please wait a moment</span></div></div>');
+      $.ajax( {
+        type: "POST",
+        url: _PATH+'/modules/patient/patient_profile/index.php?cmd=apiUpdateProfile&JWT=' + token + "&pid="+pid,
+        dataType: "json",
+        contentType: "application/x-www-form-urlencoded",
+        data: $('#frmCatatanPenting').serialize(),
+        error   : function(req, stat, err){
+          $("#loading").html('');
+          alert('Something wrong while retrieving data');
+          return false;
+        },
+        success: function( data ) {
+          $("#loading").html('');
+          // expired JWT
+          if ( data.status == 'expired' ) {
+            PatientProfile.getToken(token,'saveCatatan');
+            $("#message_result").html('data gagal disimpan');
+            return false;
+          } else {
+            $.each(data, function (k,v) {
+              $("#frmCatatanPenting #"+k).val(v);
+            });
+            $("#message_result").html('Catatan Penting Berhasil Disimpan');
+            $("#result").modal('show');
+          }
+        }
+      });
+  },
+  // end hendri 13-05-2018
+
+  openDetailIntegrasiMobile: function(e) {
+    NewWindow(`index.php?mod=patient_popup&cmd=viewDetailStatusIntegrasi&pid=${pid}`, "detailStatusIntegrasi", 600, 500, "no");
+  }
+
+};
+
+$(document).ready(function() {
+  PatientProfile.init();
+
+  // start hendri 13-05-2018
+  $('#result').on('show.bs.modal', function(){
+    var modalResult = $(this);
+    clearTimeout(modalResult.data('hideInterval'));
+    modalResult.data('hideInterval', setTimeout(function(){
+      modalResult.modal('hide');
+      $(".modal").modal('hide');
+    }, 1500));
+  });
+  // end hendri 13-05-2018
+});
+

@@ -1,0 +1,38 @@
+<!-- start crm.reminder_registration.html -->
+
+<table width="100%" align="center"     >
+	
+	<tr>
+		<td valign="middle" align="right">
+			<a href="?mod=package&cmd=paket_add_detail&jenis=lab&paket_id={VPAKET_ID}&{SID}"> <image src="images/icon/add.png"  title="Add Detail"> ADD DETAIL </a>
+		</td>
+  </tr>
+	
+</table>
+
+<table width="100%"     >
+	<thead>
+  		<tr>
+  			<th width="10%">KODE LAB</td>
+  			<th width="50%">NAMA BARANG</td>
+  			<th width="20%">QTY</td>
+  			<th width="20%">FUNGSI</td>
+  		</tr>
+	</thead>  		
+  		
+  		<!-- BEGIN DYNAMIC BLOCK: row -->
+  		<tr class="{CLASS}">
+  			<td align="center">{KODE}</td>
+  			<td>{NAMA}</td>
+  			<td align="center">{QTY}</td>
+  			<td align="center"><a href="?mod=package&cmd=paket_delete_detail&jenis=lab&paket_id={VPAKET_ID}&detail_id={KODE}&{SID}" onclick="if (! confirm('Are you sure deleting ->{NAMA}')) return false;" ><image src="images/icon/del.png"  title="Delete Lab"></a></td>
+  		</tr>
+  		<!-- END DYNAMIC BLOCK: row -->  		  		
+	<tfoot>
+		<tr>
+			<td align="right" valign="middle" colspan="4" ></td>		
+		</tr>
+	</tfoot> 	
+</table>
+
+<!-- END crm.reminder_registration.html -->

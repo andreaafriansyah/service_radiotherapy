@@ -1,0 +1,58 @@
+<!-- start laboratory_rujukan_excel.html -->
+
+  <br><br />
+  <div class="listing">
+  <table width="100%"   >
+  <thead>
+    <tr align="center"> 
+      <th width="58" height="18" > <div align="center">{No}</div></th>
+      <th width="88" ><div align="center">{Tgl}</div></th>
+      <th width="169" nowrap="nowrap" ><div align="center">{Nama_Pasien} </div></th>
+      <th width="129" nowrap="nowrap" ><div align="center">MRN </div></th>
+      <th width="191" ><div align="center">{Pemeriksaan} </div></th>
+      <th width="174" ><div align="center">{Dokter}</div></th>
+      <th width="139" ><div align="center">{BWCH}&nbsp;({RP.})</div></th>
+      <th width="129"  style="display:none"><div align="center">{Rujukan}&nbsp;({RP.})</div></th>
+      <th width="129"  style="display:none">{PENJAMIN}</th>
+       <th width="129" >Status</th>
+      <!-- <td width="53" rowspan="3" align="center" class="TDBorder"><font color="#000000" size="1">LAMA RAWAT<br>
+					(LOS)<br>(dlm. Jam)</font></td> -->
+      </tr>
+    
+
+	<!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr bgcolor="{VBG}"> 
+      <td height="18" align="center" >&nbsp;{no}</td>
+      <td align="center" width="88" >&nbsp;{tgl}</td>
+      <td align="left" >&nbsp;{nama}</td>
+        <td align="left" >&nbsp;{mrn}</td>
+      <td align="left" >&nbsp;{periksa}</td>
+      <td align="left" width="174">&nbsp;{nama_dokter}</td>
+      <td  align="right">&nbsp;{harga}</td>
+      <td  align="right" style="display:none">&nbsp;{harga_rujuk}</td>
+      <td  align="left" style="display:none">&nbsp;{nama_penjamin}</td>
+       <td  align="left">&nbsp;{status}</td>
+      <!-- <td class="TDBorder" align="right">&nbsp;{VLMRWT}</td> -->
+      </tr>
+	   <!-- END DYNAMIC BLOCK: row -->
+       
+      <tr bgcolor="{VBG}">
+      <td height="18" align="center" >&nbsp;</td>
+      <td align="center" >&nbsp;</td>
+      <td align="left" >&nbsp;</td>
+      <td align="left" >&nbsp;</td>
+      <td align="left" >&nbsp;</td>
+      <td align="right">Total&nbsp;</td>
+      <td  align="right">&nbsp;{total_harga}</td>
+      <td  align="right" style="display:none">&nbsp;{total_rujukan}</td>
+      <td  align="right">&nbsp;</td>
+       <td  align="right">&nbsp;</td>
+      </tr>
+	</thead>
+  </table> 
+  </div> 
+
+{PREVNEXT}<br /><br />
+<input type="button"  value="{Tutup}" onClick="window.close();" />
+&nbsp; {SAVE_TO_EXCEL}
+<!-- end laboratory_rujukan_excel.html -->

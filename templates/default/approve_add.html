@@ -1,0 +1,117 @@
+<!-- start approve_add.html --> 
+<div align="center"> 
+  <table width="100%"    >    
+    <tr> 
+      <td align="left" ><img src="images/icon/nurse.gif" align="absmiddle"> {TITLE} 
+      </td>
+    </tr>
+  </table>
+  <script language="JavaScript">
+
+function chkform_addform(frm)
+{
+	<!--	if (!checkBlank(frm.bdate)) return false; -->
+	return true;
+}
+
+function changeText(form) {
+	addform.finish.style.visibility = 'hidden';
+	return false;
+} 
+</script>
+<body  >
+  <form action="?mod=input_extra_app_approve&cmd=approval_add_Act" name="addform" method="post" onSubmit="return chkform_addform(this)">
+    <br>
+    <table width="100%"    >
+     
+      <tr align="left"> 
+        <td width="3%" align="right">1.</td>
+        <td colspan="2">{DATETIMEINPUT}</td>
+        <td width="54%" >&nbsp;{VDATEINPUT}</td>
+      </tr>
+      <tr align="left"> 
+        <td align="right" width="3%">2.</td>
+        <td colspan="2">{USERINPUT}</td>
+        <td  width="54%">&nbsp;{VUSERINPUT}</td>
+      </tr>
+      <tr align="left"> 
+        <td align="right" width="3%">3.</td>
+        <td colspan="2">{DATECOMPLAIN}</td>
+        <td  width="54%">{cdatecomplain}</td>
+      </tr>
+      <tr align="left"> 
+        <td align="right" width="3%">4.</td>
+        <td colspan="2">{TIMECOMPLAIN}</td>
+        <td  width="54%"> {ctimecomplain}
+      </td>
+      </tr>
+      <tr align="left"> 
+        <td align="right" width="3%">5.</td>
+        <td colspan="2">{USERCOMPLAIN}</td>
+        <td  width="54%">&nbsp;{VUSERCOMPLAIN}</td>
+      </tr>
+      <tr align="left"> 
+        <td width="3%" height="64" align="right">6.</td>
+        <td colspan="2">{COMPLAIN}</td>
+        <td  width="54%"> {VCOMPLAINNOTE} </td>
+      </tr>
+      <tr align="left"> 
+        <td align="right" width="3%">7.</td>
+        <td colspan="2">{CITO}</td>
+        <td  width="54%"> {vcito}</td>
+      </tr>
+       <tr align="left"> 
+        <td align="right" width="3%">8.</td>
+        <td colspan="2">{NEED_APPROVAL}</td>
+        <td  width="54%"> {vneedapproval}</td>
+      </tr>
+       <tr align="left"  > 
+        <td width="3%" height="64" align="right">9.</td>
+        <td colspan="2">{ADDITIONAL_NOTE}</td>
+        <td  width="54%"> {VADDITIONALNOTE}</td>
+      </tr>
+        <tr align="left"  > 
+        <td align="right" width="3%">10.</td>
+        <td colspan="2">{ESTIMATED_FINISH}</td>
+        <td  width="54%" >{vestimatedvalue} 
+        </td>
+        <tr align="left"  > 
+        <td align="right" width="3%">11.</td>
+        <td colspan="2">{COMPLAINTYPE}</td>
+        <td  width="54%" >
+        	 {vtypesomplain} 
+        </td>
+      </tr>
+      
+       <tr align="left"   > 
+        <td align="right" width="3%">12.</td>
+        <td colspan="2">{APPROVE}</td>
+        <td  width="54%">
+        	<select id="approve" name="approve">
+            	<option value="0">Select</option>
+                <option value="1">Approve</option>
+                <option value="2">Pending</option>
+                <option value="3">Reject</option>
+            </select>
+       </td>
+      </tr>
+            
+       <tr align="left"  > 
+        <td width="3%" height="64" align="right">13.</td>
+        <td colspan="2">{APPROVE_NOTE}</td>
+        <td  width="54%">
+        <textarea name="APPROVENOTE" cols="60" rows="5"  id="APPROVENOTE">{VAPPROVENOTE}</textarea></td>
+      </tr>
+     
+          </table>
+<div align="center"><br>
+	 <input name="kirim" type="submit" id="kirim"  value="{SUBMIT}">
+      <input name="batal" type="button" id="batal" value="{CANCEL}"  onClick="window.history.back();">
+      <input name="scid" type="hidden" id="scid" value="{VSCID}">
+      <input name="user" type="hidden" id="user" value="{vuser}">
+       <br>
+    </div>
+<p>&nbsp;</p>
+ </form>
+<!-- end approve_add.html -->
+</div>

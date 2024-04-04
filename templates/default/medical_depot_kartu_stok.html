@@ -1,0 +1,147 @@
+<!-- start medical_depot_stock_detail.html -->
+
+<!-- BEGIN DYNAMIC BLOCK: html -->
+<script language="javascript">
+function check_order()
+{
+  obj1=MWJ_findObj('amprah');
+  obj2=MWJ_findObj('pr');
+  if(obj1.checked && obj2.checked)
+   {window.location.replace('?mod={VMOD}&cmd=stock_detail&amprah=amprah&is_pr=pr&{SID}&from={VFROM}');}
+  else if (obj1.checked)
+   {window.location.replace('?mod={VMOD}&cmd=stock_detail&amprah=amprah&is_pr=&{SID}&from={VFROM}');}   
+  else if (obj2.checked)  
+  {window.location.replace('?mod={VMOD}&cmd=stock_detail&amprah=&is_pr=pr&{SID}&from={VFROM}');}   
+  else
+  { obj1.checked;
+    window.location.replace('?mod={VMOD}&cmd=stock_detail&amprah=amprah&is_pr=&{SID}&from={VFROM}');
+  }
+  
+  
+   
+}
+
+function getSelectedKelBrg()
+{
+    var objkelbrg = document.getElementById("kel_brg");
+    var index = objkelbrg.selectedIndex;
+    var val_kelbrg = objkelbrg.options[index].text; 
+    
+    var val_brg = document.getElementById("brg").value;
+    NewWindow('?mod=pharmacy_depot_item&cmd=popup_select_item_kartu&index_kel_brg='+val_kelbrg+'&brg='+val_brg+'+&{SID}', 'select_item', 680, 550, 'yes');
+}
+
+function insertKode(code_brg)
+{
+    var objkdbrg = document.getElementById("brg");
+    objkdbrg.value = code_brg;
+}
+function prosesCari(){
+    if(document.getElementById('brg').value==''){
+        alert('Kode Item belum dipilih !');
+        return false;
+    }
+    
+    document.getElementById('frm1').submit();
+}
+</script>
+<div class="general-container">
+
+    <!-- BEGIN DYNAMIC BLOCK: xlshide -->
+    <form action="" method="GET" id="frm1" name="frm1" class="forms">
+        <header>{TITLE}&nbsp;&nbsp;{VNAMAOBAT}</header>
+        <input type="hidden" name="mod" value="{VMOD}"/>
+        <input type="hidden" name="cmd" value="kartu_stock"/>
+        <input type="hidden" name="from" value="{VFROM}"/>
+        <input type="hidden" name="tampil" id="tampil" value="yes" />
+        <input type="hidden" name="xls" value=""/>
+        <div class="padding-10 form-bg">
+            <fieldset class="fth">
+                <div>
+                    <label class="float-fix">{tanggal} </label>
+                    <input class="float" style="width: 30%;" type="text" name="tgl1" id="tgl1" size="11" maxlength="10" value="{tgl1}" readonly="readonly" />
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+                    <span class="float" style="margin: 5px 10px;">S/D</span> 
+                    <input class="float" style="width: 30%;" type="text" name="tgl2" id="tgl2" size="11" maxlength="10" value="{tgl2}" readonly="readonly"/>
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl2', 'dd-mm-y')"></span> 
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{ruangan}</label>
+                    {combo_ruangan}
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{golongan}</label>
+                    {combo_golongan}
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label class="float-fix">{barang}</label>
+                    <input class="float" style="width: 70%;" type="text" id="brg" name="brg" value="{brg}" readonly="readonly" />
+                    <input class="float btn btn-small btn-default" style="margin: 2px 1px;" type="button" onclick="getSelectedKelBrg()" value="Cari" />
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <div class="left">
+                <input class="btn btn-default" type="button" value="Simpan Ke Excel" onclick="frm1.xls.value='yes';frm1.submit();" />
+            </div>
+                <input class="btn btn-primary" type="button" value="Cari" name="search" onclick="frm1.xls.value='';prosesCari();" />
+        </footer>
+    </form>
+    <!-- END DYNAMIC BLOCK: xlshide -->
+    <!-- END DYNAMIC BLOCK: html -->
+    <style>.tableBoxOuter{ height: 290px; }</style>
+    <div  style="box-shadow: 0 0 2px rgba(0,0,0,.5)">
+    <table  width="1250" id="mainTable" class="typ1 strp">
+
+      <thead align="center"> 
+            
+            <th>{TYPETRANS}</th>
+            <th>{TGLTRANS}</th>
+            <th>{AWAL}</th>
+            <th>{IN}</th>
+            <th>{OUT}</th>
+            <th>{ADJ}</th>
+            <th>{AKHIR}</th>
+            <!-- start hendri 20-05-2018 -->
+            <th>{UOM}</th>
+            <!-- end hendri 20-05-2018 -->
+            <th>{MIN}</th>
+      </thead>
+      <tbody>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+      <tr align="center"> 
+        
+        <td align="left">{VTYPETRANS}</td>
+        <td align="left">{VTGL}</td>
+        <td align="right">{VAWAL}</td>
+        <td align="right">{VIN}</td>
+        <td align="right">{VOUT}</td>
+        <td align="right">{VADJ}</td>
+        <td align="right">{VAKHIR}</td>
+        <!-- start hendri 20-05-2018 -->
+        <td align="right">{VUOM}</td>
+        <!-- end hendri 20-05-2018 -->
+        <td align="right">{VMIN}</td>
+      </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+    </tbody>
+    </table>
+    </div>
+
+    <table class="typ1" width="100%">
+        <tfoot>
+            <tr>
+                <td>{PREVNEXT}</td>
+            </tr>
+        </tfoot>
+    </table>
+</div>
+
+<script>if(typeof tableScroll == 'function'){tableScroll('mainTable');}</script>
+<!-- end medical_depot_stock_detail.html -->

@@ -1,0 +1,116 @@
+<!-- start crm_operasi.html -->
+<div class="general-container">
+    <h1>{JUDUL}</h1>
+    <form method="POST" action="?mod=crm_harga_operasi" name="fcari" class="centered forms">
+      <div class="padding-10 form-bg cls-insurance">
+        
+            <fieldset class="hlf">
+                <div>
+                    <label>PERIODE</label>
+                    {CBPERIODE}
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{JOPERASI}</label>
+                    {VJOPERASI}
+                </div>
+            </fieldset>
+
+           <fieldset class="fth">
+                <div>
+                    <label>{KELAS}</label>
+                    {VKELAS}
+                </div>
+
+            </fieldset>
+
+            <fieldset class="hlf">
+                <div>
+                    <label>{TINDAKAN}</label>
+                    {VTINDAKAN}
+                </div>
+
+            </fieldset>
+
+            <fieldset class="fth">
+                <div>
+                    <label>{TDOKTER}</label>
+                    {VTDOKTER}
+                </div>
+
+            </fieldset>
+
+            <fieldset class="fth">
+                <div>
+                    <label>{TGROUP}</label>
+                    {VTGROUP}
+                </div>
+
+            </fieldset>
+        
+      </div>
+
+        <!-- <table width="100%" align="center">
+            <tr>
+                <td class="label" width="20%">{JOPERASI}</td>
+                <td>{VJOPERASI}</td>
+                <td class="label" width="20%">{KELAS}</td>
+                <td>{VKELAS}</td>
+            </tr>
+            <tr>
+                <td class="label" width="20%">{TDOKTER}</td>
+                <td>{VTDOKTER}</td>
+                <td class="label" width="20%">{TINDAKAN}</td>
+                <td>{VTINDAKAN}</td>
+            </tr>
+            <tr>
+                <td class="label" width="20%">{TGROUP}</td>
+                <td colspan="3">{VTGROUP}</td>
+            </tr>
+        </table> -->
+
+        <footer>
+            <input name="cari" type="submit" value="{Tampil}" class="btn btn-primary" />
+        </footer>
+      </div>
+    </form>
+
+    <div class="padding-10 form-bg cls-insurance">
+    <div class="listing" style="display:{submit_hide}">
+        <table width="100%" align="center" style="display:{submit_hide}" class="typ1 strp">
+            <thead>
+                <tr>
+                    <th width="5%" align="center" rowspan="2">NO</th>
+                    <th align="center" rowspan="2">{TINDAKAN}</th>
+                    <th align="center" rowspan="2">{JOPERASI}</th>
+                    <th align="center" colspan="2">{tarif operasi} {tkelas}</th>
+                </tr>
+                <tr>
+                    <th width="10%">{total harga}</th>
+                    <th width="10%">{dr anastesi}</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- BEGIN DYNAMIC BLOCK: row -->
+                <tr>
+                    <td align="center">{vno}</td>
+                    <td>{vtdk}</td>
+                    <td>{vjenis}</td>
+                    <td>{vtotal}</td>
+                    <td>{vanas}</td>
+                </tr>
+                <!-- END DYNAMIC BLOCK: row -->
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td colspan="8">{PREVNEXT}</td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+  </div>
+</div>
+<!-- end crm_operasi.html -->
+
+

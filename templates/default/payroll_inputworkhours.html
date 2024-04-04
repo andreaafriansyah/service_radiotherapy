@@ -1,0 +1,30 @@
+<!-- start inputworkhours.html -->
+<script language="JavaScript">
+function checkForm(frm){
+	if(frm.valwh.value == "" || isNaN(frm.valwh.value) || frm.valwh.value < 0){
+		window.alert("You Must Fill The Value For Workhours with Number Greater Than 0");
+		frm.valwh.focus();
+		return false;
+	}
+}
+</script>
+<form method="post" action="?mod=payroll_workhours_popup&cmd=act_add_workhours" onSubmit="return checkForm(this);">
+	<table width="100%">
+		<tr> 
+			<td colspan="2">{TITLE}</td>
+		</tr>
+		<tr> 
+			<td width="53%">{NILAI}</td>
+			<td width="47%"><input type="text" name="valwh" value="{VNILAI}"></td>
+		</tr>
+		<tr> 
+			<td colspan="2">
+				
+					<input type="submit" name="Submit" value="Save">       
+					<input type="button" name="Button" value="Cancel" onclick="window.close();">
+				
+			</td>
+		</tr>
+	</table>
+</form>
+<!-- end inputworkhours.html -->

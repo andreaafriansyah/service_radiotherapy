@@ -1,0 +1,63 @@
+<!-- start select_resep_hemo -->
+<script language="javascript1.2">
+
+function input_kode(kode)
+{
+  window.close();
+}
+
+function insertThis(idx)
+{
+	var kode_brg = document.getElementById('kode_brg['+idx+']').value;
+	var nama = document.getElementById('nama['+idx+']').value;
+	var satuan = document.getElementById('satuan['+idx+']').value;
+	var jumlah = document.getElementById('jumlah['+idx+']').value;
+
+	window.opener.fillit(kode_brg,nama,satuan,jumlah);
+	//window.close();
+}
+</script>
+<h1>Select Item</h1>
+<form action="?mod=hemodialisa_nomenu&cmd=popup_select_item&{SID}&kode_gk={KODE_GK}&keyw={KEYW}" method="post" name="frm_search" style="width: 420px;" class="centered">
+  <table width="100%">
+    <tr> 
+      <td class="label">{Nama_Obat}</td>
+      <td ><input name="nama_obat" type="text" id="nama_obat" size="25" value="{VNAMA_OBAT}" style="width: 100%;"></td>
+    </tr>
+  </table>
+  <input name="iscari" type="hidden" id="iscari" size="25" value="t" >
+  <input name="submit" type="submit"  id="submit" value="&nbsp;{Cari}&nbsp;" onclick="submit_search_user(); return false;" />
+</form>
+<div class="listing">
+<table width="100%">
+  <tr align="center">
+    <th width="11%" >{Kode_Item}</th>
+    <th >{Nama_Item}</th>
+    <th width="12%" >{Satuan}</th>
+    <th width="12%" >{Jumlah}</th>
+    <th width="10%" >&nbsp;</th>
+  </tr>
+<!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr align="center">
+    <td align="left">
+    <input type="hidden" name="kode_brg[{no}]" id="kode_brg[{no}]" value="{VKODEASLI}" />
+    <input type="hidden" name="nama[{no}]" id="nama[{no}]" value="{VITEM}" />
+    <input type="hidden" name="satuan[{no}]" id="satuan[{no}]" value="{VSAT}" />
+    <input type="hidden" name="jumlah[{no}]" id="jumlah[{no}]" value="{VJUM}" />
+    {VKODEASLI}</td>
+    <td align="left">{VITEM}</td>
+    <td align="center">{VSAT}</td>
+    <td align="center">{VJUM}</td>
+    <td align="center"><input type="button"  value="Select" onclick="insertThis({no});"></td>
+  </tr>
+<!-- END DYNAMIC BLOCK: row -->
+<tfoot>
+	<tr>
+    	<td colspan="5">{PREVNEXT}</td>
+    </tr>
+</tfoot>
+</table>
+<input type="button" value=" {Tutup} "  onClick="window.close();">
+</div>
+<!-- end select_resep_hemo -->
+

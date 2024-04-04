@@ -1,0 +1,146 @@
+<!-- start penata_rekening_visite_dokter.html -->
+ <script language="JavaScript">
+function chkform_addform(frm)
+{
+	if (!checkBlank(frm.doc_id)) return false;
+	//return true;
+}
+
+function delete_row(rowid, obj)
+{    
+    if(window.confirm('Are you sure?')) 
+    {
+        var is_confirm = $(obj).parent().find("input#is_confirmed").val();
+        var location = $(obj).parent().find("input#location_" + rowid).val();
+        //alert('cek');return false;
+        if ((is_confirm == "yes"))
+        {    
+            NewWindow("?mod=penata_rekening_frame&cmd=ganti_status&id=location_" + rowid, "ganti_status", 300, 200, "no");
+            event.preventDefault();//alert('cek');return false;  modif by icep
+            return false; 
+        }
+        else
+        {   
+            window.location.replace(location);
+        }
+        //window.location.replace(location);
+    }
+}
+
+function set_val(valuex)
+{   
+    //alert(valuex);
+    var obj = $("input#" + valuex).val();
+    //alert(obj);
+    window.location.replace(obj);
+}
+
+function tesregtgl(tglinput){
+    var element = document.getElementById('tgl1');
+    $.ajax({
+        url: "index.php?mod=cek_regdate",
+        type: "POST",
+        data: {
+        regpid: {regpid}, 
+        tgl1: tglinput,
+        },
+        success: function(hasil){
+            if(hasil=="minus"){
+                alert('{alerttgl}({tglreg})');
+                element.value = '{tgl1}';
+            }
+        }
+    });
+}  
+
+
+function citouncito(rowid, obj)
+{    
+    if(window.confirm('Are you sure?')) 
+    {
+        var location = $(obj).parent().find("input#location2_" + rowid).val();
+        window.location.replace(location);
+    }
+}
+</script>
+<body>
+<div class="listing">
+<table width="100%">
+	<thead>
+  <tr align="center"> 
+    <th width="201" >{TANGGAL}</th>
+    <th width="446" >{DOKTER}</th>
+    <th width="121" >CLASS</th>
+	<th width="121" >USER</th>
+    <th width="121" >CITO</th>
+    <th width="162" >{Fungsi}</th>
+  </tr>
+	</thead>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr > 
+    <td align="center">{DATE} {TIME}</td>
+    <td>{VDOKTER}</td>
+    <td align="center">{VCLASS}</td>
+	<td align="center">{VINPUT}</td>
+    <td align="center">{VCITO}</td>
+    <td align="left">
+        {VFUNC}
+        <input type="hidden" value="{ISCONFM}" name="is_confirmed" id="is_confirmed" />
+        <input type="hidden" value="{LOCATION}" name="location_{ROWID}" id="location_{ROWID}" />
+        <input type="hidden" value="{LOCATION2}" name="location2_{ROWID}" id="location2_{ROWID}" />
+    </td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  <!--tr> 
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+  </tr-->
+</table>
+</div>
+
+  <form method="post" name="frm" id="frm" action="?mod=pop_penata_rekening&cmd=patient_catper_add&regpid={REGPID}&pid={PID}&{SID}" enctype="multipart/form-data" onSubmit="return chkform_addform(this);" {VDISPLAY1}>
+	<div class="tableInfo" style="margin:0;">Input Visit {DOKTER}</div>
+  <table width="100%" cellpadding="3">
+    <tr> 
+      <td align="left" valign="middle"  class="label">{TANGGAL} Visit </td>
+      <td width="1013"  colspan="4" > 
+	  <!--input name="tanggal" type="text" value="{DATENOW}" size="10" style="text-align:center"-->
+        
+        <input type="text" name="tgl1" id="tgl1" size="20" maxlength="10" readonly="readonly" value="{tgl1}" onChange="tesregtgl(this.value)" /> 
+        <img src="images/date_picker.gif" width="16"  align="top" onClick="return showCalendar('tgl1', 'dd-mm-y')" alt="Tanggal 1"/>
+        {Jam} : 
+      <select name="hhh" id="hhh">{HH}</select> 
+			<select name="iii" id="iii">{II}</select>
+			</td>
+    </tr>
+    <tr> 
+      <td width="182" align="left" valign="middle"  class="label">{DOKTER}</td>
+      <td  colspan="4">{VDOC}</td>
+    </tr>
+	  <tr>
+	    <td align="left" valign="middle" class="label" >CLASS </td>
+	    <td  colspan="4"  >{VCLASS2}</td>
+    </tr>
+	  <tr style="display:none"> 
+      <td width="182" align="left" valign="middle" >TUB</td>
+      <td  colspan="4"  >{TUB}</td>
+    </tr>
+	  <tr>
+	    <td align="left" valign="middle"  class="label" >CITO</td>
+	    <td  colspan="4"  ><input type="checkbox" name="is_cito" id="is_cito" value="t"> {Ya}</td>
+    </tr>
+  </table>
+  <input type="submit" name="Submit" value="{Simpan}">
+  <input type="hidden" name="waktu" value="{TIMENOW}">
+  <!--input type="hidden" name="Submit" value="ok"-->
+</form>
+<div class="listing" {VDISPLAY2}>
+<table width="100%">
+	<tr>
+		<td>{VMSG}</td>
+	</tr>
+</table>
+</div>
+<!-- end penata_rekening_visite_dokter.html -->

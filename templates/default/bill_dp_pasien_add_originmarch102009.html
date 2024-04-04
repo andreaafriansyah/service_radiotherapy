@@ -1,0 +1,121 @@
+<!-- start bill_dp_pasien_add -->
+<script language="javascript" type="text/javascript">
+function check_add(frm)
+{
+	if (!confirm('{Tambah Uang Muka baru} ?'))
+	{
+		return false;
+	}
+	
+	alert(frm.cc_id);
+	
+  if(!checkBlankAndNumber(frm.jml)) return false;
+  if (frm.tipe[1].checked)
+  {
+    if (!checkBlankText(frm.cc_id))
+    {
+      return false;
+    }
+    if (!checkBlankText(frm.cc_number))
+    {
+      return false;
+    }
+  }
+  return true;
+}
+
+/*
+function undisplay(nmobject){
+	document.all.(nmobject,0).style.display ='' ;
+} // end undisplay
+function undisplay2(nmobject){
+
+//disp =document.all(nmobject,0).style.display ;
+//alert(disp);
+	document.all(nmobject,0).style.display ='none' ;
+} // end undisplay
+*/
+
+/**
+ * Set style sheet display.
+ * Tested: IE, Mozilla, Mozilla Firefox
+ *
+ * @param object objID object ID.
+ * @param string value Value.
+ * @author Firman Wandayandi <firman@php.net>, 2005/01/04 16:01:56
+ */
+function setDisplay(objId, value)
+{
+  var obj = document.getElementById(objId);
+	if (obj == null) return;
+	if (obj.style.display != value) {
+    obj.style.display = value;
+	}
+}
+function toNormalFormat(myFrm)
+{
+	myFrm.jml.value = restoreMoneyValue(myFrm.jml);
+}
+</script>
+
+
+<br>
+<table width="70%"   >
+  <tr align="center"> 
+    <td colspan="2"  align="center" >&nbsp;{Tambah Uang Muka Pasien}</td>
+  </tr>
+  <form action="?mod=act_add_dpayment&regpid={REGPID}&pid={PID}" method="POST" name="bill" id="bill" onSubmit="if(toNormalFormat(this)) check_add(this);">
+    <tr align="center"> 
+      <td width="150" align="left">{Tanggal} </td>
+      <td align="left" >{TGL}</td>
+    </tr>
+    <tr align="center"> 
+      <td align="left">{Tipe Pembayaran} </td>
+      <td align="left" ><input type="radio" name="tipe" value="cash" checked onClick="javascript: setDisplay('cc', 'none');">
+        Cash &nbsp;&nbsp;&nbsp;&nbsp; <input type="radio" name="tipe" value="cc" onClick="javascript: setDisplay('cc', '');">
+        Credit card</td>
+    </tr>
+    <tr align="center" id="cc" style="display:none;"> 
+      <td align="left">{Kartu Kredit}</td>
+      <td align="left" > <table   >
+          <tr> 
+            <td>{Nomor Kartu}</td>
+            <td>: 
+              <input type="text" name="cc_number" class="textbox2" style="width:150px"></td>
+          </tr>
+          <tr> 
+            <td>{Origin}</td>
+            <td>: {CC}</td>
+          </tr>
+          <tr>
+            <td>{AUTH_NUM}</td>
+            <td>: 
+              <input name="auth_num" type="text" id="auth_num" class="textbox2" style="width:150px"></td>
+          </tr>
+          <tr> 
+            <td>{BATCH_NUM}</td>
+            <td>:
+              <input name="batch_num" type="text" id="batch_num" class="textbox2" style="width:150px"></td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+    <tr align="center"> 
+      <td align="left">{Jumlah}: </td>
+      <td align="left" >Rp 
+        <input type="text" name="jml"  style="text-align:right;" class="textbox2" onkeyup="entryFormatMoneyFloat(this);"></td>
+    </tr>
+     <tr align="center"> 
+      <td align="left">{Keterangan}: </td>
+      <td align="left" >
+        <textarea rows="5" cols="50" name="description"  style="text-align:left;" ></textarea></td>
+    </tr>
+   
+    <tr align="center"> 
+      <td colspan="5"><input name="add" type="submit"  value="{Simpan}"> 
+        &nbsp;&nbsp;&nbsp; <input name="button" type="button"  onClick="window.history.back(1);" value="{Kembali}"> 
+      </td>
+    </tr>
+  </form>
+</table>
+<!-- end bill_dp_pasien_add -->

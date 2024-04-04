@@ -1,0 +1,144 @@
+<!-- start act_patient_icd -->
+<script>
+function cari()
+{
+	var key=document.getElementById('key').value;
+	var kode=document.getElementById('kode').value;
+	var from=document.getElementById('from').value;
+  window.location.replace('?mod=cari_icd10_old&pid={VPID}&regpid={VREGPID}&key='+key+'&kode='+kode+'&from='+from+'&did={VDID}');
+}
+
+function cekrt(e)
+{
+var code = (e.keyCode ? e.keyCode : e.which);
+if(code == 13) {
+	
+ cari();
+ 
+}
+
+}
+function tes(e)
+{
+	var tes=e.keyCode;
+    alert(tes);
+	return false;
+}
+
+// add cv 180915
+function set_utama(id){
+    //$("input:checkbox[name=is_paid]:checked").val();
+    //var checked = $("input[@id=icdid" + id + "]:checked").length;
+    
+    if($('#icdid'+id).is(':checked')==true){
+        $("#is_utama"+id).attr('checked', true);
+    }else{
+        $("#is_utama"+id).removeAttr('checked');
+    }
+}
+
+
+</script>
+<div class="general-container">
+
+	<form action="" method="get" onsubmit="return false;" class="forms">
+		<header>{TITLE}</header>
+		<div class="padding-10 form-bg">
+			<fieldset class="hlf">
+				<div>
+					<label>Kode ICD</label>
+					<input name="kode" type="text" id="kode" size="10px" onkeydown="cekrt(event)" />
+				</div>
+			</fieldset>
+			<fieldset class="hlf">
+				<div>
+					<label>Search ICD 10</label>
+					<input name="key" type="text" id="key" size="70" onkeydown="cekrt(event)" />
+				</div>
+			</fieldset>
+		</div>
+		<footer><input class="btn btn-small btn-primary" type="button" value="Cari" onclick="cari()"/></footer>
+	</form>
+
+	<form action="?mod=add_patient_icd_old" method="get" class="forms">
+		<table width="100%" class="typ1 strp">
+		<input type="hidden" name="mod" value="add_patient_icd_old">
+		<input type="hidden" name="regpid" value="{VREGPID}">
+		<input type="hidden" name="pid" value="{VPID}">
+		<input type="hidden" name="key" value="{VKEY}">
+		<input type="hidden" name="kode" value="{VKODE}">
+		<input type="hidden" name="by" value="{VBY}">
+		<input type="hidden" name="min" value="{VMIN}">
+		<input type="hidden" name="max" value="{VMAX}">
+		<input type="hidden" name="did" value="{VDID}">
+		<input type="hidden" name="cari" value="TRUE">
+		<input type="hidden" name="temp_now" value="{temp_now}" />
+		<input type="hidden" value="{diagnosa_s}" name="diagnosa_s" />
+		<input type="hidden" value="{diagnosa_o}" name="diagnosa_o" />
+		<input type="hidden" value="{diagnosa_a}" name="diagnosa_a" />
+		<input type="hidden" value="{diagnosa_p}" name="diagnosa_p" />
+		<input type="hidden" value="{height_2}" name="height_2" />
+		<input type="hidden" value="{weight}" name="weight" />
+		<input type="hidden" value="{bmi}" name="bmi" />
+		<input type="hidden" value="{bp}" name="bp" />
+		<input type="hidden" value="{pr}" name="pr" />
+		<input type="hidden" value="{c_vr}" name="c_vr" />
+		<input type="hidden" value="{textarea_2}" name="textarea_2" />
+		<input type="hidden" id="from" value="{from}" name="from" />
+		<thead>
+		<tr><th width="3%" align="center">&nbsp;
+
+		</th>
+		<th width="5%" align="center">
+		{No. Daftar Terperinci}		</th>
+		<th width="10%" align="center" nowrap="nowrap">
+		{icd_singkatan}		</th>
+		<th width="20%" align="center" nowrap="nowrap">
+		{icd_name}		</th>
+		<th align="center" width="5%">
+		{KODE_ICD}		</th>
+		<th align="center">
+		{NM_ICD}		</th>
+
+		<th width="5%" align="center" nowrap="nowrap">
+		{ISUTAMA}		</th>
+		<th width="5%" align="center">
+		{ISB}		</th>
+		<th width="10%" align="center">
+		{KASUS}		</th>
+		<th>Meninggal</th>
+		</thead>
+		<!-- BEGIN DYNAMIC BLOCK: row1 -->
+		<!-- {PARENT} -->
+		<tr bgcolor="{BGCOLOR}">
+		<td align="center">
+		<input type="checkbox" name="icdid[]" id="icdid{ICDID}" value="{ICDID}" onclick="set_utama(this.value);" {VDISSS}></td>
+		<td align="center">{VKODE_ICD}&nbsp;</td>
+		<td>{VICD_SINGKATAN}</td>
+		<td>{VNAMA_ICD}</td>
+		<td>{rinci}</td>
+		<td>&nbsp;{icd_name}&nbsp;</td>
+
+		<td align="center"><input type="checkbox" name="is_utama{ICDID}" id="is_utama{ICDID}" value="t"></td>     		
+		<td align="center">
+		<input type="checkbox" name="is_bedah{ICDID}" value="t">			</td>
+		<td align="center">
+		<select name="kasus{ICDID}">
+		<option value="1">{Baru}</option>
+		<option value="2">{Lama}</option>
+		</select>			</td>
+		<td align="center"><input name="is_dead{ICDID}" type="checkbox" id="is_dead{ICDID}" value="t" /></td>
+		</tr>
+		<!-- {PARENT} -->
+		<!-- END DYNAMIC BLOCK: row1 -->
+		<tr valign="middle" class="constant"> 
+		<td colspan="10" align="center">{KET}</td>
+		</tr>
+		<tr>
+		<td colspan="10" align="right" class="paging">&nbsp;{PREVNEXT}&nbsp;</td>
+		</tr>
+		</table>
+	</form>
+
+</div>
+<!-- end act_patient_icd -->

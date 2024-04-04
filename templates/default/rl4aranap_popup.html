@@ -1,0 +1,42 @@
+<!-- start sl4ranap.html -->
+<script language="javascript">
+
+function print_and_close()
+{
+	/*document.getElementById('pengirim').style.border = 0;
+	document.getElementById('penerima').style.border = 0;
+	document.getElementById('d').style.border = 0;
+	document.getElementById('m').style.border = 0;
+	document.getElementById('y').style.border = 0;
+	document.getElementById('h').style.border = 0;
+	document.getElementById('i').style.border = 0;
+	document.getElementById('tgl').style.border = 0;
+	document.getElementById('jam').style.border = 0;
+	document.getElementById('lain').style.border = 0;
+	document.getElementById('lain').style.overflow = 'hidden';
+	document.getElementById('tombol').style.visibility='hidden';
+	document.getElementById('tombol2').style..visibility='hidden';*/
+	
+	window.print();
+		
+	window.close();
+	
+}
+</script>
+<h1>Formulir RL {TITLE}</h1>
+<form method="get" name="frm" class="centered" id="frm" style="width: 500px;">
+  <input name="mod" type="hidden" value="report_rl_list" />
+  <input name="cmd" type="hidden" value="{vrl}" />
+  <input name="rep" type="hidden" value="daily" />
+  <input name="tipe" type="hidden" value="{TIPE}" />
+  <table width="100%">
+    <tr id="day" name="day">
+      <td nowrap="nowrap" class="label" width="20%">Periode</td>
+      <td><input type="text" name="tgl1" id="tgl1" size="20" maxlength="10" readonly="readonly" value="{tgl1}" />
+        <img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl1', 'dd-mm-y')" /> &nbsp; - &nbsp;
+        <input type="text" name="tgl2" id="tgl2" size="20" maxlength="10" readonly="readonly" value="{tgl2}" />
+        <img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl2', 'dd-mm-y')" /></td>
+    </tr>
+  </table>
+  <input type="submit" name="submit" value="{Tampil}" />
+</form>

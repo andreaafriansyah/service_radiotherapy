@@ -1,0 +1,218 @@
+<!-- start main -->
+<style>body{background:url('img/system/backgrounds/flowbg.png');background-repeat:no-repeat;background-size: cover;}</style>
+<div class="general-container" style="margin: 20px 15px;">
+    <div style="float: left; width: 100%;">
+        <div class="module_flow">
+            <span class="hospital">DASHBOARD {RS_NAME_LONG}</span>
+            <span class="address" style="float: right; margin-top: -20px;">Periode sampai dengan tanggal <b>{NOW}</b></span>
+        </div>
+    </div>
+    <div style="float: left; width: 35%;">
+        <div>
+            <div class="module_flow">
+                <div class="card">
+                    <div style="background-color:#F6F9FD !important;" class="card-header">
+                    <img src="images/widgets/curreg.png" style="float: left; width: 32px; margin: -10px; margin-right: 8px;">Registrasi Aktif
+                    </div>
+                    <div class="card-content">
+                        <div style="overflow: hidden;margin-top: -3px; box-shadow: 0 0 2px rgba(0,0,0,.08); font-family: 'Montserrat'; font-weight: normal;">
+
+                            <div style="float: left; width: 33%; text-align: center;" class="cls_display_ugd_registration_is_active_to_this_day">
+                                <div style="border: 1px solid #E6E6E6; border-right: none;">
+                                    <span style="color: #1C3F80; background: #E2EAF7; padding: 10px 0; display: block; font-weight: normal; font-size: 10px; text-transform: uppercase; border-bottom: 1px solid #E6E6E6;">UGD</span>
+                                    <span style="display: block; padding: 20px 0; background-color: #fffeee; color:#216295fa; font-weight: bold;font-size: 28px; font-family: Circular Std Black;" class="cls_value_ugd_registration_is_active_to_this_day">{IGD}</span>
+                                    <span style="color: #1C3F80; background: #F6F8FD; padding: 10px 0; display: block; font-weight: normal; font-size: 10px; text-transform: uppercase; border-top: 1px solid #E6E6E6;"><a href="?mod=dash_new&cmd=list_aktif_pasien&is_ranap=f&did=18&{SID}" onclick="NewWindow(this.href,0,1250,600,'yes');return false;">{{Lihat Data}}</a></span>
+                                </div>
+                            </div>
+
+                            <div style="float: left; width: 33%; text-align: center;" class="cls_display_op_registration_is_active_to_this_day">
+                                <div style="border: 1px solid #E6E6E6; border-right: none;">
+                                    <span style="color: #1C3F80; background: #E2EAF7; padding: 10px 0; display: block; font-weight: normal; font-size: 10px; text-transform: uppercase; border-bottom: 1px solid #E6E6E6;">Rawat Jalan</span>
+                                    <span style="display: block; padding: 20px 0; background-color: #fffeee; color:#216295fa; font-weight: bold;font-size: 28px; font-family: Circular Std Black;" class="cls_value_op_registration_is_active_to_this_day">{RAJAL}</span>
+                                    <span style="color: #1C3F80; background: #F6F8FD; padding: 10px 0; display: block; font-weight: normal; font-size: 10px; text-transform: uppercase; border-top: 1px solid #E6E6E6;"><a href="?mod=dash_new&cmd=list_aktif_pasien&is_ranap=f&{SID}" onclick="NewWindow(this.href,0,1250,600,'yes');return false;">{{Lihat Data}}</a></span>
+                                </div>
+                            </div>
+
+                            <div style="float: left; width: 34%; text-align: center;" class="cls_display_ip_registration_is_active_to_this_day">
+                                <div style="border: 1px solid #E6E6E6;">
+                                    <span style="color: #1C3F80; background: #E2EAF7; padding: 10px 0; display: block; font-weight: normal; font-size: 10px; text-transform: uppercase; border-bottom: 1px solid #E6E6E6;">Rawat Inap</span>
+                                    <span style="display: block; padding: 20px 0; background-color: #fffeee; color:#216295fa; font-weight: bold;font-size: 28px; font-family: Circular Std Black;" class="cls_value_ip_registration_is_active_to_this_day">{RANAP}</span>
+                                    <span style="color: #1C3F80; background: #F6F8FD; padding: 10px 0; display: block; font-weight: normal; font-size: 10px; text-transform: uppercase; border-top: 1px solid #E6E6E6;"><a href="?mod=dash_new&cmd=list_aktif_pasien&is_ranap=t&{SID}" onclick="NewWindow(this.href,0,1250,600,'yes');return false;">{{Lihat Data}}</a></span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card-content">
+                            <ul class="noti">
+                                <li>
+                                    <div>
+                                        {{Pasien di kelas titipan dan kelas permintaan asalnya telah tersedia.}} <a href="?mod=hotelservice_popup&cm&{sid}" onclick="NewWindow(this.href,0,700,400);return false;">Lihat Data</a>
+                                    </div>
+                                </li>                    
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div style="float: left; width: 30%;">
+        <div class="card">
+            <div style="background-color:#F6F9FD !important;" class="card-header">
+            <img src="images/widgets/warehouse.png" style="float: left; width: 32px; margin: -10px; margin-right: 8px;">Warehouse
+            </div>
+            <div class="card-content">
+                <ul class="noti">
+                     <!-- BEGIN DYNAMIC BLOCK: row_distribusi -->
+                    <li>
+                        <div>
+                            {VRMSG} {VRMSGLINK}
+                        </div>
+                    </li>
+                    <!-- END DYNAMIC BLOCK: row_distribusi -->
+                    <!-- BEGIN DYNAMIC BLOCK: row_xpo -->
+                    <li>
+                        <div>
+                            {VRMSG} 
+                            <br>
+                            {VRMSGLINK}
+                        </div>
+                    </li>
+                    <!-- END DYNAMIC BLOCK: row_xpo -->
+                    <!-- BEGIN DYNAMIC BLOCK: row_konfir_distribusi -->
+                    <li>
+                        <div>
+                            {VRMSG} {VRMSGLINK}
+                        </div>
+                    </li>
+                    <!-- END DYNAMIC BLOCK: row_konfir_distribusi -->
+                </ul>
+            </div>
+        </div>
+
+        <div class="card">
+            <div style="background-color:#F6F9FD !important;" class="card-header">
+            <img src="images/widgets/pills.png" style="float: left; width: 32px; margin: -10px; margin-right: 8px;">Farmasi
+            </div>
+            <div class="card-content">
+                <ul class="noti">
+                     <!-- BEGIN DYNAMIC BLOCK: row_obat_exp -->
+                    <li>
+                        <div>
+                           {VRMSG}&nbsp; &nbsp;{VMSG}
+                           <br>
+                           <a href="?mod=dash_new&cmd=list_exp_obat&MYSID" onclick="NewWindow(this.href,0,700,400,'yes');return false;">Lihat Data</a>
+                        </div>
+                    </li>
+                    <!-- END DYNAMIC BLOCK: row_obat_exp -->
+                </ul>
+            </div>
+        </div>
+    </div>
+    <div style="float: left; width: 35%;">
+        <div class="card">
+            <div style="background-color:#F6F9FD !important;" class="card-header"><img src="images/widgets/icons8-bill-100.png" style="float: left; width: 32px; margin: -10px; margin-right: 8px;">Monitoring Transaksi</div>
+            <div class="card-content">
+                <div class="card-content">
+                    <div style="overflow: hidden; margin: 2px; margin-top: -3px; box-shadow: 0 0 2px rgba(0,0,0,.08); font-family: 'Montserrat'; font-weight: normal;">
+                        <div style="float: left; width: 100%; text-align: center;">
+                            <span style="color: #1C3F80; background: #E2EAF7; padding: 10px 0; display: block; font-weight: normal; font-size: 10px; text-transform: uppercase; border-bottom: 1px solid #E6E6E6;">RAWAT JALAN</span>
+                        </div>
+                        <div style="float: left; width: 33%; text-align: center;" class="cls_display_ugd_registration_is_active_to_this_day">
+                            <div style="border: 1px solid #E6E6E6; border-right: none;">
+                                <span style="color: #1C3F80; background: #E2EAF7; padding: 10px 0; display: block; font-weight: normal; font-size: 10px; text-transform: uppercase; border-bottom: 1px solid #E6E6E6;">Belum Simpan Bill</span>
+                                <span style="display: block; padding: 20px 0; background-color: #fffeee; color:#216295fa; font-weight: bold;font-size: 28px; font-family: Circular Std Black;" class="cls_value_ugd_registration_is_active_to_this_day">{blm_simpan_bill}</span>
+                                <span style="color: #1C3F80; background: #F6F8FD; padding: 10px 0; display: block; font-weight: normal; font-size: 10px; text-transform: uppercase; border-top: 1px solid #E6E6E6;"><a href="?mod=dash_new&cmd=detail_monitoring&tipe=1&{sid}" onclick="NewWindow(this.href,0,1250,600,'yes');return false;">{{Lihat Data}}</a></span>
+                            </div>
+                        </div>
+
+                        <div style="float: left; width: 33%; text-align: center;" class="cls_display_op_registration_is_active_to_this_day">
+                            <div style="border: 1px solid #E6E6E6; border-right: none;">
+                                <span style="color: #1C3F80; background: #E2EAF7; padding: 10px 0; display: block; font-weight: normal; font-size: 10px; text-transform: uppercase; border-bottom: 1px solid #E6E6E6;">Belum Payment</span>
+                                <span style="display: block; padding: 20px 0; background-color: #fffeee; color:#216295fa; font-weight: bold;font-size: 28px; font-family: Circular Std Black;" class="cls_value_op_registration_is_active_to_this_day">{blm_bayar}</span>
+                                <span style="color: #1C3F80; background: #F6F8FD; padding: 10px 0; display: block; font-weight: normal; font-size: 10px; text-transform: uppercase; border-top: 1px solid #E6E6E6;"><a href="??mod=dash_new&cmd=detail_monitoring&tipe=2&{sid}" onclick="NewWindow(this.href,0,1250,600,'yes');return false;">{{Lihat Data}}</a></span>
+                            </div>
+                        </div>
+
+                        <div style="float: left; width: 34%; text-align: center;" class="cls_display_ip_registration_is_active_to_this_day">
+                            <div style="border: 1px solid #E6E6E6;">
+                                <span style="color: #1C3F80; background: #E2EAF7; padding: 10px 0; display: block; font-weight: normal; font-size: 10px; text-transform: uppercase; border-bottom: 1px solid #E6E6E6;">Belum Tutup Kunjungan</span>
+                                <span style="display: block; padding: 20px 0; background-color: #fffeee; color:#216295fa; font-weight: bold;font-size: 28px; font-family: Circular Std Black;" class="cls_value_ip_registration_is_active_to_this_day">{blm_tutup_kunjungan}</span>
+                                <span style="color: #1C3F80; background: #F6F8FD; padding: 10px 0; display: block; font-weight: normal; font-size: 10px; text-transform: uppercase; border-top: 1px solid #E6E6E6;"><a href="?mod=dash_new&cmd=detail_monitoring&tipe=4&{sid}" onclick="NewWindow(this.href,0,1250,600,'yes');return false;">{{Lihat Data}}</a></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div><br></div>
+                <div class="card-content">
+                    <div style="overflow: hidden; margin: 2px; margin-top: -3px; box-shadow: 0 0 2px rgba(0,0,0,.08); font-family: 'Montserrat'; font-weight: normal;">
+                        <div style="float: left; width: 100%; text-align: center;">
+                            <span style="color: #1C3F80; background: #E2EAF7; padding: 10px 0; display: block; font-weight: normal; font-size: 10px; text-transform: uppercase; border-bottom: 1px solid #E6E6E6;">RAWAT INAP</span>
+                        </div>
+                        <div style="float: left; width: 33%; text-align: center;" class="cls_display_ugd_registration_is_active_to_this_day">
+                            <div style="border: 1px solid #E6E6E6; border-right: none;">
+                                <span style="color: #1C3F80; background: #E2EAF7; padding: 10px 0; display: block; font-weight: normal; font-size: 10px; text-transform: uppercase; border-bottom: 1px solid #E6E6E6;">Belum Simpan Bill</span>
+                                <span style="display: block; padding: 20px 0; background-color: #fffeee; color:#216295fa; font-weight: bold;font-size: 28px; font-family: Circular Std Black;" class="cls_value_ugd_registration_is_active_to_this_day">{blm_simpan_bill2}</span>
+                                <span style="color: #1C3F80; background: #F6F8FD; padding: 10px 0; display: block; font-weight: normal; font-size: 10px; text-transform: uppercase; border-top: 1px solid #E6E6E6;"><a href="?mod=dash_new&cmd=detail_monitoring&tipe=1&inap=t&{sid}" onclick="NewWindow(this.href,0,1250,600,'yes');return false;">{{Lihat Data}}</a></span>
+                            </div>
+                        </div>
+
+                        <div style="float: left; width: 33%; text-align: center;" class="cls_display_op_registration_is_active_to_this_day">
+                            <div style="border: 1px solid #E6E6E6; border-right: none;">
+                                <span style="color: #1C3F80; background: #E2EAF7; padding: 10px 0; display: block; font-weight: normal; font-size: 10px; text-transform: uppercase; border-bottom: 1px solid #E6E6E6;">Belum Payment</span>
+                                <span style="display: block; padding: 20px 0; background-color: #fffeee; color:#216295fa; font-weight: bold;font-size: 28px; font-family: Circular Std Black;" class="cls_value_op_registration_is_active_to_this_day">{blm_bayar2}</span>
+                                <span style="color: #1C3F80; background: #F6F8FD; padding: 10px 0; display: block; font-weight: normal; font-size: 10px; text-transform: uppercase; border-top: 1px solid #E6E6E6;"><a href="??mod=dash_new&cmd=detail_monitoring&tipe=2&inap=t&{sid}" onclick="NewWindow(this.href,0,1250,600,'yes');return false;">{{Lihat Data}}</a></span>
+                            </div>
+                        </div>
+
+                        <div style="float: left; width: 34%; text-align: center;" class="cls_display_ip_registration_is_active_to_this_day">
+                            <div style="border: 1px solid #E6E6E6;">
+                                <span style="color: #1C3F80; background: #E2EAF7; padding: 10px 0; display: block; font-weight: normal; font-size: 10px; text-transform: uppercase; border-bottom: 1px solid #E6E6E6;">Belum Tutup Kunjungan</span>
+                                <span style="display: block; padding: 20px 0; background-color: #fffeee; color:#216295fa; font-weight: bold;font-size: 28px; font-family: Circular Std Black;" class="cls_value_ip_registration_is_active_to_this_day">{blm_tutup_kunjungan2}</span>
+                                <span style="color: #1C3F80; background: #F6F8FD; padding: 10px 0; display: block; font-weight: normal; font-size: 10px; text-transform: uppercase; border-top: 1px solid #E6E6E6;"><a href="?mod=dash_new&cmd=detail_monitoring&tipe=4&inap=t&{sid}" onclick="NewWindow(this.href,0,1250,600,'yes');return false;">{{Lihat Data}}</a></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div><br></div>
+                <div class="card-content">
+                    <div style="overflow: hidden; margin: 2px; margin-top: -3px; box-shadow: 0 0 2px rgba(0,0,0,.08); font-family: 'Montserrat'; font-weight: normal;">
+                        <div style="float: left; width: 100%; text-align: center;" class="cls_display_ugd_registration_is_active_to_this_day">
+                            <div style="border: 1px solid #E6E6E6; border-right: none;">
+                                <span style="color: #1C3F80; background: #E2EAF7; padding: 10px 0; display: block; font-weight: normal; font-size: 10px; text-transform: uppercase; border-bottom: 1px solid #E6E6E6;">BIAYA LAIN-LAIN</span>
+                                <span style="display: block; padding: 20px 0; background-color: #fffeee; color:#216295fa; font-weight: bold;font-size: 28px; font-family: Circular Std Black;" class="cls_value_ugd_registration_is_active_to_this_day">{tambah_komponen}</span>
+                                <span style="color: #1C3F80; background: #F6F8FD; padding: 10px 0; display: block; font-weight: normal; font-size: 10px; text-transform: uppercase; border-top: 1px solid #E6E6E6;"><a href="?mod=dash_new&cmd=detail_monitoring&tipe=3&{sid}" onclick="NewWindow(this.href,0,1250,600,'yes');return false;">{{Lihat Data}}</a></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="card">
+            <div style="background-color:#F6F9FD !important;" class="card-header">
+            <img src="images/widgets/keuangan.png" style="float: left; width: 32px; margin: -10px; margin-right: 8px;">Keuangan
+            </div>
+            <div class="card-content">
+                <ul class="noti">
+                     <!-- BEGIN DYNAMIC BLOCK: row_ar_ap2 -->
+                    <li>
+                        <div>
+                           {VARAPSG} <br>
+                           {VARAPSGLINK}
+                        </div>
+                    </li>
+                    <!-- END DYNAMIC BLOCK: row_ar_ap2 -->
+                    <!-- BEGIN DYNAMIC BLOCK: row_ar -->
+                    <li>
+                        <div>
+                            {VARMSG} <br>
+                            {VARMSGLINK}
+                        </div>
+                    </li>
+                    <!-- END DYNAMIC BLOCK: row_ar -->
+                </ul>
+            </div>
+        </div>
+    </div>
+    
+</div>
+<!-- end main -->

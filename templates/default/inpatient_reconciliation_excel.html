@@ -1,0 +1,45 @@
+<!-- start inpatient_reconciliation_excel.html -->
+<table width="100%"  align="center"  cellspacing="0"  >
+  <tr>
+    <td colspan="13" align="center" >{RS NAME}<br />
+        {RS ADDRESS}, {RS CITY}<br />
+        {RS PHONE}<br />
+<br />
+INPATIENT RECONCILIATIONS </td>
+  </tr>
+  <tr>
+    <td width="6%" align="center" >NO</td>
+    <td width="7%" align="center" >{MRN}</td>
+    <td width="13%" align="center" >{TGL_MASUK}</td>
+    <td width="17%" align="center" >{NAMA}</td>
+    <td width="5%" align="center" >{SEX}</td>
+	  <td width="8%" align="center" >{UMUR}</td>
+    
+	  <td width="18%" align="center" >{ASAL_RUJUKAN}</td>
+    <td width="26%" align="center" >{DOKTER_PENGIRIM}</td>
+    <td width="26%" align="center" >{DOKTER_PEMERIKSA}</td>
+    <td width="26%" align="center" >{JENIS_TINDAKAN}</td>
+    <td width="26%" align="center" >{KETERANGAN}</td>
+    <td width="26%" align="center" >{DIAGNOSA_MASUK}</td>
+    <td width="26%" align="center" >SOAP</td>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+    <td align="center">{NO}</td>
+    <td align="center" nowrap="nowrap"><span >{MRN}</span></td>
+    <td align="center" nowrap="nowrap">{TGL_MASUK}</td>
+    <td>{NAMA}</td>
+    <td align="center" nowrap="nowrap"><span >{SEX}</span></td>
+	  <td width="8%" align="center">{UMUR}</td>
+    
+	  <td align="left">{ASAL_RUJUKAN}</td>
+    <td align="left">{DOKTER_PENGIRIM}</td>
+    <td align="left">{DOKTER_PEMERIKSA}</td>
+    <td align="left">{JENIS_TINDAKAN}</td>
+    <td align="left">{KETERANGAN}</td>
+    <td align="left">{DIAGNOSA_MASUK}</td>
+    <td align="left">{SOAP}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+</table>
+<!-- end inpatient_reconciliation_excel.html -->

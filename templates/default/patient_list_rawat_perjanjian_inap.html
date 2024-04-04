@@ -1,0 +1,86 @@
+<!-- start patient_list_rawat_perjanjian_inap -->
+<script type="text/javascript">
+	$(document).ready(function(){
+	    $("#legend-toggle").click(function(){
+	        $("#legend").slideToggle();
+	    });
+	});
+	function bukan(){
+		window.alert("{Pasien Tidak dijadwalkan registrasi untuk hari ini}");
+		return false;
+	}
+</script>
+
+<div id="legend">
+	<div class="legend-container">
+		<table width="100%" class="pad sml">
+			<tbody>
+				<tr>
+					<td colspan="2"><strong>Legenda</strong></td>
+				</tr>
+				<tr>
+					<td width="50%"><span class="block-legend bg-color-greenLight"></span> {Waktu_Perjanjian_Pasien_Sudah_Lewat}</td>
+					<td width="50%"><span class="block-legend bg-color-pink"></span> {ODC}</td>
+				</tr>
+			</tbody>
+		</table>
+	</div>
+</div>
+
+<div class="general-container">
+
+
+	<form class="forms">
+		<header>
+			<div class="search-toggle">
+				<img src="img/info-symbol.png" id="legend-toggle">
+			</div>
+			<img src="img/icons/analyze.png" alt="">&nbsp;
+		</header>
+
+	<table width="100%" class="typ1 strp noborder">
+	<thead>
+	<tr> 
+	<th width="">{No.RM}</th>
+	<th width="">{Tgl_Masuk}</th>
+	<th width="">{Tgl_Masuk2}</th>
+	<th width="">{Nama}</th>
+	<th width="">{Telepon}</th>
+	<th width="">{Diagnosa}</th>
+	<th width="">{Dokter}</th>
+	<th width="" style="display: {DSP_KLS};">{{Kelas}}</th>
+	<th width="">{Konfirmasi}</th>
+	<th width="100">{FUNGSI}</th>
+	</tr>
+	</thead>
+	<tbody>
+	<!-- BEGIN DYNAMIC BLOCK: row -->
+	<tr style="{COLOR}"> 
+	<td align="center" class="{ODCROW}">{VNORM}</td>
+	<td align="center" nowrap class="{ODCROW}">{VTGL_JANJI}</td>
+	<td align="center" nowrap class="{ODCROW}">{VTGL_MASUK}</td>
+	<td align="left" class="{ODCROW}">{VNAMA}</td>
+	<td align="center" class="{ODCROW}">{VDOC}</td>
+	<td align="left" class="{ODCROW}">{VDIAGNOSA}</td>
+	<td align="left" class="{ODCROW}">{VDOK}</td>
+	<td align="left" class="{ODCROW}" style="display: {DSP_KLS};">{VKELAS}</td>
+	<td align="left" class="{ODCROW}">{KET}&nbsp;</td>
+	<td align="center" class="{ODCROW}"><a href="?mod=patient_call&cmd=patient_call&peid={VPEID}" onClick="NewWindow(this.href,'call_pasien',600,300,'yes');return false;"><img src="images/phone.jpg" alt="{Phone Pasien}" ></a>&nbsp;&nbsp; 
+	<img src="images/icon/cancel_admission.gif" alt="{Batal Perjanjian2}" width="16"  style="cursor:pointer" {ON_CANCEL} />&nbsp; 
+	</td>
+	</tr>
+	<!-- END DYNAMIC BLOCK: row -->
+	{KOSONG} 
+	</tbody>
+	<tfoot>
+	<tr><td colspan="10">{PREVNEXT}</td></tr>
+	</tfoot>
+	</table>
+	
+		<footer>
+			<input type="button" name="Button" value="Cetak" class="btn btn-default"  onClick="popFullScreen('{PRINT_URL}');">
+		</footer>
+
+	</form>
+</div>
+<!-- end patient_list_rawat_perjanjian_inap -->

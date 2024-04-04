@@ -1,0 +1,58 @@
+<!-- start report_montly_complain_it_type.html -->
+<body>
+<br>
+<div style="display:{DISPLAY2}" >
+	<form action="?mod=masterdata_admin_report&cmd=report_complain_it_type" type="submit" method="post" name="tampil">
+	<table width="100%"  align="center"    >
+	<tr><td colspan="3" ><img src="images/icon/tindakan.gif" width="27" height="17" align="absmiddle" />{LAPORAN COMPLAIN ASSET IT BERDASARKAN TIPE}</td></tr>
+	<tr> 
+	      <td width="15%">&nbsp;{BULAN} : &nbsp; </td>
+	      <td width="60%">{BLN}&nbsp;&nbsp;&nbsp;&nbsp;</td>
+	      <td width="25%"><input type="submit" name="login_button"  value="{Tampil}" onClick="document.tampil.login_button.disabled=true;document.tampil.login_button.bgcolor='#ABB4CC';document.tampil.login_button.value='PLEASE WAIT ....';document.tampil.submit();" /></td>
+	</tr>
+	<tr>
+	      <td>&nbsp;</td>
+	      <td>&nbsp;</td>
+	      <td>&nbsp;</td>
+	</tr>
+	</table>	
+</div>
+
+&nbsp;
+&nbsp;
+&nbsp;
+&nbsp;
+
+<table width="100%" cellspacing="0"  border"0" >
+	<thead>
+    <tr>		
+		<th width="5%" >{NO}</th>
+        <th width="20%" >{TYPE}</th>
+		<th width="5%" >{TOTAL}</th>		
+	</tr>
+    </thead>
+		<!-- BEGIN DYNAMIC BLOCK: row -->
+	<tr>
+			<td>{VNO}</td>	
+            <td>{VTYPE}</td>									
+			<td>{VTOTAL}</td>				
+	</tr>
+	<!-- END DYNAMIC BLOCK: row -->					
+		
+	<tr>
+		<td colspan="2" >{TOTAL}</td>	
+	  <td>{VTOTAL_P}</td>		
+	</tr>
+</table>
+</form>
+&nbsp;
+&nbsp;
+&nbsp;
+&nbsp;
+<div style="display:{DISPLAY}" align="center">
+	<input type="button" name="button"  value="{CLOSE}" onClick="window.close();" />
+	&nbsp;&nbsp;  
+	<input type="button" name="Button" value="Save To Excel"  onClick="window.location.replace('?mod=masterdata_admin_report&cmd=report_montly_complain_it&m={m}&y={y}&is_excel=1&TMV2=059ad35324c679c6668229ec387e768c');">
+</div>
+</body>
+<!-- end report_montly_complain_it_top_type.html -->

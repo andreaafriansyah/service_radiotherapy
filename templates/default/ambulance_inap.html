@@ -1,0 +1,144 @@
+<!-- start ambulance_inap.html -->
+<!--script type="text/javascript" src="images/functions.js"></script -->
+<script language="JavaScript">
+/*
+function is_choose_OLD()
+{
+	vcek1 = document.getElementById('cek1');
+	vcek2 = document.getElementById('cek2');
+	vtipe = document.getElementById('tipe');
+	if((vcek1.checked == true) && (vcek2.checked == false)) {
+		vtipe.value = 2;
+		
+		document.all.div2.style.display = '';		
+		document.all.div1.style.display = 'none';
+	} 
+	if((vcek2.checked == true) && (vcek1.checked == false)) 
+	{
+		vtipe.value = 1;	
+		document.all.div1.style.display = '';
+		document.all.div2.style.display = 'none';
+	} 
+	if((vcek1.checked == true) && (vcek2.checked == true)) 
+	{
+		vtipe.value = 3;
+		document.all.div1.style.display = '';
+		document.all.div2.style.display = '';
+	} 
+	if((vcek1.checked == false) && (vcek2.checked == false)) 
+	{
+		document.all.div1.style.display = 'none';
+		document.all.div2.style.display = 'none';
+	}
+}
+function is_choose()
+{
+	ddiv1 = GetObjectByName('div1');
+	ddiv2 = GetObjectByName('div2');
+	vcek1 = document.getElementById('cek1');
+	vcek2 = document.getElementById('cek2');
+	vtipe = document.getElementById('tipe');
+	if((vcek1.checked == true) && (vcek2.checked == false)) {
+		vtipe.value = 2;
+		
+		ddiv2.style.display = '';		
+		ddiv1.style.display = 'none';
+	} 
+	if((vcek2.checked == true) && (vcek1.checked == false)) 
+	{
+		vtipe.value = 1;	
+		ddiv1.style.display = '';
+		ddiv2.style.display = 'none';
+	} 
+	if((vcek1.checked == true) && (vcek2.checked == true)) 
+	{
+		vtipe.value = 3;
+		ddiv1.style.display = '';
+		ddiv2.style.display = '';
+	} 
+	if((vcek1.checked == false) && (vcek2.checked == false)) 
+	{
+		ddiv1.style.display = 'none';
+		ddiv2.style.display = 'none';
+	}
+
+}
+*/
+</script>
+<h1>{REGISTRASI}</h1>
+<form  method="POST" enctype="multipart/form-data" action="?mod=act_ambulance_j_detail_inap" name="frm" id="frm" onSubmit="return chkform_addform(this);" style="width: 500px;" class="centered">
+<input type="hidden" name="tipe">
+<input type="hidden" name="pid" value="{PID}">
+<input type="hidden" name="regpid" value="{REGPID}">
+		<table width="100%"  align="center"   >
+          <tr> 
+            <td width="30%" class="label">{No Registrasi}</td>
+            <td colspan="3"> <font color="#FF0000">{NOTYET}</font></td>
+          </tr>
+          <tr> 
+            <td class="label">{No Rekam Medis}</td>
+            <td colspan="3">{NOREKMED}</td>
+          </tr>
+          <tr> 
+            <td class="label">{Nama pasien}</td>
+            <td colspan="3">{VNAMA_PASIEN}</td>
+          </tr>
+          
+          <tr> 
+            <td class="label">{Nama Keluarga}</td>
+            <td colspan="3">{VNAMA_KELUARGA}</td>
+          </tr>
+          <tr> 
+            <td class="label">{Tanggal Lahir}</td>
+            <td colspan="3">{VBIRTH}</td>
+          </tr>
+          <tr> 
+            <td class="label">{Jenis kelamin}</td>
+            <td colspan="3">{VJK} </td>
+          </tr>
+          <tr> 
+            <td class="label">{Alamat rumah}</td>
+            <td colspan="3">{VALAMAT_RUMAH} </td>
+          </tr>
+		  <!--tr>
+		  <td colspan="4">
+          <div id="div1" name="div1">
+		  <table width="100%" style="margin:0;"-->
+            <tr> 
+              <td class="label">{Daerah Tujuan}</td>
+              <td colspan="4"><input type="text" name="tujuan_real" id="tujuan_real" value="" ></td>
+            </tr>
+            <tr> 
+              <td class="label">{Daerah Terdekat}</td>
+              <td colspan="4">{PTIID1}</td>
+            </tr>
+            <tr> 
+              <td class="label">{Kelebihan Jarak}</td>
+              <td><input type="text" name="jrk_lbh" id="jrk_lbh" value="0"  size="5">
+                Kilometer</td>
+              <td width="30%" class="label">{Kelebihan Waktu}</td>
+              <td colspan="2"><input type="text" name="wkt_lbh" id="wkt_lbh" value="0"  size="5">
+                {Menit}</td>
+            </tr>
+            <tr> 
+              <td class="label">{Paramedis}</td>
+              <td><input name="is_paramedis" type="checkbox" id="is_paramedis" value="t" onClick="if(this.checked==true) { frm.jml_paramedis.disabled = false; frm.shift.disabled = false; } else { frm.jml_paramedis.disabled = true; frm.shift.disabled = true; }">
+                {Ya}</td>
+              <td>&nbsp;</td>
+              <td colspan="2">&nbsp;</td>
+            </tr>
+            <tr> 
+              <td class="label">{Jumlah Paramedis}</td>
+              <td><input type="text" name="jml_paramedis" id="jml_paramedis" value="1"  size="5" disabled></td>
+              <td class="label">Shift</td>
+              <td colspan="2"><input type="text" name="shift" id="shift" value="1"  size="5" disabled></td>
+            </tr>
+          <!--/table>
+		  </div>		  
+          </td>
+		  </tr-->
+       </table>
+       <input name="save" type="submit"  value=" {Simpan} "> 
+&nbsp; <input name="batal" type="button"  value=" {Tutup} " onClick="window.close();">
+</form>
+<!-- start ambulance_inap.html -->

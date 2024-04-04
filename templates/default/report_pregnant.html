@@ -1,0 +1,82 @@
+<!-- start report_pregnant -->
+<FORM METHOD="POST" action="?mod=report_pop&cmd=pregnant_report" name="frm">
+  <table width="100%"  align="center"   >
+    <tr> 
+      <td colspan="2" ><img src="images/icon/tindakan.gif" width="27" height="17" align="absmiddle">REPORT PASIEN IBU HAMIL</td>
+    </tr>
+    <tr> 
+      <td width="10%">&nbsp;{PERIODA} : &nbsp; </td>
+      <td width="65%">&nbsp; <select name="d" >{D}
+        </select>
+        / 
+        <select name="m" >{M}
+        </select>
+        / 
+      <select name="y" >{Y}
+        </select>
+      &nbsp;&nbsp;- 
+      <select name="d2" >
+        {D2}
+        
+      </select>
+/
+<select name="m2" >
+  {M2}
+        
+</select>
+/
+<select name="y2" >
+  {Y2}
+        
+</select>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+	    <input name="login_button" type="submit"  value=" {Tampil} " onClick="document.login_form.login_button.disabled=true;document.login_form.login_button.bgcolor='#ABB4CC';document.login_form.login_button.value='PLEASE WAIT ....';document.login_form.submit();"></td>
+    </tr>
+  </table>
+</FORM>
+<table width="100%"  align="center"  >
+    <tr> 
+      <td width="65%" align="center">{RS NAME}<br />
+        {RS ADDRESS}, {RS CITY}<br />
+        {RS PHONE}<br />
+        <br />
+        REPORT PASIEN IBU HAMIL </td>
+    </tr>
+</table>
+<br>
+<table width="100%"  align="center"   >
+  <tr>
+    <td width="3%" align="center" >NO</td>
+    <td width="6%" align="center" >{MRN}</td>
+    <td width="15%" align="center" >{NAME}</td>
+    <td width="5%" align="center" >{REGISTRATION NO.}</td>
+	  <td width="5%" align="center" >{REG DATE}</td>
+	  <td width="5%" align="center" >LMP</td>
+	  <td width="9%" align="center" >Trimester I <br />(0-12 Minggu) </td>
+    
+	<td width="9%" align="center" >Trimester II <br />(12-28 Minggu) </td>
+    <td width="9%" align="center" >Trimester III <br />
+      (28-42 Minggu) </td>
+    <td width="20%" align="center"  style="display:none">SOAP</td>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+    <td align="center">{NO}</td>
+    <td align="center">{MRN}</td>
+    <td>{NAME}</td>
+    <td align="center"><span >{VNOREG}</span></td>
+	  <td align="center">{VREGDATE}</td>
+	  <td align="center">{VLMP}</td>
+	  <td align="center">{VTRIM1}</td>
+    
+	<td align="center">{VTRIM2}</td>
+    <td align="center">{VTRIM3}</td>
+      <td align="center" style="display:none">{VSOAP}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+</table>
+{PREVNEXT}<br>
+<br>
+<input type="button" value = "{Tutup}" onClick="JavaScript:window.close();"  >
+&nbsp;{SAVE_TO_EXCEL}
+<!-- end report_pregnant -->

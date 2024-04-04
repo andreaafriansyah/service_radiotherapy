@@ -1,0 +1,62 @@
+<!-- start pharmacy_depot_stok_item --> 
+<h1>{LIST}</h1>
+
+
+<div class="listing">
+<!--div class="listwrap"-->
+<!--table width="1000" id="mainTable"-->
+<table width="100%">
+  <thead align="center"> 
+    <tr>
+        <th width="8%">{KODE}</th>
+        <th>{NM_ITEM}</th>
+        <th width="8%">{UNIT}</th>
+        <th>{Golongan}</th>
+        <th>{Material Group}</th>
+        <th>{Komoditi}</th>
+        <th width="8%">WACC</th>
+        <th width="8%">{AMOUNT}</th>
+        <th width="6%">{STOK}</th>
+        <th width="6%">{EXP}</th>
+        <th width="6%">{SISA STOK}</th>
+        <th width="5%">{MIN}</th>
+        <th width="5%">Aktif</th>
+      </tr>
+  </thead>
+
+<tbody>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr {ALERT}> 
+        <td>{CODES}</td>
+        <td>{NAME}</td>
+        <td align="center">{UNIT}</td>
+        <td>{VGOL}</td>
+        <td>{VMATERIAL}</td>
+        <td>{VKOMODITI}</td>
+        <td align="right">{VAVG}</td>
+        <td align="right">{VAMOUNT}</td>
+        <td align="right">{VSTOK}</td>
+        <td align="right">{VEXPIRED}</td>
+        <td align="right">{VSISA}</td>
+        <td align="right">{MIN_UNIT}</td>
+        <td align="center">{VAKTIF}</td>
+      </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  <tr style="display:{SH_TALL}"><td colspan="20"><hr /></td></tr>
+  <tr style="display:{SH_TALL}"><td colspan="6"><strong>Total All</strong></td>
+  	  <td align="right">&nbsp;<!--strong>{T_VAVG}</strong--></td>
+      <td align="right"><strong>{T_VAMOUNT}</strong></td>
+      <td align="right">&nbsp;<!--strong>{T_VSTOK}</strong--></td>
+      <td align="right">&nbsp;<!--strong>{T_VEXPIRED}</strong--></td>
+      <td align="right">&nbsp;<!--strong>{T_VSISA}</strong--></td>
+      <td colspan="11">&nbsp;</td>
+      </tr>
+</tbody>
+</table>
+<div class="tableFoot">{PREVNEXT}</div>
+</div>
+<script>
+//if(typeof tableScroll == 'function'){tableScroll('mainTable');}
+</script>
+
+<!-- end pharmacy_depot_stok_item -->

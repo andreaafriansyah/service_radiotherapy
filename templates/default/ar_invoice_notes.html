@@ -1,0 +1,86 @@
+<!-- START: ar_invoice_notes.html -->
+
+<script type="text/javascript">
+    function proses_update ()
+    {
+        var chg_gaaid = $('#chg_gaaid').val(),
+            txt_notes = $('#txt_notes').val(),
+            tgl1      = $('#tgl1').val(),
+            vnamap    = $('#vnamap').val();
+
+        $.post('?mod=report_company_bill_noheader&cmd=change_invoice_notes_new',{ chg_gaaid: chg_gaaid, txt_notes: txt_notes, tgl1: tgl1, vnamap: vnamap },
+            function (data)
+            {
+                if (data == '1')
+                {
+                    window.opener.document.getElementById('mynote_'+chg_gaaid).innerHTML = '<u>Info Penerimaan</u> <br/> tgl terima :'+tgl1+'<br/>nama :'+vnamap+'<br/>notes :'+txt_notes;
+                    window.close();
+                }
+                else
+                    alert('Proses GAGAL !');
+            }
+        );
+    }
+</script>
+
+<form name="changes_notes" method="GET" action="?" class="forms">
+    <input type="hidden" name="mod" value="report_company_bill_popup" />
+    <input type="hidden" name="cmd" value="invoice_notes" />
+    <input type="hidden" name="chg_gaaid" id="chg_gaaid" value={VGAAID} />
+    <input type="hidden" name="act_ganti" value="y" />
+
+    <header>{{CHANGES INVOICE NOTES}}</header>
+
+    <div class="form-bg padding-10">
+        <fieldset class="fth">
+            <div>
+                <label>{{INVOICE NO}}</label>
+                <span>{VINVOICE_NO}</span>
+            </div>
+        </fieldset>
+
+        <fieldset class="fth">
+            <div>
+                <label>{{CORPORATE}}</label>
+                <span>{VCORPORATE}</span>
+            </div>
+        </fieldset>
+
+        <fieldset class="fth">
+            <div>
+                <label>{{INVOICE AMOUNT}}</label>
+                <span>{VINVOICE_AMOUNT}</span>
+            </div>
+        </fieldset>
+
+        <fieldset class="fth">
+            <div>
+                <label class="float-fix">{{Tgl. Terima}}</label>
+                <input class="float" style="width: 75%; text-align: center;" type="text" name="tgl1" id="tgl1" value="{VTGL1}" readonly="" />
+                <span class="float append fas fa-calendar-alt" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+            </div>
+        </fieldset>
+
+        <fieldset class="hlf" style="display:;">
+            <div>
+                <label>{{Nama Penerima}}</label>
+                <input type="text" name="vnamap" id="vnamap" value="{VNAMA}" maxlength="150" />
+            </div>
+        </fieldset>
+
+        <fieldset class="hlf" style="display:;">
+            <div>
+                <label>{{INVOICE NOTES}}</label>
+                <textarea name="txt_notes" id="txt_notes" rows="3" cols="55">{VNOTES}</textarea>
+            </div>
+        </fieldset>
+    </div>
+
+    <footer>
+        <div class="left" style="display: {DISPLAY}; border: 1px dashed #fff; padding: 5px; margin: 5px; text-align: left; background: #FAF5FA;">
+            <input class="btn btn-primary" type="button" name="save" value="{{Change Notes}}" onclick="proses_update();" />
+        </div>
+    </footer>
+</form>
+
+<!-- END: ar_invoice_notes.html -->

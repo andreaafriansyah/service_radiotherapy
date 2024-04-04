@@ -1,0 +1,58 @@
+<!-- start print_pasien_perjanjian_inap.html -->
+<style type="text/css">
+	.print table th {border:1px solid #000;}
+    .print table td { border: none!important; padding:0px;}
+</style>
+<div class="print">
+
+ <table width="100%"   cellspacing="0">
+  <tr> 
+    <th colspan="{cols1}" align="center">{Daftar Pasien Perjanjian}</th>
+  </tr>
+  <tr> 
+    <td class="label">{Departemen}</td>
+    <td colspan="{cols2}">: {VDEPTRI}</td>
+  </tr>
+  <tr>
+    <td width="11%" class="label">{Tanggal}</td>
+    <td colspan="{cols2}">: {VTGL}</td>
+  </tr>
+  <tr style="display: {SHOW1};"> 
+    <td width="11%" class="label">{Jam}</td>
+    <!--td width="89%" colspan="{cols2}">: {VJAM1} S/D {VJAM2}</td-->
+    <td width="89%" colspan="{cols2}">: {VJAMNEW}</td>
+  </tr>
+
+</table>
+<br />
+<table width="100%" border="1px">
+  <tr style="background:#CCC;font-weight:bold;text-align:center;border:1px solid #000;" > 
+    <th width="4%">{{No.}}</th>
+    <th width="7%">{No. RM}</th>
+    <th width="10%">{{Tanggal Janji}}</th>
+    <th width="20%" >{Nama}</th>
+    <th width="20%">{Alamat}</th>
+    <th width="15%">{Telepon}</th>
+    <th width="15%">{Dokter}</th>
+    <th>{{Kelas}}</th>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr align="center" style="border-style:solid;border-color:#666;border-width:1px;"> 
+    <td align="center">{VNO}</td>
+    <td align="center">{VNORM}</td>
+    <td align="center" nowrap>{VTGL_JANJI}</td>
+    <td align="left">{VNAMA}</td>
+    <td align="left">{VALAMAT}</td>
+    <td align="center">{VDOC}</td>
+    <td align="left">{VDOK}</td>
+    <td style="text-align: left;">{VKELAS}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  {KOSONG} 
+</table>
+<script language="JavaScript">
+	window.print();
+</script>
+</div>
+
+<!-- end print_pasien_perjanjian_inap.html -->

@@ -1,0 +1,65 @@
+<!-- start inputpph21.html -->
+<script language="JavaScript">
+function isNumberKey(evt)
+{
+	 var charCode = (evt.which) ? evt.which : evt.keyCode
+	 if (charCode > 31 && (charCode < 48 || charCode > 57))
+			return false;
+
+	 return true;
+}
+
+function checkForm(frm){
+	if(frm.min_val.value == "" || isNaN(frm.min_val.value) || frm.min_val.value < 1){
+		window.alert("You Must Fill The Minimum Value With Number Greater Than 0");
+		frm.min_val.focus();
+		return false;
+	}
+	if(frm.max_val.value == "" || isNaN(frm.max_val.value) || frm.max_val.value < 1 || frm.max_val.value <= frm.min_val.value){
+		window.alert("You Must Fill The Maximum Value With Number Greater Than 0 And Greater Than The Minimum Value");
+		frm.max_val.focus();
+		return false;
+	}
+	if(frm.prosentase.value == "" || isNaN(frm.prosentase.value) || frm.prosentase.value < 1){
+		window.alert("You Must Fill The Prosentase Value With Number Greater Than 0");
+		frm.prosentase.focus();
+		return false;
+	}		
+	
+	return true;
+}
+</script>
+<h1>{TITLE}</h1>
+<form name="form1" method="post" action="?mod=payroll_pph21_popup&cmd=act_add_pph21&status={STATUS}&pphtid={PPHTID}" onSubmit="return checkForm(this);">
+<table width="100%">
+<!-- BEGIN DYNAMIC BLOCK: row -->
+<tr>
+	<td width="40%" class="label">
+		{MIN_VAL}
+	</td>
+	<td>
+		<input name="min_val" type="text" value="{VMIN_VAL}" onkeypress="return isNumberKey(event)" onkeyup="return entryFormatMoney(this);" />
+	</td>
+</tr>
+<tr>
+	<td class="label">
+		{MAX_VAL}
+	</td>
+	<td>
+		<input name="max_val" type="text" value="{VMAX_VAL}" onkeypress="return isNumberKey(event)" onkeyup="return entryFormatMoney(this);" />
+	</td>
+</tr>
+<tr>
+	<td class="label">
+		{PROSENTASE}
+	</td>
+	<td>
+		<input name="prosentase" type="text" value="{VPROSENTASE}" onkeypress="return isNumberKey(event)" onkeyup="return entryFormatMoney(this);" />
+	</td>
+</tr>
+<!-- END DYNAMIC BLOCK: row -->
+</table>
+<input type="submit" name="Submit" value="Save">
+<input type="button" name="Submit2" value="Cancel" onclick="window.close();">
+</form>
+<!-- end inputpph21.html -->

@@ -1,0 +1,169 @@
+<!-- patient_diagnosa.html -->
+
+<div class="row padding-10">
+
+	<!-- Sections Start -->
+	<section id="widget-grid">
+	
+		<!-- Left Block -->
+		<div class="col-xs-12 col-md-2">
+			
+			{NAV}
+
+		</div>
+		
+		<!-- Right Block -->
+		<div class="col-xs-12 col-md-10 no-padding">
+
+			<article class="col-lg-12 col-xs-12 col-sm-12">
+			
+				{PROFILE_HEADER}
+
+				<div class="row">
+					<div class="col-xs-12 col-sm-12 col-lg12">
+						<div class="well well-clr no-padding txt-color-red">
+							<div class="pull-right" id="divOrder">
+								<a id="ORDERICD10" class="btn btn-lg btn-default" data-placement="top" data-original-title="Entry ???" data-toggle="modal" data-target="#entryModal"><i class="fa fa-edit"></i></a> 
+							</div>
+							<img src="{RELPATH}/img/icons/clipboard-checklist.png" alt="Examination Results" class="header-image">
+							<b class="font-lg">{{ICD 10 Pasien}}</b><br>
+							<small class="text-muted">&nbsp;</small>
+						</div>
+					</div>
+				</div>				
+	    
+				<section id="widget-grid" class="">
+
+					<!-- row -->
+					<div class="row">
+
+						<div class="col-xs-12 col-sm-12 col-md-12 col-lg-12">
+
+							<ul id="myTabICD" class="nav nav-tabs bordered"> <!-- myTask : ICD 9 CM di Laporan Operasi >>>> ganti ID dari myTabICD10 ke myTabICD  -->
+								<li id="tabICD10" class="active">
+									<a href="#ICD10" data-toggle="tab" data-id='ICD10'>{{ICD 10 Pasien}}</a>
+								</li>
+
+								<!-- myTask : ICD 9 CM di Laporan Operasi -->
+								<li id="tabICD9">
+									<a href="#ICD9" data-toggle="tab" data-id='ICD9'>{{ICD 9 Pasien}}</a>
+								</li>
+							</ul>
+
+							<div id="myTabContent1" class="tab-content clear">
+
+								<!-- ICD10 -->
+								<div class="tab-pane fade in active" id="ICD10">
+								
+									<div class="reslistICD" id="idICD10">
+										<table id="tblICD10" class="table table-striped table-hover font-xs" width="100%">
+											<thead>
+												<tr>
+													<th>&nbsp;</th>
+													<th>{{Tgl. Input}}</th>
+													<th>{{Nama ICD}}</th>
+													<th>{{Utama}}</th>						
+													<th>{{User Input}}</th>						
+													<th>&nbsp;</th>
+													<th>&nbsp;</th>
+												</tr>
+											</thead>
+										</table>
+									</div>
+
+								</div>
+								<!-- ICD10 -->
+
+								<!-- myTask : ICD 9 CM di Laporan Operasi -->
+								<div class="tab-pane fade in" id="ICD9">
+								
+									<div class="reslistICD" id="idICD9">
+										<table id="tblICD9" class="table table-striped table-hover font-xs" width="100%">
+											<thead>
+												<tr>
+													<th>&nbsp;</th>
+													<th>{{Nama ICD}}</th>				
+													<th>&nbsp;</th>
+												</tr>
+											</thead>
+										</table>
+									</div>
+
+								</div>
+								
+							</div>
+
+						</div>
+
+					</div>
+
+				</section>	
+
+			</article>
+
+		</div>
+	
+	</section>
+
+</div>
+
+<div class="row">
+
+	<section>
+	
+		<div class="col-sm-12" style="margin: 10px 0;">
+
+			<div class="col-xs-12 col-sm-2 no-padding">
+
+				<div class="side-nav no-padding">
+
+					
+
+				</div>
+
+			</div>
+			
+			<div class="col-xs-12 col-sm-10 no-padding">
+
+				
+
+						
+
+			</div>
+
+		</div>
+
+	</section>		
+
+</div>
+
+<div class="modal fade" id="myModal" tabindex="-1" role="dialog" aria-labelledby="myModal" aria-hidden="true">
+	<div class="modal-dialog modal-xl">
+		<div class="modal-content padding-15">
+			<div class="modal-body"></div>
+		</div>
+	</div>
+</div>
+
+<div class="modal fade" id="myModalLoading" tabindex="-1" role="dialog" aria-labelledby="myModalLoading" aria-hidden="true">
+	<div class="modal-dialog">
+		<div class="modal-content"></div>
+	</div>
+</div>
+
+<template id="tplDel">
+	<a class="btn btn-default btn-xs" class="btn btn-default btn-xs" id="deleteICDSaved" title="Hapus ICD">
+		<i class="fa fa-times"></i>
+	</a>
+</template>
+
+<!-- MODAL TEMPLATE LOADING -->
+<template id="tplModalLoading">
+	<center>
+		<div class="ajax-loading-animation"><i class="fa fa-refresh fa-spin fa-5x fa-white-large-transparent80"></i></div>
+	</center>
+</template>
+
+<!-- LOAD JS FILE -->
+<script src="{RELPATH}/modules/patient/patient_diagnosa/patient_diagnosa.js?v={randomId}"></script>
+<!-- end row -->

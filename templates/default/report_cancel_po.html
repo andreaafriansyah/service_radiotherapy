@@ -1,0 +1,77 @@
+<!-- start report_cancel_po -->
+<div class="general-container">
+
+    <!-- BEGIN DYNAMIC BLOCK: hide_in_xls -->
+    <form name="frmMain" method="get" class="forms">
+        <input type="hidden" name="mod" value="report_cancel_po" />
+        <input type="hidden" name="xls" value="" />  
+        <header>{TITLE}</header>
+        <div class="padding-10 form-bg">
+            <fieldset class="thd">
+                <div>
+                    <label class="float-fix">Periode</label>
+                    <input class="float" style="width: 25%;" type='text' name="tgl1" id="tgl1" size="12" maxlength="10" value="{VTGL1}" /> 
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+                    <span class="float" style="margin: 5px 10px;">Sampai Dengan</span>
+                    <input class="float" style="width: 25%;" type='text' name="tgl2" id="tgl2" size="12" maxlength="10" value="{VTGL2}" /> 
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl2', 'dd-mm-y')"></span>
+                </div>
+            </fieldset>
+            <fieldset class="tsx">
+                <div>
+                    <label>{Search} (Kode PO / Supplier / Petugas) </label>
+                    <input type="text" name="key" id="key" value="{VKEY}" size="45" />
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <div class="left"><input class="btn btn-default" type='button' value="Ekspor Ke Excel" onclick="frmMain.xls.value='yes';frmMain.submit();" /></div>
+            <input class="btn btn-primary" type='submit' value="View" name="btnView" onclick="frmMain.xls.value='';"/> &nbsp; 
+        </footer>
+    </form> 
+    <!-- END DYNAMIC BLOCK: hide_in_xls -->
+    <table width="2000" id="scrolled" class="typ1 strp">
+        <thead>
+            <tr>
+            <th>{Tanggal}</th>
+            <th>{Jam}</th>
+            <th>Kode PO</th>
+            <th>{User}</th>
+            <th>{Description}</th>
+            <th>PBF</th>
+            <th>{Nama Barang}</th>
+            <th>{Satuan}</th>
+            <th>QTY</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr>
+            <td align="center">{VTGL}</td>
+            <td align="center">{VJAM}</td>
+            <td align="center">{VKODE_PO}</td>
+            <td>{VUSER}</td>
+            <td>{VDESC}</td>
+            <td>{VPBF}</td>
+            <td>{VNAMA_BRG}</td>
+            <td>{VSATUAN}</td>
+            <td align="right">{VQTY}</td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+    </table>
+    <table class="typ1 strp" width="100%">
+        <!-- BEGIN DYNAMIC BLOCK: hide_in_xls -->
+        <tfoot>
+        <tr>
+            <td colspan="7" class="paging">{PREVNEXT}</td>
+        </tr>
+        </tfoot>
+        <!-- END DYNAMIC BLOCK: hide_in_xls -->
+    </table>
+
+</div>
+<!-- end report_cancel_po -->  
+<script type="text/javascript">
+	if(typeof tableScroll == 'function'){tableScroll('scrolled');}
+</script>

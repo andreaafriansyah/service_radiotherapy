@@ -1,0 +1,125 @@
+<!-- start cari_pasien_bpjs.html -->
+
+<script language="javascript">
+
+function open_diag(){
+	
+popFullScreen('?mod=verifikasi_bpjs&cmd=cari_diagnosa&pid={PID}');
+
+
+	}
+	
+	
+
+function send_bpjs(){
+		jk				= document.getElementById('sex').value;;
+		tlahir			= document.getElementById('tlahir').value
+		strtgl			= tlahir;
+		tlahirnew		= strtgl.replace('00:00:00','');
+		var arr = tlahirnew.split("-");
+		
+		if(tlahir==''){
+			alert('Data Kepesertaan Tidak Ditemukan');
+			return false;
+			}
+		
+		
+		if(jk=='L'){
+				window.opener.document.getElementById('sex1').checked=true;
+			}else{
+				window.opener.document.getElementById('sex2').checked=true;
+				}
+		
+			window.opener.document.getElementById('name_real').value=document.getElementById('namapeserta').value;
+		//	window.opener.document.getElementById('tglLahir').value=tlahir;
+			window.opener.document.getElementById('nopeg2').value=document.getElementById('nokartu').value;
+			window.opener.document.getElementById('nat_idnr').value=document.getElementById('nik').value;
+			window.opener.document.getElementById('bdate').value=arr[2];
+			window.opener.document.getElementById('bmonth').value=arr[1];
+			window.opener.document.getElementById('byear').value=arr[0];
+			window.close();
+	}
+
+
+</script>
+
+
+
+<h1>Verifikasi Kepesertaan BPJS</h1>
+<div class="listing">
+<form action="?mod=verifikasi_bpjs&cmd=data_bpjs" name="form1"  id="form1" method="post">
+<input name="pid" type="hidden" id="pid" value="{PID}" />
+
+<table width="100%" border="0">
+  <tr>
+    <td class="label">Jenis Pencarian</td>
+    <td>
+    	<select name="method">
+        		<option value="peserta">Nomor Kartu BPJS</option>
+        		<option value="peserta/nik">NIK / KTP</option>
+        		<option value="rujukan">No. Rujukan</option>
+        		<option value="rujukan/peserta">No. Rujukan Kartu BPJS</option>
+        		<option value="rujukan/tglrujuk">Tanggal Rujukan</option>
+        </select>
+        
+&nbsp;&nbsp;&nbsp;
+<input type="text" name="cari" id="cari" value="{CARI}" />       
+&nbsp;&nbsp;&nbsp;
+<input type="hidden" name="new" value="t" />
+<input type="submit" name="submit" value="CARI" />        
+    
+    </td>
+    <td>&nbsp;</td>
+  </tr>
+</table>
+</form>
+
+</div>
+<form action="?mod=verifikasi_bpjs&cmd=data_bpjs_simpan_baru" name="form1"  id="form1" method="post">
+
+
+<input type="hidden" name="pid" id="pid" value="{PID}" />
+<input type="hidden" name="kdProvider" value="{KDPROV}" id="kdProvider" />
+<input type="hidden" name="nmProvider" value="{NMPROV}" id="nmProvider" />
+<input type="hidden" name="tglLahir" value="{VTGLLAHIR}" id="tglLahir" />
+<table width="100%" border="0">
+  <tr>
+    <td colspan="2" class="label"><h1 style="margin:auto">Data Peserta BPJS</h1></td>
+  </tr>
+  <tr>
+    <td class="label" width="50%">Nama Peserta</td>
+    <td>{NAMAPESERTA} <input type="hidden" name="namapeserta" value="{NAMAPESERTA}" id="namapeserta" /></td>
+  </tr>
+  <tr>
+    <td  class="label">Jenis Kepesertaan</td>
+    <td>{NMJNSPESERTA} <input type="hidden" name="nmjnspeserta" value="{NMJNSPESERTA}" id="nmjnspeserta" /></td>
+  </tr>
+  <tr>
+    <td  class="label">Nomor Kartu</td>
+    <td>{NOKARTU} <input type="hidden" name="nokartu" value="{NOKARTU}" id="nokartu" /></td>
+  </tr>
+  <tr>
+    <td  class="label">Kelas Tanggungan</td>
+    <td>{NMKELAS} <input type="hidden" name="nmkelas" value="{NMKELAS}" id="nmkelas"/></td>
+  </tr>
+  <tr>
+    <td  class="label">No NIK / KTP</td>
+    <td>{NIK} <input type="hidden" name="nik" value="{NIK}" id="nik" /></td>
+  </tr>
+  <tr>
+    <td  class="label">Jenis Kelamin</td>
+    <td>{SEX} <input type="hidden" name="sex" value="{SEX}" id="sex" /></td>
+  </tr>
+  <tr >
+    <td  class="label">Tanggal Lahir</td>
+    <td>{TLAHIR} <input type="hidden" name="tlahir" id="tlahir" value="{TLAHIR}" /></td>
+  </tr>
+  <tr  style="display:{DISPLAY2}">
+    <td colspan="2"></td>
+  </tr>
+</table>
+<input type="button" name="verifikasi" id="verifikasi" value="Kirim Data"  onclick="send_bpjs();" />
+&nbsp;&nbsp;<input type="button" name="button" value="Tutup" onclick="window.close();" />
+</div>
+</form>
+<!-- end cari_pasien_bpjs.html -->

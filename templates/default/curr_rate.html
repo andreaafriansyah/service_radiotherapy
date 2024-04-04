@@ -1,0 +1,61 @@
+<!-- Curr_rate.html -->
+<script>
+function confirmDelete(delUrl) {
+  if (confirm("Hapus Data ?")) {
+    document.location = delUrl;
+  }
+}
+</script>
+
+<div class="general-container">
+
+    <FORM METHOD=POST action="{ACTION}" name="login_form" class="forms">
+        <header>{TITLE}</header>
+        <div class="padding-10 form-bg">
+            <fieldset>
+                <div>
+                    <label>{CURR}</label>
+                    <input type="text" name="curr" id="textfield" value="{CURRVALUE}" />
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <div class="left"><input class="btn btn-small btn-default" type="button" class="buttons" value="Add New Currency Rate" onClick="window.location.replace('{aksitambah}')"></div>
+            <input class="btn btn-small btn-primary" name="login_button" type="submit"  value=" {Tampil} " onClick="document.login_form.login_button.disabled=true;document.login_form.login_button.bgcolor='#ABB4CC';document.login_form.login_button.value='PLEASE WAIT ....';document.login_form.submit();">
+        </footer>
+    </FORM>
+
+    <table width="100%" class="typ1 strp">
+        <thead>
+            <tr>
+                <th>{NO}</th>
+                <th>{CURR}</th>
+                <th>{FROM}</th>
+                <th>{UNTILL}</th>
+                <th>{RATE}</th>
+                <th>&nbsp;</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr>
+                <td>{VNO}</td>
+                <td>{VCURR}</td>
+                <td>{VFROM}</td>
+                <td>{VUNTILL}</td>
+                <td align="right">{VRATE}</td>
+                <td align="center">
+                {VEDIT}&nbsp;&nbsp
+                <a href="javascript:confirmDelete('{LINKDEL}')">{VDELETE}</a>	
+                </td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+        <tfoot>
+            <tr>
+                <td colspan="11" class="paging">{PREVNEXT}</td>
+            </tr>
+        </tfoot>
+    </table>
+
+</div>

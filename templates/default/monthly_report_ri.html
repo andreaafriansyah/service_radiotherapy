@@ -1,0 +1,74 @@
+<!-- start monthly_report_ri.html -->
+<h1>{TITLE1}<span>{TITLE3}</span></h1>
+
+	<form action="?mod=monthly_report_ri" method="post" name="tampil">
+<div style="display:{DISPLAY2}">
+	<table width="100%">
+	<tr> 
+	      <td width="10%" class="label">{BULAN}</td>
+	      <td>{BLN}<input type="submit" name="login_button"  value="{Tampil}" onClick="document.tampil.login_button.disabled=true;document.tampil.login_button.bgcolor='#ABB4CC';document.tampil.login_button.value='PLEASE WAIT ....';document.tampil.submit();" /></td>
+	</tr>
+	</table>	
+    
+</div>
+
+<div class="listing">
+<div class="listwrap">
+<table width="4000" id="mainTable">
+	<thead>
+	<tr>		
+		<th rowspan="2" width="1%">TANGGAL</th>
+		<th rowspan="2">SISAAWAL</th>
+		<th rowspan="2">MASUK</th>
+		<th rowspan="2">PINDAH</th>
+		<th rowspan="2">JUMLAH</th>
+		<th rowspan="2">DIPINDAHKAN</th>
+		<th colspan="4" >KELUAR HIDUP</th>
+		<th rowspan="2">JUMLAH</th>
+		<th colspan="3">MENINGGAL</th>
+		<th rowspan="2">JUMLAH</th>
+		<th rowspan="2">MASIHDIRAWAT</th>
+		<th colspan="{COLS_HC}">PERINCIAN LAMANYA DIRAWAT</th>
+		<th rowspan="2">TOTAL LAMADIRAWAT</th>
+		<th rowspan="2">MASUK/PULANGPADA HARIYANGSAMA</th>
+		<th rowspan="2">JUMLAHHARIPERAWATAN(PH)</th>
+		<th colspan="{COLS_HC}">PERINCIAN HARI_RAWAT</th>
+		<th rowspan="2">ODC</th>		
+	</tr>
+	<tr>
+		<th>DIPULANGKAN</th>		
+		<th>PERMINTAANSENDIRI</th>	
+		<th>MELARIKANDIRI</th>	
+		<th>DIRUJUK</th>			
+		
+		<th>JUMLAH</th>
+		<th><48JAM</th>
+		<th>>48JAM</th>
+		<!-- BEGIN DYNAMIC BLOCK: hc1 -->
+		<th>{HOTEL_CLASS}</th>
+		<!-- END DYNAMIC BLOCK: hc1 -->
+		<!-- BEGIN DYNAMIC BLOCK: hc2 -->
+		<th>{HOTEL_CLASS}</th>
+		<!-- END DYNAMIC BLOCK: hc2 -->
+	</tr>
+	</thead>
+    <tbody>
+    	<tr>
+            <td colspan="48">&nbsp;</td>
+        </tr>
+    </tbody>
+</table>
+
+<div class="tableFoot">&nbsp;</div>
+</div>
+</form>
+<script type="text/javascript">
+	if(typeof tableScroll == 'function'){tableScroll('mainTable');}
+</script>
+<div style="display:{DISPLAY}" align="center">
+	<input type="button" name="button"  value="{CLOSE}" onClick="window.close();" />
+	&nbsp;&nbsp;  
+	<input type="button" name="Button" value="Save To Excel"  onClick="window.location.replace('?mod=report_per_day&m={m}&y={y}&is_excel=1&TMV2=059ad35324c679c6668229ec387e768c');">
+</div>
+
+<!-- end monthly_report_ri.html -->

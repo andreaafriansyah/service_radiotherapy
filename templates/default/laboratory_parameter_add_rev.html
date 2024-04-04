@@ -1,0 +1,180 @@
+<!-- start laboratory_parameter_add_rev.html -->
+<script language="javascript">
+
+
+</script>
+
+<h1>{TITLE_ADD}</h1>
+<form name="frm" action="?mod=laboratory_parameter_act" method="post" enctype="multipart/form-data" onsubmit="return chkform_addform(this)" />
+	<table width="100%">
+	<tr>
+		<td width="13%" class="label">
+			{NAMA_PARAM}		</td>
+		<td width="25%">
+			<input type="text" name="lpname" id="lpname" size="20" value="{VNAMA_PARAM}" style="width: 100%">		</td>
+		<td width="13%" class="label">&nbsp;</td>
+		<td width="25%" rowspan="3">
+            <div style="{DISP}">
+		      <select name="rsid[]" id="rsid" size="10" multiple style="width: 300px;height: 100px">
+                <!-- BEGIN DYNAMIC BLOCK: rowradio -->
+                <option value="{VALUE_RADIO_ID}" SELECTED>{VALUE_RADIO}</option>
+                <!-- END DYNAMIC BLOCK: rowradio -->
+              </select>
+							<br />
+							<a href="" onClick="select_param(event);">
+            {Set_parameter_lab}</a>							</td>
+           </div>
+		</tr>
+	<tr>
+	  <td class="label">{SATUAN} </td>
+	  <td><input type="text" name="lpsatuan" id="lpsatuan" size="20" value="{VSATUAN}" style="width: 100%" /></td>
+	  <td class="label">&nbsp;</td>
+	  </tr>
+	<!--tr>
+	  <td class="label"> </td>
+	  <td>
+        <textarea name="nreff" cols="60" rows="3" id="nreff" style="width: 100%">{VNREFF}</textarea>
+      </td>
+	  <td class="label">&nbsp;</td>
+	</tr-->
+		<tr>
+      <td class="label">{KETERANGAN} </td>
+      <td><textarea name="lpketerangan" cols="60" rows="3" wrap="VIRTUAL" style="width: 100%">{VLPKETERANGAN}</textarea></td>
+      <td class="label">&nbsp;</td>
+      <td width="25%">&nbsp;</td>
+	  </tr>
+      
+    <tr>
+      <td class="label">{LABGRUP} </td>
+      <td>{CBLABGRUP}</td>
+      <td class="label">&nbsp;</td>
+      <td width="25%">&nbsp;</td>
+    </tr>
+    <tr>
+      <td class="label">{ISTEST} </td>
+      <td><input type="checkbox" name="is_test" {TESTCEK} /></td>
+      <td class="label">&nbsp;</td>
+      <td width="25%">&nbsp;</td>
+    </tr>
+    <tr>
+      <td class="label">{ISHEADER} </td>
+      <td><input type="checkbox" name="is_header" {HEADCEK} /></td>
+      <td class="label">&nbsp;</td>
+      <td width="25%">&nbsp;</td>
+    </tr>
+    <tr>
+      <td class="label">{ISRUJUK} </td>
+      <td><input type="checkbox" name="is_rujukan" {RUJUKCEK} /></td>
+      <td class="label">&nbsp;</td>
+      <td width="25%">&nbsp;</td>
+    </tr>
+    <tr>
+	  <td class="label">{TIPEHASIL} </td>
+	  <td>
+        <select size="1" name="tipe_hasil">
+	       	<option value="1" {SEL1}>{Angka}</option>
+          <option value="2" {SEL2}>{Text}</option>
+          <option value="3" {SEL3}>{Negatif/Positif}</option>
+          <option value="4" {SEL4}>{Reaktif/NonReaktif}</option>
+        </select>
+      </td>
+	  <td class="label">&nbsp;</td>
+	  <td width="25%">&nbsp;</td>
+    </tr>
+    
+	</table>
+	<table width="100%">
+	<!-- BEGIN DYNAMIC BLOCK: row -->
+	<tr>
+		<td class="label" width="18%">
+			 {ROWTITLE}
+		</td>
+		<td>
+			<input type="text" name="{ROWNAME}" value="{ROWVALUE}">
+		</tr>
+		<!-- END DYNAMIC BLOCK: row -->
+</table>
+	<div class="tableTitle" style="margin:0">Parameter List For Saving</div>
+		<table width="100%">
+		<thead>
+		<th width="8%">
+ 			No.
+		</th>
+		<th width="12%">
+ 			{Kode_Item}
+		</th>
+		<th width="27%">
+ 			{Nama_Item}
+		</th>
+		<th width="9%">
+ 			{Jumlah}
+		</th>
+		<th width="22%">
+ 			{Satuan}
+		</th>
+        <th width="6%">&nbsp;</th>
+		</thead>
+		<!-- BEGIN DYNAMIC BLOCK: item_list -->
+		<tr>
+			<td>
+ 				{VNORM}&nbsp;
+			</td>
+			<td align="left">
+ 				{VKODE}&nbsp;
+			</td>
+			<td align="left">
+ 				{VITEM}&nbsp;
+			</td>
+			<td align="left">
+ 				{VJUMLAH}&nbsp;
+			</td>
+			<td>
+ 				{VSAT}&nbsp;
+			</td>
+			<td>
+				<input type="button" value="Remove" onclick="remove_item('{VNUM}');">
+			</td>
+		</tr>
+		<!-- END DYNAMIC BLOCK: item_list -->
+		</table>
+        <input type='hidden' name="pesan" value=" pesan item ">
+        <input type="hidden" name="action" value="{VACTION}">
+        <input type="hidden" name="lpid" value="{VLPID}">
+        <input type="submit" name="tambah" value="{TAMBAH}">
+        <input type="button" name="batal" id="batal" value="{BATAL}" onclick="window.location.replace('?mod=laboratory_parameter&{SID}')">
+        
+	</form>
+	<form name="frm_input" action="?mod=laboratory_parameter_add&{SID}&jml_col={VJML_COL}&jml_row={VJML_ROW}&action={VACTION}&lpid={VLPID}" method="post" enctype="multipart/form-data" style="width:300px; margin: 10px auto;">
+		<table width="100%">
+		<tr>
+			<td class="label" width="40%">
+				 {Kode_Item}
+			</td>
+			<td>
+				<input type="text" name="kode_brg" id="kode_brg" value="{VKODE}" onkeyup="this.value = this.value.toUpperCase();" onblur="if(frm_input.kode_brg.value!='')NewWindow('?mod=pharmacy_depot_item&cmd=popup_select_item_barang&{SID}&auto=t&keyw_sta=pr_o&keyw='+kode_brg.value, 'select_item', 500, 500, 'yes');frm_input.btninp.disabled=true;">
+				&nbsp; <input type='button' value=" ... " class='buttons' onclick="NewWindow('?mod=pharmacy_depot_item&cmd=popup_select_item_barang&auto=t&keyw_sta=pr_o&{SID}&keyw='+kode_brg.value, 'select_item', 500, 695, 'yes')">
+			</td>
+		</tr>
+		<tr>
+			<td class="label">
+				 {Jumlah}
+			</td>
+			<td>
+				<input type="text" name="qty" id="qty" value="{VQTY}">
+			</td>
+		</tr>
+		<tr>
+			<td class="label">
+				 {Satuan}
+			</td>
+			<td>
+				 {CBSAT}
+			</td>
+		</tr>
+		</table>
+				<input type="hidden" name="inp" value="{INSERT}">
+				<input type="hidden" name="action" value="{VACTION}">
+				<input type="hidden" name="lpid" value="{VLPID}">
+				<input type="button" name="btninp" value="{INSERT}" onclick="check_input(frm_input);" disabled>
+</form>
+<!-- end laboratory_parameter_add_rev.html -->

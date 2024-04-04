@@ -1,0 +1,91 @@
+<!-- start list_mutasi.html -->
+<div class="general-container">
+	<form method="post" name="myForm" id="myForm" action="index.php?mod=cssd&cmd=list_mutasi&{SID}" class="forms">
+        <input type="hidden" name="xls" value="">
+		<header>List Mutasi</header>
+
+		<div class="padding-10 form-bg">
+            <fieldset class="fot" id="showperiode" >
+                <div>
+                    <label class="float-fix">Periode</label>
+                    <input class="float" style="width: 30%;" type='text' class='textbox' name="startdate" value="{VSTART}" size='11' maxlength='10'>
+                    <span class="float fas fa-calendar append" style="margin-right: 10px;" onclick="return showCalendar('startdate', 'dd-mm-y')"></span>
+                    <input class="float" style="width: 30%;" type='text' class='textbox' name="enddate" value="{VEND}" size='11' maxlength='10'>
+                    <span class="float fas fa-calendar append" onclick="return showCalendar('enddate', 'dd-mm-y')"></span>
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>Kode Transfer</label>
+                    <input type="text" size="67" name="kd_transfer" value="{kd_transfer}" />
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>Kode / Nama Barang</label>
+                    <input type="text" size="67" name="key_name" value="{key_name}" />
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>Gudang Pengirim</label>
+                    {CMBGUDANG}
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>Gudang Tujuan</label>
+                    {CMBGUDANG_TUJUAN}
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <div class="left">
+<!--                <input class="btn btn-default" type="button" value="Ekspor Ke Excel" style="text-transform:none;"  onclick="myForm.xls.value='yes';this.form.action='?mod=cssd_noheader&cmd=list_mutasi&';myForm.submit();" />
+            <input class="btn btn-primary"  type="submit" style="text-transform:none;"  id="btn_search" name="btn_search" value="Cari" onclick="myForm.xls.value='';this.form.action='?mod=cssd&cmd=list_mutasi&';myForm.submit();"/>
+-->
+	    <!--input class="btn btn-default" onclick="location.replace('?mod=cssd&cmd=mutasi_cssd&')" style="text-transform:none;"  type="button" name="btn_add" value="Mutasi Barang" /-->
+	    </div>
+		<input class="btn btn-default" onclick="location.replace('?mod=cssd&cmd=mutasi_cssd&')"  type="button" name="btn_add" value="Mutasi Barang" />
+	    	<input class="btn btn-default" type="button" value="Ekspor Ke Excel"  onclick="myForm.xls.value='yes';this.form.action='?mod=cssd_noheader&cmd=list_mutasi&';myForm.submit();" />
+            <input class="btn btn-primary"  type="submit" style="text-transform:none;"  id="btn_search" name="btn_search" value="Cari" onclick="myForm.xls.value='';this.form.action='?mod=cssd&cmd=list_mutasi&';myForm.submit();"/>
+<!--
+                <input class="btn btn-default" onclick="location.replace('?mod=cssd&cmd=mutasi_cssd&')"  type="button" name="btn_add" value="Mutasi Barang" />
+-->   </footer>
+
+	</form>
+
+    <table width="100%" class="typ2">
+        <tr>
+            <th style="text-align: ;width: 10%">Kode Transfer</th>
+            <th style="text-align: ;width: 15%">Kode Asset</th>
+            <th style="text-align: ;width: 25%">Nama Barang</th>
+            <th style="text-align: ;width: 15%">Gudang Pengirim</th>
+            <th style="text-align: ;width: 15%">Gudang Penerima</th>
+            <th style="text-align: center;width: 15%">User / Tanggal Input</th>
+            <th style="text-align: center;">Fungsi</th>
+        </tr>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <tr>
+            <td style="text-align: ;">{vkode_mutasi}</td>
+            <td style="text-align: ;">{vkode_asset}</td>
+            <td style="text-align: ;">{vnama_item}</td>
+            <td style="text-align: ;">{vgudang_asal}</td>
+            <td style="text-align: ;">{vgudang_tujuan}</td>
+            <td style="text-align: center;">{vtgl_terima}</td>
+            <td style="text-align: center;display: "><input class="btn btn-small btn-default" type="button" value="Print Mutasi" name="btn_print" onclick="popFullScreen('print.php?mod=cssd_noheader&cmd=print_mutasi&kode_transfer={vkode_mutasi}','print_mutasi', 900, 800,'yes');" style="display: {disp_id};">&nbsp;<input class="btn btn-small btn-default" type="button" value="Cancel Mutasi" name="btn_print" onclick="konfirmasi('{vkode_mutasi}');" style="display: {disp_id};"></td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+    </table>
+</div>
+<script>
+function konfirmasi(kode){
+        var r = confirm("Apakah anda yakin akan cancel ?");
+        if (r == true) {
+        popFullScreen('print.php?mod=cssd_noheader&cmd=cancel_mutasi&kode_transfer='+kode+'','print_penerimaan', 900, 800,'yes');
+  } else {
+    return false;
+  }
+}
+</script>	
+<!-- end list_mutasi.html

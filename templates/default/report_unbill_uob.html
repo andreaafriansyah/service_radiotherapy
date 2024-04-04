@@ -1,0 +1,81 @@
+<!-- start report_unbill_uob.html -->
+<h1>{UNBILL REPORT}</h1>
+<FORM METHOD="POST" action="{ACTION}" name="login_form" style="width: 600px;" class="centered">
+  <table width="100%">
+    <tr> 
+      <td width="15%" class="label">{namehead}</td>
+      <td width="35%">
+      <input type="text" name="namerm" id="textfield" />      </td>
+      <td width="15%" class="label">{PERIODA}</td>
+      <td width="35%">
+      <input type=text  readonly="readonly" class=textbox name="startdate" value="{TGL}" size=11 maxlength=10> 
+    <img src="images/date_picker.gif" width="16"  align="top" onClick="return showCalendar('startdate', 'dd-mm-y')">
+	</td>
+	</tr>
+	<tr>
+	<td class="label">Jenis</td>
+	<td>
+	  <select name="is_inp" >
+			<option value="">ALL</option>
+		  <option value="f" {SELECT_F}>{OUTPATIENT}</option>
+		  <option value="t" {SELECT_T}>{INPATIENT}</option>
+		</select></td>
+      <td width="14%" class="label">Tanggal Masuk      </td>
+      <td width="11%"><span class="label">
+        <select name="orderx" >
+          <option value="ASC">ASC</option>
+          <option value="DESC">DESC</option>
+        </select>
+      </span></td>
+    </tr>
+  </table>
+  <input name="login_button" type="submit"  value=" {Tampil} " onClick="document.login_form.login_button.disabled=true;document.login_form.login_button.bgcolor='#ABB4CC';document.login_form.login_button.value='PLEASE WAIT ....';document.login_form.submit();">
+</FORM>
+
+<div class="listing">
+<table width="100%">
+<thead>
+  <tr>
+    <th width="5%" align="center" >{NO}</th>
+    <th width="5%" align="center" >{MRN}</th>
+    <th width="20%" align="center" >{NAME}</th>
+    <th width="10%" align="center" >{NOREG}</th>
+    <th width="10%" align="center" >{ADM DATE} / {TIME}</th>
+    <th width="30%" align="center" >{CORP CODE} </th>
+    <th align="center" >{WARD}</th>
+    <th align="center" >{TOTAL}</th>
+	<th width="20%">Notes</th>
+  </tr>
+  </thead>
+  <tbody>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+  	<td align="center">{NO}</td>
+    <td align="center">{VPID}</td>
+    <td>{NAME}</td>
+    <td align="center">{VNOREG}</td>
+    <td align="center">{ADM DATE}</td>
+    <td>{CORP CODE} </td>
+    <td>{WARD}</td>
+    <td align="right">{TOTAL}</td>
+	<td>
+		<a href="#" onclick="NewWindow('?mod=report_unbill_notes&cmd=change_bill_notes&regpid={VREGPID}&patient={VPATIENT}&no_reg={VNOREG}&check_out={VCHECKOUT}&bill_amount={VBILL}&baris={VBARIS}','Changes Bill Notes',500,310,'yes');return false;">
+			<img src="images/edit_modify.gif" />
+		</a> 
+		{VNOTES}
+	</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  </tbody>
+  <tfoot>
+  <tr>
+    <td colspan="7" align="right">{TOTAL} </td>
+    <td align="right">{VTOTAL}</td>
+	<td> &nbsp; </td>
+  </tr>
+  </tfoot>
+</table>
+<input type="button" value = "{Tutup}" onClick="JavaScript:window.close();"  >
+{SAVE_TO_EXCEL} {PRINT}
+</div>
+<!-- end report_unbill_uob.html -->

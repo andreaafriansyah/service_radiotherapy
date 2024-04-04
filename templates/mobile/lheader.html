@@ -1,0 +1,24 @@
+<script type="text/javascript">
+$(document).ready(function () {
+							
+	$(function() {
+			   
+		$('.srch').click(function() {
+			var url = $(this).attr('href');
+			$('#content').removeClass('current');
+			return false;
+		});
+
+		$('.logout').click(function() {
+			var url = $(this).attr('href');
+			$('.search').hide();
+			return true;
+		});
+
+	});
+	
+});
+</script>
+<div>
+	<img src="images/mobile/ui/logo.png" />
+</div>

@@ -1,0 +1,61 @@
+<!-- start lap_jml_pasien_lama_baru.html -->
+<h1>{Laporan Jumlah Pasien Lama Baru}</h1>
+<FORM METHOD="POST" action="?mod=lap_jml_pasien_lama_baru" name="frm" id="frm" style="width: 500px" class="centered">
+  <table width="100%">
+    <tr> 
+      <td class="label" width="20%">{Periode_Tanggal}</td>
+      <td>
+      
+      <input type="text" name="tgl1" id="tgl1" size="20" maxlength="10" readonly="readonly" value="{tgl1}" /> 
+    <img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl1', 'dd-mm-y')" />
+    &nbsp; - &nbsp; 
+    <input type="text" name="tgl2" id="tgl2" size="20" maxlength="10" readonly="readonly" value="{tgl2}" /> 
+    <img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl2', 'dd-mm-y')" />
+   
+      </td>
+    </tr>
+  </table>
+	<input name="tampil_button" type="submit"  value=" {Tampil} " >
+    <input type="button" name="button"  value="{Tutup}" onclick="window.close();" />
+</FORM>
+
+<div class="listing" style="display: {DTABEL};">
+<table width="100%">
+  <thead>
+  <tr align="center">
+    <th width="5%" rowspan="2">No.</th> 
+    <th width="19%" rowspan="2">{Bagian}</th>
+    <th colspan="2">{Jml_Pasien}</th>
+    <th width="12%" rowspan="2">{Total_Pasien}</th>
+    </tr>
+	<tr align="center"  >
+    <th width="7%">{Baru}</th>
+    <th width="9%">{Lama}</th>
+    </tr>
+  </thead>
+  <tbody>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr >
+    <td>{vno}&nbsp;</td> 
+    <td>{vbag}&nbsp;</td>
+    <td align="right">{jml_b}&nbsp;</td>
+    <td align="right">{jml_l}&nbsp;</td>
+    <td align="right">{vtotal_pasien}&nbsp;</td>
+    </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  <tr >
+    <td colspan="2" align="right">{Total}</td> 
+    <td align="right">{tb}&nbsp;</td>
+    <td align="right">{tl}&nbsp;</td>
+    <td align="right">{vall_total}&nbsp;</td>
+    </tr>
+  </tbody>
+<tfoot>
+    <tr> 
+      <td colspan="5">NB:<br />1. This Report Only Outpatient<br />2. This Report Base On Registration date </td>
+    </tr>
+ </tfoot>
+</table>
+{SAVE_TO_EXCEL}
+</div>
+<!-- End lap_jml_pasien_lama_baru.html -->

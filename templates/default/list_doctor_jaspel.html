@@ -1,0 +1,258 @@
+<!-- start list_doctor_jaspel.html -->
+
+<script type="text/javascript">
+  
+$(document).ready(function() {
+    $("#checkbox_all_op").change(function(){
+        var id_sum = MWJ_findObj('amsid_sum');
+        if($(this).is(':checked')){
+            var no = 1;
+            $("input:checkbox[class=op_checkbox]").each(function() {
+                $(this).attr('checked', "checked");
+                if($("#amsid_op_"+no).is(':disabled')){
+                    $("#amsid_op_"+no).attr('checked', false);
+                } 
+                no++;
+            });
+
+        }else{
+            $("input:checkbox[class=op_checkbox]").each(function() {
+                $(this).attr('checked', false);
+            });
+        }   
+    });
+
+    $("#checkbox_all_ip").change(function(){
+        var id_sum = MWJ_findObj('amsid_sum');
+        if($(this).is(':checked')){
+            var no = 1;
+            $("input:checkbox[class=ip_checkbox]").each(function() {
+                $(this).attr('checked', "checked");
+                if($("#amsid_ip_"+no).is(':disabled')){
+                    $("#amsid_ip_"+no).attr('checked', false);
+                } 
+                no++;
+            });
+        }else{
+            $("input:checkbox[class=ip_checkbox]").each(function() {
+                $(this).attr('checked', false);
+            });
+        }   
+    });
+});
+
+
+
+
+function check_form(act)
+{
+    //alert(act);return false;
+    var stop = false;
+    var jml_row_all = 0;
+    var jml_chk_all = 0;
+    
+    var tblList       = document.getElementById("tbl_jaspel_op");
+    var tblBody       = tblList.tBodies[0];
+    var lastRow       = tblBody.rows.length;
+    
+    for(var i=1;i<=lastRow;i++) {
+        if ($("#amsid_op_"+i).is(":checked")){
+            jml_chk_all = jml_chk_all + 1;
+
+            if($("#tarif_inacbgs_op_"+i).val() <= 0 && act=='add'){
+                alert('Tarif INACBGs nol ! (No:'+i+')');
+                return false;
+            }
+        }
+    }
+
+    var tblList2       = document.getElementById("tbl_jaspel_ip");
+    var tblBody2       = tblList2.tBodies[0];
+    var lastRow2       = tblBody2.rows.length;
+    
+    for(var i=1;i<=lastRow2;i++) {
+        if ($("#amsid_ip_"+i).is(":checked")){
+            jml_chk_all = jml_chk_all + 1;
+
+            if($("#tarif_inacbgs_ip_"+i).val() <= 0 && act=='add'){
+                alert('Tarif INACBGs nol ! (No:'+i+')');
+                return false;
+            }
+        }
+    }
+
+    jml_row_all = lastRow + lastRow2;
+
+    if(jml_row_all > 0){
+
+        stop==false;
+        var chk_data = jml_row_all - jml_chk_all;
+
+        if(jml_chk_all > 0){
+            stop==false;
+        }else{
+            stop = true;
+            alert('Tidak ada data yang di pilih !');
+        }
+
+    }else{
+        stop = true;
+    }
+    
+    if(stop==false){
+      //alert('lanjut');
+      $("#myform").append('<input type="hidden" name="save" value="1">');
+      $("#act").val(act);
+      $("#myform").submit();
+    }else{
+      alert('Silahkan pilih data yang akan disimpan.');
+      return false;
+    }
+}
+
+</script>
+
+<h1>{{AP DOKTER BPJS}}</h1>
+
+<form method="post" action="?mod=doctor_ap&cmd=list_doctor_jaspel&{SID}" enctype="multipart/form-data" name="login_form"  class="forms">
+<input type="hidden" name="tampil" id="tampil" value="t" />
+<header>
+{{Lihat Akun Pembayaran}}
+</header>
+<table width="100%">
+    <tr>
+      <td class="label" width="12%" nowrap="nowrap">{{A/P Doctor Date}}</td>
+      <td width="38%">
+        <input type=text class=box name="sdate" value="{SDATE}" size=11 maxlength=10 onchange="changeList(login_form);" /> 
+        &nbsp; <img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('sdate', 'dd-mm-y')" /> dd-mm-yyyy
+        &nbsp;&nbsp;{{sampai}}&nbsp;&nbsp;
+        <input type=text class=box name="edate" value="{EDATE}" size="11" maxlength="10" onchange="changeList(login_form);" /> 
+        &nbsp; <img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('edate', 'dd-mm-y')" /> dd-mm-yyyy   
+      </td>
+      <td class="label" width="12%" nowrap="nowrap">Reg. Type </td>
+      <td width="38%">{CBREGTYPE}</td>
+    </tr>
+    <tr >
+      <td class="label" nowrap="nowrap">{{Doctor}}</td>
+      <td>{CB_DOC}
+        <input type="hidden" name="cbiid" id="cbiid" value="{cbiid}" />
+        <input type="hidden" name="tax_rate" value="{tax_rate}" />  
+      </td>
+      <td class="label" nowrap="nowrap">{{Status Proses}}</td>
+      <td>{VPAY_STATUS}</td>
+    </tr>
+</table>
+<input name="login_button" type="submit"  value=" {{Submit}} " onclick="document.login_form.login_button.disabled=true;document.login_form.login_button.bgcolor='#ABB4CC';document.login_form.login_button.value='PLEASE WAIT ....';document.login_form.tampil.value='1';document.login_form.submit();" class="btn btn-primary" /> 
+</form>
+
+
+<form method="post" action="?mod=doctor_ap&cmd=act_doctor_jaspel&dr_id={VDRID}&{SID}" enctype="multipart/form-data" name="myform" id="myform" class="forms">
+  <header>
+    <div class="search-toggle">
+      {TGLAP} {VDOKTER}
+      <a class="fas fa-question-circle"></a>
+    </div>
+    {{DATA BIAYA PEMERIKSAAN DOKTER}}
+  </header>
+
+  <table width="2000" id="scrolled" class="typ1 strp noborder noshadow">
+      <thead class="multi-header"> 
+        <tr>
+            <th width="25" rowspan="2" align="center" valign="middle">No.</th>
+            <th width="25"  rowspan="2" align="center" valign="middle">
+              <input type="checkbox" name="checkbox" value="checkbox" onClick="cek_all(this);" />
+            </th>
+            <th width="250"  rowspan="2" align="center" valign="middle">{Nama_Pasien}</th>
+            <th width="250"  rowspan="2" align="center" valign="middle">{No.REG}</th>
+            <th width="100" rowspan="2" align="center" valign="middle">{No.Bill}</th>
+        <th width="100" rowspan="2" align="center" valign="middle">Kelas BPJS</th>  
+          <th width="80" rowspan="2" align="center" valign="middle">{Bill_Date}</th>
+              <th width="250" rowspan="2" align="center" valign="middle">{Penjamin}</th>
+            <th width="80" rowspan="2" align="center" valign="middle">{Total_Biaya_Dokter}</th>
+            <th width="80" rowspan="2" align="center" valign="middle">{Biaya_Dokter_Dan_Rs}</th>
+            <th width="80" rowspan="2" align="center" valign="middle">{TipeDiskon}</th>
+            <th width="80" rowspan="2" align="center" valign="middle">{JenisDiskon}</th>
+            <th width="80" rowspan="2" align="center" valign="middle">{RealFeeDoctor}</th>
+            <th align="center" valign="middle" colspan="5">{Status_Pembayaran}</th>
+            <th width="150" rowspan="2" align="center" valign="middle">{Fungsi}</th>
+      </tr>
+      <tr>
+        <th width="80">{Bill_Total}</th>
+        <th width="80">{Total_INACBG}</th>
+        <th width="80">{Total_Payment}</th>
+        <th width="50">{{Tgl AR Payment}}</th>
+        <th width="50">%</th>
+      </tr>
+      </thead>
+      <tbody>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <tr>
+        <td align="center">{VNO}</td>
+        <td align="center">
+          <input name="bpid[{BPID}]" id="bpid{VNO}" type="checkbox" class="small_checkbox" value="{BPID}" onclick="checkBpid();" {DISABLE_TRANS} />
+          <input name="pid[{BPID}]" id="pid_{VNO}" type="hidden"  value="{DOC_ID}" />
+          <input name="amount[{BPID}]" id="amount_{VNO}" type="hidden"  value="{VSUB_DOC2}" />
+          <input name="amount_gross[{BPID}]" id="amount_gross_{VNO}" type="hidden"  value="{VDRRS2}" />
+          <input name="inacbg[{BPID}]" id="inacbg_{VNO}" type="hidden" value="{VINACBG}" />
+          <input name="diskon[{BPID}]" id="diskon_{VNO}" type="hidden" value="{v_diskon}" />
+          <input name="real_fee[{BPID}]" id="real_fee_{VNO}" type="hidden" value="{VRealFeeDoctor}" />
+          <input name="sisa[{BPID}]" id="sisa_{VNO}" type="hidden" value="{VSisaFee}" />
+          <input name="regpid[{VNO}]" id="regpiid[{VNO}]" type="hidden"  value="{REGPID}" />
+          <input name="cekBPID[{BPID}]" id="cekBPID{BPID}" type="hidden"  value="{VNO}" />
+          <input name="noreg[{BPID}]" id="noreg{BPID}" type="hidden"  value="{VREG}" />
+        </td>
+        <!-- <td align="center">{VRM}</td> -->
+        <td>
+          <strong>
+          {VNAME}
+          <span class="text-danger">{VRM}</span>
+          </strong>
+        </td>
+        <!-- <td align="center">{VRT}</td> -->
+        <!-- <td>{VDPJP}</td> -->
+        <td>
+          <strong>
+          {VRT} - {VREG}
+          <span class="text-danger">{VDPJP}</span>
+          </strong>
+        </td>
+        <td>{VBILL}</td>
+        <td>{VKELAS_TANGGUNGAN}</td>
+        <td align="center">{VBILL_DATE}</td>
+        <td>{VPENJAMIN}</td>
+        <td align="right">{VSUB_DOC}</td>
+        <td align="right">{VDRRS}</td>
+        <td align="center">{VJenisDiskon}</td>
+        <td align="center" id="tipe_fee_doctor_{IDX}"></td>
+        <td align="right"><span id="real_fee_doctor_{IDX}">{VRealFeeDoctor2}</span></td>
+        <td align="right">{VSUB}</td>
+        <td align="right">{VTOT_INACBG}</td>
+        <td align="right">{VPAYMENT}</td>
+        <td align="center">{VTGLPAYAR}</td>
+        <td align="center">{VPERCENT}</td>
+        <td align="center">
+          {IMG}
+          <a href="?mod=keuangan_dpay_popup&cmd=list_payment_detail&doctor_id={DOC_ID}&pid={PID}&billid={BPID}&regpid={REGPID}&d={D}&m={M}&y={Y}&d2={D2}&m2={M2}&y2={Y2}&{SID}" onClick="NewWindow(this.href,'Detail',750,500,'yes');return false;"><img src="images/icon/tindakan.gif" alt="Lihat Detail Komponen Biaya" width="27" height="17"  align="absmiddle"></a>
+          <a href="{VLINK}" onClick="popFullScreen(this.href);return false;"><img src="images/documents.gif" alt="Lihat Semua Tagihan" align="absmiddle"></a>
+          {VEDIT_DOKTER}
+        </td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+        <tfoot>
+        <tr>
+        <td align="right" colspan="9"><strong>{VDOC_TOTAL}</strong></td>
+        <td align="right"><strong>{VDOCRS_TOTAL}</strong></td>
+        <td align="right" colspan="3"><strong>{VTOTAL_FEE_DOKTER}</strong></td>
+        <td align="right" colspan="1"><strong>{VSUBTOTAL}</strong></td>
+        <td align="right"><strong>{VSUBTOTAL_INACBG}</strong></td>
+        <td align="right"><strong>{VSUBPAYMENT}</strong></td>
+        <td align="center" colspan="3">&nbsp;</td>
+        </tr>
+      </tfoot>
+  </table>
+
+    <input type="button" name="btn_create_jaspel" value="{{Create Jaspel}}" onclick="check_form('add');" />
+</form>
+
+<!-- end list_doctor_jaspel.html

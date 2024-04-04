@@ -1,0 +1,116 @@
+<!-- start bill_pasien_kwitansi -->
+        <table width="380"   cellpadding="4" class="AllTableBorder">
+          <tr> 
+            <td width="681" align="center" class="linebuttom">{COMNAME}<br>
+{COMADDR}<br>
+{COMPHONE}<br> &nbsp; 
+            </td>
+          </tr>
+          <tr> 
+            <td height="40" align="center" class="garis">* INVOICE PEMBAYARAN 
+              *<br>
+              No. Tagihan : {NKW}<br>
+              No. Pembayaran : {NKP}
+            </td>
+          </tr>
+          <tr align="center"> 
+            <td height="15" class="linebuttom">
+              <table width="100%"  cellspacing="0" >
+                <tr> 
+                  <td width="30%">Nama Pasien</td>
+                  <td width="70%">: {NAMA}</td>
+                </tr>
+                <tr> 
+                  <td>No. Rekam Medis</td>
+                  <td>: {NOPID}</td>
+                </tr>
+                <tr> 
+                  <td>No. Registrasi</td>
+                  <td>: {NOREG}</td>
+                </tr>
+                <tr> 
+                  <td>Alamat</td>
+                  <td>: {ADDR}</td>
+                </tr>
+                <tr> 
+                  <td>Tanggal Periksa</td>
+                  <td>: {REGDATE}</td>
+                </tr>
+                <tr> 
+                  <td>Dokter</td>
+                  <td>: {DOKTER}</td>
+                </tr>
+                <tr> 
+                  <td>Petugas Kasir</td>
+                  <td>: {OLEH}</td>
+                </tr>
+              </table></td>
+          </tr>
+          <tr align="center"> 
+            <td class="garis">
+              <table width="100%"   >
+                <tr> 
+                  <td width="5%" align="center" class="linebuttom">No</td>
+                  <td width="60%" class="linebuttom">&nbsp;&nbsp;&nbsp;JENIS PELAYANAN</td>
+                  <td width="35%" align="right" class="linebuttom">HARGA</td>
+                </tr>
+<!-- BEGIN DYNAMIC BLOCK: row -->
+{BSUBTITLE}
+                <tr> 
+                  <td align="right">{BNUM}.</td>
+                  <td>&nbsp;&nbsp;&nbsp;{BTITLE}</td>
+                  <td align="right">{BAMOUNT}&nbsp;&nbsp;</td>
+                </tr>
+<!-- END DYNAMIC BLOCK: row -->
+<!--
+                <tr> 
+                  <td align="right">++</td>
+                  <td>&nbsp;&nbsp;&nbsp;SUB TOTAL</td>
+                  <td align="right">{SUBTOT}&nbsp;&nbsp;</td>
+                </tr>
+
+                <tr> 
+                  <td align="right" class="linebuttom">++</td>
+                  <td class="linebuttom">&nbsp;&nbsp;&nbsp;PAJAK</td>
+                  <td align="right" class="linebuttom">&nbsp;&nbsp;</td>
+                </tr>
+-->
+                <tr> 
+                  <td align="right" class="garis">&nbsp;</td>
+                  <td class="garis">&nbsp;&nbsp;&nbsp;TOTAL TAGIHAN</td>
+                  <td align="right" class="garis">{TOTBAYAR}&nbsp;&nbsp;</td>
+                </tr>
+<!-- BEGIN DYNAMIC BLOCK: pay -->                
+                <tr> 
+                  <td align="right" class="linebuttom">**</td>
+                  <td height="25" class="linebuttom"> &nbsp;&nbsp;&nbsp;{JENIS_BAYAR} {NUM} [{TGLBAYAR}]</td>
+                  <td align="right" class="linebuttom">{SUBBAYAR}&nbsp;&nbsp;</td>
+                </tr>
+<!-- END DYNAMIC BLOCK: pay -->                
+                <tr> 
+                  <td align="right" class="garis">&nbsp;</td>
+                  <td class="garis">&nbsp;&nbsp;&nbsp;SISA TAGIHAN</td>
+                  <td align="right" class="garis">{SISA}&nbsp;&nbsp;</td>
+                </tr>
+
+<!-- BEGIN DYNAMIC BLOCK: back -->                
+                <tr> 
+                  <td align="right" class="garis">&nbsp;</td>
+                  <td class="garis">&nbsp;&nbsp;&nbsp;PENGEMBALIAN UANGMUKA</td>
+                  <td align="right" class="garis">{BACKDEP}&nbsp;&nbsp;</td>
+                </tr>
+<!-- END DYNAMIC BLOCK: back -->                
+
+              </table>
+              <br> </td>
+          </tr>
+          <tr align="center"> 
+            <td class="garis">{BELUM} L U N A S</td>
+          </tr>
+          <tr> 
+            <td align="center">{TANGGAL} <br> <br>
+{OLEH}<br> <br>
+              * Terima kasih atas kepercayaan anda * </td>
+          </tr>
+        </table>
+<!-- end bill_pasien_kwitansi -->

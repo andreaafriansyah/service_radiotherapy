@@ -1,0 +1,37 @@
+<HTML>
+<HEAD>
+<TITLE>Control Panel</TITLE>
+<script>
+var bSwitch=false;
+function changeSwitch(){
+	if(bSwitch){
+		document.all("switchPoint").src="../../images/midarrow.gif";
+		bSwitch=false;
+	}else{
+		document.all("switchPoint").src="../../images/midarrow2.gif";
+		bSwitch=true;
+	}
+}
+</script>
+</HEAD>
+<BODY leftmargin="0" topmargin="0" marginwidth="0" marginheight="0">
+<TABLE height="100%" cellSpacing=0 cellPadding=0 border=0>
+  <TBODY> 
+  <TR>
+	  <TD bgColor="#B15DAB">
+	  	<center>
+	    <img src="../../images/space.gif" align="top" width="6" height="230"><br>
+    	<FONT style="FONT-SIZE: 9pt; CURSOR: hand; COLOR: #000000; FONT-FAMILY: Webdings">
+	    <SPAN title="Show / Hide Panel">
+    	<img id="switchPoint" onClick="parent.toggleLeft();changeSwitch();" src="../../images/midarrow.gif">
+    </SPAN> 
+    </FONT>
+		</center>
+    </TD>
+  </TR>
+  </TBODY>
+</TABLE>
+</BODY>
+
+</HTML>
+ 

@@ -1,0 +1,42 @@
+<!-- start pharmacy_depot_detail_stok -->
+
+<h1>{DETAIL_STOK_OBAT} {VNMBRG}</h1>
+<div class="listing">
+<table width="100%"   >
+<thead align="center"> 
+    <th width="10%" >{Kode_Item}</font></td>
+    <th width="47%" >{Nama_Ruangan}</td>
+    <th width="17%" >Expired</td>
+    <th width="13%" >{Jumlah}</td>
+    <th width="13%" >&nbsp;{Fungsi}</td>
+</thead>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr align="center" onmouseout="this.style.backgroundColor='{BG}'" onmouseover="this.style.backgroundColor='#E0E4E4'" style="BACKGROUND-COLOR:{BG}"> 
+    <td align="left">{VKODE}</td>
+    <td style="padding: 0 0 0 20px ;"align="left">{VRUANGAN}</td>
+    <td align="center">{VEXP}</td>
+    <td align="center">{VJUMLAH}</td>
+	<td align="center"><!--{ADJ}--></td>
+    <!--<td align="center"><input type=button class=buttons value="delete" onClick="if(window.confirm('Anda akan menghapus item ini ?'))window.location.replace('?mod=pharmacy_depot&cmd=delete_item&strid={VSTRID}&kode_brg={VKODE}&{SID}');"></td>-->
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  <tr> 
+    <td align="left"></td>
+    <td align="left"></td>
+    <td align="center">{SUMVEXP}</td>
+    <td align="center">{SUMVJUMLAH}</td>
+	<td align="center"><!--{ADJ}--></td>
+    <!--<td align="center"><input type=button class=buttons value="delete" onClick="if(window.confirm('Anda akan menghapus item ini ?'))window.location.replace('?mod=pharmacy_depot&cmd=delete_item&strid={VSTRID}&kode_brg={VKODE}&{SID}');"></td>-->
+  </tr>
+  
+  {KOSONG}
+</table> 
+</div>
+<br />
+{PREVNEXT}<br />
+<center>
+<!--	<input name="close" type="button" onClick="window.opener.location.replace('?mod=pharmacy_depot&cmd=list_stok&kel_brg={KEL_BRG}&kode_ruang={KODE_RUANG}&{SID}');window.close();" value="TUTUP" >
+-->
+<input name="close" type="button" onclick="window.close();" value="{TUTUP}" />
+</center>
+<!-- end pharmacy_depot_detail_stok -->

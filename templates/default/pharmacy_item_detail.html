@@ -1,0 +1,197 @@
+<!-- start pharmacy_item_detail.html -->
+<script language="JavaScript">
+
+	function chkform_addform(frm)
+	{
+		if ((!checkBlank(frm.itname))||(!checkBlank(frm.item_code))) return false;
+		if (frm.icid.length==0) 
+		{
+			alert('Kategori Item Belum Dipilih!'); return false;
+		}
+		if (frm.mfpid.length==0) 
+		{
+			alert('Vendor Produk Belum Dipilih!'); return false;
+		}
+		return true;
+	}
+	function ganti_kategori()
+	{		
+		var arr_icid = new Array({ARR_ICID});
+		var selval = document.frm.itid.selectedIndex;
+		var maxlist = document.frm.icid.options.length;
+		var newE;
+		
+		for (i=0;i<maxlist;i++)
+		{
+			document.frm.icid.options.remove(0);
+		}
+		for (i=0;i<arr_icid.length;i++)
+		{			
+			if (selval==0)
+			{
+				newE = document.createElement("OPTION");
+				newE.text = arr_icid[i][1];
+				newE.value = arr_icid[i][2];
+				document.frm.icid.options.add(newE);
+			}
+			else
+			{
+				if (document.frm.itid.options[selval].value==arr_icid[i][0]) 
+				{
+					newE = document.createElement("OPTION");
+					newE.text = arr_icid[i][1];
+					newE.value = arr_icid[i][2];
+					document.frm.icid.options.add(newE);
+				}
+			}
+		}		
+	}
+	function ganti_vendorprod()
+	{		
+		var arr_mfpid = new Array({ARR_MFPID});
+		var selval = document.frm.mfid.selectedIndex;
+		var maxlist = document.frm.mfpid.options.length;
+		var newE;
+		
+		for (i=0;i<maxlist;i++)
+		{
+			document.frm.mfpid.options.remove(0);
+		}
+		for (i=0;i<arr_mfpid.length;i++)
+		{			
+			if (selval==0)
+			{
+				newE = document.createElement("OPTION");
+				newE.text = arr_mfpid[i][1];
+				newE.value = arr_mfpid[i][2];
+				document.frm.mfpid.options.add(newE);
+			}
+			else
+			{
+				if (document.frm.mfid.options[selval].value==arr_mfpid[i][0]) 
+				{
+					newE = document.createElement("OPTION");
+					newE.text = arr_mfpid[i][1];
+					newE.value = arr_mfpid[i][2];
+					document.frm.mfpid.options.add(newE);
+				}
+			}
+		}		
+	}
+</script>
+<form action="?mod=pharmacy_act_item_detail&itemid={ITEMID}&itid={ITID}&gpid={GPID}" method="post" enctype="multipart/form-data" name="frm" onSubmit="return chkform_addform(this)">
+<table width="100%"   >
+	<tr>		
+    <td bgcolor="#677E88"></td>
+  </tr>
+	<tr>		
+    <td bgcolor="#677E88"><img src="images/icon/i07_1.gif" width="16" align="absmiddle"> 
+      <font color="#FFFFFF">{ITEM}</font> </td>
+	</tr>
+	<tr>		
+    <td bgcolor="#677E88"></td>
+	</tr>
+	<tr>
+		<td bgcolor="#F3F3F8">{PESAN}</td>
+	</tr>
+</Table>
+<table width="100%"   >
+    <tr bgcolor="#E1E2FB"> 
+      <td width="255" bgcolor="EAF6EC"><div align="left">{TIPE_ITEM}: </div></td>
+			<td bgcolor="#EEEEEE">{VTIPEITEM}</td>
+		</tr>
+		<tr bgcolor="#E1E2FB"> 
+			<td width="255" bgcolor="EAF6EC"><div align="left">{KATEGORI_ITEM}: </div></td>
+			<td width="352" bgcolor="#EEEEEE">{VKATEGORI_ITEM}*</td>
+		</tr>
+		<tr bgcolor="#E1E2FB"> 
+			<td width="255" bgcolor="EAF6EC"><div align="left">{VENDOR_ITEM}: </div></td>
+			<td width="352" bgcolor="#EEEEEE">{VVENDOR}</td>
+		</tr>
+		<tr bgcolor="#E1E2FB"> 
+			<td width="255" bgcolor="EAF6EC"><div align="left">{VENDORPROD_ITEM}: </div></td>
+			<td width="352" bgcolor="#EEEEEE">{VVENDOR_PROD}*</td>
+		</tr>
+    <tr bgcolor="#E1E2FB"> 
+      <td width="255" bgcolor="EAF6EC"><div align="left">{ITEM_NAME}: </div></td>
+      <td width="352" bgcolor="#EEEEEE"> <input type="text" name="itname"  value="{VITNAME}">
+        * </td>
+    </tr>
+    <tr bgcolor="#E1E2FB"> 
+      <td bgcolor="EAF6EC"><div align="left">{ITEM_CODE}: </div></td>
+      <td bgcolor="#EEEEEE"> <input type="text" name="item_code"    value="{VITEM_CODE}">
+        * </td>
+    </tr>
+    <tr bgcolor="#E1E2FB"> 
+      <td bgcolor="EAF6EC"><div align="left">{ITEM_ALIAS}: </div></td>
+      <td bgcolor="#EEEEEE"> <input type="text" name="item_alias"    value="{VITEM_ALIAS}"> 
+      </td>
+    </tr>
+    <tr bgcolor="#E1E2FB"> 
+      <td bgcolor="EAF6EC"><div align="left">{ITEM_SERIALNUM}: </div></td>
+      <td bgcolor="#EEEEEE"> <input type="text" name="item_serialnum"    value="{VITEM_SERIALNUM}"> 
+      </td>
+    </tr>
+    <tr bgcolor="#E1E2FB"> 
+      <td bgcolor="EAF6EC"><div align="left">{ITEM_DESCRIPTION}: </div></td>
+      <td bgcolor="#EEEEEE"> <input type="text" name="item_detail"    value="{VITEM_DESCRIPTION}"> 
+      </td>
+    </tr>
+    <tr bgcolor="#E1E2FB"> 
+      <td bgcolor="EAF6EC"><div align="left">{STDPACK}: </div></td>
+      <td bgcolor="#EEEEEE"> <input type="text" name="stdpack"    value="{VSTDPACK}"> 
+      </td>
+    </tr>
+    <tr bgcolor="#E1E2FB"> 
+      <td bgcolor="EAF6EC"><div align="left">{STDPACK_PRICE}: </div></td>
+      <td bgcolor="#EEEEEE"> <input type="text" name="stdpack_price"    value="{VSTDPACK_PRICE}"> 
+      </td>
+    </tr>
+    <tr bgcolor="#E1E2FB"> 
+      <td bgcolor="EAF6EC"><div align="left">{SMALLPACK}: </div></td>
+      <td bgcolor="#EEEEEE"> <input type="text" name="smallpack"    value="{VSMALLPACK}"> 
+      </td>
+    </tr>
+    <tr bgcolor="#E1E2FB"> 
+      <td bgcolor="EAF6EC"><div align="left">{SMALLPACK_PRICE}: </div></td>
+      <td bgcolor="#EEEEEE"> <input type="text" name="smallpack_price"    value="{VSMALLPACK_PRICE}"> 
+      </td>
+    </tr>
+    <tr bgcolor="#E1E2FB"> 
+      <td bgcolor="EAF6EC"><div align="left">{SMALLTO_STD}: </div></td>
+      <td bgcolor="#EEEEEE"> <input type="text" name="smallto_std"    value="{VSMALLTO_STD}"> 
+      </td>
+    </tr>
+    <tr bgcolor="#E1E2FB"> 
+      <td bgcolor="EAF6EC"><div align="left">{MIN_ORDER}: </div></td>
+      <td bgcolor="#EEEEEE"> <input type="text" name="min_order"    value="{VMIN_ORDER}"> 
+      </td>
+    </tr>
+    <tr bgcolor="#E1E2FB"> 
+      <td bgcolor="EAF6EC"><div align="left">{REORDER}: </div></td>
+      <td bgcolor="#EEEEEE"> <input type="text" name="reorder"    value="{VREORDER}"> 
+      </td>
+    </tr>
+    <tr bgcolor="#E1E2FB"> 
+      <td bgcolor="EAF6EC"><div align="left">{LAST_PRICE}: </div></td>
+      <td bgcolor="#EEEEEE"> <input type="text" name="last_price"    value="{VLAST_PRICE}"> 
+      </td>
+    </tr>
+    <tr bgcolor="#E1E2FB"> 
+      <td bgcolor="EAF6EC"><div align="left">{IS_ASSY}: </div></td>
+      <td bgcolor="#EEEEEE"> <input type="radio" name="is_assy" value="t"{PILIH_AT}>
+        Ya&nbsp;&nbsp; <input type="radio" name="is_assy" value="f"{PILIH_AF}>
+        Tidak </td>
+    </tr>
+    <tr bgcolor="#E1E2FB"> 
+      <td bgcolor="EAF6EC"><div align="left">{IS_VALID}: </div></td>
+      <td bgcolor="#EEEEEE"> <input type="radio" name="is_valid" value="t"{PILIH_VT}>
+        Ya&nbsp;&nbsp; <input type="radio" name="is_valid" value="f"{PILIH_VF}>
+        Tidak </td>
+    </tr>
+  </table>  
+  <br>
+	<input type="button" name="kembali"  value="{KEMBALI}" onClick="window.history.back(-1)">
+  <input name="submit" type=submit  value="{SUBMIT}">
+</form>
+<!-- end pharmacy_item_detail.html -->

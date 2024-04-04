@@ -1,0 +1,35 @@
+<!-- start rekam_medis_lap_mergerm_excel.html -->
+<h1>{JUDUL}</h1>
+
+
+<div class="listing">
+<div style="border: 1px solid #99BBE8; border-bottom: none; background: #fff;">
+<table width="100%">
+  <thead>
+    <tr> 
+      <th align="center" >{No}</th>
+      <th align="center" >{No.RM_aktif}</th>
+      <th align="center" >{Nama_Pasien} </th>
+      <th align="center" >{No.RM_nonaktif} </th>
+      <th align="center" >{TGL_MERGE} </th>
+      
+    </tr>
+   	</thead>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr> 
+      <td align="center">{VNO}</td>
+      <td align="center">{VNORM_aktif}</td>
+      <td>{VNAMA}</td>
+      <td align="center">{VNORM_NONAKTIF}</td>
+      <td align="center">{VTGL_MERGE}</td>
+      
+      
+    </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+  </table> 
+  </div>
+ 
+  <br />
+  <input type="button" value="Close" onClick="window.close()" style="display: none;" />
+</div>
+<!-- end rekam_medis_lap_mergerm_excel.html -->

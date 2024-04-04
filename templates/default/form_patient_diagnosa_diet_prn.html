@@ -1,0 +1,55 @@
+<!-- start form_patient_diagnosa_diet_prn.html --> 
+<script language="javascript">
+function printPage() 
+{ 	
+	document.getElementById('divButtons').style.display='none'; 
+	window.print();
+    document.getElementById('divButtons').style.display='';
+	return false;
+} 
+
+</script>
+<div class="print_function" id="divButtons">
+  <input name="button2" type="button"  onclick="printPage();" value = "Print"  />
+  <input type="button" value = "Tutup" onClick="JavaScript:window.close();"  >
+</div>
+
+<div class="print">
+<h1>
+	<div>
+  {V_COMP_CITY}, {V_NOW}
+  	<span>{TITLE}</span>
+  </div>
+  {PASIEN}
+  <!--<span>{JT}</span>-->
+  <span>NORM  : {NORM}</span>
+  <span>NOREG : {NOREG}</span>
+</h1>
+<table width="100%">
+<tr> 
+	<th width="5%" align="center" >{No.}</th>
+	<th width="10%" align="center" >{Date}</th>
+	<th width="10%" align="center" >{Time}</th>
+	<th width="20%" align="center" >&nbsp;{Diagnosa}</th>
+	<th width="20%" align="center" >&nbsp;{Diet}</th>
+	<th width="12%" align="center" >{Keterangan}</th>
+	<th width="12%" align="center" >{Status}</th>
+	<th width="10%" align="center" >{USERE}</th>
+</tr>
+<!-- BEGIN DYNAMIC BLOCK: row -->
+<tr> 
+	<td align="center">{NO}</td>
+	<td align="center">{DATE}</td>
+	<td align="center">{TIME}</td>
+	<td>{DIAG}</td>
+	<td>{DIET}</td>
+	<td align="center">{KET}</td>
+	<td align="center">{STATUS}</td>
+	<td align="center">{VUSERE}</td>
+</tr>
+<!-- END DYNAMIC BLOCK: row -->
+<tfoot>
+</tfoot>
+</table>
+</div>
+<!-- end form_patient_diagnosa_diet_prn.html -->

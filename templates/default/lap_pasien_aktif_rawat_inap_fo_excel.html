@@ -1,0 +1,56 @@
+<!-- start lap_pasien_aktif_rawat_inap_excel.html -->
+<h2>{Laporan_aktif_pasien_rawat}</h2>
+<h3>{date}</h3>
+<h3>{penjaminnya}</h3>
+<h3>{Kelasnya}</h3>
+<table  width="97%"   cellspacing="0"  >
+  <thead>
+    <tr align="center"  >
+      <th width="5%">No.</th>
+      <th width="14%">{No.Rm}</th>
+      <th width="15%" height="24"> {Tipe Visit}</th>
+      <th width="25%">{Nama_Pasien} </th>
+      <th>No. Telp</th>
+      <th>{NAME_FAM}</th>
+      <th width="13%">{penanggung}</th>
+      <th width="13%">{Sex}</th>
+      <th width="13%">{Umur}</th>
+      <th width="13%">Tgl. Registrasi</th>
+      <th width="12%">{Dokter}</th>
+      <th>{PENJAMIN}</th>
+      <th width="16%" {VDISP_CRM}>{Diagnosa}</th>
+      <th >Rujukan</th>
+      <th width="16%" {VDISP_CRM}>{Room}</th>
+      <th width="16%" {VDISP_CRM}>{Bed}</th>
+      <th width="16%" {VDISP_CRM}>{Ward}</th>
+      <th>Charge Type (Kelas Yang Diminta)</th>
+      <!-- <th {VDISP_CRM}>{{BILL SEMENTARA}}</th> -->
+      <!--th>Keterangan</th-->
+    </tr>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr >
+      <td align="center">{VNO}</td>
+      <td align="center">{Vmrn}&nbsp;</td>
+      <td align="center">{Vnoreg}</td>
+      <td>{Vnama_pasien}&nbsp;</td>
+      <td>{VNOTELP}</td>
+      <td>{VNAME_FAM}</td>
+      <td align="center">{VPENANGGUNG}</td>
+      <td align="center">{VSEX}</td>
+      <td align="center">{VUMUR}</td>
+      <td align="center">{Vtgl}&nbsp;</td>
+      <td>{Vnama_dokter}&nbsp;</td>
+      <td>{VPenjamin}</td>
+      <td {VDISP_CRM}>{VDIAGNOSA}</td>
+      <td >{VRUJUK}</td>
+      <td {VDISP_CRM}>{Vroom}&nbsp;</td>
+      <td {VDISP_CRM}>{VBED}</td>
+      <td {VDISP_CRM}>{VWARD}</td>
+      <td>{VCHARGETYPE}</td>
+      <!-- <td align="right" {VDISP_CRM}>{VBILL}</td> -->
+      <!--td>{VKET}</td-->
+    </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+  </thead>
+</table>
+<!-- End lap_pasien_aktif_rawat_inap_excel.html -->

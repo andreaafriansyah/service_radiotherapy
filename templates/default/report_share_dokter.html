@@ -1,0 +1,49 @@
+<!-- start report_share_dokter.html -->
+<h1>A/P Doctor Share Report  As Per {sdate} until {edate}</h1>
+{PARAM}
+<div class="listing">
+  <table width="100%" >
+		<tr> 
+			<th rowspan="2">No</th>
+      <th rowspan="2">Nama Dokter</th>
+      <th rowspan="2">Tanggal</th>
+      <th rowspan="2">No. Registrasi</th>
+      <th rowspan="2">Nama Pasien</th>
+      <th rowspan="2">Honor Dokter Bruto</th>
+      <th colspan="3">Potongan</th>
+      <th rowspan="2">honor dokter netto</th>
+	 	</tr>
+    <tr>
+      <th>Pajak</th>
+      <th>Credit Card</th>
+      <th>Lain-lain</th>
+    </tr>
+
+<!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr>
+      <td>{VNO}</td>
+      <td>{VDOKTER}</td>
+      <td>{VTANGGAL}</td>
+      <td>{VNOREG}</td>
+      <td>{VNAMA_PASIEN}</td>
+      <td align="right">{VBRUTO}</td>
+      <td align="right">{VPAJAK}</td>
+      <td align="right">{VCC}</td>
+      <td align="right">{VLAIN}</td>
+      <td align="right">{VNETTO}</td>
+    </tr>
+<!-- END DYNAMIC BLOCK: row -->
+    <tfoot>
+      <tr>
+        <td colspan="4">{PREVNEXT}</td>
+        <td align="right"> Total </td>
+        <td align="right">{VTBRUTO}</td>
+        <td align="right">{VTPAJAK}</td>
+        <td align="right">{VTCC}</td>
+        <td align="right">{VTLAIN}</td>
+        <td align="right">{VTNETTO}</td>
+      </tr>
+    </tfoot>
+	</table>	
+</div>
+<!-- end report_share_dokter.html -->

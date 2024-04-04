@@ -1,0 +1,49 @@
+<!-- start auth_form -->
+<script src="images/calendar2.js" type=text/javascript></script>
+<script src="images/calendar2-en.js" type=text/javascript></script>
+<script src="images/calendar2-start.js" type=text/javascript></script>
+<link title=win2k-1 media=all href="images/calendar2-blue.css" type=text/css rel=stylesheet>
+<br><br>
+<font color="#FF0000">{ERRMSG}</font> 
+<br><br>
+<form name="frmAuth" action="?mod=patient_discharge_backdate_act&pid={PID}&regpid={REGPID}&{SID}" method="post" onsubmit="if(!checkBlank(frmAuth.note)) return false;">
+<table width="100%"    >
+	<tr> 
+		<td colspan="2" >{TITLE}</td>
+	</tr>
+	<tr>
+	  <td>Back Date</td>
+	  <td ><input name="bdate" type=text class=box id="bdate" onchange="changeBank(frm1)" value="{VDATE}" size=11 maxlength=10 />
+&nbsp; <img src="images/date_picker.gif" width="16"  align="top" onclick="if (''=='') return showCalendar('bdate', 'dd-mm-y')" />dd-mm-yyyy</td>
+	  </tr>
+	<tr>
+	  <td>Back Time</td>
+	  <td >
+		<select name="bhour" id="bhour">
+		{HH}
+		</select>
+		:
+		<select name="bminute" id="bminute">
+		{II}
+		</select>		</td>
+	  </tr>
+	<tr>
+	  <td>Note</td>
+	  <td ><textarea name="note" cols="50" rows="6" id="note"></textarea></td>
+	  </tr>
+	<tr>
+	  <td>&nbsp;</td>
+	  <td >&nbsp;</td>
+	  </tr>
+	<tr> 
+		<td width="409">Password</td>
+		<td width="636" ><input name="password" type="password"  size="30" maxlength="225" /></td>
+	</tr>
+	<tr align="center"> 
+		<td colspan="2">
+		  <input type="submit" name="submit" value="SUBMIT" >
+			<input type="button" name="submit" value="CANCEL"  onClick="javascript: window.close();">		</td>
+	</tr>
+</table>
+</form>
+<!-- end auth_form -->

@@ -1,0 +1,218 @@
+<!-- start pop_doctor_schedule.html -->
+<script type="text/javascript">
+  function calc_kuota(v='')
+{
+  var total = ($("#maks_kuota").val() == '' ? 0 : $("#maks_kuota").val());
+  var prs_today = ($("#persen_hari_ini").val() == '' ? 0 : $("#persen_hari_ini").val());
+  var prs_janji = ($("#persen_janji").val() == '' ? 0 : $("#persen_janji").val());
+  var kuota_today = ($("#kuota_hari_ini").val() == '' ? 0 : $("#kuota_hari_ini").val());
+  var kuota_janji = ($("#kuota_janji").val() == '' ? 0 : $("#kuota_janji").val());
+
+  /*if ( $("#maks_kuota").val() == '' ) $("#maks_kuota").val(0)
+  if ( $("#persen_hari_ini").val() == '' ) $("#persen_hari_ini").val(0)
+  if ( $("#persen_janji").val() == '' ) $("#persen_janji").val(0)
+  if ( $("#kuota_hari_ini").val() == '' ) $("#kuota_hari_ini").val(0)
+  if ( $("#kuota_janji").val() == '' ) $("#kuota_janji").val(0)*/
+
+  if ( !v ) {
+    var kuota = parseFloat(parseInt(total) * parseInt(prs_today)) / 100;
+        $("#kuota_hari_ini").val(kuota.toFixed(0));
+    var kuota = parseFloat(parseInt(total) * parseInt(prs_janji)) / 100;
+        $("#kuota_janji").val(kuota.toFixed(0));
+  }
+
+  if(v == 'persen_hari_ini'){
+
+        if ( parseInt(prs_today) > 100 ) {
+          $("#persen_hari_ini").val(0)
+          $("#persen_janji").val(0)
+          $("#kuota_hari_ini").val(0)
+          $("#kuota_janji").val(0)
+          alert('Persentase tidak boleh melebihi 100%'); return false
+        }
+        var kuota = parseFloat(parseInt(total) * parseInt(prs_today)) / 100;
+        $("#kuota_hari_ini").val(kuota.toFixed(0));
+        if ( total > 0 ) $("#persen_janji").val((100-parseInt(prs_today))).trigger('keyup');
+  }
+
+  if(v == 'kuota_hari_ini'){
+
+        if ( parseInt(kuota_today) + parseInt(kuota_janji) > total ) {
+          $("#persen_hari_ini").val(0)
+          $("#persen_janji").val(0)
+          $("#kuota_hari_ini").val(0)
+          $("#kuota_janji").val(0)
+          alert('Jumlah kuota hari ini + kuota janji tidak boleh melebihi kuota maksimal');
+          return false
+        }
+
+                  var kuota = parseFloat(parseInt(kuota_today) / parseInt(total)) * 100;
+                  $("#persen_hari_ini").val(kuota.toFixed(0));
+            }
+
+            if(v == 'persen_janji'){
+                  if ( parseInt(prs_janji) > 100 ) {
+                    $("#persen_hari_ini").val(0)
+                    $("#persen_janji").val(0)
+                    $("#kuota_hari_ini").val(0)
+                    $("#kuota_janji").val(0)
+                    alert('Persentase tidak boleh melebihi 100%'); return false
+                  }
+                  var kuota = parseFloat(parseInt(total) * parseInt(prs_janji)) / 100;
+                  $("#kuota_janji").val(kuota.toFixed(0));
+                  if ( total > 0 ) $("#persen_hari_ini").val((100-parseInt(prs_janji))).trigger('keyup');
+            }
+
+            if(v == 'kuota_janji'){
+
+                  if ( parseInt(kuota_today) + parseInt(kuota_janji) > total ) {
+
+                      $("#persen_hari_ini").val(0)
+                      $("#persen_janji").val(0)
+                      $("#kuota_hari_ini").val(0)
+                      $("#kuota_janji").val(0)
+                    alert('Jumlah kuota hari ini + kuota janji tidak boleh melebihi kuota maksimal'); 
+                    return false
+                  }
+
+        var kuota = parseFloat(parseInt(kuota_janji) / parseInt(total)) * 100;
+        $("#persen_janji").val(kuota.toFixed(0));
+  }
+
+}
+function hanyaAngka(evt) {
+  var charCode = (evt.which) ? evt.which : event.keyCode
+   if (charCode > 31 && (charCode < 48 || charCode > 57))
+
+    return false;
+  return true;
+}
+</script>
+<style type="text/css">
+        .info2{
+                background: #cce2ff;
+                border: 1px solid #3276b1;
+                color: #3276b1;
+                padding: 5px;
+                margin-top: 5px;
+        }
+</style>
+  <form name="frm1" method="post" class="forms" action="?mod=pop_schedule_doctor" onSubmit="return chkform_addform(this);">
+    <header>{TITLE}</header>
+    <input type="hidden" name="vdsid" value="{VDSID}" />
+    <input type="hidden" name="dsid" value="{DSID}" />
+    <input type="hidden" name="act" value="1" />
+    <div class="padding-10 form-bg">
+      <fieldset class="hlf">
+        <div>
+          <label>{NAMA_DEPARTEMEN}</label>
+          {SELDEPT2}
+          <input type="hidden" name="did" value="{VDID}" />
+        </div>
+      </fieldset>
+      <fieldset class="hlf">
+        <div>
+          <label>{NAMA_DOKTER}</label>
+          {DOCTSEL}
+          <input type="hidden" name="pid" value="{VPID}" />
+        </div>
+      </fieldset>
+      <fieldset class="hlf">
+        <div>
+          <label>{HARI}</label>
+          <select name="bday" id="bday">
+            {OPT_DAY}
+          </select>
+        </div>
+      </fieldset>
+      <fieldset class="hlf">
+        <div>
+          <label>JAM PRAKTEK</label>
+          <select name="hour_start" class="float" style="width: 20%;">
+                  {OPT_HOUR}
+          </select>
+          <select name="minute_start" id="minute_start" class="float" style="width: 20%;">
+                  {OPT_MINUTE_S}
+          </select>
+          <span class="float" style="width: 20%; text-align: center;">Sampai</span>
+          <select name="hour_end" class="float" style="width: 20%;">
+                  {OPT_HOUR_E}
+          </select>
+          <select name="minute_end" id="minute_end" class="float" style="width: 20%;">
+                  {OPT_MINUTE_E}
+          </select>
+        </div>
+      </fieldset>
+      <fieldset class="hlf">
+        <div>
+          <label>{Lama Periksa per Pasien}</label>
+          <input name="spare_time" type="text" id="spare_time" value="{VSPARE_TIME}" size="8" style="width:85%" class="float" /> 
+          <span style="margin-left: 5px;" class="float">{Menit}</span>
+        </div>
+      </fieldset>
+      <fieldset class="hlf">
+        <div>
+          <label>{DELAY}</label>
+          <input name="delay_period" type="text" id="delay_period" value="{delay_period}" size="6" style="width:85%" class="float" onkeyup="if(!checkNumber(this)) return false;" /> 
+          <span style="margin-left: 5px;" class="float">{Menit}</span>
+        </div>
+      </fieldset>
+      <fieldset class="hlf">
+        <div>
+          <label>{Ruang}</label>
+          <input name="room" type="text" id="room" value="{VROOM}" size="6" />
+        </div>
+      </fieldset>
+      <fieldset class="hlf">
+        <div>
+          <label>{Lantai}</label>
+          <input name="floor" type="text" id="floor" value="{VFLOOR}" size="6" />
+        </div>
+      </fieldset>
+      <fieldset class="hlf">
+        <div>
+          <label>Poli Eksekutif</label>
+          <span>
+            <input type="checkbox" name="is_vip" id="is_vip" {chk_vip} value="t"> Ya
+          </span>
+        </div>
+      </fieldset>
+      <fieldset class="">
+        <div class="info2">
+          <label>
+              Pengaturan Kuota Pendaftaran
+              <label style="color: red; font-size: 7pt;">* Berlaku untuk pendaftaran SIMRS,KIOSK,Mobile Apps</label>
+              <label style="color: red; font-size: 7pt; display: {disp_cek_kuota};">* Jika anda melihat notifikasi ini, maka pengaturan pengecekan kuota saat pendaftaran <b>AKTIF</b></label>
+              <label style="color: red; font-size: 7pt; display: {disp_cek_kuota};">* Isi dengan 0 (NOL) jika kuota dokter tidak dibatasi</label>
+          </label>
+          <table width="100%" style="display: {disp_cek_kuota}">
+            <tr>
+              <td style="vertical-align: middle;border-bottom: 3px solid white;" class="label" width="20%" align="center"><label>Maksimal Kuota</label></td>
+              <td colspan="3"><input type="text" style="text-align:center;color: black;" name="maks_kuota" id="maks_kuota" value="{maks_kuota}" onkeypress="return hanyaAngka(event);" onkeyup="calc_kuota();"></td>
+              <td style="vertical-align: middle;border-bottom: 3px solid white;" class="label" width="10%" align="center"><label>Registrasi</label></td>
+            </tr>
+            <tr>
+              <td style="vertical-align: middle;border-bottom: 3px solid white;" class="label" width="20%" align="center"><label>Kuota Hari Ini</label></td>
+              <td width="10%"><input type="text" style="text-align:center;color: black;" name="persen_hari_ini" id="persen_hari_ini" value="{persen_hari_ini}" onkeypress="return hanyaAngka(event);" onkeyup="calc_kuota('persen_hari_ini');"></td>
+              <td style="vertical-align: middle;background-color: #fafafa;border-bottom: 3px solid white;" class="label" width="1%" align="center">%</td>
+              <td><input type="text" style="text-align:center;color: black;" name="kuota_hari_ini" id="kuota_hari_ini" value="{kuota_hari_ini}" onkeypress="return hanyaAngka(event);" onkeyup="calc_kuota('kuota_hari_ini');"></td>
+              <td style="vertical-align: middle;border-bottom: 3px solid white;" class="label" width="10%" align="center"><label>Registrasi</label></td>   
+            </tr>
+            <tr>
+              <td style="vertical-align: middle;" class="label" width="20%" align="center"><label>Kuota Perjanjian</label></td>
+              <td width="10%"><input type="text" style="text-align:center;color: black;" name="persen_janji" id="persen_janji" value="{persen_janji}" onkeypress="return hanyaAngka(event);" onkeyup="calc_kuota('persen_janji');"></td>
+              <td style="vertical-align: middle;background-color: #fafafa;" class="label" width="1%" align="center">%</td>
+              <td><input type="text" style="text-align:center;color: black;" name="kuota_janji" id="kuota_janji" value="{kuota_janji}" onkeypress="return hanyaAngka(event);" onkeyup="calc_kuota('kuota_janji');"></td>
+              <td style="vertical-align: middle;" class="label" width="10%" align="center"><label>Registrasi</label></td>   
+            </tr>
+          </table>
+        </div>
+      </fieldset>
+    </div>
+    <footer>
+      <input type="submit" class="btn btn-primary" name="{simpan}" value="{Simpan}" />
+      <input type="button" class="btn btn-default" name="cancel" value="{Hapus}" onClick="window.location.replace('?mod=pop_schedule_doctor&vdsid={VDSID}&act=2');" />
+      <input type="button" class="btn btn-default" name="cancel" value="{Batal}" onClick="window.close();" />
+    </footer>
+  </form>
+<!-- End pop_doctor_schedule.html -->

@@ -1,0 +1,42 @@
+<h1>Web Access Logs</h1> <!-- tes-->
+<form method="post" name="frm" action="" style="width: 640px;" class="centered">
+    <table width="100%">
+        <tr>
+            <td class="label">IP Address</td>
+            <td><input type="text" name="ip_address" id="ip_address" value="{ip_address}" /></td>
+        </tr>
+        <tr>
+            <td class="label">Date</td>
+            <td>
+                <input type="text" name="sdate" id="sdate" size="10" maxlength="10" value="{sdate}" onclick="return showCalendar('sdate', 'dd-mm-y')" /> - 
+                <input type="text" name="edate" id="edate" size="10" maxlength="10" value="{edate}" onclick="return showCalendar('edate', 'dd-mm-y')" /> 
+            </td>
+        </tr>
+        <tr>
+            <td colspan="2">
+                <input type="submit" value="Search" />
+                <input type="reset" value="Reset" />
+            </td>
+        </tr>
+    </table>   
+</form>
+<div class="listing">
+<table style="width: 100%;">
+    <tr>
+        <th>Login ID</th>
+        <th>Login Name</th>
+        <th>IP Address</th>
+        <th>Last login</th>
+        <th>Login Count</th>
+    </tr>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr>
+        <td style="text-align: center;">{login_id}</td>
+        <td style="text-align: center;">{login_name}</td>
+        <td style="text-align: center;">{ip_address}</td>
+        <td style="text-align: center;">{last_login}</td>
+        <td style="text-align: center;">{login_count}</td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+</table>
+</div>

@@ -1,0 +1,45 @@
+<!-- BEGIN: main -->
+<!-- start accrep_trial_balance -->
+<div align="center">
+	<h3>Trial Balance<br>{VCOMPANY}</h3>    
+
+    
+	{PERIODE} {VBLN} {YEAR} {VTHN}<br>
+    <br>  
+		<i>{APERIODE} {VAP}</i><br>
+</div>
+<table cellspacing="0"  width="1141" >
+  <tr bgcolor="#C0C0C0"> 
+    <td width="24" class="bgborder">No.</td>
+    <td width="96" align="center" class="bgborder1">COA</td>
+    <td width="300" bgcolor="#C0C0C0" class="bgborder">Description</td>
+		<td width="90" class="bgborder1">Cr/Dr Position</td>
+    <td width="148" align="center" bgcolor="#C0C0C0" class="bgborder">Beginning Balance</td>
+    <td width="150" align="center" class="bgborder1">Debit</td>
+    <td width="150" align="center" class="bgborder">Credit</td>
+		<td width="143" class="bgborder2">Ending Balance {CURRENCY}</td>
+  </tr>
+  <!-- BEGIN: row -->
+  <tr > 
+    <td class="bgborder">{VNO}.</td>
+    <td align="center" class="bgborder1">{VCOA}</td>
+    <td class="bgborder">{VDESC}</td>
+    <td align="center" class="bgborder1">{SNORM}</td>
+    <td align="right" class="bgborder">{BBAL}</td>
+    <td align=right class="bgborder1">{DEB}</td>
+    <td align=right class="bgborder">{KRE}</td>
+    <td align=right class="bgborder2">{EB}</td>
+  </tr>
+  <!-- END: row -->
+  <tr > 
+    <td height="22" colspan=5 align=center class="bgborder">T O T A L</td>
+    <td align=right class="bgborder1">{ADEB}</td>
+    <td align=right class="bgborder">{ACRE}</td>
+    <td align=center class="bgborder2">&nbsp;</td>
+  </tr>
+  <tr > 
+    <td height="22" colspan=8 align=center class="bgborder1">&nbsp;</td>
+  </tr>
+</table>
+<!-- end accrep_trial_balance -->
+<!-- END: main -->

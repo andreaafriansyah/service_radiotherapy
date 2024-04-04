@@ -1,0 +1,67 @@
+<!-- start nurse_search.html -->
+<script type="text/javascript">
+function print_priview() {
+	var is_nurse = $("input[name=is_nurse]:checked").val();
+	var nama_nurse = $("#nama_nurse").val();
+	var is_discharged = $("input[name=is_discharged]:checked").val();
+	popFullScreen('print.php?mod=nurse_pop&cmd=nurse_list&is_print=t&is_nurse='+is_nurse+'&nama_nurse='+nama_nurse+'&is_discharged='+is_discharged+'&{SID}');
+}
+</script>
+<div class="general-container">
+
+    <h1>{TITLE}</h1>
+
+    <form name="form1" method="GET" action="{AHREF}" class="forms">
+        
+        <header>
+            Search
+        </header>
+
+        <div class="padding-10 form-bg">
+            
+            <fieldset class="thd">
+                <div>
+                    <label>{CARI_NURSE}</label>
+                    <input type="text" size="25" id="nama_nurse" name="nama_nurse" placeholder="{VNAMA_NURSE}" />
+                </div>
+            </fieldset>
+            <fieldset class="thd">
+                <div>
+                    <label>{Pegawai_adalah_perawat?}</label>
+                    <span>
+<input type="radio" name="is_nurse" value="t" class="checkbox" {vnut} />
+{Ya}
+&nbsp;&nbsp;&nbsp;
+<input type="radio" name="is_nurse" value="f" class="checkbox" {vnuf} />
+{Tidak} 
+&nbsp;&nbsp;&nbsp;
+<input type="radio" name="is_nurse" value="0" class="checkbox" {vnu_all} />
+{Semua} 
+</span>
+                </div>
+            </fieldset>
+            <fieldset class="thd">
+                <div>
+                    <label>{{Status}}</label>
+                    <span>
+<input type="radio" name="is_discharged" value="f" class="checkbox" {chk_disc_f} />
+{{Aktif}}
+&nbsp;&nbsp;&nbsp;
+<input type="radio" name="is_discharged" value="t" class="checkbox" {chk_disc_t} />
+{{Non Aktif}} 
+                </div>
+                </span>
+            </fieldset>
+            
+            <div class="clear-fix"></div>
+
+        </div>
+
+        <footer>
+            {HIDDEN}
+            <input type="button" name="priview" id="priview" value="Cetak" onClick="print_priview();" class="btn btn-default" />
+            <input type="submit" name="Submit" class="btn btn-primary" value="{FIND}">
+        </footer>
+
+    </form>
+<!-- end doctor_search.html -->

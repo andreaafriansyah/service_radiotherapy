@@ -1,0 +1,40 @@
+<h1>Coder Setup</h1>
+<p><br />
+</p>
+<div class="listing" style="width:50%; margin:auto">
+
+
+<table width="100%" border="0">
+<thead>
+  <tr>
+    <th>No</th>
+    <th>Nama Coder</th>
+    <th>E-Klaim NIK</th>
+    <th>Fungsi</th>
+    </tr>
+</thead>
+<tbody>
+		<!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+    <td>{VNO}</td>
+    <td>{CODER}</td>
+    <td>{NIK}</td>
+    <td>&nbsp;
+      <a href="?mod=verifikasi_bpjs_new&cmd=add_edit_coder&eccid={ECCID}">
+        <img src="images/edit.gif"  height="17px" style="cursor:pointer;" />
+        </a>
+    </td>
+    </tr>
+		<!-- END DYNAMIC BLOCK: row -->
+</tbody>
+</table>
+
+<input type="button" value="Tambah Coder" onclick="window.location.replace('index.php?mod=verifikasi_bpjs_new&cmd=add_edit_coder&eccid=')" />
+</div>
+<br>
+<span style="margin:2%; font-size:.8em; color:#F00; font-style:italic">
+<strong>Nb :</strong> 
+
+Untuk Bridging dengan Eklaim, NIK Coder Harus sama dengan yang ada di E-Klaim <strong>( Personel->Registration )</strong></span>
+<br>
+<br>

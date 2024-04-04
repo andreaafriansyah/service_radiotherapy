@@ -1,0 +1,52 @@
+<script language="javascript">
+	function pilih(kode,nama){
+			window.opener.document.getElementById('kodeDPJP').value=kode; 
+			window.opener.document.getElementById('namaDPJP').innerHTML=nama; 
+			window.close();
+		}
+</script>
+<h1>Pencarian Dokter DPJP</h1>
+<div class="listing">
+
+<form action="?mod=verifikasi_bpjs&cmd=bpjs_dpjp_search" name="form1"  id="form1" method="post">
+<input name="pid" type="hidden" id="pid" value="{PID}" />
+
+<table width="100%" border="0">
+  <tr>
+    <td class="label">Jenis Layanan</td>
+    <td> 
+        <select name="jenis_layanan" id="jenis_layanan">
+          <option value="1" {DRANAP}>Rawat Inap</option>
+          <option value="2" {DRAJAL}>Rawat Jalan</option>
+        </select>
+    </td>
+  </tr>
+  <tr>
+    <td class="label">Tanggal Layanan</td>
+    <td> <input type="text" id="mydate" name="mydate" value="{MYDATE}" maxlength="10" size="10">
+        <img width="16"  onclick="return showCalendar('mydate', 'dd-mm-y')" src="images/date_picker.gif"/>  
+    </td>
+  </tr>
+  <tr>
+    <td class="label">Kode Spesialis/Subspesialis</td>
+    <td> {CMBPOLY} </td>
+  </tr>
+</table>
+<input type="submit" name="submit" value="CARI" />   
+</form>
+
+
+</div>
+<div class="listing">
+<table width="100%" border="1">
+  <thead>
+  <tr>
+    <th>Kode Poliklinik</th>
+    <th>Nama Poliklinik</th>
+    <th>Pilih</th>
+  </tr>
+</thead>
+<tbody>
+{DATA}</tbody>
+</table>
+</div>

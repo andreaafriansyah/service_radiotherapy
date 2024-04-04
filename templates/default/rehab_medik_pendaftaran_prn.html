@@ -1,0 +1,82 @@
+<!-- start rehab_medik_pendaftaran_prn.html -->
+<script type="text/javascript">
+function printPage() 
+{ 	
+	document.getElementById('divButtons').style.display='none'; 
+	window.print();
+    document.getElementById('divButtons').style.display='';
+	return false;
+} 
+
+</script>
+
+<div class="print">
+<div class="print_function" id="divButtons">        
+    <input type="button" value="Print" onclick="printPage();" />
+    <input type="button" value="Close" onclick="JavaScript:window.close();" /> 
+</div>
+<h1>
+    {TITLE}
+    <br />
+    <span>{periode}</span>
+</h1>
+
+
+<table width="100%" border="{border}">
+<thead>
+  <tr>
+    <th rowspan="2">No</th>
+    <th rowspan="2">Tgl &amp; Hari</th>
+    <th rowspan="2">RM</th>
+    <th rowspan="2">Nama Pasien</th>
+		<th rowspan="2">Tipe Penjamin</th>
+    <th rowspan="2">Alamat</th>
+    <th rowspan="2">Usia (Tahun)</th>
+    <th colspan="2">Jenis Kelamin</th>
+    <th rowspan="2">Dokter Perujuk</th>
+    <th colspan="3">Rujukan</th>
+    <th colspan="2">Pasien</th>
+    <th colspan="2">Rawat</th>
+    <th rowspan="2">Diagnosa</th>
+    <th rowspan="2">Tindakan</th>
+  </tr>
+  <tr>
+    <th>L</th>
+    <th>P</th>
+    <th>Dtg Sendiri</th>
+    <th>Dr. Dalam</th>
+    <th>Dr. Luar</th>
+    <th>L</th>
+    <th>B</th>
+    <th>Inap</th>
+    <th>Jalan</th>
+  </tr>
+  </thead>
+  <tbody>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+    <td>{NO}</td>
+    <td>{VTGL_HR}</td>
+    <td>{VRM}</td>
+    <td>{VPASIEN}</td>
+		<td>{VTIPE_PENJAMIN}</td>
+    <td>{VALAMAT}</td>
+    <td>{VUSIA}</td>
+    <td>{VKL}</td>
+    <td>{VKP}</td>
+    <td>{VDOC_PERUJUK}</td>
+    <td>{VSENDIRI}</td>
+    <td>{VDRDALAM}</td>
+    <td>{VDRLUAR}</td>
+    <td>{VLAMA}</td>
+    <td>{VBARU}</td>
+    <td>{VRI}</td>
+    <td>{VRJ}</td>
+    <td>{VDIAGNOSA}</td>
+    <td>{VTDK}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+</tbody>
+</table>
+</div>
+<!-- end rehab_medik_pendaftaran_prn.html -->

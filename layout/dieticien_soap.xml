@@ -1,0 +1,11 @@
+<?xml version="1.0"?>
+<layout>
+<top>
+<part type="graphical" name="user" sub="auth" />
+<part type="graphical" name="konsul_gizi" sub="view_module_name" />
+<part type="graphical" name="konsul_gizi" sub="menu_konsul_gizi" />
+<part type="graphical" name="soap" sub="soap_submenu" />
+</top>
+<mid><part type="graphical" name="soap" sub="controller" /></mid>
+<low><part type="graphical" name="blank" sub="blank" /></low>
+</layout>

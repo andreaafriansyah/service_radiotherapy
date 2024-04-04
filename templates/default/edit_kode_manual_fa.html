@@ -1,0 +1,56 @@
+<!-- START: edit_kode_manual_fa.html -->
+
+<script type="text/javascript">
+	function doAdmit () {
+		if (!checkBlank(frm.notes)) return false;
+
+		if (confirm('Proses Data ? '))
+            frm.submit();
+
+        return false;
+	}
+</script>
+<div class="popwrap">
+
+	<div class="popheader clear">
+		<form name="frm" id="frm" method="POST" action="?mod=fixed_asset_noheader&cmd=edit_kode_manual_fa&{SID}" class="forms clear">
+			<input type="hidden" name="act" id="act" value="yes" />
+			<input type="hidden" name="gfaid" id="gfaid" value="{VGFAID}" />
+			<header>{TITLE}</header>
+			<div class="padding-10 form-bg">
+				<fieldset class="thd">
+					<div>
+						<label>Kode Aktiva Tetap</label>
+						<span>{VKOD}</span>
+					</div>
+				</fieldset>
+				<fieldset class="thd">
+					<div>
+						<label>Kode Manual Lama</label>
+						<span>{VKOD_MAN_OLD}</span>
+					</div>
+				</fieldset>
+				<fieldset class="thd">
+					<div>
+						<label>Kode Manual Baru</label>
+						<input type="text" name="gfacode" id="gfacode" value="{VKOD_MAN_NEW}" autofocus=""/>
+					</div>
+				</fieldset>
+				<fieldset>
+					<div>
+						<label>Alasan</label>
+						<textarea name="notes" id="notes" rows="4" cols="40"></textarea>
+					</div>
+				</fieldset>
+			</div>
+			<footer>
+				<div class="left">
+					<input class="btn btn-default" type="button" name="tutup" id="tutup" value="Tutup" onclick="window.close();" />
+				</div>
+				<input class="btn btn-primary" type="button" name="simpan" id="simpan" value="Simpan" onclick="doAdmit();" />
+			</footer>
+		</form>
+	</div>
+
+</div>
+<!-- END: edit_kode_manual_fa.html -->

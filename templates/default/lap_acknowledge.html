@@ -1,0 +1,100 @@
+<!-- START: lap_acknowledge.html -->
+
+<script type="text/javascript">
+   function printPage ()
+    {
+        var tgl1    = document.getElementById('tgl1').value;
+        var tgl2    = document.getElementById('tgl2').value;
+        var layanan = document.getElementById('layanan').value;
+// $link = 'cetak.php?mod=kasir_laporan_noheader&cmd=report_acknowledge&cetak=yes&layanan=' + layanan + '&tgl1='+ tgl1 + '&tgl2='+ tgl2;
+        var currentUrl = window.location.href;
+        $link = currentUrl.replace("index.php","cetak.php").replace("farmasi_acknowledge","farmasi_acknowledge_nh").replace("kasir_laporan","kasir_laporan_noheader")+'&cetak=yes&layanan=' + layanan + '&tgl1='+ tgl1 + '&tgl2='+ tgl2;
+        popFullScreen($link);
+    } 
+
+    function printPageOLD ()
+    {
+        var tgl1    = document.getElementById('tgl1').value;
+        var tgl2    = document.getElementById('tgl2').value;
+        var layanan = document.getElementById('layanan').value;
+
+        $link = 'cetak.php?mod=kasir_laporan_noheader&cmd=report_acknowledge&cetak=yes&layanan=' + layanan + '&tgl1='+ tgl1 + '&tgl2='+ tgl2;
+        popFullScreen($link);
+    } 
+</script>
+
+<div class="general-container">
+<!--    <form name="frm" id="frm" method="POST" action="?mod=kasir_laporan&cmd=report_acknowledge&{SID}" class="forms">
+-->
+<form name="frm" id="frm" method="POST" action="" class="forms">
+<header>{Laporan Acknowledge}</header>
+
+        <div class="padding-10 form-bg">
+            <fieldset class="fth">
+                <div>
+                    <label class="float-fix">{Periode_Tanggal}</label>
+                    <input type="text" name="tgl1" id="tgl1" maxlength="10" readonly="readonly" value="{tgl1}"class="float" style="width: 30%;" />
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl1', 'dd-mm-y');"></span>
+                    <span class="float" style="width: 20%;text-align: center;">&nbsp; - &nbsp; </span>
+                    <input type="text" name="tgl2" id="tgl2" maxlength="10" readonly="readonly" value="{tgl2}"class="float" style="width: 30%;"/> 
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl2', 'dd-mm-y');"></span>
+                </div>
+            </fieldset>
+
+            <fieldset class="thd">
+                <div>
+                    <label>{{Jenis Layanan}}</label>
+                    {VJENISLAYANAN}
+                </div>
+            </fieldset>
+        </div>
+
+        <footer>
+            <input class="btn btn-primary" type="submit" name="tampil_button" value="{Tampil}" />
+            <input class="btn btn-default" type="button" name="print_button" value="Print" onclick="printPage();" />
+        </footer>
+    </form>
+
+    <table width="100%" class="typ1 strp">
+        <thead>
+            <tr>
+                <th>No</th>
+                <th>{No.Rekam}</th>
+                <th>{Tanggal Acknowledge}</th>
+                <th>{Nama_Pasien}</th>
+                <th>{Unit} </th>
+                <th>{Layanan}</th>
+                <!--th>{User Aknowledge}</th-->
+                <th>{Desc}</th>
+                <th>User Acknowledge</th>
+                <th></th>
+                <!--
+                <th>Alasan</th>
+                <th width="15%">{alamat}</th>
+                -->
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr>
+                <td>{VNO}</td>
+                <td>{VNORM}</td>
+                <td>{VACKNOWLEDGE}</td>
+                <td>{VNAMA}</td>
+                <td>{VUNIT}</td>
+                <td>{VLAYANAN}</td>
+                <!--td>{VUSER}</td-->
+                <td>{VDESC}</td>
+                <td align='center'>{VUSER}</td>
+                <td><a {DISP_DETAIL} href="?mod=kasir_laporan_noheader&cmd=detail_acknowledge&kode_trans={VKODE_TRANS}&{SID}" onclick="NewWindow(this.href, 'detail_ack', 1000, 500, 1);return false;">Detail</a></td>
+                <!--
+                <td>{VALASAN}</td>
+                <td>{Valamat}</td>
+                -->
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+    </table>
+</div>
+
+<!-- END: lap_acknowledge.html -->

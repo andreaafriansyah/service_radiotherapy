@@ -1,0 +1,95 @@
+<!-- start laboratory_list_order.html -->
+<script language="JavaScript">
+function test(locid)
+{
+	popFullScreen("print2.php?mod=laboratory_list_order_search_detail&locid="+locid+"&{SID}");
+}
+</script>
+{JAVA}
+<h1>{TITLE_LIST_ORDER}</h1>
+
+<form name="search" method="get" action="?" style="width:500px;" class="centered">
+<input name="mod" type="hidden" value="laboratory_list_order">
+  <table width="100%">
+    <tr>
+      <td class="label" width="40%">&nbsp;&nbsp;{CARI_RM}</td>
+      <td >&nbsp;
+          <input type="text" size="25" name="nm_rm"  value="{VCARI_RM}">
+      </td>
+    </tr>
+    <tr>
+      <td class="label">&nbsp;&nbsp;{CARI_LOCID}</td>
+      <td >&nbsp;
+          <input name="locid" type="text" onKeyUp="if (!checkNumber(this))return false;"  value="{VCARI_LOCID}" size="25">
+      </td>
+    </tr>
+    <tr>
+      <td class="label">&nbsp;&nbsp;{CARI_NAMA}</td>
+      <td >&nbsp;
+          <input type="text" size="25" name="name_real"  value="{VCARI_NAMA}">
+      </td>
+    </tr>
+	<tr>
+      <td class="label">&nbsp;&nbsp;{SCARI_TANGGAL}</td>
+      <td >&nbsp;
+          <input type="text" size="12" name="stanggal_order"  value="{VSCARI_TANGGAL}" readonly> <img width="16" src="images/date_picker.gif" onclick="return showCalendar('stanggal_order', 'dd-mm-y')">
+      &nbsp;{ECARI_TANGGAL}&nbsp;
+          <input type="text" size="12" name="etanggal_order"  value="{VECARI_TANGGAL}" readonly> <img width="16" src="images/date_picker.gif" onclick="return showCalendar('etanggal_order', 'dd-mm-y')">
+      </td>
+    </tr>
+  </table>
+  <input type="submit" name="Submit"  value="{FIND}">
+</form>
+
+<div class="tableLegend">
+{IMG1}:&nbsp;{ALT1}&nbsp;&nbsp;&nbsp;{IMG2}:&nbsp;{ALT2}&nbsp;&nbsp;&nbsp;
+{IMG3}:&nbsp;{ALT3}&nbsp;&nbsp;&nbsp;{IMG4}:&nbsp;{ALT4}&nbsp;&nbsp;&nbsp;
+{IMG5}:&nbsp;{ALT5}&nbsp;&nbsp;&nbsp;{IMG6}:&nbsp;{ALT6}&nbsp;&nbsp;&nbsp;
+{IMG7}:&nbsp;{ALT7}&nbsp;&nbsp;&nbsp;
+</div>
+<div class="listing">
+<table width="100%">
+  <thead> 
+  <tr>
+    <th align="center" width="50">{NO}</th>
+    <th align="center" width="119" nowrap><a href="{ACT_BYTGL}">{TGL_ORDER}</a></th>
+	<th align="center" width="82"><a href="{ACT_BYNORM}">{NO_RM}</a></th>
+    <th align="center" width="200"><a href="{ACT_BYNAMA}">{NAMA}</a></th>
+    <th align="center" width="100">{NO_REGISTRASI}</th>
+    <th align="center" width="80">{NO_ORDER}</th>
+    <th align="center" width="127">{TYPE_KUN}</th>
+    <th align="center" width="127">{Penjamin}</th>
+    <th align="center" width="108">Order</th>
+    <th align="center" width="108">{Fungsi}</th>
+  </tr>
+  </thead>
+  {KOSONG} 
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr class="{cito}"> 
+    <td align="center">&nbsp;{VNO}</td>
+	<td align="center">&nbsp;{VTGL_ORDER}</td>
+    <td align="center">&nbsp;{VNO_RM}</td>
+    <td><a href="?mod=patient_select&pid={VPID}&regpid={VREGPID}&cmd=view_detail&{SID}">&nbsp;{VNAMA}</a></td>
+    <td align="center">&nbsp;{VNO_REGISTRASI}</td>
+    <td align="center">&nbsp;{VNO_ORDER}</td>
+    
+    <td align="left">&nbsp;{VTYPE_KUN} - {VKELAS} - {VRUANG}</td>
+    <td align="center">&nbsp;{VPEN}</td>
+    <td align="center">{VORDER}</td>
+    <td align="center"> 
+        <a href="?row={BARIS}&mod=laboratory_list_order_edit_1&locid={VLOCID}&action=edit&{SID}">
+            <img src="images/icon/note.gif" alt="{Tambah/Lihat_Hasil_Lab}" width="16"  align="absmiddle">        </a>&nbsp;{CONF}	</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  <tfoot>
+  	<tr>
+    	<td colspan="10">{PREVNEXT}&nbsp;</td>
+    </tr>
+  </tfoot>
+</table>
+<input name="refresh" type="button" value="REFRESH" onClick="window.location.replace('?mod=laboratory_list_order&{SID}')">
+</div>
+<span class="cito" style="border: 1px solid #ccc; margin-left: 10px;">&nbsp;&nbsp;&nbsp;&nbsp;</span> : {Permintaan_Cito}<br>
+<!--iframe name="printable" src="?mod=auto_refresh&cmd=lab_check_order&first=t&{SID}" height="1" width="1"-->
+
+<!-- end laboratory_list_order.html -->

@@ -1,0 +1,64 @@
+<!-- start doctor_tarif_askes.html --> 
+
+<script language="JavaScript">
+function recal(num)
+{
+	dr_v = document.getElementById('dr'+num).value;
+	rs_v = document.getElementById('rs'+num).value;
+	skb_v = document.getElementById('skb'+num).value;
+	
+	if(dr_v=="") dr_v = 0;
+	if(rs_v=="") rs_v = 0;
+	if(skb_v=="") skb_v = 0;
+	
+	document.getElementById('total'+num).value = parseFloat(dr_v) + parseFloat(rs_v);
+	document.getElementById('iurbayar'+num).value = parseFloat(document.getElementById('total'+num).value) - parseFloat(skb_v);
+}
+</script>
+
+<h1>{TITLE_P}</h1>
+<form action="?mod=popup_dokter&cmd=act_tarif_askes&pid={VPID}&{SID}" name="addform" method="post" enctype="multipart/form-data">
+<table width="100%">
+	<tr>
+    	<td class="label" width="120">{Periode}</td>
+        <td>{CMBPERIODE}</td>
+	</tr>
+    <tr>
+        <td class="label">{Firm Group} </td>
+        <td>{CBFGID} </td>
+    </tr>
+    <tr>
+        <td class="label">{Harga Template Dokter}</td>
+        <td>{CBDOK} </td>
+    </tr>
+</table>
+<table width="100%">
+  <thead>
+    <tr>
+      <th rowspan="2" align="center" >{NAMA_CLASS}</th>
+      <th colspan="2" align="center" >{TYPE}</th>
+      <th rowspan="2" >{TOTAL}</th>
+      <th rowspan="2" style="display:{VIEWASKES}">{SKB}</th>
+      <th rowspan="2" style="display:{VIEWASKES}">{IURBAYAR}</th>
+    </tr>
+    <tr>
+      <th align="center" >{COST_DR}</th>
+      <th align="center" >{COST_RS}</th>
+    </tr>
+  </thead>
+  <tbody>
+    <!-- BEGIN DYNAMIC BLOCK: doc_class -->
+    <tr>
+      <td>{VNAMA_CLASS}<input name="hcid[]" type="hidden" value="{VHCID}" /></td>
+      <td align="right"><input type="text" id="dr{VHCID}" name="dr[{VHCID}]" value="{VDOKTER}" style="width: 100%" onchange="recal({VHCID})" /></td>
+      <td align="right"><input type="text" id="rs{VHCID}" name="rs[{VHCID}]" value="{VRS}" style="width: 100%" onchange="recal({VHCID})" /></td>
+      <td align="right"><input type="text" id="total{VHCID}" name="total[{VHCID}]" value="{VTOTAL}" style="width: 100%" readonly="readonly" /></td>
+      <td align="right" style="display:{VIEWASKES}"><input type="text" id="skb{VHCID}" name="skb[{VHCID}]" value="{VSKB}" style="width: 100%" onchange="recal({VHCID})" {READSKB} /></td>
+      <td align="right" style="display:{VIEWASKES}"><input type="text" id="iurbayar{VHCID}" name="iurbayar[{VHCID}]" value="{VIURBAYAR}" style="width: 100%" readonly="readonly" /></td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: doc_class -->
+  </tbody>
+</table>
+<input name="submit" type="submit" value="Simpan" /> &nbsp;&nbsp;&nbsp; <input name="tutup" type="button" onclick="window.close();" value="Tutup" />
+</form>
+<!-- end doctor_tarif_askes.html -->

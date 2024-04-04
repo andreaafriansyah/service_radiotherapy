@@ -1,0 +1,48 @@
+<!-- start select_mst_supplier -->
+<script language="javascript1.2">
+
+$(document).ready(function(){  
+   $('#keyw').focus();  
+});
+
+</script>
+<h1>Select Supplier</h1>
+<div class="listing">
+<form name="frm" action="?mod=farmasi_get_barang&cmd=popup_select_supplier" method="post">
+<table width="100%"   >
+  <tr>
+    <td width="13%" class="label">Search</td>
+    <td width="87%"><label>
+      <input type="text" name="keyw" size="55" id="keyw" />
+	   <input type="hidden" name="keyw_sta" id="keyw_sta" value="{VKEYSTA}" />
+      <input name="button" type="submit"   value=" ... " />
+    </label></td>
+  </tr>
+</table>
+</form>
+
+<table width="100%"  >
+
+  <thead align="center">
+  <th>No</th>
+    <th>Nama Supplier</th>
+    <th>Telepon</th>
+    <th>Action</th>
+  </thead>
+
+<!-- BEGIN DYNAMIC BLOCK: row -->
+  <tbody>
+  <tr>
+    <td align="center">{VNO}</td>
+    <td align="left">{VNAMA}</td>
+    <td align="left">{VTELP}</td>
+    <td align="center"><input type="button" class="buttons" value="Select" onclick="window.opener.get_supp('{VKODESUP}','{VNAMA}');window.close();" /></td>
+  </tr>
+  </tbody>
+<!-- END DYNAMIC BLOCK: row -->
+	<tfoot>
+  <td colspan="4" align="center">&nbsp;{PREVNEXT}&nbsp;
+	      </tfoot></td>
+</table>
+</td>
+<!-- end select_mst_supplier -->

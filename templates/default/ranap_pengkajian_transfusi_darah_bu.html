@@ -1,0 +1,200 @@
+<!--start ranap_pengkajian_transfusi_darah.html-->
+<script type="text/javascript">
+
+   var list_data   = [];
+
+   $(document).ready(function() {
+      /*{data}*/
+   });
+
+	function addRow(jam,menit,sebelum_td,sebelum_suhu,sebelum_nadi,jenis_darah,limabelas_td,limabelas_suhu,limabelas_nadi,satujam_td,satujam_suhu,satujam_nadi,empatjam_td,empatjam_suhu,empatjam_nadi,reaksi_transfusi,tipe) {
+
+		var table = document.getElementById("table_data");
+      var rowCount = table.querySelectorAll('*[id^="row_data_'+tipe+'"]').length;
+
+		var target = document.getElementById("btn_row_"+tipe);
+      var row = document.createElement('tr'); row.setAttribute('id', 'row_data_'+tipe+'_'+rowCount);
+      
+      target.parentNode.insertBefore(row, target);
+
+		var cell0 = row.insertCell(0); cell0.setAttribute('align', 'center');
+		var element1 = document.createElement("input");
+      element1.setAttribute("onClick", "checkbox_click(this,'list_"+tipe+"', 'row_data_"+tipe+"_"+rowCount+"')");
+		element1.type = "checkbox";
+		element1.name="chkbox[]";
+		cell0.appendChild(element1);
+ 
+		var cell1 = row.insertCell(1);
+      cell1.setAttribute('align', 'center');
+		cell1.innerHTML = "<select name='jam["+rowCount+"]' style='width:45%'>"+jam+"</select> : <select name='menit["+rowCount+"]' style='width:45%'>"+menit+"</select>";
+
+		var cell2 = row.insertCell(2);
+		cell2.innerHTML = "<input type='text' name='sebelum_td["+rowCount+"]' value='"+sebelum_td+"' style='width:100%; text-align:center;'>";
+
+		var cell3 = row.insertCell(3);
+		cell3.innerHTML = "<input type='text' name='sebelum_suhu["+rowCount+"]' value='"+sebelum_suhu+"' style='width:100%; text-align:center;'>";
+
+		var cell4 = row.insertCell(4);
+		cell4.innerHTML = "<input type='text' name='sebelum_nadi["+rowCount+"]' value='"+sebelum_nadi+"' style='width:100%; text-align:center;'>";
+
+		var cell5 = row.insertCell(5);
+		cell5.innerHTML = "<input type='text' name='jenis_darah["+rowCount+"]' value='"+jenis_darah+"' style='width:100%; text-align:center;'>";
+
+		var cell6 = row.insertCell(6);
+		cell6.innerHTML = "<input type='text' name='limabelas_td["+rowCount+"]' value='"+limabelas_td+"' style='width:100%; text-align:center;'>"; 
+
+		var cell7 = row.insertCell(7);
+		cell7.innerHTML = "<input type='text' name='limabelas_suhu["+rowCount+"]' value='"+limabelas_suhu+"' style='width:100%; text-align:center;'>";
+
+		var cell8 = row.insertCell(8);
+		cell8.innerHTML = "<input type='text' class='limabelas_nadi["+rowCount+"]' onkeypress='return isNumber(event)' name='nacl["+rowCount+"]' value='"+limabelas_nadi+"' style='width:100%; text-align:right;'>";
+
+		var cell9 = row.insertCell(9);
+		cell9.innerHTML = "<input type='text' class='satujam_td["+rowCount+"]' onkeypress='return isNumber(event)' name='dext["+rowCount+"]' value='"+satujam_td+"' style='width:100%; text-align:right;'>";
+
+		var cell10 = row.insertCell(10);
+		cell10.innerHTML = "<input type='text' class='satujam_suhu["+rowCount+"]' onkeypress='return isNumber(event)' name='makan["+rowCount+"]' value='"+satujam_suhu+"' style='width:100%; text-align:right;'>";
+
+		var cell11 = row.insertCell(11);
+		cell11.innerHTML = "<input type='text' class='satujam_nadi["+rowCount+"]' onkeypress='return isNumber(event)' name='ain["+rowCount+"]' value='"+satujam_nadi+"' style='width:100%; text-align:right;'>";
+
+      var cell12 = row.insertCell(12);
+      cell12.innerHTML = "<input type='text' name='empatjam_td["+rowCount+"]' value='"+empatjam_td+"' style='width:100%; text-align:right;'>";
+
+      var cell13 = row.insertCell(13);
+      cell13.innerHTML = "<input type='text' name='empatjam_suhu["+rowCount+"]' value='"+empatjam_suhu+"' style='width:100%; text-align:left;'>";
+
+      var cell14 = row.insertCell(14);
+      cell14.innerHTML = "<input type='text' name='empatjam_nadi["+rowCount+"]' value='"+empatjam_nadi+"' style='width:100%; text-align:center;'>";
+
+      var cell15 = row.insertCell(15);
+      cell15.innerHTML = "<input type='text' name='reaksi_transfusi["+rowCount+"]' value='"+reaksi_transfusi+"' style='width:100%; text-align:center;'>";
+
+	}
+
+   function isNumber(evt) {
+      evt = (evt) ? evt : window.event;
+      var charCode = (evt.which) ? evt.which : evt.keyCode;
+      if (charCode > 31 && (charCode < 48 || charCode > 57)) {
+         return false;
+      }
+      return true;
+   }
+
+   function add_row(tipe){
+      addRow('{combo_jam}','{combo_menit}','','','','','','','','','','','','','','',tipe);
+   }
+
+   function checkbox_click(el, tipe, tr_id){
+      if(el.checked){
+         eval(tipe).push(tr_id);
+      } else {
+         var index = eval(tipe).indexOf(tr_id);
+         eval(tipe).splice(index, 1);
+      }
+   }
+
+   function delete_row(tipe){
+      var arr = 'list_'+tipe;
+      var table = document.getElementById("table_data");
+      for (var i = 0; i < eval(arr).length; i++) {
+         var tr_index = document.getElementById(eval(arr)[i]);
+         table.deleteRow(tr_index.rowIndex);
+      }
+      eval(arr).splice(0, eval(arr).length);
+   }
+
+   function setPrint(){
+      document.getElementById("btnprint").value = 'Print';
+   }
+
+</script>
+
+<form name="frm" method="post" action="?mod=ranap_pengkajian_perawat_transfusi_darah&cmd=ranap_pengkajian_transfusi_darah_act&{MYSID}">
+
+<input name="pid" type="hidden" id="pid" value="{vpid}">
+<input name="regpid" type="hidden" id="regpid" value="{vregpid}">
+
+<div align="right" style="text-align:left; width:100%;">
+   <br />
+   <table width="100%" border="0" cellspacing="3" cellpadding="3">
+      <tr>
+         <td rowspan="3" align="center" width="15%">
+            <img src="images/logo_roemani.png" width="80" /> <br /><br />
+            <b>RS ROEMANI</b> <br />
+            <b>MUHAMMADIYAH</b> <br />
+            <b>SEMARANG</b>
+         </td>
+         <td rowspan="3" align="center" valign="top" width="50%">
+            <br />
+            <br />
+            <br />
+            <b><h1>MONITORING PASIEN TRANSFUSI DARAH</h1></b>
+         </td>
+         <td align="left" width="30%">
+            <br />
+            Nama &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; : &nbsp;&nbsp;&nbsp; {nama}
+         </td>
+      </tr>
+      <tr>
+         <td align="left">
+            <br />
+            No. RM &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; : &nbsp;&nbsp;&nbsp; {no_rm}
+         </td>
+      </tr>
+      <tr>
+         <td align="left">
+            <br />
+            Tgl. Lahir &nbsp;&nbsp; : &nbsp;&nbsp;&nbsp; {tgl_lahir}
+         </td>
+      </tr>
+      <tr>
+         <td align="center" style="background:yellow;" colspan="3">
+            Tampilkan barcot bila tersedia
+         </td>
+      </tr>
+   </table>
+</div>
+
+<table id="table_data" width="100%">
+   <thead>
+      <tr>
+         <th rowspan="2">HAPUS</th>
+         <th rowspan="2" nowrap="nowrap">JAM / TANGGAL<BR /> DARAH DITERIMA</th>
+         <th colspan="3">SEBELUM TRANSFUSI</th>
+         <th rowspan="2">JENIS DARAH</th>
+         <th colspan="3">15 MENIT SETELAH<BR />DARAH MASUK</th>
+         <th colspan="3">1 JAM SETELAH<BR />DARAH MASUK</th>
+         <th colspan="3">4 JAM SETELAH<BR />DARAH MASUK</th>
+         <th rowspan="2">REAKSI TRANSFUSI</th>
+      </tr>
+      <tr>
+         <th>TD</th>
+         <th>SUHU</th>
+         <th>NADI</th>
+         <th>TD</th>
+         <th>SUHU</th>
+         <th>NADI</th>
+         <th>TD</th>
+         <th>SUHU</th>
+         <th>NADI</th>
+         <th>TD</th>
+         <th>SUHU</th>
+         <th>NADI</th>
+      </tr>
+   </thead>
+   <tbody>
+      <tr id="btn_row_data">
+         <td colspan="16">
+            <input type="button" onclick="add_row('data')" id="btn_data" name="btn_data" value="&nbsp;&nbsp;Tambah Row&nbsp;&nbsp;" />
+            &nbsp;
+            <input type="button" onclick="delete_row('data')" id="btn_data" name="btn_del_data" value="&nbsp;&nbsp;Hapus Row&nbsp;&nbsp;" />
+         </td>
+      </tr>
+   </tbody>
+</table>
+
+<input type="submit" name="submit"  value="Simpan">
+
+</form>
+<!--end ranap_pengkajian_transfusi_darah.html-->

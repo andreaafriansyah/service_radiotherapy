@@ -1,0 +1,90 @@
+<!-- start lap_cancel_resep_detail.html -->
+<div class="general-container">
+<form method="post" action="" name="login_form" class="forms">
+  <header>{{CANCEL RESEP}}</header>
+  <div class="padding-10 form-bg">
+    <fieldset class="sxt">
+      <div>
+        <label class="float-fix">{{MRN}}</label>
+        <span>{MRN}</span>
+      </div>
+    </fieldset>
+    <fieldset class="hlf">
+      <div>
+        <label>{{Nama Pasien}}</label>
+        <span>{NAME}</span>
+      </div>
+    </fieldset>
+    <fieldset class="fth">
+      <div>
+        <label>{{No. Resep}}</label>
+        <span>{vresep}</span>
+      </div>
+    </fieldset>
+    <fieldset class="sxt">
+      <div>
+        <label>{{Tgl. Delete}}</label>
+        <span>{vtanggal_delete}</span>
+      </div>
+    </fieldset>
+    <fieldset class="sxt">
+      <div>
+        <label>{{Status Pasien}}</label>
+        <span>{vstatus_pasien}</span>
+      </div>
+    </fieldset>
+    <fieldset class="hlf">
+      <div>
+        <label>{{Dokter}}</label>
+        <span>{DOCTOR}</span>
+      </div>
+    </fieldset>
+    <fieldset class="sxt">
+      <div>
+        <label>{{Asal Pasien}}</label>
+        <span>{vasal_pasien}</span>
+      </div>
+    </fieldset>
+    <fieldset class="sxt">
+      <div>
+        <label>{{User Delete}}</label>
+        <span>{vuser_delete}</span>
+      </div>
+    </fieldset>
+    <fieldset class="sxt">
+      <div>
+        <label>{{Keterangan}}</label>
+        <span>{DESC}</span>
+      </div>
+    </fieldset>
+  </div>
+  <footer>
+    <div class="left">
+      <input type="button" class="btn btn-default" value = "{{Tutup}}" onClick="JavaScript:window.close();"  >
+    </div>
+  </footer>
+</form>
+
+
+<table width="100%" class="typ1 strp">
+  <thead>
+  <tr>
+    <th width="5%" align="center" >NO</th>
+    <th align="center" >{{Nama Obat}}</th>
+    <th width="10%" align="center" >{{Jml}}</th>
+    <th width="10%" align="center" >{{Satuan}}</th> 
+  </tr>
+  </thead>
+  <tbody>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+    <td align="center">{NO}</td>
+    <td>{nama_brg}</td>
+    <td align="center">{banyak}</td>
+    <td align="center">{kode_satuan}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  </tbody>
+</table>
+</div>
+<!-- end lap_cancel_resep_detail.html -->

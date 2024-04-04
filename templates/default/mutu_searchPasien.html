@@ -1,0 +1,119 @@
+<!-- START: mutu_searchPasien.html -->
+<script type="text/javascript">
+function prosesPasien(id) {
+    var from = document.getElementById('from').value;
+    var pid = document.getElementsByName('pid[]')[id].value;
+    var norm = document.getElementsByName('norm[]')[id].value;
+    var nama = document.getElementsByName('nama_pasien[]')[id].value;
+    var umur = document.getElementsByName('umur[]')[id].value;
+    var alamat = document.getElementsByName('alamat[]')[id].value;
+    var sex = document.getElementsByName('sex[]')[id].value;
+    var room = document.getElementsByName('room[]')[id].value;
+    var room_id = document.getElementsByName('room_id[]')[id].value;
+    var lama = document.getElementsByName('lama[]')[id].value;
+    var diagnosa = document.getElementsByName('diagnosa[]')[id].value;
+    var doctor = document.getElementsByName('doctor[]')[id].value;
+    var docid = document.getElementsByName('docid[]')[id].value;
+    var tgl_op = document.getElementsByName('tgl_op[]')[id].value;
+    var jenis_op = document.getElementsByName('jenis_op[]')[id].value;
+    var orrid = document.getElementsByName('orrid[]')[id].value;
+    var room_op = document.getElementsByName('room_op[]')[id].value;
+
+    if (from == 'ido_1')
+        window.opener.addItem(0, pid, norm, nama, alamat, room, doctor, tgl_op, '', '', '', '', jenis_op);
+    else if (from == 'ido')
+        window.opener.addRecord(0, pid, norm, nama, umur, sex, alamat, docid, doctor, room, room_id, lama, diagnosa, jenis_op, tgl_op, orrid, room_op);
+    else if (from == 'harian')
+        window.opener.addItem(0, pid, norm, nama, '', '', '', '', '', '', '', '', '', '', '', '', diagnosa, '');
+    else if (from == 'harian_ido')
+        window.opener.addItem(0, pid, norm, nama, diagnosa, '', '', '', '', '', '', '', '', '', '', '')
+
+    window.close();
+}
+</script>
+<!-- <h1>{TITLE}</h1> -->
+<div class="general-container">
+    <form name="frm" id="frm" method="POST" action="?mod=mutu_nh&cmd=searchPasien&{SID}" class="forms">
+        <header>{TITLE}</header>
+        <input type="hidden" name="from" id="from" value="{VFROM}" />
+        <input type="hidden" name="room" id="room" value="{VROOMS}" />
+        <div class="padding-10 form-bg">
+            <fieldset class="sxt">
+                <div>
+                    <label>{KEY}</label>
+                    <input type="text" name="key" id="key" value="{VKEY}" />
+                </div>
+            </fieldset>
+        </div>
+        <!-- <table width="100%">
+            <tr>
+                <td class="label">{KEY}</td>
+                <td>
+                </td>
+            </tr>
+        </table> -->
+        <footer>
+        	<input class="btn btn-secondary" type="submit" name="cari" id="cari" value="{VIEW}" />
+        </footer>     
+    </form>
+        <table width="100%" class="typ1 strp">
+            <thead>
+                <tr>
+                    <th width="3%">{RM}</th>
+                    <th width="10%">{NAMA}</th>
+                    <th width="4%">{REG}</th>
+                    <th width="5%">{TGL_MSK}</th>
+                    <th width="5%">{TGL_KLR}</th>
+                    <th width="5%">{TYPE_KUN}</th>
+                    <th width="5%">{UNIT}</th>
+                    <th width="5%">{ROOM}</th>
+                    <th width="10%">{DOK}</th>
+                    <th width="5%">{TGL_OK}</th>
+                    <th width="5%">{JEN_OP}</th>
+                    <th width="3%">&nbsp;</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- BEGIN DYNAMIC BLOCK: row -->
+                <tr>
+                    <td align="center">{VRM}</td>
+                    <td>{VNAMA}</td>
+                    <td align="center">{VREG}</td>
+                    <td align="center">{VTGL_MSK}</td>
+                    <td align="center">{VTGL_KLR}</td>
+                    <td align="center">{VTYPE_KUN}</td>
+                    <td align="center">{VUNIT}</td>
+                    <td align="center">{VROOM}</td>
+                    <td>{VDOK}</td>
+                    <td align="center">{VTGL_OK}</td>
+                    <td>{VJEN_OP}</td>
+                    <td align="center">
+                        <input type="hidden" name="pid[]" id="pid[]" value="{VPID}" />
+                        <input type="hidden" name="norm[]" id="norm[]" value="{VRM}" />
+                        <input type="hidden" name="nama_pasien[]" id="nama_pasien[]" value="{VNAMA}" />
+                        <input type="hidden" name="umur[]" id="umur[]" value="{VUMUR}" />
+                        <input type="hidden" name="alamat[]" id="alamat[]" value="{VADDR}" />
+                        <input type="hidden" name="sex[]" id="sex[]" value="{VSEX}" />
+                        <input type="hidden" name="room[]" id="room[]" value="{VROOM}" />
+                        <input type="hidden" name="room_id[]" id="room_id[]" value="{VROOM_ID}" />
+                        <input type="hidden" name="lama[]" id="lama[]" value="{VLAMA}" />
+                        <input type="hidden" name="diagnosa[]" id="diagnosa[]" value="{VDIAG}" />
+                        <input type="hidden" name="doctor[]" id="doctor[]" value="{VDOK}" />
+                        <input type="hidden" name="docid[]" id="docid[]" value="{VDOCID}" />
+                        <input type="hidden" name="tgl_op[]" id="tgl_op[]" value="{VTGL_OP}" />
+                        <input type="hidden" name="jenis_op[]" id="jenis_op[]" value="{VJEN_OP}" />
+                        <input type="hidden" name="orrid[]" id="orrid[]" value="{VORRID}" />
+                        <input type="hidden" name="room_op[]" id="room_op[]" value="{VROOM_OP}" />
+                        <input type="button" name="pilih" id="pilih" value="{PILIH}" class="btn btn-default" onclick="prosesPasien('{VID}');" />
+                    </td>
+                </tr>
+                <!-- END DYNAMIC BLOCK: row -->
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td colspan="12" align="center">&nbsp;{PREVNEXT}&nbsp;</td>
+                </tr>
+            </tfoot>
+        </table>
+</div>
+<!-- END: mutu_searchPasien.html -->

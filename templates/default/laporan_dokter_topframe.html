@@ -1,0 +1,120 @@
+<!-- start laporan_dokter_topframe.html -->
+
+<script language="javascript">
+var started = false;
+function start()
+{
+	started = true;
+}
+function finish()
+{
+	started = false;
+}
+function check_on_exit()
+{
+	if(started)
+	{
+		if(window.confirm('Data Yang Anda Masukkan Belum Di simpan, Klik Submit Untuk Menyimpan'))
+		{
+			return false;
+		}
+		else
+		{
+			started = false;
+			return true;
+		}
+	}
+}
+</script>
+<div class="patient-info">
+  {PHOTO}
+  <div class="patient-info-wrap">
+    <div class="patient-vitals">
+      <div class="patient-data">
+        <span class="name">{NAME_REAL}</span>
+        <span class="sex">{VSEX} - {VAGE}</span>
+      </div>
+      <div class="patient-vital">
+        <label>Weight</label>
+        <span><strong>n/a</strong> Kg</span>
+      </div>
+      <div class="patient-vital">
+        <label>Height</label>
+        <span><strong>n/a</strong> Cm</span>
+      </div>
+      <div class="patient-vital">
+        <label>Body Mass Index</label>
+        <span><strong>n/a</strong> Kg/m<sup>2</sup></span>
+      </div>
+      <div class="patient-vital">
+        <label>Blood Type</label>
+        <span><strong>n/a</strong></span>
+      </div>
+    </div>
+    <div class="patient-reginfo">
+      <label>REGISTRATION INFO</label>
+      <span>{NOREG} - {TGLREG}</span>
+      <span class="unit">{VUNIT}</span>
+      <span>{NAME_DOKTER}</span>
+    </div>
+  </div>  
+</div>
+
+<div style="margin: 6px; display: none;">
+
+  <div class="photodetail"></div>
+
+    <form style="margin: 0; margin-left: 125px;">
+
+        <table width="100%" style="margin: 0;">
+        	<tr>
+    		    <td colspan="2" height="38"><div class="dname" style="font-size: 18px;">{VNORM}&nbsp;&nbsp; - &nbsp;&nbsp;&nbsp;&nbsp;</div></td>
+    	      <td width="10%" style="background-color: #ffe53d; color:#3c2ff4 ;" class="label"><span id="blink"><b>{VIPNOTE}</b></span></td> 
+            <td width="20%" style="background-color: #deff66;">{VVIPNOTE}</td> 
+          </tr> 
+          <tr >
+            <td width="15%" class="label">Jenis Kelamin /  Tanggal Lahir</td>
+            <td width="45%"><strong></strong> / {vtgl_lahir}</td>
+            <td class="label">{VUNIT}</td>
+            <td>{NAME_DOKTER}&nbsp;</td>
+            
+          </tr>
+          <!--tr  >
+            <td class="label">{NO_ID}</td>
+            <td>{NOIDBMC}</td>
+          </tr-->
+          <tr>
+            <td class="label">{NO_REG}</td>
+            <td>{NOREG} <font color="#FF0000" size="2"> <b>{TGLREG}</b></font>
+
+            <div style="float: right;">
+
+              <button name="bAllDiagnosa" id="bAllDiagnosa" onclick="NewWindow('?mod=patient_soap&cmd=list_soap_all&pid={VPID}&ROEMANI=ge8nv2d915jnjk4sr4ls09ei83', 'popAllCatDiag', 800, 600, 'yes'); return false;">Riwayat Medis</button>
+
+              <button name="btnsht" onclick="NewWindow('?mod=patient_list_kunjungan_2&regpid={VREGPID}&pid={VPID}&{SID}','select_formula',1000,600,'yes'); return false;"><!-- {patient_visit_list} -->Riwayat Kunjungan</button>
+
+              <input type="button" name="button"  value=" {NEXTPATIENT} " onclick="window.location.replace('?mod=next_patient_queue&regpid={regpid}&doctor_id={doc_id}&dsid={dsid}&{SID}');" style="display:{SHOWNEXTPATIENT}" />
+
+              <input type="button" name="button"  value=" {EDIT_DATA_OTC} " onclick="NewWindow('?mod=edit_data_otc&regpid={regpid}&doctor_id={doc_id}&dsid={dsid}&{SID}','yes',500,300,'yes');" style="display:{SHOWEDITOTC}" />
+
+              <!-- <input type="button" name="button2"  value=" {DAFTAR_PASIEN_BARU} " onclick="window.location.replace('?mod=person_add&amp;regpid={regpid}&amp;doctor_id={doc_id}&amp;dsid={dsid}&amp;{SID}','yes',500,300,'yes');" style="display:{SHOWPASBARU}" /> -->
+
+              <input type="button" name="button" id="buttonsRed" value=" History Penggabungan RM " onclick="NewWindow('?mod=penggabugan_rm&cmd=popup_rm_gabung&pid={VPID}&{SID}','penggabunganrm',925,600,'yes');"  style="display:{SHOWMERGE}; color:#000" />
+
+            </div>
+
+            </td>
+            <td width="10%" class="label">{UNIT}</td>
+            <td width="30%">{VUNIT} / <strong>{VPENJAMIN}</strong> </td>
+            
+          </tr>
+          
+          <!--tr>
+            <td class="label">Address / Phone</td>
+            <td>{VADDRESS} / {VPHONE} / {VMOBILE} </td>
+          </tr-->
+        </table>
+    </form>
+    
+</div>
+<!-- end laporan_dokter_topframe.html -->

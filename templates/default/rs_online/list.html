@@ -1,0 +1,144 @@
+<!-- s: rs_online/list.html -->
+
+<style type="text/css">
+    select { background-color: white; }
+</style>
+
+<div class="general-container">
+  <h1>List Pasien Covid-19</h1>
+
+  <!-- BEGIN DYNAMIC BLOCK: search -->
+  <form style="width: 100%;" method="post" action="?mod=rs_online&cmd=list" class="forms" id="s_frm_pc" name="s_frm_pc">
+    <div class="padding-10 form-bg">
+      <fieldset class="thd">
+          <div>
+              <label class="float-fix">{{Periode Tanggal Masuk}}</label>
+              <input class="float" style="width: 38.5%; text-align: center;" type="text" name="tgl_awal" value="" readonly="">
+              <span class="float append fas fa-calendar-alt" onclick="return showCalendar('tgl_awal', 'dd-mm-y')"></span>
+              <span class="float" style="margin: 0 5px;">S/D</span>
+              <input class="float" style="width: 38.5%; text-align: center;" type="text" name="tgl_akhir" value="" readonly="">
+              <span class="float append fas fa-calendar-alt" onclick="return showCalendar('tgl_akhir', 'dd-mm-y')"></span>
+          </div>
+      </fieldset>
+      <fieldset class="thd">
+          <div>
+                <label class="float-fix">{{Status Keluar Pasien}}</label>
+                <select name="status_keluar" id="s_status_keluar">
+                    <option value=""></option>
+                    <option value="4">APD / Isolasi mandiri</option>
+                    <option value="5">APS</option>
+                    <option value="0">Dirawat</option>
+                    <option value="3">Dirujuk</option>
+                    <option value="6">Discarded</option>
+                    <option value="2">Meninggal</option>
+                    <option value="1">Sembuh</option>
+                </select>
+          </div>
+      </fieldset>
+    </div>
+    <footer>
+        <div class="left">
+          <input class="btn btn-primary" type="submit" value="{{Cari}}"/>
+          <input type='button' class="btn btn-default" value="{{Smpan Ke Excel}}" onclick="goExcel()" />
+        </div>
+        <a href="?mod=rs_online&cmd=add" class="btn btn-primary">{{Tambah}}</a>
+    </footer>
+  </form>
+  <!-- END DYNAMIC BLOCK: search -->
+
+</div>
+
+<div class="general-container">
+
+    <table width="100%" class="typ1 strp" style="overflow-x: scroll;">
+        <thead>
+            <tr> 
+                <th width="3%" rowspan="2" >No</th>
+                <th width="5%" rowspan="2" >No. RM</th>
+                <th width="6%" rowspan="2" >NIK</th>
+                <th width="4%" rowspan="2" >Inisial</th>
+                <th width="20%" rowspan="2" >Nama</th>
+                <th width="" rowspan="2" >Email</th>
+                <th width="" rowspan="2" >No. Telp</th>
+                <th width="" rowspan="2" >Jenis Kelamin</th>
+                <th width="" rowspan="2" >Tgl. Masuk</th>
+                <th width="" align="center" colspan="3">Alamat</th>
+                <th width="" rowspan="2">Jenis Pasien</th>
+                <th width="" rowspan="2">Ruang Perawatan</th>
+                <th width="" rowspan="2">Status Pasien</th>
+                <th width="" rowspan="2">Diagnosis</th>
+                <th width="" rowspan="2">Pemberian Terapi</th>
+                <th width="" rowspan="2">Pemeriksaan Lab</th>
+                <th width="" rowspan="2">Tanggal Keluar</th>
+                <th width="" rowspan="2">Status Keluar</th>
+                <th width="" rowspan="2">Varian Covid</th>
+                <th width="" rowspan="2">Asal Pasien</th>
+                <th width="" rowspan="2">Komorbid</th>
+                <th width="" rowspan="2">Vaksinasi</th>
+                <th width="" rowspan="2">Terapi Oksigen</th>
+                <th width="" rowspan="2">Saturasi Awal</th>
+                <th width="" rowspan="2">Tgl. Lapor</th>
+                <th width="8%" rowspan="2">Fungsi</th>
+            </tr>
+            <tr>
+                <th>Provinsi</th>
+                <th>Kabupaten / Kota</th>
+                <th>Kecamatan</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: data -->
+            <tr>
+                <td>{no}</td>
+                <td>{norm}</td>
+                <td>{nik}</td>
+                <td>{namainisialpasien}</td>
+                <td>{namalengkappasien}</td>
+                <td>{email}</td>
+                <td>{notelp}</td>
+                <td>{jeniskelamin}</td>
+                <td>{tanggalmasuk}</td>
+                <td>{provinsi}</td>
+                <td>{kabkota}</td>
+                <td>{kecamatan}</td>
+                <td>{jenispasien}</td>
+                <td>{statusrawat}</td>
+                <td>{statuspasien}</td>
+                <td>{diagnosa}</td>
+                <td>{terapi}</td>
+                <td>{lab}</td>
+                <td>{tanggalkeluar}</td>
+                <td>{statuskeluar}</td>
+                <td>{variancovid}</td>
+                <td>{asalpasien}</td>
+                <td>{komorbid}</td>
+                <td>{vaksin}</td>
+                <td>{oksigen}</td>
+                <td>{saturasiawal}</td>
+                <td>{create_time}</td>
+                <td><a href="?mod=rs_online&cmd=add&id={id}" class="btn btn-primary btn-small">{{Ubah}}</a></td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: data -->
+        </tbody>
+
+        <tfoot>
+            <tr><td colspan="29" class="paging">{PREVNEXT}</td></tr>
+        </tfoot>
+    </table>
+
+</div> 
+
+<script type="text/javascript">
+    function goExcel() {
+        let url = window.location.href
+        let nurl = url.replace('index.php','print_no_style.php')
+        nurl = nurl.replace('rs_online', 'rs_online_nh')
+        window.location.replace(nurl+'&xls=yes')
+    }
+    $(document).ready(function(){
+        if ( '{s_status_keluar}' != '' ) {
+            $('#s_status_keluar').val('{s_status_keluar}')
+        }
+    })
+</script>
+<!-- e: rs_online/list.html -->

@@ -1,0 +1,31 @@
+<!-- start lap_bulanan_rawatianp.html -->
+<h1>{Sensus Bulanan Rawat Inap}</h1>
+<table width="100%" border="1">
+  <thead>
+  
+  <tr align="center"  > 
+    <th width="6%" height="24" >No</th>
+    <th width="39%">{Tanggal}</th>
+    <th width="39%">{Hari} </th>
+    <th width="16%">{Jumlah}</th>
+	  <th width="16%">{Jumlah Keluar}</th>
+  </tr>
+  </thead>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr > 
+    <td align="center">{VNO}</td>
+    <td>{Vtanggal}</td>
+    <td>{Vhari}</td>
+    <td align="center">{Vjumlah}</td>
+	  <td align="center">{vjumlahKeluar}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  <tfoot>
+  <tr> 
+    <td colspan="3" align="right"><i>{Total}</i></td>
+    <td align="center">{Vtotal}</td>
+	  <td align="center">{VtotalK}</td>
+  </tr>
+</table>
+<br />
+<!-- End lap_bulanan_rawatinap.html -->

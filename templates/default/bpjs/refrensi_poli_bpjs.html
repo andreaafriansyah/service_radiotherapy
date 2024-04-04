@@ -1,0 +1,111 @@
+<!-- start refrensi_poli_bpjs.html -->
+<link rel="stylesheet" type="text/css" href="assets/dataTables/datatables.min.css">
+<script language="javascript" type="text/javascript" src="assets/dataTables/datatables.min.js"></script>
+
+<style type="text/css">
+  table.dataTable thead th, table.dataTable tfoot th {
+    font-weight : normal;
+  }
+
+  #list_dokter_wrapper .dt-buttons {
+    float:right;
+  }
+
+  #list_dokter_wrapper .dataTables_filter {
+    color : #15428B;
+    float : left;
+    font : .9em Arial, Helvetica, sans-serif;
+    text-align : left;
+    text-shadow: 1px 1px 0 #ccc;
+    margin-right:10px;
+    padding-right : 15px;
+    border-right : 1px solid #aaa;
+  }
+
+  #list_dokter_wrapper .dataTables_filter input {
+    padding: 4px;
+    width : 300px;
+  }
+
+  #list_dokter_wrapper .dt-buttons button.dt-button{
+    font-weight : bold;
+    padding : .2em 2em;
+  }
+
+  #list_dokter_wrapper .dataTables_length{
+    color : #15428B;
+    font: .9em Arial, Helvetica, sans-serif;
+    text-shadow: 1px 1px 0 #ccc;
+  }
+  #list_dokter_wrapper .dataTables_length select {
+    font: .8em Arial, Helvetica, sans-serif;
+  }
+</style>
+
+<script type="text/javascript">
+  $(document).ready( function () {
+    /* dom option :
+      l - length changing input control
+      f - filtering input
+      t - The table!
+      i - Table information summary
+      p - pagination control
+      r - processing display element
+      B - Buttons
+      R - ColReorder
+      S - Scroller
+      P - SearchPanes
+      Q - SearchBuilder
+    */
+
+    $('#list_dokter').DataTable({
+      dom : 'Bflrtip',
+      buttons: [
+        'searchBuilder',
+        {
+          extend: 'excel',
+          title: 'List Referensi Poli BPJS [Data From WS Vclaim 2.0]',
+          exportOptions: {
+            columns: ':not(.td_fungsi)'
+          }
+        },
+        {
+          extend: 'print',
+          title: 'List Referensi Poli BPJS [Data From WS Vclaim 2.0]',
+          exportOptions: {
+            columns: ':not(.td_fungsi)'
+          }
+        }
+      ]
+    });
+  });
+</script>
+
+<div class="general-container">
+  <div class="header">{{Refrensi Kode Poli BPJS}}</div>
+  <div style="padding:8px; border : 1px solid #CCC;">
+    <table style="width: 100%!important" class="typ1 strp" id="list_dokter">
+<thead>
+  <tr>
+    <th>No</th>
+    <th>Nama Poli</th>
+    <th>Nama Sub Spesialis</th>
+    <th>Kode Sub Spesialis</th>
+    <th>Kode Poli</th>
+  </tr>
+</thead>
+<tbody>
+                <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+    <td>{VNO}</td>
+    <td>{VNM_POLI}</td>
+    <td>{VNM_SUBS}</td>
+    <td>{VKD_SUBS}</td>
+    <td>{VKD_POLI}</td>
+   </tr>
+ <!-- END DYNAMIC BLOCK: row -->
+</tbody>
+</table>
+  </div>
+</div>
+<!-- end refrensi_poli_bpjs.html -->

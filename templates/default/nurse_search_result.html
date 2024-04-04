@@ -1,0 +1,36 @@
+<!-- start doctor_list.html -->
+<div class="general-container">
+<table width="100%" ><tr>
+    <td><b><img src="images/documents.gif" width="16" height="17" align="absmiddle"> 
+      {LIST}</b> </td>
+  </tr>
+</table>
+<br>
+{PREVNEXT}
+<table width="100%"    bgcolor="#999999">
+  <tr bgcolor="#ADC2B3">
+		<td align="center" width="4%">No</td>
+    <td align="center">Nama</td>
+    <td align="center">Jabatan</td>
+    <td align="center">Telepon</td>
+    <td align="center">Mobile</td>
+    <td align="center">Tanggal Masuk</td>
+		<td align="center">Status</td>
+  </tr>
+  {KOSONG} 
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr bgcolor="#EEEEEE">
+		<td align="center">{VNO}</td> 
+    <td width="30%" bgcolor="F3F3F8"><img src="images/icon/{VSEX}" alt="{SEX}" > 
+      {NAMA}</td>
+    <td width="20%" align="center">{JABATAN}</td>
+    <td width="12%">{TELEPON}</td>
+    <td width="12%">{MOBILE}</td>
+    <td width="12%" align="center">{JOIN}</td>
+    <td width="12%" align="center">{VSTATUS}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+</table>
+{PREVNEXT}
+</div>
+<!-- end doctor_list.html -->

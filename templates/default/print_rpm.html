@@ -1,0 +1,171 @@
+<!-- start print_rpm.html -->
+<SCRIPT LANGUAGE="JavaScript">
+
+function printPage() { 
+	if(document.all) { 
+		document.all.divButtons.style.visibility = 'hidden'; 
+		window.print(); 
+		document.all.divButtons.style.visibility = 'visible'; 
+	} else { 
+		document.getElementById('divButtons').style.visibility = 'hidden'; 
+		window.print(); 
+		document.getElementById('divButtons').style.visibility = 'visible'; 
+	} 
+} 
+
+</SCRIPT>
+<link href="images/print.css" rel="stylesheet" type="text/css">
+<!-- <body onLoad="window.print();"> -->
+<table width="760"  align="center"  cellspacing="0">
+  <tr> 
+    <td width="150" height="59"><!-- <img src="images/logo2.gif" width="150" height="59"> --></td>
+    <td width="21">&nbsp;</td>
+    <td width="589" valign="middle"><!-- <font size="3">BOGOR MEDICAL 
+      CENTER</font><br> <font size="2">Jl. Padjajaran Indah V No. 97 
+      Phone/Fax : 0251 - 346 002<br>
+      Bogor - Jawa Barat</font> --></td>
+  </tr>
+  <tr> 
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+  </tr>
+  <tr> 
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+  </tr>
+</table>
+<!-- <form action="?mod=print_rpm&pid={PID}&regpid={REGPID}"> -->
+  <table width="760"  align="center"  cellspacing="0">
+  	<tr align="center"> 
+      <td class="borders"> RESUME PASIEN MENINGGAL </td>
+    </tr>
+    <tr> 
+      <td class="borders1"><table width="100%"   cellspacing="0">
+          <tr> 
+            <td>Nama Lengkap</td>
+            <td>: {NMLENGKAP}</td>
+            <td>No.Rekam Medis</td>
+            <td>: {NORM}</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr> 
+            <td>Umur</td>
+            <td>: {UMUR}</td>
+            <td>Ru/Lantai</td>
+            <td>: {RUANG}</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr> 
+            <td>Jenis Kelamin</td>
+            <td>: {SEX}</td>
+            <td>Tgl.Masuk</td>
+            <td>: {TGL_MSK}</td>
+            <td>Jam. {JAM_MSK}</td>
+          </tr>
+          <tr> 
+            <td>Kewarganegaraan</td>
+            <td>: {KEWARGA}</td>
+            <td>Tgl.Meninggal</td>
+            <td>: {TGL_MATI}</td>
+            <td>Jam. {JAM_MATI}</td>
+          </tr>
+          <tr> 
+            <td>Agama</td>
+            <td>: {AGAMA}</td>
+            <td>Unit Kerja</td>
+            <td>: {DEPT}</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr> 
+            <td>Pengirim</td>
+            <td>: {PENGIRIM}</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr> 
+            <td>Alamat</td>
+            <td>: {ALMT}</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+        </table></td>
+    </tr>
+    <tr align="center"> 
+      <td class="borders1">&nbsp;</td>
+    </tr>
+    <tr align="center">
+      <td class="borders1"><table width="100%"   cellspacing="0">
+          <tr> 
+            <td colspan="5"><u>Keluhan utama saat masuk </u>:<br>
+              {VKELUHAN}&nbsp; </td>
+          </tr>
+          <!-- <tr> 
+            <td colspan="5"><br> <u>Pemeriksaan</u>:<br>
+              {VPEMERIKSAAN}&nbsp; </td>
+          </tr> -->
+          <tr> 
+            <td colspan="5"><br> <u>Diagnosa</u>:<br>
+              {VDIAG}&nbsp;<br> </td>
+          </tr>
+          <tr> 
+            <td colspan="5"><br>
+              <u>Terapi / Tindakan </u>:<br>
+              {VTHERAPHY}&nbsp; </td>
+          </tr>
+          <tr> 
+            <td colspan="5"><br>
+              <u>Perjalanan selama dirawat </u>:<br>
+              {VTINDAKAN}&nbsp; </td>
+          </tr>
+          <tr> 
+            <td colspan="5"><br>
+              <u>Terapi / tindakan selama dirawat </u>:<br>
+              {VTINDK_KLINIS}&nbsp; </td>
+          </tr>
+          <tr> 
+            <td colspan="5" ><br><u>Sebab Kematian</u> : <br>{VSEBAB_MATI}&nbsp;</td>
+          </tr>
+          <!-- <tr> 
+            <td width="20%">1. Utama</td>
+            <td colspan="4">: {VMTUTAMA}</td>
+          </tr>
+          <tr> 
+            <td>2. Sekunder</td>
+            <td colspan="4">: {VMTSEKUNDER}</td>
+          </tr> -->
+          <tr> 
+            <td colspan="5"><br><u>Catatan Konferensi </u> 
+              : <br>
+              <!--{KONFERENSI_TGL}-->
+              {VCAT_KONF}&nbsp;</td>
+          </tr>
+          <!-- <tr> 
+            <td colspan="5"><p>{VCAT_KONF}&nbsp;</p></td>
+          </tr> -->
+          <tr> 
+            <td colspan="4"><p><br>
+              </p></td>
+            <td width="30%" align="center"><p><br>
+                <br>
+                Bogor, {VNOW}<br>
+                Dokter yang Merawat</p>
+              <p>&nbsp;</p>
+              <p>{DOKTER_YGMERAWAT}</p></td>
+          </tr>
+        </table></td>
+    </tr>
+  </table>
+<!-- </form> -->
+<BR><BR>
+<div id="divButtons" name="divButtons"> 
+<input type="button" value = "Print" onClick="printPage()" >
+        &nbsp;&nbsp;&nbsp; 
+        <input type="button" value = "Close" onClick="window.close();"  >
+				</div>
+
+<!-- </body> -->
+<!-- end print_rpm.html -->

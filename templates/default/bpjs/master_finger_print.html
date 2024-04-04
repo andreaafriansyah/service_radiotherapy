@@ -1,0 +1,67 @@
+<script type="text/javascript">
+  function gantivalidasi(pilih,kode_poli,nama_poli,nomernya){
+    if(confirm("Apakah Anda Yakin Akan Merubah Tipe Validasi?")){
+      $.ajax({
+        url: '?mod=vclaim_nm&cmd=ubah_validasi_tf&validasitf='+pilih+"&kode_poli="+kode_poli+"&nama_poli="+nama_poli,
+                    type: "GET",
+                success: function(data) {
+                  var hasilx    = $.evalJSON(data);
+                  var hasil     = hasilx[0];
+                  alert(hasil);
+                },
+                error:function(){
+                  alert('ERROR REG SESSION !!!');
+                }
+      });
+    }else{
+      if(pilih=='t'){
+        document.getElementById('validasitf['+nomernya+']').value='f';
+      }else{
+        document.getElementById('validasitf['+nomernya+']').value='t';  
+      }
+    }
+  }
+</script>
+
+<div class="general-container">
+  <form action="?mod=vclaim&cmd=master_validasi_finger_print" method="post" name="form" class="forms">
+    <header>Master Validasi Finger Print</header>
+    <div class="form-bg padding-10">
+      <fieldset>
+        <div>
+            <label class="float-fix">{{Cari}}</label>
+            <input type="text" name="cari" value="{VCARI}" id="cari" />
+        </div>
+      </fieldset>
+    </div>
+    <footer>
+      <input name="login_button" type="submit"  value="Cari " onclick="document.form.submit();" class="btn btn-primary" />
+    </footer>
+  </form>
+
+  <table width="100%" class="typ1 strp">
+    <thead>
+      <tr>
+        <th>No</th>
+        <th>Kode Poli</th>
+        <th>Nama Poli</th>
+        <th style="width:20%">Fungsi</th>
+      </tr>
+    </thead>
+    <tbody>
+      <!-- BEGIN DYNAMIC BLOCK: row -->
+      <tr>
+        <td>{VNO}</td>
+        <td>{VKODEPOLI}</td>
+        <td>{VNAMAPOLI}</td>
+        <td align="center">
+          <select name="validasitf[{VNO}]" id="validasitf[{VNO}]" onchange="gantivalidasi(this.value,'{VKODEPOLI}','{VNAMAPOLI}','{VNO}');">
+            <option value="f" {VSELECTF}>Tidak Validasi</option>
+            <option value="t" {VSELECTT}>Dengan Validasi</option>
+          </select>
+        </td>
+      </tr>
+      <!-- END DYNAMIC BLOCK: row -->
+    </tbody>
+  </table>
+</div>

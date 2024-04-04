@@ -1,0 +1,36 @@
+<!-- start lap_dokter_rujuk2.html -->
+<h1>{Laporan_Dokter_Rujukan}</h1>
+<table width="100%">
+  <thead> 
+  <tr>
+    <th width="5%">{NO}</th>
+    <th width="10%">NO ORDER</th>
+    <th>NAMA DOKTER PENGIRIM</th>
+    <th>NAMA PASIEN</th>
+    <th width="10%">{JUMLAH_RP}</th>
+    <th width="10%">Komisi Dokter</th>
+	<th> Status </th>
+   </tr> 
+    </thead>
+    <tbody>
+   	<!-- BEGIN DYNAMIC BLOCK: row -->
+  	<tr> 
+   	    <td align="center">{VNO}</td>
+        <td>{VNO_ORDER}</td>
+		<td>{VNAMA_DOKTER}</td>
+        <td>{VPASIEN}</td>
+        <td align="right">{VJUMLAH_RP}</td>
+        <td align="right">{VKOMISI}</td>
+		<td>{VSTATUS}</td>
+    </tr>
+	<!-- END DYNAMIC BLOCK: row -->
+  	
+  	<tr style="font-weight: bold;">
+  	  <td align="right" colspan="4">TOTAL </td>
+  	  <td align="right">{VTOTAL_ORDER}</td>
+      <td align="right">{VTOTAL_KOMISI}</td>
+	  <td></td>
+	  </tr>
+	</tbody>
+</table>
+<!-- end lap_dokter_rujuk2.html -->

@@ -1,0 +1,135 @@
+<!-- START report_list_mr -->
+<script type="text/javascript" src="assets/scripts/tools.js" language="javascript"></script>
+<script type="text/javascript">
+	$(document).ready(function () {
+		$('ul.accordion').accordion();
+	});
+</script>
+<h1>Medical Report Record</h1>
+<ul class="accordion">
+	<li>
+        <a href="#{Laporan_Rawat_Jalan}">{Laporan_Rawat_Jalan}</a>
+        <ul>
+            <li><a href="?mod=sensus_harian_rawat_jalan_new&{SID}" onClick="popFullScreen(this.href);return false;">{Sensus_Harian_Pasien_Rawat_Jalan}</a></li>
+            <li><a href="?mod=report_noheader&cmd=poli_dok_versi_orang_lembang" onClick="popFullScreen(this.href);return false;">{Rekapitulasi_Data_Kunjungan_Pasien_per_Poliklinik}</a></li>
+            <li><a href="?mod=report_wilayah" onClick="popFullScreen(this.href);return false;">{Rekapitulasi_Jumlah_Kunjungan_Poliklinik_Per_Wilayah}</a></li>
+            <li><a href="?mod=report_poli_dokter" onClick="popFullScreen(this.href);return false;">{Rekapitulasi_Data_Kunjungan_Pasien_per_Dokter}</a></li>
+            <li><a href="?mod=report_igd" onClick="popFullScreen(this.href);return false;">{Rekapitulasi_Data_Kunjungan_IGD_per_Dokter}</a></li>
+            <li><a href="?mod=rekap_rajal" onClick="popFullScreen(this.href);return false;">{Rekapitulasi_Pasien_Rawat_Jalan}</a></li>
+            <li><a href="?mod=rekap_rajal_rujuk" onClick="popFullScreen(this.href);return false;">{Rekapitulasi_Pasien_Rujukan_Rawat_Jalan}</a></li>
+            <li><a href="?mod=report_noheader&cmd=rl2b&tipe=1" onClick="NewWindow(this.href,'morbiditas','1024','768','yes');return false;">{Tingkat_Morbiditas_Pasien_(RL2b)} </a></li>
+            <li><a href="?mod=report_noheader&cmd=rl2b&tipe=3" onClick="NewWindow(this.href,'morbiditas','1024','768','yes');return false;">{Tingkat_Survey_Lan_(RL2b1)} </a></li>
+            <li><a href="?mod=laporan_penyakit_terbesar" onClick="NewWindow(this.href,'morbiditas','900','600','yes');return false;">{Laporan Penyakit Terbesar} </a></li>
+            <li><a href="?mod=lap_jml_pasien_lama_baru" onClick="NewWindow(this.href,'morbiditas','1024','900','yes');return false;">{Laporan_Jumlah_Pasien_Lama_Baru}</a></li>
+        </ul>
+	</li>
+	<li>
+        <a href="#{Laporan_Rawat_Inap}">{Laporan_Rawat_Inap}</a>
+        <ul>
+            <li style="display:none"><a href="?mod=monthly_report_ri" onClick="popFullScreen(this.href);return false;">{Laporan Pasien Rawat Inap}</a></li>
+            <li style="display:none"><a href="?mod=monthly_report_ri" onClick="popFullScreen(this.href);return false;">{Rekapitulasi Pasien Rawat Inap}</a></li>
+            <li><a href="?mod=report_user_nursing_room" onClick="popFullScreen(this.href);return false;">{Laporan Pengguna Ruang Perawatan}</a></li>
+            <li><a href="?mod=sensus_harian_rawat_inap" onClick="popFullScreen(this.href);return false;">{Sensus_Harian_Pasien_Rawat_Inap}</a></li>
+            <li><a href="?mod=sensus_harian_perbulan" onClick="popFullScreen(this.href);return false;">{Sensus_Harian_Pasien_Rawat_Inap_per_Bulan}</a></li>
+            <li><a href="?mod=latest_rain2&cmd=act" onClick="popFullScreen(this.href);return false;">{Data_Pasien_Rawat_Inap}</a></li>
+            <li><a href="?mod=patient_get_home" onClick="popFullScreen(this.href);return false;">{Laporan_Pasien_Yang_Sudah_Pulang}</a></li>
+            <li><a href="?mod=report_noheader&cmd=rl2a&tipe=2" onClick="NewWindow(this.href,'morbiditas','1024','768','yes');return false;">{Tingkat_Morbiditas_Pasien_(RL2a)} </a></li>
+            <li><a href="?mod=report_noheader&cmd=rl2a&tipe=4" onClick="NewWindow(this.href,'morbiditas','1024','768','yes');return false;">{Tingkat_Survey_Lan(RL2a1)} </a></li>
+            <li><a href="?mod=top_penyakit" onClick="popFullScreen(this.href,'morbiditas');return false;">{Tingkat_Penyakit_Tertinggi}</a></li>
+            <li><a href="?mod=sensus_harian_kegiatan_igd" onClick="popFullScreen(this.href,'sensus_igd_harian');return false;">{Sensus_Harian_Kegiatan_IGD} </a></li>
+            <li><a href="?mod=report_rl" onClick="popFullScreen(this.href,'report_rl');return false;">{Report RL1} </a></li>
+            <li><a href="?mod=report_rujukan_rawat_inap&{SID}" onclick="NewWindow(this.href,'report_unbill','1024','900','yes');return false;">{Laporan_Dokter_Perujuk_Rawat_Inap} </a></li>
+            <li><a href="?mod=inpatient_reconciliation" onClick="NewWindow(this.href,'morbiditas','1024','900','yes');return false;">{Rujukan Pasien Rawat Inap}</a></li>
+        </ul>
+	</li>
+    <li>
+        <a href="#Front Office Report">Front Office Report</a>
+        <ul>
+            <li><a href="?mod=sensus_bulanan_rawatjalan" onclick="NewWindow(this.href,'morbiditas','900','600','yes');return false;">{Sensus_Bulanan_Rawat_Jalan}</a></li>		
+            <li><a href="?mod=sensus_bulanan_inap" onclick="NewWindow(this.href,'morbiditas','900','600','yes');return false;">{Sensus_Bulanan_Rawat_Inap} </a></li>		
+            <li><a href="?mod=report_unbill_popup&{SID}" onclick="NewWindow(this.href,'report_unbill','1024','900','yes');return false;">{Laporan Unbill} </a></li>		
+            <li><a href="?mod=lap_ruangan_transfer" onclick="NewWindow(this.href,'morbiditas','1024','900','yes');return false;">{Report_Transfer_Ruangan} </a></li>		
+            <li><a href="?mod=lap_pasien_aktif_rawat_inap" onclick="NewWindow(this.href,'morbiditas','1024','900','yes');return false;">{Laporan_Pasien_Aktif_Rawat_Inap} </a></li>		
+            <li><a href="?mod=rekap_perusahaan" onclick="popFullScreen(this.href);return false;">{Rekapitulasi_Pasien_Perusahaan} </a></li>		
+            <li><a href="?mod=report_reg_cancel" onClick="NewWindow(this.href,'morbiditas','1024','900','yes');return false;">{Cancel_Registrasi} </a></li>		
+		</ul>
+    </li>
+    <li>
+        <a href="#{Laporan_Lainnya}">{Laporan_Lainnya}</a>
+        <ul>
+            <li><a href="?mod=report_per_day" onClick="popFullScreen(this.href);return false;">{Laporan Harian Kunjungan Pasien}</a></li>		
+            <li><a href="?mod=perb_kinerja_prof_bln" onClick="popFullScreen(this.href);return false;">{Laporan_Rekapitulasi_Harian_Perbandingan_Data_Kinerja_Profesional}</a></li>		
+            <li><a href="?mod=odc_report&cmd=odc_report" onClick="popFullScreen(this.href);return false;"> {Laporan ODC}</a></li>		
+            <li><a href="?mod=lap_tipe_kunjungan" onclick="popFullScreen(this.href);return false;"> {Laporan Tipe Kunjungan}</a></li>		
+            <li><a href="?mod=rekap_kunj_pershn" onClick="popFullScreen(this.href);return false;">{Rekapan_Kunjungan_Perusahaan_Rekanan} {RS NAME}</a></li>		
+            <li><a href="?mod=report_mcu_perdok" onClick="popFullScreen(this.href);return false;">{Laporan_Medical_Check_Up_Per_Dokter}</a></li>		
+            <li><a href="?mod=report_imunisasi" onClick="popFullScreen(this.href);return false;">{Rekapitulasi_Kunjungan_Imunisasi}</a></li>		
+            <li><a href="?mod=lap_pemeriksaan_diagnostik" onClick="NewWindow(this.href,'morbiditas','1024','900','yes');return false;">{Laporan_Pemeriksaan_Diagnostik} </a></li>		
+            <li><a href="?mod=report_discharge" onClick="popFullScreen(this.href);return false;">Discharge Patient Report</a></li>		
+            
+            <li><a href="?mod=report_pregnacy" onClick="popFullScreen(this.href);return false;">{Laporan Ibu Melahirkan}</a></li>		
+            <li><a href="?mod=report_pregnan" onClick="popFullScreen(this.href);return false;">{Laporan Ibu Hamil}</a></li>		
+            <li><a href="?mod=report_vk" onClick="popFullScreen(this.href);return false;">{Laporan Kunjungan VK}</a></li>		
+            <li><a href="?mod=report_ok" onClick="popFullScreen(this.href);return false;">{Laporan Kunjungan OK}</a></li>		
+            <li><a href="?mod=report_soap_op" onClick="popFullScreen(this.href);return false;">{Laporan Soap OP}</a></li>		
+            <li><a href="?mod=report_soap_ip" onClick="popFullScreen(this.href);return false;">{Laporan Soap IP}</a></li>		
+            <li><a href="?mod=report_patient_visit" onClick="popFullScreen(this.href);return false;">{Laporan Patient Visit Lebih dari 2 Jam}</a></li>		
+            <li><a href="?mod=report_sensus_soap" onClick="popFullScreen(this.href);return false;">{Laporan Sensus SOAP}</a></li>		
+            <li><a href="?mod=report_usg&cmd=report_usg_list" onclick="popFullScreen(this.href);return false;">{Laporan USG}</a></li>		
+            <li><a href="?mod=report_tindakan_dokter&cmd=report_tindakan_dokter_list" onclick="popFullScreen(this.href);return false;">{Laporan Tindakan Dokter}</a></li>		
+            <li><a href="?mod=bmc_report" onclick="popFullScreen(this.href);return false;">{Laporan BMC}</a></li>		
+            <li><a href="?mod=report_jangmed&cmd=report_jangmed" onclick="popFullScreen(this.href);return false;">{Laporan Tindakan Penunjang Medis}</a></li>		
+            <li><a href="?mod=report_bill_cancel" onclick="popFullScreen(this.href);return false;">{Laporan Cancel Bill}</a></li>		
+            <li><a href="?mod=report_bill_uncheck" onclick="popFullScreen(this.href);return false;">{Laporan Uncheck Bill}</a></li>		
+            <li><a href="?mod=report_ugd_order_labrad" onclick="popFullScreen(this.href);return false;">{Laporan Pasien UGD Yang Order Laboratorium/Radiologi}</a></li>		
+            <li><a href="?mod=report_dead_patient" onclick="popFullScreen(this.href);return false;">{Laporan Pasien Meninggal}</a></li>		
+            <li><a href="?mod=mcu_report_perdok" onclick="popFullScreen(this.href);return false;">{Laporan Pasien MCU}</a></li>		
+            <li><a href="?mod=report_traffic_patient" onclick="popFullScreen(this.href);return false;">Report Traffic Patient</a></li>		
+            <li><a href="?mod=report_nurse_statistik" onclick="popFullScreen(this.href);return false;">Report Nursing Doc Statistik</a></li>		
+            <li><a href="?mod=medrec_rekap_patient" onclick="popFullScreen(this.href);return false;">Report Rekap Doctor</a></li>		
+            <li><a href="?mod=report_persenicdd" onclick="popFullScreen(this.href);return false;">Report Percentage ICD</a></li>		
+            <li><a href="?mod=report_reg_by_sex" onclick="popFullScreen(this.href);return false;">Report Visit By Sex</a></li>		
+            <li><a href="?mod=report_reg_by_age" onclick="popFullScreen(this.href);return false;">Report Visit By Age</a></li>		
+            <li><a href="?mod=report_pop&cmd=pregnant_report" onclick="popFullScreen(this.href);return false;">Report Ibu Hamil week 0-42</a></li>		
+            <li><a href="?mod=report_pop&cmd=report_rl1" onclick="popFullScreen(this.href);return false;">Report RL. 1</a></li>
+            <li><a href="?mod=report_pop&cmd=report_lama_entry_icd" onclick="popFullScreen(this.href);return false;">Report Lama Entry ICD</a></li>		
+		</ul>
+    </li>
+    <li>
+        <a href="#{Laporan_Dalam_Bentuk_Grafik}">{Laporan_Dalam_Bentuk_Grafik}</a>
+        <ul>
+            <li><a href="?mod=graph_report&cmd=patient_comparison_chart&{SID}" onClick="popFullScreen(this.href);return false;">{Grafik_Perbandingan_Kunjungan}</a></li>		
+            <li><a href="?mod=graph_report&cmd=inpatient_comparison_chart&{SID}" onClick="popFullScreen(this.href);return false;">{Grafik_Perbandingan_Kunjungan_in}</a></li>		
+            <li><a href="?mod=graph_report&cmd=region_comparison_chart&{SID}" onClick="popFullScreen(this.href);return false;">{Grafik_Perbandingan_Kunjungan_regional}</a></li>		
+		</ul>
+    </li>
+    <li>
+        <a href="#{Laporan_Laboratorium}">{Laporan_Laboratorium}</a>
+        <ul>
+            <li><a href="?mod=laboratorium_pemeriksaan&{SID}" onClick="popFullScreen(this.href);return false;">{Lap.Pemeriksaan}</a></li>		
+            <li><a href="?mod=laboratorium_rujukan&{SID}" onClick="popFullScreen(this.href);return false;">{Lap.Rujukan}</a></li>		
+            <li><a href="?mod=laboratorium_stat&cmd=lab_stat&{SID}" onClick="popFullScreen(this.href);return false;">{Statistik Pesanan}</a></li>		
+            <li><a href="?mod=lap_dokter_rujukan&{SID}" onClick="popFullScreen(this.href);return false;">{Lap.Dokter Pengirim}</a></li>		
+            <li><a href="?mod=rekap_perusahaan&{SID}" onClick="popFullScreen(this.href);return false;">{Lap. Pasien Perusahaan}</a></li>		
+            <li><a href="?mod=report_labgroupdeases&{SID}" onClick="popFullScreen(this.href);return false;">Lap. Lab Group Deases</a></li>		
+            <li></li>		
+		</ul>
+    </li>  
+    <li>
+        <a href="#{Laporan_Radiologi}">{Laporan_Radiologi}</a>
+        <ul>
+            <li><a href="?mod=radiologi_report&cmd=daily_report&{SID}" onClick="popFullScreen(this.href);return false;">{Laporan Harian}</a></li>		
+            <li><a href="?mod=radiologi_report&cmd=item_report&{SID}" onClick="popFullScreen(this.href);return false;">{Pemeriksaan Per Item}</a></li>		
+            <li><a href="?mod=rekap_perusahaan&{SID}" onClick="popFullScreen(this.href);return false;">{Lap. Pasien Perusahaan}</a></li>		
+		</ul>
+    </li>  
+    <li>
+        <a href="#{Laporan_Rehab_Medik}">{Laporan_Rehab_Medik}</a>
+        <ul>
+            <li><a href="?mod=rehab_medik_statistik_search&{SID}" onClick="popFullScreen(this.href);return false;">{Per Item}</a></li>		
+            <li><a href="?mod=rehab_medik_statistik_search_all&{SID}" onClick="popFullScreen(this.href);return false;">{Semua Item}</a></li>		
+            <li><a href="?mod=rekap_perusahaan&{SID}" onClick="popFullScreen(this.href);return false;">{Lap. Pasien Perusahaan}</a></li>		
+		</ul>
+    </li>  
+</ul>
+<!-- end report_list_mr -->

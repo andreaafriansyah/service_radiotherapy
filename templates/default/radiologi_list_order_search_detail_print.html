@@ -1,0 +1,32 @@
+<!-- start radiologi_list_order_search_detail_print.html -->
+<form action="?mod=cek_radiologi_result&roid={roid}&romid={romid}&nofoto={nofoto}&print=yes&{SID}" method="POST" name="frmcancel">  
+<table width="100%"   >  
+  <tr align="center">
+    <td  colspan="2" align="left" >{HEADER}</td>
+  </tr>      
+    <tr align="center">
+      <td align="left">{TGL}</td>
+      <td align="left">{VTGL}</td>
+    </tr>
+    
+    <tr align="center">
+      <td align="left">{PETUGAS}</td>
+      <td align="left">{VPETUGAS}
+      <input name="user" type="hidden"  id="user" value="{user}" /></td>
+    </tr>
+    <tr align="center">
+      <td align="left">{PASSWORD}</td>
+      <td align="left"><input type="password" name="pass" ></td>
+    </tr>
+
+    <tr align="center">
+      <td colspan="2"></td>
+    </tr>
+    <tr align="center">
+      <td colspan="2" ><br> <input name="submit" type="submit"  id="submit" value="{SUBMIT}"> 
+      &nbsp;&nbsp; <input name="kembali" type="button"  onClick="window.close();" value="{TUTUP}">
+        &nbsp;&nbsp;&nbsp; </td>
+    </tr>
+</table>
+  </form>
+<!-- end radiologi_list_order_search_detail_print.html -->

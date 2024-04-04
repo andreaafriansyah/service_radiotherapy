@@ -1,0 +1,166 @@
+<!-- start print_latest_rain.html -->
+<SCRIPT language='JavaScript'>
+$(document).ready(function()
+{
+    $("input#print").click(function(event)
+    {
+		var combo_kk = $('#combo_kk').val();
+		popFullScreen2('?mod=latest_rain2_print&pid={PID}&regpid={REGPID}&print=y&pid_kk='+combo_kk);
+	
+	});
+});
+<!-- Begin
+var maxenter=20;
+var maxlimit=1500;
+function textCounter(field, countfield, enterfield)
+{
+  if (!field) return;
+
+	var jmlenter=0;
+	str = field.value;	
+	for (i=0;i<field.value.length;i++)
+	{
+		k = str.substr(i,1);
+		key = k.charCodeAt(0);
+	  if (key==13)
+	  {
+		jmlenter++;
+	  }
+	}	
+	if (field.value.length > maxlimit)
+		field.value = field.value.substring(0, maxlimit);
+	else
+		countfield.value = maxlimit - field.value.length;
+	if (maxenter-jmlenter<0)
+	{
+		field.value = field.value.substring(0,field.value.length-2);
+		jmlenter--;
+	}
+	enterfield.value = maxenter - jmlenter;
+	return true;
+}
+function textCounter2()
+{
+  textCounter(document.all('t0',0), document.all('lc0',0), document.all('e0',0));
+//	textCounter(document.all('t1',0), document.all('lc1',0), document.all('e1',0));
+//	textCounter(document.all('t2',0), document.all('lc2',0), document.all('e2',0));
+	textCounter(document.all('t3',0), document.all('lc3',0), document.all('e3',0));
+//	textCounter(document.all('t4',0), document.all('lc4',0), document.all('e4',0));
+//	textCounter(document.all('t5',0), document.all('lc5',0), document.all('e5',0));
+//	textCounter(document.all('t6',0), document.all('lc6',0), document.all('e6',0));
+//	textCounter(document.all('t7',0), document.all('lc7',0), document.all('e7',0));
+
+  return true;
+}
+
+function print_and_close()
+{
+	document.all.button.style.display = 'none';	
+	//alert('tesrs');
+	window.print();
+	document.all.button.style.display = '';	
+}
+// End -->
+</script>
+<!--style>
+textarea {
+	background-color: #FEF7F5;
+}
+</style>
+<link href="images/print.css" rel="stylesheet" type="text/css">
+<style type="text/css">
+<!--
+.style5 {font-size: 11px}
+-->
+<!--/style-->
+<style type="text/css">
+<!--
+.style8 {font-size: 10pt}
+-->
+</style>
+<div class="print_function">
+  <input name="button2" type="button" id="print" value = "Print"  />
+  <input type="button" value = "Tutup" onClick="JavaScript:window.close();"  >
+</div>
+<div class="print_ranap">
+<!--table width="630"  align="center"  cellspacing="0">
+  <tr> 
+    <td width="150"><img src="images/{IMG_BANNER}" width="150" height="70"></td>
+    <td width="21" class="bg">&nbsp;</td>
+    <td width="589" align="center" class="bg"><span  class="font_color"><font size="3">{RS NAME}</font><br>
+      <font size="2">{RS ADDRESS}, {RS CITY}<br>
+      Telp/Fax: {RS PHONE}</font></span></td>
+  </tr>
+  <tr> 
+    <td colspan="3" class="down"><hr></td>
+  </tr>
+</table-->
+<table width="92%"  cellspacing="2" cellpadding="4" class="Table2">
+  <tr> 
+    <td width="710" colspan="6" class="leftrightdown"><p><font size="3" class="font_color">Semarang, 
+        {VDATE}</font></p>
+      <p><font size="" class="font_color">Kepada Yth:<br>
+        {VNAME}, {VGEN}<br>
+        {VPENANGGUNG_J}<br>
+        Di Tempat</font></p>
+      <p><font size="3" class="font_color">Dengan Hormat,</font></p>
+      <p><font size="3" class="font_color"><br>
+        Bersama ini kami beritahukan, bahwa biaya perawatan atas nama :</font></p>
+      <table width="100%" align="center" cellpadding="5" cellspacing="0" class="cleared">
+        <tr> 
+          <td><font size="3">Nama Pasien</font></td>
+          <td><font size="3">:&nbsp;&nbsp;<font class="font_color">{VNAME}, {VGEN}</font></font></td>
+        </tr>
+        <tr> 
+          <td><font size="3">Kelas</font></td>
+          <td><font size="3">:&nbsp;&nbsp;{VCLASS}</font></td>
+        </tr>
+        <tr> 
+          <td><font size="3">Tanggal Proses</font></td>
+          <td><font size="3">:&nbsp;&nbsp;{VTGL_M}&nbsp;-&nbsp;{VTGL_K}</font></td>
+        </tr>
+        <tr> 
+          <td><font size="5">Jumlah Tagihan</font></td>
+          <td><font size="3">:&nbsp;&nbsp;{VTOTAL}</font></td>
+        </tr>
+        <tr> 
+          <td width="26%"><font size="3">Uang Muka</font></td>
+          <td width="74%"><font size="3">:&nbsp;&nbsp;{VMUKA}</font></td>
+        </tr>
+        <tr> 
+          <td width="26%"><font size="3">Selisih</font></td>
+          <td width="74%"><font size="3">:&nbsp;&nbsp;{VSELISIH}</font></td>
+        </tr>
+      </table>
+      <br>
+      <p><font size="3">Agar kepada Bapak/Ibu dimohon untuk menambah uang muka ke kasir Rawat Inap di Lobby, 
+      dan apabila ada biaya yang belum terhitung akan kami perhitungkan pada tagihan berikutnya.</font></p>
+      <p><font size="3">Demikian pemberitahuan kami, atas perhatian Bapak/Ibu 
+        kami ucapkan terima kasih. </font></p>
+      <p>&nbsp;</p>
+      <p><font size="3" class="font_color">Hormat Kami,<br>
+        {RS NAME}</font></p>
+      <p>&nbsp;</p>
+      <p><font size="3" class="font_color"><br>
+        <u>
+        {combo_kk}
+        </u><br>
+        Ka. Kasir</font></p>
+      <p><font size="3" class="font_color"><br>
+        Tembusan:<br>
+        1. Bag. Keperawatan<br>
+        2. Arsip</font></p>
+      <p><font class="font_color"><span class="style5">Nota : Terlampir tagihan sementara</span></font><font class="font_color"></font><font size="3" class="font_color"><br>
+              </font></p></td>
+  </tr>
+</table>
+<!--form action="#" method="post" name="form">
+<input name="pid" type="hidden" id="pid" value="{PID}">
+<input name="regpid" type="hidden" id="regpid" value="{REGPID}">  
+<div align="center"><br>   
+  <span style="color:#FFFFFF;">{PRINT}</span></div>
+<iframe name="printable" src="?mod=latest_rain2_printable&regpid={REGPID}&pid={PID}&{SID}" height="1" width="1"></iframe>
+</form-->
+{PRINTNYA}
+</div>
+<!-- end print_latest_rain.html -->

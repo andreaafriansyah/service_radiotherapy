@@ -1,0 +1,56 @@
+<!-- start thr.orig.html -->
+<script language="JavaScript">
+function updateList(){
+	//var bulan = document.CalOptions.bulan.value;
+	var tahun = document.CalOptions.tahun.value;
+	
+	//document.location="?mod=payroll_thr&cmd=list_thr&bulan=" + bulan + "&tahun=" + tahun;
+	document.location="?mod=payroll_thr&cmd=list_thr&tahun=" + tahun;
+}
+</script>
+<h1>Setup THR Payment</h1>
+
+<table>
+	<tr>
+    	<td width="50%">
+            <form name="CalOptions">
+                <div class="tableTitle" style="margin: 0;">Choose Parameter :</div>
+                <table width="100%">
+                    <tr> 
+                        <td width="40%" class="label">{TAHUN}</td>
+                        <td> 
+                            <select name="tahun">
+                                <option value="">All</option>
+                                {TAHUN_MENUITEM}
+                            </select>  
+                            <input type="button" name="Submit" value="Submit" onClick="updateList()">
+                        </td>
+                    </tr>
+                </table>
+            </form>
+        </td>
+    </tr>
+    <tr>
+    	<td>
+            <div class="tableTitle">{TANGGALLEBARAN}</div>
+            <div class="listing">
+            <table width="100%">
+                <!-- BEGIN DYNAMIC BLOCK: row -->
+                <form action="">
+                <tr> 
+                    <td>{VTANGGALLEBARAN}</td>
+                    <td width="16%"> <input type="button" name="Submit2" value="D" onClick="if(window.confirm('Delete Periode Lebaran {VTANGGAL} dari hari libur?')){document.location='?mod=payroll_thr&cmd=delete_thr&bulan={VBULAN1}&tahun={VTAHUN1}';}; return false;" title="Hapus Tanggal {VTANGGAL} Dari Hari Libur"></td>
+                </tr>
+                <!-- END DYNAMIC BLOCK: row -->
+                </form>
+                <tfoot>
+                <tr> 
+                    <td colspan="2"><a href="?mod=payroll_thr&cmd=add_thr&bulan={VBULAN}&tahun={VTAHUN}">Add</a></td>
+                </tr>
+                </tfoot>
+            </table>
+            </div>
+        </td>
+    </tr>
+</table>
+

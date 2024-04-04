@@ -1,0 +1,150 @@
+<!-- start laporan_penjualan_obat.html --> 
+<script>
+function fillIt()
+{
+	//alert("heiiii"+$('#per').val());
+	document.getElementById('perusahaan').value = $("#per").val();	
+}
+
+function loadCombo()
+{
+	var opsi = $("input[name='opsi']:checked").val();
+	var per = document.getElementById('perusahaan').value;
+	$.post("index.php?mod=laporan_penjualan_obat&cmd=getCombo&{SID}", { opsi:opsi,per:per }, function(data){
+		document.getElementById('cmb').innerHTML = data;
+	});
+}
+
+$(document).ready(function(){
+	$("input[name='opsi']").change(function(){
+		var opsi = $("input[name='opsi']:checked").val();
+		var per = document.getElementById('perusahaan').value;
+		//$.post("index.php?mod=laporan_penjualan_obat&cmd=getCombo&{SID}", { opsi:opsi,per:per }, function(data){
+		//	document.getElementById('cmb').innerHTML = data;
+		//});
+	});
+});
+
+function views_data(tipe) {
+    /*
+    for (i=0;i<document.frm.opsi.length;i++) {
+      if (document.frm.opsi[i].checked) {
+        var opsi = document.frm.opsi[i].value; 
+      }
+    } 
+
+    if((opsi=='penjamin') && (document.getElementById('per').value=='')) {
+        alert('Nama Penjamin belum dipilih !');
+        return false;
+    }
+    if((opsi=='pabrik') && (document.getElementById('per').value=='')) {
+        alert('Nama Pabrik belum dipilih !');
+        return false;
+    }
+    if((opsi=='supplier') && (document.getElementById('per').value=='')) {
+        alert('Nama Supplier belum dipilih !');
+        return false;
+    }
+    */
+    if(tipe=='xls')
+        document.getElementById('xls').value='yes';
+    else
+        document.getElementById('xls').value='';
+        
+    document.getElementById('ok').value=1;
+    document.getElementById('frm').submit();
+}
+</script>
+<h1>{LIST}</h1>
+<!-- BEGIN DYNAMIC BLOCK: xlshide -->
+<form id="frm" name="frm" action="" method="GET" style="width: 700px;" class="centered">
+<input type="hidden" name="mod" value="{VMOD}" />
+<input type="hidden" name="cmd" value="penjualan_obat" />
+<input type="hidden" name="mode" value="{MODE}" />
+<input type="hidden" name="xls" value="" id="xls" />
+<input type="hidden" name="ok" value="0" id="ok" />
+<input type="hidden" name="perusahaan" id="perusahaan" value="" />
+<table width="100%">
+	<tr>
+    	<td width="20%" class="label">{pilihan}</td>
+    	<td>
+            <input type="radio" name="opsi" id="opsi" value="penjamin" {VCHECKED1} onChange="frm.xls.value='';frm.submit();" />{penjamin}&nbsp;
+    	    <input type="radio" name="opsi" id="opsi" value="pabrik" {VCHECKED2} onChange="frm.xls.value='';frm.submit();" />
+    	    {principal}        </td>
+    </tr>	
+    <tr>
+        <td class="label">{Asal Pasien}</td>
+        <td>
+            <select name="asal_pasien" id="asal_pasien">
+                <option value="all" {SEL1}>ALL</option>
+                <option value="ip" {SEL2}>Inpatient</option>
+                <option value="op" {SEL3}>Outpatient</option>
+            </select>
+        </td>
+    </tr>
+	<tr>
+    	<td width="20%" class="label">{VPERSH}</td>
+    	<td id="cmb">{CPERSH}</td>
+    </tr>
+    <tr>
+      <td class="label">{gudang}</td>
+      <td>{VGUDANG}</td>
+    </tr>
+    <tr>
+    	<td width="20%" class="label">{VTGL}</td>
+    	<td><input type="text" name="start" id="start" size="11" maxlength="10" value="{vstart}" readonly="readonly" />
+    	<img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('start', 'dd-mm-y')" /> ::::    	
+		<input type="text" name="end" id="end" size="11" maxlength="10" value="{vend}"  readonly="readonly"/> 
+		<img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('end', 'dd-mm-y')" /></td>
+	</tr>
+</table>
+<input type="button" value="{LIHAT}" id="btnsubmit" onclick="views_data('view');"/>
+<input type="button" value="XLS" onclick="views_data('xls');" />
+</form>
+
+<!-- END DYNAMIC BLOCK: xlshide -->
+<div class="listing">
+<div class="listwrap">
+<table width="100%" id="mainTable">
+  <thead align="center">
+  <tr>
+    <th width="2%">{NO}</th>
+    <th>{NAMA}</th>
+    <th>{KODE_BRG}</th>
+    <th>{NAMA_BRG}</th>
+    <th>Material Group</th>
+    <th>Golongan</th>
+    <th>Gudang</th>
+    <th>{JUMLAH}</th>
+    <th>WACC</th>
+    <th>SUBTOT COGS</th>
+    <th>{HARGA}</th>
+    <th>{AMOUNT}</th>
+    <th>{PROFIT}</th>
+   </tr> 
+  </thead>
+<tbody>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+    <td>{VNO}</td>
+    <td>{VNAMA}</td>
+    <td>{VKODE_BRG}</td>
+	<td>{VNAMA_BRG}</td>
+    <td>{VMAT_GROUP}</td>
+    <td>{VGOL}</td>
+    <td>{VRUANG}</td>
+    <td align="right">{VJUMLAH}</td>
+    <td align="right">{VWACC}</td>
+    <td align="right">{VAM_COGS}</td>
+    <td align="right">{VHARGA}</td>
+    <td align="right">{VAMOUNT}</td>
+    <td align="right">{VPROFIT}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+</tbody>
+</table>
+</div>
+<div class="tableFoot">{PREVNEXT}</div>
+</div>
+
+<!-- end laporan_penjualan_obat.html -->

@@ -1,0 +1,70 @@
+<!--start - support_contact.html-->
+
+<h1>{TITLE}</h1>
+
+<form name="frm" method="post" action="?mod=input_extra_app_setup&cmd=support_contact&{SID}" style="width:600" >
+
+<table width="100%">
+    <tr>
+        <td class="label">{Nama}</td>
+        <td><input type="text" name="nama" value="{VCARINAMA}"></td>
+        <td class="label">{Bagian}</td>
+        <td>{CMBBAGIAN}</td>
+    </tr>    
+    <tr>
+        <td class="label">{Notification}</td>
+        <td>
+        <label><input name="is_notif_it" type="checkbox" value="true" {CHKIT} /> IT</label> &nbsp;&nbsp;&nbsp;
+        <label><input name="is_notif_ss" type="checkbox" value="true" {CHKSS} /> SS</label> &nbsp;&nbsp;&nbsp;
+        <label><input name="is_notif_driver" type="checkbox" value="true" {CHKDRIVER} /> Driver</label> 
+        </td>
+        <td class="label">{Aktif}</td>
+        <td>{CMBAKTIF}</td>
+    </tr>    
+</table>
+<input type="submit" name="{cari}" value="{cari}" />
+<input type="button" name="add" value="Add Contact" onclick="NewWindow('?mod=input_extra_app_noheader&cmd=support_contact_add&{SID}','SS_Complain','500','500','yes');" />
+</form>
+
+<div class="tableLegend">
+<table width="100%">
+    <tr>
+        <td class="red" width="25"></td>
+        <td>&nbsp;&nbsp;&nbsp; Not Active</td>
+	</tr>
+</table>
+</div>
+
+<div class="listing">
+<table width="100%">
+    <tr>
+        <th rowspan="2" width="50">{No}</th>
+        <th rowspan="2">{Nama}</th>
+        <th rowspan="2">{Phone}</th>
+        <th rowspan="2">Email</th>
+        <th rowspan="2">{Bagian}</th>
+        <th colspan="3">{Notification}</th>
+        <th rowspan="2" width="50">{Function}</th>
+    </tr>
+    <tr>
+        <th width="50">{IT}</th>
+        <th width="50">{SS}</th>
+        <th width="50">{DRIVER}</th>
+    </tr>
+    <!-- BEGIN DYNAMIC BLOCK: row -->  
+  <tr {VCLASS}>
+        <td>{VNo}</td>
+        <td>{VNama}</td>
+        <td align="center">{VPhone}</td>
+        <td>{VEmail}</td>
+        <td align="center">{VBagian}</td>
+        <td align="center">{VNotificationIT}</td>
+        <td align="center">{VNotificationSS}</td>
+        <td align="center">{VNotificationDRIVER}</td>
+    	<td align="center"><img align="absmiddle" width="16" alt="Edit Data" src="images/icon/note.gif" onclick="NewWindow('?mod=input_extra_app_noheader&cmd=support_contact_add&scid={SCID}&{SID}','SS_Complain','500','500','yes');"></td>
+    </tr>  
+    <!-- END DYNAMIC BLOCK: row -->    
+</table>
+</div>
+
+<!--end - support_contact.html-->

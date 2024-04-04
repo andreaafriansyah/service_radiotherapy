@@ -1,0 +1,33 @@
+<!-- START : alasan_cancel_janji.html -->
+<div class="general-container">
+  <form class="forms" action="#" >
+    <header>Alasan Batal Perjanjian</header>
+    <table width="100%">
+      <tr>
+        <td width="30%" class="label">Alasan</td>
+        <td>
+          <input type="text" id="alasan_batal" />
+        </td>
+      </tr>
+    </table>
+    <footer>
+      <input type="button" class="btn btn-primary" value="Simpan" onClick="proses_batal('{VPEID}','{VPID}');" />
+      <input type="button" class="btn btn-default" value="Tutup" onClick="window.close();" />
+    </footer>
+  </form>
+</div>
+<script type="text/javascript">
+  function proses_batal(peid,pid){
+    var alasan = ($("#alasan_batal").val()).trim();
+    if(alasan == ''){
+      alert("Harap isi alasan batal perjanjian !");
+      return false;
+    }else{
+      window.opener.location.replace("?mod=patient_perjanjian_do_admit&act=del&pid="+pid+"&peid="+peid+"&alasan="+alasan);
+                  setTimeout(function(){
+                          window.close();
+                  }, 1000);
+    }
+  }
+</script>
+<!-- END : alasan_cancel_janji.html -->

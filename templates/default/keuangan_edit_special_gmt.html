@@ -1,0 +1,17 @@
+<!-- start keuangan_edit_special_gmt -->
+<font color="maroon">{MSG}</font><br>
+{OPS} {ACCTYPE}<br>
+<hr>
+<table width="100%" bgcolor="#DADDD0">
+<form action="?mod=keuangan_setup_system&cmd={CMD}&{SID}" method="post" enctype="multipart/form-data" name="frm">
+<input type="hidden" name="syscid" value="{VSYSCID}">
+<tr><td>{GLTIPE}</td>
+	<td>
+{VGLTIPE}
+	</td>
+</tr>
+<tr><td>{PARENT}</td><td>{VPARENT}</td></tr>
+<tr><td colspan="2" align="center"><INPUT type="submit"  value="{SUBMIT}"> &nbsp;&nbsp;<INPUT type="button"  value="{BATAL}" onClick="window.close();"></td></tr>
+</form>
+</table>
+<!-- end keuangan_edit_special_gmt -->

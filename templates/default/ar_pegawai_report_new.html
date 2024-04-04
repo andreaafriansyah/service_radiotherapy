@@ -1,0 +1,73 @@
+<!-- B: ar_pegawai_report_new.html -->
+<div class="general-container">
+  <form method="POST" name="frm" style="width: 100%;" class="forms">
+  <header>{LIST_OF_AR}</header>
+  <font color="#FF0000">{ERRMSG}</font>
+    <input type="hidden" name="mod" value="report_company_bill">
+    <input type="hidden" name="cmd" value="ar_pegawai_report">
+    <table width="100%" class="typ1 strp">
+    <tr>
+      <td width="25%" class="label">{PERIODA_TGL}</td>
+      <td colspan="1" ><input type="text" name="tgl1" id="tgl1" maxlength="10" value="{tgl1}" readonly="readonly" />
+          <a href="#"><img src="images/date_picker.gif" width="16"  align="top" onClick="return showCalendar('tgl1', 'dd-mm-y')" border="0" /></a>          
+       </td>
+       <td class="label">Tipe Piutang</td>
+      <td>
+      <select name="tipe_piutang" id="tipe_piutang">
+      <option value="1" {sel1}>Piutang Karyawan</option>
+      <option value="2" {sel2}>Piutang Dokter</option>
+      </select>
+      </td>
+    </tr>
+    <!--tr>
+      <td class="label">Tipe Piutang</td>
+      <td>
+      <select name="tipe_piutang" id="tipe_piutang">
+      <option value="1" {sel1}>Piutang Karyawan</option>
+      <option value="2" {sel2}>Piutang Dokter</option>
+      </select>
+      </td>
+    </tr-->
+    </table><br>
+        <input type="submit" name="doList" class="btn btn-primary"  value="{Lihat}" />
+        <input type="button" name="excel" class="btn btn-primary"  value="Export To Excel" onclick="window.location.replace('?mod=report_company_bill_noheader&cmd=ar_pegawai_report_new&tgl1='+document.getElementById('tgl1').value+'&tipe_piutang='+document.getElementById('tipe_piutang').value+'&is_excel=1&{SID}');"/>
+        <input name="Reset" type="reset" class="btn btn-primary" value="Reset" onClick="window.location.replace('?mod=report_company_bill&cmd=ar_pegawai_report_new&{SID}');"/> 
+  </form><br>
+
+  <div class="listing">
+  <table width="100%" class="typ1 strp">
+    <tr>
+      <th width="7%" >{NO}</th>
+      <!--<th  >{GL Acccount}</th>
+      <th  >{Doc. ID#}</th>-->
+      <th  > {No.Registrasi}</th>
+      <th  > {Trans. Date}</th>
+      <th  >{NAMA PEGAWAI} </th>
+      <th> Nama Pegawai</th>
+      <th >{Description}</th>
+      <th  >{Amount Local}</th>
+    </tr>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+   	<tr>
+    			<td align="center">{VNO}</td>
+          <!--<td NOWRAP>{VCOA} {VDESC} &nbsp;&nbsp;</td>
+          <td align="center">{GLTID}</td>-->
+           <td align="center">{VNOREGISTRASI}</td>
+          <td align="center">{TDATE}</td>
+          <td align="left">{PEGAWAI}</td>
+	  <td align="left">{NAMA_PEGAWAI}</td>
+          <td>{DESC}</td>
+          <td align="right">{DEB}</td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+    <tfoot>
+    <tr>
+      <td colspan="6" align="right">{TOTAL}</td>
+      <td align="right">{VTOTAL}</td>
+    </tr>
+    </tfoot>
+  </table>
+  </div>
+</div>
+
+<!-- B: ar_pegawai_report_new.html -->

@@ -1,0 +1,1361 @@
+<?php
+/**
+ * 1/07/2007
+ * Iwan Supratman
+*/
+loadClass('navbar.teranavbar');
+loadClass('dateparse');
+loadClass("calendar_jl");
+loadClass('jpgraph');
+class crm extends Modules
+{
+	var $tpl = "";
+	var $modname = "CRM";
+	var $page_msg = "";
+  var $_sqlku = "";
+	
+	//parameter 'base' is a caller class that extends base class
+	function crm(&$base,$submenu="")/*{{{*/
+	{
+    		if (!defined("BASE_LOADED")) die("CRM : base class not loaded");
+    			//run parent's constructor
+    			$this->Modules();
+
+    		if (method_exists($this,"sub_$submenu")){
+      			$func = "sub_$submenu";
+      			$this->$func($base);
+    		}
+    		else htmldie("CRM: no submenu '$submenu' function");
+    		return $this;
+	}/*}}}*/
+
+	/** controller, sub command dari module ini dari param 'cmd',
+   	*  dibuat spy file xml tdk terlalu banyak
+  	*/
+  	function sub_controller($base)/*{{{*/
+  	{
+	    	$submenu = $this->get_var('cmd');
+	    	if (method_exists($this,"sub_$submenu") && (!eregi('controller',$submenu)))
+	    	{
+	      		$func = "sub_$submenu";
+	      		$this->$func($base);
+	    	}
+	    	else return $this->sub_crm_list($base);
+  	}/*}}}*/
+  	
+  	function sub_menu_crm($base)/*{{{*/
+  	{
+		$tpl = $base->_get_tpl("crm.top_menu.html");
+		$tpl->defineDynamicBlock('lst');
+    
+		$menus = array(
+			$base->getLang('Home') => '?mod=crm&cmd=controller&' . MYSID,
+			$base->getLang('Search') => '?mod=crm_patient_search&cmd=form_search_patient&' . MYSID,
+			$base->getLang('Event Calendar') => '?mod=mcu&cmd=event_calendar&' . MYSID,
+			$base->getLang('Charge Master') => '?mod=mcu&cmd=charge_master&' . MYSID,
+			$base->getLang('Doctor') => '?mod=mcu_perusahaan&cmd=doctor&' . MYSID,
+			$base->getLang('Report') => '?mod=crm&cmd=crm_report&' .MYSID,			
+		);
+
+		foreach ($menus as $k=>$v){
+			$tpl->assignDynamic('lst',array(
+                    		'AHREF' => $v,
+                    		'TITLE' => $k
+                	));
+			$tpl->parseConcatDynamic('lst');
+		}          
+		$this->tpl =& $tpl;
+	}/*}}}*/
+  	
+  	function sub_crm_list($base)/*{{{*/
+  	{
+  		//$base->db->debug = true;
+  		$tpl = $base->_get_tpl('crm.reminder.html');
+  		
+  		$day   = $this->get_var('day');
+	    	$month = $this->get_var('month');
+	    	if($month<10)
+	    		$month="0".$month;
+	    	$year  = $this->get_var('year');
+	    	
+  		if($day!="" && $month!="" && $year!="" ){  			
+  			$date = "&date=".$year."-".$month."-".$day;  		
+  			$date3 = "&day=$day&month=$month&year=$year";  		
+  			$date2 = $year."-".$month."-".$day;  		
+  		}
+  		else{
+  			$date = "";
+  		}    		 		  		
+  		$tpl->assign(array(
+  			'SID' => MYSID,
+  			'DATE' => $date,
+  			'DATE3' => $date3
+  		));
+  		//$tpl->assign('REMINDER_REGISTRATION', $this->_reminder_registration($base), 'template');          	
+  		$tpl->assign('REMINDER_BIRTH_DATE', $this->_reminder_birth_date($base,$date2), 'template');          	
+         	$tpl->assign('CALENDAR', $this->_home_calender($base));
+         	//$tpl->assign('TODAY_DOCTOR_SCHEDULE', $this->_today_doctor_schedule($base), 'template');
+         	$tpl->assign('EVENT', $this->_event($base), 'template');
+         	$tpl->assign('INFORMATION', $this->_information($base), 'template');
+            	
+	    	$this->tpl = $tpl;	    		
+	}
+  	
+  	
+  	function time2date($base,$time)
+  	{
+  		$wkt = explode(" ", $time);
+	    	$tgl = $wkt[0];	    		    		    		    	
+	    	return $tgl;
+  	}
+  	function time2hours($base,$time)
+  	{
+  		$wkt = explode(" ", $time);	    	
+	    	$jam = $wkt[1];	    		    		    	
+	    	return $jam;
+  	}
+  	function time2second($base,$time)
+  	{
+  		$wkt = explode(" ", $time);
+	    	$tgl = $wkt[0];
+	    	$jam = $wkt[1];
+	    	
+	    	$pecah_jam = explode(":", $jam);
+	    	$h = $pecah_jam[0]*3600;
+	    	$m = $pecah_jam[1]*60;
+	    	$s = $pecah_jam[2];
+	    	$total_s = $h+$m+$s;
+	    	
+	    	return $total_s;
+  	}
+  	
+  	function sub_reminder_registration($base)
+  	{
+  		$tpl = $base->_get_tpl("crm.reminder_registration.html");  		
+  		$tpl->defineDynamicBlock('row');	    	
+	    	//$base->db->debug = true;
+	    	//$date = $this->get_var('date');
+	    	if($date!=""){	    		
+			//$date = $date." 13:00:00 PM";			
+			$sql = "SELECT 	to_char(tgl_janji,'DD Mon YYYY') as tgl,
+		    			to_char(tgl_janji,'HH24:MI') AS jam,
+		    			perjanjian.nama,
+		    			person.name_real	
+		    		FROM perjanjian
+		    		INNER JOIN person ON person.pid = perjanjian.doctor_id
+		    		WHERE date				
+				date(perjanjian.tgl_janji)='$date'
+				ORDER BY perjanjian.tgl_janji";									
+				// AND date_part('hours',perjanjian.tgl_janji) >= date_part('hour',now())
+				// AND date_part('minutes',perjanjian.tgl_janji)< date_part('minutes',perjanjian.tgl_janji)+15 
+		}
+		else{
+	    	$sql = "SELECT 	to_char(tgl_janji,'DD Mon YYYY') as tgl,
+	    			to_char(tgl_janji,'HH24:MI') AS jam,
+	    			perjanjian.nama,
+	    			person.name_real	
+	    		FROM perjanjian
+	    		INNER JOIN person ON person.pid = perjanjian.doctor_id
+	    		WHERE date(perjanjian.tgl_janji) = date(now())	    		
+			AND date_part('hours',perjanjian.tgl_janji) >= date_part('hour',now())
+			AND date_part('minutes',perjanjian.tgl_janji)< date_part('minutes',perjanjian.tgl_janji)+15 	    		
+			ORDER BY perjanjian.tgl_janji";	    		
+		}
+	    	$navbar = new TeraNavBar($base);
+        	$res = $navbar->Execute($sql, $base->kcfg['maxnum2'], $base->kcfg['maxnum2']);
+        	$links = $navbar->getLinks('all', 'on');
+        	$nav = '';
+	    	$class=="odd";
+	    	if (!$res->EOF) {
+			foreach ($links as $link) {
+	                	$nav .= $link . '&nbsp;&nbsp;';
+	        	}	
+	        	
+	        	$no = 1 + ($base->kcfg['maxnum2'] * ((int)$this->get_var('row', 0)));
+		    	while(!$res->EOF){		    		
+		    		$tpl->assignDynamic('row',array(
+			    				'DATE' 		=> $res->fields['tgl'],
+			    				'HOUR' 		=> $res->fields['jam'],
+			    				'PATIENT_NAME' 	=> $res->fields['nama'],
+			    				'DOCTOR' 	=> $res->fields['name_real'],    			
+			    				'CLASS'           => $class,
+			    				'SID'           => MYSID
+			    			));			    			
+			    			
+			    	if($class=="odd")
+		    			$class = "even";
+		    		elseif($class=="even")
+		    			$class = "odd";	
+	    			$tpl->parseConcatDynamic('row');	  				    				    	
+		                $res->moveNext();
+		                $no++;		
+		        }			    
+		} 
+		else {
+            		$tpl->assign('row', '');
+            	}
+            	$tpl->assign('PREVNEXT', $nav);
+            	//return $tpl;
+            	$this->tpl = $tpl;
+	}
+  	
+  	function _reminder_birth_date($base,$date2='')
+  	{
+  		//************************** REMINDER BIRTH DATE *****************************
+            	//****************************************************************************            	
+            	$tpl = $base->_get_tpl("crm.reminder_birth_date.html");
+  		$tpl->defineDynamicBlock('row2');
+  		if($date2!=""){
+  			$sql = "SELECT 	to_char(date_birth,'DD Mon YYYY') as date,
+	    			name_real,
+	    			mobile_nr,
+	    			ph_nr	    			
+	    		FROM person
+	    		WHERE date_birth = $date2 AND is_doctor='FALSE'
+			ORDER BY name_real";	    		
+  		}
+  		else{
+            		$sql = "SELECT 	to_char(date_birth,'DD Mon YYYY') as date,
+	    			name_real,
+	    			mobile_nr,
+	    			ph_nr	    			
+	    		FROM person
+	    		WHERE date_birth = date(now()) AND is_doctor='FALSE'
+			ORDER BY name_real";	    		
+		}
+		$rs = $base->dbQuery($sql);
+	    	/*$navbar2 = new TeraNavBar($base);
+        	$rs = $navbar2->Execute($sql, $base->kcfg['maxnum2'], $base->kcfg['maxnum2']);
+        	$links2= $navbar2->getLinks('all', 'on');
+        	$nav2 = '';*/
+	    	$class=="odd";
+	    	if (!$rs->EOF) {
+			/*foreach ($links2 as $link2) {
+	                	$nav2 .= $link2 . '&nbsp;&nbsp;';
+	        	}*/
+	        	
+	        	//$no2 = 1 + ($base->kcfg['maxnum2'] * ((int)$this->get_var('row2', 0)));
+		    	while(!$rs->EOF){	
+		    		echo'<pre>';	 
+		    		//print_r($rs->fields);   		
+		    		echo'</pre>';	 
+		    		$tpl->assignDynamic('row2',array(
+			    				'DATE' 		=> $rs->fields['date'],
+			    				'PATIENT_NAME' 	=> $rs->fields['name_real'],
+			    				'PHONE' 	=> $rs->fields['ph_nr'].'/'. $rs->fields['mobile_nr'],
+			    				'CLASS'         => $class,
+			    				'SID'           => MYSID
+			    			));
+			    	if($class=="odd")
+		    			$class = "even";
+		    		elseif($class=="even")
+		    			$class = "odd";			    			
+	    			$tpl->parseConcatDynamic('row2');	  				    				    	
+		                $rs->moveNext();
+		               // $no2++;		
+		        }			    
+		} 
+		else {
+            		$tpl->assign('row2', '');
+            	}
+            	//$tpl->assign('PREVNEXT2', $nav2);
+            	return $tpl;
+  	}
+  	
+  	function _home_calender($base)/*{{{*/
+	{
+		loadClass('modules.calendar');
+		return calendar::calendar_display($base,'mod=crm&cmd=','');
+	}/*}}}*/	
+	
+	function sub_today_doctor_schedule($base)
+	{
+		$tpl = $base->_get_tpl("crm.today_doctor_schedule.html");  		
+  		$tpl->defineDynamicBlock('row3');	    	
+  		$day = $this->get_var('day');
+  		$month = $this->get_var('month');
+  		$year = $this->get_var('year');  		
+  		$date = mktime(0,0,0,$month,$day,$year);  		  		
+  		//print("Tanggal = ". $date."<br>");
+  		$week =date("w",$date); 
+  		
+  		//print("HARI = ". $week);
+	    	if($date!=""){
+	    		$sql = "SELECT 	to_char(doctor_schedule.start_hour,'HH24:MI') as start_hour,
+	    			to_char(doctor_schedule.end_hour,'HH24:MI') as end_hour,
+	    			person.name_real,
+	    			person.name_real,
+	    			department.name_short,
+	    			department.name_formal
+	    			
+	    		FROM doctor_schedule
+	    		INNER JOIN person ON person.pid = doctor_schedule.pid
+	    		INNER JOIN department ON department.did = doctor_schedule.did
+	    		WHERE person.is_doctor=TRUE AND doctor_schedule.weekday=$week
+			ORDER BY doctor_schedule.start_hour";	    		
+		}else{
+	    		$sql = "SELECT 	to_char(doctor_schedule.start_hour,'HH24:MI') as start_hour,
+	    			to_char(doctor_schedule.end_hour,'HH24:MI') as end_hour,
+	    			person.name_real,
+	    			person.name_real,
+	    			department.name_short,
+	    			department.name_formal
+	    			
+	    		FROM doctor_schedule
+	    		INNER JOIN person ON person.pid = doctor_schedule.pid
+	    		INNER JOIN department ON department.did = doctor_schedule.did
+	    		WHERE person.is_doctor=TRUE AND doctor_schedule.weekday=".date('w')."
+			ORDER BY doctor_schedule.start_hour";	    		
+		}
+		
+	    	$navbar3 = new TeraNavBar($base);
+        	$res3 = $navbar3->Execute($sql, $base->kcfg['maxnum2'], $base->kcfg['maxnum2']);
+        	$links3 = $navbar3->getLinks('all', 'on');
+        	$nav3 = '';
+	    	//$rs = $base->dbQuery($sql);
+	    	$class="odd";
+	    	if (!$res3->EOF) {
+			foreach ($links3 as $link3) {
+	                	$nav3 .= $link3 . '&nbsp;&nbsp;';
+	        	}	
+	        	$no = 1 + ($base->kcfg['maxnum2'] * ((int)$this->get_var('row3', 0)));
+		    	while(!$res3->EOF){
+		    		$tpl->assignDynamic('row3',array(
+			    				'DOCTOR' 	=> $res3->fields['name_real'],
+			    				'TIME' 		=> $res3->fields['start_date'].' - '. $res3->fields['end_date'],
+			    				'POLICLINIC' 	=> $res3->fields['name_short'],
+			    				'CLASS' 	=> $class,
+			    				'SID'           => MYSID
+			    			));	
+			    	if($class=="odd")
+		    			$class = "even";
+		    		elseif($class=="even")
+		    			$class = "odd";	
+		    			    			
+	    			$tpl->parseConcatDynamic('row3');	  				    				    	
+		                $res3->moveNext();
+		                $no++;		
+		        }			    
+		} 
+		else {
+            		$tpl->assign('row3', '');
+            	}
+            	$tpl->assign('PREVNEXT3', $nav3);
+            	//return $tpl;
+            	$this->tpl  = $tpl;
+	}
+	
+	function _event($base)
+	{
+		$tpl = $base->_get_tpl("crm.event.html");  		
+  		$tpl->defineDynamicBlock('row3');	    	
+  		if($date2!=""){
+  			$sql = "SELECT 	to_char(event.start_date,'DD Mon YYYY') as start_date,
+	    			to_char(event.finish_date,'DD Mon YYYY') as finish_date,
+	    			event.title,
+	    			event.eid	    			
+	    		FROM event	    		
+	    		ORDER BY event.title";	    	
+  		}
+  		else
+  		{
+	    		$sql = "SELECT 	to_char(event.start_date,'DD Mon YYYY') as start_date,
+	    			to_char(event.finish_date,'DD Mon YYYY') as finish_date,
+	    			event.title,
+	    			event.eid	    			
+	    		FROM event	    		
+	    		ORDER BY event.title";	    		
+	    	}
+	    	
+        	$res3 = $base->dbQuery($sql);
+	    	$rs = $base->dbQuery($sql);
+	    	$class="odd";
+	    	if (!$res3->EOF) {
+		    	while(!$res3->EOF){
+		    		$sql2 = "SELECT count(pid) AS qty FROM event_registration WHERE eid=".$res3->fields['eid'];
+		    		$rs = $base->dbQuery($sql2);
+		    		$tpl->assignDynamic('row3',array(
+			    				'DATE' 		=> $res3->fields['start_date'].' - ' . $res3->fields['finish_date'],
+			    				'TITLE' 	=> "<a href=?mod=event_detail&cmd=event_detail&eid=".$res3->fields['eid']."&".MYSID.">".$res3->fields['title']."</a>",
+			    				'QTY' 		=> $rs->fields['qty'],
+			    				'CLASS'         => $class,
+			    				'SID'           => MYSID
+			    			));			    			
+				if($class=="odd")
+		    			$class = "even";
+		    		elseif($class=="even")
+		    			$class = "odd";	
+	    			$tpl->parseConcatDynamic('row3');	  				    				    	
+		                $res3->moveNext();		
+		        }			    
+		} 
+		else {
+            		$tpl->assign('row3', '');
+            	}
+            	return $tpl;
+	}
+	
+	function _information($base)
+	{
+		$tpl = $base->_get_tpl("crm.information.html");  		
+  		$tpl->defineDynamicBlock('row');	    	
+	    	$sql = "SELECT 	subject
+	    		FROM information	
+	    		ORDER BY created_date";	    		
+	    	
+        	$res3 = $base->dbQuery($sql);	    	
+	    	$class="type2";
+	    	if (!$res3->EOF) {
+				while(!$res3->EOF){
+		    		$tpl->assignDynamic('row',array(
+			    				'SUBJECT' 	=> $res3->fields['subject'],			    				
+			    				'CLASS'           => $class,
+			    				'SID'           => MYSID
+			    			));			    			
+				if($class=="type2")
+		    			$class = "type4";
+		    		elseif($class=="type4")
+		    			$class = "type2";	
+	    			$tpl->parseConcatDynamic('row');
+		                $res3->moveNext();
+		                //$no++;		
+		        }			    
+		} 
+		else {
+            		$tpl->assign('row', '');
+            	}
+            	
+  		return $tpl;	
+	}
+	
+	function sub_form_search_patient($base)
+	{
+		$tpl = $base->_get_tpl("crm.form_search_patient.html");  		
+  		//$tpl->defineDynamicBlock('row3');	    	
+  		$tpl->assign(array(
+	          'AHREF'   => '?' . MYSID,
+	          'NAMA'    => $base->getLang('Nama'),
+	          'ALAMAT'  => $base->getLang('Alamat'),
+			  'PASIEN_BEBAS'	=> $base->getLang('Pasien Bebas'),
+	          'FIND'    => '&nbsp;'.$base->getLang('Cari').'&nbsp;',
+	          'HIDDEN'  => "<input type=hidden name=mod value='crm_patient_search_result'>",
+	          'TITLE'   => $base->getLang('Cari Pasien Untuk Reservasi Poliklinik'),
+			  
+			  'NO_RM'	=>	$this->get_var('pid'),
+			  'VNAMA'	=>	$this->get_var('keyword1'),			  
+			  'VALM'	=>	$this->get_var('keyword2'),
+		));
+	    	//<input type='hidden' name='cmd' value='admission'>
+            	$this->tpl = $tpl;	
+	}
+	
+	function sub_form_registration($base)
+	{
+		$tpl = $base->_get_tpl("crm.form_registration.html");
+		$tpl->assign(array(
+				'EID' => $this->get_var('eid'),
+				'SID' => MYSID
+		));
+            	$this->tpl = $tpl;	
+	}
+	
+	function sub_form_concern_history($base)
+	{
+		//$base->db->debug = true;
+		$tpl = $base->_get_tpl("crm.form_add_concern_history.html");
+		$mrn = $this->get_var('pid');
+		$sql = "SELECT nextval('cid_seq')";
+		$rs_seq = $base->dbGetOne($sql);
+		
+		$time = date('H:i:s');
+		$date = date('d/m/Y');
+		$sql = "SELECT cid FROM concern WHERE pid=$mrn ORDER by cid DESC";
+		$rs_id = $base->dbGetOne($sql);
+		
+		
+		if(!isset($rs_id)){
+			$concern_id = "CNC001";
+		}
+		else	{
+			//print("RS ID = ". $rs_id."<br>");
+			
+			$rs_id2 = substr($rs_id,3,3);			
+			//print("ID = " . $rs_id2."<br>");
+			$rs_id3 = $rs_id2 + 1;
+			if($rs_id3<10)
+				$concern_id = 'CNC00'.$rs_id3;
+			elseif($rs_id3>10 && $rs_id3<100)
+				$concern_id = 'CNC0'.$rs_id3;
+			else
+				$concern_id = 'CNC'.$rs_id3;
+			
+			//print("CID = ". $concern_id."<br>");
+		}
+		
+		// CONCERN TYPE
+		$sql_type = "SELECT name,ct_id FROM concern_type ORDER BY name";
+		$rs_type = $base->dbQuery($sql_type);
+		$ct_name = $rs_type->getmenu2('ct_id',$this->get_var('ct_id'),TRUE,FALSE,0,"style=\"width:100%;font-size: 11px;\" onchange=\"window.location.replace('?mod=form_add_concern_history&cmd=form_concern_history&ct_id='+this.value+'&type=1&pid=$mrn&MYSID');\"");
+		
+		// CONCERN TYPE DETAIL
+		if($this->get_var('type')==1){
+			$sql_type_detail = "SELECT name,ctd_id FROM concern_type_detail WHERE ct_id=".$this->get_var('ct_id') ."ORDER BY name";
+			$rs_type_detail = $base->dbQuery($sql_type_detail);
+			$ctd_name = $rs_type_detail->getmenu2('ctd_id','',FALSE,FALSE,0,"style=\"width:100%;font-size: 11px;\" ");			
+		}
+		else{
+			$ctd_name="";
+		}		
+		
+		// DEPARTMENT
+		$sql_d  = "SELECT name_short,did FROM department ORDER BY name_short";
+		$rs_d 	 = $base->dbQuery($sql_d);
+		$d_name = $rs_d->getmenu2('did',$this->get_var('did'),FALSE,FALSE,0,"style=\"width:100%;font-size: 11px;\" ");
+		
+		// PRIORITY
+		$sql_pr  = "SELECT name,pr_id FROM priority ORDER BY pr_id";
+		$rs_pr 	 = $base->dbQuery($sql_pr);
+		$pr_name = $rs_pr->getmenu2('pr_id',$this->get_var('pr_id'),FALSE,FALSE,0,"style=\"width:100%;font-size: 11px;\" ");
+		
+		
+		
+		$tpl->assign(array(
+				'CT_NAME' 	=> $ct_name,
+				'CTD_NAME'  	=> $ctd_name,
+				'PRIORITY'  	=> $pr_name,
+				'TIME'  	=> $time,
+				'DEPARTMENT'  	=> $d_name,
+				'DATE_RECEIVED' => $date
+		));
+		
+		$sql = "SELECT 	person.pid,
+				person.name_real 
+			FROM person 			
+			WHERE person.pid=$mrn";
+		$rs = $base->dbQuery($sql);
+		
+		$tpl->assign(array(		
+				'MRN' 		=> $rs->fields['pid'],		
+				'NAME' 		=> $rs->fields['name_real'],
+				'CONCERN_ID' 	=> $concern_id,		
+				'SID' 		=> MYSID,
+				'PID' 		=> $this->get_var('pid')));
+            	$this->tpl = $tpl;	
+	}
+	
+	
+	
+	function sub_patient_search_result($base)
+	{
+		//$base->db->debug = true;
+		//$tpl = $base->_get_tpl("patient_list.crm.html");  		
+  		//$tpl->assign('PERSONAL_IDENTITY', $this->_personal_identity($base), 'template');          	
+  		
+  		$d = new DateParse;
+	    	$tpl = $base->_get_tpl('crm.patient_list.html');
+	    	$tpl->defineDynamicBlock('row');
+		
+		$keyw = strtolower($this->Q['keyword']);
+			
+		//from admission search	
+		if (isset($this->Q['pid']))
+		{			
+			$pid = preg_replace("/\D/","",$this->Q['pid']); //change this to reflect medrec numbering format
+			$keyword1 =  rtrim(strtolower($this->Q['keyword1']));
+			$keyword2 =  rtrim(strtolower($this->Q['keyword2']));
+			$keyword3 =  rtrim(strtolower($this->Q['keyword3']));
+		  
+			$dbirth =  explode("-",$this->Q['date_birth']);
+			$date_birth = @intval($dbirth[2])."-".@intval($dbirth[1])."-".@intval($dbirth[0]);
+			
+			$sql = "SELECT pid,name_real,name_marga, date_birth,birth_place,sex,addr_str,ifirm_id FROM person WHERE";
+			$sql.= " is_doctor='f' AND is_nurse='f' AND is_emp='f' AND pid<>'0' AND pid > 0";
+	      
+			if($pid !='')
+			{
+				$chars = preg_split('//', $pid, -1, PREG_SPLIT_NO_EMPTY);
+				foreach($chars as $k=>$v)
+				{
+				  if($v>0)
+				  {
+					$pid=substr($pid,$k);
+					break;
+				  }
+				}
+				$sql.=" AND pid='$pid'";
+			}
+			else
+			{			
+				if (strlen($this->Q['keyword1'])<3)
+				{
+				  $pid = -9999999;
+				  $serrmsg = "<br>ERROR: ".$base->getLang('Pencarian berdasar nama minimal harus 3 huruf').".<br>";		  
+				  die('<script language="javascript">
+							alert(\''.$base->getLang('Pencarian berdasar nama minimal harus 3 huruf').'\');
+							window.location.replace(\'?mod=crm_patient_search&'.MYSID.'\');
+						</script>');		  
+				}
+			}
+		
+			if($keyword1 != '')
+				$sql.=" AND ((LOWER(name_real) LIKE '{$keyword1}%%') OR (LOWER(name_marga) LIKE '{$keyword1}%%'))";
+				/*$ortu = strtolower($this->get_var('ortu'));
+				$sql .= ($ortu!='')?" AND ((lower(ayah) like '%%".$ortu."%%') or (lower(ibu) like '%%".$ortu."%%'))":"";*/
+			if ($keyword2 != '')
+				$sql.=" AND (LOWER(addr_str) LIKE '{$keyword2}%%')";
+			/*if ($keyword3 != '')
+				$sql.=" AND ((LOWER(mobile_nr) LIKE '%%{$keyword3}%%') OR (LOWER(ph_nr) LIKE '%%{$keyword3}%%'))";
+			if (!empty($this->Q['date_birth']))
+				$sql .=" AND (date(date_birth)='".$date_birth."')";     */
+		}
+		else{		
+			if (strlen($this->Q['keyword'])<3){
+				$pid = -9999999;
+			  	$serrmsg = "<br>ERROR: ".$base->getLang('Pencarian berdasar nama minimal harus 3 huruf').".<br>";		  
+			  	die('<script language="javascript">
+						alert(\''.$base->getLang('Pencarian berdasar nama minimal harus 3 huruf').'\');
+						window.location.replace(\'?mod=patient_admission&'.MYSID.'\');
+					</script>');		  
+			}
+	        	//TODO: please check no. rekmed standard
+			$mypid = preg_replace("/\D/","",$keyw);
+			$chars = preg_split('//', $mypid, -1, PREG_SPLIT_NO_EMPTY);
+			foreach($chars as $k=>$v)
+			{
+				if($v>0)
+				{
+				  $mypid=substr($mypid,$k);
+				  break;
+				}
+			}
+	
+			$sql = 'SELECT pid,name_real,name_marga,addr_str,date_birth,birth_place,sex,ifirm_id
+				  FROM person
+				  WHERE
+				  (';
+			
+			$sql .= (!empty($mypid)) ? "pid = $mypid OR " : '';
+			$sql .= "LOWER(name_real) LIKE '{$keyw}%%')
+					 AND is_doctor='f' AND is_nurse='f' AND is_emp='f' AND pid <> '0' AND pid > 0";
+			//$ortu = strtolower($this->get_var('ortu'));
+			//$sql .= ($ortu!='')?" AND ((lower(ayah) like '%%".$ortu."%%') or (lower(ibu) like '%%".$ortu."%%'))":"";
+		}
+		$sql .=($sortby=$this->get_var('sortby')!='')?" ORDER BY ".$this->get_var('sortby'):" ORDER BY pid";
+	
+		// to get incoming url
+		$link = "?";
+	    	foreach($this->Q as $k => $v){
+			$link .= $k."=".$v."&";
+		}
+	
+	    	$tpl->Assign(array(
+				'No.RM'			=>$base->getlang('No. RM'),
+				'Nama'			=>$base->getlang('Nama'),
+				'Alamat'		=>$base->getlang('Alamat'),
+				'Tempat,Tgl_Lahir'	=>$base->getlang('Tempat, Tgl Lahir'),
+				'Penjamin'		=>$base->getlang('Penjamin'),
+				'TITLE'			=>$base->getLang('Hasil pencarian pasien'),
+				'ACT_BYNAMA'		=>$link."sortby=LOWER(name_real)",
+				'ACT_BYNORM'		=>$link."sortby=pid",
+				'VTIT'  		=>'Lihat Data Lengkap',));
+	
+	        // for PREVNEXT
+	        $rss= $base->db->Execute($sql);
+	        $count_row= $rss->RecordCount();
+	
+	        $p = new TeraNavbar($base);
+	        $rs = $p->Execute($sql,$base->kcfg['maxnum'],$base->kcfg['maxnum']);
+	        $l= "";
+	        $links = $p->getlinks("all","on");
+		if($rs->fields['pid']!='')
+			$curr_inp = $base->dbGetOne("SELECT DISTINCT is_inpatient FROM regpatient WHERE pid=".$rs->fields['pid']." AND is_inpatient='t'");
+	
+	    	if ($rs->recordCount() == 1) // by pass ke data user
+	    	{
+			// LANGSUNG KE DETAIL PERSON
+			die("<script language=\"javascript\">window.location.replace('?mod=patient_detail&pid=".$rs->fields['pid']."&".MYSID."');</script>");
+			return $this->sub_patient_detail($base);
+	    	}
+	
+	        if($count_row > $base->kcfg['maxnum'])
+	        {
+	            for ($y = 0; $y < count($links); $y++)
+	                {
+	                    $l .= $links[$y] ."&nbsp;&nbsp;";
+	                }
+	                $tpl->assign('PREVNEXT',$l);
+	            }else{
+	            $tpl->assign('PREVNEXT','');
+	        }
+	
+	    	if ($rs->EOF) $tpl->Assign('row','<tr align="center" bgcolor="#F5F5F5"><td colspan="4">
+	                                        <font color ="maroon"><em>Data Tidak Ditemukan</em></font></td></tr>');
+		while (!$rs->EOF)
+	    	{
+			$hrefx = "?mod=patient_detail&pid={$rs->fields['pid']}&tipe=1&pop_jadwal=yes&is_janji=".$is_janji."&".MYSID."";
+			
+			// KALO PERJANJIAN
+			$sd = $ed = date("Y-m-d");
+			$sql = "SELECT 	a.*,date(a.tgl_janji) as hari,b.start_hour,b.end_hour
+					FROM 	perjanjian a,doctor_schedule b
+					WHERE 	a.dsid=b.dsid AND a.hcid is NULL
+							AND date(a.tgl_janji) BETWEEN '".$sd."' AND '".$ed."'
+							AND a.pid=".$rs->fields['pid'];
+			$rsj = $base->dbQuery($sql);
+			#echo $sql."<br><br><br>";
+			if(!$rsj->EOF)
+			{
+				$tgl_janji = explode(" ",$rsj->fields['tgl_janji']);
+				$date_janji = explode("-",$tgl_janji[0]);
+				$wkt_janji = explode(":",$tgl_janji[1]);
+				$is_janji = ($this->get_var('is_janji')!='')?$this->get_var('is_janji'):'f';
+				$hrefx 	= "?mod=patient_admit&tipe=1&pid=".$rsj->fields['pid']."&dsid=".$rsj->fields['dsid']."&did=".$rsj->fields['did']."&doctor_id=".$rsj->fields['doctor_id']
+						. "&d=".$date_janji[2]."&m=".$date_janji[1]."&y=".$date_janji[0]."&h=".$wkt_janji[0]."&i=".$wkt_janji[1]."&peid=".$rsj->fields['peid']."&is_janji=".$is_janji."";
+			}
+			
+	      		$tpl->assignDynamic('row', array(
+	        	'VNORM'   => $this->get_medical_record_id($rs->fields['pid']),
+	                //'HREF'    => "?mod=patient_select&pid={$rs->fields['pid']}&cmd=view_detail&".MYSID."",
+					'HREF'    => $hrefx,
+	                'VSEX'    => $this->get_sex_image($rs->fields['sex']),
+		        'NAMA'     => ucwords($rs->fields['name_real']),
+		        'NAMA2'     => ucwords($rs->fields['name_marga']),
+		        'SEX'      => $base->getLang($this->get_sex($rs->fields['sex'])),
+		        'ALAMAT'   => "&nbsp;". $rs->fields['addr_str'],
+		        'BPLACE'   => "&nbsp;". $rs->fields['birth_place'],
+		        'BIRTH'    => "&nbsp;". $d->isodate2date($rs->fields['date_birth']),
+			'PILIH'    => "<a href='?mod=patient_select&pid={$rs->fields['pid']}&cmd=view_detail&".MYSID."'>".$base->getLang('Pilih')."</a>"));
+			
+			//'PENJAMIN' => $this->get_firm_name($base,$rs->fields['ifirm_id']),
+	      		
+	      		$tpl->parseConcatDynamic('row');
+	      		$rs->moveNext();
+	    	}
+  		$this->tpl = $tpl;	
+	}
+	
+	function sub_patient_detail($base)/*{{{*/
+  	{
+  		//$base->db->debug = true;  		
+  		$tpl = $base->_get_tpl('crm.patient_detail.html');
+  		$tpl->assign('SID',MYSID);
+  		$tpl->assign('PERSONAL_IDENTITY', $this->_personal_identity($base), 'template');          	
+  		$tpl->assign('PATIENT_REMINDER', $this->_patient_reminder($base), 'template');
+         	$tpl->assign('SPECIAL_NOTES', $this->_special_notes($base), 'template');
+         	$tpl->assign('TREATMENT_HISTORY', $this->_treatment_history($base), 'template');
+         	$tpl->assign('CONCERN_HISTORY', $this->_concern_history($base), 'template');         	            	
+	    	$this->tpl = $tpl;	    		
+	}
+	
+	function _personal_identity($base)
+	{
+		//$base->db->debug = true;
+		$tpl = $base->_get_tpl("crm.personal_identity.html");  
+		$mrn = $this->get_var('pid');
+		$date_now = DATE('Y-m-d');		
+		if($mrn!=""){
+			$sql = "SELECT photo, pid, name_real,addr_str,ph_nr,mobile_nr,TO_CHAR(date_birth ,'DD mon YYYY') as date_birth 
+			FROM person WHERE pid = '".$mrn."'";
+			
+			$rs = $base->dbQuery($sql);
+			if($date_now == $rs->fields['date_birth']){
+				echo"<script language='javascript'>alert('To day is .. Birthday, say happy birthday please ...');;
+				</script>";
+			}
+	  		$tpl->assign(array(
+	  				'PHOTO' 	=> $rs->fields['photo'],
+	  				'MRN' 		=> $rs->fields['pid'],
+	  				'NAME' 		=> $rs->fields['name_real'],
+	  				'ADDRESS' 	=> $rs->fields['addr_str'],
+	  				'PHONE' 	=> $rs->fields['ph_nr'],
+	  				'MOBILE' 	=> $rs->fields['mobile_nr'],
+	  				'BIRTH_DATE' 	=> $rs->fields['date_birth']
+	  		));
+  		}
+  		else{
+		}
+				
+	    	
+            	return $tpl;	
+	}
+	
+	function _patient_reminder($base)
+	{		
+		$tpl = $base->_get_tpl("crm.patient_reminder.html");  
+		$tpl->defineDynamicBlock('row');
+		$mrn = $this->get_var('pid');
+		$date_now = DATE('Y-m-d');		
+		if($mrn!=""){
+			
+			$date = date('Y-m-d');
+			$sql = "SELECT  person.pid, 
+						person.name_real,
+						TO_CHAR(perjanjian.tgl_janji ,'DD mon YYYY') as tgl_janji
+				FROM perjanjian 
+				INNER JOIN person ON perjanjian.doctor_id = person.pid
+				WHERE perjanjian.pid = ".$mrn." AND person.is_doctor=TRUE ";			
+			$class ="odd";
+			$no=1;
+			$rs = $base->dbQuery($sql);		
+			if(!$rs->EOF)	{
+				while(!$rs->EOF){
+					//print_r($rs->fields);
+	  				$tpl->assignDynamic('row',array(
+	  					'NO' 		=> $no,
+	  					'DATE' 		=> $rs->fields['tgl_janji'],
+	  					'DESCRIPTION'	=> "Have an appoinment with ". $rs->fields['name_real'],
+	  					'CLASS'		=> $class,
+	  					'SID' 		=> MYSID
+	  					));
+	  					
+	  				if($class=="odd")
+	  					$class="even";
+	  				elseif($class=="even")
+	  					$class="odd";
+	  				$tpl->parseConcatDynamic('row');
+		                	$rs->moveNext();	  				
+	  				$no++;
+	  			}
+	  		}
+	  		else{
+	  			$tpl->assign('row','');
+	  		}
+  		}
+  		else{
+  			$tpl->assign('row','');
+		}					    	
+            	return $tpl;	
+	}
+	
+	function sub_form_add_special_notes($base)
+	{
+		$tpl = $base->_get_tpl("crm.form_add_special_notes.html");
+		$tpl->assign(array(
+			'SID'	=>MYSID,
+			'PID' 	=>$this->get_var("pid")
+			));
+		
+		$this->tpl = $tpl;
+		
+	}
+	function _special_notes($base)
+	{
+		//$base->db->debug = true;
+		$tpl = $base->_get_tpl("crm.special_notes.html");  
+		$tpl->defineDynamicBlock('row');
+		$mrn = $this->get_var('pid');		
+		$tpl->assign('SID',MYSID);
+		$tpl->assign('PID',$mrn);	
+		if($mrn!=""){
+			$sql = "SELECT pid, notes
+			FROM special_notes WHERE pid = '".$mrn."'";
+			$class="type4";	
+			$rs = $base->dbQuery($sql);
+			if(!$rs->EOF){
+				while(!$rs->EOF){
+					$tpl->assignDynamic('row',array(
+			  				'NOTES' 	=> $rs->fields['notes'],	  				
+			  				'CLASS' 	=> $class,
+			  				'SID' 		=> MYSID
+			  		));
+			  		
+			  		if($class=="type2")
+			  			$class="type4";		
+			  		elseif($class=="type4")
+			  			$class="type2";		
+			  		$tpl->parseConcatDynamic('row');
+			  		$rs->moveNext();
+			  	}
+		  	}
+		  	else{
+  				$tpl->assign('row','');
+			}		  		
+  		}
+  		else{
+  			$tpl->assign('row','');
+		}				    	
+            	return $tpl;	
+	}
+	
+	function _treatment_history($base)
+	{
+		//$base->db->debug = true;
+		$tpl = $base->_get_tpl("crm.treatment_history.html");  
+		$tpl->defineDynamicBlock('row');
+		$mrn = $this->get_var('pid');
+		
+		$date_now = DATE('Y-m-d');		
+		
+		$sql = "SELECT TO_CHAR(perjanjian.tgl_janji,'DD mon YYYY') as tgl_janji,
+				person.name_real,
+				department.name_formal,
+				icd10.nama
+			FROM perjanjian
+			INNER JOIN (person LEFT JOIN (regpatient LEFT JOIN 
+			(patient_icd LEFT JOIN icd10 ON icd10.icdid = patient_icd.icdid)
+			ON patient_icd.regpid = regpatient.regpid) ON person.pid = regpatient.pid)
+	                ON person.pid = perjanjian.doctor_id
+			INNER JOIN department ON perjanjian.did = department.did			
+			WHERE perjanjian.pid = '".$mrn."' AND person.is_doctor = TRUE
+			ORDER BY perjanjian.tgl_janji";			
+			
+		
+		/*$sql = "SELECT TO_CHAR(perjanjian.tgl_janji,'DD mon YYYY') as tgl_janji,
+				person.name_real,
+				department.name_formal										
+			FROM perjanjian
+			INNER JOIN person ON person.pid = perjanjian.doctor_id
+			INNER JOIN department ON perjanjian.did = department.did
+			WHERE perjanjian.pid = ".$mrn." AND is_doctor = TRUE
+			ORDER BY perjanjian.tgl_janji";	*/		
+			
+		$rs = $base->dbQuery($sql);		
+		$class="odd";		
+	    	if (!$rs->EOF) {			
+		    	while(!$rs->EOF){	
+		    		echo'<pre>';	 
+		    		//print_r($rs->fields);   		
+		    		echo'</pre>';	 
+		    		$tpl->assignDynamic('row',array(
+			    				'DATE' 		=> $rs->fields['tgl_janji'],
+			    				'DEPARTMENT' 	=> $rs->fields['name_formal'],
+			    				'DOCTOR' 	=> $rs->fields['name_real'],
+			    				'DIAGNOSA'      => $rs->fields['nama'],
+			    				'CLASS'       	=> $class,
+			    				'SID'           => MYSID
+			    			));
+			    	if($class=="odd")
+		    			$class = "even";
+		    		elseif($class=="even")
+		    			$class = "odd";			    			
+	    			$tpl->parseConcatDynamic('row');
+		                $rs->moveNext();		               
+		        }			    
+		} 
+		else {
+            		$tpl->assign('row', '');
+            	}	    	
+            	return $tpl;	
+	}
+	
+	function _concern_history($base)
+	{
+		//$base->db->debug = true;
+		$tpl = $base->_get_tpl("crm.concern_history.html");  
+		$mrn = $this->get_var('pid');
+		$tpl->defineDynamicBlock('row');
+		
+		if($mrn!=""){
+			$tpl->assign(array('SID' => MYSID,
+					   'PID' =>  $mrn
+			));
+			//$base->db->debug = true;
+			$sql = "SELECT 	concern.cid AS cid, 
+					TO_CHAR(concern.date_received ,'DD mon YYYY') as date_received,
+					concern.date_received AS date_received2,
+					concern.due_date AS due_date,
+					concern.due_day AS due_day,
+					concern.actual_day AS actual_day,
+					concern.close_date AS close_date,
+					concern_type.name AS type_name,
+					concern_type_detail.name AS type_detail_name,
+					department.name_short AS name_short
+			FROM concern
+			INNER JOIN department ON department.did = concern.did 
+			INNER JOIN concern_type ON concern_type.ct_id = concern.ct_id 
+			INNER JOIN concern_type_detail ON concern_type_detail.ctd_id = concern.ctd_id 
+			WHERE concern.pid = ".$mrn." ORDER BY concern.date_received";
+			
+			$class="even";
+			$rs = $base->dbQuery($sql);
+			if(!$rs->EOF){
+				while(!$rs->EOF)	{
+					if($class=="odd"){
+			  			$class=="even";	}
+			  		elseif($class=="even"){
+			  			$class=="odd";	
+			  		}
+			  		$tpl->assignDynamic('row',array(
+			  				'ID' 		=> $rs->fields['cid'],
+			  				'DATE' 		=> $rs->fields['date_received'],
+			  				'DUE_STATUS' 	=> "",
+			  				'STATUS' 	=> "",
+			  				'TYPE' 		=> $rs->fields['type_name'],
+			  				'CATEGORY' 	=> $rs->fields['type_detail_name'],
+			  				'SID' 		=> MYSID,
+			  				'CLASS' 	=> $class
+			  		));
+			  		
+			  		$tpl->parseConcatDynamic('row');
+			  		$rs->movenext();
+			  	}
+			  }
+	  		else{
+	  			$tpl->assign('row','');
+			}
+  		}
+  		else{
+  			$tpl->assign('row','');
+		}
+							    	
+            	return $tpl;	
+	}
+	
+	function sub_event_detail($base)
+	{
+		$tpl = $base->_get_tpl("crm.event_detail.html");  
+		$tpl->defineDynamicBlock('row');		
+  		$eid = $this->get_var('eid');
+  		$sql = "SELECT 	to_char(event.start_date,'DD Mon YYYY') as start_date,
+	    			to_char(event.finish_date,'DD Mon YYYY') as finish_date,
+	    			event.title,
+	    			event.desc,
+	    			event.eid	    			
+	    		FROM event	
+	    		WHERE event.eid=$eid
+	    	";	    		
+	    	$rs = $base->dbQuery($sql);
+	    	$tpl->assign(array(
+	    		'TITLE' 	=> $rs->fields['title'],
+	    		'DATE' 		=> $rs->fields['start_date']." - ". $rs->fields['finish_date'],
+	    		'DESCRIPTION' 	=> $rs->fields['desc'],
+	    		'EID' 	=> $rs->fields['eid'],
+	    		'SID' 		=> MYSID
+	    	));
+	    	
+	    	$sql = "SELECT 	person.pid,
+	    			person.name_real,
+	    			event_registration.phone,
+	    			event_registration.address,
+	    			event_registration.remarks
+	    			
+	    		FROM event_registration 
+	    		INNER JOIN person ON person.pid = event_registration.pid
+	    		WHERE event_registration.eid=$eid
+	    	";
+	    	$rs2 = $base->dbQuery($sql);
+	    	$no=1;
+	    	$class="odd";
+	    	if(!$rs2->EOF){
+	    		while(!$rs2->EOF){
+	    			$tpl->assignDynamic('row',array(
+	    					'NO' 		=> $no,
+	    					'NAME' 		=> $rs2->fields['name_real'],
+	    					'ADDRESS' 	=> $rs2->fields['address'],
+	    					'PHONE' 	=> $rs2->fields['phone'],
+	    					'REMARKS' 	=> $rs2->fields['remarks'],
+	    					'CLASS' 	=> $class,
+	    					'SID' 		=> MYSID
+	    			));
+	    		if($class=="odd")
+		    			$class = "even";
+		    		elseif($class=="even")
+		    			$class = "odd";	
+	    		$tpl->parseConcatDynamic('row');
+	    		$rs2->movenext();
+	    		$no++;
+	    		}
+		}
+		else{
+			$tpl->assign('row', '');
+		}
+	    	
+            	$this->tpl = $tpl;	
+	}
+	
+	function sub_popup_patient($base)
+	{	
+		//$base->db->debug = true;
+		$tpl = $base->_get_tpl("crm.popup_patient.html");  		
+  		$tpl->defineDynamicBlock('row');
+  		$nm = $this->get_var('nm');
+  		
+  		$navbar = new TeraNavBar($base);
+        	
+        	
+  		if($nm==""){
+  			$sql ="SELECT pid,name_real, addr_str, ph_nr, mobile_nr,sex 
+  				FROM person WHERE is_doctor=FALSE
+  			";
+  			$a=100;
+  			$b=5;
+  			$rs = $navbar->Execute($sql, $a, $b);
+  			$links = $navbar->getLinks('all', 'on');
+        		$nav = '';
+  		}
+  		else{
+  			$a='';
+  			$b='';
+  			$sql ="SELECT pid,name_real, addr_str, ph_nr, mobile_nr,sex 
+  				FROM person WHERE is_doctor=FALSE AND name_real LIKE '%$nm%'
+  			";
+  			$rs = $base->dbQuery($sql);
+  		}
+  		
+  		if(!$rs->EOF){ 
+  			if($nm==""){
+  				foreach ($links as $link) {
+	                		$nav .= $link . '&nbsp;&nbsp;';
+	        		}	
+	        		$no = 1 + ($a * ((int)$this->get_var('row', 0))); 			
+	        	}
+	        	$class="odd";
+	        	
+  			while(!$rs->EOF){
+  				if($rs->fields['sex']=="m")
+	        			$img = "<img src=\"images/male.gif\" border=\"0\">";
+	        		else
+	        			$img = "<img src=\"images/female.gif\" border=\"0\">";
+  				$tpl->assignDynamic('row',array(
+  						'MRN' 		=> $rs->fields['pid'],
+  						'GENDER' 	=> $img,
+  						'SEX' 		=> $rs->fields['sex'],
+  						'NAME' 		=> $rs->fields['name_real'],
+		  				'ADDRESS' 	=> $rs->fields['addr_str'],
+		  				'PHONE' 	=> $rs->fields['ph_nr'],
+		  				'MOBILE' 	=> $rs->fields['mobile_nr'],
+		  				'CLASS' 	=> $class,
+		  				'SID' 		=> MYSID
+  				));
+  				if($class=="odd")
+		    			$class = "even";
+		    		elseif($class=="even")
+		    			$class = "odd";
+  				$tpl->parseConcatDynamic('row'); 				
+  				$rs->movenext();
+  				if($nm=="")
+  					$no++;
+  			}
+  			if($nm=="")
+  				$tpl->assign('PREVNEXT', $nav);
+  		}
+  		else{
+  			$tpl->assign('row', '');
+  			$tpl->assign('PREVNEXT', '');
+  		}
+  		
+  		$this->tpl = $tpl;	
+	}
+	
+	function sub_event_registration_add($base)
+	{	
+		$eid = $this->get_var('eid');
+		$mrn = $this->get_var('mrn');
+		$name = $this->get_var('name');
+		$gender = $this->get_var('gender');
+		$addr = $this->get_var('addr');
+		$phone = $this->get_var('phone');
+		$mobile = $this->get_var('mobile');
+		$remarks = $this->get_var('remarks');
+		$created_id = $this->S['userdata']->pid;
+		$created_date = date('Y-m-d H:i:s');
+		//$base->db->debug = true;
+		
+		$rec["eid"]=$eid;
+		if($mrn==''){
+			print("GAK ADA MRN");
+			$sql = "SELECT nextval('person_pid_seq')";
+			$rs_seq = $base->dbGetOne($sql); 
+			$rec["pid"]=$rs_seq;	
+			$sql = "INSERT INTO person (pid,name_real, addr_str, ph_nr, mobile_nr, sex, is_doctor, create_id, create_time)
+				VALUES ($rs_seq,'$name','$addr','$phone','$mobile','$gender',FALSE,$created_id,'$created_date' )
+			";
+			$rs = $base->dbQuery($sql);			
+		}
+		else{
+			$rec["pid"]=$mrn;
+			$sql="SELECT pid FROM event_registration WHERE pid=$mrn";
+			$res = $base->dbGetOne($sql);
+			if(isset($res))
+				die("<script language>alert('Registration data existed, please check again with MRN $mrn');window.location.replace('?mod=form_event_registration&cmd=form_registration&eid=$eid&SID=MYSID');</script>");			
+		}
+		$rec["name"]=$name;
+		$rec["sex"]=$gender;
+		$rec["address"]=$addr;
+		$rec["phone"]=$phone;
+		$rec["mobile"]=$mobile;
+		$rec["remarks"]=$remarks;
+		$rec["created_id"]=$created_id;
+		$rec["created_date"]=$created_date;
+				
+		$sql = "SELECT * FROM event_registration WHERE 1=2";
+		$rs  = $base->dbQuery($sql);
+		$sql = $base->db->GetInsertSQL($rs, $rec);
+		$rs2 = $base->dbQuery($sql);
+		
+		//die();
+		die("<script language>alert('Data has been saved');window.location.replace('?mod=crm&cmd=event_detail&eid=$eid&SID=MYSID');</script>");
+		//header('location: ?mod=crm&cmd=event_detail&eid='.$eid.'&SID='.MYSID);
+		
+            	$this->tpl = $tpl;	
+	}
+	
+	function sub_special_notes_add($base)
+	{			
+		//$base->db->debug = true;
+		$mrn = $this->get_var('pid');
+		$notes = $this->get_var('notes');
+		$created_id = $this->S['userdata']->pid;
+		$created_date = date('Y-m-d H:i:s');		
+		$sql = "SELECT nextval('snid_seq')";
+		$rs_seq = $base->dbGetOne($sql);
+		
+		$rec["snid"]=$rs_seq;
+		$rec["pid"]=$mrn;
+		$rec["notes"]=$notes;
+		$rec["created_id"]=$created_id;
+		$rec["created_date"]=$created_date;
+				
+		$sql = "SELECT * FROM special_notes WHERE 1=2";
+		$rs  = $base->dbQuery($sql);
+		$sql = $base->db->GetInsertSQL($rs, $rec);
+		$rs2 = $base->dbQuery($sql);
+		
+		//die();
+		//die("<script language>alert('Data has been saved');window.location.replace('?mod=patient_detail&cmd=patient_detail&pid=$mrn&SID=MYSID');</script>");
+		die("<script language>alert('Data has been saved');window.opener.location.reload('?mod=patient_detail&pid=$mrn&SID=MYSID');window.close();</script>");
+		//header('location: ?mod=crm&cmd=event_detail&eid='.$eid.'&SID='.MYSID);		
+            	$this->tpl = $tpl;	
+	}
+	
+	
+	function convertDateToDB($dt)
+	{
+		if (empty($dt)) {
+			return '';
+		} else {
+			$tgl = explode('/', $dt);
+			$tanggal = $tgl[2].'-'.$tgl[1].'-'.$tgl[0];
+			return $tanggal;
+		}
+	}
+	
+	function convertDBToDate($dt)
+	{
+		if (empty($dt)) {
+			return '';
+		} else {
+			$tgl = explode('-', $dt);
+			$tanggal = $tgl[2].'/'.$tgl[1].'/'.$tgl[0];
+			return $tanggal;
+		}
+	}
+	
+	function sub_concern_history_add($base)
+	{			
+		$mrn = $this->get_var('pid');
+		$cid = $this->get_var('cid');
+		$did = $this->get_var('did');
+		$description = $this->get_var('description');
+		$resolution = $this->get_var('resolution');
+		$ct_id = $this->get_var('ct_id');
+		$ctd_id = $this->get_var('ctd_id');
+		$contact = $this->get_var('contact');
+		$originator = $this->get_var('originator');
+		$date_received = $this->convertDateToDB($this->get_var('date_received'));
+		$due_date = $this->convertDateToDB($this->get_var('due_date'));
+		$close_date = $this->convertDateToDB($this->get_var('close_date'));
+		$time_received = $this->get_var('time_received');
+		$due_day = $this->get_var('due_day');
+		$actual_day = $this->get_var('actual_day');
+		$pr_id = $this->get_var('pr_id');
+		
+		$created_id = $this->S['userdata']->pid;
+		$created_date = date('Y-m-d H:i:s');
+		//$base->db->debug = true;
+		
+		if($ct_id=="" && $ctd_id="" && $did=="" && $pr_id=="" && $contact=="" && $originator=="" 
+			&& $date_received=="" && $close_date=="" && $due_date=="" && $time_received=="" 
+			&& $due_day=="" && $actual_day=="" && $pr_id=="" && $description=="" && $resolution=="")			
+		{
+				die("<script language>alert('Please completed your data input');window.location.replace('?mod=form_add_concern_history&cmd=form_concern_history&eid=$eid&SID=MYSID');</script>");
+		}
+		
+		$rec["cid"]=$cid;
+		$rec["pid"]=$mrn;
+		$rec["did"]=$did;
+		$rec["description"]=$description;
+		$rec["resolution"]=$resolution;
+		$rec["ct_id"]=$ct_id;
+		$rec["ctd_id"]=$ctd_id;
+		$rec["contact"]=$contact;
+		$rec["originator"]=$originator;
+		$rec["date_received"]=$date_received;
+		$rec["due_date"]=$due_date;
+		$rec["close_date"]=$close_date;
+		$rec["time_received"]=$time_received;
+		$rec["due_day"]=$due_day;
+		$rec["actual_day"]=$actual_day;
+		$rec["pr_id"]=$pr_id;
+		
+		$rec["created_id"]=$created_id;
+		$rec["created_date"]=$created_date;
+				
+		$sql = "SELECT * FROM concern WHERE 1=2";
+		$rs  = $base->dbQuery($sql);
+		$sql = $base->db->GetInsertSQL($rs, $rec);
+		$rs2 = $base->dbQuery($sql);
+		
+		//die();
+		die("<script language>alert('Data has been saved');window.opener.location.reload('?mod=patient_detail&pid=$mrn&SID=MYSID');window.close();</script>");
+		//header('location: ?mod=crm&cmd=event_detail&eid='.$eid.'&SID='.MYSID);
+		
+            	$this->tpl = $tpl;	
+	}
+
+	
+	function sub_crm_report($base)
+	{
+		$tpl = $base->_get_tpl("crm.report_list.html");  		
+  		$tpl->defineDynamicBlock('row');
+  		
+  		$tpl->assign('REPORT_BY_TYPE', $this->_report_by_type($base), 'template');          	  		
+		$this->tpl = $tpl;	
+	}
+	
+	function _report_by_type($base)
+	{
+		//$tpl = $base->_get_tpl("crm.data_report_by_type.xml");
+		
+		//$tpl->defineDynamicBlock('row');
+		//$tpl->defineDynamicBlock('comment');
+		
+		$fp = fopen ("http://www.php.net/", "r");
+		$sql = "SELECT ct_id,name FROM concern_type ORDER BY name";
+		$rs = $base->dbQuery($sql);
+		$no=0;
+		
+		$tpl = $base->_get_tpl("crm.report_by_type.html");
+		
+		/*while(!$rs->EOF){
+			$sql2 = "SELECT COUNT(concern.ct_id) AS qty
+					FROM concern 
+					WHERE ct_id = ".$rs->fields['ct_id']."
+			";
+			$rs2 = $base->dbGetOne($sql2);
+			
+			$tpl->assignDynamic('row',array(
+					'NO' 	=> $no,
+					'TYPE' 	=> $rs->fields['name'],
+					'QTY' 	=> $rs2,
+					'SID' 	=> MYSID
+			));
+			$tpl->parseConcatDynamic('row');
+			
+			$tpl->assignDynamic('comment',array(
+					'NO' 		=> $no,
+					'DESCRIPTION' 	=> "",
+					'URL' 		=> "",
+					'QTY' 		=> $rs2,
+					'SID' 		=> MYSID
+			));
+			$tpl->parseConcatDynamic('comment');
+			$rs->movenext();			
+			$no++;
+		}*/	
+		
+		return $tpl;
+	}
+}
+
+?>

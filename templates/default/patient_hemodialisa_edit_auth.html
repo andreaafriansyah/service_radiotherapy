@@ -1,0 +1,70 @@
+<!-- start patient_hemodialisa_edit_auth.html --> 
+<script language="javascript">
+function select_ubah()
+{
+  return true;
+}
+
+</script>
+
+<div class="general-container">
+	<form action="?mod=hemodialisa_nomenu&cmd=act_edit&pid={PID}&regpid={REGPID}&is_confirm={IS_CONFIRM}&ptid={PTID}" method="post" enctype="multipart/form-data" name="frmq" id="frmq" class="forms">
+		<header>{TITLE}</header>
+
+		<div class="padding-10 form-bg">
+			<small class="text-danger">{ALERTMSG}</small>
+			<fieldset class="thd" style="display: {DISP_CONFIRM}">
+				<div>
+					<label>{{Dokter}}</label>
+					{LIST_DOC}
+				</div>
+			</fieldset>
+			<fieldset class="thd" style="display: {DISP_CONFIRM}">
+				<div>
+					<label>{{Dokter Hemo 2}}</label>
+					{LIST_DOC_HEMO2}
+				</div>
+			</fieldset>
+			<fieldset class="thd" style="display: {DISP_CONFIRM}">
+				<div>
+					<label>{{Dokter Hemo 3}}</label>
+					{LIST_DOC_HEMO3}
+				</div>
+			</fieldset>
+			<fieldset class="hlf" style="display:{DISP_REA}">
+				<div>
+					<label>Hemodialisa ke</label>
+					<input type="text" name="hemo_ke" value="{VHEMO}">
+				</div>
+			</fieldset>
+
+			<fieldset class="hlf">
+				<div>
+					<label>{{Shift}}</label>
+					<select name="shift" id="shift">
+						<option value=""></option>
+						<option value="pagi" {SHIFT_PAGI}>{{Pagi}}</option>
+						<option value="siang" {SHIFT_SIANG}>{{Siang}}</option>
+					</select>
+				</div>
+			</fieldset>
+
+			<div class="clear clear-fix"></div>
+
+			<fieldset class="hlf">
+				<div>
+					<label>{ENTER}</label>
+					<input type="password" name="pass" id="pass" placeholder="Masukkan password anda">
+				</div>
+			</fieldset>
+		</div>
+
+		<footer>
+			<input type="hidden" class="btn btn-primary" name="act_ref" value="{VACT_REF}"> 
+			<input type="hidden" class="btn btn-primary" name="special_id" value="{VSPECIAL_ID}">
+			<input type="submit" class="btn btn-primary" name="dologin" value="{LOGIN}">&nbsp;&nbsp;
+			<input type="button" class="btn btn-default" name="doclose" value="{CLOSE}" onClick="window.close();return false;">
+		</footer>
+	</form>
+</div>
+<!-- end patient_hemodialisa_edit_auth.html -->

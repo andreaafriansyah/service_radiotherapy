@@ -1,0 +1,199 @@
+<!-- START paket_detail_hasil_calculate.html -->
+<script language="javascript">
+var jumline = {VJUMLINE};
+function changeCheckbox()
+{
+	mst = document.getElementById('masuk_paket_master');		
+	var bprid;
+	for(i=1; i<=jumline; i++)	
+	{
+		bprid = document.getElementById('no['+ i +']').value;
+		obj_mp = document.getElementById('masuk_paket['+ bprid +']');
+		if(mst.checked)
+		{
+			obj_mp.checked = true;
+		}
+		else
+		{
+			obj_mp.checked = false;
+		}
+	}
+}
+function switch_checkbox(id)
+{
+	cbbox = document.getElementById('masuk_paket['+id+']');
+	opt_paket = document.getElementById('new_ppid['+id+']');
+	if(cbbox.checked)
+	{
+		opt_paket.disabled = false;
+	}
+	else
+	{
+		opt_paket.disabled = true;
+	}
+}
+function unlock(bprid)
+{
+	obj = document.getElementById('masuk_paket['+ bprid +']');
+	if(obj.disabled)
+	{
+		if(confirm('Unlock ?'))
+			obj.disabled = false;
+	}
+}
+
+function ubah_sjp()
+{
+	if(!window.confirm('Ubah SJP akan merubah nilai jaminan.\nUbah saja ?'))
+		return false;
+	else
+		//window.location.replace('?mod=kasir_paket_detail&cmd=edit_sjp_act&regpid={REGPID}&pid={PID}&{SID}');
+		sjpform.submit();
+}
+
+
+function check_mypick(mypick)
+{
+	var mylistpick = document.getElementById('listpick');
+	
+	if(mypick.checked)
+	{
+		mylistpick.value += ","+mypick.value;
+	}
+	else
+	{
+		mylistpick.value = mylistpick.value.replace(","+mypick.value,"");
+	}
+}
+
+function cekallinput()
+{
+  if(jumline > 0) for(var i = 1; i <= jumline; i++) {
+      var bprid = document.getElementById('no['+i+']').value;
+      var rdijamin    = document.getElementById('txtskb['+bprid+']').value;
+      var rwajib_bayar = document.getElementById('txtiur['+bprid+']').value;
+      var rdw = parseFloat(rdijamin) + parseFloat(rwajib_bayar);
+      
+      var dijamin   = document.getElementById('newtxtskb['+bprid+']').value;
+      var wajib_bayar = document.getElementById('newtxtiur['+bprid+']').value;
+      var dw = parseFloat(dijamin) + parseFloat(wajib_bayar);
+      
+    /*  if(dw<rdw){
+        alert('Total dijamin plus wajib bayar sekarang tidak boleh lebih kecil dari total sebelumnya');
+        document.getElementById('newtxtskb['+bprid+']').value = rdijamin;
+        document.getElementById('newtxtiur['+bprid+']').value = rwajib_bayar;
+        return false;
+      }*/
+  } 
+  return true;
+}
+
+function cek_angka(e,id){
+    var ank=e.charCode? e.charCode : e.keyCode;
+    
+	//alert(ank);
+	
+    if (ank!=8  && ank!=45  && ank!=46)
+	{
+        if (ank < 48 || ank >57)
+		{
+            (id == 'jumlah') ? $("#errmsg").html("Harus berupa angka positif").show().fadeOut("slow") : $("#errmsg2").html("Harus berupa angka positif").show().fadeOut("slow"); 
+            return false;
+        }
+    }
+}
+
+</script>
+
+<div class="general-container">
+<form action="?mod=kasir_paket_detail&cmd=edit_item_act&regpid={REGPID}&pid={PID}&{SID}" method="POST" name="frm" id="frm" class="forms" onsubmit="return cekallinput();">
+<header>{TITLE}</header>
+<table style="width:100%" class="typ1 strp">
+<thead>
+  <tr>
+    <th colspan="2">{Data Pasien}</th>
+  </tr>
+</thead>
+  <tr>
+    <td width="30%" class="label">{No. RM}</td>
+    <td>{NORM}</td>
+  </tr>
+  <tr>
+    <td class="label">{Nama Pasien}</td>
+    <td>{NAME_REAL}</td>
+  </tr>
+  <tr>
+    <td class="label">{No.Registrasi}</td>
+    <td>{VREGPID}</td>
+  </tr>
+  <tr>
+    <td class="label" >{KELAS}</td>
+    <td>{VKELAS}</td>
+  </tr>
+  <tr>
+    <td class="label" {DISPKELASJAMIN}>{Jaminan Kelas Perawatan}</td>
+    <td {DISPKELASJAMIN}>{SJP}    
+    <!--<input class="buttons" type="button" name="button" id="button" value="Ubah" onclick="ubah_sjp()" />-->    </td>
+  </tr>
+</table>
+<br>
+<!-- BEGIN DYNAMIC BLOCK: row -->
+{TPL_PAKET_DETAIL}
+<!-- END DYNAMIC BLOCK: row -->
+
+<table width="100%" class="typ1 strp">
+	<tr>
+    	<td width="200" class="label">{Tambahkankepaket}</td>
+        <td>{CMBPAKETADA} 
+        </td>
+        <td width="120"><input name="pickbutton" type="button" class="btn btn-small btn-primary" value="{ADD}" onclick="window.location.replace('?mod=kasir_paket_detail&cmd=list_hasil_calculate&regpid={REGPID}&pid={PID}&pickppid='+document.getElementById('pickppid').value+'&mypickchk='+document.getElementById('listpick').value+'&{SID}');" /> 
+          <input type="hidden" name="listpick" id="listpick" />
+       </td>
+    </tr>
+</table>
+<br />
+<table width="500" class="typ1 strp">
+<thead>
+  <tr>
+    <th colspan="3">{Fungsi}</th>
+  </tr>
+</thead>
+  <tr>
+    <td width="3%" align="center"><label>
+      <input name="cbselisih" type="checkbox" id="cbselisih" value="t" />
+    </label></td>
+    <td width="31%"> {Tambahkan Selisih Biaya Obat Operasi}</td>
+    <td width="18%">Rp. 
+      <label>
+      <input name="rpselisih" type="text" class="textbox" id="rpselisih" style="text-align:right; width:80%;" value="100" />
+      </label></td>
+  </tr>
+  <tr>
+    <td width="3%" align="center"><label>
+      <input name="cbopselisih" type="checkbox" id="cbopselisih" value="t" />
+    </label></td>
+    <td width="31%"> {Tambahkan Selisih Operasi dengan Penyulit}</td>
+    <td width="18%">Rp. 
+      <label>
+      <input name="rpopselisih" type="text" class="textbox" id="rpopselisih" style="text-align:right; width:80%;" value="100" />
+      </label></td>
+  </tr>
+  <tr>
+    <td width="3%" align="center"><label>
+      <input name="cbcito" type="checkbox" id="cbcito" value="t" />
+    </label></td>
+    <td width="31%"> {Tambahkan Selisih Biaya Operasi Cyto}</td>
+    <td width="18%">Rp. 
+      <label>
+      <input name="rpcito" type="text" class="textbox" id="rpcito" style="text-align:right; width:80%;" value="100" />
+      </label></td>
+  </tr>
+</table>
+<footer>
+<input type="button" name="button2" id="button2" value="Tutup" class="btn btn-default" onclick="window.close();"/>
+{SUBMIT}
+</footer>
+</form>
+</div>
+
+  <!-- END paket_detail_hasil_calculate.html -->

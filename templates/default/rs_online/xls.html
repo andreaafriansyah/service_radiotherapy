@@ -1,0 +1,78 @@
+<!-- s: rs_online/xls.html -->
+
+<div class="general-container">
+
+    <h1>List Pasien Covid-19</h1>
+
+    <table width="100%">
+        <thead>
+            <tr> 
+                <th rowspan="2" >No</th>
+                <th rowspan="2" >No. RM</th>
+                <th rowspan="2" >NIK</th>
+                <th rowspan="2" >Inisial</th>
+                <th rowspan="2" >Nama</th>
+                <th rowspan="2" >Email</th>
+                <th rowspan="2" >No. Telp</th>
+                <th rowspan="2" >Jenis Kelamin</th>
+                <th rowspan="2" >Tgl. Masuk</th>
+                <th align="center" colspan="3">Alamat</th>
+                <th rowspan="2">Jenis Pasien</th>
+                <th rowspan="2">Ruang Perawatan</th>
+                <th rowspan="2">Status Pasien</th>
+                <th rowspan="2">Diagnosis</th>
+                <th rowspan="2">Pemberian Terapi</th>
+                <th rowspan="2">Pemeriksaan Lab</th>
+                <th rowspan="2">Tanggal Keluar</th>
+                <th rowspan="2">Status Keluar</th>
+                <th rowspan="2">Varian Covid</th>
+                <th rowspan="2">Asal Pasien</th>
+                <th rowspan="2">Komorbid</th>
+                <th rowspan="2">Vaksinasi</th>
+                <th rowspan="2">Terapi Oksigen</th>
+                <th rowspan="2">Saturasi Awal</th>
+                <th rowspan="2">Tgl. Lapor</th>
+            </tr>
+            <tr>
+                <th>Provinsi</th>
+                <th>Kabupaten / Kota</th>
+                <th>Kecamatan</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: data -->
+            <tr>
+                <td>{no}</td>
+                <td>{norm}</td>
+                <td>{nik}</td>
+                <td>{namainisialpasien}</td>
+                <td>{namalengkappasien}</td>
+                <td>{email}</td>
+                <td>{notelp}</td>
+                <td>{jeniskelamin}</td>
+                <td>{tanggalmasuk}</td>
+                <td>{provinsi}</td>
+                <td>{kabkota}</td>
+                <td>{kecamatan}</td>
+                <td>{jenispasien}</td>
+                <td>{statusrawat}</td>
+                <td>{statuspasien}</td>
+                <td>{diagnosa}</td>
+                <td>{terapi}</td>
+                <td>{lab}</td>
+                <td>{tanggalkeluar}</td>
+                <td>{statuskeluar}</td>
+                <td>{variancovid}</td>
+                <td>{asalpasien}</td>
+                <td>{komorbid}</td>
+                <td>{vaksin}</td>
+                <td>{oksigen}</td>
+                <td>{saturasiawal}</td>
+                <td>{create_time}</td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: data -->
+        </tbody>
+    </table>
+
+</div> 
+<!-- e: rs_online/xls.html -->

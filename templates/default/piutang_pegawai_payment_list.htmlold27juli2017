@@ -1,0 +1,432 @@
+<!-- start cc_payment_list.html --> 
+
+<script src="images/calendar2.js" type=text/javascript></script>
+
+<script src="images/calendar2-en.js" type=text/javascript></script>
+<script src="images/calendar2-start.js" type=text/javascript></script>
+
+
+
+<script type="text/JavaScript">
+var index=0;
+var act = new Array();
+
+
+function checkAction(NO,ID){
+	var element = document.getElementById("cek"+ID);
+	var data = document.getElementById("data");
+	var check = element.checked;
+	if (check){
+	 	//alert("Set Edit :"+NO);
+		setEdit(NO,ID);
+		//data.style.display="";
+		
+	}else{
+	    	//alert("Set Cancel :"+NO);
+		setCancel(NO,ID);
+		//if(!checkBlank(element))
+			//data.style.display="none";
+	}
+}
+
+function setEdit(NO,ID){
+	var tbl = document.getElementById("table");
+	var brs = tbl.rows[NO];
+  //subtotal
+  var subtotal_html = document.getElementById("xmytotal");
+  var subtotal = parseFloat(restoreMoneyValueFloat(subtotal_html));
+  //alert(subtotal);
+	//alert("Baris ke : "+brs);
+	var cel=brs.cells[6];
+	var data=cel.innerHTML;
+	cel.innerHTML = "<input type='text' value='"+data+"' id='text"+ID+"' onKeyUp='entryFormatMoneyFloat(this);do_settle(this,hidden"+ID+")' style='text-align:right'><input type='hidden' value='"+data+"' id='hidden"+ID+"'>";
+	
+    subtotal += parseFloat(restoreMoneyValueFloat(document.getElementById("text"+ID)));
+  	//window.alert(parseFloat(restoreMoneyValueFloat(document.getElementById("text"+ID))));
+	//alert(subtotal);
+	
+  //adjustment
+  //var adj = parseFloat(restoreMoneyValueFloat(document.getElementById("mydisc")));
+  //subtotal -= adj;
+
+  //update subtotal
+  subtotal_html.value = subtotal;
+  //document.getElementById("mytotal").value = subtotal;
+  entryFormatMoneyFloat(subtotal_html);
+
+
+  
+   	//alert("Data :"+data);
+	this.act.push(ID);
+	//alert("Data :"+ID);
+	this.act.sort();
+	this.index++;	
+	//document.getElementById("save").disabled=false;
+	document.getElementById("save1").disabled=false;						
+}
+
+function setCancel(NO,ID){
+  //subtotal
+  var subtotal_html = document.getElementById("xmytotal");
+  var subtotal = parseFloat(restoreMoneyValueFloat(subtotal_html));
+  //alert(subtotal);
+	var hidden = document.getElementById("orig"+ID);
+  subtotal -= parseFloat(restoreMoneyValueFloat(document.getElementById("text"+ID)));
+  //alert(subtotal);
+
+	var tbl = document.getElementById("table");
+	var row = tbl.rows[NO];
+	var cel = row.cells[6];
+	var data=cel.innerHTML;
+	cel.innerHTML=hidden.value;
+
+  //adjustment
+  //var adj = parseFloat(restoreMoneyValueFloat(document.getElementById("mydisc")));
+  //subtotal -= adj;
+
+  //update subtotal
+  subtotal_html.value = subtotal;
+  entryFormatMoneyFloat(subtotal_html);
+
+  if (subtotal<=0)
+  {
+    subtotal_html.value = 0;
+    //alert('yes : '+ subtotal);
+    document.getElementById("mydisc").value = 0;
+    document.getElementById("orig_disc").value = 0;
+    //alert('yes'+document.getElementById("mydisc").value);
+  }
+  
+	this.index--;
+	if(this.index==0){
+		//document.getElementById("save").disabled=true;
+		document.getElementById("save1").disabled=true;
+	}						
+
+}
+
+function do_adjust()
+{
+  var subtotal_html = document.getElementById("xmytotal");
+  var subtotal = parseFloat(restoreMoneyValueFloat(subtotal_html));
+  
+  var subtotal_disc_html = document.getElementById("mydisc");
+  var subtotal_disc = parseFloat(restoreMoneyValueFloat(subtotal_disc_html));
+  
+  var orig_disc_html = document.getElementById("orig_disc");
+  var orig_disc = parseFloat(restoreMoneyValueFloat(orig_disc_html));
+  
+  subtotal = subtotal + orig_disc - subtotal_disc;
+  //alert(subtotal);
+  
+  subtotal_html.value = subtotal;
+  entryFormatMoneyFloat(subtotal_html);
+
+  orig_disc_html.value = subtotal_disc;
+  entryFormatMoneyFloat(orig_disc_html);
+
+}
+
+function do_settle(obj,hobj)
+{
+  var subtotal_html = document.getElementById("xmytotal");
+  var subtotal = parseFloat(restoreMoneyValueFloat(subtotal_html));
+  //alert('1:'+subtotal);
+  var myval = parseFloat(restoreMoneyValueFloat(obj));
+  //alert('2:'+myval);
+  var oldval = parseFloat(restoreMoneyValueFloat(hobj));
+
+  //hitung
+  subtotal = subtotal - oldval + myval;
+  //samakan
+  hobj.value = obj.value;
+  //alert(subtotal);
+  
+  subtotal_html.value = subtotal;
+  entryFormatMoneyFloat(subtotal_html);
+}
+
+
+
+function saveAction(){
+	var str="";
+	var i=0,k=0;
+	var now=-1;
+    //cek, discount tdk boleh > pay
+  var tot_val = parseFloat(restoreMoneyValueFloat(document.getElementById("xmytotal")));
+  if ( tot_val+'' == 'NaN')
+  {
+    tot_val = -1;
+  }
+
+  var tot_disc = parseFloat(restoreMoneyValueFloat(document.getElementById("mydisc")));
+  if ( tot_disc+'' == 'NaN')
+  {
+    tot_disc = -1;
+  }
+  
+    if (tot_val < tot_disc)
+    {
+      alert('Discount cat not bigger then total settlement');
+      return false;
+    }
+	var name=confirm("Are you sure want to update this payment ")
+    	if (name==true)
+      	{					
+		//alert(this.act.length);
+		//alert(this.act[i]); 
+		/// mulai error
+		var ref=document.getElementById("reference");
+		var ac=document.getElementById("ac");
+		var coa_beban=document.getElementById("coa_beban");
+		var mytgl=document.getElementById("tgl").value;
+        var is_telah_potong_jasa_medis ='';
+        
+        if($("#is_telah_potong_jasa_medis").is(':checked'))
+        is_telah_potong_jasa_medis = 'yes';
+        
+		if(!checkBlank(ref) || !checkBlank(coa_beban) || !checkBlank(ac)) return false;										
+
+    
+		for(;i<this.act.length;i++){
+			var check=document.getElementById("cek"+this.act[i]).checked;
+			//alert("CHECK : "+check);
+			if(check && now!=this.act[i]){
+				var data=document.getElementById("text"+act[i]).value;
+		
+				var coaid_tanggungan = document.getElementById('coaid_tanggungan'+act[i]).value;
+				//alert("Data save :"+data);
+				/*if(k==0)str="value"+this.act[i]+"="+data;
+				else str+="&value"+this.act[i]+"="+data;*/
+				if(k==0)
+				{
+					str="value"+this.act[i]+"="+data;
+					str+="&coaid_tanggungan"+this.act[i]+"="+coaid_tanggungan;
+				}
+				else 
+				{
+					str+="&value"+this.act[i]+"="+data;
+					str+="&coaid_tanggungan"+this.act[i]+"="+coaid_tanggungan;
+				}
+				now=this.act[i];
+				k++;
+			}
+		}
+    str += '&mydisc=' + document.getElementById("mydisc").value;
+    str += '&mytotal=' + document.getElementById("xmytotal").value;
+    str += '&tgl=' + mytgl;
+    str += '&is_telah_potong_jasa_medis=' + is_telah_potong_jasa_medis;
+		
+		// close error
+		//alert("STR :"+str);
+		location.assign("?mod=cc_process&cmd=piutang_pegawai_payment_list&act=edit&cc_type={CC_TYPE}&coa_beban="+coa_beban.value+"&ac={AC}&reference={REFERENCE}&description={DESCRIPTION}&btch={BTCH}&chsr={CHSR}&d={D}&m={M}&y={Y}&d2={D2}&m2={M2}&y2={Y2}&{SID}&"+str);
+	}else{
+			location.assign("?mod=cc_process&cmd=piutang_pegawai_payment_list&cc_type={CC_TYPE}&coa_beban="+coa_beban.value+"&ac={AC}&reference={REFERENCE}&description={DESCRIPTION}&btch={BTCH}&chsr={CHSR}&d={D}&m={M}&y={Y}&d2={D2}&m2={M2}&y2={Y2}&{SID}");
+	}
+}
+
+function cancelAction(){
+	location.assign("?mod=cc_process&cmd=piutang_pegawai_payment_list&cc_type={CC_TYPE}&coa_beban="+coa_beban.value+"&ac={AC}&reference={REFERENCE}&description={DESCRIPTION}&btch={BTCH}&chsr={CHSR}&d={D}&m={M}&y={Y}&d2={D2}&m2={M2}&y2={Y2}&{SID}");
+}
+
+function PrintInv (karyawan_id, tgl1, tgl2) {
+	var msg = 'Harap Pilih Doctor / Pegawai Terlebih Dahulu Untuk Print Invoice !!!';
+
+	if (karyawan_id == '') {
+		alert(msg);
+		return false;
+	}
+
+ 	var bpayid = [];
+	$('.cek_bpayid:checked').each(function() {
+		bpayid.push($(this).val());
+	});
+
+	if (bpayid == '') {
+		alert(msg);
+		return false;
+	}
+
+	$link = 'cetak.php?mod=cc_process_nomenu&cmd=print_invoice_piutang_pegawai';
+	$link += '&pegawai_id='+karyawan_id;
+	$link += '&bpayid='+bpayid;
+	$link += '&{SID}';
+
+	popFullScreen($link);
+}
+
+</script>
+
+<form method="POST" action="?mod=cc_process&cmd=piutang_pegawai_payment_list&{SID}" name="frm" id="frm" />
+
+	<div class="tableTitle" style="margin: 0;">{TITLE}</div>
+	<table width="100%"    >
+		
+		<tr> 
+      			<td align="left" valign="middle" class="label">{Perioda_Tanggal} </td>
+      			<td colspan="3" align="left" valign="middle" > <select name="d" >
+			{DAYS}
+        		</select>
+        		- 
+		        <select name="m"  >
+			{MONTHS}
+		        </select>
+		        - 
+		        <select name="y"  >
+			{YEARS}
+		        </select>
+						&nbsp;&nbsp;&nbsp;&nbsp; Jam :
+		        <select name="h"  >
+			{HOURS}
+		        </select>
+		        :
+		        <select name="mn"  >
+			{MINUTE}
+		        </select>	
+		        &nbsp;&nbsp;&nbsp;&nbsp;{Sampai}&nbsp;&nbsp;&nbsp;&nbsp;
+		        <select name="d2"  >
+			{DAYS2}	
+		        </select>
+		        - 
+		        <select name="m2"  >
+			{MONTHS2}
+		        </select>
+		        - 
+		        <select name="y2"  >
+			{YEARS2}
+		        </select>
+		  		        &nbsp;&nbsp;&nbsp;&nbsp; Jam :
+		        <select name="h2"  >
+			{HOURS2}
+		        </select>
+		        :
+		        <select name="mn2"  >
+			{MINUTE2}
+		        </select>
+				</td>
+		</tr>
+        <tr>
+        <td align="left" valign="middle" class="label">{DOCTOR}</td>
+        <td><!--<input type="text" name="doctor" value="{doctor}">-->{DOCTORLIST}</td>
+        </tr>
+        <tr>
+        	<td class="label">{STAT_PAY}</td>
+        	<td>{CBSTAT_PAY}</td>
+        </tr>
+		<!--<tr> 
+		    	<td height="30" align="left" class="label">{Batch_No}</td>
+		    	<td><input type="text" name="btch" value="{BTCH}"  size="5" /> 
+		    	&nbsp;&nbsp;&nbsp;&nbsp;Auth No. <input type="text" name="auth" value="{AUTH}"  size="5" />		    	</td>
+		</tr>
+		<tr> 
+		    	<td height="30" align="left" class="label">{CC_Type}</td>
+		    	<td> {VCC_TYPE}</td>
+		</tr>
+		<tr> 
+		    	<td height="30" align="left" class="label">{CC_Number}</td>
+		    	<td><input type="text" name="ccnumber" id="ccnumber" value=""></td>
+		</tr>-->
+		
+	</table>	
+     <input type="submit"  value="Cari" onClick="frm.dolist.value='yes';">
+		</form>
+
+<!--<div>
+	<table width="100%"   >
+	<tr> 
+		<td align="center"><span class="pagetitle"><u><b>{CC_PAYMENT_LIST}</b></u> 
+	      	<br>
+	      	</span>{TGL1} - {TGL2}<br> &nbsp;<br> <hr></td>
+	</tr>
+	
+	</table>
+</div>-->
+<!-- form name="myform" method="POST"  / !-->
+<div class="listing">
+<table width="100%"    id="table" >
+    	<thead align="center"> 
+    	<tr>
+	      	<th align="center" valign="middle">{Paid}</th>
+	      	<!--<th align="center" valign="middle">{Card_No.}</th>-->
+	      	<th align="center" valign="middle">{Payment_Date}</th>
+	      	<!--<th align="center" valign="middle">{Batch_No}</th>-->
+	      	<!--<th align="center" valign="middle">{Auth_No}</th>-->
+	      	<!-- th align="center" valign="middle">{Receipt_Type}</th !-->
+	      	<th align="center" valign="middle">{Receipt_No}</th>
+          <th align="center" valign="middle">{Nama_Pegawai}</th>
+	      	<th align="center" valign="middle">{Card_Amount}</th>	
+	      	<th align="center" valign="middle">{Amt_Paid}</th>
+	      	<!-- <th align="center" valign="middle">ADJUSTMENT</th> -->
+	      	<th align="center" valign="middle"> {Outstanding Amount}</th>	      	
+	</tr>	      	
+	</thead>	    
+    	<!-- BEGIN DYNAMIC BLOCK: row -->
+    	<tr > 
+      		<td align="center">
+      			<input type="checkbox" name="" id="cek{ID}" value="{ID}" class="cek_bpayid" onclick="checkAction({NO}, {ID})" {DISABLE} />&nbsp;
+	      	</td>
+      		<!--<td align="left">&nbsp;{VCARDNO}</td>-->
+      		<td align="center">{VPAYMENT_DATE}</td>
+      		<!--<td align="center">{VBATCH_NO}</td>-->
+      		<!--<td align="center">{VAUTH_NO}</td>-->
+      		<!-- td align="center">{VRECEIPT_TYPE}</td !-->
+      		<td align="right">{VRECEIPT_NO}&nbsp;</td>      
+          <td align="LEFT">{VNAMA}</td>
+      		<td align="right">{VCARD_AMOUNT}</td>
+      		<td align="right">{VAMT_PAID}</td>
+          <!--
+      		<td align="right">{VAMOUNT_ADJUST}</td>
+          -->
+      		<td align="right" >{VAMOUNT}</td>
+      		<input type="hidden" name="orig{ID}" id="orig{ID}" value="{VAMOUNT}">            		
+      		<input type="hidden" name="idi{NO}" id="idi{NO}" value="{ID}">            		
+		<input type='hidden' name='coaid_tanggungan{ID}' id='coaid_tanggungan{ID}' value='{VCOAID_TANGGUNG}'/>     
+	</tr>
+    	<!-- END DYNAMIC BLOCK: row -->    
+
+     	<tr > 
+      		<td align="center">
+      			<input type="button" name="print_invoice" id="print_invoice" value="Print Tagihan" onclick="PrintInv('{KARYAWAN_ID}', '{VTGL1}', '{VTGL2}');" />
+      			</td>
+      		<td align="center" colspan="4"><b>TOTAL PILIHAN</b></td>
+      		<td align="right" ><b><input  type="hidden" name="mydisc" id="mydisc" value="0" onKeyUp="entryFormatMoneyFloat(this);do_adjust()" style="text-align: right;" /></b>
+          <input type="hidden" name="orig_disc" id="orig_disc" value="0">
+          </td>
+      		<td align="right" ><b><input  type="text" readonly="readonly" name="xmytotal" id="xmytotal" value="0" style="text-align: right;" /></b>&nbsp;</td>
+    	</tr>
+     
+      
+</table>
+</div>
+<form>
+<div id="data" >	
+<!-- style="display:none;"!-->
+<div class="tableTitle" style="margin:0;">Data Input</div>
+	<table width="100%" >
+	<tr> 
+	    	<td height="30" width="18%" align="left" class="label">Tanggal</td>
+	    	<td><input type="text" id="tgl" name="tgl"  value="{TGL}" readonly><img width="16"  align="top" onclick="return showCalendar('tgl', 'dd-mm-y')" src="images/date_picker.gif"/> <em>Format: dd-mm-yyy</em></td>
+	</tr>
+
+	<!--<tr> 
+	    	<td height="30" align="left" class="label">{Reference}</td>
+	    	<td><input type="text" id="reference" name="reference"  value="{VREFERENCE}"></td>
+	</tr>-->
+	<tr> 
+	    	<td height="30" align="left" class="label">{CC_Type_REAL}</td>
+	    	<td> {VCC_TYPE_REAL}</td>
+	</tr>
+	<tr> 
+	    	<td height="30" align="left" class="label">{Description}</td>
+	    	<td><input size="100" type="text" id="description" name="description"  value="{VDESCRIPTION}" /></td>
+	</tr>
+	
+	<tr><td class="label">Sudah memotong Jasa Medis Dokter ?</td>
+        <td><input type="checkbox" name="is_telah_potong_jasa_medis" id="is_telah_potong_jasa_medis" value="yes" /><i>* Khusus untuk piutang dokter</i></td>
+    </tr>
+	</table>
+    <input type="button"  disabled id="save1" name="save1" value="{Proses}" onclick="javascript:saveAction()" />
+</div>
+</form>
+<!-- /form !-->
+<!-- end cc_payment_list.html --> 

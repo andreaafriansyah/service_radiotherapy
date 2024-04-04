@@ -1,0 +1,155 @@
+<!-- B:graphik_rekap_resep_firm.html -->
+<script type="text/javascript" language="Javascript" src="assets/dash/FusionChartsSuiteEval/FusionCharts XT/Charts/FusionCharts.js"></script>
+<script type="text/javascript" src="assets/scripts/jquery-ui-1.8.21.custom.min.js"></script>
+<script type="text/javascript" src="assets/scripts/ui.layout.js"></script>
+<script type="text/javascript" src="assets/scripts/jquery.json-2.2.js"></script>
+<script type="text/javascript" language="Javascript" src="assets/dash/FusionChartsSuiteEval/FusionCharts XT/Code/assets/ui/js/lib.js"></script>
+<script type="text/javascript" src="assets/scripts/droppy.js" language="javascript"></script>
+<script type="text/javascript">
+	function do_print() {
+		var url = "printnew.php?mod=farmasi_report_apotek_nh&cmd=graphik_rekap_resep_firm&is_print=t&{SID}";
+		url += '';
+		
+		popFullScreen2(url);
+	}
+	
+	function changeType () {
+		var type_report = frm.type_report.value;
+
+		if (type_report == 1)
+			$('#tr_kuartil').hide();
+		else
+			$('#tr_kuartil').show();			
+	}
+
+	$( document ).ready(function() {
+    	changeType();
+	});
+	
+	
+</script>
+<style type="text/css">
+#loading {
+		margin:auto;
+		text-align:center;
+		width:100%;	
+	}
+</style>
+
+<div class="general-container">
+
+	<form name="frm" id="frm" method="POST" action="?mod=farmasi_report_apotek&cmd=graphik_rekap_resep_firm&{SID}" class="forms">
+		<header>{TITLE}</header>
+		<div class="padding-10 form-bg">
+			<fieldset class="thd">
+				<div>
+					<label>{TYPE_REP}</label>
+					<span>
+						<input type="radio" name="type_report" id="tahun" value="1" onchange="changeType();" {CHK_TYPE_REP1} /> Per Tahun
+						<input type="radio" name="type_report" id="kuartal" value="2" onchange="changeType();" {CHK_TYPE_REP2} /> Per Kuartal
+					</span>
+				</div>
+			</fieldset>
+			<fieldset class="thd">
+				<div>
+					<label>{THN}</label>
+					{CBTHN}
+				</div>
+			</fieldset>
+			<fieldset class="thd" id="tr_kuartil">
+				<div>
+					<label>{KUARTIL}</label>
+					{CBKUARTIL}
+				</div>
+			</fieldset>
+		</div>
+	</form>
+	<div id="loading"></div>
+	<div id="graphik" class="graph-container" align="center">
+		<div id="div_chart2">
+			Data akan segera ditampilkan, silakan tunggu...<br>
+			<img src="assets/bpjs/Preloader_8.gif" style="align:center">
+		</div>
+	</div>
+</div>
+<script type="text/javascript">
+FusionCharts.setCurrentRenderer('javascript');
+
+//generate create awal ===========================================================
+function gen_chart2(m1,m2,y,kosong,type_report,kuartil){
+	var class_chart2 = new FusionCharts("assets/dash/FusionChartsSuiteEval/FusionCharts XT/Charts/Pie3D.swf?ChartNoDataText=Please select a record above", "classid_chart2", "98%", "370", "0", "1");
+	if(kosong=='t'){
+		class_chart2.setDataXML("<chart></chart>");
+		class_chart2.render("div_chart2");
+	}else{
+		$.post('?mod=farmasi_report_apotek_nh&cmd=generate_chart_jml_resep_firm&is_billing={is_billing}&{SID}',{m1:m1,m2:m2,y:y,type_report:type_report,kuartil:kuartil},
+			function(data) {
+				var hasil = $.evalJSON(data);
+				if(hasil[0].status=='1'){
+					class_chart2.setDataXML(hasil[1].chart2);
+					class_chart2.render("div_chart2");
+				}
+			}
+		);
+	}
+	if( navigator.userAgent.search(/MSIE/)<0 && !isJSRenderer(class_chart2) ) 
+	FusionCharts.printManager.enabled(true);
+}
+
+//update chartnya ============================================================
+function upgen_chart2(m1,m2,y,kosong,type_report,kuartil){
+	var chartReference2 = FusionCharts("classid_chart2");
+	if(kosong=='t'){
+		chartReference2.setDataXML("<chart></chart>");
+	}else{
+		$.post('?mod=farmasi_report_apotek_nh&cmd=generate_chart_jml_resep_firm&is_billing={is_billing}&{SID}',{m1:m1,m2:m2,y:y,type_report:type_report,kuartil:kuartil},
+			function(data) {
+				var hasil = $.evalJSON(data);
+				if(hasil[0].status=='1'){
+					chartReference2.setDataXML(hasil[1].chart2);
+				}
+				$('#graphik').show();
+				$('#loading').html('');
+			}
+		);
+	}
+}
+
+//fungsi ganti bulan
+function change_tampil()
+{
+	/*
+	klo pake range bulan
+	var m1 = parseInt($('#m1').val());
+	var m2 = parseInt($('#m2').val());
+	*/
+	var m1 = 1;
+	var m2 = 12;
+	var y  = $('#y').val();
+	var type_report = $("input[name=type_report]:checked").val();
+	var kuartil  = $('#kuartil').val();
+	//cek dulu kalo m1 lebih gede maka gak bisa
+	if(m1>m2){
+		alert('Pilihan bulan 1 tidak boleh lebih besar dari bulan 2');
+		return false;
+	}
+	
+	//inisialisasi chart 2
+	$('#graphik').hide();
+	$('#loading').html('Data akan segera ditampilkan, silakan tunggu...<br><img src="assets/bpjs/Preloader_8.gif" style="align:center">');
+	upgen_chart2(m1,m2,y,'f',type_report,kuartil);
+	
+}
+
+//inisialisasi chart 1
+gen_chart2({m1},{m2},{y},'f',1,0);
+
+FusionCharts.addEventListener (
+FusionChartsEvents.PrintReadyStateChange ,
+function (identifier, parameter) {
+	if(parameter.ready) {
+		//alert("Chart is now ready for printing.");
+	}
+});
+</script>
+<!-- E:graphik_rekap_resep_firm.html -->

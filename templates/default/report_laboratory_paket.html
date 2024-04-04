@@ -1,0 +1,50 @@
+<!-- start report_laboratory_paket.html -->
+<h1>LAB REPORT</h1>
+<FORM METHOD=POST action="?mod=laboratory_paket" name="form_report_lab_group">
+  <table width="100%">
+    <tr> 
+      <td width="15%" class="label">{PERIODE}</td>
+      <td width="35%">{AWAL} {s/d} {AKHIR}</td>
+      <td width="15%" class="label">{DEPARTMENT}</td>
+      <td width="35%">{VDEPARTMENT}</td>
+    </tr>
+  </table>
+	  <input name="login_button" type="submit"  value=" {Tampil} " onClick="document.form_report_lab_group.login_button.disabled=true;document.form_report_lab_group.login_button.bgcolor='#ABB4CC';document.form_report_lab_group.login_button.value='PLEASE WAIT ....';document.form_report_lab_group.submit();">
+</FORM>
+
+<div class="listing">
+<table width="100%"   >
+  <tr>
+    <th width="3%" >NO</th>
+    <th width="3%" >MRN</th>
+    <th width="10%" >NAMA</th>
+	<th width="8%" >DOKTER</th>
+    <th width="5%" >REG DATE</th>
+    <th width="5%" >DIAGNOSIS</th>
+	<th width="5%" >ORDER DATE</th>
+    <th width="5%" >PAKET</th>
+    <th width="5%" >ORDER USER</th>
+    <th width="10%" >STATUS</th>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+    <td>{NO}</td>
+
+    <td>{VMRN}</td>
+    <td>{VNAMA}</td>
+    <td>{VDOKTER}</td>
+    <td>{VREGDATE}</td>
+    <td>{VDIAGNOSIS}</td>
+	<td>{VORDERDATE}</td>
+    <td>{VPAKET}</td>
+    <td>{VORDER_USER}</td>
+    <td>{VSTATUS}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  <tfoot>
+  <td colspan="10" align="right" valign="middle">&nbsp;{PREVNEXT}&nbsp;</td>
+</table>
+<input type="button" value = "{Tutup}" onClick="JavaScript:window.close();"  >
+ &nbsp;{SAVE_TO_EXCEL}
+</div>
+<!-- end report_laboratory_paket.html -->

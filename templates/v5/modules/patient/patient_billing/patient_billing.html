@@ -1,0 +1,610 @@
+<!-- patient_diagnosa.html -->
+<style>
+    .input {
+        height: 30px;
+        line-height: 15px;
+        font-size: 12px;
+        border-radius: 1px;
+        border: 1px solid #dadada;
+        width:  100%;
+    }
+
+    .textarea {
+        line-height: 15px;
+        font-size: 12px;
+        border-radius: 1px;
+        border: 1px solid #dadada;
+        width:  100%;
+    }
+
+    .input-text {
+        color: #92a2a8!important;
+        display: block;
+        font-weight: bold;
+    }
+
+    .input-placeholder {
+        margin-bottom: 10px;
+    }
+
+    .action {
+        display: block;
+        padding: 7px 14px 15px;
+        border-top: 1px solid rgba(0,0,0,.1);
+        background: rgba(248,248,248,.9);
+    }
+
+    .patient-discharged {
+        width: 100%;
+        height: 100%;
+        background: #4c4c4c;
+        position: absolute;
+        opacity: 75%;
+        color: white;
+        font-size: 18px;
+        font-weight: bolder;
+        text-align: center;
+        padding: 14%;
+    }
+</style>
+<script>
+    $(document).ready(function() 
+    {
+        if ( '{HIDE_BPJS}' == '' )
+        {
+            const NODE_URL = "{ipnodejs}";
+            
+            const initSocket = () => {
+                const socket = io(NODE_URL)
+
+                socket.on('connect_error', err => {
+                    console.error('Gagal menghubungkan ke socket.')
+                    // alert('Gagal menghubungkan ke socket.')
+                })
+
+                return socket
+            }
+
+            const socket = initSocket();
+
+            socket.on(`pasien.refresh_plafon.{VREGPID}`, function() {
+                popConfirm('Terdapat data baru untuk monitoring biaya, muat data baru?', function(c){
+                    if ( c == 'Yes' ) {
+                        location.reload()
+                    }
+                });
+            })
+        }
+
+
+        if( parseInt('{TOTAL_MON_ROW}') > 1 )
+        {
+            $('#tblHistoryPlafon').dataTable({
+                "pageLength": 5,
+                "bLengthChange": false,
+                "searching": false
+            });
+        }
+
+        $(document).on('click', '#saveMonitoring', function() {
+            var e = $(this);
+            e.attr('disabled', 'disabled');
+            e.html('Menyimpan..');
+
+            $.post('templates/v5/modules/patient/patient_billing/?cmd=save_monitoring', $('#casemix').serialize(), function(res) {
+                e.removeAttr('disabled');
+                e.html('Simpan');
+                var j = JSON.parse(res);
+                
+                if(j['status'] == "ok") 
+                {
+                    $.bigBox({
+                        title : 'Proses berhasil',
+                        content : 'Monitoring Biaya Berhasil Diperbarui.',
+                        color : "#65B065",
+                        icon : "fa fa-check",
+                        timeout: 3000
+                    });
+                    setTimeout(function() { location.reload() }, 1500);
+                } else {
+                    $.bigBox({
+                        title : "Warning",
+                        content : "Simpan Gagal!",
+                        color : "#E43C3A",
+                        icon : "fa fa-warning shake animated"
+                    });
+                    return false;
+                }
+            });
+        });
+	
+				 $(document).off('click', '#icdCasemix').on('click', '#icdCasemix', function(){
+         popFullScreen("index.php?mod=patient_icd&regpid={VREGPID}&from_eklaim=t&pid={VPID}","",800,400,"yes");
+      // NewWindow("index5.php#m/patient/patient_profile/?cmd=apites&pid="+pid+"&regnum=&regpid=","",800,400,"yes");
+     });
+	
+
+        $(document).on('focus click', '#kode-grouping', function ()
+        {
+            var hcid = $('#hcid-grouping').val()
+
+            if ( !hcid )
+            {
+                $('#hcid-grouping').focus();
+
+                $.bigBox({
+                    title : "Kelas belum diisi",
+                    content : "Silahkan isi kelas terlebih dahulu sebelum mencari diagnosa",
+                    color : "#C46A69",
+                    icon : "fa fa-warning shake animated"
+                });
+
+                return false;
+            }
+        });
+
+        $('#kode-grouping').autocomplete({
+            autoFocus: true,
+            minLength: 2,
+            appendTo: '#casemix label[class=input]',
+
+            source: function (req, res)
+            {
+                $.ajax({
+                    url: _PATH + '/modules/patient/patient_billing/',
+                    data: { cmd: 'apiGetGrouping', param: req.term, hcid: $('#hcid-grouping').val(), JWT: _JWT },
+                    dataType: 'JSON',
+
+                    success: function (data)
+                    {
+                        res(data);
+                    }
+                });
+            },
+
+            select: function (ev, ui)
+            {
+                ev.preventDefault();
+
+                if (ui.item.tarif == 0)
+                {
+                    $.bigBox({
+                        title : "Tindakan Belum Memiliki Tarif!",
+                        content :" Harap Menghubungi Tim Tarif Terlebih Dahulu",
+                        color : "#C46A69",
+                        icon : "fa fa-warning shake animated"
+                    });
+
+                    $(this).val('');
+                    $(this).removeClass("ui-autocomplete-loading");
+
+                    $('#mgbid').val('')
+                    $('#kode_grouping').val('')
+                }
+                else
+                {
+                    $('#tarif-inacbg').val(ui.item.tarif)
+
+                    $('#mgbid').val(ui.item.id)
+                    $('#kode_grouping').val(ui.item.kode_grouping)
+                }
+            }
+        });
+    });
+</script>
+<div class="row padding-10">
+
+  <!-- Sections Start -->
+  <section id="widget-grid">
+  
+    <!-- Left Block --->
+    <div class="col-xs-12 col-md-2">
+      
+      {NAV}
+
+    </div>
+    
+    <!-- Right Block --->
+    <div class="col-xs-12 col-md-10 no-padding">
+
+      <article class="col-lg-12 col-xs-12 col-sm-12">
+      
+        {PROFILE_HEADER}
+
+        <div class="row">
+          <div class="col-xs-12 col-sm-12 col-lg12">
+            <div class="well well-clr no-padding txt-color-red">
+              <div class="pull-right" id="divOrder" style="display:none">
+                <a id="ORDERICD10" class="btn btn-lg btn-default" data-placement="top" data-original-title="Entry ???" data-toggle="modal" data-target="#entryModal"><i class="fa fa-edit"></i></a> 
+              </div>
+              <img src="{RELPATH}/img/icons/keuangan.png" alt="Examination Results" class="header-image">
+              <b class="font-lg" {SHOW_HARGA}>{{Billing Pasien}}</b>
+              <b class="font-lg" {HIDE_HARGA}>{{Rincian Pelayanan}}</b>
+							<br>
+              <small class="text-muted">&nbsp;</small>
+            </div>
+          </div>
+        </div>        
+      
+        <section id="widget-grid" class="">
+
+          <!-- row -->
+          <div class="row">
+
+            <div class="col-xs-12 col-sm-12 col-md-12 col-lg-12">
+
+              <ul id="myTabICD10" class="nav nav-tabs bordered">
+                <li id="tabICD10" class="active">
+                  <a href="#ICD10" data-toggle="tab" data-id='ICD10'>
+										<b {SHOW_HARGA}>{{Billing Pasien}}</b>
+										<b {HIDE_HARGA}>{{Rincian Pelayanan}}</b>
+									</a>
+                </li>
+                <li id="tabmonitoring">
+                  <a href="#monitoring" style="display: {HIDE_BPJS};" data-toggle="tab" data-id='monitoring'>{{Monitoring Biaya}}</a>
+                </li>
+              </ul>
+
+              <div id="myTabContent1" class="tab-content clear">
+                {notif}
+                <!-- ICD10 -->
+                <div class="tab-pane fade in active" id="ICD10" style="display: {disp};">
+                
+                  <div class="reslistICD" id="idICD10">
+                    <table id="tblICD10" class="table table-striped table-hover font-xs" width="100%">
+                      <thead>
+                        <tr>
+                          <th>{{Tindakan}}</th>
+                          <th>{{Tanggal Transaksi}}</th>
+                          <th align="center" style="{HIDE_PERAWAT}">{{Harga Satuan}}</th>
+                          <th>{{Qty}}</th>
+                          <th align="center" style="{HIDE_PERAWAT}">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{{Harga}}</th>
+                          <th align="center" style="{HIDE_PERAWAT}">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{{Diskon}}</th>
+                          <th align="center" style="{HIDE_PERAWAT}">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{{Harga Setelah Diskon}}</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <!-- BEGIN DYNAMIC BLOCK: row -->
+                        {VHDRNAME}
+                        <tr>
+                          <td>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{VTINDAKAN}</td>
+                          <td>{VDATE}</td>
+                          <td align="right" style="{HIDE_PERAWAT}">{VHARGA}</td>
+                          <td>{VJUM}</td>
+                          <td align="right" style="{HIDE_PERAWAT}">{VHARGA_ALL}</td>
+                          <td align="right" style="{HIDE_PERAWAT}">{VDISKON}</td>
+                          <td align="right" style="{HIDE_PERAWAT}">{VHARGA_DISKON}</td>
+                        </tr>
+                        <!-- END DYNAMIC BLOCK: row -->
+
+                       <!--  <tr>
+                          <td align="right" colspan="4"><b>UANG MUKA</b></td>
+                          <td align="right">{VUANG_MUKA}</td>
+                        </tr> -->
+
+                        <tr style="{HIDE_PERAWAT}">
+                          <td align="right" colspan="4"><b>TOTAL</b></td>
+                          <td align="right">{VTOTAL_HARGA}</td>
+                          <td align="right">{VTOTAL_DISKON}</td>
+                          <td align="right">{VTOTAL_HARGADISKON}</td>
+                        </tr>
+
+                       <!--  <tr>
+                          <td align="right" colspan="4"><b>TOTAL SELISIH INACBG</b></td>
+                          <td align="right">{VTOT_INACBG}</td>
+                        </tr> -->
+                        <!-- <tr>
+                          <td align="right" colspan="4"><b>TOTAL INACBG (TRIAL)</b></td>
+                          <td align="right">{VTOTAL_INACBG}</td>
+                        </tr> -->
+                      </tbody>
+                      <footer style="display: none;">
+                        <tr>
+                          <td colspan="7">
+                            <input type="button" name="Button" value="Print" class="btn btn-small btn-default" onClick="NewWindow('print.php?mod=kasir_lihat_tagihan&regpid={VREGPID}&pid={VPID}&hide_harga={VHIDE_HARGA}&','edit_tanggal',800,600,'yes');">
+                            <p style="float: right;color: red;font-size: 10pt;" {SHOW_HARGA}>*total akhir belum termasuk nilai pembulatan ketika pembayaran</p>
+                          </td>
+                        </tr>
+                      </footer>
+                    </table>
+                  </div>
+
+                </div>
+                <!-- ICD10 -->
+
+                <div class="tab-pane" id="monitoring">
+                   <div class="reslistICD" id="idmonitoring" style="padding: 10px 15px;">
+                      <!--a style="margin-left: 15px;" href="javascript:window.location.reload();"> <i class="fa fa-refresh"></i>  Muat Ulang Total Tagihan </a> <br /-->
+                      <div class="col-sm-12" style="margin-bottom: 15px;">
+                         <div class="col-sm-3" style="
+                            background: #1d3557;
+                            padding: 0;
+                            border-radius: 5px;
+                            margin-right: 10px;
+                            ">
+                            <div class="col-sm-3" style="
+                               font-size: 35px;
+                               background: #a90329;
+                               color: white;
+                               border-radius: 4px;
+                               padding: 9px 15px;
+                               border-top-right-radius: 0;
+                               border-bottom-right-radius: 0;
+                               "><i class="fa fa-file-text-o"></i></div>
+                            <div class="col-sm-8" style="
+                               color: white;
+                               padding-left: 30px;
+                               ">
+                               <h5>Rp. {VTOTAL_HARGA}</h5>
+                               <p style="color: #b7b7b7;">Tagihan Saat Ini</p>
+                            </div>
+                         </div>
+                         <div class="col-sm-3" style="
+                            background: #1d3557;
+                            padding: 0;
+                            border-radius: 5px;
+                            margin-right: 10px;
+                            ">
+                            <div class="col-sm-3" style="
+                               font-size: 35px;
+                               background: #a90329;
+                               color: white;
+                               border-radius: 4px;
+                               padding: 9px 15px;
+                               border-top-right-radius: 0;
+                               border-bottom-right-radius: 0;
+                               "><i class="fa fa-money"></i></div>
+                            <div class="col-sm-8" style="
+                               color: white;
+                               padding-left: 30px;
+                               ">
+                               <h5>Rp. {VTOTAL_INACBG}</h5>
+                               <p style="color: #b7b7b7;">{TXTINACBG}</p>
+                            </div>
+                         </div>
+                         <div class="col-sm-3" style="
+                            background: #1d3557;
+                            padding: 0;
+                            border-radius: 5px;
+                            margin-right: 10px;
+                            ">
+                            <div class="col-sm-3" style="
+                               font-size: 35px;
+                               background: #a90329;
+                               color: white;
+                               border-radius: 4px;
+                               padding: 9px 15px;
+                               border-top-right-radius: 0;
+                               border-bottom-right-radius: 0;
+                               "><i class="fa fa-percent"></i></div>
+                            <div class="col-sm-8" style="
+                               color: white;
+                               padding-left: 30px;
+                               ">
+                               <h5>{VTOTAL_PERCENT}%</h5>
+                               <p style="color: #b7b7b7;">Persentase</p>
+                            </div>
+                         </div>
+                      </div>
+                      <h4><b>Riwayat</b></h4>
+                      <table id="tblHistoryPlafon" class="table table-striped table-hover font-xs" width="100%">
+                         <thead>
+                            <tr>
+                               <th>{{No}}</th>
+                               <th>{{Tanggal}}</th>
+                               <th>{{User Input}}</th>
+                               <th>{{Tagihan Sementara}}</th>
+                               <th>{TXTINACBG}</th>
+                               <th>{{Selisih}}</th>
+                               <th>{{Persentase}}</th>
+                               <th>{{Status}}</th>
+                               <th>{{Catatan}}</th>
+                            </tr>
+                         </thead>
+                         <tbody>
+                            <!-- BEGIN DYNAMIC BLOCK: monitoring -->
+                            <tr style="background: {COLOR}">
+                               <td>{VNO}</td>
+                               <td>{VTGL}</td>
+                               <td>{VINPUT}</td>
+                               <td>{VTS}</td>
+                               <td>{VINA}</td>
+                               <td>{VSELISIH}</td>
+                               <td>{VPERCENTAGE}%</td>
+                               <td style="background: {VSTATUS_COLOR}">{VSTATUS}</td>
+                               <td>{VNOTE}</td>
+                            </tr>
+                            <!-- END DYNAMIC BLOCK: monitoring -->
+                         </tbody>
+                      </table>
+                      <div style="
+                         background: #b8d8e5;
+                         width: 15px;
+                         height: 15px;
+                         display: inline-block;
+                         margin-right: 5px;
+                         "></div>
+                      {TXTINACBG} Terbaru 
+                      &nbsp;&nbsp; Status: &nbsp;  
+                      <div style="
+                         background: green;
+                         width: 15px;
+                         height: 15px;
+                         display: inline-block;
+                         margin-right: 5px;
+                         vertical-align: middle;
+                         "></div>
+                      0 - 25% Normal 
+                      &nbsp;&nbsp;
+                      <div style="
+                         background: yellow;
+                         width: 15px;
+                         height: 15px;
+                         display: inline-block;
+                         margin-right: 5px;
+                         vertical-align: middle;
+                         "></div>
+                      >25 - 50% Hati-Hati
+                      <div style="
+                         background: yellow;
+                         width: 15px;
+                         height: 15px;
+                         display: inline-block;
+                         margin-right: 5px;
+                         vertical-align: middle;
+                         "></div>
+                      >51 - 74 Risiko Sedang Over Plafon
+                      &nbsp;&nbsp;
+                      <div style="
+                         background: #a90329;
+                         width: 15px;
+                         height: 15px;
+                         display: inline-block;
+                         margin-right: 5px;
+                         vertical-align: middle;
+                         "></div>
+                      >75 - 100% Pro Rujuk
+                      <div style="
+                         background: #a90329;
+                         width: 15px;
+                         height: 15px;
+                         display: inline-block;
+                         margin-right: 5px;
+                         vertical-align: middle;
+                         "></div>
+                      >100% Over Plafon
+                      <br><br>
+                      <h4><b>Update {TXTINACBG} Terbaru</b></h4>
+                      <br />
+                        <form id="casemix" class="smart-form">
+                            <div class="input-placeholder">
+                                <span class="input-text">Tanggal</span>
+                                <input type="text" class="input" name="monitoring_tanggal" value="{VTGL}" readonly>
+                            </div>
+
+                            <div class="input-placeholder">
+                                <span class="input-text">User Input</span>
+                                {VUSER}
+                            </div>
+
+                            <div class="input-placeholder">
+                                <span class="input-text">Tagihan Sementara</span>
+                                <input type="text" class="input" name="tagihan_sementara" readonly="readonly" value="{VTOTAL_RAW}">
+                            </div>
+
+                            <div class="input-placeholder {hide_inap_inacbg}">
+                                <span class="input-text">Kelas</span>
+                                <label class="select">
+                                    {cmb_kelas_inacbg} <i></i>
+                                </label>
+                            </div>
+
+                            <div class="input-placeholder {hide_inap_inacbg}">
+                                <span class="input-text">Kode Grouping</span>
+                                <label class="input">
+                                    <input type="text" name="kode_grouping" id="kode-grouping" />
+                                    <b class="tooltip tooltip-top-left">
+                                        <i class="fa fa-warning txt-color-teal"></i> &nbsp; {{Code or Name diagnosa's name to be searched}}
+                                    </b>
+                                </label>
+
+                                <input type="hidden" name="mgbid" id="mgbid" />
+                                <input type="hidden" name="kode_grouping" id="kode_grouping" />
+                            </div>
+
+                            <div class="input-placeholder">
+                                <span class="input-text">{TXTINACBG}</span>
+                                <input type="number" class="input" name="inacbg" id="tarif-inacbg"  />
+                            </div>
+
+                            <div class="input-placeholder">
+                                <span class="input-text">Catatan</span>
+                                <input class="input" name="notes">
+                            </div>
+
+                            <input type="hidden" name="regpid" value="{REGPID}">
+
+                            <footer class="action" style="text-align: right;"> 
+                                <button type="button" class="btn btn-primary font-xs" id="saveMonitoring">Simpan</button>
+																<input type="button" class="btn btn-default font-xs" id="icdCasemix" value="Input ICD"/>
+                            </footer>
+                        </form>
+                   </div>
+                </div>
+                
+              </div>
+
+            </div>
+
+          </div>
+
+        </section>  
+
+      </article>
+
+    </div>
+  
+  </section>
+
+</div>
+
+<div class="row">
+
+  <section>
+  
+    <div class="col-sm-12" style="margin: 10px 0;">
+
+      <div class="col-xs-12 col-sm-2 no-padding">
+
+        <div class="side-nav no-padding">
+
+          
+
+        </div>
+
+      </div>
+      
+      <div class="col-xs-12 col-sm-10 no-padding">
+
+        
+
+            
+
+      </div>
+
+    </div>
+
+  </section>    
+
+</div>
+
+<div class="modal fade" id="myModal" tabindex="-1" role="dialog" aria-labelledby="myModal" aria-hidden="true">
+  <div class="modal-dialog modal-xl">
+    <div class="modal-content padding-15">
+      <div class="modal-body"></div>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="myModalLoading" tabindex="-1" role="dialog" aria-labelledby="myModalLoading" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content"></div>
+  </div>
+</div>
+
+<template id="tplDel">
+  <a class="btn btn-default btn-xs" class="btn btn-default btn-xs" id="deleteICDSaved">
+    <i class="fa fa-times"></i>
+  </a>
+</template>
+
+<!-- MODAL TEMPLATE LOADING -->
+<template id="tplModalLoading">
+  <center>
+    <div class="ajax-loading-animation"><i class="fa fa-refresh fa-spin fa-5x fa-white-large-transparent80"></i></div>
+  </center>
+</template>
+
+<!-- LOAD JS FILE -->
+<!--script src="{RELPATH}/modules/patient/patient_diagnosa/patient_diagnosa.js?v={randomId}"></script-->
+<!-- end row -->

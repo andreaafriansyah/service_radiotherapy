@@ -1,0 +1,310 @@
+<!-- start patient_inap_tindakan_dokter -->
+<script language="JavaScript">
+
+$(document).ready(function()
+{
+    $("input#confirmed").click(function()
+    {
+        var location = $(this).parent().find("input#location").val();
+        window.location.replace(location);
+    }); 
+});
+
+$(document).ready(function()
+{
+    $("input#del").click(function(event)
+    {   
+        var is_confirm = $(this).parent().find("input#is_confirmed").val();
+        if ((is_confirm == "yes") && ($(this).attr("checked") == true))
+        {
+            $(this).attr("checked", false);
+            var id = $(this).val();        
+            NewWindow("?mod=penata_rekening_frame&cmd=ganti_status&id=del_" + id, "ganti_status", 300, 200, "no");
+            event.preventDefault();
+        }
+    });
+     
+});
+
+function set_val(val)
+{
+    $("input." + val).attr("checked", true);
+}
+
+function disable_form(frm)
+{		
+    alert('{Anda_Tidak_Bisa_Input_Data_Untuk_Registrasi_Pasien_yang_Lalu} !');
+    frm.Submit.disabled=true;
+    frm.Hapus.disabled=true;
+}
+function disable_form_confirm(frm)
+{		
+	alert('{ANDA_TIDAK_BISA_MENAMBAHKAN_TINDAKAN_MEDIS},\n {TAGIHAN_SUDAH_DIKONFIRMASI_OLEH_BAGIAN_KEUANGAN} \n {SILAHKAN_HUBUNGI_BAGIAN_KEUANGAN} !');
+	frm.Submit.disabled=true;
+	frm.Hapus.disabled=true;
+}
+
+function istub(f,r,p)
+{
+	f.vis_tub.value = 't';
+	alert('[FOC] & NON [FOC] ?');
+	f.submit();
+}
+</script>
+<body {DISABLE}>
+<!--h1>{TITLE}</h1-->
+ {ERRMSG}
+<form method="post" name="frm" action="?mod=tindakan_pasien_inap&cmd=del_tindakan&regpid={REGPID}&pid={PID}&{SID}" enctype="multipart/form-data" onSubmit="if(confirm('{Apakah_Anda_Yakin}'))return true;return false;">
+<input type="hidden" name="from" value="{FROM}">
+<input type="hidden" value="{diagnosa_s}" name="diagnosa_s" />
+<input type="hidden" value="{diagnosa_o}" name="diagnosa_o" />
+<input type="hidden" value="{diagnosa_a}" name="diagnosa_a" />
+<input type="hidden" value="{diagnosa_p}" name="diagnosa_p" />
+<input type="hidden" value="{height_2}" name="height_2" />
+<input type="hidden" value="{weight}" name="weight" />
+<input type="hidden" value="{bmi}" name="bmi" />
+<input type="hidden" value="{bp}" name="bp" />
+<input type="hidden" value="{pr}" name="pr" />
+<input type="hidden" value="{c_vr}" name="c_vr" />
+<input type="hidden" value="{textarea_2}" name="textarea_2" />
+<input type="hidden" name="vis_tub">
+
+<table width="100%">
+<tr>
+	<th rowspan="2" align="center">
+		{TANGGAL}
+	</th>
+	<th rowspan="2" align="center">
+		{WAKTU}
+	</th>
+	<th rowspan="2" align="center">
+		{TINDAKAN}
+	</th>
+	<th rowspan="2" align="center" style="display:none">
+		{Tarif}
+	</th>
+	<th colspan="2" align="center" style="display:none">
+		{Jasa_Medik}
+	</th>
+	<th rowspan="2" align="center">
+		{Dokter_/_Perawat}
+	</th>
+	<!--<th rowspan="2" align="center">
+		{NURSE}
+	</th>-->
+	<th rowspan="2" align="center">
+		{CLASS}
+	</th>
+	<th rowspan="2" align="center">
+		{CATATAN}
+	</th>
+    <th rowspan="2" align="center">
+		{STATUS}
+	</th>
+	<th rowspan="2" align="center">
+	</th>
+</tr>
+<tr>
+	<th width="58" align="center" style="display:none">
+		{Dokter}
+	</th>
+	<th width="58" align="center" style="display:none">
+		{Rumah_Sakit}
+	</th>
+</tr>
+	<!-- BEGIN DYNAMIC BLOCK: row -->
+	<tr>
+		<td align="center">
+			{DATE}
+		</td>
+		<td align="center">
+			{TIME}
+		</td>
+		<td align="center">
+			{ACT}
+		</td>
+		<td align="center" style="display:none">
+			{VT}
+		</td>
+		<td align="center" style="display:none">
+			{JDK}
+		</td>
+		<td align="center" style="display:none">
+			{JRS}
+		</td>
+		<td align="center">
+			{VDOKTER}
+		</td>
+		<td align="center">
+			{VKELAS}
+		</td>
+		<td width="246">
+			{NOTE}{TUB}
+		</td>
+        <td align="center">
+            {CONFM}            
+		</td>
+		<td align="center">
+			<input id="del" name="del[]" type="checkbox" value="{VDEL}" class="del_{VDEL}" {VDISPLAY1}>
+            <input type="hidden" value="{ISCONFM}" name="is_confirmed" id="is_confirmed" />
+		</td>
+	</tr>
+	<!-- END DYNAMIC BLOCK: row -->
+	<tr {VDISPLAY1}>
+		<td colspan="11" align="right">
+			 {HAPUS}
+		</td>
+	</tr>
+</table>
+</form>
+
+
+<form method="post" name="frm" id="frm_tambah" action="?mod=tindakan_pasien_inap&cmd=add_tindakan&regpid={REGPID}&pid={PID}" enctype="multipart/form-data" {VDISPLAY1}>
+<input type="hidden" name="doctor_id" value="{DOCTOR_ID}" />
+<input type="hidden" name="from" value="{FROM}" />
+<input type="hidden" value="{diagnosa_s}" name="diagnosa_s" />
+<input type="hidden" value="{diagnosa_o}" name="diagnosa_o" />
+<input type="hidden" value="{diagnosa_a}" name="diagnosa_a" />
+<input type="hidden" value="{diagnosa_p}" name="diagnosa_p" />
+<input type="hidden" value="{height_2}" name="height_2" />
+<input type="hidden" value="{weight}" name="weight" />
+<input type="hidden" value="{bmi}" name="bmi" />
+<input type="hidden" value="{bp}" name="bp" />
+<input type="hidden" value="{pr}" name="pr" />
+<input type="hidden" value="{c_vr}" name="c_vr" />
+<input type="hidden" value="{textarea_2}" name="textarea_2" />
+<input type="hidden" name="regpid" value="{REGPID}" id="regpid" />
+<input type="hidden" name="ifirm" value="{IFIRM}" id="ifirm" />
+    
+<table width="100%">
+<tr><td class="Label">{WAKTU}</td>
+    <td><input type="text" name="tgl" id="tgl" size="20" maxlength="10" readonly="readonly" value="{tglnow}" /> 
+        <img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl', 'dd-mm-y')" />
+        &nbsp;<input name="waktu" value="{TIMENOW}" type="text"  size="6" /></td>
+    <td class="Label">{Dokter_/_Perawat}</td><td>{PIL_DOK}</td>
+</tr>
+<tr><td class="Label">{DEPT}</td><td>{VDEPT}</td>
+    <td rowspan="3" class="Label">{CATATAN}</td>
+    <td rowspan="3"><textarea name="diagnosa" cols="35" rows="6"></textarea></td></tr>
+<tr><td class="Label">{TINDAK}</td><td>{VTINDAK}</td></tr>
+<tr><td class="Label">{CLASS}</td><td>{VCLASS}</td></tr>
+</table>
+{OBAT}
+<input type="button" name="Submit" id="tambah_tdk" value="{SAVE}" />&nbsp;&nbsp;
+<input type="button" name="submit2" value="{TUTUP}" onclick="{VAR_G}" />
+</form>
+
+<div class="listing" {VDISPLAY2}>
+<table width="100%">
+	<tr>
+		<td>{VMSG}</td>
+	</tr>
+</table>
+</div>
+<!-- end patient_inap_tindakan_dokter -->
+<script>
+$("input#tambah_tdk").click(function()
+{
+    if($('#doctor_id').val()==""){
+        alert('Belum ada dokter');
+        $('#doctor_id').focus();
+        return false;
+    } 
+    if($('#pttid').val()==""){
+        alert('Belum ada tindakan');
+        $('#pttid').focus();
+        return false;
+    }
+    var frm      = $('#frm_tambah');
+    var ptiid    = $("#pttid").val();
+    var nama     = $('#pttid  :selected').text();
+    var hcid     = $("#cb_class").val();
+    var doc_id   = $("#doctor_id").val();
+    var ifirm    = $("#ifirm").val();
+    var regpid   = $("#regpid").val();
+    var errorexp = "error";
+    var errormsg;
+    
+    if(ifirm==""){
+    
+        //jika ga dijamin
+        $.post('?mod=cek_tarif_rad&cmd=cek_tarif_fisioterapi',{regpid:regpid,ptiid:ptiid,hcid:hcid,doc_id:doc_id,fgid:1},
+            function(data){
+                if(data.match(errorexp)){
+                    errormsg = data.split(".");
+                    alert(errormsg[1]);
+                }else{
+                    if(data<1){ //data terdeteksi tdk ada harga digrup dan kelasnya
+                        alert(nama+" {NOSTANDAR}");
+                    }else{
+                        frm.submit();
+                    }
+                }
+            }
+        );
+
+    }else{
+
+        //jika dijamin
+        $.post('?mod=cek_tarif_rad&cmd=cek_tarif_fisioterapi',{regpid:regpid,ptiid:ptiid,hcid:hcid,doc_id:doc_id},
+            function(data) {
+                if(data.match(errorexp)){
+                    errormsg = data.split(".");
+                    alert(errormsg[1]);
+                }else{
+
+                    if(data<1){ //data terdeteksi tdk ada harga digrup dan kelasnya
+                        //cek settingan config
+                        $.post('?mod=cek_tarif_rad&cmd=cek_config_fisioterapi',{regpid:regpid,ptiid:ptiid},
+                            function(config) {
+                                if(config.match(errorexp)){
+                                    errormsg = config.split(".");
+                                    alert(errormsg[1]);
+                                }else{
+                                    
+                                    if(config=="t"){ //data terdeteksi tdk ada harga digrup dan kelasnya
+                                        alert(nama+" {NOHARGA_ALERT}");                      
+                                    }else{
+                                        if(confirm(nama+" {NOHARGA}")){
+                                            
+                                            //cek harga standar
+                                            $.post('?mod=cek_tarif_rad&cmd=cek_tarif_fisioterapi',{regpid:regpid,ptiid:ptiid,hcid:hcid,doc_id:doc_id,fgid:1},
+                                                function(data) {
+                                                    if(data.match(errorexp)){
+                                                        errormsg = data.split(".");
+                                                        alert(errormsg[1]);
+                                                    }else{
+                                                        if(data<1){ //data terdeteksi tdk ada harga digrup dan kelasnya
+                                                            alert(nama+" {NOSTANDAR}");
+                                                        }else{
+                                                            frm.submit();
+                                                        }
+                                                    }
+                                                }
+                                            );                    
+                                            
+                                        }else{
+                                            return false;   
+                                        }
+                                    }
+                                
+                                }
+                            }
+                        );
+                        
+                    }else{
+                        frm.submit();
+                    }
+                    
+                }
+            }
+        );
+        
+    }
+
+
+	return true;
+	
+});
+
+</script>

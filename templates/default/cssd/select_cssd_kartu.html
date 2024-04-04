@@ -1,0 +1,62 @@
+<!-- start select_cssd_kartu.html -->
+<script language="javascript1.2">
+
+function input_kode(kode)
+{
+    window.opener.insertKode(kode);
+    window.close();
+}
+</script>
+<div class="popwrap">
+
+    <div class="popcontent">
+
+        <form name="frm" action="?mod=cssd_noheader&cmd=popup_select_item_kartu&{SID}" method="GET" class="forms clear">
+            <header>Select Item</header>
+            <div class="padding-10 form-bg">
+                <fieldset class="tsx">
+                    <div>
+                        <label>Search</label>
+                        <input type="hidden" name="mod" value="cssd_noheader" />
+                        <input type="hidden" name="cmd" value="popup_select_item_kartu" />
+                        <input class="float" style="width: 80%;" type="text" name="brg" id="brg" />
+                        <input type="hidden" name="keyw_sta" id="keyw_sta" value="{VKEYSTA}" />
+                        <input name="button" type="submit"   value=" ... " class="float btn btn-small btn-default" style="margin: 2px;" />
+                    </div>
+                </fieldset>
+            </div>
+        </form>
+
+        <table width="100%" class="typ1">
+          <thead align="center">
+          <th width="11%">Kode Item</th>
+            <th>Nama Item</th>
+            <th width="12%">Satuan</th>
+            <th width="10%">&nbsp;</th>
+          </thead>
+
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+          <tr align="center">
+            <td align="left"><NOBR>{VKODEASLI}</td>
+            <td align="left"><NOBR>{VITEM}</td>
+            <td align="center">{VSAT}</td>
+            <td align="center"><input type="button" class="btn btn-small btn-default" value="Select" onclick="input_kode('{VKODEASLI}');" /></td>
+          </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+
+        </table>
+        <table class="typ1" width="100%">
+            <tfoot>
+                <tr>
+                    <td class="paging">{PREVNEXT}</td>
+                </tr>
+            </tfoot>
+        </table>
+
+    </div>
+
+</div>
+<script>if(typeof tableScroll == 'function'){tableScroll('mainTable');}</script>
+
+<!-- end select_cssd_kartu.html -->
+

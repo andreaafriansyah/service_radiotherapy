@@ -1,0 +1,57 @@
+<!-- START: setup_display_rop_updol.html -->
+
+<script type="text/javascript">
+	function cek_download (obj) {
+		if (!checkBlank(frm.jenis_barang)) return false;
+
+		$('#frm').attr('action', '?mod=farmasi_setup_nh&cmd=setup_display_rop_updol&mode=download&{SID}');
+		frm.submit();
+	}
+
+	function cek_upload (obj) {
+		var file = $('#file').val();
+
+		if (file == '') {
+			document.frm.file.focus();
+			document.frm.file.style.backgroundColor = "#f5deb3";
+			alert('File belum dipilih!');
+			return false;
+		} else {
+			obj.value = 'Please wait...';
+			obj.disabled = true;
+			$('#frm').attr('action', '?mod=farmasi_setup_nh&cmd=setup_display_rop_updol&mode=upload&{SID}');
+			frm.submit();
+		}
+	}
+</script>
+<div class="popwrap">
+
+	<div class="popheader clear">
+		<form name="frm" id="frm" method="POST" action="#" class="forms clear" enctype="multipart/form-data">
+			<header>{TITLE}</header>
+			<div class="padding-10 form-bg">
+				<fieldset>
+					<div>
+						<label>Jenis Barang</label>
+						{CBJB}
+					</div>
+				</fieldset>
+				<fieldset>
+					<div>
+						<label>Select File (*.xls)</label>
+						<input type="file" id="file" name="file">
+					</div>
+				</fieldset>
+			</div>
+			<footer>
+				<div class="left">
+					<input class="btn btn-primary" type="button" value="Download XLS" onclick="cek_download(this);" />
+					<input type="button" value="Close" class="btn btn-default" onclick="window.close();">
+				</div>
+				<input class="btn btn-primary" type="button" value="Upload XLS" onclick="cek_upload(this);" />
+			</footer>
+		</form>
+	</div>
+
+</div>
+<!-- END: setup_display_rop_updol.html -->

@@ -1,0 +1,66 @@
+<!-- begin kasir_modal.html -->
+<div class="general-container">
+
+    <form name="frm_search" action="" method="GET" class="forms">
+        <input type="hidden" name="mod" value="kasir_list_transaksi">
+        <input type="hidden" name="cmd" value="kasir_open_register">
+        <header>{Cari_Kasir_Untuk_Informasi_Uang_Modal}</header>
+        <div class="padding-10 form-bg">
+            <fieldset class="hlf">
+                <div>
+                    <label>{Tanggal}</label>
+                    <select name="dd" id="dd" class="float" style="width: 33.33%">{dd}</select>
+                    <select name="mm" id="mm" class="float" style="width: 33.33%">{mm}</select>
+                    <select name="yy" id="yy" class="float" style="width: 33.33%">{yy}</select>
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label>{Nama_Kasir}</label>
+                    <input name="name_real" type="text"  id="name_real" value="{nr}"/>
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <div class="left">
+                <input class="btn btn-primary" type="button" name="Button"  value="{Buka Register}" onClick="NewWindow('?mod=kasir_controller_popup&cmd=kasir_modal_add','kasir_modal',600,200,'yes');return false;">
+            </div>
+        <input class="btn btn-primary" type="submit" name="Submit"  value="{Cari}">
+        </footer>
+    </form>
+
+
+    <table width="100%" class="typ1 strp">
+        <div class="header">{Hasil_Pencarian_Kasir}</div>
+        <thead>
+            <tr>  
+                <th width="30%"  align="center" >{Nama}</th>
+                <th width="17%" align="center" >{Tgl Buka}</th>
+                <th width="17%" align="center" >{Tgl Tutup}</th>
+                <th width="15%" align="center" >{Modal}
+                <th width="5%"  align="center" >Status
+                <th align="center" >{Fungsi}</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr> 
+                <td>{img}&nbsp; {name_real}</td>
+                <td>{tglb}</td>
+                <td>{tglt}</td>
+                <td align="right">{modal}</td>
+                <td>{status}</td>
+                <td align="center"><input type="button" name="Button"  value="{Tutup Register}" onclick="NewWindow('?mod=open_register_popup&cmd=close_register&kmid={kmid}&{SID}','kasir_modal_edit',600,300,'yes');return false;" style="display:{none_close};" class="btn btn-primary"/></td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row --> 
+            </tbody>
+        <tfoot>
+            <tr>
+                <td colspan="7" align="center" class="paging">&nbsp;{PREVNEXT}&nbsp;</td>
+            </tr>
+        </tfoot>
+    </table>
+    
+
+</div>
+<!-- end kasir_modal.html -->

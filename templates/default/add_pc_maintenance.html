@@ -1,0 +1,82 @@
+<!-- start add_pc_maintenance.html --> 
+<div align="center"> 
+  <table width="100%"    >    
+    <tr> 
+      <td align="left" ><img src="images/icon/nurse.gif" align="absmiddle"> {TITLE} 
+      </td>
+    </tr>
+  </table>
+  {ERRORMSG}
+<body onLoad="on_load('{OL}');">
+  <form action="?mod=Masterdata_admin&cmd=save_pc_maintenance&{MYSID}" name="addform" method="post" onSubmit="return chkform_addform(this)">
+    <br>
+    <table width="100%"    >
+     
+      <tr align="left"> 
+        <td width="3%" align="right">1.</td>
+        <td colspan="2">{DATETIMEINPUT}</td>
+        <td width="54%" >{DateInput}</td>
+      </tr>
+      <tr align="left"> 
+        <td align="right" width="3%">2.</td>
+        <td colspan="2">{TREATMENTUSER}</td>
+        <td  width="54%">{UserTreatment}</td>
+      </tr>
+      <tr align="left"> 
+        <td align="right" width="3%">3.</td>
+        <td colspan="2">{DATETREATMENT}</td>
+        <td  width="54%"> 
+       <input name="datetreatment" type="text" id="datetreatment" value="{cdatetreatment}" size="10" >
+       <img src="images/calendar_icon.gif"  id="datetreatment_btn" />
+							<script type="text/javascript">
+							    Calendar.setup({
+							        inputField     :    "datetreatment",
+							        button         :    "datetreatment_btn"
+							    });
+							</script>      </td>
+      </tr>
+      <tr align="left"> 
+        <td align="right" width="3%">4.</td>
+        <td colspan="2">{LOCATION}</td>
+        <td  width="54%"> 
+       <input name="location" type="text" id="location" value="{clocation}" size="20" >
+      </td>
+      </tr>
+      <tr align="left"> 
+        <td align="right" width="3%">5.</td>
+        <td colspan="2">{USERCOMPLAIN}</td>
+        <td  width="54%">{UserComplain}</td>
+      </tr>
+      <tr align="left"> 
+        <td width="3%" height="64" align="right">6.</td>
+        <td colspan="2">{PROBLEM}</td>
+        <td  width="54%">
+        <textarea name="problem" cols="60" rows="5"  id="problem">{cproblem}</textarea></td>
+      </tr>
+      <tr align="left"> 
+        <td align="right" width="3%">7.</td>
+        <td colspan="2">{ITEM}</td>
+        <td  width="54%">
+        <input name="item" type="text" id="item" value="{citem}" size="20" >
+        </td>
+      </tr>
+      <tr align="left"> 
+        <td align="right" width="3%">7.</td>
+        <td colspan="2">{TREATMENT}</td>
+        <td  width="54%"><textarea name="treatment" cols="60" rows="5"  id="treatment">{ctreatment}</textarea>
+        </td>
+      </tr>
+            </table>
+    </td>
+      </tr>
+    </table>
+<div align="center"><br>
+	 <input name="kirim" type="submit" id="kirim"  value="{SUBMIT}">
+      <input name="batal" type="button" id="batal" value="{CANCEL}"  onClick="window.history.back();">
+      <input name="pid" type="hidden" id="pid" value="{VPID}">
+      <br>
+    </div>
+<p>&nbsp;</p>
+ </form>
+<!-- end nurse_assign.html -->
+</div>

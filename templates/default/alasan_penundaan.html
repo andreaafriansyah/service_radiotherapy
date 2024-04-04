@@ -1,0 +1,37 @@
+<!-- start alasan_penundaan -->
+
+<script>
+function chkform_addform(frm)
+{
+        if (!checkBlank(frm.notes)) return false;
+        if (!checkBlank(frm.vpswd)) return false;
+        return true;
+}
+</script>
+<div class="general-container">
+<form name="frm" action="?mod=kasir_controller_popup&cmd=alasan_penundaan&act=simpan&pid={PID}&regpid={REGPID}&bpid={BPID}&{SID}" method="post" onsubmit="return chkform_addform(this)">
+<input name="verifikasipass" type="hidden" value="yes" />
+<header>{TITLE}</header>
+<table width="100%" class="typ1 strp">
+        <!--tr>
+        <th colspan="2">{TITLE}</th>
+        </tr-->
+        <tr>
+        <td class="label">{NOTES}</td>
+        <td><textarea name="notes" cols="50" style="width:100%">{VALASAN}</textarea></td>
+        </tr>
+        <tr>
+        <td class="label">{USER}</td>
+        <td>{VUSER}</td>
+        </tr>
+        <tr>
+        <td class="label">{PASS}</td>
+        <td><input name="vpswd" type="password" value="" /></td>
+        </tr>
+</table><br>
+<input name="submit" class="btn btn-primary" type="submit" value="Submit" />
+<input name="batal" class="btn btn-primary" type="button" value="Cancel" onclick="window.close();" />
+</form>
+</div>
+
+<!-- end alasan_penundaan --

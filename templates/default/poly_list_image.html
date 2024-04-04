@@ -1,0 +1,61 @@
+<!-- start poly_list_image --> 
+
+<script language="javascript">
+function ask_del_first(surl)
+{
+  if (confirm('Delete this image ? '))
+  {
+    window.location.replace(surl);    
+    return true;
+  }
+  return false;
+}
+</script>
+<div class="general-container">
+
+    <form action="?" method="get" class="forms">
+        <input type="hidden" name="mod" value="poly_image">
+        <input type="hidden" name="cmd" value="list_image">
+        <header>{TITLE}</header>
+        <div class="padding-10 form-bg">
+            <fieldset>
+                <div><label>{ND}</label>{LND}</div>
+            </fieldset>
+        </div>
+        <footer>
+            <input class="btn btn-default" type="button" name="add"  value="{ADD}" onClick="window.location.replace('?mod=poly_image_edit&cmd=poly_image_add&did={DID}&{SID}');">
+        </footer>
+    </form>
+
+
+     
+
+
+    <table width="100%" class="typ1 strp">
+        <thead>
+        <tr> 
+            <th width="25%" align="center" >{KODE}</th>
+            <th width="55%" align="center" >{NAMA}</th>
+            <th align="center" width="20%" >&nbsp;</th>
+        </tr>
+        </thead>
+        <tbody>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <tr> 
+            <td align="center" width="25%">{VFILE}</td>
+            <td align="center" width="55%">{VKET}</td>
+            <td align="center" width="20%">
+                <input type="button" value="view" onclick="NewWindow('?mod=poly_image_show&cmd=show_image&dimgid={DIMGID}&{SID}','view',450,450,'auto')" />
+         		<input type="button" value="edit" onclick="window.location.replace('?mod=poly_image_edit&cmd=poly_image_edit&dimgid={DIMGID}&did={DID}&{SID}')" >
+                <input type="button" value="delete"  onclick="return ask_del_first('?mod=poly_image_act&subcmd=delete&dimgid={DIMGID}&did={DID}&{SID}');"> 
+            </td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+        {KOSONG}
+        </tbody>
+    	<tfoot><tr><td colspan="3" class="paging">{PREVNEXT}</td></tr></tfoot>	
+    </table>
+      
+</div>
+
+<!-- end poly_list_image -->

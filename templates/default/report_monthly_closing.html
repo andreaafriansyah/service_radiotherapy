@@ -1,0 +1,81 @@
+<!-- start report_monthly_closing.html -->
+<FORM METHOD=POST action="?mod=pharmacy_depot&cmd=monthly_closing&{SID}" name="login_form">
+  <table width="100%"  align="center"    style="display :{DISP}">
+    <tr> 
+      <td colspan="2" ><img src="images/icon/tindakan.gif" width="27" height="17" align="absmiddle">PHARMACY   REPORT</td>
+    </tr>
+    <tr> 
+    	 <td width="24%"  >&nbsp;{KELOMPOK_BARANG} : &nbsp; </td>
+  <td width="76%">
+		 	{VKELBARANG}         </td>
+    </tr>
+      <tr> 
+    	 <td width="24%"  >&nbsp;{DEPARTMENT} : &nbsp; </td>
+  <td width="76%">
+		 	{VSDEPARTMENT}         </td>
+    </tr>
+    <tr>
+    	<td colspan="2"> <input name="login_button" type="submit"  value=" {Tampil} " onClick="document.login_form.login_button.disabled=true;document.login_form.login_button.bgcolor='#ABB4CC';document.login_form.login_button.value='PLEASE WAIT ....';document.login_form.submit();">
+        </td>
+    </tr>
+    </table>
+    &nbsp;&nbsp;&nbsp;
+</FORM>
+<table width="100%"  align="center"  >
+    <tr> 
+      <td width="65%" align="center">{RS NAME}<br />
+        {RS ADDRESS}, {RS CITY}<br />
+        {RS PHONE}<br />
+        <br />
+        PHARMACY STATUS REPORT  </td>
+    </tr>
+</table>
+<br>
+<table width="100%"  align="center"   >
+  <tr>
+    <td width="5%" align="center"   >NO</td>
+    <td width="6%" align="center"   >{KODEOBAT}</td>
+    <td width="15%" align="center"   >{NAME}</td>
+    <td width="10%" align="center"   >{SATUAN}</td>
+	<td width="10%" align="center"   >EXP DATE</td>
+    <td width="13%" align="center"   >WA COST </td>
+	<td width="10%" align="center"   >QUANTITY</td>
+    <td width="11%" align="center"   >TOTAL_COST</td>
+    <td width="11%" align="center"   >RE-ORDER LEVEL</td>
+    <td width="11%" align="center"   >RE-ORDER QUANTITY</td>
+  </tr>
+    <tr>
+    <td width="5%" align="center"  colspan="10">Department : {VDEPARTMENT}</td>
+   </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+    <td align="center">{VNO}</td>
+    <td align="center">{VKODEOBAT}</td>
+    <td>{VNAME}</td>
+    <td align="center">{VSATUAN}</td>
+	<td align="center">{VEXPDATE}</td>
+    <td>{VWACOST}</td>
+	<td align="left">{VQTY}</td>
+    <td align="left">{VTOTALCOST}</td>
+    <td align="left">{VREORDERLEVEL}</td>
+    <td align="left">{VREORDERQTY}</td>
+    </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+    <tr>
+    <td align="center" colspan="6">{SUB_TOTAL}</td>
+  <td align="left">{VSTQTY}</td>
+    <td align="left">{VSTTOTALCOST}</td>
+    <td align="left">&nbsp;</td>
+    <td align="left">&nbsp;</td>
+    </tr>
+     <td align="center" colspan="6">{TOTAL}</td>
+  <td align="left">{VTQTY}</td>
+    <td align="left">{VTTOTALCOST}</td>
+    <td align="left">&nbsp;</td>
+    <td align="left">&nbsp;</td>
+    </tr>
+</table>
+<br><br>
+<input type="button" value = "{Tutup}" onClick="JavaScript:window.close();"  >
+&nbsp;{SAVE_TO_EXCEL}
+<!-- end report_monthly_closing.html -->

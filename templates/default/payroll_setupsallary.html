@@ -1,0 +1,401 @@
+<!-- start payroll_setupsallary.html -->
+<style type="text/css">
+.upper {
+        text-transform:uppercase;
+}
+</style>
+<script language="JavaScript">
+function isNumberKey(evt)
+{
+	 var charCode = (evt.which) ? evt.which : evt.keyCode
+	 if (charCode > 31 && (charCode < 48 || charCode > 57))
+			return false;
+
+	 return true;
+}
+
+function checkForm(frm){
+	/*if(frm.code.value == ""){
+		window.alert("You must insert the Code Value");
+		frm.code.focus();
+		return false;
+	}
+	if(frm.name.value == ""){
+		window.alert("You must insert the Name Value");
+		frm.name.focus();
+		return false;	
+	}*/
+	return true;
+}
+
+function add_component()
+{
+	var txt_formula = $("#txt_formula").val();
+	var txt_value = $("#txt_value").val();
+	var comp_id = $("#kopid_add").val();
+	var comp_txt =  $("#kopid_add option:selected").text();
+	var ada = false;
+	var num_component = $("#num_component").val();
+	var next_id = parseInt(num_component) + 1;
+	
+	if(comp_id == '')
+	{
+		alert('Please select component');
+		return false;
+	}
+	
+	$("#num_component").val(next_id);
+	/*$("input[type='hidden'][name='kid']").each(function(){
+		if($(this).val() == comp_id)
+		{
+			alert('Komponen sudah ada, silahkan pilih komponen yang lain.');
+			ada = true;
+		}
+	});*/
+	
+	if(!ada)
+	{
+		var read_formula 	= ($('#txt_formula').attr('readonly') == true) ? 'readonly' : '';
+		var read_value 		= ($('#txt_value').attr('readonly') == true) ? 'readonly' : '';
+		var chk = ($('#thp').attr('checked') == true) ? 'checked' : '';
+		var rowCount = $('#myTable tr').length;
+		var n = rowCount - 1;
+		
+		$('#myTable tr:eq('+ n +')').before('<tr><td>'+comp_txt+'<input type="hidden" name="kopid[]" id="kopid[]" value="'+comp_id+'" /></td>'+
+					'<td align="center"><input type="checkbox" name="is_thp[]" id="is_thp[]" '+chk+' disabled /></td>'+
+					'<td><input type="text" name="f[]" id="f[]" class="upper" value="'+txt_formula+'" '+read_formula+' style="width:100%" onblur="if(check_formula($(this).val())) calculate_value(\'form1\');" onkeyup="$(this).val($(this).val().toUpperCase());" /></td>'+
+          '<td><input type="text" name="v[]" id="v[]" value="'+txt_value+'" '+read_value+' style="width:100%; text-align:right" onkeypress="return isNumberKey(event)" onkeyup="return entryFormatMoney(this);" onblur="calculate_value(\'form1\');" /></td>'+
+          '<td align="center"><input type="button" value="Delete" onclick="$(this).parent().parent().remove();  calculate_value(\'form1\');" /></td></tr>');	
+	         	
+		calculate_value('form1');
+	}
+	
+	
+}
+
+function edit_component(id)
+{
+	var txt_formula = $("#formula_"+id+"").val();
+	
+	$('#f_'+id+'').html('<input type="text" id="e_'+id+'" value="'+txt_formula+'" style="width: 90%" /> <img src="images/mark4.gif" onclick="saveedit_component('+id+');" />');
+}
+
+function saveedit_component(kopid)
+{
+	var txt_formula = $("#e_"+kopid+"").val();
+	$('#f_'+kopid+'').html(txt_formula);
+	$("#formula_"+kopid+"").val(txt_formula);
+	
+	calculate_value('form1');
+}
+
+function calculate_value(frm)
+{ 
+	$('input[name=v[]]').each(function(idx, val){
+		if($(this).val() != '') restoreMoneyValue2($(this));
+	});
+	
+	var data = $('#'+frm).serialize(); 
+  
+	var url = '?mod=payroll_transaksi&cmd=calculate_transaction';
+	
+	$.post(url, data,
+   function(res){
+		 
+     if(res == 'Formula Error')
+		 {
+			 alert(res);
+		 }
+		 else
+		 {
+				var objx = $.evalJSON(res);
+			 
+			 $('input[name=v[]]').each(function(idx, val){
+					//alert(obj.v[idx]);
+					$(this).val(float2FormatMoney2(objx.v[idx]));
+					//var obj = MWJ_findObj("v[]");
+					//$(this).val(entryFormatMoney(obj));
+					
+				});
+			 
+			 $('#total').html(float2FormatMoney2(objx['total']));
+			 $('#total_sallary').val(objx['total']);
+		}
+		 
+
+   });
+	
+	/*$('input[name=v[]]').each(function(idx, val){
+		var obj = MWJ_findObj("v[]");
+		$(this).val(entryFormatMoney2(obj));
+	});*/
+}
+
+$(document).ready(function(){
+	calculate_value('form1');
+	
+	$('#kopid_add').change(function(){
+		if($(this).val() == 8 || $(this).val() == 16){ //overtime & tunj. pajak PPh21 diisi secara otomatis
+			$('#txt_formula').val('');
+      $('#txt_value').val('');
+      $('#txt_formula').attr('readonly', true);
+			$('#txt_value').attr('readonly', true);
+		}
+		else if($(this).val() == 2)
+		{
+			$('#txt_formula').val('');
+      $('#txt_formula').attr('readonly', true);
+			$('#txt_value').removeAttr('readonly');
+			//get default basic_sallary
+			var url = '?mod=payroll_transaksi&cmd=get_basic_sallary';
+			var data = { pid:{PID}, bulan:{BULAN}, tahun:{YEAR} };
+			$.post(url, data, function(res){
+				$('#txt_value').val(res);
+			});
+			
+		}
+		else
+		{
+			$('#txt_formula').removeAttr('readonly');
+			$('#txt_value').removeAttr('readonly');
+		}
+		
+		if($(this).val() == 9)
+		{
+			$('#img_src').html("<img src='images/search.gif' onclick='NewWindow(\"?mod=payroll_transaksi_popup&cmd=list_loan&title=Loan List&pid={PID}&bulan={BULAN}&tahun={YEAR}\", \"Loan List\", 400, 225);' title='Search Loan' />");
+		}
+		else
+		{
+			$('#img_src').html("");
+		}
+		
+	});
+});
+
+function cek_balance(val, os)
+{
+	if(val > os)
+	{
+		alert('Payments should not exceed the outstanding');
+		return false
+	}
+	else
+		return true;
+}
+
+function is_takehomepay(kopid)
+{
+	if(kopid != '')
+	{
+		//alert(kopid);
+		var url = "?mod=payroll_transaksi&cmd=get_takehomepay&kopid="+kopid;
+		$.post(url, '',function(data){ 
+				chk = (data == 't') ? 'checked' : '';
+				$('#is_thp').html('<input type="checkbox" name="thp" id="thp" '+chk+' disabled />');
+		 });
+	}
+	else
+	{
+		$('#is_thp').html('');
+	}
+}
+
+function restore_format()
+{
+	$('input[name=v[]]').each(function(idx, val){
+		if($(this).val() != '') restoreMoneyValue2($(this));
+	});
+}
+
+function check_formula(formula)
+{
+	var url = '?mod=payroll_transaksi&cmd=check_formula';
+	var data = { formula:formula };
+	$.post(url, data,function(res){ 
+		if(res != '')
+		{
+			alert(res);
+			return false;
+		}
+		else
+			return true;
+ });
+	return true;
+}
+
+</script>
+
+<h1>Setup Sallary <span>Period: {MONTH} {YEAR}</span></h1>
+<form name="form2" id="form1" method="post" action="?mod=payroll_transaksi&cmd=act_edit_sallary&pid={PID}" onSubmit="return checkForm(this);">
+<input type="hidden" name="tahun" value="{YEAR}" />
+<input type="hidden" name="bulan" value="{BULAN}" />
+<input type="hidden" name="pid" value="{PID}" />
+<input type="hidden" name="num_component" id="num_component" value="{NUM_COMPONENT}" />
+<input type="hidden" name="npwp" value="{NPWP}" />
+<div class="listing">
+<h1>{VNAME}	</h1>
+<table width="100%">
+  <tr>
+    <td width="15%" class="label">{NIK}</td>
+    <td width="35%">{VNIK}</td>
+    <td width="15%" class="label">{EMPLOYEE_TYPE}</td>
+    <!--<td><select name="m">{MONTH}</select> - <select name="y">{YEAR}</select></td>-->
+    <td width="35%" colspan="2">{VEMP_TYPE}</td>
+  </tr>
+  <tr>
+    <td class="label">{STATUS}</td>
+    <td>{VSTATUS}</td>
+    <td class="label">{JML_TANGGUNGAN}</td>
+    <td colspan="2"><input type="text" name="jml_tanggungan" id="jml_tanggungan" value="{VJML_TANGGUNGAN}" size="5" /></td>
+  </tr>
+</table>
+</div>
+
+<div style="float:left; width:49%">
+  <div class="tableInfo">{MONTH_PREV}</div>
+    <div class="listing">
+    <table width="100%">
+    <tr> 
+      <th>{NAMA_KOMPONEN}</th>
+      <th width="15%">IS THP ?</th>
+      <th width="30%">{FORMULA}</th>
+      <th width="20%">{VALUE} <!--<img src="images/mark3.gif" title="Recalculate value" onclick="calculate_value('form1');" />--></th>
+    </tr>
+    <!-- BEGIN DYNAMIC BLOCK: row_prev -->
+    <tr> 
+      <td><!--<input type="checkbox" name="k[{KOPID}]" value="checked" {CHECK} >-->{KOM_NAME} ({PENAMBAHAN})
+        
+      </td>
+      <td align="center"><input type="checkbox"  {CHK_THP} disabled /></td>
+      <td><input type="text" value="{VFORMULA}" style="width:100%" disabled /></td>
+      <td><input type="text" value="{VVALUE}" style="width:100%; text-align:right" disabled /> </td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: row_prev -->
+    </table>
+  </div>
+  <div class="tableLegend">Loan List</div>
+  <div class="listing">
+  <table width="100%">
+    <tr>
+      <th>{TANGGAL}</th>
+      <th>COA</th>
+      <th>Note's</th>
+      <th>{VALUE}</th>
+      <th>{OUTSTANDING}</th>
+      <th>{REPAYMENT}</th>
+    </tr>
+    <!-- BEGIN DYNAMIC BLOCK: row1_prev -->
+    <tr>
+      <td>{VTANGGAL}</td>
+      <td>{VCOA}</td>
+      <td>{VNOTE}</td>
+      <td>{VVALUE}</td>
+      <td>{VOS}</td>
+      <td><input type="text"  value="{PAYMENT}" style="text-align:right";  />
+      </td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: row1_prev -->
+  </table>
+  </div>
+  <div class="listing">
+  <table width="100%">
+    <tr>
+      <td class="label" width="40%"><b> TAKE HOME PAY</b></td>
+      <td align="right"><span>{TOTAL_VALUE_PREV}</span></td>
+    </tr>
+  </table>
+  </div>
+</div>
+<div style="float:right; width:49%">
+  <div class="tableInfo">{MONTH}</div>
+  <div class="listing">
+    <table id="myTable" width="100%">
+      <tr> 
+        <th>{NAMA_KOMPONEN}</th>
+        <th width="15%">IS THP ?</th>
+        <th width="30%">{FORMULA}</th>
+        <th width="20%">{VALUE} <!--<img src="images/mark3.gif" title="Recalculate value" onclick="calculate_value('form1');" />--></th>
+        <th width="10%">&nbsp;</th>
+      </tr>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr> 
+      <td><!--<input type="checkbox" name="k[{KOPID}]" value="checked" {CHECK} >-->{KOM_NAME} ({PENAMBAHAN})
+        <input type="hidden" name="kopid[]" id="kopid[]" value="{KOPID}" />
+        
+      </td>
+      <td align="center"><input type="checkbox" name="is_thp[]" id="is_thp[]" {CHK_THP} disabled /></td>
+      <td><input type="text" name="f[]" id="f[]" class="upper" value="{VFORMULA}" style="width:100%" {DIS_FORMULA} onblur="if(check_formula($(this).val())) calculate_value('form1');" onkeyup="$(this).val($(this).val().toUpperCase());" /></td>
+      <td><input type="text" name="v[]" id="v[]" value="{VVALUE}" style="width:100%; text-align:right" onkeypress="return isNumberKey(event);" onkeyup="return entryFormatMoney(this);" onblur="calculate_value('form1');" {DIS_VALUE} /> <!--<img src="images/mark3.gif" title="Recalculate value" />--></td>
+      <td align="center"><input type="button" value="Delete" onclick="$(this).parent().parent().remove(); calculate_value('form1');" /></td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+    <!--<tr>
+      <td colspan="2" align="right" class="label" style="font-weight:bold; font-style:italic"> Take Home Pay :         
+      
+      <td class="label" align="right"><span id="total">{TOTAL_VALUE}</span></td>
+      <td class="label">&nbsp;</td>
+    </tr>-->
+    <tr>
+      <td class="label">Add Component : {CB_COMPONENT}</td>
+      <td class="label" align="center"><span id="is_thp"></span></td>
+      <td class="label">Formula : <br />
+        <input type="text" name="txt_formula" id="txt_formula" class="upper" value="" style="width:100%" onblur="if(check_formula($(this).val()));" onkeyup="$(this).val($(this).val().toUpperCase());" />            
+        <span id="img_src"></span>
+        </td>
+      <td class="label">Value : <br /><input type="text" name="txt_value" id="txt_value" style="width:100%; text-align:right" onkeypress="return isNumberKey(event);" onkeyup="return entryFormatMoney(this);" /></td>
+      <td class="label"><br /><input type="button" name="add_componenr" value="Add" onclick="add_component()" /></td>
+    </tr>
+    </table>
+    <div class="tableFoot">Formula keyword: SALLARY, WORK_DAY, OVERTIME_WORK_DAY, OVERTIME_HOLIDAY, ONCALL, NIGHT_SHIFT</div>
+  </div>
+  <div class="tableLegend">Loan List</div>
+  <div class="listing">
+  <table width="100%" id="myTable2">
+    <tr>
+      <th>{TANGGAL}</th>
+      <th>COA</th>
+      <th>Note's</th>
+      <th>{VALUE}</th>
+      <th>{OUTSTANDING}</th>
+      <th>{REPAYMENT}</th>
+    </tr>
+    <!-- BEGIN DYNAMIC BLOCK: row1 -->
+    <tr>
+      <td>{VTANGGAL}</td>
+      <td>{VCOA}</td>
+      <td>{VNOTE}</td>
+      <td>{VVALUE}</td>
+      <td>{VOS}<input type="hidden" name="os[]" value="{VOS_NOFORMAT}" /></td>
+      <td><input type="text" name="v[]" id="v[]" value="{PAYMENT}" style="text-align:right"; onkeypress="return isNumberKey(event)" onkeyup="return entryFormatMoney(this);" onblur="if(!cek_balance($(this).val(), {VOS_NOFORMAT})) $(this).val(0); calculate_value('form1');" />
+        <input type="hidden" name="kopid[]" id="kopid[]" value="9" />
+        <input type="hidden" name="paid[]" id="paid[]" value="{VPAID}" />
+      </td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: row1 -->
+  </table>
+  </div>
+  <div class="listing">
+  <table width="100%">
+    <tr>
+      <td class="label" width="40%"><b> TAKE HOME PAY</b></td>
+      <td class="label" align="right" width="10%"><input type="button" onclick="calculate_value('form1');" value="Recalculate value" /></td>
+      <td align="right"><span id="total">{TOTAL_VALUE}</span>
+        <input type="hidden" name="total_sallary" id="total_sallary" value="{VTOTAL_SALLARY}" />
+      </td>
+    </tr>
+  </table>
+  </div>
+</div>
+<div style="clear:both"></div>   
+
+<div class="tableFoot">
+<input type="hidden" name="status" id="status" />
+ <!-- BEGIN DYNAMIC BLOCK: save_frm -->
+<input type="button" name="s_draft" value="Save Draft" onclick="$('#status').val(1); calculate_value('form1'); restore_format(); form1.submit()">
+<input type="button" name="s_final" value="Save Final" onclick="$('#status').val(2); calculate_value('form1'); restore_format(); form1.submit()">
+<!-- END DYNAMIC BLOCK: save_frm -->
+<input type="button" name="Submit2" value="{CANCEL}" onClick="window.close();">
+<input type="button" name="Submit3" value="Help" onClick="NewWindow('?mod=payroll_employeetype_popup&cmd=detail_fungsi', '', 500, 250, 'yes');">
+</div>
+</form>
+<!-- end payroll_setupsallary.html -->

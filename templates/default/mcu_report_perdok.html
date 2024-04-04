@@ -1,0 +1,70 @@
+<!--start mcu_report_perdok.html-->
+<div class="general-container">
+
+<form action="?mod=mcu_report_perdok" method="post" name="frm" class="forms">
+  <header>{LAPORAN_MEDICAL_CHECK_UP_PER_DOKTER}</header>
+  <div class="padding-10 form-bg">
+    <fieldset class="fth">
+      <div>
+        <label class="float-fix">{Periode Tanggal}</label>
+        <input type="text" class="float" style="width:30%" name="tgl1" id="tgl1" size="20" maxlength="10" readonly="readonly" value="{tgl1}" /> 
+        <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+        <span class="float text append">Sampai</span>
+        <input type="text" class="float" style="width:30%" name="tgl2" id="tgl2" size="20" maxlength="10" readonly="readonly" value="{tgl2}" /> 
+        <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl2', 'dd-mm-y')"></span>
+      </div>
+    </fieldset>
+    <fieldset class="trd">
+      <div>
+        <label>Dokter</label>
+        {VCOMBO_DOKTER}
+      </div>
+    </fieldset>
+  </div>
+  <footer>
+    <div class="left">
+      {SAVE_EXCEL}
+      <input name="tutup_button" type="button" class="btn btn-default"  value=" {Tutup} " onclick="window.close();">
+    </div>
+    <input name="tampil_button" type="submit" class="btn btn-primary"  value=" {Tampil} " >          
+  </footer>
+</form>
+
+<table width="100%" class="typ1 strp">
+ <thead>
+ 
+   <tr >
+     <th align="center" >NO</th>
+     <th align="center" >{REG_DATE} </th>
+     <th align="center" >{NOREG}</th>
+     <th align="center" >{{Penjamin}}</th>
+     <th align="center" >{MRN}</th>
+     <th align="center" >{PASIEN}</th>
+     <th align="center" >{UMUR}</th>
+     <th align="center" >{SEX}</th>
+     <th align="center" >{Jenis_MCU} </th>
+     <th align="center" >Dokter</th>
+     <th align="center" >{TEAM_DR}</th>
+     </tr>
+ </thead>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr >
+    <td align="center">{VNO}</td>
+    <td align="center">{VTGL}</td>
+    <td align="center">{VNOREG}</td>
+    <td align="center">{VFIRM}</td>
+    <td align="center">{VMRN}</td>
+    <td align="left">{VPASIEN}</td>
+    <td align="center">{VUMUR}</td>
+    <td align="center">{VSEX}</td>
+    <td>{VJENIS}</td>
+    <td>{VDOK}</td>
+    <td>{VTEAM_DR}</td>
+    </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+	<tfoot>
+    	<tr><td colspan="10" class="paging">{PREVNEXT}</td></tr>
+    </tfoot>
+</table>
+</div>
+<!--end mcu_report_perdok.html-->

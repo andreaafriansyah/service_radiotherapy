@@ -1,0 +1,87 @@
+<!-- print_laporan_ppn_masukan.html -->
+<script language="javascript">
+//by cv 130715
+function to_excel()
+{
+    link = '&startdate='+$("#startdate").val()+'&enddate='+$("#enddate").val();
+    link += '&account='+$("#account").val();
+    link += '&subled='+$("#subled").val();
+    link += '&r_type='+$("#r_type").val();
+    link += '&coid='+$("#coid").val();
+        
+    window.location.replace('?mod=accounting_noheader&cmd=popup_laporan_pajak&is_excel=t'+link);
+    
+    $("#print").val('');
+    $("#xls").val('');
+}
+</script>
+<!-- BEGIN DYNAMIC BLOCK: print -->
+<div class="print_function" id="divButtons">
+    <input type="button" value="Print"  onClick="window.print();">
+    <input type="button" value="Excel"  onClick="to_excel();"/>
+    <input type="hidden" name="startdate" id="startdate" value="{STARTDATE}" />
+    <input type="hidden" name="enddate" id="enddate" value="{ENDDATE}" />
+    <input type="hidden" name="account" id="account" value="{VACCOUNT}" />
+    <input type="hidden" name="subled" id="subled" value="{VSUBLED}" />
+    <input type="hidden" name="r_type" id="r_type" value="{VRTYPE}" />
+    <input type="hidden" name="coid" id="coid" value="{VCOID}" />
+    <input type="button" value="Close" onClick="JavaScript:window.close();"><input name="id_show" id="id_show" type="hidden" value="n" />
+</div>
+<!-- END DYNAMIC BLOCK: print -->
+
+<h1>
+{Laporan_Pajak}
+<span>Periode : {STARTDATE} Until {ENDDATE} <br> {ACCOUNT}<br>{CARI}</span>
+</h1>
+<div class="print">
+    <table width="100%" class="bordered">
+    <tr>
+        <th align="center">Nama Gudang</th>
+        <th align="center">No. GRN</th>
+        <th align="center">Tgl. Trans</th>
+        <th align="center">Tgl. AP</th>
+        <th align="center">Tgl. Faktur Pajak</th>
+        <th align="center">No. Faktur Pajak</th>
+        <th align="center">No. AP</th>
+        <th align="center">Kode Perusahaan</th>
+        <th align="center">Nama Perusahaan</th>
+        <th align="center">NPWP</th>
+        <th align="center">Alamat</th>
+        <!-- <th align="center">No. FP</th> -->
+        <th align="center">DPP</th>
+        <th align="center">PPN</th>
+        <th align="center">Total</th>
+        <th align="center">Keterangan</th>
+    </tr>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr>
+        <td align="center">{NAMA_GUDANG}</td>
+        <td align="center">{RCODE}</td>
+        <td align="center">{TGL}</td>
+        <td align="center">{TGL_AP}</td>
+        <td align="center">{TGL_FAKTUR}</td>
+        <td align="center">{NO_FAKTUR}<br>{No. FP}</td>
+        <td align="center">{NO_AP}</td>
+        <td align="center">{KODE_PERUSAHAAN}</td>
+        <td>{NAMASUPP}</td>
+        <td align="center">{NPWP}</td>
+        <td>{ALAMAT}</td>
+        <!-- <td align="center">{No. FP}</td> -->
+        <!-- <td align="right">{VDPP}</td> -->
+        <td align="right">{VDPP_IN}</td>
+        <td align="right">{VPPN}</td>
+        <td align="right">{VTOTAL_IN}</td>
+        <td>{VKET}</td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+    <tr>
+        <td colspan="11" align="right"><strong>TOTAL</strong></td>
+        <td align="right"><strong>{TDPP}</strong></td>
+        <td align="right"><strong>{TPPN}</strong></td>
+        <td align="right"><strong>{TTOTAL}</strong></td>
+        <td>&nbsp;</td>
+    </tr>
+    </table>
+
+</div>
+	<!-- print_laporan_ppn_masukan.html -->

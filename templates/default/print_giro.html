@@ -1,0 +1,72 @@
+<!-- start print_giro.html --> 
+<style type="text/css">
+.print table td {padding : 3px 4px;}
+.print table.bordered th {border:1px solid #000;padding : 4px;}
+.print table.bordered td {border:1px solid #000;}
+</style>
+
+<div class="print_function">
+	<input type="button" value="Print" onClick="window.print();"/>
+</div>
+
+<div class="print">
+
+<h1>
+	<div>
+    	Nomor Giro
+    	<span>{giro_code}</span>
+    </div>
+    Bukti Pencairan Giro
+    <span>Due Date : {giro_due_date} - Received Date : {giro_date}</span>
+</h1>
+<!--form action="?" method="post" name="frm" enctype="multipart/form-data"-->
+  <table width="100%" >
+    <tr>
+      <td colspan="4" class="label">Penerima</td>
+      </tr>
+    <tr>
+      <td colspan="4" class="name">{mysupp}</td>
+      </tr>
+    <tr>
+      <td width="20%" class="label">Bank </td>
+      <td width="30%">: {mybank} </td>
+      <td width="20%" class="label">Amount {currency}</td>
+      <td width="30%" id="jml" name="jml">: <input type="hidden" name="giro_value" id="giro_value" value="{giro_value}"/></td>
+    </tr>
+    <tr>
+      <td class="label">Description</td>
+      <td>: {giro_desc}</td>
+      <td class="label">Status</td>
+      <td>: {status}
+        <input type="hidden" name="giro_status" value="{giro_status}"/></td>
+    </tr>
+  </table>
+  <!--/form-->
+  <br />
+<table width="50%" class="bordered">
+  <tr>
+    <th width="20%">Keuangan </th>
+    <th width="20%">Akunting</th>
+    <!-- <th width="20%">Checked</th>
+    <th width="20%">Prepare</th>
+    <th width="20%">Receive</th> -->
+  </tr>
+  <tr>
+    <td align="center" style="height: 60px;">Diperiksa</td>
+    <td align="center">Dibukukan</td>
+    <!-- <td></td>
+    <td></td>
+    <td></td> -->
+  </tr>
+</table>
+</div>
+<script language="JavaScript">
+	this.onload= function()
+	{
+		entryFormatMoneyFloat(MWJ_findObj('giro_value'));
+    MWJ_findObj('jml').innerHTML = ': '+ MWJ_findObj('giro_value').value;
+    //MWJ_findObj('jml').innerHTML = restoreMoneyValueFloat(MWJ_findObj('giro_value'));
+	}
+</script>
+
+<!-- end print_giro.html -->

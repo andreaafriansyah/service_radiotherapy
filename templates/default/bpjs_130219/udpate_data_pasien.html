@@ -1,0 +1,152 @@
+<script language="javascript">
+
+	function hapus_data(){
+
+			var txt;
+			var r = confirm("Data Pasien Akan di Hapus di E-Klaim?");
+			if (r == true) {
+					
+		
+				rm 	      = document.getElementById("rm").value;
+				 $.ajax({
+						url : '?mod=webservice&cmd=eclaim_delete_patient&rm='+rm,
+						type: 'GET',
+						crossDomain: true,
+						dataType: 'json',
+						success:function(data) {
+								
+								if (data.response_code != 200){
+										alert('Response Code : \n [ '+data.response_code+' :: '+data.response_msg+' ]');
+										return false;
+								}else{
+										alert(data.response_msg);
+										window.location.reload();
+									}
+								
+							},
+						error: function() {alert('gagal'); }
+					});
+		
+			} else {
+			
+			return false;
+			
+			}
+
+
+		}
+
+	function update_data(){
+
+		nama      = document.getElementById("nama").value;
+		rm 	      = document.getElementById("rm").value;
+		tgl_lahir = document.getElementById("tgl_lahir").value;
+		gender    = document.getElementById("gender").value;
+		nomorkartu    = document.getElementById("nomorkartu").value;
+
+
+		var norm = prompt("Masukan No Rekam Medis Sebelum nya (Yang ada di E-Klaim) Jika No RM di E-Claim Akan di Ganti : ","");
+		
+		if (norm != ''){
+				rmdieklaim   = norm;
+		}else{
+				rmdieklaim   = '';
+		}
+
+		 $.ajax({
+				url : '?mod=webservice&cmd=eclaim_update_data_pasien_act&nama='
+										+nama
+										+'&rm='+rm
+										+'&tgl_lahir='+tgl_lahir
+										+'&gender='+gender+
+										'&nomorkartu='+nomorkartu+
+										'&rmdieklaim='+rmdieklaim,
+				type: 'GET',
+				crossDomain: true,
+				dataType: 'json',
+				success:function(data) {
+						
+						if (data.response_code != 200){
+								alert('Response Code : \n [ '+data.response_code+' :: '+data.response_msg+' ]');
+								return false;
+						}else{
+								alert(data.response_msg);
+								window.location.reload();
+							}
+						
+					},
+				error: function() {alert('gagal'); }
+			});
+			
+
+	}
+	    
+    
+ </script>
+<div class="general-container">
+
+	<form class="forms" action="?mod=verifikasi_bpjs_new&cmd=eclaim_update_data_pasien" method="post">
+		<header>Update / Delete Data E-Klaim  Pasien</header>
+		<div class="padding-10 form-bg">
+			<fieldset>
+				<div>
+					<input type="text" name="pid" value="{VRM2}" id="pid" placeholder="Masukkan no Rekam Medis lalu tekan enter." style="text-align: center;" />
+				</div>
+			</fieldset>
+		</div>
+		<footer><input class="btn btn-primary" type="submit" name="submit" value="Cari Pasien" onclick="" /></footer>
+	</form>
+	<div class="messages info">
+		<span>Note :</span>
+	    1. Fitur ini jika data (nomor_kartu,nomor_rm,nama_pasien,tgl_lahir,gender) berbeda dengan data RS<br>
+	    2. Data yang di Update (nomor_kartu,nomor_rm,nama_pasien,tgl_lahir,gender)<br>
+	    3. Jika mau merubah RM di , pastikan RM di SIMRS sudah betul<br>
+	    4. Jika Ada RM lama Maka RM yang di pakai di eklaim adalah RM Lama
+	</div>
+
+	<form class="forms">
+		<input type="hidden" name="nama" id="nama" value="{VNAMA}" />
+		<input type="hidden" name="rm" id="rm" value="{VNORM}" />
+		<input type="hidden" name="tgl_lahir" id="tgl_lahir" value="{VLAHIR2}" />
+		<input type="hidden" name="gender" id="gender" value="{SEX}" />
+		<div class="padding-10 form-bg">
+			<fieldset class="thd">
+				<div>
+					<label>Nama Pasien</label>
+					<span>{VNAMA}</span>
+				</div>
+			</fieldset>
+			<fieldset class="egt">
+				<div>
+					<label>No RM</label>
+					<span>{VNORM}</span>
+				</div>
+			</fieldset>
+			<fieldset class="sxt">
+				<div>
+					<label>Tgl Lahir</label>
+					<span>{VLAHIR}</span>
+				</div>
+			</fieldset>
+			<fieldset class="egt">
+				<div>
+					<label>Jenis Kelamin</label>
+					<span>{VKELAMIN}</span>
+				</div>
+			</fieldset>
+			<fieldset class="thd">
+				<div>
+					<label>No Kartu BPJS</label>
+					<input type="text" name="nomorkartu" id="nomorkartu" value="{NOKA}" />
+				</div>
+			</fieldset>
+		</div>
+		<footer>
+			<div class="left">
+				<input class="btn btn-primary" type="button" name="button" value="Update Data Pasien" onclick="update_data()" />
+			</div>
+			<input class="btn btn-primary" type="button" name="button" id="buttonsRed" value="Hapus Data Pasien" onclick="hapus_data()" />
+		</footer>
+	</form>
+
+</div>

@@ -1,0 +1,80 @@
+<!--start mcu_simpul_print2.html-->
+<table width="660"  align="center" cellpadding="6" cellspacing="0" >
+  <tr>
+    <td colspan="4"  ><h3><span class="garis_bwh">Tim Dokter </span><br />
+      <em><font color="#999999">Doctor Team </font></em>
+    </h3></td>
+  </tr>
+  <tr>
+    <td colspan="4" ><table width="100%"  cellspacing="0" >
+	<tr>
+        <td width="5%">1.</td>
+        <td width="50%">{VKOOR}</td>
+        <td>(TEAM MEDICAL CHEK UP KOORDINATOR)</td>
+      </tr>
+	<!-- BEGIN DYNAMIC BLOCK: rod -->
+      <tr>
+        <td width="5%">{NO}</td>
+        <td width="50%">{NAME}</td>
+        <td>{KET}</td>
+      </tr>
+	<!-- END DYNAMIC BLOCK: rod -->
+	<tr>
+        	<td width="5%">{NO_RAD}</td>
+        	<td width="50%">{NAME_RAD}</td>
+		<td>{KET_RAD}</td>
+      	</tr>
+      	<tr>
+        	<td width="5%">{NO_LAB}</td>
+        	<td width="50%">{NAME_LAB}</td>
+		<td>{KET_LAB}</td>
+      	</tr>
+    </table></td>
+  </tr>
+  <tr>
+    <td width="12%">&nbsp;</td>
+  </tr>
+  <tr>
+    <td></td>
+  </tr>
+</table>
+<table width="660"  align="center"  cellspacing="0">
+  <tr>
+    <td  >{VCOL[3]}</td>
+  </tr>
+</table>
+<br />
+<table width="660"  align="center" cellpadding="6" cellspacing="0" >
+  <tr> 
+    <td colspan="4"  ><h3><span class="garis_bwh">Kesimpulan &amp; Saran</span><br>
+        <em><font color="#999999">Conclusion &amp; Suggestion</font></em></h3></td>
+  </tr>
+  <tr> 
+    <td width="12%" height="100" ><span class="garis_bwh">Kesimpulan</span><br> 
+      <em>Conclusion</em> </td>
+    <td width="1%" >:</td>
+    <td colspan="2" >{VCOL[0]}</td>
+  </tr>
+  <tr> 
+    <td height="100" ><span class="garis_bwh">Saran</span><br> <em>Suggestion</em> 
+    </td>
+    <td >: &nbsp;</td>
+    <td colspan="2" >{VCOL[1]}</td>
+  </tr>
+ <!--<tr> 
+    <td colspan="4" ><span class="garis_bwh">Tim Medical Chek Up</span><br> 
+      <em>Medical Check Up Team</em> : &nbsp; <ul>-->
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <!-- <li>{VNMDOK}</li>-->
+        <!-- END DYNAMIC BLOCK: row -->
+     <!--  </ul></td>-->
+  </tr>
+  <tr> 
+    <td height="26" >&nbsp;</td>
+    <td colspan="2" >&nbsp;</td>
+    <td width="37%" align="center" >Jakarta , {VDATE}<br>
+      Team Medical Chek Up Koordinator <br> <br> <br> <br> <br> <br> <br>
+      ({VKOOR}) </td>
+  </tr>
+</table>
+<!--end mcu_simpul_print2.html-->

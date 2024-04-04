@@ -1,0 +1,1191 @@
+<!-- start patient_form_admit_radiologi -->
+<script src="assets/scripts/jquery.maskedinput.js" type="text/javascript"></script>
+<link rel="stylesheet" href="templates/v5/js/plugin/select2/css/select2.min.css">
+<script src="templates/v5/js/plugin/select2/js/select2.min.js"></script>
+<script language="javascript">
+	$( document ).ready(function() {
+		$("select[name='ifirm_id']").select2();
+		$("select[name='doctor_id']").select2();
+	});
+</script>
+<style type="text/css">
+	.select2-container{
+		width: 100% !important;
+		float: left;
+	}
+	form fieldset div span{
+		padding: 0px 0 ;
+		margin:0px 0 ;
+	}
+	.select2-container--default .select2-selection--single{
+		padding-left: 5px !important;
+	}
+	.select2-results{
+		font-size: 80%;
+	}
+</style>
+
+<script>
+
+jQuery(function($){
+   $("#lahir_bebas").mask("99-99-9999");
+});
+
+
+(function( $ ) {
+  $.widget( "ui.combobox", {
+    _create: function() {
+      var input,
+        self = this,
+        select = this.element.hide(),
+        selected = select.children( ":selected" ),
+        value = selected.val() ? selected.text() : "",
+        wrapper = this.wrapper = $( "<span>" )
+          .addClass( "ui-combobox" )
+          .insertAfter( select );
+
+      input = $( "<input size='50'>" )
+                .attr( "title", "Silakan ketik nama penjamin yang dicari !" )
+        .appendTo( wrapper )
+        .val( value )
+        .addClass( "ui-state-default ui-combobox-input" )
+        .autocomplete({
+          delay: 0,
+          minLength: 0,
+          source: function( request, response ) {
+            var matcher = new RegExp( $.ui.autocomplete.escapeRegex(request.term), "i" );
+            response( select.children( "option" ).map(function() {
+              var text = $( this ).text();
+              if ( this.value && ( !request.term || matcher.test(text) ) )
+                return {
+                  label: text.replace(
+                    new RegExp(
+                      "(?![^&;]+;)(?!<[^<>]*)(" +
+                      $.ui.autocomplete.escapeRegex(request.term) +
+                      ")(?![^<>]*>)(?![^&;]+;)", "gi"
+                    ), "<font style='font-size: 1em; font-weight:bold;'>$1</font>" ),
+                  value: text,
+                  option: this
+                };
+            }) );
+          },
+          select: function( event, ui ) {
+            ui.item.option.selected = true;
+            self._trigger( "selected", event, {
+              item: ui.item.option
+            });
+                        //alert('cek');
+                        _reload(); // apabila pilihan sudah di pilih maka panggil fungsi _reload();
+          },
+          change: function( event, ui ) {
+            if ( !ui.item ) {
+              var matcher = new RegExp( "^" + $.ui.autocomplete.escapeRegex( $(this).val() ) + "$", "i" ),
+                valid = false;
+              select.children( "option" ).each(function() {
+                if ( $( this ).text().match( matcher ) ) {
+                  this.selected = valid = true;
+                                    _reload();//ketika change, dia reload
+                  return false;
+                }
+              });
+              if ( !valid ) {
+                // remove invalid value, as it didn't match anything
+                $( this ).val( "" );
+                select.val( "" );
+                input.data( "autocomplete" ).term = "";
+                return false;
+              }
+            }
+          }
+        })
+        .addClass( "ui-widget ui-widget-content ui-corner-left" );
+
+      input.data( "autocomplete" )._renderItem = function( ul, item ) {
+        return $( "<li></li>" )
+          .data( "item.autocomplete", item )
+          .append( "<a>" + item.label + "</a>" )
+          .appendTo( ul );
+      };
+
+      $( "<a>" )
+        .attr( "tabIndex", -1 )
+        .attr( "title", "Show All Items" )
+        .appendTo( wrapper )
+        .button({
+          icons: {
+            primary: "ui-icon-triangle-1-s"
+          },
+          text: false
+        })
+        .removeClass( "ui-corner-all" )
+        .addClass( "ui-corner-right ui-combobox-toggle" )
+        .click(function() {
+          // close if already visible
+          if ( input.autocomplete( "widget" ).is( ":visible" ) ) {
+            input.autocomplete( "close" );
+            return;
+          }
+
+          // work around a bug (likely same cause as #5265)
+          $( this ).blur();
+
+          // pass empty string as value to search for, displaying all results
+          input.autocomplete( "search", "" );
+          input.focus();
+        });
+    },
+
+    destroy: function() {
+      this.wrapper.remove();
+      this.element.show();
+      $.Widget.prototype.destroy.call( this );
+            _reload();//tes
+    }
+  });
+    
+})( jQuery );
+
+$(function() {
+  // $( "#combobox" ).combobox();
+  // $( "#toggle" ).click(function() {
+  //  $( "#combobox" ).toggle();
+ //        _reload();
+  // });
+});
+
+function _reload(){
+    
+    var ifirm_id = document.getElementById('combobox');
+    {ON_CH}
+}
+
+  function search_card() {
+        
+    var plid =  $("select[name='promo_plid']").val();
+    var pid =  $("input[name='pid']").val();
+    
+    $("input[id='cari_card']").val('');
+    $("input[id='pmid']").val('');
+        
+    $("input[id='cari_card']").autocomplete( "search", "" );
+    
+    if(plid) {
+      
+      get_default_card(plid, pid);
+        
+      $("input[id='cari_card']").autocomplete("?mod=view_bill_controller&cmd=autocomplete_get_card&plid="+plid+"&regpid=0&pid="+pid, {
+        minChars: 2,
+        width: 350,
+        mustMatch: false,
+        cache : false,
+        cacheLength:0
+      });
+  
+      $("input[id='cari_card']").result(function(event, data, formatted) {
+        if (data) {
+          var mytext = data[0];
+          var mypmid = data[1];
+          var mystatus = data[2];
+        
+          $("input[id='cari_card']").val(mytext);
+                  
+          if(mystatus=='Active')
+            $("input[id='pmid']").val(mypmid);
+          else
+          {
+            $("input[id='pmid']").val("");  
+            //alert('{{Card/Voucher}} '+mystatus);
+          }
+        }
+      });
+    }  
+  }
+  
+  function get_default_card(myplid, mypid)
+  {   
+    $.post('?mod=view_bill_controller&cmd=get_default_card',{ plid:myplid, pid:mypid},
+        function(data) {
+          var hasil = $.evalJSON(data);
+          //alert(hasil.pmname);
+          if(hasil.notes != '') alert('Catatan : ' + hasil.notes);
+          $("input[id='cari_card']").val(hasil.pmname);
+          $("input[id='pmid']").val(hasil.pmid);
+          
+          if(hasil.disabled=='disabled')
+            $("input[id='cari_card']").prop("disabled",true);
+          else
+            $("input[id='cari_card']").prop("disabled",false);
+                    
+          if(hasil.cari=='yes')
+            $("input[id='btn_cari_promo']").show();
+          else
+            $("input[id='btn_cari_promo']").hide();
+        }
+    );   
+  }
+  
+  function popup_promo()
+  {
+    var plid =  $("select[name='promo_plid']").val();
+    var pid =  $("input[name='pid']").val();
+    NewWindow('?mod=view_bill_controller_noheader&cmd=popup_cari_promo&plid='+plid+'&pid='+pid+'&{SID}','popup_promo','750','550','yes');
+  }
+
+
+</script>
+<!-- END : ICEP -->
+<script language='javascript'>
+function add_param(nm,vl)
+{
+  var i,sel,f,o;
+  sel = document.frm.rsid;
+  i = sel.length+1;
+  sel = sel.length;
+
+  document.frm.rsid.length = i;
+  o = new Option(nm,vl);
+  document.frm.rsid.options[sel]= o;
+  document.frm.rsid.options[i-1].selected = true;
+  return true;
+
+}
+//tambahan icep
+function checkInput(obj){
+    var pola = "^[0-9]+$";
+    rx = new RegExp(pola);
+    if (!obj.value.match(rx))
+        {
+            if (obj.lastMatched)
+            {
+                //obj.value = obj.lastMatched;
+                obj.value = "";
+            }
+            else
+            {
+                obj.value = "";
+            }
+        }
+        else
+        {
+            obj.lastMatched = obj.value;
+        }
+}
+function cek_data(frm)
+{
+
+    // cek promo
+    var promo_plid = $("#promo_plid").val();
+    
+    if(promo_plid != '')
+    {
+      var pmid = $("#pmid").val();
+      
+      // -1 untuk yang tidak butuh kartu
+      // > 0 untuk yang butuh kartu
+      // kalau kosong itu harus milih kartu
+      if(pmid=='')
+      {
+        alert('Harap memilih Card/Voucher.');
+        return false;
+      }
+    }
+    // END - cek promo
+
+  // Pasien bebas.
+  if(frm.pid.value=="0")
+  {
+            var xx    = document.getElementById('cto').value;
+            //var xrsid = document.getElementById('rsid').value;
+      
+    /*
+      if(xx == "t" && xrsid =="") {
+        alert('1');
+      } else {
+        alert(xx);
+      }
+//      alert(xx.checked);return false;
+    if (xrsid == "" && xx.checked == 't') {
+    
+      alert(xx);
+      alert('parameter harus di isi jika cito di cheklist');
+      return false;
+    }*/
+    
+    if (!checkBlank(frm.nama_bebas)) return false
+    //if (!checkBlank(frm.lahir_bebas_dd)) return false;
+    //if (!checkBlank(frm.lahir_bebas_mm)) return false;
+    //if (!checkBlank(frm.lahir_bebas_yy)) return false;
+    if (!checkBlank(frm.lahir_bebas)) return false;
+
+    // check tanggal lahir
+    tgl_lahir = frm.lahir_bebas.value;
+    var tmp_tgl_lahir = tgl_lahir.split("-");
+    tmp_tgl_lahir = tmp_tgl_lahir[2]+'-'+tmp_tgl_lahir[1]+'-'+tmp_tgl_lahir[0];
+    chkdate = new Date(tmp_tgl_lahir);
+    if(isNaN(chkdate.getDate())) // inputan tanggal salah
+    {
+      alert("{{Inputan Tanggal Lahir salah}} : "+tgl_lahir); 
+      return false;
+    }
+
+    if (!checkBlank(frm.alamat_bebas)) return false;
+            if (!checkBlank(frm.kelurahan)) return false;
+            if (!checkBlank(frm.kecamatan)) return false;
+            if (!checkBlank(frm.kabupaten)) return false;
+        
+        //B : coding icep 15-3-12
+        //tambahan icep untuk ngecek tanggal lahir 27-3-2012
+            // mendapatkan tanggal sekarang
+           /* var date    = new Date();
+            var d       = date.getDate();
+            var day     = (d < 10)? '0' + d : d;
+            var m       = date.getMonth() + 1;
+            var month   = (m < 10) ? '0' + m : m;
+            var yy      = date.getYear();
+            var year    = (yy < 1000) ? yy + 1900 : yy;
+            var tanggal1 = new Date( );
+            tanggal1.setDate(d);
+            tanggal1.setMonth(m);
+            tanggal1.setYear(yy);*/
+            
+            //mendapatkan tanggal inputan
+            /*var d_cek = document.getElementById('lahir_bebas_dd');
+            var m_cek = document.getElementById('lahir_bebas_mm');
+            var y_cek = document.getElementById('lahir_bebas_yy');
+            var d_bebas = document.getElementById('lahir_bebas_dd').value;
+            var m_bebas = document.getElementById('lahir_bebas_mm').value;
+            var y_bebas = document.getElementById('lahir_bebas_yy').value;
+            var tanggal2 = new Date( );
+            tanggal2.setDate(d_bebas);
+            tanggal2.setMonth(m_bebas);
+            tanggal2.setYear(y_bebas);
+            
+            // pengecekan
+            if(d_bebas > 31){
+                d_cek.focus();
+                d_cek.style.backgroundColor = "wheat";
+                alert ('Tanggal tidak valid !');
+                return false;
+            }else{
+                d_cek.style.backgroundColor = "";
+            }
+            if(m_bebas > 12){
+                m_cek.focus();
+                m_cek.style.backgroundColor = "wheat";
+                alert ('Bulan tidak valid !');
+                return false;
+            }else{
+                m_cek.style.backgroundColor = "";
+            }
+            
+            //new tambah pengecekan tanggal dan bulan 10-4-12
+            if (m_bebas==2 && y_bebas%4 != 0 ){
+                if(d_bebas > 28){
+                    d_cek.focus();
+                    d_cek.style.backgroundColor = "wheat";
+                    alert ('Tanggal tidak boleh lebih dari 28!');
+                    return false;
+                }else{
+                    d_cek.style.backgroundColor = "";
+                }
+            }
+            if(m_bebas == 2 && d_bebas >29){
+                d_cek.focus();
+                d_cek.style.backgroundColor = "wheat";
+                alert ('Tanggal tidak boleh lebih dari 29!');
+                return false;
+            }else{
+                d_cek.style.backgroundColor = "";
+            }
+            if((m_bebas == 4 || m_bebas == 6 || m_bebas == 9 || m_bebas == 11) && d_bebas > 30){
+                d_cek.focus();
+                d_cek.style.backgroundColor = "wheat";
+                alert ('Tanggal tidak boleh lebih dari 30!');
+                return false;
+            }else{
+                d_cek.style.backgroundColor = "";
+            }
+            if((m_bebas == 1 || m_bebas == 3 || m_bebas == 5 || m_bebas == 7 || m_bebas == 8 || m_bebas == 10 || m_bebas == 12) && d_bebas > 31){
+                d_cek.focus();
+                d_cek.style.backgroundColor = "wheat";
+                alert ('Tanggal tidak boleh lebih dari 31!');
+                return false;
+            }else{
+                d_cek.style.backgroundColor = "";
+            }
+            //end new
+            if(tanggal2.getTime() > tanggal1.getTime()) {
+                if(y_bebas > year){ //jika tahun lebih besar maka alert
+                    y_cek.focus();
+                    y_cek.style.backgroundColor = "wheat";
+                    alert ('Tahun tidak boleh lebih besar dari tahun sekarang ('+year+')');
+                    return false;
+                }else{ //jika tahun lebih kecil atau sama maka cek bulan
+                    y_cek.style.backgroundColor = "";
+                }
+                //jika tahun lebih kecil atau sama maka cek bulan
+                if(y_bebas == year && m_bebas > m){
+                    m_cek.focus();
+                    m_cek.style.backgroundColor = "wheat";
+                    alert ('Bulan tidak boleh lebih besar dari bulan sekarang ('+month+'/'+year+')');
+                    return false;
+                }else{
+                     m_cek.style.backgroundColor = "";
+                }
+                //jika tahun sama dengan tahun sekarang dan bulan sama dengan bulan sekarang maka cek tanggal
+                if(y_bebas == year && m_bebas == m && d_bebas > d){
+                    d_cek.focus();
+                    d_cek.style.backgroundColor = "wheat";
+                    alert ('Tanggal tidak boleh lebih besar dari tanggal sekarang ('+day+'/'+month+'/'+year+')');
+                    return false;
+                }else{
+                    d_cek.style.backgroundColor = "";
+                }
+            } */
+            //end tambahan icep
+        
+      if (frm.sex_bbs.value == '') {alert('Silahkan pilih jenis kelamin'); return false;}
+    
+      /*  var mobile_nr_bebas = document.getElementById('mobile_nr_bebas');
+        var ph_code_bebas = document.getElementById('ph_code_bebas');
+        var ph_nr_bebas = document.getElementById('ph_nr_bebas');
+        if(ph_code_bebas.value=='' && ph_nr_bebas.value==''){*/
+            /*if(mobile_nr_bebas.value==''){
+                mobile_nr_bebas.focus();
+                mobile_nr_bebas.style.backgroundColor = "wheat";
+                alert('Please fill with data first');
+                return false;
+            }else{
+                mobile_nr_bebas.style.backgroundColor = "";
+            }*/
+         /*   if(ph_code_bebas.value==''){
+                ph_code_bebas.focus();
+                ph_code_bebas.style.backgroundColor = "wheat";
+                alert('Please fill with data first');
+                return false;
+            }else{
+                ph_code_bebas.style.backgroundColor = "";
+            }*/
+          /*  if(ph_nr_bebas.value==''){
+                ph_nr_bebas.focus();
+                ph_nr_bebas.style.backgroundColor = "wheat";
+                alert('Please fill with data first');
+                return false;
+            }else{
+                ph_nr_bebas.style.backgroundColor = "";
+            }*/
+       /* }else{
+            mobile_nr_bebas.style.backgroundColor = "";
+            ph_code_bebas.style.backgroundColor = "";
+            ph_nr_bebas.style.backgroundColor = "";
+        }*/
+            
+        //E : coding icep 15-3-12
+  }
+  //============================
+  if ((!document.getElementById('rujukan1').checked)&&(!document.getElementById('rujukan2').checked)&&(!document.getElementById('rujukan3').checked)) {
+    alert('Harap memilih jenis rujukan');
+    return false;
+  }
+  
+  /*var rujukan_obj = document.getElementsByName("rujukan");
+  for (var i=0; i<rujukan_obj.length; i++) {
+    if ((rujukan_obj[i].value != '3') && rujukan_obj[i].checked && (!document.getElementById('surat_rujuk_t').checked)&&(!document.getElementById('surat_rujuk_f').checked)) {
+      document.getElementById("surat_rujuk_td").style.background = "wheat";
+      alert('Harap memilih surat rujukan.');
+      return false;
+    }
+  }*/
+  
+  if(document.frm.disable_doctor.value == 'true')
+  {
+    if(document.frm.doc_cad.value == '')
+    {
+      alert ('Harap memilih dokter Pengganti !');
+      document.frm.doc_cad.focus();
+      return false;
+    }
+  }
+
+  if(frm.rujuk_id.disabled == false && frm.rujukan[0].checked == true)
+  {
+    if (!checkBlank(frm.rujuk_id)) return false;
+  }
+
+  if(frm.id_luar.disabled == false && frm.rujukan[1].checked == true)
+  {
+    if (!checkBlank(document.frm.nama_luar)) return false;
+
+    if ( frm.id_luar.value == 1 || frm.id_luar.value == 2 || frm.id_luar.value == 3 || frm.id_luar.value == 4 ) {
+      if (!checkBlank(document.frm.individu_perujuk)) return false;
+    }
+    if (!checkBlank(document.frm.telp_luar)) return false;
+  //  if (!checkBlank(document.frm.alm_luar)) return false;
+  }
+    
+    //icep
+  if (!checkBlank(frm.doctor_id)) return false;
+  <!-- if (!checkBlank(frm.doctor_op)) return false; -->
+  frm.submit();
+  //return true;
+}
+
+function disable1()
+{ 
+
+  document.frm.rujuk_id.disabled = true;
+  document.frm.id_luar.disabled = true;
+
+  MWJ_findObj('jamin').style.display='{VDISJAMIN}';
+  MWJ_findObj('jamin1').style.display='{VDISJAMIN}';
+  MWJ_findObj('jamin2').style.display='{VDISJAMIN}';
+  MWJ_findObj('jamin3').style.display='{VDISJAMIN}';
+  MWJ_findObj('jamin4').style.display='{VDISJAMIN}';
+  MWJ_findObj('jamin5').style.display='{VDISJAMIN}';
+  //document.frm.d.disabled=true;
+//  document.frm.m.disabled=true;
+//  document.frm.y.disabled=true;
+  //document.frm.dsid.disabled=true;
+  //document.frm.doctor_id.disabled=true;
+  
+  
+  if (document.frm.rujukan[0].checked == true) {      
+    document.frm.rujuk_id.disabled = false;
+      document.getElementById('tbl_alm_luar').style.display = "none";
+    document.frm.id_luar.disabled =true;
+    document.frm.nama_luar.disabled =true;
+    document.frm.individu_perujuk.disabled =true;
+    document.frm.alm_luar.disabled =true;
+    document.getElementById('perujuk_luar').innerHTML = "";
+  }
+    
+  if (document.frm.rujukan[1].checked == true) {      
+    document.frm.rujuk_id.disabled = false;
+      document.getElementById('tbl_alm_luar').style.display = "";
+    document.frm.id_luar.disabled =false;
+    document.frm.nama_luar.disabled =false;
+    document.frm.individu_perujuk.disabled =false;
+    document.frm.alm_luar.disabled =false;
+    
+    $.post('?mod=person_cmd&cmd=get_perujuk', {id_luar:document.frm.id_luar.value}, 
+        function(data) {
+          $('#perujuk_luar').html(data[0].combo);
+        }, 'json'
+      );
+
+    if (document.frm.id_luar.value == 1 || document.frm.id_luar.value == 2) $('#dokter_luar_rujuk').show();
+    else $('#dokter_luar_rujuk').hide();
+  }
+  if (document.frm.rujukan[2].checked == true)  {   
+    document.frm.rujuk_id.disabled = true;
+      document.getElementById('tbl_alm_luar').style.display = "none";
+    document.frm.id_luar.disabled =true;
+    document.frm.nama_luar.disabled =true;
+    document.frm.individu_perujuk.disabled =true;
+    document.frm.alm_luar.disabled =true;
+    document.getElementById('perujuk_luar').innerHTML = "";
+  }
+}
+
+function select_rad()
+{
+
+  //NewWindow('?mod=patient_radiologi_select&pid={PID}&tipe={TIPE}&ifirm_id=' + document.frm.ifirm_id.value + '&{SID}','Set','550','550','yes');    
+  NewWindow('?mod=radiologi_setradbebas&regpid={REGPID}&pid={PID}&from=radbebas&fgid={VFGID}&{SID}','Set','800','550','yes');
+}
+/*function ReVal()
+{
+  f = document.frm;
+  //window.alert("?mod=patient_admit_radiologi&tipe=4&cmd=admit_radiologi&pid=" + f.pid.value);
+  f.action = "?mod=patient_admit_radiologi&tipe=4&cmd=admit_radiologi&pid=" + f.pid.value;
+  f.submit();
+}*/
+function set_pasien_tipe(tipe_val)
+{
+  //window.alert("{VURL_PASIEN_TIPE}&pasien_tipe=" + tipe_val);
+  var data = $("form").serialize();
+  document.location="{VURL_PASIEN_TIPE}&pasien_tipe=" + tipe_val + "&" +data;
+}
+
+function addRecipient(text, value, type)
+{
+  var newRecipient = new Option(text, value);
+  var obj;
+  //var exists = false;
+
+  if (type == 'did') {
+    obj = MWJ_findObj('vToDid').options;
+  } else {
+    obj = MWJ_findObj('vToPid').options;
+  }
+
+  var count = (typeof(obj.length) != 'undefined') ? obj.length : 0;
+  for (var i = 0; i < count; i++)
+  {
+    if (typeof(obj[i].value) != 'undefined' && obj[i].value == value) {
+      return true;
+    }
+  }
+
+  i = obj.length + 1;
+  last = obj.length;
+  obj[last] = newRecipient;
+  selectAllRecipients();
+  return true;
+}
+
+function remove_entry(e) {
+  var f = window.document.frm;
+  var maxnum = f.rsid.options.length;
+  for(i=0;i<maxnum;i++)
+  {
+    if (f.rsid.options[i].value==e.value)
+    {
+      f.rsid.options[i] = null;
+    }
+  }
+  return true;
+}
+
+
+$(document).ready(function() {
+		let fgid = $('#fgid').val();
+    $("#cari_param").autocomplete("?mod=radiologi_no_header&cmd=searchRad&fgid="+fgid, {
+        minChars: 2,
+      width: 350,
+      mustMatch: true
+    });
+});
+
+$(document).ready(function() {
+{additem}
+$("#cari_param").result(function(event, data, formatted) {
+    if (data) {
+        var rsid = data[1];  
+        var fgid = document.getElementById('fgid').value;
+        $.post('?mod=radiologi_no_header&cmd=getItem',{rsid:rsid, fgid:fgid},
+                    function(data) {
+                        var hasil = $.evalJSON(data);
+                        if(hasil[0].status=='1'){                        
+                                          
+                            var rsidList = document.getElementsByName('rsid[]');
+                            for(var i=0;i<rsidList.length;i++) {
+                                if((hasil[1].rsid==rsidList[i].value)) {
+                                    alert('Pemeriksaan '+hasil[1].jenis_periksa+' telah berada dilist !');
+                                    return false;
+                                }        
+                            }
+              
+              if((parseInt(hasil[1].tarif_khusus)==null) || (parseInt(hasil[1].tarif_khusus)==0) || isNaN(parseInt(hasil[1].tarif_khusus)))
+              {
+                 alert('Parameter '+hasil[1].jenis_periksa+' belum memiliki tarif !');
+                 document.getElementById('cari_param').value = '';
+                 return false;
+              }
+              else
+              {
+                addItem(hasil[1].rsid,hasil[1].jenis_periksa,hasil[1].tarif_khusus);
+                document.getElementById('cari_param').value = '';
+              }
+
+                        } else {
+                            alert('Parameter tersebut tidak tersedia di sistem !');
+                        }
+                    }
+            );   
+    } 
+});
+});
+
+
+
+function addItem(vl,nm,harga)
+{
+    var tblList = document.getElementById("list_parRad");
+    var tblBody = tblList.tBodies[0];
+  var lastRow = tblBody.rows.length;
+  var row     = tblBody.insertRow(lastRow); 
+  row.setAttribute("class", "odd");
+
+    
+    var newCell = row.insertCell(0);
+  newCell.innerHTML = lastRow+1;
+          
+  var newCell = row.insertCell(1);
+  newCell.innerHTML = nm;
+  newCell.innerHTML+= "<input type='hidden' name='rsid[]' id='rsid["+lastRow+"]' value='"+vl+"' class='myrsid' />";
+    
+    var newCell = row.insertCell(2);
+  newCell.align='center';
+  newCell.innerHTML = '<i>Rp.'+harga+'</i>';
+    
+    var newCell = row.insertCell(3);
+  newCell.align='center';
+  newCell.innerHTML = "<img src=\"images/mark1.gif\" onclick=\"removeRow(" + lastRow + ")\" border=\"0\" alt=\"Remove this item\" style=\"cursor:pointer;\" />";
+    
+}
+
+
+function updateIndex() {
+    var tblList         = document.getElementById("list_parRad");
+    var tblBody         = tblList.tBodies[0];
+  
+    for (var i = 0; i < tblBody.rows.length; i++) {
+    tblBody.rows[i].cells[3].innerHTML ="<img src=\"images/mark1.gif\" onclick=\"removeRow(" +i+ ")\" border=\"0\" title=\"{Hapus Item}\" style=\"cursor:pointer;\" />";
+        tblBody.rows[i].cells[0].innerHTML  =i+1;
+    }
+}
+
+function removeRow(id) {
+    var tblList    = document.getElementById("list_parRad");
+    var tblBody    = tblList.tBodies[0];
+  tblBody.deleteRow(id);
+  updateIndex();
+}
+
+$(document).ready(function() {
+    $("#addr_zip2").autocomplete("?mod=person_cmd&cmd=searchWilayah", {
+      minChars: 3,
+      width: 700,
+      mustMatch: false
+    });
+
+    $("#addr_zip2").result(function(event, data, formatted) {
+      if (data) 
+      { 
+        $("#addr_zip2").val(data[5]);
+        $("#kelurahan").val(data[4]);
+        $("#kecamatan").val(data[3]);
+        $("#kabupaten").val(data[2]);
+        $("#province").val(data[1]);
+      }
+    });
+
+  });
+
+  function popUp_kelurahan() {
+    //alert("tes kelurahan");
+    NewWindow('?mod=person_add_kecamatan&cmd=popup_select_kelurahan&tipe=1','select_kelurahan','700','600','yes');
+  }
+
+  function popUp_kecamatan() {
+    //alert("tes kecamatan");
+    NewWindow('?mod=person_add_kecamatan&cmd=popup_select_kelurahan&tipe=2','select_kecamatan','700','600','yes');
+  }
+
+  function popUp_kabupaten() {
+    //alert("tes kecamatan");
+    NewWindow('?mod=person_add_kecamatan&cmd=popup_select_kelurahan&tipe=3','select_kecamatan','700','600','yes');
+  }
+
+  function addKel(kelurahan,kecamatan,kabupaten,province,kelid,kecid,kabid,provid){
+    $('#kelurahan').val(kelurahan);
+    $('#kecamatan').val(kecamatan);
+    $('#kabupaten').val(kabupaten);
+    $('#province').val(province);
+  }
+
+</script>
+<div class="general-container">
+
+  <form class="forms" method="POST" enctype="multipart/form-data" action="?mod=patient_admit_radiologi&cmd=act_admit_radiologi&{SID}" name="frm" id="frm">
+    <input type="hidden" name="tipe" value="3">
+    <input type="hidden" name="did" value="{DID}">
+    <input type="hidden" name="pid" value="{PID}">
+    <input type="hidden" name="regpid" value="{REGPID}">
+    <input type="hidden" name="dd" value="{DD}">
+    <input type="hidden" name="mm" value="{MM}">
+    <input type="hidden" name="yy" value="{YY}">
+    <input type="hidden" name="ddsid" value="{DDSID}">
+    <input type="hidden" name="ddoctor_id" value="{DDOCTOR_ID}">
+    <input type="hidden" name="ddid" value="{DDID}">
+    <input type="hidden" name="disable_doctor" value="{DISABLE_DOCTOR}">
+    <input type="hidden" name="is_perj" value="{IS_PERJ}">
+    <header>
+			<div class="search-toggle">
+        <a href="?mod=patient_select&cmd=view_detail&pid={PID}" title="Klik Untuk Melihat Riwayat Kunjungan Pasien">{NOREKMED}</a>
+      </div>
+			{REGISTRASI}
+		</header>
+     <div class="padding-10 form-bg">
+      
+			{MSGCHECKBILLSTATUS}
+
+      <fieldset class="fth">
+        <div>
+          <label class="required">{NAMA_PASIEN} *</label>
+          <span>{VNAMA_PASIEN}</span>
+        </div>
+      </fieldset>
+      <fieldset class="sxt">
+        <div>
+          <label class="required">{BIRTH} *</label>
+          <span>{VBIRTH}</span>
+        </div>
+      </fieldset>
+      <fieldset class="sxt">
+        <div>
+          <label class="required">{JK} *</label>
+          <span>{VJK}</span>
+        </div>
+      </fieldset>
+      <fieldset class="fth">
+        <div>
+          <label class="required">{ALAMAT_RUMAH} *</label>
+          <span>{VALAMAT_RUMAH}</span>
+        </div>
+      </fieldset>
+    </div>
+
+    <div class="padding-10 form-bg" style="display : {VDISPKOTA}">
+
+      <fieldset class="egt" style="display : {VDISPH_NR}">
+        <div>
+          <label class="required">{MOBILE_NR} *</label>
+          <input name="mobile_nr_bebas" type="text"  id="mobile_nr_bebas" value="{VMOBILE_NR}" />
+        </div>
+      </fieldset>
+      <fieldset class="sxt">
+        <div>
+          <label class="float-fix">{PH_NR}</label>
+          <input class="float" style="width: 30%;" name="ph_code_bebas" type="text"  id="ph_code_bebas" value="{VPH_CODE}">
+          <input class="float" style="width: 70%;" name="ph_nr_bebas" type="text"  id="ph_nr_bebas" value="{VPH_NR}"/>
+        </div>
+      </fieldset>
+      <fieldset class="egt">
+        <div>
+          <label>{{Kode Pos}}</label>
+          <input type="text" maxlength="7" id="addr_zip2" name="addr_zip" autocomplete="off" class="ac_input" value="{VADDR_ZIP}">
+        </div>
+      </fieldset>
+
+      <fieldset class="sxt">
+        <div>
+          <label class="required float-fix">{{Kelurahan}} *</label>
+          <input type="text" name="kelurahan" class="float" style="width: 80%;" id="kelurahan" value="{VKELURAHAN}" />
+          <span class="float fas fa-search append" onClick="popUp_kelurahan();" ></span>
+        </div>
+      </fieldset>
+      <fieldset class="sxt">
+        <div>
+          <label class="required float-fix">{{Kecamatan}} *</label>
+          <input type="text" name="kecamatan" class="float" style="width: 80%;" id="kecamatan" value="{VKECAMATAN}"/>
+          <span class="float fas fa-search append" onClick="popUp_kecamatan();"></span>
+        </div>
+      </fieldset>
+      <fieldset class="sxt">
+        <div>
+          <label class="required float-fix">{{Kota}} *</label>
+          <input type="text" name="kabupaten" class="float" style="width: 80%;" id="kabupaten" value="{VKABUPATEN}"/>
+          <span class="float fas fa-search append" onClick="popUp_kabupaten();"></span>
+        </div>
+      </fieldset>
+      <fieldset class="sxt">
+        <div>
+          <label class="required">{{Provinsi}} *</label>
+          <input type="text" name="province" size="35" id="province" value="{VPROVINSI}" readonly="readonly" />
+        </div>
+      </fieldset>
+
+      <div class="clear-fix"></div>
+
+    </div>
+    
+    <div class="padding-10 form-bg">
+            <fieldset class="thd" style="display : {VDISP}">
+                <div>
+                    <label>{PATIENT_TYPE}</label>
+                    <span>
+                        <input type="radio" name="pasien_tipe" id="pasien_tipe" value="umum" onClick="set_pasien_tipe(this.value)" {VCHECK_PT_UMUM}>
+                        {Umum} 
+                        <input type="radio" name="pasien_tipe" id="pasien_tipe" value="perusahaan" onClick="set_pasien_tipe(this.value);" {VCHECK_PT_PERUSAHAAN} />
+                        {Perusahaan}
+                    </span>
+                </div>
+            </fieldset>
+            <fieldset class="thd" style="display : {VDISP}">
+                <div>
+                    <label>{PENJAMIN}</label>
+                    {VPENJAMIN}
+                    <input type="hidden" name="fgid" id="fgid" value="{VFGID}">
+                </div>
+            </fieldset>
+    </div>
+
+    <div id="jamin">
+      <header>Informasi Penjamin</header>
+      <div class="padding-10 form-bg">
+        <fieldset id="jamin" class="thd">
+          <div>
+            <label>{PENJAMIN_A}</label>
+						<!-- {VPENJAMIN_A} -->
+						<input type="text" name="firm_txt" id="firm_txt" />
+          </div>
+        </fieldset>
+        <fieldset id="jamin3" class="thd">
+          <div>
+            <label>{NOPEG} / {No.Polis}</label>
+            <input name="nopeg" type="text"  id="nopeg" value="{VNOPEG}">
+          </div>
+        </fieldset>
+        <fieldset id="jamin4" class="thd">
+          <div>
+            <label>{NAMAPEG}</label>
+            <input name="nama_pegawai" type="text"  id="nama_pegawai" value="{VNAMAPEG}">
+          </div>
+        </fieldset>
+        <fieldset id="jamin1" class="thd">
+          <div>
+            <label>{{Departemen}}</label>
+            <input name="bagian" type="text"  id="bagian" value="{VBAGIAN}">
+          </div>
+        </fieldset>
+        <fieldset id="jamin2" class="thd">
+          <div>
+            <label>{{Divisi}}</label>
+            <input name="subgroup" type="text"  id="subgroup" value="{VGROUP}">
+          </div>
+        </fieldset>
+        <fieldset id="jamin5" class="thd">
+          <div>
+            <label>{HUBPEG}</label>
+            {VHUBPEG}
+          </div>
+        </fieldset>
+      </div>
+    </div>
+
+    <div class="padding-10 form-bg">
+            <fieldset>
+                <fieldset class="thd">
+                    <div>
+                        <label>{{PILIH PROMO}}</label>
+                        {SELECT_PROMO}
+                    </div>
+                </fieldset>
+                <fieldset class="thd">
+                    <div>
+                        <label>{{CARD/VOUCHER}}</label>
+                        <input type="hidden" name="pmid" id="pmid" value="" style="width:50px" />
+                        <input type="text" name="cari_card" id="cari_card" value="" />
+                    </div>
+                </fieldset>
+                <fieldset class="thd">
+                        <div>
+                            <label>&nbsp;</label>
+                            <input class="btn btn-small btn-default" name="btn_cari_promo" id="btn_cari_promo" type="button"  value="{{Cari}}" onClick="popup_promo();" style="display:none">
+                        </div>
+                </fieldset>
+            </fieldset>
+    </div>
+
+			<div class="padding-10 form-bg">
+        <fieldset class="thd">
+          <div>
+            <label>{{Kartu Pasien}}</label>
+            <span><input type="checkbox" name="kartu_pasien" id="kartu_pasien" value="t" {AUTOCHKKAR} /> Ya</span>
+          </div>
+        </fieldset>
+        <fieldset class="thd">
+          <div>
+            <label>{{Pasien prioritas}}</label>
+            <span><input type="checkbox" name="is_prioritas" id="is_prioritas" value="t" /> Ya</span>
+          </div>
+        </fieldset>
+      </div>
+                
+    <div>{ERR_MSG}</div> 
+
+    
+
+      <header style="color: red !important">Informasi Perujuk *</header>
+      <style>#refin select{float:left;width:90%;}#refout select{float:left;width:44%;}</style>
+      <div class="padding-10 form-bg">
+      <fieldset class="thd">
+        <div id="refin">
+          <label>{Dalam_Brawijaya}</label>
+          <span class="float prepend" style="padding: 12px 5px; padding-bottom: 11px;">
+            <input type="radio" name="rujukan" id="rujukan1" value="1" {VRUJUK_DALAM} onClick="return disable1();"> 
+          </span>
+                    {DLIST}
+        </div>
+      </fieldset>
+      <fieldset class="thd">
+        <div id="refout">
+          <label>{Luar Brawijaya} </label>
+          <span class="float prepend" style="padding: 12px 5px; padding-bottom: 11px;">
+            <input type="radio" name="rujukan" id="rujukan2" value="2" {VRUJUK_LUAR} onClick="return disable1();"> 
+          </span>
+                  {VRJK_LUAR}
+                  <font id="perujuk_luar">{CBPERUJUKLUAR}</font>
+        </div>
+      </fieldset>
+      <fieldset class="thd">
+        <div>
+          <label class="float-fix">{Keinginan Sendiri}</label>
+          <span class="float prepend" style="padding: 14px 5px;">
+            <input type="radio" name="rujukan" id="rujukan3" value="3" {VRUJUK_SENDIRI} onClick="return disable1();">
+          </span>
+          <span class="append">{Keinginan Sendiri}</span>
+        </div>
+      </fieldset>
+      </div>
+
+    <div id="tbl_alm_luar" style="display:none;">
+      <input type="hidden" name="plid" id="plid" value="{VPLID}">
+      <header>Info Penjamin Luar</header>
+      <div class="padding-10 form-bg">
+        <fieldset class="fth">
+          <div>
+            <label>{Nama}</label>
+            <input name="nama_luar" id="nama_luar" type="text" value="{VNAMA_LUAR}">
+          </div>
+          <div id="dokter_luar_rujuk">
+            <label>Nama Dokter</label>
+            <input name="individu_perujuk" id="individu_perujuk" type="text" value="{VIND_PERJ}">
+          </div>
+          <div>
+            <label>{Telp}</label>
+            <input name="telp_luar" type="text" id="telp_luar" value="{VTELP_LUAR}">
+          </div>
+        </fieldset>
+        <fieldset class="trd">
+          <div>
+            <label>{Alamat}</label>
+            <textarea name="alm_luar" id="textarea">{VALM_LUAR}</textarea>
+          </div>
+        </fieldset>
+            </div>
+    </div>
+              
+
+      <header>List Pesanan Radiologi</header>
+      <div class="padding-10 form-bg">
+        <div style="float: left; width: 50%">
+          <fieldset class="hlf">
+            <div>
+              <label class="required">{Dokter Pemeriksa} *</label>
+              {CBDOKTER}
+            </div>
+          </fieldset>
+          <fieldset class="hlf">
+            <div>
+              <label>{Permintaan_Test_Cito} ?</label>
+              <span>
+              <input type="radio" name="cito" value="t" id="cto"> {Ya} 
+              <input name="cito" type="radio" value="f" checked id="cto"> {Tidak} 
+            </span>
+            </div>
+          </fieldset>
+          <fieldset>
+            <div>
+              <label class="float-fix">Nama Pemeriksaan</label>
+              <input type="text" id="cari_param" name="cari_param" class="ac_input float" style="width: 90%" autocomplete="off" />
+              <span class="float fas fa-search append" onClick="select_rad();return false;"></span>
+            </div>
+          </fieldset>
+        </div>
+        <div style="float: left; width: 50%">
+          <fieldset>
+            <div>
+              <label>{CATATAN_RUJUKAN} ( {Ringkasan_Klinis} )</label>
+              <textarea name="catatan" rows="1" >{VNOTE}</textarea>
+            </div>
+          </fieldset>
+        </div>
+      </div>
+
+    <table width="100%" id="list_parRad" class="typ2">
+      <thead>
+      <tr>
+        <th>NO</th>
+        <th>Pemeriksaan Radiologi</th>
+        <th>Harga</th>
+        <th>Action</th>
+      </tr>
+      </thead>
+      <tbody>
+      </tbody>
+    </table>
+
+    <footer>
+      <input class="btn btn-default" name="batal" type="button"  value="{BATAL}" onClick="history.go(-1)">
+      <input class="btn btn-primary" name="btnsave" type="button" class="buttons" value="{SAVE}" onClick="cek_data(frm);">                 
+    </footer>
+
+  </form>
+
+</div>
+
+
+<script language="javascript">  
+  perujuk_luar = document.getElementById('perujuk_luar').innerHTML;
+  document.getElementById('perujuk_luar').innerHTML = "";
+  disable1();
+  
+$(document).ready(function() {
+  $('#id_luar').change(function() {   
+    $.post('?mod=person_cmd&cmd=get_perujuk', {id_luar:document.frm.id_luar.value}, 
+      function(data) {
+        $('#perujuk_luar').html(data[0].combo);
+        
+        $('#plid').val('');
+        $('#nama_luar').val('');
+        $('#individu_perujuk').val('');
+        $('#telp_luar').val('');
+        $('#textarea').val('');
+      }, 'json'
+    );
+
+    var id_luar = $(this).val();
+    if (id_luar == 1 || id_luar == 2 || id_luar == 3 || id_luar == 4) $('#dokter_luar_rujuk').show();
+    else $('#dokter_luar_rujuk').hide();
+  });
+});
+
+function get_perujuk(id)
+{
+  $.post('?mod=person_cmd&cmd=get_info_perujuk', {id_perujuk_luar:id}, 
+    function(data) {
+      $('#plid').val(data[0].plid);
+      $('#nama_luar').val(data[0].nama_luar);
+      $('#individu_perujuk').val(data[0].individu_perujuk);
+      $('#telp_luar').val(data[0].telp_luar);
+      $('#textarea').val(data[0].alm_luar);
+      
+      return false;
+    }, 'json'
+  );
+  
+  return false;
+}
+
+function get_card(myplid, mypmid, myregpid, mypid)
+{ 
+  document.getElementById('card').innerHTML = '';
+  
+  if(myplid!='')
+  {
+    $.post('?mod=view_bill_controller_popup&cmd=get_card',{plid:myplid, pmid:mypmid, regpid:myregpid, pid:mypid},
+      function(data) 
+      {
+        var cmb = '';
+        var hasil = $.evalJSON(data);
+                
+        if(hasil=='none')
+          cmb = '<input type="hidden" name="pmid" id="pmid" value="-1"> <span>{{Tidak Dibutuhkan}}</span>';
+        else
+          cmb = hasil;
+        
+        document.getElementById('card').innerHTML = '<label>Card/Voucher</label>'+cmb;
+      }
+    );
+  }
+}
+
+{SCRIPTLOAD}
+
+</script>
+<!-- end patient_form_admit_radiologi -->
+
+

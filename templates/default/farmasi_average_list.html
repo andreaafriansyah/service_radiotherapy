@@ -1,0 +1,164 @@
+<!-- start farmasi_average_list.html --> 
+<!-- BEGIN DYNAMIC BLOCK: xlshide -->
+<script language="javascript">
+function app_submit(frm)
+{
+	var tidakada =0;
+	var jum_row = document.getElementById('mainTable').tBodies[0].rows.length;
+   		for(var i=0;i<jum_row;i++) 
+			{
+				if(document.getElementById('is_save['+i+']').checked!=true)
+				{ tidakada=tidakada+1;}
+			}
+			if (tidakada==jum_row)
+			{
+				alert('Tidak ada Data yang akan dirubah !!!');
+				return false;
+			}
+			
+			
+	
+	if (confirm('Update Harga Rata-rata ?'))
+		{
+			frm.action="?mod={VMOD}&cmd=farmasi_average_act&{SID}";
+			frm.submit();
+			return true;
+		}
+	
+}
+
+function app_hna(jml)
+{
+  var jum_row = document.getElementById('mainTable').tBodies[0].rows.length;
+    if (confirm('Samakan harga rata-rata baru dengan Nilai HNA ?'))
+		{
+			for(var i=0;i<jum_row;i++) 
+			{
+					document.getElementById('wac['+i+']').value = document.getElementById('hna['+i+']').value;
+					document.getElementById('is_save['+i+']').checked=true;
+			}
+		}
+}
+function chk_number(e)
+{
+    var ank=e.charCode? e.charCode : e.keyCode;
+    if ((ank!=8) && (ank!=46) && (!(ank>=37)||!(ank<=40))){        
+        if (ank<48||ank>57){ 
+            return false;
+        }
+    }
+}
+
+</script>
+
+<div class="general-container">
+
+    <form id="frm" name="frm" action="?mod={VMOD}&cmd=farmasi_average_list&from={VFROM}&{SID}" method="POST" class="forms">
+        <header>{LIST}</header>
+        <input type="hidden" name="mod" value="{VMOD}" />
+        <input type="hidden" name="from" value="{VFROM}" />
+        <input type="hidden" name="cmd" value="farmasi_average_list" />
+        <input type="hidden" name="mode" value="{MODE}" />
+        <input type="hidden" name="xls" value="" />
+        <input type="hidden" name="tampil" />
+        <div class="padding-10 form-bg">
+            <fieldset class="thd">
+                <div>
+                    <label>{Golongan}</label>
+                    {KEL_BRG}
+                </div>
+            </fieldset>
+            <fieldset class="thd">
+                <div>
+                    <label>{Material Group}</label>
+                    {CB_MATERIAL}
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>{Kode Barang}</label>
+                    <input type="text" value="{VKODE_BRG}" name="kode_brgsearch" />
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>{satuan}</label>
+                    {CB_SAT}
+                </div>
+            </fieldset>
+
+            <fieldset class="hlf">
+                <div>
+                    <label>{Nama Barang}</label>
+                    <input type="text" value="{VNAMA_BRG}" name="nama_brg"/>
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>Harga Rata-Rata</label>
+                    <span>
+                        <input type="checkbox" name="ismin" id="ismin" value="ismin" {vmin}/> &gt; Harga HNA
+                    </span>
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>Kelompok Barang</label>
+                    <span>
+                        <input name="obat" id="obat" type="radio" value="t" {checked} /> Obat/Alkes
+                        <input type="radio" name="obat" id="obat" value="f" {checked1} /> Logistik
+                    </span>
+                </div>
+            </fieldset>
+        </div>
+
+        <footer>
+            <input class="btn btn-default" type="button" value="XLS" onclick="frm.xls.value='yes';frm.tampil.value='yes';frm.submit();" />
+            <input class="btn btn-primary" type="submit"  value="{View}" onclick="frm.xls.value='';frm.tampil.value='yes'"/>
+        </footer>
+
+    <!-- END DYNAMIC BLOCK: xlshide -->
+
+        <table width="100%" id="mainTable" class="typ1 strp">
+              <thead align="center" class="multi-header"> 
+                <tr>
+                    <th width="8%">{KODE}</th>
+                    <th>{NM_ITEM}</th>
+                    <th width="8%">{UNIT}</th>
+                   
+                    <th width="12%">Harga Rata-Rata</th>
+                    <th width="12%">{Harga_Jual}</th>
+                    <th width="15%">{HAVERAGE}</th>
+                    <th width="6%">{OPT}</th>
+                  </tr>
+              </thead>
+
+            <tbody>
+              <!-- BEGIN DYNAMIC BLOCK: row -->
+                <tr {ALERT}> 
+                    <td><NOBR>{CODES}{VSAT}{VKODEBRG}</td>
+                    <td><NOBR>{NAME}</td>
+                    <td align="center">{UNIT}</td>
+                    <td align="right">{VAVG}</td>
+                    <td align="right">{VJUAL}{VHNA}</td>
+                    <td align="right">{VHN}</td>
+                    <td align="right">{VOPT}</td>
+                  </tr>
+              <!-- END DYNAMIC BLOCK: row -->
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td colspan="7">
+                        <input class="btn btn-default" type="button" value="Nilai Rata2 Baru = HNA" onclick="app_hna();"/>
+                        <input class="btn btn-primary" type="button" value="SAVE" onclick="app_submit(this.form);"/>
+                    </td>
+                </tr>
+            </tfoot>
+        </table>
+
+    </form>
+
+
+</div>
+
+<!-- end farmasi_average_list.html -->

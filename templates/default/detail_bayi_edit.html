@@ -1,0 +1,456 @@
+<!-- start detail_bayi.html -->
+<style type="text/css">
+<!--
+.text_disable {	background-color: #FFFFFF;
+	border: 1px solid #CCCCCC;
+	font-family: Verdana, Arial, Helvetica, sans-serif;
+	font-size: 10px;
+	font-weight: bold;
+	color: #000000; 
+}
+-->
+</style>
+<script lang="javascript">
+function checkInput(obj){
+      var pola = "^[0-9,.]+$";
+      rx = new RegExp(pola);
+      if (!obj.value.match(rx))
+        {
+            if (obj.lastMatched)
+            {
+                //obj.value = obj.lastMatched;
+                  obj.value = "";
+            }
+            else
+            {
+                obj.value = "";
+            }
+        }
+        else
+        {
+            obj.lastMatched = obj.value;
+        }
+}
+  
+function show_jml_kembar(id){
+    //alert(id);
+    if(id==2){
+        document.getElementById('jml_kembar').style.display='';    
+    }else{
+        document.getElementById('jml_kembar').style.display='none';
+    }
+    
+}
+
+//B:cv 31-10-14
+$( document ).ready(function() {
+    $('#kd_kerjaan').change(function(){
+        //alert('Ganti job nyokap.');
+        if($('#kd_kerjaan').val()=='K10'){
+            $('#job_ibu_text').css('display', '');
+        }else{
+            $('#job_ibu_text').css('display', 'none');
+             $('#job_ibu_text').val('');
+        }
+    });
+    
+    $('#job_ayah').change(function(){
+        //alert('Ganti job bokap');
+        if($('#job_ayah').val()=='Lain-Lain'){
+            $('#job_ayah_text').css('display', '');
+        }else{
+            $('#job_ayah_text').css('display', 'none');
+            $('#job_ayah_text').val('');
+        }
+    });
+});
+
+//E:cv
+
+//B:cv 11-11-14
+function chkform_addform(frm)
+{
+    if($('#doctor_id_p').val()=='' || $('#doctor_id_p').val()=='-431'){
+        alert('Dokter penolong harap di isi'); 
+        $("#doctor_id_p").css("background-color","wheat");
+        $("#doctor_id_p").focus();
+        return false;   
+    }else{
+        $("#doctor_id_p").css("background-color","");
+        
+    }
+    
+    //cek bank tali pusar
+    if(document.getElementById('is_banktalipusat_t').checked == true){
+        if($('#tgl_pengambilan_tp').val()==''){
+            alert('Tanggal / jam Pengambilan Darah Tali Pusar Harap di Isi !'); 
+            $("#tgl_pengambilan_tp").css("background-color","wheat");
+            $("#tgl_pengambilan_tp").focus();
+            return false;   
+        }else{
+            $("#tgl_pengambilan_tp").css("background-color","");
+        }
+        
+        if($('#doctor_id_btp').val()=='' || $('#doctor_id_btp').val()=='-431'){
+            alert('Dokter Kandungan / Perawat Pengambil Darah Tali Pusar Harap di Isi !'); 
+            $("#doctor_id_btp").css("background-color","wheat");
+            $("#doctor_id_btp").focus();
+            return false;   
+        }else{
+            $("#doctor_id_btp").css("background-color","");
+        }
+        
+        if($('#btpid').val()==''){
+            alert('Nama Bank Tali Pusar Harap di Isi !'); 
+            $("#btpid").css("background-color","wheat");
+            $("#btpid").focus();
+            return false;   
+        }else{
+            $("#btpid").css("background-color","");
+        }
+    }
+    
+    $("#addform").submit();
+}
+//E:cv
+
+//B : cv 031214
+function showhide_bank_tp(id){
+    if(id=='t'){
+        $('#show_banktalipusat1').css('display','');
+        $('#show_banktalipusat2').css('display','');
+        $('#show_banktalipusat3').css('display','');
+        $('#show_banktalipusat4').css('display','');
+    }else{
+        $('#show_banktalipusat1').css('display','none');
+        $('#show_banktalipusat2').css('display','none');
+        $('#show_banktalipusat3').css('display','none');
+        $('#show_banktalipusat4').css('display','none');
+    }
+}
+
+function showhide_tgl_akte(id){
+    if(id=='t'){
+      $('#showhide_tgl_akte1').css('display','');
+    }
+    else{
+      $('#showhide_tgl_akte1').css('display','none');
+    }
+}
+//E : cv 031214
+
+function changeStatusKeadaan (val) {
+  if (val == 'f')
+    MWJ_findObj('span_reason').style.display = '';
+  else {
+    MWJ_findObj('span_reason').style.display = 'none';
+    MWJ_findObj('reason_die').value = '';
+  }
+}
+</script>
+
+<div align="center">
+<h1>Edit Detail Bayi</h1>
+<FONT COLOR="#CC0000"><I>{MSG}</I></FONT>
+<form class="center" style="width: 90%;" action="?mod=kelahiran_act_edit&aksi={AKSI}&regpid={REGPID}&pid={PID}&oboid={OBOID}&{SID}" name="addform" id="addform" method="post">
+<input name="mcid" type="hidden"  value="{MCID}">
+<input name="pid_bayi" type="hidden"  value="{PID_BAYI}">
+<input name="child_regpid" type="hidden"  value="{REGPID_BAYI}">
+<table width="100%"    >
+      <tr align="left" >
+        <td class="label" colspan="4">&nbsp;<b>{TITLE_P}</b></td>
+      </tr>
+      <tr>
+        <td class="label" colspan="2">{NO_SKL}</td>
+      </tr>
+      <tr align="left">
+        <td class="label" colspan="2">{NAME_BAYI} &nbsp;&nbsp;<div style="font-style: italic; color: red; font-weight: bold; display:inline;">[not editable]</div></td>
+        <td width="54%" >{VNAME_BAYI}</td>
+      </tr>
+      <tr align="left">
+        <td class="label" colspan="2">{NAME_BAYI_SKL}</td>
+        <td width="54%" ><input type="text" value="{VNAME_BAYI_SKL}" name="nm_bayi" maxlength="64" size="50%" onkeyup="return show_link();" /></td>
+      </tr>
+      <tr align="left">
+        <td class="label" colspan="2">{NM_KELUARGA}</td>
+        <td  width="54%" >{VNM_KELUARGA}</td>
+      </tr>
+      <tr align="left">
+        <td class="label" colspan="2">{NM_DOKTER} &nbsp;&nbsp;<div style="font-style: italic; color: red; font-weight: bold; display:inline;">[not editable]</td>
+        <td   width="54%"> {VDOKTER} </td>
+      </tr>
+      <tr align="left">
+        <td class="label" colspan="2">{NM_DOKTER_SKL}</td>
+        <td   width="54%"> {CBDOKTER_SKL} </td>
+      </tr>
+      <tr align="left">
+        <td class="label" colspan="2">{NM_DOKTER_PL}</td>
+        <td   width="54%"> {CBD_DRPL} </td>
+      </tr>
+      <tr align="left">
+        <td class="label" colspan="2">{TTL}</td>
+        <td  width="54%">
+        <input name="birth_place" type="text"  id="birth_place" value="{VTLAHIR}" maxlength="200"/> 
+        {Tanggal}
+        <input name="bdate" type="text" id="bdate" value="{BDATE}" size="3" maxlength="2" onKeyUp="return checkInput(this);" />
+        /{Bulan} 
+        <input name="bmonth" type="text" id="bmonth" value="{BMONTH}" size="3" maxlength="2" onKeyUp="return checkInput(this);" />
+        /{Tahun} 
+        <input name="byear" type="text" id="byear"  value="{BYEAR}" size="6" maxlength="4" onKeyUp="return checkInput(this);" /> 
+	/ {JAM}
+        <input name="jam" type="text" id="jam"  value="{BJAM}" size="3" maxlength="3" onKeyUp="return checkInput(this);" />
+        /{MENIT}
+        <input name="menit" type="text" id="menit"  value="{BMENIT}" size="3" maxlength="3" onKeyUp="return checkInput(this);" />
+        &nbsp; 
+        {Isi_tgl/bln/thn_dengan_angka}
+        </td>
+      </tr>
+      <tr align="left">
+        <td class="label" colspan="2">{JNS_KELAMIN}</td>
+        <td width="54%">
+        <label><input type="radio" name="sex_bayi" id="sex_bayi1" value="f" {CHKSEXBY1} />Perempuan</label>
+        <label><input type="radio" name="sex_bayi" id="sex_bayi2" value="m" {CHKSEXBY2} />Laki-laki</label>
+        </td>
+      </tr>
+      <tr>
+        <td class="label" colspan="2">{KEADAAN2}</td>
+        <td width="54%">
+          <input type="radio" name="keadaan" value="t" onclick="changeStatusKeadaan('t');" {CHKLIVE} /> Hidup
+          <input type="radio" name="keadaan" value="f" onclick="changeStatusKeadaan('f');" {CHKDEAD} /> Meninggal&nbsp;&nbsp;
+          <span id="span_reason" style="display: {rDieNone};"><br>
+            <input type="text" name="dead_time" id="dead_time" value="{VDEAD_TIME}" readonly="" />
+            <img src="images/date_picker.gif" onclick="return showCalendar('dead_time', 'dd-mm-y');" width="16" />&nbsp;
+            <select name="h2" id="h2">{HOURS2}</select>:<select name="mnt2" id="mnt2">{MINUTE2}</select>, {Deskripsi} Meninggal : &nbsp;
+            <input name="reason_die" type="text" id="reason_die" value="{REASON_DIE}" maxlength="32" style="width:100%;" />
+          </span>
+        </td>
+      </tr>
+      <tr >
+        <td class="label" colspan="3" align="left" >{KELAS}</td>
+      </tr>
+      <tr align="left">
+        <td class="label" colspan="2">{KAMAR_RUANG}</td>
+        <td colspan="2"  >{ROOM}</a></td>
+      </tr>
+      <tr align="left">
+        <td class="label" colspan="2">Description</td>
+        <td colspan="2"  >{VDESC}</td>
+      </tr>
+      <tr align="left">
+        <td class="label" colspan="2">{NO_TEMPAT_TIDUR}</td>
+        <td colspan="2"  >{BED}</td>
+      </tr>
+      <tr align="left">
+        <td class="label" colspan="2">{NO_P}</td>
+        <td colspan="2"  >{VNO_P}</td>
+      </tr>
+      <tr class="nyumput"> 
+        <td colspan="3" align="left" class="group"  >{DATA_ORTU}</td>
+      </tr>
+      <tr align="left" class="nyumput"> 
+        <td colspan="2" class="label">{NAMA_IBU} &nbsp;&nbsp;<div style="font-style: italic; color: red; font-weight: bold; display:inline;">[not editable]</td>
+        <td   width="70%">{VNAMA_IBU}</td>
+      </tr>
+      <tr align="left" class="nyumput"> 
+        <td colspan="2" class="label">{NAMA_IBU} (di SKL)</td>
+        <td   width="70%"><input name="nama_ibu_skl" type="text"  value="{VNAMA_IBU_SKL}" size="50" maxlength="64"/></td>
+      </tr>
+      <tr align="left" class="nyumput"> 
+        <td colspan="2" class="label">{IDCARD_IBU}</td>
+        <td   width="70%"><input name="idcard_ibu" type="text"  value="{VIDCARD_IBU}" size="50" maxlength="64"/></td>
+      </tr>
+      <tr align="left" class="nyumput"> 
+        <td colspan="2" class="label">{JOB_IBU}</td>
+        <td   width="70%">
+            {CBJOB_IBU}
+            <input type="text" name="job_ibu_text" id="job_ibu_text" value="{VJOIBU}" style="display: {DJIBU}; width: 300px;" />
+        </td>
+      </tr>
+      <tr align="left" class="nyumput"> 
+        <td colspan="2" class="label">{ADDR_IBU}</td>
+        <td   width="70%"><input name="addr_ibu" type="text"  value="{VADDR_IBU}" size="100" maxlength="256"/></td>
+      </tr>
+      <tr align="left" class="nyumput"> 
+        <td colspan="2" class="label">{NAMA_AYAH}</td>
+        <td   width="70%"><input name="nama_ayah" type="text"  value="{VNAMA_AYAH}" size="50" maxlength="128"/></td>
+      </tr>
+      <tr align="left" class="nyumput"> 
+        <td colspan="2" class="label">{IDCARD_AYAH}</td>
+        <td   width="70%"><input name="idcard_ayah" type="text"  value="{VIDCARD_AYAH}" size="50" maxlength="64"/></td>
+      </tr>
+      <tr align="left" class="nyumput"> 
+        <td colspan="2" class="label">{JOB_AYAH}</td>
+        <td   width="70%">
+            {CBJOBAYAH}
+            <input type="text" name="job_ayah_text" id="job_ayah_text" value="{VJOBAYAH}" style="display: {DJAYAH}; width: 300px;" /> 
+        </td>
+      </tr>
+      <tr align="left" class="nyumput"> 
+        <td colspan="2" class="label">{ADDR_AYAH}</td>
+        <td   width="70%"><input name="addr_ayah" type="text"  value="{VADDR_AYAH}" size="100" maxlength="256"/></td>
+      </tr>
+      
+      
+      <tr class="nyumput"> 
+        <td colspan="3" align="left" class="group"  >{BAYI_DETAIL}</td>
+      </tr>
+      <tr align="left" class="nyumput"> 
+        <td colspan="2" class="label">{GOL_DARAH}</td>
+        <td   width="70%"> <input name="gol_darah" type="text"  value="{VGOL_DARAH}" size="3" maxlength="3">        </td>
+      </tr>    
+      <tr align="left" class="nyumput"> 
+        <td colspan="2" class="label">{PANJANG}</td>
+        <td   width="70%"><input name="panjang" type="text"  value="{VPANJANG}" size="5" maxlength="4"> cm        </td>
+      </tr>
+      <tr align="left" class="nyumput"> 
+        <td colspan="2" class="label">{BERAT}</td>
+        <td   width="70%"><input name="berat" type="text"  value="{VBERAT}" size="5" maxlength="4"> gram        </td>
+      </tr>
+      <tr align="left"> 
+        <td colspan="2" class="label">BBLR *</td>
+        <td width="70%">
+          <input type="radio" name="bblr" id="bblrya" value="t" {CHKBBLRY} /> BBLR
+          <input type="radio" name="bblr" id="bblrno" value="f" {CHKBBLRN} /> Tidak BBLR
+        </td>
+      </tr>
+      <tr align="left" class="nyumput"> 
+        <td colspan="2" class="label">{LK_KEPALA}</td>
+        <td   width="70%" class="nyumput"> 
+        <input name="lkpl" type="text"  value="{VLK_KEPALA}" size="5" maxlength="4"> 
+        cm        </td>
+      </tr>
+      <tr align="left" class="nyumput">
+        <td colspan="2" class="label">{LK_DADA} </td>
+        <td  ><input name="ldada" type="text"  id="ldada" value="{VDADA}" size="5" maxlength="4">
+cm </td>
+      </tr>
+      <tr align="left" class="nyumput"> 
+        <td colspan="2" class="label">{KEL_FISIK} </td>
+        <td   width="70%"> 
+        <textarea name="kel_fisik" cols="40" rows="4" >{VKEL_FISIK}</textarea>        </td>
+      </tr>
+      <tr align="left"> 
+        <td colspan="2" class="label">Kelahiran tunggal/ kembar</td>
+        <td   width="70%">
+        <label><input type="radio" name="tunggal_kembar" value="tunggal" id="kel_tunggal" onclick="show_jml_kembar(1);" {CHK1}> Tunggal</label> &nbsp;&nbsp;
+        <label><input type="radio" name="tunggal_kembar" value="kembar" id="kel_kembar" onclick="show_jml_kembar(2);" {CHK2}> Kembar</label> &nbsp;&nbsp;
+        {CB_KEMBAR}
+        </td>
+    </tr>
+    <tr align="left"> 
+        <td colspan="2" class="label">Kelahiran tunggal/ kembar ke</td>
+        <td   width="70%"><input name="kelahiran_ke" type="text"  id="kelahiran_ke" value="{VKEL_KE}" maxlength="64" onKeyUp="return checkInput(this);"></td>
+    </tr>
+    <tr align="left"> 
+        <td colspan="2" class="label">Kelahiran Normal</td>
+        <td   width="70%"> <!--input name="kelahiran_normal" type="text"  id="kelahiran_normal" value="{VKELAHIRAN_NORMAL}" -->
+        <label><input type="radio" name="kelahiran_normal" value="spontan" id="spontan_labor1"  {SPONTN1}> Ya</label> &nbsp;&nbsp;
+        <label><input type="radio" name="kelahiran_normal" value="-" id="spontan_labor2" {SPONTN2}> Tidak</label>
+        </td>
+    </tr>
+    <tr align="left"> 
+        <td colspan="2" class="label">{{Anak Ke}}</td>
+        <td   width="70%"><input type="text" name="anak_ke" id="anak_ke" value="{VANAK_KE}" /></td>
+    </tr>
+    <tr align="left"> 
+        <td colspan="2" class="label">Kelahiran Dengan Tindakan</td>
+        <td   width="70%"> <input name="kelahiran_tdk" type="text"  id="kelahiran_tdk" value="{VKELAHIRAN_TDK}" ></td>
+    </tr>
+	  <tr align="left" class="nyumput">
+	    <td colspan="2" class="label">{APGAR_SKOR} 1 Minutes </td>
+	    <td  ><textarea name="apgar_skor" cols="40" rows="2" >{VAPGAR_SKOR}</textarea></td>
+      </tr>
+	  <tr align="left" class="nyumput"> 
+        <td colspan="2" class="label">{APGAR_SKOR} 5 Minutes </td>
+      <td   width="70%"><textarea name="apgar_skor_5" cols="40" rows="2"  id="apgar_skor_5">{VAPGAR_SKOR_5}</textarea></td>
+      </tr>
+	  <tr class="nyumput"> 
+        <td colspan="3" align="left" class="group" >Pregnant History</td>
+      </tr>
+	  <tr align="left" class="nyumput"> 
+        <td colspan="2" class="label">Gestasi</td>
+        <td   width="70%"> <input name="gestasi" type="text"  id="addr_zip" value="{VGESTASI}" maxlength="64"> 
+      week         </td>
+      </tr>
+	   <tr align="left" class="nyumput"> 
+        <td colspan="2" class="label">Pregnant G / P / A </td>
+        <td   width="70%"> <input name="pregnant_g" type="text"  id="addr_zip" value="{VPREG_G}" maxlength="64"> 
+        / 
+          <input name="pregnant_p" type="text"  id="preg_g" value="{VPREG_P}" maxlength="64"> 
+          / 
+       <input name="pregnant_a" type="text"  id="preg_g2" value="{VPREG_A}" maxlength="64"></td>
+      </tr>
+	   <tr align="left" class="nyumput"> 
+        <td colspan="2" class="label">Pregnant Complication</td>
+       <td   width="70%"> <input name="pregnant_complication" type="text"  id="addr_zip" value="{preg_complication}" maxlength="64">        </td>
+      </tr>
+	   <tr align="left" class="nyumput"> 
+        <td colspan="2" class="label">Precentace</td>
+       <td   width="70%"> <input name="precentace" type="text"  id="addr_zip" value="{vprecentace}" maxlength="64">        </td>
+      </tr>
+	   <tr align="left" class="nyumput"> 
+        <td colspan="2" class="label">Partus</td>
+       <td   width="70%"> <input name="partus" type="text"  id="addr_zip" value="{VPARTUS}" maxlength="64">        </td>
+      </tr>
+	  <tr align="left" class="nyumput"> 
+        <td colspan="2" class="label">Partus Complication</td>
+      <td   width="70%"> <input name="partus_complication" type="text"  id="addr_zip" value="{VPRATUS_COMPLICATION}" maxlength="64">        </td>
+      </tr>
+	  <tr align="left" class="nyumput"> 
+        <td colspan="2" class="label">Placenta (weight/measure/anomaly) </td>
+      <td   width="70%"> <input name="placenta_weight" type="text"  id="addr_zip" value="{VPLACENTAWEIGHT}" maxlength="64">
+        / 
+          <input name="placenta_measure" type="text"  id="placenta" value="{VPLACENTAMEASURE}" maxlength="64"> 
+        / 
+        <input name="placenta_anomaly" type="text"  id="placenta2" value="{VPLACENTAANOMALY}" maxlength="64" /></td>
+	  </tr>
+      <tr> 
+            <td colspan="2" align="left" class="group" >{{Bank Tali Pusar}}</td>
+            <td>
+                <label><input type="radio" name="is_banktalipusat" id="is_banktalipusat_t" value="t" onclick="showhide_bank_tp('t');" {CHK_BTP_T} /> {{Ya}}</label>&nbsp;&nbsp;
+                <label><input type="radio" name="is_banktalipusat" id="is_banktalipusat_f" value="f" onclick="showhide_bank_tp('f');" {CHK_BTP_F} /> {{Tidak}}</label>
+            </td>
+        </tr>
+        <tr align="left" id="show_banktalipusat1" style="display: {DISP_BTP};">
+            <td colspan="2" class="label">{TGL} / {JAM} {{Pengambilan Darah Tali Pusar}} * </td>
+            <td>
+        	<input type="text" value="{Vtgl_pengambilan_tp}" class="text_disable" name="tgl_pengambilan_tp" id="tgl_pengambilan_tp" style="width:75px;" readonly="" />
+        	<img src="images/date_picker.gif" width="16" onClick="if (''=='') return showCalendar('tgl_pengambilan_tp', 'dd-mm-y')" />&nbsp;
+            Jam : {VHH_TP} : {VII_TP}
+            </td>
+        </tr>
+        <tr align="left" id="show_banktalipusat2" style="display: {DISP_BTP};">
+            <td class="label" colspan="2">{{Dokter Kandungan / Perawat Pengambil Darah Tali Pusar}} * </td>
+            <td   width="70%"> {CB_DRBTP} </td>
+        </tr>
+        <tr align="left" id="show_banktalipusat3" style="display: {DISP_BTP};">
+            <td class="label" colspan="2">{{Nama Bank Tali Pusar}} * </td>
+            <td   width="70%"> {CB_BTP} </td>
+        </tr>
+        <tr align="left" id="show_banktalipusat4" style="display: {DISP_BTP};">
+            <td class="label" colspan="2">{{Keterangan}} </td>
+            <td   width="70%"><textarea name="ket_bank_tali_pusat" cols="40" rows="2"  id="ket_bank_tali_pusat">{VKET_BTP}</textarea></td>
+        </tr>
+         <tr> 
+            <td colspan="2" align="left" class="group" >{{Pembuatan Akte Kelahiran}}</td>
+            <td>
+                <label><input type="radio" name="is_tgl_akte" id="is_tgl_akte_t" value="t" onclick="showhide_tgl_akte('t');" {CHK_TGL_AKTE_T} /> {{Ya}}</label>&nbsp;&nbsp;
+                <label><input type="radio" name="is_tgl_akte" id="is_tgl_akte_f" value="f" onclick="showhide_tgl_akte('f');" {CHK_TGL_AKTE_F} /> {{Tidak}}</label>
+            </td>
+        </tr>
+        <tr align="left" id="showhide_tgl_akte1" style="display: {DISP_TGL};">
+            <td colspan="2" class="label">{TGL} {{Pembuatan Akte Kelahiran}} </td>
+            <td>
+          <input type="text" value="{Vtgl_akte}" class="text_disable" name="tgl_akte" id="tgl_akte" style="width:75px;" readonly="" />
+          <img src="images/date_picker.gif" width="16" onClick="return showCalendar('tgl_akte', 'dd-mm-y')" />&nbsp;
+            <!--Jam : {VHH_TP} : {VII_TP}-->
+            </td>
+        </tr>
+    </table>
+    <input name="kirim" type="button" id="kirim"  value="Simpan" onclick="chkform_addform(this);" />
+    <input name="Button" style="display:none" type="button" id="kirim"  value="{BUTTON1}" onClick="window.location.replace('?mod=lab_detail_inap&regpid={VREGPID}&pid={PIDBAYI}&from=bayi&{SID}');">
+    <input name="batal" style="display:none" type="button" id="batal" value="{BUTTON2}"  onClick="window.location.replace('?mod=rrbbl&regpid={REGPID}&pid={PID}&pidbayi={PIDBAYI}&{SID}');">
+</form>
+    
+</div>
+<!-- end detail_bayi.html -->

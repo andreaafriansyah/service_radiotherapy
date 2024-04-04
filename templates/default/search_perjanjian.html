@@ -1,0 +1,58 @@
+<!-- start search_perjanjian -->
+<script language="javascript"> function check_one_field(f) { return true; } </script>
+
+<div class="general-container">
+    
+    <h1>{TITLE}</h1>
+    <form name="form1" method="GET" action="{AHREF}" class="forms">
+        <input type="hidden" name="mod" value="perjanjian_list">
+        <header>
+            <img src="img/icons/analyze.png" alt="">
+            Search Parameter
+        </header>
+        
+        <div class="padding-10 form-bg">
+
+            <fieldset class="sxt">
+                <div>
+                    <label>Nomor RM</label>
+                    <input name="pid" type="text" id="pid" placeholder="Contoh : 00-00-01-23">
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>{NAMA}</label>
+                    <input name="keyword1" type="text" id="keyword1" placeholder="Contoh : Adam Hussein">
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>{No.HP} </label>
+                    <input name="keyword3" type="text" id="keyword3" placeholder="Contoh : 081000000000">
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>{Tgl.Lahir}</label>
+                    <input name="date_birth" type="text" id="date_birth" placeholder="Contoh : dd-mm-yyy">
+                </div>
+            </fieldset>
+            <fieldset class="thd">
+                <div>
+                    <label>{ALAMAT}</label>
+                    <input type="text" name="keyword2" placeholder="Contoh : Jalan Karawitan No. 85">
+                </div>
+            </fieldset>
+        </div>
+
+        <footer>
+            <input type="button" name="New" value="{NEW}" class="btn btn-default" onClick="window.location.replace('?mod=perjanjian_baru&cmd=janji_baru&{SID}');">
+            <input type="submit" name="Submit" value="{FIND}" class="btn btn-primary">
+        </footer>
+
+    </form>
+
+</div>
+
+
+<!-- end search_perjanjian -->

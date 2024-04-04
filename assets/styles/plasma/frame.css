@@ -1,0 +1,51 @@
+@charset "utf-8";
+/* Document Style */
+
+/* Elements */
+body { padding: 10px; margin: 0; }
+h1 { font: 1.4em "lucida grande",tahoma,verdana,arial,sans-serif; margin:0; margin-bottom: 5px; padding: 0; }
+h1 span { padding: 5px 0; margin-top: 5px; display: block; font: .45em Arial, Helvetica, sans-serif; color: #5A91D9; letter-spacing: 1px; text-transform: uppercase; border-top: 1px solid #D8E5F6; border-bottom: 1px solid #D8E5F6; }
+
+.plasmalogo { float: left; padding: 0; margin: 10px; text-align: center; }
+.clockwrap { float: right; border: 3px double #99BBE8; padding: 0; margin: 10px; text-align: center; background: #fff; }
+.clocktitle { display: block; text-transform: uppercase; font: .6em Arial, Helvetica, sans-serif; letter-spacing: 2px; padding: 2px; border-bottom: 1px solid #99BBE8; color: #4583D4; background: #DFE8F6; text-shadow: 1px 1px 0 #fff; }
+.clock { font: 1.8em Arial, Helvetica, sans-serif; padding: 0 5px; }
+
+.fadertop { background: url('fadertop.png') top center repeat-x; position: absolute; top: 0; width: 100%; height: 100px; border:2; }
+.faderbottom { background:  url('faderbottom.png') bottom center repeat-x; position: absolute; bottom: 0; width: 100%; height: 100px; border:2; }
+ul.list { padding: 0; font-family: "Palatino Linotype", "Book Antiqua", Palatino, serif; border-top: 1px solid #99BBE8; }
+ul.list li { padding: 10px; border-bottom: 1px solid #99BBE8; margin-bottom: 1px; background: #F3F6FC; }
+ul.list li div { display: block; color: #4E1C01; }
+ul.list li div.mrn { float: left; font-size: 1.5em; padding: 0; border: 3px double #99BBE8; margin-right: 10px; font-family: Arial, Helvetica, sans-serif; text-align: center; background: #fff; }
+ul.list li div.name { font-size: 1.8em; letter-spacing: 2px; color: #014FA2; text-shadow: 1px 1px 0 #eee; }
+ul.list li div.room { font-size: .7em; text-transform: uppercase; letter-spacing: 2px; font-family: Arial, Helvetica, sans-serif; padding: 4px; text-shadow: 1px 1px 0 #ccc }
+ul.list li div.doctor { font-size: 1.2em; font-family: Arial, Helvetica, sans-serif; padding: 4px 0; }
+ul.list li div.clear { clear: both; }
+ul.list li div span { color: #FA5E00; }
+ul.list li div span.mrntitle { font-size: .4em; display: block; padding: 5px 10px; border-bottom: 1px solid #99BBE8; text-transform: uppercase; background: #DFE8F6; color: #4583D4; text-shadow: 1px 1px 0 #fff; letter-spacing: 4px; }
+ul.list li div span.mrnnumber { padding: 10px; display: block; }
+ul.list li div span.room { padding-left: 2px; font-weight: bold; }
+ul.list li div span.date { font-weight: bold; }
+ul.list li div span.doctor { color: #0167D4; }
+
+ul.antrian { padding: 10px; font-family: Arial, Helvetica, sans-serif;  }
+ul.antrian li { background: #DFE8F6; border: 3px double #99BBE8; padding: 20px; margin: 10px; float: left; width: 420px; -moz-box-shadow: 0 0 5px #999; -webkit-box-shadow: 0 0 10px #999; box-shadow: 0 0 10px #999; -moz-border-radius: 5px; -webkit-border-radius: 5px; }
+ul.antrian li span { display: block; }
+ul.antrian li span.doctor { font-size: 1.2em; padding: 10px 0; padding-bottom: 20px; color: #014FA2; border-bottom: 1px solid #99BBE8; text-shadow: 1px 1px 0 #ccc; }
+ul.antrian li span.poly { padding: 10px; color: #FA0008; background: #ebebeb; border: 1px solid #99BBE8; border-top: 1px solid #fff; font-weight: bold;text-shadow: 1px 1px 0 #ccc; }
+ul.antrian li span.time { float: right; letter-spacing: 2px; color: #FA5E00; }
+ul.antrian li span.que { padding: 15px 0; border-bottom: 1px solid #99BBE8; }
+
+.fmarq { background: #fff; border: 3px double #99BBE8; padding: 2px 5px; margin: 0 10px; letter-spacing: 5px; text-transform: uppercase; font: 1.5em Arial, Helvetica, sans-serif; font-weight: bold; color: #0167D4; }
+
+
+ul#quetick						{margin: 0; width:100%; float:left}
+ul#quetick li					{float: left; width: 50%; overflow: hidden; background: #FBFBFB;}
+ul#quetick li .wrapper 			{margin: 10px; padding: 0; border: 3px double #9CBAE2;}
+ul#quetick li .wrapper .doc		{height: 75px; display: block; font-family: Arial, Helvetica, sans-serif; line-height: 1.6em; font-size:20px; color:#000066; background: #DFE8F6; padding: 20px; padding-bottom: 0; border: 1px solid #fff; border-bottom: 1px solid #AEC9ED; }
+ul#quetick li .wrapper .poly	{display: block; font-size: 1.2em; font-family: Bebas;text-transform: uppercase; padding: 5px; color: #DF0101; background: #F3F6FC; border: 1px solid #fff; border-bottom: 1px solid #AEC9ED; }
+ul#quetick li .wrapper .poly .polywr	{ background: #FFFFFF; padding: 10px 15px; }
+ul#quetick li .wrapper .poly .time { float: right; }
+ul#quetick li .wrapper .poly .dept { display: inline-block; }
+ul#quetick li .wrapper .que		{font-size: 1.2em; font-family: Bebas; display: block; margin: 20px; padding: 5px 0; text-transform: uppercase; letter-spacing: 1px; }
+ul#quetick li .wrapper .que span{display: inline-block; width: 50px;}

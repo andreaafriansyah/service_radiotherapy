@@ -1,0 +1,218 @@
+<!-- start report_company_tagihan_perawatan.html -->
+<script language="JavaScript">
+function printPage() 
+{ 	
+	document.getElementById('divButtons').style.display='none'; 
+	document.getElementById('show_bank').style.display='none';
+	document.getElementById('show_bank2').style.display='';
+	window.print();
+	document.getElementById('show_bank').style.display='';
+	document.getElementById('show_bank2').style.display='none';
+	document.getElementById('divButtons').style.display='';
+} 
+
+function actPrint(f)
+{
+	document.getElementById('print').value = 'yes';
+	//f.submit();
+    printPage() ;
+}
+</script>
+<script type="text/javascript">
+$(function(){
+        // Check the initial Poistion of the Sticky Header
+        var stickyHeaderTop = $('.print_function').offset().top;
+
+        $(window).scroll(function(){
+                if( $(window).scrollTop() > stickyHeaderTop ) {
+                        $('.print_function').css({position: 'fixed', top: '1px', width: '100%'});
+                } else {
+                        $('.print_function').css({position: 'static', top: '1px', width: '100%'});
+                }
+        });
+  });
+
+	function gantibank(){
+
+var bank		= document.getElementById('bank').value;	
+	if(bank=='BANK MANDIRI'){
+
+		document.getElementById('no_rekening').innerHTML=': {VBANK2}';
+		document.getElementById('nama_bank').innerHTML=': {NB2}';
+	
+	}else if (bank=='BCA'){
+		document.getElementById('no_rekening').innerHTML=': {NR}';	
+		document.getElementById('nama_bank').innerHTML=': {NB}';
+		
+	
+	}else if (bank=='CIMB NIAGA'){
+
+		$("#cabang").html("{NIABRANC}")			
+		$("#rek").html("{NIAACCNUM}")			
+		$("#per").html("{NIAARCOM}")			
+	
+	}
+
+	}
+  </script>
+<style>
+  .print { margin-top: 4cm; }
+  .print td { line-height:  1.1em; font-family: Calibri; font-size: 1.2em; text-align: justify; }
+  .print td td { font-size: 1em; }
+  .print input[type="text"], .print textarea { font-family: Calibri!important; font-size: 1em; line-height: 1em; padding: 0; margin: 2px 0; border: 1px dotted #ccc; }
+  .print input[type="text"].temp { font-family: Calibri!important; font-size: 1em; line-height: 1em; padding:  0; margin: 0; }
+</style>
+<style media="print">
+  .print input[type="text"], .print textarea { border: none; }
+</style> 
+<div class="print_function" id="divButtons" style="margin: 0;">   
+<form name="frm" id="frm" action="?mod=report_company_bill_popup&cmd=report_company_tagihan_perawatan&regpid={vregpid}&d_s={d_s}&m_s={m_s}&y_s={y_s}&d_e={d_e}&m_e={m_e}&y_e={y_e}&is_paid=false&ifirm_id={vifirm_id}&bill={AMOUNT}&patient={NP}&{sid}" method="post">     
+    <input type="button" value="Print" onclick="actPrint(this.form);" />
+    <input type="button" value="Close" onclick="JavaScript:window.close();" /> 
+    <input type="hidden" name="print" id="print" value="" />
+</form>
+</div>
+
+<div  class="print">
+<table width="100%">
+  <tr>
+    <td colspan="2">{VCITY}, {VNOW}</td>
+  </tr>
+  <tr>
+    <td width="15%">Nomor<span style="float: right; font-style: normal;">:</span></td>
+    <td><input type="text" value="{NO}" class="temp"></td>
+  </tr>
+  <tr>
+    <td>Lampiran<span style="float: right; font-style: normal;">:</span></td>
+    <td>{LMP}</td>
+  </tr>
+  <tr>
+    <td>Hal<span style="float: right; font-style: normal;">:</span></td>
+    <td>{HAL}</td>
+  </tr>
+  <tr>
+    <td>&nbsp;</td>
+    <td>Kepada Yth,</td>
+  </tr>
+  <tr>
+    <td>&nbsp;</td>
+    <td>{VFIRM_NAME}</td>
+  </tr>
+  <tr>
+    <td>&nbsp;</td>
+    <td>{ALM}</td>
+  </tr>
+  <tr>
+      <td>&nbsp;</td>
+      <td>
+          Dengan Hormat, <br />
+          Bersama dengan surat ini kami kirimkan surat tagihan perawatan selama di {RSNAME} atas nama : 
+      </td>
+  </tr>
+  <tr>
+      <td>&nbsp;</td>
+      <td style="padding: 0;">
+
+        <table width="100%">  
+          <tr>
+            <td width="20%">Nama</td>
+            <td>: {NPEG}</td>
+          </tr>
+	  <tr>
+            <td width="20%">Nomor Kartu</td>
+            <td>: {NOPEG}</td>
+          </tr>
+          <!--tr>
+            <td>Nama Pasien </td>
+            <td>{NP}</td>
+          </tr>
+          -->
+          <tr>
+            <td>Umur</td>
+            <td>: {UMR}</td>
+          </tr>
+          <!--
+          <tr>
+            <td>Hub. Keluarga </td>
+            <td>{HK}</td>
+          </tr>
+          -->
+          <tr>
+            <td>Tgl. Perawatan </td>
+            <td>: {TGLP}</td>
+          </tr>
+          <tr>
+            <td>Kelas</td>
+            <td>: {KLS}</td>
+          </tr>
+          <tr>
+            <td>Jaminan</td>
+            <td>: {JAMINAN}</td>
+          </tr>
+        </table>
+
+      </td>
+  </tr>
+  <tr>
+      <td>&nbsp;</td>
+      <td>
+          Sesuai dengan surat jaminan yang disampaikan kepada kami, telah dilakukan pelayanan perawatan kesehatan atas nama yang bersangkutan dengan jaminan yang dikeluarkan perusahaan dengan total tagihan Rp. {AMOUNT} <i>( {TERBILANG} rupiah )</i>, dengan rincian terlampir. 
+      </td>
+  </tr>
+  <tr>
+      <td>&nbsp;</td>
+      <td>Pembayaran dapat dilakukan hanya dengan petugas yang ditentukan oleh {RSNAME} dengan membawa surat tugas atau dapat juga mentransfer ke Acc kami : </td>
+  </tr>
+  <tr>
+      <td>&nbsp;</td>
+      <td style="padding: 0;">
+
+        <table width="100%">
+	  <!--<tr>
+            <td width="20%">Nama Bank </td>
+            <td>: {NB}</td>
+          </tr>-->
+          <tr id="show_bank">
+              <td width="25%">Nama Bank</td>
+              <td colspan="2" >: {VBank_Account} </td>
+		  </tr>
+          <tr id="show_bank2" style="display:none">
+              <td width="25%">Nama Bank</td>
+              <td colspan="2" id="nama_bank">: {NB}</td>
+		  </tr>
+          <tr>
+            <td >No. Rekening </td>
+            <td id="no_rekening">: {NR}</td>
+          </tr>
+          <tr>
+            <td>Atas Nama </td>
+            <td id="company_rek">: {AN} </td>
+          </tr>
+          <tr>
+            <td>Bank Code</td>
+            <td>: {BANKCODE}</td>
+          </tr>
+        </table>
+
+      </td>
+  </tr>
+  <tr>
+      <td>&nbsp;</td>
+      <td>Mohon bukti pembayaran / transfer agar dikirimkan kepada Bagian Keuangan {RSNAME} atau di {COMPANY_FAX}, maksimal 3 hari setelah pembayaran dilakukan. Harap dicantumkan dengan lengkap : Nomor kwitansi dan nominal yang dibayar.</td>
+  </tr>
+  <tr>
+      <td>&nbsp;</td>
+      <td>Atas kepercayaan dan kerjasamanya, diucapkan terima kasih.</td>
+  </tr>
+  <tr>
+      <td>&nbsp;</td>
+      <td>
+          <div style="width: 200px; margin: 10px; float: right; text-align: center;">            {RSNAME}<br /><br /><br /><br />
+            <u><strong>{VNAME}</strong></u><br />
+            {VJABATAN}  
+          </div>
+      </td>
+  </tr>
+</table>
+</div>
+<!-- end report_company_tagihan_perawatan.html -->

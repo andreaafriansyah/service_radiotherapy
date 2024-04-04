@@ -1,0 +1,262 @@
+<!-- START: overview_ledger_search.html -->
+
+<script type="text/javascript" src="assets/scripts/jquery.chainedSelects.js"></script>
+<link rel="stylesheet" href="templates/v5/js/plugin/select2/css/select2.min.css">
+<script src="templates/v5/js/plugin/select2/js/select2.min.js"></script>
+<style type="text/css">
+    .select2-container { width: 100% !important; }
+
+    form fieldset div span { padding: 0px 0; margin:0px 0; }
+
+    .select2-container--default .select2-selection--single { padding-left: 5px !important; }
+
+    .select2-results { font-size: 80%; }
+</style>
+
+<script type="text/javascript">
+  $(document).ready(function ()
+  {
+        $( "#coaid" ).select2();
+        $( "#coaid2" ).select2();
+        $( "#doctor_id" ).select2();
+        $( "#kode_supp" ).select2();
+        $( "#ifirm_id" ).select2();
+        $( "#gttid" ).select2();
+        $( "#dccid" ).select2();
+
+        change_subledger('');
+    });
+
+  function cari_noreg ()
+  {
+    NewWindow('?mod=accounting_noheader&cmd=popup_cari_noreg', 'popup_cari_noreg', 900, 500, 'yes');
+  }
+
+  function tambahNoreg (noreg, regpid)
+  {
+    $('#no_reg').val(noreg);
+    $('#regpid').val(regpid);
+  }
+
+  function fungsiTampil (tipe, frm)
+  {
+    // wajib milih range coa
+    // if (!checkBlank(frm.coaid)) return false;
+    // if (!checkBlank(frm.coaid2)) return false;
+
+    if (frm.coaid.value == '')
+    {
+      alert('Kolom Dari COA Belum Dipilih');
+      return false;
+    }
+
+    if (frm.coaid2.value == '')
+    {
+      alert('Kolom Sampai COA Belum Dipilih');
+      return false;
+    }
+
+    // buat parsing ke pop up
+    var list    = '?mod=accounting_noheader&cmd=overview_bs_list&subledger='+frm.subledger.value;
+    var startdate   = '&startdate='+frm.startdate.value;
+    var enddate   = '&enddate='+frm.enddate.value;
+    var coaid     = '&coaid='+frm.coaid.value;
+    var coaid2    = '&coaid2='+frm.coaid2.value;
+    var rtype     = '&rtype='+$('input[name=rtype]:checked').val();
+    var rtype2    = '&rtype2='+$('input[name=rtype2]:checked').val();
+    var is_posted   = '&is_posted='+frm.is_posted.value;
+    var jurnal_tipe = '&jurnal_tipe='+frm.jurnal_tipe.value;
+    var urlnya    = list+startdate+enddate+coaid+coaid2+rtype+rtype2+is_posted+jurnal_tipe;
+
+    var gttid = frm.gttid.value;
+    if (gttid != '') urlnya = urlnya+'&gttid='+gttid;
+
+    var gcode = frm.gcode.value;
+    if (gcode != '') urlnya = urlnya+'&gcode='+gcode;
+
+    var doctor_id = frm.doctor_id.value;
+    if (doctor_id != '') urlnya = urlnya+'&doctor_id='+doctor_id;
+
+    var no_reg = frm.no_reg.value;
+    if (no_reg != '') urlnya = urlnya+'&no_reg='+no_reg;
+
+    var regpid = frm.regpid.value;
+    if (regpid != '') urlnya = urlnya+'&regpid='+regpid;
+
+    var dccid = frm.dccid.value;
+    if (dccid != '') urlnya = urlnya+'&dccid='+dccid;
+
+    var did = frm.did.value;
+    if (did != '') urlnya = urlnya+'&did='+did;
+
+    var ifirm_id = frm.ifirm_id.value;
+    if (ifirm_id != '') urlnya = urlnya+'&ifirm_id='+ifirm_id;
+
+    var kode_supp = frm.kode_supp.value;
+    if (kode_supp != '') urlnya = urlnya+'&kode_supp='+kode_supp;
+
+    if (tipe == 'html')
+      popFullScreen(urlnya+'&{SID}');
+    else if (tipe == 'excel')
+      window.location.replace(urlnya+'&is_excel=1&{SID}');
+    else if (tipe == 'csv')
+      window.location.replace(urlnya+'&is_excel=1&is_csv=1&{SID}');
+  }
+
+  function change_subledger (tipe)
+  {
+    MWJ_findObj('td_doctor_id').style.display = 'none';
+    MWJ_findObj('td_kode_supp').style.display = 'none';
+    MWJ_findObj('td_ifirm_id').style.display = 'none';
+    MWJ_findObj('td_regpid').style.display = 'none';
+
+      if (tipe != '')
+        MWJ_findObj('td_'+tipe).style.display = '';
+
+      return true;
+  }
+</script>
+
+<form name="frm" id="frm" method="POST" action="?mod=accounting&cmd=overview_bs&{SID}" class="forms">
+  <header>{{Overview Ledger}}</header>
+
+  <div class="form-bg padding-10">
+        <fieldset class="thd">
+            <div>
+                <label class="float-fix">{{Periode Tanggal}}</label>
+                <input class="float" style="width: 38%; text-align: center;" type="text" name="startdate" id="startdate" value="{VSTGL}" readonly="" />
+                <span class="float append fas fa-calendar-alt" onclick="return showCalendar('startdate', 'dd-mm-y');"></span>
+                <span class="float" style="margin: 0 5px;">S/D</span>
+                <input class="float" style="width: 38%; text-align: center;" type="text" name="enddate" id="enddate" value="{VETGL}" readonly="" />
+                <span class="float append fas fa-calendar-alt" onclick="return showCalendar('enddate', 'dd-mm-y');"></span>
+            </div>
+        </fieldset>
+
+        <fieldset class="thd">
+            <div>
+                <label>{{Tipe Transaksi}}</label>
+                {cb_tipe_trans}
+            </div>
+        </fieldset>
+
+        <fieldset class="thd">
+            <div>
+                <label>{{Cost Center}}</label>
+                {cb_costc}
+            </div>
+        </fieldset>
+        <fieldset class="fixed"></fieldset>
+        <fieldset class="hlf">
+            <div>
+                <label>{{Dari COA}}</label>
+                {daricoa}
+            </div>
+        </fieldset>
+
+        <fieldset class="hlf">
+            <div>
+                <label>{{Sampai COA}}</label>
+                {sampaicoa}
+            </div>
+        </fieldset>
+        <fieldset class="fixed"></fieldset>
+
+        <fieldset class="fot">
+            <div>
+                <label>{{Tipe Voucher}}</label>
+                {cb_tipe_voucher}
+            </div>
+        </fieldset>
+        <fieldset class="fot">
+            <div>
+                <label>{{Status Posting}}</label>
+                {cb_post}
+            </div>
+        </fieldset>
+        <fieldset class="fot">
+            <div>
+                <label>{{Tipe Jurnal}}</label>
+                {cb_tipe_jurnal}
+            </div>
+        </fieldset>
+        <fieldset class="fot">
+            <div>
+                <label>{{Jenis Subledger}}</label>
+                <select name="subledger" onChange="return change_subledger(this.value);">
+          <option></option>
+          <option value="doctor_id">{{Dokter}}</option>
+          <option value="kode_supp">{{Supplier}}</option>
+          <option value="ifirm_id">{{Perusahaan Penjamin}}</option>
+          <option value="regpid">{{Registrasi Pasien}}</option>
+        </select>
+            </div>
+        </fieldset>
+        <fieldset class="fot">
+            <div>
+                <label>{{Tipe Laporan}}</label>
+                <span>
+                  <input type="radio" name="rtype2" id="rtype2" value="fast" {rtype2_fast} />&nbsp;{{Without Beginning Balance (Faster)}}
+                  <br>
+                  <input type="radio" name="rtype2" id="rtype2" value="slow" {rtype2_slow} />&nbsp;{{With Beginning Balance (Slow)}}
+                </span>
+            </div>
+        </fieldset>
+
+        <fieldset class="" id="td_doctor_id">
+            <div>
+                <label>{{Dokter}}</label>
+                {cb_doktor}
+            </div>
+        </fieldset>
+
+        <fieldset class="" id="td_kode_supp">
+            <div>
+                <label>{{Supplier}}</label>
+                {cb_supplier}
+            </div>
+        </fieldset>
+
+        <fieldset class="" id="td_ifirm_id">
+            <div>
+                <label>{{Penjamin}}</label>
+                {cb_penjamin}
+            </div>
+        </fieldset>
+
+        <fieldset class="" id="td_regpid">
+          <div>
+            <label class="float-fix">{{Noreg Pasien}}</label>
+          <input type="hidden" name="regpid" id="regpid" value="{regpid}" />
+            <input class="float" style="width: 75%;" type="text" name="no_reg" id="no_reg" value="{no_reg}" />
+            <span class="float fas fa-search append" onclick="cari_noreg();"></span>
+          </div>
+        </fieldset>
+
+        <fieldset class="" style="display: none;">
+          <div>
+            <label>{{Cost Category}}</label>
+          {cb_costcat}
+          </div>
+        </fieldset>
+
+        <!--
+        <fieldset class="">
+          <div>
+            <label>{{Tipe Laporan}}</label>
+          <span>
+            <input type="radio" name="rtype" id="rtype" value="simple" {rtype_simple} />&nbsp;{{Simple}}
+            <input type="radio" name="rtype" id="rtype" value="detail" {rtype_detail} />&nbsp;{{Detail}}
+          </span>
+          </div>
+        </fieldset>
+      -->
+    </div>
+
+  <footer>
+    <input class="btn btn-primary" type="button" name="brnhtml" value="{{Tampil}}" onClick="fungsiTampil('html', frm);" />
+    <input class="btn btn-default" type="button" name="brnexcel" value="{{Simpan Ke Excel (Terstruktur, ukuran berkas besar)}}" onClick="fungsiTampil('excel', frm);" />
+    <input class="btn btn-default" type="button" name="brncsv" value="{{Simpan Ke CSV (Tidak Terstruktur, ukuran berkas kecil)}}" onClick="fungsiTampil('csv', frm);" />
+  </footer>
+</form>
+
+<!-- END: overview_ledger_search.html -->

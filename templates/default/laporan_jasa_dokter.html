@@ -1,0 +1,113 @@
+<!-- start laporan_jasa_dokter.html-->
+<div class="general-container">
+      
+    <form name="frm" action="?mod=rekap_ap_dokter&cmd=laporan_jasa_dokter&act=cari" method="post" style="{DISPFORM}" class="forms">
+        <header>{TITLE}</header>
+        <div class="padding-10 form-bg">
+            <fieldset class="fth">
+                <div>
+                    <label class="float-fix">{{Periode Pembayaran ( Billing )}}</label>
+                    <input class="float" style="width: 30%;" type="text" id="mydate1" name="mydate1" value="{MYDATE1}" maxlength="10" size="10">
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('mydate1', 'dd-mm-y')"></span>
+                    <span class="float"></span>
+                    <span class="float" style="margin: 5px 10px;">{sampai}</span>
+                    <input class="float" style="width: 30%;" type="text" id="mydate2" name="mydate2" value="{MYDATE2}" maxlength="10" size="10">
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('mydate2', 'dd-mm-y')"></span>
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>Dokter</label>
+                    {CMBDOKTER}
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>Status AP</label>
+                    {CMBSTATUS}
+                </div>
+            </fieldset>
+	    <fieldset class="sxt">
+                <div>
+                    <label>Rekap</label>
+                    <span>
+                        <input name="is_rekap" type="radio" value="t" {CHKREKAP1} /> ya 
+                        <input name="is_rekap" type="radio" value="f" {CHKREKAP2} /> Tidak
+                    </span>
+                </div>
+            </fieldset>
+	    <fieldset class="sxt">
+                <div>
+                    <label>Jaminan Pasien</label>
+                    {CMBPENJAMIN}
+                </div>
+            </fieldset> 
+        </div>
+        <footer>
+            <div class="left"><input class="btn btn-default" name="view" type="button" value="Ekspor Ke Excel" onclick="frm.action = '?mod=rekap_ap_dokter_nomenu&cmd=laporan_jasa_dokter&act=cari&xls=yes'; frm.submit();"></div>
+            <input class="btn btn-primary" name="view" type="submit" value="Cari" onclick="frm.action = '?mod=rekap_ap_dokter&cmd=laporan_jasa_dokter&act=cari';">
+        </footer>
+    </form>
+
+
+    <table width="100%" class="typ1 strp">
+        <div class="header">{TITLE} {periode}</div>
+        <thead class="multi-header">
+    	<tr>
+        	<th rowspan="2">Dokter</th>
+        	<th rowspan="2">No Reg</th>
+        	<th rowspan="2">No RM</th>
+        	<th rowspan="2">Pasien</th>
+		<th rowspan="2">Jaminan Pasien</th>
+        	<th rowspan="2">Tgl Bill</th>
+        	<th rowspan="2">No Bill</th>
+        	<th rowspan="2">Total Bill</th>
+        	<th rowspan="2">Gross</th>
+        	<th rowspan="2">Jasa DR</th>
+        	<th colspan="2">AP Dokter</th>
+        	<th colspan="2">AP Dokter Payment</th>
+       	</tr>
+    	<tr>
+    	  <th>Invoiced</th>
+    	  <th>Not Invoiced</th>
+    	  <th>Paid</th>
+    	  <th>Not Paid</th>
+        </tr>
+        </thead>
+        <tbody>
+        <!-- BEGIN DYNAMIC BLOCK: row -->   
+    	<tr>
+        	<td>{Dokter}</td>
+        	<td>{No Reg}</td>
+        	<td>{No RM}</td>
+        	<td>{Pasien}</td>
+		<td>{vpenjamin}</td>
+        	<td width="80" align="center">{Tgl Bill}</td>
+        	<td>{nobill}</td>
+        	<td align="right">{Biaya}</td>
+        	<td align="right">{gross}</td>
+        	<td align="right">{Jasa DR}</td>
+        	<td align="right" width="80">{invoice}</td>
+        	<td align="right" width="80">{notinvoice}</td>
+        	<td align="right" width="80">{paid}</td>
+        	<td align="right" width="80">{notpaid}</td>
+       	</tr>
+        {TOTPERDOKTER}
+        <!-- END DYNAMIC BLOCK: row --> 
+        </tbody>
+        <tfoot>    
+    	<tr class="green">
+    	  <td colspan="7" align="right"><strong>TOTAL</strong></td>
+    	  <td align="right"><strong>{TBiaya}</strong></td>
+    	  <td align="right"><strong>{Tgross}</strong></td>
+    	  <td align="right"><strong>{Tjasa}</strong></td>
+    	  <td align="right"><strong>{Tinvoice}</strong></td>
+          <td align="right"><strong>{Tnotinvoice}</strong></td>
+    	  <td align="right"><strong>{Tpaid}</strong></td>
+          <td align="right"><strong>{Tnotpaid}</strong></td>
+        </tr>
+        </tfoot>
+    </table>
+
+</div>
+<!-- end laporan_jasa_dokter.html-->

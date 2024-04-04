@@ -1,0 +1,32 @@
+<!-- start sms_group_search.html --> 
+<script language="JavaScript" type="text/javascript">
+<!--
+function submit_search_user()
+{
+	pattern = document.frm_user_search.search_user_pattern.value;
+	window.opener.location.replace('?mod=sms_group&sms_id={VSMSID}&pattern='+ pattern +'&is_replace=1&{SID}');
+	return false;
+}
+-->
+</script>
+<table   cellspacing="0" width="100%">
+<tr> 
+<td><h3><img src="images/h3button.png" align="absmiddle" height="13" width="13"> 
+Cari User<hr></h3></td>
+</tr>
+</table>
+<form action="?mod=sms&cmd=search_pegawai&{SID}" method="post" name="frm_user_search">
+  <table   cellspacing="0" class="daftarView">
+    <tr class="daftarViewTRTD"> 
+      <th colspan="2">Cari User</td>
+    </tr>
+    <tr> 
+      <td >No HP /Nama/Jabatan &nbsp;</td>
+      <td >&nbsp;<input name="search_user_pattern" type="text" id="search_user_pattern" size="25" onKeyPress="if(event.keyCode == 13){submit_search_user(); return false;}"></td>
+    </tr>
+  </table>
+  <br />
+  <input name="submit" type="button" class="button" id="submit" value="&nbsp;Cari&nbsp;" onClick="submit_search_user(); return false;" />
+  <input class="button" type="button" name="Button2" value="Tutup" onClick="window.close();">
+</form>
+<!-- end sms_group_search.html -->

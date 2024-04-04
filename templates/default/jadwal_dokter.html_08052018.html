@@ -1,0 +1,111 @@
+<!-- start jadwal dokter -->
+<script language="javascript">
+function pilih_jadwal(did,dsid,doctor_id)
+{
+	var frm = window.opener.document.frm;
+	selectCombo(frm.did,did);
+	selectCombo(frm.dsid,dsid);
+	selectCombo(frm.doctor_id,doctor_id);
+	window.close();
+	return false;
+}
+function show_schedule(doc_id,did,dsid,isperj)
+{
+	frm.action += "doc_id=" + doc_id;
+	frm.action += "&did=" + did;
+	frm.action += "&dsid=" + dsid;
+	frm.action += "&is_perj=" + isperj;
+	frm.submit();
+}
+function check_the_blank()
+{
+	/*
+	if(frm.did.value=='' && frm.keyword.value=='')
+	{
+		window.alert('Harap pilih departemen');
+		return false;
+	}
+	*/
+	return true;
+}
+
+function on_pilih(dari,pid,day,month,year,doc_id,did,dsid,sid,hours,minutes)
+{
+	alert(dari);
+	return false;
+	window.opener.location.replace('?mod=' + dari + '&pid=' + pid + '&d=' + day + '&m=' + month + '&y=' + year + '&doctor_id=' + doc_id + '&did=' + did + '&dsid=' + dsid + '&' + sid + '&h=' + hours + '&i=' + minutes);
+	window.close();
+}
+</script>
+<style type="text/css">
+    #datesel table { width: 100%; border-collapse: collapse; }
+    #datesel table td { border: 1px solid #ccc; vertical-align: middle; }
+    #datesel select { float: left; width: 50%; }
+</style>
+<div class="general-container" style="margin: 2px;">
+
+    <form class="forms clear" name="frm" id="frm" method="POST" enctype="multipart/form-data" action="?mod={VMOD}&numday={VNUMDAY}&currYear={YEAR}&currMonth={MONTH}&currDay={DAY}&pid={PID}&is_perj={IS_PERJ}&from={VFROM}&mode={MODE}&peid={PEID}&{VJAMIN}" onSubmit="return check_the_blank();">
+        <input type="hidden" name="is_perj" value="{IS_PERJ}" />
+        <header>
+            <div class="search-toggle">
+                {VTGL}
+            </div>
+            Cari & Pilih {Jadwal_Dokter_Harian}
+        </header>
+        <div class="padding-10 form-bg">
+
+            <fieldset class="hlf">
+
+                <fieldset class="hlf">
+                    <div>
+                        <label>{Departemen}</label>
+                        {VDEPT}
+                    </div>
+                </fieldset>
+                <fieldset class="hlf">
+                    <div>
+                        <label class="float-fix">Dokter</label>
+                        <input name="keyword" class="float" style="width: 88%;" type="text"  id="keyword3" value="{VKEYWORD}" />
+                        <button name="do_submit2" class="float fas fa-search append" id="do_submit3" value="{Cari}" /></button>
+                    </div>
+                </fieldset>
+
+                <fieldset>
+                    <div id="datesel">
+                        <!-- <label>{Pilih_Tanggal}</label> -->
+                        {KALENDER}
+                    </div>
+                </fieldset>
+
+            </fieldset>
+
+            <fieldset class="hlf">
+                <div style="height: 327px; margin-top: 23px; overflow: auto; border-top: 1px solid #ccc; border-bottom: 1px solid #ccc;">
+                    <table width="100%" class="typ4 strp">
+                    <!-- BEGIN DYNAMIC BLOCK: row_dok -->
+                    <tr>
+                      <td>
+                        <a href="#" onClick="{QUECLICK}">{VRES_DOK}</a>
+                      </td>
+                      <td>{VDEPTNAME}</td>
+                      <td>{VWHOUR} </td>
+                    </tr>
+                    <!-- END DYNAMIC BLOCK: row_dok -->
+                    </table>
+                </div>
+
+            </fieldset>
+
+        </div>
+        <footer>
+            {BUTTON}
+        </footer>
+    </form>   
+
+    <!-- BEGIN DYNAMIC BLOCK: row1 -->
+    <!-- BEGIN DYNAMIC BLOCK: row2 -->
+    <!-- END DYNAMIC BLOCK: row2 -->
+    <!-- END DYNAMIC BLOCK: row1 -->
+
+</div>
+<!-- start jadwal dokter -->

@@ -1,0 +1,30 @@
+<!-- start operasi_room_list.html -->
+
+<table width="100%"    >
+  <tr>
+    <td ><img src="images/documents.gif" width="16" height="17" align="absmiddle"> 
+      {LIST}</td>
+  </tr>
+</table>
+<br>
+<div class="listing">
+<table width="100%"   >
+  <thead> 
+    <th width="5%" align="center">{NO}</th>
+    <th width="30%" align="center">{ROOM_NAME}</th>
+    <th width="65%" align="center">{ROOM_LOCATION}</th>
+  </thead>
+  <!-- BEGIN DYNAMIC BLOCK: room -->
+  <tr>
+	    <td align="center">{VNO}</td>
+    <td width="20%" class="spec1" align="center"><a href="?mod=operasi_assign_room&orrid={VORRID}&{SID}">{VROOM_NAME}</a></td>
+    <td align="center">{VROOM_LOCATION}</td>
+  </tr> 
+   <!-- END DYNAMIC BLOCK: room -->
+  <tfoot> 
+    <td colspan="3" align="right">&nbsp;{PREVNEXT}&nbsp;</td>
+  </tfoot>
+</table>
+</div>
+<input type="button" name="add" value="Add"  onClick="window.locationClick='?mod=operasi_assign_room&{SID}'"> 
+<!-- end operasi_list.html -->

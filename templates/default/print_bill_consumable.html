@@ -1,0 +1,102 @@
+<!-- start : print_bill_consumable.html -->
+	<link href="images/tprint_3.css" rel="stylesheet" type="text/css">
+	<link href="images/tprint_real_bill.css" rel="stylesheet" type="text/css" media="print">
+		
+<!-- Dudun Edit -->
+<div id="boundwrap">
+	<div id="contentprt">
+		<table width="100%"  align="center"  cellspacing="0">
+			<tr align="center">
+				<td>
+					<h2 style="border: none;"><u>{INVOICE PEMBAYARAN}<span style="display: block;">{NOREG}</span></u></h2>
+				</td>
+			</tr>
+			<tr align="center">
+				<td>&nbsp;</td>
+			</tr>
+			<tr>
+			<td>
+			<div class="patientinfo_nb">
+			<!-- BEGIN DYNAMIC BLOCK: atas -->
+				<table width="100%"  cellspacing="0" >
+					<tr>
+						<th align="left"><b>MRN</b></th>
+						<td align="left">:&nbsp;{NOPID}</td>
+						<th width="17%" align="left"><b>Reg. Date</b></th>
+						<td width="30%">:&nbsp;{REGDATE}</td>
+					</tr>
+					<tr>
+						<th align="left"><b>Name</b></th>
+						<td align="left">:&nbsp;{NAMA}</td>
+						<th align="left"><b>Age</b></th>
+						<td>: {VUMUR}</td>
+					</tr>
+					<tr>
+						<th align="left"><b>Insurer</b></th>
+						<td>: 
+							<!-- BEGIN DYNAMIC BLOCK: rowPasienFirm -->{P_FIRMNAME}&nbsp;
+							<!-- END DYNAMIC BLOCK: rowPasienFirm -->						</td>
+						<th align="left"><b>Doctor</b></th>
+						<td>: {DOKTER}</td>
+					</tr>
+					<tr>
+						<th align="left"><b>Address</b></th>
+						<td colspan="3">: {ADDR}</td>
+					</tr>
+					<tr>
+					  <th align="left">&nbsp;</th>
+					  <td colspan="3">&nbsp;</td>
+				  </tr>
+				</table>
+			<!-- END DYNAMIC BLOCK: atas -->
+			</div>
+			</td>
+		</table>
+	  <div id="itemlist_nb">
+		<table width="100%"  align="center"   class="invhdr">
+			<tr>
+				<td><span style="text-transform: uppercase"><b>{DESC}</b></td>
+				<td colspan="-1" align="center">{UNIT}</td>
+				<td width="5%" colspan="-1">&nbsp;</td>
+				<td align="right" width="25%">{TOTAL}</td>
+			</tr>
+			<tr> 
+				<td colspan="4"><span style="padding-left: 10px;">Biaya Obat dan Alkes Perawatan</span></td>
+			</tr>
+			<!-- BEGIN DYNAMIC BLOCK: row_obt -->
+			<tr>
+				<td><span style="padding-left: 20px;">{DESC}</span></td>
+				<td colspan="-1" align="center">{UNIT}</td>
+				<td width="5%" colspan="-1">Rp.</td>
+				<td width="25%" align="right">{AMOUNT}</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: row_obt -->
+		    <tr>
+		      <td colspan="4" align="right"><hr size="1" style="margin: 5px auto;" /></td>
+	      </tr>
+	      <tr>
+		<td colspan="2" align="left"><b>TOTAL</b></td>
+		<td width="5%" colspan="-1">Rp.</td>
+		<td width="25%" align="right"><b>{VTOTAL}</b></td>
+		</tr>
+		  <tr>
+		    <td colspan="4" align="right"><hr size="1" style="margin: 5px auto;" /></td>
+	      </tr>
+		  <tr>
+		<td colspan="4" align="right"><b>{vterbilang}</b></td>
+		</tr>
+		  <tr>
+		    <td colspan="4">&nbsp;</td>
+	      </tr>
+		  <tr> 
+		<td colspan="4">
+			<div style="text-align: right;">
+				{ROW_PETUGAS}</div>		
+		</td>
+		</tr>
+		</table>	  
+	  </div>
+	</div>
+</div>
+<!-- Dudun Edit -->
+<!-- end : print_bill_consumable.html -->

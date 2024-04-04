@@ -1,0 +1,101 @@
+<!-- START: select_tdkrad.html -->
+
+<script type="text/javascript">
+    function tambahItem (rsid, tarif, nm)
+    {
+    	var hcid = $('#hcid').val();
+    	var is_cito;
+
+    	if ($("input[name=cito]").attr('checked'))
+    		is_cito = 't';
+    	else
+    		is_cito = 'f';
+
+    	// Add by zuly... Cek tarif radiologi
+    	if (parseInt(tarif) == 0)
+    	{
+    		alert('Test radiologi "'+nm+'" Masih belum memiliki harga standard!!');
+    		return false;
+    	}
+
+    	window.opener.add_rad_param(rsid, hcid, is_cito);
+    	window.close();
+    }
+</script>
+
+<form name="frm_search" method="POST" action="?mod=radiologi_no_header&cmd=popup_tambah_tindakan&{SID}" class="forms">
+    <input type="hidden" name="regpid" value="{REGPID}" />
+    <input type="hidden" name="romid" value="{ROMID}" />
+
+    <header>
+        <div class="search-toggle"></div>
+
+        {{LIST TINDAKAN RADIOLOGI}}
+    </header>
+
+    <div class="form-bg padding-10">
+        <fieldset class="thd">
+            <div>
+                <label>{{Kategori}}</label>
+                {GRP}
+            </div>
+        </fieldset>
+
+        <fieldset class="thd">
+            <div>
+                <label>{{Nama Tindakan}}</label>
+                <input type="text" name="keyw" id="keyw" value="{KEYW}" />
+            </div>
+        </fieldset>
+
+        <fieldset class="thd">
+            <div>
+                <label>{{Kelas}}</label>
+                {VCLASS}
+            </div>
+        </fieldset>
+
+        <fieldset>
+            <div>
+                <label>{{Tipe Permintaan Tes Radiologi}}</label>
+                <input type="checkbox" name="cito" id="cito" />
+                <font color="red">CITO</font>
+            </div>
+        </fieldset>
+    </div>
+
+    <footer>
+        <input class="btn btn-primary" type="submit" name="submit" id="submit" value="{{Cari}}" />
+        <input class="btn btn-default" type="button" value="{{Tutup}}" onclick="window.close();" />
+    </footer>
+</form>
+
+<table width="100%" class="typ1 strp">
+    <thead>
+        <tr>
+          	<th width="1%">No</th>
+          	<th width="150px">{{Kategori}}</th>
+            <th>{{Nama Tindakan}}</th>
+            <th width="20%">{{Tarif}}</th>
+            <th width="5%">&nbsp;</th>
+        </tr>
+    </thead>
+    <tbody>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <tr>
+          	<td>{VNO}</td>
+            <td>{VKATEGORI}</td>
+            <td>{VTDKNAME}</td>
+            <td align="right">{VTARIF}</td>
+            <td align="center"><input class="btn btn-default" type="button" value="Select" onClick="tambahItem('{VRSID}', '{VTARIF}', '{VTDKNAME}');" /></td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+    </tbody>
+    <tfoot>
+    	<tr>
+        	<td colspan="5" class="paging">{PREVNEXT}</td>
+        </tr>
+    </tfoot>
+</table>
+
+<!-- END: select_tdkrad.html -->

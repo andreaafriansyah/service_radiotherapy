@@ -1,0 +1,373 @@
+<!-- start analysis_report_page2_op.html -->
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html>
+<head>
+<title>Sistem Informasi Rumah Sakit</title>
+<meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">
+	<style type="text/css">
+      @import url("assets/styles/reset.css");
+      @import url("assets/styles/frame.css");
+    </style>
+	<style type="text/css" media="print">
+      @import url("assets/styles/print.css");
+    </style>
+    
+    <script language="JavaScript" src="images/popUp.js"></script>
+</head>
+<body>
+
+<div class="print_function">
+	<input type="button" value="Print" onClick="window.print();">
+	<input type="button" value="Export XLS" onClick="">
+   	<input type="button" value="Close" onClick="window.close();">
+</div>
+
+<div class="print">
+
+<h1>
+    Top Revenue Generator - Outpatient
+	<span>Base On Specialization</span>
+</h1>
+
+<table width="100%" class="bordered">
+	<tr>
+   	  <td class="group label">Pediatric</td>
+    </tr>
+	<tr>
+    	<td>
+        <!-- B: Pediatric Table -->
+        <table width="100%">
+        <tr>
+            <th>Doc_code</th>
+            <th width="14%">Doc_speciality_desc</th>
+            <th width="14%">Number of Patient</th>
+            <th width="14%">Bill amount</th>
+            <th width="14%">Cost OF Sales</th>
+            <th width="14%">Profit</th>
+            <th width="14%">% number of Patient</th>
+        </tr>
+        <!-- BEGIN DYNAMIC BLOCK: row --> 
+        <tr>
+            <td>{DR}</td>
+            <td>{DEPT}</td>
+            <td align="center">{NUMPAT}</td>
+            <td align="right">{BILL}</td>
+            <td align="right">{COGS}</td>
+            <td align="right">{GROS}</td>
+            <td align="right">{PNUMPAT}</td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: row --> 
+        <tr>
+            <td class="label"></td>
+            <td class="label"></td>
+            <td align="center" class="label">{TNUMPAT}</td>
+            <td align="right" class="label">{TBILL}</td>
+            <td align="right" class="label">{TCOGS}</td>
+            <td align="right" class="label">{TGROS}</td>
+            <td align="right" class="label">100%</td>
+        </tr>
+        </table>        
+        <!-- E: Pediatric Table -->
+        </td>
+    </tr>
+	<tr>
+   	  <td class="group label">Obgyn</td>
+    </tr>
+	<tr>
+    	<td>
+        <!-- B: Obgyn Table -->
+        <table width="100%">
+            <tr>
+                <th>doc_code</th>
+              <th width="14%">doc_speciality_desc</th>
+              <th width="14%">Number of Patient</th>
+              <th width="14%">Bill amount</th>
+              <th width="14%">Cost OF sales</th>
+              <th width="14%">Profit</th>
+              <th width="14%">% number of patient</th>
+          </tr>
+            <!-- BEGIN DYNAMIC BLOCK: rew --> 
+            <tr>
+                <td>{DR}</td>
+                <td>{DEPT}</td>
+                <td align="center">{NUMPAT}</td>
+                <td align="right">{BILL}</td>
+                <td align="right">{COGS}</td>
+                <td align="right">{GROS}</td>
+                <td align="right">{PNUMPAT}</td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: rew --> 
+            <tr>
+                <td class="label"></td>
+                <td class="label"></td>
+                <td align="center" class="label">{TNUMPAT2}</td>
+                <td align="right" class="label">{TBILL2}</td>
+                <td align="right" class="label"></td>
+                <td align="right" class="label"></td>
+                <td align="right" class="label">100%</td>
+            </tr>
+        </table>        
+        <!-- E: Obgyn Table -->
+    <tr>
+   	  <td class="group label">Internist</td>
+    </tr>
+    <tr>
+   	  <td>
+        <!-- E: Internist Table -->
+        <table width="100%">
+            <tr>
+                <th>doc_code</th>
+                <th width="14%">doc_speciality_desc</th>
+                <th width="14%">Number of Patient</th>
+                <th width="14%">Bill amount</th>
+                <th width="14%">Cost OF Sales</th>
+                <th width="14%">Profit</th>
+                <th width="14%">% number of Patient</th>
+            </tr>
+          <!-- BEGIN DYNAMIC BLOCK: raw --> 
+            <tr>
+                <td>{DR}</td>
+                <td>{DEPT}</td>
+                <td align="center">{NUMPAT}</td>
+                <td align="right">{BILL}</td>
+                <td align="right">{COGS}</td>
+                <td align="right">{GROS}</td>
+                <td align="right">{PNUMPAT}</td>
+            </tr>
+          <!-- END DYNAMIC BLOCK: raw --> 
+          <tr>
+            <td class="label"></td>
+                <td class="label"></td>
+                <td align="center" class="label">{TNUMPAT3}</td>
+                <td align="right" class="label">{TBILL3}</td>
+                <td align="right" class="label"></td>
+                <td align="right" class="label"></td>
+                <td align="right" class="label">100%</td>
+          </tr>
+        </table>
+        <div class="pnote">
+        If we compare hospital portion and doctor portion for inpatient
+        cases, we found that the percentage is still under control as shown below:
+        </div>
+        <!-- E: Internist Table -->
+      </td>
+    </tr>
+    <tr>
+   	  <td class="group label">Comparison Between Hospital's Portion and Doctor's Portion</td>
+    </tr>
+    <tr>
+   	  <td>
+        <!-- E: Comparison Table -->
+        <table width="100%">
+            <tr>
+                <td></td>
+                <th width="15%">Amount - OP </th>
+                <th width="15%">% </th>
+                <th width="15%">Amount - Total </th>
+                <th width="15%">%</th>
+            </tr>
+            <tr>
+              <td class="label">Hospital's portion</td>
+                <td align="right">{HOS}</td>
+                <td align="right">{PHOS}</td>
+                <td align="right">{THOS}</td>
+                <td align="right">{PTHOS}</td>
+            </tr>
+            <tr>
+              <td class="label">Doctor's portion</td>
+                <td align="right">{DOCS}</td>
+                <td align="right">{PDOCS}</td>
+                <td align="right">{TDOCS}</td>
+                <td align="right">{PTDOCS}</td>
+            </tr>
+            <tr>
+                <td></td>
+                <td align="right" class="label">{THD}</td>
+                <td align="right" class="label">100%</td>
+                <td align="right" class="label">{TTHD}</td>
+                <td align="right" class="label">100%</td>
+            </tr>
+        </table>
+        <!-- E: Comparison Table -->
+      </td>
+    </tr>
+</table>
+<h1 style="page-break-before: always;">
+    Top Revenue Generator - Outpatient
+	<span>Base On Specialization</span>
+</h1>
+<table width="100%" class="bordered">    
+    <tr>
+    	<td class="group label">Comparison Between Private And Corporate Patient</td>
+    </tr>
+    <tr>
+    	<td>
+        <!-- B: Comparison Table -->
+        <table width="100%">
+            <tr>
+                <th></th>
+                <th width="16%">Number of patient - OP </th>
+                <th width="16%">Total bill amount </th>
+                <th width="16%">Cost of sales </th>
+                <th width="16%">Profit </th>
+                <th width="16%">% of patient </th>
+            </tr>
+            <tr>
+                <td>Private Patient</td>
+                <td align="right">{PNUM}</td>
+                <td align="right">{TPBILL}</td>
+                <td align="right">{TPCOS}</td>
+                <td align="right">{TPGROS}</td>
+                <td align="right">{PPNUM}</td>
+            </tr>
+            <tr>
+                <td>Corporate/Insurance</td>
+                <td align="right">{CNUM}</td>
+                <td align="right">{TCBILL}</td>
+                <td align="right">{TCCOS}</td>
+                <td align="right">{TCGROS}</td>
+                <td align="right">{PCNUM}</td>
+            </tr>
+            <tr>
+                <td class="label"></td>
+                <td align="right" class="label">{TPCNUM}</td>
+                <td align="right" class="label">{TPCBILL}</td>
+                <td align="right" class="label">{TTPCCOS}</td>
+                <td align="right" class="label">{TPCGROS}</td>
+                <td align="right" class="label">100%</td>
+            </tr>
+        </table>
+        <table width="100%" style="margin-top: 10px;">
+            <tr>
+                <th></th>
+                <th colspan=2>{BLN0}</th>
+                <th colspan=2>{BLN1}</th>
+            </tr>
+            <tr>
+                <th></th>
+                <th width="20%"> Number of patient - OP </th>
+                <th width="20%"> Total bill amount </th>
+                <th width="20%"> Number of patient -
+                OP </th>
+                <th width="20%"> Total bill amount </th>
+            </tr>
+            <tr>
+                <td>Private Patient</td>
+                <td align="right">{PNUM}</td>
+                <td align="right">{TPBILL}</td>
+                <td align="right">{PNUM2}</td>
+                <td align="right">{TPBILL2}</td>
+            </tr>
+            <tr>
+                <td>Corporate/Insurance</td>
+                <td align="right">{CNUM}</td>
+                <td align="right">{TCBILL}</td>
+                <td align="right">{CNUM2}</td>
+                <td align="right">{TCBILL2}</td>
+            </tr>
+            <tr>
+                <td class="label"></td>
+                <td align="right" class="label">{TPCNUM}</td>
+                <td align="right" class="label">{TPCBILL}</td>
+                <td align="right" class="label">{TPCNUM2}</td>
+                <td align="right" class="label">{TPCBILL2}</td>
+            </tr>
+        </table>
+        <!-- E: Comparison Table -->
+        </td>
+    </tr>
+    <tr>
+   	  <td class="group label">Medical Rehabilition Analysis (Fisioterapi & Pregnant Gym)</td>
+    </tr>
+    <tr>
+   	  <td>
+        <!-- B: Rehab Table -->
+        <table width="100%">
+            <tr>
+                <th></th>
+                <th width="20%">bill amount </th>
+                <th width="20%">Cost of sales </th>
+                <th width="20%">Profit</th>
+            </tr>
+            <tr>
+                <td>Fisioterapi</td>
+                <td align="right">{FBILL}</td>
+                <td align="right">{FCOGS}</td>
+                <td align="right">{FGROS}</td>
+            </tr>
+            <tr>
+                <td>Pregnant Gym</td>
+                <td align="right">{RGBILL}</td>
+                <td align="right">{RGCOGS}</td>
+                <td align="right">{RGGROS}</td>
+            </tr>
+            <tr>
+                <td></td>
+                <td align="right">{FRGBILL}</td>
+                <td align="right">{FRGCOGS}</td>
+                <td align="right">{TRFGGROS}</td>
+            </tr>
+            <tr>
+                <td colspan="4" class="label">Estimasi Overhead</td>
+            </tr>
+            <tr>
+                <td colspan="3" class="label">Man power ({NUMMP}) @Rp. {PRICEMP}</td>
+                <td class="label">{MANPOWER} </td>
+            </tr>
+            <tr>
+                <td colspan="3" class="label">Profit / (Loss)</td>
+                <td class="label"> {FRGPL} </td>
+            </tr>
+        </table>
+        <div class="pnote">
+            (exclude space, electric, etc)
+        </div>
+        <!-- E: Rehab Table -->
+      </td>
+    </tr>
+    <tr>
+   	  <td class="group label">Dental Clinic Analysis</td>
+    </tr>
+    <tr>
+   	  <td>
+        <!-- B: Dental Table -->
+        <table width="100%">
+            <tr>
+                <th></th>
+                <th width="20%">Number of patient</th>
+                <th width="20%">Total bill amount</th>
+                <th width="20%">Cost of sales</th>
+                <th width="20%">Profit</th>
+            </tr>
+            <tr>
+                <td>Revenue (Bill Amount)</td>
+                <td align="right">{DNUM}</td>
+                <td align="right">{DBILL}</td>
+                <td align="right">{DCOGS}</td>
+                <td align="right">{DGROS}</td>
+            </tr>
+            <tr>
+                <td>Rental revenue</td>
+                <td align="right"></td>
+                <td align="right"></td>
+                <td align="right"></td>
+                <td align="right">{DREN}</td>
+            </tr>
+            <tr>
+                <td colspan="4" class="label">Hospital revenue from dental clinic</td>
+                <td align="right" class="label">{TDREV}</td>
+            </tr>
+        </table>
+        <div class="pnote">
+            (Exclude hospital software, employee (cashier &amp; admission)
+        </div>
+        <!-- E: Dental Table -->
+      </td>
+    </tr>
+</table>
+
+</div>
+
+</body>
+</html>
+<!-- end analysis_report_page2_op.html -->

@@ -1,0 +1,30 @@
+<!-- B: masterdata_config_form.html -->
+{ONE}
+<script>
+function submit_form(frm)
+{
+    frm.aksi.value = 'ok';
+    frm.aksi.submit();
+}
+</script>
+<h1>{daftar config}</h1>
+<form name="form1" method="POST" action="?mod=masterdata_config_setup&cmd={ACT}&{SID}">
+    <input type="hidden" name="aksi" id="aksi" value="" />
+    <input type="hidden" name="cid" id="cid" value="{vcid}" />
+  <table width="100%">    
+    <tr>
+      <td width="20%" class="label">{confname}</td>
+      <td>
+      <input type="text" name="confname" id="confname" value="{econfname}" readonly="readonly" style="background-color:#CCCCCC">
+      </td>
+    </tr>
+    <tr>
+      <td width="20%" class="label">{data}</td>
+      <td>
+      <input type="text" name="data" id="data" value="{edata}">
+      </td>
+    </tr>
+  </table>
+  <input type="submit" name="Submit" value="{Tambah}" onClick="submit_form(this.form);">
+</form>
+<!-- E: masterdata_config_form.html -->

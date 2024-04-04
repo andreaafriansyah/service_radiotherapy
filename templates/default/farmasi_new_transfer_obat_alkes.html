@@ -1,0 +1,317 @@
+<!-- start farmasi_new_transfer_obat_alkes.html -->
+
+<h1>{TITLE}</h1>
+<form onsubmit="cek_item(event)" id="frm_main" name="frm_main" action="?mod={VMOD}&cmd=act_newdata&from={VFROM}&{SID}" method="post" enctype="multipart/form-data">
+<input type="hidden" name="numitem" value="{NUMVAL}" />
+
+<table width="100%">
+  <tr> 
+    <td class="label">{TGL} </td>
+    <td colspan="2">
+        <input type="text" name="tgl1" id="tgl1" size="11" maxlength="10" value="{tgl1}" {READONLY} />
+        {DATEPICK}   
+        
+    </td>
+  </tr>
+  <tr style="display:{VNONE}">
+    
+    <td  class="label">
+        Permintaan ruangan  
+    </td>
+    <td colspan="2">
+        <select style="width: 200px;" id="kode_spbgk"  name="kode_spbgk">{OPTION}</select>
+        <!--<input type="hidden" name="kode_gk_asal" id="kode_gk_asal" value="{KODEGKASAL}" />-->
+        <input type="button" value=" . . . " {ONCLICK} />
+    </td>
+  </tr>
+  <tr>
+    <td  class="label">
+        Tujuan pengiriman &nbsp;&nbsp;    
+    </td>
+     <td  colspan="2">
+        {COMBORUANG}
+    </td>
+  </tr>
+  
+  <tr>
+    <td  class="label">
+        Asal pengirim &nbsp;&nbsp;    
+    </td>
+     <td  colspan="2">
+        {COMBORUANGASAL}
+    </td>
+  </tr>
+  
+  <tr> 
+    <td class="label">{KET} </td>
+    <td colspan="3"><textarea id="keterangan" name="keterangan" cols="90" style="width:100%" onkeypress="if(event.keyCode==13){document.frm_main.btnpesan.focus();return false;}">{VKET}</textarea></td>
+    </tr></table>
+ 
+    
+<div class="tableTitle">{LISTBRG}</div>
+<div class="listing">
+<table width="100%">
+  <thead align="center"> 
+    <tr><th width="8%">No.</th>
+    <th width="13%">{KODE_ITEM}</th>
+    <th width="20%">{NAMA_ITEM}</th>
+    <th>{STOK}</th>
+    <th width="10%">{JUMLAHREQ}</th>
+    <th width="10%">{JUMLAHSEND}</th>
+    <th width="10%">{SATUAN}</th>
+    <th width="10%">HARGA RATA RATA</th>
+    <th>SUBTOTAL </th>
+    <th></th>
+  </thead>
+  
+<!-- BEGIN DYNAMIC BLOCK: row --> 
+  	<tr {VSTOKSTYLE} /> 
+    <td align="center">{VNORM}</td>
+    <td>{VKODEASLI}</td>
+    <td>{VITEM}</td>
+    <td>{VSTOK}</td>
+    <td>{VJUMLAHREQ}</td>
+    <td>
+        <input type="text" name="sendnum[{VNUM}]" class="senditem" id="send{VNUM}" value="{VJUMLAHSEND}" style="width: 50%;" onkeypress="return cek_angka(event, this.id)"  onkeyup="return cek_angka(event, this.id)"  onkeydown="return cek_angka(event, this.id)" />
+        <input type="hidden" id="send{VNUM}stok" value="{VSTOK}"/>
+        <input type="hidden" id="send{VNUM}hid" value="{VNUM}" />
+        <input type="button"  value="Update" onclick="update_item('{VNUM}', 'send{VNUM}');" />
+    </td>
+    <td>{VSAT}</td>
+    <td align="right">{VRATA2}</td>
+    <td align="right">{VSUBTOT}</td>
+    <td align="center"><input type="button"  value="Remove" onclick="remove_item('{VNUM}');" />
+	</td>
+  </tr>
+<!-- END DYNAMIC BLOCK: row --> 
+</table>
+</div>
+
+	  <input type="hidden" name="pesan" value=" Pesan Item " />
+	  <input type="submit" id="btnpesan" name="btnpesan" value="{SAVE}" />    
+	  <input type="button" name="additem" value="ADD ITEM" {ONCLICKADD}>
+	<div class="tableFoot">
+        <span class="red">&nbsp;&nbsp;&nbsp;</span> Harap menghapus item yang ditandai dengan warna merah, karena stok kurang dari 0
+		<div style="clear: both;"></div>
+  	</div>
+</form>
+
+<script language="javascript">
+if(typeof tableScroll == 'function'){tableScroll('mainTable');}
+
+function setParam()
+{
+  var param;
+  param  = "&tgl1=" + document.getElementById("tgl1").value;
+  
+  var kode_gk = document.getElementById("kode_gk");
+  param += "&kode_gk=" + kode_gk.options[kode_gk.selectedIndex].value;
+  
+  var kode_gk_asal = document.getElementById("kode_gk_asal");
+  param += "&kode_gk_asal=" + kode_gk_asal.options[kode_gk_asal.selectedIndex].value;
+  
+  var kode_spbgk = document.getElementById("kode_spbgk");
+  param += "&kode_spbgk=" + kode_spbgk.options[kode_spbgk.selectedIndex].value;
+  
+  param += "&keterangan=" + document.getElementById("keterangan").value;
+  
+  return param;
+}
+
+function remove_item(kode)
+{ 
+  var param = setParam();  
+    
+  window.location.replace('?mod={VMOD}&cmd=farmasi_new_transfer_obat_alkes&mode=remove&num='+kode+param+'&from={VFROM}&{SID}');
+}
+
+function update_item(kode, idsend)
+{
+    var param = setParam();  
+    
+    var objsend = document.getElementById(idsend);
+    
+    param += "&jml_kirim="+objsend.value;
+    
+    window.location.replace('?mod=farmasi_transfer_obat_alkes&cmd=farmasi_new_transfer_obat_alkes&mode=update&num='+kode+param+'&{SID}');
+}
+
+function insertKdSpbgk(kode, kdgk)
+{
+    var i=0;
+    var opt = document.createElement('option');
+    opt.text = kode;
+    var objKdSpbgk = document.getElementById("kode_spbgk");
+    objKdSpbgk.add(opt, null);
+    objKdSpbgk.selectedIndex=objKdSpbgk.length-1;
+    
+    var param;
+    param  = "&tgl1=" + document.getElementById("tgl1").value;
+    param += "&keterangan=" + document.getElementById("keterangan").value;
+    
+    document.getElementById("kode_gk_asal").value = kdgk;
+    var kode_gk_asal = document.getElementById("kode_gk_asal").value;
+    
+    var objkdgk = document.getElementById("kode_gk");
+    //alert(objkdgk.options[3].value);
+    
+    for (i=0; i<objkdgk.length; i++)
+    {
+        if (objkdgk.options[i].value == kdgk)
+        {
+            objkdgk.selectedIndex=i;
+            break;
+        }
+    }
+    
+    location.replace("?mod={VMOD}&cmd=farmasi_new_transfer_obat_alkes&kode_gk="+kdgk+"&kode_spbgk="+kode+"&kode_gk_asal="+kode_gk_asal+"&mode=insert"+param+"&from={VFROM}&{SID}");
+}
+
+function addBrg(kode, stok)
+{
+    var param = setParam();
+    
+    
+    location.replace("?mod={VMOD}&cmd=farmasi_new_transfer_obat_alkes&kode_brg="+kode+"&mode=additem"+param+"&stok="+stok+"&from={VFROM}&{SID}");
+
+}
+
+function popUpAddBrg()
+{
+    var kode_gk_asal = document.getElementById("kode_gk_asal");
+		var gk_asal = kode_gk_asal.value;
+    //var gk_asal = kode_gk_asal.options[kode_gk_asal.selectedIndex].value;
+    
+    if (gk_asal == "")
+    {
+        alert("field asal pengirim harap diisi terlebih dahulu");
+    }
+    else
+    {
+        NewWindow('?mod=farmasi_list_transfer_gudang&cmd=popup_select_barang&kode_gk='+gk_asal+'&{SID}','detail_stok','600','600','yes');
+    }
+}
+
+function cek_angka(e,id){
+    var ank=e.charCode? e.charCode : e.keyCode;
+    
+    if (ank!=46 && ank!=8)
+    {
+        if ((ank<48||ank>57)  && ank!=13  && !(ank>=37 && ank<=40))
+        {
+            alert("angka harus positif"); 
+            return false;
+        }
+        
+        if (ank==13)
+        {
+            e.preventDefault();
+            var kode = document.getElementById(id+"hid");
+            update_item(kode.value, id);
+        }
+    }
+    
+    $("input#"+id).each(function()
+    {
+        $(this).val(document.getElementById(id).value);
+    });
+    
+    e.stopPropagation();
+}
+
+function cek_item(event)
+{
+    if (confirm("Apakah data akan di simpan?"))
+    {
+        $("input#btnpesan").attr("disabled", true);
+    }
+    else
+    {
+        event.preventDefault();
+        return false;
+    }
+     
+    var notvalid = false;
+    var stoknotvalid = false;
+    var i = 0;
+
+    $("input.senditem").each(function()
+    {
+       if (($(this).val() == "0") || ($(this).val().trim() == ""))
+       {
+            notvalid = true;   
+       }
+       
+       var jml_stok = document.getElementById(($(this).attr("id"))+"stok").value;
+       jml_stok = parseFloat(jml_stok);
+       
+       var jml_kirim = parseFloat($(this).val());
+       //alert(jml_kirim);
+       //alert(jml_stok);
+       if (jml_kirim > jml_stok)
+       {
+            stoknotvalid = true;
+       }        
+    });
+    
+    
+    if (notvalid)
+    {
+        alert("jumlah kirim harus angka positif");
+        $("input#btnpesan").attr("disabled", false);
+        event.preventDefault();
+    }
+    
+    if (stoknotvalid)
+    {
+        alert("jumlah kirim tidak boleh melebihi stok");
+        $("input#btnpesan").attr("disabled", false);
+        event.preventDefault();
+    }
+    
+    var tgl = document.getElementById("tgl1");
+    
+    var kode_gk = document.getElementById("kode_gk");
+    var kode_gkval = kode_gk.options[kode_gk.selectedIndex].value;
+    
+    var kode_gk_asal = document.getElementById("kode_gk_asal");
+    var kode_gk_asalval = kode_gk_asal.options[kode_gk_asal.selectedIndex].value;
+    
+    var ket = document.getElementById("keterangan");
+    
+    if (tgl.value == "" || kode_gkval=="" || kode_gk_asalval=="" || ket.value=="")
+    {
+        alert("semua form harus diisi");
+        $("input#btnpesan").attr("disabled", false);
+        event.preventDefault();
+    }   
+    
+    
+}
+
+function updateStok()
+{
+    var param = setParam();
+    
+    location.replace("?mod={VMOD}&cmd=farmasi_new_transfer_obat_alkes&mode=updatestok"+param+"&from={VFROM}&{SID}");
+}
+
+function getCookie(c_name)
+{
+if (document.cookie.length>0)
+  {
+  c_start=document.cookie.indexOf(c_name + "=");
+  if (c_start!=-1)
+    {
+    c_start=c_start + c_name.length+1;
+    c_end=document.cookie.indexOf(";",c_start);
+    if (c_end==-1) c_end=document.cookie.length;
+    return unescape(document.cookie.substring(c_start,c_end));
+    }
+  }
+return "";
+}
+
+
+</script>
+<!-- end farmasi_new_transfer_obat_alkes.html -->

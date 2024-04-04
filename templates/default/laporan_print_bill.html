@@ -1,0 +1,55 @@
+<!-- start laporan_print_bill.html -->
+<div class="general-container">
+
+    <form action="?mod=kasir_controller&cmd=laporan_print_bill&{SID}" method="post" name="frm" class="forms">
+        <header>{TITLE}</header>
+        <div class="padding-10 form-bg">
+            <fieldset>
+                <div>
+                    <label class="float-fix">{Periode}</label>
+                    <input class="float" style="width: 10%" type="text" id="mydate1" name="mydate1" value="{MYDATE1}" maxlength="10" size="10">
+                    <span class="float fas fa-calendar-alt append"  onclick="return showCalendar('mydate1', 'dd-mm-y')"></span>
+                    <span class="float" style="width: 5%; text-align: center;">{sampai}</span>
+                    <input class="float" style="width: 10%" type="text" id="mydate2" name="mydate2" value="{MYDATE2}" maxlength="10" size="10">
+                    <span class="float fas fa-calendar-alt append"  onclick="return showCalendar('mydate2', 'dd-mm-y')"></span>
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <input class="btn btn-primary" type="submit" name="Submit" value="{Tampil}" />
+        </footer>
+    </form>
+
+
+    <table width="100%" class="typ1 strp">
+        <thead>
+    	<tr>
+        	<th width="120">{Tanggal}</th>
+        	<th width="80">{bill}</th>
+        	<th width="60">{print_ke}</th>
+        	<!--<th>{terima}</th>-->
+        	<th>{Pasien}</th>
+        	<th>{Keterangan}</th>
+        	<th width="120">{jumlah}</th>
+        	<th>{User}</th>
+        </tr>
+        </thead>
+        <tbody>
+    	<!-- BEGIN DYNAMIC BLOCK: row -->
+    	<tr class="{VCLASS}">
+        	<td align="center">{vTanggal}</td>
+        	<td align="center">{vbill}</td>
+        	<td align="center">{vprint_ke}</td>
+        	<!--<td>{vterima}</td>-->
+        	<td>{vPasien}</td>
+        	<td>{vKeterangan}</td>
+        	<td align="right">{vjumlah}</td>
+        	<td>{vUser}</td>
+        </tr>
+    	<!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+    </table>
+
+</div>
+
+<!-- end laporan_print_bill.html -->

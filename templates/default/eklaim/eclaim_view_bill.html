@@ -1,0 +1,97 @@
+<!-- B:eclaim_view_bill.html -->
+<style type="text/css">
+	.general-container {
+    margin: 15px 10px;
+	}
+	
+	header {
+    background: #ffffff none repeat scroll 0 0;
+    border-bottom: 3px solid #3276b1;
+    color: #3276b1;
+    font-family: "Helvetica Neue Md";
+    font-size: 14px;
+    letter-spacing: 1px;
+    padding: 10px;
+    text-transform: capitalize;
+	}
+	
+	table.typ1 thead th {
+		font-size:13px;
+		text-align:center;
+	}
+	
+	table.typ1 tbody tr td {
+		padding : 4px 8px;
+	}
+	
+	table.typ1 tfoot td {
+		font-weight : bold;
+	}
+</style>
+
+<div class="general-container">
+	<div style="box-shadow: 0 0 2px rgba(0, 0, 0, 0.2);border: 1px solid #cccccc;">
+		<header>Detail Billing Pasien Dijamin BPJS</header>
+		<table width="100%" class="typ2 strp">
+			<tr>
+				<td width="15%" class="label">No. RM</td>
+				<td width="35%">{NO_RM}</td>
+				<td width="15%" class="label">Nama Pasien</td>
+				<td width="35%">{NAMA_PASIEN}</td>
+			</tr>
+			<tr>
+				<td class="label">No. Kartu</td>
+				<td>{NO_KARTU}</td>
+				<td class="label">Jenis Kelamin</td>
+				<td>{JK}</td>
+			</tr>
+			<tr>
+				<td class="label">No. SEP</td>
+				<td>{NO_SEP}</td>
+				<td class="label">Tgl. Lahir</td>
+				<td>{TGL_LAHIR}</td>
+			</tr>
+			<tr>
+				<td class="label">Tipe</td>
+				<td>{DEPT}</td>
+				<td class="label">Tgl. Masuk</td>
+				<td>{TGL_MASUK}</td>
+			</tr>
+		</table>
+	</div>
+	<br>
+	<table class="typ1 strp" width="100%">
+		<thead>
+			<tr>
+				<th width="15%">Tanggal Transaksi</th>
+				<th>Tindakan</th>
+				<th width="7%">Qty</th>
+				<th width="12%">Pribadi</th>
+				<th width="12%">Dijamin</th>
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			{TR_HEADER}
+			<tr>
+				<td>{VINPUT_DATE}</td>
+				<td>{VTINDAKAN}</td>
+				<td align="right">{VNUMCOUNT}</td>
+				<td align="right">{VAMOUNT}</td>
+				<td align="right">{VPOTONGAN}</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+		<tfoot>
+			<tr>
+				<td colspan="3" align="right">Total Biliing</td>
+				<td align="right">{TOT_PRIBADI}</td>
+				<td align="right">{TOT_POTONGAN}</td>
+			</tr>
+			<tr>
+				<td colspan="5" align="center" style="font-size:15px;">Total Dijamin ({NOTE_DIJAMIN}) : <font color="red">{TOT_DIJAMIN}</font></td>
+			</tr>
+		</tfoot>
+	</table>
+</div>
+<!-- E:eclaim_view_bill.html -->

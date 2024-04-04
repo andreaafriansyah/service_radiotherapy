@@ -1,0 +1,86 @@
+<!-- START: formula_select.html -->
+<script src="assets/jquery_select2/select2.full.min.js"></script>
+<script src="assets/jquery_select2/select2-dropdownPosition.js"></script>
+<link rel="stylesheet" href="assets/jquery_select2/select2.css">
+<style type="text/css">
+	.select2-container {
+		width: 100% !important;
+	}
+	form fieldset div span {
+		padding: 0px 0;
+		margin:0px 0;
+	}
+
+	.select2-results__option:not([id]) {
+		min-height: 12.8px;
+	}
+	.select2-container--default .select2-selection--single {
+		padding-left: 5px !important;
+	}
+	.select2-results {
+		font-size: 80%;
+	}
+</style>
+
+<script language="JavaScript">
+	function isi_opener (isi)
+	{
+		window.opener.isi_formula(isi);
+	}
+
+	$(document).ready(function () {
+		$('#rsid').select2({
+			dropdownPosition: 'below',
+		});
+	});
+</script>
+<div class="general-container">
+
+<form name="frm" id="frm" class="forms" method="POST" action="?mod=formula_select&doc_id={VDOCID}&roid={VROID}&locid={VLOCID}&is_rad={VIS_RAD}&{SID}">
+	<header>{Formularium Obat}</header>
+	<div class="padding-10 form-bg">
+		<fieldset class="hlf">
+			<div>
+				<label class="">Cari Judul Template</label>
+				<input name="judul" id="judul" type="text" value="{VJUDUL}" class="float"/>
+			<div>
+		</fieldset>
+		<fieldset class="hlf" {DISP_CB_RSID}>
+			<div>
+				<label class="">Cari Tindakan Radiologi</label>
+				{CB_RSID}
+			<div>
+		</fieldset>
+	</div>
+	<footer>
+		<input name="submit" type="submit" value="{Cari}" class="btn btn-primary float" />
+	</footer>
+</form>
+    <table width="100%" id="mainTable" class="typ1 strp">
+        <thead align="center">
+            <th width="7%">{Fungsi}</th>
+            <th width="25%">Formula</th>
+            <th width="28%" colspan="2">{Isi}</th>
+            <th width="23%">{Deskripsi}</th>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr>
+                <td align="center" valign="middle">
+                    <input name="pilihan{FOBID}" type="hidden" id="pilihan{FOBID}" value='{VISI_PILIH}' />
+                    <input type="button" name="Button" value="{Pilih}" onClick="{ISI_HASIL_JAV}" class="btn btn-defafult" />
+                </td>
+                <td height="23">{VTITLE}</td>
+                <td colspan="2"><font size="-2">{VISI}</font></td>
+                <td>{VDESC}</td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+        <tfoot> 
+            <td colspan="5" align="right">{PREVNEXT}</td>
+        </tfoot>
+    </table>
+	<br>
+    <input type="button" name="Button" value="{Tutup}" onClick="window.close();" class="btn btn-defafult"/>
+		</div>
+<!-- END: formula_select.html -->

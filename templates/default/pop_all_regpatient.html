@@ -1,0 +1,75 @@
+<!-- start: pop_all_regpatient.html -->
+<script type="text/javascript" src="assets/base/scripts/system/jquery.layout.min.js"></script>
+<script type="text/javascript" src="assets/base/scripts/layout/search.popup.layout.js"></script>
+
+<div class="popwrap">
+    <div class="popheader clear">
+        
+        <form method="get" name="frm" action="" class="forms clear">
+        <input type="hidden" name="mod" value="accounting_noheader" />
+        <input type="hidden" name="cmd" value="pop_all_regpatient" />
+        <input type="hidden" name="gltid" value="{vgltid}" />
+            <header>{TITILE}</header>
+            <div class="padding-10 form-bg">
+                <fieldset class="thd">
+                    <div>
+                        <label>{No RM}</label>
+                        <input type="text" name="norm" id="norm" value="{fnorm}" placeholder="Contoh : 00-00-01-23" />
+                    </div>
+                </fieldset>
+                <fieldset class="thd">
+                    <div>
+                        <label>{No Reg}</label>
+                        <input type="text" name="noreg" id="noreg" value="{fnoreg}" placeholder="Contoh : 1701010001" />
+                    </div>
+                </fieldset>
+                <fieldset class="thd">
+                    <div>
+                        <label>{Nama}</label>
+                        <input type="text" name="nama" id="nama" value="{fnama}" placeholder="Contoh : Adam Hussein" />
+                    </div>
+                </fieldset>
+            </div>
+            <footer>
+                <input class="btn btn-primary" type="submit" value="Search" />
+            </footer>
+        </form>
+
+    </div>
+    <div class="popcontent">
+        
+        <table width="100%" class="typ1 strp noborder">
+            <thead>
+                <tr>
+                    <th>No</th>
+                    <th><span class="label">{No Reg}</span></th>
+                    <th><span class="label">{No RM}</span></th>
+                    <th><span class="label">{Nama}</span></th>
+                    <th>&nbsp;</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- BEGIN DYNAMIC BLOCK: row -->
+                <tr>
+                    <td style="text-align: center;">{no}</td>
+                    <td style="text-align: center;">{vnoreg}</td>
+                    <td style="text-align: center;">{vnorm}</td>
+                    <td>{vnama}</td>
+                    <td style="text-align: center;"><input class="btn btn-small btn-default" type="button" onclick="window.opener.MWJ_findObj('no_reg').value='{vnoreg}';;window.close();" value="SELECT" class="box"></td>
+                </tr>
+                <!-- END DYNAMIC BLOCK: row -->
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td colspan="5" class="paging">{PREVNEXT}</td>
+                </tr>
+            </tfoot>
+        </table>
+
+    </div>
+    <div class="popfooter">
+        <input class="btn btn-primary" type="button" value="{Tutup}" onclick="window.close();" />
+    </div>
+</div>
+
+<!-- end: pop_all_regpatient.html -->

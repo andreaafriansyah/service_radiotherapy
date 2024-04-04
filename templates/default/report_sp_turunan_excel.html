@@ -1,0 +1,57 @@
+<!-- start report_sp_turunan.html -->
+<h1>Laporan SP Turunan</h1>
+
+<!--center>
+	<form action='?mod=farmasi_purchasing&cmd=report_sp_turunan' name='frm' id=frm' method='post' style='width:500px'>
+	<input type='hidden' name='is_excel' id='is_excel'/>	
+	<table width='100%'>
+			<tr>
+				<td class='label'>Periode</td>
+				<td>
+				
+        <input type="text" name="tgl1" id="tgl1" size="20" maxlength="10" readonly="readonly" value="{tgl1}" /> 
+        <img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl1', 'dd-mm-y')" />
+        &nbsp; - &nbsp; 
+        <input type="text" name="tgl2" id="tgl2" size="20" maxlength="10" readonly="readonly" value="{tgl2}" /> 
+        <img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl2', 'dd-mm-y')" />
+				</td>
+			</tr>
+			<tr>
+				<td class='label'>No. Surat Pesanan / No. Surat Pesanan Turunan</td>
+				<td><input type='text' name='no_po' style='width:100%' value='{no_po}'/></td>
+			</tr>
+		</table>
+		<input type='submit' value='Lihat'/>
+                <input type='submit' value='Export Ke Excel' onclick="document.frm.action='?mod=farmasi_purchasing_nh&cmd=report_sp_turunan';document.getElementById('isexcel').value='t';document.frm.submit();" />
+	</form>
+</center-->
+
+<div class='listing'>
+	<table width='100%'>
+		<thead>
+			<tr>
+				<th>No</th>
+				<th>No. SP Induk</th>
+				<th>Nama Barang</th>
+				<th>Nama Supplier Induk</th>
+				<th>Tgl Dibuat SP Turunan</th>
+				<th>No. SP Turunan</th>
+				<th>Nama Supplier Turunan</th>
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr>
+				<td>{VNO}</td>
+				<td>{VSPBGB_AWAL}</td>
+				<td>{VBRG}</td>
+				<td>{VSUPP_AWAL}</td>
+				<td>{VTGL_SPBGB_NEXT}</td>
+				<td>{VSPBGB_NEXT}</td>
+				<td>{VSUPP_NEXT}</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+	</table>
+</div>
+<!-- end report_sp_turunan.html -->

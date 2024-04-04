@@ -1,0 +1,53 @@
+<!-- START: income_statment_group_range_month_new.html -->
+
+<style>
+	table td { border: 1px solid #000 !important }
+</style>
+
+<!-- BEGIN DYNAMIC BLOCK: XLSHIDE-->
+<div class="print_function">
+    <input type="button" value="Print" onclick="window.print()" />
+    <input type="button" value="Export Excel" onclick="window.location.replace('{XLSLINK}')" />
+    <input type="button" value="Close Window" onclick="window.close()" />
+</div>
+<!-- END DYNAMIC BLOCK: XLSHIDE-->
+
+<div class="print">
+    <h1>
+	   {{Laporan Income Statement Yearly}}
+	   <span>Tahun : {VTAHUN}</span>
+    </h1>
+
+    <table width="100%">
+        <thead>
+            <tr>
+                <th>Nama Akun</th>
+                {BLN}
+                <th>Total</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            {SUBTOT}
+            <tr>
+                <td>{VCOA}</td>
+                {VBLN}
+                <td align="right">{VAMOUNT}</td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+            <tr>
+                <td><b>TOTAL {MYPROFIT}</b></td>
+                {SUBTOT2}
+                <td align="right"><b>{MYSUBAMOUNT}</b></td>
+            </tr>
+            <tr><td colspan="{COLS}">&nbsp;</td></tr>
+            <tr>
+                <td><b>TOTAL LABA / RUGI</b></td>
+                {SUBTOT3}
+                <td align="right"><b>{SUBMYPROFIT}</b></td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<!-- END: income_statment_group_range_month_new.html -->

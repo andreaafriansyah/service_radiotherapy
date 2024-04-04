@@ -1,0 +1,51 @@
+<!-- START: laporan_kunjungan_rujukan_prn.html -->
+
+<!-- BEGIN DYNAMIC BLOCK: XLSHIDE -->
+<div id="functions">
+    <ul>
+        <li><a href="#" onClick="window.print();">Print</a></li>
+        <li><a href="#" onClick="window.close();">Close</a></li>
+    </ul>
+</div>
+<!-- END DYNAMIC BLOCK: XLSHIDE -->
+
+<div id="previews">
+    <div id="lhd">
+        <div class="lgo"><img src="{RSLOGO}" class="omni"></div>
+        <div class="ttl">
+            <span class="nme">{RSNAME}</span>
+            <span>{RSADDR}</span>
+            <span>Phone : {RSPHONE}, Fax : {RSFAX}</span>
+            <span>{RSCITY} - {RSPROV}</span>
+        </div>
+    </div>
+
+    <h2 class="bdr">{{Laporan Kunjungan Rujukan}}</h2>
+
+    <table width="100%" class="bdr1 pad">
+		<thead>
+			<th width="5%">No</th>
+			<th width="10%">{{Tgl Registrasi}}</th>
+			<th width="5%">{{No RM}}</th>
+			<th width="15%">{{Nama Pasien}}</th>
+			<th width="10%">{{Poly / Layanan Tujuan}}</th>
+			<th width="5%">{{Asal Rujukan}}</th>
+			<th width="10%">{{Keterangan}}</th>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr>
+				<td align="center">{VNO}</td>
+				<td align="center">{VREGDATE}</td>
+				<td align="center">{VNORM}</td>
+				<td>{VNAMA}</td>
+				<td align="center">{VPOLY}</td>
+				<td align="center">{VREFERRER_DR}</td>
+				<td align="center">{VKET}</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+	</table>
+</div>
+
+<!-- END: laporan_kunjungan_rujukan_prn.html -->

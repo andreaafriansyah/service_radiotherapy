@@ -1,0 +1,283 @@
+<!-- start farmasi_setup_coa_edit.html -->
+<div id="content">
+<script language="javascript">
+
+    $(document).ready(function()
+    {
+        $("span#iscon").css("display", "none");
+        
+        $("input#cosig").click(function()
+        {
+            $("span#iscon").css("display", "");
+            $("span#isnotcon").css("display", "");
+            
+            if (($(this).attr("checked")) == true)
+            {
+                $("span#isnotcon").css("display", "none");
+            } 
+            else
+            {
+                $("span#iscon").css("display", "none");
+            }
+        });
+        
+    });
+   
+
+function confirmsimpan() {
+		
+        if(!checkBlank(frm.kategori)){
+            return false;
+        }
+
+        if(!checkBlank(frm.karakter_kode_brg)){
+            return false;
+        }
+
+//				alert($('#coaid_inventory').find(":selected").val());
+
+        if(!checkBlank(frm.inventory)){
+            return false;
+        }
+
+        if($('#is_fixed').prop('checked') == false){
+
+						if(!checkBlank(frm.ciu)){
+                return false;
+            }
+
+						if($('#is_log').prop('checked') == false){
+
+            if(!checkBlank(frm.coaid_outpatient)){
+                return false;
+            }
+
+            if(!checkBlank(frm.coaid_inpatient)){
+                return false;
+            }
+
+            if(!checkBlank(frm.coaid_cogs_inpatient)){
+                return false;
+            }
+
+            if(!checkBlank(frm.coaid_cogs_outpatient)){
+                return false;
+            }
+
+						}
+            if(!checkBlank(frm.coaid_adjustment)){
+                return false;
+            }
+        }
+
+		if(confirm('Pastikan data-data telah diinput dengan benar. Lanjutkan Proses simpan ?'))
+		{ 
+			//document.getElementById('myForm').action = "?mod=farmasi_penerimaan_obat_alkes&cmd=farmasi_add_penerimaan_obat_alkes&act=1&prosesInput=yes";
+        	//document.getElementById('myForm').submit();
+			return true;
+		}
+		else
+		{return false;}
+	}
+	
+	function btn_back() {
+			/*$('#content').load(url);			
+			return false;*/
+			history.back();
+	}
+	function add_data(){
+		var post = $('#myForm').serialize();
+		var dataString = post;
+		$.ajax({
+			type: "POST",
+			url: "?mod=farmasi_add_data_pbf&cmd=farmasi_add_data_pbf&act={ACT}&main=t&{MYSID}",
+			data: dataString,
+			dataType: "json",
+			success: function(res) {
+				if(res.status=='ok'){
+					//$('#content').fadeOut('5000');
+					//$('#content').load('?mod=farmasi_add_data_pbf&cmd=farmasi_data_pbf&{MYSID}');
+					//jAlert(res.message,'info');
+					
+					alert(res.message);
+					document.location.replace('?mod=farmasi_add_data_pbf&cmd=farmasi_data_pbf&{MYSID}');
+				}
+				else{
+					//jAlert(res.message,'error');
+					alert(res.message);
+					return false;
+				}
+			}
+		});
+		return false;
+	}
+
+	window.onload = function(){
+		
+        $("span#iscon").css("display", "");
+        $("span#isnotcon").css("display", "");
+           
+        if (($("input#cosig").attr("checked")) == true)
+        {
+			$("span#isnotcon").css("display", "none");
+		} 
+        else
+		{
+			$("span#iscon").css("display", "none");
+		}
+    }
+
+function cekisservice()
+{
+	if (document.getElementById('service').checked)
+	{
+		document.getElementById('isfreeze').checked=false;
+		document.getElementById('isfreeze').disabled=true;
+		}
+	else
+	{
+		//document.getElementById('isfreeze').checked=false;
+		document.getElementById('isfreeze').disabled=false;
+	}
+	
+}
+function hitung_kode(kode){
+	if(kode.length < 3){
+		alert("Wajib Mengisi 3 Karakter Kode Barang");
+		document.getElementById('karakter_kode_brg').value = '';
+//		var def_kode = document.getElementById('karakter_kode_brg');
+//		def_kode.innerHTML = "";
+	}
+}
+</script>
+<div class="general-container">
+
+    <form name="frm" class="forms" method="post" id="myForm" action="{ACT}" onsubmit="return confirmsimpan();" >
+        <header>{COA}</header>
+        <div class="padding-10 form-bg">
+            <fieldset>
+                <fieldset class="thd">
+                    <div>
+                        <label>{KATEGORI}</label>
+                        <input type="text"  size="50" name="kategori" value="{VKATEGORI}" {READONLY} id="kategori" />
+                    </div>
+                </fieldset>
+                <fieldset class="thd">
+                    <div>
+                        <label>KARAKTER KODE BARANG</label>
+                        <input type="text"  size="50" id="karakter_kode_brg" name="karakter_kode_brg" value="{VKODEBRG}" maxlength="3" onChange="hitung_kode(this.value)"/>
+                    </div>
+                </fieldset>
+                <fieldset class="thd">
+                    <div>
+                        <label>IS LOGISTIC</label>
+                        <span><input type="checkbox" value="on" name="is_log" id="is_log" {VISLOG} /> Check If Yes</span>
+                    </div>
+                </fieldset>
+            </fieldset>
+            <fieldset>
+                <fieldset class="thd">
+                    <div>
+                        <label>{COA_ID_INVENTORY}</label>
+                        <span style="padding: 0;" id="iscon">{COMB_INVENTORY_CON}</span>
+                        <span style="padding: 0;" id="isnotcon">{COMB_INVENTORY}</span> 
+                        {CEK_INVENTORY}    
+                    </div>
+                </fieldset>
+                <fieldset class="thd">
+                    <div>
+                        <label>COA COST ITEM USAGE</label>
+                        {COMB_CIU}{CEK_CIU}
+                    </div>
+                </fieldset>
+                <fieldset class="thd">
+                    <div>
+                        <label>{COA_ID_ADJUSTMENT}</label>
+                        {COMB_ADJUSTMENT}{CEK_ADJ}
+                    </div>
+                </fieldset>
+            </fieldset>
+            <fieldset>
+                <fieldset class="thd">
+                    <div>
+                        <label>{COA_ID_OUTPATIENT}</label>
+                        {COMB_OUTPATIENT}{CEK_OUTPATIENT}
+                    </div>
+                </fieldset>
+                <fieldset class="thd">
+                    <div>
+                        <label>{COA_ID_COGS}</label>
+                        {COMB_COGS}{CEK_COGS}
+                    </div>
+                </fieldset>
+                <fieldset class="thd">
+                    <div>
+                        <label>COA COGS OUTPATIENT KONSINYASI</label>
+                        {COMB_COGS_OUTPATIENT_KONSINYASI}
+                    </div>
+                </fieldset>
+                                
+            </fieldset>
+            <fieldset>
+                <fieldset class="thd">
+                    <div>
+                        <label>{COA_ID_INPATIENT}</label>
+                        {COMB_INPATIENT}{CEK_INPATIENT}
+                    </div>
+                </fieldset>
+                <fieldset class="thd">
+                    <div>
+                        <label>{COA_COGS_INPATIENT}</label>
+                        {COMB_COGS_INPATIENT}{CEK_COGS_INPATIENT}
+                    </div>
+                </fieldset>
+                <fieldset class="thd">
+                    <div>
+                        <label>COA COGS INPATIENT KONSINYASI</label>
+                        {COMB_COGS_INPATIENT_KONSINYASI}
+                    </div>
+                </fieldset>
+                <fieldset class="thd">
+                    <div>
+                        <label>COA COGS AP KONSINYASI</label>
+                        {COMB_AP_KONSINYASI}
+                    </div>
+                </fieldset>
+            </fieldset>
+            <fieldset>
+                <fieldset style="width: 13.33%">
+                    <div>
+                        <label>IS CONSIGNEE</label>
+                        <span><input type="checkbox" value="on" name="is_cosigne" id="cosig" {VISCOSIGNE} /> Check If Yes</span>
+                    </div>
+                </fieldset>               
+                <fieldset style="width: 13.33%">
+                    <div>
+                        <label>IS FIXED ASSET</label>
+                        <span><input type="checkbox" value="on" name="is_fixed" id="is_fixed" {VISFIXED} /> Check If Yes</span>
+                    </div>
+                </fieldset>
+                
+                <fieldset style="width: 13.33%">
+                    <div>
+                        <label>IS SERVICE</label>
+                        <span><input type="checkbox" value="on" name="is_service" id="service" {visservice}  onclick="cekisservice();"/> {untuk_jenis_barang_berupa_jasa_pelayanan}</span>
+                    </div>
+                </fieldset>
+                <fieldset style="width: 13.33%">
+                    <div>
+                        <label>{enabled_stock_take}</label>
+                        <span><input type="checkbox" value="on" name="isfreeze" id="isfreeze" {VISFREEZE} /> {apakah_barang_dapat_dilakukan_stock_take}</span>
+                    </div>
+                </fieldset>
+            </fieldset>
+        </div>
+        <footer>
+            <input class="btn btn-default" onclick="window.location.replace('?mod={MOD_V}&cmd=setup_coa');" type="button" name="btn_cancel" value="{BATAL}">
+            <input class="btn btn-default" type="hidden" name="edit" value="{EDIT}">
+            <input class="btn btn-primary" type="submit" name="simpan" value="{SIMPAN}"> 
+        </footer>
+    </form>
+
+</div>
+<!-- end farmasi_setup_coa_edit.html -->

@@ -1,0 +1,38 @@
+<!-- start kasir_list_mcu_pasien_excel.html -->
+
+<h1>
+	{{List Pasien MCU Perusahaan}} : {VPRSHN}
+</h1>
+
+<table width="100%" border="1">
+	<thead>
+        <tr align="center">
+			<th width="35">{{No}}.</th>
+			<th colspan="2"> {{Identitas}} </th>
+			<th width="120">{{No. Reg.}}</th>
+			<th width="200">{{Tanggal Masuk}}</th>
+			<th width="350">{{Paket MCU}}</th>
+			<th width="150">{{Tagihan}}</th>
+			<th width="400" colspan="2">{{Tanggal Tagihan}}</th>
+			<th width="150">{{Status Tagihan}}</th>
+		</tr>
+	</thead>
+	<tbody>
+		<!-- BEGIN DYNAMIC BLOCK: row -->
+		<tr class="{ROWBG}"> 
+			<td align="center">{VNO}</td>
+			<td align="center" width="120">{VRM}</td>
+			<td width="350">{VNAMA}</td>
+			<td align="center">{VNOREG}</td>
+			<td align="center">{VTGLREG}</td>
+			<td>{VPAKETMCU}</td>
+			<td align="right">{VTAGIHAN}</td>
+			<td align="center">{VTGLBILL}</td>
+			<td align="center">{VUSER}</td>
+			<td align="center">{VSTATUSBILL}</td>
+		</tr>
+		<!-- END DYNAMIC BLOCK: row -->
+	</tbody>
+</table>
+
+<!-- end kasir_list_mcu_pasien_excel.html -->

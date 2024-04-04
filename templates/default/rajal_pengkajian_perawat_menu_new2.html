@@ -1,0 +1,561 @@
+<!-- START rajal_pengkajian_perawat_menu_new.html -->
+<script type="text/javascript" src="assets/scripts/tabs.js" language="javascript"></script>
+<script type="text/javascript" src="assets/scripts/ui.layout.js"></script>
+
+<script type="text/javascript" language="javascript">
+$(document).ready(function() {
+   
+    $("#idcenter").tinytabs({
+         effect: "default",
+         speed: "fast",
+         selected: "#ptab-1"
+    });
+
+    $('#btn_submit').click(function(){
+         console.log('rajal general info!');
+        
+           //chkform_addform('form_soap');
+      
+           console.log('chk oke!'); 
+            
+          $.ajax({
+              url       : "?mod=general_info_noheader&cmd=ajax_input_general" ,
+              data      : $('#form_soap').serialize(),
+              dataType  : "json",
+              success   : function(data){
+                  console.log(data);
+                   alert('oke');
+                  if(data.success==true){
+                   
+                   
+                  }else{
+                    alert(data.message);
+                    
+                  }
+              }
+            });
+        
+    });
+	
+	var apakah_diijinkan_akses = '{VAKSES}';
+	
+	if(apakah_diijinkan_akses!='t'){
+	
+		$(":input").each(function(){
+			var alt = $(this);
+			if(alt.attr("type")!= "button")
+				alt.attr("disabled","true");
+			if(alt.attr("type")=="button" && alt.attr("value")=="Simpan")	
+				alt.attr("disabled","true");
+		});
+		
+		$("#btn_submit").hide();
+	
+	}
+	
+	
+
+});
+
+function fungsi_bmi()
+{
+  
+  A=document.frm_soap.height_2.value;
+  B=document.frm_soap.weight.value;
+
+  if(A!='' && B!='')
+  {
+    A=A/100;
+    
+    C = B/(A*A);
+    if (C < 18){
+      //alert('Kurus')  ;
+      document.frm_soap.ket_tubuh.value ='Kurus';
+    }else if (C > 24){
+      //alert('Gemuk');
+      document.frm_soap.ket_tubuh.value ='Gemuk';
+    }else {
+      //alert('Normal') ;
+      document.frm_soap.ket_tubuh.value ='Normal';
+    }
+    document.frm_soap.bmi.value=Math.round10(C, -2);
+  }
+}
+//Pembulatan By Ridwan 
+(function(){
+
+  /**
+   * Decimal adjustment of a number.
+   *
+   * @param {String}  type  The type of adjustment.
+   * @param {Number}  value The number.
+   * @param {Integer} exp   The exponent (the 10 logarithm of the adjustment base).
+   * @returns {Number}      The adjusted value.
+   */
+  function decimalAdjust(type, value, exp) {
+    // If the exp is undefined or zero...
+    if (typeof exp === 'undefined' || +exp === 0) {
+      return Math[type](value);
+    }
+    value = +value;
+    exp = +exp;
+    // If the value is not a number or the exp is not an integer...
+    if (isNaN(value) || !(typeof exp === 'number' && exp % 1 === 0)) {
+      return NaN;
+    }
+    // Shift
+    value = value.toString().split('e');
+    value = Math[type](+(value[0] + 'e' + (value[1] ? (+value[1] - exp) : -exp)));
+    // Shift back
+    value = value.toString().split('e');
+    return +(value[0] + 'e' + (value[1] ? (+value[1] + exp) : exp));
+  }
+
+  // Decimal round
+  if (!Math.round10) {
+    Math.round10 = function(value, exp) {
+      return decimalAdjust('round', value, exp);
+    };
+  }
+  // Decimal floor
+  if (!Math.floor10) {
+    Math.floor10 = function(value, exp) {
+      return decimalAdjust('floor', value, exp);
+    };
+  }
+  // Decimal ceil
+  if (!Math.ceil10) {
+    Math.ceil10 = function(value, exp) {
+      return decimalAdjust('ceil', value, exp);
+    };
+  }
+
+})();
+// end Pembulatan By Ridwan 
+
+function cek(a)
+{     
+  var c = MWJ_findObj('obt_alergi');    
+  var obt = document.getElementById('obt');
+    
+  if(a=="t")
+  { 
+    obt.style.display="";
+    c.focus();
+  }
+  else
+  { 
+    c.disabled="true";
+    obt.style.display="none";
+  }
+}
+function chkform_addform(frm)
+{
+  
+<!--  if (!checkBlank(frm.bdate)) return false; -->
+<!--  if (!checkBlank(frm.bmonth)) return false; -->
+<!--  if (!checkBlank(frm.byear)) return false; -->
+<!--  if (!checkBlank(frm.bjam)) return false; -->
+<!--  if (!checkBlank(frm.bmenit)) return false; -->
+<!--  if (!checkBlank(frm.alergy)) return false; -->
+<!--  if (!checkBlank(frm.byear)) return false; -->
+ <!-- if (frm.vacctype.value == '0') return false;  -->
+ 
+
+  if(frm.diagnosa_s.value=='') frm.diagnosa_s.value='-';
+  if(frm.diagnosa_o.value=='') frm.diagnosa_o.value='-';
+  if(frm.diagnosa_a.value=='') frm.diagnosa_a.value='-';
+  if(frm.diagnosa_p.value=='') frm.diagnosa_p.value='-';
+
+  return true;
+}
+
+
+<!-- mulai add dikdik -->
+   
+function checkInput(obj) 
+{
+  var pola = "^";
+  pola += "[0-9,\.]*";
+  pola += "$";
+  rx = new RegExp(pola);
+
+  if (!obj.value.match(rx))
+  {
+    alert('Tidak Boleh Huruf');
+    if (obj.lastMatched)
+    {
+      obj.value = obj.lastMatched;
+    }
+    else
+    {
+      obj.value = "";
+    }
+  }
+  else
+  {
+    obj.lastMatched = obj.value;
+  }
+}
+
+function save_soap_session()
+{
+  var diagnosa_s = $("#diagnosa_s").val();
+  var diagnosa_o = $("#diagnosa_o").val();
+  var diagnosa_a = $("#diagnosa_a").val();
+  var diagnosa_p = $("#diagnosa_p").val();
+  var textarea_2 = $("#textarea_2").val();
+  var url = "?mod=patient_noheader&cmd=save_session_soap_perawat";
+  var data = {regpid:{VREGPID}, diagnosa_s:diagnosa_s, diagnosa_o:diagnosa_o, diagnosa_a:diagnosa_a, diagnosa_p:diagnosa_p, textarea_2:textarea_2};
+  
+	$.post(url, data, function(res){
+		//console(res);
+	});
+}
+$(document).ready(function(){
+	 $('#check_petunjuk').change(function () {
+			if (this.checked) 
+			   $('#petunjuk').fadeIn();
+			else
+			{
+			  $('#petunjuk').fadeOut();
+			}
+	  });
+
+});
+
+<!-- akhir mulai dikdik -->
+</script>
+<style>
+  .vwrap { overflow: hidden; margin: 20px; }
+  .vwrap .vittitle { font-family: 'Montserrat'; padding: 0 5px 10px 5px; text-transform: uppercase; }
+  .vwrap .vittitle .date { float: right; font-size: 12px; margin-top: 5px; letter-spacing: 2px; font-family: 'Open Sans'; }
+  .vwrap .vittitle i { color: #358226; }
+
+  .vwrap .halfb .blocks { margin: 3px; font-family: 'Open Sans'; font-size: 13px; line-height: 1.6em; text-shadow: 0 0 2px rgba(0,0,0,.2); }
+  .vwrap .halfb .blocks .soapblock { min-height: 80px; }
+  .vwrap .halfb .blocks label { border-bottom: 1px solid #DFE8F6; color: #EC102D; font-family: 'Montserrat'; display: block; font-size: 10px; font-weight: normal; text-transform: uppercase; letter-spacing: 2px; padding: 2px 0; margin-bottom: 2px; }
+  .vwrap .header { clear: both; color: #4A8D68; font-family: 'Montserrat'; display: block; font-size: 16px; font-weight: normal; text-transform: uppercase; letter-spacing: 2px; margin: 5px 3px; padding-top: 10px; }
+  .vwrap .header span { color: #358226; display: block; font-family: 'Open Sans'; font-size: 11px; text-transform: capitalize; }
+  .vwrap .vitals { float: left; width: 25%; }
+  .vwrap .vitals div { background: #DFE8F6; border: 1px solid #99BBE8; margin: 3px; font-family: 'Open Sans'; padding: 10px; box-shadow: 0 0 2px rgba(0,0,0,.2); }
+  .vwrap .vitals div .vtitle { font-family: 'Montserrat'; font-weight: normal; font-size: 12px; text-transform: uppercase; }
+  .vwrap .vitals div .vvalue { color: #078574; float: right; font-family: 'Open Sans'; font-weight: bold; font-size: 12px; }
+  .vwrap .vitals div .vvalue span { font-weight: normal; color: #EC102D; text-shadow: 0 0 2px rgba(0,0,0,.2); }
+  .vwrap .vitals div .vvalue sup { vertical-align: top; font-size: 7px; }
+
+    td.group.tits     { background: #99BBE8; padding: 10px; }
+  td.label        { vertical-align: middle; }
+  
+    
+  input[type="text"] {
+    width: 70px;
+	margin-top:-10px;
+	padding:20px 20px 20px 20px;
+    
+}
+  
+</style>
+<form name="frm_soap" method="post" action="?mod=rajal_pengkajian&cmd=perawat_pengkajian_act&pid={VPID}&page=perawat_pengkajian&{SID}" onSubmit="return chkform_addform(this)" style="background:none; border:none; outline: none; padding: 0;">
+<input type="hidden" name="regpid" value="{VREGPID}">
+<input type="hidden" name="mode" value="{vmode}" >
+<input type="hidden" name="genid" value="{VGENID}" >
+<input name="save_soap" type="hidden" id="save_soap" value="" />
+<input type="hidden" value="" name="ket_tubuh">
+    <div class="vwrap">
+		<table width="100%">
+        	<tbody>
+            	<tr>
+                	<td class="group tits">Tanggal Kunjungan : {TGL_MASUK_RS}</td>
+                	<td class="group tits">Waktu Kunjungan : {JAM_MASUK_RS}</td>
+                </tr>
+				<tr>
+                	<td style="margin-left:20px; padding-left:10px;" width="25%" class="label"> Riwayat Alergi Obat dan Makanan  :     </td>
+					<td>
+                   <input type="radio" name ="riwayat_alergi" value="f" {CHK_RA_1}> Tidak <input type="radio" name ="riwayat_alergi" value="t" {CHK_RA_2}> Ada, jelaskan &nbsp;&nbsp;&nbsp; <input type="text" name="ket_riwayat_alergi" value = "{ket_riwayat_alergi}" style="width:550px; border:none; border-bottom:1px solid black;">
+                  </td>
+                </tr>
+               <tr>
+                	<td style="margin-left:20px; padding-left:10px;" width="25%" class="label"> Skrening Nyeri  :   </td>
+					<td>
+                   <input type="radio" name ="skrening_nyeri" value="f" {CHK_SN_1}> Tidak <input type="radio" name ="skrening_nyeri" value="t" {CHK_SN_2}> Ya, (jelaskan dengan metode P Q R S T)
+                  </td>
+                </tr>
+				 <tr>
+                	<td style="margin-left:20px; padding-left:10px;" width="25%" class="label">  Skor skala nyeri VAS / Wong Baker  :     </td>
+					<td>
+                  <input type="text" name="ket_skrening_nyeri" value="{ket_skrening_nyeri}" style="width:710px; border:none; border-bottom:1px solid black;margin-top:5px;">
+                  </td>
+                </tr>
+                <tr id="petunjuk" style="display:none">
+                	<td style="margin-left:20px; padding-left:10px;" width="100%" colspan="2"> 
+                    <center STYLE="font-weight:bold">PETUNJUK PENGISIAN PENGKAJIAN NYERI</center><br>
+					1. Isilah kolom pengkajian nyeri dengan menanyakan apakah pasien merasa nyeri ?<br>
+					2. Apabila ada keluhan rasa nyeri lanjutkan pengkajian nyeri dengan metode P Q R S T<br>
+					3. <r style="font-weight:bold">P</r> : Provokasi, apakah yang menyebabkan rasa nyeri (trauma, benturan dll)<br>
+					4. <r style="font-weight:bold">Q</r> : Quality, seberapa berat keluhan nyeri, bagaimana rasanya (tertusuk, tersayat, terbakar, tertekan, tertindih dll)<br>
+					5. <r style="font-weight:bold">R</r> : Radiaty, lokasi terjadinya nyeri dimana, apakah menyebar ke tempat lain ?<br>
+					6. <r style="font-weight:bold">S</r> : Scala, seberapa tingkat / skala nyeri yang dirasakan (menggunakan alat / metode pengukur skala nyeri)<br>
+					7. <r style="font-weight:bold">T</r> : Timing, waktu atau kapan nyeri timbul (intermiten, terus menerus, kadang-kadang dll)
+					<p style="font-weight:bold">Metode pengukuran skala nyeri</p>
+					<r style="font-weight:bold">1.	VAS / Numerik</r>, dengan angka   0 sampai  dengan 10<br>
+					&nbsp;&nbsp;&nbsp;&nbsp;Hasil :  tidak nyeri 0,  nyeri ringan 1 – 3, nyeri sedang 4 – 6, nyeri berat 7 – 10 <br>
+					<r style="font-weight:bold">2.	Wong Baker Faces / gambar wajah </r><br>
+					<img src="images/wongbaker.jpg" style="width: 40%; border: 1px solid #ccc;"><br>
+					Asesmen ulang nyeri :   1. Nyeri Ringan setiap 8 jam &nbsp;&nbsp;&nbsp;&nbsp;2. Nyeri sedang setiap 4 jam&nbsp;&nbsp;&nbsp;&nbsp;3.   Nyeri berat setiap 1 jam 
+                  </td>
+                </tr>
+				<tr> 
+					<td colspan="2">
+					  <input type="hidden" name="data" /> <input type="hidden" name="w" value="610" /> <input type="hidden" id="imagenya" name="imagenya" value="" />
+					  <input type="hidden" name="h" value="550" /> <input type="checkbox" name="v_applet" id="check_petunjuk"/>
+					  <strong>Tampilkan Petunjuk Pengisian</strong></td>
+				 </tr>
+				 <tr>
+                	<td style="margin-left:20px; padding-left:10px;" width="25%" class="label"> <r style="font-weight:bold">Pengkajian Resiko Jatuh</r> Metode :   </td>
+					<td>
+					<input type="checkbox" name="getupandgo" value="t" {jawaban_getup}>Get Up & Go
+					</td>
+				</tr>
+					<td style="margin-left:20px; padding-left:10px;" width="25%" class="label">Skor </td>
+					<td> <input type="text" name="skor_jatuh" value="{SKOR JATUH}" width="25px" style="margin-top:5px">
+					<input type="radio" name="hasil" id="op1" value ="0" {CHK_HASIL_1}>Tidak beresiko
+					<input type="radio" name="hasil" id="op2" value="1" {CHK_HASIL_2}>Resiko rendah
+					<input type="radio" name="hasil" id="op3" value="2" {CHK_HASIL_3}>Resiko tinggi
+					<!--<input type="checkbox" name="tidak_beresiko" value="t" {jawaban_tb}> Tidak beresiko &nbsp; <input type="checkbox" name="resiko_rendah" value="t" {jawaban_rr}> Resiko rendah <input type="checkbox" name="resiko_sedang" value="t" {jawaban_rs}>Resiko Sedang <input type="checkbox" name="resiko_tinggi" value="t" {jawaban_rt}>Resiko Tinggi-->
+					</td>
+				</tr>
+				<tr>
+                	<td style="margin-left:20px; padding-left:10px;" width="100%" colspan="2"> 
+					BB :<input type="text" style="border:none; border-bottom:1px solid black;" name="weight" value="{weight}"  onKeyUp="fungsi_bmi(); return checkInput(this);" > &nbsp;
+                    <span>Kg</span> &nbsp;&nbsp;&nbsp;&nbsp;
+					TB :<input type="text" style="border:none; border-bottom:1px solid black;" name="height_2" value="{height_2}"  onKeyUp="return checkInput(this);">&nbsp;
+                    <span>Cm</span>&nbsp;&nbsp;&nbsp;&nbsp;
+					TD :<input type="text" style="border:none; border-bottom:1px solid black;" name="tekanan_darah" value="{bp}"  >&nbsp;
+                    <span>mm Hg</span>&nbsp;&nbsp;&nbsp;&nbsp;
+                	Nadi :<input type="text" style="border:none; border-bottom:1px solid black;" name="pr" value="{pr}" >&nbsp;
+                    <span>x / menit</span>&nbsp;&nbsp;&nbsp;&nbsp;
+					Suhu : <input type="text" style="border:none; border-bottom:1px solid black;" name="temperature"  value="{temperature}" >&nbsp;
+                    <span>C</span> &nbsp;&nbsp;&nbsp;&nbsp;
+					RR : <input type="text" style="border:none; border-bottom:1px solid black;" name="rr" value="{rr}" > &nbsp;
+                    <span>x / menit</span>
+                </span>
+				</tr>
+        <tr>
+            <td style="margin-left:20px; padding-left:10px;" width="100%" colspan="2"> 
+            GCS : E <input type="text" style="border:none; border-bottom:1px solid black; width:20px; " name="e" value="{e}" > &nbsp;M <input type="text" style="border:none; border-bottom:1px solid black; width:20px;" name="m" value="{m}" > V <input type="text" style="border:none; border-bottom:1px solid black; width:20px;" name="v" value="{v}" > &nbsp;&nbsp;&nbsp;&nbsp;
+              SpO2 : <input type="text" style="border:none; border-bottom:1px solid black;" name="spo" value="{spo}" > &nbsp;
+                    <span>%</span>
+                </span>
+          </td>
+        </tr>
+            </tbody>
+        </table>
+        <!--<div class="vittitle">
+            <div class="date"><i class="fa fa-calendar"></i> {DATENOW} <i class="fa fa-clock-o"></i> {HOUR}</div>
+            Vital Signs 
+        </div>
+        <div class="vitals">
+        	<div>
+            	<span class="vvalue">
+                	<input type="text" name="height_2" value="{height_2}"  onKeyUp="return checkInput(this);">&nbsp;
+                    <span>Cm</span>
+                </span>
+                <span class="vtitle">Height</span>
+           </div>
+        </div>
+        
+        <div class="vitals">
+        	<div>
+            	<span class="vvalue">
+                	<input type="text" name="weight" value="{weight}"  onKeyUp="fungsi_bmi(); return checkInput(this);" > &nbsp;
+                    <span>Kg</span>
+                </span>
+                <span class="vtitle">Weight</span>
+           </div>
+        </div>
+        
+        <div class="vitals">
+        	<div>
+            	<span class="vvalue">
+                	<input type="text" name="bmi" value="{bmi}" >&nbsp;
+                    <span>Kg/m</span>
+                </span>
+                <span class="vtitle">Body Mass Index</span>
+           </div>
+        </div>
+        
+        <div class="vitals">
+        	<div>
+            	<span class="vvalue">
+                	<input type="text" name="tekanan_darah" value="{bp}"  >&nbsp;
+                    <span>mm Hg</span>
+                </span>
+                <span class="vtitle">Blood Pressure</span>
+           </div>
+        </div>
+        <div class="vitals">
+        	<div>
+            	<span class="vvalue">
+                	<input type="text" name="pr" value="{pr}" >&nbsp;
+                    <span>BPM</span>
+                </span>
+                <span class="vtitle">Pulse Rate</span>
+           </div>
+        </div>
+        
+        <div class="vitals">
+        	<div>
+            	<span class="vvalue">
+                	<input type="text" name="rr" value="{rr}" > &nbsp;
+                    <span>B/M</span>
+                </span>
+                <span class="vtitle">Respiration Rate</span>
+           </div>
+        </div>
+        
+        <div class="vitals">
+        	<div>
+            	<span class="vvalue">
+                	<input type="text" name="temperature"  value="{temperature}" >&nbsp;
+                    <span>C</span>
+                </span>
+                <span class="vtitle">Temperature</span>
+           </div>
+        </div>
+        
+        <div class="vitals">
+        	<div>
+            	<span class="vvalue">
+                	<input type="text" name="head_circumference" value="{head_circumference}"  >&nbsp;
+                    <span>Cm</span>
+                </span>
+                <span class="vtitle">Head Circumference</span>
+           </div>
+        </div>-->
+  		<div class="halfb">
+            <div class="blocks">
+              <label for="">Allergies</label>
+              <textarea name="ket_alergi" style="width:100%" rows="5">{vket_alergi}</textarea>
+            </div>
+  		</div>
+         <table width="100%">
+        	<tbody>
+            	<tr>
+                	<td class="group tits">Allergy Drugs <input type="text" name="obt_alergi" style="width:100px"  value="{obat_alergi}"/>&nbsp;
+					First Menstruation <input type="text" name="first_date_haid" id="first_date_haid" value="{vfirst_date_haid}" readonly="readonly" onclick="return showCalendar('first_date_haid', 'dd-mm-y')" />&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+					Last Menstruation <input type="text" name="last_date_haid" id="last_date_haid" class="formfield" value="{vlast_date_haid}" readonly="readonly" onclick="return showCalendar('last_date_haid', 'dd-mm-y')">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+					Drink <input type="text" name="minum" id="minum" class="formfield" value="{vminum}" /> &nbsp;
+                    <span>cc/hari</span>
+					</td>
+                </tr>
+			</tbody>
+		</table>
+        <!--<div class="vitals">
+        	<div>
+            	<span class="vvalue">
+                	<input type="text" name="obt_alergi" style="width:100px"  value="{obat_alergi}"/>&nbsp;
+                    <span>&nbsp;</span>
+                </span>
+                <span class="vtitle">Allergy Drugs</span>
+           </div>
+        </div>
+        <div class="vitals">
+        	<div>
+            	<span class="vvalue">
+                	<input type="text" name="first_date_haid" id="first_date_haid" value="{vfirst_date_haid}" readonly="readonly" onclick="return showCalendar('first_date_haid', 'dd-mm-y')" />&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                    <span>&nbsp;</span>
+                </span>
+                <span class="vtitle">First Menstruation</span>
+           </div>
+        </div>
+        
+        <div class="vitals">
+        	<div>
+            	<span class="vvalue">
+                	<input type="text" name="last_date_haid" id="last_date_haid" class="formfield" value="{vlast_date_haid}" readonly="readonly" onclick="return showCalendar('last_date_haid', 'dd-mm-y')">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                    <span>&nbsp;</span>
+                </span>
+                <span class="vtitle">Last Menstruation</span>
+           </div>
+        </div>
+  
+  		<div class="vitals">
+        	<div>
+            	<span class="vvalue">
+                	<input type="text" name="minum" id="minum" class="formfield" value="{vminum}" /> &nbsp;
+                    <span>cc/hari</span>
+                </span>
+                <span class="vtitle">Drink</span>
+           </div>
+        </div>-->
+  
+  		<div class="halfb">
+            <div class="blocks">
+              <label for="">
+              	Type Immunizations &nbsp; 
+              	<input type="radio" name="is_anak" id="is_anak" value="t" onclick="getElementById('vacc_anak').style.display='';getElementById('vacc_dewasa').style.display='none';" {CHK_ISANAK1} />{Anak} &nbsp; <input type="radio" name="is_anak" id="is_anak" value="f" onclick="getElementById('vacc_anak').style.display='none';getElementById('vacc_dewasa').style.display='';" {CHK_ISANAK2}  />{Dewasa} &nbsp;&nbsp; &nbsp;{VVACC_ANAK} {VVACC_DEWASA}</label>
+            </div>
+  		</div>
+		 <table width="100%">
+        	<tbody>
+            	<tr>
+                	<td class="group tits">Further Immunization <input type="text" name="next_vacc" id="next_vacc" class="formfield" value="{vnext_vacc}" readonly="readonly"  onclick="return showCalendar('next_vacc', 'dd-mm-y')">&nbsp;</td>
+				</tr>
+			</tbody>
+		</table>
+  		<!--<div class="vitals">
+        	<div>
+            	<span class="vvalue">
+                	<input type="text" name="next_vacc" id="next_vacc" class="formfield" value="{vnext_vacc}" readonly="readonly"  onclick="return showCalendar('next_vacc', 'dd-mm-y')">&nbsp;
+                    <span>&nbsp;</span>
+                </span>
+                <span class="vtitle">Further Immunization</span>
+           </div>
+        </div>-->
+  		
+          <div class="header">
+            Nurse SOAP
+          </div>
+        
+        <table width="100%">
+        	<tbody>
+            	<tr>
+                	<td class="group tits">Subjective</td>
+                	<td class="group tits">Objective</td>
+                </tr>
+				<tr>
+                	<td  width="50%"> 
+                    <textarea name="diagnosa_s" cols="58" wrap="physical" id="diagnosa_s" class="soap" style="width: 100%; height: 100px;" onblur="save_soap_session();">{diagnosa_s}
+                    </textarea>
+                  </td>
+                  <td>
+                  	<textarea name="diagnosa_o" wrap="physical" cols="58" id="diagnosa_o" class="soap" style="width: 100%; height: 100px;" onblur="save_soap_session();">{diagnosa_o}			
+                  	</textarea>
+                  </td>
+                </tr>
+                <tr>
+                	<td class="group tits">Assesment</td>
+                	<td class="group tits">Planning</td>
+                </tr>
+                <tr>
+                  <td  width="50%"> 
+                  <textarea name="diagnosa_a"   wrap="physical" cols="58" id="diagnosa_a" class="soap" style="width: 100%; height: 100px;" onblur="save_soap_session();">{diagnosa_a}
+                  </textarea>
+
+    <span style="text-align:right; width:100%; float:right"><a href="#" style="text-decoration:none; font-weight:bold" onClick="return NewWindow('?mod=diagnosa_keperawatan&from=a','select_formula',800,400,'yes');">Diagnosa Keperawatan</a></span>
+                   </td>
+                  <td  width="50%"> 
+                  <textarea name="diagnosa_p" wrap="physical" cols="58" id="diagnosa_p" class="soap" style="width: 100%; height: 100px;" onblur="save_soap_session();">{diagnosa_p}
+                  </textarea>
+    <span style="text-align:right; width:100%; float:right"><a href="#" style="text-decoration:none; font-weight:bold" onClick="return NewWindow('?mod=diagnosa_keperawatan&from=p','select_formula',800,400,'yes');">Diagnosa Keperawatan</a></span>                  </td>
+                </tr>
+               
+            </tbody>
+        </table>
+        
+    </div>
+    <input type="submit"  id="btn_submit" name="btn_submit" value="{Simpan}" style="margin-left:20px">
+	 <input type="button" name="print" value="Print" onclick="popFullScreen('?mod=rajal_pengkajian_print&cmd=perawat_pengkajian&page=perawat_pengkajian&regpid={VREGPID}&pid={VPID}&tipe=1&print=t');return false;" style="display: {diplay_print}" />
+</form>
+<!-- END igd_pengkajian_menu_new.html>>>>>>>>

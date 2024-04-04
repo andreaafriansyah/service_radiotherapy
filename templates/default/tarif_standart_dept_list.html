@@ -1,0 +1,26 @@
+<!-- start tarif_standart_dept -->
+<form action="?mod=kasir_controller_popup&cmd=act_tarif_standart_dept&tsid={TSID}" method="post">	
+	<header>List Department</header>
+  <table width="100%" class="typ1 strp">
+    <thead>
+    	<tr> 
+	      <th width="50">NO</th>
+	      <th >{DEPT}</th>
+	    </tr>
+    </thead>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr> 
+      	<td align="center">{VNO}</td>
+      	<td>{VDEPT}</td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+  </table>
+  
+  <footer>
+  <input type='button' name='btn_dept' class='btn btn-primary' value='Set Dept' onclick="NewWindow('?mod=kasir_controller_popup&cmd=tarif_standart_dept&tsid={TSID}','morbiditas','400','600','yes');">
+  <input type="button" class="btn btn-default" value="Tutup" name="btntutup" onclick="window.close()" />
+  </footer>
+</form>
+
+<!-- end tarif_standart_dept -->
+

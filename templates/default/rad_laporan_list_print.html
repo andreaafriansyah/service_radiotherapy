@@ -1,0 +1,113 @@
+<!-- start print_copy_tdk_order.html -->
+<script src="images/adm.js"></script>
+<script type="text/javascript">
+function printPage() 
+{ 	
+	document.getElementById('divButtons').style.display='none'; 
+	window.print();
+    document.getElementById('divButtons').style.display='';
+	return false;
+} 
+
+function hideMe(id) {
+    document.getElementById(id).style.display = 'none';  
+}
+
+</script>
+<style type="text/css">
+table {
+    border-collapse:inherit;
+    border-spacing: 0;
+}
+</style>
+
+<!-- B: Page Print -->
+<div class="print_function" id="divButtons">
+  <input type="button" id="print" name="print" value="Print" onclick="printPage();" />
+ <!-- <input type="button" id="show" value="Reload" onclick="window.location.reload();" />-->
+  <input type="button" value="Close" onclick="window.close();" />  
+  <div style="float: right; font-family: arial verdana; font-size: 9pt;	display:none">*Double-Click pada nama parameter yang akan disembunyikan (hide). Untuk balik ke tampilan awal klik Reload</div>
+</div>   
+<div class="print">
+
+<center>
+  <h1 style="border-bottom: none;">Laporan Radiologi</h1>
+</center>
+
+<table width="100%">
+	<tr>
+    	<td>
+        <table width="100%">
+		 <!-- BEGIN DYNAMIC BLOCK: row -->   
+                <tr>
+                    <td class="label" width="20%">NO REG</td>
+                    <td>{VNO_REG}</td>
+                    <td class="label">Tanggal Order</td>
+                    <td>{VORDER_DATE}</td>
+                </tr>
+                <tr>
+                    <td class="label">Nama</td>
+                    <td>{V_NAMA} </td>
+                    <td class="label">Dokter Perujuk</td>
+                    <td>{VDR_PERUJUK}</td>
+                    
+                <tr>
+                <tr>
+                    <td class="label">Usia</td>
+                    <td>{VUSIA}</td>
+                    <td class="label">Alamat</td>
+                    <td colspan="3">{VALAMAT}</td>
+                <tr>
+	
+        </table>
+        </td>
+    </tr>
+    <tr>
+    	<td>
+<table width="100%" class="bordered" style="border-bottom: 1px solid #CCCCCC;">
+<thead>
+    <tr align="center">
+        <th style="display:none" width="5%">NO</th> 
+        <th style="display:none">{KATEGORI}</th>
+        <th>NO</th> 
+        <th>PARAMETER PEMERIKSAAN</th> 
+        <th>HARGA</th> 
+    </tr>
+</thead>
+<tbody>
+
+    <tr id="{VID}" ondblclick="hideMe(this.id);">
+        <td style="border-left: 1px solid #CCCCCC; display:none;">{VNO}</td>
+        <td style="display:none;">{VGROUP}</td>
+        <td width = "5%" style="border-left: 1px solid #CCCCCC; ">{VNO}</td>
+    	<td  style="border-left: 1px solid #CCCCCC; ">{Vlist}</td>
+        <td style="border-left: 1px solid #CCCCCC; ">{Vharga}</td>
+    </tr>
+<tr align="center">
+        <th colspan="2">Total</th> 
+        <th>{vtotal}</th> 
+</tr>
+</tbody>
+
+</table>
+      </td>
+    </tr>
+</table>    
+<table width="75%">
+<tr>
+<td align="right">{VTGL_NOW}</td>
+</tr>
+</tr>
+<tr>
+<td align="right">Tanda Tangan,</td>
+</tr>
+<tr><td></td></tr>
+<tr><td></td></tr>
+<tr><td></td></tr>
+<tr><td></td></tr>
+<tr>
+<td align="right">{BY}</td>
+</tr>
+<!-- END DYNAMIC BLOCK: row -->
+</table>
+<!-- end print_copy_tdk_order.html -->

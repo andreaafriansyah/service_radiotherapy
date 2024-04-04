@@ -1,0 +1,123 @@
+<!-- start ant_setting_kios.html -->
+<style>
+    th, td { vertical-align: middle!important; }
+</style>
+<script>
+function cek_angka(e,id){
+    var ank=e.charCode? e.charCode : e.keyCode;
+    if (ank!=8){
+        if ((ank<48||ank>57)&&(ank!=46)&&(ank!=44)){
+            (id == 'jumlah') ? $("#errmsg").html("Harus berupa angka positif").show().fadeOut("slow") :
+      $("#errmsg2").html("Harus berupa angka positif").show().fadeOut("slow"); 
+            return false;
+        }
+    }
+}
+</script>
+
+<div class="general-container">
+
+    <table width="100%" class="typ1">
+        <div class="header">Konfigurasi Kios Antrian</div>
+        <thead>
+            <tr>
+                <th width="5%">NO</th>
+                <th>Nama Kios</th>
+                <th width="32%">Fungsi</th>
+            </tr>
+      </thead>
+      <tbody>
+      <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr>
+                <td align="center">{VNO}</td>
+                <td>{VNAMA}</td>
+                <td>
+                    <input class="btn btn-default btn-small" type="button" value="Tampilkan Tombol Print"  onclick="popFullScreen2('?mod=ant_awal&cmd=ant_kiostombol&akid={akid}');" />
+                    <input class="btn btn-default btn-small" type="button" name="btnhapus" value="Hapus" onclick="if(confirm('Yakin akan menghapus?')){ window.location.replace('?mod=ant_menu&cmd=kiosact&from={VFROM}&akid={akid}&act=3&{SID}'); }" />
+                    <input class="btn btn-default btn-small" type="button" name="btnEdit" value="Edit" onclick="NewWindow('?mod=ant_awal&cmd=kiosea&akid={akid}&from={VFROM}&{SID}','editkios',600,150,'yes');" />
+                </td>
+            </tr>
+      <!-- END DYNAMIC BLOCK: row -->
+      </tbody>
+      <tfoot>
+          <tr>
+              <td colspan="3">
+                  <input class="btn btn-small btn-primary" type="button" value="Tambah Kios"  onclick="NewWindow('?mod=ant_awal&cmd=kiosea&from={VFROM}&{SID}','editkios',600,150,'yes');" />
+              </td>
+          </tr>
+      </tfoot>
+    </table>
+    
+    <br>
+
+    <table width="100%" class="typ1">
+        <div class="header">Konfigurasi Tombol Antrian</div>
+        <thead>
+            <tr>
+                <th width="5%">NO</th>
+                <th width="10%">Nama Kios</th>
+                <th width="10%">Nama Tombol</th>
+                <th>Deskripsi</th>
+                <th width="5%">Kode</th>
+                <th width="18%">Fungsi</th>
+            </tr>
+        </thead>
+        <tbody>
+        <!-- BEGIN DYNAMIC BLOCK: row1 -->
+            <tr>
+                <td align="center">{VNO}</td>
+                <td>{VNAMA_K}</td>
+                <td>{VNAMA}</td>
+                <td>{VDESC}</td>
+                <td>{VKODE}</td>
+                <td>
+                    <input class="btn btn-default btn-small" type="button" name="btnhapus" value="Hapus" onclick="if(confirm('Yakin akan menghapus?')){ window.location.replace('?mod=ant_menu&cmd=tombolact&from={VFROM}&atid={atid}&act=3&{SID}'); }" />
+                    <input class="btn btn-default btn-small" type="button" name="btnEdit" value="Edit" onclick="NewWindow('?mod=ant_awal&cmd=tombolea&atid={atid}&from={VFROM}&{SID}','editkios',600,223,'yes');" />
+                </td>
+            </tr>
+        <!-- END DYNAMIC BLOCK: row1 -->
+        </tbody>
+        <tfoot>
+            <tr>
+                <td colspan="6"><input class="btn btn-small btn-primary" type="button" value="Tambah Tombol"  onclick="NewWindow('?mod=ant_awal&from={VFROM}&cmd=tombolea&{SID}','editkios',600,223,'yes');" /></td>
+            </tr>
+        </tfoot>
+    </table>
+    
+    <br>
+
+    <table width="100%" class="typ1">
+        <div class="header">Konfigurasi Tombol Kios Antrian</div>
+        <thead>
+            <tr>
+                <th width="5%">NO</th>
+                <th width="10%">Nama Counter</th>
+                <th width="10%">Nama Kios</th>
+                <th>Nama Tombol</th>
+                <th width="18%">Fungsi</th>
+            </tr>
+        </thead>
+        <tbody>
+        <!-- BEGIN DYNAMIC BLOCK: rowx -->
+            <tr>
+                <td align="center">{VNO}</td>
+                <td>{VNAMA_C}</td>
+                <td>{VNAMA_K}</td>
+                <td>{VNAMA_T}</td>
+                <td>
+                    <input class="btn btn-default btn-small" type="button" name="btnhapus" value="Hapus" onclick="if(confirm('Yakin akan menghapus?')){ window.location.replace('?mod=ant_menu&cmd=kiostombolact&from={VFROM}&aktid={aktid}&act=3&{SID}'); }" />
+                    <input class="btn btn-default btn-small" type="button" name="btnEdit" value="Edit" onclick="NewWindow('?mod=ant_awal&cmd=kiostombolea&from={VFROM}&aktid={aktid}&{SID}','editkios',600,170,'yes');" />
+                </td>
+            </tr>
+        <!-- END DYNAMIC BLOCK: rowx -->
+        </tbody>
+        <tfoot>
+            <tr>
+                <td colspan="5"><input type="button" class="btn btn-small btn-primary" value="Tambah Kios Tombol"  onclick="NewWindow('?mod=ant_awal&from={VFROM}&cmd=kiostombolea&{SID}','editkios',600,170,'yes');" /></td>
+            </tr>
+        </tfoot>
+    </table>
+    
+
+</div>
+<!-- end ant_setting_kios.html -->

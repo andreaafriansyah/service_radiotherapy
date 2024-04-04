@@ -1,0 +1,76 @@
+<!-- start family_food_list.html -->
+  <table width="100%"   >
+  <tr>
+    <td >&nbsp;&nbsp;<img src="images/icon/discharge.gif" width="16" align="absmiddle">&nbsp;&nbsp;{MAKANAN PASIEN}</td>
+  </tr>
+</table>
+<br />
+<br />
+<table width="100%"    >
+  <tr  >
+    <td width="19%">{Hari/Tanggal}</td>
+    <td width="81%">: {VHARI_TGL}&nbsp;&nbsp; {JAM} : {VJAM}</td>
+  </tr>
+  <tr >
+    <td>{Info Ruang Inap}</td>
+    <td>: {RUANG}</td>
+  </tr>
+  
+  <tr > 
+    <td>{No.Rekam_Medis}</td>
+    <td>: {VNOREG}</td>
+  </tr>
+  <tr > 
+    <td>{Nama Pasien}</td>
+    <td>: {NAME_REAL} {NAME_FAMILY}</td>
+  </tr>
+  <tr >
+    <td>{Tgl. Lahir} / {Umur} </td>
+    <td>: {VTGL_LHR} / {UMUR} </td>
+  </tr>
+  <!-- tr > 
+    <td>{Dokter}</td>
+    <td>: {VDOKTER}</td>
+  </tr !-->
+  
+  <tr > 
+    <td colspan="2">&nbsp;</td>
+  </tr>
+  <tr > 
+    <td colspan="2"><hr> </td>
+  </tr>
+</table>
+<br /><br />
+<table width="100%"   >
+<tr > 
+	<td colspan="7"  ><img src="images/icon/discharge.gif" width="16" align="absmiddle"> {List Makanan Keluarga Pasien}</td>
+</tr>
+</table>
+<br />
+<div class="listing">
+	<table width="100%"   >
+  	<thead>
+    		<tr><th width="5%">{NO}</th>
+    		<th width="10%">{Tanggal}</th>
+    		<th>{Makanan}</th>
+    		<th width="10%">{Jumlah}</th>
+    		<th width="10%">{Harga Satuan}</th>
+    		<th width="10%">{Sub Total}</th>    
+  	</thead>
+  	<!-- BEGIN DYNAMIC BLOCK: row -->
+  	<tr>
+    		<td align="center">{VNO}</td>
+    		<td align="center">{VTANGGAL}</td>    
+    		<td>{VITEMS}</td>
+    		<td align="center">{VJUM}</td>
+    		<td align="center">{VHRG}</td>
+    		<td align="center">{VSUB}</td>    
+  	</tr>
+  	<!-- END DYNAMIC BLOCK: row -->
+  	<tr>
+    		<td colspan="8" align="center" valign="middle"><input type="button" name="Button"  value=" {TAMBAH} " onClick="NewWindow('?mod=konsul_gizi_noheader&cmd=family_food_add&regpid={VREGPID}&{SID}','edit_pesan',800,600,'yes');return false;" />
+    		<input type="button" name="Button"  value=" {TUTUP} " onClick="window.opener.location.reload();window.close();" /></td>
+    	</tr>
+	</table>
+</div>
+<!-- end family_food_list -->

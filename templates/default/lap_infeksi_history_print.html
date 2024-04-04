@@ -1,0 +1,218 @@
+<!-- START: lap_pneu_history_print.html -->
+<script type="text/javascript" src="assets/scripts/jquery.js" language="javascript"></script>
+<script type="text/javascript">
+	$(document).ready(function(){
+	  meh_alus();
+	});
+
+	function meh_alus(){
+	  $("input[type='radio'],input[type='checkbox']").each(function(){MWJ_findObj($(this).attr("disabled","disabled"))});
+	  $('input[type=radio]').each(function () {
+	      var sThisVal = (this.checked ? $(this).replaceWith("<img src='images/ceklist.gif'></img>") : "");
+	  });
+	  $('input[type=radio]').each(function () {
+	      var sThisVal = (this.checked ? $(this).replaceWith("<img src='images/ceklist.gif'></img>") : "");
+	  });
+	}
+</script>
+
+<style type="text/css">
+	table tr th { vertical-align: middle; }
+	h2 span { text-transform: uppercase; font-weight: bold; }	
+</style>
+<div id="functions">
+    <ul>
+        <li><a href="#" onClick="window.print();">Print</a></li>
+        <li><a href="#" onClick="window.close();">Close</a></li>
+    </ul>
+</div>
+<div id="previews" class="print" >
+	<table width="100%" style="border: 1px solid;">
+		<tr>
+			<td align="center" style="vertical-align: middle;"><img src="{RSLOGO}" style="width: 70px;"></td>
+			<td align="center" style="vertical-align: middle; font-weight: bold">KOMITER PPI <br>BUNDLES UPAYA PENCEGAHAN <br>INFEKSI ALIRAN DARAH PRIMER <br>(Central Line Associate  Blood Stream Infection)</td>
+			<td align="center" style="vertical-align: middle;">
+				<table width="100%">
+				   <tr>
+			            <td class="label" style="font-weight: bold;" width="20%">Nama Pasien</td>
+			            <td width="30%">: {nama}</td>
+			        </tr>
+			        <tr>
+			            <td class="label" style="font-weight: bold;" width="20%">No RM</td>
+			            <td width="30%">: {norm}</td>
+			        </tr>
+			        <tr>
+			            <td class="label" style="font-weight: bold;" width="20%">Tgl Lahir</td>
+			            <td width="30%">: {tgl}</td>
+			        </tr>
+			        <tr>
+			            <td class="label" style="font-weight: bold;" width="20%">Ruang / No Registrasi</td>
+			            <td width="30%">: {ruang}</td>
+			        </tr>
+				</table>
+			</td>
+		</tr>
+	</table>
+	<table width="100%" style="border:1px solid;">
+        <thead>
+            <tr>
+                <th colspan="6" style="font-weight: bold;font-size: 14px; border:1px solid;">I. PEMASANGAN CATETER VENA CENTRAL/ HD CATHETER/ TEMPORARY PACE MAKER (TPM)*</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td width="5%"  style="border:1px solid;" class="label">No</td>
+                <td width="60%" style="border:1px solid;"  class="label">Komponen Bundles</td>
+                <td width="5%"  style="border:1px solid;" class="label" align="center">Ya</td>
+                <td width="5%"  style="border:1px solid;" class="label" align="center">Tidak</td>
+                <td width="10%" rowspan="3" style="vertical-align: middle; border:1px solid;">
+                    <img width="200px" height="100px" id="image_ttd_1" src="{data1}" style="display:{DISTTD};"></img><br>
+                </td>
+                <td width="15%" rowspan="3" style="vertical-align: middle; border:1px solid;" align="center">
+                    {data2}
+                </td>
+            </tr>
+            <tr>
+                <td style="border:1px solid; vertical-align: middle;" class="label" align="center">1</td>
+                <td style="border:1px solid; vertical-align: middle;">Melakukan prosedur kebersihan tangan </td>
+                <td style="border:1px solid; vertical-align: middle;" align="center"><input type="radio" name="data3" value="1" {data3_1}></td>
+                <td style="border:1px solid; vertical-align: middle;" align="center"><input type="radio" name="data3" value="2" {data3_2}></td>
+            </tr>
+            <tr>
+                <td style="border:1px solid; vertical-align: middle;" class="label" align="center">2</td>
+                <td style="border:1px solid; vertical-align: middle;">
+                    Operator dan asisten menggunakan APD :
+                    <br>
+                    <input type="checkbox" name="data4" value="t" {data4}>Topi
+                    <input type="checkbox" name="data5" value="t" {data5}>Masker
+                    <input type="checkbox" name="data6" value="t" {data6}>Gaun Steril
+                    <input type="checkbox" name="data7" value="t" {data7}>Sarung Tangan
+                </td>
+                <td style="border:1px solid; vertical-align: middle;" align="center"><input type="radio" name="data8" value="1" {data8_1}></td>
+                <td style="border:1px solid; vertical-align: middle;" align="center"><input type="radio" name="data8" value="2" {data8_2}></td>
+            </tr>
+            <tr>
+                <td style="border:1px solid; vertical-align: middle;" class="label" align="center">3</td>
+                <td style="border:1px solid; vertical-align: middle;">Tutupi seluruh kepala dan badan pasien dari atas sampai bawah dengan steril drape</td>
+                <td style="border:1px solid; vertical-align: middle;" align="center"><input type="radio" name="data9" value="1" {data9_1}></td>
+                <td style="border:1px solid; vertical-align: middle;" align="center"><input type="radio" name="data9" value="2" {data9_2}></td>
+                <td style="border:1px solid; vertical-align: middle;" rowspan="3" colspan="2" align="center">
+                    <img width="200px" height="100px" id="image_ttd_2" src="{data10}" style="display:{DISTTD};"></img><br>
+                    {data11}
+                </td>
+            </tr>
+            <tr>
+                <td style="border:1px solid; vertical-align: middle;" class="label" align="center">4</td>
+                <td style="border:1px solid; vertical-align: middle;">
+                    Pemakaian antiseptik kulit :
+                    <br>
+                    <input type="checkbox" name="data12" value="t" {data12}>Chlorhexidine 2 %
+                    <input type="checkbox" name="data13" value="t" {data13}>Povidone-iodine
+                    <input type="checkbox" name="data14" value="t" {data14}>Alcohol 70%
+                </td>
+                <td style="border:1px solid; vertical-align: middle;" align="center"><input type="radio" name="data15" value="1" {data15_1}></td>
+                <td style="border:1px solid; vertical-align: middle;" align="center"><input type="radio" name="data15" value="2" {data15_2}></td>
+            </tr>
+            <tr>
+                <td style="border:1px solid; vertical-align: middle;" class="label" align="center">5</td>
+                <td style="border:1px solid; vertical-align: middle;">
+                    Pemilihan lokasi kateter yang optimal : 
+                    <br>
+                    <input type="checkbox" name="data16" value="t" {data16}>Area Subclavia
+                    <input type="checkbox" name="data17" value="t" {data17}>Area Femoral
+                    <input type="checkbox" name="data18" value="t" {data18}>Area jugular
+                    <input type="checkbox" name="data19" value="t" {data19}>
+                    {data20}
+                </td>
+                <td style="border:1px solid; vertical-align: middle;" align="center"><input type="radio" name="data21" value="1" {data21_1}></td>
+                <td style="border:1px solid; vertical-align: middle;" align="center"><input type="radio" name="data21" value="2" {data21_2}></td>
+            </tr>
+        </tbody>
+    </table>
+    <br>
+    <table width="100%">
+		<thead>
+			<tr>
+				<td colspan="4"><b>KETERANGAN</b></td>
+			</tr>
+		</thead>
+		<tbody>
+			<tr>
+				<td class="label" width="5%">1</td>
+				<td width="45%">Apakah Kateter vena sentral masih dibutuhkan?</td>
+				<td class="label" width="5%">4</td>
+				<td width="45%">Perawatan lokasi insersi jika kotor </td>
+			</tr>
+			<tr>
+				<td class="label" width="5%">2</td>
+				<td width="45%">Hand Hygiene saat penanganan CVC</td>
+				<td class="label" width="5%">5</td>
+				<td width="45%">Tanda muncul infeksi</td>
+			</tr>
+			<tr>
+				<td class="label" width="5%">3</td>
+				<td width="45%">APD Sarung tangan  saat penanganan CVC </td>
+				<td class="label" width="5%"></td>
+				<td width="45%"></td>
+			</tr>
+		</tbody>
+	</table>
+	<br>
+	<table width="100%" style="border:1px solid;">
+		<thead>
+			<tr>
+				<th style="border:1px solid;" width="2%" rowspan="2">No</th>
+				<th style="border:1px solid;" width="7%" rowspan="2">Tanggal Input</th>
+				<th style="border:1px solid;" colspan="3">1</th>
+				<th style="border:1px solid;" colspan="3">2</th>
+				<th style="border:1px solid;" colspan="3">3</th>
+				<th style="border:1px solid;" colspan="3">4</th>
+				<th style="border:1px solid;" colspan="3">5</th>
+			</tr>
+			<tr>
+				<th style="border:1px solid;">P</th>
+				<th style="border:1px solid;">S</th>
+				<th style="border:1px solid;">M</th>
+				<th style="border:1px solid;">P</th>
+				<th style="border:1px solid;">S</th>
+				<th style="border:1px solid;">M</th>
+				<th style="border:1px solid;">P</th>
+				<th style="border:1px solid;">S</th>
+				<th style="border:1px solid;">M</th>
+				<th style="border:1px solid;">P</th>
+				<th style="border:1px solid;">S</th>
+				<th style="border:1px solid;">M</th>
+				<th style="border:1px solid;">P</th>
+				<th style="border:1px solid;">S</th>
+				<th style="border:1px solid;">M</th>
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr>
+				<td style="border:1px solid;">{no}</td>
+				<td style="border:1px solid;" align="center"><a onclick="window.opener.location.replace('?mod=mutu&cmd=lap_infeksi_add_laporan&miid={miid}&regpid={regpid}&{MYSID}');window.close();">{tanggal}</a></td>
+				<td style="border:1px solid;" align="center"><input type="checkbox" name="data22" value="t" {data22}></td>
+				<td style="border:1px solid;" align="center"><input type="checkbox" name="data23" value="t" {data23}></td>
+				<td style="border:1px solid;" align="center"><input type="checkbox" name="data24" value="t" {data24}></td>
+				<td style="border:1px solid;" align="center"><input type="checkbox" name="data25" value="t" {data25}></td>
+				<td style="border:1px solid;" align="center"><input type="checkbox" name="data26" value="t" {data26}></td>
+				<td style="border:1px solid;" align="center"><input type="checkbox" name="data27" value="t" {data27}></td>
+				<td style="border:1px solid;" align="center"><input type="checkbox" name="data28" value="t" {data28}></td>
+				<td style="border:1px solid;" align="center"><input type="checkbox" name="data29" value="t" {data29}></td>
+				<td style="border:1px solid;" align="center"><input type="checkbox" name="data30" value="t" {data30}></td>
+				<td style="border:1px solid;" align="center"><input type="checkbox" name="data31" value="t" {data31}></td>
+				<td style="border:1px solid;" align="center"><input type="checkbox" name="data32" value="t" {data32}></td>
+				<td style="border:1px solid;" align="center"><input type="checkbox" name="data33" value="t" {data33}></td>
+				<td style="border:1px solid;" align="center"><input type="checkbox" name="data34" value="t" {data34}></td>
+				<td style="border:1px solid;" align="center"><input type="checkbox" name="data35" value="t" {data35}></td>
+				<td style="border:1px solid;" align="center"><input type="checkbox" name="data36" value="t" {data36}></td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+	</table>
+</div>
+
+<!-- END: lap_pneu_history_print.html -->
+
+

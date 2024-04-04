@@ -1,0 +1,18 @@
+<!--start setup_pos_rugi_laba.html -->
+<div class="general-container">
+<form>
+	<header>Setup Pos Rugi Laba</header>
+	<input type="button" class="btn btn-primary" value="Tambah" style="margin: 5px 0;" onclick="window.location.replace('?mod=keuangan_cmd&cmd=proses_setup_rugi_laba');">
+	<table width="100%" class="typ1 strp">
+	<tr>
+		<th width="5%">Urutan</th><th width="15%">Kode</th><th>Nama Pos</th><th>Pendapatan</th><th>Header</th><th>Parent Pos RL</th><th>Pos RL Rekap</th><th width="10%">Action</th>
+	</tr>   
+	<!-- BEGIN DYNAMIC BLOCK: row -->
+	<tr>
+		<td>{urutan}</td><td>{kode}</td><td>{nama}</td><td>{pendapatan}</td><td>{header}</td><td>{parent_pos}</td><td>{pos_rekap}</td><td align="center"><input type="button" class="btn btn-primary" value="Edit" onclick="window.location.replace('?mod=keuangan_cmd&cmd=proses_setup_rugi_laba&pplid={pplid}');"></td>
+	</tr>
+	<!-- END DYNAMIC BLOCK: row -->
+	</table>
+</form>
+</div>
+<!-- end setup_pos_rugi_laba.html

@@ -1,0 +1,73 @@
+<!-- start income_statement_period.html -->
+
+<style>
+	table td {border: 1px solid #000 !important}
+	
+	.strongfont {font-weight:bold}
+	
+	.totalfont {font-weight:bold;}
+</style>
+
+<div class="print_function">
+  <!--<input type="button" value="Export To Excel" onclick="window.location.replace('print_no_style.php?mod=accounting_report_print&cmd=show_report&reptype=income_statement&ryear={RYEAR}&rmonth={RMONTH}&gpid={GPID}&coaid=&coaid2=&tbtype=group&xls=yes&{SID}')" />-->
+    <input type="button" value="Print" onclick="window.print('')" />
+    <input type="button" value="Close Window" onclick="window.close()" />
+</div>
+
+<div class="print">
+<h1>
+	<!-- Profit And Loss -->
+	Laporan Income Statement Perbulan 
+	<span>Tahun : {VTAHUN}</span>
+</h1>
+
+<table {width}>
+  <tr>
+    <th >Nama Akun</th>
+    <th  {cek1}>Jan</th>
+    <th  {cek2}>Feb</th>
+    <th  {cek3}>Mar</th>
+    <th  {cek4}>Apr</th>
+    <th  {cek5}>Mei</th>
+    <th  {cek6}>Jun</th>
+    <th  {cek7}>Jul</th>
+    <th  {cek8}>Ags</th>
+    <th  {cek9}>Sep</th>
+    <th  {cek10}>Okt</th>
+    <th  {cek11}>Nov</th>
+    <th  {cek12}>Des</th>
+    <th >Total</th>
+    
+  </tr>  
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr class="{STRONGFONT}">
+    <td width='40%'>{VCOA}</td>
+    
+    
+    <td {cek1}>{jan}</td>
+    <td {cek2}>{feb}</td>
+    <td {cek3}>{mar}</td>
+    <td {cek4}>{apr}</td>
+    <td {cek5}>{mei}</td>
+   <td {cek6}>{jun}</td>
+    <td {cek7}>{jul}</td>
+    <td {cek8}>{ags}</td>
+    <td {cek9}>{sep}</td>
+    <td {cek10}>{okt}</td>
+    <td {cek11}>{nov}</td>
+    <td {cek12}>{des}</td> 
+    <td align="right">{VAMOUNT}</td>
+     
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  
+  <!--<tr class="strongfont">
+    <td>LABA / RUGI BERSIH</td>
+    <td align="right">{VLABARUGI}</td>
+     
+  </tr>-->
+
+ 
+</table>
+</div>
+<!-- end income_statement_period.html -->

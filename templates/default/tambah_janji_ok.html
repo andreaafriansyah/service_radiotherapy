@@ -1,0 +1,356 @@
+<!-- START: tambah_janji_ok.html -->
+
+<script type="text/javascript">
+    function popUp_caripasien ()
+    {
+        NewWindow('?mod=janji_operasi_nh&cmd=cari_pasien', 'cari_pasien', 700, 600, 'yes');
+    }
+
+    function popUp_carijadwal ()
+    {
+        NewWindow('?mod=janji_operasi_nh&cmd=cari_jadwal&id={VID}', 'cari_pasien', 900, 600, 'yes');
+    }
+
+    function addpasien (vpid, vnama, valamat, vbplace, vtgl, vbln, vthn, vkelamin, vwplace, vtelp, vtelp1)
+    {
+      $('#norm').val(vpid);
+      $('#nama').val(vnama);
+      $('#alamat').val(valamat);
+      $('#birth_place').val(vbplace);
+      $('#bdate').val(vtgl);
+      $('#bmonth').val(vbln);
+      $('#byear').val(vthn);
+
+      if (vkelamin == 'm')
+        {
+        $('#male').attr('checked', 'checked');
+        $('#female').removeAttr('checked')
+      }
+        else if (vkelamin == 'f')
+        {
+        $('#female').attr('checked', 'checked');
+        $('#male').removeAttr('checked')
+      }
+
+      $('#ktr').val(vwplace);
+      $('#tlp').val(vtelp);
+      $('#tlp1').val(vtelp1);
+    }
+
+    function cek_angka (e)
+    {
+        var ank = e.charCode ? e.charCode : e.keyCode;
+
+        if (ank != 8)
+            if ((ank < 48 || ank > 57) && ank != 9) return false;
+    }
+
+    function addjadwal (orrid_pilih, tgl1_pilih, jam, menit, estimasi_waktu, nmor)
+    {
+        var jam_ok = jam + ':' + menit;
+
+      $('#ruang_ok').val(nmor);
+      $('#tgl_ok').val(tgl1_pilih);
+      $('#lama_ok').val(estimasi_waktu);
+      $('#orrid_pilih').val(orrid_pilih);
+      $('#jam').val(jam);
+      $('#menit').val(menit);
+      $('#jam_ok').val(jam_ok);
+    }
+
+    function chkform_addform (frm)
+    {
+      if (!checkBlank(frm.nama, frm.bdate, frm.bmonth, frm.byear)) return false;
+
+      if (!$('input[name=sex]:radio:checked').val())
+        {
+        alert('Jenis kelamin harus dipilih');
+        return false;
+      }
+
+      //B: buat_mobile_jkn (tambah checkBlank type_ok, use_type dan kondisi is_bpjs)
+      if (!checkBlank(frm.ruang_ok, frm.tgl_ok, frm.jam_ok, frm.lama_ok, frm.oaid, frm.dok_or_op, frm.diagnosa, frm.type_ok, frm.use_type)) return false;
+
+      if(document.getElementById("is_bpjs").checked == true){
+        if(!checkBlank(frm.no_kartu_bpjs)) return false;
+      }
+      //E: buat_mobile_jkn
+
+      return true;
+    }
+
+    //B: buat_mobile_jkn
+    function chkBPJS(is_checked){
+			if(is_checked == true){
+				$("#tr_no_kartu").css("display","");
+			}else{
+				$("#tr_no_kartu").css("display","none");
+			}
+    }
+
+    $(document).ready(function(){
+			chkBPJS(document.getElementById("is_bpjs").checked);
+    });
+    //E: buat_mobile_jkn
+
+    $(document).ready(function ()
+    {
+        $("#searchTdkOp").autocomplete("?mod=order_or&cmd=autocomplete_get_op_tdk",
+        {
+            minChars: 2,
+            width: 350,
+            mustMatch: true
+        });
+
+        $("#searchTdkOp").result(function (event, data, formatted)
+        {
+            if (data)
+            {
+                var tbl = $('#tblTindakan tbody');
+
+                if ($(tbl).find('tr[id=row'+data[1]+']').length > 0)
+                {
+                    $(this).val('');
+                    alert('Tindakan sudah ada di dalam list');
+                    return false;
+                }
+
+                var html = '<tr id="row'+data[1]+'"> \
+                                <input type="hidden" name="tdk_list[]" value="'+data[1]+'"> \
+                                <td>- '+ data[0] +' </td> \
+                                <td><img src="images/icon/cancel_admission.gif" style="cursor: pointer;" onclick="hapusRow('+data[1]+');"></td> \
+                            </tr>';
+
+                $(tbl).append(html);
+                $(this).val('');
+            }
+        });
+    });
+
+    function hapusRow (rid)
+    {
+        var tbl = $('#tblTindakan');
+        $(tbl).find('tr[id=row'+rid+']').remove();
+    }
+</script>
+
+<body>
+    <form name="frm" id="frm" method="POST" action="?mod=janji_operasi&cmd=act_tambah_janji_ok" onSubmit="return chkform_addform(this);" class="forms">
+        <input type="hidden" name="id" id="id" value="{VID}" />
+        <input type="hidden" name="act" id="act" value="{VACT}" />
+
+        <header>{{Registrasi Perjanjian Operasi}}</header>
+
+        <div class="form-bg padding-10">
+            <fieldset>
+                <fieldset class="fth">
+                    <div>
+                        <label>{{No RM}}</label>
+                        <input type="text" name="norm" id="norm" value="{VNORM}" style="border: none;" readonly="" />
+                    </div>
+                </fieldset>
+
+                <fieldset class="fth">
+                    <div>
+                        <label class="required">{{Nama Pasien}} *</label>
+                        <input type="text" name="nama" id="nama" value="{VNAMA}" style="float: left; width: 50%;" />
+                        <input class="btn btn-default" type="button" name="btncaripasien" id="btncaripasien" value="{{Cari Pasien}}" onClick="popUp_caripasien();" style="float: left;" />
+                    </div>
+                </fieldset>
+
+                <fieldset class="fth">
+                    <div>
+                        <label class="required" style="margin-bottom: 0;">{{TTL}} *</label>
+                        <input type="text" name="birth_place" id="birth_place" value="{VBIRTH_PLACE}" placeholder="Contoh : Jakarta"  maxlength="200" style="float: left; width: 60%;" />
+                        <select name="bdate" id="bdate" style="float: left; width: 12.5%;">{OPT_DATE}</select>
+                        <select name="bmonth" id="bmonth" style="float: left; width: 12.5%;">{OPT_MONTH}</select>
+                        <input type="text" name="byear" id="byear" value="{VBYEAR}" maxlength="4" placeholder="1990" style="float: left; text-align: center; width: 15%;" onKeyPress="return cek_angka(event);" />
+                    </div>
+                </fieldset>
+
+                <fieldset class="fth">
+                    <div>
+                        <label class="required">{{Jenis Kelamin}} *</label>
+                        <span>
+                            <input type="radio" name="sex" id="male" value="m" {SEXM} />Laki-laki
+                            <input type="radio" name="sex" id="female" value="f" {SEXF} />Perempuan
+                        </span>
+                    </div>
+                </fieldset>
+            </fieldset>
+
+            <fieldset class="hlf">
+                <div>
+                    <label class="required">{{Alamat}} *</label>
+                    <input type="text" name="alamat" id="alamat" value="{VALAMAT}" />
+                </div>
+            </fieldset>
+
+            <fieldset class="hlf">
+                <div>
+                    <label>{{Penjamin}}</label>
+                    {CBPENJAMIN}
+                </div>
+            </fieldset>
+
+            <fieldset class="thd">
+                <div>
+                    <label>{{Mobile Phone}}</label>
+                    <input type="text" name="tlp1" id="tlp1" value="{VTLP1}" />
+                </div>
+            </fieldset>
+
+            <fieldset class="thd">
+                <div>
+                    <label>{{Kantor}}</label>
+                    <input type="text" name="ktr" id="ktr" value="{VKTR}" />
+                </div>
+            </fieldset>
+
+            <fieldset class="thd">
+                <div>
+                    <label>{{No. Telepon}}</label>
+                    <input type="text" name="tlp" id="tlp" value="{VTLP}" />
+                </div>
+            </fieldset>
+
+            <fieldset>
+                <fieldset class="fth">
+                    <div>
+                        <label class="required">{{Ruangan Operasi}} *</label>
+                        <input type="text" name="ruang_ok" id="ruang_ok" value="{VRUANG_OK}" style="border: none; float: left; width: 50%;" readonly="" />
+                        <input class="btn btn-default" type="button" name="btnpilih" id="btnpilih" value="{{Pilih Jadwal OK}}" onClick="popUp_carijadwal();" />
+                    </div>
+                </fieldset>
+
+                <fieldset class="fth">
+                    <div>
+                        <label class="required">{{Tanggal Operasi}} *</label>
+                        <input type="text" name="tgl_ok" id="tgl_ok" value="{VTGL_OK}" style="border: none;" readonly="" />
+                    </div>
+                </fieldset>
+
+                <fieldset class="fth">
+                    <div>
+                        <label class="required">{{Jam Operasi}} *</label>
+                        <input type="text" name="jam_ok" id="jam_ok" value="{VJAM_OK}" style="border: none;" readonly="" />
+                    </div>
+                </fieldset>
+
+                <fieldset class="fth">
+                    <div>
+                        <label class="required">{{Estimasi Waktu ( Menit )}} *</label>
+                        <input type="hidden" name="orrid_pilih" id="orrid_pilih" value="{VORRID_PILIH}" />
+                        <input type="hidden" name="jam" id="jam" value="{VJAM}" />
+                        <input type="hidden" name="menit" id="menit" value="{VMENIT}" />
+                        <input type="text" name="lama_ok" id="lama_ok" value="{VLAMA_OK}" style="border: none;" readonly="" />
+                    </div>
+                </fieldset>
+            </fieldset>
+
+            <fieldset class="thd">
+                <div>
+                    <label class="required">{{Tipe Anas}} *</label>
+                    {CBTIPE_ANAS}
+                </div>
+            </fieldset>
+
+            <fieldset class="thd">
+                <div>
+                    <label class="required">{{Dokter Operator}} *</label>
+                    {CBDR_OPERATOR}
+                </div>
+            </fieldset>
+
+            <fieldset class="thd">
+                <div>
+                    <label>{{Dokter Anasthesi}}</b></label>
+                    {CBDR_ANAS}
+                </div>
+            </fieldset>
+
+            <!-- B: buat_mobile_jkn -->
+            <fieldset class="thd">
+							<div>
+								<label><strong>Tipe Penggunaan *</strong></label>
+								{CB_USE}
+							</div>
+						</fieldset>
+            <fieldset class="thd">
+							<div>
+								<label><strong>Tipe OK *</strong></label>
+								{CBTYPE_OK}
+							</div>
+						</fieldset>
+            <fieldset class="thd">
+							<div>
+								<label><strong>Department *</strong></label>
+								{CBDEPT}
+							</div>
+						</fieldset>
+            <fieldset class="thd">
+							<div>
+								<label>Perjanjian Operasi BPJS</strong></label>
+								<input type="checkbox" name="is_bpjs" id="is_bpjs" value="t"  onClick="chkBPJS(this.checked);" {CHKISBPJS} /> <i>[Checklist jika YA]</i>
+							</div>
+						</fieldset>
+            <fieldset id="tr_no_kartu" class="thd hidden">
+							<div>
+									<label><strong>No. Kartu BPJS *</strong></td>
+              		<input type="text" name="no_kartu_bpjs" id="no_kartu_bpjs" value="{VNOKARTUBPJS}" />
+							</div>
+						</fieldset>
+            <!-- E: buat_mobile_jkn -->
+
+            <fieldset>
+                <div>
+                    <label class="required">{{Tindakan}} *</label>
+                    <!-- {CBTINDAKAN} -->
+                    <table width="100%" id="tblTindakan" class="typ2 strp">
+                        <thead>
+                            <tr>
+                                <th>{{Tindakan}}</th>
+                                <th>{{Hapus}}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td colspan="2">
+                                    Ketikan nama tindakan : <input type="text" name="searchTdkOp" id="searchTdkOp" />
+                                </td>
+                            </tr>
+                            <!-- BEGIN DYNAMIC BLOCK: data -->
+                            <tr id="row{vid}">
+                                <input type="hidden" name="tdk_list[]" value="{vid}" />
+                                <td>- {vtindakan}</td>
+                                <td><img src="images/icon/cancel_admission.gif" style="cursor: pointer;" onclick="hapusRow({vid});" /></td>
+                            </tr>
+                            <!-- END DYNAMIC BLOCK: data -->
+                        </tbody>
+                    </table>
+                </div>
+            </fieldset>
+
+            <fieldset class="hlf">
+                <div>
+                    <label>{{Tindakan Lainnya}}</label>
+                    <textarea name="catatan" id="catatan" style="height: 60px;">{VCATATAN}</textarea>
+                </div>
+            </fieldset>
+
+            <fieldset class="hlf">
+                <div>
+                    <label class="required">{{Diagnosa}} *</label>
+                    <textarea name="diagnosa" id="diagnosa" style="height: 60px;">{VDIAGNOSA}</textarea>
+                </div>
+            </fieldset> 
+        </div>
+
+        <footer>
+            <input class="btn btn-primary" type="submit" name="btnSubmit" id="btnSubmit" value="{{Simpan}}" />
+            <input class="btn btn-default" type="button" name="btnClose" id="btnClose" value="{{Cancel}}" onclick="window.location.replace('?mod=janji_operasi');" />
+        </footer>
+    </form>
+</body>
+
+<!-- END: tambah_janji_ok.html -->

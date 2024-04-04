@@ -1,0 +1,340 @@
+<!-- start bill_tambah_komponen_new -->
+<script src="assets/jquery_select2/select2.full.min.js"></script>
+<script src="assets/jquery_select2/select2-dropdownPosition.js"></script>
+<link rel="stylesheet" href="assets/jquery_select2/select2.css">
+<style type="text/css">
+	.select2-container {
+		width: 100% !important;
+	}
+	form fieldset div span {
+		padding: 0px 0;
+		margin:0px 0;
+	}
+
+	.select2-results__option:not([id]) {
+		min-height: 12.8px;
+	}
+	.select2-container--default .select2-selection--single {
+		padding-left: 5px !important;
+	}
+	.select2-results {
+		font-size: 80%;
+	}
+</style>
+<script language="javascript">
+
+function kali(){
+	var unitx		= document.getElementById("newk_value").value;
+	var harga		= document.getElementById("harga_manual").value;
+document.getElementById("harga_manual").value = harga * unitx;
+}
+
+
+function refresh_tambahan(newk,pid,regpid,rnd, referrer,MYSID)
+{
+  
+  if (window.opener.document.bill.ifirm_id.value != '')
+  {
+    myurl = '?mod=view_bill_controller_popup&cmd=tambahan_komponen&pid='+pid+'&regpid='+regpid+'&newk='+newk+'&jkid='+document.formnew.jkid.value+'&rnd='+rnd+'&referrer='+referrer+'&'+MYSID+'&ifirm_id='+window.opener.document.bill.ifirm_id.value+'&firm_member='+window.opener.document.bill.firm_member.value+'&nama_pegawai='+encodeURIComponent(window.opener.document.bill.nama_pegawai.value)+'&hub_pegawai='+window.opener.document.bill.hub_pegawai.value+'&bagian='+window.opener.document.bill.bagian.value+'&subgroup='+window.opener.document.bill.subgroup.value+'&nopeg='+window.opener.document.bill.nopeg.value+'&firm_member='+window.opener.document.bill.firm_member.value;
+  }
+  else
+  {
+    myurl = '?mod=view_bill_controller_popup&cmd=tambahan_komponen&pid='+pid+'&regpid='+regpid+'&newk='+newk+'&jkid='+document.formnew.jkid.value+'&rnd='+rnd+'&referrer='+referrer+'&'+MYSID+'&ifirm_id='+window.opener.document.bill.ifirm_id.value;
+  }
+
+  document.location.replace(myurl);
+	
+	if(newk == 4) /* Laboratorium */
+	{
+		window.location.replace('?mod=laboratory_detail_inap&regpid='+regpid+'&pid='+pid+'&from=kasir&'+MYSID, 'popLab', 1024, 768, 'yes'); return false;
+	}
+	else if(newk == 5) /* Radiologi */
+	{
+		NewWindow('?mod=radiologi_detail_inap&regpid='+regpid+'&pid='+pid+'&from=kasir&'+MYSID, 'popRad', 1024, 768, 'yes'); return false;	
+	}
+	
+}
+
+function check_frm(frm)
+{
+	var newk_id = frm.newk_id;
+	var newk = frm.newk;
+	var addnewc = frm.addnewc;
+	if (newk.value == 7){
+  	
+		if (newk_id.value==''){
+			alert ('Kelas / Komponen Tidak Boleh Kosong  !!!');
+			addnewc.value='Pilih';
+			addnewc.disabled=false;
+			return false;						
+		}
+	  }
+	  
+	if('{harga_manual}'=='t' && newk.value == 3) 
+	{
+	   var vHargaNormal = frm.harga_normal.value
+       var vHargaManual = frm.harga_manual.value;
+		if(parseFloat(vHargaManual) < parseFloat(vHargaNormal)) {
+		  alert('Tarif tidak boleh lebih kecil dari tarif aslinya.');
+          addnewc.value='Pilih';
+		  addnewc.disabled=false;
+          return false;
+		}
+        
+		if(frm.harga_manual.value==0) {
+			alert('{Harga tidak boleh 0.}');
+			addnewc.value='Pilih';
+			addnewc.disabled=false;
+			return false;
+		}
+		
+		if($('#errmsg').val()!='') {
+			alert('{Harga master tarif di semua group tarif belum ada.}');
+			addnewc.value='Pilih';
+			addnewc.disabled=false;
+			return false;
+		}
+	}
+	
+	// B : cv 09 Dec 2014
+	/*
+    if(newk.value == 48){
+        var doc_dpjp = document.getElementById('doc_dpjp');
+        if(doc_dpjp.value==''){
+            doc_dpjp.focus();
+            doc_dpjp.style.backgroundColor = "wheat";
+            alert('Harap Memilih Dokter Penanggung Jawab !');
+            addnewc.value='Pilih';
+			addnewc.disabled=false;
+            return false;
+        }else{
+            doc_dpjp.style.backgroundColor = "";
+        }
+    }
+	*/
+    // E : cv 09 Dec 2014
+	frm.submit();
+}
+
+function cek_harga(myharga)
+{
+	if(myharga < 0 || myharga > 0)
+	{}
+	else
+	{
+		alert("Harga tidak boleh 0.");
+		document.getElementById("tambahan_harga").value = 1;
+	}
+}
+
+$(document).ready(function() {
+	$('#tambahan_keterangan').select2({
+		dropdownPosition: 'below',
+	});
+
+	$('[name="newk_id"], [name="newk_hcid"], [name="doc_rep"], [name="newk_doctor_id"], [name="did"], [name="doc_dpjp"], [name="bphid_assign"]').each(function () {
+		$(this).select2({
+			dropdownPosition: 'below',
+		});
+	});
+
+	$('#newk_id').change(function() {
+		//alert ('masuk');
+		var vNewk = $('#newk').val();
+		var vptiid = $('#newk_id').val();
+		var vdoc = $('#newk_doctor_id').val();
+		var vqty = $('#newk_value').val();
+
+		if(vNewk==3 && vdoc!='' && vqty!='' && vptiid!='') {
+			getPrice();			
+		}
+	});
+	
+	$('#newk_value').change(function() {
+		var vNewk = $('#newk').val();
+		var vptiid = $('#newk_id').val();
+		var vdoc = $('#newk_doctor_id').val();
+		var vqty = $('#newk_value').val();
+		//if(!checkBlank(vdoc)) return false;
+
+		if(vNewk==3 && vdoc!='' && vqty!='' && vptiid!='') {
+			getPrice();			
+		}
+	});
+	
+	$('#newk_doctor_id').change(function() {
+		var vNewk = $('#newk').val();
+		var vptiid = $('#newk_id').val();
+		var vdoc = $('#newk_doctor_id').val();
+		var vqty = $('#newk_value').val();
+		//if(!checkBlank(vdoc)) return false;
+
+		if(vNewk==3 && vdoc!='' && vqty!='' && vptiid!='') {
+			getPrice();			
+		}
+	});
+	
+	$('#newk_hcid').change(function() {
+		var vNewk = $('#newk').val();
+		var vptiid = $('#newk_id').val();
+		var vdoc = $('#newk_doctor_id').val();
+		var vqty = $('#newk_value').val();
+		//if(!checkBlank(vdoc)) return false;
+
+		if(vNewk==3 && vdoc!='' && vqty!='' && vptiid!='') {
+			getPrice();			
+		}
+	});
+})
+
+function getPrice()
+{
+	if('{harga_manual}'=='t') 
+	{
+		$.post('?mod=view_bill_controller&cmd=getPriceTindakan&regpid={REGPID}&pid={PID}&{SID}', $("#formnew").serialize(), function(data){			
+			var tarif = data.tarif;
+			var vqty = $('#newk_value').val();
+			var total = 0;
+			total = parseFloat(tarif) * parseFloat(vqty);
+			$('#harga_manual').val(total);
+            $('#harga_normal').val(total);
+			if(data.msg!='') {
+				alert(data.msg);
+				$('#errmsg').val(data.msg);
+			} else {
+				$('#errmsg').val('');
+			}
+		},'json');
+	}
+}
+
+function AktifComboDR (obj) {
+	if (obj.checked)
+		document.getElementById('doc_rep').disabled = false;
+	else
+		document.getElementById('doc_rep').disabled = true;
+
+	document.getElementById('doc_rep').value = '';
+}
+</script>
+<style>
+	td { vertical-align: middle!important; }
+</style>
+<div class="popwrap clear">
+	<form name="formnew" id="formnew" method="POST" enctype="multipart/form-data" class="forms clear" action="?mod=view_bill_controller&cmd=act_add_komponen&regpid={REGPID}&pid={PID}&{SID}">
+		<div class="popheader clear">
+			<header>{TAMBAHK}</header>
+		</div>
+		<div class="popcontent">
+			
+			<input type="hidden" name="jkid">
+			<input type="hidden" name="referrer" value="{REFERRER}">
+			<input type="hidden" name="aks" value="akses_tambah_tindakan">
+			<div class="padding-10 form-bg">
+				<style>#comps select{float:left;width: 50%;}</style>
+				<fieldset class="tsx">
+					<div id="comps">
+						<label class="float-fix">{JENISK}</label>
+						<input type="hidden" name="hdrname" value="{HDRNAME}">
+						{SELECTB}<span style="display: inline-block; padding: 0; margin: 2px;">{ALKES}</span>
+					</div>
+				</fieldset>
+				<fieldset class="thd">
+					<div>
+						<label class="float-fix">{TANGGAL}</label>
+						<input class="float" style="width: 30%;" type="text" name="tgl1" id="tgl1" size="20" maxlength="10" readonly="readonly" value="{tgl1}" /> 
+						<span class="float fas fa-calendar-alt append" style="margin-right: 2px" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+						<span class="float prepend text">Jam</span> 
+						<select class="float" style="width: 20%;" name="hhh" id="hhh">{HH}</select> 
+						<select class="float" style="width: 20%;" name="iii" id="iii">{II}</select>          
+					</div>
+				</fieldset>
+				<div class="clear-fix clear"></div>
+				<div style="margin: 5px; margin-top: 10px;">
+				<table width="100%" class="typ4">
+				<tr {DISPJML}>
+				<td width="30%">{UNITK}</td>
+				<td><input type="text" name="newk_value" size="6" value="1" id="newk_value"  onchange="kali();" /></td>
+				</tr>
+
+				<!-- BEGIN DYNAMIC BLOCK: row_det -->
+				<tr>
+				<td>{NAMAK} </td>
+				<td>{AUTOSEL}</td>
+				</tr>
+				<!-- END DYNAMIC BLOCK: row_det -->
+
+				<!-- BEGIN DYNAMIC BLOCK: doc_rep_visit -->
+				<!-- END DYNAMIC BLOCK: doc_rep_visit -->
+
+				<!-- BEGIN DYNAMIC BLOCK: row_dept -->
+				<tr>
+				<td>{DEPT}  </td>
+				<td>{SDID}</td>
+				</tr>
+				<!-- END DYNAMIC BLOCK: row_dept -->
+
+				<!-- BEGIN DYNAMIC BLOCK: row_dokter_dpjp -->
+				<!-- END DYNAMIC BLOCK: row_dokter_dpjp -->
+
+				<!-- BEGIN DYNAMIC BLOCK: row_dokter -->
+				<tr>
+				<td>{DOKTER}  </td>
+				<td >{SELECTD}</td>
+				</tr>
+				<!-- END DYNAMIC BLOCK: row_dokter -->
+
+				<!-- BEGIN DYNAMIC BLOCK: row_kelas -->
+				<tr>
+				<td>{KELAS}</td>
+				<td >{SELECTK}</td>
+				</tr>  
+				<!-- END DYNAMIC BLOCK: row_kelas -->
+
+				<!-- BEGIN DYNAMIC BLOCK: row_ambulan -->
+
+				<!--tr>
+				<td>{Kelebihan_Jarak}</td>
+				<td >{VJRK_LBH}</td>
+				</tr>
+				<tr>
+				<td>{Kelebihan_Waktu}</td>
+				<td>{VJAM_LBH}</td>
+				</tr>
+				<tr>
+				<td>{PARAMEDIS}</td>
+				<td>{VPARAMEDIS}</td>
+				</tr-->
+				<tr> 
+				<td> {Antar_Jemput}</td>
+				<td>
+					<input type="radio" name="is_double" value="t">
+				{Ya}&nbsp;(2)&nbsp;&nbsp;
+				<input name="is_double" type="radio" value="f" checked>
+				{Tidak} (1)</td>
+				</tr>
+				<!-- END DYNAMIC BLOCK: row_ambulan -->
+				</table>
+				<input type="hidden" name="newk_desc">
+				</div>
+
+				<fieldset {DISPNOTE}>
+					<div>
+						<label>{Note}</label>
+						<textarea name="note"></textarea>
+					</div>
+				</fieldset>
+
+			</div>
+
+		</div>
+		<div class="popfooter">
+			<div class="left">
+				<input class="btn btn-default" name="close" id="close" type="button"  value="{TUTUP}" onclick="window.close();">
+			</div>
+			<input class="btn btn-primary" name="addnewc" id="addnewc" type="button"  value="{PILIHK}" onclick="this.value='Please Wait...';this.disabled=true;check_frm(document.forms['formnew']);">
+		</div>
+	</form>
+
+</div>
+<!-- end bill_tambah_komponen_new -->

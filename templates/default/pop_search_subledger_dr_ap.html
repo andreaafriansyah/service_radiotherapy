@@ -1,0 +1,118 @@
+<!-- start: templates/default/pop_search_subledger_dr_ap -->
+<script language="javascript">
+
+function isihasil(myno, mycoacode, myval, myket)
+{
+  var tes = new String(mycoacode);
+  var tipe = parseInt(tes.substring(0,1));
+  var val0;
+  var res;
+
+  window.opener.from_popup = true;
+  window.opener.MWJ_findObj('adles_ket_ap['+myno+']').value=myket;
+
+  if ((tipe >= 2) && (tipe <= 4)) //default credit
+  {
+    if (myval <= 0)
+    {
+      val0 = (myval * -1);
+      window.opener.MWJ_findObj('paycr_ap['+myno+']').value=0;
+      window.opener.MWJ_findObj('paydb_ap['+myno+']').value=val0;
+      window.opener.auto_value(val0,window.opener.MWJ_findObj('paydb_ap['+myno+']'));
+      res = window.opener.calculate_db_cr_ap(window.opener.MWJ_findObj('paydb_ap['+myno+']'));
+    }
+    else
+    {
+      val0 = myval;
+      window.opener.MWJ_findObj('paydb_ap['+myno+']').value=0;
+      window.opener.MWJ_findObj('paycr_ap['+myno+']').value=val0;
+      window.opener.auto_value(val0,window.opener.MWJ_findObj('paycr_ap['+myno+']'));
+      res = window.opener.calculate_db_cr_ap(window.opener.MWJ_findObj('paycr_ap['+myno+']'));
+    }
+  }
+  else
+  {
+    if (myval >= 0)
+    {
+      val0 = myval;
+      window.opener.MWJ_findObj('paydb_ap['+myno+']').value=0;
+      window.opener.MWJ_findObj('paycr_ap['+myno+']').value=val0;
+      window.opener.auto_value(val0,window.opener.MWJ_findObj('paycr_ap['+myno+']'));
+      res = window.opener.calculate_db_cr_ap(window.opener.MWJ_findObj('paycr_ap['+myno+']'));
+   }
+    else
+    {
+      val0 = (myval * -1);
+      window.opener.MWJ_findObj('paycr_ap['+myno+']').value=0;
+      window.opener.MWJ_findObj('paydb_ap['+myno+']').value=val0;
+      window.opener.auto_value(val0,window.opener.MWJ_findObj('paydb_ap['+myno+']'));
+      res = window.opener.calculate_db_cr_ap(window.opener.MWJ_findObj('paydb_ap['+myno+']'));
+    }
+  }
+
+  if (res == false)
+  {
+    alert('Total Payment tidak boleh minus, harap seuaikan Add/Less AP');
+  }
+  window.close();
+}
+</script>
+
+<h1>{TITILE}</h1>
+<form method="get" name="frm" action="" class="centered">
+<input type="hidden" name="mod" value="accounting_noheader" />
+<input type="hidden" name="cmd" value="pop_search_subledger" />
+<input type="hidden" name="gltdid" value="{vgltdid}" />
+    <table width="100%">
+        <tr>
+            <td class="label">{Kode COA}</td>
+            <td><input type="text" name="coacode" id="coacode" value="{fcoacode}" /></td>
+        </tr>
+        <tr>
+            <td class="label">{Nama COA}</td>
+            <td><input type="text" name="coaname" id="coaname" value="{fcoaname}" /></td>
+        </tr>
+        <tr>
+            <td class="label">{Keterangan}</td>
+            <td><input type="text" name="company" id="company" value="{fcompany}" /></td>
+        </tr>
+        <tr>
+            <td colspan="2">
+                <input type="hidden" name="from" value="{FROM}" />
+                <input type="submit" value="Search" />
+                <input type="button" value="{Tutup}" onclick="window.close();" />
+            </td>
+        </tr>
+    </table>   
+</form>
+<div class="listing">
+<table style="width: 100%;">
+    <tr>
+        <th>No</th>
+        <th><span class="label">COA</span></th>
+        <th><span class="label">{Keterangan}</span></th>
+        <th>INVOICE# </th>
+        <th>{Harga}</th>
+        <th>Due</th>
+        <th>&nbsp;</th>
+    </tr>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr>
+        <td >{no}</td>
+        <td >{vcoa}</td>
+        <td >{vcompany}</td>
+        <td >{vinvoice}</td>
+        <td >{vharga}</td>
+        <td >{vdue}</td>
+        <td ><input type="button" onclick="isihasil({NUM},'{vcoa}',{vharga},'{vheading}');" value="SELECT" class="box"></td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+    <tfoot>
+    	<tr>
+        	<td colspan="7">{PREVNEXT}</td>
+    	</tr>
+    </tfoot>
+    </tr>
+</table>
+</div>
+<!-- end: templates/default/pop_search_subledger_dr_ap	 -->

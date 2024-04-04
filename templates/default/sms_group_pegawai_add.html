@@ -1,0 +1,87 @@
+<!-- start sms_group_pegawai_add.html --> 
+<script language="JavaScript">
+var tmp_sel = window.opener.init_sel;
+function selNum(obj,n)
+{
+	if(obj.checked==true)
+	{
+		tmp_sel[tmp_sel.length] = n;
+	}
+	if(obj.checked==false)
+	{
+		for(i=0;i<tmp_sel.length;i++)
+		{
+			if(n==tmp_sel[i])
+			{
+				tmp_sel[i] = null;
+			}
+		}
+	}
+}
+
+function selectNumber()
+{
+	window.opener.location.replace('?mod=sms&cmd=sms_pegawai_add_act&sms_id={VSMSID}&{SID}');window.close();
+}
+</script>
+<table   cellspacing="0" width="100%">
+<tbody><tr> 
+<td><h3><img src="images/h3button.png" align="absmiddle" height="13" width="13"> SMS Group User
+    <hr></h3></td>
+</tr>
+</tbody></table>
+<br>
+<form name="rep_cari" action="admin.php" method="get">
+<table  cellspacing="0"  width="95%" class="kotakBerita">
+<tr>
+  <td align="center">
+Search : 
+  <input type="hidden" name="mod" value="sms">
+<input type="hidden" name="cmd" value="sms_pegawai_add">
+<input type="hidden" name="sms_id" id="sms_id" value="{VSMSID}">
+<input type="hidden" name="no_show" id="no_show" value="{VSHOW}">
+<input type="text" name="nama" size="50" value="{VSRCNAMA}">
+ In : {VOPT}
+ <input type="submit" class="button" value="Search">
+</td></tr>
+</table>
+</form>
+<br>
+<form action="?mod=sms&cmd=sms_pegawai_add_act&sms_id={VSMSID}&{SID}" method="post" name="cnt" id="cnt">
+<table width="100%"  cellspacing="0" class="daftarView">
+  <tr> 
+    <td align="center" valign="baseline" class="daftarViewPaginationTd" colspan="4">{PREVNEXT}</td>
+  </tr>
+  <tr align="center" class="daftarViewTRTD">
+    <th width="3%">&nbsp;</th> 
+    <th width="22%" >No HP </th>
+    <th width="33%">Nama</th>
+    <th width="35%">Jabatan</th>
+    </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr align="center" class="{VTDCLASS}">
+    <td align="left" valign="middle"><input name="peg_id[]" type="checkbox" id="peg_id[]" value="{VPEG_ID}" onclick="selNum(this,'{VPEG_ID}')" /></td> 
+    <td align="left" valign="middle"> 
+      {VHP}
+     <!-- <input name="peg_id" type="hidden" id="peg_id" value="{VPEG_ID}" /> -->	 </td>
+    <td align="left" valign="middle">{VNAMA}</td>
+    <!--td align="left">{VBAG}</td-->
+    <td align="left" valign="middle">{VJBT}</td>
+    </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  <tr> 
+    <td align="center" valign="baseline" class="daftarViewPaginationTd" colspan="4">{PREVNEXT}</td>
+  </tr>
+  <tr> 
+    <td align="center" valign="baseline" colspan="4">
+	<input name="Submit" type="submit" class="button" value="   OK   "/> 
+	<input class="button" type="button" name="Button" value="Tutup" onclick="window.close();">	</td>
+  </tr>
+</table>
+
+</form>
+<br>
+
+
+<!-- end sms_group_pegawai_add.html -->
+

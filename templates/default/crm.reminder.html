@@ -1,0 +1,40 @@
+<!-- start crm.reminder.html -->
+<div class="general-container">
+	<form class="forms">
+		<header>{REMINDER_OF_THE_DAY}</header>
+
+		<div style="width: 40%; margin : auto">
+			<header>{CALENDAR_TITLE} : {NAMA_BLN} {TAHUN}</header> 
+			<br>
+			<!--div style="display: none;">{CALENDAR}</div-->
+		</div>
+
+		<div style="float: left; width: 49%;">
+
+		<!-- <div class="tableTitle">{CALENDAR_TITLE} : {NAMA_BLN} {TAHUN}</div>  -->
+		{TODAY_DOCTOR_SCHEDULE}
+
+		</div>
+
+		<div style="float: right; width: 50%;">
+
+	    <!-- <div class="tableTitle">{Appointment_Patient}</div> -->
+	    <header>{Appointment_Patient}</header>
+	    {REMINDER_REGISTRATION}
+	    <!-- <div class="tableTitle">{Birthday_Reminder}</div> -->
+	    <!-- <header>{Birthday_Reminder}</header> -->
+	    {REMINDER_BIRTH_DATE}
+	    <!-- <div class="tableTitle">{UPCOMING_EVENTS}</div> -->
+	    {EVENT}
+	    
+	    <!-- <div class="tableTitle" style="border-bottom: 1px solid #99BBE8;">{INFORMATION_TITLE}</div> -->
+	    {INFORMATION}
+
+		</div>
+
+	</form>
+</div>
+
+<!-- end crm.reminder.html --> 
+
+

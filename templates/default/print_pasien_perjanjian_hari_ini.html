@@ -1,0 +1,55 @@
+ <table width="100%"   cellspacing="0">
+  <tr> 
+    <td colspan="2" align="center"><font size="2">Daftar Pasien Perjanjian Hari Ini </font></td>
+  </tr>
+  <tr> 
+    <td colspan="2" align="center">&nbsp;</td>
+  </tr>
+  <tr> 
+    <td>Departemen</td>
+    <td><font color="#000000">: {VDEPT}</font></td>
+  </tr>
+  <tr> 
+    <td>Dokter</td>
+    <td>: {VDOC}</td>
+  </tr>
+  <tr>
+    <td>Tanggal</td>
+    <td>: {VTGL}</td>
+  </tr>
+  <tr> 
+    <td width="11%">Jam</td>
+    <td width="89%">: {VJAM1} S/D {VJAM2}</td>
+  </tr>
+  <tr> 
+    <td colspan="2" align="center"><div align="left"> 
+        <p><font color="#000000"> </font></p>
+      </div></td>
+  </tr>
+</table>
+<table width="100%"   bgcolor="#000000">
+  <tr align="center" > 
+    <td width="7%">No.Urut</td>
+    <td width="7%"><font color="#000000">No. RM</font></td>
+    <td width="10%"><font color="#000000">Dokter</font></td>
+    <td width="10%"><font color="#000000">Jam Masuk</font></td>
+    <td width="23%" ><font color="#000000">Nama</font></td>
+    <td width="23%"><font color="#000000">Alamat</font></td>
+    <td width="15%">Telepon</td>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr align="center" > 
+    <td align="center">{VNOURUT}</td>
+    <td align="center">{VNORM}</td>
+    <td align="center" nowrap><font color="#000000">{VDEPT}</font></td>
+    <td align="center" nowrap>{CREATE}</td>
+    <td align="left">{VNAMA}</td>
+    <td align="left">{VALAMAT}</td>
+    <td align="center">{VDOC}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  {KOSONG} 
+</table>
+<script language="JavaScript">
+	window.print();
+</script>

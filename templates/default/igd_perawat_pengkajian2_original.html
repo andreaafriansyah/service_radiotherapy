@@ -1,0 +1,536 @@
+<style>
+	td.group.tits			{ background: #99BBE8; padding: 10px; }
+	td.label				{ vertical-align: middle; }
+</style>
+
+<script type="text/javascript">
+function true_act(x){
+	if(x==1){$('#ketralergi').show();}
+	else if(x==2){
+		$('#skor_nyeri').attr('disabled','');
+		$('#frekuensi_nyeri').attr('disabled','');
+		$('#lama_nyeri').attr('disabled','');
+		$('#menjalar').attr('disabled','');
+		$('#kualitas_nyeri').attr('disabled','');
+		$('#faktor_pemicu').attr('disabled','');
+		$('#faktor_pengurang').attr('disabled','');			
+	}
+	else if(x==3){
+		if(document.getElementById("metode").checked == true){
+			$("#rjatuh1t").attr("disabled","");
+			$("#rjatuh1f").attr("disabled","");
+			$("#rjatuh2t").attr("disabled","");
+			$("#rjatuh2f").attr("disabled","");
+			$("#hasil,#isian").fadeIn("medium");
+		}
+		else if(document.getElementById("metode").checked == false){
+			$("#rjatuh1t").attr("disabled","disabled");
+			$("#rjatuh1f").attr("disabled","disabled");
+			$("#rjatuh2t").attr("disabled","disabled");
+			$("#rjatuh2f").attr("disabled","disabled");
+
+			$("#hrjatuh1").attr("disabled","disabled");
+			$("#hrjatuh2").attr("disabled","disabled");
+			$("#hrjatuh3").attr("disabled","disabled");
+			$("#hasil,#isian").fadeOut("medium");
+		}
+	}
+	else if(x==4){
+		if(document.getElementById("metode").checked == true){
+			if(document.getElementById("rjatuh2t").checked == true){for(var z=1;z<=3;z++){if(z==3){$("#hrjatuh"+z).attr("checked","checked");}else{$("#hrjatuh"+z).attr("checked","");}}}
+			else if(document.getElementById("rjatuh2t").checked == false){for(var z=1;z<=3;z++){if(z==2){$("#hrjatuh"+z).attr("checked","checked");}else{$("#hrjatuh"+z).attr("checked","");}}}
+			else{for(var z=1;z<=3;z++){if(z==2){$("#hrjatuh"+z).attr("checked","checked");}else{$("#hrjatuh"+z).attr("checked","");}}}
+		}
+	}
+	else if(x==5){
+		if(document.getElementById("metode").checked == true){
+			if(document.getElementById("rjatuh1t").checked == true){for(var z=1;z<=3;z++){if(z==3){$("#hrjatuh"+z).attr("checked","checked");}else{$("#hrjatuh"+z).attr("checked","");}}}
+			else if(document.getElementById("rjatuh1t").checked == false){for(var z=1;z<=3;z++){if(z==2){$("#hrjatuh"+z).attr("checked","checked");}else{$("#hrjatuh"+z).attr("checked","");}}}
+			else{for(var z=1;z<=3;z++){if(z==2){$("#hrjatuh"+z).attr("checked","checked");}else{$("#hrjatuh"+z).attr("checked","");}}}
+		}
+	}
+	else if(x==6){
+		if(document.getElementById("dmk2tdk5").checked == true){$("span#ketdmk2tdk5").show();$("input#ketdmk2tdk5").show();}
+		else if(document.getElementById("dmk2tdk5").checked == false){$("span#ketdmk2tdk5").hide();$("input#ketdmk2tdk5").hide();}
+	}
+	else if(x==7){
+		if(document.getElementById("dmk2tdk10").checked == true){$("span#ketdmk2tdk10").show();$("input#ketdmk2tdk10").show();}
+		else if(document.getElementById("dmk2tdk10").checked == false){$("span#ketdmk2tdk10").hide();$("input#ketdmk2tdk10").hide();}
+	}
+	else if(x==8){
+		if(document.getElementById("dmk2tdk11").checked == true){$("span#ketdmk2tdk11").show();$("input#ketdmk2tdk11").show();}
+		else if(document.getElementById("dmk2tdk11").checked == false){$("span#ketdmk2tdk11").hide();$("input#ketdmk2tdk11").hide();}
+	}
+	else if(x==9){
+		if(document.getElementById("dmk3tdk5").checked == true){$("span#ketdmk3tdk5").show();$("input#ketdmk3tdk5").show();}
+		else if(document.getElementById("dmk3tdk5").checked == false){$("span#ketdmk3tdk5").hide();$("input#ketdmk3tdk5").hide();}
+	}
+	else if(x==10){
+		if(document.getElementById("dmk3tdk10").checked == true){$("span#ketdmk3tdk10").show();$("input#ketdmk3tdk10").show();}
+		else if(document.getElementById("dmk3tdk10").checked == false){$("span#ketdmk3tdk10").hide();$("input#ketdmk3tdk10").hide();}
+	}
+	else if(x==11){
+		if(document.getElementById("dmk3tdk11").checked == true){$("span#ketdmk3tdk11").show();$("input#ketdmk3tdk11").show();}
+		else if(document.getElementById("dmk3tdk11").checked == false){$("span#ketdmk3tdk11").hide();$("input#ketdmk3tdk11").hide();}
+	}
+	else if(x==12){
+		if(document.getElementById("dmk1").checked == true){
+			$("#tddmk1 input").each(function(){MWJ_findObj($(this).attr("disabled",""))}); $("textarea#dmk1res1").attr("disabled","")
+		}
+		else if(document.getElementById("dmk1").checked == false){
+			$("#tddmk1 input").each(function(){MWJ_findObj($(this).attr("disabled","disabled"))});$("textarea#dmk1res1").attr("disabled","disabled")
+		;}
+	}
+	else if(x==13){
+		if(document.getElementById("dmk2a").checked == true || document.getElementById("dmk2b").checked == true){
+			$("#tddmk2 input").each(function(){MWJ_findObj($(this).attr("disabled",""))}); $("textarea#dmk2res1").attr("disabled","")
+		}
+		else if(document.getElementById("dmk2a").checked == false && document.getElementById("dmk2b").checked == false){
+			$("#tddmk2 input").each(function(){MWJ_findObj($(this).attr("disabled","disabled"))});$("textarea#dmk2res1").attr("disabled","disabled")
+		;}
+	}
+	else if(x==14){
+		if(document.getElementById("dmk3a").checked == true || document.getElementById("dmk3b").checked == true){
+			$("#tddmk3 input").each(function(){MWJ_findObj($(this).attr("disabled",""))}); $("textarea#dmk3res1").attr("disabled","")
+		}
+		else if(document.getElementById("dmk3a").checked == false && document.getElementById("dmk3b").checked == false){
+			$("#tddmk3 input").each(function(){MWJ_findObj($(this).attr("disabled","disabled"))});$("textarea#dmk3res1").attr("disabled","disabled")
+		;}
+	}
+	else if(x==15){
+		for (var i = 97; i <= 120; i++) {
+			var abj = String.fromCharCode(i);
+		    if(document.getElementById("dmk4"+abj).checked == true){
+				$("#tddmk4 textarea").each(function(){MWJ_findObj($(this).attr("disabled",""))}); $("textarea#dmk4res1").attr("disabled",""); break;
+			}
+			else if(document.getElementById("dmk4"+abj).checked == false){
+				$("#tddmk4 textarea").each(function(){MWJ_findObj($(this).attr("disabled","disabled"))});$("textarea#dmk4res1").attr("disabled","disabled"); 
+			}
+		}
+	}
+}
+
+function false_act(x){
+	if(x==1){$('#ketralergi').hide();}
+	else if(x==2){
+		$('#skor_nyeri').attr('disabled','disabled');
+		$('#frekuensi_nyeri').attr('disabled','disabled');
+		$('#lama_nyeri').attr('disabled','disabled');
+		$('#menjalar').attr('disabled','disabled');
+		$('#kualitas_nyeri').attr('disabled','disabled');
+		$('#faktor_pemicu').attr('disabled','disabled');
+		$('#faktor_pengurang').attr('disabled','disabled');		
+	}
+	else if(x==4){
+		if(document.getElementById("metode").checked == true){
+			if(document.getElementById("rjatuh2t").checked == true){for(var z=1;z<=3;z++){if(z==2){$("#hrjatuh"+z).attr("checked","checked");}else{$("#hrjatuh"+z).attr("checked","");}}}
+			else if(document.getElementById("rjatuh2t").checked == false){for(var z=1;z<=3;z++){if(z==1){$("#hrjatuh"+z).attr("checked","checked");}else{$("#hrjatuh"+z).attr("checked","");}}}
+			else{for(var z=1;z<=3;z++){if(z==2){$("#hrjatuh"+z).attr("checked","checked");}else{$("#hrjatuh"+z).attr("checked","");}}}
+		}
+	}
+	else if(x==5){
+		if(document.getElementById("metode").checked == true){
+			if(document.getElementById("rjatuh1t").checked == true){for(var z=1;z<=3;z++){if(z==2){$("#hrjatuh"+z).attr("checked","checked");}else{$("#hrjatuh"+z).attr("checked","");}}}
+			else if(document.getElementById("rjatuh1t").checked == false){for(var z=1;z<=3;z++){if(z==1){$("#hrjatuh"+z).attr("checked","checked");}else{$("#hrjatuh"+z).attr("checked","");}}}
+			else{for(var z=1;z<=3;z++){if(z==2){$("#hrjatuh"+z).attr("checked","checked");}else{$("#hrjatuh"+z).attr("checked","");}}}
+		}
+	}
+}
+
+function cek_form()
+{
+	$("#frm").submit();	
+}
+
+$(document).ready(function(){
+	if(document.getElementById("metode").checked == false){
+		$("#rjatuh1t").attr("disabled","disabled");
+		$("#rjatuh1f").attr("disabled","disabled");
+		$("#rjatuh2t").attr("disabled","disabled");
+		$("#rjatuh2f").attr("disabled","disabled");
+		$("#hrjatuh1").attr("disabled","disabled");
+		$("#hrjatuh2").attr("disabled","disabled");
+		$("#hrjatuh3").attr("disabled","disabled");
+		$("#hasil,#isian").css("display","none");
+	}
+
+	if(document.getElementById("snyerif").checked == true){
+		$("#skor_nyeri").attr("disabled","disabled");
+	}else{$("#skor_nyeri").attr("disabled","");}
+	if(document.getElementById("dmk1").checked == true){
+		$("#tddmk1 input").each(function(){MWJ_findObj($(this).attr("disabled",""))}); $("textarea#dmk1res1").attr("disabled","")
+	}
+	else if(document.getElementById("dmk1").checked == false){
+		$("#tddmk1 input").each(function(){MWJ_findObj($(this).attr("disabled","disabled"))});$("textarea#dmk1res1").attr("disabled","disabled")
+	;}
+	if(document.getElementById("dmk2a").checked == true || document.getElementById("dmk2b").checked == true){
+		$("#tddmk2 input").each(function(){MWJ_findObj($(this).attr("disabled",""))}); $("textarea#dmk2res1").attr("disabled","")
+	}
+	else if(document.getElementById("dmk2a").checked == false && document.getElementById("dmk2b").checked == false){
+		$("#tddmk2 input").each(function(){MWJ_findObj($(this).attr("disabled","disabled"))});$("textarea#dmk2res1").attr("disabled","disabled")
+	;}
+	if(document.getElementById("dmk3a").checked == true || document.getElementById("dmk3b").checked == true){
+		$("#tddmk3 input").each(function(){MWJ_findObj($(this).attr("disabled",""))}); $("textarea#dmk3res1").attr("disabled","")
+	}
+	else if(document.getElementById("dmk3a").checked == false && document.getElementById("dmk3b").checked == false){
+		$("#tddmk3 input").each(function(){MWJ_findObj($(this).attr("disabled","disabled"))});$("textarea#dmk3res1").attr("disabled","disabled")
+	;}
+	for (var i = 97; i <= 104; i++) {
+		var abj = String.fromCharCode(i);
+	    if(document.getElementById("dmk4"+abj).checked == true){
+			$("#tddmk4 textarea").each(function(){MWJ_findObj($(this).attr("disabled",""))}); $("textarea#dmk4res1").attr("disabled",""); break;
+		}
+		else if(document.getElementById("dmk4"+abj).checked == false){
+			$("#tddmk4 textarea").each(function(){MWJ_findObj($(this).attr("disabled","disabled"))});$("textarea#dmk4res1").attr("disabled","disabled"); 
+		}
+	}
+
+	var check = document.getElementById('check').value;
+	if(check == 'edit'){$("#frm input,textarea").each(function(){MWJ_findObj($(this).attr("disabled","disabled"))});}
+
+	$("#check_wong").attr("disabled","");
+	document.getElementById("check_wong").checked = true;
+	if(document.getElementById("check_wong").checked == true){$("#wongbaker").fadeIn("medium");}
+	else{$("#wongbaker").fadeOut("medium");}
+});
+function showhide_wong(){
+	if(document.getElementById("check_wong").checked == true){$("#wongbaker").fadeIn("medium");}
+	else{$("#wongbaker").fadeOut("medium");}
+}
+</script>
+<form method="post" name="frm" id="frm" action="?mod=igd_pengkajian&cmd=act_perawat_pengkajian&regpid={regpid}&pid={pid}">
+<input type="hidden" name="check" id="check" value={check}></input>
+<table width="100%">
+	<tbody>
+	<tr>
+		<td colspan="6" class="group tits">Informasi Pasien</td>
+	</tr>
+	<tr>
+		 <td class="label" width="13.33%">Tanggal</td>
+          <td>: <input type="text" placeholder="00-00-0000" name="tanggal_datang" value="{tanggal_datang}" onclick="return showCalendar('tanggal_datang', 'dd-mm-y')" readonly="readonly" size="10" /> </td>
+		 <td class="label" width="13.33%">Jam</td>
+          <td>: <input type="text" placeholder="00:00" style="width: 40px; text-align: center;" name="jam_datang" value="{jam_datang}" id="jam"  /> </td>
+	</tr>
+	<tr>
+		<td class="label" width="13.33%">Riwayat Alergi Obat dan Makanan</td>
+		<td>: <input type="radio" name="ralergi" id="ralergif" value="f" onclick="false_act(1)" {VCHKRAF}>Tidak</input>
+		<input type="radio" name="ralergi" id="ralergit" value="t" onclick="true_act(1)" {VCHKRAT}>Ya</input> &nbsp;
+		<input type="text" name="ket_alergi" id="ketralergi" placeholder="ket alergi" style="display:{disketralrgi};" value="{ket_alergi}"></input>
+		</td>
+	</tr>
+	<tr>
+		<td class="label" width="13.33%">Screning Nyeri</td>
+		<td>: <input type="radio" name="snyeri" id="snyerif" value="f" onclick="false_act(2)" {VCHKSNF}>Tidak</input>
+		<input type="radio" name="snyeri" id="snyerit" value="t" onclick="true_act(2)" {VCHKSNT}>Ya</input> &nbsp;
+		</td>
+	</tr>
+	<tr>
+		<td colspan="2">
+			<input type="checkbox" id="check_wong" onclick="showhide_wong();">Tampilkan/Sembunyikan Gambar</input>
+		</td>
+	</tr>
+	<tr>
+		<td colspan="6">
+			<table width="100%">
+			<tbody>
+				<tr>
+					<td colspan="6"><img src="images/wongbaker" id="wongbaker" style="width: 100%;"></td>
+				</tr>
+				<tr>
+					<td class="label" width="20%">Skor Nyeri</td>
+					<td width="30%"><input type="text" name="skor_nyeri" id="skor_nyeri" value="{skor_nyeri}" style="width: 100%;"> (Hasil :  tidak nyeri 0,  nyeri ringan 1 s/d 3, nyeri sedang 4 s/d 6, nyeri berat 7 s/d 10)</td>
+					<td></td><td></td><td></td><td></td>
+				</tr>				
+			</tbody>
+		</table>
+		</td>
+	</tr>
+	<tr>
+		<td colspan="6" class="group tits">Pengkajian Resiko Jatuh</td>
+	</tr>
+	<tr>
+		<td class="label" width="13.33%">Metode </td>
+		<td> :<input type="checkbox" name="metode" id="metode" value="t" onclick="true_act(3)" {VCHKMT}>Get Up & Go</input>
+		</td>
+	</tr>
+	<tr>
+		<td colspan="6">
+			<table width="70%" id="isian">
+				<tr><th width="5%">No</th><th>Pengkajian</th><th>Ya</th><th>Tidak</th></tr>
+				<tr>
+					<td align="center">1</td>
+					<td width="40%">
+						Cara berjalan pasien ( salah satu atau lebih )<br>
+						a.	Tidak seimbang / sempoyongan / limbung<br>
+						b.	Jalan dengan menggunakan alat bantu ( kruk, tripot, kursi roda, orang lain)<br>
+					</td>
+					<td valign="middle" align="center">
+						<input type="radio" name="rjatuh1" id="rjatuh1t" value="t" onclick="true_act(4)" {VCHKRJ1T}>Ya</input>
+					</td>
+					<td valign="middle" align="center">
+						<input type="radio" name="rjatuh1" id="rjatuh1f" value="f" onclick="false_act(4)" {VCHKRJ1F}>Tidak</input>
+					</td>
+				</tr>
+				<tr>
+					<td align="center">2</td>
+					<td>
+						Menopang saat akan duduk : tampak memegang pinggiran kursi atau meja / benda lain sebagai penopang saat akan duduk
+					</td>
+					<td valign="middle" align="center">
+						<input type="radio" name="rjatuh2" id="rjatuh2t" value="t" onclick="true_act(5)" {VCHKRJ2T}>Ya</input>
+					</td>
+					<td valign="middle" align="center">
+						<input type="radio" name="rjatuh2" id="rjatuh2f" value="f" onclick="false_act(5)" {VCHKRJ2F}>Tidak</input>
+					</td>
+				</tr>
+			</table>
+		</td>
+	</tr>
+	<tr>
+		<td colspan="6">
+			<table width="70%" id="hasil">
+				<tr>
+					<th>Hasil</td><th>Tindakan</td>
+				</tr>
+				<tr>
+					<td>
+						<input type="radio" name="hrjatuh" id="hrjatuh1" value="1" {VCHKHRJ1T}>Tidak beresiko  : &nbsp; Tidak ditemukan no 1 dan 2 </input>
+					</td>
+					<td>Tidak ada tindakan</td>
+				</tr>
+				<tr>
+					<td>
+						<input type="radio" name="hrjatuh" id="hrjatuh2" value="2" {VCHKHRJ2T}>Resiko rendah  : &nbsp; Ditemukan salah satu dari no 1 atau  2 </input>
+					</td>
+					<td>Edukasi</td>
+				</tr>
+				<tr>
+					<td>
+						<input type="radio" name="hrjatuh" id="hrjatuh3" value="3" {VCHKHRJ3T}>Resiko tinggi : &nbsp; Ditemukan 1 dan 2</input>
+					</td>
+					<td>Pasang pita / gelang kuning & diberi Edukasi</td>
+				</tr>
+			</table>
+		</td>
+	</tr>
+	<tr>
+		<td colspan="6" class="group tits">Vital signs</td>
+	</tr>
+	<tr>
+		<td class="label" width="13.33%">BB </td>
+		<td width="20%">: <input type="text" name="bb" id="bb" value="{bb}" style="width:70px;"></input> Kg</td>
+		<td class="label" width="13.33%">TB </td>
+		<td width="20%">: <input type="text" name="tb" id="tb" value="{tb}" style="width:70px;"></input> Cm</td>
+		<td class="label" width="13.33%">TD </td>
+		<td width="20%">: <input type="text" name="td" id="td" value="{td}" style="width:70px;"></input> mmHg</td>
+	</tr>
+	<tr>
+		<td class="label" width="13.33%">Nadi </td>
+		<td width="20%">: <input type="text" name="nadi" id="nadi" value="{nadi}" style="width:70px;"></input> x/menit</td>
+		<td class="label" width="13.33%">RR </td>
+		<td width="20%">: <input type="text" name="rr" id="rr" value="{rr}" style="width:70px;"></input> x/menit</td>
+		<td class="label" width="13.33%">Suhu </td>
+		<td width="20%">: <input type="text" name="suhu" id="suhu" value="{suhu}" style="width:70px;"></input> &deg;C</td>
+	</tr>
+	<tr>
+		<td class="group tits" colspan="6">GCS</td>
+	</tr>
+	<tr>
+		<td class="label" width="13.33%">E</td>
+		<td width="20%"><input type="text" style="width: 100%;" name="gcs_e" id="gcs_e" value="{gcs_e}"></input></td>
+		<td class="label" width="13.33%">M</td>
+		<td width="20%"><input type="text" style="width: 100%;" name="gcs_m" id="gcs_m" value="{gcs_m}"></input></td>
+		<td class="label" width="13.33%">V</td>
+		<td width="20%"><input type="text" style="width: 100%;" name="gcs_v" id="gcs_v" value="{gcs_v}"></input></td>
+	</tr>
+	<tr>
+		<td class="label" width="13.33%">GDS</td>
+		<td width="20%"><input type="text" style="width: 100%;" name="gds" id="gds" value="{gds}"></input></td>
+		<td class="label" width="13.33%">SpO2</td>
+		<td width="20%"><input type="text" style="width: 90%;" name="spo2" id="spo2" value="{spo2}"></input> %</td>
+	</tr>
+	<tr>
+		<td colspan="6" class="group tits">Masalah keperawatan</td>
+	</tr>
+	<tr>
+		<td colspan="6">
+			<table width="100%">
+				<tr>
+					<th width="30%">Daftar Masalah Keperawatan</th>
+			        <th width="35%">Tindakan</th>
+			        <th width="35%">Respon</th>
+				</tr>
+				<tr>
+					<td><b>Air Way</b><br><input type="checkbox" name="dmk1" id="dmk1" value="t" onclick="true_act(12);" {dmk1}>Aktual/resiko bersihan jalan nafas tidak efektif	</input>
+					</td>
+					<td id="tddmk1">
+						<input type="checkbox" name="dmk1tdk1" id="dmk1tdk1" value="t" {dmk1tdk1}>Head tilt-chin lift/jaw thrust</input><br>
+						<input type="checkbox" name="dmk1tdk2" id="dmk1tdk2" value="t" {dmk1tdk2}> Helmich manuver</input>
+						<input type="checkbox" name="dmk1tdk3" id="dmk1tdk3" value="t" {dmk1tdk3}> Suction</input>
+						<input type="checkbox" name="dmk1tdk4" id="dmk1tdk4" value="t" {dmk1tdk4}> OPA</input><br>
+						<input type="checkbox" name="dmk1tdk5" id="dmk1tdk5" value="t" {dmk1tdk5}> NPA</input>
+						<input type="checkbox" name="dmk1tdk6" id="dmk1tdk6" value="t" {dmk1tdk6}> Pasang ETT</input>
+						<input type="checkbox" name="dmk1tdk7" id="dmk1tdk7" value="t" {dmk1tdk7}> LMA</input><br>
+						<input type="checkbox" name="dmk1tdk8" id="dmk1tdk8" value="t" {dmk1tdk8}> Krikotiroidektomi</input>
+					</td>
+					<td id="tddmk1">
+						<textarea name="ket_respon_dmkr1" id="dmk1res1" style="width: 100%; height: 100px;">{ket_respon_dmkr1}</textarea>
+					</td>
+				</tr>
+				<tr>
+					<td><b>Breathing</b><br>
+						<input type="checkbox" name="dmk2a" id="dmk2a" value="t" {dmk2a} onclick="true_act(13);">Aktual/resiko pola nafas tidak efektif</input><br>
+						<input type="checkbox" name="dmk2b" id="dmk2b" value="t" {dmk2b} onclick="true_act(13);">Aktual/resiko gangguan pertukaran gas</input>
+					</td>
+					<td id="tddmk2">
+						<input type="checkbox" name="dmk2tdk1" id="dmk2tdk1" value="t" {dmk2tdk1}>Posisi semi fowler</input>
+						<input type="checkbox" name="dmk2tdk2" id="dmk2tdk2" value="t" {dmk2tdk2}> Observ. RR&amp; SpO2</input><br>
+						<input type="checkbox" name="dmk2tdk3" id="dmk2tdk3" value="t" {dmk2tdk3}> Latihan nafas dalam</input>
+						<input type="checkbox" name="dmk2tdk4" id="dmk2tdk4" value="t" {dmk2tdk4}> latihan batu efektif</input><br>
+						<input type="checkbox" name="dmk2tdk5" id="dmk2tdk5" value="t" onclick="true_act(6)" {dmk2tdk5}> O2</input>&nbsp;
+						<input type="text" name="ket_o2_dmkt" id="ketdmk2tdk5" value="{ket_o2_dmkt}" style="display:{disketdmk2tdk5};"></input> 
+						<span id="ketdmk2tdk5" style="display:{disketdmk2tdk5};">L/m (kanul / SM / NRM / RM / HB)</span><br>
+						<input type="checkbox" name="dmk2tdk6" id="dmk2tdk6" value="t" {dmk2tdk6}> JR / T Pice</input>
+						<input type="checkbox" name="dmk2tdk7" id="dmk2tdk7" value="t" {dmk2tdk7}> Baging</input>
+						<input type="checkbox" name="dmk2tdk8" id="dmk2tdk8" value="t" {dmk2tdk8}> KLab BGA</input><br>
+						<input type="checkbox" name="dmk2tdk9" id="dmk2tdk9" value="t" {dmk2tdk9}> Px Rontgen</input>
+						<input type="checkbox" name="dmk2tdk10" id="dmk2tdk10" value="t" onclick="true_act(7)" {dmk2tdk10}> Nebulizer</input>
+						<input type="text" name="ket_nebulizer_dmkt" id="ketdmk2tdk10" value="{ket_nebulizer_dmkt}" style="display:{disketdmk2tdk10};"></input>
+						<br>
+						<input type="checkbox" name="dmk2tdk11" id="dmk2tdk11" value="t" onclick="true_act(8)" {dmk2tdk11}> Obat</input>
+						<input type="text" name="ket_obat_dmkt2" id="ketdmk2tdk11" value="{ket_obat_dmkt2}" style="display:{disketdmk2tdk11};"></input>
+						<br>
+					</td>
+					<td id="tddmk2">
+						<textarea name="ket_respon_dmkr2" id="dmk2res1" style="width: 100%; height: 100px;">{ket_respon_dmkr2}</textarea>
+					</td>
+				</tr>
+				<tr>
+					<td><b>Circulation</b><br>
+						<input type="checkbox" name="dmk3a" id="dmk3a" value="t" {dmk3a} onclick="true_act(14);">Aktual/resiko penurunan curah jantung</input><br>
+						<input type="checkbox" name="dmk3b" id="dmk3b" value="t" {dmk3b} onclick="true_act(14);">Aktual/resiko gangguan perfusi jaringan perifer</input>
+					</td>
+					<td id="tddmk3">
+						<input type="checkbox" name="dmk3tdk1" id="dmk3tdk1" value="t" {dmk3tdk1}> Observasi TTV</input>
+						<input type="checkbox" name="dmk3tdk2" id="dmk3tdk2" value="t" {dmk3tdk2}> CPR</input><br>
+						<input type="checkbox" name="dmk3tdk3" id="dmk3tdk3" value="t" {dmk3tdk3}> Defibrilisasi</input>
+						<input type="checkbox" name="dmk3tdk4" id="dmk3tdk4" value="t" {dmk3tdk4}> Kontrol perdarahan</input><br>
+						<input type="checkbox" name="dmk3tdk5" id="dmk3tdk5" value="t" onclick="true_act(9)" {dmk3tdk5}> Pasang infus</input>&nbsp;
+						<input type="text" name="ket_pasang_infus_dmkt" id="ketdmk3tdk5" value="{ket_pasang_infus_dmkt}" style="display:{disketdmk3tdk5};"></input> 
+						<span id="ketdmk3tdk5" style="display:{disketdmk3tdk5};">tts/mnt</span><br>
+						<input type="checkbox" name="dmk3tdk6" id="dmk3tdk6" value="t" {dmk3tdk6}> Monitor input/output</input>
+						<input type="checkbox" name="dmk3tdk7" id="dmk3tdk7" value="t" {dmk3tdk7}> monitor tetesan infus</input><br>
+						<input type="checkbox" name="dmk3tdk8" id="dmk3tdk8" value="t" {dmk3tdk8}> Pasang NGT / DC</input>
+						<input type="checkbox" name="dmk3tdk9" id="dmk3tdk9" value="t" {dmk3tdk9}> EKG</input><br>
+						<input type="checkbox" name="dmk3tdk10" id="dmk3tdk10" value="t" onclick="true_act(10)" {dmk3tdk10}> Px Laborat</input>
+						<input type="text" name="ket_px_lab_dmkt" id="ketdmk3tdk10" value="{ket_px_lab_dmkt}" style="display:{disketdmk3tdk10};"></input>
+						<br>
+						<input type="checkbox" name="dmk3tdk11" id="dmk3tdk11" value="t" onclick="true_act(11)" {dmk3tdk11}> Obat</input>
+						<input type="text" name="ket_obat_dmkt3" id="ketdmk3tdk11" value="{ket_obat_dmkt3}" style="display:{disketdmk3tdk11};"></input>
+						<br>
+					</td>
+					<td id="tddmk3">
+						<textarea name="ket_respon_dmkr3" id="dmk3res1" style="width: 100%; height: 100px;">{ket_respon_dmkr3}</textarea>
+					</td>
+				</tr>
+				<tr>
+					<td><b>Lainnya</b><br>
+						<input type="checkbox" name="dmk4a" id="dmk4a" value="t" {dmk4a} onclick="true_act(15);">Hipertermia</input>
+						<input type="checkbox" name="dmk4b" id="dmk4b" value="t" {dmk4b} onclick="true_act(15);">alergi</input>
+						<input type="checkbox" name="dmk4c" id="dmk4c" value="t" {dmk4c} onclick="true_act(15);">Nutrisi</input>
+						<input type="checkbox" name="dmk4d" id="dmk4d" value="t" {dmk4d} onclick="true_act(15);">Nyeri</input><br>
+						<input type="checkbox" name="dmk4e" id="dmk4e" value="t" {dmk4e} onclick="true_act(15);">Psikologi</input>
+						<input type="checkbox" name="dmk4f" id="dmk4f" value="t" {dmk4f} onclick="true_act(15);">Sosial</input><br>
+						<input type="checkbox" name="dmk4g" id="dmk4g" value="t" {dmk4g} onclick="true_act(15);">Gangguan eliminasi BAB / BAK</input><br>
+						<input type="checkbox" name="dmk4h" id="dmk4h" value="t" {dmk4h} onclick="true_act(15);">Mobilitas/ambulasi/resiko jatuh</input><br>
+					</td>
+					<td id="tddmk4">
+						<textarea name="ket_lainnya_dmkt4" id="dmk4tdk1" style="width: 100%; height: 100px;">{ket_lainnya_dmkt4}</textarea>
+					</td>
+					<td id="tddmk4">
+						<textarea name="ket_respon_dmkr4" id="dmk4res1" style="width: 100%; height: 100px;">{ket_respon_dmkr4}</textarea>
+					</td>
+				</tr>
+			</table>
+		</td>
+    </tr>
+	</tbody>
+</table>
+<button type="button" id="btns" onclick="cek_form();" {DISP_BTNS}>Simpan</button>&nbsp;&nbsp;
+<button type="button" id="btnf" onclick="open_edit();" {DISP_BTNE}>Edit</button>
+<button type="button" id="print" onclick="print_page();" {DISP_BTNE}>Print</button>
+</form>
+
+<script type="text/javascript">
+function print_page(){
+    popFullScreen("?mod=igd_pengkajian_noheader&cmd=print_dokter_nurse_assesment&print=1&pid={pid}&regpid={regpid}");
+}
+function open_edit()
+{
+	if (confirm('Yakin ingin merubah ?')) {
+    	var edit = $('#check').val();
+		if(edit == 'edit')
+		{
+			$("#frm input,textarea").each(function(){MWJ_findObj($(this).attr("disabled",""))});
+			$("#btns").css('display','');
+			$("#btnf").css('display','none');
+
+			if(document.getElementById("metode").checked == false){
+				$("#rjatuh1t").attr("disabled","disabled");
+				$("#rjatuh1f").attr("disabled","disabled");
+				$("#rjatuh2t").attr("disabled","disabled");
+				$("#rjatuh2f").attr("disabled","disabled");
+				$("#hrjatuh1").attr("disabled","disabled");
+				$("#hrjatuh2").attr("disabled","disabled");
+				$("#hrjatuh3").attr("disabled","disabled");
+				$("#hasil,#isian").fadeOut("medium");
+			}
+			else{
+				$("#hrjatuh1").attr("disabled","disabled");
+				$("#hrjatuh2").attr("disabled","disabled");
+				$("#hrjatuh3").attr("disabled","disabled");
+			}
+
+			if(document.getElementById("snyerif").checked == true){
+				$("#skor_nyeri").attr("disabled","disabled");
+			}else{$("#skor_nyeri").attr("disabled","");}
+			if(document.getElementById("dmk1").checked == true){
+				$("#tddmk1 input").each(function(){MWJ_findObj($(this).attr("disabled",""))}); $("textarea#dmk1res1").attr("disabled","")
+			}
+			else if(document.getElementById("dmk1").checked == false){
+				$("#tddmk1 input").each(function(){MWJ_findObj($(this).attr("disabled","disabled"))});$("textarea#dmk1res1").attr("disabled","disabled")
+			;}
+			if(document.getElementById("dmk2a").checked == true || document.getElementById("dmk2b").checked == true){
+				$("#tddmk2 input").each(function(){MWJ_findObj($(this).attr("disabled",""))}); $("textarea#dmk2res1").attr("disabled","")
+			}
+			else if(document.getElementById("dmk2a").checked == false && document.getElementById("dmk2b").checked == false){
+				$("#tddmk2 input").each(function(){MWJ_findObj($(this).attr("disabled","disabled"))});$("textarea#dmk2res1").attr("disabled","disabled")
+			;}
+			if(document.getElementById("dmk3a").checked == true || document.getElementById("dmk3b").checked == true){
+				$("#tddmk3 input").each(function(){MWJ_findObj($(this).attr("disabled",""))}); $("textarea#dmk3res1").attr("disabled","")
+			}
+			else if(document.getElementById("dmk3a").checked == false && document.getElementById("dmk3b").checked == false){
+				$("#tddmk3 input").each(function(){MWJ_findObj($(this).attr("disabled","disabled"))});$("textarea#dmk3res1").attr("disabled","disabled")
+			;}
+			for (var i = 97; i <= 120; i++) {
+				var abj = String.fromCharCode(i);
+			    if(document.getElementById("dmk4"+abj).checked == true){
+					$("#tddmk4 textarea").each(function(){MWJ_findObj($(this).attr("disabled",""))}); $("textarea#dmk4res1").attr("disabled",""); break;
+				}
+				else if(document.getElementById("dmk4"+abj).checked == false){
+					$("#tddmk4 textarea").each(function(){MWJ_findObj($(this).attr("disabled","disabled"))});$("textarea#dmk4res1").attr("disabled","disabled"); 
+				}
+			}
+				}
+				else
+				{
+					$("#frm input,textarea").each(function(){MWJ_findObj($(this).attr("disabled","disabled"))});
+					$("#btns").css('display','none');
+					$("#btnf").css('display','');
+				}
+			} else {
+			    
+			}
+	
+}
+</script>

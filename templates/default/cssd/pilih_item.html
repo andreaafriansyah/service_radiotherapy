@@ -1,0 +1,120 @@
+<!-- START: pilih_item.html -->
+
+<script type="text/javascript">
+    function checkAll ()
+    {        
+        var cssdiid = document.getElementsByName('cssdiid[]');
+        var kode_brg = document.getElementsByName('kode_brg[]');
+        var all      = document.getElementById('all').checked;
+        var cekList  = document.getElementsByName('cek[]');        
+
+        for (var i = 0; i < cssdiid.length; i++)
+            cekList[i].checked = all ? true : false;
+    }
+
+    function prosesInput ()
+    {
+         
+        var cssdiid        = document.getElementsByName('cssdiid[]');
+        var kode_brg        = document.getElementsByName('kode_brg[]');
+        var nama_brg        = document.getElementsByName('nama_brg[]');
+        var satuan     = document.getElementsByName('satuan[]');
+        var harga           = document.getElementsByName('harga[]');
+        var cek             = document.getElementsByName('cek[]');       
+
+        for (var i = 0; i < nama_brg.length; i++)
+        {
+            if (cek[i].checked)
+            {                
+                window.opener.addItem(cssdiid[i].value,kode_brg[i].value, nama_brg[i].value,0, satuan[i].value, harga[i].value, null);
+
+                cek[i].checked = false;                
+            }
+        }
+        
+        window.close();
+    }
+</script>
+
+<form name="frm" id="frm" method="POST" action="?mod=cssd_noheader&cmd=pilih_item" class="forms">
+
+    <header>
+        <div class="search-toggle"></div>
+
+        {Title}
+    </header>
+
+    <div class="form-bg padding-10">
+        <fieldset>
+            <div>
+                <label>{Cari Item}</label>
+                <input type="text" name="key_search" id="key_search" value="{VKEY}" />
+            </div>
+        </fieldset>
+    </div>
+
+    <footer>
+        <input class="btn btn-primary" type="submit" name="btn_search" id="btn_search" value="{CARI}" />
+    </footer>
+</form> 
+
+<table width="100%" class="typ2 strp">
+    <tfoot>
+        <tr>
+            <td class="paging">
+                <div style="float: left;">{PREVNEXT}</div>
+                <div style="float: right;">
+                    <input class="btn btn-default" type="button" name="close" id="close" value="{Tutup}" onclick="window.close();" />
+                    <input class="btn btn-default" type="button" name="proses" id="proses" value="Input" onclick="prosesInput();" />
+                </div>
+            </td>
+        </tr>
+    </tfoot>
+</table>
+
+<table width="100%" class="typ2 strp">
+    <thead>
+    	<tr>
+            <th width="8%">No</th>
+            <th>{Kode Item}</th>
+    		<th width="30%">{Nama Item}</th>
+    		<th>{Satuan}</th>
+            <th style="text-align: right;">{Harga Beli}</th>
+            <th><input type="checkbox" name="all" id="all" onclick="checkAll();" /></th>
+        </tr>
+    </thead>
+    <tbody>
+    	<!-- BEGIN DYNAMIC BLOCK: row -->
+        <tr>
+    		<td>{VNO}</td>
+            <td>{VKODE_BRG}</td>
+            <td>{VITEM}</td>
+    		<td>{VSATUAN}</td>
+    		<td align="right">{VHARGA}</td>		
+            <td align="center">
+                <input type="hidden" name="cssdiid[]" id="cssdiid[{VID}]" value="{VCSSDIID}" />
+                <input type="hidden" name="kode_brg[]" id="kode_brg[{VID}]" value="{VKODE_BRG}" />
+                <input type="hidden" name="nama_brg[]" value="{VITEM}" />
+                <input type="hidden" name="harga[]" id="harga[{VID}]" value="{VHARGA}" />
+                <input type="hidden" name="satuan[]" id="satuan[{VID}]" value="{VSATUAN}" />
+                <input type="hidden" name="vid" id="vid" value="{VID}" />
+                <input type="checkbox" class="buttons" name="cek[]" id="cek[]"  />
+            </td>
+        </tr>
+    	<!-- END DYNAMIC BLOCK: row -->
+    </tbody>
+    <tfoot>
+        <tr>
+            <td colspan="6" class="paging">
+            <div style="float: left;">{PREVNEXT}</div>
+            <div style="float: right;">
+                <input class="btn btn-default" type="button" name="close" id="close" value="{Tutup}" onclick="window.close();" />
+                <input class="btn btn-default" type="button" name="proses" id="proses" value="Input" onclick="prosesInput();" />
+            </div>
+            </td>
+        </tr>  
+    </tfoot>
+</table>
+
+<!-- END: pilih_item.html -->
+

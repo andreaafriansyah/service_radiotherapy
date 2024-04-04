@@ -1,0 +1,57 @@
+<!-- start list_ikp -->
+<!-- <h1>List IKP</h1> -->
+<div class="general-container">
+    
+    <form method="post" id="myForm" action="?mod=mutu&cmd=list_ikp" style="width:;" class="forms">
+        <header>{{List IKP}}</header>
+        <span class="centered" style="width:;">
+            <input type="hidden" name="xls" value="" />
+        </span>
+        <div class="padding-10 form-bg">
+            <fieldset class="sxt">
+                <div>
+                    <label for="">{{Jenis Permaslahan}}</label>
+                    <input type="text" name="key_name" id="key" value="{VKEY}" style="width: 75%;" />
+                </div>
+            </fieldset>
+        </div>
+        <!-- <table width="100%">
+            <tr>
+                <td width="20%" class="label">Jenis Permasalahan</td>
+                <td>
+                    <input type="text" size="80" name="key_name" value="{VKEY}" />
+                </td>
+            </tr>
+        </table> -->
+        <footer>
+            <input class="btn btn-primary" type="submit" style="text-transform:none;" id="btn_search" name="btn_search" value="CARI" onclick="myForm.xls.value='';this.form.action='?mod=mutu&cmd=list_ikp';myForm.submit();" />
+            <!-- <input type="button" value="Ekspor Ke Excel" style="text-transform:none;"  onclick="myForm.xls.value='yes';this.form.action='?mod=masterdata_ruprak&cmd=list_ikp';myForm.submit();" /> -->
+            <input class="btn btn-primary" type="button" value="Tambah" onclick="NewWindow('?mod=mutu_nh&cmd=list_ikp_add&act=1&{SID}','editkios',600,150,'yes');">
+        </footer>
+    </form>
+    <form>
+    <header>Daftar Jenis Permasalahan</header>
+    </form>
+    <table width="100%" id="mainTable" class="typ1 strp">
+        <thead>
+            <tr>
+                <th width="3%">No</th>
+                <th width="70%">Jenis Permasalahan</th>
+                <th>Fungsi</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr style="background-color: {del}">
+                <td>{VNO}</td>
+                <td><a href="?mod=mutu&cmd=list_ikp_sub1&jpid={jpid}">{VNAMA}</a></td>
+                <td align="center">
+                    <input type="button" class="btn btn-primary" value="Edit" onclick="NewWindow('?mod=mutu_nh&cmd=list_ikp_add&jpid={jpid}&act=2&{SID}','editkios',600,150,'yes');">
+                    <input type="button" class="btn btn-danger" value="Non Aktif" onclick="NewWindow('?mod=mutu_nh&cmd=list_ikp_add&aksi=yes&jpid={jpid}&act=3&{SID}','editkios',600,150,'yes');">
+                </td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+    </table>
+</div>
+<!-- end list_ikp -->

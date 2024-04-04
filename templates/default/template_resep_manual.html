@@ -1,0 +1,87 @@
+<!-- start template_resep_manual -->
+<script type="text/javascript" src="assets/base/scripts/system/jquery.layout.min.js"></script>
+<script type="text/javascript">
+    var barLayout; 
+    $(document).ready(function () {
+
+        $('body').layout({ 
+            
+                applyDefaultStyles:     false
+            ,   center__paneSelector:   ".popwrap" 
+            ,   center__onresize:       "middleLayout.resizeAll" 
+
+        });
+
+        $('.popwrap').layout({ 
+            
+                applyDefaultStyles:     false
+            ,   center__paneSelector:   ".popcontent" 
+            ,   center__onresize:       "middleLayout.resizeAll" 
+            ,   north__paneSelector:    ".popheader" 
+            ,   north__size:            145
+            ,   north__resizable:       false
+            ,   north__closable:        false
+            ,   north__spacing_open:    0
+            ,   south__paneSelector:    ".popfooter" 
+            ,   south__size:            45
+            ,   south__resizable:       false
+            ,   south__closable:        false
+            ,   south__spacing_open:    0
+        });
+
+    });
+
+function pilih_template(myfobid)
+{
+  if(window.opener.document.getElementById('resep_manual').value == '')
+    window.opener.document.getElementById('resep_manual').value = '* '+ document.getElementById('mytitle['+myfobid+']').value+'\n'+ document.getElementById('myresep['+myfobid+']').value+'\n';
+  else
+    window.opener.document.getElementById('resep_manual').value = window.opener.document.getElementById('resep_manual').value +'\n * '+ document.getElementById('mytitle['+myfobid+']').value+'\n'+ document.getElementById('myresep['+myfobid+']').value+'\n';
+}
+
+</script>
+
+<div class="popwrap">
+
+    <div class="popheader clear">
+        <form action="?mod=patient_outpatient_resep_noheader&cmd=template_resep_manual" name="frmcari" method="post" class="forms clear">
+            <header>Template resep Manual / Racikan</header>
+            <div class="padding-10 form-bg">
+                <fieldset>
+                    <div>
+                        <input name="cari" type="text" value="{VCARI}" placeholder="Masukan kata kunci template" />
+                    </div>
+                </fieldset>
+            </div>
+            <footer>
+               <input name="btncari" type="submit" value="cari" class="btn btn-small btn-default" />
+            </footer>
+        </form>
+    </div>
+
+    <div class="popcontent">
+
+          <table width="100%" class="typ1">
+            <!-- BEGIN DYNAMIC BLOCK: row -->    
+            <tr> 
+              <td colspan="2" style="background: #F3F6FB; font-size: 14px;"><strong>{TITLE}</strong></td>
+              <td rowspan="2" width="10%" style="border-left: 1px solid #ccc; vertical-align: middle; border-bottom: 3px double #ccc;"><input class="btn btn-small btn-default" name="btncari" type="button" value="Pilih" onclick="pilih_template({FOBID});" /></td>
+            </tr>
+            <tr> 
+              <td width="20" style="font-size: 11px; padding-left: 30px; border-bottom: 3px double #ccc;">
+                <input type="hidden" name="mytitle[{FOBID}]" id="mytitle[{FOBID}]" value="{TITLE}" />
+                {RESEP} <textarea name="myresep[{FOBID}]" id="myresep[{FOBID}]" style="display:none">{VORIRESEP}</textarea>
+                </td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->    
+          </table>
+
+    </div>
+    
+    <div class="popfooter" style="padding: 10px; text-align: left;">
+         * Hanya Dokter yang bersangkutan yang dapat melakukan pencarian<br />
+        * Template dapat di isi di menu : <strong>Dokter -> Template -> Resep</strong>
+    </div>
+
+</div>
+<!-- end template_resep_manual -->

@@ -1,0 +1,67 @@
+<!-- start list_advance.html --> 
+<script language="JavaScript" src="images/popUp.js">
+</script>
+<script language="JavaScript">
+function getSpecificEmp(){
+	var bulan = document.form1.bulan.value;
+	var tahun = document.form1.tahun.value;
+	
+	document.location="?mod=payroll_advance&bulan=" + bulan + "&tahun=" + tahun;
+}
+function getAdvance(pid, bulan, tahun/*, edit*/){/*
+	var did = document.form1.did.value;
+	var etid = document.form1.etid.value;
+	var lid = document.form1.lid.value;*/
+	//window.alert("?mod=payroll_transaksi&cmd=time_sheet&pid=" + pid + "&bln=" + bulan + "&thn=" + tahun + "&halamanmana={HALAMANMANA}&did=" + did + "&etid=" + etid + "&lid=" + lid);
+	//NewWindow("?mod=payroll_transaksi_popup&cmd=time_sheet&pid=" + pid + "&periode=" + bulan + "&bln=" + bulan + "&periodetahun=" + tahun + "&thn=" + tahun + "&ins=" + edit + "&halamanmana={HALAMANMANA}&prevdid=" + did + "&prevetid=" + etid + "&prevlid=" + lid,'time_sheet', 800, 500, 'yes')
+	NewWindow("?mod=payroll_advance_popup&cmd=add_advance&pid=" + pid + "&periode=" + bulan + "&periodetahun=" + tahun, '', 800, 600, 'yes')
+//document.location="?mod=payroll_transaksi_popup&cmd=time_sheet&pid=" + pid + "&periode=" + bulan + "&bln=" + bulan + "&periodetahun=" + tahun + "&thn=" + tahun + "&halamanmana={HALAMANMANA}&prevdid=" + did + "&prevetid=" + etid + "&prevlid=" + lid;
+}
+</script>
+
+<h1>{TITLE}</h1>
+
+
+<div class="listing">
+
+  <form id="form1" name="form1" action="?mod=payroll_advance" method="GET">
+  <input type="hidden" name="mod" value="payroll_advance">
+
+<table width="100%">
+    <tr> 
+        <th colspan="3" style="text-align:right;">
+          NIK <input type="text" name="nik" value="{NIK}">
+          Employee <input type="text" name="ename" value="{ENAME}">
+        	Periode
+            <select name="bulan">
+                {BULAN_MENUITEM}
+            </select>   
+            <select name="tahun">
+                {TAHUN_MENUITEM}
+            </select>            
+            <input type="submit" name="Submit2" value="Submit">
+        </th>
+    </tr>
+    <tr> 
+        <th width="5%">NIK</th>
+        <th width="89%">NAME</th>
+        <th width="6%"></th>
+    </tr>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr> 
+      <td align="center">{VNIK}</td>
+      <td>
+        <a href="?mod=payroll_advance_popup&cmd=view_detail_advance&pid={PID}&bulan={VBULAN}&tahun={VTAHUN}" title="Lihat Data Detail Advance" onClick="NewWindow(this.href, '', 600, 550, 'yes');return false;"> 
+        {VNAME} </a>
+      </td>
+        <td><input name="button" type="button" onClick="getAdvance({PID}, {VBULAN}, {VTAHUN})" value="Detail" {DISABLED}>
+        </td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+</table> 
+<div class="tableFoot">
+    {PREVNEXT}
+</div>
+</div>
+</form>
+<!-- end list_advance.html -->

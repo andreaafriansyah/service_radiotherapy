@@ -1,0 +1,144 @@
+<!-- start keuangan_gl_coa_list -->
+<SCRIPT language="javascript">
+//_______________________________________________
+function undisplay(coaid,status)
+{
+
+  var numobject = document.all('pcoaid'+coaid,0);
+  if (!numobject) return;
+  
+  disp = numobject.style.display;
+
+  if (status==0) 
+  {
+    numobject.style.display ='none' ;
+  }
+  else
+  {
+    numobject.style.display ='' ;
+  }
+}
+//_______________________________________________
+
+function old_undisplay(coaid)
+{
+
+  var numobject = document.all('pcoaid'+coaid,0);
+  if (!numobject) return;
+  
+  disp = numobject.style.display;
+
+  if (disp=='') 
+  {
+    numobject.style.display ='none' ;
+  }
+  else
+  {
+    numobject.style.display ='' ;
+  }
+}
+
+
+
+var objs = new Array();
+var pars = new Array();
+
+{OBJS}
+
+
+var numobj = {NUMOBJ};
+
+function shade(coaid)
+{
+/*
+  for (i=1; i<numobj; i++)
+  {
+    document.all('pcoaid'+objs[i],0).style.display='' ;
+  }
+*/
+      if (document.all('dcoaid' + coaid,0).innerHTML == '(-)')
+      {
+        document.all('dcoaid' + coaid,0).innerHTML = '(+)';
+        reshade(coaid,0);
+      }
+      else
+      {
+        document.all('dcoaid' + coaid,0).innerHTML = '(-)';
+        reshade(coaid,1);
+      }
+
+}
+
+function reshade(coaid,status)
+{
+  //undisplay(coaid);
+  var i;
+  for (i=1; i<numobj; i++)
+  {
+    if (pars[i] == coaid)
+    {
+/*      
+      if (document.all('dcoaid' + coaid,0).innerHTML == '(-)')
+      {
+        document.all('dcoaid' + coaid,0).innerHTML = '(+)';
+      }
+      else
+      {
+        document.all('dcoaid' + coaid,0).innerHTML = '(-)';
+      }
+*/
+/*
+      if ((document.all('dcoaid' + coaid,0).innerHTML == '(-)') && (status==0)) undisplay(objs[i],0);
+      else if ((document.all('dcoaid' + coaid,0).innerHTML == '(+)') && (status==0)) undisplay(objs[i],0);
+      else undisplay(objs[i],1);
+*/
+      if (status==0)
+      {
+        undisplay(objs[i],0);
+        document.all('dcoaid' + coaid,0).innerHTML = '(+)';
+      }
+      else
+      {
+        undisplay(objs[i],1);
+        document.all('dcoaid' + coaid,0).innerHTML = '(-)';
+      }
+
+      reshade(objs[i],status);
+    }
+  }
+  
+}
+
+
+</SCRIPT>
+
+<table width="100%" >
+	<tr>
+	 <td colspan="2" align="left">
+		<table  cellspacing="0"  >
+		 <tr>
+			<!-- BEGIN DYNAMIC BLOCK: colname -->
+			<td bgcolor="{CLR}"><a href="?mod=keuangan_gl&cmd=coa&gctid={GCTID}"><{STRONG}>{COLNAME}</{STRONG}></a></td>
+			<!-- END DYNAMIC BLOCK: colname -->
+		 </tr>
+		</td>
+		</table>
+	 </td>
+	 <td align="right">
+		<input type="button" value="Add C.O.A"  onClick="NewWindow('?mod=keuangan_gl_edit_coa&cmd=add_coa&gctid={GCTID}&{SID}', 'myname', 600, 400, 'auto')">
+	 </td>
+	</tr>
+	<tr bgcolor="#FBEE88" >
+	 <td width="70%">{TITLE_NAME}</td><td width="10%" align="center">{TITLE_TYPE}</td><td width="20%" align="center">{TITLE_BAL}<br>{WHEN}</td>
+	</tr>
+	<!-- BEGIN DYNAMIC BLOCK: row -->
+	<tr bgcolor="#DADDD0" class="linebuttom" style="display:;BACKGROUND-COLOR:#DADDD0" onmouseover="this.style.backgroundColor='#B8C0C0'" onmouseout="this.style.backgroundColor='#DADDD0'" id="pcoaid{PCOAID}">
+	 <td>{SPACE}<a href="?mod=keuangan_gl_edit_coa&cmd=edit_coa&gctid={GCTID}&coaid={COAID}&{SID}" onClick="{ONC}return false;">{NAME}</a></td>
+	 
+    <td align="center"><a onClick="{ON}">{TYPE}&nbsp;<span id="dcoaid{PCOAID}" name="dcoaid{PCOAID}">{MYDIV}</span></a></td>
+	 
+    <td align="right">{BAL}&nbsp;</td>
+	</tr>
+	<!-- END DYNAMIC BLOCK: row -->
+</table>
+<!-- end keuangan_gl_coa_list -->

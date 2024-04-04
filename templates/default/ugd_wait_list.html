@@ -1,0 +1,128 @@
+<!-- start ugd_wait_list -->
+<script language="javascript">
+$(document).ready(function(){
+    $(".search-toggle a").click(function(){
+        $(".search-body-toggled").slideToggle();
+    });
+});
+
+function do_submit_form(frm){
+    var pid = $('#srcrm').val();
+    if (pid>2147483647){
+        alert ('Invalid RM!');
+        $('#srcrm').focus();
+        $('#srcrm').css("background-color","wheat");
+        return false;
+    }else{
+        $('#srcrm').css("background-color","");
+    }
+    frm.submit();
+}
+
+</script>
+
+<div class="general-container">
+  
+<h1>{MSG}</h1>
+
+<form name="frm" id="frm" action="{VACT}" method="post" class="forms">
+
+    <header>
+        <div class="search-toggle">
+            <!-- <a href="#"><img src="img/expand-arrow.png" alt=""></a> -->
+        </div>
+        <img src="img/icons/analyze.png" alt="">
+        Search Parameter
+    </header>
+
+    <!-- <div class="search-body-toggled"> -->
+
+        <div class="padding-10 form-bg">
+
+            <fieldset class="fth">
+                <div>
+                    <label class="float-fix">Periode</label>
+                    <input class="float" style="width: 30%;" type="text" name="tgl1" id="tgl1" value="{tgl1}" size="11" maxlength="10">
+                    <span class="float fas fa-calendar-alt append mr-10" onclick="return showCalendar('tgl1', 'dd-mm-y');"></span>
+                    <span class="float" style="margin: 5px;">S/D</span>
+                    <input class="float" style="width: 30%;" type="text" name="tgl2" id="tgl2" value="{tgl2}" size="11" maxlength="10">
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl2', 'dd-mm-y');"></span>
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{Nama}</label>
+                    <input type="text" name="srcnama" id="srcnama" value="{srcnama}" />
+                </div>
+            </fieldset>
+
+            <fieldset class="fth">
+                <div>
+                    <label>{RM}</label>
+                    <input type="text" name="srcrm" id="srcrm" value="{srcrm}" />
+                </div>
+            </fieldset>
+
+	    <fieldset class="fth">
+                <div>
+                    <label>Status Keluar Pasien</label>
+                    {CBSTAT_KELUAR}
+                </div>
+            </fieldset>
+
+            
+            <div class="clear-fix"></div>
+
+        </div>
+
+        <footer>
+            <input name="submit" type="submit"  value="{CARI}" class="btn btn-primary" />
+        </footer>
+
+    <!-- </div> -->
+
+</form>
+
+<table width="100%" class="typ1 strp">
+    <thead>
+        <tr>
+            <th colspan="6" align="left">
+                <img src="images/data_medis.gif" width="17" > : <label>Catatan IGD</label>
+                &nbsp;&nbsp;&nbsp;&nbsp;
+                <img src="images/icon/discharge.gif" alt="Pasien Keluar" title="Pasien Keluar" width="16" height="16" border="0" align="absmiddle"> : <label>Pasien Keluar</label>
+            </th>
+        </tr>
+        <tr align="center"> 
+            <th width="70">{NORED}</th>
+            <th width="88">{NOREG}</th>
+            <th width="383">{PNAME}</th>
+            <th width="109">{PTIME}</th>
+            <th width="184">{DOCTOR}</th>
+            <th width="71">{FUNGSI}</th>
+        </tr>
+    </thead>
+    <tbody>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <tr> 
+            <td>{REGID}</td>
+            <td>{NOKUNJ}</td>
+            <td><a href="?mod=patient_select&cmd=view_detail&page=ugd&pid={PID}&regpid={REGPID}&{SID}"><!-- <img src="images/icon/{SEXIMG}" style="width: 20px;"  align="absmiddle"> -->{NAME}</a></td>
+            <td>{TIME}</td>
+            <td>{NDOCTOR}</td>
+            <td align="center" style="white-space: nowrap;"> 
+                <a href="?mod=ugd_popup&cmd=ugd_notes&pid={PID}&regpid={REGPID}&{SID}" title="IGD Notes" onClick="NewWindow(this.href,'notest_igd',600,400,'yes');return false;"><img src="images/data_medis.gif" width="17" > 
+                </a>
+			<a style="float: left;" href="" onclick="NewWindow('?mod=patient_discharge&act_ref=patient&dari_igd=t&regpid={REGPID}&pid={PID}', 'pulang', '500', '300', 'yes');return false;"><img src="images/icon/discharge.gif" alt="Pasien Keluar" title="Pasien Keluar" width="16" height="16" border="0" align="absmiddle"></a>
+            </td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+    </tbody>
+    <tfoot>
+    <td colspan="9" align="right" valign="middle" class="paging">&nbsp;{PREVNEXT}</td>
+    </tfoot>
+</table>
+
+
+</div>
+
+<!-- end ugd_wait_list -->

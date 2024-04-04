@@ -1,0 +1,119 @@
+<!-- Faktur_jatuh_tempo.html -->
+<script type="text/javascript">
+$(document).ready(function(){
+    $(".search-toggle a").click(function(){
+        $("#legend").slideToggle();
+    });
+});
+</script>
+<div class="general-container">
+
+
+    <!-- BEGIN DYNAMIC BLOCK: search --> 
+    <form method="post" action="?mod=farmasi_report&cmd=faktur_jatuh_tempo&{SID}" name="form1" id="form1" class="forms">
+        <header><div class="search-toggle"><a class="fas fa-question-circle"></a></div>{TITLE}</header>
+        <input type="hidden" name="tampil" />
+        <input type="hidden" name="xls" />
+        <div class="padding-10 form-bg">
+            <fieldset class="fth">
+                <div>
+                    <label class="float-fix">Periode</label>
+                    <input class="float" style="width: 30%;" type="text" name="tgl1" id="tgl1" value="{VTGL1}" readonly="readonly" />
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+                    <span class="float" style="margin: 5px 10px;">S/D</span>
+                    <input class="float" style="width: 30%;" type="text" name="tgl2" id="tgl2" value="{VTGL2}" readonly="readonly" />
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl2', 'dd-mm-y')"></span>
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>No Faktur</label>
+                    <input type="text" name="no_faktur" id="no_faktur" value="{SNO_FAKTUR}" />
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>GRN</label>
+                    <input type="text" name="grn" id="grn" value="{SGRN}" />
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{Nama Supplier}</label>
+                    <input type="text" name="nama_supp" id="nama_supp" value="{SNAMA_SUPP}" size="30" />
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>{Petugas Penerima}</label>
+                    <input type="text" name="petugas" id="petugas" value="{SPETUGAS}" size="30" />
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <div class="left">
+                <input class="btn btn-default"  type="button" value="xls" onclick="form1.xls.value='yes';form1.submit();" />
+            </div>
+            <input class="btn btn-primary"  type="submit" value="{Search}" onclick="form1.tampil.value='yes';form1.xls.value='';" /> 
+        </footer>
+    </form>
+    <!-- END DYNAMIC BLOCK: search -->
+
+    <div id="legend">
+        <div class="legend-container">
+            <table width="100%" class="typ2">
+                <thead>
+                    <tr>
+                        <th colspan="2">Legenda</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td width="50%"><img src="images/stok1.gif" /> Tanggal Faktur Jatuh Tempo Telah Lewat</td>
+                        <td width="50%"><img src="images/blue.gif" /> Tanggal Faktur Jatuh Tempo</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+
+    <table width="100%" class="typ1 strp">
+        <thead>
+            <tr>
+                <th width="5%">No</th>
+                <th>Tgl Terima</th>
+                <th>Tgl Jatuh Tempo</th>
+                <th>No Faktur</th>
+                <th>No PO</th>
+                <th>GRN</th>
+                <th>{Nama Supplier}</th>
+                <th>{Petugas Penerima}</th>
+                <th width="15%">{Nominal}</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr {LEGEND}>
+                <td>{VNO}</td>
+                <td>{VTGL_GRN}</td>
+                <td>{VJATUH_TEMPO}</td>
+                <td>{VNO_FAKTUR}</td>
+                <td align="center">{VNO_PO}</td>
+                <td align="center">{VGRN}</td>
+                <td>{VNAMA_SUPP}</td>
+                <td>{VPETUGAS}</td>
+                <td align="right">{VNOMINAL}</td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+            <tr>
+                <td align="right" colspan="8">Total</td>
+                <td align="right">{VTOTAL}</td>
+            </tr>
+        </tbody>
+        <tfoot>
+            <tr><td colspan="9" class="paging">{PREVNEXT}</td></tr>
+        </tfoot>
+    </table>
+
+</div>

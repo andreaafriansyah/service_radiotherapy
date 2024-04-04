@@ -1,0 +1,35 @@
+<!-- B:rep_rekap_history_grid.html -->
+<div class="Listing">
+<table style="width: 100%;">
+<thead>
+<tr>
+    <th style="width: 15px;">{{No}}</th>
+    <th>{{Instansi}}</th>
+    <th>{{Total Tagihan}}</th>
+    <th>{{Jumlah Bayar}}</th>
+    <th style="width: 120px;">{{Jumlah Piutang}}</th>
+</tr>
+</thead>
+<tbody>
+<!-- BEGIN DYNAMIC BLOCK: row -->
+<tr><td>{VNO}</td>
+	<td><strong>{VINSTANSI}</strong></td>
+    <td style="text-align: right;">{VTOTAG}</td>
+    <td style="text-align: right;">{VBAYAR}</td>
+	<td style="text-align: right;">{VJML_PT}</td>
+</tr>
+<!-- END DYNAMIC BLOCK: row -->
+<tr><td colspan="4"><strong>TOTAL</strong></td>
+	<td style="text-align: right;"><strong>{TJML_PT}</strong></td>
+</tr>
+<tr><td colspan="4"><strong>TOTAL ALL PAGE</strong></td>
+	<td style="text-align: right;"><strong>{ALLTJML_PT}</strong></td>
+</tr>
+</tbody>
+<tfoot>
+    <tr><td colspan="5">{PREVNEXT}</td></tr>
+</tfoot>
+</table>
+<input type="button" value="Print" style="width:80px" onclick="NewWindow('{PRNLINK}', 'mt_detail', 800, 600, 'yes')" />
+</div>
+<!-- E:rep_rekap_history_grid.html -->

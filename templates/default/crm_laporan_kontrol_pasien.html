@@ -1,0 +1,86 @@
+<!-- START: crm_laporan_kontrol_pasien.html-->
+
+<div class="general-container">
+<h1>LAPORAN KONTROL PASIEN</h1>
+
+<form method="POST" action="" name="login_form" class="forms">
+    <header><img src="img/system/icons/analyze.png" alt="Title Icon">Search Filter</header>
+    <div class="padding-10 form-bg cls-insurance">
+    <fieldset>
+        <fieldset class="fth">
+            <div>
+                <label class="float-fix">Tanggal</label>
+                <input class="float" type='text' style="width: 32%; text-align: center;" name="startdate" value="{VSTART}" size='11' readonly="readonly" maxlength='10' />
+                <span class="float append fas fa-calendar-alt" onclick="return showCalendar('startdate', 'dd-mm-y')" /></span>
+                <span class="float" style="margin: 0 5px;">S/D</span>
+                <input class="float" type='text' style="width: 32%; text-align: center;" name="enddate" value="{VEND}" size='11' readonly="readonly" maxlength='10' />
+                <span class="float append fas fa-calendar-alt" onclick="return showCalendar('enddate', 'dd-mm-y')" /></span>
+            </div>
+        </fieldset>
+
+        <fieldset class="fth">
+            <div>
+                <label>No RM</label>
+                <input type="text" name="no_rm" value="{NORM}" />
+            </div>
+        </fieldset>
+
+        <fieldset class="fth">
+            <div>
+                <label>Nama</label>
+                <input type="text" name="nama" value="{NAMA}" />
+            </div>
+        </fieldset>
+    </fieldset>
+
+    </div>
+    <footer>
+        <input name="login_button" type="submit"  value=" Tampil " class="btn btn-primary" onClick="document.login_form.login_button.disabled=true;document.login_form.login_button.bgcolor='#ABB4CC';document.login_form.login_button.value='PLEASE WAIT ....';document.login_form.submit();">
+    </footer>
+</form>
+</div>
+
+<div class="general-container">
+<div class="listing">
+    <table width="100%" class="typ1 strp">
+        <thead>
+            <tr>
+                <th width="5%">NO</th>
+                <th width="5%">NO RM</th>
+                <th width="10%">NAMA PASIEN</th>
+                <th width="10%">ALAMAT</th>
+                <th width="5%">NO TELP</th>
+                <th width="5%">TANGGAL KONTROL</th>
+                <th width="5%">POLI</th>
+                <th width="10%">NAMA DOKTER</th>
+            </tr>
+        </thead>
+        <tbody>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr>
+                <td align="center">{VNO}</td>
+                <td align="center">{VNORM}</td>
+                <td>{VNAMA}</td>
+                <td>{VALAMAT}</td>
+                <td align="center">{VNOTLP}</td>
+                <td align="center">{VTGL_KONTROL}</td>
+                <td>{VPOLI}</td>
+                <td>{VDOK}</td>
+            </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+
+        <tfoot>
+            <tr>
+                <td colspan="8">
+                    {SAVE_TO_EXCEL}
+                </td>
+            </tr>
+        </tfoot>
+    </table>
+
+    <br>
+</div>
+</div>
+<!-- END: crm_laporankontrol_pasien.html -->
+

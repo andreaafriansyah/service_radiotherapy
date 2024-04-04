@@ -1,0 +1,17 @@
+<!-- start nurse_station_dyn.html -->
+<table width="100%" >
+	<!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+    <td width="7%" align="center">
+		<a href="#" onClick="fold('{TRID}');return false;"><img name="img{TRID}" id="img{TRID}" src="images/icon/folder.png" ></a></td>
+    <td width="96%">
+		{VPARENT}
+	</td>
+  </tr>
+  <tr id="{TRID}" style="display:none;">
+    <td>&nbsp;</td>
+    <td>{VCHILD}</td>
+  </tr>
+	<!-- END DYNAMIC BLOCK: row -->
+</table>
+<!-- end nurse_station_dyn.html -->

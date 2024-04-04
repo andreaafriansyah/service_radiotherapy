@@ -1,0 +1,26 @@
+<!-- begin mcu_buttons_print.html -->
+<script language="JavaScript"> 
+function printPage() 
+{ 
+	if(document.all) 
+	{
+		document.all.divButtons.style.visibility = 'hidden'; 
+		window.print(); 
+		document.all.divButtons.style.visibility = 'visible'; 
+	} 
+	else 
+	{
+		document.getElementById('divButtons').style.visibility = 'hidden'; 
+		window.print(); 
+		document.getElementById('divButtons').style.visibility = 'visible'; 
+	} 
+} 
+</script> 
+{BODY}
+<div style="display: none;">
+<input type="button" value = "Print" onClick="GetObjectByName('divButtons').style.display = 'none';printPage();window.close();"  style="display:{PRINT0};">
+<input type="button" value = "Print 1" onClick="window.location.replace('?mod=mcu3&cmd=mcu_riwayat_print&mpaid={MPAID}&is_print=1&{SID}');"  style="display:{PRINT1};" >
+<input type="button" value = "Print 2" onClick="window.location.replace('?mod=mcu3&cmd=mcu_riwayat_print&mpaid={MPAID}&is_print=2&{SID}');"  style="display:{PRINT2};" >
+<input type="button" value = "{Tutup}" onClick="JavaScript:window.close();"  >
+</div>
+<!-- end mcu_buttons_print.html -->

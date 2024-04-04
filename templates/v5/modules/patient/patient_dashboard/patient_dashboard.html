@@ -1,0 +1,498 @@
+<div class="row">
+
+  <section id="widget-grid">
+  
+    <div class="col-sm-12" style="margin: 20px 0;">
+
+      <div class="col-xs-12 col-sm-2">
+
+        <div class="side-nav no-padding">
+
+         {NAV}
+
+        </div>
+
+      </div>
+      
+      <div class="col-xs-12 col-sm-10">
+
+        {PROFILE_HEADER}
+        
+        <div class="row">
+          <div class="col-xs-12 col-sm-12 col-lg12">
+            <div class="well well-clr no-padding txt-color-red">
+              <div class="pull-right">
+                <a href="#m/patient/patient_dashboard/?pid={PID}&regnum={REGNUM_BEFORE}" class="btn btn-lg btn-default"><i class="fa fa-chevron-left"></i></a> 
+                <a href="#m/patient/patient_dashboard/?pid={PID}&regnum={REGNUM_AFTER}" class="btn btn-lg btn-default"><i class="fa fa-chevron-right"></i></a>
+              </div>
+              <img src="{RELPATH}/img/icons/graph.png" alt="Patient Summary" class="header-image">
+              <b class="font-lg">Summary</b><br><small class="text-muted">Patient current registration summary</small>
+            </div>
+          </div>
+        </div>        
+
+        <div class="row" id="timeline_row">
+          
+          <article class="col-xs-12 col-sm-12 col-lg12">
+
+            <div class="jarviswidget clear" id="wid-id-ip1"
+              data-widget-colorbutton="false"
+              data-widget-deletebutton="false"
+              data-widget-fullscreenbutton="false"
+              data-widget-editbutton="false"
+              data-widget-togglebutton="true"
+            >
+
+              <header>
+
+                <span class="widget-icon"><img src="{RELPATH}/img/icons/timeline.png" alt="Timeline"></span>
+                <h2><font>Treatment Stream Timelines</font></h2>
+
+              </header>
+
+              <div>
+                <div id="mytext"></div>
+                <div class="widget-body" id="tl" style="height: 200px;">
+
+                </div>
+
+              </div>
+
+            </div>
+
+          </article>
+
+        </div>
+
+<!--          
+        <div class="row">
+          <article class="col-xs-12 col-sm-12 col-lg12">
+
+            <div class="jarviswidget clear" id="wid-id-ip2"
+              data-widget-colorbutton="false"
+              data-widget-deletebutton="false"
+              data-widget-fullscreenbutton="false"
+              data-widget-editbutton="false"
+              data-widget-togglebutton="true"
+            >
+
+              <header>
+
+                <span class="widget-icon"><img src="{RELPATH}/img/icons/line-graphic.png" alt="Vital Statistics"></span>
+                <h2><font>Vitals Statistics</font> (InPatient Only)</h2>
+
+                <div class="widget-toolbar no-border">
+
+                  <div class="btn-group">
+                    <button class="btn dropdown-toggle btn-xs btn-clear" data-toggle="dropdown">
+                      <i class="fa fa-fw10 fa-ellipsis-v text-muted"></i>
+                    </button>
+                    <ul class="dropdown-menu pull-right">
+                      <li>
+                        <a href="javascript:void(0);">Today</a>
+                      </li>
+                      <li>
+                        <a href="javascript:void(0);">This Week</a>
+                      </li>
+                      <li>
+                        <a href="javascript:void(0);">This Month</a>
+                      </li>
+                    </ul>
+                  </div>
+
+                </div>
+
+              </header>
+              
+              <div>
+
+                <div class="widget-body">
+                  
+                  space untuk line chart tanda vitals per jam per hari (Chart.js) reccomend // (4 Series = BP, HR, RR & TEMP )
+
+                </div>
+
+              </div>
+
+            </div>
+
+          </article>
+
+        </div>
+-->
+        <div class="row">
+
+          <article class="col-xs-12 col-sm-6">
+            <div class="jarviswidget clear" id="wid-id-A1"
+              data-widget-colorbutton="false"
+              data-widget-deletebutton="false"
+              data-widget-fullscreenbutton="false"
+              data-widget-editbutton="false"
+              data-widget-togglebutton="true"
+            >
+
+              <header>
+
+                <span class="widget-icon"><img src="{RELPATH}/img/icons/stethoscope.png" alt="Diags."></span>
+                <h2>Diagnosis: <font id="icdstat">Current </font></h2>
+
+                <div class="widget-toolbar no-border">
+
+                  <div class="btn-group">
+                    <button class="btn dropdown-toggle btn-xs btn-clear" data-toggle="dropdown">
+                      <i class="fa fa-fw10 fa-ellipsis-v text-muted"></i>
+                    </button>
+                    <ul class="dropdown-menu pull-right">
+                      <li>
+                        <a href="javascript:PatientDashboard.showIcd(false);">View Current</a>
+                      </li>
+                      <li>
+                        <a href="javascript:PatientDashboard.showIcd(true);">View All</a>
+                      </li>
+                    </ul>
+                  </div>
+
+                </div>
+
+              </header>
+              
+              <div>
+
+                <div class="widget-body no-padding" style="height: 270px;">
+                  
+                  <ul class="data-list font-xs" id="icd">
+
+                  </ul>
+
+                </div>
+
+              </div>
+
+            </div>
+          </article>
+
+          <article class="col-xs-12 col-sm-6">
+            <div class="jarviswidget clear" id="wid-id-A2"
+              data-widget-colorbutton="false"
+              data-widget-deletebutton="false"
+              data-widget-fullscreenbutton="false"
+              data-widget-editbutton="false"
+              data-widget-togglebutton="false"
+            >
+
+              <header>
+
+                <span class="widget-icon"><img src="{RELPATH}/img/icons/pill-bottle.png" alt="Meds"></span>
+                <h2> Medication: <font id="obatstat">Current</font> Records</h2>
+
+                <div class="widget-toolbar no-border">
+
+                  <div class="btn-group">
+                    <button class="btn dropdown-toggle btn-xs btn-clear" data-toggle="dropdown">
+                      <i class="fa fa-fw10 fa-ellipsis-v"></i>
+                    </button>
+                    <ul class="dropdown-menu pull-right">
+                      <li>
+                        <a href="javascript:PatientDashboard.showMedicine(false);">View Current</a>
+                      </li>
+                      <li>
+                        <a href="javascript:PatientDashboard.showMedicine(true);">View All</a>
+                      </li>
+                    </ul>
+                  </div>
+
+              </header>
+              
+              <div>
+
+                <div class="widget-body no-padding" style="height: 270px;">
+                  
+                  <ul class="data-list font-xs" id="obat">
+
+                  </ul>
+
+                </div>
+
+              </div>
+
+            </div>
+          </article>
+        </div>
+        <div class="row">
+          <article class="col-xs-12 col-sm-3">
+            <div class="jarviswidget clear" id="wid-id-B3"
+              data-widget-colorbutton="false"
+              data-widget-deletebutton="false"
+              data-widget-fullscreenbutton="false"
+              data-widget-editbutton="false"
+              data-widget-togglebutton="false"
+            >
+
+              <header>
+
+                <span class="widget-icon"><img src="{RELPATH}/img/icons/clipboard-checklist.png" alt="Examination Results"></span>
+                <h2>Examination</h2>
+
+                <div class="widget-toolbar no-border">
+
+                  <div class="btn-group">
+                    <button class="btn dropdown-toggle btn-xs btn-clear" data-toggle="dropdown">
+                      <i class="fa fa-fw10 fa-ellipsis-v text-muted"></i>
+                    </button>
+                    <ul class="dropdown-menu pull-right">
+                      <li>
+                        <a href="javascript:void(0);">View Current</a>
+                      </li>
+                      <li>
+                        <a href="javascript:void(0);">View All</a>
+                      </li>
+                    </ul>
+                  </div>
+
+                </div>
+
+              </header>
+              
+              <div>
+
+                <div class="widget-body no-padding" style="height: 220px;">
+
+                  <ul class="data-list font-xs" id="labrad">
+
+                  </ul>
+
+                </div>
+
+              </div>
+
+            </div>
+          </article>
+          <article class="col-xs-12 col-sm-3">
+            <div class="jarviswidget clear" id="wid-id-B1"
+              data-widget-colorbutton="false"
+              data-widget-deletebutton="false"
+              data-widget-fullscreenbutton="false"
+              data-widget-editbutton="false"
+              data-widget-togglebutton="false"
+            >
+
+              <header>
+
+                <span class="widget-icon"><img src="{RELPATH}/img/icons/monitor.png" alt="Surgery Records"></span>
+                <h2>Surgery Records</h2>
+
+                <div class="widget-toolbar no-border">
+
+                  <div class="btn-group">
+                    <button class="btn dropdown-toggle btn-xs btn-clear" data-toggle="dropdown">
+                      <i class="fa fa-fw10 fa-ellipsis-v text-muted"></i>
+                    </button>
+                    <ul class="dropdown-menu pull-right">
+                      <li>
+                        <a href="javascript:void(0);">View Current</a>
+                      </li>
+                      <li>
+                        <a href="javascript:void(0);">View All</a>
+                      </li>
+                    </ul>
+                  </div>
+
+                </div>
+
+              </header>
+              
+              <div>
+
+                <div class="widget-body no-padding" style="height: 220px;">
+
+
+                  <ul class="data-list font-xs" id="operation">
+
+                  </ul>
+
+                </div>
+
+              </div>
+
+            </div>
+          </article>
+
+          <article class="col-xs-12 col-sm-3">
+            <div class="jarviswidget clear" id="wid-id-B2"
+              data-widget-colorbutton="false"
+              data-widget-deletebutton="false"
+              data-widget-fullscreenbutton="false"
+              data-widget-editbutton="false"
+              data-widget-togglebutton="false"
+            >
+
+              <header>
+
+                <span class="widget-icon"><img src="{RELPATH}/img/icons/person-male.png" alt="Allergy Records"></span>
+                <h2>Allergy: <font id="allergystat">Current</font></h2>
+
+                <div class="widget-toolbar no-border">
+
+                  <div class="btn-group">
+                    <button class="btn dropdown-toggle btn-xs btn-clear" data-toggle="dropdown">
+                      <i class="fa fa-fw10 fa-ellipsis-v text-muted"></i>
+                    </button>
+                    <ul class="dropdown-menu pull-right">
+                      <li>
+                        <a href="javascript:PatientDashboard.fillAllergy(false);">View Current</a>
+                      </li>
+                      <li>
+                        <a href="javascript:PatientDashboard.fillAllergy(true);">View All</a>
+                      </li>
+                    </ul>
+                  </div>
+
+                </div>
+        
+              </header>
+              
+              <div>
+
+                <div class="widget-body no-padding" style="height: 220px;">
+
+                  <ul class="data-list font-xs" id="allergies">
+
+                  </ul>
+                                    
+                </div>
+
+              </div>
+
+            </div>
+          </article>
+          <article class="col-xs-12 col-sm-3">
+            <div class="jarviswidget clear" id="wid-id-B4"
+              data-widget-colorbutton="false"
+              data-widget-deletebutton="false"
+              data-widget-fullscreenbutton="false"
+              data-widget-editbutton="false"
+              data-widget-togglebutton="false"
+            >
+
+              <header>
+
+                <span class="widget-icon"><img src="{RELPATH}/img/icons/heart-health.png" alt="Vitals"></span>
+                <h2>Current Vital Records</h2>
+
+              </header>
+              
+              <div>
+
+                <div class="widget-body no-padding" style="height: 220px;">
+
+                  <ul class="data-list font-xs">
+                    <!-- List Start -->
+                    <li>
+                      <img src="{RELPATH}/img/icons/blood.png" class="img-icons">
+                      <span class="data-name txt-color-blue"><span class="pull-right"><strong class="txt-color-orange" id="bp"><i class="text-danger">n/a</i></strong></span>Blood Pressure</span>
+                      <div class="text-success"><span id="check_date1"><i class="text-danger">Not Measured</i></span></div>
+                    </li>
+                    <li>
+                      <img src="{RELPATH}/img/icons/medical-heart.png" class="img-icons">
+                      <span class="data-name txt-color-blue"><span class="pull-right"><strong class="txt-color-orange" id="pr"><i class="text-danger">n/a</i></strong> bpm</span>Heart Rate</span>
+                      <div class="text-success"><span id="check_date2"><i class="text-danger">Not Measured</i></span></div>
+                    </li>
+                    <li>
+                      <img src="{RELPATH}/img/icons/lungs.png" class="img-icons">
+                      <span class="data-name txt-color-blue"><span class="pull-right"><strong class="txt-color-orange" id="rr"><i class="text-danger">n/a</i></strong> bpm </span>Respiratory Rate</span>
+                      <div class="text-success"><span id="check_date3"><i class="text-danger">Not Measured</i></span></div>
+                    </li>
+                    <li>
+                      <img src="{RELPATH}/img/icons/temperature.png" class="img-icons">
+                      <span class="data-name txt-color-blue"><span class="pull-right"><strong class="txt-color-orange" id="temperatur"><i class="text-danger">n/a</i></strong> <sup>o</sup>C</span>Temperature</span>
+                      <div class="text-success"><span id="check_date4"><i class="text-danger">Not Measured</i></span></div>
+                    </li>
+                  </ul>
+
+                </div>
+
+              </div>
+
+            </div>
+          </article>
+        </div>
+
+      </div>
+
+    </div>
+
+  </section>
+
+</div>
+
+<!-- MODAL TEMPLATE -->
+<div class="modal fade" id="myModalorig" tabindex="-1" role="dialog" aria-labelledby="myModalorig" aria-hidden="true">
+  <div class="modal-dialog">
+      <div class="modal-header">
+        <button type="button" class="close" data-dismiss="modal">&times;</button>
+      </div>
+    <div class="modal-content">
+    </div>
+  </div>
+</div>
+
+<div class="modal" tabindex="-1" role="dialog" id="myModal">
+  <div class="modal-dialog" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Modal title</h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p>Modal body text goes here.</p>
+      </div>
+      <div class="modal-footer">
+<!--
+        <button type="button" class="btn btn-primary">Save changes</button>
+-->
+        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<script type="text/javascript">
+
+//pageSetUp();
+
+//change this!!
+var regnum = "{REGNUM}";
+var pid = "{PID}";
+var token = "{JWT}";
+var _PATH = "{RELPATH}";
+var is_inpatient = "{IS_INPATIENT}";
+
+//drawBreadCrumb(["Records","{MRNUMBER}","Summary"]);
+/**
+if (is_inpatient != 't')
+{
+    $("is_inpatient").style.display="none";
+    alert('outpatient');
+}
+else
+{
+  //alert('inpatient...');
+}
+**/
+</script>
+
+<!-- timeline -->
+<!-- alt1
+<script src="{RELPATH}/js/timeline3/js/timeline.js" type="text/javascript" language="javascript"></script>
+<link rel="stylesheet" href="{RELPATH}/js/timeline3/css/timeline.css?rnd={JWT}"/>
+-->
+
+<script src="{RELPATH}/js/vis/vis.min.js" type="text/javascript" language="javascript"></script>
+<link rel="stylesheet" href="{RELPATH}/js/vis/vis.css"/>
+
+
+<script src="{RELPATH}/modules/patient/patient_dashboard/patient_dashboard.js?rand={randomId}"></script>
+

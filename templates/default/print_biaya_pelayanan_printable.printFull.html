@@ -1,0 +1,164 @@
+<!-- start print_biaya_pelayanan_printable -->
+<link href="images/printable.css" rel="stylesheet" type="text/css">
+<table width="760"  align="center"  cellspacing="0">
+  <tr>
+    <td width="59">&nbsp;</td>
+    <td width="18" height="80" class="bg">&nbsp;</td>
+    <td width="532" valign="middle" class="bg">&nbsp;</td>
+  </tr>
+  <tr>
+    <td class="down">&nbsp;</td>
+    <td class="down">&nbsp;</td>
+    <td class="down">&nbsp;</td>
+  </tr>
+</table>
+  
+<br>
+<table width="760"  align="center"  cellspacing="0">
+    <tr> 
+      <td><table width="100%"   cellspacing="0">
+        <tr align="center"> 
+          <td width="18%" class="bgborder"><font face="Arial, Helvetica, sans-serif">&nbsp;</font></td>
+          <td width="51%" class="bgborder1"><font face="Arial, Helvetica, sans-serif"></font></td>
+          <td width="2%"><font face="Arial, Helvetica, sans-serif">&nbsp;</font></td>
+          <td width="17%" class="bgborder"><font face="Arial, Helvetica, sans-serif"></font></td>
+          <td width="12%" class="bgborder1"><font face="Arial, Helvetica, sans-serif"></font></td>
+        </tr>
+        <tr> 
+          <td  align="center" valign="middle" class="borderbutt"><font color="#000000">&nbsp;{NOPID}</font></td>
+          <td align="center" valign="middle" class="borderbutt1"><font color="#000000">&nbsp;{NAMA}</font></td>
+          <td>&nbsp;</td>
+          <td align="center" valign="middle" class="borderbutt">&nbsp;{TANGGAL}</td>
+          <td align="center" valign="middle" class="borderbutt1">&nbsp;{JAM}</td>
+        </tr>
+      </table>
+        <br>
+        <table width="100%"  cellspacing="0" >
+        <tr> 
+          <td width="18%" rowspan="2" class="bgborder"></td>
+          <td width="38%" rowspan="2" class="up"><font color="#000000">&nbsp;{ADDR}</font></td>
+          <td width="14%" align="right" class="bgborder">&nbsp;</td>
+          <td width="30%"  valign="middle" class="between">&nbsp;{NOREG}</td>
+        </tr>
+        <tr> 
+          <td align="right" class="bgborder">&nbsp;</td>
+          <td  valign="middle" class="between">&nbsp;{PEMB_TYPE}</td>
+        </tr>
+        <tr> 
+          <td class="bgborder">&nbsp;</td>
+          <td valign="middle" class="up"><font color="#000000">&nbsp;{NKP}</font></td>
+          <td align="right" class="bgborder">&nbsp;</td>
+          <td  valign="middle" class="between">&nbsp;{REGDATE}&nbsp;&nbsp;&nbsp;/ &nbsp;&nbsp;{DISCDATE}</td>
+        </tr>
+        <tr> 
+          <td class="bgborder2">&nbsp;</td>
+          <td valign="middle" class="updown"><font color="#000000">&nbsp;{NKW}</font></td>
+          <td align="right" class="bgborder2">&nbsp;</td>
+          <td  valign="middle" class="borderbutt1">&nbsp;{DOKTER}</td>
+        </tr>
+      </table> </td>
+    </tr>
+    <tr align="center"> 
+      
+    <td >&nbsp;</td>
+    </tr>
+    <tr align="center">
+      <td><table width="100%"  cellspacing="0" >
+        <tr align="center"> 
+          <td width="10%" class="bgborder"><font color="#000000" face="Arial, Helvetica, sans-serif">&nbsp;</font></td>
+          <td width="10%" class="bgborder1"><font color="#000000" face="Arial, Helvetica, sans-serif">&nbsp;</font></td>
+          <td width="49" class="bgborder1"><font color="#000000" face="Arial, Helvetica, sans-serif">&nbsp;</font></td>
+          <td width="4%" class="bgborder1"><font color="#000000" face="Arial, Helvetica, sans-serif">&nbsp;</font></td>
+          <td width="14%" class="bgborder1"><font color="#000000" face="Arial, Helvetica, sans-serif">&nbsp;</font></td>
+          <td width="14%" class="bgborder1"><font color="#000000" face="Arial, Helvetica, sans-serif">&nbsp;</font></td>
+        </tr>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        {BSUBDETAIL} 
+        <!-- END DYNAMIC BLOCK: row -->
+        <!-- BEGIN DYNAMIC BLOCK: temp1 -->
+        <tr> 
+          <td >&nbsp;</td>
+          <td>&nbsp;</td>
+          <td colspan="4"><table width="100%"   cellspacing="0">
+              <tr> 
+                <td align="left">&nbsp;&nbsp;&nbsp;TOTAL TAGIHAN</td>
+                <td align="right">{TOTBAYAR}</td>
+              </tr>
+            </table></td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: temp1 -->
+        <!-- BEGIN DYNAMIC BLOCK: adabayar -->
+        <tr> 
+          <td  class="top1">&nbsp;</td>
+          <td class="between1">&nbsp;</td>
+          <td class="between1" colspan="4"><table width="100%"   cellspacing="0">
+              <tr> 
+                <td align="left">&nbsp;&nbsp;&nbsp;PEMBAYARAN :</td>
+                <td align="right">&nbsp;</td>
+              </tr>
+            </table></td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: adabayar -->
+        <!-- BEGIN DYNAMIC BLOCK: pay -->
+        <tr> 
+          <td  align="center" nowrap>{TGLBAYAR}</td>
+          <td>&nbsp;</td>
+          <td colspan="4"><table width="100%"   cellspacing="0">
+              <tr> 
+                <td align="left">**&nbsp;&nbsp;&nbsp;{NUM} {JENIS_BAYAR}</td>
+                <td align="right">&nbsp;{SUBBAYAR}</td>
+              </tr>
+            </table></td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: pay -->
+        <!-- BEGIN DYNAMIC BLOCK: temp2 -->
+        <tr> 
+          <td >&nbsp;</td>
+          <td>&nbsp;</td>
+          <td colspan="4"><table width="100%"   cellspacing="0">
+              <tr> 
+                <td align="left">&nbsp;&nbsp;&nbsp;SISA TAGIHAN</td>
+                <td align="right">&nbsp;{SISA}</td>
+              </tr>
+            </table></td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: temp2 -->
+        <!-- BEGIN DYNAMIC BLOCK: back -->
+        <tr> 
+          <td >&nbsp;</td>
+          <td>&nbsp;</td>
+          <td colspan="4"><table width="100%"   cellspacing="0">
+              <tr> 
+                <td align="left">&nbsp;&nbsp;&nbsp;PENGEMBALIAN UANGMUKA</td>
+                <td align="right">{BACKDEP}</td>
+              </tr>
+            </table></td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: back -->
+        <!-- BEGIN DYNAMIC BLOCK: bawah -->
+        <tr> 
+          <td >&nbsp;</td>
+          <td>&nbsp;</td>
+          <td>&nbsp;</td>
+          <td align="center">&nbsp;</td>
+          <td align="right">&nbsp;</td>
+          <td align="right">&nbsp;</td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: bawah -->
+      </table>
+      <br>
+        <table width="100%"  align="center"  cellspacing="0">
+          <tr> 
+            <td width="71%">&nbsp;</td>
+            
+          <td width="29%" align="center">&nbsp;</td>
+          </tr>
+          <tr> 
+            
+          <td valign="bottom">&nbsp;</td>
+            <td></td>
+          </tr>
+        </table></td>
+    </tr>
+  </table>{PINHAL}
+<!-- end print_biaya_pelayanan_printable -->

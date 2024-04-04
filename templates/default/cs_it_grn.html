@@ -1,0 +1,67 @@
+<!-- start cs_it_grn.html-->
+<table width="100%"  cellspacing="0" >
+  <tr>	
+    <td ><img src="images/icon/documents.gif" width="16" height="17" align="absmiddle">{GRN_IT_CONSUMABLE}</td>
+  </tr>
+</table>
+<br>
+<form action="?mod=masterdata_admin_cs&cmd=act_cs_it_grn" method="post" enctype="multipart/form-data" >
+   <table width="100%"   >
+    <tr > 
+      <td colspan="2" >{LOG_DATA}</td>
+    </tr>
+
+    <tr> 
+      <td align="left" >{USER}</td>
+      <td >: 
+         {VUSER}</td>
+    </tr>
+    <tr> 
+      <td height="21" align="left" >{DATE}</td>
+      <td >: 
+     	{VDATE}</td>
+    </tr>
+
+
+  </table>
+  <br>
+<br>
+  <table width="100%"   >
+    <tr > 
+      <td colspan="2" >{ITEM}
+      </td>
+    </tr>
+
+    <tr> 
+      <td align="left" >{ITEM}</td>
+      <td >: 
+         {VITEM}</td>
+    </tr>
+    <tr> 
+      <td align="left" >{SATUAN}</td>
+      <td >: 
+     	{VSATUAN}</td>
+    </tr>
+    <tr> 
+      <td align="left" >{QTY}</td>
+      <td  >: 
+        <input type="text" name="qty"  value="{VQTY}">
+      </td>
+    </tr>
+    <tr> 
+      <td align="left" >{KET}</td>
+      <td  >: 
+        <input type="text" name="desc"  value="{VDESC}">
+      </td>
+    </tr>
+  </table>
+  <table width="100%"  cellspacing="0" >
+    <tr>
+      <td align="left"><br>
+        <input type="submit" name="submit"  value="{SIMPAN}">
+        <input type="button" name="batal"  value="{BATAL}" onClick="window.locationClick='?mod=hotelservice_bed_info&hrid={IDROOM}&hcid={IDCLASS}&{SID}'"></td>
+    </tr>
+  </table>
+  <div align="center"> </div>
+</form>
+<!-- end cs_it_grn.html-->

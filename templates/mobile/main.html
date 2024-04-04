@@ -1,0 +1,34 @@
+<script type="text/javascript">
+$(document).ready(function () {
+							
+	$(function() {
+			   
+		$('ul.modules a').click(function() {
+			var url = $(this).attr('href');
+			$('#content').load(url);
+			return false;
+		});		
+	});
+	
+});
+</script>
+<ul class="modules">
+    <li><a href="templates/mod.html"><span class="a"></span>Admission</a></li>
+    <li><a href="templates/mod.html"><span class="b"></span>Doctors</a></li>
+    <li><a href="templates/mod.html"><span class="c"></span>Laboratory</a></li>
+    <li><a href="templates/mod.html"><span class="d"></span>Radiology</a></li>
+    <li><a href="templates/mod.html"><span class="e"></span>Physiotherapy</a></li>
+    <li><a href="templates/mod.html"><span class="f"></span>Dietician</a></li>
+    <li><a href="templates/mod.html"><span class="g"></span>Hemodialize</a></li>
+    <li><a href="templates/mod.html"><span class="h"></span>Surgery</a></li>
+    <li><a href="templates/mod.html"><span class="i"></span>Wards</a></li>
+    <li><a href="templates/mod.html"><span class="j"></span>Medical Record</a></li>
+    <li><a href="templates/mod.html"><span class="k"></span>Cashier</a></li>
+    <li><a href="templates/mod.html"><span class="l"></span>Accounting</a></li>
+    <li><a href="templates/mod.html"><span class="m"></span>Payroll</a></li>
+    <li><a href="templates/mod.html"><span class="n"></span>Pharmacy</a></li>
+    <li><a href="templates/mod.html"><span class="o"></span>MCU</a></li>
+    <li><a href="templates/mod.html"><span class="p"></span>Reports</a></li>
+</ul>
+<div style="clear: both; visibility: hidden;"></div>
+

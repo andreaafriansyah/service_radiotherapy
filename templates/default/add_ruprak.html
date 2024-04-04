@@ -1,0 +1,66 @@
+<!-- START add_ruprak.html -->
+
+<script type="text/javascript">
+	function save_date () {
+		var rpid = frm.rpid.value;
+		var rmname = frm.rmname.value;
+		var aktif = document.getElementById('aktif');
+		var non_aktif = document.getElementById('non_aktif');
+
+		if (aktif.checked==true) {
+			var status = aktif.value;
+		}else{
+			var status = non_aktif.value;
+		};
+
+		if (rmname=='') {
+			alert('Nama Ruangan Harus Diisi!!!');
+			frm.rmname.focus();
+			return false;
+		};
+
+		var simpan = "yes";
+
+		if(confirm('Simpan Data ?')) {
+			$.post('?mod=masterdata_ruprak_nh&cmd=add_ruprak',{rpid:rpid, rmname:rmname, status:status, simpan:simpan},
+			
+				function(data) {
+	            	if(data[0].alert_msg==1){
+		                window.close();
+		                window.opener.location.reload();
+	                }else{
+						alert('Data Gagal Disimpan ! Terdapat kesalahan system');
+	                } 
+	                       
+	                return false;
+	            }, 'json'
+	        )
+		}
+
+		return false
+	}
+</script>
+
+<h1>{TITLE}</h1>
+
+<form name="frm" id="frm" method="POST">
+	<input type="hidden" name="rpid" id="rpid" value="{VRPID}">
+
+	<table width="100%">
+		<tr>
+			<td class="label" width="15%">{ROOMNAME}</td>
+			<td width="20%"><input type="text" style="width: 90%;" value="{VROOMNAME}" id="rmname" name="rmname" /></td>
+		</tr>
+		<tr>
+			<td class="label">{STATUS}</td>
+			<td>
+				<input type="radio" name="status" id="aktif" value="t" {CHKAKTIF} /> {AKTIF} &nbsp;
+				<input type="radio" name="status" id="non_aktif" value="f" {CHKNONAKTIF} /> {NONAKTIF}
+			</td>
+		</tr>
+	</table>
+
+	<input type="button" name="simpan" id="simpan" value="{SAVE}" onclick="save_date();" />
+</form>
+
+<!-- END add_ruprak.html -->

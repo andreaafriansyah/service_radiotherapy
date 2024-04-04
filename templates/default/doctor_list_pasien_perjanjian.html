@@ -1,0 +1,58 @@
+<!-- start doctor_list_pasien_perjanjian -->
+{TAB_TIPE}
+
+<div class="general-container">
+
+    <form action="" method="GET" name="frm" class="forms">
+        <input type="hidden" name="mod" value="doctor_list_pasien">
+        <input type="hidden" name="tipe" value="{PATIENT_TYPE}">
+        <header>{DAFTAR_PASIEN_PERJANJIAN}</header>
+        <div class="padding-10 form-bg">
+            <fieldset>
+                <div>
+                    {DOK}
+                </div>
+            </fieldset>
+        </div>
+    </form>
+
+<table width="100%" class="typ1 strp">
+	<thead>
+        <tr > 
+          <th width="6%" align="center">{No}</th>
+          <th width="11%" align="center">{Tanggal}</th>
+          <th width="6%" align="center">{Jam}</th>
+          <th width="16%" align="center">{No.RM}</th>
+          <th width="34%" align="center">{Nama_Pasien}</th>
+          <th width="27%" align="center">{Departemen}</th>
+        </tr>
+        </thead>
+        <tbody>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <tr> 
+          <td align="center">{VNO}&nbsp;</td>
+          <td align="center">{VTGL}&nbsp;</td>
+          <td align="center">{VJAM}&nbsp;</td>
+          <td align="center">{VRM}&nbsp;</td>
+          <td> 
+            <!-- a href="?mod=patient_select&cmd=view_detail&pid={PID}&{SID}" -->
+            <img src="images/{VIMG}" alt="{VALT}" border=0 align="absmiddle">{VPASIEN}&nbsp; 
+            <!-- /a -->
+          </td>
+          <td>{VDEPT}&nbsp;</td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+        <!-- BEGIN DYNAMIC BLOCK: rowEmpty -->
+        <tr > 
+          <td colspan="6" align="center"><em><font color='#FF0000'>&nbsp;{MSG}</font></em></td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: rowEmpty -->
+        </tbody>
+        <tfoot>
+        <tr>
+        	<td colspan="6">{PREVNEXT}&nbsp;</td>
+        </tr>
+        </tfoot>
+      </table>
+</div>
+<!-- end doctor_list_pasien_perjanjian -->

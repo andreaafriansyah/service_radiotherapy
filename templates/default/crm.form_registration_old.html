@@ -1,0 +1,62 @@
+<!-- start crm.form_registration.html -->
+<script language="JavaScript">
+function chkform_addform(frm)
+{
+	if (!checkBlank(frm.name)) return false;
+	return true;
+}
+</script>
+<table width="70%"  cellpadding="3" cellspacing="20">
+	<tr>
+	<td align="left">		
+	<span class="subsectiontitle" /><center>{TITLE}</center></span>
+					<table width="100%">
+						<form name="frm" method="post" onSubmit="return chkform_addform(this)" action="?mod=crm&cmd=event_registration_add&SID={SID}"/>
+							<tr>
+								<td>{NAME}</td>
+								<td>
+									<input type="text" name="name" id="name" size="50" /> 
+										<!--a href="#" onClick="NewWindow('?mod=popup_patient&mod=popup_patient','popup',700,400,'yes')" />
+										<img src="images/find.gif"  alt="Search Users">
+										</a-->
+										<input type="button" name="lookup" value="Lookup patient's database" onclick="NewWindow('?mod=popup_patient&mod=popup_patient','popup',700,400,'yes')" />
+								</td>
+							</tr>
+							<tr>
+								<td>{GENDER}</td>
+								<td>
+									<select name="gender" id="gender">
+									<!-- option value=""></option !-->
+									<option value="m">Male</option>
+									<option value="f">Female</option>
+									</select>
+								</td>
+							</tr>
+							<tr>
+								<td>{ADDRESS}</td>
+								<td><input type="text" name="addr" id="addr" size="50" /></td>
+							</tr>
+							<tr>
+								<td>{PHONE}</td>
+								<td><input type="text" name="phone" id="phone" size="50" /></td>
+							</tr>
+							<tr>
+								<td>{MOBILE}</td>
+								<td><input type="text" name="mobile" id="mobile" size="50" /></td>
+							</tr>
+							<tr>
+								<td>Remark</td>
+								<td><textarea name="remarks" id="remarks" rows="10" cols="70" size="50" /></textarea></td>
+							</tr>					
+							<tr>
+								<td colspan="2" align="center"><input type="button" value="{CANCEL}" onClick="window.location.replace('?mod=event_detail&cmd=even_detail&eid={EID}&sid={SID}')">
+								&nbsp;&nbsp;&nbsp;<input type="submit" value="{SUBMIT}" ></td>
+							</tr>
+							<tr>
+							<td colspan="2"><input type="hidden" name="eid" value="{EID}" id="eid" /><input type="hidden" name="mrn" id="mrn" /></td>
+							</tr>
+						</form>
+					</table>	
+</td></tr>
+</table>
+<!-- end crm.form_registration.html --> 

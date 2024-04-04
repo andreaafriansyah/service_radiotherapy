@@ -1,0 +1,302 @@
+<!-- fabrikasi_item.hmtl -->
+
+<script type="text/javascript">
+
+Number.prototype.formatMoney = function(c, d, t){
+	var n = this, c = isNaN(c = Math.abs(c)) ? 2 : c, d = d == undefined ? "," : d, t = t == undefined ? "." : t, s = n < 0 ? "-" : "", i = parseInt(n = Math.abs(+n || 0).toFixed(c)) + "", j = (j = i.length) > 3 ? j % 3 : 0;
+	return s + (j ? i.substr(0, j) + t : "") + i.substr(j).replace(/(\d{3})(?=\d)/g, "$1" + t) + (c ? d + Math.abs(n - i).toFixed(c).slice(2) : "");
+};
+
+function cek_angka(e){
+    var ank=e.charCode? e.charCode : e.keyCode;
+    
+    if ((ank!=8) && (ank!=46) && (ank!=9) && (!(ank>=37)||!(ank<=40))){        
+        if (ank<48||ank>57){
+            return false;
+        }
+    }
+}
+
+function popUp_template() {
+    var kode_gk = document.getElementById('kode_gk').value;
+    //window.open('?mod=farmasi_get_bahan&cmd=popup_select_item_produce&kode_gk='+kode_gk,'list_item','width=700,height=600, scrollbars=1');
+    NewWindow('?mod=farmasi_get_bahan&cmd=popup_select_item_produce&kode_gk='+kode_gk,'list_item_produce', 800, 600,'yes');
+}
+
+function popUp_bahan() {
+    window.open('?mod=farmasi_get_bahan&cmd=popup_select_item&target=bahan','list_bahan','width=700,height=600, scrollbars=1');
+}
+
+function list_cbsatuan(kode) {
+
+  document.getElementById('kode_produce').value=list_cbsatuan.arguments[0];
+  document.getElementById('item_produce').value=list_cbsatuan.arguments[1];
+  document.getElementById('uom').value=list_cbsatuan.arguments[2];
+  document.getElementById('coa_produce').value=list_cbsatuan.arguments[3];
+}
+
+function hitungPrice(id) {
+    var jumlah     = document.getElementsByName('jumlah[]');
+    var stok       = parseFloat(document.getElementsByName('stok[]')[id].value);
+    var nama_brg   = document.getElementsByName('nama_brg[]')[id].value;
+    var harga      = document.getElementsByName('harga[]');
+    var harga_item = 0;
+    
+    if(parseFloat(jumlah[id].value)>stok) {
+        alert('Stok '+nama_brg+' tidak mencukupi !');
+    }
+    
+    for(var i=0; i<jumlah.length; i++) {
+        jum = isNaN(parseFloat(jumlah[i].value)) ? 0 : parseFloat(jumlah[i].value);
+        harga_item   = harga_item + (jum * parseFloat(harga[i].value));
+    }
+    document.getElementById('harga_item').value = harga_item;
+}
+
+function countStok(qty) {
+    var jumlah      = document.getElementsByName('jumlah[]');
+    var jumlah_orig = document.getElementsByName('jumlah_orig[]');
+    var stok        = document.getElementsByName('stok[]');
+    var nama_brg    = document.getElementsByName('nama_brg[]');
+    var harga       = document.getElementsByName('harga[]');
+    
+    qty = isNaN(parseInt(qty)) ? 0 : parseInt(qty);
+    
+    if((qty!=0) && (qty!=1)) {
+        
+        for(var i=0; i<jumlah.length; i++) {
+            
+            jum = isNaN(parseFloat(jumlah_orig[i].value)) ? 0 : parseFloat(jumlah_orig[i].value);
+            
+            document.getElementsByName('jumlah[]')[i].value = jum * qty;
+            
+            if(parseInt(jumlah[i].value)>parseInt(stok[i].value)) {
+                alert('Stok '+nama_brg[i].value+' tidak mencukupi !');
+            }
+        }
+        
+    } else {
+        
+        for(var i=0; i<jumlah.length; i++) {
+            
+            document.getElementsByName('jumlah[]')[i].value = document.getElementsByName('jumlah_orig[]')[i].value;
+            
+            jum = isNaN(parseFloat(jumlah[i].value)) ? 0 : parseFloat(jumlah[i].value);
+            
+            if(parseInt(jumlah[i].value)>parseInt(stok[i].value)) {
+                alert('Stok '+nama_brg[i].value+' tidak mencukupi !');
+            }
+        }    
+    }
+}
+
+function addItem(kode_brg,coa_inv,nama_brg,kode_satuan_barang,kode_satuan,stok,jumlah,harga,dosis)
+{
+	var tblList     = document.getElementById("list_barang");
+    var tblBody     = tblList.tBodies[0];
+	var lastRow     = tblBody.rows.length;
+	var row         = tblBody.insertRow(lastRow);
+    
+    if(lastRow % 2!=0)
+        row.setAttribute('class','even');
+    else
+        row.setAttribute('class','odd');
+        
+    var newCell = row.insertCell(0);
+    newCell.align ="center";
+	newCell.innerHTML = lastRow+1;
+    
+    var newCell = row.insertCell(1);
+	newCell.innerHTML = kode_brg+"<input type='hidden' name='kode_brg[]' id='kode_brg[]' value='"+kode_brg+"' />";
+	newCell.innerHTML+= "<input type='hidden' name='coa_inv[]' id='coa_inv[]' value='"+coa_inv+"' />";
+    
+	var newCell = row.insertCell(2);
+	newCell.innerHTML = nama_brg+"<input type='hidden' name='nama_brg[]' id='nama_brg[]' value='"+nama_brg+"' />";
+    	
+	var newCell = row.insertCell(3);
+	newCell.innerHTML = kode_satuan_barang+"<input type='hidden' name='kode_satuan[]' id='kode_satuan[]' value='"+kode_satuan_barang+"' /><br>Satuan Dosis : "+dosis+" " + kode_satuan;
+
+    var newCell = row.insertCell(4);
+    newCell.align ="right";
+	newCell.innerHTML = "<input type='text' id='stok[]' name='stok[]' size='5' style='text-align:right' value='"+stok+"' readonly='readonly'  />";		
+    
+    var newCell = row.insertCell(5);
+    newCell.align ="right";
+	newCell.innerHTML = "<input type='text' id='jumlah[]' name='jumlah[]' onkeypress=\"return cek_angka(event);\" onkeyup=\"hitungPrice("+lastRow+")\" value='"+jumlah+"'  size='5' style='text-align:right' readonly='readonly' />";		
+    
+    var newCell = row.insertCell(6);
+    newCell.align ="right";
+	newCell.innerHTML = "<input type='text' id='jumlah_orig[]' name='jumlah_orig[]' value='"+jumlah+"'  size='5' style='text-align:right' readonly='readonly' />";		
+    
+    var newCell = row.insertCell(7);
+    newCell.align ="right";
+	newCell.innerHTML = "<input type='text' id='harga[]' name='harga[]' readonly='readonly'  style='text-align:right' value='"+harga+"'  />";
+    /*
+    var newCell = row.insertCell(8);
+    newCell.align ="center";
+	newCell.innerHTML = "<a href=\"#bottom\"><img src=\"images/mark1.gif\" onclick=\"removeItem(" + lastRow + ");\" border=\"0\" title=\"Remove item\" /></a>";
+	*/	
+    
+    hitungPrice(lastRow);
+}
+
+function updateIndex() {
+    var tblList = document.getElementById("list_barang");
+    var tblBody = tblList.tBodies[0];
+    var jumlah  = document.getElementsByName('jumlah[]');
+    
+    for (var i = 0; i < tblBody.rows.length; i++) {
+        tblBody.rows[i].cells[0].innerHTML =i+1;
+        tblBody.rows[i].cells[5].innerHTML ="<input type='text' id='jumlah[]' name='jumlah[]' onkeypress=\"return cek_angka(event);\" onkeyup=\"hitungPrice("+i+")\"  size='5' style='text-align:right'  />";
+        //tblBody.rows[i].cells[7].innerHTML ="<a href=\"#\"><img src=\"images/mark1.gif\" onclick=\"removeItem(" +i+ ")\" border=\"0\" title=\"{Hapus Item}\" /></a>"; 
+    }
+}
+
+function removeItem(id) {
+    var tblList = document.getElementById("list_barang");
+    var tblBody = tblList.tBodies[0];
+  
+    tblBody.deleteRow(id);
+    updateIndex();
+    
+}
+
+function prosesFabrikasi() {
+    
+    var jumlah   = document.getElementsByName('jumlah[]');
+    var stok     = document.getElementsByName('stok[]');
+    var nama_brg = document.getElementsByName('nama_brg[]');
+    var tblList  = document.getElementById("list_barang");
+    var tblBody  = tblList.tBodies[0];
+	var lastRow  = tblBody.rows.length;
+    
+    if(document.getElementById('item_produce').value=='') {
+        alert('Item Produce belum dipilih !');
+        document.getElementById('item_produce').focus();
+        return false;
+    }
+    
+    if(document.getElementById('tgl_expired').value=='') {
+        alert('Expired date belum diisi !');
+        document.getElementById('tgl_expired').focus();
+        return false;
+    }
+    
+    if(lastRow<1) {
+        alert('List item belum dipilih !');
+        return false;
+    }
+    
+    if((document.getElementById('quantity').value=='') || (parseFloat(document.getElementById('quantity').value)<=0)) {
+        alert('Quantity belum diisi !');
+        document.getElementById('quantity').focus();
+        return false;
+    }
+    countStok(document.getElementById('quantity').value); 
+    for(var i=0;i<lastRow;i++) {
+        if(parseFloat(jumlah[i].value) > parseFloat(stok[i].value)) {
+            alert('Stok ['+nama_brg[i].value+'] tidak mencukupi !');
+            return false;
+        }
+    }
+    
+    if(confirm('Pastikan data-data telah diinput dengan benar. Lanjutkan proses ?')) {
+        document.getElementById('form1').submit();
+    }
+}
+
+function clearList() {
+	var tblList     = document.getElementById("list_barang");
+    var tblBody     = tblList.tBodies[0];
+	var lastRow     = tblBody.rows.length;
+    
+    for(var i=lastRow-1;i>=0;i--) {
+		removeItem(i);
+	}
+    document.getElementById('item_produce').value='';
+    document.getElementById('kode_produce').value='';
+    document.getElementById('uom').value='';
+    document.getElementById('tgl_expired').value='';
+    document.getElementById('coa_produce').value='';
+    document.getElementById('quantity').value='';
+    document.getElementById('harga_item').value='';
+}
+
+
+</script>
+<div class="general-container">
+
+    <form method="post" action="?mod=fabrikasi&cmd=act_add_fabrikasi&{SID}" name="form1" id="form1" class="forms">
+        <header>{TITLE}</header>
+        <div class="padding-10 form-bg">
+            <fieldset class="hlf">
+                <div>
+                    <label class="float-fix">{Item Produce}</label>
+                    <input class="float" style="width: 78%;" type="text" name="item_produce" id="item_produce" readonly="readonly" size="40" />
+                    <input type="hidden" name="kode_produce" id="kode_produce" />
+                    <input type="hidden" name="coa_produce" id="coa_produce" />
+                    <input class="float append text" style="padding: 6px 10px;" type="button" onclick="popUp_template();" value="Choose Template" />
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label>{Notes}</label>
+                    <input type="text" name="keterangan" id="keterangan"/>
+                </div>
+            </fieldset>
+            <fieldset class="thd">
+                <div>
+                    <label>{Warehouse}</label>
+                    {CB_GUDANG}
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>UOM</label>
+                    <input type="text" name="uom" id="uom" readonly="readonly" />
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>{Quantity}</label>
+                    <input type="text" name="quantity" id="quantity" onkeypress="return cek_angka(event);" onkeyup="countStok(this.value)" style="text-align: right;" />
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label class="float-fix">{Expire Date}</label>
+                    <input class="float" style="width: 75%; text-align: center;" type="text" name="tgl_expired" id="tgl_expired" readonly="readonly" />
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl_expired','dd-mm-y');"></span>
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>{Item Price}</label>
+                    <input type="text" name="harga_item" id="harga_item" readonly="readonly" style="text-align: right;" value="0" />
+                </div>
+            </fieldset>
+        </div>
+        <table id="list_barang" width="100%" class="typ1 strp">
+            <div class="header">{Ingredient List}</div>
+            <thead>
+                <tr>
+                    <th width="5%">No</th>
+                    <th>{Kode Item}</th>
+                    <th>{Nama Item}</th>
+                    <th>UOM</th>
+                    <th width="10%">{Stok Gudang}</th>
+                    <th width="10%">{Minimal Stok}</th>
+                    <th width="10%">{Produksi Per Unit}</th>
+                    <th width="10%">{Harga Rata-Rata}</th>
+                    <!--<th width="6%">{Action}</th> -->
+                </tr>
+            </thead>
+            <tbody>
+            </tbody>
+        </table>
+        <footer>
+            <input class="btn btn-primary" type="button" value="Proses" onclick="prosesFabrikasi();" />
+        </footer>
+    </form>
+
+</div>

@@ -1,0 +1,89 @@
+<!-- popup_piutang_dokter.html -->
+<script type="text/javascript" src="assets/base/scripts/system/jquery.layout.min.js"></script>
+<script type="text/javascript">
+    var barLayout; 
+    $(document).ready(function () {
+
+    });
+</script>
+<form method="post" id="myform" action="?mod=doctor_ap_popup&cmd=popup_diskon_dokter">
+    <input type="hidden" name="pid_dokter" id="pid_dokter" value="{pid_dokter}">
+    <table>
+        <tr>
+            <td class="label">Tgl Bayar Awal</td><td><input type="text" name="tgl1" id="tgl1" value="{vtgl1}" class="float" style="width: 70%"><span class="float fas fa-calendar append" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span></td>
+            <td class="label">Tgl Bayar Akhir</td><td><input type="text" name="tgl2" id="tgl2" value="{vtgl2}" class="float" style="width: 70%"><span class="float fas fa-calendar append" onclick="return showCalendar('tgl2', 'dd-mm-y')"></span></td>
+        </tr>
+        <tr>
+            <td colspan="4">
+                <input type="submit" name="" value="Cari" class="btn btn-default"> 
+                <input class="btn btn-default" type="button" value="Pilih" onclick="pilih_piutang();" />
+                <input type="button" name="tutup" value="Tutup" onclick="window.close();" class="btn btn-default">
+            </td>
+        </tr>
+    </table>
+</form>
+
+    <div class="listing">
+        <table width="100%" class="typ1 strp">
+            <div class="header">{vnama_dokter}</div>
+            <thead>
+                <tr>
+                    <th>Tanggal Bill</th><th>Keterangan</th><th>Nominal Bill</th><th>Diskon Dokter</th><th style="width: 1%;"><input type="checkbox" id="pilih_all" onclick="checkAll();" /></th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- BEGIN DYNAMIC BLOCK: row -->
+                <tr>
+                    <td>{vtanggal}</td><td>{vketerangan}</td><td style="text-align: right">{vnominal}</td><td>{vdiskon_dokter}</td>
+                    <td>
+                        <input type="checkbox" name="bprid[]" id="{vbprid}" value="{vbprid}" />
+                        <input type="hidden"  name="diskon_dokter[]" id="diskon_dokter_{vbprid}" value="{diskon_dokter}" />
+                    </td>
+                </tr>
+                <!-- END DYNAMIC BLOCK: row -->
+            </tbody>
+        </table>
+    </div>
+<script type="text/javascript">
+function checkAll() {
+    var bprid  = document.getElementsByName('bprid[]');
+    var nominal = document.getElementsByName('diskon_dokter[]');
+    var all      = document.getElementById('pilih_all').checked;
+    var total = 0;
+        
+    for(var i=0;i<bprid.length;i++) {
+        if(all) {
+            bprid[i].checked = true;
+            total = total + parseFloat(nominal[i].value ? nominal[i].value : 0);
+        }
+        else {
+            bprid[i].checked = false;
+        }
+            
+    }
+}
+
+function pilih_piutang(){
+    
+    var bprid  = document.getElementsByName('bprid[]');
+    var nominal = document.getElementsByName('diskon_dokter[]');
+    var all      = document.getElementById('pilih_all').checked;
+    var total = 0;
+    var list_bprid = '';
+        
+    for(var i=0;i<bprid.length;i++) {
+        if(bprid[i].checked) {
+            nominal[i].value =  nominal[i].value.replace(/\./g,'');
+            total = total + parseFloat(nominal[i].value ? nominal[i].value : 0);
+            list_bprid += bprid[i].value+',';
+        }   
+    }
+    
+    window.opener.document.getElementById('pot_gi').value = total;
+    entryFormatMoneyFloat(window.opener.document.getElementById('pot_gi'));
+    window.opener.document.getElementById('list_bprid').value = list_bprid;
+    window.opener.calculate_gross_income();
+    window.close();
+}
+
+</script>

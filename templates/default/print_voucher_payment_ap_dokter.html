@@ -1,0 +1,98 @@
+<!-- start print_voucher_pengajuan_ap.html-->
+<style media="print">
+    body {
+        margin-top: -2cm;
+    }
+</style>
+<div id="functions">
+    <ul>
+        <li><a href="#" onclick="JavaScript:window.print();">Print</a></li>
+        <li><a href="#" onclick="JavaScript:window.close();">Close</a></li>
+    </ul>
+</div>
+
+
+<div id="previews">
+
+    <div id="lhd">
+        <div class="lgo"><img src="{RS_LOGO_PRINT}" class="omni"></div>
+        <div class="ttl">
+            <span class="nme">{RS NAME}</span>
+            <span>{RS ADDRESS}</span>
+            <span>Phone : {RS PHONE}, Fax : {RS_FAX}</span>
+            <span>INDONESIA</span>
+        </div>
+    </div>
+
+    <h3>
+        <span class="rgt"></span>
+        VOUCHER PENGAJUAN PEMBAYARAN KAS / BANK
+        <span style="font-size: 12px;">{VKEPADA}</span>
+    </h3>
+
+    <table width="100%" class="bdr1 pad">
+    <tbody>
+    <tr>
+    <td align="center"><strong>Keterangan</strong></td>
+    <td align="center" width="20%"><strong>Jumlah</strong></td>
+    </tr>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr>
+  
+    <td>{VKETERANGAN}</td>
+    <td align="right">Rp. {VNOMINAL}</td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+    <tr>
+    <td colspan="1" style="text-align: center; font-weight: bold;">TOTAL</td>
+    <td style="text-align: right; font-weight: bold;">Rp.{VTOTAL}</td>
+    </tr>
+    <tr>
+    <td colspan="4" style="text-align: center; line-height: 20px; font-weight: bold;">{VTERBILANG}</td>
+    </tr>
+    </tbody>
+    </table>
+    <br>
+    <table width="100%" class="bdr1 pad">
+    <tr>
+    <td  width='25%' colspan="2" align="center"><strong>AP</strong></td>
+    <td  width='25%' colspan="1" align="center"><strong>User</strong></td>
+    <td  width='25%' colspan="1" align="center"><strong>Direktur</strong></td>
+    <td  width='25%' colspan="1" align="center"><strong>Akunting</strong></td>
+   
+    </tr>
+    <tr>
+    <td width="16.66%" align="center"><strong>Dibuat</strong></td>
+    <td width="16.66%" align="center"><strong>Disetujui</strong></td>
+    <td width="16.66%" align="center"><strong>Diperiksa</strong></td>
+    <td width="16.66%" align="center"><strong>Menyetujui</strong></td>
+    <td align="center"><strong>Dibukukan</strong></td>
+    </tr>
+    <tr>
+    <td height="60px">&nbsp;</td>
+    <td></td>
+    <td></td>
+    <td></td>
+    <td></td>
+    
+    </tr>
+    </table>
+
+</div>
+
+<script type="text/javascript">
+function printPage() 
+{ 	
+	var supplier_txt = document.getElementById('supplier_txt');
+	
+	document.getElementById('supplier_div').innerHTML = supplier_txt.value;
+	supplier_txt.style.display='none'; 	
+	document.getElementById('divButtons').style.display='none'; 	
+	window.print();
+    document.getElementById('divButtons').style.display='';
+	document.getElementById('supplier_div').innerHTML = '';
+	supplier_txt.style.display=''; 	
+	return false;
+} 
+</script>
+<!-- end print_voucher_pengajuan_ap.html-->

@@ -1,0 +1,93 @@
+<!--start mcu_person_print.html-->
+<table width="660"  align="center"  cellspacing="0">
+  <tr>
+    <td>&nbsp;</td>
+    <td align="right" valign="middle">No. RM : {VNOREKMED}</td>
+  </tr>
+  <tr>
+    <td width="21" height="60" class="kotak_tanpa_kanan">&nbsp;</td>
+    <td width="589" valign="middle" class="kotak_tanpa_kiri"><h2><span class="garis_bwh">Laporan 
+        Hasil Medical Check Up</span><br />
+        <font color="#999999"><em>Medical Check Up Report</em></font></h2></td>
+  </tr>
+  <tr>
+    <td  >&nbsp;</td>
+    <td >&nbsp;</td>
+  </tr>
+</table>
+<table width="660"  align="center" cellpadding="4" cellspacing="0" class="kotak">
+  <tr> 
+    <td colspan="3" rowspan="2" align="center" valign="middle" class="garis_bawah_kanan"><font size="+3"><span class="garis_bwh">Identitas<br>
+      </span><em><font color="#999999">Identity </font></em></font></td>
+    <td width="19%" height="60" class="garis_bawah"><span class="garis_bwh">No. Rekam 
+      Medis </span><br>
+    <em>Medical Record Num</em></td>
+    <td width="20%" class="garis_bawah">: {VNOREKMED}</td>
+  </tr>
+  <tr> 
+    <td height="60" class="garis_bawah"><span class="garis_bwh">Tanggal Pemeriksaan 
+      </span><br>
+    <em>Date Of Examination</em></td>
+    <td class="garis_bawah">: {VREG_DATE}</td>
+  </tr>
+  <tr> 
+    <td width="16%" height="60" class="garis_bawah"><span class="garis_bwh">Nama </span><br>
+    <em>Name</em> </td>
+    <td width="1%" class="garis_bawah">: </td>
+    <td width="36%" class="garis_bawah_kanan">{VNAMA_PASIEN} {NAMA_MARGA}</td>
+    <td class="garis_bawah"><span class="garis_bwh">Kelamin</span><br>
+     <em>Sex</em> </td>
+    <td class="garis_bawah">: <span style="text-transform:capitalize;">{VJK}</span></td>
+  </tr>
+  <tr> 
+    <td height="60" class="garis_bawah"><span class="garis_bwh">Tempat, 
+      Tgl Lahir(Umur) </span><br>
+    <em>Place, Date Of Birth(Age)</em></td>
+    <td class="garis_bawah">:</td>
+    <td class="garis_bawah_kanan">{VTP_LAHIR}, {VTGL_LAHIR}({VAGE})</td>
+    <td class="garis_bawah"><span class="garis_bwh">Kebangsaan</span><br> 
+    <em>Nationality</em></td>
+    <td class="garis_bawah">: {VKEBANGSAAN}</td>
+  </tr>
+  <tr> 
+    <td height="60" class="garis_bawah"><span class="garis_bwh">Pekerjaan</span><br>
+    <em>Occupation</em> </td>
+    <td class="garis_bawah">: </td>
+    <td class="garis_bawah_kanan">{VPEKERJAAN}</td>
+    <td class="garis_bawah"><span class="garis_bwh">Status Perkawinan 
+      </span><br>
+    <em>Marital Status</em></td>
+    <td class="garis_bawah">: {VSTATUS}</td>
+  </tr>
+  <tr> 
+    <td height="80" class="garis_bawah"><span class="garis_bwh">Alamat Rumah</span><br>
+    <em>Residence</em> </td>
+	<td class="garis_bawah">:</td>
+    <td colspan="3" class="garis_bawah">{VJLN_RUMAH} </td>
+  </tr>
+  <tr> 
+    <td height="60" class="garis_bawah"><span class="garis_bwh">No. Telepon </span><br>
+    <em>Phone Number</em></td>
+	<td class="garis_bawah">:</td>
+    <td colspan="3" class="garis_bawah">{VTLP_RUMAH_CODE} {VTLP_RUMAH_NUM}</td>
+  </tr>
+  <tr> 
+    <td height="80" class="garis_bawah"><span class="garis_bwh">Alamat Lain</span><br>
+      <em>Other Information Address</em></td>
+	  <td class="garis_bawah">:</td>
+    <td colspan="3" class="garis_bawah">{VJLN_KANTOR} {VTLP_KANTOR_CODE} {VTLP_KANTOR_NUM}    </td>
+  </tr>
+  <tr> 
+    <td height="60" class="garis_bawah"><span class="garis_bwh">Paket Medikal Check Up</span> <br>
+      <em> Package of MCU </em></td>
+	  <td class="garis_bawah">:</td>
+    <td colspan="3" class="garis_bawah">{VPACKAGE}    </td>
+  </tr>
+  <tr> 
+    <td height="60"><span class="garis_bwh">Alamat Praktek  </span><br>
+      <em>Practice Address  </em></td>
+	  <td>:</td>
+    <td colspan="3">Brawijaya Women and Children Hospital    </td>
+  </tr>
+</table>
+<!--end mcu_person_print.html-->

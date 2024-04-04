@@ -1,0 +1,50 @@
+<!-- start lap_igd.html -->
+<h1>{REKAPITULASI DATA KUNJUNGAN IGD PER DOKTER}</h1>
+<FORM METHOD="POST" action="?mod={MOD}&{SID}" name="frm_sort" style="width: 600px;" class="centered">
+  <table width="100%">
+      <tr>
+      <td class="label" width="20%">
+	  PERIODE
+      </td>
+      <td>
+     <input type="text" name="tgl1" id="tgl1" size="20" maxlength="10" readonly="readonly" value="{tgl1}" /> 
+    <img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl1', 'dd-mm-y')" />
+    &nbsp; - &nbsp; 
+    <input type="text" name="tgl2" id="tgl2" size="20" maxlength="10" readonly="readonly" value="{tgl2}" /> 
+    <img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl2', 'dd-mm-y')" />
+   </td>
+    </tr>
+       <tr>
+    </tr>
+  </table>
+	<input name="login_button" type="submit"  value=" {Tampil} " onClick="document.login_form.login_button.disabled=true;document.login_form.login_button.bgcolor='#ABB4CC';document.login_form.login_button.value='PLEASE WAIT ....';document.login_form.submit();">&nbsp;&nbsp;{EXCEL}
+</FORM>
+
+<h3>{DATE}</h3>
+
+<div class="listing">
+<table width="100%">
+  <thead>
+  <tr> 
+    <th align="center">{Dokter}</th>
+    <th align="center">Cancel Registration </th>
+    <th align="center">{Jumlah Pasien}</th>
+    <th align="center">{LIHAT}</th>
+  </tr>
+  </thead>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr> 
+    <td>&nbsp;&nbsp;{VDOK}</td>
+    <td align="center">{VJML_CANCEL}</td>
+    <td align="center">&nbsp;{VJML}</td>
+    <td align="center">&nbsp;{VDE}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  <tfoot>
+  <tr> 
+    <td colspan="4">&nbsp;</td>
+  </tr>
+  </tfoot>
+</table>
+</div>
+<!-- end lap_igd.html -->

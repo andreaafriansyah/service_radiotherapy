@@ -1,0 +1,200 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0//EN" "http://www.w3.org/TR/REC-html40/strict.dtd">
+<!-- print_overiew_ledger_bs -->
+<html>
+<head>
+	<title>.::  Overview Ledger  ::.</title>
+	<style type="text/css" media="screen">
+		body {
+			font: 11px "Trebuchet Ms";
+		}
+		#printprev {
+			padding: 5px;
+		}
+		
+		#printprev h2 {
+			border-bottom: 1px solid #ccc;
+			padding-bottom: 5px;
+		}
+		
+		#printlist {
+			background: #fff;
+			padding-left: 15px;
+			padding: 1px;
+			position: relative;
+			width: 100%;
+			_padding-bottom: 18px;
+		}
+		
+		#printlist table
+		{
+		border-collapse: collapse;
+		font-size: 10px;
+		font-family: "trebuchet ms", helvetica, sans-serif;
+		white-space: nowrap;
+		}
+		
+		#printlist thead th
+		{
+		background: #eaeaea;
+		padding: 5px 5px;
+		border: 1px solid #000;
+		border-bottom: 2px solid #000;
+		font-size: 12px;
+		font-family: "trebuchet ms";
+		}
+		
+		#printlist td
+		{
+		padding-left: 5px;
+		padding-right: 5px;
+		border: 1px solid #000;
+		font-size: 11px;
+		font-family: "trebuchet ms";
+		}
+		
+		#printlist .sum
+		{
+		background: #AEBBAE;
+		font-weight: bold;
+		}
+		
+		#printprev #prtsubLk{
+			font: 11px "trebuchet ms"; padding: 6px 2px 6px 2px;
+			text-transform: capitalize;
+			clear: both;
+			margin-top: 10px;
+		}
+		
+		#printprev #prtsubLk a {
+			border: 1px solid #9C9A9C;
+			padding: 1px 10px 1px 10px;
+			background: #ccc;	
+			text-decoration: none;
+			color: #333;
+		}
+		
+		#printprev #prtsubLk a:hover {
+			color:#9C9A9C;
+			text-decoration: none;
+			background: #ccc;	
+		}
+	</style>
+	<style type="text/css" media="print">
+		#printlist table
+		{
+		border-collapse: collapse;
+		font-size: 10px;
+		font-family: "trebuchet ms", helvetica, sans-serif;
+		white-space: nowrap;
+		}
+		
+		#printprev h2 {
+			border-bottom: 1px solid #ccc;
+			padding-bottom: 5px;
+		}
+		
+		#printlist thead th
+		{
+		background: #eaeaea;
+		padding: 5px;
+		border: 1px solid #000;
+		border-bottom: 2px solid #000;
+		font-size: 11px;
+		font-family: "trebuchet ms";
+		}
+		
+		#printlist td
+		{
+		padding-left: 5px;
+		padding-right: 5px;
+		border: 1px solid #000;
+		font-size: 11px;
+		font-family: "trebuchet ms";
+		}
+		
+		#printlist td .sum
+		{
+		background: #AEBBAE;
+		font-weight: bold;
+		}
+	  #printprev #prtsubLk{
+			display: none;
+			}
+	</style>
+</head>
+<body>
+<div id="printprev">
+	<h2>Overview Ledger</h2>
+  <b>Periode: {STARTDATE} Until {ENDDATE}<br>COA: {COA} UNTIL {COA2}
+	<div id="printlist">
+    <table width="100%" >
+    <thead>
+      <tr><th align="center">Tgl. Trans </th>
+      <th align="center">GL Account </th>
+      <th align="center">Account Short Tex </th>
+      <th align="center">Doc Number </th>
+			<th align="center">Voucher#</th>			
+      <th align="center">Reff Code </th>
+      <th align="center">Cost Center</th>
+      <th align="center">Reference</th>
+      <th align="center">Reg. Number</th>
+      <th align="center">Reg. Type</th>
+      <th align="center">Debet (Local) </th>
+      <th align="center">Credit (Local) </th>
+      <th align="center">Balance (Local) </th>
+      <th align="center">Description</th>
+      <th align="center">By</th>
+			{Kode Barang}
+			{Kode Satuan}
+			{volume}
+      {other_info}
+    </thead>
+<!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr>
+      <td align="right">{TGL}</td>
+      <td align="right">{GL}</td>
+      <td align="left">{ACC}</td>
+      <td align="right">{ID}</td>
+      <td align="right">{GCODE}</td>
+      <td align="right">{RCODE}</td>			
+      <td align="left">{COCE}</td>
+      <td align="left">{REF}</td>
+      <td align="center">{JO}</td>
+      <td align="center">{REGTYPE}</td>
+      <td align="right">{DVAL}</td>
+      <td align="right">{CVAL}</td>
+      <td align="right">{VAL}</td>
+      <td align="left">{DESC}</td>
+      <td align="left">{BY}</td>
+			{KDBRG}
+			{KDSATUAN}
+			{VOL}
+      {INFO}
+    </tr>
+<!-- END DYNAMIC BLOCK: row -->
+    <tr>
+      <td align="center"><b></b></td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>			
+      <td>&nbsp;</td>
+    </tr>
+  </table>
+  </div>
+</div>
+<body>
+</body>
+</html>
+<!-- print_overiew_ledger_bs -->

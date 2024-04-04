@@ -1,0 +1,76 @@
+<!-- B:setup_mutu_list_ppi_sh_inap.html -->
+<script type="text/javascript">
+	function add_edit_act(act,id,is_aktif){
+		if(act=='delete') {
+			$.post('?mod=mutu_nh&cmd=mutu_list_ppi_sh_inap_setup_frm&{SID}',{act:act,mmpid:id,is_aktif:is_aktif},
+				function(data){
+					if(data==0) {
+						alert('Proses Berhasil!');						
+						window.location.reload();
+					} else {
+						alert('Proses Gagal!');
+					}
+				}
+			);
+		} else {
+			NewWindow('?mod=mutu_nh&cmd=mutu_list_ppi_sh_inap_setup_frm&act='+act+'&mmpid='+id+'&{SID}','',600,250,'auto');return false;
+		}
+	}
+</script>
+
+<div class="general-container">
+	<form name="frm_srch" method="POST" action="?mod=mutu&cmd=mutu_list_ppi_sh_inap_setup&{SID}" class="centered" style="width:450px;">
+	<header>Setup Variabel Sensus Harian Ruangan Rawat Inap</header>
+	<table width="100%" class="typ1 strp">
+		<tr>
+			<td class="label" width="25%">Variabel</td>
+			<td><input type="text" name="variable" id="variable" value="{VAR}" size="50px"></td>
+		</tr>
+		<tr>
+			<td class="label">Status</td>
+			<td>
+				<input type="radio" name="rad_status" id="rad_status0" value="0" {CHK_STATUS0}> Semua &nbsp;&nbsp;
+				<input type="radio" name="rad_status" id="rad_status1" value="1" {CHK_STATUS1}> Aktif &nbsp;&nbsp;
+				<input type="radio" name="rad_status" id="rad_status2" value="2" {CHK_STATUS2}> Non-aktif
+			</td>
+		</tr>
+	</table>
+	<footer>
+		<input class="btn btn-primary" type="submit" name="btn_search" id="btn_search" value="{{Lihat}}">
+		<input class="btn btn-secondary" type="button" name="btn_add" id="btn_add" value="Tambah Variabel" onClick="add_edit_act('add',0,'');">
+		<input class="btn btn-secondary" type="button" name="btn_back" id="btn_back" value="Kembali" onClick="window.location.replace('?mod=mutu&cmd=mutu_list_ppi_sh_inap&{SID}')" style="display:none;">
+	</footer>
+	
+</form>
+
+
+	<table width="100%" class="typ1 strp">
+		<thead>
+			<tr>
+				<th width="5%">No.</th>
+				<th width="65%">Variabel</th>
+				<th width="10%">Header</th>
+				<th width="10%">Manual</th>
+				<th width="10%">No Urut</th>
+				<th>Fungsi</th>
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr>
+				<td>{VNO}</td>
+				<td>{VVARIABLE}</td>
+				<td>{VIS_HEADER}</td>
+				<td>{VIS_MANUAL}</td>
+				<td>{VNO_URUT}</td>
+				<td align="center">
+					{EDIT}{DELETE}
+				</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+	</table>
+
+</div>
+
+<!-- E:setup_mutu_list_ppi_sh_inap.html -->

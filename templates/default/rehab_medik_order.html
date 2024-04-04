@@ -1,0 +1,178 @@
+<!-- start rehab_medik_order.html -->
+<script language="javascript">
+function check_form(frm)
+{
+	if(frm.ptiid_sum.value < 1) {
+		alert('{Tidak Ada Tindakan}');
+		return false;
+	}
+	return true;	
+}
+
+function count_ptiid(obj)
+{
+	id_sum = MWJ_findObj('ptiid_sum');
+	if(obj.checked) {
+		id_sum.value = parseInt(id_sum.value) + 1;
+	} else {
+		id_sum.value = parseInt(id_sum.value) - 1;
+	}
+}
+
+function istub(f,r,p)
+{
+	f.vis_tub.value = 't';
+	alert('[FOC] & NON [FOC] ?');
+	f.submit();
+}
+function disable_form(frm)
+{		
+		alert('{Anda_Tidak_Bisa_Input_Data_Untuk_Registrasi_Pasien_yang_Lalu} !');
+		frm.Submitt.disabled=true;
+}
+</script>
+<body {DISABLE1}>
+
+<!--h1>{TITLE}<span>{TIPE_RAWAT}</span></h1-->
+
+<form method="post" name="frm2" action="?mod=rehab_medik_order&cmd=del_tindakan&regpid={REGPID}&pid={PID}&{SID}" enctype="multipart/form-data" onSubmit="if(confirm('{Apakah Anda Yakin?}'))return true;return false;">
+<input type="hidden" name="vis_tub">
+ <input type="hidden" value="{REGPID}" name="regpid" />
+ <input type="hidden" value="{PID}" name="pid" />
+ <input type="hidden" value="{diagnosa_s}" name="diagnosa_s" />
+  <input type="hidden" value="{diagnosa_o}" name="diagnosa_o" />
+  <input type="hidden" value="{diagnosa_a}" name="diagnosa_a"  />
+  <input type="hidden" value="{diagnosa_p}" name="diagnosa_p"  />
+  <input type="hidden" value="{height_2}" name="height_2"  />
+  <input type="hidden" value="{weight}" name="weight"  />
+  <input type="hidden" value="{bmi}" name="bmi"  />
+  <input type="hidden" value="{bp}" name="bp"  />
+  <input type="hidden" value="{pr}" name="pr"  />
+  <input type="hidden" value="{c_vr}" name="c_vr"  />
+  <input type="hidden" value="{textarea_2}" name="textarea_2"  />
+  <input type="hidden" value="{patient_tindakan_list}" name="patient_tindakan_list"  />
+<table width="100%"   >
+  <tr>
+    <th width="7%" rowspan="2" align="center" >{TANGGAL}</th>
+    <th width="5%" rowspan="2" align="center" >{WAKTU}</th>
+    <th rowspan="2" align="center" >{TINDAKAN}</th>
+    <th rowspan="2" align="center" >{Tarif}</th>
+    <th colspan="2" align="center"  style="display:none;">{Jasa_Medik} </th>
+    <th rowspan="2" align="center" >{Dokter_/_Perawat}</th>
+   <!-- <th rowspan="2" align="center" >{Dokter_Konsulen} </th>-->
+    <th rowspan="2" align="center" >{CLASS}</th>
+    <th rowspan="2" align="center" >{CATATAN}</th>
+    <th width="3%" rowspan="2" align="center" ></th>
+  </tr>
+  <tr>
+    <th align="center"  style="display:none;">{Dokter}</th>
+    <th align="center"  style="display:none;">{Rumah_Sakit} </th>
+  </tr>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr>
+      <td align="center" class="{class}">{DATE}</td>
+      <td align="center" class="{class}">{TIME}</td>
+      <td align="center" class="{class}">{ACT}</td>
+      <td align="center" class="{class}">{VT}</td>
+      <td align="center" class="{class}" style="display:none;">{JDK}</td>
+      <td align="center" class="{class}" style="display:none;">{JRS}</td>
+      <td align="center" class="{class}">{VDOKTER}</td>
+      <!--<td align="center" class="{class}">{DOK_K}</td>-->
+      <td align="center" class="{class}">{VKELAS}</td>
+      <td width="246" class="{class}">{NOTE}{TUB}</td>
+      <td align="center" class="{class}">
+        <!--input name="del[]" type="checkbox" value="{VDEL}" {VDISPLAY1}/-->
+        {STATUS}
+      </td>
+	  <td align="center" class="{class}">
+	  <input id="Hapus" type="button" onclick="window.location.replace('?mod=radiologi_person&cmd=rad_laporan_delete&romid=15212&regpid=135704&pid=32434');" name="Hapus" value="Hapus">
+	  </td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+    <!---tr {VDISPLAY1}>
+      <td  colspan="11" align="right">
+        {HAPUS}<{IS_TUB}>
+      </td>
+    </tr-->
+    <tr>
+      <td  colspan="11" align="right">
+	  		<table width="50%"  align="left"  cellspacing="0" style="display:none">
+        <tr>
+          <td width="10%">&nbsp;</td>
+          <td width="10%" class="spesialis">&nbsp;</td>
+          <td>&nbsp;&nbsp;{SPLC}</td>         
+        </tr>
+      	</table>
+			</td>
+    </tr>
+</table>  
+</form>
+
+<form action="?mod=rehab_medik_order&cmd=rehab_medik_act&regpid={REGPID}&pid={PID}&{SID}" method="post" enctype="multipart/form-data" name="frm" id="frm" onSubmit="return check_form(this);" {VDISPLAY1}>
+
+  <input type="hidden" value="{diagnosa_s}" name="diagnosa_s" />
+  <input type="hidden" value="{diagnosa_o}" name="diagnosa_o" />
+  <input type="hidden" value="{diagnosa_a}" name="diagnosa_a"  />
+  <input type="hidden" value="{diagnosa_p}" name="diagnosa_p"  />
+  <input type="hidden" value="{height_2}" name="height_2"  />
+  <input type="hidden" value="{weight}" name="weight"  />
+  <input type="hidden" value="{bmi}" name="bmi"  />
+  <input type="hidden" value="{bp}" name="bp"  />
+  <input type="hidden" value="{pr}" name="pr"  />
+  <input type="hidden" value="{c_vr}" name="c_vr"  />
+  <input type="hidden" value="{textarea_2}" name="textarea_2"  />
+     <input type="hidden" value="{REGPID}" name="regpid" />
+ <input type="hidden" value="{PID}" name="pid" />
+<table width="100%">
+  <tr>
+    <td colspan="2" class="label">{Diagnosa Awal}</td>
+    </tr>
+  <tr>
+    <td colspan="2"><textarea name="diagnosa" cols="35"  id="diagnosa" style="width:100%"></textarea></td>
+    </tr>
+  
+	<tr>
+      <td width="20%" class="label">{Dokter}</td>
+      <td>{PIL_DOK}</td>
+    </tr>
+	
+	<tr>
+      <td class="label">{Tanggal}</td>
+      <td>
+      <!--
+<select name="tgl"  >{DATENOW} </select>
+        , 
+        <select name="bln" >{MONTHNOW}</select>
+        , 
+        <select name="thn" >{YEARNOW}</select>-->
+        <input type="text" name="tgl1" id="tgl1" size="20" maxlength="10" readonly="readonly" value="{tgl1}" /> 
+        <img src="images/date_picker.gif" width="16"  align="top" onClick="return showCalendar('tgl1', 'dd-mm-y')" />
+		&nbsp;
+		<input name="waktu" value="{TIMENOW}" type="text"  size="6">      </td>
+    </tr>
+    </table>
+    
+    <table width="100%">
+	<!-- BEGIN DYNAMIC BLOCK: rew -->    
+    <tr>
+    <td width="5%" align="center"><span class="{class}">
+      <input name="ptiid[{ID}]" type="checkbox" id="ptiid[{ID}]" value="{ID}" onClick="count_ptiid(this);" />
+    </span></td>
+    <td>{VNAME}</td>
+	<td width="30%">{Kelas} :  {VCLASS}</td>
+	</tr>
+  <!-- END DYNAMIC BLOCK: rew -->
+</table>
+    <input type="submit" name="Submitt" {DISABLE} value=" {SAVE} "  />&nbsp;
+    <input name="ptiid_sum" type="hidden" id="ptiid_sum" value="0" />	  </td>
+</form>
+
+<div class="listing" {VDISPLAY2}>
+<table width="100%" {VDISPLAY2}>
+	<tr>
+		<td>{VMSG}</td>
+	</tr>
+</table>
+</div>
+</body>
+<!-- end rehab_medik_order.html -->

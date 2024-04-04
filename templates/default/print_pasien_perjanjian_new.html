@@ -1,0 +1,42 @@
+<!-- start print_pasien_perjanjian_new.html -->
+ <table width="100%"   cellspacing="0">
+  <tr> 
+    <td colspan="2" align="center"><font size="2">Daftar Pasien Perjanjian
+          {rawat}</font></td>
+  </tr>
+  <tr> 
+    <td colspan="2" align="center">&nbsp;</td>
+  </tr>
+  <tr>
+    <td width="11%">Periode</td>
+    <td width="89%">: {start} s/d {end}</td>
+  </tr>
+  <tr> 
+    <td colspan="2" align="center"><div align="left"> 
+        <p><font color="#000000"> </font></p>
+      </div></td>
+  </tr>
+</table>
+<table width="100%"   bgcolor="#000000">
+  <tr align="center" > 
+    <td width="7%">No</td>
+    <td width="7%"><font color="#000000">No. RM</font></td>
+    <td width="23%" ><font color="#000000">Nama Pasien</font></td>
+    <td width="23%"><font color="#000000">Unit</font></td>
+    <td width="15%">Dokter</td>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr align="center" > 
+    <td align="center">{VNOURUT}</td>
+    <td align="center">{VNORM}</td>
+    <td align="left">{VNAMA}</td>
+    <td align="left">{UNIT}</td>
+    <td align="center">{DK}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  {KOSONG} 
+</table>
+<script language="JavaScript">
+	//window.print();
+</script>
+<!-- end print_pasien_perjanjian_new.html -->

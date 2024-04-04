@@ -1,0 +1,184 @@
+<!-- start list_template_resep.html -->
+<link rel="STYLESHEET" type="text/css" href="assets/dhtmlx/codebase/dhtmlxgrid.css">
+<link rel="stylesheet" type="text/css" href="assets/dhtmlx/codebase/skins/dhtmlxgrid_dhx_skyblue.css">
+<script  src="assets/dhtmlx/codebase/dhtmlxcommon.js"></script>
+<script  src="assets/dhtmlx/codebase/dhtmlxgrid.js"></script>		
+<script  src="assets/dhtmlx/codebase/dhtmlxgridcell.js"></script>	
+<script  src="assets/dhtmlx/codebase/ext/dhtmlxgrid_start.js"></script>
+<script>
+	dhtmlx.skin = "dhx_skyblue";
+</script>
+<script type="text/javascript">
+function getArgs() {
+	var args = new Object();
+	var query = location.search.substring(1);
+	var pairs = query.split("&");
+	for(var i = 0; i < pairs.length; i++) 
+	{
+		var pos = pairs[i].indexOf('=');
+		if (pos == -1) continue;
+		var argname = pairs[i].substring(0,pos);
+		var value = pairs[i].substring(pos+1);
+		args[argname] = unescape(value);
+	}
+	return args;
+} 
+
+function checkKey(e,val,f) {
+	var ank=e.charCode? e.charCode : e.keyCode;
+	if(ank==13) {
+		if(val.value.length<3) {
+			alert('{Karakter minimal 3 huruf} !');
+			return false;
+		}
+		document.getElementById('dolist').value='t';
+		f.submit();
+	}	
+}
+
+function racikan(e,val,f) {
+	var ank=e.charCode? e.charCode : e.keyCode;
+	if(ank==13) {
+		//window.opener.input_racikan();
+		$.post("?mod=resep_pasien&cmd=getTuslah&{SID}", { tipes:2 },function(data){
+			var rid = document.getElementById('rid').value;
+			var racik = document.getElementById('racik').value;
+			var mode = document.getElementById('mode').value;
+			var kode = document.getElementById('kode').value;
+			var gltid = document.getElementById('gltid').value;
+			var firm_id = document.getElementById('firm_id').value;
+			var parentId = document.getElementById('parentid').value;
+            //var hcid     = document.getElementById('hcid').value;
+			window.opener.insertRacikanToKeranjang(val,rid,racik,data,mode,kode,gltid,firm_id,parentId);
+			window.close();
+		});
+	}	
+}
+
+function domo(){
+	jQuery(document).bind('keydown', 'esc',function (evt){window.close();});
+}
+
+//jQuery(document).ready(domo);
+$(document).ready(function(){
+	domo();
+	tipes=1;
+	$.post("?mod=resep_pasien&cmd=getTuslah&{SID}", { tipes:tipes },function(data){
+		document.getElementById('tuslah').value = data;
+		var args = getArgs();
+		if (args.racik) racik = parseFloat(args.racik);
+		if(racik>0)
+		{
+			document.getElementById('tuslah').value = 0;
+		}		
+	});
+});
+</script>
+<body  style="background: #F5F7FA;" onload="if(document.getElementById('ada').value=='') document.getElementById('nama_item').focus();">
+	<div class="general-container" style="margin: 2px;">
+		<form method="get" id="frm_main" action="?{sid}" name="frm_main" class="forms clear">
+			<header>{title}</header>
+			<input type="hidden" name="mod" value="{mod}" />
+			<input type="hidden" name="cmd" value="{cmd}" />
+			<input type="hidden" name="dolist" id="dolist" value="f" />
+			<input type="hidden" name="ada" id="ada" value="{ada}" />
+			<input type="hidden" name="rid" id="rid" value="{rid}" />
+			<input type="hidden" name="realid" id="realid" value="{realid}" />
+			<input type="hidden" name="racik" id="racik" value="{racik}" />
+			<input type="hidden" name="parentid" id="parentid" value="{parentid}" />
+			<input type="hidden" name="asal" id="asal" value="{asal}" />
+			<input type="hidden" name="jamin" id="jamin" value="{jamin}" />
+			<input type="hidden" name="tuslah" id="tuslah" value="{tuslah}" />
+			<input type="hidden" name="dept" id="dept" value="{dept}" />
+			<input type="hidden" name="caption" id="caption" value="{dept}" />
+			<input type="hidden" name="mode" id="mode" value="{mode}" />
+			<input type="hidden" name="kode" id="kode" value="{vkode_trans}" />
+			<input type="hidden" name="kode_trans_daily" id="kode_trans_daily" value="{vkode_trans_daily}" />
+			<input type="hidden" name="gltid" id="gltid" value="{vgltid}" />
+			<input type="hidden" name="firm_id" id="firm_id" value="{vifirmid}" />
+			<input type="hidden" name="hcid" id="hcid" value="{vhcid}" />
+			<input type="hidden" name="gudang" id="gudang" value="{vgudang}" />
+			<div class="padding-10 form-bg">
+				<fieldset class="hlf">
+					<div>
+						<label>Tipe Template</label>
+						{VCB_TIPE}
+					</div>
+				</fieldset>
+				<fieldset class="hlf">
+					<div>
+						<label>Nama Template [F2]</label>
+						<input  name="nama_template_s" type="text" id="nama_template_s" value="{vnama_template_s}"/>
+					</div>
+				</fieldset>
+			</div>
+		</form>
+
+		<table class="dhtmlxGrid" gridHeight="auto" id="tblToGrid" imgpath="assets/dhtmlx/codebase/imgs/" style="width:100%;" lightnavigation="true">
+		<thead>
+			<tr>
+			<th width="100" type="ro">Fungsi</th>
+		        <th type="ro" width="100px">Tipe Template </th>
+				<th type="ro" width="250px">Template </th>
+				<th type="ro">Detail</th>
+			    
+		    </tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr id="{vno}" {selected}>
+			<td align="center">{VFUNGSI}</td>
+		      <td>{VTIPE}</td>
+			  <td>{VNAMA}
+			  <input type="hidden" name="tpid[{vno}]" id="tpid[{vno}]" value="{VTPID}" />
+			  </td>
+			  <td>{VISI}&nbsp;</td>
+		    </tr>
+			<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+		</table>
+		<table width="100%" class="typ1">
+			<tfoot>
+				<tr>
+					<td class="paging">{PREVNEXT}</td>
+				</tr>
+			</tfoot>
+		</table>
+	</div>	
+<script>
+function domo(){
+	jQuery(document).bind('keydown', 'f2',function (evt){
+		document.getElementById('nama_item').focus();
+	});
+	jQuery(document).bind('keydown', 'f4',function (evt){
+		document.getElementById('nama_racikan').focus();
+	});
+
+}
+
+//jQuery(document).ready(domo);
+$(document).ready(function(){
+	domo();
+});
+
+function doOnEnter(rowId, cellInd) {
+	var tpid = document.getElementById('tpid['+rowId+']').value;
+    
+    window.opener.insert_template_resep(tpid);
+    
+    window.close();
+
+}
+
+function pilih_resep(tpid) {
+    window.opener.insert_template_resep(tpid);
+
+    window.close();
+
+}
+
+
+mygrid = new dhtmlXGridFromTable('tblToGrid');
+mygrid.attachEvent("onEnter", doOnEnter);
+</script>
+<!-- end list_template_resep -->

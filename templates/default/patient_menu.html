@@ -1,0 +1,34 @@
+<!-- start patient_menu --> 	
+<!--
+<table border="0" cellpadding="1" cellspacing="0" width="100%">
+  <tr valign="top"> 
+    <td height="20" style="border: outset #eeeeee 1px;" align="center" valign="middle" bgcolor="#F0E1F0"><a href="?mod=person_add&{SID}">{BARU}</a></td>
+    <td height="20" style="border: outset #eeeeee 1px;" align="center" valign="middle" bgcolor="#F0E1F0"><a href="?mod=patient_admission&{SID}">{REG}</a></td>
+    <td height="20" style="border: outset #eeeeee 1px;" align="center" valign="middle" bgcolor="#F0E1F0"><a href="?mod=patient_inside&{SID}">{LIST}</a></td>
+    <td style="border: outset #eeeeee 1px;" align="center" valign="middle" bgcolor="#F0E1F0"><a href="?mod=perjanjian_menu&{SID}">{PERJANJIAN}</a></td>
+	<td style="border: outset #eeeeee 1px;" align="center" valign="middle" bgcolor="#F0E1F0"><a href="?mod=poly_wait&{SID}">{POLIKLINIK}</a></td>
+	<td style="border: outset #eeeeee 1px;" align="center" valign="middle" bgcolor="#F0E1F0"><a href="#" onclick="popFullScreen('?mod=hotelservice_ruang_info_struktur_all&blankfirst=t');">{Lihat Kamar}</a></td>
+    <form action="?mod=patient_search&{SID}" method="GET" name="search_pasien" id>
+      <td height="20" align="right" valign="middle" bgcolor="#F0E1F0" class=linebuttom width="300"> 
+        <input type=hidden name=mod value='patient_search'> <input type=hidden name='cmd' value='view_detail'> 
+        <input name="keyword" type="text" class="textbox" size="20"> <input type=submit name="dosearch" value="{CARI}" class="buttons" onClick="if(!checkBlank(MWJ_findObj('keyword')))return false;"> 
+      &nbsp; </td>
+    </form>
+  </tr>
+</table>
+<script language="JavaScript1.2">
+document.forms['search_pasien'].elements['keyword'].focus();
+</script>
+-->
+<div class="topfloat">
+    <ul class='submenu'>
+    <!-- BEGIN DYNAMIC BLOCK: lst -->
+      <li {CLS} ><a href="#" {CLS} ><img src="images/icons/topmenu/{IMG}" align="absmiddle" /> {TITLE}</a>
+            <ul>
+                {ISI}
+            </ul>
+        </li>
+    <!-- END DYNAMIC BLOCK: lst -->
+    </ul>
+</div>
+<!-- end patient_menu -->

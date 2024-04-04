@@ -1,0 +1,182 @@
+<script type="text/javascript">
+function save_recall_gizi_session()
+{  
+  var url = "?mod=rajal_pengkajian_noheader&cmd=save_session_recall_gizi";
+  var data = $('#frm').serializeArray();
+  
+  $.post(url, data, function(res){
+    //console(res);
+  });
+}
+</script>
+<style type="text/css">
+	td.group.tits.top     { background: #99BBE8; padding: 10px; }
+	td.label        { vertical-align: middle; }
+	td textarea { width: 100% }
+	td input { width: 100% }
+</style>
+<div class="subwrap">
+	<h1>Recall</h1>
+	<form action="?mod=ranap_recall_add&pid={VPID}&regpid={VREGPID}" method="post" name="frm" id="frm">
+	<input type="hidden" name="regpid" value="{VREGPID}">
+		<table width="100%">
+			<tbody>
+				<table width="100%">
+					<thead>
+						<tr>
+							<th rowspan="2">Makan Pagi</th>
+							<th colspan="2">Banyak</th>
+							<th rowspan="2">Selingan Pagi</th>
+							<th colspan="2">Banyak</th>
+						</tr>
+						<tr>
+							<th>gr</th>
+							<th>URT</th>
+							<th>gr</th>
+							<th>URT</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr>
+							<td><textarea name="makan_pagi" id="makan_pagi" onblur="save_recall_gizi_session()" onkeypress="enter1();">{MAKAN_PAGI}</textarea></td>
+							<td><textarea name="gr1" onblur="save_recall_gizi_session()">{MPGR}</textarea></td>
+							<td><textarea name="urt1" onblur="save_recall_gizi_session()">{MPURT}</textarea></td>
+							<td><textarea name="selingan_pagi" id="selingan_pagi" onblur="save_recall_gizi_session()">{SELINGAN_PAGI}</textarea></td>
+							<td><textarea name="gr2" onblur="save_recall_gizi_session()">{SPGR}</textarea></td>
+							<td><textarea name="urt2" onblur="save_recall_gizi_session()">{SPURT}</textarea></td>
+						</tr>
+					</tbody>
+				</table>
+				<table width="100%">
+					<thead>
+						<tr>
+							<th rowspan="2">Makan Siang</th>
+							<th colspan="2">Banyak</th>
+							<th rowspan="2">Selingan Siang</th>
+							<th colspan="2">Banyak</th>
+						</tr>
+						<tr>
+							<th>gr</th>
+							<th>URT</th>
+							<th>gr</th>
+							<th>URT</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr>
+							<td><textarea name="makan_siang" id="makan_siang" onblur="save_recall_gizi_session()">{MAKAN_SIANG}</textarea></td>
+							<td><textarea name="gr3" onblur="save_recall_gizi_session()">{MSGR}</textarea></td>
+							<td><textarea name="urt3" onblur="save_recall_gizi_session()">{MSURT}</textarea></td>
+							<td><textarea name="selingan_siang" id="selingan_siang" onblur="save_recall_gizi_session()">{SELINGAN_SIANG}</textarea></td>
+							<td><textarea name="gr4" onblur="save_recall_gizi_session()">{SSGR}</textarea></td>
+							<td><textarea name="urt4" onblur="save_recall_gizi_session()">{SSURT}</textarea></td>
+						</tr>
+					</tbody>
+				</table>
+				<table width="100%">
+					<thead>
+						<tr>
+							<th rowspan="2">Makan Malam</th>
+							<th colspan="2">Banyak</th>
+							<th rowspan="2">Selingan Malam</th>
+							<th colspan="2">Banyak</th>
+						</tr>
+						<tr>
+							<th>gr</th>
+							<th>URT</th>
+							<th>gr</th>
+							<th>URT</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr>
+							<td><textarea name="makan_malam" id="makan_malam" onblur="save_recall_gizi_session()">{MAKAN_MALAM}</textarea></td>
+							<td><textarea name="gr5" onblur="save_recall_gizi_session()">{MMGR}</textarea></td>
+							<td><textarea name="urt5" onblur="save_recall_gizi_session()">{MMURT}</textarea></td>
+							<td><textarea name="selingan_malam" id="selingan_malam" onblur="save_recall_gizi_session()">{SELINGAN_MALAM}</textarea></td>
+							<td><textarea name="gr6" onblur="save_recall_gizi_session()">{MMGR}</textarea></td>
+							<td><textarea name="urt6" onblur="save_recall_gizi_session()">{MMURT}</textarea></td>
+						</tr>
+					</tbody>
+				</table>
+				<table width="100%">
+					<thead>
+						<tr>
+							<th rowspan="2"></th>
+							<th rowspan="2">Kal</th>
+							<th>Prot</th>
+							<th>Lemak</th>
+							<th>CHO</th>
+							<th>Ca</th>
+							<th>Fe</th>
+							<th>Vit A</th>
+							<th>Vit B1</th>
+							<th>Vit C</th>
+						</tr>
+						<tr>
+							<th>gr</th>
+							<th>gr</th>
+							<th>gr</th>
+							<th>gr</th>
+							<th>mg</th>
+							<th>SI</th>
+							<th>mg</th>
+							<th>mg</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr>
+							<td class="label">Rata - rata sehari</td>
+							<td><input type="text" name="rtkal" value="{RTKAL}" onblur="save_recall_gizi_session()"></td>
+							<td><input type="text" name="rtprot" value="{RTPROT}" onblur="save_recall_gizi_session()"></td>
+							<td><input type="text" name="rtlemak" value="{RTLEMAK}" onblur="save_recall_gizi_session()"></td>
+							<td><input type="text" name="rtcho" value="{RTCHO}" onblur="save_recall_gizi_session()"></td>
+							<td><input type="text" name="rtca" value="{RTCA}" onblur="save_recall_gizi_session()"></td>
+							<td><input type="text" name="rtfe" value="{RTFE}" onblur="save_recall_gizi_session()"></td>
+							<td><input type="text" name="rtvita" value="{RTVITA}" onblur="save_recall_gizi_session()"></td>
+							<td><input type="text" name="rtvitb1" value="{RTVITB1}" onblur="save_recall_gizi_session()"></td>
+							<td><input type="text" name="rtvitc" value="{RTVITC}" onblur="save_recall_gizi_session()"></td>
+						</tr>
+						<tr>
+							<td class="label">RDA*</td>
+							<td><input type="text" name="rdakal" value="{RDAKAL}" onblur="save_recall_gizi_session()"></td>
+							<td><input type="text" name="rdaprot" value="{RDAPROT}" onblur="save_recall_gizi_session()"></td>
+							<td><input type="text" name="rdalemak" value="{RDALEMAK}" onblur="save_recall_gizi_session()"></td>
+							<td><input type="text" name="rdacho" value="{RDACHO}" onblur="save_recall_gizi_session()"></td>
+							<td><input type="text" name="rdaca" value="{RDACA}" onblur="save_recall_gizi_session()"></td>
+							<td><input type="text" name="rdafe" value="{RDAFE}" onblur="save_recall_gizi_session()"></td>
+							<td><input type="text" name="rdavita" value="{RDAVITA}" onblur="save_recall_gizi_session()"></td>
+							<td><input type="text" name="rdavitb1" value="{RDAVITB1}" onblur="save_recall_gizi_session()"></td>
+							<td><input type="text" name="rdavitc" value="{RDAVITC}" onblur="save_recall_gizi_session()"></td>
+						</tr>
+					</tbody>
+				</table>
+				<table width="100%">
+					<tbody>
+						<tr>
+							<td class="group tits top" colspan="3">Sikap Pasien Terhadap Diet</td>
+						</tr>
+						<tr>
+							<td colspan="3"><textarea name="sikap_pasien" id="sikap_pasien" onblur="save_recall_gizi_session()">{SIKAP_PASIEN}</textarea></td>
+						</tr>
+						<tr>
+							<td class="group tits top" colspan="3">Anjuran untuk memperbaiki kebiasaan makan/ menjalankan diet</td>
+						</tr>
+						<tr>
+							<td colspan="3"><textarea name="anjuran_memperbaiki" id="anjuran_memperbaiki" onblur="save_recall_gizi_session()">{ANJURAN_MEMPERBAIKI}</textarea></td>
+						</tr>
+						<tr>
+							<td align="center">Tanggal {TGL}</td>
+							<td align="center">Dietesien<br><br><br><br>{nurse}</td>
+							<td align="center">Tanda Tangan<br><br><br><br></td>
+						</tr>
+					</tbody>
+				</table>
+			</tbody>
+		</table>
+		<input type="hidden" name="mode" value="{vmode}">
+		<input type="submit" value="{VSUBMIT}" id="btn_simpan">
+        <input type="button" name="print" value="PRINT" onclick="popFullScreen('print.php?mod=print_recall_ranap&cmd=recall&is_print=t&regpid={VREGPID}&pid={VPID}');return false;" style="display: {display_print}" />
+        <a href="?mod=print_recall_ranap&cmd=recall&is_excel=t&regpid={VREGPID}&pid={VPID}"><input type="button" name="excel" value="Export To Excel" style="display: {display_print}"></a>
+	</form>
+</div>

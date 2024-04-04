@@ -1,0 +1,33 @@
+<!-- start laboratorium_list_order_search_result.html -->
+<table width="100%" ><tr>
+    <td bgcolor="677E88"> <b><font color="#FFFFFF"><img src="images/documents.gif" width="16" height="17" align="absmiddle"> 
+      {TITLE_RESULT}</font></b></td>
+  </tr>
+</table>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="background-color:red;">&nbsp;&nbsp;&nbsp;&nbsp;</span>: 
+CITO <br>
+<br>
+<table width="100%"  cellpadding="3"  >
+  <tr bgcolor="#ADC2B3"> 
+    <td align="center" width="20">No</td>
+    <td align="center" width="100">Tgl Order</td>
+    <td align="center" width="110">No. RM</td>
+    <td align="center" width="70">No. Order</td>
+    <td align="center" width="200">Nama Pasien</td>
+    <td align="center" width="60">Fungsi</td>
+  </tr>
+  
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr onmouseout="this.style.backgroundColor='{VBGCOLOR}'" onmouseover="this.style.backgroundColor='#E0E4E4'" style="BACKGROUND-COLOR:{VBGCOLOR}"> 
+    <td align="center">{VNO}</td>
+    <td align="center">{VTGL_ORDER}</td>
+    <td align="center">{VNO_RM}</td>
+    <td align="center">{VNO_REGISTRASI}</td>
+    <td align="center">{VNAMA_PASIEN}</td>
+    <td align="center" style="BACKGROUND-COLOR:#F3F3F8"><A HREF="?mod=penata_rekening_frame&cmd=detail_lab_bill&pid={VPID}&regpid={VREGPID}&locid={VNO_REGISTRASI}&{SID}">[ 
+      Lihat ]</A> </td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+</table>
+	
+<!-- end laboratorium_list_order_search_result.html -->

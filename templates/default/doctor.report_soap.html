@@ -1,0 +1,105 @@
+<!-- start doctor.report_soap.html -->
+<script type="text/javascript">
+function printPage()
+{
+    $('.top-navigation').css('display', 'none');
+    $('.forms').css('display', 'none');
+    $('.header').css('display', 'block');
+    window.print();
+    $('.header').css('display', 'none');
+    $('.forms').css('display', 'block');
+    $('.top-navigation').css('display', 'block');
+}
+
+function to_xls()
+{
+    var s = '&tgl1=' + document.getElementById('tgl1').value + '&tgl2=' + document.getElementById('tgl2').value;
+        s += '&jenis_soap=' + document.getElementById('jenis_soap').value;
+        s += '&id_periksa=' + document.getElementById('id_periksa').value;
+    window.location.replace('?mod=doctor_report_noheader&cmd=report_soap'+s+'&xls=t');
+}
+</script>
+<div class="general-container">
+
+
+    <form name="form1" method="GET" class="forms">
+        <input type="hidden" name="mod" value="doctor_report" />
+        <input type="hidden" name="cmd" value="report_soap" />        
+        
+        <header>{{Laporan SOAP Dokter & Perawat}}</header>
+
+        <div class="padding-10 form-bg">
+            <fieldset class="thd">
+                <div>
+                    <label class="float-fix">{{Periode}}</label>
+                    <input type="text" class="float" name="tgl1" id="tgl1" style="width: 30%;" value="{tgl1}" readonly="" />
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl1', 'dd-mm-y');"></span>
+                    <input type="text" class="float" name="tgl2" id="tgl2" style="width: 30%;" value="{tgl2}" readonly="" />
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl2', 'dd-mm-y');"></span>
+                </div>
+            </fieldset>
+
+            <fieldset class="thd">
+                <div>
+                    <label class="float-fix">{{Jenis SOAP}}</label>
+                    <select name="jenis_soap" id="jenis_soap">
+                        <option value="all" {sall}>All</option>
+                        <option value="doctor" {sdoctor}>Dokter</option>
+                        <option value="nurse" {snurse}>Perawat</option>
+                    </select>
+                </div>
+            </fieldset>
+
+            <fieldset class="thd">
+                <div>
+                    <label class="float-fix">{{Dokter / Perawat}}</label>
+                    {cbPeriksa}
+                </div>
+            </fieldset>
+        </div>
+
+        <footer>
+            <input class="btn btn-primary" type="submit" name="btn_submit" id="btn_submit" value="{{Search}}" />
+            <input class="btn btn-default" type="button" name="btn_excel" id="btn_excel" value="{{Simpan Ke Excel}}" onclick="to_xls();" />
+            <input class="btn btn-default" type="button" name="btn_print" id="btn_print" value="{{Cetak}}" onclick="printPage();" />          
+        </footer>  
+    </form>
+
+<div class="header" style="display: none;">{{Laporan SOAP Dokter & Perawat}}</div>
+
+    <table width="100%" class="typ1 strp">
+        <thead>
+            <tr>
+                <th width="1%">No</th>
+                <th width="5%">{{Tanggal SOAP}}</th>
+                <th>{{Dokter}}</th>
+                <th width="5%">{{No. Registrasi}}</th>
+                <th>{{Pasien}}</th>
+                <th>{{Ruangan}}</th>
+                <th>{{SOAP}}</th>
+                <th width="7%">{{User Input}}</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr>
+                <td align="right">{no}</td> 
+                <td align="center">{inputdate}</td>
+                <td>{docname}</td>
+                <td align="center">{no_reg}</td>
+                <td>{name_real}</td>
+                <td>{ruangan}</td>
+                <td>{soap}</td>
+                <td>{username}</td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+        <tfoot>
+            <tr>
+                <td colspan="8" class="paging">{PREVNEXT}</td>
+            </tr>
+        </tfoot>
+    </table>
+
+</div>
+<!-- end doctor.report_soap.html -->

@@ -1,0 +1,29 @@
+<!-- start doctor_search.html -->
+<div class="general-container">
+    <form name="form1" id="frm" method="GET" action="{AHREF}" class="forms">
+        <header>{TITLE}</header>
+        <div class="padding-10 form-bg">
+            <fieldset class="hlf">
+                <div>
+                    <label>{CARI_DOKTER}</label>
+                    <input type="text" size="25" name="nama_dokter" id="nama_dokter"  value="{VNAMA_DOKTER}">
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label>{DEPT}</label>
+                    {VDEPT}
+                </div>
+            </fieldset>
+        </div>
+    	{HIDDEN}
+        <footer>
+            <div class="left">
+                <input class="btn btn-default" type="button" value="XLS" onclick="
+                window.location.replace('?mod=doctor_list_exel&xls=yes&nama_dokter='+document.getElementById('nama_dokter').value+'&did='+document.getElementById('did').value);" />
+            </div>
+            <input class="btn btn-primary" type="submit" name="Submit"  value="{FIND}">
+        </footer>
+    </form>
+</div>
+<!-- end doctor_search.html -->

@@ -1,0 +1,74 @@
+ <!--start dok_keperawatan_pengawasan_piton_drip_print.html-->
+<script>
+ function printPage() 
+{   
+  document.getElementById('divButtons').style.display='none'; 
+  window.print();
+    document.getElementById('divButtons').style.display='';
+  return false;
+} 
+
+function hideMe(id) {
+    document.getElementById(id).style.display = 'none';  
+}
+
+</script>
+<style type="text/css">
+table {
+    border-collapse:inherit;
+    border-spacing: 0;
+}
+.label{
+
+}
+</style>
+<div class="print_function" id="divButtons">
+  <input type="button" id="print" name="print" value="Print" onclick="printPage();" />
+ <!-- <input type="button" id="show" value="Reload" onclick="window.location.reload();" />-->
+  <input type="button" value="Close" onclick="window.close();" />  
+  <div style="float: right; font-family: arial verdana; font-size: 9pt; display:none"></div>
+</div>   
+<div class="print" >
+<table width="100%" border="1" style="border-bottom: 1px solid black;border-right: 1px solid black;">
+		<tr>
+			<td rowspan="2" width="15%" align="center"><img src="images/logo.png" width="40px"><br><br>RS ROEMANI <br>MUHAMMADIYAH <br>SEMARANG
+			</td>
+			<td align="center" style="font-size:15px; font-weight:bold" ><br>PENGAWASAN PITON DRIP<br> </td>
+			<td>Nama : {VNAMA}<br><br> No RM : {VNORM}<br><br> Tanggal Lahir : {VTGLLHR}</td>
+		</tr>
+		<tr>
+			<td colspan="2" height="5%">Tempelkan barcot bila tersedia</td>
+		</tr>
+	</table>
+	 <table width="100%" style="border: 2px solid #5a5a5a; font-size:10px" id="pengawasan_piton_drip">
+		<thead>
+			<tr>
+				<th>Tgl</th>
+				<th>Jam</th>
+				<th >Tetesan</th>
+				<th >Tensi</th>
+				<th >Nadi</th>
+				<th >His</th>
+				<th >DJJ</th>
+				<th >PPV</th>
+				<th width="30%">Keterangan</th>
+				<th >TTD & Nama</th>
+			</tr>
+		</thead>
+		<tbody>
+		 <!-- BEGIN DYNAMIC BLOCK: pitondrip -->
+			<tr>
+				 <td align="center" >{VTGL}</td>
+				<td align="center">{VJAM}</td>
+				<td align="center">{VTETESAN}</td>
+				<td align="center">{VTENSI}</td>
+				<td align="center">{VNADI}</td>
+				<td align="center">{VHIS}</td>
+				<td align="center">{VDJJ}</td>
+				<td align="center">{VPPV}</td>
+				<td align="center">{VKET}</td>
+				<td align="center">{VTTD}</td>
+			</tr>
+		  <!-- END DYNAMIC BLOCK: pitondrip -->
+		</table>
+	</div>

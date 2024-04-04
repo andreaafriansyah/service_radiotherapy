@@ -1,0 +1,229 @@
+<!-- start otime.html --> 
+<script language="JavaScript" src="images/popUp.js">
+</script>
+<script language="JavaScript">
+function change(elem){
+	if(elem.style.backgroundColor == ""){
+		elem.style.backgroundColor = "#99FF99";
+		elem.style.fontWeight = "normal";
+		elem.style.color = "#677E88";
+		elem.style.cursor = "pointer";
+	}else{
+		elem.style.backgroundColor = "";
+		elem.style.fontWeight = "";
+		elem.style.color = "";
+	}
+}
+
+function changeRow(elem){
+	if(elem.style.backgroundColor == ""){
+		elem.style.backgroundColor = "#D2DCE8";
+		elem.style.fontWeight = "normal";
+		elem.style.color = "black";
+		elem.style.cursor = "pointer";
+	}else{
+		elem.style.backgroundColor = "";
+		elem.style.fontWeight = "";
+		elem.style.color = "";
+	}
+}
+
+function getSpecificEmp(){
+	var did = document.form1.did.value;
+	var etid = document.form1.etid.value;
+	// var lid = document.form1.lid.value;
+	var bulan = document.form1.bulan.value;
+	var tahun = document.form1.tahun.value;
+	
+	//document.location="?mod=payroll_otime&cmd=list_otime_person&prevdid=" + did + "&prevetid=" + etid + "&prevlid=" + lid + "&bulan=" + bulan + "&tahun=" + tahun;
+	document.location="?mod=payroll_otime&cmd=list_otime_person&prevdid=" + did + "&prevetid=" + etid + "&bulan=" + bulan + "&tahun=" + tahun;
+}
+
+function getTimeSheet(pid, bulan, tahun, edit){
+	var did = document.form1.did.value;
+	var etid = document.form1.etid.value;
+	//var lid = document.form1.lid.value;
+	//window.alert("?mod=payroll_transaksi&cmd=time_sheet&pid=" + pid + "&bln=" + bulan + "&thn=" + tahun + "&halamanmana={HALAMANMANA}&did=" + did + "&etid=" + etid + "&lid=" + lid);
+	//NewWindow("?mod=payroll_transaksi_popup&cmd=time_sheet&pid=" + pid + "&periode=" + bulan + "&bln=" + bulan + "&periodetahun=" + tahun + "&thn=" + tahun + "&ins=" + edit + "&halamanmana={HALAMANMANA}&prevdid=" + did + "&prevetid=" + etid + "&prevlid=" + lid,'time_sheet', 800, 500, 'yes');
+	NewWindow("?mod=payroll_transaksi_popup&cmd=time_sheet&pid=" + pid + "&periode=" + bulan + "&bln=" + bulan + "&periodetahun=" + tahun + "&thn=" + tahun + "&ins=" + edit + "&halamanmana={HALAMANMANA}&prevdid=" + did + "&prevetid=" + etid,'time_sheet', 800, 500, 'yes');
+//document.location="?mod=payroll_transaksi_popup&cmd=time_sheet&pid=" + pid + "&periode=" + bulan + "&bln=" + bulan + "&periodetahun=" + tahun + "&thn=" + tahun + "&halamanmana={HALAMANMANA}&prevdid=" + did + "&prevetid=" + etid + "&prevlid=" + lid;
+}
+function getOvertime(pid, bulan, tahun, edit){
+	var did = document.form1.did.value;
+	var etid = document.form1.etid.value;
+	//var lid = document.form1.lid.value;
+	//window.alert("?mod=payroll_transaksi&cmd=time_sheet&pid=" + pid + "&bln=" + bulan + "&thn=" + tahun + "&halamanmana={HALAMANMANA}&did=" + did + "&etid=" + etid + "&lid=" + lid);
+	//NewWindow("?mod=payroll_timesheet_popup&cmd=add_timesheet_overtime&pid=" + pid + "&periode=" + bulan + "&bln=" + bulan + "&periodetahun=" + tahun + "&thn=" + tahun + "&ins=" + edit + "&halamanmana={HALAMANMANA}&prevdid=" + did + "&prevetid=" + etid + "&prevlid=" + lid,'time_sheet', 800, 500, 'yes');
+	NewWindow("?mod=payroll_timesheet_popup&cmd=add_timesheet_overtime&pid=" + pid + "&periode=" + bulan + "&bln=" + bulan + "&periodetahun=" + tahun + "&thn=" + tahun + "&ins=" + edit + "&halamanmana={HALAMANMANA}&prevdid=" + did + "&prevetid=" + etid,'time_sheet', 800, 500, 'yes');
+//document.location="?mod=payroll_transaksi_popup&cmd=time_sheet&pid=" + pid + "&periode=" + bulan + "&bln=" + bulan + "&periodetahun=" + tahun + "&thn=" + tahun + "&halamanmana={HALAMANMANA}&prevdid=" + did + "&prevetid=" + etid + "&prevlid=" + lid;
+}
+function checkIt(frm){
+	if(frm.checkbox.disabled){
+		window.alert("You Are Unauthorized to Enter This Page ");
+		return false;
+	}else{
+		newWindow(this.href, '', 500, 500);
+	}
+}
+function saveAll(frm){
+  //if (myCheckBox(frm) == true)
+	if (confirm("Approve Overtime ?"))
+	{
+		frm.action="?mod=payroll_otime&cmd=approve_otime&tahun={VTAHUN}&bulan={VBULAN}";
+		frm.submit();
+	}
+}
+function myCheckBox(frm)
+{
+  var i = 0;
+	var found = false;
+	//alert('TEST:');
+	var obj = document.getElementById('dummy[]');
+	var obj2;
+	var n;
+	//alert('TEST: ' + obj.length);
+	if(obj.length > 0)
+	{
+		for(i = 0; i < obj.length; i++)
+		{
+		  n = obj[i].value;
+			alert('INI pid:'+n);
+		  	obj2 = document.getElementById('ok['+n+']',0);
+			//alert('INI obj2:' + obj2.checked);
+			if((obj2.checked == true) && (obj2.disabled==false))
+			{
+				found = true;
+			}
+		}
+	}
+	else
+	{
+	  n = obj.value;
+	  obj2 = document.getElementById('ok['+n+']',0);
+		if ((obj2.checked == true) && (obj2.disabled==false))
+		{
+			found = true;
+		}
+	}
+	if (found == false)
+	{
+	  alert('Please choose option to save.');
+	  return false;
+	}
+	else
+	{
+	  return true;
+	}
+}
+</script>
+
+<h1>Overtime</h1>
+<form name="form1">
+	<table width="100%">
+	<tr>
+		<td width="15%" class="label">
+			Department
+		</td>
+		<td>
+			{DEPARTMENT_MENUITEM}
+		</td>
+		<td width="15%" class="label">
+			Type
+		</td>
+		<td>
+			{TYPE_MENUITEM}
+		</td>
+		<td width="15%" class="label">
+			Periode
+		</td>
+		<td>
+			<select name="bulan">
+				 {BULAN_MENUITEM}
+			</select>
+		</td>
+		<td width="15%" class="label">
+			Year
+		</td>
+		<td>
+			<select name="tahun">
+				 {TAHUN_MENUITEM}
+			</select>
+		</td>
+	</tr>
+	</table>
+    <input type="button" name="Submit2" value="Submit" onclick="getSpecificEmp()">
+</form>
+<h1>Person Over Time Sheet</h1>
+<div class="listing">
+	<table width="100%">
+    <form action="act_approve_otime" method="post">
+	<tr style="background: #D1DEEE url('images/interface/bar.gif') top left repeat-x;">
+		<th width="6%" rowspan="2">
+			Nik
+		</th>
+		<th width="8%" rowspan="2">
+			Name
+		</th>
+		<th rowspan="2">
+		</th>
+		 {BLN1} {BLN2}
+		<th width="5%" rowspan="2">
+			Total
+		</th>
+		<th width="5%" rowspan="2">
+			Status
+		</th>
+	</tr>
+	<tr>
+		 {TGL1}{TGL2}
+	</tr>
+	
+<!-- 	
+	<tr>
+		<td rowspan="2" {warna} onclick="NewWindow('{VHREF}', '', 600, 500, 'yes');">
+			{VNIK}
+		</td>
+		<td rowspan="2" {warna} onclick="NewWindow('{VHREF}', '', 600, 500, 'yes');">
+			{VNAMA}
+		</td>
+		<td>
+			Work Hours
+		</td>
+		 {VWHOUR1} {VWHOUR2} {VTOTAL} {VCEKBOK}
+	</tr>
+	<tr>
+		<td>
+			Over Time
+		</td>
+		 {VOTIME1} {VOTIME2}
+	</tr>	
+ -->	
+	
+	
+	<!-- BEGIN DYNAMIC BLOCK: row -->
+	<!--tr onmouseover="changeRow(this);" onmouseout="changeRow(this);"-->
+	
+	<tr>
+		<td {warna} onclick="NewWindow('{VHREF}', '', 600, 500, 'yes');">
+			{VNIK}
+		</td>
+		<td {warna} onclick="NewWindow('{VHREF}', '', 600, 500, 'yes');">
+			{VNAMA}
+		</td>
+		<td>
+			Over Time
+		</td>
+		 {VOTIME1} {VOTIME2} {VTOTAL} {VCEKBOK}		
+	</tr>
+
+	<!-- END DYNAMIC BLOCK: row -->
+    <tfoot>
+    	<tr>
+    		<td colspan="100"><input type="button" name="Button" value="Save Data" onclick="saveAll(this.form);" {disabled_sv}></td>
+        </tr>
+    </tfoot>
+    </form>
+	</table>
+	<div class="tableFoot" style="text-align: right;">{PREVNEXT}</div>
+</div>
+<!-- end otime.html -->

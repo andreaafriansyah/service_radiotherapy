@@ -1,0 +1,93 @@
+<!-- start received_fa_it_user.html --> 
+<div align="center"> 
+  <table width="100%"    >    
+    <tr> 
+      <td align="left" ><img src="images/icon/nurse.gif" align="absmiddle"> {TITLE} 
+      </td>
+    </tr>
+  </table>
+  {ERRORMSG}
+  <script language="JavaScript">
+
+function chkform_addform(frm)
+{
+	
+<!--	if (!checkBlank(frm.bdate)) return false; -->
+<!--	if (!checkBlank(frm.bmonth)) return false; -->
+<!--	if (!checkBlank(frm.byear)) return false; -->
+<!--	if (!checkBlank(frm.bjam)) return false; -->
+<!--	if (!checkBlank(frm.bmenit)) return false; -->
+<!--	if (!checkBlank(frm.alergy)) return false; -->
+<!--	if (!checkBlank(frm.byear)) return false; -->
+<!--	if (!checkBlank(frm.bjam)) return false; -->
+	return true;
+}
+function on_load(ol)
+{	
+	if(ol == 'yes') document.all.ph_code.focus();
+	else document.all.Date_Complain.focus();
+}
+function _reload()
+{
+	addform.action = "?mod=masterdata_admin&cmd=add_complain&reload=yes&{MYYSID}";
+	addform.submit();
+}
+</script>
+<body onLoad="on_load('{OL}');">
+  <form action="" name="addform" method="post" onSubmit="return chkform_addform(this)">
+    <br>
+    <table width="100%"    >
+     
+      <tr align="left"> 
+        <td width="3%" align="right">1.</td>
+        <td colspan="2">{DATETIMEINPUT}</td>
+        <td width="54%" >{VDATEINPUT}</td>
+      </tr>
+      <tr align="left"> 
+        <td align="right" width="3%">2.</td>
+        <td colspan="2">{TRANSFERUSER}</td>
+        <td  width="54%">{VTRANSFERUSER}</td>
+      </tr>
+      <tr align="left"> 
+        <td align="right" width="3%">5.</td>
+        <td colspan="2">{<span >RECEIVEDUSER</span>}</td>
+        <td  width="54%">{RECEIVEDUSER}</td>
+      </tr>
+      <tr align="left"> 
+        <td align="right" width="3%">6.</td>
+        <td colspan="2">{LOCATION}</td>
+        <td  width="54%">{VLOCATION}</td>
+      </tr>
+      <tr align="left"> 
+        <td align="right" width="3%">7.</td>
+        <td colspan="2">{TYPE}</td>
+        <td  width="54%">{VTYPE}</td>
+      </tr>
+       <tr align="left" > 
+        <td align="right" width="3%">8.</td>
+        <td colspan="2">{ITEM}</td>
+        <td  width="54%" ><div id="buttlink" style="width: 100px;"><div class="buttlink_in">{UITEM}</div></div></td>
+      </tr>
+       <tr align="left"> 
+        <td align="right" width="3%">7.</td>
+        <td colspan="2">{TRANSFERNOTE}</td>
+        <td  width="54%">{VTRANSFERNOTE}</td>
+      </tr>
+      <tr align="left"> 
+        <td width="3%" height="64" align="right">9.</td>
+        <td colspan="2">{RECEIVEDNOTE}</td>
+        <td  width="54%">
+        <textarea name="NOTE" cols="60" rows="5"  id="NOTE">{VNOTE}</textarea></td>
+      </tr>
+   
+   </table>
+<div align="center"><br>
+	  <input name="kirim" type="submit" id="kirim"  value="{SUBMIT}">
+      <input name="batal" type="button" id="batal" value="{CANCEL}"  onClick="window.history.back();">
+      <input name="pid" type="hidden" id="pid" value="{VPID}">
+      <br>
+    </div>
+<p>&nbsp;</p>
+ </form>
+<!-- end received_fa_it_user.html -->
+</div>

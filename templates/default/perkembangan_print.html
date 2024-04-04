@@ -1,0 +1,139 @@
+<!-- start perkembangan_print.html -->
+<SCRIPT LANGUAGE="JavaScript">
+
+function load_popup()
+{
+	NewWindow('?mod=pilih_dept_perkembangan&pid={VPID}&SID={SID}','perkembangan','400','200','no');
+}
+
+function printPage() { 
+	if(document.all) { 
+		document.all.divButtons.style.visibility = 'hidden'; 
+		window.print(); 
+		document.all.divButtons.style.visibility = 'visible'; 
+	} else { 
+		document.getElementById('divButtons').style.visibility = 'hidden'; 
+		window.print(); 
+		document.getElementById('divButtons').style.visibility = 'visible'; 
+	} 
+} 
+
+
+</SCRIPT>
+
+<body onLoad="window.moveTo(0,0);window.resizeTo(1024,740);">
+<link href="images/print.css" rel="stylesheet" type="text/css"> 
+<div> 
+  <table width="760"  align="center"  cellspacing="0">
+    <tr> 
+      <td width="150">
+        <!-- <img src="images/logo2.gif" width="150" height="59"> -->
+      </td>
+      <td width="21" height="59">&nbsp;</td>
+      <td width="589" valign="middle"> 
+        <!-- <td width="589" valign="middle" class="bg"><font size="3">BOGOR 
+        MEDICAL CENTER</font><br> <font size="2">Jl. Padjajaran Indah 
+        V No. 97 Phone/Fax : 0251 - 346 002<br>
+        Bogor - Jawa Barat</font> -->
+      </td>
+    </tr>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+    <tr> 
+      <td class="down">&nbsp;</td>
+      <td class="down">&nbsp;</td>
+      <td class="down">&nbsp;</td>
+    </tr>
+    <tr> 
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </table>
+</div>
+<table width="760"  align="center"  cellspacing="0">
+  <tr align="right" valign="bottom"> 
+    <td valign="bottom"> <table width="100%"  align="center"  cellspacing="0">
+        <tr> 
+          <td width="150">{NRM}</td>
+          <td width="243">: {VNORM}</td>
+        </tr>
+        <tr> 
+          <td width="150">{NPASIEN}</td>
+          <td width="243">: {VNPASIEN} f </td>
+        </tr>
+        <tr> 
+          <td width="150">{SEX}</td>
+          <td width="243">: {VSEX}</td>
+        </tr>
+        <tr> 
+          <td width="150">{UMUR}</td>
+          <td width="243">: {VUMUR}</td>
+        </tr>
+		 <tr> 
+          <td width="150">{DEPT}</td>
+          <td width="243">: {VDEPT}</td>
+        </tr>
+      </table>
+      
+    </td>
+    <td><font size="5">{CATATAN_PERKEMBANGAN}<br>
+    <font size="3">{Instalasi_Rawat_Jalan}</font></font></td>
+  </tr>
+</table>
+<br>
+<table width="760" align="center"  cellspacing="0" >
+  <tr > 
+    <td width="30" align="center" class="TDBorder">{NO}</td>
+    <td width="296"  align="center" class="TDBorder"> {DATA} 
+      </td>
+    <td width="410" align="center" class="TDBorder">{DIAGNOSA}<br>
+      {Isilah dengan informasi yang cukup, singkat jelas dan akurat tentang 
+      identitas pasien, Diagnosis, perjalanan penyakit, proses pengobatan, tindakan 
+      medis, pemeriksaan penunjang (S1 P1) serta dibubuhi paraf segera setelah 
+      memberikan pelayanan (PerMenkes 749 a/1989 pasal 4) dengan metoda} SOAP &amp; 
+      <em>Documentation by Exception</em> </td>
+  </tr>
+  <tr> 
+    <td colspan="3" align="center" height="2" class="TDBorder"><img src="images/blank_image.gif" width="1" height="1"></td>
+  </tr>
+  <tr bgcolor="#EBEBEB"> 
+    <td width="30" align="center" class="TDBorder">1</td>
+    <td width="296" align="center" class="TDBorder">2</td>
+    <td width="410" align="center" class="TDBorder">3</td>
+  </tr>
+  <tr> 
+    <td height="1" colspan="3" align="center" class="TDBorder"><img src="images/blank_image.gif" width="1" height="1"></td>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr> 
+    <td width="30" align="center" class="{CSSTYPE}">&nbsp;{VNO}</td>
+    <td width="296" align="left" class="TDBorder"> <p>&nbsp;{VNM_POLIKLINIK}<br>
+        &nbsp;{VNM_DOKTER}<br>
+        &nbsp;{VTGL}<br>
+        <br>
+      <font size="1">{ENTRY}</font> <font size="1"><em>{VENTRY}</em></font> 
+      </p></td>
+    <td width="410" align="left" class="TDBorder">{VDIAGNOSA}&nbsp;{RESEP}<BR>
+		<!--<iframe name="gambar" src="?mod=gambar_prkembangan" height="1" width="1">-->
+		&nbsp;&nbsp;{VIMG}<br>
+		
+		&nbsp;&nbsp;{ICD_}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+</table>
+
+<div id="divButtons" name="divButtons"> 
+<br><br>
+<input type="button" value = "Print" onClick="printPage()" >
+        &nbsp;&nbsp;&nbsp; 
+        <input type="button" value = "Close" onClick="JavaScript:window.close();"  > &nbsp;&nbsp;&nbsp;
+		<input type="button" value ="{kembali}"  onClick="window.location.replace('?mod=pilih_dept_perkembangan&pid={VPID}&SID={SID}');">
+      </div>
+
+</body>
+
+<!-- end perkembangan_print.html -->

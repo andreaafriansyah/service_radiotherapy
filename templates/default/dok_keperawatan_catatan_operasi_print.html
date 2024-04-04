@@ -1,0 +1,155 @@
+<script src="images/adm.js"></script>
+<script type="text/javascript">
+function printPage() 
+{   
+  document.getElementById('divButtons').style.display='none'; 
+  window.print();
+    document.getElementById('divButtons').style.display='';
+  return false;
+} 
+
+function hideMe(id) {
+    document.getElementById(id).style.display = 'none';  
+}
+
+</script>
+<style type="text/css">
+table {
+    border-collapse:inherit;
+    border-spacing: 0;
+    border-right: 1px solid black;
+    border-bottom: 1px solid black;
+}
+</style>
+
+<!-- B: Page Print -->
+<div class="print_function" id="divButtons">
+  <input type="button" id="print" name="print" value="Print" onclick="printPage();" />
+ <!-- <input type="button" id="show" value="Reload" onclick="window.location.reload();" />-->
+  <input type="button" value="Close" onclick="window.close();" />  
+  <div style="float: right; font-family: arial verdana; font-size: 9pt; display:none"></div>
+</div>   
+<div class="print">
+    <table width="100%" border="1" style="border-bottom: 1px solid black;">
+        <tr>
+            <td rowspan="4" align="center" width="15%"><img src="images/logo.png" width="50px;"><br><br><p style="font-size: 14px;"><b>RS ROEMANI MUHAMMADIYAH SEMARANG</b></p></td>
+            <td colspan="2" rowspan="3" align="center"><p style="font-size: 14px;"><b>CATATAN OPERASI LOKAL</b></p></td>
+            <td colspan="2" width="40%">Nama : {VNAMA}</td>
+        </tr>
+        <tr>
+            <td colspan="2">NO RM : {VNORM}</td>
+        </tr>
+        <tr>
+            <td colspan="2">Tgl Lahir : {VTGLLHR}</td>
+        </tr>
+        <tr>
+            <td colspan="4" align="center">Tempelkan barcot / stiker identaitas pasien bila tersedia</td>
+        </tr>
+    </table>
+    <table width="100%" border="1">
+        <tr>
+            <td colspan="2" class="group tits">DIAGNOSIS</td>
+            <td colspan="2" class="group tits">TINDAKAN OPERASI</td>
+        </tr>
+        <tr>
+            <td class="label">Pra Bedah</td>
+            <td>{pra_bedah}</td>
+            <td rowspan="2" colspan="2">{tindakan}</td>
+        </tr>
+        <tr>
+            <td class="label">Pasca Bedah</td>
+            <td>{pasca_bedah}</td>
+        </tr>
+        <tr>
+            <td class="label">Jenis Operasi</td>
+            <td colspan="3">
+                {vjenis_operasi1}
+                {vjenis_operasi2}
+                {vjenis_operasi3}
+                {vjenis_operasi4}
+            </td>
+        </tr>
+        <tr>
+            <td class="label">Urgensi Operasi</td>
+            <td>{vurgensi_operasi1}{vurgensi_operasi2}{vurgensi_operasi3}</td>
+        </tr>
+        <tr>
+            <td class="label">Macam Operasi</td>
+            <td>{vmacam_operasi1}{vmacam_operasi2}{vmacam_operasi3}</td>
+        </tr>
+        <tr>
+            <td class="label">Jumlah</td>
+            <td colspan="3">
+                {vjumlah1}
+                {vjumlah2}
+                {vjumlah3}
+                {vjumlah4}
+                {ket_jumlah}
+            </td>
+        </tr>
+        <tr>
+            <td class="label">Dokter Operator</td>
+            <td>{CBDOK}</td>
+            <td class="label">Dokter Anestesi</td>
+            <td>{CBDOK2}</td>
+        </tr>
+        <tr>
+            <td class="label">Asisten</td>
+            <td>{CBDOK3}</td>
+            <td class="label">Perawat</td>
+            <td>{PERAWATNYA}</td>
+        </tr>
+        <tr>
+            <td class="label" rowspan="2">
+                Tanggal Operasi: {tgl_operasi}
+            </td>
+            <td class="label">Mulai Operasi Jam</td>
+            <td>{mulai_operasi_jam} WIB</td>
+            <td rowspan="2">Lama Operasi {lama_operasi} jam / menit</td>
+        </tr>
+        <tr>
+            <td class="label">Selesai Operasi Jam</td>
+            <td>{selesai_operasi_jam} WIB</td>
+        </tr>
+        <tr>
+            <td colspan="4" class="label">
+                Catatan mengenai jalannya operasi, kesulitan-kesulitan yang dialami selama operasi berlangsung.
+            </td>
+        </tr>
+        <tr>
+            <td colspan="4">
+                {vcatatan_operasi}
+            </td>
+        </tr>
+        <tr>
+            <td class="label">Jumlah Perdarahan</td>
+            <td>{jumlah_perdarahan} cc</td>
+            <td colspan="2" align="center">Semarang, {TGL}</td>
+        </tr>
+        <tr>
+            <td class="label">Jaringan</td>
+            <td>{vjaringan}</td>
+            <td colspan="2" align="center">Dokter Operator</td>
+        </tr>
+        <tr>
+            <td class="label">Jenis Jaringan</td>
+            <td>{jenis_jaringan}</td>
+            <td colspan="2"> </td>
+        </tr>
+        <tr>
+            <td class="label">Pemeriksaan PA/Kultur</td>
+            <td>{vpa_kultur}</td>
+            <td colspan="2" align="center">{CBDOK}</td>
+        </tr>
+        <tr>
+            <td class="label">Komplikasi</td>
+            <td>{komplikasi}</td>
+            <td colspan="2" align="center">Tanda tangan dan nama terang</td>
+        </tr>
+    </table>
+</div>
+
+  
+
+
+

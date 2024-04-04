@@ -1,0 +1,91 @@
+<!-- start laporan_penjualan_barang_perobat.html -->
+<script type="text/javascript">
+function printPage() 
+{ 	
+	window.print();
+} 
+</script>
+
+<!-- BEGIN DYNAMIC BLOCK: xls -->
+<div class="print_function" id="divButtons">
+        <input type="button" value="Print" onclick="printPage();" />
+        <input type="button" value="Close" onclick="JavaScript:window.close();" />
+</div>
+<!-- END DYNAMIC BLOCK: xls -->
+
+<div class="print">
+<h1>
+    {TITLE} <br />
+    
+    <span>{Periode Tanggal} : {VTGL1} s/d {VTGL2}</span>
+</h1>
+
+<table width="100%">
+    <thead>
+    <tr>
+        <th rowspan="2" >{Tanggal}</th>
+        <th rowspan="2">{DEPT}</th>
+        <th rowspan="2">{RUANG}</th>
+        <th rowspan="2" >{USER}</th>
+        <th rowspan="2">{Nama Item}</th>
+        <th rowspan="2">{Satuan}</th>
+        <th rowspan="2" >{JML}</th>
+        <th rowspan="2">{Subtotal}</th>
+        <th colspan="3">{Pasien}</th>
+        <th colspan="2">{Dokter}</th>
+        <th rowspan="2" {VIEWSUPPLIER}>Supplier</th>
+    </tr>
+    <tr>
+      <th>{NOREG}</th>
+        <th>{No.RM}</th>
+        <th>{Nama}</th>
+        <th>{Nama}</th>
+        <th>{No.Resep}</th>
+    </tr>
+    </thead>
+    <tbody>
+    <!-- BEGIN DYNAMIC BLOCK: list -->
+    {SUBHEADER}
+    <tr>
+        <td align="center">{VTGL}</td>
+        <td>{VDEPARTEMENT}</td>
+        <td>{VRUANG}</td>
+        <td>{VUSER}</td>
+        <td>{VNAMA_ITEM}</td>
+        <td>{VSATUAN}</td>
+        <td align="right">{VJML}</td>
+        <td align="right">{VSUBTOTAL}</td>
+        <td align="center">{VNOREG}</td>
+        <td align="center">{VNORM}</td>
+        <td>{VNAMA_PASIEN}</td>
+        <td>{VNAMA_DOK}</td>
+        <td align="center">{VNO_RESEP}</td>
+        <td {VIEWSUPPLIER}>{VSUPPLIER}</td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: list -->
+    <tr>
+        <td colspan="7" align="right"><b>Total :</b></td>
+        <td align="right">{VTOTAL}</td>
+        <td colspan="5">&nbsp;</td>
+    </tr>
+    </tbody>
+</table>
+
+<table width="100%" class="cleared">
+  <tr>
+		<td width="40%"></td>
+		<td width="30%" align="center" style="vertical-align: bottom;">
+             {KOTA}, {TANGGAL_LENGKAP}
+             <br /><br />
+             PENANGGUNG JAWAB
+             <br />
+             {JABATAN}
+             <br /><br /><br /><br /><br /><br /><br />
+            <u> {NAME} </u>
+            <br />
+            {NIP}
+        </td>
+    </tr>
+</table>
+</div>
+<!-- end laporan_penjualan_barang_perobat.html -->

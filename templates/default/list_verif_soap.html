@@ -1,0 +1,170 @@
+<!-- START list_verif_soap.html -->
+<script src="assets/jquery_select2/select2.full.min.js"></script>
+<script src="assets/jquery_select2/select2-dropdownPosition.js"></script>
+<link rel="stylesheet" href="assets/jquery_select2/select2.css">
+<style type="text/css">
+	.select2-container {
+		width: 100% !important;
+	}
+	form fieldset div span {
+		padding: 0px 0;
+		margin:0px 0;
+	}
+
+	.select2-results__option:not([id]) {
+		min-height: 12.8px;
+	}
+	.select2-container--default .select2-selection--single {
+		padding-left: 5px !important;
+	}
+	.select2-results {
+		font-size: 80%;
+	}
+</style>
+
+<link rel="stylesheet" type="text/css" href="assets/dataTables/datatables.min.css">
+<script language="javascript" type="text/javascript" src="assets/dataTables/datatables.min.js"></script>
+
+<style type="text/css">
+  table.dataTable thead th, table.dataTable tfoot th {
+    font-weight : normal;
+  }
+
+	#list_verif_soap_filter {
+		margin-bottom: 10px;
+	}
+  
+  #list_verif_soap_wrapper .dt-buttons {
+    float:right;
+  }
+  
+  #list_verif_soap_wrapper .dataTables_filter {
+    color : #15428B;
+    float : left;
+    font : .9em Arial, Helvetica, sans-serif;
+    text-align : left;
+    text-shadow: 1px 1px 0 #ccc;
+    margin-right:10px;
+    padding-right : 15px;
+    border-right : 1px solid #aaa;
+  }
+  
+  #list_verif_soap_wrapper .dataTables_info,
+  #list_verif_soap_wrapper .dataTables_paginate {
+    color : #15428B;
+    font: .9em Arial, Helvetica, sans-serif;
+    text-shadow: 1px 1px 0 #ccc;
+  }
+  #list_verif_soap_wrapper .dataTables_length select {
+    font: .8em Arial, Helvetica, sans-serif;
+  }
+</style>
+
+<script type="text/javascript">
+	var oTable;
+  $(document).ready( function () {
+    /* dom option : 
+      l - length changing input control
+      f - filtering input
+      t - The table!
+      i - Table information summary
+      p - pagination control
+      r - processing display element
+      B - Buttons
+      R - ColReorder
+      S - Scroller
+      P - SearchPanes
+      Q - SearchBuilder
+    */
+    
+    oTable = $('#list_verif_soap').DataTable({
+      scrollY : '55vh',
+      dom : 'Brtip',
+      buttons: [],
+    });
+
+		$('#cari').off('keyup').on('keyup', function () {
+			oTable.search(this.value).draw();
+		});
+
+		$('#did-label').off('change').on('change', function () {
+			oTable.column(4).search(this.value).draw();
+		});
+
+		$('#room-label').off('change').on('change', function () {
+			oTable.column(5).search(this.value).draw();
+		});
+
+		$('#did-label, #room-label').select2({
+			dropdownPosition: 'below',
+		});
+  } );
+</script>
+
+<div class="general-container">
+	<form action="#" class="forms">
+		<header>{TITLE}</header>
+
+		<div class="padding-10 form-bg">
+			<fieldset class="thd">
+				<div>
+					<label>{{Search}}</label>
+					<input type="text" name="cari" id="cari">
+				</div>
+			</fieldset>
+			<fieldset class="thd">
+				<div>
+					<label>{{Departemen}}</label>
+					{CB_DEPT}
+				</div>
+			</fieldset>
+			<fieldset class="thd">
+				<div>
+					<label>{{Ruangan}}</label>
+					{CB_ROOM}
+				</div>
+			</fieldset>
+		</div>
+
+		<div class="padding-10">
+			<table id="list_verif_soap" width="100%" class="typ1 strp">
+				<thead>
+					<tr>
+						<th width="1%">{{No}}</th>
+						<th width="10%">{{No. RM}}</th>
+						<th width="10%">{{No. Registrasi}}</th>
+						<th width="30%">{{Nama Pasien}}</th>
+						<th width="20%">{{Departemen}}</th>
+						<th width="10%">{{Ruangan}}</th>
+						<th width="10%">{{SOAP Belum Diverifikasi}}</th>
+						<th width="10%">{{Asesmen Belum Diverifikasi}}</th>
+					</tr>
+				</thead>
+				<tbody>
+					<!-- BEGIN DYNAMIC BLOCK: row -->
+					<tr>
+						<td align="center">{no}</td>
+						<td align="center">{norm}</td>
+						<td>{no_registrasi}</td>
+						<td>
+							<a
+								href="index5.php#m/patient/patient_notes/?pid={pid}&regnum={no_reg}&regpid={regpid}&tab=tabCater"
+								onclick="window.opener.location.replace(this.href);window.close();return false;"
+							>
+								{nama_pasien}
+							</a>
+						</td>
+						<td>{name_formal}</td>
+						<td>{room_prefix}</td>
+						<td align="right">{jml}</td>
+						<td align="right">{jml_askep}</td>
+					</tr>
+					<!-- END DYNAMIC BLOCK: row -->
+				</tbody>
+			</table>
+		</div>
+
+	</form>
+
+</div>
+<!-- END list_verif_soap.html -->

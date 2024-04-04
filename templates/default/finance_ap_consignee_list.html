@@ -1,0 +1,130 @@
+<!-- start finance_ap_consignee_list.html -->
+<script type="text/javascript">
+    $(document).ready(function(){
+        $(".search-toggle a").click(function(){
+            $("#legend").slideToggle();
+        });
+    });
+</script>
+<div class="general-container">
+
+    <!-- BEGIN DYNAMIC BLOCK: hidexls -->
+    <form name="frm" method="post" action="?mod=finance_ap&cmd=list_ap_consignee" class="forms">
+        <header>
+            <div class="search-toggle">
+                <a href="#" class="fas fa-info-circle"></a>
+            </div>
+            {TITLE}
+        </header>
+        <input type="hidden" name="xls" id="xls"/>
+        <div class="padding-10 form-bg">
+            <fieldset class="sxt">
+                <div>
+                    <label>{Tipe Pencarian}</label>
+                    <select id="tipe_cari" name="tipe_cari">
+                        <option value="kode_ap" {TIPE1}>Kode AP</option>
+                        <option value="kode_po" {TIPE2}>Kode PO</option>
+                        <option value="supplier" {TIPE3}>Supplier</option>
+                    </select>
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>Status</label>
+                    <select name="status" id="status">
+                        <option value="0" {STAT0}>{All}</option>
+                        <option value="2" {STAT2}>Draft</option>
+                        <option value="3" {STAT3}>Processed</option>
+                        <option value="4" {STAT4}>Approved</option>
+                        <option value="1" {STAT1}>Rejected</option>
+                    </select>
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label class="float-fix">{Tanggal Awal}</label>
+                    <input class="float" style="width: 80%;" type="text" name="tgl1" id="tgl1" value="{VTGL1}" />
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label class="float-fix">{Tanggal Akhir}</label>
+                    <input class="float" style="width: 80%;" type="text" name="tgl2" id="tgl2" value="{VTGL2}" />
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl2', 'dd-mm-y')"></span>
+                </div>
+            </fieldset>
+            <fieldset class="thd">
+                <div>
+                    <label>Keywords</label>
+                    <input type="text" name="key" id="key" size="75" value="{VKEY}" />
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <div class="left">
+                <input class="btn btn-default" type="button" name="btn_xls" value="Simpan Ke Excel" onclick="frm.xls.value='yes';frm.submit();" />
+                <input class="btn btn-default" type="button" name="btn_new" value="{New}" onclick="window.location.replace('?mod=finance_ap&cmd=input_ap_consignee');" />
+            </div>
+            <input class="btn btn-primary" type="submit" name="btn_view" value="Lihat" onclick="frm.xls.value=''" />
+        </footer>
+    </form>
+    
+    <div id="legend">
+        <div class="legend-container">
+            <table width="100%" class="typ2">
+                <thead>
+                    <tr>
+                        <th colspan="4">Legend</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td width="25%"><img src="images/documents.gif" border="0" /> Draft</td>
+                        <td width="25%"><img src="images/processed.gif" border="0" /> Processed</td>
+                        <td width="25%"><img src="images/mark4.gif" border="0" /> Approved</td>
+                        <td width="25%"><img src="images/mark1.gif" border="0" /> Rejected</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <!-- END DYNAMIC BLOCK: hidexls -->
+    <table width="100%" class="typ1 strp">
+    <thead>
+        <tr>
+            <th width="6%">No</th>
+            <th>AP Date</th>
+            <th>Due Date</th>
+            <th>Kode AP</th>
+            <th>Kope PO</th>
+            <th>Supplier</th>
+            <th>No Faktur Pajak</th>
+            <th>Jumlah</th>
+            <th>Note</th>
+            <th>Status</th>
+        </tr>
+    </thead>
+    <tbody>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <tr>
+            <td>{VNO}</td>
+            <td align="center">{VAP_DATE}</td>
+            <td align="center">{VDUE_DATE}</td>
+            <td align="center">{VKODE_AP}</td>
+            <td align="center">{VKODE_PO}</td>
+            <td>{VSUPPLIER}</td>
+            <td>{VFAKPAJAK}</td>
+            <td align="right">{VJUMLAH}</td>
+            <td>{VNOTE}</td>
+            <td align="center">{VSTATUS}</td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+    </tbody>
+    <tfoot>
+        <tr><td colspan="10" class="paging">{PREVNEXT}</td></tr>
+    </tfoot>
+    </table>
+
+</div>
+<!-- end finance_ap_consignee_list.html -->

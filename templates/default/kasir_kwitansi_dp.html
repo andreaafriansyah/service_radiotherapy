@@ -1,0 +1,72 @@
+<!-- start kasir_kwitansi_dp -->
+<link href="images/print.css" rel="stylesheet" type="text/css"> 
+<div align="center"></div>
+<table width="760"  align="center"  cellspacing="0">
+  <tr> 
+    <td width="150" bgcolor="D80000"><img src="images/logo2.gif" width="150" height="59"></td>
+    <td width="9" class="bg">&nbsp;</td>
+    <td width="333" valign="middle" class="bg"><font size="3">{COMNAME}</font><br>
+{COMADDR} <br>
+      {COMPHONE}<br>
+    </td>
+    <td width="78" valign="middle" class="bg">No. RM <br>
+      No. Reg <br>
+      No. Tagihan <br>
+      No. Kwitansi </td>
+    <td width="170" valign="middle" class="bg">: {NOPID}<br>
+      : {NOREG}<br>
+      : {BIL}<br>
+      : {NKW}</td>
+  </tr>
+  <tr> 
+    <td class="down">&nbsp;</td>
+    <td class="down">&nbsp;</td>
+    <td colspan="3" class="down">&nbsp;</td>
+  </tr>
+</table>
+<table width="760"  align="center"  cellspacing="0">
+  <tr align="center"> 
+    <td colspan="4" class="leftright"><font size="2">BUKTI 
+      PEMBAYARAN </font></td>
+  </tr>
+  <tr> 
+    <td width="170" align="left" class="left">&nbsp;&nbsp;Sudah 
+      terima a/n </td>
+    <td height="25" colspan="2" class="downthin">: {NAMA}</td>
+    <td width="2" class="right">&nbsp;</td>
+  </tr>
+  <tr> 
+    <td align="left" class="left">&nbsp;&nbsp;Uang Sebesar 
+      </td>
+    <td height="25" colspan="2" class="downthin">: {BAYAR}</td>
+    <td height="25" class="right">&nbsp;</td>
+  </tr>
+  <tr> 
+    <td height="25" align="left" class="left">&nbsp;&nbsp;</td>
+    <td colspan="2" rowspan="2" class="downthin">: {UNTUK}</td>
+    <td rowspan="2" class="right">&nbsp;</td>
+  </tr>
+  <tr> 
+    <td align="left" class="left">&nbsp;</td>
+  </tr>
+  <tr> 
+    <td colspan="3" align="left" class="left"><img src="images/blank_image.gif" width="1" height="8"></td>
+    <td height="13" align="center" class="right">&nbsp;</td>
+  </tr>
+  <tr> 
+    <td align="left" class="left">&nbsp;</td>
+    <td width="366" class="bgcolor">&nbsp;</td>
+    <td width="206" height="50" align="center" class="bgcolor">{TANGGAL}<br> <br> <br> <br>
+      {VPETUGAS}<br>
+      Petugas Bank</td>
+    <td height="50" align="center" class="right">&nbsp;</td>
+  </tr>
+  <tr bgcolor="#000000" background="images/blank_image.gif"> 
+    <td height="2" colspan="4" align="left"><img src="images/blank_image.gif" width="1" height="3"></td>
+  </tr>
+</table>
+<br class="pbreak">
+{PRINT}
+<br>
+<iframe name="printable" src="?mod=kasir_preview_kwitansi_dp&regpid={REGPID}&pid={PID}&bpdid={BPDID}&bppid={BPPID}&print=yes&{SID}" height="1" width="1"></iframe>
+<!-- end kasir_kwitansi_dp -->

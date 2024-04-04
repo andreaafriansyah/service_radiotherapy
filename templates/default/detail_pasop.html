@@ -1,0 +1,451 @@
+<!-- START: detail_pasop.html -->
+
+<style type="text/css">
+    <!--
+    .curimg {
+	   cursor: hand;
+    }
+    -->
+
+    thead {
+        font-size: 10px;
+        font-weight: bold;
+    }
+</style>
+
+<script language="JavaScript" type="text/javascript">
+    function select_dr_anastesi ()
+    {
+    	var dr_ans = document.getElementById("dr_ans");
+
+    	if (!checkBlank(dr_ans)) return false;
+
+      	location.href = '?mod=select_dr_anastesi&cmd=select_dr_anastesi&ooid={OOID}&oodid={OODID}&act={ACT}&regpid={REGPID}&dr_ans='+dr_ans.value+'&pid={PID}&{SID}';
+    }
+
+    function select_dr_asisten ()
+    {
+    	var dr_assist = document.getElementById("dr_assist");
+
+    	if (!checkBlank(dr_assist)) return false;
+
+      	location.href = '?mod=select_dr_assist&cmd=select_dr_assist&ooid={OOID}&oodid={OODID}&act={ACT}&regpid={REGPID}&dr_assist='+dr_assist.value+'&pid={PID}&{SID}';
+    }
+
+    function tambah_alat ()
+    {
+    	if (!checkBlankAndNumber(addform.nc)) return false;
+    	if (!checkBlank(addform.eqid)) return false;
+
+    	var eqid = document.addform.eqid.options[document.addform.eqid.selectedIndex].value;
+    	var valnc = document.addform.nc.value;
+    	var doc_id = document.addform.doc_id.options[document.addform.doc_id.selectedIndex].value;
+    	var etid = document.addform.etid.options[document.addform.etid.selectedIndex].value;
+
+    	location.href = '?mod=detail_pasop&act=tambah_alat&regpid={REGPID}&eqid='+eqid+'&nc='+valnc+'&doc_id='+doc_id+'&etid='+etid+'&ooid={OOID}&pid={PID}&{SID}';
+    	return true;
+    }
+
+    function ganti_detail ()
+    {
+    	var eqid = document.addform.eqid.options[document.addform.eqid.selectedIndex].value;
+    	var etid = document.addform.etid.options[document.addform.etid.selectedIndex].value;
+    	var doc_id = document.addform.doc_id.options[document.addform.doc_id.selectedIndex].value;
+
+    	location.href = '?mod=detail_pasop&act=ganti_pilihan&pid={PID}&regpid={REGPID}&eqid='+eqid+'&etid='+etid+'&doc_id='+doc_id+'&ooid={OOID}&{SID}';
+    	return true;
+    }
+
+    function drop_alat (ooaid)
+    {
+        location.href = '?mod=act_pasop&act=drop_alat&pid={PID}&ooid={OOID}&regpid={REGPID}&ooaid='+ooaid+'&{SID}';
+        return true;
+    }
+
+    function tambah_tdk (ooid, pid, regpid)
+    {
+      	// popFullScreen('?mod=ruang_operasiedit&aksi=addnew&ooid='+ooid+'&pid='+pid+'&regpid='+regpid+'&{SID}');
+    }
+
+    function angka_only (val)
+    {
+    	if (val == 8 || val == 46 || val == 48 || val == 49 || val == 50 || val == 51 || val == 52 || val == 53 || val == 54 || val == 55 || val == 56 || val == 57)
+    	   return true;
+    	else
+            return false;
+    }
+
+    function validation (frm)
+    {
+    	var or_type = document.getElementById("or_type");
+    	var use_type = document.getElementById("use_type");
+    	var dr_ans = document.getElementById("dr_ans");
+    	var tdk_ada = document.getElementById("tdk_ada").value;
+    	var dr_anst_saved = document.getElementById("dr_anst_saved").value;
+
+    	// if ( !checkBlank(or_type) || !checkBlank(use_type) || !checkBlank(dr_ans) ){
+    	/*
+        if ( !checkBlank(or_type) || !checkBlank(use_type))
+        {
+    		return false;
+    	}
+    	else
+        {
+    		// alert("hehehehe");
+
+            /*
+            if(dr_anst_saved == "") 
+    		{				
+    			// alert("");
+    			// alert{"{ALERT_MSG1}");
+    			return false;
+    		}
+
+    		if (tdk_ada == "")
+            {
+    			// alert("");
+    			// alert{"{ALERT_MSG2}");
+    			return false;
+    		}
+    	}
+        */
+
+        frm.submit();
+    }
+
+    function disable_form (frm)
+    {
+    	frm.add_treat.disabled = true;
+    	frm.add_anastesi.disabled = true;
+    	frm.add_asisten.disabled = true;
+    	frm.submit.disabled = true;
+
+    	alert('{ANDA_TIDAK_BISA_MENAMBAHKAN_OPERASI} \n {TAGIHAN_SUDAH_DIKONFIRMASI_OLEH_BAGIAN_KEUANGAN} \n {SILAHKAN_HUBUNGI_BAGIAN_KEUANGAN} !');
+    }
+
+    function addTDK (status)
+    {
+        if (status == '1')
+            //NewWindow('?mod=ruang_operasiedit&aksi=addnew&ooid={OOID}&pid={PID}&regpid={REGPID}&{SID}', 'tambah_tdk', 1200, 800, 'yes');
+            NewWindow('?mod=patient_operasi&cmd=add_new_ok&ooid={OOID}&pid={PID}&regpid={REGPID}&osjid={OSJID}&{SID}', 'tambah_tdk', 1200, 800, 'yes');
+        else if (status == '2')
+            alert('Orderan Di Reject');
+        else
+            alert('Harap Approve Terlebih Dahulu');
+    }
+
+    function delete_tindakan(href)
+    {
+        if('ISDISABLE' == 't')
+        {
+            {DISABLE_TDK}
+        }
+        else
+        {
+            if (confirm('{{Hapus tindakan}} ?')) 
+            {
+                window.location.replace(href); 
+            }
+        }
+    }
+
+		function tconfirm(text) {
+			return new Promise((resolve) => {
+				$.confirm({
+					...confirmStyle,
+					content: text,
+					buttons: {
+						confirm: {
+							text: 'Ya',
+							btnClass: 'btn-blue',
+							action: function () {
+									resolve(true);
+							}
+						},
+						close: {
+							text: 'Tidak',
+							btnClass: 'btn-red',
+							action: function () {
+								resolve(false);
+							}
+						}
+					}
+				});
+			});
+		}
+    async function openAlkes(){
+        let prom = await tconfirm('Alkes / BHP ditagihkan ke pasien ?');
+				console.log(prom);
+        let links = '';
+        if (prom) {
+            links = '?mod=patient_obat&cmd=resep_baru&page=newframe&regpid={REGPID}&pid={PID}'
+        } else {
+            links = '?mod=patient_obat&cmd=resep_baru_not_billed&page=newframe&regpid={REGPID}&pid={PID}'
+        }
+        NewWindow(links);
+    }
+</script>
+
+<!--body {DISABLE}-->
+<body>
+    <form name="addform" id="addform" method="POST" action="?mod=act_pasop&pid={PID}&regpid={REGPID}&eqid='+eqid+'&etid='+etid+'&ooid={OOID}&doctor_id={DID}&{SID}" onSubmit="return validation(this);" class="forms">
+        <header>
+            <div class="search-toggle"></div>
+
+            {LAPORAN PASCA OPERASI}
+        </header>
+
+        <table width="100%" class="typ1 strp">
+            <tr>
+                <td colspan="2" class="label"><b>{DATA_PASIEN}</b></td>
+            </tr>
+            <tr>
+                <td style="padding: 0;">
+                    <table width="100%" style="margin: 0;">
+                        <tr>
+                            <td width="15%" class="label">{Tanggal Operasi}</td>
+                            <td width="35%">
+                                {VTGL_OR} <br> 
+                                <font color="red">* <i>{{Tanggal acuan penggunaan periode tarif aktif}}</i></font>
+                            </td>
+                            <td width="15%" class="label">{Diagnosa Awal}</td>
+                            <td>{VDIAGNOSA}</td>
+                        </tr>
+                        <tr>
+                            <td class="label">{Ruang Tempat Tindakan Dilakukan}</td>
+                            <td>{VRUANG}</td>
+                            <td class="label">Tanggal Permintaan Bayi Lahir</td>
+                            <td>{VTGL_BL}</td>
+                        </tr>
+                        <!--tr>
+                            <td class="label">{OR_TYPE}</td>
+                            <td>{VOR_TYPE}</td>
+                            <td></td>
+                            <td></td>
+                        </tr>
+                        <tr>
+                            <td class="label">{USE_TYPE}</td>
+                            <td>{VUSE_TYPE}</td>
+                            <td></td>
+                            <td></td>
+                        </tr-->
+                        <tr>
+                            <td class="label">{Kelas}</td>
+                            <td>{VKELAS}</td>
+                            <td class="label">{Dokter Operator}</td>
+                            <td>{VDROPE}</td>
+                        </tr>
+                        <tr>
+                            <td class="label">{Berat Badan}</td>
+                            <td>{VBB}</td>
+                            <td class="label">{Tensi / Suhu}</td>
+                            <td>{VTENSI}</td>
+                        </tr>
+                        <tr>
+                            <td class="label">{Jenis Anastesi}</td>
+                            <td>{VJENISANAS}</td>
+                            <td class="label">{{Rencana Operasi}}</td>
+                            <td>{VPOPERASI}</td>
+                        </tr>
+                        <tr>
+                            <td class="label">{Surat Persetujuan Operasi}</td>
+                            <td>{VSURAT}</td>
+                            <td class="label">{Riwayat Penyakit}</td>
+                            <td>{VRIWAYATO}</td>
+                        </tr>
+                        <tr>
+                            <td class="label">{PA}</td>
+                            <td>{VPA}</td>
+                            <td class="label">{APP_NOTE}</td>
+                            <td>{VAPP_NOTE}</td>
+                        </tr>
+                        <!--tr>
+                            <td class="label">{Jam Lebih Pemakaian Ruangan}</td>
+                            <td>
+                                <input name="jam_lebih" type="text" id="jam_lebih" value="{JAM_LEBIH}" size="4" onKeyDown="if(event.keyCode==13)return false;return angka_only(event.keyCode);" />
+                                {Jam}
+                            </td>
+                            <td></td>
+                            <td></td>
+                        </tr-->
+                    </table>
+                </td>
+                <td  style="padding: 0;"></td>
+            </tr>
+            <tr>
+                <td colspan="2" class="label"><b>{TINDAKAN_OPERASI_YANG_DILAKUKAN}</b></td>
+            </tr>
+            <tr>
+                <td colspan="2" style="padding: 0;">
+                    <div class="listing" style="margin:0; border: 0;">
+                        <table width="100%" style="margin: 0;" class="typ1 strp">
+                            <thead>
+                                <tr>
+                                  	<th width="35%" align="center"><!-- {KODE} --> {Tindakan}</th>
+                                  	<th width="10%" align="center">{OR_JENIS}</th>
+                                  	<th width="15%" align="center">{Dokter}</th>
+                                  	<th width="15%" align="center">{Waktu Pelaksanaan}</th>
+                                    <th width="15%" align="center">{User}</th>
+                                  	<th width="10%" align="center">{{Fungsi}}</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <input type="hidden" value="{TDK_ADA}" id="tdk_ada" name="tdk_ada" />
+                                <input type="hidden" value="{DR_ANST_SAVED}" id="dr_anst_saved" name="dr_anst_saved" />
+
+                                <!-- BEGIN DYNAMIC BLOCK: row0 -->
+                                <tr>
+                                  	<td width="35%">
+                                        <!-- {VKODE} -->
+                                        <a href="?mod=detail_treatment&ooid={OOID}&pid={PID}&regpid={REGPID}&ootid={OOTID}&{SID}" onClick="popFullScreen(this.href);return false;">{VTDK}</a>
+                                    </td>
+                                  	<td width="10%">{VORJIN}</td>
+                                  	<td width="15%">{VDOKTER}</td>
+                                  	<td width="15%">{VKET}</td>
+                                    <td width="15%">{VUSER}</td>
+                                  	<td width="10%" nowrap="nowrap">
+                                        {DROP}
+                                        <!-- a href="?mod=ruang_operasiedit&aksi=edit&ooid={OOID}&orjid={ORJID}&pid={PID}&regpid={REGPID}&ootid={OOTID}&{SID}" onClick="popFullScreen(this.href);return false;">
+                                            <img src="images/icon/note.gif" alt="Edit {Tindakan}" />
+                                        </a !-->
+
+                                        <input type="button" name="btn" value="{{Edit}}" class="btn btn-primary btn-small" onclick="if (confirm('Edit Detail Tindakan Operasi ?')) { NewWindow('?mod=operasi_noheader&cmd=edit_detail_operasi&oodid={OODID}&ooid={OOID}&pid={PID}&ootid={OOTID}&regpid={REGPID}&{SID}', 'tambah_tdk', 600, 400, 'yes');} else{ return false;}">
+                                        &nbsp;
+                                        <input type="button" name="btn" value="{{Hapus}}" class="btn btn-primary btn-small" onclick="delete_tindakan('?mod=operasi_control&cmd=delete_tindakan&oodid={OODID}&ooid={OOID}&pid={PID}&regpid={REGPID}&ootid={OOTID}&{SID}')">
+                                      	<!-- <a href="?mod=operasi_control&cmd=delete_tindakan&oodid={OODID}&ooid={OOID}&pid={PID}&regpid={REGPID}&ootid={OOTID}&{SID}" onClick="if (confirm('Delete {tindakan} ?')) { {DISABLE_TDK} return true;} else{ return false;}" />
+                                            <img src="images/icon/cancel_admission.gif" alt="Delete" onClick="" style="float: left;" />
+                                        </a> -->&nbsp;
+                                        <!--a href="" style="display:inline;" onClick="if (confirm('Tambah laporan operasi dokter ?')) { NewWindow('?mod=operasi_noheader&cmd=add_lap_operasi&oodid={OODID}&ooid={OOID}&pid={PID}&ootid={OOTID}&regpid={REGPID}&{SID}','tambah_tdk',600,400,'yes');} else{ return false;}"><img src="images/data_medis.gif" alt="Tambah laporan operasi dokter" title="Tambah laporan operasi dokter" style="display:inline;" /></a-->
+                                        <!--
+                                        <a href="" style="display: inline;" onClick="if (confirm('Tambah laporan operasi dokter ?')) { NewWindow('?mod=dok_keperawatan&cmd=list&pid={PID}&regpid={REGPID}&ooid={OOID}&ootid={OOTID}&from=pasien', 'tambah_tdk', 1900, 1900, 'yes');} else{ return false;}">
+                                            <img src="images/data_medis.gif" alt="Tambah laporan operasi dokter" title="Tambah laporan operasi dokter" style="display: inline;" />
+                                        </a>&nbsp;
+                                        -->
+                                        <!-- <a href="" style="display: inline;" onClick="if (confirm('Edit Detail Tindakan Operasi ?')) { NewWindow('?mod=operasi_noheader&cmd=edit_detail_operasi&oodid={OODID}&ooid={OOID}&pid={PID}&ootid={OOTID}&regpid={REGPID}&{SID}', 'tambah_tdk', 600, 400, 'yes');} else{ return false;}">
+                                            <img src="images/edit.gif" alt="edit tindakan operasi" title="edit tindakan operasi" style="display: inline;" /> -->
+                                        </a>
+                                    </td>
+                                </tr>
+                                <!-- END DYNAMIC BLOCK: row0 -->
+
+                            	<!--tr style="display:{DISP2};">
+                            		<td colspan="2" >&nbsp; {Dokter_Anastesi} </td>
+                            		<td>&nbsp;{VDOKTER_ANS}</td>
+                            		<td>&nbsp;</td>
+                            		<td>&nbsp;<a href="?mod=detail_pasop&regpid={REGPID}&ooid={OOID}&dr_anst={DR_ANST}&{SID}" onClick="popFullScreen(this.href);return false;"><img src="images/icon/note.gif" alt="Edit {Tindakan}"  /></a> &nbsp;&nbsp;
+                            		<a href="?mod=detail_pasop&regpid={REGPID}&ooid={OOID}&del_anst=t&{SID}" onClick="if(window.confirm('{Dokter_Anastesi} : {VDOKTER_ANS}\nHapus ? ')) document.location(this.href); return false;"><img src="images/icon/cancel_admission.gif" alt="Edit {Tindakan}"  /></a></td>
+                            	</tr>
+                            	<tr style="display:{DISP_ASSIST};">
+                            		<td colspan="2" >&nbsp; {Dokter_Asisten} </td>
+                            		<td>&nbsp;{VDOKTER_ASSIST}</td>
+                            		<td>&nbsp;</td>
+                            		<td>&nbsp;<a href="?mod=detail_pasop&regpid={REGPID}&ooid={OOID}&dr_assist={DR_ASSIST}&{SID}" onClick="popFullScreen(this.href);return false;"><img src="images/icon/note.gif" alt="Edit {Tindakan}"  /></a> &nbsp;&nbsp;
+                            		<a href="?mod=detail_pasop&regpid={REGPID}&ooid={OOID}&del_assist=t&{SID}" onClick="if(window.confirm('{Dokter_Asisten} : {VDOKTER_ASSIST}\nHapus ? ')) document.location(this.href); return false;"><img src="images/icon/cancel_admission.gif" alt="Edit {Tindakan}"  /></a></td>
+                            	</tr-->	                
+                            </tbody>
+                            <tfoot>
+                                <tr>
+                                    <td colspan="6">&nbsp;</td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </td>
+            </tr>
+            <tr>
+                <td colspan="2">&nbsp;</td>
+            </tr>
+
+  <!-- iwenk: !-->  
+  <!--tr> 
+    <td colspan="2" class="label" ><b>{Pilih_Dokter_Anastesi}</b></td>
+  </tr>  
+  <tr>
+    <td colspan="2" style="padding: 0;" >
+  	<div id="" style="display:{DISP};">  	
+  	<table width="100%" style="margin : 0;">
+  		<tr>
+  			<td  class="label"  width="200"  >{Dokter_Anastesi}</td>
+              <td>{CDOKTER}&nbsp;
+              <input type="button" name="add_anastesi" value="{SIMPAN}"  onClick="select_dr_anastesi();"></td>
+  		</tr>
+  	</table>  	
+  	</div>
+  </td></tr>
+  <tr>
+  	<td colspan="2" class="label" ><b>{Pilih_Dokter_Asisten}</b></td>
+  </tr>
+  <tr>
+  	<td colspan="2" style="padding: 0;">
+		<div id="" style="display:{DISP_ASSIST_ADD};">  	
+		<table width="100%"  style="margin: 0;">
+			<tr>
+				<td class="label"  width="200" >{Dokter_Asisten}</td>
+				<td>{ADOKTER}&nbsp;
+			    <input type="button" name="add_asisten" value="{SIMPAN}"  onClick="select_dr_asisten();"></td>
+			</tr>
+		</table>  	
+		</div>
+	</td>
+  </tr-->
+<script>
+/*
+  <tr> 
+      <td colspan="2" class="label"><b>{PEMAKAIAN_OBAT/ALKES_DI_RUANG_OPERASI}</b></td>
+  </tr>
+  <tr> 
+    <td colspan="2" style="padding: 0;">
+        <table width="100%" style="margin: 0;"  >
+            <thead>
+              <tr> 
+                <th width="13%" align="center" >   
+                            {Tgl. Pemberian}</th>
+                <th width="25%" align="center" > {Gudang Obat}</div></th>
+                <th width="30%" align="center" > {Nomor Resep}</div></th>
+                <th width="25%" align="center" > {Dokter}</div></th>
+                <th width="7%" align="center" > &nbsp;</div></th>
+              </tr>
+            </thead>
+            <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: resep -->
+              <tr  align="center"> 
+                <td width="13%"> {VTGL}</td>
+                <td width="25%"> {VGUDANG}</td>
+                <td width="30%"> {VNORES}</td>
+                <td width="25%">{VDOKTER}</td>
+                <td width="7%"> <img src="images/icon/note.gif" onClick="NewWindow('?mod=patient_obat&cmd=detail_resep&transid={KODE_TRANS}&pid={PID}&regpid={REGPID}&from_or=yes&{SID}','edit_resep',600,500,'yes');" alt="Edit {Resep}"  style="cursor:hand" /> &nbsp; <!-- img src="images/icon/cancel_admission.gif" alt="Delete"  onClick=""></div --></td>
+              </tr>
+            <!-- END DYNAMIC BLOCK: resep -->
+            </tbody>
+            <tfoot><tr><td colspan="5">&nbsp;</td></tr></tfoot>
+		</table>
+	</td>
+	</tr>
+
+    <tr> 
+    <td colspan="2">
+		<input type="button"  value="{Tambah Pemakaian Obat & Alkes}" onClick="NewWindow('?mod=patient_obat&cmd=resep_baru&pid={PID}&regpid={REGPID}&from_or=yes&ooid={OOID}&{SID}','add_resep',1200,800,'yes');" />
+	  </td>
+	</tr>
+*/
+</script>
+  <!-- tr> 
+      <td colspan="2" ><b>{CATATAN_LAPORAN_OPERASI}</b></td>
+  </tr>
+  <tr> 
+    <td colspan="2" align="center" > 
+      <textarea name="diagnosa" cols="100%" rows="6">{VDIAG}</textarea>
+    </td>
+  </tr !-->  
+</table>
+
+    <footer>
+        <input class="btn btn-primary" type="button" name="add_treat" value="{Tambah Tindakan}" onClick="addTDK('{VSTAT}');" />
+        <button class="btn btn-primary" type="button" onclick="openAlkes()">Alkes/BHP</button>
+				{BTN_ERESEP}
+        <!--input class="btn btn-default" name="batal" type="button" id="batal" value="{BATAL}" onClick="window.location.replace('?mod=ruang_operasi_order&page=operasi&pid={PID}&regpid={REGPID}&{SID}');" /-->
+        <input class="btn btn-default" name="batal" type="button" id="batal" value="{{Tutup}}" onClick="window.close();" />
+    </footer>
+</form>
+
+<!-- end detail_pasop.html -->

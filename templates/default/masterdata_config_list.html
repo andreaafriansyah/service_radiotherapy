@@ -1,0 +1,48 @@
+<!-- B: masterdata_config_list.html -->
+<h1>{daftar config}</h1>
+<form name="form1" method="POST" action="?mod=masterdata_config_setup&{SID}">
+  <table width="100%">
+    <tr>
+      <td width="20%" class="label">{data}</td>
+      <td>
+      <input type="text" name="data" id="data" value="" />
+      </td>
+    </tr>
+    <tr>
+      <td width="20%" class="label">{confname}</td>
+      <td>
+      <input type="text" name="confname" id="confname" value="" />
+      </td>
+    </tr>
+  </table>
+  <input type="submit" name="Submit" value="Cari" />
+</form>
+
+<div class="listing">
+
+<table width="100%">
+	<thead>
+	<tr>				
+		<th>{confname}</th>
+                <th>{data}</th>
+                <th>{fungsi}</th>
+	</tr>
+	</thead>
+	<tbody>
+	<!-- BEGIN DYNAMIC BLOCK: row -->
+	<tr>				
+		<td>{vconfname}</td>
+                <td>{vdata}</td>
+		<td align="center">{aksiUrl}</td>
+	</tr>
+	<!-- END DYNAMIC BLOCK: row -->
+</tbody>
+<tfoot>
+    <tr>
+        <td colspan="3" align="right">&nbsp;{PREVNEXT}&nbsp;</td>
+    </tr>
+  </tfoot>
+
+</table>
+</div>
+<!-- E: masterdata_config_list.html -->

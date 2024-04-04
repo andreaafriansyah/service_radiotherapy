@@ -1,0 +1,35 @@
+<!-- start pendapatan_rad_form.html -->
+<h1>{LIHAT_PENDAPATAN_DARI_TRANSAKSI_RADIOLOGI}</h1>
+  <form method="GET" action="?" name="frm" style="width: 600px; margin: 0 auto;">
+  <input type="hidden" name="mod" value="keuangan_pendapatan2">
+  <input type="hidden" name="cmd" value="pendapatan_rad">
+  <input type="hidden" name="dolist" value="yes">
+<table width="100%"    >
+  <tr> 
+    <td align="left" valign="middle" class="label">
+      {Perioda_Tanggal} </td>
+    <td colspan="3" align="left" valign="middle"> 
+   
+    <input type="text" name="tgl1" id="tgl1" size="20" maxlength="10" readonly="readonly" value="{tgl1}" /> 
+    <img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl1', 'dd-mm-y')" />
+    &nbsp; - &nbsp; 
+    <input type="text" name="tgl2" id="tgl2" size="20" maxlength="10" readonly="readonly" value="{tgl2}" /> 
+    <img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl2', 'dd-mm-y')" />
+   
+   
+    </td>
+  </tr>
+  <tr>
+    <td class="label">CT - SCAN</td><td><input type="checkbox" name="ct" id="ct" onclick="if(this.checked)this.value='yes'; else this.value='';" /></td>
+  </tr>
+</table>
+    <input type="submit"  value="{Lihat}">
+    &nbsp; 
+    <input name="Reset" type="reset"  value="Reset" onclick="window.location.replace('?mod=keuangan_pendapatan2&cmd=pendapatan_rad&{SID}');" />
+    <input type="submit"  value="Export" name="xls"  onClick="NewWindow('index.php?mod=keuangan_pendapatan2_noheader&cmd=rad_unbilled&dolist=yes&tgl1={tgl1}&tgl2={tgl2}&is_xls=1','Detail',750,500,'yes');return false;">
+  </form>
+
+  <div align="center" style="display: {ERRORDIS};"><br />
+  <font color="maroon"><em>{ERRORMSG}</em></font><br />
+</div>
+<!-- end pendapatan_rad_form.html -->

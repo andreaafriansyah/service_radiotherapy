@@ -1,0 +1,107 @@
+<!-- start select_min_stok_barang_rev -->
+<script language="javascript" src="assets/base/scripts/system/jquery.layout.min.js"></script>
+<script language="javascript" src="assets/base/scripts/layout/simple.search.popup.layout.js"></script>
+
+<script language="javascript">
+
+$(document).ready(function()
+{
+   $("input#keyw").focus(); 
+});
+
+
+function pushData(id) {
+    var kode_brg    = document.getElementsByName('kode_brg[]')[id].value;
+    var nama_brg    = document.getElementsByName('nama_brg[]')[id].value;
+    var kode_satuan = document.getElementsByName('kode_satuan[]')[id].value;
+    var status_item = document.getElementsByName('status_item[]')[id].value;
+    var jml_order   = document.getElementsByName('jum_order[]')[id].value;
+    var kodeBrgList = window.opener.document.getElementsByName('kode_brg[]');
+    var jum_order   = window.opener.document.getElementsByName('jum_order[]');
+
+    for(var i=0;i<kodeBrgList.length;i++) {
+        if((kode_brg==kodeBrgList[i].value)) {
+            return false;
+        }        
+    }
+	
+    window.opener.addItem(kode_brg,nama_brg,kode_satuan,jml_order,status_item,'');
+}
+</script>
+
+<div class="popwrap">
+    <div class="popheader">
+        
+        <form name="frm" action="?mod=medical_depot_get_barang&cmd=popup_select_item_min_stok_rev&{SID}" method="POST" class="forms clear">
+            <input type="hidden" name="mod" value="medical_depot_get_barang" />
+            <input type="hidden" name="cmd" value="popup_select_item_rev" />
+            <input type="hidden" name="order_type" value="{VORDER_TYPE}" />
+            <input type="hidden" name="kode_gk" value="{VKODE_GK}" />
+
+            <fieldset>
+                <div>
+                    <label>{Search}</label>
+                    <input type="text" name="key" id="key" value="{VKEY}" placeholder="Contoh : Paracetamol" class="float" style="width: 86%" />
+                    <input type="submit" name="btn_cari" value="{Search}" class="float btn btn-small" style="width: 10%; margin: 1px;" />
+                </div>
+            </fieldset>            
+            <div class="clear-fix"></div>
+
+        </form>
+
+    </div>
+    <div class="popcontent">
+        
+        <table width="100%" class="typ1 strp noborder">
+          <thead>
+            <th width="4%">No</th>
+            <th>Status</th>
+            <th width="15">{Kode Item}</th>
+            <th>{Nama Item}</th>
+            <th>{Satuan}</th>
+            <th>Min Stok</th>
+            <th>Max Stok</th>
+            <th>{Stok}</th>
+            <th>{Expired}</th>
+            <th>{Sisa Stok}</th>
+            <th width="10%">&nbsp;</th>
+          </thead>
+            <tbody>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+          <tr>
+            <td>{VNO}</td>
+            <td><select name="status_item[]" id="status_item[]">
+                    <option value="reguler">Reguler</option>
+                    <option value="urgent">Urgent</option>
+                </select>
+            </td>
+            <td>{VKODE_BRG}</td>
+            <td>{VNAMA_BRG}</td>
+            <td>{VSAT}</td>
+            <td>{VMIN}</td>
+            <td>{VMAX}</td>
+            <td align="right">{VSTOK}</td>
+            <td align="right">{VEXPIRED}</td>
+            <td align="right">{VSISA}</td>
+            <td align="center">
+                <input type="button" class="btn btn-small btn-default" value="{Pilih}" onclick="pushData({VID});" />
+                <input type="hidden" name="kode_brg[]" id="kode_brg[]" value="{VKODE_BRG}" />
+                <input type="hidden" name="nama_brg[]" id="nama_brg[]" value="{VNAMA_BRG}" />
+                <input type="hidden" name="kode_satuan[]" id="kode_satuan[]" value="{VSAT}" />
+                <input type="hidden" name="jum_order[]" id="jum_order[]" value="{VJUM_ORDER}" />
+            </td>
+          </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+          </tbody>
+        </table>
+
+    </div>
+    <div class="popfooter">
+        <div class="left">
+            {PREVNEXT}
+        </div>
+        <input type="button" name="btn_tutup" value="{Tutup}" class="btn btn-primary" onclick="window.close();"/>
+    </div>
+</div>
+
+<!-- end select_min_stok_barang_rev -->

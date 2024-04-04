@@ -1,0 +1,149 @@
+<!-- start tarif_operasi_upload.html -->
+<script type="text/javascript">
+function cek_upload(obj){
+    var file = $('#file').val();
+    if(file==''){
+        document.fupload.file.focus();
+        document.fupload.file.style.backgroundColor = "#f5deb3";
+        alert('File belum dipilih!');
+        return false;
+    }else{
+        obj.value = 'Please wait...';
+        obj.disabled = true;
+        fupload.submit();
+    }
+}
+
+</script>
+<div class="general-container">
+
+    <div style="overflow: hidden;">
+        <div style="float: left; width: 49%;">
+            
+            <form method="post" action="?mod=tarif_operasi_upload&cmd=tarif_operasi_upload&mode=download&{SID}" class="forms">
+                <header>{TITLE}</header>
+                <div class="padding-10 form-bg">
+                    <fieldset>
+                        <div>
+                            <label>{Periode}</label>
+                            {CMBPERIODE}
+                        </div>
+                    </fieldset>
+                    <fieldset class="thd">
+                        <div>
+                            <label>{Group Type}</label>
+                            {TGROUP}
+                        </div>
+                    </fieldset>
+                    <fieldset class="thd">
+                        <div>
+                            <label>{Tariff Type}</label>
+                            {TTIPE}
+                        </div>
+                    </fieldset>
+                    <fieldset class="thd">
+                        <div>
+                            <label>{Company Type}</label>
+                            {CTIPE}
+                        </div>
+                    </fieldset>
+                </div>
+                <footer>
+                    <input class="btn btn-primary" type=submit value="Download CSV">
+                </footer>
+            </form>         
+               
+        </div>
+
+        <div style="float: right; width: 49%;">
+            
+            <form method="post" name="fupload" id="fupload" action="?mod=tarif_operasi_upload&cmd=tarif_operasi_upload&mode=upload&{SID}" enctype="multipart/form-data" class="forms">
+                <header>{TITLE2}</header>
+                <div class="padding-10 form-bg">
+                    <fieldset class="myClass">
+                        <div>
+                            <label>{Periode}</label>
+                            {CMBPERIODEUPLOAD}
+                        </div>
+                    </fieldset>
+                    <fieldset class="myClass">
+                        <div>
+                            <label>CSV</label>
+                            <span style="padding: 2px 0px;">
+                                <input type="file" id="file" name="file">
+                            </span>
+                        </div>
+                    </fieldset>
+                </div>
+                <footer>
+                    <input class="btn btn-primary" type=button value="Upload CSV" onclick="cek_upload(this);">
+                </footer>
+            </form>
+
+        </div>
+    </div>
+
+    <div style="float: left; width: 49%;">
+        <form class="forms">
+            <header>List Jenis Operasi</header>
+            <div class="padding-10 form-bg">
+               <table width="100%" class="typ2">
+                    <thead>
+                        <tr>
+                            <th width="11%">ID JENIS</th>
+                            <th>JENIS OPERASI</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- BEGIN DYNAMIC BLOCK: row -->
+                        <tr>
+                            <td align="center">{VID}</td>
+                            <td>{VNAMA}</td>
+                        </tr>
+                        <!-- END DYNAMIC BLOCK: row -->
+                    </tbody>
+               </table> 
+            </div>
+        </form>
+    </div>
+
+    <div style="float: right; width: 49%;">
+        <form class="forms">
+            <header>Keterangan</header>
+            <div class="padding-10 form-bg">
+                <table width="100%" class="typ2">
+                    <thead>
+                        <tr>
+                            <th>No</th>
+                            <th>Deskripsi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td align="center" width="15">1</td>
+                            <td>Kosongkan kolom <font color="#FF0000"><strong>ID</strong></font>, jika ingin menambah Tindakan baru</td>
+                        </tr>
+                        <tr>
+                            <td align="center">2</td>
+                            <td>Kolom <font color="#FF0000"><strong>TOTAL</strong></font> <font color="blue"><strong>Dokter Operator</strong></font>  = DR + RS + JP + BAHP + OTHER</td>
+                        </tr>
+                        <tr>
+                            <td align="center">3</td>
+                            <td>Kolom <font color="blue"><strong>KSO</strong></font> bagian dari biaya <font color="#FF0000"><strong>KAMAR</strong></font></td>
+                        </tr>
+                        <tr>
+                            <td align="center">4</td>
+                            <td>
+                                Jika ingin meng-assign tindakan ke beberapa jenis operasi sekaligus, maka inputkan id jenis operasinya di kolom <font color="blue"><strong>ORJID</strong></font> seperti ini <font color="#FF0000"><strong>9;10;11</strong></font>, seperti gambar dibawah ini <font color="red"><b>[Ini hanya berlaku untuk INSERT saja tidak untuk UPDATE]</b></font>:
+                                <img src="images/assign_jenis_ok.png" style="width:100%; height: 100%;">
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </form>
+    </div>
+
+
+</div>
+<!-- end tarif_operasi_upload.html -->

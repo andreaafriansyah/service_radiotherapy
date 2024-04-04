@@ -1,0 +1,118 @@
+<!-- start promo_member.html -->
+
+<script>
+
+function checkall(mychecked)
+{
+	$('input[class=chk]').each(function (id) {
+		 this.checked = mychecked;
+	});
+}
+
+</script>
+
+<div class="general-container">
+    <form name="myfrm" action="?mod=promo_tarif&cmd=promo_tarif_member&plid={PLID}&mode={MODE}&{SID}" method="post" class="forms">
+        <header>{TITLE}</header>
+        <div class="padding-10 form-bg">
+            <fieldset>
+				<fieldset class="hlf">
+                    <div>
+                        <label>{{Nomor Voucher/Card}}</label>
+                        <input type="text" name="pmcode" id="pmcode" value="{CPMCODE}"  />
+                    </div>
+                </fieldset>
+				<fieldset class="hlf">
+                    <div>
+                        <label>{{No RM Penerima}}</label>
+                    	<input type="text" name="pmpid" id="pmpid" value="{CPMPID}"  />
+                    </div>
+                </fieldset>
+            </fieldset>
+            <fieldset>
+				<fieldset class="hlf">
+                    <div>
+                        <label>{{Status}}</label>
+                        {CMBSTATUS}
+                    </div>
+                </fieldset>
+				<fieldset class="hlf">
+                    <div>
+                        <label>{{Nama Penerima}}</label>
+                    	<input type="text" name="pmowner" id="pmowner" value="{CPMOWNER}"  />
+                    </div>
+				</fieldset>
+            </fieldset>
+		</div>
+        <footer>
+        <div class="left">
+			<input type="button" name="add_new" value="{Tambah}" onClick="NewWindow('?mod=promo_tarif_popup&cmd=promo_member_add&plid={PLID}&{SID}','promo_tarif','700','600','yes');return false;" class="btn btn-default">
+        </div>
+        <input type="button" name="add_new" value="{{Kembali}}" onClick="window.location.replace('?mod=promo_tarif');" class="btn btn-default">
+        <input type="submit" name="tampil" value="{{Tampil}}" class="btn btn-primary">
+        </footer>
+    </form>
+</div>
+
+<div class="general-container">
+    <form name="myfrm" action="?mod=promo_tarif&cmd=promo_tarif_member_activate&plid={PLID}&mode={MODE}&{SID}" method="post" class="forms">
+        <table width="100%" class="typ1 strp">  
+            <thead> 
+              <tr>
+                <th colspan="2" rowspan="2">No<br />
+                {CHKALL}</th>
+                <th rowspan="2">{{Nomor Voucher/Card}}</th>
+                <th colspan="3">{{Diserahkan}}</th>
+                <th colspan="4">{{Digunakan}}</th>
+                <th colspan="2">{{Berlaku}}</th>
+                <th rowspan="2"></th>
+              </tr>
+              <tr>
+                <th>{{RM}}</th>
+                <th>{{Nama Penerima}}</th>
+                <th>{{Tanggal}}</th>
+                <th>{{RM}}</th>
+                <th>{{No. Reg.}}</th>
+                <th>{{Nama Pengguna}}</th>
+                <th>{{Tanggal}}</th>
+                <th>{{Dari}}</th>
+                <th>{{Sampai}}</th>
+              </tr>
+            </thead> 
+              
+              <!-- BEGIN DYNAMIC BLOCK: row -->
+              <tr class="{CLASS}">
+                <td width="5">{CHK}</td>
+                <td width="3" align="right">{VNO}</td>
+                <td>{pmcode}</td>
+                <td>{pmpid}</td>
+                <td>{pmowner}</td>
+                <td>{pmdate}</td>
+                <td>{VRM}</td>
+                <td>{VNOREG}</td>
+                <td>{VNAME}</td>
+                <td>{VREGDATE}</td>
+                <td>{VPERIODSTART}</td>
+                <td>{VPERIODEND}</td>
+                <td align="center">
+                {BTNPINDAH}
+                <input type="button" name="add_new" value="{Edit}" onClick="NewWindow('?mod=promo_tarif_popup&cmd=promo_member_edit&plid={PLID}&pmid={pmid}&mode={MODE}&{SID}','promo_tarif','700','600','yes');return false;" class="btn btn-small btn-default">
+                {DELBTN}
+                </td>
+              </tr>
+              <!-- END DYNAMIC BLOCK: row --> 
+              <tfoot>
+                    <tr>
+                        <td colspan="13" class="paging">{PREVNEXT}</td>
+                    </tr>
+              </tfoot>    
+        </table>
+        <footer {CKHDISPAKTIF}>
+        <div class="left">
+			<input type="submit" name="tampil" value="{{Aktifkan}}" class="btn btn-primary">
+        </div>
+        </footer>
+	</form>
+</div>
+
+<!-- END promo_member.html -->

@@ -1,0 +1,107 @@
+<!-- start report_usg -->
+<h1>{JUDUL}</h1>
+<form method="POST" action="?mod=report_usg&cmd=report_usg_list" name="login_form" style="width: 800px;" class="centered">
+  <table width="100%" align="center">
+    <tr>
+      <td class="label" width="20%">{PERIODA}</td>
+      <td>
+      
+        <input type="text" name="tgl1" id="tgl1" size="20" maxlength="10" readonly="readonly" value="{tgl1}" /> 
+        <img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl1', 'dd-mm-y')" />
+        &nbsp; - &nbsp; 
+        <input type="text" name="tgl2" id="tgl2" size="20" maxlength="10" readonly="readonly" value="{tgl2}" /> 
+        <img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl2', 'dd-mm-y')" />
+
+        <select name="is_inp">
+          <option value="" {ALL1}="1">
+            {ALL}
+          </option>
+          <option value="f" {OUT}="1">
+            {OUTPATIENT}
+          </option>
+          <option value="t" {IN}="1">
+            {INPATIENT}
+          </option>
+        </select>
+        <select name="treat">
+          <option value="" {ALL2}="1">
+            {ALL}
+          </option>
+          <option value="USG 2D" {U2D}="1">
+            USG 2D
+          </option>
+          <option value="USG 4D" {U4D}="1">
+            USG 4D
+          </option>
+          <option value="USG TRANSVAGINAL" {UTRANSVAGINAL}="1">
+            USG TRANSVAGINAL
+          </option>
+        </select>
+      </td>
+    </tr>
+  </table>
+  <input name="login_button" type="submit" value=" {Tampil} " onclick="document.login_form.login_button.disabled=true;document.login_form.login_button.bgcolor='#ABB4CC';document.login_form.login_button.value='PLEASE WAIT ....';document.login_form.submit();" />
+</form>
+<div class="listing">
+<table width="100%" align="center">
+  <tr>
+    <th width="5%" align="center">
+      NO
+    </th>
+    <th width="6%" align="center">
+      {TREATMENT DATE}
+    </th>
+    <th width="6%" align="center">
+      {MRN}
+    </th>
+    <th width="15%" align="center">
+      {NAME}
+    </th>
+    <th width="10%" align="center">
+      {REGISTRATION NO.}
+    </th>
+    <th width="10%" align="center">
+      {UNIT / DEPARTMENT}
+    </th>
+    <th width="10%" align="center">
+      DOCTOR
+    </th>
+    <th width="11%" align="center">
+      {TREATMENT}
+    </th>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+    <td align="center">
+      {NO}
+    </td>
+    <td align="center">
+      {TREATMENT DATE}
+    </td>
+    <td align="center">
+      {MRN}
+    </td>
+    <td>
+      {NAME}
+    </td>
+    <td align="center">
+      {REGISTRATION NO.}
+    </td>
+    <td align="left">
+      {UNIT / DEPARTMENT} {RUANGAN}
+    </td>
+    <td align="left">
+      {DOCTOR}
+    </td>
+    <td align="left">
+      {TREATMENT}
+    </td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  <tfoot><tr><td colspan="8">{PREVNEXT}</td></tr></tfoot>
+</table>
+  
+<input type="button" value="{Tutup}" onclick="JavaScript:window.close();" />
+ {SAVE_TO_EXCEL} 
+</div>
+<!-- end report_usg -->

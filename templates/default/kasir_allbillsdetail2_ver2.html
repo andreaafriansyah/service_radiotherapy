@@ -1,0 +1,235 @@
+<!-- start kasir_allbillsdetail2.html -->
+<script language="JavaScript"> 
+function show_setting() 
+{
+	if(document.getElementById('id_show').value == 'n')
+	{
+		document.getElementById('id_show').value = 'y';
+		document.getElementById('dsetting').style.display = '';
+	}
+	else
+	{
+		document.getElementById('id_show').value = 'n';
+		document.getElementById('dsetting').style.display = 'none';
+	}
+}
+</script>
+
+<body {VONLOAD}>
+<div class="print_function" id="divButtons" style="{VIEW_ONLY}">
+  <form name="frmprint" id="frmprint" method="post" action="?mod=kasir_allbillsdetail&regpid={REGPID}&pid={PID}&printable=notyet&reload=1&print=yes&tipe={TIPE}&{SID}">
+  <input type="button" value="Print"  id="printnya">
+  <input type="hidden"  id="pidnya" name="pidnya" value="{PID}" >
+  <input type="hidden"  id="regpidnya" name="regpidnya" value="{REGPID}" >
+  <input type="hidden"  id="tipenya" name="tipenya" value="{TIPE}" >
+  
+  <input type="button" value="Close" onClick="JavaScript:window.close();"><input name="id_show" id="id_show" type="hidden" value="n" />
+  <input id="bsetting" name="bsetting" type="button" value = "Show/Hide Settings" onClick="show_setting();">     
+  </form> 
+</div>
+
+<div class="setfloat" id="dsetting" style="display: none;">
+   <form id="frm" name="frm" action="?mod=kasir_allbillsdetail&regpid={REGPID}&pid={PID}&printable=notyet&reload=1&tipe=a&{SID}" method="post">
+      <input name="print" id="print" type="hidden" value="" />
+      <div class="tableTitle frm">Print Settings</div>
+      <table width="100%">
+        <tr>
+          <td class="label" style="vertical-align: middle;">Payable</td>
+          <td> <input name="payable" type="radio" value="all" {CHKPALL} /> ALL
+          		 <input name="payable" type="radio" value="not0" {CHKPNOT} /> > 0
+          </td>
+        </tr>
+        <tr>
+          <td class="label" style="vertical-align: middle;">{Tampilkan obat hanya Resep}</td>
+          <td> <input name="vresep" type="radio" value="yes" {CHKORALL} /> {Yes}
+          		 <input name="vresep" type="radio" value="no" {CHKORNOT} /> {No}
+          </td>
+        </tr>
+        <tr>
+          <td class="label" style="vertical-align: middle;">{Tampilkan Detail Racikan}</td>
+          <td> <input name="detailra" type="radio" value="yes" {CHKDRALL} /> {Yes}
+          		 <input name="detailra" type="radio" value="no" {CHKDRNOT} /> {No}
+          </td>
+        </tr>
+        <tr>
+          <td class="label" style="vertical-align: middle;">{Group By Name}</td>
+          <td> <input name="grpname" type="radio" value="yes" {CHKGALL} /> {Yes}
+          		 <input name="grpname" type="radio" value="no" {CHKGNOT} /> {No}
+          </td>
+        </tr>
+        <tr>
+          <td class="label" style="vertical-align: middle;">{View Rekap}</td>
+          <td> <input name="is_rekap" type="radio" value="1" {CHKVRYES} /> {Yes}
+          		 <input name="is_rekap" type="radio" value="" {CHKVRNO} /> {No}
+          </td>
+        </tr>
+            <tr>
+                <td colspan="2">
+                  <div class="setscroll">
+                  <table width="100%">
+                  <!-- BEGIN DYNAMIC BLOCK: row_setting --> 
+                  {GROUPSETTING}
+                  <tr>
+                    <td align="center" width="5%" style="vertical-align: middle">
+                    	<input name="toprint[{BPHID}]" id="toprint[{BPHID}]" type="checkbox" value="t" {checked} /></td>
+                    <td style="vertical-align: middle">{HEADER}</td>
+                  </tr>
+                  <!-- END DYNAMIC BLOCK: row_setting -->
+                </table>
+                </div>
+              </td>
+        </tr>
+      </table>
+      <input name="submit" type="submit" value="{reload}" />
+   </form>
+</div>  
+<style media="all" >
+
+</style>
+<div class="bill" style="width:9cm;">
+<table width="100%" style="border: 0px solid #f1f1f1;">
+	<thead>
+        <tr>
+            <td>
+                <h1 style="text-align:center; text-transform: uppercase;">
+                    {VTITLE} {LAMPIRAN}
+                </h1>
+                <div style="float: right;">{VPRINT}</div>
+            </td>
+        </tr>
+		<tr>
+            <td>
+                <!-- B: Block Info -->
+                <table width="100%">
+                    <tr>
+                        <td width="40%">{No. Tagihan} </td>
+                        <td>: {BILL_NO} </td>
+                    </tr>
+                    <tr>
+                        <td>{Tanggal}</td>
+                        <td>: {REGDATE}</td>
+                    </tr>
+                    <tr>
+                        <td>{Nama} / {No. RM}</td>
+                        <td>: {NAMA} / {NOPID}</td>
+                    </tr>
+                    <!--<tr>
+                        <td>Nama Dokter</td>
+                        <td>: {DOKTER}</td>
+                    </tr>-->
+                    <tr>
+                        <td>{No. Reg}</td>
+                        <td>:  {vno_reg}</td>
+                    </tr>
+                    <tr>
+                        <td>{No. Resep}</td>
+                        <td>: {NO_RESEP}</td>
+                    </tr>
+                    <tr>
+                        <td>{Penjamin}</td>
+                        <td>: {P_FIRMNAME}</td>
+                    </tr>
+                </table>
+                <!-- E: Block Info -->
+                </td>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+        <!-- B: Bill Items -->
+        <table width="100%">
+        	<thead>
+            	<tr>
+                	<th colspan="2">{KETERANGAN}</th>
+                    <th width="15%">{UNIT}</th>
+                    <th width="10%" align="right">{BIAYA}<em>(Rp)</em></th>
+                </tr>
+            </thead>
+                <!-- BEGIN DYNAMIC BLOCK: row -->
+                <tr style="display:{HEADER_DISPLAY}">
+                    <td colspan="3"><strong>{VHEADER_DESCRIPTION}</strong></td>
+                </tr>
+                <tr>
+                    <!--td>{VORDER_DATE}</td-->
+		    <td>&nbsp;&nbsp;</td>
+                    <td>{VDESCRIPTION}</td>
+                    <td nowrap="" align="right">{VQTY}</td>
+                    <!--td align="right">{VPRICE}</td-->
+                    <td align="right">{VAMOUNT}</td>
+                </tr>
+                <!-- END DYNAMIC BLOCK: row -->
+                <!-- BEGIN DYNAMIC BLOCK: rowrekap -->
+                <tr style="display:{HEADER_DISPLAY}">
+                    <td colspan="2"><strong>{VHEADER_DESCRIPTION}</strong></td>
+                    <td align="right"><strong>{VAMOUNT}</strong></td>
+                </tr>
+                <!-- END DYNAMIC BLOCK: rowrekap -->
+            <tr> 
+                <td align="right" class="label" colspan="3">{TOTAL TAGIHAN}</td>
+                <td align="right" class="label">{TOTAL_BILL}</td>
+            </tr>
+            <tr style="{DISPTOT}">
+                <td class="label" colspan="2">BILLED TO GUARANTOR </td>
+                <td align="right" class="label">{VAMOUNT2GUARANTOR}</td>
+            </tr>
+            <tr style="{DISPTOT}">
+                <td class="label" colspan="2">BILLED TO PATIENT </td>
+                <td align="right" class="label">{VAMOUNT2PATIENT}</td>
+            </tr>
+            <tr style="{DISPTOT}">
+                <td class="label" colspan="2">{TUNAI}</td>
+                <td align="right" class="label">{VTUNAI}</td>
+            </tr>
+            <tr style="{DISPTOT}">
+                <td class="label" colspan="2">{JAMINAN}</td>
+                <td align="right" class="label">{VJAMINAN}</td>
+            </tr>
+        </table>        
+        <!-- E: Bill Items -->
+        </td>
+    </tr>
+    <tr>
+    	<td>
+        <!-- E: Bill Items -->
+        <table width="100%" class="cleared">
+            <tr>
+                <td>
+                <div class="pnote normal">
+                    <span><strong>NOTES :</strong></span>
+                    <span>This is a computer generated document and does not require any signature<br />All prices are inclusive tax.</span>
+                </div>
+                </td>
+                <td align="right">&nbsp;</td>
+          </tr>
+        </table>  
+        <!-- E: Bill Items -->
+        </td>
+    </tr>
+</table>
+
+</div>
+
+</body>
+<!-- end kasir_allbillsdetail2.html -->
+<script>
+$(function()
+{   
+    $('#printnya').click(function()
+    {
+        var pid  	= $("#pidnya").val();
+		var regpid  = $("#regpidnya").val();
+		var tipe  	= $("#tipenya").val();
+		var total_save  = '{PARAMTOTAL_BILL}';
+		
+		$.post('?mod=kasir_nh&cmd=ins_history_print',{regpid:regpid,pid:pid,total_save:total_save,tipe:tipe},
+			function(data) {
+				if(data=='1'){
+					//alert('a');
+				}
+			}
+		);
+		window.print();
+    });   
+});
+</script>

@@ -1,0 +1,251 @@
+<!-- start r2k.html -->
+<SCRIPT language='JavaScript'>
+<!-- Begin
+var maxenter=20;
+var maxlimit=1500;
+function textCounter(field, countfield, enterfield)
+{
+	var jmlenter=0;
+	str = field.value;	
+	for (i=0;i<field.value.length;i++)
+	{
+		k = str.substr(i,1);
+		key = k.charCodeAt(0);
+	  if (key==13)
+	  {
+		jmlenter++;
+	  }
+	}	
+	if (field.value.length > maxlimit)
+		field.value = field.value.substring(0, maxlimit);
+	else
+		countfield.value = maxlimit - field.value.length;
+	if (maxenter-jmlenter<0)
+	{
+		field.value = field.value.substring(0,field.value.length-2);
+		jmlenter--;
+	}
+	enterfield.value = maxenter - jmlenter;
+	return true;
+}
+function textCounter2()
+{
+  textCounter(document.all('t0',0), document.all('lc0',0), document.all('e0',0));
+//	textCounter(document.all('t1',0), document.all('lc1',0), document.all('e1',0));
+//	textCounter(document.all('t2',0), document.all('lc2',0), document.all('e2',0));
+	textCounter(document.all('t3',0), document.all('lc3',0), document.all('e3',0));
+//	textCounter(document.all('t4',0), document.all('lc4',0), document.all('e4',0));
+//	textCounter(document.all('t5',0), document.all('lc5',0), document.all('e5',0));
+//	textCounter(document.all('t6',0), document.all('lc6',0), document.all('e6',0));
+//	textCounter(document.all('t7',0), document.all('lc7',0), document.all('e7',0));
+
+  return true;
+}
+// End -->
+</SCRIPT>
+<style>
+textarea {
+	background-color: #FEF7F5;
+}
+</style>
+<link href="images/print.css" rel="stylesheet" type="text/css">
+<body onLoad="textCounter2();">
+<table width="760"  align="center"  cellspacing="0">
+  <tr> 
+    <td width="150"><img src="images/logo2.gif" width="150" height="59"></td>
+    <td width="21" class="bg">&nbsp;</td>
+    <td width="589" valign="middle" class="bg"><span  class="font_color"><font size="3">{VCOMPANY}</font><br>
+      <font size="2">{VADDRESS} &nbsp;{PHONEFAX} : {VPHONE}<br>
+      {VCITY} - {VPROV}</font></span></td>
+  </tr>
+  <tr> 
+    <td class="down">&nbsp;</td>
+    <td class="down">&nbsp;</td>
+    <td class="down">&nbsp;</td>
+  </tr>
+  <tr>
+    <td class="left">&nbsp;</td>
+    <td class="bgcolor">&nbsp;</td>
+    <td align="right" class="right"><h3><span class="font_color">RINGKASAN 
+        RIWAYAT KLINIK&nbsp;&nbsp;</span></h3></td>
+  </tr>
+</table>
+<table width="760"  align="center"  cellspacing="0">
+  <tr> 
+    <td width="710" colspan="6" class="leftrightdown"><font size="2" class="font_color">A. 
+      IDENTIFIKASI PASIEN<br>
+      </font></td>
+  </tr>
+</table>
+<table width="760"  align="center"  cellspacing="0">
+  <tr> 
+    <td width="139" class="left">&nbsp;<font class="font_color">No. RM : </font></td>
+    <td width="126" class="left">&nbsp;<font class="font_color">No. Registrasi :</font></td>
+    <td width="166" class="left">&nbsp;<font class="font_color">Tgl Registrasi:</font></td>
+    <td width="137" class="left">&nbsp;<font class="font_color">Tgl Cetak:</font></td>
+    <td width="172" class="leftright">&nbsp;<font class="font_color">Dokter :</font></td>
+  </tr>
+  <tr> 
+    <td height="25" class="leftdown">&nbsp;{NORM}&nbsp;</td>
+    <td class="leftdown">&nbsp;{NREG}&nbsp;</td>
+    <td class="leftdown">&nbsp;{TGL}&nbsp;: {JAM}&nbsp;&nbsp;</td>
+    <td class="leftdown">&nbsp;{TGL_PRINT}</td>
+    <td height="12" class="leftrightdown">&nbsp;{DOKTER}</td>
+  </tr>
+  <tr> 
+    <td colspan="2" rowspan="6" align="right" class="leftdown"><table width="100%"  cellspacing="0" >
+        <tr> 
+          <td><font size="1" class="font_color"><em>Nama &amp; Alamat </em></font><font size="2"><br>
+            {NM_LENGKAP}</font><br> <br>
+            {ALMT_TETAP}</td>
+        </tr>
+      </table></td>
+    <td class="left"><font class="font_color">Tempat :</font></td>
+    <td class="left"><font class="font_color">Tgl Lahir :</font></td>
+    <td class="leftright"><font class="font_color">Jenis Kelamin :</font></td>
+  </tr>
+  <tr> 
+    <td height="25" class="leftdown">&nbsp;{TPT_TGLLHR}&nbsp;</td>
+    <td height="25" class="leftdown">&nbsp;{TGL_LAHIR}</td>
+    <td height="25" class="leftrightdown">&nbsp;{SEX}</td>
+  </tr>
+  <tr> 
+    <td class="left"><font class="font_color">No. KTP :</font></td>
+    <td class="left"><font class="font_color">Kebangsaan :</font></td>
+    <td class="leftright"><font class="font_color">Suku :</font></td>
+  </tr>
+  <tr> 
+    <td height="25" class="leftdown">&nbsp;{NOKTP}&nbsp;</td>
+    <td height="25" class="leftdown">&nbsp;{BGS}&nbsp;</td>
+    <td height="25" class="leftrightdown">&nbsp;{SUKU}&nbsp;</td>
+  </tr>
+  <tr> 
+    <td class="left"><font class="font_color">Status :</font></td>
+    <td class="left"><font class="font_color">Agama :</font></td>
+    <td class="leftright"><font class="font_color">Umur :</font></td>
+  </tr>
+  <tr> 
+    <td height="25" class="leftdown">&nbsp;{STATUS}</td>
+    <td height="25" class="leftdown">&nbsp;{AGAMA}</td>
+    <td height="25" class="leftrightdown">&nbsp;{UMUR}&nbsp;</td>
+  </tr>
+  <tr> 
+    <td class="left"><font class="font_color">Pemberitahuan :</font></td>
+    <td class="left"><font class="font_color">Hubungan :</font></td>
+    <td colspan="3" class="leftright"><font class="font_color">Alamat&nbsp;&nbsp;:</font>&nbsp;&nbsp;{ALMT_CONTACT}&nbsp;</td>
+  </tr>
+  <tr> 
+    <td height="25" class="leftdown">&nbsp;{NMCONTACT}</td>
+    <td height="25" class="leftdown">&nbsp;{HUB}&nbsp;</td>
+    <td height="25" colspan="3" class="leftrightdown"><font class="font_color">Telp &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 
+      :</font>&nbsp;&nbsp;{TELP}&nbsp;</td>
+  </tr>
+  <tr> 
+    <td colspan="2" class="left"><font class="font_color">Pekerjaan 
+      :</font> &nbsp;{PEKERJAAN}<br>
+    </td>
+    <td colspan="3" class="leftright"><font class="font_color">Dokter Pengirim :</font> &nbsp;</td>
+  </tr>
+  <tr valign="middle"> 
+    <td colspan="2" class="leftdown">Alamat Kantor :&nbsp;<br>
+      {ALMT_KANTOR}<br> &nbsp;{TELP_KANTOR}</td>
+    <td height="70" colspan="3" class="leftrightdown">&nbsp;{NM_PENGIRIM}<br>
+      {ALMT_P}<br>
+      {ALMT_PENGIRIM} <br> {TELP_P}{TELP_PENGIRIM} </td>
+  </tr>
+  <tr valign="middle"> 
+    <td colspan="2" class="leftdown"><span class="font_color">Pendidikan 
+      Pasien : </span>{PENDIDIKAN}&nbsp;</td>
+    <td height="25" colspan="3" class="leftrightdown"><font class="font_color">Prosedur 
+      Masuk RS :&nbsp;</font><font class="font_color">{REG_PRO}</font></td>
+  </tr>
+  <tr valign="middle"> 
+    <td height="25" colspan="3" class="leftdown"><font class="font_color">Dokter 
+      yang Menerima :&nbsp;</font>{DOKTER}</td>
+    <td colspan="2" class="leftrightdown"><font class="font_color">Kasus 
+      Polisi : </font>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;1. 
+      Ya &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;2. 
+      Tidak</td>
+  </tr>
+  <tr valign="middle"> 
+    <td class="left"><font class="font_color">Gol. Darah :</font></td>
+    <td colspan="2" class="left"><font class="font_color">Alergi :</font></td>
+    <td colspan="2" class="leftright"><font class="font_color">Diet :</font></td>
+  </tr>
+  <tr> 
+    <td height="40" class="leftdown">&nbsp;{GOLDARAH}</td>
+    <td colspan="2" class="leftdown">&nbsp;{ALERGI}&nbsp;</td>
+    <td colspan="2" class="leftrightdown">&nbsp;{DIET}&nbsp;</td>
+  </tr>
+  <tr> 
+    <td height="25" colspan="3" valign="middle" class="leftdown"><font class="font_color">Penjamin 
+      :</font> {PENJAMIN}</td>
+    <td colspan="2" valign="middle" class="leftrightdown"><font class="font_color">No. 
+      Asuransi :&nbsp;</font>{NOPOL}</td>
+  </tr>
+</table>
+<form action="?mod=r2k_act&pid={PID}&regpid={REGPID}" method="post" name="form">
+<input type="hidden" name="doctor_id" value="{DOCTOR_ID}">
+  <table width="760"  align="center"  cellspacing="0">
+    <tr> 
+      <td class="leftrighttop"><font size="2" class="font_color">B. DATA 
+        DASAR MEDIS<br>
+        <br>
+        </font></td>
+    </tr>
+    <tr> 
+      <td class="leftrighttop"><span class="font_color">HALAMAN 
+        1 :<br>
+        <u> 
+        <textarea name="rp_sekarang" cols="100" rows="15"  id="t0" onkeyup="textCounter(this.form.rp_sekarang,this.form.rem1Lenrp_sekarang,this.form.rem2Lenrp_sekarang);">{RP_SEKARANG}</textarea>
+        </u> </span><br> <INPUT  disabled maxLength="3" size="3" value="400" name="rem1Lenrp_sekarang" id="lc0">
+        * Max 1500 characters 
+        <INPUT  disabled maxLength="3" size="3" value="4" name="rem2Lenrp_sekarang" id="e0">
+        * Max 20 Enters</td>
+    </tr>
+    <tr> 
+      <td height="15"></td>
+    </tr>
+    <tr> 
+      <td class="leftrighttop">HALAMAN 2:<span class="font_color"><br>
+        <textarea name="p_penunjang" cols="100" rows="15"  id="t3" onkeyup="textCounter(this.form.p_penunjang,this.form.rem1Lenp_penunjang,this.form.rem2Lenp_penunjang);">{P_PENUNJANG}</textarea>
+        </span><br> <INPUT  disabled maxLength="3" size="3" value="400" name="rem1Lenp_penunjang" id="lc3">
+        * Max 1500 characters 
+        <INPUT  disabled maxLength="3" size="3" value="4" name="rem2Lenp_penunjang" id="e3">
+        * Max 20 Enters </td>
+    </tr>
+    <tr> 
+      <td height="10" class="leftrightdown">&nbsp;</td>
+    </tr>
+    <tr> 
+      <td height="80" class="leftrightdown"> <table width="300"  align="left"  cellspacing="0">
+          <tr> 
+            <td align="center" valign="middle">Tgl : <!-- {TGL_PRINT} Jam {JAM_PRINT}  -->
+            </td>
+          </tr>
+          <tr> 
+            <td align="center" valign="middle">Dokter</td>
+          </tr>
+          <tr> 
+            <td align="center" valign="middle"><p>&nbsp;</p>
+              <p>Ttd</p>
+              <p>&nbsp;</p></td>
+          </tr>
+          <tr> 
+            <td align="center" valign="middle">{NAMA_DOKTER}</td>
+          </tr>
+          <tr> 
+            <td align="center" valign="middle">HP. {NOHP_DOC}/ Pager. {NOPAGER_DOC}</td>
+          </tr>
+        </table></td>
+    </tr>
+  </table>
+  <div align="center"><br>
+    <input name="cmd" type="submit" id="cmd" value="print hal.1" >
+    <input name="cmd" type="submit" id="cmd" value="print hal.2" >
+    <input name="cmd" type="submit" id="cmd" value="simpan" >
+	<input name="tutup" type="button" value="tutup"  onClick="window.close();">
+  </div>
+</form>
+</body>
+<!-- end r2k.html -->

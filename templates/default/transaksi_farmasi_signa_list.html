@@ -1,0 +1,84 @@
+<!-- start transaksi_farmasi_employee_list -->
+<link rel="STYLESHEET" type="text/css" href="assets/dhtmlx/codebase/dhtmlxgrid.css">
+<link rel="stylesheet" type="text/css" href="assets/dhtmlx/codebase/skins/dhtmlxgrid_dhx_skyblue.css">
+<script  src="assets/dhtmlx/codebase/dhtmlxcommon.js"></script>
+<script  src="assets/dhtmlx/codebase/dhtmlxgrid.js"></script>		
+<script  src="assets/dhtmlx/codebase/dhtmlxgridcell.js"></script>	
+<script  src="assets/dhtmlx/codebase/ext/dhtmlxgrid_start.js"></script>
+<script  src="assets/dhtmlx/codebase/ext/dhtmlxgrid_filter.js"></script>
+<script>
+	dhtmlx.skin = "dhx_skyblue";
+</script>
+<script type="text/javascript">
+function checkKey(e,val,f) {
+	var ank=e.charCode? e.charCode : e.keyCode;
+	if(ank==13) {
+		f.submit();
+	}	
+}
+
+function domo(){
+	jQuery(document).bind('keydown', 'esc',function (evt){window.close();});
+}
+
+jQuery(document).ready(domo);
+</script>
+<body onLoad="if(frm_main.ada.value=='') frm_main.kode.focus();">
+<h1>{title}</h1>
+<form method="get" id="frm_main" action="">
+<input type="hidden" name="mod" value="{mod}" />
+<input type="hidden" name="cmd" value="{cmd}" />
+<input type="hidden" name="dolist" value="t" />
+<input type="hidden" name="ada" value="{ada}" />
+<input type="hidden" name="ind" id="ind" value="{ind}" />
+<input type="hidden" name="rowid" id="rowid" value="{rowid}" />
+<table width="100%">
+  <tr>
+    <td class="label">{Nama Signa} [F2]</td>
+    <td><input  name="kode" type="text" id="kode" value="{vkode}" size="35" maxlength="5" onKeyPress="checkKey(event,this,this.form);" /></td>
+  </tr>
+</table>
+</form>
+
+<table class="dhtmlxGrid" gridHeight="auto" id="tblToGrid" imgpath="assets/dhtmlx/codebase/imgs/" style="width:100%;" lightnavigation="true">
+<thead>
+	<tr>
+	<th type="ro">{no}</th>
+		<th type="ro">{Kode Signa}</th>
+		<th type="ro">{Nama Signa}</th>
+      </tr>
+</thead>
+<tbody>
+	<!-- BEGIN DYNAMIC BLOCK: row -->
+	<tr id="{vno}" {selected}>
+		<td>{vno}</td>
+	  <td>{vkodesigna}</td>
+		<td>{vnamasigna}</td>
+	  </tr>
+	<!-- END DYNAMIC BLOCK: row -->
+</tbody>
+</table>
+<div class="tableFoot">{PREVNEXT}</div>
+
+<script>
+function domo(){
+	jQuery(document).bind('keydown', 'f2',function (evt){
+		document.getElementById('kode').focus();
+	});
+}
+
+jQuery(document).ready(domo);
+
+function doOnEnter(rowId, cellInd) {
+	var val = mygrid.cells(rowId,2).getValue();
+	var ind = document.getElementById('ind').value;
+	var rowid = document.getElementById('rowid').value;
+	window.opener.fill(val,ind,rowid);
+	window.close();
+}
+
+mygrid = new dhtmlXGridFromTable('tblToGrid');
+mygrid.attachHeader("#rspan,#text_search,#rspan");
+mygrid.attachEvent("onEnter", doOnEnter)
+</script>
+<!-- end transaksi_farmasi_employee_list -->

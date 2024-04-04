@@ -1,0 +1,39 @@
+<!-- start lap_bulanan_rawatjalan_excel.html -->
+<table  width="70%"    >
+  <thead>
+  
+  <tr align="center"  > 
+    <th width="17%" height="24" >No</th>
+    <th width="27%">{Tanggal}</th>
+    <th width="37%">{Hari} </th>
+    <th width="19%">{Jumlah_Poli}</th>
+    <th width="19%">{Jumlah_ugd}</th>
+    <th width="19%">{Jumlah_otc}</th>
+	</tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr > 
+    <td><div align="center">{VNO}</div></td>
+    <td>{Vtanggal}&nbsp;</td>
+    <td><div align="left">{Vhari}&nbsp;</div></td>
+    <td><div align="left">{Vjumlahpoli}</div></td>
+    <td><div align="left">{Vjumlahugd}</div></td>
+    <td><div align="left">{Vjumlahotc}</div></td>
+	</tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  <tr > 
+    <td colspan="3" align="right"><i>{Total}</i></td>
+    <td><div align="left">{Vtotalpoli}</div></td>
+    <td><div align="left">{Vtotalugd}</div></td>
+    <td><div align="left">{Vtotalotc}</div></td>
+	</tr>
+  <tr>
+    <td colspan="5" align="right"><i>{Total} Klinik + UGD</i></td>
+    <td>{VTOTKU}</td>
+  </tr>
+  <tr>
+    <td colspan="5" align="right"><i>{Total} Semua</i></td>
+    <td>{VTOTALL}</td>
+  </tr>
+  </thead>
+</table>
+<!-- End lap_bulanan_rawatjalan_excel.html -->

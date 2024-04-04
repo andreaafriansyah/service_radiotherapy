@@ -1,0 +1,375 @@
+<!-- START dash_grafik_pendapatan_biaya.html -->
+
+<style>
+	body { padding: 0; margin: 0; background:#F7F7F7 }
+	ul.tabbed	{ list-style: none; padding: 0; margin: 0; height: 24px; }
+	ul.tabbed li { float: left; font-family: Arial; }
+	ul.tabbed li a { display: block; padding: 8px 10px; border: 1px solid #F3F6FC; border-bottom: 1px solid #99BBE8; text-decoration: none; font-size: .9em; color: #45719D; text-shadow: 1px 1px 1px #fff; }
+	ul.tabbed li a.current { box-shadow: inset 0 1px 1px #ccc; border: 1px solid #99BBE8; border-bottom: 1px solid #fff; background: #fff; font-weight: bold; }
+	h1 { font: 1em Georgia, "Times New Roman", Times, serif; border-bottom: 1px dotted #ccc; padding: 0px 0; margin: 0px; margin-bottom: 5px; text-transform: capitalize; color:#45719D; }
+
+	.listing  { background: #DFE8F6; border: 1px solid #99BBE8; padding: 5px; margin: 0 5px; margin-bottom: 10px; border-collapse: collapse; text-align:left  }
+	.listing  table { color: #D0D0D0; border: 1px solid #99BBE8; color: #000; font: .7em Arial, Helvetica, sans-serif; background: #fff; margin-bottom: 5px; }
+	.listing  table th { border: 1px solid #AFC4D7; border-bottom: 2px solid #99BBE8; background: #D1DEEE url(images/interface/bar.gif) top left repeat-x; padding: 4px; text-transform: uppercase; padding: 8px; color: #45719D; vertical-align: middle;  }
+	.listing  table td { border-bottom: 1px solid #EDEDED; padding: 4px 8px; vertical-align: top; }
+	.listing  table td table { margin: 0; }
+</style>
+<div class="container">
+
+	<div class="pagetitle">
+        <div style="overflow: hidden; background: #DFE8F6; border-bottom: 1px solid #99BBE8; box-shadow: 0 2px 4px #ccc;">
+        	<h1 style="border-top: 1px solid #fff; padding: 8px 10px; margin: 0; font-weight: bold; font-size: .9em; font-family: Arial; color: #45719D;">{title}</h1>
+        </div>
+    </div>
+    
+	<div class="pagecontent">
+		<div style="padding: 0; background: #F3F6FC; border-bottom: 1px solid #99BBE8; box-shadow: inset 0 1px 4px #C2C2C2;">
+            
+            <div style="padding: 8px 10px; border-top: 1px solid #fff; font-size: .8em;">
+            	<div style="padding: 2px 0; font-family: Arial; float: right;">
+                <form name="ftampil" id="ftampil">
+                Perioda :{vbulan1} - {vbulan2} {vtahun}
+            	  <input type="button" name="btampil" id="btampil" value="Tampil" onclick="click_tampil();" />
+                  </form>
+                  <input type="hidden" name="activetab" id="activetab" value="kunpas" />
+                    <input type="hidden" name="valm1" id="valm1" value="{m1}" />
+                    <input type="hidden" name="valm2" id="valm2" value="{m2}" />
+                    <input type="hidden" name="valthn" id="valthn" value="{y}" />
+                    <input type="hidden" name="valpoli" id="valpoli" value="{poli}" />
+                </div>
+          <ul class="tabbed">
+                </ul>
+            </div>
+            
+    	</div>
+        
+    </div>
+    
+</div>
+
+
+<div class="container" style="padding: 20px;">
+<div class="form_tampil">
+<table align="center" cellpadding="0" cellspacing="0" border="0">
+<tr>
+	<td valign="top" width="50%" align="center">
+		<div id="div_chart1" >Retrieving Data please wait...</div>
+	</td>
+  	<td valign="top" align="center" width="50%">
+    	<div id="div_chart2">Retrieving Data please wait...</div>
+  	</td>
+</tr>
+<tr>
+	<td colspan="2"><br /><h1>Sales Vs Direct Cost</h1></td>
+</tr>
+<tr>
+	<td colspan="2">
+    	<table border=0>
+        	<tr>
+  				<td align="left" valign="top" width="35%">
+    				<div id="div_chart3" align="center">Retrieving Data please wait...</div>
+				</td>
+  				<td align="center" valign="top" width="15%">
+   					<iframe class="center" width="100%" height="250" scrolling="no" id="ichart4" name="ichart4" frameborder="0" marginheight="0" marginwidth="0" src="?mod=dash_grafik_pendapatan&cmd=generate_chart_margin_obat&image=iframe&m1={m1}&m2={m2}&y={y}">Content</iframe>
+    <!--div id="div_chart4" align="left"-->
+    <!--div id="div_chart4" align="left">
+    <img id="imgchart4" src="?mod=dash_grafik_pendapatan&cmd=generate_chart_margin_obat&image=yes&m1={m1}&m2={m2}&y={y}" border=0></div-->
+    <!--div style="padding: 8px 10px; border-top: 1px solid #fff; font-size: .8em;">(transaksi apotek dan pemberian di ruangan)</div-->
+  				</td>
+  				<td align="left" valign="top" width="35%">
+    				<div id="div_chart5" align="center">Retrieving Data please wait...</div>
+				</td>
+  				<td align="left" valign="top" width="15%">
+  					<iframe class="center" width="100%" height="250" scrolling="no" id="ichart6" name="ichart6" frameborder="0" marginheight="0" marginwidth="0" src="?mod=dash_grafik_pendapatan&cmd=generate_chart_margin_tindakan&image=iframe&m1={m1}&m2={m2}&y={y}">Content</iframe>
+    				<!--div id="div_chart6" align="left">Retrieving Data please wait...</div-->
+  				</td>
+			</tr>
+            <tr>
+              <td align="center" valign="top" style="padding-top:15px" width="35%">
+                <div id="div_chart7" align="center">Retrieving Data please wait...</div>
+              </td>
+              <td align="center" valign="top" style="padding-top:15px" width="15%">
+                <!-- div id="div_chart8" align="center"> </div -->
+                <iframe class="center" width="100%" height="250" scrolling="no" id="ichart8" name="ichart8" frameborder="0" marginheight="0" marginwidth="0" src="?mod=dash_grafik_pendapatan&cmd=generate_chart_margin_operasi&image=iframe&m1={m1}&m2={m2}&y={y}">Content</iframe>
+              </td>
+              <td align="center" valign="top" style="padding-top:15px" width="35%">
+                <div id="div_chart9" align="center">Retrieving Data please wait...</div>
+              </td>
+              <td align="center" valign="top" style="padding-top:15px" width="15%">
+              <iframe class="center" width="100%" height="250" scrolling="no" id="ichart10" name="ichart10" frameborder="0" marginheight="0" marginwidth="0" src="?mod=dash_grafik_pendapatan&cmd=generate_chart_margin_visite&image=iframe&m1={m1}&m2={m2}&y={y}">Content</iframe>
+                <!--div id="div_chart10" align="left">Retrieving Data please wait...</div-->
+              </td>
+			</tr>
+		</table>
+	</td>
+</tr>
+<tr>
+	<td colspan="2"><br /><h1>Sales Trend by Category</h1></td> 
+</tr>
+<tr>
+	<td colspan="2" width="100%">
+        <table border="0" width="100%">
+            <tr>
+                <td align="center" valign="top" style="padding-top:15px" width="33%"><div id="div_chart11" align="center">Retrieving Data please wait...</div></td>
+                <td align="center" valign="top" style="padding-top:15px" width="34%"><div id="div_chart12" align="center">Retrieving Data please wait...</div></td>
+                <td align="center" valign="top" style="padding-top:15px" width="33%"><div id="div_chart13" align="left">Retrieving Data please wait...</div></td>
+            </tr>
+        </table>
+    </td>
+</tr>
+
+</table>
+</div>
+</div>
+<script>
+
+FusionCharts.setCurrentRenderer('javascript');
+//
+
+//generate create awal ===========================================================
+function gen_chart1(m1,m2,y,poli,kosong){
+	var class_chart1 = new FusionCharts("assets/dash/FusionChartsSuiteEval/FusionCharts XT/Charts/MSCombi2D.swf", "classid_chart1", "98%", "300", "0", "1");
+	if(kosong=='t'){
+		class_chart1.setDataXML("<chart></chart>");
+		class_chart1.render("div_chart1");
+	}else{
+		$.post('?mod=dash_grafik_pendapatan&cmd=generate_chart1_biaya',{m1:m1,m2:m2,y:y,poli:poli },
+			function(data) {
+				var hasil = $.evalJSON(data);
+				if(hasil[0].status=='1'){
+					class_chart1.setDataXML(hasil[1].chart1);
+					class_chart1.render("div_chart1");
+				}
+			}
+		);
+	}
+	if( navigator.userAgent.search(/MSIE/)<0 && !isJSRenderer(class_chart1) ) 
+	FusionCharts.printManager.enabled(true);
+}
+
+function gen_chart2(m1,m2,y,poli,kosong){
+	var class_chart2 = new FusionCharts("assets/dash/FusionChartsSuiteEval/FusionCharts XT/Charts/Doughnut2D.swf", "classid_chart2", "98%", "300", "0", "1");
+	if(kosong=='t'){
+		class_chart2.setDataXML("<chart></chart>");
+		class_chart2.render("div_chart2");
+	}else{
+		$.post('?mod=dash_grafik_pendapatan&cmd=generate_chart2_sales',{m1:m1,m2:m2,y:y,poli:poli },
+			function(data) {
+				var hasil = $.evalJSON(data);
+				if(hasil[0].status=='1'){
+        //alert(hasil[1].chart2);
+					class_chart2.setDataXML(hasil[1].chart2);
+					class_chart2.render("div_chart2");
+				}
+			}
+		);
+	}
+	if( navigator.userAgent.search(/MSIE/)<0 && !isJSRenderer(class_chart2) ) 
+	FusionCharts.printManager.enabled(true);
+}
+
+function gen_chart3(m1,m2,y,poli,kosong){
+	var class_chart1 = new FusionCharts("assets/dash/FusionChartsSuiteEval/FusionCharts XT/Charts/MSCombi2D.swf", "classid_chart3","98%","250", "0", "1");
+	if(kosong=='t'){
+		class_chart1.setDataXML("<chart></chart>");
+		class_chart1.render("div_chart3");
+	}else{
+		$.post('?mod=dash_grafik_pendapatan&cmd=generate_chart3_obat',{m1:m1,m2:m2,y:y,poli:poli },
+			function(data) {
+				var hasil = $.evalJSON(data);
+				if(hasil[0].status=='1'){
+					class_chart1.setDataXML(hasil[1].chart3);
+					class_chart1.render("div_chart3");
+				}
+			}
+		);
+	}
+	if( navigator.userAgent.search(/MSIE/)<0 && !isJSRenderer(class_chart1) ) 
+	FusionCharts.printManager.enabled(true);
+}
+
+function mygen_chart(tipe,chartid,w,h,mydataurl,m1,m2,y,poli,kosong){
+	var class_chart0 = new FusionCharts("assets/dash/FusionChartsSuiteEval/FusionCharts XT/Charts/"+tipe, "classid_"+chartid, w, h, "0", "1");
+	if(kosong=='t'){
+		class_chart0.setDataXML("<chart></chart>");
+		class_chart0.render("div_"+chartid);
+	}else{
+		$.post(mydataurl,{m1:m1,m2:m2,y:y,poli:poli },
+			function(data) {
+				var hasil = $.evalJSON(data);
+				if(hasil[0].status=='1'){
+        //alert(hasil[1].chart2);
+					class_chart0.setDataXML(hasil[1].chart0);
+					class_chart0.render("div_"+chartid);
+				}
+			}
+		);
+	}
+	if( navigator.userAgent.search(/MSIE/)<0 && !isJSRenderer(class_chart0) ) 
+	FusionCharts.printManager.enabled(true);
+}
+
+
+
+//update chartnya ============================================================
+function upgen_chart1(m1,m2,y,poli,kosong){
+	var chartReference1 = FusionCharts("classid_chart1");
+    if(kosong=='t'){
+		chartReference1.setDataXML("<chart></chart>");
+	}else{
+		$.post('?mod=dash_grafik_pendapatan&cmd=generate_chart1_biaya',{m1:m1,m2:m2,y:y,poli:poli },
+			function(data) {
+				var hasil = $.evalJSON(data);
+				if(hasil[0].status=='1'){
+					chartReference1.setDataXML(hasil[1].chart1);
+				}
+			}
+		);
+	}
+}
+
+function upgen_chart2(m1,m2,y,poli,kosong){
+	var chartReference2 = FusionCharts("classid_chart2");
+	if(kosong=='t'){
+		chartReference2.setDataXML("<chart></chart>");
+	}else{
+		$.post('?mod=dash_grafik_pendapatan&cmd=generate_chart2_sales',{m1:m1,m2:m2,y:y,poli:poli },
+			function(data) {
+				var hasil = $.evalJSON(data);
+				if(hasil[0].status=='1'){
+					chartReference2.setDataXML(hasil[1].chart2);
+				}
+			}
+		);
+	}
+}
+
+function upgen_chart3(m1,m2,y,poli,kosong){
+	var chartReference1 = FusionCharts("classid_chart3");
+    if(kosong=='t'){
+		chartReference1.setDataXML("<chart></chart>");
+	}else{
+		$.post('?mod=dash_grafik_pendapatan&cmd=generate_chart3_obat',{m1:m1,m2:m2,y:y,poli:poli },
+			function(data) {
+				var hasil = $.evalJSON(data);
+				if(hasil[0].status=='1'){
+					chartReference1.setDataXML(hasil[1].chart3);
+				}
+			}
+		);
+	}
+}
+
+function myupgen_chart(chartid,mydataurl,m1,m2,y,poli,kosong){
+	var chartReference2 = FusionCharts("classid_"+chartid);
+	if(kosong=='t'){
+		chartReference2.setDataXML("<chart></chart>");
+	}else{
+		$.post(mydataurl,{m1:m1,m2:m2,y:y,poli:poli },
+			function(data) {
+				var hasil = $.evalJSON(data);
+				if(hasil[0].status=='1'){
+					chartReference2.setDataXML(hasil[1].chart0);
+				}
+			}
+		);
+	}
+}
+
+function myupgen_image(chartid,mydataurl,m1,m2,y,poli,kosong)
+{
+  document.getElementById('img'+chartid).src = mydataurl + '&image=yes&m1='+m1+'&m2='+m2+'&y='+y+'&rnd='+ Math.random() +'dummy=.png';
+  //$('#img'+chartid).src = '?mod=dash_grafik_pendapatan&cmd=generate_chart_margin_obat&image=yes&m1='+m1+'&m2='+m2+'&y='+y;
+}
+
+
+
+//fungsi ganti bulan
+function click_tampil()
+{
+	var m1 = parseInt($('#m1').val());
+	var m2 = parseInt($('#m2').val());
+	var y  = $('#y').val();
+	//cek dulu kalo m1 lebih gede maka gak bisa
+	if(m1>m2){
+		alert('Pilihan bulan 1 tidak boleh lebih besar dari bulan 2');
+		return false;
+	}
+	//update var buat kepentingan ganti tab di chart 2
+	$('#valm1').val(m1);
+	$('#valm2').val(m2);
+	$('#valthn').val(y);
+	poli = $('#valpoli').val();
+	//inisialisasi chart 1
+	upgen_chart1(m1,m2,y,'','f');
+	upgen_chart2(m1,m2,y,'','f');
+	upgen_chart3(m1,m2,y,'','f');
+
+	//myupgen_image('chart4','?mod=dash_grafik_pendapatan&cmd=generate_chart_margin_obat',m1,m2,y,'','f');
+
+	//myupgen_chart('chart4','?mod=dash_grafik_pendapatan&cmd=generate_chart_margin_obat',m1,m2,y,'','f');
+	document.getElementById('ichart4').src = '?mod=dash_grafik_pendapatan&cmd=generate_chart_margin_obat&image=iframe&m1='+m1+'&m2='+m2+'&y='+y+'&rnd='+Math.random();
+
+	myupgen_chart('chart5','?mod=dash_grafik_pendapatan&cmd=generate_chart_tindakan',m1,m2,y,'','f');
+	//myupgen_chart('chart6','?mod=dash_grafik_pendapatan&cmd=generate_chart_margin_tindakan',m1,m2,y,'','f');
+	document.getElementById('ichart6').src = '?mod=dash_grafik_pendapatan&cmd=generate_chart_margin_tindakan&image=iframe&m1='+m1+'&m2='+m2+'&y='+y+'&rnd='+Math.random();
+	
+	myupgen_chart('chart7','?mod=dash_grafik_pendapatan&cmd=generate_chart_operasi',m1,m2,y,'','f');
+	//myupgen_chart('chart8','?mod=dash_grafik_pendapatan&cmd=generate_chart_margin_operasi',m1,m2,y,'','f');
+	//myupgen_image('chart8','?mod=dash_grafik_pendapatan&cmd=generate_chart_margin_operasi',m1,m2,y,'','f');
+	document.getElementById('ichart8').src = '?mod=dash_grafik_pendapatan&cmd=generate_chart_margin_operasi&image=iframe&m1='+m1+'&m2='+m2+'&y='+y+'&rnd='+Math.random();
+
+	myupgen_chart('chart9','?mod=dash_grafik_pendapatan&cmd=generate_chart_visite',m1,m2,y,'','f');
+	//myupgen_chart('chart10','?mod=dash_grafik_pendapatan&cmd=generate_chart_margin_other',m1,m2,y,'','f');
+	document.getElementById('ichart10').src = '?mod=dash_grafik_pendapatan&cmd=generate_chart_margin_visite&image=iframe&m1='+m1+'&m2='+m2+'&y='+y+'&rnd='+Math.random();
+
+	myupgen_chart('chart11','?mod=dash_grafik_pendapatan&cmd=generate_chart_lab',m1,m2,y,'','f');
+	myupgen_chart('chart12','?mod=dash_grafik_pendapatan&cmd=generate_chart_rad',m1,m2,y,'','f');
+	myupgen_chart('chart13','?mod=dash_grafik_pendapatan&cmd=generate_chart_kamar',m1,m2,y,'','f');
+
+}
+
+
+//inisialisasi chart 1
+gen_chart1({m1},{m2},{y},'{poli}','f');
+gen_chart2({m1},{m2},{y},'{poli}','f');
+gen_chart3({m1},{m2},{y},'{poli}','f');
+
+//mygen_chart('../../FusionWidgets XT/Charts/Thermometer.swf','chart4',400,300,'?mod=dash_grafik_pendapatan&cmd=generate_chart_margin_obat',{m1},{m2},{y},'{poli}','f');
+
+mygen_chart('MSCombi2D.swf','chart5','98%',250,'?mod=dash_grafik_pendapatan&cmd=generate_chart_tindakan',{m1},{m2},{y},'{poli}','f');
+//mygen_chart('Doughnut2D.swf','chart6','98%',250,'?mod=dash_grafik_pendapatan&cmd=generate_chart_margin_tindakan',{m1},{m2},{y},'{poli}','f');
+
+mygen_chart('MSCombi2D.swf','chart7','98%',250,'?mod=dash_grafik_pendapatan&cmd=generate_chart_operasi',{m1},{m2},{y},'{poli}','f');
+//mygen_chart('Doughnut2D.swf','chart8',200,300,'?mod=dash_grafik_pendapatan&cmd=generate_chart_margin_operasi',{m1},{m2},{y},'{poli}','f');
+
+mygen_chart('MSCombi2D.swf','chart9','98%',250,'?mod=dash_grafik_pendapatan&cmd=generate_chart_visite',{m1},{m2},{y},'{poli}','f');
+//mygen_chart('Doughnut2D.swf','chart10','98%',250,'?mod=dash_grafik_pendapatan&cmd=generate_chart_margin_other',{m1},{m2},{y},'{poli}','f');
+
+
+
+mygen_chart('MSCombi2D.swf','chart11','98%',250,'?mod=dash_grafik_pendapatan&cmd=generate_chart_lab',{m1},{m2},{y},'{poli}','f');
+mygen_chart('MSCombi2D.swf','chart12','98%',250,'?mod=dash_grafik_pendapatan&cmd=generate_chart_rad',{m1},{m2},{y},'{poli}','f');
+mygen_chart('MSCombi2D.swf','chart13','98%',250,'?mod=dash_grafik_pendapatan&cmd=generate_chart_kamar',{m1},{m2},{y},'{poli}','f');
+
+
+
+/***
+var dataString ='<chart manageResize="1" upperLimit="100" lowerLimit="0" tickMarkDistance="5" numberSuffix="%">\n\
+  <value>32</value>\n\
+</chart>'; 
+            var chart = new FusionCharts("assets/dash/FusionChartsSuiteEval/FusionWidgets XT/Charts/Cylinder.swf", "chart4", "150", "200", "0", "1" );
+            chart.setXMLData( dataString );
+            chart.render("div_chart4");
+***/
+
+
+FusionCharts.addEventListener (
+FusionChartsEvents.PrintReadyStateChange ,
+function (identifier, parameter) {
+	if(parameter.ready) {
+		//alert("Chart is now ready for printing.");
+	}
+});
+</script>
+<!-- END dash_grafik_pendapatan_biaya.html -->

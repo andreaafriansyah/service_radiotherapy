@@ -1,0 +1,79 @@
+<!-- START list_settlement_piutang_dokter.html -->
+<div class="general-container">
+
+    <!-- BEGIN DYNAMIC BLOCK: search -->
+    <form method="get" class="forms" name="form1" id="form1">
+        <header>{TITLE}</header>
+        <input type="hidden" name="mod" id="mod" value="piutang_dokter" />
+        <input type="hidden" name="cmd" id="cmd" value="list_settlement_piutang_dokter" />
+        <input type="hidden" name="xls" id="xls" />
+        <div class="padding-10 form-bg">
+            <fieldset class="fth">
+                <div>
+                    <label class="float-fix">{PERIODE}</label>
+                    <input class="float" style="width: 30%" type="text" name="tgl1" id="tgl1" maxlength="10" value="{VTGL1}" readonly="readonly" /> 
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+                    <span class="float" style="margin: 5px 10px;">S/D</span>
+                    <input class="float" style="width: 30%" type="text" name="tgl2" id="tgl2" maxlength="10" value="{VTGL2}" readonly="readonly" /> 
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl2', 'dd-mm-y')"></span>
+                </div>
+            </fieldset>
+            <fieldset class="trd">
+                <div>
+                    <label>{DOKTER}</label>
+                    {CBDOC}
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <div class="left">
+                <input class="btn btn-default" type="button" value="{ADDSETTLE}" onclick="window.location.replace('?mod=piutang_dokter&cmd=proses_settlement_piutang_dokter')" />
+                <input class="btn btn-default" type="button" value="Simpan Ke Excel" onclick="form1.xls.value='yes'; form1.submit();"  />
+            </div>
+            <input class="btn btn-primary" type="button" value="{CARI}" onclick="form1.xls.value=''; form1.submit();" />
+        </footer>
+    </form>
+    <!-- END DYNAMIC BLOCK: search -->
+
+    <table style="width: 100%;" class="typ1 strp">
+        <thead>
+            <tr>
+                <th width="10%">{TGL}</th>
+                <th width="20%">{DOKTER}</th>
+                <th width="10%">{NOMINAL}</th>
+                <th width="20%">{KET}</th>
+                <th width="20%">{USER}</th>
+                <th width="5%"></th>
+            </tr>
+        </thead>
+        <tbody>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr>
+                <td align="center">{VTGL}</td>
+                <td>{VDOKTER}</td>
+                <td align="right">{VNOMINAL}</td>
+                <td>{VKET}</td>
+                <td>{VUSER}</td>
+                <td align="center">
+                    <img src='images/mark1.gif' style='cursor: pointer;' onclick='delete_settle({VPDSID}, {VGLTID});' /> &nbsp;
+                    <img src="images/documents.gif" style="cursor: pointer;" title="Preview Jurnal" onclick="NewWindow('print.php?mod=accounting_noheader&__submenu=1&cmd=detail_jurnal_print&print=yes&bpbid=0&gltid={VGLTID}&duedate=none','print_detail','800','600','yes');return false;" />
+                </td>
+            </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+        <tfoot><tr><td colspan="6" class="paging">{PREVNEXT}</td></tr></tfoot>
+    </table>
+
+</div>
+
+<script type="text/javascript">
+    function delete_settle(pdsid, gltid){
+        if(confirm('Data Settlement Akan dihapus ?')){
+            window.location.replace('?mod=piutang_dokter&cmd=delete_settlement_piutang_dokter&pdsid='+pdsid+'&gltid='+gltid);
+        }
+
+        return false;
+    }
+</script>
+
+<!-- END list_settlement_piutang_dokter.html -->

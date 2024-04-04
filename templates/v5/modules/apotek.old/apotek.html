@@ -1,0 +1,312 @@
+<!-- Bread crumb is created dynamically -->
+<style>
+	body { overflow: hidden; }
+	.prescription-contaner { background: #FFF; position: fixed; top: 105px; bottom: 50px; left: 22px; right: 15px; overflow: hidden; border: 1px solid #CCC; border-radius: 2px; box-shadow: 0 0 2px rgba(0,0,0,.08); }
+	.container-header { clear: both; height: 60px; border-bottom: 1px solid #dfdfdf; overflow: hidden; }
+	.container-selector { float: left; width: 100%; overflow: hidden; padding: 5px}
+	.container-information { background: #FFF; border-left: 1px solid #CCC; position: absolute; width: 25%; right: 0; bottom: 54px; top: 0; overflow: hidden; }
+	#detailPasien small { font-size: .7em }
+	.smart-form .label { line-height: 3px; font-size: .8em;	}
+	.smart-form select.input-sm, .smart-form input.input-sm { height: 23px; line-height: 1px;	}
+	.smart-form .select i { top: 7px; box-shadow: unset;	}
+</style>
+<!-- Layout Start -->
+
+<!-- LAYOUT TEST -->
+<div class="prescription-contaner">
+
+	<div class="container-header">
+
+		<div>
+			<input type="hidden" name="asal" id="asal" value="{V_ASAL}">
+			<input type="hidden" name="firm_id" id="firm_id" value="{V_FIRM_ID}">
+			<input type="hidden" name="hcid" id="hcid" value="{V_HCID}">
+			<input type="hidden" name="rm_peg" id="rm_peg" value="{V_RM_PEG}">
+
+			<div id="detailPasien" class="margin-top-5"></div>
+		</div>
+
+		<div style="position: absolute; right:0; margin: 8px 5px; ">
+			<!-- POPUP DAILY DOSE RAWAT INAP  -->
+			<a onClick="window.open('templates/v5/modules/apotek/?cmd=chooseDailyDose&tipe=rawin','dailyDose','width=1000,height=600')" class="btn btn-sm btn-success">
+				Daily Dose RI
+			</a>
+
+			<!-- POPUP DAILY DOSE RAWAT JALAN  -->
+			<a onClick="window.open('templates/v5/modules/apotek/?cmd=chooseDailyDoseRJ&tipe=rajal','dailyDose','width=1000,height=600')" class="btn btn-sm btn-warning">
+				Resep RJ
+			</a>
+
+			<a id="ORDER" class="btn btn-sm btn-danger" data-placement="top" data-original-title="Entry ???" data-toggle="modal" data-target="#entryModal">
+				<i class="fa fa-edit"></i>
+			</a> 
+		</div>
+
+	</div>
+	
+	<div class="container-selector">
+		
+		<!-- Left Side Start -->
+
+		<div class="row smart-form">
+			<section class="col-xs-3 col-sm-3 col-lg3">
+				<label class="label">Bagian</label>
+				<label class="select"> {CBBAGIAN} <i></i></label>
+			</section>
+
+			<section class="col col-xs-3 col-sm-3 col-lg3">
+				<label class="label">Dokter</label>
+				<label class="input">
+					<input type="hidden" name="dr_id" id="dr_id">
+					<input type="text" size="35" name="dokter" id="dokter" placeholder="Ketik nama dokter disini" class="input-sm">
+				</label>
+			</section>
+
+			<section class="col col-xs-3 col-sm-3 col-lg3">
+				<label class="label">Tanggal Penjualan</label>
+				<label class="input">
+					<strong id="lbl_tgljual">{TGLJUAL}</strong>
+				</label>
+			</section>
+
+			<section class="col col-xs-3 col-sm-3 col-lg3">
+				<label class="label">
+					Tanggal Resep
+					<span class="pull-right">
+						<a href="javascript:void(0);" class="btn btn-warning btn-xs fa fa-info" title="Info" onclick="$('.span_info').toggle('slow');"><i></i></a>
+						<a href="javascript:void(0);" class="btn btn-info btn-xs fa fa-question" title="Info" onclick="$('.span_info').toggle('slow');"><i></i></a>
+					</span>
+				</label>
+				<label class="input">
+					<strong id="lbl_tglresep">{TGLRESEP}</strong>
+					<input name="tgl_resep" type="text" id="tgl_resep" value="{TGLRESEP}" style='display:none;'>
+				</label>
+			</section>
+		</div>
+
+		<div class="clearfix"></div>
+
+		<section id="widget-grid" style="overflow-x: scroll;">
+			<span class="span_info" style="position: absolute; margin-top: -18px; display: none;">
+				<b style="font-size: .8em; color: red;">** Note:</b>
+				<font size="1"> ( resep baru: F2 , tambah item: CTRL+Enter , tambah item racikan: CTRL+Insert , hapus: CTRL+Backspace, save: F7 ) </font>
+			</span>
+
+			<!-- Detail Resep -->
+			<div id="detailResep"></div>
+			<!-- Detail Resep -->
+		</section>
+
+		<!-- Left Site End -->
+
+	</div>
+
+
+	<!--div class="container-information"-->
+
+		<!-- Right Side Start -->
+
+	
+		<!-- Right Side End -->
+
+	<!--/div-->
+
+	<div style="clear: both; overflow: hidden; position: absolute; bottom: 0; width: 100%; background: #F5F7FA; border-top: 1px solid #CCC;">
+		<div style="width: 80%; float: left;">
+		
+			<div style="float: left; width: 25%;">
+				<div style="padding: 10px;">
+					<div id="totalR" style="float: right;">0</div>Total R/ :
+				</div>
+			</div>
+			<div style="float: left; width: 25%;">
+				<div style="padding: 10px;">
+	 				<div id="totalTuslah" style="float: right;">0</div>Total Embalase :
+				</div>
+			</div>
+			<div style="float: left; width: 25%;">
+				<div style="padding: 10px;">
+	 				<div id="totalJamin" style="float: right;">0</div>Total Jaminan :
+				</div>
+			</div>
+			<div style="float: left; width: 25%;">
+				<div style="padding: 10px;">
+	 				<div id="totalBayar" style="float: right;">0</div>Total Bayar :
+				</div>
+			</div>
+
+		</div>
+		<div style="width: 20%; float: left; margin-top: 3px;">
+				<!--input type="button" name="btnSave" id="btnSave" value="{{Simpan Resep}}" class="pull-right btn btn-primary" style="margin-right: 3px;" /-->
+				<button type="button" class="pull-right btn btn-sm btn-primary" name="btnSave" id="btnSave" style="margin-right: 3px;">
+				  <i class="fa fa-medkit"></i> {{Simpan Resep}}
+				</button>
+		</div>
+	</div>
+
+
+</div>
+<!-- LAYOUT TEST -->
+
+<!-- Layout End -->
+
+<!-- modal untuk cari pasien -->
+
+<div class="modal fade" id="myModal" tabindex="-1" role="dialog" aria-labelledby="myModal" aria-hidden="true">
+	<div class="modal-dialog modal-xl">
+		<div class="modal-content padding-15">
+			<div class="modal-body"></div>
+		</div>
+	</div>
+</div>
+
+<!-- modal untuk cari pasien -->
+
+
+
+<div class="modal fade" id="myModalLoading" tabindex="-1" role="dialog" aria-labelledby="myModalLoading" aria-hidden="true">
+	<div class="modal-dialog">
+		<div class="modal-content"></div>
+	</div>
+</div>
+
+<template id="tplDel">
+	<a class="btn btn-default btn-xs" class="btn btn-default btn-xs" id="callDel">
+		<i class="fa fa-times"></i>
+	</a>
+</template>
+
+<!-- MODAL TEMPLATE LOADING -->
+<template id="tplModalLoading">
+	<center>
+		<div class="ajax-loading-animation"><i class="fa fa-refresh fa-spin fa-5x fa-white-large-transparent80"></i></div>
+	</center>
+</template>
+
+<!-- LOAD JS FILE -->
+<script>
+
+var _PATH = '{_PATH}';
+var _JWT = '{_JWT}';
+var _PID = '{_PID}';
+var _MDL = '{_MDL}';
+var _REGPID = '{_REGPID}';
+var _REGNUM = '_REGNUM';
+var _ISBACK = '{_ISBACK}';
+var _MODE = '{_MODE}';
+var _KODE_TRANS = '{_KODE_TRANS}';
+var _KODE_TRANS_DAILY = '';
+
+</script>
+
+
+<script src='{RELPATH}/js/plugin/datatables/dataTables.keyTable.min.js'></script>
+
+<script src='{RELPATH}/js/plugin/jexcel/dist/js/jquery.jexcel.js?v={randomId}'></script>
+
+<script src='{RELPATH}/js/plugin/jexcel/dist/js/jquery.jdropdown.js?v={randomId}'></script>
+<link rel="stylesheet" href="{RELPATH}/js/plugin/jexcel/dist/css/jquery.jdropdown.css" type="text/css" />
+
+
+<link rel="stylesheet" href="{RELPATH}/js/plugin/jexcel/dist/css/jquery.jexcel.css" type="text/css" />
+
+<link rel="stylesheet" href="{RELPATH}/css/jquery-ui.min.css" type="text/css" />
+
+<!--
+<script src='{RELPATH}/js/plugin/chosen/chosen.jquery.min.js'></script>
+<link rel="stylesheet" href="{RELPATH}/js/plugin/chosen/chosen.min.css" type="text/css" />
+-->
+
+
+<script>
+
+	//=======INIT GRID=========
+	var list_satuan_racikan = [];
+
+	var signa = {VSIGNA};
+
+	var waktuberi = ['Pagi', 'Siang', 'Sore', 'Malam'];
+
+	var waktuberi_all = [{'id':'Pa','value':'Pa'},{'id':'Si','value':'Si'},{'id':'So','value':'So'},{'id':'Ma','value':'Ma'},{'id':'Pa,So','value':'Pa,So'},{'id':'Pa,Si,So','value':'Pa,Si,So'},{'id':'Pa,Ma','value':'Pa,Ma'},{'id':'Pa,Si,Ma','value':'Pa,Si,Ma'}];
+
+	var acdc = [{'id':'AC','value':'AC (SBLM MAKAN)'},{'id':'DC','value':'DC (SAAT MAKAN)'},{'id':'PC','value':'PC (STLH MAKAN)'}];
+
+	var instruksi = {VINSTRUKSI};
+
+  //=============ATURAN PERUBAHAN TABLE RESEP==============
+  //KOLOM pertama (No) adalah hidden untuk kode_brg
+  //bila merubah urutan kolom maka width kolom hrs disesuaikan juga di .js index_grid
+  //kolom A-E (satuan) jgn dirubah
+	//Header kolom Resep, simpen disini krn hrs bisa replace judul
+	var hdr = [
+        									'{{hidden data}}', //A
+                          '{{Dijamin}}', //B
+                          '{{Nama Obat}}', //C
+                          '{{Jml}}', //D
+                          '{{Satuan}}', //E
+                          '{{Harga Jual}}',
+                          '{{Tuslah}}',
+                          '{{Subtotal}}',
+                          '{{Signa}}',
+                          '<i>{{Satuan<br>Beri}}</i>',
+                          '{{Waktu<br>Pemberian}}',
+                          '{{AC/DC/PC}}',
+                          '{{Instruksi <br>Tambahan}}'
+        ];
+
+
+
+</script>
+
+<script src="{RELPATH}/modules/apotek/apotek.js?v={randomId}"></script>
+
+<script type="text/javascript">
+
+
+
+</script>
+
+<style type="text/css">
+.custom-dialog {
+  position:absolute;
+  top:50% !important;
+  transform: translate(0, -50%) !important;
+  -ms-transform: translate(0, -50%) !important;
+  -webkit-transform: translate(0, -50%) !important;
+  margin:auto 5%;
+  width:90%;
+  height:80%;
+}
+.custom-content {
+  min-height:100%;
+  position:absolute;
+  top:0;
+  bottom:0;
+  left:0;
+  right:0; 
+}
+.custom-body {
+  position:absolute;
+  top:45px;
+  bottom:45px;
+  left:0;
+  right:0;
+  overflow-y:auto;
+}
+.custom-footer {
+  position:absolute;
+  bottom:0;
+  left:0;
+  right:0;
+}
+
+
+
+.jexcel > div > table > tbody > tr > td.readonly
+{
+    color:black
+}
+
+
+</style>
+<!-- end row -->

@@ -1,0 +1,34 @@
+<script type="text/javascript">
+  function reset()
+  {
+    if (confirm('Anda Yakin Akan Mereset Antrian Panggil ?')) {
+      $.post('?mod=ant_awal&cmd=reset_antrian&');
+    }
+  }
+  function setAutoRefreshList(awal)
+  {
+    setTimeout(function(){
+      window.location.reload();
+    },8000);
+  }
+  $(document).ready(function () {
+    setAutoRefreshList(0);
+  });
+</script>
+<table width="100%" class="typ1 strp">
+  <thead>
+    <tr style="color:#000000;font-weight: bold; background:#dfe8f6;">
+      <td align="center">LIST PANGGILAN</td>
+    </tr>
+    <tr style="color:#000000;font-weight: bold; background:#dfe8f6;">
+      <td align="center"><input type="button" class="btn btn-default" value="RESET" name="reset" onclick="reset();" id="reset" style="background-color: red;color: white" /></td>
+    </tr>
+  </thead>
+  <tbody>
+    <!-- BEGIN DYNAMIC BLOCK: antrian -->    
+    <tr>
+      <td>{ANT}</td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: antrian -->
+  </tbody>
+</table>

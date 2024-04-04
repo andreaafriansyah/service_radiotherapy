@@ -1,0 +1,552 @@
+<!-- start patient_form_catper_window_ok -->
+<script type="text/javascript" src="assets/scripts/elastic.js"></script>
+
+    <script>
+        var tl;
+        function onLoad() {
+            var eventSource = new Timeline.DefaultEventSource(0);
+            
+            var theme = Timeline.ClassicTheme.create();
+            //Timeline.ThemeName = 'dark-theme';
+            //timeline.className = ' dark-theme';
+
+            theme.event.bubble.width = 400;
+            theme.event.bubble.height = 300;
+
+
+            var d = Timeline.DateTime.parseGregorianDateTime("{TGL}");
+            var bandInfos = [
+            /**
+                Timeline.createBandInfo({
+                    width:          "80%", 
+                    intervalUnit:   Timeline.DateTime.HOUR, 
+                    intervalPixels: 35,
+                    date:           d,
+                    timeZone:       +7,
+                    theme:          theme,
+                    layout:         'original'  // original, overview, detailed
+                }),
+            **/
+                Timeline.createBandInfo({
+                    width:          "90%", 
+                    intervalUnit:   Timeline.DateTime.DAY, 
+                    intervalPixels: 100,
+                    date:           d,
+                    eventSource:    eventSource,
+                    timeZone:       +7,
+                    theme:          theme,
+                    layout:         'original'  // original, overview, detailed
+                }),
+                Timeline.createBandInfo({
+                    width:          "10%", 
+                    intervalUnit:   Timeline.DateTime.YEAR, 
+                    intervalPixels: 400,
+                    date:           d,
+                    timeZone:       +7,
+                    theme:          theme,
+                    layout:         'original'  // original, overview, detailed
+                })
+
+            ];
+
+            bandInfos[1].syncWith = 0;
+            //bandInfos[2].syncWith = 1;
+            
+            tl = Timeline.create(document.getElementById("tl"), bandInfos, Timeline.HORIZONTAL);
+            // stop browser caching of data during testing...
+            tl.loadJSON("{JSON}&"+ (new Date().getTime()), function(json, url) {
+                eventSource.loadJSON(json, url);
+            });
+
+
+            //themeSwitch();
+        }
+
+        var resizeTimerID = null;
+
+        function onResize() {
+            if (resizeTimerID == null) {
+                resizeTimerID = window.setTimeout(function() {
+                    resizeTimerID = null;
+                    tl.layout();
+                }, 500);
+            }
+        }
+
+
+    function themeSwitch(){
+      var timeline = document.getElementById('tl');   
+      timeline.className = (timeline.className.indexOf('dark-theme') != -1) ? timeline.className.replace('dark-theme', '') : timeline.className += ' dark-theme';
+      
+    }
+
+    //============ASSIGN BODY ONLOAD
+    document.getElementById("mybody").onload=onLoad;
+    document.getElementById("mybody").onresize=onResize;
+
+    </script>
+
+
+
+
+
+<style type="text/css">
+    
+    #switch_theme{margin-left:2em; cursor:pointer; background:#eee; padding:4px 6px; width:120px; text-align:center; font-weight:bold; border:1px solid #999;}
+    
+    .t-highlight1{background-color:#ccf;}
+    .p-highlight1{background-color:#fcc;}
+    
+    .timeline-highlight-label-start .label_t-highlight1{color:#f00;}
+    .timeline-highlight-label-end .label_t-highlight1{color:#aaf;}
+    
+    .timeline-band-events .important{color:#f00;}   
+    .timeline-band-events .small-important{background:#c00;}
+    
+    
+    /*---------------------------------*/
+    
+    .dark-theme {color:#eee;}
+    .dark-theme .timeline-band-0 .timeline-ether-bg{background-color:#333}
+    .dark-theme .timeline-band-1 .timeline-ether-bg{background-color:#111}
+    .dark-theme .timeline-band-2 .timeline-ether-bg{background-color:#222}
+    .dark-theme .timeline-band-3 .timeline-ether-bg{background-color:#444}
+    
+    
+    .dark-theme .t-highlight1{background-color:#003;}
+    .dark-theme .p-highlight1{background-color:#300;}
+    
+    .dark-theme .timeline-highlight-label-start .label_t-highlight1{color:#f00;}
+    .dark-theme .timeline-highlight-label-end .label_t-highlight1{color:#115;}
+    
+    .dark-theme .timeline-band-events .important{color:#c00;}   
+    .dark-theme .timeline-band-events .small-important{background:#c00;}
+    
+    .dark-theme .timeline-date-label-em{color:#fff;}
+    .dark-theme .timeline-ether-lines{border-color:#555; border-style:solid;}
+    .dark-theme .timeline-ether-highlight{background:#555;}
+    
+    .dark-theme .timeline-event-tape,
+    .dark-theme .timeline-small-event-tape{background:#f60;}
+    .dark-theme .timeline-ether-weekends{background:#111;}
+  </style>
+
+
+<script language="JavaScript">
+
+	$(document).ready(function() { 
+		$('textarea').elastic();
+	}); 
+
+function chkform_addform_2(frm)
+{
+  if ((frm.doc_id.selectedIndex == 0) && (frm.perawat_id.selectedIndex == 0))
+  {
+    return msgFilterErr('Harap mengisi dokter dan atau perawat',frm.doc_id);
+	
+  }
+//	if ((!checkBlank(frm.doc_id))) return false;
+//	if ((!checkBlank(frm.perawat_id))) return false;
+	return true;
+}
+
+function chkform_addform(frm)
+{
+  var doc = MWJ_findObj("doc_id").value;
+  var perawat = MWJ_findObj("perawat_id").value;
+
+  if ((doc == '') && (perawat == ''))
+  {
+	alert("Harap mengisi dokter dan atau perawat");
+	return false;
+  }
+//	if ((!checkBlank(frm.doc_id))) return false;
+//	if ((!checkBlank(frm.perawat_id))) return false;
+	return true;
+}
+
+function disable_form(frm)
+{		
+		alert('Anda Tidak Bisa Input Data Untuk Registrasi Pasien yang Lalu !');
+		frm.Submit.disabled=true;
+}
+
+ function isi_object(isi,vid)
+ 	{		
+		if(isi=='soap')
+		{
+			$.post('?mod=doctor_soap_template&cmd=get_template_soap&{SID}', {id:vid}, 
+				function(data) {
+					$('#cat_dokter_s').val(data.s);
+					$('#cat_dokter_o').val(data.o);
+					$('#cat_dokter_a').val(data.a);
+					$('#cat_dokter_p').val(data.p);
+					
+					return false;
+				}, 'json'
+			);
+		}
+		/*
+		var a = new String(isi);
+		if(document.getElementById('textarea').value=='')
+			document.getElementById('textarea').value = a;
+		else
+			document.getElementById('textarea').value = document.getElementById('textarea').value+'\n'+a;
+		*/
+	}
+ function isi_formula(isi,id)
+ {
+	//frm = MWJ_findObj('frm_soap');
+	//obj = frm.textarea_2;
+	var a = new String(isi);
+	document.getElementById('textarea_2').value = document.getElementById('textarea_2').value +'\n'+a;
+	
+}
+function disable_formSOAP(frm)
+{
+    frm.tanggal.disabled = true;
+    frm.waktu.disabled = true;
+    frm.diagnosa_s.disabled = true;
+    frm.diagnosa_o.disabled = true;
+    frm.diagnosa_a.disabled = true;
+    frm.diagnosa_p.disabled = true;
+    alert('{Anda Tidak Bisa Input Data Untuk Registrasi Pasien yang Lalu} !');
+}
+
+function checkBlankSoap(s)
+{
+	if (s && (s.value == ''))
+	{
+		s.style.backgroundColor = "wheat";
+		return false;
+	}
+	if (s)
+		s.style.backgroundColor = "";
+	return true;
+}
+
+function check_formAddSOAP_old(frm)
+{
+	var checkOne = 0;
+  if (checkBlankSoap(frm.diagnosa_s)) checkOne++;
+  if (checkBlankSoap(frm.diagnosa_o)) checkOne++;
+  if (checkBlankSoap(frm.diagnosa_a)) checkOne++;
+  if (checkBlankSoap(frm.diagnosa_p)) checkOne++;
+  if(checkOne==0)
+  {
+  	alert('{Mohon Isi Salah Satu S/O/A/P}');
+	frm.diagnosa_s.focus();
+  	return false;
+  }
+  if(frm.diagnosa_s.value=='') frm.diagnosa_s.value='-';
+  if(frm.diagnosa_o.value=='') frm.diagnosa_o.value='-';
+  if(frm.diagnosa_a.value=='') frm.diagnosa_a.value='-';
+  if(frm.diagnosa_p.value=='') frm.diagnosa_p.value='-';
+  parent.topFrame.finish();
+  frm.data.value = document.drew.getData();
+  //alert('cek');
+  return true;
+}
+
+function check_formAddSOAP(frm_soap)
+{
+  var checkOne = 0;
+  if (checkBlankSoap(frm_soap.diagnosa_s)) checkOne++;
+  if (checkBlankSoap(frm_soap.diagnosa_o)) checkOne++;
+  if (checkBlankSoap(frm_soap.diagnosa_a)) checkOne++;
+  if (checkBlankSoap(frm_soap.diagnosa_p)) checkOne++;
+  if(checkOne==0)
+  {
+  	alert('{Mohon Isi Salah Satu S/O/A/P}');
+	frm_soap.diagnosa_s.focus();
+  	return false;
+  }
+  if(frm_soap.diagnosa_s.value=='') frm_soap.diagnosa_s.value='-';
+  if(frm_soap.diagnosa_o.value=='') frm_soap.diagnosa_o.value='-';
+  if(frm_soap.diagnosa_a.value=='') frm_soap.diagnosa_a.value='-';
+  if(frm_soap.diagnosa_p.value=='') frm_soap.diagnosa_p.value='-';
+  //parent.topFrame.finish();
+  //frm.data.value = document.drew.getData();
+  var imej = frm_soap.drew.getData();
+  $('#imagenya').val(imej);
+  //alert('value='+imej);return false;
+  return true;
+}
+
+function cek(a)
+{			
+	var c = MWJ_findObj('obt_alergi');		
+	obt = document.getElementById('obt');
+	if(a=="t")
+	{	
+
+		obt.style.display="";
+		c.focus();
+	}
+	else
+	{	
+		c.disabled="true";
+		obt.style.display="none";
+	}
+}
+function fungsi_bmi()
+{
+	
+	A=document.frm_soap.height_2.value;
+	B=document.frm_soap.weight.value;
+
+	if(A!='' && B!='')
+	{
+		A=A/100;
+		C = B/(A*A);
+		document.frm_soap.bmi.value=C;
+	}
+	
+	
+}
+
+var applet_visible = false;
+function swap_applet()
+{
+  if (!applet_visible) {
+    applet_visible = true;
+    document.getElementById('applet_div',0).style.display='';
+  } else {
+    applet_visible = false;
+    document.getElementById('applet_div',0).style.display='none';
+  }
+}
+
+function put_o_mata(isi)
+{
+	frm = MWJ_findObj('frm_soap');
+	obj = frm.diagnosa_o;
+	obj.value = isi;
+}
+
+function list_cbsatuan(kode)
+{
+  var i,j,k,f;
+  var o;
+  var frm_input = document.forms['frm_soap'];
+  
+  frm_input.textarea_2.value=list_cbsatuan.arguments[0];
+
+  //frm_input.kode_satuan.length = 0;
+  j = 0;
+  if (list_cbsatuan.arguments.length > 0)
+  {
+    k = 1;
+    for (i=1; k<list_cbsatuan.arguments.length-2; i++)
+    {
+      frm_input.kode_satuan.length = i;
+      o = new Option(list_cbsatuan.arguments[k+1],list_cbsatuan.arguments[k]);
+      frm_input.kode_satuan.options[i-1]= o;
+      j++;
+      k = k + 2;
+    }
+    frm_input.jmlitem.value=list_cbsatuan.arguments[(list_cbsatuan.arguments.length-1)];
+  }
+  frm_input.btn.disabled=false;
+}
+
+
+function showNama(nama)
+{	
+	obj = document.getElementById('textarea_2');
+	var a = new String(nama);
+	obj.value += "\n" + a;
+}
+function sumbit()
+{
+	alert('okay');
+	//frm = MWJ_findObj('frm_soap');
+	//alert(document.forms['frm_soap'].action);
+	//document.frm_soap.submit();
+	//document.forms['frm_soap'].submit();
+}
+
+var hidden = false;
+function toogle_result(target)
+{
+	objDetail = document.getElementById('detail');
+	
+	switch(target)
+	{
+		case 'soap':
+			detail.location.replace('print.php?mod=all_soap&regpid={REGPID}&pid={PID}&{SID}');
+			break;
+		case 'lab':
+			detail.location.replace('?mod=lab_laporan&pid={PID}&{SID}');
+			break;
+		case 'rad':
+			detail.location.replace('?mod=rad_laporan&pid={PID}&{SID}');
+			break;
+		default :
+			detail.location.replace('?mod=lab_laporan&pid={PID}&{SID}');
+	}
+	
+	objDetail.height = 400;
+	hidden = false;
+}
+function hide_result()
+{
+	objDetail = document.getElementById('detail');
+	if(hidden)
+	{
+		objDetail.height = 400;
+		hidden = false;
+		
+	}
+	else
+	{
+		objDetail.height = 2;
+		hidden = true;
+	}
+}
+
+function save_soap_session()
+{
+  var diagnosa_s = $("#cat_dokter_s").val();
+  var diagnosa_o = $("#cat_dokter_o").val();
+  var diagnosa_a = $("#cat_dokter_a").val();
+  var diagnosa_p = $("#cat_dokter_p").val();
+  var textarea_2 = $("#textarea_2").val();
+  var url = "?mod=patient_noheader&cmd=save_session_soap";
+  var data = {regpid:{REGPID}, diagnosa_s:diagnosa_s, diagnosa_o:diagnosa_o, diagnosa_a:diagnosa_a, diagnosa_p:diagnosa_p, textarea_2:textarea_2};
+  
+	$.post(url, data, function(res){
+		//console(res);
+	});
+}
+</script>
+<div class="listing">
+	<table width="100%">
+	<tr>
+		<th width="50%">
+			{CATATAN_DOKTER}		</th>
+		<th width="50%">
+			{CATATAN_PERAWAT}		</th>
+	</tr>
+	<!-- BEGIN DYNAMIC BLOCK: row -->
+	<tr>
+	  <td colspan="3" class="label">{TANGGAL} : {DATE}</td>
+	</tr>
+	<tr style="background: #fff;">
+		<td style="padding: 0;">
+			{VDOKTER}
+			{VCATATAN_DOKTER}
+			{ENTRY}{VENTRY}
+        </td>
+		<td style="padding: 0;">
+			{VPERAWAT}
+			 {VCATATAN_PERAWAT}
+        </td>
+	</tr>
+	<!-- END DYNAMIC BLOCK: row -->
+    <tfoot>
+    	<tr><td colspan="3"></td></tr>
+    </tfoot>
+	</table>
+    
+<input name="tracer" type="button" value="Print" onclick="NewWindow('?mod=print_catper&regpid={REGPID}&pid={PID}&{SID}','select_formula',850,600,'yes');">
+<input type="button" name="bDiagnosa" value="Catatan Diagnosa" onclick="NewWindow('?mod=pasien_catatan_siboy&cmd=catatan_soap&regpid={REGPID}&pid={PID}&{SID}', 'popCatDiag',800,600,'yes');return false;" />
+<input name="bAllDiagnosa" type="button" id="bAllDiagnosa" onclick="NewWindow('?mod=patient_soap&cmd=list_soap_all&pid={PID}&{SID}', 'popAllCatDiag',800,600,'yes');return false;" value="Semua Catatan Diagnosa" />
+<input name="resume_medis" type="button" id="resume_medis" onclick="NewWindow('?mod=soap_bar_outpatient2_noheader&cmd=resume_medis_inpatient_print&regpid={REGPID}&pid={PID}&{SID}', 'printAll',800,600,'yes');return false;" value="Print Resume Medis" />
+
+</div>
+
+<form method="post" name="frm" id="frm" action="?mod=patient_catper_add&regpid={REGPID}&pid={PID}&{SID}" onsubmit="return chkform_addform(this)" {STYLE}>
+<input name="tanggal" type="text" value="{DATENOW}" size="10" style="background: none; border: none;">
+<input type="hidden" name="height" size="5" value="{height}" readonly>
+<input name="weight" type="hidden" size="5" value="{weight}" onkeyup="fungsi_bmi();" readonly>
+<input name="bmi" type="hidden" size="5" value="{bmi}" readonly>
+<input name="bp" type="hidden" size="5" value="{bp}" readonly>
+<input type="hidden" name="pr" size="5" value="{pr}" readonly>
+<input type="hidden" name="rr" size="5" value="{rr}" readonly>
+<input type="hidden" name="temperature" size="5" value="{temperature}" readonly>
+<input type="hidden" name="head_circumference" value="{head_circumference}" readonly />
+<input type="hidden" name="obt_alergi" size="20" value="{obt_alergi}" readonly="" />
+  <table width="100%">
+		<tr>
+    	<td {WIDTH_SOAP_DOCTOR}>
+        <table width="100%" style="margin: 0;">
+          <tr>
+            <td colspan="2" class="label">
+              {CATATAN_DOKTER}&nbsp; &nbsp; 
+              {VDOC}            </td>
+          </tr>
+          <tr>
+            <td width="3%" class="label">
+              S            </td>
+            <td>
+              <textarea name="cat_dokter_s" id="cat_dokter_s" onblur="save_soap_session();" style="width: 100%" wrap="VIRTUAL" class="soap">{cat_dokter_s}</textarea>            </td>
+          </tr>
+          <tr>
+            <td class="label">
+              O            </td>
+            <td>
+              <textarea name="cat_dokter_o" id="cat_dokter_o" onblur="save_soap_session();" style="width: 100%" wrap="VIRTUAL" class="soap">{cat_dokter_o}</textarea>            </td>
+          </tr>
+          <tr>
+            <td class="label">
+              A            </td>
+            <td>
+              <textarea name="cat_dokter_a" id="cat_dokter_a" onblur="save_soap_session();" style="width: 100%" wrap="VIRTUAL" class="soap">{cat_dokter_a}</textarea>            </td>
+          </tr>
+          <tr>
+            <td class="label">
+              P            </td>
+            <td>
+              <textarea name="cat_dokter_p" id="cat_dokter_p" onblur="save_soap_session();" style="width: 100%" wrap="VIRTUAL" class="soap">{cat_dokter_p}</textarea>            </td>
+          </tr>
+              <tr>
+                <td colspan="2" class="label"><label><input type="checkbox" name="soap_fisio" id="soap_fisio" value="t" /> SOAP Fisiotherapy &nbsp;&nbsp;&nbsp;&nbsp;<input type="checkbox" name="is_cito" id="is_cito" value="t" hidden="true"/><!-- CITO--></label><input type="button" name="Button2" value="Soap Template"  onClick="NewWindow('?mod=soap_object_select&roid=3&doc_id={DOC_ID}&{SID}','select_formula',800,400,'yes');" style="float:right"/> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<input type="button" name="Button3" value="Resume Medis"  onClick="NewWindow('?mod=resume_input&cmd=resume_input&regpid={REGPID}&doc_id={DOC_ID}&{SID}','select_formula',800,400,'yes');" style="float:right;margin-right:10px" id="buttonsRed" /></td>
+              </tr>
+        </table>
+      </td>
+    	<td {SHOW_SOAP_NURSE}>
+        <table width="100%" style="margin: 0;">
+          <tr>
+            <td colspan="2" class="label"> &nbsp; &nbsp;
+              
+              {CATATAN_PERAWAT}&nbsp; &nbsp;{VNURSE} 
+                <input type="text" name="bag_perawat" style="display:none">            </td>
+          </tr>
+          <tr>
+            <td width="3%" class="label">
+              S            </td>
+            <td width="97%">
+            <textarea name="cat_perawat_s" style="width: 100%" wrap="VIRTUAL" class="soap"></textarea>            </td>
+          </tr>
+          <tr>
+            <td class="label">
+              O            </td>
+            <td>
+              <textarea name="cat_perawat_o" style="width: 100%" wrap="VIRTUAL" class="soap"></textarea>            </td>
+          </tr>
+          <tr>
+            <td class="label">
+              A            </td>
+            <td>
+              <textarea name="cat_perawat_a" style="width: 100%" wrap="VIRTUAL" class="soap"></textarea>            </td>
+          </tr>
+          <tr>
+            <td class="label">
+              P            </td>
+            <td>
+              <textarea name="cat_perawat_p" style="width: 100%" wrap="VIRTUAL" class="soap"></textarea>            </td>
+          </tr>
+              <tr>
+                <td colspan="2" class="label">&nbsp;</td>
+              </tr>
+        </table>
+
+      </td>
+    </tr>
+  </table>
+<input type="hidden" name="waktu" value="{TIMENOW}">
+<input type="hidden" name="Submit" value="ok">
+<input name="button_login" type="submit" value="{SAVE}" > <!--onclick="document.frm.button_login.disabled=true;document.frm.button_login.bgcolor='#ABB4CC';document.frm.button_login.value='PLEASE WAIT ....';document.frm.submit();" -->
+</form>
+<!-- end patient_form_catper_window_ok -->

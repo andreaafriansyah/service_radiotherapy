@@ -1,0 +1,122 @@
+<!-- start backup_form_confirm_edit_rm.html --> 
+<script language="javascript">
+function set_val(id){
+    var datasplit = id.split("_");
+    var pid = datasplit[1];
+    var desc = document.getElementById('description').value;
+    //alert('pid='+pid);
+    window.location.replace('?mod=backup_rm&cmd=backup_form_rm_act&pid='+pid+'&desc='+desc+'&{sid}');
+        
+}
+
+function otorisasi(id){
+    var pid = $('#vpid').val();
+    var desc = document.getElementById('description');
+    if(desc.value==''){
+        desc.focus();
+        desc.style.backgroundColor = "wheat";
+        alert ('Keterangan backup harap di isi !');
+        return false;
+    }else{
+        desc.style.backgroundColor = "";
+    }
+    NewWindow("?mod=authentifikasi&mode=admin&autgid=8&id="+id+"&description=backuptblperson_pid"+pid+"&FAMILY=dcdd1209555b61f0a14dbac8392da653", "hapus_ap", 600, 500, "no");
+    return false;
+}
+
+function selesai(id){
+    //alert(id);
+    window.location.replace('?mod=backup_rm&cmd=backup_rm_list&pid='+id+'&{sid}');
+    return false;
+}
+</script>
+<body onLoad="document.getElementById('pid').focus();">
+<h1>{TITLE}</h1>
+<form name="frmSave" id="frmSave" action="?mod=backup_rm&cmd=backup_form_rm_act&{sid}" method="post">
+<table width="100%">
+<tr>
+    <td colspan="2">
+    <div style="font-weight: bold;"><h2 style="font-size: 20px;">Notification !!!</h2><strong style="font-size: 14px;">{KETERANGAN}</strong></div>
+    </td>
+</tr>
+<tr>
+    <th width="50%" colspan="2">{Patient Information}</th>
+</tr>
+<tr>
+	<td width="50%" >
+		<table width="100%" id="leftTable">
+		<tr>
+		  <td width="25%">{No. RM}</td>
+			<td>{vnorm}
+      	     <input type="hidden" name="vpid" id="vpid" value="{vpid}" />
+          </td>
+		</tr>
+		<tr>
+		  <td>{NO_KTP}</td>
+		  <td>{vno_ktp}</td>
+		</tr>
+		<tr>
+		  <td>{Nama}</td>
+			<td>{vnama}</td>
+		</tr>
+		<tr>
+		  <td>{Tempat.TglLahir}</td>
+		  <td>{vttl}</td>
+		</tr>
+		<tr>
+		  <td>{Jenis Kelamin}</td>
+		  <td>{vsex}</td>
+		</tr>
+		<tr>
+		  <td>{Status}</td>
+		  <td>{vstatus}</td>
+		</tr>
+		<tr>
+		  <td>{Agama}</td>
+		  <td>{vagama}</td>
+		</tr>
+		
+		</table>
+    	<!-- E: Left Table -->	
+     </td>
+     <td>
+    	<!-- B: Right Table -->
+    	<table width="100%" id="rightTable">
+        <tr>
+            <td>{Email}</td>
+            <td>{vemail}</td>
+        </tr>
+		<tr>
+            <td>{Alamat}</td>
+            <td>{valamat}></td>
+        </tr>
+		<tr>
+            <td>{No. Telp}</td>
+            <td>{vtelp}</td>
+        </tr>
+        <tr>
+            <td width="25%">{Tgl.Backup}</td>
+            <td>{vtgl_backup}</td>
+        </tr>
+        <tr>
+            <td>{User Backup}</td>
+            <td>{vuser}</td>
+        </tr>
+        <tr>
+            <td>{Status Backup}</td>
+            <td>{vstatus_backup}</td>
+        </tr>
+        <tr>
+            <td>{Ket Backup}</td>
+            <td>{vdescription}</td>
+        </tr>
+        </table>
+    	<!-- E: Right Table -->	
+     </td>	
+	
+</tr>
+</table>
+<input type="button" name="bFinish" id="bFinish" value="Finish" onclick="if (confirm('Selesai ?')) {selesai($('#vpid').val());return false;}" style="display: ;" />&nbsp;&nbsp;
+<!--input type="button" name="bSave" id="bSave" value="Edit Data Identitas" onclick="" style="display: ;" /-->
+
+<!-- end backup_form_confirm_edit_rm.html -->

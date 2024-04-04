@@ -1,0 +1,101 @@
+<!--start list_konfirmasi_mutasi_unit.html -->
+<script type="text/javascript">
+    function konfirmasi(id){
+        var alasan = prompt("Masukan Keterangan Approve ","");
+
+        NewWindow('index.php?mod=cssd&cmd=act_konfirmasi_mutasi&kode_transfer='+id+'&keterangan='+alasan);    
+    }
+</script>
+<div class="general-container">
+    <form method="post" action="index.php?mod=cssd&cmd=list_konfirmasi_mutasi_unit&{SID}" class="forms">
+
+        <header>List Konfirmasi Mutasi</header>
+
+        <div class="padding-10 form-bg">
+            <fieldset class="fot" id="showperiode" >
+                <div>
+                    <label class="float-fix">Periode</label>
+                    <input class="float" style="width: 30%;" type='text' class='textbox' name="startdate" value="{VSTART}" size='11' maxlength='10'>
+                    <span class="float fas fa-calendar append" style="margin-right: 10px;" onclick="return showCalendar('startdate', 'dd-mm-y')"></span>
+                    <input class="float" style="width: 30%;" type='text' class='textbox' name="enddate" value="{VEND}" size='11' maxlength='10'>
+                    <span class="float fas fa-calendar append" onclick="return showCalendar('enddate', 'dd-mm-y')"></span>
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>Kode Transfer</label>
+                    <input type="text" size="67" name="kd_transfer" value="{kd_transfer}" />
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>Kode / Nama Barang</label>
+                    <input type="text" size="67" name="key_name" value="{key_name}" />
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>Gudang Pengirim</label>
+                    {CMBGUDANG}
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>Gudang Tujuan</label>
+                    {CMBGUDANG_TUJUAN}
+                </div>
+            </fieldset>
+            <div class="clear-fix"></div>
+            <!--fieldset class="sxt">
+                <div>
+                    <label>Status</label>
+                    {CB_STATUS}
+                </div>
+            </fieldset-->
+        </div>
+        <footer>
+            <div class="left">
+                <!-- <input class="btn btn-default" type="button" value="Ekspor Ke Excel" style="text-transform:none;"  onclick="myForm.xls.value='yes';this.form.action='?mod=farmasi_list_obat_barang_print&is_log={LOG}';myForm.submit();" /> -->
+		<!--
+		<input class="btn btn-primary"  type="submit" style="text-transform:none;"  id="btn_search" name="btn_search" value="Cari" onclick="myForm.xls.value='';this.form.action='?mod=cssd&cmd=list_konfirmasi_mutasi_unit&';myForm.submit();"/>-->
+		<!--
+		<input class="btn btn-default" onclick="location.replace('?mod=cssd&cmd=terima_cssd_unit&')" style="text-transform:none;"  type="button" name="btn_add" value="Penerimaan Mutasi Unit" /> -->
+            </div>
+		 <input class="btn btn-default" onclick="location.replace('?mod=cssd&cmd=terima_cssd_unit&')"  type="button" name="btn_add" value="Proses CSSD" />
+	    <input class="btn btn-primary"  type="submit" style="text-transform:none;"  id="btn_search" name="btn_search" value="Cari" onclick="myForm.xls.value='';this.form.action='?mod=cssd&cmd=list_konfirmasi_mutasi_unit&';myForm.submit();"/>
+
+		<!--<input class="btn btn-default" onclick="location.replace('?mod=cssd&cmd=terima_cssd_unit&')" style="text-transform:none;"  type="button" name="btn_add" value="Penerimaan Mutasi Unit" /> -->
+        </footer>
+
+    </form>
+
+    <table width="100%" class="typ2">
+        <tr>
+            <th style="text-align: ;width: 10%">Kode Transfer</th>
+            <th style="text-align: ;width: 15%">Kode Asset</th>
+            <th style="text-align: ;width: 15%">Nama Barang</th>
+	    <th style="text-align: ;width: 3%">Berat/Kg</th>
+	    <th style="text-align: center;width: 5%">Jenis Infeksius</th>
+            <th style="text-align: ;width: 15%">Gudang Pengirim</th>
+            <th style="text-align: ;width: 15%">Gudang Penerima</th>
+            <th style="text-align: center;width: 10%">User / Tanggal Mutasi</th>
+            <th style="text-align: center;width: 10%">User / Tanggal Proses</th>
+            <!-- <th style="text-align: center;width: 15%">Fungsi</th> -->
+        </tr>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <tr>
+            <td style="text-align: ;">{vkode_mutasi}</td>
+            <td style="text-align: ;">{vkode_asset}</td>
+            <td style="text-align: ;">{vnama_item}</td>
+	    <td style="text-align: ;">{vberat} Kg</td>
+	    <td style="text-align: center;">{vjenis_infeksius}</td>
+            <td style="text-align: ;">{vgudang_asal}</td>
+            <td style="text-align: ;">{vgudang_tujuan}</td>
+            <td style="text-align: center;">{vtgl_terima}</td>
+            <td style="text-align: center;">{vtgl_konfirmasi}</td>
+            <!-- <td style="text-align: center">{btn_konfirmasi}&nbsp;<input class="btn btn-small btn-default" type="button" value="Cancel Mutasi" name="btn_print" onclick="popFullScreen('print.php?mod=cssd_noheader&cmd=cancel_mutasi&kode_transfer={vkode_mutasi}&is_konfirmasi=t','print_penerimaan', 900, 800,'yes');" style="display: {disp_cancel};"></td> -->
+        </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+    </table>
+</div>
+<!-- end list_konfirmasi_mutasi_unit.html

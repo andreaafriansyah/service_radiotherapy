@@ -1,0 +1,199 @@
+<script src="{RELPATH}/js/plugin/summernote/summernote.js"></script>
+<link href="{RELPATH}/js/plugin/summernote/summernote.css">
+<!-- include codemirror (codemirror.css, codemirror.js, xml.js, formatting.js) -->
+<link rel="stylesheet" type="text/css" href="{RELPATH}/js/plugin/summernote/codemirror.css">
+<link rel="stylesheet" type="text/css" href="{RELPATH}/js/plugin/summernote/monokai.css">
+<link rel="stylesheet" type="text/css" href="{RELPATH}/js/plugin/summernote/monokai.min.css">
+<script type="text/javascript" src="{RELPATH}/js/plugin/summernote/codemirror.js"></script>
+<script type="text/javascript" src="{RELPATH}/js/plugin/summernote/xml.js"></script>
+<script type="text/javascript" src="{RELPATH}/js/plugin/summernote/formatting.js"></script>
+<!--
+  <link href="{RELPATH}/js/plugin/file-upload/uploadfile.css" rel="stylesheet" />
+  -->
+<script src="{RELPATH}/js/bootstrap/bootstrap-multiselect.js"></script>
+<link rel="stylesheet" href="{RELPATH}/css/bootstrap-multiselect.css" />
+
+<script type="text/javascript">
+  $(document).ready(function ()
+  {
+    // B : add cv 170421 multiple select provider
+    console.log('alid',$("input[name=alid]").val());
+    $.ajax({
+      type: 'POST',
+      url: _PATH + '/modules/form_builder/',
+      data: {cmd: 'apiGetProvider', alid: $("input[name=alid]").val()},
+      dataType: 'json',
+      success: function(data) {
+          console.log(data);
+          $.each(data, function (i, e) {
+             asmid = e.asmid;
+             //$('#prov_mod').append('<option value="' + e.asmid + '">' + e.provider + '</option>');
+             $("#prov_mod option[value='" + asmid + "']").prop("selected", true).trigger('change');
+             $("#prov_mod").multiselect('refresh');
+             console.log(e);
+          });
+          //$('#prov_mod').multiselect('rebuild');
+      },
+      error: function() {
+            console.log('error loading items');
+      }
+     });
+
+    //$('#prov_mod').trigger( 'change' );
+
+    $('#prov_mod').multiselect({
+      nonSelectedText: 'Select Provider',
+      enableFiltering: true,
+      enableCaseInsensitiveFiltering: true,
+      buttonWidth:'250px'
+     });
+    // E : add cv 170421 multiple select provider
+
+  });
+</script>
+
+
+<div class="row">
+  <section id="widget-grid">
+    <div class="col-sm-12" style="margin: 10px 0;">
+      <article class="col-xs-12 col-sm-12 col-lg12">
+        <div class="jarviswidget clear" id="wid-id-ip1"
+          data-widget-colorbutton="false"
+          data-widget-deletebutton="false"
+          data-widget-fullscreenbutton="false"
+          data-widget-editbutton="false"
+          data-widget-togglebutton="true"
+          >
+          <header>
+            <div class="col-xs-12 col-sm-12 col-lg12">
+              <div class="well well-clr no-padding txt-color-red">
+                <img src="{RELPATH}/img/icons/timeline.png" alt="Setup" class="header-image">
+                <b class="font-lg">ASKEP FORM BUILDER</b>
+              </div>
+            </div>
+          </header>
+          <table class="table">
+            <tr>
+              <td>
+                <b class="font-sm">NAMA FORM</b> <br/>
+                <input type="hidden" id="alid" name="alid" value="{ALID}" />
+                <input size="64" type="text" id="listname" name="listname" value="{ASKEP_FORM}" class="form-control" style="text-align: left;"/>
+              </td>
+              <td>
+                <b class="font-sm">INISIAL FORM</b> <br/>
+                <input size="32" type="text" id="iform" name="iform" value="{IFORM}" class="form-control" style="text-align: left;"/> <br />
+                <i class="text-danger txet-sm">ID untuk relasi antar form<i>
+              </td>
+              <td>
+                <b class="font-sm">KODE FORM</b> <br/>
+                <input size="32" type="text" id="kode" name="kode" value="{LISTCODE}" class="form-control" style="text-align: left;"/>
+              </td>
+              <td style="display: none;">
+                <b class="font-sm">{{TIPE PERAWATAN}}</b> <br/> 
+                {TIPE}
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <!-- <button id="edit" class="btn btn-primary" onclick="FormBuilder.loadHtml()" type="button">Load HTML</button> -->
+                <!-- <button id="save" class="btn btn-primary" onclick="FormBuilder.save()" type="button">Save</button> -->
+                {SAVE_BUTTON}
+                <!--
+                  <button id="save" class="btn btn-primary" onclick="FormBuilder.showVar()" type="button">Preview</button>
+                  -->
+                <!--
+                  <div id="fileuploader">[Click to Upload]</div>
+                  -->
+              </td>
+              <td>
+                  <div class="form-group row">
+                    <div class="col col-md-5"><b class="font-sm">PROVIDER :</b></div>
+                  </div>
+                  <div style="margin-top: -5%;" class="form-group row">
+                    <div class="col col-md-12">
+                      {CB_PROV}
+                    </div>
+                  </div>
+              </td>
+              <td><b class="font-sm">{{KATEGORI}}</b><br/>{KAT}</td>
+              <td></td>
+            </tr>
+            <tr>
+              <td colspan="3">
+                <div id="myModal" style="display:none">
+                  <div id="myModalBody">
+                    <div class='col-xs-12 col-sm-4 col-lg4'><b>LABEL FORM</b></div>
+                    <div class='col-xs-12 col-sm-8 col-lg8'><b>NAMA VARIABEL</b></div>
+                    <br/><br/>
+                    <div class='col-xs-12 col-sm-4 col-lg4'><b>Title ASKEP</b></div>
+                    <div class='col-xs-12 col-sm-8 col-lg8'>{TITLE_ASKEP}</div>
+                    <div class='col-xs-12 col-sm-4 col-lg4'><b>Nama Pasien</b></div>
+                    <div class='col-xs-12 col-sm-8 col-lg8'>{NAMA_PASIEN}</div>
+                    <div class='col-xs-12 col-sm-4 col-lg4'><b>No. RM</b></div>
+                    <div class='col-xs-12 col-sm-8 col-lg8'>{NO_RM}</div>
+                    <div class='col-xs-12 col-sm-4 col-lg4'><b>Tgl. Lahir / Umur</b></div>
+                    <div class='col-xs-12 col-sm-8 col-lg8'>{TGL_LAHIR}</div>
+                    <p>Modal body text goes here.</p>
+                  </div>
+                </div>
+              </td>
+              <td></td>
+            </tr>
+          </table>
+          <table class="table">
+            <p style="margin:0px;margin-top:-10px" class="alert alert-warning">
+              <strong><i class="fa fa-warning"></i>&nbsp;&nbsp;NOTES : </strong> semua element input harus memiliki attribut "myid"="check_cara", dan attribute "name" yg unique dan optional atribut "label" sebagai deskripsi 
+            </p>
+            <p style="margin:0px;margin-top:-10px" class="alert alert-info">
+              <strong>CONTOH : </strong><br>
+              1. &lt; input type="text" myid="check_cara"  id="kondisi_awal" name="kondisi_awal" label="Kondisi awal pasien" &gt;
+              <br>
+              2. Bila hasil adalah multiple maka attribute "name" harus berisi tanda array "[]", misal: name="tindakan[]"
+              <br>
+              3. Bila Textarea maka tambahkan atribut type="textarea"
+              <br>
+              4. Javascript bisa juga diterapkan didalam template.
+              <br>
+              5. Untuk Image Editor: (sesuaikan "id","name" dan "src", perhartikan cara penamaan "id" dan "name" !)
+            </p>
+            <p style="margin:0px;margin-top:-10px" class="alert alert-warning">              
+              1. &lt;img myid="check_cara" myimage="yes" id="img_location" name="img_location" src="images/logobpjs.jpg" style="display:none" &gt;
+              <br>
+              2. &lt;input type="hidden" id="data_img_location" name="data_img_location" myid="check_cara" /&gt;
+              <br>
+              3. &lt;div id="div_img_location"&gt; &lt;/div&gt;
+            </p>
+            <p style="margin:0px;margin-top:-10px" class="alert alert-success">              
+              Untuk mengambil data dari form lain :
+              <br>
+              1. Tambah inputan ini sesudah tag form : &lt;input type="hidden" value="form_a, form_c, form_d, form_e" name="iform_list" /&gt;
+              <br>
+              2. Lalu pada kolom yang akan ditampilkan datanya , beri tag berikut : <b>data-iform="form_a" data-reference="kel_utama"</b>
+            </p>
+          </table>
+          <link href="{RELPATH}/js/plugin/summernote/summernote.css" rel="stylesheet">
+          <textarea id="summernote" name="editordata">{JSON_DATA}</textarea>
+        </div>
+      </article>
+    </div>
+  </section>
+</div>
+<script>
+  //change this!!
+  var _PATH = "{RELPATH}";
+  
+  $('#summernote').summernote({
+    height: 700,
+    codemirror: { // codemirror options
+      theme: 'monokai',
+      mode: 'text/html',
+      htmlMode: true,
+      lineNumbers: true,
+    }
+  });
+</script>
+<!--
+  <script src="/teramedikv36_final/templates/v5/js/plugin/file-upload/jquery.form.js"></script>
+  <script src="/teramedikv36_final/templates/v5/js/plugin/file-upload/jquery.uploadfile.min.js"></script>
+  -->
+<script src="{RELPATH}/modules/form_builder/form_builder.js?rnd={RND}"></script>

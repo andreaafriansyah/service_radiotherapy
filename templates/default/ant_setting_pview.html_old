@@ -1,0 +1,244 @@
+<!-- start ant_setting_pview.html -->
+<style>
+div.growlUI { background: url(images/mark2.gif) no-repeat 10px 10px }
+div.growlUI h1, div.growlUI h2 {
+	color: white; padding: 5px 5px 5px 75px; text-align: left
+}
+</style>
+<script type="text/javascript" src="assets/farmasi_plasma/scripts/jquery.blockUI.js"></script>
+<script type="text/javascript" src="assets/antrian/script/soundmanager2-nodebug-jsmin.js"></script>
+<script type="text/javascript" src="assets/antrian/script/terbilang.js"></script>
+<script>
+<!--
+
+//fungsi javascript buat suara =============================================================
+soundManager.url='assets/antrian/swf/'; //harus ada
+soundManager.onready(function(){
+	<!-- BEGIN DYNAMIC BLOCK: rowx -->
+	var tmb_{atid} = document.getElementById('call_{atid}');
+	tmb_{atid}.onclick = function(){
+		var nilai = $('#curr_antrian_{atid}').val();
+		var kode = $('#kode_{atid}').val();
+	  var akktid = $('#td_VCNR_akktid_{atid}').val();
+    var aktid = $('#td_VCNR_aktid_{atid}').val();
+  
+	//playthemusic(kode, nilai);
+		upcurrentplasma('{atid}',kode, nilai,akktid,aktid);
+	};
+	<!-- END DYNAMIC BLOCK: rowx -->
+})
+
+function playthemusic(kode,nilai){
+	obj = new Array();
+	nilaiString = terbilang(nilai).trim();
+	//hapus spasi
+	nilaiString = nilaiString.replace(/(\s+)/g,"-");
+	prefix = 'nomorurut-';
+	postfix = '-loket-';
+	nilaiString = prefix+kode+'-'+nilaiString+postfix+'{tplasmo}';
+	daftarSuara = nilaiString.split("-");
+	obj = buatSuara(daftarSuara);
+	obj[0].play()
+}
+
+function buatSuara(daftarSuara){
+	i = 0;	j = 0;
+	while( i < daftarSuara.length ){
+		j =i.toString();
+		if( i != daftarSuara.length - 1) {
+			obj[i]=soundManager.createSound({
+				id:j,
+				volume:100,
+				url:'assets/antrian/audio/'+daftarSuara[i]+'.mp3',
+				onfinish:function(){
+					//alert(this.sID);
+					var next = parseInt(this.sID) + 1;
+					obj[next].play();
+					this.destruct();
+				}
+			})
+		} 
+		else
+		{
+			obj[i]=soundManager.createSound({
+				id:i.toString(),
+				volume:100,
+				url:'assets/antrian/audio/'+daftarSuara[i]+'.mp3',
+				onfinish: function(){this.destruct();}
+			})	
+		}
+		i++;		
+	}
+	return obj;
+}
+
+//jenis nih ada 2 'nr' non racikan dan 'r' racikan
+function upcurrentplasma(atid,kode,nilai,akktid,aktid){
+	var xcurrent  = $('#curr_antrian_'+atid);
+	var xkode  = $('#kode_'+atid);
+	$.ajax({
+		url : "index.php?mod=ant_awal&cmd=uppanggil",
+		type: "POST",
+		data: { 
+				curr	: xcurrent.val(), 
+				kode	: xkode.val(), 
+				atid    : atid, 
+				plasma  : {lokplas},
+        akktid  : akktid,
+        aktid  : aktid,
+			  },
+		success: function(rs){
+			var hasil = $.evalJSON(rs);
+			if(hasil){
+				refreshiframe();
+				$('#xcurr_antrian_'+atid).html(kode+nilai);
+			}else{
+				growmessage('Undefined Result');
+			}
+		}
+	});
+}
+
+//fungsi javascript general ===============================================================================
+	function cek_angka(e,id){
+		var ank=e.charCode? e.charCode : e.keyCode;
+		if (ank!=8){
+			if ((ank<48||ank>57)&&(ank!=46)&&(ank!=44)){
+				(id == 'jumlah') ? $("#errmsg").html("Harus berupa angka positif").show().fadeOut("slow") :
+				$("#errmsg2").html("Harus berupa angka positif").show().fadeOut("slow"); 
+				return false;
+			}
+		}
+	}
+	
+	//untuk ngeblok dan unblok screen
+	function block(){
+		$.blockUI({ css: { 
+            border: 'none', 
+            padding: '15px', 
+            backgroundColor: '#000', 
+            '-webkit-border-radius': '10px', 
+            '-moz-border-radius': '10px', 
+            opacity: .5, 
+            color: '#fff' 
+        } }); 
+	}
+	function unblock(){
+		setTimeout($.unblockUI, 1500);
+	}
+	function growmessage(pesan){
+		$.growlUI('Keterangan', pesan, 1000);
+	}
+	
+	//refresh iframe pasien af_plasmauser_view.html
+	//update row DOM nya
+	function refreshiframe(){
+		document.getElementById('reseplist').contentWindow.show_list_resep(0);
+	}
+	
+	//munculin yg dihidden
+	function showhidden(antrian,addstring1){
+		if(antrian=='0'){
+			$('#first_'+addstring1).css('display','none');
+			$('#before_'+addstring1).css('display','none');
+			$('#call_'+addstring1).css('display','none');
+		}else{
+			$('#first_'+addstring1).css('display','');
+			$('#before_'+addstring1).css('display','');
+			$('#call_'+addstring1).css('display','');
+		}
+	}
+	
+	//cek click pasien next before
+	function click_cek_pasien(atid,type,jumpno){
+		//ini dari clic ifarame
+		jumpno = parseInt(jumpno);
+		xcurrent  = $('#curr_antrian_'+atid);
+		block();
+		$.ajax({
+			url : "index.php?mod=ant_awal&cmd=cekdaftar",
+			type: "POST",
+			data: { 
+					curr	: xcurrent.val(), 
+					atid	: atid, 
+					type	: type, 
+					jumpno  : jumpno,
+					plasma  : {lokplas},
+				  },
+			success: function(rs){
+				var hasil = $.evalJSON(rs);
+				if(!hasil){ 
+					unblock();
+					growmessage('Undefined Result');
+				}
+				if(hasil[0].status=='1') {
+					showhidden(hasil[1].vnoantrian,atid);
+					update_daftar(hasil[1].vnoantrian, hasil[1].count, atid, xcurrent.val());
+					unblock();
+				}else{
+					unblock();
+					growmessage('Nomor antrian pasien tidak ditemukan');
+				}
+			}
+		});
+		
+	}
+	
+	function update_daftar(nilai, count, atid, nilai_sbl){
+		$('#curr_antrian_'+atid).val(count);
+		$('#td_VCNR_'+atid).html(nilai);
+	}
+	
+</script>
+
+
+
+<table style="background:#FFFFFF;border: 1px solid #99bbe8;padding: 5px;margin: 0 0 0 5px;margin-bottom: 10px;border-collapse: collapse;width:99%">
+<tr><td colspan="2" style=" color:#FFFFFF;background:#3a70b3;border: 1px solid #3a70b3;border-collapse: collapse;text-align:center;font: 1.1em bold ; font-family:Arial; height:30px">ANTRIAN {TITLE}</td></tr>
+<tr><td width="50%" style="vertical-align:top">
+    
+	<!-- BEGIN DYNAMIC BLOCK: row -->
+	<input type="hidden" name="curr_antrian_{atid}" id="curr_antrian_{atid}" value="{VCOUNT}">
+	<input type="hidden" name="kode_{atid}" id="kode_{atid}" value="{VKODE}">
+	
+	<table style="width:100%;border: 1px solid #99bbe8;background:#dfe8f6">
+	<tr><td style="color:#FFFFFF;background:{warna};border: 1px solid {warna};border-collapse: collapse;text-align:center;font: 1.1em bold ; font-family:Arial; height:30px;">{NM_TOMBOL}<div style="float:right"><input type="text" name="vjump_{atid}" id="vjump_{atid}" size="3" maxlength="3" onkeypress="return cek_angka(event);" /><input type="button" name="jump_{atid}" id="jump_{atid}" value=" Loncat " onclick="click_cek_pasien('{atid}','jump', $('#vjump_{atid}').val());" />&nbsp;</div></td></tr>
+    <tr><td valign="top">
+		<table style="height:100; width:100%;text-align:center">
+		<tr><td style="height:50;">
+            <input type="button" value="|<" name="first_{atid}" id="first_{atid}" style="display:{vdis_snr}"  onclick="click_cek_pasien('{atid}','first','');" />&nbsp;&nbsp;
+            <input type="button" value="<<" name="before_{atid}" id="before_{atid}" style="display:{vdis_snr}"  onclick="click_cek_pasien('{atid}','before','');" />&nbsp;&nbsp;
+            <input type="button" value="Panggil" name="call_{atid}" id="call_{atid}" style="display:{vdis_snr}"  />&nbsp;&nbsp;
+            <input type="button" value=">>" name="next_{atid}" id="next_{atid}" onclick="click_cek_pasien('{atid}','next','');" />&nbsp;&nbsp;
+            <input type="button" value=">|" name="last_{atid}" id="last_{atid}" onclick="click_cek_pasien('{atid}','last','');" />
+            </td><td rowspan="2" valign="top" style="width:150px">
+            	<table style="height:100; width:100%; text-align:center">
+                <tr><td valign="top">
+					<table id="displas_{atid}" style="background:#FFFFFF;border:1px solid #333333;font: 0.7em bold ; font-family:Arial; 
+					 text-align:center; width:100%;">
+					<tr><td colspan="2" style="color:#FFFFFF; background:#333333">DISPLAY DI PLASMA</td></tr>
+					<tr><td id="xcurr_antrian_{atid}">{VCNR}</td></tr>
+					</table>
+				</td>
+				</tr>
+				</table>
+		</td></tr>
+		<tr><td style="font:3.5em bold ; font-family:Arial;" id="td_VCNR_{atid}" valign="top">{VCNR}</td>
+    <input type="text" id="td_VCNR_akktid_{atid}"/>
+      <input type="hidden" id="td_VCNR_aktid_{atid}"/>
+    </tr>
+		</table>
+          
+		</td>
+		</tr>
+	</table>
+    <!-- END DYNAMIC BLOCK: row -->
+	
+    </td>
+    <td width="50%" style="vertical-align:top">
+		<iframe id="reseplist" name="reseplist" src="index.php?mod=ant_awal&cmd=plasmauser_reslist&atid={atid}&from={VFROM}&plasmoid={lokplas}&{SID}"
+		style="height:450; width:100%;border: 1px solid #99bbe8;background:#FFFFFF"></iframe>
+  </td>
+  </tr>
+</table>
+<!-- end ant_setting_pview.html -->

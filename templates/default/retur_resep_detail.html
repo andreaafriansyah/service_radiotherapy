@@ -1,0 +1,147 @@
+<!-- start retur_resep_detail.html -->
+
+<script type="text/javascript">
+</script>
+
+<style type="text/css">
+	#lhd {font-size: 0.75em; margin: 0;}
+	#lhd .lgo {height:auto; width: auto;}
+	#lhd .ttl { padding: 2px 0; line-height: 1.4em; }
+	#lhd .ttl span.nme { font-size: 1.8em; margin-bottom: 2px; }
+	
+	table.sml { font-size: 0.9em; }
+	table.sml td { padding: 1px; }
+	
+	table.bdr1.pad { font-size: .85em; }
+	table.bdr1 { margin-top: 8px; }
+	table.pad th { padding: 1px; }
+	table.pad td { padding: 1px; }
+	
+	h3.ctr { margin: 0; }
+	
+	#ftr { font-size: 0.85em; }
+	
+	@media print {
+		#previews {
+			margin: 10px;
+		}		
+	}
+</style>
+
+<div id="functions">
+	<ul>
+		<li><a href="#" onClick="window.print();" >Print</a></li>
+		<li><a href="#" onClick="window.close();" >Close</a></li>
+	</ul>
+</div>
+
+<div id="previews" style="width: 7.5cm;">
+
+	<div id="lhd">
+		<div class="lgo"><img src="{RS_LOGO_PRINT}" height="50px"></div>
+		<div class="ttl">
+			<span class="nme">{RS NAME}</span>
+			<span>{RS ADDRESS}</span>
+			<span>Tlp. : {RS PHONE} &nbsp; Fax : {RS_FAX}</span>
+			<span>{RS CITY} - {RS PROVINSI}</span>
+		</div>
+	</div>
+
+	<h3 class="ctr">{TITLE}</h3>
+	<table width="100%" class="pad sml">
+		<tr>
+		  <td class="label" width="100">{noretur}</td>
+			<td> : {Vnoretur}</td>
+		</tr>
+		<tr>
+			<td class="label">{TGLRETUR}</td>
+		  <td>: {VTGLRETUR}</td>
+		</tr>
+		<tr>
+			<td class="label">{norm}</td>
+		  <td>: {Vnorm}</td>
+		</tr>
+		<tr>
+			<td class="label">{noreg}</td>
+		  <td>: {Vnoreg}</td>
+		</tr>
+		<tr>
+			<td class="label">{Nama}</td>
+		  <td>: {VNama}</td>
+		</tr>
+		<tr>
+      <td class="label">Nama Dokter</td>
+      <td>: {Vdokter}</td>
+    </tr>
+		<tr>
+      <td class="label">No Resep</td>
+      <td>: {Vnoresep}</td>
+    </tr>
+		<tr>
+			<td class="label">{TGLREG}</td>
+		  <td>: {VTGLREG}</td>
+		</tr>
+		<tr>
+			<td class="label">{penjamin}</td>
+		  <td>: {Vpenjamin}</td>
+		</tr>
+		<tr>
+			<td class="label">{GK}</td>
+		  <td>: {VGK}</td>
+		</tr>
+		<tr style="display:none">
+			<td class="label">User Input</td>
+		  <td>: {VUSER}</td>
+		</tr>
+	</table>
+
+	<table  width="100%" class="bdr1 pad">
+	  <thead align="center"> 
+			<tr>
+				<th width="20">{No}</th>
+				<th width="50">{KODEBRG}</th>
+				<th>{NAMABRG}</th>
+				<th width="40">{JUMLAH}</th>
+				<th>{SATUAN}</th>
+				<th width="55" style="display:{dispnya}">Harga</th>        
+				<th width="55" style="display:{dispnya2}">Harga</th>
+			</tr>
+	  </thead>
+	  <tbody>
+	<!-- BEGIN DYNAMIC BLOCK: row -->
+	  <tr align="center"> 
+			<td align="right">{VNO}</td>
+			<td>{VKODEBRG}</td>
+			<td align="left">{VNAMABRG}</td>
+			<td align="right">{VJUMLAH}</td>
+			<td>{VSATUAN}</td>
+			<td align="right" style="display:{dispnya}">Rp.{VTUNAI}</td>        
+			<td align="right" style="display:{dispnya2}">Rp.{VDIJAMIN}</td>
+	  </tr>
+	<!-- END DYNAMIC BLOCK: row -->
+	</tbody>
+	  <tr>
+		<td colspan="5" align="right" class="label"><strong>TOTAL</strong></td>
+		<td align="right" class="label" style="display:{dispnya}"><strong>{VTOTTUNAI}</strong></td>
+		<td align="right" class="label" style="display:{dispnya2}"><strong>{VTOTDIJAMIN}</strong></td>
+	  </tr>
+	</table>
+	
+	<div id="ftr" class="tp2">
+		<div class="wpr">
+			<div align="center">
+			DIBERIKAN OLEH,
+			<br><br><br><br><br><br>
+			(_____________________)
+			</div>
+		</div>
+		<div class="wpr">
+			<div align="center">
+			DITERIMA OLEH,
+			<br><br><br><br><br><br>
+			(_____________________)
+			</div>
+		</div>
+	</div>
+</div>
+<!-- end retur_resep_detail.html -->

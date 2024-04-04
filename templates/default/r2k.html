@@ -1,0 +1,203 @@
+<!-- start r2k.html -->
+<SCRIPT language='JavaScript'>
+<!-- Begin
+var maxenter=20;
+var maxlimit=1500;
+function textCounter(field, countfield, enterfield)
+{
+  if (!field) return;
+
+	var jmlenter=0;
+	str = field.value;	
+	for (i=0;i<field.value.length;i++)
+	{
+		k = str.substr(i,1);
+		key = k.charCodeAt(0);
+	  if (key==13)
+	  {
+		jmlenter++;
+	  }
+	}	
+	if (field.value.length > maxlimit)
+		field.value = field.value.substring(0, maxlimit);
+	else
+		countfield.value = maxlimit - field.value.length;
+	if (maxenter-jmlenter<0)
+	{
+		field.value = field.value.substring(0,field.value.length-2);
+		jmlenter--;
+	}
+	enterfield.value = maxenter - jmlenter;
+	return true;
+}
+function textCounter2()
+{
+  textCounter(document.all('t0',0), document.all('lc0',0), document.all('e0',0));
+//	textCounter(document.all('t1',0), document.all('lc1',0), document.all('e1',0));
+//	textCounter(document.all('t2',0), document.all('lc2',0), document.all('e2',0));
+	textCounter(document.all('t3',0), document.all('lc3',0), document.all('e3',0));
+//	textCounter(document.all('t4',0), document.all('lc4',0), document.all('e4',0));
+//	textCounter(document.all('t5',0), document.all('lc5',0), document.all('e5',0));
+//	textCounter(document.all('t6',0), document.all('lc6',0), document.all('e6',0));
+//	textCounter(document.all('t7',0), document.all('lc7',0), document.all('e7',0));
+
+  return true;
+}
+// End -->
+</SCRIPT>
+
+<div class="print_function">
+    <input name="cmd" type="submit" id="cmd" value="print {hal}.1" >
+    <input name="cmd" type="submit" id="cmd" value="print {hal}.2" >
+    <input name="cmd" type="submit" id="cmd" value="{simpan}" >
+	<input name="tutup" type="button" value="{tutup}"  onClick="window.close();">
+</div>
+
+<div class="print">
+<h1>
+    <div>
+        Medical Record Number<span class="leftdown">{NORM}</span></div>
+	{RINGKASAN_RIWAYAT_KLINIK}
+	<span>{No.Registrasi} : {NREG}</span></h1>
+
+  <table width="100%"  align="center"  cellspacing="0">
+  <tr> 
+    <td colspan="6"  class="label">A.{IDENTIFIKASI_PASIEN}</td>
+  </tr>
+  <tr> 
+    <td colspan="2" rowspan="8" align="right" class="leftdown" width="40%">
+     <table width="100%"  cellspacing="0" >
+        <tr> 
+          <td class="label">{Nama}</td>
+        </tr>
+        <tr> 
+          <td class="name">{NM_LENGKAP}</td>
+        </tr>
+        <tr> 
+          <td class="label">{Alamat}</td>
+        </tr>
+        <tr> 
+          <td>{ALMT_TETAP}</td>
+        </tr>
+      </table></td>
+    <td width="166" class="label">&nbsp;{Tgl.Registrasi}:</td>
+    <td width="137" class="label">&nbsp;{Tgl.Cetak}:</td>
+    <td width="172" class="label">&nbsp;{Dokter} :</td>
+  </tr>
+  <tr> 
+    <td class="leftdown">&nbsp;{TGL}&nbsp;: {JAM}&nbsp;&nbsp;</td>
+    <td class="leftdown">&nbsp;{TGL_PRINT}</td>
+    <td height="12" class="leftrightdown">&nbsp;{DOKTER}</td>
+  </tr>
+  <tr> 
+    <td  class="label">{Tempat_Lahir} :</td>
+    <td  class="label">{Tgl. Lahir} :</td>
+    <td  class="label">{Jenis_Kelamin} :</td>
+  </tr>
+  <tr> 
+    <td height="25" class="leftdown">&nbsp;{TPT_TGLLHR}&nbsp;</td>
+    <td height="25" class="leftdown">&nbsp;{TGL_LAHIR}</td>
+    <td height="25" class="leftrightdown">&nbsp;{SEX}</td>
+  </tr>
+  <tr> 
+    <td  class="label">{No.KTP} :</td>
+    <td  class="label">{Kebangsaan} :</td>
+    <td  class="label">{Suku} :</td>
+  </tr>
+  <tr> 
+    <td height="25" class="leftdown">&nbsp;{NOKTP}&nbsp;</td>
+    <td height="25" class="leftdown">&nbsp;{BGS}&nbsp;</td>
+    <td height="25" class="leftrightdown">&nbsp;{SUKU}&nbsp;</td>
+  </tr>
+  <tr> 
+    <td  class="label">Status :</td>
+    <td  class="label">{Agama} :</td>
+    <td  class="label">{Umur} :</td>
+  </tr>
+  <tr> 
+    <td height="25" class="leftdown">&nbsp;{STATUS}</td>
+    <td height="25" class="leftdown">&nbsp;{AGAMA}</td>
+    <td height="25" class="leftrightdown">&nbsp;{UMUR}&nbsp;</td>
+  </tr>
+  <tr> 
+    <td  class="label">{Pemberitahuan} :</td>
+    <td  class="label">{Hub} :</td>
+    <td  class="label">{Telp} :</td>
+    <td colspan="2"  class="label">{Alamat} :</td>
+  </tr>
+  <tr> 
+    <td height="25">&nbsp;{NMCONTACT}</td>
+    <td height="25">&nbsp;{HUB}&nbsp;</td>
+    <td height="25">&nbsp;{TELP}</td>
+    <td height="25" colspan="2">&nbsp;{ALMT_CONTACT}&nbsp;</td>
+  </tr>
+  <tr> 
+    <td height="25"  class="label">{Pendidikan_Pasien}</td>
+    <td height="25" colspan="4">:{PENDIDIKAN}&nbsp;</td>
+    </tr>
+  <tr> 
+    <td  class="label">{Pekerjaan} : <br> </td>
+    <td colspan="2"  class="label">{Alamat_Kantor} :</td>
+    <td colspan="2"  class="label">{Dokter_Pengirim} : &nbsp;</td>
+  </tr>
+  <tr valign="middle"> 
+    <td class="leftdown">&nbsp;{PEKERJAAN} </td>
+    <td colspan="2" class="leftdown">&nbsp;{ALMT_KANTOR}<br> &nbsp;{TELP_KANTOR}</td>
+    <td height="70" colspan="2" class="leftrightdown">&nbsp;{NM_PENGIRIM}<br>
+      {ALMT_P}<br>
+      {ALMT_PENGIRIM} <br> {TELP_P}{TELP_PENGIRIM} </td>
+  </tr>
+  <tr valign="middle">
+    <td  class="label">{Gol.Darah} :</td>
+    <td colspan="2"  class="label">{Diet} :</td>
+    <td colspan="2"  class="label">{Alergi} :</td>
+  </tr>
+  <tr> 
+    <td height="40" class="leftdown">&nbsp;{GOLDARAH}</td>
+    <td colspan="2" class="leftdown">&nbsp;{DIET}&nbsp;</td>
+    <td colspan="2" class="leftrightdown">&nbsp;{ALERGI}&nbsp;</td>
+  </tr>
+</table>
+<form action="?mod=r2k_act&pid={PID}&regpid={REGPID}" method="post" name="form">
+<input type="hidden" name="doctor_id" value="{DOCTOR_ID}">
+  <table width="100%"  align="center"  cellspacing="0">
+    <tr> 
+      <td colspan="2"  class="label">B. {DATA_DASAR_MEDIS}</td>
+    </tr>
+    <tr> 
+      <td colspan="2" height="25"><!-- <span class="font_color">HALAMAN 
+        1 :<br>
+        <u> 
+        <textarea name="rp_sekarang" cols="100" rows="15"  id="t0" onkeyup="textCounter(this.form.rp_sekarang,this.form.rem1Lenrp_sekarang,this.form.rem2Lenrp_sekarang);">{RP_SEKARANG}</textarea>
+        </u> </span><br> <INPUT  disabled maxLength="3" size="3" value="400" name="rem1Lenrp_sekarang" id="lc0">
+        * Max 400 characters 
+        <INPUT  disabled maxLength="3" size="3" value="4" name="rem2Lenrp_sekarang" id="e0">
+        * Max 4 Enters --></td>
+    </tr>
+    <tr> 
+      <td height="25" colspan="2"></td>
+    </tr>
+    <tr> 
+      <td colspan="2"  height="25"><!-- HALAMAN 2:<span class="font_color"><br>
+        <textarea name="p_penunjang" cols="100" rows="15"  id="t3" onkeyup="textCounter(this.form.p_penunjang,this.form.rem1Lenp_penunjang,this.form.rem2Lenp_penunjang);">{P_PENUNJANG}</textarea>
+        </span><br> <INPUT  disabled maxLength="3" size="3" value="400" name="rem1Lenp_penunjang" id="lc3">
+        * Max 400 characters 
+        <INPUT  disabled maxLength="3" size="3" value="4" name="rem2Lenp_penunjang" id="e3">
+        * Max 4 Enters  --></td>
+    </tr>
+    <tr> 
+      <td height="25" colspan="2" class="leftrightdown">&nbsp;</td>
+    </tr>
+    <tr> 
+      <td width="30%" align="center">
+      	<div style="height: 150px; ">
+        {Tgl} : <br>
+		{Dokter}        </div>
+          {NAMA_DOKTER}<br>
+          HP. {NOHP_DOC}/ Pager. {NOPAGER_DOC}      </td>
+      <td class="leftrightdown">&nbsp;</td>
+    </tr>
+  </table>
+</form>
+</div>
+<!-- end r2k.html -->

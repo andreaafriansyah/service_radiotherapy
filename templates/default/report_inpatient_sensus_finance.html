@@ -1,0 +1,79 @@
+<!-- start report_inpatient_sensus_finance.html-->
+<h1>REPORT PARAMETERS</h1>
+<FORM METHOD=POST action="" name="login_form">
+	<input type="hidden" name="is_excel" value="0">
+  <table width="100%">
+    <tr> 
+      <td width="10%" class="label">BILL DATE :  </td>
+      <td width="40%"> <select name="d" >{D}
+        </select>
+        / 
+        <select name="m" >{M}
+        </select>
+        / 
+        <select name="y" >{Y}
+        </select>  -  <select name="d2" >{D2}
+        </select>
+        / 
+        <select name="m2" >{M2}
+        </select>
+        / 
+      <select name="y2" >{Y2}
+        </select></td>
+    
+    	<td class="label" width="10%">BILL TYPE : </td>
+  <td width="30%"> <select name="bill_type" >
+			<option {SELECT1} value="ALL">All Bill</option>
+			<option {SELECT2} value="IP" >Inpatient</option>
+		  <option {SELECT3} value="OP" >Outpatient</option>
+		</select> 
+		 
+	  <input name="login_button" type="submit"  value=" {Tampil} " onClick="document.login_form.login_button.disabled=true;document.login_form.login_button.bgcolor='#ABB4CC';document.login_form.login_button.value='PLEASE WAIT ....';document.login_form.submit();"> 
+	  <input name="excel_button" type="submit"  value=" EXPORT TO EXCEL " onClick="document.login_form.excel_button.disabled=true;document.login_form.excel_button.bgcolor='#ABB4CC';document.login_form.excel_button.value='PLEASE WAIT ....';document.login_form.is_excel.value=1;document.login_form.submit();">
+	  </td>
+    </tr>	
+    
+  </table>
+</FORM>
+<h1>INPATIENT CENSUS REPORT</h1>
+<div class="listing">
+<table width="100%">
+  <tr>
+    <th width="5%" align="center" >NO</th>
+    <th align="center" >NO REGISTRASI</th>
+    <th align="center" >NO BILL</th>
+    <th align="center" >CLASS</th>
+    <th align="center" >MRN</th>
+    <th align="center" >PATIENT</th>
+    <th align="center" >{ADM DATE}</th>
+	  <th align="center" >DISCHARGE DATE</th>
+    <th align="center" >BILL AMOUNT</th>
+    <th align="center" >ROOM</th>
+    <th align="center" >DOCTOR</th>
+    <th align="center" >SPEC.</th>
+    <th align="center" >TREATMENT</th>
+    <th align="center" >GUARANTOR</th>
+  </tr>
+  
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+    <td align="center">{NO}</td>
+    <td align="center">{NO REGISTRASI}</td>
+    <td align="center">{NO_BILL}</td>
+    <td align="center">{CLASS}</td>
+    <td align="center">{MRNUMBER}</td>
+    <td>{NAME_REAL}</td>
+    <td align="center">{ADM DATE}</td>
+		<td align="center">{DISCHARGE DATE}</td>
+		<td align="center">{BILL_MOM}</td>
+		<td align="left">{VROOM}</td>
+		<td align="left">{DOCTOR}</td>
+    <td align="left">{VSPEC}</td>
+    <td align="left">{VTREATMENT}</td>
+    <td align="center">{VGUARANTOR}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+</table>
+<input type="button" value = "{Tutup}" onClick="JavaScript:window.close();"  >
+</div>
+<!-- end report_inpatient_sensus_finance.html -->

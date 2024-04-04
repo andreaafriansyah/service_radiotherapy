@@ -1,0 +1,194 @@
+<script>
+//nyari current nomer di plasma dan total di fungsi ini ========================
+function refpage(awal) {
+	var td_VCNR	    = $('#td_VCNR');
+	var nama_VCNR	= $('#nama_VCNR');
+    var reg_VCNR	= $('#reg_VCNR');
+    var mr_VCNR	    = $('#mr_VCNR');
+    
+    var td_VCR	    = $('#td_VCR');
+    var nama_VCR	= $('#nama_VCR');
+    var reg_VCR	    = $('#reg_VCR');
+    var mr_VCR	    = $('#mr_VCR');
+    
+	var nilai_nrac	= $('#nilai_nrac');
+	var nilai_rac	= $('#nilai_rac');
+	var vtot_nr	= $('#vtot_nr');
+	var vtot_r	= $('#vtot_r');
+	$.post('?mod=ant_farmasi_user&cmd=currentplasma',{kode_gk:{kode_gk},awal:awal, plasma:{lokplas}},
+		function(data) {
+			var hasil = $.evalJSON(data);
+			//jika hasil nrac 1 maka ubah
+			if(hasil['current_nrac'].status=='1') {
+				td_VCNR.html(hasil['current_nrac'].antrian);
+                nama_VCNR.html(hasil['current_nrac'].nama);
+                reg_VCNR.html('<span>REG #</span>'+hasil['current_nrac'].reg);
+                mr_VCNR.html('<span>MR #</span>'+hasil['current_nrac'].mr);
+				nilai_nrac.val(hasil['current_nrac'].antrian);
+				//$('#call_nonracikan').click();
+			}
+			//jika hasi rac 1 maka ubah
+			if(hasil['current_rac'].status=='1') {
+				td_VCR.html(hasil['current_rac'].antrian);
+                nama_VCR.html(hasil['current_rac'].nama);
+                reg_VCR.html('<span>REG #</span>'+hasil['current_rac'].reg);
+                mr_VCR.html('<span>MR #</span>'+hasil['current_rac'].mr);
+				nilai_rac.val(hasil['current_rac'].antrian);
+				//$('#call_racikan').click();
+			}
+            
+			//jika hasil nrac 1 maka ubah
+			if(hasil['count_nrac'].status=='1') {
+				vtot_nr.html(hasil['count_nrac'].jml);
+			}
+			//jika hasi rac 1 maka ubah
+			if(hasil['count_rac'].status=='1') {
+				vtot_r.html(hasil['count_rac'].jml);
+			}
+		}
+	);
+}
+
+
+//nyari list jdwal dokter ================================================================
+function jadwaldok(awal) {
+	$.post('?mod=ant_farmasi_user&cmd=jadwaldokter',{ lokplas:{lokplas}, kode_gk:{kode_gk}, },
+		function(data) {
+			var hasil = $.evalJSON(data);
+            if(hasil[0].status=='1') {
+                window.reload();
+            }
+		}
+	);
+	
+}
+
+function setAutoRefreshList(awal)
+{
+	//per 8 detik ngerefresh data
+	refpage(awal);
+    jadwaldok(awal);
+	setTimeout("setAutoRefreshList(1)",8000);
+}
+
+$(document).ready(function () {
+	setAutoRefreshList(0);
+});
+-->
+</script>
+    <input type="hidden" name="nilai_nrac" id="nilai_nrac" value="{VCNR}"/>
+    <input type="hidden" name="nilai_rac" id="nilai_rac" value="{VCR}"/>
+    <input type="button" value="Panggil" name="call_nonracikan" id="call_nonracikan" style="display:none"  />
+    <input type="button" value="Panggil" name="call_racikan" id="call_racikan" style="display:none"  />
+    <div id="wrapper">
+
+		<div class="header">
+			<div class="left"><img src="images/vf_plasma/images/rsiagf.jpg"></div>
+			<div class="right"><img src="images/vf_plasma/images/teralogo.png"></div>
+		</div>
+
+		<div class="sideleft">
+
+			<div class="dtitle"><span>JADWAL DOKTER</span></div>
+
+			<div class="dque">
+				<div id="doctor">	
+					<ul id="ljd">
+                    
+						<!-- BEGIN DYNAMIC BLOCK: row -->
+						<li class="{vclass}">
+							<div class="wrap">
+								<img src="{vimage}" />
+								<span class="doc">{vname_real}</span>
+								<div class="poli"><span>{vjadwal}</span>{vname_formal}</div>
+							</div>
+						</li>
+                        <!-- END DYNAMIC BLOCK: row -->
+                        
+					</ul>	
+				</div>
+			</div>
+		</div>
+
+		<div class="center">
+
+			<div class="ctitle"><img src="images/vf_plasma/images/ads.jpg"></div>
+
+			<div class="cvideo">
+				<video autoplay loop>
+				    <source src="videos/video23.mp4" type='video/mp4; codecs="avc1.42E01E, mp4a.40.2"'>
+				    Video not supported.
+				</video>
+			</div>
+
+			<div class="cfoot">
+
+				<div class="ftwest">
+					<div>TOTAL RACIKAN</div>
+					<span id="vtot_r">{VTOT_R}</span>
+				</div>
+				<div class="ftcetr">
+					<div>TOTAL NON RACIKAN</div>
+					<span id="vtot_nr">{VTOT_NR}</span>
+				</div>
+				<div class="ftfoot">
+					tera<strong>Medik</strong> : Healthcare Information System
+				</div>
+			</div>
+
+		</div>
+
+		<div class="sideright">
+
+			<div class="dsque1">
+
+				<div class="dtitle"><span>NOMOR ANTRIAN NON RACIKAN</span></div>
+
+				<div class="qcurr1">
+
+					<ul>
+						<li>
+							<div class="bracket">
+								<span class="qnum" id="td_VCNR">{VCNR}</span>
+								<div class="pinfo">
+									<div class="name" id="nama_VCNR"></div>
+									<span class="reg" id="reg_VCNR"><span>REG #</span></span>
+									<span class="mrn" id="mr_VCNR"><span>MR #</span></span>
+								</div>
+							</div>
+						</li>
+					</ul>
+
+				</div>
+
+			</div>
+
+			<div class="dsque2">
+
+				<div class="dtitle"><span>NOMOR ANTRIAN RACIKAN</span></div>
+
+				<div class="qcurr2">
+
+					<ul>
+						<li>
+							<div class="bracket">
+								<span class="qnum" id="td_VCR">{VCR}</span>
+								<div class="pinfo">
+									<div class="name" id="nama_VNR"></div>
+									<span class="reg" id="reg_VNR"><span>REG #</span></span>
+									<span class="mrn" id="mr_VNR"><span>MR #</span></span>
+								</div>
+							</div>
+						</li>
+					</ul>
+
+				</div>
+
+			</div>
+
+		</div>
+
+		<div class="footer">
+			<marquee direction="left">{VF_RUNTEXT}</marquee>
+		</div>
+	</div>

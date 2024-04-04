@@ -1,0 +1,138 @@
+<!-- START: laporan_daftar_harga.html -->
+
+<script type="text/javascript">
+    function do_printxls (type) {
+		$link = "cetak.php?mod=kasir_price_list_nh&cmd=pricelist&from=crm";
+		$link += "&periode_id="+frm.periode_id.value;
+		$link += "&did="+frm.did.value;
+		$link += "&fgid="+frm.fgid.value;
+		$link += "&nama_tindakan="+frm.nama_tindakan.value;
+		$link += "&ttid="+frm.ttid.value;
+
+		if (type == 1) {
+			$link += "&is_excel=yes";
+			window.location.replace($link);
+		} else {
+			$link += "&is_print=yes";
+			popFullScreen($link);
+		};
+	}
+
+
+$(document).ready(function() {
+	$('.forms').submit(function(e) {
+		
+		if($('[name="did"] > option:selected').val() == "") {
+			alert("Daftar Tarif Harus Dipilih");
+		return false;
+		} else if($('[name="hcid"] > option:selected').val() == "") {
+                        alert("Kelas Harus Dipilih");
+		return false;
+		} else {
+		return true;
+		}
+	});
+});
+
+
+</script>
+<div class="general-container">
+
+	<form name="frm" id="frm" method="POST" action="?mod=kasir_price_list&cmd=pricelist&from=crm&{SID}" class="forms">
+		<header>{TITLE}</header>
+		<div class="padding-10 form-bg">
+			<fieldset class="hlf">
+				<div>
+					<label>{PERIODE}</label>
+					{CBPERIODE}
+				</div>
+			</fieldset>
+			<fieldset class="fth">
+				<div>
+					<label>{POLI}</label>
+					{CBPOLI}
+				</div>
+			</fieldset>
+			<fieldset class="fth">
+				<div>
+					<label>{GROUP}</label>
+					{CBGROUP}
+				</div>
+			</fieldset>
+			<fieldset class="hlf">
+				<div>
+					<label>{TDK}</label>
+					<input type="text" name="nama_tindakan" id="nama_tindakan" value="{VTDK}"/>
+				</div>
+			</fieldset>
+			<fieldset class="fth">
+				<div>
+					<label>{TIPE}</label>
+					{CBTIPE}
+				</div>
+			</fieldset>
+			<fieldset class="fth">
+				<div>
+					<label>Kelas</label>
+					{VCOMBO_KELAS}
+				</div>
+			</fieldset>
+		</div>
+		<footer>
+			<input class="btn btn-default" type="button" name="xls" id="xls" value="SImpan Ke Excel" onclick="do_printxls(1);" />
+			<input class="btn btn-default" type="button" name="print" id="print" value="Cetak" onclick="do_printxls(0);" />
+			<input class="btn btn-primary" type="submit" name="view" id="view" value="Lihat" />&nbsp;
+		</footer>
+	</form>
+
+		
+	<table width="100%"  class="typ1 strp">
+		<div class="header">Tarif Kamar</div>
+		<thead>
+			<tr>
+				<th width="2%">No</th>
+				<th>{KELAS}</th>
+				<th width="15%">{TARIF}</th>
+				<th width="15%">{TARIF_BAYI}</th>
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row2 -->
+			<tr>
+				<td align="center">{VNO}</td>
+				<td>{VKELAS}</td>
+				<td>{VTARIF}</td>
+				<td>{VTARIF_BAYI}</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: row2 -->
+		</tbody>
+	</table>
+
+	<table width="100%" class="typ1 strp">
+		<div class="header">Tarif Tindakan</div>
+		<thead>
+			<tr>
+				<th width="2%">No</th>
+				<th width="10%">{KODE}</th>
+				<th>{TDK}</th>
+				<th width="15%">{KELAS}</th>
+				<th width="10%">{TARIF}</th>
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row1 -->
+			{VTR_POLI}
+			<tr>
+				<td align="center">{VNO}</td>
+				<td>{VKODE}</td>
+				<td>{VTDK}</td>
+				<td>{VKELAS}</td>
+				<td>{VTARIF}</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: row1 -->
+		</tbody>
+	</table>
+
+</div>
+
+<!-- END: laporan_daftar_harga.html -->

@@ -1,0 +1,63 @@
+<!-- B:tindakan_terbanyak_ranap.html -->
+<script type="text/javascript">
+	function do_preview() {
+		var url = "printnew.php?mod=tindakan_terbanyak_ranap_nh&room_id={ROOM_ID}&is_print=t&{SID}";
+		url += "&m="+frm_src.m.value;
+		url += "&y="+frm_src.y.value;
+		url += "&ifirm_id="+frm_src.ifirm_id.value;
+		url += "&doc_id="+frm_src.doc_id.value;
+		url += "&tdkname="+frm_src.tdkname.value;
+		popFullScreen2(url);
+	}
+</script>
+
+<h1>{TITLE} ({ROOM_ID})</h1>
+
+<form name="frm_src" method="POST" action="?mod=tindakan_terbanyak_ranap&room_id={ROOM_ID}&{SID}" class="centered" style="width:500px">
+	<table width="100%">
+		<tr>
+			<td class="label">Periode Input Tindakan</td>
+			<td>{BLN}&nbsp;{THN}</td>
+		</tr>
+		<tr>
+			<td class="label">Penjamin</td>
+			<td>{CB_PENJAMIN}</td>
+		</tr>
+		<tr>
+			<td class="label">Dokter</td>
+			<td>{CB_DOKTER}</td>
+		</tr>
+		<tr>
+			<td class="label">Nama Tindakan</td>
+			<td><input type="text" name="tdkname" id="tdkname" value="{TDKNAME}" size="55"></td>
+		</tr>
+	</table>
+	<input type="submit" name="btn_submit" id="btn_submit" value="Lihat">
+	<input type="button" name="btn_preview" id="btn_preview" value="Pint Preview" onClick="do_preview();">
+</form>
+
+<div class="listing">
+	<table width="100%">
+		<thead>
+			<tr>
+				<th>No</th>
+				<th>Nama Tindakan</th>
+				<th>Jumlah</th>
+				<th>Nama Dokter</th>
+				<th>Nama Penjamin</th>
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr>
+				<td align="center">{VNO}</td>
+				<td>{VTDK_NAME}</td>
+				<td align="center">{VJML_TDK}</td>
+				<td>{VDOC_NAME}</td>
+				<td>{VIFIRM_NAME}</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+	</table>
+</div>
+<!-- E:tindakan_terbanyak_ranap.html -->

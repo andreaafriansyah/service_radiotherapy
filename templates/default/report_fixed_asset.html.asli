@@ -1,0 +1,88 @@
+<!-- start report_fixed_asset -->
+<h1>{FIXED_ASSET_REPORT}</h1>
+<FORM METHOD="GET" action="?mod=fixed_asset&cmd=report_fa&{SID}" name="report_asset">
+<input type='hidden' name='mod' value='fixed_asset'>
+<input type='hidden' name='cmd' value='report_fa'>
+	<table width="100%">
+		<tr>
+			<td class="label">{ASSET_NO}</td><td><input type="text" name="asset_no" value="{ASSNO}"></td>
+			<td class="label">{OR_CODE}</td><td><input type="text" name="or_code" value="{ORCODE}"></td>
+		</tr>
+		<tr>
+			<td class="label">{ASSET_NAME}</td><td><input type="text" name="asset_name" value="{ASSNAME}"></td>
+			<td class="label">{Tipe_Fixed_Asset}</td><td>{DR_KATEGORI}</td>
+		</tr>
+		<tr>
+			<td class="label">{Periode}</td><td><select  name="me">{VEM}</select> - <select   name="ye">{VEY}</select> </td>
+            <td class="label">{Lokasi}  </td> <td><input type="text" name="lokasi" id="lokasi" value="{VLOKASI}" /></td>
+		</tr>
+	</table>
+	<input type="submit" name="cari" value="Search"> &nbsp; <input type="button" name="to_excel" value="To Excel" onclick="window.location.replace('?mod=fixed_asset_noheader2&cmd=report_fa&xls=yes&{SID}&asset_no={ASSNO}&kategori={VKATEGORI}&or_code={ORCODE}&asset_name={ASSNAME}&me={BULAN}&ye={YEAR}');">
+</FORM>
+<br>
+<div class="listing">
+<table align="center">
+  <tr>
+    <th align="center" >{NO}</th>
+    <th align="center" >{ASSET_NO}</th>
+    <th align="center" >{OR_CODE}</th>
+    <th align="center" >{OR_AC_DATE}</th>
+	<th align="center" >{AC_DATE}</th>
+    <th align="center" >{ASSET_NAME}</th>
+	<th align="center" >{Tipe_Fixed_Asset}</th>
+	<th align="center" >{AGE}</th>
+    <th align="center" >{DPR_COUNT}</th>
+    <th align="center" >{PUR_VAL}</th>
+    <th align="center" >{ACC_DEP}</th>
+    <th align="center" >{DEP_YEAR}</th>
+	<th align="center" >{DEP_MOUNT}</th>
+	<th align="center" >{BOOK_VAL}</th>
+	<th align="center" >{COA_ASSET}</th>
+	<th align="center" >{COA_ACCU}</th>
+	<th align="center" >{COA_DEPRE}</th>
+	<th align="center" >{LOCATION}</th>
+  </tr>
+  <tbody>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+	<td align="center" >{VNO}</td>
+    <td align="center" >{VASSET_NO}</td>
+    <td align="center" >{VOR_CODE}</td>
+    <td align="center" >{VOR_AC_DATE}</td>
+	<td align="center" >{VAC_DATE}</td>
+    <td align="center" >{VASSET_NAME}</td>
+	<td   align="center" >{VTipe_Fixed_Asset}</td>
+	<td align="center" >{VAGE}</td>
+    <td align="center" >{VDPR_COUNT}</td>
+    <td align="center" >{VPUR_VAL}</td>
+    <td align="center" >{VACC_DEP}</td>
+    <td align="center" >{VDEP_YEAR}</td>
+	<td  align="center" >{VDEP_MOUNT}</td>
+	<td align="center" >{VBOOK_VAL}</td>
+	<td align="center" >{VCOA_ASSET}</td>
+	<td   align="center" >{VCOA_ACCU}</td>
+	<td  align="center" >{VCOA_DEPRE}</td>
+	<td  align="center" >{VLOCATION}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  <tr style="display:{ASKATNO}">
+		<td colspan="9" align="right" class="label"> <strong><i>{TOTAL}</i></strong></td>
+		<td class="label"><strong><i>{VTOT1}</i></strong></td>
+		<td class="label"><strong><i>{VTOT2}</i></strong></td>
+		<td class="label"><strong><i>{VTOT3}</i></strong></td>
+		<td class="label"><strong><i>{VTOT4}</i></strong></td>
+		<td class="label"><strong><i>{VTOT5}</i></strong></td>
+		<td class="label">&nbsp;  </td>
+		<td class="label">&nbsp;  </td>
+		<td class="label">&nbsp;  </td>
+		<td class="label">&nbsp;  </td>
+  </tr>
+  </tbody>
+  <tfoot>
+  <tr>
+	<td colspan="18">&nbsp;{PREVNEXT}&nbsp;</td>
+  </tr>
+  </tfoot>
+</table>
+</div>
+<!-- end report_fixed_asset -->

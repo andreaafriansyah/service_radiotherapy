@@ -1,0 +1,73 @@
+<!--start - detail_lab_list_bill_print-->
+<div class="print_function">
+    <input type="button" value="Print" onClick="window.print();" >
+    <input type="button" name="Button" value="{Tutup}" onClick="window.close();" >
+</div>
+<div class="print">
+<table width="100%">
+    <tr> 
+        <td>
+            <table width="100%">
+              <tr> 
+                <td colspan="4" class="label">{Nama_Pasien} </td>
+              </tr>
+              <tr> 
+                <td colspan="4" class="name">{VNAMA}</td>
+              </tr>
+              <tr> 
+                <td width="20%" class="label">{No.RM}</td>
+                <td width="30%">{VRM}</td>
+                <td width="20%" class="label">{No.REG}</td>
+                <td width="30%">{VREG}</td>
+              </tr>
+            </table>
+        </td>
+    </tr>
+    <tr> 
+        <td>
+    <table width="100%" class="bordered">
+    <thead>
+        <tr> 
+          <th width="8%" align="center">No. </td>
+          <th width="46%" align="center">{Komponen_Biaya} </td>
+          <th width="13%" align="center">{Harga}</td>
+          <th width="7%" align="center">Unit</td>
+          <th width="7%" align="center">{Diskon}</td>
+          <th width="6%" align="center">{Ket}</td>
+          <th width="13%" align="center">{Jumlah}</td>
+        </tr>
+       </thead>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <tr> 
+          <td align="right">{VNUM}.</td>
+          <td>&nbsp;{VDESC}</td>
+          <td align="right">{VHRG}</td>
+          <td align="center">{VUNIT}</td>
+          <td align="right">{VPOT}</td>
+          <td align="center">{VKET}</td>
+          <td align="right">{VSUBTOT}</td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+        <tr> 
+          <td colspan="5" align="right">TOTAL : </td>
+          <td colspan="2" align="right">{VTOTAL}</td>
+        </tr>
+      </table>
+        </td>
+    </tr>
+    <tr> 
+        <td>
+            <table width="100%">
+                <tr> 
+                    <td width="10%" class="label">{Keterangan} </td>
+                    <td width="10%">N : Normal </td>
+                    <td width="10%">F : FOC</td>
+                    <td>D : Discount </td>
+              </tr>
+            </table>
+      </td>
+    </tr>
+</table>
+</div>
+
+<!--end - detail_lab_list_bill_print-->

@@ -1,0 +1,109 @@
+<!-- start icd_soap_out_patient -->
+<script language=javascript>
+function disable_form(frm)
+{
+		alert('{Anda Tidak Bisa Input Data Untuk Registrasi Pasien yang Lalu} !');
+		frm.submit.disabled=true;
+		
+}
+</script>
+<body {DISABLE}>
+
+<h1><img src="images/icon/i07_1.gif" width="16" height="16" align="absmiddle" /> {TITLE}</h1>
+
+<div class="listing">
+<table width="100%">
+    <tr>
+        <th width="5%" align="center">{KICD} </th>
+        <th width="10%" align="center">{SINGKATAN}</th>
+        <th align="center" width="30%">{ICD}</th>
+        <th align="center" width="5%">{KDIAG}</th>
+        <th align="center" width="30%">{DIAG} </th>
+        <th align="center" width="54" style="display:none;">{KDI}</th>
+        <th width="123" align="center" style="display:none;">{NDI}</th>
+        <!--th align="center" width="5%">{STATUS}</th-->
+        <th width="10%" align="center">{ISB}</th>
+        <th align="center" width="5%">{KETERANGAN}</th>
+        <th align="center" width="5%">{FUNGSI}</th>
+    </tr>
+    <tr>
+    	<td colspan="10" valign="middle" class="label">+ UTAMA</td>
+    </tr>
+    <!-- BEGIN DYNAMIC BLOCK: row1 -->
+    <tr>
+        <td valign="middle">{KICD}</td>
+        <td valign="middle">{VSINGKATAN}</td>
+        <td width="30%" valign="middle">{ICD}</td>
+        <td width="5%" valign="middle">{KDIAG}</td>
+        <td width="30%" valign="middle">{DIAG}</td>
+        <td width="54" valign="middle" style="display:none;">{VKDI}&nbsp;</td>
+        <td width="123" valign="middle" style="display:none;">{VNDI}&nbsp;</td>
+        <!--td width="5%" valign="middle">{VSTATUS}&nbsp;</td-->
+        <td width="10%" align="center" valign="middle">{IS_B}&nbsp;</td>
+        <td width="5%" align="center" valign="middle">{VKETERANGAN}</td>
+        <td width="5%" align="center" valign="middle">{VFUNGSI}&nbsp;</td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: row1 -->
+    <tr>
+        <td colspan="10" valign="middle" class="label">+ TAMBAHAN </td>
+    </tr>
+    <!-- BEGIN DYNAMIC BLOCK: row2 -->
+    <tr>
+        <td valign="middle">{KICDT}</td>
+        <td valign="middle">{VSINGKATANT}</td>
+        <td width="30%" valign="middle">{ICDT}</td>
+        <td width="5%" valign="middle">{KDIAGT}</td>
+        <td width="30%" valign="middle">{DIAGT}</td>
+        <td width="54" valign="middle" style="display:none;">{VKDIT}&nbsp;</td>
+        <td width="123" valign="middle" style="display:none;">{VNDIT}&nbsp;</td>
+        <!--td width="5%" valign="middle">{VSTATUST}&nbsp;</td-->
+        <td width="10%" align="center" valign="middle">{IS_BT}&nbsp;</td>
+        <td width="5%" align="center" valign="middle">{VKETERANGANT}</td>
+        <td width="5%" align="center" valign="middle">{VFUNGSIT}&nbsp;</td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: row2 -->
+    <tr>
+        <td align="center" colspan="10">{KET}&nbsp;<a href="{HREF}">{Tampil ALL ICD}</a></td>
+    </tr>
+</table>
+</div>
+
+
+ <form action="?mod=act_patient_icd_soap" method="post" name='frm' id="frm">  
+        <input type="hidden" name="mod" value="act_patient_icd_soap">
+        <input type="hidden" name="regpid" value="{VREGPID}">
+        <input type="hidden" name="pid" value="{VPID}">
+        <input type="hidden" name="did" value="{VDID}">	
+        
+        <input type="hidden" value="{diagnosa_s}" name="diagnosa_s" />
+        <input type="hidden" value="{diagnosa_o}" name="diagnosa_o" />
+        <input type="hidden" value="{diagnosa_a}" name="diagnosa_a"  />
+        <input type="hidden" value="{diagnosa_p}" name="diagnosa_p"  />
+        <input type="hidden" value="{height_2}" name="height"  />
+        <input type="hidden" value="{weight}" name="weight"  />
+        <input type="hidden" value="{bmi}" name="bmi"  />
+        <input type="hidden" value="{bp}" name="bp"  />
+        <input type="hidden" value="{pr}" name="pr"  />
+        <input type="hidden" value="{c_vr}" name="c_vr" />
+        <input type="hidden" value="{textarea_2}" name="textarea"  />	
+        <input type="hidden" value="{temp_now}" name="temp_now" />
+          <table border="0" cellpadding="1" cellspacing="1" bgcolor="#FFFFFF">
+            <tr>
+              <td>Search
+                  <input type="text" name="key" class="textbox" value="{VKEY}" />
+                {pada}
+                <select name="by" class="buttons">
+                  <option value="0" {PILIH0}>All</option>
+                  <option value="1" {PILIH1}>ICD</option>
+                  <option value="2" {PILIH2}>{Diagnosa}</option>
+                </select>
+                <input type="submit" name="submit" class="buttons" value="{FIND}" />
+                &nbsp;
+                <!--<input type="button" name="close" value="{TUTUP}" class="buttons" onClick="{VAR_E2}" />-->
+                <input type="button" name="back_report" value="{Kembali}" style="display:none" class="buttons" onClick="window.location='javascript:history.back(1)'" />              </td>
+            </tr>
+          </table>
+</form>
+
+</body>
+<!-- end icd_soap_out_patient -->

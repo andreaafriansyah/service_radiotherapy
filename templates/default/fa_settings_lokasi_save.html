@@ -1,0 +1,70 @@
+<!-- start fa_settings_lokasi_save.html -->
+<script src="assets/jquery_select2/select2.full.min.js"></script>
+<link rel="stylesheet" href="assets/jquery_select2/select2.css">
+<style type="text/css">
+    .select2-container {
+        width: 100% !important;
+    }
+    form fieldset div span {
+        padding: 0px 0;
+        margin:0px 0;
+    }
+
+    .select2-container--default .select2-selection--single {
+        padding-left: 5px !important;
+    }
+    .select2-results {
+        font-size: 80%;
+    }
+</style>
+<script type="text/javascript">
+
+function prosesSimpan() {
+    
+    if(document.getElementById('nama_lokasi').value=='') {
+        alert('Nama Lokasi belum diisi !');
+        document.getElementById('nama_lokasi').focus();
+        return false;
+    }
+    
+    if(confirm('Pastikan data-data telah diisi dengan benar. Lanjutkan proses ?')) {
+        document.getElementById('frm_input').action='?mod=fixed_asset&cmd=act_lokasi_fixed_asset&lfaid={lfaid}';
+        document.getElementById('frm_input').submit();
+    }
+    else
+        return false
+
+}
+    $(document).ready(function () {
+        $('#dccid').select2();
+    });
+</script>
+<div class="general-container">
+
+    <form method="post" action="?mod=fixed_asset&cmd=fa_settings_lokasi_add" id="frm_input" name="frm_input" class="forms" style="width: 100%">
+        <header>{TITLE}</header>
+        <input type="hidden" name="mode" id="mode" value="{VMODE}" />
+        <div class="padding-10 form-bg">
+            <fieldset class="fth">
+                <div>
+                    <label>{{Nama Lokasi}}</label>
+                    <input type="text" id="nama_lokasi" name="nama_lokasi" value="{VNAMA_LANTAI}" style="width: 100%"><br>
+                    <input class="btn btn-primary" type="button" value="Save" onclick="prosesSimpan();" />
+                    <input class="btn btn-default" type="button" value="Back" onclick="window.location.replace('?mod=fixed_asset&cmd=fa_settings_lokasi');" />
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{{Cost Center}}</label>
+                    {dccid}
+                </div>
+            </fieldset>
+            
+        </div>
+        <footer style="float: left;">
+        </footer>
+    </form>
+
+</div>
+
+<!-- end fa_settings_lokasi_save.html -->

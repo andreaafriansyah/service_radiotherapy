@@ -1,0 +1,27 @@
+<!-- start crm.reminder_registration.html -->
+
+<script language="JavaScript">
+
+function check_input(frm)
+{
+	if ((!checkBlank(frm.paket_name))||(!checkBlank(frm.description))) return false;
+	return true;
+}
+</script>
+
+<h1>Add Package</h1>
+<form name="add_package" method=post action="?" onSubmit="return check_input(this)">
+<input type="hidden" name="mod" value="package">
+<input type="hidden" name="cmd" value="paket_add">
+<input type="hidden" name="paket_id" value={VPAKET_ID}>
+<input type="hidden" name="simpan" value="y">
+<table width="100%" align="center"     >
+	<tr>
+		<td width="50%"><div class="label">Package Name</div><input type="text" style="width:100%" maxlength="100" name="paket_name"  value="{VPAKET_NAME}"> </td>
+	  <td width="50%"><div class="label">Description</div><input type="text" style="width:100%" maxlength="200" name="description"  value="{VDESC}"> </td>
+	</tr>	 		 	
+</table>
+<INPUT TYPE="image" SRC="images/icon/ok.png" WIDTH="24"  ALT="Save Package" onclick="check_input">
+<a href="?mod=package&cmd=paket_list&{SID}">Save</a>
+</form>
+<!-- END crm.reminder_registration.html -->

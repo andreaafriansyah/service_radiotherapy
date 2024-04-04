@@ -1,0 +1,31 @@
+<!-- START: add_mess.html-->
+
+<div class="general-container">
+	<form name='frm' id='frm' method="POST" action='?mod=wablas_nh&cmd=act_add_mess' class="forms">
+		<input type='hidden' name='mtwid' id='mtwid' value='{VMTWID}'/>
+
+		<header>{{Add Messages}}</header>
+
+		<div class="padding-10 form-bg">
+            <fieldset style="display: {VDISP};">
+                <div>
+                    <label>{{Type Message}}</label>
+                    {VCOMBOTYPE}
+                </div>
+            </fieldset>
+
+            <fieldset>
+                <div>
+                    <label>{{Isi}}</label>
+                    <textarea rows='9' name='isi_mess' id='isi_mess' style="resize: none;">{VISI}</textarea>
+                </div>
+            </fieldset>
+        </div>
+
+		<footer>
+			<input class="btn btn-primary" type='submit' name='btn_submit' id='btn_submit' value='{{Simpan}}' />
+		</footer>
+	</form>
+</div>
+
+<!-- END: add_mess.html-->

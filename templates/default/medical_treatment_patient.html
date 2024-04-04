@@ -1,0 +1,257 @@
+<!-- start medical_treatment_patient -->
+<script language="JavaScript">
+
+
+/*$(document).ready(function()
+{
+    $("input#del").click(function(event)
+    {   
+        var is_confirm = $(this).parent().find("input#is_confirmed").val();
+        if ((is_confirm == "yes") && ($(this).attr("checked") == true))
+        {
+            $(this).attr("checked", false);
+            var id = $(this).val(); 
+            NewWindow("?mod=penata_rekening_frame&cmd=ganti_status&id=del_" + id, "ganti_status", 300, 200, "no");
+            event.preventDefault();
+        }
+        //itung sumary
+      id_sum = MWJ_findObj('del_sum');
+      if($(this).attr("checked")==true) {
+        id_sum.value = parseInt(id_sum.value) + 1;
+      } else {
+        id_sum.value = parseInt(id_sum.value) - 1;
+      }
+    });
+    
+    $("input#Hapus").click(function(event)
+    {
+        var del_sum = $(this).parent().find("input#del_sum").val();
+        if(del_sum==0){
+            alert('Delete belum di ceklist');   
+            return false; 
+        }else{
+            if(confirm('{Apakah_Anda_Yakin}'))return true;return false;
+        }
+    });
+      
+});*/
+
+/*$(document).ready(function()
+{
+  $("input#del").click(function(event)
+  {
+    if ($(this).attr("checked") == true)
+    {
+      $(this).attr("checked", false);
+      var id = $(this).val();
+      NewWindow("?mod=penata_rekening_frame&cmd=ganti_status&id=del_" + id, "ganti_status", 300, 200, "no");
+      event.preventDefault();
+    }
+  });
+});*/
+
+function print_tlk_new(){
+  var delx    = document.getElementsByName('del[]');
+  var tambahan = document.getElementById('tampilan_tambahan');
+  id        = '';
+  for ( var i = 0; i < delx.length ; i++){
+      if(delx[i].checked){
+        id    += delx[i].value+',';
+        }
+    
+    }
+  var idtindakan  = document.getElementById('idtindakan').value=id+'0';
+  
+  if(idtindakan==0){
+    
+    alert("Tindakan Belum Di Pilih!!");
+    return false;
+    }
+
+  if(tambahan.checked == true)
+  {
+    NewWindow('?mod=tindakan_pasien_inap_noheader&cmd=print_tlk&pid={PID}&regpid={REGPID}&id_tindakan='+idtindakan+'&tambahan=t&{SID}', 'myname', 520, 810, 'yes');
+  }
+  else
+  {
+    NewWindow('?mod=tindakan_pasien_inap_noheader&cmd=print_tlk&pid={PID}&regpid={REGPID}&id_tindakan='+idtindakan+'&tambahan=f&{SID}', 'myname', 520, 810, 'yes');
+  }
+} 
+
+function set_val(val)
+{
+    $("input." + val).attr("checked", true);
+}
+
+
+function chkform_addform(frm)
+{
+	if ((!checkBlank(frm.did)||(!checkBlank(frm.ptiid))) || (!checkBlank(frm.pttid))) return false;
+	if (frm.ptiid.value == -1)
+	{
+		alert ('Anda Belum Memilih Nama Tindakan Medis ');
+		frm.ptiid.focus();
+		return false;
+	}
+	
+	return true;
+	
+}
+
+function disable_form(frm)
+{		
+		alert('{Anda_Tidak_Bisa_Input_Data_Untuk_Registrasi_Pasien_yang_Lalu} !');
+		frm.Submit.disabled=true;
+		frm.Hapus.disabled=true;
+}
+function disable_form_confirm(frm)
+{		
+		alert('{ANDA_TIDAK_BISA_MENAMBAHKAN_TINDAKAN_MEDIS},\n {TAGIHAN_SUDAH_DIKONFIRMASI_OLEH_BAGIAN_KEUANGAN} \n {SILAHKAN_HUBUNGI_BAGIAN_KEUANGAN} !');
+		frm.Submit.disabled=true;
+		frm.Hapus.disabled=true;
+}
+function checkAllFields(ref)
+{
+var chkAll = document.getElementById('checkAll');
+var checks = document.getElementsByName('del[]');
+//var removeButton = document.getElementById('removeChecked');
+var boxLength = checks.length;
+var allChecked = false;
+var totalChecked = 0;
+  if (ref == 1)
+  {
+    if ( chkAll.checked == true )
+    {
+      for ( i=0; i < boxLength; i++ )
+      {
+      //if(checks[i].value < 10000)
+        checks[i].checked = true;
+      }
+      $('#del_sum').val(1);
+    }
+    else
+    {
+      for ( i=0; i < boxLength; i++ )
+      checks[i].checked = false;
+    }
+    
+  }
+  else
+  {
+    for ( i=0; i < boxLength; i++ )
+    {
+      if ( checks[i].checked == true )
+      {
+      allChecked = true;
+      continue;
+      }
+      else
+      {
+      allChecked = false;
+      break;
+      }
+    }
+    if ( allChecked == true )
+    chkAll.checked = true;
+    else
+    chkAll.checked = false;
+  }
+  for ( j=0; j < boxLength; j++ )
+  {
+    if ( checks[j].checked == true )
+    totalChecked++;
+  }
+  //removeButton.value = "Send SMS for ["+totalChecked+"] Selected";
+}
+</script>
+<body {DISABLE}>
+  <input type="hidden" value="" id="idtindakan" />
+<!--form style="display:{none_none}"-->
+<form style="display:none">
+<table width="100%">
+  <tr> 
+    <td width="141" class="label">{NO_REG}</td>
+    <td width="250">: {NOREG}</td>
+    <td width="329" colspan="3" rowspan="4" align="center"><h1>{TITLE}</h1></td>
+  </tr>
+  
+  
+  <tr> 
+    <td class="label">{INFO}</td>
+    <td>: {RUANG}</td>
+  </tr>
+  <tr> 
+    <td class="label">{UNIT}</td>
+    <td>: {NAME_UNIT}</td>
+  </tr>
+  <tr> 
+    <td class="label">{DOKTER}</td>
+    <td>: {NAME_DOKTER}</td>
+  </tr>
+</table>
+</form>
+<div class="listing">
+<div class="tableTitle" style="margin: 0;">{JUDUL}</div>
+<table width="100%">
+<thead>
+  <tr>
+    <th width="3%">{NO}</th>
+    <th width="10%">{TANGGAL}</th>
+    <th>{TINDAKAN}</th>
+    <th width="3%">Jumlah</th>
+    <th style="display:none;">{Tarif}</th>
+    <th width="15%">{Dokter_/_Perawat}</th>
+    <th width="10%">{NURSE}</th>
+    <th width="10%">{CLASS}</th>
+    <th width="10%">{{PETUGAS (INPUT)}}</th>
+    <th width="10%">{CATATAN}</th>
+    <th colspan='2' {DISPACT}>
+    <!--Pilih Semua
+    <div><input id="checkAll" type="checkbox" onClick="javascript:checkAllFields(1);"></div>    </th-->
+    </th>
+  </tr>  
+	</thead>
+    
+<form method="post" id="frm" name="frm" action="?mod=tindakan_pasien_inap&cmd=del_tindakan&dari=treatment&regpid={REGPID}&pid={PID}&{SID}" enctype="multipart/form-data">    
+<input type="hidden" name="vis_tub2" />
+<input name="medical_soap" type="hidden" id="medical_soap" value="t" />
+    <!-- BEGIN DYNAMIC BLOCK: row -->    
+    <!--tr bgcolor="{VBG}"-->
+		<tr>
+      <td align="center">{VNO}</td>
+      <td align="center">{VTGL}</td>
+      <td align="left">{ACT} <strong style="font-weight:bold; color:orange">{VSUBTDK}</strong></td>
+      <td align="center">{VQTY}</td>
+      <td align="center" style="display:none;">{VT}</td>
+      <td align="left">{VDOKTER}</td>
+      <td align="left">{VNURSE}</td>
+      <td align="left">{VKELAS}</td>
+      <td align="left">{VUSER}</td>
+      <td align="left">{NOTE}</td>
+      <td align="center" {DISPACT}>
+        <input name="del[]" type="checkbox" value="{VDEL}"  id="del" class="del_{VDEL}" {DISABLEDEL} />
+        <input type="hidden" value="{ISCONFM}" name="is_confirmed" id="is_confirmed" />
+	{SLIP_FRC}
+      </td>
+      <td width="4%">
+          <a href="#" onClick="NewWindow('?mod=tindakan_pasien_inap_noheader&cmd=print_copy_tdk&regpid={REGPID}&ptid={PTID}','print_tindakan','800','600','yes');" title="Print Copy Order Rad">
+          <img src="images/icon/print.gif" alt="Print Copy Order Lab " width="16"  align="absmiddle"></a>
+      </td>
+    </tr>
+		
+    <!-- END DYNAMIC BLOCK: row -->  
+		<tfoot>
+  		<tr>
+      	<td colspan="11" align="right" {DISPACT}>
+        <input type='checkbox' id='tampilan_tambahan'> Tampilkan pada print Obat/Alkes dan Peralatan yang digunakan
+          <input type="submit" value="Hapus" id="Hapus"  name="{Hapus}"></input>
+        <input name="del_sum" type="hidden" id="del_sum" value="0" />
+    	
+</form>
+        <input type="button" name="print_tlk_new"  class="red" id="print_tlk_new" value="Print" onClick="print_tlk_new()"/></td>
+      </tr>
+    </tfoot>
+</table>
+</div>
+{TAMBAHAN}
+<!-- end medical_treatment_patient -->

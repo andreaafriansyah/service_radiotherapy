@@ -1,0 +1,35 @@
+<!-- START freeTextResep.html -->
+<script language="javascript">
+function frmSubmit()
+{
+	var form = document.getElementById('frm');
+	if(document.getElementById('resep').value=="") 
+	{
+		alert("{VALERT}");
+		return false;
+	}
+	else
+	{
+		//form.target = '_blank';
+		form.submit();
+		return true;
+	}
+}
+</script>
+
+<form name="frm" id="frm" method="GET" style="width: 100%;" class="forms">
+<header>{TITLE}</header>
+<input type="hidden" name="mod" id="mod" value="resep_pasien_noheader" />
+<input type="hidden" name="cmd" id="cmd" value="printFreeText" />
+<input type="hidden" name="tgl" id="tgl" value="{VTGL}" />
+<input type="hidden" name="kode" id="kode" value="{VKODE}" />
+<input type="hidden" name="gltid" id="gltid" value="{VGLTID}" />
+<input type="hidden" name="kode_gk" id="kode_gk" value="{VGK}" />
+<input type="hidden" name="mode" id="mode" value="freeText" />
+<p><textarea rows="19" cols="45" name="resep" id="resep" style="width: 100%;">R/</textarea></p>
+<br />
+<footer>
+	<p><input type="button" name="btnSubmit" id="btnSubmit" value=" Print " class="btn btn-primary" onclick="frmSubmit();"></p>
+</footer>
+</form>
+<!-- END freeTextResep.html -->

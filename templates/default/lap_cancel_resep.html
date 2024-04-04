@@ -1,0 +1,79 @@
+<!-- start lap_cancel_resep.html -->
+<div class="general-container">
+<form method="post" action="" name="login_form" class="forms">
+  <header>{{CANCEL RESEP}}</header>
+  <div class="padding-10 form-bg">
+    <fieldset class="fth">
+      <div>
+        <label class="float-fix">{{PERIODA}}</label>
+        <input type="text" class="float" style="width: 25%" name="tgl1" id="tgl1" size="20" maxlength="10" readonly="readonly" value="{tgl1}" /> 
+        <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+        <span class="float text append">Sampai</span> 
+        <input type="text" class="float" style="width: 25%" name="tgl2" id="tgl2" size="20" maxlength="10" readonly="readonly" value="{tgl2}" />
+        <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl2', 'dd-mm-y')"></span>
+      </div>
+    </fieldset>
+    <fieldset class="fth">
+      <div>
+        <label>&nbsp;</label>
+        <span>
+          <input type="radio" name="du" id="du_all" value="all" {chk_1} />All
+          <input type="radio" name="du" id="du_d" value="d" {chk_2} />Delete
+          <input type="radio" name="du" id="du_u" value="u" {chk_3} />Edit
+        </span>
+      </div>
+    </fieldset>
+    <fieldset class="fth">
+      <div>
+        <label>&nbsp;</label>
+        {CBSTATUS}
+      </div>
+    </fieldset>
+  </div>
+  <footer>
+    <div class="left">
+      <input type="button" class="btn btn-default" value = "{{Tutup}}" onClick="JavaScript:window.close();"  >
+<!--{SAVE_TO_EXCEL} -->
+  <!--input type="button" class="btn btn-default" name="excel" value="XLS" onClick="window.location.replace('?mod=report_pop&cmd=lap_cancel_resep&tgl1='+document.getElementById('tgl1').value+'&tgl2='+document.getElementById('tgl2').value+'&is_status='+document.getElementById('is_status').value+'&is_excel=yes')"-->
+    </div>
+  <input name="login_button" class="btn btn-primary" type="submit"  value=" {{Tampil}} " onClick="document.login_form.login_button.disabled=true;document.login_form.login_button.bgcolor='#ABB4CC';document.login_form.login_button.value='PLEASE WAIT ....';document.login_form.submit();">
+  </footer>
+</form>
+
+
+<table width="100%" class="typ1 strp">
+  <thead>
+  <tr>
+    <th width="5%" align="center" >NO</th>
+    <th width="6%" align="center" >{{MRN}}</th>
+    <th width="15%" align="center" >{{NAME}}</th>
+    <th width="10%" align="center" >{RESEP}</th>
+	<th width="10%" align="center" >{Tanggal_delete}</th>
+    <th width="13%" align="center" >{status_pasien} </th>
+	<th width="10%" align="center" >DOKTER</th>
+    <th width="20%" align="center" >Asal Pasien</th>
+    <th width="11%" align="center" >User Delete</th>
+    <th width="11%" align="center" >{ket}</th>
+  </tr>
+  </thead>
+  <tbody>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+    <td align="center">{NO}</td>
+    <td align="center">{MRN}</td>
+    <td>{NAME}</td>
+    <td align="center"><a href="#" onClick="NewWindow('?mod=report_pop&cmd=view_detail_resep&kode_trans={vkode_trans}&no_resep={vresep}','delete_resep','900','700','yes')">{vresep}</a></td>
+	<td align="center">{vtanggal_delete}</td>
+    <td>{vstatus_pasien}</td>
+	<td align="left">{DOCTOR}</td>
+    <td align="left">{vasal_pasien}</td>
+    <td align="left">{vuser_delete}</td>
+    <td align="left">{vket}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  </tbody>
+  <tfoot><tr><td colspan="10"></td></tr></tfoot>
+</table>
+</div>
+
+<!-- end lap_cancel_resep.html -->

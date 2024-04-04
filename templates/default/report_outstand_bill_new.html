@@ -1,0 +1,124 @@
+<!-- start report_outstand_bill_new.html -->
+
+<script type="text/javascript">
+    function otorisasi (id, autgid)
+    {
+        NewWindow("index.php?mod=authentifikasi&mode=admin&autgid="+autgid+"&id="+id+"&description=export_excel_laporan_outstanding_bill&{SID}", "ganti_status", 600, 500, "no");
+        return false;
+    }
+
+    function set_val (id)
+    {
+        window.location.replace('print.php?mod=report_osbill_popup&stanggal_bill={STGL}&etanggal_bill={ETGL}&show_now=yes&is_excel=1&penjamin={VFIRM}&is_inp={VIS_INP}&{SID}');
+    }
+</script>
+
+<div class="general-container">
+
+    <FORM METHOD="POST" action="" name="login_form" class="forms">
+        <header>{OUTSTANDING BILL REPORT}</header>
+        <div class="padding-10 form-bg">
+            <fieldset class="sxt">
+                <div>
+                    <label class="float-fix">{PERIODA}</label>
+                    <input class="float" style="width: 50%;" type="text" readonly="" value="{ETGL}" name="etanggal_bill" size="12">
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('etanggal_bill', 'dd-mm-y')"></span>
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>{MRN}</label>
+                    <input  size="14" type="text" name="mrn" value="{MRN_SEARCH}" />
+                    <input type="hidden" name="show_now" value="{SHOW}" />
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>Jenis</label>
+                    <select name="is_inp" >
+                        <option value="">ALL</option>
+                        <option value="f" {SELECT_F}>{OUTPATIENT}</option>
+                        <option value="t" {SELECT_T}>{INPATIENT}</option>
+                    </select>
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{PENJAMIN}</label>
+                    <span>
+                        <input type="radio" name="penjamin" id="penjamin" value="yes" {check_yes}/> {ya}
+                        <input type="radio" name="penjamin" id="penjamin" value="no" {check_no}/> {tidak}
+                    </span>
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <input class="btn btn-default" type="button" value="Ekspor Ke Excel" onClick="otorisasi('excel_laporan_outstanding_bill', {VAUTGID});" />
+            <input class="btn btn-primary" type="submit" onclick="document.login_form.login_button.disabled=true;document.login_form.login_button.bgcolor='#ABB4CC';document.login_form.login_button.value='Harap Tunggu ....';document.login_form.show_now.value='yes';document.login_form.submit();" value=" Tampil " name="login_button">
+        </footer>
+    </FORM>
+
+    <table width="100%" class="typ1 strp">
+        <thead>
+            <tr>
+                <th width="2%" rowspan="2">{NO}</th>
+                <th  rowspan="2">{NAME}</th>
+                <th  rowspan="2" >{ADM DATE}</th>
+                <th  rowspan="2" >UMUR</th>
+                <th  rowspan="2">{WARD}</th>
+                <th  rowspan="2" width="5%">{TOTAL_AMOUNT} </th>
+                <th  rowspan="2" width="5%">{TOTAL_PAYMENT} </th>
+                <th  rowspan="2" width="5%">{TOTAL}</th>
+                <th colspan="5">Umur Piutang (hari)</th>
+                <th  rowspan="2">Catatan</th>
+            </tr>
+            <tr>
+                <th align="center" width="5%">&lt;=0</th>
+                <th align="center" width="5%">0-15</th>
+                <th align="center" width="5%">16-30</th>
+                <th align="center" width="5%">31-60</th>
+                <th align="center" width="5%">&gt;60</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr {class_red}>
+                <td>{VNO}</td>
+                <td>
+                    {VNAME}
+                    <span>{VPID}</span>
+                </td>
+                <td>{VADM DATE}</td>
+                <td align="center">{VAGE}</td>
+                <td>
+                    {VWARD}
+                    <span>{VNOREG}</span>
+                </td>
+                <td align="right">{VTOTAL_AMOUNT} </td>
+                <td align="right">{VTOTAL_PAYMENT} </td>
+                <td align="right">{TOTAL}</td>
+                <td align="right" nowrap>{up0}</td>
+                <td align="right" nowrap>{up1}</td>
+                <td align="right" nowrap>{up2}</td>
+                <td align="right" nowrap>{up3}</td>
+                <td align="right" nowrap>{up4}</td>
+                <td>
+                    <a href="#" Onclick="NewWindow('?mod=report_unbill_popup&cmd=change_ots_notes&bpid={VBPID}&patient={VNAME}&no_reg={VNOREG}&check_out={VADM DATE}&bill_amount={TOTAL}&baris={VBARIS}','Changes Bill Notes',500,400,'yes');return false;">
+                    <img src="images/edit_modify.gif" />
+                    </a>
+                    <span>{VNOTES}</span>
+                </td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+        <tfoot>
+            <tr>
+                <td colspan="6" align="right">{TOTAL}</td>
+                <td align="right">{VTOTAL}</td>
+                <td colspan="8" >&nbsp;  </td>
+            </tr>
+        </tfoot>
+    </table>
+</div>
+
+<!-- end report_outstand_bill_new.html -->

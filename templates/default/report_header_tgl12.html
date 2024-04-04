@@ -1,0 +1,122 @@
+<script type="text/javascript">
+$(document).ready(function() {
+	$('#loadingDiv').hide()  // hide it initially
+	.ajaxStart(function() {
+		$(this).show();
+	})
+	.ajaxStop(function() {
+		$(this).hide();
+	});
+    
+    $('input#tampil_button').click(function() {
+        var tgl1 = $('input#tgl1').val();
+	    var tgl2 = $('input#tgl2').val();
+	var is_malam = $("#is_malam option:selected").val();
+	    var dept = $('#dept').val();
+        
+        var tipe_rep = $('#tipe_rep').val();
+        var rep = $('#rep_dy').val(); 
+        //alert(rep);
+        var yy = $('#yy').val();
+        
+		$.ajax({
+			type: "POST",
+			url: "{FURL}&{SID}",
+			data: { tgl1:tgl1,tgl2:tgl2,is_malam:is_malam,dept:dept,tipe_rep:tipe_rep,rep:rep,yy:yy},
+			dataType: "html",
+			success: function(data) {
+			        $('#content').css("display", "none").fadeIn('5000');
+					$('#content').empty().html(data); 				
+			}
+		});
+    });
+});
+
+function do_printxls (type) {
+    $link = 'printnew.php'+frm.link.value;
+    $link += "&tgl1="+frm.tgl1.value;
+    $link += "&tgl2="+frm.tgl2.value;
+    $link += "&is_malam="+frm.is_malam.value;
+    $link += "&dept="+frm.dept.value;
+
+    if (type == 1) {
+      $link += "&is_excel=1";
+      window.location.replace($link);
+    } else {
+      $link += "&is_excel=2";
+      popFullScreen($link);
+    };
+  }
+</script>
+
+<!-- start report_header.html -->
+<h1>{JUDUL}</h1>
+<form method="post" name="frm" id="frm" style="width: 600px;" action="return false;" class="centered" title="formcari">
+<input type="hidden" name="link" id="link" value="{LINK}" />
+<input type="hidden" name="furl" id="furl" value="{FURL}" />
+  <input type="hidden" name="tipe_rep" id="tipe_rep" value="{TIPE_REP}" />
+  <input type="hidden" name="rep_dy" id="rep_dy" value="daily" />
+  <table width="100%">
+  <tr style="display: {SHOWTIPE};">
+    <td width="25%" class="label">{Tipe_Report}</td><td >
+    <input type='radio' name='rep' value="daily" id="rep" {CHK1} />
+	{Harian} &nbsp;&nbsp; 
+	<input type="radio" name='rep' value="yearly" id="rep" {CHK2}/> 
+    {Tahunan} 
+    
+	</td>
+  </tr>
+  <tr id="trtgl"><td width="15%" class="label">{PERIODE}</td>
+      <td>
+
+        <input type="text" name="tgl1" id="tgl1" size="20" maxlength="10" readonly="readonly" value="{TGL1}" /> 
+        <img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl1', 'dd-mm-y')" alt="Tanggal 1"/>
+        &nbsp; - &nbsp; 
+        <input type="text" name="tgl2" id="tgl2" size="20" maxlength="10" readonly="readonly" value="{TGL2}" /> 
+        <img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl2', 'dd-mm-y')" alt="Tanggal 2"/>
+	&nbsp;&nbsp;
+        <select name="is_malam" id="is_malam" >
+        <option value="all" {all}></option>
+        <option value="f" {p}>Pagi (07.00 sd 14.00)</option>
+        <option value="t" {s}>Sore (14.00 sd 24.00)</option>
+        </select>
+      </td>
+  </tr>
+  <tr id="trtahun" style="display: none;"><td width="15%" class="label">{PERIODE}</td>
+      <td>{YY}</td>
+  </tr>
+  <tr>
+        <td width="10%" class="label">{Departement}</td><td>
+      {VDEPT}
+      </td>
+        </tr>
+  </table>
+  <input name="tampil_button" type="button" id="tampil_button"  value="{TAMPIL}" />
+  <input type="button" name="xls" id="xls" value="Ekspor Ke Excel" onclick="do_printxls(1);" />
+  <input type="button" name="print" id="print" value="Cetak" onclick="do_printxls();" />
+  <input name="button" type="button" onclick="JavaScript:window.close();" value = "{TUTUP}" />
+</form>
+
+<div id="content">
+</div>
+{EXTRAJS}
+<!-- end report_header.html -->
+<script>
+$(function()
+{
+	$('input#rep').click(function()
+    {
+		var valnya = $(this).val();
+        if(valnya=='yearly'){
+			$('tr#trtgl').css("display", "none");
+			$('tr#trtahun').css("display", "");
+            $('#rep_dy').val('yearly');
+		}else{
+			$('tr#trtgl').css("display", "");
+			$('tr#trtahun').css("display", "none");
+            $('#rep_dy').val('daily');
+            
+		}
+    });   
+});
+</script>

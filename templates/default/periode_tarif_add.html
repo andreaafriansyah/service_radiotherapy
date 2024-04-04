@@ -1,0 +1,79 @@
+<!-- start periode_tarif_add.html -->
+
+<script src="assets/scripts/jquery.maskedinput.js" type="text/javascript"></script>
+<script language="javascript">
+
+jQuery(function($){
+   $("#periode_start_time").mask("99:99:99");
+});
+
+function check_time(myinput)
+{
+  mytime = myinput.value;
+  
+  if(mytime=='') // jika isian kosong
+  {
+    var datenow = new Date();
+    myhour = datenow.getHours();
+    myminute = datenow.getMinutes();
+    mysecond = datenow.getSeconds();
+    
+    if(myhour < 10)   myhour    = '0'+myhour;
+    if(myminute < 10)   myminute  = '0'+myminute;
+    if(mysecond < 10)   mysecond  = '0'+mysecond;
+    
+    mytime = myhour+':'+myminute+':'+mysecond;
+  }
+  
+  myhasil = mytime.split(':');  
+  
+  if(myhasil[0] > 24)
+    myhasil[0] = '24';
+  if(myhasil[1] > 59)
+    myhasil[1] = '00';
+  if(myhasil[2] > 59)
+    myhasil[2] = '00';
+  
+  mytime = myhasil[0]+':'+myhasil[1]+':'+myhasil[2];
+    
+  myinput.value = mytime; 
+}
+
+</script>
+<div class="general-container" style="margin: 2px;">
+
+    <form class="forms" style="margin: 0;" name="myfrm" action="?mod=periode_tarif_popup&cmd=periode_tarif_act&periode_id={vperiode_id}&{SID}" method="post">
+        <header>{TITLE}</header>
+        <div class="padding-10 form-bg">
+            <fieldset>
+                <div>
+                    <label>{Periode_Name}</label>
+                    <input name="periode_name" type="text" value="{VPERIODENAME}"/>
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label class="float-fix">{Periode_start}</label>
+                    <input class="float" style="width: 35%; text-align: center;" type="text" id="periode_start" name="periode_start" value="{MYDATE}" maxlength="10" size="10">
+                    <span class="float fas fa-calendar-alt append" style="margin-right: 10px;" onclick="return showCalendar('periode_start', 'dd-mm-y')"></span>
+                    <input class="float" style="width: 30%; text-align: center;" name="periode_start_time" type="text" id="periode_start_time" value="{MYTIME}" size="5" onchange="check_time(this);" >
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label>{Active}</label>
+                    <span>
+                        <input name="is_active" type="radio" value="t" {CHKTRUE} /> yes
+                        <input name="is_active" type="radio" value="f" {CHKFALSE} /> no
+                    </span>
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <input class="btn btn-small btn-default" type="button" name="batal" value="{Batal}" onClick="window.close();">
+            <input class="btn btn-small btn-primary" type="submit" name="simpan" value="{Simpan}">
+        </footer>
+    </form>
+
+</div>
+<!-- END periode_tarif.html -->

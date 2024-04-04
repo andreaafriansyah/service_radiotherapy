@@ -1,0 +1,25 @@
+<!-- start add_jenis_darah.html -->
+<div class="general-container">
+  <form method="post" id="myForms" action="index.php?mod=bank_darah&cmd=add_jenis_darah&act={ACT}&is_edit={IS_EDIT}" enctype="multipart/form-data" class="forms">
+    <header>Tambah Master Jenis Darah</header>
+    <div class="padding-10 form-bg">
+      <fieldset class="sxt">
+        <div>
+          <label>Kode Jenis</label>
+          <input type="text" name="kode_jenis" id="kode_jenis" value="{VKODE_JENIS}" required>
+        </div>
+      </fieldset>
+      <fieldset class="fth">
+        <div>
+          <label>Nama Jenis</label>
+          <input type="text" name="nama_jenis" id="nama_jenis" value="{VNAMA_JENIS}" required>
+        </div>
+      </fieldset>      
+    </div>
+    <footer>
+      <input class="btn btn-primary" type="submit" name="simpan" value="Simpan">
+      <input class="btn btn-default" type="button" name="kembali" value="Kembali" onclick="window.location.replace('index.php?mod=bank_darah&cmd=list_jenis_darah')" style="float: left;">
+    </footer>
+  </form>
+</div>
+<!-- end add_jenis_darah.html -->

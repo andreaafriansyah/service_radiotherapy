@@ -1,0 +1,89 @@
+<!-- start detail_konsinyasi.html -->
+<div id="functions">
+    <ul>
+        <li><a href="#" onClick="window.print();">Print</a></li>
+        <li><a href="#" onClick="window.close();">Close</a></li>
+    </ul>
+</div>
+<div id='previews'>
+    <h3> Laporan Pemakaian Dan Penggantian Barang Konsinyasi</h3>
+    <table width='70%' class='pad'>
+        <tr>
+            <td width='15%'>Nama Pasien</td>
+            <Td width='85%' colspan="3">: {VNAMAP}</Td>
+						<!-- 
+            <td>Nama Supplier</td>
+            <Td>: {SUPP}</Td>
+						-->
+        </tr>
+        <tr>
+            <td>Tanggal Tindakan</td>
+            <Td>: {VTGL}</Td>
+            <td width='15%'>No Registrasi</td>
+            <Td width='35%'>: {VREG}</Td>
+        </tr>
+        <tr>        
+            <td>Jaminan</td>
+            <Td>: {VJAMINAN}</Td>
+            <td>No Bukti</td>
+            <Td>: {VBUKTI}</Td>
+        </tr>
+    </table>
+    <br style='clear:both'>
+    <table width='100%' class='bdr1 pad'>
+        <thead>
+            <tr>
+                <th>No</th>
+                <th>KdBarang</th>
+                <th>Qty Pakai</th>
+                <th>Nama Barang / nmdesc1</th>
+                <th>No Lot</th>
+                <th>Nama Supplier</th>
+                <th>Expired Date</th>
+                <th>Barcode</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <Tr>
+                <td style="vertical-align: middle;" align='center'>{VNO}</td>
+                <td style="vertical-align: middle;" align='center'>{VKD}</td>
+                <td style="vertical-align: middle;" align='center'>{VQTY}</td>
+                <td style="vertical-align: middle;" align='center'>{VNAMA}</td>
+                <td style="vertical-align: middle;" align='center'>{VLOT}</td>
+                <td style="vertical-align: middle;" align='center'>{VNAMA_SUPP}</td>
+                <td style="vertical-align: middle;" align='center'>{VEXP}</td>
+                <td style="vertical-align: middle;" align='center'><div style="height: 2cm; width: 8cm;"></div></td>
+            </Tr>
+            <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+    </table>
+        <br style='clear:both'>
+        <table width='100%' class='pad'>
+                <tr>
+                        <td width='25%' align='center'>Dibuat Oleh</td>
+                        <td width='25%' align='center'>Diperiksa Oleh</td>
+                        <td width='25%' align='center'>&nbsp;</td>
+                        <td width='25%' align='center'>Dipesan Oleh</td>
+                </tr>
+                <tr>
+                        <td width='25%' align='center'>&nbsp;</td>
+                        <td width='25%' align='center'>&nbsp;</td>
+                        <td width='25%' align='center'>&nbsp;</td>
+                        <td width='25%' align='center'>&nbsp;</td>
+                </tr>
+                <tr>
+                        <td width='25%' align='center'>&nbsp;</td>
+                        <td width='25%' align='center'>&nbsp;</td>
+                        <td width='25%' align='center'>&nbsp;</td>
+                        <td width='25%' align='center'>&nbsp;</td>
+                </tr>
+                <tr>
+                        <td width='25%' align='center'>Cardiac Center</td>
+                        <td width='25%' align='center'>(............................................)</td>
+                        <td width='25%' align='center'>&nbsp;</td>
+                        <td width='25%' align='center'>Purchasing</td>
+                </tr>
+        </table>
+</div>
+<!-- end detail_konsinyasi.html -->

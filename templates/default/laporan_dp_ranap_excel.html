@@ -1,0 +1,52 @@
+<!-- START: laporan_dp_ranap_excel.html -->
+
+<div class="general-container">
+	<table class="typ1 strp" width="100%">
+	   <thead>
+	   		<tr>
+	   			<th colspan='13'>
+	   				<div style='float: left; background: yellow; height: 20; width: 20;'></div>
+	   				<div style='float: left; font-size: 10pt; margin-left: 5px; font-weight: bold;'>{{Belum Ada Uang Muka}}</div>
+	   				<div style='float: left; background: orange; height: 20; width: 20; margin-left: 10px;'></div>
+	   				<div style='float: left; font-size: 10pt; margin-left: 5px; font-weight: bold;'>Uang Muka dibawah {persenan}% Dari Total Billing</div>
+	   			</th>
+	   		</tr>
+			<tr>
+				<th width="10%">{{No. RM}}</th>
+				<th width="10%">{{Tgl. Masuk}}</th>
+				<th width="15%">{{Nama}}</th>
+				<th width="15%">{{Dokter Utama}}</th>
+				<th width="9%">{{No. Reg}}</th>
+				<th width="10%">{{Penjamin}}</th>
+				<th width="9%">{{Kelas Yang Ditempati}}</th>
+				<th width="9%">{{Charge Type (Kelas Yang Diminta)}}</th>
+				<Th width="9%">{{Billing}}</th>
+				<th width="9%">{{Uang Muka}}</th>
+				<th width="9%">{{Selisih Uang Muka}}</th>
+				<th width="9%">{{Uang Muka %}}</th>
+				<th width="5%">{{hari Rawat}}</th>
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr style="background: {VBG} !important;">
+				<td>{VRM}</td>
+				<td>{VTGLMASUK}</td>
+				<td>{VNAMAPAS}</td>
+				<td>{VDOC}</td>
+				<td>{VREG}</td>
+				<td>{VFIRM}</td>
+				<td>{VKELAS}</td>
+				<td>{VCHARGETYPE}</td>
+				<td align='right'><b>{VBILLING}</b></td>
+				<td align='right'><b>{VUM}</b></td>
+				<td align='right'><b>{VSELISIH_UM}</b></td>
+				<td align='right'>{VUMPERSEN}</td>
+				<td align='center'>{VHRRAWAT}</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+	</table>
+</div>
+
+<!-- END: laporan_dp_ranap_excel.html -->

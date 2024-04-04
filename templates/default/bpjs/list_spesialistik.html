@@ -1,0 +1,45 @@
+<!-- B:list_spesialistik.html -->
+<script type="text/javascript">
+    function open_perujuk(){
+      popFullScreen('?mod=vclaim_nm&cmd=faskes_bpjs_new');
+    }
+</Script>
+<div class="general-container">
+<form name="frm_src" action="?mod=vclaim_nm&cmd=list_spesialistik&{SID}" method="POST" class="forms">
+        <header>{TITLE}</header>
+  <table width="100%">
+  <tr >
+    <td class="label">Di Rujuk Ke</td>
+    <td>
+          <input type="text" value="{VDIRUJUK}" name="dirujuk"  id="perujuk_rs" readonly="" />
+          <input type="text" value="{VDIRUJUK_NM}" name="dirujuk_nama"  id="nmProvider" readonly="" style="width: 60%" />
+          <input type="hidden" value="" name="dirujuk2"  id="perujuk_rsname" readonly="" />
+
+          <input type="button" name="prjk" id="prjk" value="Pilih PPK" onclick="open_perujuk();" style="color:#FFF; width:50px;" />
+    </td>
+  </tr>
+  <tr>
+    <td class="label" width="20%">Periode : </td>
+    <td><input type="text" name="tgl1" value="{tgl1}" id="tgl1" readonly="readonly" />
+      <img src="images/date_picker.gif" width="16"  align="top" onClick="return showCalendar('tgl1', 'dd-mm-y')" />
+  </tr>
+  </table>
+  <input type="submit" name="btn_submit" id="btn_submit" value="Cari" class="btn btn-primary">
+</form>
+
+  <table width="100%" class="typ1 strp">
+    <thead>
+      <tr>
+        <th>Kode Spesialis</th>
+        <th>Nama Spesialis</th>
+        <th>Kapasitas</th>
+        <th>Jumlah Rujukan</th>
+        <th>Persentase</th>
+      </tr>
+    </thead>
+    <tbody>
+      {DATA}
+    </tbody>
+  </table>
+</div>
+<!-- E:list_spesialistik.html -->

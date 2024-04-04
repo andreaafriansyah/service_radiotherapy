@@ -1,0 +1,22 @@
+ <!-- start radiologi_harga_khusus_add -->
+<h1>{TITLE_ADD}</h1>
+<form name="addform" method="post" action="?mod=radiologi_harga_khusus_act&rsid={RSID}">
+  <table width="100%">
+    <tr> 
+      <th align="center" width="34%">{NAMA_CLASS}</th>
+      <th width="32%" align="center">{HARGA}</th>
+      <th width="34%" align="center">{HARGA_P}</th>
+    </tr>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr> 
+      <td  align="center">{VNAMA_CLASS}</td>
+      <td  align="left">&nbsp; <input  type="text" name="tarif[{VHCID}]" value="{VHARGA}" size="15"></td>
+      <td  align="left">&nbsp; <input  type="text" name="tarif_p[{VHCID}]" value="{VHARGA_P}" size="15"></td>
+      <input type="hidden" name="hcid[{VHCID}]" value="{VHCID}">
+    </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+  </table>
+	<input type="submit"  name="add" value="{Simpan}" >&nbsp;&nbsp;<input type="button"  name="cancel" value="{Batal}" onClick="window.location.replace('?mod=tarif_khusus_radiologi&rsid={RSID}&{SID}')">&nbsp;&nbsp;
+</form>
+<!-- end radiologi_harga_khusus_add -->
+

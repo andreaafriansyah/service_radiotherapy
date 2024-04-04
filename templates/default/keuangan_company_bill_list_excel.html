@@ -1,0 +1,254 @@
+<!-- start keuangan_company_bill_list.html -->
+<script language="JavaScript">
+<!--
+var ops = false;
+function docheck_box_copy(y,z,start,end,ops)
+{
+  var i;
+  var obj;    
+  var chk = document.getElementById("chk_all");  
+  
+  for (i=start; i<end; i++){
+  	//alert(i);
+  	var idi = document.getElementById("idi"+i);    
+    	obj = MWJ_findObj(y+i+z);    	
+    	var element = document.getElementById("cek"+idi.value);
+	var data = document.getElementById("data");
+	var check = element.checked;
+    	var disable = element.disabled;	
+    	if(check){
+		setCancel(i,idi.value);    			
+    	}
+    	if (obj != null && !disable){
+    		//alert(i);
+    		//alert(idi.value);
+      		obj.checked = ops;
+      		var element = document.getElementById("cek"+idi.value);
+		var data = document.getElementById("data");
+		var check = element.checked;			      					      	    	
+		if (check){
+		 	//alert("Set Edit :"+NO);
+			setEdit(i,idi.value);
+			//data.style.display="";
+			
+		}else{
+		    	//alert("Set Cancel :"+NO);
+			setCancel(i,idi.value);
+			//if(!checkBlank(element))
+				//data.style.display="none";
+		}
+      		//setEdit(i,idi.value);
+    	}    	  
+    	else{
+    		var element = document.getElementById("cek"+idi.value);
+		var data = document.getElementById("data");
+		var check = element.checked;			      	
+		if (check){
+		 	//alert("Set Edit :"+NO);
+			setEdit(i,idi.value);
+			//data.style.display="";
+			
+		}else{
+		    	//alert("Set Cancel :"+NO);
+			setCancel(i,idi.value);
+			//if(!checkBlank(element))
+				//data.style.display="none";
+		}
+    		//setCancel(i,idi.value);
+    	}  	
+  }
+}
+function update_status(frm) {
+  if (!verifyCheckBox('regpid[', ']', {CHK_S}, {CHK_E})) {
+    return false;
+  }
+
+  if (confirm('{Anda_yakin_akan_mengubah_status_hutang?}')) {
+    frm.submit();
+    return true;
+  }
+
+  return false;
+}
+
+function verifyCheckBox(y,z,start,end)
+{
+  var i;
+  var obj;
+
+  for (i=start; i<end; i++)
+  {
+    obj = GetObjectByName(y+i+z);
+    if (obj != null)
+    {
+      if (obj.checked) {
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
+var index=0;
+var act = new Array();
+
+function checkAction(FIRM_ID,NO,ID){
+
+	var element = document.getElementById("cek"+ID);
+	var data = document.getElementById("data");
+	var check = element.checked;
+	
+	if (check){
+	 	//alert("Set Edit :"+NO);
+		setEdit(FIRM_ID,NO,ID);
+		//data.style.display="";
+		
+	}else{
+	    	//alert("Set Cancel :"+NO);
+		setCancel(FIRM_ID,NO,ID);
+		//if(!checkBlank(element))
+			//data.style.display="none";
+	}
+	
+}
+
+function setEdit(FIRM_ID,NO,ID){
+	var tbl = document.getElementById("table");
+	var brs = tbl.rows[NO];
+	//alert("Baris ke : "+brs);
+	var cel=brs.cells[6];
+	var data=cel.innerHTML;
+	cel.innerHTML = "<input type='text' value='"+data+"' id='text"+ID+"'><input type='hidden' value='"+data+"' id='hidden"+ID+"'>";
+  
+  
+  var idguarantor = document.getElementById("vfirm_id"+NO); 
+  
+  if (idguarantor.value != FIRM_ID) {
+  	alert("Guarantor untuk bill yang dipilih TIDAK SAMA dengan Guarantor Invoice");
+  }
+  
+  
+   	//alert("Data :"+data);
+	this.act.push(ID);
+	//alert("Data :"+ID);
+	this.act.sort();
+	this.index++;	
+	//document.getElementById("save").disabled=false;
+	document.getElementById("save1").disabled=false;						
+}
+
+function setCancel(FIRM_ID,NO,ID){
+	//alert(NO);
+	//alert(ID);
+	var hidden = document.getElementById("hidden"+ID);
+	var tbl = document.getElementById("table");
+	var row = tbl.rows[NO];
+	var cel = row.cells[6];
+	
+	cel.innerHTML=hidden.value;
+	this.index--;
+	if(this.index==0){
+		//document.getElementById("save").disabled=true;
+		document.getElementById("save1").disabled=true;
+	}						
+
+}
+
+function saveAction(){
+	var str="";
+	var i=0,k=0;
+	var now=-1;
+	
+	var name=confirm("Are you sure want to update this bill ")
+    	if (name==true)
+      	{					
+		//alert(this.act.length);
+		//alert(this.act[i]); 
+		/// mulai error
+		var ref=document.getElementById("reference");
+		var duedate=document.getElementById("date_due");		
+		var description=document.getElementById("description");
+		//alert(duedate.value);
+		if(!checkBlank(duedate) || !checkBlank(description)) return false;										
+		for(;i<this.act.length;i++){
+			var check=document.getElementById("cek"+this.act[i]).checked;
+			//alert("CHECK : "+check);
+			if(check && now!=this.act[i]){
+				var data=document.getElementById("text"+act[i]).value;
+				//alert("Data save :"+data);
+				if(k==0)str="value"+this.act[i]+"="+data;
+				else str+="&value"+this.act[i]+"="+data;
+				now=this.act[i];
+				k++;
+			}
+		}		
+		// close error
+		//alert("STR :"+str);
+		location.assign("?mod=report_company_bill&cmd=company_bill_list&company_bill_list&act=edit&total_inv={VTOTAL_INV}&firm_id={FIRM_ID}&duedate={VDUE_DATE}&description={VDESCRIPTION}&is_inpatient={IS_INPATIENT}&d={D}&m={M}&y={Y}&d2={D2}&m2={M2}&y2={Y2}&{SID}&"+str+"&date_due="+duedate.value+"&description="+description.value);
+	}else{
+		location.assign("?mod=report_company_bill&cmd=company_bill_list&company_bill_list&duedate={VDUE_DATE}&description={VDESCRIPTION}&is_inpatient={IS_INPATIENT}&d={D}&m={M}&y={Y}&d2={D2}&m2={M2}&y2={Y2}&{SID}&"+str);
+	}
+}
+
+function cancelAction(){
+	location.assign("?mod=report_company_bill&cmd=company_bill_list&duedate={VDUE_DATE}&description={VDESCRIPTION}&d={D}&m={M}&y={Y}&d2={D2}&m2={M2}&y2={Y2}&{SID}&"+str);
+}
+
+
+//-->
+</script>
+<div class="print">
+<h1>
+      {DAFTAR_HUTANG_PERUSAHAAN}
+</h1>
+<table width="100%" border="1" bordercolor="#000">
+	<tr>
+      		<th width="5%" >{NO}</th>
+      		<th width="5%" >MRN</th>
+      		<th width="35%" align="center" >{NAMA_PASIEN}</th>
+      		<th width="5%" >BILL</th>
+          <th width="5%" >Type Registrasi</th>
+      		<th width="5%" >REGNO</th>
+			<th width="5%" >TGL. REGISTRASI</th>
+			<th width="5%" >TGL. KELUAR</th>
+      		<th width="25%" align="center" >{TOTAL_HUTANG}</th>
+       		<th>INACBG</th>
+       		<th>SELISIH</th>
+      	</tr>
+	
+	<!-- BEGIN DYNAMIC BLOCK: row_empty -->
+	<tr >
+      		<td colspan="11" align="center"><font color="#FF0000">{Tidak_Ada_Data}</font></td>
+    	</tr>
+	<!-- END DYNAMIC BLOCK: row_empty -->
+     
+     	<!-- BEGIN DYNAMIC BLOCK: row -->
+    	<tr >
+      		<td align="right">{VNO}</td>
+      		<td align="right">{VMRN}</td>
+      		<td>{VPATIENT}</td>
+      		<td align="right">{VBILLNO}</td>
+          <td align="center">{VTYPE_KUN}</td>
+      		<td align="right">{VREGNO}</td>
+			<td align="center">{VCHECKIN}</td>
+      		<td align="right">{VCHECKOUT}</td>
+      		<td align="right">{VBILL}</td>
+      		<td>{TINACBG}</td>
+      		<td>{VDISC_AMOUNT}</td>
+    
+      	</tr>
+    	<!-- END DYNAMIC BLOCK: row -->
+    	<tr>
+    		<td colspan="8" align="right"><b>TOTAL</b></td>
+    		<td align="right"><b>{VTOTAL_HAL}</b></td>
+    		<td align="right"><b>{VTOTAL_CBG_HAL}</b></td>
+    		<td align="right"><b>{VTOTAL_DISC}</b></td>
+    	</tr>    
+</table>
+<div id="buttonPrint" align="center"> 
+<br>
+<input type="button" name="bPrint" id="bPrint" value="Print" onclick="$('#bPrint').hide();$('#bClose').hide();window.print();$('#bPrint').show();$('#bClose').show();" />&nbsp;
+<input type="button" name="bClose" id="bClose" value="Tutup" onClick="window.close();" />
+</div>
+</div>
+<!-- end keuangan_company_bill_list.html -->

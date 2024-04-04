@@ -1,0 +1,62 @@
+<!-- start keuangan_gl_detail_jurnal -->
+<br>
+{PREVNEXT}
+  <table width="100%"    >
+    <tr align="center" > 
+      <td colspan="4" align="absmiddle"><font color="#000000">{LISTTITLE}</font></td>
+    </tr>
+    <tr align="center" > 
+      <td align="absmiddle">
+        <font color="#000000">{TANGGAL}</font>
+      </td>
+      <td colspan="3" align="left">{VTGL}<br></td>
+    </tr>
+    <tr align="center" > 
+      <td align="absmiddle">
+        <font color="#000000">{JURNAL}</font> 
+      </td>
+      <td colspan="3" align="left">{VSRCJURNAL} {VJURNALID}</td>
+    </tr>
+    <tr align="center" > 
+      <td align="absmiddle">
+        <font color="#000000">{JURNALD}</font>
+      </td>
+      <td colspan="3" align="left">{VJURNALDESC}</td>
+    </tr>
+    <tr align="center" > 
+      <td align="absmiddle">
+        <font color="#000000">{STATUS}</font>
+      </td>
+      <td colspan="3" align="left">{VSTATUS}</td>
+    </tr>
+
+    <tr align="center" bgcolor="#ADC2B3"> 
+      <td align="absmiddle"><font color="#000000">{COACODE}</font></td>
+      <td align="absmiddle"><font color="#000000">{COANAME}</font></td>
+      <td align="absmiddle"><font color="#000000">{DEBET}</font></td>
+      <td align="absmiddle"><font color="#000000">{KREDIT}</font></td>
+    </tr>
+<!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr align="left"> 
+      <td  width="100">{VCOACODE}</td>
+      <td  width="300">{VCOANAME}</td>
+      <td  align="right" nowrap>{VDEBET}</td>
+      <td  align="right" nowrap>{VKREDIT}</td>
+    </tr>
+<!-- END DYNAMIC BLOCK: row -->
+    <tr align="left"> 
+      <td colspan="2" >{SUMTHIS}</td>
+      <td  align="right" nowrap>{VDEBETT}</td>
+      <td  align="right" nowrap>{VKREDITT}</td>
+    </tr>
+    <tr align="left"> 
+      <td colspan="2" >{SUMALL}</td>
+      <td  align="right" nowrap>{VDEBETA}</td>
+      <td  align="right" nowrap>{VKREDITA}</td>
+    </tr>
+
+    <tr align="center" ><td colspan="4">&nbsp;</td></tr>
+</table>
+{PREVNEXT}<BR><BR>
+<input type="button"  name="tutup" value="Tutup" onClick="window.close();">
+<!-- end keuangan_gl_detail_jurnal -->

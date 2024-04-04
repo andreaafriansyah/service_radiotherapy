@@ -1,0 +1,186 @@
+<!-- farmasi_add_hutang_pasien.html -->
+<script language="javascript">
+function cancelResep(gltid,kode,no_reg,tipe_rawat,kode_gk)
+{
+	
+	if(confirm('{cancel resep}'))
+	{
+		mode = 'edit_resep';
+		$.post("?mod=resep_pasien&cmd=cancelResep&{SID}", {kode:kode,gltid:gltid,mode:mode,no_reg:no_reg,tipe_rawat:tipe_rawat,kode_gk:kode_gk}, 
+		function(data){
+			hasil = explode(';', data);
+			alert(hasil[0]);
+			if(hasil[0]==1)
+			{
+				alert(hasil[1]);
+				return false;
+			}
+			else
+			{
+				
+				add_hutang(kode);
+				return true;
+			}
+		});
+
+	}
+	return false;
+}
+
+
+
+function cek_angka(e){
+    var ank=e.charCode? e.charCode : e.keyCode;
+   
+    if (ank!=8)
+	{
+        if (ank<48||ank>57)
+		{
+            if (ank!=46) return false;
+        }
+    }
+}
+
+function chkFrom(f)
+{		
+	
+	
+	
+	if(confirm('Berikan Obat Ke pasien ??'))
+			{
+				f.submit();
+			}
+			else
+			{
+				document.getElementById('bSave').value = 'Berikan Obat';
+				document.getElementById('bSave').disabled = false;
+				return false;
+			}
+	
+}
+function deletepemberian(gltid,kode_trans,kode_trans_d)
+{
+	if(confirm('Delete Pemberian Obat ???'))
+	{
+		window.location.replace("?mod=resep_pasien_noheader&cmd=hutang_delete&gltid="+gltid+'&kode_trans='+kode_trans+'&kode_trans_d='+kode_trans_d);
+	}
+	{
+	return false;
+	}
+}
+function hitung(i)
+{
+	var sisaasli=document.getElementById('sisaasli['+i+']').value;
+	var beri=document.getElementById('beri['+i+']').value;
+	var hsl=parseFloat(sisaasli)-parseFloat(beri);
+	if (hsl < 0)
+	{
+		alert('Jumlah pemberian obat melebihi sisa...');
+		document.getElementById('beri['+i+']').value=0;
+		document.getElementById('sisa['+i+']').value=sisaasli
+	}
+	else
+	{
+	document.getElementById('sisa['+i+']').value=parseFloat(hsl);
+	}
+}
+
+</script>
+<h1>List Resep Pasien</h1>
+<form method="#" style="width:1000px;" class="centered">
+<table width="100%" >
+  <tr>
+    <td width="31%" valign="top" class="label">{Tgl Trans}</td>
+    <td width="69%" valign="top">{vtanggal}
+      <!--img src="images/date_picker.gif" width="16"  align="top" onClick="return showCalendar('tanggal', 'dd-mm-y')" /--></td>
+    </tr>
+  <tr>
+    <td valign="top" class="label">{Nomor Resep}</td>
+    <td valign="top">{vno_resep}</td>
+    </tr>
+  <tr>
+    <td valign="top" class="label">{No. Reg}<span class="norm">/{No. RM}</span></td>
+    <td valign="top"><span id="innerNoReg">{vno_reg}</span></td>
+    </tr>
+  <tr>
+    <td valign="top" class="label">{Nama Pasien}</td>
+    <td valign="top">{vnama_pasien}</td>
+    </tr>
+</table>
+</form>
+
+<form method="post" id="frm_main" name="frm_main" action="?mod=resep_pasien_noheader&cmd=hutang_act" style="width:1000px;" class="centered">
+<div class="listing">
+<div class="listwrap">
+<table width="100%" id="mainTable">
+  <thead>
+	<tr>
+        <th style="display:none">No</th>
+        <th>{Nama}</th>
+		<th>{Satuan}</th>   
+        <th>{Jumlah}</th>        
+        <th>{Jumlah Sisa}</th>
+        <th>{Jumlah Diberikan}</th>
+        <th>Save</th>
+    </tr>
+  </thead>
+  <tbody>
+<!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr align="center"> 
+    <td align="center" style="display:none" >{VNO}</td>
+   	<td align="left" nowrap>{VNM}
+			<input type="hidden" name="kode_brg[{VC}]" id="kode_brg[{VC}]" value="{VKODE}">
+			<input type="hidden" name="kode_trans[{VC}]" id="kode_trans[{VC}]" value="{VKODETRANS}">
+			<input type="hidden" name="kode_trans_d[{VC}]" id="kode_trans_d[{VC}]" value="{VKODETRANSD}">
+			<input type="hidden" name="kode_trans_d_d[{VC}]" id="kode_trans_d_d[{VC}]" value="{VKODETRANSDD}" />
+			<input type="hidden" name="kode_satuan[{VC}]" id="kode_satuan[{VC}]" value="{VSAT}">
+			<input type="hidden" name="kode_gk[{VC}]" id="kode_gk[{VC}]" value="{VGK}"></td>
+    <td align="left" nowrap>{VSAT}</td>
+    <td align="left" nowrap><input type="text" name="jml[{VC}]" id="jml[{VC}]" value="{VJML}" size="10" readonly="readonly" /></td>    
+	<td>
+		<input type="text" name="sisa[{VC}]" id="sisa[{VC}]" value="{VSISA}" size="10" readonly="readonly" />
+		<input type="hidden" name="sisaasli[{VC}]" id="sisaasli[{VC}]" value="{VSISA}" size="10" readonly="readonly" />
+	</td>
+	<td><input type="text" name="beri[{VC}]" id="beri[{VC}]" size="10" {vread} onKeyPress="return cek_angka(event);" onblur="hitung({VC});" /></td>
+    <td align="left" nowrap>{SAVE}</td>
+  </tr>
+<!-- END DYNAMIC BLOCK: row -->
+</tbody>
+</table>
+<input type="button" name="bSave" id="bSave" value="Berikan Obat" onClick="this.value = 'Please wait...';this.disabled = true;chkFrom(this.form);">
+ </div>
+ </div>
+</form>
+<h1>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+&nbsp;&nbsp;&nbsp;&nbsp;List Pemberian Obat </h1>
+<form method="post" id="frm_list" name="frm_list" action="?mod=resep_pasien_noheader&cmd=delete_hutang_act&{sid}" style="width:1000px;" class="centered">
+<div class="listing">
+<div class="listwrap">
+<table width="100%" id="mainTable">
+  <thead>
+	<tr>
+        <th>No</th>
+        <th>Tanggal Pemberian </th>
+        <th>{Nama}</th>
+		<th>{Satuan}</th>   
+        <th>Jumlah Diberikan </th>
+        <th>Fungsi</th>        
+        </tr>
+  </thead>
+  <tbody>
+<!-- BEGIN DYNAMIC BLOCK: row2 -->
+  <tr align="center"> 
+    <td align="center">{VNO}</td>
+    <td align="left" nowrap>{VTGL}</td>
+    <td align="left" nowrap>{VNM2}</td>
+	<td align="left" nowrap>{VSAT2}</td>
+	<td>{VJML2}</td>
+	<td>{VFUNG}</td>
+    </tr>
+<!-- END DYNAMIC BLOCK: row2 -->
+</tbody>
+</table>
+</div>
+ </div>
+</form>
+<!-- END farmasi_add_hutang_pasien.html -->

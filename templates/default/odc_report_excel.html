@@ -1,0 +1,56 @@
+<!-- start odc_report_excel.html -->
+<table width="100%"  align="center"  >
+    <tr> 
+      <td width="65%" align="center">{RS NAME}<br />
+        {RS ADDRESS}, {RS CITY}<br />
+        {RS PHONE}<br />
+        <br />
+        ODC REPORT</td>
+    </tr>
+</table>
+<br />
+<div class="listing">
+<table  width="98%"    >
+  <thead>
+  
+  <tr align="center"  > 
+      <tr align="center">
+        <th width="8%" height="24">
+          No
+        </th>
+        <th width="10%">
+          MRN 
+        </th>
+        <th width="27%">
+          {NAMA}. 
+        </th>
+        <th width="20%">
+          {REGDATE}
+        </th>
+        <th width="19%" align="center">
+          {DOKTER}
+        </th>
+        <th width="19%" align="center">
+          {DIAGNOSA}
+        </th>
+        <th width="16%">
+          {GUARANTOR}
+        </th>
+      </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr > 
+    <td><div align="center">{VNO}</div></td>
+    <td><div align="left">{VMRN}&nbsp;</div></td>
+    <td><div align="left">{VNAMA}&nbsp;</div></td>
+		<td><div align="center">{VREGDATE}&nbsp;</div></td>
+    <td align="left">{VDOKTER}&nbsp;</td>
+	 <td align="left">{VDIAGNOSA}&nbsp;</td>
+    <td><div align="left">{VGUARANTOR}&nbsp;</div></td>
+  </tr>
+  
+  <!-- END DYNAMIC BLOCK: row -->
+  </thead>
+</table>
+</div>
+<!-- <p>{PREVNEXT}</p>-->
+<!-- End odc_report_excel.html -->

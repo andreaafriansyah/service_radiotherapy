@@ -1,0 +1,2165 @@
+<!-- Start ranap_catatan_tindakan_harian_bidan.html -->
+<script src="assets/scripts/jquery.maskedinput.js" type="text/javascript"></script>
+<script type="text/javascript">
+
+	jQuery(function($){
+	   $("#pagi1").mask("99:99"); $("#siang1").mask("99:99");$("#malam1").mask("99:99");
+	   $("#pagi2").mask("99:99"); $("#siang2").mask("99:99");$("#malam2").mask("99:99");
+	   $("#pagi3").mask("99:99"); $("#siang3").mask("99:99");$("#malam3").mask("99:99");
+	   $("#pagi4").mask("99:99"); $("#siang4").mask("99:99");$("#malam4").mask("99:99");
+	   $("#pagi5").mask("99:99"); $("#siang5").mask("99:99");$("#malam5").mask("99:99");
+	   $("#pagi6").mask("99:99"); $("#siang6").mask("99:99");$("#malam6").mask("99:99");
+	   $("#pagi7").mask("99:99"); $("#siang7").mask("99:99");$("#malam7").mask("99:99");
+	   $("#pagi8").mask("99:99"); $("#siang8").mask("99:99");$("#malam8").mask("99:99");
+	   $("#pagi9").mask("99:99"); $("#siang9").mask("99:99");$("#malam9").mask("99:99");
+	   $("#pagi10").mask("99:99"); $("#siang10").mask("99:99");$("#malam10").mask("99:99");
+	   $("#pagi11").mask("99:99"); $("#siang11").mask("99:99");$("#malam11").mask("99:99");
+	   $("#pagi12").mask("99:99"); $("#siang12").mask("99:99");$("#malam12").mask("99:99");
+	   $("#pagi13").mask("99:99"); $("#siang13").mask("99:99");$("#malam13").mask("99:99");
+	   $("#pagi14").mask("99:99"); $("#siang14").mask("99:99");$("#malam14").mask("99:99");
+	   $("#pagi15").mask("99:99"); $("#siang15").mask("99:99");$("#malam15").mask("99:99");
+	   $("#pagi16").mask("99:99"); $("#siang16").mask("99:99");$("#malam16").mask("99:99");
+	   $("#pagi17").mask("99:99"); $("#siang17").mask("99:99");$("#malam17").mask("99:99");
+	   $("#pagi18").mask("99:99"); $("#siang18").mask("99:99");$("#malam18").mask("99:99");
+	   $("#pagi19").mask("99:99"); $("#siang19").mask("99:99");$("#malam19").mask("99:99");
+	   $("#pagi20").mask("99:99"); $("#siang20").mask("99:99");$("#malam20").mask("99:99");
+	   $("#pagi21").mask("99:99"); $("#siang21").mask("99:99");$("#malam21").mask("99:99");
+	   $("#pagi22").mask("99:99"); $("#siang22").mask("99:99");$("#malam22").mask("99:99");
+	   $("#pagi23").mask("99:99"); $("#siang23").mask("99:99");$("#malam23").mask("99:99");
+	   $("#pagi24").mask("99:99"); $("#siang24").mask("99:99");$("#malam24").mask("99:99");
+	   $("#pagi25").mask("99:99"); $("#siang25").mask("99:99");$("#malam25").mask("99:99");
+	   $("#pagi26").mask("99:99"); $("#siang26").mask("99:99");$("#malam26").mask("99:99");
+	   $("#pagi27").mask("99:99"); $("#siang27").mask("99:99");$("#malam27").mask("99:99");
+	   $("#pagi28").mask("99:99"); $("#siang28").mask("99:99");$("#malam28").mask("99:99");
+	   $("#pagi29").mask("99:99"); $("#siang29").mask("99:99");$("#malam29").mask("99:99");
+	   $("#pagi30").mask("99:99"); $("#siang30").mask("99:99");$("#malam30").mask("99:99");
+	   
+	});
+
+	jQuery(function($){
+		var jumbaris = document.getElementById("jumbaris").value;
+	   	for(var x=1; x<=jumbaris; x++){
+	   		$("#jpagii"+x).mask("99:99"); 
+	   		$("#jsiangg"+x).mask("99:99");
+	   		$("#jmalamm"+x).mask("99:99");
+	   }
+	});
+
+
+
+    function add_row(){
+        var tblList     = document.getElementById("table_tindakan");
+        var tblBody     = tblList.tBodies[0];
+        var lastRow     = tblBody.rows.length;  
+        var row         = tblBody.insertRow(lastRow);
+        var dt          = new Date();
+        var time        = dt.getHours() + ":" + dt.getMinutes() ;
+        // var j 			= lastRow - 7;
+        var nomer		= lastRow + 1;
+
+        var newCell = row.insertCell(0);
+        newCell.align ="center";
+        newCell.innerHTML = nomer+ '<input type="hidden" value="'+nomer+'" name="loop">';
+
+        var newCell1 = row.insertCell(1);
+        newCell1.innerHTML = '<input type="text" id="tindakan" name="tindakan'+nomer+'">';
+
+        var newCell2 = row.insertCell(2);
+        newCell2.innerHTML = '<input type="checkbox" id="cpagi" name="cpagi'+nomer+'" value="t">';
+
+        var newCell3 = row.insertCell(3);
+        newCell3.innerHTML = '<input type="text" style="width: 40px; text-align: center;" id="jpagi_" name="jpagi'+nomer+'" value="'+time+'">';
+
+        var newCell4 = row.insertCell(4);
+        newCell4.innerHTML = '<select name="perawat_idp'+nomer+'">{CBPERAWAT1}</select>';
+
+        var newCell5 = row.insertCell(5);
+        newCell5.innerHTML = '<input type="checkbox" id="csiang" name="csiang'+nomer+'" value="t">';
+
+        var newCell6 = row.insertCell(6);
+        newCell6.innerHTML = '<input type="text" style="width: 40px; text-align: center;" id="jsiang_" name="jsiang'+nomer+'" value="'+time+'">';
+
+        var newCell7 = row.insertCell(7);
+        newCell7.innerHTML = '<select name="perawat_ids'+nomer+'">{CBPERAWAT2}</select>';
+
+        var newCell8 = row.insertCell(8);
+        newCell8.innerHTML = '<input type="checkbox" id="cmalam" name="cmalam'+nomer+'" value="t">';
+
+        var newCell9 = row.insertCell(9);
+        newCell9.innerHTML = '<input type="text" style="width: 40px; text-align: center;" id="jmalam_" name="jmalam'+nomer+'" value="'+time+'">';
+
+        var newCell10 = row.insertCell(10);
+        newCell10.innerHTML = '<select name="perawat_idm'+nomer+'">{CBPERAWAT3}</select>';    
+    }
+
+    function newPage(num) {
+		var url=new Array();
+		url[0]="?mod=ranap_catatan_tindakan_harian_bidan&kondisi=tada&pid={PID}&regpid={REGPID}";
+		window.location=url[num];
+	}
+
+	function ena_c_shift_pagi() {
+		var y = document.querySelectorAll('#c_shift_pagi');
+
+	    if (y[0].checked) {
+	        y[1].disabled = false;
+	        y[2].disabled = false;
+	        y[3].disabled = false;
+	        y[4].disabled = false;
+	        y[5].disabled = false;
+	        y[6].disabled = false;
+			y[7].disabled = false;
+			y[8].disabled = false;
+			y[9].disabled = false;
+			y[10].disabled = false;
+			y[11].disabled = false;
+	        y[12].disabled = false;
+	        y[13].disabled = false;
+	        y[14].disabled = false;
+	        y[15].disabled = false;
+	        y[16].disabled = false;
+			y[17].disabled = false;
+			y[18].disabled = false;
+			y[19].disabled = false;
+			y[20].disabled = false;
+			y[21].disabled = false;
+	        y[22].disabled = false;
+	        y[23].disabled = false;
+	        y[24].disabled = false;
+	        y[25].disabled = false;
+	        y[26].disabled = false;
+			y[27].disabled = false;
+			y[28].disabled = false;
+			y[29].disabled = false;
+			y[30].disabled = false;
+			y[31].disabled = false;
+	    }else{
+	        y[1].disabled = true;
+	        y[2].disabled = true;
+	        y[3].disabled = true;
+	        y[4].disabled = true;
+	        y[5].disabled = true;
+	        y[6].disabled = true;
+			y[7].disabled = true;
+			y[8].disabled = true;
+			y[9].disabled = true;
+			y[10].disabled = true;
+			y[11].disabled = true;
+	        y[12].disabled = true;
+	        y[13].disabled = true;
+	        y[14].disabled = true;
+	        y[15].disabled = true;
+	        y[16].disabled = true;
+			y[17].disabled = true;
+			y[18].disabled = true;
+			y[19].disabled = true;
+			y[20].disabled = true;
+			y[21].disabled = true;
+	        y[22].disabled = true;
+	        y[23].disabled = true;
+	        y[24].disabled = true;
+	        y[25].disabled = true;
+	        y[26].disabled = true;
+			y[27].disabled = true;
+			y[28].disabled = true;
+			y[29].disabled = true;
+			y[30].disabled = true;
+			y[31].disabled = true;
+	    }
+	}
+
+	function ena_c_shift_siang() {
+		var y = document.querySelectorAll('#c_shift_siang');
+
+	    if (y[0].checked) {
+	        y[1].disabled = false;
+	        y[2].disabled = false;
+	        y[3].disabled = false;
+	        y[4].disabled = false;
+	        y[5].disabled = false;
+	        y[6].disabled = false;
+			y[7].disabled = false;
+			y[8].disabled = false;
+			y[9].disabled = false;
+			y[10].disabled = false;
+			y[11].disabled = false;
+	        y[12].disabled = false;
+	        y[13].disabled = false;
+	        y[14].disabled = false;
+	        y[15].disabled = false;
+	        y[16].disabled = false;
+			y[17].disabled = false;
+			y[18].disabled = false;
+			y[19].disabled = false;
+			y[20].disabled = false;
+			y[21].disabled = false;
+	        y[22].disabled = false;
+	        y[23].disabled = false;
+	        y[24].disabled = false;
+	        y[25].disabled = false;
+	        y[26].disabled = false;
+			y[27].disabled = false;
+			y[28].disabled = false;
+			y[29].disabled = false;
+			y[30].disabled = false;
+			y[31].disabled = false;
+	    }else{
+	        y[1].disabled = true;
+	        y[2].disabled = true;
+	        y[3].disabled = true;
+	        y[4].disabled = true;
+	        y[5].disabled = true;
+	        y[6].disabled = true;
+			y[7].disabled = true;
+			y[8].disabled = true;
+			y[9].disabled = true;
+			y[10].disabled = true;
+			y[11].disabled = true;
+	        y[12].disabled = true;
+	        y[13].disabled = true;
+	        y[14].disabled = true;
+	        y[15].disabled = true;
+	        y[16].disabled = true;
+			y[17].disabled = true;
+			y[18].disabled = true;
+			y[19].disabled = true;
+			y[20].disabled = true;
+			y[21].disabled = true;
+	        y[22].disabled = true;
+	        y[23].disabled = true;
+	        y[24].disabled = true;
+	        y[25].disabled = true;
+	        y[26].disabled = true;
+			y[27].disabled = true;
+			y[28].disabled = true;
+			y[29].disabled = true;
+			y[30].disabled = true;
+			y[31].disabled = true;
+	    }
+	}
+
+	function ena_c_shift_malam() {
+		var y = document.querySelectorAll('#c_shift_malam');
+
+	    if (y[0].checked) {
+	        y[1].disabled = false;
+	        y[2].disabled = false;
+	        y[3].disabled = false;
+	        y[4].disabled = false;
+	        y[5].disabled = false;
+	        y[6].disabled = false;
+			y[7].disabled = false;
+			y[8].disabled = false;
+			y[9].disabled = false;
+			y[10].disabled = false;
+			y[11].disabled = false;
+	        y[12].disabled = false;
+	        y[13].disabled = false;
+	        y[14].disabled = false;
+	        y[15].disabled = false;
+	        y[16].disabled = false;
+			y[17].disabled = false;
+			y[18].disabled = false;
+			y[19].disabled = false;
+			y[20].disabled = false;
+			y[21].disabled = false;
+	        y[22].disabled = false;
+	        y[23].disabled = false;
+	        y[24].disabled = false;
+	        y[25].disabled = false;
+	        y[26].disabled = false;
+			y[27].disabled = false;
+			y[28].disabled = false;
+			y[29].disabled = false;
+			y[30].disabled = false;
+			y[31].disabled = false;
+	    }else{
+	        y[1].disabled = true;
+	        y[2].disabled = true;
+	        y[3].disabled = true;
+	        y[4].disabled = true;
+	        y[5].disabled = true;
+	        y[6].disabled = true;
+			y[7].disabled = true;
+			y[8].disabled = true;
+			y[9].disabled = true;
+			y[10].disabled = true;
+			y[11].disabled = true;
+	        y[12].disabled = true;
+	        y[13].disabled = true;
+	        y[14].disabled = true;
+	        y[15].disabled = true;
+	        y[16].disabled = true;
+			y[17].disabled = true;
+			y[18].disabled = true;
+			y[19].disabled = true;
+			y[20].disabled = true;
+			y[21].disabled = true;
+	        y[22].disabled = true;
+	        y[23].disabled = true;
+	        y[24].disabled = true;
+	        y[25].disabled = true;
+	        y[26].disabled = true;
+			y[27].disabled = true;
+			y[28].disabled = true;
+			y[29].disabled = true;
+			y[30].disabled = true;
+			y[31].disabled = true;
+	    }
+	}
+
+	function ena_1(){
+		var y = document.querySelectorAll('#pagi1');
+		var x = document.querySelectorAll('#c_shift_pagi');
+
+		if (x[1].checked) {
+			y[0].disabled = false;
+			y[1].disabled = false;
+		}else{
+			y[0].disabled = true;
+			y[1].disabled = true;
+		}
+	}
+
+	function ena_2(){
+		var y = document.querySelectorAll('#pagi2');
+		var x = document.querySelectorAll('#c_shift_pagi');
+
+		if (x[2].checked) {
+			y[0].disabled = false;
+			y[1].disabled = false;
+		}else{
+			y[0].disabled = true;
+			y[1].disabled = true;
+		}
+	}
+
+	function ena_3(){
+		var y = document.querySelectorAll('#pagi3');
+		var x = document.querySelectorAll('#c_shift_pagi');
+
+		if (x[3].checked) {
+			y[0].disabled = false;
+			y[1].disabled = false;
+		}else{
+			y[0].disabled = true;
+			y[1].disabled = true;
+		}
+	}
+
+	function ena_4(){
+		var y = document.querySelectorAll('#pagi4');
+		var x = document.querySelectorAll('#c_shift_pagi');
+
+		if (x[4].checked) {
+			y[0].disabled = false;
+			y[1].disabled = false;
+		}else{
+			y[0].disabled = true;
+			y[1].disabled = true;
+		}
+	}
+
+	function ena_5(){
+		var y = document.querySelectorAll('#pagi5');
+		var x = document.querySelectorAll('#c_shift_pagi');
+
+		if (x[5].checked) {
+			y[0].disabled = false;
+			y[1].disabled = false;
+		}else{
+			y[0].disabled = true;
+			y[1].disabled = true;
+		}
+	}
+
+	function ena_6(){
+		var y = document.querySelectorAll('#pagi6');
+		var x = document.querySelectorAll('#c_shift_pagi');
+
+		if (x[6].checked) {
+			y[0].disabled = false;
+			y[1].disabled = false;
+		}else{
+			y[0].disabled = true;
+			y[1].disabled = true;
+		}
+	}
+
+	function ena_7(){
+		var y = document.querySelectorAll('#pagi7');
+		var x = document.querySelectorAll('#c_shift_pagi');
+
+		if (x[7].checked) {
+			y[0].disabled = false;
+			y[1].disabled = false;
+		}else{
+			y[0].disabled = true;
+			y[1].disabled = true;
+		}
+	}
+
+	function ena_8(){
+		var y = document.querySelectorAll('#pagi8');
+		var x = document.querySelectorAll('#c_shift_pagi');
+
+		if (x[8].checked) {
+			y[0].disabled = false;
+			y[1].disabled = false;
+		}else{
+			y[0].disabled = true;
+			y[1].disabled = true;
+		}
+	}
+
+	function ena_9(){
+		var y = document.querySelectorAll('#pagi9');
+		var x = document.querySelectorAll('#c_shift_pagi');
+
+		if (x[9].checked) {
+			y[0].disabled = false;
+			y[1].disabled = false;
+		}else{
+			y[0].disabled = true;
+			y[1].disabled = true;
+		}
+	}
+
+	function ena_10(){
+		var y = document.querySelectorAll('#pagi10');
+		var x = document.querySelectorAll('#c_shift_pagi');
+
+		if (x[10].checked) {
+			y[0].disabled = false;
+			y[1].disabled = false;
+		}else{
+			y[0].disabled = true;
+			y[1].disabled = true;
+		}
+	}
+
+	function ena_11(){
+		var y = document.querySelectorAll('#pagi11');
+		var x = document.querySelectorAll('#c_shift_pagi');
+
+		if (x[11].checked) {
+			y[0].disabled = false;
+			y[1].disabled = false;
+		}else{
+			y[0].disabled = true;
+			y[1].disabled = true;
+		}
+	}
+
+	function ena_12(){
+		var y = document.querySelectorAll('#pagi12');
+		var x = document.querySelectorAll('#c_shift_pagi');
+
+		if (x[12].checked) {
+			y[0].disabled = false;
+			y[1].disabled = false;
+		}else{
+			y[0].disabled = true;
+			y[1].disabled = true;
+		}
+	}
+
+	function ena_13(){
+		var y = document.querySelectorAll('#pagi13');
+		var x = document.querySelectorAll('#c_shift_pagi');
+
+		if (x[13].checked) {
+			y[0].disabled = false;
+			y[1].disabled = false;
+		}else{
+			y[0].disabled = true;
+			y[1].disabled = true;
+		}
+	}
+
+	function ena_14(){
+		var y = document.querySelectorAll('#pagi14');
+		var x = document.querySelectorAll('#c_shift_pagi');
+
+		if (x[14].checked) {
+			y[0].disabled = false;
+			y[1].disabled = false;
+		}else{
+			y[0].disabled = true;
+			y[1].disabled = true;
+		}
+	}
+
+	function ena_15(){
+		var y = document.querySelectorAll('#pagi15');
+		var x = document.querySelectorAll('#c_shift_pagi');
+
+		if (x[15].checked) {
+			y[0].disabled = false;
+			y[1].disabled = false;
+		}else{
+			y[0].disabled = true;
+			y[1].disabled = true;
+		}
+	}
+
+	function ena_16(){
+		var y = document.querySelectorAll('#pagi16');
+		var x = document.querySelectorAll('#c_shift_pagi');
+
+		if (x[16].checked) {
+			y[0].disabled = false;
+			y[1].disabled = false;
+		}else{
+			y[0].disabled = true;
+			y[1].disabled = true;
+		}
+	}
+	function ena_17(){
+		var y = document.querySelectorAll('#pagi17');
+		var x = document.querySelectorAll('#c_shift_pagi');
+
+		if (x[17].checked) {
+			y[0].disabled = false;
+			y[1].disabled = false;
+		}else{
+			y[0].disabled = true;
+			y[1].disabled = true;
+		}
+	}
+
+	function ena_18(){
+		var y = document.querySelectorAll('#pagi18');
+		var x = document.querySelectorAll('#c_shift_pagi');
+
+		if (x[18].checked) {
+			y[0].disabled = false;
+			y[1].disabled = false;
+		}else{
+			y[0].disabled = true;
+			y[1].disabled = true;
+		}
+	}
+
+	function ena_19(){
+		var y = document.querySelectorAll('#pagi19');
+		var x = document.querySelectorAll('#c_shift_pagi');
+
+		if (x[19].checked) {
+			y[0].disabled = false;
+			y[1].disabled = false;
+		}else{
+			y[0].disabled = true;
+			y[1].disabled = true;
+		}
+	}
+
+	function ena_20(){
+		var y = document.querySelectorAll('#pagi20');
+		var x = document.querySelectorAll('#c_shift_pagi');
+
+		if (x[20].checked) {
+			y[0].disabled = false;
+			y[1].disabled = false;
+		}else{
+			y[0].disabled = true;
+			y[1].disabled = true;
+		}
+	}
+
+	function ena_21(){
+		var y = document.querySelectorAll('#pagi21');
+		var x = document.querySelectorAll('#c_shift_pagi');
+
+		if (x[21].checked) {
+			y[0].disabled = false;
+			y[1].disabled = false;
+		}else{
+			y[0].disabled = true;
+			y[1].disabled = true;
+		}
+	}
+
+	function ena_22(){
+		var y = document.querySelectorAll('#pagi22');
+		var x = document.querySelectorAll('#c_shift_pagi');
+
+		if (x[22].checked) {
+			y[0].disabled = false;
+			y[1].disabled = false;
+		}else{
+			y[0].disabled = true;
+			y[1].disabled = true;
+		}
+	}
+
+	function ena_23(){
+		var y = document.querySelectorAll('#pagi23');
+		var x = document.querySelectorAll('#c_shift_pagi');
+
+		if (x[23].checked) {
+			y[0].disabled = false;
+			y[1].disabled = false;
+		}else{
+			y[0].disabled = true;
+			y[1].disabled = true;
+		}
+	}
+
+	function ena_24(){
+		var y = document.querySelectorAll('#pagi24');
+		var x = document.querySelectorAll('#c_shift_pagi');
+
+		if (x[24].checked) {
+			y[0].disabled = false;
+			y[1].disabled = false;
+		}else{
+			y[0].disabled = true;
+			y[1].disabled = true;
+		}
+	}
+
+	function ena_25(){
+		var y = document.querySelectorAll('#pagi25');
+		var x = document.querySelectorAll('#c_shift_pagi');
+
+		if (x[25].checked) {
+			y[0].disabled = false;
+			y[1].disabled = false;
+		}else{
+			y[0].disabled = true;
+			y[1].disabled = true;
+		}
+	}
+
+	function ena_26(){
+		var y = document.querySelectorAll('#pagi26');
+		var x = document.querySelectorAll('#c_shift_pagi');
+
+		if (x[26].checked) {
+			y[0].disabled = false;
+			y[1].disabled = false;
+		}else{
+			y[0].disabled = true;
+			y[1].disabled = true;
+		}
+	}
+
+	function ena_27(){
+		var y = document.querySelectorAll('#pagi27');
+		var x = document.querySelectorAll('#c_shift_pagi');
+
+		if (x[27].checked) {
+			y[0].disabled = false;
+			y[1].disabled = false;
+		}else{
+			y[0].disabled = true;
+			y[1].disabled = true;
+		}
+	}
+
+	function ena_28(){
+		var y = document.querySelectorAll('#pagi28');
+		var x = document.querySelectorAll('#c_shift_pagi');
+
+		if (x[28].checked) {
+			y[0].disabled = false;
+			y[1].disabled = false;
+		}else{
+			y[0].disabled = true;
+			y[1].disabled = true;
+		}
+	}
+
+	function ena_29(){
+		var y = document.querySelectorAll('#pagi29');
+		var x = document.querySelectorAll('#c_shift_pagi');
+
+		if (x[29].checked) {
+			y[0].disabled = false;
+			y[1].disabled = false;
+		}else{
+			y[0].disabled = true;
+			y[1].disabled = true;
+		}
+	}
+
+	function ena_30(){
+		var y = document.querySelectorAll('#pagi30');
+		var x = document.querySelectorAll('#c_shift_pagi');
+
+		if (x[30].checked) {
+			y[0].disabled = false;
+			y[1].disabled = false;
+		}else{
+			y[0].disabled = true;
+			y[1].disabled = true;
+		}
+	}
+
+	function ena_31(){
+		var y = document.querySelectorAll('#pagi31');
+		var x = document.querySelectorAll('#c_shift_pagi');
+
+		if (x[31].checked) {
+			y[0].disabled = false;
+			y[1].disabled = false;
+		}else{
+			y[0].disabled = true;
+			y[1].disabled = true;
+		}
+	}
+
+	function enas_1(){
+		var y = document.querySelectorAll('#siang1');
+		var x = document.querySelectorAll('#c_shift_siang');
+
+		if (x[1].checked) {
+			y[0].disabled = false;
+			y[1].disabled = false;
+		}else{
+			y[0].disabled = true;
+			y[1].disabled = true;
+		}
+	}
+
+	function enas_2(){
+		var y = document.querySelectorAll('#siang2');
+		var x = document.querySelectorAll('#c_shift_siang');
+
+		if (x[2].checked) {
+			y[0].disabled = false;
+			y[1].disabled = false;
+		}else{
+			y[0].disabled = true;
+			y[1].disabled = true;
+		}
+	}
+
+	function enas_3(){
+		var y = document.querySelectorAll('#siang3');
+		var x = document.querySelectorAll('#c_shift_siang');
+
+		if (x[3].checked) {
+			y[0].disabled = false;
+			y[1].disabled = false;
+		}else{
+			y[0].disabled = true;
+			y[1].disabled = true;
+		}
+	}
+
+	function enas_4(){
+		var y = document.querySelectorAll('#siang4');
+		var x = document.querySelectorAll('#c_shift_siang');
+
+		if (x[4].checked) {
+			y[0].disabled = false;
+			y[1].disabled = false;
+		}else{
+			y[0].disabled = true;
+			y[1].disabled = true;
+		}
+	}
+
+	function enas_5(){
+		var y = document.querySelectorAll('#siang5');
+		var x = document.querySelectorAll('#c_shift_siang');
+
+		if (x[5].checked) {
+			y[0].disabled = false;
+			y[1].disabled = false;
+		}else{
+			y[0].disabled = true;
+			y[1].disabled = true;
+		}
+	}
+
+	function enas_6(){
+		var y = document.querySelectorAll('#siang6');
+		var x = document.querySelectorAll('#c_shift_siang');
+
+		if (x[6].checked) {
+			y[0].disabled = false;
+			y[1].disabled = false;
+		}else{
+			y[0].disabled = true;
+			y[1].disabled = true;
+		}
+	}
+
+	function enas_7(){
+		var y = document.querySelectorAll('#siang7');
+		var x = document.querySelectorAll('#c_shift_siang');
+
+		if (x[7].checked) {
+			y[0].disabled = false;
+			y[1].disabled = false;
+		}else{
+			y[0].disabled = true;
+			y[1].disabled = true;
+		}
+	}
+
+	function enas_8(){
+		var y = document.querySelectorAll('#siang8');
+		var x = document.querySelectorAll('#c_shift_siang');
+
+		if (x[8].checked) {
+			y[0].disabled = false;
+			y[1].disabled = false;
+		}else{
+			y[0].disabled = true;
+			y[1].disabled = true;
+		}
+	}
+
+	function enas_9(){
+		var y = document.querySelectorAll('#siang9');
+		var x = document.querySelectorAll('#c_shift_siang');
+
+		if (x[9].checked) {
+			y[0].disabled = false;
+			y[1].disabled = false;
+		}else{
+			y[0].disabled = true;
+			y[1].disabled = true;
+		}
+	}
+
+	function enas_10(){
+		var y = document.querySelectorAll('#siang10');
+		var x = document.querySelectorAll('#c_shift_siang');
+
+		if (x[10].checked) {
+			y[0].disabled = false;
+			y[1].disabled = false;
+		}else{
+			y[0].disabled = true;
+			y[1].disabled = true;
+		}
+	}
+
+	function enas_11(){
+		var y = document.querySelectorAll('#siang11');
+		var x = document.querySelectorAll('#c_shift_siang');
+
+		if (x[11].checked) {
+			y[0].disabled = false;
+			y[1].disabled = false;
+		}else{
+			y[0].disabled = true;
+			y[1].disabled = true;
+		}
+	}
+
+	function enas_12(){
+		var y = document.querySelectorAll('#siang12');
+		var x = document.querySelectorAll('#c_shift_siang');
+
+		if (x[12].checked) {
+			y[0].disabled = false;
+			y[1].disabled = false;
+		}else{
+			y[0].disabled = true;
+			y[1].disabled = true;
+		}
+	}
+
+	function enas_13(){
+		var y = document.querySelectorAll('#siang13');
+		var x = document.querySelectorAll('#c_shift_siang');
+
+		if (x[13].checked) {
+			y[0].disabled = false;
+			y[1].disabled = false;
+		}else{
+			y[0].disabled = true;
+			y[1].disabled = true;
+		}
+	}
+
+	function enas_14(){
+		var y = document.querySelectorAll('#siang14');
+		var x = document.querySelectorAll('#c_shift_siang');
+
+		if (x[14].checked) {
+			y[0].disabled = false;
+			y[1].disabled = false;
+		}else{
+			y[0].disabled = true;
+			y[1].disabled = true;
+		}
+	}
+
+	function enas_15(){
+		var y = document.querySelectorAll('#siang15');
+		var x = document.querySelectorAll('#c_shift_siang');
+
+		if (x[15].checked) {
+			y[0].disabled = false;
+			y[1].disabled = false;
+		}else{
+			y[0].disabled = true;
+			y[1].disabled = true;
+		}
+	}
+
+	function enas_16(){
+		var y = document.querySelectorAll('#siang16');
+		var x = document.querySelectorAll('#c_shift_siang');
+
+		if (x[16].checked) {
+			y[0].disabled = false;
+			y[1].disabled = false;
+		}else{
+			y[0].disabled = true;
+			y[1].disabled = true;
+		}
+	}
+	function enas_17(){
+		var y = document.querySelectorAll('#siang17');
+		var x = document.querySelectorAll('#c_shift_siang');
+
+		if (x[17].checked) {
+			y[0].disabled = false;
+			y[1].disabled = false;
+		}else{
+			y[0].disabled = true;
+			y[1].disabled = true;
+		}
+	}
+
+	function enas_18(){
+		var y = document.querySelectorAll('#siang18');
+		var x = document.querySelectorAll('#c_shift_siang');
+
+		if (x[18].checked) {
+			y[0].disabled = false;
+			y[1].disabled = false;
+		}else{
+			y[0].disabled = true;
+			y[1].disabled = true;
+		}
+	}
+
+	function enas_19(){
+		var y = document.querySelectorAll('#siang19');
+		var x = document.querySelectorAll('#c_shift_siang');
+
+		if (x[19].checked) {
+			y[0].disabled = false;
+			y[1].disabled = false;
+		}else{
+			y[0].disabled = true;
+			y[1].disabled = true;
+		}
+	}
+
+	function enas_20(){
+		var y = document.querySelectorAll('#siang20');
+		var x = document.querySelectorAll('#c_shift_siang');
+
+		if (x[20].checked) {
+			y[0].disabled = false;
+			y[1].disabled = false;
+		}else{
+			y[0].disabled = true;
+			y[1].disabled = true;
+		}
+	}
+
+	function enas_21(){
+		var y = document.querySelectorAll('#siang21');
+		var x = document.querySelectorAll('#c_shift_siang');
+
+		if (x[21].checked) {
+			y[0].disabled = false;
+			y[1].disabled = false;
+		}else{
+			y[0].disabled = true;
+			y[1].disabled = true;
+		}
+	}
+
+	function enas_22(){
+		var y = document.querySelectorAll('#siang22');
+		var x = document.querySelectorAll('#c_shift_siang');
+
+		if (x[22].checked) {
+			y[0].disabled = false;
+			y[1].disabled = false;
+		}else{
+			y[0].disabled = true;
+			y[1].disabled = true;
+		}
+	}
+
+	function enas_23(){
+		var y = document.querySelectorAll('#siang23');
+		var x = document.querySelectorAll('#c_shift_siang');
+
+		if (x[23].checked) {
+			y[0].disabled = false;
+			y[1].disabled = false;
+		}else{
+			y[0].disabled = true;
+			y[1].disabled = true;
+		}
+	}
+
+	function enas_24(){
+		var y = document.querySelectorAll('#siang24');
+		var x = document.querySelectorAll('#c_shift_siang');
+
+		if (x[24].checked) {
+			y[0].disabled = false;
+			y[1].disabled = false;
+		}else{
+			y[0].disabled = true;
+			y[1].disabled = true;
+		}
+	}
+
+	function enas_25(){
+		var y = document.querySelectorAll('#siang25');
+		var x = document.querySelectorAll('#c_shift_siang');
+
+		if (x[25].checked) {
+			y[0].disabled = false;
+			y[1].disabled = false;
+		}else{
+			y[0].disabled = true;
+			y[1].disabled = true;
+		}
+	}
+
+	function enas_26(){
+		var y = document.querySelectorAll('#siang26');
+		var x = document.querySelectorAll('#c_shift_siang');
+
+		if (x[26].checked) {
+			y[0].disabled = false;
+			y[1].disabled = false;
+		}else{
+			y[0].disabled = true;
+			y[1].disabled = true;
+		}
+	}
+
+	function enas_27(){
+		var y = document.querySelectorAll('#siang27');
+		var x = document.querySelectorAll('#c_shift_siang');
+
+		if (x[27].checked) {
+			y[0].disabled = false;
+			y[1].disabled = false;
+		}else{
+			y[0].disabled = true;
+			y[1].disabled = true;
+		}
+	}
+
+	function enas_28(){
+		var y = document.querySelectorAll('#siang28');
+		var x = document.querySelectorAll('#c_shift_siang');
+
+		if (x[28].checked) {
+			y[0].disabled = false;
+			y[1].disabled = false;
+		}else{
+			y[0].disabled = true;
+			y[1].disabled = true;
+		}
+	}
+
+	function enas_29(){
+		var y = document.querySelectorAll('#siang29');
+		var x = document.querySelectorAll('#c_shift_siang');
+
+		if (x[29].checked) {
+			y[0].disabled = false;
+			y[1].disabled = false;
+		}else{
+			y[0].disabled = true;
+			y[1].disabled = true;
+		}
+	}
+
+	function enas_30(){
+		var y = document.querySelectorAll('#siang30');
+		var x = document.querySelectorAll('#c_shift_siang');
+
+		if (x[30].checked) {
+			y[0].disabled = false;
+			y[1].disabled = false;
+		}else{
+			y[0].disabled = true;
+			y[1].disabled = true;
+		}
+	}
+
+	function enas_31(){
+		var y = document.querySelectorAll('#siang31');
+		var x = document.querySelectorAll('#c_shift_siang');
+
+		if (x[31].checked) {
+			y[0].disabled = false;
+			y[1].disabled = false;
+		}else{
+			y[0].disabled = true;
+			y[1].disabled = true;
+		}
+	}
+
+	function enam_1(){
+		var y = document.querySelectorAll('#malam1');
+		var x = document.querySelectorAll('#c_shift_malam');
+
+		if (x[1].checked) {
+			y[0].disabled = false;
+			y[1].disabled = false;
+		}else{
+			y[0].disabled = true;
+			y[1].disabled = true;
+		}
+	}
+
+	function enam_2(){
+		var y = document.querySelectorAll('#malam2');
+		var x = document.querySelectorAll('#c_shift_malam');
+
+		if (x[2].checked) {
+			y[0].disabled = false;
+			y[1].disabled = false;
+		}else{
+			y[0].disabled = true;
+			y[1].disabled = true;
+		}
+	}
+
+	function enam_3(){
+		var y = document.querySelectorAll('#malam3');
+		var x = document.querySelectorAll('#c_shift_malam');
+
+		if (x[3].checked) {
+			y[0].disabled = false;
+			y[1].disabled = false;
+		}else{
+			y[0].disabled = true;
+			y[1].disabled = true;
+		}
+	}
+
+	function enam_4(){
+		var y = document.querySelectorAll('#malam4');
+		var x = document.querySelectorAll('#c_shift_malam');
+
+		if (x[4].checked) {
+			y[0].disabled = false;
+			y[1].disabled = false;
+		}else{
+			y[0].disabled = true;
+			y[1].disabled = true;
+		}
+	}
+
+	function enam_5(){
+		var y = document.querySelectorAll('#malam5');
+		var x = document.querySelectorAll('#c_shift_malam');
+
+		if (x[5].checked) {
+			y[0].disabled = false;
+			y[1].disabled = false;
+		}else{
+			y[0].disabled = true;
+			y[1].disabled = true;
+		}
+	}
+
+	function enam_6(){
+		var y = document.querySelectorAll('#malam6');
+		var x = document.querySelectorAll('#c_shift_malam');
+
+		if (x[6].checked) {
+			y[0].disabled = false;
+			y[1].disabled = false;
+		}else{
+			y[0].disabled = true;
+			y[1].disabled = true;
+		}
+	}
+
+	function enam_7(){
+		var y = document.querySelectorAll('#malam7');
+		var x = document.querySelectorAll('#c_shift_malam');
+
+		if (x[7].checked) {
+			y[0].disabled = false;
+			y[1].disabled = false;
+		}else{
+			y[0].disabled = true;
+			y[1].disabled = true;
+		}
+	}
+
+	function enam_8(){
+		var y = document.querySelectorAll('#malam8');
+		var x = document.querySelectorAll('#c_shift_malam');
+
+		if (x[8].checked) {
+			y[0].disabled = false;
+			y[1].disabled = false;
+		}else{
+			y[0].disabled = true;
+			y[1].disabled = true;
+		}
+	}
+
+	function enam_9(){
+		var y = document.querySelectorAll('#malam9');
+		var x = document.querySelectorAll('#c_shift_malam');
+
+		if (x[9].checked) {
+			y[0].disabled = false;
+			y[1].disabled = false;
+		}else{
+			y[0].disabled = true;
+			y[1].disabled = true;
+		}
+	}
+
+	function enam_10(){
+		var y = document.querySelectorAll('#malam10');
+		var x = document.querySelectorAll('#c_shift_malam');
+
+		if (x[10].checked) {
+			y[0].disabled = false;
+			y[1].disabled = false;
+		}else{
+			y[0].disabled = true;
+			y[1].disabled = true;
+		}
+	}
+
+	function enam_11(){
+		var y = document.querySelectorAll('#malam11');
+		var x = document.querySelectorAll('#c_shift_malam');
+
+		if (x[11].checked) {
+			y[0].disabled = false;
+			y[1].disabled = false;
+		}else{
+			y[0].disabled = true;
+			y[1].disabled = true;
+		}
+	}
+
+	function enam_12(){
+		var y = document.querySelectorAll('#malam12');
+		var x = document.querySelectorAll('#c_shift_malam');
+
+		if (x[12].checked) {
+			y[0].disabled = false;
+			y[1].disabled = false;
+		}else{
+			y[0].disabled = true;
+			y[1].disabled = true;
+		}
+	}
+
+	function enam_13(){
+		var y = document.querySelectorAll('#malam13');
+		var x = document.querySelectorAll('#c_shift_malam');
+
+		if (x[13].checked) {
+			y[0].disabled = false;
+			y[1].disabled = false;
+		}else{
+			y[0].disabled = true;
+			y[1].disabled = true;
+		}
+	}
+
+	function enam_14(){
+		var y = document.querySelectorAll('#malam14');
+		var x = document.querySelectorAll('#c_shift_malam');
+
+		if (x[14].checked) {
+			y[0].disabled = false;
+			y[1].disabled = false;
+		}else{
+			y[0].disabled = true;
+			y[1].disabled = true;
+		}
+	}
+
+	function enam_15(){
+		var y = document.querySelectorAll('#malam15');
+		var x = document.querySelectorAll('#c_shift_malam');
+
+		if (x[15].checked) {
+			y[0].disabled = false;
+			y[1].disabled = false;
+		}else{
+			y[0].disabled = true;
+			y[1].disabled = true;
+		}
+	}
+
+	function enam_16(){
+		var y = document.querySelectorAll('#malam16');
+		var x = document.querySelectorAll('#c_shift_malam');
+
+		if (x[16].checked) {
+			y[0].disabled = false;
+			y[1].disabled = false;
+		}else{
+			y[0].disabled = true;
+			y[1].disabled = true;
+		}
+	}
+	function enam_17(){
+		var y = document.querySelectorAll('#malam17');
+		var x = document.querySelectorAll('#c_shift_malam');
+
+		if (x[17].checked) {
+			y[0].disabled = false;
+			y[1].disabled = false;
+		}else{
+			y[0].disabled = true;
+			y[1].disabled = true;
+		}
+	}
+
+	function enam_18(){
+		var y = document.querySelectorAll('#malam18');
+		var x = document.querySelectorAll('#c_shift_malam');
+
+		if (x[18].checked) {
+			y[0].disabled = false;
+			y[1].disabled = false;
+		}else{
+			y[0].disabled = true;
+			y[1].disabled = true;
+		}
+	}
+
+	function enam_19(){
+		var y = document.querySelectorAll('#malam19');
+		var x = document.querySelectorAll('#c_shift_malam');
+
+		if (x[19].checked) {
+			y[0].disabled = false;
+			y[1].disabled = false;
+		}else{
+			y[0].disabled = true;
+			y[1].disabled = true;
+		}
+	}
+
+	function enam_20(){
+		var y = document.querySelectorAll('#malam20');
+		var x = document.querySelectorAll('#c_shift_malam');
+
+		if (x[20].checked) {
+			y[0].disabled = false;
+			y[1].disabled = false;
+		}else{
+			y[0].disabled = true;
+			y[1].disabled = true;
+		}
+	}
+
+	function enam_21(){
+		var y = document.querySelectorAll('#malam21');
+		var x = document.querySelectorAll('#c_shift_malam');
+
+		if (x[21].checked) {
+			y[0].disabled = false;
+			y[1].disabled = false;
+		}else{
+			y[0].disabled = true;
+			y[1].disabled = true;
+		}
+	}
+
+	function enam_22(){
+		var y = document.querySelectorAll('#malam22');
+		var x = document.querySelectorAll('#c_shift_malam');
+
+		if (x[22].checked) {
+			y[0].disabled = false;
+			y[1].disabled = false;
+		}else{
+			y[0].disabled = true;
+			y[1].disabled = true;
+		}
+	}
+
+	function enam_23(){
+		var y = document.querySelectorAll('#malam23');
+		var x = document.querySelectorAll('#c_shift_malam');
+
+		if (x[23].checked) {
+			y[0].disabled = false;
+			y[1].disabled = false;
+		}else{
+			y[0].disabled = true;
+			y[1].disabled = true;
+		}
+	}
+
+	function enam_24(){
+		var y = document.querySelectorAll('#malam24');
+		var x = document.querySelectorAll('#c_shift_malam');
+
+		if (x[24].checked) {
+			y[0].disabled = false;
+			y[1].disabled = false;
+		}else{
+			y[0].disabled = true;
+			y[1].disabled = true;
+		}
+	}
+
+	function enam_25(){
+		var y = document.querySelectorAll('#malam25');
+		var x = document.querySelectorAll('#c_shift_malam');
+
+		if (x[25].checked) {
+			y[0].disabled = false;
+			y[1].disabled = false;
+		}else{
+			y[0].disabled = true;
+			y[1].disabled = true;
+		}
+	}
+
+	function enam_26(){
+		var y = document.querySelectorAll('#malam26');
+		var x = document.querySelectorAll('#c_shift_malam');
+
+		if (x[26].checked) {
+			y[0].disabled = false;
+			y[1].disabled = false;
+		}else{
+			y[0].disabled = true;
+			y[1].disabled = true;
+		}
+	}
+
+	function enam_27(){
+		var y = document.querySelectorAll('#malam27');
+		var x = document.querySelectorAll('#c_shift_malam');
+
+		if (x[27].checked) {
+			y[0].disabled = false;
+			y[1].disabled = false;
+		}else{
+			y[0].disabled = true;
+			y[1].disabled = true;
+		}
+	}
+
+	function enam_28(){
+		var y = document.querySelectorAll('#malam28');
+		var x = document.querySelectorAll('#c_shift_malam');
+
+		if (x[28].checked) {
+			y[0].disabled = false;
+			y[1].disabled = false;
+		}else{
+			y[0].disabled = true;
+			y[1].disabled = true;
+		}
+	}
+
+	function enam_29(){
+		var y = document.querySelectorAll('#malam29');
+		var x = document.querySelectorAll('#c_shift_malam');
+
+		if (x[29].checked) {
+			y[0].disabled = false;
+			y[1].disabled = false;
+		}else{
+			y[0].disabled = true;
+			y[1].disabled = true;
+		}
+	}
+
+	function enam_30(){
+		var y = document.querySelectorAll('#malam30');
+		var x = document.querySelectorAll('#c_shift_malam');
+
+		if (x[30].checked) {
+			y[0].disabled = false;
+			y[1].disabled = false;
+		}else{
+			y[0].disabled = true;
+			y[1].disabled = true;
+		}
+	}
+
+	function enam_31(){
+		var y = document.querySelectorAll('#malam31');
+		var x = document.querySelectorAll('#c_shift_malam');
+
+		if (x[31].checked) {
+			y[0].disabled = false;
+			y[1].disabled = false;
+		}else{
+			y[0].disabled = true;
+			y[1].disabled = true;
+		}
+	}
+
+	function ena_c_shift_pagi_1(){
+	var jumbaris = document.getElementById("jumbaris").value;
+	if(document.getElementById("c_shift_pagii").checked){
+		for(var x=1;x<=jumbaris;x++){
+		document.getElementById('cpagii'+x).removeAttribute('onclick');
+		document.getElementById('cpagii'+x).setAttribute('onclick', 'enaa('+x+');');
+		// $("#cpagii"+x).attr("onclick","enaa({NO});");
+
+		if (document.getElementById('cpagii'+x).checked) {
+			$("#jpagii"+x).attr("readonly","");
+			$("#ppagii"+x).attr("disabled","");
+		}else{
+			$("#jpagii"+x).attr("readonly","readonly");
+			$("#ppagii"+x).attr("disabled","disabled");
+		}
+	}
+	}else{
+		for(var x=1;x<=jumbaris;x++){
+			document.getElementById('cpagii'+x).setAttribute('onclick', 'return false');
+			$("#jpagii"+x).attr("readonly","readonly");
+			$("#ppagii"+x).attr("disabled","disabled");
+			}
+		}
+	}
+
+	function ena_c_shift_siang_1(){
+	var jumbaris = document.getElementById("jumbaris").value;
+	if(document.getElementById("c_shift_siangg").checked){
+		for(var x=1;x<=jumbaris;x++){
+		document.getElementById('csiangg'+x).removeAttribute('onclick');
+		document.getElementById('csiangg'+x).setAttribute('onclick', 'enaa2('+x+');');
+		// $("#cpagii"+x).attr("onclick","enaa({NO});");
+
+		if (document.getElementById('csiangg'+x).checked) {
+			$("#jsiangg"+x).attr("readonly","");
+			$("#psiangg"+x).attr("disabled","");
+		}else{
+			$("#jsiangg"+x).attr("readonly","readonly");
+			$("#psiangg"+x).attr("disabled","disabled");
+		}
+	}
+	}else{
+		for(var x=1;x<=jumbaris;x++){
+			document.getElementById('csiangg'+x).setAttribute('onclick', 'return false');
+			$("#jsiangg"+x).attr("readonly","readonly");
+			$("#psiangg"+x).attr("disabled","disabled");
+			}
+		}
+	}
+
+	function ena_c_shift_malam_1(){
+	var jumbaris = document.getElementById("jumbaris").value;
+	if(document.getElementById("c_shift_malamm").checked){
+		for(var x=1;x<=jumbaris;x++){
+		document.getElementById('cmalamm'+x).removeAttribute('onclick');
+		document.getElementById('cmalamm'+x).setAttribute('onclick', 'enaa3('+x+');');
+		// $("#cpagii"+x).attr("onclick","enaa({NO});");
+
+		if (document.getElementById('cmalamm'+x).checked) {
+			$("#jmalamm"+x).attr("readonly","");
+			$("#pmalamm"+x).attr("disabled","");
+		}else{
+			$("#jmalamm"+x).attr("readonly","readonly");
+			$("#pmalamm"+x).attr("disabled","disabled");
+		}
+	}
+	}else{
+		for(var x=1;x<=jumbaris;x++){
+			document.getElementById('cmalamm'+x).setAttribute('onclick', 'return false');
+			$("#jmalamm"+x).attr("readonly","readonly");
+			$("#pmalamm"+x).attr("disabled","disabled");
+			}
+		}
+	}
+
+	function enaa(x) {
+		if (document.getElementById('cpagii'+x).checked) {
+			document.getElementById('jpagii'+x).removeAttribute('readonly');
+			document.getElementById('ppagii'+x).removeAttribute('disabled');
+
+		}else{
+			document.getElementById('jpagii'+x).setAttribute('readonly', 'readonly');
+			document.getElementById('ppagii'+x).setAttribute('disabled', 'disabled');
+		}
+	}
+
+	function enaa2(x) {
+		if (document.getElementById('csiangg'+x).checked) {
+			document.getElementById('jsiangg'+x).removeAttribute('readonly');
+			document.getElementById('psiangg'+x).removeAttribute('disabled');
+
+		}else{
+			document.getElementById('jsiangg'+x).setAttribute('readonly', '');
+			document.getElementById('psiangg'+x).setAttribute('disabled', '');
+		}
+	}
+
+	function enaa3(x) {
+		if (document.getElementById('cmalamm'+x).checked) {
+			document.getElementById('jmalamm'+x).removeAttribute('readonly');
+			document.getElementById('pmalamm'+x).removeAttribute('disabled');
+
+		}else{
+			document.getElementById('jmalamm'+x).setAttribute('readonly', '');
+			document.getElementById('pmalamm'+x).setAttribute('disabled', '');
+		}
+	}
+
+	function enablenya(y) {
+		for(var x=1;x<=y;x++){
+			$("#pmalamm"+x).attr("disabled","");
+			$("#ppagii"+x).attr("disabled","");
+			$("#psiangg"+x).attr("disabled","");
+		}
+			
+	}
+</script>
+<div class="subwrap">
+	<h1>Daftar Catatan Tindakan Harian Bidan</h1>
+    <div class="listing">
+        <table width="100%">
+            <thead>
+                <tr>
+                    <th width="10%">Tanggal</th>
+                    <th width="35%">Ditambahkan Oleh</th>
+                </tr>
+            </thead>
+            <tbody>
+                  <!-- BEGIN DYNAMIC BLOCK: row -->
+                  <tr> 
+                    <td align="center"><a href="?mod=ranap_catatan_tindakan_harian_bidan&date={DATE}&pid={PID}&regpid={REGPID}&kondisi=ada&tampil=t">{DATE}</a></td>
+                    <td align="center">{VUSER}</td>
+                  </tr>
+                  <!-- END DYNAMIC BLOCK: row -->
+            </tbody>
+        </table>
+        <input type="button" value="Tambah Catatan Baru" onclick="newPage(0);">
+    </div>
+	<h1>Catatan Tindakan Harian Bidan</h1>
+	<form method="post" action="?mod=ranap_catatan_tindakan_harian_bidan_add&pid={PID}&regpid={REGPID}&{SID}&mode={vmode}" name="frm" id="frm" onsubmit="enablenya({JUMBARIS});">
+		<table width="100%" id="table_tindakan" style="display: {display}">
+			<thead>
+				<tr>
+					<th rowspan="3">No</th>
+					<th rowspan="3">Tindakan Kebidanan</th>
+					<th colspan="9" align="center">
+						Tanggal <input type="text" name="tgl_tindakan" id="tgl_tindakan" size="20" maxlength="10" readonly="readonly" value="{TGL_TINDAKAN}">
+                            <img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl_tindakan', 'd-m-y')" />
+					</th>
+				</tr>
+				<tr>
+					<th colspan="3" align="center"><input type="checkbox" name="c_shift_pagi" onclick="ena_c_shift_pagi();" id="c_shift_pagi"> Shift Pagi</th>
+					<th colspan="3" align="center"><input type="checkbox" name="c_shift_siang" onclick="ena_c_shift_siang();" id="c_shift_siang"> Shift Siang</th>
+					<th colspan="3" align="center"><input type="checkbox" name="c_shift_malam" onclick="ena_c_shift_malam();" id="c_shift_malam"> Shift Malam</th>
+				</tr>
+				<tr>
+					<th>&#8730;</th>
+					<th>j</th>
+					<th>nama</th>
+					<th>&#8730;</th>
+					<th>j</th>
+					<th>nama</th>
+					<th>&#8730;</th>
+					<th>j</th>
+					<th>nama</th>
+				</tr>
+			</thead>
+			<tbody>
+				
+				<tr>
+					<td align="center">1</td>
+					<td>Memonitor his <input type="hidden" name="tindakan1" value="Memonitor his">
+						<!-- <input type="text" name="ket_tindakan1" value="{KET_TINDAKAN1}"> -->
+					</td>
+					<td><input type="checkbox" name="cpagi1" value="t" id="c_shift_pagi" disabled onclick="ena_1();"></td>
+					<td>
+						<input type="text" name="jpagi1" value="{HH}" style="width: 40px; text-align: center;" disabled id="pagi1" placeholder="00:00">
+					</td>
+					<td>{VPERAWATP1}</td>
+					<td><input type="checkbox" name="csiang1" value="t" id="c_shift_siang" disabled onclick="enas_1();"></td>
+					<td><input type="text" name="jsiang1" value="{HH}" style="width: 40px; text-align: center;" disabled id="siang1" placeholder="00:00"></td>
+					<td>{VPERAWATS1}</td>
+					<td><input type="checkbox" name="cmalam1" value="t" id="c_shift_malam" disabled onclick="enam_1();"></td>
+					<td><input type="text" name="jmalam1" value="{HH}" style="width: 40px; text-align: center;" disabled id="malam1" placeholder="00:00"></td>
+					<td>{VPERAWATM1}</td>
+				</tr>
+				
+				<tr>
+					<td align="center">2</td>
+					<td>Memonitor DJJ <input type="hidden" name="tindakan2" value="Memonitor DJJ"></td>
+					<td><input type="checkbox" name="cpagi2" value="t" id="c_shift_pagi" disabled onclick="ena_2();"></td>
+					<td><input type="text" name="jpagi2" value="{HH}" style="width: 40px; text-align: center;" disabled id="pagi2" placeholder="00:00"></td>
+					<td>{VPERAWATP2}</td>
+					<td><input type="checkbox" name="csiang2" value="t" id="c_shift_siang" disabled onclick="enas_2();"></td>
+					<td><input type="text" name="jsiang2" value="{HH}" style="width: 40px; text-align: center;" disabled id="siang2" placeholder="00:00"></td>
+					<td>{VPERAWATS2}</td>
+					<td><input type="checkbox" name="cmalam2" value="t" id="c_shift_malam" disabled onclick="enam_2();"></td>
+					<td><input type="text" name="jmalam2" value="{HH}" style="width: 40px; text-align: center;" disabled id="malam2" placeholder="00:00"></td>
+					<td>{VPERAWATM2}</td>
+				</tr>
+				<tr>
+					<td align="center">3</td>
+					<td>Melakukan VT <input type="hidden" name="tindakan3" value="Melakukan VT"></td>
+					<td><input type="checkbox" name="cpagi3" value="t" id="c_shift_pagi" disabled onclick="ena_3();"></td>
+					<td><input type="text" name="jpagi3" value="{HH}" style="width: 40px; text-align: center;" disabled id="pagi3" placeholder="00:00"></td>
+					<td>{VPERAWATP3}</td>
+					<td><input type="checkbox" name="csiang3" value="t" id="c_shift_siang" disabled onclick="enas_3();"></td>
+					<td><input type="text" name="jsiang3" value="{HH}" style="width: 40px; text-align: center;" disabled id="siang3" placeholder="00:00"></td>
+					<td>{VPERAWATS3}</td>
+					<td><input type="checkbox" name="cmalam3" value="t" id="c_shift_malam" disabled onclick="enam_3();"></td>
+					<td><input type="text" name="jmalam3" value="{HH}" style="width: 40px; text-align: center;" disabled id="malam3" placeholder="00:00"></td>
+					<td>{VPERAWATM3}</td>
+				</tr>
+				<tr>
+					<td align="center">4</td>
+					<td>Memonitor PPV <input type="hidden" name="tindakan4" value="Memonitor PPV"></td>
+					<td><input type="checkbox" name="cpagi4" value="t" id="c_shift_pagi" disabled onclick="ena_4();"></td>
+					<td><input type="text" name="jpagi4" value="{HH}" style="width: 40px; text-align: center;" disabled id="pagi4" placeholder="00:00"></td>
+					<td>{VPERAWATP4}</td>
+					<td><input type="checkbox" name="csiang4" value="t" id="c_shift_siang" disabled onclick="enas_4();"></td>
+					<td><input type="text" name="jsiang4" value="{HH}" style="width: 40px; text-align: center;" disabled id="siang4" placeholder="00:00"></td>
+					<td>{VPERAWATS4}</td>
+					<td><input type="checkbox" name="cmalam4" value="t" id="c_shift_malam" disabled onclick="enam_4();"></td>
+					<td><input type="text" name="jmalam4" value="{HH}" style="width: 40px; text-align: center;" disabled id="malam4" placeholder="00:00"></td>
+					<td>{VPERAWATM4}</td>
+				</tr>
+				<tr>
+					<td align="center">5</td>
+					<td>Mengukur TFU <input type="hidden" name="tindakan5" value="Mengukur TFU">
+						<!-- <input type="text" name="ket_tindakan5"> -->
+					</td>
+					<td><input type="checkbox" name="cpagi5" value="t" id="c_shift_pagi" disabled onclick="ena_5();"></td>
+					<td><input type="text" name="jpagi5" value="{HH}" style="width: 40px; text-align: center;" disabled id="pagi5" placeholder="00:00"></td>
+					<td>{VPERAWATP5}</td>
+					<td><input type="checkbox" name="csiang5" value="t" id="c_shift_siang" disabled onclick="enas_5();"></td>
+					<td><input type="text" name="jsiang5" value="{HH}" style="width: 40px; text-align: center;" disabled id="siang5" placeholder="00:00"></td>
+					<td>{VPERAWATS5}</td>
+					<td><input type="checkbox" name="cmalam5" value="t" id="c_shift_malam" disabled onclick="enam_5();"></td>
+					<td><input type="text" name="jmalam5" value="{HH}" style="width: 40px; text-align: center;" disabled id="malam5" placeholder="00:00"></td>
+					<td>{VPERAWATM5}</td>
+				</tr>
+				<tr>
+					<td align="center">6</td>
+					<td>Pemeriksaan kehamilan <input type="hidden" name="tindakan6" value="Pemeriksaan kehamilan"></td>
+					<td><input type="checkbox" name="cpagi6" value="t" id="c_shift_pagi" disabled onclick="ena_6();"></td>
+					<td><input type="text" name="jpagi6" value="{HH}" style="width: 40px; text-align: center;" disabled id="pagi6" placeholder="00:00"></td>
+					<td>{VPERAWATP6}</td>
+					<td><input type="checkbox" name="csiang6" value="t" id="c_shift_siang" disabled onclick="enas_6();"></td>
+					<td><input type="text" name="jsiang6" value="{HH}" style="width: 40px; text-align: center;" disabled id="siang6" placeholder="00:00"></td>
+					<td>{VPERAWATS6}</td>
+					<td><input type="checkbox" name="cmalam6" value="t" id="c_shift_malam" disabled onclick="enam_6();"></td>
+					<td><input type="text" name="jmalam6" value="{HH}" style="width: 40px; text-align: center;" disabled id="malam6" placeholder="00:00"></td>
+					<td>{VPERAWATM6}</td>
+				</tr>
+				<tr>
+					<td align="center">7</td>
+					<td>Memantau piton drip <input type="hidden" name="tindakan7" value="Memantau piton drip"></td>
+					<td><input type="checkbox" name="cpagi7" value="t" id="c_shift_pagi" disabled onclick="ena_7();"></td>
+					<td><input type="text" name="jpagi7" value="{HH}" style="width: 40px; text-align: center;" disabled id="pagi7" placeholder="00:00"></td>
+					<td>{VPERAWATP7}</td>
+					<td><input type="checkbox" name="csiang7" value="t" id="c_shift_siang" disabled onclick="enas_7();"></td>
+					<td><input type="text" name="jsiang7" value="{HH}" style="width: 40px; text-align: center;" disabled id="siang7" placeholder="00:00"></td>
+					<td>{VPERAWATS7}</td>
+					<td><input type="checkbox" name="cmalam7" value="t" id="c_shift_malam" disabled onclick="enam_7();"></td>
+					<td><input type="text" name="jmalam7" value="{HH}" style="width: 40px; text-align: center;" disabled id="malam7" placeholder="00:00"></td>
+					<td>{VPERAWATM7}</td>
+				</tr>
+				<tr>
+					<td align="center">8</td>
+					<td>Memberikan MGSO4 <input type="hidden" name="tindakan8" value="Memberikan MGSO4"></td>
+					<td><input type="checkbox" name="cpagi8" value="t" id="c_shift_pagi" disabled onclick="ena_8();"></td>
+					<td><input type="text" name="jpagi8" value="{HH}" style="width: 40px; text-align: center;" disabled id="pagi8" placeholder="00:00"></td>
+					<td>{VPERAWATP8}</td>
+					<td><input type="checkbox" name="csiang8" value="t" id="c_shift_siang" disabled onclick="enas_8();"></td>
+					<td><input type="text" name="jsiang8" value="{HH}" style="width: 40px; text-align: center;" disabled id="siang8" placeholder="00:00"></td>
+					<td>{VPERAWATS8}</td>
+					<td><input type="checkbox" name="cmalam8" value="t" id="c_shift_malam" disabled onclick="enam_8();"></td>
+					<td><input type="text" name="jmalam8" value="{HH}" style="width: 40px; text-align: center;" disabled id="malam8" placeholder="00:00"></td>
+					<td>{VPERAWATM8}</td>
+				</tr>
+				<tr>
+					<td align="center">9</td>
+					<td>Pengawasan nifas <input type="hidden" name="tindakan9" value="Pengawasan nifas"></td>
+					<td><input type="checkbox" name="cpagi9" value="t" id="c_shift_pagi" disabled onclick="ena_9();"></td>
+					<td><input type="text" name="jpagi9" value="{HH}" style="width: 40px; text-align: center;" disabled id="pagi9" placeholder="00:00"></td>
+					<td>{VPERAWATP9}</td>
+					<td><input type="checkbox" name="csiang9" value="t" id="c_shift_siang" disabled onclick="enas_9();"></td>
+					<td><input type="text" name="jsiang9" value="{HH}" style="width: 40px; text-align: center;" disabled id="siang9" placeholder="00:00"></td>
+					<td>{VPERAWATS9}</td>
+					<td><input type="checkbox" name="cmalam9" value="t" id="c_shift_malam" disabled onclick="enam_9();"></td>
+					<td><input type="text" name="jmalam9" value="{HH}" style="width: 40px; text-align: center;" disabled id="malam9" placeholder="00:00"></td>
+					<td>{VPERAWATM9}</td>
+				</tr>
+				<tr>
+					<td align="center">10</td>
+					<td>Membantu meneteki / laktasi <input type="hidden" name="tindakan10" value="Membantu meneteki / laktasi"></td>
+					<td><input type="checkbox" name="cpagi10" value="t" id="c_shift_pagi" disabled onclick="ena_10();"></td>
+					<td><input type="text" name="jpagi10" value="{HH}" style="width: 40px; text-align: center;" disabled id="pagi10" placeholder="00:00"></td>
+					<td>{VPERAWATP10}</td>
+					<td><input type="checkbox" name="csiang10" value="t" id="c_shift_siang" disabled onclick="enas_10();"></td>
+					<td><input type="text" name="jsiang10" value="{HH}" style="width: 40px; text-align: center;" disabled id="siang10" placeholder="00:00"></td>
+					<td>{VPERAWATS10}</td>
+					<td><input type="checkbox" name="cmalam10" value="t" id="c_shift_malam" disabled onclick="enam_10();"></td>
+					<td><input type="text" name="jmalam10" value="{HH}" style="width: 40px; text-align: center;" disabled id="malam10" placeholder="00:00"></td>
+					<td>{VPERAWATM10}</td>
+				</tr>
+				<tr>
+					<td align="center">11</td>
+					<td>Perawatan payudara <input type="hidden" name="tindakan11" value="Perawatan payudara"></td>
+					<td><input type="checkbox" name="cpagi11" value="t" id="c_shift_pagi" disabled onclick="ena_11();"></td>
+					<td><input type="text" name="jpagi11" value="{HH}" style="width: 40px; text-align: center;" disabled id="pagi11" placeholder="00:00"></td>
+					<td>{VPERAWATP11}</td>
+					<td><input type="checkbox" name="csiang11" value="t" id="c_shift_siang" disabled onclick="enas_11();"></td>
+					<td><input type="text" name="jsiang11" value="{HH}" style="width: 40px; text-align: center;" disabled id="siang11" placeholder="00:00"></td>
+					<td>{VPERAWATS11}</td>
+					<td><input type="checkbox" name="cmalam11" value="t" id="c_shift_malam" disabled onclick="enam_11();"></td>
+					<td><input type="text" name="jmalam11" value="{HH}" style="width: 40px; text-align: center;" disabled id="malam11" placeholder="00:00"></td>
+					<td>{VPERAWATM11}</td>
+				</tr>
+				<tr>
+					<td align="center">12</td>
+					<td>Melakuakn vulva hygiene <input type="hidden" name="tindakan12" value="Melakuakn vulva hygiene"></td>
+					<td><input type="checkbox" name="cpagi12" value="t" id="c_shift_pagi" disabled onclick="ena_12();"></td>
+					<td><input type="text" name="jpagi12" value="{HH}" style="width: 40px; text-align: center;" disabled id="pagi12" placeholder="00:00"></td>
+					<td>{VPERAWATP12}</td>
+					<td><input type="checkbox" name="csiang12" value="t" id="c_shift_siang" disabled onclick="enas_12();"></td>
+					<td><input type="text" name="jsiang12" value="{HH}" style="width: 40px; text-align: center;" disabled id="siang12" placeholder="00:00"></td>
+					<td>{VPERAWATS12}</td>
+					<td><input type="checkbox" name="cmalam12" value="t" id="c_shift_malam" disabled onclick="enam_12();"></td>
+					<td><input type="text" name="jmalam12" value="{HH}" style="width: 40px; text-align: center;" disabled id="malam12" placeholder="00:00"></td>
+					<td>{VPERAWATM12}</td>
+				</tr>
+				<tr>
+					<td align="center">13</td>
+					<td>Memandikan pasien <input type="hidden" name="tindakan13" value="Memandikan pasien"></td>
+					<td><input type="checkbox" name="cpagi13" value="t" id="c_shift_pagi" disabled onclick="ena_13();"></td>
+					<td><input type="text" name="jpagi13" value="{HH}" style="width: 40px; text-align: center;" disabled id="pagi13" placeholder="00:00"></td>
+					<td>{VPERAWATP13}</td>
+					<td><input type="checkbox" name="csiang13" value="t" id="c_shift_siang" disabled onclick="enas_13();"></td>
+					<td><input type="text" name="jsiang13" value="{HH}" style="width: 40px; text-align: center;" disabled id="siang13" placeholder="00:00"></td>
+					<td>{VPERAWATS13}</td>
+					<td><input type="checkbox" name="cmalam13" value="t" id="c_shift_malam" disabled onclick="enam_13();"></td>
+					<td><input type="text" name="jmalam13" value="{HH}" style="width: 40px; text-align: center;" disabled id="malam13" placeholder="00:00"></td>
+					<td>{VPERAWATM13}</td>
+				</tr>
+				<tr>
+					<td align="center">14</td>
+					<td>Menolong BAB /BAK <input type="hidden" name="tindakan14" value="Menolong BAB /BAK"></td>
+					<td><input type="checkbox" name="cpagi14" value="t" id="c_shift_pagi" disabled onclick="ena_14();"></td>
+					<td><input type="text" name="jpagi14" value="{HH}" style="width: 40px; text-align: center;" disabled id="pagi14" placeholder="00:00"></td>
+					<td>{VPERAWATP14}</td>
+					<td><input type="checkbox" name="csiang14" value="t" id="c_shift_siang" disabled onclick="enas_14();"></td>
+					<td><input type="text" name="jsiang14" value="{HH}" style="width: 40px; text-align: center;" disabled id="siang14" placeholder="00:00"></td>
+					<td>{VPERAWATS14}</td>
+					<td><input type="checkbox" name="cmalam14" value="t" id="c_shift_malam" disabled onclick="enam_14();"></td>
+					<td><input type="text" name="jmalam14" value="{HH}" style="width: 40px; text-align: center;" disabled id="malam14" placeholder="00:00"></td>
+					<td>{VPERAWATM14}</td>
+				</tr>
+				<tr>
+					<td align="center">15</td>
+					<td>Perawatan perineum <input type="hidden" name="tindakan15" value="Perawatan perineum"></td>
+					<td><input type="checkbox" name="cpagi15" value="t" id="c_shift_pagi" disabled onclick="ena_15();"></td>
+					<td><input type="text" name="jpagi15" value="{HH}" style="width: 40px; text-align: center;" disabled id="pagi15" placeholder="00:00"></td>
+					<td>{VPERAWATP15}</td>
+					<td><input type="checkbox" name="csiang15" value="t" id="c_shift_siang" disabled onclick="enas_15();"></td>
+					<td><input type="text" name="jsiang15" value="{HH}" style="width: 40px; text-align: center;" disabled id="siang15" placeholder="00:00"></td>
+					<td>{VPERAWATS15}</td>
+					<td><input type="checkbox" name="cmalam15" value="t" id="c_shift_malam" disabled onclick="enam_15();"></td>
+					<td><input type="text" name="jmalam15" value="{HH}" style="width: 40px; text-align: center;" disabled id="malam15" placeholder="00:00"></td>
+					<td>{VPERAWATM15}</td>
+				</tr>
+				<tr>
+					<td align="center">16</td>
+					<td>Rawat luka post op <input type="hidden" name="tindakan16" value="Rawat luka post op"></td>
+					<td><input type="checkbox" name="cpagi16" value="t" id="c_shift_pagi" disabled onclick="ena_16();"></td>
+					<td><input type="text" name="jpagi16" value="{HH}" style="width: 40px; text-align: center;" disabled id="pagi16" placeholder="00:00"></td>
+					<td>{VPERAWATP16}</td>
+					<td><input type="checkbox" name="csiang16" value="t" id="c_shift_siang" disabled onclick="enas_16();"></td>
+					<td><input type="text" name="jsiang16" value="{HH}" style="width: 40px; text-align: center;" disabled id="siang16" placeholder="00:00"></td>
+					<td>{VPERAWATS16}</td>
+					<td><input type="checkbox" name="cmalam16" value="t" id="c_shift_malam" disabled onclick="enam_16();"></td>
+					<td><input type="text" name="jmalam16" value="{HH}" style="width: 40px; text-align: center;" disabled id="malam16" placeholder="00:00"></td>
+					<td>{VPERAWATM16}</td>
+				</tr>
+				<tr>
+					<td align="center">17</td>
+					<td>Menerima BBL <input type="hidden" name="tindakan17" value="Menerima BBL"></td>
+					<td><input type="checkbox" name="cpagi17" value="t" id="c_shift_pagi" disabled onclick="ena_17();"></td>
+					<td><input type="text" name="jpagi17" value="{HH}" style="width: 40px; text-align: center;" disabled id="pagi17" placeholder="00:00"></td>
+					<td>{VPERAWATP17}</td>
+					<td><input type="checkbox" name="csiang17" value="t" id="c_shift_siang" disabled onclick="enas_17();"></td>
+					<td><input type="text" name="jsiang17" value="{HH}" style="width: 40px; text-align: center;" disabled id="siang17" placeholder="00:00"></td>
+					<td>{VPERAWATS17}</td>
+					<td><input type="checkbox" name="cmalam17" value="t" id="c_shift_malam" disabled onclick="enam_17();"></td>
+					<td><input type="text" name="jmalam17" value="{HH}" style="width: 40px; text-align: center;" disabled id="malam17" placeholder="00:00"></td>
+					<td>{VPERAWATM17}</td>
+				</tr>
+				<tr>
+					<td align="center">18</td>
+					<td>Suction <input type="hidden" name="tindakan18" value="Suction"></td>
+					<td><input type="checkbox" name="cpagi18" value="t" id="c_shift_pagi" disabled onclick="ena_18();"></td>
+					<td><input type="text" name="jpagi18" value="{HH}" style="width: 40px; text-align: center;" disabled id="pagi18" placeholder="00:00"></td>
+					<td>{VPERAWATP18}</td>
+					<td><input type="checkbox" name="csiang18" value="t" id="c_shift_siang" disabled onclick="enas_18();"></td>
+					<td><input type="text" name="jsiang18" value="{HH}" style="width: 40px; text-align: center;" disabled id="siang18" placeholder="00:00"></td>
+					<td>{VPERAWATS18}</td>
+					<td><input type="checkbox" name="cmalam18" value="t" id="c_shift_malam" disabled onclick="enam_18();"></td>
+					<td><input type="text" name="jmalam18" value="{HH}" style="width: 40px; text-align: center;" disabled id="malam18" placeholder="00:00"></td>
+					<td>{VPERAWATM18}</td>
+				</tr>
+				<tr>
+					<td align="center">19</td>
+					<td>Memberikan oksigen <input type="hidden" name="tindakan19" value="Memberikan oksigen"></td>
+					<td><input type="checkbox" name="cpagi19" value="t" id="c_shift_pagi" disabled onclick="ena_19();"></td>
+					<td><input type="text" name="jpagi19" value="{HH}" style="width: 40px; text-align: center;" disabled id="pagi19" placeholder="00:00"></td>
+					<td>{VPERAWATP19}</td>
+					<td><input type="checkbox" name="csiang19" value="t" id="c_shift_siang" disabled onclick="enas_19();"></td>
+					<td><input type="text" name="jsiang19" value="{HH}" style="width: 40px; text-align: center;" disabled id="siang19" placeholder="00:00"></td>
+					<td>{VPERAWATS19}</td>
+					<td><input type="checkbox" name="cmalam19" value="t" id="c_shift_malam" disabled onclick="enam_19();"></td>
+					<td><input type="text" name="jmalam19" value="{HH}" style="width: 40px; text-align: center;" disabled id="malam19" placeholder="00:00"></td>
+					<td>{VPERAWATM19}</td>
+				</tr>
+				<tr>
+					<td align="center">20</td>
+					<td>Mengukur antropometri <input type="hidden" name="tindakan20" value="Mengukur antropometri"></td>
+					<td><input type="checkbox" name="cpagi20" value="t" id="c_shift_pagi" disabled onclick="ena_20();"></td>
+					<td><input type="text" name="jpagi20" value="{HH}" style="width: 40px; text-align: center;" disabled id="pagi20" placeholder="00:00"></td>
+					<td>{VPERAWATP20}</td>
+					<td><input type="checkbox" name="csiang20" value="t" id="c_shift_siang" disabled onclick="enas_20();"></td>
+					<td><input type="text" name="jsiang20" value="{HH}" style="width: 40px; text-align: center;" disabled id="siang20" placeholder="00:00"></td>
+					<td>{VPERAWATS20}</td>
+					<td><input type="checkbox" name="cmalam20" value="t" id="c_shift_malam" disabled onclick="enam_20();"></td>
+					<td><input type="text" name="jmalam20" value="{HH}" style="width: 40px; text-align: center;" disabled id="malam20" placeholder="00:00"></td>
+					<td>{VPERAWATM20}</td>
+				</tr>
+				<tr>
+					<td align="center">21</td>
+					<td>Memasang identitas BBL <input type="hidden" name="tindakan21" value="Memasang identitas BBL"></td>
+					<td><input type="checkbox" name="cpagi21" value="t" id="c_shift_pagi" disabled onclick="ena_21();"></td>
+					<td><input type="text" name="jpagi21" value="{HH}" style="width: 40px; text-align: center;" disabled id="pagi21" placeholder="00:00"></td>
+					<td>{VPERAWATP21}</td>
+					<td><input type="checkbox" name="csiang21" value="t" id="c_shift_siang" disabled onclick="enas_21();"></td>
+					<td><input type="text" name="jsiang21" value="{HH}" style="width: 40px; text-align: center;" disabled id="siang21" placeholder="00:00"></td>
+					<td>{VPERAWATS21}</td>
+					<td><input type="checkbox" name="cmalam21" value="t" id="c_shift_malam" disabled onclick="enam_21();"></td>
+					<td><input type="text" name="jmalam21" value="{HH}" style="width: 40px; text-align: center;" disabled id="malam21" placeholder="00:00"></td>
+					<td>{VPERAWATM21}</td>
+				</tr>
+				<tr>
+					<td align="center">22</td>
+					<td>Melakukan IMD <input type="hidden" name="tindakan22" value="Melakukan IMD"></td>
+					<td><input type="checkbox" name="cpagi22" value="t" id="c_shift_pagi" disabled onclick="ena_22();"></td>
+					<td><input type="text" name="jpagi22" value="{HH}" style="width: 40px; text-align: center;" disabled id="pagi22" placeholder="00:00"></td>
+					<td>{VPERAWATP22}</td>
+					<td><input type="checkbox" name="csiang22" value="t" id="c_shift_siang" disabled onclick="enas_22();"></td>
+					<td><input type="text" name="jsiang22" value="{HH}" style="width: 40px; text-align: center;" disabled id="siang22" placeholder="00:00"></td>
+					<td>{VPERAWATS22}</td>
+					<td><input type="checkbox" name="cmalam22" value="t" id="c_shift_malam" disabled onclick="enam_22();"></td>
+					<td><input type="text" name="jmalam22" value="{HH}" style="width: 40px; text-align: center;" disabled id="malam22" placeholder="00:00"></td>
+					<td>{VPERAWATM22}</td>
+				</tr>
+				<tr>
+					<td align="center">23</td>
+					<td>Melakukan PMK <input type="hidden" name="tindakan23" value="Melakukan PMK"></td>
+					<td><input type="checkbox" name="cpagi23" value="t" id="c_shift_pagi" disabled onclick="ena_23();"></td>
+					<td><input type="text" name="jpagi23" value="{HH}" style="width: 40px; text-align: center;" disabled id="pagi23" placeholder="00:00"></td>
+					<td>{VPERAWATP23}</td>
+					<td><input type="checkbox" name="csiang23" value="t" id="c_shift_siang" disabled onclick="enas_23();"></td>
+					<td><input type="text" name="jsiang23" value="{HH}" style="width: 40px; text-align: center;" disabled id="siang23" placeholder="00:00"></td>
+					<td>{VPERAWATS23}</td>
+					<td><input type="checkbox" name="cmalam23" value="t" id="c_shift_malam" disabled onclick="enam_23();"></td>
+					<td><input type="text" name="jmalam23" value="{HH}" style="width: 40px; text-align: center;" disabled id="malam23" placeholder="00:00"></td>
+					<td>{VPERAWATM23}</td>
+				</tr>
+				<tr>
+					<td align="center">24</td>
+					<td>Melakukan colok anus <input type="hidden" name="tindakan24" value="Melakukan colok anus">
+						<!-- <input type="text" name="ket_tindakan24"> -->
+					</td>
+					<td><input type="checkbox" name="cpagi24" value="t" id="c_shift_pagi" disabled onclick="ena_24();"></td>
+					<td><input type="text" name="jpagi24" value="{HH}" style="width: 40px; text-align: center;" disabled id="pagi24" placeholder="00:00"></td>
+					<td>{VPERAWATP24}</td>
+					<td><input type="checkbox" name="csiang24" value="t" id="c_shift_siang" disabled onclick="enas_24();"></td>
+					<td><input type="text" name="jsiang24" value="{HH}" style="width: 40px; text-align: center;" disabled id="siang24" placeholder="00:00"></td>
+					<td>{VPERAWATS24}</td>
+					<td><input type="checkbox" name="cmalam24" value="t" id="c_shift_malam" disabled onclick="enam_24();"></td>
+					<td><input type="text" name="jmalam24" value="{HH}" style="width: 40px; text-align: center;" disabled id="malam24" placeholder="00:00"></td>
+					<td>{VPERAWATM24}</td>
+				</tr>
+				<tr>
+					<td align="center">25</td>
+					<td>Injeksi <input type="hidden" name="tindakan25" value="Injeksi"></td>
+					<td><input type="checkbox" name="cpagi25" value="t" id="c_shift_pagi" disabled onclick="ena_25();"></td>
+					<td><input type="text" name="jpagi25" value="{HH}" style="width: 40px; text-align: center;" disabled id="pagi25" placeholder="00:00"></td>
+					<td>{VPERAWATP25}</td>
+					<td><input type="checkbox" name="csiang25" value="t" id="c_shift_siang" disabled onclick="enas_25();"></td>
+					<td><input type="text" name="jsiang25" value="{HH}" style="width: 40px; text-align: center;" disabled id="siang25" placeholder="00:00"></td>
+					<td>{VPERAWATS25}</td>
+					<td><input type="checkbox" name="cmalam25" value="t" id="c_shift_malam" disabled onclick="enam_25();"></td>
+					<td><input type="text" name="jmalam25" value="{HH}" style="width: 40px; text-align: center;" disabled id="malam25" placeholder="00:00"></td>
+					<td>{VPERAWATM25}</td>
+				</tr>
+				<tr>
+					<td align="center">26</td>
+					<td>Merawat tali pusat <input type="hidden" name="tindakan26" value="Merawat tali pusat"></td>
+					<td><input type="checkbox" name="cpagi26" value="t" id="c_shift_pagi" disabled onclick="ena_26();"></td>
+					<td><input type="text" name="jpagi26" value="{HH}" style="width: 40px; text-align: center;" disabled id="pagi26" placeholder="00:00"></td>
+					<td>{VPERAWATP26}</td>
+					<td><input type="checkbox" name="csiang26" value="t" id="c_shift_siang" disabled onclick="enas_26();"></td>
+					<td><input type="text" name="jsiang26" value="{HH}" style="width: 40px; text-align: center;" disabled id="siang26" placeholder="00:00"></td>
+					<td>{VPERAWATS26}</td>
+					<td><input type="checkbox" name="cmalam26" value="t" id="c_shift_malam" disabled onclick="enam_26();"></td>
+					<td><input type="text" name="jmalam26" value="{HH}" style="width: 40px; text-align: center;" disabled id="malam26" placeholder="00:00"></td>
+					<td>{VPERAWATM26}</td>
+				</tr>
+				<tr>
+					<td align="center">27</td>
+					<td>Memandikan bayi <input type="hidden" name="tindakan27" value="Memandikan bayi"></td>
+					<td><input type="checkbox" name="cpagi27" value="t" id="c_shift_pagi" disabled onclick="ena_27();"></td>
+					<td><input type="text" name="jpagi27" value="{HH}" style="width: 40px; text-align: center;" disabled id="pagi27" placeholder="00:00"></td>
+					<td>{VPERAWATP27}</td>
+					<td><input type="checkbox" name="csiang27" value="t" id="c_shift_siang" disabled onclick="enas_27();"></td>
+					<td><input type="text" name="jsiang27" value="{HH}" style="width: 40px; text-align: center;" disabled id="siang27" placeholder="00:00"></td>
+					<td>{VPERAWATS27}</td>
+					<td><input type="checkbox" name="cmalam27" value="t" id="c_shift_malam" disabled onclick="enam_27();"></td>
+					<td><input type="text" name="jmalam27" value="{HH}" style="width: 40px; text-align: center;" disabled id="malam27" placeholder="00:00"></td>
+					<td>{VPERAWATM27}</td>
+				</tr>
+				<tr>
+					<td align="center">28</td>
+					<td>Pijat bayi <input type="hidden" name="tindakan28" value="Pijat bayi"></td>
+					<td><input type="checkbox" name="cpagi28" value="t" id="c_shift_pagi" disabled onclick="ena_28();"></td>
+					<td><input type="text" name="jpagi28" value="{HH}" style="width: 40px; text-align: center;" disabled id="pagi28" placeholder="00:00"></td>
+					<td>{VPERAWATP28}</td>
+					<td><input type="checkbox" name="csiang28" value="t" id="c_shift_siang" disabled onclick="enas_28();"></td>
+					<td><input type="text" name="jsiang28" value="{HH}" style="width: 40px; text-align: center;" disabled id="siang28" placeholder="00:00"></td>
+					<td>{VPERAWATS28}</td>
+					<td><input type="checkbox" name="cmalam28" value="t" id="c_shift_malam" disabled onclick="enam_28();"></td>
+					<td><input type="text" name="jmalam28" value="{HH}" style="width: 40px; text-align: center;" disabled id="malam28" placeholder="00:00"></td>
+					<td>{VPERAWATM28}</td>
+				</tr>
+				<tr>
+					<td align="center">29</td>
+					<td>Keramas <input type="hidden" name="tindakan29" value="Keramas"></td>
+					<td><input type="checkbox" name="cpagi29" value="t" id="c_shift_pagi" disabled onclick="ena_29();"></td>
+					<td><input type="text" name="jpagi29" value="{HH}" style="width: 40px; text-align: center;" disabled id="pagi29" placeholder="00:00"></td>
+					<td>{VPERAWATP29}</td>
+					<td><input type="checkbox" name="csiang29" value="t" id="c_shift_siang" disabled onclick="enas_29();"></td>
+					<td><input type="text" name="jsiang29" value="{HH}" style="width: 40px; text-align: center;" disabled id="siang29" placeholder="00:00"></td>
+					<td>{VPERAWATS29}</td>
+					<td><input type="checkbox" name="cmalam29" value="t" id="c_shift_malam" disabled onclick="enam_29();"></td>
+					<td><input type="text" name="jmalam29" value="{HH}" style="width: 40px; text-align: center;" disabled id="malam29" placeholder="00:00"></td>
+					<td>{VPERAWATM29}</td>
+				</tr>
+				<tr>
+					<td align="center">30</td>
+					<td>Tindik bayi <input type="hidden" name="tindakan30" value="Tindik bayi"></td>
+					<td><input type="checkbox" name="cpagi30" value="t" id="c_shift_pagi" disabled onclick="ena_30();"></td>
+					<td><input type="text" name="jpagi30" value="{HH}" style="width: 40px; text-align: center;" disabled id="pagi30" placeholder="00:00"></td>
+					<td>{VPERAWATP30}</td>
+					<td><input type="checkbox" name="csiang30" value="t" id="c_shift_siang" disabled onclick="enas_30();"></td>
+					<td><input type="text" name="jsiang30" value="{HH}" style="width: 40px; text-align: center;" disabled id="siang30" placeholder="00:00"></td>
+					<td>{VPERAWATS30}</td>
+					<td><input type="checkbox" name="cmalam30" value="t" id="c_shift_malam" disabled onclick="enam_30();"></td>
+					<td><input type="text" name="jmalam30" value="{HH}" style="width: 40px; text-align: center;" disabled id="malam30" placeholder="00:00"></td>
+					<td>{VPERAWATM30}</td>
+				</tr>
+			</tbody>
+		</table>
+		<input type="button" value="Tambah Baris" onclick="add_row();" style="display: {display}">
+        <input type="submit" value="Simpan" style="display: {display}">
+
+        <table width="100%" id="table_tindakan2" style="display: {display1}">
+
+			<thead>
+				<tr>
+					<th rowspan="3">No</th>
+					<th rowspan="3">Tindakan Kebidanan</th>
+					<th colspan="9" align="center">
+						Tanggal <input type="text" name="tgl_tindakann" id="tgl_tindakann" size="20" maxlength="10" readonly="readonly" value="{TGL_TINDAKAN}"> 
+                            <img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl_tindakann', 'dd-mm-y')" />
+					</th>
+				</tr>
+				<tr>
+					<th colspan="3" align="center"><input type="checkbox" name="c_shift_pagi" onclick="ena_c_shift_pagi_1();" id="c_shift_pagii"> Shift Pagi</th>
+					<th colspan="3" align="center"><input type="checkbox" name="c_shift_siang" onclick="ena_c_shift_siang_1();" id="c_shift_siangg"> Shift Siang</th>
+					<th colspan="3" align="center"><input type="checkbox" name="c_shift_malam" onclick="ena_c_shift_malam_1();" id="c_shift_malamm"> Shift Malam</th>
+				</tr>
+				<tr>
+					<th>&#8730;</th>
+					<th>j</th>
+					<th>nama</th>
+					<th>&#8730;</th>
+					<th>j</th>
+					<th>nama</th>
+					<th>&#8730;</th>
+					<th>j</th>
+					<th>nama</th>
+				</tr>
+			</thead>
+			<tbody>
+				<!-- BEGIN DYNAMIC BLOCK: tindakan -->
+				<tr>
+					<td align="center">{NO}</td>
+					<td>{TINDAKAN} <input type="hidden" name="tindakann{NO}" value="{TINDAKAN}"></td>
+					<td>
+						<input type="checkbox" name="cpagii{NO}" value="t" {CPAGI}  id="cpagii{NO}" onclick="return false">
+					</td>
+					<td>
+						<input type="text" name="jpagii{NO}" value="{JPAGI}" style="width: 40px; text-align: center;" id="jpagii{NO}" readonly="readonly" maxlength="5">
+					</td>
+					<td>
+						{CBPERAWATP}
+						<!-- <input type="hidden" name="perawat_idpp{NO}" value="{VPERAWATPAGI}"> -->
+					</td>
+					<td>
+						<input type="checkbox" name="csiangg{NO}" value="t" {CSIANG} id="csiangg{NO}" onclick="return false">
+					</td>
+					<td>
+						<input type="text" name="jsiangg{NO}" value="{JSIANG}" style="width: 40px; text-align: center;" readonly="readonly" id="jsiangg{NO}" maxlength="5">
+					</td>
+					<td>
+						{CBPERAWATS}
+						<!-- <input type="hidden" name="perawat_idss{NO}" value="{VPERAWATSIANG}"> -->
+					</td>
+					<td>
+						<input type="checkbox" name="cmalamm{NO}" value="t" {CMALAM} id="cmalamm{NO}" onclick="return false">
+					</td>
+					<td>
+						<input type="text" name="jmalamm{NO}" value="{JMALAM}" style="width: 40px; text-align: center;" readonly="readonly" id="jmalamm{NO}" maxlength="5">
+					</td>
+					<td>
+						{CBPERAWATM}
+						<!-- <input type="hidden" name="perawat_idmm{NO}" value="{VPERAWATMALAM}"> -->
+					</td>
+				</tr>
+				<!-- END DYNAMIC BLOCK: tindakan -->
+			</tbody>
+		</table>
+		<input type="hidden" name="kondisi" value="tada">
+		<input type="hidden" name="jumbaris" value="{JUMBARIS}" id="jumbaris">
+		<!-- <input type="button" value="Tambah Baris" onclick="add_row2();" style="display: {display1}"> -->
+        <input type="submit" value="Simpan" style="display: {display1}">
+        <input type="button" name="print" value="PRINT" onclick="popFullScreen('print.php?mod=print_catatan_tindakan_harian_bidan&cmd=ranap_catatan_tindakan_harian_bidan&is_print=t&regpid={REGPID}&pid={PID}&date={TGL_TINDAKAN}&tampil=t');return false;" style="display: {display1}" />
+        <a href="?mod=print_catatan_tindakan_harian_bidan&cmd=ranap_catatan_tindakan_harian_bidan&is_excel=t&regpid={REGPID}&pid={PID}&date={TGL_TINDAKAN}&tampil=t"><input type="button" name="excel" value="Export To Excel" style="display: {display_print}"></a>
+	</form>
+</div>
+<!-- End ranap_catatan_tindakan_harian_bidan.html -->

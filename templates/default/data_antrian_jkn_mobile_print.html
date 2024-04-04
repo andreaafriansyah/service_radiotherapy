@@ -1,0 +1,76 @@
+<!-- START : data_antrian_jkn_mobile_print.html -->
+<style type="text/css">
+        table tr th { vertical-align: middle; }
+        h2 span { text-transform: uppercase; font-weight: bold; }
+</style>
+
+<!-- BEGIN DYNAMIC BLOCK: XLSHIDE -->
+<div id="functions">
+    <ul>
+        <li><a href="#" onClick="window.print();">Print</a></li>
+        <li><a href="#" onClick="window.close();">Close</a></li>
+    </ul>
+</div>
+<!-- END DYNAMIC BLOCK: XLSHIDE -->
+
+<div id="previews">
+        <!-- BEGIN DYNAMIC BLOCK: XLSHIDE_HEAD -->
+    <div id="lhd" style="margin-top: -15px;">
+        <div class="lgo" style=""><img src="{RSLOGO}" style="width: 110px; height: 110px;"></div>
+        <div class="ttl" style="margin-left: 10px; margin-top: 10px">
+            <span class="nme">{RSNAME}</span>
+            <span>{RSADDR}</span>
+            <span>Phone : {RSPHONE}, Fax : {RSFAX}</span>
+            <span>{RSCITY} - {RSPROV}</span>
+        </div>
+    </div>
+    <!-- END DYNAMIC BLOCK: XLSHIDE_HEAD -->
+    <h3>Monitoring Antrian JKN Mobile
+            <span>{VFILTER}</span>
+    </h3>
+     <table width="100%" class="bdr1 pad">
+        <thead>
+                <tr>
+                    <th width='10px;' rowspan="2">No.</th>
+                    <th rowspan="2">No. Kartu</th>
+                    <th rowspan="2">Kode Booking</th>
+		    <th rowspan="2">Nama</th>
+                    <th rowspan="2">No. Antrian</th>
+                    <th rowspan="2">Departmen JKN</th>
+                    <th rowspan="2">Tanggal JKN</th>
+		    <th colspan="3" style="text-align:center;">Check-In JKN</th>
+		    <th colspan="4" style="text-align:center;">Data Resgistrasi</th>
+                </tr>
+                <tr>
+		    <th>Status</th>
+                    <th>Waktu</th>
+                    <th>Keterangan</th>
+                    <th>Status</th>
+		    <th>Tgl. Registrasi</th>
+                    <th>No. Registrasi</th>
+                    <th>Departmen Resgistrasi</th>
+                </tr>
+        </thead>
+        <tbody>
+                <!-- BEGIN DYNAMIC BLOCK: row -->
+                <tr style="background-color:{warna}">
+                    <td align="center">{VNO}</td>
+                    <td align="center">{VNO_PESERTA}</td>
+                    <td align="center">{VKODEBOOK}</td>
+		    <td>{VPASIEN}</td>
+                    <td align="center">{VNOANTRIAN}</td>
+                    <td>{VPOLI}</td>
+                    <td align="center">{VTGL_JKN}</td>
+		    <td align="center">{VSTATUS_CHECKIN}</td>
+                    <td>{VWAKTU_CHECKIN}</td>
+                    <td>{VKET_CHECKIN}</td>
+                    <td align="center">{VSTATUS_KEHADIRAN}</td>
+		    <td>{VTGL_REG}</td>
+                    <td align="center">{VNOREG}</td>
+                    <td>{VPOLI_ASLI}</td>
+
+                </tr>
+                <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+    </table>
+<!-- END : data_antrian_jkn_mobile_print.html -->

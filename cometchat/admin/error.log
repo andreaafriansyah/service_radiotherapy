@@ -1,0 +1,40 @@
+[16-Apr-2010 10:28:24] PHP Fatal error:  Class 'JFactory' not found in D:\xampp\htdocs\cometchat\comchat2\cometchat_final_working\cometchat\config.php on line 224
+[16-Apr-2010 10:47:07] PHP Warning:  mysql_fetch_array(): supplied argument is not a valid MySQL result resource in D:\xampp\htdocs\cometchat\comchat2\cometchat_final_working\cometchat\admin\index.php on line 340
+[16-Apr-2010 10:47:07] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\xampp\htdocs\cometchat\comchat2\cometchat_final_working\cometchat\admin\index.php:340) in D:\xampp\htdocs\cometchat\comchat2\cometchat_final_working\cometchat\admin\index.php on line 359
+[16-Apr-2010 10:47:14] PHP Warning:  mysql_fetch_array(): supplied argument is not a valid MySQL result resource in D:\xampp\htdocs\cometchat\comchat2\cometchat_final_working\cometchat\admin\index.php on line 178
+[16-Apr-2010 10:47:28] PHP Warning:  mysql_fetch_array(): supplied argument is not a valid MySQL result resource in D:\xampp\htdocs\cometchat\comchat2\cometchat_final_working\cometchat\admin\index.php on line 340
+[16-Apr-2010 10:47:28] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\xampp\htdocs\cometchat\comchat2\cometchat_final_working\cometchat\admin\index.php:340) in D:\xampp\htdocs\cometchat\comchat2\cometchat_final_working\cometchat\admin\index.php on line 359
+[16-Apr-2010 10:47:46] PHP Warning:  mysql_fetch_array(): supplied argument is not a valid MySQL result resource in D:\xampp\htdocs\cometchat\comchat2\cometchat_final_working\cometchat\admin\index.php on line 178
+[12-May-2010 13:41:23] PHP Warning:  pg_query() [<a href='function.pg-query'>function.pg-query</a>]: Query failed: ERROR:  operator does not exist: integer = character varying
+LINE 1: ...u from cometchat, person f, person t where  f.pid = cometcha...
+                                                             ^
+HINT:  No operator matches the given name and argument type(s). You might need to add explicit type casts. in /homealone/development2/sources/teramedikv3/cometchat/admin/index.php on line 335
+[12-May-2010 13:41:23] PHP Warning:  pg_fetch_array() expects parameter 1 to be resource, boolean given in /homealone/development2/sources/teramedikv3/cometchat/admin/index.php on line 340
+[12-May-2010 13:41:23] PHP Warning:  Cannot modify header information - headers already sent by (output started at /homealone/development2/sources/teramedikv3/cometchat/admin/index.php:335) in /homealone/development2/sources/teramedikv3/cometchat/admin/index.php on line 359
+[12-May-2010 13:41:25] PHP Warning:  pg_query() [<a href='function.pg-query'>function.pg-query</a>]: Query failed: ERROR:  operator does not exist: integer = character varying
+LINE 2:  where  f.pid = m1.&quot;from&quot; order by username asc
+                      ^
+HINT:  No operator matches the given name and argument type(s). You might need to add explicit type casts. in /homealone/development2/sources/teramedikv3/cometchat/admin/index.php on line 174
+[12-May-2010 13:41:25] PHP Warning:  pg_fetch_array() expects parameter 1 to be resource, boolean given in /homealone/development2/sources/teramedikv3/cometchat/admin/index.php on line 178
+[12-May-2010 13:41:27] PHP Warning:  pg_query() [<a href='function.pg-query'>function.pg-query</a>]: Query failed: ERROR:  operator does not exist: integer = character varying
+LINE 1: ...u from cometchat, person f, person t where  f.pid = cometcha...
+                                                             ^
+HINT:  No operator matches the given name and argument type(s). You might need to add explicit type casts. in /homealone/development2/sources/teramedikv3/cometchat/admin/index.php on line 335
+[12-May-2010 13:41:27] PHP Warning:  pg_fetch_array() expects parameter 1 to be resource, boolean given in /homealone/development2/sources/teramedikv3/cometchat/admin/index.php on line 340
+[12-May-2010 13:41:27] PHP Warning:  Cannot modify header information - headers already sent by (output started at /homealone/development2/sources/teramedikv3/cometchat/admin/index.php:335) in /homealone/development2/sources/teramedikv3/cometchat/admin/index.php on line 359
+[12-May-2010 13:41:29] PHP Warning:  pg_query() [<a href='function.pg-query'>function.pg-query</a>]: Query failed: ERROR:  operator does not exist: integer = character varying
+LINE 1: ...u from cometchat, person f, person t where  f.pid = cometcha...
+                                                             ^
+HINT:  No operator matches the given name and argument type(s). You might need to add explicit type casts. in /homealone/development2/sources/teramedikv3/cometchat/admin/index.php on line 335
+[12-May-2010 13:41:29] PHP Warning:  pg_fetch_array() expects parameter 1 to be resource, boolean given in /homealone/development2/sources/teramedikv3/cometchat/admin/index.php on line 340
+[12-May-2010 13:41:29] PHP Warning:  Cannot modify header information - headers already sent by (output started at /homealone/development2/sources/teramedikv3/cometchat/admin/index.php:335) in /homealone/development2/sources/teramedikv3/cometchat/admin/index.php on line 359
+[12-May-2010 13:41:35] PHP Warning:  pg_query() [<a href='function.pg-query'>function.pg-query</a>]: Query failed: ERROR:  operator does not exist: integer = character varying
+LINE 2:  where  f.pid = m1.&quot;from&quot; order by username asc
+                      ^
+HINT:  No operator matches the given name and argument type(s). You might need to add explicit type casts. in /homealone/development2/sources/teramedikv3/cometchat/admin/index.php on line 174
+[12-May-2010 13:41:35] PHP Warning:  pg_fetch_array() expects parameter 1 to be resource, boolean given in /homealone/development2/sources/teramedikv3/cometchat/admin/index.php on line 178
+[08-Mar-2016 17:59:37] PHP Notice:  Trying to get property of non-object in /var/www/kasbun/cometchat/admin/index.php on line 488
+[10-Mar-2016 13:33:53] PHP Notice:  Trying to get property of non-object in /var/www/kasbun/cometchat/admin/index.php on line 488
+[10-Mar-2016 13:33:59] PHP Notice:  Trying to get property of non-object in /var/www/kasbun/cometchat/admin/index.php on line 488
+[10-Mar-2016 13:34:03] PHP Notice:  Trying to get property of non-object in /var/www/kasbun/cometchat/admin/index.php on line 488
+[10-Mar-2016 13:34:16] PHP Notice:  Trying to get property of non-object in /var/www/kasbun/cometchat/admin/index.php on line 488

@@ -1,0 +1,351 @@
+<!-- START: mutu_list_ppi_sido_add.html -->
+
+<script type="text/javascript">
+	function cek_angka (e) {
+	    var ank = e.charCode ? e.charCode : e.keyCode;
+
+	    if (ank != 8 && ank != 46 && (!ank >= 37 || !ank <= 40)) {        
+	        if (ank < 48 || ank > 57) 
+	            return false;
+	    }
+	}
+
+	function doAdmit () {
+		if (!checkBlank(frm.norm)) return false;
+
+		if (confirm('Proses Data ? '))
+            frm.submit();
+
+        return false;
+	}
+
+	function addRecord (mlpid, pid, no_rm, nama_pasien, umur, sex, alamat, doctor_id, dokter, ruang, hrid, lama, diagnosa, jenis_op, tgl_op,orrid,room_op) {
+		// mplid
+		$('#mlpid').val(mlpid);
+
+		// No. RM
+		$('#rm').html(no_rm);
+		$('#norm').val(pid);
+
+		// Nama Pasien
+		$('#nama').html(nama_pasien);
+		$('#nama_pasien').val(nama_pasien);
+
+		// Umur Pasien
+		$('#usia').html(umur);
+		$('#umur').val(umur);
+
+		// Jenis Kelamin
+		$('#jk').html(sex);
+		$('#sex').val(sex);
+
+		// Alamat
+		$('#addr').html(alamat);
+		$('#alamat').val(alamat);
+
+		// Dokter yg Merawat (Last)
+		$('#doc').html(dokter);
+		$('#dokter').val(doctor_id);
+
+		// Ruangan (Last)
+		$('#room').html(ruang);
+		$('#room_id').val(hrid);
+
+		// Lama Rawat (Last)
+		$('#lama').html(lama);
+		$('#lama_rawat').val(lama);
+
+		// Diagnosa (Last)
+		$('#diag').html(diagnosa);
+		$('#diagnosa').val(diagnosa);
+
+		// Jenis Operasi
+		$('#jen_op').html(jenis_op);
+		$('#jenis_op').val(jenis_op);
+
+		// Tanggal Operasi (Last)
+		$('#tgl_ok').html(tgl_op);
+		$('#tgl_op').val(tgl_op);
+
+		// Lokasi Operasi (Last)
+		$('#orrid').val(orrid);
+		$('#room_op_h').val(room_op);
+		$('#room_op').html(room_op);
+	}
+
+	function addData (mlpdid, tgl_kon1, tgl_kon2, tgl_kon3, tgl_kon4, pen_pen, nutrisi, gan_bul,ket_ktrl1,ket_ktrl2,ket_ktrl3,ket_ktrl4)
+	{
+		//B :untuk keterangan kontrol (panas,nyeri,merah,cairan purulen,bengkak)
+		var def_json = '{"1":"","2":"","3":"","4":"","5":""}';
+		var obj_ket_ktrl1 = (ket_ktrl1!='' && ket_ktrl1!='null') ? JSON.parse(ket_ktrl1) : JSON.parse(def_json) ;
+		var obj_ket_ktrl2 = (ket_ktrl2!='' && ket_ktrl2!='null') ? JSON.parse(ket_ktrl2) : JSON.parse(def_json) ;
+		var obj_ket_ktrl3 = (ket_ktrl3!='' && ket_ktrl3!='null') ? JSON.parse(ket_ktrl3) : JSON.parse(def_json) ;
+		var obj_ket_ktrl4 = (ket_ktrl4!='' && ket_ktrl4!='null') ? JSON.parse(ket_ktrl4) : JSON.parse(def_json) ;
+		//E :untuk keterangan kontrol (panas,nyeri,merah,cairan purulen,bengkak)
+
+		var tblList     = document.getElementById("list_data");
+		var tblBody     = tblList.tBodies[0];
+		var lastRow     = tblBody.rows.length;
+		var row         = tblBody.insertRow(lastRow);
+
+		var newCell     	= row.insertCell(0);
+	    	newCell.align  		= "center";
+		newCell.innerHTML	= lastRow+1;
+
+		var newCell 		= row.insertCell(1);
+		newCell.innerHTML 	= '<input type="hidden" name="mlpdid[]" id="mlpdid[]" value="'+mlpdid+'" /><input type="text" name="tgl_kon1[]" id="tgl_kon1['+lastRow+']" value="'+tgl_kon1+'" /><img width="16" align="top" onclick="return showCalendar(\'tgl_kon1['+lastRow+']\', \'dd-mm-y\');" src="images/date_picker.gif" />';
+		newCell.innerHTML 	+= '<br><input type="checkbox" name="ket_ktrl1['+lastRow+'][1]" id="ket_ktrl1['+lastRow+'][1]" '+obj_ket_ktrl1[1]+' value="Panas" > Panas';
+		newCell.innerHTML 	+= '<br><input type="checkbox" name="ket_ktrl1['+lastRow+'][2]" id="ket_ktrl1['+lastRow+'][2]" '+obj_ket_ktrl1[2]+' value="Nyeri"> Nyeri';
+		newCell.innerHTML 	+= '<br><input type="checkbox" name="ket_ktrl1['+lastRow+'][3]" id="ket_ktrl1['+lastRow+'][3]" '+obj_ket_ktrl1[3]+' value="Merah"> Merah';
+		newCell.innerHTML 	+= '<br><input type="checkbox" name="ket_ktrl1['+lastRow+'][4]" id="ket_ktrl1['+lastRow+'][4]" '+obj_ket_ktrl1[4]+' value="Cairan Purulen"> Cairan Purulen';
+		newCell.innerHTML 	+= '<br><input type="checkbox" name="ket_ktrl1['+lastRow+'][5]" id="ket_ktrl1['+lastRow+'][5]" '+obj_ket_ktrl1[5]+' value="Bengkak"> Bengkak';
+
+		var newCell 		= row.insertCell(2);
+		newCell.innerHTML 	= '<input type="hidden" name="mlpdid[]" id="mlpdid[]" value="'+mlpdid+'" /><input type="text" name="tgl_kon2[]" id="tgl_kon2['+lastRow+']" value="'+tgl_kon2+'" /><img width="16" align="top" onclick="return showCalendar(\'tgl_kon2['+lastRow+']\', \'dd-mm-y\');" src="images/date_picker.gif" />';
+		newCell.innerHTML 	+= '<br><input type="checkbox" name="ket_ktrl2['+lastRow+'][1]" id="ket_ktrl2['+lastRow+'][1]" '+obj_ket_ktrl2[1]+' value="Panas" > Panas';
+		newCell.innerHTML 	+= '<br><input type="checkbox" name="ket_ktrl2['+lastRow+'][2]" id="ket_ktrl2['+lastRow+'][2]" '+obj_ket_ktrl2[2]+' value="Nyeri"> Nyeri';
+		newCell.innerHTML 	+= '<br><input type="checkbox" name="ket_ktrl2['+lastRow+'][3]" id="ket_ktrl2['+lastRow+'][3]" '+obj_ket_ktrl2[3]+' value="Merah"> Merah';
+		newCell.innerHTML 	+= '<br><input type="checkbox" name="ket_ktrl2['+lastRow+'][4]" id="ket_ktrl2['+lastRow+'][4]" '+obj_ket_ktrl2[4]+' value="Cairan Purulen"> Cairan Purulen';
+		newCell.innerHTML 	+= '<br><input type="checkbox" name="ket_ktrl2['+lastRow+'][5]" id="ket_ktrl2['+lastRow+'][5]" '+obj_ket_ktrl2[5]+' value="Bengkak"> Bengkak';
+
+		var newCell 		= row.insertCell(3);
+		newCell.innerHTML 	= '<input type="hidden" name="mlpdid[]" id="mlpdid[]" value="'+mlpdid+'" /><input type="text" name="tgl_kon3[]" id="tgl_kon3['+lastRow+']" value="'+tgl_kon3+'" /><img width="16" align="top" onclick="return showCalendar(\'tgl_kon3['+lastRow+']\', \'dd-mm-y\');" src="images/date_picker.gif" />';
+		newCell.innerHTML 	+= '<br><input type="checkbox" name="ket_ktrl3['+lastRow+'][1]" id="ket_ktrl3['+lastRow+'][1]" '+obj_ket_ktrl3[1]+' value="Panas" > Panas';
+		newCell.innerHTML 	+= '<br><input type="checkbox" name="ket_ktrl3['+lastRow+'][2]" id="ket_ktrl3['+lastRow+'][2]" '+obj_ket_ktrl3[2]+' value="Nyeri"> Nyeri';
+		newCell.innerHTML 	+= '<br><input type="checkbox" name="ket_ktrl3['+lastRow+'][3]" id="ket_ktrl3['+lastRow+'][3]" '+obj_ket_ktrl3[3]+' value="Merah"> Merah';
+		newCell.innerHTML 	+= '<br><input type="checkbox" name="ket_ktrl3['+lastRow+'][4]" id="ket_ktrl3['+lastRow+'][4]" '+obj_ket_ktrl3[4]+' value="Cairan Purulen"> Cairan Purulen';
+		newCell.innerHTML 	+= '<br><input type="checkbox" name="ket_ktrl3['+lastRow+'][5]" id="ket_ktrl3['+lastRow+'][5]" '+obj_ket_ktrl3[5]+' value="Bengkak"> Bengkak';
+
+		var newCell 		= row.insertCell(4);
+		newCell.innerHTML 	= '<input type="hidden" name="mlpdid[]" id="mlpdid[]" value="'+mlpdid+'" /><input type="text" name="tgl_kon4[]" id="tgl_kon4['+lastRow+']" value="'+tgl_kon4+'" /><img width="16" align="top" onclick="return showCalendar(\'tgl_kon4['+lastRow+']\', \'dd-mm-y\');" src="images/date_picker.gif" />';
+		newCell.innerHTML 	+= '<br><input type="checkbox" name="ket_ktrl4['+lastRow+'][1]" id="ket_ktrl4['+lastRow+'][1]" '+obj_ket_ktrl4[1]+' value="Panas" > Panas';
+		newCell.innerHTML 	+= '<br><input type="checkbox" name="ket_ktrl4['+lastRow+'][2]" id="ket_ktrl4['+lastRow+'][2]" '+obj_ket_ktrl4[2]+' value="Nyeri"> Nyeri';
+		newCell.innerHTML 	+= '<br><input type="checkbox" name="ket_ktrl4['+lastRow+'][3]" id="ket_ktrl4['+lastRow+'][3]" '+obj_ket_ktrl4[3]+' value="Merah"> Merah';
+		newCell.innerHTML 	+= '<br><input type="checkbox" name="ket_ktrl4['+lastRow+'][4]" id="ket_ktrl4['+lastRow+'][4]" '+obj_ket_ktrl4[4]+' value="Cairan Purulen"> Cairan Purulen';
+		newCell.innerHTML 	+= '<br><input type="checkbox" name="ket_ktrl4['+lastRow+'][5]" id="ket_ktrl4['+lastRow+'][5]" '+obj_ket_ktrl4[5]+' value="Bengkak"> Bengkak';
+
+		var newCell 		= row.insertCell(5);
+		newCell.align  		= "center";
+		newCell.innerHTML 	= '<input type="text" name="pen_pen[]" id="pen_pen[]" value="'+pen_pen+'" />';
+
+		if (nutrisi == 'Tidak') {
+			var nutya = '';
+			var nutno = 'selected="selected"';
+		} else {
+			var nutya = 'selected="selected"';
+			var nutno = '';
+		}
+
+		var newCell 		= row.insertCell(6);
+		newCell.align  		= "center";
+		newCell.innerHTML 	= '<select name="nutrisi[]" id="nutrisi[]"><option value="Ya" '+nutya+'>YA</option><option value="Tidak" '+nutno+'>Tidak</option></select>';
+		newCell.style.display = "none";
+
+		if (gan_bul == 'Tidak') {
+			var ganya = '';
+			var ganno = 'selected="selected"';
+		} else {
+			var ganya = 'selected="selected"';
+			var ganno = '';
+		}
+
+		var newCell 		= row.insertCell(7);
+		newCell.align  		= "center";
+		newCell.innerHTML 	= '<select name="gan_bul[]" id="gan_bul[]"><option value="Ya" '+ganya+'>YA</option><option value="Tidak" '+ganno+'>Tidak</option></select>';
+
+	    var newCell 		= row.insertCell(8);
+	    newCell.align 		= "center";
+		newCell.innerHTML 	= '<img src="images/mark1.gif" onclick="removeItem('+lastRow+', this);" title="Remove item" />';
+	}
+
+	function removeItem(id,objek) {
+		var tblList = document.getElementById("list_data");
+		var tblBody = tblList.tBodies[0];
+
+		tblBody.deleteRow(id);
+		updateIndex();
+	}
+
+	function updateIndex() {
+	    var tblList	= document.getElementById("list_data");
+	    var tblBody	= tblList.tBodies[0];
+	    var pen_pen	= document.getElementsByName('pen_pen[]');
+	    
+	    for (var i = 0; i < tblBody.rows.length; i++) {
+		tblBody.rows[i].cells[8].innerHTML	= '<img src="images/mark1.gif" onclick="removeItem('+i+', this);" title="Remove item" />';
+	    }
+	}
+
+	function searchPasien () {
+		popFullScreen2("?mod=mutu_nh&cmd=searchPasien&from=ido&{SID}");
+	}
+</script>
+
+<div class="general-container">
+
+<form name="frm" id="frm" method="POST" action="?mod=mutu_nh&cmd=mutu_list_ppi_sido_add&act=yes&{SID}" class="forms">
+<header>{TITLE}</header>
+	<table width="100%">
+		<!--tr {VDISP}>
+			<td class="label" width="10%">{CARPAS}</td>
+			<td width="20%"><input type="text" name="cari_pasien" id="cari_pasien" style="width: 50%;" /></td>
+		</tr-->
+		<tr>
+			<td class="label">{RM}</td>
+			<td>
+				<font id="rm"></font>
+				<input type="hidden" name="norm" id="norm" />
+				<input type="hidden" name="mlpid" id="mlpid" />
+			</td>
+			<td class="label">{NAMA}</td>
+			<td>
+				<font id="nama"></font>
+				<input type="hidden" name="nama_pasien" id="nama_pasien" />
+			</td>
+		</tr>
+		<tr>
+			<td class="label">{UMUR}</td>
+			<td>
+				<font id="usia"></font>
+				<input type="hidden" name="umur" id="umur" />
+			</td>
+			<td class="label">{SEX}</td>
+			<td>
+				<font id="jk"></font>
+				<input type="hidden" name="sex" id="sex" />
+			</td>
+		</tr>
+		<tr>
+			<td class="label">{ADDR}</td>
+			<td>
+				<font id="addr"></font>
+				<input type="hidden" name="alamat" id="alamat" />
+			</td>
+			<td class="label">{DOC}</td>
+			<td>
+				<font id="doc"></font>
+				<input type="hidden" name="dokter" id="dokter" />
+			</td>
+		</tr>
+		<tr>
+			<td class="label" width="10%">{ROOM}</td>
+			<td width="20%">
+				<font id="room"></font>
+				<input type="hidden" name="room_id" id="room_id" />
+			</td>
+			<td class="label" width="10%">{LAMA}</td>
+			<td width="20%">
+				<font id="lama"></font>
+				<input type="hidden" name="lama_rawat" id="lama_rawat" />
+			</td>
+		</tr>
+		<tr>
+			<td class="label" width="10%">{DIAG}</td>
+			<td width="20%">
+				<font id="diag"></font>
+				<input type="hidden" name="diagnosa" id="diagnosa" />
+			</td>
+			<td class="label" width="10%">{JEN_OP}</td>
+			<td width="20%">
+				<font id="jen_op"></font>
+				<input type="hidden" name="jenis_op" id="jenis_op" /></td>
+		</tr>
+		<tr>
+			<td class="label" width="10%">{TGL_OP}</td>
+			<td width="20%">
+				<font id="tgl_ok"></font>
+				<input type="hidden" name="tgl_op" id="tgl_op" />
+			</td>
+			<td class="label" width="10%">{{Lokasi Operasi}}</td>
+			<td width="20%">
+				<font id="room_op"></font>
+				<input type="hidden" name="room_op_h" id="room_op_h" />
+				<input type="hidden" name="orrid" id="orrid" />
+			</td>
+		</tr>
+		<tr>
+			<td class="label" width="10%">{TGL}</td>
+			<td width="20%">
+				<input type="text" name="tgl" id="tgl" value="{VTGL}" style="width: 100px;" readonly />
+				<img width="16" align="top" onclick="return showCalendar('tgl', 'dd-mm-y');" src="images/date_picker.gif" />
+			</td>
+			<td class="label" >&nbsp;</td>
+			<td >&nbsp;</td>
+		</tr>
+		<tr>
+			<td colspan="4">
+				<table width="100%" id="list_data" class="typ1 strp">
+					<thead>
+						<th>No</th>
+						<th>{TGL_KON1}</th>
+						<th>{TGL_KON2}</th>
+						<th>{TGL_KON3}</th>
+						<th>{TGL_KON4}</th>
+						<th>{PEN_PEN}</th>
+						<th style="display:none;">{NUT}</th>
+						<th>{GANBAL}</th>
+						<th>&nbsp;</th>
+					</thead>
+					<tbody></tbody>
+					<tfoot>
+						<tr>
+							<td colspan="8">
+								<input type="button" name="add" id="add" class="btn btn-default" value="{ADD}" onclick="addData(0, '', '', '', '', '', '', '', '', '', '', '');" />
+							</td>
+						</tr>
+					</tfoot>
+				</table>
+			</td>
+		</tr>
+	</table>
+
+	<footer>
+		<input type="button" name="pasien_search" id="pasien_search" class="btn btn-default" value="{CARPAS}" onclick="searchPasien();" {VDISP} />
+		<input type="button" name="save" id="save" class="btn btn-primary" value="{SAVE}" onclick="doAdmit();" />&nbsp;
+		<input type="button" name="close" id="close" class="btn btn-default left" value="{CLOSE}" onclick="window.close();" />&nbsp;
+	</footer>
+</form>
+</div>
+
+<script type="text/javascript">
+	<!-- BEGIN DYNAMIC BLOCK: row -->
+	addData ('{VMLPDID}', '{VTGL_KON1}', '{VTGL_KON2}', '{VTGL_KON3}', '{VTGL_KON4}', '{VPEN_PEN}', '{VNUTRISI}', '{VGAN_BUL}','{VKET_KTRL1}','{VKET_KTRL2}','{VKET_KTRL3}','{VKET_KTRL4}')
+	<!-- END DYNAMIC BLOCK: row -->
+
+	addRecord ('{VMLPID}', '{VPID}', '{VRM}', '{VNAMA}', '{VUMUR}', '{VSEX}', '{VADDR}', '{VDOCID}', '{VDOKTER}', '{VROOM}', '{VROOM_ID}', '{VLAMA}', '{VDIAG}', '{VJEN_OP}', '{VTGL_OP}', '{VORRID}', '{VROOM_OP}');
+
+	$(document).ready(function() {
+    	$("#cari_pasien").autocomplete("?mod=mutu_nh&cmd=searchPasien&from=ppi_sido", {
+	        minChars: 2,
+    		width: 350,
+    		mustMatch: true
+    	});
+	});
+
+	$("#cari_pasien").result(function(event, data, formatted) {
+		if (data) {
+		    var pid = data[1];
+
+		    $.post('?mod=mutu_nh&cmd=getPasien&from=ppi_sido', {pid:pid},
+				function (data) {
+                	var hasil = $.evalJSON(data);
+
+					if (hasil[0].status == '1') {
+						var pidList = document.getElementsByName('pid[]');
+						for(var i = 0; i < pidList.length; i++) {
+							if (hasil[1].pid == pidList[i].value) {
+								alert(hasil[1].nama_pasien+' Telah Berada Dilist !');
+								return false;
+							}
+						}
+
+                        addRecord (0, hasil[1].pid, hasil[1].no_rm, hasil[1].nama_pasien, hasil[1].umur, hasil[1].sex, hasil[1].alamat, hasil[1].doctor_id, hasil[1].dokter, hasil[1].ruang, hasil[1].hrid, hasil[1].lama, hasil[1].diagnosa, '', hasil[1].tgl_op);
+					} else
+                    	alert('Pasien Tidak Tersedia Di Sistem !');
+				}
+            );
+		}
+	});
+</script>
+
+<!-- END: mutu_list_ppi_sido_add.html -->

@@ -1,0 +1,25 @@
+ <!-- start laporan_kujungan_rujukan_xls.html-->
+<h1>Laporan Kunjungan Rujukan</h1>
+<div class='listing'>
+    <table width='100%' border="1">
+        <tr>
+                <th >No</th>
+                <th >Tgl Registrasi</th>
+                <th >Nama Pasien</th>
+                <th >No RM</th>
+                <th >Poly/ Layanan Tujuan</th>
+                <th >Asal Rujukan</th>
+        </tr>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <tr>
+            <td >{VNO}</td>
+            <td >{VREGDATE}</td>
+            <td >{VNAMA}</td>
+            <td>{VNORM}</td>
+            <td>{VPOLY}</td>
+            <td>{VREFERRER_DR}</td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+    </table>
+</div>
+<!-- end laporan_kujungan_rujukan_xls.html-->

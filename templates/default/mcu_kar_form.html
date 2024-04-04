@@ -1,0 +1,221 @@
+<!--start mcu_kar_form.html-->
+<script language="JavaScript">
+	
+	var dt,ob,fi;
+	function lihat()
+	{
+		if(document.all('col[5][0]',0).checked) darting.innerHTML=dt;
+		else darting.innerHTML="";
+		
+		if(document.all('col[6][0]',0).checked) obat.innerHTML=ob;
+		else obat.innerHTML="";
+		
+		if(document.all('col[8][0]',0).checked) fisik.innerHTML=fi;
+		else fisik.innerHTML="";
+	}
+function status()
+{
+	 if ((!frm.finish[0].checked) && (!frm.finish[1].checked))
+  	{
+    	msgFilterErr('Harap memilih status pemeriksaan.',frm.finish[0]);
+    	return false;
+  	}
+	return true;
+}
+</script>
+<body onLoad="lihat();">
+<form action="?{SID}" method="post" enctype="multipart/form-data" name="frm" onSubmit="if(!checkBlankAndNumber(document.all('col[0]',0)))return false;if(!checkBlankAndNumber(document.all('col[2]',0)))return false;if(!checkBlankAndNumber(document.all('col[3]',0)))return false;if(!checkBlankAndNumber(document.all('col[4]',0)))return false;return status();">
+<input name="mod" type="hidden" value="mcu">
+<input name="cmd" type="hidden" value="act_mcu_patient">
+<input name="jenis" type="hidden" value="{VJNS}">
+<input name="mpaid" type="hidden" value="{VMPAID}">
+  <table width="100%"    >
+    <tr bgcolor="#000000"> 
+      <td colspan="4"></td>
+    </tr>
+    <tr> 
+      <td colspan="4" bgcolor="677E88"><font color="#FFFFFF">Pemeriksaan 
+        Kardioogi</font></td>
+    </tr>
+    <tr bgcolor="#000000"> 
+      <td colspan="4"></td>
+    </tr>
+    <tr > 
+      <td colspan="4"></td>
+    </tr>
+    <tr bgcolor="#000000"> 
+      <td colspan="4"></td>
+    </tr>
+    <tr bgcolor="#ACBABF"> 
+      <td colspan="4">Pemeriksaan</td>
+    </tr>
+    <tr bgcolor="#000000"> 
+      <td colspan="4"></td>
+    </tr>
+    <tr> 
+      <td colspan="2" bgcolor="F3F3F8">Cholesterol </td>
+      <td colspan="2" ><input name="col[0]" type="text" id="col[0]" value="{VCOL[0]}">
+        mg/dl</td>
+    </tr>
+    <tr> 
+      <td colspan="2" bgcolor="F3F3F8">Merokok</td>
+      <td colspan="2" ><input type="radio" name="col[1]" value="Ya" {VCOL[1][0]}>
+        Ya 
+        <input type="radio" name="col[1]" value="Tidak" {VCOL[1][1]}>
+        Tidak </td>
+    </tr>
+    <tr> 
+      <td colspan="2" bgcolor="F3F3F8">HDL </td>
+      <td colspan="2" ><input name="col[2]" type="text" id="col[2]" value="{VCOL[2]}">
+        mg/dl </td>
+    </tr>
+    <tr> 
+      <td colspan="2" bgcolor="F3F3F8">Systolic BP </td>
+      <td colspan="2" >&nbsp;</td>
+    </tr>
+    <tr> 
+      <td colspan="2" align="center" bgcolor="F3F3F8">If untreated </td>
+      <td colspan="2" ><input name="col[3]" type="text" id="col[3]" value="{VCOL[3]}">
+        mm Hg</td>
+    </tr>
+    <tr> 
+      <td colspan="2" align="center" bgcolor="F3F3F8">If treated</td>
+      <td colspan="2" ><input name="col[4]" type="text" id="col[4]" value="{VCOL[4]}">
+        mm Hg</td>
+    </tr>
+    <tr bgcolor="#000000"> 
+      <td colspan="4"></td>
+    </tr>
+    <tr bgcolor="#ACBABF"> 
+      <td colspan="4">Kuesioner Estimasi Risiko Penyakit Jantung Koroner 
+        (Framingham)</td>
+    </tr>
+    <tr bgcolor="#000000"> 
+      <td colspan="4"></td>
+    </tr>
+    <tr > 
+      <td colspan="4">I . Hipertensi</td>
+    </tr>
+    <tr> 
+      <td width="2%" bgcolor="F3F3F8">a.</td>
+      <td colspan="2" bgcolor="F3F3F8">Apakah anda pernah menderita tekanan darah 
+        tinggi ? </td>
+      <td width="44%" > <input type="radio" name="col[5][0]" value="Ya" onClick="lihat();" {VCOL[5][0][0]}>
+        Ya 
+        <input type="radio" name="col[5][0]" value="Tidak" onClick="lihat();" {VCOL[5][0][1]}>
+        Tidak &nbsp;</td>
+    </tr>
+    <tr> 
+      <td colspan="4" ><div id="darting"> 
+          <table width="100%"    >
+            <tr> 
+              <td align="center" bgcolor="F3F3F8">Sejak tahun ?</td>
+              <td width="44%" >&nbsp; <input name="col[5][1]" type="text" id="col[5][1]5" value="{VCOL[5][1]}" size="4"></td>
+            </tr>
+            <tr> 
+              <td align="center" bgcolor="F3F3F8">Sudah berapa lama ?</td>
+              <td >&nbsp; <input name="col[5][2]" type="text" id="col[5][2]2" value="{VCOL[5][2]}" size="4"> 
+                <select name="col[5][3]" id="select">
+                  <option value="Bulan" {VCOL[5][3][0]}>Bulan</option>
+                  <option value="Tahun" {VCOL[5][3][1]}>Tahun</option>
+                </select> </td>
+            </tr>
+          </table>
+        </div></td>
+    </tr>
+    <tr> 
+      <td bgcolor="F3F3F8">b.</td>
+      <td colspan="2" bgcolor="F3F3F8">Apakah saat ini anda makan obat penurun 
+        tekanan darah ? </td>
+      <td ><input type="radio" name="col[6][0]" value="Ya" onClick="lihat();" {VCOL[6][0][0]}>
+        Ya 
+        <input type="radio" name="col[6][0]" value="Tidak" onClick="lihat();" {VCOL[6][0][1]}>
+        Tidak </td>
+    </tr>
+    <tr> 
+      <td colspan="4" align="center" bgcolor="F3F3F8"><div id="obat"> 
+          <table width="100%"    >
+            <tr> 
+              <td width="56%" align="center" bgcolor="F3F3F8">Sudah berapa lama 
+                ? </td>
+              <td width="44%" >&nbsp; <input name="col[6][1]" type="text" id="col[6][1]2" value="{VCOL[6][1]}" size="4"> 
+                <select name="col[6][2]" id="select2">
+                  <option value="Bulan" {VCOL[6][2][0]}>Bulan</option>
+                  <option value="Tahun" {VCOL[6][2][1]}>Tahun</option>
+                </select></td>
+            </tr>
+          </table>
+        </div></td>
+    </tr>
+    <tr > 
+      <td colspan="4">II . Diabetes Mellitus</td>
+    </tr>
+    <tr> 
+      <td bgcolor="F3F3F8">a.</td>
+      <td colspan="2" bgcolor="F3F3F8">Apakah Anda menderita Diabetes Mellitus 
+        (Kencing Manis) ? </td>
+      <td ><input type="radio" name="col[7]" value="Ya" {VCOL[7][0]}>
+        Ya 
+        <input type="radio" name="col[7]" value="Tidak" {VCOL[7][1]}>
+        Tidak </td>
+    </tr>
+    <tr > 
+      <td colspan="4">III . Aktifitas Fisik</td>
+    </tr>
+    <tr> 
+      <td bgcolor="F3F3F8">a.</td>
+      <td colspan="2" bgcolor="F3F3F8">Apakah Anda melakukan olahraga (aktifitas 
+        fisik) ?</td>
+      <td ><input type="radio" name="col[8][0]" value="Ya" onClick="lihat();" {VCOL[8][0][0]}>
+        Ya 
+        <input type="radio" name="col[8][0]" value="Tidak" onClick="lihat();" {VCOL[8][0][1]}>
+        Tidak </td>
+    </tr>
+    <tr> 
+      <td colspan="4" bgcolor="F3F3F8"><div id="fisik"> 
+          <table width="100%"    >
+            <tr> 
+              <td width="56%" align="center" bgcolor="F3F3F8">Apakah dilakukan 
+                secara teratur (minimal 3X seminggu)?</td>
+              <td width="44%" >&nbsp; <input type="radio" name="col[8][1]" value="Ya" {VCOL[8][1][0]}>
+                Ya 
+                <input type="radio" name="col[8][1]" value="Tidak" {VCOL[8][1][1]}>
+                Tidak </td>
+            </tr>
+          </table>
+        </div></td>
+    </tr>
+    <tr > 
+      <td colspan="4">IV . Riwayat Keluarga dengan penyakit jantung koroner 
+        prematur</td>
+    </tr>
+    <tr> 
+      <td bgcolor="F3F3F8">a.</td>
+      <td colspan="2" bgcolor="F3F3F8">Apakah ada orang tua/ saudara 
+        kandung yang pernah terkena serangan jantung ?<br>
+        (untuk wanita &lt;55 tahun dan pria &lt;45 tahun)<br></td>
+      <td ><input type="radio" name="col[9]" value="Ya" {VCOL[9][0]}>
+        Ya 
+        <input type="radio" name="col[9]" value="Tidak" {VCOL[9][1]}>
+        Tidak </td>
+    </tr>
+    <tr> 
+      <td colspan="3" bgcolor="F3F3F8"> <input type="radio" name="finish" value="true">
+        Selesai &nbsp; <input type="radio" name="finish" value="false">
+        Belum Selesai </td>
+      <td >&nbsp;</td>
+    </tr>
+  </table>
+<br>
+<input name="button" type="submit"  value="Simpan">
+  <input name="button3" type="button"  onClick="window.close();" value="Tutup">
+</form>
+<script language="javascript">
+  dt = darting.innerHTML;
+  darting.innerHTML = "";
+  ob = obat.innerHTML;
+  obat.innerHTML = "";
+  fi = fisik.innerHTML;
+  fisik.innerHTML = "";
+</script>
+<!--end mcu_kar_form.html-->

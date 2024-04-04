@@ -1,0 +1,78 @@
+<!-- start report_uninvoiced_bill.html -->
+
+<script language="JavaScript">
+
+function edit_notes(BARIS,NOTES){
+		
+	var tbl = document.getElementById("table");
+	var brs = tbl.rows[BARIS];
+	var cel=brs.cells[9];
+	var data=cel.innerHTML;
+	cel.innerHTML = NOTES;
+ 
+}
+</script>
+
+<h1>Uninvoiced Bill Report</h1>
+
+<FORM METHOD=GET action="?" name="parameter_form">
+    <input type="hidden" name="mod" value="report_company_bill">
+    <input type="hidden" name="cmd" value="report_uninvoiced_bill">  
+<table width="100%">
+	<thead>
+    <tr>
+        <th width="5%"  rowspan="2">NO</th>
+        <th width="5%"  rowspan="2">MRN</th>
+        <th width="20%" align="center"  rowspan="2">PATIENT NAME</th>
+        <th width="5%"  rowspan="2">BILL</th>
+        <th width="5%"  rowspan="2">REGNO</th>
+        <th width="5%"  rowspan="2">REG.DATE</th>
+        <th width="5%"  rowspan="2">CHECKOUT</th>
+        <th width="7%" align="center"  rowspan="2">BILL AMOUNT</th>
+        <th colspan="2"width="10%" align="center"  rowspan="2">REMARKS</th>
+        <th colspan="3"width="22%" align="center"  >AGING</th>
+    </tr>
+    <tr>
+        <th align="center">0-30</th>
+        <th align="center">30-60</th>
+        <th align="center">&gt;=60</th>
+    </tr>
+    </thead>
+    <!-- BEGIN DYNAMIC BLOCK: grp -->
+    <tr>
+        <td colspan="12" class="group">{FIRM} </td>     		
+    </tr>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr >
+        <td align="left">{VNO}</td>
+        <td align="left">{VMRN}</td>
+        <td>{VPATIENT}</td>
+        <td align="left">{VBILLNO}</td>
+        <td align="left">{VREGNO}</td>
+        <td align="center">{VREG_DATE}</td>
+        <td align="center">{VCHECKOUT}</td>
+        <td align="right">{VBILL}</td>
+        <td align="center">
+        <a href="#" Onclick="NewWindow('?mod=report_company_bill_popup&cmd=change_bill_notes&bpid={ID}&billno={VBILLNO}&patient={VPATIENT}&reg_no={VREGNO}&check_out={VCHECKOUT}&bill_amount={VBILL}&baris={NO}','Changes Bill Notes',600,350,'yes');return false;"><img src="images/icon/documents.gif" alt="{Print_Invoice}" width="16"  align="absmiddle" /></a>        </td>
+        <td align="left">{TXT_NOTES} </td>
+        <td align="right">{VAG1} </td>
+        <td align="right">{VAG2} </td>
+        <td align="right">{VAG3} </td>
+        <input type="hidden" name="idi{NO}" id="idi{NO}" value="{ID}"> 
+        <input type="hidden" name="vfirm_id{NO}" id="vfirm_id{NO}" value="{VFIRM_ID}"> 
+    </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+    <tr>
+        <td align="right" colspan="7" class="labtal">Sub Total</td>
+        <td height="25" align="right" nowrap class="labtal">{jml_bill}</td>
+        <td colspan="2" height="25" align="right" nowrap class="labtal"></td>
+        <td height="25" align="right" nowrap class="labtal">{jml_up1}</td>
+        <td height="25" align="right" nowrap class="labtal">{jml_up2}</td>
+        <td height="25" align="right" nowrap class="labtal">{jml_up3}</td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: grp --> 
+</table>
+{SAVE_TO_EXCEL}
+<input type="button" value = "{Tutup}" onClick="JavaScript:window.close();"  >
+</FORM>
+<!-- end report_uninvoiced_bill.html -->

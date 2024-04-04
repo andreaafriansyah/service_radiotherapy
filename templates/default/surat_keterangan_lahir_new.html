@@ -1,0 +1,431 @@
+<!-- start surat_keterangan_lahir_new.html -->
+<script language="JavaScript">
+function disableCtrlKeyCombination(e)
+{
+        //list all CTRL + key combinations you want to disable
+       var key;
+        var isCtrl;
+
+        if(window.event)
+        {
+                key = window.event.keyCode;     //IE
+                if(window.event.ctrlKey)
+                {
+                        alert('Gunakan tombol print di pojok kiri atas!!');
+                        return false;//isCtrl = true;
+                }
+        }
+        else
+        {
+                key = e.which;     //firefox
+                if(e.ctrlKey)
+                {
+                        alert('Gunakan tombol print di pojok kiri atas!!');
+                        return false;
+                }
+        }
+
+        return true;
+}
+function printPage() { 
+    var vnomor = $('#vnomor').val();
+    var vdokter = $('#vdokter').val();
+    var vdokter2 = $('#vdokter2').val();
+    var vdiberikan_tgl = $('#vdiberikan_tgl').val();
+    //var vkb = $('#vkb').val();
+    //var vkembar = $('#vkembar').val();
+    if(vnomor==''){ vnomor = '&nbsp;&nbsp;&nbsp;'; }
+    if(vdokter==''){ vdokter = '&nbsp;&nbsp;&nbsp;'; }
+    if(vdokter2==''){ vdokter2 = '&nbsp;&nbsp;&nbsp;'; }
+    if(vdiberikan_tgl==''){ vdiberikan_tgl = '&nbsp;&nbsp;&nbsp;'; }
+    //if(vkb==''){ vkb = '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'; }
+    //if(vkembar==''){ vkembar = '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'; }
+      
+  //$('#vpj_text').html('('+vpj+')');
+  //$('#vpetugas_text').html('('+vpetugas+')');
+  
+    document.getElementById('divButtons').style.display='none'; 
+    $('#vnomor_text').html('{NOMOR} : '+vnomor);
+    $('#vdokter_text').html('('+vdokter+')');
+     $('#vdokter_text2').html('('+vdokter2+')');
+    $('#vdiberikan_tgl_text').html('Diberikan Tanggal : '+vdiberikan_tgl+'');
+    //$('#vkb_text').html(''+vkb+'');
+    //$('#vkembar_text').html(''+vkembar+'');
+    window.print();
+    document.getElementById('divButtons').style.display='';
+    $('#vnomor_text').html('{NOMOR} : <input type="text" name="nomor" id="vnomor" value="'+vnomor+'" />');
+    $('#vdokter_text').html('(<input type="text" id="vdokter" name="vdokter" value="'+vdokter+'" style="text-align: center;" />)');
+    $('#vdokter_text2').html('(<input type="text" id="vdokter2" name="vdokter2" value="'+vdokter2+'" style="text-align: center;" />)');
+    $('#vdiberikan_tgl_text').html('Diberikan Tanggal : <input type="text" name="vdiberikan_tgl" id="vdiberikan_tgl" value="'+vdiberikan_tgl+'" />');
+    //$('#vkb_text').html('<input type="text" name="vkb" id="vkb" value="'+vkb+'" />');
+    //$('#vkembar_text').html('<input type="text" name="vkembar" id="vkembar" value="'+vkembar+'" />');
+    return false;
+
+} 
+
+function show_depan(){
+    document.getElementById('show_depan').style.display = '';
+    document.getElementById('show_belakang').style.display = 'none';
+}
+
+function show_belakang(){
+    document.getElementById('show_depan').style.display = 'none';
+    document.getElementById('show_belakang').style.display = '';
+}
+
+function show_copy(){
+    var check = document.getElementById('show_copy').checked;
+    if(check == true){
+        //alert('true');
+        document.getElementById('copy_page').style.display = '';
+        document.getElementById('copy_page2').style.display = '';
+    }else{
+        //alert('false');
+        document.getElementById('copy_page').style.display = 'none';
+        document.getElementById('copy_page2').style.display = 'none';
+    }
+    //document.getElementById('copy_page').style.display = 'none';
+    //document.getElementById('copy_page').style.display = '';
+}
+</script>
+
+<body onKeyPress="return disableCtrlKeyCombination(event);">
+<div class="print_function" id="divButtons">
+  <input name="button2" type="button"  onClick="printPage();" value = "Print"  />
+  <input type="button" value = "Tutup" onClick="JavaScript:window.close();"  />&nbsp;&nbsp;
+  <span style="font-size:0.75em;">
+  <input type="radio" name="pilih_print" id="print_depan"  value="depan" onClick="show_depan();" {CHK_PRINT1}> Print depan &nbsp;
+  <input type="radio" name="pilih_print" id="print_belakang" value="belakang" onClick="show_belakang();" {CHK_PRINT2}> Print belakang &nbsp; 
+  <input type="checkbox" name="show_copy" id="show_copy" value="t" onClick="show_copy(this);" /> Copy page
+  </span>
+</div>
+
+<div  class="print_spasi_1">
+<div style="margin-top: 1.5cm;"></div>
+<div style="width: 19.5cm; margin: 0 auto 5px auto;">
+
+<div id="show_depan" style="display: ">
+
+<!--table width="100%">
+<tr>
+    <td width="50%">
+    <div style=" display:block; margin-bottom:5px;"><img style="width:200px;" src="{VLOGO}"></div>
+    <div style="text-align:center; margin-bottom:10px; font-size:0.8em;">
+        <span>{VRS_ADDR}, {VRS_CITY} - {VRS_ZIP} Telp. : {VRS_PHONE} (Hunting) Fax : {VRS_FAX}</span>
+    </div>
+    </td>
+    <td style="text-align: center;">
+    <p style="font-size: 1.3em;font-weight: bold; margin-top: 50px;">{SURAT_KETERANGAN_LAHIR}</p>
+    <p style="font-size: 1.3em;font-weight: bold; font-style: italic;">Birth Certificate</p>
+    <u><div id="vnomor_text" style="float: none;font-size: 1.2em;font-weight: bold;">{NOMOR} : <input type="text" name="nomor" id="vnomor" value="{VNOMOR}" /></div></u>
+    </td>
+</tr>
+</table-->
+
+<table width="100%">
+<tr>
+    <td width="240px">
+    <div id="copy_page" style="display: none; position: absolute; font-size: 1.5em; margin-bottom: -10px; margin-left: 200px; margin-top: 13px;font-weight: bold;">copy</div>
+    <div style=" display:block; margin-bottom:0px;"><img style="width:200px; position: relative;" src="{VLOGO}"></div>
+    </td>
+    <td style="text-align: center;">
+    <p style="font-size: 2em;font-weight: bold; margin-top: 10px;">{SURAT_KETERANGAN_LAHIR}</p>
+    <p style="font-size: 1.5em;font-weight: bold; font-style: italic;">BIRTH CERTIFICATE</p>
+    <div id="copy_page2" style="display: none; position: absolute; font-size: 1.5em; margin-bottom: -10px; margin-left: 250px; margin-top: -22px;font-weight: bold;">(copy)</div>
+    <u><div id="vnomor_text" style="float: none;font-size: 1.3em;font-weight: bold;">{NOMOR} : <input type="text" name="nomor" id="vnomor" value="{VNOMOR}" /></div></u>
+    </td>
+    <td width="130px"></td>
+</tr>
+<tr>
+    <td>
+    <div style="text-align:left; margin-bottom:0px; font-size:0.85em; margin-left: 15px;">
+        <span>{VRS_ADDR}, {VRS_CITY} - {VRS_ZIP} Telp. : {VRS_PHONE} (Hunting) Fax : {VRS_FAX}</span>
+    </div>
+    </td>
+</tr>
+</table>
+
+<div style="border-width:0px; border-style:solid;border-color:#000000;">
+<div style="border-width:0px; border-style:double;border-color:#000000; margin: 0px;">
+<div style="width: 18cm; margin: 0 auto 5px auto; font-size:1.1em;">
+<table width="100%" style="vertical-align: top;" class="cleared">
+<!--tr>
+    <td colspan="3" align="center" height="60px">
+    <p style="font-size: 1.5em;font-weight: bold;"><u>{SURAT_KETERANGAN_LAHIR}</u></p>
+    <h4>(Birth Certificate)</h4>
+    <div id="vnomor_text" style="float: none;font-size: 1.2em;font-weight: bold;">{NOMOR} : <input type="text" name="nomor" id="vnomor" value="{VNOMOR}" /></div>
+    </td>
+</tr-->
+<tr>
+    <td width="45%" style="margin-top:10px;">
+    <div style="border-bottom:1px solid #000; display:block; font-style:normal;font-size:1em; display:inline;">{TANDATANGAN}</div>
+    <span><em>The undersigned obstetrician</em></span>
+    </td>
+    <td width="5px"> : </td>
+    <td>{VDOKTER}</td>
+</tr>
+<tr>
+    <td>
+    <div style="border-bottom:1px solid #000; display:block; font-style:normal;font-size:1em; display:inline;">{MENERANGKAN}</div>
+    <span><em>Herewith certify the birth of a baby/infant </em></span>
+    </td>
+    <td> : </td>
+    <td>
+    <div style="border-bottom:1px solid #000; display:block; font-style:normal;font-size:1em; display:inline;">{VSEX}</div>
+    <span><em>{VSEX2}</em></span>
+    </td>
+</tr>
+<tr>
+    <td>
+    <div style="border-bottom:1px solid #000; display:block; font-style:normal;font-size:1em; display:inline;">{NAMA_BAYI}</div> <span><em>Baby's Name</em></span>
+    </td>
+    <td> : </td>
+    <td><b>{VBAYI}</b></td>
+</tr>
+<tr>
+    <td>
+    <div style="border-bottom:1px solid #000; display:block; font-style:normal;font-size:1em; display:inline;">{NAMA_IBU}</div><span><em>Mother's Name</em></span>
+    </td>
+    <td> : </td>
+    <td>{VIBU}</td>
+</tr>
+<tr>
+    <td>
+    <div style="border-bottom:1px solid #000; display:block; font-style:normal;font-size:1em; display:inline;">{ID}</div><span><em>Id number (ID Card, Passport)</em></span>
+    </td>
+    <td> : </td>
+    <td>{VID_IBU}</td>
+</tr>
+<tr>
+    <td>
+    <div style="border-bottom:1px solid #000; display:block; font-style:normal;font-size:1em; display:inline;">{JOB}</div><span><em>Occupation</em></span>
+    </td>
+    <td> : </td>
+    <td>{VJOB_IBU}</td>
+</tr>
+<tr>
+    <td>
+    <div style="border-bottom:1px solid #000; display:block; font-style:normal;font-size:1em; display:inline;">{ADDR}</div><span><em>Home Address</em></span>
+    </td>
+    <td> : </td>
+    <td>{VADDR_IBU}</td>
+</tr>
+<tr>
+    <td>
+    <div style="border-bottom:1px solid #000; display:block; font-style:normal;font-size:1em; display:inline;">{NAMA_AYAH}</div><span><em>Father's Name</em></span>
+    </td>
+    <td> : </td>
+    <td>{VAYAH}</td>
+</tr>
+<tr>
+    <td>
+    <div style="border-bottom:1px solid #000; display:block; font-style:normal;font-size:1em; display:inline;">{ID}</div><span><em>Id number (ID Card, Passport)</em></span>
+    </td>
+    <td> : </td>
+    <td>{VID_AYAH}</td>
+</tr>
+<tr>
+    <td>
+    <div style="border-bottom:1px solid #000; display:block; font-style:normal;font-size:1em; display:inline;">{JOB}</div><span><em>Occupation</em></span>
+    </td>
+    <td> : </td>
+    <td>{VJOB_AYAH}</td>
+</tr>
+<tr>
+    <td>
+    <div style="border-bottom:1px solid #000; display:block; font-style:normal;font-size:1em; display:inline;">{ADDR}</div><span><em>Home Address</em></span>
+    </td>
+    <td> : </td>
+    <td>{VADDR_AYAH}</td>
+</tr>
+<tr>
+    <td colspan="2"><div style="margin-top: 2px;"></div></td>
+</tr>
+<tr>
+<td colspan="3">
+    <table width="90%">
+    <tr>
+        <td>{Pada} / on</td>
+        <td>:</td>
+        <td>{Hari} / day</td>
+        <td>:</td>
+        <td>{VHARI}</td>
+    </tr>
+    <tr>
+        <td colspan="2"></td>
+        <td>{TGL} / date</td>
+        <td>:</td>
+        <td>{VTGL}</td>
+    </tr>
+    <tr>
+        <td colspan="2"></td>
+        <td>{JAM} / time</td>
+        <td>:</td>
+        <td>{VJAM}</td>
+    </tr>
+    <tr>
+        <td>Biodata</td>
+        <td>:</td>
+        <td>1. {WEIGHT} / weight</td>
+        <td>:</td>
+        <td>{VWEIGHT}</td>
+    </tr>
+    <tr>
+        <td colspan="2"></td>
+        <td>2. {LENGTH} / length</td>
+        <td>:</td>
+        <td>{VLENGTH}</td>
+    </tr>
+    <tr>
+        <td colspan="2"></td>
+        <td>3. {KEL_NORMAL} / labor</td>
+        <td>:</td>
+        <td>{VKEL_NORMAL}</td>
+    </tr>
+    <tr>
+        <td colspan="2"></td>
+        <td>4. <div style="border-bottom:1px solid #000; display:block; font-style:normal;font-size:1em; display:inline;">{KEL_TDK}</div>
+        <span><em>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Pathological labor</em></span>
+        </td>
+        <td>:</td>
+        <td>{VKEL_TDK}</td>
+    </tr>
+    <tr>
+        <td colspan="2"></td>
+        <td>5. <div style="border-bottom:1px solid #000; display:block; font-style:normal;font-size:1em; display:inline;">{KELAINAN}</div>
+        <span><em>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Hereditary defect</em></span>
+        </td>
+        <td>:</td>
+        <td>{VKELAINAN}</td>
+    </tr>
+    <tr>
+        <td colspan="2"></td>
+        <td>6. <div style="border-bottom:1px solid #000; display:block; font-style:normal;font-size:1em; display:inline;">{KEL_TUNGGAL}</div>
+        <span><em>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Multiple labor</em></span>
+        </td>
+        <td>:</td>
+        <td>{VKEL_TUNGGAL}</td>
+    </tr>
+    <tr>
+        <td colspan="2"></td>
+        <td>7. Anak ke</td>
+        <td>:</td>
+        <td>{VKLHRN_KE}</td>
+    </tr>
+    <tr>
+        <td colspan="2"></td>
+        <td>8. Dokter Penolong</td>
+        <td>:</td>
+        <td>{VDOKTER_PL}</td>
+    </tr>
+    </table>
+</td>
+</tr>
+<tr>
+    <td>
+    <table style="margin-top: 50px;">
+        <tr>
+            <td>
+            <div style="border-width:1px; border-style:solid;border-color:#000000; padding: 8px; font-size: 0.8em;">
+            Perhatian:<br />
+            Surat keterangan ini harus segera dilaporkan ke lurah atau administratif berwenang dalam waktu 14 (empat belas) hari sejak tanggal kelahiran bayi.
+            </div>
+            </td>
+        </tr>
+    </table>
+    </td>
+    <td></td>
+    <td align="center">
+    <table width="100%" style="margin-top: 15px;">
+        <tr>
+            <td align="center">{VKOTA}, <input type="text" width="200px" value="{VTGLNOW}" style="text-align: center;" />
+            <br/>Dokter Penanggung Jawab,
+            </td>
+        </tr>
+        <tr>
+            <td height="60px"></td>
+        </tr>
+        <tr>
+            <td align="center">
+            <div id="vdokter_text">(<input type="text" width="200px" name="vdokter" id="vdokter" value="{VDOKTER}" style="text-align: center;" />)</div>
+            <br/>
+            </td>
+        </tr>
+    </table>
+    </td>
+</tr>
+</table>
+</div>
+
+</div><!-- end border 2 -->
+</div><!-- end border 1 -->
+</div><!-- end show_depan -->
+
+<div id="show_belakang" style="display:none">
+<br/>
+<table width="100%" style="vertical-align: top;" class="cleared">
+    <tr>
+        <td colspan="2" align="center">
+            <p style="font-size: 1.8em;font-weight: bold; text-decoration:underline;">Sidik Telapak Kaki Bayi</p>
+            <p style="font-size: 1.8em;font-weight: bold; font-style:italic;">Baby's Foot Print</p>
+        </td>
+    </tr>
+    <tr>
+        <td width="50%" align="center">
+            <p style="font-size: 1.5em;font-weight: normal; text-decoration:underline;">Sidik Telapak Kaki Kiri</p>
+            <p style="font-size: 1.5em;font-weight: normal; font-style:italic;">Left Foot Print</p>
+
+            <div style="height: 450px; margin: 5px 15px 10px auto; border: 2px solid #000;">
+            <div style="height: 442px;border: 4px double #000;">
+            </div></div>
+        </td>
+        <td width="50%" align="center">
+            <p style="font-size: 1.5em;font-weight: normal; text-decoration:underline;">Sidik Telapak Kaki Kanan</p>
+            <p style="font-size: 1.5em;font-weight: normal; font-style:italic;">Right Foot Print</p>
+
+            <div style="height: 450px; margin: 5px auto 10px 15px; border: 2px solid #000;">
+            <div style="height: 442px;border: 4px double #000;">
+            </div></div>
+        </td>
+    </tr>
+    <tr>
+        <td colspan="2" align="center">
+            <br/>
+            <p style="font-size: 1.8em;font-weight: bold; text-decoration:underline;">Sidik Ibu Jari Tangan Ibu</p>
+            <p style="font-size: 1.8em;font-weight: bold; font-style:italic;">Mother's Thumb Print</p>
+        </td>
+    </tr>
+    <tr>
+        <td width="50%" align="center">
+            <p style="font-size: 1.5em;font-weight: normal; text-decoration:underline;">Sidik Ibu Jari Tangan Kiri</p>
+            <p style="font-size: 1.5em;font-weight: normal; font-style:italic;">Left Thumb Print</p>
+
+            <div style="height: 200px; margin: 5px 15px 10px auto; border: 2px solid #000;">
+            <div style="height: 192px;border: 4px double #000;">
+            </div></div>
+        </td>
+        <td width="50%" align="center">
+            <p style="font-size: 1.5em;font-weight: normal; text-decoration:underline;">Sidik Ibu Jari Tangan Kanan</p>
+            <p style="font-size: 1.5em;font-weight: normal; font-style:italic;">Right Thumb Print</p>
+
+            <div style="height: 200px; margin: 5px auto 10px 15px; border: 2px solid #000;">
+            <div style="height: 192px;border: 4px double #000;">
+            </div></div>
+        </td>
+    </tr>
+    <tr>
+        <td colspan="2" align="center">
+            <br/>
+            {VKOTA}, <input type="text" width="400px" value="{VTGLNOW}" style="text-align: center;" />
+            <br/><br/><br/><br/><br/>
+            <div id="vdokter_text2">(<input type="text" width="400px" name="vdokter2" id="vdokter2" value="{VDOKTER}" style="text-align: center;" />)</div>
+        </td>
+    </tr>
+</table>
+</div><!-- end show_belakang -->
+
+</div> 
+</div><!-- print_spasi_1 -->
+
+</body>
+<!-- end surat_keterangan_lahir_new.html -->

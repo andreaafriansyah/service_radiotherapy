@@ -1,0 +1,54 @@
+<!-- start print_invoice_company_bill.html -->
+<div style="padding: 2px 5px; margin: 0 2px;">
+
+<div >
+	
+<table width="100%"  align="center"   >
+    <tr> 
+      <td width="65%" align="center">
+        <font size="4"> DETAIL PAYMENT </font>  <br> <br>
+        	{VPAYMENT_DESC} <br>
+      </td>  	
+    </tr>
+    
+</table>	
+	
+	
+<table width="100%"   style="border: 3px double #ccc;">
+	<thead>
+        <tr>
+        	<td align="center" width="10%"  style="border-bottom: 3px solid #833F7D;">No.</td>
+        	<td align="center"  style="border-bottom: 3px solid #833F7D;">Bill No</td>
+        	<td align="center"  style="border-bottom: 3px solid #833F7D;">Patient Name</td>
+        	<td align="center"  style="border-bottom: 3px solid #833F7D;">Bill Amount</td>   
+        </tr>
+        <!-- BEGIN DYNAMIC BLOCK: row -->	
+        <tr>
+        	<td align="center" >{VNO}</td>
+        	<td>{VBILL_NO}</td>
+        	<td bgcolor="Gray" ><font color="Blue">{VPATIENT} </font></td>  
+        	<td align="right">{VBILL_AMOUNT}</td>     
+        </tr>
+            
+        <!-- END DYNAMIC BLOCK: row -->                        
+        <tr>
+          <td colspan="2" ></td>
+          <td></td>
+          <td><hr /></td>
+        </tr>
+        <tr>
+         	<td colspan = "3" align="right">Total Payment</td>
+         	<td align="right">{VTOTAL_PAY}</td>
+         </tr>
+       
+</table>
+</div>
+
+
+</div>
+<div style="display:{DISPLAY}; border: 1px dashed #fff; padding: 5px; margin: 5px; text-align: left; background: #FAF5FA;">
+<tr>
+<td colspan="5" align="center"> <input  type="button" name="save"  value="CLOSE" onclick="window.close()"> </td>
+<tr>
+</div>
+<!-- END print_invoice_company_bill.html -->

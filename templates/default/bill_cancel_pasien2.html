@@ -1,0 +1,94 @@
+<!-- start bill_cancel_pasien -->
+<div align="left"><font size="3" face="Verdana, Arial, Helvetica, sans-serif">&nbsp;&nbsp;&nbsp;&nbsp;<img src="images/icon/calc2.gif" align="absmiddle"> 
+  {TITLE} </font><br>
+</div>
+<table width="100%"   >
+  <tr> 
+    <td width="18%">{TANGGAL}</td>
+    <td>: {VTANGGAL}</td>
+  </tr>
+  <tr> 
+    <td>{NOREG}</td>
+    <td>: {VNOREG}</td>
+  </tr>
+  <tr> 
+    <td>{NAMA}</td>
+    <td>: {VNAMA}</td>
+  </tr>
+  <tr> 
+    <td>{ALMT}</td>
+    <td>: {VALMT}</td>
+  </tr>
+  <tr> 
+    <td>{NORM}</td>
+    <td>: {VNORM}</td>
+  </tr>
+</table>
+<br>
+
+<table width="100%"   >
+  <tr> 
+    <td width="18%" height="25" align="center" bgcolor="#DADDD0" class="linebuttom"><a href="?mod=kasir_lihat_bill&pid={PID}&regpid={REGPID}&{SID}">{TAGIHAN}</a></td>
+    <td width="19%" align="center" bgcolor="#DADDD0" class="linebuttom"><a href="?mod=kasir_payment&pid={PID}&regpid={REGPID}&{SID}">{PEMBAYARAN} </a></td>
+    <td width="16%" align="center" bgcolor="#DADDD0" class="linebuttom"><a href="?mod=kasir_down_payment&pid={PID}&regpid={REGPID}&{SID}">{DPAYMENT} </a></td>
+    <td width="22%" align="center" bgcolor="#ADB496" class="linebuttom" style="border: outset #eeeeee 2px;"><a href="?mod=kasir_repayment&pid={PID}&regpid={REGPID}&{SID}">{DREPAYMENT} </a></td>
+    <td class="linebuttom">&nbsp;</td>
+  </tr>
+</table>
+
+<script language="javascript">
+function checkCancel(frm)
+{
+  if (!confirm('{KONFIRMASI}')) return;
+  frm.submit();
+}
+</script>
+<table width="100%"   >
+  <tr align="center"> 
+    <td  colspan="2" align="left" bgcolor="#ADC2B3" class="linebuttom"><font color="#000000">{INFORMASI_BATAL}</font></td>
+  </tr>
+    <tr align="center" bgcolor="#DADDD0"> 
+      <td height="5" colspan="2" align="right"></td>
+    </tr>
+  <form action="?mod=kasir_act_cancel_reg" method="POST" name="frmcancel">
+  <input type="hidden" name="pid" value="{PID}">
+  <input type="hidden" name="regpid" value="{REGPID}">
+  <input type="hidden" name="rcid" value="{RCID}">
+    <tr align="center"> 
+      <td align="left" bgcolor="#DADDD0"">{TGL_BATAL}</td>
+      <td align="left" >{VTGL_BATAL}</td>
+    </tr>
+    <tr align="center"> 
+      <td align="left" bgcolor="#DADDD0"">{ALASAN}</td>
+      <td align="left" >{VCANCEL_REASON}</td>
+    </tr>
+    <tr align="center"> 
+      <td align="left" bgcolor="#DADDD0"">{JUMLAH_BAYAR}</td>
+      <td align="left" >{VJUMLAH_BAYAR}</td>
+    </tr>
+    <tr align="center"> 
+      <td align="left" bgcolor="#DADDD0"">{JUMLAH_KEMBALI}</td>
+      <td align="left" >{VREPAY}</td>
+    </tr>
+    <tr align="center" bgcolor="#DADDD0"> 
+      <td colspan="2">&nbsp;</td>
+    </tr>
+    <tr align="center"> 
+      <td align="left" bgcolor="#DADDD0"">{PETUGAS}</td>
+      <td align="left" >{VPETUGAS}</td>
+    </tr>
+    <tr align="center"> 
+      <td align="left" bgcolor="#DADDD0"">{SUDAH}</td>
+      <td align="left" >{VSUDAH}</td>
+    </tr>
+
+    <tr align="center" bgcolor="#DADDD0"> 
+      <td colspan="2"></td>
+    </tr>
+    <tr align="center"> 
+      <td colspan="2" ><br> <input name="docancel" type="button"  onClick="checkCancel(frmcancel);" value="{DOBATAL}"> &nbsp;&nbsp; <input name="kembali" type="button"  onClick="history.back(-1);" value="{KEMBALI}"> 
+        &nbsp;&nbsp;&nbsp; </td>
+    </tr>
+  </form>
+</table>
+<!-- end bill_cancel_pasien -->

@@ -1,0 +1,23 @@
+<!-- start master_stat_report -->
+<div class="print_function">
+    <input type="button" value="Print" onclick="window.print()" />
+    <input type="button" value="Close" onclick="window.close()" />
+</div>
+
+<div class="print">
+<h1>
+    Master Data Statistics Report
+    <span>Year : {YEAR} Month: {MONTH}</span>
+</h1>
+
+<table width="30%" style="margin: 0 auto;">
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr>
+        <td class="label" width="60%">{TITLE}</td>
+        <td>{DETAIL}</td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+</table>
+
+</div>
+<!-- end master_stat_report -->

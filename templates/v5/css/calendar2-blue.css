@@ -1,0 +1,141 @@
+DIV.calendar {
+	POSITION: relative
+}
+/* Edited by Dudun */
+
+.calendar {
+	background: #F3F6FB;
+	border: 1px solid #C0C0C0;
+	box-shadow: 0 0 2px rgba(0,0,0,.2);
+	border-radius: 3px;
+	margin: 2px 0;
+}
+.calendar TABLE {
+	background: none;
+	font-family: "Open Sans";
+	width: 100%;
+	text-align: center;
+	border-collapse: collapse;
+	border-top: 1px solid #FFFFFF;
+	border-radius: 3px;
+	color: #1C3F80;
+}
+.calendar .button {
+	padding: 10px!important;
+	font-size: 12px;
+	cursor: pointer;
+	vertical-align: middle;
+}
+.calendar THEAD .title {
+	border: 1px solid #ccc;
+	border-top: none;
+	font-size: 12px;
+	font-weight: bold;
+	text-align: center;
+	text-transform: uppercase;
+	text-shadow: none;
+}
+.calendar THEAD .headrow {
+	font-size: 10px;
+	padding: 10px;
+	border: 1px solid #CCC;
+}
+.calendar THEAD .daynames {
+	font-size: 8px;
+	font-weight: bold;
+	text-transform: uppercase;
+	letter-spacing: 1px;
+	padding: 5px;
+	cursor: pointer;
+}
+.calendar THEAD .name {
+	padding: 8px;
+	border: 1px solid #ccc;
+	width: 25px;
+}
+.calendar THEAD .weekend {
+	color: #982621
+
+}
+.calendar THEAD .hilite {
+	color: #2653AA;
+}
+.calendar THEAD .active {
+	color: #CCC
+}
+.calendar TBODY .day {
+	font-size: 11px;
+	padding: 2px;
+	border: 1px solid #ccc;
+	padding: 5px;
+	background: #fafafa
+}
+.calendar TABLE .wn {
+	color: #1C6480;
+}
+.calendar TBODY .rowhilite TD {
+	
+}
+.calendar TBODY .rowhilite TD.wn {
+
+}
+.calendar TBODY TD.hilite {
+
+}
+.calendar TBODY TD.active {
+
+}
+.calendar TBODY TD.selected {
+
+}
+.calendar TBODY TD.weekend {
+	color: #982621
+}
+.calendar TBODY TD.today {
+	color: #681C80;
+	background: rgba(255,255,255,.8);
+	font-weight: bold;
+}
+.calendar TBODY .disabled {
+
+}
+.calendar TBODY .emptycell {
+	visibility: hidden
+}
+.calendar TBODY .emptyrow {
+	display: none
+}
+.calendar TFOOT .footrow {
+	padding: 10px;
+	font-size: 12px;
+}
+.calendar TFOOT .ttip {
+
+}
+.calendar TFOOT .hilite {
+
+}
+.calendar TFOOT .active {
+
+}
+.combo {
+	display: none; 
+	position: absolute; 
+	top: 0px;
+	font-family: "Open Sans";
+	font-size: 9px;
+	background: #DFE8F6;
+	border: 1px solid #99BBE8;
+	text-transform: uppercase;
+}
+.combo .label {
+	display: block;
+	padding: 6px 8px;
+}
+.combo .hilite {
+	background: #B7CCEA;
+	cursor: pointer;
+}
+.combo .active {
+
+}

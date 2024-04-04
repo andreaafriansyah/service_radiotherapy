@@ -1,0 +1,43 @@
+<!-- start cc_payment_list_excel.html --> 
+
+<div class="listing">
+<table width="100%"    id="table"  border="1">
+    	<thead align="center"> 
+    	<tr>
+	      	<th align="center" valign="middle">No Regis</th>
+            <th align="center" valign="middle">Nama Pasien</th>
+            <th align="center" valign="middle">{Card_No.}</th>
+	      	<th align="center" valign="middle">{Payment_Date}</th>
+	      	<th align="center" valign="middle">{Batch_No}</th>
+	      	<th align="center" valign="middle">{Auth_No}</th>
+	      	<th align="center" valign="middle">{Receipt_No}</th>
+	      	<th align="center" valign="middle">{Card_Amount}</th>	
+	      	<th align="center" valign="middle">{Amt_Paid}</th>
+	      	<th align="center" valign="middle"> {Outstanding Amount}</th>	      	
+	</tr>	      	
+	</thead>	    
+    	<!-- BEGIN DYNAMIC BLOCK: row -->
+    	<tr > 
+      		<td align="left">{VNOREG}</td>
+            <td align="left">{VNAPAS}</td>
+      		<td align="left">&nbsp;{VCARDNO}</td>
+      		<td align="center">{VPAYMENT_DATE}</td>
+      		<td align="center">{VBATCH_NO}</td>
+      		<td align="center">{VAUTH_NO}</td>
+      		<!-- td align="center">{VRECEIPT_TYPE}</td !-->
+      		<td align="right">{VRECEIPT_NO}&nbsp;</td>      
+      		<td align="right">{VCARD_AMOUNT}</td>
+      		<td align="right">{VAMT_PAID}</td>
+      		<td align="right" >{VAMOUNT}</td>
+    	</tr>
+    	<!-- END DYNAMIC BLOCK: row --> 
+    	<tr > 
+      		<td colspan="7" align="right"><strong>Total : </strong></td>
+            <!-- td align="center">{VRECEIPT_TYPE}</td !-->
+      		<td align="right"><strong>{VTCARD_AMOUNT}</strong></td>
+      		<td align="right"><strong>{VTAMT_PAID}</strong></td>
+      		<td align="right" ><strong>{VTAMOUNT}</strong></td>
+    	</tr>
+</table>
+</div>
+<!-- end cc_payment_list_excel.html --> 

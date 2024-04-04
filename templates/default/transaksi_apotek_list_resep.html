@@ -1,0 +1,407 @@
+<!-- start transaksi_apotek_list_resep.html -->
+<!-- BEGIN DYNAMIC BLOCK: html -->
+<link rel="stylesheet" href="templates/v5/js/plugin/select2/css/select2.min.css">
+<script src="templates/v5/js/plugin/select2/js/select2.min.js"></script>
+<style>
+.select2-container{
+    width: 422px !important;
+}
+form fieldset div span{
+    padding: 0px 0 ;
+    margin:0px 0 ;
+}
+
+.select2-container--default .select2-selection--single{
+    padding-left: 5px !important;
+}
+.select2-results{
+    font-size: 80%;
+}
+</style>
+<script>
+$(function() {
+	$( "#doctor_id" ).select2();
+	$( "#jamin" ).select2();
+});
+</script>
+<script type="text/javascript">
+function editThis(tgl,gltid,kode_trans,no_reg,asl,mode,kode_gk)
+{
+	$.post("?mod=resep_pasien&cmd=checkResep&{SID}", {kode_trans:kode_trans}, 
+	function(data){
+		//alert(data);
+		if(data.error==1)
+		{
+			alert(data.msg);
+			return false;
+		}
+		else
+		{
+			url = "&tgl="+tgl+"&kode="+kode_trans+"&mode="+mode+"&md="+mode+"&gltid="+gltid+"&kode_gk="+kode_gk+"&asl="+asl+"&{SID}";
+			url = "?mod=resep_pasien&cmd=transaksi_apotek"+url;
+			if (asl == 'ip') {
+				let id = window.btoa(url);
+				NewWindow("?mod=authentifikasi&mode=admin&autgid=90&id=editresep_"+id+"&description=editresep_"+tgl+"_"+mode+"_"+gltid+"_"+kode_gk+"_"+kode_trans+"_"+no_reg+"_"+asl+"&{SID}", "edit_resep", 600, 500, "no");
+			} else {
+				window.location.replace(url);
+			}
+		}
+	},"json");
+
+}
+
+function set_val_edit(id) {
+	let url = window.atob(id);
+	window.location.replace(url);
+}
+
+function add_hutang(kode_trans)
+{
+	window.location.replace("?mod=resep_pasien&cmd=farmasi_add_hutang_pasien&kode_trans="+kode_trans);
+}
+
+function cekBayar(tgl,gltid,kode_trans,no_reg,asl,mode,kode_gk)
+{
+	$.post("?mod=resep_pasien&cmd=checkResep&{SID}", {kode_trans:kode_trans}, 
+	function(data){
+		//alert(data.error + '====' + data.msg +'is_inp='+data.is_inpatient);
+		if(data.error==1)
+		{
+			
+			if ((data.msg=="You Cannot Edit Confirmed Bill"))
+			{
+				if (confirm("Print Resep Ke Farmasi ?"))
+				{
+					NewWindow('?mod=resep_pasien_noheader&cmd=printResepElektronikAuto&tgl='+tgl+'&kode='+kode_trans+'&mode=printResepElektronikAuto&gltid='+gltid+'&kode_gk='+kode_gk+'&asl='+asl+'&{SID}', 'resep', 1024, 800, 'yes');
+					return true;
+				}
+				else
+				{return false;}
+			}
+		}
+		else
+		{
+			if ((data.msg=="You Cannot Edit Confirmed Bill"))
+			{
+				if (confirm("Print Resep Ke Farmasi ?"))
+				{
+					NewWindow('?mod=resep_pasien_noheader&cmd=printResepElektronikAuto&tgl='+tgl+'&kode='+kode_trans+'&mode=printResepElektronikAuto&gltid='+gltid+'&kode_gk='+kode_gk+'&asl='+asl+'&{SID}', 'resep', 1024, 800, 'yes');
+					return true;
+				}
+				else {return false;}
+			}
+			else
+			{
+					alert (" Pasien Belum Melakukan Pembayaran 	!!! ");}
+			
+		}
+	},"json");
+
+}
+
+//start icep fungsi edit, hanya bisa dilakukan oleh supervisor atau atasan
+function otorisasi(id){
+	var datasplit = id.split("_");
+	var gltid = datasplit[0];
+    var kode_trans = datasplit[1];
+    var regpid = datasplit[2];
+    var asl = datasplit[3];
+    var kode_gk = datasplit[4];
+    var userlog = datasplit[5];
+	NewWindow("?mod=authentifikasi&mode=admin&autgid=27&id="+id+"&description=hapusresep_"+gltid+"_"+kode_trans+"_"+regpid+"_"+asl+"_"+kode_gk+"_"+userlog+"&{SID}", "ganti_status", 600, 500, "no");
+	return false;
+}
+
+function set_val(id){
+	var id = id;
+	var datasplit = id.split("_");
+
+	if (datasplit[0] == 'editresep') return set_val_edit(datasplit[1]);
+
+		var gltid = datasplit[0];
+    var kode = datasplit[1];
+    var no_reg = datasplit[2];
+    var tipe_rawat = datasplit[3];
+    var kode_gk = datasplit[4];
+    var userlog = datasplit[5];
+    if(id !=''){
+        cancelResep(gltid,kode,no_reg,tipe_rawat,kode_gk);
+    }else{
+        alert('Data tidak dapat di hapus !');
+    }
+}
+
+function cancelResep(gltid,kode,no_reg,tipe_rawat,kode_gk)
+{
+	let check = '{OTORISASI_DEL}' == 't' ? true : confirm('{cancel resep}');
+	if(check)
+	{
+		mode = 'edit_resep';
+		$.post("?mod=resep_pasien&cmd=cancelResep&{SID}", {kode:kode,gltid:gltid,mode:mode,no_reg:no_reg,tipe_rawat:tipe_rawat,kode_gk:kode_gk}, 
+		function(data){//return true;
+			hasil = explode(';', data);
+			if(hasil[0]==1)
+			{
+				alert(hasil[1]);
+				return false;
+			}
+			else
+			{
+				// window.location.replace("?mod=resep_pasien&cmd=list_resep&{SID}");
+				window.location.reload();
+				return true;
+			}
+		});
+
+	}
+	return false;
+}
+
+function IsiSemua(a) 
+{
+	//alert(a);
+    var jum_row = document.getElementById('mainTable').tBodies[0].rows.length;
+    var jmlall=document.getElementById('jumlah').value;
+	//alert(document.getElementById('jumlah').value);
+    for(var i=1;i<=jum_row;i++) 
+	{
+		document.getElementById('jml['+i+']').value=jmlall;
+    }
+}
+
+function pPreview(){
+	var tgl1 = $('#tgl1').val();
+	var tgl2 = $('#tgl2').val();
+	var kode_gk = $('#kode_gk').val();
+	var pid = $('#pid').val();
+	var nama_pasien = $('#nama_pasien').val();
+	var jamin = frm1.jamin.value;
+	var doctor_id = frm1.doctor_id.value;
+	var status_id = frm1.status_id.value;
+
+	if($("#all_gud").attr("checked")==true){
+		all_gud = 't';
+	}else{
+		all_gud = 'f';
+	}
+
+	NewWindow('?mod=resep_pasien_noheader&cmd=list_resep&tgl1='+tgl1+'&tgl2='+tgl2+'&pid='+pid+'&name_pasien='+nama_pasien+'&jamin='+jamin+'&doctor_id='+doctor_id+'&status_id='+status_id+'&kodeUser='+document.getElementById('kodeUser').value+'&kode_gk='+kode_gk+'&all_gud='+all_gud+'&tipe_pasien='+document.getElementById('tipe_pasien').value+'&tipe_penjamin='+document.getElementById('tipe_penjamin').value+'&print=yes&aksi=ok','preview_list_resep','800','900','yes');
+}
+</script>
+<div class="general-container">
+	<!-- BEGIN DYNAMIC BLOCK: xlshide -->
+	<form action="" method="GET" id="frm1" name="frm1" class="forms">
+		<header>{TITLE}</header>
+		<input type="hidden" name="mod" value="resep_pasien">
+		<input type="hidden" name="cmd" value="list_resep">
+		<input type="hidden" name="xls" value="">
+		<input type="hidden" name="aksi" id="aksi" value="">
+		<div class="padding-10 form-bg">
+			<fieldset class="thd">
+				<div>
+					<label class="float-fix">Tanggal Pembuatan Resep</label>
+					<input class="float" style="width: 30%;" type=text name="tgl1" id="tgl1" readonly size=11 maxlength=10 value="{tgl1}">
+					<span class="float fas fa-calendar-alt append" onClick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+					<span class="float" style="margin: 5px 10px;">S/D</span> 
+					<input class="float" style="width: 30%;" type=text name="tgl2" id="tgl2" size=11 readonly maxlength=10 value="{tgl2}">
+					<span class="float fas fa-calendar-alt append" onClick="return showCalendar('tgl2', 'dd-mm-y')"></span> 
+				</div>
+			</fieldset>
+			<style>#ruang select { float: left; width: 80%; }</style>
+			<fieldset class="thd">
+				<div id="ruang">
+					<label class="float-fix">{ruangan}</label>
+					{combo_ruangan}
+					<span>
+						<input type="checkbox" id="all_gud" name="all_gud" value="t" onclick="if(this.checked==true){document.getElementById('kode_gk').disabled=true;}else{document.getElementById('kode_gk').disabled=false;}" {CHECKED}> All
+					</span>
+				</div>
+			</fieldset>
+			<fieldset class="thd">
+				<div>
+					<label>MRN No.</label>
+					<input type="text" name="pid" id="pid" value="{VRM}" />
+				</div>
+			</fieldset>
+			<div class="clear-fix clear"></div>
+			<fieldset class="thd">
+				<div>
+					<label>{nama pasien}</label>
+					<input type="text" name="nama_pasien" id="nama_pasien" value="{VNAMA_PASIEN}" />
+				</div>
+			</fieldset>
+			<fieldset class="thd">
+				<div>
+					<label>Penjamin</label>
+					{CB_PENJAMIN}
+				</div>
+			</fieldset>
+			<fieldset class="thd">
+				<div>
+					<label class="float-fix">Dokter</label>
+					{CBDOKTER}
+				</div>
+			</fieldset>
+			<div class="clear-fix clear"></div>
+			<fieldset class="thd">
+				<div>
+					<label class="float-fix">Nama User</label>
+					{CUSER}
+				</div>
+			</fieldset>
+			<fieldset class="thd">
+				<div>
+					<label>Tipe Pasien</label>
+					<select name="tipe_pasien" id="tipe_pasien">
+						<option value="" {select1}>[ALL]</option>
+						<option value="inap" {select2}>Rawat Inap</option>
+						<option value="jalan" {select3}>Rawat Jalan</option>
+						<option value="otc" {select4}>Penjualan Obat Bebas / Resep Luar</option>
+					</select>
+				</div>
+			</fieldset>
+			<fieldset class="sxt">
+				<div>
+					<label>Status</label>
+					{CBSTATUS}
+				</div>
+			</fieldset>
+			<fieldset class="sxt">
+				<div>
+					<label>Resep 7/23</label>
+					{cb_723}
+				</div>
+			</fieldset>
+		</div>
+		<footer>
+			<div class="left">
+				<input class="btn btn-defafult" type=button value="Simpan Ke Excel" onClick="frm1.xls.value='yes';frm1.aksi.value='ok';frm1.submit();"> &nbsp; 
+				<!-- <input class="btn btn-defafult" type=button value=" &nbsp; Cetak &nbsp; " onClick="pPreview();"> &nbsp; -->
+				<input class="btn btn-defafult" type=button value="{Add}" onClick="window.location.replace('?mod=resep_pasien&cmd=transaksi_apotek&info=clear&{SID}')">
+			</div>
+			<input class="btn btn-primary" type=submit value="{Search}" name="search" onClick="frm1.aksi.value='ok';frm1.xls.value='';"> &nbsp; 
+		</footer>
+	</form>
+	<!-- END DYNAMIC BLOCK: xlshide -->
+	<!-- END DYNAMIC BLOCK: html -->
+
+
+	<table width="100%" class="typ1 strp">
+		<div class="header" >Jumlah list resep : {VJML_ROW}</div>
+
+	  <thead>
+	  	<tr>
+	  		<th colspan="12" style="font-size: 8.5pt;">
+					<input type="text" style="border: none;background: #afe3aa;width: 30px;" readonly=""> 
+					<label>: BPJS Obat [OBAT 23 Hari] </label>
+	  			&nbsp;&nbsp;&nbsp;&nbsp;
+	  			<input type="text" style="border: none;background: #85bef0e0;width: 30px;" readonly="">
+					<label>: Sudah Lunas</label>
+	  			&nbsp;&nbsp;&nbsp;&nbsp;
+	  			<i class="fas fa-edit fa-lg"></i><label>: Edit Resep</label>
+	  			&nbsp;&nbsp;&nbsp;&nbsp;
+				<i class="fas fa-ticket-alt fa-lg"></i><label>: Print Etiket</label>
+				&nbsp;&nbsp;&nbsp;&nbsp;
+				<i class="fas fa-file-alt fa-lg"></i><label>: Print Penjualan Obat</label>
+				<!-- &nbsp;&nbsp;&nbsp;&nbsp;
+				<i class="fas fa-copy fa-lg"></i><label>: Print Copy Resep</label> -->
+				<!-- &nbsp;&nbsp;&nbsp;&nbsp;
+				<i class="fas fa-paste fa-lg"></i><label>: Print Serah Terima</label> -->
+				<!-- &nbsp;&nbsp;&nbsp;&nbsp;
+				<i class="fas fa-print fa-lg"></i><label>: Print Resep</label>
+				&nbsp;&nbsp;&nbsp;&nbsp;
+				<i class="fas fa-clipboard-check fa-lg"></i><label>: Print Telaah</label> -->
+				&nbsp;&nbsp;&nbsp;&nbsp;
+				<i class="fas fa-search fa-lg"></i><label>: Print Preview</label>
+				<!-- &nbsp;&nbsp;&nbsp;&nbsp;
+				<i class="fas fa-clipboard fa-lg"></i><label>: Free Text Resep</label> -->
+				<!-- &nbsp;&nbsp;&nbsp;&nbsp;
+				<i class="fas fa-file-excel fa-lg"></i><label>: Print Serah Terima OTC</label> -->
+	  		</th>
+	  	</tr>
+		<tr>
+	        <th>{No}</th>
+	        <th>{FUNGSI}</th>
+	        <th>Resep</th>
+	        <th>Ruangan</th>
+	        <!-- <th>{norm}</th> -->
+	        <th>Identitas Pasien</th>
+	        <!-- <th>{Nama}</th> -->
+	        <!-- <th>{noreg}</th>         -->
+	        <th>Reg. Info</th>        
+	        <th>{noresep}</th>
+	        <!-- <th>{nmdokter}</th> -->
+	        <!-- <th>{asal}</th> -->
+	        <th>{penjamin}</th>
+	        <th>Tanggal Input</th>
+	        <th>{HARGA}</th>
+	        <!-- <th>{USER}</th> -->
+			<th>{STATUSBAYAR}</th>
+	        <!-- <th>{TIPE_BAYAR}</th> -->
+	        <th>&nbsp;</th>
+	    </tr>
+	  </thead>
+	  <tbody>
+	<!-- BEGIN DYNAMIC BLOCK: row -->
+	<tr align="center" style="background:{BG_LUNAS};"> 
+	    <td align="center">{VNO}</td>
+	    <td align="center"> <NOBR>{VFUNGSI}</td>
+	    <td align="center"><button class="btn btn-primary btn-small" onclick="NewWindow('?mod=resep_pasien_noheader&cmd=print_utilities&tgl={tgl}&kode_trans={kode_trans}&kode_gk={kode_gk}&kode_trans_daily={kode_trans_daily}&gltid={gltid}&asl={asl}&{SID}', 'resep', 500, 400, 'yes');">RESEP</button></td>
+	    <td align="left" nowrap>{VGUDANG}</td>
+	    <!-- <td align="left" nowrap>{VNORM}</td>
+	    <td align="left" nowrap>{VNAMA}</td> -->
+	    <td align="left" nowrap>
+	    	{VNAMA}
+	    	<br>
+	    	<font color="red">{VNORM}</font>
+	    </td>
+	    <!-- <td align="left" nowrap>{VNOREG}</td>     -->
+	    <td align="left" nowrap>
+	    	{VNOREG}
+	    	<br>
+	    	<font color="red">{VASAL}</font>
+	    </td>    
+	    <!-- <td align="left" nowrap>{VNORESEP}</td>
+	    <td align="left" nowrap>{VDOKTER}</td> -->
+	    <td align="left" nowrap>
+	    	{VNORESEP}
+	    	<br>
+	    	<font color="red">{VDOKTER}</font>
+	    </td>
+	    <!-- <td align="left" nowrap>{VASAL}</td> -->
+	    <!-- <td align="left" nowrap>{VPENJAMIN}</td> -->
+			<td align="left" nowrap style="background: {BG_RESEP}">
+	    	{VPENJAMIN}
+	    	<br>
+	    	<font color="red">{VTIPE_BAYAR}</font>
+	    </td>
+	    <!-- <td align="left" nowrap>{VTGL}</td> -->
+	    <!-- <td align="left" nowrap>{VUSER}</td> -->
+	    <td align="left" nowrap>
+	    	{VTGL}
+	    	<br>
+	    	<font color="red">User Input : {VUSER}</font>
+	    </td>
+	    <td align="left" nowrap>{VHARGA}</td>
+	    <td nowrap="nowrap">{VSTATUSBAYAR}</td>
+	    <!-- <td nowrap="nowrap">{VTIPE_BAYAR}</td> -->
+	    <td>{VDEL}</td>
+	  </tr>
+	<!-- END DYNAMIC BLOCK: row -->
+	</tbody>
+	</table>
+
+	<table width="100%" class="typ1">
+		<tfoot>
+			<tr>
+				<td class="paging">{PREVNEXT}</td>
+			</tr>
+		</tfoot>
+	</table>
+
+</div>
+<script>
+if(typeof tableScroll == 'function'){tableScroll('mainTable');}
+</script>
+<!-- end transaksi_apotek_list_resep.html -->
+

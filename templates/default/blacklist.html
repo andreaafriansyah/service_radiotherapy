@@ -1,0 +1,36 @@
+<!-- B:tenaga_medis.html -->
+<div class="general-container">
+
+	<form style="width: 50%;" class="forms">
+		<header>{{Status Pasien}}</header>
+		<footer>			
+			<input class="btn btn-default" type="button" name="Button"  value="Tambah" onClick="NewWindow('?mod=blacklist_nh&cmd=edit&{SID}', 'p_blacklist', 400, 400, 'yes'); return false;" />						
+		</footer>
+	</form>
+
+	<table width="50%" class="typ1 strp">
+		<thead>
+		<tr>
+			<th width="1%">{{No}}</th>
+			<th>{{Title}}</th>		
+			<th width="15%">{{Warna}}</th>
+			<th width="5%">{{Fungsi}}</th>
+		</tr>
+		</thead>
+		<tbody>
+		<!-- BEGIN DYNAMIC BLOCK: row -->
+		<tr>
+			<td>{no}</td>
+			<td>{bsname}</td>		
+			<td>{bscolor}</td>
+			<td align="center">
+				<input class="btn btn-small btn-default" type="button" name="edit" value="{{Edit}}" onClick="NewWindow('?mod=blacklist_nh&cmd=edit&bsid={bsid}&{SID}', 'p_blacklist', 400, 400, 'yes'); return false;">
+			</td>
+		</tr>
+		<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+		
+	</table>
+
+</div>
+<!-- E:tenaga_medis.html -->

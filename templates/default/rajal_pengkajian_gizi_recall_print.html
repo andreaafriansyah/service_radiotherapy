@@ -1,0 +1,230 @@
+<!--Start pengkajian_rawat_inap_perawat_kajian_nyeri.html-->
+<script src="images/adm.js"></script>
+<script type="text/javascript">
+function printPage() 
+{   
+  document.getElementById('divButtons').style.display='none'; 
+  window.print();
+    document.getElementById('divButtons').style.display='';
+  return false;
+} 
+
+function hideMe(id) {
+    document.getElementById(id).style.display = 'none';  
+}
+
+</script>
+<style type="text/css">
+table {
+    border-collapse:inherit;
+    border-spacing: 0;
+    border-bottom: 1px solid black;
+    border-right: 1px solid black;
+}
+
+textarea{
+	border: none;
+}
+</style>
+
+<!-- B: Page Print -->
+<div class="print_function" id="divButtons">
+  <input type="button" id="print" name="print" value="Print" onclick="printPage();" />
+ <!-- <input type="button" id="show" value="Reload" onclick="window.location.reload();" />-->
+  <input type="button" value="Close" onclick="window.close();" />
+</div>   
+<div class="print">
+	<div class="subwrap">
+	    <table width="100%" border="1">
+	        <tr>
+	            <td rowspan="7" align="center" width="15%" style="vertical-align: middle;"><img src="images/logo.png" width="50px;"><br><br><p style="font-size: 14px;"><b>RS ROEMANI MUHAMMADIYAH SEMARANG</b></p></td>
+	            <td colspan="4" align="center"><p style="font-size: 14px;"><b>FORMULIR HIDANGAN SEHARI (RECALL 24 JAM) SEBELUM SAKIT/ SEBELUM DIRAWAT </b></p></td>
+	        </tr>
+	        <tr>
+	        	<td colspan="4" align="center"><p style="font-size: 14px;"><b>(di isi oleh ahli di isi oleh ahli gizi)</b></p></td>
+	        </tr>
+	        <tr>
+	        	<td>Nama</td>
+	        	<td>: {NAMA_PASIEN}</td>
+	        	<td>Ruang</td>
+	        	<td>: {RUANG}</td>
+	        </tr>
+	        <tr>
+	        	<td>NO RM</td>
+	        	<td>: {NORM}</td>
+	        	<td>Kelas</td>
+	        	<td>: {KELAS}</td>
+	        </tr>
+	        <tr>
+	        	<td>Tgl Lahir</td>
+	        	<td>: {TGL_LAHIR}</td>
+	        	<td>Tgl Masuk</td>
+	        	<td>: {TGL_MASUK}</td>
+	        </tr>
+	        <tr>
+	        	<td>Jenis Kelamin</td>
+	        	<td>: {JK}</td>
+	        	<td>Jam</td>
+	        	<td>: {JAM}</td>
+	        </tr>
+	        <tr>
+	        	<td colspan="5" align="center" style="background-color: yellow; height: 10px;">Tempelkan barcot bila tersedia</td>
+	        </tr>
+	    </table>
+		<table width="100%">
+			<tbody>
+				<table width="100%" border="1">
+					<thead>
+						<tr>
+							<th rowspan="2" width="30%">Makan Pagi</th>
+							<th colspan="2">Banyak</th>
+							<th rowspan="2" width="30%">Selingan Pagi</th>
+							<th colspan="2">Banyak</th>
+						</tr>
+						<tr>
+							<th>gr</th>
+							<th>URT</th>
+							<th>gr</th>
+							<th>URT</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr>
+							<td>{BRMAKAN_PAGI}</td>
+							<td>{BRMPGR}</td>
+							<td>{BRMPURT}</td>
+							<td>{BRSELINGAN_PAGI}</td>
+							<td>{BRSPGR}</td>
+							<td>{BRSPURT}</td>
+						</tr>
+					</tbody>
+				</table>
+				<table width="100%" border="1">
+					<thead>
+						<tr>
+							<th rowspan="2" width="30%">Makan Siang</th>
+							<th colspan="2">Banyak</th>
+							<th rowspan="2" width="30%">Selingan Siang</th>
+							<th colspan="2">Banyak</th>
+						</tr>
+						<tr>
+							<th>gr</th>
+							<th>URT</th>
+							<th>gr</th>
+							<th>URT</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr>
+							<td>{BRMAKAN_SIANG}</td>
+							<td>{BRMSGR}</td>
+							<td>{BRMSURT}</td>
+							<td>{BRSELINGAN_SIANG}</td>
+							<td>{BRSSGR}</td>
+							<td>{BRSSURT}</td>
+						</tr>
+					</tbody>
+				</table>
+				<table width="100%" border="1">
+					<thead>
+						<tr>
+							<th rowspan="2" width="30%">Makan Malam</th>
+							<th colspan="2">Banyak</th>
+							<th rowspan="2" width="30%">Selingan Malam</th>
+							<th colspan="2">Banyak</th>
+						</tr>
+						<tr>
+							<th>gr</th>
+							<th>URT</th>
+							<th>gr</th>
+							<th>URT</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr>
+							<td>{BRMAKAN_MALAM}</td>
+							<td>{BRMMGR}</td>
+							<td>{BRMMURT}</td>
+							<td>{BRSELINGAN_MALAM}</td>
+							<td>{BRMMGR}</td>
+							<td>{BRMMURT}</td>
+						</tr>
+					</tbody>
+				</table>
+				<table width="100%" border="1">
+					<thead>
+						<tr>
+							<th rowspan="2"></th>
+							<th rowspan="2">Kal</th>
+							<th>Prot</th>
+							<th>Lemak</th>
+							<th>CHO</th>
+							<th>Ca</th>
+							<th>Fe</th>
+							<th>Vit A</th>
+							<th>Vit B1</th>
+							<th>Vit C</th>
+						</tr>
+						<tr>
+							<th>gr</th>
+							<th>gr</th>
+							<th>gr</th>
+							<th>gr</th>
+							<th>mg</th>
+							<th>SI</th>
+							<th>mg</th>
+							<th>mg</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr>
+							<td class="label">Rata - rata sehari</td>
+							<td align="center">{RTKAL}</td>
+							<td align="center">{RTPROT}</td>
+							<td align="center">{RTLEMAK}</td>
+							<td align="center">{RTCHO}</td>
+							<td align="center">{RTCA}</td>
+							<td align="center">{RTFE}</td>
+							<td align="center">{RTVITA}</td>
+							<td align="center">{RTVITB1}</td>
+							<td align="center">{RTVITC}</td>
+						</tr>
+						<tr>
+							<td class="label">RDA*</td>
+							<td align="center">{RDAKAL}</td>
+							<td align="center">{RDAPROT}</td>
+							<td align="center">{RDALEMAK}</td>
+							<td align="center">{RDACHO}</td>
+							<td align="center">{RDACA}</td>
+							<td align="center">{RDAFE}</td>
+							<td align="center">{RDAVITA}</td>
+							<td align="center">{RDAVITB1}</td>
+							<td align="center">{RDAVITC}</td>
+						</tr>
+					</tbody>
+				</table>
+				<table width="100%" border="1">
+					<tbody>
+						<tr>
+							<td class="group tits top" colspan="3">Sikap Pasien Terhadap Diet</td>
+						</tr>
+						<tr>
+							<td colspan="3">{BRSIKAP_PASIEN}</td>
+						</tr>
+						<tr>
+							<td class="group tits top" colspan="3">Anjuran untuk memperbaiki kebiasaan makan/ menjalankan diet</td>
+						</tr>
+						<tr>
+							<td colspan="3">{BRANJURAN_MEMPERBAIKI}</td>
+						</tr>
+						<tr>
+							<td align="center">Tanggal {TGL}</td>
+							<td align="center">Dietesien<br><br><br><br>{PERAWATNYA}</td>
+							<td align="center">Tanda Tangan<br><br><br><br></td>
+						</tr>
+					</tbody>
+				</table>
+			</tbody>
+		</table>
+	</div>
+</div>

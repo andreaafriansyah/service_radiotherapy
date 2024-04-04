@@ -1,0 +1,30 @@
+<!-- START: crm_mcu_paket_tarif.html -->
+
+<h1>TARIF PAKET MCU : {NAMAPAKET}</h1>
+
+<div class="listing">
+    <table width="100%">
+        <thead>
+            <tr>
+                <th>{FGNAME}</th>
+                <th>{HARGA}</th>
+                <th>{SKB}</th>
+                <th>{IUR}</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr>
+                <td class="label">{VFGNAME}</td>
+                <td align="right" class="green">{VTARIF2}</td>
+                <td align="right" class="yellow">{VSKB2}</td>
+                <td align="right" class="pink">{VIUR2}</td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+    </table>
+
+    <input type="button" class="buttons" name="cancel" value="Batal" onclick="window.close();" />
+</div>
+
+<!-- END: crm_mcu_paket_tarif.html -->

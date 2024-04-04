@@ -1,0 +1,78 @@
+ <!-- start: slip_dokter_frc.html -->
+<style>
+  body { font-size: 1em; }
+  h1 { font-size: 1em!important; padding-bottom: 10px; }
+  table { margin:  0; padding:  0; }
+  .print { margin-top: 1.5cm; }
+  .print td { padding: 0!important; }
+  .print td div.dot { border-bottom:1px dotted #000; height:20px; }
+  .slipfoot { font-size: .7em; font-family:  Arial; padding: 10px 0; }
+  .slipfoot span { display: block; }
+  .sign { padding-top: 80px; font-family:  Arial; font-size: .8em; text-align: center; }
+</style>
+<div class="print_function" id="divButtons" style="{VIEW_ONLY}">       
+    <input name="Submit" type="submit" value="Print" onclick="window.print();window.close();">
+    <input type="button" value="Close" onClick="JavaScript:window.close();">
+</div>
+
+<div class="print" style="width: 7cm;">
+  <h1 style="text-align: center;">{TITLE}</h1>
+  <table width="100%" style="font-family: Calibri!important;">
+    <tr>
+      <td width="30%">{Bagian}</td>
+      <td>: {VPOLI} / {VSUBPOLI}</td>
+    </tr>    
+    <tr>
+      <td width="30%">{Nomor RM}</td>
+      <td>: {VNO_MR}</td>
+    </tr>    
+    <tr>
+      <td width="30%">{Nama Pasien}</td>
+      <td>: {VNM_PASIEN}</td>
+    </tr>    
+    <tr>
+      <td width="30%">{Nama Dokter}</td>
+      <td>: {VDOKTER}{VDR_TITLE2}</td>
+    </tr>   
+     <tr>
+      <td width="30%">{Tanggal}</td>
+      <td>: {VTERTANGGAL}&nbsp; &nbsp; &nbsp;  </td>
+    </tr>    
+    <tr>
+      <td width="30%">{No. Registrasi}</td>
+      <td>: {VNO_REG}</td>
+    </tr>
+  </table>
+
+  <table width="100%">
+    <tr>
+      <td><div class="dot"></div></td>
+    </tr>
+    <tr>
+      <td><div class="dot"></div></td>
+    </tr>
+    <tr>
+      <td><div class="dot"></div></td>
+    </tr>
+    <tr>
+      <td><div class="dot"></div></td>
+    </tr>
+    <tr>
+      <td><div class="dot"></div></td>
+    </tr>
+    <tr>
+      <td><div class="dot"></div></td>
+    </tr>
+  </table>
+
+  <div class="slipfoot">
+    <span>{Petugas} : {VPETUGAS}</span>
+    <span>{Dicetak} : {NOW}</span>
+  </div>
+
+  <div class="sign"><strong><u>( {VDOKTER}{VDOKTER_TITLE2} )</u></strong></div>
+
+</div>
+
+
+<!-- end: slip_dokter_frc.html -->

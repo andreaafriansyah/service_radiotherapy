@@ -1,0 +1,74 @@
+<!-- start lap_penyakit_terbesar.html -->
+<div class="popwrap">
+  
+    <div class="general-container">
+
+        <FORM method="POST" action="?mod=laporan_penyakit_terbesar" name="frm" id="frm" class="forms">
+            <header>{Laporan Penyakit Terbesar}</header>
+            <div class="padding-10 form-bg">
+                <fieldset class="thd">
+                    <div>
+                        <label class="float-fix">{Periode_Tanggal}</label>
+                        <input type="text" class="float" style="width: 20%;" name="tgl1" id="tgl1" size="20" maxlength="10" readonly="readonly" value="{tgl1}" /> 
+                        <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+                        <span class="float append text" style="border-right: none;"> Sampai Dengan </span>
+                        <input type="text" class="float" style="width: 20%;" name="tgl2" id="tgl2" size="20" maxlength="10" readonly="readonly" value="{tgl2}" /> 
+                        <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl2', 'dd-mm-y')"></span>
+                    </div>
+                </fieldset>
+                <fieldset class="thd">
+                    <div>
+                        <label>{Departement}</label>
+                        {VDEPT}
+                    </div>
+                </fieldset>
+                <fieldset class="thd">
+                    <div>
+                        <label>Sort By</label>
+                        <select name="sort" >
+                            <option value="diagnosa_name">Diagnosa</option> 
+                            <option value="jml">Jumlah</option> 
+                            <option value="kode">Kode ICD</option> 
+                        </select> 
+                    </div>
+                </fieldset>
+            </div>
+            <footer>
+                <input class="btn btn-default" type="button" name="button"  value="{Tutup}" onclick="window.close();" />
+                <input class="btn btn-primary" name="tampil_button" type="submit"  value=" {Tampil} " > 
+            </footer>
+        </FORM>
+
+        <table width="100%" class="typ1">
+            <thead>
+                <tr align="center"> 
+                    <th  width="5%" height="24" widtd="12%" >No</th>
+                    <th >Code</th>
+                    <th >{Diagnosa}</th>
+                    <th  width="9%">{Jumlah} </th>
+                </tr>
+            </thead>
+            <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+                <tr > 
+                    <td align="center">{VNO}</td>
+                    <td width="6%" align="center">{VICD}</td>
+                    <td width="38%">{VICDNAME}</td>
+                    <td align="right">{VJUMLAH}&nbsp;</td>
+                </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+            </tbody>
+            <tfoot>
+                <tr > 
+                    <td colspan="3" align="right"><i>{Total}</i></td>
+                    <td align="right">{Vtotal}&nbsp;</td>
+                </tr>
+            </tfoot>
+        </table>
+        <!--<br>
+        {SAVE_TO_EXCEL}
+        -->
+    </div>
+
+</div>
+<!-- End lap_penyakit_terbesar.html -->

@@ -1,0 +1,108 @@
+<!--Begin mcu_paru_print.html-->
+<style>
+    span.dots     { float: right; }
+</style>
+<style media="print">
+    @page { margin: .5cm; margin-top: 3.5cm; padding: 0; }
+  body { margin: 0; padding: 0;  }
+  body #previews { margin: 0; padding: 0; }
+</style>
+
+    <!-- B: Functions -->
+    <div id="functions">
+        <ul>
+            <li><a href="#" onClick="window.print();">Cetak</a></li>
+            <li><a href="#" onClick="window.close();">Tutup</a></li>
+        </ul>
+    </div>
+    <!-- E: Functions -->
+    
+
+<!-- B: Print Render -->
+
+<div id="previews">
+    
+
+  <h2 class="bdr">
+      <span class="rgt"><span class="til">Nomor RM</span><span>{VNOREKMED}</span></span>
+      Pemeriksaan Paru
+      <span>Pulmonary Examination</span>
+  </h2>
+
+  <table width="100%" class="sml pad">
+    <tr><td width="30%"><strong>{Berat_badan}</strong></td><td>{VCOL[1]} Kg</td></tr>
+    <tr><td><strong>{Tinggi_badan}</strong></td><td>{VCOL[2]} Cm</td></tr>
+    <tr><td><strong>{Ket_klinik}</strong></td><td>{VCOL[3]}</td></tr>
+  </table>
+  <br/>
+  <table width="100%" class="sml pad">
+    <tr style="text-transform: uppercase;"><td width="30%" align='left'><strong><!-- {Hasil_periksa} --></strong></td>
+        <td width="23.33%" align='center'><strong>{Meas}</strong></td>
+        <td width="23.33%" align='center'><strong>{PR}</strong></td>
+        <td align='center'><strong>{PPR}</strong></td>
+    </tr>
+    <tr>
+      <td><strong>{VHASIL_1}</strong></td>
+      <td align='center'>{VCOL[4]}</td>
+      <td align='center'>{VCOL[12]}</td>
+      <td align='center'>{VCOL[20]}</td>
+    </tr>
+    <tr>
+      <td><strong>{VHASIL_2}</strong></td>
+      <td align='center'>{VCOL[5]}</td>
+      <td align='center'>{VCOL[13]}</td>
+      <td align='center'>{VCOL[21]}</td>
+    </tr>
+    <tr>
+      <td><strong>{VHASIL_3}</strong></td>
+      <td align='center'>{VCOL[6]}</td>
+      <td align='center'>{VCOL[14]}</td>
+      <td align='center'>{VCOL[22]}</td>
+    </tr>
+    <tr>
+      <td><strong>{VHASIL_4}</strong></td>
+      <td align='center'>{VCOL[7]}</td>
+      <td align='center'>{VCOL[15]}</td>
+      <td align='center'>{VCOL[23]}</td>
+    </tr>
+    <tr>
+      <td><strong>{VHASIL_5}</strong></td>
+      <td align='center'>{VCOL[8]}</td>
+      <td align='center'>{VCOL[16]}</td>
+      <td align='center'>{VCOL[24]}</td>
+    </tr>
+    <tr>
+      <td><strong>{VHASIL_6}</strong></td>
+      <td align='center'>{VCOL[9]}</td>
+      <td align='center'>{VCOL[17]}</td>
+      <td align='center'>{VCOL[25]}</td>
+    </tr>
+    <tr>
+      <td><strong>{VHASIL_7}</strong></td>
+      <td align='center'>{VCOL[10]}</td>
+      <td align='center'>{VCOL[18]}</td>
+      <td align='center'>{VCOL[26]}</td>
+    </tr>
+    <tr>
+      <td><strong>{VHASIL_8}</strong></td>
+      <td align='center'>{VCOL[11]}</td>
+      <td align='center'>{VCOL[19]}</td>
+      <td align='center'>{VCOL[27]}</td>
+    </tr>
+  </table>
+  <br/>
+  <table width="100%" class="sml pad">
+    <tr>
+      <td width="30%"><strong>{Kesan}</strong></td>
+      <td>
+          {ISIAN}
+          <label style='{DISPLAY1}'>{STAT}</label>
+          <label style='{DISPLAY2}'>{STAT2}</label>
+      </td>
+    </tr>
+    <tr><td><strong>{Anjuran}</strong></td><td>{VCOL[28]}</td></tr>
+  </table>
+
+</div>
+<!-- E: Print Render -->
+<!--end mcu_faal_paru.html-->

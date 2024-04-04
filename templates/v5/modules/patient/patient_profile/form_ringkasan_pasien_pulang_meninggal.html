@@ -1,0 +1,1805 @@
+<style type="text/css">
+    .fb-render
+    {
+        margin: auto;
+        max-width: 1280px;
+    }
+
+    fieldset { border-top: none !important; }
+    table tr td { border-top: none !important; }
+    .biru { background: #A9C1FA; font-weight: bold; vertical-align: middle !important; text-transform: uppercase; }
+    .head { background: #FFF; font-weight: bold; vertical-align: middle !important; }
+    .tengah { text-align: center; vertical-align: middle !important; }
+    .tengah2 { text-align: center; }
+    .margin-left-25 { margin-left: 25px !important; }
+</style>
+
+<div class="row">
+    <section id="widget-grid">
+        <div class="col-sm-12" style="margin: 10px 0;">
+            <div class="col-xs-12 col-sm-2 no-padding">
+                <div class="side-nav no-padding">
+                    {NAV}
+                </div>
+            </div>
+
+            <!-- NEW COL START -->
+            <div class="col-xs-12 col-sm-10">
+                {PROFILE_HEADER}
+
+                <div class="row">
+                    <div class="col-xs-12 col-sm-12 col-lg12"></div>
+                </div>
+
+                <section id="widget-grid">
+                    <!-- row -->
+                    <div class="row">
+                        <div class="col-xs-12 col-sm-12 col-md-12 col-lg-12">
+                            <div id="myTabContent1" class="tab-content clear">
+                                <!-- Upload Dokumen -->
+                                <div class="tab-pane fade in active" id="Upl">
+                                    <ul class="reslist" id="idUpl">
+                                        <div class="jarviswidget clear" id="wid-id-0">
+                                            <header>
+                                                <span class="widget-icon"><i class="fa fa-user"></i></span>
+                                                <h2>{{Ringkasan Pasien Pulang Meninggal}}</h2>
+                                            </header>
+
+                                            <div id="fb" class="fb-render">
+                                                <div class="row padding-10">
+                                                    <div class="jarviswidget jarviswidget-color-blueDark" id="wid-id-0" data-widget-editbutton="false">
+                                                        <header>
+                                                            <h2></h2>
+                                                        </header>
+
+                                                        <div class="widget-body">
+                                                            <form class="smart-form" id="FormRingkasanPulangDead">
+                                                                <div class="text-right">
+                                                                    <ul class="pagination">
+                                                                        <li>
+                                                                            <a href="javascript:void(0);">Page</a>
+                                                                        </li>
+                                                                        <li class="active" myid="li_page_1">
+                                                                            <a href="javascript:NextPage(1);">1</a>
+                                                                        </li>
+                                                                        <li myid="li_page_2">
+                                                                            <a href="javascript:NextPage(2);">2</a>
+                                                                        </li>
+                                                                    </ul>
+                                                                </div>
+
+                                                                <fieldset id="dokumen_page_1">
+                                                                    <div class="row">
+                                                                        <section class="col col-1">
+                                                                            <label class="label">Bulan</label>
+                                                                            <label class="select">
+                                                                                <select type="select" name="bulan1" id="bulan1">
+                                                                                    {OPT_MONTH}
+                                                                                </select>
+
+                                                                                <i></i>
+                                                                            </label>
+                                                                        </section>
+
+                                                                        <section class="col col-2">
+                                                                            <label class="label">Tahun</label>
+                                                                            <label class="select">
+                                                                                <select type="select" name="tahun1" id="tahun1">
+                                                                                    {OPT_YEAR}
+                                                                                </select>
+
+                                                                                <i></i>
+                                                                            </label>
+                                                                        </section>
+
+                                                                        <section class="col col-4">
+                                                                            <label class="label">Nama Rumah Sakit</label>
+                                                                            <label class="input">
+                                                                                <input type="text" name="nama_rs1" id="nama_rs1" readonly="" />
+                                                                            </label>
+                                                                        </section>
+
+                                                                        <section class="col col-4">
+                                                                            <label class="label">Kode Rumah Sakit</label>
+                                                                            <label class="input">
+                                                                                <input type="text" name="kode_rs1" id="kode_rs1" readonly="" />
+                                                                            </label>
+                                                                        </section>
+                                                                    </div>
+
+                                                                    <div class="row">
+                                                                        <section class="col col-4">
+                                                                            <label class="label">No. Urut Pencatatan Kematian</label>
+                                                                            <label class="input">
+                                                                                <input type="text" name="no_urut_kematian1" id="no_urut_kematian1" readonly="" />
+                                                                            </label>
+                                                                        </section>
+
+                                                                        <section class="col col-4">
+                                                                            <label class="label">No. Rekam Medis</label>
+                                                                            <label class="input">
+                                                                                <input type="text" name="no_rm1" id="no_rm1" readonly="" />
+                                                                            </label>
+                                                                        </section>
+                                                                    </div>
+
+                                                                    <div class="row">
+                                                                        <section>
+                                                                            <table class="table table-hover">
+                                                                                <thead>
+                                                                                    <tr>
+                                                                                        <th>I. Identitas Jenazah</th>
+                                                                                    </tr>
+                                                                                </thead>
+                                                                            </table>
+                                                                        </section>
+
+                                                                        <section class="col col-4">
+                                                                            <label class="label">Nama Lengkap</label>
+                                                                            <label class="input">
+                                                                                <input type="text" name="nama_lengkap1" id="nama_lengkap1" readonly="" />
+                                                                            </label>
+                                                                        </section>
+
+                                                                        <section class="col col-4">
+                                                                            <label class="label">Nomor Induk Kependudukan (NIK)</label>
+                                                                            <label class="input">
+                                                                                <input type="text" name="nik1" id="nik1" readonly="" />
+                                                                            </label>
+                                                                        </section>
+
+                                                                        <section class="col col-4">
+                                                                            <label class="label">No. Kartu Keluarga</label>
+                                                                            <label class="input">
+                                                                                <input type="text" name="no_kk1" id="no_kk1"/>
+                                                                            </label>
+                                                                        </section>
+                                                                    </div>
+
+                                                                    <div class="row">
+                                                                        <section class="col col-3">
+                                                                            <label class="label">Jenis Kelamin</label>
+                                                                            <div class="inline-group">
+                                                                                <label class="checkbox">
+                                                                                    <input type="checkbox" name="jenis_kelamin1" value="m" />
+                                                                                    <i></i>Laki  - Laki
+                                                                                </label>
+
+                                                                                <label class="checkbox">
+                                                                                    <input type="checkbox" name="jenis_kelamin1" value="f" />
+                                                                                    <i></i>Perempuan
+                                                                                </label>
+                                                                            </div>
+                                                                        </section>
+
+                                                                        <section class="col col-3">
+                                                                            <label class="label">Tempat Lahir</label>
+                                                                            <label class="input">
+                                                                                <input type="text" name="tempat_lahir1" id="tempat_lahir1" readonly="" />
+                                                                            </label>
+                                                                        </section>
+
+                                                                        <section class="col col-3">
+                                                                            <label class="label">Tanggal Lahir</label>
+                                                                            <label class="input">
+                                                                                <input type="text" name="tgl_lahir1" id="tgl_lahir1" readonly="" />
+                                                                            </label>
+                                                                        </section>
+
+                                                                        <section class="col col-3">
+                                                                            <label class="label">Agama</label>
+                                                                            <label class="input">
+                                                                                <input type="text" name="agama1" id="agama1" readonly="" />
+                                                                            </label>
+                                                                        </section>
+                                                                    </div>
+
+                                                                    <section>
+                                                                        <label class="label">Alamat Tempat Tinggal</label>
+                                                                    </section>
+
+                                                                    <div class="row">
+                                                                        <section class="col col-9">
+                                                                            <label class="label">Jalan / Gang</label>
+                                                                            <label class="input">
+                                                                                <input type="text" name="jalan_rumah1" id="jalan_rumah1" readonly="" />
+                                                                            </label>
+                                                                        </section>
+
+                                                                        <section class="col col-3">
+                                                                            <label class="label">Kelurahan / Desa</label>
+                                                                            <label class="input">
+                                                                                <input type="text" name="kelurahan_rumah1" id="kelurahan_rumah1" readonly="" />
+                                                                            </label>
+                                                                        </section>
+                                                                    </div>
+
+                                                                    <div class="row">
+                                                                        <section class="col col-3">
+                                                                            <label class="label">Kecamatan</label>
+                                                                            <label class="input">
+                                                                                <input type="text" name="kecamatan_rumah1" id="kecamatan_rumah1" readonly="" />
+                                                                            </label>
+                                                                        </section>
+
+                                                                        <section class="col col-3">
+                                                                            <label class="label">Kota / Kab</label>
+                                                                            <label class="input">
+                                                                                <input type="text" name="kota_rumah1" id="kota_rumah1" readonly="" />
+                                                                            </label>
+                                                                        </section>
+
+                                                                        <section class="col col-3">
+                                                                            <label class="label">Kode Pos</label>
+                                                                            <label class="input">
+                                                                                <input type="text" name="kode_pos_rumah1" id="kode_pos_rumah1" readonly="" />
+                                                                            </label>
+                                                                        </section>
+
+                                                                        <section class="col col-3">
+                                                                            <label class="label">Telp</label>
+                                                                            <label class="input">
+                                                                                <input type="text" name="telp_rumah1" id="telp_rumah1" readonly="" />
+                                                                            </label>
+                                                                        </section>
+                                                                    </div>
+
+                                                                    <div class="row">
+                                                                        <section class="col col-4">
+                                                                            <label class="label">Status Kependudukan</label>
+                                                                        </section>
+
+                                                                        <section class="col col-8">
+                                                                            <div class="row">
+                                                                                <div class="col col-4">
+                                                                                    <label class="checkbox">
+                                                                                        <input type="checkbox" name="status_kependudukan1" value="penduduk" onchange="SetCHK(this.name, this.value);" />
+                                                                                        <i></i>Penduduk
+                                                                                    </label>
+                                                                                </div>
+
+                                                                                <div class="col col-4">
+                                                                                    <label class="checkbox">
+                                                                                        <input type="checkbox" name="status_kependudukan1" value="bukan penduduk" onchange="SetCHK(this.name, this.value);" />
+                                                                                        <i></i>Bukan Penduduk
+                                                                                    </label>
+                                                                                </div>
+                                                                            </div>
+                                                                        </section>
+                                                                    </div>
+
+                                                                    <div class="row">
+                                                                        <section class="col col-4">
+                                                                            <label class="label">Hubungan Dengan Kepala Rumah Tangga</label>
+                                                                        </section>
+
+                                                                        <section class="col col-8">
+                                                                            <div class="row">
+                                                                                <div class="col col-4">
+                                                                                    <label class="checkbox">
+                                                                                        <input type="checkbox" name="hub_kep_rt1[]" id="hub_kep_rt1_1" value="kepala rumah tangga" />
+                                                                                        <i></i>1. Kepala Rumah Tangga
+                                                                                    </label>
+
+                                                                                    <label class="checkbox">
+                                                                                        <input type="checkbox" name="hub_kep_rt1[]" id="hub_kep_rt1_4" value="menantu" />
+                                                                                        <i></i>4. Menantu
+                                                                                    </label>
+
+                                                                                    <label class="checkbox">
+                                                                                        <input type="checkbox" name="hub_kep_rt1[]" id="hub_kep_rt1_7" value="famili lain" />
+                                                                                        <i></i>7. Famili Lain
+                                                                                    </label>
+                                                                                </div>
+
+                                                                                <div class="col col-4">
+                                                                                    <label class="checkbox">
+                                                                                        <input type="checkbox" name="hub_kep_rt1[]" id="hub_kep_rt1_2" value="suami / isteri" />
+                                                                                        <i></i>2. Suami / Isteri
+                                                                                    </label>
+
+                                                                                    <label class="checkbox">
+                                                                                        <input type="checkbox" name="hub_kep_rt1[]" id="hub_kep_rt1_5" value="cucu" />
+                                                                                        <i></i>5. Cucu
+                                                                                    </label>
+
+                                                                                    <label class="checkbox">
+                                                                                        <input type="checkbox" name="hub_kep_rt1[]" id="hub_kep_rt1_8" value="pembantu rumah tangga" />
+                                                                                        <i></i>8. Pembantu Rumah Tangga
+                                                                                    </label>
+                                                                                </div>
+
+                                                                                <div class="col col-4">
+                                                                                    <label class="checkbox">
+                                                                                        <input type="checkbox" name="hub_kep_rt1[]" id="hub_kep_rt1_3" value="anak" />
+                                                                                        <i></i>3. Anak
+                                                                                    </label>
+
+                                                                                    <label class="checkbox">
+                                                                                        <input type="checkbox" name="hub_kep_rt1[]" id="hub_kep_rt1_6" value="orang tua / mertua" />
+                                                                                        <i></i>6. Orang Tua / Mertua
+                                                                                    </label>
+
+                                                                                    <label class="checkbox">
+                                                                                        <input type="checkbox" name="hub_kep_rt1[]" id="hub_kep_rt1_9" value="lainnya" />
+                                                                                        <i></i>9. Lainnya
+                                                                                    </label>
+                                                                                </div>
+                                                                            </div>
+                                                                        </section>
+                                                                    </div>
+
+                                                                    <div class="row">
+                                                                        <section class="col col-2">
+                                                                            <label class="label">Tanggal Meninggal</label>
+                                                                            <label class="input" style="width: 150px;">
+                                                                                <i class="icon-append fa fa-calendar"></i>
+                                                                                <input type="text" name="tgl_dead1" id="tgl_dead1" class="datepicker input-sm" data-dateformat="dd-mm-yy" readonly="" />
+                                                                            </label>
+                                                                        </section>
+
+                                                                        <section class="col col-2">
+                                                                            <label class="label">Jam Meninggal</label>
+                                                                            <label class="input" style="width: 90px;">
+                                                                                <i class="icon-append fa fa-clock-o"></i>
+                                                                                <input type="text" name="jam_dead1" id="jam_dead1" class="timepicker" readonly="" />
+                                                                            </label>
+                                                                        </section>
+
+                                                                        <section class="col col-2">
+                                                                            <label class="label">Umur Saat Meninggal</label>
+                                                                            <label class="input">
+                                                                                <input type="text" name="umur_dead1" id="umur_dead1"/>
+                                                                            </label>
+                                                                        </section>
+                                                                    </div>
+
+                                                                    <div class="row">
+                                                                        <section class="col col-4">
+                                                                            <label class="label">Tempat Meninggal</label>
+                                                                        </section>
+
+                                                                        <section class="col col-8">
+                                                                            <div class="row">
+                                                                                <div class="col col-4">
+                                                                                    <label class="checkbox">
+                                                                                        <input type="checkbox" name="dead_place1" id="dead_place1_1" value="rumah sakit" onchange="SetCHK(this.name, this.value); showText(1, 'dead_place1_5', this.name);" />
+                                                                                        <i></i>1. Rumah Sakit
+                                                                                    </label>
+
+                                                                                    <label class="checkbox">
+                                                                                        <input type="checkbox" name="dead_place1" id="dead_place1_2" value="puskesmas" onchange="SetCHK(this.name, this.value); showText(1, 'dead_place1_5', this.name);" />
+                                                                                        <i></i>2. Puskesmas
+                                                                                    </label>
+
+                                                                                    <label class="checkbox">
+                                                                                        <input type="checkbox" name="dead_place1" id="dead_place1_3" value="rumah bersalin" onchange="SetCHK(this.name, this.value); showText(1, 'dead_place1_5', this.name);" />
+                                                                                        <i></i>3. Rumah Bersalin
+                                                                                    </label>
+                                                                                </div>
+
+                                                                                <div class="col col-8">
+                                                                                    <label class="checkbox">
+                                                                                        <input type="checkbox" name="dead_place1" id="dead_place1_4" value="rumah tempat tinggal" onchange="SetCHK(this.name, this.value); showText(1, 'dead_place1_5', this.name);" />
+                                                                                        <i></i>4. Rumah Tempat Tinggal
+                                                                                    </label>
+
+                                                                                    <label class="checkbox">
+                                                                                        <input type="checkbox" name="dead_place1" id="dead_place1_5" value="lainnya" onchange="SetCHK(this.name, this.value); showText(1, this.id, this.name);" />
+                                                                                        <i></i>5. Lainnya (<font style="font-weight: bold; font-style: italic;">Termasuk meninggal di perjalanan / DoA</font>)
+                                                                                    </label>
+
+                                                                                    <label class="input" data-name="dead_place1">
+                                                                                        <input type="text" name="dead_place1_5_txt" id="dead_place1_5_txt" />
+                                                                                    </label>
+                                                                                </div>
+                                                                            </div>
+                                                                        </section>
+                                                                    </div>
+
+                                                                    <section>
+                                                                        <table class="table table-hover">
+                                                                            <thead>
+                                                                                <tr>
+                                                                                    <th>II. Keterangan Khusus Kasus Kematian di Rumah atau Lainnya (<i>Termasuk DoA</i>)</th>
+                                                                                </tr>
+                                                                            </thead>
+                                                                        </table>
+                                                                    </section>
+
+                                                                    <div class="row">
+                                                                        <section class="col col-7">
+                                                                            <label class="label">Status Jenazah</label>
+                                                                            <div class="inline-group">
+                                                                                <label class="checkbox">
+                                                                                    <input type="checkbox" name="status_jenazah1" value="belum dimakamkan" onchange="SetCHK(this.name, this.value); showText(1, 'status_jenazah1_2', this.name);" />
+                                                                                    <i></i>Belum Dimakamkan / Belum dikremasi
+                                                                                </label>
+
+                                                                                <label class="checkbox">
+                                                                                    <input type="checkbox" name="status_jenazah1" id="status_jenazah1_2" value="telah dimakamkan" onchange="SetCHK(this.name, this.value); showText(1, this.id, this.name);" />
+                                                                                    <i></i>Telah Dimakamkan / Telah dikremasi
+                                                                                </label>
+                                                                            </div>
+                                                                        </section>
+
+                                                                        <section class="col col-5" data-name="status_jenazah1">
+                                                                            <label class="label">Waktu Status Jenazah</label>
+                                                                            <label class="input" style="width: 150px;">
+                                                                                <i class="icon-append fa fa-calendar"></i>
+                                                                                <input type="text" name="waktu_status_jenazah1" id="waktu_status_jenazah1" class="datepicker input-sm" data-dateformat="dd-mm-yy" readonly="" />
+                                                                            </label>
+                                                                        </section>
+                                                                    </div>
+
+                                                                    <div class="row">
+                                                                        <section class="col col-4">
+                                                                            <label class="label">Nama Pemeriksa Jenazah</label>
+                                                                            <label class="input">
+                                                                                <input type="text" name="pemeriksa_jenazah1" id="pemeriksa_jenazah1" />
+                                                                            </label>
+                                                                        </section>
+
+                                                                        <section class="col col-4">
+                                                                            <label class="label">Kualifikasi Pemeriksa</label>
+                                                                            <div class="inline-group">
+                                                                                <label class="checkbox">
+                                                                                    <input type="checkbox" name="kualifikasi_pemeriksa1" value="medis" onchange="SetCHK(this.name, this.value);" />
+                                                                                    <i></i>Medis
+                                                                                </label>
+
+                                                                                <label class="checkbox">
+                                                                                    <input type="checkbox" name="kualifikasi_pemeriksa1" value="paramedis" onchange="SetCHK(this.name, this.value);" />
+                                                                                    <i></i>Paramedis
+                                                                                </label>
+                                                                            </div>
+                                                                        </section>
+                                                                    </div>
+
+                                                                    <div class="row">
+                                                                        <section class="col col-3">
+                                                                            <label class="label">Waktu Pemeriksa Jenazah</label>
+                                                                            <label class="input" style="width: 150px;">
+                                                                                <i class="icon-append fa fa-calendar"></i>
+                                                                                <input type="text" name="waktu_pemeriksaan_jenazah1" id="waktu_pemeriksaan_jenazah1" class="datepicker input-sm" data-dateformat="dd-mm-yy" readonly="" />
+                                                                            </label>
+                                                                        </section>
+
+                                                                        <section class="col col-2">
+                                                                            <label class="label">Pukul</label>
+                                                                            <label class="input" style="width: 90px;">
+                                                                                <i class="icon-append fa fa-clock-o"></i>
+                                                                                <input type="text" name="jam_periksa_jenazah1" id="jam_periksa_jenazah1" class="timepicker" readonly="" />
+                                                                            </label>
+                                                                        </section>
+                                                                    </div>
+
+                                                                    <section>
+                                                                        <table class="table table-hover">
+                                                                            <thead>
+                                                                                <tr>
+                                                                                    <th>III. Penyebab Kematian</th>
+                                                                                </tr>
+                                                                            </thead>
+                                                                        </table>
+                                                                    </section>
+
+                                                                    <section>
+                                                                        <label class="label">
+                                                                            Dasar Diagnosis
+                                                                            (<font style="font-weight: bold; font-style: italic;">Dapat lebih dari satu</font>)
+                                                                        </label>
+                                                                        <div class="row">
+                                                                            <div class="col col-4">
+                                                                                <label class="checkbox">
+                                                                                    <input type="checkbox" name="dasar_diagnosis1[]" value="rekam medis" />
+                                                                                    <i></i>Rekam Medis
+                                                                                </label>
+
+                                                                                <label class="checkbox">
+                                                                                    <input type="checkbox" name="dasar_diagnosis1[]" value="autopsi medis" />
+                                                                                    <i></i>Autopsi Medis
+                                                                                </label>
+                                                                            </div>
+
+                                                                            <div class="col col-4">
+                                                                                <label class="checkbox">
+                                                                                    <input type="checkbox" name="dasar_diagnosis1[]" value="pemeriksaan luar jenazah" />
+                                                                                    <i></i>Pemeriksaan Luar Jenazah
+                                                                                </label>
+
+                                                                                <label class="checkbox">
+                                                                                    <input type="checkbox" name="dasar_diagnosis1[]" value="autopsi verbal" />
+                                                                                    <i></i>Autopsi Verbal
+                                                                                </label>
+                                                                            </div>
+
+                                                                            <div class="col col-4">
+                                                                                <label class="checkbox">
+                                                                                    <input type="checkbox" name="dasar_diagnosis1[]" value="autopsi forensik" />
+                                                                                    <i></i>Autopsi Forensik
+                                                                                </label>
+                                                                            </div>
+                                                                        </div>
+
+                                                                        <div class="row">
+                                                                            <label class="checkbox"></label>
+
+                                                                            <div class="col col-4">
+                                                                                <label class="checkbox">
+                                                                                    <input type="checkbox" name="dasar_diagnosis1[]" id="dasar_diagnosis_lain1" value="surat keterangan lainnya" onchange="showText(2, 'dasar_diagnosis1', 'dasar_diagnosis_lain_txt1', this.value);" />
+                                                                                    <i></i>Surat Keterangan Lainnya
+                                                                                </label>
+                                                                            </div>
+
+                                                                            <div class="col col-8">
+                                                                                <label class="input">
+                                                                                    <input type="text" name="dasar_diagnosis_lain_txt1" id="dasar_diagnosis_lain_txt1" />
+                                                                                </label>
+                                                                            </div>
+                                                                        </div>
+                                                                    </section>
+
+                                                                    <section>
+                                                                        <label class="label">
+                                                                            Kelompok Penyebab Kematian
+                                                                            (<font style="font-weight: bold; font-style: italic;">Lingkari Salah Satu</font>)
+                                                                        </label>
+                                                                        <div class="row">
+                                                                            <div class="col col-8">
+                                                                                <label class="label text-center"><b>PENYAKIT / GANGGUAN</b></label>
+                                                                            </div>
+
+                                                                            <div class="col col-4">
+                                                                                <label class="label text-center"><b>CEDERA **)</b></label>
+                                                                            </div>
+                                                                        </div>
+
+                                                                        <div class="row">
+                                                                            <div class="col col-3">
+                                                                                <label class="checkbox">
+                                                                                    <input type="checkbox" name="kelompok_penyebab_kematian1" value="penyakit khusus" onchange="SetCHK(this.name, this.value);" />
+                                                                                    <i></i><b>Penyakit Khusus *)</b>
+                                                                                </label>
+
+                                                                                <label class="checkbox">
+                                                                                    <input type="checkbox" name="kelompok_penyebab_kematian1" value="penyakit menular" onchange="SetCHK(this.name, this.value);" />
+                                                                                    <i></i><b>Penyakit Menular</b>
+                                                                                </label>
+
+                                                                                <label class="checkbox">
+                                                                                    <input type="checkbox" name="kelompok_penyebab_kematian1" value="penyakit tidak menular" onchange="SetCHK(this.name, this.value);" />
+                                                                                    <i></i><b>Penyakit Tidak Menular</b>
+                                                                                </label>
+                                                                            </div>
+
+                                                                            <div class="col col-5">
+                                                                                <label class="checkbox">
+                                                                                    <input type="checkbox" name="kelompok_penyebab_kematian1" value="gangguan maternal" onchange="SetCHK(this.name, this.value);" />
+                                                                                    <i></i><b>Gangguan Maternal (Kehamilan / Persalinan / Nifas)</b>
+                                                                                </label>
+
+                                                                                <label class="checkbox">
+                                                                                    <input type="checkbox" name="kelompok_penyebab_kematian1" value="gangguan perinatal" onchange="SetCHK(this.name, this.value);" />
+                                                                                    <i></i><b>Gangguan Perinatal (0 - 6 Hari)</b>
+                                                                                </label>
+
+                                                                                <label class="checkbox">
+                                                                                    <input type="checkbox" name="kelompok_penyebab_kematian1" value="gejala, tanda dan kondisi lainnya" onchange="SetCHK(this.name, this.value);" />
+                                                                                    <i></i><b>Gejala, Tanda dan Kondisi Lainnya</b>
+                                                                                </label>
+                                                                            </div>
+
+                                                                            <div class="col col-4">
+                                                                                <label class="checkbox">
+                                                                                    <input type="checkbox" name="kelompok_penyebab_kematian1" value="cedera kecelakaan lalu lintas" onchange="SetCHK(this.name, this.value);" />
+                                                                                    <i></i><b>Cedera Kecelakaan Lalu Lintas</b>
+                                                                                </label>
+
+                                                                                <label class="checkbox">
+                                                                                    <input type="checkbox" name="kelompok_penyebab_kematian1" value="cedera kecelakaan kerja" onchange="SetCHK(this.name, this.value);" />
+                                                                                    <i></i><b>Cedera Kecelakaan Kerja</b>
+                                                                                </label>
+
+                                                                                <label class="checkbox">
+                                                                                    <input type="checkbox" name="kelompok_penyebab_kematian1" value="cedera lainnya" onchange="SetCHK(this.name, this.value);" />
+                                                                                    <i></i><b>Cedera Lainnya</b>
+                                                                                </label>
+                                                                            </div>
+                                                                        </div>
+                                                                    </section>
+
+                                                                    <div class="row">
+                                                                        <section class="col col-4">
+                                                                            <label class="label">&nbsp;</label>
+                                                                        </section>
+
+                                                                        <section class="col col-4">
+                                                                            <label class="label">&nbsp;</label>
+                                                                        </section>
+
+                                                                        <section class="col col-2">
+                                                                            <label class="label">&nbsp;</label>
+                                                                            <label class="input pull-right">
+                                                                                <input type="text" name="tempat_document1" id="tempat_document1" readonly="" />
+                                                                            </label>
+                                                                        </section>
+
+                                                                        <section class="col col-2">
+                                                                            <label class="label">&nbsp;</label>
+                                                                            <label class="input pull-right" style="width: 150px;">
+                                                                                <i class="icon-append fa fa-calendar"></i>
+                                                                                <input type="text" name="tgl_document1" id="tgl_document1" class="datepicker input-sm" data-dateformat="dd-mm-yy" readonly="" />
+                                                                            </label>
+                                                                        </section>
+                                                                    </div>
+
+                                                                    <div class="row">
+                                                                        <section class="col col-4">
+                                                                            <label class="label text-center">Pihak Yang Menerima,</label>
+                                                                            <label class="input">
+                                                                                <input type="text" name="pihak_menerima1" id="pihak_menerima1" />
+                                                                            </label>
+                                                                        </section>
+
+                                                                        <section class="col col-4">&nbsp;</section>
+
+                                                                        <section class="col col-4">
+                                                                            <label class="label text-center">Dokter Yang Menerangkan,</label>
+                                                                            <label class="select">
+                                                                                <select type="select" name="dokter_menerangkan1" id="dokter_menerangkan1">
+                                                                                    <option></option>
+                                                                                    {OPT_DOCTOR}
+                                                                                </select>
+
+                                                                                <i></i>
+                                                                            </label>
+                                                                        </section>
+                                                                    </div>
+                                                                </fieldset>
+
+                                                                <fieldset id="dokumen_page_2">
+                                                                    <div class="row">
+                                                                        <section class="col col-1">
+                                                                            <label class="label">Bulan</label>
+                                                                            <label class="select">
+                                                                                <select type="select" name="bulan2" id="bulan2">
+                                                                                    {OPT_MONTH}
+                                                                                </select>
+
+                                                                                <i></i>
+                                                                            </label>
+                                                                        </section>
+
+                                                                        <section class="col col-2">
+                                                                            <label class="label">Tahun</label>
+                                                                            <label class="select">
+                                                                                <select type="select" name="tahun2" id="tahun2">
+                                                                                    {OPT_YEAR}
+                                                                                </select>
+
+                                                                                <i></i>
+                                                                            </label>
+                                                                        </section>
+
+                                                                        <section class="col col-4">
+                                                                            <label class="label">Nama Rumah Sakit</label>
+                                                                            <label class="input">
+                                                                                <input type="text" name="nama_rs2" id="nama_rs2" readonly="" />
+                                                                            </label>
+                                                                        </section>
+
+                                                                        <section class="col col-4">
+                                                                            <label class="label">Kode Rumah Sakit</label>
+                                                                            <label class="input">
+                                                                                <input type="text" name="kode_rs2" id="kode_rs2" readonly="" />
+                                                                            </label>
+                                                                        </section>
+                                                                    </div>
+
+                                                                    <div class="row">
+                                                                        <section class="col col-4">
+                                                                            <label class="label">No. Urut Pencatatan Kematian</label>
+                                                                            <label class="input">
+                                                                                <input type="text" name="no_urut_kematian2" id="no_urut_kematian2" readonly="" />
+                                                                            </label>
+                                                                        </section>
+
+                                                                        <section class="col col-4">
+                                                                            <label class="label">No. Rekam Medis</label>
+                                                                            <label class="input">
+                                                                                <input type="text" name="no_rm2" id="no_rm2" readonly="" />
+                                                                            </label>
+                                                                        </section>
+                                                                    </div>
+
+                                                                    <div class="row">
+                                                                        <section>
+                                                                            <table class="table table-hover">
+                                                                                <thead>
+                                                                                    <tr>
+                                                                                        <th>I. Identitas Jenazah</th>
+                                                                                    </tr>
+                                                                                </thead>
+                                                                            </table>
+                                                                        </section>
+
+                                                                        <section class="col col-4">
+                                                                            <label class="label">Nama Lengkap</label>
+                                                                            <label class="input">
+                                                                                <input type="text" name="nama_lengkap2" id="nama_lengkap2" readonly="" />
+                                                                            </label>
+                                                                        </section>
+
+                                                                        <section class="col col-4">
+                                                                            <label class="label">Nomor Induk Kependudukan (NIK)</label>
+                                                                            <label class="input">
+                                                                                <input type="text" name="nik2" id="nik2" readonly="" />
+                                                                            </label>
+                                                                        </section>
+
+                                                                        <section class="col col-4">
+                                                                            <label class="label">No. Kartu Keluarga</label>
+                                                                            <label class="input">
+                                                                                <input type="text" name="no_kk2" id="no_kk2"/>
+                                                                            </label>
+                                                                        </section>
+                                                                    </div>
+
+                                                                    <div class="row">
+                                                                        <section class="col col-3">
+                                                                            <label class="label">Jenis Kelamin</label>
+                                                                            <div class="inline-group">
+                                                                                <label class="checkbox">
+                                                                                    <input type="checkbox" name="jenis_kelamin2" value="m" />
+                                                                                    <i></i>Laki  - Laki
+                                                                                </label>
+
+                                                                                <label class="checkbox">
+                                                                                    <input type="checkbox" name="jenis_kelamin2" value="f" />
+                                                                                    <i></i>Perempuan
+                                                                                </label>
+                                                                            </div>
+                                                                        </section>
+
+                                                                        <section class="col col-3">
+                                                                            <label class="label">Tempat Lahir</label>
+                                                                            <label class="input">
+                                                                                <input type="text" name="tempat_lahir2" id="tempat_lahir2" readonly="" />
+                                                                            </label>
+                                                                        </section>
+
+                                                                        <section class="col col-3">
+                                                                            <label class="label">Tanggal Lahir</label>
+                                                                            <label class="input">
+                                                                                <input type="text" name="tgl_lahir2" id="tgl_lahir2" readonly="" />
+                                                                            </label>
+                                                                        </section>
+
+                                                                        <section class="col col-3">
+                                                                            <label class="label">Agama</label>
+                                                                            <label class="input">
+                                                                                <input type="text" name="agama2" id="agama2" readonly="" />
+                                                                            </label>
+                                                                        </section>
+                                                                    </div>
+
+                                                                    <section>
+                                                                        <label class="label">Alamat Tempat Tinggal</label>
+                                                                    </section>
+
+                                                                    <div class="row">
+                                                                        <section class="col col-9">
+                                                                            <label class="label">Jalan / Gang</label>
+                                                                            <label class="input">
+                                                                                <input type="text" name="jalan_rumah2" id="jalan_rumah2" readonly="" />
+                                                                            </label>
+                                                                        </section>
+
+                                                                        <section class="col col-3">
+                                                                            <label class="label">Kelurahan / Desa</label>
+                                                                            <label class="input">
+                                                                                <input type="text" name="kelurahan_rumah2" id="kelurahan_rumah2" readonly="" />
+                                                                            </label>
+                                                                        </section>
+                                                                    </div>
+
+                                                                    <div class="row">
+                                                                        <section class="col col-3">
+                                                                            <label class="label">Kecamatan</label>
+                                                                            <label class="input">
+                                                                                <input type="text" name="kecamatan_rumah2" id="kecamatan_rumah2" readonly="" />
+                                                                            </label>
+                                                                        </section>
+
+                                                                        <section class="col col-3">
+                                                                            <label class="label">Kota / Kab</label>
+                                                                            <label class="input">
+                                                                                <input type="text" name="kota_rumah2" id="kota_rumah2" readonly="" />
+                                                                            </label>
+                                                                        </section>
+
+                                                                        <section class="col col-3">
+                                                                            <label class="label">Kode Pos</label>
+                                                                            <label class="input">
+                                                                                <input type="text" name="kode_pos_rumah2" id="kode_pos_rumah2" readonly="" />
+                                                                            </label>
+                                                                        </section>
+
+                                                                        <section class="col col-3">
+                                                                            <label class="label">Telp</label>
+                                                                            <label class="input">
+                                                                                <input type="text" name="telp_rumah2" id="telp_rumah2" readonly="" />
+                                                                            </label>
+                                                                        </section>
+                                                                    </div>
+
+                                                                    <div class="row">
+                                                                        <section class="col col-4">
+                                                                            <label class="label">Status Kependudukan</label>
+                                                                        </section>
+
+                                                                        <section class="col col-8">
+                                                                            <div class="row">
+                                                                                <div class="col col-4">
+                                                                                    <label class="checkbox">
+                                                                                        <input type="checkbox" name="status_kependudukan2" value="penduduk" onchange="SetCHK(this.name, this.value);" />
+                                                                                        <i></i>Penduduk
+                                                                                    </label>
+                                                                                </div>
+
+                                                                                <div class="col col-4">
+                                                                                    <label class="checkbox">
+                                                                                        <input type="checkbox" name="status_kependudukan2" value="bukan penduduk" onchange="SetCHK(this.name, this.value);" />
+                                                                                        <i></i>Bukan Penduduk
+                                                                                    </label>
+                                                                                </div>
+                                                                            </div>
+                                                                        </section>
+                                                                    </div>
+
+                                                                    <div class="row">
+                                                                        <section class="col col-4">
+                                                                            <label class="label">Hubungan Dengan Kepala Rumah Tangga</label>
+                                                                        </section>
+
+                                                                        <section class="col col-8">
+                                                                            <div class="row">
+                                                                                <div class="col col-4">
+                                                                                    <label class="checkbox">
+                                                                                        <input type="checkbox" name="hub_kep_rt2[]" id="hub_kep_rt2_1" value="kepala rumah tangga" />
+                                                                                        <i></i>1. Kepala Rumah Tangga
+                                                                                    </label>
+
+                                                                                    <label class="checkbox">
+                                                                                        <input type="checkbox" name="hub_kep_rt2[]" id="hub_kep_rt2_4" value="menantu" />
+                                                                                        <i></i>4. Menantu
+                                                                                    </label>
+
+                                                                                    <label class="checkbox">
+                                                                                        <input type="checkbox" name="hub_kep_rt2[]" id="hub_kep_rt2_7" value="famili lain" />
+                                                                                        <i></i>7. Famili Lain
+                                                                                    </label>
+                                                                                </div>
+
+                                                                                <div class="col col-4">
+                                                                                    <label class="checkbox">
+                                                                                        <input type="checkbox" name="hub_kep_rt2[]" id="hub_kep_rt2_2" value="suami / isteri" />
+                                                                                        <i></i>2. Suami / Isteri
+                                                                                    </label>
+
+                                                                                    <label class="checkbox">
+                                                                                        <input type="checkbox" name="hub_kep_rt2[]" id="hub_kep_rt2_5" value="cucu" />
+                                                                                        <i></i>5. Cucu
+                                                                                    </label>
+
+                                                                                    <label class="checkbox">
+                                                                                        <input type="checkbox" name="hub_kep_rt2[]" id="hub_kep_rt2_8" value="pembantu rumah tangga" />
+                                                                                        <i></i>8. Pembantu Rumah Tangga
+                                                                                    </label>
+                                                                                </div>
+
+                                                                                <div class="col col-4">
+                                                                                    <label class="checkbox">
+                                                                                        <input type="checkbox" name="hub_kep_rt2[]" id="hub_kep_rt2_3" value="anak" />
+                                                                                        <i></i>3. Anak
+                                                                                    </label>
+
+                                                                                    <label class="checkbox">
+                                                                                        <input type="checkbox" name="hub_kep_rt2[]" id="hub_kep_rt2_6" value="orang tua / mertua" />
+                                                                                        <i></i>6. Orang Tua / Mertua
+                                                                                    </label>
+
+                                                                                    <label class="checkbox">
+                                                                                        <input type="checkbox" name="hub_kep_rt2[]" id="hub_kep_rt2_9" value="lainnya" />
+                                                                                        <i></i>9. Lainnya
+                                                                                    </label>
+                                                                                </div>
+                                                                            </div>
+                                                                        </section>
+                                                                    </div>
+
+                                                                    <div class="row">
+                                                                        <section class="col col-2">
+                                                                            <label class="label">Tanggal Meninggal</label>
+                                                                            <label class="input" style="width: 150px;">
+                                                                                <i class="icon-append fa fa-calendar"></i>
+                                                                                <input type="text" name="tgl_dead2" id="tgl_dead2" class="datepicker input-sm" data-dateformat="dd-mm-yy" readonly="" />
+                                                                            </label>
+                                                                        </section>
+
+                                                                        <section class="col col-2">
+                                                                            <label class="label">Jam Meninggal</label>
+                                                                            <label class="input" style="width: 90px;">
+                                                                                <i class="icon-append fa fa-clock-o"></i>
+                                                                                <input type="text" name="jam_dead2" id="jam_dead2" class="timepicker" readonly="" />
+                                                                            </label>
+                                                                        </section>
+
+                                                                        <section class="col col-2">
+                                                                            <label class="label">Umur Saat Meninggal</label>
+                                                                            <label class="input">
+                                                                                <input type="text" name="umur_dead2" id="umur_dead2"/>
+                                                                            </label>
+                                                                        </section>
+                                                                    </div>
+
+                                                                    <div class="row">
+                                                                        <section class="col col-4">
+                                                                            <label class="label">Tempat Meninggal</label>
+                                                                        </section>
+
+                                                                        <section class="col col-8">
+                                                                            <div class="row">
+                                                                                <div class="col col-4">
+                                                                                    <label class="checkbox">
+                                                                                        <input type="checkbox" name="dead_place2" id="dead_place2_1" value="rumah sakit" onchange="SetCHK(this.name, this.value); showText(1, 'dead_place2_5', this.name);" />
+                                                                                        <i></i>1. Rumah Sakit
+                                                                                    </label>
+
+                                                                                    <label class="checkbox">
+                                                                                        <input type="checkbox" name="dead_place2" id="dead_place2_2" value="puskesmas" onchange="SetCHK(this.name, this.value); showText(1, 'dead_place2_5', this.name);" />
+                                                                                        <i></i>2. Puskesmas
+                                                                                    </label>
+
+                                                                                    <label class="checkbox">
+                                                                                        <input type="checkbox" name="dead_place2" id="dead_place2_3" value="rumah bersalin" onchange="SetCHK(this.name, this.value); showText(1, 'dead_place2_5', this.name);" />
+                                                                                        <i></i>3. Rumah Bersalin
+                                                                                    </label>
+                                                                                </div>
+
+                                                                                <div class="col col-8">
+                                                                                    <label class="checkbox">
+                                                                                        <input type="checkbox" name="dead_place2" id="dead_place2_4" value="rumah tempat tinggal" onchange="SetCHK(this.name, this.value); showText(1, 'dead_place2_5', this.name);" />
+                                                                                        <i></i>4. Rumah Tempat Tinggal
+                                                                                    </label>
+
+                                                                                    <label class="checkbox">
+                                                                                        <input type="checkbox" name="dead_place2" id="dead_place2_5" value="lainnya" onchange="SetCHK(this.name, this.value); showText(1, this.id, this.name);" />
+                                                                                        <i></i>5. Lainnya (<font style="font-weight: bold; font-style: italic;">Termasuk meninggal di perjalanan / DoA</font>)
+                                                                                    </label>
+
+                                                                                    <label class="input" data-name="dead_place2">
+                                                                                        <input type="text" name="dead_place2_5_txt" id="dead_place2_5_txt" />
+                                                                                    </label>
+                                                                                </div>
+                                                                            </div>
+                                                                        </section>
+                                                                    </div>
+
+                                                                    <section>
+                                                                        <table class="table table-hover">
+                                                                            <thead>
+                                                                                <tr>
+                                                                                    <th>II. Keterangan Khusus Kasus Kematian di Rumah atau Lainnya (<i>Termasuk DoA</i>)</th>
+                                                                                </tr>
+                                                                            </thead>
+                                                                        </table>
+                                                                    </section>
+
+                                                                    <div class="row">
+                                                                        <section class="col col-7">
+                                                                            <label class="label">Status Jenazah</label>
+                                                                            <div class="inline-group">
+                                                                                <label class="checkbox">
+                                                                                    <input type="checkbox" name="status_jenazah2" value="belum dimakamkan" onchange="SetCHK(this.name, this.value); showText(1, 'status_jenazah2_2', this.name);" />
+                                                                                    <i></i>Belum Dimakamkan / Belum dikremasi
+                                                                                </label>
+
+                                                                                <label class="checkbox">
+                                                                                    <input type="checkbox" name="status_jenazah2" id="status_jenazah2_2" value="telah dimakamkan" onchange="SetCHK(this.name, this.value); showText(1, this.id, this.name);" />
+                                                                                    <i></i>Telah Dimakamkan / Telah dikremasi
+                                                                                </label>
+                                                                            </div>
+                                                                        </section>
+
+                                                                        <section class="col col-5" data-name="status_jenazah2">
+                                                                            <label class="label">Waktu Status Jenazah</label>
+                                                                            <label class="input" style="width: 150px;">
+                                                                                <i class="icon-append fa fa-calendar"></i>
+                                                                                <input type="text" name="waktu_status_jenazah2" id="waktu_status_jenazah2" class="datepicker input-sm" data-dateformat="dd-mm-yy" readonly="" />
+                                                                            </label>
+                                                                        </section>
+                                                                    </div>
+
+                                                                    <div class="row">
+                                                                        <section class="col col-4">
+                                                                            <label class="label">Nama Pemeriksa Jenazah</label>
+                                                                            <label class="input">
+                                                                                <input type="text" name="pemeriksa_jenazah2" id="pemeriksa_jenazah2" />
+                                                                            </label>
+                                                                        </section>
+
+                                                                        <section class="col col-4">
+                                                                            <label class="label">Kualifikasi Pemeriksa</label>
+                                                                            <div class="inline-group">
+                                                                                <label class="checkbox">
+                                                                                    <input type="checkbox" name="kualifikasi_pemeriksa2" value="medis" onchange="SetCHK(this.name, this.value);" />
+                                                                                    <i></i>Medis
+                                                                                </label>
+
+                                                                                <label class="checkbox">
+                                                                                    <input type="checkbox" name="kualifikasi_pemeriksa2" value="paramedis" onchange="SetCHK(this.name, this.value);" />
+                                                                                    <i></i>Paramedis
+                                                                                </label>
+                                                                            </div>
+                                                                        </section>
+                                                                    </div>
+
+                                                                    <div class="row">
+                                                                        <section class="col col-3">
+                                                                            <label class="label">Waktu Pemeriksa Jenazah</label>
+                                                                            <label class="input" style="width: 150px;">
+                                                                                <i class="icon-append fa fa-calendar"></i>
+                                                                                <input type="text" name="waktu_pemeriksaan_jenazah2" id="waktu_pemeriksaan_jenazah2" class="datepicker input-sm" data-dateformat="dd-mm-yy" readonly="" />
+                                                                            </label>
+                                                                        </section>
+
+                                                                        <section class="col col-2">
+                                                                            <label class="label">Pukul</label>
+                                                                            <label class="input" style="width: 90px;">
+                                                                                <i class="icon-append fa fa-clock-o"></i>
+                                                                                <input type="text" name="jam_periksa_jenazah2" id="jam_periksa_jenazah2" class="timepicker" readonly="" />
+                                                                            </label>
+                                                                        </section>
+                                                                    </div>
+
+                                                                    <section>
+                                                                        <table class="table table-hover">
+                                                                            <thead>
+                                                                                <tr>
+                                                                                    <th>III. Penyebab Kematian</th>
+                                                                                </tr>
+                                                                            </thead>
+                                                                        </table>
+                                                                    </section>
+
+                                                                    <section>
+                                                                        <label class="label">
+                                                                            Dasar Diagnosis
+                                                                            (<font style="font-weight: bold; font-style: italic;">Dapat lebih dari satu</font>)
+                                                                        </label>
+                                                                        <div class="row">
+                                                                            <div class="col col-4">
+                                                                                <label class="checkbox">
+                                                                                    <input type="checkbox" name="dasar_diagnosis2[]" value="rekam medis" />
+                                                                                    <i></i>Rekam Medis
+                                                                                </label>
+
+                                                                                <label class="checkbox">
+                                                                                    <input type="checkbox" name="dasar_diagnosis2[]" value="autopsi medis" />
+                                                                                    <i></i>Autopsi Medis
+                                                                                </label>
+                                                                            </div>
+
+                                                                            <div class="col col-4">
+                                                                                <label class="checkbox">
+                                                                                    <input type="checkbox" name="dasar_diagnosis2[]" value="pemeriksaan luar jenazah" />
+                                                                                    <i></i>Pemeriksaan Luar Jenazah
+                                                                                </label>
+
+                                                                                <label class="checkbox">
+                                                                                    <input type="checkbox" name="dasar_diagnosis2[]" value="autopsi verbal" />
+                                                                                    <i></i>Autopsi Verbal
+                                                                                </label>
+                                                                            </div>
+
+                                                                            <div class="col col-4">
+                                                                                <label class="checkbox">
+                                                                                    <input type="checkbox" name="dasar_diagnosis2[]" value="autopsi forensik" />
+                                                                                    <i></i>Autopsi Forensik
+                                                                                </label>
+                                                                            </div>
+                                                                        </div>
+
+                                                                        <div class="row">
+                                                                            <label class="checkbox"></label>
+
+                                                                            <div class="col col-4">
+                                                                                <label class="checkbox">
+                                                                                    <input type="checkbox" name="dasar_diagnosis2[]" id="dasar_diagnosis_lain2" value="surat keterangan lainnya" onchange="showText(2, 'dasar_diagnosis2', 'dasar_diagnosis_lain_txt2', this.value);" />
+                                                                                    <i></i>Surat Keterangan Lainnya
+                                                                                </label>
+                                                                            </div>
+
+                                                                            <div class="col col-8">
+                                                                                <label class="input">
+                                                                                    <input type="text" name="dasar_diagnosis_lain_txt2" id="dasar_diagnosis_lain_txt2" />
+                                                                                </label>
+                                                                            </div>
+                                                                        </div>
+                                                                    </section>
+
+                                                                    <section>
+                                                                        <label class="label">
+                                                                            Kelompok Penyebab Kematian
+                                                                            (<font style="font-weight: bold; font-style: italic;">Lingkari Salah Satu</font>)
+                                                                        </label>
+                                                                        <div class="row">
+                                                                            <div class="col col-8">
+                                                                                <label class="label text-center"><b>PENYAKIT / GANGGUAN</b></label>
+                                                                            </div>
+
+                                                                            <div class="col col-4">
+                                                                                <label class="label text-center"><b>CEDERA **)</b></label>
+                                                                            </div>
+                                                                        </div>
+
+                                                                        <div class="row">
+                                                                            <div class="col col-3">
+                                                                                <label class="checkbox">
+                                                                                    <input type="checkbox" name="kelompok_penyebab_kematian2" value="penyakit khusus" onchange="SetCHK(this.name, this.value);" />
+                                                                                    <i></i><b>Penyakit Khusus *)</b>
+                                                                                </label>
+
+                                                                                <label class="checkbox">
+                                                                                    <input type="checkbox" name="kelompok_penyebab_kematian2" value="penyakit menular" onchange="SetCHK(this.name, this.value);" />
+                                                                                    <i></i><b>Penyakit Menular</b>
+                                                                                </label>
+
+                                                                                <label class="checkbox">
+                                                                                    <input type="checkbox" name="kelompok_penyebab_kematian2" value="penyakit tidak menular" onchange="SetCHK(this.name, this.value);" />
+                                                                                    <i></i><b>Penyakit Tidak Menular</b>
+                                                                                </label>
+                                                                            </div>
+
+                                                                            <div class="col col-5">
+                                                                                <label class="checkbox">
+                                                                                    <input type="checkbox" name="kelompok_penyebab_kematian2" value="gangguan maternal" onchange="SetCHK(this.name, this.value);" />
+                                                                                    <i></i><b>Gangguan Maternal (Kehamilan / Persalinan / Nifas)</b>
+                                                                                </label>
+
+                                                                                <label class="checkbox">
+                                                                                    <input type="checkbox" name="kelompok_penyebab_kematian2" value="gangguan perinatal" onchange="SetCHK(this.name, this.value);" />
+                                                                                    <i></i><b>Gangguan Perinatal (0 - 6 Hari)</b>
+                                                                                </label>
+
+                                                                                <label class="checkbox">
+                                                                                    <input type="checkbox" name="kelompok_penyebab_kematian2" value="gejala, tanda dan kondisi lainnya" onchange="SetCHK(this.name, this.value);" />
+                                                                                    <i></i><b>Gejala, Tanda dan Kondisi Lainnya</b>
+                                                                                </label>
+                                                                            </div>
+
+                                                                            <div class="col col-4">
+                                                                                <label class="checkbox">
+                                                                                    <input type="checkbox" name="kelompok_penyebab_kematian2" value="cedera kecelakaan lalu lintas" onchange="SetCHK(this.name, this.value);" />
+                                                                                    <i></i><b>Cedera Kecelakaan Lalu Lintas</b>
+                                                                                </label>
+
+                                                                                <label class="checkbox">
+                                                                                    <input type="checkbox" name="kelompok_penyebab_kematian2" value="cedera kecelakaan kerja" onchange="SetCHK(this.name, this.value);" />
+                                                                                    <i></i><b>Cedera Kecelakaan Kerja</b>
+                                                                                </label>
+
+                                                                                <label class="checkbox">
+                                                                                    <input type="checkbox" name="kelompok_penyebab_kematian2" value="cedera lainnya" onchange="SetCHK(this.name, this.value);" />
+                                                                                    <i></i><b>Cedera Lainnya</b>
+                                                                                </label>
+                                                                            </div>
+                                                                        </div>
+                                                                    </section>
+
+                                                                    <div class="row">
+                                                                        <section class="col col-4">
+                                                                            <label class="label">&nbsp;</label>
+                                                                        </section>
+
+                                                                        <section class="col col-4">
+                                                                            <label class="label">&nbsp;</label>
+                                                                        </section>
+
+                                                                        <section class="col col-2">
+                                                                            <label class="label">&nbsp;</label>
+                                                                            <label class="input pull-right">
+                                                                                <input type="text" name="tempat_document2" id="tempat_document2" readonly="" />
+                                                                            </label>
+                                                                        </section>
+
+                                                                        <section class="col col-2">
+                                                                            <label class="label">&nbsp;</label>
+                                                                            <label class="input pull-right" style="width: 150px;">
+                                                                                <i class="icon-append fa fa-calendar"></i>
+                                                                                <input type="text" name="tgl_document2" id="tgl_document2" class="datepicker input-sm" data-dateformat="dd-mm-yy" readonly="" />
+                                                                            </label>
+                                                                        </section>
+                                                                    </div>
+
+                                                                    <div class="row">
+                                                                        <section class="col col-4">
+                                                                            <label class="label text-center">Pihak Yang Menerima,</label>
+                                                                            <label class="input">
+                                                                                <input type="text" name="pihak_menerima2" id="pihak_menerima2" />
+                                                                            </label>
+                                                                        </section>
+
+                                                                        <section class="col col-4">&nbsp;</section>
+
+                                                                        <section class="col col-4">
+                                                                            <label class="label text-center">Dokter Yang Menerangkan,</label>
+                                                                            <label class="select">
+                                                                                <select type="select" name="dokter_menerangkan2" id="dokter_menerangkan2">
+                                                                                    <option></option>
+                                                                                    {OPT_DOCTOR}
+                                                                                </select>
+
+                                                                                <i></i>
+                                                                            </label>
+                                                                        </section>
+                                                                    </div>
+
+                                                                    <section>
+                                                                        <table class="table table-bordered">
+                                                                            <tr>
+                                                                                <td colspan="2">Penyebab Kematian Berdasarkan ICD</td>
+                                                                                <td class="tengah" colspan="4">Selang Waktu Mulai Terjadinya Sakit Sampai Meninggal</td>
+                                                                                <td class="tengah" rowspan="2">ICD-10<br/>(Diisi oleh petugas kode)</td>
+                                                                            </tr>
+                                                                            <tr>
+                                                                                <td colspan="2"><b>a. Kematian Umur 7 Hari ke Atas</b></td>
+                                                                                <td class="tengah">Tahun</td>
+                                                                                <td class="tengah">Bulan</td>
+                                                                                <td class="tengah">Hari</td>
+                                                                                <td class="tengah">Jam</td>
+                                                                            </tr>
+                                                                            <tr>
+                                                                                <td>1. Penyebab Langsung</td>
+                                                                                <td>
+                                                                                    <label class="label">a)</label>
+                                                                                    <label class="textarea">
+                                                                                        <textarea type="textarea" name="penyebab_langsung" id="penyebab_langsung" rows="2" class="custom-scroll"></textarea>
+                                                                                    </label>
+                                                                                </td>
+                                                                                <td style="width: 75px;">
+                                                                                    <label class="select">
+                                                                                        <select type="select" name="table_tahun1" id="table_tahun1">
+                                                                                            {OPT_YEAR}
+                                                                                        </select>
+
+                                                                                        <i></i>
+                                                                                    </label>
+                                                                                </td>
+                                                                                <td style="width: 55px;">
+                                                                                    <label class="select">
+                                                                                        <select type="select" name="table_bulan1" id="table_bulan1">
+                                                                                            {OPT_MONTH}
+                                                                                        </select>
+
+                                                                                        <i></i>
+                                                                                    </label>
+                                                                                </td>
+                                                                                <td style="width: 55px;">
+                                                                                    <label class="select">
+                                                                                        <select type="select" name="table_hari1" id="table_hari1">
+                                                                                            {OPT_DAY}
+                                                                                        </select>
+
+                                                                                        <i></i>
+                                                                                    </label>
+                                                                                </td>
+                                                                                <td style="width: 50px;">
+                                                                                    <label class="input" style="width: 90px;">
+                                                                                        <i class="icon-append fa fa-clock-o"></i>
+                                                                                        <input type="text" name="table_jam1" id="table_jam1" class="timepicker" readonly="" />
+                                                                                    </label>
+                                                                                </td>
+                                                                                <td>
+                                                                                    <a id="SelectDiag" class="btn btn-default btn-sm" data-type="diagnosa" data-index="1">
+                                                                                        <i class="fa fa-edit"></i>
+                                                                                        Pilih Diagnosa
+                                                                                    </a>
+
+                                                                                    <label class="textarea">
+                                                                                        <textarea type="textarea" name="table_diagnosa1" id="table_diagnosa1" rows="2" class="custom-scroll"></textarea>
+                                                                                    </label>
+                                                                                </td>
+                                                                            </tr>
+                                                                            <tr>
+                                                                                <td>&nbsp;&nbsp;&nbsp; Penyebab Antara</td>
+                                                                                <td>
+                                                                                    <label class="label">b)</label>
+                                                                                    <label class="textarea">
+                                                                                        <textarea type="textarea" name="penyebab_antara" id="penyebab_antara" rows="2" class="custom-scroll"></textarea>
+                                                                                    </label>
+                                                                                </td>
+                                                                                <td style="width: 75px;">
+                                                                                    <label class="select">
+                                                                                        <select type="select" name="table_tahun2" id="table_tahun2">
+                                                                                            {OPT_YEAR}
+                                                                                        </select>
+
+                                                                                        <i></i>
+                                                                                    </label>
+                                                                                </td>
+                                                                                <td style="width: 55px;">
+                                                                                    <label class="select">
+                                                                                        <select type="select" name="table_bulan2" id="table_bulan2">
+                                                                                            {OPT_MONTH}
+                                                                                        </select>
+
+                                                                                        <i></i>
+                                                                                    </label>
+                                                                                </td>
+                                                                                <td style="width: 55px;">
+                                                                                    <label class="select">
+                                                                                        <select type="select" name="table_hari2" id="table_hari2">
+                                                                                            {OPT_DAY}
+                                                                                        </select>
+
+                                                                                        <i></i>
+                                                                                    </label>
+                                                                                </td>
+                                                                                <td style="width: 50px;">
+                                                                                    <label class="input" style="width: 90px;">
+                                                                                        <i class="icon-append fa fa-clock-o"></i>
+                                                                                        <input type="text" name="table_jam2" id="table_jam2" class="timepicker" readonly="" />
+                                                                                    </label>
+                                                                                </td>
+                                                                                <td>
+                                                                                    <a id="SelectDiag" class="btn btn-default btn-sm" data-type="diagnosa" data-index="2">
+                                                                                        <i class="fa fa-edit"></i>
+                                                                                        Pilih Diagnosa
+                                                                                    </a>
+
+                                                                                    <label class="textarea">
+                                                                                        <textarea type="textarea" name="table_diagnosa2" id="table_diagnosa2" rows="2" class="custom-scroll"></textarea>
+                                                                                    </label>
+                                                                                </td>
+                                                                            </tr>
+                                                                            <tr>
+                                                                                <td>&nbsp;</td>
+                                                                                <td>
+                                                                                    <label class="label">c)</label>
+                                                                                    <label class="textarea">
+                                                                                        <textarea type="textarea" name="penyebab3" id="penyebab3" rows="2" class="custom-scroll"></textarea>
+                                                                                    </label>
+                                                                                </td>
+                                                                                <td style="width: 75px;">
+                                                                                    <label class="select">
+                                                                                        <select type="select" name="table_tahun3" id="table_tahun3">
+                                                                                            {OPT_YEAR}
+                                                                                        </select>
+
+                                                                                        <i></i>
+                                                                                    </label>
+                                                                                </td>
+                                                                                <td style="width: 55px;">
+                                                                                    <label class="select">
+                                                                                        <select type="select" name="table_bulan3" id="table_bulan3">
+                                                                                            {OPT_MONTH}
+                                                                                        </select>
+
+                                                                                        <i></i>
+                                                                                    </label>
+                                                                                </td>
+                                                                                <td style="width: 55px;">
+                                                                                    <label class="select">
+                                                                                        <select type="select" name="table_hari3" id="table_hari3">
+                                                                                            {OPT_DAY}
+                                                                                        </select>
+
+                                                                                        <i></i>
+                                                                                    </label>
+                                                                                </td>
+                                                                                <td style="width: 50px;">
+                                                                                    <label class="input" style="width: 90px;">
+                                                                                        <i class="icon-append fa fa-clock-o"></i>
+                                                                                        <input type="text" name="table_jam3" id="table_jam3" class="timepicker" readonly="" />
+                                                                                    </label>
+                                                                                </td>
+                                                                                <td>
+                                                                                    <a id="SelectDiag" class="btn btn-default btn-sm" data-type="diagnosa" data-index="3">
+                                                                                        <i class="fa fa-edit"></i>
+                                                                                        Pilih Diagnosa
+                                                                                    </a>
+
+                                                                                    <label class="textarea">
+                                                                                        <textarea type="textarea" name="table_diagnosa3" id="table_diagnosa3" rows="2" class="custom-scroll"></textarea>
+                                                                                    </label>
+                                                                                </td>
+                                                                            </tr>
+                                                                            <tr>
+                                                                                <td>&nbsp;&nbsp;&nbsp; Penyebab Dasar</td>
+                                                                                <td>
+                                                                                    <label class="label">d)</label>
+                                                                                    <label class="textarea">
+                                                                                        <textarea type="textarea" name="penyebab_dasar" id="penyebab_dasar" rows="2" class="custom-scroll"></textarea>
+                                                                                    </label>
+                                                                                </td>
+                                                                                <td style="width: 75px;">
+                                                                                    <label class="select">
+                                                                                        <select type="select" name="table_tahun4" id="table_tahun4">
+                                                                                            {OPT_YEAR}
+                                                                                        </select>
+
+                                                                                        <i></i>
+                                                                                    </label>
+                                                                                </td>
+                                                                                <td style="width: 55px;">
+                                                                                    <label class="select">
+                                                                                        <select type="select" name="table_bulan4" id="table_bulan4">
+                                                                                            {OPT_MONTH}
+                                                                                        </select>
+
+                                                                                        <i></i>
+                                                                                    </label>
+                                                                                </td>
+                                                                                <td style="width: 55px;">
+                                                                                    <label class="select">
+                                                                                        <select type="select" name="table_hari4" id="table_hari4">
+                                                                                            {OPT_DAY}
+                                                                                        </select>
+
+                                                                                        <i></i>
+                                                                                    </label>
+                                                                                </td>
+                                                                                <td style="width: 50px;">
+                                                                                    <label class="input" style="width: 90px;">
+                                                                                        <i class="icon-append fa fa-clock-o"></i>
+                                                                                        <input type="text" name="table_jam4" id="table_jam4" class="timepicker" readonly="" />
+                                                                                    </label>
+                                                                                </td>
+                                                                                <td>
+                                                                                    <a id="SelectDiag" class="btn btn-default btn-sm" data-type="diagnosa" data-index="4">
+                                                                                        <i class="fa fa-edit"></i>
+                                                                                        Pilih Diagnosa
+                                                                                    </a>
+
+                                                                                    <label class="textarea">
+                                                                                        <textarea type="textarea" name="table_diagnosa4" id="table_diagnosa4" rows="2" class="custom-scroll"></textarea>
+                                                                                    </label>
+                                                                                </td>
+                                                                            </tr>
+                                                                            <tr>
+                                                                                <td>2. Kondisi lain yang<br />berkontribusi tapi tdk terkait dengan 1a-d</td>
+                                                                                <td>
+                                                                                    <label class="textarea">
+                                                                                        <textarea type="textarea" name="kondisi_lain" id="kondisi_lain" rows="2" class="custom-scroll"></textarea>
+                                                                                    </label>
+                                                                                </td>
+                                                                                <td style="width: 75px;">
+                                                                                    <label class="select">
+                                                                                        <select type="select" name="table_tahun5" id="table_tahun5">
+                                                                                            {OPT_YEAR}
+                                                                                        </select>
+
+                                                                                        <i></i>
+                                                                                    </label>
+                                                                                </td>
+                                                                                <td style="width: 55px;">
+                                                                                    <label class="select">
+                                                                                        <select type="select" name="table_bulan5" id="table_bulan5">
+                                                                                            {OPT_MONTH}
+                                                                                        </select>
+
+                                                                                        <i></i>
+                                                                                    </label>
+                                                                                </td>
+                                                                                <td style="width: 55px;">
+                                                                                    <label class="select">
+                                                                                        <select type="select" name="table_hari5" id="table_hari5">
+                                                                                            {OPT_DAY}
+                                                                                        </select>
+
+                                                                                        <i></i>
+                                                                                    </label>
+                                                                                </td>
+                                                                                <td style="width: 50px;">
+                                                                                    <label class="input" style="width: 90px;">
+                                                                                        <i class="icon-append fa fa-clock-o"></i>
+                                                                                        <input type="text" name="table_jam5" id="table_jam5" class="timepicker" readonly="" />
+                                                                                    </label>
+                                                                                </td>
+                                                                                <td>
+                                                                                    <a id="SelectDiag" class="btn btn-default btn-sm" data-type="diagnosa" data-index="5">
+                                                                                        <i class="fa fa-edit"></i>
+                                                                                        Pilih Diagnosa
+                                                                                    </a>
+
+                                                                                    <label class="textarea">
+                                                                                        <textarea type="textarea" name="table_diagnosa5" id="table_diagnosa5" rows="4" class="custom-scroll"></textarea>
+                                                                                    </label>
+                                                                                </td>
+                                                                            </tr>
+                                                                            <tr>
+                                                                                <td colspan="2"><b>b. Kematian Umur 0-6 Termasuk Lahir Mati</b></td>
+                                                                                <td class="tengah">&nbsp;</td>
+                                                                                <td class="tengah">&nbsp;</td>
+                                                                                <td class="tengah">&nbsp;</td>
+                                                                                <td class="tengah">&nbsp;</td>
+                                                                                <td class="tengah">&nbsp;</td>
+                                                                            </tr>
+                                                                            <tr>
+                                                                                <td>1. Penyebab Utama Bayi</td>
+                                                                                <td>
+                                                                                    <label class="textarea">
+                                                                                        <textarea type="textarea" name="penyebab_utama_bayi" id="penyebab_utama_bayi" rows="4" class="custom-scroll"></textarea>
+                                                                                    </label>
+                                                                                </td>
+                                                                                <td style="width: 75px;">
+                                                                                    <label class="select">
+                                                                                        <select type="select" name="table_tahun6" id="table_tahun6">
+                                                                                            {OPT_YEAR}
+                                                                                        </select>
+
+                                                                                        <i></i>
+                                                                                    </label>
+                                                                                </td>
+                                                                                <td style="width: 55px;">
+                                                                                    <label class="select">
+                                                                                        <select type="select" name="table_bulan6" id="table_bulan6">
+                                                                                            {OPT_MONTH}
+                                                                                        </select>
+
+                                                                                        <i></i>
+                                                                                    </label>
+                                                                                </td>
+                                                                                <td style="width: 55px;">
+                                                                                    <label class="select">
+                                                                                        <select type="select" name="table_hari6" id="table_hari6">
+                                                                                            {OPT_DAY}
+                                                                                        </select>
+
+                                                                                        <i></i>
+                                                                                    </label>
+                                                                                </td>
+                                                                                <td style="width: 50px;">
+                                                                                    <label class="input" style="width: 90px;">
+                                                                                        <i class="icon-append fa fa-clock-o"></i>
+                                                                                        <input type="text" name="table_jam6" id="table_jam6" class="timepicker" readonly="" />
+                                                                                    </label>
+                                                                                </td>
+                                                                                <td>
+                                                                                    <a id="SelectDiag" class="btn btn-default btn-sm" data-type="diagnosa" data-index="6">
+                                                                                        <i class="fa fa-edit"></i>
+                                                                                        Pilih Diagnosa
+                                                                                    </a>
+
+                                                                                    <label class="textarea">
+                                                                                        <textarea type="textarea" name="table_diagnosa6" id="table_diagnosa6" rows="2" class="custom-scroll"></textarea>
+                                                                                    </label>
+                                                                                </td>
+                                                                            </tr>
+                                                                            <tr>
+                                                                                <td>&nbsp;&nbsp;&nbsp; Penyebab Lain Bayi</td>
+                                                                                <td>
+                                                                                    <label class="textarea">
+                                                                                        <textarea type="textarea" name="penyebab_lain_bayi" id="penyebab_lain_bayi" rows="4" class="custom-scroll"></textarea>
+                                                                                    </label>
+                                                                                </td>
+                                                                                <td style="width: 75px;">
+                                                                                    <label class="select">
+                                                                                        <select type="select" name="table_tahun7" id="table_tahun7">
+                                                                                            {OPT_YEAR}
+                                                                                        </select>
+
+                                                                                        <i></i>
+                                                                                    </label>
+                                                                                </td>
+                                                                                <td style="width: 55px;">
+                                                                                    <label class="select">
+                                                                                        <select type="select" name="table_bulan7" id="table_bulan7">
+                                                                                            {OPT_MONTH}
+                                                                                        </select>
+
+                                                                                        <i></i>
+                                                                                    </label>
+                                                                                </td>
+                                                                                <td style="width: 55px;">
+                                                                                    <label class="select">
+                                                                                        <select type="select" name="table_hari7" id="table_hari7">
+                                                                                            {OPT_DAY}
+                                                                                        </select>
+
+                                                                                        <i></i>
+                                                                                    </label>
+                                                                                </td>
+                                                                                <td style="width: 50px;">
+                                                                                    <label class="input" style="width: 90px;">
+                                                                                        <i class="icon-append fa fa-clock-o"></i>
+                                                                                        <input type="text" name="table_jam7" id="table_jam7" class="timepicker" readonly="" />
+                                                                                    </label>
+                                                                                </td>
+                                                                                <td>
+                                                                                    <a id="SelectDiag" class="btn btn-default btn-sm" data-type="diagnosa" data-index="7">
+                                                                                        <i class="fa fa-edit"></i>
+                                                                                        Pilih Diagnosa
+                                                                                    </a>
+
+                                                                                    <label class="textarea">
+                                                                                        <textarea type="textarea" name="table_diagnosa7" id="table_diagnosa7" rows="2" class="custom-scroll"></textarea>
+                                                                                    </label>
+                                                                                </td>
+                                                                            </tr>
+                                                                            <tr>
+                                                                                <td>2. Penyebab Utama Ibu</td>
+                                                                                <td>
+                                                                                    <label class="textarea">
+                                                                                        <textarea type="textarea" name="penyebab_utama_ibu" id="penyebab_utama_ibu" rows="4" class="custom-scroll"></textarea>
+                                                                                    </label>
+                                                                                </td>
+                                                                                <td style="width: 75px;">
+                                                                                    <label class="select">
+                                                                                        <select type="select" name="table_tahun8" id="table_tahun8">
+                                                                                            {OPT_YEAR}
+                                                                                        </select>
+
+                                                                                        <i></i>
+                                                                                    </label>
+                                                                                </td>
+                                                                                <td style="width: 55px;">
+                                                                                    <label class="select">
+                                                                                        <select type="select" name="table_bulan8" id="table_bulan8">
+                                                                                            {OPT_MONTH}
+                                                                                        </select>
+
+                                                                                        <i></i>
+                                                                                    </label>
+                                                                                </td>
+                                                                                <td style="width: 55px;">
+                                                                                    <label class="select">
+                                                                                        <select type="select" name="table_hari8" id="table_hari8">
+                                                                                            {OPT_DAY}
+                                                                                        </select>
+
+                                                                                        <i></i>
+                                                                                    </label>
+                                                                                </td>
+                                                                                <td style="width: 50px;">
+                                                                                    <label class="input" style="width: 90px;">
+                                                                                        <i class="icon-append fa fa-clock-o"></i>
+                                                                                        <input type="text" name="table_jam8" id="table_jam8" class="timepicker" readonly="" />
+                                                                                    </label>
+                                                                                </td>
+                                                                                <td>
+                                                                                    <a id="SelectDiag" class="btn btn-default btn-sm" data-type="diagnosa" data-index="8">
+                                                                                        <i class="fa fa-edit"></i>
+                                                                                        Pilih Diagnosa
+                                                                                    </a>
+
+                                                                                    <label class="textarea">
+                                                                                        <textarea type="textarea" name="table_diagnosa8" id="table_diagnosa8" rows="2" class="custom-scroll"></textarea>
+                                                                                    </label>
+                                                                                </td>
+                                                                            </tr>
+                                                                            <tr>
+                                                                                <td>&nbsp;&nbsp;&nbsp; Penyebab Lain Ibu</td>
+                                                                                <td>
+                                                                                    <label class="textarea">
+                                                                                        <textarea type="textarea" name="penyebab_lain_ibu" id="penyebab_lain_ibu" rows="4" class="custom-scroll"></textarea>
+                                                                                    </label>
+                                                                                </td>
+                                                                                <td style="width: 75px;">
+                                                                                    <label class="select">
+                                                                                        <select type="select" name="table_tahun9" id="table_tahun9">
+                                                                                            {OPT_YEAR}
+                                                                                        </select>
+
+                                                                                        <i></i>
+                                                                                    </label>
+                                                                                </td>
+                                                                                <td style="width: 55px;">
+                                                                                    <label class="select">
+                                                                                        <select type="select" name="table_bulan9" id="table_bulan9">
+                                                                                            {OPT_MONTH}
+                                                                                        </select>
+
+                                                                                        <i></i>
+                                                                                    </label>
+                                                                                </td>
+                                                                                <td style="width: 55px;">
+                                                                                    <label class="select">
+                                                                                        <select type="select" name="table_hari9" id="table_hari9">
+                                                                                            {OPT_DAY}
+                                                                                        </select>
+
+                                                                                        <i></i>
+                                                                                    </label>
+                                                                                </td>
+                                                                                <td style="width: 50px;">
+                                                                                    <label class="input" style="width: 90px;">
+                                                                                        <i class="icon-append fa fa-clock-o"></i>
+                                                                                        <input type="text" name="table_jam9" id="table_jam9" class="timepicker" readonly="" />
+                                                                                    </label>
+                                                                                </td>
+                                                                                <td>
+                                                                                    <a id="SelectDiag" class="btn btn-default btn-sm" data-type="diagnosa" data-index="9">
+                                                                                        <i class="fa fa-edit"></i>
+                                                                                        Pilih Diagnosa
+                                                                                    </a>
+
+                                                                                    <label class="textarea">
+                                                                                        <textarea type="textarea" name="table_diagnosa9" id="table_diagnosa9" rows="2" class="custom-scroll"></textarea>
+                                                                                    </label>
+                                                                                </td>
+                                                                            </tr>
+                                                                        </table>
+                                                                    </section>
+
+                                                                    <div class="row">
+                                                                        <section class="col col-4">
+                                                                            <label class="label">&nbsp;</label>
+                                                                        </section>
+
+                                                                        <section class="col col-4">
+                                                                            <label class="label">&nbsp;</label>
+                                                                        </section>
+
+                                                                        <section class="col col-4">
+                                                                            <label class="label">&nbsp;</label>
+                                                                            <label class="input pull-right" style="width: 150px;">
+                                                                                <i class="icon-append fa fa-calendar"></i>
+                                                                                <input type="text" name="tgl_document3" id="tgl_document3" class="datepicker input-sm" data-dateformat="dd-mm-yy" readonly="" />
+                                                                            </label>
+                                                                        </section>
+                                                                    </div>
+
+                                                                    <div class="row">
+                                                                        <section class="col col-4">&nbsp;</section>
+
+                                                                        <section class="col col-4">&nbsp;</section>
+
+                                                                        <section class="col col-4">
+                                                                            <label class="label text-center">Dokter Yang Merawat,</label>
+                                                                            <label class="select">
+                                                                                <select type="select" name="dokter_merawat" id="dokter_merawat">
+                                                                                    <option></option>
+                                                                                    {OPT_DOCTOR}
+                                                                                </select>
+
+                                                                                <i></i>
+                                                                            </label>
+                                                                        </section>
+                                                                    </div>
+                                                                </fieldset>
+
+                                                                <footer>
+                                                                    <a href="javascript:void(0);" class="btn btn-primary" id="btnSimpan">{{Simpan}}</a>
+                                                                    <a href="javascript:void(0);" class="btn btn-default" id="btnPrint">{{Print}}</a>
+                                                                    <a href="javascript:void(0);" class="btn btn-default" id="btnBack">{{Back}}</a>
+                                                                </footer>
+                                                            </form>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </section>
+</div>
+
+<div class="modal fade" id="myModal" tabindex="-1" role="dialog" aria-labelledby="myModal" aria-hidden="true">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content padding-15">
+            <div class="modal-body"></div>
+        </div>
+    </div>
+</div>
+
+<script src="{RELPATH}/modules/patient/patient_profile/form_ringkasan_pasien_pulang_meninggal.js?rnd={RND}"></script>

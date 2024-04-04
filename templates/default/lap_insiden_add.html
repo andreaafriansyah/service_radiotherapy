@@ -1,0 +1,440 @@
+<script src="assets/scripts/jquery.maskedinput.js" type="text/javascript"></script>
+<script type="text/javascript">
+    jQuery(function($) {
+        $("#data13").mask("99:99");
+        $("#data15").mask("99:99");
+    });
+
+    $(document).ready(function() {
+        //$("#data54").autocomplete("?mod=mutu_nh&cmd=searchPegawai", {
+        //    minChars: 3,
+        //    width: 350,
+        //    mustMatch: false
+        //});
+
+        $("#data55").autocomplete("?mod=mutu_nh&cmd=searchPegawai", {
+            minChars: 3,
+            width: 350,
+            mustMatch: false
+        });
+
+        $("#data2").autocomplete("?mod=mutu_nh&cmd=searchPasien_new", {
+            minChars: 1,
+            width: 350,
+            mustMatch: false
+        });
+
+        $("#data2").result(function(event, data, formatted) {
+            if (data) {
+                var pid = data[1].replace(/-/g,"");
+            //alert(pid);
+                $.post('?mod=mutu_nh&cmd=getDetailPasien',{pid:pid},
+                        function(data) {
+                            var hasil = $.evalJSON(data);
+                            if(hasil[0].status=='1'){        
+                                $("#data1").val(hasil[1].name_real);
+                                $("#data2").val(hasil[1].pid);
+                                $("#data66").val(hasil[1].tahun+' thn '+hasil[1].bulan+' bln '+hasil[1].hari+' hr');
+
+                                if (hasil[1].tahun == 0) {
+                                    if (hasil[1].bulan <= 1) {
+                                        $("#data4_1").attr('checked', 'checked');
+                                    }else{
+                                        $("#data4_5").attr('checked', 'checked');
+                                    }
+                                }else{
+                                    if(hasil[1].tahun > 1 && hasil[1].tahun <= 5) {
+                                        $("#data4_2").attr('checked', 'checked');
+                                    }else if(hasil[1].tahun > 5 && hasil[1].tahun <= 15) {
+                                        $("#data4_6").attr('checked', 'checked');
+                                    }else if(hasil[1].tahun > 15 && hasil[1].tahun <= 30) {
+                                        $("#data4_3").attr('checked', 'checked');
+                                    }else if(hasil[1].tahun > 30 && hasil[1].tahun <= 65) {
+                                        $("#data4_7").attr('checked', 'checked');
+                                    }else if(hasil[1].tahun > 65) {
+                                        $("#data4_4").attr('checked', 'checked');
+                                    }else{
+
+                                    }   
+                                }
+
+                                if(hasil[1].sex == 'm') {
+                                    $("#data5_1").attr('checked', 'checked');
+                                }else{
+                                    $("#data5_2").attr('checked', 'checked');
+                                }
+
+
+                            } else {
+                                alert('Data Pasien Tidak Ada');
+                            }
+                        }
+                );   
+            }
+                
+        });
+    });
+</script>
+<style type="text/css">
+    .label {
+        text-align: ;
+    }
+
+    .txt {
+        width: 100%%
+    }
+</style>
+<form name="frm" id="frm" method="POST" action="?mod=mutu&cmd=act_lap_insiden&{SID}" class="centered">
+    <input type="hidden" name="miid" value="{miid}">
+    <head>
+        <h2>LAPORAN INSIDEN RUMAH SAKIT SENTRA MEDIKA</h2>
+    </head>
+    <table width="100%">
+        <tr>
+            <td width="50%">
+                <table width="100%">
+                    <tr>
+                        <td class="label" colspan="4"><i>Assalamu`alaikum Wr. Wb.</i></td>
+                    </tr>
+                    <tr>
+                        <td class="label" colspan="4" style="font-size: 16px;">I. DATA PASIEN</td>
+                    </tr>
+                    <tr>
+                        <td class="label">1. Nama</td>
+                        <td colspan="3"> <input type="text" style="width: 100%" name="data1" id="data1" value="{data1}" readonly=""></td>
+                    </tr>
+                    <tr>
+                        <td class="label" width="20%">2. No. MR</td>
+                        <td> <input type="text" style="width: 100%" name="data2" id="data2" value="{data2}"></td>
+                        <td class="label" width="20%">Unit</td>
+                        <td>{cbroom}<!-- <input type="text" style="width: 100%" name="data3" value="{data3}"> --></td>
+                    </tr>
+                    <tr>
+                        <td class="label">3. Umur</td>
+                        <td> <input type="text" style="width: 80%" name="data66" id="data66" value="{data66}" readonly=""></td>
+                        <td colspan="2">
+                            <table width="100%">
+                                <tr>
+                                    <td width="50%">
+                                        <input type="radio" name="data4" id="data4_1" value="1" {data4_1}> 0-1 Bulan <br>
+                                        <input type="radio" name="data4" id="data4_2" value="2" {data4_2}> >1 Tahun - 5 Tahun <br>
+                                        <input type="radio" name="data4" id="data4_3" value="3" {data4_3}> >15 Tahun - 30 Tahun<br>
+                                        <input type="radio" name="data4" id="data4_4" value="4" {data4_4}> >65 Tahun<br>
+                                    </td>
+                                    <td width="50%">
+                                        <input type="radio" name="data4" id="data4_5" value="5" {data4_5}> >1 Bulan - 1 Tahun<br>
+                                        <input type="radio" name="data4" id="data4_6" value="6" {data4_6}> >5 Tahun - 15 Tahun<br>
+                                        <input type="radio" name="data4" id="data4_7" value="7" {data4_7}> >30 Tahun - 65 Tahun
+                                    </td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="label">4. Jenis Kelamin</td>
+                        <td colspan="3">
+                            <input type="radio" name="data5" id="data5_1" value="1" {data5_1}> Laki-laki
+                            <input type="radio" name="data5" id="data5_2" value="2" {data5_2}> Perempuan
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="label" colspan="4">5. Penanggung jawab biaya pasien :</td>
+                    </tr>
+                    <tr>
+                        <td>&nbsp;</td>
+                        <td colspan="3">
+                            <table width="100%">
+                                <tr>
+                                    <td width="33%">
+                                        <input type="checkbox" name="data6" value="t" {data6}>Pribadi <br>
+                                        <input type="checkbox" name="data7" value="t" {data7}>Askes Pemerintah 
+                                    </td>
+                                    <td width="33%">
+                                        <input type="checkbox" name="data8" value="t" {data8}>Asuransi Swasta <br>
+                                        <input type="checkbox" name="data9" value="t" {data9}>Perusahaan 
+                                    </td>
+                                    <td width="33%">
+                                        <input type="checkbox" name="data10" value="t" {data10}>JAMKESMAS <br>
+                                        <input type="checkbox" name="data11" value="t" {data11}>Jaminan Kesehatan Daerah 
+                                    </td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="label">6. Tanggal Masuk RS</td>
+                        <td>
+                            <input type="text" style="width:87%" readonly="" id="data12" name="data12" value="{data12}" maxlength="10" size="26" />
+                            <img width="16"  onclick="return showCalendar('data12', 'dd-mm-y')" src="images/date_picker.gif" />
+                        </td>
+                        <td class="label">Jam</td>
+                        <td>
+                            <input type="text" style="width:100%" name="data13" id="data13" value="{data13}">
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="label" colspan="4" style="font-size: 16px;">II. RINCIAN KEJADIAN</td>
+                    </tr>
+                    <tr>
+                        <td class="label" colspan="4">1. Tanggal dan waktu insiden</td>
+                    </tr>
+                    <tr>
+                        <td class="label">Tanggal</td>
+                        <td> 
+                            <input type="text" style="width:87%" readonly="" id="data14" name="data14" value="{data14}" maxlength="10" size="26" />
+                            <img width="16"  onclick="return showCalendar('data14', 'dd-mm-y')" src="images/date_picker.gif" />
+                        </td>
+                        <td class="label">Jam</td>
+                        <td>
+                            <input type="text" style="width:100%" name="data15" id="data15" value="{data15}">
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="label">2. Insiden</td>
+                        <td colspan="3"> <input type="text" style="width: 100%" name="data16" value="{data16}"></td>
+                    </tr>
+                    <tr>
+                        <td class="label" colspan="4">3. Kronologi Insiden</td>
+                    </tr>
+                    <tr>
+                        <td colspan="4">
+                            <textarea style="width: 100%;height: 270px;" name="data17">{data17}</textarea>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="label">4. Jenis Insiden</td>
+                        <td colspan="4">
+                            <input type="radio" name="data18" value="1" {data18_1}>Kejadian Nyaris Cedera/KNC (Near Miss) <br>
+                            <input type="radio" name="data18" value="2" {data18_2}>Kejadian Tidak Cidera/KTC (No Harm) <br>
+                            <input type="radio" name="data18" value="3" {data18_3}>Kejadian Tidak Diharapkan/KTD (Adverse Event)<br>
+                            <input type="radio" name="data18" value="4" {data18_4}>Kejadian Sentinel
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="label">5. Orang Pertama Yang Melaporkan Insiden</td>
+                        <td colspan="3">
+                            <table width="100%">
+                                <tr>
+                                    <td width="50%">
+                                        <input type="checkbox" name="data19" value="t" {data19}>Karyawan : Dokter/Perawat/Petugas lainnya <br>
+                                        <input type="checkbox" name="data20" value="t" {data20}>Keluarga/Pendamping  Pasien <br>
+                                        <input type="checkbox" name="data21" value="t" {data21}>Lain-lain 
+                                        <input type="text" style="width: 70%" name="data22" value="{data22}">
+                                    </td>
+                                    <td width="50%">
+                                        <input type="checkbox" name="data23" value="t" {data23}>Pasien <br>
+                                        <input type="checkbox" name="data24" value="t" {data24}>Pengunjung 
+                                    </td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="label">6. Insiden terjadi pada</td>
+                        <td colspan="3">
+                            <input type="radio" name="data64" value="1" {data64_1}>Pasien <br>
+                            <input type="radio" name="data64" value="2" {data64_2}>Lain-lain
+                            <input type="text" style="width: 70%" name="data65" value="{data65}">
+                            <br>
+                            Misal : Karyawan/Pengunjung/Pendamping/Keluarga pasien lapor ke K3RS
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="label">7.  Insiden menyangkut pasien</td>
+                        <td colspan="3">
+                            <table width="100%">
+                                <tr>
+                                    <td width="50%">
+                                        <input type="checkbox" name="data25" value="t" {data25}>Pasien Rawat Inap<br>
+                                        <input type="checkbox" name="data26" value="t" {data26}>Pasien UGD<br>
+                                    </td>
+                                    <td width="50%">
+                                        <input type="checkbox" name="data27" value="t" {data27}>Pasien Rawat Jalan <br>
+                                        <input type="checkbox" name="data28" value="t" {data28}>Lain-lain 
+                                        <input type="text" style="width: 70%" name="data29" value="{data29}">
+                                    </td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="label" colspan="4">8. Tempat Insiden</td>
+                    </tr>
+                    <tr>
+                        <td class="label">Lokasi Kejadian</td>
+                        <td colspan="3">
+                            <input type="text" style="width: 100%" name="data30" value="{data30}">
+                        </td>
+                    </tr>
+                </table>
+            </td>
+            <td width="50%">
+                <table width="100%">
+                    <tr>
+                        <td colspan="4" class="label">9.  Insiden terjadi pada pasien  :  (sesuai kasus penyakit/spesialisasi)</td>
+                    </tr>
+                    <tr>
+                        <td colspan="4">
+                            <table width="100%">
+                                <td colspan="2">
+                                    <input type="checkbox" name="data31" value="t" {data31}>Penyakit Dalam dan  Sub Spesialisasinya <br>
+                                    <input type="checkbox" name="data32" value="t" {data32}>Anak dan  Sub Spesialisasinya <br>
+                                    <input type="checkbox" name="data33" value="t" {data33}>Bedah dan  Sub Spesialisasinya <br>
+                                    <input type="checkbox" name="data34" value="t" {data34}>Obstetri & Gynekologi dan  Sub Spesialisasinya <br>
+                                    <input type="checkbox" name="data35" value="t" {data35}>THT dan  Sub Spesialisasinya <br>
+                                    <input type="checkbox" name="data36" value="t" {data36}>Kulit dan kelamin dan  Sub Spesialisasinya
+                                </td>
+                                <td colspan="2">
+                                    <input type="checkbox" name="data37"  value="t" {data37}>Syaraf  dan  Sub Spesialisasinya <br>
+                                    <input type="checkbox" name="data38"  value="t" {data38}>Anestesi dan  Sub Spesialisasinya <br>
+                                    <input type="checkbox" name="data39"  value="t" {data39}>Paru dan  Sub Spesialisasinya  <br>
+                                    <input type="checkbox" name="data40"  value="t" {data40}>Jantung dan  Sub Spesialisasinya  <br>
+                                    <input type="checkbox" name="data41"  value="t" {data41}>Mata dan  Sub Spesialisasinya  <br>
+                                    <input type="checkbox" name="data42"  value="t" {data42}>Jiwa dan  Sub Spesialisasinya  
+                                </td>
+                            </table>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="label" colspan="4">10. Instalasi/Bidang terkait yang menyebabkan insiden</td>
+                    </tr>
+                    <tr>
+                        <td class="label" width="20%">Unit Kerja Penyebab</td>
+                        <td colspan="3">{cbdid}<!-- <input type="text" style="width: 100%" name="data43" value="{data43}"> --></td>
+                    </tr>
+                    <tr>
+                        <td class="label">11. Akibat Insiden terhadap Pasien</td>
+                        <td colspan="3">
+                            <input type="radio" name="data44" value="1" {data44_1}>Kematian <br>
+                            <input type="radio" name="data44" value="2" {data44_2}>Cedera irreversible <br>
+                            <input type="radio" name="data44" value="3" {data44_3}>Cedera reversible <br>
+                            <input type="radio" name="data44" value="4" {data44_4}>Cedera Ringan <br>
+                            <input type="radio" name="data44" value="5" {data44_5}>Tidak ada cedera
+                        </td>
+                    </tr>
+                    <tr>
+                        <td colspan="4" class="label">12.  Tindakan yang dilakukan segera setelah kejadian, dan hasilnya </td>
+                    </tr>
+                    <tr>
+                        <td colspan="4">
+                            <textarea style="width: 100%;height: 150px;" name="data45">{data45}</textarea>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="label" colspan="4">13.  Tindakan  dilakukan oleh</td>
+                    </tr>
+                    <tr>
+                        <td colspan="4">
+                            <input type="checkbox" name="data46" value="t" {data46}>Tim terdiri dari 
+                            <input type="text" style="width: 70%" name="data50" value="{data50}"> <br>
+                            <input type="checkbox" name="data47" value="t" {data47}>Dokter <br>
+                            <input type="checkbox" name="data48" value="t" {data48}>Perawat <br>
+                            <input type="checkbox" name="data49" value="t" {data49}>Petugas lainnya
+                            <input type="text" style="width: 70%" name="data51" value="{data51}">
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="label" colspan="4">14. Apakah kejadian yang sama pernah terjadi di unit kerja lain ?</td>
+                    </tr>
+                    <tr>
+                        <td colspan="4">
+                            <input type="radio" name="data52" value="1" {data52_1}>Ya <br>
+                            <input type="radio" name="data52" value="2" {data52_2}>Tidak
+                            <br>
+                            Apabila ya, isi bagian dibawah ini <br>
+                            Kapan ? dan langkah/tindakan apa yang telah diambil pada Unit kerja tersebut untuk mencegah <br>
+                            terulangnya kejadian yang sama  ?<br>
+                             <textarea style="width: 100%;height: 100px;" name="data53">{data53}</textarea>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="label" colspan="4"><i>Wassalamu`alaikum Wr. Wb</i></td>
+                    </tr>
+                    <tr>
+                        <td colspan="4">
+                            <table width="100%">
+                                <tr>
+                                    <td width="20%" class="label">Pembuat Laporan</td>
+                                    <td><input type="text" style="width: 100%" name="data54" id="data54" value="{data54}"></td>
+                                    <td width="20%" class="label">Penerima Laporan</td>
+                                    <td><input type="text" style="width: 100%" name="data55" id="data55" value="{data55}"></td>
+                                </tr>
+                                <tr>
+                                    <td width="20%" class="label">Paraf</td>
+                                    <td>
+                                        <input name="data56" type="hidden" id="data56" value="{data56}" />
+                                        <img width="200px" height="100px" id="image_ttd_2" src="{data56}" style="display:{DISTTD};"></img><br>
+                                        <button type="button" id="ttd_pen" class="btn btn-default" onclick="ttd_pentablet(2)" >TTD Pentablet</button>
+                                    </td>
+                                    <td width="20%" class="label">Paraf</td>
+                                    <td>
+                                        <input name="data57" type="hidden" id="data57" value="{data57}" />
+                                        <img width="200px" height="100px" id="image_ttd_3" src="{data57}" style="display:{DISTTD};"></img><br>
+                                        <button type="button" id="ttd_pen" class="btn btn-default" onclick="ttd_pentablet(3)" >TTD Pentablet</button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td width="20%" class="label">Tgl. Lapor</td>
+                                    <td>
+                                        <input type="text" style="width:87%" readonly="" id="data58" name="data58" value="{data58}" maxlength="10" size="26" />
+                                        <img width="16"  onclick="return showCalendar('data58', 'dd-mm-y')" src="images/date_picker.gif" />
+                                    </td>
+                                    <td width="20%" class="label">Tgl. Terima</td>
+                                    <td>
+                                        <input type="text" style="width:87%" readonly="" id="data59" name="data59" value="{data59}" maxlength="10" size="26" />
+                                        <img width="16"  onclick="return showCalendar('data59', 'dd-mm-y')" src="images/date_picker.gif" />
+                                    </td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="label" colspan="4">Grading Resiko Kejadian   *  (Diisi oleh atasan Pelapor)</td>
+                    </tr>
+                    <tr>
+                        <td colspan="4">
+                            <table width="100%">
+                                <tr>
+                                    <td width="25%" style="background-color: #77d8d8;" align="center">
+                                        <input type="radio" name="data60" value="1" {data60_1}> BIRU
+                                    </td>
+                                    <td width="25%" style="background-color: #d8ebb5;" align="center">
+                                        <input type="radio" name="data60" value="2" {data60_2}> HIJAU
+                                    </td>
+                                    <td width="25%" style="background-color: #f6f578;" align="center">
+                                        <input type="radio" name="data60" value="3" {data60_3}> KUNING
+                                    </td>
+                                    <td width="25%" style="background-color: #ffaaa5;" align="center">
+                                        <input type="radio" name="data60" value="4" {data60_4}> MERAH
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td colspan="4">NB  *   =   pilih satu jawaban</td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+    </table>
+    <button type="submit" class="btn btn-primary">SIMPAN</button>
+    <button type="button" class="btn btn-default" onclick="history.back();">BACK</button>
+</form>
+<script type="text/javascript">
+    function ttd_pentablet (x) {
+        NewWindow('?mod=ranap_pengkajian_noheader&cmd=ttd_pentablet&jenis='+x+'', 'pop', 800, 400, 'no');
+    }
+
+    function tampil_ttd (x, y) {
+        if (x==2) {
+            $("#data56").val(y);
+            $("#image_ttd_"+x).css("display","");
+            $("#image_ttd_"+x).attr("src",""+y+"");
+        }else{
+            $("#data57").val(y);
+            $("#image_ttd_"+x).css("display","");
+            $("#image_ttd_"+x).attr("src",""+y+"");
+        }
+    }
+</script>

@@ -1,0 +1,32 @@
+<!-- start onedaycare_jenis.html -->
+<table width="100%" ><tr>
+    <td bgcolor="677E88"> <b><font color="#FFFFFF"><img src="images/documents.gif" width="16" height="17" align="absmiddle"> 
+      {TITLE_ODC}</font></b> </td>
+  </tr>
+</table>
+<br>
+<font color="red">{ERRORMSG}</font>
+{PREVNEXT}
+<table width="100%"   cellspacing="0" >
+  <tr align="left" bgcolor="677E88"> 
+    <td width="7%"  align="center"><font color="#FFFFFF">{NO}</font></td>
+    <td  width="68%" ><font color="#FFFFFF">{NAMA_ODC}</font></td>
+    <td  colspan="2"><font color="#FFFFFF">&nbsp;</font></td>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: odc -->
+  <tr align="left" bgcolor="#EEEEEE"> 
+    <td  align="center" bgcolor="F3F3F8" class="linebuttom">{VNO}</td>
+    <td  bgcolor="F3F3F8"class="linebuttom">{VNAMA_ODC}</td>
+    <td width="9%"  align="center" onmouseout="this.style.backgroundColor='#F3F3F8'" onmouseover="this.style.backgroundColor='#E0E4E4'" style="BACKGROUND-COLOR:#F3F3F8"class="linebuttom">[<a href="?mod=onedaycare_jenis_add&odjid={VODJID}&action=edit">{EDIT}</a>]&nbsp;</td>
+    <td width="9%" align="center" onmouseout="this.style.backgroundColor='#F3F3F8'" onmouseover="this.style.backgroundColor='#E0E4E4'" style="BACKGROUND-COLOR:#F3F3F8"class="linebuttom">&nbsp;[<a href="?mod=onedaycare_jenis_act&odjid={VODJID}&action=delete" onClick="return confirm('Hapus {VNAMA_ODC} ini ?');">{HAPUS}</a>]</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: odc -->
+  {PREVNEXT} <BR>
+</table>
+  <form action="?mod=onedaycare_jenis_add" method="post">
+	<input type="hidden" name="action" value="add">
+<br>
+<input name="submit" type="submit"   value="{TAMBAH}">
+  </form>
+<BR>
+<!-- end onedaycare_jenis.html -->

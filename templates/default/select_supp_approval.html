@@ -1,0 +1,114 @@
+<!-- start select_supp_approval -->
+<script type="text/javascript" src="assets/base/scripts/system/jquery.layout.min.js"></script>
+<script type="text/javascript">
+    var barLayout; 
+    $(document).ready(function () {
+
+        $('body').layout({ 
+            
+                applyDefaultStyles:     false
+            ,   center__paneSelector:   ".popwrap" 
+            ,   center__onresize:       "middleLayout.resizeAll" 
+
+        });
+
+        $('.popwrap').layout({ 
+            
+                applyDefaultStyles:     false
+            ,   center__paneSelector:   ".popcontent" 
+            ,   center__onresize:       "middleLayout.resizeAll" 
+            ,   north__paneSelector:    ".popheader" 
+            ,   north__size:            112
+            ,   north__resizable:       false
+            ,   north__closable:        false
+            ,   north__spacing_open:    0
+            ,   south__paneSelector:    ".popfooter" 
+            ,   south__size:            45
+            ,   south__resizable:       false
+            ,   south__closable:        false
+            ,   south__spacing_open:    0
+        });
+
+    });
+</script>
+<div class="popwrap">
+    <div class="popheader clear">
+         
+        <form method="post" action="" class="forms clear">
+            <input type="hidden" name="nama_brg" value="{VITEM}" />
+            <input type="hidden" name="kode_brg" value="{VKODE_ITEM}" />
+            <input type="hidden" name="kode_satuan" value="{VKODE_SATUAN}" />
+            <header>
+                <div class="search-toggle">{VKODE_ITEM}</div>
+                {Kode Item}
+            </header>
+            <div class="padding-10 form-bg">
+                <fieldset class="hlf">
+                    <div>
+                        <label>{Nama Item}</label>
+                        <span>{VITEM}</span>
+                    </div>
+                </fieldset>
+                <fieldset class="hlf">
+                    <div>
+                        <label>{Nama Supplier}</label>
+                        <input type="text" name="key" id="key" size="65" />
+                    </div>
+                </fieldset>
+            </div>
+
+    </div>
+    <div class="popcontent">
+
+        <table width="100%" class="typ1 strp">
+            <div class="header">Select Supplier</div>
+            <thead class="multi-header">
+                <tr>
+                    <th width="6%">{Tgl GRN}</th>
+                    <th>Supplier Names</th>
+                    <th width="10%">Prices</th>
+                    <th width="6%">Disc (%)</th>
+                    <th width="10%">GRN Prices</th>
+                    <th width="6%">GRN Disc (%)</th>
+                    <th width="8%">Discount GRN</th>
+                    <th width="10%">After Discount GRN</th>
+                    <th width="6%">{Action}</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- BEGIN DYNAMIC BLOCK: row -->
+                <tr>
+                    <td align="center">{VTGL_GRN}</td>
+                    <td>{SUP} {COA}</td>
+                    <td align="right">{VHARGA_VIEW}</td>
+                    <td align="right">{VDISC}</td>
+                    <td align="right">{VHARGA_GRN}</td>
+                    <td align="right">{VDISC_GRN}</td>
+                    <td align="right">{VDISKON_GRN}</td>
+                    <td align="right">{VAFTER_DISC}</td>
+                    <td align="center"><input class="btn btn-small btn-default" type="button" class="buttons" value="Select" onclick="window.opener.paste_supplier('{SUP}','{KSUP}','{VDISCS}','{VHARGA}',{VIND});window.close();" /></td>
+                </tr>
+                <!-- END DYNAMIC BLOCK: row -->
+            </tbody>
+            <tfoot>
+                <tr><td colspan="9" class="paging">{PREVNEXT}</td></tr>
+            </tfoot>
+        </table>
+
+    </div>
+    <div class="popfooter">
+
+            <footer>
+                <div class="left">
+                    <input class="btn btn-default" type="button" value="{Tutup}" onclick="window.close();" />
+                </div>
+                <input class="btn btn-primary" type="submit" name="cari_supp" value="{Cari Supplier}" />
+            </footer>
+        </form>
+
+    </div>
+</div>
+
+
+</div>
+<!-- end select_supp_approval -->

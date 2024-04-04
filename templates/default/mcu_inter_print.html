@@ -1,0 +1,101 @@
+<!--start mcu_inter_print.html-->
+
+<style media="print">
+    @page { margin: .5cm; margin-top: 3.5cm; padding: 0; }
+    body { margin: 0; padding: 0;  }
+    body #previews { margin: 0; padding: 0; }
+</style>
+
+<div id="functions">
+  <ul>
+    <li><a href="#" onclick="window.print();">Print</a></li>
+    <li><a href="#" onclick="window.close();">Close</a></li>
+  </ul>
+</div>
+
+<div id="previews">
+
+<h2 class="bdr">
+                <span class="rgt"><span class="til">{{Nomor RM}}</span><span>{VNOREKMED}</span></span>
+                {{Pemeriksaan Internist}}
+                  <span>{{Internist Examination}}</span>
+</h2>
+<!-- B: Print Render -->
+<table width="100%" class="twin">
+
+  <tr> 
+    <td width="20%" class="label" height="40px">&nbsp;&nbsp;<span class="garis_bwh">Kulit</span><br> &nbsp;&nbsp;<em>Skin</em></td>
+    <td width="5%" >:&nbsp;</td>
+    <td width="25%" >{VCOL[0]}</td>
+    <td width="20%" class="label">&nbsp;&nbsp;<span class="garis_bwh">Perut </span><br> &nbsp;&nbsp;<em>Abdomen</em>    </td>
+    <td width="5%" >:&nbsp;</td>
+    <td width="25%" >{VCOL[8]}</td>
+  </tr>
+  <tr> 
+    <td class="label" height="40px">&nbsp;&nbsp;<span class="garis_bwh">Kepala</span><br> &nbsp;&nbsp;<em>Head</em>    </td>
+	<td>:&nbsp;</td>
+	<td>{VCOL[1]}</td>
+	<td class="label" >&nbsp;&nbsp;<span class="garis_bwh"> Hati &amp; Kandung Empedu </span><br> &nbsp;&nbsp;<em>Liver &amp; Gall Bladder</em> </td>
+	<td>:&nbsp;</td>
+	<td>{VCOL[9]}</td>
+  </tr>
+  <tr> 
+    <td class="label" height="40px">&nbsp;&nbsp;<span class="garis_bwh">Leher</span><br> &nbsp;&nbsp;<em>Neck</em>    </td>
+    <td>:&nbsp;</td>
+	<td>{VCOL[2]}</td>
+    <td class="label" >&nbsp;&nbsp;<span class="garis_bwh"> Limpa</span><br> &nbsp;&nbsp;<em>Spleen</em> </td>
+    <td>:&nbsp;</td>
+	<td>{VCOL[10]}</td>
+  </tr>
+  <tr> 
+	<td class="label" height="40px">&nbsp;&nbsp;<span class="garis_bwh">Kelenjar Getah Bening </span><br>&nbsp;&nbsp;<em>Lymph Nodes</em> </td>
+	<td>:&nbsp;</td>
+	<td>{VCOL[3]}</td>
+	<td class="label" > &nbsp;&nbsp;<span class="garis_bwh">Ginjal </span><br>&nbsp;&nbsp;<em>Kidney</em> </td>
+	<td>:&nbsp;</td>
+	<td>{VCOL[11]}</td>
+  </tr>
+  <tr> 
+	<td class="label" height="40px">&nbsp;&nbsp;<span class="garis_bwh">Kelenjar Gondok </span><br> &nbsp;&nbsp;<em>Thyroid</em>    </td>
+	<td>:&nbsp;</td>
+	<td>{VCOL[4]}</td>
+	<td class="label" ><span class="garis_bwh"> Usus</span> <br>&nbsp;&nbsp;<em>Intestines</em> </td>
+	<td>:&nbsp;</td>
+	<td>{VCOL[12]}</td>
+  </tr>
+  <tr> 
+	<td class="label" height="40px">&nbsp;&nbsp;<span class="garis_bwh">Dada </span><br> &nbsp;&nbsp;<em>Chest</em>    </td>
+	<td>:&nbsp;</td>
+	<td>{VCOL[5]}</td>
+	<td class="label" > <span class="garis_bwh">Dubur Poros Anus</span><br> &nbsp;&nbsp;<em>Anus &amp; Rectum</em> </td>
+	<td>:&nbsp;</td>
+	<td>{VCOL[13]}</td>
+  </tr>
+  <tr> 
+	<td class="label" height="40px"><span class="garis_bwh">Paru-paru</span><br>&nbsp;&nbsp;<em>Lungs</em> </td>
+	<td>:&nbsp;</td>
+	<td>{VCOL[6]}</td>
+	<td class="label" >&nbsp;&nbsp;<span class="garis_bwh">Sistem Urogenitalia</span><br>&nbsp;&nbsp;<em>Urogenital System</em> </td>
+	<td>:&nbsp;</td>
+	<td>{VCOL[14]}</td>
+  </tr>
+  <tr> 
+	<td class="label" height="40px"><span class="garis_bwh">Jantung</span><br>&nbsp;&nbsp;<em>Heart </em></td>
+	<td>:&nbsp;</td>
+	<td>{VCOL[7]}</td>
+	<td class="label" >&nbsp;&nbsp;<span class="garis_bwh">Sistem Syaraf Pusat</span><br />&nbsp;&nbsp;<em>Central Nervous System </em></td>
+	<td>:&nbsp;</td>
+	<td>{VCOL[17]}</td>
+  </tr>
+  <tr>
+	<td class="label" >&nbsp;&nbsp;<span class="garis_bwh">Lain-lain </span><br>&nbsp;&nbsp;<em>Others</em> </td>
+	<td>:&nbsp;</td>
+	<td>{VCOL[16]}</td>
+	<td class="label" >&nbsp;&nbsp;<span class="garis_bwh">Anggota Gerak </span><br> &nbsp;&nbsp;<em>Extremity</em>    </td>
+	<td>:&nbsp;</td>
+	<td>{VCOL[15]}</td>
+  </tr>
+</table>
+</div>
+<!-- E: Print Render -->
+<!--end mcu_inter_print.html-->

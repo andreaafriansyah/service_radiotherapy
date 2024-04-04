@@ -1,0 +1,41 @@
+<!-- START: popup_detail_konsinyasi.html -->
+
+<div class="header">{TITLE}</div>
+
+<table width="100%" class="typ2">
+    <thead>
+        <tr>
+            <th>{VKODE1}</th>
+            <th>{VKODE2}</th>
+            <th>{VKODE3}</th>
+            <th>{{NAMA BARANG}}</th>
+            <th>{{Satuan}}</th>
+            <th>{{QTY}}</th>
+            <th>{{Tanggal Input}}</th>
+            <th>{{User Input}}</th>
+        </tr>
+    </thead>
+    <tbody>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <tr>
+            <td align="center">{VKODE1}</td>
+            <td align="center">{VKODE2}</td>
+            <td align="center">{VKODE_BRG}</td>
+            <td>{VNAMA_BRG}</td>
+            <td align="center">{VKODE_SATUAN}</td>
+            <td align="center">{VQTY}</td>
+            <td align="center">{VTGL}</td>
+            <td>{VUSER}</td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+    </tbody>
+    <tfoot>
+        <tr>
+            <td align="right" colspan="5"><b>{{TOTAL}}</b></td>
+            <td align="center"><b>{VTOTAL}</b></td>
+            <td colspan="2">&nbsp;</td>
+        </tr>
+    </tfoot>
+</table>
+
+<!-- END: popup_detail_konsinyasi.html -->

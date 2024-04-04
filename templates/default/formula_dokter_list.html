@@ -1,0 +1,32 @@
+<!-- start formula_dokter_list.html --> 
+<table width="100%"    >
+  <tr>
+    <td height="30" >{Daftar Dokter Formalium}</td>
+  </tr>
+</table>
+<br>
+<br>
+<table width="100%"    >
+  <tr align="center"> 
+    <td width="29%" >{Test/Tindakan}</td>
+    <td width="26%" >{Dokter}</td>
+    <!--- td width="19%" style="display:none;">{Dokter}</td --->	
+    <td width="18%" >{Fungsi}</td>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr> 
+    <td  height="23">{VTITLE}</td>
+    <td >{VDOKTER}</td>
+    <td align="center">
+	<table width="100%" cellspacing="0" >
+	  <tr>
+		<td align="center" valign="middle">
+			<input name="pilihan{FOBID}" type="hidden" id="pilihan{ID_DOC_FORM}" value="{VISI_PILIH}">
+      <input type="button" name="Button" value="{Ubah}"  onClick="document.locationClick='?mod=formula_obat&cmd=formula_dokter&id_doc_form={ID_DOC_FORM}&{SID}';">&nbsp;
+      <input type="button" name="Button2" value="{Hapus}"  onClick="if(window.confirm('{Hapus formula} ?')){document.locationClick='?mod=formula_obat&cmd=formula_hapus_dok_form&id_doc_form={ID_DOC_FORM}&{SID}';}else{return false;}" /></td>
+		</tr>
+	</table>    </td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+</table>
+<!-- end formula_dokter_list.html -->

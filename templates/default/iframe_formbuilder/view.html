@@ -1,0 +1,216 @@
+
+<!-- START: view_askep_form_builder -->
+<style>
+.fb-render {
+  margin: auto;
+  max-width: 1280px
+}
+
+.bottom-action {
+	position: fixed;
+    bottom: 0;
+    background: white;
+    display: block;
+    width: 100%;
+    border: 1px solid #dadada;
+    padding: 10px;
+    left: 0;
+}
+
+body {
+	background:  white;
+}
+</style>
+<script src="{RELPATH}/js/libs/jquery-3.2.1.min.js"></script>
+<script>
+</script>
+
+<link rel="stylesheet" type="text/css" media="screen" href="{RELPATH}/css/bootstrap.min.css">
+		<link rel="stylesheet" type="text/css" media="screen" href="{RELPATH}/css/font-awesome.min.css">
+		<link rel="stylesheet" type="text/css" media="screen" href="{RELPATH}/css/line-icons.css">
+
+		<!-- SmartAdmin Styles : Caution! DO NOT change the order -->
+		<link rel="stylesheet" type="text/css" media="screen" href="{RELPATH}/css/smartadmin-production.min.css">
+		<link rel="stylesheet" type="text/css" media="screen" href="{RELPATH}/css/smartadmin-skins.min.css">
+
+		<link rel="stylesheet" type="text/css" media="screen" href="{RELPATH}/css/scrolling-tabs.css">
+
+    <!-- SmartAdmin RTL Support -->
+    <!-- <link rel="stylesheet" type="text/css" media="screen" href="css/smartadmin-rtl.min.css">  -->
+
+		<!-- Additional Styles -->
+		<link rel="stylesheet" type="text/css" media="screen" href="{RELPATH}/css/teramedik-skin.css">
+
+		<link rel="stylesheet" type="text/css" media="screen" href="{RELPATH}/css/smartadmin-production-plugins.min.css">
+
+<div class="row">
+	<section id="widget-grid">
+		<div class="col-sm-12" style="margin: 10px 0;">
+			
+
+			<!-- NEW COL START -->
+			<div class="col-xs-12 col-sm-12">
+
+				
+
+				<section id="widget-grid" class="">
+					<!-- row -->
+					<div class="row">
+						<div class="col-xs-12 col-sm-12 col-md-12 col-lg-12">
+
+							<div id="myTabContent1" class="tab-content clear">
+											
+
+<div id="fb" class="fb-render">
+
+{DATA}
+
+</div>
+
+
+<div class="bottom-action">
+	<input class="form-control" type="hidden" myid="check_cara" name="alid" value="{ALID}">
+	<input class="form-control" type="hidden" myid="check_cara" name="adlid" value="{ADLID}">
+	<input class="form-control" type="hidden" myid="check_cara" name="pid" value="{PID}">
+	<input class="form-control" type="hidden" myid="check_cara" name="regpid" value="{REGPID}">
+	<input id="save_draft" class="btn btn-primary" type="button" onClick="AskepForm.saveAskep('draft');" value=" Save Draft "> </input>
+	<input id="save_final" name="save_final" class="btn btn-primary" type="button" onClick="AskepForm.saveAskep('final');" value=" Save Final "> </input>
+	<input style="display:{VSHOWPRINT}" class="btn" type="button" onClick="printDoc('templates/v5/modules/patient/patient_medical_document/?cmd=printAskepForm&pid=' + $('[name=\'pid\']').attr('value') + '&regpid='+ $('[name=\'regpid\']').attr('value') +'&adlid='+ $('[name=\'adlid\']').attr('value'))" value=" Print "> </input>
+
+</div>
+
+
+							</div>
+						</div>
+					</div>
+				</section>
+			</div>
+		</div>
+	</section>
+</div>
+
+<div class="ajax-loading-animation" id="loading" style="display:none">please wait ...</div>
+
+
+
+<script>
+var _PATH = '{RELPATH}/';
+var myrnd='{RND}';
+var is_read_only='{IS_FINAL}';
+
+var data_jason = '{MYJSON}';
+var myjson = data_jason.replace(/\r\n|\r|\n/g, '<br />');
+var arr_select = [];
+
+function printDoc(Url) {
+    var w = window.parent.screen.width;
+    var h = window.parent.screen.height;
+    var jendela = window.open("", "jendela", "menubar=no, resizable=yes, scrollbars=yes, width=" + (w - 15) + ", height=" + (h - 60));
+    jendela.location.replace(Url);
+    jendela.moveTo(0, 0);
+
+    if (parseInt(navigator.appVersion) >= 4) jendela.window.focus();
+
+}
+
+function showHistory(Url) {
+    var w = window.parent.screen.width;
+    var h = window.parent.screen.height;
+    var jendela = window.open("", "jendela", "menubar=no, resizable=yes, scrollbars=yes, width=" + (w - 115) + ", height=" + (h - 160));
+    jendela.location.replace(Url);
+    jendela.moveTo(0, 0);
+
+    if (parseInt(navigator.appVersion) >= 4) jendela.window.focus();
+
+}
+</script>
+
+
+<script src="{RELPATH}/modules/patient/patient_medical_document/iframe/myaskep_form.js?rnd={RND}"></script>
+
+		<script>
+			if (!window.jQuery) {
+				document.write('<script src="{RELPATH}/js/libs/jquery-3.2.1.min.js"><\/script>');
+			}
+		</script>
+   
+
+		<!-- <script src="https://ajax.googleapis.com/ajax/libs/jqueryui/1.10.3/jquery-ui.min.js"></script> -->
+		<script src="{RELPATH}/js/jquery-ui.js"></script>
+		<script>
+			if (!window.jQuery.ui) {
+				document.write('<script src="{RELPATH}/js/libs/jquery-ui-1.10.3.min.js"><\/script>');
+			}
+		</script>
+
+		<!-- IMPORTANT: APP CONFIG -->
+		<script src="{RELPATH}/js/app.config.js"></script>
+
+		<!-- JS TOUCH : include this plugin for mobile drag / drop touch events-->
+		<script src="{RELPATH}/js/plugin/jquery-touch/jquery.ui.touch-punch.min.js"></script> 
+
+		<!-- BOOTSTRAP JS -->
+		<script src="{RELPATH}/js/bootstrap/bootstrap.min.js"></script>
+
+		<!-- JARVIS WIDGETS -->
+		<script src="{RELPATH}/js/smartwidgets/jarvis.widget.min.js"></script>
+
+		<!-- browser msie issue fix -->
+		<script src="{RELPATH}/js/plugin/msie-fix/jquery.mb.browser.min.js"></script>
+
+		<!-- MAIN APP JS FILE -->
+<!--
+		<script src="{RELPATH}/js/app.min.js"></script>
+-->
+
+	    <!-- IMPORTANT: APP CONFIG -->
+	    <script src="{RELPATH}/js/app.config.seed.js"></script>
+
+	    <!-- Additional JS FILE -->
+<!--
+	    <script src="{RELPATH}/js/plugin/moment/moment.min.js"></script>
+	    <script src="{RELPATH}/js/plugin/chartjs/chart.min.js"></script>
+-->
+
+ 
+	    <!--[if IE 8]>
+
+	    	<h1>Your browser is out of date, please update your browser by going to www.microsoft.com/download</h1>
+
+	    <![endif]-->
+
+	    <!-- MAIN APP JS FILE -->
+	    <script src="{RELPATH}/js/app.seed.js"></script>
+
+	    <!-- EASY PIE CHARTS -->
+<!--
+	    <script src="{RELPATH}/js/easy-pie-chart/jquery.easy-pie-chart.min.js"></script>
+-->
+		<script src="{RELPATH}/js/scrolling-tabs.js"></script>
+		<script src="{RELPATH}/js/notification/smartnotif.js"></script>
+		<script src="{RELPATH}/js/tera.js?v=0.0.1"></script>
+		<script src="{RELPATH}/js/bartop.js?v=0.0.1"></script>
+		<script src="{RELPATH}/js/must.js"></script>
+
+		<script type="text/javascript">
+			var customTags = [ '{|', '|}' ];
+			Mustache.tags = customTags;
+			//var _interval = undefined; /*myTask : autorefresh worklist*/
+
+			ClearCache();
+		</script>
+
+		<!-- DATATABLE JS -->
+	  <script src="{RELPATH}/js/plugin/datatables/jquery.dataTables.min.js"></script>
+		<!-- <script src="{RELPATH}/js/plugin/datatables/dataTables.colVis.min.js"></script>
+		<script src="{RELPATH}/js/plugin/datatables/dataTables.tableTools.min.js"></script> -->
+		<script src="{RELPATH}/js/plugin/datatables/dataTables.bootstrap.min.js"></script>
+		<script src="{RELPATH}/js/plugin/datatable-responsive/datatables.responsive.min.js"></script>
+		
+		<!-- SELECT2 -->
+		<script src="{RELPATH}/js/plugin/select2/select2.min.js"></script>
+		<script src="{RELPATH}/js/plugin/bootstrap-timepicker/bootstrap-timepicker.min.js"></script>
+		<script src="{RELPATH}/js/plugin/bootstrap-tags/bootstrap-tagsinput.min.js"></script>
+		<script src="{RELPATH}/js/plugin/masked-input/jquery.maskedinput.min.js"></script>
+
+<!-- END: view_askep_form_builder -->

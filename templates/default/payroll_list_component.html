@@ -1,0 +1,38 @@
+<!-- start payroll_list_component.html -->
+<script language="JavaScript">
+
+</script>
+
+<h1>Setup Payroll Component</h1>
+<div class="tableTitle">{TITLE}</div>
+<div class="listing">
+<table width="100%">
+        <tr> 
+          <th>Component's Name</th>
+          <th>Description</th>
+          <th>Type</th>
+          <th>Chart Of Account per Department</th>
+          <th>Accrual?</th>
+          <th>Option</th>                    
+        </tr>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        
+          <tr> 
+            <td>{NAME}</td>
+            <td>{DESC}</td>
+            <td>{ISADD}</td>
+            <td>{COA}</td>
+            <td>{TAX}</td>
+            <td>{OPT}</td>
+          </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+        <tfoot>
+        	<tr>
+                <td colspan="6">
+                <input type="button" name="Submit22" value="Add" onClick="NewWindow('?mod=payroll_setupdata&cmd=edit_component','mysetupwin',600,600,'yes');">
+                </td>
+            </tr>
+        </tfoot>
+      </table>
+</div>
+<!-- end payroll_list_component.html -->

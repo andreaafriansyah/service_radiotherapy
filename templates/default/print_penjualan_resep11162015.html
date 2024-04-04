@@ -1,0 +1,151 @@
+
+<!-- start print_penjualan_resep.html -->
+
+<script type="text/javascript">
+function printPage() 
+{ 	
+	document.getElementById('divButtons').style.display='none'; 
+	window.print();
+    document.getElementById('divButtons').style.display='';
+	return false;
+} 
+
+</script>
+
+<style>
+  h1 { text-align:  center; }
+  h1 span { display:  block; }
+	table { border-collapse: collapse; margin: 0!important; padding: 0!important; font-size:  .8em!important; }
+  thead { border-bottom:  2px solid #000; }
+	td { padding: 2px 5px!important; }
+</style>
+
+<div class="print_function" id="divButtons">        
+    <input type="button" value="Print" onclick="printPage();" />
+    <input type="button" value="Close" onclick="JavaScript:window.close();" /> 
+</div>
+
+<div class="print" style="width: 7.5cm;">
+
+  <div style="overflow: hidden;">
+    <img src="images/logox.png" style="float: left; height: 42px;">
+    <div style="float: left; width: 5cm; margin-left: 10px;">
+      <span style="display: block; font-family: Cambria; font-size: 1.1em; ">RSIA Grand Family</span>
+      <span style="display: block; font-family: Calibri; font-size: .7em;">JL. Pantai Indah Selatan 1 Komplek Elang Laut Boulevard Kav. 1 No. 1 Penjaringan, Jakarta Utara 14470</span>
+    </div>
+  </div>
+
+    <h1 style="border-top: 3px double #ccc;">
+        {TITLE}<span>{POLYNAME}</span>
+    </h1>
+
+<table width="100%" class="cleared">
+    <tr>
+		<td style="padding: 0;">
+        
+        <table width="100%">
+  <tr>
+                <td width="33%" class="label">Nomor RM / Reg.</td>
+                <td width="2%">:</td>
+            <td width="65%">{VNORM} / {VREG}</td>
+          </tr>
+            <tr>
+                <td class="label">{Nama Pasien}</td>
+                <td>:</td>
+              <td>{VNAMA_PASIEN}</td>
+            </tr>
+	    <tr>
+              <td class="label">{{Umur}}</td>
+              <td>:</td>
+              <td>{VUMUR}</td>
+            </tr>
+            <tr>
+              <td class="label">Ruangan</td>
+              <td>:</td>
+              <td>{RUANG}</td>
+            </tr>
+            <tr>
+                <td class="label">{Alamat}</td>
+                <td>:</td>
+                <td>{VALAMAT}</td>
+          </tr>
+          <tr>
+                <td class="label">No Telp</td>
+                <td>:</td>
+                <td>{VNO_TELP}</td>
+          </tr>
+            <tr>
+                <td class="label">{Tanggal}</td>
+                <td>:</td>
+              <td>{VTGL}</td>
+          </tr>
+            <tr>
+                <td class="label" style="white-space: nowrap;">{Dokter} / {Nomor Resep}</td>
+                <td>:</td>
+              <td>{VDOKTER} <br> {VNO_RESEP}</td>
+          </tr>
+            <tr>
+                <td class="label">{Penjamin}</td>
+                <td>:</td>
+              <td>{VPENJAMIN}</td>
+          </tr>
+        </table>
+
+
+      </td>
+    </tr>
+    <tr>
+    	<td style="padding: 0;">
+        
+<table width="100%" class="cleared" style="font-size:  .7em!important;">
+	<thead>
+    <tr>
+        <th width="31%">{Items}</th>
+        <th width="36%">Cara Pakai</th>
+        <th width="13%">Qty</th>
+        <th width="20%">Subtotal</th>
+    </tr>
+    </thead>
+    <tbody>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr>
+        <td>{VNAMA_ITEM}</td>
+        <td align="center">{SIGNA}</td>
+        <td align="right" style="white-space: nowrap;">{VQTY}</td>
+        <td align="right">{VSUBTOTAL}</td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+    <tr>
+        <td colspan="3" align="right"><b>Total :</b></td>
+        <td align="right"><b style="font-size: 1.5em;">{VTOTAL}</b></td>
+    </tr>
+    </tbody>
+</table>
+
+
+      </td>
+    </tr>
+    
+</table>
+
+<table width="100%" border="1" style="border: 1px solid #666; text-align: center;">
+        <tr><td>H</td><td>T</td><td>K</td><td>P</td></tr>
+        <tr><td><br></td><td></td><td></td><td></td></tr>
+</table>
+
+<table width="100%" align="center" class="cleared">
+<tr>
+    <td colspan="2">*) Harga sudah termasuk PPN 10%</td>
+</tr>
+<tr>
+    <td width="50%"></td>
+    <td style="text-align: center;"><br>User Input</td>
+</tr>
+<tr>
+    <td></td>
+    <td style="text-align: center;"><br />{VUSERIN}</td>
+</tr>
+</table>
+</div>
+
+<!-- end print_penjualan_resep.html -->

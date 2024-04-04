@@ -1,0 +1,156 @@
+<!-- start konsultasi_order_entry_answer.html -->
+<script language="JavaScript">
+<!--
+function chkform(frm)
+{
+  if (!checkBlank(frm.finished_day)) return false;
+  if (!checkBlank(frm.finished_time)) return false;
+  if (!checkBlank(frm.diag_akhir)) return false;
+  if ((!frm.is_finished[0].checked) && (!frm.is_finished[1].checked) )
+  {
+    msgFilterErr('{Apakah konsultasi ini akan dinyatakan selesai} ?.',frm.is_finished[0]);
+    return false;
+  }
+  //refresh();
+  return true;
+}
+
+function refresh()
+{
+  window.location.replace(window.location);
+  return true;
+}
+
+function edit()
+{
+  window.location.replace('?mod=konsultasi&cmd=answer_diagnosa&okid={OKID}&mode=edit&{SID}');
+  return true;
+}
+
+function edit_cancel()
+{
+  window.location.replace('?mod=konsultasi&cmd=answer_diagnosa&okid={OKID}&{SID}');
+  return true;
+}
+function balas(f)
+{
+	if (MWJ_findObj('tabel_balas').style.display == "")
+	{
+		MWJ_findObj('tabel_balas').style.display = "none";
+		f.value=" {Balas} ";
+	} else {
+		MWJ_findObj('tabel_balas').style.display = "";
+		f.value=" {batal} ";
+	}
+}
+
+function isi_formula(isi,id)
+{
+	frm = MWJ_findObj('frm');
+	obj = frm.diag_akhir;
+	var a = new String(isi);
+	obj.value = a;
+}
+
+//-->
+</script>
+<h1>Konsultasi Gizi</h1>
+<form method="post" action="?mod=konsultasi&cmd=answer_diagnosa&okid={OKID}&{SID}"  name='frm' onSubmit="return chkform(this)">
+<table width="100%">
+  <tr> 
+    <td width="20%" class="label">{NO_REG}</td>
+    <td>{NOREG}</td>
+    <td width="50%" rowspan="3" align="center" class="label">{TITLE}</td>
+  </tr>
+  <tr> 
+    <td class="label">{NAME_PATIENT}</td>
+    <td>{NAME_REAL} {NAME_FAMILY}</td>
+  </tr>
+  <tr> 
+    <td class="label">{NO_RM}</td>
+    <td>{VNOREG}</td>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <!-- END DYNAMIC BLOCK: row -->
+  <tr> 
+    <td align="center" class="label">{TANGGAL}</td>
+    <td  colspan="2" align="center" class="label">{Diagnosa Pengantar Konsul} :</td>
+  </tr>
+  
+    <tr align="center"> 
+      <td align="center" class="label">{KONSUL_DAY}<br>
+        {KONSUL_TIME} <br>
+        <br> 
+        <em><font size="1">Entry to system by 
+        :</font><font size="1"><br>
+        {ENTRY_BY}</font><br>
+         </em></td>
+      
+    <td colspan="2" align="center"> <table width="100%"  cellspacing="0" >
+        <tr>
+          <td background="images/garis.gif"><font size="2" face="Arial, Helvetica, sans-serif">{Ke} 
+            : {TO_DOCTOR} &nbsp;&nbsp;&nbsp;&nbsp;||&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{Dari} 
+            : {FROM_DOCTOR}<br>
+            <br>
+            {VDIAG_AWAL}
+          </font></td>
+        </tr>
+      </table>
+      <p>&nbsp;</p></td>
+    </tr>
+    <tr align="right"> 
+      <td colspan="3" ><input type="button" name="Button" value="{Balas}"  onClick="balas(this);" style="display : {VDISP2}"> 
+    </td>
+    </tr>
+  
+</table>
+<input name="c_vr" type="hidden" value="{c_vr}" />
+<input name="regpid" type="hidden" value="{regpid}" />
+<input name="pid" type="hidden" value="{pid}" />
+
+
+  <table width="100%" id="tabel_balas" style="display : {VDISP}">
+    <tr> 
+      <td colspan="2" class="label group tits">{FORM BALASAN KONSUL}</td>
+    </tr>
+    <tr> 
+      <td width="22%" class="label">{Tanggal Konsultasi}</td>
+      <td width="78%">{VFINISHED_DAY} {VFINISHED_TIME}</td>
+    </tr>
+    <tr> 
+      <td class="label">{Dokter Konsultan}</td>
+      <td>{TO_DOCTOR}</td>
+    </tr>
+    <tr> 
+      <td class="label">{Diagnosa Hasil Konsultasi}<br><br>
+	  <center><input type="button" name="Button" value="Normal Value"  onClick="NewWindow('?mod=formula_select&doc_id={doc_id}&reply=t&{SID}','select_formula',600,400,'yes');"></center></td>
+      <td align="center"><table width="100%"  cellspacing="0" >
+          <tr> 
+            <td background="images/garis.gif"><font size="2" face="Arial, Helvetica, sans-serif">{VDIAG_AKHIR}</font> 
+            </td>
+          </tr>
+        </table>
+        <!-- END DYNAMIC BLOCK: row_edit -->
+        <br>
+      </td>
+    </tr>
+    <tr style="display : {VDISP3}">
+      <td align="center" bgcolor="#F6F4F6">Status </td>
+      <td bgcolor="#F6F4F6"><input type="radio" name="is_finished" value="t">
+        {Selesai} 
+          <input type="radio" name="is_finished" value="f">
+        {Belum Selesai}</td>
+    </tr>
+    <tr> 
+      <td colspan="2" align="center"> 
+        <!-- BEGIN DYNAMIC BLOCK: row_submit -->
+        <input name="submit" type="submit" id="submit2" value="{SAVE}"> 
+        <!-- END DYNAMIC BLOCK: row_submit -->
+        <input type="button" name="Submit2" value="{TUTUP}"   onClick="window.close();"> &nbsp; {EDIT}  
+        </td>
+    </tr>
+  </table>
+
+</form>
+<!-- end konsultasi_order_entry_answer.html -->
+<p class="textkonsul">&nbsp;</p>

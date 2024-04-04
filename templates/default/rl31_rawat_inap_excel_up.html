@@ -1,0 +1,58 @@
+<!-- start rl31_rawat_inap_excel_up.html -->
+  <table width="100%">
+  <thead>
+    </thead>
+  <thead>
+    <tr>
+      <th   align="center" >KODE RS</th>
+      <th   align="center" >KODE PROVINSI</th>
+      <th   align="center" >KAB/KOTA</th>
+      <th   align="center" >NAMA RS</th>
+      <th   align="center" >TAHUN</th>
+      <th   align="center" >NO</th>
+      <th  align="center" >{JNS_PAYANAN}</th>
+      <th  align="center" >{AWAL}</th>
+      <th   align="center" >{MASUK}</th>
+      <th   align="center" >{KLR_HIDUP}</th>
+      <th align="center" ><u>&lt;</u> 48 {JAM}</th>
+      <th  align="center" >&gt; 48 {JAM}</th>
+      <th align="center" >{JML_LAMA_RAWAT}</th>
+      <th align="center" >{AKHIR}</th>
+      <th  align="center" >{JML_HARI_RAWAT}</th>
+      <!-- BEGIN DYNAMIC BLOCK: hclass -->
+      <th  align="center">{header_kelas}</th>
+      <!-- END DYNAMIC BLOCK: hclass -->
+      </tr>
+    
+	
+      <!-- BEGIN DYNAMIC BLOCK: noclass -->
+		{nClass}
+	  <!-- END DYNAMIC BLOCK: noclass -->      	
+    
+    
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr bgcolor="">
+      <td >{VKODERS}</td>
+      <td >{KODE_PROF}</td>
+      <td >{VKOTA}</td>
+      <td >{VNAMA_RS}</td>
+      <td >{VTAHUN}</td>
+      <td >{VNO}</td>
+      <td >{VJNS_LAYANAN}</td>
+      <td align="right">{VPAWAL}</td>
+      <td align="right">{VPMSK}</td>
+      <td align="right">{VKHDP}</td>
+      <td align="right">{VMATI1} </td>
+      <td align="right">{VMATI2}</td>
+      <td align="right">{VLMRWT}</td>
+      <td align="right">{VAKHIR}</td>
+      <td align="right">{VJML_HR_RWT}</td>
+      {valClass}
+    </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+  </thead>
+  <thead>
+  </thead>
+  </table>
+
+<!-- end rl31_rawat_inap_excel_up.html -->

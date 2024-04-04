@@ -1,0 +1,39 @@
+<!-- start startemployee.html -->
+<form action="?mod=payroll_person_popup&cmd=act_startemployee&pid={PID}" method="post" onSubmit="return checkInput(this);">
+  
+  <table width="90%">
+    <tr> 
+      <td colspan="2">Start Employee</td>
+    </tr>
+    <tr> 
+      <td width="50%">NIK</td>
+      <td>{VNIK}</td>
+    </tr>
+    <tr> 
+      <td>Name</td>
+      <td>{VNAME}</td>
+    </tr>
+    <tr> 
+      <td>Employee Type</td>
+      <td>{VEMP_TYPE}</td>
+    </tr>
+    <tr> 
+      <td>Starting Date</td>
+      <td><select name="sd_day">
+			{DAY_MENUITEM}
+        </select> <select name="sd_month">
+			{MONTH_MENUITEM}
+        </select> <input name="sd_year" type="text" value="{VSD_YEAR}" size="5" maxlength="4"></td>
+    </tr>
+    <tr> 
+      <td colspan="2"></td>
+    </tr>
+    <tr> 
+      <td colspan="2"> 
+          <input type="submit" name="Submit" value="OK">
+          <input type="button" name="Submit2" value="Cancel" onClick="window.close();">
+        </td>
+    </tr>
+  </table>
+</form>
+<!-- end startemploye.html -->

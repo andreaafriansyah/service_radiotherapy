@@ -1,0 +1,208 @@
+<!-- begin laboratory_form_setting.html -->
+
+<script language="javascript">	
+	/*function up_gd_urut(obj)
+	{
+		var val = obj.value;
+		var a = document.getElementById('tot_gdu').value;
+		for(var i=1;i<=a;i++)
+		{
+			if((document.getElementById('gdurut['+i+']').value == val) && (i>1))
+			{
+				alert('Nomor Urut '+document.getElementById('gdurut['+i+']').value+' sudah ada!!');
+				obj.value=i;
+				return false;
+			}
+		}
+	}
+	
+	function up_gr_urut(obj)
+	{
+		var val = obj.value;
+		var a = document.getElementById('tot_gpu').value;
+		for(var i=1;i<=a;i++)
+		{
+			if((document.getElementById('gurut['+i+']').value == val) && (i>1))
+			{
+				alert('Nomor Urut '+val+' sudah ada!!');
+				obj.value='';
+				return false;
+			}
+		}
+	}
+	
+	function up_p_urut(obj)
+	{
+		var val = obj.value;
+		var a = document.getElementById('tot_gp').value;
+		for(var i=1;i<=a;i++)
+		{
+			if((document.getElementById('purut['+i+']').value == val) && (i>1))
+			{
+				alert('Nomor Urut '+val+' sudah ada!!');
+				obj.value='';
+				return false;
+			}
+		}
+	}*/
+	
+	function update_no_gdpar()
+	{
+		var a = document.getElementById('tot_gdu').value;
+		for(var i=1;i<=a;i++)
+		{
+			document.getElementById('gdurut['+i+']').value = i;
+		}
+	}
+	
+	function update_no_gpar()
+	{
+		var a = document.getElementById('tot_gpu').value;
+		for(var i=1;i<=a;i++)
+		{
+			document.getElementById('gurut['+i+']').value = i;
+		}
+	}
+	
+	function update_no_par()
+	{
+		var a = document.getElementById('tot_gp').value;
+		for(var i=1;i<=a;i++)
+		{
+			document.getElementById('purut['+i+']').value = i;
+		}
+	}
+</script> 
+<!-- start laboratory_form_add_simple -->
+<body>
+
+<div class="general-container">
+
+<form action="?mod=laboratory&cmd=act_param_setting&{SID}" method="post" name="frm" class="forms">
+
+<header>{{Pengaturan Urutan Parameter Laboratorium}}</header>
+
+<table  align="left"  cellspacing="0" width="100%" class="typ1 strp">
+  <tr id="trd" style="display:">
+  	<td width="16.6%">
+		<table width="100%" class="typ1 strp"  >
+		<!-- BEGIN DYNAMIC BLOCK: row_1g -->
+	    {DEPT}
+		  <tr>
+			<td class="label">{GROUP_TEXT}</td>
+			<td><input type="text" name="gdurut[{LGDID}]" id="gdurut[{GI}]" value="{URUTAN_GD}" size="2" onchange="up_gd_urut(this);" /></td>
+		  </tr>
+		<!-- END DYNAMIC BLOCK: row_1g -->
+		</table>
+	</td>
+	<td width="16.6%">    
+		<table width="100%" class="typ1 strp"  >
+		<!-- BEGIN DYNAMIC BLOCK: row_2g -->
+	     {DEPT}
+		  <tr>
+			<td class="label">{GROUP_TEXT}</td>
+			<td><input type="text" name="gdurut[{LGDID}]" id="gdurut[{GI}]" value="{URUTAN_GD}" size="2" onchange="up_gd_urut(this);" /></td>
+		  </tr>
+		<!-- END DYNAMIC BLOCK: row_2g -->
+		</table>
+	</td>
+	<td width="16.6%">
+		<table width="100%"  class="typ1 strp" >
+		<!-- BEGIN DYNAMIC BLOCK: row_3g -->
+	     {DEPT}
+		  <tr>
+			<td class="label">{GROUP_TEXT}</td>
+			<td><input type="text" name="gdurut[{LGDID}]" id="gdurut[{GI}]" value="{URUTAN_GD}" size="2" onchange="up_gd_urut(this);" /></td>
+		  </tr>
+		<!-- END DYNAMIC BLOCK: row_3g -->
+		</table>
+	</td>
+	<td width="16.6%">
+		<table width="100%"  class="typ1 strp" >
+		<!-- BEGIN DYNAMIC BLOCK: row_4g -->
+	     {DEPT}
+		  <tr>
+			<td class="label">{GROUP_TEXT}</td>
+			<td><input type="text" name="gdurut[{LGDID}]" id="gdurut[{GI}]" value="{URUTAN_GD}" size="2" onchange="up_gd_urut(this);" /></td>
+		  </tr>
+		<!-- END DYNAMIC BLOCK: row_4g -->
+		</table>
+	</td>
+	<td width="16.6%">
+		<table width="100%"  class="typ1 strp" >
+		<!-- BEGIN DYNAMIC BLOCK: row_5g -->
+	     {DEPT}
+		  <tr>
+			<td class="label">{GROUP_TEXT}</td>
+			<td><input type="text" name="gdurut[{LGDID}]" id="gdurut[{GI}]" value="{URUTAN_GD}" size="2" onchange="up_gd_urut(this);" /></td>
+		  </tr>
+		<!-- END DYNAMIC BLOCK: row_5g -->
+		</table>
+	</td>
+</tr>
+</table>
+
+<table width="100%" class="typ1 strp"  id="tbl_normal">
+
+  <tr valign="top" id="trd" style="display:"> 
+
+		<!-- BEGIN DYNAMIC BLOCK: row -->
+		<td width="20%" align="left" bgcolor="#F5F5F5">
+
+		  <table width="100%"  id="tbl_normal">
+		          <!-- BEGIN DYNAMIC BLOCK: rew -->
+		          <tr valign="top"> 
+		            <td height="18" align="left" valign="middle" style="background-color: #99c2ff" class="subhead"><strong>&nbsp;&nbsp;{GROUP}</strong></td>
+					<td class="subhead"><input type="text" name="gurut[{LPGID}]" id="gurut[{GPU}]" style="width:35px" size="3" value="{URUTAN_GP}" onchange="up_gr_urut(this);" ></td>
+		          </tr>
+		          <tr valign="top"> 
+		            <td height="5" colspan="2" align="left" bgcolor="#F5F5F5"></td>
+		          </tr>
+		          <!-- BEGIN DYNAMIC BLOCK: riw -->
+		          <tr valign="top" style="display:{VNONE}"> 
+		            <td align="left" id="k{LPID}" class="linebuttom_grey"> &nbsp;{PARAM}</td> 
+					<td><input type="text" name="purut[{LPID}]" id="purut[{GP}]" style="width:35px" size="3" value="{URUTAN_P}" onchange="up_p_urut(this);" ></td>
+		            <td align="right" class="linebuttom_grey" style="display: none">&nbsp; 
+		            </td>
+		          </tr>
+							<!-- END DYNAMIC BLOCK: riw -->
+		          <!-- END DYNAMIC BLOCK: rew -->
+			</table>
+
+		</td>
+		<!-- END DYNAMIC BLOCK: row -->
+
+		<!--<tr>
+			<td>
+			<input type="button" name="update_par" id="update_par" value="Create No Urut Group Deases" onclick="update_no_gdpar();" >
+			</td>
+			<td>
+			<input type="button" name="update_gpar" id="update_gpar" value="Create No Urut Group Parameter" onclick="update_no_gpar();" >
+			</td>
+			<td>
+			<input type="button" name="update_par" id="update_par" value="Create No Urut Parameter" onclick="update_no_par();" >
+			</td>
+		</tr>-->
+    </tr> 
+
+    <tr valign="top">
+    	<td colspan="{NUMTD}" align="center">   
+			<input type="hidden" name="tot_gdu" id="tot_gdu" value="{GDU_V}" >
+			<input type="hidden" name="tot_gpu" id="tot_gpu" value="{GPU_V}" >
+			<input type="hidden" name="tot_gp" id="tot_gp" value="{GP_V}" >
+        </td> 
+     </tr>
+
+  </table>
+
+  <footer>
+        <input type="submit" name="Upate" value="Update" class="btn btn-primary">
+	</footer>
+
+</form>
+
+</div>
+
+</body>
+
+<!-- end laboratory_form_setting.html -->

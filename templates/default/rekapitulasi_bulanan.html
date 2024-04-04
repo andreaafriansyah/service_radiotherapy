@@ -1,0 +1,380 @@
+<!-- start rekapitulasi_bulanan.html -->
+<h1>{LAPORAN REKAPITULASI HARIAN PERBANDINGAN DATA KINERJA PROFESIONAL} {COMPANY}</h1>
+<form action="?mod=perb_kinerja_prof_bln&amp;{SID}" method="post" name="tampil" id="tampil" style="width: 300px;" class="centered">
+	<table width="100%">
+	<tr>
+      <td width="30%" class="label">{PERIODA}</td>
+      <td>
+			 {BLN1}-{BLN2} {THN}
+		</td>
+	</tr>
+	</table>
+	<input type="submit" name="login_button" value="{TAMPIL}" onclick="document.tampil.login_button.disabled=true;document.tampil.login_button.bgcolor='#ABB4CC';document.tampil.login_button.value='PLEASE WAIT ....';document.tampil.submit();" />
+</form>
+<div class="listing">
+    <div class="listwrap">
+	<table width="1500" id="scrollable">
+	<thead>
+	<tr>
+		<th width="19" rowspan="3">
+				 {NO}
+			</th>
+			<th width="141" rowspan="3">
+				 {RAWAT INAP} ({RUANGAN})
+			</th>
+			<th colspan="2">
+				 {JML TT}
+			</th>
+			<th width="43" rowspan="3">
+				 {JML PASIEN SEBELUM}
+			</th>
+			<th colspan="3">
+				 {PASIEN MASUK RAWAT}
+			</th>
+			<th colspan="5">
+				 {PASIEN KELUAR}
+			</th>
+			<th width="32" rowspan="3">
+				 HP<br />
+				 ({Pasien Sisa})
+			</th>
+			<th width="34" rowspan="3">
+				 LOS<br />
+				 Lama Rawat<br />
+				 ({HARI})
+		</th>
+			<th width="19" rowspan="3" align="center" valign="middle">
+				 ALOS<br />
+				 ({HARI})
+			</th>
+			<th width="34" rowspan="3">
+				 BOR<br />
+				 (%)
+			</th>
+			<th width="32" rowspan="3">
+				 TOI<br />
+				 ({HARI})
+			</th>
+			<th width="34" rowspan="3">
+				 BTO<br />
+				 ({KALI})
+			</th>
+			<th width="34" rowspan="3">
+				 NDR<br />
+				 (%)
+			</th>
+			<th width="67" rowspan="3">
+				 GDR<br />
+				 (%)
+			</th>
+	  </tr>
+		<tr>
+			<th width="21" rowspan="2" align="center">
+				 {Kapasitas}
+			</th>
+			<th width="22" rowspan="2" align="center">
+				 {Tersedia}
+			</th>
+			<th width="48" rowspan="2">
+				 {MSK}
+			</th>
+			<th width="43" rowspan="2">
+				 {PND}
+			</th>
+			<th width="43" rowspan="2">
+				 {JML}
+			</th>
+			<th width="39" rowspan="2">
+				 {HIDUP}
+			</th>
+			<th width="43" rowspan="2">
+				 {DI PND}
+			</th>
+			<th colspan="2">
+				 {MENINGGAL}
+			</th>
+			<th width="33" rowspan="2">
+				 {JML}
+			</th>
+		</tr>
+		<tr>
+			<th width="59" height="12">
+				 &lt;48 {JAM}
+			</th>
+			<th width="51">
+				 &gt;48 {JAM}
+			</th>
+		</tr>
+		<tr>
+			<th>
+				 1
+			</th>
+			<th>
+				 2
+			</th>
+			<th>
+				 3
+			</th>
+			<th align="center">
+				 4
+			</th>
+			<th>
+				 5
+			</th>
+			<th>
+				 6
+			</th>
+			<th>
+				 7
+			</th>
+			<th>
+				 8
+			</th>
+			<th>
+				 9
+			</th>
+			<th>
+				 10
+			</th>
+			<th>
+				 11
+			</th>
+			<th>
+				 12
+			</th>
+			<th>
+				 13
+			</th>
+			<th>
+				 14
+			</th>
+			<th>
+				 15
+			</th>
+			<th>
+				 16
+			</th>
+			<th>
+				 17
+			</th>
+			<th>
+				 18
+			</th>
+			<th>
+				 19
+			</th>
+			<th>
+				 20
+			</th>
+			<th>
+				 21
+			</th>
+		</tr>
+   		</thead>
+		<!-- BEGIN DYNAMIC BLOCK: row -->
+		<tr>
+			<td>
+				 {VNO}
+			</td>
+			<td>
+				 {VRUANG}
+			</td>
+			<td align="right">
+				 {VKAP}
+			</td>
+			<td align="right">
+				 {VJMLTT}
+			</td>
+			<td align="right">
+				 {VJMLPSBLM}
+			</td>
+			<td align="right">
+				 {VPMSK}
+			</td>
+			<td align="right">
+				 {VPND}
+			</td>
+			<td align="right">
+				 {VJMLMSK}
+			</td>
+			<td align="right">
+				 {VHDP}
+			</td>
+			<td align="right">
+				 {VDIPND}
+			</td>
+			<td align="right">
+				 {VMENK48}
+			</td>
+			<td align="right">
+				 {VMENL48}
+			</td>
+			<td align="right">
+				 {VJMLKLR}
+			</td>
+			<td align="right">
+				 {VHP}
+			</td>
+			<td align="right">
+				 {VLOS}
+			</td>
+			<td align="right">
+				 {VALOS}
+			</td>
+			<td align="right">
+				 {VBOR}
+			</td>
+			<td align="right">
+				 {VTOI}
+			</td>
+			<td align="right">
+				 {VBTO}
+			</td>
+			<td align="right">
+				 {VNDR}
+			</td>
+			<td align="right">
+				 {VGDR}
+			</td>
+		</tr>
+		<!-- END DYNAMIC BLOCK: row -->
+		<tr style="display: {IFEOFNONE};">
+			<td>
+			</td>
+			<td>
+				 {JUMLAH}
+			</td>
+			<td align="right">
+				 {TVKAP}
+			</td>
+			<td align="right">
+				 {TVJMLTT}
+			</td>
+			<td align="right">
+				 {TVJMLPSBLM}
+			</td>
+			<td align="right">
+				 {TVPMSK}
+			</td>
+			<td align="right">
+				 {TVPND}
+			</td>
+			<td align="right">
+				 {TVJMLMSK}
+			</td>
+			<td align="right">
+				 {TVHDP}
+			</td>
+			<td align="right">
+				 {TVDIPND}
+			</td>
+			<td align="right">
+				 {TVMENK48}
+			</td>
+			<td align="right">
+				 {TVMENL48}
+			</td>
+			<td align="right">
+				 {TVJMLKLR}
+			</td>
+			<td align="right">
+				 {TVHP}
+			</td>
+			<td align="right">
+				 {TVLOS}
+			</td>
+			<td align="right">
+				 {TVALOS}
+			</td>
+			<td align="right">
+				 {TVBOR}
+			</td>
+			<td align="right">
+				 {TVTOI}
+			</td>
+			<td align="right">
+				 {TVBTO}
+			</td>
+			<td align="right">
+				 {TVNDR}
+			</td>
+			<td align="right">
+				 {TVGDR}
+			</td>
+		</tr>
+</table>
+    </div>        
+	<table width="100%">
+	<tr><tfoot>
+		<td width="25%">
+			 {Keterangan} :
+		</td>
+		<td width="75%">
+	    </td>
+	  </tr>
+	<tr>
+		<td>
+			 ALOS ( Average Length of Stay )
+		</td>
+		<td>
+			 : 6 - 9 {Hari}
+		</td>
+	  </tr>
+	<tr>
+		<td>
+			 BOR ( Bed Occupation Rates )
+		</td>
+		<td>
+			 : 60 % - 85 %
+		</td>
+	  </tr>
+	<tr>
+		<td>
+			 TOI ( Turn Over Interval )
+		</td>
+		<td>
+			 : 1 - 3 {Hari}
+		</td>
+	  </tr>
+	<tr>
+		<td>
+			 BTO ( Bed Turn Over )
+		</td>
+		<td>
+			 : 40 - 50 {Kali}
+		</td>
+	  </tr>
+	<tr>
+		<td>
+			 NDR ( Net Death Rate )
+		</td>
+		<td>
+			 : &lt; 25 %
+		</td>
+	  </tr>
+	<tr>
+		<td>
+			 GDR ( Gross Death Rate )
+		</td>
+		<td>
+			 : &lt;= 45 %
+		</td>
+	  </tr>
+	<tr>
+		<td colspan="2">
+			 {Terakhir} Update : {VUPDATE}
+		</td>
+	  </tr>
+   </tfoot>
+	</table>
+
+    
+    <input name="Input" type="button" value="Real Time Data" onclick="window.location.href('?mod=perb_kinerja_prof&amp;{SID}')" />
+			<input name="Input" type="button" value="{Tutup}" onclick="window.close();" />
+    	</div>
+    			
+
+	<script type="text/javascript">
+	if(typeof tableScroll == 'function'){tableScroll('scrollable');}
+	</script>
+	<!-- end rekapitulasi_bulanan.html -->

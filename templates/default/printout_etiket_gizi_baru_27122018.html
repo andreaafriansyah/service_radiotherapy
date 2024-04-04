@@ -1,0 +1,97 @@
+<!-- START: printout_etiket_gizi_baru.html -->
+
+<style media="print">
+    @page {
+        margin: 0;
+        padding: 0;
+    }
+
+    body {
+        margin-left: -.4cm !important;
+        margin-top: -1.9cm !important;
+    }
+
+    #label-wrap .patient-label div.def.small { font-size: .55rem; }
+    #label-wrap .patient-label div.name.cover { font-size: .8rem; }
+</style>
+
+<script type="text/javascript">
+    function printPage (frm)
+    {
+        document.getElementById('frm').submit();
+    }
+
+    $(document).ready(function ()
+    {
+        $('.stg, .cls').click(function ()
+        {
+            $('.set').slideToggle(500);
+            return false;
+        });
+    });
+</script>
+
+<div id="functions">
+  <form id="frm" name="frm" method="POST" action="?mod=konsul_gizi_noheader&cmd=printout_etiket_gizi&regpasien={REGPASIEN}&{SID}">
+    <input type="hidden" id="print" name="print" value="yes" />
+
+        <ul>
+            <li><a href="#" onClick="printPage(this);">Cetak</a></li>
+            <li><a href="#" onClick="window.close();">Tutup</a></li>
+            <li><a href="#" class="stg">Setting</a></li>
+        </ul>
+  </form>
+
+    <div class="set" id="dsetting" style="display: none;">
+        <div class="swr">
+            <form id="frm" name="frm" method="POST" action="?mod=konsul_gizi_noheader&cmd=printout_etiket_gizi&regpasien={REGPASIEN}&{SID}">
+                <table width="100%" class="bdr1 pad sml">
+                    <thead>
+                        <tr>
+                            <th colspan="2" align="left">Etiket Settings</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="label" style="vertical-align: middle;">Jumlah Etiket Pasien</td>
+                            <td>
+                                <input type="text" value="{JML_ETIKET}" name="jml_etiket" id="jml_etiket" style="text-align: right; {DISP_JML}" />
+                            </td>
+                        </tr>
+                        <!-- BEGIN DYNAMIC BLOCK: row_h -->
+                        <tr>
+                            <td class="label" style="vertical-align: middle;">{PID} - {NAMA}</td>
+                            <td style="vertical-align: middle">{COMBO_DIET}</td>
+                        </tr>
+                        <!-- END DYNAMIC BLOCK: row_h -->
+                    </tbody>
+                </table>
+
+                <input class="btn btn-primary" type="submit" name="submit" value="{{Reload}}" />
+            </form>
+        </div>
+    </div>
+</div>
+
+<div id="previews">
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+    <div id="label-wrap">
+        <div class="patient-label cover">
+            <div class="name cover">{NAMA}</div>
+            <div class="def small"><span>TANGGAL LAHIR </span>: {TGL_LAHIR}</div>
+            <div class="def small"><span>NO RM </span>: <b>{PID}</b></div>
+            <div class="def small"><span>Ruang</span>: {RUANG}</div>
+            <div class="def small"><span>Diet</span>: {DIET}</div>
+            <div class="def small"><span>{{Bentuk Makanan}}</span>: {VBENTUK_MAKANAN}</div>
+            <div class="def small"><span>Keterangan</span>: {VKETERANGAN}</div>
+            <div class="def small"><span>{{Makanan}}</span>: {VMAKANAN}</div>
+        </div>
+    </div>
+  <!-- END DYNAMIC BLOCK: row -->
+</div>
+
+<script language="javascript">
+    {VONLOAD}
+</script> 
+
+<!-- END: printout_etiket_gizi_baru.html -->

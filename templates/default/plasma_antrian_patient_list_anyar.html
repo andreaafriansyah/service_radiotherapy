@@ -1,0 +1,54 @@
+<!-- start plasma_antrian_patient_list -->
+<script type="text/javascript" src="test/jquery.js"></script>
+<script type="text/javascript" src="test/jquery.vticker.js"></script>
+<script type="text/javascript">
+$(function(){
+	$('#news-container').vTicker({ 
+		speed: 500,
+		pause: 10000,
+		animation: 'fade',
+		mousePause: false,
+		showItems: 4,
+		height: 0,
+		direction: 'up'
+	});
+});
+</script>
+<style>
+	body 							{ margin: 0; padding: 0; overflow: hidden; }
+</style>
+<!-- <META http-equiv="refresh" content="10;URL={VURL}"> -->
+<!--
+<META http-equiv="refresh" content="60;">
+<input name="row" type="hidden" style="width:20px" value="{row}" />
+-->
+<div id="news-container">
+
+	<ul id="quetick">
+        <!-- BEGIN DYNAMIC BLOCK: row1 -->	
+		<li>
+            <div class="wrapper">
+                <div class="doc">
+                    {vdoctor}
+                </div>
+                <div class="poly">
+                	<div class="polywr">
+                        <span class="time">{vjam}</span>
+                        <span class="dept">{vpoly}</span>
+                	</div>
+                </div>
+                <!-- BEGIN DYNAMIC BLOCK: row -->
+                <div class="que">
+                    <span>{status}</span> : {patient}
+                </div>
+                <!-- END DYNAMIC BLOCK: row -->  
+            </div>          
+		</li>
+        <!-- END DYNAMIC BLOCK: row1 -->
+	</ul>
+
+</div>
+
+
+<!-- end plasma_antrian_patient_list -->
+

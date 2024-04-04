@@ -1,0 +1,97 @@
+<!-- start message_list_all -->
+<script language="JavaScript">
+function deleteAllMessages(empty)
+{
+  if (!empty && confirm('Anda yakin akan menghapus semua pesan?')) {
+    window.locationClick='?mod=messages&cmd=deleteAllMessages&{SID}';
+  }
+}
+
+function deleteMessages(idPref, idSuf, start, end)
+{
+  var objID;
+  var isChecked = false;
+
+  for (var i = start; i <= end; i++)
+  {
+    objID = GetObjectByName(idPref + i + idSuf);
+    if (objID != null && objID.checked) {
+        isChecked = true;
+        break;
+    }
+  }
+
+  if (isChecked) {
+    if (confirm('Anda yakin akan menghapus pesan terpilih?')) {
+      document.frmMessages.action = '?mod=messages&cmd=listMessages&act=delete&{SID}';
+      return true;
+    }
+  }
+
+  return false;
+}
+
+function markAsRead(idPref, idSuf, start, end)
+{
+  var objID;
+  var isChecked = false;
+
+  for (var i = start; i <= end; i++)
+  {
+    objID = GetObjectByName(idPref + i + idSuf);
+    if (objID != null && objID.checked) {
+        isChecked = true;
+        break;
+    }
+  }
+
+  if (isChecked) {
+    if (confirm('Anda yakin akan menandai pesan terpilih?')) {
+      document.frmMessages.action = '?mod=messages&cmd=listMessages&act=mark_read&{SID}';
+      return true;
+    }
+  }
+
+  return false;
+}
+</script>
+<h1>Messages</h1>
+<div class="listing">
+  <table width="100%">
+		<thead>
+    <tr>
+      <th width="18" align="center">
+        <img src="images/icon/msg-attachment.gif" width="18" height="18">      </th>
+      <th width="30%">{DARI}</th>
+      <th width="47%">{SUBYEK}</th>
+      <th width="23%">{TANGGAL}</th>
+    </tr>
+		</thead>
+    <!-- BEGIN DYNAMIC BLOCK: row_empty -->
+<form name="frmMessages" id="frmMessages" action="" method="post">
+    <tr>
+      <td height="22" colspan="4" align="center">
+        <font color="#FF0000">{Tidak_ada_pesan}!</font>      </td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: row_empty -->
+    <!-- BEGIN DYNAMIC BLOCK: row_message -->
+    <tr onmouseout="javascript: this.style.backgroundColor = '{VBGCOLOR}'; this.style.color = '#000000';" onmouseover="javascript: this.style.backgroundColor = '#E0E4E4'; this.style.color = '#339900';" style="background-color: {VBGCOLOR}; color: #000000;">
+      <td align="center">{VATTACH}</td>
+      <td>
+        <img src="images/icon/{VIMG_MSGSTATUS}" width="18" height="18" align="absmiddle" >
+        <a href="?mod=messages_readall&meid={VMEID}&{SID}" title="Baca Pesan Ini">{VFROM}</a>      </td>
+      <td>
+        <a href="?mod=messages_readall&meid={VMEID}&{SID}" title="Baca Pesan Ini">{VSUBYEK}</a>      </td>
+      <td>{VDATE}</td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: row_message -->
+    <tfoot>
+    <tr>
+      <td colspan="5">
+        {NAVBAR}
+      </td>
+    </tr>
+</form>
+  </table>
+	</div>
+<!-- end message_list_all -->

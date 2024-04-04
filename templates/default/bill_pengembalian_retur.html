@@ -1,0 +1,244 @@
+<!-- start bill_pengembalian_retur.html -->
+
+<script>
+function display_cc(display)
+{
+  if(display=='t')
+    document.getElementById('tbl_cc').style.display = "";
+  else
+    document.getElementById('tbl_cc').style.display = "none";
+  
+}
+function display_transfer(display)
+{
+  if(display=='t')
+    document.getElementById('tbl_transfer').style.display = "";
+  else
+    document.getElementById('tbl_transfer').style.display = "none";
+  
+}
+function display_cash(display){
+  if(display=='t')
+      document.getElementById('tbl_petty').style.display = "";
+    else
+      document.getElementById('tbl_petty').style.display = "none";  
+}
+function check_form(display)
+{
+  if(document.getElementById('cara_bayar2').checked == true)
+  {
+    if (!checkBlank(MWJ_findObj('no_card'))) return false;
+    if (!checkBlank(MWJ_findObj('no_otorisasi'))) return false;
+    if (!checkBlank(MWJ_findObj('no_batch'))) return false;
+  }
+  
+  
+  if(document.getElementById('cara_bayar3').checked == true)
+  {
+    if (!checkBlank(MWJ_findObj('coaid'))) return false;
+    if (!checkBlank(MWJ_findObj('transfer_from'))) return false;
+	if (!checkBlank(MWJ_findObj('account_no'))) return false;
+    if (!checkBlank(MWJ_findObj('an'))) return false;
+  }
+  return true;
+}
+
+</script>
+
+
+<div class="general-container">
+  <form name="frminput" action="?mod=kasir_controller_popup&cmd=payback_retur&act=bayar&pid={PID}&regpid={REGPID}&bpid={BPID}" method="post" class="forms">
+    <header>
+      {TITLE}
+    </header>
+    <div class="padding-10 form-bg">
+      <fieldset class="thd">
+          <div>
+              <label>{PASIEN}</label>
+              {VPASIEN}
+          </div>
+      </fieldset>
+      <fieldset class="thd">
+          <div>
+              <label>{JUMLAH}</label>
+              {VJUMLAH}<input name="jumlah" type="hidden" value="{VJML}" />
+          </div>
+      </fieldset>
+      <fieldset class="thd">
+          <div>
+              <label>{TANGGAL}</label>
+              {VTANGGAL}
+          </div>
+      </fieldset>
+      <fieldset class="hlf">
+          <div>
+              <label>{KET}</label>
+              <!-- <input name="ket" type="text" style="width:100%" />   -->
+             <textarea name="ket" style="width: 100%;height: 20%"></textarea>
+          </div>
+      </fieldset>
+      <fieldset class="hlf">
+          <div>
+              <label>Pengembalian</label>
+              <input name="cara_bayar" id="cara_bayar1" type="radio" value="cash" checked="checked" onclick="display_cc('f');display_transfer('f');display_cash('t');" /> Cash
+              <input name="cara_bayar" id="cara_bayar2" type="radio" value="CC" onclick="display_cc('t');display_transfer('f');display_cash('f');" /> Credit Card
+              <input name="cara_bayar" id="cara_bayar3" type="radio" value="transfer" onclick="display_cc('f');display_transfer('t');display_cash('f');"/> Transfer
+
+              <div class="padding-10 form-bg" id="tbl_transfer" style="display: none;">
+                 <fieldset class="hlf">
+                    <div>
+                        <label>{Transfer To}</label>
+                        {cbTransfer}
+                    </div>
+                </fieldset>
+                <fieldset class="hlf">
+                    <div>
+                        <label>{Transfer From}</label>
+                        <input name="transfer_from" type="text" class="textbox2" id="transfer_from" style="width:100%" />
+                    </div>
+                </fieldset>
+                <fieldset class="hlf">
+                    <div>
+                        <label>{Account No}</label>
+                        <input name="account_no" type="text" class="textbox2" id="account_no" style="width:100%" />
+                    </div>
+                </fieldset>
+                <fieldset class="hlf">
+                    <div>
+                        <label>{an}</label>
+                        <input name="an" type="text" id="an" class="textbox2" style="width:100%" />
+                    </div>
+                </fieldset>
+              </div>
+              <!-- <table  style="display:none" id="tbl_transfer" >
+                <tr>
+                  <td class="label">{Transfer To}</td>
+                  <td>:            
+                    {cbTransfer} </td>
+                </tr>
+                <tr>
+                  <td class="label">{Transfer From}</td>
+                  <td>:
+                    <input name="transfer_from" type="text" class="textbox2" id="transfer_from" style="width:150px" /></td>
+                </tr>
+                <tr>
+                  <td class="label">{Account No}</td>
+                  <td>:
+                    <input name="account_no" type="text" class="textbox2" id="account_no" style="width:150px" /></td>
+                </tr>
+                <tr>
+                  <td class="label">{an}</td>
+                  <td>:
+                    <input name="an" type="text" id="an" class="textbox2" style="width:150px" /></td>
+                </tr>
+              </table> -->
+
+              <div class="padding-10 form-bg" id="tbl_cc" style="display: none;">
+                <fieldset class="">
+                    <div>
+                        <label>Tipe Kartu</label>
+                        <input name="jenis_kartu" id="jenis_kartu1" type="radio" value="1" checked="checked" /> Credit
+                        <input name="jenis_kartu" id="jenis_kartu2" type="radio" value="2" /> Debet
+                    </div>
+                </fieldset>
+                <fieldset class="hlf">
+                    <div>
+                        <label>Kartu</label>
+                        {CMBKARTU}
+                    </div>
+                </fieldset>
+                <fieldset class="hlf">
+                    <div>
+                        <label>No Kartu</label>
+                        <input name="no_card" id="no_card" type="text" />
+                    </div>
+                </fieldset>
+                <fieldset class="hlf">
+                    <div>
+                        <label>No Otorisasi</label>
+                        <input name="no_otorisasi" id="no_otorisasi" type="text" />
+                    </div>
+                </fieldset>
+                <fieldset class="hlf">
+                    <div>
+                        <label>No Batch</label>
+                        <input name="no_batch" id="no_batch" type="text" />
+                    </div>
+                </fieldset>
+              </div>
+              <!-- <table width="100%" style="display:none" id="tbl_cc">
+                <tr>
+                    <td class="label">Tipe Kartu</td>
+                    <td>
+                          <input name="jenis_kartu" id="jenis_kartu1" type="radio" value="1" checked="checked" /> Credit
+                          <input name="jenis_kartu" id="jenis_kartu2" type="radio" value="2" /> Debet
+                      </td>
+                  </tr>
+                <tr>
+                    <td class="label">Kartu</td>
+                    <td>{CMBKARTU}</td>
+                  </tr>
+                <tr>
+                    <td class="label">No Kartu</td>
+                    <td><input name="no_card" id="no_card" type="text" /></td>
+                  </tr>
+                <tr>
+                    <td class="label">No Otorisasi</td>
+                    <td><input name="no_otorisasi" id="no_otorisasi" type="text" /></td>
+                  </tr>
+                  <tr>
+                    <td class="label">No Batch</td>
+                    <td><input name="no_batch" id="no_batch" type="text" /></td>
+                  </tr>
+              </table> -->
+
+              <div class="padding-10 form-bg" id="tbl_petty">
+                <fieldset class="" style="display: {VSHOWQTY}">
+                    <div>
+                        <label>Cash From</label>
+                        {VCOACASH}
+                    </div>
+                </fieldset>
+                <fieldset class="" style="display: {VSHOWQTY}">
+                    <div>
+                        <label>&nbsp;</label>
+                        &nbsp;
+                    </div>
+                </fieldset>
+                <fieldset class="" style="display: {VSHOWQTY}">
+                    <div>
+                        <label>&nbsp;</label>
+                        &nbsp;
+                    </div>
+                </fieldset>
+              </div>
+              <!-- <table width="100%" id="tbl_petty">
+                <tr style="display:{VSHOWQTY}">
+                  <td class="label">Cash From</td>
+                  <td>{VCOACASH}</td>
+                </tr>
+              </table> -->
+          </div>
+      </fieldset>
+      <fieldset class="hlf">
+          <div>
+              <label>{USER}</label>
+              {VUSER}
+          </div>
+      </fieldset>
+      <fieldset class="hlf">
+          <div>
+              <label>{PASS}</label>
+              <input name="pass" type="password" />
+          </div>
+      </fieldset>
+    </div>
+    <footer>
+      <input name="from_cn" type="hidden" value="{from_cn}" />
+      <input name="submit" type="submit" class="btn btn-primary" value="{BAYAR}" />
+      <input name="btnexit" type="button" value="{KELUAR}" class="btn btn-default" onclick="window.close();" />
+    </footer>
+  </form>
+</div>
+
+<!-- start bill_pengembalian_retur.html -->

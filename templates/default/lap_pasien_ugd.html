@@ -1,0 +1,69 @@
+<!-- start lap_pasien_ugd -->
+<h1>{JUDUL}</h1>
+<form method="POST" action="" name="login_form" style="width:650px;">
+  <table width="100%">
+    <tr id="trtahun" style="display: {VTAHUN};"><td width="15%" class="label">{PERIODE}</td>
+      <td>{YY}</td>
+  </tr>
+  </table>
+  <input name="login_button" type="submit"  value=" {Tampil} " onClick="document.login_form.login_button.disabled=true;document.login_form.login_button.bgcolor='#ABB4CC';document.login_form.login_button.value='PLEASE WAIT ....';document.login_form.submit();" />
+  
+</form>
+
+<div class="listing">
+<table width="100%" >
+  <tr>
+    <th width="5%" align="center" rowspan="2">NO</th>
+    <th width="11%" align="center" rowspan="2">{BULAN}<br> {VTAHUN}</th>
+    <th colspan="4">1</th>
+    <th colspan="2">2</th>
+    <th colspan="2">3</th>
+    <th colspan="2">4</th>
+    <th rowspan="2">Total Pasien</th>
+  </tr>
+  <tr>
+  	<th width="8%" align="center" >{RAJAL}</th>
+    <th width="8%" align="center" >{RANAP}</th>
+    <th width="17%" align="center" >{RUJUK}</th>
+  	<th width="12%" align="center" >{MENINGGAL}</th>
+	<th width="9%" align="center" >{PASIEN_ANAK}</th>
+    <th width="21%" align="center" >{PASIEN_DEWASA}</th>
+    <th width="9%" align="center" >{PASIEN_EMER}</th>
+    <th width="9%" align="center" >{PASIEN_NON_EMER}</th>
+    <th width="21%" align="center" >{PASIEN_BEDAH}</th>
+    <th width="9%" align="center" >{PASIEN_NON_BEDAH}</th>
+    
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+    <td align="center">{NO}</td>
+    <td align="center">{VBULAN}</td>
+    <td align="center">{VRAJAL}</span></td>
+    <td align="center">{VRANAP}</td>
+    <td align="center">{VRUJUK}</td>
+    <td align="center">{VMENINGGAL}</td>
+	<td align="center">{VPASIEN_ANAK}</td>
+    <td align="center">{VPASIEN_DEWASA}</td>
+    <td align="center">{VPASIEN_EMER}</td>
+    <td align="center">{VPASIEN_NON_EMER}</td>
+    <td align="center">{VPASIEN_BEDAH}</td>
+    <td align="center">{VPASIEN_NON_BEDAH}</td>
+    <td align="center">{VPASIEN}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  <tfoot>
+  	<tr>
+    	<td colspan="2" align="center">Total : </td>
+        <td align="center">{vtot_rajal} </td>
+        <td align="center">{vtot_ranap} </td>
+        <td align="center">{vtot_rujuk} </td>
+        <td align="center">{vtot_meninggal} </td>
+        <td colspan="6">&nbsp;</td>
+        <td align="center">{vtot_pasien}</td>
+    </tr>
+  </tfoot>
+</table>
+<input type="button" value = "{Tutup}" onClick="JavaScript:window.close();"  >
+<input type="button" value="XLS" onClick="window.location.replace('?mod=report_ugd_order_labrad&cmd=list_lap_ugd&is_excel=1&yy='+document.getElementById('yy').value);">
+</div>
+<!-- end lap_pasien_ugd -->

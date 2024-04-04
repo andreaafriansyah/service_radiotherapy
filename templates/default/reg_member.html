@@ -1,0 +1,90 @@
+<!-- start reg_member.html -->
+<script type="text/javascript">
+
+function cekInput() {
+    
+    if($("#mid option:selected").val()==''){
+        alert('Please select Membership Type !');
+        $('#mid').focus();
+        return false;
+    }
+    
+    if($('#note_del').val()=='' && $('#mpid').val()!=''){
+        alert('Please fill with data first'); 
+        $("#note_del").css("background-color","wheat");
+        $("#note_del").focus();
+        return false;   
+    }else{
+        $("#note_del").css("background-color","");
+        
+    }
+    
+    answer = confirm("Apakah Anda yakin inputan sudah benar, cek tanggal berlaku membership ?")
+    if (answer ==0) return false;
+    
+    answer = confirm("Harap Cek Sekali lagi Tanggal Berlaku Member, karena sering salah dan menentukan expirednya ?")
+    if (answer ==0) return false;
+    
+    if(confirm('{{Lanjutkan Proses ?}}'))
+        document.getElementById('frm').submit();
+}
+
+function checkInput(obj){
+    var pola = "^[0-9]+$";
+    rx = new RegExp(pola);
+    if (!obj.value.match(rx))
+	    {
+	        if (obj.lastMatched)
+	        {
+	            //obj.value = obj.lastMatched;
+                obj.value = "";
+	        }
+	        else
+	        {
+	            obj.value = "";
+	        }
+	    }
+	    else
+	    {
+	        obj.lastMatched = obj.value;
+	    }
+}
+
+</script>
+<center>
+<h1>{{Membership Registration}}</h1>
+<form method="post" action="?mod=patient_reg_member&cmd=act_reg_member" style="width: 600px;" name="frm" id="frm">
+<input type="hidden" name="mpid" id="mpid" value="{VMPID}" />
+<input type="hidden" name="pid" id="pid" value="{VPID}" />
+<input type="hidden" name="act" id="act" value="{VACT}" />
+<table width="100%">
+    <tr>
+        <td class="label">{{MRN}}</td><td>{VMRN}</td>
+    </tr>
+    <tr>
+        <td class="label">{{Patient Name}}</td><td>{VNAME}</td>
+    </tr>
+    <tr>
+        <td class="label">{{Date Of Birth}}</td><td>{VDOB}</td>
+    </tr>
+    <tr>
+        <td class="label">{{Membership Type}}</td><td>{VCB_MEMBERSHIP}</td>
+    </tr>
+    <tr>
+        <td class="label">{{Validate Date}}</td>
+        <td>
+            <input type=text class=box name="dtstart" value="{dtstart}" size="11" maxlength="10"  readonly="" /> 
+		&nbsp; <img src="images/date_picker.gif" width="16" height="16" border="0" align="top" onClick="return showCalendar('dtstart', 'dd-mm-y')" /> 
+		S/D <input type=text class=box name="dtend" value="{dtend}" size="11" maxlength="10" readonly="" /> 
+		&nbsp; <img src="images/date_picker.gif" width="16" height="16" border="0" align="top" onClick="return showCalendar('dtend', 'dd-mm-y')" />
+        </td>
+    </tr>
+    <tr style="display: {DISP_NOTE};">
+        <td class="label">{{Note}}</td>
+        <td><textarea style="height:40px; font-size:.8em; width:100%; margin-bottom:5px;" name="note_del" id="note_del"></textarea></td>
+    </tr>
+</table>
+<input type="button" value="{save}" onclick="cekInput();" /> <input type="button" value="Close" onclick="window.close();" />
+</form>
+</center>
+<!-- END reg_member.html -->

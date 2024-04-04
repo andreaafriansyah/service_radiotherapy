@@ -1,0 +1,75 @@
+<!-- START: laporan_revisi_soap_dokter.html --> <div class="general-container">
+	<form name='frm' id='frm' method='post' class="forms">
+		<header>Laporan Revisi SOAP Dokter</header>
+
+		<div class="padding-10 form-bg">
+			<fieldset class="fth">
+				<div>
+					<label class="float-fix">Periode Waktu Revisi</label>
+					<input type="text" class="float" style="width: 30%;" name="tgl1" id="tgl1" size="20" maxlength="10" readonly="readonly" value="{tgl1}" /> 
+					<span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+					<span class="float text append" style="border-right: none;">Sampai</span>
+					<input type="text" class="float" style="width: 30%;" name="tgl2" id="tgl2" size="20" maxlength="10" readonly="readonly" value="{tgl2}" /> 
+					<span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl2', 'dd-mm-y')"></span>
+				</div>
+			</fieldset>
+
+			<fieldset class="sxt">
+				<div>
+					<label>Nama Pasien</label>
+					<input type='text' name="patient_name" value='{PATIENT_NAME}'/>
+				</div>
+			</fieldset>
+
+			<fieldset class="sxt">
+				<div>
+					<label>No RM</label>
+					<input type='text' name='pid' value='{PID}'/>
+				</div>
+			</fieldset>
+
+			
+		</div>
+
+		<footer>
+			<div class="left">
+				<!--input type='submit' class="btn btn-default" value='EXPOR KE EXCEL' onClick="document.frm.action='?mod=report_pop&cmd=laporan_bayi_lahir_rendah&excel=yes'"/-->
+				<input type='submit' class="btn btn-default" value='CETAK' onClick="document.frm.action='?mod=report_pop&cmd=laporan_revisi_soap_dokter'"/>
+			</div>
+			<input type='submit' class="btn btn-primary" value='Cari'/>
+		</footer>
+	</form>
+
+	<table width='100%' class="typ1 strp">
+		<thead>
+			<tr>
+				<th>No</th>
+				<th width="20%">Nama Pasien</th>
+				<th>Department</th>
+				<th>SOAPID</th>
+				<th>SOAP Sebelum Dirubah</th>
+				<!-- <th>SOAP Setelah Dirubah</th> -->
+				<th>SOAP Oleh</th>
+				<th>Direvisi Oleh</th>
+				<th>Direvisi Pada</th>
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr>
+				<td>{VNO}</td>
+				<td >{VPATIENT_NAME}<br><font style="font-size:10px;">({NO_RM} - {NO_REG})</font></td>
+				<td>{VDEPARTMENT}</td>
+				<td >{VSOAPID}</td>
+				<td>{VSOAP_BEFORE}</td>
+				<!-- <td>{VSOAP_AFTER}</td> -->
+				<td>{VSOAP_BY}</td>
+				<td>{VREVISION_BY}</td>
+				<td>{VREVISION_ON}</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+	</table>
+</div>
+
+<!-- EMD: laporan_revisi_soap_dokter.html

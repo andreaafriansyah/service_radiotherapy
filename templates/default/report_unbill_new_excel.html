@@ -1,0 +1,47 @@
+<!-- start report_unbill_new_excel.html -->
+<br>
+<table width="100%"  align="center"  cellspacing="0"  >
+  <tr>
+    <td colspan="8" align="center" >{RS NAME}<br />
+        {RS ADDRESS}, {RS CITY}<br />
+        {RS PHONE}<br />
+<br />
+UNBILL  REPORT</td>
+  </tr>
+  <tr>
+    <td width="7%" align="center" >{NO}</td>
+    <td width="7%" align="center" >{MRN}</td>
+    <td width="30%" align="center" >{NAME}</td>
+    <td width="15%" align="center" >{NOREG}</td>
+    <td width="15%" align="center" >{ADM DATE} / {TIME}</td>
+    <td width="30%" align="center" >{CORP CODE} </td>
+    <td align="center" >{WARD}</td>
+    <td align="center" >{TOTAL}</td>
+    <td>{User Input}</td>
+	<td>Notes</td>
+  </tr>
+
+<!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+  	<td align="center">{NO}</td>
+    <td align="center">{MRN}</td>
+    <td>{NAME}</td>
+    <td align="center"><span >{VNOREG}</span></td>
+    <td align="center">{ADM DATE}</td>
+    <td>{CORP CODE} </td>
+    <td>{WARD}</td>
+    <td align="right">{TOTAL}</td>
+    <td>{VUSER}</td>
+    <td>{VNOTES}</td>
+  </tr>
+<!-- END DYNAMIC BLOCK: row -->
+
+  <tr>
+    <td colspan="7" align="right">{TOTAL} &nbsp;&nbsp;&nbsp;</td>
+    <td align="right">{VTOTAL}</td>
+  </tr>
+</table>
+<br><br>
+<input type="button" value = "{Tutup}" onClick="JavaScript:window.close();"  >
+&nbsp;{SAVE_TO_EXCEL}
+<!-- end report_unbill_new_excel.html -->

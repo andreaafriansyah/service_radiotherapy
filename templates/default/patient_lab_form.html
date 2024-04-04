@@ -1,0 +1,96 @@
+<!-- start patient_lab_form -->
+<script language="javascript">
+function tambah(nm,vl)
+{
+  return window.opener.tambah_param(nm,vl);
+}
+function kurang(vl)
+{
+	var f = window.opener.document.frm;
+	var maxnum = f.ltpid.options.length;
+	for(i=0;i<maxnum;i++)
+	{
+		if (f.ltpid.options[i].value==vl)
+		{
+	 		f.ltpid.options[i] = null;
+		}
+	}
+	return true;
+}
+function update_item(obj,nm,vl,k,hrg)
+{
+	var f = window.opener.document.frm;
+	if (obj.checked)
+	{
+		document.frm.total.value=(parseInt(document.frm.total.value)+parseInt(hrg))+',00';
+		f.total.value=(parseInt(f.total.value)+parseInt(hrg))+',00';
+		k.bgColor="#BEBEBE";
+		tambah(nm,vl);		
+	}
+	else
+	{
+		document.frm.total.value=(parseInt(document.frm.total.value)-parseInt(hrg))+',00';
+		f.total.value=(parseInt(f.total.value)-parseInt(hrg))+',00';
+		k.bgColor="";
+		kurang(vl);		
+	}
+}
+
+function cek_toogle()
+{
+	var obj;
+	var k = "k";
+	var f = window.opener.document.frm;
+	var maxnum = f.ltpid.options.length;
+	document.frm.total.value=f.total.value;
+	for(i=0;i<maxnum;i++)
+	{
+		for (j=0;j<={MAXELEMENT};j++)
+		{
+			if (f.ltpid.options[i].value==document.frm.elements[j].value)
+			{
+		 		document.frm.elements[j].checked = true;
+				ltpid = f.ltpid.options[i].value;
+				obj = document.all('k'+ltpid);
+				obj.bgColor="#BEBEBE";	
+			}
+		}
+	}
+}
+</script>  
+<body onLoad="return cek_toogle();">
+<form action="?mod=act_set_param&pid={PID}&tipe={TIPE}&cmd=admit_lab" method="post" name="frm">
+<table width="85%"   >
+  <tr>
+    <td width="14%">{Nama_Pasien}</td>
+    <td width="86%">: {VNPASIEN}</td>
+  </tr>
+  <tr>
+    <td>{Alamat}</td>
+    <td>: {VALAMAT}</td>
+  </tr>
+  <tr>
+    <td>{No.Rekam_Medis}</td>
+    <td>: {VNORM}</td>
+	</tr>
+	<tr> 
+		<td height="21">Total Rp.</td>
+    <td>: <input type="button" class="textbox2" name="total" value="0,00" size="10" style="text-align:right;"></td>
+	</tr>
+</table>
+<table width="100%"  align="left"  >
+<!-- BEGIN DYNAMIC BLOCK: row -->
+          <tr> 
+            <td align="left" >{P1}</td>
+            <td align="left" >{P2}</td>
+            <td align="left" >{P3} </td>
+            <td align="left" >{P4}</td>
+          </tr>
+<!-- END DYNAMIC BLOCK: row -->
+<tr><td colspan="4" align="center"> <p>&nbsp;</p>          
+		<input type="button" name="submitBtn2" value=" {Tutup} "  onClick="window.close();"></td>
+          </tr>
+      </table>
+</form>
+</body>		
+<!-- end patient_lab_form -->

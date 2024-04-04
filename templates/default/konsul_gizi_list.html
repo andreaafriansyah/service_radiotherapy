@@ -1,0 +1,73 @@
+<!-- start konsul_gizi_list.html -->
+<div class="general-container">
+
+    <form name="search" method="POST" action="?mod=konsul_gizi&cmd=list_pesan&{SID}" class="forms">
+        <header>{TITLE_LIST_ORDER}</header>
+        <div class="padding-10 form-bg">
+            <fieldset class="thd">
+                <div>
+                    <label>{CARI_RM}</label>
+                    <input type="text" size="25" name="nm_rm"  value="{VCARI_RM}">
+                </div>
+            </fieldset>
+            <fieldset class="thd">
+                <div>
+                    <label>{CARI_NAMA}</label>
+                    <input type="text" size="25" name="name_real"  value="{VCARI_NAMA}">
+                </div>
+            </fieldset>
+            <fieldset class="thd">
+                <div>
+                    <label class="float-fix">{SCARI_TANGGAL}</label>
+                    <input class="float" style="width: 30%;" type="text" size="12" name="stanggal_order"  value="{VSCARI_TANGGAL}" readonly>
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('stanggal_order', 'dd-mm-y')"></span>
+                    <span class="float" style="width: 10%; text-align: center;">{ECARI_TANGGAL}</span>
+                    <input class="float" style="width: 30%;" type="text" size="12" name="etanggal_order"  value="{VECARI_TANGGAL}" readonly>
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('etanggal_order', 'dd-mm-y')"></span>
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <input class="btn btn-primary" type="submit" name="Submit"  value="{FIND}">
+        </footer>
+    </form>
+
+    <table width="100%" class="typ1 strp">
+        <thead> 
+            <tr><th width="" align="center">{NO}</th>
+            <th width="" align="center">{TGL_ORDER}</th>
+            <th width="" align="center">{NO_RM}</th>
+            <th align="center">{NM_PASIEN}</th>
+            <th width="" align="center">{JNS_PASIEN}&nbsp;</th>
+            <th width="" align="center">{Penjamin}</th>
+            <th width="" align="center">{REFER}</th>
+            <th width="" align="center">{AHLIGIZI}</th>
+            <th width="" align="center">Catatan Klinis</th>
+            <th width="" align="center">{STATUS}</th>
+            <th width="" align="center">&nbsp;</th>
+        </thead>
+        {KOSONG} 
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <tr> 
+        <td align="center">{VNO}</td>
+        <td align="center">{VTGL_ORDER}</td>
+        <td align="center">{VNO_RM}</td>
+        <td>&nbsp;<img src="images/{VSEX}">{VNM_PASIEN}</td>
+        <td>{VJNS_PASIEN}</td>
+        <td align="center">{VPEN}</td>
+
+        <td align="center">{VREFER}</td>
+        <td align="center">{VAHLIGIZI}</td>
+        <td align="left">{CAT_KLINIS}</td>
+        <td align="center">{VSTATUS}</td>
+        <td align="left">{IMGNOTIFY2}<!-- {SOAP} -->{PRINT}</td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+        <tfoot>
+            <td colspan="10" align="right" valign="middle">{PREVNEXT}</td>
+        </tfoot>
+    </table>
+
+</div>
+<iframe name="printable" src="?mod=auto_refresh&cmd=dietician_list_check_order&first=t&{SID}" height="1" width="1">
+<!-- end konsul_gizi_list.html -->

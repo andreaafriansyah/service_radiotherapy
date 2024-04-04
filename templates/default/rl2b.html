@@ -1,0 +1,257 @@
+<!-- start rl2b.html -->
+<script language="javascript">
+function save_to_excel()
+{
+	s = 'excel.php?mod=report_noheader&cmd={vrl}&row={colom}&tipe={TIPE}&to_excel=t';
+	s += '&tgl1={tgl1}';
+	s += '&tgl2={tgl2}';
+	//alert(s);
+	//return false;
+	window.location.replace(s);
+}
+</script>
+<h1>{MORBIDITAS}</h1>
+<form method="get" name="frm" style="width: 500px;" class="centered">
+<input name="mod" type="hidden" value="report_noheader">
+<input name="cmd" type="hidden" value="{vrl}">
+<input name="rep" type="hidden" value="daily">
+<input name="tipe" type="hidden" value="{TIPE}">
+<table width="100%">   
+    <tr id="day" name="day">
+        <td nowrap class="label" width="20%">{Periode}</td><td>
+        	<input type="text" name="tgl1" id="tgl1" size="20" maxlength="10" readonly="readonly" value="{tgl1}" /> 
+    <img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl1', 'dd-mm-y')" />
+    &nbsp; - &nbsp; 
+    <input type="text" name="tgl2" id="tgl2" size="20" maxlength="10" readonly="readonly" value="{tgl2}" /> 
+    <img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl2', 'dd-mm-y')" />
+   
+      </td>
+    </tr>
+</table>
+<input type="submit" name="Submit" value="{Tampil}" >
+</form>
+
+<div class="listing">
+<div class="listwrap">
+<table width="1800" id="scrolled">
+<thead>
+<tr>
+	<th width="40" rowspan="2">
+		{No. Urut}
+	</th>
+	<th width="44" rowspan="2">
+		{No. DTD}
+	</th>
+	<th width="79" rowspan="2">
+		{No. Daftar Terperinci}
+	</th>
+	<th width="857" rowspan="2">
+		{GOLONGAN SEBAB-SEBAB SAKIT}
+	</th>
+	<th colspan="8">
+		{KASUS BARU MENURUT GOLONGAN U M U R}
+	</th>
+	<th colspan="2">
+	   {KASUS BARU} <br>
+		 {MENURUT SEX}
+	</th>
+	<th width="84">
+	   {JUMLAH} <br>
+		 {KASUS BARU}
+	</th>
+	<th width="122" rowspan="2">
+		{TYPE_PASIEN}
+	</th>
+</tr>
+<tr>
+	<th width="67">
+		0 - 28 {hr}
+	</th>
+	<th width="75">
+		28 {hr} - &lt;1
+	</th>
+	<th width="65">
+		1 - 4
+	</th>
+	<th width="73">
+		5 -14
+	</th>
+	<th width="81">
+		15-24
+	</th>
+	<th width="81">
+		25-44
+	</th>
+	<th width="81">
+		45-65
+	</th>
+	<th width="57">
+		&gt;65
+	</th>
+	<th width="59">
+		{L}
+	</th>
+	<th width="67">
+		{P}
+	</th>
+	<th>
+		{L}+{P}
+	</th>
+</tr>
+
+<tr>
+	<td align="center" class="label">
+		1
+	</td>
+	<td align="center" class="label">
+		2
+	</td>
+	<td align="center" class="label">
+		3
+	</td>
+	<td align="center" class="label">
+		4
+	</td>
+	<td align="center" class="label">
+		5
+	</td>
+	<td align="center" class="label">
+		6
+	</td>
+	<td align="center" class="label">
+		7
+	</td>
+	<td align="center" class="label">
+		8
+	</td>
+	<td align="center" class="label">
+		9
+	</td>
+	<td align="center" class="label">
+		10
+	</td>
+	<td align="center" class="label">
+		11
+	</td>
+	<td align="center" class="label">
+		12
+	</td>
+	<td align="center" class="label">
+		13
+	</td>
+	<td align="center" class="label">
+		14
+	</td>
+	<td align="center" class="label">
+		15
+	</td>
+	<td align="center" class="label">
+		16
+	</td>
+</tr>
+</thead>
+<tbody>
+<!-- BEGIN DYNAMIC BLOCK: row -->
+<tr>
+	<td align="center">
+		{no}
+	</td>
+	<td align="center">
+		{dtd}
+	</td>
+	<td align="center" nowrap="nowrap">
+		{ndt}
+	</td>
+	<td>
+		{diag}
+	</td>
+	<td align="center">
+		&nbsp;{hr0_28}
+	</td>
+	<td align="center">
+		&nbsp;{hr_28_1}
+	</td>
+	<td align="center">
+		&nbsp;{bln1_4}
+	</td>
+	<td align="center">
+		&nbsp;{bln5_14}
+	</td>
+	<td align="center">
+		&nbsp;{bln15_24}
+	</td>
+	<td align="center">
+		&nbsp;{bln25_44}
+	</td>
+	<td align="center">
+		&nbsp;{bln45_65}
+	</td>
+	<td align="center">
+		&nbsp;{bln65}
+	</td>
+	<td align="center">
+		&nbsp;{kbl}
+	</td>
+	<td align="center">
+		&nbsp;{kbp}
+	</td>
+	<td align="center">
+		&nbsp;{jkb}
+	</td>
+	<td align="center">
+		&nbsp;{tp}
+	</td>
+</tr>
+<!-- END DYNAMIC BLOCK: row -->
+<tr style="display:{DISP_TOTAL};">
+	<td colspan="4">
+		{JUMLAH}
+	</td>
+	<td align="center">
+		&nbsp;{hr0_28}
+	</td>
+	<td align="center">
+		&nbsp;{hr_28_1}
+	</td>
+	<td align="center">
+		&nbsp;{bln1_4}
+	</td>
+	<td align="center">
+		&nbsp;{bln5_14}
+	</td>
+	<td align="center">
+		&nbsp;{bln15_24}
+	</td>
+	<td align="center">
+		&nbsp;{bln25_44}
+	</td>
+	<td align="center">
+		&nbsp;{bln45_65}
+	</td>
+	<td align="center">
+		&nbsp;{bln65}
+	</td>
+	<td align="center">
+		&nbsp;{kbl}
+	</td>
+	<td align="center">
+		&nbsp;{kbp}
+	</td>
+	<td align="center">
+		&nbsp;{jkb}
+	</td>
+	<td align="center">
+		&nbsp;{tp}
+	</td>
+</tr>
+</tbody>
+</table>
+<div class="tableFoot">{PREVNEXT}</div>
+</div>
+<input type="button" name="button" value="{Tutup}" onclick="window.close();">
+<input type="button" name="button" value="Save to Excel" onclick="save_to_excel();">
+</div>
+<script type="text/javascript">
+	if(typeof tableScroll == 'function'){tableScroll('scrolled');}
+</script>
+<!-- end rl2b.html -->

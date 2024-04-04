@@ -1,0 +1,78 @@
+<!-- B: report_list_pasien_baru_perhari -->
+<div class="general-container">
+
+<form method="get" action="" name="frm2" class="forms">
+  <header>{JUDUL}</header>
+  <input type="hidden" name="mod" value="report_pop" />
+  <input type="hidden" name="cmd" value="lap_list_pasien_baru_perhari" />
+  <div class="padding-10 form-bg">
+    <fieldset class="fth">
+      <div>
+        <label class="float-fix">{PERIODA}</label>
+        <input type="text" class="float" style="width: 25%;" name="tgl1" id="tgl1" size="20" maxlength="10" readonly="readonly" value="{tgl1}" /> 
+        <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+        <span class="float text append" style="border-right: none;">sampai</span> 
+        <input type="text" class="float" style="width: 25%;" name="tgl2" id="tgl2" size="20" maxlength="10" readonly="readonly" value="{tgl2}" /> 
+        <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl2', 'dd-mm-y')"></span>
+
+      </div>
+    </fieldset>
+    <fieldset class="sxt">
+      <div>
+        <label>Tipe Registrasi</label>
+        {INOUT}
+      </div>
+    </fieldset>
+    <fieldset class="sxt">
+      <div>
+        <label>Ibu / Anak</label>
+        {CMB_IBU_ANAK}
+      </div>
+    </fieldset>
+  </div>
+  <footer>
+    <div class="left">
+        <input type="button" class="btn btn-default" value="{Tutup}" onclick="JavaScript:window.close();" />
+        <!-- <input type="button" class="btn btn-default" value="{Excel}" onclick="$('#is_excel').val('t'); frm2.submit();" />  -->
+    </div>
+    <input name="login_button" class="btn btn-primary" type="button" value=" {Tampil} " onclick="$('#is_excel').val('f'); frm2.submit();" />
+    <input type="hidden" name="is_excel" id="is_excel" />
+  </footer>
+</form>
+
+<table width="100%" class="typ1 strp">
+  <thead>
+  <tr>
+    <th>NO</th>
+    <th>{NO_RM}</th>
+    <th>{NAMA}</th>
+	<th>{NAMA KELUARGA}</th>
+    <th>{TGL_LAHIR}</th>
+    <th>{ALAMAT}</th>
+    <th>{NO_TELP}</th>
+    <th>{JENIS_KELAMIN}</th>
+  </tr>
+  </thead>
+  <tbody>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+    <td>{VNO}</td>
+    <td>{VNO_RM}</td>
+    <td>{VNAMA}</td>
+	<td>{VNAMA_KELUARGA}</td>
+    <td>{VTGL_LAHIR}</td>
+    <td>{VALAMAT}</td>
+    <td>{VNO_TELP}</td>
+    <td>{VJENIS_KELAMIN}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  </tbody>
+  <tfoot>
+    <tr>
+      <td colspan="8" class="paging">{PREVNEXT}</td>
+    </tr>
+  </tfoot>
+</table>
+
+</div>
+<!-- E: report_list_pasien_baru_perhari -->

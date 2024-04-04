@@ -1,0 +1,364 @@
+<!-- start kasir_tambah_setoran_kasir.html --> 
+<script>
+
+	function setSetoran(obj) {
+		var total = parseFloat($('#amount').val());
+		var new_total = 0;
+
+		if ( obj.checked == true ) {
+
+			new_total = total + parseFloat(obj.value);
+
+		} else if ( obj.checked == false ) {
+			
+			new_total = total - parseFloat(obj.value);			
+		}
+
+		$('#amount').val(new_total);
+
+	}
+
+	function cek_angka(e,id){
+	    var ank=e.charCode? e.charCode : e.keyCode;
+	    
+	    if (ank!=8){
+	        if (ank<46||ank==47||ank>57){
+	            return false;
+	        }
+	    }
+	}
+
+	function cek_form(obj)
+	{
+		var amount = obj.amount;
+		var coaid = obj.coaid;
+		var kasir_id = obj.kasir_id;
+		var description = obj.description;
+
+		if(!checkBlank(coaid)) return false;
+		var max_i = parseInt(document.getElementById('max_i').value);
+		var jum_cek = 0;
+		for(var i = 1;i < max_i;i++){
+			if(document.getElementById('kasir_'+i).checked == true)
+			{
+				jum_cek++;
+			}
+		}
+		
+		if(jum_cek == 0) {
+			alert('Pilih Petugas Kasir!!');
+			return false;
+		}
+		if(document.getElementById('kasir_id')) return false;
+		if(!checkBlank(amount)) return false;
+		if(!checkBlank(description)) return false;
+
+
+		if (document.getElementById('coaid_selisih').value == 0 && document.getElementById('selisih').value > 0) {
+			alert('Coa Selisih Tidak Ada di Master Coa');
+			return false;
+		}
+		
+		amount.value = restoreMoneyValueFloat(amount);
+		
+		obj.submit();
+		
+	}
+
+	$(document).ready(function(){
+		$('input[type=checkbox][name^="kasir["]').off('click').on('click',function(){
+
+			// untuk detail, kalau rekap di skip aja
+			if('{conf_setoran}' == '2')
+			{
+				if ( this.checked )
+				{
+					window.location.replace('?mod=kasir_billing_setoran&cmd=tambah_setoran&new=1&tgl1='+document.getElementById('tgl1').value+'&tgl2='+document.getElementById('tgl2').value+'&kasir_id_sel='+this.value);
+				}
+				else
+				{
+					window.location.replace('?mod=kasir_billing_setoran&cmd=tambah_setoran&new=1');
+				}
+			}
+		});
+
+
+		$('#setAll').on('click',function(){
+
+			if ( this.checked == true ) {
+				$('#amount').val(0);
+
+				$.each($('.checkDetail'),function(k,v){
+
+					this.checked = true;
+					setSetoran(this);
+				});
+			} else {
+				$.each($('.checkDetail'),function(k,v){
+
+					this.checked = false;
+					setSetoran(this);
+				});
+			}
+
+		});
+
+		if ( parseInt('{vkasir_id_sel}') ) {
+			$('input[type=checkbox][value="{vkasir_id_sel}"]').prop('checked', true);
+		}
+
+		$('#amount').off('change').on('change', function(){
+			//bill = $('#amount_billing').val();
+			bill = $('#vtotal_setoran').val();
+			val = this.value.replace(/\./g,'');
+			cek = parseFloat(val) - parseFloat(bill);
+
+			if ( cek < 0 || cek > 0 ) {
+				$('#ctn_selisih').css('display','');
+				$('#selisih').val(cek);
+			} else {
+				$('#ctn_selisih').css('display','none');
+				$('#selisih').val(0);
+			}
+		});
+	});
+
+function excel_page()
+{
+   var  queryString = window.location.search;
+   var urlParams = new URLSearchParams(queryString);
+	var idkasir = urlParams.get('kasir_id_sel');
+	window.location.replace('?mod=kasir_billing_setoran_noheader&cmd=tambah_setoran&xls=1&gltid={VGLTID}&tgl1='+document.getElementById('tgl1').value+'&tgl2='+document.getElementById('tgl2').value+'&kasir_id_sel='+idkasir);
+}
+
+function changeDate(){
+   var  queryString = window.location.search;
+   var urlParams = new URLSearchParams(queryString);
+        var idkasir = urlParams.get('kasir_id_sel');
+
+        if ( idkasir != null ){
+                 window.location.replace('?mod=kasir_billing_setoran&cmd=tambah_setoran&new=1&tgl1='+document.getElementById('tgl1').value+'&tgl2='+document.getElementById('tgl2').value+'&kasir_id_sel='+idkasir);
+        }
+}
+
+function check_all(mycheck)
+{
+	$('input[class=kasir]').each(function (id) {
+		 this.checked = mycheck;
+	});
+}
+
+function show_tooltip(tipe)
+{
+    $("#legend1").slideToggle();
+    if (tipe==1) {
+        document.getElementById('notif').innerHTML = 'List petugas kasir tampil berdasarkan periode tanggal transaksi kasir yang dipilih.';
+    }
+}
+
+
+</script>
+
+<style type="text/css">
+    .alert-warning {
+        border-color: #dfb56c;
+        color: #826430;
+        background-color: #efe1b3;
+    }
+
+    .alert {
+        margin-bottom: 20px;
+        margin-top: 0;
+        color: #675100;
+        border-width: 0;
+        border-left-width: 5px;
+        padding: 10px;
+        border-radius: 0;
+        -webkit-border-radius: 0;
+        -moz-border-radius: 0;
+    }
+    #legend1 {
+        display: none;
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        width: 100%;
+        z-index: 100000;
+    }
+</style>
+
+<div id="legend1" style="display: none;">
+    <div class="legend-container">
+        <table width="100%" class="typ2">
+            <tbody>
+                <tr>
+                    <td>
+                        <div class="alert alert-warning" style="text-align: justify;">
+                          <strong><i class="fa fa-info-circle"></i> Penjelasan Fitur : </strong>
+                          <br>
+                          <br>
+                          <p id="notif"></p>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+
+<div class="general-container">
+
+	<form name="frm" id="frm" action="?mod=kasir_billing_setoran&cmd=act_setoran_kasir&{SID}" method="post" class="forms">
+		<input type="hidden" name="gltid" value="{VGLTID}" id="gltid">
+		<input type="hidden" name="mode" value="{VMODE}" id="mode">
+		<input type="hidden" name="max_i" value="{I_Val}" id="max_i">
+		<header>Setoran Kasir {VGL} </header>
+		<div class="messages info">Variasi konsep setoran kasir (Rekap/Detail) menyesuaikan dengan kebijakan yang dapat di set di control panel</div>
+		<div class="padding-10 form-bg">
+			<fieldset class="hlf">
+				<div>
+					<label>{{Kode Transaksi}}</label>
+					{VCOAID}
+				</div>
+				<div>
+					<label>{{Penanggung Jawab}}</label>
+					<input type="hidden" name="penanggungjawab" value="{VPenanggungjawab}" readonly>
+					<input type="text" name="name_penanggungjawab" value="{VNamePenanggungjawab}" readonly>
+				</div>
+				<div>
+					<label class="float-fix">{{Tanggal Setoran}}</label>
+					<input class="float" style="width: 85%" type="text" name="tgl" id="tgl" maxlength="10" value="{tgl}" readonly="readonly" />
+					<span class="float fas fa-calendar-alt append" onClick="return showCalendar('tgl', 'dd-mm-y')"></span>
+				</div>
+				<div>
+                                        <label class="float-fix">{{Tanggal Transaksi}}</label>
+                                        <input class="float" style="width: 40%" type="text" name="tgl1" id="tgl1" maxlength="10" value="{tgl1}" readonly="readonly" onchange="changeDate();"/>
+                                        <span class="float fas fa-calendar-alt append" onClick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+                                        <span class='float'>&nbsp;S/d&nbsp;</span>
+                                        <input class="float" style="width: 40%" type="text" name="tgl2" id="tgl2" maxlength="10" value="{tgl2}" readonly="readonly" onchange="changeDate();"/>
+                                        <span class="float fas fa-calendar-alt append" onClick="return showCalendar('tgl2', 'dd-mm-y')"></span>
+                                </div>
+			</fieldset>
+			<fieldset class="hlf">
+				<div>
+					<label>{{Kasir}} <a style="font-size: 8pt;" class="fas fa-question-circle" onclick="show_tooltip(1);"></a></label>
+					<span style="overflow: hidden; column-count: 2; line-height: 1.8em;">
+						{VKasir}
+					</span>
+				</div>
+			</fieldset>
+		</div>
+		<div class="padding-10 form-bg" style="display: {disp_muncul}">
+			<!--fieldset>
+				<div>
+					<label>{{Jumlah Billing}}</label>
+					<text style="line-height: 30px; float: left; margin: 0 5px;">Rp. {VAmountBilling_f}</text> <span> {detail_billing} </span>
+					<input type="hidden" name="amount_billing" id="amount_billing" value="{VAmountBilling}" >
+				</div>
+			</fieldset-->
+
+			<fieldset>
+				<div>
+					<label>{{Detail Setoran}} <input class="btn btn-small btn-default" type="button" name="Excel" value="SImpan Ke Excel" onclick="excel_page();"></label>
+					<table width="100%" class="typ1 strp padding-10">
+						<tr>
+							<th width="30px" style='text-align: center'>No</th>
+							<th>Nama</th>
+							<th>No. Registrasi</th>
+							<th>Keterangan</th>
+							<th>Amount</th>
+							<th width="130px" style='text-align: center'>Pilih All <br> <input type='checkbox' id='setAll' name='setAll' style="display:{VDONTALL}" /></th>
+						</tr>
+
+						<!-- BEGIN DYNAMIC BLOCK: detail_billing -->
+			    		{SUM_JENIS_PASIEN}
+			    		{JENIS_PASIEN}
+						<tr>
+							<td align="center">{VNO}</td>
+							<td align="left">{VNAMA_PASIEN}</td>
+							<td align="left">{VNO_REG}</td>
+							<td align="left">{VKET}</td>
+							<td align="right">{VCASH}</td>
+							<td align='center'>{VCHECKBOX}</td>
+						</tr>
+						<!-- END DYNAMIC BLOCK: detail_billing -->
+
+						<tr>
+							<td align="right" colspan="4"><b>TOTAL SETORAN</b></td>
+							<td align="right">
+								<b>{VTOTAL_SETORAN_FORMATTED}</b>
+								<input type="hidden" name="vtotal_setoran" id="vtotal_setoran" value="{VTOTAL_SETORAN}">
+								<textarea name="raw_json" style="display: none;">{VRAW_JSON}</textarea>
+							</td>
+							<td align="right"></td>
+						</tr>
+
+
+						<!-- BEGIN DYNAMIC BLOCK: row_kasir_billing -->
+						{SUM_JENIS_PASIEN}
+			    		{JENIS_PASIEN}
+						<tr>
+							<td align="center">{VNO}</td>
+							<td align="left">{VNAMA_PASIEN}</td>
+							<td align="left">{VNO_REG}</td>
+							<td align="left">{VKET}</td>
+							<td align="right">{VCASH}</td>
+							<td align='center'>{VCHECKBOX}</td>
+						</tr>
+						<!-- END DYNAMIC BLOCK: row_kasir_billing -->
+
+						<tr>
+							<td align="right" colspan="4"><b>TOTAL SETORAN + KASIR MODAL</b></td>
+							<td align="right">
+								<b>{VTOTAL_SETORANMODAL}</b>
+								<input type="hidden" name="vtotal_setoran_modal" id="vtotal_setoran_modal" value="{VTOTAL_SETORANMODAL_BIASA}">
+								<textarea name="raw_json" style="display: none;">{VRAW_JSON}</textarea>
+							</td>
+							<td align="right"></td>
+						</tr>
+
+						
+
+					</table>
+				</div>
+			</fieldset>
+		</div>
+
+		<div class="padding-10 form-bg" style="display: {disp_muncul_jumlah}">
+			<fieldset class="hlf">
+				<div>
+					<label>{{Jumlah Setoran}}</label>
+					<input type="text" name="amount" id="amount"  value="{VAmount}" {READONLYJUMLAH} onkeypress="return cek_angka(event);" >
+				</div>
+
+				<div>
+					<label>{{Keterangan}}</label>
+					<textarea cols="50" rows="3" onclick="entryFormatMoneyFloat(document.getElementById('amount'))" name="description" id="description" {DISABLE}>{DESC}</textarea>
+				</div>
+			</fieldset>
+
+			<fieldset class="hlf" id="ctn_selisih" style="display: none;">
+				<div>
+					<label>{{Selisih}}</label>
+					<input type="text" name="selisih" id="selisih" readonly="readonly">
+				</div>
+
+				<div>
+					<label>{{Akun Selisih}}</label>
+					<input type="text" name="akun_selisih" id="akun_selisih" readonly="" value="{vcoacode_selisih}">
+					<input type="hidden" name="coaid_selisih" id="coaid_selisih" value="{vcoa_selisih}">
+				</div>
+			</fieldset>
+		</div>
+
+		<footer>
+			<input class="btn btn-default" type="{TYPE_B}" name="cancel" value="{{Hapus}}" onclick="if(confirm('Hapus Transaksi??')){window.location.replace('?mod=kasir_billing_setoran&cmd=act_setoran_kasir&mode=cancel&gltid={VGLTID}');}" style="display:{VDIS2}"  />
+			<input class="btn btn-default" type="button" name="back"  value="{{Kembali}}" onclick="window.location.replace('?mod=kasir_billing_setoran&{SID}');" />
+			<input class="btn btn-primary" type="button" name="savenow" style="display:{VDIS}" value=" {SAVE_TRANS} " onclick="cek_form(frm);" />
+		</footer>
+	</form>
+
+</div>
+<!-- end kasir_tambah_setoran_kasir.html -->

@@ -1,0 +1,170 @@
+<!-- start medical_usg_notes -->
+<html>
+	<head>
+		<title>USG Result</title>
+		<link href="images/tprint_3.css" rel="stylesheet" type="text/css">
+		<link href="images/tprint_real.css" rel="stylesheet" type="text/css" media="print">
+	</head>
+
+<script language="JavaScript"> 
+function printPage() 
+{ 
+	document.getElementById('divButtons').style.visibility = 'hidden'; 
+	jsPrint(window, true);
+	//document.getElementById('divButtons').style.visibility = 'visible';
+	window.location.replace('?mod=tindakan_pasien_inap&cmd=medical_usg_notes&ptid={PTID}&pid={PID}&regpid={REGPID}&{SID}');
+	
+} 
+</script> 
+<body>
+<!-- print page wrapper start -->
+<div id="boundwrap_usg">
+<!-- print header start -->
+<div id="headerprt">
+  <!-- print header start -->
+
+<!-- print content start -->
+<div id="contentprt">
+<table width="100%"  align="center"  cellspacing="0">
+<tr align="center">
+	<td><h2> USG RESULT </h2></td>
+</tr>
+<tr>
+	<td>
+	<div class="patientinfo">
+	<table width="100%"   cellspacing="0">
+	<thead align="center">
+	<tr>
+		<th width="18%">{No.Rekam_Medis}</th>
+		<th width="51%">{Nama}</th>
+		<th width="17%">{Tanggal}</th>
+		<th width="12%">{Jam}</th>
+	</tr>
+	</thead>
+	<tbody>
+	<tr>
+		<td align="center">{VNORM}</td>
+		<td>&nbsp;{NAMA_PASIEN}</td>
+		<td align="center">&nbsp;{TGL}</td>
+		<td align="center">&nbsp;{JAM}</td>
+	</tr>
+	</tbody>
+	</table>
+	
+	<br>
+	
+	<table width="100%"  cellspacing="0" >
+	<tr>
+		<th width="18%" rowspan="2" align="right">{Alamat} :</th>
+		<td width="38%" rowspan="2">{VALAMAT}</td>
+		<th align="right">{Penjamin} :</th>
+		<td>&nbsp;{VPENJAMIN}</td>
+	</tr>
+	<tr>
+	  <th align="right">{Poly / Ward}  :</th>
+	  <td>&nbsp;{VPOLY}</td>
+		</tr>
+	<tr>
+		<th align="right">{Usia}: </th>
+		<td align="left">&nbsp;{UMUR}</td>
+		<th align="right">{Dokter_Perujuk} :</th>
+		<td>&nbsp;{DOKTER_PEMINTA}</td>
+	</tr>
+	</table>
+	</div>
+	</td>
+</tr>
+<tr>
+	<td>
+
+	<div class="raditem">
+	<table width="100%"  cellspacing="0" >
+	<tr>
+		<td colspan="4">
+		<div style="width: 100%; white-space: normal; line-height: 18px; text-align: justify;">
+		{NOTES}
+		</div>
+		</td>
+	</tr>
+	<tr>
+		<td width="25%">&nbsp;</td>
+		<td align="center" width="20%">&nbsp;</td>
+		<td align="center" width="20%">&nbsp;</td>
+		<td align="center">&nbsp;</td>
+	</tr>
+	<tr>
+		<td>&nbsp;</td>
+		<td align="left">&nbsp;</td>
+		<td align="right">&nbsp;</td>
+		<td align="right">&nbsp;</td>
+	</tr>
+	<tr>
+		<td>&nbsp;</td>
+		<td align="left">&nbsp;</td>
+		<td align="right">&nbsp;</td>
+		<td align="center">&nbsp;</td>
+	</tr>
+	<tr>
+		<td>&nbsp;</td>
+		<td align="left">&nbsp;</td>
+		<td align="right">&nbsp;</td>
+		<td align="center">&nbsp;Jakarta,{VNOW}</td>
+	</tr>
+	<tr>
+		<td>&nbsp;</td>
+		<td align="left">&nbsp;</td>
+		<td align="right">&nbsp;</td>
+	  <td align="center">Examine Doctor </td>
+	</tr>
+	<tr>
+		<td>&nbsp;</td>
+		<td align="left">&nbsp;</td>
+		<td align="right">&nbsp;</td>
+		<td align="center">&nbsp; </td>
+	</tr>
+	<tr>
+		<td>&nbsp;</td>
+		<td align="left">&nbsp;</td>
+		<td align="right">&nbsp;</td>
+		<td align="right">&nbsp;</td>
+	</tr>
+	<tr>
+		<td>&nbsp;</td>
+		<td align="left">&nbsp;</td>
+		<td align="right">&nbsp;</td>
+		<td align="right">&nbsp;</td>
+	</tr>
+	<tr>
+		<td>&nbsp;</td>
+		<td align="left">&nbsp;</td>
+		<td align="right">&nbsp;</td>
+		<td align="center">&nbsp;({DOKTER_PEMINTA}) </td>
+	</tr>
+  <tr>
+	<td class="borderdown">&nbsp;</td>
+		<td align="left" class="borderdown">&nbsp;</td>
+		<td align="right" class="borderdown">&nbsp;</td>
+		<td align="right" class="borderdown">&nbsp;</td>
+  </tr>
+	</table>
+	</div>
+	
+	</td>
+</tr>
+</table>
+</div>
+
+</div>
+</form>
+<br>
+<!-- print page wrapper start -->
+<div id="divButtons" name="divButtons"><center>&nbsp;&nbsp;&nbsp;
+  <input name="button2" type="button"  onClick="printPage();" value = "Print"  />
+  &nbsp;&nbsp;&nbsp;
+  <input type="button" value = "Tutup" onClick="JavaScript:window.close();"  >
+  </center>
+</div>
+
+</body>
+</html>
+<!-- end medical_usg_notes -->

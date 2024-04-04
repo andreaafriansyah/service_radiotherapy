@@ -1,0 +1,98 @@
+<!-- start asset_it_view.html --> 
+<table width="100%"    >
+  <tr> 
+    <td align="left" ><img src="images/data_medis.gif" align="absmiddle"> 
+      {DATA_ASSET_IT} </td>
+  </tr>
+</table>
+<br>
+<table width="100%"    >
+  <tr> 
+    <td width="75%" align="left" > 
+		<table width="100%"  align="left"   >
+        <tr align="left"> 
+          <td colspan="5" class="subhead_double_thin">&nbsp;{TITLE_DETAIL}</td>
+        </tr>
+        <tr> 
+          <td width="3%" align="right">1.</td>
+          <td width="28%" align="left">{NAME}</td>
+          <td colspan="3" align="left" >: {VNAME}</td>
+        </tr>
+        <tr> 
+          <td align="right">2.</td>
+          <td align="left">{DESCRIPTION}</td>
+          <td colspan="3" align="left" >: {VDESCRIPTION}</td>
+        </tr>
+        <tr> 
+          <td align="right">3.</td>
+          <td align="left">{ITEM_CODE} </td>
+          <td colspan="3" align="left" >: {VITEMCODE}</td>
+        </tr>
+         <tr> 
+          <td align="right">4.</td>
+          <td align="left">{MERK} </td>
+          <td colspan="3" align="left" >: {VMERK}</td>
+        </tr>
+         <tr> 
+          <td align="right">5.</td>
+          <td align="left">{SERIAL_NUMBER} </td>
+          <td colspan="3" align="left" >: {VSERIALNUMBER}</td>
+        </tr>
+        <tr> 
+          <td height="17" align="right">6.</td>
+          <td align="left">{TYPE} </td>
+          <td colspan="3" align="left" > : {VTYPE}</td>
+        </tr>
+        <tr> 
+          <td align="right">7.</td>
+          <td align="left">{LOCATION} </td>
+          <td colspan="3" align="left" >: {VLOCATION}</td>
+        </tr>
+          <tr> 
+          <td align="right">8.</td>
+          <td align="left">{COST_CENTER} </td>
+          <td colspan="3" align="left" >: {VCOSTCENTER}</td>
+        </tr>
+          <tr> 
+          <td align="right">9.</td>
+          <td align="left">{FIXED_ASSET_CODE} </td>
+          <td colspan="3" align="left" >: {VFIXEDASSETCODE}</td>
+        </tr>
+        <tr> 
+          <td height="18" align="right">10.</td>
+          <td align="left">{RECEIVED_DATE} </td>
+          <td colspan="3" align="left" >: {VRECEIVEDATE}</td>
+        </tr>
+        <tr> 
+          <td height="17" align="right">11.</td>
+          <td align="left">{NOTE}</td>
+          <td colspan="3" align="left" >: {VNOTE}</td>
+        </tr>
+        <tr> 
+          <td colspan="5" align="left" class="subhead_double_thin">{PC_DETAIL}</td>
+        </tr>
+        <tr> 
+          <td align="center">1</td>
+          <td align="left">{IS_PC}</td>
+          <td colspan="3" align="left" ><p>{VISPC}</p></td>
+        </tr>
+        <tr> 
+          <td align="center">2</td>
+          <td align="left">{DETAIL}</td>
+          <td colspan="3" align="left" >{UDETAIL}</td>
+        </tr>
+        
+      </table></td>
+  </tr>
+  
+  <tr>
+    <form action="?mod=masterdata_asset_it_add&act=edit&aid={VAID}&{SID}" method="post">
+      <td  align="center">
+	<input name="aid" type="hidden" value="{VAID}">
+	 <br> <input name="edit" type="submit"  value="{EDIT}">
+    <input name="back" type="button"   value="{Tutup}" onClick="window.close();"> 
+			
+    </form>
+  </tr>
+</table>
+<!-- end asset_it_view.html -->

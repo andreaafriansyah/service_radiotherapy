@@ -1,0 +1,99 @@
+<!-- START: print_surat_keterangan.html -->
+
+<style type="text/css">
+	table tr th { vertical-align: middle; }
+	h2 span { text-transform: uppercase; font-weight: bold; }
+	input[type=text]{
+        border: none; border-bottom: 1px dotted #000; width: 50px; text-align: center;
+    }
+</style>
+
+<!-- BEGIN DYNAMIC BLOCK: XLSHIDE -->
+<div id="functions">
+    <ul>
+        <li><a href="#" onClick="window.print();">Print</a></li>
+        <li><a href="#" onClick="window.close();">Close</a></li>
+    </ul>
+</div>
+<!-- END DYNAMIC BLOCK: XLSHIDE -->
+
+<div id="previews" style="width: 14.8cm;">
+    <table width="100%" class="bdr1 pad">
+		<tr>
+        	<td align="center" width="20%">
+        		<img src="{RSLOGO}" width="50px;"><br><br>
+        		<p style="font-size: 14px;"><b>{RSNAME}</b></p>
+        	</td>
+        	<td align="center" width="20%"><p style="font-size: 14px;"><b>{TITILE}</b></p></td>
+	    </tr>
+	</table>
+
+	<table width="100%" class="pad" style="margin-top: 20px;">
+		<tr>
+        	<td colspan="2">Yang bertanda tangan dibawah ini : {VDOK}</td>
+	    </tr>
+	    <tr>
+        	<td colspan="2">Dokter pada {RSNAME} Semarang,</td>
+	    </tr>
+	    <tr>
+        	<td colspan="2">menyatakan sesungguhnya bahwa : </td>
+	    </tr>
+	    <tr>
+        	<td width="10%">Nama</td>
+        	<td width="20%">: {VNAMA}</td>
+	    </tr>
+	    <tr>
+        	<td>Tgl Lahir / Umur</td>
+        	<td>: {VTGL_LHR} / {VUMUR}</td>
+	    </tr>
+	    <tr>
+        	<td>Alamat</td>
+        	<td>: {VADDR}</td>
+	    </tr>
+	    <tr>
+        	<td colspan="2">Telah kami periksa kesehatannya dengan hasil</td>
+	    </tr>
+	    <tr>
+        	<td colspan="2">&nbsp;</td>
+	    </tr>
+	    <tr>
+        	<td colspan="2">Surat keterangan ini akan dipergunakan untuk</td>
+	    </tr>
+	    <tr>
+        	<td colspan="2">&nbsp;</td>
+	    </tr>
+	    <tr>
+        	<td colspan="2">Keterangan :</td>
+	    </tr>
+	</table>
+
+	<div class="tp2" id="ftr">
+		<div class="wpr">
+            <div class="hlf" id="hhr" style="width: 100%;">
+	        	<ul>
+	            	<li><span>Tinggi Badan</span>: <input type="text" name="tb" id="tb" value="{VTB}" /> Cm</li>
+	            	<li><span>Berat Badan</span>: <input type="text" name="bb" id="bb" value="{VBB}" /> Kg</li>
+	            	<li><span>Tekanan Darah</span>: <input type="text" name="td1" id="td1" /> / <input type="text" name="td2" id="td2" /></li>
+	            	<li><span>VISUS</span>: <input type="text" name="visus" id="visus" /></li>
+	            	<li><span>Buta Warna</span>: <input type="text" name="bw" id="bw" /></li>
+	            </ul>
+	        </div>
+		</div>
+        <div class="wpr">
+            <div>
+                <p align="center">
+					{RSCITY}, {VNOW}<br>
+					Dokter yang memeriksa
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    {VDOK}
+                </p>
+            </div>
+		</div>
+	</div>
+</div>
+
+<!-- END: print_surat_keterangan.html -->

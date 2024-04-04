@@ -1,0 +1,122 @@
+<!-- START: keseimbangan_cairan_prn.html -->
+
+<link rel="stylesheet" type="text/css" href="assets/styles/frame.css" />
+<script type="text/javascript">
+    function printPage ()
+    {
+    	document.getElementById('divButtons').style.display = 'none';
+    	window.print();
+        document.getElementById('divButtons').style.display = '';
+
+    	return false;
+    }
+</script>
+
+<div class="print_function" id="divButtons">
+    <input type="button" name="button2" value="{{Print}}" onclick="printPage();" />
+    <input type="button" name="button3" value="{{Tutup}}" onClick="JavaScript:window.close();" />
+</div>
+
+<div class="print">
+    <h1>
+        <div>
+            {V_COMP_CITY}, {V_NOW}
+            <span>{TITLE}</span>
+        </div>
+
+        {PASIEN}
+        <!--<span>{JT}</span>-->
+        <span>NORM  : {NORM}</span>
+        <span>NOREG : {NOREG}</span>
+    </h1>
+
+    <table width="1500">
+        <thead>
+            <tr>
+                <th width="6%" rowspan="3" align="center">{JAM}</th>
+                <th colspan="2">{INTAKE}</th>
+                <th colspan="7">{OUTPUT}</th>
+                <th colspan="10">{PARENTAL}</th>
+                <th width="10%" rowspan="3" align="center">{Keseimbangan Cairan}</th>
+                <th width="10%" rowspan="3" align="center">{Keterangan dan Nama Perawat}</th>
+            </tr>
+            <tr>
+                <th width="5%" rowspan="2" align="center">{M<br>I<br>N<br>U<br>M}</th>
+                <th width="5%" rowspan="2" align="center">{S<br>O<br>N<br>D<br>E}</th>
+                <th width="5%" rowspan="2" align="center">{U<br>R<br>I<br>N}</th>
+                <th width="5%" rowspan="2" align="center">{D<br>R<br>A<br>I<br>N}</th>
+                <th width="5%" rowspan="2" align="center">{M<br>U<br>N<br>T<br>A<br>H}</th>
+                <th width="5%" rowspan="2" align="center">{I<br>W<br>L}</th>
+                <th width="5%" rowspan="2" align="center">D<br>A<br>R<br>A<br>H</th>
+                <th width="5%" rowspan="2" align="center">B<br>A<br>B</th>
+                <th width="5%" rowspan="2" align="center">N<br>G<br>T</th>
+                <th colspan="2" >{CAIRAN}</th>
+                <th colspan="2" >{CAIRAN}</th>
+                <th colspan="2">{CAIRAN}</th>
+                <th colspan="2">{CAIRAN}</th>
+                <th colspan="2" >{CAIRAN}</th>
+            </tr>
+            <tr>
+                <!--th width="5%" height="79" >R</th-->
+                <th width="5%" >T</th>
+                <th width="5%" >M</th>
+                <!--th width="5%" >R</th-->
+                <th width="5%" >T</th>
+                <th width="5%" >M</th>
+                <!--th width="5%" >R</th-->
+                <th width="5%" >T</th>
+                <th width="5%" >M</th>
+                <th width="5%">T</th>
+                <th width="5%">M</th>
+                <th width="5%">T</th>
+                <th width="5%">M</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr>
+                <td align="center">{VJAM}</td>
+                <td align="center" nowrap="nowrap">{I1}</td>
+                <td align="center" nowrap="nowrap">{I2}</td>
+                <td align="center" nowrap="nowrap">{O1}</td>
+                <td align="center" nowrap="nowrap">{O2}</td>
+                <td align="center" nowrap="nowrap">{O3}</td>
+                <td align="center" nowrap="nowrap">{O4}</td>
+                <td align="center" nowrap="nowrap">{O5}</td>
+                <td align="center" nowrap="nowrap">{O6}</td>
+                <td align="center" nowrap="nowrap">{O7}</td>
+                <!--td align="center" nowrap="nowrap">{IC1}</td-->
+                <td align="center" nowrap="nowrap">{IC2}</td>
+                <td align="center" nowrap="nowrap">{IC3}</td>
+                <!--td align="center" nowrap="nowrap">{IIC1}</td-->
+                <td align="center" nowrap="nowrap">{IIC2}
+                <td align="center" nowrap="nowrap">{IIC3}</td>
+                <!--td align="center" nowrap="nowrap">{IIIC1}</td-->
+                <td align="center" nowrap="nowrap">{IIIC2}</td>
+                <td align="center" nowrap="nowrap">{IIIC3}</td>
+                <!--td align="center" nowrap="nowrap">{IVC1}</td-->
+                <td align="center" nowrap="nowrap">{IVC2}
+                <td align="center" nowrap="nowrap">{IVC3}</td>
+                <!--td align="center" nowrap="nowrap">{VC1}</td-->
+                <td align="center" nowrap="nowrap">{VC2}</td>
+                <td align="center" nowrap="nowrap">{VC3}</td>
+                <td align="center">{McDonald}</td>
+                <td>{KET}</td>
+            </tr>
+
+            {RIBBON}
+            <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+        <tfoot>
+            <tr>
+                <td colspan="20"><b><i>{Total}</i></b></td>
+                <td align="center">{KFC}</td>
+                <td colspan="4">&nbsp;</td>
+            </tr>
+        </tfoot>
+    </table>
+</div>
+
+{GRAFIK MA MEN}
+
+<!-- END: keseimbangan_cairan.html -->

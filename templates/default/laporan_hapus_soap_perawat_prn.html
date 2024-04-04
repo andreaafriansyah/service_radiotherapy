@@ -1,0 +1,69 @@
+<!-- START: laporan_hapus_soap_perawat_prn.html -->
+
+<style type="text/css" media="print">
+    @page {
+        margin-top: -1.5cm;
+        padding: 0;
+    }
+</style>
+
+<!-- BEGIN DYNAMIC BLOCK: XLSHIDE -->
+<div id="functions">
+    <ul>
+        <li><a href="#" onClick="window.print();">Cetak</a></li>
+        <li><a href="#" onClick="window.close();">Tutup</a></li>
+    </ul>
+</div>
+<!-- END DYNAMIC BLOCK: XLSHIDE -->
+
+<div id="previews">
+    <div id="lhd">
+        <div class="lgo"><img src="{RSLOGO}" class="omni"></div>
+        <div class="ttl">
+            <span class="nme">{RSNAME}</span>
+            <span>{RSADDR}</span>
+            <span>Phone : {RSPHONE}, Fax : {RSFAX}</span>
+            <span>{RSCITY} - {RSPROV}</span>
+        </div>
+    </div>
+
+    <h2 class="bdr">
+        {TITLE}
+        <span>{PERIODE} : {VTG1} S/D {VTG2}</span>
+    </h2>
+
+    <table width="100%" class="bdr1 pad">
+        <thead>
+            <tr>
+                <th width="1%" style="text-align: center;">No</th>
+                <th width="1%" style="text-align: center;">{NO_REG}</th>
+                <th width="10%" style="text-align: center;">{NAMA_PASIEN}</th>
+                <th width="5%" style="text-align: center;">{UNIT}</th>
+                <th width="5%" style="text-align: center;">{{Subjective}}</th>
+                <th width="5%" style="text-align: center;">{{Objective}}</th>
+                <th width="5%" style="text-align: center;">{{Asessment}}</th>
+                <th width="5%" style="text-align: center;">{{Planning}}</th>
+                <th width="5%" style="text-align: center;">{{Tgl. Hapus}}</th>
+                <th width="5%" style="text-align: center;">{{User Hapus}}</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr>
+                <td align="center">{VNO}</td>
+                <td align="center">{VNO_REG}</td>
+                <td>{VNAMA_PASIEN}</td>
+                <td align="center">{VUNIT}</td>
+                <td align="center">{VSUBJECTIVE}</td>
+                <td align="center">{VASSESMENT}</td>
+                <td align="center">{VOBJECTIVE}</td>
+                <td align="center">{VPLANNING}</td>
+                <td align="center">{VTGL_HAPUS}</td>
+                <td align="center">{VUSER_HAPUS}</td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+    </table>
+</div>
+
+<!-- END: laporan_hapus_soap_perawat_prn.html -->

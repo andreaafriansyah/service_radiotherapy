@@ -1,0 +1,128 @@
+<!-- B:rujukan_khusus_list.html -->
+<link rel="stylesheet" type="text/css" href="assets/dataTables/datatables.min.css">
+<script language="javascript" type="text/javascript" src="assets/dataTables/datatables.min.js"></script>
+
+<style type="text/css">
+  table.dataTable thead th, table.dataTable tfoot th {
+    font-weight : normal;
+  }
+  
+  #list_rujukan_khusus_wrapper .dt-buttons {
+    float:right;
+  }
+  
+  #list_rujukan_khusus_wrapper .dataTables_filter {
+    color : #15428B;
+    float : left;
+    font : .9em Arial, Helvetica, sans-serif;
+    text-align : left;
+    text-shadow: 1px 1px 0 #ccc;
+    margin-right:10px;
+    padding-right : 15px;
+    border-right : 1px solid #aaa;
+  }
+  
+  #list_rujukan_khusus_wrapper .dataTables_filter input {
+    padding: 4px;
+    width : 300px;
+  }
+  
+  #list_rujukan_khusus_wrapper .dt-buttons button.dt-button{
+    font-weight : bold;
+    padding : .2em 2em;
+  }
+  
+  #list_rujukan_khusus_wrapper .dataTables_length{
+    color : #15428B;
+    font: .9em Arial, Helvetica, sans-serif;
+    text-shadow: 1px 1px 0 #ccc;
+  }
+  #list_rujukan_khusus_wrapper .dataTables_length select {
+    font: .8em Arial, Helvetica, sans-serif;
+  }
+</style>
+
+<script type="text/javascript">
+  $(document).ready( function () {
+    /* dom option : 
+      l - length changing input control
+      f - filtering input
+      t - The table!
+      i - Table information summary
+      p - pagination control
+      r - processing display element
+      B - Buttons
+      R - ColReorder
+      S - Scroller
+      P - SearchPanes
+      Q - SearchBuilder
+    */
+    
+    $('#list_rujukan_khusus').DataTable({
+      scrollY : '300px',
+      dom : 'Bflrtip',
+      buttons: [
+        'searchBuilder',
+        {
+          extend: 'excel',
+          title: '{TITLE}',
+          exportOptions: {
+            columns: ':not(.td_fungsi)'
+          }
+        },
+        {
+          extend: 'print',
+          title: '{TITLE}',
+          exportOptions: {
+            columns: ':not(.td_fungsi)'
+          }
+        }
+      ]
+    });
+  } );
+</script>
+
+<div class="general-container">
+  <form name="frm_src" action="?mod=vclaim_rujukan_nh&cmd=rujukan_khusus_list&{SID}" method="POST" class="forms">
+    <header>{TITLE}</header>
+    <div class="form-bg padding-10">
+        <fieldset class="sxt">
+          <div>
+              <label class="float-fix">{{Periode Bulan}}</label>
+              {VCBBULAN}
+          </div>
+        </fieldset>
+        <fieldset class="sxt">
+          <div>
+              <label class="float-fix">{{Periode Tahun}}</label>
+              {VCBTAHUN}
+          </div>
+        </fieldset>
+    </div>
+    <footer>
+      <input type="submit" name="btn_submit" id="btn_submit" value="Cari" class="btn btn-primary">
+      <input class="btn btn-default" type="button" name="btn_kembali" value="{{Daftar Rujukan}}" onclick="window.location.replace('?mod=vclaim_rujukan&cmd=rujukan&{SID}');" />
+    </footer>
+  </form>
+
+  <table width="100%" id="list_rujukan_khusus" class="typ1 strp">
+    <thead>
+      <tr>
+        <th>No.</th>
+        <th>No. Rujukan</th>
+        <th>No. Kartu Peserta</th>
+        <th>Nama Peserta</th>
+        <th>Diagnosa</th>
+        <th>Tanggal Rujukan Awal</th>
+        <th>Tanggal Rujukan Berakhir</th>
+        <th>Fungsi</th>
+      </tr>
+    </thead>
+    <tbody>
+      {DATA}
+    </tbody>
+  </table>
+
+</div>
+
+<!-- E:rujukan_khusus_list.html -->

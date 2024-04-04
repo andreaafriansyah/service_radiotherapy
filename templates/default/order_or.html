@@ -1,0 +1,785 @@
+<!-- start order_or.html --> 
+<font color="red">{MSG}</font>
+<link href="images/print.css" rel="stylesheet" type="text/css">
+<style type="text/css">
+<!--
+.curimg {
+	cursor: hand;
+}
+-->
+</style>
+
+<script language="JavaScript">
+
+function chkform_addform(frm)
+{
+	return true;
+}
+
+function drop_anasthesi(iddoc)
+{
+	var selkat = document.addform.orkid.selectedIndex;
+	var katval = document.addform.orkid.options[selkat].value;
+	var seljns = document.addform.orjid.selectedIndex;
+	var jnsval = document.addform.orjid.options[seljns].value;
+	var tdkval;
+	if (document.addform.otdkid.selectedIndex!=-1)
+	{
+		tdkval = document.addform.otdkid.options[document.addform.otdkid.selectedIndex].value;
+	}
+	else
+	{
+		tdkval=-1;
+	}
+	var eqid = document.addform.eqid.options[document.addform.eqid.selectedIndex].value;
+
+	var d = document.addform.d.options[document.addform.d.selectedIndex].value;	
+	var m = document.addform.m.options[document.addform.m.selectedIndex].value;
+	var y = document.addform.y.options[document.addform.y.selectedIndex].value;
+	var doc1 = document.addform.doc1.options[document.addform.doc1.selectedIndex].value;
+	var hcid;
+	if (document.addform.hcid.selectedIndex!=-1)
+	{
+		hcid = document.addform.hcid.options[document.addform.hcid.selectedIndex].value;
+	}
+	else
+	{
+		hcid=-1;
+	}
+	var orrid = document.addform.orrid.options[document.addform.orrid.selectedIndex].value;
+	var jam = document.addform.jam.value;
+	var cat_or = document.addform.cat_or.value;
+
+	location.href='?mod=aksi_or&aksi=drop_anasthesi&orkid='+katval+'&orjid='+jnsval+'&otdkid='+tdkval+'&doctorid='+iddoc+'&pid={PID}&regpid={REGPID}&eqid='+eqid+'&d='+d+'&m='+m+'&y='+y+'&doc1='+doc1+'&hcid='+hcid+'&orrid='+orrid+'&jam='+jam+'&cat_or='+cat_or+'&{SID}';
+	return true;
+}
+
+function drop_anasthesi2(iddoc)
+{
+	var selkat = document.addform.orkid.selectedIndex;
+	var katval = document.addform.orkid.options[selkat].value;
+	var seljns = document.addform.orjid.selectedIndex;
+	var jnsval = document.addform.orjid.options[seljns].value;
+	var tdkval;
+
+	if (document.addform.otdkid.selectedIndex!=-1)
+	{
+		tdkval = document.addform.otdkid.options[document.addform.otdkid.selectedIndex].value;
+	}
+	else
+	{
+		tdkval=-1;
+	}
+	var eqid = document.addform.eqid.options[document.addform.eqid.selectedIndex].value;
+
+	var d = document.addform.d.options[document.addform.d.selectedIndex].value;	
+	var m = document.addform.m.options[document.addform.m.selectedIndex].value;
+	var y = document.addform.y.options[document.addform.y.selectedIndex].value;
+	var doc1 = document.addform.doc1.options[document.addform.doc1.selectedIndex].value;
+	var hcid;
+	if (document.addform.hcid.selectedIndex!=-1)
+	{
+		hcid = document.addform.hcid.options[document.addform.hcid.selectedIndex].value;
+	}
+	else
+	{
+		hcid=-1;
+	}
+	var orrid = document.addform.orrid.options[document.addform.orrid.selectedIndex].value;
+	var jam = document.addform.jam.value;
+	var cat_or = document.addform.cat_or.value;
+
+	location.href='?mod=aksi_or&aksi=drop_anasthesi2&orkid='+katval+'&orjid='+jnsval+'&otdkid='+tdkval+'&doctorid='+iddoc+'&pid={PID}&regpid={REGPID}&eqid='+eqid+'&d='+d+'&m='+m+'&y='+y+'&doc1='+doc1+'&hcid='+hcid+'&orrid='+orrid+'&jam='+jam+'&cat_or='+cat_or+'&{SID}';
+	return true;
+}
+
+
+function drop_dokter(iddoc)
+{
+	var selkat = document.addform.orkid.selectedIndex;
+	var katval = document.addform.orkid.options[selkat].value;
+	var seljns = document.addform.orjid.selectedIndex;
+	var jnsval = document.addform.orjid.options[seljns].value;
+	var tdkval;
+	if (document.addform.otdkid.selectedIndex!=-1)
+	{
+		tdkval = document.addform.otdkid.options[document.addform.otdkid.selectedIndex].value;
+	}
+	else
+	{
+		tdkval=-1;
+	}
+	var eqid = document.addform.eqid.options[document.addform.eqid.selectedIndex].value;
+
+	var d = document.addform.d.options[document.addform.d.selectedIndex].value;	
+	var m = document.addform.m.options[document.addform.m.selectedIndex].value;
+	var y = document.addform.y.options[document.addform.y.selectedIndex].value;
+	var doc1 = document.addform.doc1.options[document.addform.doc1.selectedIndex].value;
+	var hcid;
+	if (document.addform.hcid.selectedIndex!=-1)
+	{
+		hcid = document.addform.hcid.options[document.addform.hcid.selectedIndex].value;
+	}
+	else
+	{
+		hcid=-1;
+	}
+	var orrid = document.addform.orrid.options[document.addform.orrid.selectedIndex].value;
+	var jam = document.addform.jam.value;
+	var cat_or = document.addform.cat_or.value;
+
+	location.href='?mod=aksi_or&aksi=drop_dokter&orkid='+katval+'&orjid='+jnsval+'&otdkid='+tdkval+'&doctorid='+iddoc+'&pid={PID}&regpid={REGPID}&eqid='+eqid+'&d='+d+'&m='+m+'&y='+y+'&doc1='+doc1+'&hcid='+hcid+'&orrid='+orrid+'&jam='+jam+'&cat_or='+cat_or+'&{SID}';
+	return true;
+}
+
+function drop_dokter2(iddoc)
+	{
+		var selkat = document.addform.orkid.selectedIndex;
+		var katval = document.addform.orkid.options[selkat].value;
+		var seljns = document.addform.orjid.selectedIndex;
+		var jnsval = document.addform.orjid.options[seljns].value;
+		var tdkval;
+		if (document.addform.otdkid.selectedIndex!=-1)
+		{
+			tdkval = document.addform.otdkid.options[document.addform.otdkid.selectedIndex].value;
+		}
+		else
+		{
+			tdkval=-1;
+		}
+		var eqid = document.addform.eqid.options[document.addform.eqid.selectedIndex].value;
+
+		var d = document.addform.d.options[document.addform.d.selectedIndex].value;	
+		var m = document.addform.m.options[document.addform.m.selectedIndex].value;
+		var y = document.addform.y.options[document.addform.y.selectedIndex].value;
+		var doc1 = document.addform.doc1.options[document.addform.doc1.selectedIndex].value;
+		var hcid;
+		if (document.addform.hcid.selectedIndex!=-1)
+		{
+			hcid = document.addform.hcid.options[document.addform.hcid.selectedIndex].value;
+		}
+		else
+		{
+			hcid=-1;
+		}
+		var orrid = document.addform.orrid.options[document.addform.orrid.selectedIndex].value;
+		var jam = document.addform.jam.value;
+		var cat_or = document.addform.cat_or.value;
+
+		location.href='?mod=aksi_or&aksi=drop_dokter2&orkid='+katval+'&orjid='+jnsval+'&otdkid='+tdkval+'&doctorid='+iddoc+'&pid={PID}&regpid={REGPID}&eqid='+eqid+'&d='+d+'&m='+m+'&y='+y+'&doc1='+doc1+'&hcid='+hcid+'&orrid='+orrid+'&jam='+jam+'&cat_or='+cat_or+'&{SID}';
+		return true;
+	}
+
+function tambah_dokter()
+{
+	
+	var selkat = document.addform.orkid.selectedIndex;
+	var katval = document.addform.orkid.options[selkat].value;
+	var seljns = document.addform.orjid.selectedIndex;
+	var jnsval = document.addform.orjid.options[seljns].value;
+	var tdkval;
+
+	if (document.addform.otdkid.selectedIndex!=-1)
+	{
+		tdkval = document.addform.otdkid.options[document.addform.otdkid.selectedIndex].value;
+	}
+	else
+	{
+		tdkval=-1;
+	}	
+	var selval = document.addform.doc2.selectedIndex;
+	var doc2val = document.addform.doc2.options[selval].value;
+	var eqid = document.addform.eqid.options[document.addform.eqid.selectedIndex].value;
+
+	var d = document.addform.d.options[document.addform.d.selectedIndex].value;	
+	var m = document.addform.m.options[document.addform.m.selectedIndex].value;
+	var y = document.addform.y.options[document.addform.y.selectedIndex].value;
+	var doc1 = document.addform.doc1.options[document.addform.doc1.selectedIndex].value;
+	var hcid;
+	if (document.addform.hcid.selectedIndex!=-1)
+	{
+		hcid = document.addform.hcid.options[document.addform.hcid.selectedIndex].value;
+	}
+	else
+	{
+		hcid=-1;
+	}
+	var orrid = document.addform.orrid.options[document.addform.orrid.selectedIndex].value;
+	var jam = document.addform.jam.value;
+	var cat_or = document.addform.cat_or.value;
+	
+	location.href='?mod=aksi_or&aksi=tambah_dokter&orkid='+katval+'&orjid='+jnsval+'&otdkid='+tdkval+'&doctorid='+doc2val+'&pid={PID}&regpid={REGPID}&eqid='+eqid+'&d='+d+'&m='+m+'&y='+y+'&doc1='+doc1+'&hcid='+hcid+'&orrid='+orrid+'&jam='+jam+'&cat_or='+cat_or+'&{SID}';
+	return true;
+}
+
+
+function tambah_dokter2()
+{
+	
+	var selkat = document.addform.orkid.selectedIndex;
+	var katval = document.addform.orkid.options[selkat].value;
+	var seljns = document.addform.orjid.selectedIndex;
+	var jnsval = document.addform.orjid.options[seljns].value;
+	var tdkval;
+
+	if (document.addform.otdkid.selectedIndex!=-1)
+	{
+		tdkval = document.addform.otdkid.options[document.addform.otdkid.selectedIndex].value;
+	}
+	else
+	{
+		tdkval=-1;
+	}	
+	var selval = document.addform.doc2a.selectedIndex;
+	var doc2val = document.addform.doc2a.options[selval].value;
+	var eqid = document.addform.eqid.options[document.addform.eqid.selectedIndex].value;
+
+	var d = document.addform.d.options[document.addform.d.selectedIndex].value;	
+	var m = document.addform.m.options[document.addform.m.selectedIndex].value;
+	var y = document.addform.y.options[document.addform.y.selectedIndex].value;
+	var doc1 = document.addform.doc1.options[document.addform.doc1.selectedIndex].value;
+	var hcid;
+	if (document.addform.hcid.selectedIndex !=-1)
+	{
+		hcid = document.addform.hcid.options[document.addform.hcid.selectedIndex].value;
+	}
+	else
+	{
+		hcid=-1;
+	}
+	var orrid = document.addform.orrid.options[document.addform.orrid.selectedIndex].value;
+	var jam = document.addform.jam.value;
+	var cat_or = document.addform.cat_or.value;
+	
+	location.href='?mod=aksi_or&aksi=tambah_dokter2&orkid='+katval+'&orjid='+jnsval+'&otdkid='+tdkval+'&doctorid='+doc2val+'&pid={PID}&regpid={REGPID}&eqid='+eqid+'&d='+d+'&m='+m+'&y='+y+'&doc1='+doc1+'&hcid='+hcid+'&orrid='+orrid+'&jam='+jam+'&cat_or='+cat_or+'&{SID}';
+	return true;
+}
+
+
+function tambah_anasthesi()
+{	
+	var selkat = document.addform.orkid.selectedIndex;
+	var katval = document.addform.orkid.options[selkat].value;
+	var seljns = document.addform.orjid.selectedIndex;
+	var jnsval = document.addform.orjid.options[seljns].value;
+	var tdkval;
+	if (document.addform.otdkid.selectedIndex!=-1)
+	{
+		tdkval = document.addform.otdkid.options[document.addform.otdkid.selectedIndex].value;
+	}
+	else
+	{
+		tdkval=-1;
+	}	
+	var selval = document.addform.doca.selectedIndex;
+	var docaval = document.addform.doca.options[selval].value;
+	var eqid = document.addform.eqid.options[document.addform.eqid.selectedIndex].value;
+
+	var d = document.addform.d.options[document.addform.d.selectedIndex].value;	
+	var m = document.addform.m.options[document.addform.m.selectedIndex].value;
+	var y = document.addform.y.options[document.addform.y.selectedIndex].value;
+	var doc1 = document.addform.doc1.options[document.addform.doc1.selectedIndex].value;
+	var hcid;
+	if (document.addform.hcid.selectedIndex!=-1)
+	{
+		hcid = document.addform.hcid.options[document.addform.hcid.selectedIndex].value;
+	}
+	else
+	{
+		hcid=-1;
+	}
+	var orrid = document.addform.orrid.options[document.addform.orrid.selectedIndex].value;
+	var jam = document.addform.jam.value;
+	var cat_or = document.addform.cat_or.value;
+	
+	location.href='?mod=aksi_or&aksi=tambah_anasthesi&orkid='+katval+'&orjid='+jnsval+'&otdkid='+tdkval+'&doctorid='+docaval+'&pid={PID}&regpid={REGPID}&eqid='+eqid+'&d='+d+'&m='+m+'&y='+y+'&doc1='+doc1+'&hcid='+hcid+'&orrid='+orrid+'&jam='+jam+'&cat_or='+cat_or+'&{SID}';
+	return true;
+}
+
+function tambah_anasthesi2()
+{	
+	var selkat = document.addform.orkid.selectedIndex;
+	var katval = document.addform.orkid.options[selkat].value;
+	var seljns = document.addform.orjid.selectedIndex;
+	var jnsval = document.addform.orjid.options[seljns].value;
+	var tdkval;
+	if (document.addform.otdkid.selectedIndex!=-1)
+	{
+		tdkval = document.addform.otdkid.options[document.addform.otdkid.selectedIndex].value;
+	}
+	else
+	{
+		tdkval=-1;
+	}	
+	var selval = document.addform.doc2b.selectedIndex;
+	var docaval = document.addform.doc2b.options[selval].value;
+	var eqid = document.addform.eqid.options[document.addform.eqid.selectedIndex].value;
+	var d = document.addform.d.options[document.addform.d.selectedIndex].value;	
+	var m = document.addform.m.options[document.addform.m.selectedIndex].value;
+	var y = document.addform.y.options[document.addform.y.selectedIndex].value;
+	var doc1 = document.addform.doc1.options[document.addform.doc1.selectedIndex].value;
+	var hcid;
+	if (document.addform.hcid.selectedIndex!=-1)
+	{
+		hcid = document.addform.hcid.options[document.addform.hcid.selectedIndex].value;
+	}
+	else
+	{
+		hcid=-1;
+	}
+	var orrid = document.addform.orrid.options[document.addform.orrid.selectedIndex].value;
+	var jam = document.addform.jam.value;
+	var cat_or = document.addform.cat_or.value;
+	
+	location.href='?mod=aksi_or&aksi=tambah_anasthesi2&orkid='+katval+'&orjid='+jnsval+'&otdkid='+tdkval+'&doctorid='+docaval+'&pid={PID}&regpid={REGPID}&eqid='+eqid+'&d='+d+'&m='+m+'&y='+y+'&doc1='+doc1+'&hcid='+hcid+'&orrid='+orrid+'&jam='+jam+'&cat_or='+cat_or+'&{SID}';
+	return true;
+}
+
+	function ganti_kategori()
+	{	
+		var selkat = document.addform.orkid.selectedIndex;
+		var katval = document.addform.orkid.options[selkat].value;
+		var seljns = document.addform.orjid.selectedIndex;
+		var jnsval = document.addform.orjid.options[seljns].value;
+		var eqid = document.addform.eqid.options[document.addform.eqid.selectedIndex].value;
+		var d = document.addform.d.options[document.addform.d.selectedIndex].value;	
+		var m = document.addform.m.options[document.addform.m.selectedIndex].value;
+		var y = document.addform.y.options[document.addform.y.selectedIndex].value;
+		var doc1 = document.addform.doc1.options[document.addform.doc1.selectedIndex].value;
+		var hcid;
+		if (document.addform.hcid.selectedIndex!=-1)
+		{
+			hcid = document.addform.hcid.options[document.addform.hcid.selectedIndex].value;
+		}
+		else
+		{
+			hcid=-1;
+		}
+		var orrid = document.addform.orrid.options[document.addform.orrid.selectedIndex].value;
+		var jam = document.addform.jam.value;
+		var cat_or = document.addform.cat_or.value;
+
+		location.href='?mod=aksi_or&aksi=ganti_tindakan&orkid='+katval+'&orjid='+jnsval+'&pid={PID}&regpid={REGPID}&eqid='+eqid+'&d='+d+'&m='+m+'&y='+y+'&doc1='+doc1+'&hcid='+hcid+'&orrid='+orrid+'&jam='+jam+'&cat_or='+cat_or+'&{SID}';
+		return true;
+	}
+	function ganti_otdkid()
+	{
+		var selkat = document.addform.orkid.selectedIndex;
+		var katval = document.addform.orkid.options[selkat].value;
+		var seljns = document.addform.orjid.selectedIndex;
+		var jnsval = document.addform.orjid.options[seljns].value;
+		var tdkval;
+		if (document.addform.otdkid.selectedIndex!=-1)
+		{
+			tdkval = document.addform.otdkid.options[document.addform.otdkid.selectedIndex].value;
+		}
+		else
+		{
+			tdkval=-1;
+		}
+		var eqid = document.addform.eqid.options[document.addform.eqid.selectedIndex].value;
+		var d = document.addform.d.options[document.addform.d.selectedIndex].value;	
+		var m = document.addform.m.options[document.addform.m.selectedIndex].value;
+		var y = document.addform.y.options[document.addform.y.selectedIndex].value;
+		var doc1 = document.addform.doc1.options[document.addform.doc1.selectedIndex].value;
+		var hcid;
+		if (document.addform.hcid.selectedIndex!=-1)
+		{
+			hcid = document.addform.hcid.options[document.addform.hcid.selectedIndex].value;
+		}
+		else
+		{
+			hcid=-1;
+		}
+		var orrid = document.addform.orrid.options[document.addform.orrid.selectedIndex].value;
+		var jam = document.addform.jam.value;
+		var cat_or = document.addform.cat_or.value;
+
+		location.href='?mod=aksi_or&aksi=ganti_tindakan&orkid='+katval+'&orjid='+jnsval+'&otdkid='+tdkval+'&pid={PID}&regpid={REGPID}&eqid='+eqid+'&d='+d+'&m='+m+'&y='+y+'&doc1='+doc1+'&hcid='+hcid+'&orrid='+orrid+'&jam='+jam+'&cat_or='+cat_or+'&{SID}';
+		return true;
+	}
+	function ganti_detail()
+	{		
+		var selkat = document.addform.orkid.selectedIndex;
+		var katval = document.addform.orkid.options[selkat].value;
+		var seljns = document.addform.orjid.selectedIndex;
+		var jnsval = document.addform.orjid.options[seljns].value;
+		var tdkval;
+		if (document.addform.otdkid.selectedIndex!=-1)
+		{
+			tdkval = document.addform.otdkid.options[document.addform.otdkid.selectedIndex].value;
+		}
+		else
+		{
+			tdkval=-1;
+		}
+		var selval = document.addform.doca.selectedIndex;
+		var docaval = document.addform.doca.options[selval].value;
+		var eqid = document.addform.eqid.options[document.addform.eqid.selectedIndex].value;
+			
+		var d = document.addform.d.options[document.addform.d.selectedIndex].value;	
+		var m = document.addform.m.options[document.addform.m.selectedIndex].value;
+		var y = document.addform.y.options[document.addform.y.selectedIndex].value;
+		var doc1 = document.addform.doc1.options[document.addform.doc1.selectedIndex].value;
+		var hcid;
+		if (document.addform.hcid.selectedIndex!=-1)
+		{
+			hcid = document.addform.hcid.options[document.addform.hcid.selectedIndex].value;
+		}
+		else
+		{
+			hcid=-1;
+		}
+		var orrid = document.addform.orrid.options[document.addform.orrid.selectedIndex].value;
+		var jam = document.addform.jam.value;
+		var cat_or = document.addform.cat_or.value;
+		location.href='?mod=aksi_or&aksi=ganti_alat&orkid='+katval+'&orjid='+jnsval+'&otdkid='+tdkval+'&doctorid='+docaval+'&pid={PID}&regpid={REGPID}&eqid='+eqid+'&d='+d+'&m='+m+'&y='+y+'&doc1='+doc1+'&hcid='+hcid+'&orrid='+orrid+'&jam='+jam+'&cat_or='+cat_or+'&{SID}';
+		return true;
+	}
+
+	function tambah_alat()
+	{
+		if (!checkBlankAndNumber(document.addform.jml_alat)) return false;
+		if (document.addform.jml_alat.value<1) return false;
+
+		var selkat = document.addform.orkid.selectedIndex;
+		var katval = document.addform.orkid.options[selkat].value;
+		var seljns = document.addform.orjid.selectedIndex;
+		var jnsval = document.addform.orjid.options[seljns].value;
+		var tdkval;
+		if (document.addform.otdkid.selectedIndex!=-1)
+		{
+			tdkval = document.addform.otdkid.options[document.addform.otdkid.selectedIndex].value;
+		}
+		else
+		{
+			tdkval=-1;
+		}
+		var selval = document.addform.doca.selectedIndex;
+		var docaval = document.addform.doca.options[selval].value;
+		var eqid = document.addform.eqid.options[document.addform.eqid.selectedIndex].value;
+		var etid = document.addform.etid.options[document.addform.etid.selectedIndex].value;
+		var doct = document.addform.doct.options[document.addform.doct.selectedIndex].value;
+		var jml_alat = document.addform.jml_alat.value;
+			
+		var d = document.addform.d.options[document.addform.d.selectedIndex].value;	
+		var m = document.addform.m.options[document.addform.m.selectedIndex].value;
+		var y = document.addform.y.options[document.addform.y.selectedIndex].value;
+		var doc1 = document.addform.doc1.options[document.addform.doc1.selectedIndex].value;
+		var hcid;
+		if (document.addform.hcid.selectedIndex!=-1)
+		{
+			hcid = document.addform.hcid.options[document.addform.hcid.selectedIndex].value;
+		}
+		else
+		{
+			hcid=-1;
+		}
+		var orrid = document.addform.orrid.options[document.addform.orrid.selectedIndex].value;
+		var jam = document.addform.jam.value;
+		var cat_or = document.addform.cat_or.value;
+		
+		location.href='?mod=aksi_or&aksi=tambah_alat&orkid='+katval+'&orjid='+jnsval+'&otdkid='+tdkval+'&doctorid='+docaval+'&pid={PID}&regpid={REGPID}&eqid='+eqid+'&etid='+etid+'&jml_alat='+jml_alat+'&doct='+doct+'&d='+d+'&m='+m+'&y='+y+'&doc1='+doc1+'&hcid='+hcid+'&orrid='+orrid+'&jam='+jam+'&cat_or='+cat_or+'&{SID}';
+		return true;
+	}
+
+	function drop_alat(idarr)
+	{
+		var selkat = document.addform.orkid.selectedIndex;
+		var katval = document.addform.orkid.options[selkat].value;
+		var seljns = document.addform.orjid.selectedIndex;
+		var jnsval = document.addform.orjid.options[seljns].value;
+		var tdkval;
+		if (document.addform.otdkid.selectedIndex!=-1)
+		{
+			tdkval = document.addform.otdkid.options[document.addform.otdkid.selectedIndex].value;
+		}
+		else
+		{
+			tdkval=-1;
+		}
+		var eqid = document.addform.eqid.options[document.addform.eqid.selectedIndex].value;
+
+		var d = document.addform.d.options[document.addform.d.selectedIndex].value;	
+		var m = document.addform.m.options[document.addform.m.selectedIndex].value;
+		var y = document.addform.y.options[document.addform.y.selectedIndex].value;
+		var doc1 = document.addform.doc1.options[document.addform.doc1.selectedIndex].value;
+		var hcid;
+		if (document.addform.hcid.selectedIndex!=-1)
+		{
+			hcid = document.addform.hcid.options[document.addform.hcid.selectedIndex].value;
+		}
+		else
+		{
+			hcid=-1;
+		}
+		var orrid = document.addform.orrid.options[document.addform.orrid.selectedIndex].value;
+		var jam = document.addform.jam.value;
+		var cat_or = document.addform.cat_or.value;
+
+		location.href='?mod=aksi_or&aksi=drop_alat&orkid='+katval+'&orjid='+jnsval+'&otdkid='+tdkval+'&idarr_alat='+idarr+'&pid={PID}&regpid={REGPID}&eqid='+eqid+'&d='+d+'&m='+m+'&y='+y+'&doc1='+doc1+'&hcid='+hcid+'&orrid='+orrid+'&jam='+jam+'&cat_or='+cat_or+'&{SID}';
+		return true;
+	}
+</script>
+<div align="center">
+<table width="100%"  cellspacing="0" >
+	<tr > 
+    <td colspan="2"></td>
+  </tr>
+	<tr>
+		<td width="2.5%"></td>
+    <td align="left" bgcolor="#F3F3F8">&nbsp;<b><font size="2" color="#000000"><img src="images/icon/i07_1.gif" width="16" align="absmiddle"> 
+      {TITLE}</font></b></td>
+	</tr>
+	<tr > 
+    <td colspan="2"></td>
+  </tr>
+</table>
+<form action="?mod=or_order_act&aksi={AKSI}&pid={PID}&regpid={REGPID}" name="addform" method="post" onSubmit="return chkform_addform(this)">
+    <br>
+    <table width="100%"    >
+      <tr align="left" bgcolor="#000000"> 
+        <td height="1" colspan="2"></td>
+      </tr>
+      <tr align="left" bgcolor="#677E88"> 
+        <td colspan="2"> &nbsp;&nbsp;<font color="#FFFFFF">{TITLE_P}</font></td>
+      </tr>
+      <tr align="left" bgcolor="#000000"> 
+        <td height="1" colspan="2"></td>
+      </tr>
+      <tr align="left"> 
+        <td width="50%" align="right" bgcolor="F3F3F8"><div align="center"> 
+            <table width="100%"  cellspacing="0" >
+              <tr> 
+                <td>{TGL_OR}</td>
+                <td width="78%">: {VTGL} {JAM} 
+                  <input name="jam" type="text"  id="jam" value="{VJAM}" size="5" maxlength="5"></td>
+              </tr>
+              <tr> 
+                <td>{DOKTER}</td>
+                <td>: {VDOKTER1}</td>
+              </tr>
+              <tr> 
+                <td>{KATEGORI}</td>
+                <td> : {VKATEGORI}</td>
+              </tr>
+              <tr> 
+                <td>{JENIS}</td>
+                <td>: {VJENIS}</td>
+              </tr>
+              <tr> 
+                <td>{TAMBAH_TDK}</td>
+                <td>: {VTDK}</td>
+              </tr>
+              <tr> 
+                <td>{KELAS}</td>
+                <td>: {VKELAS}</td>
+              </tr>
+			  <tr> 
+                <td>{RUANG}</td>
+                <td>: {VRUANG}</td>
+              </tr>			  
+            </table>
+          </div></td>
+        <td width="50%" bgcolor="F3F3F8">
+		<table width="100%" align="right"  cellspacing="0" >
+		  <tr><td><table width="300" align="right"  cellspacing="0"  >
+            <tr> 
+              <td  class="TDBorder"><div align="right">{NORM} : </div></td>
+              <td width="150" class="TDBorder">&nbsp;{VNORM}</td>
+            </tr>
+            <tr> 
+              <td  class="TDBorder"><div align="right">{NM} : </div></td>
+              <td class="TDBorder">&nbsp;{VNM}</td>
+            </tr>
+            <tr> 
+              <td  class="TDBorder"><div align="right">{NOREGPID} : </div></td>
+              <td class="TDBorder">&nbsp;{VREGPID}</td>
+            </tr>
+          </table><tr></tr>		  
+		  <tr><td><table width="100%" align="right"  cellspacing="0">
+		  <tr> 
+              <td>{CAT_OR} : </td>
+          </tr>
+          <tr> 
+              <td height="87" align="top"><textarea name="cat_or" cols="40" rows="4">{VCAT_OR}</textarea></td>
+          </tr>
+		  </table></td></tr></table>
+		  </td>
+      </tr>
+      <tr bgcolor="#000000"> 
+        <td height="1" colspan="2" align="right"></td>
+      </tr>
+      <tr bgcolor="#ACBABF"> 
+        <td align="right" bgcolor="#ACBABF"><div align="left">{TITLE1}</div></td>
+        <td align="left" bgcolor="#ACBABF">{TITLE2}</td>
+      </tr>
+      <tr> 
+        <td height="1" colspan="2" align="right" bgcolor="#000000"></td>
+      </tr>
+      <tr align="left"> 
+        <td align="right" bgcolor="F3F3F8"><div align="center"><br>
+            <table width="100%"  cellspacing="0"  >
+              <tr > 
+                <td width="65%" ><div align="center" class="TDBorder">{NM_DOK}</div></td>
+                <td width="25%"><div align="center" class="TDBorder">{TGL}</div></td>
+                <td width="10%"><div align="center" class="TDBorder">{JAM}</div></td>
+              </tr>
+							<!-- BEGIN DYNAMIC BLOCK: row1 -->
+              <tr> 
+                <td class="TDBorder">{VNM_DOC2}</td>
+                <td align="center" class="TDBorder">&nbsp;{VTGL_DOC2}</td>
+                <td align="center" class="TDBorder">&nbsp;{VJAM_DOC2}</td>
+              </tr>
+							<!-- END DYNAMIC BLOCK: row1 -->
+            </table>
+            <table width="100%"  cellspacing="0">
+              <tr> 
+                <td width="189" valign="middle">{TAMBAH_DOK}</td>
+                <td width="221" align="right"> : {VDOKTER2}</td>
+              </tr>
+              <tr valign="bottom"> 
+                <td colspan="2" align="left" valign="bottom"> <input  name="tambahdokter" type="button" id="tambahdokter" value="{BUTTON1}" onClick="tambah_dokter();"> 
+                </td>
+              </tr>
+            </table>
+            <br>
+          </div></td>
+        <td bgcolor="F3F3F8" width="50%"><div align="center"><br> 
+            <table width="100%"   cellspacing="0"  >
+              <tr > 
+                <td width="65%"><div align="center" class="TDBorder">{NM_TDK}</div></td>
+                <td width="25%"><div align="center" class="TDBorder">{TGL}</div></td>
+                <td width="10%"><div align="center" class="TDBorder">{JAM}</div></td>
+              </tr>
+							<!-- BEGIN DYNAMIC BLOCK: row2 -->
+              <tr> 
+                <td class="TDBorder">{VNM_DOCA}</td>
+                <td align="center" class="TDBorder">&nbsp;{VTGL_DOCA}</td>
+                <td align="center" class="TDBorder">&nbsp;{VJAM_DOCA}</td>
+              </tr>
+							<!-- END DYNAMIC BLOCK: row2 -->
+            </table>
+            <table width="100%"  cellspacing="0">
+              <tr> 
+                <td valign="middle">{TAMBAH_DOKA}</td>
+                <td align="right"> : {VDOKTERA}</td>
+              </tr>
+              <tr> 
+                <td colspan="2" align="left"><input  type="button" name="tindakan" value="{BUTTON2}" onClick="tambah_anasthesi();"></td>
+              </tr>
+            </table>
+         </td>
+
+		  <!-- start assistance ---->
+      <tr bgcolor="#000000"> 
+        <td height="1" colspan="2" align="right"></td>
+      </tr>
+	  </tr>
+	    <tr bgcolor="#ACBABF"> 
+        <td align="right" bgcolor="#ACBABF"><div align="left">{TITLE1A}</div></td>
+        <td align="left" bgcolor="#ACBABF">{TITLE2B}</td>
+      </tr>
+      <tr> 
+        <td height="1" colspan="2" align="right" bgcolor="#000000"></td>
+      </tr>
+	  <tr align="left"> 
+        <td align="right" bgcolor="F3F3F8"><div align="center"><br>
+            <table width="100%"  cellspacing="0"  >
+              <tr > 
+                <td width="65%" ><div align="center" class="TDBorder">{NM_DOKA}</div></td>
+                <td width="25%"><div align="center" class="TDBorder">{TGL}</div></td>
+                <td width="10%"><div align="center" class="TDBorder">{JAM}</div></td>
+              </tr>
+							<!-- BEGIN DYNAMIC BLOCK: row3 -->
+              <tr> 
+                <td class="TDBorder">{VNM_DOC2A}</td>
+                <td align="center" class="TDBorder">&nbsp;{VTGL_DOC2A}</td>
+                <td align="center" class="TDBorder">&nbsp;{VJAM_DOC2A}</td>
+              </tr>
+							<!-- END DYNAMIC BLOCK: row3 -->
+            </table>
+            <table width="100%"  cellspacing="0">
+              <tr> 
+                <td width="171" valign="middle">{TAMBAH_DOK1A}</td>
+                <td width="239" align="right"> : {VDOKTER2A}</td>
+              </tr>
+              <tr valign="bottom"> 
+                <td colspan="2" align="left" valign="bottom"> <input  name="tambahdokter2" type="button" id="tambahdokter" value="{BUTTON1A}" onClick="tambah_dokter2();"> 
+                </td>
+              </tr>
+            </table>
+            <br>
+          </div></td>
+        <td bgcolor="F3F3F8" width="50%"><div align="center"><br> 
+            <table width="100%"   cellspacing="0"  >
+              <tr > 
+                <td width="65%"><div align="center" class="TDBorder">{NM_TDKB}</div></td>
+                <td width="25%"><div align="center" class="TDBorder">{TGL}</div></td>
+                <td width="10%"><div align="center" class="TDBorder">{JAM}</div></td>
+              </tr>
+							<!-- BEGIN DYNAMIC BLOCK: row4 -->
+              <tr> 
+                <td class="TDBorder">{VNM_DOC2B}</td>
+                <td align="center" class="TDBorder">&nbsp;{VTGL_DOCA2B}</td>
+                <td align="center" class="TDBorder">&nbsp;{VJAM_DOCA2B}</td>
+              </tr>
+							<!-- END DYNAMIC BLOCK: row4 -->
+            </table>
+            <table width="100%"  cellspacing="0">
+              <tr> 
+                <td valign="middle">{TAMBAH_DOKA2B}</td>
+                <td align="right"> : {VDOKTERA2B}</td>
+              </tr>
+              <tr> 
+                <td colspan="2" align="left"><input  type="button" name="tindakan2" value="{BUTTON2B}" onClick="tambah_anasthesi2();"></td>
+              </tr>
+            </table>
+          </div></td>
+      </tr>	 
+      <tr bgcolor="#000000"> 
+        <td height="1" colspan="2" align="right"></td>
+      </tr>
+      <tr bgcolor="#ACBABF"> 
+        <td align="center" bgcolor="#ACBABF" colspan="2">{TITLE3}</td>
+      </tr>
+      <tr> 
+        <td height="1" colspan="2" align="right" bgcolor="#000000"></td>
+      </tr>
+	  <tr align="left" bgcolor="F3F3F8"> 
+        <td align="center" colspan="2"><br>
+          <table width="100%"  cellspacing="0"   >
+            <tr class="TDBorder"> 
+              <td width="197" align="center"  class="TDBorder"><font color="#000000">{NM_ALAT}</font></td>
+              <td align="center"  class="TDBorder"><font color="#000000">&nbsp;{KELAS}</font></td>
+              <td width="174" align="center"  class="TDBorder"><font color="#000000">{JUMLAH}</font></td>
+              <td colspan="2" align="center"  class="TDBorder"><font color="#000000">{DOKTER}&nbsp;</font></td>
+            </tr>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr class="TDBorder"> 
+              <td  class="TDBorder">{VNM_ALAT}</td>
+              <td width="172" align="center"  class="TDBorder">{VCLASS}</td>
+              <td align="center"  class="TDBorder">{VJML_ALAT}</td>
+              <td colspan="2"  class="TDBorder">&nbsp;{VNM_DOCT}</td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+            <tr bgcolor="F3F3F8"> 
+              <td colspan="5" align="center" class="TDBorder">&nbsp;</td>
+            </tr>
+            <tr valign="middle" class="TDBorder"> 
+              <td align="center" valign="baseline" bgcolor="#DEE0E0" class="TDBorder">{VALAT}</td>
+              <td align="center" bgcolor="#DEE0E0" class="TDBorder">{VKELAS_ALAT}</td>
+              <td align="center" bgcolor="#DEE0E0" class="TDBorder"><input name="jml_alat" type="text"  value="1"size="5"></td>
+              <td align="center" bgcolor="#DEE0E0" class="TDBorder">{VDOCTOR}</td>
+              <td align="center" valign="middle" bgcolor="#DEE0E0" class="TDBorder"><input name="tambahalat" type="button"  id="tambahalat" value="Tambah Alat" onClick="tambah_alat();"></td>
+            </tr>
+          </table>
+          <br></td>
+	  </tr>
+    </table>
+    <br>
+    <input  name="submit" type="submit" id="submit" value="{BUTTON3}">
+    <input  type="button" name="Button" value="{BUTTON4}" onClick="window.location.replace('?mod=ruang_operasi&regpid={REGPID}&pid={PID}&{SID}');">
+  </form>
+<!-- end order_or.html -->
+</div>

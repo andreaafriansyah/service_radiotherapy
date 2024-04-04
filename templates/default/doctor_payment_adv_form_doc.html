@@ -1,0 +1,155 @@
+<!-- start doctor_payment_adv_form_doc.html -->
+<style type="text/css">
+    .select2-container { width: 100% !important; }
+
+    form fieldset div span { padding: 0px 0; margin:0px 0; }
+
+    .select2-container--default .select2-selection--single { padding-left: 5px !important; }
+
+    .select2-results { font-size: 80%; }
+</style>
+<script type="text/javascript" src="assets/scripts/jquery.chainedSelects.js"></script>
+<link rel="stylesheet" type="text/css" media="screen, projection" href="{RELPATH}v5/js/plugin/select2/css/select2.min.css">
+<script src="{RELPATH}v5/js/plugin/select2/js/select2.min.js"></script>
+        <script>
+                $(document).ready(function() {
+                        $('#doctor_id').select2();
+                });
+        </script>
+
+<script language="javascript">
+function print2excel()
+{
+	url  = 'print_no_style.php?mod=keuangan_dpay_popup&cmd=list_unbilled_one&dolist=yes';
+	url += '&d='+frm.d.value+'&m='+frm.m.value+'&y='+frm.y.value;
+	url += '&d2='+frm.d2.value+'&m2='+frm.m2.value+'&y2='+frm.y2.value;
+	url += '&doctor_id='+frm.doctor_id.value;
+	url += '&st='+frm.st.value;
+  url += '&id_penjamin='+frm.id_penjamin.value;
+  url += '&paypas='+frm.paypas.value;
+	url += '&is_verif='+frm.is_verif.value;
+	url += '&is_inpatient='+frm.is_inpatient.value;
+	url += '&is_excel=1';
+	//alert(url);
+	//return false;
+	popFullScreen(url);
+}
+
+function print_detail_excel()
+{
+	url  = 'print_no_style.php?mod=keuangan_dpay_popup&cmd=detail_tindakan_dokter';
+	url += '&d='+frm.d.value+'&m='+frm.m.value+'&y='+frm.y.value;
+	url += '&d2='+frm.d2.value+'&m2='+frm.m2.value+'&y2='+frm.y2.value;
+	url += '&doctor_id='+frm.doctor_id.value;
+  url += '&id_penjamin='+frm.id_penjamin.value;
+	url += '&paypas='+frm.paypas.value;
+	url += '&st='+frm.st.value;
+    url += '&noreg='+frm.noreg.value;
+    url += '&is_verif='+frm.is_verif.value;
+		url += '&is_inpatient='+frm.is_inpatient.value;
+	popFullScreen(url);
+}
+
+function change_share(){
+  url  = '?mod=keuangan_dpay_popup&cmd=act_xls_share&mode=clear';
+  url += '&d='+frm.d.value+'&m='+frm.m.value+'&y='+frm.y.value;
+  url += '&d2='+frm.d2.value+'&m2='+frm.m2.value+'&y2='+frm.y2.value;
+  url += '&doctor_id='+frm.doctor_id.value;
+  url += '&id_penjamin='+frm.id_penjamin.value;
+  url += '&is_inpatient='+frm.is_inpatient.value;
+  url += '&paypas='+frm.paypas.value;
+  url += '&paystat='+frm.paystat.value;
+  url += '&st='+frm.st.value;
+  url += '&updol_share_dr=t';
+
+  NewWindow(url,'','800','300','no');
+}
+</script>
+
+<div class="general-container">
+
+    <form method="GET" action="?" name="frm" id="frm" class="forms" />
+        <header>{LIHAT_TRANSAKSI_DOKTER}</header>
+        <input type="hidden" name="mod" value="{VMOD}">
+        <input type="hidden" name="cmd" value="list_unbilled">
+        <input type="hidden" name="dolist" value="">
+        <div class="padding-10 form-bg">
+            <fieldset class="hlf">
+                <div>
+                    <label class="float-fix">{Perioda_Tanggal}</label>
+                    <select class="float" style="width: 10%;" name="d" id="d">{DAYS}</select>
+                    <select class="float" style="width: 20%;" name="m" id="m">{MONTHS}</select>
+                    <select class="float" style="width: 12%;" name="y" id="y">{YEARS}</select>
+                    <span class="float" style="margin: 5px 15px; text-align: center;">Sampai</span> 
+                    <select class="float" style="width: 10%;" name="d2" id="d2">{DAYS2}</select>
+                    <select class="float" style="width: 20%;" name="m2" id="m2">{MONTHS2}</select>
+                    <select class="float" style="width: 12%;" name="y2" id="y2">{YEARS2}</select>                    
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>Penjamin</label>
+                    {CPENJAMIN}
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>{REG TYPE}</label>
+                    {CBREGTYPE}
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>{PAYMENT_STATUS}</label>
+                    {VPAYMENT_STATUS}
+                </div>
+            </fieldset>
+            <div class="clear-fix"></div>
+            <fieldset class="thd">
+                <div>
+                    <label>{Nama_Dokter}</label>
+                    {LSTDOKTER}
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>{{No. Registrasi}}</label>
+                    <input type="text" name="noreg" id="noreg" class="textbox" value="{NOREG}">
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>STATUS VERIFIKASI</label>
+                    {CB_VERIF}
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>{AP_Status}</label>
+                    <select name="st" id="st" >
+                        <option value="0" {SELECT0} /> {ALL}</option>
+                        <option value="1" {SELECT1} /> {BELUM_DIBUAT_AP}</option>
+                        <option value="2" {SELECT2} /> {SUDAH_DIBUAT_AP}</option>
+                    </select>
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>{PAY_STAT}</label>
+                    {VPAY_STAT}
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <div class="left">
+                <input class="btn btn-default" name="button" type="button"  onclick="print2excel();" value="Simpan Ke Excel" />
+                <input class="btn btn-default" name="button" type="button"  onclick="print_detail_excel();" value="Detail Tindakan (Excel)" />
+                <input class="btn btn-default" name="btn_share" type="button" onclick="change_share();" value="Upload / Download Ap Share Doc" style="{DISP_BPJS_ONLY}"/>
+            </div>
+            <input class="btn btn-default" name="Reset" type="reset"  value="Reset" />
+            <input class="btn btn-primary" name="submit" type="submit" onclick="frm.dolist.value='yes';"  value="{Lihat}" />
+        </footer>
+    </form>
+
+</div>
+<!-- end doctor_payment_adv_form_doc.html -->

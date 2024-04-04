@@ -1,0 +1,98 @@
+<!-- START: laporan_bayi_baru_lahir.html -->
+
+<script type="text/javascript">
+	function printXLS (type) {
+		$link = "cetak.php?mod=report_pop&cmd=laporan_bayi_baru_lahir";
+		$link += "&room_id={VROOM_ID}";
+		$link += "&tgl1="+frm.tgl1.value;
+		$link += "&tgl2="+frm.tgl2.value;
+		$link += "&ifirm_id="+frm.ifirm_id.value;
+		$link += "&doctor_id="+frm.doctor_id.value;
+		$link += "&diagnosa="+frm.diagnosa.value;
+		$link += "&dead="+frm.dead.value;
+		$link += "&berat_badan="+frm.berat_badan.value;
+
+		if (type == 1) {
+			$link += "&is_excel=yes";
+			window.location.replace($link);
+		} else {
+			$link += "&is_print=yes";
+			popFullScreen($link);
+		};
+	}
+</script>
+
+<h1>{TITLE}</h1>
+
+<form name='frm' id='frm' method='POST' action="?mod=laporan_bayi_baru_lahir&room_id={VROOM_ID}&{SID}" style='width: 600px; margin: auto;'>
+	<table width='100%'>
+		<tr>
+			<td class='label' width="30%">{PERIODE}</td>
+			<td width="20%">
+				<input type="text" name="tgl1" id="tgl1" readonly="" value="{tgl1}" />
+    			<img src="images/date_picker.gif" width="16" align="top" onclick="return showCalendar('tgl1', 'dd-mm-y')" />
+			    &nbsp; - &nbsp; 
+			    <input type="text" name="tgl2" id="tgl2" readonly="" value="{tgl2}" />
+			    <img src="images/date_picker.gif" width="16" align="top" onclick="return showCalendar('tgl2', 'dd-mm-y')" />
+			</td>
+		</tr>
+		<tr>
+			<td class="label">{FIRM}</td>
+			<td>{CBFIRM}</td>
+		</tr>
+		<tr>
+			<td class="label">{DOC}</td>
+			<td>{CBDOC}</td>
+		</tr>
+		<tr>
+			<td class='label'>{DIAG}</td>
+			<Td><input type='text' name='diagnosa' id="diagnosa" value='{VDIAG}' style="width: 75%;" /></Td>
+		</tr>
+		<tr>
+			<td class='label'>{DEAD}</td>
+			<td>
+				<input type='radio' name='dead' id="dead0" value='all' {CHKDEADALL} /> Semua&nbsp;
+				<input type='radio' name='dead' id="deadt" value='t' {CHKDEADT} /> Ya&nbsp;
+				<input type='radio' name='dead' id="deadf" value='f' {CHKDEADF} /> Tidak
+			</td>
+		</tr>
+		<tr>
+			<td class='label'>{BBLR}</td>
+			<td>{CBBBLR}</td>
+			<!--Td><input type='text' name='berat_badan' id="berat_badan" value='{VBBLR}' style="width: 75%;" /></Td-->
+		</tr>
+	</table>
+
+	<input type="submit" name="lihat" id="lihat" value="{{Lihat}}" /> &nbsp;
+  	<input type="button" name="print" id="print" value="{{Cetak}}" onclick="printXLS()" /> &nbsp;
+  	<input type="button" name="xls" id="xls" value="{{Export Ke Excel}}" onclick="printXLS(1)" />
+</form>
+
+<div class='listing'>
+	<table width='100%'>
+		<tr>
+			<th>No</th>
+			<th>Nama Ibu</th>
+			<th>Nama Bayi</th>
+			<th>RM Bayi</th>
+			<th>Tanggal Lahir Bayi</th>
+			<th>Berat Bayi</th>
+			<th>Panjang Bayi</th>
+			<th>Meninggal</th>
+		</tr>
+		<!-- BEGIN DYNAMIC BLOCK: row -->
+		<tr>
+			<td align='center'>{VNO}</td>
+			<td>{VNAMA_IBU}</td>
+			<td>{VNAMA_BAYI}</td>
+			<td align='center'>{VRM_BAYI}</td>
+			<td align='center'>{VTGLLAHIR_BAYI}</td>
+			<td align='center'>{VBERAT_BAYI}</td>
+			<td align='center'>{VPANJANG}</td>
+			<td align='center'>{VDEAD}</td>
+		</tr>
+		<!-- END DYNAMIC BLOCK: row -->
+	</table>
+</div>
+
+<!-- END: laporan_bayi_baru_lahir.html -->

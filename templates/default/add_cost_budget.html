@@ -1,0 +1,62 @@
+<!-- start finance_ap_register_invoice --> 
+<script>
+function showNama(nama,kode_po)
+{
+	//MWJ_findObj('tr_nama',0).style.display='';
+	MWJ_findObj('no_po',0).value=kode_po;
+	//MWJ_findObj('banyak',0).focus();
+	//document.getElementById('kode_satuan_default').value = kode_sat;
+} 
+function chkform_addform(frm){
+	if(!checkBlank(frm.dccid,frm.coaid, frm.year,  frm.month,  frm.gcid)) return false;
+	 frm.mybudget.value = restoreMoneyValue(frm.mybudget); frm.submit();  return true;
+}
+</script>
+<form name="frm" id="frm" method="post" action="?mod=report_company_bill&cmd=act_register_budget&{SID}" onsubmit="return chkform_addform(this);">
+  <input type="hidden" name="bccid" value="{bccid}" />
+	<div class="tableTitle" style="margin:0;">Register Cost Center Budget </div>
+  <div id="tableOut">
+    <table width="100%"    >
+     
+      <tr> 
+        <td width="17%" class="label">Cost Center</td>
+        <td width="1%" >:</td>
+        <td align="left" >{costcenter}</td>
+      </tr>
+      <tr>
+        <td class="label">COA</td>
+        <td>:</td>
+        <td align="left">{COA}</td>
+      </tr>
+      <tr> 
+        <td width="17%" class="label">Year</td>
+        <td width="1%" >:</td>
+        <td align="left" ><input type="text" id="year" name="year" value="{YEAR}" maxlength="4"/></td>
+      </tr>
+      <tr>
+        <td class="label">Month</td>
+        <td>:</td>
+        <td align="left"><input name="month" id="month" type="text" value="{mymonth}" style="text-align:right"  maxlength="15" /></td>
+      </tr>
+      <tr>
+        <td class="label">Budget</td>
+        <td>:</td>
+        <td align="left"><input name="mybudget" id="mybudget" type="text" value="{mybudget}" style="text-align:right" onKeyUp="entryFormatMoney(this)" maxlength="15" /></td>
+      </tr>
+      
+		    	
+         
+    </table>
+    <input type="submit" value="Save" class="button" style="display:{DSV}" > &nbsp;&nbsp;&nbsp;
+		    		
+                 <input type="button" value="Delete" class="button" style="display:{DSD}" onClick="window.location.replace('?mod=finance_ap&cmd=act_register_invoice&act=del&gaaid={gaaid}&{SID}','print_ap', 900, 600,'yes');">	&nbsp;&nbsp;&nbsp;
+                  <input type="button" value="Cancel" class="button"  onclick="window.location.replace('?mod=report_company_bill&__submenu=5&cmd=budget_cost_center&{SID}','yes');"> 	
+  </div>
+</form>
+<script language="JavaScript">
+	this.onload= function()
+	{		
+		entryFormatMoney(GetObjectByName('mybudget'));
+	}
+</script>
+<!-- end finance_ap_register_invoice --> 

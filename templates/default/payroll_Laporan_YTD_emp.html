@@ -1,0 +1,45 @@
+<!-- start Laporan_YTD_emp.html -->
+<div class="print">  
+<h1>
+	Year To Date Report Per Employee 
+	<span>Tahun {VTAHUN}</span>
+</h1>
+<table width="100%">
+<tr>
+<td>
+
+<table width="100%" class="bordered">
+<tr>
+	<th width="5%">
+		NIK
+	</th>
+	<th width="15%">
+		NAME
+	</th>
+	 {VBUL}
+</tr>
+<!-- BEGIN DYNAMIC BLOCK: row -->
+<tr>
+	 {VNIK}{VNAME}{VTOT}
+</tr>
+<!-- END DYNAMIC BLOCK: row -->
+<tr bgcolor="#cccccc">
+	<td colspan="2">
+		 TOTAL THIS PAGE
+	</td>
+	 {VTTOT}
+</tr>
+<tr bgcolor="#999999">
+	<td colspan="2">
+		 GRAND TOTAL
+	</td>
+	 {VGT}
+</tr>
+</table>
+
+</td>
+</tr>
+</table>
+<div class="tableFoot" style="text-align: center;">{PREVNEXT}</div>
+</div>
+<!-- end Laporan_penggajian.html -->

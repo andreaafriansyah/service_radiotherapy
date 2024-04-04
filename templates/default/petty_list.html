@@ -1,0 +1,119 @@
+<!-- start petty_list.html -->
+<div class="general-container">
+
+    <FORM METHOD=POST action="{ACTION}" name="login_form" class="forms">
+        <header>{TITLE}</header>
+        <div class="padding-10 form-bg">
+            <fieldset class="fth">
+                <div>
+                    <label class="float-fix">{TRANS}</label>
+                    <input type="text"  readonly="readonly" class="float" style="width: 35%" name="startdate" value="{TGLS}" size="11" maxlength="10" />
+                    <span class="float fas fa-calendar-alt append" style="margin-right: 10px;" onclick="return showCalendar('startdate', 'dd-mm-y')"></span>
+                    <input type="text"  readonly="readonly" class="float" style="width: 35%" name="enddate" value="{TGLE}" size="11" maxlength="10" />
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('enddate', 'dd-mm-y')"></span>
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{CASHBOOK}</label>
+                    <!-- <input type="text" name="cashbook" id="textfield" value="{CBVALUE}" /> -->
+                    {CBOOK}
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>{FINALBY}</label>
+                    <input type="text" name="final" id="textfield3" value="{FINALVALUE}" />
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>{DRAFTEDBY}</label>
+                    <input type="text" name="draft" id="textfield2" value="{DRAFTVALUE}" />
+                </div>
+            </fieldset>
+            <fieldset class="egt">
+                <div>
+                    <label>{DOCNO}</label>
+                    <input type="text" name="docno" id="textfield4" value="{DOCNOVALUE}" />
+                </div>
+            </fieldset>
+            <fieldset class="egt">
+                <div>
+                    <label>{FILTER}</label>
+                    <select name="filter">
+                        <option value="">ALL</option>
+                        <option value="2">DRAFT</option>
+                        <option value="4">FINAL</option>
+                    </select>
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <div class="left">
+                <input class="btn btn-default" type="button" name="tambah" value="Tambah Baru" onclick="window.location.replace('?mod=petty_cash&cmd=new&{SID}');" />
+            </div>
+            <input class="btn btn-primary" name="login_button" type="submit"  value=" {Tampil} " onClick="document.login_form.login_button.disabled=true;document.login_form.login_button.bgcolor='#ABB4CC';document.login_form.login_button.value='PLEASE WAIT ....';document.login_form.submit();">
+        </footer>
+    </FORM>
+
+
+
+
+    <table width="100%" class="typ1 strp">
+        <thead>
+            <tr>
+                <th>{NO}</th>
+                <th>{TRANS}</th>
+                <th>{DOCNO}</th>
+                <th>{CASHBOOK}</th>
+                <th>{DRAFTEDBY}</th>
+                <th>{FINALBY}</th>
+                <th>{STATUS}</th>
+                <th width="100">{{FUNGSI}}</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr>
+                <td><div align="center">{VNO}</div></td>
+                <td><div align="center">{VTRANS}</div></td>
+                <!--td><div align="center">{VDOCNO}</div></td-->
+                <td>
+                <div align="center">
+                <a href="#" id="view{VDET}" onclick="viewDetail('{VDET}');">{VDOCNO}</a>
+                <input type="hidden" name="status_det[]" id="status_det{VDET}" />
+                </div>
+                </td>
+                <td><div align="center">{VCASHBOOK}</div></td>
+                <td><div align="center">{VDRAFT}</div></td>
+                <td align="center"><div align="center">{VFINAL}</div></td>
+                <td align="center">{VSTATUS}</td>
+                <td align="center" nowrap="nowrap">{VBTNDETAIL}{VBTNPRN}</td>
+            </tr>
+            {TR_DETAIL}
+            <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+        <tfoot>
+            <tr>
+                <td colspan="12" class="paging">{PREVNEXT}</td>
+            </tr>
+        </tfoot>
+    </table>
+
+</div>
+<script type="text/javascript">
+  function viewDetail (id)
+  {
+    var status_det = document.getElementById('status_det'+id);
+    var show_detail = document.getElementById('detil_'+id);
+
+    if (status_det.value == '') {
+      show_detail.style.display = '';
+      status_det.value = 1;
+    } else {
+      show_detail.style.display = 'none';
+      status_det.value = '';
+    }
+  }
+</script>

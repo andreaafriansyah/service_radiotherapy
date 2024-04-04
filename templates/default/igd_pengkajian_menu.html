@@ -1,0 +1,14 @@
+<!-- START igd_pengkajian_menu.html -->
+<style>
+	.ptab li { width: 14.28%; }
+</style>
+<ul class="tab">
+    <li><a href="?mod=igd_pengkajian&cmd=input_pengkajian&regpid={VREGPID}&pid={VPID}&{SID}" {CURRENT_TRIAGE}>{TRIAGE}</a></li>
+    <li><a href="?mod=igd_pengkajian&cmd=dokter_pengkajian&regpid={VREGPID}&pid={VPID}&page=pengkajianpasien&{SID}" {CURRENT_DOKTER}>{DOKTER}</a></li>
+    <li><a href="?mod=igd_pengkajian&cmd=perawat_pengkajian&regpid={VREGPID}&pid={VPID}&tipe=1&page=pengkajianpasien&{SID}" {CURRENT_PERAWAT}>{PERAWAT}</a></li>
+    <li><a href="?mod=igd_pengkajian&cmd=catatan_terintegrasi_pengkajian&regpid={VREGPID}&pid={VPID}&tipe=2&{SID}" {CURRENT_TERINTEGRASI}>{CATATAN TERINTEGRASI}</a></li>
+    <li><a href="?mod=igd_pengkajian&cmd=observasi_pengkajian&regpid={VREGPID}&pid={VPID}&tipe=3&{SID}" {CURRENT_OBSERVASI}>{OBSERVASI}</a></li>
+    <li><a href="?mod=igd_pengkajian&cmd=tindak_lanjut_pengkajian&regpid={VREGPID}&pid={VPID}&tipe=3&{SID}" {CURRENT_TINDAK_LANJUT}>{TINDAK LANJUT}</a></li>
+    <li><a href="?mod=igd_pengkajian&cmd=resep_elektronik_pengkajian&regpid={VREGPID}&pid={VPID}&tipe=3&{SID}" {CURRENT_RESEP_ELEKTRONIK}>{RESEP ELEKTRONIK}</a></li>
+</ul>
+<!-- END igd_pengkajian_menu.html -->

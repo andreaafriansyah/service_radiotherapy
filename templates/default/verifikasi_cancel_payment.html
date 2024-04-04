@@ -1,0 +1,32 @@
+<!-- start verifikasi_cancel_payment -->
+<div class="popwrap">
+<form name="frm" action="?mod=kasir_controller_popup&cmd=cancel_payment&pid={PID}&regpid={REGPID}&bpid={BPID}&{SID}" method="post" class="forms clear">
+	<header>{TITLE}</header>
+	<input name="verifikasipass" type="hidden" value="yes" />
+	<div class="padding-10 form-bg">
+		<fieldset class="hlf">
+			<div>
+				<label>{USER}</label>
+				<span>{VUSER}</span>
+			</div>
+		</fieldset>
+		<fieldset class="hlf">
+			<div>
+				<label>{PASS}</label>
+				<input name="vpswd" type="password" value="" />
+			</div>
+		</fieldset>
+		<fieldset>
+			<div>
+				<label>{NOTES}</label>
+				<textarea name="notes"></textarea>
+			</div>
+		</fieldset>
+	</div>
+	<div class="popfooter">
+		<div class="left"><input class="btn btn-default" name="batal" type="button" value="Cancel" onclick="window.location.replace('?mod=kasir_payment&pid={PID}&regpid={REGPID}&{SID}');" /></div>
+		<input class="btn btn-primary" name="submit" type="submit" value="Submit" />
+	</div>
+</form>
+</div>
+<!-- end verifikasi_cancel_payment -->

@@ -1,0 +1,7 @@
+<?xml version="1.0"?>
+<layout>
+<mid>
+<part type="graphical" name="user" sub="auth" /> 
+<part type="graphical" name="masterdata.farmasi.farmasi_setup_minimal_stok" sub="farmasi_list_obat_barang_exec" />
+</mid>
+</layout>

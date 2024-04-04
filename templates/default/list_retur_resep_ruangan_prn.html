@@ -1,0 +1,68 @@
+i<!-- START: list_retur_resep_ruangan_prn.html -->
+
+<style type="text/css">
+	table tr th { vertical-align: middle; }
+	h2 span { text-transform: uppercase; font-weight: bold; }	
+</style>
+
+<!-- BEGIN DYNAMIC BLOCK: XLSHIDE -->
+<div id="functions">
+    <ul>
+        <li><a href="#" onClick="window.print();">Print</a></li>
+        <li><a href="#" onClick="window.close();">Close</a></li>
+    </ul>
+</div>
+<!-- END DYNAMIC BLOCK: XLSHIDE -->
+
+<div id="previews">
+    <div id="lhd" style="margin-top: -15px;">
+	    <div class="lgo" style="margin-bottom: 60px;"><img src="{RSLOGO}" style="width: 110px; height: 110px;"></div>
+	    <div class="ttl" style="margin-left: 10px; margin-top: 10px">
+	        <span class="nme">{RSNAME}</span>
+	        <span>{RSADDR}</span>
+	        <span>Phone : {RSPHONE}, Fax : {RSFAX}</span>
+	        <span>{RSCITY} - {RSPROV}</span>
+	    </div>
+	</div>
+
+    <h2 class="bdr">{TITLE}</h2>
+
+    <table width="100%" class="bdr1 pad">
+		<thead>
+			<tr>
+				<th width="3%">No</th>
+				<th width="10%">{REQ_RET}</th>
+				<th width="10%">{KODE_RET}</th>
+				<th width="5%">{RM}</th>
+				<th width="10%">{NAMA}</th>
+				<th width="7%">{REG_DATE}</th>
+				<th width="5%">{REG}</th>
+				<th width="10%">{POLI}</th>
+				<th width="5%">{FIRM}</th>
+				<th width="10%">{RESEP}</th>
+				<th width="10%">{KODE_GK}</th>
+				<th width="7%">{TOTAL}</th>
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr>
+				<td align="center">{VNO}</td>
+				<td align="center">{VREQ_RET}</td>
+				<td align="center">{VKODE_RET}</td>
+				<td align="center">{VNO_RM}</td>
+				<td>{VNAMA}</td>
+				<td align="center">{VREG_DATE}</td>
+				<td align="center">{VNO_REG}</td>
+				<td align="center">{VPOLI}</td>
+				<td align="center">{VFIRM}</td>
+				<td align="center">{VNORESEP}</td>
+				<td align="center">{VKODE_GK}</td>
+				<td align="right">{VTOTAL}</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+	</table>
+</div>
+
+<!-- END: list_retur_resep_ruangan_prn.html -->

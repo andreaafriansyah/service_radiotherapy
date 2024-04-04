@@ -1,0 +1,19 @@
+<SCRIPT LANGUAGE="javascript">
+<!--
+function set_alert(msg)
+{
+	
+	arrmsg =msg.split(";");
+	pid = arrmsg[0];
+	regpid = arrmsg[1];
+	msg = arrmsg[2];
+	alert(msg);
+	window.location.replace('?mod=payroll_patient_view_admit&pid='+pid+'&regpid='+regpid+'');
+
+}
+//-->
+</SCRIPT>
+<!-- start one_var -->
+<!-- body onload="return set_alert('{ONE}');" -->
+{ONE}
+<!-- end one_var -->

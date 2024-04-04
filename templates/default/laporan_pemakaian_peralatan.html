@@ -1,0 +1,130 @@
+<script type="text/javascript">
+  function do_printxls (type) {
+    $link = "?mod=report_pop&cmd=report_pemakaian_peralatan";
+    $link += "&tgl1="+frm.tgl1.value;
+    $link += "&tgl2="+frm.tgl2.value;
+    $link += "&norm="+frm.norm.value;
+    $link += "&eqidtemp="+frm.eqidtemp.value;
+    $link += "&noreg="+frm.noreg.value;
+    $link += "&jenis="+frm.jenis.value;
+    $link += "&nama_pasien="+frm.nama_pasien.value;
+    $link += "&statusbill="+frm.statusbill.value;
+    $link += "&room_id="+frm.room_id.value;
+    $link += "&is_oksigen="+frm.is_oksigen.value;
+    $link_awal = $link;
+
+    $link += "&is_excel=1";		
+    if (type=='prn') {
+	$link += "&is_print=1";
+	popFullScreen("printnew.php"+$link)
+    } else {
+	window.location.replace("print_no_style.php"+$link);
+    }
+  }
+</script>
+
+<H1>{{Laporan Sewa Alat dan Pemakaian Oksigen}}</H1>
+
+
+<form name="frm" id="frm" style="width:70%; margin:auto" action="?mod=report_pop&cmd=report_pemakaian_peralatan&{MYSID}" method="post">
+<table width="100%" border="0">
+  <tr>
+    <td class="label" style="width:20%">Periode</td>
+    <td colspan="3">
+      <input id="tgl1" type="text" value="{TGL1}" readonly="readonly" maxlength="10" size="20" name="tgl1">
+      <img width="16" align="top" onclick="return showCalendar('tgl1', 'dd-mm-y')" src="images/date_picker.gif">&nbsp;&nbsp;&nbsp;&nbsp;Sampai &nbsp;&nbsp;&nbsp;&nbsp;<input id="tgl2" type="text" value="{TGL2}" readonly="readonly" maxlength="10" size="20" name="tgl2">
+      <img width="16" align="top" onclick="return showCalendar('tgl2', 'dd-mm-y')" src="images/date_picker.gif">
+      
+      
+    </td>
+    </tr>
+  <tr>
+    <td class="label"  style="width:30%">No RM</td>
+    <td><input type="text" name="norm" value="{NORM}"></td>
+    <td class="label">Nama Alat</td>
+    <td>{EQID}</td>
+  </tr>
+  <tr>
+    <td class="label"  style="width:30%">No Registrasi</td>
+    <td><input type="text" name="noreg" value="{NOREG}"></td>
+    <td class="label">Jenis Pasien</td>
+    <td>
+    <select name="jenis">
+    		<option value="">All</option>
+    		<option value="t" {CHECK1}>Rawat Inap</option>
+    		<option value="f" {CHECK2}>Rawat Jalan</option>
+    </select>    
+    </td>
+  </tr>
+  <tr>
+    <td class="label"  style="width:30%">Nama Pasien</td>
+    <td><input type="text" name="nama_pasien" value="{NAMAPASIEN}"></td>
+    <td class="label">Status Bill</td>
+    <td>
+    <select name="statusbill">
+    		<option value="">All</option>
+    		<option value="t" {CHECK3}>Billed</option>
+    		<option value="f" {CHECK4}>Not Billed</option>
+    </select>
+    </td>
+    </tr>
+  <tr>
+    <td class="label">Ruangan</td>
+    <td>{CBROOM}</td>
+    <td class="label">Oksigen</td>
+    <td>
+      <input type="radio" name="is_oksigen" value="" {VIS_OKS_ALL}>All&nbsp;&nbsp;&nbsp;
+      <input type="radio" name="is_oksigen" value="t" {VIS_OKS_T}>Ya&nbsp;&nbsp;&nbsp;
+      <input type="radio" name="is_oksigen" value="f" {VIS_OKS_F}>Tidak
+    </td>
+  </tr>
+  <tr>
+    <td colspan="4">
+    <input type="submit" name="submit" value="Cari">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+  <!--input type="button" value="Export To Excel"  onclick="window.location.replace('print_no_style.php?mod=report_pop&cmd=report_pemakaian_peralatan&eqidtemp={EQIDLINK}&norm={NORM}&noreg={NOREG}&nama_pasien={NAMAPASIEN}&jenis={JENIS}&statusbill={STBILL}&is_excel=1&tgl1={TGL1}&tgl2={TGL2}&{MYSID}')" /-->
+    <input type="button" value="Print" onclick="do_printxls('prn');" />&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+    <input type="button" value="Export To Excel" onclick="do_printxls('xls');" />
+    </td>
+    </tr>
+</table>
+</form>
+
+<br>
+<div class="listing">
+<table width="100%" border="0">
+<thead>
+  <tr>
+    <th width="20">No</th>
+    <th width="70">Tgl Input</th>
+    <th width="70">No Reg</th>
+    <th width="70">No RM</th>
+    <th align="left">Nama Pasien</th>
+    <th>Nama Alat</th>
+    <th>Jml Item</th>
+    <th>Harga</th>
+    <th>Status Bill</th>
+  </tr>
+</thead>
+<tbody>
+<!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+    <td>{NO}</td>
+    <td align="center">{VTGLINPUT}</td>
+    <td align="center">{Vnoreg}</td>
+    <td align="center">{VRM}</td>
+    <td>{VPASIEN}</td>
+    <td>{VALAT}</td>
+    <td align="center">{VJML}</td>
+    <td align="right">{VHARGA}</td>
+    <td align="center">{VSTATUS}</td>
+  </tr>
+<!-- END DYNAMIC BLOCK: row -->
+<tfoot>
+<tr>
+	<td colspan="9">{PREVNEXT}</td>
+</tr>
+</tfoot>
+
+</tbody>  
+</table>
+</div>

@@ -1,0 +1,44 @@
+<!-- start cari_pasien_bpjs.html -->
+
+<script language="javascript">
+
+function mapping(hcid) {
+
+  popFullScreen('?mod=verifikasi_bpjs&cmd=send_mapping_room_applicare&hcid='+hcid);
+}
+
+</script>
+
+
+
+<h1>Insert Data Ruangan Ke Applicares</h1>
+<div class="listing" style="width:98%; float:left">
+<table width="100%" border="1">
+  <thead>
+  <tr>
+    <th width="50">No</th>
+    <th>Kelas RS</th>
+    <th>Kelas Applicares BPJS</th>
+    <th>Ruangan</th>
+    <th>Update</th>
+  </tr>
+</thead>
+<tbody>
+		<!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+    <td>{VNO}</td>
+    <td>{VRS}</td>
+    <td>{VMAPPING}</td>
+    <td>{VRUANG}</td>
+    <td align="center">
+    <input type="button" name="button" value="Insert Class To Applicare" id="buttonsGreen" onclick="mapping({HCID})" /></td>
+  </tr>
+		<!-- END DYNAMIC BLOCK: row -->
+  </tbody>
+</table>
+</div>
+<p>&nbsp;</p>
+<p>&nbsp;</p>
+
+<p>&nbsp;</p>
+<!-- end cari_pasien_bpjs.html -->

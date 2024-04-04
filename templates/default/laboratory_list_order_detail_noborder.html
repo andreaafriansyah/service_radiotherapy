@@ -1,0 +1,104 @@
+<!-- start laboratory_list_order_detail.html -->
+<link href="images/printable_lab.css" rel="stylesheet" type="text/css">
+<style type="text/css">
+<!--
+.style1 {
+	font-size: 18px;
+	font-weight: bold;
+}
+-->
+</style>
+<table width="760"  align="center"  cellspacing="0">
+  <tr>
+    <td width="150" height="90">&nbsp;</td>
+    <td width="18">&nbsp;</td>
+    <td width="532" align="right" valign="bottom"><span class="style1">{PAY_STAT}</span></td>
+  </tr>
+</table>
+<!-- BEGIN DYNAMIC BLOCK: atas -->
+<table width="760"  align="center"  cellspacing="0">
+    <tr> 
+      <td>
+				<table width="100%"   cellspacing="0">
+        <tr valign="middle"> 
+          <td width="17%"  align="center">{VNO_PID}</td>
+          <td width="47%">{VNAMA}</td>
+          <td width="6%">&nbsp;</td>
+          <td width="16%" align="center">{VTGL_NOW}</td>
+          <td width="14%" align="center">{VJAM_NOW}</td>
+        </tr>
+        <tr valign="middle"> 
+          <td height="10" colspan="5" align="center"></td>
+        </tr>
+      </table>
+        <table width="100%"  cellspacing="0" >
+          <tr> 
+            <td width="17%" rowspan="3"><font color="#FFFFFF">&nbsp;</font></td>
+            <td width="39%" rowspan="2">{VALAMAT}</td>
+            
+          <td width="12%"  align="right"><font color="#FFFFFF">&nbsp;</font></td>
+            <td width="32%">{VUSIA}</td>
+          </tr>
+          <tr> 
+            <td  align="right"><font color="#FFFFFF">&nbsp;</font></td>
+            <td>&nbsp;{VTGL_IN}</td>
+          </tr>
+          <tr> 
+            <td  align="left"><font color="#000000">&nbsp;{VSEX}</font></td>
+            <td align="right"><font color="#FFFFFF">&nbsp;</font></td>
+            <td>&nbsp;{VTGL_OUT}</td>
+          </tr>
+          <tr> 
+            <td><font color="#FFFFFF">&nbsp;</font></td>
+            <td >{VLOCID}</td>
+            <td align="right"><font color="#FFFFFF">&nbsp;</font></td>
+            <td>{VDOKTER}</td>
+          </tr>
+        </table>
+				<!-- END DYNAMIC BLOCK: atas -->
+	  </td>
+    </tr>
+    <tr align="center"> 
+      <td><font size="2">&nbsp;</font></td>
+    </tr>
+    <tr align="center">
+      <td><table width="100%"  cellspacing="0" >
+                <tr align="center"> 
+                    <td width="29%" height="35"><font color="#FFFFFF" face="Arial, Helvetica, sans-serif">&nbsp;</font></td>
+                    <td width="23%" height="30"><font color="#FFFFFF" face="Arial, Helvetica, sans-serif">&nbsp;</font></td>
+                    <td width="36%" height="30"><font color="#FFFFFF" face="Arial, Helvetica, sans-serif">&nbsp; 
+                        </font></td>
+                    <td width="12%" height="30"><font color="#FFFFFF" face="Arial, Helvetica, sans-serif">&nbsp;</font></td>
+                </tr>
+                <!-- BEGIN DYNAMIC BLOCK: row -->
+                <tr valign="middle"> 
+                    <td >&nbsp;&nbsp;{VNAMA_PARAM}</td>
+                    <td align="center">&nbsp;{VRESULT}</td>
+                    <td align="center">{VNORMAL}</td>
+                    <td align="center">&nbsp;{VSATUAN}</td>
+                </tr>
+                <!-- END DYNAMIC BLOCK: row -->
+                <tr> 
+                    <td height="10">&nbsp;</td>
+                    <td align="left">&nbsp;</td>
+                    <td align="left">&nbsp;</td>
+                    <td align="left">&nbsp;</td>
+                </tr>
+            </table>
+			
+        <table width="100%"  align="center"  cellspacing="0">
+          <tr> 
+          <td width="71%" height="52"><font size="1">{VNOTE}</font></td>
+            
+          <td width="29%" align="center" ><font size="1">&nbsp; <br></font>
+           {VSPECIALIST}</td>
+          </tr>
+				  <tr>
+          <td><em>Printed by : {VPRINTED}</em></td>
+          <td>&nbsp;</td>
+        </tr>
+        </table></td>
+    </tr>
+</table> 
+  <br><br>
+<!-- end laboratory_list_order_detail.html -->

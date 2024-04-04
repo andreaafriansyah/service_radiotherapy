@@ -1,0 +1,47 @@
+<!-- start detail_bill_patient.html -->
+<script language="JavaScript">
+function check_form()
+{
+	
+}
+</script>
+<form name="frm" id="frm" method="post" action="?mod=penata_rekening_frame&cmd=update_bill_patient&pid={VPID}&regpid={VREGPID}&penrek=yes&{SID}">
+<table width="100%"    bgcolor="#99CCCC">
+  <tr > 
+    <td colspan="10" align="center">Tagihan Pasien</td>
+    </tr>
+  <tr bgcolor="#ADC2B3"> 
+    <td width="1%" align="center" bgcolor="#ADC2B3">No.</td>
+    <td align="center" height="30" bgcolor="#ADC2B3">Tindakan</td>
+    <td align="center" bgcolor="#ADC2B3">Tanggal</td>
+    <td align="center">Jumlah</td>
+    </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  {VHDRNAME} 
+  <tr bgcolor="#F7FBFB"> 
+    <td align="center">{VNO}.</td>
+    <td bgcolor="#F7FBFB">{VTINDAKAN}</td>
+    <td align="center" nowrap>{VDATE}</td>
+    <td align="center" bgcolor="#F7FBFB">{VJUM}</td>
+    </tr>
+  
+  <!-- END DYNAMIC BLOCK: row -->
+</table>
+  <table width="100%"    bgcolor="#99CCCC">
+    <tr> 
+      <td align="right" bgcolor="#DCEBEF"><font size="2">Tagihan sementara 
+        pasien sampai saat ini <u>{VTOT_HARGA_ALL}</u></font></td>
+    </tr>
+    <tr>
+      <td align="right" bgcolor="#DCEBEF"><font size="2">Jumlah Uang Muka 
+        {VUMUKA}</font></td>
+    </tr>
+    <tr> 
+      <td bgcolor="#DCEBEF"><font size="2">Waktu : {VNOW}</font></td>
+    </tr>
+  </table>
+</form>
+
+<br>
+{VTPL_PAKET_ITEMS}
+<!-- end detail_bill_patient.html -->

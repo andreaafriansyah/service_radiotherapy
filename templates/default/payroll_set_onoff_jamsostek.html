@@ -1,0 +1,19 @@
+<!-- B: payroll_set_onoff_jamsostek.html -->
+
+<h1>{TITLE}</h1>
+<div class="listing">
+<form name="frm" action="?mod=payroll_person_popup&cmd=set_onoff_jamsostek_act" method="post" >
+<input type="hidden" name="type" value="{VTYPE}" />
+<input type="hidden" name="pid" value="{VPID}" />
+<table width="100%">
+	<tr>
+  	<td class="label">Tanggal</td>
+    <td><input type="text" name="trans_date" id="trans_date" size="10" maxlength="10" readonly="readonly" value="{VDATE}" style="text-align:center" /> 
+   	      <img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('trans_date', 'y-m-d')" /></td>
+    <td><input type="button" onClick="frm.submit();" value="Submit" /></td>
+  </tr>
+</table>
+</form>
+</div>
+
+<!-- E: payroll_set_onoff_jamsostek.html -->

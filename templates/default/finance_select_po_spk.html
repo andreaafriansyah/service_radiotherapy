@@ -1,0 +1,57 @@
+<!-- START finance_select_po_spk.html -->
+
+<script language="javascript">
+    function input_kode(kode){
+        window.close();
+    }
+</script>
+
+
+<div class='general-container'>
+
+<form action="?" name="frm" method="get" style="" class="forms">
+    <input type="hidden" name="mod" value="finance_ap_noheader" />
+    <input type="hidden" name="cmd" value="popup_select_po_spk" />
+    <input type="hidden" name="{SESSNAME}" value="{RSID}" />
+	<header>{TITLE}</header>
+    <table width="100%">
+        <tr>
+            <td class="label">{PONUM}</td>
+            <td><input type="text" name="pocode" value="{VCODE}" style="width: 50%;"/></td>
+        </tr>
+        <tr>
+            <td width="30%" class="label">{SUPP}</td>
+            <td>{CBSUPP}</td>
+        </tr>
+    </table>
+     <footer>
+    <input type="submit" value="Search" class='btn btn-primary' /><input type="button" value="Close" onclick="window.close();" class='btn btn-default'/>
+	</footer>
+</form>
+
+    <table width="100%" class='typ1 strp'>
+        <thead>
+            <tr align="center"> 
+                <th width="35%">PO Number</th>
+                <th width="30%">Supplier</th>
+                <th width="10%">PO Date</th>
+                <th width="15%">Amount</th>
+                <th width="10%">&nbsp;</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr align="center" onmouseout="this.style.backgroundColor='#F5F5F5'" onmouseover="this.style.backgroundColor='#E0E4E4'" style="BACKGROUND-COLOR:#F5F5F5"> 
+                <td align="left">{VKODE}</td>
+                <td align="left">{vsupplier}</td>
+                <td align="center">&nbsp;&nbsp;{VTGL}</td>
+                <td align="right">&nbsp;&nbsp;{VTOTAL}</td>
+                <td align="center" ><input type="button" value="{{Pilih}}" onclick="window.opener.add_po('{VID}');input_kode();" class='btn btn-primary' /></td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+        <tfoot><tr><td colspan="5" class="paging">{PREVNEXT}</td></tr></tfoot>
+    </table>
+</div>
+
+<!-- END finance_select_po_spk.html -->

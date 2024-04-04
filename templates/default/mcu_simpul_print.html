@@ -1,0 +1,101 @@
+<!-- START: mcu_simpul_print.html -->
+
+<style type="text/css">
+    .txt_head { font-weight: bold; text-decoration: underline; text-transform: uppercase; }
+    .div_data { min-height: 50px; line-height: 2em; word-break: break-all; }
+</style>
+
+<style type="text/css" media="print">
+    @page { margin: .5cm; margin-top: 3.5cm; padding: 0; }
+    body { margin: 0; padding: 0;  }
+    body #previews { margin: 0; padding: 0; }
+</style>
+
+<div id="functions">
+    <ul>
+        <li><a href="#" onclick="window.print();">{{Print}}</a></li>
+        <li><a href="#" onclick="window.close();">{{Close}}</a></li>
+    </ul>
+</div>
+
+<!-- B: Print Render -->
+<div id="previews">
+    <h2 class="bdr">
+        <span class="rgt">
+            <span class="til">{{Nomor RM}}</span>
+            <span>{VNOREKMED}</span>
+        </span>
+
+        {{Kesimpulan & Saran}}
+        <span>{{Summary & Suggestion}}</span>
+    </h2>
+
+    <table width="100%" class='pad'>
+        <tr>
+            <td>
+                <font class="txt_head">
+                    {{Kesimpulan}}
+                </font>
+            </td>
+        </tr>
+        <tr>
+            <td>
+                <div class="div_data">
+                    {VCOL[1]}
+                </span>
+            </td>
+        </tr>
+        <tr>
+            <td>
+                <font class="txt_head">
+                    {{Saran}}
+                </font>
+            </td>
+        </tr>
+        <tr> 
+            <td>
+                <div class="div_data">
+                    {VCOL[2]}
+                </div>
+            </td>
+        </tr>
+        <tr>
+            <td>
+                <font class="txt_head">
+                    {{Lainnya}}
+                </font>
+            </td>
+        </tr>
+        <tr> 
+            <td>
+                <div class="div_data">
+                    {VCOL[3]}
+                </div>
+            </td>
+        </tr>
+
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <!-- END DYNAMIC BLOCK: row -->
+
+        <!-- BEGIN DYNAMIC BLOCK: rod -->
+        <!-- END DYNAMIC BLOCK: rod -->
+
+        <!-- BEGIN DYNAMIC BLOCK: dr_rad -->
+        <!-- END DYNAMIC BLOCK: dr_rad -->
+
+        <!-- BEGIN DYNAMIC BLOCK: dr_lab -->
+        <!-- END DYNAMIC BLOCK: dr_lab -->
+    </table>
+
+    <div class="signature" style="margin-top: 20px;">
+        <p style="line-height: 2em;">
+            {VCITY}, {VDATE}<br>
+            Dokter yang Memeriksa,
+            <br><br><br>
+            ({VKOOR}) 
+        </p>
+    </div>
+</div>
+<!-- E: Print Render -->
+
+<!-- END: mcu_simpul_print.html-->

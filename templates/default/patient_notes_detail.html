@@ -1,0 +1,97 @@
+<!-- start patient_notes_detail -->
+<script language="javascript">
+function checkAllFields(ref)
+{
+var chkAll = document.getElementById('checkAll');
+var checks = document.getElementsByName('pilih[]');
+var boxLength = checks.length;
+//var allChecked = false;
+var totalChecked = 0;
+	if (ref == 1 )
+	{
+		if ( chkAll.checked == true )
+		{
+			for ( i=0; i < boxLength; i++ )
+			checks[i].checked = true;
+		}
+		else
+		{
+			for ( i=0; i < boxLength; i++ )
+			checks[i].checked = false;
+		}
+	}
+	else
+	{
+		for ( i=0; i < boxLength; i++ )
+		{
+			if ( checks[i].checked == true )
+			{
+			allChecked = true;
+			continue;
+			}
+			else
+			{
+			allChecked = false;
+			break;
+			}
+		}
+		if ( allChecked == true )
+		chkAll.checked = true;
+		else
+		chkAll.checked = false;
+	}
+	
+}
+
+function checkVal(frm)
+{
+   frm.submit();
+}
+</script>
+
+<div class="general-container">
+	<h1>{TITLE_DETAIL}</h1>
+	<table width="100%" class="typ1 strp">
+		<tr> 
+	    	<th colspan="4" >{TITLE_DETAIL}</th>
+	    </tr>
+	    <tr> 
+	      	<td width="20%" align="left">{rm} / {nama}</td>
+	      	<td align="left"  >: {vrm} / {vnama} </td>
+	        <td width="20%" align="left"  >{unit} / {penjamin} </td>
+	        <td align="left"  >: {vunit} / {vpenjamin} </td>
+	    </tr>
+	    <tr> 
+	      	<td align="left">{sex} / {umur} </td>
+	      	<td align="left" >: {vsex} / {vumur} </td>
+	        <td align="left" >{dokter}</td>
+	        <td align="left" >: {vdok} </td>
+	    </tr>
+	     <tr> 
+	      	<td align="left">{noreg} / {order} </td>
+	      	<td align="left" >: {vnoreg} / {vorder} </td>
+	        <td align="left" >{tglorder}</td>
+	        <td align="left" >: {vtglorder} </td>
+	    </tr>	
+	</table>
+	<table width="100%" class="typ1 strp">
+		<tr>
+          <th width="50%">{ITEM}</th>
+  				<th width="15%">{PRICE}{tambahan}</th>
+		</tr>
+ 	<!-- BEGIN DYNAMIC BLOCK: row -->
+  		
+  			<td colspan="{cols}">{VITEM}</td>
+  			<td align="right" style="display:{disp}">{VPRICE}</td>
+			{VROW_SUB}
+		</tr>
+  	<!-- END DYNAMIC BLOCK: row --> 
+	</table>
+	<table width="100%" class="typ1 strp">
+		<tr>
+			<td align="right"><input type="button"  value="Close" class="btn btn-info" name="closebtn" id="close" onClick="window.close();"/></td>
+		</tr>
+	</table>
+
+</div>
+<!-- end patient_notes_detail -->

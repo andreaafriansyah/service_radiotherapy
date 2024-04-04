@@ -1,0 +1,116 @@
+<!-- start detail_system_change.html--> 
+<table width="100%"    >
+  <tr> 
+    <td align="left" ><img src="images/data_medis.gif" align="absmiddle"> 
+      {DETAIL_SYSTEM_CHANGE} </td>
+  </tr>
+</table>
+<br>
+<table width="100%"    >
+  <tr> 
+    <td width="75%" align="left" > 
+		<table width="100%"  align="left"   >
+        <tr align="left"> 
+          <td colspan="5" class="subhead_double_thin">&nbsp;{USER_DETAIL}</td>
+        </tr>
+        <tr> 
+          <td width="3%" align="right">1.</td>
+          <td width="28%" align="left">{NAME}</td>
+          <td colspan="3" align="left" >: {VNAME}</td>
+        </tr>
+        <tr> 
+          <td align="right">2.</td>
+          <td align="left">{DESCRIPTION}</td>
+          <td colspan="3" align="left" >: {VDESCRIPTION}</td>
+        </tr>
+        <tr> 
+          <td align="right">3.</td>
+          <td align="left">{DATE_TIME} </td>
+          <td colspan="3" align="left" >: {VDATE_TIME}</td>
+        </tr>
+         <tr> 
+          <td align="right">4.</td>
+          <td align="left">{DOCUMENT} </td>
+          <td colspan="3" align="left" >: {UUDOC}</td>
+        </tr>
+        <tr> 
+          <td align="right">5.</td>
+          <td align="left">{CITO} </td>
+          <td colspan="3" align="left" >: {VCITO}</td>
+        </tr>
+        <tr> 
+          <td colspan="5" align="left" class="subhead_double_thin">{IT_DETAIL}</td>
+        </tr>
+       <tr> 
+          <td align="right">1.</td>
+          <td align="left">{ADDITIONAL_NOTE}</td>
+          <td colspan="3" align="left" >: {VADDNOTE}</td>
+        </tr>
+        <tr> 
+          <td align="right">2.</td>
+          <td align="left">{ESTIMATED_TIME} </td>
+          <td colspan="3" align="left" >: {VESTTIME}</td>
+        </tr>
+        <tr> 
+          <td align="right">3.</td>
+          <td align="left">{TYPE}</td>
+          <td colspan="3" align="left" >: {VTYPE}</td>
+        </tr>
+        <tr> 
+          <td align="right">4.</td>
+          <td align="left">{DOCUMENT} </td>
+          <td colspan="3" align="left" >: {UITDOC}</td>
+        </tr>
+      
+      </table></td>
+  </tr>
+   <tr> 
+          <td colspan="5" align="left" class="subhead_double_thin">{PROGRAMER_REPORT}</td>
+        </tr>
+   <tr>
+   <td>
+  		<table width="100%"   >
+  <tr align="center"> 
+    <td width="2%"  >NO</td>
+    <td width="10%"  >MODUL</td>
+    <td width="8%"  >FILE NAME</td>
+    <td width="3%" >LINE</td>
+    <td width="5%" >FUNCTION</td>
+    <td width="5%" >TYPE</td>
+    <td width="3%" >FINISH</td>
+     <td width="3%" >DOCUMENT</td>
+      <td width="8%" >NOTE</td>
+    <td width="5%" >{Fungsi}</td>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr align="center"> 
+    <td align="center">{VID}</td>
+    <td align="left">{VMODUL}</td>
+    <td align="center">{VFILENAME}</td>
+    <td align="center">{VLINE}</td>
+    <td align="center">{VFUNCTION}</td>
+    <td align="center">{VTYPE}</td>
+    <td align="center">{VFINISH}</td>
+    <td align="center">{VDOCUMENT}</td>
+    <td align="center">{VNOTE}</td>
+    <td>
+	<table width="100%"  cellspacing="0" >
+	  <tr>
+         <td width="18%" height="10" align="center">{UCHANGE} </td>
+ 	  </tr>
+	</table>	
+	</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+</table>
+  </tr>
+  <tr>
+    <form action="" method="post">
+      <td  align="center">
+
+    <input name="back" type="button"  value="{Tutup}" onClick="window.close();"> 
+			
+    </form>
+  </tr>
+</table>
+<!-- end detail_system_change.html -->

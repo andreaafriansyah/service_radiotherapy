@@ -1,0 +1,182 @@
+<!-- START dash_jkp_ranap.html -->
+<style>
+	body { padding: 0; margin: 0; background:#F7F7F7 }
+	h1 { font: 1em Georgia, "Times New Roman", Times, serif; border-bottom: 1px dotted #ccc; padding: 0px 0; margin: 0px; margin-bottom: 5px; text-transform: capitalize; color:#45719D; }
+	ul.tabbed	{ list-style: none; padding: 0; margin: 0; height: 24px; }
+	ul.tabbed li { float: left; font-family: Arial; }
+	ul.tabbed li a { display: block; padding: 8px 10px; border: 1px solid #F3F6FC; border-bottom: 1px solid #99BBE8; text-decoration: none; font-size: .9em; color: #45719D; text-shadow: 1px 1px 1px #fff; }
+	ul.tabbed li a.current { box-shadow: inset 0 1px 1px #ccc; border: 1px solid #99BBE8; border-bottom: 1px solid #fff; background: #fff; font-weight: bold; }
+	
+	.listing  { background: #DFE8F6; border: 1px solid #99BBE8; padding: 5px; margin: 0 5px; margin-bottom: 10px; border-collapse: collapse; text-align:left  }
+	.listing  table { color: #D0D0D0; border: 1px solid #99BBE8; color: #000; font: .7em Arial, Helvetica, sans-serif; background: #fff; margin-bottom: 5px; }
+	.listing  table th { border: 1px solid #AFC4D7; border-bottom: 2px solid #99BBE8; background: #D1DEEE url(images/interface/bar.gif) top left repeat-x; padding: 4px; text-transform: uppercase; padding: 8px; color: #45719D; vertical-align: middle;  }
+	.listing  table td { border-bottom: 1px solid #EDEDED; padding: 4px 8px; vertical-align: top; }
+	.listing  table tr:hover { background:#fabb93; cursor:pointer;}
+	.listing  table td table { margin: 0; }
+	a {color:#333; text-decoration:none;}
+	.headjadul { background-color:#000000; color:#CCCCCC; font-weight:bold }
+	.progressbar { background: url(images/pbar-ani.gif) center no-repeat; width:64px; height:34px; }
+</style>
+
+<div class="container">
+
+	<div class="pagetitle">
+        <div style="overflow: hidden; background: #DFE8F6; border-bottom: 1px solid #99BBE8; box-shadow: 0 2px 4px #ccc;">
+        	<h1 style="border-top: 1px solid #fff; padding: 8px 10px; margin: 0; font-weight: bold; font-size: .9em; font-family: Arial; color: #45719D;">{title}</h1>
+        </div>
+    </div>
+    
+	<div class="pagecontent">
+		<div style="padding: 0; background: #F3F6FC; border-bottom: 1px solid #99BBE8; box-shadow: inset 0 1px 4px #C2C2C2;">
+            
+            <div style="padding: 8px 10px; border-top: 1px solid #fff; font-size: .8em;">
+            	<div style="padding: 2px 0; font-family: Arial; float: right;">
+                <form name="ftampil" id="ftampil">
+                {vbulan1} {vtahun}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{vkelas}
+            	  <input type="button" name="btampil" id="btampil" value="Tampil" onclick="tampilchart();" />
+                  </form>
+                </div>
+          <ul class="tabbed">
+                </ul>
+            </div>
+            
+    	</div>
+        
+    </div>
+    
+</div>
+<div class="kontener">
+<!--
+<div class="judul">{title}</div>
+<div class="form_cari">
+<table width="100%" align="center" cellpadding="0" cellspacing="0" border="0">
+<form name="ftampil" id="ftampil">
+<tr><td width="80px">Pilih Tanggal </td>
+	<td width="500px">{vbulan1} {vtahun}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{vkelas}</td>
+    <td><input type="button" name="btampil" id="btampil" value="Tampil" onclick="tampilchart();" /></td></tr>
+</form>
+</table>
+</div>
+-->
+<br />
+<div class="form_tampil">
+<table width="100%" align="center" cellpadding="0" cellspacing="0" border="0">
+<tr><td align="left" valign="top" width="200px">
+	<div class="headjadul" align="center">BOR</div>
+	<div id="div_bor" >Retrieving Data BOR please wait...</div>
+    <div class="headjadul" align="center">AVLOS</div>
+	<div id="div_avlos" >Retrieving Data AVLOS please wait...</div>
+    <div class="headjadul" align="center">TOI</div>
+	<div id="div_toi" >Retrieving Data TOI please wait...</div>
+    </td><td>&nbsp;</td><td align="right" valign="top" width="200px">
+    <div class="headjadul" align="center">BTO</div>
+    <div id="div_bto" >Retrieving Data BTO please wait...</div>
+    <div class="headjadul" align="center">NDR</div>
+    <div id="div_ndr" >Retrieving Data NDR please wait...</div>
+    <div class="headjadul" align="center">GDR</div>
+    <div id="div_gdr" >Retrieving Data GDR please wait...</div>
+    </td></tr>
+</table>
+</div>
+</div>
+<script>
+FusionCharts.setCurrentRenderer('javascript');
+function gen_all(m1,m2,y,kelas,kosong){
+	var class_bor = new FusionCharts("assets/dash/FusionChartsSuiteEval/FusionWidgets XT/Charts/AngularGauge.swf", "class_borid", "200", "130", "0", "1");
+	var class_avlos = new FusionCharts("assets/dash/FusionChartsSuiteEval/FusionWidgets XT/Charts/AngularGauge.swf", "class_avlosid", "200", "130", "0", "1");
+	var class_toi = new FusionCharts("assets/dash/FusionChartsSuiteEval/FusionWidgets XT/Charts/AngularGauge.swf", "class_toiid", "200", "130", "0", "1");
+	var class_bto = new FusionCharts("assets/dash/FusionChartsSuiteEval/FusionWidgets XT/Charts/AngularGauge.swf", "class_btoid", "200", "130", "0", "1");
+	var class_ndr = new FusionCharts("assets/dash/FusionChartsSuiteEval/FusionWidgets XT/Charts/AngularGauge.swf", "class_ndrid", "200", "130", "0", "1");
+	var class_gdr = new FusionCharts("assets/dash/FusionChartsSuiteEval/FusionWidgets XT/Charts/AngularGauge.swf", "class_gdrid", "200", "130", "0", "1");
+	if(kosong=='t'){
+		class_bor.setDataXML("<chart></chart>");
+		class_bor.render("div_chart1");
+		class_avlos.setDataXML("<chart></chart>");
+		class_avlos.render("div_chart1");
+		class_toi.setDataXML("<chart></chart>");
+		class_toi.render("div_chart1");
+		class_bto.setDataXML("<chart></chart>");
+		class_bto.render("div_chart1");
+		class_ndr.setDataXML("<chart></chart>");
+		class_ndr.render("div_chart1");
+		class_gdr.setDataXML("<chart></chart>");
+		class_gdr.render("div_chart1");
+	}else{
+		$('#div_bor').html('<span class="progressbar"></span>');
+		$.post('?mod=dash_jkp_rawat_inap&cmd=cariborlostoi',{m1:m1,m2:m2,y:y,kelas:kelas },
+			function(data) {
+				var hasil = $.evalJSON(data);
+				if(hasil[0].status=='1'){
+					class_bor.setDataXML(hasil[1].bor);
+					class_bor.render("div_bor");
+					class_avlos.setDataXML(hasil[1].avlos);
+					class_avlos.render("div_avlos");
+					class_toi.setDataXML(hasil[1].toi);
+					class_toi.render("div_toi");
+					class_bto.setDataXML(hasil[1].bto);
+					class_bto.render("div_bto");
+					class_ndr.setDataXML(hasil[1].ndr);
+					class_ndr.render("div_ndr");
+					class_gdr.setDataXML(hasil[1].gdr);
+					class_gdr.render("div_gdr");
+				}
+			}
+		);
+	}	
+	FusionCharts.printManager.enabled(true);
+}
+function upgen_all(m1,m2,y,kelas,kosong){
+	var class_bor = FusionCharts("class_borid");
+	var class_avlos = FusionCharts("class_avlosid");
+	var class_toi = FusionCharts("class_toiid");
+	var class_bto = FusionCharts("class_btoid");
+	var class_ndr = FusionCharts("class_ndrid");
+	var class_gdr = FusionCharts("class_gdrid");
+	if(kosong=='t'){
+		class_bor.setDataXML("<chart></chart>");
+		class_avlos.setDataXML("<chart></chart>");
+		class_toi.setDataXML("<chart></chart>");
+		class_bto.setDataXML("<chart></chart>");
+		class_ndr.setDataXML("<chart></chart>");
+		class_gdr.setDataXML("<chart></chart>");
+	}else{
+	//$('#div_bor').html('<span class="progressbar"></span>');
+		$.post('?mod=dash_jkp_rawat_inap&cmd=cariborlostoi',{m1:m1,m2:m2,y:y,kelas:kelas },
+			function(data) {
+				var hasil = $.evalJSON(data);
+				if(hasil[0].status=='1'){
+					class_bor.setDataXML(hasil[1].bor);
+					class_avlos.setDataXML(hasil[1].avlos);
+					class_toi.setDataXML(hasil[1].toi);
+					class_bto.setDataXML(hasil[1].bto);
+					class_ndr.setDataXML(hasil[1].ndr);
+					class_gdr.setDataXML(hasil[1].gdr);
+				}
+			}
+		);
+	}	
+	FusionCharts.printManager.enabled(true);
+}
+
+gen_all({m1},{m1},{y},'{kelas}','f');
+
+
+//tombol2 klik ============================================================
+function tampilchart(kirimval){
+	m1 = $('#m1').val();
+	m2 = $('#m1').val();
+	thn  = $('#y').val();
+	kelas = $('#hcid').val();
+	upgen_all(m1,m2,thn,kelas,'f');
+}
+
+
+FusionCharts.addEventListener (
+FusionChartsEvents.PrintReadyStateChange ,
+function (identifier, parameter) {
+	if(parameter.ready) {
+		//alert("Chart is now ready for printing.");
+	}
+});
+</script>
+<!-- END dash_jkp_ranap.html -->

@@ -1,0 +1,66 @@
+<!-- start user_list_print --> 
+<script type="text/javascript">
+	function to_xls(){
+		window.location.replace(document.URL+'&xls=t');
+	}
+</script>
+<div id="functions">
+    <ul>
+        <li><a href="#" onClick="window.print();">Print</a></li>
+        <li><a href="#" onClick="window.close();">Close</a></li>
+        <li><a href="#" onClick="to_xls();">Excel</a></li>
+    </ul>
+</div>
+<div id="previews">
+	<div class="listing">
+		<header>
+			<h2>List User Akses : {VGROUPNAME}</h2>
+			<h3>Dicetak pada  : {date}</h3>
+		</header>
+		<br>
+		<table width="100%" class="bdr1 pad">
+			<thead>
+				<tr>
+					<th width="2%">
+						No
+					</th>
+					<th width="15%">
+						Login ID
+					</th>
+					<th width="20%">
+						{Nama_Asli}
+					</th>
+					<th width="40%">
+						Group
+					</th>
+					<th>
+						Password
+					</th>
+				</tr>
+			</thead>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tbody>
+				<tr>
+					<td align="center">
+						{VNO}
+					</td>
+					<td style="text-transform: none !important;">
+						{VNORM}
+					</td>
+					<td align="left">
+						{NAMA} {NAMA2}
+					</td>
+					<td align="left">
+						{VGROUP}
+					</td>
+					<td>
+				        
+					</td>
+				</tr>
+			</tbody>
+			<!-- END DYNAMIC BLOCK: row -->
+		</table>
+	</div>
+</div>
+<!-- end user_list_print -->
+

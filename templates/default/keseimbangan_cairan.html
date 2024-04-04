@@ -1,0 +1,119 @@
+<!-- start keseimbangan_cairan.html -->
+<script type="text/javascript">
+function printPreview(){
+    var data ='';
+    //data = $(this).attr('pid').val();
+    //alert(data);
+    data = data+'&d='+document.getElementById('d').value;
+    data = data+'&m='+document.getElementById('m').value;
+    data = data+'&y='+document.getElementById('y').value;
+    data = data+'&pid={VPID}&regpid={VREGPID}';
+    data = data+'&is_print=t';
+    //alert(data);
+    popFullScreen('?mod=print_data_capter&cmd=patient_keseimbangan_cairan'+data,'Window1','menubar=no,,,toolbar=no');
+}
+</script>
+<form action="" method="GET" name="frm">
+ <input type="hidden" name="mod" value="patient_keseimbangan_cairan">
+ <input type="hidden" name="pid" value="{VPID}">
+ <input type="hidden" name="regpid" value="{VREGPID}">
+<table width="100%">
+  <tr>
+    <td class="label" width="10%">{Tanggal}
+    </td>
+    <td>
+    {TGL}
+    <input type="submit" name="Submit"  value="{CARI}" /> &nbsp;<input type="button" value=" &nbsp; Print Preview &nbsp; " onclick="printPreview();" /></td>
+  </tr>
+</table>
+</form>
+<div class="listing">
+<div class="listwrap">
+<table width="1500" id="scrolled">
+  <thead>
+  <tr>
+    <th width="6%" rowspan="3" align="center" >{JAM}</th>
+    <th colspan="2" >{INTAKE}</th>
+    <th colspan="4" >{OUTPUT}</th>
+    <th colspan="9" >PARENTERAL</th>
+    <th width="10%" rowspan="3" align="center" >{Keseimbangan Cairan}</th>
+    <th width="10%" rowspan="3" align="center" >{Keterangan dan Nama Perawat} </th>
+  </tr>
+  
+  <tr>
+    <th width="5%" rowspan="2" align="center" >{M<br>I<br>N<br>U<br>M}</th>
+    <th width="5%" rowspan="2" align="center" >{S<br>O<br>N<br>D<br>E}</th>
+    <th width="5%" rowspan="2" align="center" >{U<br>R<br>I<br>N}</th>
+    <th width="5%" rowspan="2" align="center" >{D<br>R<br>A<br>I<br>N}</th>
+    <th width="5%" rowspan="2" align="center" >{M<br>U<br>N<br>T<br>A<br>H}</th>
+    <th width="5%" rowspan="2" align="center" >{I<br>W<br>L}</th>
+    <th colspan="3" >{CAIRAN}</th>
+    <th colspan="3" >{CAIRAN}</th>
+    <th colspan="3" >{CAIRAN}</th>
+  </tr>
+  <tr>
+    <th width="5%" height="79" >R</th>
+    <th width="5%" >T</th>
+    <th width="5%" >M</th>
+    <th width="5%" >R</th>
+    <th width="5%" >T</th>
+    <th width="5%" >M</th>
+    <th width="5%" >R</th>
+    <th width="5%" >T</th>
+    <th width="5%" >M</th>
+  </tr>
+  </thead>
+  <tbody>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+    <td align="center"><a href="?mod=pilih_jam&regpid={VREGPID}&pid={VPID}&tgl={VTGL}&jam={JAM}" onclick="NewWindow(this.href,'select_formula',600,700,'yes');return false;">{VJAM}</a></td>
+    <td align="center" nowrap="nowrap" >{I1}</td>
+    <td align="center" nowrap="nowrap" >{I2}</td>
+    <td align="center" nowrap="nowrap" >{O1}</td>
+    <td align="center" nowrap="nowrap" >{O2}</td>
+    <td align="center" nowrap="nowrap" >{O3}</td>
+    <td align="center" nowrap="nowrap" >{O4}</td>
+    <td align="center" nowrap="nowrap" >{IC1}</td>
+    <td align="center" nowrap="nowrap" >{IC2}</td>
+    <td align="center" nowrap="nowrap" >{IC3}</td>
+    <td align="center" nowrap="nowrap" >{IIC1}</td>
+    <td align="center" nowrap="nowrap" >{IIC2}
+    <td align="center" nowrap="nowrap" >{IIC3}</td>
+    <td align="center" nowrap="nowrap" >{IIIC1}</td>
+    <td align="center" nowrap="nowrap" >{IIIC2}</td>
+    <td align="center" nowrap="nowrap" >{IIIC3}</td>
+    <td align="center">{McDonald}</td>
+    <td>{KET}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  </tbody>
+  <tfoot>
+  <tr>
+    <td><i>{Total}</i></td>
+    <td align="center" nowrap="nowrap" >{I0}</td>
+    <td align="center" nowrap="nowrap" >{I1}</td>
+    <td align="center" nowrap="nowrap" >{I2}</td>
+    <td align="center" nowrap="nowrap" >{I3}</td>
+    <td align="center" nowrap="nowrap" >{I4}</td>
+    <td align="center" nowrap="nowrap" >{I5}</td>
+    <td align="center" nowrap="nowrap" >{I6}</td>
+    <td align="center" nowrap="nowrap" >{I7}</td>
+    <td align="center" nowrap="nowrap" >{I8}</td>
+    <td align="center" nowrap="nowrap" >{I9}</td>
+    <td align="center" nowrap="nowrap" >{I10} </td>
+    <td align="center" nowrap="nowrap" >{I11}</td>
+    <td align="center" nowrap="nowrap" >{I12}</td>
+    <td align="center" nowrap="nowrap" >{I13}</td>
+    <td align="center" nowrap="nowrap" >{I14}</td>
+    <td align="center">{KFC}</td>
+    <td></td>
+  </tr>
+  </tfoot>
+</table>
+</div>
+</div>
+<script type="text/javascript">
+	if(typeof tableScroll == 'function'){tableScroll('scrolled');}
+</script>
+{GRAFIK MA MEN}
+<!-- end keseimbangan_cairan.html -->

@@ -1,0 +1,43 @@
+<!-- START crm.concern_category_add_edit.html -->
+<script language="javascript">
+function do_submit_form(frm)
+		{
+            if (!checkBlankText(frm.name)) return false;
+
+		  
+			if (confirm('Save Data ?')) frm.submit();
+		}
+</script>
+
+<center>
+<h1>{TITLE}</h1>
+</center>
+<form method="POST" name="frm" id="frm" action="{HREFADD_ACT}" style="width: 500px; margin: 0 auto 10px auto;" class="forms">
+    <div class="padding-10 form-bg cls-insurance">
+    <input type="hidden" name="ctd_id" value="{VCTD_ID}" />
+
+    <fieldset>
+    	<fieldset>
+    		<div>
+    			<label>{TYPE}</label>
+    			{CB_TYPE}
+    		</div>
+    	</fieldset>
+
+    	<fieldset>
+    		<div>
+    			<label>{NAME}</label>
+    			<input type="text"  id="name" name="name" value="{VNAME}" size="40" />
+    		</div>
+    	</fieldset>
+    </fieldset>
+	</div>
+	<footer>
+    <input type="button" name="Submit" class="btn btn-primary" value="{SAVE}" onclick="do_submit_form(frm)"/>
+    <input type="button" name="Cancel" class="btn btn-primary" value="{CANCEL}" onclick="window.location='{HREF}';" />
+    </footer>
+</form>  
+
+<!-- END crm.concern_category_add_edit.html -->
+
+

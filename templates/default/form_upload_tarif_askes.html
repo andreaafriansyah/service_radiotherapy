@@ -1,0 +1,43 @@
+<!-- start form_upload_tarif_askes.html -->
+<script language="JavaScript">
+var count = 0;
+function plwait()
+{
+	obj1 = document.getElementById('frm');
+	obj2 = document.getElementById('msg');
+
+	obj1.style.visibility = "hidden";
+	obj1.style.display = "none";
+	obj2.style.visibility = "";
+	obj2.style.display = "";
+	
+	updating(obj2); // disini terjadi sebuah looping
+	obj1.submit();
+}
+function updating(obj2)
+{
+	count++;
+	obj2.innerHTML = obj2.innerHTML + ".";
+	if(count < 60)
+	{
+		setTimeout("updating(obj2);", 200);
+	}
+}
+</script>
+<h1>Upload File {untuk} Update {Tarif_Askes}</h1>
+<form name="frm" id="frm" method="post" action="?mod=upload_askes&cmd=act_upload&{SID}" enctype="multipart/form-data" style="width: 500px;" class="centered">
+  <table width="100%">
+    <tr> 
+      <td width="30%" class="label">
+      File
+      </td>
+      <td>
+        <input name="file" type="file" size="40" >
+        (*.CSV)</td>
+    </tr>
+  </table>
+  <input type="button" name="Button" value="{Simpan}"  onClick="plwait();"> 
+	<input type="reset" name="Reset" value="Reset" >
+</form>
+<div id="msg" style="display:none; visibility:hidden;">Please Wait</div>
+<!-- end form_upload_tarif_askes.html -->

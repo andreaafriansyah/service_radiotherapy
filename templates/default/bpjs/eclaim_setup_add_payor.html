@@ -1,0 +1,37 @@
+<!-- start ecalim_setup_add_payor.html -->
+<style type="text/css">
+    #form {
+        width: 50%;
+        margin: auto;
+    }
+</style>
+<div class="general-container">
+    <form id="form" class="forms" name="form" action="index.php?mod=verifikasi_bpjs_new&cmd=add_edit_payor_act" method="POST">
+        <input type="hidden" value="{EPID}" name="epid" />
+        <header>Data Kunjungan Peserta</header>
+        <div class="form-bg padding-10">
+            <fieldset class="thd">
+                <div>
+                    <label class="float-fix">Payor Id</label>
+                    <input name="payorid" type="text" value="{PAYORID}" />
+                </div>
+            </fieldset>
+            <fieldset class="thd">
+                <div>
+                    <label class="float-fix">Payor Code</label>
+                    <input name="payorcode" type="text" value="{PAYORCODE}" />
+                </div>
+            </fieldset>
+            <fieldset class="thd">
+                <div>
+                    <label class="float-fix">Status</label>
+                    <input name="status" type="checkbox" value="1" {CH}/>
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <input class="btn btn-primary" type="submit" value="Simpan"/>
+        </footer>
+    </form>
+</div>
+<!-- end ecalim_setup_add_payor.html -->

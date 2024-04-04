@@ -1,0 +1,44 @@
+<!-- start crm_pricelist_excel -->
+<h1>{TITLE}</h1>
+<div class="listing">
+<table width="100%">
+	<thead>
+	<tr> 
+      <th width="10%" rowspan="2" align="center">{NO}</th>
+   	  <th width="8%" rowspan="2" align="center">{KODE}</th>
+   	  <th rowspan="2" align="center">{NAMA}</th>
+      <th rowspan="2" align="center">{KLINIK}</th>	    	
+   	  <th colspan="{COLS}" align="center">{TYPE}</th>
+	</tr>
+    <tr> 
+    	<!-- BEGIN DYNAMIC BLOCK: subtype -->
+    		<th align="center" width="8%">{SUBTYPE}</th>    	
+    	<!-- END DYNAMIC BLOCK: subtype -->
+	</tr>
+    </thead>
+    <tbody>
+	
+	
+	<!-- BEGIN DYNAMIC BLOCK: poly -->
+	<tr>	
+		<td colspan="{COLS2}">{POLY_NAME}</td>
+	</tr>
+	<!-- BEGIN DYNAMIC BLOCK: subpoly -->
+	<tr>	
+		<td>{VNO}</td>
+		<td>{VKODE}</td>
+		<td>{VNAMATDK}</td>
+        <td>{VKLINIK}</td>
+		<td align="right">{VTOTAL}&nbsp;</td>
+	</tr>
+	<!-- END DYNAMIC BLOCK: subpoly -->	
+	<!-- END DYNAMIC BLOCK: poly -->
+    </tbody>
+    <tfoot>
+    	<tr>
+        	<td colspan="5"></td>
+        </tr>
+    </tfoot>
+</table>
+</div>
+<!-- end crm_pricelist_excel -->

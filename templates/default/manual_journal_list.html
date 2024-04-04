@@ -1,0 +1,71 @@
+<!-- start manual_journal_list -->
+<script>
+		$(document).ready(function() {
+			$('form#frm').submit(function() {
+				if($('[name="output"]:checked').val()== "xls") {
+					$('[name="mod"]').val("accounting_noheader");
+				} else {
+					$('[name="mod"]').val($('#from').val());
+				}
+			});
+		});
+	</script>
+<div class="general-container">
+
+	{search_by_date} 
+
+	<table width="100%" class="typ1 strp">
+		<thead>
+			<tr>
+				<th width="5%" style="text-align: center;">
+					No.
+				</th>
+				<th width="10%">
+					Tgl. Posting
+			  </th>
+				<th width="10%">
+					No. Dokumen
+					 
+			  </th>
+			  <th width="10%">
+					Kode Voucher 
+			  </th>
+				<th>
+					Keterangan
+				</th>
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr bgcolor="#{ROWC}">
+				<td class="{VRC}" align="center">
+					{VNO}
+				</td>
+				<td class="{VRC">
+					<b>{VDATE}</b>
+					 <span>{VIDATE}</span>
+				</td>
+				<td class="{VRC}" nowrap>
+					{VCAW}<b>{VID}</b>
+				</td>
+				<td class="{VRC}">
+					{VVOUCHER}
+				</td>
+				<td class="{VRC}">
+					{VDET}
+				</td>
+				{VTDET}
+			</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+	    <tfoot>
+	        <tr>
+	            <td colspan="4">
+	            {PREVNEXT}
+	            </td>
+	        </tr>
+	    </tfoot>
+	</table>
+
+</div>
+<!-- end manual_journal_list -->

@@ -1,0 +1,216 @@
+<!-- start laporan_operasi_resume -->
+<form name="frm" id="frm" action="?mod=dok_keperawatan_frame&cmd=laporan_operasi_act&cmd_to={v_cmd_to}" method="post">
+<input name="regpid" type="hidden" value="{vregpid}" />
+<input name="pid" type="hidden" value="{vpid}" />
+<table width="100%"  align="center"   >
+  <tr> 
+    <td colspan="4" >Procedure / Intraoperative Findings</td>
+  </tr>
+  <tr> 
+    <td>Bladder catheterised</td>
+    <td><input type="radio" name="rb_bladder_catheterised" {text_mode} value="y" {vrb_bladder_catheterised_y} disabled="disabled">
+      Yes 
+      <input type="radio" name="rb_bladder_catheterised" {text_mode} value="n" {vrb_bladder_catheterised_n} disabled="disabled">
+      No </td>
+    <td>Bladder</td>
+    <td><input name="bladder" type="text" {text_mode} value="{vbladder}"  disabled="disabled"></td>
+  </tr>
+  <tr> 
+    <td>Skin Incision</td>
+    <td><input name="c_skin_inc_pfannensteil" type="checkbox" {text_mode} id="c_skin_inc_pfannensteil" value="1" {vc_skin_inc_pfannensteil} disabled="disabled">
+      Pfannensteil 
+      <input name="c_skin_inc_midline" type="checkbox" {text_mode} id="c_skin_inc_midline" value="1" {vc_skin_inc_midline} disabled="disabled">
+      Midline<br> </td>
+    <td>Bowels/Pelvis</td>
+    <td><input name="bowels" type="text" {text_mode} id="bowels" value="{vbowels}"  disabled="disabled"></td>
+  </tr>
+  <tr> 
+    <td>Uterus</td>
+    <td><input name="c_uterus" type="checkbox" disabled="disabled" id="c_uterus" {text_mode} value="1" {vc_uterus} onclick="if(this.checked) { frm.uterus.value='Uterus Normal'; } else { frm.uterus.value='&nbsp;'; }">
+      Normal 
+      <input name="uterus" type="text" id="uterus" value="{vuterus}" disabled ></td>
+    <td>Complication</td>
+    <td><input name="c_complication" type="checkbox" disabled="disabled" id="c_complication" {text_mode} value="1" {vc_complication}>
+      Nil 
+      <input name="complication_nil" type="text" id="complication_nil" {text_mode} value="{complication_nil}"  disabled="disabled"></td>
+  </tr>
+  <tr> 
+    <td>Fallopian tubes</td>
+    <td><input name="c_fallopian_tubes" type="checkbox" disabled="disabled" {text_mode} id="c_fallopian_tubes" value="1" {vc_fallopian_tubes} onclick="if(this.checked) { frm.fallopian_tubes.value='Fallopian Normal'; } else { frm.fallopian_tubes.value='&nbsp;'; }">
+      Normal 
+      <input name="fallopian_tubes" type="text"  disabled="disabled" {text_mode} id="fallopian_tubes" value="{vfallopian_tubes}"></td>
+    <td>Estimated Blood loss</td>
+    <td><input name="estimated_blood_loss_mls" type="text"  disabled="disabled" {text_mode} id="estimated_blood_loss_mls" value="{estimated_blood_loss_mls}">
+      mls </td>
+  </tr>
+  <tr> 
+    <td>Ovaries</td>
+    <td><input name="c_ovaries" type="checkbox" disabled="disabled" {text_mode} id="c_ovaries" value="1" {vc_ovaries} onclick="if(this.checked) { frm.ovaries.value='Ovaries Normal'; } else { frm.ovaries.value='&nbsp;'; }">
+      Normal 
+      <input name="ovaries" type="text"  disabled="disabled" {text_mode} id="ovaries" value="{vovaries}"></td>
+    <td>Bilateral tubal ligation</td>
+    <td><input name="c_bilateral_tubal_ligation" type="checkbox" disabled="disabled" {text_mode} id="c_bilateral_tubal_ligation" value="1" {vc_bilateral_tubal_ligation}>
+      Yes, Performed</td>
+  </tr>
+  <tr> 
+    <td>Fetus</td>
+    <td><input name="c_fetus_cephalic" type="checkbox" disabled="disabled" {text_mode} id="c_fetus_cephalic" value="1" {vc_fetus_cephalic}>
+      Cephalic 
+      <input name="c_fetus_breech" type="checkbox" disabled="disabled" {text_mode} id="c_fetus_breech" value="1" {vc_fetus_breech}>
+      Breech 
+      <input name="c_fetus_transverse" type="checkbox" disabled="disabled" {text_mode} id="c_fetus_transverse" value="1" {vc_fetus_transverse}>
+      Transverse </td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+  </tr>
+  <tr> 
+    <td>Delivered by</td>
+    <td><input name="c_delivered_by_fundal_pressure" type="checkbox" disabled="disabled" {text_mode} id="c_delivered_by_fundal_pressure" value="1" {vc_delivered_by_fundal_pressure}>
+      Fundal Pressure 
+      <input name="c_delivered_by_fundal_forceps" type="checkbox" disabled="disabled" id="c_delivered_by_fundal_forceps" {text_mode} value="1" {vc_delivered_by_fundal_forceps}>
+      Forceps 
+      <input name="c_delivered_by_fundal_breech_extraction" type="checkbox" disabled="disabled" {text_mode} id="c_delivered_by_fundal_breech_extraction" value="1" {vc_delivered_by_fundal_breech_extraction}>
+      Breech extraction 
+      <input name="c_delivered_by_fundal_vacuum" type="checkbox" disabled="disabled" {text_mode} id="c_delivered_by_fundal_vacuum" value="1" {vc_delivered_by_fundal_vacuum}>
+      Vacuum</td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+  </tr>
+  <tr> 
+    <td>Baby  </td>
+    <td colspan="3">Weight
+      <input name="baby_body_weight" type="text" disabled id="baby_body_weight" value="{vbaby_body_weight}" size="5" />
+      gram, &nbsp;&nbsp; Length 
+        <input name="baby_body_length" type="text" disabled id="baby_body_length" value="{vbaby_body_length}" size="5" />
+      Cm, &nbsp;&nbsp; Head Circumference
+      <input name="baby_body_lkpl" type="text" disabled id="baby_body_lkpl" value="{vbaby_body_lkpl}" size="5" />
+      Cm, &nbsp;&nbsp; Chest Circumference
+      <input name="baby_body_ldada" type="text" disabled id="baby_body_ldada" value="{vbaby_body_ldada}" size="5" />
+      Cm, &nbsp;&nbsp; Apgar Score 
+      <input name="apgar_score_1" type="text"  disabled="disabled" {text_mode} id="apgar_score_1" value="{apgar_score_1}" />
+      1 Minutes,	  &nbsp;&nbsp; Apgar Score 
+      <input name="apgar_score_5" type="text"  disabled="disabled" {text_mode} id="apgar_score_5" value="{apgar_score_5}" />
+      5 Minutes,	  &nbsp;&nbsp; Apgar Score 
+      <input name="apgar_score_10" type="text"  disabled="disabled" {text_mode} id="apgar_score_10" value="{apgar_score_10}" />
+      10 Minutes	  &nbsp;&nbsp; Gender
+	  <input type="checkbox" disabled="disabled" name="baby_gender" {text_mode} value="m" {vbaby_gender_m}>
+      Male 
+      <input type="checkbox" disabled="disabled" name="baby_gender" {text_mode} value="f" {vbaby_gender_f}>
+      Female 
+	  </td>
+  </tr>
+  <tr> 
+    <td>Liquor</td>
+    <td colspan="3"><input name="c_liquor_clear" type="checkbox" disabled="disabled" {text_mode} id="c_liquor_clear" value="1" {vc_liquor_clear}>
+      Clear &nbsp;&nbsp; <input name="c_liquor_meconium" type="checkbox" disabled="disabled" {text_mode} id="c_liquor_meconium" value="1" {vc_liquor_meconium}>
+      Meconium stained minimal &nbsp;&nbsp; <input name="c_liquor_moderate" type="checkbox" disabled="disabled" {text_mode} id="c_liquor_moderate" value="1" {vc_liquor_moderate}>
+      Moderate &nbsp;&nbsp; <input name="c_liquor_thick" type="checkbox" disabled="disabled" {text_mode} id="c_liquor_thick" value="1" {vc_liquor_thick}>
+      Thick</td>
+    </tr>
+  <tr> 
+    <td>Placenta</td>
+    <td colspan="3">Upper segment 
+      <input name="c_placenta_upper_segment_ant" type="checkbox" disabled="disabled" {text_mode} id="c_placenta_upper_segment_ant" value="1" {vc_placenta_upper_segment_ant}>
+      Ant 
+      <input name="c_placenta_upper_segment_post" type="checkbox" disabled="disabled" {text_mode} id="c_placenta_upper_segment_post" value="1" {vc_placenta_upper_segment_post}>
+      Post &nbsp;&nbsp; Praevia 
+      <input name="c_placenta_praevia_ant" type="checkbox" disabled="disabled" {text_mode} id="c_placenta_praevia_ant" value="1" {vc_placenta_praevia_ant}>
+      Ant 
+      <input name="c_placenta_praevia_post" type="checkbox" disabled="disabled" {text_mode} id="c_placenta_praevia_post" value="1" {vc_placenta_praevia_post}>      Post &nbsp;&nbsp; Type 
+      <input name="placenta_type" type="text"  disabled="disabled" {text_mode} id="placenta_type" value="{placenta_type}"></td>
+    </tr>
+  <tr> 
+    <td colspan="2">Dr 
+      : {Dr_procedure} </td>
+    <td colspan="2">Signature 
+      <input name="procedure_signature" type="text"  disabled="disabled" {text_mode} id="procedure_signature" value="{procedure_signature}"></td>
+  </tr>
+  <tr> 
+    <td colspan="4">&nbsp;</td>
+  </tr>
+  <tr> 
+    <td colspan="4" >Closure</td>
+  </tr>
+  <tr> 
+    <td>Uterus</td>
+    <td><input type="checkbox" disabled="disabled" name="r_uterus" {text_mode} value="1" {vr_uterus_1}>
+      1 
+      <input type="checkbox" disabled="disabled" name="r_uterus" {text_mode} value="2" {vr_uterus_2}>
+      2 layers 
+      <input name="c_uterus_monovryl" type="checkbox" disabled="disabled" {text_mode} id="c_uterus_monovryl" value="1" {vc_uterus_monovryl}>
+      Monocryl 
+      <input name="c_uterus_vicryl" type="checkbox" disabled="disabled" {text_mode} id="c_uterus_vicryl" value="1" {vc_uterus_vicryl}>
+      Vicryl 
+      <input name="c_uterus_chromil" type="checkbox" disabled="disabled" {text_mode} id="c_uterus_chromil" value="1" {vc_uterus_chromil}>
+      Chromil </td>
+    <td align="right">size</td>
+    <td><input name="uterus_size" type="text"  disabled="disabled" {text_mode} id="uterus_size" value="{vuterus_size}"></td>
+  </tr>
+  <tr> 
+    <td>Peritoneu</td>
+    <td><input name="c_peritoneu_not_closed" type="checkbox" disabled="disabled" {text_mode} id="c_peritoneu_not_closed" value="1" {vc_peritoneu_not_closed}>
+      Not Closed <input name="c_peritoneu_closed" type="checkbox" disabled="disabled" {text_mode} id="c_peritoneu_closed" value="1" {vc_peritoneu_closed}>
+      Closed With</td>
+    <td align="right">&nbsp;</td>
+    <td><input name="peritoneu" type="text"  disabled="disabled" {text_mode} id="peritoneu" value="{vperitoneu}"></td>
+  </tr>
+  <tr> 
+    <td>Rectus sheath</td>
+    <td><input name="c_rectus_sheath_monocryl" type="checkbox" disabled="disabled" {text_mode} id="c_rectus_sheath_monocryl" value="1" {vc_rectus_sheath_monocryl}>
+      Monocryl <input name="c_rectus_sheath_vicryl" type="checkbox" disabled="disabled" {text_mode} id="c_rectus_sheath_vicryl" value="1" {vc_rectus_sheath_vicryl}>
+      Vicryl <input name="c_rectus_sheath_cromit" type="checkbox" disabled="disabled" {text_mode} id="c_rectus_sheath_cromit" value="1" {vc_rectus_sheath_cromit}>
+      Cromit </td>
+    <td align="right">size</td>
+    <td><input name="rectus_sheath_size" type="text"  disabled="disabled" {text_mode} id="rectus_sheath_size" value="{vrectus_sheath_size}"></td>
+  </tr>
+  <tr> 
+    <td>Subcutaneous fat</td>
+    <td><input name="c_subcutaneous_fat_monocryl" type="checkbox" disabled="disabled" {text_mode} id="c_subcutaneous_fat_monocryl" value="1" {vc_subcutaneous_fat_monocryl}>
+      Monocryl 
+      <input name="c_subcutaneous_fat_vicryl" type="checkbox" disabled="disabled" {text_mode} id="c_subcutaneous_fat_vicryl" value="1" {vc_subcutaneous_fat_vicryl}>
+      Vicryl 
+      <input name="c_subcutaneous_fat_catgut" type="checkbox" disabled="disabled" {text_mode} id="c_subcutaneous_fat_catgut" value="1" {vc_subcutaneous_fat_catgut}>
+      Catgut</td>
+    <td align="right">size</td>
+    <td><input name="subcutaneous" type="text"  disabled="disabled" {text_mode} id="subcutaneous" value="{vsubcutaneous_size}"></td>
+  </tr>
+  <tr> 
+    <td>Skin</td>
+    <td><input name="c_skin_monocryl" type="checkbox" disabled="disabled" {text_mode} id="c_skin_monocryl" value="1" {vc_skin_monocryl}>
+      Monocryl 
+      <input name="c_skin_vicryl" type="checkbox" disabled="disabled" {text_mode} id="c_skin_vicryl" value="1" {vc_skin_vicryl}>
+      Vicryl</td>
+    <td align="right">size</td>
+    <td><input name="skin_size" type="text"  disabled="disabled" id="skin_size" {text_mode} value="{vskin_size}"> <input name="c_skin_stapler" type="checkbox" disabled="disabled" {text_mode} id="c_skin_stapler" value="1" {vc_skin_stapler}>
+      Stapler </td>
+  </tr>
+  <tr> 
+    <td colspan="2">Dr 
+      : {Dr_closure} </td>
+    <td colspan="2">Signature 
+      <input name="closure_signature" type="text"  disabled="disabled" {text_mode} id="closure_signature" value="{closure_signature}"></td>
+  </tr>
+  <tr> 
+    <td colspan="4">&nbsp;</td>
+  </tr>
+  <tr> 
+    <td colspan="4" >Postoperative management</td>
+  </tr>
+  <tr> 
+    <td colspan="4"><textarea name="postoperative_management_description" rows="4"  disabled="disabled" {text_mode} id="postoperative_management_description" style="width:90%;">{vpostoperative_management_description}</textarea></td>
+  </tr>
+  <tr> 
+    <td colspan="2">Dr 
+      : <span >{Dr_Postoperative_management}</span> </td>
+    <td colspan="2">Signature 
+      <input name="postoperative_management_signature" type="text"  disabled="disabled" {text_mode} id="postoperative_management_signature" value="{postoperative_management_signature}"></td>
+  </tr>
+  <tr> 
+    <td colspan="4">{VOKNOTE}</td>
+  </tr>
+
+ 
+ 
+</table>
+</form>
+<!-- end laporan_operasi_resume -->

@@ -1,0 +1,17 @@
+<?xml version="1.0"?>
+<layout>
+<top>
+  <part type="graphical" name="user" sub="auth" />
+  <part type="graphical" name="doctor_point" sub="view_module_name" />
+  <part type="graphical" name="keuangan" sub="keuangan_menu" />
+  <!--
+  <part type="graphical" name="doctor_point" sub="doctor_point_menu" />
+  -->
+</top>
+<mid>
+  <part type="graphical" name="doctor_point" sub="controller" />
+</mid>
+<low>
+<part type="graphical" name="blank" sub="blank" />
+</low>
+</layout>

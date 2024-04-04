@@ -1,0 +1,55 @@
+<!-- start pengeleuaran_add_edit.html -->
+<script language="JavaScript">
+function check_frm()
+{
+	if(!checkBlank(frm.penerima)) return false;
+	if(!checkBlank(frm.kepentingan)) return false;
+	if(!checkBlankAndNumber(frm.jumlah)) return false;
+
+	return true;
+}
+</script>
+<h1>{TITLE}</h1>
+<h3>{TITLE_F}</h3>
+<form name="frm" id="frm" method="post" action="{ACTION}" onsubmit="return check_frm()">
+	<table width="100%" align="center">
+	<tr>
+		<td class="label">{NO_KPID}</td><td>
+			{VNO_KPID}
+		</td>
+		<td class="label">{PETUGAS}</td><td>
+			{VPETUGAS}
+		</td>
+		<td class="label">{TANGGAL}</td><td>
+			<select name="dd" id="dd">
+				 {DD}
+			</select>
+			<select name="mm" id="mm">
+				 {MM}
+			</select>
+			<select name="yy" id="yy">
+				 {YY}
+			</select>
+		</td>
+	</tr>
+	<tr>
+		<td class="label">{PENERIMA}</td><td>
+			{VPEMINJAM}
+		</td>
+		<td class="label">{PENERIMA} Department</td><td>
+			{VDEPARTMENT}
+		</td>
+		<td class="label">{JUMLAH}</td><td>
+			<input name="jumlah" type="text" id="jumlah" value="{VJUMLAH}" />
+		</td>
+	</tr>
+	<tr>
+		<td class="label">{KEPENTINGAN}</td><td colspan="5">
+			<textarea name="kepentingan" cols="50" rows="2" id="kepentingan" style="width: 100%;">{VKEPENTINGAN}</textarea>
+		</td>
+	</tr>
+	</table>
+	<input type="submit" name="Submit" value="{SAVE}">
+	<input name="button" type="button" onclick="history.go(-1);" value="{CLOSE}">
+</form>
+<!-- end pengeleuaran_add_edit.html -->

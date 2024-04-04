@@ -1,0 +1,65 @@
+
+<div class="general-container">
+<form method="get" name="form1" id="form1" style="width: 600px; margin: 10px auto;" class="forms">
+<input type="hidden" name="mod" value="finance_ap_noheader">
+<input type="hidden" name="cmd" value="pilih_po_cicilan">
+<input type="hidden" name="coid" id="coid" value="{coid}">
+		<header>{{List Of Cicilan}}</header>
+<table width="100%">
+<tr>
+	<td class="label">Nomor PO</td>
+	<td><input type="text" name="nomor_po" id="nomor_po" value="{nomor_po}"></td>	
+</tr>
+</table>
+<input type="submit" class="btn btn-primary" value="Cari">
+<input type="button" class="btn btn-default" value="Tutup" onclick="window.close();">
+</form>
+</div>
+<div class="general-container">
+	<table width="100%" class="typ1 strp">
+		<thead>
+		<tr>
+			<th>Tgl PO</th>
+			<th>Nomor PO</th>
+			<th>Keterangan</th>
+			<th>Currency</th>
+			<th>Nominal</th>
+			<th>{{Sisa}}</th>
+			<th width="1%">&nbsp;</th>
+		</tr>
+		</thead>
+		<tbody>
+		<!-- BEGIN DYNAMIC BLOCK: row -->
+		<tr>
+			<td>{vtgl_po}</td>
+			<td>{vnomor_po}</td>
+			<td>{vketerangan}</td>
+			<td>{curr}</td>
+			<td align="right">{vnominal}</td>
+			<td align="right">{vsisa}</td>
+			<td>
+				<input type="button" class="btn btn-small btn-primary" name="pilih[]" id="pilih{id}" value="Pilih" onclick="pilih_po('{vnomor_po}','{gcid}','{curr_rate}','{curr}','{vnominal}','{vsisa}','{vcicilan_ke}');">
+			</td>
+		</tr>
+		<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+		<tfoot>
+			<tr><td colspan="7" class="paging">{PREVNEXT}</td></tr>
+		</tfoot>
+	</table>
+</div>
+<script type="text/javascript">
+	
+	function pilih_po(kode_po, gcid, curr_rate, curr, nominal, sisa, cicilan_ke){
+
+		window.opener.document.getElementById('kode_po').value = kode_po;
+		window.opener.document.getElementById('gcid').value = gcid;
+		window.opener.document.getElementById('curr_rate').value = curr_rate;
+		window.opener.document.getElementById('view_curr').innerHTML = curr;
+		window.opener.document.getElementById('total_po').value = nominal;
+		window.opener.document.getElementById('sisa').value = sisa;
+		window.opener.document.getElementById('cicilan_ke').value = cicilan_ke;
+
+		window.close();
+	}
+</script>

@@ -1,0 +1,108 @@
+<!-- start main -->
+<style>body{background:url('img/system/backgrounds/flowbg.png');background-repeat:no-repeat;background-size: cover;}</style>
+<div class="general-container" style="margin: 20px 15px;">
+
+    <div style="float: left; width: 70%;">
+        <div style="padding: 10px; margin: 5px;">
+            <div class="module_flow">
+                <span class="hospital">{RS_NAME_LONG}</span>
+                <span class="address">{RS ADDRESS}</span>
+                <span class="address">{RS CITY} - {RS PROVINSI}</span>
+                <span class="address">Phone : {RS PHONE}</span>
+                <br><br><br>
+                <span class="address" style="line-height: 1.5em;">
+                    <strong class="text-danger">*</strong> Jangan lupa untuk <strong class="text-danger">LOGOUT</strong> apabila telah selesai menggunakan aplikasi.<br>
+                    &nbsp;&nbsp;Apabila mengalami masalah dalam penggunaan, silahkan hubungi Administrator aplikasi / Departemen IT 
+                </span>
+
+                <br>
+                <span style="text-transform: uppercase; font-size: 9px;"> 
+                    <span style="display: block; margin-bottom: 5px; letter-spacing: 2px;">APLIKASI PENDUKUNG PRINTING :</span>
+										<a href="app_support/Firefox Setup 93.0.exe" style="text-decoration: none; color: #4275C5;">Firefox 93</a>
+                    <!--a href="app_support/AdbeRdr940_en_US.exe" style="text-decoration: none; color: #4275C5;">Adobe Acrobat</a> &nbsp; - &nbsp;
+                    <a href="app_support/bukabuka.bat" style="text-decoration: none; color: #4275C5;">File Bukabuka</a-->
+                </span>
+            </div>
+        </div>
+    </div>
+    <div style="float: left; width: 30%;">
+        <div class="card">
+            <div class="card-header">Notif</div>
+            <div class="card-content">
+                <ul class="noti">
+                    <!-- BEGIN DYNAMIC BLOCK: complain_it -->
+                    <li>
+                        <div>
+                            {VCOMPLAINSG}
+                            {VCOMPLAINBTN}
+                        </div>
+                    </li>
+                    <!-- END DYNAMIC BLOCK: complain_it -->
+
+                    <!-- BEGIN DYNAMIC BLOCK: row_discharge -->
+                    <li>
+                        <div>
+                            {VMSG}
+                            {VMSGLINK}
+                        </div>
+                    </li>
+                    <!-- END DYNAMIC BLOCK: row_discharge -->
+
+                    <!-- BEGIN DYNAMIC BLOCK: row_ar -->
+                    <li>
+                        <div>
+                            {VARMSG}
+                            {VARMSGLINK}
+                        </div>
+                    </li>
+                    <!-- END DYNAMIC BLOCK: row_ar -->
+
+                    <!-- BEGIN DYNAMIC BLOCK: row_ar_ap -->
+                    <li>
+                        <div>
+                            {VARAPSG}
+                            {VARAPSGLINK}
+                        </div>
+                    </li>
+                    <!-- END DYNAMIC BLOCK: row_ar_ap -->
+
+                    <!-- BEGIN DYNAMIC BLOCK: row_rm -->
+                    <li>
+                        <div>
+                            {VRMSG}
+                            {VRMSGLINK}
+                        </div>
+                    </li>
+                    <!-- END DYNAMIC BLOCK: row_rm -->
+
+                    <!-- BEGIN DYNAMIC BLOCK: row_notif_upj_bpjs -->
+                    <li>
+                        <div>
+                            {VNOTIF_UPJ_BPJS_MSG}
+                            {VNOTIF_UPJ_BPJS_GLINK}
+                        </div>
+                    </li>
+                    <!-- END DYNAMIC BLOCK: row_notif_upj_bpjs -->
+
+                    <!-- BEGIN DYNAMIC BLOCK: row_notif_upj_non_bpjs -->
+                    <li>
+                        <div>
+                            {VNOTIF_UPJ_NON_BPJS_MSG}
+                            {VNOTIF_UPJ_NON_BPJS_GLINK}
+                        </div>
+                    </li>
+                    <!-- END DYNAMIC BLOCK: row_notif_upj_non_bpjs -->
+
+                    <li>
+                        <div>
+                            {{Pasien di kelas titipan dan kelas permintaan asalnya telah tersedia.}} <a href="?mod=hotelservice_popup&cm&{sid}" onclick="NewWindow(this.href,0,700,400);return false;">Lihat Data</a>
+                        </div>
+                    </li>                    
+                </ul>
+            </div>
+            <div class="card-footer">&nbsp;</div>
+        </div>
+    </div>
+    
+</div>
+<!-- end main -->

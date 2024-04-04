@@ -1,0 +1,473 @@
+<!--start dok_keperawatan_pasca-->
+<script type="text/javascript">
+function cek_enable(me, obj)
+{
+	if (me.checked)
+	{
+		eval('frm.' + obj + '.disabled=false' );	
+	}
+	else
+	{
+		eval('frm.' + obj + '.disabled=true' );	
+	}
+}
+
+function rad_enable(me, obj)
+{
+		if (me.value == '1')
+		{
+			eval('frm.' + obj + '.disabled=false' );	
+		}
+		else
+		{
+			eval('frm.' + obj + '.disabled=true' );	
+		}
+}
+function rad_disable(me, obj)
+{
+		if (me.value == '0')
+		{
+			eval('frm.' + obj + '.disabled=false' );	
+		}
+		else
+		{
+			eval('frm.' + obj + '.disabled=true' );	
+		}
+}
+
+</script>
+
+<form name="frm" method="post" action="?mod=dok_keperawatan&cmd=act_save&regpid={REGPID}&cmd_to={v_cmd_to}&{SID}">
+  <div class="tableInfo" style="margin:0;">{Dokumen Keperawatan Pasca Operasi (diisi oleh Perawat Ruang Pemulihan)}</div>
+	<table width="100%"    >
+		<tr> 
+			<td height="35" colspan="5">
+				<table>
+					<tr>
+						<td>{Ruang Pemulihan} </td>
+						<td><input name="d_ruang_pemulihan" type="radio" value="1" {rad_d_ruang_pemulihan1}  {radio_mode} 
+								onclick= "rad_enable(this, 'd_ruang_pemulihan_masuk');
+													rad_enable(this, 'd_ruang_pemulihan_keluar');
+													rad_disable(this, 'd_ruang_pemulihan_tidak1');
+													rad_disable(this, 'd_ruang_pemulihan_tidak2');
+													rad_disable(this, 'd_ruang_pemulihan_tidak3');
+													rad_disable(this, 'd_ruang_pemulihan_ruang');
+													rad_disable(this, 'd_ruang_pemulihan_lain');"/> {Ya} </td>
+						<td> {Masuk Jam} <input name="d_ruang_pemulihan_masuk"  type="text" value="{v_d_ruang_pemulihan_masuk}" {dis_d_ruang_pemulihan_masuk} {text_mode} /></td>
+						<td>&nbsp;</td>
+						
+						<td><input name="d_ruang_pemulihan" type="radio" value="0" {rad_d_ruang_pemulihan0} {radio_mode} 
+								onclick= "rad_enable(this, 'd_ruang_pemulihan_masuk');
+													rad_enable(this, 'd_ruang_pemulihan_keluar');
+													rad_disable(this, 'd_ruang_pemulihan_tidak1');
+													rad_disable(this, 'd_ruang_pemulihan_tidak2');
+													rad_disable(this, 'd_ruang_pemulihan_tidak3');"/> {Tidak Kembali Ke} </td>
+						<td>&nbsp;</td>
+					</tr>
+					<tr>
+						<td>&nbsp; </td>
+						<td>&nbsp;</td>
+						<td> {Keluar Jam}<input name="d_ruang_pemulihan_keluar"  type="text" value="{v_d_ruang_pemulihan_keluar}" {dis_d_ruang_pemulihan_keluar} {text_mode} /></td>
+						<td>&nbsp; </td>
+						<td><input name="d_ruang_pemulihan_tidak1" type="checkbox" value="1"  {che_d_ruang_pemulihan_tidak1} {dis_d_ruang_pemulihan_tidak1} {check_mode} onclick= "cek_enable(this, 'd_ruang_pemulihan_ruang');"/> 
+					  {Ruang} </td>
+						<td><input name="d_ruang_pemulihan_ruang"  type="text" value="{v_d_ruang_pemulihan_ruang}" {dis_d_ruang_pemulihan_ruang} {text_mode} /></td>
+					</tr>
+					<tr>
+						<td colspan="4">&nbsp; </td>
+						<td><input name="d_ruang_pemulihan_tidak2" type="checkbox" value="1"  {che_d_ruang_pemulihan_tidak2} {check_mode} {dis_d_ruang_pemulihan_tidak2} {text_mode} /> {ICU} </td>
+						<td>&nbsp;</td>
+					</tr>
+					<tr>
+						<td colspan="4">&nbsp; </td>
+						<td><input name="d_ruang_pemulihan_tidak3" type="checkbox" value="1"  {che_d_ruang_pemulihan_tidak3} {dis_d_ruang_pemulihan_tidak3} {check_mode} onclick= "cek_enable(this, 'd_ruang_pemulihan_lain');"/> {Lain} </td>
+						<td><input name="d_ruang_pemulihan_lain"  type="text" value="{v_d_ruang_pemulihan_lain}" {dis_d_ruang_pemulihan_lain} {text_mode} /></td>
+					</tr>
+		</table>		</td>
+		</tr>
+	 
+		<tr> 
+			 <td width="2%" align="right">1.</td>
+			 <td width="26%"> {Keadaan Umum}</td>
+			 <td><input name="d_keadaan_umum" type="radio" value="1"  {rad_d_keadaan_umum1}  {radio_mode} /> {Baik} </td>
+			 <td width="22%"><input name="d_keadaan_umum" type="radio" value="2"  {rad_d_keadaan_umum2}  {radio_mode} /> {Sedang} </td>
+			 <td width="22%"><input name="d_keadaan_umum" type="radio" value="3"  {rad_d_keadaan_umum3}  {radio_mode} /> {Buruk} </td>
+    </tr>
+		
+    <tr> 
+			 <td align="right">2.</td>
+			 <td> {Kesadaran}</td>
+			 <td><input name="d_kesadaran1" type="checkbox" value="1"  {che_d_kesadaran1} {check_mode} /> {CM} </td>
+		   <td><input name="d_kesadaran2" type="checkbox" value="1"  {che_d_kesadaran2} {check_mode} /> {Somnolen} </td>
+			 <td><input name="d_kesadaran3" type="checkbox" value="1"  {che_d_kesadaran3} {check_mode} /> {Koma} </td>
+    </tr>
+    <tr> 
+			 <td align="right">&nbsp;</td>
+			 <td>&nbsp; </td>
+			 <td><input name="d_kesadaran4" type="checkbox" value="1"  {che_d_kesadaran4} {check_mode} /> {Apatis} </td>
+		   <td colspan="2"><input name="d_kesadaran5" type="checkbox" value="1"  {che_d_kesadaran5} {check_mode} /> {Soporo} </td>
+    </tr>
+    <tr> 
+			 <td align="right">&nbsp;</td>
+			 <td>&nbsp; </td>
+			 <td>{GCS}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; E: <input name="d_kesadaran_e"  style="width:50px" type="text" value="{v_d_kesadaran_e}"  {text_mode} /></td>
+		   <td>M: <input name="d_kesadaran_m"  style="width:50px" type="text" value="{v_d_kesadaran_m}" {text_mode} /></td>
+			 <td>V: <input name="d_kesadaran_v"  style="width:50px" type="text" value="{v_d_kesadaran_v}" {text_mode} /></td>
+    </tr>
+
+    <tr> 
+			 <td align="right">3.</td>
+			 <td> {Jalan Nafas}</td>
+			 <td><input name="d_jalan_nafas1" type="checkbox" value="1"  {che_d_jalan_nafas1} {check_mode} /> {Spontan} </td>
+			 <td colspan="2"><input name="d_jalan_nafas2" type="checkbox" value="1"  {che_d_jalan_nafas2} {check_mode} /> {Tersumbat} </td>
+    </tr>
+    <tr> 
+			 <td align="right">&nbsp;</td>
+			 <td>&nbsp;</td>
+ 		   <td colspan="3"><input name="d_jalan_nafas3" type="checkbox" value="1"  {che_d_jalan_nafas3} {check_mode} onclick= "cek_enable(this, 'd_jalan_nafas_o2');" d_ruang_pemulihan_lain/> O2 
+		   		<input name="d_jalan_nafas_o2"  type="text" value="{v_d_jalan_nafas_o2}" {dis_d_jalan_nafas_o2} {text_mode} /> L	/Mnt</td>
+    </tr>
+		
+
+    <tr> 
+			 <td align="right">4.</td>
+			 <td> {Keadaan Kulit saat datang}</td>
+			 <td><input name="d_kulit_datang1" type="checkbox" value="1"  {che_d_kulit_datang1} {check_mode} /> {Kering/Lembab} </td>
+		  <td><input name="d_kulit_datang2" type="checkbox" value="1"  {che_d_kulit_datang2} {check_mode} /> 
+	    {Merah Muda} </td>
+		   <td><input name="d_kulit_datang3" type="checkbox" value="1"  {che_d_kulit_datang3} {check_mode} onclick= "cek_enable(this, 'd_kulit_datang_lain');"/> {Hangat/lain} 
+		   		<input name="d_kulit_datang_lain"  type="text" value="{v_d_kulit_datang_lain}" {dis_d_kulit_datang_lain} {text_mode} /></td>
+    </tr>
+    <tr> 
+			 <td align="right">&nbsp;</td>
+			 <td> {Keadaan Kulit saat keluar}</td>
+			 <td><input name="d_kulit_keluar1" type="checkbox" value="1"  {che_d_kulit_keluar1} {check_mode} /> {Kering/Lembab} </td>
+			 <td><input name="d_kulit_keluar2" type="checkbox" value="1"  {che_d_kulit_keluar2} {check_mode} /> {Merah Muda} </td>
+		   <td><input name="d_kulit_keluar3" type="checkbox" value="1"  {che_d_kulit_keluar3} {check_mode} onclick= "cek_enable(this, 'd_kulit_keluar_lain');" /> {Hangat/lain} 
+		   <input name="d_kulit_keluar_lain"  type="text" value="{v_d_kulit_keluar_lain}" {dis_d_kulit_keluar_lain}  {text_mode} /></td>
+    </tr>
+		
+
+    <tr> 
+			 <td align="right">5.</td>
+			 <td> {Sirkulasi anggota badan}</td>
+			 <td><input name="d_sirkulasi1" type="checkbox" value="1"  {che_d_sirkulasi1} {check_mode} /> {Merah Muda} </td>
+			 <td colspan="2"><input name="d_sirkulasi2" type="checkbox" value="1"  {che_d_sirkulasi2} {check_mode} /> {Kebiruan} </td>
+    </tr>
+		
+		
+		<tr> 
+			 <td align="right">6.</td>
+			 <td> {Posisi Pasien}</td>
+			 <td><input name="d_posisi_pasien1" type="checkbox" value="1"  {che_d_posisi_pasien1} {check_mode} /> {Latera Ka.Ki} </td>
+			 <td><input name="d_posisi_pasien2" type="checkbox" value="1"  {che_d_posisi_pasien2} {check_mode} /> {Datar} </td>
+			 <td><input name="d_posisi_pasien3" type="checkbox" value="1"  {che_d_posisi_pasien3} {check_mode} onclick= "cek_enable(this, 'd_posisi_pasien_lain');" /> {Lain} 
+			 <input name="d_posisi_pasien_lain"  type="text" value="{v_d_posisi_pasien_lain}" {dis_d_posisi_pasien_lain} {text_mode}  /></td>
+		</tr>
+
+		<tr> 
+			 <td align="right">7.</td>
+			 <td> {Perdarahan} </td>
+		  <td><input name="d_perdarahan" type="radio" value="1"  {rad_d_perdarahan1}  {radio_mode}  onclick= "rad_enable(this, 'd_perdarahan_cc');rad_enable(this, 'd_perdarahan_lokasi');" />	      {Ya}, 
+	      <input name="d_perdarahan_cc"  style="width:50px" type="text" value="{v_d_perdarahan_cc}" {dis_d_perdarahan_cc} {text_mode} /> 
+       CC </td>
+			 <td colspan="2"> {Lokasi} 
+		   <input name="d_perdarahan_lokasi"  type="text" value="{v_d_perdarahan_lokasi}" {dis_d_perdarahan_lokasi} {text_mode} /></td>
+		</tr>
+		<tr> 
+			 <td align="right">&nbsp;</td>
+		  <td>&nbsp;</td>
+			 <td><input name="d_perdarahan" type="radio" value="0"  {rad_d_perdarahan0}  {radio_mode} onclick= "rad_enable(this, 'd_perdarahan_cc');rad_enable(this, 'd_perdarahan_lokasi');" /> {Tidak} </td>
+			<td colspan="2">&nbsp;</td>
+		</tr>		
+		
+    <tr> 
+			 <td align="right">8.</td>
+			 <td> {Mukosa Mulut} </td>
+			 <td><input name="d_mukosa_mulut" type="radio" value="1"  {rad_d_mukosa_mulut1}  {radio_mode} /> {Lembab} </td>
+			 <td colspan="2"><input name="d_mukosa_mulut" type="radio" value="0"  {rad_d_mukosa_mulut0}  {radio_mode} /> {Kering} </td>
+    </tr>
+		
+    <tr> 
+			 <td align="right">9.</td>
+			 <td> {Jaringan PA dan Formulir} </td>
+			 <td><input name="d_jaringan_pa" type="radio" value="1"  {rad_d_jaringan_pa1}  {radio_mode} 
+			 			onclick= "rad_enable(this, 'd_jaringan_pa_ya1');
+											rad_enable(this, 'd_jaringan_pa_ya2');" /> {Ya}, {dari} </td>
+			 <td><input name="d_jaringan_pa_ya1" type="checkbox" value="1"  {che_d_jaringan_pa_ya1} {dis_d_jaringan_pa_dari} {check_mode} /> {Ruangan} </td>
+			 <td><input name="d_jaringan_pa_ya2" type="checkbox" value="1"  {che_d_jaringan_pa_ya2} {dis_d_jaringan_pa_dari} {check_mode}  onclick= "cek_enable(this, 'd_jaringan_pa_jml');" /> {Ok}  {Jumlah}
+		   			<input name="d_jaringan_pa_jml"  style="width:50px" type="text" value="{v_d_jaringan_pa_jml}" {dis_d_jaringan_pa_jml} {text_mode}/></td>
+    </tr>
+	  <tr> 
+			 <td align="right">&nbsp;</td>
+			 <td>&nbsp;</td>
+			 <td colspan="3"><input name="d_jaringan_pa" type="radio" value="0"  {rad_d_jaringan_pa0} {radio_mode} 
+			 			onclick= "rad_enable(this, 'd_jaringan_pa_ya1');
+											rad_enable(this, 'd_jaringan_pa_ya2');
+											rad_enable(this, 'd_jaringan_pa_jml');" /> {Tidak}</td>
+    </tr>
+
+
+	  <tr> 
+			 <td align="right">10.</td>
+			 <td> {Resep} </td>
+			 <td><input name="d_resep" type="radio" value="1"  {rad_d_resep1}  {radio_mode} /> {Ya} </td>
+			 <td colspan="2"><input name="d_resep" type="radio" value="0"  {rad_d_resep0}  {radio_mode} /> {Tidak}</td>
+    </tr>
+	  <tr> 
+			 <td colspan="5">&nbsp;</td>
+    </tr>
+  </table>
+
+	<table width="100%">
+    <thead>
+        <th width="10%"></th>
+        <th width="10%"><div align="center">Frekuensi</div></th>
+        <th width="20%" colspan="2"><div align="center">Waktu datang/ masuk</div></th>
+        <th width="10%"><div align="center"></div></th>
+        <th width="10%"><div align="center">Frekuensi</div></th>
+        <th width="20%" colspan="2"><div align="center">Waktu keluar</div></th>
+    </thead>
+    <tr>
+        <td>Nadi</td>
+        <td><input name="d_nadi_masuk_f" style="width:80px" type="text" value="{v_d_nadi_masuk_f}" maxlength="30" {text_mode}/></td>
+        <td>{cb_d_nadi_masuk1}</td>
+        <td>{cb_d_nadi_masuk2}</td>
+        <td>Nadi</td>
+        <td><input name="d_nadi_keluar_f" style="width:80px" type="text" value="{v_d_nadi_keluar_f}" maxlength="30" {text_mode}/></td>
+        <td>{cb_d_nadi_keluar1}</td>
+        <td>{cb_d_nadi_keluar2}</td>
+    </tr>
+    <tr>
+        <td>Pernafasan</td>
+        <td><input name="d_nafas_masuk_f" style="width:80px" type="text" value="{v_d_nafas_masuk_f}" maxlength="30" {text_mode}/></td>
+        <td>{cb_d_nafas_masuk1}</td>
+        <td></td>
+        <td>Pernafasan</td>
+        <td><input name="d_nafas_keluar_f" style="width:80px" type="text" value="{v_d_nafas_keluar_f}" maxlength="30" {text_mode}/></td>
+        <td>{cb_d_nafas_keluar1}</td>
+        <td></td>
+    </tr>
+    <tr>
+        <td colspan="2">Tekanan Darah</td>
+        <td><input name="d_tekdarah_masuk" style="width:100%" type="text" value="{v_d_tekdarah_masuk}" maxlength="30" {text_mode}/></td>
+        <td></td>
+        <td colspan="2">Tekanan Darah</td>
+        <td><input name="d_tekdarah_keluar" style="width:100%" type="text" value="{v_d_tekdarah_keluar}" maxlength="30" {text_mode}/></td>
+        <td></td>
+    </tr>
+    </table>
+    <table width="100%"    >
+    <!--thead> 
+	  <th width="10%"><div align="center"> Nadi</div></th>
+      <th width="10%"><div align="center"> Waktu Masuk</div></th>
+      <th width="10%"><div align="center"> Waktu Keluar</div></th>
+      <th width="10%"><div align="center"> Pernafasan</div></th>
+      <th width="10%"><div align="center"> Waktu Masuk</div></th>
+      <th width="10%"><div align="center"> Waktu Keluar</div></th>
+    </thead>
+    <tr> 
+      <td>Teratur</td>
+    	<td><input name="d_nadi_masuk1"  	 style="width:80px" type="text" value="{v_d_nadi_masuk1}" 		{text_mode}/></td>
+      <td><input name="d_nadi_keluar1" 	 style="width:100%" type="text" value="{v_d_nadi_keluar1}" 	{text_mode}/></td>
+      <td>Teratur</td>
+    	<td><input name="d_nafas_masuk1" 	 style="width:80px" type="text" value="{v_d_nafas_masuk1}" 	{text_mode}/></td>
+      <td><input name="d_nafas_keluar1"  style="width:100%" type="text" value="{v_d_nafas_keluar1}" 	{text_mode}/></td>
+	  </tr>
+    <tr> 
+      <td>Tak Teratur</td>
+    	<td><input name="d_nadi_masuk2"  	 style="width:80px" type="text" value="{v_d_nadi_masuk2}" 		{text_mode}/></td>
+      <td><input name="d_nadi_keluar2" 	 style="width:100%" type="text" value="{v_d_nadi_keluar2}" 	{text_mode}/></td>
+      <td>Tak Teratur</td>
+    	<td><input name="d_nafas_masuk2" 	 style="width:80px" type="text" value="{v_d_nafas_masuk2}" 	{text_mode}/></td>
+      <td><input name="d_nafas_keluar2"  style="width:100%" type="text" value="{v_d_nafas_keluar2}" 	{text_mode}/></td>
+	  </tr>
+    <tr> 
+      <td>Lemah</td>
+    	<td><input name="d_nadi_masuk3"  	 style="width:80px" type="text" value="{v_d_nadi_masuk3}" 		{text_mode}/></td>
+      <td><input name="d_nadi_keluar3" 	 style="width:100%" type="text" value="{v_d_nadi_keluar3}" 	{text_mode}/></td>
+      <td>Lemah</td>
+    	<td><input name="d_nafas_masuk3" 	 style="width:80px" type="text" value="{v_d_nafas_masuk3}" 	{text_mode}/></td>
+      <td><input name="d_nafas_keluar3"  style="width:100%" type="text" value="{v_d_nafas_keluar3}" 	{text_mode}/></td>
+	  </tr>
+    <tr> 
+      <td>Thready</td>
+    	<td><input name="d_nadi_masuk4"  	 style="width:80px" type="text" value="{v_d_nadi_masuk4}" 		{text_mode}/></td>
+      <td><input name="d_nadi_keluar4" 	 style="width:100%" type="text" value="{v_d_nadi_keluar4}" 	{text_mode}/></td>
+      <td>Thready</td>
+    	<td><input name="d_nafas_masuk4" 	 style="width:80px" type="text" value="{v_d_nafas_masuk4}" 	{text_mode}/></td>
+      <td><input name="d_nafas_keluar4"  style="width:100%" type="text" value="{v_d_nafas_keluar4}" 	{text_mode}/></td>
+	  </tr>
+    <tr> 
+      <td>Normal</td>
+    	<td><input name="d_nadi_masuk5"  	 style="width:80px" type="text" value="{v_d_nadi_masuk5}" 		{text_mode}/></td>
+      <td><input name="d_nadi_keluar5" 	 style="width:100%" type="text" value="{v_d_nadi_keluar5}" 	{text_mode}/></td>
+      <td>Normal</td>
+    	<td><input name="d_nafas_masuk5" 	 style="width:80px" type="text" value="{v_d_nafas_masuk5}" 	{text_mode}/></td>
+      <td><input name="d_nafas_keluar5"  style="width:100%" type="text" value="{v_d_nafas_keluar5}" 	{text_mode}/></td>
+	  </tr>
+    <tr> 
+      <td>Dibantu</td>
+    	<td><input name="d_nadi_masuk6"  	 style="width:80px" type="text" value="{v_d_nadi_masuk6}" 		{text_mode}/></td>
+      <td><input name="d_nadi_keluar6" 	 style="width:100%" type="text" value="{v_d_nadi_keluar6}" 	{text_mode}/></td>
+      <td>Dibantu</td>
+    	<td><input name="d_nafas_masuk6" 	 style="width:80px" type="text" value="{v_d_nafas_masuk6}" 	{text_mode}/></td>
+      <td><input name="d_nafas_keluar6"  style="width:100%" type="text" value="{v_d_nafas_keluar6}" 	{text_mode}/></td>
+	  </tr>
+	</table-->
+
+	<table width="100%"    >
+    <thead> 
+	  <th width="10%"><div align="center"> Jam</div></th>
+      <th ><div align="center"> Carian Infus</div></th>
+      <th width="10%"><div align="center"> Jumlah</div></th>
+    </thead>
+    <tr> 
+      <td><input name="d_jam_infus1" 		 style="width:80px" type="text" value="{v_d_jam_infus1}" 		 {text_mode}/></td>
+      <td><input name="d_cairan_infus1"  style="width:100%" type="text" value="{v_d_cairan_infus1}" 	 {text_mode}/></td>
+      <td align="center"><input name="d_jumlah_infus1"  style="width:80px" type="text" value="{v_d_jumlah_infus1}" 	 {text_mode}/></td>
+	  </tr>
+    <tr> 
+      <td><input name="d_jam_infus2" 		 style="width:80px" type="text" value="{v_d_jam_infus2}" 		 {text_mode}/></td>
+      <td><input name="d_cairan_infus2"  style="width:100%" type="text" value="{v_d_cairan_infus2}" 	 {text_mode}/></td>
+      <td align="center"><input name="d_jumlah_infus2"  style="width:80px" type="text" value="{v_d_jumlah_infus2}" 	 {text_mode}/></td>
+	  </tr>
+    <tr> 
+      <td><input name="d_jam_infus3" 		 style="width:80px" type="text" value="{v_d_jam_infus3}" 		{dis_cairan_infus} {text_mode}/></td>
+      <td><input name="d_cairan_infus3"  style="width:100%" type="text" value="{v_d_cairan_infus3}" 	{dis_cairan_infus} {text_mode}/></td>
+      <td align="center"><input name="d_jumlah_infus3"  style="width:80px" type="text" value="{v_d_jumlah_infus3}" 	{dis_cairan_infus} {text_mode}/></td>
+	  </tr>
+	</table>
+
+	<table width="100%"    >
+    <thead align="center"> 
+    <th >No</th>
+      <th >Diagnosa Keperawatan</th>
+      <th >Intervensi / Implementasi</th>
+      <th align="center" >Evaluasi<br /> (Nama & Paraf)</th>
+    </thead>
+    <tr> 
+      <td>1.</td>
+      <td>Tidak Efektifnya pola nafas b.d:<br /><br />
+      	<input name="d_jawaban1" type="checkbox" value="1" {che_d_jawaban1} {check_mode} /> Neuro muscular <br /><br />
+      	<input name="d_jawaban2" type="checkbox" value="1" {che_d_jawaban2} {check_mode} /> Penumpukan Sekret<br />
+      	<br />			</td>
+      <td>
+				<input name="d_intervensi1" type="checkbox" value="1" {che_d_intervensi1} {check_mode} /> Pertahankan jalan nafas pasien dengan memiringkan kepala, hiperekstensi rahang<br /><br />
+				<input name="d_intervensi2" type="checkbox" value="1" {che_d_intervensi2} {check_mode} /> Auscultasi suara pernafasan <br /><br />
+				<input name="d_intervensi3" type="checkbox" value="1" {che_d_intervensi3} {check_mode} /> Observasi RR dan kedalaman pernafasan, Suping hidung<br /><br />
+				<input name="d_intervensi4" type="checkbox" value="1" {che_d_intervensi4} {check_mode} /> Pantau TTV secara berkala<br /><br />			
+ 				<input name="d_intervensi5" type="checkbox" value="1" {che_d_intervensi5} {check_mode} /> Pemberian Oksigen<br /><br />			
+ 				<input name="d_intervensi6" type="checkbox" value="1" {che_d_intervensi6} {check_mode} /> Pemberian obat<br /><br />			
+ 				<input name="d_intervensi7" type="checkbox" value="1" {che_d_intervensi7} {check_mode} /> Lakukan Suction jika perlu<br /><br />			
+	  </td>
+			<td>
+				<input name="d_eval1" type="checkbox" value="1" {che_d_eval1} {check_mode} /> TTV dalam batas normal<br /><br /><br />
+				<input name="d_eval2" type="checkbox" value="1" {che_d_eval2} {check_mode} /> Nafas Spontan<br /><br /><br />
+				<input name="d_eval3" type="checkbox" value="1" {che_d_eval3} {check_mode} /> Sianosis<br /><br /><br />
+				<input name="d_eval4" type="checkbox" value="1" {che_d_eval4} {check_mode} onclick= "cek_enable(this, 'd_eval_oksigen');" /> Oksigen <input name="d_eval_oksigen" type="textbox" style="width:50%"  value="{v_d_eval_oksigen}" {dis_d_eval_oksigen} {text_mode} /> L/Mnt<br />
+				<br /><br />				<br />
+				<br />
+				<br /></td>
+    </tr>
+    <tr>
+      <td>2. </td>
+      <td>Risiko tinggi kekurangan Volume Cairan b.d<br /><br />
+				<input name="d_jawaban3" type="checkbox" value="1" {che_d_jawaban3} {check_mode} /> Pembatasan Intake <br /><br /><br />
+				<input name="d_jawaban4" type="checkbox" value="1" {che_d_jawaban4} {check_mode} /> Hilangnya cairan tubuh secara abnormal<br /><br /><br />			
+				<input name="d_jawaban5" type="checkbox" value="1" {che_d_jawaban5} {check_mode} /> Pengeluran integritas pembuluh darah <br /><br /><br />
+	  </td>
+      <td>
+ 				<input name="d_intervensi8"  type="checkbox" value="1" {che_d_intervensi8}  {check_mode} /> Ukur input dan output cairan<br /><br />			
+ 				<input name="d_intervensi9"  type="checkbox" value="1" {che_d_intervensi9}  {check_mode} />	Pantau Tanda-tanda vital<br /><br />			
+ 				<input name="d_intervensi10" type="checkbox" value="1" {che_d_intervensi10} {check_mode} /> Catat munculnya mual muntah<br /><br />			
+				<input name="d_intervensi11" type="checkbox" value="1" {che_d_intervensi11} {check_mode} /> Periksa pembalutm alat drain<br /><br /><br />
+				<input name="d_intervensi12" type="checkbox" value="1" {che_d_intervensi12} {check_mode} /> Pantau suhu kulit, palpasi nadi perifer<br /><br /><br />
+      <td>
+				<input name="d_eval5" type="checkbox" value="1" {che_d_eval5} {check_mode} /> TTV dalam batas normal<br /><br /><br />
+				<input name="d_eval6" type="checkbox" value="1" {che_d_eval6} {check_mode}  onclick= "cek_enable(this, 'd_eval_input');cek_enable(this, 'd_eval_output');" /> Input 
+				<input name="d_eval_input" type="textbox" style="width:50%"  value="{v_d_eval_input}" {dis_d_eval_inout} {text_mode} /> <br /><br />&nbsp;&nbsp;Output 
+				<input name="d_eval_output" type="textbox" style="width:50%"  value="{v_d_eval_output}" {dis_d_eval_inout} {text_mode} /><br /><br /><br />
+				<input name="d_eval7" type="checkbox" value="1" {che_d_eval7} {check_mode} /> Mukosa bibir lembab<br /><br /><br />
+				<input name="d_eval8" type="checkbox" value="1" {che_d_eval8} {check_mode} /> Turgor kulit elastis<br /><br /><br />
+	  </td>
+    </tr>
+    <tr>
+      <td>3.</td>
+      <td>Gangguan rasa nyaman : nyeri b.d <br /><br /> <br />
+				<input name="d_jawaban6" type="checkbox" value="1" {che_d_jawaban6} {check_mode} /> Gangguan pada kulit, jaringan otot dan integritas kulit<br /><br /><br />
+				<input name="d_jawaban7" type="checkbox" value="1" {che_d_jawaban7} {check_mode} />Terdapatnya selang atau urin<br /><br /><br />
+	  </td>
+      <td>
+				<input name="d_intervensi13" type="checkbox" value="1" {che_d_intervensi13} {check_mode} /> Kaji Lokasi, intensitas nyeri<br /><br /><br />
+				<input name="d_intervensi14" type="checkbox" value="1" {che_d_intervensi14} {check_mode} /> Kaji tanda-tanda vital, perhatikan takikardi peningkatan pernafasan<br /><br /><br />
+				<input name="d_intervensi15" type="checkbox" value="1" {che_d_intervensi15} {check_mode} /> Berikan posisi yang aman dan nyaman<br /><br /><br />	
+				<input name="d_intervensi16" type="checkbox" value="1" {che_d_intervensi16} {check_mode} /> Anjurkan penggunaan teknik relaksasi<br /><br /><br />			</td>
+      <td>
+				<input name="d_eval9" type="checkbox" value="1" {che_d_eval9} 	{check_mode} /> TTV dalam batas normal<br /><br /><br />
+				<input name="d_eval10" type="checkbox" value="1" {che_d_eval10} {check_mode} /> Nyeri terkontrol<br /><br /><br />
+				<input name="d_eval11" type="checkbox" value="1" {che_d_eval11} {check_mode} /> Pasien mengatakan  nyeri lambung<br /><br /><br />
+	  </td>
+    </tr>
+    <tr>
+      <td>4.</td>
+      <td>	Risiko tinggi perubahan suhu tubuh b.d<br /><br /><br />			
+				<input name="d_jawaban8"  type="checkbox" value="1" {che_d_jawaban8}  {check_mode} /> Pemajanan suhu yang tidak baik<br /><br /><br />			
+				<input name="d_jawaban9"  type="checkbox" value="1" {che_d_jawaban9}  {check_mode} /> Penggunaan obat, zat anestesi<br /><br /><br />			
+				<input name="d_jawaban10" type="checkbox" value="1" {che_d_jawaban10} {check_mode} /> Dehidrasi<br /><br /><br />			</td>
+      <td>
+				<input name="d_intervensi17" type="checkbox" value="1" {che_d_intervensi17} {check_mode} /> Catat Suhu pra operasi<br /><br /><br />			
+			  <input name="d_intervensi18" type="checkbox" value="1" {che_d_intervensi18} {check_mode} /> Kaji suhu lingkungan dan modifikasi sesuai kebutuhan (selimut penghangat), Meningkatkan suhu ruangan Kolaburasi<br /><br /><br />			
+				<input name="d_intervensi19" type="checkbox" value="1" {che_d_intervensi19} {check_mode} /> Pengunaan obat<br /><br /><br />			</td>
+      <td>
+				<input name="d_eval12" type="checkbox" value="1" {che_d_eval12} {check_mode} /> Pasien tidak mengeluh dingin<br /><br /><br />			
+				<input name="d_eval13" type="checkbox" value="1" {che_d_eval13} {check_mode} /> Pasien tidak menggigil<br /><br /><br />			
+				<input name="d_eval14" type="checkbox" value="1" {che_d_eval14} {check_mode}  onclick= "cek_enable(this, 'd_eval_suhu');" /> Suhu : <input name="d_eval_suhu" type="textbox" style="width:20%"  value="{v_d_eval_suhu}" {dis_d_eval_suhu} {text_mode} /> C<br />
+				<br /><br /></td>
+    </tr>
+	</table>
+	
+  <!--table width="100%"    >
+
+	  <tr> 
+			 <td width="2%"align="right">11.</td>
+			 <td width="26%"> {Memanggil perawat ruangan jam} </td>
+			 <td width="22%"><input name="d_panggil_jam"  type="text" value="{v_d_panggil_jam}" {text_mode} /></td>
+			 <td width="22%">{Perawat datang jam} </td>
+		  <td><input name="d_datang_jam"  type="text" value="{v_d_datang_jam}" {text_mode} /></td>
+    </tr>
+	
+	
+	  <tr> 
+			 <td align="right">12.</td>
+			 <td> {Nama Perawat Ruangan} </td>
+			 <td colspan="3"><input name="d_nama_perawat"  type="text" value="{v_d_nama_perawat}" {text_mode} /></td>
+	  </tr>
+
+	
+	  <tr> 
+			 <td align="right">13.</td>
+			 <td> {Barang yang diserahkan melalui perawat ruangan} </td>
+			 <td colspan="3"><input name="d_barang_diserahkan"  type="text" value="{v_d_barang_diserahkan}" {text_mode} /></td>
+	  </tr>
+
+	  <tr> 
+			 <td align="right">14.</td>
+			 <td> {Jam Pemberitahuan kepada keluarga pasien} </td>
+			 <td colspan="3"><input name="d_pemberitahuan"  type="text" value="{v_d_pemberitahuan}" {text_mode} /></td>
+	  </tr>
+
+  </table-->
+
+  <!--table width="100%"  cellspacing="0" >
+    <tr>
+      <td width="25%" class="label">Perawat Ruangan </td>
+      <td>{VPerawat_Ruangan}</td>
+      <td width="25%" class="label">Perawat Ruang Pemulihan </td>
+      <td>{VPerawat_Ruang_Pemulihan}</td>
+    </tr>
+  </table-->
+ 
+	{v_button}
+</form>
+<!--end dok_keperawatan_pasca-->

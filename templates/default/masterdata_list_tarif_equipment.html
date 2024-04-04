@@ -1,0 +1,126 @@
+<!-- start masterdata_list_tarif_equipment -->
+<div class="popwrap">
+
+    <form action="?mod=masterdata_equipment_khusus&cmd=act_edit_tarif&eqid={EQID}&periode_id={PERIODE_ID}&fgid={FGID}&mode=edit&from={from}&{SID}" name="frm" method="post" class="forms clear">
+        <header>{TITLE} : {VTDK_NAME}</header>
+        <div class="padding-10 form-bg">
+            <fieldset class="hlf">
+                <div>
+                    <label>{Periode}</label>
+                    {CMBPERIODE}
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label>{FIRMGRUP}</label>
+                    {CBFG}
+                </div>
+            </fieldset>
+        </div>
+        <table width="100%" class="typ1 strp">
+            <thead>
+            <tr>
+              <th>{KELAS}</font></th>
+              <th style="display:{from_crm}">{DOKTER}</th>
+            	<th style="display:{from_crm}">{RS}</th>
+                <th style="display:{from_crm}">{JP}</th>
+                <th style="display:{from_crm}">{BAHP}</th>
+                <th style="display:{from_crm}">{OTHER}</th>
+                <th>{THARGA}</th>
+                <th>{KSO}</th>
+                <th style="display:{VIEWASKES}">{SKB}</th>    
+                <th style="display:{VIEWASKES}">{IURBAYAR}</th> 
+            </tr>
+            </thead>
+            <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr>
+                <td><input type="hidden" name="old_id[{HCID}]" value="{OLDTARIF}" />{CNAME}</td>
+                <td align="right" style="display:{from_crm}">{VDOKTER}</td>
+            	<td align="right" style="display:{from_crm}">{VRS}</td>
+                <td align="right" style="display:{from_crm}">{VJP}</td>
+                <td align="right" style="display:{from_crm}">{VBAHP}</td>
+                <td align="right" style="display:{from_crm}">{VOTHER}</td>
+                <td align="right" class="pink">{VTHARGA}</td>
+                <td align="right">{VKSO}</td>
+                <td align="right" style="display:{VIEWASKES}" class="yellow">{VSKB}</td>
+                <td align="right" style="display:{VIEWASKES}" class="green">{VIURBAYAR}</td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+            </tbody>
+        </table>
+        <footer>
+		<!--{BATAL}<input class="btn btn-default" type="button" name="submitBtn2" value="{Tutup}"  onclick="window.close();" />
+            <input class="btn btn-primary" type="button" name="submitBtn3" value="{AddEdit} " id="addedit" style="display:{from_crm}" /-->
+	    <!--            {SUBMIT}-->
+	    <div class="left">
+            <!--{BATAL}-->
+            <input class="btn btn-default" type="button" name="submitBtn2" value="{Tutup}"  onclick="window.close();" /></div>
+	        <!-- <input class="btn btn-primary" type="button" name="submitBtn3" value="{AddEdit} " id="addedit" style="display:{from_crm}" /> -->
+            {SUBMIT}            
+        </footer>
+    </form>
+
+</div>	
+
+<script>
+    $("input#addedit").click(function()
+    {
+        window.location.replace("?{PARAM}");
+    });
+    
+    $("select#periode_id").change(function()
+    {
+		var periode_id = document.getElementById('periode_id').value;
+		var fgid = document.getElementById('fgid').value;
+        window.location.replace("?{PARAMF}&periode_id="+periode_id+"&fgid=" + fgid);
+    });
+	
+    $("select#fgid").change(function()
+    {
+		var periode_id = document.getElementById('periode_id').value;
+        var fgid = $(this).val();
+        window.location.replace("?{PARAMF}&periode_id="+periode_id+"&fgid=" + fgid);
+    });
+    
+    $("input#batal").click(function()
+    {
+        var param = "{PARAM}";
+        param = param.replace("&mode=edit", "");
+        window.location.replace("?" + param);
+    });
+    
+    function cek_angka(e,id){
+        var ank=e.charCode? e.charCode : e.keyCode;
+        
+        if (ank!=8){
+            if (ank<46||ank==47||ank>57){
+                return false;
+            }
+        }
+    }
+    
+    function re_cal(id)
+    {
+    	dr				= document.getElementById('cost_dr'+id).value;
+    	rs				= document.getElementById('sales_rs'+id).value;
+    	jp				= document.getElementById('cost_jp'+id).value;
+    	sales_bahp		= document.getElementById('sales_bahp'+id).value;
+    	other			= document.getElementById('cost_other'+id).value;
+    	
+    	skb				= document.getElementById('skb'+id).value;
+    	
+    	if(dr=="") dr = 0;
+    	if(rs=="") rs = 0;
+    	if(jp=="") jp = 0;
+    	if(sales_bahp=="") sales_bahp = 0;
+    	if(other=="") other = 0;
+    	if(skb=="") skb = 0;
+    	
+    	document.getElementById('total'+id).value = parseFloat(dr) + parseFloat(rs) + parseFloat(other) + parseFloat(jp) + parseFloat(sales_bahp);
+    	document.getElementById('iurbayar'+id).value = parseFloat(document.getElementById('total'+id).value) - parseFloat(skb);
+    }
+
+</script>
+
+<!-- end masterdata_list_tarif_equipment -->

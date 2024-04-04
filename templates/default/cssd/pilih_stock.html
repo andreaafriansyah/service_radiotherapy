@@ -1,0 +1,126 @@
+
+<!-- START: pilih_item.html -->
+
+<script type="text/javascript">
+    function checkAll ()
+    {        
+        var cssdiid = document.getElementsByName('cssdiid[]');
+        var kode_brg = document.getElementsByName('kode_brg[]');
+        var all      = document.getElementById('all').checked;
+        var cekList  = document.getElementsByName('cek[]');        
+
+        for (var i = 0; i < cssdiid.length; i++)
+            cekList[i].checked = all ? true : false;
+    }
+
+    function prosesInput ()
+    {
+         
+        var kode_terima_detail        = document.getElementsByName('kode_terima_detail[]');
+        var kode_brg        = document.getElementsByName('kode_brg[]');
+        var nama_brg        = document.getElementsByName('nama_brg[]');
+        var satuan     = document.getElementsByName('satuan[]');
+        var harga           = document.getElementsByName('harga[]');
+        var cek             = document.getElementsByName('cek[]');       
+
+        for (var i = 0; i < nama_brg.length; i++)
+        {
+            if (cek[i].checked)
+            {                
+                window.opener.addItem(kode_terima_detail[i].value,kode_brg[i].value, nama_brg[i].value, satuan[i].value, harga[i].value, null);
+
+                cek[i].checked = false;                
+            }
+        }
+        
+        window.close();
+    }
+</script>
+
+<form name="frm" id="frm" method="POST" action="?mod=cssd_noheader&cmd=pilih_stok" class="forms">
+
+    <header>
+        <div class="search-toggle"></div>
+
+        {Title}
+    </header>
+
+    <div class="form-bg padding-10">
+        <fieldset>
+            <div>
+                <label>{Cari Item}</label>
+                <input type="text" name="key_search" id="key_search" value="{VKEY}" />
+            </div>
+        </fieldset>
+    </div>
+
+    <footer>
+        <input class="btn btn-primary" type="submit" name="btn_search" id="btn_search" value="{CARI}" />
+    </footer>
+</form> 
+
+<table width="100%" class="typ2 strp">
+    <tfoot>
+        <tr>
+            <td class="paging">
+                <div style="float: left;">{PREVNEXT}</div>
+                <div style="float: right;">
+                    <input class="btn btn-default" type="button" name="close" id="close" value="{Tutup}" onclick="window.close();" />
+                    <input class="btn btn-default" type="button" name="proses" id="proses" value="Input" onclick="prosesInput();" />
+                </div>
+            </td>
+        </tr>
+    </tfoot>
+</table>
+
+<table width="100%" class="typ2 strp">
+    <thead>
+	    <tr>
+            <th style="text-align: ;width: 20%">Kode Asset</th>
+            <th style="text-align: ;width: 10%">Kode Barang</th>
+            <th style="text-align: ;width: 20%">Nama Barang</th>
+            <th style="text-align: ;width: 6%">Satuan</th>
+            <th style="text-align: center;width: 10%">Tanggal GRN</th>
+            <th style="text-align: center;width: 10%">Tanggal Efektif (Mutasi)</th>
+            <th style="text-align: center;width: 15%">Ruangan</th>
+	    <th style="text-align: center;width: 15%">Fungsi</th>
+        </tr>
+    </thead>
+    <tbody>
+	            <!-- BEGIN DYNAMIC BLOCK: row -->
+	<tr style="background:{bg_pemutihan}">
+            <td style="text-align: ;">{VKODE_ASET}</td>
+            <td style="text-align: ;">{VKODE_BRG}</td>
+            <td style="text-align: ;">{VNAMA_BRG}</td>
+            <td style="text-align: ;">{VSATUAN}</td>
+            <td style="text-align:center ;">{VTANGGAL_GRN}</td>
+            <td style="text-align:center ;">{VTANGGAL_MUTASI}</td>
+            <td style="text-align:center ;">{VRUANG}</td>
+            <td align="center">
+                <input type="hidden" name="kode_terima_detail[]" id="kode_terima_detail[{VID}]" value="{VKODE_ASET}" />
+                <input type="hidden" name="kode_brg[]" id="kode_brg[{VID}]" value="{VKODE_BRG}" />
+                <input type="hidden" name="nama_brg[]" value="{VNAMA_BRG}" />
+                <input type="hidden" name="harga[]" id="harga[{VID}]" value="{VHARGA}" />
+                <input type="hidden" name="satuan[]" id="satuan[{VID}]" value="{VSATUAN}" />
+                <input type="hidden" name="vid" id="vid" value="{VID}" />
+                <input type="checkbox" class="buttons" name="cek[]" id="cek[]"  />
+            </td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+    </tbody>
+    <tfoot>
+        <tr>
+            <td colspan="6" class="paging">
+            <div style="float: left;">{PREVNEXT}</div>
+            <div style="float: right;">
+                <input class="btn btn-default" type="button" name="close" id="close" value="{Tutup}" onclick="window.close();" />
+                <input class="btn btn-default" type="button" name="proses" id="proses" value="Input" onclick="prosesInput();" />
+            </div>
+            </td>
+        </tr>  
+    </tfoot>
+</table>
+
+<!-- END: pilih_item.html -->
+
+

@@ -1,0 +1,2 @@
+<br />
+<b>Warning</b>:  imagepng() expects parameter 1 to be resource, null given in <b>/mnt/alive_slash/var/www/teramedik/RandD/teramedikv36/sentra_medika_group/classes/barcode_obat/drawer/BCGDrawPNG.php</b> on line <b>62</b><br />

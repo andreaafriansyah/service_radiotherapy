@@ -1,0 +1,168 @@
+<!-- start laporan_piutang_perusahaan_rekap.html -->
+
+<!-- add cv 020318, ini untuk autocomplete combobox nya, ambil dari YAP, biar rada mantes -->
+<!--<script src="assets/scripts/jquery-2.1.0.js"></script> BENTROK UY SAMA JQUERY DI MENU-->
+<script src="assets/jquery_select2/select2.full.min.js"></script>
+<link rel="stylesheet" href="assets/jquery_select2/select2.min.css">
+
+<script language="javascript">
+
+/*** B : add cv 030318 print dan export to excel ***/
+  function do_submit(frm)
+  {
+      //link = '&tgl1='+$("input[name=mydate1]").val();
+      link ='&mydate2='+$("input[name=mydate2]").val();
+      link += '&ifirm_id='+$("[name=ifirm_id] option:selected").val();
+      link += '&ftid='+$("[name=ftid] option:selected").val();
+      link += '&inv_sudah='+$("input:radio[name=inv_sudah]:checked").val();
+      //link += '&is_log='+$("input:radio[name=is_log]:checked").val();
+      link +='&tipe_laporan='+$("#tipe_laporan").val();
+      link +='&tipe_pasien='+$("#tipe_pasien").val();
+      link +='&coaid='+$("#coaid").val();
+      link += '&btncari=1&{sid}';
+          
+      if(!$('input[type="radio"][name="inv_sudah"]').is(":checked")){
+        alert("Pilih Filter Sudah / Belum !");
+        $("input[name=login_button]").val('Simpan');
+        $("input[name=login_button]").attr("disabled",false);
+        return false;
+      }    
+      if($("#print").val()=='t'){
+          popFullScreen('{mod_excel}&prn=t'+link);
+      }else if($("#xls").val()=='t'){
+          window.location.replace('{mod_excel}&is_excel=t'+link);
+      }else{
+          window.location.replace('{ACTION}'+link);    
+      }
+      
+      $("#print").val('');
+      $("#xls").val('');
+      $("#btncari").val('');
+  }
+
+  function printPage(){
+      document.getElementById('divButtons').style.display = 'none';
+      window.print();
+      document.getElementById('divButtons').style.display = '';
+  }
+  /*** E : add cv 030318 print dan export to excel ***/
+</script>
+
+<!-- BEGIN DYNAMIC BLOCK: print -->
+<div class="print_function" id="divButtons">
+  <input type="button" value="Print"  onclick="printPage();" />
+  <input type="button" value="Close" onclick="JavaScript:window.close();" />
+</div>
+<!-- END DYNAMIC BLOCK: print -->
+<div class="general-container">
+  <!-- BEGIN DYNAMIC BLOCK: search -->
+  <form action="{ACTION}" name="login_form" method="post" class="forms" style="width:100%;margin: auto">
+  <header>OUTSTANDING BILL AR - ( Untuk billing yang belum maupun yang sudah dibuat tagihan )</header>
+  <input type="hidden" name="xls" id="xls" value="" />
+  <input type="hidden" name="print" id="print" value="" />
+  <input type="hidden" name="btncari" id="btncari" value="" />
+    <table width="100%" class="typ1 strp">
+        <tr>
+              <td class="label" width='20%'>{Periode}</td>
+              <td>
+          <!--<input type="text" id="mydate1" name="mydate1" value="{VMYDATE1}" maxlength="10" size="10">
+                <img width="16"  onclick="return showCalendar('mydate1', 'dd-mm-y')" src="images/date_picker.gif"/>
+                  {SAMPAI}-->
+                  <input type="text" id="mydate2" name="mydate2" value="{VMYDATE2}" maxlength="10" size="10">
+                <img width="16"  onclick="return showCalendar('mydate2', 'dd-mm-y')" src="images/date_picker.gif"/>
+        </td>
+        <td class="label">Kode Akun</td>
+        <td>{VCOAID}</td>
+          </tr>
+        <tr>
+              <td class="label">{Perusahaan}</td>
+              <td colspan="3">{CMBPERUSHAAN}</td>
+          </tr>
+          <!--tr>
+            <td class='label'>Tipe Perusahaan</td>
+            <td colspan="3">{TIPE}</td>
+          </tr-->
+          <tr>
+            <td class='label'>{{Dibuat Tagihan}}</td>
+            <td colspan="3">
+              <label><input type="radio" name="inv_sudah" value="all" {CHK_INV_ALL} /> {{Semua}}</label>&nbsp;
+              <label><input type="radio" name="inv_sudah" value="sudah" {CHK_INV_SUDAH} /> {{Sudah}}</label>&nbsp;
+              <label><input type="radio" name="inv_sudah" value="belum" {CHK_INV_BELUM} /> {{Belum}}</label>
+            </td>
+          </tr>
+          <tr>
+            <Td class='label'>Tipe Laporan</Td>
+            <td colspan="3">{VCOMBO_LAP}</td>
+          </tr>
+          <tr>
+            <Td class='label'>Tipe Pasien</Td>
+            <td colspan="3">{VCOMBO_PAS}</td>
+          </tr>
+      </table><br>
+    <input name="login_button" class="btn btn-primary" type="submit"  value=" {{Cari}} " onclick="document.login_form.login_button.disabled=true;document.login_form.login_button.bgcolor='#ABB4CC';document.login_form.login_button.value='PLEASE WAIT ....';document.login_form.btncari.value='1';document.login_form.submit();" /> &nbsp;
+    <input type="button" class="btn btn-primary" value=" {{Print Preview}} "onclick="javascript:document.getElementById('print').value='t';do_submit(this);" /> &nbsp; 
+    <input type="button" class="btn btn-primary" value=" {{Save to excel}} "onclick="javascript:document.getElementById('xls').value='t';do_submit(this);" /> &nbsp;
+  </form><br>
+
+  <!-- END DYNAMIC BLOCK: search -->
+
+  <div class="{listing}">
+    <table width="100%" class="typ1 strp">
+      <tr>
+  	<th colspan="2">By CUSTOMER'S</th>
+  	<th rowspan="2">CUST CODE</th>
+  	<th colspan="5">PAST DUE</th>
+  	<th rowspan="2">Total (Rp.)</th>
+      </tr>
+      <tr>
+        <th width="1%">No</th>
+        <th>CUSTOMER</th>
+  	<th align="center" >1 - 60 Days</th>
+        <th align="center" >61 - 120 Days</th>
+        <th align="center" >121 - 180 Days</th>
+        <th align="center" >181 - 360 Days</th>
+        <th align="center" >> 360 Days</th>
+      </tr>
+      <!--tr >
+        <td colspan="8" class="label"><b>{SALDO_AWAL}</b></td>
+        <td align="right" class="label"><b>{VSALDO_AWAL}</b></td>   
+        <td colspan="6" class="label">&nbsp;</td> 
+      </tr-->
+
+      <!-- BEGIN DYNAMIC BLOCK: row -->
+    
+      <tr >
+        <td>{VNO}</td>
+        <Td align='left'>{VPENJAMIN}</Td>
+  	<td align="center">{CUST_CODE}</td>
+  	<td align="right" nowrap>{up0}</td>
+        <td height="25" align="right" nowrap>{up1}</td>
+        <td height="25" align="right" nowrap>{up2}</td>
+        <td height="25" align="riight" nowrap>{up3}</td>
+  	<td height="25" align="right" nowrap>{up4}</td>
+        <Td align='right'>{VSALDO}</Td>
+      </tr>
+      <!-- END DYNAMIC BLOCK: row -->
+      <tr>
+        <th align='right' colspan="3">TOTAL</th>
+  	<th align='right'>{jml_up0}</th>
+  	<th align='right'>{jml_up1}</th>
+          <th align='right'>{jml_up2}</th>
+          <th align='right'>{jml_up3}</th>
+  	 <th align='right'>{jml_up4}</th>
+        <th align='right'>{VSALDO_AKHIR}</th>
+      </tr>
+    </table>
+  </div>
+</div>
+
+<script type="text/javascript">
+  //add cv 020318 meh nyeni combobox na
+(function(){
+    //$('#doctor_id').select2();
+    $('select[name="ifirm_id"]').select2();
+    $('select[name="ftid"]').select2();
+}());
+
+</script>
+<!-- end laporan_piutang_perusahaan_rekap.html -->

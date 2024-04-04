@@ -1,0 +1,281 @@
+<!-- START: hitung_energi.html -->
+
+<script type="text/javascript">
+	function check_perhitungan (x)
+	{
+		if (document.getElementById("perhitungan_" + x).checked == true)
+		{
+			// alert($("#tab_status").val() + " - " + x);
+			$("#tab_"+x).css("display", "");
+			$("#tab_"+$("#tab_status").val()).css("display", "none");
+			$("#btn_simpan").css("display", "");
+			$("#tab_status").val(x);
+		}
+	}
+
+	$(document).ready(function ()
+	{
+		if ($("#status").val() == 'beres')
+		{
+			// alert($("#hasil").val());
+			window.close();
+			// window.opener.isi_energi($("#hasil").val());
+			window.opener.isi_energi($("#hasil").val(), $("#karbohidrat").val(), $("#protein").val(), $("#lemak").val());
+		}
+	});
+</script>
+
+<div class="popwrap">
+	<form method="POST" action="?mod=ranap_pengkajian_noheader&cmd=hitung_energi&bb={BB}&tb={TB}&regpid={VREGPID}" class="forms">
+		<input type="hidden" name="status" id="status" value="{VSTATUS}" />
+		<input type="hidden" name="hasil" id="hasil" value="{VHASIL}" />
+		<input type="hidden" name="karbohidrat" id="karbohidrat" value="{KARBOHIDRAT}" />
+		<input type="hidden" name="lemak" id="lemak" value="{LEMAK}" />
+		<input type="hidden" name="protein" id="protein" value="{PROTEIN}" />
+		<input type="hidden" name="tab_status" id="tab_status" value="" />
+
+		<header>{{Metode Perhitungan}}</header>
+
+		<table width="100%" class="typ2">
+			<tr>
+				<td>
+					<input type="radio" name="perhitungan" id="perhitungan_1" value="1" onclick="check_perhitungan(1);" />Perkeni
+					<input type="radio" name="perhitungan" id="perhitungan_2" value="2" onclick="check_perhitungan(2);" />Harris Benedict
+					<input type="radio" name="perhitungan" id="perhitungan_3" value="3" onclick="check_perhitungan(3);" />BBI
+				</td>
+			</tr>
+		</table>
+
+		<div id="tab_1" style="display: none;">
+			<div class="header">FA (Faktor Aktifitas)</div>
+
+			<table width="100%" class="typ2 strp">
+				<tr>
+					<td class="label" width="230px">Total bed rest, CVA-ICH</td>
+					<td align="center">5%</td>
+					<td align="center">
+						<input type="radio" id="FA_1" name="fa" value="5" />
+					</td>
+				</tr>
+				<tr>
+					<td class="label">Mobilisasi di tempat tidur</td>
+					<td align="center">10%</td>
+					<td align="center">
+						<input type="radio" id="FA_2" name="fa" value="10" />
+					</td>
+				</tr>
+				<tr>
+					<td class="label">Jalan-jalan</td>
+					<td align="center">20%</td>
+					<td align="center">
+						<input type="radio" id="FA_2" name="fa" value="20" />
+					</td>
+				</tr>
+				<tr>
+					<td class="label">Aktifitas ringan : Peg.Kantor, Ibu rumah tangga, Pegawai toko, dll</td>
+					<td align="center">30%</td>
+					<td align="center">
+						<input type="radio" id="FA_2" name="fa" value="30" />
+					</td>
+				</tr>
+				<tr>
+					<td class="label">Aktifitas sedang : Mahasiswa, Pegawai pabrik</td>
+					<td align="center">40%</td>
+					<td align="center">
+						<input type="radio" id="FA_2" name="fa" value="40" />
+					</td>
+				</tr>
+				<tr>
+					<td class="label">Aktifitas berat : Sopir, kuli, tukang becak</td>
+					<td align="center">50%</td>
+					<td align="center">
+						<input type="radio" id="FA_2" name="fa" value="50" />
+					</td>
+				</tr>
+			</table>
+
+			<div class="header">FS (Faktor Stress)</div>
+
+			<table width="100%" class="typ2 strp" style="display: ;">
+				<tr>
+					<td class="label" width="230px">DM Murni</td>
+					<td align="center">5%</td>
+					<td align="center">
+						<input type="radio" id="FS_1" name="fs" value="5" />
+					</td>
+				</tr>
+				<tr>
+					<td class="label">CHF, Bedah Minor, CVA(kasus neuro)</td>
+					<td align="center">10-20%</td>
+					<td align="center">
+						<input type="radio" id="FS_2" name="fs" value="20" />
+					</td>
+				</tr>
+				<tr>
+					<td class="label">febris, kenaikan suhu tubuh 1&deg;C</td>
+					<td align="center">13</td>
+					<td align="center">
+						<input type="radio" id="FS_3" name="fs" value="13" />
+					</td>
+				</tr>
+				<tr>
+					<td class="label">Infeksi</td>
+					<td align="center">20-40%</td>
+					<td align="center">
+						<input type="radio" id="FS_4" name="fs" value="40" />
+					</td>
+				</tr>
+				<tr>
+					<td class="label">CH,Ca </td>
+					<td align="center">50%</td>
+					<td align="center">
+						<input type="radio" id="FS_5" name="fs" value="50" />
+					</td>
+				</tr>
+				<tr>
+					<td class="label">Sepsis 10-50%:Postoperasi elektif</td>
+					<td align="center">50-80%</td>
+					<td align="center">
+						<input type="radio" id="FS_6" name="fs" value="80" />
+					</td>
+				</tr>
+				<tr>
+					<td class="label">Luka bakar 10%</td>
+					<td align="center">10-25%</td>
+					<td align="center">
+						<input type="radio" id="FS_6" name="fs" value="25" />
+					</td>
+				</tr>
+				<tr>
+					<td class="label">Luka bakar 25%</td>
+					<td align="center">25-50%</td>
+					<td align="center">
+						<input type="radio" id="FS_6" name="fs" value="50" />
+					</td>
+				</tr>
+				<tr>
+					<td class="label">Luka bakar 50%</td>
+					<td align="center">50-100%</td>
+					<td align="center">
+						<input type="radio" id="FS_6" name="fs" value="100" />
+					</td>
+				</tr>
+			</table>
+
+			<div class="header">Koreksi Umur</div>
+
+			<table width="100%" class="typ2 strp">
+				<tr>
+					<td class="label" width="230px">40 - 49 tahun</td>
+					<td align="center">5%</td>
+					<td align="center">
+						<input type="radio" id="FA_1" name="ku" value="5" />
+					</td>
+				</tr>
+				<tr>
+					<td class="label">50 - 59 tahun</td>
+					<td align="center">10%</td>
+					<td align="center">
+						<input type="radio" id="FA_2" name="ku" value="10" />
+					</td>
+				</tr>
+				<tr>
+					<td class="label">60 - 69 tahun</td>
+					<td align="center">15%</td>
+					<td align="center">
+						<input type="radio" id="FA_2" name="ku" value="15" />
+					</td>
+				</tr>
+				<tr>
+					<td class="label">&gt; 70 tahun</td>
+					<td align="center">20%</td>
+					<td align="center">
+						<input type="radio" id="KU_2" name="ku" value="30" />
+					</td>
+				</tr>
+			</table>
+		</div>
+
+		<div id="tab_2" style="display: none;">
+			<div class="header">FA (Faktor Aktifitas)</div>
+
+			<table width="100%" class="typ2 strp">
+				<tr>
+					<td class="label" width="230px">Istirahat Di Tempat Tidur</td>
+					<td align="center">1,2</td>
+					<td align="center">
+						<input type="radio" id="FA_1" name="fa" value="1.2" />
+					</td>
+				</tr>
+				<tr>
+					<td class="label">Tidak Terikat Di Tempat Tidur</td>
+					<td align="center">1,3</td>
+					<td align="center">
+						<input type="radio" id="FA_2" name="fa" value="1.3" />
+					</td>
+				</tr>
+			</table>
+
+			<div class="header">FS (Faktor Stress)</div>
+
+			<table width="100%" class="typ2 strp" style="display: ;">
+				<tr>
+					<td class="label" width="15px">1</td>
+					<td class="label" width="200px">Tidak ada stress, pasien dalam keadaan gizi baik</td>
+					<td align="center">1,3</td>
+					<td align="center">
+						<input type="radio" id="FS_1" name="fs" value="1.3" />
+					</td>
+				</tr>
+				<tr>
+					<td class="label">2</td>
+					<td class="label">Stress Ringan : Peradangan saluran cerna, kanker, bedah elektif, trauma kerangka moderat</td>
+					<td align="center">1,4</td>
+					<td align="center">
+						<input type="radio" id="FS_2" name="fs" value="1.4" />
+					</td>
+				</tr>
+				<tr>
+					<td class="label">3</td>
+					<td class="label">Stress Sedang : Sepsis, Bedah Tulang, Luka Bakar, trauma kerangka mayor</td>
+					<td align="center">1,5</td>
+					<td align="center">
+						<input type="radio" id="FS_3" name="fs" value="1.5" />
+					</td>
+				</tr>
+				<tr>
+					<td class="label">4</td>
+					<td class="label">Stress Berat : Trauma Multiple, Sepsis dan Bedah Multisystem</td>
+					<td align="center">1,6</td>
+					<td align="center">
+						<input type="radio" id="FS_4" name="fs" value="1.6" />
+					</td>
+				</tr>
+				<tr>
+					<td class="label">5</td>
+					<td class="label">Stress Sangat Berat : Luka Kepala Berat, Sindroma Penyakit Pernafasan Akut, Luka Bakar dan Sepsis </td>
+					<td align="center">1,7</td>
+					<td align="center">
+						<input type="radio" id="FS_5" name="fs" value="1.7" />
+					</td>
+				</tr>
+				<tr>
+					<td class="label">6</td>
+					<td class="label">Luka Bakar Sangat Berat</td>
+					<td align="center">2,1</td>
+					<td align="center">
+						<input type="radio" id="FS_6" name="fs" value="2.1" />
+					</td>
+				</tr>
+			</table>
+		</div>
+
+		<div id="tab_3" style="display: none;"></div>
+
+		<footer>
+			<input class="btn btn-primary" type="submit" id="btn_simpan" value="{{Hitung}}" style="display: none;" />
+		</footer>
+	</form>
+</div>
+
+<!-- END: hitung_energi.html -->

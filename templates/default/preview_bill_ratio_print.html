@@ -1,0 +1,328 @@
+<!-- start preview_bill_ratio.html -->
+<script language="JavaScript">
+function cetak()
+{
+	obj = document.getElementById("but");
+	obj.style.visibility = 'hidden';
+	//window.alert('test');
+	window.print();
+	obj.style.visibility = 'visible';
+}
+function cetakRekap()
+{
+	NewWindow('?mod=kasir_nh&cmd=preview_bill_ratio&regpid={REGPID}&pid={PID}&isRekap=1&{SID}','edit_tanggal',800,600,'yes');
+}
+function cetakRekapDetail()
+{
+	NewWindow('?mod=kasir_nh&cmd=preview_bill_ratio&regpid={REGPID}&pid={PID}&{SID}','edit_tanggal',800,600,'yes');
+}
+function cetakExcel()
+{
+	NewWindow('?mod=kasir_nh&cmd=preview_bill_ratio&regpid={REGPID}&pid={PID}&is_excel=1&isRekap={REKAP}&{SID}','edit_tanggal',800,600,'yes');
+}
+function show_setting() 
+{
+	if(document.getElementById('id_show').value == 'n')
+	{
+		document.getElementById('id_show').value = 'y';
+		document.getElementById('dsetting').style.display = '';
+	}
+	else
+	{
+		document.getElementById('id_show').value = 'n';
+		document.getElementById('dsetting').style.display = 'none';
+	}
+}
+
+function chkform_addform(frm)
+{
+    link = '&myhcid='+$("#myhcid option:selected").val();
+    link += '&is_rekap='+$("input:radio[name=is_rekap]:checked").val();
+    //link += '&merge_vo='+$("input:radio[name=merge_vo]:checked").val();
+    link += '&is_show=t&{sid}';
+        
+    if($("#print").val()=='t'){
+        popFullScreen('{mod_excel}&prn=t'+link);
+    }else if($("#xls").val()=='t'){
+        window.location.replace('{mod_excel}&is_excel=1'+link);
+    }else{
+        window.location.replace('{ACTION}'+link);    
+    }
+    
+    $("#print").val('');
+    $("#xls").val('');
+}
+
+function printPage(){
+    document.getElementById('divButtons').style.display = 'none';
+    window.print();
+    document.getElementById('divButtons').style.display = '';
+}
+function showhide()
+{
+  if(document.getElementById('hide_harga').checked==true)
+  {
+	var hide='t';  
+  }
+  else{var hide='f';}
+  
+  window.location.replace('?mod=kasir_nh&cmd=preview_bill_ratio&regpid={REGPID}&pid={PID}&prn=t&myhcid={MYHCID}&is_rekap={is_rekap}&is_show=t&{sid}&hide='+hide);
+}
+
+function showhideasli()
+{
+  if(document.getElementById('hide_harga_asli').checked==true)
+  {
+	var hide_ori='t';  
+  }
+  else{var hide_ori='f';}
+  
+  window.location.replace('?mod=kasir_nh&cmd=preview_bill_ratio&regpid={REGPID}&pid={PID}&prn=t&myhcid={MYHCID}&is_rekap={is_rekap}&is_show=t&{sid}&hide_ori='+hide_ori);
+}
+</script>
+
+<style>
+  .print_function { margin: 0; }
+
+  .print .kop {
+	overflow: hidden;
+	line-height: 1em;
+	margin-bottom: 20px;
+}
+  .print .kop .hif { padding: 8px; font-family: Arial; }
+  .print .kop .lbr { float: right; font-family: Arial; font-size: .8em; margin: 5px 0; }
+  .print .kop img { float: left; margin-right: 10px; }
+  .print .kop span { display: block; }
+  .print .kop span.tit { font-size: .7em; letter-spacing: 1px; }
+  .print .kop span.hnm { font-size: 1em; letter-spacing: 1px; }
+  .print .kop span.addr { font-size: .65em; line-height: 1em; }
+
+  .print h1 { font-family: Arial; font-size: 1.1em; border-bottom: 1px double #000; margin-top: 0; padding: 5px 0; }
+  .print h1 span { font-size: .5em; }
+  .print h1 div { color: #000; font-size: .6em; font-weight: bold; border: 1px solid #000; padding: 0 0 0 5px; margin: 8px 0; background: #eee; }
+  .print h1 div span { font-size: 1em; font-weight: normal; border-left: 1px solid #000; display: inline-block; background: #fff; padding: 5px; margin-left: 5px; }
+
+  .print .pat { font-family: Arial, sans-serif; font-size: 1em; }
+  .print .pat span { display: block; font-size: .6em; padding-bottom: 10px; margin-bottom: 5px; border-bottom: 1px solid #ccc; text-transform: uppercase; }
+  .print .pat span.kls { font-size: .6em; border-bottom: none; padding: 5px 0; color: #666;margin-bottom:0; }
+  .print .pat .mrn { font-size: .6em; float: right; text-align: right; text-transform: uppercase; }
+  .print .pat .mrn span { font-size: 1.8em; border-bottom: none; padding-top: 15px; }
+
+  .print .cleared td { padding: 2px; }
+  
+  .print table td.label {font-weight:normal;}
+  
+  .print #list thead { border-top: 1.2px double #000!important; border-bottom: 1.2px double #000!important; }
+  .print #list th { padding: 4px; background: #eee; color: #000; font-size: 1.1em; font-weight:normal;}
+  .print #list td { padding: 0.5px 5px; font-size: 1em; }
+  .print #list td span { font-size: 1.1em;font-style:normal; }
+
+</style>
+<style type="text/css" media="print">
+  @page {
+    margin: 0cm .2em;
+  }
+</style>
+<!-- BEGIN DYNAMIC BLOCK: print -->
+
+<!-- END DYNAMIC BLOCK: print -->
+    
+<!-- BEGIN DYNAMIC BLOCK: search -->
+<h1>Perbandingan Harga Kelas</h1>
+<!-- END DYNAMIC BLOCK: search -->
+<div class="print_function" id="divButtons">
+<input type="button" value="Print"  onclick="printPage();" />
+<input type="button" name="Button" value="Close"  onClick="window.close();"/> 
+&nbsp;&nbsp;
+<label>Hide Harga Pembanding
+<input name="hide_harga" id="hide_harga" type="checkbox" {hdchk} onclick="showhide()"/>
+&nbsp;&nbsp;
+<label>Hide Harga Asli
+<input name="hide_harga_asli" id="hide_harga_asli" type="checkbox" {hdchka} onclick="showhideasli()"/>
+</div>
+<div class="print" style="padding: 0 10px; ">
+
+<!-- BEGIN DYNAMIC BLOCK: search2 --><!-- END DYNAMIC BLOCK: search2 -->
+
+<!-- BEGIN DYNAMIC BLOCK: print_priv -->
+<!-- {COMNAME} {COMADDR} {COMPHONE} -->
+<div class="kop">
+      <img src="{RSLOGO}" height="55px">
+      <div class="hif">
+        <span class="hnm">{RS NAME}</span>
+        <!--<span class="tit">RUMAH SAKIT KHUSUS BEDAH</span>-->
+        <span class="addr">{RS ADDRESS} <br>Phone. {RS PHONE}  WEBSITE : {RS_WEBSITE} </span>
+        <span class="addr">Fax. {RS_FAX}, {RS CITY} {RS_ZIP} - {RS PROVINSI}.</span>
+       
+      </div>
+  </div>
+
+
+
+<h1>
+  <div>
+        Medical Record Number
+        <span>{NOPID}</span>
+    </div>
+    Perbandingan Harga Kelas
+    <span>Class Comparison Price</span>
+		{RS}
+</h1>
+
+<!-- END DYNAMIC BLOCK: print_priv -->
+
+<table width="100%">
+
+<!-- BEGIN DYNAMIC BLOCK: print_priv2 -->
+<tr align="center">
+	<td>
+		<table width="100%" class="cleared" style="margin-top: 0px;">
+		<tr>
+			<td colspan="4" class="label">{Nama_Pasien}</td>
+		<tr>
+        </tr>
+			<td colspan="4" class="name">{NAMA}</td>
+		</tr>
+		<tr>
+			<td  width="20%">{No.Registrasi}</td>
+			<td width="30%">: {NOREG}</td>
+			<td  width="20%">{Tgl.Reg/Masuk}</td>
+			<td width="30%">: {REGDATE}</td>
+		</tr>
+		<tr>
+			<td >{Umur}</td>
+			<td colspan="3">: {UMUR}</td>
+		<tr>
+		</tr>
+			<td >{Alamat}</td>
+			<td colspan="3">: {ADDR}</td>
+		</tr>
+		<tr>
+			<td >{Penanggungjawab}</td>
+			<td>: {P_JAWAB}</td>
+			<td >{Penjamin}</td>
+			<td>{VPENJAMIN}</td>
+		</tr>
+		</table>
+	</td>
+</tr>
+<!-- END DYNAMIC BLOCK: print_priv2 -->
+
+<tr align="center">
+	<td>
+		<table width="100%" class="cleared" >
+        <thead >
+	<!--	<tr style="background:#E1E1E1;padding-bottom:5px;padding-top:5px;font-size:14px;font-weight: bold;border-bottom-style:solid;border-bottom-color:#333;border-bottom-width:1px;border-top-style:solid;border-top-color:#333;border-top-width:1px;">
+			<td width="5%" align="center" style="padding-bottom:10px;padding-top:10px;" >No</td>
+            <td width="20%" align="center" style="padding-bottom:10px;padding-top:10px;" >	Tanggal </td>
+			<td style="padding-bottom:10px;padding-top:10px;" >&nbsp;&nbsp;&nbsp;{JENIS_PELAYANAN}</td>
+			<td width="5%" align="right" style="padding-bottom:10px;padding-top:10px;" >&nbsp;</td>
+			<td width="10%" align="right" style="padding-bottom:10px;padding-top:10px;" >{HARGA}</td>
+            <td width="10%" align="center" style="padding-bottom:10px;padding-top:10px; border:none; display:{DSP}"  >{HARGA} {VBRKELAS}</td>
+		</tr>-->
+        <tr>
+			<th width="5%" align="center">No</th>
+            <th width="20%" align="center">	Tanggal </th>
+			<th>&nbsp;&nbsp;&nbsp;{JENIS_PELAYANAN}</th>
+			<th width="5%" align="right">&nbsp;</th>
+			<th width="10%" align="right" style="display:{DSPA}">{HARGA}</th>
+            <th width="10%" align="right" style="display:{DSP}">{HARGA} {VBRKELAS} </th>
+		</tr>
+        </thead>
+		<!-- BEGIN DYNAMIC BLOCK: row -->
+		 {BSUBTITLE}
+		<tr style="display:{rekap_hide}">
+			<td align="right">{BNUM}.</td>
+            <td align="center">{BTGL}</td>
+			<td>&nbsp;{BTITLE}</td>
+			<td align="right" nowrap>Rp.</td>
+			<td align="right" nowrap style="display:{DSPA}">{BAMOUNT}</td>
+            <td align="right" nowrap style="display:{DSP}">{BAMOUNT_BR}</td>
+		</tr>
+		<!-- END DYNAMIC BLOCK: row -->
+		<!-- BEGIN DYNAMIC BLOCK: row_rinapAdministrasi -->
+		<tr>
+			<td align="right">&nbsp;			</td>
+			<td colspan="2">&nbsp;&nbsp;&nbsp;{BIAYA_ADMINISTRASI}</td>
+			<td align="right" nowrap>Rp.</td>
+			<td align="right" nowrap style="display:{DSPA}">{RINAPADMIN}</td>
+            <td align="right" nowrap style="display:{DSP};">{RINAPADMIN_BR}</td>
+		</tr>
+		<!-- END DYNAMIC BLOCK: row_rinapAdministrasi -->
+        
+		<!-- BEGIN DYNAMIC BLOCK: row_materai -->
+		<tr>
+		  <td align="right">&nbsp;</td>
+		  <td colspan="2">&nbsp;&nbsp;&nbsp;{BIAYA_MATERAI} </td>
+		  <td align="right" nowrap>Rp.</td>
+		  <td align="right" nowrap style="display:{DSPA}">{RINAPMATERAI}</td>
+          <td align="right" nowrap style="display:{DSP}">{RINAPMATERAI_BR}</td>
+		</tr>
+		<!-- END DYNAMIC BLOCK: row_materai -->
+        
+		<tr>
+			<td align="right">&nbsp;			</td>
+			<td colspan="2">&nbsp;&nbsp;&nbsp;{TOTAL_TAGIHAN}</td>
+			<td align="right" nowrap>Rp.</td>
+			<td align="right" nowrap style="display:{DSPA}">{TOTBAYAR}</td>
+            <td align="right" nowrap style="display:{DSP}">{TOTBAYAR_BR}</td>
+		</tr>
+		<tr>
+			<td align="right">&nbsp;			</td>
+			<td colspan="2">&nbsp;&nbsp;&nbsp;{TOTAL_DISCOUNT}</td>
+			<td align="right" nowrap>Rp.</td>
+			<td style="display:{DSPA}" align="right" nowrap>{TOTDISC}</td>
+            <td style="display:{DSP}"><div align="right">{TOTDISC_BR}</div></td>
+		</tr>
+		<!-- BEGIN DYNAMIC BLOCK: pay -->
+		<tr>
+			<td align="right">** </td>
+			<td height="25" colspan="2">&nbsp;&nbsp;&nbsp;{Pembayaran} {NUM} [{TGLBAYAR}] </td>
+			<td align="right" nowrap>Rp.</td>
+			<td style="display:{DSPA}" align="right" nowrap>{SUBBAYAR}</td>
+            <td style="display:{DSP}"><div align="right">{SUBBAYAR_BR}</div></td>
+		</tr>
+		<!-- END DYNAMIC BLOCK: pay -->
+		<tr>
+			<td align="right">&nbsp;</td>
+			<td colspan="2">&nbsp;&nbsp;&nbsp;{UANG_MUKA}</td>
+			<td align="right" nowrap>Rp.</td>
+			<td style="display:{DSPA}" align="right" nowrap>{UM}</td>
+            <td style="display:{DSP}"><div align="right">{UM_BR}</div></td>
+		</tr>
+		<tr style="border-bottom-style:solid;border-bottom-color:#333;border-bottom-width:1px;">
+			<td align="right">&nbsp;</td>
+			<td colspan="2">&nbsp;&nbsp;&nbsp;{SISA_TAGIHAN}</td>
+			<td align="right" nowrap>Rp.</td>
+			<td style="display:{DSPA}" align="right" nowrap>{SISA}</td>
+            <td><div align="right" style="display:{DSP}">{SISA_BR}</div></td>
+		</tr>
+		</table>
+	</td>
+</tr>
+</table>    
+
+<!-- BEGIN DYNAMIC BLOCK: print_priv3 -->
+<table width="100%" class="cleared">
+    <tr>
+        <td width="70%" style="vertical-align: bottom;">
+            <div class="pnote">
+                <span>&bull;&nbsp;{PERKIRAAN_TAGIHAN_SEMENTARA}</span>
+                <span>&bull;&nbsp;({note})</span>
+                <span>&bull;&nbsp;{Rincian_ini_bukanlah_bukti_pembayaran_yang_sah,Status_Pasien_masih_status_rawat/belum_pulang}.</span> 		
+                <span>&bull;&nbsp;{Apabila_ada_tagihan_yang_belum_tercantum,akan_ditagihkan_kemudian,antara_lain:Biaya_Rawat_jalan(poli/lab/radiologi/apotik)}</span>
+            </div>
+        </td>
+        <td align="center">
+            {TANGGAL}<br>
+            <br>
+            <br>
+            <u>&nbsp;<strong>{KA_SIE_KEUANGAN}</strong>&nbsp;</u><br>
+             Keuangan
+        </td>
+    </tr>
+</table>
+<!-- END DYNAMIC BLOCK: print_priv3 -->
+</div>    
+
+<!-- end preview_bill_ratio.html -->

@@ -1,0 +1,72 @@
+<!-- START: gigimulut_new.html -->
+
+<script type="text/javascript">
+    function export_xls (frm) {
+        $link = '?mod=report_rl3_list&cmd=gigimulut';
+        $link += '&ryear='+frm.ryear.value;
+        $link += '&excel=yes';
+        $link += '&{SID}';
+
+        window.location.replace($link);
+    }
+</script>
+
+<h1>RL. 3.3 KESEHATAN GIGI DAN MULUT</h1>
+
+<!-- BEGIN DYNAMIC BLOCK: XLSHIDE -->
+<form name="frm" method="POST" action="?mod=report_rl3_list&cmd=gigimulut&{SID}" style="width:500px;" class="centered">
+    <table width="100%">
+        <tr>
+            <td class="label" width="40%">&nbsp;&nbsp;{TAHUN}</td>
+            <td >&nbsp;{VCB_YEAR}</td>
+        </tr>
+    </table>
+
+    <input type="submit" name="Submit" value="{CARI}">
+    <input type="button" name="Submit" value="XLS" onclick="export_xls(this.form);" />
+</form>
+<br>
+<!-- END DYNAMIC BLOCK: XLSHIDE -->
+
+<div class="listing"> 
+    <table width="100%" id="table_title">
+	   <tr><td width="10%">{KODE_RS}</td><td>{VKODE_RS}</td></tr>
+	   <tr><td width="10%">{NAMA_RS}</td><td>{VNAMA_RS}</td></tr>
+	   <tr><td width="10%">{TAHUN}</td><td>{VTAHUN}</td></tr>
+    </table>
+</div>
+
+<div class="listing">
+    <table cellspacing="0" cellpadding="0" width="100%" >
+        <thead>
+            <tr>
+                <th width="31">NO</th>
+                <th>JENIS KEGIATAN</th>
+                <th width="78">JUMLAH</th>
+            </tr>
+            <tr align="center">
+                <th width="31">1</th>
+                <th>2</th>
+                <th width="78">3</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            {SUBMANE}
+            <tr>
+                <td align="center">{VNO}</td>
+                <td>{VTDKNAME}</td>
+                <td align="center">{VJML}</td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+        <tfoot>
+            <tr>
+                <td colspan="2" align="right">Total</td>
+                <td align="center">{VTOTAL}</td>
+            </tr>
+        </tfoot>
+    </table>
+</div>
+
+<!-- END: gigimulut_new.html  -->

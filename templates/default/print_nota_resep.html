@@ -1,0 +1,73 @@
+
+<!-- start print_nota_resep.html -->
+
+<script type="text/javascript">
+function printPage() 
+{ 	
+	document.getElementById('divButtons').style.display='none'; 
+	window.print();
+    document.getElementById('divButtons').style.display='';
+	return false;
+} 
+
+</script>
+
+<div class="print_function" id="divButtons">        
+    <input type="button" value="Print" onclick="printPage();" />
+    <input type="button" value="Close" onclick="JavaScript:window.close();" /> 
+</div>
+<div class="print_nota">
+<center><h1>{TITLE}</h1></center>
+<table width="100%" >
+    <tr>
+		<td>
+        
+        <table width="100%">
+        <tr>
+            <td class="label" width="25%">{Nama Pasien}</td>
+            <td>{VNAMA_PASIEN} [{VNORM}], {VUMUR}</td>
+        </tr>
+        <tr>
+            <td class="label">{Tanggal}</td>
+            <td>{VTGL}</td>
+        </tr>
+        <tr>
+            <td class="label">{Dokter}</td>
+            <td>{VDOKTER}</td>
+        </tr>
+        <tr>
+            <td class="label">No Resep</td>
+            <td>{VRESEP}</td>
+        </tr>
+        <tr>
+            <td class="label">Penjamin</td>
+            <td>{VPENJAMIN}</td>
+        </tr>
+        </table>
+      </td>
+    </tr>
+    <tr>
+    	<td>
+        
+     <br />   
+<table width="100%">
+    <tbody>
+    <tr>
+    <td><pre style="font: 12pt Arial, Helvetica, sans-serif;">{VRACIKAN}</pre></td>
+    </tr>
+    
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr>
+        <td>{VITEM}</td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+    </tbody>
+</table>
+
+
+      </td>
+    </tr>
+</table>
+</div>
+
+<!-- end print_nota_resep.html -->

@@ -1,0 +1,230 @@
+<!-- start bank_recon_adj -->
+
+<link rel="stylesheet" href="assets/autocomplete_cp/css/jquery.ui.all_cp.css">
+<script type="text/javascript" src="assets/scripts/jquery.json-2.2.js"></script>
+<script src="assets/autocomplete_cp/js/jquery.ui.core_cp.js"></script>
+<script src="assets/autocomplete_cp/js/jquery.ui.widget_cp.js"></script>
+<script src="assets/autocomplete_cp/js/jquery.ui.button_cp.js"></script>
+<script src="assets/autocomplete_cp/js/jquery.ui.position_cp.js"></script>
+<script src="assets/autocomplete_cp/js/jquery.ui.autocomplete_cp.js"></script>
+<style>
+  .ui-combobox {
+    position: relative;
+    display: inline-block;
+    padding: 0;
+  }
+
+  .ui-combobox-toggle {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    background: #FAFAFA;
+    margin-left: -1px;
+    padding: 0 5px;
+    /* adjust styles for IE 6/7 */
+    *height: 1.7em;
+    *top: 0.1em;
+  }
+
+  .ui-combobox-input {
+    margin: 0;
+    font-size: 12px;
+    padding: 5px;
+  }
+.ui-combobox-input option {
+    font-size: 12px;
+    padding: 5px;
+  }
+</style>
+
+<script>
+  (function( $ ) {
+    $.widget( "ui.combobox", {
+      _create: function() {
+        var input,
+          self = this,
+          select = this.element.hide(),
+          selected = select.children( ":selected" ),
+          value = selected.val() ? selected.text() : "",
+          wrapper = this.wrapper = $( "<span>" )
+            .addClass( "ui-combobox" )
+            .insertAfter( select );
+
+        input = $( "<input size='50'>" )
+                  .attr( "title", "Silakan ketik nama penjamin yang dicari !" )
+          .appendTo( wrapper )
+          .val( value )
+          .addClass( "ui-state-default ui-combobox-input" )
+          .autocomplete({
+            delay: 0,
+            minLength: 0,
+            source: function( request, response ) {
+              var matcher = new RegExp( $.ui.autocomplete.escapeRegex(request.term), "i" );
+              response( select.children( "option" ).map(function() {
+                var text = $( this ).text();
+                if ( this.value && ( !request.term || matcher.test(text) ) )
+                  return {
+                    label: text.replace(
+                      new RegExp(
+                        "(?![^&;]+;)(?!<[^<>]*)(" +
+                        $.ui.autocomplete.escapeRegex(request.term) +
+                        ")(?![^<>]*>)(?![^&;]+;)", "gi"
+                      ), "<font style='font-size: 1em; font-weight:bold;'>$1</font>" ),
+                    value: text,
+                    option: this
+                  };
+              }) );
+            },
+            select: function( event, ui ) {
+              ui.item.option.selected = true;
+              self._trigger( "selected", event, {
+                item: ui.item.option
+              });
+            },
+            change: function( event, ui ) {
+              if ( !ui.item ) {
+                var matcher = new RegExp( "^" + $.ui.autocomplete.escapeRegex( $(this).val() ) + "$", "i" ),
+                  valid = false;
+                select.children( "option" ).each(function() {
+                  if ( $( this ).text().match( matcher ) ) {
+                    this.selected = valid = true;
+                    return false;
+                  }
+                });
+                if ( !valid ) {
+                  // remove invalid value, as it didn't match anything
+                  $( this ).val( "" );
+                  select.val( "" );
+                  input.data( "autocomplete" ).term = "";
+                  return false;
+                }
+              }
+            }
+          })
+          .addClass( "ui-widget ui-widget-content ui-corner-left" );
+
+        input.data( "autocomplete" )._renderItem = function( ul, item ) {
+          return $( "<li></li>" )
+            .data( "item.autocomplete", item )
+            .append( "<a>" + item.label + "</a>" )
+            .appendTo( ul );
+        };
+
+        $( "<a>" )
+          .attr( "tabIndex", -1 )
+          .attr( "title", "Show All Items" )
+          .appendTo( wrapper )
+          .button({
+            icons: {
+              primary: "ui-icon-triangle-1-s"
+            },
+            text: false
+          })
+          .removeClass( "ui-corner-all" )
+          .addClass( "ui-corner-right ui-combobox-toggle" )
+          .click(function() {
+            // close if already visible
+            if ( input.autocomplete( "widget" ).is( ":visible" ) ) {
+              input.autocomplete( "close" );
+              return;
+            }
+
+            // work around a bug (likely same cause as #5265)
+            $( this ).blur();
+
+            // pass empty string as value to search for, displaying all results
+            input.autocomplete( "search", "" );
+            input.focus();
+          });
+      },
+
+      destroy: function() {
+        this.wrapper.remove();
+        this.element.show();
+        $.Widget.prototype.destroy.call( this );
+      }
+    });
+      
+  })( jQuery );
+
+  $(function() {
+    $( "#coaid" ).combobox();
+    $( "#toggle" ).click(function() {
+      $( "#coaid" ).toggle();
+    });
+  });
+</script>
+<script language="javascript">
+
+function checkfirst()
+{
+
+  var frm = MWJ_findObj('frm');
+  if (!checkBlank(frm.coaid)) return;
+  if (!checkBlank(frm.tgl)) return;
+  if ((frm.deb.value != '0') && (frm.cre.value != '0'))
+  {
+    alert('Error user: Please fill only debet or credit');
+    return;
+  }
+  if (!checkNumber(frm.deb)) return;
+  if (!checkNumber(frm.cre)) return;
+  if (confirm('Save Adjustment?'))
+  {
+    frm.btn.style.display='none';
+    frm.myimg.style.display='';
+    frm.realpost.value = "ok";
+    frm.submit();
+  }
+}
+</script>
+
+<div class="general-container">
+
+    <form class="forms" id="frm" name="frm" action="" method="post">
+        <input type="hidden" name="bankcoaid" value="{bankcoaid}">
+        <input type="hidden" name="realpost">
+        <header>Bank Reconciliation::Adjustment Journal</header>
+        <div class="padding-10 form-bg">
+            <fieldset>
+                <div>
+                    <label>Chart Of Account</label>
+                    {LST}
+                </div>
+            </fieldset>
+            <fieldset class="thd">
+                <div>
+                    <label class="float-fix">Current Account Date</label>
+                    <input class="float" style="width: 80%;" type=text name="tgl" value="{TGLTRANS}">
+                    <span class="float fas fa-calendar-alt append" onClick="return showCalendar('tgl', 'dd-mm-y')"></span>
+                </div>
+            </fieldset>
+            <fieldset class="thd">
+                <div>
+                    <label>Debet (Rp)</label>
+                    <input style="text-align: right;" type=text name=deb onKeyPress="frm.cre.value=0;" value=0>
+                </div>
+            </fieldset>
+            <fieldset class="thd">
+                <div>
+                    <label>Credit (Rp)</label>
+                    <input style="text-align: right;" type=text name=cre onKeyPress="frm.deb.value=0;" value=0>
+                </div>
+            </fieldset>
+            <fieldset>
+                <div>
+                    <label>Note</label>
+                    <input type=text name=note size="60">
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <img src="images/busy.gif" id=myimg name=myimg style="display:none">
+            <input class="btn btn-default" type=button value="Cancel" onClick="window.close();">
+            <input class="btn btn-primary" id=btn name=btn type=button value="Save" onClick="checkfirst()">
+        </footer>
+    </form>
+
+</div>
+
+<!-- end bank_recon_adj -->

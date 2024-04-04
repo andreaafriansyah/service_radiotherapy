@@ -1,0 +1,103 @@
+<!-- START: laporan_hapus_soap_perawat.html -->
+<div class="general-container">
+<script type="text/javascript">
+    function do_printxls (type) {
+		$link = "cetak.php?mod=report_pop&cmd=laporan_hapus_soap_perawat";
+		$link += "&tgl1="+frm.tgl1.value;
+		$link += "&tgl2="+frm.tgl2.value;
+		$link += "&nama_pasien="+frm.nama_pasien.value;
+		$link += "&no_reg="+frm.no_reg.value;
+		$link += "&no_rm="+frm.no_rm.value;
+
+		if (type == 1) {
+			$link += "&is_excel=yes";
+			window.location.replace($link);
+		} else {
+			$link += "&is_print=yes";
+			popFullScreen($link);
+		};
+	}
+</script>
+
+
+	<form name="frm" id="frm" method="POST" action="?mod=report_pop&cmd=laporan_hapus_soap_perawat&{SID}" class="forms">
+		<header>{TITLE}</header>
+		<div class="padding-10 form-bg">
+			<fieldset class="fth">
+				<div>
+					<label class="float-fix">{PERIODE}</label>
+					<input type="text" name="tgl1" id="tgl1" readonly="" class="float" style="width: 30%;" value="{VTGL1}" />
+					<span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+				    <span class="float text append" style="border-right: none;">Sampai</span>
+				    <input type="text" name="tgl2" id="tgl2" readonly="" class="float" style="width: 30%;" value="{VTGL2}" />
+				    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl2', 'dd-mm-y')"></span>
+				</div>
+			</fieldset>
+			<fieldset class="sxt">
+				<div>
+					<label>{{No. Registrasi}}</label>
+					<input type="text" name="no_reg" id="no_reg" value="{VNO_REG}" />
+				</div>
+			</fieldset>
+			<fieldset class="sxt">
+				<div>
+					<label>{{No. Rekam Medis}}</label>
+					<input type="text" name="no_rm" id="no_rm" value="{VNO_RM}" />
+				</div>
+			</fieldset>
+			<fieldset class="fth">
+				<div>
+					<label>{NAMA_PASIEN}</label>
+					<input type="text" name="nama_pasien" id="nama_pasien" value="{VNAMA_PASIEN}" />
+				</div>
+			</fieldset>
+		</div>
+		<footer>
+			<div class="left">
+				<!--input type="button" class="btn btn-default" name="xls" id="xls" value="Export Ke Excel" onclick="do_printxls(1);" /-->
+				<input type="button" class="btn btn-default" name="print" id="print" value="Cetak" onclick="do_printxls(0);" />
+			</div>
+			<input type="submit" class="btn btn-primary" name="view" id="view" value="Lihat" />
+		</footer>
+	</form>
+
+	<table width="100%" class="typ1 strp">
+		<thead>
+			<tr>
+				<th width="1%" style="text-align: center;">No</th>
+				<th width="1%" style="text-align: center;">{NO_REG}</th>
+				<th width="10%" style="text-align: center;">{NAMA_PASIEN}</th>
+				<th width="5%" style="text-align: center;">{UNIT}</th>
+				<th width="5%" style="text-align: center;">{{Subjective}}</th>
+				<th width="5%" style="text-align: center;">{{Objective}}</th>
+				<th width="5%" style="text-align: center;">{{Asessment}}</th>
+				<th width="5%" style="text-align: center;">{{Planning}}</th>
+				<th width="5%" style="text-align: center;">{{Tgl. Hapus}}</th>
+				<th width="5%" style="text-align: center;">{{User Hapus}}</th>
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr>
+				<td align="center">{VNO}</td>
+				<td align="center">{VNO_REG}</td>
+				<td>{VNAMA_PASIEN}</td>
+				<td align="center">{VUNIT}</td>
+				<td align="center">{VSUBJECTIVE}</td>
+				<td align="center">{VASSESMENT}</td>
+				<td align="center">{VOBJECTIVE}</td>
+				<td align="center">{VPLANNING}</td>
+				<td align="center">{VTGL_HAPUS}</td>
+				<td align="center">{VUSER_HAPUS}</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+		<tfoot>
+			<tr>
+				<td align="center" colspan="5">&nbsp;</td>
+			</tr>
+		</tfoot>
+	</table>
+</div>
+
+<!-- END: laporan_hapus_soap_perawat.html -->

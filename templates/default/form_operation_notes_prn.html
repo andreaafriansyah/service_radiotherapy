@@ -1,0 +1,174 @@
+<!--start form_operation_notes_prn-->
+<script type="text/javascript">
+function printPage(){
+    var vdate_time = $('#vdate_time').val();
+    var vnama_dokter = $('#vnama_dokter').val();
+    
+    if(vdate_time==''){vdate_time='';}
+    if(vnama_dokter==''){vnama_dokter='';}
+    
+    
+    document.getElementById('divButtons').style.display = 'none';
+    $('#vdate_time_txt').html('<u>'+vdate_time+'</u>');
+    $('#vnama_dokter_txt').html('<u>'+vnama_dokter+'</u>');
+    
+    //$('#tesprint').attt('class','print');
+    window.print(); 
+    
+    document.getElementById('divButtons').style.display = ''; 
+    $('#vdate_time_txt').html('<u><input type="text" id="vdate_time" name="date_time" value="'+vdate_time+'" /></u>');
+    $('#vnama_dokter_txt').html('<u><input type="text" id="vnama_dokter" name="nama_dokter" value="'+vnama_dokter+'" /></u>');
+    
+    return false;
+}
+
+
+</script>
+<div class="print_po">
+<h1>
+    <div>
+    {V_COMP_CITY}, {V_NOW}
+  	<font size="14"><span>GRAHA KEDOYA</span></font>
+    </div>
+    <font size="12">{LAPORAN_OPERASI}</font>
+    <span>{DATE}</span>
+</h1>
+<table width="100%" style="text-decoration: none;" >
+    <th>{Operation_Notes}</th>
+    <thead>
+    <table width="100%">
+                <tr>
+                    <td width="20%">{nama_pasien}</td>
+                    <td>{vnamapasien}</td>
+                </tr>
+                <tr>
+                    <td>R.M/Reg</td>
+                    <td>{vrm} / {vreg}</td>
+                </tr>
+                <tr>
+                    <td>{tgl_lahir}</td>
+                    <td>{tgl_lhr}</td>
+                </tr>
+                <tr>
+                    <td>{sex}</td>
+                    <td>{vsex}</td>
+                </tr>
+                <tr>
+                    <td>{nott_kelas}</td>
+                    <td>{vnott} / {vkelas}</td>
+                </tr>
+                <tr>
+                    <td>{tgl_masuk}</td>
+                    <td>{tgl_msk}</td>
+                </tr>
+    </table>
+    </thead>
+    <tbody>
+    <table width="100%" style="text-decoration: none;">
+        <tr>
+            <td>
+                <table width="100%">
+                <tr>
+                    <td width="20%">{dokter_bedah}</td>
+                    <td width="30%">{vdokter_bedah}</td>
+                    <td width="20%">{tgl_operasi_mulai}</td>
+                    <td width="30%">{tgl_operasi_start}</td>
+                </tr>
+                <tr>
+                    <td>{asisten}</td>
+                    <td>{vasisten}</td>
+                    <td>{operasi_mulai}</td>
+                    <td>{vk_mulai_operasi}</td>
+                </tr>
+                <tr>
+                    <td>{dokter_anastesi}</td>
+                    <td>{vdokter_anastesi}</td>
+                    <td>{operasi_selesai}</td>
+                    <td>{vk_selesai_operasi}</td>
+                </tr>
+                <tr>
+                    <td>{perawat_instrument}</td>
+                    <td>{vk_perawat_instrument}</td>
+                </tr>
+                </table>
+            </td>
+        </tr>
+    </table>
+    <table width="100%" style="text-decoration: none;">
+        <tr>
+            <td>
+                <table width="100%">
+                <tr>
+                    <td  width="20%">{diagnosa_preoperasi}</td>
+                    <td width="30%">{vk_diagnosa_preoperasi}</td>
+                    <td  width="20%">{pembiusan}</td>
+                    <td width="30%">{vpembiusan}</td>
+                </tr>
+                </table>
+            </td>
+        </tr>
+    </table>
+    <table width="100%" style="text-decoration: none;">
+        <tr>
+            <td>
+                <table width="100%">
+                <tr>
+                    <td  width="20%">{tindakan}</td>
+                    <td width="30%">{vk_tindakan}</td>
+                    <td  width="20%">{bhn_dikirim}</td>
+                    <td width="30%">{vbhn_dikirim}</td>
+                </tr>
+                <tr>
+                    <td>{segera}</td>
+                    <td>{vsegera}</td>
+                    <td >{jns_bhn}</td>
+                    <td>{vk_jenis_bahan}</td>
+                </tr>
+                <tr>
+                    <td>{diagnosa_postoperasi}</td>
+                    <td>{vk_diagnosa_postoperasi}</td>
+                    <td>{kultur}</td>
+                    <td>{vkultur}</td>
+                </tr>
+                </table>
+            </td>
+        </tr>
+    </table>
+    <table width="100%" style="text-decoration: none;">
+        <tr>
+            <th colspan="2">{insisi}</th>
+        </tr>
+        <tr>
+            <td width="20%">{findings}</td>
+            <td>{vk_findings}</td>
+        </tr>
+        <tr>
+            <td>{procedure}</td>
+            <td>{vk_procedure}</td>
+        </tr>
+        <tr>
+            <td>{closure}</td>
+            <td>{vk_closure}</td>
+        </tr>
+    </table>
+    </tbody>
+    <table width="100%" class="cleared" cellpadding="0" cellspacing="0">
+    <tr><td colspan="3"><br /><br /><br /><br /><br /><br /></td></tr>
+    <tr>
+        <td align="center" style="vertical-align: bottom;"><div id="vdate_time_txt"><u><input type="text" id="vdate_time" name="date_time" value="{vdate_time}" /></u></div></td>
+        <td align="center" style="vertical-align: bottom;"><div id="vnama_dokter_txt"><u><input type="text" id="vnama_dokter" name="nama_dokter" value="{vnama_dokter}" /></u></div></td>
+        <td align="center" style="vertical-align: bottom;"></td>
+    </tr>
+    <tr>
+        <td align="center" style="vertical-align: bottom;">{date_time}</td>
+        <td align="center" style="vertical-align: bottom;">{doctor_name}</td>
+        <td align="center" style="vertical-align: bottom;">{signatur}</td>
+    </tr>
+    </table>
+</table>
+</div>
+<div id="divButtons" class="print_function">
+<input name="doClose" type="button" id="doClose" value="{Tutup}"  onClick="javascript: window.close();">
+<input type="button" name="Button" value="Print" onClick="printPage();" >
+</div>
+<!--end form_operation_notes_prn-->

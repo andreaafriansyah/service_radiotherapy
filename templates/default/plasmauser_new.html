@@ -1,0 +1,84 @@
+<!-- start plasmauser_new.html -->
+<script type="text/javascript" src="assets/base/scripts/system/jquery.layout.min.js"></script>
+<script type="text/javascript">
+
+    $(document).ready(function () {
+
+        $('body').layout({ 
+            
+                applyDefaultStyles:     false
+            ,   center__paneSelector:   ".general-container" 
+            ,   center__onresize:       "middleLayout.resizeAll" 
+
+        });
+
+        $('.general-container').layout({ 
+            
+                applyDefaultStyles:     false
+            ,   center__paneSelector:   ".forms" 
+            ,   center__onresize:       "middleLayout.resizeAll" 
+
+        });
+
+        $('.forms').layout({ 
+                applyDefaultStyles:     false
+            ,   center__paneSelector:   ".frame2" 
+            ,   center__size:             "{size_umum}"
+            ,   center__onresize:       "middleLayout.resizeAll" 
+
+            ,   south__paneSelector:    "footer" 
+            ,   south__size:            50
+            ,   south__resizable:       false
+            ,   south__closable:        false
+            ,   south__spacing_open:    0
+
+            ,   west__paneSelector:    ".frame1" 
+            ,   west__size:            "{size_umum}"
+            ,   west__resizable:       false
+            ,   west__closable:        false
+            ,   west__spacing_open:    0
+
+            ,   east__paneSelector:    ".frame3" 
+            ,   east__size:            "{size_bpjs}"
+            ,   east__resizable:       false
+            ,   east__closable:        false
+            ,   east__spacing_open:    0
+
+        });
+
+    });
+</script>
+<script type="text/javascript">
+	function show_daplasma(tipe) { NewWindow('index.php?mod=ant_farmasi_user_noauth&cmd=vf_plasma&drf=x&kode_gk=1&tipe='+tipe,'plasma',1024,1024,'no'); }
+</script>
+<style>
+	iframe { border: 1px solid #ccc; overflow: hidden; }
+	iframe.frame1 { border-left: none; }
+	iframe.frame2 { border-left: none; border-right: none; }
+	iframe.frame2 { border-right: none; }
+</style>
+<div class="general-container" style="overflow: auto; padding: 20px; padding-top: 65px;">
+
+	<form name="fgudang" id="fgudang" method="post" action="" class="forms">
+
+		<!-- BEGIN DYNAMIC BLOCK: row -->
+		<iframe class="frame1" id="reseplist" name="reseplist" src="index.php?mod=ant_farmasi_user_noauth&cmd=plasmauser_reslist&flag_antrian=A&kode_gk={kode_gk}&plasmoid={lokplas}&{SID}"></iframe>	
+		<!-- END DYNAMIC BLOCK: row -->
+		<!-- BEGIN DYNAMIC BLOCK: row2 -->
+		<iframe class="frame2" id="reseplist" name="reseplist" src="index.php?mod=ant_farmasi_user_noauth&cmd=plasmauser_reslist&flag_antrian=B&kode_gk={kode_gk}&plasmoid={lokplas}&{SID}"></iframe>	
+		<!-- END DYNAMIC BLOCK: row2 -->
+		<!-- BEGIN DYNAMIC BLOCK: row3 -->
+		<iframe class="frame3" id="reseplist" name="reseplist" src="index.php?mod=ant_farmasi_user_noauth&cmd=plasmauser_reslist&flag_antrian=C&kode_gk={kode_gk}&plasmoid={lokplas}&{SID}"></iframe>	
+		<!-- END DYNAMIC BLOCK: row3 -->
+
+		<footer>
+			<div class="left">
+				<input class="btn btn-default" type="button" name="btnplasma" id="btnplasma" value="LIHAT PLASMA (BPJS)" onclick="show_daplasma(2);" style="display:{DISPBPJS}" />
+			</div>
+			<input class="btn btn-default" type="button" name="btnplasma" id="btnplasma" value="LIHAT PLASMA (UMUM & ASURANSI)" onclick="show_daplasma(1);" style="display:{DISPUMUM}"/>
+		</footer>
+
+	</form>
+
+</div>
+<!-- end plasmauser_new.html -->

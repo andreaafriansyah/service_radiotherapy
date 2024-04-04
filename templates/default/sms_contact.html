@@ -1,0 +1,129 @@
+<!-- begin sms_contact.html -->
+<script language="JavaScript">
+var sel = 0;
+var tmp_sel = window.opener.init_sel;
+function selNum(obj,n)
+{
+	//sel = n;
+	if(obj.checked==true)
+	{
+		tmp_sel[tmp_sel.length] = n;
+	}
+	if(obj.checked==false)
+	{
+		for(i=0;i<tmp_sel.length;i++)
+		{
+			if(n==tmp_sel[i])
+			{
+				tmp_sel[i] = null;
+			}
+		}
+	}
+	//coba();
+}
+function coba()
+{
+	for(a=0;a<tmp_sel.length;a++)
+	{
+		window.alert(tmp_sel[a]);
+	}
+}
+function init_checked()
+{
+	list_cb = cnt.tujuan;
+
+	for(i=0;i<tmp_sel.length;i++)
+	{
+		for(j=0;j<list_cb.length;j++)
+		{
+			if(tmp_sel[i]==list_cb[j].value)
+			{
+				list_cb[j].checked = true;
+			}
+		}
+	}
+}
+function selectNumber()
+{
+	var assign = 0;
+	var reorder = new Array();
+	var koma = "";
+	window.opener.document.frm.nomor.value = "";
+	for(i=0;i<tmp_sel.length;i++)
+	{
+		if(tmp_sel[i]!=null)
+		{
+			reorder[assign] = tmp_sel[i];
+			if(assign > 0) koma = ",";
+				window.opener.document.frm.nomor.value += koma + reorder[assign];
+			assign++;
+		}
+		
+	}
+	window.close();
+}
+</script>
+
+        <table width="100%"  cellspacing="0" >
+          <tr>
+            <th height="88" align="center" id="menuboxcontent" scope="col"><br />
+              <table   cellspacing="0" width="98%">
+                <tr>
+                  <td><h3>
+                    <!--img src="images/h3button.png" align="middle" height="13" width="13"-->
+                    Contact
+                    <hr />
+                  </h3>
+                      <form action="index.php?mod=crm_noheader&amp;cmd=contact&bmc={vbmc}" method="post" name="rep_cari" id="rep_cari">
+                        <table  cellspacing="0"  width="100%">
+                          <tr>
+                            <td align="center"> Search :
+                              <input name="nama" type="text" value="{VSRCNAMA}" size="35" />
+                                <input name="submit" type="submit" class="button" value="Search" />
+                            </td>
+                          </tr>
+                        </table>
+                      </form>
+                    <br />
+                  </td>
+                </tr>
+                <tr>
+                  <td><form name="cnt" id="cnt">
+                      <!--<table  cellspacing="0"  width="100%" class="daftarView">-->
+											<table width="100%"     />
+                        <tr>
+                          <td class="daftarViewPaginationTd" colspan="3" align="right">{PREVNEXT}</td>
+                        </tr>
+                        <tr class="daftarViewTRTD">
+                          <th width="1"></th>
+                          <th width="40%">Nomor Handphone</th>
+                          <th width="60%">Nama</th>
+                        </tr>
+                        <!-- BEGIN DYNAMIC BLOCK: row -->
+                        <tr valign="bottom" class="{VCLASS}">
+                          <td><input type="checkbox" name="tujuan" id="tujuan" value="{VNOMOR}" onclick="selNum(this,'{VNOMOR}')" /></td>
+                          <td>{VNOMOR}</td>
+                          <td>{VNAMA}</td>
+                        </tr>
+                        <!-- END DYNAMIC BLOCK: row -->
+                        <tr>
+                          <td class="daftarViewPaginationTd" colspan="3" align="right"><br />
+                              <input name="button" type="button" class="button" onclick="selectNumber()" value="   OK   " />
+                              <input name="button" type="button" class="button" onclick="window.close()" value="Cancel" />
+                          </td>
+                        </tr>
+                      </table>
+                  </form></td>
+                </tr>
+              </table>
+              <br /></th>
+            
+          </tr>
+        </table>
+      </th>
+  </tr>
+</table>
+<script language="javascript">
+	init_checked();
+</script>
+<!-- end sms_contact.html -->

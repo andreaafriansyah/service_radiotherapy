@@ -1,0 +1,48 @@
+<!-- start pharmacy_approval_detail_barang -->
+<br>
+  <table width="100%" class="typ1 strp">
+    <thead>
+      <tr>
+        <th rowspan="2">No.</th>
+        <th rowspan="2">NO.PR</th>
+        <th colspan="5">{Requested_items}</th>
+        <th colspan="9" class="alt2">Status Approval {APP} </th> 
+      </tr>
+      <tr>
+        <th>{Kode_Item}</th>
+        <th>{Nama_Item}</th>
+        <th>{Kode_Satuan}</th>
+        <th>{jml}</th>
+        <th>Status</th>
+        <th>{{Approval}}</th>
+        <th>{Supplier}</th>
+        <th>JML APP</th>
+        <th>{Harga}@</th>
+        <th>{Disc}</th>
+        <!-- <th>Kepala Gudang</th> -->
+        <!-- <th>Kepala Instalasi</th> -->
+      </tr>
+    </thead>
+    <tbody>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr {URGENT}>
+      <td>{VNO}</td>
+      <td>{VKODEPR}</td>
+      <td>{VKODE}</td>
+      <td>{VITEM}</td>
+      <td>{VSATR}</td>
+      <td align="right">{VJMLR}</td>
+      <td>{VSTATUS}</td>
+      <td>{VAPPROVAL}</td>
+      <td>{VSUPA}</td>
+      <td align="right">{VJMLA}</td>
+      <td align="right">{VHRGA}</td>
+      <td align="right">{VDISC}</td>
+      <!-- <td align="center" title="{app_date_fm}">{VFM}</td> -->
+      <!-- <td align="center" title="{app_date_ceo}">{VCE}</td> -->
+    </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+    </tbody>
+  </table>
+<!-- end pharmacy_approval_detail_barang -->
+

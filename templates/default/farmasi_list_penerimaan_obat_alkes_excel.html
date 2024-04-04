@@ -1,0 +1,63 @@
+<!-- start farmasi_list_penerimaan_obat_alkes -->
+<div class="general-container">
+    <!-- BEGIN DYNAMIC BLOCK: xlshide -->
+    <!-- END DYNAMIC BLOCK: xlshide -->
+    <div class="listing" style="background: none; border: none; box-shadow: none; padding: 0; margin: 0;">
+        <table width="100%" class="typ1 strp">
+            <thead>
+                <tr>
+                    <th colspan="11">
+                        <i style="font-size: 12pt;" class="fa fa-info-circle" title="List Detail Barang"></i> <span>: List Detail Barang</span>
+                        &nbsp;&nbsp;&nbsp;
+                        <i style="font-size: 12pt;" class="fas fa-print fa-lg" title="Print GRN"></i> <span>: Print GRN</span>
+                    </th>
+                </tr>
+                <tr>
+                    <th width="10%">{Tgl Terima}</th>	
+                    <th width="15%">{Kode Terima}</th>
+                    <th width="10%">{Tgl Faktur}</th>
+                    <th width="10%">{No Faktur}</th>
+                    <th>{{Faktur Pajak}}</th>
+                    <th width="10%">{Nomor PO}</th>
+                    <th width="15%">{PBF}</th>
+                    <th>{Penerima}</th>
+                    <th>{Kode Barang}</th>
+                    <th>{Nama Barang}</th>
+                    <th>Batch Number</th>
+                    <th>{Qty}</th>
+                    <th>{Sat}</th>
+                    <th>{Harga Satuan}</th>          
+                    <th>Jumlah Harga</th>          
+                    <th>{{Alasan Pembelian}}</th>          
+                    <th>{Keterangan}</th>
+                </tr>
+            </thead>
+            <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+                <tr>
+                    <td>{VTGL_TERIMA}</td>
+                    <td align="center">{VKODE_TERIMA}</td>
+                    <td>{VTGLFAKTUR}</td>
+                    <td>{VNOFAKTUR}</td>
+                    <td>{VFAKTUR_PAJAK}</td>
+                    <td>{VNO_PO}</td>
+                    <td>{VPBF}</td>
+                    <td>{VPENERIMA}</td>
+                    <td>{VKODE}</td>
+                    <td>{VITEM}</td>
+                    <td>{VBATCH}</td>
+                    <td>{VQTY}</td>
+                    <td>{VSAT}</td>
+                    <td align="right">{VHARGASATUAN}</td>             
+                    <td align="right">{VJML_HARGA}</td>             
+                    <td>{VASL_BUY}</td>
+                    <td align="">{VKETERANGAN}</td> 
+                </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+            </tbody>
+        </table>
+    </div>
+</div>
+<!-- BEGIN DYNAMIC BLOCK: row_d -->
+<!-- END DYNAMIC BLOCK: row_d -->   
+<!-- end farmasi_list_penerimaan_obat_alkes -->

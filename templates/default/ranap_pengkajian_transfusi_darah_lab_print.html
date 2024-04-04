@@ -1,0 +1,214 @@
+<!--start ranap_pengkajian_transfusi_darah_lab_print.html-->
+<script type="text/javascript">
+
+   $(document).ready(function() {
+      {data}
+   });
+
+	function addRow(perawat,
+                  tanggal,
+                  jam,
+                  menit,
+                  transfusi_ke,
+                  no_selang,
+                  transfusi_sebelumnya_ya,
+                  transfusi_sebelumnya_tidak,
+                  sesuai_instruksi_dokter_ya,
+                  sesuai_instruksi_dokter_tidak,
+                  identitas_sesuai_ya,
+                  identitas_sesuai_tidak,
+                  kantong_darah_utuh_ya,
+                  kantong_darah_utuh_tidak,
+                  darah_expired_ya,
+                  darah_expired_tidak,
+                  sesuai_permintaan_ya,
+                  sesuai_permintaan_tidak,
+                  keterangan,
+                  tipe) {
+
+		var table = document.getElementById("table_data");
+      var rowCount = table.querySelectorAll('*[id^="row_data_'+tipe+'"]').length;
+		var target = document.getElementById("data_table");
+      var row = document.createElement('tr'); row.setAttribute('id', 'row_data_'+tipe+'_'+rowCount);
+      
+      target.parentNode.appendChild(row, target);
+ 
+		var cell1 = row.insertCell(0);
+      cell1.setAttribute('align', 'center');
+      cell1.setAttribute('nowrap', 'nowrap');
+		cell1.innerHTML = tanggal +' &nbsp; '+ jam +":"+ menit;
+
+		var cell2 = row.insertCell(1);
+      cell2.setAttribute('align', 'center');
+		cell2.innerHTML = transfusi_ke;
+
+		var cell3 = row.insertCell(2);
+      cell3.setAttribute('align', 'center');
+		cell3.innerHTML = no_selang;
+
+		var cell4 = row.insertCell(3);
+      cell4.setAttribute('align', 'center');
+		cell4.innerHTML = transfusi_sebelumnya_ya;
+
+		var cell5 = row.insertCell(4);
+      cell5.setAttribute('align', 'center');
+		cell5.innerHTML = transfusi_sebelumnya_tidak;
+
+      var cell6 = row.insertCell(5);
+      cell6.setAttribute('align', 'center');
+      cell6.innerHTML = sesuai_instruksi_dokter_ya;
+
+      var cell7 = row.insertCell(6);
+      cell7.setAttribute('align', 'center');
+      cell7.innerHTML = sesuai_instruksi_dokter_tidak;
+
+		var cell8 = row.insertCell(7);
+      cell8.setAttribute('align', 'center');
+		cell8.innerHTML = identitas_sesuai_ya;
+
+		var cell9 = row.insertCell(8);
+      cell9.setAttribute('align', 'center');
+		cell9.innerHTML = identitas_sesuai_tidak;
+
+      var cell10 = row.insertCell(9);
+      cell10.setAttribute('align', 'center');
+      cell10.innerHTML = kantong_darah_utuh_ya;
+
+      var cell11 = row.insertCell(10);
+      cell11.setAttribute('align', 'center');
+      cell11.innerHTML = kantong_darah_utuh_tidak;
+
+      var cell12 = row.insertCell(11);
+      cell12.setAttribute('align', 'center');
+      cell12.innerHTML = darah_expired_ya;
+
+      var cell13 = row.insertCell(12);
+      cell13.setAttribute('align', 'center');
+      cell13.innerHTML = darah_expired_tidak;
+
+      var cell14 = row.insertCell(13);
+      cell14.setAttribute('align', 'center');
+      cell14.innerHTML = sesuai_permintaan_ya;
+
+      var cell15 = row.insertCell(14);
+      cell15.setAttribute('align', 'center');
+      cell15.innerHTML = sesuai_permintaan_tidak;
+
+		var cell16 = row.insertCell(15);
+      cell16.setAttribute('align', 'center');
+      cell16.setAttribute('nowrap', 'nowrap');
+		cell16.innerHTML = perawat;
+
+      var cell17 = row.insertCell(16);
+      cell17.setAttribute('align', 'center');
+      cell17.innerHTML = keterangan;
+
+	}
+
+   function printpage(){
+    document.getElementById('divButtons').style.display='none';
+    window.print();
+    window.location.replace('?mod=ranap_pengkajian_perawat_transfusi_darah_lab&cmd=ranap_pengkajian_transfusi_darah_lab&pid={vpid}&regpid={vregpid}');
+  }
+
+  function kembalipage(){
+    window.location.replace('?mod=ranap_pengkajian_perawat_transfusi_darah_lab&cmd=ranap_pengkajian_transfusi_darah_lab&pid={vpid}&regpid={vregpid}');
+  }
+
+</script>
+
+<div class="print_function" id="divButtons">
+  <input id="print" name="print" type="button" value = "&nbsp;&nbsp;&nbsp;Kembali&nbsp;&nbsp;&nbsp;" onclick="kembalipage();" />
+  <input id="print" name="print" type="button" value = "&nbsp;&nbsp;&nbsp;Print&nbsp;&nbsp;&nbsp;" onclick="printpage();" />
+</div>
+
+<div class="print">
+   <br />
+   <table width="100%" border="2" cellspacing="3" cellpadding="3">
+      <tr>
+         <td rowspan="3" align="center" width="15%">
+            <img src="images/logo_roemani.png" width="80" /> <br /><br />
+            <b>RS ROEMANI</b> <br />
+            <b>MUHAMMADIYAH</b> <br />
+            <b>SEMARANG</b>
+         </td>
+         <td rowspan="3" align="center" valign="top" width="50%">
+            <br />
+            <br />
+            <br />
+            <b><h1>MONITORING PASIEN TRANSFUSI DARAH</h1></b>
+         </td>
+         <td align="left" width="30%">
+            <br />
+            Nama &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; : &nbsp;&nbsp;&nbsp; {nama}
+         </td>
+      </tr>
+      <tr>
+         <td align="left">
+            <br />
+            No. RM &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; : &nbsp;&nbsp;&nbsp; {no_rm}
+         </td>
+      </tr>
+      <tr>
+         <td align="left">
+            <br />
+            Tgl. Lahir &nbsp;&nbsp; : &nbsp;&nbsp;&nbsp; {tgl_lahir}
+         </td>
+      </tr>
+      <tr>
+         <td align="center" style="background:yellow;" colspan="3">
+            Tampilkan barcot bila tersedia
+         </td>
+      </tr>
+   </table>
+</div>
+
+<div class="print">
+   <table width="100%">
+      <tr>
+         <td class="label" width="20%">RUANG</td>
+         <td colspan="17">{unit}</td>
+      </tr>
+      <tr>
+         <td class="label" width="20%">GOLDA / RHESUS</td>
+         <td colspan="17">{golongan_darah}</td>
+      </tr>
+   </table>
+</div>
+
+<div class="print">
+<table id="table_data" width="100%" border="2">
+   <thead>
+      <tr>
+         <th rowspan="2" nowrap="nowrap">JAM / TANGGAL<BR /> DARAH DITERIMA</th>
+         <th rowspan="2" nowrap="nowrap">TRANSFUSI KE</th>
+         <th rowspan="2" nowrap="nowrap">NO SELANG KANTONG DARAH</th>
+         <th colspan="2">TRANSFUSI SEBELUMNYA</th>
+         <th colspan="2">DARAH SESUAI INSTRUKSI</th>
+         <th colspan="2">IDENTITAS LABEL DARAH SESUAI</th>
+         <th colspan="2">KANTONG DARAH UTUH<BR />TIDAK BOCOR</th>
+         <th colspan="2">DARAH TIDAK EXPIRED</th>
+         <th colspan="2">SESUAI PERMINTAAN</th>
+         <th rowspan="2" nowrap="nowrap">PETUGAS</th>
+         <th rowspan="2" nowrap="nowrap">KETERANGAN</th>
+      </tr>
+      <tr>
+         <th>YA</th>
+         <th>TIDAK</th>
+         <th>YA</th>
+         <th>TIDAK</th>
+         <th>YA</th>
+         <th>TIDAK</th>
+         <th>YA</th>
+         <th>TIDAK</th>
+         <th>YA</th>
+         <th>TIDAK</th>
+         <th>YA</th>
+         <th>TIDAK</th>
+      </tr>
+   </thead>
+   <tbody id="data_table">
+   </tbody>
+</table>
+</div>
+<!--end ranap_pengkajian_transfusi_darah_lab_print.html-->

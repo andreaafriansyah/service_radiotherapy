@@ -1,0 +1,101 @@
+<!--start mcu_obgyn_form.html-->
+<script language="JavaScript">
+function status()
+{
+	 if ((!frm.finish[0].checked) && (!frm.finish[1].checked))
+  	{
+    	msgFilterErr('Harap memilih status pemeriksaan.',frm.finish[0]);
+    	return false;
+  	}
+	return true;
+}
+</script>
+<div class="general-container">
+    <form class="forms" action="?{SID}" method="post" enctype="multipart/form-data" name="frm" onSubmit="return status();frm.data.value=document.drew.getData();">
+        <input name="mod" type="hidden" value="mcu">
+        <input name="cmd" type="hidden" value="act_mcu_patient">
+        <input name="jenis" type="hidden" value="{VJNS}">
+        <input name="mpaid" type="hidden" value="{VMPAID}">
+        <input name="mpdid" type="hidden" value="{VMPDID}">
+        <header>{{Pemeriksaan Obgyn}}</header>
+
+        <div class="padding-10 form-bg">
+            <fieldset>
+               <h2 class='txt-color-blue'>{{GINEKOLOGIS / <i>GYNAECOLOGICAL EXCAMINATION}}</h2>
+               <fieldset class='thd'>
+                  <div>
+                      <label>{{Liang Vagina / <i>Introitus Vagina}}</label>
+                      <textarea name="col[0]" cols="50" rows="5" id="col[0]" class="textmcu">{VCOL[0]}</textarea>
+                  </div>
+               </fieldset>
+               <fieldset class='thd'>
+                  <div>
+                      <label>{{Serviks / <i>Cervix</i>}}</label>
+                      <textarea name="col[1]" cols="50" rows="5" id="col[1]" class="textmcu">{VCOL[1]}</textarea>
+                  </div>
+               </fieldset>
+               <fieldset class='thd'>
+                  <div>
+                      <label>{{Uteri/ <i>Uterus</i>}}</label>
+                      <textarea name="col[2]" cols="50" rows="5" id="col[2]" class="textmcu">{VCOL[2]}</textarea>
+                  </div>
+               </fieldset>
+
+               <fieldset class='thd'>
+                  <div>
+                      <label>{{Adneksa/ <i>Adnexa</i>}}</label>
+                      <textarea name="col[3]" cols="50" rows="5" id="col[3]" class="textmcu">{VCOL[3]}</textarea>
+                  </div>
+               </fieldset>
+               <fieldset class='thd'>
+                  <div>
+                      <label>{{Pap Smear/ <i>Pap Smear</i>}}</label>
+                      <textarea name="col[4]" cols="50" rows="5" id="col[4]" class="textmcu">{VCOL[4]}</textarea>
+                  </div>
+               </fieldset>
+               <fieldset class='thd'>
+                  <div>
+                      <label>{{Payudara/ <i>Breasts</i>}}</label>
+                      <textarea name="col[5]" cols="50" rows="5" id="col[5]" class="textmcu">{VCOL[5]}</textarea>
+                  </div>
+               </fieldset>
+
+               <fieldset class='thd'>
+                  <div>
+                      <label>{{USG Ginekologi}}</label>
+                      <textarea name="col[8]" cols="50" rows="5" id="col[8]" class="textmcu">{VCOL[8]}</textarea>
+                  </div>
+               </fieldset>
+               <fieldset class='thd'>
+                  <div>
+                      <label>{{USG Payudara/ <i>BREAST USG</i>}}</label>
+                      <textarea name="col[6]" cols="50" rows="5" id="col[6]" class="textmcu">{VCOL[6]}</textarea>
+                  </div>
+               </fieldset>
+               <fieldset class='thd'>
+                  <div>
+                      <label>{{IMPRESSION}}</label>
+                      <textarea name="col[7]" cols="50" rows="5" id="col[7]" class="textmcu">{VCOL[7]}</textarea>
+                  </div>
+               </fieldset>
+            </fieldset>
+
+        </div>
+        <div class="padding-10 form-bg">
+           <fieldset style='text-align:center'>
+            <div>
+              <label>{{Status}}</label>
+              <span>
+                <input type="radio" name="finish" value="true" {VCHECKED1}> Selesai &nbsp; 
+                <input type="radio" name="finish" value="false"{VCHECKED2} > Belum Selesai 
+              </span>
+            </div>
+          </fieldset>
+        </div>
+        <footer>
+          <input name="button3" type="button" class="btn btn-default" onClick="window.close();" value="Tutup">
+          <input name="button" type="submit"  class="btn btn-primary" value="Simpan" {VDISABLED}>
+        </footer>
+    </form>
+</div>
+<!--end mcu_obgyn_form.html

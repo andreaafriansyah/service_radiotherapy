@@ -1,0 +1,10 @@
+<?xml version="1.0"?>
+<layout>
+<top>
+	<!-- <part type="graphical" name="blank" sub="blank" /> -->
+	<part type="graphical" name="user" sub="auth" />
+	<part type="graphical" name="plasma" sub="plasma_menu" />
+</top>
+<mid><part type="graphical" name="ant_awal" sub="controller" /></mid>
+<low><part type="graphical" name="blank" sub="blank" /></low>
+</layout>

@@ -1,0 +1,58 @@
+<!-- start upload_doc_form.html -->
+<form action="?mod=pustaka_upload_act&{MYSID}" name="addform" method="post" ENCTYPE="multipart/form-data">
+  <table width="100%"  cellspacing="0" >
+    <tr> 
+      <th align="left" class="pageheader"><img src="images/icon/tindakan.gif" align="absmiddle"> UPLOAD DOCUMENT</th>
+    </tr>
+    <tr>
+      <td height="25"><font color=#ff0000></td>
+    </tr>
+  </table>
+  <table width="100%"    >
+    
+  <tr align="left"> 
+      <td width="24" align="right">1.</td>
+      <td colspan="2">{NAME} </td>
+      <td colspan="2"><input name="name" type="text"  size="70" id="name" value="{VNAME}" maxlength="128" /></td>
+  </tr>
+    <tr align="left"> 
+      <td align="right">2.</td>
+      <td colspan="2">{DESCRIPTION}</td>
+      <td colspan="2"><textarea name="description" type="text"   id="description" >{VDESCRIPTION} </textarea></td>
+    </tr>
+    <tr align="left"> 
+      <td align="right">3.</td>
+      <td colspan="2">{TYPE}</td>
+      <td colspan="2">{vtype}</td>
+    </tr>
+     <tr align="left"> 
+      <td align="right">4.</td>
+      <td colspan="2">{VERSI}</td>
+      <td colspan="2"><input name="versi" type="text"  id="merk" size="50"  value="{vversi}" maxlength="10"></td>
+    </tr>
+     <tr align="left"  id="row_fa_code"> 
+      <td align="right">5.</td>
+      <td colspan="2">{FILE} </td>
+      <td colspan="2"><input type="file" name="upload_file"></td>
+    </tr>
+    <tr align="left" style="display :{DISP}"> 
+      <td align="right">6.</td>
+      <td colspan="2">{DEPARTMENT} </td>
+      <td colspan="2">	  <!-- BEGIN DYNAMIC BLOCK: row -->
+	  &nbsp;
+        <input name="department[{did}]" type="checkbox" id="department[{did}]" {CHECK} value="{did}">
+        {departmentname} 
+        <!-- END DYNAMIC BLOCK: row -->
+        </td>
+    </tr>
+  
+  </table>
+ 
+  <p align="center"> 
+    <input name="kirim" type="submit" id="kirim2"  value="{SUBMIT}">
+    <input name="act" type="hidden" id="act" value="{VACT}">
+    <input name="doid" type="hidden" id="doid" value="{VDOID}">
+    <input name="batal" type="button" id="batal2"  value="{CANCEL}" onClick="window.close();">
+  </p>
+</form>
+<!-- end upload_doc_form.html -->

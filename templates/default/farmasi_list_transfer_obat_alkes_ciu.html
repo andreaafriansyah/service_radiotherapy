@@ -1,0 +1,195 @@
+<!-- farmasi_list_transfer_obat_alkes_ciu.html -->
+
+<script type="text/javascript">
+$(document).ready(function(){
+    $(".search-toggle a").click(function(){
+        $(".advanced-search").slideToggle();
+    });
+});
+
+function printPreview() {
+    
+    var dt ='';
+    
+    dt = dt +'&tgl1='+document.getElementById('tgl1').value;
+    dt = dt +'&tgl2='+document.getElementById('tgl2').value;
+    dt = dt +'&brg='+document.getElementById('brg').value;
+    dt = dt +'&pemesan='+document.getElementById('pemesan').value;
+    dt = dt +'&kode_gk_kirim='+document.getElementById('kode_gk_kirim').value;
+    dt = dt +'&kode_gk_terima='+document.getElementById('kode_gk_terima').value;
+    dt = dt +'&from='+document.getElementById('from').value;
+    dt = dt +'&is_cost={VIS_COST}';
+	dt = dt +'&kat='+document.getElementById('kat').value;
+	dt = dt +'&mat_group='+document.getElementById('mat_group').value;
+    popFullScreen('print.php?mod=print_cost_item_usage'+dt,'Window1','menubar=no,,,toolbar=no');
+}
+
+function set_val(id){
+    var datasplit   = id.split("_");
+    var gltid       = datasplit[0];
+
+    window.location.replace('?mod=farmasi_transfer_obat_alkes&cmd=del_farmasi_list_transfer_cost_center&gltid='+gltid);
+    return false;
+}
+
+function otorisasi (id) {
+    var datasplit   = id.split("_");
+    var gltid       = datasplit[0];
+
+    NewWindow("?mod=authentifikasi&mode=admin&autgid=12&id="+id+"&description=delet_ciu_gltid"+gltid+"&{SID}", "ganti_status", 600, 500, "no");
+    return false;
+}
+</script>
+
+<div class="general-container">
+
+    <!-- <h1>{TITLE}</h1> -->
+<!-- BEGIN DYNAMIC BLOCK: xlshide -->
+        <form action="" method="GET" id="frm1" name="frm1" class="forms">
+            <input type="hidden" name="mod" value="{VMOD}" />
+            <input type="hidden" name="from" id="from" value="{VFROM}" />
+            <input type="hidden" name="version" value="{VERSION}" />
+            <input type="hidden" name="cmd" value="{VCMD}" />
+            <input type="hidden" name="xls" value="" />
+
+            <header>
+                <div class="search-toggle"><a href="#"><img src="img/expand-arrow.png"></a></div>
+                <img src="img/icons/analyze.png"> {TITLE}
+            </header>
+
+            <div class="padding-10 form-bg">
+                
+                <fieldset class="fth">
+                    <div>
+                        <label class="float-fix">Periode</label>
+                        <input type="text" name="tgl1" id="tgl1" value="{tgl1}" readonly="readonly" class="float" style="width: 30%;">
+                        <span onclick="return showCalendar('tgl1', 'dd-mm-y')" class="float fas fa-calendar append" style="margin-right: 10px;"></span>
+                        <input type="text" name="tgl2" id="tgl2" value="{tgl2}" readonly="readonly" class="float" style="width: 30%;">
+                        <span onclick="return showCalendar('tgl2', 'dd-mm-y')" class="float fas fa-calendar append"></span>
+                    </div>
+                </fieldset>
+
+                <fieldset class="fth">
+                    <div>
+                        <label>{Barang}</label>
+                        <input type="text" name="brg" id="brg" value="{brg}" />
+                    </div>
+                </fieldset>
+
+                <fieldset class="fth">
+                    <div>
+                        <label>{Gudang Pengirim}</label>
+                        {CB_PENGIRIM}
+                    </div>
+                </fieldset>
+
+                <fieldset class="fth">
+                    <div>
+                        <label>{Gudang Penerima}</label>
+                        {CB_PENERIMA}
+                    </div>
+                </fieldset>
+                
+                <div class="advanced-search">
+                    
+                    <fieldset class="thd">
+                        <div>
+                            <label>Pemesan</label>
+                            <input type="text" name="pemesan" id="pemesan" value="{pemesan}" />
+                        </div>
+                    </fieldset>
+                    <fieldset class="thd">
+                        <div>
+                            <label>Kategori Barang</label>
+                            {CKATBARANG}
+                        </div>
+                    </fieldset>
+                    <fieldset class="thd">
+                        <div>
+                            <label>Material Group</label>
+                            {COMB_MATERIAL_GROUP}
+                        </div>
+                    </fieldset>
+
+                </div>
+
+            </div>
+
+            <footer>
+                <input type="button" value="Simpan ke Excel" class="btn btn-default"  onclick="frm1.xls.value='yes';frm1.submit();" /> 
+                <input type="button" value="cetak" class="btn btn-default"  onclick="printPreview();" />
+            	<input type="button" value="Baru" class="btn btn-default" {ONCLICK} />
+                <input type="submit" value="Cari" class="btn btn-primary" name="search" onclick="frm1.xls.value='';" />
+            </footer>
+
+        </form>
+<!-- END DYNAMIC BLOCK: xlshide -->
+
+<table width="100%" class="typ1 strp">
+<thead align="center"> 
+    <tr>
+        <th style="display:none" >No</th>
+        <th >KODE</th>   
+        <th width="120">{TANGGAL}</th>
+        <th width="225">{ITEM}</th>
+        <th width="25">JMLREQ</th>
+        <th width="35">{JUMLAH}</th>
+        <th width="85">NOMINAL</th>
+        <th width="125">{{Description}}</th>
+        <th width="205">{PENGIRIM}</th>
+        <th width="205">{PENERIMA}</th>
+        <th style="display:none">{KODE}</th>
+        <th>SPBGK</th>
+        <th>{PETUGAS}</th>
+	<th>STATUS</th>
+        <th>{FUNGSI}</th>
+    </tr>
+</thead>
+<tbody>
+<!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr> 
+    <td align="center" style="display:none">{VNO}</td>
+    <td >{VKODE}</td>       
+    <td align="center">{VTANGGAL}</td>
+    <td>{VSPB}</td>
+    <td>{VJMLREQ}</td>
+    <td>{VJUMLAH}</td>
+    <td align="right">{VNOMINAL}</td>
+    <td>{VDESC}</td>
+    <td>{VPENGIRIM}</td>
+    <td>{VPENERIMA}</td>
+    <td style="display:none">{VKODE}</td> 
+    <td>{VSPBGK}</td> 
+    <td>{VPETUGAS}</td>
+    <td>{VSTATUS}</td>
+    <td>
+        {VFUNGSI}
+        <!--a href="#" style="display:{VSHOW_DEL}"   onclick="window.location.replace('?mod=farmasi_transfer_obat_alkes&cmd=del_farmasi_list_transfer_cost_center&gltid={VGLTID}'); return false;"-->
+        <a href="#" style="display:{VSHOW_DEL}" onclick="otorisasi('{VGLTID}');"><button style="display:{VSHOW_DEL}" class="btn btn-default">HAPUS</button></a>
+    </td>
+  </tr>
+<!-- END DYNAMIC BLOCK: row -->
+</tbody>
+<tfoot>
+    <tr>
+        <td colspan="12" class="paging">{PREVNEXT}</td>
+    </tr>
+</tfoot>
+</table>
+
+</div>
+<script type="text/javascript">
+	if(typeof tableScroll == 'function'){tableScroll('mainTable');}
+    
+    {ALERTS}
+    
+    $("a#del").click(function(event)
+    {
+        if (!confirm("Data akan dihapus ?"))
+        {
+            event.preventDefault();
+        }        
+    });
+</script>    
+
+<!-- end farmasi_list_transfer_obat_alkes_ciu.html -->

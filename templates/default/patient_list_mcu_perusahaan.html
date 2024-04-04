@@ -1,0 +1,264 @@
+<!-- start patient_list_mcu_perusahaan -->
+<script language="javascript">
+var jmlPasien = {JML};
+function cekAll(f, val)
+{
+	for(var i=1; i<=jmlPasien;i++) {
+		var cek = MWJ_findObj('cek['+i+']');
+		if(val.checked)
+		{
+			cek.checked = true;
+			cek.onchange();
+		}
+		else
+		{
+			cek.checked = false;
+		}
+	}
+}
+	
+function cekAllLabel(f, val)
+{
+	for(var i=1; i<=jmlPasien;i++) {
+		var cek = MWJ_findObj('cek_label['+i+']');
+		if(val.checked)
+		{
+			cek.checked = true;
+		}
+		else
+		{
+			cek.checked = false;
+		}
+	}
+}
+
+function getPerson (obj, pid, name_real, bdate, kelamin, mpapid)
+{
+	if (obj.checked == true)
+	{
+		var pid = parseInt(pid);
+		var name_real = name_real;
+		var bdate = bdate;
+		var kelamin = kelamin;
+
+		if (pid != 0)
+		{
+			$.post('?mod=mcu_controller&cmd=cek_person', { pid: pid, name_real: name_real, bdate: bdate, kelamin: kelamin },
+				function (data)
+				{
+					var hasil = $.evalJSON(data);
+
+					console.log($.evalJSON(data));
+
+					if (hasil == 1)
+					{
+						alert('Data Pasien Tidak sama!!');
+						NewWindow('?mod=mcu_noheader&cmd=hasil_person&pid='+pid+'&name='+name_real+'&bdate='+bdate+'&kelamin='+kelamin+'&mpapid='+mpapid+'&{SID}', 'Cek Data', 800, 600, 'yes');
+						obj.checked = false;
+					}
+				}
+			);
+		}
+	}
+}
+
+function download_csv(){
+	location.replace('?mod=mcu_firm_nh&cmd=mcu_firm_list&mcfid={mcfid}&ifirm_id={VIFIRM_ID}&xls=t');
+}
+
+function export_xls(){
+	var nama_pasien = document.getElementById('nama_pasien').value;
+	var stat = $("input[type='radio'][name='stat']:checked").val();
+	location.replace('?mod=mcu_firm_nh&cmd=mcu_firm_list&mcfid={mcfid}&ifirm_id={VIFIRM_ID}&nama_pasien='+nama_pasien+'&stat='+stat+'&xls=x');
+}
+</script>
+
+<div class="general-container">
+<form class="forms">
+	<header>Detail Perusahaan</header>
+	<table width="100%" class="typ1 strp">
+		<tr>
+			<td style="background-color: #f3f6fb;font-weight: bold;" width="20%">Nama Perusahaan</td>
+			<td colspan="3">{VPRSHN}</td>
+		</tr>
+		<tr>
+			<td style="background-color: #f3f6fb;font-weight: bold;" width="20%">Tanggal Registrasi</td>
+			<td width="30%">{tgl_reg}</td>
+			<td style="background-color: #f3f6fb;font-weight: bold;" width="20%">Total Pasien Belum di Konfirmasi</td>
+			<td width="30%">{jml_belum}</td>
+		</tr>
+		<tr>
+			<td style="background-color: #f3f6fb;font-weight: bold;" width="20%">Total Pasien MCU</td>
+			<td width="30%">{jml_total}</td>
+			<td style="background-color: #f3f6fb;font-weight: bold;" width="20%">Total Pasien Sudah di Konfirmasi</td>
+			<td width="30%">{jml_sudah}</td>
+		</tr>
+	</table>
+</form>
+
+<form name="frm" id="frm" method="post" enctype="multipart/form-data" action="?mod=patient_mcu_firm_regpatient&from_upload=t&{SID}" class="forms">
+	<input type="hidden" name="mcfid" value="{mcfid}" />
+	<input type="hidden" name="ifirm_id" value="{VIFIRM_ID}" />
+    <header>Upload Konfirmasi Pasien</header>
+    <div class="padding-10 form-bg">
+    	<fieldset class="hlf">
+    		<div>
+    			<label>Template</label>
+    			<input class="btn btn-default" name="bCSVMCUPerusahaan" type="button" id="bCSVMCUPerusahaan" onclick="download_csv();" value="Unduh Template Konfirmasi Pasien Perusahaan" />
+    		</div>
+    	</fieldset>
+    	<fieldset class="hlf">
+    		<div>
+    			<label>Upload File</label>
+    			<span style="float: left; width: 50%;" id="lbl_file">
+                    <input type="file" name="file" id="file" value=""/>
+                </span>
+    		</div>
+    	</fieldset>
+    </div>
+    <footer>
+    	<input class="btn btn-primary" name="upl" type="submit" id="upl" value="Upload List Konfirmasi" />		
+    </footer>
+</form>
+<form class="forms" action="?mod=patient_mcu_firm&{SID}" method="post">
+	<header>
+		List Pasien MCU Perusahaan
+	</header>
+	<input type="hidden" name="mcfid" value="{mcfid}" />
+	<input type="hidden" name="ifirm_id" value="{VIFIRM_ID}" />
+	<div class="padding-10 form-bg">
+		<fieldset class="thd">
+			<div>
+				<label>Nama Pasien</label>
+				<input type="text" name="nama_pasien" id="nama_pasien" value="{nama_pasien}">
+			</div>
+		</fieldset>
+		<fieldset class="thd">
+			<div>
+				<label>Status</label>
+				<span>
+					<input type="radio" name="stat" id="stat" value="x" {chk_statx}> Semua
+					<input type="radio" name="stat" id="stat" value="t" {chk_statt}> Sudah Konfirmasi
+					<input type="radio" name="stat" id="stat" value="f" {chk_statf}> Belum Konfirmasi
+				</span>
+			</div>
+		</fieldset>
+		<fieldset class="thd">
+			<div style="float:right;">
+				<label>&nbsp;</label>
+				<span style="margin-top: -10px;">
+					<input class="btn btn-primary" name="upl" type="submit" id="upl" value="Cari" />		
+				</span>
+			</div>
+		</fieldset>
+	</div>
+</form>
+<form name="frmCek" id="frmCek" action="?mod=patient_mcu_firm_regpatient&{SID}" method="post" class="forms">
+	<input type="hidden" name="mcfid" value="{mcfid}" />
+	<input type="hidden" name="ifirm_id" value="{VIFIRM_ID}" />
+	<table width="100%" class="typ1 strp noborder noshadow">
+		<thead>
+            <tr align="center">
+		<th width="3%" style="text-align: center !important;" rowspan="2">No.</th>
+              <th style="text-align: center !important;" rowspan="2" width='20%'> No. RM </th>
+              <th style="text-align: center !important;" rowspan="2" width="30%">Nama</th>
+              <th style="text-align: center !important;" rowspan="2" width="10%">Jenis Kelamin</th>
+              <th style="text-align: center !important;" rowspan="2" width="10%">Tanggal Lahir</th>
+              <th style="text-align: center !important;" rowspan="2" width="7%">Usia</th>
+              <th style="text-align: center !important;" rowspan="2" width='10%'>Nik</th>
+              <th style="text-align: center !important;" rowspan="2" width='10%'>Divisi</th>
+              <th style="text-align: center !important;" rowspan="2" width='10%'>Departemen</th>
+              <th style="text-align: center !important;" rowspan="2" width="11%">PIC</th>
+              <th style="text-align: center !important;">{{Konfirmasi Kedatangan}}</th>
+              <th style="text-align: center !important;">{{Print Label}}</th>
+              <th style="text-align: center !important;" rowspan="2" align="center">Fungsi</th>
+	    </tr>
+            <tr align="center">
+                <th style="text-align: center !important;" width="2%"><input name="cek_all" type="checkbox" id="cek_all" value="t" onclick="cekAll(this.form, this);" /></th>
+                <th style="text-align: center !important;" width="2%"><input name="cek_all_label" type="checkbox" id="cek_all_label" value="t" onclick="cekAllLabel(this.form, this);" /></th>
+            </tr>
+                </thead>
+		<tbody>
+	    <!-- BEGIN DYNAMIC BLOCK: row -->
+	    <input type='hidden' name='no_reg[{mcfdid}]' id='no_reg[{mcfdid}]' value='{VID_REG}'/>
+	    <tr valign="middle" bgcolor="{VBG}"> 
+	        <td align="center">{VNO}</td>
+			<td style="font-size:14px;font-weight:bold;" align="center">{VRM}</td>
+	        <td><a href="cetak.php?mod=mcu3&cmd=mcu_print_all&mpaid={VMPAID}&regpid={VREGPID}&{SID}" onClick="{VACTION} return false;">{VNAMA}</a></td>
+		<td align="center">{VJK}</td>
+		<td align="center">{VTGL_LAHIR}</td>
+	        <td align="center">{VUSIA}</td>
+	        <td>{NIK}</td>
+          <td>{DIVISI}</td>
+          <td>{departmen}</td>
+          <td>{pic}</td>
+		<td align="center">{img}<input name="cek[{VNO}]" type="checkbox" id="cek[{VNO}]" value="{mcfdid}" onchange="getPerson(this,{PID},'{VNAMA}','{BIRTH}','{KELAMIN}','{mcfdid}');"; class="mcu" style="display:{NONE};" /></td>
+	        <td align="center"><input name="cek_label[{VNO}]" type="checkbox" id="cek_label[{VNO}]" value="{mcfdid}" class="clabel" /></td>
+		<td><input type="button" name="edit" style="display:{VDISP_EDIT}" value="Edit Identitas" class="btn btn-primary" onClick="popFullScreen('?mod=patient_mcu_edit&mpapid={VMPAPID}&{SID}')"></td>
+	    </tr>
+	    <!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+	 	<tfoot>
+			<tr>
+				<td colspan="10">{PREVNEXT}</td>
+			</tr>
+		</tfoot>
+	</table>
+	<footer>
+	  <div class="left">
+	  	<input class="btn btn-default" name="Button" type="button"  value="Simpan Ke Excel" onClick="export_xls();">
+	  	<input class="btn btn-default" name="sCekLabel" type="button" id="sCekLabel" value="Print Label" /> 
+	  	<input type="text" style="width: 25px; text-align: right;" name="numcount" id="numcount" value="3">
+	  	<input type="hidden" name="mcfdid" id="mcfdid">
+	  </div>	  	
+		<input class="btn btn-primary" name="sCek" type="submit" id="sCek" value="Konfirmasi" />		
+	</footer>
+</form>
+
+</div>
+<script language="javascript">
+$(document).ready(function() {
+	// if(typeof tableScroll == 'function'){tableScroll('scrolled');}
+	$('#sCekLabel').click(function() {
+		
+		var numberOfChecked = $('input[class=clabel]:checkbox:checked').length;		
+			
+		if(numberOfChecked==0) {alert('Pilih dulu yang mau di print!');return false;}
+		
+		if(!$.isNumeric($('#numcount').val())) {alert('Must be a number!');$('#numcount').css('background-color','wheat');$('#numcount').focus();return false;}
+		
+		if($('#numcount').val()==0) {$('#numcount').css('background-color','wheat');$('#numcount').focus();alert('Isi dulu qty yang mau di print!');return false;}
+		
+		// var mcfdid = "";
+		var mcfdid = [];
+		$('input[class=clabel]:checkbox:checked').each(function () {
+           if (this.checked) {
+               // mcfdid += $(this).val() + ','; 
+							 mcfdid.push($(this).val());
+           }
+		});
+		
+		let param_list = mcfdid.join(',');
+		console.log(param_list);
+		// $('#mcfdid').val(mcfdid.replace(/(^,)|(,$)/g, ""));
+		NewWindow('cetak.php?mod=patient_printpopup&cmd=label_mcu_massal&numcount='+$('#numcount').val()+'&param='+param_list,'p_show',800,600,'yes');
+		return false;
+
+		$.ajax( {
+		  type: "POST",
+		  url: '?mod=mcu_ajax&cmd=linkpopuprequest',
+		  data: $('#frmCek').serialize(),
+		  dataType: "json",
+		  success: function( data ) {
+				console.log(data);
+				return false;
+				NewWindow('cetak.php?mod=wirstband2&param='+data.param,'p_show',800,600,'yes'); return false;
+
+		  },
+		  async : false,
+		  cache: false
+		});
+	});
+});
+</script>
+<!-- end patient_list_mcu_perusahaan -->

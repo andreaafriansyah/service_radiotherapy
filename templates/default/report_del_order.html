@@ -1,0 +1,125 @@
+<!-- start report_del_order.html -->
+<script type="text/javascript" src="soundmanager/script/soundmanager.js"></script>
+<script language="JavaScript">
+function test(locid)
+{
+	popFullScreen("print2.php?mod=laboratory_list_order_search_detail&locid="+locid+"&{SID}");
+}
+
+function export_to_excel()
+{
+	window.location.replace('print.php?mod=laboratory_list_del_order_excel&nm_rm='+document.getElementById('nm_rm').value+'&locid='+document.getElementById('locid').value+'&name_real='+document.getElementById('name_real').value+'&stanggal_order='+document.getElementById('stanggal_order').value+'&etanggal_order='+document.getElementById('etanggal_order').value+'&list_psn='+document.getElementById('list_psn').value+'&cbstatus='+document.getElementById('cbstatus').value+'&exc=t&{SID}');
+}
+
+</script>
+<div class="general-container">
+
+    <form name="search" method="get" action="?" class="forms">
+        <header>{TITLE_DEL_ORDER}</header>
+        <input type='hidden' name='mod' value='laboratory_report'></input>
+        <input type='hidden' name='cmd' value='report_del_order'></input>
+        <div class="padding-10 form-bg">
+
+            <fieldset class="egt">
+                <div>
+                    <label><!-- {CARI_RM} -->No.RM</label>
+                    <input name="nm_rm" type="text" id="nm_rm"  value="{VCARI_RM}" size="25">
+                </div>
+            </fieldset>
+            <fieldset class="egt">
+                <div>
+                    <label>{CARI_LOCID}</label>
+                    <input name="locid" type="text" id="locid" onKeyUp="if (!checkNumber(this))return false;"  value="{VCARI_LOCID}" size="25">
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>{CARI_NAMA}</label>
+                    <input name="name_real" type="text" id="name_real"  value="{VCARI_NAMA}" size="25">
+                </div>
+            </fieldset>
+            <fieldset class="thd">
+                <div>
+                    <label class="float-fix">{SCARI_TANGGAL}</label>
+                    <input class="float" style="width: 30%; text-align: center;" name="stanggal_order" type="text" id="stanggal_order"  value="{VSCARI_TANGGAL}" size="12" readonly>
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('stanggal_order', 'dd-mm-y')"></span>
+                    <span class="float" style="width: 15%; text-align: center;">{ECARI_TANGGAL}</span>
+                    <input class="float" style="width: 30%; text-align: center;" name="etanggal_order" type="text" id="etanggal_order"  value="{VECARI_TANGGAL}" size="12" readonly>
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('etanggal_order', 'dd-mm-y')"></span>
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>{JENIS_PASIEN}</label>
+                    {VLISTPASIEN}
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>Status Delete</label>
+                    {VCBSTATUS}
+                </div>
+            </fieldset>
+
+        </div>
+        <footer>
+            <input class="btn btn-default" type="button" name="bExcel"  value="SIMPAN KE EXCEL" onclick="export_to_excel();">
+            <input class="btn btn-default" name="refresh" type="button" value="REFRESH" onClick="window.location.replace('?mod=laboratory_report&cmd=report_del_order&{SID}')">
+            <input class="btn btn-primary" type="submit" name="Submit"  value="{FIND}">
+        </footer>
+    </form>
+
+    <table width="100%" class="typ1 strp">
+      <thead> 
+      <tr>
+        <th align="center" width="50">{NO}</th>
+        <th align="center" width="119" nowrap>{TGL_ORDER}</th>
+        <th align="center" width="82">{TGL_SAMPLING}</th>
+    	<th align="center" width="82">{NO_RM}</th>
+        <th align="center" width="200">{NAMA}</th>
+        <th align="center" width="100">{NO_REGISTRASI}</th>
+        <th align="center" width="80">{NO_ORDER}</th>
+        <th align="center" width="127">{TYPE_KUN}</th>
+        <th align="center" width="127">{Penjamin}</th>
+        <th align="center" width="108">Order</th>
+        <th align="center" width="90">Tgl Hapus<br>Pertama</th>
+        <th align="center" width="100">Hapus Oleh</th>
+        <th align="center" width="100">Hapus Deskripsi</th>
+        <th align="center" width="100">Nama<br>Parameter</th>
+      </tr>
+      </thead>
+      <tbody>
+      {KOSONG} 
+      <!-- BEGIN DYNAMIC BLOCK: row -->
+      <tr class="{cito}"> 
+        <td align="center">&nbsp;{VNO}</td>
+    	<td align="center">&nbsp;{VTGL_ORDER}</td>
+    	<td align="center">{VTGL_SAMPLING}</td>
+        <td align="center">&nbsp;{VNO_RM}</td>
+        <td>&nbsp;{VNAMA}</td>
+        <td align="center">&nbsp;{VNO_REGISTRASI}</td>
+        <td align="center">&nbsp;{VNO_ORDER}</td>
+        
+        <td align="left">&nbsp;{VTYPE_KUN} {VKELAS} {VRUANG}</td>
+        <td align="center">&nbsp;{VPEN}</td>
+        <td align="center">{VORDER}</td>
+        <td align="center"> {VTGLDEL}</td>
+        <td align="center"> {VNAMADEL}</td>
+        <td align="center"> {VDESCDEL}</td>
+        <td align="center"> <a onclick="window.open('?mod=print_del_lab_order&status={vsparam}&locid={VLOCID}&{SID}','print_prewiev_lab','menubar=no,scrollbars=yes,toolbar=no');" href="#">
+          {VSTATUSDEL}</a></td>
+      </tr>
+      <!-- END DYNAMIC BLOCK: row -->
+      </tbody>
+      <tfoot>
+      	<tr>
+        	<td colspan="14" class="paging">{PREVNEXT}&nbsp;</td>
+        </tr>
+      </tfoot>
+    </table>
+
+
+</div>
+
+<script type="text/javascript" language="javascript">soundManagerInit();</script>
+<!-- end laboratory_list_order.html -->

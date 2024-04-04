@@ -1,0 +1,509 @@
+<!--Start ranap_resiko_jatuh2_print.html-->
+<script type="text/javascript">
+    $(document).ready(function(){
+        
+    });
+
+var tambahan = 0;
+
+
+$(document).ready(function(){
+	$("#frm textarea, select").each(function(){MWJ_findObj($(this).attr("disabled","disabled"))});
+	$("#frm input").each(function(){MWJ_findObj($(this).click(function(){ return false; }))});
+	$("th").each(function() {
+	  $(this).attr("style","background-color:#CCC;color:black;vertical-align:middle;text-align:center;");
+	});
+});
+function printPageFirst() 
+{   
+    document.getElementById('divButtons').style.display='none';
+    window.print();
+    window.close();
+}
+</script>
+<style>
+	select{
+		appearance:none;
+		-moz-appearance:none;
+		-webkit-appearance:none;
+		background-color: white;
+		color: black;
+		outline: none;
+		border:none; 
+		font-size: 8pt;
+	}
+	#frm{
+		font-size:9pt;
+	}
+</style>
+<div class="print_function" id="divButtons" style="display: {SHOW};">
+  <input type="button" value="Print"  onclick="printPageFirst();" />
+  <input type="button" value="Close" onclick="JavaScript:window.close();" />
+</div>
+<div class="print">
+<div id="test"></div>
+<div class="">
+<form method="post" name="frm" id="frm" action="?mod=ranap_pengkajian&cmd=act_resiko_jatuh2&dewasa=1&pid={VPID}&regpid={VREGPID}">
+<input type="hidden" id="tgl" name="tgl" value="{VTGL}"></input>
+<input type="hidden" id="jum_cell" name="jum_cell" value="{jum_cell}"></input>
+<input type="hidden" id="jum_row" name="jum_row" value="{jum_row}"></input>
+<input type="hidden" id="tambahan" name="tambahan" value="{tambahan}"></input>
+<input type="hidden" name="check" id="check" value={check}></input>
+<!-- <input type="button" value="Tambah Aktifitas" onclick="add_tbl1();"> -->
+<table width="100%" border="1px">
+	<tr>
+	        <td rowspan="4" align="center"><img src="images/logo_print.png" width="80px"></img><br><b>RS. ROEMANI MUHAMMADIYAH</b></td>
+	        <td rowspan="3" align="center" colspan="2" style="vertical-align: middle;font-size:12pt;" width="50%"><b>PENGKAJIAN ULANG RESIKO JATUH PASIEN RAWAT INAP DEWASA (MORSE FALL)</b></td>
+	        <td class="label" width="13%">Nama</td>
+	        <td colspan="3" > : {NAMAPAS}</td>
+	    </tr>
+	    <tr>
+	        <td class="label">No. RM</td>
+	        <td colspan="3" > : {NORM}</td>
+	    </tr>
+	    <tr>
+	        <td class="label">Tgl. Lahir / Umur</td>
+	        <td colspan="3" > : {TGLLAHIR}</td>
+	    </tr>
+	    <tr>
+	    	<td colspan="5" align="center" style="background-color:yellow;font-size:6pt;">Tempelkan barcot / stiker identitas pasien bila tersedia</td>
+	    </tr>
+	<tr>
+</table>
+<table width="100%" border="1px" id="tblUtama">
+	<tbody>
+	<tr>
+		<th rowspan="16">S<br>K<br>O<br>R<br><br>R<br>E<br>S<br>I<br>K<br>O<br><br>J<br>A<br>T<br>U<br>H</th>
+		<th colspan="3" rowspan="2">PENILAIAN RESIKO JATUH
+			<br>(Dinilai Oleh Perawat Primer)
+			
+		</th>
+		<th></th>
+		<!-- BEGIN DYNAMIC BLOCK: row1 -->
+		<th colspan="3">Hari Ke</th>
+		<!-- END DYNAMIC BLOCK: row1 -->
+	</tr>
+	<tr>
+		<th>Skor</th>
+		<!-- BEGIN DYNAMIC BLOCK: row2 -->
+		<th colspan="3" style="vertical-align:middle;">
+			{tanggal_aktifitas}
+		</th>
+		<!-- END DYNAMIC BLOCK: row2 -->
+	</tr>
+	<tr>
+		<td align="center"><b>Riwayat jatuh Tidak termasuk kecelakaan kerja atau rekreasional</b></td>
+		<td align="center" colspan="2">Jatuh satu kali atau lebih dalam kurun waktu 6 bulan terakhir</td>
+		<td align="center">25</td>
+		<!-- BEGIN DYNAMIC BLOCK: check1 -->
+		<td align="center" colspan="3">
+			<input type="checkbox" id="skor_{sno}_{vno}" name="skor_{sno}_{vno}" onclick="tambah_skor(25,{vno},this)" value="t" {CHKSKOR} style="display:none;" /> {CHKSKORP}
+		</td>
+		<!-- END DYNAMIC BLOCK: check1 -->
+	</tr>
+	<tr>
+		<td align="center" rowspan="2" style="vertical-align:middle;"><b>Status mental</b></td>
+		<td align="center" colspan="2">Agitasi / konfusi</td>
+		<td align="center">15</td>
+		<!-- BEGIN DYNAMIC BLOCK: check2 -->
+		<td align="center" colspan="3">
+			<input type="checkbox" id="skor_{sno}_{vno}" name="skor_{sno}_{vno}" onclick="tambah_skor(15,{vno},this)" value="t" {CHKSKOR} style="display:none;" /> {CHKSKORP}
+		</td>
+		<!-- END DYNAMIC BLOCK: check2 -->
+	</tr>
+	<tr>
+		<td align="center" colspan="2">Dimensia</td>
+		<td align="center">15</td>
+		<!-- BEGIN DYNAMIC BLOCK: check3 -->
+		<td align="center" colspan="3">
+			<input type="checkbox" id="skor_{sno}_{vno}" name="skor_{sno}_{vno}" onclick="tambah_skor(15,{vno},this)" value="t" {CHKSKOR} style="display:none;" /> {CHKSKORP}
+		</td>
+		<!-- END DYNAMIC BLOCK: check3 -->
+	</tr>
+	<tr>
+		<td align="center" rowspan="2" style="vertical-align:middle;"><b>Medikal</b></td>
+		<td align="center" colspan="2">Efek dari obat-obat analgesic/sedative</td>
+		<td align="center">10</td>
+		<!-- BEGIN DYNAMIC BLOCK: check4 -->
+		<td align="center" colspan="3">
+			<input type="checkbox" id="skor_{sno}_{vno}" name="skor_{sno}_{vno}" onclick="tambah_skor(10,{vno},this)" value="t" {CHKSKOR} style="display:none;" /> {CHKSKORP}
+		</td>
+		<!-- END DYNAMIC BLOCK: check4 -->
+	</tr>
+	<tr>
+		<td align="center" colspan="2">Riwayat operasi dengan GA/RA dalam 24 jam terakhir</td>
+		<td align="center">20</td>
+		<!-- BEGIN DYNAMIC BLOCK: check5 -->
+		<td align="center" colspan="3">
+			<input type="checkbox" id="skor_{sno}_{vno}" name="skor_{sno}_{vno}" onclick="tambah_skor(20,{vno},this)" value="t" {CHKSKOR} style="display:none;" /> {CHKSKORP}
+		</td>
+		<!-- END DYNAMIC BLOCK: check5 -->
+	</tr>
+	<tr>
+		<td align="center" rowspan="6" style="vertical-align:middle;"><b>Mobilitas</b></td>
+		<td align="center" rowspan="3">Langkah kaki</td>
+		<td align="center">Gangguan</td>
+		<td align="center">20</td>
+		<!-- BEGIN DYNAMIC BLOCK: check6 -->
+		<td align="center" colspan="3">
+			<input type="checkbox" id="skor_{sno}_{vno}" name="skor_{sno}_{vno}" onclick="tambah_skor(20,{vno},this)" value="t" {CHKSKOR} style="display:none;" /> {CHKSKORP}
+		</td>
+		<!-- END DYNAMIC BLOCK: check6 -->
+	</tr>
+	<tr>
+		<td align="center">Lemah</td>
+		<td align="center">10</td>
+		<!-- BEGIN DYNAMIC BLOCK: check7 -->
+		<td align="center" colspan="3">
+			<input type="checkbox" id="skor_{sno}_{vno}" name="skor_{sno}_{vno}" onclick="tambah_skor(10,{vno},this)" value="t" {CHKSKOR} style="display:none;" /> {CHKSKORP}
+		</td>
+		<!-- END DYNAMIC BLOCK: check7 -->
+	</tr>
+	<tr>
+		<td align="center">Normal</td>
+		<td align="center">0</td>
+		<!-- BEGIN DYNAMIC BLOCK: check8 -->
+		<td align="center" colspan="3">
+			<input type="checkbox" id="skor_{sno}_{vno}" name="skor_{sno}_{vno}" onclick="tambah_skor(0,{vno},this)" value="t" {CHKSKOR} style="display:none;" /> {CHKSKORP}
+		</td>
+		<!-- END DYNAMIC BLOCK: check8 -->
+	</tr>
+	<tr>
+		<td align="center" rowspan="2">Alat bantu</td>
+		<td align="center">Benda disekitar: kursi, dinding</td>
+		<td align="center">30</td>
+		<!-- BEGIN DYNAMIC BLOCK: check9 -->
+		<td align="center" colspan="3">
+			<input type="checkbox" id="skor_{sno}_{vno}" name="skor_{sno}_{vno}" onclick="tambah_skor(30,{vno},this)" value="t" {CHKSKOR} style="display:none;" /> {CHKSKORP}
+		</td>
+		<!-- END DYNAMIC BLOCK: check9 -->
+	</tr>
+	<tr>
+		<td align="center">Kruk, Tongkat, Tripod, walker</td>
+		<td align="center">15</td>
+		<!-- BEGIN DYNAMIC BLOCK: check10 -->
+		<td align="center" colspan="3">
+			<input type="checkbox" id="skor_{sno}_{vno}" name="skor_{sno}_{vno}" onclick="tambah_skor(15,{vno},this)" value="t" {CHKSKOR} style="display:none;" /> {CHKSKORP}
+		</td>
+		<!-- END DYNAMIC BLOCK: check10 -->
+	</tr>
+	<tr>
+		<td align="center" colspan="2">Pasien dengan Bed Rest total</td>
+		<td align="center">0</td>
+		<!-- BEGIN DYNAMIC BLOCK: check11 -->
+		<td align="center" colspan="3">
+			<input type="checkbox" id="skor_{sno}_{vno}" name="skor_{sno}_{vno}" onclick="tambah_skor(0,{vno},this)" value="t" {CHKSKOR} style="display:none;" /> {CHKSKORP}
+		</td>
+		<!-- END DYNAMIC BLOCK: check11 -->
+	</tr>
+	<tr>
+		<td align="center" rowspan="2" style="vertical-align:middle;"><b>Kondisi Medis</b></td>
+		<td align="center" colspan="2">Pasien dengan diagnose lebih dari 1</td>
+		<td align="center">15</td>
+		<!-- BEGIN DYNAMIC BLOCK: check12 -->
+		<td align="center" colspan="3">
+			<input type="checkbox" id="skor_{sno}_{vno}" name="skor_{sno}_{vno}" onclick="tambah_skor(15,{vno},this)" value="t" {CHKSKOR}  style="display:none;" /> {CHKSKORP}
+		</td>
+		<!-- END DYNAMIC BLOCK: check12 -->
+	</tr>
+	<tr>
+		<td align="center" colspan="2">Pasien terpasang infus</td>
+		<td align="center">20</td>
+		<!-- BEGIN DYNAMIC BLOCK: check13 -->
+		<td align="center" colspan="3">
+			<input type="checkbox" id="skor_{sno}_{vno}" name="skor_{sno}_{vno}" onclick="tambah_skor(20,{vno},this)" value="t" {CHKSKOR} style="display:none;" /> {CHKSKORP}
+		</td>
+		<!-- END DYNAMIC BLOCK: check13 -->
+	</tr>
+	<tr>
+		<td colspan="3" align="center">SKOR TOTAL</td>
+		<td align="center">195</td>
+		<!-- BEGIN DYNAMIC BLOCK: row3 -->
+		<td align="center" colspan="3">
+			<input type="text" name="total_skor_{vno}" id="total_skor_{vno}" readonly="readonly" size="4" value="{total}" style="text-align:center;" />
+		</td>
+		<!-- END DYNAMIC BLOCK: row3 -->
+	</tr>
+	<tr>
+		<td colspan="4">Lingkari golongan Skor Resiko Jatuh setelah penilaian </td>
+		<td></td>
+		<!-- BEGIN DYNAMIC BLOCK: row4 -->
+		<td align="center" colspan="3">{RT}&nbsp;&nbsp;{RS}&nbsp;&nbsp;{RR}</td>
+		<!-- END DYNAMIC BLOCK: row4 -->
+	</tr>
+	<tr>
+		<td colspan="4">Dokter meminta untuk pencegahan resiko jatuh + Nilai Skor berapapun = RT </td>
+		<td></td>
+		<!-- BEGIN DYNAMIC BLOCK: row5 -->
+		<td align="center" colspan="3">{RT}&nbsp;&nbsp;{RS}&nbsp;&nbsp;{RR}</td>
+		<!-- END DYNAMIC BLOCK: row5 -->
+	</tr>
+	<tr>
+		<td colspan="5">Nama Perawat Penilai </td>
+		<!-- BEGIN DYNAMIC BLOCK: row6 -->
+		<td align="center" colspan="3">{NURSE1}</td>
+		<!-- END DYNAMIC BLOCK: row6 -->
+	</tr>
+	<tr>
+		<th colspan="4">INTERVENSI <br> PENCEGAHAN PASIEN JATUH</th>
+		<th>Shft</th>
+		<!-- BEGIN DYNAMIC BLOCK: row7 -->
+		{shift}
+		<!-- END DYNAMIC BLOCK: row7 -->
+	</tr>
+	<tr>
+		<td colspan="4">
+			Beri tanda cek (&#8730;) pada tindakan yang dilakukan<br>
+			RT : Setiap 4 jam dan dinilai ulang setiap 2 hari<br>
+			RS : Satu kali setiap shift jaga<br>
+			RR : Tidak memerlukan intervensi<br>
+		</td>
+		<th>Jam</th>
+		<!-- BEGIN DYNAMIC BLOCK: row8 -->
+		<td align="center" style="vertical-align:middle;">{jam_pagi}</td>
+		<td align="center" style="vertical-align:middle;">{jam_siang}</td>
+		<td align="center" style="vertical-align:middle;">{jam_malam}</td>
+		<!-- END DYNAMIC BLOCK: row8 -->
+	</tr>
+		<tr>
+		<th>RT</th>
+		<th colspan="4">RESIKO JATUH TINGGI</th>
+		<!-- BEGIN DYNAMIC BLOCK: row9 -->
+		<td align="center">{NURSEPAGI}</td>
+		<td align="center">{NURSESIANG}</td>
+		<td align="center">{NURSEMALAM}</td>
+		<!-- END DYNAMIC BLOCK: row9 -->
+	</tr>
+	<tr>
+		<td>1</td>
+		<td colspan="4">Sarankan untuk minta bantuan</td>
+		<!-- BEGIN DYNAMIC BLOCK: row10 -->
+		<td align="center" style="vertical-align:middle;">{CHKPAGIP}</td>
+		<td align="center" style="vertical-align:middle;">{CHKSIANGP}</td>
+		<td align="center" style="vertical-align:middle;">{CHKMALAMP}</td>
+		<!-- END DYNAMIC BLOCK: row10 -->
+	</tr>
+	<tr>
+		<td>2</td>
+		<td colspan="4">Tempatkan bel panggilan dalam jangkauan tangan pasien</td>
+		<!-- BEGIN DYNAMIC BLOCK: row11 -->
+		<td align="center" style="vertical-align:middle;">{CHKPAGIP}</td>
+		<td align="center" style="vertical-align:middle;">{CHKSIANGP}</td>
+		<td align="center" style="vertical-align:middle;">{CHKMALAMP}</td>
+		<!-- END DYNAMIC BLOCK: row11 -->
+	</tr>
+	<tr>
+		<td>3</td>
+		<td colspan="4">Tempatkan benda-benda milik paisen di dekat pasien</td>
+		<!-- BEGIN DYNAMIC BLOCK: row12 -->
+		<td align="center" style="vertical-align:middle;">{CHKPAGIP}</td>
+		<td align="center" style="vertical-align:middle;">{CHKSIANGP}</td>
+		<td align="center" style="vertical-align:middle;">{CHKMALAMP}</td>
+		<!-- END DYNAMIC BLOCK: row12 -->
+	</tr>
+	<tr>
+		<td>4</td>
+		<td colspan="4">Pastikan tempat tidur dalam posisi rendah dan di dekat pasien</td>
+		<!-- BEGIN DYNAMIC BLOCK: row13 -->
+		<td align="center" style="vertical-align:middle;">{CHKPAGIP}</td>
+		<td align="center" style="vertical-align:middle;">{CHKSIANGP}</td>
+		<td align="center" style="vertical-align:middle;">{CHKMALAMP}</td>
+		<!-- END DYNAMIC BLOCK: row13 -->
+	</tr>
+	<tr>
+		<td>5</td>
+		<td colspan="4">Pastikan celana panjang atau sarung pasien diatas mata kaki</td>
+		<!-- BEGIN DYNAMIC BLOCK: row14 -->
+		<td align="center" style="vertical-align:middle;">{CHKPAGIP}</td>
+		<td align="center" style="vertical-align:middle;">{CHKSIANGP}</td>
+		<td align="center" style="vertical-align:middle;">{CHKMALAMP}</td>
+		<!-- END DYNAMIC BLOCK: row14 -->
+	</tr>
+	<tr>
+		<td>6</td>
+		<td colspan="4">Bantu pasien saat transfer/ambulasi</td>
+		<!-- BEGIN DYNAMIC BLOCK: row15 -->
+		<td align="center" style="vertical-align:middle;">{CHKPAGIP}</td>
+		<td align="center" style="vertical-align:middle;">{CHKSIANGP}</td>
+		<td align="center" style="vertical-align:middle;">{CHKMALAMP}</td>
+		<!-- END DYNAMIC BLOCK: row15 -->
+	</tr>
+	<tr>
+		<td>7</td>
+		<td colspan="4">Pasangkan pengaman sisi tempat tidur</td>
+		<!-- BEGIN DYNAMIC BLOCK: row16 -->
+		<td align="center" style="vertical-align:middle;">{CHKPAGIP}</td>
+		<td align="center" style="vertical-align:middle;">{CHKSIANGP}</td>
+		<td align="center" style="vertical-align:middle;">{CHKMALAMP}</td>
+		<!-- END DYNAMIC BLOCK: row16 -->
+	</tr>
+	<tr>
+		<td>8</td>
+		<td colspan="4">Pastikan kancing/label pasien resiko jatuh terpasang digelang pasien dan ditempel gambar resiko jatuh dipintu kamar pasien/bed pasien </td>
+		<!-- BEGIN DYNAMIC BLOCK: row17 -->
+		<td align="center" style="vertical-align:middle;">{CHKPAGIP}</td>
+		<td align="center" style="vertical-align:middle;">{CHKSIANGP}</td>
+		<td align="center" style="vertical-align:middle;">{CHKMALAMP}</td>
+		<!-- END DYNAMIC BLOCK: row17 -->
+	</tr>
+	<tr>
+		<td>9</td>
+		<td colspan="4">Tawarkan ke pasien untuk ke toilet setiap 4 jam</td>
+		<!-- BEGIN DYNAMIC BLOCK: row18 -->
+		<td align="center" style="vertical-align:middle;">{CHKPAGIP}</td>
+		<td align="center" style="vertical-align:middle;">{CHKSIANGP}</td>
+		<td align="center" style="vertical-align:middle;">{CHKMALAMP}</td>
+		<!-- END DYNAMIC BLOCK: row18 -->
+	</tr>
+	<tr>
+		<td>10</td>
+		<td colspan="4">Pasangkan tali pengaman bila perlu</td>
+		<!-- BEGIN DYNAMIC BLOCK: row19 -->
+		<td align="center" style="vertical-align:middle;">{CHKPAGIP}</td>
+		<td align="center" style="vertical-align:middle;">{CHKSIANGP}</td>
+		<td align="center" style="vertical-align:middle;">{CHKMALAMP}</td>
+		<!-- END DYNAMIC BLOCK: row19 -->
+	</tr>
+	<tr>
+		<td>11</td>
+		<td colspan="4">Beritahukan efek dari obat/anestesi kepada pasien/keluarga</td>
+		<!-- BEGIN DYNAMIC BLOCK: row20 -->
+		<td align="center" style="vertical-align:middle;">{CHKPAGIP}</td>
+		<td align="center" style="vertical-align:middle;">{CHKSIANGP}</td>
+		<td align="center" style="vertical-align:middle;">{CHKMALAMP}</td>
+		<!-- END DYNAMIC BLOCK: row20 -->
+	</tr>
+	<tr>
+		<td>12</td>
+		<td colspan="4">Berikan orientasi ruangan sekitar kepada pasien/penunggu pasien</td>
+		<!-- BEGIN DYNAMIC BLOCK: row21 -->
+		<td align="center" style="vertical-align:middle;">{CHKPAGIP}</td>
+		<td align="center" style="vertical-align:middle;">{CHKSIANGP}</td>
+		<td align="center" style="vertical-align:middle;">{CHKMALAMP}</td>
+		<!-- END DYNAMIC BLOCK: row21 -->
+	</tr>
+	<tr>
+		<td>13</td>
+		<td colspan="4">Kaji ulang setiap 2 hari sekali atau bila kondisi pasien berubah</td>
+		<!-- BEGIN DYNAMIC BLOCK: row22 -->
+		<td align="center" style="vertical-align:middle;">{CHKPAGIP}</td>
+		<td align="center" style="vertical-align:middle;">{CHKSIANGP}</td>
+		<td align="center" style="vertical-align:middle;">{CHKMALAMP}</td>
+		<!-- END DYNAMIC BLOCK: row22 -->
+	</tr>
+	<tr>
+		<th>RS</th>
+		<th colspan="4">RESIKO JATUH SEDANG</th>
+		<!-- BEGIN DYNAMIC BLOCK: row23 -->
+		{dirow23}
+		<!-- END DYNAMIC BLOCK: row23 -->
+	</tr>
+	<tr>
+		<td>1</td>
+		<td colspan="4">Sarankan untuk minta bantuan</td>
+		<!-- BEGIN DYNAMIC BLOCK: row24 -->
+		<td align="center" style="vertical-align:middle;">{CHKPAGIP}</td>
+		<td align="center" style="vertical-align:middle;">{CHKSIANGP}</td>
+		<td align="center" style="vertical-align:middle;">{CHKMALAMP}</td>
+		<!-- END DYNAMIC BLOCK: row24 -->
+	</tr>
+	<tr>
+		<td>2</td>
+		<td colspan="4">Tempatkan bel pasien di dekat pasien</td>
+		<!-- BEGIN DYNAMIC BLOCK: row25 -->
+		<td align="center" style="vertical-align:middle;">{CHKPAGIP}</td>
+		<td align="center" style="vertical-align:middle;">{CHKSIANGP}</td>
+		<td align="center" style="vertical-align:middle;">{CHKMALAMP}</td>
+		<!-- END DYNAMIC BLOCK: row25 -->
+	</tr>
+	<tr>
+		<td>3</td>
+		<td colspan="4">Pastikan tempat tidur dalam posisi rendah dan roda terkunci</td>
+		<!-- BEGIN DYNAMIC BLOCK: row26 -->
+		<td align="center" style="vertical-align:middle;">{CHKPAGIP}</td>
+		<td align="center" style="vertical-align:middle;">{CHKSIANGP}</td>
+		<td align="center" style="vertical-align:middle;">{CHKMALAMP}</td>
+		<!-- END DYNAMIC BLOCK: row26 -->
+	</tr>
+	<tr>
+		<td>4</td>
+		<td colspan="4">Pastikan celana panjang atau sarung pasien diatas mata kaki</td>
+		<!-- BEGIN DYNAMIC BLOCK: row27 -->
+		<td align="center" style="vertical-align:middle;">{CHKPAGIP}</td>
+		<td align="center" style="vertical-align:middle;">{CHKSIANGP}</td>
+		<td align="center" style="vertical-align:middle;">{CHKMALAMP}</td>
+		<!-- END DYNAMIC BLOCK: row27 -->
+	</tr>
+	<tr>
+		<td>5</td>
+		<td colspan="4">Bantu pasien saat transfer/ambulasi</td>
+		<!-- BEGIN DYNAMIC BLOCK: row28 -->
+		<td align="center" style="vertical-align:middle;">{CHKPAGIP}</td>
+		<td align="center" style="vertical-align:middle;">{CHKSIANGP}</td>
+		<td align="center" style="vertical-align:middle;">{CHKMALAMP}</td>
+		<!-- END DYNAMIC BLOCK: row28 -->
+	</tr>
+	<tr>
+		<td>6</td>
+		<td colspan="4">Pasangkan pengaman sisi tempat tidur</td>
+		<!-- BEGIN DYNAMIC BLOCK: row29 -->
+		<td align="center" style="vertical-align:middle;">{CHKPAGIP}</td>
+		<td align="center" style="vertical-align:middle;">{CHKSIANGP}</td>
+		<td align="center" style="vertical-align:middle;">{CHKMALAMP}</td>
+		<!-- END DYNAMIC BLOCK: row29 -->
+	</tr>
+	<tr>
+		<td>7</td>
+		<td colspan="4">Pastikan kancing/label pasien resiko jatuh terpasang digelang pasien dan ditempel gambar resiko jatuh dipintu kamar pasien/bed pasien </td>
+		<!-- BEGIN DYNAMIC BLOCK: row30 -->
+		<td align="center" style="vertical-align:middle;">{CHKPAGIP}</td>
+		<td align="center" style="vertical-align:middle;">{CHKSIANGP}</td>
+		<td align="center" style="vertical-align:middle;">{CHKMALAMP}</td>
+		<!-- END DYNAMIC BLOCK: row30 -->
+	</tr>
+	<tr>
+		<td>8</td>
+		<td colspan="4">Berikan penjelasan kepada pasien dan atau keluarga tentang resiko jatuh pada pasien</td>
+		<!-- BEGIN DYNAMIC BLOCK: row31 -->
+		<td align="center" style="vertical-align:middle;">{CHKPAGIP}</td>
+		<td align="center" style="vertical-align:middle;">{CHKSIANGP}</td>
+		<td align="center" style="vertical-align:middle;">{CHKMALAMP}</td>
+		<!-- END DYNAMIC BLOCK: row31 -->
+	</tr>
+	<tr>
+		<td>9</td>
+		<td colspan="4">Kaji ulang setiap 2 hari sekali atau bila kondisi pasien berubah</td>
+		<!-- BEGIN DYNAMIC BLOCK: row32 -->
+		<td align="center" style="vertical-align:middle;">{CHKPAGIP}</td>
+		<td align="center" style="vertical-align:middle;">{CHKSIANGP}</td>
+		<td align="center" style="vertical-align:middle;">{CHKMALAMP}</td>
+		<!-- END DYNAMIC BLOCK: row32 -->
+	</tr>	
+	</tbody>
+</table>
+<table width="100%" style="align:left;">
+	<tr>
+		<td width="20%" align="center">
+			Nama Perawat <br />
+
+			{TTD_PRINT}
+
+			({CBNURSEFINALP})
+		</td>
+		<td></td>
+	</tr>
+</table>
+<!-- <button type="submit" id="btns" {DISP_BTNS}>Simpan</button>&nbsp;&nbsp;
+<button type="button" id="btnf" onclick="open_edit();" {DISP_BTNE}>Edit</button>
+<button type="button" id="print" onclick="print_page();" {DISP_BTNE}>Print</button> -->
+</form>
+</div>
+<!--End ranap_resiko_jatuh2_print.html-->
+
+
+<script type="text/javascript">
+function print_page(){
+    popFullScreen("?mod=ranap_resiko_jatuh_nh&mode=tampil&pid={VPID}&regpid={VREGPID}&print=1");
+}
+
+</script>

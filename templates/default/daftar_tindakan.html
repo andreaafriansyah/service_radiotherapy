@@ -1,0 +1,41 @@
+<!-- start daftar_tindakan --> 
+<table width="100%"  cellspacing="0" >
+  <tr> 
+    <td><hr size="1"></td>
+  </tr>
+  <tr> 
+    <td align="right"><img src="images/icon/pack_go.gif" width="16" height="14" align="absmiddle">{TITLE} 
+    </td>
+  </tr>
+</table>
+<p>&nbsp; </p>
+<table width="100%"  cellspacing="0" >
+  <form action="?mod=edit_del_tindakan&did={DID}&max={MAX}" method="post">
+    <tr> 
+      <td width="50" align="center" bgcolor="677E88"><font color="#FFFFFF">&nbsp;</font></td>
+      <td align="center" bgcolor="677E88"><font color="#FFFFFF">{KODE_TDK} 
+        </font></td>
+      <td width="70%"  align="left" bgcolor="677E88"><font color="#FFFFFF">{NM_TDK}</font></td>
+      <td align="center" bgcolor="677E88"><font color="#FFFFFF">{TARIF}(Rp.)</font></td>
+    </tr>
+    <!-- BEGIN DYNAMIC BLOCK: row1 -->
+    {PARENT} 
+    <tr> 
+      <td width="50" align="center" bgcolor="{BGCOLOR}">{CHECK}</td>
+      <td align="center" bgcolor="{BGCOLOR}">{VKODE_TDK}</td>
+      <td width="70%" bgcolor="{BGCOLOR}">{VNAMA_TDK}</td>
+      <td align="right" bgcolor="{BGCOLOR}">{VTARIF}</td>
+    </tr>
+    {PARENT} 
+    <!-- END DYNAMIC BLOCK: row1 -->
+    <tr valign="middle">
+      <td height="30" colspan="4" align="center"><hr size="1"></td>
+    </tr>
+    <tr valign="middle"> 
+      <td height="30" colspan="4" align="center"> {KET} {BUTTON} 
+        <input type="button" name="add"  value="{ADD}" onClick="NewWindow('?mod=tambah_tindakan&did={DID}&{SID}','Tindakan','777','177','yes');return false;"> 
+        <input type="button" name="back"  value="{BACK}" onClick="window.locationClick='?mod=poly_view&did={DID}&{SID}'"></td>
+    </tr>
+  </form>
+</table>
+<!-- end daftar_tindakan -->

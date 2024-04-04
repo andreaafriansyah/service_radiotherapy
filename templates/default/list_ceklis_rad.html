@@ -1,0 +1,497 @@
+<!-- start list_ceklis_rad -->
+<script language="JavaScript1.2">
+function Toggle(e,obj)
+{
+	if (e.checked) {
+		obj.bgColor="#BEBEBE";
+	}
+	else {
+		obj.bgColor=""; 
+	}
+}	
+
+function update_item(obj,nm,vl,k,hrg,except,alrt)
+{
+	if (obj.checked)
+	{
+		if(alrt!='') alert('Pemeriksaan ' + nm + ' sudah dipesan kurang dari 2 jam yang lalu');
+
+		//command di bwh ini didisabled karna harga yg diAssign nol
+		//document.frm.total.value=(parseInt(document.frm.total.value)+parseInt(hrg))+',00';
+		k.bgColor="#BEBEBE";
+		if(except!="")
+		{
+			window.alert('{Test_radiologi} "'+except+'" {tidak_dijamin_perusahaan/asuransi}');
+		}
+	}
+	else
+	{
+		//command di bwh ini didisabled karna harga yg diAssign nol
+		//document.frm.total.value=(parseInt(document.frm.total.value)-parseInt(hrg))+',00';
+		k.bgColor="";
+	}
+}
+
+
+function float2FormatMoney(f)
+{
+	var sf = new String(f);
+	var n = new Number(parseFloat(sf));
+	n = isNaN(n) ? 0 : n;
+	var r = n.toLocaleString();
+	if (getDecimalSeparator()=='.')
+	{
+		r = r.replace(/\./g, '#');
+		r = r.replace(/,/g, '.');
+		r = r.replace(/#/g, ',');
+	}
+	var myreg = /([-][0-9\.]*)(,?[0-9]{0,4})/;
+	if (myreg.test(r)) { r = RegExp.$1 + RegExp.$2; }
+	return r;
+}
+
+function update_subtotal(nilai){
+	var nilai_exist = $("#subtotal").val();
+	var nilai_tambah;
+	nilai_exist = nilai_exist.replace(/\./g, '');
+	nilai_exist = nilai_exist.replace(/,/g, '');
+	nilai_exist = nilai_exist.replace(/#/g, '');
+	nilai_tambah = parseFloat(nilai_exist) + parseFloat(nilai);
+	var edit_isi = float2FormatMoney(nilai_tambah);
+	$("#subtotal").val(edit_isi);
+}
+
+$(document).ready(function()
+{
+    /*$("input#rsid").click(function(event)
+    {
+        if (this.checked){
+            var regpid = $("#regpid").val();
+            var ifirm  = $("#ifirm").val();
+            var rsid   = $(this).val();
+            var nama   = $(this).parent().find("#nama_tindakan").val();
+            var obj    = $(this);
+            var errorexp = "error";
+            var errormsg;
+            //cek ifirm
+            if(ifirm==""){
+                
+                //jika ga dijamin
+                $.post('?mod=cek_tarif_rad&cmd=cek_tarif_rad',{regpid:regpid,rsid:rsid,fgid:1},
+                    function(data) {
+                        if(data.match(errorexp)){
+                            obj.attr("checked", false);
+                            errormsg = data.split(".");
+                            alert(errormsg[1]);
+                        }else{
+                            if(data<1){ //data terdeteksi tdk ada harga digrup dan kelasnya
+                                obj.attr("checked", false);
+                                alert(nama+" {NOSTANDAR}");
+                            }else{
+								obj.parent().find("#harga_cek").val(data);
+								update_subtotal(data);
+							}
+                        }
+                    }
+                );
+            
+            }else{
+                
+                //jika dijamin
+                $.post('?mod=cek_tarif_rad&cmd=cek_tarif_rad',{regpid:regpid,rsid:rsid},
+                    function(data) {
+					
+                        if(data.match(errorexp)){
+                            obj.attr("checked", false);
+                            errormsg = data.split(".");
+                            alert(errormsg[1]);
+                        }else{
+                            
+                            if(data<1){ //data terdeteksi tdk ada harga digrup dan kelasnya
+                                //cek settingan config
+                                $.post('?mod=cek_tarif_rad&cmd=cek_config_rad',{regpid:regpid,rsid:rsid},
+                                    function(config) {
+                                        if(config.match(errorexp)){
+                                            obj.attr("checked", false);
+                                            errormsg = config.split(".");
+                                            alert(errormsg[1]);
+                                        }else{
+                                            
+                                            if(config=="t"){ //data terdeteksi tdk ada harga digrup dan kelasnya
+                                                obj.attr("checked", false);
+                                                alert(nama+" {NOHARGA_ALERT}");                      
+                                            }else{
+                                                if(confirm(nama+" {NOHARGA}")){
+                                                    
+                                                    //cek harga standar
+                                                    $.post('?mod=cek_tarif_rad&cmd=cek_tarif_rad',{regpid:regpid,rsid:rsid,fgid:1},
+                                                        function(data) {
+                                                            if(data.match(errorexp)){
+                                                                obj.attr("checked", false);
+                                                                errormsg = data.split(".");
+                                                                alert(errormsg[1]);
+                                                            }else{
+                                                                if(data<1){ //data terdeteksi tdk ada harga digrup dan kelasnya
+                                                                    obj.attr("checked", false);
+                                                                    alert(nama+" {NOSTANDAR}");
+                                                                }else{
+																	obj.parent().find("#harga_cek").val(data);
+																	update_subtotal(data);
+																}
+                                                            }
+                                                        }
+                                                    );                    
+                                                    
+                                                }else{
+                                                    obj.attr("checked", false);
+                                                }
+                                            }
+                                            
+                                        }
+                                    }
+                                );
+                                
+                            }else{
+								//kirim data harga ke subtotal
+								obj.parent().find("#harga_cek").val(data);
+								update_subtotal(data);
+							}
+                            
+                        }
+                    }
+                );
+                                  
+            }
+        }else{
+			//minus subtotal
+			var minus = $(this).parent().find("#harga_cek").val();
+			var nilai_exist = $("#subtotal").val();
+			var nilai_minus;
+			nilai_exist = nilai_exist.replace(/\./g, '');
+			nilai_exist = nilai_exist.replace(/,/g, '');
+			nilai_exist = nilai_exist.replace(/#/g, '');
+			nilai_minus = parseFloat(nilai_exist) - parseFloat(minus);
+			var edit_isi = float2FormatMoney(nilai_minus);
+			$("#subtotal").val(edit_isi);
+			$(this).parent().find("#harga_cek").val(0);
+		}
+    });*/
+	//reset ceklist begitu change kelas
+    $("select#hcid").change(function(event)
+    {
+        $("input#rsid").each(function() {
+            if (this.checked){
+                $(this).attr("checked", false);
+            }
+        })
+		$("#subtotal").val(0);
+    });
+	
+	$("input#rsid").click(function(event)
+    {
+        if (this.checked){
+			var hcid = $("#hcid").val();
+			var regpid = $("#regpid").val();
+            var ifirm  = $("#ifirm").val();
+			
+			// var tgl_o     = document.getElementById("tgl_o").value;
+			// var js     = document.getElementById("defaultEntry").value;
+			
+			// var tanggal = tgl_o+' '+js+':00';
+			
+            var rsid   = $(this).val();
+            var nama   = $(this).parent().find("#nama_tindakan").val();
+            var obj    = $(this);
+            var errorexp = "error";
+            var errormsg;
+            //cek ifirm
+            if(ifirm==""){
+                
+                //jika ga dijamin
+                $.post('?mod=cek_tarif_rad&cmd=cek_tarif_rad2',{regpid:regpid,rsid:rsid,fgid:1,hcid:hcid,tgl_input:tanggal},
+                    function(data) {
+                        if(data.match(errorexp)){
+                            obj.attr("checked", false);
+                            errormsg = data.split(".");
+                            alert(errormsg[1]);
+                        }else{
+                            if(data<1){ //data terdeteksi tdk ada harga digrup dan kelasnya
+                                obj.attr("checked", false);
+                                alert(nama+" {NOSTANDAR}");
+                            }else{
+								obj.parent().find("#harga_cek").val(data);
+								update_subtotal(data);
+							}
+                        }
+                    }
+                );
+            
+            }else{
+                
+                //jika dijamin
+                $.post('?mod=cek_tarif_rad&cmd=cek_tarif_rad2',{regpid:regpid,rsid:rsid,hcid:hcid,tgl_input:tanggal},
+                    function(data) {
+					
+                        if(data.match(errorexp)){
+                            obj.attr("checked", false);
+                            errormsg = data.split(".");
+                            alert(errormsg[1]);
+                        }else{
+                            
+                            if(data<1){ //data terdeteksi tdk ada harga digrup dan kelasnya
+                                //cek settingan config
+                                $.post('?mod=cek_tarif_rad&cmd=cek_config_rad',{regpid:regpid,rsid:rsid,hcid:hcid},
+                                    function(config) {
+                                        if(config.match(errorexp)){
+                                            obj.attr("checked", false);
+                                            errormsg = config.split(".");
+                                            alert(errormsg[1]);
+                                        }else{
+                                            
+                                            if(config=="t"){ //data terdeteksi tdk ada harga digrup dan kelasnya
+                                                obj.attr("checked", false);
+                                                alert(nama+" {NOHARGA_ALERT}");                      
+                                            }else{
+                                                if(confirm(nama+" {NOHARGA}")){
+                                                    
+                                                    //cek harga standar
+                                                    $.post('?mod=cek_tarif_rad&cmd=cek_tarif_rad2',{regpid:regpid,rsid:rsid,fgid:1,hcid:hcid,tgl_input:tanggal},
+                                                        function(data) {
+                                                            if(data.match(errorexp)){
+                                                                obj.attr("checked", false);
+                                                                errormsg = data.split(".");
+                                                                alert(errormsg[1]);
+                                                            }else{
+                                                                if(data<1){ //data terdeteksi tdk ada harga digrup dan kelasnya
+                                                                    obj.attr("checked", false);
+                                                                    alert(nama+" {NOSTANDAR}");
+                                                                }else{
+																	obj.parent().find("#harga_cek").val(data);
+																	update_subtotal(data);
+																}
+                                                            }
+                                                        }
+                                                    );                    
+                                                    
+                                                }else{
+                                                    obj.attr("checked", false);
+                                                }
+                                            }
+                                            
+                                        }
+                                    }
+                                );
+                                
+                            }else{
+								//kirim data harga ke subtotal
+								obj.parent().find("#harga_cek").val(data);
+								update_subtotal(data);
+							}
+                            
+                        }
+                    }
+                );
+                                  
+            }
+        }else{
+			//minus subtotal
+			var minus = $(this).parent().find("#harga_cek").val();
+			var nilai_exist = $("#subtotal").val();
+			var nilai_minus;
+			nilai_exist = nilai_exist.replace(/\./g, '');
+			nilai_exist = nilai_exist.replace(/,/g, '');
+			nilai_exist = nilai_exist.replace(/#/g, '');
+			nilai_minus = parseFloat(nilai_exist) - parseFloat(minus);
+			var edit_isi = float2FormatMoney(nilai_minus);
+			$("#subtotal").val(edit_isi);
+			$(this).parent().find("#harga_cek").val(0);
+		}
+    });
+    
+    $("input#tambah_param").click(function(event)
+    {
+        // if (confirm('{Tambah baru} ?')){
+            //cek di check ato ngga nya
+            var count = 0;
+            $("input#rsid").each(function() {
+                if (this.checked){
+                    count++;    
+                }
+            })
+            if(count==0){
+                alert('{NOCHECK}');
+                return false;
+            }
+
+            $("#frm").submit();                        
+        // }
+        // return false;
+    });   
+    
+});
+
+
+$(document).ready(function() {
+    $("#cari_param").autocomplete("?mod=radiologi_no_header&cmd=searchRad", {
+        minChars: 2,
+    	width: 350,
+    	mustMatch: true
+    });
+});
+
+$(document).ready(function() {
+$("#cari_param").result(function(event, data, formatted) {
+		if (data) {
+		    var rsid = data[1];  
+			
+		    $.post('?mod=radiologi_no_header&cmd=getItem',{rsid:rsid},
+                    function(data) {
+                        var hasil = $.evalJSON(data);
+                        if(hasil[0].status=='1'){                        
+                            
+                            var rsidList = document.getElementsByName('rsid[]');
+                            for(var i=0;i<rsidList.length;i++) {
+                                if((hasil[1].rsid==rsidList[i].value)) {
+                                    alert('Pemeriksaan '+hasil[1].jenis_periksa+' telah berada dilist !');
+									document.getElementById('cari_param').value = '';
+                                    return false;
+                                }        
+                            }
+                                              
+                        addItem(hasil[1].rsid,hasil[1].jenis_periksa);
+                        } else {
+                            alert('Parameter tersebut tidak tersedia di sistem !');
+                        }
+                    }
+            );   
+		}	
+});
+});
+
+function addItem(rsid,radname)
+{
+	var regpid = $("#regpid").val();
+	var hcid   = $("#hcid").val();
+	
+	var tgl_o     = document.getElementById("tgl_o").value;
+	var js     = document.getElementById("defaultEntry").value;
+	
+	var tanggal = tgl_o+' '+js+':00';
+		
+	var tblList     = document.getElementById("list_param_pesan");
+    var tblBody     = tblList.tBodies[0];
+	var lastRow     = tblBody.rows.length;
+	var row         = tblBody.insertRow(lastRow);
+	
+    var newCell0      = row.insertCell(0);
+    newCell0.align  = "center";
+	newCell0.innerHTML = lastRow+1;
+    
+	var newCell1 = row.insertCell(1);
+	newCell1.innerHTML="<input type='hidden' name='rsid[]' id='rsid[]' value='"+rsid+"' />";
+	newCell1.innerHTML+="<input type='hidden' name='rad_name[]' id='rad_name[]' value='"+radname+"' />";
+    newCell1.innerHTML+="<strong>"+radname+"</strong>";
+    
+			$.post('?mod=cek_tarif_rad&cmd=cek_tarif_rad',{rsid:rsid,regpid:regpid,hcid:hcid,tgl_input:tanggal},
+			function(data){
+				var harga = parseInt(data);
+
+				if((harga==0) || (harga==null) || isNaN(harga))
+				{
+					var newCell2 = row.insertCell(2);
+					newCell2.align  = "center";
+					newCell2.innerHTML="<i>Belum ada Tarif</i>";
+					
+					var newCell3 = row.insertCell(3);
+					newCell3.align  = "center";
+					newCell3.innerHTML="&nbsp";
+				}
+				else
+				{
+					var newCell2 = row.insertCell(2);
+					newCell2.align  = "center";
+					newCell2.innerHTML="<i>Rp . "+data+"</i>";
+					
+					var newCell3 = row.insertCell(3);
+					newCell3.align  = "center";
+					newCell3.innerHTML="<input type='checkbox' name='c_rsid[]' id='c_rsid["+rsid+"]' value='"+rsid+"' checked='checked' onchange='pilihItem(this,this.value)' />";
+					MWJ_findObj("p["+rsid+"]").checked=true;
+				}                            	
+			}
+		);
+    
+    
+	document.getElementById('cari_param').value = '';
+}
+
+function pilihItem(obj,val)
+{
+	if(obj.checked == true) 
+	{ 
+		MWJ_findObj("p["+val+"]").checked=true;
+	} 
+	else 
+	{ 
+		MWJ_findObj("p["+val+"]").checked=false; 
+	}
+}
+
+function submit_form(obj)
+{
+	//icep
+	// if (!checkBlank(frm.doctor_id)) return false;
+	//if (!checkBlank(frm.doc_op)) return false; 
+    // if(frm.doctor_id.value  == '-1210') {
+    //     alert('Dokter tidak boleh dokter dummy !');
+    //     return false;
+    //   }
+
+    if(frm.ref_notesref_notes.value  == '') {
+        alert('Diagnosa Klinik Masih Kosong');
+        return false;
+      }
+    // if(document.getElementById('ref_notesref_notes').value=='') {
+    //         alert('Diagnosis Belum Disi!');
+    //         return false;
+    //     }
+    document.getElementById('frm').submit();
+}
+
+</script>  
+<div class="general-container">
+<body {DISABLE}>
+<form action="?mod=list_ceklis_tindakan&cmd=list_ceklis_tindakan_act&pid={PID}&regpid={REGPID}&from=rad&{sid}" method="post" name='frm' id='frm'>
+  <input type="hidden" value="{asalmod}" name="asalmod"  />
+  <input type="hidden" value="{regpid}" name="regpid" id="regpid" />
+  <input type="hidden" value="{ifirm}" name="ifirm" id="ifirm" />
+  <input type="hidden" value="{diagnosa_s}" name="diagnosa_s" />
+  <input type="hidden" value="{diagnosa_o}" name="diagnosa_o" />
+  <input type="hidden" value="{diagnosa_a}" name="diagnosa_a"  />
+  <input type="hidden" value="{diagnosa_p}" name="diagnosa_p"  />
+  <input type="hidden" value="{height_2}" name="height_2"  />
+  <input type="hidden" value="{weight}" name="weight"  />
+  <input type="hidden" value="{bmi}" name="bmi"  />
+  <input type="hidden" value="{bp}" name="bp"  />
+  <input type="hidden" value="{pr}" name="pr"  />
+  <input type="hidden" value="{c_vr}" name="c_vr" >
+  <input type="hidden" value="{textarea_2}" name="textarea_2"  />
+  <input type="hidden" value="{temp_now}" name="temp_soap_outpatient" />
+  <header>Daftar Tindakan</header>
+   
+	<table width="100%" class="typ1 strp1">  
+    <tr>
+            <td colspan="2" style="text-align: center;"><input type="button" name="Submit" value=" {{Simpan}} " class="btn btn-primary" id="tambah_param"/>&nbsp;</td>
+        </tr>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr> 
+      <td  align="left">{P}</td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+    <tr>
+            <td colspan="2" style="text-align: center;"><input type="button" name="Submit" value=" {{Simpan}} " class="btn btn-primary" id="tambah_param"/>&nbsp;</td>
+        </tr>
+  </table>
+</form>
+</body>
+</div>
+<!-- end list_ceklis_rad -->

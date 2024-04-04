@@ -1,0 +1,105 @@
+<script src="images/adm.js"></script>
+<script type="text/javascript">
+function printPage() 
+{   
+  document.getElementById('divButtons').style.display='none'; 
+  window.print();
+    document.getElementById('divButtons').style.display='';
+  return false;
+} 
+
+function hideMe(id) {
+    document.getElementById(id).style.display = 'none';  
+}
+
+</script>
+<style type="text/css">
+table {
+    border-collapse:inherit;
+    border-spacing: 0;
+}
+</style>
+
+<!-- B: Page Print -->
+<div class="print_function" id="divButtons">
+  <input type="button" id="print" name="print" value="Print" onclick="printPage();" />
+ <!-- <input type="button" id="show" value="Reload" onclick="window.location.reload();" />-->
+  <input type="button" value="Close" onclick="window.close();" />  
+  <div style="float: right; font-family: arial verdana; font-size: 9pt; display:none"></div>
+</div>   
+<div class="print">
+    <table width="100%" border="1" style="border-bottom: 1px solid black;">
+        <tr>
+            <td rowspan="4" align="center" width="15%"><img src="images/logo.png" width="50px;"><br><br><p style="font-size: 14px;"><b>RS ROEMANI MUHAMMADIYAH SEMARANG</b></p></td>
+            <td colspan="2" rowspan="3" align="center"><p style="font-size: 14px;"><b>CATATAN TINDAKAN HARIAN PERAWAT</b></p></td>
+            <td colspan="2" width="40%">Nama : {NAMA_PASIEN}</td>
+        </tr>
+        <tr>
+            <td colspan="2">NO RM : {NORM}</td>
+        </tr>
+        <tr>
+            <td colspan="2">Tgl Lahir / Umur : {TGL_LAHIR} / {UMUR}</td>
+        </tr>
+        <tr>
+            <td colspan="4" align="center">Tempelkan barcot / stiker identaitas pasien bila tersedia</td>
+        </tr>
+    </table>
+    <table width="100%" id="table_tindakan2" border="1" style="border-bottom: 1px solid black;">
+    	<thead>
+			<tr>
+				<th rowspan="3">No</th>
+				<th rowspan="3">Tindakan Keperawatan</th>
+				<th colspan="9" align="center">
+					Tanggal {TGL_TINDAKANN}
+				</th>
+			</tr>
+			<tr>
+				<th colspan="3" align="center">Shift Pagi</th>
+				<th colspan="3" align="center">Shift Siang</th>
+				<th colspan="3" align="center">Shift Malam</th>
+				
+			</tr>
+			<tr>
+				<th>&#8730;</th>
+				<th>Jam</th>
+				<th>Nama</th>
+				<th>&#8730;</th>
+				<th>Jam</th>
+				<th>Nama</th>
+				<th>&#8730;</th>
+				<th>Jam</th>
+				<th>Nama</th>
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: tindakan -->
+			{NOL}
+			<tr>
+				<td align="center">{NO}</td>
+				<td>{TINDAKAN}</td>
+				<td align="center">{VCPAGI}</td>
+				<td align="center">{JPAGI}</td>
+				<td>{NM_PERAWAT1}</td>
+				<td align="center">{VCSIANG}</td>
+				<td align="center">{JSIANG}</td>
+				<td>{NM_PERAWAT2}</td>
+				<td align="center">{VCMALAM}</td>
+				<td align="center">{JMALAM}</td>
+				<td>{NM_PERAWAT3}</td>
+			</tr>
+			{LIMA}
+			{SEPULUH}
+			{EMPATBELAS}
+			{LIMABELAS}
+			{SEMBILANBELAS}
+			{DUATIGA}
+			{DUALIMA}
+			<!-- END DYNAMIC BLOCK: tindakan -->
+		</tbody>
+	</table>
+</div>
+
+  
+
+
+

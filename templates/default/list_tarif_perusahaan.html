@@ -1,0 +1,166 @@
+<!-- START: list_tarif_perusahaan.html -->
+
+<style type="text/css">
+  .alert-warning {
+      border-color: #dfb56c;
+      color: #826430;
+      background-color: #efe1b3;
+  }
+
+  .alert {
+      margin-bottom: 20px;
+      margin-top: 0;
+      color: #675100;
+      border-width: 0;
+      border-left-width: 5px;
+      padding: 10px;
+      border-radius: 0;
+      -webkit-border-radius: 0;
+      -moz-border-radius: 0;
+  }
+</style>
+
+<script type="text/javascript">
+    Number.prototype.formatMoney = function (c, d, t) {
+      var n = this, c = isNaN(c = Math.abs(c)) ? 2 : c, d = d == undefined ? "," : d, t = t == undefined ? "." : t, s = n < 0 ? "-" : "", i = parseInt(n = Math.abs(+n || 0).toFixed(c)) + "", j = (j = i.length) > 3 ? j % 3 : 0;
+      return s + (j ? i.substr(0, j) + t : "") + i.substr(j).replace(/(\d{3})(?=\d)/g, "$1" + t) + (c ? d + Math.abs(n - i).toFixed(c).slice(2) : "");
+    };
+
+    function cek_angka (e) {
+        var ank = e.charCode ? e.charCode : e.keyCode;
+
+        if ((ank != 8) && (ank != 46) && (ank != 45) && (!(ank >= 37) || !(ank <= 40))) {
+            if (ank < 48 || ank > 57)
+                return false;
+        }
+    }
+
+    function reset_data () {
+        document.getElementById('margin_rp').value     = 0;
+        set_manual('margin_rp', 0);
+        /*document.getElementById('selling_op').value       = document.getElementById('harga_dasar').value;
+        document.getElementById('selling_ip').value       = document.getElementById('harga_dasar').value;
+        document.getElementById('margin_persen').value = 0;
+        document.getElementById('margin_rp').value     = 0;*/
+    }
+
+    function set_manual (tipe, nilai) {
+        if (tipe == 'margin_persen') {
+            var margin_rp = (parseFloat(nilai) / 100) * parseFloat(document.getElementById('harga_dasar').value);
+            document.getElementById('margin_rp').value = margin_rp.formatMoney(0, '', '');
+        } else if (tipe == 'margin_rp') {
+            var margin_persen = (parseFloat(nilai) / parseFloat(document.getElementById('harga_dasar').value)) * 100;
+            document.getElementById('margin_persen').value = parseFloat(margin_persen.formatMoney(2, '.', ''));
+        }
+
+        document.getElementById('harga_margin').value = parseFloat(document.getElementById('harga_dasar').value) + parseFloat(document.getElementById('margin_rp').value);
+        document.getElementById('ppn_op_rp').value = (parseFloat(document.getElementById('ppn_op_persen').value) / 100) * document.getElementById('harga_margin').value;
+        document.getElementById('selling_op').value = parseFloat(document.getElementById('ppn_op_rp').value) + parseFloat(document.getElementById('harga_margin').value);
+        document.getElementById('ppn_ip_rp').value = (parseFloat(document.getElementById('ppn_ip_persen').value) / 100) * document.getElementById('harga_margin').value;
+        document.getElementById('selling_ip').value = parseFloat(document.getElementById('ppn_ip_rp').value) + parseFloat(document.getElementById('harga_margin').value);
+    }
+
+    function tampil_data () {
+        $link = '?mod=tarif_perusahaan&cmd=list_tarif_perusahaan';
+        $link += '&kode_obat='+form1.kode_obat.value;
+        $link += '&periode_id='+form1.periode_id.value;
+        $link += '&fgid='+form1.fgid.value;
+        $link += '&hcid='+form1.hcid.value;
+        $link += '&tampil=yes';
+        $link += '&{SID}';
+
+        window.location.replace($link);
+    }
+
+    function prosesInput (mytype) {
+        if (confirm('Pastikan data-data telah diinput dengan benar. Lanjutkan proses ?'))
+        {
+            if(mytype=='all')
+                document.getElementById('form1').action += "?mod=tarif_perusahaan&cmd=act_add_item_new";
+            if(mytype=='hna')
+                document.getElementById('form1').action += "?mod=tarif_perusahaan&cmd=act_add_item_new_only_hna";
+
+            document.getElementById('form1').submit();
+        }
+    }
+</script>
+<div class="general-container">
+
+
+    <form name="form1" id="form1" method="POST" action="?mod=tarif_perusahaan&cmd=act_add_item_new" class="forms" style="width: 65%;">
+    <header>{TITLE}</header>
+        <div class="padding-10 form-bg">
+
+            <table width="100%" class="typ1 strp">
+                <tr>
+                    <td class="label" width="120">{{Nama Obat}}</td>
+                    <td colspan="4"><strong>{VNAMA_OBAT}</strong></td>
+                </tr>
+                <tr>
+                    <td class="label" width="120">{Periode}</td>
+                    <td colspan="4">{CMBPERIODE}</td>
+                </tr>
+                <tr>
+                    <td class="label" width="20%">{Group Perusahaan}</td>
+                    <td width="30%">{CB_GROUP}</td>
+                    <td class="label" width="20%">{Kelas}</td>
+                    <td width="30%">{CB_KELAS}</td>
+                </tr>
+                <tr>
+                    <td class="label">{Kode Obat}</td>
+                    <td><input type="text" name="kode_obat" id="kode_obat" value="{VKODE_OBAT}" readonly="readonly" /></td>
+                    <td class="label">{Nama Obat}</td>
+                    <td><input type="text" name="nama_obat" id="nama_obat" value="{VNAMA_OBAT}" readonly="readonly" /></td>
+                </tr>
+                <tr>
+                    <td class="label">{Kode Satuan}</td>
+                    <td><input type="text" name="kode_satuan" id="kode_satuan" value="{VKODE_SATUAN}" readonly="readonly" /></td>
+                    <td class="label">Harga Standar</td>
+                    <td><input type="text" name="harga_dasar" id="harga_dasar" value="{VHARGA_DASAR}" readonly="readonly" style="text-align: right;" /></td>
+                </tr>
+                <tr>
+                    <td class="label">Margin (%)</td>
+                    <td><input type="text" name="margin_persen" id="margin_persen" value="{VMARGIN_PERSEN}" size="1" style="text-align: right;width: 70px;" onkeypress="return cek_angka(event);" onkeyup="set_manual('margin_persen', this.value)"  /> %</td>
+                    <td class="label">Margin (Rp)</td>
+                    <td><input type="text" name="margin_rp" id="margin_rp" value="{VMARGIN_RP}" style="text-align: right;" onkeypress="return cek_angka(event);" onkeyup="set_manual('margin_rp', this.value)" /></td>
+                </tr>
+                <tr>
+                    <td class="label">Harga Setelah Margin</td>
+                    <td><input type="text" name="harga_margin" id="harga_margin" value="{VHARGA_MARGIN}" readonly="readonly" style="text-align: right;" /></td>
+                    <td class="label">&nbsp;</td>
+                    <td>&nbsp;</td>
+                </tr>
+                <tr>
+                    <td class="label">PPN OP (%)</td>
+                    <td><input type="text" name="ppn_op_persen" id="ppn_op_persen" value="{VPPN_OP_PERSEN}" size="1" style="text-align: right;width: 70px;" readonly="readonly" /> %</td>
+                    <td class="label">PPN IP (%)</td>
+                    <td><input type="text" name="ppn_ip_persen" id="ppn_ip_persen" value="{VPPN_IP_PERSEN}" size="1" style="text-align: right;width: 70px;" readonly="readonly" /> %</td>
+                </tr>
+                <tr>
+                    <td class="label">PPN OP(Rp)</td>
+                    <td><input type="text" name="ppn_op_rp" id="ppn_op_rp" value="{VPPN_OP_RP}" style="text-align: right;" readonly="readonly" /></td>
+                    <td class="label">PPN IP(Rp)</td>
+                    <td><input type="text" name="ppn_ip_rp" id="ppn_ip_rp" value="{VPPN_IP_RP}" style="text-align: right;" readonly="readonly" /></td>
+                </tr>
+                <tr>
+                    <td class="label">Selling OP</td>
+                    <td><input type="text" name="selling_op" id="selling_op" value="{VSELLING_OP}" readonly="readonly" style="text-align: right;" /></td>
+                    <td class="label">Selling IP</td>
+                    <td><input type="text" name="selling_ip" id="selling_ip" value="{VSELLING_IP}" readonly="readonly" style="text-align: right;" /></td>
+                </tr>
+            </table>
+        </div>
+        <footer>
+            <input class="btn btn-default" type="button" value="{{TUTUP}}" style="float: left" onclick="window.location.replace('?mod=farmasi_list_obat_barang&is_log={ISLOG}');" />    
+            <input class="btn btn-default" type="button" value="Reset" onclick="reset_data();" />           
+            <input class="btn btn-primary" type="button" value="{{UPDATE HARGA STANDAR SAJA}}" onclick="prosesInput('hna');" /> 
+            <input class="btn btn-primary" type="button" value="{{UPDATE SELURUH PERUBAHAN HARGA}}" onclick="prosesInput('all');" /> 
+        </footer>
+        
+    </form>
+</div>
+
+<div class="alert alert-warning" style="text-align: justify;">
+  <strong><i class="fa fa-info-circle"></i> Penjelasan Fitur : </strong> Untuk PPN, tergantung pada inputan <strong>Master Barang</strong> dan Control Panel : <strong> PPN Menambah Margin </strong>, untuk IP dan OP
+</div>
+<!-- END: list_tarif_perusahaan.html -->

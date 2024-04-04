@@ -1,0 +1,90 @@
+<!-- START: ant_setting_kiostombol_ea.html -->
+
+<script type="text/javascript">
+	function cekhela ()
+	{
+	    if (!checkBlank(MWJ_findObj('akid'))) return false;
+		if (!checkBlank(MWJ_findObj('atid'))) return false;
+
+		return true;
+	}
+</script>
+
+<style type="text/css">
+    select {
+        -webkit-appearance: none;
+        -moz-appearance: none;
+        text-indent: 1px;
+        text-overflow: '';
+    }
+    #acname { border:none; background:#FAFAFA; }
+</style>
+
+<div class="general-container">
+	<form method="POST" action="?mod=ant_awal&cmd=kiostombolact" class="forms" onsubmit="return cekhela();">
+		<input type="hidden" name="aktid" id="aktid" value="{aktid}" />
+		<input type="hidden" name="act" id="act" value="{act}" />
+		<input type="hidden" name="from" id="from" value="{VFROM}" />
+
+		<header>{{Tambah / Edit Loket Antrian}}</header>
+
+		<div class="form-bg padding-10">
+			
+
+            <fieldset class="hlf">
+                <div>
+                    <label>{{Nama Kios}}</label>
+                    {CBKIOS}
+                </div>
+            </fieldset>
+
+            <fieldset class="hlf">
+                <div>
+                    <label>{{Nama Tombol}}</label>
+                    {CBTOMBOL}
+                </div>
+            </fieldset>
+
+            <fieldset class="hlf">
+                <div>
+                    <label>{{Nama Loket}}</label>
+                    <span>{acname}</span>
+                    <small class="text-danger">* Nama Loket akan otomatis dengan kombinasi -> LOKET + {nama panggil loket}</small>
+                </div>
+            </fieldset>
+
+            <fieldset class="hlf">
+                <div>
+                    <label>Nama Panggil Loket</label>
+                    <input type="text" name="loket" id="loket" value="{loket}" placeholder="{{Masukan angka dari 1 - 19}}" required="" />
+                </div>
+            </fieldset>
+        </div>
+
+		<footer>
+			<input class="btn btn-primary" type="submit" name="btnSimpan" value="{{Simpan}}" />
+			<input class="btn btn-default" type="button" name="btnBatal" value="{{Batal}}" onclick="window.close();" />
+		</footer>
+	</form>
+</div>
+
+<script type="text/javascript">
+
+    if ( '{aktid}' != '' ) {
+
+    }
+
+    $('#akid, #atid').on('mousedown', function(e){ 
+        alert('Kios / Tombol tidak bisa diubah');
+        e.preventDefault(); this.blur(); return false; 
+    })
+
+    $('#loket').live('keypress', function(event){
+        if(event.which != 8 && isNaN(String.fromCharCode(event.which))){
+            event.preventDefault();
+        }
+    })
+    .live('keyup', function(e){
+        if ( this.value > 19 ) this.value = 19
+    })</script>
+<!-- END: ant_setting_kiostombol_ea.html -->

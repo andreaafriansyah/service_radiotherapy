@@ -1,0 +1,169 @@
+<!-- start wirstband_gizi_biasa.html -->
+<style type="text/css">
+.wristband {
+    clear: both;
+    font-family: Arial,Helvetica,sans-serif;
+    height: 5cm;
+    margin-left: 10px;
+    margin-top: 0;
+    width: 5cm;
+    border-style: double;
+}
+.wristband_separator {
+    clear: both;
+    display: block;
+    height: 10px;
+}
+
+.wristband_container {
+    border: 1px dashed #FFF;
+    height: 5cm;
+	padding: 3px;
+	page-break-after: auto;
+}
+.wristband_container .barcode {margin-top: -20px;}
+.wristband_container .info {font-size: 0.7em;}
+.wristband_container:last-child {page-break-after: auto;}
+
+.wristband_container .patient_old {font-size: 0.85em; font-weight: bold;}
+
+
+.lbl_left {float:left;margin-left:50px;}
+.lbl_center {float:left; padding-left:10px;}
+.lbl_right {float:left; padding-left:10px;}
+
+.info span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.info .gizi {font-size: 1.1em; margin-top: 5px;}
+.info .patient {font-size: 0.85em; font-weight: bold; margin-bottom: 5px;}
+.info .nama {font-size: 1em; font-weight: bold; margin-bottom: 5px;}
+
+</style>
+<script type="text/javascript">
+$(document).ready(function(){
+	
+	$(".toggle_container").show();
+
+	$(".trigger").click(function(){
+		$(this).toggleClass("active").prev().fadeOut("fast");
+		$(this).toggleClass("active").next().fadeOut("fast");
+		$(this).fadeOut("fast");
+	});
+
+});
+
+//by cv 09-10-2015
+function change_diet(obj) {
+    console.log(obj);
+    $('.diet_nya').text(obj);
+}
+
+function change_bentuk(obj) {
+    $('.bentuk_nya').text(obj);
+}
+
+function free_text(obj,id) {
+    if(id=='1'){
+        $('.ruang_nya').text(obj);
+    }
+    if(id=='2'){
+        $('.bed_nya').text(obj);
+    }
+    if(id=='3'){
+        $('.diet_nya').text(obj);
+    }
+    if(id=='4'){
+        $('.bentuk_nya').text(obj);
+    }
+}
+</script>
+
+<div class="print_function" style="margin:0; borer:2px;">
+    <input type="button" value ="Print"  onClick="window.print();window.close();">
+    <input type="button" value ="{Tutup}"  onClick="window.close();">
+    <input type="button" value ="Refresh"  onClick="window.location.reload();">
+    &nbsp;&nbsp;&nbsp;
+    {{Ruang}} : <input type="text" id="ruang_txt" name="ruang_txt" value="" onkeyup="free_text(this.value,1);" />
+    &nbsp;&nbsp;&nbsp;
+    {{Bed}} : <input type="text" id="bed_txt" name="bed_txt" value="" onkeyup="free_text(this.value,2);" size="3" />
+    &nbsp;&nbsp;&nbsp;
+    {{Diet}} : <input type="text" id="diet_txt" name="diet_txt" value="" onkeyup="free_text(this.value,3);" />
+    &nbsp;&nbsp;&nbsp;
+    {{Bentuk}} : <input type="text" id="bentuk_txt" name="bentuk_txt" value="" onkeyup="free_text(this.value,4);" />
+</div>
+
+<div class="print" style="padding:0; margin:0;">
+	
+<div class="lbl_left">
+	<div class="wristband">
+		<!-- BEGIN DYNAMIC BLOCK: row1 -->
+		<div class="wristband_separator"></div>
+		<div class="trigger"><a href="#"><img src="images/icons/close.png" /></a></div>
+		<div class="wristband_container">
+			<div class="info">
+				<span class="patient">RM : {VNO_RM}</span>
+                <!--<span class="patient_old" style="display: {DSPOLD} ;">[OLD RM : {VNO_RM_OLD}]</span>-->
+				<span class="nama">{NAMA}</span>
+				<span style="margin-top:2px;">{UMUR}</span>
+				<span class="gizi">{{Ruang}} : {VKELAS} <a class="ruang_nya">{VR}</a></span>
+                <span class="gizi">{{No. Bed}} : <a class="bed_nya">{VBED}</a></span>
+                <span class="gizi">{{Diet}} : <a class="diet_nya">{VDIET}</a></span>
+                <span class="gizi">{{Bentuk}} : <a class="bentuk_nya">{VBENTUK}</a></span>
+			</div>
+			<!--<div class="barcode" style="{DISPBARCODE} ;" >
+				<img src="?mod=gen_barcode&RND={RND}&pid={PID}&{SID}&png.png" style="height:30px;"/>
+			</div>-->
+		</div> 
+		<!-- END DYNAMIC BLOCK: row1 -->
+    </div>
+</div>
+
+<div class="lbl_center">
+	<div class="wristband">
+		 <!-- BEGIN DYNAMIC BLOCK: row2 --> 	
+        <div class="wristband_separator"></div>
+        <div class="trigger"><a href="#"><img src="images/icons/close.png" /></a></div>
+        <div class="wristband_container">
+        	<div class="info">
+                <span class="patient">RM : {VNO_RM}</span>
+                <!--<span class="patient_old" style="display: {DSPOLD} ;">[OLD RM : {VNO_RM_OLD}]</span>-->
+				<span class="nama">{NAMA}</span>
+				<span style="margin-top:2px;">{UMUR}</span>
+				<span class="gizi">{{Ruang}} : {VKELAS} <a class="ruang_nya">{VR}</a></span>
+                <span class="gizi">{{No. Bed}} : <a class="bed_nya">{VBED}</a></span>
+                <span class="gizi">{{Diet}} : <a class="diet_nya">{VDIET}</a></span>
+                <span class="gizi">{{Bentuk}} : <a class="bentuk_nya">{VBENTUK}</a></span>
+            </div>
+            <!--<div class="barcode" style="{DISPBARCODE} ;" >
+				<img src="?mod=gen_barcode&RND={RND}&pid={PID}&{SID}&png.png" style="height:30px;"/>
+			</div>-->
+        </div>
+		<!-- END DYNAMIC BLOCK: row2 -->
+    </div>
+</div>
+
+<div class="lbl_right">
+	<div class="wristband">
+		 <!-- BEGIN DYNAMIC BLOCK: row3 --> 	
+        <div class="wristband_separator"></div>
+        <div class="trigger"><a href="#"><img src="images/icons/close.png" /></a></div>
+        <div class="wristband_container">
+        	<div class="info">
+                <span class="patient">RM : {VNO_RM}</span>
+                <!--<span class="patient_old" style="display: {DSPOLD} ;">[OLD RM : {VNO_RM_OLD}]</span>-->
+				<span class="nama">{NAMA}</span>
+				<span style="margin-top:2px;">{UMUR}</span>
+				<span class="gizi">{{Ruang}} : {VKELAS} <a class="ruang_nya">{VR}</a></span>
+                <span class="gizi">{{No. Bed}} : <a class="bed_nya">{VBED}</a></span>
+                <span class="gizi">{{Diet}} : <a class="diet_nya">{VDIET}</a></span>
+                <span class="gizi">{{Bentuk}} : <a class="bentuk_nya">{VBENTUK}</a></span>
+            </div>
+            <!--<div class="barcode" style="{DISPBARCODE} ;" >
+				<img src="?mod=gen_barcode&RND={RND}&pid={PID}&{SID}&png.png" style="height:30px;"/>
+			</div>-->
+        </div>
+		<!-- END DYNAMIC BLOCK: row3 -->
+    </div>
+</div>
+
+</div>
+<!-- end wirstband_gizi_biasa.html -->

@@ -1,0 +1,89 @@
+<!-- start report_inpatient_finance -->
+<h1>REPORT PARAMETERS</h1>
+<FORM METHOD=POST action="" name="login_form" style="width:800px;" class="centered">
+	<input type="hidden" name="is_excel" value="0">
+  <table width="100%"  align="center"   >
+    <tr> 
+      <td width="20%" class="label">BILL DATE</td>
+      <td>
+      <select name="d" >{D}
+        </select>
+        / 
+        <select name="m" >{M}
+        </select>
+        / 
+        <select name="y" >{Y}
+        </select> &nbsp; - &nbsp; <select name="d2" >{D2}
+        </select>
+        / 
+        <select name="m2" >{M2}
+        </select>
+        / 
+      <select name="y2" >{Y2}
+        </select></td>
+    
+   	  <td width="20%" class="label">BILL TYPE</td>
+      <td>
+   	  <select name="bill_type" >
+			<option {SELECT1} value="ALL">All Bill</option>
+			<option {SELECT2} value="IP" >Inpatient</option>
+		  <option {SELECT3} value="OP" >Outpatient</option>
+		</select>
+	  </td>
+    </tr>	
+    
+  </table>
+	  <input name="login_button" type="submit"  value=" {Tampil} " onClick="document.login_form.login_button.disabled=true;document.login_form.login_button.bgcolor='#ABB4CC';document.login_form.login_button.value='PLEASE WAIT ....';document.login_form.submit();"> &nbsp;&nbsp;
+	  <input name="excel_button" type="submit"  value=" EXPORT TO EXCEL " onClick="document.login_form.excel_button.disabled=true;document.login_form.excel_button.bgcolor='#ABB4CC';document.login_form.excel_button.value='PLEASE WAIT ....';document.login_form.is_excel.value=1;document.login_form.submit();">
+</FORM>
+<div class="listing">
+<div class="listwrap">
+<table width="1500" id="scrolled">
+<thead>
+  <tr>
+    <th width="5%" align="center" >NO</th>
+    <th align="center" >NO REGISTRASI</th>
+    <th align="center" >NO BILL</th>
+    <th align="center" >CLASS</th>
+    <th align="center" >PATIENT</th>
+  <th align="center" >{ADM DATE}</th>
+		<th align="center" >DISCHARGE DATE</th>
+    <th align="center" >BILL AMOUNT</th>
+    <th align="center" >DOCTOR</th>
+    <th align="center" >SPEC.</th>
+    <th align="center" >TREATMENT</th>
+    <th align="center" >LAB. AMOUNT</th>
+    <th align="center" >LAB. VOL</th>
+    <th align="center" >RAD. AMOUNT</th>
+    <th align="center" >RAD. VOL</th>
+  </tr>
+  </thead>
+  <tbody>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+    <td align="center">{NO}</td>
+    <td align="center">{NO REGISTRASI}</td>
+    <td align="center">{NO_BILL}</td>
+    <td align="center">{CLASS}</td>
+    <td>{MRNUMBER} {NAME_REAL}</td>
+    <td align="center">{ADM DATE}</td>
+		<td align="center">{DISCHARGE DATE}</td>
+		<td align="center">{BILL_MOM}</td>
+		<td align="left">{DOCTOR}</td>
+    <td align="left">{VSPEC}</td>
+    <td align="left">{VTREATMENT}</td>
+    <td align="right">{VLAB_AMT}</td>
+    <td align="center">{VLAB_VOL}</td>
+    <td align="right">{VRAD_AMT}</td>
+    <td align="center">{VRAD_VOL}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  </tbody>
+</table>
+</div>
+<input type="button" value = "{Tutup}" onClick="JavaScript:window.close();"  >
+</div>
+<script type="text/javascript">
+	if(typeof tableScroll == 'function'){tableScroll('scrolled');}
+</script>
+<!-- end report_inpatient_finance -->

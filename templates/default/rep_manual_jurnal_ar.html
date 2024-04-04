@@ -1,0 +1,135 @@
+<!-- start rep_manual_jurnal_ar.html -->
+<script language="javascript">
+function chkform_addform(frm)
+{
+    link = '&tgl1='+$("#tgl1").val();
+    link += '&tgl2='+$("#tgl2").val();
+    link += '&invoice='+$("#invoice").val();
+    link += '&kode_costumer='+$("#kode_costumer option:selected").val();
+    //link += '&is_paid='+$("input:checkbox[name=is_paid]:checked").val();
+    link += '&is_show=t&{sid}';
+        
+    if($("#print").val()=='t'){
+        popFullScreen('{mod_excel}&prn=t'+link);
+    }else if($("#xls").val()=='t'){
+        window.location.replace('{mod_excel}&xls=t'+link);
+    }else{
+        window.location.replace('{ACTION}'+link);    
+    }
+    
+    $("#print").val('');
+    $("#xls").val('');
+}
+
+function printPage(){
+    document.getElementById('divButtons').style.display = 'none';
+    window.print();
+    document.getElementById('divButtons').style.display = '';
+}
+
+</script>
+
+<!-- BEGIN DYNAMIC BLOCK: print -->
+<div class="print_function" id="divButtons">
+  <input type="button" value="Print"  onclick="printPage();" />
+  <input type="button" value="Close" onclick="JavaScript:window.close();" />
+</div>
+<!-- END DYNAMIC BLOCK: print -->
+
+<!-- BEGIN DYNAMIC BLOCK: header -->
+<h1>Laporan Manual Jurnal AR <span>{VKETPERIODE}</span></h1>
+<!-- END DYNAMIC BLOCK: header -->
+
+<!-- BEGIN DYNAMIC BLOCK: header_prn -->
+<h1>PT. FAMILY BAHAGIA SEJAHTERA <br/>Laporan Manual Jurnal AR<br/><span>{VKETPERIODE}</span></h1>
+<!-- END DYNAMIC BLOCK: header_prn -->
+
+<!-- BEGIN DYNAMIC BLOCK: search -->
+<form name="frm" method="POST" style="width:700px;" class="centered" action="{ACTION}" >
+	<input type="hidden" name="print" value="" />
+    <input type="hidden" name="xls" value="" />
+    <table style="width:100%">
+    <tr>
+		<td width='100' class="label">{{Awal Duedate}} </td>
+		<td>
+            <input type="text" name="tgl1" id="tgl1" maxlength="10" value="{vtgl1}" readonly="readonly" /> 
+            <a href="#"><img src="images/date_picker.gif" width="16"  align="top" onClick="return showCalendar('tgl1', 'dd-mm-y')" style="border: 0;" /></a>
+        </td>
+        <td class="label" width="100">{{Akhir Duedate}}</td>
+        <td>    
+            <input type='text' name="tgl2" id="tgl2" maxlength="10" value="{vtgl2}" readonly="readonly" /> 
+            <a href="#"><img src="images/date_picker.gif" width="16"  align="top" onClick="return showCalendar('tgl2', 'dd-mm-y')" style="border: 0;" /></a>
+		</td>
+	</tr>
+	<tr>
+		<td class="label">{{Costumer}}</td><td>{VCB_COSTUMER}</td>
+		<td class="label">{{Invoice}}</td><td><input type="text" name="invoice" id="invoice" value="{SV_INVOICE}" /></td>  
+	</tr>
+    <tr style="display: none;">
+		<td class="label">Type</td><td colspan="3"><input type="checkbox" name="is_paid" id="is_paid" value="1" {IS_CHECKED} /> {{Has been paid}}</td>
+		  
+	</tr>
+    </table>
+    <input type="hidden" name="is_show" id="is_show" />
+    <input type="hidden" name="print" id="print" />
+    <input type="hidden" name="xls" id="xls" />
+    <input name="login_button" type="button" value=" Submit "onclick="document.frm.login_button.disabled=true;document.frm.login_button.bgcolor='#ABB4CC';document.frm.login_button.value='PLEASE WAIT ....';chkform_addform(this);" /> &nbsp;
+  <input type="button" value=" Print Preview "onclick="javascript:$('#print').val('t');chkform_addform(this);" /> &nbsp; 
+  <input type="button" value=" Save to excel "onclick="javascript:$('#xls').val('t');chkform_addform(this);" /> &nbsp;
+</form>
+
+<!-- END DYNAMIC BLOCK: search -->
+
+<div class="{listing}" style="display: {SHWGRID};">
+<table style="width: 100%;">
+<thead>
+<tr><th style="width: 10px;" rowspan="2">No</th>
+    <th style="width: 80px;" rowspan="2">Nama Perusahaan</th>
+    <th style="width: 100px;" rowspan="2">Tgl. Invoice</th>
+    <th style="width: 100px;" rowspan="2">No. Invoice</th>
+    <th style="width: 80px;" rowspan="2">DPP</th>
+    <th style="width: 80px;" rowspan="2">PPN</th>
+    <th style="width: 80px;" rowspan="2">Sub Total</th>
+    <th style="width: 80px;" rowspan="2">PPH 4</th>
+    <th style="width: 100px;" rowspan="2">Tgl. Pembayaran</th>
+    <th style="width: 80px;" rowspan="2">Jumlah</th>
+    <th style="width: 80px;" rowspan="2">Saldo</th>
+    <th style="width: 120px;" rowspan="2">Ketarangan</th>
+    <th style="width: 250px;" colspan="4">AGING</th>
+    </tr>
+<tr><th style="width: 80px;">s/d 30 hari</th>
+    <th style="width: 80px;">30 s/d 60 hari</th>
+    <th style="width: 80px;">60 s/d 90 hari</th>
+    <th style="width: 80px;">Diatas 90 hari</th>
+</tr>
+</thead>
+<tbody>
+<!-- BEGIN DYNAMIC BLOCK: row -->
+{VSBTOTAL}
+{VPERUSAHAAN}
+<tr><td>{VNO}</td>
+    <td></td>
+    <td>{VTGL_INV}</td>
+    <td>{VNOINV}</td>
+	<td style="text-align: right;">{VDPP}</td>
+    <td style="text-align: right;">{VPPN}</td>
+    <td style="text-align: right;">{VSUBTOT}</td>
+	<td style="text-align: right;">{VPPH4}</td>
+    <td style="text-align: center;">{VTGL_BYR}</td>
+    <td style="text-align: right;">{VJML}</td>
+    <td style="text-align: right;">{VSALDO}</td>
+    <td>{VKET}</td>
+    <td style="text-align: right;">{VAGING1}</td>
+    <td style="text-align: right;">{VAGING2}</td>
+    <td style="text-align: right;">{VAGING3}</td>
+    <td style="text-align: right;">{VAGING4}</td>
+</tr>
+<!-- END DYNAMIC BLOCK: row -->
+{VSBTOTAL_L}
+</tbody>
+<tfoot>
+    <tr><td colspan="16">{PREVNEXT}</td></tr>
+</tfoot>
+</table>
+</div>
+<!-- end rep_manual_jurnal_ar.html -->

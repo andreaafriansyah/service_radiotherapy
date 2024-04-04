@@ -1,0 +1,371 @@
+<!-- start doctor_ap_list.html --> 
+<script language="javascript">
+var index=0;
+var act = new Array();
+var myarr = new Array();
+var mytot = 0;
+
+function checkAction(NO,ID){
+	var element = document.getElementById("cek"+ID);
+	var data = document.getElementById("data");
+	var check = element.checked;
+	if (check){
+		setEdit(NO,ID);
+		
+	}else{
+		setCancel(NO,ID);
+	}
+}
+
+function setEdit(NO,ID){	
+	var tbl = document.getElementById("table");
+	var brs = tbl.rows[NO];
+	//alert("Baris ke : "+brs);
+	var cel=brs.cells[8];
+	var data=cel.innerHTML;
+	//cel.innerHTML = "<input type='text' value='"+data+"' id='text"+ID+"'><input type='hidden' value='"+data+"' id='hidden"+ID+"'>";
+	cel.innerHTML = cel.innerHTML + "<input type='hidden' value='"+data+"' id='text"+ID+"'><input type='hidden' value='"+data+"' id='hidden"+ID+"'>";
+   	//alert("Data :"+data);
+	this.act.push(ID);
+	//alert("Data :"+ID);
+	this.act.sort();
+	this.index++;		
+	document.getElementById("btn_create_ap").disabled=false;						
+  mytot += (parseFloat(data.replace(/[\.]/g, '').replace(/[\,]/g, '.')));
+  document.getElementById("subtot").innerHTML=float2FormatMoney(mytot);
+}
+
+function setCancel(NO,ID){
+	var hidden = document.getElementById("hidden"+ID);
+	var tbl = document.getElementById("table");
+	var row = tbl.rows[NO];
+	var cel = row.cells[8];
+	
+	cel.innerHTML=hidden.value;
+	this.index--;
+	if(this.index==0){
+		//document.getElementById("save").disabled=true;
+		document.getElementById("btn_create_ap").disabled=true;
+    mytot = 0;
+	}						
+  else
+  {
+    mytot -= (parseFloat(hidden.value.replace(/[\.]/g, '').replace(/[\,]/g, '.')));
+  }
+
+  document.getElementById("subtot").innerHTML=float2FormatMoney(mytot);
+
+}
+
+function saveAction(){
+	var str="";
+	var i=0,k=0;
+	var now=-1;
+	var name=confirm("Are you sure want to process this AP ?? ")
+    	if (name==true)
+      	{					
+		//alert(this.act.length);
+		//alert(this.act[i]); 
+		/// mulai error			    			
+		var cbidate=document.getElementById("cbidate");
+		var cbinote=document.getElementById("cbinote");		
+		var paytype=document.getElementById("paytype");
+		var paycode=document.getElementById("paycode");
+		var paydate=document.getElementById("paydate");		
+		var payket=document.getElementById("payket");
+		var bank_id=document.getElementById("bank_id");
+		
+		data_input="&cbidate="+cbidate.value+"&cbinote="+cbinote.value+"&paytype="+paytype.value+"&paycode="+paycode.value+"&paydate="+paydate.value+"&payket="+payket.value+"&bank_id="+bank_id.value;
+		if( !checkBlank(cbidate) || !checkBlank(bank_id) || !checkBlank(paytype)  || !checkBlank(paycode) || !checkBlank(paydate) || !checkBlank(payket) || !checkBlank(cbinote)) return false;
+		for(;i<this.act.length;i++){			
+			var check=document.getElementById("cek"+this.act[i]).checked;
+			//alert("CHECK : "+check);
+			//alert("CHECK : "+this.act[i]);
+			if(check && now!=this.act[i]){
+				var data=document.getElementById("text"+act[i]).value;
+				var data2=document.getElementById("bpid"+this.act[i]).value;
+				var data3=document.getElementById("idi"+this.act[i]).value;
+				//alert(bpid);
+				//alert("Data save :"+data);
+				if(k==0){
+					str="value"+this.act[i]+"="+data;
+					str2="bpid"+this.act[i]+"="+data2;
+					str3="idi"+this.act[i]+"="+data2;
+					//str3="&idi"+"="+data3;
+				}
+				else {
+					str+="&value"+this.act[i]+"="+data;
+					str2+="&bpid"+this.act[i]+"="+data2;
+					str3+="&idi"+this.act[i]+"="+data3;
+					//str3+="&idi"+"="+data3;
+				}
+				now=this.act[i];
+				k++;
+			}
+		}
+		
+		// close error
+		//alert("STR :"+str);		
+		location.assign("?mod=doctor_ap&cmd=act_doctor_paid_ap&act=edit&doctor_id={DOC_ID}&pid={PID}&regpid={REGPID}&{SID}&"+str+data_input+"&"+str2+"&"+str3);
+	}else{
+		location.assign("?mod=doctor_ap&cmd=act_doctor_paid_ap&doctor_id={DOC_ID}&pid={PID}&regpid={REGPID}&{SID}"+str);
+	}
+}
+
+function cancelAction(){
+	location.assign("?mod=doctor_ap&cmd=act_doctor_paid_ap&doctor_id={DOC_ID}&pid={PID}&regpid={REGPID}&{SID}"+str);
+}
+
+function on_off(myobj)
+{
+	var i=0;
+  mytot  = 0;//RESET
+  for(;i<this.myarr.length;i++)
+  {			
+    if (myobj.checked)
+    {
+      if (!document.getElementById("cek"+this.myarr[i]).checked)
+        document.getElementById("cek"+this.myarr[i]).click();
+    }
+    else
+    {
+      if (document.getElementById("cek"+this.myarr[i]).checked)
+        document.getElementById("cek"+this.myarr[i]).click();
+    }
+  }
+}
+
+</script>
+<style type="text/css">
+<!--
+.style1 {color: #FF0000}
+-->
+</style>
+
+<form method="GET" action="?" name="frm" id="frm" />
+    <input type="hidden" name="mod" value="{VMOD}">
+    <input type="hidden" name="cmd" value="list_ap_step2">
+	<input type="hidden" name="dolist" value="">
+<table width="100%"    >
+  <tr align="left" valign="middle"> 
+    <td height="25" colspan="4" ><img src="images/icon/show-calendar.gif" width="26" height="22" align="absmiddle">{AP_DOKTER}</td>
+  </tr>
+	<!--
+    <tr> 
+      <td align="left" valign="middle">&nbsp;{Perioda_Tanggal} </td>
+      <td colspan="3" align="left" valign="middle" > <select name="d" >
+{DAYS}
+        </select>
+        - 
+        <select name="m"  >
+{MONTHS}
+        </select>
+        - 
+        <select name="y"  >
+{YEARS}
+        </select>
+        {Sampai} 
+        <select name="d2"  >
+{DAYS2}
+        </select>
+        - 
+        <select name="m2"  >
+{MONTHS2}
+        </select>
+        - 
+        <select name="y2"  >
+{YEARS2}
+        </select></td>
+    </tr>
+		-->
+    <tr> 
+      <td align="left" valign="middle">&nbsp;{Nama_Dokter} </td>
+      <td colspan="3" align="left" valign="middle" > {LSTDOKTER} 
+      </td>
+    </tr>
+   
+    <tr align="center" valign="bottom"> 
+      <td height="30" colspan="4"> <input type="submit"  value="{Lihat}" onClick="frm.dolist.value='yes';">
+        &nbsp;&nbsp;&nbsp; <input name="Reset" type="reset"  value="Reset"> 
+      </td>
+    </tr>
+</table>
+</form>
+<br>
+<br>
+
+<table width="100%"   >
+  <tr> 
+    <td width="75%" align="center"><span class="pagetitle"><u><b>{DOCTOR PAYABLE DETAIL}</b></u> 
+      <br>
+      </span><br> 
+      &nbsp;<br> <hr></td>
+  </tr>
+  <tr> 
+    <td align="right">    </td>
+  </tr>
+  <!--tr> 
+    <td height="30" align="left">{Nama_Dokter} : {VDOKTER}</td>
+  </tr-->
+</table>
+
+<!-- form name="myform" action="?mod=doctor_ap&cmd=act_doctor_paid_ap&doctor_id={DOC_ID}&pid={PID}&regpid={REGPID}&{SID}" method="POST" / !-->
+
+<div class="listing">
+<table width="100%"    id="table">
+    	<thead align="center"> 
+    	<tr>
+	      	<th width="4%" >
+          <INPUT TYPE="checkbox" NAME="" id="allcek" onclick="javascript:on_off(this)">
+          </th>
+	      	<th width="6%" align="center" valign="middle">{No. RM}</th>
+	      	<th width="16%" align="center" valign="middle">NAME</th>
+	      	<th width="6%" align="center" valign="middle">ADMIT DATE</th>
+	      	<th width="6%" align="center" valign="middle">{No.REG}</th>
+	      	<th width="5%" align="center" valign="middle">{No.Bill}</th>
+	      	<!-- th width="17%" align="center" valign="middle">{Nama_Pasien}</th !-->
+	      	<th width="14%" align="center" valign="middle">{AP CREATE DATE}</th>	
+	      	<!-- th rowspan="2" align="center" valign="middle"> {Tanggal_Masuk}</th>
+	      	<th rowspan="2" align="center" valign="middle"> {Tanggal_Keluar}</th !-->
+	      	<th width="5%" align="center" valign="middle"> {AGE_AP}</th>
+	      	<th width="8%" align="center" valign="middle">{Total_Biaya_Dokter} **</th>
+	        <th width="6%" align="center" valign="middle">{WTH}</th>
+          <!--
+	        <th width="10%" align="center" valign="middle">{AMOUNT PAID} **</th>
+    	    <th width="17%" align="center" valign="middle">{O/S AMOUNT} **</th>
+          -->
+    	    	<!-- th width="17%" align="center" valign="middle">{AMOUNT TO PAID}</th !-->
+    	</tr>	      	
+    	</thead>	
+    	<!-- BEGIN DYNAMIC BLOCK: row -->
+    	<tr> 
+      		<td align="center">
+          <script language="javascript">
+          this.myarr.push({AMSID});
+          </script>
+      			<!-- input name="amsid[{AMSID}]" type="checkbox" class="small_checkbox" value="{AMSID}" {DISABLE} !-->
+      			<INPUT TYPE="checkbox" NAME="" id="cek{AMSID}" onclick="javascript:checkAction({NO},{AMSID})" {DISABLE}>
+      		</td>
+      		<td align="center">{VRM}</td>
+      		<td align="center">{VNAME}</td>
+      		<td align="center">{VREGDATE}</td>
+      		<td align="center">{VREG}</td>
+      		<td align="center">{VBILL}</td>
+      		<!-- td align="center">&nbsp;{VNAME}</td !-->
+      		<td align="center">&nbsp;{VAP_CREATE_DATE}</td>      
+      		<!-- td align="center">{VTGLM}</td>
+      		<td align="center">{VTGLK}</td !-->
+      		<td align="center">{VAGE_AP}</td>
+      		<td align="right">{VSUB_DOC}</td>      
+      		<td align="right">{VPPH}</td>
+          <!--
+      		<td align="right">{VAMOUNT_PAID}</td>
+      		<td align="right">{VOS_AMOUNT}</td>
+          -->
+      		<!--td align="right" !-->
+      		<input type="hidden" name="os_amount[{AMSID}]" value="{VAMT_PAID}" />
+      		<input type="hidden" name="pph[{AMSID}]" value="{VPPH}" />
+      		<input type="hidden" name="bpid{AMSID}" id="bpid{AMSID}" value="{BPID}" />
+      		<input type="hidden" name="idi{AMSID}" id="idi{AMSID}" value="{AMSID}">
+      		<!-- /td !-->
+    	</tr>
+    	<!-- END DYNAMIC BLOCK: row -->
+					<input type="hidden" name="doctor_id" id="doctor_id" value="{DOCTOR_ID}">
+    <tr>
+      <td colspan="8" align="left" class="constant style1">** PPH Included </td>
+      <td align="right" class="constant style1"><B><div name=subtot id=subtot>0</div></b></td>
+      <td align="right" class="constant style1"><B><div name=subtot id=subtotpph>&nbsp;</div></b></td>
+    </tr>
+    <!--tr> 
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">SUBTOTAL :</td>
+      <td align="center">{VSUBTOTAL}</td>
+      <td align="center">{VSUBPAYMENT}</td>
+    </tr>    <tr> 
+      <td colspan="6" align="right">TOTAL :</td>
+      <td align="right">&nbsp;</td>
+      <td align="right">&nbsp;</td>
+    </tr-->
+</table>
+</div>
+
+<input type="hidden" name="doctor_id"  id="doctor_id" value="{DOC_ID}" />
+<input type="button" value="{CREATE_AP_PAYMENT}" name="btn_create_ap" id="btn_create_ap"  onclick="javascript:saveAction()" disabled />
+<input type="button" value="PRINT PREVIEW" name="btn_print" id="btn_print"  onclick="javascript:printAction()"/>
+<!--input name="button" type="submit"  onClick="popFullScreen('?mod=keuangan_doctor_payment_print&st={ST}&doctor_id={DOC_ID}&d={D}&m={M}&y={Y}&d2={D2}&m2={M2}&y2={Y2}&{SID}');return false;" value="{Cetak_Detail}"-->
+
+<div id="tableIn" style="display:{DISP};">
+	<table width="100%" >
+	<tr align="left" valign="middle"> 
+			<td height="25" colspan="4" ><img src="images/icon/show-calendar.gif" width="26" height="22" align="absmiddle">Data Input</td>
+	</tr>
+	<tr> 
+	    	<td height="30" align="left">{Tanggal}</td>
+	    	<td>
+	    		<input type="text" name="cbidate" id="cbidate" value="{cbidate}"   >
+		     	<img src="images/calendar_icon.gif"  id="cbidate_btn" />
+			<script type="text/javascript">
+			    Calendar.setup({
+			        inputField     :    "cbidate",
+			        button         :    "cbidate_btn"
+			    });
+			</script>
+	    	</td>
+	</tr>
+	<tr >
+  <td align=left class="rowB" nowrap="nowrap">Bank&nbsp;:</td>
+  <td align=left class="rowA">{bank_id}</td>
+</tr>
+<tr >
+  <td align=left class="rowB" nowrap="nowrap">Currency&nbsp;:</td>
+  <td align=left class="rowA">{gcid}</td>
+</tr>
+<tr >
+	<td align=left class="rowB" width="1%" nowrap="nowrap" >Detail Pembayaran : </td>
+	<td align=left class="rowA"> 
+  	<div id="tableIn">
+      	<table border=1 cellpadding=1 cellspacing=1>
+      	<tr>
+	  	<td style="border:none" >Cara Pembayaran:</td>
+      		<td style="border:none">{paytype}</td>		
+	</tr>
+      	<tr id="paytype1" name="paytype1" >
+		<td style="border:none">Nomor:</td>
+      		<td colspan="1" style="border:none"> 
+      			<input type='text' name='paycode' id='paycode' class='box' value='{paycode}' {reado}>
+      		</td>
+	</tr>
+      	<tr id="paytype2" name="paytype2"  >
+	  	<td style="border:none">Tanggal :</td>
+		<td colspan="" style="border:none"> 
+			<input type="text" name="paydate" id="paydate" value="{paydate}"   >
+		     	<img src="images/calendar_icon.gif"  id="paydate_btn" />
+			<script type="text/javascript">
+			    Calendar.setup({
+			        inputField     :    "paydate",
+			        button         :    "paydate_btn"
+			    });
+			</script>	
+		</td>
+		</tr>
+      <tr id="paytype3" name="paytype3">
+	  	<td style="border:none">Keterangan:</td>
+      <td style="border:none"> <input type='text' name='payket' id='payket' class='box' value="{payket}" {reado}></td>
+	</tr>
+      </table>     
+      </div>
+      </td>
+</tr>
+<tr>
+	<td align=left class="rowB" width="1%" nowrap="nowrap">Deskripsi : </td>
+	<td align=left class="rowA"> <input type='text' name='cbinote' id='cbinote' class=formfield value="{cbinote}" size="40" {reado}></td>
+</tr>	
+</table>
+</div>
+
+<!-- /form !-->
+<!-- end doctor_ap_list.html --> 

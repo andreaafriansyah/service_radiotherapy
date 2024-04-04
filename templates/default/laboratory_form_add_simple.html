@@ -1,0 +1,262 @@
+<!-- start patient_laboratory_form_simple -->
+<script type="text/javascript" src="assets/base/scripts/system/jquery.layout.min.js"></script>
+<script type="text/javascript" src="assets/base/scripts/layout/simple.popup.layout.js"></script>
+<style type="text/css">
+<!--
+#toolTipBox {
+	display: none;
+	padding: 5;
+	font-size: 12px;
+	border: none;
+	font-family: verdana;
+	position: absolute;
+  background-color: #FFEDFF;
+  color: #000000;
+}
+-->
+</style>
+<script language="javascript">
+function toolTip(text,me) {
+    theObj=me;
+    theObj.onmousemove=updatePos;
+    document.getElementById('toolTipBox').innerHTML=text;
+    document.getElementById('toolTipBox').style.display="block";
+    window.onscroll=updatePos;
+}
+
+function updatePos() {
+    var ev=arguments[0]?arguments[0]:event;
+    var x=ev.clientX;
+    var y=ev.clientY;
+    diffX=24;
+    diffY=0;
+    document.getElementById('toolTipBox').style.top  = y-2+diffY+document.body.scrollTop+ "px";
+    document.getElementById('toolTipBox').style.left = x-2+diffX+document.body.scrollLeft+"px";
+    theObj.onmouseout=hideMe;
+}
+
+function hideMe() {
+  document.getElementById('toolTipBox').style.display="none";
+}
+
+function update_itemgr(vgroup,lgdid,nm, obj)
+{
+	var nil = document.getElementById('gqty['+lgdid+']').value;
+	var vlpid = new String(vgroup);
+	nlpid = vlpid.split(';');
+
+	if(obj.checked)
+	{
+		for (var i = 0; i < nlpid.length; i++)
+		{
+			if(nlpid[i]!='')
+			{
+				document.getElementById('p['+nlpid[i]+']').checked = true;
+				document.getElementById('qty['+nlpid[i]+']').value = nil;
+				document.getElementById('lgdid['+nlpid[i]+']').value = lgdid;
+			}
+		}
+	}
+	else
+	{
+		for (var i = 0; i < nlpid.length; i++)
+		{
+			if(nlpid[i]!='')
+			{
+				document.getElementById('p['+nlpid[i]+']').checked = false;
+				document.getElementById('gqty['+lgdid+']').value='1';
+				document.getElementById('qty['+nlpid[i]+']').value = '1';
+				document.getElementById('lgdid['+nlpid[i]+']').value = '';
+			}
+		}
+	}
+}
+
+function up_value_qty(vgroup,obj)
+{
+	var vlpid = new String(vgroup);
+	nlpid = vlpid.split(';');
+
+	for (var i = 0; i < nlpid.length; i++)
+	{
+		if(nlpid[i]!='')
+		{
+			document.getElementById('qty['+nlpid[i]+']').value = obj.value;
+		}
+	}
+}
+
+function update_item(obj,param,lpid,except,hrg)
+{
+	if (obj.checked)
+	{
+		if((hrg == 0) || (hrg=='') || (hrg==null))
+		{
+			alert('Pemeriksaan lab '+param+ 'masih belum mempunyai tarif!!');
+			obj.checked=false;
+			return false;
+		}
+	}
+}
+</script> 
+<!-- start laboratory_form_add_simple -->
+<div class="popwrap">
+
+	<div class="popheader">
+		<div class="tools">
+			<input type="checkbox" id="is_cito" name="is_cito" value="t" style="float: right; margin: 0 5px;">
+			<span color="red" style="float: right;">CITO</span>
+		</div>
+		Tambah Parameter Pemeriksaan
+	</div>
+
+	<form class="forms" style="padding: 0; margin: 0; box-shadow: none;" action="?mod=act_new_par_lab&locid={locid}&regpid={regpid}&from=lab&{SID}" method="post" name="frm" onsubmit="cek_value();">
+
+		<div class="popcontent">
+			
+			<div class="padding-10">
+
+				<table width="100%">
+					<tbody>
+						<tr>
+							<td width="33.33%">
+
+								<table width="100%" class="typ1 strp">
+									<!-- BEGIN DYNAMIC BLOCK: row_1g -->
+									{DEPT}
+									<tr>
+										<td width="10%">
+											<input type="checkbox" name="g[{lgdid}]" id="p_LGDID" value="{valuegroup}" class="small_checkbox"  onclick="update_itemgr('{valuegroup}','{lgdid}','{LP_PARAM}', this);" onmouseover="toolTip('{LP_PARAM}', this)" />
+										</td>
+										<td>
+											{GROUP_TEXT}<span id='toolTipBox'></span>
+										</td>
+										<td width="15%">
+											<input type="text" name="gqty[{lgdid}]" id="gqty[{lgdid}]" value="1" onchange="up_value_qty('{valuegroup}', this);" />
+										</td>
+									</tr>
+									<!-- END DYNAMIC BLOCK: row_1g -->
+								</table>
+
+								<table width="100%" class="typ1 strp">
+									<!-- BEGIN DYNAMIC BLOCK: row_4g -->
+									{DEPT}
+									<tr>
+										<td width="10%">
+											<input type="checkbox" name="g[{lgdid}]" id="p_LGDID" value="{valuegroup}" class="small_checkbox"  onclick="update_itemgr('{valuegroup}','{lgdid}','{LP_PARAM}', this);" onmouseover="toolTip('{LP_PARAM}', this)" />
+										</td>
+										<td>{GROUP_TEXT}<span id='toolTipBox'></span></td>
+										<td width="15%">
+											<input type="text" name="gqty[{lgdid}]" id="gqty[{lgdid}]" value="1" size="2" onchange="up_value_qty('{valuegroup}', this);" />
+										</td>
+									</tr>
+									<!-- END DYNAMIC BLOCK: row_4g -->
+								</table>
+
+							</td>
+							<td width="33.33%">
+
+								<table width="100%" class="typ1 strp">
+									<!-- BEGIN DYNAMIC BLOCK: row_2g -->
+									{DEPT}
+									<tr>
+										<td width="10%">
+											<input type="checkbox" name="g[{lgdid}]" id="p_LGDID" value="{valuegroup}" class="small_checkbox"  onclick="update_itemgr('{valuegroup}','{lgdid}','{LP_PARAM}', this);" onmouseover="toolTip('{LP_PARAM}', this)" />
+										</td>
+										<td>{GROUP_TEXT}<span id='toolTipBox'></span></td>
+										<td width="15%">
+											<input type="text" name="gqty[{lgdid}]" id="gqty[{lgdid}]" value="1" size="2" onchange="up_value_qty('{valuegroup}', this);" />
+										</td>
+									</tr>
+									<!-- END DYNAMIC BLOCK: row_2g -->
+								</table>
+
+								<table width="100%" class="typ1 strp">
+									<!-- BEGIN DYNAMIC BLOCK: row_5g -->
+									{DEPT}
+									<tr>
+										<td width="10%">
+											<input type="checkbox" name="g[{lgdid}]" id="p_LGDID" value="{valuegroup}" class="small_checkbox"  onclick="update_itemgr('{valuegroup}','{lgdid}','{LP_PARAM}', this);" onmouseover="toolTip('{LP_PARAM}', this)" />
+										</td>
+										<td>{GROUP_TEXT}<span id='toolTipBox'></span></td>
+										<td width="15%">
+											<input type="text" name="gqty[{lgdid}]" id="gqty[{lgdid}]" value="1" size="2" onchange="up_value_qty('{valuegroup}', this);" />
+										</td>
+									</tr>
+									<!-- END DYNAMIC BLOCK: row_5g -->
+								</table>
+
+							</td>
+							<td width="33.33%">
+
+								<table width="100%" class="typ1 strp">
+									<!-- BEGIN DYNAMIC BLOCK: row_3g -->
+									{DEPT}
+									<tr>
+										<td width="10%">
+											<input type="checkbox" name="g[{lgdid}]" id="p_LGDID" value="{valuegroup}" class="small_checkbox"  onclick="update_itemgr('{valuegroup}','{lgdid}','{LP_PARAM}', this);" onmouseover="toolTip('{LP_PARAM}', this)" />
+										</td>
+										<td>{GROUP_TEXT}<span id='toolTipBox'></span></td>
+										<td width="15%">
+											<input type="text" name="gqty[{lgdid}]" id="gqty[{lgdid}]" value="1" size="2" onchange="up_value_qty('{valuegroup}', this);" />
+										</td>
+									</tr>
+									<!-- END DYNAMIC BLOCK: row_3g -->
+								</table>
+
+							</td>
+
+						</tr>
+					</tbody>
+				</table>
+
+
+				<table width="100%">
+					<tbody>
+						<tr>
+
+						<!-- BEGIN DYNAMIC BLOCK: row -->
+						<td width="33.33%">
+
+							<table width="100%" class="typ1 strp">
+								<!-- BEGIN DYNAMIC BLOCK: rew -->
+								<tr class="grp"> 
+									<td colspan="3">{GROUP}</td>
+								</tr>
+								<!-- BEGIN DYNAMIC BLOCK: riw -->
+								<tr valign="top" style="display:{VNONE}"> 
+									<td align="left" id="k{LPID}" width="10%">
+										<input type="checkbox" name="p[{LPID}]" id="p[{LPID}]" value="{LPID}" class="small_checkbox" onChange="update_item(this,'{PARAM}','{LPID}',{EXCEPT},'{VHRG}');">
+									</td>
+									<td>
+										{PARAM}
+									</td>
+									<td width="15%">
+										<input type="text" name="qty[{LPID}]" id="qty[{LPID}]" size="2" value="1">
+										<input type="hidden" name="lgdid[{LPID}]" id="lgdid[{LPID}]" \>
+									</td>
+								</tr>
+								<!-- END DYNAMIC BLOCK: riw -->
+								<!-- END DYNAMIC BLOCK: rew -->
+							</table>
+
+						</td>
+						<!-- END DYNAMIC BLOCK: row -->
+
+						</tr>     
+					</tbody>
+				</table>
+
+			</div>
+
+
+		</div>
+		<div class="popfooter" style="display:{VDIS_BTN}">
+			<input type="hidden" name="tot" >
+		    <input type="submit" name="Tambah" value="Tambah" class="btn btn-primary">
+		</div>
+
+	</form>
+
+</div>
+<!-- end laboratory_form_add_simple -->

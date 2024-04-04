@@ -1,0 +1,60 @@
+<!-- start report_gudang_kasir -->
+<h1>CASHIER REPORT</h1>
+<FORM METHOD=POST action="?mod=report_gudang_kasir&{SID}" name="login_form" style="width: 500px;" class="centered">
+  <table width="100%"  align="center"   >
+    <tr> 
+      <td class="label" width="20%">{PERIODA}</td>
+      <td>
+      <select name="d" >{D}
+        </select>
+        / 
+        <select name="m" >{M}
+        </select>
+        / 
+        <select name="y" >{Y}
+        </select>  -  <select name="d2" >{D2}
+        </select>
+        / 
+        <select name="m2" >{M2}
+        </select>
+        / 
+      <select name="y2" >{Y2}
+        </select>
+	
+		 
+	  </td>
+    </tr>
+  </table><input name="login_button" type="submit"  value=" {Tampil} " onClick="document.login_form.login_button.disabled=true;document.login_form.login_button.bgcolor='#ABB4CC';document.login_form.login_button.value='PLEASE WAIT ....';document.login_form.submit();">
+</FORM>
+<div class="listing">
+<table width="100%">
+  <tr>
+    <th width="5%" align="center" >NO</th>
+    <th width="6%" align="center" >DATE</th>
+    <th width="5%" align="center" >MRN</th>
+    <th width="10%" align="center" >NAME</th>
+	<th width="10%" align="center" >NO REGISTRASI</th>
+    <th width="13%" align="center" >DESCRIPTION</th>
+    <th width="5%" align="center" >QTY</th>
+    <th width="13%" align="center" >NOTE</th>
+	<th width="10%" align="center" >USER</th>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+    <td align="center">{NO}</td>
+    <td align="center">{VDATE}</td>
+    <td>{VMRN}</td>
+    <td align="center">{VNAME}</td>
+	<td align="center">{VNOREG}</td>
+    <td>{VDESC}</td>
+    <td>{VQTY}</td>
+    <td>{VNOTE}</td>
+	<td align="left">{VUSER}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  <tfoot><tr><td colspan="9"></td></tr></tfoot>
+</table>
+<input type="button" value = "{Tutup}" onClick="JavaScript:window.close();"  >
+{SAVE_TO_EXCEL}
+</div>
+<!-- end report_gudang_kasir -->

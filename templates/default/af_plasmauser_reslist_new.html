@@ -1,0 +1,223 @@
+<!-- start af_plasmauser_reslist_new.html -->
+<script type="text/javascript" src="assets/base/scripts/system/jquery.freezeheader.js"></script>
+<script>
+$(document).ready(function () {
+    $("#tblresepz").freezeHeader({ 'height': '100%' });
+})
+
+function addItem(no_antrian,no_rm,nama_pasien,status,plasma,status_baru,vresep,kode_trans,regpid,is_send_wa,is_kirim_wa)
+{
+  //cek current di plasma
+  var tblList     = document.getElementById("tblresepz");
+    var tblBody     = tblList.tBodies[0];
+  var lastRow     = tblBody.rows.length;
+  var row         = tblBody.insertRow(lastRow);
+
+  var statbelum = statsudah = '';
+
+    /*var whitecircle = "<img src='images/farmasi_plasma/whitecircle.png' width='15px' />";
+  var blackcircle = "<img src='images/farmasi_plasma/blackcircle.png' width='15px' />";*/
+  if(status_baru==2){
+    statsudah = '<a href="#"><img src="img/system/icons/insurance.png" onclick=\'update_trans(\"'+no_rm+'\",\"'+no_antrian+'\",1);\'  alt="Check" class="largest blocks" Title="Selesai"></a>';
+    statbelum = '<a herf="#"><i class="fa fa-check" style="font-size:13pt" title="Resep Sudah Siap" onclick=\'update_trans(\"'+no_rm+'\",\"'+no_antrian+'\",4);\'></i></a>';
+  }else if(status_baru==1){
+    statsudah = "";
+    statbelum = '<a herf="#"><i class="fa fa-check" style="font-size:13pt" title="Resep Sudah Diterima Pasien" onclick=\'update_trans(\"'+no_rm+'\",\"'+no_antrian+'\",3);\'></i></a>';
+    row.style.backgroundColor="#cdfbcd";
+    
+  }else{
+    //statsudah = "<input type='button' class='btn btn-success' disabled='disabled' value='Selesai'/>";
+    statsudah = '<a href="#"><img src="img/system/icons/insurance.png" onclick=\'update_trans(\"'+no_rm+'\",\"'+no_antrian+'\",1);\'  alt="Check" class="largest blocks" Title="Selesai"></a>';
+    //statbelum = "<input type='button' class='btn btn-primary'  onclick=\"update_trans(\'"+no_rm+"\',\'"+no_antrian+"\',2);\" value='Sudah Disiapkan'/>";
+    statbelum = '<a href="#"><img src="img/system/icons/add-receipt.png" onclick=\'update_trans(\"'+no_rm+'\",\"'+no_antrian+'\",2);\' alt="Check" class="largest blocks" Title="Sudah Siap" ></a></font>';
+  }
+
+  //  alert(is_kirim_wa);
+  if (is_send_wa == 't') {
+        send_wa = '<a href="#"><img src="img/system/icons/wablas.png" onclick=\'send_wa_ajax(\"'+kode_trans+'\",\"'+regpid+'\");\' alt="Check" class="largest blocks" Title="Send WA" style="height:30px;width:30px"></a>';
+  }else{
+        send_wa = '';
+  }
+
+  if(is_kirim_wa == 1){
+         kirim_wa = '<img src="images/ceklist.gif" alt="Sudah Kirim WA" class="largest blocks" Title="Sudah Kirim Wa" style="width:20px;height:20px;margin-bottom:8px!important">';
+  }else{
+        kirim_wa = '';
+  }
+  
+  var newCell0  = row.insertCell(0);
+    newCell0.align  = "center";
+    newCell0.style.verticalAlign = "middle";
+  newCell0.innerHTML = "<font style='font-size:24px;vertical-align:middle;'>"+no_antrian+"</font>";
+    
+  var newCell1  = row.insertCell(1);
+  newCell1.innerHTML ='<div style="color: #6E8CB6; font-size: 12px; font-weight: bold;">'+nama_pasien+'</div><span style="color: #C67777;">'+no_rm+' / '+vresep+'</span>';
+  
+  var newCell2  = row.insertCell(2);
+    newCell2.align  = "center";
+    newCell2.width='20%';
+  newCell2.innerHTML = '<font style="vertical-align: middle; white-space: nowrap;">'+statsudah+statbelum+'</font>';
+  
+  /*var newCell3  = row.insertCell(3);
+    newCell3.align  = "center";
+  newCell3.style.border   = "1px solid #333333";
+  newCell3.innerHTML = "<div id='"+no_antrian+"_sdh' >"+statsudah+"</div>";
+  
+  var newCell4  = row.insertCell(4);
+    newCell4.align  = "center";
+  newCell4.style.border   = "1px solid #333333";
+  newCell4.innerHTML = "<div id='"+no_antrian+"_blm' >"+statbelum+"</div>";*/
+  
+}
+
+function update_trans(no_rm,no_antrian,tipe)
+{
+
+	var flag_antrian = '{flag_antrian}';
+
+	 var kata = 'Apakah resep dari nomor antrian '+no_antrian+' sudah selesai di proses ? ';
+	 if (tipe==3) {
+	 	kata = 'Apakah pengambilan resep dari nomor antrian '+no_antrian+' ingin dibatalkan ?';
+	 }
+	 else if (tipe == 4)
+	 {
+	 	kata = 'Apakah pembuatan resep dari nomor antrian '+no_antrian+' ingin dibatalkan ?';
+	 }
+
+	if(confirm(kata))
+		{
+			$.post("?mod=ant_farmasi_user_noauth&cmd=update_status",{no_rm:no_rm,no_antrian:no_antrian,tipe:tipe,flag_antrian:flag_antrian},function(data){
+
+				if(data==0)
+					{
+						alert('Gagal Update Status');
+					}
+					else{
+						alert('Proses Berhasil');
+						show_list_resep(1);
+					}
+
+			});
+		}
+}
+
+function clearListPengganti() {
+	var tblList     = document.getElementById("tblresepz");
+    var tblBody     = tblList.tBodies[0];
+	var lastRow     = tblBody.rows.length;
+    for(var i=lastRow-1;i>=0;i--) {
+		tblBody.deleteRow(i);
+	}
+}
+
+function show_list_resep(awal) {
+
+	var flag_antrian = '{flag_antrian}';
+
+
+	$.post('?mod=ant_farmasi_user_noauth&cmd=listresep',{awal:awal,flag_antrian:flag_antrian},
+		function(data) {
+			var hasil = $.evalJSON(data);
+			if(hasil[0].status=='1') {
+				window.parent.$('#vtot_nr').html(hasil[0].vtot_nr);
+				window.parent.$('#vtot_r').html(hasil[0].vtot_r);
+				clearListPengganti();
+				for(i=1;i<hasil[0].no;i++) {
+					addItem(hasil[i].vnoantrian,hasil[i].vnorm,hasil[i].vnamapas,hasil[i].status,hasil[i].plasmoid,hasil[i].status_baru,hasil[i].vnoresep,hasil[i].kode_trans,hasil[i].regpid,hasil[i].is_send_wa,hasil[i].is_kirim_wa);
+				}
+				//update warna
+		//		updatewarna('r',parent.$('#curr_antrian_r').val());
+		//		updatewarna('nr',parent.$('#curr_antrian_nr').val());
+			}
+		}
+	);
+}
+
+function jump(no_antrian){
+	parent.click_cek_pasien('bebas','jump', no_antrian);
+}
+
+//ni fungsi buat ngupdategrid
+function updategrid(xcurrent,xcecked,xplasma){
+	if((xcurrent!='000')&&(xcurrent!='{rnr_limit}')){
+		var whitecircle = "<img src='images/farmasi_plasma/whitecircle.png' width='15px' />";
+		var blackcircle = "<img src='images/farmasi_plasma/blackcircle.png' width='15px' />";
+		if(xcecked=="blm"){
+			statsudah = whitecircle;
+			statbelum = blackcircle;
+		}else if(xcecked=="sdh"){
+			statsudah = blackcircle;
+			statbelum = whitecircle;
+		}else{
+			statsudah = whitecircle;
+			statbelum = whitecircle;
+		}
+		//alert(statsudah);alert(statbelum);
+		$('#'+xcurrent+"_sdh").html(statsudah);
+		$('#'+xcurrent+"_blm").html(statbelum);
+		$('#'+xcurrent+"_plasma").html('&nbsp;&nbsp;'+xplasma);
+	}
+}
+
+function updatewarna(xjenis, xcurrent, nilai_sbl){
+	var warnabodas = '';
+	if(xjenis=='nr'){
+		var warna = '#ff9933';
+	}else if(xjenis=='r'){
+		var warna = '#10ab17';
+	}
+	//sebelumnya di bodasin
+	$('#'+nilai_sbl+"_noantrian").css('background',warnabodas);
+	$('#'+nilai_sbl+"_norm").css('background',warnabodas);
+	$('#'+nilai_sbl+"_namapasien").css('background',warnabodas);
+	$('#'+nilai_sbl+"_sdh").css('background',warnabodas);
+	$('#'+nilai_sbl+"_blm").css('background',warnabodas);
+	//yg ayeuna diwarnain
+	$('#'+xcurrent+"_noantrian").css('background',warna);
+	$('#'+xcurrent+"_norm").css('background',warna);
+	$('#'+xcurrent+"_namapasien").css('background',warna);
+	$('#'+xcurrent+"_sdh").css('background',warna);
+	$('#'+xcurrent+"_blm").css('background',warna);
+}
+
+function setAutoRefreshList(awal)
+{
+	//per 8 detik ngerefresh data
+
+	show_list_resep(awal);
+	setTimeout("setAutoRefreshList(1)",8000);
+}
+
+$(document).ready(function () {
+
+	setAutoRefreshList(0);
+});
+</script>
+
+<table class="typ1" id="tblresepz" width="100%">
+	<thead>
+		<tr>
+			<th colspan="4" class="header">PANEL ANTRIAN {VTIPE_PASIEN}</th>
+		</tr>
+		<tr>
+			<th width='10%'>NO</th>
+			<th colspan="2">NAMA PASIEN</th>
+		</tr>
+	</thead>
+	<tbody>
+		<!--<tr>
+			<td style="font-size: 24px; text-align: center; vertical-align: middle;">01</td>
+			<td>
+				<div style="color: #6E8CB6; font-size: 12px; font-weight: bold;">Muhammad Rezon Mauapa</div>
+				<span style="color: #C67777;">00-00-00-00</span>
+			</td>
+			<td style="text-align: center; vertical-align: middle; white-space: nowrap;" width="20%">
+				<a href="#"><img src="img/system/icons/declined-receipt.png" alt="Check" class="largest blocks"></a>
+				<a href="#"><img src="img/system/icons/insurance.png" alt="Check" class="largest blocks"></a>
+				<a href="#"><img src="img/system/icons/add-receipt.png" alt="Check" class="largest blocks"></a>
+			</td>
+		</tr>-->
+	</tbody>
+</table>
+
+<!-- end af_plasmauser_reslist_new.html -->

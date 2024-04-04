@@ -1,0 +1,43 @@
+<!-- start accrep_cf_new.html -->
+
+<div class="print_function">
+	<input type="button" value="Print" onClick="window.print();">
+	<input type="button" value="Export XLS" onClick="window.location.replace('?mod=accounting_report_print&cmd=show_report&reptype=cash_flow_new&xls=yes&stgardate={FROM}&enddate={UNTIL}&ryear={FROM}&rmonth={UNTIL}&{SID}');">
+</div>
+
+<div class="print">
+<h1>
+	Cash Flow Statement Report -- Indirect Method
+    <span>For Period {FROM} - {UNTIL}</span>
+</h1>
+<table width="100%" class="bordered">
+<!-- BEGIN DYNAMIC BLOCK: row -->
+{ROW}
+<!-- END DYNAMIC BLOCK: row -->
+    <tr>
+        <td colspan="3" class="label">
+            NET INCEREASE AND DECREASE IN CASH AND CASH EQUIVALENTS
+        </td>
+        <td align="right" class="label">
+            {INDEC}
+        </td>
+    </tr>
+    <tr>
+        <td colspan="3" class="label">
+            CASH AND CASH EQUIVALENTS AT BEGINNING OF PERIOD
+        </td>
+        <td align="right" class="label">
+            {CBEGIN}
+        </td>
+    </tr>
+    <tr>
+        <td colspan="3" class="label">
+            CASH AND CASH EQUIVALENTS AT END OF PERIOD
+        </td>
+        <td align="right" class="label">
+            {CEND}
+        </td>
+    </tr>
+</table>
+</div>
+<!-- end accrep_cf_new.html -->

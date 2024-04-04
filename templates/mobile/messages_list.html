@@ -1,0 +1,56 @@
+<!-- start mobile/messages_list.html -->
+<script type="text/javascript">
+$(document).ready(function () {
+							
+	$(function() {
+			   
+		$('ul.msg a').click(function() {
+			var url = $(this).attr('href');
+			$('#content').load(url);
+			return false;
+		});
+		
+		$('.bar1 a').click(function() {
+			var url = $(this).attr('href');
+			$('#content').load(url);
+			return false;
+		});
+		
+	});
+	
+});
+</script>
+<section>
+    <h1>
+        Messages
+    </h1>
+    <div class="bar1">
+        <a href="templates/compose.html"><span>Compose</span></a>
+    </div>
+    <ul class="msg">
+        <!-- BEGIN DYNAMIC BLOCK: row_empty -->
+        <!-- END DYNAMIC BLOCK: row_empty -->
+        <!-- BEGIN DYNAMIC BLOCK: row_message -->
+        <li>
+            <div class="info">
+                <!--span class="date">Wednesday</span-->
+                <span class="date">{VDATE_SHORT}</span>
+                <span class="delete" onclick="alert('Are you sure you want to delete this message ?');">Delete</span>
+                <span class="reply"><a href="templates/msg_reply.html">Reply</a></span>
+            </div>
+            <div class="image">
+                <img src="images/mobile/icons/mail.png"/>
+                {VATTACH}
+            </div>
+            <div class="message">
+                <span class="user"><a href="templates/msg.html">{VFROM}</a></span>
+                <span class="subject"><a href="templates/msg.html">{VSUBYEK}</a></span>
+                <span class="msg">Lorem ipsum dolor sit amet, consectetur adipiscing elit...</span>
+            </div>
+        </li>
+        <!-- END DYNAMIC BLOCK: row_message -->
+    </ul>
+    <div class="pagination">{NAVBAR}</div>
+	<div class="cleared"></div>
+</section>
+<!-- end mobile/messages_list.html -->

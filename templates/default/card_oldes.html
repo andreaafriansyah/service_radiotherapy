@@ -1,0 +1,106 @@
+<!-- start card.html -->
+<!--
+Works on IE 6.0.2
+paper size : Card
+margin top,bottom,left,right : 0
+Orientation : Landscape 
+-->
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html>
+<head>
+<title>Kartu</title>
+<meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">
+<style type="text/css">
+<!--
+body {margin: 0; padding: 0;}
+#cardbox {width: 300px; height: 4.8cm; margin: 1px 0; margin-left: -20px; margin-top: 80px; padding: 5px; border: 1px solid #fff; -webkit-transform: rotate(90deg); -moz-transform: rotate(90deg); transform: rotate(90deg); }
+#cardbox .blankspot {height: 3cm;}
+#cardbox .photo {float: left; height: 2.4cm; text-align: center; width: 85px; padding: 5px; font: .6em bold Arial, Helvetica, sans-serif; color: #666; text-transform: capitalize; display: none; }
+#cardbox .photo img {width: 1.7cm; height: 2.2cm; padding: 2px; border: 1px solid #ccc;}
+#cardbox .infobarcode {text-align: right; margin-right: -55px; margin-top: -47px;}
+#cardbox .infocard {text-transform: capitalize; text-align: center; margin-left: -0.3cm; font: 1.5em bold Arial, Helvetica, sans-serif;}
+#cardbox .rm {text-transform: capitalize; text-align: left; margin-left: -0.5cm; margin-top:4;font: 1.3em bold Arial, Helvetica, sans-serif;}
+-->
+</style>
+	<style media="print">
+		@page {
+			margin: .1in;
+			padding: 0;
+		}
+
+		form { display: none; }
+		.print_function	{ margin: 0; }
+	</style>
+</head>
+
+<script type="text/javascript">
+	function print_data() {
+
+	    var print = document.getElementById('print').value= 'yes';
+
+	    document.frm.action += '&print='+print;
+	    document.getElementById("frm").submit();
+
+	  /*
+	  $.ajax({
+			url			: 'index.php?mod=patient_popup&cmd=history_print_kartu_identitas&{SID}',
+			data 		: {pid:'apiGetDetailRegistration', pid:{PID}},
+			type 		: 'POST', // typena bisana GET uy ga bisa POST
+			dataType: 'JSON',
+			beforeSend: function() {
+				//RegistrationDetail.openModalLoading(tplModalLoading);
+			},
+			complete: function() {
+				//RegistrationDetail.closeModalLoading();
+			},
+			error		: function(req, stat, err){
+									alert('Something wrong while retrieving data');
+									return false;
+						  },
+			success	: function(data, text){
+									window.print();
+						  },
+			async 	: false,
+			cache		: false
+		});
+		*/
+	}
+</script>
+
+<!--body onLoad="window.print();"-->
+<body>
+<form id="frm" name="frm" action="?mod=print_pcard&pid={PID}&print=yes&{SID}" method="POST">
+	<input type="hidden" id="print" name="print" />
+	<div class="print_function">
+		<input type="button" value="Print" onClick="print_data();" />
+		<input type="button" value="Close" onclick="window.close();" />
+	</div>
+</form>
+
+<!--div id="cardbox">
+	<div class="blankspot">&nbsp;</div>
+	<div class="photo">{PHOTO}</div>
+	<div class="infocard" style="margin-top: 0;"><strong>{NAMA}</strong></div-->
+		<!--div class="infocard">{TGL_LAHIR}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{SEX}</div-->
+	<!--div class="rm"><span style="margin-right:62"><strong>No RM</strong></span><span><strong>:{NORM}</strong></span></div>
+	<div class="rm"><span style="margin-right:46"><strong>Tgl Lahir</strong></span><span><strong>:{TGL_LAHIR}</strong></span></div>
+	<div class="rm"><span style="margin-left:2"><strong>Jenis Kelamin </strong></span><span><strong>:{SEX}</strong></span></div-->
+	<!--<div class="infobarcode"><img src="?mod=gen_barcode&RND={RND}&pid={PID}&{SID}&png.png" width="118" height="50"></div>-->
+</div>
+
+<div id="cardbox" style="padding:0px;">
+	<div class="blankspot" style="height:2.5cm;">&nbsp;</div>
+	<div class="rm"><span><strong>{NORM}</strong></span></div>
+	<div class="rm" style="margin-top: 0;"><strong>{NAMA}</strong></div>
+	<div class="rm" style="margin-top: 0;"><span><strong>{TGL_LAHIR}</strong></span></div>
+	<div class="rm" style="margin-top: 0;"><span><strong>{SEX}</strong></span></div>
+	<div class="rm" style="margin-top: 0;"><span><strong>{ALAMAT}</strong></span></div>
+</div>
+
+</body>
+
+<script language="javascript">
+  {VONLOAD}
+</script> 
+</html>
+<!-- end card.html -->

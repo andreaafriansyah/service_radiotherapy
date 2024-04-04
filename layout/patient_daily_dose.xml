@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<layout>
+<top>
+<part type="graphical" name="user" sub="auth" />
+<part type="graphical" name="penggunaan_obat" sub="view_module_name" />
+</top>
+<mid>
+	<part type="graphical" name="penggunaan_obat" sub="patient_obat_ip_menu" />
+	<part type="graphical" name="penggunaan_obat" sub="daily_dose_list" />
+</mid>
+<low>
+	<part type="graphical" name="blank" sub="blank" />
+</low>
+</layout>

@@ -1,0 +1,410 @@
+<script src="assets/scripts/jquery.blockUI.js"></script>
+<style type="text/css">
+  html body div.blockUI.blockOverlay {cursor : default !important;}
+  html body div.blockUI.blockMsg.blockPage {
+    border: 2px solid rgb(170, 170, 170) !important;
+    cursor : default !important;
+  }
+  html body div.blockUI.blockMsg.blockPage div#confirm_form {cursor : default !important;}
+
+  /* B : css confirm covid */
+  .blockUI.blockMsg.blockPage div#confirm_form  {
+    font-family: Arial, Helvetica, sans-serif; font-size:.8em;
+  }
+  .blockUI.blockMsg.blockPage #confirm_form .msg_side {
+    margin:20px 0;
+  }
+  .blockUI.blockMsg.blockPage #confirm_form .btn_side {
+    background:#EDEDED;padding:10px 0;
+  }
+  /* E : css confirm covid */
+</style>
+
+<style type="text/css">
+    .fl {
+        float: left;
+    }
+    .txt-center {
+        text-align: center;
+    }
+    .txt-bold {
+        font-weight: bold;
+    }
+    .btn-info {
+        background: #f0ad4e;
+        border: 1px solid #eea236;
+        box-shadow: 0 -3px 1px #f0ad4e inset, 0 0 2px rgba(255, 255, 255, 0.08);
+        color: #FFFFFF;
+    }
+    .btn-info:hover {
+        background: #d58512;
+        border: 1px solid #ec971f;
+        box-shadow: 0 -3px 1px #d58512 inset, 0 0 2px rgba(255, 255, 255, 0.08);
+    }
+    #form {
+        width: 50%;
+        margin: auto;
+    }
+    #form .tanggal {
+        width: 20%;
+    }
+    #tbl-data {
+        margin-top: 20px;
+    }
+    img.eklaim {
+        cursor: pointer;
+        height: 17px;
+    }
+		
+		.periode {
+			float: left;
+			display:inline;
+			margin-right: 8px;
+			width:15%;
+		}
+</style>
+
+<script language="javascript">
+  //B: confirm covid
+  function confirm_send_claim(noka,sep,rm,nama,lahir,gender,regpid){
+		var sep_manual = '{SEP_MANUAL}';
+		
+		if(sep == sep_manual) {
+			alert("No. SEP masih menggunakan SEP Manual.\nSilakkan update terlebih dulu ke SEP sebenarnya!.");
+			return false;
+		} else {
+      send_claim(noka,sep,rm,nama,lahir,gender,regpid,false);
+    
+      // confirm covid di skip
+			// $("#var_temp").val(noka+"#"+sep+"#"+rm+"#"+nama+"#"+lahir+"#"+gender+"#"+regpid);
+			// $.blockUI( { message: $('#confirm_form') });
+		}
+  }
+
+  function doSend(is_covid) {
+    $.unblockUI();
+    var var_temp = $("#var_temp").val();
+    var arr_var_temp = var_temp.split("#");
+
+    var noka = arr_var_temp[0];
+    var sep = arr_var_temp[1];
+    var rm = arr_var_temp[2];
+    var nama = arr_var_temp[3];
+    var lahir = arr_var_temp[4] ;
+    var gender = arr_var_temp[5];
+    var regpid = arr_var_temp[6];
+    is_covid = (is_covid == "yes") ? true : false;
+
+    send_claim(noka,sep,rm,nama,lahir,gender,regpid,is_covid);
+  }
+
+  function gen_claim_covid_number(regpid) {
+        /*
+        jika ada perubahan di function ini, 
+        UPDATE JUGA di file :
+            1) detail_eclaim_popup.html, nama function sama
+        termasuk comment ini juga!
+        */
+    $.ajax({
+      url : '?mod=eklaim_nh&cmd=eclaim_gen_claim_number_covid&regpid='+regpid+'&{SID}',
+      type: 'GET',
+      crossDomain: true,
+      dataType: 'json',
+      success:function(data) {
+        if (data.response_code != 200){
+          alert('Response Code : \n [ '+data.response_code+' :: '+data.response_msg+' ]');
+          return false;
+        }
+      },
+      error: function() {
+        alert('gagal generate kode jaminan covid 19');
+      }
+    });
+  }
+  //E: confirm covid
+	
+	function fill_eklaim(sep,regpid) {
+		if(sep == '{SEP_MANUAL}') {
+			alert("No. SEP masih menggunakan SEP Manual.\nSilakkan update terlebih dulu ke SEP sebenarnya!.");
+			return false;
+		} else {
+			popFullScreen2('index.php?mod=eklaim_nh&cmd=detail_eclaim_popup&regpid='+regpid);
+			return false;
+		}
+	}
+
+    function send_claim(noka,sep,rm,nama,lahir,gender,regpid,is_covid19){
+      document.getElementById(sep).style.display='';
+      document.getElementById(sep).value='.';
+      var dots = window.setInterval( function() {
+            var wait = document.getElementById(sep);
+                if ( wait.innerHTML.length > 5 ){
+                  wait.innerHTML = "";
+                    document.getElementById(sep).style.display='none';
+                }else{
+                    wait.innerHTML += ".";
+                }
+            }, 300
+        );
+
+    if(is_covid19) {
+      gen_claim_covid_number(regpid);
+    }
+        
+        $.ajax({
+            url : '?mod=eklaim&cmd=send_new_claim_and_reg&nomor_kartu='+noka+'&nomor_sep='+sep+'&nomor_rm='+rm+'&nama_pasien='+nama+'&tgl_lahir='+lahir+'&gender='+gender+'&regpid='+regpid+'&{SID}',
+            type: 'GET',
+            crossDomain: true,
+            dataType: 'json',
+            success:function(data) {
+                if (data.response_code != 200){
+                    alert('Response Code : \n [ '+data.response_code+' :: '+data.response_msg+' ]');
+                    return false;
+                }else{
+                    alert(data.response_msg);
+                }
+            },
+            error: function() {
+        alert('gagal');
+      }
+        });
+    }
+
+
+
+    function fill_claim(noka,sep,rm,nama,lahir,gender){
+
+    document.getElementById(sep).style.display='';
+    document.getElementById(sep).value='.';
+    var dots = window.setInterval( function() {
+                var wait = document.getElementById(sep);
+                            if ( wait.innerHTML.length > 5 ){
+                                wait.innerHTML = "";
+                                document.getElementById(sep).style.display='none';
+                            }else{
+                                wait.innerHTML += ".";
+                            }
+                        }, 300
+                );
+                
+                                    
+         $.ajax({
+                url : '?mod=eklaim&cmd=eclaim_fill_update&nomor_kartu='+noka+'&nomor_sep='+sep+'&nomor_rm='+rm+'&nama_pasien='+nama+'&tgl_lahir='+lahir+'&gender='+gender,
+                type: 'GET',
+                crossDomain: true,
+                dataType: 'json',
+                success:function(data) {
+                        
+                        if (data.response_code != 200){
+                                alert('Response Code : \n [ '+data.response_code+' :: '+data.response_msg+' ]');
+                                return false;
+                        }
+                        
+                    },
+                error: function() {alert('gagal'); }
+            });
+
+
+    }
+
+    function pull_claim () {
+        var tgl1 = document.getElementById('tgl1').value;
+        var tgl2 = document.getElementById('tgl2').value;
+        var tipe = document.getElementById('tipe').value;
+
+        popFullScreen2('index.php?mod=eklaim&cmd=eclaim_pull_data&tgl1='+tgl1+'&tgl2='+tgl2+'&tipe='+tipe);
+        return false;
+    }
+
+    function get_claim (sep) {
+        popFullScreen2('index.php?mod=eklaim&cmd=eclaim_get_per_claim&nomor_sep='+sep);
+        return false;
+    }
+
+    function sinkronisasi_data_eklaim(no,sep) {
+			var sep_manual = '{SEP_MANUAL}';
+			
+			if(sep == sep_manual) {
+				alert("No. SEP masih menggunakan SEP Manual.\nSilakkan update terlebih dulu ke SEP sebenarnya!.");
+				return false;
+			} else {
+        var sep_covid = prompt("Masukan No Covid. Kosongkan jika bukan pasien covid", ""); 
+        sep_covid = sep_covid.trim();
+        sep = (sep_covid != '') ? sep_covid : sep;
+        
+        $.post("?mod=verifikasi_bpjs&cmd=eclaim_get_per_claim_sync&{SID}", {nomor_sep:sep}, 
+          function(data){
+            if(data.code != '200') {
+              alert('['+data.code+'] '+data.message);
+              return false;
+            } else {
+              alert('Sinkronisasi berhasil.');
+              $('#tak1_'+no).html(data.message.trf_alt_k1);
+              $('#tak2_'+no).html(data.message.trf_alt_k2);
+              $('#tak3_'+no).html(data.message.trf_alt_k3);
+              $('#ts_'+no).html(data.message.tipe_selisih);
+              $('#st_'+no).html(data.message.selisih_tarif);
+              $('#status_'+no).html(data.message.status);
+            }
+            console.log(data.message.trf_alt_k1);
+          }, "json"
+        );
+			}
+    }
+
+    function topup_cbg(hcbgid,amsid,sep,rm,nama,gender,noreg,tipe_regis) {
+      if(hcbgid == '') {
+        alert('Tidak bisa melakukan topup, grouping INA-CBGs belum dilakukan.');
+        return false;
+      } else if(amsid !='') {
+        alert('Tidak bisa melakukan topup, sudah ada pengakuan AP Dokter pada tagihan pasien ini!');
+        return false;
+      } else {
+        NewWindow('?mod=finance_ar_nh&cmd=set_topup_incbg&hcbgid='+hcbgid+'&sep='+sep+'&rm='+rm+'&nama='+nama+'&gender='+gender+'&noreg='+noreg+'&tipe_regis='+tipe_regis+'&{SID}','topup_incbgs',500,360,"yes");
+      }
+    }
+
+    function savetoexcel(argument) {
+
+    }
+</script>
+
+<div class="general-container">
+    <form id="form" name="frm" class="forms" action="?mod={mod}&cmd=eclaim_list_patient&from={from}&{SID}" method="post" >
+        <header>E-Klaim Data Pasien</header>
+        <div class="form-bg padding-10">
+            <fieldset>
+                <div>
+                    <label class="float-fix">Periode</label>
+										{CD_PERIODE}
+                    <input id="tgl1" class="tanggal float txt-center" name="tgl1" type="text" value="{tgl1}" readonly>
+                    <span class="float append fas fa-calendar-alt" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+                    <span class="fl txt-bold">&nbsp; &nbsp; - &nbsp; &nbsp;</span>
+                    <input id="tgl2" class="tanggal float txt-center" name="tgl2" type="text" value="{tgl2}" readonly>
+                    <span class="float append fas fa-calendar-alt" onclick="return showCalendar('tgl2', 'dd-mm-y')"></span>
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label class="float-fix">No RM</label>
+                    <input id="rm" name="rm" type="text" value="{VRM}" />
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label class="float-fix">Tipe Registrasi</label>
+                    <select name="tipe" id="tipe">
+                        <option value=""></option>
+                        <option value="t" {CHTRI}>Rawat Inap</option>
+                        <option value="f" {CHTRJ}>Rawat Jalan</option>
+                    </select>
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label class="float-fix">Old RM</label>
+                    <input id="oldrm" name="oldrm" type="text" value="{VOLDRM}" />
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label class="float-fix">Status</label>
+                    {STATUSF}
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label class="float-fix">No Sep</label>
+                    <input type="text" name="sep" value="{SEP}" id="sep" />
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <input class="btn btn-primary" type="submit" name="submit" value="Lihat Data" onClick="" />
+            <input class="btn btn-primary" type="button" name="excel" value="EXCEL" 
+            onclick="window.location.href='print_no_style.php?mod=eklaim_nh&cmd=eclaim_list_patient&from={FROM}&xls=t&tgl1='+frm.tgl1.value+'&tgl2='+frm.tgl2.value+'&rm='+frm.rm.value+'&oldrm='+frm.oldrm.value+'&tipe='+frm.tipe.value+'&sep='+frm.sep.value+'&statusf='+frm.statusf.value+'&periode='+frm.periode.value+'&{SID}'">
+
+            <input lass="btn btn-info" type="button" id="buttonsRed" onclick="pull_claim()" value="Lihat Data dari E-Klaim" style="display:none;">
+        </footer>
+    </form>
+    
+<table id="tbl-data" width="100%" class="typ1 strp">
+<thead>
+  <tr>
+    <th>No</th>
+    <th>Nama Pasien</th>
+    <th>Status Kunjungan</th>
+    <th>No Kartu BPJS</th>
+    <th>No SEP / <br> No Klaim COVID-19</th>
+    <th>Tarif Rs</th>
+    <th>Topup RS</th>
+    <th>Tarif Alt Kelas 1</th>
+    <th>Tarif Alt Kelas 2</th>
+    <th>Tarif Alt Kelas 3</th>
+    <th>Tipe Selisih</th>
+    <th>Selisih Tarif</th>
+    <th>Status Eklaim</th>
+    <th style="width:10%">Fungsi</th>
+    </tr>
+</thead>
+<tbody>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+    <td>{VNO}</td>
+    <td><strong>{RMVIEW} <br>{VPASIEN}</strong> &nbsp;[{VSEX}]
+      <br><strong>{VTIPE} [ {VNOREG} ]</strong><br>{VTGL}</td>
+		<td>{STATUS_KUNJUNGAN}</td>
+    <td>{VNOKA}<br />{KELASKARTU}</td>
+    <td nowrap="nowrap">{VSEP}{VNO_COVID}</td>
+    <td align="right">{TARIFRS}</td>
+    <td align="right">{TOPUPRS}</td>
+    <td id='tak1_{VNO}' align="right">{TAK1}</td>
+    <td id='tak2_{VNO}' align="right">{TAK2}</td>
+    <td id='tak3_{VNO}' align="right">{TAK3}</td>
+    <td id='ts_{VNO}'>{TS}</td>
+    <td id='st_{VNO}' align="right">{ST}</td>
+    <td id='status_{VNO}' >{STATUS}</td>
+    <td>
+    <div style="{disp_finance}">
+    <img src="bpjs/topup.png" onclick="topup_cbg('{VHCBGID}','{VAMSID}','{SEP}','{RM}','{NAMA}','{GENDER}','{VNOREG}','{VTIPE}');" title="Topup Inacbg" alt="Topup Inacbg" height="19px" style="cursor:pointer" />
+    </div>
+    <div style="{disp_bpjs}">
+    <!-- <img src="bpjs/send.png" onclick="send_claim('{NOKA}','{SEP}','{RM}','{NAMA}','{TGLLAHIR}','{GENDER}');" title="Klaim Baru" alt="Klaim Baru" height="17px" style="cursor:pointer" /> -->
+    <img src="bpjs/send.png" onclick="confirm_send_claim('{NOKA}','{SEP}','{RM}','{NAMA}','{TGLLAHIR}','{GENDER}','{REGPID}');" title="Klaim Baru" alt="Klaim Baru" height="17px" style="cursor:pointer" />
+    &nbsp;
+    <img src="bpjs/fill_sep.png" onclick="fill_eklaim('{SEP}',{REGPID});" title="Input / Update Data Klaim" alt="Input / Update Data Klaim" height="17px" style="cursor:pointer" />
+    &nbsp;
+
+    <img src="bpjs/update_data_pasien.png" onclick="update_data_pasien();" title="Update Data Pasien" alt="Update Data Pasien" height="17px" style="cursor:pointer; display:none" />
+    <img src="bpjs/update_data_pasien.png" onclick="sinkronisasi_data_eklaim('{VNO}','{SEP_COVID}');" title="Sinkronisasi Data Eklaim" alt="Sinkronisasi Data Eklaim" height="17px" style="cursor:pointer;" />
+    &nbsp;
+    <img src="bpjs/claim.png" onclick="get_claim('{SEP_COVID}');" title="Detail Data Claim" alt="Detail Data Claim" height="17px" style="cursor:pointer" />
+
+    &nbsp;
+    <img src="bpjs/delete.png" onclick="update_data_pasien();" title="Hapus Data Claim" alt="Hapus Data Claim" height="17px" style="cursor:pointer; display:none" />
+    <div id="{SEP}" style="font-size:2em; font-weight:bold; color:#039"></div>
+    &nbsp;
+    <img src="images/tb_print.png" onclick="NewWindow('?mod=patient_noheader&cmd=verifikasi_bpjs&pid={RM}&regpid={REGPID}&MYSID','verifikasi_bpjs',800,320,'yes');" title="Verifikasi BPJS" alt="Verifikasi BPJS" height="17px" style="cursor:pointer" />
+    &nbsp;
+    </div>
+    </td>
+    </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+</tbody>
+</table>
+</div>
+
+<img id="displayBox" src="images/loading.gif" style="display:none" />
+<div id="confirm_form" style="display: none;">
+  <input type="hidden" name="var_temp" id="var_temp" value="">
+  <div class="msg_side"> 
+    Pasien dengan Jaminan COVID-19 ?
+  </div>
+  <div class="btn_side">
+    <input type="button" value="Ya" onclick="doSend('yes');" />
+    <input type="button" value="Tidak" onclick="doSend('no');" />
+    <input type="button" value="Batal" onclick="$.unblockUI();" />
+  </div>
+</div>
+
+</div>

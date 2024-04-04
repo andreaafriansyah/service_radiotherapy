@@ -1,0 +1,95 @@
+@charset "utf-8";
+/* Document Style */
+
+/* Layout */
+.header { margin: 0; padding: 0; background: url(../../images/interface/hd-bg.gif) top left repeat-x; border: 1px solid #9FB06A; border-bottom: none;  }
+.center { margin: 0; padding: 0; background: #fff; }
+.footer { margin: 0; padding: 0; }
+.center iframe { background: #fff; }
+
+/* Headers */
+.applogo { color: #fff; font: 1em Arial, Helvetica, sans-serif; padding: 5px 10px; width: 250px; height: 50px; background:  url(../../images/interface/applogo.gif) top left no-repeat; float: left; }
+
+.searchbox { text-align: right; margin: 8px; padding: 3px; float: right; }
+.searchbox form { border: none; outline: none; background: none; }
+.searchbox input[type=text] { float: left; padding: 5px; margin: 0; width: 300px; font-size: .7em; font-style: italic; background: #fff; border: 3px double #9FB06A; border-right: none;  }
+.searchbox input[type=text]:focus	{ font-style: normal; color: #2E451D; }
+.searchbox button { float: left; font-size: .7em; border: 3px double #9FB06A; padding: 4px 5px; border-left: none; background: #fff url(../../images/icons/magnifier.png) center center no-repeat; color: #fff; cursor: pointer; text-shadow: none; outline: none; width: 30px; }
+.searchbox button:active { background: #3064C3; }
+.focusField { background: #DDE0EB; border: 1px solid #D1DEEE; color: #4C709E; }
+.idleField { color: #6F6F6F; border:  1px solid #D1DEEE; }
+
+/* Module Launcher */
+.statusbar { background: #DEE8D6 url(../../images/interface/bar.gif) top left repeat-x; border-top: 1px solid #9FB06A; padding: 0; margin: 0; box-shadow: 0 0 4px #747474; }
+.kickstart { color: #3F5105; text-decoration: none; width: 20px; text-shadow: 1px 1px 0 #fff; border-right: 1px solid #9FB06A; padding: 5px 10px; padding-left: 35px; font: .7em Arial, Helvetica, sans-serif; display: inline-block; background: url(../../images/icons/modules/start.png) 10px 4px no-repeat; cursor: pointer; }
+.kickstart:hover { background: #D5E7DD url(../../images/icons/modules/start.png) 10px 4px  no-repeat; }
+.modules { background: #DEE8D6; border: 1px solid #9FB06A; bottom: 25px ; display: none ; left: 0 ; padding: 0; width: 220px ; position: fixed; }
+.modules ul { padding: 8px; margin: 5px 5px 0 5px; font: .7em Arial, Helvetica, sans-serif; border: 1px solid #9FB06A; background: #fff; }
+.modules ul li { padding: 0; margin: 0; list-style: none; }
+.modules ul li a { display: block; text-decoration: none; padding: 4px; border-bottom: 1px solid #F2F2F2; color: #3F5105; }
+.modules ul li a:hover	{ background-color: #DEE8D6; text-shadow: 0 1px 1px #fff; }
+.modules ul li a:active { background-color: #DEE8D6; }
+.modules ul li a img { border: none; margin-right: 5px; margin-top: -2px; float: left; }
+.modules .function { margin: 0; padding: 5px; text-align: right; background: #DEE8D6; font: 1em "Arial Black", Gadget, sans-serif; }
+.modules .function ul { margin: 0; padding: 0; list-style: none; background: none; border: none; }
+.modules .function ul li { display: inline-block; border: 1px solid #9FB06A;  }
+.modules .function ul li a { padding: 6px 6px 4px 6px; background: url(../../images/interface/bar.gif) top left repeat-x; border: none; }
+.modules .function ul li a:active { background: #F3F6FC url(../../images/interface/bar.gif) top left repeat-x; }
+.modules .function ul li a img { float: left; }
+
+.modules .headuser { margin: 0; padding: 5px 5px 5px 10px; text-align: left; background: #DEE8D6; font: 1em "Arial Black", Gadget, sans-serif; }
+.modules .headuser ul { margin: 0; padding: 0; list-style: none; background: none; border: none; }
+.modules .headuser ul li { display: inline-block; border: 0px solid #9FB06A;  }
+.modules .headuser ul li a { padding: 6px 6px 4px 6px; background: url(../../images/interface/bar.gif) top left repeat-x; border: none; }
+.modules .headuser ul li a:active { background: #F3F6FC url(../../images/interface/bar.gif) top left repeat-x; }
+.modules .headuser ul li a img { float: left; }
+
+/* User Menus & Notification */
+.notification { float: right; font: .7em Arial, Helvetica, sans-serif; color: #15428B; padding: 2px 4px; border: 1px solid #9FB06A; margin: 1px;  background: #F3F6FC; }
+.notification:hover { background: #F3F6FC;}
+.notification:active { background: #DEE8D6;}
+.notification img { float: left; cursor: pointer; margin: 0 2px; }
+.notification .notxt { background: url(../../images/interface/balloon.png) top left no-repeat; right: 8px; bottom: 12px; position: absolute; padding: 5px 3px 5px 7px; font-size: .8em; color: #ff0000; }
+
+.usermenu { display: inline-block; font: .7em Arial, Helvetica, sans-serif; color: #15428B; padding: 3px; margin: 2px; }
+.usermenu.workmod { padding-left: 0; background: url(../../images/interface/workmod.png) top left no-repeat; padding-left: 25px; }
+.usermenu img { float: left; cursor: pointer; margin: 0 5px; }
+.usermenu span, .notification span { float: left; padding: 1px; margin: 0 5px; }
+.usermenu a span , .notification a span { text-decoration: none; color: #95100B; text-shadow: 1px 1px 0 #BFBFBF; cursor: pointer; }
+.usermenu a:hover span, .notification a:hover span { color: #15428B; }
+.usermenu a .mailtxt { background: url(../../images/interface/balloon.png) top left no-repeat; bottom: 12px; position: absolute; padding: 0; font-size: .8em; color: #ff0000; margin-left: 40px; text-align: center; width:10px; }
+.usermenu a .mailtxt div { background: #ff0000; padding: 2px; color: #fff; width: 10px; -moz-border-radius: 8px; text-align:center; }
+.usermenu a .mail a {text-decoration:none}
+
+ul.mainpanel { padding: 0; margin: 0; list-style: none; }
+ul.mainpanel li { float: left; position: relative; font-size: 1em; letter-spacing: 0; text-transform: capitalize; padding: 0; margin: 0; }
+ul.mainpanel li a { float: left; position: relative; padding: 0; border-left: 1px solid #eee; }
+ul.mainpanel li a:hover { text-decoration: none; }
+ul.mainpanel li a small { background: #000; display: block; position: absolute; top: -20px; left: 40%; display: none; width: 55px; text-decoration: none; color: #fff; }
+ul.mainpanel li a:hover small { display: block; position: absolute; top: -35px; left: 50%; margin-left: -35px; padding: 4px 6px; text-align: center; }
+ul.mainpanel li a small span { position: absolute; bottom: -5px; }
+
+.notiflist { bottom: 35px; display: none; left: 0; right: 10px; padding: 0; position: fixed; width: 100%; text-align: right; }
+.notiflist div.wrap { padding: 5px; background: #fff; -moz-border-radius: 5px; }
+.notiflist ul { float: right; width: 250px; margin: 0 10px; padding: 5px; border: 1px solid #fff; outline: 1px solid #9FB06A; background: #DEE8D6; font: .7em "Arial Black", Gadget, sans-serif; -moz-border-radius: 5px; -moz-outline-radius: 5px; }
+.notiflist ul div.notifhead { padding:5px; margin-bottom: 2px; }
+.notiflist ul div.notifhead a { color: #15428B; text-shadow: 1px 1px 0 #fff; cursor: pointer; text-decoration: none; }
+.notiflist ul li { padding: 0; text-align: left; padding: 4px 6px; background: #fff; border-bottom: 1px solid #DEE8D6; }
+.notiflist ul li img { position: absolute; margin-right: 5px; }
+.notiflist ul li div { padding-left: 25px; font-size: .95em; line-height: 14px; }
+.notiflist ul li div span { text-transform: uppercase; display: block; font: .8em Arial, Helvetica, sans-serif; color: #999; letter-spacing: 2px; border-bottom: 1px solid #eee; padding: 2px 0; margin-bottom: 2px; }
+.notiflist ul li div a { color: #15428B; text-decoration: none; }
+.notiflist ul li div a:hover { color: #95100B; }
+
+.emailist { bottom: 35px; display: none; padding: 0; position: fixed; width: 100%; text-align: right; }
+.emailist div.wrap { padding: 5px; background: #fff; -moz-border-radius: 5px; text-decoration:none; }
+.emailist ul { float: left; width: 220px; margin: 0; margin-left: 100px; padding: 5px; border: 1px solid #fff; outline: 1px solid #9FB06A; background: #DEE8D6; font: .7em "Arial", Gadget, sans-serif; -moz-border-radius: 5px; -moz-outline-radius: 5px; }
+.emailist ul div.notifhead { padding:5px; margin-bottom: 2px; }
+.emailist ul div.notifhead a { color: #15428B; text-shadow: 1px 1px 0 #fff; cursor: pointer; text-decoration: none; }
+.emailist ul li { padding: 0; text-align: left; padding: 4px 6px; background: #fff; border-bottom: 1px solid #DEE8D6; }
+.emailist ul li img { position: absolute; margin-right: 5px; }
+.emailist ul li div { padding-left: 25px; font-size: .95em; line-height: 14px; }
+.emailist ul li div span { text-transform: uppercase; display: block; font: .8em Arial, Helvetica, sans-serif; color: #999; letter-spacing: 2px; border-bottom: 1px solid #eee; padding: 2px 0; margin-bottom: 2px; }
+.emailist ul li div a { color: #15428B; text-decoration: none; }
+.emailist ul li div a:hover { color: #95100B; }
+

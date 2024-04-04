@@ -1,0 +1,137 @@
+<!-- start Laporan_penggajian.html -->
+<script language="JavaScript"> 
+function printPage() { 
+if(document.all) { 
+document.all.divButtons.style.visibility = 'hidden'; 
+window.print(); 
+document.all.divButtons.style.visibility = 'visible'; 
+} else { 
+document.getElementById('divButtons').style.visibility = 'hidden'; 
+window.print(); 
+document.getElementById('divButtons').style.visibility = 'visible'; 
+} 
+} 
+</script>
+<h1>
+LAPORAN PENGGAJIAN KARYAWAN {PTNAME} BULAN {VBULAN} 
+  TAHUN {VTAHUN}
+</h1>
+<div class="listing" style="overflow: auto;">
+<table>
+	<tr> 
+		<th colspan="21">
+			Departement : {VDEPARTMENT}</th>
+	</tr>
+	<tr> 
+		<th width="70">NIK</th>
+		<th width="100">NAME 
+		   </th>
+	  <th>Base Salary</th>
+		<th>Geographical 
+		  Bonus</th>
+		<th >Leave Payment 
+		  </th>
+	  <th >Over Time</th>
+		<th>Tax Allowance 
+		  </th>
+	  <th>THR</th>
+	  <th>Pesangon </th>
+	  <th>Advance</th>
+	  <th><!--dh. JHT employee-->Astek 2%</th>
+		<th>PPH21 Ditanggung 
+		  </th>
+	  <th>PPH 21</th>
+	  <th>PPH21 ATAS THR</th>
+		<th>Total Gaji Karyawan 
+		  </th>
+	  <th>JHT Company</th>
+	  <th>JKK Company</th>
+	  <th>JKM Company</th>
+	  <th>Pesangon Accrued</th>
+	  <th>THR accrued</th>
+		<th>Total beban 
+			perusahaan</th>
+	</tr>
+	<!-- BEGIN DYNAMIC BLOCK: row -->
+	<tr> 
+		<td>{VNIK}</td>
+		<td>{VNAME}</td>
+		<td>{VBASESALARY}</td>
+		<td>{VGEO}</td>
+		<td>{VLEAVE}</td>
+		<td>{VOVERTIME}</td>
+		<td>{VTAXALLOWANCE}</td>
+		<td>{VTHR}</td>
+		<td>{VPESANGON}</td>
+		<td>{VADVANCE}</td>
+		<td>{VJAMSOSTEK}</td>
+		<td>{VPPHDITANGGUNG}</td>
+		<td>{VPPH}</td>
+		<td>{VPPH_THR}</td>
+		<td>{VTOTALGAJIKARYAWAN}</td>
+		<td>{VJHT}</td>
+		<td>{VJKK}</td>
+		<td>{VJKM}</td>
+		<td>{VPESANGONACC}</td>
+		<td>{VTHRACC}</td>
+		<td>{VTOTALBEBAN}</td>
+	</tr>
+	<!-- END DYNAMIC BLOCK: row -->
+	<tr> 
+		<td colspan="21" ></td>
+	</tr>
+	<tr> 
+		<td colspan="2">Total 
+			This Page </td>
+		<td>{VGBASESALARY}</td>
+		<td>{VGGEO}</td>
+		<td>{VGLEAVE}</td>
+		<td>{VGOVERTIME}</td>
+		<td>{VGTAXALLOWANCE}</td>
+		<td>{VGTHR}</td>
+		<td>{VGPESANGON}</td>
+		<td>{VGADVANCE}</td>
+		<td>{VGJAMSOSTEK}</td>
+		<td>{VGPPHDITANGGUNG}</td>
+		<td>{VGPPH}</td>
+		<td>{VGPPH_THR}</td>
+		<td>{VGTOTALGAJIKARYAWAN}</td>
+		<td>{VGJHT}</td>
+		<td>{VGJKK}</td>
+		<td>{VGJKM}</td>
+		<td>{VGPESANGONACC}</td>
+		<td>{VGTHRACC}</td>
+		<td>{VGTOTALBEBAN}</td>
+	</tr>
+	<tr> 
+		<td colspan="2">Grand 
+			TOTAL</td>
+		<td>{VTBASESALARY}</td>
+		<td>{VTGEO}</td>
+		<td>{VTLEAVE}</td>
+		<td>{VTOVERTIME}</td>
+		<td>{VTTAXALLOWANCE}</td>
+		<td>{VTTHR}</td>
+		<td>{VTPESANGON}</td>
+		<td>{VTADVANCE}</td>
+		<td>{VTJAMSOSTEK}</td>
+		<td>{VTPPHDITANGGUNG}</td>
+		<td>{VTPPH}</td>
+		<td>{VTPPH_THR}</td>
+		<td>{VTTOTALGAJIKARYAWAN}</td>
+		<td>{VTJHT}</td>
+		<td>{VTJKK}</td>
+		<td>{VTJKM}</td>
+		<td>{VTPESANGONACC}</td>
+		<td>{VTTHRACC}</td>
+		<td>{VTTOTALBEBAN}</td>
+	</tr>
+    <tfoot>
+    	<tr><td colspan="21"></td></tr>
+    </tfoot>
+</table>
+{PREVNEXT}
+<input type="button" value = "Print" onclick="printPage()">
+<input type="button" value = "Close" onclick="JavaScript:window.close();">
+</div>
+<!-- end Laporan_penggajian.html -->

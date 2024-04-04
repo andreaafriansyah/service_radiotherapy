@@ -1,0 +1,92 @@
+<!-- START: laporan_narkotika_psikotropika_detail.html -->
+
+<!-- BEGIN DYNAMIC BLOCK: XLSHIDE -->
+<style type="text/css">
+	#hhr ul li span {width: 150px;}
+</style>
+
+<div id="functions">
+	<ul>
+		<li><a href="#" onClick="window.print();">Print</a></li>
+		<li><a href="#" onClick="window.close();">Close</a></li>
+	</ul>
+</div>
+<!-- END DYNAMIC BLOCK: XLSHIDE -->
+
+<div id="previews">
+	<h3 class="ctr">
+		{TITLE}
+	</h1>
+	
+	<div id="hhr" class="hlf">
+		<ul>
+			<li><span>Nama Unit Layanan</span>: {RS NAME}</li>
+			<li><span>Provinsi, Kabupaten/Kota</span>: {RS PROVINSI}, {RS CITY}</li>
+			<li><span>{PERIODE}</span>: {VTGL1X} s.d. {VTGL2X}</li>
+		</ul>
+	</div>
+
+	<table width="100%" class="bdr1 pad" border="1">
+		<thead>
+			<tr>
+				<th rowspan="2">NO.</th>
+				<th rowspan="2">{KODE}</th>
+				<th rowspan="2">{NAMA}</th>
+				<th rowspan="2">{SATUAN}</th>
+				<th rowspan="2">{STOKAWAL}</th>
+				<th colspan="2">{JMLIN}</th>
+				<th colspan="3">{JMLOUT}</th>
+				<th rowspan="2">{ADJUS}</th>
+				<th rowspan="2">{STOKAKHIR}</th>
+			</tr>
+			<tr>
+				<th>{FROMPBF}</th>
+				<th>{FROMSARANA}</th>
+				<th>{FROMRESEP}</th>
+				<th>{FROMSARANA}</th>
+				<th>{MUSNAH}</th>
+				<!-- <th>{JML}</th> -->
+				<!-- <th>{NOBAP}</th> -->
+				<!-- <th>{TGLBAP}</th> -->
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr>
+				<td align="center">{VNO}</td>
+				<td align="center">{VKODE}</td>
+				<td>{VNAMA}</td>
+				<td align="center">{VSAT}</td>
+				<td align="right">{VSTOKAWAL}</td>
+				<td align="right">{VINFROMPBF}</td>
+				<td align="right">{VINFROMSAR}</td>
+				<td align="right">{VOUTFROMRES}</td>
+				<td align="right">{VOUTFROMSAR}</td>
+				<td align="right">{VJMLMUS}</td>
+				<!-- <td align="center">{VNOBAP}</td> -->
+				<!-- <td align="center">{VTGLBAP}</td> -->
+				<td align="right">{VADJUS}</td>
+				<td align="right">{VSTOKAKHIR}</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+	</table>
+	
+	<div class="tp4" id="ftr">
+        	<div class="wpr rt">
+                <div class="npm">
+                	<p align="center">
+						Apoteker Penanggung Jawab
+                        <br>  
+                        <br>  
+                        <br>  
+                        <br>  
+                        {APOTEKER}
+                        <br> 
+						SIPA : {SIPA}
+                    </p>
+                </div>
+            </div>
+        </div>
+</div>
+<!-- END: laporan_narkotika_psikotropika_detail.html -->

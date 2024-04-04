@@ -1,0 +1,82 @@
+<!-- start top_up_deposit.html -->
+
+<div class="popwrap">
+    <div class="general-container">
+    
+        <FORM METHOD="POST" action="?mod=top_up_deposit" name="frm" id="frm" class="forms">
+            <header>{Top Up Deposit Status Report}</header>
+            <div class="padding-10 form-bg">
+                <fieldset class="sxt">
+                    <div>
+                        <label class="float-fix">{Periode_Tanggal}</label>
+                        <input type="text" class="float" style="width: 80%; text-align: center;" name="tgl2" id="tgl2" size="20" maxlength="10" readonly="readonly" value="{tgl2}" /> 
+                        <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl2', 'dd-mm-y')"></span>   
+                    </div>
+                </fieldset>
+                <fieldset class="fth">
+                    <div>
+                        <label>{Ruangan}</label>
+                        {cbruang}
+                    </div>
+                </fieldset>
+                <fieldset class="fth">
+                    <div>
+                        <label>{Tipe Pasien}</label>
+                        <span>
+                            <input type="radio" name="is_penjamin" id="is_penjamin" value="all" {c_all} /> {Semua}
+                            <input type="radio" name="is_penjamin" id="is_penjamin" value="f" {c_f} /> {Umum}
+                            <input type="radio" name="is_penjamin" id="is_penjamin" value="t" {c_t} /> {Asuransi}
+                        </span>
+                    </div>
+                </fieldset>
+            </div>
+            <footer>
+                <div class="left">
+                   <input type="button" class="btn btn-default" name="button"  value="{Tutup}" onclick="window.close();" /> <!--{SAVE_TO_EXCEL}-->
+                </div>
+                <input name="tampil_button" class="btn btn-primary" type="submit"  value=" {Tampil} " >
+            </footer>
+        </FORM>
+
+        <table width="100%" class="typ1 strp">
+          <thead>
+          
+          <tr align="center"  > 
+          	<th width="1%" height="24" >No.</th>
+            <th width="5%" height="24" >{No. Mrn}</th>
+            <th width="14%">{Nama_Pasien}</th>
+            <th width="5%">{Adm_Time}</th>
+            <th width="8%">{Kode_Dokter}</th>
+            <th width="11%">{Ruangan}</th>
+            <th width="3%">{Lama Rawat}</th>
+            <th width="12%">{Korp}</th>
+            <th width="10%">{Total_Charges}</th>
+            <th width="11%">{Deposit}</th>
+            <th width="11%">{Selisih}</th>
+        	</tr>
+          </thead>
+          <!-- BEGIN DYNAMIC BLOCK: row -->
+          {header}
+          <tr > 
+          	<td>{vno}</td>
+            <td>{vmrn}</td>
+            <td>{Vnama}</td>
+            <td>{Vtgl_jam}</td>
+            <td align="center">{vid_doc}</td>
+            <td>{vruang}</td>
+            <td>{vlama}</td>
+            <td>{vkorp}</td>
+            <td align="right">{vtotal_char}</td>
+            <td align="right">{vdeposit}</td>
+            <td align="right">{vselisih}</td>
+        	</tr>
+          <!-- END DYNAMIC BLOCK: row -->
+          <tfoot>
+          	<tr><td colspan="11"></td></tr>
+          </tfoot>
+        </table>
+        
+
+    </div>
+</div>
+<!-- End top_up_deposit.html -->

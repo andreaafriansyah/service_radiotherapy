@@ -1,0 +1,293 @@
+/*/ Borders, Colors & Background / */
+.background-red {
+	background: #FF2741;
+	color: #ffffff;
+}
+.background-blue {
+	background: #232AE2;
+	color: #ffffff;
+}
+.background-green {
+	background: #56EA24;
+	color: #ffffff;
+}
+.background-orange {
+	background: #FFC427;
+	color: #ffffff;
+}
+
+.color-red {
+	color: #FF2741;
+}
+.color-blue {
+	color: #232AE2;
+}
+.color-green {
+	color: #56EA24;
+}
+.color-orange {
+	color: #FFC427;
+}
+
+
+/*/ Basic Overrides / */
+
+body, html {
+	background: #F5F7FA!important;
+}
+
+header {
+	border-bottom: 1px solid #E6E7EA!important;
+}
+
+aside {
+	background: #fff;
+	border-right: 1px solid #E6E7EA; 
+}
+
+#header {
+	background: #ffffff;
+}
+
+#ribbon {
+	background: rgba(255,255,255,.98);
+	box-shadow: 0 0 2px rgba(0,0,0,.2);
+}
+
+/*/ Tools / */
+
+.margin-12 {
+	margin: 12px;
+}
+
+.vmargin-5 {
+	margin: 5px 0;
+}
+
+.font-overflow { 
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+/*/ Components Overrides / */
+
+.login-info {
+	visibility: hidden;
+}
+
+/*/ Skin Overrides / */
+
+
+	/*/ Tables / */
+
+	.dt-toolbar {
+		background: none;
+	}
+
+/*/ Side Navigation /*/
+
+nav ul li.active a {
+	color: #1764FA!important;
+}
+
+nav ul li a:hover {
+	color: #1764FA!important;
+}
+
+/*/ Dash Counter / */
+.patient-count {
+	padding: 10px; background: #fff; box-shadow: 0 0 3px rgba(0,0,0,.1); border-radius: 3px; 
+}
+.patient-count i {
+	float: left; font-size: 18px; padding: 10px; margin: 0; text-align: center;
+}
+.patient-count span {
+	display: block;
+}
+.patient-count span.count-title {
+	font-size: 10px; text-transform: uppercase; margin-top: 5px; padding: 0 10px;
+}
+.patient-count span.count-number {
+	font-size: 25px; display: block; font-weight: bold;
+}
+
+ul.widget-listing {
+	list-style: none;
+	padding: 0;
+	margin: 0;
+}
+ul.widget-listing li {
+	overflow: hidden;
+	margin-bottom: 5px;
+}
+
+ul.widget-listing li:last-child {
+	margin-bottom: 0;
+}
+
+ul.widget-listing li a {
+	display: block;
+	overflow: hidden;
+	border: 1px solid #E5E5E5;
+	border-radius: 3px;
+	line-height: 1.6em;
+	padding: 10px;
+}
+
+ul.widget-listing li a:hover {
+	background: #F7F7F7;
+}
+
+ul.widget-listing li i {
+	float: left;
+	border-radius: 50%;
+	text-align: center;
+	padding: 10px 0;
+	margin-right: 10px;
+	font-size: 20px;
+	width: 38px;
+	height: 38px;
+}
+ul.widget-listing li span {
+	display: block;
+}
+ul.widget-listing li span.test-person {
+	display: block;
+	font-size: 14px;
+	font-weight: bold;
+	text-overflow: ellipsis;
+	overflow: hidden;
+	white-space: nowrap;
+}
+ul.widget-listing li span.test-date {
+	float: right;
+	font-size: 11px;
+	margin-left: 10px;
+}
+ul.widget-listing li span.test-name {
+	color: #333333;
+	display: block;
+	font-size: 11px;
+	text-overflow: ellipsis;
+	overflow: hidden;
+	white-space: nowrap;
+}
+
+.showall {
+	text-align: right;
+	text-transform: uppercase;
+	font-size: 10px;
+	padding: 10px 0;
+}
+
+.no-background {
+	background: #F5F7FA!important;
+}
+
+
+/* Overrides */
+/* Jarvis Widget */
+
+#header {
+	background: #FFFFFF;
+}
+
+/* Overrides */
+/* Headers */
+
+/* Jarvis Widget */
+
+/* Clear theme */
+.jarviswidget.clear {
+	border-radius: 3px; 
+	box-shadow: 0 0 3px rgba(0,0,0,.1)
+}
+
+.jarviswidget.clear > header {
+	border: none;
+	height: 55px;
+}
+
+.clear-btn,
+.jarviswidget.clear > header, 
+.jarviswidget.clear .fc-event-skin {
+	background: #ffffff;
+	color 			 : #333333;
+	text-shadow 	 : none;
+	border-top-left-radius: 3px; 
+	border-top-right-radius: 3px; 
+}
+
+.jarviswidget.clear > header > h2 {
+	font-size 	: 15px;
+	font-weight: bold;
+	padding: 10px 0 10px 2px; 
+}
+
+.jarviswidget.clear > header .widget-icon {
+	margin-top: 10px;
+	margin-right: 6px;
+	padding: 0;
+}
+
+.jarviswidget.clear > div {
+	border: none!important;
+	overflow: auto;
+	min-height: 194px;
+}
+
+
+/* Custom Menu */
+
+.side-nav {
+	padding: 10px;
+}
+
+.side-nav h6 {
+	color: #A1A1A1;
+	text-transform: uppercase;
+	font-size: 10px;
+	font-weight: normal;
+	letter-spacing: 2px;
+	padding: 0 0 0 10px; 
+	text-shadow: 0 0 1px rgba(0,0,0,.2);
+}
+
+ul.side-menu-nav {
+	list-style: none;
+	padding: 0;
+	margin: 0 10px;
+}
+
+ul.side-menu-nav li {
+	padding: 0;
+	margin: 0;
+	text-shadow: 0 0 1px rgba(0,0,0,.2)
+}
+
+ul.side-menu-nav li a {
+	display: block;
+	padding: 8px 0;
+	margin: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+ul.side-menu-nav li a i {
+	float: left;
+	padding: 3px;
+	margin-right: 10px;
+	width: 20px;
+	text-align: center;
+}
+
+/*/ tables /*/
+
+.icon-sign {
+ 	float: left; 
+ 	font-size: 22px; 
+ 	padding: 4px 0; 
+ 	margin-right: 10px;
+ }

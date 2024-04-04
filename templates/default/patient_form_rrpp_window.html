@@ -1,0 +1,143 @@
+<!-- start patient_form_rrpp_window -->
+<script type="text/javascript" src="assets/tinymce/jscripts/tiny_mce/tiny_mce.js"></script>
+<script type="text/javascript">
+	tinyMCE.init({
+		// General options
+		mode : "textareas",
+		theme : "advanced",		
+		plugins : "table",
+		width : "300",
+		height: "185",
+		
+		// use <br> on enter
+		forced_root_block : false,
+		force_br_newlines : true,
+		force_p_newlines : false,
+
+		plugins : "pagebreak,style,layer,table,save,advhr,advimage,advlink,emotions,iespell,inlinepopups,insertdatetime,preview,media,searchreplace,print,contextmenu,paste,directionality,fullscreen,noneditable,visualchars,nonbreaking,xhtmlxtras,template,wordcount,advlist,autosave",
+
+		// Theme options
+		theme_advanced_buttons1 : "bold,italic,underline,strikethrough,|,justifyleft,justifycenter,justifyright,justifyfull,|,outdent,indent,blockquote,|,formatselect,fontselect,fontsizeselect,|",
+		theme_advanced_buttons2 : "undo,redo,|,insertdate,inserttime,|,forecolor,backcolor,|,tablecontrols,|,hr,removeformat,visualaid,|,sub,sup,|,cleanup,code,|,preview,fullscreen",
+		theme_advanced_buttons3 : "",
+		//theme_advanced_buttons4 : "",
+		theme_advanced_toolbar_location : "top",
+		theme_advanced_toolbar_align : "left",
+		theme_advanced_statusbar_location : "bottom",
+		theme_advanced_resizing : true,
+
+		// Example content CSS (should be your site CSS)
+		content_css : "css/content.css",
+		
+		// Drop lists for link/image/media/template dialogs
+		template_external_list_url : "lists/template_list.js",
+		external_link_list_url : "lists/link_list.js",
+		external_image_list_url : "lists/image_list.js",
+		media_external_list_url : "lists/media_list.js",
+
+		// Style formats
+		style_formats : [
+			{title : 'Bold text', inline : 'b'},
+			{title : 'Red text', inline : 'span', styles : {color : '#ff0000'}},
+			{title : 'Red header', block : 'h1', styles : {color : '#ff0000'}},
+			{title : 'Table styles'},
+		],
+
+		// Replace values for the template plugin
+		template_replace_values : {
+			username : "Some User",
+			staffid : "991234"
+		}
+	});
+</script>
+<!-- /TinyMCE -->
+
+
+<SCRIPT LANGUAGE="JavaScript">
+function disable_form(frm)
+{		
+		alert('Anda Tidak Bisa Input Data Untuk Registrasi Pasien yang Lalu !');
+		frm.save.disabled=true;
+}
+
+</SCRIPT>
+
+<!--body {DISABLE}-->
+<form name="frm" id="frm" method="post" action="?mod=patient_ops_actadd_r2pp" enctype="multipart/form-data">
+<input type="hidden" name="regpid" value="{REGPID}">
+<input type="hidden" name="pid" value="{PID}">
+<input type="hidden" name="rrppid" value="{RRPID}">
+<div class="tableInfo" style="margin:0;">{RESUME_MEDIS}</div>
+<table width="100%">
+	{ERRMSG}
+	<tr>
+    	<td style="padding: 0;">
+        	<!-- B: Input Diagnosa -->
+            <table width="100%">
+                <tr>
+                  <td class="label">Doctor</td>
+                  <td>{VDOCTOR}</td>
+                </tr>
+                <tr> 
+                    <td class="label">Anamnesa</td>
+                    <td><textarea name="anamnesa" cols="60" rows="5" style="width: 100%">{ANAMNESA}</textarea><input type="button"  value="{Lihat_Catatan_Perkembangan}" onClick="NewWindow('?mod=lihat_catper_dokter&cmd=select_catper&regpid={REGPID}&pid={PID}&{SID}','lihat_catper_dok',1208,768,'yes');"></td>
+                </tr>
+                <tr>
+                    <td class="label">{Riwayat_Penyakit}</td>
+                    <td><textarea name="riwayat" cols="60" rows="5" style="width: 100%">{RIWAYAT}</textarea></td>
+                </tr>
+                <tr> 
+                    <td class="label">{Pemeriksaan_Fisik}</td>
+                    <td><textarea name="keadaan"   cols="60" rows="10" style="width: 100%">{KEADAAN}</textarea></td>
+                </tr>
+                <tr style="display: none;"> 
+                    <td class="label">{Pengobatan}</td>
+                    <td><textarea name="pengobatan"   cols="60" rows="10" style="width: 100%">{PENGOBATAN}</textarea></td>
+                </tr>
+                <tr> 
+                    <td class="label">{Laboratorium}</td>
+                    <td><textarea name="lab" cols="60" rows="5" style="width: 100%">{LAB}</textarea></td>
+                </tr>
+                <tr> 
+                    <td class="label">{Radiologi}</td>
+                    <td><textarea name="radiologi" cols="60" rows="5" style="width: 100%">{RADIOLOGI}</textarea></td>
+                </tr>
+                <tr> 
+                    <td class="label">Therapy</td>
+                    <td><textarea name="terapi" cols="60" rows="5" style="width: 100%">{TERAPI}</textarea></td>
+                </tr>
+                <tr>
+                  <td class="label">Diagnosa Awal</td>
+                  <td>{VDIAGAWAL}</td>
+                </tr>
+                <tr> 
+                    <td width="20%" class="label">{Diagnosa_Akhir}</td>
+                    <td>{XDIAG}</td>
+                </tr>    
+                <tr> 
+                    <td width="20%" class="label">{Tindakan_Yang_Dilakukan}</td>
+                    <td><textarea name="tindakan" cols="60" rows="5" style="width: 100%">{TINDAKAN}</textarea></td>
+                </tr>           
+                <tr> 
+                    <td class="label">{Pembedahan}</td>
+                    <td><textarea name="pembedahan" cols="60" rows="5" style="width: 100%">{PEMBEDAHAN}</textarea></td>
+                </tr>
+                
+                <tr> 
+                    <td class="label">{Konsultasi}</td>
+                    <td><textarea name="konsultasi" cols="60" rows="5" style="width: 100%">{KONSULTASI}</textarea></td>
+                </tr>
+                <tr> 
+                    <td class="label">Follow Up</td>
+                    <td><textarea name="followup" cols="60" rows="5" style="width: 100%">{FOLLOWUP}</textarea></td>
+                </tr>
+            </table>            
+       	<!-- E: Input Diagnosa -->        </td>
+    </tr>
+</table>
+
+<input name="save" type="submit"  value="{Simpan}">
+</form>
+
+
+<!-- end patient_form_rrpp_window -->

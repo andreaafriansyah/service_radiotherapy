@@ -1,0 +1,68 @@
+<!-- start view_progress_complain.html --> 
+<h1>{TITLE}</h1>
+
+<form action="?mod=extra_app_popup&cmd=act_response&menu={VMENU}&mode={VMODE}&tiid={TIID}&cssid={CSSID}&{SID}" name="addform" method="post" >
+<table width="100%"    >
+
+    <tr valign="top"> 
+        <td class="label" width="120">{DATE}</td>
+        <td >{VDATE}</td>
+    </tr>
+    <tr valign="top"> 
+        <td class="label">{USER}</td>
+        <td>{VUSER}</td>
+    </tr>
+    <tr valign="top"> 
+        <td class="label">{FLOOR}</td>
+        <td>{VFLOOR}</td>
+    </tr>
+    <tr valign="top"> 
+        <td class="label">{LOCATION}</td>
+        <td>{VLOCATION}</td>
+    </tr>
+    <tr valign="top"> 
+        <td class="label">{CITO}</td>
+        <td>{VCITO}</td>
+    </tr>
+    <tr valign="top" {DISPLAYTYPE}> 
+        <td class="label">{TYPE}</td>
+        <td>{VTYPE}</td>
+    </tr>
+    <tr valign="top"> 
+        <td class="label">{COMPLAIN TYPE}</td>
+        <td>{VCOMPLAINTYPE}</td>
+    </tr>
+    <tr valign="top"> 
+        <td class="label">{COMPLAIN DESCRIPTION}</td>
+        <td>{VCOMPLAINDESCRIPTION}</td>
+    </tr>
+    <tr valign="top" {DISPVERIFY}> 
+        <td class="label">{STATUSVERIFY}</td>
+        <td>{VSTATUSVERIFY}</td>
+    </tr>
+    <tr valign="top" {DISPVERIFY}> 
+        <td class="label">{RESPONSEVERIFY}</td>
+        <td>{VRESPONSEVERIFY}</td>
+    </tr>
+    <tr valign="top" {DISPVERIFY}> 
+        <td class="label">{PICVERIFY}</td>
+        <td>{VPICVERIFY}</td>
+    </tr>
+    <tr valign="top" {DISPSTATUS}> 
+        <td class="label">{STATUS}</td>
+        <td>{VSTATUS}</td>
+    </tr>
+    <tr valign="top" {DISPSTATUS}> 
+        <td class="label">{RESPONSE}</td>
+        <td>{VRESPONSE}</td>
+    </tr>
+    <tr valign="top" {DISPSTATUS}> 
+        <td class="label">{PIC}</td>
+        <td>{VPIC}</td>
+    </tr>
+
+</table>
+{BTNAKSI}
+<input name="batal" type="button" id="batal" value="{TUTUP}"  onClick="window.close();">
+</form>
+<!-- end view_progress_complain.html -->

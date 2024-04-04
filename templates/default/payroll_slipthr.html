@@ -1,0 +1,32 @@
+<!-- start slipthr.html -->
+
+Slip THR Bulan {VBULAN} {VTAHUN}
+
+<table width="80%">
+  <tr> 
+    <td width="10%">NIK</td>
+    <td width="22%">Name</td>
+    <td width="19%">THR</td>
+    <td width="25%">PPH Atas 
+        THR</td>
+    <td width="24%">THR Yang 
+        Dibayarkan</td>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr bgcolor="#EAEAEA"> 
+    <td>{VNIK}</td>
+    <td>{VNAME}</td>
+    <td>{VTHR}</td>
+    <td>{VPPHATASBONUS}</td>
+    <td>{VBAYAR}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+</table>
+
+
+    <input type="button" name="Button" value="Print" onClick="parent['printable'].focus();parent['printable'].print();">
+    <input type="button" name="Button" value="Close" onClick="window.close();">
+
+<iframe name="printable" src="?mod=payroll_slipgaji_popup&cmd=detail_slipgaji_thr&print=yes&pid={PID}&bulan={BULAN}&tahun={TAHUN}" height="1" width="1">
+
+<!-- end slipthr.html -->

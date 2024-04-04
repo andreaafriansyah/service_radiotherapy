@@ -1,0 +1,198 @@
+<!-- start medical_depot_stock_detil.html -->
+
+<!-- BEGIN DYNAMIC BLOCK: html -->
+<script language="javascript">
+function check_order()
+{
+  obj1=MWJ_findObj('amprah');
+  obj2=MWJ_findObj('pr');
+  if(obj1.checked && obj2.checked)
+   {window.location.replace('?mod={VMOD}&cmd=stock_detail&amprah=amprah&is_pr=pr&{SID}&from={VFROM}');}
+  else if (obj1.checked)
+   {window.location.replace('?mod={VMOD}&cmd=stock_detail&amprah=amprah&is_pr=&{SID}&from={VFROM}');}   
+  else if (obj2.checked)  
+  {window.location.replace('?mod={VMOD}&cmd=stock_detail&amprah=&is_pr=pr&{SID}&from={VFROM}');}   
+  else
+  { obj1.checked;
+    window.location.replace('?mod={VMOD}&cmd=stock_detail&amprah=amprah&is_pr=&{SID}&from={VFROM}');
+  }
+   
+}
+</script>
+
+<Script language="javascript">
+function mycheck(frm)
+{
+  if (!checkBlank(frm.kode_gk)) return false;
+
+  if (!checkBlank(frm.gol)) return false;
+
+  if ((frm.kel_brg.value=='') && (frm.coaid.value=='') && (frm.gol.value=='')) 
+  {
+    alert('Minimal salah satu dari COA Inventory atau Golongan Barang harus diisi!');
+    return false;
+  }
+  return true;
+}
+</script>
+
+<div class="general-container">
+
+    <!-- BEGIN DYNAMIC BLOCK: xlshide -->
+    <form action="" method="GET" id="frm1" name="frm1" class="forms">
+        <header>{TITLE} {VGUDANG}</header>
+        <input type="hidden" name="mod" value="{VMOD}" />
+        <input type="hidden" name="cmd" value="stock_detail" />
+        <input type="hidden" name="from" value="{VFROM}" />
+        <input type="hidden" name="xls" value="" />
+        <input type="hidden" name="tampil" id="tampil" />
+        <div class="padding-10 form-bg">
+            <fieldset class="fth">
+                <div>
+                    <label class="float-fix">{tanggal}</label>
+                    <input class="float" style="width: 30%;" type="text" name="tgl1" id="tgl1" size="11" maxlength="10" value="{tgl1}" readonly="readonly" />
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span> 
+                    <span class="float" style="margin: 5px 10px;">S/D</span>
+                    <input class="float" style="width: 30%;" type="text" name="tgl2" id="tgl2" size="11" maxlength="10" value="{tgl2}" readonly="readonly" />
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl2', 'dd-mm-y')"></span> 
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{ruangan} </label>
+                    {combo_ruangan}
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{barang}</label>
+                    <input type="text" name="brg" value="{brg}" />
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{golongan}</label>
+                    {combo_golongan}
+                </div>
+            </fieldset>
+            <div class="clear-fix clear"></div>
+            <fieldset class="egt">
+                <div>
+                    <label>{KODE}</label>
+                    <input type="text" name="kodebrg" value="{kodebrg}" />
+                </div>
+            </fieldset>
+            <fieldset class="thd">
+                <div>
+                    <label>{Coa Inv}</label>
+                    {CBCOA}
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>{gol}</label>
+                    {cmbGol}
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{Material Group}</label>
+                    {CBMATERIAL}
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>Gunakan data H-1</label>
+                    {H1}
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <div class="left">
+                <input class="btn btn-default" type="button" value="simpan ke excel" onclick="frm1.xls.value='yes';frm1.tampil.value='yes';if (mycheck(frm1)) { frm1.submit(); }" />
+            </div>
+            <input class="btn btn-primary" type="button" value="cari" name="search" onclick="frm1.xls.value='';frm1.tampil.value='yes';if (mycheck(frm1)) { frm1.submit(); }" />
+        </footer> 
+    </form>
+    <!-- END DYNAMIC BLOCK: xlshide -->
+    <!-- END DYNAMIC BLOCK: html -->
+
+    <table  width="1800" id="mainTable" class="typ1">
+
+      <thead align="center"> 
+          <th >{KODE}</th>
+            <th width="16%">{ITEM}</th>
+            <th width="8%">{GOL}</th>
+            <th>{KODE_GOLONGAN}</th>
+            <th>Material Group</th>
+            <th width="8%">{NAMA_GOLONGAN}</th>
+            <th>{KOMODITI}</th>
+            <th>{SAT}</th>
+            <th>WACC</th>
+            <th>{MIN}</th>
+            <th width="60">{AWAL}</th>
+            <th>{AWALAMOUNT}</th>
+            <th width="60">{IN}</th>
+            <th>{INAMOUNT}</th>
+            <th width="60">{OUT}</th>
+            <th>{OUTAMOUNT}</th>
+            <th width="60">{ADJ}</th>
+            <th>{ADJAMOUNT}</th>
+            <th width="60">{AKHIR}</th>
+            <th>AMOUNT</th>
+            <th>{FUNGSI}</th>
+      </thead>
+      <tbody>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+      <tr align="center"> 
+        <td align="center">{VKODE}</td>
+        <td align="left">{VITEM}</td>
+        <td align="left">{VGOL}</td>
+        <td align="left">{VKODE_GOLONGAN}</td>
+        <td align="left">{VMATERIAL}</td>
+        <td align="left">{VNAMA_GOLONGAN}</td>
+        <td align="center">{VKOMODITI}</td>
+        <td align="center">{VSAT}</td>
+        <td align="right">{VWACC}</td>
+        <td align="right">{VMIN}</td>
+        <td align="right" class="green">{VAWAL}</td>
+        <td align="right">{VAWALAMOUNT}</td>
+        <td align="right" class="green">{VIN}</td>
+        <td align="right">{VINAMOUNT}</td>
+        <td align="right" class="green">{VOUT}</td>
+        <td align="right">{VOUTAMOUNT}</td>
+        <td align="right" class="green">{VADJ}</td>
+        <td align="right">{VADJAMOUNT}</td>
+        <td align="right" class="green">{VAKHIR}</td>
+        <td align="right">{VAMOUNT}</td>
+        <td align="center">{VFUNGSI}</td>
+      </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+    </tbody>
+    <tfoot style="display:{TVT}">
+      <tr>
+        <td align="right" colspan="8"><strong>Total All Page</strong></td>
+        <td align="right"><!--{TVWACC}--></td>
+        <td align="right"><!--{TVMIN}--></td>
+        <td align="right"><!--{TVAWAL}--></td>
+        <td align="right">{TVAWALAMOUNT}</td>
+        <td align="right"><!--{TVIN}--></td>
+        <td align="right">{TVINAMOUNT}</td>
+        <td align="right"><!--{TVOUT}--></td>
+        <td align="right">{TVOUTAMOUNT}</td>
+        <td align="right"><!--{TVADJ}--></td>
+        <td align="right">{TVADJAMOUNT}</td>
+        <td align="right"><!--{TVAKHIR}--></td>
+        <td align="right">{TVAMOUNT}</td>
+        <td>&nbsp;</td>
+      </tr>
+    </tfoot>
+    </table>
+    <table width="100%" class="typ1">
+        <tfoot><tr><td class="paging">{PREVNEXT}</td></tr></tfoot>
+    </table>
+</div>
+<script>
+if(typeof tableScroll == 'function'){tableScroll('mainTable');}
+</script>
+<!-- end  medical_depot_stock_detil.html-->

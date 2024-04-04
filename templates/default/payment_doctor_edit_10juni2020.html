@@ -1,0 +1,1769 @@
+<!-- start payment_doctor_edit.html -->
+<link rel="stylesheet" href="assets/autocomplete_cp/css/jquery.ui.all_cp.css">
+<script type="text/javascript" src="assets/scripts/jquery.json-2.2.js"></script>
+<script src="assets/autocomplete_cp/js/jquery.ui.core_cp.js"></script>
+<script src="assets/autocomplete_cp/js/jquery.ui.widget_cp.js"></script>
+<script src="assets/autocomplete_cp/js/jquery.ui.button_cp.js"></script>
+<script src="assets/autocomplete_cp/js/jquery.ui.position_cp.js"></script>
+<script src="assets/autocomplete_cp/js/jquery.ui.autocomplete_cp.js"></script>
+<style>
+.ui-combobox {
+	position: relative;
+	display: inline-block;
+}
+.ui-combobox-toggle {
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	margin-left: -1px;
+	padding: 0;
+	/* adjust styles for IE 6/7 */
+	*height: 1.7em;
+	*top: 0.1em;
+}
+.ui-combobox-input {
+	margin: 0;
+	padding: 0.3em;
+}
+</style>
+<script>
+
+(function( $ ) {
+	$.widget( "ui.combobox", {
+		_create: function() {
+			var input,
+				self = this,
+				select = this.element.hide(),
+				selected = select.children( ":selected" ),
+				value = selected.val() ? selected.text() : "",
+				wrapper = this.wrapper = $( "<span>" )
+					.addClass( "ui-combobox" )
+					.insertAfter( select );
+
+			input = $( "<input size='50'>" )
+                .attr( "title", "Silakan ketik nama penjamin yang dicari !" )
+				.appendTo( wrapper )
+				.val( value )
+				.addClass( "ui-state-default ui-combobox-input" )
+				.autocomplete({
+					delay: 0,
+					minLength: 0,
+					source: function( request, response ) {
+						var matcher = new RegExp( $.ui.autocomplete.escapeRegex(request.term), "i" );
+						response( select.children( "option" ).map(function() {
+							var text = $( this ).text();
+							if ( this.value && ( !request.term || matcher.test(text) ) )
+								return {
+									label: text.replace(
+										new RegExp(
+											"(?![^&;]+;)(?!<[^<>]*)(" +
+											$.ui.autocomplete.escapeRegex(request.term) +
+											")(?![^<>]*>)(?![^&;]+;)", "gi"
+										), "<font style='font-size: 1em; font-weight:bold;'>$1</font>" ),
+									value: text,
+									option: this
+								};
+						}) );
+					},
+					select: function( event, ui ) {
+						ui.item.option.selected = true;
+						self._trigger( "selected", event, {
+							item: ui.item.option
+						});
+                        //alert('cek');
+                        changeDoctor(frm1); // apabila pilihan sudah di pilih maka panggil fungsi _reload();
+					},
+					change: function( event, ui ) {
+						if ( !ui.item ) {
+							var matcher = new RegExp( "^" + $.ui.autocomplete.escapeRegex( $(this).val() ) + "$", "i" ),
+								valid = false;
+							select.children( "option" ).each(function() {
+								if ( $( this ).text().match( matcher ) ) {
+									this.selected = valid = true;
+                                    changeDoctor(frm1);//ketika change, dia reload
+									return false;
+								}
+							});
+							if ( !valid ) {
+								// remove invalid value, as it didn't match anything
+								$( this ).val( "" );
+								select.val( "" );
+								input.data( "autocomplete" ).term = "";
+								return false;
+							}
+						}
+					}
+				})
+				.addClass( "ui-widget ui-widget-content ui-corner-left" );
+
+			input.data( "autocomplete" )._renderItem = function( ul, item ) {
+				return $( "<li></li>" )
+					.data( "item.autocomplete", item )
+					.append( "<a>" + item.label + "</a>" )
+					.appendTo( ul );
+			};
+
+			$( "<a>" )
+				.attr( "tabIndex", -1 )
+				.attr( "title", "Show All Items" )
+				.appendTo( wrapper )
+				.button({
+					icons: {
+						primary: "ui-icon-triangle-1-s"
+					},
+					text: false
+				})
+				.removeClass( "ui-corner-all" )
+				.addClass( "ui-corner-right ui-combobox-toggle" )
+				.click(function() {
+					// close if already visible
+					if ( input.autocomplete( "widget" ).is( ":visible" ) ) {
+						input.autocomplete( "close" );
+						return;
+					}
+
+					// work around a bug (likely same cause as #5265)
+					$( this ).blur();
+
+					// pass empty string as value to search for, displaying all results
+					input.autocomplete( "search", "" );
+					input.focus();
+				});
+		},
+
+		destroy: function() {
+			this.wrapper.remove();
+			this.element.show();
+			$.Widget.prototype.destroy.call( this );
+            changeDoctor(frm1);//tes
+		}
+	});
+    
+})( jQuery );
+
+$(function() {
+	// $( "#doc_id" ).combobox();
+	$( "#toggle" ).click(function() {
+		$( "#combobox" ).toggle();
+        changeDoctor(frm1);
+	});
+});
+
+
+</script>
+{MSG}
+<script language="javascript">
+function add_sj(tid_tpo){
+	var frm= GetObjectByName('frm1');
+	frm.tid_tpo.value=tid_tpo;
+	frm.action="?mod={MOD}&cmd=input_payment&__submenu=6&{SID}"
+	//frm.payment_coaid_amount.value = restoreMoneyValue(frm.payment_coaid_amount);
+	//frm.payment_hutang_amount.value = restoreMoneyValue(frm.payment_hutang_amount);
+	frm.submit();
+}
+
+function changeBank(frm)
+{
+	window.location.replace('?mod=doctor_ap&cmd=input_payment&bank_id='+frm.bank_id.value+'&doc_id='+frm.doc_id.value+'&cbidate='+frm.cbidate.value+'&sdate='+frm.sdate.value+'&edate='+frm.edate.value+'&norek='+frm.norek.value+'&__submenu=6&{SID}');
+}
+
+function changeDoctor(frm)
+{
+	window.location.replace('?mod=doctor_ap&cmd=input_payment&bank_id='+frm.bank_id.value+'&doc_id='+frm.doc_id.value+'&cbidate='+frm.cbidate.value+'&sdate='+frm.sdate.value+'&edate='+frm.edate.value+'&__submenu=6&{SID}');
+}
+
+function changeList(frm)
+{
+	window.location.replace('?mod=doctor_ap&cmd=input_payment&bank_id='+frm.bank_id.value+'&doc_id='+frm.doc_id.value+'&cbidate='+frm.cbidate.value+'&sdate='+frm.sdate.value+'&edate='+frm.edate.value+'&tahun_pajak='+frm.tahun_pajak.value+'&__submenu=6&{SID}');
+}
+
+function do_submit_form(frm)
+{	
+	var total_all = restoreMoneyValueFloat(frm.totpayall);
+	
+	var guaranteefee = frm.guarantee_fee.value;
+		
+	if (!checkBlankText(frm.paycode)) return false;
+	if (!checkBlankText(frm.invcode)) return false;
+	if (!checkBlankText(frm.cbidate)) return false;
+	if (!checkBlankText(frm.payment_type)) return false;
+	//if (!checkBlankText(frm.cbinote)) return false;
+	if (!checkBlankText(frm.coaid_bank)) return false;  
+    if (!checkBlankText(frm.bank_id)) return false;
+		
+	if(total_all <= 0) 
+	{	
+		alert('Total Payment Tidak Boleh Nol atau Minus!!');
+		return false;
+	}	
+	
+	if(guaranteefee > total_all)
+	{
+		if (!confirm('Total Pembayaran AP Dokter lebih kecil dari Gurantee Fee (Total: '+total_all+', Guarantee Fee: '+guaranteefee+'). Apakah anda akan tetap melanjutkan ?')) 
+		{		
+			return false;
+		}
+	}
+	
+	if (confirm('Save Data ?')) 
+	{		
+		restoreMoneyValueFloat_Multi(frm.pay);
+		restoreMoneyValueFloat_Multi(frm.pay2);		
+		restoreMoneyValueFloat_Multi(frm.pot_60);		
+		
+		pdb_1 = document.getElementById('paydb[-1]');	pdb_1.value = restoreMoneyValueFloat(pdb_1);
+		pdb_2 = document.getElementById('paydb[-2]');	pdb_2.value = restoreMoneyValueFloat(pdb_2);
+		pdb_3 = document.getElementById('paydb[-3]');	pdb_3.value = restoreMoneyValueFloat(pdb_3);
+		pdb_4 = document.getElementById('paydb[-4]');	pdb_4.value = restoreMoneyValueFloat(pdb_4);
+		pdb_5 = document.getElementById('paydb[-5]');	pdb_5.value = restoreMoneyValueFloat(pdb_5);
+		
+		pcr_1 = document.getElementById('paycr[-1]');	pcr_1.value = restoreMoneyValueFloat(pcr_1);
+		pcr_2 = document.getElementById('paycr[-2]');	pcr_2.value = restoreMoneyValueFloat(pcr_2);
+		pcr_3 = document.getElementById('paycr[-3]');	pcr_3.value = restoreMoneyValueFloat(pcr_3);
+		pcr_4 = document.getElementById('paycr[-4]');	pcr_4.value = restoreMoneyValueFloat(pcr_4);
+		pcr_5 = document.getElementById('paycr[-5]');	pcr_5.value = restoreMoneyValueFloat(pcr_5);
+    
+		pdb_ap_1 = document.getElementById('paydb_ap[-1]'); pdb_ap_1.value = restoreMoneyValueFloat(pdb_ap_1);
+		pdb_ap_2 = document.getElementById('paydb_ap[-2]'); pdb_ap_2.value = restoreMoneyValueFloat(pdb_ap_2);
+		pdb_ap_3 = document.getElementById('paydb_ap[-3]'); pdb_ap_3.value = restoreMoneyValueFloat(pdb_ap_3);
+		pdb_ap_4 = document.getElementById('paydb_ap[-4]'); pdb_ap_4.value = restoreMoneyValueFloat(pdb_ap_4);
+		pdb_ap_5 = document.getElementById('paydb_ap[-5]'); pdb_ap_5.value = restoreMoneyValueFloat(pdb_ap_5);
+		pdb_ap_6 = document.getElementById('paydb_ap[-6]'); pdb_ap_6.value = restoreMoneyValueFloat(pdb_ap_6);
+		pdb_ap_7 = document.getElementById('paydb_ap[-7]'); pdb_ap_7.value = restoreMoneyValueFloat(pdb_ap_7);
+		pdb_ap_8 = document.getElementById('paydb_ap[-8]'); pdb_ap_8.value = restoreMoneyValueFloat(pdb_ap_8);
+		pdb_ap_9 = document.getElementById('paydb_ap[-9]'); pdb_ap_9.value = restoreMoneyValueFloat(pdb_ap_9);
+		pdb_ap_10 = document.getElementById('paydb_ap[-10]'); pdb_ap_10.value = restoreMoneyValueFloat(pdb_ap_10);
+		
+		pcr_ap_1 = document.getElementById('paycr_ap[-1]'); pcr_ap_1.value = restoreMoneyValueFloat(pcr_ap_1);
+		pcr_ap_2 = document.getElementById('paycr_ap[-2]'); pcr_ap_2.value = restoreMoneyValueFloat(pcr_ap_2);
+		pcr_ap_3 = document.getElementById('paycr_ap[-3]'); pcr_ap_3.value = restoreMoneyValueFloat(pcr_ap_3);
+		pcr_ap_4 = document.getElementById('paycr_ap[-4]'); pcr_ap_4.value = restoreMoneyValueFloat(pcr_ap_4);
+		pcr_ap_5 = document.getElementById('paycr_ap[-5]'); pcr_ap_5.value = restoreMoneyValueFloat(pcr_ap_5);
+		pcr_ap_6 = document.getElementById('paycr_ap[-6]'); pcr_ap_6.value = restoreMoneyValueFloat(pcr_ap_6);
+		pcr_ap_7 = document.getElementById('paycr_ap[-7]'); pcr_ap_7.value = restoreMoneyValueFloat(pcr_ap_7);
+		pcr_ap_8 = document.getElementById('paycr_ap[-8]'); pcr_ap_8.value = restoreMoneyValueFloat(pcr_ap_8);
+		pcr_ap_9 = document.getElementById('paycr_ap[-9]'); pcr_ap_9.value = restoreMoneyValueFloat(pcr_ap_9);
+		pcr_ap_10 = document.getElementById('paycr_ap[-10]'); pcr_ap_10.value = restoreMoneyValueFloat(pcr_ap_10);
+
+		frm.gross_addless.value = restoreMoneyValueFloat(frm.gross_addless);    		
+		frm.pph.value = restoreMoneyValueFloat(frm.pph);
+		frm.pot_cc.value = restoreMoneyValueFloat(frm.pot_cc);
+		frm.keskar.value = restoreMoneyValueFloat(frm.keskar);
+		frm.pot.value = restoreMoneyValueFloat(frm.pot);
+		frm.tot_hutang.value = restoreMoneyValueFloat(frm.tot_hutang);
+		frm.totpayall.value = restoreMoneyValueFloat(frm.totpayall);
+		frm.totpaydb_ap.value = restoreMoneyValueFloat(frm.totpaydb_ap);
+		frm.totpaycr_ap.value = restoreMoneyValueFloat(frm.totpaycr_ap);
+		frm.totpayap_all.value = restoreMoneyValueFloat(frm.totpayap_all);
+		frm.settle_ambil_cash.value = restoreMoneyValueFloat(frm.settle_ambil_cash);
+		frm.gi.value = restoreMoneyValueFloat(frm.gi);
+		frm.prev_payment.value = restoreMoneyValueFloat(frm.prev_payment);
+		frm.pot_gi.value = restoreMoneyValueFloat(frm.pot_gi);
+		//frm.totranap.value = restoreMoneyValueFloat(frm.totranap);
+		//frm.totrajal.value = restoreMoneyValueFloat(frm.totrajal);
+    
+		//check total semua
+		if(document.getElementById('totpayall').value<=0)
+		{ 
+			alert('Total Payment tidak boleh minus atau 0, harap sesuaikan nilai Add/Less A/P');
+			return false;
+		}
+		frm.submit();
+	}
+}
+
+function auto_value (sisa,obj)
+{
+	//obj.value = sisa;
+	obj.value = float2FormatMoney (sisa);
+	//obj.value = entryFormatMoneyFloat(obj);
+	//obj.value = float2FormatMoney(this.value);
+}
+
+function calculate(sisa,obj, obj_check,obj_pot_cc)
+{
+    if (restoreMoneyValueFloat(obj) > sisa && obj_check.checked)
+	{
+		alert ("Jumlah Yang akan dibayarkan melebihi jumlah sisa pembayaran..");
+		obj.value=0;
+	}
+	
+	var frm;
+	var tot=0;
+	var tot_pot_cc=0;
+    var total_gross = 0;
+	frm=document.frm1;
+	if (frm.pay && frm.pay.name) 
+	{
+ 		//tot = restoreMoneyValue(frm.pay);
+		//tot = restoreMoneyValueFloat(frm.pay) * frm.curr.value;
+		//frm.pay2.value=float2FormatMoney(restoreMoneyValueFloat(frm.pay) * (frm.curr.value));
+		tot = restoreMoneyValueFloat(frm.pay) * 1;
+		frm.pay2.value=float2FormatMoney(restoreMoneyValueFloat(frm.pay) * 1);
+		//entryFormatMoney(frm.pay2); 			
+	}
+	else if (frm.pay) 
+	for (var i=0; i<frm.pay.length; i++)
+	{			
+		//tot += restoreMoneyValue(frm.pay[i]);
+		//alert(frm.curr[i].value);
+		//alert(frm.NILAI_POT_CC[i].value);
+		frm.pay2[i].value= float2FormatMoney(restoreMoneyValueFloat(frm.pay[i]) * 1);
+		//entryFormatMoney(frm.pay2[i]);
+		tot += restoreMoneyValueFloat(frm.pay[i]) * 1;		
+		tot_pot_cc += frm.NILAI_POT_CC[i].value * 1;
+	}
+
+    $("input[name=grossval_name]").each(function(idx,val){
+        id = $(this).attr('id');
+        
+        if( $('input[name=include['+id+']]').is(':checked'))
+        {
+          //alert('total_gross='+total_gross+' val='+parseInt($(this).val()));
+          // total_gross += parseInt($(this).val());
+          total_gross += parseFloat($(this).val());
+        }
+      });
+    
+    $('#tot_gross').val(total_gross);  
+
+
+	frm.totpay.value=float2FormatMoney(Math.round(tot));
+	frm.pot_cc.value=float2FormatMoney(Math.round(tot_pot_cc));
+	
+	//alert(tot_pot_cc);
+	//entryFormatMoney(frm.totpay);
+	calculate_gross_income();
+	// NGITUNG otomatis field pph
+	//calculate_pph();
+
+	// NGITUNG otomatis field totpayall
+	//calculate_total_all();
+  //setTimeout("calculate_total_all();",10000);
+}
+
+function calculate_gross_income(from)
+{
+  var total_gross = 0;
+  var total_addless_db = restoreMoneyValueFloat(document.getElementById('totpaydb_ap'));
+  var total_addless_cr = restoreMoneyValueFloat(document.getElementById('totpaycr_ap'));
+  var totpaydb_ap_rad  = restoreMoneyValueFloat(document.getElementById('totpaydb_ap_rad'));
+  var totpaydb_ap_rad  = restoreMoneyValueFloat(document.getElementById('totpaycr_ap_rad'));
+  var totpaydb_ap_lab  = restoreMoneyValueFloat(document.getElementById('totpaydb_ap_lab'));
+  var totpaycr_ap_lab  = restoreMoneyValueFloat(document.getElementById('totpaycr_ap_lab'));
+  var totpaydb_ap_med  = restoreMoneyValueFloat(document.getElementById('totpaydb_ap_med'));
+  var totpaycr_ap_med  = restoreMoneyValueFloat(document.getElementById('totpaycr_ap_med'));
+  var gross_addless_ap = restoreMoneyValueFloat(document.getElementById('gross_addless'));
+  var totpay           = restoreMoneyValueFloat(document.getElementById('totpay'));
+  var gi               = restoreMoneyValueFloat(document.getElementById('gi'));
+  var guarantee_fee    = $('#guarantee_fee').val();
+  var totpayap_all 	   = restoreMoneyValueFloat(document.getElementById('totpayap_all'));
+  var tot_gross_bill   = restoreMoneyValueFloat(document.getElementById('tot_gross'));
+  var nominal_gi	   = 0;
+  var prev_payment 	   = restoreMoneyValueFloat(document.getElementById('prev_payment'));
+  var pot_gi 	   = restoreMoneyValueFloat(document.getElementById('pot_gi'));
+ 	
+  var total_addless_ap = (total_addless_db - total_addless_cr);// + (totpaydb_ap_rad - totpaydb_ap_rad) + (totpaydb_ap_lab - totpaycr_ap_lab) + (totpaydb_ap_med - totpaycr_ap_med);
+  $("input[name=grossval_name]").each(function(idx,val){
+    id = $(this).attr('id');
+    
+    //if( $('input[name=include['+id+']]').attr('checked') == true )
+    //{
+      //alert('total_gross='+total_gross+' val='+parseInt($(this).val()));
+      // total_gross += parseInt($(this).val());
+      total_gross += parseFloat($(this).val());
+    //}
+  });
+
+  total_gross += total_addless_ap;
+	
+  //alert('total_gross final='+total_gross);
+
+  //jika GI diketik manual maka gunakan nilai tersebut, jika tidak maka lakukan kalkulasi utk mendapatkan nominal GI
+  // if(from=='gi' || $('#cbiid').val()!='0'){
+  if(from=='gi' || ($('#cbiid').val() != '0' && '{vgi}' == 0)){
+    //if(parseFloat(totpayap_all) > total_gross )
+    total_gross += parseInt(gi); //dikomen, membingungkan proses penentuan gross bulan2 sebelumnya, kalau ada perubahan GI silahkan masukkan ke add/less saja biar aman
+    //total_gross = guarantee_fee; 
+  }
+  else{
+     
+    //Jika ada master guarantee fee & tangal masuk maka lakukan hitung tanggungan GI
+    //GI hanya diberikan bagi dokter yang masa kerjanya belum satu tahun (aturan ciputra)
+    if(guarantee_fee>0)
+    {
+        totpay = parseFloat(totpay) + parseFloat(total_addless_ap);
+        
+        if((totpay + parseFloat(prev_payment ? prev_payment : 0)) < guarantee_fee){
+            
+            nominal_gi = guarantee_fee - totpay - parseFloat(prev_payment ? prev_payment : 0);
+        }
+
+        //nominal_gi = nominal_gi - parseFloat(prev_payment ? prev_payment : 0);
+
+        $('#gi').val(nominal_gi);
+
+        entryFormatMoneyFloat(document.getElementById('gi'));
+
+        //total_gross += nominal_gi;
+        if(nominal_gi > 0){
+        if(total_gross < guarantee_fee){
+                
+            //Jika dapat guarantee fee, maka gross sama dengan guarantee fee
+            total_gross = guarantee_fee - parseFloat(prev_payment ? prev_payment : 0) - parseFloat(pot_gi ? pot_gi : 0);
+        }
+        else{
+          total_gross = parseFloat(guarantee_fee) + parseFloat(total_gross) - parseFloat(totpay);
+        }   
+        }
+        
+    }
+  }
+
+  total_gross = parseFloat(total_gross) + parseFloat(restoreMoneyValueFloat(MWJ_findObj('myprev_gross')));
+ 
+  // gross add/less ap
+  total_gross += parseFloat(gross_addless_ap ? gross_addless_ap : 0);
+
+  //total_gross -= parseFloat(prev_payment ? prev_payment : 0);
+
+  //total_gross -= parseFloat(pot_gi ? pot_gi : 0);
+
+  $('#curr_gross').html(float2FormatMoney(total_gross));
+  
+  //PPh21
+  prev_tax_payment = $('#prev_tax').val();
+  url = "?mod=doctor_ap&cmd=get_pph21_payment&doc_id="+frm1.doc_id.value;
+  data = {total_income:total_gross, prev_tax_payment: prev_tax_payment, cbiid:frm1.cbiid.value, ret_type:'ajax'}
+  
+  $.post(url, data, function(res){
+    
+    $('#pph').val(float2FormatMoney(Math.round(res))).queue(function(){
+      calculate_total_all();
+      $(this).dequeue();
+    });
+    //$('#curr_tax').html(float2FormatMoney(parseFloat(res)+parseFloat(prev_tax_payment)));
+    //alert(prev_tax_payment);
+    $('#curr_tax').html(float2FormatMoney(Math.round(parseFloat(restoreMoneyValueFloat(MWJ_findObj('pph')))+parseFloat(prev_tax_payment))));
+    
+  });
+  
+  //setTimeout("calculate_total_all();",10000);
+}
+
+function calculate_db_cr(obj)
+{	
+	var frm;
+	frm = document.frm1;
+	
+	var totdb = 0;
+	var totcr = 0;
+	pdb_1 = document.getElementById('paydb[-1]');		pdb_1.value = restoreMoneyValueFloat(pdb_1);
+	pdb_2 = document.getElementById('paydb[-2]');		pdb_2.value = restoreMoneyValueFloat(pdb_2);
+	pdb_3 = document.getElementById('paydb[-3]');		pdb_3.value = restoreMoneyValueFloat(pdb_3);
+	pdb_4 = document.getElementById('paydb[-4]');		pdb_4.value = restoreMoneyValueFloat(pdb_4);
+	pdb_5 = document.getElementById('paydb[-5]');		pdb_5.value = restoreMoneyValueFloat(pdb_5);
+	totdb = parseFloat(pdb_1.value) + parseFloat(pdb_2.value) + parseFloat(pdb_3.value) + parseFloat(pdb_4.value) + parseFloat(pdb_5.value);
+	
+	pcr_1 = document.getElementById('paycr[-1]');		pcr_1.value = restoreMoneyValueFloat(pcr_1);
+	pcr_2 = document.getElementById('paycr[-2]');		pcr_2.value = restoreMoneyValueFloat(pcr_2);
+	pcr_3 = document.getElementById('paycr[-3]');		pcr_3.value = restoreMoneyValueFloat(pcr_3);
+	pcr_4 = document.getElementById('paycr[-4]');		pcr_4.value = restoreMoneyValueFloat(pcr_4);
+	pcr_5 = document.getElementById('paycr[-5]');		pcr_5.value = restoreMoneyValueFloat(pcr_5);
+	totcr = parseFloat(pcr_1.value) + parseFloat(pcr_2.value) + parseFloat(pcr_3.value) + parseFloat(pcr_4.value) + parseFloat(pcr_5.value);
+	
+  
+	//totrajal = document.getElementById('totrajal').value;
+	//totranap = document.getElementById('totranap').value;
+	//totranap = totranap.replace('.','');
+	
+	//NGecek nilai total ga boleh minus
+	valtotpay = restoreMoneyValueFloat(frm.totpay);
+	valpph    = restoreMoneyValueFloat(frm.pph);
+	valpot_cc    = restoreMoneyValueFloat(frm.pot_cc);
+	//alert('::' + valtotpay + '+' + totdb + '-' + totcr);
+	totpayall = restoreMoneyValueFloat(frm.totpayall); //- totrajal - totranap;
+	//if(parseFloat(valtotpay) + parseFloat(totdb) - parseFloat(totcr) - parseFloat(valpph) - parseFloat(valpot_cc) < 0)
+	/*
+	if(parseFloat(totpayall) + parseFloat(totdb) - parseFloat(totcr)< 0)
+	{
+		alert('Total Payment tidak boleh minus, harap sesuaikan nilai Add/Less A/P');
+		if(obj) obj.value = 0;
+		return false;
+	}
+	*/
+	
+	pdb_1.value = float2FormatMoney(pdb_1.value);		pcr_1.value = float2FormatMoney(pcr_1.value);
+	pdb_2.value = float2FormatMoney(pdb_2.value);		pcr_2.value = float2FormatMoney(pcr_2.value);
+	pdb_3.value = float2FormatMoney(pdb_3.value);		pcr_3.value = float2FormatMoney(pcr_3.value);
+	pdb_4.value = float2FormatMoney(pdb_4.value);		pcr_4.value = float2FormatMoney(pcr_4.value);
+	pdb_5.value = float2FormatMoney(pdb_5.value);		pcr_5.value = float2FormatMoney(pcr_5.value);
+	
+	frm.totpaydb.value=float2FormatMoney(totdb);
+	frm.totpaycr.value=float2FormatMoney(totcr);
+	
+    // NGITUNG otomatis field pph
+    calculate_gross_income();
+	
+	// NGITUNG otomatis field totpayall
+	//setTimeout("calculate_total_all();",1000); 
+  //calculate_total_all();
+ 
+	
+}
+
+
+var from_popup = false;
+
+function calculate_db_cr_ap(obj)
+{	
+	var frm;
+	frm = document.frm1;
+	
+	var totdb = 0;
+	var totcr = 0;
+	pdb_1 = document.getElementById('paydb_ap[-1]');  pdb_1.value = restoreMoneyValueFloat(pdb_1);
+	pdb_2 = document.getElementById('paydb_ap[-2]');  pdb_2.value = restoreMoneyValueFloat(pdb_2);
+	pdb_3 = document.getElementById('paydb_ap[-3]');  pdb_3.value = restoreMoneyValueFloat(pdb_3);
+	pdb_4 = document.getElementById('paydb_ap[-4]');  pdb_4.value = restoreMoneyValueFloat(pdb_4);
+	pdb_5 = document.getElementById('paydb_ap[-5]');  pdb_5.value = restoreMoneyValueFloat(pdb_5);
+	pdb_6 = document.getElementById('paydb_ap[-6]');  pdb_6.value = restoreMoneyValueFloat(pdb_6);
+	pdb_7 = document.getElementById('paydb_ap[-7]');  pdb_7.value = restoreMoneyValueFloat(pdb_7);
+	pdb_8 = document.getElementById('paydb_ap[-8]');  pdb_8.value = restoreMoneyValueFloat(pdb_8);
+	pdb_9 = document.getElementById('paydb_ap[-9]');  pdb_9.value = restoreMoneyValueFloat(pdb_9);
+	pdb_10 = document.getElementById('paydb_ap[-10]');  pdb_10.value = restoreMoneyValueFloat(pdb_10);
+	totdb =  parseFloat(pdb_1.value) + parseFloat(pdb_2.value) + parseFloat(pdb_3.value) + parseFloat(pdb_4.value) + parseFloat(pdb_5.value) + parseFloat(pdb_6.value) + parseFloat(pdb_7.value) + parseFloat(pdb_8.value) + parseFloat(pdb_9.value) + parseFloat(pdb_10.value);
+	
+	pcr_1 = document.getElementById('paycr_ap[-1]');  pcr_1.value = restoreMoneyValueFloat(pcr_1);
+	pcr_2 = document.getElementById('paycr_ap[-2]');  pcr_2.value = restoreMoneyValueFloat(pcr_2);
+	pcr_3 = document.getElementById('paycr_ap[-3]');  pcr_3.value = restoreMoneyValueFloat(pcr_3);
+	pcr_4 = document.getElementById('paycr_ap[-4]');  pcr_4.value = restoreMoneyValueFloat(pcr_4);
+	pcr_5 = document.getElementById('paycr_ap[-5]');  pcr_5.value = restoreMoneyValueFloat(pcr_5);
+	pcr_6 = document.getElementById('paycr_ap[-6]');  pcr_6.value = restoreMoneyValueFloat(pcr_6);
+	pcr_7 = document.getElementById('paycr_ap[-7]');  pcr_7.value = restoreMoneyValueFloat(pcr_7);
+	pcr_8 = document.getElementById('paycr_ap[-8]');  pcr_8.value = restoreMoneyValueFloat(pcr_8);
+	pcr_9 = document.getElementById('paycr_ap[-9]');  pcr_9.value = restoreMoneyValueFloat(pcr_9);
+	pcr_10 = document.getElementById('paycr_ap[-10]');  pcr_10.value = restoreMoneyValueFloat(pcr_10);
+	totcr =  parseFloat(pcr_1.value) + parseFloat(pcr_2.value) + parseFloat(pcr_3.value) + parseFloat(pcr_4.value) + parseFloat(pcr_5.value) + parseFloat(pcr_6.value) + parseFloat(pcr_7.value) + parseFloat(pcr_8.value) + parseFloat(pcr_9.value) + parseFloat(pcr_10.value);
+
+	for (var i=1;i<=10;i++){
+		//alert(document.getElementById('paydb_ap[-'+i+']').value);
+		if(document.getElementById('paydb_ap[-'+i+']').value > 0) {
+			//alert(pcr_1.value);
+			document.getElementById('paycr_ap[-'+i+']').readOnly=true;
+		} else if(document.getElementById('paycr_ap[-'+i+']').value > 0) {
+			document.getElementById('paydb_ap[-'+i+']').readOnly=true;
+		} else {
+			document.getElementById('paydb_ap[-'+i+']').readOnly=false;
+			document.getElementById('paycr_ap[-'+i+']').readOnly=false;
+		}
+	}
+	
+	if(pdb_1.value > 0) {
+			//alert(pcr_1.value);
+			pcr_1.readOnly=true;
+		} else if(pcr_1.value > 0) {
+			pdb_1.readOnly=true;
+		} else {
+			pdb_1.readOnly=false;
+			pcr_1.readOnly=false;
+		}
+	//NGecek nilai total ga boleh minus
+	valtotpay = restoreMoneyValueFloat(frm.totpay);
+	valpph    = restoreMoneyValueFloat(frm.pph);
+	valpot_cc    = restoreMoneyValueFloat(frm.pot_cc);
+	//alert('::' + valtotpay + '+' + totdb + '-' + totcr + '-' + valpph + '-' + valpot_cc);
+	//var nil;
+	//nil = parseFloat(valtotpay) + parseFloat(totdb) - parseFloat(totcr) - parseFloat(valpph) - parseFloat(valpot_cc);
+	//alert(parseFloat(valtotpay) +'+'+parseFloat(totdb)+'-'+parseFloat(totcr)+'-'+parseFloat(valpph)+'-'+parseFloat(valpot_cc));
+	//- parseFloat(valpph) - parseFloat(valpot_cc)
+	if(parseFloat(valtotpay) + parseFloat(totdb) - parseFloat(totcr)  < 0)
+	{
+    if (from_popup == false)
+    {
+  		alert('Total Payment tidak boleh minus, harap sesuaikan nilai Add/Less A/P');
+    }
+    else
+    {
+      from_popup = false;
+    }
+		if(obj) obj.value = 0;
+		return false;
+	}
+	
+	pdb_1.value = float2FormatMoney(pdb_1.value);  pcr_1.value = float2FormatMoney(pcr_1.value);
+	pdb_2.value = float2FormatMoney(pdb_2.value);  pcr_2.value = float2FormatMoney(pcr_2.value);
+	pdb_3.value = float2FormatMoney(pdb_3.value);  pcr_3.value = float2FormatMoney(pcr_3.value);
+	pdb_4.value = float2FormatMoney(pdb_4.value);  pcr_4.value = float2FormatMoney(pcr_4.value);
+	pdb_5.value = float2FormatMoney(pdb_5.value);  pcr_5.value = float2FormatMoney(pcr_5.value);
+	pdb_6.value = float2FormatMoney(pdb_6.value);  pcr_6.value = float2FormatMoney(pcr_6.value);
+	pdb_7.value = float2FormatMoney(pdb_7.value);  pcr_7.value = float2FormatMoney(pcr_7.value);
+	pdb_8.value = float2FormatMoney(pdb_8.value);  pcr_8.value = float2FormatMoney(pcr_8.value);
+	pdb_9.value = float2FormatMoney(pdb_9.value);  pcr_9.value = float2FormatMoney(pcr_9.value);
+	pdb_10.value = float2FormatMoney(pdb_10.value);  pcr_10.value = float2FormatMoney(pcr_10.value);
+	
+	frm.totpaydb_ap.value=float2FormatMoney(totdb);
+	frm.totpaycr_ap.value=float2FormatMoney(totcr);
+	
+	// NGITUNG otomatis field pph
+	calculate_gross_income();
+	
+	// NGITUNG otomatis field totpayall
+	//setTimeout("calculate_total_all();",1000);
+  //calculate_total_all(); 
+  return true;
+}
+
+function calculate_pph()
+{
+	var frm;
+	frm = document.frm1;
+	
+	if(parseInt(frm.cbiid.value)==0)
+  {
+    valtotpay = restoreMoneyValueFloat(frm.totpay);
+  	//valdb = restoreMoneyValueFloat(frm.totpaydb);
+  	//valcr = restoreMoneyValueFloat(frm.totpaycr);
+  	tax_r = frm.tax_rate.value;
+  	
+  	//valtax = (parseFloat(valtotpay) + parseFloat(valdb) - parseFloat(valcr)) * tax_r;
+  	valtax = parseFloat(valtotpay) * tax_r;
+  	//alert('valtax: ' + valtax);
+  	frm.pph.value = float2FormatMoney(valtax);
+  	//frm.pph.value = valtax; 
+  }
+	
+	
+}
+
+function calculate_total_all(from)
+{
+	var frm;
+	frm = document.frm1;
+// disini untuk itung ranap rajal totpayap_all
+	valtotpayap_all = restoreMoneyValueFloat(frm.totpayap_all);
+	valtotpot_60 = restoreMoneyValueFloat(frm.totpot_60);
+	valtotpay = restoreMoneyValueFloat(frm.totpay);	
+	valpph = restoreMoneyValueFloat(frm.pph);
+	valpot_cc = restoreMoneyValueFloat(frm.pot_cc);
+	valkeskar = restoreMoneyValueFloat(frm.keskar);
+	valdb = restoreMoneyValueFloat(frm.totpaydb);
+	valcr = restoreMoneyValueFloat(frm.totpaycr);
+	valdb_ap = restoreMoneyValueFloat(frm.totpaydb_ap);
+	valcr_ap = restoreMoneyValueFloat(frm.totpaycr_ap);
+	valhutang = restoreMoneyValueFloat(frm.tot_hutang);
+	valtotpaydb_ap_rad = restoreMoneyValueFloat(frm.totpaydb_ap_rad);
+	valtotpaydb_ap_lab = restoreMoneyValueFloat(frm.totpaydb_ap_lab);
+	valtotpaydb_ap_med = restoreMoneyValueFloat(frm.totpaydb_ap_med);
+	valtotpaycr_ap_med = restoreMoneyValueFloat(frm.totpaycr_ap_med);
+	vsettle_ambil_cash = restoreMoneyValueFloat(frm.settle_ambil_cash);
+	var gi             = restoreMoneyValueFloat(frm.gi);
+	var prev_payment   = restoreMoneyValueFloat(frm.prev_payment);
+	var pot_gi   = restoreMoneyValueFloat(frm.pot_gi);
+    
+    if(from!='keskar' && document.getElementById('cbiid').value=='0'){        
+        // keskar
+    	var mykeskar;	
+		var persen_keskar = {VPERSEN_KESKAR};
+    	//mykeskar = 0.1 * (valtotpayap_all - valpph - valpot_cc);	
+    	mykeskar = persen_keskar * valtotpayap_all;
+    	mykeskar = Math.round(mykeskar);
+    	//alert(valtotpayap_all + ' - ' + valpph + ' = ' + mykeskar + ' => ' + Math.round(mykeskar));
+    	frm.keskar.value = float2FormatMoney(mykeskar);    
+    }
+	//alert(parseFloat(valtotpay) + ' + ' + parseFloat(valdb_ap) + ' - ' + parseFloat(valcr_ap) + ' + ' + parseFloat(valtotpaydb_ap_rad) + ' + ' + parseFloat(valtotpaydb_ap_lab) + ' + ' + parseFloat(valtotpaydb_ap_med) + ' - ' + parseFloat(valtotpaycr_ap_med) + ' + ' + parseFloat(gi ? gi : 0));
+	valtotpayap_all = parseFloat(valtotpay) + parseFloat(valdb_ap) - parseFloat(valcr_ap)+parseFloat(valtotpaydb_ap_rad)+parseFloat(valtotpaydb_ap_lab)+parseFloat(valtotpaydb_ap_med)-parseFloat(valtotpaycr_ap_med) + parseFloat(gi ? gi : 0) /*- parseFloat(prev_payment ? prev_payment : 0)*/ - parseFloat(pot_gi ? pot_gi : 0);
+	valtotall = parseFloat(valtotpay) + parseFloat(valdb) - parseFloat(valcr) + parseFloat(valdb_ap) - parseFloat(valcr_ap) - parseFloat(valpph) -  parseFloat(valhutang) - parseFloat(valpot_cc)-parseFloat(valkeskar)+parseFloat(valtotpaydb_ap_rad)+parseFloat(valtotpaydb_ap_lab)+parseFloat(valtotpaydb_ap_med)-parseFloat(valtotpaycr_ap_med) - parseFloat(vsettle_ambil_cash) + parseFloat(gi ? gi : 0) /*- parseFloat(prev_payment ? prev_payment : 0)*/ - parseFloat(pot_gi ? pot_gi : 0);
+	//alert(valtotpay+' '+valdb+' '+valcr+' '+valpph);
+
+		pot_dokter_tetap = totranap = totrajal = 0;
+		/*var firm_bpjs = '{FIRM_BPJS}';
+		for (var i=0; i<frm.pay.length; i++){			
+			rain = frm.isin[i].value;
+			if (rain=='t')
+				totranap    += parseFloat(restoreMoneyValueFloat(frm.pay[i]));
+			else
+				totrajal    += parseFloat(restoreMoneyValueFloat(frm.pay[i]));
+		}
+
+		document.getElementById('totranap').value=float2FormatMoney(totranap * (20/100));
+		document.getElementById('totrajal').value=float2FormatMoney(totrajal * (10/100));
+
+		document.getElementById('totranap').value = float2FormatMoney(totranap);
+		document.getElementById('totrajal').value = float2FormatMoney(totrajal);*/
+
+
+		//totranap = parseFloat(restoreMoneyValueFloat(frm.totranap));
+		//totrajal = parseFloat(restoreMoneyValueFloat(frm.totrajal));
+
+	valtotpayap_all = valtotpayap_all ;//- ( parseFloat(totrajal)+ parseFloat(totranap));
+	
+	frm.totpayall.value = float2FormatMoney(Math.round(valtotall));
+	frm.totpayap_all.value = float2FormatMoney(valtotpayap_all);
+	frm.totpot_60.value = float2FormatMoney(valtotpot_60);
+	
+	var persen_keskar = 0 ;//{VPERSEN_KESKAR};
+	mykeskar = persen_keskar * valtotpayap_all;
+	mykeskar = Math.round(mykeskar);
+	frm.keskar.value = float2FormatMoney(mykeskar); 
+}
+
+function calculate_giro()
+{
+  var total = 0;
+  var frm;
+  frm=document.frm1;
+  //alert (frm.giro[0].value);
+  if (frm.giro && frm.giro.name)
+  {
+  	if (frm.giro.checked)
+		total = frm.giro.value;
+  }
+  else if (frm.giro) for (var i=0; i<frm.giro.length; i++)
+  {
+  	if (frm.giro[i].checked)
+		total += parseFloat(frm.giro[i].value);	
+  }   	
+  //alert (total);
+  var n = new Number(total);
+  MWJ_findObj('total').innerHTML = '<b>' + n.toLocaleString().replace(/[,\.]00$/, '') +'</b>';    
+}
+
+function set_zero_value(obj,orig_val,grossval_orig,index,pot_cc_orig,isin)
+{
+	var obj2 = GetObjectByName('pay['+index+']');
+	var pot_60 = GetObjectByName('potongan_60['+index+']');
+	var obj_pot_cc = GetObjectByName('NILAI_POT_CC['+index+']');
+	var grossobj = document.getElementById(index);	
+	
+	if(obj.checked)
+	{
+		obj2.value = float2FormatMoney(orig_val);
+		obj_pot_cc.value = pot_cc_orig;
+		grossobj.value = grossval_orig;
+		pot_60.checked = true;
+	}
+	else
+	{
+		obj2.value = 0;
+		obj_pot_cc.value = 0;
+		grossobj.value = 0
+		pot_60.checked = false;
+	}
+
+	set_value_pot_60(pot_60, orig_val, index, '');
+	calculate(orig_val,obj2,obj,obj_pot_cc);
+}
+
+function cek_bayar_hutang(totbayar)
+{
+  var frm;
+	frm = document.frm1;
+  
+  valtotpay = restoreMoneyValueFloat(frm.totpay);
+	valpph = restoreMoneyValueFloat(frm.pph);
+  valpot_cc = restoreMoneyValueFloat(frm.pot_cc);
+	valdb = restoreMoneyValueFloat(frm.totpaydb);
+	valcr = restoreMoneyValueFloat(frm.totpaycr);
+  valhutang = restoreMoneyValueFloat(frm.tot_hutang);
+  tot_hutang_dr = {VTOT_HUTANG_ORIG};
+  totbayar = valhutang;
+  
+  valtotall = parseFloat(valtotpay) + parseFloat(valdb) - parseFloat(valcr) - parseFloat(valpph) - parseFloat(valpot_cc);
+  
+  if(parseFloat(totbayar) > parseFloat(tot_hutang_dr))
+  {
+    alert('Jumlah pembayaran hutang tidak bisa melebihi jumlah hutang');
+    frm.tot_hutang.value = 0;
+    return false;
+  }
+
+  /*
+  if(parseFloat(totbayar) > parseFloat(valtotall))
+  {
+    alert('Jumlah pembayaran hutang tidak bisa melebihi total pembayaran ke dokter');
+    frm.tot_hutang.value = 0;
+    return false;
+  }
+  */
+}
+
+function show_potcc_detail()
+{
+    var doc_id = $("select[name='doc_id']").val();
+    var sdate = $("input[name='sdate']").val();
+    var edate = $("input[name='edate']").val();
+    var cbiid = $("input[name='cbiid']").val();
+    
+    if(doc_id == '' || sdate == '' || edate == '')
+    {
+        //do nothing
+    }
+    else
+    {
+        var url = "?mod=doctor_ap_popup&cmd=show_potongan_cc&doc_id="+doc_id+"&sdate="+sdate+"&edate="+edate+"&cbiid="+cbiid+"&{SID}";
+        NewWindow2(url, 'potcc_detail','800','400','yes');   
+    }
+}
+
+function set_disable_alat(obj,paid)
+{
+	
+	
+	
+	if(obj.checked == true)
+	{
+		if(paid != -2)
+		{
+			document.getElementById('paid_'+paid).checked =true;
+			document.getElementById('paid_'+paid).onchange();
+		}
+	}
+	else
+	{
+		if(paid != -2)
+		{
+			document.getElementById('paid_'+paid).checked =false;
+			document.getElementById('paid_'+paid).onchange();
+		}
+	}
+}
+
+function pil_alat(obj,paid,debit,kredit)
+{
+	var totdb_alat = restoreMoneyValueFloat(document.getElementById('totpaydb_ap_med'));
+	var totcr_alat = restoreMoneyValueFloat(document.getElementById('totpaycr_ap_med'));
+	
+	if(obj.checked == true)
+	{
+		document.getElementById('vpaid_'+paid).value= paid;
+		document.getElementById('row_alat_'+paid).style.display = '';
+		totdb_alat = parseFloat(totdb_alat) + parseFloat(debit);
+		totcr_alat = parseFloat(totcr_alat) + parseFloat(kredit);
+	}
+	else
+	{
+		document.getElementById('row_alat_'+paid).style.display = 'none';
+		document.getElementById('vpaid_'+paid).value= -1;
+		totdb_alat = parseFloat(totdb_alat) - parseFloat(debit);
+		totcr_alat = parseFloat(totcr_alat) - parseFloat(kredit);
+	}
+	
+	document.getElementById('totpaydb_ap_med').value = float2FormatMoney(totdb_alat);
+	document.getElementById('totpaycr_ap_med').value = float2FormatMoney(totcr_alat);
+	calculate_total_all();
+	calculate_gross_income();
+	
+}
+
+function get_detail(dok_id, bpid){
+    
+    window.open('?mod=keuangan_dpay_popup&cmd=list_payment_detail&doctor_id='+dok_id+'&billid='+bpid,'detail_tagihan','height=500, width=800, scrollbars=yes');
+}
+
+function set_value_pot_60(obj, orig_val, index, from) {
+	return true;
+	var frm = document.frm1;
+	var obj2 = GetObjectByName('pot_60['+index+']');
+	var obj3 = restoreMoneyValueFloat(GetObjectByName('pay['+index+']'));
+	var potongan_60 = obj3 * frm.dokter_tetap.value;
+
+	if (obj.checked)
+		obj2.value = float2FormatMoney(potongan_60);
+	else
+		obj2.value = 0;
+
+	calculate_total_pot_60(obj2, obj, from);
+}
+
+function calculate_total_pot_60 (obj2, obj, from) {
+	var frm = document.frm1;
+	var tot_pot_60 = 0;
+
+	if (frm.pot_60 && frm.pot_60.name)
+		tot_pot_60 = restoreMoneyValueFloat(frm.pot_60) * 1;
+	else if (frm.pot_60)
+		for (var i = 0; i < frm.pot_60.length; i++)
+			tot_pot_60 += restoreMoneyValueFloat(frm.pot_60[i]) * 1;
+
+	frm.totpot_60.value = float2FormatMoney(Math.round(tot_pot_60));
+
+	if (from != '')
+		calculate_total_all();
+}
+
+function otorisasi (id) {
+	var datasplit	= id.split("_");
+	var cbiid		= datasplit[0];
+
+	NewWindow("?mod=authentifikasi&mode=admin&autgid=13&id="+id+"&description=hapuspaymentdoctor_cbiid"+cbiid+"&{SID}", "ganti_status", 600, 500, "no");
+	return false;
+}
+
+function set_val (id) {
+	var datasplit	= id.split("_");
+	var cbiid		= datasplit[0];
+
+	location.replace('?mod=doctor_ap&cmd=cancel_input_act&cbiid='+cbiid+'&{SID}');
+	return false;
+}
+</script>
+<div class="general-container">
+
+	<form method="post" action="?mod=doctor_ap&cmd=input_payment_act" enctype="multipart/form-data" name="frm1" class="forms">
+		<font id='list_bpa'></font>
+		<header>Pembayaran Dokter {VGL} </header>
+		<div class="padding-10 form-bg">
+			<fieldset class="hlf">
+				<div style="padding: 10px; margin: 5px; border: 1px solid #ccc;">
+					<fieldset class="hlf">
+						<div>
+							<label class="float-fix">Periode Tanggal A/P</label>
+							<input class="float" style="width: 32%; text-align: center;" type="text" name="sdate" value="{sdate}" size=11 maxlength=10 onCHange="changeList(frm1)" {reado}>
+							<span class="float fas fa-calendar-alt append" onClick="if ('{reado}'=='') return showCalendar('sdate', 'dd-mm-y')"></span>
+							<span class="float" style="margin: 5px 8px;">-</span> 
+							<input class="float" style="width: 32%; text-align: center;" type="text" name="edate" value="{edate}" size=11 maxlength=10 onCHange="changeList(frm1)" {reado}>
+							<span class="float fas fa-calendar-alt append" onClick="if ('{reado}'=='') return showCalendar('edate', 'dd-mm-y')"></span> 
+						</div>
+					</fieldset>
+					<fieldset class="hlf">
+						<fieldset class="hlf">
+							<div>
+								<label class="float-fix">Tanggal</label>
+								<input class="float" style="width: 70%; text-align: center;" type="text" name="cbidate" value="{cbidate}" size=11 maxlength=10 onCHange="changeBank(frm1)" {reado}>
+								<span class="float fas fa-calendar-alt append" onClick="if ('{reado}'=='') return showCalendar('cbidate', 'dd-mm-y')"></span>
+							</div>
+						</fieldset>
+						<fieldset class="hlf">
+							<div>
+								<label>Tahun Pajak</label>
+								{cb_tahun_pajak}
+							</div>
+						</fieldset>
+					</fieldset>
+					<div class="clear-fix clear"></div>
+					<fieldset class="trd">
+						<div>
+							<label>Bank</label>
+							{bank_id}
+						</div>
+					</fieldset>
+					<fieldset class="fth">
+						<div>
+							<label>Currency</label>
+							<span><strong>{gcid}Rupiah</strong></span>
+						</div>
+					</fieldset>
+					<div class="clear-fix clear"></div>
+					<fieldset class="fth">
+						<div>
+							<label>Cara Pembayaran</label>
+							{paytype}
+						</div>
+					</fieldset>
+					<fieldset class="hlf">
+						<div id="paytype1" name="paytype1" style="display:{showt}">
+							<label>Nomor</label>
+							<input type='text' name='paycode' class='box' value='{paycode}' {reado}>
+						</div>
+					</fieldset>
+					<fieldset class="fth">
+						<div id="paytype2" name="paytype2"  style="display:{showt}">
+							<label class="float-fix">Tanggal</label>
+							<input type='text' name='paydate' class='float' style="width: 70%" value="{paydate}" {reado}>
+							<span class="float fas fa-calendar-alt append" onClick="if ('{reado}'=='') return showCalendar('paydate', 'dd-mm-y')"></span>
+						</div>
+					</fieldset>
+					<fieldset style="margin: 6px 0;">
+						<div id="paytype3" name="paytype3" style="display:{showt}">
+							<label>Keterangan</label>
+							<input type='text' name='payket' class='box' value="{payket}" {reado}>
+						</div>
+					</fieldset>
+				</div>
+			</fieldset>
+			<fieldset class="hlf">
+				<div style="padding: 10px; margin: 5px; border: 1px solid #ccc;">
+					<fieldset>
+						<div>
+							<label class="required">Dokter</label>
+							{cb_doc}
+							<input type="hidden" name="cbiid" id="cbiid" value="{cbiid}" />
+							<input type="hidden" name="tax_rate" value="{tax_rate}" />
+						</div>
+					</fieldset>
+				<fieldset class="fth">
+					<div>
+						<label class="required">Bank</label>
+						<span><strong>{VDOCBANK}</strong></span>
+					</div>
+				</fieldset>
+				<fieldset class="fth">
+					<div>
+						<label class="required">Cabang</label>
+						<span><strong>{VDOKCABANG}</strong></span>
+					</div>
+				</fieldset>
+				<fieldset class="hlf">
+					<div>
+						<label class="required">Atas Nama</label>
+						<span><strong>{VDOKAN}</strong></span>
+					</div>
+				</fieldset>
+				<fieldset>
+					<div>
+						<label class="required">No Rekening</label>
+						<span>{VDOKREK}</span>
+					</div>
+				</fieldset>
+				<fieldset class="hlf">
+					<div>
+						<label class="required">NPWP</label>
+						<span><strong>{VDOKNPWP}</strong></span>
+					</div>
+				</fieldset>
+				<fieldset class="hlf">
+					<div>
+						<label class="required">{Guaranteefee}</label>
+						<span>
+							<strong>{VGuaranteefee}</strong>
+							<input name="guarantee_fee" id="guarantee_fee" type="hidden" value="{VGuaranteefeeValue}" />
+						</span>
+					</div>
+				</fieldset>					
+				</div>
+			</fieldset>
+		</div>
+		
+		<!-- B: Dudun note : Tidak ada pilihannya di paytype, layout tidak dibuat. -->
+		<table style="display: none;">
+		<tr>
+		<td width="7" rowspan=4 style="border:none">
+
+		<span style="display:none;" id="paytype4" name="paytype4">
+		<table >
+		<tr>
+		<td colspan="2" align="left" valign="middle" style="border:none" class="label">&nbsp;
+		<b>List Giro Yang Sudah Terdaftar Pada Bank bersangkutan</b> </td>
+		</tr>
+		<!-- BEGIN DYNAMIC BLOCK: giro_list -->	
+		<tr>
+		<td style="border:none" align="left" valign="middle">
+		<label style="vertical-align:middle"><input name="giro[{glgid}]" type="checkbox" id="giro" onchange="calculate_giro()" value="{value}" {check}/>{giro_code}</label></td>
+		<td style="border:none" align="right" valign="bottom">{giro_value}</td>
+		</tr>
+		<!-- END DYNAMIC BLOCK: giro_list -->
+		<tr>
+		<td style="border:none" align="left" valign="middle" class="label">Total Giro </td>
+		<td style="border:none" align="right" valign="bottom">
+		<div id="total" name="total">{TOTAL}</div></td>
+		</tr>				
+		</table>
+		</span>			
+		</td>
+		</tr>
+		</table>
+		<!-- E: Dudun note : Tidak ada pilihannya di paytype, layout tidak dibuat. -->
+
+		<table width="100%" class="typ1 noborder noshadow">
+			<div class="header">List AP</div>
+			<thead>
+				<tr>
+					<th width="3%" align="center">No</th>
+					<th width="5%" align="center">InvoiceA/P</th>
+					<th width="" align="center">Keterangan</th>
+					<th width="10%" align="center">Penjamin</th>
+					<th width="5%" align="center">Tgl A/P</th>
+					<th width="5%" align="center">Due Date</th>
+					<th width="8%" align="center">Share</th>
+					<th width="8%" align="center">Gross</th>
+					<th width="8%" align="center">Outstanding {gcid}</th>
+					<th width="10%" align="center">Pembayaran</th>
+					<th width="10%" align="center" style="display: none;">Potongan 60 %</th>
+					<th width="" align="center" style="display:none;">Pembayaran<br>({gcid})</th>
+				</tr>
+			</thead>
+			<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: list_ap -->
+				<tr style="background:{DISISIN}">
+					<td align="center" style="vertical-align: middle;">{VNO}</td>
+					<td align="center" style="vertical-align: middle;">{invcode}<br></td>
+					<td style="vertical-align: middle;">{ket1}{ket}</td>
+					<td style="vertical-align: middle;">{VPENJAMIN}</td>
+					<td align="center" style="vertical-align: middle;">{apdate}</td>
+					<td align="center" style="vertical-align: middle;">{due_date}</td>
+					<td align="right" style="vertical-align: middle;">{myamount}</td>
+					<td align="right" style="vertical-align: middle;">{gross_income}<input type="hidden" name="grossval_name" id="{id_inv}" value="{gross_income2}" />
+
+					<input name="isin[{id_inv}]" type="hidden" id="isin" style="text-align:right" class="payment"  value="{isin}" size="20"
+					maxlength="15" {reado2} />
+					<input type="hidden" name="firm_id[{id_inv}]" id="firm_id" value="{VFIRM_ID}" />
+
+					</td>
+					<td align="right" style="vertical-align: middle;">{sisa}</td>
+					<td align="right" nowrap="nowrap" style="vertical-align: middle;">
+						<input type="text" id="NILAI_POT_CC" name="NILAI_POT_CC[{id_inv}]" value="{pot_cc}" style="display:none;" />
+						<span class="ppd" style="padding: 3px;" >
+							<input name="include[{id_inv}]" type="checkbox" id="include[{id_inv}]" value="t" onchange="set_zero_value(this,{sisa2},{gross_income2},{id_inv},{pot_cc},'{isin}');" checked {disabled}/>
+						</span>
+						<input name="pay[{id_inv}]" type="text" id="pay" style="text-align:right" class="payment"
+						onblur="calculate({sisa2},this)" 
+						ondblclick="return false; auto_value({sisa2},this)"
+						onkeyup="entryFormatMoneyFloat(this)" value="{pay}" size="20"
+						maxlength="15" {reado2} />
+					</td>
+					<td align="right" nowrap="nowrap" style="display: none;">
+						<span class="ppd" style="padding: 3px;">
+							<input name="potongan_60[{id_inv}]" type="checkbox" id="potongan_60[{id_inv}]" value="t" onchange="set_value_pot_60(this, {sisa2}, {id_inv}, 'pot');" {VCHKPOT_60} {disabled} />
+						</span>
+						<input type="text" name="pot_60[{id_inv}]" id="pot_60" class="payment" value="0" onkeyup="entryFormatMoneyFloat(this)" style="text-align:right" size="20" {reado2} />
+					</td>
+					<td align="right" style="display:none;">
+						<input name="pay2[{id_inv}]" type="text" id="pay2" style="text-align:right" value="{pay2}" size="6" maxlength="15" readonly {reado} />
+					</td>
+				</tr>
+			<!-- END DYNAMIC BLOCK: list_ap -->
+			</tbody>
+			<tfoot>
+				<tr>
+					<td height="23" colspan="6" align="right" style="vertical-align: middle;"><strong>Sub Total Jasa</strong></td>
+					<td align="right"><input name="totpay" id="totpay" type="text" style="text-align:right"  onkeyup="entryFormatMoney(this)" value="{totpay}" size="20" maxlength="15" readonly/></td>
+					<td align="right" ><input type="text" value="{VTOTGROSS}" name="tot_gross" id="tot_gross" style="text-align:right" readonly="readonly" /></td>
+					<td style="display: none"></td>
+					<td style="display: none" align="right"><input type="text" name="totpot_60" value="{totpot_60}" onkeyup="entryFormatMoney(this)" style="text-align: right" readonly="" /></td>
+					<td colspan="2">&nbsp;</td>
+				</tr>
+			</tfoot>
+		</table> 
+		
+		<header style="display: none;">Outstanding Radiologi</header>
+		<table width="100%" class="typ1"  style="display: none;">
+			<thead>
+				<tr>
+					<th width="30%" align="center">COA</th>
+					<th width="20%" align="center">Debet</th>
+					<th width="20%" align="center">Credit</th>
+					<th align="center">Keterangan</th>
+				</tr>
+			</thead>
+			<thead>
+				{PAY_RAD}
+			</thead>
+		</table>
+
+		<header style="display: none;">Outstanding Laboratory</header>
+		<table width="100%" class="typ1" style="display: none;">
+			<thead>
+				<tr>
+					<th width="30%" align="center">COA</th>
+					<th width="20%" align="center">Debet</th>
+					<th width="20%" align="center">Credit</th>
+					<th align="center">Keterangan</th>
+				</tr>
+			</thead>
+			<tbody>
+				{PAY_LAB}
+			</tbody>
+		</table>
+
+		<header style="display: none;">Outstanding Medical Equipment</header>
+		<table width="100%" class="typ1" style="display: none;">
+			<thead>
+				<tr>
+					<th width="30%" align="center">COA</th>
+					<th width="20%" align="center">Debet</th>
+					<th width="20%" align="center">Credit</th>
+					<th align="center">Keterangan</th>
+				</tr>
+			</thead>
+			<tbody>
+				{PAY_MED}
+			</tbody>
+		</table>		
+
+		<header>Add/Less A/P</header>
+		<table width="100%" class="typ1">
+		<thead>
+		<tr>
+		<th width="45%" align="center">COA</th>
+		<th width="10%" align="center">Debet</th>
+		<th width="10%" align="center">Credit</th>
+		<th align="center">Keterangan</th>
+		</tr>
+		</thead>
+		<tr>
+		<td align="center">{COA_AP-1}</td>
+		<td align="center"><input name="paydb_ap[-1]" type="text" id="paydb_ap[-1]" style="text-align:right" onkeyup="entryFormatMoneyFloat(this);" value="{paydb_ap-1}" size="15" onblur="calculate_db_cr_ap(this)" maxlength="15" {reado} />
+		</td>
+		<td align="center"><input name="paycr_ap[-1]" type="text" id="paycr_ap[-1]" style="text-align:right" 
+		onkeyup="entryFormatMoneyFloat(this)"
+		onblur="calculate_db_cr_ap(this)"
+		value="{paycr_ap-1}" size="15" 
+		maxlength="15" {reado} /></td>
+		<td align="center"><input name="adles_ket_ap[-1]" type="text" id="adles_ket_ap[-1]" value="{ket_ap-1}" size="50" {reado}/> {SUBLEDGER1}</td>
+		</tr>
+		<tr>
+		<td align="center">{COA_AP-2}</td>
+		<td align="center"><input name="paydb_ap[-2]" type="text" id="paydb_ap[-2]" style="text-align:right" 
+		onkeyup="entryFormatMoneyFloat(this)" onblur="calculate_db_cr_ap(this)"
+		value="{paydb_ap-2}" size="15" 
+		maxlength="15" {reado} /></td>
+		<td align="center"><input name="paycr_ap[-2]" type="text" id="paycr_ap[-2]" style="text-align:right" 
+		onkeyup="entryFormatMoneyFloat(this)"
+		onblur="calculate_db_cr_ap(this)"
+		value="{paycr_ap-2}" size="15" 
+		maxlength="15" {reado} /></td>
+		<td align="center"><input name="adles_ket_ap[-2]" type="text" id="adles_ket_ap[-2]" value="{ket_ap-2}" size="50" {reado}/> {SUBLEDGER2}</td>
+		</tr>
+		<tr>
+		<td align="center">{COA_AP-3}</td>
+		<td align="center"><input name="paydb_ap[-3]" type="text" id="paydb_ap[-3]" style="text-align:right" 
+		onkeyup="entryFormatMoneyFloat(this)"
+		onblur="calculate_db_cr_ap(this)"
+		value="{paydb_ap-3}" size="15" 
+		maxlength="15" {reado} /></td>
+		<td align="center"><input name="paycr_ap[-3]" type="text" id="paycr_ap[-3]" style="text-align:right" 
+		onkeyup="entryFormatMoneyFloat(this)"
+		onblur="calculate_db_cr_ap(this)"
+		value="{paycr_ap-3}" size="15" 
+		maxlength="15" {reado} /></td>
+		<td align="center"><input name="adles_ket_ap[-3]" type="text" id="adles_ket_ap[-3]" value="{ket_ap-3}" size="50" {reado}/> {SUBLEDGER3}</td>
+		</tr>
+		<tr>
+		<td align="center">{COA_AP-4}</td>
+		<td align="center"><input name="paydb_ap[-4]" type="text" id="paydb_ap[-4]" style="text-align:right" 
+		onkeyup="entryFormatMoneyFloat(this)"
+		onblur="calculate_db_cr_ap(this)"
+		value="{paydb_ap-4}" size="15" 
+		maxlength="15" {reado} /></td>
+		<td align="center"><input name="paycr_ap[-4]" type="text" id="paycr_ap[-4]" style="text-align:right" 
+		onkeyup="entryFormatMoneyFloat(this)"
+		onblur="calculate_db_cr_ap(this)"
+		value="{paycr_ap-4}" size="15" 
+		maxlength="15" {reado} /></td>
+		<td align="center"><input name="adles_ket_ap[-4]" type="text" id="adles_ket_ap[-4]" value="{ket_ap-4}" size="50" {reado}/> {SUBLEDGER4}</td>
+		</tr>
+		<tr>
+		<td align="center">{COA_AP-5}</td>
+		<td align="center"><input name="paydb_ap[-5]" type="text" id="paydb_ap[-5]" style="text-align:right" 
+		onkeyup="entryFormatMoneyFloat(this)"
+		onblur="calculate_db_cr_ap(this)"
+		value="{paydb_ap-5}" size="15" 
+		maxlength="15" {reado} /></td>
+		<td align="center"><input name="paycr_ap[-5]" type="text" id="paycr_ap[-5]" style="text-align:right" 
+		onkeyup="entryFormatMoneyFloat(this)"
+		onblur="calculate_db_cr_ap(this)"
+		value="{paycr_ap-5}" size="15" 
+		maxlength="15" {reado} /></td>
+		<td align="center"><input name="adles_ket_ap[-5]" type="text" id="adles_ket_ap[-5]" value="{ket_ap-5}" size="50" {reado}/> {SUBLEDGER5}</td>
+		</tr>
+		<tr>
+		<td align="center">{COA_AP-6}</td>
+		<td align="center"><input name="paydb_ap[-6]" type="text" id="paydb_ap[-6]" style="text-align:right" onkeyup="entryFormatMoneyFloat(this);" value="{paydb_ap-6}" size="15" onblur="calculate_db_cr_ap(this)" maxlength="15" {reado} />
+		</td>
+		<td align="center"><input name="paycr_ap[-6]" type="text" id="paycr_ap[-6]" style="text-align:right" 
+		onkeyup="entryFormatMoneyFloat(this)"
+		onblur="calculate_db_cr_ap(this)"
+		value="{paycr_ap-6}" size="15" 
+		maxlength="15" {reado} /></td>
+		<td align="center"><input name="adles_ket_ap[-6]" type="text" id="adles_ket_ap[-6]" value="{ket_ap-6}" size="50" {reado}/> {SUBLEDGER6}</td>
+		</tr>
+		<tr>
+		<td align="center">{COA_AP-7}</td>
+		<td align="center"><input name="paydb_ap[-7]" type="text" id="paydb_ap[-7]" style="text-align:right" 
+		onkeyup="entryFormatMoneyFloat(this)" onblur="calculate_db_cr_ap(this)"
+		value="{paydb_ap-7}" size="15" 
+		maxlength="15" {reado} /></td>
+		<td align="center"><input name="paycr_ap[-7]" type="text" id="paycr_ap[-7]" style="text-align:right" 
+		onkeyup="entryFormatMoneyFloat(this)"
+		onblur="calculate_db_cr_ap(this)"
+		value="{paycr_ap-7}" size="15" 
+		maxlength="15" {reado} /></td>
+		<td align="center"><input name="adles_ket_ap[-7]" type="text" id="adles_ket_ap[-7]" value="{ket_ap-7}" size="50" {reado}/> {SUBLEDGER7}</td>
+		</tr>
+		<tr>
+		<td align="center">{COA_AP-8}</td>
+		<td align="center"><input name="paydb_ap[-8]" type="text" id="paydb_ap[-8]" style="text-align:right" 
+		onkeyup="entryFormatMoneyFloat(this)"
+		onblur="calculate_db_cr_ap(this)"
+		value="{paydb_ap-8}" size="15" 
+		maxlength="15" {reado} /></td>
+		<td align="center"><input name="paycr_ap[-8]" type="text" id="paycr_ap[-8]" style="text-align:right" 
+		onkeyup="entryFormatMoneyFloat(this)"
+		onblur="calculate_db_cr_ap(this)"
+		value="{paycr_ap-8}" size="15" 
+		maxlength="15" {reado} /></td>
+		<td align="center"><input name="adles_ket_ap[-8]" type="text" id="adles_ket_ap[-8]" value="{ket_ap-8}" size="50" {reado}/> {SUBLEDGER8}</td>
+		</tr>
+		<tr>
+		<td align="center">{COA_AP-9}</td>
+		<td align="center"><input name="paydb_ap[-9]" type="text" id="paydb_ap[-9]" style="text-align:right" 
+		onkeyup="entryFormatMoneyFloat(this)"
+		onblur="calculate_db_cr_ap(this)"
+		value="{paydb_ap-9}" size="15" 
+		maxlength="15" {reado} /></td>
+		<td align="center"><input name="paycr_ap[-9]" type="text" id="paycr_ap[-9]" style="text-align:right" 
+		onkeyup="entryFormatMoneyFloat(this)"
+		onblur="calculate_db_cr_ap(this)"
+		value="{paycr_ap-9}" size="15" 
+		maxlength="15" {reado} /></td>
+		<td align="center"><input name="adles_ket_ap[-9]" type="text" id="adles_ket_ap[-9]" value="{ket_ap-9}" size="50" {reado}/> {SUBLEDGER9}</td>
+		</tr>
+		<tr>
+		<td align="center">{COA_AP-10}</td>
+		<td align="center"><input name="paydb_ap[-10]" type="text" id="paydb_ap[-10]" style="text-align:right" 
+		onkeyup="entryFormatMoneyFloat(this)"
+		onblur="calculate_db_cr_ap(this)"
+		value="{paydb_ap-10}" size="15" 
+		maxlength="15" {reado} /></td>
+		<td align="center"><input name="paycr_ap[-10]" type="text" id="paycr_ap[-10]" style="text-align:right" 
+		onkeyup="entryFormatMoneyFloat(this)"
+		onblur="calculate_db_cr_ap(this)"
+		value="{paycr_ap-10}" size="15" 
+		maxlength="15" {reado} /></td>
+		<td align="center"><input name="adles_ket_ap[-10]" type="text" id="adles_ket_ap[-10]" value="{ket_ap-10}" size="50" {reado}/> {SUBLEDGER10}</td>
+		</tr>
+		<tr>
+		<td align="right">Total : </td>
+		<td align="center"><input name="totpaydb_ap" type="text" id="totpaydb_ap" style="text-align:right;" value="{totpaydb_ap}" size="15" /></td>
+		<td align="center"><input name="totpaycr_ap" type="text" id="totpaycr_ap" style="text-align:right;" value="{totpaycr_ap}" size="15" /></td>
+		<td align="center">&nbsp;</td>
+		</tr>
+		</table>
+	
+		<header>Sub Total Jasa</header>
+		<div class="padding-10 form-bg">
+			<fieldset class="thd">
+				<div>
+					<span class="float prepend text" style="width: 63%"><strong>Gross Add/Less A/P</strong></span>
+					<input class="float" style="text-align:right; font-weight: bold; width: 30%;" type="text" name="gross_addless" id="gross_addless" value="{vgross_addless}" onBlur="calculate_gross_income();" {reado} />
+				</div>
+			</fieldset>
+			<fieldset class="thd">
+				<div>
+					<span class="float prepend text" style="width: 63%"><strong>Pengurang GI (Pembayaran sebelumnya)</strong></span>
+					<input class="float" name="prev_payment" id="prev_payment" type="text" style="text-align:right; font-weight: bold; width: 24%;" value="{vprev_payment}" size="20" maxlength="15" readonly/>
+					<input type="hidden" name="cbiid_prev" id="cbiid_prev" value="">
+					<span class="float far fa-file-alt append" onclick="popup_bayar_sebelum(frm1.doc_id.value);"></span>
+				</div>
+			</fieldset>
+			<fieldset class="thd">
+				<div>
+					<span class="float prepend text" style="width: 63%"><strong>Total Jasa</strong></span>
+					<input class="float" id="totpayap_all" name="totpayap_all" type="text" style="text-align:right; font-weight: bold; width: 30%;"  onkeyup="entryFormatMoney(this)" value="{}" size="20" maxlength="15" readonly/>
+				</div>
+			</fieldset>
+			<div class="clear-fix"></div>
+			<fieldset class="thd">
+				<div>
+					<span class="float prepend text" style="width: 63%"><strong>Guarantee Income</strong></span>
+					<input class="float" name="gi" id="gi" type="text" style="text-align:right; font-weight: bold; width: 30%;" value="{vgi}" size="20" maxlength="15" onkeyup="entryFormatMoneyFloat(this)" onBlur="calculate_gross_income('gi');"/>
+					<input type="hidden" name="bprid_diskon" id="bprid_diskon" value="">
+				</div>
+			</fieldset>
+			<fieldset class="thd">
+				<div>
+					<span class="float prepend text" style="width: 63%"><strong>Pengurang GI (Diskon Pasien)</strong></span>
+					<input class="float" name="pot_gi" id="pot_gi" type="text" style="text-align:right; font-weight: bold; width: 24%;" value="{vpot_gi}" size="20" maxlength="15" readonly/>
+					<input type="hidden" name="list_bprid" id="list_bprid" value="">
+					<span class="float far fa-file-alt append" onclick="popup_diskon_dokter(frm1.doc_id.value);"></span>
+				</div>
+			</fieldset>
+			<fieldset class="thd">
+				<div>
+					<span class="float prepend text" style="width: 63%"><strong>Pajak Penghasilan (Pph 21)</strong></span>
+					<input class="float" type='text' id='pph' name='pph' class="formfield" value="{pph}" size="20" onkeyup="entryFormatMoneyFloat(this)" onBlur="calculate_total_all();" {reado} style="text-align:right; font-weight: bold; width: 30%;"/>{pph}
+				</div>
+			</fieldset>
+			
+			<!-- <fieldset class="thd">
+				<div>
+					<span class="float prepend text" style="width: 63%"><input style="float: right; margin: 2px; padding: 0;" type="checkbox" name="dokter_tetap" id="dokter_tetap" value="0.6" onchange="calculate_total_all();" {CHKDT40} /><strong>Potongan Dokter Tetap 60%</strong></span>
+					<input class="float" name="dokter_tetap_disc" id="dokter_tetap_disc" type="text" value="{VDT40}" onkeyup="entryFormatMoney(this)" readonly="" style="text-align:right; font-weight: bold; width: 30%;" />
+				</div>
+			</fieldset> -->
+		
+			
+			
+			<!-- <fieldset class="thd">
+				<div>
+					<span class="float prepend text" style="width: 63%"><strong>Jasa Dokter yang sudah Diambil</strong></span>
+					<input class="float" style="text-align:right; font-weight: bold; width: 30%;" type="text" name="kasir_dokter" id="kasir_dokter" value="{VKASIRJASA_DOKTER}" onkeyup="entryFormatMoneyFloat(this)" onblur="calculate_total_all();" readonly/>
+				</div>
+			</fieldset> -->
+		</div>
+
+		<table width="100%">
+			<tr style="display:none;">
+				<td height="23" colspan="7" align="right">
+				<span class="label">Potongan Kartu Kredit (2%) </span>
+				</td>
+				<td align="left">
+				<input type='text' id='pot_cc' name='pot_cc' class="formfield" value="{vpot_cc}" size="20" onkeyup="entryFormatMoneyFloat(this)" onChange="calculate_total_all();" {reado}  style="text-align:right"/>
+				</td>
+				<td align="right" style="display:none;">&nbsp;</td>
+				</tr>
+				<tr style=" display:none">
+				<td height="23" colspan="7" align="right">
+				<span class="label"> Potongan Rumah Sakit ({PERSEN_KESKAR}%) </span>
+				</td>
+				<td align="left"><input type='text' id='keskar' name='keskar' class="formfield" value="0" size="20" onkeyup="entryFormatMoneyFloat(this)" {reado}  style="text-align:right"/></td>
+
+				<td align="right" style="display:none;">&nbsp;</td>
+			</tr>
+		</table>
+
+		<div style="overflow: hidden;">
+
+			<div style="float: left; width: 50%">
+
+				<header>Income Tax 21 Detail</header>
+				<div class="padding-10 form-bg">
+					<fieldset class="hlf">
+						<div>
+							<label>Gross Income Opening Balance</label>
+							<span id="opbal_gross">
+								<a onClick="NewWindow2('?mod=doctor_ap_popup&cmd=popup_opening_balance&doc_id={doc_id}&cbiid={cbiid}&tahun_pajak={tahun_pajak}','opbal',500,380,'yes');return false;" style="float: left; cursor: pointer; display:{none_set_income_op};">
+								[ <i class="fas fa-edit"></i> Set Opening Balance ]
+								</a>
+								{OPBAL_GROSS}
+							</span>  
+						</div>
+					</fieldset>
+					<fieldset class="hlf">
+						<div>
+							<label>Income Tax 21 Opening Balance</label>
+							<span id="opbal_tax"><strong>{OPBAL_TAX}&nbsp;</strong></span>
+						</div>
+					</fieldset>
+					<fieldset class="hlf">
+						<div>
+							<label>Previous Total Gross Income</label>
+							<span id="prev_gross"><strong>{VPREV_GROSS}&nbsp;</strong></span>
+							<input type="hidden" name="myprev_gross" id="myprev_gross" value="{VPREV_GROSS}" />
+						</div>
+					</fieldset>
+					<fieldset class="hlf">
+						<div>
+							<label>Previous Total Income Tax 21</label>
+							<span id="myprev_tax"><strong>{VPREV_TAX}&nbsp;</strong></span>
+	          				<input type="hidden" name="prev_tax" id="prev_tax" value="{VPREV_TAX2}" />
+						</div>
+					</fieldset>
+					<fieldset class="hlf">
+						<div>
+							<label>Current Total Gross Income</label>
+							<span id="curr_gross"><strong>{VCURR_GROSS}&nbsp;</strong></span>
+						</div>
+					</fieldset>
+					<fieldset class="hlf">
+						<div>
+							<label>Current Total Income Tax 21</label>
+							<span id="curr_tax"><strong>{VCURR_TAX}&nbsp;</strong></span>
+						</div>
+					</fieldset>
+					<div style="clear: both; margin-bottom: 5px;"></div>
+				</div>
+			</div>
+
+			<div style="float: left; width: 50%">
+
+				<header style="border-left: 1px solid #ccc;">Hutang Pasien Dijamin Dokter</header>
+				<div class="padding-10 form-bg" style="border-left: 1px solid #ccc;">
+					<fieldset class="hlf">
+						<div>
+							<label>Total Hutang</label>
+							<span><strong>{VTOT_HUTANG}&nbsp;</strong></span>
+						</div>
+					</fieldset>
+					<fieldset class="hlf">
+						<div>
+							<label>Total Potongan</label>
+							<input type='hidden' name='list_bpayid' id='list_bpayid' value='{vlist_bpayid}'/>
+							<span style="cursor: pointer; text-decoration: underline;" onclick="NewWindow('?mod=doctor_ap_popup&cmd=popup_utang_dokter&pid_dokter=' + frm1.doc_id.value,'piutang_dokter', 800, 600,'yes');">[Detail]</span>
+							<input type="text" name="tot_hutang" id="tot_hutang" value="{VTOTBAYAR_HUTANG}" style="text-align: right;"  onkeyup="entryFormatMoneyFloat(this)" readonly="readonly" onblur="cek_bayar_hutang(this.value); calculate_total_all();" {reado} />
+	              			<input type="hidden" name="coa_hutang_dr" value="{VCOA_HUTANG_DR}" />
+						</div>
+					</fieldset>
+				</div>
+				<header style="border-left: 1px solid #ccc;">Pot Pengambilan Tunai Dokter</header>
+				<div class="padding-10 form-bg" style="border-left: 1px solid #ccc;">
+					<fieldset class="hlf">
+						<div>
+							<label>Total Pengambilan Tunai</label>
+							<span><strong>{vtot_ambil_tunai}</strong></span>
+						</div>
+					</fieldset>
+					<fieldset class="hlf">
+						<div>
+							<label class="float-fix">Total Potongan</label>
+							<input type="hidden" name="list_pdid" id="list_pdid" value="{vlist_pdid}" />
+							<input type="text" name="settle_ambil_cash" id="settle_ambil_cash" value="{vtotal_ambil_cash}" class="float" style="text-align: right; width: 85%;"  onkeyup="entryFormatMoneyFloat(this)" onblur="calculate_total_all();" readonly="readonly" />
+							<input type="hidden" name="list_settle" id="list_settle" value="">
+							<span class="float far fa-file-alt append" onclick="NewWindow('?mod=doctor_ap_popup&cmd=popup_piutang_dokter&pid_dokter=' + frm1.doc_id.value,'piutang_dokter', 800, 600,'yes');"></span>
+						</div>
+					</fieldset>
+				</div>
+
+			</div>
+
+		</div>
+		<header>Add / Less</header>
+		<input type='hidden' id='pot' name='pot' class=formfield value="{pot}" size="20" onkeyup="entryFormatMoneyFloat(this)" {reado}>
+
+		<table width="100%" class="typ1">
+			<thead>
+			<tr>
+			<th width="45%" align="center">COA</th>
+			<th width="10%" align="center">Debet</th>
+			<th width="10%" align="center">Credit</th>
+			<th align="center">Keterangan</th>
+			</tr>
+			</thead>
+	        <tr>
+	          <td align="center">{COA-1}</td>
+	          <td align="center"><input name="paydb[-1]" type="text" id="paydb[-1]" style="text-align:right" 
+		  onkeyup="entryFormatMoneyFloat(this);" value="{paydb-1}" size="15" 
+		  onblur="calculate_db_cr(this)"
+		  maxlength="15" {reado} /></td>
+	          <td align="center"><input name="paycr[-1]" type="text" id="paycr[-1]" style="text-align:right" 
+		  onkeyup="entryFormatMoneyFloat(this)"
+		  onblur="calculate_db_cr(this)"
+		   value="{paycr-1}" size="15" 
+		  maxlength="15" {reado} /></td>
+	          <td align="center"><input name="adles_ket[-1]" type="text" id="adles_ket[-1]" value="{ket-1}" size="50" {reado}/></td>
+	        </tr>
+	        <tr>
+	          <td align="center">{COA-2}</td>
+	          <td align="center"><input name="paydb[-2]" type="text" id="paydb[-2]" style="text-align:right" 
+		  onkeyup="entryFormatMoneyFloat(this)" 
+		  onblur="calculate_db_cr(this)"
+		  value="{paydb-2}" size="15" 
+		  maxlength="15" {reado} /></td>
+	          <td align="center"><input name="paycr[-2]" type="text" id="paycr[-2]" style="text-align:right" 
+		  onkeyup="entryFormatMoneyFloat(this)"
+		  onblur="calculate_db_cr(this)"
+		   value="{paycr-2}" size="15" 
+		  maxlength="15" {reado} /></td>
+	          <td align="center"><input name="adles_ket[-2]" type="text" id="adles_ket[-2]" value="{ket-2}" size="50" {reado}/></td>
+	        </tr>
+	        <tr>
+	          <td align="center">{COA-3}</td>
+	          <td align="center"><input name="paydb[-3]" type="text" id="paydb[-3]" style="text-align:right" 
+		  onkeyup="entryFormatMoneyFloat(this)"
+		  onblur="calculate_db_cr(this)"
+		   value="{paydb-3}" size="15" 
+		  maxlength="15" {reado} /></td>
+	          <td align="center"><input name="paycr[-3]" type="text" id="paycr[-3]" style="text-align:right" 
+		  onkeyup="entryFormatMoneyFloat(this)"
+		  onblur="calculate_db_cr(this)"
+		   value="{paycr-3}" size="15" 
+		  maxlength="15" {reado} /></td>
+	          <td align="center"><input name="adles_ket[-3]" type="text" id="adles_ket[-3]" value="{ket-3}" size="50" {reado}/></td>
+	        </tr>
+	        <tr>
+	          <td align="center">{COA-4}</td>
+	          <td align="center"><input name="paydb[-4]" type="text" id="paydb[-4]" style="text-align:right" 
+		  onkeyup="entryFormatMoneyFloat(this)"
+		  onblur="calculate_db_cr(this)"
+		   value="{paydb-4}" size="15" 
+		  maxlength="15" {reado} /></td>
+	          <td align="center"><input name="paycr[-4]" type="text" id="paycr[-4]" style="text-align:right" 
+		  onkeyup="entryFormatMoneyFloat(this)"
+		  onblur="calculate_db_cr(this)"
+		   value="{paycr-4}" size="15" 
+		  maxlength="15" {reado} /></td>
+	          <td align="center"><input name="adles_ket[-4]" type="text" id="adles_ket[-4]" value="{ket-4}" size="50" {reado}/></td>
+	        </tr>
+	        <tr>
+	          <td align="center">{COA-5}</td>
+	          <td align="center"><input name="paydb[-5]" type="text" id="paydb[-5]" style="text-align:right" 
+		  onkeyup="entryFormatMoneyFloat(this)"
+		  onblur="calculate_db_cr(this)"
+		   value="{paydb-5}" size="15" 
+		  maxlength="15" {reado} /></td>
+	          <td align="center"><input name="paycr[-5]" type="text" id="paycr[-5]" style="text-align:right" 
+		  onkeyup="entryFormatMoneyFloat(this)"
+		  onblur="calculate_db_cr(this)"
+		   value="{paycr-5}" size="15" 
+		  maxlength="15" {reado} /></td>
+	          <td align="center"><input name="adles_ket[-5]" type="text" id="adles_ket[-5]" value="{ket-5}" size="50" {reado}/></td>
+	        </tr>
+	        <tr>
+	          <td align="right">Total : </td>
+	          <td align="center"><input name="totpaydb" type="text" id="totpaydb" style="text-align:right;" value="{totpaydb}" size="15" /></td>
+	          <td align="center"><input name="totpaycr" type="text" id="totpaycr" style="text-align:right;" value="{totpaycr}" size="15" /></td>
+	          <td align="center">&nbsp;</td>
+	        </tr>
+	      </table>
+
+		<header>Total All</header>
+		<div class="padding-10 form-bg">
+			<fieldset>
+				<div>
+					<span class="float prepend" style="border: none; font-weight: bold;">Rp.</span>
+					<input name="totpayall" type="text" id="totpayall"  onkeyup="entryFormatMoney(this)" value="0" size="30" maxlength="15" readonly="readonly" class="float" style="width: 80%;border: none; background: none; font-size: 30px; font-weight: bold;"/>
+				</div>
+			</fieldset>
+		</div>
+
+		<!-- BEGIN DYNAMIC BLOCK: cancel -->
+		<!-- END DYNAMIC BLOCK: cancel -->
+
+		<!-- BEGIN DYNAMIC BLOCK: showhide_save -->
+		<!-- END DYNAMIC BLOCK: showhide_save -->
+
+		<footer>
+			<div class="left">
+				<input class="btn btn-default" type="button" value="Cancel Payment" class="buttons" onClick="if (!confirm('Cancel Payment ?')) return false; otorisasi('{cbiid}');" style="display: {disp_cancel};" />
+			</div>
+			<input class="btn btn-primary" type='button' value='Save' class='buttons' onClick="do_submit_form(frm1);" style="display:{disp_save};">
+		</footer>
+	</form>
+
+	<!-- BEGIN DYNAMIC BLOCK: approval_form -->
+	<form name="frm3" id="frm3" action="?mod=doctor_ap&cmd=approve_input_payment_act&{SID}" method="post" class="forms">
+		<header>Approval Note</header>
+		<div class="padding-10 form-bg">
+			<fieldset>
+				<div>
+					<textarea name="alnote"></textarea>
+				</div>
+			</fieldset>
+		</div>
+		<input type="hidden" name="alstatus"> 
+		<input type="hidden" name="cbiid" value="{cbiid}" />
+		<footer>
+			<div class="left">
+				<input class="btn btn-default" name="Input" type="button" class="button" value="Reject" onClick="if (confirm('Reject ?')) {frm3.alstatus.value=0;frm3.submit();}">         
+			</div>
+			<input class="btn btn-primary" name="button" type="button" class="button" onClick="if(document.getElementById('totpayall').value<=0){ alert('Total Payment tidak boleh minus, harap sesuaikan nilai Add/Less A/P'); return false;} else {if (confirm('Approve Now?')) {frm3.alstatus.value=1;frm3.submit();}}" value="Approve">
+		</footer>
+	</form>
+	<!-- END DYNAMIC BLOCK: approval_form -->
+
+	<table width="100%" class="typ1">
+		<div class="header">Approval History</div>
+		<thead>
+		  <tr>
+			<th width="10%" align="center">Date</th>
+			<th align="center">Notes</th>
+			<th width="30%" align="center">By</th>
+			<th width="10%" align="center">Approval</th>
+		  </tr>
+		</thead>
+		<tbody>
+		<!-- BEGIN DYNAMIC BLOCK: log -->
+		  <tr>
+			  <td align="center">{log_date}</td>
+			  <td align="left">{log_note}</td>
+			  <td align="left">{log_by}</td>
+			  <td align="left">{log_app}</td>
+		  </tr>
+		<!-- END DYNAMIC BLOCK: log -->
+		</tbody>
+	</table>
+
+
+</div>
+
+<script language="JavaScript">
+	//this.onload= function()
+	//{
+  $(document).ready(function(){
+		//entryFormatMoney(GetObjectByName('payment_coaid_amount'));
+		//entryFormatMoney(GetObjectByName('payment_hutang_amount'));		
+		var frm;		
+		var tot = tot_pot_60 = totrajal = totranap = pot_dokter_tetap = 0;
+		frm = document.frm1;
+		
+		if (frm.pay && frm.pay.name) 
+		{
+			//frm.pay.value = restoreMoneyValue(frm.pay); 			
+			//tot = frm.pay.value;
+			float2FormatMoney_Multi(frm.pay);
+			
+			tot = frm.pay2.value;
+			//entryFormatMoney(frm.pay2);
+			float2FormatMoney_Multi(frm.pay2);
+		}
+		else if (frm.pay) for (var i=0; i<frm.pay.length; i++)
+		{			
+			//frm.pay[i].value = restoreMoneyValue(frm.pay[i]);			
+			//tot += parseFloat(frm.pay[i].value);
+			float2FormatMoney_Multi(frm.pay[i]);
+			
+			tot += parseFloat(frm.pay2[i].value);
+			//entryFormatMoney(frm.pay2[i]);
+			float2FormatMoney_Multi(frm.pay2[i]);
+		}
+
+		if (frm.pot_60 && frm.pot_60.name) {
+			float2FormatMoney_Multi(frm.pot_60);
+			tot_pot_60 = restoreMoneyValueFloat(frm.pot_60) * 1;
+		} else if (frm.pot_60)
+			for (var i = 0; i < frm.pot_60.length; i++) {
+				float2FormatMoney_Multi(frm.pot_60[i]);
+				tot_pot_60 += restoreMoneyValueFloat(frm.pot_60[i]) * 1;
+			}
+
+		/*
+		var firm_bpjs = '{FIRM_BPJS}';
+		for (var i=0; i<frm.pay.length; i++){			
+			rain = frm.isin[i].value;
+			if (rain=='t'){
+				totranap    += parseFloat(restoreMoneyValueFloat(frm.pay[i]));
+			else
+				totrajal    += parseFloat(restoreMoneyValueFloat(frm.pay[i]));
+		}
+
+		document.getElementById('totranap').value=float2FormatMoney(totranap * (20/100));
+		document.getElementById('totrajal').value=float2FormatMoney(totrajal * (10/100));
+
+		document.getElementById('totranap').value = float2FormatMoney(totranap);
+		document.getElementById('totrajal').value = float2FormatMoney(totrajal);
+		*/
+
+		var totpayap_all = restoreMoneyValueFloat(frm.totpayap_all);
+		
+		frm.totpay.value=float2FormatMoney(Math.round(tot));
+		//entryFormatMoney(frm.totpay);
+		
+		frm.pph.value=float2FormatMoney(frm.pph.value);
+		frm.pot.value=float2FormatMoney(frm.pot.value);
+		frm.tot_hutang.value = float2FormatMoney(frm.tot_hutang.value);
+		frm.pot_cc.value = float2FormatMoney(frm.pot_cc.value);
+		frm.keskar.value = float2FormatMoney(frm.keskar.value);
+		frm.gross_addless.value = float2FormatMoney(frm.gross_addless.value);
+		frm.settle_ambil_cash.value = float2FormatMoney(frm.settle_ambil_cash.value);
+		calculate_db_cr();
+		calculate_db_cr_ap();
+		//alert(1);
+		//if(parseInt(frm.cbiid.value) == 0)
+			//setTimeout("calculate_gross_income();",1000);
+		//setTimeout("calculate_gross_income();",10000);
+		calculate_gross_income();
+			
+		//setTimeout("calculate_total_all();",10000);
+		//calculate_total_all();
+	});
+
+  function popup_bayar_sebelum(pid_dokter){
+  	if(pid_dokter==''){
+  		alert('Dokter belum dipilih !');
+  		return false;
+  	}
+  	NewWindow('?mod=doctor_ap_popup&cmd=popup_prev_payment&pid_dokter=' + pid_dokter,'previous_payment', 800, 600,'yes');
+  }
+
+  function popup_diskon_dokter(pid_dokter){
+  	if(pid_dokter==''){
+  		alert('Dokter belum dipilih !');
+  		return false;
+  	}
+  	NewWindow('?mod=doctor_ap_popup&cmd=popup_diskon_dokter&pid_dokter=' + pid_dokter,'diskon_dokter', 800, 600,'yes');
+  }
+	
+</script>
+
+<!-- end payment_doctor_edit.html -->

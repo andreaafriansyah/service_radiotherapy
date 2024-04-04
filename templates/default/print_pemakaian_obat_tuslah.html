@@ -1,0 +1,204 @@
+<!-- start print_pemakaian_obat_tuslah.html -->
+<script type="text/javascript">
+function printPage() 
+{ 	
+	document.getElementById('divButtons').style.display='none'; 
+	window.print();
+    document.getElementById('divButtons').style.display='';
+	return false;
+} 
+
+function printPage() 
+{ 	
+	document.getElementById('divButtons').style.display='none'; 
+	window.print();
+    document.getElementById('divButtons').style.display='';
+	return false;
+} 
+
+</script>
+
+
+<div class="print">
+<div class="print_function" id="divButtons">
+<!-- BEGIN DYNAMIC BLOCK: xls -->
+    <form method="get">        
+        <input type="hidden" name="mod" value="print_pemakaian_obat" />
+        <input type="hidden" name="cmd" value="print_pemakaian_obat" />
+        <input type="hidden" name="tgl1" value="{VTGL1}" />
+        <input type="hidden" name="tgl2" value="{VTGL2}" />
+        <input type="hidden" name="jenis_laporan" value="{VJENIS_LAP}" />
+        <input type="hidden" name="kodeGk" value="{VKODEGK}" />
+        <input type="hidden" name="asal_pasien" value="{VASAL_PASIEN}" />
+        <input type="hidden" name="item" value="{VITEM}" />
+        <input type="hidden" name="pasien" value="{VPASIEN}" />
+        <input type="hidden" name="no_rm" value="{VNO_RM}" />
+        <input type="hidden" name="kodePoli" value="{VKODE_POLI}" />
+        <input type="hidden" name="kodeGol" value="{VKODE_GOL}" />
+        <input type="hidden" name="xls" value="yes" />
+        <input type="button" value="Print" onclick="printPage();" />
+        <input type="submit" value="XLS" />
+        <input type="button" value="Close" onclick="JavaScript:window.close();" />
+    </form>
+<!-- END DYNAMIC BLOCK: xls -->
+</div>
+<h1>
+    Laporan Pemakaian Obat Dan Tuslah {TITLE} <br />
+    
+    <span>Periode Tanggal : {VTGL1} s/d {VTGL2} {Asalpasien}</span>
+</h1>
+
+<table width="100%">
+    <thead>
+    <tr>
+        <th rowspan="2" style="vertical-align: middle;">Tanggal</th>
+        <th colspan="2">Pasien</th> 
+        <th rowspan="2" style="vertical-align: middle;">{DEPT}</th>
+        <th rowspan="2" style="vertical-align: middle;">{RUANG}</th>
+        <th colspan="2">Dokter</th>
+        <th rowspan="2" style="vertical-align: middle;">Nama Item</th>
+        <th rowspan="2" style="vertical-align: middle;">JML Satuan</th>
+        <th rowspan="2" style="vertical-align: middle;">Harga</th>
+        <th rowspan="2" style="vertical-align: middle;">Tuslah</th>
+        <th rowspan="2" style="vertical-align: middle;">Subtotal</th>
+       
+       
+        
+    </tr>
+    <tr>
+        <th>No.RM</th>
+        <th>Nama</th>
+        <th>Nama</th>
+        <th>No.Resep</th>
+    </tr>
+    </thead>
+    <tbody>
+    <!-- BEGIN DYNAMIC BLOCK: row_h -->
+    <tr>
+      <td align="center">{VTGL}</td>
+      <td>{VNORM}</td>
+      <td>{VNAMA_PASIEN}</td>
+      <td>{VDEPARTEMENT}</td>
+      <td>{VRUANG}</td>
+      <td >{VNAMA_DOK}</td>
+      <td align="center">{VNO_RESEP}</td>
+      <td align="right">&nbsp;</td>
+      <td align="right">&nbsp;</td>
+      <td align="right">&nbsp;</td>
+      <td align="right">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+     
+    </tr>
+    <!-- BEGIN DYNAMIC BLOCK: list -->
+    <tr>
+        <td align="center">&nbsp;</td>
+        <td>&nbsp;</td>
+        <td>&nbsp;</td>
+        <td>&nbsp;</td>
+        <td>&nbsp;</td>
+       
+        <td >&nbsp;</td>
+        <td align="center"><strong>{vpay_type}</strong></td>
+        <td >{VNAMA_ITEM}</td>
+        <td align="right">{VJML}&nbsp;{VSATUAN}</td>
+        <td align="right">{VHARGA}</td>
+        <td align="right">{VTUSLAH}</td>
+        <td align="right">{VSUBTOTAL}</td>
+       
+    </tr>
+    <!-- END DYNAMIC BLOCK: list -->
+     <tr bgcolor="#CCCCCC">
+        <td colspan="6" align="right"><b>Sub Total :</b></td>
+        <td align="right">&nbsp;</td>
+        <td align="right">&nbsp;</td>
+         <td align="right">&nbsp;</td>
+         <td align="right">&nbsp;</td>
+          <td align="right"><strong>{VSUBTOTTUS}</strong></td>
+           <td align="right"><strong>{VSUBTOTAL}</strong></td>
+       
+    <!-- END DYNAMIC BLOCK: row_h -->
+   <tr style="display:none" >
+        <td colspan="6" align="right"><b>TOTAL :</b></td>
+        <td align="right">&nbsp;</td>
+        <td align="right">&nbsp;</td>
+         <td align="right">&nbsp;</td>
+         <td align="right">&nbsp;</td>
+          <td align="right"><strong>{VTOTAL}</strong></td>
+           <td align="right"><strong>{VTOTTUS}</strong></td>
+        
+         
+    </tr>
+    </tbody>
+   
+</table>
+<br />
+<table width="45%" border="0" align="center" cellpadding="0" cellspacing="0">
+  <tr>
+    <td><strong>Grand Total</strong></td>
+    <td>&nbsp;</td>
+    <td><strong>Rp.</strong></td>
+    <td align="right"><strong>{VTOTALKASIR}</strong></td>
+   
+  </tr>
+  <tr>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+    <td align="right">&nbsp;</td>
+   
+  </tr>
+  <tr>
+    <td><strong> Total Tuslah</strong></td>
+    <td>&nbsp;</td>
+    <td><strong>Rp.</strong></td>
+    <td align="right"><strong>{VTOTTUS}</strong></td>
+   
+  </tr>
+  <tr>
+    <td><strong>Jumlah Resep</strong></td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+    <td align="right"><strong>{VTOTRESEP}</strong></td>
+    
+  </tr>
+  <tr>
+    <td><strong>Jumlah /R</strong></td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+    <td align="right"><strong>{VTOTR}</strong></td>
+   
+  </tr>
+  <tr>
+    <td><strong>Jumlah Racikan</strong></td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+    <td align="right"><strong>{VTOTRAC}</strong></td>
+    
+  </tr>
+  <tr>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+    <td align="right">&nbsp;</td>
+    
+  </tr>
+</table>
+<br />
+<table width="100%" class="cleared">
+<tr>
+		<td width="40%"></td>
+		<td width="30%" align="center" style="vertical-align: bottom;">
+             {KOTA}, {TANGGAL_LENGKAP}
+             <br /><br />
+             PENANGGUNG JAWAB
+             <br />
+             {JABATAN}
+             <br /><br /><br /><br /><br /><br /><br />
+            <u> {NAME} </u>
+            <br />
+            {NIP}
+        </td>
+    </tr>
+</table>
+</div>
+<!-- end print_pemakaian_obat_tuslah.html -->

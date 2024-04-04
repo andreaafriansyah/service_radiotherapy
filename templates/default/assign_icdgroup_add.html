@@ -1,0 +1,43 @@
+<!-- start assign_icdgroup_add.html -->
+<form action="?mod=aksi_icdgroupassign" method="get">
+<input type="hidden" name="mod" value="aksi_icdgroupassign">
+<input type="hidden" name="igid" value="{IGID}">
+<table width="100%"    >
+	<tr><td>ICD-10 <input type="text" name="key"  value="{KEY}"> pada <select name="by" >
+				<option value="1"{SEL1}>Kode ICD</option>
+				<option value="2"{SEL2}>Nama ICD</option>
+				</select> <input type="submit" name="submit"  value="Cari"> <input type="button" name="close" value="Tutup"   onClick="window.close();"></td>
+</tr></table></form>
+<table width="100%"   >
+    <tr >       
+			<td><div align="center"><img src="images/icon/warn2.gif" width="16" align="absmiddle"> {TITLE}</div></td>
+		</tr>
+</table>
+{PREVNEXT}
+<table width="100%"  cellspacing="0" >    
+<form action="?mod=add_icdgroup_assign" method="get">
+<input type="hidden" name="mod" value="add_icdgroup_assign">
+<input type="hidden" name="igid" value="{IGID}">
+<input type="hidden" name="min" value="{MIN}">
+<input type="hidden" name="max" value="{MAX}">
+	<tr bgcolor="677E88">
+			<td align="center" width="60"><font color="#FFFFFF">&nbsp;</font></td>
+      <td align="center"><font color="#FFFFFF">{KODE_ICD} </font></td>
+			<td align="center" width="80%"><font color="#FFFFFF">{NM_ICD}</font></td>
+			<td align="center"><font color="#FFFFFF">{GROUPNM}</font></td>			
+    </tr>
+<!-- BEGIN DYNAMIC BLOCK: row1 -->
+		{PARENT}
+		<tr bgcolor="{BGCOLOR}"> 
+			<td align="center" width="60"><input type="checkbox" name="icdid{ICDID}" value="{ICDID}"></td>
+      <td>{VKODE_ICD}</td>
+      <td width="70%">{VNAMA_ICD}</td>
+			<td align="center">{GROUP}</td>
+		</tr>{PARENT}
+<!-- END DYNAMIC BLOCK: row1 -->
+		<tr bgcolor="#DADDD0"> 
+			<td align="center" colspan="4">{KET}</td>
+		</tr>
+</form>		
+</table>
+<!-- end assign_icdgroup_add.html -->

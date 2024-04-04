@@ -1,0 +1,122 @@
+<!-- START: laporan_pasien_ranap_aktif.html -->
+<style media="print">
+	#previews {
+		margin-top: 12px;
+	}
+</style>
+
+<!-- BEGIN DYNAMIC BLOCK: XLSHIDE -->
+<div id="functions">
+    <ul>
+        <li><a href="#" onClick="window.print();">Cetak</a></li>
+        <li><a href="#" onClick="window.close();">Tutup</a></li>
+    </ul>
+</div>
+<!-- END DYNAMIC BLOCK: XLSHIDE -->
+
+<div id="previews">
+	<!-- BEGIN DYNAMIC BLOCK: XLSHIDE_2 -->
+	<table width="100%">
+		<thead>
+			<tr>
+				<td align="left">
+					<!-- <span style='float:left;'></span> -->
+					<div style="display: flex; justify-content: left; padding: 8px 0px;" id="lhd">
+						<img src="{RS_LOGO_PRINT_NOTXT}" style="height: 70px;" />
+						<span style="margin-left: 20px;">
+						<h3 style="margin: 0px;">{RS_NAME_LONG}</h3>
+							{RS ADDRESS} {RS CITY}<br>
+							Telp. {RS PHONE} Fax. {RS_FAX}<br>
+							NPWP: {RS_NPWP}<br>
+						</span>
+					</div>
+				</td>
+			</tr>
+		</thead>
+	</table>
+	<!-- END DYNAMIC BLOCK: XLSHIDE_2 -->
+
+	<h2 class="bdr">
+		{TITLE}
+	</h2>
+
+	<table width="100%" class="bdr1 pad">
+		<thead>
+			<tr align="center">
+				<th>JournalId</th>
+				<th>DocumentNumber</th>
+				<th>JournalDate</th>
+				<th>ItemID</th>
+				<th>ItemName</th>
+				<th>Qty</th>
+				<th>ItemGroupName</th>
+				<th>ItemType</th>
+				<th>ServiceUnitName</th>
+				<th>DokterDPJP</th>
+				<th>Title DPJP</th>
+				<th>MainParamedic</th>
+				<th>Title Main Paramedic</th>
+				<th>DokterPelaksana</th>
+				<th>GuarantorName</th>
+				<th>GuarantorGroup</th>
+				<th>debit</th>
+				<th>credit</th>
+				<th>RegistrationNo</th>
+				<th>RegInduk</th>
+				<th>RegChild</th>
+				<th>MedicalNo</th>
+				<th>patientname</th>
+				<th>DescriptionHeader</th>
+				<th>ChartOfAccountCode</th>
+				<th>ChartOfAccountName</th>
+				<th>SRRegistrationType</th>
+				<th>TypeLayanan</th>
+				<th>GrupSU</th>
+				<th>GuarantorType</th>
+				<th>ServiceUnitRegis</th>
+				<th>Title Dokter</th>
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			{VROOM}
+			<tr>
+				<td>{journal_id}</td>
+				<td>{document_number}</td>
+				<td>{journal_date}</td>
+				<td>{item_id}</td>
+				<td>{item_name}</td>
+				<td>{qty}</td>
+				<td>{item_group_name}</td>
+				<td>{item_type}</td>
+				<td>{service_unit_name}</td>
+				<td>{dokter_dpjp}</td>
+				<td>{title_dpjp}</td>
+				<td>{main_paramedic}</td>
+				<td>{title_main_paramedic}</td>
+				<td>{dokter_pelaksana}</td>
+				<td>{guarantor_name}</td>
+				<td>{guarantor_group}</td>
+				<td>{debit}</td>
+				<td>{credit}</td>
+				<td>{registration_no}</td>
+				<td>{reg_induk}</td>
+				<td>{reg_child}</td>
+				<td>{medical_no}</td>
+				<td>{patientname}</td>
+				<td>{description_header}</td>
+				<td>{chart_of_account_code}</td>
+				<td>{chart_of_account_name}</td>
+				<td>{registration_type}</td>
+				<td>{type_layanan}</td>
+				<td>{grup_su}</td>
+				<td>{guarantor_type}</td>
+				<td>{service_unit_regis}</td>
+				<td>{title_dokter}</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+	</table>
+
+</div>
+<!-- END: laporan_pasien_ranap_aktif.html -->

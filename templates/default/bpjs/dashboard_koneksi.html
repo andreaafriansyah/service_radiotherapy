@@ -1,0 +1,401 @@
+<!-- START : bpjs/dashboard_koneksi.html -->
+<link rel="stylesheet" type="text/css" href="templates/v5/css/bootstrap.min.css">
+<style>
+  .card {
+    border-radius:10px;
+  }
+
+  .card-header {
+    font-size:11pt ;
+  }
+
+  .card-body {
+    padding:10px;
+    line-height:14pt;
+    font-size: 10pt;
+  }
+
+  .card-footer {
+    border-top: 1px solid #ccc;
+  }
+
+  div.text-bg-success {
+    /*background-color: ##198754;*/
+    border: 2px solid green;
+  }
+
+  div.text-bg-danger {
+    /*background-color: #dc3545;*/
+    border: 2px solid #fc0000;
+  }
+
+  div.text-bg-warning {
+    /*background-color: #ffc107;*/
+    border: 2px solid orange;
+  }
+
+  span.text-bg-success {
+    background-color: green;
+    font-size:8pt !important;
+  }
+
+  span.text-bg-warning {
+    background-color: orange;
+    font-size:8pt !important;
+  }
+
+  span.text-bg-danger {
+    background-color: #dc3545;
+    border: 2px solid #fc0000;
+  }
+
+  span.text-bg-primary {
+    background-color: #348dff;
+    font-size:8pt !important;
+    padding:5px;
+    cursor:pointer;
+  }
+
+  span.loading-section {
+      float: right;
+      width: 12%;
+      text-align: right;
+      padding: 0px;
+      margin: 0px;
+  }
+
+  div.title-section {
+      float: left;
+      width: 80%;
+      font-size:11pt ;
+  }
+
+  #legend1 {
+        display: none;
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        width: 100%;
+        z-index: 100000;
+        text-transform: unset !important;
+  }
+</style>
+<script src="templates/v5/js/libs/jquery-3.2.1.min.js"></script>
+<script src="templates/v5/js/bootstrap/bootstrap.min.js"></script>
+<div class="general-container">
+  <form class="forms" style="margin:auto;width:25%;">
+    <div class="padding-10 form-bg">
+    <!-- BEGIN DYNAMIC BLOCK: row_other -->
+    <fieldset>
+        <div class="box {VAPI}">
+          <div id="card" class="card text-bg-light">
+            <div class="card-header">
+              <div class="title-section">{VJUDUL}</div>
+              <span class="loading-section">
+                  <img src="images/loading.gif" class="imgload" style="width:80%;">
+                  <span style="display:none;" class="badge text-bg-primary refresh" id="{VAPI}"><i class="glyphicon glyphicon-refresh"></i></span>
+                  <input type="hidden" id="status_refresh" value="0" />
+              </span>
+            </div>
+            <div class="card-body">
+              <p class="card-text" style="margin-bottom:2px !important;">
+                <b> {SHORT_URL} </b>
+              </p>
+              <p class="card-text">Waktu Respon :
+                <b class="time"><span class="badge text-bg-light">-</span></b>
+                <input type="hidden" class="url" id="url" value="{VURL}" data-method="POST" />
+              </p>
+            </div>
+            <div class="card-footer">-</div>
+          </div>
+        </div>
+      </fieldset>
+    <!-- END DYNAMIC BLOCK: row_other -->
+
+    </div>
+  </form>
+</div>
+
+<div class="general-container" style="display:{DISJKN};">
+  <form class="forms">
+    <header>Dashboard Koneksi JKN BPJS
+      <a style="font-size: 8pt;float:right;cursor:pointer;" class="fas fa-question-circle" onclick="show_tooltip(1);"> </a>
+    </header>
+    <div class="padding-10 form-bg">
+
+    <!-- BEGIN DYNAMIC BLOCK: row_jkn -->
+    <fieldset class="fth">
+        <div class="box {VAPI}">
+          <div id="card" class="card text-bg-light">
+            <div class="card-header">
+              <div class="title-section">{VJUDUL}</div>
+              <span class="loading-section">
+                  <img src="images/loading.gif" class="imgload" style="width:80%;">
+                  <span style="display:none;" class="badge text-bg-primary refresh" id="{VAPI}"><i class="glyphicon glyphicon-refresh"></i></span>
+                  <input type="hidden" id="status_refresh" value="0" />
+              </span>
+            </div>
+            <div class="card-body">
+              <p class="card-text" style="margin-bottom:2px !important;">
+                <b> {SHORT_URL} <span style="float:right;padding:0px;">[{VMETHOD}]</span></b>
+              </p>
+              <p class="card-text">Waktu Respon :
+                <b class="time"><span class="badge text-bg-light">-</span></b>
+                <input type="hidden" class="url" id="url" value="{BASEURL_JKN}{VURL}" data-method="POST" />
+              </p>
+            </div>
+            <div class="card-footer">-</div>
+          </div>
+        </div>
+      </fieldset>
+      {CLEAR-FIX}
+    <!-- END DYNAMIC BLOCK: row_jkn -->
+
+    </div>
+    <footer></footer>
+  </form>
+</div>
+
+<div class="general-container" style="display:{DISVCLAIM};">
+  <form class="forms">
+    <header>Dashboard Koneksi VClaim BPJS
+      <a style="font-size: 8pt;float:right;cursor:pointer;" class="fas fa-question-circle" onclick="show_tooltip(1);"> </a>
+    </header>
+    <div class="padding-10 form-bg">
+
+    <!-- BEGIN DYNAMIC BLOCK: row_vclaim -->
+    <fieldset class="fth">
+        <div class="box {VAPI}">
+          <div id="card" class="card text-bg-light">
+            <div class="card-header">
+              <div class="title-section">{VJUDUL}</div>
+              <span class="loading-section">
+                  <img src="images/loading.gif" class="imgload" style="width:80%;">
+                  <span style="display:none;" class="badge text-bg-primary refresh" id="{VAPI}"><i class="glyphicon glyphicon-refresh" title="refresh API"></i></span>
+                  <input type="hidden" id="status_refresh" value="0" />
+              </span>
+            </div>
+            <div class="card-body">
+              <p class="card-text" style="margin-bottom:2px !important;">
+                <b> {SHORT_URL} <span style="float:right;padding:0px;">[{VMETHOD}]</span></b>
+              </p>
+              <p class="card-text">Waktu Respon :
+                <b class="time"><span class="badge text-bg-light">-</span></b>
+                <input type="hidden" class="url" id="url" value="{BASEURL_VCLAIM}{VURL}" data-method="POST" />
+              </p>
+            </div>
+            <div class="card-footer">-</div>
+          </div>
+        </div>
+      </fieldset>
+      {CLEAR-FIX}
+    <!-- END DYNAMIC BLOCK: row_vclaim -->
+
+    </div>
+    <footer></footer>
+  </form>
+</div>
+
+<div id="legend1" style="display: none;">
+    <div class="legend-container">
+        <table width="100%" class="typ2">
+            <tbody>
+                <tr>
+                    <td>
+                        <div class="alert alert-warning" style="text-align: justify;margin-bottom: -10px !important;">
+                          <strong><i class="fa fa-info-circle"></i> Penjelasan Fitur : </strong>
+                          <br>
+                          <br>
+                          <b>
+                            <p id="notif">
+                              - Data waktu respon diambil dari lama waktu mulai akses sampai dengan muncul respon dari URL setiap API <br>
+                              - Fitur tidak menghitung proses API sampai mendapatkan respon berhasil, melainkan hanya waktu akses URL saja <br>
+                              - Harap pastikan kembali koneksi internet untuk mendapatkan waktu yang sesuai <br>
+                              - Setiap API dibatas selama kurang lebih <i class="batas_waktu_info"></i> untuk setiap URL yang diakses <br>
+                              - Setiap API melakukan akses setiap <i class="waktu_reload_info"></i> <br>
+                              - Apabila dilakukan refresh manual, maka <i>loop</i> akses akan di <i>skip</i> sampai <i class="waktu_reload_info"></i> selanjutnya <br>
+                            </p>
+                          </b>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+var waktu_reload = 60000; // setting waktu refresh tiap API (dalam ms)
+var batas_waktu = 10000; // setting batas waktu akses tiap API (dalam ms)
+const firstTime = [];
+$(document).ready(function(){
+  var list_api = {VLIST_API};
+  for(var x = 0; x < list_api.length; x++){
+    _bpjsConnect(list_api[x]);
+  }
+
+  $(".refresh").click(function(){
+    var api = $(this)[0].id;
+    if(api != ''){
+      $("."+api+" input#status_refresh").val('1');
+      _bpjsConnect(api, 't');
+    }
+  });
+
+  $(".waktu_reload_info").html(parseFloat(waktu_reload / 1000)+" detik ");
+  $(".batas_waktu_info").html(parseFloat(batas_waktu / 1000)+" detik ");
+
+});
+
+function _bpjsConnect(api, from_manual_refresh = 'f'){
+  var url = $("."+api+" input.url").val();
+  //var url = 'test_loading.php';
+  if(url != ''){
+    var method = $("."+api+" input.url").attr("data-method");
+    //alert(method+url);
+
+    //console.log(url);
+
+    $("."+api+" div#card").removeClass('text-bg-danger');
+    $("."+api+" div#card").removeClass('text-bg-success');
+    $("."+api+" div#card").removeClass('text-bg-warning');
+    $("."+api+" img.imgload").css("display","");
+    $("."+api+" .refresh").css("display","none");
+
+    var rand = makeid(6);
+
+    $.ajax({
+      url       : url,
+      type      : method,
+      async     : true,
+      cache     : false,
+      timeout   : batas_waktu,
+      crossDomain: true,
+      beforeSend: function() {
+        firstTime[api+rand] = new Date().getTime();
+      },
+    }).done(function (response) {
+      var totalTime = new Date().getTime()-firstTime[api+rand];
+      var datetime = getCurrDate();
+
+      /*
+      console.log(url);
+      console.log(response);
+      console.log(totalTime);
+      console.log("=============");
+      */
+
+      _setResponse(url, 'done', api, datetime, totalTime, response);
+
+    }).fail(function (e) {
+      var totalTime = new Date().getTime()-firstTime[api+rand];
+      var datetime = getCurrDate();
+
+        /*
+      console.log(url);
+      console.log(e);
+      console.log(e.statusText);
+      console.log(totalTime);
+      console.log("=====e=======");
+        */
+
+      if(e.status == 405){ // Jika response nya Method Not Allowed, tetep dianggap terhubung karna tetep bisa masuk + dapet respon
+        _setResponse(url, 'done', api, datetime, totalTime, e);
+      }else if(e.status == 0 && e.statusText == 'error'){ // Jika respon tanpa statuscode juga dianggap terhubung, karena hanya perlu waktu akses URL tanpa lihat berhasil/tidak nya
+        _setResponse(url, 'done', api, datetime, totalTime, e);
+      }else{
+        _setResponse(url, 'fail', api, datetime, totalTime, e);
+      }
+
+    }).always(function(){
+      $("."+api+" img.imgload").css("display","none");
+      $("."+api+" .refresh").css("display","");
+
+      if(from_manual_refresh == 'f'){
+        setTimeout(function(){
+          _bpjsReconnect(api);
+        }, waktu_reload);
+      }
+
+    });
+
+  }
+}
+
+function _bpjsReconnect(api){
+  //cek dulu status refresh nya, biar ga tabrakan sama refresh manual
+  var status_refresh = $("."+api+" input#status_refresh").val();
+  if(status_refresh == '0') // jika masih default, maka panggil again
+  {
+    _bpjsConnect(api);
+  }
+  else // jika sudah tidak default, set ke 0 status nya
+  {
+    $("."+api+" input#status_refresh").val('0');
+    setTimeout(function(){
+        _bpjsReconnect(api);
+    }, waktu_reload);
+  }
+}
+
+function _setResponse(url, tipe, api, datetime, totalTime, e){
+  //console.log(e);
+  var footer = "<b>Diperbarui : </b>"+datetime+"<br>";
+  if(tipe == 'done'){
+      if( totalTime > (batas_waktu / 2) ){
+        $("."+api+" div#card").addClass('text-bg-warning');
+        $("."+api+" .time").html('<span class="badge text-bg-warning"> '+(totalTime)+' ms</span>');
+        footer += "<b>Status : </b>Terhubung (Lebih dari "+((batas_waktu / 2) / 1000)+" detik)";
+      }
+      else{
+        $("."+api+" div#card").addClass('text-bg-success');
+        $("."+api+" .time").html('<span class="badge text-bg-success"> '+(totalTime)+' ms</span>');
+        footer += "<b>Status : </b>Terhubung";
+      }
+  }else if (tipe == 'fail'){
+        $("."+api+" div#card").addClass('text-bg-danger');
+        if(e.statusText == 'timeout'){
+          $("."+api+" .time").html('<span class="badge text-bg-danger"> <i class="glyphicon glyphicon-remove"></i> </span>');
+          footer += "<b>Status : </b>Waktu akses URL "+url+" lebih dari "+(batas_waktu / 1000)+" detik";
+        }else{
+          $("."+api+" .time").html('<span class="badge text-bg-danger"> '+(totalTime)+' ms</span>');
+          footer += "<b>Status Error : </b>"+e.statusText+" ["+e.status+"]";
+        }
+  }
+
+  $("."+api+" .card-footer").html("<i>"+footer+"</i>");
+}
+
+function getCurrDate(){
+      var currentdate = new Date();
+      var h = String(currentdate.getHours());
+      var m = String(currentdate.getMinutes());
+      var i = String(currentdate.getSeconds());
+      var datetime = currentdate.getDate() + "/"
+                + (currentdate.getMonth()+1)  + "/"
+                + currentdate.getFullYear() + " "
+                + h.padStart(2,"0") + ":"
+                + m.padStart(2,"0") + ":"
+                + i.padStart(2,"0");
+      return datetime;
+}
+
+function makeid(length) {
+    let result = '';
+    const characters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+    const charactersLength = characters.length;
+    let counter = 0;
+    while (counter < length) {
+      result += characters.charAt(Math.floor(Math.random() * charactersLength));
+      counter += 1;
+    }
+    return result;
+}
+
+function show_tooltip(tipe)
+{
+    $("#legend1").slideToggle();
+}
+</script>
+<!-- END : bpjs/dashboard_koneksi.html -->

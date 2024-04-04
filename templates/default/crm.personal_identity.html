@@ -1,0 +1,37 @@
+<!-- start crm.personal_identity.html -->
+<div style="border: 1px solid #fff; outline: 1px solid #99BBE8; background: #DFE8F6; float:left; padding: 5px; margin: 5px; margin-top: 0;">
+	{PHOTO}
+</div>
+<form style="margin-left: 145px;">
+<table width="100%">
+<tr>
+  <td class="label">{MRN_T}</td>
+  <td colspan="2" class="label">{NAME_T}</td>
+</tr>
+<tr>
+  <td><!--div class="dname"--><div style="font-weight: bold; font-size: 1.3em;">
+  <a href="?mod=patient_select&pid={PID}&cmd=view_detail&{SID}" title="Lihat Data" target="_blank" style="text-decoration: none;">{MRN}</a></div></td>
+  <td colspan="2"><div style="font-weight: bold;font-size: 1.3em;">{NAME}</div>	</td>
+</tr>
+<tr>
+	<td class="label">{PHONE_T}</td>
+	<td class="label">{MOBILE_T}</td>
+	<td class="label">{BIRTHDAY_T}</td>
+</tr>
+<tr>
+	<td width="20%">{PHONE}</td>
+	<td width="20%">{MOBILE} </td>
+	<td width="40%">{BIRTH_DATE} </td>
+</tr>
+<tr>
+  <td colspan="2" class="label">{ADDRESS_T}</td>
+  <td colspan="2" class="label">{VITAL_T}</td>
+</tr>
+<tr>
+  <td colspan="2" > {ADDRESS} </td>
+  <td colspan="2" > {VITALREC} </td>
+</tr>
+</table>
+</form>
+<div style="clear: both;"></div>
+<!-- END crm.personal_identity.html -->

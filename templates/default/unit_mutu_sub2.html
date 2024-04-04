@@ -1,0 +1,48 @@
+<!-- start unit_mutu_sub2 -->
+<div class="general-container">
+<!-- <h1>Master Struktur Unit Mutu {unit_head}</h1> -->
+<form method="post" id="myForm" action="?mod=mutu&cmd=unit_mutu_sub2&umid={umid}" class="forms">
+  <header>Master Struktur Unit Mutu {unit_head}</header>
+  <span class="centered" style="width:600px;">
+    <input type="hidden" name="xls" value="" />
+  </span>
+  <div class="padding-10 form-bg">
+      <fieldset class="sxt">
+          <div>
+              <label for="">Nama Unit</label>
+              <input type="text" name="key_name" value="{VKEY}" size="75%" />
+          </div>
+      </fieldset>
+  </div>
+  <footer>
+    <input class="btn btn-secondary" type="submit" style="text-transform:none;" id="btn_search" name="btn_search" value="CARI" onclick="myForm.xls.value='';this.form.action='?mod=mutu&cmd=unit_mutu_sub2&umid={umid}';myForm.submit();" />
+      <!-- <input type="button" value="Ekspor Ke Excel" style="text-transform:none;"  onclick="myForm.xls.value='yes';this.form.action='?mod=masterdata_ruprak&cmd=unit_mutu';myForm.submit();" /> -->
+    <input class="btn btn-primary" type="button" value="Tambah" onclick="NewWindow('?mod=mutu_nh&cmd=unit_mutu_sub2_add&umid={umid}&act=1&{SID}','editkios',600,150,'yes');">
+  </footer>
+</form>
+<form>    
+    <header class="tableTitle">Daftar Nama Unit {unit_head}</header>
+</form>
+<table width="100%" id="mainTable" class="strp typ1">
+  <thead>
+   <tr>
+     <th width="3%">No</th>
+     <th width="70%">Nama Unit</th>
+     <th>Fungsi</th>
+   </tr> 
+  </thead>
+  <tbody>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr style="background-color: {del}">
+      <td>{VNO}</td>
+      <td><a href="?mod=mutu&cmd=unit_mutu_sub3&umid={umdid}">{VNAMA}</a></td>
+      <td align="center">
+        <input type="button" class="btn btn-primary" value="Edit" onclick="NewWindow('?mod=mutu_nh&cmd=unit_mutu_sub2_add&umdid={umdid}&umid={umid}&act=2&{SID}','editkios',600,150,'yes');">
+        <input type="button" class="btn btn-danger" value="Aktif / Non Aktif" onclick="NewWindow('?mod=mutu_nh&cmd=unit_mutu_sub2_add&aksi=yes&umdid={umdid}&umid={umid}&act=3&{SID}','editkios',600,150,'yes');">
+      </td>
+    </tr>  
+    <!-- END DYNAMIC BLOCK: row -->
+  </tbody>
+  </table>
+</div>
+<!-- end unit_mutu_sub2 -->

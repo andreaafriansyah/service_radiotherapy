@@ -1,0 +1,148 @@
+<!--start farmasi_setup_supplier.html -->
+<script type="text/javascript">
+	function add(url) 
+    {
+	    document.location.replace('?mod={LIST_PBF_MOD}&cmd=farmasi_add_setup_supplier&act=1');
+	}
+	function confirm_fungtion(url,type)
+        {
+            //alert(url);
+            if (type=='3')
+            {
+                if(confirm('Apakah Anda Yakin Akan Merubah status data ini?'))
+                {
+                    //window.location.replace('index.php'+url);
+                    var post = $('#myForm').serialize();
+                    var dataString = post;
+                    $.ajax({
+                        type: "POST",
+                        url: 'index.php'+url,
+                        data: dataString,
+                        dataType: "json",
+                        success: function(res) {
+                            if(res.status=='ok'){
+                                //$('#content').fadeOut('5000');
+                               /* $('#listing').fadeOut('5000');
+                                $('#listing').load('?mod=farmasi_add_data_pbf&cmd=farmasi_data_pbf');
+                                $('#listing').fadeIn('5000');*/
+                                //jAlert(res.message,'info');
+                                alert(res.message);
+								//document.location.replace('?mod=farmasi_add_data_pbf&cmd=farmasi_data_pbf');
+                                // if(MWJ_findObj('is_bank_darah').value=='t')
+                                // {
+                                //     document.location.replace('index.php?mod=farmasi_data_pbf_from_bloodbank&is_bank_darah=t&{MYSID}');
+                                // }
+                                // else
+                                // {
+                                    //document.location.replace('index.php?mod=farmasi_data_pbf&{MYSID}');
+					               document.location.replace('?mod={LIST_PBF_MOD}&cmd=farmasi_setup_supplier');
+                                // }
+                            }
+                            else{
+                                //jAlert(res.message,'error');
+                                alert(res.message);
+                                return false;
+                            }
+                        }
+                    });
+                return false;
+                }
+            }
+            else
+            {
+               /* $('#listing').fadeOut('5000');
+                $('#listing').load(url);	
+                $('#listing').fadeIn('5000');
+                return false;*/
+                document.location.replace(url);
+            }
+        }
+</script>
+<style type="text/css">
+    .alert-warning {
+        border-color: #dfb56c;
+        color: #826430;
+        background-color: #efe1b3;
+    }
+
+    .alert {
+        margin-bottom: 20px;
+        margin-top: 0;
+        color: #675100;
+        border-width: 0;
+        border-left-width: 5px;
+        padding: 10px;
+        border-radius: 0;
+        -webkit-border-radius: 0;
+        -moz-border-radius: 0;
+    }
+</style>
+<div class="general-container">
+
+    <!-- BEGIN DYNAMIC BLOCK: xlshide -->	
+        <form id="myForm" name="myform" method="post" style="width: 100%;" class="forms">
+        <header>{{Setup COA Master Supplier}}</header>
+    	<input type="hidden" name="xls" value="" />
+
+        <input type="hidden" name="lab" value="{LAB}">
+            <div class="padding-10 form-bg">
+                <fieldset class="hlf">
+                    <div>
+                        <label>COA</label>
+                        <input type="text"   name="name" id="name" value="{VNAMA}" style="width: 100%" />
+                    </div>
+                </fieldset>
+                <fieldset class="hlf">
+                    <div>
+                        <label>Status</label>
+                        {CBSTAT}
+                    </div>
+                </fieldset>
+            </div>
+            <footer>
+                <div class="left">
+                    <input class="btn btn-primary" type="submit" id="btn_search" name="btn_search" value="search" onclick="myform.xls.value='';"/> 
+                	 <!--input type="button" value=" &nbsp; x l s &nbsp; " onclick="myform.xls.value='yes';myform.submit();" /--> &nbsp; 
+                    <input class="btn btn-primary" onclick="add();"  type="button" name="btn_add" value="{TAMBAH}" />
+                    <input type="hidden" name="order" value="" />
+                </div>
+            </footer>
+            <div class="alert alert-warning" style="text-align: justify;">
+              <strong><i class="fa fa-info-circle"></i> Penjelasan Fitur : </strong> Untuk menghapus list COA permanent harus melalui database
+            </div>
+        </form>
+    <!-- END DYNAMIC BLOCK: xlshide -->
+    <div class="padding-10 form-bg">
+            <table width="100%" class="typ1 strp">
+                <thead>
+                    <tr>
+                        <th width="5%">No</th>
+                        <!-- <th width="35%">{Nama PBF}</th> -->
+                        <th width="35%">{{COA}}</th>
+                        <th width="15%">{{Tunai / Non Tunai}} </th>
+                        <th width="20%">Fungsi</th>
+                    </tr>
+                    <tr>          </tr>
+              </thead>
+                <tbody>
+                <!-- BEGIN DYNAMIC BLOCK: row -->
+                <tr style="background-color: {bg}"> 
+                    <td align="center">{VNO}</td>
+                    <!-- <td align="center">{VNAME}</td> -->
+                    <td align="left">{VCOA_NAME}</td>
+                    <td align="center">{VTUNAI}</td>
+                    <td align="center">{FUNGSI}</td>
+                </tr>            
+                <!-- END DYNAMIC BLOCK: row -->
+            </tbody>
+             <tfoot>
+                <tr>
+                <td colspan="6" class="paging">
+                {PREVNEXT}
+                </td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+</div>
+<!-- end farmasi_setup_supplier.html

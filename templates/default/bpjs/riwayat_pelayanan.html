@@ -1,0 +1,83 @@
+<!-- B: riwayat_pelayanan.html -->
+<style type="text/css">
+	form fieldset div input[type="text"] {color:#222222;}
+	table th { font-size:12px; text-align:center; }
+	.btn { padding: 5px 10px; }
+	
+	header.tbl_head {
+		background: #ffffff none repeat scroll 0 0;
+		border: 1px solid #cccccc;
+    border-bottom: 3px solid #3276b1;
+		box-shadow: 0 0 2px rgba(0, 0, 0, 0.2);
+    color: #3276b1;
+    font-family: "Helvetica Neue Md";
+    font-size: 14px;
+    letter-spacing: 1px;
+    padding: 10px;
+    text-transform: capitalize;
+	}
+</style>
+
+<div class="general-container">
+	<form action="?mod=vclaim&cmd=riwayat_pelayanan" name="form1"  id="form1" method="post" class="forms">
+		<header>
+      <div class="search-toggle" style="color:red;cursor: default;">
+        [Data dan format pencarian dari webservice BPJS]
+      </div>
+      Riwayat Pelayanan Peserta
+    </header>
+		<div class="padding-10 form-bg">
+			<fieldset class="thd">
+					<div>
+						<label>Tanggal SEP</label>
+						<input id="tglMulai" class="float" type="text" value="{VTGL_MULAI}" maxlength="10" size="20" name="tglMulai" style="width: 40%">
+						<span class="float fas fa-calendar append" onclick="return showCalendar('tglMulai', 'dd-mm-y')" style="margin-right: 10px;"></span>
+						<input id="tglAkhir" class="float" type="text" value="{VTGL_AKHIR}" maxlength="10" size="20" name="tglAkhir" style="width: 40%">
+						<span class="float fas fa-calendar append" onclick="return showCalendar('tglAkhir', 'dd-mm-y')"></span>
+					</div>
+			</fieldset>
+			<fieldset class="thd">
+					<div>
+						<label>NO KARTU BPJS</label>
+						<input type="text" name="cari" id="cari" value="{CARI}" style="width:90%;" />
+					</div>
+			</fieldset>
+		</div>
+		<footer style="text-align:;">
+			<input type="submit" name="submit" value="CARI" class="btn btn-primary" />        
+		</footer>
+	</form>
+
+	<header class="tbl_head">Peserta : {DATA_NOKA}</header>
+	<table width="100%" class="typ1 strp">
+	<thead>
+		<tr>
+			<th>No.</th>
+			<th>No. SEP</th>
+			<th>PPK Pelayanan</th>
+			<th>Jenis Pelayanan</th>
+			<th>Poly Tujuan</th>
+			<th>Kelas Rawat</th>
+			<th>Diagnosa</th>
+			<th>No. Rujukan</th>
+			<th>Tanggal SEP</th>
+			<th>Tanggal Pulang</th>
+		</tr>
+	</thead>
+	<!-- BEGIN DYNAMIC BLOCK: last_row -->
+		<tr>
+			<td>{VNO}</td>
+			<td>{VSEP}</td>
+			<td>{VPPK_PELAYANAN}</td>
+			<td>{VJNSPELAYANAN}</td>
+			<td>{NMPOLY}</td>
+			<td>{KELAS_RAWAT}</td>
+			<td>{VDIAG2}</td>
+			<td>{VNO_RUJUKAN}</td>
+			<td>{TGLSEP}</td>
+			<td>{TGLPLG}</td>
+		</tr>
+	<!-- END DYNAMIC BLOCK: last_row -->
+	</table>
+</div>
+<!-- E: riwayat_pelayanan.html -->

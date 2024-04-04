@@ -1,0 +1,84 @@
+<!-- start ketenagaan_form-->
+<script>
+function hitung(array)
+{
+	
+	document.getElementById('kekurangan_laki_laki['+array+']').value = parseInt(document.getElementById('kebutuhan_laki_laki['+array+']').value) - parseInt(document.getElementById('keadaan_laki_laki['+array+']').value);
+	document.getElementById('kekurangan_perempuan['+array+']').value = parseInt(document.getElementById('kebutuhan_perempuan['+array+']').value) - parseInt(document.getElementById('keadaan_perempuan['+array+']').value);
+}
+</script>
+
+<div class="general-container">
+<form name="search" method="POST" action="?mod=master_rl_noheader&cmd=mapping_rl_2&{SID}" class="forms">
+<header>RL 2 Ketenagaan</header>
+  <table width="100%" class="typ1 strp">
+    <tr>
+      <td class="label" width="40%">&nbsp;&nbsp;{TAHUN}</td>
+      <td >&nbsp;
+				{VCB_YEAR}
+      </td>
+    </tr>
+  </table>
+  <footer>
+  <input type="submit" name="Submit"  value="{{Simpan ke Excel}}"  class="btn btn-default" />
+  <input type="submit" name="Submit"  value="{CARI}" class="btn btn-primary" >
+  </footer>
+</form>
+
+
+<form name="search" method="POST" action="?mod=master_rl_noheader&cmd=mapping_rl_2_act&{SID}" class="forms">
+<table width="100%" id="table_title" class="typ1 strp">
+	<tr><td width="10%" class="label">{KODE_RS}</td>
+	<td>{VKODE_RS}<input type="hidden" id="ryear" name="ryear" value="{VTAHUN}" /></td>
+	</tr>
+	<tr><td width="10%" class="label">{NAMA_RS}</td><td>{VNAMA_RS}</td></tr>
+	<tr><td width="10%" class="label">{TAHUN}</td><td>{VTAHUN}</td></tr>
+</table>
+
+<table cellspacing="0" cellpadding="0" width="100%" class="typ1 strp">
+<thead>
+  <tr>
+    <th width="11%" rowspan="2" >NO    KODE</th>
+    <th width="32%" rowspan="2" >KUALIFIKASI PENDIDIKAN</th>
+    <th colspan="2">KEADAAN</th>
+    <th colspan="2">KEBUTUHAN</th>
+    <th colspan="2">KEKURANGAN</th>
+  </tr>
+  <tr>
+    <th width="6%" >Laki-laki</th>
+    <th width="11%" >Perempuan</th>
+    <th width="9%" >Laki-laki</th>
+    <th width="11%" >Perempuan</th>
+    <th width="9%">Laki-laki</th>
+    <th width="11%" >Perempuan</th>
+  </tr>
+  </thead>
+  <tbody>
+  <tr align="left">
+    <td colspan="8"><strong>I. TENAGA KESEHATAN</strong></td>
+  </tr>
+    <tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  {DID}
+  {ISI}
+  <!-- END DYNAMIC BLOCK: row -->
+    </tr>
+  <tr>
+    <td colspan="8" align="left"><strong>II. TENAGA    NON KESEHATAN</strong></td>
+  <tr>
+  <!-- BEGIN DYNAMIC BLOCK: row2 -->
+  {DID2}
+  {ISI2}
+  <!-- END DYNAMIC BLOCK: row2 -->
+    </tr>
+ </tbody>
+</table>
+<footer>
+<input type="submit" name="btn_update" id="btn_update" value="{{Simpan}}" class="btn btn-primary" />
+</footer>
+</form>
+
+<p>&nbsp;</p>
+<p>&nbsp;</p>
+</div>
+<!-- end ketenagaan_form -->

@@ -1,0 +1,60 @@
+<!-- start patient_died_chart.html-->
+<h1>{TITLE}</h1>
+  <FORM METHOD=POST action="" name="login_form" style="width: 300px;" class="centered">
+  <table width="100%">
+    <tr> 
+      <td width="30%" class="label">{PERIODA}</td>
+      <td>
+            <select name="m" >{M}
+           </select>
+            / 
+            <select name="y" >{Y}
+           </select>
+       </td>
+    </tr>
+    <tr>
+    <td class="label">{Type_chart}</td>
+    <td>
+        <label><input type="radio" name="typechart" value="1" {CHK1} />Line</label> &nbsp;&nbsp;
+        <label><input type="radio" name="typechart" value="2" {CHK2} />Column</label> &nbsp;&nbsp;
+        <label><input type="radio" name="typechart" value="3" {CHK3} />Bar</label>
+        
+    </td>
+  </tr>
+  </table>
+  <input name="login_button" type="submit"  value=" {Tampil} " onClick="document.login_form.login_button.disabled=true;document.login_form.login_button.bgcolor='#ABB4CC';document.login_form.login_button.value='PLEASE WAIT ....';document.login_form.submit();">
+</FORM>
+<div class="tableTitle">{REPORT}</div>
+<div class="listing">	
+<table width="100%"  cellpadding="3" cellspacing="20" >
+	<tbody style="border: 3px solid #99BBE8;">
+	<tr>
+	  <td style="background: #fff;">			
+				  <!-- untuk FushionCharts v.3 --- GRAPH_BY_TYPE !-->
+		    <OBJECT classid="clsid:D27CDB6E-AE6D-11cf-96B8-444553540000" codebase="http://download.macromedia.com/pub/shockwave/cabs/flash/swflash.cab#versionClick=6,0,0,0" WIDTH="800" HEIGHT="375" ALIGN=""  >
+	 	      <PARAM NAME="movie" VALUE="charts/{CHART}.swf">
+              <PARAM NAME="quality" VALUE="high">
+		      <EMBED FlashVars="&debugMode=0&dataXML=
+					<graph  captionClick='{TITLE}' subcaptionClick='' xAxisName='{Date}' yAxisName='{QTY}'>
+                        <categories>
+                        <!-- BEGIN DYNAMIC BLOCK: data -->
+                            <category label='{name1}'/>
+                        <!-- END DYNAMIC BLOCK: data -->
+                        </categories>
+                        <!-- BEGIN DYNAMIC BLOCK: data1 -->
+                        <dataset seriesname='{VSNAME}' COLOR='{VCOLOR}'>
+						<!-- BEGIN DYNAMIC BLOCK: data2 -->
+						   <set   value='{VVALUE}' /> 
+						<!-- END DYNAMIC BLOCK: data2 -->
+                        </dataset>
+                        <!-- END DYNAMIC BLOCK: data1 -->
+                    </graph >&chartWidth=800&chartHeight=375" src="charts/{CHART}.swf" quality='high' WIDTH="800" HEIGHT="600" ALIGN="" TYPE="application/x-shockwave-flash" PLUGINSPAGE="http://www.macromedia.com/go/getflashplayer"></EMBED>
+	      </OBJECT>
+        
+ </td>
+
+  </tr>
+ 
+</table>
+</div>
+<!-- end patient_died_chart.html --> 

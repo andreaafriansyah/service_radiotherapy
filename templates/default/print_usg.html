@@ -1,0 +1,111 @@
+<!--start print_usg.html -->
+<script language="JavaScript"> 
+function printPage() 
+{ 
+	jsPrint(window, true);
+	//window.location.replace('?mod=radiologi_result_usg&romid={VROMID}&{MYSID}');
+	window.close();
+} 
+
+function printPageItem(id)
+{
+	var i=1;
+	if(document.all) 
+	{
+		document.all.divButtons.style.visibility = 'hidden'; 
+		while (i<={MAX})
+		{
+			if(i==id) {
+				GetObjectByName('divPrintItem[' + i + ']').style.display = '';
+				GetObjectByName('divButtonItem[' + i + ']').style.display = 'none';			
+			} 
+			if(i!=id) {
+				GetObjectByName('divPrintItem[' + i + ']').style.display = 'none';			
+			}
+			
+			i = i + 1;		
+		}
+		window.print(); 
+		document.all.divButtons.style.visibility = 'visible'; 
+	}
+	else
+	{
+		document.all.divButtons.style.visibility = 'hidden'; 
+		jsPrint(window, true);
+		document.all.divButtons.style.visibility = 'visible'; 
+		while (i<={MAX})
+		{
+			GetObjectByName('divPrintItem[' + i + ']').style.display = '';
+			GetObjectByName('divButtonItem[' + i + ']').style.display = '';
+		}
+	}
+	
+}
+
+function change_nomor(nomor_baru){
+	document.getElementById('nomor').value = nomor_baru;
+}
+
+function change_diagnosa_klinis(diagnosa_klinis_baru){
+	document.getElementById('diagnosa_klinis').value = diagnosa_klinis_baru;
+}
+
+function printnya(){
+	NewWindow('?mod=cek_radiologi_result_usg&nomor='+document.getElementById('nomor').value+'&diagnosa_klinis='+document.getElementById('diagnosa_klinis').value+'&roid={VROID}&romid={VROMID}&{SID}','print_lab',350,200,'yes');
+}
+</script>
+
+<style type="text/css">
+.judulusg 	 { font-family:Arial, Helvetica, sans-serif; font-size:18px; font-weight:bold; }
+.subjudulusg { font-family:Arial; font-size:14px; }
+.headerusg 	 { font-family:Arial; font-size:14px; }
+.isiusg 	 { font-family:Arial; font-size:14px; }
+.ttdusg 	 { font-family:Arial; font-size:14px; }
+.inputusg 	 { font-family:Arial; font-size:14px; border:none; }
+</style>
+<div class="print_function">
+<form method="post" action="?mod=radiologi_result_usg&romid={VROMID}&{SID}"> 
+     <input name="button2" type="button"  onClick="printnya();" value = "Print"  />&nbsp;&nbsp;
+     <input type="button" value = "Tutup" onClick="JavaScript:window.close();"  >
+     <input type="hidden" name="nomor_real" id="nomor_real" value="{vnomor}"/>
+     <input type="hidden" name="nomor" id="nomor" value="{vnomor}"/>
+     <input type="hidden" name="diagnosa_klinis_real" id="diagnosa_klinis_real" value="{vdiagnosa_klinis}"/>
+     <input type="hidden" name="diagnosa_klinis" id="diagnosa_klinis" value="{vdiagnosa_klinis}"/>
+ 	 <span style="float: right">{VGROUP}<input type="submit" value = "View"  ></span>
+</form> 
+</div>
+<center>
+<table width="95%" border="0" cellspacing="0" cellpadding="0" style="margin-left:1cm; margin-right:1cm">
+<tr><td></td>
+	<td align="right"><font class="judulusg">Hasil Pemeriksaan Ultrasonografi</font>
+        <font class="subjudulusg">
+    	<br /><!--{norm} {VNORM}--></font>
+        </td></tr>
+</table>
+<br />
+<table width="95%" class="isiusg" border="0" cellspacing="0" cellpadding="0" style="margin-left:1cm; margin-right:1cm">
+    <tr><td width="100px">{Nomor}</td><td>:&nbsp;<input type="text" name="tnomor" size="30%" value="{vnomor}" id="tnomor" onkeyup="change_nomor(this.value);" class="inputusg" /></td></tr>
+    <tr><td>{Nama}</td><td>:&nbsp;{NAMA_PASIEN}</td></tr>
+    <tr><td>{Usia}</td><td>:&nbsp;{UMUR}</td></tr>
+    <tr><td><NOBR>{Dokter_Perujuk}</td><td>:{DOKTER_PEMINTA}</td></tr>
+    <tr><td>{DDK}</td><td>:&nbsp;<input type="text" name="tdiagnosa_klinis" size="50" value="{vdiagnosa_klinis}" id="tdiagnosa_klinis" onkeyup="change_diagnosa_klinis(this.value);" class="inputusg"></td></tr>
+</table>
+<table width="95%" class="isiusg" border="0" cellspacing="0" cellpadding="0" style="margin-left:1cm; margin-right:1cm">
+<!-- BEGIN DYNAMIC BLOCK: row -->
+<!--<tr><td>&nbsp;{VNO} {VTEST}</td></tr>-->
+<tr><td><p align="justify">{VDIAGNOSE}</p></td></tr>
+<!-- END DYNAMIC BLOCK: row -->
+</table>
+<br />
+<table width="95%"  class="ttdusg" border="0" cellspacing="0" cellpadding="0" style="margin-left:1cm; margin-right:1cm">
+<tr><td>
+    	<div style="float:left;">
+        <div style="height: 90px;">{VCITY}, {VNOW}<br /></div>
+        <div>{DOCTOR_RAD}</div>
+        </div>
+    </td>
+    <td width="60%" style="vertical-align:bottom;" align="right"><!-- {printed_3} --></td>
+	</tr>
+</table>
+</center><script language="javascript">{PRINT}</script>
+<!--start print_usg.html -->

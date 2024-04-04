@@ -1,0 +1,73 @@
+<!-- START setup_keuangan_bank_edit.html -->
+<script language="javascript">
+function do_submit_form(frm)
+		{
+            if (!checkBlankText(frm.coname)) return false;
+            if (!checkBlankText(frm.reffid)) return false;
+            if (!checkBlankText(frm.coterm)) return false;
+            if (!checkBlankText(frm.curid)) return false;
+
+		  
+			if (confirm('Save Data ?')) frm.submit();
+		}
+</script>
+<div class="general-container">
+
+	<form method="POST" name="frm" id="frm" action="?mod=keuangan_setup&cmd=act_edit_keuangan_bank" class="forms">
+		<header>{TITLE}</header>
+	    <input type="hidden" name="coid" value="{VCOID}" />
+	    <div class="padding-10 form-bg">
+			<fieldset class="thd">
+				<div>
+					<label>{NAMA_BANK}</label>
+					<input type="text"  id="coname" name="coname" value="{VCONAME}" size="40" />
+				</div>
+				<div>
+					<label>{PHONE}</label>
+					<input type="text"  id="contact_phone" name="contact_phone" value="{VCONTACT_PHONE}" size="40" />
+				</div>
+			</fieldset>
+			<fieldset class="thd">
+				<div>
+					<label>{CONTACT}</label>
+					<input type="text"  id="contact_name" name="contact_name" value="{VCONTACT_NAME}" size="40" />
+				</div>
+				<div>
+					<label>{KOTA}</label>
+					<input type="text"  id="cocity" name="cocity" value="{VCOCITY}" size="40" />
+				</div>
+			</fieldset>
+			<fieldset class="thd">
+				<div>
+					<label>{ALAMAT}</label>
+					<textarea wrap="physical" name="coaddr" >{VCOADDR}</textarea>
+				</div>
+			</fieldset>
+
+			<fieldset class="thd">
+				<div>
+					<label>{DEF_COA}</label>
+					{VDEF_COA}
+				</div>
+			</fieldset>
+			<fieldset class="thd">
+				<div>
+					<label>{COA_CTRL}</label>
+					{VCOA_CTRL}
+				</div>
+			</fieldset>
+			<fieldset class="thd">
+				<div>
+					<label>{CURR}</label>
+					{VCURR}
+				</div>
+			</fieldset>
+		</div>
+		<footer>
+		    <input class="btn btn-default" type="button" name="Cancel" value="{CANCEL}" onclick="window.location='?mod=keuangan_setup&cmd=setup_keuangan_bank&{MYSDI}';" />
+		    <input class="btn btn-primary" type="button" name="Submit" value="{SAVE}" onclick="do_submit_form(frm)"/>
+	    </footer>
+	</form>  
+
+</div>
+<!-- END setup_keuangan_bank_edit.html -->

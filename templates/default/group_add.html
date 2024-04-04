@@ -1,0 +1,140 @@
+<!-- start group_add -->
+<script type="text/javascript" src="assets/base/scripts/system/jquery.layout.min.js"></script>
+<script type="text/javascript">
+    var barLayout; 
+    $(document).ready(function () {
+
+        $('body').layout({ 
+            
+                applyDefaultStyles:     false
+            ,   center__paneSelector:   ".popwrap" 
+            ,   center__onresize:       "middleLayout.resizeAll" 
+
+        });
+
+        $('.popwrap').layout({ 
+            
+                applyDefaultStyles:     false
+            ,   center__paneSelector:   ".popcontent" 
+            ,   center__onresize:       "middleLayout.resizeAll" 
+            ,   north__paneSelector:    ".popheader" 
+            ,   north__size:            135
+            ,   north__resizable:       false
+            ,   north__closable:        false
+            ,   north__spacing_open:    0
+            ,   south__paneSelector:    ".popfooter" 
+            ,   south__size:            45
+            ,   south__resizable:       false
+            ,   south__closable:        false
+            ,   south__spacing_open:    0
+        });
+
+    });
+</script>
+<script language='javascript'>
+function toogle_child(obj,id,m)
+{	
+	if (obj.checked==true)
+	{
+		for (i=1;i<=m;i++)		
+		{
+			child = MWJ_findObj('t['+id+']['+i+']');
+			child.checked = true;
+		}
+	}else
+	{
+		for (i=1;i<=m;i++)		
+		{
+			child = MWJ_findObj('t['+id+']['+i+']');
+			child.checked = false;
+		}
+	}
+	return true;
+}
+function toogle_parent(idparent,m)
+{
+	var toogle;
+	toogle=true;
+	for (i=1;i<=m;i++)		
+	{
+		child = MWJ_findObj('t['+idparent+']['+i+']');
+		if (child.checked == false)
+		{
+			toogle=false;
+		}
+	}
+	if (toogle==true)
+	{
+		child = MWJ_findObj('t['+idparent+']['+0+']');
+		child.checked = true;
+	}
+	else
+	{
+		child = MWJ_findObj('t['+idparent+']['+0+']');
+		child.checked = false;
+	}
+}
+
+function showHide(num,maxnum,selfa)
+{
+  var ob,i;
+
+  for (i=1; i<= maxnum; i++)
+  {
+    ob = MWJ_findObj('trc['+num+']['+i+']',0).style.display;
+    if (ob == '')
+    {
+       MWJ_findObj('trc['+num+']['+i+']',0).style.display = 'none';
+       selfa.innerHTML = '[+]';
+    }
+    else
+    {
+       MWJ_findObj('trc['+num+']['+i+']',0).style.display = '';
+       selfa.innerHTML = '[-]';
+    }
+  }
+}
+
+</script>
+<div class="popwrap">
+
+	<form name="frm" action="?mod=masterdata_group&cmd=add_group_act&{SID}" method="post" class="forms clear">
+
+	<div class="popheader clear">
+		<header>{TITLE}</header>
+		<input type="hidden" name="wgid" value="{VWGID}">
+		<input type="hidden" name="act" value="{VACT}">
+		<div class="padding-10 form-bg">
+			<fieldset>
+				<div>
+					<label>{Nama_Group}</label>
+					<input type="text" name="nama_group" size="40"  value="{VNAMA_GROUP}">
+				</div>
+			</fieldset>
+			<fieldset>
+				<div>
+					<label>Access permission</label>
+				</div>
+			</fieldset>
+		</div>
+	</div>
+	<div class="popcontent">
+
+		<table width="100%" class="typ1">
+		<!-- BEGIN DYNAMIC BLOCK: row -->
+		{VMOD}{VSUBMOD}
+		<!-- END DYNAMIC BLOCK: row -->
+		</table>
+
+	</div>
+
+	<div class="popfooter">
+		<input class="btn btn-default" type="button" name="cancel" value="{Tutup} Window" onClick="window.close();">
+		<input class="btn btn-primary" type="submit" name="submit" value="Submit" >
+		{BUTTON}
+	</div>
+
+	</form>
+
+</div>
+<!-- end group_add -->

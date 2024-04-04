@@ -1,0 +1,152 @@
+<!-- start doctor_list_pasien_rawat_jalan -->
+<meta http-equiv="refresh" content="60;URL=index.php?mod=doctor_list_pasien&tipe=jalan&doctor_id={doc_id}&d={day}&m={month}&y={year}&Submit=Search">
+<script type="text/javascript">
+    $(document).ready(function(){
+        $("#legend-toggle").click(function(){
+            $("#legend").slideToggle();
+        });
+    });
+</script>
+<div id="legend">
+    <div class="legend-container">
+        <table width="100%" class="pad sml">
+            <tbody>
+                <tr>
+                    <td colspan="4"><strong>Legenda</strong></td>
+                </tr>
+                <tr>
+                    <td width="50%"><span class="block-legend bg-color-greenLight"></span> {Plasma}</td>
+                    <td width="50%"><span class="block-legend bg-color-pink"></span> {Perjanjian}</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{TAB_TIPE}
+
+<div class="general-container">
+
+	<form action="" method="GET" name="frm" class="forms">
+
+		<input type="hidden" name="mod" value="doctor_list_pasien">
+		<input type="hidden" name="tipe" value="{PATIENT_TYPE}">
+		<header>
+            <div class="search-toggle">
+                <img src="img/info-symbol.png" id="legend-toggle">
+            </div>
+            <img src="img/icons/analyze.png" alt="">{DAFTAR_PASIEN_RAWAT_JALAN}
+		</header>
+
+		<div class="padding-10 form-bg">
+
+			<fieldset class="fth">
+				<div>
+					<label class="float-fix">{SCARI_TANGGAL} / Perioda</label>
+					<input type="text" size="12" name="stanggal_reg"  value="{VSCARI_TANGGAL}" readonly class="float" style="width: 35%; text-align: center;">
+					<a href="#" class="float" style="width: 5%;"><span class="fas fa-calendar append" onclick="return showCalendar('stanggal_reg', 'dd-mm-y')"></span></a>
+				 	<span style="float: left; width: 10%; text-align: center;"><!-- {ECARI_TANGGAL} --></span>
+					<input type="text" size="12" name="etanggal_reg" value="{VECARI_TANGGAL}" readonly class="float" style="width: 35%; text-align: center;">
+					<a href="#" class="float" style="width: 5%;"><span class="fas fa-calendar append" onclick="return showCalendar('etanggal_reg', 'dd-mm-y')"></span></a>
+				</div>
+			</fieldset>
+			<fieldset class="trd">
+				<div>
+					<label>{Pilih_Dokter}</label>
+					{DOK}
+				</div>
+			</fieldset>
+
+		</div>
+
+		<footer>
+			<input type="submit" name="cari" value="{CARI}" class="btn btn-primary">
+		</footer>
+
+	</form>
+		
+
+	<table width="100%" class="typ1 strp">
+		<thead>
+			<tr>
+				<th width="4%" align="center">
+					{No}
+				</th>
+				<th width="5%" align="center">
+					{Jam}
+				</th>
+				<th width="10%" align="center">
+					{No.RM}
+				</th>
+				<th width="30%" align="center">
+					{Nama_Pasien}
+				</th>
+				<th width="15%" align="center">
+					{Penjamin}
+				</th>
+				<th width="15%" align="center">
+					{Departemen}
+				</th>
+				<th width="6%" align="center">
+					{SOAP}
+				</th>
+				<th width="5%" align="center">
+					{Fungsi}
+				</th>
+			</tr>
+		</thead>
+	    <tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr>
+				<td align="center" class="{plasma}">
+					 {VNO}&nbsp;
+				</td>
+				<td align="center" class="{plasma}">
+					 {VJAM}&nbsp;
+				</td>
+				<td align="center" class="{plasma_plus}">
+					 {VRM}&nbsp;
+				</td>
+				<td class="{plasma}">
+					<a href="{URL_P}" onclick="window.parent.location.replace(this.href);return false;"  {konsul}><img src="images/{VIMG}" alt="{VALT}" border='0' align="absmiddle">{VPASIEN}</a>&nbsp;
+				</td>
+				<td class="{plasma}">
+					 {VPEN}&nbsp;
+				</td>
+				<td class="{plasma}">
+					 {VDEPT}&nbsp;
+				</td>
+				<td align="center" class="{plasma}">
+					<a href="?mod=patient_ops&cmd=select_diagnosa&page=rajal_pengkajian&pid={PID}&dsid={DSID}&vis_break={vis_break}&is_break={is_break}&bbreak={break}&is_done={is_done}&doctor_id={DOCTOR_ID}&regpid={REGPID}&{SID}"  style="display:{none_soap};"><img src="images/nurse_report.gif" alt="{Catatan Perkembangan}" border='0' align="absmiddle"></a>
+				</td>
+				<td align="center" class="{plasma}">
+					<a href="?mod=up_patient_queue&regpid={REGPID}&pid={PID}&doctor_id={DOCTOR_ID}&urutan={urutan}&tipe={tipe}&id={vid}&no={no}&tgl={vtgl}&tipe_2={tipe_2}&id_2={vid_2}&no_2={no_2}&tgl_2={vtgl_2}&{SID}&antawal={antawal}" onclick="window.location.replace(this.href);"><img src="images/up.gif" alt="Up Queue"  align="absmiddle" style="display:{none_up};" /></a>&nbsp;
+				</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+			<!-- BEGIN DYNAMIC BLOCK: rowEmpty -->
+			<tr>
+				<td colspan="8" align="center">
+					<em>&nbsp;{MSG}</em>
+				</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: rowEmpty -->
+			<tr style="display:{tr_none};">
+				<td colspan="4">
+				</td>
+				<td colspan="4" align="right">
+					 {ISTIRAHAT}
+				</td>
+			</tr>
+	    </tbody>
+	    <tfoot>
+	    	<tr>
+	    		<td colspan="8">{PREVNEXT}</td>
+	    	</tr>
+	    </tfoot>
+	</table>
+
+	<input name="Button" type="button" id="Submit" value="{Begin}"  style="display:{none_begin}" onclick="window.location.replace('?mod=doctor_work_begin&is_finish={is_finish}&dsid=' + MWJ_findObj('doctor_id').value) + '&{SID}';" />
+
+</div>
+<!-- end doctor_list_pasien_rawat_jalan -->

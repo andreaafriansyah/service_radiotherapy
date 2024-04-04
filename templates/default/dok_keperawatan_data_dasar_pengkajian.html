@@ -1,0 +1,720 @@
+<!--start dok_keperawatan_data_dasar_pengkajian.html-->
+<script type="text/javascript">
+
+function cek_enable(me, obj)
+{
+
+	if (me.checked)
+	{
+		eval('frm.' + obj + '.disabled=false' );	
+	}
+	else
+	{
+		eval('frm.' + obj + '.disabled=true' );	
+	}
+}
+
+
+function chkform_addform(frm)
+{
+ 	if (!checkBlank(frm.anakke_)) return false; 
+	return true;
+}
+
+//start icep fungsi edit, hanya bisa dilakukan oleh supervisor atau atasan
+function otorisasi(id){
+	var datasplit = id.split("_");
+	var oddid   = datasplit[2];
+	var regpid    = datasplit[1];
+	var pid = datasplit[0];
+	NewWindow("?mod=authentifikasi&mode=admin&autgid=0&id="+id+"&description=editdatadasar_pid"+pid+"_regpid"+regpid+"_oddid"+oddid+"&{SID}", "ganti_status", 600, 500, "no");
+	return false;
+}
+
+function set_val(id){
+
+	var datasplit = id.split("_");
+	var oddid   = datasplit[2];
+	var regpid    = datasplit[1];
+	var pid = datasplit[0];
+    
+    //alert('TES Data Dasar akan di edit pid'+pid+'_regpid'+regpid+'_oddid'+oddid);
+    $.post('?mod=patient_data_dasar&cmd=otorisasi_editdatadasar',{ pid:pid,regpid:regpid,oddid:oddid  },
+    	function(data){
+			if(data==1){
+				run_opener(pid+'_'+regpid+'_'+oddid);
+			}else{
+				alert('Tidak bisa edit');
+			}
+		}
+	);
+}
+
+function run_opener(id){
+    var datasplit = id.split("_");
+	var oddid   = datasplit[2];
+	var regpid    = datasplit[1];
+	var pid = datasplit[0];
+    
+    //alert('TES Data Dasar akan di edit pid'+pid+'_regpid'+regpid+'_oddid'+oddid);
+	window.location.replace('?mod=patient_data_dasar&page=pengkajian&regpid='+regpid+'&pid='+pid+'&{MYSID}');
+}
+//end icep
+</script>
+<form name="frm" method="post" action="?mod=patient_data_dasar&cmd=add_datadasar&{MYSID}" onSubmit="return chkform_addform(this)">
+<input name="mrn" type="hidden" id="mrn" value="{vmrn}">
+<input name="regpid" type="hidden" id="regpid" value="{vregpid}">
+<input name="mode" type="hidden" id="mode" value="{vmode}">
+<input name="oddid" type="hidden" id="oddid" value="{voddid}"> 
+<!--div class="tableInfo" style="margin:0;">{Data_dasar}</div-->
+		<table width="100%">
+        	<tr>
+            	<td colspan="4" class="group">Riwayat Kesehatan</td>
+            </tr>
+            <tr>
+                <td width="20%" class="label">Suhu</td>
+                <td><input id="suhu" name="suhu" maxlength="20" value="{vsuhu}" {vdisable}>
+                &nbsp;<sup style="font-size:7px;position: relative;
+bottom: 0.7em;">o</sup>C</td>
+                <td width="20%" class="label">Denyut Nadi</td>
+                <td><input type="text" id="denyutnadi" name="denyutnadi" maxlength="20" value="{vdenyutnadi}" {vdisable} >                  x/menit </td>
+            </tr>
+            <tr>
+                <td class="label">Pernapasan</td>
+                <td><input id="pernapasan" name="pernapasan" value="{vpernapasan}" maxlength="20" {vdisable}>                  x/menit </td>
+                <td class="label">Tensi</td>
+                <td><input id="tensi" name="tensi" value="{vtensi}" maxlength="20" {vdisable}>                  mmHg </td>
+            </tr>
+            <tr>
+                <td class="label">Alasan datang ke RS</td>
+                <td colspan="3"><textarea id="reasonrs" name="reasonrs" cols="50" {vdisable} style="width:100%">{vreasonrs} </textarea></td>
+            </tr>
+            <tr>
+            	<td colspan="4" class="group">Pertumbuhan dan Perkembangan (Untuk Pasien Balita)</td>
+            </tr>
+            <tr>
+                <td class="label">
+                    Pertumbuhan
+                </td>
+                <td colspan="3">
+                    <textarea id="pertumbuhan" name="pertumbuhan" cols="50" {vdisable} style="width:100%">{vpertumbuhan}</textarea>
+                </td>
+            </tr>
+            <tr>
+                <td class="label">
+                    Lahir Kehamilan
+                </td>
+                <td>
+                    <input id="lahir" name="lahir" value="{vlahir}" {vdisable} maxlength="30" /> bln/mgg
+                </td>
+                <td class="label">
+                    Di
+                </td>
+                <td>
+                    <input id="lahirdi" name="lahirdi" {vdisable} value="{vlahirdi}" maxlength="30">
+                </td>
+            </tr>
+            <tr>
+                <td class="label">
+                     Anak Ke
+                </td>
+                <td>
+                    <input id="anakke" name="anakke" {vdisable} value="{vanakke}">
+                </td>
+                <td class="label">
+                    Ditolong
+                </td>
+                <td>
+                    <input id="lahirditolong" name="lahirditolong" {vdisable} value="{vlahirditolong}" width="250">
+                </td>
+            </tr>
+            <tr>
+                <td class="label">
+                    Kelainan
+                </td>
+                <td colspan="3">
+                    <textarea id="kelainan" {vdisable} cols="50" name="kelainan" style="width:100%">{vkelainan}</textarea>
+                </td>
+            </tr>
+            <tr>
+                <td class="label">
+                    Anak Mendapat
+                </td>
+                <td colspan="3">
+                    <input name="anakdapat" type="radio" value="1" {anakdapat1} {check_mode} {vdisable} /> Asi<input name="anakdapat" type="radio" value="2" {anakdapat2} {check_mode} {vdisable} /> Susu Buatan<input name="anakdapat" type="radio" value="3" {anakdapat3} {check_mode} {vdisable} /> Lainya
+                </td>
+            </tr>
+            <tr>
+                <td rowspan="2" class="label">
+                    Imunisasi
+                </td>
+                <td>
+                    <input name="imunisasidasarcheck" type="checkbox" value="t" {jawaban_imunisasidasarcheck} {check_mode} {vdisable} />
+                    Dasar
+                </td>
+                <td colspan="2">
+                    <input type="imunisasidasar" {vdisable} name="imunisasidasar" width="250" value="{vimunisasidasar}">
+                </td>
+            </tr>
+            <tr>
+                <td>
+                    <input name="imunisasiulangcheck" type="checkbox" value="t" {jawaban_imunisasiulangcheck} {check_mode} {vdisable} />
+                    Ulang
+                </td>
+                <td colspan="2">
+                    <input type="imunisasiulang" {vdisable} name="imunisasiulang" width="250" value="{vimunisasiulang}">
+                </td>
+            </tr>
+            <tr>
+                <td class="label">
+                    Perkembangan
+                </td>
+                <td colspan="3">
+                    <textarea id="perkembangan" {vdisable} name="perkembangan" cols="50" style="width:100%">{vperkembangan}</textarea>
+                </td>
+            </tr>
+            <tr>
+                <td class="label">
+                    Umur Balik Badan
+                </td>
+                <td>
+                    <input type="balikbadan" name="balikbadan" {vdisable} value="{vbalikbadan}" maxlength="30">
+                </td>
+                <td class="label">
+                    Duduk
+                </td>
+                <td>
+                    <input type="duduk" name="duduk" {vdisable} value="{vduduk}" maxlength="30">
+                </td>
+            </tr>
+            <tr>
+                <td class="label">
+                     Berjalan
+                </td>
+                <td>
+                    <input type="berjalan" name="berjalan" {vdisable} value="{vberjalan}" maxlength="30">
+                </td>
+                <td class="label">
+                    Berdiri
+                </td>
+                <td>
+                    <input type="textbox" name="berdiri" {vdisable} value="{vberdiri}" maxlength="30">
+                </td>
+            </tr>
+            <tr>
+                <td class="label">
+                     Mengoceh
+                </td>
+                <td>
+                    <input type="mengoceh" name="mengoceh" {vdisable} value="{vmengoceh}" maxlength="30">
+                </td>
+                <td class="label">
+                    Berbicara
+                </td>
+                <td>
+                    <input type="berbicara" name="berbicara" {vdisable} value="{vberbicara}" maxlength="30">
+                </td>
+            </tr>
+            <tr>
+                <td class="label">
+                    Merangkak
+                </td>
+                <td>
+                    <input type="merangkak" name="merangkak" {vdisable} value="{vmerangkak}" maxlength="30">
+                </td>
+                <td></td>
+                <td></td>
+            </tr>
+        	<tr>
+            	<td colspan="4" class="group">Kebiasaan Kesehatan </td>
+            </tr>
+		<tr>
+			<td class="label">
+				Pernapasan Melalui
+			</td>
+			<td>
+				<input id="pernapasanmelalui" name="pernapasanmelalui" {vdisable} value="{vpernapasanmelalui}" maxlength="50" />
+			</td>
+			<td class="label">
+				Masalah
+			</td>
+			<td>
+				<textarea id="masalahpernapasan" name="masalahpernapasan" {vdisable} cols="50" style="width:100%">{vmasalahpernapasan}</textarea>
+			</td>
+		</tr>
+		<tr>
+			<td class="label">
+				 Makanan
+			</td>
+			<td>
+				<input id="makan" maxlength="3" name="makan" {vdisable} width="30" value="{vmakan}"> X Sehari
+			</td>
+			<td class="label">
+				Jenis
+			</td>
+			<td>
+				<input id="jenismakan" name="jenismakan" {vdisable} value="{vjenismakan}" />
+			</td>
+		</tr>
+		<tr>
+			<td class="label">
+				 Masalah
+			</td>
+			<td colspan="3">
+				<textarea id="masalahmakan" {vdisable} name="masalahmakan" cols="50" style="width:100%">{vmasalahmakan}</textarea>
+			</td>
+		</tr>
+		<tr>
+			<td class="label">
+				 Minum Banyaknya
+			</td>
+			<td>
+				<input id="banyakminum" name="banyakminum" {vdisable} value="{vbanyakminum}" />
+			</td>
+			<td class="label">
+				 Jenis
+			</td>
+			<td>
+				<input id="jenisminum" name="jenisminum" {vdisable} value="{vjenisminum}" />
+			</td>
+		</tr>
+		<tr>
+			<td class="label">
+				 Masalah
+			</td>
+			<td colspan="3">
+				<textarea id="masalahminum" {vdisable} name="masalahminum" cols="50" style="width:100%">{vmasalahminum}</textarea>
+			</td>
+		</tr>
+		<tr>
+			<td colspan="4" class="label">
+				 Kesehatan Kulit :
+			</td>
+		</tr>
+		<tr>
+			<td class="label">
+				Warna
+			</td>
+			<td>
+				<input id="warnakulit" name="warnakulit" {vdisable} value="{vwarnakulit}" style="width:100%">
+			</td>
+			<td class="label">
+				 Turgor
+			</td>
+			<td>
+				<input id="turgorkulit" name="turgorkulit" {vdisable} value="{vturgorkulit}" style="width:100%">
+			</td>
+		</tr>
+		<tr>
+			<td class="label">
+				 Texture
+			</td>
+			<td>
+				<input id="texturekulit" name="texturekulit" {vdisable} value="{vtexturekulit}" style="width:100%">
+			</td>
+			<td class="label">
+				Masalah
+			</td>
+			<td>
+				<textarea id="masalahkulit" name="masalahkulit" {vdisable} cols="50" style="width:100%">{vmasalahkulit}</textarea>
+			</td>
+		</tr>
+		<tr>
+			<td class="label">
+				Kebersihan Kulit
+			</td>
+			<td>
+				<input id="kebersihankulit" name="kebersihankulit" {vdisable} value="{vkebersihankulit}" maxlength="100" style="width:100%">
+			</td>
+			<td class="label">
+				Masalah
+			</td>
+			<td>
+				<textarea id="masalahkebersihankulit" {vdisable} name="masalahkebersihankulit" maxlength="30" cols="50" style="width:100%">{vmasalahkebersihankulit}</textarea>
+			</td>
+		</tr>
+		<tr>
+			<td class="label">
+				 Kebersihan Mulut &amp; Gigi
+			</td>
+			<td>
+				<input id="mulutgigi" name="mulutgigi" {vdisable} value="{vmulutgigi}" maxlength="100" style="width:100%">
+			</td>
+			<td class="label">
+				 Masalah
+			</td>
+			<td>
+				<textarea id="masalahmulutgigi" {vdisable} name="masalahmulutgigi" cols="50" style="width:100%">{vmasalahmulutgigi}</textarea>
+			</td>
+		</tr>
+		<tr>
+			<td class="label">
+				 Kebersihan Rambut &amp; Kuku
+			</td>
+			<td>
+				<input id="rambutkuku" name="rambutkuku" {vdisable} value="{vrambutkuku}" maxlength="100" style="width:100%">
+			</td>
+			<td class="label">
+				 Masalah
+			</td>
+			<td>
+				<textarea id="masalahrambutkuku" {vdisable} name="masalahrambutkuku" cols="50" style="width:100%">{vmasalahrambutkuku}</textarea>
+			</td>
+		</tr>
+		<tr>
+			<td class="label">
+				 Keadaan Indra
+			</td>
+			<td>
+				<input id="indra" name="indra" {vdisable} value="{vindra}" maxlength="100" style="width:100%">
+			</td>
+			<td class="label">
+				 Masalah
+			</td>
+			<td>
+				<textarea id="masalahindra" name="masalahindra" {vdisable} cols="50" style="width:100%">{vmasalahindra}</textarea>
+			</td>
+		</tr>
+		<tr>
+			<td colspan="4" class="label">
+				 Aktivitas :
+			</td>
+			<tr>
+				<td class="label">
+					 Cara Jalan
+				</td>
+				<td colspan="3">
+					<textarea id="carajalan" name="carajalan" maxlength="100" {vdisable} cols="50" style="width:100%">{vcarajalan}</textarea>
+				</td>
+			</tr>
+			<tr>
+				<td class="label">
+					 Reflek Gerak
+				</td>
+				<td colspan="3">
+					<textarea id="reflekgerak" name="reflekgerak" maxlength="100" {vdisable} cols="50" style="width:100%">{vreflekgerak}</textarea>
+				</td>
+			</tr>
+			<tr>
+				<td class="label">
+					 Rekreasi
+				</td>
+				<td>
+					<input id="rekreasi" name="rekreasi" {vdisable} value="{vrekreasi}" maxlength="100" style="width:100%">
+				</td>
+				<td class="label">
+					 Masalah
+				</td>
+				<td>
+					<textarea id="masalahrekreasi" name="masalahrekreasi" {vdisable} cols="50" style="width:100%">{vmasalahrekreasi}</textarea>
+				</td>
+			</tr>
+        	<tr>
+            	<td colspan="4" class="group">Kesehatan Reproduksi ( Pasien Wanita / Ibu Hamil)</td>
+            </tr>
+			<tr>
+				<td colspan="4" class="label">
+					Menstruasi
+				</td>
+			</tr>
+			<tr>
+				<td class="label">
+					 Siklus
+				</td>
+				<td>
+					<input id="siklusmens" name="siklusmens" {vdisable} value="{vsiklusmens}">
+				</td>
+				<td colspan="2">
+				</td>
+			</tr>
+			<tr>
+				<td class="label">
+					Lamanya
+				</td>
+				<td>
+					<input id="lamamens" name="lamamens" {vdisable} value="{vlamamens}">
+				</td>
+				<td class="label">
+					Masalah
+				</td>
+				<td>
+					<input id="masalahmens" name="masalahmens" {vdisable} value="{vmasalahmens}">
+				</td>
+			</tr>
+			<tr>
+				<td colspan="4" class="label">
+					 Kehamilan
+				</td>
+			</tr>
+			<tr>
+				<td class="label">
+					 Menstruasi Terakhir
+				</td>
+				<td>
+					<input id="mensakhir" name="mensakhir" {vdisable} value="{vmensakhir}" maxlength="100">
+				</td>
+				<td colspan="2">
+				</td>
+			</tr>
+			<tr>
+				<td class="label">
+					 Palpasi
+				</td>
+				<td>
+					 tfu <input id="palpasi" name="palpasi" {vdisable} value="{vpalpasi}" maxlength="100">
+				</td>
+				<td class="label">
+					 Auskultasi
+				</td>
+				<td>
+					<input id="auskultasi" name="auskultasi" {vdisable} value="{vauskultasi}" maxlength="100">
+				</td>
+			</tr>
+			<tr>
+				<td class="label">
+					Presentasi
+				</td>
+				<td>
+					<input id="presentasi" name="presentasi" {vdisable} value="{vpresentasi}" maxlength="100">
+				</td>
+				<td class="label">
+					 masuk pap
+				</td>
+				<td>
+					<input id="masukpap" name="masukpap" {vdisable} value="{vmasukpap}" maxlength="100">
+				</td>
+			</tr>
+			<tr>
+				<td class="label">
+					Keadaan Janin
+				</td>
+				<td>
+					Pergerakan <input id="pergerakan" name="pergerakan" {vdisable} value="{vpergerakan}" maxlength="100">
+				</td>
+				<td class="label">
+					posisi
+				</td>
+				<td>
+					<input id="posisi" name="posisi" {vdisable} value="{vposisi}" maxlength="100">
+				</td>
+			</tr>
+			<tr>
+				<td class="label">
+					 Umur Kehamilan
+				</td>
+				<td>
+					<input id="umurhamil" name="umurhamil" {vdisable} value="{vumurhamil}" maxlength="10">
+				</td>
+				<td class="label">
+					 Masalah
+				</td>
+				<td>
+					<input id="masalahhamil" name="masalahhamil" {vdisable} value="{vmasalahhamil}">
+				</td>
+			</tr>
+        	<tr>
+            	<td colspan="4" class="group">Psikologis</td>
+            </tr>
+			<tr>
+				<td class="label">
+					Perilaku Non Verbal
+				</td>
+				<td>
+					<textarea id="prilakunonverbal" cols="60" name="prilakunonverbal" {vdisable} style="width:100%">{vprilakunonverbal}</textarea>
+				</td>
+				<td class="label">
+					Perilaku Verbal
+				</td>
+				<td>
+					<textarea id="prilakuverbal" cols="60" name="prilakuverbal" {vdisable} style="width:100%">{vprilakuverbal}</textarea>
+				</td>
+			</tr>
+			<tr>
+				<td class="label">
+					Keadaan Emosi
+				</td>
+				<td>
+					<textarea id="keadaanemosi" cols="60" name="keadaanemosi" {vdisable} style="width:100%">{vkeadaanemosi}</textarea>
+				</td>
+				<td class="label">
+					Masalah
+				</td>
+				<td>
+					<textarea id="masalahemosi" cols="60" name="masalahemosi" {vdisable} style="width:100%">{vmasalahemosi}</textarea>
+				</td>
+			</tr>
+			<tr>
+				<td colspan="4" class="group">
+					Sosial
+				</td>
+			</tr>
+			<tr>
+				<td class="label">
+					Kebiasaan Komunikasi
+				</td>
+				<td>
+					<textarea id="komunikasisosial" cols="60" name="komunikasisosial" {vdisable} style="width:100%">{vkomunikasisosial}</textarea>
+				</td>
+				<td class="label">
+					Hubungan dengan orang lain
+				</td>
+				<td>
+					<textarea id="huboranglain" cols="60" name="huboranglain" {vdisable} style="width:100%">{vhuboranglain}</textarea>
+				</td>
+			</tr>
+			<tr>
+				<td class="label">
+					Lingkungan Keluarga
+				</td>
+				<td>
+					<textarea id="lingkungankeluarga" cols="60" name="lingkungankeluarga" {vdisable} style="width:100%">{vlingkungankeluarga}</textarea>
+				</td>
+				<td class="label">
+					Orang lain yang paling berarti
+				</td>
+				<td>
+					<textarea id="oranglainberarti" cols="60" name="oranglainberarti" {vdisable} style="width:100%">{voranglainberarti}</textarea>
+				</td>
+			</tr>
+			<tr>
+				<td class="label">
+					Orang lain yang menjadi pelindung
+				</td>
+				<td>
+					<textarea id="oranglainpelindung" cols="60" name="oranglainpelindung" {vdisable} style="width:100%">{voranglainpelindung}</textarea>
+				</td>
+				<td class="label">
+					Lingkungan Tempat Tinggal
+				</td>
+				<td>
+					<textarea id="lingkungantinggal" cols="60" name="lingkungantinggal" {vdisable} style="width:100%">{vlingkungantinggal}</textarea>
+				</td>
+			</tr>
+			<tr>
+				<td class="label">
+					Lingkungan Pekerjaan
+				</td>
+				<td>
+					<textarea id="lingkungankerja" cols="60" name="lingkungankerja" {vdisable} style="width:100%">{vlingkungankerja}</textarea>
+				</td>
+				<td class="label">
+					Masalah Sosial
+				</td>
+				<td>
+					<textarea id="masalahsosial" cols="60" name="masalahsosial" {vdisable} style="width:100%">{vmasalahsosial}</textarea>
+				</td>
+			</tr>
+			<tr>
+				<td colspan="4" class="group">
+					Keadaan Spiritual / Keyakinan
+				</td>
+			</tr>
+			<tr>
+				<td class="label">
+					 Keyakinan Agama
+				</td>
+				<td>
+					<textarea id="agama" cols="60" name="agama" {vdisable} style="width:100%">{vagama}</textarea>
+				</td>
+				<td class="label">
+					 Keyakinan Berbadah
+				</td>
+				<td>
+					<textarea id="ibadah" cols="60" name="ibadah" {vdisable} style="width:100%">{vibadah}</textarea>
+				</td>
+			</tr>
+			<tr>
+				<td class="label">
+					 Keyakinan Tentang Penyembuhan
+				</td>
+				<td>
+					<textarea id="keyakinanpenyembuhan" cols="60" name="keyakinanpenyembuhan" {vdisable} style="width:100%">{vkeyakinanpenyembuhan}</textarea>
+				</td>
+                <td colspan="2"></td>
+			</tr>
+        	<tr>
+            	<td colspan="4" class="group">Informasi Penunjang </td>
+            </tr>
+			<tr>
+				<td class="label">
+					 Diagnosis Medik
+				</td>
+				<td>
+					<textarea id="diagnosismedik" cols="60" name="diagnosismedik" {vdisable} style="width:100%">{vdiagnosismedik}</textarea>
+				</td>
+				<td class="label">
+					 Pemeriksaan Diagnostik
+				</td>
+				<td>
+					<textarea id="pemeriksaandiagnostik" cols="60" name="pemeriksaandiagnostik" {vdisable} style="width:100%">{vpemeriksaandiagnostik}</textarea>
+				</td>
+			</tr>
+			<tr>
+				<td class="label">
+					  Laboratorium
+				</td>
+				<td>
+					<textarea id="laboratorium" cols="60" name="laboratorium" {vdisable} style="width:100%">{vlaboratorium}</textarea>
+				</td>
+				<td class="label">
+					  Rontgen
+				</td>
+				<td>
+					<textarea id="rontgen" cols="60" name="rontgen" {vdisable} style="width:100%">{vrontgen}</textarea>
+				</td>
+			</tr>
+			<tr>
+				<td class="label">
+					  EKG
+				</td>
+				<td>
+					<textarea id="ekg" cols="60" name="ekg" {vdisable} style="width:100%">{vekg}</textarea>
+				</td>
+				<td class="label">
+					 Terapi Medik
+				</td>
+				<td>
+					<textarea id="terapimedik" cols="60" name="terapimedik" {vdisable} style="width:100%">{vterapimedik}</textarea>
+				</td>
+			</tr>
+        	<tr>
+            	<td colspan="4" class="group">Lain  Lain / Other / Remark / Request </td>
+            </tr>
+			<tr>
+				<td class="label">
+					 Remark
+				</td>
+				<td colspan="3">
+					<textarea name="otherremark" cols="60" {vdisable} style="width: 100%">{votherremark}</textarea>
+				</td>
+			</tr>
+        	<tr>
+            	<td colspan="2" class="group">Is Finish </td>
+            	<td colspan="2" class="group">Shift </td>
+            </tr>
+			<tr>
+				<td class="label">
+					 Is Finish
+				</td>
+				<td>
+					<input name="is_finish" type="radio" value="true" {is_finishyes} {vdisable} {check_mode}/> Yes <input name="is_finish" type="radio" value="false" {is_finishno} {vdisable} {check_mode}/> No
+				</td>
+				<td class="label">
+					 Shift
+				</td>
+				<td>
+					<select id="shift" name="shift" {vdisable}>
+						<option value="0" {sl_shift0}>Pilih</option>
+						<option value="1" {sl_shift1}>Pagi</option>
+						<option value="2" {sl_shift2}>Siang</option>
+						<option value="3" {sl_shift3}>Sore</option>
+					</select>
+				</td>
+			</tr>
+        </table>
+<input type="submit" name="submit"  value="{v_button}">
+<input name="batal" type="button" id="batal" value="{CANCEL}"  onClick="window.history.back();">
+<input type="button" name="print" value="{print}" onclick="popFullScreen('?mod=print_data_kajian&cmd=data_dasar&is_print=t&regpid={REGPID}&pid={PID}&{SID}','data_dasar');return false;" />
+<input type="button" name="edit" value="{edit}" style="display: {SHOWEDIT};" onclick="if (confirm('Edit Data Dasar ?'))" />
+</form>
+<!--end dok_keperawatan_data_dasar_pengkajian.html-->

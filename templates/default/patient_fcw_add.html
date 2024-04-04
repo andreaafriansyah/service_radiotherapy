@@ -1,0 +1,107 @@
+<!-- start patient_fcw_add -->
+<script language="JavaScript">
+
+function chkform_addform(frm)
+{
+	if ((!checkBlank(frm.perawat))) return false;
+	return true;
+}
+</script>
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<table width="93%"   cellpadding="3">
+  <tr> 
+    <td colspan="2">No. Registrasi</td>
+    <td colspan="2">: {VNOREG}</td>
+    <td colspan="2" rowspan="4" align="center"><font size="4">{TITLE}</font></td>
+  </tr>
+  <tr> 
+    <td colspan="2">Nama Pasien</td>
+    <td colspan="2">: {NAME_REAL} {NAME_FAMILY}</td>
+  </tr>
+  <tr> 
+    <td colspan="2">No. Rekam Medis</td>
+    <td colspan="2">: {VNORM}</td>
+  </tr>
+  <tr> 
+    <td colspan="2">Informasi Ruang Inap</td>
+    <td colspan="2">: Kelas {KELAS} - Ruang {RUANG} - Bed {BED}</td>
+  </tr>
+  <tr> 
+    <td colspan="6"> 
+      <hr size="1">
+    </td>
+  </tr>
+  <tr align="center"> 
+    <td width="9%"  bgcolor="#B3D9D9">{TANGGAL}</td>
+    <td width="7%" bgcolor="#B3D9D9">{WAKTU}</td>
+    <td bgcolor="#B3D9D9" colspan="2">{CATATAN_DOKTER}</td>
+    <td colspan="2" bgcolor="#B3D9D9">{CATATAN_PERAWAT}</td>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr> 
+    <td align="center" bgcolor="#DEE0E0" width="9%">{DATE} </td>
+    <td  align="center" bgcolor="#DEE0E0" width="7%">{TIME}</td>
+    <td  bgcolor="#DEE0E0" width="29%">{VCATATAN_DOKTER}</td>
+    <td  bgcolor="#DEE0E0" width="13%">{VDOKTER}</td>
+    <td  bgcolor="#DEE0E0" width="23%">{VCATATAN_PERAWAT}</td>
+    <td  align="center" valign="middle" bgcolor="#DEE0E0" width="19%">{NURSE}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  <tr> 
+    <td  colspan="6" align="center">&nbsp;</td>
+  </tr>
+  <tr> 
+    <td  align="center" bgcolor="#B3D9D9" width="9%">{TANGGAL}</td>
+    <td  align="center" bgcolor="#B3D9D9" width="7%">{WAKTU}</td>
+    <td  bgcolor="#B3D9D9" width="29%">{CATATAN_DOKTER}</td>
+    <td  bgcolor="#B3D9D9" width="13%"> 
+      <div align="center"><b>{DOKTER}</b></div>
+    </td>
+    <td  bgcolor="#B3D9D9" width="23%">{CATATAN_PERAWAT}</td>
+    <td  align="center" bgcolor="#B3D9D9" width="19%">{PERAWAT}</td>
+  </tr>
+  <tr> 
+    <form method="post" action="?mod=patient_catper_add&regpid={REGPID}&pid={PID}"  onSubmit="return chkform_addform(this)">
+      <td  align="right" bgcolor="#DEE0E0" width="9%"> 
+        <input name="tanggal" type="text" value="{DATENOW}" size="14">
+        <!--
+      <input name="imageField" type="image" src="images/icon/show-calendar.gif" alt="Show Calendar" width="26" height="22" > 
+	-->
+        <img src="images/icon/show-calendar.gif" alt="Show Calendar" width="26" height="22" > 
+      </td>
+      <td  align="center" bgcolor="#DEE0E0" width="7%"> 
+        <input name="waktu" type="text" value="{TIMENOW}" size="8">
+      </td>
+      <td  bgcolor="#DEE0E0" width="29%"> 
+        <textarea name="catatan" cols="40" rows="4"></textarea>
+        <br>
+        <input type="checkbox" name="is_catatan" value="t">
+        <img src="images/icon/warn2.gif" width="16" align="absmiddle"> 
+        <em>{USE}</em></td>
+      <td  bgcolor="#DEE0E0" width="13%"> 
+        <div align="center"><select name="doc_id" >
+          <!-- BEGIN DYNAMIC BLOCK: row7 -->    
+		  <option value='{VDOC_ID}'>{DOCTER}</option>
+		  <!-- END DYNAMIC BLOCK: row7 -->    
+          </select></div>
+      </td>
+      <td  bgcolor="#DEE0E0" width="23%"> 
+        <textarea name="obat" cols="30" rows="4"></textarea>
+        <input type="checkbox" name="is_obat" value="t">
+        <img src="images/icon/warn2.gif" width="16" align="absmiddle"> 
+        <em>{USE}</em> </td>
+      <td  align="center" bgcolor="#DEE0E0" width="19%"> 
+        <input name="perawat" type="text" size="12">
+      </td>
+    </form>
+  </tr>
+  <tr valign="bottom"> 
+    <td  colspan="4" align="right"><br>
+      <input name="Submit" type="submit"  value="{SAVE}">
+    </td>
+    <td  colspan="2"> 
+      <input name="Submit2" type="button"  value="{TUTUP}" onClick="window.close();">
+    </td>
+  </tr>
+</table>
+<!-- start patient_fcw_add -->

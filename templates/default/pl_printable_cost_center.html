@@ -1,0 +1,55 @@
+<!-- start pl_printable_cost_center.html -->
+<style type="text/css">
+
+table tbody h1 {border: none; padding: 0; margin: 20px 0 0 !important;}
+
+.mysubtot {font-weight: bold; background: #F2F2F2; border: 1px solid #ccc;}
+
+.mytot {font-weight: bold; background: #9EFFBC; border: 1px solid #ccc;}
+
+.print table tbody { border: 1px solid #ccc; }
+
+.print table th { padding: 8px; background: #5A5A5A; color: #f1f1f1; font-weight: bold; border: 1px solid #ccc; }
+
+.indirect{ padding: 8px; background: #FBDEF9 !important; color: #B8008F !important; font-weight: bold; border: 1px solid #ccc; }
+
+.print table td { padding: 8px; vertical-align: top; border-bottom: 1px solid #ccc; }
+
+.indirect_data { padding: 8px; vertical-align: top; border-bottom: 1px solid #ccc; color: #23081D !important; background: #FFEEFB !important; }
+</style>
+<div class="print_function">
+  <input type="button" value="Print" onclick="window.print('')" />
+  <input type="button" value="Export To Excel" onclick="window.location.replace('print_no_style.php?mod=accounting_report_print&cmd=show_report&reptype=income_statement_by_cost_center&ryear={RYEAR}&rmonth={RMONTH}&gpid={GPID}&coaid=&coaid2=&cctype={CCTYPE}&xls=yes&{SID}')" />
+    <input type="button" value="Close Window" onclick="window.close()" />
+</div>
+
+<div class="print">
+<h1>
+	Profit And Loss By Cost Center
+	<span>Per : {VPERIOD}</span>
+</h1>
+
+<table width="100%" class="bordered">
+    <thead>
+      <tr>
+        <th> &nbsp; </th>
+        {TH}
+      </tr>
+    </thead>
+    <tbody>
+
+      <!-- BEGIN DYNAMIC BLOCK: row -->
+      {VTOT_DIRECT_INCOME}
+      {VTOT_DIRECT_COST} 
+      {VTOT_INDIRECT_COST}  
+      <tr>
+        <td nowrap>{VCOA}</td>
+        {TD}
+      </tr>
+      <!-- END DYNAMIC BLOCK: row -->
+      {VTOT}
+    </tbody>
+</table>
+
+</div>
+<!-- end pl_printable_cost_center.html -->

@@ -1,0 +1,65 @@
+<!-- start doctor_payment_adv_form_doc_report.html -->
+<script language="javascript">
+function print2excel()
+{
+	//url  = 'print_no_style.php?mod=keuangan_dpay_popup&cmd=list_unbilled_one&dolist=yes';
+	
+		
+	if ((frm.doctor_id.value) != null)	url  = 'print_no_style.php?mod=keuangan_dpay_popup&cmd=list_unbilled_all&dolist=yes';
+	else url  = 'print_no_style.php?mod=keuangan_dpay_popup&cmd=list_unbilled_one&dolist=yes';
+	
+	url += '&d='+frm.d.value+'&m='+frm.m.value+'&y='+frm.y.value;
+	url += '&d2='+frm.d2.value+'&m2='+frm.m2.value+'&y2='+frm.y2.value;
+	url += '&doctor_id='+frm.doctor_id.value;
+	//url += '&st='+frm.st.value;
+	url += '&is_excel=1';
+	//alert(url);
+	//return false;
+	popFullScreen(url);
+}
+
+function print2excel_complete(do_excell)
+{
+		
+	url  = 'print_no_style.php?mod=keuangan_dpay_popup&cmd=doctor_fee2excel_complete&dolist=yes';
+	//url += '&d='+frm.d.value;
+	url += '&m='+frm.m.value+'&y='+frm.y.value;
+	//url += '&d2='+frm.d2.value+'&m2='+frm.m2.value+'&y2='+frm.y2.value;
+	url += '&doctor_id='+frm.doctor_id.value;
+	//url += '&st='+frm.st.value;
+	url += '&is_excel=' + do_excell;
+	//alert(url);
+	//return false;
+  if (do_excell == 0)
+  	popFullScreen(url);
+  else
+  	window.location.replace(url);
+}
+
+</script>
+<h1>{LIHAT_TRANSAKSI_DOKTER}</h1>
+<form method="GET" action="?" name="frm" id="frm" />
+    <input type="hidden" name="mod" value="{VMOD}">
+    <input type="hidden" name="cmd" value="list_unbilled">
+	<input type="hidden" name="dolist" value="">
+<table width="100%"    >
+    <tr> 
+      <td class="label">{Perioda_Tanggal} </td>
+      <td> 
+        <select name="m"  >
+{MONTHS}
+        </select>
+        - 
+        <select name="y"  >
+{YEARS}
+        </select>
+		
+		</td>
+      <td class="label">{Nama_Dokter} </td>
+      <td> {LSTDOKTER}      </td>
+    </tr>
+</table>
+<input name="button" type="button"  onclick="print2excel_complete(0);" value="Preview" />
+<input name="button" type="button"  onclick="print2excel_complete(1);" value="Export to Excel" />
+</form>
+<!-- end doctor_payment_adv_form_doc_report.html -->

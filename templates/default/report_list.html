@@ -1,0 +1,269 @@
+<!-- START report_list -->
+<style type="text/css">
+
+.wrapper{
+  /*margin-left: -50px;*/
+  margin-top: 50px;
+  width: auto;
+  padding: 25px 30px 30px 30px;
+  border-radius: 5px;
+  background: #fff;
+  box-shadow: 0px 10px 15px rgba(0,0,0,0.1);
+}
+.wrapper header{
+  font-size: 30px;
+  font-weight: 600;
+  padding-bottom: 20px;
+}
+.tabset > input[type="radio"] {
+  position: absolute;
+  left: -200vw;
+}
+
+.tabset .tab-panel {
+  display: none;
+}
+
+.tabset > input:first-child:checked ~ .tab-panels > .tab-panel:first-child,
+.tabset > input:nth-child(3):checked ~ .tab-panels > .tab-panel:nth-child(2),
+.tabset > input:nth-child(5):checked ~ .tab-panels > .tab-panel:nth-child(3),
+.tabset > input:nth-child(7):checked ~ .tab-panels > .tab-panel:nth-child(4),
+.tabset > input:nth-child(9):checked ~ .tab-panels > .tab-panel:nth-child(5),
+.tabset > input:nth-child(11):checked ~ .tab-panels > .tab-panel:nth-child(6),
+.tabset > input:nth-child(13):checked ~ .tab-panels > .tab-panel:nth-child(7),
+.tabset > input:nth-child(15):checked ~ .tab-panels > .tab-panel:nth-child(8),
+.tabset > input:nth-child(17):checked ~ .tab-panels > .tab-panel:nth-child(9),
+.tabset > input:nth-child(19):checked ~ .tab-panels > .tab-panel:nth-child(10) {
+  display: block;
+}
+
+.tabset > label {
+  border-top-left-radius: 10px;
+  border-top-right-radius: 10px;
+  margin-top: 5px;
+  position: relative;
+  display: inline-block;
+  padding: 15px 15px 25px;
+  border: 1px solid transparent;
+  border-bottom: 0;
+  cursor: pointer;
+  font-weight: bold;
+  font-size: 9pt;
+}
+
+.tabset > label::after {
+  content: "";
+  position: absolute;
+  left: 15px;
+  bottom: 10px;
+  width: 22px;
+  height: 4px;
+  background: #256597;
+}
+
+.tabset > label:hover,
+.tabset > input:focus + label {
+  color: #256597;
+}
+
+.tabset > label:hover::after,
+.tabset > input:focus + label::after,
+.tabset > input:checked + label::after {
+  background: #CD113B;
+}
+
+.tabset > input:checked + label {
+  border-color: #ccc;
+  border-bottom: 1px solid #fff;
+  margin-bottom: -1px;
+}
+
+.tab-panel {
+  padding: 30px 0;
+  border-top: 1px solid #ccc;
+}
+
+.grid-containerx {
+  display: grid;
+  grid-template-columns: 50% 50%;
+  padding: 10px;
+}
+.grid-itemx {
+  background-color: rgba(255, 255, 255, 0.8);
+  border: 1px solid #EDEDED;
+  border-radius: 8px;
+  margin: 3px;
+  padding: 10px;
+  transition: all 0.2s linear;
+}
+
+.grid-itemx:hover {
+    background: #EFEFEF;
+    transition: all 0.2s linear;
+}
+
+
+.outline {
+    position: relative;
+    z-index: 3;
+    background: transparent;
+    color: #256597;
+    font-size: 7pt;
+    border-color: #256597;
+    border-style: solid;
+    border-width: 2px;
+    border-radius: 8px;
+    padding: 5px 10px;
+    text-transform: uppercase;
+    transition: all 0.5s linear;
+}
+.outline:hover {
+    color: white;
+    background: #256597;
+    border-color: white;
+    transition: all 0.5s linear;
+}
+.outline:active {
+    border-radius: 8px;
+}
+</style>
+<script type="text/javascript">
+  function pop(){
+    alert('Fitur pencarian masih aktif, silahkan lakukan RESET HASIL PENCARIAN terlebih dahulu..');
+    document.getElementById('tab1').checked=true;
+    return false;
+  }
+
+  $(document).ready(function(){
+      $("#legend-toggle").click(function(){
+          $("#legend").slideToggle();
+      });  
+  });
+</script>
+<style>
+.btnx {
+  background-color: #d54848;
+  border: none;
+  color: white;
+  padding: 8px 8px;
+  font-size: 11px;
+  font-weight: bold;
+  cursor: pointer;
+  margin-right: 10px;
+  float: right;
+  margin-right: -10px;
+  margin-top: -6px;
+  border-top-left-radius: 10px;
+  border-bottom-left-radius: 10px;
+}
+
+/* Darker background on mouse-over */
+.btnx:hover {
+  background-color: #8e3535;
+  color: white;
+}
+</style>
+<div id="legend">
+    <div class="legend-container">
+        <table style="background: #C9E4C5;" width="100%" class="typ2 sml">
+          <tbody>
+            <tr>
+              <td width="33.3%"><i class="fa fa-bookmark" style="color: #d54848;"></i> <label>: Masih Dalam Pengecekan</label></td>
+              <td width="33.3%"><i class="fa fa-bookmark" style="color: #256597;"></i> <label>: Sudah OK</label></td>
+              <td width="33.3%"><img src="images/new.png" style="width: 20px;"> <label>: Laporan Baru</label></td>
+            </tr>
+          </tbody>
+        </table>
+    </div>
+</div>
+<div class="general-container">
+<form action="?mod=report" method="POST" name="frm" id="frm" class="forms">
+  <header>
+    Arsip Laporan teraMedik
+    <a class="btnx" id="legend-toggle"><i class="fas fa-info-circle"></i> Keterangan Icon</a>
+  </header>
+  <table width="100%">
+    <tr>
+      <td>
+          <input id="rp_name" type="text" class="box" name="rp_name" value="{rp_name}" placeholder="Ketik kata kunci laporan lalu tekan enter ..." style="border-radius: 4px; border-color: #ccc; width: 70%;padding: 6px 5px;"> 
+          <!-- <span class="fas fa-sync"></span> -->
+          <input id="reload" type="button" style="float: right;" class="btn btn-sm btn-default" value="RESET HASIL PENCARIAN" onclick="location.replace('?mod=report');"> 
+      </td>
+    </tr>
+  </table>
+  <div class="tabset">
+          <!-- BEGIN DYNAMIC BLOCK: row_tab -->
+          <input type="radio" name="tabset" id="tab{vno}" aria-controls="{tab}" {dis} {chk}>
+          <label for="tab{vno}">{nama}</label>
+          <!-- END DYNAMIC BLOCK: row_tab -->
+          <!--<input type="radio" name="tabset" id="tab1" aria-controls="rajal" {dis} checked>
+          <label for="tab1">Rawat Jalan</label>
+          <input type="radio" name="tabset" id="tab2" aria-controls="ranap" {dis}>
+          <label for="tab2">Rawat Inap</label>
+          <input type="radio" name="tabset" id="tab3" aria-controls="fo" {dis}>
+          <label for="tab3">Front Office</label>
+          <input type="radio" name="tabset" id="tab4" aria-controls="other" {dis}>
+          <label for="tab4">Lain-lain</label>
+          <input type="radio" name="tabset" id="tab5" aria-controls="grafik" {dis}>
+          <label for="tab5">Grafik</label>
+          <input type="radio" name="tabset" id="tab6" aria-controls="rl" {dis}>
+          <label for="tab6">RL</label>
+          <input type="radio" name="tabset" id="tab7" aria-controls="penunjang" {dis}>
+          <label for="tab7">Penunjang Medis</label>
+          <input type="radio" name="tabset" id="tab8" aria-controls="inventory" {dis}>
+          <label for="tab8">Inventory</label>
+          <input type="radio" name="tabset" id="tab9" aria-controls="keuangan" {dis}>
+          <label for="tab9">Keuangan</label>
+          <input type="radio" name="tabset" id="tab10" aria-controls="dinkes" {dis}>
+          <label for="tab10">Dinkes</label>-->
+</form>
+          <div class="tab-panels">
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            {beg_sec}
+            {div}
+              <div style="display:{DISPLAY}" class="rp grid-itemx" data-report="{nama}">
+                  {label}  
+                  <h2 style="font-size: 13pt;color: #256597; margin-left: -0.5px;">
+                    {nama}
+                  </h2>
+                  <br>
+                  <label style="text-align: justify;margin-top: 5px;font-size: 9pt;line-height: 1.5;">{keterangan}</label>
+                  <br>
+                  <button type="button" class="btn outline" style="margin-top: 15px;" onclick="popFullScreen2('{url}');return false;">Lihat Laporan</button>
+              </div>
+            {div2}
+            <!-- END DYNAMIC BLOCK: row -->
+          </div>
+    </div>
+</div>
+<script type="text/javascript">
+  $(function() {
+    $('#filter_report').click(function(){
+      var rp_name = $('#rp_name').val();
+      var elem_rp = $('.rp');
+      for (var i = 0; i < elem_rp.length; i++) {
+        // alert(i);
+        elem_rp[i].classList.remove('hidden');
+        var rp = elem_rp[i].getAttribute('data-report');
+        // alert(rp);
+        if (rp_name!='') {
+          if (rp_name!=rp) {
+            // alert('hide');
+            elem_rp[i].id = "dis_hide"+i;
+            var row = document.getElementById('dis_hide'+i);
+            row.parentNode.removeChild(row);
+            elem_rp[i].classList.add('hidden');
+          }
+        }else{
+            // alert('show');
+            // elem_rp[i].id = "dis_hide"+i;
+            // var row = document.getElementById('dis_hide'+i);
+            // row.parentNode.append(row);
+            // elem_rp[i].classList.add('visible');
+            // elem_rp[i].classList.removeClass("hidden");
+        }
+      }
+    });
+  });
+</script>
+<!-- START report_list -->

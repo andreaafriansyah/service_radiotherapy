@@ -1,0 +1,36 @@
+<!-- start kr_income_statement -->
+<div align="center">
+  <h3>Income Statement<br>
+    {RS NAME}</h3>
+    
+  Periode Bulan {VBLN} Tahun {VTHN}<br>
+ 
+</div>
+<table cellspacing="0"  width="100%" >
+  <tr bgcolor="#C0C0C0"> 
+    <td align=center class="bgborder">No.</td>
+    <td align=center class="bgborder1">COA</td>
+    <td align=center class="bgborder">Uraian</td>
+    <td align=center class="bgborder2">Bulan {VBLN}</td>
+    <td align=center class="bgborder2">Tahun {VTHN}</td>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr > 
+    <td class="bgborder">{VNO}.</td>
+    <td class="bgborder1">{VCOA}</td>
+    <td class="bgborder">{VDESC}</td>
+    <td align="right" class="bgborder2">{SBLN}</td>
+    <td align="right" class="bgborder2">{STHN}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  <tr > 
+    <td colspan=3 align=center class="bgborder">Surplus/Defisit Tahun 
+      Berjalan</td>
+    <td align=right class="bgborder2">{TOT}</td>
+    <td align=right class="bgborder2">{TOTY}</td>
+  </tr>
+  <tr > 
+    <td colspan=5 align=center class="bgborder1">&nbsp;</td>
+  </tr>
+</table>
+<!-- end kr_income_statement -->

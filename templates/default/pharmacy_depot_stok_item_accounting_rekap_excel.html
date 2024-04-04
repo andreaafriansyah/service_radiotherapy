@@ -1,0 +1,64 @@
+<h1>{LIST}</h1>
+<!--div class="listwrap"-->
+<!--table width="1000" id="mainTable"-->
+<table width="100%">
+  <thead align="center">
+    <tr>
+				<th width="8%" rowspan="1">GUDANG</th>
+        <th width="8%" rowspan="1">{KODE}</th>
+        <th rowspan="1">{NM_ITEM}</th>
+        <th width="8%" rowspan="1">{UNIT}</th>
+        <th rowspan="1">{Golongan}</th>
+        <th rowspan="1">{Material Group}</th>
+        <th rowspan="1">{Komoditi}</th>
+        <th width="8%" rowspan="1">WACC</th>
+        <th width="8%" rowspan="1">{AMOUNT}</th>
+        <th width="6%" rowspan="1">{STOK}</th>
+        <!--th width="6%" colspan="4">{STOK RUANGAN}</th-->
+        <th width="6%" rowspan="1">{EXP}</th>
+        <th width="6%" rowspan="1">{SISA STOK}</th>
+        <th width="5%" rowspan="1">{MIN}</th>
+        <th width="5%" rowspan="1">Aktif</th>
+      </tr>
+      <!--tr>
+        <th width="6%" >{STOK_1}</th>
+        <th width="6%" >{STOK_77}</th>
+        <th width="6%" >{STOK_78}</th>
+        <th width="6%" >{STOK_OTHER}</th>
+    </tr-->
+  </thead>
+
+<tbody>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr style="{COLORPNA}">
+				<td>{VGUDANG}</td>
+        <td>{CODES}</td>
+        <td>{NAME}</td>
+        <td align="center">{UNIT}</td>
+        <td>{VGOL}</td>
+        <td>{VMATERIAL}</td>
+        <td>{VKOMODITI}</td>
+        <td align="right">{VAVG}</td>
+        <td align="right">{VAMOUNT}</td>
+        <td align="right">{VSTOK}</td>
+        <!--td align="right">{VSTOK_1}</td>
+        <td align="right">{VSTOK_77}</td>
+        <td align="right">{VSTOK_78}</td>
+        <td align="right">{VSTOK_OTHER}</td-->
+        <td align="right">{VEXPIRED}</td>
+        <td align="right">{VSISA}</td>
+        <td align="right">{MIN_UNIT}</td>
+        <td align="center">{VAKTIF}</td>
+      </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  <tr style="display:{SH_TALL}"><td colspan="20"><hr /></td></tr>
+  <tr style="display:{SH_TALL}"><td colspan="6"><strong>Total All</strong></td>
+      <td align="right">&nbsp;<!--strong>{T_VAVG}</strong--></td>
+      <td align="right"><strong>{T_VAMOUNT}</strong></td>
+      <td align="right">&nbsp;<!--strong>{T_VSTOK}</strong--></td>
+      <td align="right">&nbsp;<!--strong>{T_VEXPIRED}</strong--></td>
+      <td align="right">&nbsp;<!--strong>{T_VSISA}</strong--></td>
+      <td colspan="11">&nbsp;</td>
+      </tr>
+</tbody>
+</table>

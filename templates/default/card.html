@@ -1,0 +1,185 @@
+<!-- START: card.html -->
+
+<!--
+Works on IE 6.0.2
+paper size : Card
+margin top,bottom,left,right : 0
+Orientation : Landscape 
+-->
+
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html>
+  <head>
+    <title>Kartu</title>
+    <meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">
+    <style type="text/css">
+      body {
+        margin: 0;
+        padding: 0;
+      }
+
+      #cardbox {
+        width: 7.5cm;
+        height: 5.5cm;
+        margin: 1px 0;
+        margin-left: -10px;
+        margin-top: 60px;
+        padding: 5px;
+        border: 1px solid black;
+        -webkit-transform: rotate(90deg);
+        -moz-transform: rotate(90deg);
+        transform: rotate(90deg);
+        text-align: right;
+      }
+
+      #cardbox .blankspot {
+        height: 3cm;
+      }
+
+      #cardbox .photo {
+        float: left;
+        height: 2.4cm;
+        text-align: center;
+        width: 85px;
+        padding: 5px;
+        font: .5em bold Arial, Helvetica, sans-serif;
+        color: #666;
+        text-transform: capitalize;
+        display: none;
+      }
+
+      #cardbox .photo img {
+        width: 1.7cm;
+        height: 2.2cm;
+        padding: 2px;
+        border: 1px solid #ccc;
+      }
+
+      #cardbox .infobarcode {
+        text-align: left;
+        margin-right: -55px;
+        margin-top: -47px;
+      }
+
+      #cardbox .infocard {
+        text-transform: capitalize;
+        text-align: left;
+        margin-left: -0.3cm;
+        font: 0.8em bold Arial, Helvetica, sans-serif;
+      }
+
+      #cardbox .rm {
+        text-transform: capitalize;
+        margin-top: 10px;
+				float:right;
+        font: 0.8em bold Arial, Helvetica, sans-serif;
+      }
+
+			#cardbox .rm2 {
+        text-transform: capitalize;
+        margin-top: 30px;
+        float:right;
+        font: 0.8em bold Arial, Helvetica, sans-serif;
+				margin-right: -215px !important;
+				display:fixed;
+      }
+	
+
+      .barcode_rm {
+            margin-right: -125px;
+						float:right;
+            margin-top: 50px;
+						width:3cm;
+						height:1cm;
+						display:fixed;
+        }
+
+
+
+        .barcode_rm img {
+            /*width: 5cm;*/
+						margin-top:10px;	
+            width: 5cm;
+						display:fixed;
+            /*height: 1.1cm;*/
+            height: 1.2cm;
+        }
+    </style>
+
+    <style media="print">
+      @page {
+        margin: .1in;
+        padding: 0;
+      }
+
+      form {
+        display: none;
+      }
+
+      .print_function {
+        display: none;
+        margin: 0;
+      }
+    </style>
+
+    <script type="text/javascript" src="assets/scripts/jsBarcode/jquery-1.7.1.min.js"></script>
+    <script type="text/javascript" src="assets/scripts/jsBarcode/CODE128.js"></script>
+    <script type="text/javascript" src="assets/scripts/jsBarcode/JsBarcode.js"></script>
+    <script type="text/javascript">
+      function generate_barcode ()
+      {
+        $(".barc").JsBarcode("{RM}", {
+          width: 3,
+              quite: 10,
+              format: "CODE128",
+              displayValue: false,
+              font: "monospace",
+              textAlign: "center",
+              fontSize: 11,
+              backgroundColor: "",
+              lineColor: "#000"
+          });
+      }
+
+      $(document).ready(function()
+      {
+            generate_barcode();
+						ToPDF();
+        });
+
+      function ToPDF ()
+        {
+          var url = location.href;
+            url += '&print=yes';
+            url += '&is_pdf=yes';
+
+          window.location.replace(url);
+        }
+    </script>
+  </head>
+
+  <body>
+    <form name="frm" id="frm" method="POST" action="?mod=print_pcard&pid={PID}&print=yes&{SID}">
+      <input type="hidden" name="print" id="print" />
+
+      <div class="print_function">
+        <input type="submit" value="Print" />
+        <input type="button" value="PDF" onClick="ToPDF();" />
+        <input type="button" value="Close" onClick="window.close();" />
+      </div>
+    </form>
+
+    <div id="cardbox" style="padding: 0px;">
+      <div class="blankspot" style="height: 2.5cm;">&nbsp;</div>
+      <div class="rm"><span style='margin-right: 19px;'><strong>{NAMA}</strong></span></div>
+      <div class="rm2"><span style='margin-right: 19px;'><strong>{NORM}</strong></span></div>
+      <div class="barcode_rm"><img class="barc" /></div>
+    </div>
+  </body>
+
+  <script language="javascript">
+      {VONLOAD}
+  </script>
+</html>
+
+<!-- END: card.html -->

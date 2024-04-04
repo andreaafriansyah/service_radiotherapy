@@ -1,0 +1,270 @@
+<!--start igd_perawat_pengkajian.html-->
+<!--
+<link rel="stylesheet" media="all" type="text/css" href="assets/styles/timepicker.css" />
+<link rel="stylesheet" media="all" type="text/css" href="assets/styles/jquery-ui-timepicker-addon.css" />
+<script type="text/javascript" src="assets/scripts/jquery-1.10.1.min.js"></script>
+<script type="text/javascript" src="assets/scripts/jquery-ui.min.js"></script>
+<script type="text/javascript" src="assets/scripts/jquery-ui-timepicker-addon.js"></script>
+<script type="text/javascript" src="assets/scripts/jquery-ui-sliderAccess.js"></script>
+-->
+<style>
+	td.group.tits			{ background: #99BBE8; padding: 10px; }
+	td.label				{ vertical-align: middle; }
+</style>
+<script>
+$(function()
+{
+	//$('#jam').timepicker();
+});
+function cek_form()
+{
+	var x =0;
+	$('#tblInfus input, #tblInfus select').each(function(){
+		var alt = $(this);
+		//console.log(alt);
+		if (!checkBlankAndNumber(MWJ_findObj(alt.attr("id")))) { x = 1; return false; }
+	});
+
+	$('#tblObat input, #tblObat select').each(function(){
+		var alt = $(this);
+		if (!checkBlankAndNumber(MWJ_findObj(alt.attr("id")))) { x = 1; return false; }
+	});	
+
+	$('#tblAlat input').each(function(){
+		var alt = $(this);
+		if (!checkBlankAndNumber(MWJ_findObj(alt.attr("id")))) { x = 1; return false; }
+	});	
+	
+	if(x == 0)
+		document.frm.submit();
+	else
+		return false;	
+}
+
+function add_infus()
+{
+    var tblList     = document.getElementById("tblInfus");
+    var tblBody     = tblList.tBodies[0];
+	var lastRow     = tblBody.rows.length;	
+	var row         = tblBody.insertRow(lastRow);
+	var dt 			= new Date();
+	var time 		= dt.getHours() + ":" + dt.getMinutes() ;		
+	
+	var cb_nurse = '{VCB_NURSE}';
+	cb_nurse = cb_nurse.replace('name="nurse_id[]"', 'name="nurse_id[]" id="nurse_id_'+lastRow+'"');
+	
+	var newCell0 	= row.insertCell(0);	
+    newCell0.align ="center";
+	newCell0.innerHTML = '<input type="hidden" name="add_infus[]" value="add">';
+	newCell0.innerHTML += '<input type="text" size="10" name="do_date[]" id="do_date_'+ lastRow +'" onclick="return showCalendar(\'do_date_'+ lastRow +'\', \'dd-mm-y\')" value="{VNOW}" readonly="readonly">&nbsp;';
+	newCell0.innerHTML += '<input type="text" placeholder="00:00" style="width: 40px; text-align: center;" name="do_time[]" value="'+time+'" id="upil_'+lastRow+'"  />';
+	
+	/*
+	var x = document.createElement("SCRIPT");
+    var t = document.createTextNode("$('#upil_"+lastRow+"').timepicker()");
+    	x.appendChild(t);
+    newCell0.appendChild(x);
+    */
+	
+	var newCell1 = row.insertCell(1);
+    newCell1.align ="center";
+	newCell1.innerHTML = '<input type="text" style="width: 100%;" name="jenis_cairan[]" id="jenis_cairan_'+ lastRow +'">';    
+	
+	var newCell2 = row.insertCell(2);
+	newCell2.align ="center";
+    newCell2.innerHTML = '<input type="text" style="width: 100%;" name="jml_tetesan[]" id="jml_tetesan_'+ lastRow +'">';
+	
+    var newCell3 = row.insertCell(3);
+	newCell3.align ="center";
+	newCell3.innerHTML = cb_nurse;    
+}
+
+function add_obat()
+{
+    var tblList     = document.getElementById("tblObat");
+    var tblBody     = tblList.tBodies[0];
+	var lastRow     = tblBody.rows.length;	
+	var row         = tblBody.insertRow(lastRow);
+	var dt 			= new Date();
+	var time 		= dt.getHours() + ":" + dt.getMinutes() ;			
+	
+	var cb_nurse = '{VCB_NURSE}';
+	
+	
+	var newCell0 	= row.insertCell(0);	
+    newCell0.align ="center";
+	newCell0.innerHTML = '<input type="hidden" name="add_obat[]" value="add">';
+	newCell0.innerHTML += '<input type="text" size="10" name="drugs_date[]" id="drugs_date_'+ lastRow +'" onclick="return showCalendar(\'drugs_date_'+ lastRow +'\', \'dd-mm-y\')" readonly="readonly" value="{VNOW}">&nbsp;';
+	newCell0.innerHTML += '<input type="text" placeholder="00:00" style="width: 40px; text-align: center;" name="drugs_time[]" value="'+time+'" id="obt_upil_'+lastRow+'"  />';
+	
+	/*
+ 	var x = document.createElement("SCRIPT");
+    var t = document.createTextNode("$('#obt_upil_"+lastRow+"').timepicker()");
+    	x.appendChild(t);
+    newCell0.appendChild(x);
+	*/
+	   
+	var newCell1 = row.insertCell(1);
+    newCell1.align ="center";
+	newCell1.innerHTML = '<input type="text" style="width: 100%;" name="kode_brg[]" id="kode_brg_'+ lastRow +'">';    
+	
+	var newCell2 = row.insertCell(2);
+	newCell2.align ="center";
+    newCell2.innerHTML = '<input type="text" style="width: 100%;" name="dosis[]" id="dosis_'+ lastRow +'">';
+	
+    var newCell3 = row.insertCell(3);
+	newCell3.align ="center";
+	newCell3.innerHTML = '<input type="text" style="width: 100%;" name="signa[]" id="signa_'+ lastRow +'">'; 
+	
+	var newCell4 = row.insertCell(4);
+	newCell4.align ="center";
+	newCell4.innerHTML = '<input type="text" style="width: 100%;" name="sisa[]" id="sisa_'+ lastRow +'">';
+	
+	cb_checked_by = cb_nurse.replace('name="nurse_id[]"', 'name="checked_by[]" id="checked_by_'+lastRow+'"');
+	var newCell5 = row.insertCell(5);
+	newCell5.align ="center";
+	newCell5.innerHTML = cb_checked_by;
+	
+	cb_using_by = cb_nurse.replace('name="using_by[]"', 'name="using_by[]" id="using_by_'+lastRow+'"');
+	var newCell6 = row.insertCell(6);
+	newCell6.align ="center";
+	newCell6.innerHTML = cb_using_by;
+}
+
+function add_alat()
+{
+    var tblList     = document.getElementById("tblAlat");
+    var tblBody     = tblList.tBodies[0];
+	var lastRow     = tblBody.rows.length;	
+	var row         = tblBody.insertRow(lastRow);
+	var dt 			= new Date();
+	var time 		= dt.getHours() + ":" + dt.getMinutes() ;
+
+	
+	var cb_nurse = '{VCB_NURSE}';
+	
+	var newCell0 	= row.insertCell(0);
+	row.className = "alat";	
+    newCell0.align ="center";
+	newCell0.innerHTML = '<input type="hidden" name="add_alat[]" value="add">';
+	newCell0.innerHTML += '<input type="text" size="10" name="tgl_alat[]" value="{VNOW}" id="tgl_alat_'+lastRow+'" onclick="return showCalendar(\'tgl_alat_'+lastRow+'\', \'dd-mm-y\')" readonly="readonly">&nbsp;';
+	newCell0.innerHTML += '<input type="text" placeholder="00:00" style="width: 40px; text-align: center;" name="time_alat[]" value="'+time+'" id="alat_upil_'+lastRow+'" />';
+    /*
+	var x = document.createElement("SCRIPT");
+    var t = document.createTextNode("$('#alat_upil_"+lastRow+"').timepicker()");
+    	x.appendChild(t);
+    newCell0.appendChild(x);
+	*/
+	var newCell1 = row.insertCell(1);
+    newCell1.align ="center";
+	newCell1.innerHTML = '<input type="text" style="width: 100%;" name="tdk[]" id="tdk_'+ lastRow +'">';    
+	
+	var newCell2 = row.insertCell(2);
+	newCell2.align ="center";
+    newCell2.innerHTML = '<input type="text" style="width: 100%;" name="sample[]" id="sample_'+ lastRow +'" onclick="return showCalendar(\'sample_'+lastRow+'\', \'dd-mm-y\')" readonly="readonly">';
+	
+    var newCell3 = row.insertCell(3);
+	newCell3.align ="center";
+	newCell3.innerHTML = '<input type="text" style="width: 100%;" name="kirim_sample[]" id="kirim_sample_'+ lastRow +'" onclick="return showCalendar(\'kirim_sample_'+lastRow+'\', \'dd-mm-y\')" readonly="readonly">'; 
+	
+	var newCell4 = row.insertCell(4);
+	newCell4.align ="center";
+	newCell4.innerHTML = '<input type="text" style="width: 100%;" name="note[]" id="note_'+ lastRow +'">';
+}
+
+function del_alat(){
+
+}
+ 
+</script>
+<h1>Pengkajian Perawat</h1>
+<form action="?mod=igd_pengkajian&cmd=act_perawat_pengkajian2&regpid={VREGPID}&pid={VPID}&mode={VMODE}&{SID}" method="post" name="frm">
+<input type="hidden" name="pinid" value="{VPINID}" />
+	<table width="100%">
+		<tbody>
+			
+
+	<table width="100%">
+		<tbody>
+			<tr>
+				<td class="group tits">Subjective</td>
+				<td class="group tits">Objective</td>
+			</tr>
+			<tr>
+				<td><textarea style="width: 100%; height: 100px;" name="subjective">{nurse_subjective}</textarea></td>
+				<td><textarea style="width: 100%; height: 100px;" name="objective">{nurse_objective}</textarea></td>
+			</tr>
+			<tr>
+				<td class="group tits">Assesment</td>
+				<td class="group tits">Planning</td>
+			</tr>
+			<tr>
+				<td><textarea style="width: 100%; height: 100px;" name="assesment" id="cat_perawat_a" >{nurse_assesment}</textarea>
+                
+     <span style="text-align:right; width:100%; float:right"><a href="#" style="text-decoration:none; font-weight:bold" onClick="return NewWindow('?mod=diagnosa_keperawatan&from=cat_perawat_a','select_formula',800,400,'yes');">Diagnosa Keperawatan</a></span>
+
+                
+                </td>
+				<td><textarea style="width: 100%; height: 100px;" name="planning" id="cat_perawat_p"  >{nurse_planning}</textarea>
+     <span style="text-align:right; width:100%; float:right"><a href="#" style="text-decoration:none; font-weight:bold" onClick="return NewWindow('?mod=diagnosa_keperawatan&from=cat_perawat_p','select_formula',800,400,'yes');">Diagnosa Keperawatan</a></span>
+
+                
+                </td>
+			</tr>
+		</tbody>
+	</table>
+
+	<table width="100%">
+		<tbody>
+			<tr>
+				<td class="group tits">Instruksi</td>
+			</tr>
+			<tr>
+				<td><textarea name="instruksi" id="instruksi" style="width: 100%; height: 100px;">{instruksi}</textarea></td>
+			</tr>
+		</tbody>
+	</table>
+
+	<input type="hidden" id="edit_form" name="edit_form" value="0" />
+	<input type="button" value="Simpan" {DISP_BTN} onclick="cek_form();">&nbsp;&nbsp;<input type="button" value="Edit" {DISP_BTN} onclick="open_edit(); if(document.frm.edit_form.value==1) { document.frm.edit_form.value=0; $(this).val('Edit'); } else { document.frm.edit_form.value=1; $(this).val('Batal Edit'); }">
+</form>
+<script>
+$(document).ready(function(){
+	$(":input").each(function(){
+		var alt = $(this);
+		if(alt.attr("type")!= "button")
+			alt.attr("disabled","");
+		if(alt.attr("type")=="button" && alt.attr("value")=="Simpan")	
+			alt.attr("disabled","");
+	});
+});
+
+
+function open_edit()
+{
+	var edit = $('#edit_form').val();
+	if(edit == 1)
+	{
+		$(":input").each(function(){
+			var alt = $(this);
+			if(alt.attr("type")!= "button")
+				alt.attr("disabled","true");
+			if(alt.attr("type")=="button" && alt.attr("value")=="Simpan")	
+				alt.attr("disabled","true");	
+		});	
+	}
+	else
+	{
+		$(":input").each(function(){
+			var alt = $(this);
+			if(alt.attr("type")!= "button")
+				alt.removeAttr("disabled");
+			if(alt.attr("type")=="button" && alt.attr("value")=="Simpan")	
+				alt.removeAttr("disabled");	
+		});
+	}
+}
+
+
+</script>
+<!--end igd_perawat_pengkajian.html

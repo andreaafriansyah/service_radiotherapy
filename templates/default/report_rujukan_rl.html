@@ -1,0 +1,256 @@
+<!-- start report_rujukan_rl-->
+<div class="general-container">
+
+	<form name="search" method="POST" action="?mod=report_rl3_list&cmd=report_rujukan&{SID}" class="forms" id="form">
+		<header>Report Kegiatan Rujukan</header>
+		<div class="padding-10 form-bg">
+			<fieldset class="egt">
+				<div>
+					<label>{TAHUN}</label>
+					{VCB_YEAR}
+				</div>
+			</fieldset>
+		</div>
+		<footer>
+			<div class="left">
+			  <input type="button" class="btn btn-default" name="button"  value="XLS" onclick="document.getElementById('form').style.display='none';window.location.replace('?mod=report_rl3_list&cmd=report_rujukan&is_excel=1&ryear='+document.getElementById('ryear').value);">
+			</div>
+			  <input type="submit" class="btn btn-primary" name="Submit"  value="{CARI}">
+		</footer>
+	</form>
+
+	<table width="100%" class="typ1 strp">
+		<thead>
+			<tr>
+				<th rowspan="2">{NO}</th>
+				<th rowspan="2" width="10%">{JENIS_SPECIALIS}</th>
+				<th colspan="6">{RUJUKAN}</th>
+				<th colspan="3">{DIRUJUK}</th>
+			</tr>
+			<tr>
+				<th>{PUSKESMAS}</th>
+				<th>{FAS_LAIN}</th>
+				<th>{RS_LAIN}</th>
+				<th>{KMB_PUSKESMAS}</th>
+				<th>{KMB_FAS_LAIN}</th>
+				<th>{KMB_RS_LAIN}</th>
+				<th>{PAS_RUJUKAN}</th>
+				<th>{PAS_SENDIRI}</th>
+				<th>{DITERIMA_KMB}</th>
+			</tr>
+	<tr>
+				<td align="center">1</td>
+				<td align="center">2</td>
+				<td align="center">3</td>
+				<td align="center">4</td>
+				<td align="center">5</td>
+				<td align="center">6</td>
+				<td align="center">7</td>
+				<td align="center">8</td>
+				<td align="center">9</td>
+				<td align="center">10</td>
+				<td align="center">11</td>
+			</tr>
+		</thead>
+		<tbody>
+	<tr>
+			  <td>1</td>
+			  <td>Penyakit Dalam</td>
+			  <td>&nbsp;</td>
+			  <td>&nbsp;</td>
+			  <td>&nbsp;</td>
+			  <td>&nbsp;</td>
+			  <td>&nbsp;</td>
+			  <td>&nbsp;</td>
+			  <td>&nbsp;</td>
+			  <td>&nbsp;</td>
+			  <td>&nbsp;</td>
+		  </tr>
+	<tr>
+			  <td>2</td>
+			  <td>Bedah</td>
+			  <td align="center">{BEDAHPUSKE}</td>
+			  <td>&nbsp;</td>
+			  <td>&nbsp;</td>
+			  <td>&nbsp;</td>
+			  <td>&nbsp;</td>
+			  <td>&nbsp;</td>
+			  <td>&nbsp;</td>
+			  <td align="center">{SENDIRIBEDAH}</td>
+			  <td>&nbsp;</td>
+		  </tr>
+	<tr>
+			  <td>3</td>
+			  <td>Kesehatan Anak</td>
+			  <td align="center">{ANAKPUSKE}</td>
+			  <td>&nbsp;</td>
+			  <td>&nbsp;</td>
+			  <td>&nbsp;</td>
+			  <td>&nbsp;</td>
+			  <td>&nbsp;</td>
+			  <td>&nbsp;</td>
+			  <td align="center">{SENDIRIANAK}</td>
+			  <td>&nbsp;</td>
+		  </tr>
+	<tr>
+			  <td>4</td>
+			  <td>Obsterik &amp; Ginekologi</td>
+			  <td align="center">{OBGYNPUSKE}</td>
+			  <td>&nbsp;</td>
+			  <td>&nbsp;</td>
+			  <td>&nbsp;</td>
+			  <td>&nbsp;</td>
+			  <td>&nbsp;</td>
+			  <td>&nbsp;</td>
+			  <td align="center">{OBGYNSENDIRI}</td>
+			  <td>&nbsp;</td>
+		  </tr>
+	<tr>
+			  <td>5</td>
+			  <td>Keluarga Berencana</td>
+			  <td>&nbsp;</td>
+			  <td>&nbsp;</td>
+			  <td>&nbsp;</td>
+			  <td>&nbsp;</td>
+			  <td>&nbsp;</td>
+			  <td>&nbsp;</td>
+			  <td>&nbsp;</td>
+			  <td>&nbsp;</td>
+			  <td>&nbsp;</td>
+		  </tr>
+	<tr>
+			  <td>6</td>
+			  <td>Saraf</td>
+			  <td align="center">{SARAFPUSKE}</td>
+			  <td>&nbsp;</td>
+			  <td>&nbsp;</td>
+			  <td>&nbsp;</td>
+			  <td>&nbsp;</td>
+			  <td>&nbsp;</td>
+			  <td>&nbsp;</td>
+			  <td align="center">{SARAFSENDIRI}</td>
+			  <td>&nbsp;</td>
+		  </tr>
+	<tr>
+			  <td>7</td>
+			  <td>Jiwa</td>
+			  <td>&nbsp;</td>
+			  <td>&nbsp;</td>
+			  <td>&nbsp;</td>
+			  <td>&nbsp;</td>
+			  <td>&nbsp;</td>
+			  <td>&nbsp;</td>
+			  <td>&nbsp;</td>
+			  <td>&nbsp;</td>
+			  <td>&nbsp;</td>
+		  </tr>
+	<tr>
+			  <td>8</td>
+			  <td>THT</td>
+			  <td align="center">{THTPUSKE}</td>
+			  <td>&nbsp;</td>
+			  <td>&nbsp;</td>
+			  <td>&nbsp;</td>
+			  <td>&nbsp;</td>
+			  <td>&nbsp;</td>
+			  <td>&nbsp;</td>
+			  <td align="center">{THTSENDIRI}</td>
+			  <td>&nbsp;</td>
+		  </tr>
+	<tr>
+			  <td>9</td>
+			  <td>Mata</td>
+			  <td align="center">{MATAPUSKE}</td>
+			  <td>&nbsp;</td>
+			  <td>&nbsp;</td>
+			  <td>&nbsp;</td>
+			  <td>&nbsp;</td>
+			  <td>&nbsp;</td>
+			  <td>&nbsp;</td>
+			  <td align="center">{MATASENDIRI}</td>
+			  <td>&nbsp;</td>
+		  </tr>
+	<tr>
+			  <td>10</td>
+			  <td>Kulit &amp; Kelamin</td>
+			  <td align="center">{KULAMINPUSKE}</td>
+			  <td>&nbsp;</td>
+			  <td>&nbsp;</td>
+			  <td>&nbsp;</td>
+			  <td>&nbsp;</td>
+			  <td>&nbsp;</td>
+			  <td>&nbsp;</td>
+			  <td align="center">{KULAMINSENDIRI}</td>
+			  <td>&nbsp;</td>
+		  </tr>
+	<tr>
+			  <td>11</td>
+			  <td>Gigi &amp; Mulut</td>
+			  <td align="center">{GIMULPUSKE}</td>
+			  <td>&nbsp;</td>
+			  <td>&nbsp;</td>
+			  <td>&nbsp;</td>
+			  <td>&nbsp;</td>
+			  <td>&nbsp;</td>
+			  <td>&nbsp;</td>
+			  <td align="center">{GIMULSENDIRI}</td>
+			  <td>&nbsp;</td>
+		  </tr>
+	<tr >
+			  <td>12</td>
+			  <td>Radiologi</td>
+			  <td align="center">{RADPUSKE}</td>
+			  <td>&nbsp;</td>
+			  <td>&nbsp;</td>
+			  <td>&nbsp;</td>
+			  <td>&nbsp;</td>
+			  <td>&nbsp;</td>
+			  <td>&nbsp;</td>
+			  <td align="center">{RADSENDIRI}</td>
+			  <td>&nbsp;</td>
+		  </tr>
+	<tr>
+			  <td>13</td>
+			  <td>Paru - Paru</td>
+			  <td align="center">{PARUPUSKE}</td>
+			  <td>&nbsp;</td>
+			  <td>&nbsp;</td>
+			  <td>&nbsp;</td>
+			  <td>&nbsp;</td>
+			  <td>&nbsp;</td>
+			  <td>&nbsp;</td>
+			  <td align="center">{PARUSENDIRI}</td>
+			  <td>&nbsp;</td>
+		  </tr>
+	<tr>
+			  <td>14</td>
+			  <td>Spesialisasi Lain</td>
+			  <td align="center">{PUSKELAIN}</td>
+			  <td>&nbsp;</td>
+			  <td>&nbsp;</td>
+			  <td>&nbsp;</td>
+			  <td>&nbsp;</td>
+			  <td>&nbsp;</td>
+			  <td>&nbsp;</td>
+			  <td align="center">{SENDIRILAIN}</td>
+			  <td>&nbsp;</td>
+		  </tr>
+		</tbody>
+		<tfoot>
+	<tr>
+			  <td>99</td>
+			  <td><strong>TOTAL</strong></td>
+			  <td align="center"><strong>{TOTALPUSKE}</strong></td>
+			  <td>&nbsp;</td>
+			  <td>&nbsp;</td>
+			  <td>&nbsp;</td>
+			  <td>&nbsp;</td>
+			  <td>&nbsp;</td>
+			  <td>&nbsp;</td>
+			  <td align="center"><strong>{TOTALSENDIRI}</strong></td>
+			  <td>&nbsp;</td>
+		  </tr>
+		</tfoot>
+	</table>
+</div>
+<!-- end report_rujukan_rl -->

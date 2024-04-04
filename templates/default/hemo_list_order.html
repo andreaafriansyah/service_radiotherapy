@@ -1,0 +1,48 @@
+<!-- start rehab_list_order.html --> 
+<table width="100%" ><tr>
+    <td bgcolor="677E88"> <b><font color="#FFFFFF"><img src="images/documents.gif" width="16" height="17" align="absmiddle"> 
+      {TITLE_LIST_ORDER}</font></b></td>
+  </tr>
+</table>
+<br>
+{PREVNEXT} 
+<table width="100%"   >
+  <tr> 
+    <td colspan="9" bgcolor="#000000"></td>
+  </tr>
+  <tr> 
+    <!-- <td width="57" align="center" bgcolor="677E88"><font color="#FFFFFF">{NO}</font></td> -->
+    <!-- <td width="126" align="center" bgcolor="677E88"><font color="#FFFFFF">{NO_ORDER}</font></td> -->
+    <td width="132" align="center" bgcolor="677E88"><font color="#FFFFFF">{TGL_ORDER}</font></td>
+    <!-- <td width="100" align="center" bgcolor="677E88"><font color="#FFFFFF"><b><font color="#FFFFFF">{NO_REGISTRASI}</font></b></font></td> -->
+    <td width="130" align="center" bgcolor="677E88"><font color="#FFFFFF">{NO_RM}</font></td>
+    <td width="272" align="center" bgcolor="677E88"><font color="#FFFFFF"><b><font color="#FFFFFF">{NM_PASIEN}</font></b></font></td>
+    <!--<td width="121" align="center" bgcolor="677E88"><font color="#FFFFFF">{JNS_PASIEN}&nbsp;</font></td>-->
+    <!-- <td colspan="2" align="center" bgcolor="677E88">&nbsp;</td> -->
+  </tr>
+  <tr> 
+    <td colspan="9"  bgcolor="#000000"></td>
+  </tr>
+  {KOSONG} 
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr onMouseOut="this.style.backgroundColor='{BGCOLOR}'"  onMouseOver="this.style.backgroundColor='#E0E4E4'" style="BACKGROUND-COLOR:'{BGCOLOR}'"> 
+    <!-- <td align="center">{VNO}</td> -->
+    <!-- <td align="center">{VNO_ORDER}</td> -->
+    <td align="center">{VTGL_ORDER}</td>
+    <!-- <td align="center">{VNO_REGISTRASI}</td> -->
+    <td align="center">{VNO_RM}</td>
+    <td> <img src="images/{VSEX}" >{VNM_PASIEN}</td>
+    <!--<td align="center">{VJNS_PASIEN}</td>-->
+    <!-- <td width="97" align="center" style="BACKGROUND-COLOR:#F3F3F8"><a href="?mod=radiologi_list_order_edit&regpid={VREGPID}&romid={V_ROMID}&action=edit&{SID}"><img src="images/icon/note.gif" alt="Tambah / Lihat Hasil Radiologi" width="16"  align="absmiddle"></a>  -->
+      <!-- {PRT} </td>-->
+    <!-- <td width="25" align="center" style="BACKGROUND-COLOR:#F3F3F8">{IMG}</td> -->
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  <tr> 
+    <td colspan="9"class="linebuttom">&nbsp;</td>
+  </tr>
+</table>
+<!-- &nbsp;<span class="cito">&nbsp;&nbsp;&nbsp;&nbsp;</span> : Permintaan Cito --><br>
+{PREVNEXT} <BR>
+<BR><BR>
+<!-- end rehab_list_order.html -->

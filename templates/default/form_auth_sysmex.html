@@ -1,0 +1,51 @@
+<!-- start form_auth_sysmex --> 
+<script language="JavaScript">
+function alertmsg(frm)
+{
+	var x	= document.getElementById('pid').value;
+	if(x == ""){
+			alert('Silahkan Pilih Username');
+			return false;
+		}else{
+			//frm.submit();	
+		}
+	frm.submit();
+}
+</script>
+<body>
+<br>
+<form name="frm" id="frm" action="{ACTION}" method="post" enctype="multipart/form-data" onSubmit="return alertmsg(this)">
+<!--	<p>{ERRMSG}</p>		-->
+	<!-- BEGIN DYNAMIC BLOCK: out -->
+  <table width="100%">
+    <thead> 
+      <th colspan="2" align="center" >{TITLE}</th>
+    </thead>
+      <tr>
+        <td>{USERNAME}</td>
+        <td>{USER}</td>
+      </tr>
+    <tr> 
+      <td>{PASSWD}</td>
+<!--      <td><input type="password"  name="pass" onKeyPress="if(event.keyCode == 13){go_enter(this.form);}"></td>
+-->		  <td>
+        <input type="password"  name="pass" id="pass"  value="" >
+		<input type="hidden"  name="pass2" value="{PASSWD2}">        
+      </td>
+    </tr>
+    <tr>
+    	<td>{NOTE}</td>
+      <td><textarea name="merge_note" id="merge_note" cols="50;" rows="4"></textarea></td>
+    </tr>
+    <tr> 
+      <td colspan="2" align="center">
+        <input name="do" type="submit" value="{LOGIN}">&nbsp;
+		<input type="button"  name="doclose" value="{CLOSE}" onClick="window.close();return false;">
+        <br><br>
+	  </td>
+    </tr>
+  </table>
+  <!-- END DYNAMIC BLOCK: out -->
+</form>
+</body>
+<!-- end form_auth_sysmex -->

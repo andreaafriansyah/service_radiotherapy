@@ -1,0 +1,109 @@
+<!-- start wirstband_out -->
+<script type="text/javascript">
+$(document).ready(function(){
+	
+	$(".toggle_container").show();
+
+	$(".trigger").click(function(){
+		$(this).toggleClass("active").next().fadeOut("fast");
+		$(this).fadeOut("fast");
+	});
+
+});
+</script>
+
+<style type="text/css">
+
+body {margin: 0; padding: 0;}
+#cardbox {
+    /*width: 4.5cm;*/ 
+    height: 1.5cm; 
+    margin: 1px 0; 
+    padding: 5px; 
+    border: 1px solid #fff; 
+    float: top;
+    margin-right: 5px;
+    /*margin-right: -24px;
+    margin-top: -85px;
+    margin-bottom: 50px;
+    margin-right: 20px; */ 
+    clear: both;
+    /*-webkit-transform: rotate(90deg); 
+    -moz-transform: rotate(90deg);
+    transform: rotate(90deg); */ 
+}
+/*
+#cardbox .blankspot {height: 3cm;}
+#cardbox .photo {float: left; height: 2.4cm; text-align: center; width: 85px; padding: 5px; font: .6em bold Arial, Helvetica, sans-serif; color: #666; text-transform: capitalize; display: none; }
+#cardbox .photo img {width: 1.7cm; height: 2.2cm; padding: 2px; border: 1px solid #ccc;}
+#cardbox .infobarcode {text-align: right; margin-left: 3cm; margin-top: 1px;}
+#cardbox .infocard {text-transform: capitalize; text-align: left; margin-left: 0.2cm; font: 1em bold Arial, Helvetica, sans-serif;}
+#cardbox .rm {text-transform: capitalize; text-align: left; margin-left: 0.2cm; font: 1em bold Arial, Helvetica, sans-serif;}
+*/
+</style>
+
+<div class="print_function">
+    <input type="button" value ="Print"  onClick="window.print();">
+    <input type="button" value ="{Tutup}"  onClick="window.close();">
+    <input type="button" value ="Refresh"  onClick="window.location.reload();">
+</div>
+
+<div class="print">
+
+    <div class="wristband3">
+        <!--
+        <div class="trigger">&nbsp;</div>
+        <div class="wristband_container3">
+        	<div class="info">
+                <span class="patient">&nbsp;</span>
+                <span>&nbsp;</span>
+                <span>&nbsp;</span>
+                <span>&nbsp;</span>
+                <span><br /><br /></span>
+                <span></span>
+            </div>
+            <div class="barcode">
+                &nbsp;
+                <span>&nbsp;</span>
+            </div>
+        </div>
+        -->
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <div class="wristband_separator3"></div>
+        
+        <div class="trigger"><a href="#"><img src="images/icons/close.png" /></a></div>
+        <!--div class="wristband_container3">
+        	<div class="info">
+          			<span>&nbsp;</span>
+                <span class="patient">{NAMA}</span>
+                <span>{UMUR}</span>
+                <span>{VNO_RM}</span>
+                <span>{ASURANSI}</span>
+                <span>{ALAMAT}</span>
+                <span>{KECAMATAN}</span>
+            </div>
+            <div class="barcode">
+                <img src="?mod=gen_barcode&RND={RND}&pid={PID}&{SID}&png.png" />
+                <span>RSGK</span>
+            </div>
+        </div-->
+        <!--div class="wristband3"-->
+        <div class="wristband_container3">
+            <div class="info">
+                <span class="patient">{NAMA}</span>
+                <span>{VNO_RM}</span>
+                <span>{UMUR}</span>
+                <span>{ASURANSI}</span>
+            </div>
+            <div class="barcode">
+                <img src="?mod=gen_barcode&RND={RND}&pid={PID}&{SID}&png.png" width="118" height="35" />
+            </div>
+            <!--div class="infobarcode"><img src="?mod=gen_barcode&RND={RND}&pid={PID}&{SID}&png.png" width="118" height="35"></div-->
+        </div>
+        <!--/div-->
+        <!-- END DYNAMIC BLOCK: row -->
+
+    </div>
+      
+</div>
+<!-- end wirstband_out -->

@@ -1,0 +1,99 @@
+<!-- start kasir_do_regcancel -->
+<div align="left"><font size="3" face="Verdana, Arial, Helvetica, sans-serif">&nbsp;&nbsp;&nbsp;&nbsp;<img src="images/icon/calc2.gif" align="absmiddle"> 
+  {TITLE} </font><br>
+</div>
+<table width="100%"   >
+  <tr> 
+    <td width="18%">{TANGGAL} Registrasi</td>
+    <td>: {VTANGGAL}</td>
+  </tr>
+  <tr> 
+    <td>{NOREG}</td>
+    <td>: {VNOREG}</td>
+  </tr>
+  <tr> 
+    <td>{NAMA}</td>
+    <td>: {VNAMA}</td>
+  </tr>
+  <tr> 
+    <td>{ALMT}</td>
+    <td>: {VALMT}</td>
+  </tr>
+  <tr> 
+    <td>{NORM}</td>
+    <td>: {VNORM}</td>
+  </tr>
+</table>
+<br>
+
+<script language="javascript">
+function checkCancel(frm)
+{
+  if (!checkBlankAndNumber(frm.amount_repaid)) return;
+  if (!confirm('{KONFIRMASI}')) return;
+  frm.submit();
+}
+</script>
+<table width="100%"   >
+  <tr align="center"> 
+    <td  colspan="2" align="left" bgcolor="#ADC2B3" class="linebuttom"><font color="#000000">{INFORMASI_BATAL}</font></td>
+  </tr>
+    <tr align="center" bgcolor="#DADDD0"> 
+      <td height="5" colspan="2" align="right"></td>
+    </tr>
+  <form action="?mod=kasir_act_cancel_reg" method="POST" name="frmcancel" enctype="multipart/form-data">
+  <input type="hidden" name="pid" value="{PID}">
+  <input type="hidden" name="regpid" value="{REGPID}">
+    <tr align="center"> 
+      <td align="left" bgcolor="#DADDD0"">{TGL_BATAL}</td>
+      <td align="left" >{VTGL_BATAL}</td>
+    </tr>
+    <tr align="center"> 
+      <td align="left" bgcolor="#DADDD0"">{TPP}</td>
+      <td align="left" >{VTPP}</td>
+    </tr>
+
+    <tr align="center"> 
+      <td align="left" bgcolor="#DADDD0"">{ALASAN}</td>
+      <td align="left" >{VALASAN}</td>
+    </tr>
+    <tr align="center"> 
+      <td align="left" bgcolor="#DADDD0"">{JUMLAH_BAYAR}</td>
+      <td align="left" >{VJUMLAH_BAYAR}</td>
+    </tr>
+    
+    <tr align="center" bgcolor="#FAFFF0"> 
+      <td colspan="2">
+      Komponen Tagihan Sebelumnya:
+      <table cellpadding=1>
+      <tr><td>No.&nbsp;&nbsp;</td><td>Komponen Biaya&nbsp;&nbsp;&nbsp;</td><td>Harga</td></tr>
+      <!-- BEGIN DYNAMIC BLOCK: rew -->
+      <tr><td>{NUM}.</td><td>{KOMPONEN}</td><td>{HARGA}</td></tr>
+      <!-- END DYNAMIC BLOCK: rew -->
+      </table>
+      </td>
+    </tr>
+
+    <tr align="center"> 
+      <td align="left" bgcolor="#DADDD0"">{JUMLAH_KEMBALI}</td>
+      <td align="left" ><input type="text" name="amount_repaid" class="textbox2" value="{VREPAY}"></td>
+    </tr>
+    <tr align="center"> 
+      <td align="left" bgcolor="#DADDD0"">{PETUGAS}</td>
+      <td align="left" >{VPETUGAS}</td>
+    </tr>
+    <tr align="center"> 
+      <td align="left" bgcolor="#DADDD0"">{PASSWORD}</td>
+      <td align="left" ><input type="password" name="pass" ></td>
+    </tr>
+
+    <tr align="center" bgcolor="#DADDD0"> 
+      <td colspan="2"></td>
+    </tr>
+    <tr align="center"> 
+      <td colspan="2" ><br> <input name="docancel" type="button"  onClick="checkCancel(frmcancel);" value="{DOBATAL}"> &nbsp;&nbsp; <input name="kembali" type="button"  onClick="history.back(-1);" value="{KEMBALI}"> 
+        &nbsp;&nbsp;&nbsp; </td>
+    </tr>
+  </form>
+</table>
+<!-- end kasir_do_regcancel -->

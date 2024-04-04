@@ -1,0 +1,73 @@
+<!-- start rekap_perusahaan.html -->
+<form action="?mod=lap_jml_pasien&cmd=act" method="post" name="tampil" enctype="multipart/form-data">
+<br />
+  <table width="58%"  align="center"    >
+<tr> 
+      <td colspan="3" ><img src="images/icon/tindakan.gif" width="27" height="17" align="absmiddle">&nbsp;{LAPORAN_JUMLAH_PASIEN_LABORATORIUM}</td>
+    </tr>
+    <tr> 
+      <td width="20%">{Periode}</td>
+      <td width="80%" nowrap>: 
+        {AWAL} {s/d} {AKHIR}</td>
+    </tr>
+    
+    <tr>
+      <td>&nbsp;</td>
+      <td nowrap>&nbsp;&nbsp;<input type="submit" name="login_button"  value="{Tampil}" onClick="document.tampil.login_button.disabled=true;document.tampil.login_button.bgcolor='#ABB4CC';document.tampil.login_button.value='PLEASE WAIT ....';document.tampil.submit();" /></td>
+    </tr>
+  </table>
+</form>
+  <br><br />
+  <div class="listing">
+  <table width="1200"   >
+  <thead>
+    <tr align="center"> 
+      <th width="40" rowspan="2" > <div align="center">{No}</div></th>
+      <th width="64" rowspan="2" ><div align="center">{No.RM}</div></th>
+      <th width="171" rowspan="2" nowrap="nowrap" ><div align="center">{Nama_Pasien} </div></th>
+      <th width="62" rowspan="2" ><div align="center">{Umur} </div></th>
+      <th width="68" rowspan="2" ><div align="center">{Jenis kelamin}</div></th>
+      <th width="102" rowspan="2" ><div align="center">{Alamat}/<br />{Kelurahan}</div></th>
+      <th colspan="2" ><div align="center">{Kunjungan}</div>        <div align="center"></div></th>
+      <th width="131" rowspan="2" ><div align="center">{Pemeriksaan}</div></th>
+      <th colspan="5" ><div align="center">{Keterangan}</div>        <div align="center"></div>        <div align="center"></div>        <div align="center"></div></th>
+      <!-- <td width="53" rowspan="3" align="center" class="TDBorder"><font color="#000000" size="1">LAMA RAWAT<br>
+					(LOS)<br>(dlm. Jam)</font></td> -->
+      </tr>
+    
+    <tr bgcolor="{VBG}">
+      <th width="45" height="18"  align="center">{B}</th>
+      <th width="45"  align="center">{L}</th>
+      <th width="52"  align="center">{OP}</th>
+      <th width="45" align="center" >{IP}</th>
+      <th width="56" align="center" >{OTC}</th>
+      <th width="50" align="center" >{IGD}</th>
+      <th width="52" align="center" >{MCU}</th>
+    </tr>
+
+	<!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr bgcolor="{VBG}"> 
+      <td height="18" align="center" >&nbsp;{no}</td>
+      <td align="left" width="64" >&nbsp;{norm}</td>
+      <td align="left" >&nbsp;{nama}</td>
+      <td align="center" >&nbsp;{umr}</td>
+      <td align="center" width="68">&nbsp;{jk}</td>
+      <td  align="left">&nbsp;{alm}</td>
+      <td  align="center">&nbsp;{b}</td>
+      <td  align="center">&nbsp;{l}</td>
+      <td  align="left">&nbsp;{periksa}</td>
+      <td  align="center">&nbsp;{op}</td>
+      <td align="center" >&nbsp;{ip}</td>
+      <td align="center" >&nbsp;{otc}</td>
+      <td align="center" >{igd}</td>
+      <!-- <td class="TDBorder" align="right">&nbsp;{VLMRWT}</td> -->
+      <td align="center" >&nbsp;{mcu}</td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+	</thead>
+  </table> 
+  </div> 
+
+{PREVNEXT}<br /><br />
+<input type="button"  value="{Tutup}" onClick="window.close();" />
+<!-- end rekap_perusahaan.html -->

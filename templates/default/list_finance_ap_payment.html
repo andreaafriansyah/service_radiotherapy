@@ -1,0 +1,114 @@
+<!-- start list_finance_ap_payment.html -->
+<script type="text/javascript">
+    $(document).ready(function(){
+        $(".search-toggle a").click(function(){
+            $("#legend").slideToggle();
+        });
+    });
+</script>
+<div class="general-container">
+
+    <form method="post" action="{ACTION}" name="login_form" class="forms">
+        <header><div class="search-toggle"><a class="fas fa-question-circle"></a></div>{TITLE}</header>
+        <div class="padding-10 form-bg">
+            <fieldset class="fth">
+                <div>
+                    <label class="float-fix">{PERIODA}</label>
+                    <input class="float" style="width: 30%" type="text"  readonly="readonly" class="textbox" name="startdate" value="{TGLS}" size="11" maxlength="10" />
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('startdate', 'dd-mm-y')"></span>
+                    <span class="float" style="margin: 5px 10px;">S/D</span>
+                    <input class="float" style="width: 30%" type="text"  readonly="readonly" class="textbox" name="enddate" value="{TGLE}" size="11" maxlength="10" />
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('enddate', 'dd-mm-y')"></span>
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{SUPPLIER}</label>
+                    <input type="text" name="supplier" id="textfield" value="{SUPVALUE}" />
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>{PAYMENT#}</label>
+                    <input type="text" name="pay" id="textfield3" value="{PAYVVALUE}" />
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>{KODE GIRO}</label>
+                    <input type="text" name="kode" id="textfield2" value="{GIROVALUE}" />
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>{STATUS}</label>
+                    <select name="filter">
+                        <option value="">ALL</option>
+                        <option value="3">Not Processed</option>
+                        <option value="1">Rejected</option>
+                        <option value="4">Approved</option>
+                    </select>
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <div class="left">
+                <input class="btn btn-default" class="buttons" onclick="location.replace('?mod=finance_ap&amp;cmd=list_payment_detail')" value="Lihat Detail" type="button">
+                <input class="btn btn-default" class="buttons" onclick="location.replace('?mod=finance_ap&amp;cmd=input_payment')" value="Buat Pembayaran Hutang" type="button">
+            </div>
+            <input class="btn btn-primary" name="login_button" type="submit"  value=" {Tampil} " onClick="document.login_form.login_button.disabled=true;document.login_form.login_button.bgcolor='#ABB4CC';document.login_form.login_button.value='PLEASE WAIT ....';document.login_form.submit();">
+        </footer>
+    </FORM>
+
+    <table width="100%" class="typ1 strp">
+    <thead>
+        <tr>
+            <th>{NO}</th>
+            <th>{SUPPLIER}</th>
+            <th>{PAYCODE}</th>
+            <th>{DATE}</th>
+            <th>{PAYTYPE}</th>
+            <th>{KODE GIRO}</th>
+            <th>{AMOUNT}</th>
+            <th>{STATUS}</th>
+        </tr>
+    </thead>
+    <tbody>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <tr>
+            <td>{VNO}</td>
+            <td>{VSUPP}</td>
+            <td>{VPAY}</td>
+            <td>{VDATE}</td>
+            <td>{VPAYT}</td>
+            <td>{VKODE}</td>
+            <td>{VAM}</td>
+            <td align="center">{VSTAT} <img src="images/icon/tb_print.png" style="cursor: pointer;" onclick="NewWindow('cetak.php?mod=finance_ap_noheader&cmd=print_voucher_payment_ap&gltid={VGLTID}','print voucher payment ap',800,500,'yes');" /></td>
+        </tr>
+
+        <!-- END DYNAMIC BLOCK: row -->
+    </tbody>
+    <tfoot>
+        <tr>
+            <td colspan="11" class="paging">{PREVNEXT}</td>
+        </tr>
+    </tfoot>
+    </table>
+    
+    <div id="legend">
+        <div class="legend-container">
+            <table width="100%" class="typ2">
+                <tr>
+                    <td colspan="4"><strong>Legenda</strong></td>
+                </tr>
+                <tr>
+                    <td width="25%"><img src="images/mark2.gif" width="16" height="16" align="absmiddle"> Not Processed</td>
+                    <td width="25%"><img src="images/mark3.gif" width="16" height="16" align="absmiddle"> Tobe Approved by Manajer</td>
+                    <td width="25%"><img src="images/mark1.gif" width="16" height="16" align="absmiddle"> Rejected</td>
+                    <td width="25%"><img src="images/mark4.gif" width="16" height="16" align="absmiddle"> Approved</td>
+                </tr>
+            </table>
+        </div>
+    </div>
+
+</div>

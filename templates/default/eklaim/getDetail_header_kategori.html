@@ -1,0 +1,123 @@
+<!-- START : getDetail_header_kategori.html -->
+<div class="general-container">
+<h1>{TITLE}
+<span>{SUB_TITLE}</span>
+</h1>
+
+<form class="forms" id="frm" name="frm_name" style="width:100%;" class="centered" action="?mod=eklaim_auth&cmd=getDetail_header_kategori" method="POST">
+
+<input type="hidden" name="mod" id="mod" value="{VMOD}" />
+<input type="hidden" name="cmd" id="cmd" value="{VCMD}" />
+<input type="hidden" name="x" id="x" value="{VX}" />
+<input type="hidden" name="y" id="y" value="{VY}" />
+<input type="hidden" name="val" id="val" value="{VVAL}" />
+<input type="hidden" name="val_id" id="val_id" value="{VVAL_ID}" />
+<table width="100%">
+	<tr>
+		<td class="label">{{Cari}}</td>
+		<td>
+			<input type="text" name="key" id="key" value="{VKEY}" style="width:100%;" />
+		</td>
+	</tr>
+	<tr style="display:{VDIS_POLI};">
+		<td class="label" width="30%">{{Poliklinik}}</td>
+		<td>{CBPOLI}</td>
+	</tr>
+	<tr>
+		<td>&nbsp;</td>
+		<td style="float: right;">
+			<input class="btn btn-primary" name="submit" type="submit" value="Tampil" />
+		</td>
+	</tr>
+</table>
+</form>
+<div class="listing">
+<div style="float: right;">
+	<input class="btn btn-default" type="button" value="SET DATA" onClick="set_data();" />
+</div>
+<table width="100%" class="typ1 strp">
+	<tr>
+		<thead>
+		<th width="5%">{NO}</th>
+		<th>{DESC}</th>
+		<th style="text-align: center;">ALL<br><input type="checkbox" id="chk_all" value="t" onClick="f_chk_all(this.checked);" /></th>
+		</thead>
+	</tr>
+	<!-- BEGIN DYNAMIC BLOCK: row -->
+	<tr>
+		<td align="center">{VNO}</td>
+		<td>{VDESC}</td>
+		<td align="center"><input type="checkbox" class="chk" id="chk_{VID}" name="chk_name_{VID}" value="{VID}" onClick="chk_detail(this.value,this.checked);" {CHK_DET} /></td>
+	</tr>
+	<!-- END DYNAMIC BLOCK: row -->
+	<tr>
+		<td colspan="10" class="paging">
+			{PREVNEXT}
+		</td>
+	</tr>
+</table>
+</div>
+</div>
+<script type="text/javascript">
+function f_chk_all(is_checked){
+	var obj = $(".chk");
+	var result = Object.keys(obj).map(function(key) {
+	  return [Number(key), obj[key]];
+	});
+	if(Array.isArray(result)){
+		result.forEach(function(element){
+			if(!isNaN(element[0])){
+				// $("#chk_AKSESORIS OPTIK").attr('checked','checked');
+				if((is_checked) && !($('#' + element[1].id).is(":checked"))){
+					$("#"+element[1].id).attr('checked','checked');
+					// console.log(element[1].id);
+					chk_detail(element[1].value,is_checked);
+				}
+				else if(!(is_checked) && ($('#' + element[1].id).is(":checked"))){
+					$("#"+element[1].id).removeAttr('checked');
+					chk_detail(element[1].value,is_checked);
+				}
+				// console.log(element[1].value);
+			}
+		});
+	}
+}
+
+function sbmThis(val){
+	window.location.replace('?mod=eklaim_auth&cmd=getDetail_header_kategori&x='+$("#x").val()+'&y='+$("#y").val()+'&val='+$("#val").val()+'&key='+$("#key").val()+'&tipe='+val+'&submit=Tampil');
+}
+
+function chk_detail(val,is_checked){
+	var v_before = $("#val_id").val();
+	if(is_checked){
+		var data = v_before+val+",";
+	}else{
+		var data = v_before.replace(val+",", "");
+	}
+	$("#val_id").val(data);
+}
+
+function set_data(){
+	var data = $("#val_id").val();
+	var val = $("#val").val();
+	var x = $("#x").val();
+	var y = $("#y").val();
+	$.ajax({
+		url			: '?mod=eklaim_auth&cmd=save_sess_data_detail_kategori',
+		data 		: {data:data,val:val,x:x,y:y},
+		tipe 		: 'POST',
+		success		: function(dat){
+			var hasil = $.evalJSON(dat);
+			if(hasil.status != 1){
+				alert('Gagal Set Data !!');
+			}else{	
+				window.opener.show_hide_data_set_kategori(val,x,y,hasil.ada);
+				window.opener.set_data_comp_kategori(val,x,y,hasil.ada,data);
+				window.close();
+			}
+			// console.log(hasil);
+		}
+	});
+}
+</script>
+<!-- END : getDetail_header_kategori.html -->

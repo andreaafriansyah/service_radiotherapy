@@ -1,0 +1,46 @@
+<form>
+<div class="tableTitle" style="margin:0;">List Pembayaran dengan kartu kredit</div>
+<table width="100%">
+    <tr>
+        <td width="150px" class="label">Nama Dokter</td>
+        <td>{doctor}</td>
+    </tr>
+    <tr>
+        <td width="150px" class="label">Periode Tanggal A/P</td>
+        <td>{sdate} s/d {edate}</td>
+    </tr>
+</table>
+</form>
+
+<div class="listing" style="margin:10px;">
+<table width="100%">
+    <thead>
+    <tr>
+      <th width="73" align="center">No</th>
+      <th width="73" align="center">Bill No</th>
+      <th width="99" align="center">Tanggal</th>
+      <th width="99" align="center">MRN</th>
+      <th width="88" align="center">Nama Pasien</th>
+      <th width="88" align="center">CC Number</th>
+      <th width="144" align="center">Potongan CC (2%)</th>
+      </tr>
+    </thead>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr>
+        <td align="center">{VNO}</td>
+        <td align="center">{billno}</td>
+        <td align="center">{tanggal}</td>
+        <td align="center">{mrn}</td>
+        <td align="right">{name}</td>
+        <td align="center">{cc_number}</td>
+        <td align="right">{pot_cc}</td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+    <tfoot>
+    <tr style="font-weight: bold;">
+        <td colspan="6" align="center">Jumlah</td>
+        <td align="right">{tot_cc}</td>
+    </tr>
+    </tfoot>
+</table>
+</div>

@@ -1,0 +1,135 @@
+<!-- start select_item_produce.html -->
+<script type="text/javascript" src="assets/base/scripts/system/jquery.layout.min.js"></script>
+<script language="javascript" type="text/javascript">
+
+$(document).ready(function() {
+   $('#keyw').focus(); 
+       var barLayout; 
+
+        $('body').layout({ 
+            
+                applyDefaultStyles:     false
+            ,   center__paneSelector:   ".popwrap" 
+            ,   center__onresize:       "middleLayout.resizeAll" 
+
+        });
+
+        $('.popwrap').layout({ 
+            
+                applyDefaultStyles:     false
+            ,   center__paneSelector:   ".popcontent" 
+            ,   center__onresize:       "middleLayout.resizeAll" 
+            ,   north__paneSelector:    ".popheader" 
+            ,   north__size:            112
+            ,   north__resizable:       false
+            ,   north__closable:        false
+            ,   north__spacing_open:    0
+            ,   south__paneSelector:    ".popfooter" 
+            ,   south__size:            45
+            ,   south__resizable:       false
+            ,   south__closable:        false
+            ,   south__spacing_open:    0
+        });
+});
+
+</script>
+<div class="popwrap">
+
+    <div class="popheader clear">
+        <form name="frm" action="?mod=cssd_fabrikasi_nh&cmd=popup_select_item_produce&{SID}" method="POST" id="frm" class="forms clear">
+            <header>{TITLE}</header>
+            <input type="hidden" name="target" id="target" value="{VTARGET}" />
+            <div class="padding-10 form-bg">
+                <fieldset>
+                    <div>
+                        <label class="float-fix">{Nama Item}</label>
+                        <input type="hidden" name="mod" value="farmasi_get_bahan" />
+                        <input type="hidden" name="cmd" value="popup_select_item_produce" />
+                        <input class="float" style="width: 93%;" type="text" name="keyw" size="54" id="keyw" value="{VKEYW}" />
+                        <input class="float append txt" style="padding: 5px 10px 4px 10px;" name="button" type="submit" value="{Search}" />
+                    </div>
+                </fieldset>
+            </div>
+        </form>
+    </div>
+    <div class="popcontent">
+        <table width="100%" class="typ1 strp">
+          <thead align="center">
+          <tr><th width="5%">No</th> 
+              <th>{Nama Item}</th>
+              <th>{Satuan}</th>
+              <th width="7%">{Action}</th>
+          </tr>
+          </thead>
+          <tbody>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+          <tr>
+            <td>{VNO}</td>
+            <td>{VITEM}</td>
+            <td>{VSAT}</td>
+            <td align="center">
+                <input class="btn btn-small btn-default" type="button" name="pilih" id="pilih" value="{Pilih}" />
+                <input type="hidden" id="cssdiid" name="cssdiid" value="{VCSSDIID}" />
+                <input type="hidden" id="kode_brg" name="kode_brg" value="{VKODE}" />
+                <input type="hidden" id="nama_brg" name="nama_brg" value="{VITEM}" />
+                <input type="hidden" id="def_jum_produce" name="def_jum_produce" value="{VVOL}" />
+                <input type="hidden" id="kode_satuan" name="kode_satuan" value="{VSAT}" />
+                <input type="hidden" id="harga" name="harga" value="{VHARGA}" />
+                <input type="hidden" id="coaid_inv" name="coaid_inv" value="{VCOA}" />
+            </td>
+          </tr>
+        <!-- END DYNAMIC BLOCK: row --> 
+          </tbody>
+          <tfoot>
+          <tr>
+            <td colspan="4" class="paging">
+                {PREVNEXT}
+            </td>
+          </tr>  
+          </tfoot>
+        </table>
+    </div>
+    <div class="popfooter">
+        <input class="btn btn-primary" type="button" value="{Tutup}" onclick="window.close();" />
+    </div>
+</div>
+<!-- end select_item_produce -->
+
+<script type="text/javascript">
+
+    $(document).ready(function() {
+        $("input#pilih").click(function() {
+            
+            var cssdiid    = $(this).siblings("#cssdiid").val();
+            var nama_brg   = $(this).siblings("#nama_brg").val();
+            var kode_brg   = $(this).siblings("#kode_brg").val();
+            var def_jum_produce = $(this).siblings("#def_jum_produce").val();
+            var harga        = $(this).siblings("#harga").val();
+            var uom        = $(this).siblings("#kode_satuan").val();
+
+            $.confirm({
+                ...confirmStyle,
+                title: '{{Harap Tunggu}}',
+                content: function(){
+                    var self = this;
+                    return $.ajax({
+                        url: 'index.php?mod=cssd_fabrikasi_nh&cmd=get_template_item',
+                        data: { kode_brg, kode_gk: '{VKODE_GK}' },
+                        type: 'get',
+                        dataType: 'json',
+                    }).done(function (res) {
+                        self.close();
+                        const data_produce = { cssdiid, nama_brg, kode_brg, def_jum_produce, harga, uom };
+                        const { status, data } = res;
+                        window.opener.setupItemProduce(data_produce, data);
+                        window.close();
+                    }).fail(function (res) {
+                        self.close();
+                        talert('Something wrong while retrieving the data!');
+                    });
+                },
+            });
+            return false;
+        });
+    });
+</script>

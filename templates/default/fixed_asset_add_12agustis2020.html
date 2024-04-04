@@ -1,0 +1,363 @@
+<!-- start fixed_asset_add -->
+<script src="images/calendar2.js" type=text/javascript></script>
+<script src="images/calendar2-en.js" type=text/javascript></script>
+<script src="images/calendar2-start.js" type=text/javascript></script>
+<link title=win2k-1 media=all href="images/calendar2-blue.css" type=text/css rel=stylesheet>
+
+<script language="javascript">
+
+function mycheck_input(frm,tipe)
+{
+  if (!checkBlank(frm.gfaname)) return false;
+  if (!checkBlank(frm.startdate)) return false;
+  //if (!checkBlank(frm.gfacode)) return false;
+  if (!checkBlank(frm.original_amount)) return false;
+  if (!checkBlank(frm.minimum_value)) return false;
+  if (!checkBlank(frm.gfacode_seq)) return false;
+  //if (!checkBlank(frm.location)) return false;
+  if (!checkBlankAndNumber(frm.age_month_year)) return false;
+  if (!checkBlankAndNumber(frm.age_month_month)) return false;  
+  if (frm.age_month_month.value > 11) 
+  {	
+	frm.age_month_month.style.backgroundColor = "wheat";
+	//frm.age_month_month.focus();	
+	alert('Nilai bulan harus lebih kecil dari 11 bulan');	
+  	return false;
+  }
+  else 
+  {
+  	frm.age_month_month.style.backgroundColor = "white";	
+  }
+  if (parseFloat(restoreMoneyValue(frm.original_amount)) <= parseFloat(restoreMoneyValue(frm.minimum_value)))
+  {
+  	//alert('Nilai awal lebih kecil atau sama dengan nilai minimum');	
+  	//return false;	
+  }
+
+
+  frm.gfastatus.value = tipe;
+  frm.action = "?mod={MOD}&cmd=add_fa_act&__submenu=3&{SID}";
+  if (confirm('Are you sure with COA SETUP AND TYPE OF FIXED ASSET ?'))
+  {
+	  if (confirm('Are you sure to Save the data, check once again please please please :)')) 
+	  {
+	  	frm.original_amount.value = restoreMoneyValue(frm.original_amount);
+	  	frm.minimum_value.value = restoreMoneyValue(frm.minimum_value);
+	  	frm.submit();
+	  }
+	}	
+}
+
+function check_max(idObj,curval,limitmax)
+{
+	var obj;	
+	obj=document.getElementById(idObj);
+	if((curval + limitmax) < obj.value)
+	{
+		window.alert('Permintaan uang muka lebih besar dari Saldo');
+		obj.style.backgroundColor = "wheat";
+		obj.focus();
+		return false;
+	}
+	else
+	{
+		obj.style.backgroundColor = "white";
+		return true;
+	}
+}
+
+function approve(f, app)
+{
+
+    var stat = 0;
+
+	if (!checkBlank(f.alnote)) return false;
+	if (confirm('Save ?')) 
+  	{
+		f.original_amount.value = restoreMoneyValue(f.original_amount);
+		f.minimum_value.value = restoreMoneyValue(f.minimum_value);
+
+        //alert(f.minimum_value.value);
+		document.getElementById('alstatus').value = app ? 1 : 2;
+        stat = app ? 1:2;
+		f.action = "?mod={MOD}&cmd=approval_fa&__submenu=3&alstatus="+stat+"&{SID}";
+		f.submit();
+	}
+}
+
+function generate_code(){
+
+    if(document.getElementById('startdate').value=='')
+    {
+        alert('Tanggal Efektif Tidak Boleh Kosong');
+        return false;
+    }
+
+    if(document.getElementById('kode_perusahaan').value=='')
+    {
+        alert('Perusahaan Tidak Boleh Kosong');
+        return false;
+    }
+
+     if(document.getElementById('fatid').value=='')
+    {
+        alert('Tipe Fixed Asset Tidak Boleh Kosong');
+        return false;
+    }
+
+    if(document.getElementById('lokasi_gedung').value=='')
+    {
+        alert('Gedung Tidak Boleh Kosong');
+        return false;
+    }
+/*
+    if(document.getElementById('lokasi_lantai').value=='')
+    {
+        alert('Lantai Tidak Boleh Kosong');
+        return false;
+    }
+*/
+    var startdate = document.getElementById('startdate').value;
+    var kode_perusahaan = document.getElementById('kode_perusahaan').value;
+    var lokasi_gedung = document.getElementById('lokasi_gedung').value;
+    var lokasi_lantai = document.getElementById('lokasi_lantai').value;
+    var fatid = document.getElementById('fatid').value;
+
+
+    $.post("?mod=fixed_asset_noheader&cmd=get_facode",{startdate:startdate,kode_perusahaan:kode_perusahaan,lokasi_gedung:lokasi_gedung,lokasi_lantai,fatid:fatid},function(data){
+
+
+        $('#kode_fixed_asset_new').val(data);
+
+    });
+
+
+}
+</script>
+<style>
+#khusus
+{
+   /* border: 1px solid black !important;*/
+    height: 50px;
+}
+</style>
+
+<div class="general-container">
+
+
+<form name="frm" id="frm" method="post" action="" onSubmit="mycheck_input(frm)" class="frm">
+    <header>
+        <div class="search-toggle">Fixed Asset {KODE}</div>
+        {TITLE}
+    </header>
+    <input type="hidden" name="gfaid" value="{GFAID}"> 
+    <div class="padding-10 form-bg">
+        <fieldset class="hlf">
+            <div>
+                <label>Nama Fixed Asset</label>
+                <input name="gfaname" type="text" size="70" value="{GFANAME}">
+            </div>
+        </fieldset>
+        <fieldset class="sxt">
+            <div>
+                <label class="float-fix">Tanggal Efektif</label>
+                <input class="float" style="width: 75%; text-align: center;" type="text" name="startdate" id="startdate" value={STARTDATE}>
+                <span class="float fas fa-calendar-alt append" onClick="return showCalendar('startdate', 'dd-mm-y')"></span> 
+            </div>
+        </fieldset>
+        <fieldset class="sxt">
+            <div>
+                <label>Kode Fixed Asset</label>
+                <input name="gfacode" type="text" value="{GFACODE}">
+            </div>
+        </fieldset>
+        <fieldset class="sxt">
+            <div>
+                <label class="float-fix">Taksiran Umur</label>
+                <input class="float" style="width: 20%; text-align: center;" type="text" name="age_month_year" value="{AGE_MONTH_YEAR}" maxlength="4">
+                <span class="float append text" style="margin-right: 5px;">Tahun</span>
+                <input class="float" style="width: 20%; text-align: center;" type="text" name="age_month_month" value="{AGE_MONTH_MONTH}" maxlength="2">
+                <span class="float append text">Bulan</span>
+            </div>
+        </fieldset>
+        <fieldset class="sxt">
+            <div>
+                <label>Nilai Awal</label>
+                <input style="text-align: right;" name="original_amount" type="text" value="{ORIGINAL_AMOUNT}" onkeyup="entryFormatMoney(this)" maxlength="15">
+            </div>
+        </fieldset>
+        <fieldset class="sxt">
+            <div>
+                <label>Nilai Minimum</label>
+                <input style="text-align: right;" type="text" name="minimum_value" value="{MINIMUM_VALUE}" onkeyup="entryFormatMoney(this)" maxlength="15">
+            </div>
+        </fieldset>
+        <fieldset class="sxt">
+            <div>
+                <label>Periode</label>
+                <span>
+                    <input name="is_monthly" type="radio" value="t" {IS_MONTHLY} > Bulanan 
+                    <input name="is_monthly" type="radio" value="f" {IS_YEARLY}> Tahunan
+                </span>
+            </div>
+        </fieldset>
+        <fieldset class="hlf">
+            <div>
+                <label>Perusahaan</label>
+               {COMBO_SUPP}
+            </div>
+        </fieldset>
+        <fieldset class="hlf">
+            <div>
+                <label>COA ID Fixed Asset</label>
+                {COAID}
+            </div>
+        </fieldset>
+        <fieldset class="hlf">
+              <div>
+                <label>Tipe Fixed Asset</label>
+                {FATID}
+            </div>
+        </fieldset>
+        <fieldset class="hlf">
+            <div>
+                <label>COA ID Beban DFA</label>
+                {coaid_depreciation}
+            </div>
+           
+        </fieldset>
+         <fieldset class="sxt">
+            <div>
+                <label>Gedung</label>
+                {VCOMBO_GEDUNG}
+                
+            </div>
+        </fieldset>
+         <fieldset class="sxt">
+            <div>
+                <label>Lantai</label>
+                {VCOMBO_LANTAI}
+                
+            </div>
+        </fieldset>
+       
+         <fieldset class="hlf">
+            <div>
+                <label>COA ID Depresiasi FA</label>
+                {coaid_accumulated}
+            </div>
+             <div id='khusus'>
+                <label><div style="float: right; width: 50%;">Status</div>Original Acquisition Date</label>
+                <span style="float: right; width: 50%;">{FXSTATUS}<input type="hidden" name="gfastatus" value="{GFASTATUS}"></span>
+                <span>{original_startdate}</span>
+            </div>
+        </fieldset>
+
+           <fieldset class="hlf">
+            <div>
+                <label>Deskripsi</label>
+                <textarea name="gfadesc" id="drn">{GFADESC}</textarea>
+            </div>
+        </fieldset>
+        <fieldset class="hlf">
+            <div>
+                <label>Cost Center</label>
+                {dccid}
+            </div>
+        </fieldset>
+         <fieldset class="hlf">
+            <div>
+                <label class="float-fix">Generate Kode Fixed Asset</label>
+                <input class="float" style="width: 50%; text-align: center;" type="text" readonly="" name='gfacode_seq' id='kode_fixed_asset_new' value="{gfacode_seq}">
+                <span  style="margin-right: 5px; float: left; margin-top: -5px; display: {VDISP_GFAID};"><input type='button' value='Hasilkan Kode' class='btn btn-primary' onclick='generate_code();'></span>
+            </div>
+        </fieldset>
+       
+    </div>
+    
+    <footer>
+        <div class="left">
+            <input class="btn btn-default" name="ubahlokasi" type="button" value="Ubah Lokasi" style='display:none;' onClick="NewWindow('?mod=fixed_asset_noheader&cmd=change_location_fa&gfaid={GFAID}', 'morbiditas', '800', '500', 'yes');"/>
+            {BTNLABEL}
+        </div>
+        {WRITEOFF}
+        <!-- BEGIN DYNAMIC BLOCK: showhide_save -->
+        <input class="btn btn-default" type="button" name="button1" value="Simpan (Draft) " onClick="mycheck_input(frm,2);"> 
+        <input class="btn btn-primary" type="button" name="button12" value="Simpan (Final)" onClick="mycheck_input(frm,3);"> 
+        <!-- END DYNAMIC BLOCK: showhide_save --> 
+    </footer>
+      
+    <!-- BEGIN DYNAMIC BLOCK: showhide -->
+    <table width="100%" class="typ1 strp noborder">
+        <div class="header">Fixed Asset Detail</div>
+        <thead> 
+            <tr>
+                <th width="10%">Date</th>
+                <th>Deskripsi</th>
+                <th width="10%">Harta</th>
+                <th width="10%">Akumulasi</th>
+                <th width="10%">Nilai Buku </th>
+            </tr>
+        </thead>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <tr class="{ROW}"> 
+        <td align="center" >{regdate}</td>
+        <td>{ke}</td>
+        <td align="right" >{harta_amount}</td>
+        <td align="right" >{reg_amount}</td>
+        <td align="right" >{nilai_amount}</td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+    </table>
+    <!-- END DYNAMIC BLOCK: showhide -->  
+
+    <!-- BEGIN DYNAMIC BLOCK: approval -->
+    <input type="hidden" name="alstatus" id="alstatus">
+        <table width="100%" >
+        <tr> 
+            <td align="center" width="13%" class="label">Approval Notes</td>
+            <td><textarea name="alnote" style="width:98%" rows="3"></textarea></td>
+        </tr>
+    </table>
+    <footer>
+        <input class="btn btn-default" type=button value="Approve" onClick="return approve(frm, true)">
+        <input class="btn btn-default" type=button name=reject value="Reject" onClick="return approve(frm, false)">
+    </footer>
+    <!-- END DYNAMIC BLOCK: approval -->           
+
+   
+</form>
+
+    <table width="100%" class="typ1 strp noborder">
+        <div class="header">{TITLE_2}</div>
+        <thead> 
+            <tr>
+                <th width="10%">Date</th>
+                <th>Catatan</th>
+                <th width="25%">Approved By</th>
+                <th width="10%">Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: log -->
+            <tr> 
+                <td align="center">{log_date}</td>
+                <td align="left">{log_note}</td>
+                <td align="left">{log_by}</td>
+                <td align="center">{log_app}</td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: log -->
+        </tbody>
+    </table>
+
+</div>
+<script language="JavaScript">
+	this.onload= function()
+	{
+		entryFormatMoney(GetObjectByName('original_amount'));
+		entryFormatMoney(GetObjectByName('minimum_value'));
+	}
+</script>
+
+
+<!-- end fixed_asset_add -->

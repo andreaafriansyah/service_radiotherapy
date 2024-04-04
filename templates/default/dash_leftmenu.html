@@ -1,0 +1,83 @@
+<!-- START: dash_leftmenu.html -->
+
+<script>
+    $(document).ready(function () {
+    	$(".sidemenu").accordion({
+    		fillSpace: true,
+    		active: 0,
+    		collapsible: false,
+    	});
+    });
+</script>
+
+<ul class="sidemenu">
+	<li>
+    	<a href="#"><div><img src="images/icons/modules/crm.png" width="20px" /></div>Kunjungan Pasien</a>
+    	<ul>
+        	<li><a href="?mod=dash_jkp_rawat_jalan" target="main">Rawat Jalan</a></li>
+            <li><a href="?mod=dash_jkp_rawat_jalan&cmd=jkp_igd" target="main">IGD</a></li>
+            <li><a href="?mod=dash_jkp_rawat_inap" target="main">Rawat Inap By Kelas</a></li>
+        	<li><a href="?mod=dash_jkp_rawat_inap&cmd=grafik_by_room" target="main">Rawat Inap By Ruangan</a></li>
+            <li><a href="?mod=dash_perusahaan" target="main">Perusahaan Penjamin</a></li>
+            <li><a href="?mod=dash_perusahaan&cmd=kunjungan_ok" target="main">Kunjungan OK</a></li>
+            <li><a href="?mod=dash_perusahaan&cmd=kunjungan_vk" target="main">Kunjungan VK</a></li>
+        </ul>
+    </li>
+    <li>
+        <a href="#"><div><img src="images/icons/modules/laboratory.png" width="20px" /></div>Penunjang Medis</a>
+        <ul>
+            <li><a href="?mod=dash_laboratory" target="main">Laboratorium</a></li>
+            <li><a href="?mod=dash_radiologi" target="main">Radiologi</a></li>
+        </ul>
+    </li>
+	<li>
+    	<a href="#"><div><img src="images/icons/modules/keuangan.png" width="20px" /></div>Finansial</a>
+    	<ul>
+        	<li><a href="?mod=dash_grafik_pendapatan" target="main">Transaksi Kasir</a></li>
+        	<!--li><a href="?mod=dash_grafik_pendapatan&cmd=grafik_pendapatan_biaya" target="main">Penjualan</a></li-->
+            <li><a href="?mod=dash_grafik_pendapatan&cmd=grafik_by_coa" target="main">Income&Cost by COA</a></li>
+            <li><a href="?mod=dash_grafik_pendapatan&cmd=grafik_by_cost_center" target="main">Income&Cost by Cost Center</a></li>
+        	<li><a href="?mod=dash_grafik_pendapatan&cmd=grafik_by_medical_support" target="main">Income&Cost by Medical Support</a></li>
+        	<li><a href="?mod=dash_grafik_pendapatan&cmd=grafik_ap_purchasing" target="main">A/P Purchasing</a></li>
+            <!--
+        	<li><a href="#" target="main">Net Profit</a></li>
+        	<li><a href="#" target="main">Biaya</a></li>
+            -->
+        </ul>
+    </li>
+	<li>
+    	<a href="#"><div><img src="images/icons/modules/medrec.png" width="20px" /></div>Data Morbiditas</a>
+    	<ul>
+        	<li><a href="?mod=dash_morbiditas" target="main">Morbiditas Pasien</a></li>
+        </ul>
+    </li>
+    <li>
+    	<a href="#"><div><img src="images/icons/modules/obat.png" width="20px" /></div>Data Obat/Alkes</a>
+    	<ul>
+        	<li><a href="?mod=dash_obat" target="main">Inventory Obat/Alkes</a></li>
+            <li><a href="?mod=dash_penerimaan" target="main">Statistik Laporan Penerimaan Barang</a></li>
+        </ul>
+    </li>
+	<!--
+    <li>
+        <a href="#"><div><img src="images/icons/modules/medrec.png" width="20 px" /></div>Dummy Menu</a>
+        <ul>
+            <li><a href="#" target="main">Dumy Sub Menu</a></li>
+            <li><a href="#" target="main">Dumy Sub Menu</a></li>
+            <li><a href="#" target="main">Dumy Sub Menu</a></li>
+            <li><a href="#" target="main">Dumy Sub Menu</a></li>
+        </ul>
+    </li>
+    <li>
+        <a href="#"><div><img src="images/icons/modules/it.png" width="20 px"/></div>Dummy Menu</a>
+        <ul>
+            <li><a href="#" target="main">Dumy Sub Menu</a></li>
+            <li><a href="#" target="main">Dumy Sub Menu</a></li>
+            <li><a href="#" target="main">Dumy Sub Menu</a></li>
+            <li><a href="#" target="main">Dumy Sub Menu</a></li>
+        </ul>
+    </li>
+    -->
+</ul>
+
+<!-- END: dash_leftmenu.html -->

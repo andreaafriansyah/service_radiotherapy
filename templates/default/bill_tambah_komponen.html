@@ -1,0 +1,160 @@
+<!-- start bill_tambah_komponen -->
+<script src="assets/jquery_select2/select2.full.min.js"></script>
+<script src="assets/jquery_select2/select2-dropdownPosition.js"></script>
+<link rel="stylesheet" href="assets/jquery_select2/select2.css">
+<style type="text/css">
+  .select2-container {
+    width: 100% !important;
+  }
+  form fieldset div span {
+    padding: 0px 0;
+    margin: 0px 0;
+  }
+
+  .select2-container--default .select2-selection--single {
+    padding-left: 5px !important;
+  }
+  .select2-results {
+    font-size: 80%;
+  }
+</style>
+<script language="javascript">
+
+function refresh_tambahan(newk,pid,regpid,rnd, referrer,MYSID)
+{
+  if (document.bill.ifirm_id.value != '')
+  {
+    myurl = '?mod=kasir_lihat_bill&pid='+pid+'&regpid='+regpid+'&newk='+newk+'&jkid='+document.formnew.jkid.value+'&rnd='+rnd+'&referrer='+referrer+'&'+MYSID+'&ifirm_id='+document.bill.ifirm_id.value+'&firm_member='+document.bill.firm_member.value+'&nama_pegawai='+encodeURIComponent(document.bill.nama_pegawai.value)+'&hub_pegawai='+document.bill.hub_pegawai.value+'&bagian='+document.bill.bagian.value+'&subgroup='+document.bill.subgroup.value+'&nopeg='+document.bill.nopeg.value+'&firm_member='+document.bill.firm_member.value;
+  }
+  else
+  {
+    myurl = '?mod=kasir_lihat_bill&pid='+pid+'&regpid='+regpid+'&newk='+newk+'&jkid='+document.formnew.jkid.value+'&rnd='+rnd+'&referrer='+referrer+'&'+MYSID+'&ifirm_id='+document.bill.ifirm_id.value;
+  }
+
+  document.location.replace(myurl);
+	
+	if(newk == 4) /* Laboratorium */
+	{
+		NewWindow('?mod=laboratory_detail_inap&regpid='+regpid+'&pid='+pid+'&from=kasir&'+MYSID, 'popLab', 1024, 768, 'yes'); return false;
+	}
+	else if(newk == 5) /* Radiologi */
+	{
+		NewWindow('?mod=radiologi_detail_inap&regpid='+regpid+'&pid='+pid+'&from=kasir&'+MYSID, 'popRad', 1024, 768, 'yes'); return false;	
+	}
+}
+
+function check_frm(frm)
+{
+	// B : cv 09 Dec 2014
+    /*
+	if(newk.value == 48){
+        var doc_dpjp = document.getElementById('doc_dpjp');
+        if(doc_dpjp.value==''){
+            doc_dpjp.focus();
+            doc_dpjp.style.backgroundColor = "wheat";
+            alert('Harap Memilih Dokter Penanggung Jawab !');
+            addnewc.value='Pilih';
+			addnewc.disabled=false;
+            return false;
+        }else{
+            doc_dpjp.style.backgroundColor = "";
+        }
+    }
+	*/
+    // E : cv 09 Dec 2014
+	frm.submit();
+}
+
+$(document).ready(function() {
+  $('#tambahan_keterangan').select2({
+    dropdownPosition: 'below',
+  });
+});
+</script>
+<h1>{TAMBAHK}</h1>
+<!--form name="formnew" id="formnew" method="POST" enctype="multipart/form-data" onSubmit="return addnewcost(document.formnew);" style="width: 850px;" class="centered"-->
+<form name="formnew" id="formnew" method="POST" enctype="multipart/form-data" style="width: 850px;" class="centered" action="?mod=kasir_billing_controller&cmd=act_add_komponen&regpid={REGPID}&pid={PID}&{SID}">
+<input type="hidden" name="jkid">
+<input type="hidden" name="referrer" value="{REFERRER}">
+<input type="hidden" name="aks" value="akses_tambah_tindakan">
+<table width="100%">
+  <tr>
+    <td width="15%" class="label">{JENISK}  <input type="hidden" name="hdrname" value="{HDRNAME}"></td>
+    <td colspan="3" >{SELECTB}&nbsp;&nbsp;{ALKES}</td>
+    </tr>
+
+<!-- BEGIN DYNAMIC BLOCK: row_det -->
+  <tr>
+    <td class="label">{NAMAK} </td>
+    <td colspan="3" >{AUTOSEL}</td>
+    </tr>
+<!-- END DYNAMIC BLOCK: row_det -->
+
+<!-- BEGIN DYNAMIC BLOCK: row_dept -->
+  <tr>
+    <td class="label">{DEPT}  </td>
+    <td colspan="3" >{SDID}</td>
+    </tr>
+<!-- END DYNAMIC BLOCK: row_dept -->
+
+  <tr {DISPJML}>
+    <td class="label">{UNITK}</td>
+    <td colspan="3" ><input type="text" name="newk_value" size="6" value="1" /></td>
+    </tr>
+
+<!-- BEGIN DYNAMIC BLOCK: row_dokter_dpjp -->
+<!-- END DYNAMIC BLOCK: row_dokter_dpjp -->
+<!-- BEGIN DYNAMIC BLOCK: row_dokter -->
+  <tr>
+    <td class="label">{DOKTER}  </td>
+    <td >{SELECTD}</td>
+  </tr>
+<!-- END DYNAMIC BLOCK: row_dokter -->
+
+<!-- BEGIN DYNAMIC BLOCK: row_kelas -->
+  <tr>
+    <td width="15%" class="label">{KELAS}</td>
+    <td >{SELECTK}</td>
+  </tr>  
+<!-- END DYNAMIC BLOCK: row_kelas -->
+
+<!-- BEGIN DYNAMIC BLOCK: row_ambulan -->
+    <tr>
+		    <td class="label">{Daerah_Terdekat}</td>
+		    <td colspan="3">{VTUJUAN}</td>
+          <!--/tr>
+		  <tr>
+		    <td class="label" >{Kelebihan_Jarak}</td>
+		    <td >{VJRK_LBH}</td>
+          </tr>
+          <tr>
+            <td class="label">{Kelebihan_Waktu}</td>
+             <td>{VJAM_LBH}</td>
+          </tr>
+          <tr>
+		    <td class="label" >{PARAMEDIS}</td>
+		    <td >{VPARAMEDIS}</td>
+          </tr-->
+		  <tr> 
+            <td class="label" > {Antar_Jemput}</td>
+            <td colspan="3" ><input type="radio" name="is_double" value="t">
+            {Ya}&nbsp;(2)&nbsp;&nbsp;
+              <input name="is_double" type="radio" value="f" checked>
+            {Tidak} (1)</td>
+          </tr>
+<!-- END DYNAMIC BLOCK: row_ambulan -->
+
+  <tr {DISPNOTE}>
+    <td class="label">{Note}</td>
+    <td colspan="3" ><textarea name="note" cols="50" rows="2" style="width:100%"></textarea>    </td>
+	</tr>
+	<tr {DISPNOTE}>
+    <td colspan="4" ><!--<input name="addnewc" type="submit"  value=" {PILIHK} ">-->
+    <input name="addnewc" id="addnewc" type="button"  value="{PILIHK}" onclick="this.value='Please Wait...';this.disabled=true;check_frm(document.forms['formnew']);"> 
+    </td>
+	</tr>
+</table>
+<input type="hidden" name="newk_desc">
+</form>
+<!-- end bill_tambah_komponen -->
+

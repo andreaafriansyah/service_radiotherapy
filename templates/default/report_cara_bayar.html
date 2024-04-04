@@ -1,0 +1,183 @@
+<!-- start report_cara_bayar-->
+<div class="general-container">
+
+	<form name="search" method="POST" action="?mod=report_rl3_list&cmd=report_cara_bayar&{SID}" class="forms">
+		<header>Report Cara Bayar</header>
+		<div class="padding-10 form-bg">
+			<fieldset class="egt">
+				<div><label>{TAHUN}</label>{VCB_YEAR}</div>
+			</fieldset>
+		</div>
+		<footer>
+			<div class="left">
+				<input type="button" class="btn btn-default" name="button"  value="Export to Excel" onclick="window.location.replace('?mod=report_rl3_list&cmd=report_cara_bayar&is_excel=1&ryear='+document.getElementById('ryear').value);">
+			</div>
+			<input type="submit" class="btn btn-primary" name="Submit"  value="{CARI}">
+		</footer>
+	</form>
+
+	<table width="100%" class="typ1 strp">
+		<thead>
+			<tr>
+				<th rowspan="2">{NO}</th>
+				<th rowspan="2">{CARA_BAYAR}</th>
+				<th colspan="2">{PASIEN_RAWAT}</th>
+				<th rowspan="2">{JML_PAS_RAJAL}</th>
+				<th colspan="3">{JML_PAS_RAJAL}</th>
+			</tr>
+			<tr>
+				<th>{JML_PAS_KELUAR}</th>
+				<th>{JML_LAMA_DORAWAT}</th>
+				<th>{LABORATORIUM}</th>
+				<th>{RADIOLOGI}</th>
+				<th>{LAIN_LAIN}</th>
+			</tr>
+			<tr style="background-color:grey;">
+				<td align="center">1</td>
+				<td align="center">2</td>
+				<td align="center">3</td>
+				<td align="center">4</td>
+				<td align="center">5</td>
+				<td align="center">6</td>
+				<td align="center">7</td>
+				<td align="center">8</td>
+			</tr>
+		</thead>
+		<tbody>
+			<tr>
+				<td><strong>1.</strong></td>
+				<td><strong>{MEMBAYAR}</strong></td>
+				<td align="center"></td>
+				<td align="center"></td>
+				<td align="center"></td>
+				<td align="center"></td>
+				<td align="center"></td>
+				<td align="center"></td>
+			</tr>
+			<tr>
+				<td>&nbsp;&nbsp;1.1</td>
+				<td>&nbsp;&nbsp;&nbsp;&nbsp;{PENUH}</td>
+				<td align="center">{JMLBYRPNH}</td>
+				<td align="center"></td>
+				<td align="center">{JMLBYRPNHJLN}</td>
+				<td align="center">{JMLLAB}</td>
+				<td align="center">{JMLRAD}</td>
+				<td align="center"></td>
+			</tr>
+			<tr>
+				<td>&nbsp;&nbsp;1.2</td>
+				<td>&nbsp;&nbsp;&nbsp;&nbsp;{KERINGANAN}</td>
+				<td align="center"></td>
+				<td align="center"></td>
+				<td align="center"></td>
+				<td align="center"></td>
+				<td align="center"></td>
+				<td align="center"></td>
+			</tr>
+			<tr>
+				<td><strong>2.</strong></td>
+				<td><strong>{ASURANSI}</strong></td>
+				<td align="center"></td>
+				<td align="center"></td>
+				<td align="center"></td>
+				<td align="center"></td>
+				<td align="center"></td>
+				<td align="center"></td>
+			</tr>
+			<tr>
+				<td>&nbsp;&nbsp;2.1</td>
+				<td>&nbsp;&nbsp;&nbsp;&nbsp;{ASKES}</td>
+				<td align="center"></td>
+				<td align="center"></td>
+				<td align="center"></td>
+				<td align="center"></td>
+				<td align="center"></td>
+				<td align="center"></td>
+			</tr>
+			<tr>
+				<td>&nbsp;&nbsp;2.2</td>
+				<td>&nbsp;&nbsp;&nbsp;&nbsp;{ASURANSI_LAIN}</td>
+				<td align="center">{JMLASULAIN}</td>
+				<td align="center"></td>
+				<td align="center">{JMLASULAINJLN}</td>
+				<td align="center">{JMLASULAB}</td>
+				<td align="center">{JMLASURAD}</td>
+				<td align="center"></td>
+			</tr>
+			<tr>
+				<td>&nbsp;&nbsp;2.3</td>
+				<td>&nbsp;&nbsp;&nbsp;&nbsp;{JAMKESMAS}</td>
+				<td align="center"></td>
+				<td align="center"></td>
+				<td align="center"></td>
+				<td align="center"></td>
+				<td align="center"></td>
+				<td align="center"></td>
+			</tr>
+			<tr>
+				<td>&nbsp;&nbsp;2.4</td>
+				<td>&nbsp;&nbsp;&nbsp;&nbsp;{KONTRAK}</td>
+				<td align="center"></td>
+				<td align="center"></td>
+				<td align="center"></td>
+				<td align="center"></td>
+				<td align="center"></td>
+				<td align="center"></td>
+			</tr>
+			<tr>
+				<td><strong>3.</strong></td>
+				<td><strong>{GRATIS}</strong></td>
+				<td align="center"></td>
+				<td align="center"></td>
+				<td align="center"></td>
+				<td align="center"></td>
+				<td align="center"></td>
+				<td align="center"></td>
+			</tr>
+			<tr>
+				<td>&nbsp;&nbsp;3.1</td>
+				<td>&nbsp;&nbsp;&nbsp;&nbsp;{KARTU_SEHAT}</td>
+				<td align="center"></td>
+				<td align="center"></td>
+				<td align="center"></td>
+				<td align="center"></td>
+				<td align="center"></td>
+				<td align="center"></td>
+			</tr>
+			<tr>
+				<td>&nbsp;&nbsp;3.2</td>
+				<td>&nbsp;&nbsp;&nbsp;&nbsp;{KETERANGAN_TIDAK_MAMPU}</td>
+				<td align="center"></td>
+				<td align="center"></td>
+				<td align="center"></td>
+				<td align="center"></td>
+				<td align="center"></td>
+				<td align="center"></td>
+			</tr>
+			<tr>
+				<td><strong>3.3</strong></td>
+				<td><strong>{LAIN_LAIN}</strong></td>
+				<td align="center"></td>
+				<td align="center"></td>
+				<td align="center"></td>
+				<td align="center"></td>
+				<td align="center"></td>
+				<td align="center"></td>
+			</tr>
+		</tbody>
+		<tfoot>
+			<tr>
+				<td><strong>99</strong></td>
+				<td><strong>{TOTAL}</strong></td>
+				<td align="center"></td>
+				<td align="center"></td>
+				<td align="center"></td>
+				<td align="center"></td>
+				<td align="center"></td>
+				<td align="center"></td>
+			</tr>
+		</tfoot>
+	</table>
+
+</div>
+<!-- end report_cara_bayar -->

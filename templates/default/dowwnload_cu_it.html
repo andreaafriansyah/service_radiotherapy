@@ -1,0 +1,59 @@
+<!-- START : dowwnload_cu_it.html -->
+<script language="JavaScript">
+
+function chkform_addform()
+{
+	if ((!checkBlank(addform.aitid))) return false;	
+	addform.submit();
+}
+
+function check_double()
+{
+	window.open('?mod=cu_it_check_double&month='+addform.m.value+'&year='+addform.y.value+'&aitid='+addform.aitid.value,'cek_dobel',800,600,'yes');
+}
+
+</script>
+<form name="addform" id="addform" action="?mod=masterdata_admin_cu&cmd=download_cu_it_act" method="post" >
+<center>
+<table width="100%"  align="center"   >
+  <tr> 
+    <td colspan="2" align="center" >Download Check Up IT Form</td>
+  </tr>
+  <tr>
+    <td>{USER}</td>
+    <td>{VUSER}</td>
+  </tr>
+  <tr> 
+      <td width="25%">{DATE}</td>  
+      <td>{VDATE} </td>
+  </tr>
+
+</table>
+<br>
+<table width="100%"  align="center"   >
+  
+  <tr> 
+      <td width="25%">{MONTH}</td>  
+      <td>{VMONTH}</td>
+  </tr>
+  <tr> 
+    <td>{YEAR}</td>
+      <td>{VYEAR}</td>
+  </tr>
+  <tr>
+    <td>TYPE</td>
+    <td>{VTYPE}</td>
+  </tr>
+  <tr> 
+    <td>{NOTE}</td>
+    <td><textarea name="note" rows="5" id="note" style="width:90%;">{vnote}</textarea></td>
+  </tr>
+  <tr> 
+    <td>&nbsp;</td>
+    <td> <input type="button" name="Button" value="{SIMPAN}"  onClick="check_double()">&nbsp;&nbsp;
+      <input name="button" type="button" id="button" value=" {CLOSE} "  onClick="window.close();"></td>
+  </tr>
+</table>
+</center>
+</form>
+<!-- END : dowwnload_cu_it.html -->

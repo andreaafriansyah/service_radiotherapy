@@ -1,0 +1,61 @@
+<!-- start patient_list -->
+
+<div class="general-container">
+
+	<div class="header">{TITLE}</div>
+	
+	<table width="100%" class="typ1 strp">
+	<thead>
+	<tr>
+		<th width="7%">
+			{No.RM}
+		</th>
+		<th width="7%">OLD RM</th>
+		<th>
+			{Nama}
+		</th>
+		<th width="10%">NIK</th>
+		<th width="30%">
+			{Alamat}
+		</th>
+		<th width="15%">
+			{Tempat,Tgl_Lahir}
+		</th>
+		<!-- <th width="20%" >
+			{Penjamin}
+		</th> -->
+	</tr>
+	</thead>
+	<tbody>
+	<!-- BEGIN DYNAMIC BLOCK: row -->
+	<tr>
+		<td>
+			{VNORM}
+		</td>
+		<td>
+			{VOLDRM}
+		</td>
+		<td>
+			<a href="{HREF}" title="{VTIT}" rel="#overlay"><!-- <img src="images/icons/pages/{VSEX}" alt="{SEX}"> --> {NAMA} {NAMA2}</a>
+		</td>
+		<td>
+			{NIK}
+		</td>
+		<td>
+			{ALAMAT}
+		</td>
+		<td align="left" >
+			{BPLACE}, {BIRTH}
+		</td>
+		<!-- <td align="left" >
+			{PENJAMIN}
+		</td> -->
+	</tr>
+	<!-- END DYNAMIC BLOCK: row -->
+	</tbody>
+	<tfoot>
+		<td colspan="5" class="paging">{PREVNEXT}</td>
+	</tfoot>
+	</table>
+</div>
+<!-- end patient_list -->

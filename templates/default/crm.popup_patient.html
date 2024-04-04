@@ -1,0 +1,103 @@
+<!-- start crm.popup_patient.html -->
+<script language="JavaScript">						
+function selectPatient(mrn,name,addr,phone,mobile,gender)		
+{
+	var g_mrn  	= opener.document.getElementById('mrn');
+	var g_name  	= opener.document.getElementById('name');
+	var g_addr  	= opener.document.getElementById('addr');
+	var g_phone 	= opener.document.getElementById('phone');			
+	var g_mobile 	= opener.document.getElementById('mobile');
+	var g_gender 	= opener.document.getElementById('gender');
+	
+	g_mrn.value 	= mrn;
+	g_name.value 	= name;
+	g_addr.value 	= addr;
+	g_phone.value 	= phone;
+	g_mobile.value 	= mobile;
+	var i=0;
+	//alert(g_gender.value);
+	//for(i==0;i<=g_gender.option;i++){
+		if(gender==g_gender.value){
+			//alert(gender +"="+  g_gender.value);
+			g_gender[0].selected;
+		}else
+		{
+			//alert(gender +"="+  g_gender.value);
+			g_gender[1].selected;
+		}
+	//}
+	
+	window.close();
+}
+
+function cek_kar(myform){
+    var nama = $('#nm').val();
+    if(nama==''){
+        alert ('Isi kolom pencarian !');
+        $('#nm').css("background-color","wheat");
+        $('#nm').focus();
+        return false;
+    }else{
+        $('#nm').css("background-color","");
+    }
+    if(nama.length <3){
+        alert ('Kata kunci minimal 3 karakter !');
+        $('#nm').css("background-color","wheat");
+        $('#nm').focus();
+        return false;
+    }else{
+         $('#nm').css("background-color","");
+    }
+    myform.submit();
+}
+</script>
+
+<h1><center>{TITLE_TITLE}</center></h1>
+<div class="listing">
+<table width="100%">
+<form name="myform" id="myform" action="?mod=popup_patient&cmd=popup_patient&sid={SID}" method="POST" >
+<thead>
+    <tr>
+        <th colspan="7" ><span style="text-align: left;">{PREVNEXT}</span>&nbsp;&nbsp;&nbsp;&nbsp;
+        <span style="text-align: right;">
+        {Search_Name} :&nbsp;&nbsp;
+        <input type="text" name="nm" id="nm" />&nbsp;&nbsp;
+        <input type="button" value="{FILTER}" onclick="cek_kar(myform);" />&nbsp;&nbsp;
+        <input type="button" value="{CLOSE}" onclick="window.close();" />
+        </span>
+        </th>
+    </tr>
+</thead>
+</form>
+<thead>
+    <tr>
+        <th  width="10%">{MRN}</td>
+		<th  width="25%">{NAME}</td>
+		<th  width="5%">{GENDER}</td>
+		<th  width="30%">{ADDRESS}</td>
+		<th  width="10%">{PHONE}</td>
+		<th  width="10%">{MOBILE}</td>
+		<th  width="10%">{ADD}</td>
+    </tr>
+</thead>
+<!-- BEGIN DYNAMIC BLOCK: row -->
+<tr class="{CLASS}">
+	<td align="right">{MRN}</td>
+	<td align="left">{NAME}</td>
+	<td align="center">{GENDER}</td>
+	<td align="left">{ADDRESS}</td>
+	<td align="right">{PHONE}</td>
+	<td align="right">{MOBILE}</td>
+	<td align="center"><input type="button" value="{SELECT}" onclick="javascript:selectPatient('{MRN}','{NAME}','{ADDRESS}','{PHONE}','{MOBILE}','{SEX}')" class="button" /></td>	
+	
+</tr>
+<!-- END DYNAMIC BLOCK: row -->
+<tfoot>
+  	<td colspan="7" align="right" valign="middle">&nbsp;{PREVNEXT}</td>
+</tfoot>
+</table>
+<input type="button" value="{CLOSE}" onclick="window.close();">
+</div>
+<div style="clear: both;"></div>
+
+<!-- end crm.popup_patient.html --> 

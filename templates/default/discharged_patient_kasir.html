@@ -1,0 +1,82 @@
+<!-- START: discharged_patient_kasir.html -->
+
+<script type="text/javascript">
+  function doAdmit ()
+    {
+    if (confirm('Tutup Kunjungan ? '))
+            frm.submit();
+
+        return false;
+  }
+</script>
+
+<style type="text/css">
+    #datesel select { float: left; width: 35%; }
+</style>
+
+<form name="frm" id="frm" method="POST" action="?mod=kasir_nh&cmd=discharged_patient_kasir&act=yes&pid={VPID}&regpid={VREGPID}&{SID}" class="forms">
+    <header>{TITLE}</header>
+
+    <div class="form-bg padding-10">
+        <fieldset class="thd">
+            <div>
+                <label>{RM}</label>
+                <span>{VRM}</span>
+            </div>
+        </fieldset>
+
+        <fieldset class="thd">
+            <div>
+                <label>{NAMA}</label>
+                <span>{VNAMA}</span>
+            </div>
+        </fieldset>
+
+        <fieldset class="thd">
+            <div>
+                <label>{REG}</label>
+                <span>{VREG}</span>
+            </div>
+        </fieldset>
+
+        <fieldset class="thd">
+            <div>
+                <label>{REG_DATE}</label>
+                <span>{VREG_DATE}</span>
+            </div>
+        </fieldset>
+
+        <fieldset class="thd">
+            <div>
+                <label>{DID}</label>
+                <span>{VDID}</span>
+            </div>
+        </fieldset>
+
+        <fieldset class="thd">
+            <div>
+                <label>{DOK}</label>
+                <span>{VDOK}</span>
+            </div>
+        </fieldset>
+
+        <fieldset class="thd">
+            <div id="datesel">
+                <label class="float-fix">{TGL}</label>
+                <input type="hidden" name="tgl_masuk" id="tgl_masuk" value="{VREG_DATE_ORI}" readonly="" />
+                <input class="float" style="width: 20%;" type='text' name="tanggal" id="tanggal" value="{VTGL}" readonly="" />
+                <span class="float fas fa-calendar-alt append" onClick="return showCalendar('tanggal', 'dd-mm-y')"></span> 
+                <span id="periode_jam1" style="float: left; padding: 0; margin: 0 1px;">
+                    <span class="float fas fa-clock prepend"></span>{VJAM}{VMENIT}
+                </span>
+            </div>
+        </fieldset>
+    </div>
+
+    <footer>
+        <input class="btn btn-primary" type="button" name="simpan" id="simpan" value="{SAVE}" onclick="doAdmit();" />
+        <input class="btn btn-default" type="button" name="tutup" id="tutup" value="{CLOSE}" onclick="window.close()" />
+    </footer>
+</form>
+
+<!-- END: discharged_patient_kasir.html -->

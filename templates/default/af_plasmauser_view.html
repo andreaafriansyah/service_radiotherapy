@@ -1,0 +1,537 @@
+<!-- start af_plasmauser_view.html -->
+
+<style>
+div.growlUI { background: url(images/mark2.gif) no-repeat 10px 10px }
+div.growlUI h1, div.growlUI h2 {
+	color: white; padding: 5px 5px 5px 75px; text-align: left
+}
+</style>
+<script type="text/javascript" src="assets/farmasi_plasma/scripts/jquery.blockUI.js"></script>
+<script type="text/javascript" src="assets/antrian/script/soundmanager2-nodebug-jsmin.js"></script>
+<script type="text/javascript" src="assets/antrian/script/terbilang.js"></script>
+<script>
+<!--
+
+//fungsi javascript buat suara =============================================================
+soundManager.url='assets/antrian/swf/'; //harus ada
+soundManager.onready(function(){
+	var tmb_nr = document.getElementById('call_nonracikan');
+	tmb_nr.onclick = function(){
+		var nilai = $('#curr_antrian_nr').val();
+		playthemusic(nilai);
+		upcurrentplasma('nr');
+	};
+	var tmb_r = document.getElementById('call_racikan');
+	tmb_r.onclick = function(){
+		var nilai = $('#curr_antrian_r').val();
+		playthemusic(nilai);
+		upcurrentplasma('r');
+	};
+})
+
+function playthemusic(nilai){
+	obj = new Array();
+	nilaiString = terbilang(nilai).trim();
+	//hapus spasi
+	nilaiString=nilaiString.replace(/(\s+)/g,"-");
+	prefix = 'nomorurut-';
+	postfix = '-loket-satu';
+	nilaiString = prefix+nilaiString+postfix;
+	daftarSuara = nilaiString.split("-");
+	obj = buatSuara(daftarSuara);
+	obj[0].play()
+}
+
+function buatSuara(daftarSuara){
+	i = 0;	j = 0;
+	while( i < daftarSuara.length ){
+		j =i.toString();
+		if( i != daftarSuara.length - 1) {
+			obj[i]=soundManager.createSound({
+				id:j,
+				volume:100,
+				url:'assets/antrian/audio/'+daftarSuara[i]+'.mp3',
+				onfinish:function(){
+					//alert(this.sID);
+					var next = parseInt(this.sID) + 1;
+					obj[next].play();
+					this.destruct();
+				}
+			})
+		} 
+		else
+		{
+			obj[i]=soundManager.createSound({
+				id:i.toString(),
+				volume:100,
+				url:'assets/antrian/audio/'+daftarSuara[i]+'.mp3',
+				onfinish: function(){this.destruct();}
+			})	
+		}
+		i++;		
+	}
+	return obj;
+}
+
+//jenis nih ada 2 'nr' non racikan dan 'r' racikan
+function upcurrentplasma(jenis){
+	if(jenis=='nr'){
+		xcurrent  = $('#curr_antrian_nr');
+		xregpid   = $('#regpid_nr');
+		xno_resep =  $('#no_resep_nr');
+	}else if(jenis=='r'){
+		xcurrent  = $('#curr_antrian_r');
+		xregpid   = $('#regpid_r');
+		xno_resep =  $('#no_resep_r');
+	}
+	$.ajax({
+		url : "index.php?mod=ant_farmasi_user_nh&cmd=uppanggil",
+		type: "POST",
+		data: { 
+				curr	: xcurrent.val(), 
+				kode_gk : {kode_gk}, 
+				jenis	: jenis, 
+				regpid	: xregpid.val() , 
+				no_resep: xno_resep.val(), 
+				plasma  : {lokplas},
+			  },
+		success: function(rs){
+			var hasil = $.evalJSON(rs);
+			if(hasil){
+				updisplayplasma(xcurrent.val(),jenis);
+			}else{
+				growmessage('Undefined Result');
+			}
+		}
+	});
+}
+
+function updisplayplasma(antrian,jenis){
+	if(jenis=='nr'){
+		$('#xcurr_antrian_nr').html(antrian);
+	}else if(jenis=='r'){
+		$('#xcurr_antrian_r').html(antrian);
+	}
+}
+
+
+//fungsi javascript general ===============================================================================
+	function cek_angka(e,id){
+		var ank=e.charCode? e.charCode : e.keyCode;
+		if (ank!=8){
+			if ((ank<48||ank>57)&&(ank!=46)&&(ank!=44)){
+				(id == 'jumlah') ? $("#errmsg").html("Harus berupa angka positif").show().fadeOut("slow") :
+				$("#errmsg2").html("Harus berupa angka positif").show().fadeOut("slow"); 
+				return false;
+			}
+		}
+	}
+	
+	//untuk ngeblok dan unblok screen
+	function block(){
+		$.blockUI({ css: { 
+            border: 'none', 
+            padding: '15px', 
+            backgroundColor: '#000', 
+            '-webkit-border-radius': '10px', 
+            '-moz-border-radius': '10px', 
+            opacity: .5, 
+            color: '#fff' 
+        } }); 
+	}
+	function unblock(){
+		setTimeout($.unblockUI, 1500);
+	}
+	function growmessage(pesan){
+		$.growlUI('Keterangan', pesan, 1000);
+	}
+	
+	//refresh iframe pasien af_plasmauser_view.html
+	//update row DOM nya
+	function refreshiframe(xcurrent,xcecked,xplasma){
+		document.getElementById('reseplist').contentWindow.updategrid(xcurrent,xcecked,xplasma);
+	}
+	
+	//munculin yg dihidden
+	function showhidden(status,antrian,jenis){
+		if(jenis=='nr'){
+			addstring1 = '_nonracikan';
+			addstring2 = 'nrac_';
+		}else if(jenis=='r'){
+			addstring1 = '_racikan';
+			addstring2 = 'rac_';
+		}
+		if((antrian=='000')||(antrian=='300')){//(antrian=='{rnr_limit}')){
+			$('#first'+addstring1).css('display','none');
+			$('#before'+addstring1).css('display','none');
+			$('#call'+addstring1).css('display','none');
+			$('#tbl'+addstring1).css('display','none');
+			$('#'+addstring2+'blm').attr('checked','');
+			$('#'+addstring2+'sdh').attr('checked','');
+		}else{
+			$('#first'+addstring1).css('display','');
+			$('#before'+addstring1).css('display','');
+			$('#call'+addstring1).css('display','');
+			$('#tbl'+addstring1).css('display','');
+			$('#'+addstring2+'blm').attr('checked','');
+			$('#'+addstring2+'sdh').attr('checked','');
+			if(status==3){
+				$('#'+addstring2+'blm').attr('checked',true);
+			}else if(status==4){
+				$('#'+addstring2+'sdh').attr('checked',true);
+			}
+		}
+	}
+	
+	//update value current //noresep ama regpid dibutuhin buat ngupdate statusnya
+	function update_nonracikan(nilai, no_resep, regpid, jenis, nilai_sbl){
+		if(jenis=='nr'){
+			$('#td_VCNR').html(nilai);
+			$('#td_VCNRjr').html(nilai);
+			$('#curr_antrian_nr').val(nilai);
+			$('#no_resep_nr').val(no_resep);
+			$('#regpid_nr').val(regpid);
+			//warna in resep list 
+			document.getElementById('reseplist').contentWindow.updatewarna('nr', nilai, nilai_sbl);
+		}else if(jenis=='r'){
+			$('#td_VCR').html(nilai);
+			$('#td_VCRjr').html(nilai);
+			$('#curr_antrian_r').val(nilai);
+			$('#no_resep_r').val(no_resep);
+			$('#regpid_r').val(regpid);
+			//warna in resep list
+			document.getElementById('reseplist').contentWindow.updatewarna('r', nilai, nilai_sbl);
+		}
+	}
+	
+	//cek click pasien next before
+	function click_cek_pasien(jenis,type,jumpno){
+		//ini dari clic ifarame
+		if(jenis=='bebas'){
+			jumpno = parseInt(jumpno);
+			if(jumpno<{rnr_limit})
+				jenis = 'nr';
+			else if(jumpno>{rnr_limit})
+				jenis = 'r';
+			else
+				growmessage('Undefined Result');
+		}
+		if(jenis=='nr'){
+			xcurrent  = $('#curr_antrian_nr');
+		}else if(jenis=='r'){
+			xcurrent  = $('#curr_antrian_r');
+		}
+		
+		block();
+		$.ajax({
+			url : "index.php?mod=ant_farmasi_user_nh&cmd=cekpasien",
+			type: "POST",
+			data: { 
+					curr	: xcurrent.val(), 
+					kode_gk : {kode_gk}, 
+					jenis	: jenis, 
+					type	: type, 
+					jumpno  : jumpno,
+					plasma  : {lokplas},
+				  },
+			success: function(rs){
+				var hasil = $.evalJSON(rs);
+				if(!hasil){ 
+					unblock();
+					growmessage('Undefined Result');
+				}
+				if(hasil[0].status=='1') {
+					showhidden(hasil[1].status,hasil[1].vnoantrian,jenis);
+					update_nonracikan(hasil[1].vnoantrian, hasil[1].no_resep, hasil[1].regpid, jenis, xcurrent.val());
+					unblock();
+				}else{
+					unblock();
+					growmessage('Nomor antrian pasien tidak ditemukan');
+				}
+			}
+		});
+	}
+	
+	//cek simpan cecked pasien
+	function click_simpan_pasien(jenis){
+		if(jenis=='nr'){
+			xcurrent  = $('#curr_antrian_nr');
+			xregpid   = $('#regpid_nr');
+			xno_resep =  $('#no_resep_nr');
+			var myRadio = $('input[name=chec_non_racikan]');
+			var xcecked = myRadio.filter(':checked').val();
+		}else if(jenis=='r'){
+			xcurrent  = $('#curr_antrian_r');
+			xregpid   = $('#regpid_r');
+			xno_resep =  $('#no_resep_r');
+			var myRadio = $('input[name=chec_racikan]');
+			var xcecked = myRadio.filter(':checked').val();
+		}
+		//cek dolo kalo di cecked baru bisa bisa
+		if((xcecked=='sdh')||(xcecked=='blm')){
+			block();
+			$.ajax({
+				url : "index.php?mod=ant_farmasi_user_nh&cmd=simpanpasien",
+				type: "POST",
+				data: { 
+						curr	: xcurrent.val(), 
+						kode_gk : {kode_gk}, 
+						jenis	: jenis, 
+						regpid	: xregpid.val() , 
+						no_resep: xno_resep.val(), 
+						cecked	: xcecked,
+						plasma  : {lokplas},
+					  },
+				success: function(rs){
+					var hasil = $.evalJSON(rs);
+					if(!hasil){ 
+						unblock();
+						growmessage('Undefined Result');
+					}
+					if(hasil[0].status=='1') {
+						refreshiframe(xcurrent.val(),xcecked,{lokplas});
+						unblock();
+						growmessage('Simpan Berhasil');
+					}else{
+						unblock();
+						growmessage('Simpan Gagal');
+					}
+				}
+			});
+		
+		}else{
+			growmessage('Status resep harus di pilih');
+		}
+	}
+	
+-->
+</script>
+
+<input type="hidden" name="no_resep_nr" id="no_resep_nr" value="{no_resep_nr}">
+<input type="hidden" name="regpid_nr" id="regpid_nr" value="{regpid_nr}" >
+<input type="hidden" name="no_resep_r" id="no_resep_r" value="{no_resep_r}">
+<input type="hidden" name="regpid_r" id="regpid_r" value="{regpid_r}" >
+<input type="hidden" name="lokplas" id="lokplas" value="{lokplas}" >
+<input type="hidden" name="curr_antrian_nr" id="curr_antrian_nr" value="{curr_antrian_nr}">
+<input type="hidden" name="curr_antrian_r" id="curr_antrian_r" value="{curr_antrian_r}" >
+
+<!-- B: Code Rework -->
+<div style="overflow: hidden; display: none;" class="padding-10 form-bg">
+	<div style="float: left; width: 50%;">
+		<div style="background: #fff; border: 1px solid #ccc; box-shadow: 0 0 2px rgba(0,0,0,.09); margin: 5px; border-radius: 3px; overflow: hidden;">
+			<header>HUH</header>
+			<div class="padding-10 form-bg">xx</div>
+			<footer>
+				<input type="button" value="OYEAH" class="btn btn-small btn-default">
+			</footer>
+		</div>
+		<div style="background: #fff; border: 1px solid #ccc; box-shadow: 0 0 2px rgba(0,0,0,.09); margin: 5px; border-radius: 3px; overflow: hidden;">
+			<header>HUH</header>
+			<div class="padding-10 form-bg">xx</div>
+			<footer>
+				<input type="button" value="OYEAH" class="btn btn-small btn-default">
+			</footer>
+		</div>
+	</div>
+	<div style="float: left; width: 50%;">
+		<div style="background: #fff; border: 1px solid #ccc; box-shadow: 0 0 2px rgba(0,0,0,.09); margin: 5px; border-radius: 3px; overflow: hidden;">
+			<header>HUEHHH</header>
+			<div class="form-bg">
+				<table width="100%" class="typ1 noborder noshadow">
+					<thead>
+						<tr>
+							<th>HEAD 1</th>
+							<th>HEAD 2</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr>
+							<td>1</td>
+							<td>2</td>
+						</tr>
+						<tr>
+							<td>1</td>
+							<td>2</td>
+						</tr>
+						<tr>
+							<td>1</td>
+							<td>2</td>
+						</tr>
+						<tr>
+							<td>1</td>
+							<td>2</td>
+						</tr>
+						<tr>
+							<td>1</td>
+							<td>2</td>
+						</tr>
+						<tr>
+							<td>1</td>
+							<td>2</td>
+						</tr>
+						<tr>
+							<td>1</td>
+							<td>2</td>
+						</tr>
+						<tr>
+							<td>1</td>
+							<td>2</td>
+						</tr>
+						<tr>
+							<td>1</td>
+							<td>2</td>
+						</tr>
+						<tr>
+							<td>1</td>
+							<td>2</td>
+						</tr>
+					</tbody>
+					<tfoot>
+						<tr>
+							<td colspan="2" align="center">
+								<strong>TOTAL ANTRIAN</strong>
+							</td>
+						</tr>
+						<tr>
+							<td align="center" width="50%"><strong>RACIKAN</strong></td>
+							<td align="center" width="50%"><strong>NON RACIKAN</strong></td>
+						</tr>
+						<tr>
+							<td align="center" style="font-size: 2em;">100</td>
+							<td align="center" style="font-size: 2em;">100</td>
+						</tr>
+					</tfoot>
+				</table>
+			</div>
+		</div>
+	</div>
+</div>
+<!-- C: Code Rework -->
+
+<table width="100%" class="typ1">
+    <td width="50%">
+    
+      <table style="height:450px; width:100%;border: 1px solid #99bbe8;background:#dfe8f6">
+        <tr><td style="color:#FFFFFF;background:#FF9933;border: 1px solid #FF9933;border-collapse: collapse;text-align:center;font: 1.1em bold ; font-family:Arial; height:30px;">RACIKAN<div style="float:right"><input type="text" name="vjump_nr" id="vjump_nr" size="3" maxlength="3" onkeypress="return cek_angka(event);" /><input type="button" name="jump_nr" id="jump_nr" value=" Loncat " onclick="if(($('#vjump_nr').val()!='')&&(parseInt($('#vjump_nr').val())<{rnr_limit})){ click_cek_pasien('nr','jump', $('#vjump_nr').val()) }else{ $('#vjump_nr').focus(); growmessage('Nomor antrian harap diisi < {rnr_limit}'); }" />&nbsp;</div></td>
+        </tr>
+        <tr>
+          <td valign="top">
+          	
+            <!-- begin nomer nonracikan -->
+            <table style="height:190; width:100%;text-align:center">
+            <tr><td style="height:50;">
+            <input type="button" value="|<" name="first_nonracikan" id="first_nonracikan" style="display:{vdis_snr}"  onclick="click_cek_pasien('nr','first','');" />&nbsp;&nbsp;
+            <input type="button" value="<<" name="before_nonracikan" id="before_nonracikan" style="display:{vdis_snr}"  onclick="click_cek_pasien('nr','before','');" />&nbsp;&nbsp;
+            <input type="button" value="Panggil" name="call_nonracikan" id="call_nonracikan" style="display:{vdis_snr}"  />&nbsp;&nbsp;
+            <input type="button" value=">>" name="next_nonracikan" id="next_nonracikan" onclick="click_cek_pasien('nr','next','');" />&nbsp;&nbsp;
+            <input type="button" value=">|" name="last_nonracikan" id="last_nonracikan" onclick="click_cek_pasien('nr','last','');" />
+            </td><td rowspan="2" valign="top" style="width:150px">
+            	<table style="height:190; width:100%; text-align:center">
+                    <tr><td valign="top">
+                    
+                    	<table id="displas_nonracikan" style="background:#FFFFFF;border:1px solid #333333;font: 0.7em bold ; font-family:Arial; 
+                         text-align:center; width:100%;">
+                        <tr><td colspan="2" style="color:#FFFFFF; background:#333333">DISPLAY DI PLASMA</td></tr>
+                        <tr><td id="xcurr_antrian_nr">{VCNR}</td></tr>
+                        </table>
+                        
+                        <table id="tbl_nonracikan" style="background:#FFFFFF;border:1px solid #333333;font: 0.7em bold ; font-family:Arial; margin-top:5px;
+                         text-align:center; width:100%; display:{vdis_snr}">
+                        <tr>
+                          <td colspan="2" style="color:#FFFFFF; background:#333333">STATUS RESEP</td>
+                        </tr>
+                        <tr><td style="background:#FFFFFF;border:1px solid #333333;">NO ANTRIAN</td>
+                        	<td style="background:#FFFFFF;border:1px solid #333333;" id="td_VCNRjr">{VCNR}</td></tr>
+                        <tr><td style="background:#FFFFFF;border:1px solid #333333;">SDH DIAMBIL</td>
+                        	<td style="background:#FFFFFF;border:1px solid #333333;">BLM DIAMBIL</td></tr>
+                        <tr><td style="background:#FFFFFF;border:1px solid #333333;">
+                        	<input type="radio" name="chec_non_racikan" id="nrac_sdh" value="sdh" {nrac_sdh} /></td>
+                            <td style="background:#FFFFFF;border:1px solid #333333;"><input type="radio" name="chec_non_racikan" id="nrac_blm" value="blm" {nrac_blm} /></td></tr>
+                        <tr><td colspan="2" style="color:#FFFFFF; background:#333333; padding-top:5px; padding-bottom:5px">
+                        	<input type="button" id="btnsimpan_nr" name="btnsimpan_nr" value="Simpan" onclick="click_simpan_pasien('nr');" /></td></tr>
+                        </table>
+                        
+                    </td>
+                    </tr>
+                    </table>
+            </td></tr>
+            <tr><td style="font:7.5em bold ; font-family:Arial;" id="td_VCNR" valign="top">{VCNR}</td></tr>
+            </table>
+            <!-- end nomer nonracikan -->
+            
+          </td>
+        </tr>
+        <tr>
+          <td style="color:#FFFFFF;background:#10ab17;border: 1px solid #10ab17;border-collapse: collapse;text-align:center;font: 1.1em bold ; font-family:Arial; height:30px;">NON RACIKAN<div style="float:right"><input type="text" name="vjump_r" id="vjump_r" size="3" maxlength="3" onkeypress="return cek_angka(event);" /><input type="button" name="jump_r" id="jump_r" value=" Loncat " onclick="if(($('#vjump_r').val()!='')&&(parseInt($('#vjump_r').val())>={rnr_limit})){ click_cek_pasien('r','jump',$('#vjump_r').val())  }else{ $('#vjump_r').focus(); growmessage('Nomor antrian harap diisi >= {rnr_limit}'); }" />&nbsp;</div></td>
+        </tr>
+        <tr>
+          <td>
+          
+          	<!-- begin nomer racikan -->
+            <table style="height:190; width:100%;text-align:center">
+            <tr><td style="height:50;">
+            	<input type="button" value="|<" name="first_racikan" id="first_racikan" style="display:{vdis_sr}" onclick="click_cek_pasien('r','first','');" />&nbsp;&nbsp;
+                <input type="button" value="<<" name="before_racikan" id="before_racikan" style="display:{vdis_sr}" onclick="click_cek_pasien('r','before','');" />&nbsp;&nbsp;
+                <input type="button" value="Panggil" name="call_racikan" id="call_racikan" style="display:{vdis_sr}" />&nbsp;&nbsp;
+                <input type="button" value=">>" name="next_racikan" id="next_racikan" onclick="click_cek_pasien('r','next','');" />&nbsp;&nbsp;
+                <input type="button" value=">|" name="last_racikan" id="last_racikan" onclick="click_cek_pasien('r','last','');" />
+             	</td><td rowspan="2" valign="top" style="width:150px">
+             	 
+                    	<table id="displas_racikan" style="background:#FFFFFF;border:1px solid #333333;font: 0.7em bold ; font-family:Arial;
+                         text-align:center; width:100%;">
+                        <tr><td colspan="2" style="color:#FFFFFF; background:#333333">DISPLAY DI PLASMA</td></tr>
+                        <tr><td id="xcurr_antrian_r">{VCR}</td></tr>
+                        </table>
+                    	
+                        <table id="tbl_racikan" style="background:#FFFFFF;border:1px solid #333333;font: 0.7em bold ; font-family:Arial; margin-top:5px;
+                         text-align:center; width:100%; display:{vdis_sr}">
+                        <tr>
+                          <td colspan="2" style="color:#FFFFFF; background:#333333">STATUS RESEP</td>
+                        </tr>
+                        <tr><td style="background:#FFFFFF;border:1px solid #333333;">NO ANTRIAN</td>
+                        	<td style="background:#FFFFFF;border:1px solid #333333;" id="td_VCRjr">{VCR}</td></tr>
+                        <tr><td style="background:#FFFFFF;border:1px solid #333333;">SDH DIAMBIL</td>
+                        	<td style="background:#FFFFFF;border:1px solid #333333;">BLM DIAMBIL</td></tr>
+                        <tr><td style="background:#FFFFFF;border:1px solid #333333;">
+                        	<input type="radio" name="chec_racikan" id="rac_sdh" value="sdh" {rac_sdh} /></td>
+                            <td style="background:#FFFFFF;border:1px solid #333333;"><input type="radio" name="chec_racikan" id="rac_blm" value="blm" {rac_blm} /></td></tr>
+                        <tr><td colspan="2" style="color:#FFFFFF; background:#333333; padding-top:5px; padding-bottom:5px">
+                        	<input type="button" id="btnsimpan_r" name="btnsimpan_r" value="Simpan" onclick="click_simpan_pasien('r');" /></td></tr>
+                        </table>
+                        
+             	</td></tr>
+            <tr><td style="font:7.5em bold ; font-family:Arial;" id="td_VCR">{VCR}</td></tr>
+            </table>
+            <!-- end nomer racikan -->
+          
+          </td>
+        </tr>
+      </table>    
+      
+    </td>
+    <td width="50%">
+    
+    	<table style="height:450px; width:100%;border: 1px solid #99bbe8;background:#FFFFFF">
+        <tr><td colspan="2" style="color:#FFFFFF;background: #CCCC00;border: 1px solid #CCCC00;border-collapse: collapse;text-align:center;font: 1.1em bold ; font-family:Arial; height:30px">RESEP YANG BELUM DIAMBIL</td></tr>
+        <tr>
+          <td colspan="2" valign="top">
+          <iframe id="reseplist" name="reseplist" src="index.php?mod=ant_farmasi_user_nh&cmd=plasmauser_reslist&kode_gk={kode_gk}&plasmoid={lokplas}&{SID}" style="width:100%; height:310px"></iframe>
+          </td>
+        </tr>
+        <tr>
+          <td colspan="2" style="color:#FFFFFF;background:#9f1cd0;border: 1px solid #9f1cd0;border-collapse: collapse;text-align:center;font: 1.1em bold ; font-family:Arial; height:30px;">TOTAL ANTRIAN</td>
+        </tr>
+        <tr>
+          <td style="color:#000000;background:#FFFFFF;border: 1px solid #99bbe8;border-collapse: collapse;text-align:center;font: 1.1em bold ; font-family:Arial; height:25px; width:50%">NON RACIKAN</td>
+          <td style="color:#000000;background:#FFFFFF;border: 1px solid #99bbe8;border-collapse: collapse;text-align:center;font: 1.1em bold ; font-family:Arial; height:25px;">RACIKAN</td>
+        </tr>
+      	<tr style="height:50px;border: 1px solid #99bbe8;background:#dfe8f6; text-align:center;font: 2.1em bold ; font-family:Arial;">
+          <td style="border-right:1px solid #99bbe8" id="vtot_nr">{VTOT_NR}</td>
+          <td id="vtot_r">{VTOT_R}</td>
+        </tr>
+      	</table>
+    
+  </td>
+  </tr>
+</table>
+<!-- end af_plasmauser_view.html -->

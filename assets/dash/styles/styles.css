@@ -1,0 +1,20 @@
+html, body 			{ width: 100%; height: 100%; background: #DFE8F6; overflow: hidden; font: .9em Arial; padding: 0; }
+#container 			{ position: absolute; top: 0; bottom: 0; left: 0; right: 0; border: 1px solid #99BBE8; margin: 5px; border-radius: 4px; box-shadow: 0 0 2px #666; }
+.center				{ background: #fff; border: 3px double #99BBE8; overflow: auto; padding: 0; }
+.sidebar 			{ border: 3px double #99BBE8; padding-bottom: 5px; background: #F9F9F9; }
+.header 			{ border-bottom: 1px solid #99BBE8; background: #1D4080 url(../../../images/interface/header.png) top center repeat-x; }
+.content 			{ padding: 8px; }
+.ui-layout-toggler 	{ background: url(../../../images/interface/icon-handle.gif) center center no-repeat; } 
+
+ul.sidemenu			{ margin:0; padding:0; list-style: none; }
+ul.sidemenu div		{ float: left; margin-top: -1px; margin-right: 5px; }
+ul.sidemenu ul		{ margin:0; padding:0; list-style: none; }
+ul.sidemenu li		{ border-top: 1px solid #99BBE8; text-shadow: 2px 2px 2px #fff; }
+ul.sidemenu li:first-child { border-top: none; }	
+ul.sidemenu li a	{ display: block; color: #45719D; text-transform: uppercase; background: #DFE8F6; padding: 10px; font-size: .8em; border-top: 1px solid #fff; text-decoration: none; box-shadow: 0 1px 2px #eee; font-weight: bold; }
+ul.sidemenu li li	{ border-top: none; }
+ul.sidemenu li li:first-child { border-top: 1px solid #99BBE8; }
+ul.sidemenu li li a	{ background: #fff url(../../../images/icons/topmenu/pesanan.png) 10px 8px no-repeat; padding-left: 35px; border-bottom: 1px solid #eee; text-transform: capitalize; background-size: 20px; }
+ul.sidemenu li li a:hover { background: #F3F6FC url(../../../images/icons/topmenu/pesanan.png) 10px 8px no-repeat; background-size: 20px; }
+ul.sidemenu li li:last-child a { border-bottom: none; }
+

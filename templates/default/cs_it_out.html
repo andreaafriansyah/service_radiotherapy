@@ -1,0 +1,167 @@
+<!-- start cs_it_out.html -->
+<script language="javascript">
+function remove_item(kode)
+{
+  var ord1 = document.getElementById('ordertype1');
+  window.location.replace('?mod=masterdata_admin_cs&cmd=cs_it_out&inp=remove&num='+kode+'&{SID}');
+}
+
+function check_input(frm)
+{
+  if ((!checkBlankAndNumber(frm.banyak))  || (!checkBlank(frm.keterangan)))
+  {
+    return false;
+  }
+  frm.submit();
+}
+
+function check_pesan(frm)
+{
+  if (!checkBlank(frm.kode_gk))
+  {
+   // msgFilterErr('Error: Please fill',frm.kode_gk);
+    return false;
+  }
+  if (frm.numitem.value == '0')
+  {
+    alert('Error: No Item.');
+    return false;
+  }
+  
+  frm.submit();
+}
+
+function list_cbsatuan(kode)
+{
+  frm_input.sat.value=list_cbsatuan.arguments[1];
+  frm_input.csitid.value=list_cbsatuan.arguments[0];
+  frm_input.saldo.value=list_cbsatuan.arguments[2];
+ 
+  frm_input.btninp.disabled=false;
+}
+
+function getCheckedValue(radioObj) {
+	if(!radioObj)
+		return "";
+	var radioLength = radioObj.length;
+	if(radioLength == undefined)
+	if(radioObj.checked)
+		return radioObj.value;
+	else
+		return "";
+	for(var i = 0; i < radioLength; i++) {
+		if(radioObj[i].checked) {
+			return radioObj[i].value;
+		}
+	}
+	return "";
+}
+</script>
+
+<form name="frm_main" action="?mod=masterdata_admin_cs&cmd=act_cs_it_out&{SID}" method="post" enctype="multipart/form-data">
+<input type="hidden" name="numitem" value="{NUMVAL}">
+<input type="hidden" name="id" value="{id}">
+
+<table width="100%"    >
+	<tr> 
+    <td align="center" colspan="3" ><img src="images/icon/i07_1.gif" width="16" align="absmiddle"> {LIST}</td>
+	</tr>
+  <tr> 
+    <td>&nbsp;{TGL}</td>
+    <td>:</td>
+    <td>{VDATE}</td>
+  </tr>
+    <tr> 
+    <td>&nbsp;{USER}</td>
+    <td>:</td>
+    <td>{VUSER}</td>
+  </tr>
+  <tr> 
+    <td colspan=3>&nbsp;</td>
+  </tr>
+  <tr> 
+    <td colspan=3>
+
+<table width="100%" >
+  <tr>
+    <td ><img src="images/icon/discharge.gif" width="16" align="absmiddle"> 
+      {List_Barang_Pesanan}</td>
+  </tr>
+</table>
+<div class="listing">
+<table width="100%"  >
+  <thead align="center"> 
+    <tr><th width="8%">No.</th>
+    <th width="16%">{Nama_Item}</th>
+    <th width="10%">{Jumlah}</th>
+    <th width="6%">{Satuan}</th>
+    <th width="6%">Note</th>
+    <th width="9%">&nbsp;</th>
+  </thead>
+  
+<!-- BEGIN DYNAMIC BLOCK: row --> 
+  <tr align="center"> 
+    <td align="center">{VNORM}&nbsp;</td>
+    <td align="left">{VITEM}&nbsp;</td>
+    <td align="left">{VJUMLAH}&nbsp;</td>
+    <td align="center">{VSAT}&nbsp;</td>
+    <td align="center">{VNOTE}&nbsp;</td>
+    <td align="center"><input name="ks[{VNUM}]" type="hidden"  id="ks[{VNUM}]" value="{KS}">&nbsp;<input type="button"  value="Remove" onClick="remove_item('{VNUM}');">&nbsp;</td>
+  </tr>
+<!-- END DYNAMIC BLOCK: row --> 
+	</table>
+	</div></td>
+  </tr>
+  </table>
+  
+<br>
+    <input type=hidden name="pesan" value=" Pesan Item ">
+    <input type=button name="btnpesan" value="{submit}"  onClick="check_pesan(frm_main);">
+</form>
+  
+  <tr>
+    <td colspan="2" align="center">
+    
+      <br> 
+			<form name="frm_input" action="?mod=masterdata_admin_cs&cmd=cs_it_out&inp=add&id={id}&{SID}" method="post" enctype="multipart/form-data">
+<center>
+      <table   width="50%" >
+        <tr>
+        <td colspan="2" align=center >{Pilihan_Item}</td>
+        </tr>
+
+        <tr>
+          <td>{Kode_Item}</td>
+          <td>: <input type=text name=csitid  onKeyUp="this.value = this.value.toUpperCase();" onBlur="if(frm_input.csitid.value!='')NewWindow('?mod=masterdata_admin_cs&cmd=popup_select_item&{SID}&auto=t&keyw='+csitid.value, 'select_item', 680, 550, 'yes');frm_input.btninp.disabled=true;"> &nbsp; <input type=button value=" ... " class=buttons onClick="NewWindow('?mod=masterdata_admin_cs&cmd=popup_select_item&{SID}&auto=t&keyw='+csitid.value, 'select_item', 680, 550, 'yes')">
+          <input type="hidden" name="kode_brg"/>          </td>
+        </tr>
+        <tr>
+          <td>{Saldo}</td>
+          <td>: <input type=text name=saldo  disabled="disabled"> </td>
+        </tr>
+        <tr>
+          <td>{Jumlah}</td>
+          <td>: <input type=text name=banyak > </td>
+        </tr>
+        <tr>
+          <td>{Satuan}</td>
+          <td>: <input type=text name=sat  disabled="disabled"></td>
+        </tr>
+	
+		<tr>
+          <td>Note</td>
+          <td>: 
+          <textarea name="note" cols="50" id="note"></textarea></td>
+        </tr>
+        <tr>
+          <td colspan=2 align=center>
+          <input type=hidden name=inp class=buttons value="{INSERT}">
+            <input type="button" name="btninp"  value="{INSERT}" onClick="check_input(frm_input);" >          </td>
+        </tr>
+      </table>
+</form>
+    </td>
+  </tr>
+  
+</table>
+<!-- end cs_it_out.html -->

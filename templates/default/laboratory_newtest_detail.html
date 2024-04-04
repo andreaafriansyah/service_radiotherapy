@@ -1,0 +1,96 @@
+<!-- start laboratory_newtest_detail.html -->
+<body><table width="70%"  cellspacing="0" >
+  <tr>
+    <td bgcolor="677E88"><font size="2" color="#FFFFFF">&nbsp;{TITLE_DETAIL}</font></td>
+  </tr>
+	<tr>
+		<td>&nbsp;</td>
+	</tr>
+</table>
+
+  
+<table width="70%"    >
+  <tr bgcolor="#677E88"> 
+    <td colspan="2">&nbsp;</td>
+  </tr>
+  <tr> 
+    <td bgcolor="EAF6EC">{KAT}</td>
+    <td >{VKAT}</td>
+  </tr>
+  <tr> 
+    <td width="20%" bgcolor="EAF6EC">{PARAM}</td>
+    <td >{VPARAM}</td>
+  </tr>
+  <tr> 
+    <td bgcolor="EAF6EC">{JML_SATUAN}</td>
+    <td >{VSATUAN}</td>
+  </tr>
+  <tr> 
+    <td bgcolor="EAF6EC">{HARGA}</td>
+    <td >{VHARGA}</td>
+  </tr>
+  <!--    <tr> 
+       <td bgcolor="EAF6EC">{MEDIAN}</td>
+      <td >{VMEDIAN}</td>
+    </tr>
+    <tr> 
+      <td bgcolor="EAF6EC">{LO_BOUND}</td>
+      <td >{VLO_BOUND}</td>
+    </tr>
+    <tr> 
+      <td bgcolor="EAF6EC">{HI_BOUND}</td>
+      <td >{VHI_BOUND}</td>
+    </tr> -->
+  <!-- <tr> 
+    <td bgcolor="EAF6EC">{LO_CRITICAL}</td>
+    <td >{VLO_CRITICAL}</td>
+  </tr>
+  <tr> 
+    <td bgcolor="EAF6EC">{HI_CRITICAL}</td>
+    <td >{VHI_CRITICAL}</td>
+  </tr> -->
+  <tr>
+    <td bgcolor="EAF6EC">{HARGA_P}</td>
+    <td >{VHARGA_P}</td>
+  </tr>
+  <tr> 
+    <td bgcolor="EAF6EC">{NREF}</td>
+    <td >{VREF}</td>
+  </tr>
+  <!--     <tr> 
+      <td bgcolor="EAF6EC">{LO_TOXIC}</td>
+      <td >{VLO_TOXIC}</td>
+    </tr>
+    <tr> 
+      <td bgcolor="EAF6EC">{HI_TOXIC}</td>
+      <td >{VHI_TOXIC}</td>
+    </tr> -->
+  <tr> 
+    <td bgcolor="EAF6EC">{KETERANGAN}</td>
+    <td >{VKETERANGAN}</td>
+  </tr>
+  <tr> 
+    <td bgcolor="EAF6EC">{URUTAN}</td>
+    <td >{VURUTAN}</td>
+  </tr>
+  <tr> 
+    <td bgcolor="EAF6EC">{RUJUKAN}</td>
+    <td >{VRUJUKAN}</td>
+  </tr>
+  <tr> 
+    <td bgcolor="EAF6EC">{KD_TRANS}</td>
+    <td >{VKODE_TRANS}</td>
+  </tr>
+</table> 
+  <form action="?mod=laboratory_newtest&{SID}" method="post">
+  	<input type="hidden" name="coaid" value="{VCOAID}">
+	<input type="hidden" name="ltpid" value="{VLTPID}">
+	<input type="hidden" name="lpid" value="{VLPID}">
+	<input type="hidden" name="lpgid" value="{VLPGID}">
+  <input type="submit"  name="Submit" value="{SUBMIT}">&nbsp;&nbsp;
+	<input type="button"  name="list" value="{LIST}" onClick="window.location.replace('?mod=laboratory_listjob&lpgid={VLPGID}&{SID}')">
+</form>
+</body>
+</html>
+
+<!-- end laboratory_newtest_detail.html -->

@@ -1,0 +1,177 @@
+<!-- start stock_inout.html -->
+
+<!-- BEGIN DYNAMIC BLOCK: html -->
+<script language="javascript">
+function check_order()
+{
+  obj1=MWJ_findObj('amprah');
+  obj2=MWJ_findObj('pr');
+  if(obj1.checked && obj2.checked)
+   {window.location.replace('?mod={VMOD}&cmd=stock_detail&amprah=amprah&is_pr=pr&{SID}&from={VFROM}');}
+  else if (obj1.checked)
+   {window.location.replace('?mod={VMOD}&cmd=stock_detail&amprah=amprah&is_pr=&{SID}&from={VFROM}');}   
+  else if (obj2.checked)  
+  {window.location.replace('?mod={VMOD}&cmd=stock_detail&amprah=&is_pr=pr&{SID}&from={VFROM}');}   
+  else
+  { obj1.checked;
+    window.location.replace('?mod={VMOD}&cmd=stock_detail&amprah=amprah&is_pr=&{SID}&from={VFROM}');
+  }
+   
+}
+</script>
+<script src="images/adm.js" type="text/javascript"></script>
+<script src="images/calendar2.js" type="text/javascript"></script>
+
+<script src="images/calendar2-en.js" type="text/javascript"></script>
+<script src="images/calendar2-start.js" type="text/javascript"></script>
+
+<Script language="javascript">
+function mycheck(frm)
+{
+  //if (!checkBlank(frm.kode_gk)) return false;
+
+  if ((frm.kel_brg.value=='') && (frm.coaid.value=='') && (frm.brg.value=='') && (frm.brg.value=='')) 
+  {
+    alert('Minimal salah satu dari Kategori, Nama Barang, COA harus diisi!');
+    return false;
+  }
+  
+  return true;
+}
+</script>
+<div class="general-container">
+<!-- BEGIN DYNAMIC BLOCK: xlshide -->
+<form action="" method="GET" id="frm1" name="frm1" style="width:100%;" class="centered">
+<header>{TITLE}</header>
+<input type="hidden" name="mod" value="{VMOD}" />
+<input type="hidden" name="cmd" value="stok_inout" />
+<input type="hidden" name="from" value="{VFROM}" />
+<input type="hidden" name="xls" value="" />
+<input type="hidden" name="tampil" id="tampil" />
+<table width="100%" class="typ2">
+<tr>
+    <td width="20%" class="label">{tanggal} </td>
+    <td ><input type="text" name="tgl1" id="tgl1" size="11" maxlength="10" value="{tgl1}" readonly="readonly" /> 
+    <img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl1', 'dd-mm-y')" /> - 
+    <input type="text" name="tgl2" id="tgl2" size="11" maxlength="10" value="{tgl2}" readonly="readonly" /> 
+    <img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl2', 'dd-mm-y')" />
+    </td>
+  <td width="20%" class="label">{ruangan}</td>
+  <td>{combo_ruangan}</td>
+</tr>
+<tr>
+  <td class="label">{KODE}</td>
+  <td><input type="text" name="kodebrg" value="{kodebrg}" /></td>
+  <td class="label">{barang} </td>
+  <td><input type="text" name="brg" value="{brg}" /></td>
+</tr>
+<tr>
+    <td width="20%" class="label">{golongan} </td>
+    
+    <td>{combo_golongan}</td>
+    <td width="20%" class="label">{Coa Inv}</td>
+    <td>{CBCOA}</td>
+</tr>
+<tr>
+    <td width="20%" class="label">{gol} </td>
+    <td>{cmbGol}</td>
+    <td width="20%" class="label">{Material Group}</td>
+    <td>{CBMATERIAL}</td>
+</tr>
+</table>
+<footer>
+<input type="button" class="btn btn-primary" value="Search" name="search" onclick="frm1.xls.value='';frm1.tampil.value='yes';if (mycheck(frm1)) { $('input[name=mod]').val('pharmacy_depot'); frm1.submit(); }" /> &nbsp; 
+<input type="button" class="btn btn-default" value=" &nbsp; x l s &nbsp; " onclick="frm1.xls.value='yes';frm1.tampil.value='yes';if (mycheck(frm1)) { $('input[name=mod]').val('pharmacy_depot_nh'); frm1.submit(); }" />
+</footer>
+</form>
+<!-- END DYNAMIC BLOCK: xlshide -->
+<!-- END DYNAMIC BLOCK: html -->
+
+
+<div class="listing">
+<div class="listwrap">
+<table  width="1600"  class="typ2">
+
+  <thead align="center"> 
+      <th  width="60">{KODE}</th>
+        <th width="16%">{ITEM}</th>
+        <th width="10%">{GOL}</th>
+        <th>{SAT}</th>
+        <!--
+        <th>WACC</th>
+        <th>{MIN}</th>
+        -->
+        <th width="60">{AWAL}</th>
+        <th>{AWALAMOUNT}</th>
+        <th width="60">{IN}</th>
+        <th>{INAMOUNT}</th>
+        <th width="60">{OUT}</th>
+        <th>{OUTAMOUNT}</th>
+        <!--
+        <th width="60">{ADJ}</th>
+        <th>{ADJAMOUNT}</th>
+        -->
+        <th width="60">{AKHIR}</th>
+        <th>AMOUNT</th>
+        <th>{FUNGSI}</th>
+  </thead>
+  <tbody>
+<!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr align="center"> 
+    <td align="center">{VKODE}</td>
+    <td align="left">{VITEM}</td>
+    <td align="left">{VGOL}</td>
+    <td align="center">{VSAT}</td>
+    <!--
+    <td align="right">{VWACC}</td>
+    <td align="right">{VMIN}</td>
+    -->
+    <td align="right" class="green">{VAWAL}</td>
+    <td align="right">{VAWALAMOUNT}</td>
+    <td align="right" class="green">{VIN}</td>
+    <td align="right">{VINAMOUNT}</td>
+    <td align="right" class="green">{VOUT}</td>
+    <td align="right">{VOUTAMOUNT}</td>
+    <!--
+    <td align="right" class="green">{VADJ}</td>
+    <td align="right">{VADJAMOUNT}</td>
+    -->
+    <td align="right" class="green">{VAKHIR}</td>
+    <td align="right">{VAMOUNT}</td>
+    <td align="center">{VFUNGSI}</td>
+  </tr>
+<!-- END DYNAMIC BLOCK: row -->
+</tbody>
+<tfoot style="display:{TVT};">
+  <tr>
+    <td align="right" colspan="4"><strong>Total All Page</strong></td>
+    <!--
+    <td align="right"><{TVWACC}></td>
+    <td align="right"><{TVMIN}></td>
+    -->
+    <td align="right"><!--{TVAWAL}--></td>
+    <td align="right">{TVAWALAMOUNT}</td>
+    <td align="right"><!--{TVIN}--></td>
+    <td align="right">{TVINAMOUNT}</td>
+    <td align="right"><!--{TVOUT}--></td>
+    <td align="right">{TVOUTAMOUNT}</td>
+    <!--
+    <td align="right"><{TVADJ}></td>
+    <td align="right">{TVADJAMOUNT}</td>
+    -->
+    <td align="right"><!--{TVAKHIR}--></td>
+    <td align="right">{TVAMOUNT}</td>
+    <td>&nbsp;</td>
+  </tr>
+</tfoot>
+</table>
+</div>
+    <div class="paging">{PREVNEXT}</div>
+</div>
+</div>
+<script>
+if(typeof tableScroll == 'function'){tableScroll('mainTable');}
+</script>
+<!-- end  stock_inout.html-->
+
+

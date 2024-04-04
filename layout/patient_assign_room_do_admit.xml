@@ -1,0 +1,10 @@
+<?xml version="1.0"?>
+<layout>
+<top>
+<part type="graphical" name="user" sub="auth" />
+</top>
+<mid><part type="graphical" name="room_assign" sub="patient_assign_room_do_admit" /></mid>
+<low>
+<part type="graphical" name="blank" sub="blank" />
+</low>
+</layout>

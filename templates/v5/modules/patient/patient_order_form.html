@@ -1,0 +1,1559 @@
+<div class="row">
+	<div class="col col-md-8 smart-form">
+		<header class="form-header mp3">{{Medical Order}}</header>
+		<div class="widget-body font-sm" id="tabOrder">
+			<ul id="tab_list" class="nav nav-tabs bordered scrolling-tabs">
+				<li id="liprocedure">
+					<a href="#procedure" data-toggle="tab" data-id='procedure'> {{Procedures}} </a>
+				</li>
+				<li id="liequ">
+		        	<a href="#equ" data-toggle="tab" data-id='equ'>{{Peralatan}}</a>
+		        </li>
+				<li id="lilab">
+					<a href="#lab" data-toggle="tab" data-id='lab'> {{Laboratory}} </a>
+				</li>
+				<li id="lirad">
+					<a href="#rad" data-toggle="tab" data-id='rad'> {{Radiology}} </a>
+				</li>
+				<li id="lihemo">
+					<a href="#hemo" data-toggle="tab" data-id='hemo'>{{Hemodialisa}}</a>
+				</li>		
+				<!-- <li id="lirehab" style="display: {VDISPLAY_REHAB}"> -->
+				<li id="lirehab">
+					<a href="#rehab" data-toggle="tab" data-id='rehab'>{{Tim Rehab}}</a>
+				</li>
+				<li id="ligizi">
+					<a href="#gizi" data-toggle="tab" data-id='gizi'>{{Konsultasi Gizi}}</a>
+				</li>
+				<!-- s: coding_darah -->
+				<li id="lidarah">
+					<a href="#darah" data-toggle="tab" data-id='darah'>{{Bank Darah}}</a>
+				</li>
+				<!-- e: coding_darah -->
+			</ul>
+
+			<div id="tab_content" class="tab-content">
+
+				<!-- Laboratory -->
+				<div class="tab-pane fade in row" id="lab">
+					<div class="col col-xs-12 smart-form">
+						<div class="row padding-10" id="labForm">
+							<input type="hidden" id="ext_locid">
+							<section class="col col-lg-12 col-xs-12">
+
+								<div style="{DISPPAKET}">
+									<label class="font-xs txt-color-blueLight"><strong>{{Paket}}</strong></label>
+									<!-- BEGIN DYNAMIC BLOCK: dyn_paket_lab -->
+									<label class="select">
+										<a href="" onclick="NewWindow('index.php?mod=kasir_paket_detail&cmd=patient_package&from=order&regpid={REGPID}&ppid={PPID}&bphid={BPHID}&{SID}','soap_paket','1024','768','yes');return false;">
+										{VNAMAPAKET}
+										</a>
+									</label>
+									<!-- END DYNAMIC BLOCK: dyn_paket_lab -->
+								</div>
+
+								<!-- <div class="row">
+									<div class="col col-8">
+										<label class="font-xs txt-color-blueLight">
+												<strong>Tanggal Sampling</strong>
+										</label>
+										<label class="input">
+											 <i class="icon-append fa fa-calendar"></i>
+		                                    <input mytype="tgl" type="text" myid="check_cara" name="tgl_sampling" id="tgl_sampling" class="datepicker input-sm" data-dateformat="dd-mm-yy" readonly="" value="{NOW}">
+										</label>		
+									</div>
+									<div class="col col-4">
+										<label class="font-xs txt-color-blueLight">
+												<strong>Jam Sampling</strong>
+										</label>
+										<label class="input">
+		                                    <i class="icon-append fa fa-clock-o"></i>
+		                                    <input type="text" myid="check_cara" name="jam_sampling" id="jam_sampling" value="{JAMNOW}" readonly mtype="pukul">
+										</label>		
+									</div>
+								</div> -->
+								
+
+								
+								
+								<label class="font-xs txt-color-blueLight"><strong>{{Procedures}}</strong></label>
+								<label class="input">
+									<input type="text" id="paramLabSearch">
+									<b class="tooltip tooltip-top-left">
+										<i class="fa fa-warning txt-color-teal"></i> &nbsp; {{Type procedure's name to be searched}}
+									</b>
+								</label>
+
+								<label class="font-xs txt-color-blueLight"><strong>{{Dokter Pemeriksa}}</strong></label>
+								<label class="select">
+									{CBDOK_LAB} <i></i>
+								</label>
+
+								<label class="font-xs txt-color-blueLight"><strong>{{Clinical Diagnosis}}</strong></label>
+								<label class="textarea">
+									<textarea name="lab_diagnosa_klinik" id="lab_diagnosa_klinik"></textarea>
+								</label>
+
+								<label class="font-xs txt-color-blueLight"><strong>{{Clinical Notes}}</strong></label>
+								<label class="textarea">
+									<textarea name="lab_catatan_klinik" id="lab_catatan_klinik"></textarea>
+								</label>
+
+								<label class="select" style="display:">
+									<input type="button" class="btn btn-primary" name="list_tindakan" value="Daftar Pemeriksaan" style="margin-top:10px;padding: 5px;" onclick="NewWindow('index.php?mod=list_ceklis_tindakan&cmd=list_ceklis_lab&regpid={REGPID}&pid={PID}','list_ceklis_detail','1290','960','yes');">
+								</label>
+							</section>
+
+							<!-- perj_lab -->
+							<section class="col">
+								<label class="col-xs-12">
+									<input type="checkbox" id="cek_perj_lab" class="checkbox style-3">
+								  <span>{{Klik / centang jika akan melakukan order perjanjian lab}}</span>
+								</label>
+								<label class="input col-xs-4 hidden label_tgl_perj_lab">
+									<i class="icon-append fa fa-calendar"></i>
+									<input type="text" name="tgl_perj_lab" id="tgl_perj_lab" placeholder="{{Tanggal Perjanjian}}">
+								</label>
+							</section>
+						</div>
+						<div class="row padding-10h">
+							<section class="col col-lg-12 col-xs-12">
+								<label class="font-xs txt-color-blueLight"><b>{{List Selected Procedures}}</b></label>
+								<label class="table">
+									<table width="100%" class="table" id="labSelectedProcedures">
+										<thead>
+											<tr>
+												<td width="70%" class="padding-5v">{{Procedures}}</td>
+												<td width="10%">{{Qty}}</td>
+												<td width="10%">{{CITO}}</td>
+												<td>{{Action}}</td>
+											</tr>
+										</thead>
+										<tbody></tbody>
+									</table>
+								</label>
+							</section>
+						</div>
+					</div>
+				</div>
+
+				<!-- Radiology -->
+				<div class="tab-pane fade in row" id="rad">
+					<div class="col col-xs-12 smart-form">
+						<div class="row padding-10" id="radForm">
+							<input type="hidden" id="ext_romid">
+							<section class="col col-lg-12 col-xs-12">
+
+								<div style="{DISPPAKET}">
+									<label class="font-xs txt-color-blueLight"><strong>{{Paket}}</strong></label>
+									<!-- BEGIN DYNAMIC BLOCK: dyn_paket_rad -->
+									<label class="select">
+										<a href="" onclick="NewWindow('index.php?mod=kasir_paket_detail&cmd=patient_package&from=order&regpid={REGPID}&ppid={PPID}&bphid={BPHID}&{SID}','soap_paket','1024','768','yes');return false;">
+										{VNAMAPAKET}
+										</a>
+									</label>
+									<!-- END DYNAMIC BLOCK: dyn_paket_rad -->
+								</div>
+
+
+								<label class="font-xs txt-color-blueLight"><strong>{{Kategori}}</strong></label>
+								<label class="select">
+									{CB_KATRAD} <i></i>
+								</label>
+
+								<label class="font-xs txt-color-blueLight"><strong>{{Procedures}}</strong></label>
+								<label class="input">
+									<input type="text" id="paramRadSearch">
+									<b class="tooltip tooltip-top-left">
+										<i class="fa fa-warning txt-color-teal"></i> &nbsp; {{Type procedure's name to be searched}}
+									</b>
+								</label>
+
+								<label class="font-xs txt-color-blueLight"><strong>{{Dokter Pemeriksa}}</strong></label>
+								<label class="select">
+									{CBDOK_RAD} <i></i>
+								</label>
+
+								<label class="font-xs txt-color-blueLight"><strong>{{Clinical Diagnosis}}</strong></label>
+								<label class="textarea">
+									<textarea name="rad_diagnosa_klinik" id="rad_diagnosa_klinik"></textarea>
+								</label>
+
+								<label class="font-xs txt-color-blueLight"><strong>{{Clinical Notes}}</strong></label>
+								<label class="textarea">
+									<textarea name="rad_catatan_klinik" id="rad_catatan_klinik"></textarea>
+								</label>
+
+								<label class="select">
+									<input type="button" class="btn btn-primary" name="list_tindakan" value="Daftar Pemeriksaan" style="margin-top:10px;padding: 5px;" onclick="NewWindow('index.php?mod=list_ceklis_tindakan&cmd=list_ceklis_rad&regpid={REGPID}&pid={PID}','list_ceklis_detail','1290','960','yes');">
+								</label>
+							</section>
+
+							<!-- perj_lab -->
+							<section class="col">
+								<label class="col-xs-12">
+									<input type="checkbox" id="cek_perj_rad" class="checkbox style-3">
+								  <span>{{Klik / centang jika akan melakukan order perjanjian rad}}</span>
+								</label>
+								<label class="input col-xs-4 hidden label_tgl_perj_rad">
+									<i class="icon-append fa fa-calendar"></i>
+									<input type="text" name="tgl_perj_rad" id="tgl_perj_rad" placeholder="{{Tanggal Perjanjian}}">
+								</label>
+							</section>
+						</div>
+						<div class="row padding-10h">
+							<section class="col col-lg-12 col-xs-12">
+								<label class="font-xs txt-color-blueLight"><b>{{List Selected Procedures}}</b></label>
+								<label class="table">
+									<table width="100%" class="table" id="radSelectedProcedures">
+										<thead>
+											<tr>
+												<td width="70%" class="padding-5v">{{Procedures}}</td>
+												<td width="10%">{{Qty}}</td>
+												<td width="10%">{{CITO}}</td>
+												<td>{{Action}}</td>
+											</tr>
+										</thead>
+										<tbody></tbody>
+									</table>
+								</label>
+							</section>
+						</div>
+					</div>
+				</div>
+
+				<!-- PROCEDURES -->
+				<div class="tab-pane fade in row" id="procedure">
+					<div class="col col-xs-12 smart-form">
+						<div class="row padding-10" id="procedureForm">
+							<section class="col col-lg-12 col-xs-12">
+
+								<div style="{DISPPAKET}">
+										<label class="font-xs txt-color-blueLight"><strong>{{Paket}}</strong></label>
+										<!-- BEGIN DYNAMIC BLOCK: dyn_paket_procedure -->
+										<label class="select">
+											<a href="" onclick="NewWindow('index.php?mod=kasir_paket_detail&cmd=patient_package&from=order&regpid={REGPID}&ppid={PPID}&bphid={BPHID}&{SID}','soap_paket','1024','768','yes');return false;">
+											{VNAMAPAKET}
+											</a>
+										</label>
+										<!-- END DYNAMIC BLOCK: dyn_paket_procedure -->
+								</div>
+
+								<label class="font-xs txt-color-blueLight"><strong>{{Department}}</strong></label>
+								<label class="select">
+									{CBDID} <i></i>
+								</label>
+
+								<label class="font-xs txt-color-blueLight"><strong>{{Dokter Pemeriksa}}</strong></label>
+								<label class="select">
+									{CBDOK_TDK} <i></i>
+								</label>
+								
+								<label class="font-xs txt-color-blueLight"><strong>{{Perawat}}</strong></label>
+                                                                <label class="select">
+                                                                        {CBPER_TDK} <i></i>
+                                                                </label>
+
+								<label class="font-xs txt-color-blueLight"><strong>{{Procedures}}</strong></label>
+								<label class="input">
+									<input type="text" id="paramProcedureSearch">
+									<b class="tooltip tooltip-top-left">
+										<i class="fa fa-warning txt-color-teal"></i> &nbsp; {{Type procedure's name to be searched}}
+									</b>
+								</label>
+								
+								<label class="font-xs txt-color-blueLight"> <strong>{{Diskon}}</strong> </label> <br>
+								<span style="display: {DISP_DISK}">
+									<div class="select" style="float: left;">
+										<input type="checkbox" name="cdis" id="cdis" value="t"> {{Ya}}, 
+										<input type="text" name="discall" id="discall" value="100" style="width: 30px; text-align: right;" onkeypress="return inputan_angka(event);"> %
+										<!-- fungsi inputan_angka ada di tera.js -->
+									</div>
+									<div class="select" style="width:250px; float: left; padding-left: 10px;">
+										{CBDISK}
+										<i></i>
+									</div>
+								</span>
+
+								<label>
+									<i class="text-danger text-sm">
+										<strong>Keterangan : </strong> <br>
+										* Centang Ya, apabila terdapat kebijakan pengurangan nilai tagihan tindakan berdasarkan tipe diskon yang dipilih <br>
+										** Opsi list tipe diskon menyesuaikan kebijakan yang dapat diset di control panel
+									</i>
+								</label>
+
+								<label class="select">
+									<input type="button" class="btn btn-primary" name="list_tindakan" value="Daftar Pemeriksaan" style="margin-top:10px;padding: 5px;" onclick="NewWindow('index.php?mod=list_ceklis_tindakan&cmd=list_ceklis_tindakan&regpid={REGPID}&pid={PID}','list_ceklis_detail','1290','960','yes');">
+								</label>
+
+							</section>
+						</div>
+						<div class="row padding-10h">
+							<section class="col col-lg-12 col-xs-12">
+								<label class="font-xs txt-color-blueLight"><b>{{List Selected Procedures}}</b></label>
+								<label class="table">
+									<table width="100%" class="table" id="procedureSelectedProcedures">
+										<thead>
+											<tr>
+												<td width="70%" class="padding-5v">{{Procedures}}</td>
+												<td width="15%">{{Qty}}</td>
+												<td>{{Action}}</td>
+											</tr>
+										</thead>
+										<tbody></tbody>
+									</table>
+								</label>
+							</section>
+						</div>
+					</div>
+				</div>
+
+				<!-- MEDICAL EQUIPMENT -->
+				<div class="tab-pane fade in row" id="equ">
+					<div class="col col-xs-12 smart-form">
+						<div class="row padding-10" id="equipmentForm">
+							<section class="col col-lg-12 col-xs-12">
+
+								<div style="{DISPPAKET}">
+									<label class="font-xs txt-color-blueLight"><strong>{{Paket}}</strong></label>
+									<!-- BEGIN DYNAMIC BLOCK: dyn_paket_alat -->
+									<label class="select">
+										<a href="" onclick="NewWindow('index.php?mod=kasir_paket_detail&cmd=patient_package&from=order&regpid={REGPID}&ppid={PPID}&bphid={BPHID}&{SID}','soap_paket','1024','768','yes');return false;">
+										{VNAMAPAKET}
+										</a>
+									</label>
+									<!-- END DYNAMIC BLOCK: dyn_paket_alat -->
+								</div>
+
+								<label class="font-xs txt-color-blueLight"><strong>{{Dokter Pemeriksa}}</strong></label>
+								<label class="select">
+									{CBDOK_TDK} <i></i>
+								</label>
+
+								<label class="font-xs txt-color-blueLight"><strong>{{Medical Equipment}}</strong></label>
+								<label class="input">
+									<input type="text" id="paramEquipmentSearch">
+									<b class="tooltip tooltip-top-left">
+										<i class="fa fa-warning txt-color-teal"></i> &nbsp; {{Medical Equipment to be searched}}
+									</b>
+								</label>
+
+								<label class="select">
+									<input type="button" class="btn btn-primary" name="list_tindakan" value="Daftar Peralatan Medis" style="margin-top:10px;padding: 5px;" onclick="NewWindow('index.php?mod=list_ceklis_tindakan&cmd=list_ceklis_peralatan&regpid={REGPID}&pid={PID}','list_ceklis_detail','1290','960','yes');">
+								</label>
+
+							</section>
+						</div>
+						<div class="row padding-10h">
+							<section class="col col-lg-12 col-xs-12">
+								<label class="font-xs txt-color-blueLight"><b>{{List Selected Medical Equipment}}</b></label>
+								<label class="table">
+									<table width="100%" class="table" id="equipmentSelectedProcedures">
+										<thead>
+											<tr>
+												<td width="70%" class="padding-5v">{{Equipment}}</td>
+												<td width="15%">{{Qty}}</td>
+												<td>{{Action}}</td>
+											</tr>
+										</thead>
+										<tbody></tbody>
+									</table>
+								</label>
+							</section>
+						</div>
+					</div>
+				</div>
+
+				<!-- Hemodialisys -->
+				<div class="tab-pane fade in row" id="hemo">
+					<div class="col col-xs-12 smart-form">
+						<div class="row padding-10" id="hemoForm">
+							<section class="col col-lg-12 col-xs-12">
+								<input type="hidden" name="supportdid" id="supportdid" value="{supportdid}">
+
+								<div style="{DISPPAKET}">
+									<label class="font-xs txt-color-blueLight"><strong>{{Paket}}</strong></label>
+									<!-- BEGIN DYNAMIC BLOCK: dyn_paket_hemo -->
+									<label class="select">
+										<a href="" onclick="NewWindow('index.php?mod=kasir_paket_detail&cmd=patient_package&from=order&regpid={REGPID}&ppid={PPID}&bphid={BPHID}&{SID}','soap_paket','1024','768','yes');return false;">
+										{VNAMAPAKET}
+										</a>
+								</label>
+									<!-- END DYNAMIC BLOCK: dyn_paket_hemo -->
+								</div>
+
+								<label class="font-xs txt-color-blueLight"><strong>{{Dokter Pemeriksa}}</strong></label>
+								<label class="select">
+									{CBDOK_TDK_HEMO} <i></i>
+								</label>
+								
+								<label class="font-xs txt-color-blueLight"><strong>{{Procedures}}</strong></label>
+								<label class="input">
+									<input type="text" id="paramHemoSearch">
+									<b class="tooltip tooltip-top-left">
+										<i class="fa fa-warning txt-color-teal"></i> &nbsp; {{Type procedure's name to be searched}}
+									</b>
+								</label>
+							
+								<label class="font-xs txt-color-blueLight"><strong>{{Clinical Diagnosis}}</strong></label>
+								<label class="textarea">
+									<textarea name="hemo_diagnosa_klinik" id="hemo_diagnosa_klinik"></textarea>
+								</label>
+
+								<label class="font-xs txt-color-blueLight"><strong>{{Clinical Notes}}</strong></label>
+								<label class="textarea">
+									<textarea name="hemo_catatan_klinik" id="hemo_catatan_klinik"></textarea>
+								</label>
+
+								<label class="select">
+									<input type="button" class="btn btn-primary" name="list_tindakan" value="Daftar Pemeriksaan" style="margin-top:10px;padding: 5px;" onclick="NewWindow('index.php?mod=list_ceklis_tindakan&cmd=list_ceklis_hemo&regpid={REGPID}&pid={PID}','list_ceklis_detail','1290','960','yes');">
+								</label>
+							</section>
+						</div>
+						<div class="row padding-10h">
+							<section class="col col-lg-12 col-xs-12">
+								<label class="font-xs txt-color-blueLight"><b>{{List Selected Procedures}}</b></label>
+								<label class="table">
+									<table width="100%" class="table" id="hemoSelectedProcedures">
+										<thead>
+											<tr>
+												<td width="70%" class="padding-5v">{{Procedures}}</td>
+												<td width="15%">{{Qty}}</td>
+												<td>{{Action}}</td>
+											</tr>
+										</thead>
+										<tbody></tbody>
+									</table>
+								</label>
+							</section>
+						</div>
+					</div>
+				</div>
+
+				<!-- Fisiotherapy -->
+				<div class="tab-pane fade in row" id="rehab">
+					<div class="col col-xs-12 smart-form">
+						<div class="row padding-10" id="rehabForm">
+							<section class="col col-lg-12 col-xs-12">
+								<input type="hidden" name="supportdid" id="supportdid" value="{supportdid}">
+								<label class="font-xs txt-color-blueLight"><strong>{{Dokter Pemeriksa}}</strong></label>
+								<label class="select">
+									{CBDOK_TDK_REHAB} <i></i>
+								</label>
+								<label class="font-xs txt-color-blueLight"><strong>{{Consul Ordered}}</strong></label><br>
+                                                                <span>
+                                                                        <input type="checkbox" name="consul_ordered[]" id="consul_ordered_fisioterapi" value="Fisioterapi">     {{Fisioterapi}}
+                                                                        <input type="checkbox" name="consul_ordered[]" id="consul_ordered_okupasi_terapi" value="Okupasi Terapi"> {{Okupasi Terapi}}
+                                                                        <input type="checkbox" name="consul_ordered[]" id="consul_ordered_terapi_wicara" value="Terapi Wicara"> {{Terapi Wicara}}
+                                                                        <input type="checkbox" name="consul_ordered[]" id="consul_ordered_ortotik_prostetik" value="Ortotik Prostetik"> {{Ortotik Prostetik}}
+								</span><br><br>
+	
+								<label class="font-xs txt-color-blueLight"><strong>{{Procedures}}</strong></label>
+								<label class="input">
+									<input type="text" id="paramRehabSearch">
+									<b class="tooltip tooltip-top-left">
+										<i class="fa fa-warning txt-color-teal"></i> &nbsp; {{Type procedure's name to be searched}}
+									</b>
+								</label>
+								
+								
+						</section>
+							<section class="col col-lg-12 col-xs-12">							
+								<label class="font-xs txt-color-blueLight"><strong>{{Clinical Diagnosis}}</strong></label>
+								<label class="textarea">
+									<textarea name="rehab_diagnosa_klinik" id="rehab_diagnosa_klinik"></textarea>
+								</label>
+
+								<label class="font-xs txt-color-blueLight"><strong>{{Clinical Notes}}</strong></label>
+								<label class="textarea">
+									<textarea name="rehab_catatan_klinik" id="rehab_catatan_klinik"></textarea>
+								</label>
+
+								<!-- <label class="select">
+									<input type="button" class="btn btn-primary" name="list_tindakan" value="Daftar Pemeriksaan" style="margin-top:10px;padding: 5px;" onclick="NewWindow('index.php?mod=list_ceklis_tindakan&cmd=list_ceklis_rehab&regpid={REGPID}&pid={PID}','list_ceklis_detail','1290','960','yes');">
+								</label> -->
+								<!--
+								<label class="font-xs txt-color-blueLight"><strong>{{Order Fisioteraphy ?}}</strong></label>
+								<label class="select">
+									<input type="checkbox" name="is_order_rehab" id="is_order_rehab" value="t"> {{Ya}} <i></i>
+								</label>
+								-->
+							</section>
+						</div>
+						
+						<div class="row padding-10h">
+							<section class="col col-lg-12 col-xs-12">
+								<label class="font-xs txt-color-blueLight"><b>{{List Selected Procedures}}</b></label>
+								<label class="table">
+									<table width="100%" class="table" id="rehabSelectedProcedures">
+										<thead>
+											<tr>
+												<td width="70%" class="padding-5v">{{Procedures}}</td>
+												<td width="15%">{{Qty}}</td>
+												<td>{{Action}}</td>
+											</tr>
+										</thead>
+										<tbody></tbody>
+									</table>
+								</label>
+							</section>
+						</div>
+						
+					</div>
+				</div>
+
+				<!-- s: coding_darah -->
+				<div class="tab-pane fade in row" id="darah">
+					<div class="col col-xs-12 smart-form">
+						<div class="row padding-10" id="darahForm">
+							<section class="col col-lg-12 col-xs-12">
+								<input type="hidden" name="supportdid" id="supportdid">
+								<div class="row">
+									<div class="col col-4">
+										<label for="tgl_order" class="font-xs txt-color-blueLight required-label">
+											<strong>Tanggal diperlukan</strong>
+										</label>
+										<label class="input">
+											<i class="icon-append fa fa-calendar"></i>
+											<input mytype="tgl" type="text" myid="check_cara" name="tgl_order" id="tgl_order" class="datepicker input-sm" data-dateformat="dd-mm-yy" readonly="" value="{NOW}">
+										</label>
+									</div>
+									<div class="col col-4">
+										<label for="transfusi_sebelum" class="font-xs txt-color-blueLight required-label">
+											<strong>Riwayat Transfusi</strong>
+										</label><br>
+										<label class="select">
+											<input type="radio" myid="check_cara" name="transfusi_sebelum" id="transfusi_sebelum" value="t"> Pernah &nbsp;
+											<input type="radio" myid="check_cara" name="transfusi_sebelum" id="transfusi_sebelum" value="f"> Belum Pernah
+										</label>
+									</div>
+									<div class="col col-4" id="tgl_transfusi_seb">
+										<label class="font-xs txt-color-blueLight">
+											<strong>Tanggal Transfusi Sebelum</strong>
+										</label>
+										<label class="input">
+											<i class="icon-append fa fa-calendar"></i>
+											<input mytype="tgl" type="text" myid="check_cara" name="tgl_transfusi_sebelum" id="tgl_transfusi_sebelum" class="datepicker input-sm" data-dateformat="dd-mm-yy" readonly="" value="">
+										</label>				
+									</div>				
+								</div>
+								<label for="doc_id" class="font-xs txt-color-blueLight required-label">
+									<strong>{{Dokter Perujuk (DPJP)}}</strong>
+								</label>
+								<label class="select">
+									{CBDOK_DARAH} <i></i>
+								</label>
+								<label for="darah_diagnosa_klinik" class="font-xs txt-color-blueLight required-label">
+									<strong>{{Clinical Diagnosis}}</strong>
+								</label>
+								<label class="textarea">
+									<textarea name="darah_diagnosa_klinik" id="darah_diagnosa_klinik"></textarea>
+								</label>
+								<div class="row">
+									<div class="col col-3">
+										<label for="kadar_hb" class="font-xs txt-color-blueLight required-label">
+											<strong>Kadar Hb (g/dL)</strong>
+										</label><br>
+										<label class="input">
+											<input type="text" myid="check_cara" name="kadar_hb" id="kadar_hb" value=""> 
+										</label>
+									</div>
+									<div class="col col-3">
+										<label for="indikasi_transfusi" class="font-xs txt-color-blueLight required-label">
+											<strong>Reaksi Transfusi</strong>
+										</label><br>
+										<label class="select">
+											<input type="radio" myid="check_cara" name="indikasi_transfusi" id="indikasi_transfusi" value="t" onclick="rubah_reaksi(1)"> Ya &nbsp;
+											<input type="radio" myid="check_cara" name="indikasi_transfusi" id="indikasi_transfusi" value="f" onclick="rubah_reaksi(2)"> Tidak Pernah
+										</label>
+									</div>
+									<div class="col col-4">
+										<label for="gejala" class="font-xs txt-color-blueLight">
+												<strong id="reaksi_strong">Riwayat Reaksi Transfusi</strong>
+										</label><br>
+										<label class="input">
+												<input type="text" myid="check_cara" name="gejala" id="gejala" value=""> 
+										</label>
+									</div>
+									<div class="col col-2">
+										<label for="vol" class="font-xs txt-color-blueLight required-label">
+											<strong>Volume (cc)</strong>
+										</label><br>
+										<label class="input">
+											<input type="text" myid="check_cara" name="vol" id="vol" value="">
+										</label>
+									</div>
+								</div>
+								<div class="row">
+									<div class="col col-3">
+										<label for="kadar_trombosit" class="font-xs txt-color-blueLight required-label">
+											<strong>Kadar Trombosit</strong>
+										</label><br>
+										<label class="input">
+											<input type="text" myid="check_cara" name="kadar_trombosit" id="kadar_trombosit" value=""> 
+										</label>
+									</div>
+									<div class="col col-4">
+										<label for="kode_jenis" class="font-xs txt-color-blueLight required-label">
+											<strong>Komponen Darah</strong>
+										</label><br>
+										<label class="select">
+											{CBJENIS_DARAH}
+										</label>
+									</div>
+									<div class="col col-2">
+										<label for="gol_darah" class="font-xs txt-color-blueLight required-label">
+											<strong>Golongan Darah</strong>
+										</label>
+										<label class="select">
+											{CBGOL_DARAH}
+										</label>
+									</div>
+									<div class="col col-3">
+										<label class="font-xs txt-color-blueLight">
+											<strong>Rhesus</strong>
+										</label><br>
+										<label class="select">
+											<input type="radio" myid="check_cara" name="rhesus" id="rhesus" value="t"> Positif &nbsp;
+											<input type="radio" myid="check_cara" name="rhesus" id="rhesus" value="f"> Negatif
+										</label>
+									</div>
+									<div style="clear: both;"></div>
+									<div class="col col-2" hidden>
+										<label class="font-xs txt-color-blueLight">
+											<strong>Jumlah (KTG)</strong>
+										</label><br>
+										<label class="input">
+											<input type="text" myid="check_cara" name="jumlah" id="jumlah" value="0">
+										</label>
+									</div>
+									<div class="col col-2">
+										<label class="font-xs txt-color-blueLight">
+											<strong>Transfusi Ke-</strong>
+										</label><br>
+										<label class="input">
+											<input type="text" myid="check_cara" name="transfusi_ke" id="transfusi_ke" value=""> 
+										</label>
+									</div>
+									<div class="col col-5">
+										<label class="font-xs txt-color-blueLight"><strong>{{Keterangan}}</strong></label>
+										<label class="textarea">
+											<textarea name="keterangan" id="keterangan" value=""></textarea>
+										</label>
+									</div>
+									<div class="col col-5">
+										<label class="font-xs txt-color-blueLight">
+										<strong>Penerimaan Darah</strong>
+										</label><br>
+										<label class="select">
+											<input type="radio" myid="check_cara" name="penerimaan_darah" id="penerimaan_darah_1" value="dari_ruangan"> Untuk Sekarang &nbsp;
+											<input type="radio" myid="check_cara" name="penerimaan_darah" id="penerimaan_darah_2" value="dari_persediaan"> Untuk Persediaan
+										</label>
+
+										<br>
+										<label class="font-xs txt-color-blueLight">
+											<strong>Tipe Order</strong>
+										</label><br>
+										<label class="select">
+											<input type="radio" myid="check_cara" name="tipe_order" id="tipe_order_1" value="1"> Elektif&nbsp;
+											<input type="radio" myid="check_cara" name="tipe_order" id="tipe_order_2" value="2"> CITO&nbsp;
+											<input type="radio" myid="check_cara" name="tipe_order" id="tipe_order_3" value="3"> Persiapan Operasi&nbsp;
+										</label>
+									</div>
+								</div>
+							</section>
+						</div>						
+					</div>
+				</div>
+				<!-- e: coding_darah -->
+
+				<!-- Gizi Consultation -->
+				<div class="tab-pane fade in row" id="gizi">
+					<div class="col col-xs-12 smart-form">
+						<div class="row padding-10" id="giziForm">
+							<section class="col col-lg-12 col-xs-12">
+								<input type="hidden" name="gizi_tsdid" id="gizi_tsdid">								
+								<label class="font-xs txt-color-blueLight"><strong>{{Dokter Pemeriksa}}</strong></label>
+								<label class="select">
+									{CBDOK_TDK} <i></i>
+								</label>
+							
+								<label class="font-xs txt-color-blueLight"><strong>{{Clinical Diagnosis}}</strong></label>
+								<label class="textarea">
+									<textarea name="gizi_diagnosa_klinik" id="gizi_diagnosa_klinik" ></textarea>
+								</label>
+
+								<label class="font-xs txt-color-blueLight"><strong>{{Clinical Notes}}</strong></label>
+								<label class="textarea">
+									<textarea name="gizi_catatan_klinik" id="gizi_catatan_klinik"></textarea>
+								</label>
+
+								<label class="font-xs txt-color-blueLight"><strong>{{Order Gizi ?}}</strong></label>
+								<label class="select">
+									<input type="checkbox" name="is_order" id="is_order" value="t"> Ya
+								</label>
+							</section>
+						</div>						
+					</div>
+				</div>
+
+			</div>
+		</div>
+	</div>
+	<div class="col col-md-4">
+		<header class="form-header mp3">{{Options}}</header>
+		<div class="widget-body font-sm mp3 right-block"></div>
+	</div>
+
+	<div class="col col-lg-12 col-xs-12 smart-form">
+		<footer>
+			<button class="btn btn-primary font-xs" id="inputOrder"> {{Save}} </button>
+			<button class="btn btn-default font-xs" data-dismiss="modal" id="cancelOrder"> {{Cancel}} </button>
+		</footer>
+	</div>
+
+</div>
+
+<template id="tplRightBlockLab">
+	<ul class="list-group">
+	{|#GroupDisease|}
+		<li class="list-group-item" ><b>{|dept|}</b></li>
+		{|#detail|}
+			<li class="list-group-item pointer" data-ids="{|ids|}" data-names="{|names|}" data-lgdid="{|lgdid|}" title="{{Click to add from template}}" id="lab-item-tpl"> &nbsp;&nbsp;&nbsp; {|name|}</li>
+		{|/detail|}
+	{|/GroupDisease|}
+	</ul>
+</template>
+
+<script type="text/javascript">
+	    if ($.fn.datepicker) {
+                $('.datepicker').each(function() {
+
+                        var $this = $(this),
+                                dataDateFormat = $this.attr('data-dateformat') || 'dd-mm-yy';
+
+                        $this.datepicker({
+                                dateFormat      : dataDateFormat,
+                                prevText        : '<i class="fa fa-chevron-left"></i>',
+                                nextText        : '<i class="fa fa-chevron-right"></i>',
+                                todayBtn        : 'linked'
+                        });
+
+                        // clear memory reference
+                        $this = null;
+                });
+        }
+
+        $('input[mytype=tgl]').datepicker({
+                dateFormat      : 'dataDateFormat',
+                prevText        : '<i class="fa fa-chevron-left"></i>',
+                nextText        : '<i class="fa fa-chevron-right"></i>',
+                todayBtn        : 'linked'
+        });
+
+        
+	$('input[mtype=pukul]').timepicker({
+        minuteStep: 1,
+        showMeridian: false
+    });
+
+    $('input[mtype=pukul]').on('change', function(){
+      var timePicked = $(this).val();
+      if(timePicked.length < 5) {
+        $(this).val("0" + timePicked);
+      }
+    });
+    $('input[mtype=pukul]').trigger('change');
+
+
+</script>
+
+<script type="text/javascript">
+	$('.scrolling-tabs').scrollingTabs();	
+
+	if(_FROM=='medical_support') {
+		$('#lilab').css("display", "");
+		$('#lirad').css("display", "");
+		$('#lihemo').css("display", "");
+		//$('#lirehab').css("display", "");
+		if('{VISDOKREHAB}' == 1){
+	            $('#lirehab').css("display", "");
+	    }else {
+	            $('#lirehab').css("display", "none");
+	    }
+
+		$('#ligizi').css("display", "");
+		$('#lidarah').css("display", ""); // coding_darah		
+		//{tab_disp_medical_support_block}
+		$('#liprocedure').css("display", "none");
+		$('#liequ').css("display", "none");
+	} else if(_FROM=='procedure_equ') {
+		$('#lilab').css("display", "none");
+		$('#lirad').css("display", "none");
+		$('#lihemo').css("display", "none");
+		$('#lirehab').css("display", "none");
+		$('#ligizi').css("display", "none");
+		$('#lidarah').css("display", "none"); // coding_darah
+		//{tab_disp_medical_support_none}
+		$('#liprocedure').css("display", "");
+		$('#liequ').css("display", "");
+	}
+
+	/* event klik tab yg ada pada modal order */
+	$(document).off('click','#tab_list a').on('click', '#tab_list a', function(){
+		module = $(this).attr('data-id');
+		//console.log('module: ' + module);
+		var id = $(this).attr('data-id'), cmd = '', tpl = '';
+		if ( id == 'lab' ) {
+			cmd = 'apiGetLabGroupDisease', tpl = 'tplRightBlockLab';
+			getRightBlock(cmd, tpl);
+		} else {
+			setRightBlock('', '', $('.right-block'), true);
+		}
+	});
+
+  // for selected tab
+	if(module) {	
+		//console.log(module);	
+		$('#tab_list a[data-id='+module.toLowerCase()+']').trigger('click');		
+	}
+
+	/* event saat klik parameter group disease pada modal order */
+	$(document).off('click', '#lab-item-tpl').on('click', '#lab-item-tpl', function(){
+		var ids 	= $(this).attr('data-ids');
+		var names = $(this).attr('data-names');
+		var lgdid = $(this).attr('data-lgdid');
+		ids 	= ids.split(';');
+		names = names.split(';');
+		for ( var i = 0; i < names.length; i++ ) {
+			insertProcedure(ids[i], names[i], $('#labSelectedProcedures tbody'), lgdid);
+		}
+
+		var checklist = '<i class="fa fa-check text-danger font-xs"></i>';
+		var check = this.innerHTML;
+
+		if ( check.indexOf(checklist) == -1 )
+			$(checklist).prependTo(this);
+
+		return false;
+	});
+
+	function rubah_reaksi(isi){
+		$('label[for="gejala"]').toggleClass('required-label', (isi == 1));
+	}
+
+	function getRightBlock(cmd, tpl) {
+		$.ajax({
+			url: _PATH + '/modules/patient',
+			data: {cmd: cmd, JWT:_JWT},
+			dataType: 'JSON',
+			async: false,
+			cache: true,
+			success: function(data) {
+				setRightBlock(tpl, data, $('.right-block'));
+				return false;
+			}
+		});
+	}
+
+	function setRightBlock(tpl, data, rb, clear=false) {
+		var html = '';
+		if ( !clear ) {
+			tpl = eval(tpl);
+			tpl = tpl.innerHTML.trim();
+			html = Mustache.render(tpl, data);
+		}
+		$(rb).html(html);
+		return false;
+	}
+
+	function toTitleCase(str)
+	{
+	    return str.replace(/\w\S*/g, function(txt){return txt.charAt(0).toUpperCase() + txt.substr(1).toLowerCase();});
+	}
+
+	function insertProcedure(id, name, list, cito=false, tsdid=0, qty=1, anas_doc_id=false, ppid=0) {
+		console.log(list);
+		var str = list.parent().attr('id');
+		var res = str.replace("SelectedProcedures", "");
+
+		/*if(res=='CTSCAN1' || res=='TESTH1') var resid = res.toLowerCase();
+		else var resid = toTitleCase(res);*/
+
+		var checkExist = $(list).find('tr[id=row-'+id+']').length;
+		if ( checkExist > 0 ) {
+			$.bigBox({
+				title : "Tindakan sudah ada!",
+				content : name + " sudah berada dalam list",
+				color : "#C46A69",
+				icon : "fa fa-warning shake animated"
+			});
+		} else {
+			var item  = '';
+
+			/* s: kebutuhan untuk penunjang lainnya, jika ada dr anastesi */
+			var arrname = name.split('||');
+			var is_anastesi = arrname[1];
+			/* e: kebutuhan untuk penunjang lainnya, jika ada dr anastesi */
+
+			item += '<tr id="row-'+id+'">';
+			item += '<td>'+arrname[0]+'</td>';
+
+			if(is_anastesi == 't') {				
+
+				$.ajax({
+					url: _PATH + '/modules/patient',
+					data: {cmd: 'apiGetNeedAnastesi', id: id, JWT:_JWT},
+					dataType: 'JSON',
+					async: false,
+					cache: true,
+					success: function(data) {
+						
+						if(data.need_anastesi == 't') {
+
+							item += '<td>{cbAnastesi}</td>';
+
+						} else {
+
+							item += '<td>Tidak ada item anastesi</td>';
+
+						}
+
+					}
+				});
+
+			}
+			
+			disable_qty = '';
+			disable_cito = '';
+
+			if(ppid!='') 
+			{
+				disable_qty = 'readonly="readonly"';
+				disable_cito = 'disabled';
+			}
+
+			if ( res == 'lab' || res == 'rad' ) {
+				// disable_qty = 'readonly="readonly"';
+				disable_qty = '';
+			}
+
+			item += '<td> \
+									<input type="hidden" id="dataId" value="'+id+'" /> \
+									<input type="hidden" id="tsdid" value='+tsdid+' /> \
+									<input type="hidden" id="ppid" value='+ppid+' /> \
+									<input type="text" class="text-center" name="qty" id="qty" size="2" value="'+qty+'" '+disable_qty+' /> \
+								</td>';
+
+			if ( !cito )
+			{
+				item += '<td> <i class="fa fa-times fa-lg pointer text-danger" id="deleteProcedure" data-lis="'+str+'" row-id="'+id+'"></i> </td>';
+			}
+			else
+			{
+				var checked = cito == 't' ? 'checked' : '';
+				item += '<td align="center"> \
+									<label> \
+									  <input type="checkbox" id="cito" '+checked+' class="checkbox style-3" '+disable_cito+'> \
+									  <span></span> \
+									</label> \
+								</td>';
+				item += '<td> <i class="fa fa-times fa-lg pointer text-danger" id="deleteProcedure" data-lis="'+str+'" row-id="'+id+'"></i> </td>';
+			}
+
+			item += '</tr>';
+
+			$(item).prependTo(list);
+      		$('tr[id=row-'+id+'] select[id=dr_anastesi]').val(anas_doc_id);
+		}
+	}
+
+	$(document).on('click', '#deleteProcedure', function(){
+		var lis = $(this).attr('data-lis'),
+				rowid = $(this).attr('row-id');
+
+
+		//$(lis).find('tr[id^=row]').remove();
+		$(this).parent().parent().remove();
+	});
+
+	/* setup autocomplete lab */
+	var listLab = $('#labSelectedProcedures tbody');
+	$('#paramLabSearch').autocomplete({
+		autoFocus: true,
+		minLength: 2,
+		appendTo: '#labForm label[class=input]',
+		source: function(req, res) {
+			$.ajax({
+				url: _PATH + '/modules/patient',
+				data: {cmd: 'apiGetParamLab', param: req.term, regpid:REGPID, JWT: _JWT},
+				dataType: 'JSON',
+				success: function(data) {
+					res(data);
+				}
+			});
+		},
+		select: function(ev, ui) {
+			ev.preventDefault();
+
+			//CEK TARIF RHX
+			$.ajax({
+				url: _PATH + '/modules/patient',
+				data: {cmd: 'cek_tarif_lab', lpid: ui.item.id, regpid:REGPID},
+				dataType: 'JSON',
+				success: function(data) {
+					if (data[0]['tarif']<=0) {
+						$.bigBox({
+							title : "Tindakan Belum Memiliki Tarif!",
+							content :" Harap Menghubungi Tim Tarif Terlebih Dahulu",
+							color : "#C46A69",
+							icon : "fa fa-warning shake animated"
+						});			
+					}else{
+						/* insert to selected procedure */
+						insertProcedure(ui.item.id, ui.item.value, listLab, true);			
+					}
+			
+				}
+			});
+			//CEK TARIF RHX
+
+			/* insert to selected procedure */
+			// insertProcedure(ui.item.id, ui.item.value, listLab, true);
+
+			$(this).val('');
+			$(this).removeClass("ui-autocomplete-loading");
+			return false;
+		}
+	});
+
+	/* click tab lab for default */
+	//$('#tab_list a[data-id=lab]').trigger('click');
+
+	/* setup autocomplete rad */
+	var listRad = $('#radSelectedProcedures tbody');
+	$('#paramRadSearch').autocomplete({
+		autoFocus: true,
+		minLength: 2,
+		appendTo: '#radForm label[class=input]',
+		source: function(req, res) {
+			$.ajax({
+				url: _PATH + '/modules/patient/',
+				data: {cmd: 'apiGetParamRad', param: req.term, regpid:REGPID, JWT: _JWT, rgrid: $('[name="rgrid"]').val()},
+				dataType: 'JSON',
+				success: function(data) {
+					res(data);
+				}
+			});
+		},
+		select: function(ev, ui) {
+			ev.preventDefault();
+
+			//CEK TARIF RHX
+			$.ajax({
+				url: _PATH + '/modules/patient',
+				data: {cmd: 'cek_tarif_rad', rsid: ui.item.id, regpid:REGPID},
+				dataType: 'JSON',
+				success: function(data) {
+					if (data[0]['tarif']<=0) {
+						$.bigBox({
+							title : "Tindakan Belum Memiliki Tarif!",
+							content :" Harap Menghubungi Tim Tarif Terlebih Dahulu",
+							color : "#C46A69",
+							icon : "fa fa-warning shake animated"
+						});			
+					}else{
+						/* insert to selected procedure */
+						insertProcedure(ui.item.id, ui.item.value, listRad, true);
+					}
+			
+				}
+			});
+			//CEK TARIF RHX
+
+			/* insert to selected procedure */
+			// insertProcedure(ui.item.id, ui.item.value, listRad, true);
+
+			$.ajax({
+				url: _PATH + '/modules/patient',
+				data: {cmd: 'apiGetIsKontras', rsid: ui.item.id, regpid: REGPID, JWT:_JWT},
+				dataType: 'JSON',
+				async: false,
+				cache: true,
+				success: function(data) {
+					
+					if(data.is_kontras == 't') {
+						/*
+						$.SmartMessageBox({
+							title : "Parameter Kontras. Order Laboratorium juga untuk parameter Ureum dan Creatinin !",
+							content : "Order Laboratorium...",
+							buttons : "[Ya]"
+						}, function (ButtonPress, Value)
+							{
+								$.each( data.rec, function( key, value ) {
+									insertProcedure(value.id, value.value, listLab, true);
+
+									$('#tab_list a[data-id=lab]').trigger('click');
+								});
+							}
+						);
+						*/
+
+						$.SmartMessageBox({
+							title : "Order Laboratorium...",
+							content : "Parameter Kontras. Order Laboratorium juga untuk parameter Ureum dan Creatinin ?",
+							buttons : "[No][Yes]"
+						}, function (ButtonPress, Value) {
+								if (ButtonPress === "Yes") {
+
+                  $.each( data.rec, function( key, value ) {								  
+										insertProcedure(value.id, value.value, listLab, true);
+
+										$('#tab_list a[data-id=lab]').trigger('click');
+									});
+
+                }								
+							}
+						);
+
+					}
+
+				}
+			});			
+
+			$(this).val('');
+			$(this).removeClass("ui-autocomplete-loading");
+			return false;
+		}
+	});
+
+	/* setup autocomplete hemo */
+	var listHemo = $('#hemoSelectedProcedures tbody');
+	$('#paramHemoSearch').autocomplete({
+		autoFocus: true,
+		minLength: 2,
+		appendTo: '#hemoForm label[class=input]',
+		source: function(req, res) {
+			$.ajax({
+				url: _PATH + '/modules/patient/',
+				data: {cmd: 'apiGetParamHemo', param: req.term, did: $('#tdk_did').val(), doc_id: $('#tdk_doc_id').val(), regpid:REGPID, JWT: _JWT},
+				dataType: 'JSON',
+				success: function(data) {
+					res(data);
+				}
+			});
+		},
+		select: function(ev, ui) {
+			ev.preventDefault();
+
+			//CEK TARIF RHX
+			$.ajax({
+				url: _PATH + '/modules/patient',
+				data: {cmd: 'cek_tarif_hemo', ptiid: ui.item.id, doc_id: $('#tdk_doc_id').val(), regpid:REGPID},
+				dataType: 'JSON',
+				success: function(data) {
+					if (data[0]['tarif']<=0) {
+						$.bigBox({
+							title : "Tindakan Belum Memiliki Tarif!",
+							content :" Harap Menghubungi Tim Tarif Terlebih Dahulu",
+							color : "#C46A69",
+							icon : "fa fa-warning shake animated"
+						});			
+					}else{
+						/* insert to selected procedure */
+						insertProcedure(ui.item.id, ui.item.value, listHemo, false);		
+					}
+			
+				}
+			});
+			//CEK TARIF RHX
+
+			/* insert to selected procedure */
+			//insertProcedure(ui.item.id, ui.item.value, listHemo, false);
+
+			$(this).val('');
+			$(this).removeClass("ui-autocomplete-loading");
+			return false;
+		}
+	});
+
+
+	
+
+	/* setup autocomplete hemo */
+	var listRehab = $('#rehabSelectedProcedures tbody');
+	$('#paramRehabSearch').autocomplete({
+		autoFocus: true,
+		minLength: 2,
+		appendTo: '#rehabForm label[class=input]',
+		source: function(req, res) {
+			$.ajax({
+				url: _PATH + '/modules/patient/',
+				data: {cmd: 'apiGetParamRehab', param: req.term, regpid:REGPID, doc_id: $('#tdk_doc_id').val(), JWT: _JWT},
+				dataType: 'JSON',
+				success: function(data) {
+					res(data);
+				}
+			});
+		},
+		select: function(ev, ui) {
+			ev.preventDefault();
+
+			//CEK TARIF RHX
+                        $.ajax({
+                                url: _PATH + '/modules/patient',
+                                data: {cmd: 'cek_tarif_rehab', ptiid: ui.item.id, doc_id: $('#tdk_doc_id').val(), regpid:REGPID},
+                                dataType: 'JSON',
+                                success: function(data) {
+                                        if (data[0]['tarif']<=0) {
+                                                $.bigBox({
+                                                        title : "Tindakan Belum Memiliki Tarif!",
+                                                        content :" Harap Menghubungi Tim Tarif Terlebih Dahulu",
+                                                        color : "#C46A69",
+                                                        icon : "fa fa-warning shake animated"
+                                                });
+                                        }else{
+                                                /* insert to selected procedure */
+                                                insertProcedure(ui.item.id, ui.item.value, listRehab, false);
+                                        }
+
+                                }
+                        });
+                        //CEK TARIF RHX
+
+                        /* insert to selected procedure */
+                        //insertProcedure(ui.item.id, ui.item.value, listHemo, false);
+
+
+			$(this).val('');
+			$(this).removeClass("ui-autocomplete-loading");
+			return false;
+		}
+	});
+
+	/* setup autocomplete equipment */
+	var listGizi = $('#giziSelectedProcedures tbody');
+	//$('#paramEquipmentSearch').
+	$('#paramEquipmentSearch').autocomplete({
+		autoFocus: true,
+		minLength: 2,
+		appendTo: '#equipmentForm label[class=input]',
+		source: function(req, res) {
+			$.ajax({
+				url: _PATH + '/modules/patient/',
+				data: {cmd: 'apiGetParamEquipment', param: req.term, regpid:REGPID, JWT: _JWT},
+				dataType: 'JSON',
+				success: function(data) {
+					res(data);
+				}
+			});
+		},
+		select: function(ev, ui) {
+			ev.preventDefault();
+
+			/* insert to selected procedure */
+			insertProcedure(ui.item.id, ui.item.value, listEquipment, false);
+
+			$(this).val('');
+			$(this).removeClass("ui-autocomplete-loading");
+			return false;
+		}
+	});
+
+	/* setup autocomplete procedure */
+	var listProcedure = $('#procedureSelectedProcedures tbody');
+
+	$(document).on('focus click', '#paramProcedureSearch', function(){
+		var did = $('#tdk_did').val(), doc_id = $('#tdk_doc_id').val();
+		if ( !did ) {
+			$('#tdk_did').focus();
+			$.bigBox({
+				title : "Departemen belum diisi",
+				content : "Silahkan isi departemen terlebih dahulu sebelum mencari tindakan",
+				color : "#C46A69",
+				icon : "fa fa-warning shake animated"
+			});
+			return false;
+		}
+
+		if ( !doc_id ) {
+			$('#tdk_doc_id').focus();
+			$.bigBox({
+				title : "Dokter belum dipilih",
+				content : "Silahkan pilih dokter terlebih dahulu sebelum mencari tindakan",
+				color : "#C46A69",
+				icon : "fa fa-warning shake animated"
+			});
+			return false;
+		}
+	});
+
+	$('#paramProcedureSearch').autocomplete({
+		autoFocus: true,
+		minLength: 2,
+		appendTo: '#procedureForm label[class=input]',
+		source: function(req, res) {
+			$.ajax({
+				url: _PATH + '/modules/patient/',
+				data: {cmd: 'apiGetParamProcedure', param: req.term, regpid:REGPID, did: $('#tdk_did').val(), doc_id: $('#tdk_doc_id').val(), JWT: _JWT},
+				dataType: 'JSON',
+				success: function(data) {
+					res(data);
+				}
+			});
+		},
+		select: function(ev, ui) {
+			ev.preventDefault();
+
+			//CEK TARIF RHX
+			$.ajax({
+				url: _PATH + '/modules/patient',
+				data: {cmd: 'cek_tarif_tdk', ptiid: ui.item.id, regpid:REGPID, doc_id: $('#tdk_doc_id').val()},
+				dataType: 'JSON',
+				success: function(data) {
+					if (data[0]['tarif']<=0) {
+						$.bigBox({
+							title : "Tindakan Belum Memiliki Tarif!",
+							content :" Harap Menghubungi Tim Tarif Terlebih Dahulu",
+							color : "#C46A69",
+							icon : "fa fa-warning shake animated"
+						});			
+					}else{
+						/* insert to selected procedure */
+						insertProcedure(ui.item.id, ui.item.value, listProcedure, false);
+					}
+			
+				}
+			});
+			//CEK TARIF RHX
+
+			/* insert to selected procedure */
+			// insertProcedure(ui.item.id, ui.item.value, listProcedure, false);
+
+			$(this).val('');
+			$(this).removeClass("ui-autocomplete-loading");
+			return false;
+		}
+	});
+
+	/* setup autocomplete equipment */
+	var listEquipment = $('#equipmentSelectedProcedures tbody');
+	$('#paramEquipmentSearch').autocomplete({
+		autoFocus: true,
+		minLength: 2,
+		appendTo: '#equipmentForm label[class=input]',
+		source: function(req, res) {
+			$.ajax({
+				url: _PATH + '/modules/patient/',
+				data: {cmd: 'apiGetParamEquipment', param: req.term, regpid:REGPID, JWT: _JWT},
+				dataType: 'JSON',
+				success: function(data) {
+					res(data);
+				}
+			});
+		},
+		select: function(ev, ui) {
+			ev.preventDefault();
+
+			//CEK TARIF RHX
+			$.ajax({
+				url: _PATH + '/modules/patient',
+				data: {cmd: 'cek_tarif_alat', eqid: ui.item.id, regpid:REGPID},
+				dataType: 'JSON',
+				success: function(data) {
+					if (data[0]['tarif']<=0) {
+						$.bigBox({
+							title : "Alat Belum Memiliki Tarif!",
+							content :" Harap Menghubungi Tim Tarif Terlebih Dahulu",
+							color : "#C46A69",
+							icon : "fa fa-warning shake animated"
+						});			
+					}else{
+						/* insert to selected procedure */
+						insertProcedure(ui.item.id, ui.item.value, listEquipment, false);
+					}
+			
+				}
+			});
+			//CEK TARIF RHX
+
+			/* insert to selected procedure */
+			// insertProcedure(ui.item.id, ui.item.value, listEquipment, false);
+
+			$(this).val('');
+			$(this).removeClass("ui-autocomplete-loading");
+			return false;
+		}
+	});
+
+	/* setup autocomplete penunjang lainnya */
+	
+
+	$(document).off('change', 'select[id=dr_anastesi]').on('change', 'select[id=dr_anastesi]', function(){
+		var dr_anastesi = $(this).val();
+		var mytr = $(this).parent().parent().attr('id');
+		var id = $('#'+mytr+' input[id=dataId]').val();
+		
+		$.ajax({
+			url: _PATH + '/modules/patient',
+			data: {cmd: 'apiGetTarifAnastesi', regpid:REGPID, id: id, dr_anastesi: dr_anastesi, JWT:_JWT},
+			dataType: 'JSON',
+			async: false,
+			cache: true,
+			success: function(data) {
+				
+				if(data.tarif == null || data.tarif == 0) {
+
+					$.bigBox({
+              title : "Error",
+              content : 'Belum setting tarif!',
+              color : "#C46A69",
+              icon : "fa fa-warning shake animated",
+              timeout : 8000
+          });
+
+          // sets selected index to first item using jQuery (can work on multiple elements)
+					$("#"+mytr+" select[id=dr_anastesi]").prop('selectedIndex', 0);
+				} 
+
+			}
+		});
+
+	});
+
+	$(document).ready(function() {
+
+		$.ajax({
+			url: _PATH + '/modules/patient',
+			data: {cmd: 'apiIsBill', regpid:REGPID, JWT:_JWT},
+			dataType: 'JSON',
+			async: false,
+			cache: true,
+			success: function(data) {
+				console.log('apiIsBill');
+
+				if ( data.isbill == 't')
+				{				
+					$.bigBox({
+			        title : "Silahkan hubungi bagian keuangan",
+			        content : 'Anda tidak bisa melakukan transasi, Bill pasien sudah dibuat atau tagihan sudah dikonfirmasi oleh bagian keuangan atau status pasien sudah dikeluarkan !',
+			        color : "#C46A69",
+			        icon : "fa fa-warning shake animated",
+			        timeout : 8000
+			    });
+
+			    closeModal();
+			  }
+
+			}
+		});
+		
+	}); 
+
+	/* perj_lab */
+	$(document).off('click', '#cek_perj_lab').on('click', '#cek_perj_lab', function(){
+		if ( this.checked ) {
+			$('.label_tgl_perj_lab').removeClass('hidden');
+		} else {
+			$('.label_tgl_perj_lab').addClass('hidden');
+			$('#tgl_perj_lab').val('');
+		}
+	});
+
+	/* perj_lab, init datepicker */
+	$('#tgl_perj_lab').datepicker({
+		dateFormat : 'yy-mm-dd',
+		prevText : '<i class="fa fa-chevron-left"></i>',
+		nextText : '<i class="fa fa-chevron-right"></i>',
+		onSelect : function(selectedDate) {
+			if ( Date.parse(selectedDate) <= Date.now() ) {
+				alert('Tanggal harus lebih besar dari sekarang');
+				$(this).val('');
+			}
+		}
+	});
+
+	/* perj_lab */
+	$(document).off('click', '#cek_perj_rad').on('click', '#cek_perj_rad', function(){
+		if ( this.checked ) {
+			$('.label_tgl_perj_rad').removeClass('hidden');
+		} else {
+			$('.label_tgl_perj_rad').addClass('hidden');
+			$('#tgl_perj_rad').val('');
+		}
+	});
+
+	/* perj_lab, init datepicker */
+	$('#tgl_perj_rad').datepicker({
+		dateFormat : 'yy-mm-dd',
+		prevText : '<i class="fa fa-chevron-left"></i>',
+		nextText : '<i class="fa fa-chevron-right"></i>',
+		onSelect : function(selectedDate) {
+			if ( Date.parse(selectedDate) <= Date.now() ) {
+				alert('Tanggal harus lebih besar dari sekarang');
+				$(this).val('');
+			}
+		}
+	});
+
+	function insertTindakan(ptiid,nama_tdk,from){
+		if(from=='alat'){
+			var listProcedure = $('#equipmentSelectedProcedures tbody');	
+			insertProcedure(ptiid, nama_tdk, listProcedure, false);	
+		}
+		else if(from=='lab'){
+			var listProcedure = $('#labSelectedProcedures tbody');	
+			insertProcedure(ptiid, nama_tdk, listProcedure, true,false);
+		}
+		else if(from=='rad'){
+			var listProcedure = $('#radSelectedProcedures tbody');	
+			insertProcedure(ptiid, nama_tdk, listProcedure, true,false);
+		}
+		else if(from=='hemo'){
+			var listProcedure = $('#hemoSelectedProcedures tbody');
+			insertProcedure(ptiid, nama_tdk, listProcedure, false);
+		}
+		else{
+			debugger;
+			var listProcedure = $('#procedureSelectedProcedures tbody');
+			insertProcedure(ptiid, nama_tdk, listProcedure, false);
+		}
+	}
+
+</script>
+<link rel="stylesheet" href="templates/v5/js/plugin/select2/css/select2.min.css">
+<script src="templates/v5/js/plugin/select2/js/select2.min.js"></script>
+	<script language="javascript">
+			$("select[name='doc_id']").select2({
+				width:'100%',
+        		dropdownParent: $('#myModal')
+    		});
+	</script>
+<style type="text/css">
+
+.required-label > strong {
+	color: red;
+}
+.required-label > strong::after {
+	content: ' *';
+}
+
+form fieldset div span{
+	padding: 0px 0 ;
+		margin:0px 0 ;
+}
+
+    .select2-container--default .select2-selection--single{
+	    padding-left: 5px !important;
+    }
+    .select2-results{
+	    font-size: 80%;
+    }
+
+    .select2-selection__arrow b:before{
+ 	   display:none !important;
+	}
+
+
+</style>

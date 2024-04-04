@@ -1,0 +1,351 @@
+	<script type="text/javascript">
+	function open_pop()
+	{
+		var dsid = document.getElementById('dsid_val').value;
+		if (!dsid) {
+			alert('Jadwal Dokter Belum Dipilih !');
+			return false;
+		}else{
+			NewWindow('index.php?mod=masterdata_ruprak_nh&cmd=pilih_lokasi&dsid='+dsid+'&{SID}','editkios',600,300,'yes');
+		}
+	}
+
+	function open_pop2()
+	{
+		NewWindow('index.php?mod=masterdata_ruprak_nh&cmd=pilih_lokasi&dsid=&act=reset&{SID}','editkios',600,300,'yes');
+	}
+
+	function buka_laporan(){
+		popFullScreen2('index.php?mod=laporan_poliklinik&{SID}');return false;
+	}
+
+</script>
+
+<style>
+/* Cards */
+.card {
+  background: #FFF;
+  border: 1px solid #ccc;
+  box-shadow: 0 0 2px rgba(0, 0, 0, 0.1);
+  margin: 5px;
+}
+.card .card-header {
+  padding: 10px;
+  border-bottom: 1px solid #ccc;
+  font-weight: bold;
+}
+.card .card-content {
+  background: #FAFAFA;
+}
+.card-reg {
+  cursor: pointer;
+  margin-bottom: 12px;
+}
+.card-reg:hover {
+  box-shadow: 2px 2px 4px;
+}
+.card-reg:active {
+  background-color: #f6f6f6;
+}
+</style>
+
+<div class="row">
+	<div class="col-xs-12 col-sm-7 col-md-7 col-lg-4">
+		<h1 class="page-title">
+			Nurse Worklist
+		</h1>
+	</div>
+</div>
+
+<section id="widget-grid" class="">
+
+	<input type="hidden" id="ttv-val" />
+	<input type="hidden" id="ipnodejs" value="{ipnodejs}" />
+	<input type="hidden" id="disp" value="{DISP}" />
+
+	<div class="row">
+		<article class="col-xs-12 col-sm-12 col-md-12 col-lg-12">
+
+			<label>
+				<span class="input-group-addon" style="border-right: 1px solid #ccc;"><i class="fa fa-fw10 fa-user-md"></i> Select Doctor</span>
+				<select id="output_DataList" class="select2" multiple="multiple">
+					<option></option>
+				</select>
+				<input type="hidden" id="doc_val">
+				<input type="hidden" id="dsid_val">
+			</label>
+
+			<div class="btnDocList"></div>
+
+			<template id="tpl_DataList">
+				{|#DataList|}
+					<optgroup label={|poly_name|}>
+						{|#DoctorList|}
+							<option poly-id={|poly_id|} data-doc-id={|doc_id|} value="{|dsid|}">
+								{|doc_name|}
+								{|#is_vip|}
+								<span class="text-danger">[Eksekutif]</span>
+								{|/is_vip|}
+							</option>
+						{|/DoctorList|}
+					</optgroup>
+				{|/DataList|}
+			</template>
+
+			<div class="jarviswidget clear" id="wid-id-0" 
+				data-widget-colorbutton="false"
+				data-widget-deletebutton="false"
+				data-widget-fullscreenbutton="false"
+				data-widget-editbutton="false"
+				data-widget-togglebutton="false"
+			>
+
+				<header>
+					<span class="widget-icon"> <i class="fa fa-table"></i></span>
+					<h2 id="header_title"></h2>
+					<div style="float: right; line-height: 0.9em; margin: 0px 10px 3px;">
+						<input type="button" class="btn btn-default" name="laporan" value="Laporan Harian" onclick="buka_laporan();" />
+
+						<!-- <input type="button" class="btn btn-primary" name="edit" value="Reset Ruang" onclick="if(confirm('Yakin akan mereset lokasi praktik ?')){ open_pop2(); }" /> 
+						<input type="button" class="btn btn-primary" name="edit" value="Ubah Ruang" onclick="if(confirm('Yakin akan merubah lokasi praktik ?')){ open_pop(); }" />  -->
+					</div>
+					<div style="float: right; margin: 0px 10px 3px;">
+						{CBSTAT}
+					</div>
+					<div style="float: right; margin: 0px 10px 3px;">
+						<input type="text" class="form-control" name="text_barcode" id="text_barcode" placeholder="Barcode [F4]" size="15">
+					</div>
+				</header>
+
+				<div>
+					<div class="jarviswidget-editbox"></div>
+
+					<div class="widget-body no-padding">
+
+						<ul id="tab_list" class="nav nav-tabs bordered">
+							<li class="active">
+								<a href="#out" data-toggle="tab" data-id='out'> Outpatient </a>
+							</li>
+							<!--li>
+								<a href="#inp" data-toggle="tab" data-id='inp'> Inpatient </a>
+							</li>
+							<li>
+								<a href="#sur" data-toggle="tab" data-id='sur'> Surgery </a>
+							</li-->
+							<li>
+								<a href="#mcu" data-toggle="tab" data-id='mcu'> Medical Check Up </a>
+							</li>
+						</ul>
+
+						<div id="tab_content" class="tab-content">
+
+							<!-- outpatient -->
+							<div class="tab-pane fade in active" id="out">
+								<table id="table_out" class="table table-striped table-hover" width="100%">
+									<thead>	
+										<tr>
+											<th colspan="15"><i class="fa fa-pause"></i><font>&nbsp;&nbsp;&nbsp;Pause Encounter&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><i class="fa fa-times"></i><font>&nbsp;&nbsp;&nbsp;Cancel Patient&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><i class="fa fa-arrow-up"></i><font>&nbsp;&nbsp;&nbsp;Up Queue&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><i class="fa fa-arrow-down"></i><font>&nbsp;&nbsp;&nbsp;Down Queue&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><i class="fa fa-stop"></i><font>&nbsp;&nbsp;&nbsp;Stop Encounter&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><i class="fa fa-play"></i><font>&nbsp;&nbsp;&nbsp;Start Encounter&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><i class="fa fa-file-text-o"></i><font>&nbsp;&nbsp;&nbsp;Input Vital Sign&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><i class="fa fa-sign-out"></i><font>&nbsp;&nbsp;&nbsp;Patient Discharge&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font></th>
+										</tr>		                
+										<tr>
+											<th data-hide="phone">{{No. Antrian}}</th>
+											<th data-hide="phone">{{No. Pendaftaran}}</th>
+											<th data-hide="phone">{{No}}</th>
+											<th data-hide="phone">{{Reg. Date}}</th>
+											<th data-hide="phone">{{Record #}}</th>
+											<th data-class="expand">{{Name}}</th>
+											<th data-class="expand">{{Guarantor}}</th>
+											<th data-class="expand">{{Gender - Age}}</th>
+											<th data-hide="phone,tablet">{{Reg. Type}}</th>
+											<th data-hide="phone,tablet">{{Enc. Type}}</th>
+											<th data-hide="phone,tablet">{{Status}}</th>
+											<th data-hide="phone,tablet">{{Referral From}}</th>
+											<th data-hide="phone,tablet">{{Alasan Keluar}}</th>
+											<th data-hide="phone,tablet">{{Encounter}}</th>
+											<th data-hide="phone,tablet">{{Action}}</th>
+										</tr>
+									</thead>
+								</table>
+							</div>
+
+							<div class="tab-pane fade" id="inp"></div>
+
+							<div class="tab-pane fade" id="sur"></div>
+
+							<div class="tab-pane fade" id="mcu">
+								<table id="table_mcu" class="table table-striped table-hover" width="100%">
+									<thead>
+										<tr>
+											<th colspan="13"><i class="fa fa-pause"></i><font>&nbsp;&nbsp;&nbsp;Pause Encounter&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><i class="fa fa-times"></i><font>&nbsp;&nbsp;&nbsp;Cancel Patient&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><i class="fa fa-arrow-up"></i><font>&nbsp;&nbsp;&nbsp;Up Queue&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><i class="fa fa-arrow-down"></i><font>&nbsp;&nbsp;&nbsp;Down Queue&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><i class="fa fa-stop"></i><font>&nbsp;&nbsp;&nbsp;Stop Encounter&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><i class="fa fa-play"></i><font>&nbsp;&nbsp;&nbsp;Start Encounter&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><i class="fa fa-file-text-o"></i><font>&nbsp;&nbsp;&nbsp;Input Vital Sign&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><i class="fa fa-sign-out"></i><font>&nbsp;&nbsp;&nbsp;Patient Discharge&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font></th>
+										</tr>					                
+										<tr>
+											<th data-hide="phone">{{Record #}}</th>
+											<th data-class="expand">{{Name}}</th>
+											<th data-class="expand">{{Guarantor}}</th>
+											<th data-class="expand">{{Gender - Age}}</th>
+										</tr>
+									</thead>
+								</table>
+							</div>
+
+						</div>
+
+					</div>
+
+				</div>
+
+			</div>
+
+		</article>
+
+	</div>
+
+</section>
+
+<div class="templateBtnList">	
+	<template id="tplBtnCallPatient">
+		{CALL}
+	</template>
+	<template id="tplBtnHoldPatient">
+		<a href="#" style="display:none" class="btn btn-default btn-xs" rel="tooltip" data-placement="top" title="Hold Patient" data-original-title="Hold Patient" id="holdPatient"><i class="fa fa-pause"></i></a>
+	</template>
+	<template id="tplBtnCancelPatient">
+		<a href="#" style="display:none" class="btn btn-default btn-xs" rel="tooltip" data-placement="top" title="Cancel Patient" data-original-title="Cancel Patient" id="cancelPatient"><i class="fa fa-times"></i></a>
+	</template>
+	<template id="tplBtnUpQue">
+		<a href="#" style="display:none" class="btn btn-default btn-xs" rel="tooltip" data-placement="top" title="Up Queue" data-original-title="Up Queue" id="upQueue"><i class="fa fa-arrow-up"></i></a>
+	</template>
+	<template id="tplBtnDownQue">
+		<a href="#" style="display:none" class="btn btn-default btn-xs" rel="tooltip" data-placement="top" title="Down Queue" data-original-title="Down Queue" id="downQueue"><i class="fa fa-arrow-down"></i></a>
+	</template>
+	<template id="tplBtnStopEnc">
+		<a href="#" class="btn btn-default btn-xs" rel="tooltip" data-placement="top" title="Stop Encounter" data-original-title="Stop Encounter" id="stopEnc"><i class="fa fa-stop"></i></a>
+	</template>
+	<template id="tplBtnStartEnc">
+		<a href="#" class="btn btn-default btn-xs" rel="tooltip" data-placement="top" title="Start Encounter" data-original-title="Start Encounter" id="startEnc"><i class="fa fa-play"></i></a>
+	</template>
+	<template id="tplBtnInputVitalSign">
+		<a href="#" class="btn btn-default btn-xs" rel="tooltip" data-placement="top" title="Input Vital Sign" data-original-title="Input Vital Sign" id="inputVitalSign"><i class="fa fa-file-text-o"></i></a>
+	</template>
+	<template id="tplSearchIcon">
+		<span class="input-group-addon"><i class="glyphicon glyphicon-search"></i></span>
+	</template>
+	<template id="tplBtnDischarged">
+		<a href="#" class="btn btn-default btn-xs" rel="tooltip" data-placement="top" data-original-title="Patient Dishcharge" title="Patient Dishcharge" id="disharged"><i class="fa fa-sign-out"></i></a>
+	</template>
+</div>
+
+<!-- MODAL TEMPLATE -->
+<div class="modal fade" id="myModal" tabindex="-1" role="dialog" aria-labelledby="myModal" aria-hidden="true">
+	<div class="modal-dialog">
+		<div class="modal-content"></div>
+	</div>
+</div>
+
+<!-- MODAL TEMPLATE CALL PATIENT -->
+<template id="tplModalCallPatient">
+	<center>
+		<div class="ajax-loading-animation"><i class="fa fa-volume-up fa-5x fa-white-large-transparent80"></i></div>
+	</center>
+</template>
+
+<!-- MODAL TEMPLATE LOADING -->
+<template id="tplModalLoading">
+	<center>
+		<div class="ajax-loading-animation"><i class="fa fa-refresh fa-spin fa-5x fa-white-large-transparent80"></i></div>
+	</center>
+</template>
+
+<!-- MODAL TEMPLATE FORM VITAL SIGN -->
+<template id="tplFormVitalSign">
+	<div class="modal-body">
+		<form id="formInputVitalSign" class="smart-form">
+			<input type="hidden" name="regpid" id="regpid">
+			<input type="hidden" name="pid" id="pid">
+			<input type="hidden" name="genid" id="genid">
+			<fieldset>
+				<header class="form-header">VITAL SIGNS FORM</header>
+				<div class="row">
+					<section class="col col-lg-3">
+						<label class="font-xs txt-color-blueLight"><strong>Tekanan Darah</strong></label>
+						<label class="input"><input type="text" class="input-sm" id="bp" name="bp" required></label>
+					</section>
+					<section class="col col-lg-3">
+						<label class="font-xs txt-color-blueLight"><strong>Nadi</strong></label>
+						<label class="input"><input type="text" class="input-sm" id="pr" name="pr" required></label>
+					</section>
+					<section class="col col-lg-3">
+						<label class="font-xs txt-color-blueLight"><strong>Berat Badan</strong></label>
+						<label class="input">
+							<input type="text" class="input-sm" id="weight" name="weight" required>
+							<b class="tooltip tooltip-bottom-left"><i class="fa fa-warning txt-color-teal"></i> Satuan dalam gram</b> 
+						</label>
+					</section>
+					<section class="col col-lg-3">
+						<label class="font-xs txt-color-blueLight"><strong>Tinggi Badan</strong></label>
+						<label class="input"><input type="text" class="input-sm" id="height" name="height" required></label>
+					</section>
+				</div>
+				<div class="row">
+						<section class="col col-lg-3">
+							<label class="font-xs txt-color-blueLight"><strong>BMI</strong></label>
+							<label class="input"><input type="text" class="input-sm" id="bmi" name="bmi" required readonly></label>
+						</section>
+						<section class="col col-lg-3">
+							<label class="font-xs txt-color-blueLight"><strong>Keterangan Tubuh</strong></label>
+							<label class="input"><input type="text" class="input-sm" id="ket_tubuh" name="ket_tubuh" required readonly></label>
+						</section>
+						<section class="col col-lg-3">
+							<label class="font-xs txt-color-blueLight"><strong>RR</strong></label>
+							<label class="input"><input type="text" class="input-sm" id="rr" name="rr" required></label>
+						</section>
+						<section class="col col-lg-3">
+							<label class="font-xs txt-color-blueLight"><strong>Temperatur</strong></label>
+							<label class="input"><input type="text" class="input-sm" id="temperatur" name="temperatur" required></label>
+						</section>
+				</div>
+				<div class="row">
+					<section class="col col-lg-4">
+							<label class="font-xs txt-color-blueLight"><strong>Head Circumference</strong></label>
+							<label class="input"><input type="text" class="input-sm" id="head_circumference" name="head_circumference"></label>
+					</section>
+					<section class="col col-lg-4" id="sec_alergi">
+						<label class="font-xs txt-color-blueLight"><strong>Alergi</strong></label>
+						<div class="inline-group">
+							<label class="radio">
+								<input type="radio" name="alergi" id="alergi" value="t"> <i></i>Ya </label>
+							<label class="radio">
+								<input type="radio" name="alergi" id="alergi" value="f"> <i></i>Tidak </label>
+						</div>
+					</section>
+				</div>
+				<div class="row">
+					<section class="col col-lg-12 hidden" id="sec_ket_alergi">
+						<label class="font-xs txt-color-blueLight"><strong>Keterangan Alergi</strong></label>
+						<label class="textarea">
+							<textarea rows="3" name="ket_alergi" id="ket_alergi"></textarea> 
+							<b class="tooltip tooltip-bottom-left"><i class="fa fa-warning txt-color-teal"></i> Inputan untuk keterangan alergi pasien</b> 
+						</label>
+					</section>
+				</div>
+			</fieldset>
+			<footer>
+				<button class="btn btn-primary" id="submit_formInputVitalSign" type="submit"> {{Save}} </button>
+				<button class="btn btn-default" data-dismiss="modal"> {{Cancel}} </button>
+			</footer>
+		</form>
+	</div>
+</template>
+
+<template id="reg-template">
+	<div class="card card-reg">
+		<div class="pull-right padding-10 text-muted" data-reg="no_reg"></div>
+		<div class="card-header text-danger" data-reg="name_formal"></div>
+		<div class="card-header" data-reg="nama_dokter"></div>
+		</div>
+	</div>
+</template>
+
+<!-- LOAD JS FILE -->
+<script src="{RELPATH}/js/plugin/audio/howler.js"></script>
+<script src="assets/antrian/script/terbilang.js"></script>
+<script src="{RELPATH}/modules/nurse/nurse_worklist/nurse_worklist.js?v={randomId}"></script>

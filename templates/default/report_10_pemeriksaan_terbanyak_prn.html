@@ -1,0 +1,63 @@
+<!-- START: report_10_pemeriksaan_terbanyak_prn.html -->
+
+<style type="text/css">
+	table tr th { vertical-align: middle; font-weight: bold; }
+	h2 span { text-transform: uppercase; font-weight: bold; }
+</style>
+
+<style type="text/css" media="print">
+    @page {
+        margin-top: -1.5cm;
+        padding: 0;
+    }
+</style>
+
+<!-- BEGIN DYNAMIC BLOCK: XLSHIDE -->
+<div id="functions">
+    <ul>
+        <li><a href="#" onClick="window.print();">Print</a></li>
+        <li><a href="#" onClick="window.close();">Close</a></li>
+    </ul>
+</div>
+<!-- END DYNAMIC BLOCK: XLSHIDE -->
+
+<div id="previews">
+    <div id="lhd" style="margin-top: -5px;">
+        <div class="lgo" style="margin-bottom: 25px;"><img src="{RSLOGO}" style="height: 95px;"></div>
+        <div class="ttl" style="margin-left: 10px ; margin-top: 10px">
+            <span class="nme">{RSNAME}</span>
+            <span>{RSADDR}</span>
+            <span>Phone : {RSPHONE}, Fax : {RSFAX}</span>
+            <span>{RSCITY} - {RSPROV}</span>
+        </div>
+    </div>
+
+    <h2 class="bdr">
+        {TITLE}
+        <span>{PERIODE} : {VTG1} S/D {VTG2}</span>
+        <span>{KATE} : {VKATE_H}</span>
+        <span>{TYPE} : {VTYPE}</span>
+        <span>{FIRM} : {VFIRM}</span>
+    </h2>
+
+    <table width="100%" class="bdr1 pad">
+    	<thead>
+            <tr>
+                <th width="5%">No</th>
+                <th width="20%">{PARAM}</th>
+                <th width="5%">{JML}</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr>
+                <td align="center">{VNO}</td>
+                <td>{VPARAM}</td>
+                <td align="center">{VJML}</td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+	</table>
+</div>
+
+<!-- END: report_10_pemeriksaan_terbanyak_prn.html -->

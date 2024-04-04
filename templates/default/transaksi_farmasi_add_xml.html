@@ -1,0 +1,556 @@
+<!-- start transaksi_farmasi_add -->
+<link rel="STYLESHEET" type="text/css" href="assets/dhtmlx/codebase/dhtmlxgrid.css">
+<link rel="stylesheet" type="text/css" href="assets/dhtmlx/codebase/skins/dhtmlxgrid_dhx_skyblue.css">
+<script  src="assets/dhtmlx/codebase/dhtmlxcommon.js"></script>
+<script  src="assets/dhtmlx/codebase/dhtmlxgrid.js"></script>	
+<script  src="assets/dhtmlx/codebase/dhtmlxgridcell.js"></script>		
+
+<script  src="assets/dhtmlx/codebase/ext/dhtmlxgrid_start.js"></script>
+<script  src="assets/dhtmlx/codebase/ext/dhtmlxgrid_keymap_access.js"></script>
+<script  src="assets/dhtmlx/codebase/ext/dhtmlxgrid_deprecated.js"></script>
+<script>
+	dhtmlx.skin = "dhx_skyblue";
+</script>
+<script type="text/javascript" src="assets/scripts/tabs.js" language="javascript"></script>
+
+
+
+<script src="assets/scripts/bsn.AutoSuggest_2.1.3.js"></script>
+<link rel="stylesheet" type="text/css" href="assets/styles/autosuggest_inquisitor.css">		
+<link href="assets/treeTable/src/stylesheets/jquery.treeTable.css" rel="stylesheet" type="text/css" />
+<script type="text/javascript" src="assets/treeTable/src/javascripts/jquery.treeTable.js"></script>
+
+<script type="text/javascript">
+$(document).ready(function()  {
+  $("#gridTransaksi").treeTable();
+});
+
+
+function changeTipeRawat(val) 
+{
+	if(val=='ipop') { // RAWAT			
+		frm_main.tipe_rawat.value = 'ipop';
+		frm_main.nama_pasien.value = '';
+		frm_main.nama_pasien.readOnly = true;						
+		frm_main.bListKaryawan.style.display = 'none';
+		frm_main.bListKaryawan.disabled = true;
+		frm_main.norm.focus();
+		MWJ_findObj('href_ipop').class='current';
+		MWJ_findObj('href_otc').class='';
+		MWJ_findObj('innerAsal').innerHTML = '';
+		frm_main.asal_pasien.value = '';
+	} else { // OTC		
+		frm_main.tipe_rawat.value = 'otc';
+		frm_main.nama_pasien.readOnly = false;				
+		frm_main.bListKaryawan.style.display = '';
+		frm_main.bListKaryawan.disabled = false;
+		MWJ_findObj('href_ipop').class='';
+		MWJ_findObj('href_otc').class='current';
+		MWJ_findObj('innerAsal').innerHTML = 'OTC';
+		frm_main.asal_pasien.value = 'OTC';
+	}
+	
+	MWJ_findObj('innerNoReg').innerHTML = '';
+	frm_main.no_reg.value = '';
+	frm_main.nama_pasien.value = '';
+	frm_main.no_telp.value = '';
+	frm_main.norm.value = '';
+	MWJ_findObj('innerTipe').innerHTML = 'PASIEN UMUM';
+	MWJ_findObj('innerDept').innerHTML = '';
+	MWJ_findObj('innerFirm').innerHTML = '';
+	MWJ_findObj('innerDoc').innerHTML = '';
+	frm_main.tipe_pasien.value = '';
+	frm_main.dept.value = '';
+	frm_main.penjamin.value = '';
+	frm_main.dr_luar.value = '';
+	frm_main.dr_id.value = '';
+}
+
+function chooseRegPatient() {
+	NewWindow('?mod=resep_pasien_noheader&cmd=chooseRegPatient&{sid}', 'DaftarPasien', 800, 600, 'yes');
+	return false;
+}
+
+function getDataReg(rm,reg,nama,hp,asal,tipe,dept,penjamin,dr_luar,dr_id) {
+	document.getElementById('innerNoReg').innerHTML = reg;
+	frm_main.no_reg.value = reg;
+	frm_main.nama_pasien.value = nama;
+	frm_main.no_telp.value = hp;
+	frm_main.norm.value = rm;
+	document.getElementById('innerAsal').innerHTML = asal;
+	frm_main.asal_pasien.value = asal;
+	document.getElementById('innerTipe').innerHTML = tipe;
+	frm_main.tipe_pasien.value = tipe;
+	document.getElementById('innerDept').innerHTML = dept;
+	frm_main.dept.value = dept;	
+	document.getElementById('innerFirm').innerHTML = penjamin;
+	frm_main.penjamin.value = penjamin;
+	document.getElementById('innerDoc').innerHTML = dr_luar;
+	frm_main.dr_id.value = dr_id;
+	frm_main.dr_luar.value = dr_luar;
+	
+	//mygrid.selectRow(mygrid.getRowIndex(1),false,false,true);
+	mygrid.selectCell(0,3,true,true);
+	//MWJ_findObj('addnew').focus();
+}
+
+function chooseKaryawan()
+{
+	NewWindow('?mod=resep_pasien_noheader&cmd=chooseEmployee&{sid}', 'DaftarKaryawan', 500, 600, 'yes');
+	return false;
+}
+
+function chooseDoctor()
+{
+	NewWindow('?mod=resep_pasien_noheader&cmd=chooseDoctor&{sid}', 'DaftarDoctor', 400, 600, 'yes');
+	return false;
+}
+
+function checkKey(e) {
+	var ank=e.charCode? e.charCode : e.keyCode;
+	if(ank==115)
+		if(frm_main.tipe_rawat.value == 'ipop') 
+			chooseRegPatient();
+}
+
+function cek_angka(e,id){
+    var ank=e.charCode? e.charCode : e.keyCode;
+    
+    if (ank!=8){
+        if (ank<48||ank>57){
+            (id == 'jml_lbr_resep') ? $("#errmsgJML").html("Harus berupa angka positif").show().fadeOut("slow") : $("#errmsg2").html("Harus berupa angka positif").show().fadeOut("slow"); 
+            return false;
+        }
+    }
+}
+
+function checkRacikan(id)
+{
+	if(id.checked) frm_input.bKodeBrg.disabled = true;
+	else frm_input.bKodeBrg.disabled = false;
+}
+
+function chooseObat(val)
+{
+	NewWindow('?mod=resep_pasien_noheader&cmd=chooseMedicine&kode_brg='+val+'&{sid}', 'DaftarObat', 800, 600, 'yes');
+	return false;
+}
+
+function chooseResep()
+{
+	NewWindow('?mod=resep_pasien_noheader&cmd=chooseRecipe&{sid}', 'DaftarResep', 800, 600, 'yes');
+	return false;
+}
+
+function chooseItem()
+{
+	NewWindow('?mod=resep_pasien_noheader&cmd=chooseItem&{sid}', 'DaftarItem', 800, 600, 'yes');
+	return false;
+}
+
+function insertRacikanToKeranjang(racikan)
+{
+	var newId = (new Date()).valueOf();
+	mygrid.addRow(mygrid.getUID(),"<img src='images/mark1.gif' width='14' height='14' style='border:none;' onclick='deleteRow()' />,,"+racikan+"");
+	
+/*	f = MWJ_findObj('frm_main');
+	s = '';
+	s += '&nama='+racikan;
+	f.action += '&actInp=insert_racikan'+s;
+	f.submit();
+*/}
+
+function deleteRow()
+{
+	var selId = mygrid.getSelectedId();
+	var selectedId=mygrid.getSelectedRowId();
+	mygrid.deleteRow(selectedId);
+}
+
+function getItemInsertToKeranjang(kode_brg,nama_brg,stok,satuan,harga)
+{
+/*	f = MWJ_findObj('frm_main');
+	s = '';
+	s += '&kode_brg='+kode_brg;
+	s += '&nama_brg='+nama_brg;
+	s += '&stok='+stok;
+	s += '&satuan='+satuan;
+	s += '&harga='+harga;
+	f.action += '&actInp=insert'+s;
+	f.submit();
+*/
+	// replace dot 
+var new_harga = harga.ReplaceAll(".","");	
+	mygrid.addRow(mygrid.getUID(),"<img src='images/mark1.gif' width='14' height='14' style='border:none;' onclick='deleteRow()' />,,"+nama_brg+",0,"+satuan+","+parseFloat(new_harga));
+	mygrid.selectCell(mygrid.getRowsNum()-1,0);
+	mygrid.editCell();
+	}
+
+function chkFrom(f)
+{
+	f.action += '&actInp=save';
+	f.submit();
+}
+
+function setAutoRefreshResep()
+{
+	//$('#autoRefreshResep').load('transaksi.php?mod=resep_pasien_noheader&cmd=autoRefreshResep&{sid}');
+	//setTimeout("setAutoRefreshResep()",5000);
+}
+
+function updateSession(baris,kolom,val)
+{
+	//alert(baris + ' , ' + kolom + ' , ' + val);
+	$("#updateStatusSession").load("transaksi.php?mod=resep_pasien_noheader&cmd=transaksi_apotek&actInp=update&baris="+baris+"&kolom="+kolom+"&nilai="+val+"&{SID}");
+}
+
+$(document).ready(function() {
+  $("#content").tinytabs({
+     effect: "default",
+     speed: "fast",
+     selected: "#tab-1"
+  });
+	
+	
+});
+
+function addNew()
+{
+	if(frm_main.tipe_rawat.value == 'ipop' && frm_main.norm.value == '') alert('{Pilih pasien dahulu}');
+	else chooseObat();
+}
+
+$(function() {
+	setAutoRefreshResep();	
+});
+</script>
+<body onLoad="{onLoad}">
+<div id="container">
+<ul class="tabs">
+    <li>
+    	<a href="#tab-1" id="href_ipop" onClick="changeTipeRawat('ipop');">IP/OP [F8]</a>
+    </li>
+	<li>
+		<a href="#tab-2" id="href_otc" onClick="changeTipeRawat('otc');">OTC [F9]</a>
+    </li>
+	<li>
+		<div id="autoRefreshResep"></div>
+    </li>
+</ul>
+<div id="tab-1"></div>
+<div id="tab-2"></div>
+<form method="post" id="frm_main" action="?mod={mod}&cmd={cmd}&{sid}">
+<input type="hidden" name="kode_trans" value="{kode_trans}" />
+<input type="hidden" name="act" value="{act}" />
+<input type="hidden" name="tipe_rawat" value="{vtipe_rawat}" />
+<table width="100%">
+  <tr>
+    <td valign="top" class="label">{Tgl Trans}</td>
+    <td valign="top"><input type=text name="tanggal" id="tanggal" size="10" maxlength="10" value="{vtanggal}" readonly="" tabindex="1" />
+      <img src="images/date_picker.gif" width="16"  align="top" onClick="return showCalendar('tanggal', 'dd-mm-y')" /></td>
+    <td valign="top" class="label"><span class="label">{Tgl Resep}</span></td>
+    <td valign="top"><input type="text" name="tgl_resep" id="tgl_resep" size="10" maxlength="10" value="{vtgl_resep}" tabindex="2"/>
+      <img src="images/date_picker.gif" width="16"  align="top" onClick="return showCalendar('tgl_resep', 'dd-mm-y')" /></td>
+    <td valign="top" class="label">{Asal Pasien}</td>
+    <td valign="top"><div id="innerAsal">{vasal}</div><input type="hidden" name="asal_pasien" id="asal_pasien" value="{vasal}" /></td>
+  </tr>
+  <tr> 
+    <td valign="top" class="label">{Nomor Resep}</td>
+    <td valign="top">{vno_resep}</td>
+    <td valign="top" class="label">{Jml Lembar Resep}</td>
+    <td valign="top"><input name="jml_lbr_resep" type="text" id="jml_lbr_resep" value="{vjml_lbr_resep}" size="3" maxlength="3" onKeyPress="return cek_angka(event,this.id);" tabindex="3"/></td>
+    <td valign="top" class="label">{Tipe Pasien}</td>
+    <td valign="top"><div id="innerTipe">{vtipepasien}</div><input type="hidden" name="tipe_pasien" id="tipe_pasien" value="{vtipepasien}"></td>
+  </tr> 
+  <tr> 
+    <td valign="top" class="label">{No. Reg}</td>
+    <td colspan="" valign="top"><div id="innerNoReg">{vno_reg}</div><input type="hidden" name="no_reg" id="no_reg" value="{vno_reg}" /></td>
+    <td valign="top" class="label">{No. RM} [F4]</td>
+    <td valign="top"><span id="errmsgJML" style="color: red;"></span>
+      <input  name="norm" type="text" id="norm" value="{vnorm}" size="8" maxlength="8" readonly="" onKeyPress="checkKey(event);" onDblClick="if(frm_main.tipe_rawat.value == 'ipop') chooseRegPatient();" tabindex="4"/></td>
+    <td valign="top" class="label">{Departemen}</td>
+    <td valign="top"><div id="innerDept">{vdept}</div><input type="hidden" name="dept" id="dept" value="{vdept}"></td>
+  </tr> 
+  <tr> 
+    <td valign="top" class="label">{Nama Pasien}</td>
+    <td valign="top"><input type="text" name="nama_pasien" id="nama_pasien" value="{vnama_pasien}" style="width:100%;" {readNamaPasien} tabindex="5"/></td>
+	<td colspan="2" rowspan="2" valign="top">
+	  <textarea name="resep" rows="2" id="resep" style="width:100%;" readonly="readonly" tabindex="5">{vresep}</textarea>
+	</td>
+    <td valign="top" class="label">{Penjamin}</td>
+    <td valign="top"><div id="innerFirm">{vpenjamin}</div><input type="hidden" name="penjamin" id="penjamin" value="{vpenjamin}"></td>
+  </tr> 
+  <tr> 
+    <td valign="top" class="label">{No. Telp}</td>
+    <td valign="top"><input type="text" name="no_telp" id="no_telp" value="{vno_telp}" style="width:100px;" {readTelp} tabindex="6"/>
+      <input name="bListKaryawan" type="button" id="bListKaryawan" value="{Daftar Karyawan} [Shift+X]" onClick="chooseKaryawan();" style="display:{noneKaryawan};" /></td>
+    <td valign="top" class="label">{Nama Dokter} [Shift+C]</td>
+    <td valign="top"><div id="innerDoc">{vdr_luar}</div><input type="hidden" name="dr_luar" id="dr_luar" value="{vdr_luar}"><input type="hidden" id="dr_id" name="dr_id" value="{vdr_id}" /></td>
+  </tr>
+</table>
+<div id="updateStatusSession">
+<table class="dhtmlxGrid" height="160px" id="gridTransaksi" imgpath="assets/dhtmlx/codebase/imgs/" style="width:100%;" lightnavigation="true">
+<thead>
+	<tr>
+		<th>&nbsp;</th>
+		<th>No</th>
+		<!--th>&nbsp;</th-->
+		<th width="300px">{Nama Obat}</th>
+		<th>{Jml}</th>
+	    <th width="50px">{Satuan}</th>
+	    <th width="100px">{Harga Jual}</th>
+	    <th width="100px">{Sub Total}</th>
+	    <th width="175px">{Signa}</th>
+	    <th width="425px">{Signa Tambahan}</th>
+	    <th width="175px">{Dosis}</th>
+	    <th width="250px">{Peringatan}</th>
+	    <th width="125px">{Jaminan}</th>
+	    <th width="100px">{Asal Items}</th>
+	    <th>{Stok Available}</th>
+	    <th>&nbsp;</th>
+	</tr>
+</thead>
+<tbody>
+<!-- BEGIN DYNAMIC BLOCK: row -->
+	<tr id="{vno}" {selected}>
+	  <td type="ro">{vno}</td>
+	  <td type="ro">{vnod}</td>
+	  <td>{vnamaobat}</td>
+	  <td type="ed">{vjml}</td>
+	  <td>{vsat}</td>
+	  <td style="text-align:right">{vhargajual}</td>
+	  <td style="text-align:right" type="ro">{vsubtotal}</td>
+	  <td type="coro">{vsigna}</td>
+	  <td>{vsigna+}</td>
+	  <td>{vdosis}</td>
+	  <td>{vperingatan}</td>
+	  <td>{vjaminan}</td>
+	  <td type="ro">{vasalitems}</td>
+	  <td type="ro">{vstok}</td>
+	  <td align="center">{del}</td>
+	</tr>
+	<!-- BEGIN DYNAMIC BLOCK: racikan -->
+	<tr id="{vno2}" {selected2}>
+	  <td type="ro">{vno2}</td>
+	  <td type="ro">{vnod2}</td>
+	  <td>{vnamaobat2}</td>
+	  <td>{vjml2}</td>
+	  <td>{vsat2}</td>
+	  <td style="text-align:right">{vhargajual2}</td>
+	  <td style="text-align:right" type="ro">{vsubtotal2}</td>
+	  <td>&nbsp;</td>
+	  <td>&nbsp;</td>
+	  <td>&nbsp;</td>
+	  <td>&nbsp;</td>
+	  <td>{vjaminan2}</td>
+	  <td type="ro">{vasalitems2}</td>
+	  <td type="ro">{vstok2}</td>
+	  <td align="center">{del2}</td>
+	</tr>
+	<!-- END DYNAMIC BLOCK: racikan -->
+<!-- END DYNAMIC BLOCK: row -->
+</tbody>
+</table>
+<table width="100%">
+	<tr>
+	  <td width="10%" class="label">{Total Embalase}</td>
+	  <td width="30%"><input type="text" name="embalase" id="embalase" value='{vembalase}' style="width:42%;text-align:right;" />
+	    R/ :
+  <input type="text" name="totr" id="totr" value='{vtotr}' style="width:42%;text-align:right;" /></td>
+	  <td width="15%" class="label">{Total Jaminan}</td>
+	  <td width="15%"><input type="text" name="total_dijamin" id="total_dijamin" value='{vtotal_dijamin}' style="width:100%;text-align:right;" /></td>
+	  <td class="label"><b>{T O T A L B A Y A R}</b></td>
+	  <td><input type="text" name="total_nett" id="total_nett" value='{vtotal_nett}' style="width:100%;text-align:right;" /></td>
+	  </tr>
+	<tr>
+	  <td class="label">{Biaya Lain}</td>
+	  <td><input type="text" name="biaya_lain" id="biaya_lain" value='{vbiaya_lain}' style="width:100%;text-align:right;" /></td>
+	  <td width="15%" class="label">{Total Disc} </td>
+	  <td><input type="text" name="total_potongan" id="total_potongan" value='{vtotal_potongan}' style="width:100%;text-align:right;" /></td>
+	  <td>&nbsp;</td>
+	  <td>&nbsp;</td>
+	  </tr>
+	<tr>
+	  <td class="label">{Total} </td>
+	  <td><input type="text" name="total" id="total" value='{vtotal}' style="width:100%;text-align:right;" /></td>
+	  <td class="label">{Total Setelah Disc} </td>
+	  <td><input type="text" name="total_setelah_potongan" id="total_setelah_potongan" value='{vtotal_setelah_potongan}' style="width:100%;text-align:right;" /></td>
+	  <td>&nbsp;</td>
+	  <td>&nbsp;</td>
+	  </tr>
+</table>
+</div>
+<input name="bSave" type="button" id="bSave" value="{SIMPAN} [Shift+A]" onClick="chkFrom(this.form);">
+<input name="bBack" type="button" id="bBack" onClick="window.location.replace('?mod=transaksi_farmasi&cmd=resep_pasien&{sid}');" value="{BATAL} [esc]">
+</form>
+</div>
+</body>
+<script>
+function doOnCellEdit(stage, rowId, cellInd) {	
+	var kol = mygrid.getSelectedCellIndex();	
+	$(window).keypress(function(event) {
+		if ((event.which == 13)){ // enter
+			if(stage==0 && cellInd==3) {				
+				if(frm_main.tipe_rawat.value == 'ipop' && frm_main.norm.value == '') alert('{Pilih pasien dahulu}');
+				else chooseObat();
+			}
+		}
+		
+		if ((event.which == 9)){ // tab				
+
+		}
+		
+	});
+	/*if (stage == 1) {
+		$(window).keypress(function(event) {
+			if ((event.which == 13)){		
+				//alert(cellInd);		
+				if(cellInd==4) { // Jumlah item
+					var val = mygrid.cells(rowId,3).getValue();
+					updateSession(rowId,3,val);
+				}else if(cellInd==5) { // satuan
+					var val = mygrid.cells(rowId,4).getValue();
+					updateSession(rowId,4,val);
+				}else if(cellInd==6) { // harga jual
+					var val = mygrid.cells(rowId,5).getValue();
+					updateSession(rowId,5,val);
+				}else if(cellInd==8) { // signa
+					var val = mygrid.cells(rowId,7).getValue();
+					updateSession(rowId,7,val);
+				}else if(cellInd==9) { // signa tambahan
+					var val = mygrid.cells(rowId,8).getValue();
+					updateSession(rowId,8,val);
+				}else if(cellInd==10) { // dosis
+					var val = mygrid.cells(rowId,9).getValue();
+					updateSession(rowId,9,val);
+				}else if(cellInd==11) { // warning
+					var val = mygrid.cells(rowId,10).getValue();
+					updateSession(rowId,10,val);
+				}
+				
+			}
+		});
+    } */
+    return true;
+}
+
+
+mygrid = new dhtmlXGridFromTable('gridTransaksi');
+mygrid.imgURL = "assets/dhtmlx/codebase/imgs/icons_greenfolders/";
+mygrid.attachEvent("onEditCell", doOnCellEdit);
+mygrid.setColTypes("ro,ro,ed,ed,ed,ed,ed,ro,co,co,co,co,ro,ro,ro,ro");
+mygrid.setColSorting("str,int,str,int,int,int,int,int,str,str,str,str,str,str,int,str");
+mygrid.enableKeyboardSupport(true);
+
+// SIGNA 
+<!-- BEGIN DYNAMIC BLOCK: dynSigna -->
+mygrid.getCombo(7).put('{signaName}', '{signaName}');
+<!-- END DYNAMIC BLOCK: dynSigna -->
+
+// SIGNA+
+<!-- BEGIN DYNAMIC BLOCK: dynSignaPlus -->
+mygrid.getCombo(8).put('{signaName+}', '{signaName+}');
+<!-- END DYNAMIC BLOCK: dynSignaPlus -->
+
+// DOSIS
+<!-- BEGIN DYNAMIC BLOCK: dynDosis -->
+mygrid.getCombo(9).put('{dosisName}', '{dosisName}');
+<!-- END DYNAMIC BLOCK: dynDosis -->
+
+// WARNING
+<!-- BEGIN DYNAMIC BLOCK: dynWarning -->
+mygrid.getCombo(10).put('{warningName}', '{warningName}');
+<!-- END DYNAMIC BLOCK: dynWarning -->
+
+mygrid.attachEvent("onEditCell", function(stage,rId,cInd,nValue,oValue){
+	//mygrid.editStop();
+	// jumlah kan!!
+	if(stage==2)
+	{		
+		var jml = mygrid.cells(rId,3).getValue();
+		var hrg = mygrid.cells(rId,5).getValue();
+		subtotal = (jml*hrg);		
+		mygrid.cellById(rId, 6).setValue(subtotal);
+		mygrid.selectRow(rId, false, false, true);
+		mygrid.setRowColor(rId,"grey");
+		mygrid.editCell(); 
+	}
+});
+
+mygrid.enableMultiselect(true);
+
+function domo(){
+	jQuery(document).bind('keydown', 'Shift+c',function (evt){
+		chooseDoctor();
+	});
+	jQuery(document).bind('keydown', 'Shift+a',function (evt){
+		chkFrom(MWJ_findObj('frm_main'));
+	});
+	jQuery(document).bind('keydown', 'Shift+z',function (evt){
+		if(frm_main.tipe_rawat.value == 'ipop') chooseResep();
+		else alert('Tekan F8 untuk pilihan IP/OP');
+	});
+	jQuery(document).bind('keydown', 'f2',function (evt){
+		//if(frm_input.is_racikan.checked) return false;
+		//else chooseObat(frm_input.kode_brg.value);
+	});
+	jQuery(document).bind('keydown', 'f4',function (evt){
+		if(frm_main.tipe_rawat.value == 'ipop') chooseRegPatient();
+		else alert('Tekan F8 untuk pilihan IP/OP');
+	});
+	jQuery(document).bind('keydown', 'f8',function (evt){
+		changeTipeRawat('ipop');
+	});
+	jQuery(document).bind('keydown', 'f9',function (evt){
+		changeTipeRawat('otc');
+	});	
+	//jQuery(document).bind('keydown', 'esc',function (evt){
+		//window.location.replace('?mod=resep_pasien&cmd=transaksi_apotek&{sid}');
+	//});
+	jQuery(document).bind('keydown', 'Shift+x',function (evt){
+		if(frm_main.tipe_rawat.value == 'otc') chooseKaryawan();
+		else alert('Tekan F9 untuk pilihan OTC');
+	});	
+		
+	/*jQuery(document).bind('keydown', 'return',function (evt){
+		var ind=mygrid.getSelectedCellIndex();
+		if(ind==3) {
+			if(frm_main.tipe_rawat.value == 'ipop' && frm_main.norm.value == '') alert('{Pilih pasien dahulu}');
+			else {
+				mygrid.selectCell(0,3,true,true);
+				chooseObat();
+			}
+		}
+	});*/
+}
+
+jQuery(document).ready(domo);
+
+//=============
+var options = {
+  script: "?mod=resep_pasien&cmd=jsonSatuanList&",
+  varname: "akey",
+  json: true,
+  maxresults: 20
+};
+
+function showKodeSatuan(myid,brs,klm,kode)
+{
+  alert('terpanggil');
+	options.script = "?mod=resep_pasien&cmd=jsonSatuanList&kode_brg="+kode+"&brs="+brs+"&klm="+klm;
+  options.addwidth = 0;
+  options.minchars = 1;
+  var as = new bsn.AutoSuggest('', options);
+}
+
+function showData(rId,cInd,kd_brg)
+{
+	$.post("?mod=resep_pasien&cmd=autosuggest&{SID}", { kode_brg:kd_brg,rowid:rId,cellid:cInd },
+   function(data){ 
+	 	 mygrid.combo(data);   
+   }, "xml");
+}
+
+{getDataReg}
+</script>
+<!-- end transaksi_farmasi_add -->

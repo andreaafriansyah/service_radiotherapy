@@ -1,0 +1,143 @@
+<!-- start laboratory_kwitansi -->
+<script language="javascript">
+function printPageItem()
+{	
+	if(document.all) 
+	{
+		for(var i=1;i<=15;i++) {
+			MWJ_findObj('text' + i).style.visibility = 'hidden';			
+		}
+		document.all.button.style.visibility = 'hidden';
+		window.print();		
+		for(var i=1;i<=15;i++) {
+			MWJ_findObj('text' + i).style.visibility = 'visible';			
+		}
+		document.all.button.style.visibility = 'visible';
+	}
+	else
+	{
+		document.all.css.style.display = 'none'; 
+		window.print();		
+		document.all.css.style.display = ''; 
+	}
+}
+</script>
+<div id="css" class="print_function">
+<input type="button" name="Button" value=" Print "  onClick="printPageItem();">
+<input type="button" value=" {Tutup} "  onClick="window.close();">
+</div>
+<div  class="print">
+<table width="100%" style="vertical-align:top">
+	<tr>
+	  <th colspan="2">{RINCIAN_BIAYA_LABORATORIUM}</th>
+	  </tr>
+	<tr>
+        <td width="50%" style="padding: 1px;">
+    <table width="100%" style="font-size: .85em;">
+    <tbody>
+    <tr>
+        <td width="10%"  class="label">No.</td>
+        <td class="label">{Uraian}</td>
+        <td width="15%" align="center" class="label">{Jml}</td>
+        <td width="20%" align="center" class="label">{Tarif}</td>
+    </tr>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr>
+        <td align="right">
+             {NO}        </td>
+        <td>
+             {URAIAN}        </td>
+        <td align="center">
+             {JML}        </td>
+        <td align="right">
+             {TARIF}        </td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+    </tbody>
+    </table>    </td>
+    <td width="50%" style="padding: 1px;">
+    
+        <table width="100%" style="font-size: .85em;">
+        <tbody>
+        <tr>
+            <td width="25%" class="label">
+                 {No.Tran}            </td>
+            <td width="25%">
+                 : {NO_TRANS}            </td>
+            <td width="25%" class="label">
+                 {No.Lab}            </td>
+            <td>
+                 : {NO_LAB}&nbsp;            </td>
+        </tr>
+        <tr>
+            <td class="label">
+                 {No.RM}            </td>
+            <td colspan="3">
+                 : {NO_RM}            </td>
+        </tr>
+        <tr>
+            <td class="label">
+                 {Nama}            </td>
+            <td colspan="3">
+                 : {NAMA}            </td>
+        </tr>
+        <tr>
+            <td class="label">
+                 {Asal_Pasien}            </td>
+            <td colspan="3">
+                 : {ASAL}            </td>
+        </tr>
+        <tr>
+            <td class="label">
+                 {Dokter}            </td>
+            <td colspan="3">
+                 : {DOKTER}            </td>
+        </tr>
+        <tr>
+            <td class="label">
+                 {Pembayaran}            </td>
+            <td colspan="3">
+                 : {PEMBAYARAN}            </td>
+        </tr>
+        <tr>
+            <td class="label">
+                 {Tgl.Periksa}            </td>
+            <td colspan="3">
+                 : {TGL_PERIKSA}            </td>
+        </tr>
+        <tr>
+            <td class="label">
+                 {Tgl.Selesai}            </td>
+            <td colspan="3">
+                 : {TGL_SELESAI}            </td>
+        </tr>
+        </tbody>
+        </table>        </td>
+    </tr>
+    <tr>
+    	<td colspan="2" style="padding: 1px;">
+        
+<table width="100%">
+<tbody>
+<tr>
+	<td align="right" class="label">
+		 Total :	</td>
+	<td align="right" class="label">
+		 <strong>{TOTAL}	</strong></td>
+</tr>
+<tr>
+	<td width="70%">
+		<u>{Terbilang} </u><br />
+		 {TERBILANG}	</td>
+	<td height="50">
+		 {Petugas},<br />
+		 {PETUGAS}	</td>
+</tr>
+</tbody>
+</table>		</td>
+	</tr>
+</table>
+</div>
+
+
+<!-- end laboratory_kwitansi -->

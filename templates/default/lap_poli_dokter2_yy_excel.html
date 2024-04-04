@@ -1,0 +1,56 @@
+<!-- start lap_poli_dokter2_yy_excel.html -->
+<script language="javascript">
+
+function printPageFirst() 
+{ 	
+	document.getElementById('divButtons').style.display='none';
+    document.getElementById('loadClass1').className= 'print';
+    document.getElementById('loadClass2').className= 'print';
+	window.print();
+    document.getElementById('loadClass1').className= 'listing';
+    document.getElementById('loadClass2').className= 'listing';
+	window.close();
+} 
+
+</script>
+<div class="print_function" id="divButtons" style="display: {PRINT};">
+  <input type="button" value="Print"  onclick="printPageFirst();" />
+  <input type="button" value="Close" onclick="JavaScript:window.close();" />
+</div>
+<div id="loadClass1" class="tableTitle" style="display: {DTABEL};">{DATE}</div>
+<div id="loadClass2" class="listing">
+<table width="100%" id="scrolled">
+  <thead>
+  <tr > 
+    <th >{Dokter}</th>
+    <!-- BEGIN DYNAMIC BLOCK: bln -->
+	<th align="center">{VBULAN}</th>
+	<!-- END DYNAMIC BLOCK: bln -->	
+    <th>{Total}</th>
+    <th id="lihat">%</th>
+  </tr>
+  </thead>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr> 
+    <!-- BEGIN DYNAMIC BLOCK: crow -->
+    {TD}
+    <!-- END DYNAMIC BLOCK: crow -->
+    <td align="center">{VPERSEN}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  <tfoot>
+  <tr style="font-weight: bold;">
+    <td>{Jumlah}&nbsp;</td>
+    <!-- BEGIN DYNAMIC BLOCK: trow -->
+    <td align="center">{vjml}</td>
+    <!-- END DYNAMIC BLOCK: trow -->
+    <td align="center">{vjml_tot}</td>
+    <td align="center"></td>
+  </tr>
+  <tr > 
+    <td colspan="17"></td>
+  </tr>
+  </tfoot>
+</table>
+</div>
+<!-- end lap_poli_dokter2_yy_excel.html -->

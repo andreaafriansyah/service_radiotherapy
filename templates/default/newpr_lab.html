@@ -1,0 +1,198 @@
+<html>
+	<head>
+		<title>Laboratory Result</title>
+	</head>
+
+<script language="JavaScript"> 
+function printPage() 
+{ 
+	//jsPrint(window, true);
+	window.print();
+	window.location.replace('?mod=laboratorium_list_order_search_detail&&locid={LOCID}&{SID}');	
+} 
+</script>
+<!-- print page wrapper start -->
+<body onLoad="printPage();"> 
+<!-- print header start -->
+	
+	  <table width="100%"  align="center"  cellspacing="2">
+		<tr>
+		  <td width="9%" height="104" align="center" valign="middle">		  </td>
+		  <td width="91%">
+		  </td>
+		</tr>
+	  </table>
+	
+<!-- print header end -->
+<!-- print content start -->
+	
+	  <table width="100%"  align="center"  cellspacing="0">
+		<tr align="center">
+			<td><h2>&nbsp;</h2></td>
+		</tr>
+		<tr>
+			<td>
+				
+				<!-- BEGIN DYNAMIC BLOCK: atas -->
+					<table width="100%"   cellspacing="0">
+						<thead align="center">
+							<tr>
+								<th width="17%">&nbsp;</th>
+								<th width="56%">&nbsp;</th>
+								<th width="14%">&nbsp;</th>
+								<th width="13%">&nbsp;</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr>
+								<td align="center">{VNO_PID}&nbsp;</td>
+								<td>{VNAMA}&nbsp;</td>
+								<td align="center">{VTGL_NOW}</td>
+								<td align="center">{VJAM_NOW}</td>
+							</tr>
+						</tbody>
+					</table>
+					<br>
+					<table width="100%"  cellspacing="0" >
+						<tr>
+							<th width="17%" rowspan="2" align="right">&nbsp;</th>
+							<td width="35%" rowspan="2">{VALAMAT}&nbsp;</td>
+							<th width="17%" align="right">&nbsp;</th>
+							<td width="31%">&nbsp;{VLOCID}</td>
+						</tr>
+						<tr>
+							<th align="right">&nbsp;</th>
+							<td>&nbsp;{VTGL_IN} - {VTGL_OUT}</td>
+						</tr>
+						<tr>
+							<th align="right">&nbsp;</th>
+							<td align="left">&nbsp;{VUSIA}</td>
+							<th align="right">&nbsp;</th>
+							<td>&nbsp;{VPOLY} {VWARD}</td>
+						</tr>
+						<tr>
+							<th align="right">&nbsp;</th>
+							<td>&nbsp;{VPENJAMIN}</td>
+							<th align="right">&nbsp;</th>
+							<td>&nbsp;{VDOKTER}</td>
+						</tr>
+				  </table>
+				  <!-- END DYNAMIC BLOCK: atas -->
+				
+			</td>
+		</tr>
+		<tr align="center">
+		  <td>
+				
+				<table width="100%"   cellspacing="2">
+    		<tr>
+      			<td colspan="4" ><div align="left">Specimen type Number </div></td>
+    		</tr>
+    		<tr>
+      		<td ><div align="left">Blood : {VBLOODNO}</div></td>
+      		<td ><div align="left">Urine : {VURINENO}</div></td>
+      		<td ><div align="left">Stool : {VSTOOLNO}</div></td>
+      		<td ><div align="left">Body Fluid : {VBODYFLUIDNO}</div></td>
+    		</tr>
+    		</table>
+				<table width="100%"  cellspacing="0" >
+				  <tr align="center">
+					<th width="25%">&nbsp;</th>
+						<th width="34%">&nbsp;</th>
+						<th width="11%">&nbsp;</th>
+						<th width="30%">&nbsp;</th>
+				  </tr>
+				  <!-- BEGIN DYNAMIC BLOCK: row_group -->
+					<tr>
+						<td>{VNAMA_GROUP}</td>
+						<td align="left">&nbsp;</td>
+						<td align="left">&nbsp;</td>
+						<td align="left">&nbsp;</td>
+					</tr>
+					 <!-- BEGIN DYNAMIC BLOCK: row_kat -->
+					<tr>
+						<td>&nbsp;&nbsp;{VNAMA_PARAM}</td>
+						<td align="center">&nbsp;{VRESULT}</td>
+						<td align="center">&nbsp;{VSATUAN}</td>
+						<td align="center">&nbsp;{VNORMAL}</td>
+					</tr>
+					{ROWSUB}
+					<!-- END DYNAMIC BLOCK: row_kat -->
+					<!-- END DYNAMIC BLOCK: row_group -->
+					<!-- BEGIN DYNAMIC BLOCK: bawah -->
+					<tr>
+						<td align="left">&nbsp;</td>
+						<td align="left">&nbsp;</td>
+						<td align="center">&nbsp;</td>
+						<td align="center">&nbsp;</td>
+					</tr>
+					
+
+					<!-- END DYNAMIC BLOCK: bawah -->
+					<tr>
+						<td>&nbsp;</td>
+						<td align="left">&nbsp;</td>
+						<td align="right">&nbsp;</td>
+						<td align="right">&nbsp;</td>
+					</tr>
+					<tr>
+						<td>&nbsp;</td>
+						<td align="left">&nbsp;</td>
+						<td align="right">&nbsp;</td>
+						<td align="right">&nbsp;</td>
+					</tr>
+					
+					<tr>
+						<td>&nbsp;{CATATAN}</td>
+						<td align="left">&nbsp;</td>
+						<td align="right">&nbsp;</td>
+						<td align="left">&nbsp;{Penanggung_jawab}</td>
+					</tr>
+					<tr>
+						<td>&nbsp;{VNOTE}</td>
+						<td align="left">&nbsp;</td>
+						<td align="right">&nbsp;</td>
+						<td align="right">&nbsp;</td>
+					</tr>
+					<tr>
+						<td>&nbsp;</td>
+						<td align="left">&nbsp;</td>
+						<td align="right">&nbsp;</td>
+						<td align="right">&nbsp;</td>
+					</tr>
+					<tr>
+						<td>&nbsp;</td>
+						<td align="left">&nbsp;</td>
+						<td align="right">&nbsp;</td>
+						<td align="center">&nbsp;{VSPECIALIST}</td>
+					</tr>
+					<tr>
+						<td>&nbsp;</td>
+						<td align="left">&nbsp;</td>
+						<td align="right">&nbsp;</td>
+						<td align="right">&nbsp;</td>
+					</tr>
+					<tr>
+						<td>&nbsp;{Printed}, by : {VPRINTED}</td>
+						<td align="left">&nbsp;</td>
+						<td align="right">&nbsp;</td>
+						<td align="center">&nbsp;{SPESIALIS PATOLOGI KLINIK}</td>
+					</tr>
+				  <tr>
+					<td class="borderdown">&nbsp;</td>
+						<td align="left" class="borderdown">&nbsp;</td>
+						<td align="right" class="borderdown">&nbsp;</td>
+						<td align="right" class="borderdown">&nbsp;</td>
+					</tr>
+				</table>
+			
+		  </td>
+		</tr>
+	  </table>
+
+<!-- print content end -->
+
+<!-- print page wrapper end -->
+
+</body>
+</html>

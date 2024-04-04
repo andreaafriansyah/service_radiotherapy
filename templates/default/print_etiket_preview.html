@@ -1,0 +1,267 @@
+<!-- start print_etiket_preview.html -->
+<script>
+function IsiSemua(a) 
+{
+    var jum_row = document.getElementById('mainTable').tBodies[0].rows.length;
+    
+    var jmlall=document.getElementById('jumlah').value;	
+    for(var i=1;i<=jum_row;i++) 
+	{
+		document.getElementById('jml['+i+']').value=jmlall;
+    }
+}
+
+function print_biruputih(){
+        document.getElementById("frm1").setAttribute("target", "print_putih");
+        document.getElementById("frm1").setAttribute("onSubmit", "window.open('about:blank','print_putih','width=800,height=800');");
+        $('#tipe_print_biruputih').val('putih');
+        $('#print2').click();
+
+        document.getElementById("frm1").setAttribute("target", "print_biru");
+        document.getElementById("frm1").setAttribute("onSubmit", "window.open('about:blank','print_biru','width=800,height=800');");
+        $('#tipe_print_biruputih').val('biru');
+        $('#print2').click();
+
+        document.getElementById("frm1").setAttribute("target", "");
+        document.getElementById("frm1").setAttribute("onSubmit", "");
+
+        window.close();
+
+
+    }
+
+
+function printEuy()
+{
+	var tgl = document.getElementById('tgl').value;
+	var kode = document.getElementById('kode_trans').value;
+	var gltid = document.getElementById('gltid').value;
+	var kode_gk = document.getElementById('kode_gk').value;
+	var asl = document.getElementById('asl').value;
+	NewWindow('?mod=resep_pasien_noheader&cmd=printEtiket&tgl='+tgl+'&kode='+kode_trans+'&mode=printEtiket&gltid='+gltid+'&kode_gk='+kode_gk+'&asl='+asl+'&{SID}', 'etiket', 800, 400, 'yes');
+}
+
+function makeid() {
+  let text = ""
+  const possible = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"
+
+  for (let i = 0; i < 12; i++)
+    text += possible.charAt(Math.floor(Math.random() * possible.length))
+
+  return text
+}
+
+function printDirect({pdf, tipe}) {
+  convertToBase64(new Blob([pdf]))
+    .then(r => {
+      $.ajax({
+        url: "{link_print}",
+        type: 'POST',
+        data: {
+          tipe,
+          filename: makeid() + ".pdf",
+          data: r,
+        },
+        error: function () {
+          alert('gagal melakukan print, tolong cek kembali settingan printer anda!')
+        }
+      })
+    })
+}
+
+function convertToBase64(binary) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader()
+    reader.readAsDataURL(binary)
+    reader.onload = () => resolve(reader.result.replace('data:', '').replace(/^.+,/, ''))
+    reader.onerror = error => reject(error)
+  })
+}
+
+async function getFilePDF(tipePrint) {
+  return new Promise ((resolve, reject) => {
+    $('#tipe_print_biruputih').val(tipePrint)
+
+    const form = new FormData($('#frm1')[0])
+
+    const printer = tipePrint === 'biru' ? 1 : 2
+
+    const request = new XMLHttpRequest()
+
+    request.onreadystatechange = function() {
+      if (request.readyState == 4) {
+        if (request.status == 200) {
+          const blob = request.response
+
+          let pdf = null
+
+          if (blob.type === 'application/pdf') {
+            pdf = blob
+          }
+
+          resolve({
+            pdf,
+            tipe: printer,
+          })
+        } else if(request.responseText != "") {
+          reject(request)
+        }
+      } else if(request.readyState == 2) {
+        if (request.status == 200) {
+          request.responseType = "blob"
+        } else {
+          request.responseType = "text"
+        }
+      }
+    }
+    request.open("POST", "cetak.php?mod=resep_pasien_noheader&cmd=printEtiket&{SID}", true)
+    request.send(form)
+  })
+}
+
+$(document).on('click', '#print-auto', function () {
+  const is_pdf = document.getElementById('is_pdf')
+
+  is_pdf.value = 't'
+
+  const biru = getFilePDF('biru')
+  const putih = getFilePDF('putih')
+
+  Promise.all([biru, putih]).then(values => values.map(({pdf, tipe}) => {
+    if (pdf !== null) {
+      printDirect({
+        pdf,
+        tipe,
+      })
+    }
+  }))
+  .catch(() => alert('gagal mendapatkan file pdf'))
+  .finally(() => is_pdf.value = '')
+})
+</script>
+<div class="general-container">
+  <form  id="frm1" name="frm1" method="POST" action="cetak.php?mod=resep_pasien_noheader&cmd=printEtiket&{SID}">
+    <input type="hidden" name="tgl" id="tgl" value="{VTGL}" />
+    <input type="hidden" name="kode_trans" id="kode_trans" value="{VKODE}" />
+    <input type="hidden" name="gltid" id="gltid" value="{VGLTID}" />
+    <input type="hidden" name="kode_gk" id="kode_gk" value="{VKODEGK}" />
+    <input type="hidden" name="asl" id="asl" value="{VASAL}" />
+    <input type="hidden" name="is_pdf" id="is_pdf" />
+    <input type="hidden" name="tipe_print_biruputih" id="tipe_print_biruputih" value="" />
+
+    <header>{{PRINT ETIKET}}</header>
+
+    <table width="100%" class="typ1 strp">
+      <thead>
+        <tr>
+            <td class="label">{Nama pasien} </td>
+            <td>{VPASIEN}</td>
+            <td class="label">{Ward} </td>
+            <td>{VASAL}</td>
+    
+       </tr>
+       <tr>
+            <td class="label">{Room} </td>
+            <td>{VRUANG}</td>
+        </tr> 
+      </thead>
+    </table>
+    <table width="100%" class="typ1 strp">
+      <thead>
+        <tr>
+                <th width='5%'>{No}</th>        
+                <th>{Nama}</th>
+                <th>{signa}</th>
+                <th>{signaplus}</th>
+                <!--<th>{dosis}</th>-->
+                <th>{peringatan}</th>        
+                <th>Print Biru</th>
+                    <th>Print Putih</th>
+                <th width='15%'>Jumlah di Print 
+                      <input type="text" name="jumlah" id="jumlah" size="2" value="1"/>
+                      <input type="button" value=" set " name="btn1" id="btn1" onclick="IsiSemua();" class='btn btn-default' />
+                </th>        
+                <th width="13%">Exp Date</th>
+          </tr>
+      </thead>
+      <tbody>
+          <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr align="center"> 
+              <td align="center">{VNO}</td>
+              <td align="left" nowrap>{VNAMA}</td>
+              <td align="left" nowrap><input class="float" style="width: 100%;" type='text' id="signa[{VOBAT}][]" name="signa[{VOBAT}][]" value="{VSIGNA}" size='11'></td>
+              <td align="left" nowrap>{VSIGNAPLUS}</td>
+              <!--td align="left" nowrap>{VDOSIS}</td-->
+              <td align="left" nowrap>{VWARNING}</td>    
+              <td align="center"> <input type="radio" name="print_biru_putih_{VOBAT}" {ceked_biru} value="biru" placeholder=""> </td>
+              <td align="center"> <input type="radio" name="print_biru_putih_{VOBAT}" {ceked_putih} value="putih" placeholder=""> </td>    
+              <td align="right" nowrap width="100">{VPRINT}</td> 
+              <Td align='center'>
+                <input class="float" style="width: 70%;" type='text' class='textbox' id="exp_date_etiket[{VOBAT}][]" name="exp_date_etiket[{VOBAT}][]" value="{VEXP_DATE_ETIKET}" size='11' maxlength='10'>
+                <span class="float fas fa-calendar append" style="margin-right: 10px;" onclick="return showCalendar('exp_date_etiket[{VOBAT}][]', 'dd-mm-y')"></span>
+              </Td>  
+            </tr>
+          <!-- END DYNAMIC BLOCK: row -->
+      </tbody>
+    </table>
+    <footer>
+      <!--input type="submit" name="print1" id="print1" value=" Print " class='btn btn-primary'/-->
+      <button type="button" id="print-auto" class='btn btn-white'>Print Auto</button>
+      <input type="submit" name="print2" id="print2" value=" Print " class='btn btn-primary' onclick="document.getElementById('is_pdf').value='t';" />
+      <input type="button" name="print3" id="print3" value="Print Biru Putih" onClick="print_biruputih()" class='btn btn-default'/>
+    </footer>
+  </form>
+</div>
+<!--<div class="tableTitle">Print Etiket</div>
+<div class="listing">
+<form name="frm1" id="frm1" method="POST" action="?mod=resep_pasien_noheader&cmd=printEtiket&{SID}">
+<input type="hidden" name="tgl" id="tgl" value="{VTGL}" />
+<input type="hidden" name="kode_trans" id="kode_trans" value="{VKODE}" />
+<input type="hidden" name="gltid" id="gltid" value="{VGLTID}" />
+<input type="hidden" name="kode_gk" id="kode_gk" value="{VKODEGK}" />
+<input type="hidden" name="asl" id="asl" value="{VASAL}" />
+<table width="100%">
+	<tr>
+		<td class="label">{Nama pasien} </td>
+		<td>{VPASIEN}</td>
+		<td class="label">{Ward} </td>
+		<td>{VASAL}</td>
+		
+	</tr>
+	<tr>
+		<td class="label">{Room} </td>
+		<td>{VRUANG}</td>
+	</tr>	
+</table>
+<table width="100%" id="mainTable">
+  <thead>
+	<tr>
+        <th>{No}</th>        
+        <th>{Nama}</th>
+        <th>{signa}</th>
+        <th>{signaplus}</th>
+        <th>{dosis}</th>
+        <th>{peringatan}</th>        
+        <th>Jumlah di Print <input type="text" name="jumlah" id="jumlah" size="2" value="1"/>
+		<input type="button" value=" set " name="btn1" id="btn1" onclick="IsiSemua();" />
+		</th>        
+    </tr>
+  </thead>
+  <tbody>-->
+<!-- BEGIN DYNAMIC BLOCK: row -->
+  <!--<tr align="center"> 
+    <td align="center">{VNO}</td>
+    <td align="left" nowrap>{VNAMA}</td>
+    <td align="left" nowrap>{VSIGNA}</td>
+    <td align="left" nowrap>{VSIGNAPLUS}</td>-->
+    <!--td align="left" nowrap>{VDOSIS}</td-->
+    <!--<td align="left" nowrap>{VWARNING}</td>    
+    <td align="right" nowrap width="100">{VPRINT}</td>   
+  </tr>-->
+<!-- END DYNAMIC BLOCK: row -->
+<!--</tbody>
+</table>
+<input type="submit" name="print1" id="print1" value=" Print "/>
+</form>
+</div>-->
+<!-- end print_etiket_preview.html -->

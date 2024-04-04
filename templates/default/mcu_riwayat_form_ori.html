@@ -1,0 +1,223 @@
+<!--start mcu_riwayat_form.html-->
+<h1>{Riwayat_Penyakit}</h1>
+<form name="frm" method="post" action="?mod=mcu&cmd=act_mcu_patient&jenis=riwayat&{SID}">
+	<input name="mpaid" type="hidden" value="{VMPAID}">
+	<input name="mpdid" type="hidden" value="{VMPDID}">
+	<div class="tableTitle" style="margin: 0;">
+		{Keluhan_Sekarang}
+	</div>
+	<table width="100%">
+	<tr>
+		<td>
+			<textarea name="col[0]" cols="50" rows="3" id="col[0]" style="width:100%">{VCOL[0]}</textarea>
+		</td>
+	</tr>
+	</table>
+	<div class="tableTitle" style="margin: 0;">
+		I. {Penyakit_yang_Pernah_Diderita}
+	</div>
+	<table width="100%">
+	<tr>
+		<td class="label">
+			<input name="col[1][0]" type="checkbox" id="col[1][0]" value="checked" {vcol[1][0]}> {Penyakit_Kencing_Manis}
+		</td>
+		<td class="label">
+			<input name="col[2][0]" type="checkbox" id="col[2][0]" value="checked" {vcol[2][0]}> {Penyakit_Darah_Tinggi}
+		</td>
+	</tr>
+	<tr>
+		<td>
+			<textarea name="col[1][2]" id="col[1][2]" cols="50" rows="3" style="width: 100%">{VCOL[1][2]}</textarea>
+		</td>
+		<td>
+			<textarea name="col[2][2]" id="col[2][2]" cols="50" rows="3" style="width: 100%">{VCOL[2][2]}</textarea>
+		</td>
+	</tr>
+	<tr>
+		<td class="label">
+			<input name="col[3][0]" type="checkbox" id="col[3][0]" value="checked" {vcol[3][0]}> {Penyakit_Jantung}
+		</td>
+		<td class="label">
+			<input name="col[4][0]" type="checkbox" id="col[4][0]" value="checked" {vcol[4][0]}> {Penyakit_Paru}
+		</td>
+	</tr>
+	<tr>
+		<td>
+			<textarea name="col[3][2]" id="col[3][2]" cols="50" rows="3" style="width: 100%">{VCOL[3][2]}</textarea>
+		</td>
+		<td>
+			<textarea name="col[4][2]" id="col[4][2]" cols="50" rows="3" style="width: 100%">{VCOL[4][2]}</textarea>
+		</td>
+	</tr>
+	<tr>
+		<td class="label">
+			<input name="col[5][0]" type="checkbox" id="col[5][0]" value="checked" {vcol[5][0]}> {Penyakit_Ginjal}
+		</td>
+		<td class="label">
+			<input name="col[7][0]" type="checkbox" id="col[7][0]" value="checked" {vcol[7][0]}> {Penyakit_Ayan}
+		</td>
+	</tr>
+	<tr>
+		<td>
+			<textarea name="col[5][2]" id="col[5][2]" cols="50" rows="3" style="width: 100%">{VCOL[5][2]}</textarea>
+		</td>
+		<td>
+			<textarea name="col[7][2]" id="col[7][2]" cols="50" rows="3" style="width: 100%">{VCOL[7][2]}</textarea>
+		</td>
+	</tr>
+	<tr>
+		<td class="label">
+			<input name="col[21][0]" type="checkbox" id="col[21][0]" value="checked" {vcol[8][0]}> {Penyakit_Kecelakaan}
+		</td>
+		<td class="label">
+			<input name="col[22][0]" type="checkbox" id="col[22][0]" value="checked" {vcol[8][0]}> {Perawatan}
+		</td>
+	</tr>
+	<tr>
+		<td>
+			<textarea name="col[25][2]" id="col[25][2]" cols="50" rows="3" style="width: 100%">{VCOL[25][2]}</textarea>
+		</td>
+		<td>
+			<textarea name="col[22][2]" id="col[22][2]" cols="50" rows="3" style="width: 100%">{VCOL[22][2]}</textarea>
+		</td>
+	</tr>
+	<tr>
+		<td class="label">
+			<input name="col[23][0]" type="checkbox" id="col[23][0]" value="checked" {vcol[8][0]}> {Prosedur_Bedah}
+		</td>
+		<td class="label">
+			<input name="col[24][0]" type="checkbox" id="col[24][0]" value="checked" {vcol[24][0]} /> {Pengobatan}
+		</td>
+	</tr>
+	<tr>
+		<td>
+			<textarea name="col[23][2]" id="col[23][2]" cols="50" rows="3" style="width: 100%">{VCOL[23][2]}</textarea>
+		</td>
+		<td>
+			<textarea name="col[24][2]" id="col[24][2]" cols="50" rows="3" style="width: 100%">{VCOL[24][2]}</textarea>
+		</td>
+	</tr>
+	<tr>
+		<td class="label">
+			<input name="col[8][0]" type="checkbox" id="col[8][0]" value="checked" {vcol[8][0]}> {Penyakit_Alergi}
+		</td>
+		<td class="label">
+			<input name="col[9][0]" type="checkbox" id="col[9][0]2" value="checked" {vcol[9][0]}> {Lain-Lain}
+		</td>
+	</tr>
+	<tr>
+		<td>
+			<textarea name="col[8][2]" id="col[8][2]" cols="50" rows="3" style="width: 100%">{VCOL[8][2]}</textarea>
+		</td>
+		<td>
+			<textarea name="col[9][1]" cols="50" rows="3" id="col[9][1]" style="width: 100%">{VCOL[9][1]}</textarea>
+		</td>
+	</tr>
+	</table>
+	<div class="tableTitle" style="margin: 0;">
+		II. Penyakit_Keluarga
+	</div>
+	<table width="100%">
+	<tr>
+		<td class="label">
+			{Hipertensi}
+		</td>
+		<td class="label">
+			Diabetes Mellitus
+		</td>
+	</tr>
+	<tr>
+		<td>
+			<textarea name="col[21]" cols="50" style="width: 100%" id="col[21]">{VCOL[21]}</textarea>
+		</td>
+		<td>
+			<textarea name="col[16]" cols="50" style="width: 100%" id="col[16]">{VCOL[16]}</textarea>
+		</td>
+	</tr>
+	<tr>
+		<td class="label">
+			{Penyakit_Jantung}
+		</td>
+		<td class="label">
+			{Ginjal}
+		</td>
+	</tr>
+	<tr>
+		<td>
+			<textarea name="col[17]" cols="50" style="width: 100%" id="col[17]">{VCOL[17]}</textarea>
+		</td>
+		<td>
+			<textarea name="col[18]" cols="50" style="width: 100%" id="col[18]">{VCOL[18]}</textarea>
+		</td>
+	</tr>
+	<tr>
+		<td class="label">
+			{Gangguan_Jiwa}
+		</td>
+		<td class="label">
+			{Lainnya}
+		</td>
+	</tr>
+	<tr>
+		<td>
+			<textarea name="col[19]" cols="50" style="width: 100%" id="col[19]">{VCOL[19]}</textarea>
+		</td>
+		<td>
+			<textarea name="col[20]" cols="50" style="width: 100%" id="col[20]">{VCOL[20]}</textarea>
+		</td>
+	</tr>
+	</table>
+	<div class="tableTitle" style="margin: 0;">
+		 III. {Kebiasaan}
+	</div>
+	<table width="100%">
+	<tr>
+		<td class="label">
+			{Nafsu_Makan}
+		</td>
+		<td class="label">
+			{Minum_Alkohol}
+		</td>
+	</tr>
+	<tr>
+		<td>
+			<textarea name="col[11]" cols="50" style="width: 100%" id="col[11]">{VCOL[11]}</textarea>
+		</td>
+		<td>
+			<textarea name="col[12]" cols="50" style="width: 100%" id="col[12]">{VCOL[12]}</textarea>
+		</td>
+	</tr>
+	<tr>
+		<td class="label">
+			{Merokok}
+		</td>
+		<td class="label">
+			{Olahraga}
+		</td>
+	</tr>
+	<tr>
+		<td>
+			<textarea name="col[13]" cols="50" style="width: 100%" id="col[13]">{VCOL[13]}</textarea>
+		</td>
+		<td>
+			<textarea name="col[14]" cols="50" style="width: 100%" id="col[14]">{VCOL[14]}</textarea>
+		</td>
+	</tr>
+		<tr>
+		<td class="label">
+			{Obat-obatan Diabetes}
+		</td>
+		<td class="label">&nbsp;</td>
+	</tr>
+	<tr>
+		<td>
+			<textarea name="col[15]" cols="50" style="width: 100%" id="col[15]">{VCOL[15]}</textarea>
+		</td>
+		<td>
+			
+		</td>
+	</tr>
+	</table>
+	<input name="button" type="submit" value="{Simpan}">
+	<input name="button3" type="button" onclick="window.close();" value="{Tutup}">
+</form><!--end mcu_riwayat_form.html-->

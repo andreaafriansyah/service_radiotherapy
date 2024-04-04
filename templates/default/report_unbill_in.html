@@ -1,0 +1,72 @@
+<!-- start report_unbill_in.html -->
+<FORM METHOD=POST action="?mod=report_unbill&{SID}" name="login_form">
+  <table width="100%"  align="center"   >
+    <tr> 
+      <td colspan="2" ><img src="images/icon/tindakan.gif" width="27" height="17" align="absmiddle"> 
+        {UNBILL REPORT}</td>
+    </tr>
+    <tr> 
+      <td width="10%">&nbsp;{PERIODA} : &nbsp; </td>
+      <td width="65%"> <select name="d" >{D}
+        </select>
+        / 
+        <select name="m" >{M}
+        </select>
+        / 
+        <select name="y" >{Y}
+        </select> &nbsp; - &nbsp; <select name="d2" >{D2}
+        </select>
+        / 
+        <select name="m2" >{M2}
+        </select>
+        / 
+      <select name="y2" >{Y2}
+        </select>&nbsp;&nbsp;&nbsp;
+		<select name="is_inp" >
+		  <option value="f" {OUT}>{OUTPATIENT}</option>
+		  <option value="t" {IN}>{INPATIENT}</option>
+		</select>
+		&nbsp;&nbsp;&nbsp; 
+	  <input name="login_button" type="submit"  value=" {Tampil} " onClick="document.login_form.login_button.disabled=true;document.login_form.login_button.bgcolor='#ABB4CC';document.login_form.login_button.value='PLEASE WAIT ....';document.login_form.submit();"></td>
+    </tr>
+  </table>
+</FORM>
+<br>
+<table width="100%"  align="center"   >
+    <tr> 
+      <td width="65%" align="center">{RS NAME}<br />
+        {RS ADDRESS}, {RS CITY}<br />
+        {RS PHONE}<br />
+        <br />
+        UNBILL {TIPE} REPORT </td>
+    </tr>
+  </table>
+<br>
+<table width="100%"  align="center"   >
+  <tr>
+    <td width="7%" align="center" >{MRN}</td>
+    <td width="25%" align="center" >{NAME}</td>
+    <td width="15%" align="center" >{ADM DATE} / {TIME}</td>
+    <td width="25%" align="center" >{CORP CODE} </td>
+    <td width="15%" align="center" >{WARD}</td>
+    <td align="center" >{TOTAL}</td>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+    <td align="center">{MRN}</td>
+    <td>{NAME}</td>
+    <td align="center">{ADM DATE}</td>
+    <td>{CORP CODE} </td>
+    <td>{WARD}</td>
+    <td align="right">{TOTAL}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  <tr>
+    <td colspan="5" align="right">{TOTAL} &nbsp;&nbsp;&nbsp;</td>
+    <td align="right">{VTOTAL}</td>
+  </tr>
+</table>
+<br><br>
+<input type="button" value = "{Tutup}" onClick="JavaScript:window.close();"  >
+&nbsp;{SAVE_TO_EXCEL}
+<!-- end report_unbill_in.html -->

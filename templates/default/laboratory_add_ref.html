@@ -1,0 +1,101 @@
+<!-- start laboratory_add_ref.html -->
+<script type="text/javascript">
+    function check_umur()
+    {
+        hari1 = parseInt($('select[name="days1"]').val()) + (parseInt($('select[name="month1"]').val()) * 31) + (parseInt($('select[name="year1"]').val()) * 365);
+        hari2 = parseInt($('select[name="days2"]').val()) + (parseInt($('select[name="month2"]').val()) * 31) + (parseInt($('select[name="year2"]').val()) * 365);
+        if(hari1 >= hari2)
+        {
+            alert("Hari DARI UMUR tidak boleh lebih besar/sama dari SAMPAI UMUR");
+            return false;   
+        }
+        return true;
+    }
+</script>
+<div class="general-container">
+
+    <form class="forms" name="frm_main" action="?mod=laboratory_nilai_referensi_add_act&mode={mode}&lpnid={vlpnid}&{SID}" method="post" enctype="multipart/form-data" onsubmit="return check_umur()">
+        <header>
+            <div class="search-toggle">{VDATE}</div>
+            Tambah Nilai Rujukan
+        </header>
+        <input type="hidden" name="mode" value="{mode}">
+        <style>
+            #agesel select { float: left; width: 18%; text-align: center; margin-right: 2px; }
+            #agesel .prepend { padding: 5px 10px; }
+        </style>
+        <div class="padding-10 form-bg">
+            <fieldset class="fth">
+                <div>
+                    <label>{PARAMETER}</label>
+                    {VPARAMETER}
+                </div>
+            </fieldset>
+            <fieldset class="egt">
+                <div>
+                    <label><!-- {JKEL} -->J.Kelamin</label>
+                    {vjkel}
+                </div>
+            </fieldset>
+            <fieldset class="thd">
+                <div id="agesel">
+                    <label class="float-fix">{FROM_AGE}</label>
+                    <span class="float prepend">Hari</span>{ODAYS}<span class="float prepend">Bulan</span>{OMONTH}<span class="float prepend">Tahun</span>{OYEARS}
+                </div>
+            </fieldset>
+            <fieldset class="thd">
+                <div id="agesel">
+                    <label class="float-fix">{TO_AGE}</label>
+                    <span class="float prepend">Hari</span>{ODAYS2}<span class="float prepend">Bulan</span>{OMONTH2}<span class="float prepend">Tahun</span>{OYEARS2}
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{MIN}</label>
+                    <input type="text" name="min" value="{MINVAL}"  />
+                </div>
+                <div>
+                    <label>{MAX}</label>
+                    <input type="text" name="max" value="{MAXVAL}" />
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>Nilai Normal Text</label>
+                    <input type="text" name="nnormal_txt" id="nnormal_txt" value="{VNREF_TEXT}">
+                </div>
+                <div>
+                    <label>{Hasil}</label>
+                    <input name="nreff" type="text" id="nreff" size="40" value="{VREFF}" />
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{Nilai Normal}</label>
+                    <span>
+                        <input type="radio" name="nradreff" id="nradreff" value="0" {SELRAD0} /> Normal
+                        <input type="radio" name="nradreff" id="nradreff" value="1" {SELRAD1} /> {Negatif}
+                        <input type="radio" name="nradreff" id="nradreff" value="2" {SELRAD2} /> {Positif}                        
+                    </span>
+                </div>
+                <div>
+                    <label>&nbsp;</label>
+                    <span>
+                        <input type="radio" name="nradreff" id="nradreff" value="5" {SELRAD5} /> Normal
+                        <input type="radio" name="nradreff" id="nradreff" value="3" {SELRAD3} /> {Reaktif}
+                        <input type="radio" name="nradreff" id="nradreff" value="4" {SELRAD4} /> Non {Reaktif}
+                    </span>
+                </div>
+            </fieldset>            
+            <fieldset class="fth">
+                <div>
+                    <label>{DESCRIPTION}</label>
+                    <textarea type="text" name="note">{vnote}</textarea>
+                </div>
+            </fieldset>            
+        </div>
+        <footer><input class="btn btn-primary" name="kirim" type="submit" id="kirim"  value="{SUBMIT}"></footer>
+    </form>
+
+</div>
+<!-- end laboratory_add_ref.html-->

@@ -1,0 +1,510 @@
+<!-- START: edit_tindakan.html -->
+
+<script type="text/javascript">
+    var show_coa = "{SHOW_COA}";
+
+    function show_hide_coa ()
+    {
+        if ($('#show_coa').attr('checked') == 'checked') 
+            $('.mycoa').css('display', '');
+        else
+            $('.mycoa').css('display','none');
+    }
+
+    function post_form ()
+    {
+        // custom coa hrs ke isi semua!
+        var cek = 0;
+        var nocek = 0;
+        var myok = true;
+
+        $('.mycoa select').each(function (item)
+        {
+            if ($(this).val() == '' && cek > 0)
+            {
+                alert('Please select/unselect all coa settings!');
+                $(this).focus();
+                myok = false;
+                return false;
+            }
+
+            if ($(this).val() != '') cek = cek + 1;
+            else nocek = nocek + 1;
+        });
+
+        if (nocek > 0 && cek > 0)
+        {
+            alert('Please select/unselect all coa settings!');
+            myok = false;
+        }
+
+        if (myok)
+        {
+            if (confirm('Update ?')) 
+                return true;
+        }
+
+        return false;
+    }
+
+    $(document).ready(function ()
+    {
+        if (show_coa == 'yes')
+        {
+            $('.mycoa').css('display', '');
+            $('#show_coa').attr('checked', 'checked');
+        }
+
+        $('#myform').submit(function (event)
+        {
+            if (post_form() == false)
+                event.preventDefault();
+        });
+    });
+
+    function addItem (mapid, kode_alat, nama_alat, nomor_alat)
+    {
+        var tblList     = document.getElementById("listAlat");
+        var tblBody     = tblList.tBodies[0];
+        var lastRow     = tblBody.rows.length;
+        var row         = tblBody.insertRow(lastRow);
+
+        var newCell       = row.insertCell(0);
+        newCell.align     = "center";
+        newCell.innerHTML = lastRow + 1;
+
+        var newCell       = row.insertCell(1);
+        newCell.align     = "center";
+        newCell.innerHTML = kode_alat + "<input type='hidden' name='mapid[]' id='mapid[]' value='"+mapid+"' /><input type='hidden' name='kode_alat[]' id='kode_alat[]' value='"+kode_alat+"' />";
+
+        var newCell       = row.insertCell(2);
+        newCell.innerHTML = nama_alat;
+
+        var newCell       = row.insertCell(3);
+        newCell.align     = "center";
+        newCell.innerHTML = nomor_alat;
+
+        var newCell       = row.insertCell(4);
+        newCell.align     = "center";
+        newCell.innerHTML = "<img src='images/mark1.gif' style='cursor: pointer; border: none;' onclick='removeItem("+lastRow+", this);' title='Remove item' />";
+
+        document.getElementById('cari_alat').value = '';
+    }
+
+    function removeItem (id, objek)
+    {
+        var tblList = document.getElementById("listAlat");
+        var tblBody = tblList.tBodies[0];
+
+        tblBody.deleteRow(id);
+        updateIndex();
+    }
+
+    function updateIndex ()
+    {
+        var tblList   = document.getElementById("listAlat");
+        var tblBody   = tblList.tBodies[0];
+        var mapid     = document.getElementsByName('mapid[]');
+        var kode_alat = document.getElementsByName('kode_alat[]');
+
+        for (var i = 0; i < tblBody.rows.length; i++)
+        {
+            tblBody.rows[i].cells[0].innerHTML = i + 1;
+            tblBody.rows[i].cells[1].innerHTML = kode_alat[i].value + "<input type='hidden' name='mapid[]' id='mapid[]' value='"+mapid[i].value+"' /><input type='hidden' name='kode_alat[]' id='kode_alat[]' value='"+kode_alat[i].value+"' />";
+            tblBody.rows[i].cells[3].innerHTML = "<img src='images/mark1.gif' style='cursor: pointer; border: none;' onclick='removeItem("+i+", this);' title='Remove item' />";
+        }
+    }
+
+function check_name(myform)
+{
+  var tdkname = document.getElementById('tindakan').value;
+  var tdkname_old = '{VTINDAKAN}';
+  if (tdkname == tdkname_old) {
+    myform.submit();
+  }else{
+    $.ajax({
+          type: "POST",
+          url: "?mod=poly_nh&cmd=cek_name_tdk&{MYSID}",
+          data: { tdkname: tdkname},
+          dataType: "json",
+          success: function(data) {
+              if(data==1){
+                  myform.submit();
+              }else{
+                  alert('Nama tindakan double ! proses tidak dapat dilanjutkan !');
+                  return false;
+              }
+          },
+           async:false
+      });
+  }
+}
+
+function show_tooltip(tipe)
+{
+    $("#legend1").slideToggle();
+    if (tipe==1) {
+        document.getElementById('notif').innerHTML = 'Bila dipilih "Ya", Nama Dokter akan menjadi wajib isi ketika akan digunakan, dan juga akan menampilkan nama dokter pada printout bill kasir';
+    }else if (tipe==2) {
+        document.getElementById('notif').innerHTML = 'Autocharge hanya berlaku jika pada General Setup konfigurasi untuk "Gunakan tindakan yang otomatis ditagih saat pendaftaran?" bernilai <b>t</b> (TRUE)';
+    }else if (tipe==3) {
+        document.getElementById('notif').innerHTML = 'Tindakan akan dianggap tindakan Konsul, mungkin berpengaruh pada beberapa laporan atau perhitungan jasa medis bila ada kustomisasi atas penanda tindakan konsultasi ini';
+    }else if (tipe==4) {
+        document.getElementById('notif').innerHTML = 'Tindakan akan dianggap tindakan Vaksin, mungkin berpengaruh pada beberapa laporan atau perhitungan jasa medis bila ada kustomisasi atas penanda tindakan Vaksin ini';
+    }else if (tipe==5) {
+        document.getElementById('notif').innerHTML = 'Berpengaruh kepada perhitungan nilai pajak dokter yang ada pada halaman AP Dokter Payment';
+    }
+}
+</script>
+
+<style type="text/css">
+    .alert-warning {
+        border-color: #dfb56c;
+        color: #826430;
+        background-color: #efe1b3;
+    }
+
+    .alert {
+        margin-bottom: 20px;
+        margin-top: 0;
+        color: #675100;
+        border-width: 0;
+        border-left-width: 5px;
+        padding: 10px;
+        border-radius: 0;
+        -webkit-border-radius: 0;
+        -moz-border-radius: 0;
+    }
+
+    #legend1 {
+        display: none;
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        width: 100%;
+        z-index: 100000;
+    }
+</style>
+<div id="legend1" style="display: none;">
+    <div class="legend-container">
+        <table width="100%" class="typ2">
+            <tbody>
+                <tr>
+                    <td>
+                        <div class="alert alert-warning" style="text-align: justify;">
+                          <strong><i class="fa fa-info-circle"></i> Penjelasan Fitur : </strong>
+                          <br>
+                          <br>
+                          <p id="notif"></p>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<form id="myform" name="myform" method="POST" action="?mod=act_edit_tindakan" class="forms">
+    <input name="fgid" type="hidden" value="{FGID}" />
+    <input name="ttid" type="hidden" value="{TTID}" />
+    <input name="tiid" type="hidden" value="{TIID}" />
+    <input name="did" type="hidden" value="{DID}" />
+
+    <header>
+        <div class="search-toggle"></div>
+
+        {TITLE}
+    </header>
+
+    <div class="form-bg padding-10">
+        <fieldset class="thd">
+            <div>
+                <label>{Kode}</label>
+                <input type="text" name="kode" value="{VKODE}" />
+            </div>
+        </fieldset>
+
+        <fieldset class="thd">
+            <div>
+                <label>{Tindakan}</label>
+                <input type="text" name="tindakan" id="tindakan" value="{VTINDAKAN}" />
+            </div>
+        </fieldset>
+
+        <fieldset class="thd">
+            <div>
+                <label>{Tindakan Ditagihan}</label>
+                <input type="text" name="tindakan_tagih" value="{VTINDAKBILL}" />
+            </div>
+        </fieldset>
+
+        <fieldset class="fth">
+            <div>
+                <label>{Butuh Dokter} <a style="font-size: 8pt;" class="fas fa-question-circle" onclick="show_tooltip(1);"></a></label>
+                <select name="is_dokter" onchange="is_dokter(this, frm.share_dok{NO}, frm.share_rs{NO});">
+                    <option value="t" {SELECT_T}>{ya}</option>
+                    <option value="f" {SELECT_F}>{tidak}</option>
+                </select>
+            </div>
+        </fieldset>
+
+        <fieldset class="trd">
+            <div>
+                <label>{autocharge} * <a style="font-size: 8pt;" class="fas fa-question-circle" onclick="show_tooltip(2);"></a></label>
+                <span>
+                    <input type="checkbox" name="autocharge" id="autocharge" value="true" {VALCHKAUTO} />&nbsp;{autocharge}<br />
+                </span>
+            </div>
+        </fieldset>
+
+        <fieldset class="fot">
+            <div>
+                <label>{Konsul} <a style="font-size: 8pt;" class="fas fa-question-circle" onclick="show_tooltip(3);"></a></label>
+                <span>
+                    <input type="checkbox" name="konsul" id="konsul" value="true" {VALCHK} />&nbsp;{adalah Konsultasi}
+                </span>
+            </div>
+        </fieldset>
+
+        <fieldset class="fot">
+            <div>
+                <label>{{Vaksin}} <a style="font-size: 8pt;" class="fas fa-question-circle" onclick="show_tooltip(4);"></a></label>
+                <span>
+                    <input type="checkbox" name="vaksin" id="vaksin" value="true" {VALCHKX} />&nbsp;Adalah Vaksin
+                </span>
+            </div>
+        </fieldset>
+
+        <fieldset class="fth">
+            <div>
+                <label>** {JMLJIKAPAKET}</label>
+                <span>
+                    <input type="text" name="jml_tdk" value="{JML_TDK}" /><br />
+                    ** Default jumlah tindakan dalam satu paket (untuk Hemodialisa dan Rehab Medis)
+                </span>
+            </div>
+        </fieldset>
+
+        <fieldset class="fot">
+            <div>
+                <label>{{Hitung Gross Jasa Dokter}} <a style="font-size: 8pt;" class="fas fa-question-circle" onclick="show_tooltip(5);"></a></label>
+                <span>
+                    <input type="checkbox" name="is_gross_net" id="is_gross_net" value="true" {VCHKGROSSNET} />
+                    Gross dihitung hanya dari jasa dokter
+                </span>
+            </div>
+        </fieldset>
+
+        <fieldset class="fot">
+            <div>
+                <label>{{Packet Expired}}</label>
+                <input type="text" name="packet_expired" id="packet_expired" value="{packet_expired}" /> Hari
+                <span>{{Untuk kebutuhan Rehab Medik}}</span>
+            </div>
+        </fieldset>
+
+        <fieldset class="fot" style="display:{VDISREHAB};">
+            <div>
+                <label>{{Jumlah Tindakan}}</label>
+                <input type="text" name="jml_tdk_rehab" id="jml_tdk_rehab" value="{jml_tdk_rehab}" />
+            </div>
+        </fieldset>
+
+	<fieldset class="fot">
+            <div>
+                <label>{{Tindakan Anastesi dari tindakan}}</label>
+                {cbTreat}
+                <span>{{Untuk kebutuhan penunjang lainnya jika membutuhkan dr anastesi}}</span>
+            </div>
+        </fieldset>
+
+        <!-- BEGIN DYNAMIC BLOCK: alat_penunjang -->
+        <input type="hidden" name="maptid" value="{VMAPTID}" />
+
+        <fieldset class="fth">
+            <div>
+                <label>{{Menggunakan Alat}}</label>
+                <span>
+                    <input type="radio" name="is_use_equip" id="is_use_equip_t" value="t" {CHK_USE_EQUIP_T} /> Ya&nbsp;
+                    <input type="radio" name="is_use_equip" id="is_use_equip_f" value="f" {CHK_USE_EQUIP_F} /> Tidak
+                </span>
+            </div>
+        </fieldset>
+
+        <fieldset class="fth" id="div_alat">
+            <div>
+                <label>{{Cari Alat}}</label>
+                <input type="text" name="cari_alat" id="cari_alat" />
+            </div>
+        </fieldset>
+
+        <table width="100%" class="typ1 strp" id="listAlat">
+            <thead>
+                <tr>
+                    <th>No</th>
+                    <th>{{Kode Alat}}</th>
+                    <th>{{Nama Alat}}</th>
+                    <th>{{Nomor Alat}}</th>
+                    <th>&nbsp;</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+        <!-- END DYNAMIC BLOCK: alat_penunjang -->
+    </div>
+
+    <table width="100%"    >
+        <tr>
+          <td class="label" width="35%">Custom COA </td>
+          <td><label> <input type="checkbox" name="show_coa" id="show_coa" onClick="show_hide_coa();" value="yes" /> Ya</label></td>
+        </tr>
+        <tr class="mycoa" style="display:none">
+          <td class="label">{COAIDIN}</td>
+          <td >{VCOAIDIN}</td>
+        </tr>
+        <tr class="mycoa" style="display:none">
+          <td class="label">{COAIDOUT}</td>
+          <td >{VCOAIDOUT}</td>
+        </tr>
+        <tr class="mycoa" style="display:none">
+          <td class="label">{COACOSTINP}</td>
+          <td >{VCOACOSTINP}</td>
+        </tr>
+        <tr class="mycoa" style="display:none">
+          <td class="label">{COACOSTOUT}</td>
+          <td >{VCOACOST}</td>
+        </tr>
+        <tr class="mycoa" style="display:none">
+          <td class="label">{COAPROV}</td>
+          <td >{VCOAPROV}</td>
+        </tr>
+        <tr class="mycoa" style="display:none">
+          <td class="label">{COAJPIN}</td>
+          <td>{VCOAJPIN}</td>
+        </tr>
+        <tr class="mycoa" style="display:none">
+          <td class="label">{COAJPOUT}</td>
+          <td>{VCOAJPOUT}</td>
+        </tr>
+        <tr class="mycoa" style="display:none">
+          <td class="label">{COABAHPIN}</td>
+          <td>{VCOABAHPIN}</td>
+        </tr>
+        <tr class="mycoa" style="display:none">
+          <td class="label">{COABAHPOUT}</td>
+          <td>{VCOABAHPOUT}</td>
+        </tr>
+        <tr class="mycoa" style="display:none">
+          <td class="label">{COAOTHERIN}</td>
+          <td>{VCOAOTHERIN}</td>
+        </tr>
+        <tr class="mycoa" style="display:none">
+          <td class="label">{COAOTHEROUT}</td>
+          <td>{VCOAOTHEROUT}</td>
+        </tr>
+        <tr class="mycoa" style="display:none">
+          <td class="label">{COADOCTORIN}</td>
+          <td>{VCOADOCTORIN}</td>
+        </tr>
+        <tr class="mycoa" style="display:none">
+          <td class="label">{COADOCTOROUT}</td>
+          <td>{VCOADOCTOROUT}</td>
+        </tr>
+    </table>
+
+    <table width="100%"    >
+        <tr>
+          <td class="label" width="35%">Custom POS Rugi Laba </td>
+          <td><label> <input type="checkbox" name="is_custom_pos" id="is_custom_pos" value='t' {check}> Ya</label></td>
+        </tr>
+        <tr class="hideme">
+          <td class="label">POS Rugi Laba Tindakan Medik</td>
+          <td>{cb_tindakan_medik}</td>
+        </tr>
+        <tr class="hideme">
+          <td class="label">POS Rugi Laba Tindakan Keperawatan</td>
+          <td>{cb_tindakan_perawat}</td>
+        </tr>
+        <tr class="hideme">
+          <td class="label">POS Rugi Laba BHP</td>
+          <td>{cb_bhp}</td>
+        </tr>
+    </table>
+
+    <footer>
+        <!-- <input class="btn btn-primary" type="submit" name="submit" value="{Edit}" /> -->
+        <input class="btn btn-primary" type="button" name="button" value="Edit" onclick="check_name(document.forms['myform'])" > 
+        <input class="btn btn-default" type="button" name="close" value="{Batal}" onclick="window.close();" />
+    </footer>
+</form>
+
+<script type="text/javascript">
+    <!-- BEGIN DYNAMIC BLOCK: alat_list -->
+    /*addItem('{VMAPID}', '{VKODE_ALAT}', '{VNAMA_ALAT}', '{VNOMOR_ALAT}');*/
+    <!-- END DYNAMIC BLOCK: alat_list -->
+
+    $(document).ready(function()
+    {
+        $("#cari_alat").autocomplete("?mod=masterdata_ruprak_nh&cmd=searchAlat&type_alat={VMAPTID}",
+        {
+            minChars: 2,
+            width: 350,
+            mustMatch: true
+        });
+
+        $( "input:radio[name=is_use_equip]" ).change(function ()
+        {
+            showAlat();
+        });
+
+        showAlat();
+
+        if($('#is_custom_pos').attr('checked'))
+            $('.hideme').show();
+        else
+            $('.hideme').hide();
+
+        $('#is_custom_pos').change(function(){
+            $('.hideme').toggle();    
+        });
+    });
+
+    $("#cari_alat").result(function(event, data, formatted)
+    {
+        if (data)
+        {
+            var mapid = data[1];
+            var mapidList = document.getElementsByName('mapid[]');
+
+            for (var i = 0; i < mapidList.length; i++)
+            {
+                if (mapid == mapidList[i].value)
+                {
+                    alert('Alat '+data[0]+' telah berada dilist !');
+                    return false;
+                }
+            }
+
+            addItem(data[1], data[2], data[0], data[3]);
+        }
+    });
+
+    function showAlat ()
+    {
+        var nilai = $('input:radio[name=is_use_equip]:checked').val();
+
+        if (nilai == 't')
+        {
+            $('#listAlat').show();
+            $('#div_alat').show();
+        }
+        else
+        {
+            $('#listAlat').hide();
+            $('#div_alat').hide();
+        }
+    }
+</script>
+
+<!-- END: edit_tindakan.html -->

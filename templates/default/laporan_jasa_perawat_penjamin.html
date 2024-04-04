@@ -1,0 +1,192 @@
+<!-- START: laporan_jasa_perawat_penjamin.html -->
+<link rel="stylesheet" href="templates/v5/js/plugin/select2/css/select2.min.css">
+<script src="templates/v5/js/plugin/select2/js/select2.min.js"></script>
+<style type="text/css">
+
+        form fieldset div span{
+                padding: 0px 0 ;
+                margin:0px 0 ;
+        }
+
+        .select2-container--default .select2-selection--single{
+                padding-left: 5px !important;
+        }
+
+        .select2-results{
+                font-size: 80%;
+        }
+
+</style>
+<script type="text/javascript">
+  function print_xls (frm, type)
+  {
+    $link = "printnew.php?mod=finance_ap_noheader&cmd=laporan_jasa_perawat_penjamin";
+    $link += "&tgl1="+frm.tgl1.value;
+    $link += "&tgl2="+frm.tgl2.value;
+    $link += "&bphid="+frm.bphid.value;
+    $link += "&namatdk="+frm.namatdk.value;
+    $link += "&reg_type="+frm.reg_type.value;
+    $link += "&did="+frm.did.value;
+    $link += "&hcid="+frm.hcid.value;
+
+    if (frm.is_paket.checked == true)
+      $link += "&is_paket="+frm.is_paket.value;
+
+    if (type == 0)
+    {
+      $link += "&is_excel=yes";
+      window.location.replace($link);
+    }
+    else
+    {
+      $link += "&is_print=yes";
+      popFullScreen($link);
+    };
+  }
+  $(document).ready(function(){
+
+    $("select[name='did']").select2();
+    $("select[name='hcid']").select2();
+
+    $("select[name='did']").change(function(){
+      showClass($(this).val());
+    });
+
+    showClass('{VDID}');
+  });
+
+  function showClass(did){
+    if ( did != 5 ) {
+      $("fieldset[id='combo_class']").css('display','none');
+      $("select[name='hcid']").val('');
+    }else{
+      $("fieldset[id='combo_class']").css('display','');
+    }
+  }
+</script>
+
+<form name="frm" id="frm" method="post" action="?mod=finance_ap&cmd=laporan_jasa_perawat_penjamin&{SID}" class="forms">
+  <header>
+        <div class="search-toggle"></div>
+
+        {TITLE}
+    </header>
+
+    <div class="form-bg padding-10">
+        <fieldset class="thd">
+            <div>
+                <label class="float-fix">{PERIODE}</label>
+                <input class="float" style="width: 32%; text-align: center;" type="text" name="tgl1" value="{TGL1}" readonly="" />
+                <span class="float append fas fa-calendar-alt" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+                <span class="float" style="margin: 0 5px;">S/D</span>
+                <input class="float" style="width: 32%; text-align: center;" type="text" name="tgl2" value="{TGL2}" readonly="" />
+                <span class="float append fas fa-calendar-alt" onclick="return showCalendar('tgl2', 'dd-mm-y')"></span>
+            </div>
+        </fieldset>
+
+        <fieldset class="thd">
+            <div>
+                <label>{TIPETDK}</label>
+                {CBTIPETDK}
+            </div>
+        </fieldset>
+
+        <fieldset class="thd">
+            <div>
+                <label>{NAMATDK}</label>
+                <input type="text" id="namatdk" name="namatdk" value="{VNAMATDK}" />
+            </div>
+        </fieldset>
+
+        <fieldset class="thd">
+            <div>
+                <label>{TYPEREG}</label>
+                {CBREG}
+            </div>
+        </fieldset>
+
+        <fieldset class="nin">
+            <div>
+                <label>{PAKET}</label>
+                <input type="checkbox" name="is_paket" id="is_paket" value="t" {CHKPAKET} /> {YA}
+            </div>
+        </fieldset>
+        <fieldset class="fth">
+            <div>
+                <label>Department/Poli</label>
+                {VCB_DEPT}
+            </div>
+        </fieldset>
+        <fieldset class="fth" id="combo_class">
+            <div>
+                <label>Kelas</label>
+                {VCB_CLASS}
+            </div>
+        </fieldset>
+    </div>
+
+    <footer>
+        <input class="btn btn-primary" type="submit" name="cari" value="{SEARCH}" />
+    <input class="btn btn-default" type="button" name="xls" id="xls" value="{XLS}" onclick="print_xls(this.form, 0)" />
+    <input class="btn btn-default" type="button" name="print" id="print" value="{PRINT}" onclick="print_xls(this.form, 1)" />
+    </footer>
+</form>
+
+<table width="100%" class="typ1 strp">
+  <thead>
+    <tr>
+          <th width="3%">{NO}</th>
+          <th width="10%">{TGLBILL}</th>
+					<th width="10%">{TGLAR}</th>
+          <th width="3%">{NOREG}</th>
+          <th width="3%">{NORM}</th>
+          <th width="15%">{NAMAPAS}</th>
+          <th>{{Nama Perawat}}</th>
+          <th width="15%">{DESC}</th>
+          <th width="15%">Ruangan/Poli</th>
+          <th width="10%">Komponen</th>
+          <th width="10%">Tipe Penjamin</th>
+          <th width="4%">{TYPEREG}</th>
+          <th width="5%">{GROSS}</th>
+          <th width="5%">{DISC}</th>
+          <th width="5%">{JP}</th>
+					<th>Total Bill</th>
+					<th>Total AR</th>
+      </tr>
+  </thead>
+  <tbody>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr {VLEGEND}>
+      <td align="center">{VNO}</td>
+          <td align="center">{VTGLBILL}</td>
+					<td align="center">{VTGLAR}</td>
+          <td align="center">{VNOREG}</td>
+          <td align="center">{VNORM}</td>
+          <td>{VNAMAPAS}</td>
+    			<td>{VNAMAPER}</td>
+          <td>{VDESC}</td>
+          <td>{VRUANGAN}</td>
+          <td>{VHEADER}</td>
+          <td align="center">{VTIPE}</td>
+          <td align="center">{VTYPEREG}</td>
+          <td align="right">{VGROSS}</td>
+      		<td align="right">{VDISC}</td>
+          <td align="right">{VJP}</td>
+					<td align="right">{VBILL}</td>
+          <td align="right">{VAR}</td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+  </tbody>
+  <tfoot>
+    <tr>
+        <td colspan="12" align="right"><b>{TOTAL}</b></td>
+        <td align="right"><b>{VTOTGROSS}</b></td>
+      	<td align="right"><b>{VTOTDISC}</b></td>
+        <td align="right"><b>{VTOTJP}</b></td>
+				<td align="right"><b></b></td>
+				<td align="right"><b></b></td>
+    </tr>
+  </tfoot>
+</table>
+
+<!-- END: laporan_jasa_perawat_penjamin.html -->

@@ -1,0 +1,77 @@
+<!-- start crm.reminder_registration.html -->
+
+<script language="JavaScript">
+
+function check_input(frm)
+{
+	if ((!checkBlank(frm.qty))) return false;
+	if (frm.detail_id == 0) 
+	 {
+	 	alert('detail not yet define');
+	 	return false;
+	 }	
+	
+	document.forms['add_detail'].simpan.value = "y"; 
+	return true;
+}
+
+function set_parameter_detail(detail_id,nama_detail)
+{
+	
+	document.forms['add_detail'].detail_id.value = detail_id; 
+	document.forms['add_detail'].nama_detail.value = nama_detail; 
+	document.forms['add_detail'].simpan.value = 'y'; 
+	return true;
+}
+
+</script>
+
+<form name="add_detail" method=post action="?" onSubmit="return check_input(this)">
+<input type="hidden" name="mod" value="package">
+<input type="hidden" name="cmd" value="paket_add_detail">
+<input type="hidden" name="paket_id" value={VPAKET_ID}>
+<input type="hidden" name="detail_id" value=0>
+<input type="hidden" name="jenis" value={jenis}>
+<input type="hidden" name="simpan" value="n">
+
+<table width="70%"  align="center"   >
+    <tr> 
+        <td align="center">
+        <font size="4"> ADD {DETAIL}</font> 
+        </td> 
+    </tr>
+</table>	
+
+<font size="4">
+
+<table width="70%" align="center"     >
+	<tr>
+		<td width="20%">&nbsp; {DETAIL} Name </td>
+		<td> : <a href="#" Onclick="NewWindow('?mod=package_noheader&cmd=paket_pilih_detail&jenis={jenis}&detail={DETAIL}&{SID}','Pilih Detail',700,550,'yes');return false;"><img src="images/icon/pilih.png" alt="Pilih Detail" width="24"  align="absmiddle" />	</a> <input type="text" size="90" maxlength="200" name="nama_detail"  value="{DETAIL_NAME}"> </td>
+    <!--<td> : <a href="#" Onclick="window.open('?mod=package_popup&cmd=paket_pilih_detail&jenis={jenis}&detail={DETAIL}&{SID}','Pilih Detail','width=550,height=600,scrollbars=1')	"><img src="images/icon/pilih.png" alt="Pilih Detail" width="24"  align="absmiddle" />	</a> <input type="text" size="90" maxlength="200" name="nama_detail"  value="{DETAIL_NAME}"> </td>-->
+    
+	</tr>
+	<tr>
+		<td width="20%">&nbsp; Qty </td>
+		<td> : <input type="text" size="90" maxlength="200" name="qty"  value=""> </td>
+	</tr>	 		 	
+</table>
+
+<!--SETTING TOMBOL -->
+<table width="100" align="center"   >
+	<tr>
+		<td width="50%" align="center"><INPUT TYPE="image" SRC="images/icon/ok.png" WIDTH="24"  ALT="Save Package" onclick="check_input"></td>
+		<td width="50%" align="center"><a href="?mod=package&cmd=display_paket_detail&paket_id={VPAKET_ID}&{SID}"> <image src="images/icon/cancel.png"  title="Add Package"></a></td>
+	</tr>
+	
+	<tr>
+		<td width="50%" align="center">SAVE</td>
+		<td width="50%" align="center">CANCEL</td>
+	</tr>	 		 	
+</table>
+
+</font>
+
+	
+</form>
+<!-- END crm.reminder_registration.html -->

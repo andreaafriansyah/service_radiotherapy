@@ -1,0 +1,46 @@
+<!-- start advance_settlement_report -->
+<script src="images/calendar2.js" type=text/javascript></script>
+<script src="images/calendar2-en.js" type=text/javascript></script>
+<script src="images/calendar2-start.js" type=text/javascript></script>
+
+<!-- <h2>Advance Settlement Report <font size=1>As Per {sdate} until {edate}</font></h2> -->
+<h2>Advance Settlement Report <font size=1>As Per until {edate}</font></h2>
+
+<script language="javascript">
+function just_reload()
+{
+	frm.action = frm.action + '&reload=t';
+	frm.submit();
+}
+</script>
+<br /><br />
+<div id="tableOut"></div>
+<br /><br />
+<div id="tableIn">
+	<table width="100%" >
+	<thead>
+		<tr>
+			<th width="4%">NO</th>
+			<th width="22%">{{NAMA PENGAJU}}</th>
+			<th width="22%">{{SALDO AWAL}}</th>
+			<th width="22%">{{SETTLEMENT}}</th>
+			<th width="15%">{{SALDO AKHIR}}</th>
+	 	</tr>
+ 	</thead>
+ 	<tbody>
+ 		<!-- BEGIN DYNAMIC BLOCK: row -->
+
+		<tr class="">
+			<td align="center">{no}</td>
+			<td align="{align_pengaju}" nowrap="nowrap">{vpengaju}</td>
+			<td align="right" nowrap>{saldoawal}</td>
+			<td align="right" nowrap>{myamount}</td>
+			<td align="right" nowrap>{saldo}</td>
+	 	</tr>
+	
+		<!-- END DYNAMIC BLOCK: row -->
+	</tbody>
+</table>	
+</div>
+<!-- end advance_settlement_report -->
+

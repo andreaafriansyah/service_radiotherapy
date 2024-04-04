@@ -1,0 +1,265 @@
+<script src="assets/jquery_select2/select2.full.min.js"></script>
+<script src="assets/jquery_select2/select2-dropdownPosition.js"></script>
+<link rel="stylesheet" href="assets/jquery_select2/select2.css">
+<style type="text/css">
+	.select2-container {
+		width: 100% !important;
+	}
+	form fieldset div span {
+		padding: 0px 0;
+		margin:0px 0;
+	}
+
+	.select2-container--default .select2-selection--single {
+		padding-left: 5px !important;
+	}
+	.select2-results {
+		font-size: 80%;
+	}
+</style>
+<script src="assets/scripts/jquery.maskedinput.js" type="text/javascript"></script>
+<script type="text/javascript">
+	jQuery(function($) {
+		$(".mytime").mask("99:99");
+	});
+
+	function getDataRegistrasi(regpid) {
+		$.confirm({
+			...confirmStyle,
+			title: '{{Harap Tunggu}}',
+			content: function() {
+				var self = this;
+				return $.ajax({
+					url: 'index.php?mod=mutu_nh&cmd=getDataRegistrasi',
+					data: { regpid },
+					type: 'get',
+					dataType: 'json',
+				}).done(function (res) {
+					self.close();
+					console.log(res);
+					setupDataRegistrasi(res.data);
+				}).fail(function (res) {
+					self.close();
+					return talert('Something wrong while retrieving the data!');
+				});
+			},
+		});
+	}
+
+	function setupDataRegistrasi(data) {
+		console.log(data?.current_dept_nr);
+		$('[for="data0"]').html(data?.no_reg);
+		$('#reset-regpid').show();
+		$('#data0').hide();
+		$('#data1').val(data?.name_real);
+		$('#data2').val(data?.norm);
+		$('#data3').val(data?.umur);
+		$('#data4').val(data?.sex);
+		$('#data5').val(data?.dept);
+		$('.inpatient').toggle((data?.is_inpatient == 't'));
+		$('#data6').val(data?.room_bed);
+		$('#data7').val(data?.doctor_name);
+		console.log(data?.doctor_name);
+
+		$('#data5, #data6, #data7, #data10').select2({
+			dropdownPosition: 'below',
+		});
+	}
+
+    $(document).ready(function() {
+        $("#data0").autocomplete("?mod=mutu_nh&cmd=searchRegistrasi", {
+            minChars: 3,
+            width: 350,
+            mustMatch: true,
+        });
+
+        $("#data0").result(function(event, data, formatted) {
+					if (data) {
+						console.log(data);
+						getDataRegistrasi(data[1]);
+					}
+        });
+
+				$('#is_non_patient').click(function () {
+					let check = $(this).is(':checked');
+					console.log(check);
+					$('.patient').toggle(!check);
+					$('.non-patient').toggle(check);
+				});
+				let check = $('#is_non_patient').is(':checked');
+				$('.patient').toggle(!check);
+				$('.non-patient').toggle(check);
+
+				$('#data5, #data6, #data7, #data10').select2({
+					dropdownPosition: 'below',
+				});
+    });
+</script>
+<style type="text/css">
+    .label {
+        text-align: ;
+    }
+
+    .txt {
+        width: 100%%
+    }
+</style>
+<div class="general-container">
+<form name="frm" id="frm" method="POST" class="forms" action="?mod=mutu&cmd=act_lap_insiden&{SID}" class="centered">
+    <input type="hidden" name="miid" value="{miid}">
+    <header>LAPORAN INSIDEN</header>
+    <table width="100%">
+        <tr>
+            <td width="50%">
+                <table width="100%">
+                    <tr>
+                        <td class="label" width="30%"></td>
+                        <td width="70%">
+													<input type="checkbox" id="is_non_patient" name="is_non_patient" value="t" />
+													{{Non Patient}}
+												</td>
+                    </tr>
+                    <tr>
+                        <td class="label">{{Nomor Insiden}}</td>
+                        <td>
+													<input type="text" id="incident_no" name="incident_no" value="{incident_no}" placeholder="{{auto generated}}" />
+												</td>
+                    </tr>
+                    <tr class="patient">
+                        <td colspan="2" class="label"><b>{{Identitas Pasien}}</b></td>
+                    </tr>
+                    <tr class="non-patient">
+                        <td colspan="2" class="label"><b>{{Identitas Bersangkutan}}</b></td>
+                    </tr>
+                    <tr class="patient">
+                        <td class="label">{{Nomor Registrasi}}</td>
+                        <td>
+													<label for="data0"></label>
+													<input type="text" name="data0" id="data0" value="{data0}" />
+													<img id="reset-regpid" src="images/refresh.png" hidden/>
+												</td>
+                    </tr>
+                    <tr>
+                        <td class="label">{{Nama}}</td>
+                        <td>
+													<input type="text" style="width: 100%" name="data1" id="data1" value="{data1}">
+												</td>
+                    </tr>
+                    <tr class="patient">
+                        <td class="label">{{No. RM}}</td>
+                        <td>
+													<input type="text" style="width: 100%" name="data2" id="data2" value="{data2}">
+												</td>
+                    </tr>
+                    <tr>
+                    </tr>
+                    <tr>
+                        <td class="label">{{Umur / Jenis Kelamin}}</td>
+                        <td>
+													<input type="text" style="width: 60%" name="data3" id="data3" value="{data3}">
+													<input type="text" style="width: 30%" name="data4" id="data4" value="{data4}">
+												</td>
+                    </tr>
+                    <tr>
+                        <td class="label">{{Departemen}}</td>
+                        <td>
+													{data5}
+												</td>
+                    </tr>
+                    <tr class="inpatient">
+                        <td class="label">{{Ruang / Bed}}</td>
+                        <td>
+													{data6}
+												</td>
+                    </tr>
+                    <tr>
+                        <td class="label">{{Dokter}}</td>
+                        <td>
+													{data7}
+												</td>
+                    </tr>
+                </table>
+            </td>
+            <td width="50%">
+                <table width="100%">
+									<tr>
+										<td colspan="2" class="label"><b>{{Detail Insiden}}</b></td>
+									</tr>
+									<tr>
+										<td class="label">{{Jenis Insiden}}</td>
+										<td>
+											<input type="radio" name="data8" value="1" {data8_1}> Kondisi Potensial Cedera Signifikan (KPCS)
+											<br>
+											<input type="radio" name="data8" value="2" {data8_2}> Kejadian Nyaris Cedera (KNC)
+											<br>
+											<input type="radio" name="data8" value="3" {data8_3}> Kejadian Tidak Cedera (KTC)
+											<br>
+											<input type="radio" name="data8" value="4" {data8_4}> Kejadian Tidak Diharapkan (KTD)
+											<br>
+											<input type="radio" name="data8" value="5" {data8_5}> Sentinel
+										</td>
+									</tr>
+									<tr>
+										<td width="30%" class="label">{{Dilaporan Oleh}}</td>
+										<td width="70%">
+											<input type="text" name="data9" id="data9" value="{data9}" />
+										</td>
+									</tr>
+									<tr>
+										<td class="label">{{Dilaporkan Oleh Unit}}</td>
+										<td>
+											{data10}
+										</td>
+									</tr>
+									<tr>
+										<td class="label">{{Lokasi Insiden}}</td>
+										<td>
+											<input type="text" name="data12" id="data12" value="{data12}" />
+										</td>
+									</tr>
+									<tr>
+										<td class="label">{{Tanggal Waktu Insiden}}</td>
+										<td>
+											<input type="text" style="width: 60%" name="data13" id="data13" value="{data13}" readonly>
+											<span class="float append fas fa-calendar" onclick="return showCalendar('data13', 'dd-mm-y')"></span>
+											&emsp;
+											<input type="text" style="width: 10%; text-align: center;" name="data18" id="data18" value="{data18}" class="mytime">
+										</td>
+									</tr>
+									<tr>
+										<td class="label">{{Tanggal Waktu Pelaporan}}</td>
+										<td>
+											<input type="text" style="width: 60%" name="data14" id="data14" value="{data14}" readonly>
+											<span class="float append fas fa-calendar" onclick="return showCalendar('data14', 'dd-mm-y')"></span>
+											&emsp;
+											<input type="text" style="width: 10%; text-align: center;" name="data19" id="data19" value="{data19}" class="mytime">
+										</td>
+									</tr>
+									<tr>
+										<td class="label">{{Terjadi Pada}}</td>
+										<td>
+											<input type="text" name="data15" id="data15" value="{data15}" />
+										</td>
+									</tr>
+									<tr>
+										<td class="label">{{Deskripsi Kejadian}}</td>
+										<td>
+											<textarea name="data16" id="data16" rows="4">{data16}</textarea>
+										</td>
+									</tr>
+									<tr>
+										<td class="label">{{Deskripsi Keterlibatan Pasien}}</td>
+										<td>
+											<textarea name="data17" id="data17" rows="4">{data17}</textarea>
+										</td>
+									</tr>
+                </table>
+            </td>
+        </tr>
+    </table>
+		<footer>
+			<button type="button" class="btn btn-default left" onclick="history.back();">BACK</button>
+			<button type="submit" class="btn btn-primary">SIMPAN</button>
+		</footer>
+</form>
+</div>

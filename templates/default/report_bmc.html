@@ -1,0 +1,71 @@
+<!-- start report_bmc -->
+<h1>BMC PATIENT REPORT</h1>
+<div class="listing"> 
+<table width="100%">
+  <tr>
+    <th width="4%" align="center">
+      NO
+    </th>
+    <th width="6%" align="center">
+      {MRM}
+    </th>
+    <th width="22%" align="center">
+      {NAME}
+    </th>
+    <th width="11%" align="center">
+      {TANGGAL LAHIR}
+    </th>
+    <th width="21%" align="center">
+      {ALAMAT}
+    </th>
+    <th width="8%" align="center">
+      {NO TLP}
+    </th>
+    <th width="10%" align="center">
+      {TANGGAL REGISTRASI}
+    </th>
+    <th width="10%" align="center">
+      {TANGGAL RAGISTRASI BMC}
+    </th>
+    <th width="8%" align="center">
+      {ID BMC}
+    </th>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+    <td align="center">
+      {NO}
+    </td>
+    <td align="center">
+      {VMRN}
+    </td>
+    <td>
+      {VNAME}
+    </td>
+    <td align="center">
+      {VBIRTHDATE}
+    </td>
+    <td>
+      {VADRESS}
+    </td>
+    <td>
+      {VPHONE}
+    </td>
+    <td align="center">
+      {VREGDATE}
+    </td>
+    <td align="center">
+      {VREGBMC}
+    </td>
+    <td>
+      {VIDBMC}
+    </td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  <tfoot><tr><td colspan="9"></td></tr></tfoot>
+</table>
+<input type="button" value="{Tutup}" onClick="JavaScript:window.close();" />
+<input name="haitid" type="hidden" id="haitid" value="{VAITID}" />
+{SAVE_TO_EXCEL} 
+</div>
+<!-- end report_bmc -->

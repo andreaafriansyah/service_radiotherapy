@@ -1,0 +1,29 @@
+<table width="100%" class="typ1 strp">
+      <thead align="center">
+        <th width="2%">{NO}</th>
+        <th width="20%">{GUDANG}</th>
+        <th>{SDATE}</th>
+        <th>{SUSER}</th>
+        <th>{EDATE}</th>
+        <th>{EUSER}</th>
+        <th width="19%"></th>
+      </thead>
+
+    <tbody>
+      <!-- BEGIN DYNAMIC BLOCK: row -->
+      <tr align="center">
+        <td align="center">{VNO}</td>
+        <td align="left">{VGUDANG}</td>
+        <td>{VSDATE}</td>
+        <td>{VSUSER}</td>
+        <td>{VEDATE}</td>
+        <td>{VEUSER}</td>
+        <td>
+            <input class="btn btn-small btn-default" type="button" name="button" id="button" value="Lihat Laporan" onclick="window.location.replace('?mod=farmasi_revaluation&cmd=stock_opname_report_detail&stid={STID}&{SID}');" />
+            <input class="btn btn-small btn-default" type="button" name="button" id="button" value="Laporan Selisih SO" onclick="NewWindow('print.php?mod=farmasi_revaluation_popup&cmd=print_selisih_so&kode_gk={KODE_GK}&isdraft=t&jenis_brg=f&mrpid=&stid={STID}&tampil=1&{SID}');" />
+        </td>
+      </tr>
+      <!-- END DYNAMIC BLOCK: row -->
+    </tbody>
+    </table>
+

@@ -1,0 +1,60 @@
+<!-- start masterdata_farmasi_getRoute.html -->
+<script type="text/javascript" src="assets/base/scripts/system/jquery.layout.min.js"></script>
+<script type="text/javascript">
+    var barLayout; 
+    $(document).ready(function () {
+
+        $('body').layout({ 
+            
+                applyDefaultStyles:     false
+            ,   center__paneSelector:   ".popwrap" 
+            ,   center__onresize:       "middleLayout.resizeAll" 
+
+        });
+
+        $('.popwrap').layout({ 
+            
+                applyDefaultStyles:     false
+            ,   center__paneSelector:   ".popcontent" 
+            ,   center__onresize:       "middleLayout.resizeAll" 
+            ,   south__paneSelector:    ".popfooter" 
+            ,   south__size:            45
+            ,   south__resizable:       false
+            ,   south__closable:        false
+            ,   south__spacing_open:    0
+        });
+
+    });
+</script>
+<div class="popwrap">
+	<div class="popcontent">
+		<form class="forms clear">
+			<table width="100%" class="typ1 strp">
+				<header>List Route of Admin</header>
+				<thead>
+				<tr>
+					<th> {{No}} </th>
+					<th> {{Kode}} </th>
+					<th> {{Keterangan}} </th>
+					<th> {{Fungsi}} </th>
+				</tr>
+				</thead>
+				<tbody>
+				<!-- BEGIN DYNAMIC BLOCK: data -->
+				<tr>
+					<td> {no} </td>
+					<td> {kode} </td>
+					<td> {notes} </td>
+					<td> {func} </td>
+				</tr>
+				<!-- END DYNAMIC BLOCK: data -->
+				</tbody>
+			</table>
+		</form>
+	</div>
+	<div class="popfooter">
+		<input class="btn btn-primary" type="button" value="{{Tutup}}" onclick="window.close()">
+	</div>
+</div>
+
+<!-- end masterdata_farmasi_getRoute.html -->

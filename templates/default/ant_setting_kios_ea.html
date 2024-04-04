@@ -1,0 +1,27 @@
+<!-- START: ant_setting_kios_ea.html  -->
+
+<div class="general-container">
+	<form method="POST" action="?mod=ant_awal&cmd=kiosact" class="forms">
+		<input type="hidden" name="akid" id="akid" value="{akid}" />
+		<input type="hidden" name="act" id="act" value="{act}" />
+		<input type="hidden" name="from" id="from" value="{VFROM}" />
+
+		<header>{{Tambah / Edit Kios Antrian}}</header>
+
+		<div class="form-bg padding-10">
+            <fieldset>
+                <div>
+                    <label>{{Nama Kios}}</label>
+                    <input type="text" name="akname" id="akname" value="{akname}" />
+                </div>
+            </fieldset>
+        </div>
+
+        <footer>
+			<input class="btn btn-primary" type="submit" name="btnSimpan" value="{{Simpan}}" />
+			<input class="btn btn-default" type="button" name="btnBatal" value="{{Batal}}" onclick="window.close();" />
+		</footer>
+	</form>
+</div>
+
+<!-- EBD: ant_setting_kios_ea.html  -->

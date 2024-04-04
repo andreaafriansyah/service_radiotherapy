@@ -1,0 +1,175 @@
+<!-- start select_mst_barang_pr -->
+<script language="javascript" type="text/javascript">
+
+$(document).ready(function() {
+   $('#keyw').focus(); 
+});
+
+function pushData(id) {
+    
+    var status_item = document.getElementsByName('status_item[]')[id].value;
+    var kode_brg    = document.getElementsByName('kode_brg[]')[id].value;
+    var nama_brg    = document.getElementsByName('nama_brg[]')[id].value;
+    var kode_satuan = document.getElementsByName('kode_satuan[]')[id].value;
+    var harga       = document.getElementsByName('harga[]')[id].value;
+    var jumlah      = document.getElementsByName('order[]')[id].value;
+    //var kode_supp   = document.getElementById('kode_supp').value;
+    //var nama_supp   = document.getElementById('kode_supp').options[document.getElementById('kode_supp').selectedIndex].text;
+    var kodeBrgList = window.opener.document.getElementsByName('kode_brg[]');
+	
+   
+    for(var i=0;i<kodeBrgList.length;i++) {
+        if((kode_brg==kodeBrgList[i].value)) {
+            return false;
+        }        
+    }
+
+    //window.opener.addItem('-1',kode_brg,nama_brg,kode_satuan,nama_supp,kode_supp,harga,status_item,''); //OLD supp dihide
+    //window.opener.addItem('-1',kode_brg,nama_brg,kode_satuan,harga,status_item,jumlah);
+    
+    //add icep 110712
+    $.post('?mod=farmasi_purchasing&cmd=cek_outstanding',{kode_brg:kode_brg},
+        function(data){
+            var cek = $.evalJSON(data);
+            if(cek=='0'){
+                if(!confirm('Obat yang akan di Reorder masih dalam status Outstanding , apakah yakin akan melakukan ReOrder kembali ?')){
+                    return false;
+                }else{
+                    window.opener.addItem('-1',kode_brg,nama_brg,kode_satuan,harga,status_item,jumlah);
+                }
+            }else{
+                window.opener.addItem('-1',kode_brg,nama_brg,kode_satuan,harga,status_item,jumlah);
+            }
+        }
+    );
+    //end icep
+}
+
+function mycheck(frm)
+{
+
+  var kode	= document.getElementById('kode').value;
+  
+	  if(kode ==''){
+			  //if (!checkBlank(frm.kel_brg)) return false;  
+			  if (!checkBlank(frm.keyw)) return false;
+	  }
+  
+  
+  frm.submit();
+}
+
+</script>
+<h1>{TITLE}</h1>
+<form name="frm" action="?mod=farmasi_get_barang&cmd=popup_select_item_po_rev&{SID}" method="GET" id="frm">
+<input type="hidden" name="is_log" value="{IS_LOG}" />
+<table width="100%">
+  <tr>
+    <td class="label">Type PR</td>
+    <td>
+        <select name="type_pr" onchange="document.getElementById('delay').style.display=''; document.getElementById('frm').submit();" style="float: left;">
+            <option value="1" {SEL1}>Normal</option>
+            <option value="2" {SEL2}>Reorder Level</option>
+        </select>
+        <div id="delay" style="float: left; display: none; vertical-align:middle; padding-left: 5px;"> Please wait . . . <img src="images/ajax-loader.gif" border="0" /> </div>
+    </td>
+  </tr>
+  <tr>
+    <td class="label">Kategori Barang</td>
+    <td>{VCB_KEL}</td>
+  </tr>
+  <tr>
+    <td class="label">Kode Pemesanan</td>
+    <td><input type="text" name="kode" value="{KODE}" id="kode" /></td>
+  </tr>
+  <tr>
+    <td width="30%" class="label">{Nama Item} </td>
+    <td>
+        <input type="hidden" name="mod" value="farmasi_get_barang" />
+        <input type="hidden" name="cmd" value="popup_select_item_pr" />
+        <input type="text" name="keyw" size="54" id="keyw" value="{VKEYW}" />
+        <input name="button" type="button" value="{Search}" onclick="return mycheck(frm);"/> <input type="button" value="{Tutup}" onclick="window.close();" />
+    </td>
+  </tr>
+</table>
+</form>
+<div class="listing">
+<table width="100%">
+  <thead align="center">
+  <tr><th width="6%">No</th> 
+      <th>Status</th>  
+      <th>{Nama Item}</th>
+      <th>{Satuan}</th>
+      <!--<th>{Amprah}</th> -->
+      <th>Min Stock</th>
+      <th>{Maxstock}</th>
+      <th>{Pemakaian}</th>
+      <th>Order</th>
+      <th width="7%">{Action}</th>
+  </tr>
+  </thead>
+  <tbody style="font-size: 7.5pt;">
+<!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+    <td align="left">{VNO}</td>
+    <td><select name="status_item[]" id="status_item[]">
+            <option value="reguler">Reguler</option>
+            <option value="urgent">Urgent</option>
+        </select>
+    </td>
+    <td>{VKODE_BRG} - {VITEM}</td>
+    <td>
+        {VSAT}
+        <input type="hidden" id="kode_brg[{VID}]" name="kode_brg[]" value="{VKODE_BRG}" />
+        <input type="hidden" id="kode_brg1" name="kode_brg1" value="{VKODE_BRG}" />
+        <input type="hidden" id="nama_brg[{VID}]" name="nama_brg[]" value="{VITEM}" />
+        <input type="hidden" id="harga[{VID}]" name="harga[]" value="{VHARGA}" />
+        <input type="hidden" id="kode_satuan[{VID}]" name="kode_satuan[]" value="{VKODE_SAT}" />
+        <input type="hidden" name="vid" id="vid" value="{VID}" />
+    </td>
+    <!--<td align="right">{VAMPRAH}</td> -->
+    <td align="right">{VMIN}</td>
+    <td align="right">{VMAX}</td>
+    <td align="right">{VSTOK_PAKAI}</td>
+    <td align="right"><input type="text" name="order[]" id="order[{VID}]" value="{VORDER}" /></td>
+    <td align="center">
+        <input type="button" name="pilih" id="pilih" value="{Pilih}" onclick="pushData({VID});" />
+    </td>
+  </tr>
+<!-- END DYNAMIC BLOCK: row --> 
+  </tbody>
+  <tfoot>
+  <tr>
+    <td colspan="10">
+        {PREVNEXT}
+    </td>
+  </tr>  
+  </tfoot>
+</table>
+</div>
+<script type="text/javascript">
+
+$(document).ready(function() {
+    $("select#kode_satuan1").change(function() {
+        var vid         = $(this).siblings("#vid").val();
+        var kode_brg    = $(this).siblings("#kode_brg1").val();
+        var kode_satuan = $(this).val();
+        
+        document.getElementById('kode_satuan['+vid+']').value = kode_satuan;
+        
+        $.post('?mod=farmasi_purchasing&cmd=get_harga',{kode_brg:kode_brg,kode_satuan:kode_satuan, curr_rate:1},
+                function(data) {
+                    var hasil = $.evalJSON(data);
+                    
+                    if(hasil[0].status=='1'){
+                        document.getElementById('harga['+vid+']').value = hasil[1].harga_beli;  
+                        
+                    } else {
+                        alert('error');
+                    }
+                }
+        );
+    });
+});
+</script>
+<!-- end select_mst_barang_pr -->

@@ -1,0 +1,107 @@
+<!-- start lap_honor_dokter_rinci_xls2.html -->
+<style type="text/css">
+.td_border {
+	border-bottom:1px solid #000;
+	border-right:1px solid #000;
+}
+</style>
+<!-- B: Print View -->
+<div id="previews">
+
+	<h1 class="ctr">{JUDUL}</h1>
+  <h2 class="ctr">
+    Periode : {VBLN} {VYEAR}<br>
+    {DOKTER} : {VDOKTER}
+    </h2>
+	<table width="100%" style="border:1px solid #000;">
+	  <thead>
+	    <tr>
+	      <th class="td_border">No.</th>
+	      <th class="td_border">{Tgl}</th>
+	      <th class="td_border">{No Registrasi}</th>
+	      <th class="td_border">{Nama Pasien}</th>
+	      <th class="td_border">{Pelayanan/Tindakan}</th>
+	      <th class="td_border">{Jasa Dokter}</th>
+	      <th class="td_border">{Jasa Kena Pajak}</th>
+	      <th class="td_border">{No. Bayar}</th>
+        </tr>
+      </thead>
+	  <tbody>
+	    <tr>
+	      <td colspan="8" class="td_border"><pre>{HONOR DOKTER - BELUM DIBAYAR}</pre></td>
+        </tr>
+	    <!-- BEGIN DYNAMIC BLOCK: row -->
+      </tbody>
+	  {SUBTOTAL_UNIT}
+	  {SUBTOTAL_INSTANSI}
+	  {INSTANSI}
+  <tr>
+    <td class="td_border">{vno}</td>
+    <td align="center" class="td_border">{vtgl}</td>
+    <td align="center" class="td_border">{vnoreg}</td>
+    <td class="td_border">{vnama}</td>
+    <td class="td_border">{vtindakan}</td>
+    <td align="right" class="td_border">{vdr}</td>
+    <td align="right" class="td_border">{vjkp}</td>
+    <td class="td_border">{vnobayar}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+	  {SUBTOTAL_UNIT_LAST}
+	  {SUBTOTAL_INSTANSI_LAST}
+  <tr>
+    <td colspan="8" class="td_border"><pre>{HONOR DOKTER - PELUNASAN}</pre></td>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row2 -->
+	  {SUBTOTAL_UNIT2}
+	  {SUBTOTAL_INSTANSI2}
+	  {INSTANSI2}
+  <tr>
+    <td class="td_border">{vno2}</td>
+    <td align="center" class="td_border">{vtgl2}</td>
+    <td align="center" class="td_border">{vnoreg2}</td>
+    <td class="td_border">{vnama2}</td>
+    <td class="td_border">{vtindakan2}</td>
+    <td align="right" class="td_border">{vdr2}</td>
+    <td align="right" class="td_border">{vjkp2}</td>
+    <td class="td_border">{vnobayar2}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row2 -->
+	  {SUBTOTAL_UNIT_LAST2}
+	  {SUBTOTAL_INSTANSI_LAST2}
+  <!-- BEGIN DYNAMIC BLOCK: row3 -->
+<tr style="display:{none3};">
+    <td>{vno3}</td>
+    <td align="center">{vtgl3}</td>
+    <td align="center">{vnoreg3}</td>
+    <td>{vnama3}</td>
+    <td>{vtindakan3}</td>
+    <td align="right">{vdr3}</td>
+    <td align="right">{vjkp3}</td>
+    <td>{vnobayar3}</td>
+    </tr>
+<!-- END DYNAMIC BLOCK: row3 -->
+<tr>
+    <td class="td_border">Tanggal</td>
+    <td class="td_border">CC Number</td>
+    <td class="td_border">RM</td>
+    <td class="td_border" align="center">No Registrasi</td>
+    <td class="td_border" colspan="2">Nama Pasien</td>
+    <td class="td_border" align="right">Jasa Dokter</td>
+    <td class="td_border">Potongan</td>
+</tr>
+<!-- BEGIN DYNAMIC BLOCK: row5 -->
+<tr>
+    <td class="td_border">{VTGL_PAY}</td>
+    <td class="td_border"> {VCC_NUM} </td>
+    <td class="td_border">{VRM}</td>
+    <td class="td_border" align="center">{VNOREG}</td>
+    <td class="td_border" colspan="2">{VNAMA_PASIEN}</td>
+    <td class="td_border" align="right">{VJASA_DOK}</td>
+    <td class="td_border" align="right">{VPOTONGAN}</td>
+</tr>
+<!-- END DYNAMIC BLOCK: row5 -->
+<tr><td class="td_border" colspan="7" align="right"><b>Total Potongan CC :</b></td><td align="right"><strong>{VTOTAL_CC}</strong></td></tr>
+  </table>
+</div>
+<!-- E: Print View -->
+<!-- end lap_honor_dokter_rinci_xls2.html -->

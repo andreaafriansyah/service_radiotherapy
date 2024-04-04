@@ -1,0 +1,61 @@
+<!-- start patient_lab_inap.html -->
+<script language="JavaScript1.2">
+
+function update_item(obj,nm,vl,k,hrg)
+{
+	var f = window.document.frm;
+	if (obj.checked)
+	{
+		k.bgColor="#BEBEBE";
+	}
+	else
+	{
+		k.bgColor="";
+	}
+}
+
+function disable_form(frm)
+{		
+		alert('Anda Tidak Bisa Input Data Untuk Registrasi Pasien yang Lalu !');
+		frm.submitBtn.disabled=true;
+}
+
+</script>
+<body {DISABLE}>
+<form action="?mod={HREF}&pid={PID}&regpid={REGPID}&{SID}" method="post" name="lab">
+	
+  <table width="100%"  align="center"  >
+    <tr align="left" bgcolor="#000000"> 
+      <td height="1" colspan="4"></td>
+    </tr>
+    <tr align="center" >
+      <td height="30" colspan="4" class="linebuttom"><img src="images/icon/write1a%5B1%5D.gif" width="32" height="32" align="absmiddle"> 
+        <font size="3">LABORATORIUM TEST REQUEST</font>
+
+        <br>
+        Tipe Permintaan Test Laboratorium &nbsp;&nbsp; 
+        <input type="checkbox" name="cito"> CITO
+      </td>
+    </tr>
+    <tr bgcolor="677E88"> 
+      <td align="left" colspan="4">&nbsp;&nbsp;<font color="#FFFFFF">{LIST_TEST_LAB} 
+        </font></td>
+    </tr>
+    <tr align="left" bgcolor="#000000"> 
+      <td height="1" colspan="4"></td>
+    </tr>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr> 
+      <td align="left" >{P1}</td>
+      <td align="left" >{P2}</td>
+      <td align="left" >{P3} </td>
+      <td align="left" >{P4}</td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+    <tr> 
+      <td align="center" colspan="4"><input type="submit" name="submitBtn" value="PESAN" > 
+        &nbsp;&nbsp;&nbsp; <input type="button" name="submitBtn2" value="TUTUP "  onClick="{CLOSE}"></td>
+    </tr>
+  </table>
+</form>			
+<!-- end patient_lab_inap.html -->

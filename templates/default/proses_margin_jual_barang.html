@@ -1,0 +1,115 @@
+
+<!-- proses_margin_jual_bararng.html -->
+<div class="general-container">
+
+    <form method="post" name="myform" id="myform" action="?mod=tarif_perusahaan&cmd=save_margin_jual_barang" class="forms">
+        <input type="hidden" name="tipe_update" id="tipe_update" value="" />
+        <header>Setup Margin Harga Jual Barang</header>
+        <div class="padding-10 form-bg">
+            <fieldset class="thd">
+                <div>
+                    <label>Kategori</label>
+                    {cb_kategori}
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>Tipe Kategori</label>
+                    <select name="is_logistik" id="is_logistik">
+                        <option value=""></option>
+                        <option value="f">FARMASI</option>
+                        <option value="t">LOGISTIK</option>
+                    </select>
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>Group Tarif</label>
+                    {cb_fgid}
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>Range Harga</label>
+                    {cb_range}
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label class="float-fix">Margin Jual</label>
+                    <input class="float" type="text" name="margin" id="margin" value="" size="5" onkeypress="return cek_angka(event);" style="text-align: right; width: 80%;" /><span class="float append text">%</span>
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <div class="left">
+                <input class="btn btn-default" type="button" value="back" onclick="window.location.replace('?mod=tarif_perusahaan&cmd=list_margin_jual');" />
+            </div>
+            <input class="btn btn-primary" type="button" value="Update Per Kategori" onclick="proses_save('1');" />
+            <input class="btn btn-primary" type="button" value="Update Per Tipe Kategori" onclick="proses_save('2');" />
+            <input class="btn btn-primary" type="button" value="Update Per Group Tarif" onclick="proses_save('3');" />
+        </footer>
+    </form>
+
+</div>
+<script type="text/javascript">
+function cek_angka(e){
+    
+    var ank=e.charCode? e.charCode : e.keyCode;
+    
+    if ((ank!=8) && (ank!=46) && (!(ank>=37)||!(ank<=40))){        
+        if (ank<48||ank>57){
+            return false;
+        }
+    }
+}
+
+function ganti_kategori (){
+    var rhid = document.getElementById('rhid').value,
+    kel_brg = document.getElementById('kel_brg').value,
+    fgid = document.getElementById('fgid').value;
+    
+    $.post('?mod=tarif_perusahaan&cmd=get_margin_jual_barang',{kel_brg:kel_brg,rhid:rhid,fgid:fgid},function(data){
+        
+        $('#margin').val(data);
+    });
+}
+
+function proses_save(tipe_update){
+    
+    var kel_brg = document.getElementById('kel_brg').value,
+        is_logistik = document.getElementById('is_logistik').value,
+        fgid = document.getElementById('fgid').value,
+        margin = document.getElementById('margin');
+    
+    if(tipe_update=='1' && kel_brg==''){
+        
+        alert('Kategori Barang Belum Dipilih !');
+        return false;
+    }
+    
+    if(tipe_update=='2' && is_logistik==''){
+        
+        alert('Tipe Kategori Barang Belum Dipilih !');
+        return false;
+    }
+    
+    if(tipe_update=='3' && fgid==''){
+        
+        alert('Group Tarif Belum Dipilih !');
+        return false;
+    }
+    
+    if(margin.value==''){
+        alert('Margin balum diisi !');
+        margin.focus();
+        return false; 
+    }
+    
+    if(confirm('Pastikan data-data telah diinput dengan benar. Lanjutkan proses ?')){
+        
+        document.getElementById('tipe_update').value = tipe_update;
+        document.getElementById('myform').submit();
+    }
+}
+</script>

@@ -1,0 +1,76 @@
+<!-- start jadwal_dokter_today_kel.html -->
+<style>
+    .blut .btn { min-width: 40px!important; } 
+</style>
+<div class="general-container">
+    
+    <div style="float: left; width: 30%;" id="kalender-dokter">
+
+        {KALENDER}
+
+    </div>
+
+    <div style="float: left; width: 70%;">
+
+        <form  method="POST" enctype="multipart/form-data" action="?mod={VMOD}&numday={VNUMDAY}&currYear={YEAR}&currMonth={MONTH}&currDay={DAY}&pid={PID}" name="frm" id="frm" class="forms"> 
+
+            <header>
+                <div class="search-toggle">
+                    {VHARI_VTGL}
+                </div>
+                {Jadwal_Dokter_Harian}
+            </header>
+            <div class="padding-10 form-bg">
+                <fieldset>
+                    <div>
+                        <!-- <label>{Departemen}</label> -->
+                        {VDEPT}
+                    </div>
+                </fieldset>
+            </div>
+            
+            <table width="100%" class="typ1 strp">
+                <thead>
+                    <tr>
+                        <th>{NAMA_DOKTER}</th>
+                        <th width="15%">{JAM}</th>
+                        <!--th width="10%">{FUNGSI}</th-->
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- BEGIN DYNAMIC BLOCK: row -->
+                    <tr>
+                        <td>{NAMA} <i>{ALASAN}</i></td>
+                        <td style="text-align:center;">{JAM}</td>
+                        <!--td style="text-align:center;">{FUNGSI}</td-->
+                    </tr>
+                    <!-- END DYNAMIC BLOCK: row -->
+                    <tr>
+                        <td colspan="3">&nbsp;</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <table width="100%" class="typ1">
+                <tfoot>
+                    <tr>
+                        <td width="33.33%">
+                            <img src="images/nurse_report.gif"> {Buka_Jadwal} 
+                        </td>
+                        <td width="33.33%">
+                            <img src="images/nurse_report_old.gif"> {Setup_Jadwal} 
+                        </td>
+                        <td width="33.33%">
+                            <img src="images/cancel_admission.gif">{Tutup_Jadwal}
+                        </td>
+                    </tr>
+                </tfoot>
+            </table>
+
+        </form>
+
+    </div>
+
+</div>
+
+<!-- end jadwal_dokter_today_kel.html-->

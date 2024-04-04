@@ -1,0 +1,81 @@
+<!-- start print_stockcount_summary.html-->
+<script type="text/javascript">
+function printPage() 
+{ 	
+	/*document.getElementById('divButtons').style.display='none'; 
+	document.getElementById('divButtons1').style.display='none'; */
+	window.print();
+   /* document.getElementById('divButtons').style.display='';
+    document.getElementById('divButtons1').style.display='';*/
+	return false;
+} 
+
+function printPageHideSS() 
+{   
+    /*document.getElementById('divButtons').style.display='none'; 
+    document.getElementById('divButtons1').style.display='none'; */
+    // $('.css').css('display', 'none');
+    $('.css').hide();
+    window.print();    
+    $('.css').show();
+		// $('.css').css('display', 'block');
+		/* document.getElementById('divButtons').style.display='';
+		document.getElementById('divButtons1').style.display='';*/
+		return false;
+}
+
+function to_xls()
+{
+    window.location.replace(window.location + '&xls=t');
+}
+</script>
+<style>
+ table.garis td {border: 1px solid #ccc;}
+</style>
+<div class="print_function" id="divButtons">        
+    <input type="button" value="Print" onclick="printPage();" />
+    <input type="button" value="Print Hide Stok Sistem" onclick="printPageHideSS();" />
+    <input type="button" value="  X L S  " onclick="to_xls();" />
+    <input type="button" value="Close" onclick="JavaScript:window.close();" /> 
+</div>
+
+<div class="print_po">
+  <h1 style="font-size:12pt ;">
+    {STOCK COUNT REPORT} {GUDANG}
+    <span>{NAMAGOL} &nbsp;&nbsp; {Tanggal} : {VTGL} &nbsp;&nbsp; {PREVNEXT}</span>
+</h1>
+
+ 
+<table width="100%" style="margin:0;padding:0;font-size:10pt;" class="garis">
+    <thead>
+    <tr>
+	<th width="2cm">NO</th>
+        <th width="3cm">KODE BRG</th>
+        <th>{NAMA BARANG}</th>
+        <th width="2cm">LOKASI</th>
+        <th width="2cm">{SATUAN}</th>
+	<th width="2cm" class="css">{{STOK SISTEM}}</th>
+        <th width="4cm">STOK FISIK</th>
+	<th width="3cm">EXPIRED DATE</th>
+    </tr>
+    </thead>
+    <tbody>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr>
+      <td>{VNOMER}</td>
+      <td><NOBR>{VKODE_BRG}</td>
+      <td>{VNAMA_BRG}</td>
+      <td>{locator}</td>
+      <td>{VSATUAN}</td>
+      <td  align="right"class="css">{VTERSEDIA}</td>
+      <td align="right"><!-- {VREAL} --></td>
+      <td></td>
+    </tr>
+  
+   {VBREAK}
+    <!-- END DYNAMIC BLOCK: row -->
+   <!--</tbody>
+ </table>-->
+
+</div>
+<!-- end print_stockcount_summary.html -->

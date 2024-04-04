@@ -1,0 +1,73 @@
+<!-- B: mainmenu_foot.html --> 
+<script type="text/javascript" src="images/adm.js"></script>
+<script type="text/javascript">
+
+ $(document).ready(function() {
+ 
+	jQuery.fn.fadeToggle = function(speed, easing, callback) {
+	   return this.animate({opacity: 'toggle'}, speed, easing, callback);
+	};
+	
+	$('.kickstart').click(function() {
+		$('.mods').slideToggle(400);
+        $('.kickstart').removeClass('current');
+		return false;
+	});
+	
+	$('.mods li a').click(function() {
+		MWJ_findObj('curmod').innerHTML='';
+		$('.modules').slideToggle(400);
+		return true;
+	});
+	
+	$('html').click(function() {
+		$('.mods').fadeOut('slow');
+        $('.kickstart').removeClass('current');
+		return true;
+	});
+
+    var $a = $('.mainpanel li a');
+    $a.click(function(){
+            $a.removeClass('current');
+            $(this).addClass('current');
+    });
+    
+    $('#fs').click(function() { screenfull.toggle($('body')[0]); });
+
+});
+
+</script>
+
+<div class="statusbar">   
+
+    <div class="version">System Version 3.3</div>
+
+    <div class="mods">
+
+         <div class="headuser">
+            <img src="images/icons/modules/cuser.png">
+            <span class="wem">Halo</span>
+            <span class="uin">{USER}</span>
+        </div>
+        <ul>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <li><a href="index.php{MOD}&{SID}" target="content"><img src="{IMG1}"/><span>{ALT}</span></a></li>
+            <!-- END DYNAMIC BLOCK: row -->
+        </ul>
+
+    </div>
+ 
+    <div class="usermenu">
+        <ul class="mainpanel">
+            <li><a href="#" class="kickstart"><img src="images/icons/modules/startcross.png" title="Modules"/><!-- <span>tera<strong>Medik</strong></span> --></a></li>
+            <li><a href="index.php?mod=mainpage" target="content"><img src="images/icons/bar/dashboard.png" title="Home"/></a></li>
+            <li><a href="#" id="fs"><img src="images/icons/bar/fullscreen.png" title="Fullscreen"/></a></li>
+            <li>{CHANGE_PASS}</li>
+            <li><a href="index.php?mod=logout" target="content"><img src="images/icons/bar/switch.png" title="Logout"/><!-- <span>Logout</span> --></a></li>
+        </ul>
+    </div>
+
+ </div>
+ <!-- BEGIN DYNAMIC BLOCK: ultah -->
+ <!-- END DYNAMIC BLOCK: ultah -->
+<!-- End mainmenu_foot.html --> 

@@ -1,0 +1,31 @@
+<!-- start report_poli_wilayah_bulan -->
+<h1>{REKAPITULASI_JUMLAH_KUNJUNGAN_POLIKLINIK_PER_WILAYAH}</h1><h3>(INC : REHAB MEDIK &amp; GIZI)</h3>
+<div class="tableTitle" style="display: {DTABEL};">{VPERIODE}</div>
+<div class="listing" style="display: {DTABEL};">
+<table width="100%">
+  <thead>
+  <tr>
+    <th width="5%">{no.}</th>
+    <th width="22%">{area}</th>
+		<!-- BEGIN DYNAMIC BLOCK: day1 -->
+    <!--<th width="">{day}</th>-->
+    <th width="6%" align="right">{vdays}</th>
+		<!-- END DYNAMIC BLOCK: day1 -->
+    <th width="6%" align="right">{Total}</th>
+  </tr>
+  </thead>
+
+<!-- BEGIN DYNAMIC BLOCK: row -->  
+{TR}
+<!-- END DYNAMIC BLOCK: row -->
+
+  <tr>
+    <td colspan="2" align="right">{Jumlah}&nbsp;</td>
+		<!-- BEGIN DYNAMIC BLOCK: day3 -->
+    <td align="right">&nbsp;{vjml}</td>
+		<!-- END DYNAMIC BLOCK: day3 -->
+    <td align="right">&nbsp;{vltot}</td>
+  </tr>
+</table>
+</div>
+<!-- end report_poli_wilayah_bulan -->

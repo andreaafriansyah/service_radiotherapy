@@ -1,0 +1,193 @@
+<!-- START: printout_etiket_gizi_baru.html -->
+
+<style media="print">
+    @page {
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    body {
+        margin-left: 0cm !important;
+        margin-top: 0cm !important;
+    }
+
+    #label-wrap .patient-label div.def.small { font-size: .55rem; }
+    #label-wrap .patient-label div.name.cover { font-size: .8rem; }
+
+    #previews {
+    margin-top: 0.2cm !important;
+    margin-left: 0.275cm !important;
+    padding: 0;
+    overflow: hidden;
+    clear: both;
+}
+
+#label-wrap .patient-label {
+    font-family: Arial;
+    float: left;
+    width: 4.5cm;
+    margin: 0cm;
+    font-weight: bold;
+}
+#label-wrap {
+    overflow: hidden;
+    width: 6.5cm;
+    padding: 0;
+    font-size: .8rem;
+    page-break-after: always;
+}
+</style>
+
+<script type="text/javascript">
+    function printPage ()
+    {
+        document.getElementById('print').value = 'yes';
+        document.frm.submit.click();
+    }
+
+    $(document).ready(function ()
+    {
+        $('.stg, .cls').click(function ()
+        {
+            $('.set').slideToggle(500);
+            return false;
+        });
+    });
+</script>
+
+<div id="functions">
+	<form id="frm1" name="frm1" method="POST" action="?mod=konsul_gizi_noheader&cmd=printout_etiket_gizi&regpasien={REGPASIEN}&waktu={WAKTU}&{SID}">
+        <ul>
+            <li><a href="#" onClick="printPage();">Cetak</a></li>
+            <li><a href="#" onClick="window.close();">Tutup</a></li>
+            <li><a href="#" class="stg">Setting</a></li>
+        </ul>
+    </form>
+
+    <div class="set" id="dsetting" style="display: none; overflow: auto; max-height: 500px;">
+        <div class="swr">
+            <form id="frm" name="frm" method="POST" action="?mod=konsul_gizi_noheader&cmd=printout_etiket_gizi&regpasien={REGPASIEN}&waktu={WAKTU}&{SID}">
+                <input type="hidden" id="print" name="print" />
+
+                <table width="100%" class="bdr1 pad sml">
+                    <thead>
+                        <tr>
+                            <th colspan="2" align="left">Etiket Settings</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="label" style="vertical-align: middle;">Jumlah Etiket Pasien</td>
+                            <td style="vertical-align: middle">
+                                <input type="text" value="{JML_ETIKET}" name="jml_etiket" id="jml_etiket" style="text-align: right; {DISP_JML}" />
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="label" style="vertical-align: middle;" colspan="2"><b>DIET</b></td>
+                        </tr>
+
+                        <!-- BEGIN DYNAMIC BLOCK: row_h -->
+                        <tr>
+                            <td class="label" style="vertical-align: middle;">{PID} - {NAMA}</td>
+                            <td style="vertical-align: middle">{COMBO_DIET}</td>
+                        </tr>
+                        <!-- END DYNAMIC BLOCK: row_h -->
+
+                        <tr>
+                            <td class="label" style="vertical-align: middle;" colspan="2"><b>MAKANAN</b></td>
+                        </tr>
+
+                        <!-- BEGIN DYNAMIC BLOCK: row_h2 -->
+                        <tr>
+                            <td class="label" style="vertical-align: middle;">{PID2} - {NAMA2}</td>
+                            <td style="vertical-align: middle">{CHK_FOOD_PATIENT}</td>
+                        </tr>
+                        <!-- END DYNAMIC BLOCK: row_h2 -->
+                    </tbody>
+                </table>
+
+                <input class="btn btn-primary" type="submit" name="submit" value="{{Reload}}" />
+            </form>
+        </div>
+    </div>
+</div>
+
+<div id="previews">
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+    <!-- <div id="label-wrap"> -->
+    <div style="overflow: hidden;width: 6.5cm;padding: 0;font-size: .6rem;page-break-after: always;margin-top: 0.4cm !important;">
+        <div class="patient-label cover">
+            <div class="name cover" style="font-size: 1.5em; margin-bottom: 8px;"><b>{RS_NAME_BARU}</b></div>
+            <div class="name cover"><b>{NAMA}</b></div>
+            <div class="def small">
+                <table width="100%">
+										<tr>
+                        <!--<td width="40%">TANGGAL LAHIR</td>-->
+												<td>TANGGAL LAHIR</td>
+                        <td>: {TGL_LAHIR}</td>
+                    </tr>
+										<tr>
+                        <td>NIK</td>
+                        <td>: {NIK}</td>
+                    </tr>
+										<tr>
+                        <td>Ruang</td>
+                        <td>: {RUANG}</td>
+                    </tr>
+                    <tr>
+                        <td>Diet</td>
+                        <td>: {DIET}</td>
+                    </tr>
+										<tr>
+                        <td>Bentuk Makanan</td>
+                        <td>: {VBENTUK_MAKANAN}</td>
+                    </tr>
+										<tr>
+												<td>Keterangan</td>
+												<td>{VKETERANGAN}</td>
+										</tr>
+										<tr>
+                        <td>Alergi</td>
+                        <td>: {VALERGI}</td>
+                    </tr>
+										<tr>
+                        <td  style="vertical-align: top;">Waktu Makan</td>
+												<td><div style="width:50%;background:;float:left"><p1 style="font-size:8px;">: {VMAKANAN}</p1></div></td>
+                    </tr>
+										<tr>
+                        <td>Package Time</td>
+                        <td>: {pack_time} - Exp. Time : {exp_time}</td>
+                    </tr>
+										<tr>
+                        <td>Jenis Pembayaran</td>
+                        <td>: {VJP}</td>
+                    </tr>                    
+                    
+										<!-- 
+                    <tr>
+                        <td>NO RM</td>
+                        <td>:  <b>{PID}</b></td>
+                    </tr>
+										-->
+                    
+										
+                    
+										                </table>
+            </div><br>
+            <!-- <div class="def small"><span>TANGGAL LAHIR </span>: {TGL_LAHIR}</div>
+            <div class="def small"><span>NO RM </span>: <b>{PID}</b></div>
+            <div class="def small"><span>Ruang</span>: {RUANG}</div>
+            <div class="def small"><span>Diet</span>: {DIET}</div>
+            <div class="def small"><span>{{Bentuk Makanan}}</span>: {VBENTUK_MAKANAN}</div>
+            <div class="def small"><span>Keterangan</span>: {VKETERANGAN}</div>
+            <div class="def small"><span>{{Makanan}}</span>: {VMAKANAN}</div> -->
+        </div>
+    </div>
+  <!-- END DYNAMIC BLOCK: row -->
+</div>
+
+<script language="javascript">
+    {VONLOAD}
+</script> 
+
+<!-- END: printout_etiket_gizi_baru.html -->

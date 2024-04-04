@@ -1,0 +1,283 @@
+<!-- start rl_datadasar_baru_form.html -->
+
+<style type="text/css">
+  .alert-warning {
+      border-color: #dfb56c;
+      color: #826430;
+      background-color: #efe1b3;
+  }
+
+  .alert {
+      margin-bottom: 20px;
+      margin-top: 0;
+      color: #675100;
+      border-width: 0;
+      border-left-width: 5px;
+      padding: 10px;
+      border-radius: 0;
+      -webkit-border-radius: 0;
+      -moz-border-radius: 0;
+  }
+</style>
+
+<script language="javascript">
+
+function print_and_close()
+{
+	/*document.getElementById('pengirim').style.border = 0;
+	document.getElementById('penerima').style.border = 0;
+	document.getElementById('d').style.border = 0;
+	document.getElementById('m').style.border = 0;
+	document.getElementById('y').style.border = 0;
+	document.getElementById('h').style.border = 0;
+	document.getElementById('i').style.border = 0;
+	document.getElementById('tgl').style.border = 0;
+	document.getElementById('jam').style.border = 0;
+	document.getElementById('lain').style.border = 0;
+	document.getElementById('lain').style.overflow = 'hidden';
+	document.getElementById('tombol').style.visibility='hidden';
+	document.getElementById('tombol2').style..visibility='hidden';*/
+	
+	window.print();
+		
+	window.close();
+	
+}
+</script>
+<div class="general-container">
+<form method="post" action="?mod=master_rl_noheader&cmd=mapping_rl_1_1_act&{SID}" name="frm" enctype="multipart/form-data" class="forms">
+  <header>Formulir RL 1.1
+    <span>DATA DASAR RUMAH SAKIT</span>
+  </header>
+<table width="100%" border="0" cellspacing="2" cellpadding="5" class="typ1 strp">
+  <thead>
+  <tr>
+    <th colspan="3">Tahun : {VTAHUN}</th>
+    </tr>
+  <tr>
+    <th colspan="3">RL 1.1 Data Dasar Rumah Sakit</th>
+    </tr>
+    </thead>
+  <tr>
+    <td style="background-color: #CCC" width="2%">1</td>
+    <td class="label" width="30%">Nomor Kode RS</td>
+    <td><input name="kode_rs" type="text" value="{VKODERS}" /></td>
+  </tr>
+  <tr>
+    <td style="background-color: #CCC" width="2%">2</td>
+    <td class="label" width="30%">Tanggal Registrasi</td>
+    <td>
+    <input class="float" type="text" id="tgl_registrasi" name="tgl_registrasi" value="{VREGISTRASI_RS}" maxlength="10" size="10" style="width:100px" >
+    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl_registrasi', 'dd-mm-y')" ></span>
+   <!--  <input type="text" name="tgl_registrasi" id="tgl_registrasi" size="20" maxlength="10" readonly="readonly" value="{VREGISTRASI_RS}" /> 
+    <img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl_registrasi', 'dd-mm-y')" /> -->
+  </td>
+  </tr>
+  <tr>
+    <td style="background-color: #CCC" width="2%">3</td>
+    <td class="label" width="30%">Nama Rumah Sakit</td>
+    <td><input name="nama_rs" type="text" value="{VCOMPANY}" /></td>
+  </tr>
+  <tr>
+    <td style="background-color: #CCC" width="2%">4</td>
+    <td class="label" width="30%">Jenis Rumah Sakit</td>
+    <td><input name="jenis_rs" type="text" value="{VJENIS_RS}" /></td>
+  </tr>
+  <tr>
+    <td style="background-color: #CCC" width="2%">5</td>
+    <td class="label" width="30%">Kelas Rumah Sakit</td>
+    <td bgcolor="#FFCCFF">{VKELAS}</td>
+  </tr>
+  <tr>
+    <td style="background-color: #CCC" width="2%">6</td>
+    <td class="label" width="30%">Nama Direktur Rumah Sakit</td>
+    <td><input name="direktur_rs" type="text" value="{VDIREKTUR}" /></td>
+  </tr>
+  <tr>
+    <td style="background-color: #CCC" width="2%">7</td>
+    <td class="label" width="30%">Nama Penyelenggara Rumah Sakit</td>
+    <td><input name="penyelenggara_rs" type="text" value="{VPENYELENGGARA}" /></td>
+  </tr>
+  <tr>
+    <td style="background-color: #CCC" width="2%">8</td>
+    <td class="label" width="30%">Alamat / Lokasi Rumah Sakit</td>
+    <td><input name="alamat_rs" type="text" value="{VADDRESS}" style="width:80%" /></td>
+  </tr>
+  <tr>
+    <td style="background-color: #CCC" width="2%">&nbsp;</td>
+    <td class="label" width="30%">8.1 &nbsp; Kab / Kota</td>
+    <td><input name="kota_rs" type="text" value="{VCITY}" /></td>
+  </tr>
+  <tr>
+    <td style="background-color: #CCC" width="2%">&nbsp;</td>
+    <td class="label" width="30%">8.2 &nbsp; Kode Pos</td>
+    <td><input name="kode_pos_rs" type="text" value="{VKODE_POS}" /></td>
+  </tr>
+  <tr>
+    <td style="background-color: #CCC" width="2%">&nbsp;</td>
+    <td class="label" width="30%">8.3 &nbsp; Telepon</td>
+    <td><input name="phone_rs" type="text" value="{VPHONE}" /></td>
+  </tr>
+  <tr>
+    <td style="background-color: #CCC" width="2%">&nbsp;</td>
+    <td class="label" width="30%">8.4 &nbsp; Fax</td>
+    <td><input name="fax_rs" type="text" value="{VFAX}" /></td>
+  </tr>
+  <tr>
+    <td style="background-color: #CCC" width="2%">&nbsp;</td>
+    <td class="label" width="30%">8.5 &nbsp; E-Mail</td>
+    <td><input name="email_rs" type="text" value="{VMAIL}" /></td>
+  </tr>
+  <tr>
+    <td style="background-color: #CCC" width="2%">&nbsp;</td>
+    <td class="label" width="30%">8.6 &nbsp; Nomor Telp Bag. Umum/Humas RS</td>
+    <td><input name="no_humas_rs" type="text" value="{VNO_HUMAS}" /></td>
+  </tr>
+  <tr>
+    <td style="background-color: #CCC" width="2%">&nbsp;</td>
+    <td class="label" width="30%">8.7 &nbsp; Website</td>
+    <td><input name="website_rs" type="text" value="{VWEBSITE}" /></td>
+  </tr>
+  <tr>
+    <td style="background-color: #CCC" width="2%">&nbsp;</td>
+    <td class="label" width="30%">8.8 &nbsp; Kode Provinsi</td>
+    <td><input name="kode_prov" type="text" value="{VKODE_PROV}" /></td>
+  </tr>
+  <tr>
+    <td style="background-color: #CCC" width="2%">9</td>
+    <td class="label" width="30%">Luas Rumah Sakit</td>
+    <td>&nbsp;</td>
+  </tr>
+  <tr>
+    <td style="background-color: #CCC" width="2%">&nbsp;</td>
+    <td class="label" width="30%">9.1 &nbsp; Tanah</td>
+    <td><input name="luas_tanah_rs" type="text" value="{VLUAS_TANAH}" /></td>
+  </tr>
+  <tr>
+    <td style="background-color: #CCC" width="2%">&nbsp;</td>
+    <td class="label" width="30%">9.2 &nbsp; Bangunan</td>
+    <td><input name="luas_bangunan_rs" type="text" value="{VLUAS_BANGUNAN}" /></td>
+  </tr>
+  <tr>
+    <td style="background-color: #CCC" width="2%">10</td>
+    <td class="label" width="30%">Surat Izin / Penetapan</td>
+    <td>&nbsp;</td>
+  </tr>
+  <tr>
+    <td style="background-color: #CCC" width="2%">&nbsp;</td>
+    <td class="label" width="30%">10.1 &nbsp; Nomor</td>
+    <td><input name="no_izin_rs" type="text" value="{VNO_IZIN}" /></td>
+  </tr>
+  <tr>
+    <td style="background-color: #CCC" width="2%">&nbsp;</td>
+    <td class="label" width="30%">10.2 &nbsp; Tanggal</td>
+    <td>
+    <input class="float" type="text" id="tgl_izin" name="tgl_izin" value="{VTGL_IZIN}" maxlength="10" size="10" style="width:100px" >
+    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl_izin', 'dd-mm-y')" ></span>
+    <!--   <input type="text" name="tgl_izin" id="tgl_izin" size="20" maxlength="10" value="{VTGL_IZIN}" /> 
+    <img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl_izin', 'dd-mm-y')" /> -->
+  </td>
+  </tr>
+  <tr>
+    <td style="background-color: #CCC" width="2%">&nbsp;</td>
+    <td class="label" width="30%">10.3 &nbsp; Oleh</td>
+    <td><input name="oleh_izin_rs" type="text" value="{VOLEH_IZIN}" /></td>
+  </tr>
+  <tr>
+    <td style="background-color: #CCC" width="2%">&nbsp;</td>
+    <td class="label" width="30%">10.4 &nbsp; Sifat</td>
+    <td><input name="sifat_izin_rs" type="text" value="{SIFAT_IZIN}" /></td>
+  </tr>
+  <tr>
+    <td style="background-color: #CCC" width="2%">&nbsp;</td>
+    <td class="label" width="30%">10.5 &nbsp; Masa Berlaku s/d Tahun</td>
+    <td><input name="masa_berlaku_izin_rs" type="text" value="{VMASA_BERLAKU_IZIN}" /></td>
+  </tr>
+
+  <tr>
+    <td style="background-color: #CCC" width="2%">11</td>
+    <td class="label" width="30%">Status Penyelenggara Swasta</td>
+    <td><input name="status_penyelenggara_rs" type="text" value="{VSTATUS_PENYELENGGARA}" /></td>
+  </tr>
+  <tr>
+    <td style="background-color: #CCC" width="2%">12</td>
+    <td class="label" width="30%">Akreditasi Rumah Sakit</td>
+    <td>&nbsp;</td>
+  </tr>
+  <tr>
+    <td style="background-color: #CCC" width="2%">&nbsp;</td>
+    <td class="label" width="30%">12.1 &nbsp; Pentahapan</td>
+    <td><input name="akreditasi_pertahapan_rs" type="text" value="{VAKREDITASI_PERTAHAPAN}" /></td>
+  </tr>
+  
+  <tr>
+    <td style="background-color: #CCC" width="2%">&nbsp;</td>
+    <td class="label" width="30%">12.2 &nbsp; Status</td>
+    <td><input name="akreditasi_status_rs" type="text" value="{VAKREDITASI_STATUS}" /></td>
+  </tr>  <tr>
+    <td style="background-color: #CCC" width="2%">&nbsp;</td>
+    <td class="label" width="30%">12.3 &nbsp; Tanggal Akreditasi</td>
+    <td>
+    <input class="float" type="text" id="tgl_akreditasi" name="tgl_akreditasi" value="{VAKREDITASI_TGL}" maxlength="10" size="10" style="width:100px" >
+    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl_akreditasi', 'dd-mm-y')" ></span>
+    <!-- <input type="text" name="tgl_akreditasi" id="tgl_akreditasi" size="20" maxlength="10" value="{VAKREDITASI_TGL}"/> 
+    <img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl_akreditasi', 'dd-mm-y')" /> -->
+  </td>
+  </tr>
+  <tr>
+    <td style="background-color: #CCC" width="2%">13</td>
+    <td class="label" width="30%">Tempat Tidur</td>
+    <td>&nbsp;</td>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+    <td style="background-color: #CCC" width="2%">&nbsp;</td>
+    <td class="label" width="30%">{TTNO} &nbsp; {VCLASS}</td>
+    <td bgcolor="#FFCCFF">{vjum_bed} </td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  <tr>
+    <td style="background-color: #CCC" width="2%">14</td>
+    <td class="label" width="30%">Tenaga Medis</td>
+    <td>&nbsp;</td>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row1 -->
+  <tr>
+    <td style="background-color: #CCC" width="2%">{TNO1}</td>
+    <td class="label" width="30%">{TNO} &nbsp; {TITLE}</td>
+    <td bgcolor="#FFCCFF"> {vjum}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row1 -->
+</table>
+<footer>
+  <input name="tombol" type="submit" value="{{Simpan}}" onclick="return confirm('Apakah Anda Yakin Data Yang Dimasukan Sudah Benar Dan Akan Menyimpan Data ?')" class="btn btn-primary" />
+  </footer>
+
+<div class="alert alert-warning" style="text-align: justify;">
+  <strong><i class="fa fa-info-circle"></i>* Ket. Data dapat diupdate sewaktu-waktu dalam aplikasi RS Online</strong> 
+  
+   (entry by System)
+</div>
+
+</form>
+<!-- 
+<em style="font-size:12px">* Ket. Data dapat diupdate sewaktu-waktu dalam aplikasi RS Online</em>
+<br />
+<br />
+<em style="font-size:14px;background-color:#FFCCFF;border:1px solid #000000;padding:2px"> (entry by System)</em>
+<br />
+<br />
+<div id="button" align="center"> -->
+
+</div>
+<!--<div id="button" align="center">
+  <input name="tombol" type="button"  id="tombol" onClick="print_and_close();" value="Print" />
+<input type="button" name="button" value="Close"  id="tombol2" onClick="window.close();" />
+</div> -->
+<!--
+</div>
+<div style="display:{DISPLAY}; border: 1px dashed #fff; padding: 5px; margin: 5px; text-align: left; background: #FAF5FA;">
+<input type="button" name="" OnCLick="window.location.replace('?mod=print_invoice_company_bill&cmd=print_invoice_tanda_terima&inv_num={INV_NUM}&is_excel=1');window.print;" value="Print Tanda Terima"  style="border-width: 3px; border-style: double;">
+input type="button" name="" OnCLick="window.print();" value="Print Invoice"  style="border-width: 3px; border-style: double;"  !-->
+</div>
+<!-- end rl_datadasar_baru_form.html -->

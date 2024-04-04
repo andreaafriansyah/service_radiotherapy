@@ -1,0 +1,15 @@
+<?xml version="1.0"?>
+<layout>
+
+<top>
+        <part type="graphical" name="user" sub="auth" />
+        <part type="graphical" name="doctor" sub="doctor_menu" />
+</top>
+<mid>
+        <part type="graphical" name="perjanjian" sub="add_tanggal_merah" />
+</mid>
+<low>
+        <part type="graphical" name="blank" sub="blank" />
+</low>
+
+</layout>

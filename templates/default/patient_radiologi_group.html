@@ -1,0 +1,39 @@
+<!-- start patient_radiologi_group -->
+
+<body {DISABLE}>
+<table width="100%"  align="left"  cellspacing="0">
+<tr><td width="25%">
+
+<table width="100%"  align="left"  cellspacing="0">
+    <!-- BEGIN DYNAMIC BLOCK: row_1 -->
+    <tr><td style="display: {grp_hide} " class="subhead"><strong>{grp}</strong></td></tr>
+    <tr><td class="label">
+    	<div class="label" style="float: left;width: 80%;" height="15" align="left" bgcolor="{BGCOLOR}" id="k{RSID}"> 
+        &nbsp; 
+        <input type="checkbox" name="p[{RSID}]" id="{RSID}" value="{RSID}" {DISABLE} class="small_checkbox"  onClick="update_item(this,'{RADIO}','{RSID}',k{RSID},{VHRG},'{EXCEPT}','{ALERT}');" {VCHECKED}>
+        <input type="hidden" name="harga_cek" id="harga_cek" value="0" />
+        <input type="hidden" name="nama_tindakan" id="nama_tindakan" value="{RADIO}" />
+        &nbsp; {RADIO}</div>
+    </td></tr>
+    <!-- END DYNAMIC BLOCK: row_1 -->
+ </table>
+
+</td><td width="25%">
+
+<table width="100%"  align="left"  cellspacing="0">
+    <!-- BEGIN DYNAMIC BLOCK: row_2 -->
+    <tr><td style="display: {grp_hide} " class="subhead"><strong>{grp}</strong></td></tr>
+    <tr><td class="label">
+    	<div class="label" style="float: left;width: 80%;" height="15" align="left" bgcolor="{BGCOLOR}" id="k{RSID}"> 
+        &nbsp; 
+        <input type="checkbox" name="p[{RSID}]" id="{RSID}" value="{RSID}" {DISABLE} class="small_checkbox"  onClick="update_item(this,'{RADIO}','{RSID}',k{RSID},{VHRG},'{EXCEPT}','{ALERT}');" {VCHECKED}>
+        <input type="hidden" name="harga_cek" id="harga_cek" value="0" />
+        <input type="hidden" name="nama_tindakan" id="nama_tindakan" value="{RADIO}" />
+        &nbsp; {RADIO}</div>
+    </td></tr>
+    <!-- END DYNAMIC BLOCK: row_2 -->
+ </table>
+
+</td></tr>
+</table>
+<!-- end patient_radiologi_group -->

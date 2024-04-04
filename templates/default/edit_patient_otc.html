@@ -1,0 +1,188 @@
+<!-- start edit_patient_otc --> 
+<script language="JavaScript">
+function disable_form(frm)
+{
+		frm.doAuth.disabled=true;		
+		alert('{ANDA_TIDAK_BISA_EDIT_PENJAMIN} \n {TAGIHAN_SUDAH_DIKONFIRMASI_OLEH_BAGIAN_KEUANGAN} \n {SILAHKAN_HUBUNGI_BAGIAN_KEUANGAN} !');
+}
+</script>
+<body {DISABLE}>
+<div class="popwrap" style="padding: 20px;">
+  <form name="frm" id="frm" action="?mod=patient_otc_nh&cmd=act_info_otc&regpid={regpid}" method="post" enctype="multipart/form-data" class="forms">
+    <div class="popcontent">
+      <header>{{Form Edit Info Pasien Luar}}</header>
+      <div class="padding-10 form-bg">
+      <fieldset class="fth">
+        <div>
+          <label class="required">{{Nama Pasien}} *</label>
+          <span><input type="text" name="nama_bebas" id="nama_bebas" value="{nama_bebas}" class="textbox"></span>
+        </div>
+      </fieldset>
+      <fieldset class="sxt">
+        <div>
+          <label class="required">{{Tgl.Lahir}} *</label>
+          <span>
+            <input type="text" style="width: 85%; float: left;" name="lahir_bebas" id="lahir_bebas" value="{lahir_bebas}" />
+            <img src="images/date_picker.gif" onclick="return showCalendar('lahir_bebas', 'dd-mm-y');" align="top" width="24" style="float: right;" />
+          </span>
+        </div>
+      </fieldset>
+      <fieldset class="sxt">
+        <div>
+          <label class="required">{{Jenis Kelamin}} *</label>
+          <span>
+            <select name="sex_bebas" id="sex_bebas">
+                <option value="" {se}></option>
+                <option value="m" {sm}>Laki Laki</option>
+                <option value="f" {sf}>Perempuan</option>
+            </select>
+          </span>
+        </div>
+      </fieldset>
+      <fieldset class="fth">
+        <div>
+          <label class="required">{{Alamat Rumah}} *</label>
+          <span><input type="text" name="alamat_bebas" id="alamat_bebas" value="{alamat_bebas}" class="textbox"></span>
+        </div>
+      </fieldset>
+    </div>
+
+    <div class="padding-10 form-bg">
+
+      <fieldset class="egt">
+        <div>
+          <label class="required">{{Nomor HP}} *</label>
+          <input name="mobile_nr_bebas" type="text" id="mobile_nr_bebas" value="{mobile_nr_bebas}" />
+        </div>
+      </fieldset>
+      <fieldset class="sxt">
+        <div>
+          <label class="float-fix">{{Nomor Telepon}}</label>
+          <input class="float" style="width: 30%;" name="ph_code_bebas" type="text"  id="ph_code_bebas" value="{ph_code_bebas}">
+          <input class="float" style="width: 70%;" name="ph_nr_bebas" type="text"  id="ph_nr_bebas" value="{ph_nr_bebas}"/>
+        </div>
+      </fieldset>
+      <fieldset class="egt">
+        <div>
+          <label>{{Kode Pos}}</label>
+          <input type="text" maxlength="7" id="addr_zip_bebas" name="addr_zip_bebas" autocomplete="off" class="ac_input" value="{addr_zip_bebas}">
+        </div>
+      </fieldset>
+
+      <fieldset class="sxt">
+        <div>
+          <label class="float-fix">{{Kelurahan}}</label>
+          <input type="text" name="kelurahan_bebas" class="float" style="width: 80%;" id="kelurahan_bebas" value="{kelurahan_bebas}" />
+          <span class="float fas fa-search append" onClick="popUp_kelurahan();" ></span>
+        </div>
+      </fieldset>
+      <fieldset class="sxt">
+        <div>
+          <label class="float-fix">{{Kecamatan}}</label>
+          <input type="text" name="kecamatan_bebas" class="float" style="width: 80%;" id="kecamatan_bebas" value="{kecamatan_bebas}"/>
+          <span class="float fas fa-search append" onClick="popUp_kecamatan();"></span>
+        </div>
+      </fieldset>
+      <fieldset class="sxt">
+        <div>
+          <label class="float-fix">{Kota}</label>
+          <input type="text" name="kabupaten_bebas" class="float" style="width: 80%;" id="kabupaten_bebas" value="{kabupaten_bebas}"/>
+          <span class="float fas fa-search append" onClick="popUp_kabupaten();"></span>
+        </div>
+      </fieldset>
+      <fieldset class="sxt">
+        <div>
+          <label>{{Provinsi}}</label>
+          <input type="text" name="provinsi_bebas" size="35" id="provinsi_bebas" value="{provinsi_bebas}" readonly="readonly" />
+        </div>
+      </fieldset>
+
+      <div class="clear-fix"></div>
+
+    </div>
+
+    <div class="padding-10 form-bg">
+      <fieldset class="sxt">
+        <div>
+          <label>{{Password Login}}</label>
+          <input type="password" name="mypass" id="mypass" />
+        </div>
+      </fieldset>
+    </div>
+
+  </div>
+        <div class="popfooter">
+            <div class="left"><input class="btn btn-primary" type="button"  name="doclose" value="Cancel" onClick="window.close();return false;"></div>
+            <input class="btn btn-primary" name="doAuth" type="button"  id="doAuth" value="Simpan" onClick="go_enter(this.form);">
+        </div>
+    </form>
+</div>
+</body>
+<script language="javascript">
+$(document).ready(function() {
+    $("#addr_zip_bebas").autocomplete("?mod=person_cmd&cmd=searchWilayah", {
+      minChars: 3,
+      width: 700,
+      mustMatch: false
+    });
+
+    $("#addr_zip_bebas").result(function(event, data, formatted) {
+      if (data) 
+      { 
+        $("#addr_zip_bebas").val(data[5]);
+        $("#kelurahan_bebas").val(data[4]);
+        $("#kecamatan_bebas").val(data[3]);
+        $("#kabupaten_bebas").val(data[2]);
+        $("#provinsi_bebas").val(data[1]);
+      }
+    });
+});
+
+function go_enter(frm)
+{
+  
+  if (!checkBlank(frm.nama_bebas, frm.lahir_bebas, frm.alamat_bebas, frm.mobile_nr_bebas)) return false;  
+  if (frm.sex_bebas.value == '') {alert('Silahkan pilih jenis kelamin'); return false;}
+
+  $.ajax({
+    url : '?mod=patient_otc_nh&cmd=auth_pass&{sid}',
+    data : {'regpid': '{regpid}', 'mypass' : $('#mypass').val()},
+    type : 'get',
+    dataType: 'JSON',
+    async: false,
+    success : function(dt) {
+      if(dt.status == '1') frm.submit();
+      else alert('Password salah!');
+
+      return false;
+    },
+    error: function() {
+      alert('Password salah!');
+    }
+  });
+  
+}
+
+function popUp_kelurahan() {
+    //alert("tes kelurahan");
+    NewWindow('?mod=person_add_kecamatan&cmd=popup_select_kelurahan&tipe=1','select_kelurahan','700','600','yes');
+}
+
+function popUp_kecamatan() {
+    //alert("tes kecamatan");
+    NewWindow('?mod=person_add_kecamatan&cmd=popup_select_kelurahan&tipe=2','select_kecamatan','700','600','yes');
+}
+
+function popUp_kabupaten() {
+    //alert("tes kecamatan");
+    NewWindow('?mod=person_add_kecamatan&cmd=popup_select_kelurahan&tipe=3','select_kecamatan','700','600','yes');
+}
+
+function addKel(kelurahan,kecamatan,kabupaten,province,kelid,kecid,kabid,provid){
+    $('#kelurahan_bebas').val(kelurahan);
+    $('#kecamatan_bebas').val(kecamatan);
+    $('#kabupaten_bebas').val(kabupaten);
+    $('#provinsi_bebas').val(province);
+}
+</script>
+<!-- end edit_patient_otc -->

@@ -1,0 +1,98 @@
+<!-- start rekap_share_dokter.html --> 
+<div class="general-container">
+
+    <!-- BEGIN DYNAMIC BLOCK: form -->  
+    <form action="?mod=rekap_ap_purchasing&cmd=rekap_ap_purchasing&act=src" method="post" name="frmsrc" class="forms">
+        <header>{TITLE}</header>
+        <div class="padding-10 form-bg">
+            <fieldset class="fth">
+                <div>
+                    <label class="float-fix">{Periode}</label>
+                    <input class="float" style="width: 30%" type="text" id="mydate1" name="mydate1" value="{MYDATE1}" maxlength="10" size="10">
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('mydate1', 'dd-mm-y')"></span>
+                    <span class="float" style="margin: 5px 10px;">s/d</span> 
+                    <input class="float" style="width: 30%" type="text" id="mydate2" name="mydate2" value="{MYDATE2}" maxlength="10" size="10">
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('mydate2', 'dd-mm-y')"></span>
+                </div>
+            </fieldset>
+	    <fieldset class="thd">
+                <div>
+                    <label>Supplier</label>
+                    {CB_SUPP}
+                </div>
+            </fieldset>
+	     <fieldset class="thd">
+                <div>
+                    <label>COA</label>
+                    {CB_COA}
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <div class="left"><input class="btn btn-default" type="button" name="XLS" value="Excel" onclick="window.location.replace('?mod=rekap_ap_purchasing_nomenu&cmd=rekap_ap_purchasing&act=src&excel=yes&mydate1='+document.getElementById('mydate1').value+'&mydate2='+document.getElementById('mydate2').value+'&coid='+document.getElementById('coid').value+'&coaid='+document.getElementById('coaid').value+'&{SID}')" /></div>
+            <input class="btn btn-primary" type="submit" name="cari" value="Cari" />
+        </footer>
+    </form>
+    <!-- END DYNAMIC BLOCK: form -->  
+
+    <table width="100%" class="typ1 strp">
+        <thead>
+            <tr>
+                <th rowspan="2">No</th>
+                <th rowspan="2">{Perusahaan}</th>
+                <th rowspan="2">{PENERIMAAN}</th>
+                <th rowspan="2">{BELUMDIAKUI}</th>
+                <th colspan="7">A/P INVOICE</th>
+                <th rowspan="2">{PAYMENT}</th>
+                <th rowspan="2">{NOTPAID}</th>
+            </tr>
+            <tr> 
+                <th>{DIAKUI}</th>
+                <th>{PPN}</th>
+                <th>{PPV}</th>
+                <th>{DISKON}</th>
+                <th>{RETUR}</th>
+                <th>{OTHER}</th>
+                <th>{TOTAL}</th>
+            </tr>
+        </thead>
+        <tbody>
+        <!-- BEGIN DYNAMIC BLOCK: row -->  
+            <tr> 
+                <td>{VNo}</td>
+                <td>{VPerusahaan}</td>
+                <td align="right">{VPENERIMAAN}</td>
+                <td align="right">{VBELUMDIAKUI}</td>
+                <td align="right">{VDIAKUI}</td>
+                <td align="right">{VPPN}</td>
+                <td align="right">{VPPV}</td>
+                <td align="right">{VDISKON}</td>
+                <td align="right">{VRETUR}</td>
+                <td align="right">{VOTHER}</td>
+                <td align="right">{VTOTAL}</td>
+                <td align="right">{VPAYMENT}</td>
+                <td align="right">{VNOTPAID}</td>
+            </tr>
+        <!-- END DYNAMIC BLOCK: row -->  
+        </tbody>
+        <tfoot>
+            <tr class="green">
+                <td colspan="2" align="right"><strong>TOTAL</strong></td>
+                <td align="right"><strong>{VTOTPENERIMAAN}</strong></td>
+                <td align="right"><strong>{VTOTBELUMDIAKUI}</strong></td>
+                <td align="right"><strong>{VTOTDIAKUI}</strong></td>
+                <td align="right"><strong>{VTOTPPN}</strong></td>
+                <td align="right"><strong>{VTOTPPV}</strong></td>
+                <td align="right"><strong>{VTOTDISKON}</strong></td>
+                <td align="right"><strong>{VTOTRETUR}</strong></td>
+                <td align="right"><strong>{VTOTOTHER}</strong></td>
+                <td align="right"><strong>{VTOTTOTAL}</strong></td>
+                <td align="right"><strong>{VTOTPAYMENT}</strong></td> 
+                <td align="right"><strong>{VTOTNOTPAID}</strong></td>
+            </tr>
+        </tfoot>
+    </table>
+
+</div>
+
+<!-- end rekap_share_dokter.html -->

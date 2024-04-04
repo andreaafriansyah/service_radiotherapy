@@ -1,0 +1,46 @@
+<!-- start list_fixed_asset_new_excel.html -->
+<h1>{TITLE}</h1>
+
+<div class="listing">
+
+ <table width="100%" class="typ1 strp">
+        <thead>
+            <tr>
+                <th>{no}</th>
+                <th>{Tipe_Fixed_Asset}</th>
+                <th>{{Relasi Asset}}</th>
+                <th>{kode}</th>
+                <th>{kode} Manual</th>
+                <th>{nama fixed asset}</th>
+                <th>{taksiran umur (thn)}</th>
+                <th>{nilai awal}</th>
+                <th>{efektif mulai}</th>
+                <th>{deskripsi}</th>
+                <th>Sudah Revaluate</th>
+                <th>Lokasi</th>
+                <th>{status}</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr>
+                <td>{VNO}</td>
+                <td>{VKAT}</td>
+                <td>{VKODE_SPBGB}</td>
+		<td>{VKOD}</td>
+                <td>{VKODMANUAL}</td>
+                <td>{VNFA}</td>
+                <td>{VTAKSIR}</td>
+                <td>{VNILAIAWAL}</td>
+                <td>{VEFEKTIF}</td>
+                <td>{VREVALUATE}</td>
+                <td>{VDESK}</td>
+                <td>{VLOK}</td>
+                <td>{VSTAT}</td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+  
+</table>
+</div>
+<!-- end list_fixed_asset_new_excel.html -->

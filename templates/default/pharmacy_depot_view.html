@@ -1,0 +1,72 @@
+<!-- start pharmacy_depot_view -->
+<script language="javascript">
+</script>
+<table width="100%"    >
+	<tr> 
+    <td align="left" colspan="2" ><b><img src="images/icon/i07_1.gif" width="16" align="absmiddle"> {LIST}</b></td>
+	</tr>
+  <tr> 
+    <td width="30%">&nbsp;{Nomor. SPB} </td>
+    <td align="left" >&nbsp;: {VSPBGK}
+    </td>
+  </tr>
+  <tr> 
+    <td width="30%">&nbsp;{TGL} </td>
+    <td align="left" >&nbsp;: {VTGL}
+    </td>
+  </tr>
+  <tr> 
+    <td>&nbsp;{RUANG} </td>
+    <td align="left" >&nbsp;: {VRUANG}</td>
+  </tr>
+  <tr> 
+    <td>&nbsp;{KET} </td>
+    <td align="left" >&nbsp;: {VKET}</td>
+  </tr>
+  <tr> 
+    <td>&nbsp;{PET} </td>
+    <td align="left" >&nbsp;: {VPET}</td>
+  </tr>
+  <tr> 
+    <td>&nbsp;{PETK} </td>
+    <td align="left" >&nbsp;: {VPETK}</td>
+  </tr>
+    <tr>
+    <td colspan="2" ><img src="images/icon/discharge.gif" width="16" align="absmiddle"> 
+      {List Barang Pesanan} </td>
+  </tr>
+  <tr> 
+    <td colspan=2 >
+<table width="100%"   >
+
+  <tr align="center"> 
+    <td width="9%" >No.</td>
+    <td width="11%" >{Kode Item}</td>
+    <td >{Nama Item}</td>
+    <td width="8%" >{Jumlah}</td>
+    <td width="8%" >{Satuan}</td>
+    <td width="8%" >&nbsp;Status</td>
+  </tr>
+  
+<!-- BEGIN DYNAMIC BLOCK: row --> 
+  <tr align="center"> 
+    <td align="center">{VNORM}</td>
+    <td align="left">{VKODE}</td>
+    <td align="left">{VITEM}</td>
+    <td align="left">{VJUMLAH}</td>
+    <td align="center">{VSAT}</td>
+    <td align="center">{STATUS}</td>
+  </tr>
+<!-- END DYNAMIC BLOCK: row --> 
+</table>
+    </td>
+  </tr>
+ 
+  <tr>
+    <td colspan="2" align="center"><input type="button"  value="Print" onClick="popFullScreen('?mod=pharmacy_print&cmd=view_pesanan&spbgk={VSPBGK}&printable=yes&{SID}');">
+      <br> 
+    </td>
+  </tr>
+  
+</table>
+<!-- end pharmacy_depot_view -->

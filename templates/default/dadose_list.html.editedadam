@@ -1,0 +1,795 @@
+<!-- start dadose_list.html -->
+<script language="JavaScript">
+Number.prototype.formatMoney = function(c, d, t){
+	var n = this, c = isNaN(c = Math.abs(c)) ? 2 : c, d = d == undefined ? "," : d, t = t == undefined ? "." : t, s = n < 0 ? "-" : "", i = parseInt(n = Math.abs(+n || 0).toFixed(c)) + "", j = (j = i.length) > 3 ? j % 3 : 0;
+	return s + (j ? i.substr(0, j) + t : "") + i.substr(j).replace(/(\d{3})(?=\d)/g, "$1" + t) + (c ? d + Math.abs(n - i).toFixed(c).slice(2) : "");
+};
+
+
+function restore_moneyval()
+{
+  $('.moneyval').each(function(){
+    restoreMoneyValue2($(this));
+  });
+}
+
+function set_moneyval()
+{
+  $('.moneyval').each(function(){
+    //nilai = parseFloat($(this).val());
+    nilai = $(this).val();
+    $(this).val(float2FormatMoney2(nilai));
+    //$(this).val(nilai.formatMoney(5,'.',','));
+  });
+}
+
+//gun: condisional restore format money yang masih ada angka dibelakang koma
+function restoreMoneyValue2(obj)
+{	
+	if (obj && obj.name)
+  {
+    obj.value = restoreMoneyValue(obj);
+  }
+	else if (obj)
+  { 
+    for (var i=0; i<obj.length; i++)
+  	{			
+  		//obj[i].value = restoreMoneyValue(obj[i]);
+      obj[i].value = obj[i].value.replace(/[\,]/g, '');
+  	}
+  }
+  return true;
+}
+
+function float2FormatMoney2(f)
+{
+  // untuk convert float value (float ato string) menjadi format money standar
+	// return nya string ex : 1,000,000.1234
+	//                         |   |   |
+	//                        (titik)(koma)	
+	var sf = new String(f);
+  var n = new Number(parseFloat(sf));
+	n = isNaN(n) ? 0 : n;
+  
+  //alert(sf.substr(-1,1));
+  //console.log(sf.substr(-1,1));
+  if(sf.substr(-1,1) == '.')
+    return sf;
+
+  var r = n.toLocaleString();
+//alert(r);
+  /*if (getDecimalSeparator()=='.')
+	{
+		r = r.replace(/\./g, '#');
+		r = r.replace(/,/g, '.');
+		r = r.replace(/#/g, ',');
+	}*/
+
+	//var myreg = /([-][0-9\.]*)(,?[0-9]{0,4})/;
+	//if (myreg.test(r)) { r = RegExp.$1 + RegExp.$2; }
+	
+  return r;
+}
+
+
+function refreshItem()
+{
+    var kode_gk      = document.getElementById('kode_gk').value;
+    var regpid       = document.getElementById('regpid').value;
+    var pid          = document.getElementById('pid').value;
+    var type_data    = document.getElementById('type_data').value;
+	var id_resep     = document.getElementById('id_resep').value;
+    document.location.replace('index.php?mod=patient_obat_daily_v2&cmd=resep_daily_v2&page={PAGE}&regpid='+regpid+'&pid='+pid+'&kode_gk='+kode_gk+'&type_data='+type_data+'&id_resep='+id_resep);
+}
+
+function addItem(kode_brg,nama_brg,kode_satuan,jumlah,hari,diberi,status,xsigna,dosis,signa_free,harga, zat_aktif, zat_aktif2,dosis, periode_id)
+{
+    /*
+    var regpid_cek      = document.getElementById('regpid').value;
+    var pid_cek         = document.getElementById('pid').value;
+    $.post('?mod=patient_obat_daily_v2&cmd=cek_dailydose',{kode_brg:kode_brg,regpid:regpid_cek,pid:pid_cek},
+        function (data){
+            alert('cek2');
+            var hasil = $.evalJSON(data);
+            if(!confirm('Obat sudah ada, apakah akan di inputkan lagi?')){
+                alert('Cancel');
+            }else{
+                alert('OK');
+            }
+        }
+    );*/
+    var tblList     = document.getElementById("tblObat");
+    var tblBody     = tblList.tBodies[0];
+	var lastRow     = tblBody.rows.length;
+	var row         = tblBody.insertRow(lastRow);
+	if(xsigna==''){
+		var signa	= "{VCB_SIGNA}";
+	}else{
+		var signa	= xsigna;
+	}
+    var regpid      = document.getElementById('regpid').value;
+	var kode_gk     = document.frm_main.kode_gk.options[document.frm_main.kode_gk.selectedIndex].value;
+	var harga_view  = parseFloat(harga).formatMoney(2,'.',',');
+	var newCell0 = row.insertCell(0);
+    newCell0.align ="center";
+	newCell0.innerHTML = lastRow+1;
+    
+	var newCell1 = row.insertCell(1);
+    newCell1.align ="center";
+	newCell1.innerHTML = kode_brg+"<input type='hidden' name='kode_brg[]' id='kode_brg[]' class='kode_brgnya' value='"+kode_brg+"' />";
+	newCell1.innerHTML += "<input type='hidden' name='periode_id[]' id='periode_id[]' class='periode_idnya' value='"+periode_id+"' />";
+	
+	var newCell2 = row.insertCell(2);
+	if(xsigna==''){
+	newCell2.innerHTML = '<img src="images/question.png" style="border: none; cursor: pointer;" onclick="cekObatPengganti(\''+kode_brg+'\',\''+zat_aktif+'\',\''+zat_aktif2+'\',\''+nama_brg+'\','+lastRow+');"> ';
+	}
+    newCell2.innerHTML += "<tooltips id='tips'>"+nama_brg+"<span><u>Info Dosis :</u><pre>"+dosis+"</pre></span></tooltips><input type='hidden' name='nama_brg[]' id='nama_brg[]' class='nama_brgnya' value='"+nama_brg+"' />";
+	newCell2.innerHTML +="<input type='hidden' name='zat_aktif[]' id='zat_aktif[]' value='"+zat_aktif+"' />";
+	
+    var newCell3 = row.insertCell(3);
+	newCell3.innerHTML = "<img src='images/refresh.png' style='cursor:pointer;border:none;' onclick='refreshStok(" + lastRow + ",\""+kode_brg+"\",\""+kode_satuan+"\");' title='Refresh Stok'/>";
+	
+    var newCell4 = row.insertCell(4);
+	newCell4.innerHTML = "<img src=\"images/loading16x16.gif\">";
+    newCell4.align ="right";
+    
+	var newCell5 = row.insertCell(5);
+	newCell5.innerHTML = "<img src=\"images/loading16x16.gif\">";
+    newCell5.align ="right";
+	$.ajax({
+        url : "index.php?mod=patient_outpatient_resep_noheader&cmd=load_stok_apotek",
+        type: "POST",
+        data: { kode_brg:kode_brg,kode_gk:kode_gk,kode_satuan:kode_satuan },
+        success: function(rs){
+            var hasil = $.evalJSON(rs);
+            
+            //add icep untuk ngecek stok min di ruangan atau depo
+            var stok_ruangan = hasil[0];
+            cek_stokmin(kode_brg,kode_gk,kode_satuan,stok_ruangan);
+            
+            newCell4.innerHTML  = "<input type='hidden' name='qty_apotek[]' id='qty_apotek[]' class='qty_apoteknya' value='"+hasil[0]+"' />"+hasil[0];
+            newCell5.innerHTML  = "<input type='hidden' name='qty_rs[]' id='qty_rs[]' value='"+hasil[1]+"' />"+hasil[1];
+        }
+    });
+  
+	var newCell6 = row.insertCell(6);
+	newCell6.innerHTML = "<input type='text' id='jumlah["+lastRow+"]' class='jumlahnya' name='jumlah[]' onkeypress=\"return cek_angka(event);\" onblur=\"updateTotal(this);\" size='5' style='text-align:right' value='"+jumlah+"' {DISABLE} />";
+		
+	var newCell7 = row.insertCell(7);
+	newCell7.innerHTML = kode_satuan+"<input type='hidden' name='kode_satuan[]' id='kode_satuan[]' class='kode_satuannya' value='"+kode_satuan+"' />";
+	
+	var newCell8 = row.insertCell(8);
+    newCell8.align ="right";
+	newCell8.innerHTML = harga_view+"<input type='hidden' name='harga[]' id='harga[]' value='"+harga+"' />";
+    
+   	var newCell9 = row.insertCell(9);
+	newCell9.innerHTML = "<input type='text' id='hari["+lastRow+"]' class='harinya' name='hari[]' onkeypress=\"return cek_angka(event);\" onblur=\"updateTotal(this);\" size='5' style='text-align:right' value='"+hari+"' {DISABLE} />";
+	
+    if(jumlah=='') jumlah = 0;
+	if(hari=='') hari = 0;
+	var jkh = parseFloat(jumlah) * parseFloat(hari);
+	var newCell10 = row.insertCell(10);
+	newCell10.innerHTML = "<input type='text' id='total[]' class='totalnya' name='total[]' size='5' style='text-align:right' value='"+jkh+"' readonly/>";
+	
+	var newCell11 = row.insertCell(11);
+	newCell11.innerHTML = "<img src=\"images/loading16x16.gif\">";
+    newCell11.innerHTML = signa;
+	
+	var newCell12 = row.insertCell(12);
+	newCell12.align ="right";
+	newCell12.innerHTML = diberi+"<input type='hidden' class='diberinya' name='diberi[]' id='diberi[]' value='"+diberi+"' />";
+	
+	var newCell13 = row.insertCell(13);
+	newCell13.innerHTML = "<input type='text' class='statusnya' name='status[]' id='status[]' value='"+status+"' size='5' readonly />";
+	
+    var newCell14 = row.insertCell(14);
+	newCell14.innerHTML = "<img src='images/mark1.gif'  style='cursor:pointer;border:none;display:{HIDE2}' onclick='removeItem(" + lastRow + ",this);' title='Remove item' /><img src='images/icons/functions/data-delete.png' style='cursor:pointer;border:none;display:{HIDE3}' onclick='updateStatus(this);' title='Stop / Unstop Item' />";
+
+}
+
+//icep 230513, ngecek stok minimal peruangan, jika stok ruangan lebih kecil atau sama dengan stok minimalnya maka muncul alert
+function cek_stokmin(kode_brg,kode_gk,kode_satuan,stok_ruangan){
+    //alert('cek stok min '+kode_brg+' '+kode_gk+' '+kode_satuan+' '+stok_ruangan);
+    $.post('?mod=patient_outpatient_resep_noheader&cmd=cek_stok_min_ruangan',{kode_brg:kode_brg,kode_gk:kode_gk,kode_satuan:kode_satuan},
+        function(cekstok){
+            var hasil = $.evalJSON(cekstok);
+            if(hasil[0].status=='1'){ 
+                var nama_brg = hasil[1].nama_brg;
+                var kode_satuan = hasil[1].kode_satuan;
+                var gudang = hasil[1].gudang;
+                var stokmin = hasil[1].min;
+                //alert('Minimal stok '+nama_brg+' '+kode_satuan+' '+gudang+' '+stok_ruangan+' '+stokmin);
+                if(stok_ruangan == stokmin){
+                    alert('Stok obat '+nama_brg+' di '+gudang+' sama dengan minimal stok ! (stok ruangan = '+stok_ruangan+', stok min = '+stokmin+')');
+                }else if(stok_ruangan < stokmin){
+                    alert('Stok obat '+nama_brg+' di '+gudang+' LEBIH KECIL dari minimal stok ! (stok ruangan = '+stok_ruangan+', stok min = '+stokmin+')');
+                }
+            } else {
+                alert('Tidak ada minimal stok untuk obat yang dimaksud!');
+            }
+        }
+    
+    );
+}
+
+
+function updateIndex() {
+    var tblList = document.getElementById("tblObat");
+    var tblBody = tblList.tBodies[0];
+    var jumlah  = document.getElementsByName('jumlah[]');
+    var kode_brg  = document.getElementsByName('kode_brg[]');
+    var kode_satuan  = document.getElementsByName('kode_satuan[]');
+    
+    for (var i = 0; i < tblBody.rows.length; i++) {
+		tblBody.rows[i].cells[0].innerHTML = i+1;
+		tblBody.rows[i].cells[3].innerHTML = "<img src='images/refresh.png' style='cursor:pointer;border:none;display:{HIDE1}' onclick='refreshStok(" + i + ",\""+kode_brg[i].value+"\",\""+kode_satuan[i].value+"\");' title='Refresh Stok'/>";
+        tblBody.rows[i].cells[14].innerHTML = "<img src='images/mark1.gif'  style='cursor:pointer;border:none;display:{HIDE2}' onclick='removeItem(" + i + ",this);' title='Remove item' /><img src='images/icons/functions/data-delete.png' style='cursor:pointer;border:none;display:{HIDE3}' onclick='updateStatus(this);' title='Stop / Unstop Item' />";
+    }
+}
+
+function removeItem(id,objek) {
+	var nilai_diberi = $(objek).parent().parent().find('.diberinya').val();
+	if(nilai_diberi<1){
+		var tblList = document.getElementById("tblObat");
+		var tblBody = tblList.tBodies[0];
+		tblBody.deleteRow(id);
+		updateIndex();
+	}else{
+		alert('Obat sudah ditransaksikan apotek, delete gagal!');
+	}
+}
+
+function popUp_item() {
+	NewWindow('?mod=patient_obat_daily_v2&cmd=popup_barang_all&{SID}&regpid={REGPID}&auto=t&kode_gk='
+	+document.frm_main.kode_gk.options[document.frm_main.kode_gk.selectedIndex].value, 'resep_baru2', 650, 400, 'yes');
+}
+
+function delete_resep() 
+{
+    spbgk = document.getElementById('kode_spbgk').value;
+    if(confirm('Data Purchase Request akan dihapus?')) {
+        window.location.replace('?mod=farmasi_purchasing&cmd=act_delete_pr&kode_spbgk='+spbgk+'&from={VFROM}&is_log={IS_LOG}&{SID}');
+    }
+    return false;
+}
+    
+function cek_angka(e,id){
+    var ank=e.charCode? e.charCode : e.keyCode;
+    if (ank!=8){
+        if ((ank<48||ank>57)&&(ank!=46)&&(ank!=44)){
+            (id == 'jumlah') ? $("#errmsg").html("Harus berupa angka positif").show().fadeOut("slow") :
+			$("#errmsg2").html("Harus berupa angka positif").show().fadeOut("slow"); 
+            return false;
+        }
+    }
+}
+
+function updateTotal(objek){
+	var nilai_jumlah = $(objek).parent().parent().find('.jumlahnya').val();
+	var nilai_hari   = $(objek).parent().parent().find('.harinya').val();
+	if(nilai_jumlah=='') nilai_jumlah = 0;
+	if(nilai_hari=='') nilai_hari = 0;
+	var jkh;
+	jkh = parseFloat(nilai_jumlah) * parseFloat(nilai_hari);
+	//cek jika Stok Apotek < jkh refuse
+	var qty_apotek   = $(objek).parent().parent().find('.qty_apoteknya').val();
+	var diberi   	 = $(objek).parent().parent().find('.diberinya').val();
+	if((qty_apotek>=jkh)||(jkh==0)){
+		//cek jika total jumlah pengeditan lebih kecil dari jml yg diberi gagal
+		if(jkh>=diberi){
+			$(objek).parent().parent().find('.totalnya').val(jkh);
+		}else{
+			alert('Stok obat yang diedit, harus lebih besar dari Obat Diberi');
+			$(objek).parent().parent().find('.jumlahnya').val('');
+			$(objek).parent().parent().find('.harinya').val('');
+			$(objek).parent().parent().find('.totalnya').val(0);
+		}
+	}else{
+		alert('Stok obat diapotek tidak mencukupi, untuk lebih lanjut hubungi bagian apotek');
+		$(objek).parent().parent().find('.totalnya').val(jkh);
+		/*$(objek).parent().parent().find('.jumlahnya').val('');
+		$(objek).parent().parent().find('.harinya').val('');
+		$(objek).parent().parent().find('.totalnya').val(0);*/
+	}
+    
+}
+
+function updateStatus(objek){
+	var nilai_status = $(objek).parent().parent().find('.statusnya').val();
+	if(nilai_status=='')
+		$(objek).parent().parent().find('.statusnya').val('STOP');
+	else
+		$(objek).parent().parent().find('.statusnya').val('');
+}
+
+function refreshStok(id,kode_brg,kode_satuan) {
+	var tblList = document.getElementById("tblObat");
+    var tblBody = tblList.tBodies[0];
+    var kode_gk = document.getElementById('kode_gk').value;
+   
+	//cek harga
+	tblBody.rows[id].cells[4].innerHTML = "<img src=\"images/loading16x16.gif\">";
+    tblBody.rows[id].cells[4].align ="right";
+	tblBody.rows[id].cells[5].innerHTML = "<img src=\"images/loading16x16.gif\">";
+    tblBody.rows[id].cells[5].align ="right";
+	$.ajax({
+        url : "index.php?mod=patient_outpatient_resep_noheader&cmd=load_stok_apotek",
+        type: "POST",
+        data: { kode_brg:kode_brg,kode_gk:kode_gk,kode_satuan:kode_satuan },
+        success: function(data){
+            var hasil = $.evalJSON(data);
+            
+            tblBody.rows[id].cells[4].innerHTML = "<input type='hidden' name='qty_apotek[]' id='qty_apotek[]' class='qty_apoteknya' value='"+hasil[0]+"' />"+hasil[0];
+            tblBody.rows[id].cells[5].innerHTML = "<input type='hidden' name='qty_rs[]' id='qty_rs[]' value='"+hasil[1]+"' />"+hasil[1];
+        }
+    });
+}
+
+function prorsesResep() {
+    var tblList  = document.getElementById("tblObat");
+    var tblBody  = tblList.tBodies[0];
+    var nama_brg = document.getElementsByName('nama_brg[]');
+    var jumlah   = document.getElementsByName('jumlah[]');
+	var hari   = document.getElementsByName('hari[]');
+
+    var jam_mulai = $('#jam_mulai').val();
+
+    if ( !jam_mulai ) {
+        alert('Jam Mulai belum dipilih!');
+        return false;
+    }
+	
+    if(document.getElementById('kode_gk').value=='') {
+        alert('Ruang peminta belum dipilih !');
+        return false;
+    }
+    
+    if(tblBody.rows.length<1){
+        alert('Obat yang akan didaily dose kan belum dipilih !');
+        return false;
+    }
+    
+    for(var i=0;i< tblBody.rows.length;i++) {
+        if(jumlah[i].value=='') {
+            alert('Jumlah '+nama_brg[i].value+' belum diisi !');
+            jumlah[i].focus();
+            return false;
+        }
+		if(jumlah[i].value==0) {
+            alert('Jumlah '+nama_brg[i].value+' tidak boleh nol !');
+            jumlah[i].focus();
+            return false;
+        }
+		if(hari[i].value=='') {
+            alert('Hari '+nama_brg[i].value+' belum diisi !');
+            hari[i].focus();
+            return false;
+        }
+		if(hari[i].value==0) {
+            alert('Hari '+nama_brg[i].value+' tidak boleh nol !');
+            hari[i].focus();
+            return false;
+        }
+    }
+
+	if(confirm('Pastikan data-data telah diinput dengan benar. Lanjutkan proses ?'))
+	document.getElementById('frm_main').submit();
+	
+}
+
+function mindate(objek){
+	var value  = $(objek).val();
+	var regpid = $("#regpid").val();
+	$.ajax({
+        url: "index.php?mod=cek_regdate",
+        type: "POST",
+        data: {
+        regpid: regpid, 
+        tgl1: value,
+        },
+        success: function(hasil){
+            if(hasil=="minus"){
+                alert('Tidak Diperbolehkan Memilih Tanggal Sebelum Tanggal Registrasi');
+                $("#tgl_beri").val('{VTGL_BERI}');
+            }
+        }
+    });
+}
+
+function clearListPengganti() {
+	var tblList     = document.getElementById("obatPengganti");
+    var tblBody     = tblList.tBodies[0];
+	var lastRow     = tblBody.rows.length;
+    
+    for(var i=lastRow-1;i>=0;i--) {
+		tblBody.deleteRow(i);
+	}
+}
+
+function addItemPengganti(kode_brg,nama_brg,nama_brg_ori,kode_satuan,stok,harga,zat_aktif,zat_aktif2,id,stok_rs,dosis, periode_id)
+{
+	
+	var tblList     = document.getElementById("obatPengganti");
+    var tblBody     = tblList.tBodies[0];
+	var lastRow     = tblBody.rows.length;
+	var row         = tblBody.insertRow(lastRow);
+    var harga_view  = parseFloat(harga).formatMoney(2,'.',',');
+	
+    (lastRow % 2 == 1)?row.setAttribute("class", "odd"):row.setAttribute("class", "even");
+    
+    var newCell0      = row.insertCell(0);
+    newCell0.align  = "center";
+	newCell0.innerHTML = lastRow;
+
+	var newCell1 = row.insertCell(1);
+	newCell1.innerHTML ="<em style='font-style: normal; cursor: pointer;' onclick='tukarObatPengganti(\""+kode_brg+"\",\""+nama_brg+"\",\""+nama_brg_ori+"\",\""+kode_satuan+"\",\""+stok+"\",\""+harga+"\",\""+zat_aktif+"\",\""+zat_aktif2+"\","+id+",\""+stok_rs+"\",\""+dosis+"\",\""+periode_id+"\");'>"+nama_brg+"</em>";
+    newCell1.innerHTML+="<input type='hidden' name='nama_brg_ganti[]' id='nama_brg_ganti[]' value='"+nama_brg+"' />";
+    newCell1.innerHTML+="<input type='hidden' name='kode_brg_ganti[]' id='kode_brg_ganti[]' value='"+kode_brg+"' />";
+    newCell1.innerHTML+="<input type='hidden' name='periode_id_ganti[]' id='periode_id_ganti[]' value='"+periode_id+"' />";
+
+	var newCell2 = row.insertCell(2);
+	newCell2.innerHTML = kode_satuan+"<input type='hidden' id='kode_satuan_ganti[]' name='kode_satuan_ganti[]' value='"+kode_satuan+"'/>";
+		
+	var newCell3 = row.insertCell(3);
+    newCell3.align ="right";
+	newCell3.innerHTML = stok;
+    
+    var newCell4 = row.insertCell(4);
+    newCell4.align ="right";
+	newCell4.innerHTML = harga_view+"<input type='hidden' name='harga_ganti[]' id='harga_ganti[]' value='"+harga+"' />";
+}
+
+function changesigna(obj){
+	var nilai = $(obj).val();
+	if(nilai==''){
+		$(obj).parent().find('.signatek').show('fast');
+	}else{
+		$(obj).parent().find('.signatek').hide('fast');
+	}
+}
+
+function popUp_paket() {
+    if(document.getElementById('kode_gk').value=='') {
+        alert('Ruangan pemakaian belum dipilih !');
+        document.getElementById('kode_gk').focus();
+        return false;
+    }
+	
+    NewWindow('index.php?mod=resep_pasien_noheader&cmd=template_resep','Paket Obat', 1000, 600, 'yes');
+}
+
+function insert_template_resep(tpid) 
+{	
+	var regpid	 = $('#regpid').val();	
+	$.post('?mod=patient_outpatient_resep_noheader&cmd=getItemTemplateResep',{regpid:regpid,id_paket:tpid },
+		function(data) {
+			if(data.status==1)
+			{
+				var rs = data.rs;
+				if(rs.length > 0)
+				{
+					for(var i=0;i<rs.length;i++)
+					{
+						updateBeforeAdd();
+						addItem(rs[i].kode_brg,rs[i].nama_brg,rs[i].kode_satuan,'','','','','','','',rs[i].harga,rs[i].zat_aktif,rs[i].zat_aktif2,rs[i].dosis,rs[1].periode_id);
+						updateAfterAdd();
+					}
+				}				
+			}
+		}, 'json'
+	);
+}
+</script>
+
+<body>
+<form name="frm_main" id="frm_main" action="?mod=patient_obat_daily_v2&cmd=act_resep_daily_v2&page={PAGE}&{SID}" method="post" enctype="multipart/form-data">
+<input type="hidden" id="hcid" name="regpid" value="{HCID}">
+<input type="hidden" id="fgid" name="fgid" value="{FGID}">
+
+<input type="hidden" id="id_resep" name="id_resep" value="{ID_RESEP}">
+<input type="hidden" id="regpid" name="regpid" value="{REGPID}">
+<input type="hidden" id="pid" name="pid" value="{PID}">
+<input type="hidden" id="from" name="from" value="{FROM}">
+<input type="hidden" id="type_data" name="type_data" value="{VTYPE_DATA}" />
+<input type="hidden" id="kode_gk_edit" name="kode_gk_edit" value="{kode_gk_edit}" />
+<input type="hidden" id="is_draft" name="is_draft" />
+<input type="hidden" name="vtgl_beri" id="vtgl_beri" size="11" maxlength="10" value="{VTGL_BERI}" />
+<input type="hidden" name="nores_in" value="{VNORES}" /> 
+
+    <table width="100%">
+	<tr><td colspan="4" class="label">{PASIEN}</td></tr>
+	<tr><td colspan="4"><div class="dname">{VPASIEN}</div></td></tr>
+	<tr><td width="20%" class="label">{NOREG}</td>
+		<td width="30%">{VREGPIDNEW}<input type="hidden" name="noreg_new" value="{VREGPIDNEW}" id="noreg_new"></td>
+		<td width="20%" class="label">{NORES}</td>
+		<td width="30%"><input type="text" name="nores2" value="{VNORES}" disabled><input type="hidden" name="nores_in" value="{VNORES}"></td>
+        </tr>
+	<tr><td class="label">{DOK}</td>
+		<td>{VDOK}</td>
+		<td class="label" rowspan="4">Obat Pengganti</td>
+        <td rowspan="4">
+        <div style="width: 550; height: 123; overflow: scroll; border-left: 1px solid #99BBE8">
+            <table width="99%" class="resep" id="obatPengganti">
+            <thead>
+            <tr><th width="5%">No</th><th>Nama Obat</th><th width="10%">Satuan</th><th width="15%">Stok</th><th width="15%">Harga</th></tr>
+            </thead>
+            <tbody></tbody>
+            </table>
+        </div>    
+        </td>    
+    </tr>
+    <tr>
+    	<td class="label">{RUANG}</td>
+		<td>{VRUANG}</td>
+    </tr>
+    <tr>
+        <td class="label" height="1px">{TGL_BERI} / {{Jam Mulai}}</td>
+		<td>
+            <input type="text" name="tgl_beri" id="tgl_beri" size="11" maxlength="10" value="{VTGL_BERI}" onChange="mindate(this);" style="width:40%; text-align: center; float:left;" /> 
+            <img align="top" width="16" onClick="return showCalendar('tgl_beri', 'dd-mm-y')" src="images/date_picker.gif">
+            {COMBO_JAM_MULAI}
+		</td>
+    </tr>
+    <tr>
+        <td class="label" height="1px"><b>Cari Nama Obat</b></td>
+        <td><input type="text" id="cari_obat" name="cari_obat" size="53" /></td>
+    </tr>
+    <tr>
+    	<td colspan="2">{VMSG}</td>
+    </tr>
+	</table>
+    
+    <div class="tableTitle" style="margin: 0; {HIDE}">{List_Resep_Daily}</div>
+    <div class="tableLegend" style="margin: 0; {HIDE}">
+    <img width="15" align="absmiddle" src="images/refresh.png" title="Refresh">&nbsp;Refresh Stok&nbsp;&nbsp;&nbsp;
+    <img width="15" align="absmiddle" src="images/mark1.gif" title="Remove">&nbsp;Delete&nbsp;&nbsp;&nbsp;
+    <img width="15" align="absmiddle" src="images/icons/functions/data-delete.png" title="Stop/unstop">&nbsp;Stop/ Unstop
+	<!--input type="button" style="float:right" name="tdata" id="tdata" value="Tambah List" onClick="popUp_item();"-->
+    <br />
+    </div>
+    
+    <div class="listing" style="margin: 2px; margin-top: 0; {HIDE}">
+	<table width="100%" id="tblObat">
+    <thead>
+	<tr><th width="10px" rowspan="2">{No}</th>
+    	<th width="40px" rowspan="2">{Kode_Item}</th>
+		<th width="230px" rowspan="2">{Nama_Item}</th>
+        <th width="60px" colspan="3">Info Stok</th>
+		<th width="110px" colspan="3">{Pemakaian_Obat}</th>
+		<th width="60px" rowspan="2">{Jumlah_Hari}</th>
+		<th width="60px" rowspan="2">{Total_Jumlah}</th>
+        <th width="" rowspan="2">{Signa}</th>
+		<th width="60px" rowspan="2">{Jumlah_Diberi}</th>
+		<th width="60px" rowspan="2">{Status}</th>
+		<th width="60px" rowspan="2">{Fungsi}</th>
+	    </tr>
+	<tr>
+        <th colspan="2">Apotek</th>
+        <th>RS</th>
+        <th width="60px">{Qty}</th>
+		<th width="50px">UOM</th>
+        <th width="50px">{Harga}</th>
+		</tr>
+    </thead>
+    <tbody>
+    </tbody>
+	<tfoot>
+    <!--tr><td colspan="21">
+    	
+        <table style="border:none; font-size:9px">
+    	<tr><td width="3px" style="border: 1px solid #000000; background: none repeat scroll 0% 0% #FFFFFF;"></td>
+        	<td style="border:none">Harga Sebenarnya&nbsp;&nbsp;&nbsp;</td>
+            <td width="3px" style="border: 1px solid #000000; background: none repeat scroll 0% 0% #CCFF66;"></td>
+        	<td style="border:none">Harga Umum&nbsp;&nbsp;&nbsp;</td>
+            <td width="3px" style="border: 1px solid #000000; background: none repeat scroll 0% 0% #CC0000;"></td>
+        	<td style="border:none">Tidak Memiliki Harga</td>
+            </tr>    
+    	</table>
+    
+    </td></tr-->
+    </tfoot>
+    </table>
+    </div>
+<br>
+<input type='button' name="btn_simpan" id="btn_simpan" value=" {simpan_data}"  onclick="prorsesResep();" {VDISPLAY} />
+<input type="button" value=" {Tutup} " onClick="window.close();">
+<input type="button" value="Paket Obat" onClick="popUp_paket();" />
+</form>
+</body>
+<script type="text/javascript">
+
+<!-- BEGIN DYNAMIC BLOCK: row -->
+addItem('{kode_brg}','{nama_brg}','{kode_satuan}','{jumlah}','{hari}','{diberi}','{status}','{signa}','{dosis}','{SIGNAFREE}','{VHARGA}','{VZAT_AKTIF}','{VZAT_AKTIF2}');
+<!-- END DYNAMIC BLOCK: row -->
+
+$(document).ready(function() {
+    $("#cari_obat").autocomplete("?mod=patient_outpatient_resep_noheader&cmd=searchLim", {
+        minChars: 2,
+    	width: 350,
+    	mustMatch: true
+    });
+});
+
+$("#cari_obat").result(function(event, data, formatted) {
+		
+		if (data) {
+		    var kode_brg = data[1];
+			var hcid     = $('#hcid').val();
+			var fgid     = $('#fgid').val();
+			var regpid	 = $('#regpid').val();	
+			var ele_cari = $('#cari_obat');
+		    $.post('?mod=patient_outpatient_resep_noheader&cmd=getItem',{kode_brg:kode_brg,hcid:hcid,fgid:fgid,regpid:regpid },
+                    function(data) {
+                        var hasil = $.evalJSON(data);
+                        
+                        if(hasil[0].status=='1'){                        
+                            
+                            var kodeBrgList = document.getElementsByName('kode_brg[]');
+                            for(var i=0;i<kodeBrgList.length;i++) {
+                                if((hasil[1].kode_brg==kodeBrgList[i].value)) {
+                                    alert('Obat '+hasil[1].nama_brg+' telah berada dilist !');
+									ele_cari.val('');
+									ele_cari.focus('');
+                                    return false;
+                                }        
+                            }
+                            // B : icep 29062012
+                            // melakukan pengecekan, apakah obat yg akan di inputkan sudah pernah di input sebelumnya
+                            var regpid_cek      = document.getElementById('regpid').value;
+                            var pid_cek         = document.getElementById('pid').value;
+                            var tgl_beri_cek    = document.getElementById('tgl_beri').value;
+                            //alert(tgl_beri_cek);
+                            $.post('?mod=patient_obat_daily_v2&cmd=cek_dailydose',{kode_brg:kode_brg,regpid:regpid_cek,pid:pid_cek,tgl_beri:tgl_beri_cek},
+                                function (data){
+                                    var cek = $.evalJSON(data);
+                                    if(cek=='0'){
+                                        if(!confirm('Obat atas nama '+hasil[1].nama_brg+' sudah pernah di inputkan untuk periode '+tgl_beri_cek+', apakah akan yakin akan melakukan input obat yang sama kembali ? Jika yakin silakan klik OK, jika tidak klik Cancel !')){
+                                            //alert('Cancel');
+                                            ele_cari.val('');
+    									    ele_cari.focus('');
+                                            return false;
+                                        }else{
+                                            //alert('OK');
+                                            updateBeforeAdd();
+                                        	addItem(hasil[1].kode_brg,hasil[1].nama_brg,hasil[1].kode_satuan,'','','','','','','',hasil[1].harga,hasil[1].zat_aktif,hasil[1].zat_aktif2,hasil[1].dosis,hasil[1].periode_id);
+                							updateAfterAdd();
+                                        }
+                                    }else{
+                                        updateBeforeAdd();
+                                       	addItem(hasil[1].kode_brg,hasil[1].nama_brg,hasil[1].kode_satuan,'','','','','','','',hasil[1].harga,hasil[1].zat_aktif,hasil[1].zat_aktif2,hasil[1].dosis,hasil[1].periode_id);
+          							    updateAfterAdd();
+                                    }
+                                }
+                            );
+                            // E : icep 29062012
+                            /*
+							updateBeforeAdd();
+                        	addItem(hasil[1].kode_brg,hasil[1].nama_brg,hasil[1].kode_satuan,'','','','','','','',hasil[1].harga,hasil[1].zat_aktif,hasil[1].zat_aktif2,hasil[1].dosis);
+							updateAfterAdd();*/
+                        } else {
+                            alert('Obat yang dimaksud tidak tersedia di sistem !');
+							ele_cari.val('');
+							ele_cari.focus('');
+                        }
+                    }
+            );   
+		}
+        	
+});
+
+function updateBeforeAdd() {
+	$('#cari_obat').val('please wait...');
+	$('#cari_obat').attr('readonly', true);
+}
+	
+function updateAfterAdd() {
+	$('#cari_obat').attr('readonly', false);
+    $('#cari_obat').val('');
+	$('#cari_obat').focus('');
+}
+
+
+function cekObatPengganti(kode_brg, zat_aktif, zat_aktif2, nama_brg, id) {
+    
+    if(zat_aktif!='') {
+        
+        clearListPengganti();
+        var tblList     = document.getElementById("obatPengganti");
+        var tblBody     = tblList.tBodies[0];
+    	var lastRow     = tblBody.rows.length;
+    	var row         = tblBody.insertRow(lastRow);
+        var kode_gk     = document.getElementById('kode_gk').value;
+        
+        var newCell0         = row.insertCell(0);
+    	newCell0.innerHTML   = '&nbsp;';
+        
+        var newCell1         = row.insertCell(1);
+        newCell1.style.color = '#45719D';
+    	newCell1.innerHTML   = 'Please Wait ........';
+        
+        var newCell2         = row.insertCell(2);
+        newCell2.colSpan     = '3';
+    	newCell2.innerHTML   = '<img src="images/loading16x16.gif">';
+        
+        $.post('?mod=patient_outpatient_resep_noheader&cmd=getItemPengganti',{kode_brg:kode_brg, zat_aktif:zat_aktif, kode_gk:kode_gk},
+                function(data) {
+                    var hasil = $.evalJSON(data);
+                    
+                    if(hasil[0].status=='1') {
+                        clearListPengganti();
+                        var tblList     = document.getElementById("obatPengganti");
+                        var tblBody     = tblList.tBodies[0];
+                    	var lastRow     = tblBody.rows.length;
+                    	var row         = tblBody.insertRow(lastRow);
+                        
+                        var newCell0         = row.insertCell(0);
+                        newCell0.colSpan     = '5';
+                    	newCell0.innerHTML   = '<u>Obat Pengganti '+nama_brg+' berdasarkan zat aktif : '+zat_aktif2+'</u>';
+                        
+                        for(i=1;i<hasil.length;i++) {
+                            addItemPengganti(hasil[i].kode_brg,hasil[i].nama_brg,nama_brg,hasil[i].kode_satuan,hasil[i].stok,hasil[i].harga,zat_aktif,zat_aktif2,id, hasil[i].stok_rs,hasil[i].dosis,hasil[i].periode_id);    
+                                          
+                        }
+                    } else {
+                        
+                        clearListPengganti();
+                        var tblList     = document.getElementById("obatPengganti");
+                        var tblBody     = tblList.tBodies[0];
+                        var row              = tblBody.insertRow(lastRow);
+                        var newCell0         = row.insertCell(0);
+                        newCell0.colSpan     = '5';
+                        newCell0.style.color = 'red';
+                    	newCell0.innerHTML   = '<b>Obat pengganti '+nama_brg+' tidak ditemukan !</b>';
+                    }
+                }
+        );
+    }
+    else {
+        
+        clearListPengganti();
+        var tblList     = document.getElementById("obatPengganti");
+        var tblBody     = tblList.tBodies[0];
+    	var lastRow     = tblBody.rows.length;
+    	var row         = tblBody.insertRow(lastRow);
+        
+        var newCell0         = row.insertCell(0);
+        newCell0.colSpan     = '5';
+        newCell0.style.color = 'red';
+    	newCell0.innerHTML   = '<b>Master data obat pengganti '+nama_brg+' belum disetting !</b>';
+    }
+}
+
+
+function tukarObatPengganti(kode_brg, nama_brg, nama_brg_ori, kode_satuan, stok, harga, zat_aktif, zat_aktif2, id, stok_rs,dosis,periode_id) {
+    
+    var tblList  = document.getElementById("tblObat");
+    var tblBody  = tblList.tBodies[0];
+    var harga_view  = parseFloat(harga).formatMoney(2,'.',',');
+    
+    if(confirm('Obat '+nama_brg_ori+' akan di ganti dengan '+nama_brg+' ?')) {
+        
+        var kodeBrgList = document.getElementsByName('kode_brg[]');
+        for(var i=0;i<kodeBrgList.length;i++) {
+            if((kode_brg==kodeBrgList[i].value)) {
+                alert('Obat '+nama_brg+' telah berada dilist !');
+                return false;
+            }        
+        }
+        tblBody.rows[id].cells[1].innerHTML = kode_brg+"<input type='hidden' name='kode_brg[]' id='kode_brg[]' class='kode_brgnya' value='"+kode_brg+"' />";
+        tblBody.rows[id].cells[1].innerHTML += "<input type='hidden' name='periode_id[]' id='periode_id[]' class='periode_idnya' value='"+periode_id+"' />";
+		tblBody.rows[id].cells[2].innerHTML = '<img src="images/question.png" style="border: none; cursor: pointer;" onclick="cekObatPengganti(\''+kode_brg+'\',\''+zat_aktif+'\',\''+zat_aktif2+'\',\''+nama_brg+'\','+id+');">';
+        tblBody.rows[id].cells[2].innerHTML += "<tooltips id='tips'>"+nama_brg+"<span><u>Info Dosis :</u><pre>"+dosis+"</pre></span></tooltips><input type='hidden' name='nama_brg[]' id='nama_brg[]' class='nama_brgnya' value='"+nama_brg+"' />";
+    	tblBody.rows[id].cells[2].innerHTML+= "<input type='hidden' name='zat_aktif[]' id='zat_aktif[]' value='"+zat_aktif+"' />";
+        
+        tblBody.rows[id].cells[3].innerHTML = "<img src='images/refresh.png' style='cursor:pointer;border:none;display:{HIDE1}' onclick='refreshStok(" + id + ",\""+kode_brg+"\",\""+kode_satuan+"\");' title='Refresh Stok'/>";
+         
+		tblBody.rows[id].cells[4].innerHTML = "<input type='hidden' name='qty_apotek[]' id='qty_apotek[]' class='qty_apoteknya' value='"+stok+"' />"+stok;
+		tblBody.rows[id].cells[5].innerHTML = "<input type='hidden' name='qty_rs[]' id='qty_rs[]' value='"+stok_rs+"' />"+stok_rs;
+        tblBody.rows[id].cells[8].innerHTML = harga_view+"<input type='hidden' name='harga[]' id='harga[]' value='"+harga+"' />";
+		
+        clearListPengganti();
+    }
+	
+}
+</script>
+<!-- end dadose_list.html -->

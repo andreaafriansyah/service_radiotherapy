@@ -1,0 +1,124 @@
+<script language="javascript"> 
+	function display_kelas(obj)
+	{
+		if(obj.checked)
+		{
+			document.getElementById('is_perkelas').style.display='';
+			document.getElementById('is_pergr').style.display='';
+			document.getElementById('is_persen').style.display='none';
+		}
+	}
+	
+	function display_persen(obj)
+	{
+		if(obj.checked)
+		{
+			document.getElementById('is_perkelas').style.display='none';
+			document.getElementById('is_pergr').style.display='none';
+			document.getElementById('is_persen').style.display='';
+		}
+	}
+	
+	function cek_val(obj)
+	{
+		if(obj.value > 100)
+		{
+			alert('{war_val_per}');
+			obj.value = '100';
+			return false;
+		}
+	}
+</script>
+
+<!-- START view_adm_rawat_inap.html -->
+<div class="general-container">
+
+    <form action="?mod=adm_rawat_inap&cmd=act_adm_rawat_inap&fgid={FGID}&{SID}" method="post" class="forms">
+        <header>{TITLE}</header>
+        <div class="padding-10 form-bg">
+            <fieldset class="hlf">
+                <div>
+                    <label>{Periode}</label>
+                    {CMBPERIODE}
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label>{General Setup}</label>
+                    <span>{VGENERAL} <font color="red">* Control Panel</font></span>
+                </div>
+            </fieldset>
+        </div>
+
+    <table width="100%">
+
+    <tr id="is_pergr" style="display:{DISPKELAS}">
+    <td class="label"  width="20%">{Firm Group}</td>
+    <td>{CBOGROUP}</td>
+    </tr>
+    <tr  id="is_perkelas" style="display:{DISPKELAS}" >
+    <td class="label"  width="20%">{Tarif Perkelas}<br /><br />
+    <font color="red">* Hanya digunakan untuk general setup : <strong>Perkelas</strong></font>
+    </td>
+    <td>
+        kiith
+    <table width="70%">
+    <tr>
+    <th>{KELAS}</th>
+    <th>{TARIF}</th>
+    </tr>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr>
+    <td>{VKELAS}</td>
+    <td align="right">{VTARIF}</td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+    </table>
+    </td>
+    </tr>
+
+    </table>
+
+        <table width="100%" id="is_persen" style="display: {DISPERCEN}" class="typ1 strp">
+            <div class="header">{Tarif_Per_group_tarif}</div>
+            <thead>
+                <tr>
+                    <th>{Group}</th>
+                    <th>{Persentasi}</th>
+                    <th>{Minimum}</th>
+                    <th>{FMinimum}</th>
+                    <th>{Maximum}</th>
+                    <th>{FMaximum}</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- BEGIN DYNAMIC BLOCK: riw -->
+                <tr>
+                    <td>
+                        {VGROUP}
+                        <input type="hidden" name="fgid_arr[{VAFGID}]" id="fgid[{VAFGID}]" value="{FGID_V}" readonly >
+                    </td>
+                    <td align="right">{VPERSENTASI}</td>
+                    <td align="right">
+                        <input type="checkbox" name="is_min[{VAFGID}]" id="is_min[{VAFGID}]" value="t" {CEK_MIN} {DISMIN} onchange="if(this.checked){document.getElementById('harga_min[{VAFGID}]').disabled=false;}else{document.getElementById('harga_min[{VAFGID}]').value='';document.getElementById('harga_min[{VAFGID}]').disabled=true;}" >
+                    </td>
+                    <td align="right">{HRG_MIN}</td>
+                    <td align="right">
+                        <input type="checkbox" name="is_max[{VAFGID}]" id="is_max[{VAFGID}]" value="t" {CEK_MAX} {DISMAX} onchange="if(this.checked){document.getElementById('harga_max[{VAFGID}]').disabled=false;}else{document.getElementById('harga_max[{VAFGID}]').value='';document.getElementById('harga_max[{VAFGID}]').disabled=true;}" >
+                    </td>
+                    <td align="right">{HRG_MAX}</td>
+                </tr>
+                <!-- END DYNAMIC BLOCK: riw -->
+            </tbody>
+        </table>
+        <footer>
+            <div class="left">
+                <input class="btn btn-default" name="batal" type="button" onclick="window.location.replace('?mod=adm_rawat_inap&cmd=view_adm_rawat_inap&fgid={FGID}&{SID}')" value="{Batal}" style="display:{DISPSAVE}" />
+            </div>
+            <input class="btn btn-default" name="edit" type="button" onclick="window.location.replace('?mod=adm_rawat_inap&cmd=view_adm_rawat_inap&mode=edit&periode_id='+document.getElementById('periode_id').value+'&fgid='+document.getElementById('fgid').value+'&{SID}')" value="Edit Tarif" style="display:{DISPEDIT}" />
+            <input class="btn btn-primary" name="submit" type="submit" value="{Simpan}" style="display:{DISPSAVE}" />
+        </footer>
+    </form>
+
+</div>
+<!-- END view_adm_rawat_inap.html -->

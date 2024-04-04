@@ -1,0 +1,141 @@
+<!-- start penata_rekening_makanan.html -->
+<script language="JavaScript">
+function go_cari()
+{
+	obj = GetObjectByName('keyword')
+	pop_url = "?mod=penata_rekening_frame&cmd=makanan_list&regpid={VREGPID}&pid={VPID}";
+	pop_url += "&keyw=" + obj.value;
+	NewWindow(pop_url,'list_menu',800,600,'yes');
+}
+function go_insert()
+{
+	var salah = 0;
+	if(!checkBlank(frm.keyword)) return false;
+	if(!checkBlankAndNumber(frm.tmp_jml)) return false;
+	return true;
+}
+
+function disable_form(frm)
+{		
+		alert('{Anda_tidak_bisa_menambahkan_makanan},\n {TAGIHAN_SUDAH_DIKONFIRMASI_OLEH_BAGIAN_KEUANGAN} \n {SILAHKAN_HUBUNGI_BAGIAN_KEUANGAN} !');
+		GetObjectByName('Button').disabled=true;	
+		GetObjectByName('Submit').disabled=true;	
+		return false;
+}
+</script>
+<body {DISABLE}>
+<table width="100%" >
+  <tr> 
+    <td width="4%">&nbsp;</td>
+    <td width="26%">&nbsp;</td>
+    <td width="32%">&nbsp;</td>
+    <td width="17%">&nbsp;</td>
+    <td width="21%">&nbsp;</td>
+  </tr>
+  <tr align="center"> 
+    <td colspan="5">
+	
+	<table width="100%"    >
+        <tr align="center"> 
+          <td width="7%" >No</td>
+          <td width="24%" >{Tanggal}</td>
+          <td width="50%"  >{Makanan}</td>
+		  <!--
+          <td width="17%">Harga</td>
+		  -->
+          <td width="19%" >{Fungsi}</td>
+        </tr>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <tr bgcolor="#F7FBFB"> 
+          <td align="center">{VNO}</td>
+          <td align="center">{VTANGGAL}</td>
+          <td>{VITEMS}</td>
+		  <!--
+          <td align="right">{VHARGA}</td>
+		  -->
+          <td align="center"><!--{VFUNC}-->&nbsp;</td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+      </table></td>
+  </tr>
+  <tr align="right"> 
+    <td colspan="5">&nbsp;</td>
+  </tr>
+  <tr align="right"> 
+    <td colspan="5">&nbsp;</td>
+  </tr>
+  <tr align="center"> 
+    <td colspan="5"> 
+    <form name="frm" id="frm" method="post" action="?mod=penata_rekening_frame&cmd=makanan_act_add_tmp&regpid={VREGPID}&pid={VPID}" onSubmit="return go_insert();">
+        <table width="70%"   >
+          <tr> 
+            <td colspan="3" align="center" >{Tambah} 
+              Menu/{Makanan}</td>
+          </tr>
+          <tr> 
+            <td width="38%" align="right">Menu&nbsp;&nbsp;&nbsp;</td>
+            <td width="2%" align="center">:</td>
+            <td width="60%" > 
+              <input name="keyword" type="text"  id="keyword" readonly="">
+              <input type="button" name="Button" value=" . . . "  onClick="go_cari();">
+              <input name="tmp_mid" type="hidden" id="tmp_mid" >
+              </td>
+          </tr>
+          <tr> 
+            <td align="right">{Jumlah}&nbsp;&nbsp;&nbsp;</td>
+            <td align="center">:</td>
+            <td ><input name="tmp_jml" type="text" id="tmp_jml" size="4" > 
+            </td>
+          </tr>
+          <tr> 
+            <td align="center">&nbsp;</td>
+            <td align="center">&nbsp;</td>
+            <td><input type="submit" name="Submit" value="{Tambah ke List}" > 
+              <input type="reset" name="Reset" value="Reset" ></td>
+          </tr>
+        </table>
+      </form>
+      <form name="frm_list" id="frm_list" method="post" action="?mod=penata_rekening_frame&cmd=makanan_act_add&regpid={VREGPID}&pid={VPID}">
+        <table width="70%"    >
+          <tr align="center"> 
+            <td width="9%" >NO.</td>
+            <td width="48%"  >{Makanan}</td>
+            <td width="16%" >{Jumlah}</td>
+			<!--
+            <td width="27%">Harga Satuan</td>
+			-->
+          </tr>
+          <!-- BEGIN DYNAMIC BLOCK: rew -->
+          <tr bgcolor="#F7FBFB"> 
+            <td align="center">{VNO}</td>
+            <td>{VMAK} 
+              <input name="mid[]" type="hidden" id="mid[]" value="{VMID}"></td>
+            <td align="center">{VJML} 
+              <input name="jml[]" type="hidden" id="jml[]" value="{VJML}"></td>
+			<!--
+            <td align="right">{VHARGA_S}</td>
+			-->
+          </tr>
+          <!-- END DYNAMIC BLOCK: rew -->
+          <tr align="center"> 
+            <td colspan="4">{SAVE}</td>
+          </tr>
+        </table>
+      </form></td>
+  </tr>
+  <tr> 
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+  </tr>
+  <tr> 
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+  </tr>
+</table>
+<!-- end penata_rekening_makanan.html -->

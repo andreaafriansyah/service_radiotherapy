@@ -1,0 +1,11 @@
+<?xml version="1.0"?>
+<layout>
+<top>
+  <part type="graphical" name="user" sub="auth" />
+  <part type="graphical" name="blank" sub="blank" />
+</top>
+<mid>
+<part type="graphical" name="transaksi_farmasi.farmasi_penerimaan_obat_alkes" sub="farmasi_list_obat_barang_penerimaan_rev" />
+</mid>
+<low><part type="graphical" name="blank" sub="blank" /></low>
+</layout>

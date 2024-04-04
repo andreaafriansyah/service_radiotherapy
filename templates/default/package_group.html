@@ -1,0 +1,23 @@
+<!-- start mcu_radiologi_group -->
+
+<body {DISABLE}>
+<table width="100%"  align="left"  cellspacing="0">
+  
+  <tr> 
+    <td align="left" bgcolor="#E5E5F5" class="garis">&nbsp;{GROUP}</td>
+    <td align="left" bgcolor="#E5E5F5" class="garis">&nbsp;{PRICE}</td>
+		{PRICE_DETAIL}
+ </tr>
+  <tr> 
+    <td height="5" align="left" ></td>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr> 
+    <td height="15" align="left" bgcolor="{BGCOLOR}" class="linebuttom_grey" id="k{RSID}"> 
+      &nbsp; <input type="checkbox" name="p[{RSID}]" value="{RSID}" {DISABLE} class="small_checkbox"  onClick="update_item(this,'{RADIO}','{RSID}',k{RSID},{VHRG}, {head_id}, {VHRG1}, {VHRG2}, {VHRG3}, {VHRG4});"> 
+      &nbsp; {RADIO}</td>
+		{HARGA}{HARGA_DETAIL}
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+</table>
+<!-- end mcu_radiologi_group -->

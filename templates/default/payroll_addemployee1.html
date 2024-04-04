@@ -1,0 +1,81 @@
+<!-- start addemployee.html -->
+<script language="JavaScript">
+function getOption(){
+	var departmentCode = document.forms["form1"].elements["did"].value;
+	var sd_tgl = document.forms["form1"].elements["start_date_tanggal"].value;
+	var sd_bln = document.forms["form1"].elements["start_date_bulan"].value;
+	var sd_thn = document.forms["form1"].elements["start_date_tahun"].value;
+	var ed_tgl = document.forms["form1"].elements["end_date_tanggal"].value;
+	var ed_bln = document.forms["form1"].elements["end_date_bulan"].value;
+	var ed_thn = document.forms["form1"].elements["end_date_tahun"].value;
+	var	lid = document.forms["form1"].elements["lid"].value;
+	
+	//window.alert(departmentCode);
+	//window.alert("?mod=payroll_person&cmd=add_person_to_department&status=addnew&did=" + departmentCode);
+	document.location=
+		"?mod=payroll_person&cmd=add_person_to_emp&status={STATUS}&pid={PID}&did=" + departmentCode +
+		"&sd_tgl=" + sd_tgl + "&sd_bln=" + sd_bln + "&sd_thn=" + sd_thn + "&ed_tgl=" + ed_tgl + 
+		"&ed_bln=" + ed_bln + "&ed_thn=" + ed_thn + "&lid=" + lid;
+}
+</script>
+<table width="99%">
+  <tr>
+    <td>
+	<form name="form1" method="post" action="?mod=payroll_person&cmd=act_add_person_to_emp&pid={PID}&empid={EMPID}&status={STATUS}">
+	    <table width="100%">
+          <tr> 
+            <td colspan="4"><img src="images/icon/discharge.gif" width="16" align="absmiddle">Form 
+              Add Employee</td>
+          </tr>
+          <tr> 
+            <td>{DEPARTMENT}</td>
+            <td width="34%"> {DEPARTMENT_MENUITEM}</td>
+            <td width="22%">{JOB_TITLE}</td>
+            <td width="24%"> {JOBTITLE_MENUITEM}</td>
+          </tr>
+          <tr> 
+            <td>{START_DATE}</td>
+            <td> <select name="start_date_tanggal" id="select3">
+				{START_DATE_TANGGAL}
+              </select> <select name="start_date_bulan" id="select4">
+				{START_DATE_BULAN}
+			  </select> <input name="start_date_tahun" type="text" value="{START_DATE_TAHUN}" ></td>
+            <td>{LOCATION}</td>
+            <td>{LOCATION_MENUITEM}</td>
+          </tr>
+          <tr> 
+            <td>{END_DATE}</td>
+            <td> <select name="end_date_tanggal" id="select5">
+				{END_DATE_TANGGAL}
+              </select> <select name="end_date_bulan" id="select6">
+				{END_DATE_BULAN}
+              </select> <input name="end_date_tahun" type="text" value="{END_DATE_TAHUN}" ></td>
+            <td>{EMP_TYPE}</td>
+            <td><select name="select7" id="select9">
+                <option value='m'>Male</option>
+                <option value='f'>Female</option>
+              </select></td>
+          </tr>
+          <tr>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+          </tr>
+          <tr> 
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+          </tr>
+          <tr> 
+            <td colspan="4"> <input type="submit" name="Submit" value="Simpan"> 
+               <input type="submit" name="Submit" value="Batal"> 
+            </td>
+          </tr>
+        </table>
+      </form>
+	  </td>
+  </tr>
+</table>
+<!-- end addemployee.html -->

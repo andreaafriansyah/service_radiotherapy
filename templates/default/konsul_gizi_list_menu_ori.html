@@ -1,0 +1,66 @@
+<!-- start konsul_gizi_list_menu.html -->
+<script language="JavaScript">
+<!--
+function refresh()
+{
+  window.location.replace(window.location);
+  return true;
+}
+//-->
+</script>
+<table width="100%"  cellspacing="0" ><tr>
+    <td bgcolor="#677E88"> <b><font color="#FFFFFF"><img src="images/documents.gif" width="16" height="17" align="absmiddle"> 
+      {MENU_TITLE_LIST}</font></b></td>
+  </tr>
+</table>
+<br>
+<!-- BEGIN DYNAMIC BLOCK: legend_entry -->
+{LEGEND_IMG} {LEGEND_DESC} 
+<!-- END DYNAMIC BLOCK: legend_entry -->
+<br>
+<br />
+{PREVNEXT}
+<br /><br />
+<table width="100%"    >
+  <tr bgcolor="#ADC2B3"> 
+    <!-- <td width="57" align="center" bgcolor="677E88"><font color="#FFFFFF">{NO}</font></td> -->
+    <td width="50" align="center">{MENU_NO}</td>
+    <td width="164" align="center">{MENU_NAMA}</td>
+    <td width="123" align="center">{MENU_HARGA}</td>
+    <!-- <td width="100" align="center" bgcolor="677E88"><font color="#FFFFFF"><b><font color="#FFFFFF">{NO_REGISTRASI}</font></b></font></td> -->
+    <td width="146" align="center">{MENU_HARGA_P}</td>
+    <td width="300" align="center"><b>{MENU_KET}</b></td>
+    <td width="121" align="center">{MENU_STATUS}<font color="#FFFFFF">&nbsp;</font></td>
+    <td colspan="2" align="center">&nbsp;</td>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr  style="BACKGROUND-COLOR:'{VMENU_ROW_BGCOLOR}'"  onMouseOver="this.style.backgroundColor='#E0E4E4'" onMouseOut="this.style.backgroundColor='{VMENU_ROW_BGCOLOR}'"> 
+    <td align="center">{VMENU_NO}</td>
+    <td align="center">{VMENU_NAMA}</td>
+    <td align="right">{VMENU_HARGA}</td>
+    <td align="right">{VMENU_HARGA_P}</td>
+    <td align="center">{VMENU_KET}</td>
+    <td align="center">{VMENU_STATUS}</td>
+    <td width="25" align="center" style="BACKGROUND-COLOR:#F3F3F8"> <a href="" onClick="NewWindow('?mod=act_konsul_gizi_winpopup&cmd=manage_menu_act_show_edit&mid={VMENU_MID}&{SID}','','500','315','yes');return false;"> 
+      <img src="images/icon/waiting.gif" alt="Edit Menu" width="16"  align="absmiddle"> 
+      </a> </td>
+    <td width="25" align="center" style="BACKGROUND-COLOR:#F3F3F8"> <a href="?mod=konsul_gizi_menu&cmd=manage_menu_act_delete&mid={VMENU_MID}&{SID}" onClick="if(confirm('Anda yakin akan menghapus data menu \'{VMENU_NAMA}\'?')) window.location.replace(this.href);return false;"> 
+      <img src="images/icon/cancel_admission.gif" alt="Hapus Menu" width="16"  align="absmiddle"> 
+      </a> </td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+</table>
+<br /> 
+<table width="100%"  cellspacing="0" >
+    <tr>
+        <td>{KETERANGAN} :<br /> 
+        &nbsp;&nbsp;<span class="cito">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span> 
+            : {Tidak_Tersedia}</td>
+    </tr>
+</table>
+<br />
+{PREVNEXT}<br />
+<br /><br />
+<input name="refresh" type="button" value="REFRESH"  onClick="refresh();">
+<br />
+<!-- end konsul_gizi_list_menu.html -->

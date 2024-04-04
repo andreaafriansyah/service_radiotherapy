@@ -1,0 +1,127 @@
+<!-- start select_mst_barang_pr -->
+<script type="text/javascript" src="assets/base/scripts/system/jquery.layout.min.js"></script>
+<script language="javascript" type="text/javascript">
+
+$(document).ready(function() {
+   $('#keyw').focus(); 
+});
+
+function pushData(id) {
+    
+    var kode_brg    = document.getElementsByName('kode_brg[]')[id].value;
+    var nama_brg    = document.getElementsByName('nama_brg[]')[id].value;
+    var kode_satuan = document.getElementsByName('kode_satuan[]')[id].value;
+    var dosis       = document.getElementsByName('dosis[]')[id].value;    
+    var harga       = document.getElementsByName('harga[]')[id].value;
+    var stok        = document.getElementsByName('stok[]')[id].value;
+    var coa_inv     = document.getElementsByName('coa_inv[]')[id].value;
+    var kodeBrgList = window.opener.document.getElementsByName('kode_brg[]');
+   
+    for(var i=0;i<kodeBrgList.length;i++) {
+        if((kode_brg==kodeBrgList[i].value)) {
+            return false;
+        }        
+    }
+
+    if(dosis > 0) {
+        var arrkode = kode_satuan.split('|');        
+        window.opener.addItem(kode_brg,coa_inv,nama_brg,arrkode[0],stok,harga,'','-1',arrkode[1]);
+    } else 
+        window.opener.addItem(kode_brg,coa_inv,nama_brg,kode_satuan,stok,harga,'','-1',0);
+
+    //alert(kode_satuan + ' : ' + dosis); return false;
+    
+}
+
+    var barLayout; 
+    $(document).ready(function () {
+
+        $('body').layout({ 
+            
+                applyDefaultStyles:     false
+            ,   center__paneSelector:   ".popwrap" 
+            ,   center__onresize:       "middleLayout.resizeAll" 
+
+        });
+
+        $('.popwrap').layout({ 
+            
+                applyDefaultStyles:     false
+            ,   center__paneSelector:   ".popcontent" 
+            ,   center__onresize:       "middleLayout.resizeAll" 
+            ,   north__paneSelector:    ".popheader" 
+            ,   north__size:            112
+            ,   north__resizable:       false
+            ,   north__closable:        false
+            ,   north__spacing_open:    0
+            ,   south__paneSelector:    ".popfooter" 
+            ,   south__size:            45
+            ,   south__resizable:       false
+            ,   south__closable:        false
+            ,   south__spacing_open:    0
+        });
+
+    });
+</script>
+<div class="popwrap">
+
+    <div class="popheader clear">
+        <form name="frm" action="?mod=farmasi_get_bahan&cmd=popup_select_item&{SID}" method="POST" id="frm" class="forms clear">
+            <header>{TITLE}</header>
+            <input type="hidden" name="is_log" value="{IS_LOG}" />
+            <input type="hidden" name="target" id="target" value="{VTARGET}" />
+            <div class="padding-10 form-bg">
+                <fieldset>
+                    <div>
+                        <label class="float-fix">{Nama Item}</label>
+                        <input type="hidden" name="mod" value="farmasi_get_bahan" />
+                        <input type="hidden" name="cmd" value="popup_select_item" />
+                        <input class="float" style="width: 93%;" type="text" name="keyw" size="54" id="keyw" value="{VKEYW}" />
+                        <input class="float append txt" style="padding: 5px 10px 4px 10px;" name="button" type="submit" value="{Search}" />
+                    </div>
+                </fieldset>
+            </div>
+        </form>
+    </div>
+    <div class="popcontent">
+        <table width="100%" class="typ1 strp">
+          <thead align="center">
+          <tr><th width="5%">No</th> 
+              <th>{Nama Item}</th>
+              <th>{Satuan}</th>
+              <th width="7%">{Action}</th>
+          </tr>
+          </thead>
+          <tbody>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+          <tr>
+            <td>{VNO}</td>
+            <td>{VITEM}</td>
+            <td>{VSAT_FABRIKASI}</td>
+            <td align="center">
+                <input type="button" class="btn btn-small btn-default" name="pilih" id="pilih" value="{Pilih}" onclick="pushData({VID});" />
+                <input type="hidden" id="kode_brg[]" name="kode_brg[]" value="{VKODE}" />
+                <input type="hidden" id="nama_brg[]" name="nama_brg[]" value="{VITEM}" />
+                <input type="hidden" id="dosis[]" name="dosis[]" value="{VDOSIS}" />
+                <!--<input type="hidden" id="kode_satuan[]" name="kode_satuan[]" value="{VSAT}" />-->
+                <input type="hidden" id="harga[]" name="harga[]" value="{VHARGA}" />
+                <input type="hidden" id="stok[]" name="stok[]" value="{VSTOK}" />
+                <input type="hidden" id="coa_inv[]" name="coa_inv[]" value="{VCOA}" />
+            </td>
+          </tr>
+        <!-- END DYNAMIC BLOCK: row --> 
+          </tbody>
+          <tfoot>
+          <tr>
+            <td colspan="4" class="paging">
+                {PREVNEXT}
+            </td>
+          </tr>  
+          </tfoot>
+        </table>
+    </div>
+    <div class="popfooter">
+        <input class="btn btn-primary" type="button" value="{Tutup}" onclick="window.close();" />
+    </div>
+</div>
+<!-- end select_mst_barang_pr -->

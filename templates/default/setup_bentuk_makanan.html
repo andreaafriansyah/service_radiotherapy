@@ -1,0 +1,40 @@
+<!-- START: setup_bentuk_makanan.html -->
+<div class="general-container">
+  <form name="form1" id="form1" method="GET" action="?" class="forms">
+    <header>
+      <div class="search-toggle">
+          <input type="button" class="btn btn-primary" value="Tambah Bentuk Makanan"  onclick="NewWindow('?mod=konsul_gizi_noheader&cmd=bentuk_makanan_add&{SID}','editkios',600,350,'yes');" />
+      </div>
+      List Bentuk Makanan
+      <br>&nbsp;<br>
+    </header>
+  </form>
+
+<table width="100%" class="typ1 strp">
+    <thead align="center">
+        <tr>
+            <th width="5%">No.</th>
+            <th>Nama Bentuk Makanan</th>
+            <th width="20%">Fungsi</th>
+        </tr>
+    </thead>
+    <tbody>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <tr>
+            <td>{VNO}</td>
+            <td>{VNAMA}</td>
+            <td align="center">
+                <input type="button" class="btn btn-default" name="btnhapus" value="Hapus" onclick="if(confirm('Yakin akan menghapus?')){ window.location.replace('?mod=konsul_gizi_noheader&cmd=bentuk_makanan_act&mbmid={mbmid}&act=3&{SID}'); }" />
+                <input type="button" class="btn btn-default" name="btnEdit" value="Edit" onclick="NewWindow('?mod=konsul_gizi_noheader&cmd=bentuk_makanan_add&mbmid={mbmid}&{SID}','editkios',600,350,'yes');" />
+            </td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: row -->                    
+    </tbody>
+    <tfoot>
+      <tr>
+        <td colspan="3" class="paging">{PREVNEXT}</td>
+      </tr>
+    </tfoot>
+</table>
+</div>  
+<!-- END: setup_bentuk_makanan.html --> 

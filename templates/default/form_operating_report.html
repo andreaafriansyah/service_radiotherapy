@@ -1,0 +1,49 @@
+<!-- start form_operating_report -->
+<div class="Listing">
+<div class="tableInfo" style="margin:0;">Operating Report</div>
+<table width="100%">
+	<thead>
+	<tr>
+		<th width="90" align="center" >DATE</th>
+		<th width="728" align="center" >NOTES</th>
+		<th width="329" align="center" >Doctor </th>
+        <th></th>
+	</tr>
+	<thead>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  
+	<tr> 
+	<td align="center">{VDATENOW}</td>
+	<td align="left">{VCATATAN}</td>
+	<td align="left">{VNURSE}</td>
+    <td align="center">
+    <input class="buttons" type="button" onclick="window.location.replace('?mod=dok_keperawatan_frame&cmd=form_operating_report_edit&regpid={REGPID}&pid={PID}&daid={VDAID}&edit_mode=1&{SID}')" value="Edit" name="button5"/>
+    <!--input class="buttons" type="button" onclick="window.location.replace('?mod=dok_keperawatan_frame&cmd=form_operating_report_edit&regpid={REGPID}&pid={PID}&edit_mode=2&{SID}')" value="Hapus" name="button5"/-->
+    </td>
+  </tr>
+	
+  <!-- END DYNAMIC BLOCK: row -->
+</table>
+</div>
+<form name="frm" id="frm" action="?mod=dok_keperawatan_frame&cmd=form_operating_report_act&regpid={REGPID}&pid={PID}" method="post" onSubmit="if (!checkBlank(this.form.catatan)) return false; else return true;">	  
+        <table width="100%"    >
+          
+          <tr> 
+            <td width="90" class="label">DATE</td>
+            <td colspan="2" ><input name="notes_date" type="text"  id="notes_date" value="{DATENOW}" size="10" {enabled} />
+              <input name="notes_hour" type="text"  id="notes_hour" value="{TIMENOW}" size="5" {enabled} /></td>
+          </tr>
+          <tr> 
+            <td class="label">NOTES</td>
+            <!--td width="728"><textarea name="notes" rows="10" class="textbox2" id="notes" style="width:90%;" {enabled}>{CATATAN}</textarea></td-->
+						<td><textarea name="notes" style="width: 100%" wrap="VIRTUAL" class="soap" id="notes"></textarea></td>
+          </tr>
+					<tr>
+						<td class="label">Doctor</td>
+						<td >{NURSE}</td>
+					</tr>
+         </table>
+				<input type="submit" name="submit"  value=" Submit " />
+</form>
+
+<!-- end form_operating_report -->

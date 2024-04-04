@@ -1,0 +1,88 @@
+<!-- params_resep_elektronik -->
+<script>
+function viewPrint() {    
+    var idxPid=document.getElementById('pid').selectedIndex;
+    var data='';
+    data += '&tgl1='+document.getElementById('tgl1').value;
+    data += '&tgl2='+document.getElementById('tgl2').value;   
+    data += '&nama_dokter='+document.getElementById('pid').options[idxPid].text;
+	data += '&nama='+document.getElementById('nama').value;
+    data += '&pid='+document.getElementById('pid').value;
+    
+    popFullScreen('print.php?mod=print_resep_dokter&cmd=print_resep_elektronik&{SID}'+data,'Window1','menubar=no,,,toolbar=no');
+    
+}
+</script>
+
+<div class="general-container">
+
+    <form action="?mod=apotek_farmasi_report_stat&cmd=resep_elektronik&cari=yes&{SID}" name="frmMain" method="post" class="forms">
+        <header>{JUDUL_LAPORAN_RESEP_ELEKTRONIK}</header>
+        <div class="padding-10 form-bg">
+            <fieldset class="thd">
+                <div>
+                    <label class="float-fix">{Periode}</label>
+                    <input class="float" style="width: 25%" type='text' name="tgl1" id="tgl1" size="12" maxlength="10" value="{tgl1}" />
+                    <span class="float fas fa-calendar-alt append" onClick="return showCalendar('tgl1', 'dd-mm-y')"></span> 
+                    <span class="float" style="margin: 5px 10px;">Sampai Dengan</span>
+                    <input class="float" style="width: 25%" type='text' name="tgl2" id="tgl2" size="12" maxlength="10" value="{tgl2}" />
+                    <span class="float fas fa-calendar-alt append" onClick="return showCalendar('tgl2', 'dd-mm-y')"></span> 
+                </div>
+            </fieldset>
+            <fieldset class="thd">
+                <div>
+                    <label>{Nama Pasien}</label>
+                    <input type="text" name="nama" id="nama" size="45" />
+                </div>
+            </fieldset>
+            <fieldset class="thd">
+                <div>
+                    <label>{DOKTER}</label>
+                    {CB_DOKTER}
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <div class="left">
+                <input class="btn btn-default" type='button' value=" Print " name="btnView" onclick="viewPrint();" />
+            </div>
+            <input class="btn btn-primary" type='submit' value=" Cari " name="btnCari" />
+        </footer>
+    </form> 
+
+    <table width="100%" class="typ1 strp">
+      <thead class="multi-header">
+        <tr>
+          <th width="20" rowspan="2" style="vertical-align: middle;">{No}</th>
+          <th rowspan="2" style="vertical-align: middle;">{tanggal}</th>
+          <th rowspan="2" style="vertical-align: middle;">{noreg}</th>
+          <th colspan="2">Pasien</th>
+          <th width="33%" colspan="3" rowspan="2">R/</th>
+        </tr>
+        <tr>
+          <th width="12%">No.RM</th>
+          <th width="27%">Nama</th>
+        </tr>
+      </thead>
+      <tbody>
+        <!-- BEGIN DYNAMIC BLOCK: list_h -->
+        <tr>
+          <td colspan="22">{VNAMADOK}</td>
+        </tr>
+        <!-- BEGIN DYNAMIC BLOCK: list -->
+        <tr {VBG}>
+          <td align="center">{VNO}</td>
+          <td align="center">{VTGL_RESEP}</td>
+          <td>{VNOREG}</td>
+          <td>{VNORM}</td>
+          <td>{VNAMA}</td>
+          <td>{VRESEP}</td>
+          <td><input class="btn btn-default btn-small" type="button" name="btnprint" value="Print" onclick="NewWindow('print.php?mod=print_resep_dokter&cmd=print_copy_resep_elektronik&odid={VODID}&{SID}' ,'morbiditas','624','768','yes');"></td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: list -->
+        <!-- END DYNAMIC BLOCK: list_h -->
+      </tbody>
+    </table>
+
+</div>
+<!-- end params_resep_elektronik.html -->  

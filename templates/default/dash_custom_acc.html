@@ -1,0 +1,267 @@
+<!-- start dash_custom_acc -->
+
+<script src="images/calendar2.js" type=text/javascript></script>
+
+<script src="images/calendar2-en.js" type=text/javascript></script>
+<script src="images/calendar2-start.js" type=text/javascript></script>
+<link title=win2k-1 media=all href="images/calendar2-blue.css" type=text/css rel=stylesheet>
+
+<SCRIPT LANGUAGE="JavaScript">
+function change_reptype(frm)
+{
+	var	o1 = MWJ_findObj('ktgl');
+	var	o2 = MWJ_findObj('kftgl');
+	var	o3 = MWJ_findObj('trsub');
+	var	o4 = MWJ_findObj('kfper');
+	var	o5 = MWJ_findObj('trp');
+	var	o6 = MWJ_findObj('coaid_range');
+	var	o7 = MWJ_findObj('kfper2');
+	var	o8 = MWJ_findObj('mymonth');
+	var	o9 = MWJ_findObj('warehouse_range');
+	var	o10 = MWJ_findObj('dept');
+	var	o11 = MWJ_findObj('mymonth_range');
+
+		o1.style.display='none'; 
+		o2.style.display='none'; 
+		o3.style.display='none';
+		o4.style.display='none';
+		o5.style.display='none';
+		o6.style.display='none';
+		o8.style.display='none';
+		o9.style.display='none';
+		o10.style.display='none';
+		o11.style.display='none';
+
+    //defaults
+  	o3.style.display='';
+		o4.style.display='';
+		o7.style.display='none';
+		o8.style.display='';
+  
+	if ((frm.reptype.value == 'revenue_by_class_bar'))
+	{
+		o8.style.display='none';
+		o9.style.display='';
+		o11.style.display='';
+	}
+  else if ((frm.reptype.value == 'revenue_by_dept_bar'))
+	{
+		o8.style.display='none';
+		o10.style.display='';
+		o11.style.display='';
+	}
+  else if ((frm.reptype.value == 'income_cost_by_coa_6m') || (frm.reptype.value == 'sales_dashboard'))
+	{
+		o9.style.display='none';
+		o4.style.display='none';
+		o3.style.display='none';
+		o8.style.display='none';
+	}
+  else if ((frm.reptype.value == 'sales_summary_by_coa') || (frm.reptype.value == 'gross_profit_margin') || (frm.reptype.value == 'total_sales_summary_by_coa')
+      || (frm.reptype.value == 'dashboard_yearly'))
+  {
+		o8.style.display='none';
+		o11.style.display='none';
+  }
+  else if(frm.reptype.value == 'stock_racikan_report')
+  {
+		o1.style.display='';
+		o2.style.display='';
+		o9.style.display='none';
+		o4.style.display='none';
+		o8.style.display='none';
+		o6.style.display='';
+		o7.style.display='none';
+
+  }
+}
+
+function doreport(frm)
+{
+  frm.submit();
+//popFullScreen("print.php?mod=dash_custom_accounting&cmd=show_chart&reptype="+frm.reptype.value+'&ryear='+frm.ryear.value+'&rmonth='+frm.rmonth.value+'&tbtype='+frm.tbtype.value+'&startdate='+frm.startdate.value+'&enddate='+frm.enddate.value+'&smonth='+frm.smonth.value+'&emonth='+frm.emonth.value+'&dccid='+frm.dccid.value+'&coaid='+frm.coaid.value+'&{SID}',frm.reptype.value);
+}
+
+</SCRIPT>
+<h1>Custom Accounting Charts</h1>
+<form name="{MYFRM}" id="{MYFRM}" action="" method="GET" style="width: 600px;" class="centered" target="_new">
+<input type="hidden" name="cmd" value="show_chart">
+<input type="hidden" name="mod" value="dash_custom_accounting">
+	<input type='hidden' name="{SESSNAME}" value="{RSID}">
+    <div class="tableTitle" style="margin:0;">
+    	Parameter
+    </div>
+	<table width="100%">
+	<tr>
+		<td class="label" width="20%">
+			Report Type
+		</td>
+		<td colspan='3'>
+			<select name="reptype" onchange="change_reptype({MYFRM});">
+				<option value=''></option>
+        <!--
+				<option value='sales_dashboard'>Sales Dashboard</option>
+				<option value='gross_profit_margin'>Gross Profit Margin</option>
+        -->
+				<option value='dashboard_yearly'>Dashboard Summary, Yearly</option>
+				<option value='total_sales_summary_by_coa'>Total Revenue Summary</option>
+				<option value='sales_summary_by_coa'>Sales Breakdown</option>
+				<option value='income_cost_by_coa_6m'>Revenue &amp; Cost Summary, 6 Month</option>
+				<option value='total_income_cost_by_coa'>Total Revenue &amp; Cost</option>
+				<option value='total_income_by_coa'>Revenue Breakdown, Monthly</option>
+				<option value='total_cost_by_coa'>Total Cost</option>
+				<option value='revenue_by_class'>Gross Profit By Inpatient Class, Monthly</option>
+				<option value='revenue_by_class_bar'>Gross Profit By Inpatient Class, Series</option>
+				<option value='revenue_by_dept'>Gross Profit By Clinic, Monthly</option>
+				<option value='revenue_by_dept_bar'>Gross Profit By Clinic, Series</option>
+        <!--
+				<option value='revenue_cost_by_dept'>Revenue &amp; Cost Analysis By Department , Monthly</option>
+				<option value='revenue_by_firm'>Revenue Analysis By Guarantor Type</option>
+				<option value='revenue_treatment_inpatient'>Analysis By Treatment, Comparison, Doctor Report - Inpatient</option>
+				<option value='page2_inpatient'>Top Revenue, Comparison by Type, by Specialization - Inpatient</option>
+				<option value='page1_op'>Revenue, Top Revenue Report - Outpatient</option>
+				<option value='page2_op'>Top Revenue By Specialization, Dental, Fisioterapi - Outpatient</option>
+				<option value='revenue_farm_lab_rad'> Revenue Analysis Pharmacy, Lab, Rad</option>
+        -->
+			</select>
+		</td>
+	</tr>
+	<tr id="kfper" style="display: none">
+		<td class="label" width="20%">
+			Option &nbsp;&nbsp;
+		</td>
+		<td nowrap>
+
+			<a id="mymonth_range" style="display: none">
+			 Start Month &nbsp;:&nbsp;
+			<select class='textbox' name="smonth">
+				 {SRMONTH}
+			</select>
+
+			 &nbsp;&nbsp;&nbsp; End Month &nbsp;:&nbsp;
+			<select class='textbox' name="emonth">
+				 {SRMONTH}
+			</select>
+      &nbsp;&nbsp;&nbsp;
+			</a>
+
+
+			Year &nbsp;:&nbsp;
+			<select name="ryear">
+				 {SRYEAR}
+			</select>
+
+			<a id="mymonth" style="display: none">
+			 &nbsp;&nbsp;&nbsp; Month &nbsp;:&nbsp;
+			<select class='textbox' name="rmonth">
+				 {SRMONTH}
+			</select>
+			</a>
+		</td>
+		<td>
+			&nbsp;&nbsp;&nbsp;&nbsp;
+		</td>
+		<td>&nbsp;
+			
+		</td>
+	</tr>
+	<tr id="kfper2" style="display: none">
+		<td class="label" width="20%">
+			Refresh Cache ? &nbsp;&nbsp;
+		</td>
+		<td>
+			<select name="tbtype">
+				<option value="yes">Yes (slow, use to update new data only)</option>
+				<option value="">No</option>
+			</select>
+		</td>
+		<td>
+			&nbsp;&nbsp;&nbsp;&nbsp;
+		</td>
+		<td>&nbsp;
+			
+		</td>
+	</tr>
+	<tr id="coaid_range" style="display: none">
+		<td class="label" width="20%">
+			C.O.A &nbsp;:&nbsp;
+		</td>
+		<td>
+			 {COA}
+		</td>
+		<td>&nbsp;
+			
+		</td>
+		<td>&nbsp;
+			
+		</td>
+	</tr>
+	<tr id="warehouse_range" style="display: none">
+		<td class="label" width="20%">
+			Class
+		</td>
+		<td>
+			 {CLASS}
+		</td>
+		<td>&nbsp;
+			
+		</td>
+		<td>&nbsp;
+			
+		</td>
+	</tr>
+	<tr id="dept" style="display: none">
+		<td class="label" width="20%">
+			Department
+		</td>
+		<td>
+			 {DEPT}
+		</td>
+		<td>&nbsp;
+			
+		</td>
+		<td>&nbsp;
+			
+		</td>
+	</tr>
+
+	<tr id="trp" style="display: none">
+		<td class="label" width="20%">
+			Acccounting Period&nbsp;:&nbsp;
+		</td>
+		<td>
+			 {SPERIOD}
+		</td>
+		<td>
+			&nbsp;&nbsp;&nbsp;
+		</td>
+		<td>&nbsp;
+			
+		</td>
+	</tr>
+	<tr id="ktgl" style="display: none;">
+	</tr>
+	<tr id="kftgl" style="display: none">
+		<td class="label" width="20%">
+			Date From &nbsp;:&nbsp;
+		</td>
+		<td>
+			<input type='text' class='textbox' name="startdate" value="{VSTGL}" size='11' maxlength='10'>
+			<img src="images/date_picker.gif" width="16" align="top" onclick="return showCalendar('startdate', 'dd-mm-y')">
+			&nbsp;&nbsp;&nbsp;Until &nbsp;:&nbsp;
+		</td>
+		<td>
+			 &nbsp; <input type='text' class='textbox' name="enddate" value="{VETGL}" size='11' maxlength='10'>
+			<img src="images/date_picker.gif" width="16" align="top" onclick="return showCalendar('enddate', 'dd-mm-y')">
+			&nbsp;
+		</td>
+		<td>&nbsp;
+			
+		</td>
+	</tr>
+	<tr id="trsub" style="display: none;">
+	</tr>
+	</table>
+    <input type="button" value=" show " onclick="doreport({MYFRM});">
+</form>
+<!-- end dash_custom_acc -->

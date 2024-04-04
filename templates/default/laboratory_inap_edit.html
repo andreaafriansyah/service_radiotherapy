@@ -1,0 +1,56 @@
+<!-- start laboratory_inap_edit.html -->
+<script language="JavaScript">
+function chkform_addform(frm)
+{	
+	for(i=0;i<{MAX_ROW};i++){
+		
+		if (!checkBlank(frm.elements(i))) return false;
+		
+	}
+	if (!checkBlank(frm.finish_note))	return false;
+	return true;
+	
+}
+</script>
+<form name="addform" action="?mod=laboratory_inap_act" method="post" onSubmit="return chkform_addform(this);">
+<table width="100%" colspan="0" cellspacing="0" >
+	<tr>
+    <td bgcolor="#677E88" colspan="3"> <b><font color="#FFFFFF"><img src="images/documents.gif" width="16" height="17" align="absmiddle"> 
+      {TITLE_LIST_ORDER_DETAIL} : {VNO_LOCID}</font></b>
+		</td>
+	</tr>
+	<tr>
+		<td> {TGL_ORDER}</td><td>: {VTGL_ORDER}</td>
+		<td rowspan="2">{FINISH_NOTE}<br><textarea  name="finish_note" rows="3" cols="40"></textarea></td>
+	</tr>
+	<tr>
+		<td> {NO_LAB}</td><td>: {VNO_LAB}</td>
+	</tr>
+</table>
+<table width="100%"    >
+  <tr bgcolor="#ADC2B3">
+    <td align="center">{NO_PARAM}</td>
+		<td align="center">{NAMA_KAT}</td>
+    <td align="center">{NAMA_PARAM}</td>
+    <td align="center">{RESULT}</td>
+		<td align="center">{CAT_RESULT}</td>
+   </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr bgcolor="#EEEEEE">
+    <td align="center">{VNO_PARAM}</td>
+    <td align="center">{VNAMA_KAT}</td>
+    <td align="center">{VNAMA_PARAM}</td>
+		<td align="center"><input type="text"  name="result[]" value="{VRESULT}" size="20" maxlength="20"></td>
+		<td align="center"><textarea  name="result_note[]" rows="3" cols="40">{VCAT_RESULT}</textarea></td>
+		<input type="hidden" name="lodid[]" value="{VLODID}">
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+	</table><br>
+	<input type="hidden" name="jml_row" value="{NM_ROW}">
+	<input type="hidden" name="locid" value="{VNO_LOCID}">
+	<input type="hidden" name="pid" value="{PID}">
+	<input type="hidden" name="regpid" value="{REGPID}">
+	<input type="submit"  name="submit" value="{SUBMIT}">&nbsp;&nbsp;<input name="cancel" type="button" id="cancel" value="{CANCEL}"  onClick="window.location.replace('?mod=laboratory_detail_inap&regpid={REGPID}&pid={PID}&{SID}');">
+	</form>
+	<BR>
+<!-- end laboratory_inap_edit.html -->

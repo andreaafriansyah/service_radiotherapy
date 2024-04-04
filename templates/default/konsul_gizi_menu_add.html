@@ -1,0 +1,98 @@
+<!-- start konsul_gizi_menu_add -->
+<script language="JavaScript">
+<!--
+var row_id = {ROW_ID};
+function submitMenuData()
+{
+  if (!chkform_menu(document.frm_main)) return false;
+  document.frm_main.submit();
+  return true;
+}
+
+function addItemLayer(position_id, template_id) {
+	row_id++;
+	var NewItem = document.createElement("DIV");
+	var Position = document.getElementById(position_id);
+	NewItem.innerHTML = document.getElementById(template_id).innerHTML;
+	NewItem.innerHTML = NewItem.innerHTML.replace(/_N_/g,row_id);
+	NewItem.innerHTML = NewItem.innerHTML.replace(/_F_/g,'');
+	NewItem.id = "data" + row_id;
+	Position.appendChild(NewItem);
+}
+
+function removeItemLayer(position_id, id) {
+	var Position = document.getElementById(position_id);
+	var DelItem = document.getElementById("data" + id);
+	Position.removeChild(DelItem);
+}
+
+//-->
+</script>
+
+<div style="display: none" id="template_input">
+	<table width="100%" class="default_input_form_layout typ4" style="margin-bottom: 10px;">
+		<tr>
+			<td><input size="50" type="text" id="name_N_" name="name[_N_][0]" value="{VPAKET_ITEM}" placeholder="Nama Paket Item" /></td>
+			<td>
+				<input id="removebtn" class='remove_btn_F_ btn btn-default btn-small' type="button" value="Hapus"  onclick="removeItemLayer('form_input','_N_')"/>
+			</td>
+		</tr>	
+	</table>
+</div>
+
+<div class="general-container">
+
+    <form name="frm_main" action="?mod=konsul_gizi_menu&cmd=manage_menu_act_add&act=1&{SID}" method="post" class="forms">
+        <header>{TAMBAH_DATA_MENU}</header>
+        <input type="hidden" name="isSubmitted" value="t">                
+        <div class="padding-10 form-bg">
+            <fieldset class="thd">
+                <div>
+                    <label>{MENU_CATEGORY}</label>
+                    {VMENU_CATEGORY}
+                </div>
+                <div>
+                    <label>{MENU_NAMA}</label>
+                    <input type="text" name="menuNama" size="30" maxlength="100" value="{VMENU_NAMA}"> 
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>{MENU_HARGA}</label>
+                    <input type="text" name="menuHarga" value="{VMENU_HARGA}">
+                </div>
+                <div>
+                    <label>{MENU_HARGA_P}</label>
+                    <input type="text" name="menuHarga_p" value="{VMENU_HARGA_P}">
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>Tipe Waktu</label>
+                    <span style="line-height: 2em;">
+                        <input type="radio" name="time" value="1"> Makan Siang <br> 
+                        <input type="radio" name="time" value="2"> Makan Malam <br> 
+                        <input type="radio" name="time" value="3"> Sarapan Pagi
+                    </span>
+                </div>
+            </fieldset>
+            <fieldset class="thd">
+                <div>
+                    <label>{MENU_KET}</label>
+                    <textarea name="menuKet" cols="40" rows="3">{VMENU_KET}</textarea>
+                </div>
+            </fieldset>
+        </div>
+        <header>PAKET ITEM</header>
+        <div id="form_input" class="padding-10 form-bg"></div>
+        <footer>
+            <div class="left">
+                <input class="btn btn-default" name="button" type="button" onClick="window.location.replace('?mod=konsul_gizi_menu&cmd=menu_act_list&{SID}');" value="{Batal}">
+                <input class="btn btn-default" type="button" value="Tambah Menu Lebih Banyak" onclick="javascript:addItemLayer('form_input', 'template_input');"/>
+            </div>
+            <input class="btn btn-primary" type="submit" name="submit" value=" {Simpan} " >
+        </footer>
+    </form>
+
+</div>
+<!-- end konsul_gizi_menu_add -->

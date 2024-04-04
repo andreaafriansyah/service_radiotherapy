@@ -1,0 +1,341 @@
+<!-- start company_discount_page.html -->
+<h1>{COMPANY_DISC_TITLE}</h1>
+&nbsp;&nbsp;&nbsp;&nbsp;{ITEM} : 
+<input name="ket" type="text" id="ket" value="{VITEM}" size="100"  readonly="readonly"><br /><br />
+<input name="ins_pay_type" id="ins_pay_type" type="hidden" value="{INS_PAY_TYPE}" />
+<div class="listing">
+<table width="100%"  align="center"  cellspacing="0" bordercolor="#CCCCCC" border="1">
+  <tr>
+    <th rowspan="2"><strong>{TOTAL_AMOUNT}</strong></th>
+    <th rowspan="2"><strong>{TAX}</strong></th>
+    <th rowspan="2"><strong>{DISC_TYPE}</strong></th>
+    <th rowspan="2"><strong>{DISCOUNT}</strong></th>
+    <th colspan="2"><strong>{PAYABLE}</strong></th>
+    <th colspan="2"><strong>{SHARES}</strong></th>
+  </tr>
+  <tr>
+    <th><strong>{GUARANTEED}</strong></th>
+    <th><strong>{CHARGE2PX}</strong></th>
+    <th><strong>{COST_DOC}</strong></th>
+    <th><strong>{SALES_RS}</strong></th>
+  </tr>
+  <tr>
+    <td align="center"><input name="total_amount" type="text" class="moneyval" id="total_amount" style=" background-color:#CCCCCC;" value="{VTOTAL_AMOUNT}" size="10" readonly="readonly"></td>
+    <td align="center"><input name="tax" type="text" class="moneyval" id="tax" style=" background-color:#CCCCCC;" value="{VTAX}" size="10" readonly="readonly" /></td>
+    <td align="center">    {VDISC_TYPE}</td>
+    <td align="center"><input name="discount" type="text" class="moneyval" id="discount" onchange="setDisc();" onkeypress="return isNumberKey(event)" onkeyup="return entryFormatMoney(this);" value="{VDISCOUNT}" size="10"></td>
+    <td align="center" class="pink"><input name="guaranteed" type="text" class="moneyval" id="guaranteed" onChange="setCharge2Px();" onkeypress="return isNumberKey(event)" onkeyup="return entryFormatMoney(this);" value="{VGUARANTEED}" size="10"{READONLYGUARENTEED} ></td>
+    <td align="center" class="pink"><input name="charge2px" type="text" class="moneyval" id="charge2px" style=" background-color:#CCCCCC;" value="{VCHARGE2PX}" size="10" readonly="readonly"></td>
+    <td align="center" class="green"><input name="cost_doc" type="text" class="moneyval" id="cost_doc" style=" background-color:#CCCCCC;" value="{VCOST_DOC}" size="10" readonly="readonly"></td>
+    <td align="center" class="green"><input name="sales_rs" type="text" class="moneyval" id="sales_rs" style=" background-color:#CCCCCC;" value="{VSALES_RS}" size="10" readonly="readonly"></td>
+  </tr>
+</table>
+<input type="button" name="button" id="button"  value="Submit Discount" align="middle" onclick="submit_discount();">
+<input type="button" name="button2" id="button2"  value="Cancel" align="middle" onclick="window.close();" />
+</div>
+<script language="javascript">
+	var curr_no = {CURR_NO};
+	// wo = window.opener
+	var woitemname 			= window.opener.MWJ_findObj('ket['+curr_no+']');
+	var wototal_amount 	= window.opener.MWJ_findObj('sharga['+curr_no+']');
+	var wotax 					= window.opener.MWJ_findObj('tax['+curr_no+']');
+	var wodiscount 			= window.opener.MWJ_findObj('company_disc['+curr_no+']');
+	var woguaranteed 		= window.opener.MWJ_findObj('potongan['+curr_no+']');
+	var wocharge2px 		= window.opener.MWJ_findObj('jumlah['+curr_no+']');
+	var wocost_doc 			= window.opener.MWJ_findObj('oldcost_dr['+curr_no+']');
+	var wosales_rs 			= window.opener.MWJ_findObj('oldsales_rs['+curr_no+']');
+	
+	var wobill_type 		= window.opener.MWJ_findObj('bill_type['+curr_no+']');
+	
+	// wo = window.opener
+	var itemname 			= MWJ_findObj('ket');
+	var total_amount 	= MWJ_findObj('total_amount');
+	var tax 					= MWJ_findObj('tax');
+	var discount 			= MWJ_findObj('discount');
+	var guaranteed 		= MWJ_findObj('guaranteed');
+	var charge2px 		= MWJ_findObj('charge2px');
+	var cost_doc 			= MWJ_findObj('cost_doc');
+	var sales_rs 			= MWJ_findObj('sales_rs');
+	
+	var bill_type 		= MWJ_findObj('disctype');
+	var ins_pay_type 		= MWJ_findObj('ins_pay_type');
+	
+	
+	initiate_value();
+	
+function initiate_value()
+{
+	itemname.value 			= woitemname.value;
+	total_amount.value 	= wototal_amount.value;
+	tax.value 					= wotax.value;
+
+	bill_type.options[wobill_type.selectedIndex].selected = true;
+	discount.value 			= wodiscount.value;
+	if(bill_type.value=='n')
+	{
+		guaranteed.value 		= woguaranteed.value;
+		charge2px.value 		= wocharge2px.value;
+		cost_doc.value 			= parseInt(wocost_doc.value);
+		sales_rs.value 			= parseInt(wosales_rs.value);
+	}
+	else
+	{
+		setDisc();
+		guaranteed.value 		= woguaranteed.value;
+		setCharge2Px();
+	}
+}
+function changeBillType()
+{
+	with (Math) 
+	{
+  		var valType = document.getElementById('disctype').value;
+			alert(valType);
+	}		
+}
+function initDisc()
+{
+	restore_moneyval();
+  
+  var valType = document.getElementById('disctype').value;
+	with (Math) 
+	{
+		if(valType=='n')
+		{
+			discount.value = 0;
+			cost_doc.value = parseInt(wocost_doc.value);
+			sales_rs.value = parseInt(wosales_rs.value);
+		}
+		if(valType=='f')
+		{
+			discount.value = parseInt(wocost_doc.value);
+			cost_doc.value = parseInt(wocost_doc.value) - parseInt(discount.value);
+			sales_rs.value = parseInt(wosales_rs.value);
+		}
+		else if(valType=='s')
+		{
+			discount.value = parseInt(wosales_rs.value);
+			cost_doc.value = parseInt(wocost_doc.value);
+			sales_rs.value = parseInt(wosales_rs.value) - parseInt(discount.value);
+		}
+		else if(valType=='d')
+		{
+			discount.value = parseInt(total_amount.value)+parseInt(tax.value);
+			cost_doc.value = 0;
+			sales_rs.value = 0;
+		}
+				
+		if(ins_pay_type.value != '1')
+		{
+			guaranteed.value = parseInt(total_amount.value)+parseInt(tax.value) - parseInt(discount.value);
+			charge2px.value = 0;
+		}
+	} // end with math
+  
+  set_moneyval();
+}
+function setDisc()
+{
+	restore_moneyval();
+  	with (Math) 
+	{
+  		var valType = document.getElementById('disctype').value;
+			/*** checking discount type ***/
+			if(valType=='n') 
+			{
+				alert('Please set discount type first!');
+				discount.value = parseInt(wodiscount.value);
+        set_moneyval();
+				return false;
+			}
+			/******************************/
+			
+			// cek nilai minus gak boleh
+			if(total_amount.value > 0)
+			{
+				if(parseInt(discount.value)<0) 
+				{
+					alert('Must positive value');
+					//discount.focus();
+					//return false;
+				}
+			}
+			else if(total_amount.value < 0) // untuk returan resep nilai tidak boleh positif
+			{
+				if(parseInt(discount.value)>0) 
+				{
+					alert('Must negative value');
+					//discount.focus();
+					//return false;
+				}
+			}
+			
+			if(valType=='f')
+			{
+				if(total_amount.value < 0) // untuk returan resep
+				{
+					if(parseInt(discount.value)>0) 
+					{
+						discount.value = parseInt(wocost_doc.value);
+					}
+					if(parseInt(discount.value) < parseInt(wocost_doc.value)) 
+					{
+						alert('Discount lower than amount');
+						discount.value = parseInt(wocost_doc.value);
+					}
+				}
+				else  
+				{
+					if(parseInt(discount.value)<0) 
+					{
+						discount.value = parseInt(wocost_doc.value);
+					}
+					if(parseInt(discount.value)>parseInt(wocost_doc.value)) 
+					{
+						alert('Discount larger than amount1');
+						discount.value = parseInt(wocost_doc.value);
+					}
+				}
+				
+				cost_doc.value = parseInt(wocost_doc.value) - parseInt(discount.value);
+				sales_rs.value = parseInt(wosales_rs.value);
+			}
+			else if(valType=='s')
+			{
+				if(total_amount.value < 0)
+				{
+					if(parseInt(discount.value)>0) 
+					{
+						discount.value = parseInt(wosales_rs.value);
+					}
+					if(parseInt(discount.value) < parseInt(wosales_rs.value)) 
+					{
+						alert('Discount larger than amount2');
+						discount.value = parseInt(wosales_rs.value);
+					}
+				}
+				else
+				{
+					if(parseInt(discount.value)<0) 
+					{
+						discount.value = parseInt(wosales_rs.value);
+					}
+					if(parseInt(discount.value)>parseInt(wosales_rs.value)) 
+					{
+						alert('Discount larger than amount 3. '+discount.value+' > '+wosales_rs.value);
+						discount.value = parseInt(wosales_rs.value);
+					}
+				}
+				
+				cost_doc.value = parseInt(wocost_doc.value);
+				sales_rs.value = parseInt(wosales_rs.value) - parseInt(discount.value);
+			}
+			else if(valType=='d')
+			{
+				if(total_amount.value < 0)
+				{
+					if(parseInt(discount.value)>0) 
+					{
+						discount.value = parseInt(wototal_amount.value)+parseInt(wotax.value);
+					}
+					if(parseInt(discount.value)<(parseInt(wototal_amount.value)+parseInt(wotax.value))) 
+					{
+						alert('Discount larger than amount4');
+						discount.value = parseInt(wototal_amount.value)+parseInt(wotax.value);
+					}
+				}
+				else
+				{
+					if(parseInt(discount.value)<0) 
+					{
+						discount.value = parseInt(wototal_amount.value)+parseInt(wotax.value);
+					}
+					if(parseInt(discount.value)>(parseInt(wototal_amount.value)+parseInt(wotax.value))) 
+					{
+						alert('Discount larger than amount5');
+						discount.value = parseInt(wototal_amount.value)+parseInt(wotax.value);
+					}
+				}
+				
+				// hitung persentase discount. untuk mendapatkan diskon yg proporsional antara cost_doc & sales_rs
+				if((parseInt(total_amount.value)+parseInt(tax.value)) == 0)
+					var persen = 1;
+				else
+					var persen = 1 - (parseInt(discount.value) / (parseInt(total_amount.value)+parseInt(tax.value)));
+				
+				cost_doc.value = round(parseInt(wocost_doc.value) * parseFloat(persen));
+				sales_rs.value = round(parseInt(wosales_rs.value) * parseFloat(persen));
+			}
+			
+			if(ins_pay_type.value != '1')
+			{
+				guaranteed.value = parseInt(total_amount.value) + parseInt(tax.value) - parseInt(discount.value);
+				charge2px.value = 0;
+			}
+	}
+  set_moneyval();
+}
+function setCharge2Px()
+{
+	// cek nilai minus gak boleh
+  restore_moneyval();
+	/* if(parseInt(guaranteed.value)<0) 
+	{
+		alert('Must positive value');
+		guaranteed.value = parseInt(total_amount.value)+parseInt(tax.value) - parseInt(discount.value);
+		charge2px.value = 0;
+    set_moneyval();
+		return false;
+	}
+	if(parseInt(guaranteed.value)>(parseInt(total_amount.value)+parseInt(tax.value) - parseInt(discount.value))) 
+	{
+		alert('Guaranteed larger than payable');
+		guaranteed.value = parseInt(total_amount.value)+parseInt(tax.value) - parseInt(discount.value);
+		charge2px.value = 0;
+    set_moneyval();
+		return false;
+	} */
+	charge2px.value = parseInt(total_amount.value)+parseInt(tax.value) - parseInt(discount.value) - parseInt(guaranteed.value);
+  
+  set_moneyval();
+}
+function submit_discount()
+{
+	var wocompcost_dr 			= window.opener.MWJ_findObj('company_cost_dr['+curr_no+']');
+	var wocompsales_rs 			= window.opener.MWJ_findObj('company_sales_rs['+curr_no+']');
+	
+	
+	woguaranteed.value 		= guaranteed.value;
+	//wocharge2px.value 		= charge2px.value;
+	
+	wodiscount.value 			= discount.value;
+	wocompcost_dr.value 	= cost_doc.value;
+	wocompsales_rs.value 	= sales_rs.value;
+	
+	wobill_type.options[bill_type.selectedIndex].selected = true;
+	//wobill_type.disabled = false;
+	restore_moneyval();
+	window.opener.hitungPotongan(curr_no);
+  set_moneyval();
+	window.close();
+}
+
+function restore_moneyval()
+{
+  window.opener.restore_moneyval();
+  $('.moneyval').each(function(){
+    restoreMoneyValue2($(this));
+  });
+}
+
+function set_moneyval()
+{
+  window.opener.set_moneyval();
+  $('.moneyval').each(function(){
+    nilai = $(this).val();
+    $(this).val(float2FormatMoney2(nilai));
+  });
+}
+
+</script>
+<!-- end company_discount_page.html -->

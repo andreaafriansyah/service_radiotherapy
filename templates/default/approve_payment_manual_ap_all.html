@@ -1,0 +1,63 @@
+<!-- START: approve_payment_manual_ap_all.html -->
+
+<script type="text/javascript">
+	function approve_payment (type)
+	{
+	    var text = type == 4 ? 'Approve' : 'Reject';
+	    var from = $('#from').val();
+	    var gltid = $('#gltid').val();
+	    var coid = $('#coid').val();
+	    var cbiid = $('#cbiid').val();
+
+	    if (confirm('Yakin ' + text + ' Payment ini ?'))
+	    {
+	    	$.post('?mod=finance_ap&cmd=change_status_approve_all', { gltid: gltid, type: type, cbiid: cbiid }, function (data)
+        	{
+        		if (data == 1 || data == 2)
+        		{
+        			if (data == 1) alert('Payment Di Approve');
+        			else alert('Payment Di Reject');
+
+		            window.opener.location.reload();
+		            window.close();
+		        }
+		        else if (data == 2)
+		        {
+		        	alert('Proses Error');
+		        	return false;
+		        }
+		    });
+	    }
+	}
+</script>
+
+<div class="general-container">
+	<form method="POST" class="forms">
+		<input type="hidden" name="from" id="from" value="{from}" />
+		<input type="hidden" name="gltid" id="gltid" value="{gltid}" />
+		<input type="hidden" name="coid" id="coid" value="{coid}" />
+		<input type="hidden" name="cbiid" id="cbiid" value="{cbiid}" />
+
+		<header>{{Form Approval}}</header>
+
+		<div class="padding-10 form-bg">
+			<fieldset>
+				<div>
+					<label>{{Approval Note}}</label>
+					<textarea name="notes" id="notes" rows="4"></textarea>
+				</div>
+			</fieldset>
+		</div>
+
+		<footer>
+			<div class="left">
+				<input class="btn btn-default" type="button" name="tutup" value="{{Batal}}" onclick="window.close();" />
+			</div>
+
+			<input class="btn btn-primary" type="button" value="Approve" onclick="approve_payment(4);" />
+			<input class="btn btn-default" type="button" value="Reject" onclick="approve_payment(1);" />
+		</footer>
+	</form>
+</div>
+
+<!-- END: approve_payment_manual_ap_all.html -->

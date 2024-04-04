@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<layout>
+<top>
+<part type="graphical" name="user" sub="auth" />
+<part type="graphical" name="person.patient" sub="view_module_name" />
+</top>
+<mid>
+	<part type="graphical" name="person.patient" sub="soap_topframe" />
+	<part type="graphical" name="person.patient.icd" sub="patient_icopim" />
+</mid>
+<low>
+	<part type="graphical" name="blank" sub="blank" />
+</low>
+</layout>

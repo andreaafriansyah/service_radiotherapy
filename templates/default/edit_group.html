@@ -1,0 +1,43 @@
+<!-- start edit_group.html --> 
+<div class="general-container">
+
+	<form class="forms" name="frm" action="?mod=masterdata_user&cmd=group_user_act&{SID}" method="post">
+		<header>{TITLE}</header>
+		<input type="hidden" name="login_id" value="{VLOGIN_ID}">
+		<input type="hidden" name="act" value="{VACT}">
+	    <input type="hidden" name="row" value="{VROW}">
+	    <div class="padding-10 form-bg">
+	    	<fieldset class="hlf">
+	    		<div>
+	    			<label>{NAMALOG}</label>
+	    			<span>{VNAMALOG}</span>
+	    		</div>
+	    	</fieldset>
+	    	<fieldset class="hlf">
+	    		<div>
+	    			<label>{NAMAASLI}</label>
+	    			<span>{VNAMAASLI}</span>
+	    		</div>
+	    	</fieldset>
+	    </div>
+		<header>Group Access permission</header>
+		<div class="padding-10 form-bg">
+			<ul class="list-compact float-3">
+				<!-- BEGIN DYNAMIC BLOCK: row -->
+				<li>
+					<div><input type="checkbox" name="webgroups[{WGID}]" value="{WGID}" {check}> {WGNAME}</div>
+				</li>
+				<!-- END DYNAMIC BLOCK: row -->
+			</ul>
+		</div>
+		<footer>
+			<div class="left">
+				<input class="btn btn-default" type="button" name="cancel" value="{Kembali}" onclick="window.history.back(-1);">
+			</div>
+			<input class="btn btn-primary" type="submit" name="submit" value="Submit">
+		</footer>
+		
+	</form>
+
+</div>
+<!-- end edit_group.html -->

@@ -1,0 +1,74 @@
+<!-- start add_user_ss.html --> 
+<script src="assets/scripts/jquery.maskedinput.js" type="text/javascript"></script>
+  <script language="JavaScript">
+  
+
+function chkform_addform(frm)
+{
+	<!--	if (!checkBlank(frm.bdate)) return false; -->
+	if ((!checkBlank(frm.type_id))||(!checkBlank(frm.kode_loc))) return false;
+	return true;
+}
+
+jQuery(function($){
+   $("#timecomplain").mask("99:99");
+});
+
+function on_load(ol)
+{	
+	if(ol == 'yes') document.all.ph_code.focus();
+	else document.all.Date_Complain.focus();
+}
+</script>
+
+  <h1> {TITLE}</strong> </h1>
+  
+  {ERRORMSG}
+
+  <form action="?mod=input_extra_app&cmd=input_ss_add&{MYSID}" name="addform" method="post" onSubmit="return chkform_addform(this)" ENCTYPE="multipart/form-data" class="centered">
+    <table width="100%" border="0" cellpadding="0" cellspacing="1" id="tbl_normal">     
+      <tr align="left" valign="top"> 
+        <td class="label" width="120">{DATETIMEINPUT}</td>
+        <td>{VDATEINPUT}</td>
+      </tr>
+      <tr align="left" valign="top"> 
+        <td class="label">{USERINPUT}</td>
+        <td >{VUSERINPUT}</td>
+      </tr>
+      <tr align="left" valign="top"> 
+        <td class="label">{DATECOMPLAIN}</td>
+        <td>  <input name="datecomplain" type="text" id="datecomplain" value="{cdatecomplain}" size="10" class="textbox" readonly="">
+        		<img src="images/date_picker.gif" width="16" height="16" border="0" align="top" onClick="return showCalendar('datecomplain', 'dd-mm-y')">     </td>
+      </tr>
+      <tr align="left" valign="top"> 
+        <td class="label">{TIMECOMPLAIN}</td>
+        <td> 
+       <input name="timecomplain" type="text" id="timecomplain" value="{ctimecomplain}" size="5" class="textbox"> &nbsp; * Input with HH:MM</td>
+      </tr>
+      <tr align="left" valign="top"> 
+        <td class="label">Complain / Request Type</td>
+        <td>{VTYPE}
+			<br><font size=2pt>	tidak ada pilihan..? mungkin compalin ke IT?<br> silahkan klik <a href="?mod=extra_app_popup&cmd=input_it"><blink>disini</blink></a> </font>
+         </td>
+      </tr>
+      <tr align="left" valign="top"> 
+        <td class="label">{LOCATION}</td>
+        <td>{VLOCATION}</td>
+      </tr>
+      <tr align="left" valign="top"> 
+        <td height="64" class="label">Complain / Request Notes </td>
+        <td> <textarea name="COMPLAINNOTE" cols="60" rows="5" class="textbox" id="COMPLAINNOTE">{VCOMPLAINNOTE}</textarea>							</td>
+      </tr>
+      <tr align="left" valign="top"> 
+        <td class="label">{CITO}</td>
+        <td ><input name="cito" type="radio" value="true"  {yes_checked} />{YA}
+  			 <input name="cito" type="radio" value="false" {no_checked} />{TIDAK}</td>
+      </tr>
+   </table>
+   
+	  <input name="kirim" type="submit" id="kirim" class="buttons" value="{SUBMIT}">
+      <input name="batal" type="button" id="batal" value="{CANCEL}" class="buttons" onClick="window.close();">
+      <input name="pid" type="hidden" id="pid" value="{VPID}">
+ </form>
+<!-- end add_user_ss.html -->
+

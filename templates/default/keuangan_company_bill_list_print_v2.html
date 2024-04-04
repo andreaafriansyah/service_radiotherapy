@@ -1,0 +1,86 @@
+<!--  start keuangan_company_bill_list_print_v2 -->
+<div id="functions">
+    <ul>
+        <li><a href="#" onclick="JavaScript:window.print();">Print</a></li>
+        <li><a href="#" onclick="JavaScript:window.close();">Close</a></li>
+    </ul>
+</div>
+
+<div id="previews">
+	
+	<h2 class="bdr">
+		DAFTAR PIUTANG PERUSAHAAN
+		<span>{TGL1} - {TGL2}</span>
+	</h2>
+	<table width="100%">
+ 
+	  <tr> 
+	        <td align="left">{VPRINT_CITY}, {VNOW}</td>
+		<td align="right">Print by {VPRINT}</td>
+	  </tr>
+	  <tr> 
+	    <td colspan='2'><hr></td>
+	  </tr>
+	</table>
+	<!-- BEGIN DYNAMIC BLOCK: head -->
+	<table width="100%">
+	  <tr> 
+	<td colspan='2' height="30" align="left">Nama Perusahaan: 
+		{VIFIRM_NAME}</td>
+	  </tr>
+	</table>
+	<table width="100%" class="bdr1 pad sml">
+	    <TR bgcolor="#C0C0C0"> 
+	        <TH width="20" class="bgborder" >No</TH>
+	        <TH width="60" class="bgborder1">No.Reg</TH>
+	        <TH width="60" class="bgborder">No.RM</TH>
+	        <TH width="200" class="bgborder1">Nama Pasien</TH>
+	        <!--TH width="60" class="bgborder">No.Kartu</TH-->
+	        <TH width="90" class="bgborder1">Tipe Rawat </TH>
+	        <TH width="90" class="bgborder">Tgl Masuk</TH>
+	        <TH width="90" class="bgborder1">Tgl Keluar</TH>
+	        <!--TH width="90" class="bgborder1">Diagnosa</TH-->
+	        <TH width="338" class="bgborder">Komponen</TH>
+	        {bComment}<TH width="130" class="bgborder1">Harga</TH>{eComment}
+	        {bComment}<TH width="50" class="bgborder">Unit</TH>{eComment}
+	        <TH width="130" class="bgborder">Jumlah</TH>
+	    </TR>
+	    <!-- BEGIN DYNAMIC BLOCK: row -->
+	    <TR bgcolor="{VBG}" style="display:{VNONESUBTOTAL1}"> 
+	        <TD class="bgborder" height="19">&nbsp;{VNO}</TD>
+	        <TD align="center" class="bgborder1">&nbsp;{VREG}&nbsp;</TD>
+	        <TD align="center" class="bgborder">&nbsp;{VRM}&nbsp;</TD>
+	        <TD class="bgborder1">&nbsp;{VNM}</TD>
+	        <!--TD align="center" class="bgborder">&nbsp;{VNOPEG}&nbsp;</TD-->
+	        <TD align="center" class="bgborder1">{VTR}</TD>
+	        <TD align="center" class="bgborder">&nbsp;{VMSK}</TD>
+	        <TD align="center" class="bgborder1">&nbsp;{VKRL}</TD>
+	        <!--TD class="bgborder1">&nbsp;{VDIAGNOSA}</TD-->
+	        <TD class="bgborder">&nbsp;{VKOM}</TD>
+	        {bComment}<TD align="right" class="bgborder1">{VHAR}&nbsp;</TD>{eComment}
+	        {bComment}<TD align="center" class="bgborder">&nbsp;{VUNI}</TD>{eComment}
+	        <TD align="right" class="bgborder">{VJUM}&nbsp;</TD>
+	    </TR>
+		<TR style="display:{VNONESUBTOTAL2}"> 
+	        <TD colspan="{VCOLS}" align="right" class="bgborder">Sub Total Tagihan&nbsp;</TD>
+	        <TD align="right" class="bgborder">&nbsp;{VSUBTOT}</TD>
+	    </TR>
+		<TR style="display:{VNONESUBTOTAL2}"> 
+	        <TD colspan="{VCOLS}" align="right" class="bgborder"><strong>Sub Total Dijamin&nbsp;</strong>&nbsp;</TD>
+	        <TD align="right" class="bgborder">&nbsp;<strong>{VSUBTOT_DIJAMIN}</strong></TD>
+	    </TR>
+	    <!-- END DYNAMIC BLOCK: row -->
+	    <TR> 
+	        <TD colspan="{VCOLS}" align="right" class="bgborder"><strong>TOTAL DIJAMIN&nbsp;</strong>&nbsp;</TD>
+	        <TD align="right" class="bgborder">&nbsp;<b>{VTOT}</b></TD>
+	    </TR>
+	</TABLE>
+	<div style="margin-top:20px;padding:5px 15px;text-align:center;width:200px;float:right;display:block;">
+		{VCITY}, {DATENOW}
+		<br><br><br><br><br><br>
+		({VUSER})
+	</div>
+	<!-- END DYNAMIC BLOCK: head -->
+
+</div>
+<!--  end keuangan_company_bill_list_print_v2 -->

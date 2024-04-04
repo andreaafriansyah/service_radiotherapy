@@ -1,0 +1,114 @@
+<!--start bank_darah/list_retur_darah.html -->
+<div class="general-container">
+  <form method="post" name="myForm" id="myForm" action="index.php?mod=bank_darah&cmd=list_retur_darah&{SID}" class="forms">
+        <input type="hidden" name="xls" value="">
+    <header>List Retur / Darah Kembali</header>
+
+    <div class="padding-10 form-bg">
+            <fieldset class="fot" id="showperiode" >
+                <div>
+                    <label class="float-fix">Periode</label>
+                    <input class="float" style="width: 30%;" type='text' class='textbox' name="startdate" value="{VSTART}" size='11' maxlength='10'>
+                    <span class="float fas fa-calendar append" style="margin-right: 10px;" onclick="return showCalendar('startdate', 'dd-mm-y')"></span>
+                    <input class="float" style="width: 30%;" type='text' class='textbox' name="enddate" value="{VEND}" size='11' maxlength='10'>
+                    <span class="float fas fa-calendar append" onclick="return showCalendar('enddate', 'dd-mm-y')"></span>
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>Kode Retur</label>
+                    <input type="text" size="67" name="kd_retur" value="{kd_retur}" />
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>Nama Barang</label>
+                    <input type="text" size="67" name="key_name" value="{key_name}" />
+                </div>
+            </fieldset>
+            <!-- <fieldset class="fth">
+                <div>
+                    <label>Supplier / UTD</label>
+                    {CB_SUPP}
+                </div>
+            </fieldset> -->
+            <!-- <fieldset class="fth">
+                <div>
+                    <label>Versi</label>
+                    <input type="radio" size="67" name="versi" value="1" {CHK_VERSI1}/> Detail
+                    <input type="radio" size="67" name="versi" value="2" {CHK_VERSI2}/> Rekap
+                </div>
+            </fieldset> -->
+        </div>
+        <footer>
+            <div class="left">
+       <!-- <input class="btn btn-default" type="button" value="Simpan Ke Excel" style="text-transform:none;"  onclick="myForm.xls.value='yes';this.form.action='?mod=bank_darah_noheader&cmd=list_penerimaan&';myForm.submit();" /> -->
+            </div>
+            <div class="right">
+        <!--input class="btn btn-default" type="button" value="SIMPAN KE EXCEL" style="text-transform:none;"  onclick="myForm.xls.value='yes';this.form.action='?mod=bank_darah_noheader&cmd=list_penerimaan&';myForm.submit();" /-->
+                <input class="btn btn-default" onclick="window.location.replace('?mod=bank_darah&cmd=list_pasien_retur&','bank_darah_add','1000','500','yes');return false;" style="text-transform:none;"  type="button" name="btn_add" value="TAMBAH RETUR" />
+                <input class="btn btn-primary"  type="submit" style="text-transform:none;"  id="btn_search" name="btn_search" value="CARI" onclick="myForm.xls.value='';this.form.action='?mod=bank_darah&cmd=list_retur_darah&';myForm.submit();"/>
+            </div>
+        </footer>
+
+  </form>
+
+    <table  style="width: 100%" class="typ1 strp">
+
+        <thead>
+        <tr>
+            <th style="text-align: ;width: 3%">No</th>
+            <th style="text-align: ;width: 10%;">Kode Retur</th>
+            <th style="text-align: center;width: 10%;">Tanggal</th>
+            <th style="text-align: center;width: 7%;">Nomor RM</th>
+            <th style="text-align: center;width: 7%;">No Reg</th>
+            <th style="text-align: center;width: 15%;">Nama Pasien</th>
+            <th style="text-align: center;width: 10%;">No Kantong</th>
+            <th style="text-align: ;width: 20%">Nama Barang</th>
+            <th style="text-align: ;width: 10%">Jenis Darah</th>            
+            <!-- <th style="text-align: ;width: 10%">Keterangan</th> -->
+            <th style="text-align: center;">Fungsi</th>
+        </tr>
+        </thead>
+        <tbody>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <tr>
+            <td style="text-align: ;">{vno}</td>
+            <td style="text-align: ;display: ;">{vkode_retur}</td>
+            <td style="text-align: center;">{vtgl_retur}</td>
+            <td style="text-align: center;">{vno_rm}</td>
+            <td style="text-align: center;">{vnoreg}</td>
+            <td style="text-align: ;">{vnama_pasien}</td>
+            <td style="text-align: center;">{vno_kantong}</td>
+            <td style="text-align: ;">{vnama_item}</td>
+            <td style="text-align: ;">{vjenis_darah}</td>
+            <!-- <td style="text-align: center;display:{disp_qty};">{vqty}</td> -->
+            <!-- <td style="text-align: center;">{vketerangan}</td> -->
+            <td style="text-align: center;display: "><input class="btn btn-small btn-default" type="button" value="CANCEL" name="btn_print" onclick="konfirmasi('{vkode_retur}','{vkode_terima}','{vno_kantong}','{vkode_brg}');" style="display: {disp_id};"></td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+    </tbody>
+    </table>
+    <!-- <table width="100%" class="typ1">
+        <tfoot>
+            <tr>
+                <td class="paging">{PREVNEXT}</td>
+            </tr>
+        </tfoot>
+    </table> -->
+</div>
+
+<script>
+function konfirmasi(kode_retur,kode_terima,no_kantong,kode_brg){
+  var r = confirm("Apakah anda yakin akan cancel ?");
+  if (r == true) {
+    popFullScreen('print.php?mod=bank_darah_noheader&cmd=cancel_retur&kode_retur='+kode_retur+'&kode_terima='+kode_terima+'&no_kantong='+no_kantong+'&kode_brg='+kode_brg+'','print_penerimaan', 900, 800,'yes');
+  } else {
+    return false;
+  }
+}
+$(document).ready(function() {
+    if(typeof tableScroll == 'function'){tableScroll('scrolled');}
+});
+</script>
+<!-- end bank_darah/list_retur_darah.html

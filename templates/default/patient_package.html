@@ -1,0 +1,436 @@
+<!-- START patient_package.html -->
+
+<script language="javascript">
+
+function verif(myrow,mychk)
+{	
+	var id_khusus = myrow;
+	var ppid		= $("input[name='ppid["+myrow+"]']").val();
+
+	if(ppid!='' || mychk.checked == false)
+	{
+		chk_item(myrow,mychk);
+	}
+	else
+	{
+		NewWindow("?mod=authentifikasi&mode=admin&autgid=19&id="+id_khusus+"&description=set_paket&{sid}", "set_diskon", 600, 500, "no");
+		$(mychk).attr("checked",false);
+	}
+}
+
+function set_val(id)
+{
+	window.document.myfrm.submit();
+
+
+	//alert(id);
+	/*document.getElementById('chk['+id+']').checked = true;
+	chk_item(id,document.getElementById('chk['+id+']'));*/
+	//$("#chk["+id+"]").attr("checked",true);
+	//chk_item(ids[0],ids[1]);
+}
+
+function chk_item(myrow,mychk)
+{
+	var from	= $("input[name='from']").val();
+	var bphid	= $("input[name='bphid["+myrow+"]']").val();
+	var ppid	= $("input[name='ppid["+myrow+"]']").val();
+	var old_ppid	= $("input[name='old_ppid["+myrow+"]']").val();
+
+	if(mychk.checked==true)
+	{
+		if(from=='kasir')
+		{
+			if(ppid=='')
+				$("#row_"+myrow).attr('class', 'bg-color-green');
+			else
+			{
+				if(old_ppid!='')
+					$("#row_"+myrow).attr('class', 'bg-color-green');
+				else
+					$("#row_"+myrow).attr('class', '');
+			}
+
+			$("input[name='keluar_paket["+myrow+"]']").val('f');
+		}
+
+		// operasi
+		if(from=='pasien' && bphid==10)
+		{
+			$("#ok1_"+myrow).show();
+			$("#ok2_"+myrow).show();
+			$("#ok3_"+myrow).show();
+		}
+		// obat alkes
+		if(from=='pasien' && bphid==16)
+		{
+			$("#obat1_"+myrow).show();
+			$("#obat2_"+myrow).show();
+		}
+	}
+	else
+	{
+		if(from=='kasir')
+		{
+			if(ppid=='')
+				$("#row_"+myrow).attr('class', '');
+			else
+			{
+				$("#row_"+myrow).attr('class', 'bg-color-redLight');
+				$("input[name='keluar_paket["+myrow+"]']").val('t');
+			}
+		}
+
+		// operasi
+		if(from=='pasien' && bphid==10)
+		{
+			$("#ok1_"+myrow).hide();
+			$("#ok2_"+myrow).hide();
+			$("#ok3_"+myrow).hide();
+		}
+		// obat alkes
+		if(from=='pasien' && bphid==16)
+		{
+			$("#obat1_"+myrow).hide();
+			$("#obat2_"+myrow).hide();
+		}
+	}
+}
+
+function check_form()
+{	
+	var tot_row 		= $("input[name='tot_row']").val();
+	var from			= $("input[name='from']").val();
+	var masuk_ppid		= $("select[name='masuk_ppid']").val();
+	
+	var ada_order 		= false;
+	var otorisasi 		= false;
+	var ada_chk_item_luar_paket = false;
+	
+	// cek untuk setiap baris	
+	for (myrow=0;myrow<tot_row;myrow++)
+	{
+		var bphid		= $("input[name='bphid["+myrow+"]']").val();
+		var chk			= $("input[name='chk["+myrow+"]']").is(":checked");
+		var item_name	= $("input[name='item_name["+myrow+"]']").val();
+		var ppid		= $("input[name='ppid["+myrow+"]']").val();
+		var old_ppid	= $("input[name='old_ppid["+myrow+"]']").val();
+		
+		// kalau di check
+		if(chk==true)
+		{
+			// kalau dari pasien (orderan)
+			if(from=='pasien')		
+			{
+				// cek inputan
+				var tgl_order	= $("input[name='tgl_order["+myrow+"]']").val();
+				var jam_order	= $("input[name='jam_order["+myrow+"]']").val();
+				var doctor_id	= $("select[name='doctor_id["+myrow+"]']").val();
+				var jml_order	= $("input[name='jml_order["+myrow+"]']").val();
+				
+				if(tgl_order=='')
+				{
+					alert('{{Harap mengisi tanggal order}} ('+item_name+')');
+					return false;
+				}
+				
+				if(jam_order=='')
+				{
+					alert('{{Harap mengisi jam order}} ('+item_name+')');
+					return false;
+				}
+				
+				if(doctor_id=='')
+				{
+					alert('{{Harap memilih dokter}} ('+item_name+')');
+					return false;
+				}
+				
+				if(jml_order < 1)
+				{
+					alert('{{Harap mengisi jumlah order}} ('+item_name+')');
+					return false;
+				}
+				
+				// untuk operasi, cek data tambahan
+				if(bphid==10)
+				{
+					var ruang	= $("select[name='orrid["+myrow+"]']").val();
+					var tipe	= $("select[name='use_type["+myrow+"]']").val();
+					var diag	= $("input[name='diagnosa["+myrow+"]']").val();	
+					
+					if(ruang=='')
+					{
+						alert('{{Harap memilih ruang operasi}} ('+item_name+')');
+						return false;
+					}
+					
+					if(tipe=='')
+					{
+						alert('{{Harap memilih tipe penggunaan}} ('+item_name+')');
+						return false;
+					}
+					
+					if(diag=='')
+					{
+						alert('{{Tidak bisa order operasi jika diagnosa pasien belum ada.}} ('+item_name+')');
+						return false;
+					}								
+				}				
+			}
+			else if(from=='kasir')  // kasir
+			{				
+				if(ppid=='')
+				{
+					ada_chk_item_luar_paket = true;
+					otorisasi = true;
+				}
+				
+				ada_order = true;				
+			}
+			
+			ada_order = true;
+		}
+		else
+		{
+			if(from=='kasir')  // kasir
+			{		
+				if(ppid!='' && old_ppid !='')
+				{
+					otorisasi = true;
+				}
+
+				if(ppid!='' && old_ppid =='')
+				{
+					otorisasi = true;
+				}
+			}
+		}
+	}
+	
+	if(ada_chk_item_luar_paket==true && masuk_ppid == '')
+	{
+		alert('{{Pilih masukkan ke paket yang diinginkan.}}');
+		return false;		
+	}
+		
+	if(ada_order==false)
+	{
+		alert('{{Belum ada detail yang dipilih.}}');
+		return false;
+	}
+	
+	// kalau ada item luar paket yang dichecklist, maka munculkan verifikasi password
+	// selalu terakhir karena lgsg submit
+	if(otorisasi==false)
+	{
+		NewWindow("?mod=authentifikasi&mode=admin&autgid=19&id=form&description=verif_simpan_paket&{sid}", "verif_paket", 600, 500, "no");
+		return false;
+	}
+
+	return true;
+	//alert('submit');
+}
+
+function check_jml_order(myrow)
+{
+	var sisa 		= $("input[name='sisa["+myrow+"]']");
+	var jml_order	= $("input[name='jml_order["+myrow+"]']");
+	
+	if(jml_order.val()=='') jml_order.val(0);
+	
+	jml_order.val(parseFloat(jml_order.val()));
+	//alert(sisa.val()+'::'+jml_order.val());
+	
+	if(parseFloat(jml_order.val()) > parseFloat(sisa.val()))
+	{
+		alert('{{Jumlah order tidak boleh lebih dari sisa}}');
+		jml_order.val(0);
+	}		
+}
+
+function cek_quota(myrow)
+{
+	var chk			= $("input[name='chk["+myrow+"]']").is(":checked");
+	var quota		= $("input[name='quota["+myrow+"]']").val();
+	var satquota	= $("input[name='satquota["+myrow+"]']").val();
+
+	var regpid		= $("input[name='regpid']").val();
+	var bphid		= $("input[name='bphid["+myrow+"]']").val();
+	var item_id		= $("input[name='item_id["+myrow+"]']").val();
+	var tgl_order	= $("input[name='tgl_order["+myrow+"]']").val();
+
+	var pakai_now	= $("input[name='pakai_now["+myrow+"]']").val();
+
+	var mysisa = 0;
+
+	var datenow = new Date();
+	datenow = datenow.getFullYear()+'-'+(datenow.getMonth()+1)+'-'+datenow.getDate();
+
+	var tmp_tgl_order = tgl_order.split("-");
+	tmp_tgl_order = tmp_tgl_order[2]+'-'+tmp_tgl_order[1]+'-'+tmp_tgl_order[0];
+	tmp_tgl_order = new Date(tmp_tgl_order);
+	tmp_tgl_order = tmp_tgl_order.getFullYear()+'-'+(tmp_tgl_order.getMonth()+1)+'-'+tmp_tgl_order.getDate();
+
+	if(datenow == tmp_tgl_order)
+	{
+		mysisa = parseFloat(quota) - parseFloat(pakai_now);
+		if(mysisa< 0) mysisa = 0;
+
+		$("#txt_pakai_"+myrow).html(pakai_now);
+		$("#txt_sisa_"+myrow).html(mysisa);
+		$("input[name='sisa["+myrow+"]']").val(mysisa);
+		$("input[name='jml_order["+myrow+"]']").val(0);
+
+		return false;
+	}
+
+	if(satquota == 'Harian')
+	{
+		$.post('?mod=kasir_paket_detail&cmd=patient_package_check_quota',{regpid:regpid, bphid:bphid, item_id:item_id, tgl_order, tgl_order},
+			function(data) 
+			{
+				var hasil = $.evalJSON(data);
+				if(hasil=='') hasil = 0;
+				if(hasil > quota) hasil = quota;
+
+				mysisa = parseFloat(quota) - parseFloat(hasil);
+				if(mysisa< 0) mysisa = 0;
+
+				$("#txt_pakai_"+myrow).html(hasil);
+				$("#txt_sisa_"+myrow).html(mysisa);
+				$("input[name='sisa["+myrow+"]']").val(mysisa);
+				$("input[name='jml_order["+myrow+"]']").val(0);
+			}
+       	);	
+	}	
+}
+
+function signaAuto(x) {
+  $("input[id='signa_free["+x+"]']").autocomplete("?mod=patient_outpatient_resep_noheader&cmd=searchSigna", {
+    minChars: 2,
+    width: 350,
+    mustMatch: false
+  });
+
+  $("input[id='signa_free["+x+"]']").result(function(event, data, formatted) {
+    if (data) {
+
+      /* set kode_signa element */
+      $('input[id="kode_signa['+x+']"]').val(data[1]);
+
+      var datanya = data[0];
+      $("input[id='signa_free["+x+"]']").val(datanya);
+    }
+  });
+}
+
+</script>
+
+<div class="general-container">
+	<form name="myfrm" action="?mod=kasir_paket_detail&cmd=patient_package_act&regpid={REGPID}&{SID}" class="forms" method="post" onsubmit="return check_form();"> 
+    
+		<input type="hidden" name="from" id="from" value="{VFROM}" />
+		<input type="hidden" name="regpid" id="regpid" value="{REGPID}" />
+		<input type="hidden" name="tot_row" id="tot_row" value="{VTOTROW}" />
+		<input type="hidden" name="reg_date" id="reg_date" value="{VREGDATE}" />
+                            
+		<!-- BEGIN DYNAMIC BLOCK: rowgroup -->  
+			<header {PACKAGECLASS}>{PACKAGENAME}</header>
+                
+            <table id="tblPatientPackage" class="typ1 strp" width="100%">
+                <thead>
+                    <tr>
+                      <th width="30" rowspan="2">{{CHK}}</th>
+                      <th width="170" rowspan="2">{{Tanggal}}</th>
+                      <th rowspan="2">{{Deskripsi}}</th>
+                      <th width="250" rowspan="2">{{Dokter}}</th>
+                      <th colspan="6">{{Quota}}</th>
+                    </tr>
+                    <tr>
+						<th width="50">{{Total}}</th>
+						<th width="50">{{Jumlah}}</th>
+                        <th width="50">{{Satuan}}</th>
+                        <th width="50">{{Terpakai}}</th>
+                        <th width="50">{{Sisa}}</th>
+                        <th width="50">{{Order}}</th>
+                    </tr>
+                </thead>       
+                <tbody>       
+                <!-- BEGIN DYNAMIC BLOCK: rowsubgroup -->
+                    <thead>  
+                        <tr>
+                            <th colspan="10" align="left">{VHDRNAME}</th>
+                        </tr>
+                    </thead>
+                    <!-- BEGIN DYNAMIC BLOCK: rowdetail --> 
+                    <tr id="row_{VNO}" class="{ROWCLASS}">
+                        <td>
+                        	<input type="checkbox" name="chk[{VNO}]" id="chk[{VNO}]" value="{VNO}" class="chk" {CHECKED} {CHKDISABLE} onchange="chk_item({VNO},this);" />
+
+                        	<input type="hidden" name="keluar_paket[{VNO}]" id="keluar_paket[{VNO}]" value="{VKELUARPAKET}" />
+                            <input type="hidden" name="old_ppid[{VNO}]" id="old_ppid[{VNO}]" value="{VOLDPPID}" />
+
+                            <input type="hidden" name="ppid[{VNO}]" id="ppid[{VNO}]" value="{VPPID}" />
+                            <input type="hidden" name="bphid[{VNO}]" id="bphid[{VNO}]" value="{VBPHID}" />
+                            <input type="hidden" name="bprid[{VNO}]" id="bprid[{VNO}]" value="{VBPRID}" />
+                            <input type="hidden" name="ptsid[{VNO}]" id="ptsid[{VNO}]" value="{VPTSID}" />
+                            <input type="hidden" name="item_id[{VNO}]" id="item_id[{VNO}]" value="{VITEM_ID}" />
+                            <input type="hidden" name="item_name[{VNO}]" id="item_name[{VNO}]" value="{VITEMNAME}" />
+                            
+                            <input type="hidden" name="sales_rs[{VNO}]" id="sales_rs[{VNO}]" value="{VSALES_RS}" />
+                            <input type="hidden" name="cost_dr[{VNO}]" id="cost_dr[{VNO}]" value="{VCOST_DR}" />
+                            <input type="hidden" name="cost_jp[{VNO}]" id="cost_jp[{VNO}]" value="{VCOST_JP}" />
+                            <input type="hidden" name="cost_other[{VNO}]" id="cost_other[{VNO}]" value="{VCOST_OTHER}" />
+                            <input type="hidden" name="sales_bahp[{VNO}]" id="sales_bahp[{VNO}]" value="{VSALES_BAHP}" />
+
+	                        <input type="hidden" name="satquota[{VNO}]" id="satquota[{VNO}]" value="{VSATQUOTA}" />
+
+	                        <input type="hidden" name="quota[{VNO}]" id="quota[{VNO}]" value="{VQUOTA}" />
+	                        <input type="hidden" name="sisa[{VNO}]" id="sisa[{VNO}]" value="{VSISA}" />
+
+	                        <input type="hidden" name="pakai_now[{VNO}]" id="pakai_now[{VNO}]" value="{VPAKAI}" />
+                        </td>
+                        <td align="center">{VTANGGAL}</td>
+                        <td>{VITEMNAME}</td>
+                        <td>{DOKTER}</td>
+                        <td align="center">{VTOTAL}</td>
+                        <td align="center">{VQUOTA}</td>
+                        <td>{VSATQUOTA}</td>
+                        <td align="center" id="txt_pakai_{VNO}">{VPAKAI}</td>
+                        <td align="center" id="txt_sisa_{VNO}">{VSISA}</td>
+                        <td>{VORDER}</td>
+                    </tr>
+                    {DATATAMBAHAN}
+                    <!-- END DYNAMIC BLOCK: rowdetail --> 
+                <!-- END DYNAMIC BLOCK: rowsubgroup -->                
+                </tbody>
+            </table>
+            <br/><br/>
+		<!-- END DYNAMIC BLOCK: rowgroup -->  
+             
+          <table id="tblPatientPackage" class="typ1 strp" width="100%" {DISPMASUKKANPAKET}>   
+                <tbody>
+                    <tr>
+						<td width="30"></td>
+                        <td>{{Masukan ke paket}} : {CMBMASUKPAKET}</td>
+                    </tr>
+                <tbody>
+            </table>
+        
+        <footer>
+        <div class="left">
+        <input type="button" name="daftar " value="{{List Paket Pasien}}" class="btn btn-primary" onClick="NewWindow('?mod=kasir_paket_detail&cmd=daftar_paket_pasien&regpid={REGPID}&{SID}','paket_pasien','800','500','yes');" >
+        </div>
+        <input type="button" name="batal" value="{{Batal}}" onClick="window.close();" class="btn btn-default">
+        <input type="submit" name="simpan" value="{{Simpan}}" class="btn btn-primary" style="{DISPBTNSIMPAN}" >
+        </footer>
+    </form>
+</div>
+
+<script>
+	$(document).ready(function(){
+		{AUTOLOAD}
+	});
+</script>
+<!-- END patient_package.html -->

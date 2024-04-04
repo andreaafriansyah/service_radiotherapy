@@ -1,0 +1,90 @@
+<!-- start kasir_setting_tarif -->
+<script src="assets/jquery_select2/select2.full.min.js"></script>
+<script src="assets/jquery_select2/select2-dropdownPosition.js"></script>
+<link rel="stylesheet" href="assets/jquery_select2/select2.css">
+<style type="text/css">
+  .select2-container {
+    width: 100% !important;
+  }
+  form fieldset div span {
+    padding: 0px 0;
+    margin: 0px 0;
+  }
+
+  .select2-container--default .select2-selection--single {
+    padding-left: 5px !important;
+  }
+  .select2-results {
+    font-size: 80%;
+  }
+</style>
+<script language="javascript">
+
+function set_all(obj){
+
+  if($('#'+obj.id).is(":checked")){
+    
+    $('.checks').each(function(i, objs) {
+      $("#"+objs.id).prop("checked", true);
+    });
+  }else{
+    $('.checks').each(function(i, objs) {
+      $("#"+objs.id).prop("checked", false);
+    });
+  }
+}
+
+$(document).ready(function() {
+  $('#penjamin_tarif').select2({
+    dropdownPosition: 'below',
+  });
+  $('#penjamin_tujuan').select2({
+    dropdownPosition: 'below',
+  });
+});
+</script>
+<div class="popwrap">  
+  <form name="formnew" id="formnew" class="forms clear" method="POST" enctype="multipart/form-data" action="?mod=view_bill_controller&cmd=act_setting_tarif&regpid={VREGPID}&pid={VPID}&{SID}">
+  <input type="hidden" name="regpid" value="{VREGPID}">
+  <header>{TITLE}</header>
+  <div class="padding-10 form-bg">
+    <fieldset class="hlf">
+      <div>
+        <label>Acuan Tarif</label>
+        <span>{CB_PENJAMIN_TARIF}</span>
+      </div>
+    </fieldset>
+  </div>
+  <table width="100%"  class="typ1">
+    <thead>
+      <tr>
+        <th>No</th>
+        <th>Deskripsi</th>
+        <th>Header Bill</th>
+        <th>Nilai Bill</th>
+        <th align="center" style="text-align: center !important"><input type="checkbox" name="check_all" id="check_all" value="t" onclick="set_all(this);"></th>
+      </tr>
+    </thead>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr>
+      <td width="1%">{VNO}</td>
+      <td width="50%">{VDESC}</td>
+      <td width="20%">{VHEAD}</td>
+      <td width="19%">{VHARGA}</td>
+      <td width="10%" align="center"><input type="checkbox" name="check[{VBPRID}]" id="check_{VBPRID}" value="t" class="checks"></td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+  </table>
+  <div class="padding-10 form-bg">
+    <fieldset class="hlf">
+      <div>
+        <label>Pembayaran</label>
+        <span>{CB_PENJAMIN_TUJUAN}</span>
+      </div>
+    </fieldset>
+  </div>
+  <input type="submit" name="proses" value="Proses" class="btn btn-primary" style="float:right;margin: 10px">
+  </form>
+</div>
+<!-- end kasir_setting_tarif -->
+

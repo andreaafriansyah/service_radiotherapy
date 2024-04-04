@@ -1,0 +1,81 @@
+<!-- START list_petty_cash_transaction.html -->
+	<h1>List Petty Cash Transaction</h1>
+<form method="POST" action="?mod=doctor_ap&cmd=list_doctor_payment" style="width: 650px; margin: 0 auto 10px auto;">
+	<table width="100%"  align="center">
+		<tr>
+			<td class="label">Filter :</td>
+			<td><select name="cbistatus" >
+			<option value="1" {SELECT_1}>Draft</option>
+			<option value="2" {SELECT_2}>Final</option>
+			<option value="3" {SELECT_3}>ALL</option>
+			</select>        </td>
+		</tr>
+		<tr>
+			<td class="label">Cash Book :</td>
+			<td><input type="text"  id="cash_book" name="cash_book" value="{VCASH_BOOK}" /></td>
+		</tr>
+		<tr>
+			<td>Draft By :</td>
+			<td><input type="text"  id="draft_by" name="draft_by" value="{VDRAFT_BY}" /></td>
+		</tr>
+		<tr>
+			<td>Final By :</td>
+			<td><input type="text"  id="final_by" name="final_by" value="{VFINAL_BY}" /></td>
+		</tr>
+		<tr>
+			<td>Trans. Date :</td>
+			<td>
+				<input class="textbox" type="text" maxlength="10" size="11" value="{VTRANS_DATE}" name="trans_date" readonly="readonly">
+				<img width="16" align="top" onclick="return showCalendar('transdate', 'dd-mm-y')" src="images/date_picker.gif">
+			</td>
+		</tr>
+		<tr>
+			<td>Doc. No :</td>
+			<td><input type="text"  id="doc_no" name="doc_no" value="{VDOC_NO}" /></td>
+		</tr>
+	</table>
+</form>  
+<div class="listing"> 
+<table width="100%"   >
+<thead> 
+<!--tr>
+	<td colspan="6"><input type=button class=buttons onClick="location.replace('?mod=doctor_ap&cmd=input_payment&{SID}')" value="Add Doctor Payment A/P"></td>
+</tr-->
+<tr>
+	<TH align="center">No.</TH>
+	<TH align=center>DATE</TH>
+	<TH align=center>DOC. NO</TH>
+	<TH align=center>CASH BOOK</TH>
+	<TH align=center>DRAFTED BY</TH>
+	<TH align=center>FINALY BY</TH>
+	<TH align=center>STATUS</TH>
+	</tr>
+</thead>
+<!-- BEGIN DYNAMIC BLOCK: row -->
+<TR valign=top bgcolor=#ffffff>
+	<TD align="center"> &nbsp; {VNO} </TD>	
+	<TD>{VDATE}</TD>
+	<TD align="center">{VDOC_NO}</TD>
+	<TD align="center">{VCASH_BOOK}</TD>
+	<TD align="right">{VDRAFTED_BY}</TD>
+	<TD align="center">{VFINALY_BY}</TD>
+	<TD align="center">{VSTATUS}</TD>
+</TR>
+<!-- END DYNAMIC BLOCK: row -->
+<tr><td>&nbsp;</td></tr>
+<tr>
+<td>
+{PREVNEXT}
+</td>
+</tr>
+</TABLE>
+</div> 
+<div class="listing">
+<table   cellspacing="0" width="100%"><tr>
+        <td width="100%" align="left" valign="middle" style="border: none;" >Legend :
+        <img src="images/mark2.gif" width="16" align="absmiddle"> Not Processed&nbsp;&nbsp;
+        <img src="images/mark4.gif" width="16" align="absmiddle"> &nbsp;&nbsp;Approved&nbsp;&nbsp;
+        <img src="images/mark1.gif" width="16" ialign="absmiddle"> &nbsp;&nbsp;Rejected&nbsp;&nbsp;
+        </td></tr></table>
+</div>
+<!-- END list_petty_cash_transaction.html -->

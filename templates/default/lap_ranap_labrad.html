@@ -1,0 +1,73 @@
+<!-- start lap_ranap_labrad -->
+<h1>{JUDUL}</h1>
+<form method="POST" action="" name="login_form" style="width:650px;">
+  <table width="100%">
+    <tr> 
+      <td class="label">{PERIODA}</td>
+      <td>      
+        
+        <input type="text" name="tgl1" id="tgl1" size="20" maxlength="10" readonly="readonly" value="{tgl1}" /> 
+        <img src="images/date_picker.gif" width="16"  align="top" onClick="return showCalendar('tgl1', 'dd-mm-y')" />
+        &nbsp; - &nbsp; 
+        <input type="text" name="tgl2" id="tgl2" size="20" maxlength="10" readonly="readonly" value="{tgl2}" /> 
+        <img src="images/date_picker.gif" width="16"  align="top" onClick="return showCalendar('tgl2', 'dd-mm-y')" />
+
+		<!--<select name="labrad" >
+			<option value="" {ALL1}></option>
+		  <option value="Laboratory" {LAB}>{LABORATORY}</option>
+		  <option value="Radiology" {RAD}>{RADIOLOGY}</option>
+		</select>
+		
+		<select name="is_confirm" >
+			<option value="" {ALL2}></option>
+		  <option value="t" {CONFIRM}>{CONFIRMED}</option>
+		  <option value="f" {NCONFIRM}>{NOT CONFIRMED}</option>
+		</select>-->
+	 
+     </td>
+  </tr>
+  </table>
+  <input name="login_button" type="submit"  value=" {Tampil} " onClick="document.login_form.login_button.disabled=true;document.login_form.login_button.bgcolor='#ABB4CC';document.login_form.login_button.value='PLEASE WAIT ....';document.login_form.submit();" />
+  <input type="button" name="excel" value="Excel" onClick="window.location.replace('?mod=report_ugd_order_labrad&cmd=lap_ranap_labrad&tgl1='+document.getElementById('tgl1').value+'&tgl2='+document.getElementById('tgl2').value+'&excel=1')">
+</form>
+
+<div class="listing">
+<table width="100%" >
+  <tr>
+    <th width="5%" align="center" >NO</th>
+   <!-- <th width="11%" align="center" >{ORDER DATE}</th>-->
+    <th width="8%" align="center" >{NO REG}</th>
+    <th width="8%" align="center" >{MRN}</th>
+    <th width="17%" align="center" >{NAME}</th>
+  <th width="12%" align="center" >{LAB}</th>
+	  <th width="9%" align="center" >{RAD}</th>
+    
+	<!--<th width="21%" align="center" >{TREATMENT}</th>
+    <th width="9%" align="center" >STATUS</th>-->
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+    <td align="center">{VNO}</td>
+    <!--<td align="center"><span >{VORDER DATE}</span></td>-->
+    <td align="center"><span >{VNO REG}</span></td>
+    <td align="center">{VMRN}</td>
+    <td>{VNAME}</td>
+    <td align="center"><span >{VLAB}</span></td>
+	  <td align="center"><span>{VRAD}</span></td>
+    
+	<!--<td align="left">{VTREATMENT}</td>
+    <td align="center">{VSTATUS}</td>-->
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  <tr>
+  	<td colspan="3">&nbsp;</td>
+    <td>Total</td>
+    <td align="center">{VTOTAL_LAB}</td>
+   	<td align="center">{VTOTAL_RAD}</td>
+  </tr>
+  <!--<tfoot><tr><td colspan="5">{PREVNEXT}</td></tr></tfoot>-->
+</table>
+<input type="button" value = "{Tutup}" onClick="JavaScript:window.close();"  >
+
+</div>
+<!-- end lap_ranap_labrad -->

@@ -1,0 +1,39 @@
+<!-- start af_plasmaforuser_reslist_new.html -->
+<script type="text/javascript" src="assets/base/scripts/system/jquery.layout.min.js"></script>
+<script type="text/javascript" src="assets/base/scripts/system/jquery.marquee.js"></script>
+<script type="text/javascript">
+function show_list_resep(awal)
+{
+	$.post("?mod=ant_farmasi&cmd=get_pasien&flag_antrian={flag_antrian}&plasma=t",{a:1},function(data){
+		$('#paten').html(data);
+	});
+}
+
+function setAutoRefreshList(awal)
+{
+	//per 8 detik ngerefresh data
+	show_list_resep(awal);
+	setTimeout("setAutoRefreshList(1)",8000);
+}
+
+$(document).ready(function () {
+
+	setAutoRefreshList(0);
+});
+</script>
+
+<table class="typ1" id="tblresepz" width="100%">
+	<thead>
+		<tr>
+			<th colspan="4" class="header">PANEL ANTRIAN {VTIPE_PASIEN}</th>
+		</tr>
+	</thead>
+</table>
+<div class="list-tl" style="border: 1px solid #ccc; border-top: none; overflow: hidden; border-bottom-left-radius: 3px; border-bottom-right-radius: 3px; background: #fff; box-shadow: 0 2px 2px rgba(0,0,0,.08);">
+	<marquee behavior="scroll" direction="up" scrollamount="2" scrolldelay="0" height="100%" width="100%" onmouseover="this.stop()" onmouseout="this.start()">
+		<ul style="margin: 15px; text-shadow: 0 0 2px rgba(0,0,0,.08); height:100%;" id='paten'>
+		</ul>
+	</marquee>
+</div>
+
+<!-- end af_plasmaforuser_reslist_new.html -->

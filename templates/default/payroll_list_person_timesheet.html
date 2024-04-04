@@ -1,0 +1,116 @@
+<!-- start list_person_timesheet.html --> 
+<script language="JavaScript" src="images/popUp.js">
+</script>
+<script language="JavaScript">
+function getSpecificEmp(){
+	var did = document.form1.did.value;
+	var etid = document.form1.etid.value;
+	var lid = document.form1.lid.value;
+	var bulan = document.form1.bulan.value;
+	var tahun = document.form1.tahun.value;
+	
+	document.location="?mod=payroll_timesheet&cmd=list_timesheet_person&prevdid=" + did + "&prevetid=" + etid + "&prevlid=" + lid + "&bulan=" + bulan + "&tahun=" + tahun;
+}
+function getTimeSheet(pid, bulan, tahun, edit){
+	var did = document.form1.did.value;
+	var etid = document.form1.etid.value;
+	var lid = document.form1.lid.value;
+	//window.alert("?mod=payroll_transaksi&cmd=time_sheet&pid=" + pid + "&bln=" + bulan + "&thn=" + tahun + "&halamanmana={HALAMANMANA}&did=" + did + "&etid=" + etid + "&lid=" + lid);
+	NewWindow("?mod=payroll_transaksi_popup&cmd=time_sheet&pid=" + pid + "&periode=" + bulan + "&bln=" + bulan + "&periodetahun=" + tahun + "&thn=" + tahun + "&ins=" + edit + "&halamanmana={HALAMANMANA}&prevdid=" + did + "&prevetid=" + etid + "&prevlid=" + lid,'time_sheet', 800, 500, 'yes');
+//document.location="?mod=payroll_transaksi_popup&cmd=time_sheet&pid=" + pid + "&periode=" + bulan + "&bln=" + bulan + "&periodetahun=" + tahun + "&thn=" + tahun + "&halamanmana={HALAMANMANA}&prevdid=" + did + "&prevetid=" + etid + "&prevlid=" + lid;
+}
+function getOvertime(pid, bulan, tahun, edit){
+	var did = document.form1.did.value;
+	var etid = document.form1.etid.value;
+	var lid = document.form1.lid.value;
+	//window.alert("?mod=payroll_transaksi&cmd=time_sheet&pid=" + pid + "&bln=" + bulan + "&thn=" + tahun + "&halamanmana={HALAMANMANA}&did=" + did + "&etid=" + etid + "&lid=" + lid);
+	NewWindow("?mod=payroll_timesheet_popup&cmd=add_timesheet_overtime&pid=" + pid + "&periode=" + bulan + "&bln=" + bulan + "&periodetahun=" + tahun + "&thn=" + tahun + "&ins=" + edit + "&halamanmana={HALAMANMANA}&prevdid=" + did + "&prevetid=" + etid + "&prevlid=" + lid,'time_sheet', 800, 500, 'yes');
+//document.location="?mod=payroll_transaksi_popup&cmd=time_sheet&pid=" + pid + "&periode=" + bulan + "&bln=" + bulan + "&periodetahun=" + tahun + "&thn=" + tahun + "&halamanmana={HALAMANMANA}&prevdid=" + did + "&prevetid=" + etid + "&prevlid=" + lid;
+}
+</script>
+<table width="100%">
+  <tr>
+    <td>
+	<form name="form1">
+        <table width="40%">
+          <tr> 
+            <td colspan="3"><img src="images/sort_by.jpg" width="171"></td>
+          </tr>
+          <tr> 
+            <td width="110" >Department</td>
+            <td width="9" >:</td>
+            <td width="263"  >{DEPARTMENT_MENUITEM} </td>
+          </tr>
+          <tr> 
+            <td width="110" >Type</td>
+            <td width="9" >:</td>
+            <td >TYPE_MENUITEM} </td>
+          </tr>
+          <tr> 
+            <td >Location</td>
+            <td >:</td>
+            <td >LOCATION_MENUITEM}</td>
+          </tr>
+          <tr> 
+            <td >Periode</td>
+            <td >:</td>
+            <td > 
+              <select name="bulan">
+	  		{BULAN_MENUITEM}
+			  </select></td>
+          </tr>
+          <tr> 
+            <td width="110" >Year</td>
+            <td width="9" >:</td>
+            <td > 
+              <select name="tahun">
+			{TAHUN_MENUITEM}
+		      </select></td>
+          </tr>
+          <tr> 
+            <td width="110"></td>
+            <td width="9"></td>
+            <td> 
+              <!--input type="submit" name="Submit2" value="Submit"-->
+              <input type="button" name="Submit2" value="Submit" onClick="getSpecificEmp()"> 
+            </td>
+          </tr>
+          <tr> 
+            <td colspan="3"></td>
+          </tr>
+        </table>
+      </form>
+	</td>
+  </tr>
+  <tr>
+    <td><img src="images/show-calendar.gif" width="26"> Person 
+      Time Sheet  </td>
+  </tr>
+  <tr>
+    <td> <table width="70%">
+        
+        <tr> 
+          <td width="9%">NIK</td>
+          <td width="64%">Name</td>
+          <td width="27%">Function</td>
+        </tr>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <tr> 
+          <td {WARNA}>{VNIK}</td>
+          <td {WARNA}><a href="?mod=payroll_timesheet_popup&cmd=detail_timesheet_person&pid={PID}&name={VNAME}&bulan={VBULAN}&tahun={VTAHUN}" title="Lihat Data Detail Timesheet" onClick="NewWindow(this.href, '', 600, 550, 'yes');return false;"> 
+            {VNAME} </a></td>
+          <td > 
+              <input name="button" type="button" onClick="getTimeSheet({PID}, {VBULAN}, {VTAHUN}, '{VEDIT}')" value="Time Sheet" {DISABLED}>
+              <!--input type="button" name="Button" value="Overtime" onClick="getOvertime({PID}, {VBULAN}, {VTAHUN}, '{VEDIT}')" {OVERTIME_DISABLED}-->
+              <input type="button" name="Button" value="Overtime" onClick="getOvertime({PID}, {VBULAN}, {VTAHUN}, '')" {OVERTIME_DISABLED}>
+            </td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+      </table>
+      
+      {PREVNEXT}</td>
+  </tr>
+</table>
+
+
+<!-- end list_person_timesheet.html -->

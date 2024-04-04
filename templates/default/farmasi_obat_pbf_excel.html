@@ -1,0 +1,131 @@
+<!-- start farmasi_obat_pbf_excel -->
+<div id="content">
+<script language="javascript">
+	var win;
+	function search_d() {
+		if(document.getElementById('name').value=='') {
+			alert('Silahkan Pilih Dulu Nama PBF !!!');
+			return false;
+		}
+		$('#content').fadeOut('5000');
+		var post = $('#myForm').serialize();
+		$('#content').load('?mod=farmasi_obat_pbf&'+post);
+		$('#content').fadeIn('5000');	
+		return false;
+	}
+	function add_obat(){
+		kode_pbf=document.getElementById('name').value;
+		if(kode_pbf=='') {
+			alert('Silahkan Pilih Dulu Nama PBF !!!');
+			return false;
+		}
+		else{
+			NewWindow('popupW.php?mod=farmasi_list_obat&kode='+kode_pbf+'&{MYSID}', 'List Obat', 600, 600, 'yes');
+		}
+	}
+    
+    function hapusItem(id,nama) {
+        var nama = nama.replace("'",""); 
+        if(confirm('Obat ['+nama+'] akan dihapus ?')) {
+            var name = document.getElementById('name').value;
+            window.location.replace('?mod=farmasi_obat_pbf&act=remove&name='+name+'&os_id='+id);
+        }
+    }
+    
+    function setAction(id) {
+        if(id=='supp') {
+            document.getElementById('supp').style.display = '';
+            document.getElementById('supp2').style.display = '';
+            document.getElementById('obt').style.display = 'none';
+            document.getElementById('obt2').style.display = 'none';
+	    document.getElementById('itm').style.display = '';
+        }
+        else {
+            document.getElementById('supp').style.display = 'none';
+            document.getElementById('supp2').style.display = 'none';
+            document.getElementById('obt').style.display = '';
+            document.getElementById('obt2').style.display = '';
+	    document.getElementById('itm').style.display = 'none';
+        }
+    }
+    
+    function setSupplier(kode_supp,nama_supp,status) {
+        var kode_brg = document.getElementById('kode_brg').value;
+        var nama_brg = document.getElementById('nama_brg').value;
+        
+        if(status!='yes') {
+            if(confirm(nama_supp+' disett sebagai supplier Utama Item '+nama_brg+' ?'))
+                window.location.replace('?mod=select_obat_supplier&cmd=set_supplier_utama&kode_brg='+kode_brg+'&kode_supp='+kode_supp);
+        }
+            
+    }
+</script>
+<h1>{Obat PBF}</h1>
+
+<div class="listing"> 
+<div id="supp2" {HIDE1}>
+<table width="100%" align="center"  >
+	<thead>
+	<tr>
+		<th width="5%">No</th>
+        <th>{Kode}</th>
+		<th>{Nama Obat / Alkes}</th>
+        <th>{Harga}</th>
+        <th width="5%">Disc (%)</th>
+        
+    </tr> 
+    </thead>
+	<tbody>
+	<!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr> 
+		<td align="center">{VNO}</td>
+        <td>{VKODE}</td>
+		<td>{VNAME}</td>
+        <td align="right">{VHARGA}</td>
+        <td align="right">{VDISKON}</td>
+        
+  </tr>
+	<!-- END DYNAMIC BLOCK: row -->
+    </tbody>
+<tfoot>
+    <tr>
+    <td colspan="6"></td>
+    </tr>
+    </tfoot>
+</table>
+</div>
+<div id="obt2" {HIDE2}>
+<table width="100%" align="center"  >
+	<thead>
+	<tr>
+		<th width="5%">No</th>
+        <th>{Nama Supplier}</th>
+		<th>{Alamat}</th>
+        <th>{Contact Person}</th>
+        <th width="10%">Status Supplier Utama</th>
+        <th width="5%">{Action}</th>
+    </tr> 
+    </thead>
+	<tbody>
+	<!-- BEGIN DYNAMIC BLOCK: row2 -->
+  <tr> 
+		<td align="center">{VNO}</td>
+        <td>{VNAMA_SUPP}</td>
+		<td>{VALAMAT}</td>
+        <td>{VCONTACT}</td>
+        <td>{VSTATUS}</td>
+        <td align="center"><input type="button" value="{Set sebagai supplier utama}" onclick="setSupplier('{VKODE_SUPP}','{VNAMA_SUPP}','{VSTATUS}');" /></td> 
+  </tr>
+	<!-- END DYNAMIC BLOCK: row2 -->
+    </tbody>
+ <tfoot>
+  <tr>
+  <td colspan="6"></td>
+  </tr>
+  </tfoot>
+</table>
+<script type="text/javascript">
+	if(typeof tableScroll == 'function'){tableScroll('mainTable');}
+</script>
+</div>
+<!-- end farmasi_obat_pbf_excel -->

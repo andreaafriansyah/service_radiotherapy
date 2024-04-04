@@ -1,0 +1,53 @@
+<!-- start bank_darah/lap_pemakaian_darah_xls.html --> 
+<div class="general-container">
+	<form class="forms" name="frm" method="POST" action="index.php?mod=bank_darah&cmd=lap_pemakaian_darah&">		
+		<header>Laporan Pemakaian Kantong Darah Pasien</header>		
+	</form>
+
+	<table width="100%" class="typ1 strp">
+		<thead> 
+			<tr>
+				<th width="1%" style="text-align:center" >No</th>
+				<th width="5%" style="text-align:center" >Tanggal</th>	
+				<th width="10%" style="text-align:center" >Nama Pasien</th>	
+				<th width="3%" style="text-align:center" >No RM</th>	
+				<th width="3%" style="text-align:center" >Jenis Pembayaran</th>	
+				<th width="7%" style="text-align:center" >Dokter DPJP</th>	
+				<th width="5%" style="text-align:center" >Ruangan</th>	
+				<th width="3%" style="text-align:center" >Umur</th>	
+				<th width="2%" style="text-align:center" >Golongan Darah</th>	
+				<th width="1%" style="text-align:center" >Rhesus</th>	
+				<th width="5%" style="text-align:center" >Jenis Darah</th>	
+				<th width="2%" style="text-align:center" >No Kantong</th>	
+				<th width="2%" style="text-align:center" >Hasil</th>	
+				<th width="2%" style="text-align:center" >Keterangan</th>	
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr>
+				<td style="text-align:center">{VNO}</td> 
+				<td style="text-align:center">{VTGL}</td>
+				<td>{VNAMA}</td>
+				<td style="text-align:center">{VNO_RM}</td>
+				<td style="text-align:center">{VJENIS_BAYAR}</td>
+				<td style="text-align:center">{VDPJP}</td>
+				<td style="text-align:center">{VDEPARTMENT}</td>
+				<td style="text-align:center">{VUMUR}</td>
+				<td style="text-align:center">{VGOL_DARAH}</td>
+				<td style="text-align:center">{VRHESUS}</td>
+				<td style="text-align:center">{VJENIS_DARAH}</td>
+				<td style="text-align:center">{VNO_KANTONG}</td>
+				<td style="text-align:center">{VHASIL}</td>
+				<td style="text-align:center">{VKET}</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+		<!--tfoot>
+			<tr>
+				<td colspan="14" align="right" valign="middle" class="paging">{PREVNEXT}</td>
+			</tr>
+		</tfoot-->
+	</table>
+</div>
+<!-- end bank_darah/lap_pemakaian_darah_xls.html --> 

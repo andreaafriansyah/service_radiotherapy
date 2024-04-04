@@ -1,0 +1,81 @@
+<!-- start patient_search_hotelservice --> 
+<style>
+    #wing-panel { overflow: hidden; margin: 2px; font-family: 'Montserrat'; }
+    #wing-panel .wing { float: left; width: 25%; }  
+    #wing-panel .wing .wing-wrap { margin: 2px; background: #DFE8F6; border: 1px solid #99BBE8; box-shadow: 0 0 2px rgba(0,0,0,.2); }  
+    #wing-panel .wing .wing-wrap .wing-content { border-top: 1px solid rgba(255,255,255,.5); color: #0D213C; padding: 10px 15px; line-height: 1.2em; font-size: 12px; }
+    form input[type=text], form select { width: 100%; }
+    form input[type=submit] { text-transform: uppercase; letter-spacing: 2px; }
+
+  </style>
+
+<div class="general-container">    
+
+  <div id="wing-panel">
+    <!-- BEGIN DYNAMIC BLOCK: jumlah_pasien -->
+    <!-- <div class="wing">
+      <div class="wing-wrap">
+        <div class="wing-content">{VRUANGAN}</div>
+      </div>
+    </div> -->
+    <!-- END DYNAMIC BLOCK: jumlah_pasien -->
+  </div>
+
+    <form class="forms" action="?mod={mod}" name="form1" method="POST">
+        <header>{TITLE}</header>
+        <div class="padding-10 form-bg">
+            <fieldset class="egt">
+                <div>
+                    <label>No. RM</label>
+                    <input type="text" name="pid"  value="{VPID}">
+                </div>
+                <div>
+                    <label>No Reg</label>
+                    <input type="text" name="noreg"  value="{VNOREG}" />
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{NAMA}</label>
+                    <input type="text" name="nama"  value="{VNAMA}"/>
+                </div>
+                <div>
+                    <label>{{Nama Keluarga}}</label>
+                    <input type="text" name="nama_family" value="{VNAMA_FAM}"/>
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>{KELAS}</label>
+                    {VKELAS}
+                </div>
+                <div>
+                    <label>{RUANGAN}</label>
+                    {COMBORUANGAN}
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{DOKTER}</label>
+                    {CBDOK}
+                </div>
+
+                <div>
+                    <label>{PENJAMIN}</label>
+                    {VPENJAMIN}
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{ALAMAT}</label>
+                    <textarea name="alamat" id="alamat">{VALMT}</textarea>
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <input class="btn btn-primary" type="submit" name="Submit"  value="{C A R I}">
+        </footer>
+    </form>
+
+</div>
+<!-- end patient_search_hotelservice -->

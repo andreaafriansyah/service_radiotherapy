@@ -1,0 +1,128 @@
+<!-- START: mutu_list_indikator.html -->
+<script type="text/javascript">
+function viewData(mmiid, room_id, tgl, did) {
+    if (did == 5 && room_id == '') {
+        alert('Harap Pilih Ruangan Terlebih Dahulu');
+        return false;
+    }
+
+    NewWindow("?mod=mutu_nh&cmd=mutu_list_indikator_add&mmiid=" + mmiid + "&room_id=" + room_id + "&tgl=" + tgl + "&did=" + did + "&{SID}", "tambah_data", 900, 400, "yes");
+}
+
+function do_printxls(type) {
+    $link = "printnew.php?mod=mutu_nh&cmd=mutu_list_indikator";
+    $link += "&m=" + frm.m.value;
+    $link += "&y=" + frm.y.value;
+    $link += "&did=" + frm.did.value;
+    $link += "&room_id=" + frm.room_id.value;
+    $link += "&show=1";
+
+    if (type == 1) {
+        $link += "&is_excel=yes";
+        window.location.replace($link);
+    } else {
+        $link += "&is_print=yes";
+        popFullScreen($link);
+    };
+}
+
+function cekRoom() {
+    var did = $('#did').val();
+    var room_id = $('#room_id').val();
+
+    if (did != 5 && room_id != '') {
+        alert('Ruangan Hanya Untuk Rawat Inap');
+        $('#room_id').val('');
+    }
+}
+
+$(document).ready(function() {
+    $("#room_id").change(function() {
+        cekRoom();
+    });
+});
+
+function cek_ruangan() {
+    if (document.frm.did.value == 5 && document.frm.room_id.value == '') {
+        alert('Jika Bagian Rawat Inap, ruangan harus dipilih');
+        return false;
+    }
+}
+</script>
+<!-- <h1></h1> -->
+<form name="frm" id="frm" method="POST" action="?mod=mutu&cmd=mutu_list_indikator&{SID}" class="forms" style="width: ;">
+	<header>{{DAFTAR INDIKATOR MUTU}}</header>
+    <input type='hidden' name='show' value='1' />
+    <div class="padding-10 form-bg">
+        <fieldset class="sxt">
+            <div>
+                <label for="">Periode</label>
+                <div style="display: flex;">
+                	{CBBLN}&nbsp;{CBTHN}
+                </div>
+            </div>
+        </fieldset>
+        <fieldset class="sxt">
+            <div>
+		    <label for="">{{Bidang}}</label>
+                    {cb_utama}
+            </div>
+        </fieldset>
+        <fieldset class="sxt">
+            <div>
+		    <label for="">{{Kelompok Indikator Mutu}}</label>
+                    {cb_kelompok}
+            </div>
+        </fieldset>
+    </div>
+    <!-- <table width="100%">
+        <tr>
+            <td class="label" width="20%">{PERIODE}</td>
+            <td width="30%">
+                {CBBLN}&nbsp;{CBTHN}
+            </td>
+        </tr>
+        <tr>
+            <td class="label">{{Bagian}}</td>
+            <td>{CBDID}</td>
+        </tr>
+        <tr>
+            <td class="label">{ROOM}</td>
+            <td>{CBROOM}</td>
+        </tr>
+    </table> -->
+    <footer>
+        <input class="btn btn-primary" type="submit" name="view" id="view" value="{{Lihat}}" onClick='return cek_ruangan();' />&nbsp;
+        <input class="btn btn-secondary" type="button" name="xls" id="xls" value="{{Expor ke Excel}}" onclick="do_printxls(1);" />&nbsp;
+        <input class="btn btn-secondary" type="button" name="print" id="print" value="{{Cetak}}" onclick="do_printxls();" />
+    </footer>
+</form>
+<div class="listing" style="{DISP_LISTING}">
+    <table width="100%" class="typ1 strp">
+        <thead>
+            <tr>
+                <th rowspan="2">{NAMA}</th>
+                <th colspan="{VCOLS}">{TGL}</th>
+                <th rowspan="2">{JML}</th>
+            </tr>
+            <tr>
+                <!-- BEGIN DYNAMIC BLOCK: tgl -->
+                <th>{VTGL}</th>
+                <!-- END DYNAMIC BLOCK: tgl -->
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            {TOTAL_PERSEN}
+            {HEAD}
+            <tr>
+                <td>{VNAMA}</td>
+                {VJML}
+                <td align="center">{VTOT}</td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+            {TOTAL_PERSEN2}
+        </tbody>
+    </table>
+</div>
+<!-- END: mutu_list_indikator.html -->

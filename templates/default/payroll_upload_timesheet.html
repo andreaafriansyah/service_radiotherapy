@@ -1,0 +1,70 @@
+<!-- start upload_timesheet.html -->
+<script language="JavaScript">
+function checkForm(frm){
+	if(frm.file.value==""){
+		window.alert("You have not choose the file to upload");
+	}else
+		frm.submit();
+}
+
+function getTemplate(tipe_csv) {
+    
+    if(tipe_csv=='ot') {
+        var did   = form1.did.value;
+        var bulan = form1.bulan1.value;
+        var tahun = form1.tahun1.value;
+    } else {
+        var did   = form2.did2.value;
+        var bulan = form2.bulan2.value;
+        var tahun = form2.tahun2.value;
+    }
+    
+    window.location.replace('?mod=payroll_upload_timesheet&cmd=get_csv_template&did='+did+'&bulan='+bulan+'&tahun='+tahun+'&tipe_csv='+tipe_csv);
+}
+
+</script>
+<h1>Upload Time Sheet</h1>
+<table width="100%">
+  <tr>
+    <td width="50%">{OVERTIME_MESSAGE} </td>
+    <td width="50%">{DOEW_MESSAGE} </td>
+  </tr>
+  <tr>
+    <td>
+<form action="?mod=payroll_upload_timesheet&cmd=act_upload_overtime_rev" method="post" enctype="multipart/form-data" name="form1" id="form1">
+  <div class="tableTitle" style="margin: 0;">Upload Overtime</div>
+  <table width="100%">
+    <tr>
+        <td class="label" width="20%">{Periode}</td><td><select name="bulan1" id="bulan1">{CB_BULAN}</select> <select name="tahun1" id="tahun1">{CB_TAHUN}</select></td>
+    </tr>
+    <tr>
+        <td class="label">{Department}</td><td>{VDEPARTMENT} <a href="#" onclick="getTemplate('ot');">[ Create template ]</a></td>
+    </tr>
+    <tr> 
+      <td class="label">{Choose File}</td><td><input name="file" type="file" size="55" /></td>
+    </tr>
+  </table>
+  <input type="button" name="Submit" value="Upload" onclick="checkForm(this.form);return false" />
+</form>
+    </td>
+    <td>
+<form action="?mod=payroll_upload_timesheet&cmd=act_upload_effective_work" method="post" enctype="multipart/form-data" name="form2" id="form2">
+  
+  <div class="tableTitle" style="margin: 0;">Upload Day Of Effective Work </div>
+  <table width="100%">
+    <tr>
+        <td class="label" width="20%">{Periode}</td><td><select name="bulan2" id="bulan2">{CB_BULAN}</select> <select name="tahun2" id="tahun2">{CB_TAHUN}</select></td>
+    </tr>
+    <tr>
+        <td class="label">{Department}</td><td>{VDEPARTMENT2} <a href="#" onclick="getTemplate('ew');">[ Create template ]</a></td>
+    </tr>
+    <tr>
+      <td class="label">{Choose File}</td><td><input name="file" type="file" size="55" /></td>
+    </tr>
+  </table>
+   <input type="button" name="Submit2" value="Upload" onclick="checkForm(this.form);return false" />
+</form>
+    </td>
+  </tr>
+</table>
+<!-- end upload_timesheet.html -->

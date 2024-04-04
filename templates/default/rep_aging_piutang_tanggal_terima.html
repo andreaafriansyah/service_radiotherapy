@@ -1,0 +1,171 @@
+<!-- B:rep_aging_piutang_grid -->
+
+<style type="text/css">
+  #src-filter select{ float: left; width: 35%; }
+  #src-filter input { float: left; width: 80%; text-align: center; }
+</style>
+
+<div class="general-container">
+  <form name="frm" method="GET" class="forms">
+    <header>
+      <div class="search-toggle">
+        <a class="fas fa-question-circle"></a>
+      </div>
+      {TITLE}
+    </header>
+
+    <input type="hidden" name="mod" value="report_ar" />
+    <input type="hidden" name="cmd" value="aging_ar_tanggal_terima" />
+    <input type="hidden" name="is_show" id="is_show" />
+
+    <div class="padding-10 form-bg">
+      <fieldset class="fth">
+        <div id="src-filter">
+          <label class="float-fix">Pencarian Berdasarkan</label>
+          <!-- {cbTanggal} -->
+          <input type="text" name="tgl1" id="tgl1" size="20" maxlength="10" readonly="readonly" value="{tgl1}" />
+          <span class="float fas fa-calendar-alt append" style="margin-right: 10px;" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+        </div>
+      </fieldset>
+
+      <!--fieldset class="fth">
+        <div>
+          <label>{SORT}</label>
+          {cbOrderByTanggal}
+        </div>
+      </fieldset-->
+
+      <fieldset class="fth">
+        <div>
+          <label>Tipe Penjamin</label>
+          {TIPE}
+        </div>
+      </fieldset>
+
+      <fieldset class="fth">
+        <div>
+          <label>Penjamin</label>
+          {CBPR}
+        </div>
+      </fieldset>
+    </div>
+
+    <footer>
+      <input class="btn btn-primary" type="submit" value="Tampil" onclick="$('#is_show').val('t');" />
+    </footer>
+  </form>
+
+  <div id="legend">
+    <div class="legend-container">
+      <table width="100%" class="typ2">
+        <thead>
+          <tr>
+            <th colspan="4">LEGENDA</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td width="50%"><span class="block-legend bg-color-red"></span>Melebihi Limit Plafon</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <table width="100%" class="typ1 strp">
+    <thead class="multi-header">
+      <tr>
+        <th style="width: 10px;" rowspan="2">No</th>
+        <th style="width: 120px;" rowspan="2">Tgl. Invoice</th>
+        <th style="width: 120px;" rowspan="2">Tgl. Terima</th>
+        <th style="width: 150px;" rowspan="2">No. Faktur</th>
+        <th style="width: 120px;" rowspan="2">Jatuh Tempo</th>
+        <th style="width: 80px;" rowspan="2">Total Tagihan</th>
+        <th style="width: 80px;" rowspan="2">Jumlah Bayar</th>
+        <th style="width: 120px;" rowspan="2">Tgl. Bayar</th>
+        <th style="width: 120px;" colspan="6">Term (Hari)</th>
+      </tr>
+      <tr>
+        <th style="width: 80px;">0 - 30</th>
+        <th style="width: 80px;">30 - 60</th>
+        <th style="width: 80px;">60 - 90</th>
+        <th style="width: 80px;">90 - 120</th>
+        <th style="width: 80px;">> 120</th>
+        <th style="width: 80px;">Total</th>
+      </tr>
+    </thead>
+    <tbody>
+      <!-- BEGIN DYNAMIC BLOCK: row -->
+        {VSBTOTAL}
+        {VSBTOTAL_GROUP}
+        {VGROUP}
+        {VPERUSAHAAN}
+        <tr style="background-color:{bcolor};">
+          <td>{VNO}</td>
+          <td>{VTGL_INV}</td>
+          <td>{VTGL_TERIMA}</td>
+          <td>{VNOINV}</td>
+          <td>{VTGL_JT}</td>
+          <td style="text-align: right;">{VTOT_TAG}</td>
+          <td style="text-align: right;">{VJML_BYR}</td>
+          <td>{VTGL_BYR}</td>
+          <td style="text-align: right;">{VJML1}</td>
+          <td style="text-align: right;">{VJML2}</td>
+          <td style="text-align: right;">{VJML3}</td>
+          <td style="text-align: right;">{VJML4}</td>
+          <td style="text-align: right;">{VJML5}</td>
+          <td style="text-align: right;">{VTOT_ROW}</td>
+        </tr>
+      <!-- END DYNAMIC BLOCK: row -->
+      {VSBTOTAL_L}
+      {VSBTOTAL_L_GROUP}
+    </tbody>
+    <tfoot>
+      <tr>
+        <td colspan="14" class="paging">{PREVNEXT}</td>
+      </tr>
+      <tr>
+        <td colspan="14">
+          <input class="btn btn-small btn-default" type="button" value="Print" style="width:80px" onclick="NewWindow('{PRNLINK}', 'mt_detail', 800, 600, 'yes')" />
+        </td>
+      </tr>
+    </tfoot>
+  </table>
+
+</div>
+
+<script language="javascript">
+  $(document).ready(function ()
+  {
+    /* show hide legends */
+    $(".search-toggle a").click(function(){
+      $("#legend").slideToggle();
+    });
+
+    /* onchange penjamin */
+    /*$('#ifirm_id').change(function ()
+    {
+      $.ajax({
+        url     : "print.php?mod=report_ar_nh&cmd=divcomboperusahaan&{SID}",
+        type    : "POST",
+        data    : { ifirm_id: $(this).val() },
+
+        success : function (data) {
+          var div = $.evalJSON(data);
+          $('#subifirm').html(div.isi);
+        }
+      });
+    });
+
+    $.ajax({
+      url     : "print.php?mod=report_ar_nh&cmd=divcomboperusahaan&{SID}",
+      type    : "POST",
+      data    : { ifirm_id: $('#ifirm_id').val(), firm_member: {firm_member} },
+      success : function (data) {
+        var div = $.evalJSON(data);
+        $('#subifirm').html(div.isi);
+      }
+    });*/
+  });
+</script>
+<!-- E:rep_aging_piutang_grid

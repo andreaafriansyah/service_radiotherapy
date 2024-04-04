@@ -1,0 +1,85 @@
+<link rel="STYLESHEET" type="text/css" href="assets/dhtmlx/codebase/dhtmlxgrid.css">
+<link rel="STYLESHEET" type="text/css" href="assets/dhtmlx/codebase/dhtmlxgrid_skins.css">
+<link rel="STYLESHEET" type="text/css" href="assets/dhtmlx/codebase/skins/dhtmlxgrid_dhx_skyblue.css">
+<link rel="STYLESHEET" type="text/css" href="assets/dhtmlx/codebase/ext/dhtmlxgrid_pgn_bricks.css">
+
+<script src="assets/scripts/jquery.blockUI.js"></script>
+<script src="assets/dhtmlx/codebase/dhtmlxcommon.js"></script>
+<script src="assets/dhtmlx/codebase/dhtmlxgrid.js"></script>
+<script src="assets/dhtmlx/codebase/dhtmlxgridcell.js"></script>
+<script src="assets/dhtmlx/codebase/ext/dhtmlxgrid_srnd.js"></script>
+<script src="assets/dhtmlx/codebase/ext/dhtmlxgrid_pgn.js"></script>
+<script src="assets/dhtmlx/codebase/ext/dhtmlxgrid_group.js"></script>
+<script src="assets/dhtmlx/codebase/ext/dhtmlxgrid_filter.js"></script>
+<script src="assets/dhtmlx/codebase/dhtmlxgrid_export.js"></script>
+
+
+<script type="text/javascript">
+function doInitGrid()
+{    
+    mygrid = new dhtmlXGridObject('mygrid_container');
+    mygrid.setImagePath("assets/dhtmlx/codebase/imgs/");
+    
+    mygrid.setSkin("dhx_skyblue");
+    mygrid.init();
+    if({excel} == 0)
+    {
+        mygrid.enablePaging(true, {ROW_PERPAGE}, 10, "pagingArea", true, "infoArea");
+        mygrid.setPagingSkin("bricks");    
+    }
+    
+    //mygrid.enableSmartRendering(true);
+    
+    mygrid.attachEvent("onXLE", showLoading);
+    mygrid.attachEvent("onXLS", function() {
+        showLoading(true);
+    });
+
+    mygrid.loadXML("xml_page.php?mod=pharmacy_depot_print&cmd=stok_dashboard_detail&is_log={VIS_LOG}&type={type}&mode=1&excel={excel}&{SID}", function(){
+        
+    });
+    
+}
+
+function showLoading(fl) 
+{
+    if (fl === true)
+    {
+        $('#mygrid_container').block({ 
+            message: $('#displayBox'),
+            css: { 
+                border: 'none', 
+                padding: '15px', 
+                backgroundColor: '#DFE8F6', 
+                '-webkit-border-radius': '10px', 
+                '-moz-border-radius': '10px', 
+                opacity: 1, 
+                color: '#fff' 
+            },
+            overlayCSS: {
+                backgroundColor: '#DFE8F6'
+            } 
+        });
+    }
+    else
+    {
+        $('#mygrid_container').unblock();
+    }
+}
+
+$(document).ready(function(){
+    doInitGrid();
+    if({excel} == 1)
+    {
+        //mygrid.toExcel('assets/dhtmlx/codebase/grid-excel-php/generate.php');
+    }
+});
+</script>
+<h1>Stock Dashboard <span>{ADD_TITLE}</span></h1>
+
+<div id="mygrid_container" style="width:95%;height:450px; background-color:white;overflow:hidden"></div>
+<div><span id="pagingArea"></span>&nbsp;<span id="infoArea"></span></div>
+<span id="recfound"></span>
+<img id="displayBox" src="images/loading.gif" style="display:none" />
+
+

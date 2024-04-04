@@ -1,0 +1,112 @@
+<!-- start transaksi_apotek_list_resep_print.html -->
+<!-- BEGIN DYNAMIC BLOCK: html -->
+<div class="print_function" id="divButtons" style="margin: 0;">
+  <form name="frmprint" id="frmprint" method="post" action="?mod=kasir_preview_bill_printable_new&regpid={REGPID}&pid={PID}&bpid={BPID}&print=no&tipe={TIPE}&printable=notyet&{SID}">       
+    <input type="button" value="Print"  onClick="window.print();">
+    <input type="button" value="Close" onClick="JavaScript:window.close();">
+       
+   </form>
+ </div>
+
+<!-- END DYNAMIC BLOCK: html -->
+<style>
+	th { vertical-align: middle; border: 1px solid #000; }
+	#listed tbody { border-top: 3px double #000; border-bottom: 3px double #000; }
+	#listed tr td { border-bottom: 1px solid #666; }
+</style>
+<div class="print">
+
+    <h1>
+		{TITLE}<br>
+		<span>Jumlah list resep : {VJML_ROW}</span>
+	</h1>
+    
+    <table width="100%" id="listed">
+        <thead>
+            <tr>
+                <th>{No}</th>
+                <th>{GUDANG}</th>
+                <th>{norm}</th>
+                <th>{Nama}</th>
+                <th>{noreg}</th>        
+                <th>{noresep}</th>
+                <th>{nmdokter}</th>
+                <th>{asal}</th>
+                <th>{penjamin}</th>
+                <th>{TGLTRANS}</th>
+                <th>{HARGA}</th>
+                <th>{USER}</th>
+                <th>{STATUSBAYAR}</th>
+                <th>{TIPE_BAYAR}</th>
+            </tr>
+        </thead>
+        <tbody>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr align="center"> 
+                <td align="center">{VNO}</td>
+                <td align="left" nowrap>{VGUDANG}</td>
+                <td align="left" nowrap>{VNORM}</td>
+                <td align="left" nowrap>{VNAMA}</td>
+                <td align="left" nowrap>{VNOREG}</td>    
+                <td align="left" nowrap>{VNORESEP}</td>
+                <td align="left" nowrap>{VDOKTER}</td>
+                <td align="left" nowrap>{VASAL}</td>
+                <td align="left" nowrap>{VPENJAMIN}</td>
+                <td align="left" nowrap>{VTGL}</td>
+                <td align="right" nowrap>{VHARGA}</td>
+                <td align="left" nowrap>{VUSER}</td>
+                <td nowrap="nowrap">{VSTATUSBAYAR}</td>
+                <td nowrap="nowrap">{VTIPE_BAYAR}</td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+            <tr>
+                <td align="right" colspan="10">TOTAL :</td>
+                <td align="right" nowrap>{VTOT_HARGA}</td>
+                <td colspan="3"></td>
+            </tr>
+        </tbody>
+    </table>
+    <br />
+
+    <table width="100%">
+    	<tr style="text-align: center;">
+        	<td colspan="2">&nbsp;</td>
+        	<td>{VCITY}, {VTGL}</td>
+        </tr>
+        <tr style="text-align: center;">
+        	<td width="33%">
+                MENGETAHUI
+                <span style="display: block; font-style: normal; margin-top: 50px;">( ____________________ )</span>
+            </td>
+        	<td>
+                PENANGGUNG JAWAB
+                <span style="display: block; font-style: normal; margin-top: 50px;">( ____________________ )</span>
+            </td>
+        	<td width="33%">
+                PETUGAS INPUT
+                <span style="display: block; text-decoration: underline; font-style: normal; margin-top: 50px;">( {NM_PTG} )</span>
+            </td>
+        </tr>
+    </table>
+
+<!--table style="width:100%">
+<tr><td style="text-align:right" colspan="2" nowrap>{VCITY}, {VTGL}</td></tr>
+<tr><td style="width:50%;text-align:center">
+	<table style="float:right;width:150px">
+	<tr><td style="text-align:center" nowrap>Kepala Farmasi</td></tr>
+	<tr><td style="height:40px"></td></tr>
+	<tr><td style="text-align:center" nowrap>{KPL_FAR}</td></tr>
+	<tr><td style="text-align:center" nowrap>{KD_FAR}</td></tr>
+	</table>
+	</td><td style="text-align:center">
+	<table style="float:right;width:150px">
+	<tr><td style="text-align:center" nowrap>Petugas</td></tr>
+	<tr><td style="height:40px"></td></tr>
+	<tr><td style="text-align:center" nowrap>{NM_PTG}</td></tr>
+	</table>
+	</td></tr>
+</table-->
+
+</div>
+<!-- end transaksi_apotek_list_resep_print.html -->
+

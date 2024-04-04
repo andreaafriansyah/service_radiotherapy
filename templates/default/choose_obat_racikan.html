@@ -1,0 +1,133 @@
+<!-- B:choose_obat_racikan.html -->
+<script type="text/javascript">
+	function pushData(id) {
+    var kode_brg    = document.getElementsByName('kode_brg[]')[id].value;
+    var nama_brg    = document.getElementsByName('nama_brg[]')[id].value;
+    var kode_satuan = document.getElementsByName('kode_satuan[]')[id].value;
+    var harga = document.getElementsByName('harga[]')[id].value;
+    var zat_aktif = document.getElementsByName('zat_aktif[]')[id].value;
+    var zat_aktif2 = document.getElementsByName('zat_aktif2[]')[id].value;
+    var dosis = document.getElementsByName('dosis[]')[id].value;
+    var is_fornas = document.getElementsByName('is_fornas[]')[id].value;
+    var list_satuan = document.getElementsByName('list_satuan[]')[id].value;
+    var periode_id = document.getElementsByName('periode_id[]')[id].value;
+    var kodeBrgList = window.opener.document.getElementsByName('kode_brg[]');
+    var keterangan_dosis = document.getElementsByName('keterangan_dosis[]')[id].value;
+
+    for(var i=0;i<kodeBrgList.length;i++) {
+			if((kode_brg==kodeBrgList[i].value)) {
+				if(!confirm("Item "+nama_brg+" sudah tersedia di list.\nApakah akan diinputkan lagi?")) {
+					return false;
+				}
+			}
+    }
+
+      var kode_gk = $('#kode_gk').val();
+
+      $.ajax({
+        url : "index.php?mod=patient_outpatient_resep_noheader&cmd=load_stok_apotek",
+        type: "POST",
+        data: { kode_brg:kode_brg,kode_gk:kode_gk },
+        success: function(data){
+          var hasil = $.evalJSON(data);
+
+          if ( hasil[0] == 0 && '{validasi_stok_re}'=='t') {
+            alert('Obat tidak bisa ditransaksikan karena stok kosong.');
+            return false;
+          } else {
+
+		if('{IS_RANAP}' == 't') {
+			//add_detail_racikan(parentRow,kode_brg,nama_brg,kode_satuan,jumlah=0,hari='',diberi='',status='',xsigna='', dosis,signa_free='',harga, zat_aktif, zat_aktif2,periode_id,list_satuan)
+			window.opener.add_detail_racikan('{THISROW}',kode_brg,nama_brg,kode_satuan,0,'','','','',dosis,'',harga, zat_aktif, zat_aktif2,periode_id,list_satuan);
+		} else {
+			if ( keterangan_dosis != '' )
+				window.opener.add_detail_racikan('{THISROW}',kode_brg,nama_brg+'___'+keterangan_dosis,kode_satuan,harga, zat_aktif, zat_aktif2, dosis,is_fornas,list_satuan);
+			else
+				window.opener.add_detail_racikan('{THISROW}',kode_brg,nama_brg,kode_satuan,harga, zat_aktif, zat_aktif2, dosis,is_fornas,list_satuan);
+		}
+
+
+          }
+        }
+      });
+		
+		/*
+		*/
+		//return false;
+	}
+</script>
+<style>
+	td { vertical-align: middle!important; }
+</style>
+<div class="popwrap">
+
+	<div class="popheader clear">
+		<form name="frm_srch" action="?" method="GET" class="forms clear">
+			<header>{TITLE}</header>
+			<input type="hidden" name="mod" id="mod" value="patient_outpatient_resep_noheader">
+			<input type="hidden" name="cmd" id="cmd" value="choose_obat_racikan">
+			<input type="hidden" name="thisRow" id="thisRow" value="{THISROW}">
+			<input type="hidden" name="kode_gk" id="kode_gk" value="{KODE_GK}">
+			<input type="hidden" name="regpid" id="regpid" value="{REGPID}">
+			<input type="hidden" name="is_ranap" id="is_ranap" value="{IS_RANAP}">
+			<input type="hidden" name="{MYSID1}" id="{MYSID1}" value="{MYSID2}">
+			<div class="padding-10 form-bg">
+				<fieldset>
+					<div>
+						<input name="key_item" id="key_item" value="{vkey_item}" placeholder="Input kata kunci / nama obat, Contoh : Paracetamol" style="width: 100%">
+					</div>
+				</fieldset>
+			</div>
+			<footer>
+				<div class="left">
+					<input class="btn btn-default btn-small" type="button" name="btn_close" id="btn_close" value="Tutup" onClick="window.close();">
+				</div>
+				<input class="btn btn-primary btn-small" type="submit" name="btn_submit" id="btn_submit" value="Cari">
+			</footer>
+		</form>
+	</div>
+
+	<div class="popcontent">
+		<table width="100%" class="typ1 strp">
+			<thead>
+				<tr>
+					<th width="5%">No</th>
+					<th width="10%">Kode Item</th>
+					<th>Nama Item</th>
+					<th width="10%">Satuan</th>
+					<th width="10%">Fungsi</th>
+				</tr>
+			</thead>
+			<tbody>
+				<!-- BEGIN DYNAMIC BLOCK: row -->
+				<tr>
+					<td>{VNO}</td>
+					<td>{VKODE_ITEM}</td>
+					<td>{VNAMA_ITEM}</td>
+					<td>{VSATUAN}</td>
+					<td>
+						<input type="button" class="btn btn-small btn-default" value="{{Pilih}}" onclick="pushData({VID});" />
+						<input type="hidden" name="kode_brg[]" id="kode_brg[]" value="{VKODE_ITEM}">
+						<input type="hidden" name="nama_brg[]" id="nama_brg[]" value="{VNAMA_ITEM}">
+						<input type="hidden" name="harga[]" id="harga[]" value="{VHARGA}">
+						<input type="hidden" name="zat_aktif[]" id="zat_aktif[]" value="{VZAT_AKTIF}">
+						<input type="hidden" name="zat_aktif2[]" id="zat_aktif2[]" value="{VZAT_AKTIF2}">
+						<input type="hidden" name="dosis[]" id="dosis[]" value="{VDOSIS}">
+						<input type="hidden" name="is_fornas[]" id="is_fornas[]" value="{VIS_FORNAS}">
+						<input type="hidden" name="periode_id[]" id="periode_id[]" value="{VPERIODE_ID}">
+						<input type="hidden" name="list_satuan[]" id="list_satuan[]" value="{VLIST_SATUAN}">
+						<input type="hidden" name="keterangan_dosis[]" id="keterangan_dosis[]" value="{VKET_DOSIS}">
+					</td>
+				</tr>
+				<!-- END DYNAMIC BLOCK: row -->
+			</tbody>
+			<tfoot>
+				<tr>
+					<td colspan="5" class="paging">{PREVNEXT}</td>
+				</tr>
+			</tfoot>
+		</table>
+	</div>
+
+</div>
+<!-- E:choose_obat_racikan.html -->

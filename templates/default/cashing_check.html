@@ -1,0 +1,106 @@
+<!-- start cashing_check --> 
+
+<script src="images/calendar2.js" type=text/javascript></script>
+
+<script src="images/calendar2-en.js" type=text/javascript></script>
+<script src="images/calendar2-start.js" type=text/javascript></script>
+
+
+<script language="JavaScript" type="text/JavaScript">
+function mycheck_input(frm,msg,docheck)
+{
+	if(docheck)
+	{
+		if (!checkBlank(frm.ddate)) return false;
+		if (frm.is_posting.value=='t')
+			frm.mystatus.value = 4;
+		frm.action="?mod=cashbank&cmd=cashing_check_act&{SID}";
+	}
+	
+	if (confirm(msg)) 
+  {
+		frm.submit();
+  }
+}
+
+</script>
+<h2>{title}</h2>
+<p><font  color="#FF0000">{MSG}</font>
+  
+</p>
+<div id="tableIn">
+<form name="frm" id="frm" action="?mod=cashbank&cmd={CMD}&{SID}" method="post" enctype="multipart/form-data"  >
+<table width="100%"   >
+<input type="hidden" name="is_posting" value="" />
+<input type="hidden" name="mystatus" value="{mystatus}" />
+<input type="hidden" name="glgid" value="{GLGID}" />
+<!--<tr>
+  <td valign="middle" class="grayed">Code</td>
+  <td valign="middle">: 
+    <input type="text" name="penc_code" size="10" /></td>
+</tr>-->
+<tr>
+  <td width="10%" valign="middle" class="grayed">Bank</td>
+  <td width="1%" valign="middle">:</td>
+  <td width="39%" valign="middle">{BANK}</td>
+  <td valign="middle"><span class="grayed"> Date </span></td>
+  <td valign="middle">:</td>
+  <td valign="middle"><input type="text"  name="date" value="{DATE}" size="11" maxlength="10" disabled />
+    <img src="images/date_picker.gif" width="16"  valign="middle" /></td>
+</tr>
+<tr> 
+  <td valign="middle" class="grayed">Bank Account </td>
+  <td valign="middle">:</td>
+  <td valign="middle">{BANK_ACC}</td>
+  <td width="10%" valign="middle">Due Date </td>
+  <td width="1%" valign="middle">:</td>
+  <td width="39%" valign="middle"><input type="text"  name="due_date" value="{DDATE}" size="11" maxlength="10" {reado} />
+    <img src="images/date_picker.gif" width="16"  valign="middle" onclick="if (''=='') return showCalendar('due_date', 'dd-mm-y')" /></td>
+</tr>
+<tr>
+  <td valign="middle" class="grayed">Giro#</td>
+  <td valign="middle">: </td>
+  <td valign="middle">{GIRO}</td>
+  <td valign="middle">Status</td>
+  <td valign="middle">:</td>
+  <td valign="middle">{STATUS}</td>
+</tr>
+<tr>
+  <td valign="middle" class="grayed">For</td>
+  <td valign="middle">:</td>
+  <td valign="middle">{PENERIMA}</td>
+  <td valign="middle">&nbsp;</td>
+  <td valign="middle">&nbsp;</td>
+  <td valign="middle">&nbsp;</td>
+</tr>
+<tr>
+  <td valign="middle" class="grayed">Amount </td>
+  <td valign="middle">:</td>
+  <td valign="middle">Rp. {AMOUNT}</td>
+  <td valign="middle">&nbsp;</td>
+  <td valign="middle">&nbsp;</td>
+  <td valign="middle">&nbsp;</td>
+</tr>
+</table>
+
+
+<table width="100%"  cellspacing="0" style="border:hidden">
+  <!-- BEGIN DYNAMIC BLOCK: add -->
+	
+	  <!-- END DYNAMIC BLOCK: add -->	
+  <tr>
+    <td colspan="3" align="center" valign="middle">
+			<!-- BEGIN DYNAMIC BLOCK: save -->
+			<input type=button name="savenow" value=" Cashing Check " onclick="frm.is_posting.value='t'; mycheck_input(frm,'Cashing Check ?',true);" />&nbsp;&nbsp;&nbsp;
+			<input type=button name="savenow" value=" S a v e " onclick="frm.is_posting.value='f'; mycheck_input(frm,'Save ?',true);" />
+			<!-- END DYNAMIC BLOCK: save -->
+			<input type=button name="savenow" value=" B a c k " onclick="frm.submit();" />
+					</td>
+    </tr>
+</table>
+
+</form>
+
+</div>
+<!-- end cashing_check -->
+		  

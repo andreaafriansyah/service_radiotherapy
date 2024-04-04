@@ -1,0 +1,1422 @@
+<!-- start perjanjian_form --> 
+<link rel="stylesheet" href="templates/v5/js/plugin/select2/css/select2.min.css">
+<script src="templates/v5/js/plugin/select2/js/select2.min.js"></script>
+<style>
+form fieldset div span{
+                padding: 0px 0 ;
+                margin:0px 0 ;
+}
+
+.select2-container--default .select2-selection--single{
+                padding-left: 5px !important;
+}
+.select2-results{
+                font-size: 80%;
+}
+</style>
+<script language="javascript">
+var jalan1;
+var inap1;
+var kamarInap1;
+var operasi1;
+var fisio1;
+var lab1; /* perj_lab */
+var rad1; /* perj_lab */
+
+    function hapusRow (rid)
+    {
+        var tbl = $('#tblTindakan');
+        $(tbl).find('tr[id=row'+rid+']').remove();
+    }
+
+    $(document).ready(function ()
+    {
+	$("select[name='ifirm_id']").select2();
+        auto_tdk_ok();
+
+    });
+
+    function auto_tdk_ok ()
+    {
+      $("#searchTdkOp").autocomplete("?mod=order_or&cmd=autocomplete_get_op_tdk",
+        {
+            minChars: 2,
+            width: 350,
+            mustMatch: true
+        });
+
+        $("#searchTdkOp").result(function (event, data, formatted)
+        {
+            if (data)
+            {
+                var tbl = $('#tblTindakan tbody');
+
+                if ($(tbl).find('tr[id=row'+data[1]+']').length > 0)
+                {
+                    $(this).val('');
+                    alert('Tindakan sudah ada di dalam list');
+                    return false;
+                }
+
+                var html = '<tr id="row'+data[1]+'"> \
+                                <input type="hidden" name="tdk_list[]" value="'+data[1]+'"> \
+                                <td>- '+ data[0] +' </td> \
+                                <td><img src="images/icon/cancel_admission.gif" style="cursor: pointer;" onclick="hapusRow('+data[1]+');"></td> \
+                            </tr>>';
+
+                $(tbl).append(html);
+                $(this).val('');
+            }
+        });
+    }
+
+function hilang()
+{
+  
+    var statusri =$("#statusri").val();
+  var lay = $("input[name=lay]:checked").val();
+  var vlay=$("#vlay").val();
+  
+  //alert('valuenya: '+lay);
+  
+  if (lay=='1') {
+    if((statusri>0)&&(document.frm.lay[0].checked == true)){
+      alert('{ALERTRI}');
+      document.frm.lay[0].checked = false;
+    }
+  } else if (lay=='2' && statusri>0) {
+    alert('{ALERTRI}');
+    $('input[name=lay][value=2]').attr('checked', false);
+  }
+
+    var o;
+    o = document.frm; 
+    if (!o) return;
+    o = document.frm.lay;
+    if (!o) return;
+
+  /*if(document.frm.lay[0].checked == true || document.frm.lay[2].checked == true)*/
+  if(document.frm.lay[0].checked == true)
+  {     
+    jalan.innerHTML="";     
+    operasi.innerHTML="";     
+    inap.innerHTML=inap1;
+    fisio.innerHTML=""; 
+    lab.innerHTML ="";  
+    rad.innerHTML = "";  
+    if(document.frm.lay[2].checked)
+    {
+      KI = document.getElementById("kamarInap");
+      KI.style.display = 'none';
+    }
+  } else if(document.frm.lay[1].checked == true) {  
+       
+    inap.innerHTML="";      
+    operasi.innerHTML="";     
+    jalan.innerHTML=jalan1;
+    fisio.innerHTML=""; 
+    lab.innerHTML ="";  
+    rad.innerHTML = "";  
+    document.frm.d.disabled=true;
+    document.frm.m.disabled=true;
+    document.frm.y.disabled=true;
+    document.frm.did.disabled=true;
+    document.frm.dsid.disabled=true;
+    document.frm.doctor_id.disabled=true;
+  } else if(document.frm.lay[2].checked == true && document.frm.lay[2].value == '4') {
+    
+    inap.innerHTML="";      
+    jalan.innerHTML="";
+    operasi.innerHTML=operasi1;
+    fisio.innerHTML=""; 
+    lab.innerHTML ="";  
+    rad.innerHTML = "";  
+
+    auto_tdk_ok();
+  } else if(document.frm.lay[3].checked == true && document.frm.lay[3].value == '5') {
+    
+    inap.innerHTML="";      
+    jalan.innerHTML="";
+    operasi.innerHTML="";
+    fisio.innerHTML=fisio1; 
+    lab.innerHTML ="";  
+    rad.innerHTML = "";  
+
+    autodate();
+    
+  }
+  else if(document.frm.lay[4].checked == true && document.frm.lay[4].value == '6'){ /* perj_lab */
+    inap.innerHTML="";      
+    jalan.innerHTML="";
+    operasi.innerHTML="";
+    fisio.innerHTML="";
+    lab.innerHTML =lab1;  
+    rad.innerHTML ="";  
+
+    $("#cari_param").autocomplete("?mod=laboratory_noheader&cmd=searchLabParam", {
+      minChars: 2,
+      width: 350,
+      mustMatch: true
+    });
+
+    $("#cari_param").result(function(event, data, formatted) {
+      if (data) {
+        var lpid = data[1];  
+        $.post('?mod=laboratory_noheader&cmd=getItem',{lpid:lpid},function(data) {
+          var hasil = $.evalJSON(data);
+          if(hasil[0].status=='1')
+          {                  
+            var lpidList = document.getElementsByName('lpid[]');
+            for(var i=0;i<lpidList.length;i++) {
+              if((hasil[1].lpid==lpidList[i].value)) {
+                alert('Pemeriksaan '+hasil[1].lpname+' telah berada dilist !');
+                return false;
+              }
+            }
+              
+            if((parseInt(hasil[1].tarif)==null) || (parseInt(hasil[1].tarif)==0) || isNaN(parseInt(hasil[1].tarif)))
+            {
+               alert('Parameter '+hasil[1].lpname+' belum memiliki tarif !');
+               document.getElementById('cari_param').value = '';
+               return false;
+            }
+            else
+            {
+              addItem(hasil[1].lpid,hasil[1].lpname,6);
+              document.getElementById('cari_param').value = '';
+            }
+
+          } else {
+              alert('Parameter tersebut tidak tersedia di sistem !');
+              document.getElementById('cari_param').value = '';
+          }
+        });   
+      } 
+    });
+
+    autofill(6);
+
+  }
+  else if(document.frm.lay[5].checked == true && document.frm.lay[5].value == '7'){ /* perj_rad */
+
+    inap.innerHTML="";      
+    jalan.innerHTML="";
+    operasi.innerHTML="";
+    fisio.innerHTML="";
+    lab.innerHTML ="";  
+    rad.innerHTML =rad1;  
+
+    $("#cari_param").autocomplete("?mod=radiologi_no_header&cmd=searchRadParam", {
+      minChars: 2,
+      width: 350,
+      mustMatch: true
+    });
+
+
+    $("#cari_param").result(function(event, data, formatted) {
+      if (data) {
+        var rsid = data[1];  
+      
+        $.post('?mod=radiologi_no_header&cmd=getItem',{rsid:rsid}, function(data) {
+          var hasil = $.evalJSON(data);
+          if(hasil[0].status=='1')
+          {
+            var rsidList = document.getElementsByName('rsid[]');
+            for(var i=0;i<rsidList.length;i++) {
+                if((hasil[1].rsid==rsidList[i].value)) {
+                    alert('Pemeriksaan '+hasil[1].jenis_periksa+' telah berada dilist !');
+                    return false;
+                }        
+            }
+              
+            if((parseInt(hasil[1].tarif_khusus)==null) || (parseInt(hasil[1].tarif_khusus)==0) || isNaN(parseInt(hasil[1].tarif_khusus)))
+            {
+              alert('Parameter '+hasil[1].jenis_periksa+' belum memiliki tarif !');
+              document.getElementById('cari_param').value = '';
+              return false;
+            }
+            else
+            {
+              addItem(hasil[1].rsid,hasil[1].jenis_periksa,7);
+              document.getElementById('cari_param').value = '';
+            }
+          } else {
+            alert('Parameter tersebut tidak tersedia di sistem !');
+            document.getElementById('cari_param').value = '';
+          }
+        });   
+      } 
+    });
+
+    autofill();
+
+  }
+  else {
+    //alert('ddd');
+    inap.innerHTML="";      
+    jalan.innerHTML="";
+    operasi.innerHTML="";
+    fisio.innerHTML=""; 
+    lab.innerHTML=""; /* perj_lab */
+    rad.innerHTML=""; /* perj_lab */
+  }
+
+  /*
+    //untuk male female
+    var jenis_k  = document.frm.jenis_k[0].checked;
+    var rad__vk  = $('#rad_vk');
+    //alert(rad__vk);
+    if(jenis_k==true){
+        rad__vk.css("display","none");  
+    }else if(jenis_k==false){
+        rad__vk.css("display","none");  
+    }
+    */
+}
+
+function autodate(){
+  var d = new Date();
+  document.getElementById("d_fisio").value = d.getDate();
+  document.getElementById("m_fisio").value = d.getMonth();
+  document.getElementById("y_fisio").value = d.getFullYear();
+}
+
+/* perj_lab */
+function autofill(tipe){
+
+  var peid = '{PEID}';
+
+  if(peid!='')
+  {
+    if(tipe==6){
+    document.getElementById("d_lab").value = '{VDAY_NEW}';
+    document.getElementById("m_lab").value = '{VMON_NEW}';
+    document.getElementById("y_lab").value = '{VYEAR_NEW}';
+
+    }else{
+    document.getElementById("d_rad").value = '{VDAY_NEW}';
+    document.getElementById("m_rad").value = '{VMON_NEW}';
+    document.getElementById("y_rad").value = '{VYEAR_NEW}';     
+    }
+  }
+}
+
+function layan()
+{
+  var s = '';
+  s += 'from_poli={FROM_POLI}';
+    s += '&nama=' + document.frm.nama.value;
+  s += '&alt=' + document.frm.alt.value;
+  s += '&ktr=' + document.frm.ktr.value;
+  s += '&tlp=' + document.frm.tlp.value;
+  s += '&tlp1=' + document.frm.tlp1.value;
+  
+  s += '&birth_place=' + document.frm.birth_place.value;
+  s += '&bdate=' + document.frm.bdate.value;
+  s += '&bmonth=' + document.frm.bmonth.value;
+  s += '&byear=' + document.frm.byear.value;
+  s += '&ifirm_id=' + document.frm.ifirm_id.value;  
+  s += '&sex=';
+  if (document.frm.sex[0].checked==true) s += 'm';
+  if (document.frm.sex[1].checked==true) s += 'f';
+  return s;
+
+}
+function layan1(){
+  var a = layan();
+  window.location.replace('?mod=perjanjian_baru&cmd=janji_baru&pid={PID}'+a+'&{SID}');
+
+}
+function jadwal(){
+  var a = layan();
+
+//NewWindow("?mod=lihat_jadwal_dokter&pid={PID}&numday={VNUMDAY}&currYear={YEAR}&currMonth={MONTH}&currDay={DAY}&from=janji"+a+"&{SID}",'jadwal','800','600','yes');
+popFullScreen("?mod=lihat_jadwal_dokter&pid={PID}&regpid={REGPID}&numday={VNUMDAY}&currYear={YEAR}&currMonth={MONTH}&currDay={DAY}&from=janji&mode={MODE}&peid={PEID}&"+a+"&{SID}");
+}
+
+  /*function cek_perjanjian(lay,tgl_janji) {
+    var msgs = '';
+    var result = '';
+    if (lay=='2') 
+      did = document.frm.did.value;
+    else
+      did = '5';
+    /*    
+    $.post("?mod=perjanjian_baru&cmd=cek_janji&{SID}",{lay:lay,did:did,pid:{PID},tgl_janji:tgl_janji},
+    function(data){
+      console.log(data);
+      //console.log(data.split('#')[0]);
+      //if(data.split('#')[0]=='0'){
+      //    result = '';
+      //}else{
+      //  result = data.split('#')[1];
+      //}
+        result = data;
+       return result;
+      
+    });
+    
+    
+    $.ajax({
+    type: "POST",
+      url: "?mod=perjanjian_baru&cmd=cek_janji&{SID}",
+        data: {lay:lay,did:did,pid:{PID},tgl_janji:tgl_janji},
+      dataType: "JSON",
+        success: function(data){
+        result = data;
+        alert('xxx : '+result);
+        return result;
+      }
+    });
+    alert (result);
+    //console.log(result);
+    //alert(result);
+    //var res = array();
+    //res['msg']= result;
+    //res['success']= (result=='')?true:false;
+    return result;
+  }*/
+
+  /* s: perj_lab */
+  function addItem(vl,nm,tipe=6)
+  {
+    var tipe = $("input[name=lay]:checked").val();   
+
+    var tblList = (tipe == 6) ? document.getElementById("list_parlab") : document.getElementById("list_parrad");
+    var tblBody = tblList.tBodies[0];
+    var lastRow = tblBody.rows.length;
+    var row     = tblBody.insertRow(lastRow); 
+    row.setAttribute("class", "odd");
+  
+    var newCell = row.insertCell(0);
+    newCell.innerHTML = lastRow+1;
+
+    if(tipe == 6)
+    {
+      var newCell = row.insertCell(1);
+      newCell.innerHTML = nm;
+      newCell.innerHTML+= "<input type='hidden' name='lpid[]' id='lpid["+lastRow+"]' value='"+vl+"' />";
+      newCell.innerHTML+= "<input type='hidden' name='lgdid["+vl+"]' id='lgdid["+vl+"]' value='' />";
+    }
+    else
+    {
+      var newCell = row.insertCell(1);
+      newCell.innerHTML = nm;
+      newCell.innerHTML+= "<input type='hidden' name='rsid[]' id='rsid["+lastRow+"]' value='"+vl+"' />";
+      newCell.innerHTML+= "<input type='hidden' name='rgrid["+vl+"]' id='rgrid["+vl+"]' value='' />";
+    }
+    
+    var newCell = row.insertCell(2);
+    newCell.align='center';
+    newCell.innerHTML = "<input type='text' name='qty["+vl+"]' id='qty["+vl+"]' value='1' />";
+    
+    var newCell = row.insertCell(3);
+    newCell.align='center';
+    newCell.innerHTML = "<img src=\"images/mark1.gif\" onclick=\"removeRow(" + lastRow + "," + tipe +")\" border=\"0\" alt=\"Remove this item\" style=\"cursor:pointer;\" />";
+  }
+
+  function removeRow(id,tipe) {
+    var tblList = (tipe == 6 ) ? document.getElementById("list_parlab") : document.getElementById("list_parrad");
+    var tblBody = tblList.tBodies[0];
+    tblBody.deleteRow(id);
+    updateIndex(tipe);
+  }
+
+  function updateIndex(tipe) {
+    var tblList = (tipe == 6 ) ? document.getElementById("list_parlab") : document.getElementById("list_parrad");
+    var tblBody = tblList.tBodies[0];
+  
+    for (var i = 0; i < tblBody.rows.length; i++)
+    {
+      tblBody.rows[i].cells[3].innerHTML = "<img src=\"images/mark1.gif\" onclick=\"removeRow(" +i+ "," +tipe+ ")\" border=\"0\" title=\"{Hapus Item}\" style=\"cursor:pointer;\" />";
+      tblBody.rows[i].cells[0].innerHTML = i+1;
+    }
+  }
+  /* e : perj_lab */
+
+  function chkform_addform(frm)
+  {
+    var n   = frm.nama.value;
+
+    var b   = frm.birth_place.value;
+
+    var d   = frm.bdate.value;
+    var m   = frm.bmonth.value;
+    var y   = frm.byear.value;
+
+    var a   = frm.sex.value;
+    var v = frm.tlp1.value;  
+    var alt = frm.alt.value;
+
+    var tgl_janji = '';
+    var lay = $("input[name=lay]:checked").val();
+      
+    if(n=="")
+    {
+      alert("Harap tidak mengosongkan nama");
+      return false;
+    }
+
+    if(b=="")
+    {
+      alert("Harap tidak mengosongkan tempat lahir");
+      return false;
+    }
+
+    if(d=="" || m=="" || y=="")
+    {
+      alert("Harap tidak mengosongkan tanggal lahir");
+      return false;
+    }
+
+    if(alt=="")
+    {
+      alert("Harap tidak mengosongkan Alamat");
+      return false;
+    }
+
+    
+    if(!document.getElementById('jenis_k1').checked && !document.getElementById('jenis_k2').checked){
+        alert('{Harap memilih jenis kelamin}.');
+        return false;
+    }
+
+    if(v=="")
+    {
+      alert("Harap tidak mengosongkan No Handphone");
+      return false;
+    }
+
+    //validasi nama,alamat,dll
+    
+    //if (!checkBlank(frm.nama)||!checkBlank(frm.tlp1)) return false;
+        /*
+    if ((!frm.sex[0].checked) && (!frm.sex[1].checked) && (!frm.sex[2].checked) && (!frm.sex[3].checked))
+    {
+      msgFilterErr('{Harap memilih jenis kelamin}.',frm.sex[0]);
+      return false;
+    }
+    */
+    
+    if ((!frm.lay[0].checked) && (!frm.lay[1].checked) && (!frm.lay[2].checked) && (!frm.lay[3].checked) && (!frm.lay[4].checked) && (!frm.lay[5].checked)) /* perj_lab */
+    {
+      msgFilterErr('{Harap memilih Layanan}.',frm.lay[0]);
+      return false;
+    }
+
+    //OPERASI
+    if (lay=='4') { 
+      //B: buat_mobile_jkn (Tambah checkBlank ke use_type, type_ok dan kondisi is_bpjs)
+      if(!checkBlank(frm.ruang_ok, frm.tgl_ok, frm.jam_ok, frm.oaid, frm.dok_or_op, frm.diagnosa, frm.use_type, frm.type_ok)) return false;
+
+      if(document.getElementById("is_bpjs").checked == true){
+        if(!checkBlank(frm.no_kartu_bpjs)) return false;
+      }
+      //E: buat_mobile_jkn
+
+      tgl_janji = document.getElementById('tgl_ok').value;
+    }
+    
+    /* fisio */
+    if(lay == '5')
+    {     
+      //valdasi tgl
+      var tglpesan = document.frm.date_fisio.value;
+      tgl_janji = tglpesan;
+
+      if(tglpesan=='')
+      {
+        window.alert("{{Tanggal Perjanjian harus diisi}}");
+        return false;              
+      }
+
+      var arrtglpesan = tglpesan.split("-");
+      tglpesan = new Date(arrtglpesan[2], arrtglpesan[1]-1, arrtglpesan[0]);
+      var tglskr  = new Date(document.frm.y_n.value, document.frm.m_n.value-1, document.frm.d_n.value);
+      if (tglpesan < tglskr)
+      {
+        window.alert("{Pemesanan harus masa yang akan datang}");
+        return false;                                                                                                                                                     
+      }    
+    }
+
+    /* perj_lab */
+    if(lay == '6')
+    { 
+      //valdasi tgl
+      var tglpesan = document.frm.date_lab.value;
+      tgl_janji = tglpesan;
+
+      if(tglpesan=='')
+      {
+        window.alert("{{Tanggal Perjanjian harus diisi}}");
+        return false;              
+      }
+
+      var arrtglpesan = tglpesan.split("-");
+      tglpesan = new Date(arrtglpesan[2], arrtglpesan[1]-1, arrtglpesan[0]);
+      var tglskr  = new Date(document.frm.y_n.value, document.frm.m_n.value-1, document.frm.d_n.value);
+      if (tglpesan < tglskr)
+      {
+        window.alert("{Pemesanan harus masa yang akan datang}");
+        return false;                                                                                                                                                     
+      }
+    }
+    
+    /* perj_rad */
+    if(lay == '7')
+    { 
+      //valdasi tgl
+      var tglpesan = document.frm.date_rad.value;
+      tgl_janji = tglpesan;
+
+      if(tglpesan=='')
+      {
+        window.alert("{{Tanggal Perjanjian harus diisi}}");
+        return false;              
+      }
+
+      var arrtglpesan = tglpesan.split("-");
+      tglpesan = new Date(arrtglpesan[2], arrtglpesan[1]-1, arrtglpesan[0]);
+      var tglskr  = new Date(document.frm.y_n.value, document.frm.m_n.value-1, document.frm.d_n.value);
+      if (tglpesan < tglskr)
+      {
+        window.alert("{Pemesanan harus masa yang akan datang}");
+        return false;                                                                                                                                                     
+      }
+    }
+
+    //RAWAT JALAN
+    if(document.frm.lay[1].checked == true)
+    { 
+      // B : cek dokter yang berhalangan
+      var is_dok_halang = '{IS_DOK_HALANG}';
+      
+      if(is_dok_halang == 't') // kalo dokter berhalangan, harus ada dokter pengganti, kalo ngga ada ngga boleh masuk
+      {
+        if(document.frm.doc_cad.value =='')
+        {
+          alert('Dokter sedang berhalangan. Jika ingin melanjutkan, harap memilih dokter pengganti.');
+          return false;
+        }
+      }
+      // E : cek dokter yang berhalangan
+      
+      //valdasi tgl
+      var tglpesan = document.frm.date_jalan.value;
+      tgl_janji = tglpesan;
+
+      if(tglpesan=='')
+      {
+        window.alert("{{Tanggal Registrasi harus diisi}}");
+        return false;              
+      }
+
+      var arrtglpesan = tglpesan.split("-");
+      tglpesan = new Date(arrtglpesan[2], arrtglpesan[1]-1, arrtglpesan[0]);
+      var tglskr  = new Date(document.frm.yy1.value, document.frm.mm1.value-1, document.frm.dd1.value);
+      if (tglpesan < tglskr)
+      {
+        window.alert("{Pemesanan harus masa yang akan datang}");
+        return false;                                                                                                                                                     
+      }
+      
+      //validasi jadwal
+      if(document.getElementById('ddid').value=='')
+      {
+        window.alert("{Harap Mengisi Jadwal Dokter}");
+        return false;
+      }      
+    }
+
+    //RAWAT INAP
+    if(document.frm.lay[0].checked == true)
+    {
+      //valdasi tgl      
+      var tglpesan = document.frm.date_inap.value;
+      tgl_janji = tglpesan;
+
+      if(tglpesan=='')
+      {
+        window.alert("{{Tanggal Perjanjian harus diisi}}");
+        return false;              
+      }
+
+      var arrtglpesan = tglpesan.split("-");
+      tglpesan = new Date(arrtglpesan[2], arrtglpesan[1]-1, arrtglpesan[0]);
+      var tglskr  = new Date(document.frm.y_n.value, document.frm.m_n.value-1, document.frm.d_n.value);
+
+      if (tglpesan < tglskr)
+      {
+        window.alert("{Perjanjian harus masa yang akan datang}");
+        return false;                                                                                                                                                     
+      }
+      
+      if (!checkBlankAndNumber(frm.exp_date)||!checkBlank(frm.hcid))return false;
+      
+      if ((!frm.surg_type[0].checked) && (!frm.surg_type[1].checked) && (!frm.surg_type[2].checked))
+      {
+        alert('{surg_type_alert}');
+        return false;
+      }      
+    }     
+    
+    //var cek = cek_perjanjian(lay,tgl_janji);
+    document.getElementById('tgl_janji').value= tgl_janji;
+        //alert('OKE SEMUA layanan : '+lay+' tgl_janji :'+tgl_janji);return false;
+
+    return true;
+  }
+
+function opjamin()
+{
+  var str;  
+  var lay = $("input[name=lay]:checked").val();   
+  
+  if(lay== 6)
+    str='?mod=patient_laboratory_select_param&pid={PID}&tipe=3&{SID}';
+  if(lay== 7)
+    str='?mod=radiologi_setradbebas&regpid=&pid={PID}&from=radbebas&{SID}';
+
+  /*if(document.frm.ifirm_id.options[document.frm.ifirm_id.selectedIndex].value!='')
+  {
+    str+='&ifirm_id='+document.frm.ifirm_id.options[document.frm.ifirm_id.selectedIndex].value;
+    str+='&firm_member='+document.frm.firm_member.options[document.frm.firm_member.selectedIndex].value;
+    str+='&bagian='+document.frm.bagian.value+'&subgroup='+document.frm.subgroup.value+'&nopeg='+document.frm.nopeg.value;
+    str+='&nama_pegawai='+document.frm.nama_pegawai.value+'&hub_pegawai='+document.frm.hub_pegawai.value;
+    str+='&pasien_tipe='+document.frm.pasien_tipe.value;
+    str+='&ltpid='+document.frm.ltpid.value;
+  }*/
+  NewWindow(str,'Select Test Lab',1000,600,'yes');
+  //f.action = "?mod=patient_admit_laboratory&tipe=3&cmd=admit_lab&pid=" + f.pid.value + "&ifirm_id=" + f.ifirm_id.value + "&pop_win=yes";
+  //f.submit();
+}
+
+function view_surgery()
+{
+  ruang = 'ok'; // default ke ok
+  if(frm.surg_type[0].checked) ruang = 'ok';
+  if(frm.surg_type[1].checked) ruang = 'vk';
+  NewWindow('index.php?mod=list_pasien_operasi_view&ruang='+ ruang +'&view_only=yes&{SID}','view','800','600','yes');
+}
+function set_va_button()
+{
+    tr__dok = document.getElementById('tr_dok');
+    tr__surgdate = document.getElementById('tr_surgdate');
+  tr__ok = document.getElementById('tr_ok');
+  tr__vk = document.getElementById('tr_vk');
+        
+  if(frm.surg_type[0].checked)
+  {
+        tr__dok.style.display = '';
+        tr__surgdate.style.display = '';
+    tr__ok.style.display = '';
+    tr__vk.style.display = 'none';
+    frm.va_button.value = 'View Listed OK';
+  }
+  else if(frm.surg_type[1].checked)
+  {
+      tr__dok.style.display = '';
+        tr__surgdate.style.display = '';
+    tr__ok.style.display = 'none';
+    tr__vk.style.display = '';
+    frm.va_button.value = 'View Listed VK';
+  }else{
+      tr__dok.style.display = 'none';
+        tr__surgdate.style.display = 'none';
+    tr__ok.style.display = 'none';
+    tr__vk.style.display = 'none';
+    frm.va_button.value = 'View Rawat Inap Biasa';
+  }
+}
+function sexchange(obj){
+    rad__vk  = document.getElementById('rad_vk');
+    if(obj.value=="m"){
+        rad__vk.style.display  = 'none';    
+    }else if(obj.value=="f"){
+        rad__vk.style.display  = '';
+    }
+}
+
+hilang();
+
+//B: buat_mobile_jkn
+function chkBPJS(is_checked){
+  if(is_checked == true){
+    $("#tr_no_kartu").css("display","");
+  }else{
+    $("#tr_no_kartu").css("display","none");
+  }
+}
+//E: buat_mobile_jkn
+
+</script>
+
+<body onLoad="hilang();">
+  <div class="general-container">
+
+    <h1>{TITLE}</h1>
+
+    <form name="frm" id="frm" method="POST" action="{AHREF}" onSubmit="return chkform_addform(this);" class="forms">
+      <input type="hidden" name="pid" value="{PID}" />
+      <input type="hidden" name="regpid" value="{REGPID}" />
+      <input type="hidden" name="mode" value="{MODE}" />
+      <input type="hidden" name="peid" value="{PEID}" />
+      <input type="hidden" name="statusri" id="statusri" value="{STATRI}" />
+      <input type="hidden" name="from_poli" id="from_poli" value="{FROM_POLI}" />
+      <input type="hidden" name="tgl_janji" id="tgl_janji" value="" />
+
+      <div class="padding-10 form-bg">
+
+        <div class="messages info">
+          <span>Petunjuk Pengisian :</span>
+          Parameter berlabel atau dengan bintang ( <b class="text-danger">*</b> ) warna merah, adalah parameter isiang yang harus di isi. 
+        </div>
+                      
+        <fieldset class="hlf">
+          <div>
+            <label class="required">{NAMA} *</label>
+            <input type="text" name="nama" value="{VNAMA}" placeholder="Contoh : Adam Hussein" />
+          </div>
+        </fieldset>
+            <fieldset class="hlf">
+              <div>
+                <label class="required" style="margin-bottom: 0;">Tempat dan Tanggal Lahir *</label>
+            <input name="birth_place" type="text"  id="birth_place" value="{VBIRTH_PLACE}" placeholder="Contoh : Jakarta"  maxlength="200" style="float: left; width:60%;" />
+            <select name="bdate"  id="bdate" style="float: left; width: 12.5%;">
+            {OPT_DATE}
+            </select>
+            <select name="bmonth"  id="bmonth" style="float: left; width: 12.5%;">
+            {OPT_MONTH}
+            </select>
+            <input name="byear" type="text"  value="{BYEAR}" size="6" maxlength="4" placeholder="1990"  style="float: left; text-align: center; width:15%;" />
+              </div>
+            </fieldset>
+
+      
+        <div class="clear-fix"></div>
+
+        <fieldset class="thd">
+          <div>
+            <label class="required">{ALAMAT} *</label>
+            <input type="text" name="alt"  value="{VALT}"/>
+          </div>
+        </fieldset>
+
+        <fieldset class="thd">
+          <div>
+            <label class="required">{Jenis_Kelamin} *</label>
+            <span>
+              <input name="sex" type="radio" id="jenis_k1" value="m" onChange="sexchange(this)" {SEXL} />
+              {Laki-laki} 
+              <input name="sex" type="radio" id="jenis_k2" value="f" onChange="sexchange(this)" {SEXP} />
+              {Perempuan}
+            </span>
+          </div>
+        </fieldset>
+	<fieldset class="thd">
+          <div>
+            <label>Penjamin</label>
+            {CB_PENJAMIN}
+          </div>
+        </fieldset>
+	<div class="clear-fix"></div>
+        <fieldset class="thd">
+          <div>
+            <label>{KANTOR}</label>
+            <input type="text" name="ktr" value="{VKTR}"/>
+          </div>
+        </fieldset>
+        <fieldset class="sxt">
+          <div>
+            <label>Telepon</label>
+            <input type="text" name="tlp" value="{VTLP}" />
+          </div>
+        </fieldset>
+        <fieldset class="sxt">
+          <div>
+            <label class="required">Handphone *</label>
+            <input type="text" name="tlp1" value="{VTLP1}"/>
+          </div>
+        </fieldset>
+        <fieldset class="thd">
+          <div>
+            <label>Perjanjian janji temu berasa dari line telpon / Whatsapp </label>
+            <select name="asal_booking">
+              <option value="t">Tidak</option>
+              <option value="t">Ya</option>
+            </select>
+          </div>
+        </fieldset>
+        <fieldset class="thd">
+          <div>
+            <label>{LAYANAN}</label>
+            <span>{RB_LAYANAN}</span>
+          </div>
+        </fieldset>
+
+        <div class="clear-fix"></div>
+
+        <!-- BEGIN DYNAMIC BLOCK: rawat -->
+        <div id="inap">
+
+          <table width="100%"  style="display:none;">
+
+          <tr style="display:none;"> 
+          <td align="left" class="label">{EXP_DATE}</td>
+          <td colspan="2" align="left"><input name="exp_date" type="text"  id="exp_date" onKeyUp="if(this.value > 2) {alert('{Maksimum 2 Hari}'); this.value=1;}" value="1" size="3">
+          &nbsp;{HARI} </td>
+          </tr>
+
+          <tr>
+          <td align="left" class="label">{SURGERY_TYPE}</td>
+          <td colspan="2" align="left">
+
+          <div style="display:none;">
+            <input name="surg_type" type="radio" value="ok" onChange="set_va_button();" />
+            {OK}
+            <div id="rad_vk" >
+            <input type="radio" name="surg_type" value="vk"  onchange="set_va_button();" />
+            {VK}
+            </div>
+          </div>
+
+          <div>
+            
+          </div>
+
+          </td>
+          </tr>
+
+          <tr id="tr_dok" style="display:none;">
+          <td align="left" class="label">{DOCTOR}</td>
+          <td colspan="2" align="left">{VDOCTOR}</td>
+          </tr>
+          <tr id="tr_surgdate" style="display:none;">
+          <td align="left" class="label">{SURG_BOOK_DATE}</td>
+          <td width="45%" align="left">{VSURG_DATE}              </td>
+          <td width="30%" align="right"><input type="button" name="va_button" id="va_button" value="View Listed OK" class="buttons3" onClick="view_surgery();" /></td>
+          </tr>
+          <tr id="tr_ok" style="display:none;">
+          <td align="left" class="label">{SURG_ROOM_OK}</td>
+          <td colspan="2" align="left">{VSURG_ROOM_OK}</td>
+          </tr>
+          <tr id="tr_vk" style="display:none;">
+          <td align="left" class="label">{SURG_ROOM_VK}</td>
+          <td colspan="2" align="left">{VSURG_ROOM_VK}</td>
+          </tr>
+        </table>
+
+          <fieldset class="fth">
+            <div>
+              <label style="margin-bottom: 0">Tanggal Perjanjian</label>              
+              <input class="float" type="text" id="date_inap" name="date_inap" value="" maxlength="10" size="10" style="width:75%" readonly >
+              <span class="float fas fa-calendar-alt append" onclick="return showCalendar('date_inap', 'dd-mm-y')" style="width:10%; text-align:center;" ></span>
+              <input type="hidden" name="d_n" value="{DD1}" />
+              <input type="hidden" name="m_n" value="{MM1}" />
+              <input type="hidden" name="y_n" value="{YY1}" />
+            </div>
+          </fieldset>
+          <fieldset class="fth">
+            <div>
+              <label>{{Dokter Pemeriksa}}</label>
+              {CB_DOKTER}
+            </div>
+          </fieldset>
+          <fieldset class="fth">
+            <div id="kamarInap">
+              <label style="margin-bottom: 0;">{KELAS}</label>
+              <input name="clname" id="clname" type="text"  size="30" value="{CLNAME}" readonly disabled="disabled" style="float: left; width: 85%" />
+              <input name="hcid" id="hcid" type="hidden" value="" />
+              <a href="#" onClick="if(frm.exp_date.value==''){alert('{Isi_Waktu_Validasi_Pemesanan_Maksimum2hari}');frm.exp_date.focus();frm.exp_date.value=1;return false;};window.open('?mod=hotelservice_perjanjian&cmd=view_occupation_class&exp_date=' + frm.exp_date.value + '&{SID}','kamar','directories=no,titlebar=no,toolbar=no,location=no,status=no,menubar=no,scrollbars=yes,resizable=no,width=1000,height=500');return false;" style="float: left; width: 15%;">
+                <span class="fas fa-search append"></span>
+              </a>
+            </div>
+          </fieldset>
+          <fieldset class="fth">
+            <div>
+              <label>{SURGERY_TYPE}</label>
+              <span>
+                <input type="radio" name="surg_type" value="rib" onChange="set_va_button();" checked="checked"/>
+                Reguler
+              </span>
+            </div>
+          </fieldset>
+
+          <fieldset class="hlf">
+            <div>
+              <label>{DIAGNOSE}</label>
+              <textarea name="diagnose" id="diagnose" placeholder="Petunjuk : Isikan diagnosa pasien disini."></textarea>
+            </div>
+          </fieldset>
+          <fieldset class="hlf">
+            <div>
+              <label>{ETC}</label>
+              <INPUT TYPE="hidden" name="ddid" value="5">
+              <textarea name="catatan" id="catatan" placeholder="Petunjuk : Isikan informasi tambah jika diperlukan disini."></textarea>
+            </div>
+          </fieldset>
+
+        </div>
+        <!-- END DYNAMIC BLOCK: rawat -->
+
+        <!-- BEGIN DYNAMIC BLOCK: poli -->
+
+        <div id="jalan">
+          <input type="hidden" name="h" value="{H}">
+          <input type="hidden" name="i" value="{I}">
+          <input type="hidden" name="dd" value="{DD}">
+          <input type="hidden" name="mm" value="{MM}">
+          <input type="hidden" name="yy" value="{YY}">
+          <input type="hidden" name="dd1" value="{DD1}">
+          <input type="hidden" name="mm1" value="{MM1}">
+          <input type="hidden" name="yy1" value="{YY1}">
+          <input type="hidden" name="ddsid" value="{DDSID}">
+          <input type="hidden" name="ddoctor_id" value="{DDOCTOR_ID}">
+          <input type="hidden" name="ddid" id="ddid" value="{DDID}">
+          <input type="hidden" name="disable_doctor" value="{DISABLE_DOCTOR}">
+          <input name="urutan" type="hidden" id="urutan"  value="{NOURUT}" >
+          <style>#regdate-custom select { float: left; width: 25%; }</style>
+          
+          <fieldset class="fth">
+            <div id="regdate-custom">
+              <label style="margin-bottom: 0;">{TGLREG}</label>
+              <input type="text" name="date_jalan" id="date_jalan" value="{DATE_JALAN}" readonly="" style="float: left; width:80%">
+              <a href="?mod=lihat_jadwal_dokter&pid={PID}&regpid={REGPID}&numday={VNUMDAY}&currYear={YEAR}&currMonth={MONTH}&currDay={DAY}&from=janji&mode={MODE}&peid={PEID}&from_poli={FROM_POLI}" onClick="jadwal();return false;" style="float: left; width: 20%;">
+                <i class="fas fa-search append"></i>
+              </a>
+            </div>
+          </fieldset>
+          <fieldset class="fth">
+            <div>
+              <label>{KLINIK_/_DEPARTMENT}</label>
+              {SELECT}
+            </div>
+          </fieldset>
+          <fieldset class="fth">
+            <div>
+              <label>{SESI_PERIKSA}</label>
+              {SESI}
+            </div>
+          </fieldset>
+          <fieldset class="fth">
+            <div>
+              <label>{NAMA_DOKTER}</label>
+              {VDOKTER}{CEK_DOK}{DOC_CADANGAN} 
+            </div>
+          </fieldset>
+
+          <div class="clear-fix"></div>
+          
+          <fieldset class="fth">
+            <div>
+              <label>{No_Urut}</label>
+              <span class="text-primary"><strong>{NOURUT}</strong></span>
+              <label>{{Time Slot}}</label>
+              <span class="text-danger"><strong>{time_slot}</strong></span>
+              <!--
+              <label>{Jam_Masuk_Pasien}</label>
+              <span class="text-danger"><strong>{JAM_MASUK}</strong></span>
+            -->
+            </div>
+          </fieldset>
+
+          <fieldset class="trd">
+            <div>
+              <fieldset class="hlf">
+                <label>{NOTES}</label>
+                <!-- <textarea name="notes" placeholder="Petunjuk : Isi keterangan disini jika ada.">{VNOTES}</textarea> -->
+                <input type="text" name="notes" placeholder="Petunjuk : Isi keterangan disini jika ada." value="{VNOTES}" style="width: 95%;">
+              </fieldset>
+              <fieldset class="hlf" style="display:{DISP_ALASAN}">
+                <label>Alasan Perubahan Jadwal</label>
+                <!-- <textarea name="notes" placeholder="Petunjuk : Isi keterangan disini jika ada.">{VNOTES}</textarea> -->
+                <input type="text" name="alasan" placeholder="Petunjuk : Isi alasan perubahan disini." value="{VALASAN}">
+              </fieldset>
+            </div>
+          </fieldset>
+
+        </div>
+        <!-- END DYNAMIC BLOCK: poli -->
+
+        <!-- BEGIN DYNAMIC BLOCK: operasi -->
+        <div id="operasi">
+
+          <fieldset class="thd">
+            <div>
+              <label style="margin-bottom: 0;">Ruang</label>
+              <input type="text" name="ruang_ok" id="ruang_ok" value="" disabled="disabled" readonly style="float: left; width: 75%;" />
+              <button type="button" name="btnpilih" id="btnpilih" class="append" onClick="popUp_carijadwal();" style="padding: 6px; float: left; width: 25%;">
+                <i class="fas fa-search"></i>
+              </button>
+            </div>
+          </fieldset>
+          <fieldset class="thd">
+            <div>
+              <label>Tanggal</label>
+              <input type="text" name="tgl_ok" id="tgl_ok" value="" readonly/>
+            </div>
+          </fieldset>
+          <fieldset class="thd">
+            <div>
+              <label>Jam</label>
+              <input type="text" name="jam_ok" id="jam_ok" value="" readonly/>
+              <input type="hidden" name="orrid_pilih" id="orrid_pilih" value="" />
+              <input type="hidden" name="jam" id="jam" value="" />
+              <input type="hidden" name="menit" id="menit" value="" />
+              <input type="hidden" name="lama_ok" id="lama_ok" value="" />
+            </div>
+          </fieldset>
+
+          <fieldset>
+                    <div>
+                        <label class="required">{{Tindakan}} *</label>
+                        <!-- {CBTINDAKAN} -->
+                        <table width="100%" id="tblTindakan" class="typ2 strp">
+                            <thead>
+                                <tr>
+                                    <th>{{Tindakan}}</th>
+                                    <th>{{Hapus}}</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td colspan="2">
+                                        Ketikan nama tindakan : <input type="text" name="searchTdkOp" id="searchTdkOp" />
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </fieldset>
+
+          <!--fieldset class="hlf">
+            <div>
+              <label class="required">Tindakan *</label>
+              {CBTINDAKAN}
+            </div>
+          </fieldset-->
+
+          <div class="clear-fix"></div>
+
+          <fieldset class="thd">
+            <div>
+              <label class="required">Tipe Anastesi *</label>
+              {CBTIPE_ANAS}
+            </div>
+          </fieldset>
+          <fieldset class="thd">
+            <div>
+              <label class="required">Dokter Operator *</label>
+              {CBDR_OPERATOR}
+            </div>
+          </fieldset>
+          <fieldset class="thd">
+            <div>
+              <label class="required">Dokter Anasthesi *</label>
+              {CBDR_ANAS}
+            </div>
+          </fieldset>
+
+          <!-- B: buat_mobile_jkn -->
+          <fieldset class="thd">
+						<div>
+							<label class="required"><strong>Tipe Penggunaan *</strong></label>
+							{CB_USE}
+						</div>
+          </fieldset>
+          <fieldset class="thd">
+						<div>
+							<label class="required"><strong>Tipe OK *</strong></label>
+							{CBTYPE_OK}
+						</div>
+          </fieldset>
+          <fieldset class="thd">
+						<div>
+							<label class="required"><strong>Department *</strong></label>
+							{CBDEPT}
+						</div>
+          </fieldset>
+          <fieldset class="thd">
+						<div>
+							<label>Perjanjian Operasi BPJS</label>
+							<input type="checkbox" name="is_bpjs" id="is_bpjs" value="t" onClick="chkBPJS(this.checked);" /> <i>[Checklist jika YA]</i>
+						</div>
+          </fieldset>
+          <fieldset class="thd" id="tr_no_kartu" style="display:none;">
+						<div>
+							<label class="required"><strong>No. Kartu BPJS *</strong></label>
+							<input type="text" name="no_kartu_bpjs" id="no_kartu_bpjs" />
+						</div>
+          </fieldset>
+          <!-- E: buat_mobile_jkn -->
+
+          <fieldset class="hlf">
+            <div>
+              <label class="required">Diagnosa *</label>
+              <textarea name="diagnosa" id="diagnosa" placeholder="Petunjuk : Isi diagnosa disini."></textarea>
+            </div>
+          </fieldset>
+
+          <fieldset class="hlf">
+            <div>
+              <label>Keterangan</label>
+              <textarea name="catatan" id="catatan" placeholder="Petunjuk : Isi keterangan disini."></textarea>
+            </div>
+          </fieldset>
+
+        </div>
+        <!-- END DYNAMIC BLOCK: operasi -->
+        <!-- BEGIN DYNAMIC BLOCK: fisio -->
+        <div id="fisio">
+        <INPUT TYPE="hidden" name="ddid" value="23">
+          <fieldset class="fth">
+            <div>
+              <label style="margin-bottom: 0">Tanggal Perjanjian</label>
+              <input class="float" type="text" id="date_fisio" name="date_fisio" value="" maxlength="10" size="10" style="width:85%" readonly >
+              <span class="float fas fa-calendar-alt append" onclick="return showCalendar('date_fisio', 'dd-mm-y')" style="width:15px" ></span>      
+              <input type="hidden" name="d_n" value="{DD1}" />
+              <input type="hidden" name="m_n" value="{MM1}" />
+              <input type="hidden" name="y_n" value="{YY1}" />
+            </div>
+          </fieldset>
+          <fieldset class="thd">
+            <div>
+              <label>{{Dokter Penanggung Jawab}}</label>
+              {CMBDOKTER_HEMO}
+            </div>
+          </fieldset>
+          <fieldset class="thd">
+            <div>
+              <label>{{Terapis}}</label>
+              {CB_TERAPIS}
+            </div>
+          </fieldset>         
+
+          <div class="clear-fix"></div>
+
+          <fieldset class="hlf">
+            <div>
+              <label>{{Daftar Tindakan Rehabilitasi Medik}}</label>
+              {CMBADDPAKET}
+            </div>
+          </fieldset>
+          <fieldset class="sxt">
+            <div>
+              <label>{{Jumlah}}</label>
+              <input name="jmltdkpaket" id="jmltdkpaket" placeholder="Jumlah" style="text-align: center;" type="text">
+            </div>
+          </fieldset>
+
+          <div class="clear-fix"></div>
+
+          <fieldset class="fth" style='display:none'>
+            <div>
+              <label>Masker</label>
+              <span>
+                <input name="masker_anak" id="masker_anak" value="t" type="checkbox"> Anak
+                <input name="masker_dewasa" id="masker_dewasa" value="t" type="checkbox"> Dewasa
+              </span>
+            </div>
+          </fieldset>
+          <fieldset class="hlf">
+            <div>
+              <label>Diagnosa Awal</label>
+              <textarea name="diagnose" id="diagnose" placeholder="Petunjuk : Isikan diagnosa pasien disini."></textarea>
+            </div>
+          </fieldset>
+          <fieldset class="hlf">
+            <div>
+              <label>Informasi Lain</label>
+              <textarea name="catatan" id="catatan" placeholder="Petunjuk : Isikan informasi tambah jika diperlukan disini."></textarea>
+            </div>
+          </fieldset>
+        </div>
+        
+        <!-- END DYNAMIC BLOCK: fisio -->
+
+      </div>
+
+
+      <!-- BEGIN DYNALMIC BLOCK: lab -->
+      <div id="lab">
+      <INPUT TYPE="hidden" name="ddid" value="15">
+      <input TYPE="hidden" name="plabid" value="{VPLABID}"/>
+        <fieldset class="fth">
+          <fieldset>
+            <div>
+              <label style="margin-bottom: 0">Tanggal Perjanjian</label>
+              <input class="float" type="text" id="date_lab" name="date_lab" value="" maxlength="10" size="10" style="width:80%" readonly >
+              <span class="float fas fa-calendar-alt append" onclick="return showCalendar('date_lab', 'dd-mm-y')" style="width:10%; text-align:center;" ></span>     
+              <input type="hidden" name="d_n" value="{DD1}" />
+              <input type="hidden" name="m_n" value="{MM1}" />
+              <input type="hidden" name="y_n" value="{YY1}" />
+            </div>
+          </fieldset>
+          <fieldset>
+            <div>
+              <label>{{Dokter Perujuk}}</label>
+              {CMBDOKTER_LAB}
+            </div>
+          </fieldset>
+        </fieldset>
+
+        <fieldset class="trd">
+          <div>
+            <label>Diagnosa Awal (Ringkasan Klinis)</label>
+            <textarea name="diagnose" id="diagnose" placeholder="Petunjuk : Isikan diagnosa pasien disini.">{VNOTES_LAB}</textarea>
+          </div>
+        </fieldset>
+
+        <fieldset>
+
+          <div>
+          <label>List Pemeriksaan Lab</label>
+          <table width="100%" id="list_parlab" class="typ2">
+          <thead>
+            <tr>
+              <th align="center">
+                <input type="button" value="Tindakan" onClick="opjamin();return false;" class="btn btn-small btn-primary" />
+              </th>
+              <th class="label" align="center">
+                <input type="text" id="cari_param" name="cari_param" class="ac_input" autocomplete="off" style="width: 100%;" />
+              </th>
+              <th colspan="2">
+                &nbsp;
+              </th>
+            </tr>
+            <tr>
+              <th width="2%">NO</th>
+              <th>Pemeriksaan Lab</th>
+              <th width="8%">Jumlah</th>
+              <th width="8%">&nbsp;</th>
+            </tr>
+            </thead>
+            <tbody>
+            </tbody>
+          </table>
+          </div>
+        </fieldset>
+      </div>
+      <!-- END DYNAMIC BLOCK: lab -->
+      
+     <!-- BEGIN DYNALMIC BLOCK: rad -->
+      <div id="rad">
+
+      <INPUT TYPE="hidden" name="ddid" value="16">
+      <input TYPE="hidden" name="pradid" value="{VPRADID}"/>
+        <fieldset class="fth">
+          <fieldset>
+            <div>
+              <label style="margin-bottom: 0">Tanggal Perjanjian</label>
+              <input class="float" type="text" id="date_rad" name="date_rad" value="" maxlength="10" size="10" style="width:80%" readonly >
+              <span class="float fas fa-calendar-alt append" onclick="return showCalendar('date_rad', 'dd-mm-y')" style="width:10%; text-align:center;" ></span> 
+              <input type="hidden" name="d_n" value="{DD1}" />
+              <input type="hidden" name="m_n" value="{MM1}" />
+              <input type="hidden" name="y_n" value="{YY1}" />
+            </div>
+          </fieldset>
+          <fieldset class="trd">
+            <div>
+              <label>{{Dokter Perujuk}}</label>
+              {CMBDOKTER_RAD}
+            </div>
+          </fieldset>
+        </fieldset>
+        <fieldset class="trd">
+          <div>
+            <label>Diagnosa Awal (Ringkasan Klinis)</label>
+            <textarea name="diagnose" id="diagnose" placeholder="Petunjuk : Isikan diagnosa pasien disini.">{VNOTES_RAD}</textarea>
+          </div>
+        </fieldset>
+        <fieldset>
+
+          <div>
+          <label>List Pemeriksaan Rad</label>
+          <table width="100%" id="list_parrad" class="typ2">
+          <thead>
+            <tr>
+              <th align="center">
+                <input type="button" value="Tindakan" onClick="opjamin();return false;" class="btn btn-small btn-primary" />
+              </th>
+              <th class="label" align="center">
+                <input type="text" id="cari_param" name="cari_param" class="ac_input" autocomplete="off" style="width: 100%;" />
+              </th>
+              <th colspan="2">
+                &nbsp;
+              </th>
+            </tr>
+            <tr>
+              <th width="2%">NO</th>
+              <th>Pemeriksaan Rad</th>
+              <th width="8%">Jumlah</th>
+              <th width="8%">&nbsp;</th>
+            </tr>
+            </thead>
+            <tbody>
+            </tbody>
+          </table>
+          </div>
+        </fieldset>
+      </div>
+      <!-- END DYNAMIC BLOCK: rad -->
+
+         
+  <!-- BEGIN DYNAMIC BLOCK: tom -->
+  <footer>
+    <input type="submit" name="Submit"  value="{SUBMIT}" class="btn btn-primary">
+  </footer>
+  <!-- END DYNAMIC BLOCK: tom -->
+</form>
+
+  </div>
+</body> 
+
+<script type="text/javascript">
+ if('{VLAY}' != 0 && '{VLAY}' == 6){
+    <!-- BEGIN DYNAMIC BLOCK: row_lab -->
+    addItem('{VLPID}','{VNAMA_PARAM}',6);
+     <!-- END DYNAMIC BLOCK: row_lab -->
+ }else if('{VLAY}' != 0 && '{VLAY}' == 7){
+     <!-- BEGIN DYNAMIC BLOCK: row_rad -->
+      addItem('{VRSID}','{VNAMA_PARAM}');
+     <!-- END DYNAMIC BLOCK: row_rad -->
+ }
+
+</script>
+
+<script language="JavaScript">
+inap1      = inap.innerHTML;
+kamarInap1 = kamarInap.innerHTML;
+jalan1     = jalan.innerHTML; 
+operasi1     = operasi.innerHTML; 
+fisio1     = fisio.innerHTML; 
+lab1     = lab.innerHTML; /* perj_lab */
+rad1     = rad.innerHTML; /* perj_lab */
+
+inap.innerHTML      = "";
+// kamarInap.innerHTML = "";
+jalan.innerHTML     = ""; 
+operasi.innerHTML     = ""; 
+fisio.innerHTML     = ""; 
+lab.innerHTML       = ""; /* perj_lab */
+rad.innerHTML       = ""; /* perj_lab */
+
+//BEGIN : Janji Operasi
+function popUp_carijadwal(){
+    NewWindow('?mod=janji_operasi_nh&cmd=cari_jadwal&id=', 'cari_pasien', 900, 600, 'yes'); return false;
+}
+
+function addjadwal(orrid_pilih,tgl1_pilih,jam,menit,estimasi_waktu,nmor){
+  $('#ruang_ok').val(nmor);
+  $('#tgl_ok').val(tgl1_pilih);
+  $('#lama_ok').val(estimasi_waktu);
+  $('#orrid_pilih').val(orrid_pilih);
+  $('#jam').val(jam);
+  $('#menit').val(menit);
+  var jam_ok = jam+':'+menit;
+  $('#jam_ok').val(jam_ok);
+}
+//END : Janji Operasi
+</script>
+<!-- end perjanjian_form -->

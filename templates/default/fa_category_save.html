@@ -1,0 +1,129 @@
+<!-- start fa_category_save.html -->
+<script type="text/javascript">
+
+function prosesSimpan() {
+    
+    if(document.getElementById('kel_brg').value=='') {
+        alert('Kategori fixed asset belum diisi !');
+        document.getElementById('kel_brg').focus();
+        return false;
+    }
+    
+    if(document.getElementById('coaid').value=='') {
+        alert('COAID fixed asset belum diisi !');
+        document.getElementById('coaid').focus();
+        return false;
+    }
+    
+    if(document.getElementById('coaid_accumulated').value=='') {
+        alert('COA ID Depresiasi FA belum diisi !');
+        document.getElementById('coaid_accumulated').focus();
+        return false;
+    }
+    
+    if(document.getElementById('coaid_depreciation').value=='') {
+        alert('COA ID Beban DFA asset belum diisi !');
+        document.getElementById('coaid_depreciation').focus();
+        return false;
+    }
+    
+    if(document.getElementById('dccid').value=='') {
+        alert('Cost center belum diisi !');
+        document.getElementById('dccid').focus();
+        return false;
+    }
+    
+    if(document.getElementById('fatid').value=='') {
+        alert('Tipe Fixed Asset belum diisi !');
+        document.getElementById('fatid').focus();
+        return false;
+    }
+    
+    if(confirm('Pastikan data-data telah diisi dengan benar. Lanjutkan proses ?')) {
+        document.getElementById('frm_input').action='?mod=fixed_asset&cmd=act_category_fixed_asset';
+        document.getElementById('frm_input').submit();
+    }
+    else
+        return false
+
+}
+</script>
+<div class="general-container">
+
+    <form method="post" action="?mod=fixed_asset&cmd=fa_category_add" id="frm_input" name="frm_input" class="forms">
+        <header>{TITLE}</header>
+        <input type="hidden" name="mode" id="mode" value="{VMODE}" />
+        <div class="padding-10 form-bg">
+            <fieldset class="fth">
+                <div>
+                    <label>{Category}</label>
+                    {CB_KAT}
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>COA ID Fixed Asset</label>
+                    {CB_COAID_FA}
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>COA ID Depresiasi FA</label>
+                    {CB_DEPRESIASI}
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>COA ID Beban DFA</label>
+                    {CB_BEBAN}
+                </div>
+            </fieldset>
+            <fieldset class="fth"">
+                <div>
+                    <label>Cost Center</label>
+                    {CB_COST_CENTER}
+                </div>
+            </fieldset>
+            <fieldset class="fth"">
+                <div>
+                    <label>Tipe Fixed Asset</label>
+                    {CB_TIPE_ASSET}
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>Periode</label>
+                    <span>
+                        <input type="radio" name="periode" value="t" id="periode1" {S1} /> Bulan 
+                        <input type="radio" name="periode" value="f" id="periode2" {S2} /> Tahun
+                    </span>
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label class="float-fix">Taksiran Umur</label>
+                    <input type="text" name="umur_tahun" value="{VUMUR_TAHUN}" class="float" style="text-align: right; width: 25%;" />
+                    <span class="float append text">TAHUN</span>
+                    <input type="text" name="umur_bulan" value="{VUMUR_BULAN}" class="float" style="text-align: right; width: 25%; margin-left: 10px;" />
+                    <span class="float append text">BULAN</span>
+                </div>
+            </fieldset>
+           <fieldset class="fth">
+                <div>
+                    <label>{{Penyusutan Asset?}}</label>
+                    <span>
+                        <input type="radio" name="is_not_penyusutan" value="f" {IS_NOT_PENYUSUTAN_T}> {{Ya}}
+                        <input type="radio" name="is_not_penyusutan" value="t" {IS_NOT_PENYUSUTAN_F}> {{Tidak}}
+                    </span>
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <input class="btn btn-default" type="button" value="Back" onclick="window.location.replace('?mod=fixed_asset&cmd=fa_category_list');" />
+            <input class="btn btn-primary" type="button" value="Save" onclick="prosesSimpan();" />
+        </footer>
+    </form>
+
+</div>
+
+<!-- end fa_category_save.html -->

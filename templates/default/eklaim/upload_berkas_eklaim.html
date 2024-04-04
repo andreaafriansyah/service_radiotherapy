@@ -1,0 +1,71 @@
+<!-- START : bpjs/upload_berkas_eklaim.html | new_discharge_covid -->
+<div class="general-container">
+  <form id="form" class="forms" action="?mod=eklaim_nh&cmd=upload_berkas&act=upload&regpid={VREGPID}&tipe={VTIPE}" method="post" enctype="multipart/form-data" > <!-- eklaim_separation -->
+    <header>{TITLE}</header>
+    <div class="form-bg padding-10">
+      <table width="100%" class="typ1 strp">
+        <tr>
+          <td class="label">Pasien</td>
+          <td>{VNAMA_PASIEN} [{VNO_RM}]</td>
+        </tr>
+        <tr>
+          <td class="label">No. Reg</td>
+          <td>{VNO_REG}</td>
+                                </tr>
+                                <tr>
+                                        <td class="label">No. Claim</td>
+                                        <td>{VNO_CLAIM}</td>
+                                </tr>
+                                <tr>
+          <td class="label">Pilih Berkas<br><b style="color:red;">[Format pdf]</b></td>
+                                        <td>
+            <div style="display:{VDISADA1};">
+            Sudah dilakukan upload dengan detail :<br>
+            file : {VFILE_NAME}
+            &nbsp;&nbsp;&nbsp;<b style="color:blue;cursor:pointer;" onClick="lihat_berkas('{VFULLPATH}')">[Lihat Berkas]</b><br>
+            waktu : {VWAKTU_UPLOAD}<br>
+            petugas : {VPETUGAS}<br>
+            response BPJS : {VRESP}<br>
+            <br>
+            <input type="button" class="btn btn-primary" value="Hapus Berkas" onClick="hapus_berkas('{VTIPE}','{VREGPID}');" style="display:{VDISHAPUS};" />
+            </div>
+            <input type='file' name='file_berkas' accept='.pdf' id="file" style="display:{VDISADA2};" />
+          </td>
+                                </tr>
+      </table>
+    </div>
+    <footer>
+      <input type="button" class="btn btn-default" value="Lihat berkas Eklaim" style="float:left;" onClick="show_berkas_klaim('{VREGPID}');" />
+      <input type="button" class="btn btn-default" value="Tutup" onClick="window.close();" />
+      <input type="submit" class="btn btn-primary" value="Upload Berkas" style="display:{VDISSIMPAN};" />
+    </footer>
+  </form>
+</div>
+<script type="text/javascript">
+  function show_berkas_klaim(regpid){
+    NewWindow('?mod=eklaim_nh&cmd=show_berkas_eklaim&regpid='+regpid,'lihat_berkas','950','600','yes'); // eklaim_separation
+  }
+
+  function lihat_berkas(path){
+    NewWindow(path,'lihat_berkas','950','600','yes');
+  }
+
+  function hapus_berkas(tipe, regpid){
+    if(confirm("Anda yakin akan menghapus berkas "+tipe+" untuk pasien {VNAMA_PASIEN} [{VNO_RM}] ? ")){
+      //location.replace('?mod=eklaim_nh&cmd=upload_berkas&tipe='+tipe+'&regpid='+regpid+'&act=del');
+      $.ajax({
+        url : '?mod=eklaim_nh&cmd=upload_berkas', // eklaim_separation
+        data  : {tipe:tipe,regpid:regpid,act:'del'},
+        success : function(d){
+          var h = JSON.parse(d);
+          alert(h.msg);
+          opener.location.reload();
+          location.replace('?mod=eklaim_nh&cmd=upload_berkas&tipe='+tipe+'&regpid='+regpid); // eklaim_separation
+        }
+      });
+    }else{
+      return false;
+    }
+  }
+</script>
+<!-- END : bpjs/upload_berkas_eklaim.html | new_discharge_covid -->

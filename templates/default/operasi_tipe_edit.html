@@ -1,0 +1,30 @@
+<!-- start operasi_tipe_edit.html --> 
+<div class="general-container">
+
+	<form action="?mod=operasi_jenis&cmd=operasi_type_act&act={VACT}&otid={OTID}&{SID}" method="post" class="forms">
+		<header>{TITLE}</header>
+		<div class="padding-10 form-bg">
+			<fieldset class="egh">
+				<div>
+					<label>{TIPEOR}</label>
+					<input name="tipeor" type="text" value="{VTIPEOR}" />
+				</div>
+			</fieldset>
+			<fieldset class="egt">
+				<div>
+					<label>{Urutan}</label>
+					<input name="urutan" type="text" value="{VURUTAN}" size="3" maxlength="3" />
+				</div>
+			</fieldset>
+		</div>
+		<footer>
+			<div class="left">
+				<input class="btn btn-default" name="tutup" type="button" value="{BATAL}" onClick="window.location.replace('?mod=operasi_jenis&cmd=operasi_type&{SID}');" />
+				<input class="btn btn-default" name="tutup" type="button" value="{HAPUS}" style="display:{VDISPHAPUS};" onClick="window.location.replace('?mod=operasi_jenis&cmd=operasi_type_act&act=hapus&otid={OTID}&{SID}');" />
+			</div>
+			<input class="btn btn-primary" name="submit" type="submit" value="{SIMPAN}" />
+		</footer>
+	</form>
+
+</div>
+<!-- end operasi_tipe_edit.html -->

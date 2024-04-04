@@ -1,0 +1,63 @@
+<!-- start keu_laporan_perubahan_dokter_unit_penunjang.html -->
+<div class="general-container">
+	<form name="search" method="get" action="?" class="forms">
+		<input name="mod" type="hidden" value="finance_ap">
+		<input name="cmd" type="hidden" value="laporan_perubahan_dokter_unit_penunjang">
+
+		<header>
+      <img src="img/icons/analyze.png" alt="">{title}
+    </header>
+
+    <div class="padding-10 form-bg">
+
+      <fieldset class="sxt">
+        <div>
+          <label> Tanggal </label>
+          <input name="tgl" type="text" id="tgl" value="{tgl}" readonly style="width: 80%; display: inline-block; text-align: center;"/>
+          <img width="16" src="images/date_picker.gif" onclick="return showCalendar('tgl', 'dd-mm-y')" style="cursor: pointer;"> 
+        </div>
+      </fieldset>
+
+      <fieldset class="sxt">
+        <div>
+          <label> Tipe </label>
+          {ctipe}
+        </div>
+      </fieldset>
+
+    </div>
+
+    <footer style="border-top: 1px solid #fff">
+      <div class="padding-5h">
+        <input type="submit" name="cari" class="btn btn-primary" value=" Cari ">
+      </div>
+    </footer>
+
+	</form>
+
+	<table width="100%" class="typ1 strp">
+		<thead>
+			<tr>
+				<th align="center"> No </th>
+				<th align="left"> Nama / No. Order </th>
+				<th align="left"> Dokter Asal </th>
+				<th align="left"> Dokter Pengganti </th>
+				<th align="left"> Tanggal </th>
+				<th align="left"> User </th>
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: data -->
+			<tr>
+				<td align="center" width="5%">{no}</td>
+				<td align="left" width="25%">{nama}</td>
+				<td align="left" width="25%">{dokter_asal}</td>
+				<td align="left" width="25%">{dokter_pengganti}</td>
+				<td align="left" width="10%">{tanggal}</td>
+				<td align="left">{user}</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: data -->
+		</tbody>
+	</table>
+</div>
+<!-- end keu_laporan_perubahan_dokter_unit_penunjang.html -->

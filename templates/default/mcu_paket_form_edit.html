@@ -1,0 +1,489 @@
+<!-- start mcu_paket_form_edit.html--> 
+<script language='javascript'>
+var started = false;
+var l= new Array();
+var r= new Array();
+var o= new Array();
+function tam_param_lab(nm,hrg,vid,b,hrg_doc,hrg_rs)
+{
+  var k,u,t,v,z,y,trf_l;
+	t=new Array();	
+	if(b=='add')
+	{
+		k=l.length;
+		l[k]=new Array();
+		l[k][0]=vid;
+		l[k][1]=nm;
+		l[k][2]=hrg;
+		l[k][3]=hrg_doc;
+		l[k][4]=hrg_rs; 
+	}	
+	if(b=='del'){	
+		u=0;
+		for(j=0;j<l.length;j++)	
+		{
+			if(l[j][0]!=vid)
+			{
+				t[u]=l[j];
+				u++;
+			}
+		}
+		l=new Array();
+		l=t;
+	}
+	
+	ket8 = document.getElementById('ket8');
+	keta8 = document.getElementById('keta8');
+	ketb8 = document.getElementById('ketb8');
+	ketc8 = document.getElementById('ketc8');
+	ketd8 = document.getElementById('ketd8');
+	hrg8 = document.getElementById('hrg8');
+	
+	ket8.innerHTML='';
+	keta8.innerHTML='';
+	ketb8.innerHTML='';
+	ketc8.innerHTML='';
+	ketd8.innerHTML='';
+	hrg8.innerHTML='';
+	trf_l=0;	
+	
+	for(i=0;i<l.length;i++)
+	{				
+	
+		v="<table width='100%' style=''><tr><td height='30' class='yellow'> - "+l[i][1]+"</td></tr></table>";
+		v+="<input name=\"lab["+i+"][0]\" type=\"hidden\" value=\""+l[i][0]+"\">";
+		v+="<input name=\"lab["+i+"][1]\" type=\"hidden\" value=\""+l[i][1]+"\">";
+		v+="<input name=\"lab["+i+"][2]\" type=\"hidden\" value=\""+ (parseFloat(l[i][3]) + parseFloat(l[i][4])) +"\">";
+		v+="<input name=\"lab["+i+"][3]\" type=\"hidden\" value=\""+ (l[i][2]) +"\">";
+		v+=ket8.innerHTML;
+		
+		z="<table width='100%' border='0'><tr><td height='30' align='right' class='yellow'>Rp. "+ (parseFloat(l[i][3]) + parseFloat(l[i][4])) +"</td></tr></table>";
+		z+=keta8.innerHTML;
+		
+		y="<table width='100%' border='0'><tr><td height='30' class='yellow'>";
+		y+="<input name=\"tar_lab["+i+"]\" type=\"text\" value=\""+l[i][2]+"\" class=\"textbox\" size=\"12\" style=\"text-align:right;\" onBlur=\"tarif();\" readonly>";
+		y+="</td></tr></table>";
+		y+=ketb8.innerHTML;
+		
+		x="<table width='100%' border='0'><tr><td height='30' class='yellow'>";
+		x+="<input name=\"tar_lab_doc["+i+"]\" type=\"text\" value=\""+l[i][3]+"\" class=\"textbox\" size=\"12\" style=\"text-align:right;\" onBlur=\"tarif();\">";
+		x+="</td></tr></table>";
+		x+=ketc8.innerHTML;
+		
+		w="<table width='100%' border='0'><tr><td height='30' class='yellow'>";
+		w+="<input name=\"tar_lab_rs["+i+"]\" type=\"text\" value=\""+l[i][4]+"\" class=\"textbox\" size=\"12\" style=\"text-align:right;\" onBlur=\"tarif();\">";
+		w+="</td></tr></table>";
+		w+=ketd8.innerHTML;
+		
+		trf_l = trf_l + l[i][3] + l[i][4];
+		ket8.innerHTML=v;
+		keta8.innerHTML=z;
+		ketb8.innerHTML=y;		
+		ketc8.innerHTML=x;
+		ketd8.innerHTML=w;
+	}
+	
+	hrg8.innerHTML="<b> Rp. "+trf_l+"</b>";	
+	if(trf_l<0)GetObjectByName('mmid[8]').checked=false;
+	else GetObjectByName('mmid[8]').checked=true;			
+	
+	return tarif();
+}
+function del_param_lab()
+{	
+	l=new Array();
+	ket8.innerHTML='';
+	keta8.innerHTML='';
+	ketb8.innerHTML='';
+	ketc8.innerHTML='';
+	ketd8.innerHTML='';
+	hrg8.innerHTML="Rp. 0";
+	return tarif();
+}
+
+//radioligi
+
+function tam_param_rad(nm,hrg,vid,b,hrg_doc,hrg_rs)
+{	
+  	var k,u,t,v,trf_r;
+	t=new Array();	
+	if(b=='add')
+	{
+		k=r.length;
+		r[k]=new Array();
+		r[k][0]=vid;
+		r[k][1]=nm;
+		r[k][2]=hrg; 
+		r[k][3]=hrg_doc;
+		r[k][4]=hrg_rs;
+	}	
+	if(b=='del')
+	{	
+		u=0;
+		for(j=0;j<r.length;j++)
+		{
+			if(r[j][0]!=vid)
+			{
+				t[u]=r[j];
+				u++;
+			}
+		}
+		r=new Array();
+		r=t;
+	}
+	
+	ket9.innerHTML='';
+	keta9.innerHTML='';
+	ketb9.innerHTML='';
+	ketc9.innerHTML='';
+	ketd9.innerHTML='';
+	hrg9.innerHTML='';
+	trf_r=0;
+	for(i=0;i<r.length;i++)
+	{		
+		v="<table width='100%' border='0'><tr><td align='left' height='30' class='yellow'> - "+r[i][1]+"</td></tr></table>";
+		v+="<input name=\"rad["+i+"][0]\" type=\"hidden\" value=\""+r[i][0]+"\">";
+		v+="<input name=\"rad["+i+"][1]\" type=\"hidden\" value=\""+r[i][1]+"\">";
+		v+="<input name=\"rad["+i+"][2]\" type=\"hidden\" value=\""+ (parseFloat(r[i][3]) + parseFloat(r[i][4])) +"\">";	
+		v+="<input name=\"rad["+i+"][3]\" type=\"hidden\" value=\""+ (r[i][2]) +"\">";	
+		v+=ket9.innerHTML;
+		
+		z="<table width='100%' border='0'><tr><td height='30' align='right' class='yellow'>&nbsp&nbsp Rp. "+ (parseFloat(r[i][3]) + parseFloat(r[i][4])) +"</td></tr></table>";
+		z+=keta9.innerHTML;
+		
+		y="<table width='100%' border='0'><tr><td height='30' class='yellow'>";
+		y+="<input name=\"tar_rad["+i+"]\" type=\"text\" value=\""+r[i][2]+"\" class=\"textbox\" size=\"12\" style=\"text-align:right;\" onBlur=\"tarif();\" readonly>";
+		y+="</td></tr></table>";
+		y+=ketb9.innerHTML;
+		
+		x="<table width='100%' border='0'><tr><td height='30' class='yellow'>";
+		x+="<input name=\"tar_rad_doc["+i+"]\" type=\"text\" value=\""+r[i][3]+"\" class=\"textbox\" size=\"12\" style=\"text-align:right;\" onBlur=\"tarif();\">";
+		x+="</td></tr></table>";
+		x+=ketc9.innerHTML;
+		
+		w="<table width='100%' border='0'><tr><td height='30' class='yellow'>";
+		w+="<input name=\"tar_rad_rs["+i+"]\" type=\"text\" value=\""+r[i][4]+"\" class=\"textbox\" size=\"12\" style=\"text-align:right;\" onBlur=\"tarif();\">";
+		w+="</td></tr></table>";
+		w+=ketd9.innerHTML;
+		
+		//if(i!=r.length-1){v+=', ';}else{v+='.';}		 	
+		trf_r = trf_r + r[i][3] + r[i][4];	
+		
+		ket9.innerHTML=v;
+		keta9.innerHTML=z;
+		ketb9.innerHTML=y;
+		ketc9.innerHTML=x;
+		ketd9.innerHTML=w;
+	}
+	hrg9.innerHTML="<strong>Rp. "+trf_r+"</strong>";
+	if(trf_r<=0) GetObjectByName('mmid[9]').checked=false;
+	else GetObjectByName('mmid[9]').checked=true;
+	return tarif();
+}
+function del_param_rad()
+{	
+	r=new Array();
+	ket9.innerHTML='';
+	keta9.innerHTML='';
+	ketb9.innerHTML='';
+	ketc9.innerHTML='';
+	ketd9.innerHTML='';
+	hrg9.innerHTML="Rp. 0";
+	return tarif();
+}
+
+// OBGYN
+function tam_obgyn_popup(nm,hrg,vid,b,hrg_doc,hrg_rs){
+  	var k,u,t,v,z,y,trf_o,x;
+	t=new Array();	
+	if(b=='add'){
+		k=o.length;
+		o[k]=new Array();
+		o[k][0]=vid;
+		o[k][1]=nm;		
+		o[k][2]=hrg; 
+		o[k][3]=hrg_doc;
+		o[k][4]=hrg_rs; 
+		
+	}	
+	
+	if(b=='del'){	
+		u=0;
+		for(j=0;j<o.length;j++)	{
+			if(o[j][0]!=vid){
+				t[u]=o[j];
+				u++;
+			}
+		}
+		o=new Array();
+		o=t;
+	}	
+	
+	ket0.innerHTML='';
+	keta0.innerHTML='';
+	ketb0.innerHTML='';
+	ketc0.innerHTML='';
+	ketd0.innerHTML='';
+	hrg0.innerHTML='';
+	trf_o=0;
+	for(i=0;i<o.length;i++)	{
+		//alert('doc : ' + o[i][3] + ', rs : ' + o[i][4] + ', trf : ' + (o[i][3] + o[i][4]));
+		v="<table width='100%'><tr><td align='left' height='30' style='white-space:nowrap' class='yellow'> - "+o[i][1]+"</td></tr></table>";
+		v+="<input name=\"obg["+i+"][0]\" type=\"hidden\" value=\""+o[i][0]+"\">";
+		v+="<input name=\"obg["+i+"][1]\" type=\"hidden\" value=\""+o[i][1]+"\">";
+		v+="<input name=\"obg["+i+"][2]\" type=\"hidden\" value=\""+ (parseFloat(o[i][3]) + parseFloat(o[i][4])) +"\"  >";
+		v+="<input name=\"obg["+i+"][3]\" type=\"hidden\" value=\""+ (o[i][2]) +"\"  >";		
+		v+=ket0.innerHTML;
+		//alert(v);
+		z="<table width='100%' border='0'><tr><td height='30' align='right' class='yellow'>Rp. "+ (parseFloat(o[i][3]) + parseFloat(o[i][4])) +"</td></tr></table>";
+		z+=keta0.innerHTML;
+		
+		y="<table width='100%' border='0'><tr><td height='30' class='yellow'>";
+		y+="<input name=\"tar_obg["+i+"]\" type=\"text\" value=\""+o[i][2]+"\" class=\"textbox\" size=\"12\" style=\"text-align:right;\" readonly>";
+		y+="</td></tr></table>";
+		y+=ketb0.innerHTML;
+		
+		x="<table width='100%' border='0'><tr><td height='30' class='yellow'>";
+		x+="<input name=\"tar_obg_doc["+i+"]\" type=\"text\" value=\""+o[i][3]+"\" class=\"textbox\" size=\"12\" style=\"text-align:right;\" onBlur=\"tarif();\">";
+		x+="</td></tr></table>";
+		x+=ketc0.innerHTML;
+		
+		w="<table width='100%' border='0'><tr><td height='30' class='yellow'>";
+		w+="<input name=\"tar_obg_rs["+i+"]\" type=\"text\" value=\""+o[i][4]+"\" class=\"textbox\" size=\"12\" style=\"text-align:right;\" onBlur=\"tarif();\">";
+		w+="</td></tr></table>";
+		w+=ketd0.innerHTML;
+		
+		trf_o = trf_o + o[i][3] + o[i][4];  		
+		//alert(trf_o);
+		
+		ket0.innerHTML=v;
+		keta0.innerHTML=z;
+		ketb0.innerHTML=y;		
+		ketc0.innerHTML=x;	
+		ketd0.innerHTML=w;
+	}
+	
+	hrg0.innerHTML="<b>Rp. "+trf_o+" </b>";
+	
+	if(trf_o<0) {
+		GetObjectByName('mmid[0]').checked=false;
+	}
+	else {
+		GetObjectByName('mmid[0]').checked=true;						
+	}
+	return tarif();
+	
+}
+function del_obgyn_popup()
+{	
+	o=new Array();
+	ket0.innerHTML='';
+	keta0.innerHTML='';
+	ketb0.innerHTML='';
+	ketc0.innerHTML='';
+	ketd0.innerHTML='';
+	hrg0.innerHTML="Rp. 0";
+	return tarif();
+}
+
+function tarif()
+{	
+	if(!started) return;
+	var trf,hrg,hrg_doc,st,tot,hrg_rs;
+	<!--frm.subtot.innerHTML="";-->
+	//var totall = document.getElementById('tota');alert(totall);
+	totall.innerHTML="";
+	trf=tot=0;
+	var i=0;
+	
+	for(i=0;i<{JML_MODULE};i++)
+	{	  		
+		re = /Rp. /i;
+		hrg=eval("hrg"+i+".innerHTML");			
+		if(MWJ_findObj('mmid['+i+']').checked) {
+			tot=parseFloat(tot)+parseFloat(hrg.replace(re, ""));	
+		}
+		
+		if((i!=8)&&(i!=9)&&(i!=0))
+		{	
+			if(!checkBlankAndNumber(GetObjectByName('tarif['+i+']')))return false;
+			if(!checkBlankAndNumber(GetObjectByName('tarif_doc['+i+']')))return false;
+			if(!checkBlankAndNumber(GetObjectByName('tarif_rs['+i+']')))return false;
+			if(GetObjectByName('mmid['+i+']').checked)
+			{				
+				
+				GetObjectByName('tarif['+i+']').disabled=false;
+				GetObjectByName('tarif_doc['+i+']').disabled=false;
+				GetObjectByName('tarif_rs['+i+']').disabled=false;
+				GetObjectByName('tarif['+i+']').value = parseFloat(GetObjectByName('tarif_doc['+i+']').value) + parseFloat(GetObjectByName('tarif_rs['+i+']').value);
+				trf=trf+parseFloat(GetObjectByName('tarif_doc['+i+']').value);	
+				trf=trf+parseFloat(GetObjectByName('tarif_rs['+i+']').value);
+			}
+			else
+			{
+				GetObjectByName('tarif['+i+']').disabled=true;
+				GetObjectByName('tarif_doc['+i+']').disabled=true;
+				GetObjectByName('tarif_rs['+i+']').disabled=true;
+			}
+		}
+		
+		if((GetObjectByName('mmid[8]').checked)&&(i==8))
+		{		
+			if(l.length==0)
+				GetObjectByName('mmid[8]').checked=false;			
+			for(j=0;j<l.length;j++)
+			{				
+				if(!checkBlankAndNumber(GetObjectByName('tar_lab_doc['+j+']')))	return false;
+				if(!checkBlankAndNumber(GetObjectByName('tar_lab_rs['+j+']')))	return false;
+				trf=trf+parseFloat(GetObjectByName('tar_lab_doc['+j+']').value);
+				trf=trf+parseFloat(GetObjectByName('tar_lab_rs['+j+']').value);	
+				GetObjectByName('tar_lab['+j+']').value = parseFloat(GetObjectByName('tar_lab_doc['+j+']').value) + parseFloat(GetObjectByName('tar_lab_rs['+j+']').value);
+					
+				if(j==0) {
+					GetObjectByName('lab[0][2]').value = GetObjectByName('tar_lab_doc['+j+']').value + GetObjectByName('tar_lab_rs['+j+']').value;
+				}
+				if(j==1) {
+					GetObjectByName('lab[1][2]').value = GetObjectByName('tar_lab_doc['+j+']').value + GetObjectByName('tar_lab_rs['+j+']').value;
+				}
+				if(j==2) {
+					GetObjectByName('lab[2][2]').value = GetObjectByName('tar_lab_doc['+j+']').value + GetObjectByName('tar_lab_rs['+j+']').value;		
+				}
+			}			
+		}		
+		if((GetObjectByName('mmid[9]').checked)&&(i==9))
+		{
+			if(r.length==0)
+				GetObjectByName('mmid[9]').checked=false;
+			for(j=0;j<r.length;j++)
+			{	
+				if(!checkBlankAndNumber(GetObjectByName('tar_rad_doc['+j+']')))	return false;
+				if(!checkBlankAndNumber(GetObjectByName('tar_rad_rs['+j+']')))	return false;
+				trf=trf+parseFloat(GetObjectByName('tar_rad_doc['+j+']').value);
+				trf=trf+parseFloat(GetObjectByName('tar_rad_rs['+j+']').value);	
+				GetObjectByName('tar_rad['+j+']').value = parseFloat(GetObjectByName('tar_rad_doc['+j+']').value) + parseFloat(GetObjectByName('tar_rad_rs['+j+']').value);					
+				
+				if(j==0) {
+					GetObjectByName('rad[0][2]').value = GetObjectByName('tar_rad_doc['+j+']').value + GetObjectByName('tar_rad_rs['+j+']').value;			
+				}
+				if(j==1) {
+					GetObjectByName('rad[1][2]').value = GetObjectByName('tar_rad_doc['+j+']').value + GetObjectByName('tar_rad_rs['+j+']').value;		
+				}
+				if(j==2) {
+					GetObjectByName('rad[2][2]').value = GetObjectByName('tar_rad_doc['+j+']').value + GetObjectByName('tar_rad_rs['+j+']').value;							
+				}
+			}			
+		}		
+		if((GetObjectByName('mmid[0]').checked)&&(i==0))
+		{
+			if(o.length==0)
+				GetObjectByName('mmid[0]').checked=false;
+			for(j=0;j<o.length;j++)
+			{					
+				if(!checkBlankAndNumber(GetObjectByName('tar_obg_doc['+j+']')))	return false;
+				if(!checkBlankAndNumber(GetObjectByName('tar_obg_rs['+j+']')))	return false;
+				
+				trf=trf+parseFloat(GetObjectByName('tar_obg_doc['+j+']').value);
+				trf=trf+parseFloat(GetObjectByName('tar_obg_rs['+j+']').value);	
+				GetObjectByName('tar_obg['+j+']').value = parseFloat(GetObjectByName('tar_obg_doc['+j+']').value) + parseFloat(GetObjectByName('tar_obg_rs['+j+']').value);
+				if(j==0)
+				{						
+					GetObjectByName('obg[0][2]').value = GetObjectByName('tar_obg_doc['+j+']').value + GetObjectByName('tar_obg_rs['+j+']').value;				
+				}
+				if(j==1)
+				{
+					GetObjectByName('obg[1][2]').value = GetObjectByName('tar_obg_doc['+j+']').value + GetObjectByName('tar_obg_rs['+j+']').value;				
+				}
+				if(j==2)
+				{
+					GetObjectByName('obg[2][2]').value = GetObjectByName('tar_obg_doc['+j+']').value + GetObjectByName('tar_obg_rs['+j+']').value;
+				}
+								
+			}			
+		}				
+	}	
+	
+	<!--frm.subtot.value=tot;	-->
+	frm.total.value=trf;		
+	<!--subtot.innerHTML="Rp. "+tot+",00&nbsp;&nbsp;";-->
+	totall.innerHTML="<b>Rp. "+trf+"</b>";	
+}
+</script>
+<!--<body onLoad="tarif();">-->
+<body>
+<h1>
+<img src="images/data_medis.gif" width="16" align="absmiddle"> 
+Medical Check Up</h1>
+
+<form name="frm" id="frm" method="post" action="?mod=mcu&cmd=act_paket_mcu&mpid={vmpid}&{SID}" onSubmit="if(!checkBlank(frm.nama)) return false;if(frm.total.value<=0){alert('Pilihlah Module');return false;}">
+<input name="mpid" type="hidden" value="{vmpid}">
+<!--<input name="subtot" type="hidden" value="{vsubtot}">-->
+<input name="total" type="hidden" value="{vsubtot}">
+<input name="tipe" type="hidden" value="{vtipe}">
+  <table width="100%"    >
+    <tr> 
+      <td colspan="5" class="group label">{Paket_MCU}</td>
+    </tr>
+    <tr> 
+      <td colspan="2" class="label">&nbsp;{Nama_Paket}</td>
+      <td width="85%" colspan="3"><input name="nama" type="text"  value="{package_name}" size="120" width="150%"></td>
+    </tr>
+		<tr> 
+      <td colspan="2" class="label">&nbsp;{COA}</td>
+      <td width="85%" colspan="3">{cbcoa}</td>
+		</tr>
+	<tr> 
+      <td colspan="2" class="label">&nbsp;{COA_COST}</td>
+      <td width="85%" colspan="3">{cbcoa_cost}</td>
+		</tr>
+  </table>
+  <table width="100%">
+    <tr> 
+      <td colspan="8" class="group label">{Modul_MedicalCheckUp}</td>
+    </tr>
+    <tr> 
+      <th width="3%" >&nbsp;</th>
+      <th>{Nama}</th>
+      <th width="13%" >{Tarif_Dasar}</th>
+      <th width="13%" >{Harga}</th>
+      <th width="13%"  style="display:">{Doctor Fee}</th>
+      <th width="13%" >Hospital Share</th>
+      <th>{Keterangan}</th>
+  </tr>
+    	<!-- BEGIN DYNAMIC BLOCK: row -->
+	<tr> 
+	<!-- td><input type="checkbox" name="mmid[{VIN}]" value="{VMID}" onClick="{VON}"></td !-->
+      		<td>{CHECK}</td>
+      		<td style="white-space:nowrap">{VNM}<br>
+     		  <br> <div id="ket{VIN}" style="white-space:nowrap;"></div></td>
+	  			<td align="right" style="white-space:nowrap">
+						<div id="hrg{VIN}" style="white-space:nowrap">{VTRF}&nbsp;&nbsp;</div>
+        		<br><div id="keta{VIN}" style="white-space:nowrap"></div>          </td>
+      		<td>{VHRG}<br><div id="ketb{VIN}"></div>			</td>
+      		<td style="display:;white-space:nowrap">{VHRG_DOC}<br><div id="ketc{VIN}"></div></td>
+      		<td>{VHRG_HOS}<br><div id="ketd{VIN}" style="white-space:nowrap"></div></td>
+      		<td>{VKET}</td>
+   	</tr>     	
+    	<!-- END DYNAMIC BLOCK: row -->    	
+    	<!-- BEGIN DYNAMIC BLOCK: row2 -->
+    	{DATA2}    	
+    	<!-- END DYNAMIC BLOCK: row2 -->    	
+    	<!-- BEGIN DYNAMIC BLOCK: row1 -->
+    	{DATA}    	
+    	<!-- END DYNAMIC BLOCK: row1 -->    	
+    <tr>
+      <td colspan="3" class="label">&nbsp;Total :&nbsp;&nbsp;&nbsp;        </td>
+      <td class="label">
+	  <!--<div id="subtot">Rp. 0,00&nbsp;&nbsp;</div>-->	<div id="totall">Rp. 0&nbsp;&nbsp;</div>  </td>
+      <td colspan="4" align="right" class="label">        
+	  		<div id="hrg0" style="display:none;">Rp. 0&nbsp;&nbsp;</div></td>
+    </tr>
+  </table>
+  <input type="submit" name="Submit" value="{Simpan}" >
+  <input name="button" type="button"  onClick="window.close();" value="{Tutup}">
+</form>
+</body>
+<script language="javascript">
+	started = true;
+	tarif();
+</script>
+<!-- start mcu_paket_form_edit.html-->

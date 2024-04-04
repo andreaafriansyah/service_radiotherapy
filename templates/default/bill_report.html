@@ -1,0 +1,60 @@
+<!-- start bill_report.html -->
+<h1>Download Bill Patient</h1>
+<form method="post" action="?mod=bill_report&mode=download&{SID}" style="width: 850px;" class="centered">
+<table width="100%">
+	<tr>
+    	<td width="10%" class="label">Patient Type</td>
+        <td>
+        <select name="patient_type"  >
+            <option value="InPatient" {InPatient}>In Patient</option>
+            <option value="OutPatient" {OutPatient}>Out Patient</option>
+        </select>
+        </td>
+		<td width="10%" class="label">Bill Type</td>
+        <td>
+        <select name="bill_type"  >
+            <option value="Detail" {Detail}>Detail</option>
+            <option value="Header" {Header}>Header</option>
+        </select>
+        </td>
+        <td width="10%" class="label">
+		Perioda
+		</td>
+        <td>
+<select name="d" >
+          {D}
+        
+        </select>
+          /
+          <select name="m" >
+            {M}
+        
+          </select>
+          /
+          <select name="y" >
+            {Y}
+        
+          </select>
+          &nbsp; 
+          To  &nbsp;
+                <select name="d2" >
+                  {D2}
+        
+                </select>
+          /
+          <select name="m2" >
+            {M2}
+        
+          </select>
+          /
+          <select name="y2" >
+            {Y2}
+        
+          </select>
+          </td>
+</table>          
+<input type=submit value="Download CSV">
+</form>
+
+
+<!-- end bill_report.html -->

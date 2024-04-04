@@ -1,0 +1,85 @@
+<!-- START : report_discharge_per_penjamin.html -->
+
+<script language="javascript">
+    function loadSearch (f) {
+        f.action = '?mod={mod}&cmd=report_discharge_per_penjamin&aksi=act';
+        f.submit();
+    }
+
+    function saveToExcel (f)
+    {
+        // $link = "print.php?mod=laboratory_pemeriksaan_excel";
+        $link = "print.php?mod=report_discharge&cmd=report_discharge_per_penjamin";
+        $link += "&d="+f.d.value;
+        $link += "&m="+f.m.value;
+        $link += "&y="+f.y.value;
+        $link += "&d2="+f.d2.value;
+        $link += "&m2="+f.m2.value;
+        $link += "&y2="+f.y2.value;
+	// $link += "&lpid="+f.lpid.value;
+        // $link += "&ifirm_id="+f.ifirm_id.value;
+        $link += "&type_report="+f.type_report.value;
+        $link += "&exc=t";
+        $link += "&aksi=act";
+
+        window.location.replace($link);
+    }
+
+    $(document).ready(function(){
+        // if('{MM}' > 0){
+        //     for(var x = 1; x <= 12; x++){
+        //         if(x != '{MM}') $(".id_tr_"+x).html('');
+        //     }
+        // }
+    });
+</script>
+<style>
+    #datesel select { float: left; width: 10%; }
+    #datesel select:nth-child(3),#datesel select:nth-child(7) { width: 20%; }
+    #datesel select:nth-child(4),#datesel select:nth-child(8) { width: 12%; }
+</style>
+<div class="general-container">
+
+    <!-- BEGIN DYNAMIC BLOCK: XLSHIDE -->
+    <form action="?mod={mod}&cmd=report_discharge_per_penjamin&aksi=act" method="post" name="tampil" enctype="multipart/form-data" class="forms">
+        <header>{{REKAPITULASI PASIEN RAWAT INAP (PASIEN KELUAR) BERDASARKAN JAMINAN PEMBAYARAN}}</header>
+        <div class="padding-10 form-bg">
+            <fieldset class="hlf">
+                <div id="datesel">
+                    <label class="float-fix">{Periode}</label>
+                    <div style="display:none;">{AWAL} <span class="float" style="width: 8%; text-align: center;">{s/d}</span></div> 
+                    {AKHIR}
+                </div>
+            </fieldset>
+            <fieldset class="fth" style="display:none;">
+                <div>
+                    <label>{{Type Report}}</label>
+                    {CB_TYPE_REPORT}
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+           {EXCEL} {TAMPIL} 
+        </footer>
+    </form>
+    <!-- END DYNAMIC BLOCK: XLSHIDE -->
+
+    <table width="100%" class="typ1 strp">
+        <thead>
+            <tr align="center">
+                <th width="20" height="18" nowrap="nowrap" rowspan="2">{{Bulan}}</th>
+                <th rowspan="2">{{Penjamin}}</th>
+                <th colspan="{VCOLS}" style="text-align:center;">{{Jumlah Pasien Per Kelas}}</th>
+            </tr>
+            <tr>
+                {TH}
+            </tr>
+        </thead>
+        <tbody>
+            {TD}
+        </tbody>
+    </table>
+
+</div>
+
+<!-- END : report_discharge_per_penjamin.html -->

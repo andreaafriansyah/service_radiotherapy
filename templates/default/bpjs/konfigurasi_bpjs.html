@@ -1,0 +1,259 @@
+<!-- begin:apotek_online_mapping_konfigurasi.html -->
+<div class="general-container">
+	<form id="form" class="forms" action="?mod=verifikasi_bpjs_new&cmd=save_konfigurasi&tipe={tipe}" method="POST" style="width:100%;">
+  		<header>Konfigurasi Bridging BPJS {judul}</header>
+  		<div class="form-bg padding-10">
+            <table width="100%" class="typ1 strp">
+                <tr style="display:{}">
+                    <td class="label" width="20%">User ID BPJS</td>
+                    <td>
+                        <input type="text" style="width:100%" name="user_bpjs" id="user_bpjs" value="{user_bpjs}" class="ipt">
+                    </td>
+                </tr>
+                <tr style="display:{}">
+                    <td class="label" width="20%">Pass ID BPJS</td>
+                    <td>
+                        <input type="text" style="width:100%" name="pass_bpjs" id="pass_bpjs" value="{pass_bpjs}" class="ipt">
+                    </td>
+                </tr>
+                <!-- VCLAIM -->
+                <tr style="display:{disp_vclaim}">
+                    <td class="label" width="20%">Secret Key BPJS</td>
+                    <td>
+                        <input type="text" style="width:100%" name="user_key_bpjs" id="user_key_bpjs" value="{user_key_bpjs}" class="ipt">
+                    </td>
+                </tr>
+                <tr style="display:{disp_vclaim}">
+                    <td class="label" width="20%">Metode Pencarian SKDP Verifikasi SEP BPJS</td>
+                    <td>
+                        <input type="text" style="width:100%" name="metode_cari_rk_bpjs" id="metode_cari_rk_bpjs" value="{metode_cari_rk_bpjs}" class="ipt">
+                    </td>
+                </tr>
+                <tr style="display:{disp_vclaim}">
+                    <td class="label" width="20%">Url SEP BPJS (Update)</td>
+                    <td>
+                        <input type="text" style="width:100%" name="link_sep_update" id="link_sep_update" value="{link_sep_update}" class="ipt">
+                    </td>
+                </tr>
+                <tr style="display:{disp_vclaim}">
+                    <td class="label" width="20%">Url SEP BPJS</td>
+                    <td>
+                        <input type="text" style="width:100%" name="link_sep" id="link_sep" value="{link_sep}" class="ipt">
+                    </td>
+                </tr>
+                <tr style="display:{disp_vclaim}">
+                    <td class="label" width="20%">Url BPJS Test Connection</td>
+                    <td>
+                        <input type="text" style="width:100%" name="link_bpjs_test_connection" id="link_bpjs_test_connection" value="{link_bpjs_test_connection}" class="ipt">
+                    </td>
+                </tr>
+                <tr style="display:{disp_vclaim}">
+                    <td class="label" width="20%">Url BPJS</td>
+                    <td>
+                        <input type="text" style="width:100%" name="link_bpjs" id="link_bpjs" value="{link_bpjs}" class="ipt">
+                    </td>
+                </tr>
+                <tr style="display:{disp_vclaim}">
+                    <td class="label" width="20%">PPK Rujukan BPJS</td>
+                    <td>
+                        <input type="text" style="width:100%" name="ppk_rujukan_bpjs" id="ppk_rujukan_bpjs" value="{ppk_rujukan_bpjs}" class="ipt">
+                    </td>
+                </tr>
+                <tr style="display:{disp_vclaim}">
+                    <td class="label" width="20%">PPK Pelayanan BPJS</td>
+                    <td>
+                        <input type="text" style="width:100%" name="ppk_pelayanan_bpjs" id="ppk_pelayanan_bpjs" value="{ppk_pelayanan_bpjs}" class="ipt">
+                    </td>
+                </tr>
+                <tr style="display:{disp_vclaim}">
+                    <td class="label" width="20%">Gunakan Konsep Auto SEP pada pendaftaran poli ? (0 / 1 / 2)</td>
+                    <td>
+                        <input type="text" style="width:100%" name="is_use_auto_sep" id="is_use_auto_sep" value="{is_use_auto_sep}" class="ipt">
+                    </td>
+                </tr>
+                <tr style="display:{disp_vclaim}">
+                    <td class="label" width="20%">Otomatis Pembuatan SKDP pada proses Auto SEP dan KiosK (Saat tidak ditemukan SKDP untuk Pasien Kontrol dan Pasca Ranap)</td>
+                    <td>
+                        <input type="text" style="width:100%" name="is_use_auto_skdp" id="is_use_auto_skdp" value="{is_use_auto_skdp}" class="ipt">
+                    </td>
+                </tr>
+                <!-- B: new_ui_vclaim -->
+                <tr style="display:{disp_vclaim}">
+                    <td class="label" width="20%">Gunakan UI Verifikasi BPJS yang baru</td>
+                    <td>
+                        <input type="text" style="width:100%" name="is_use_new_bpjs_ui" id="is_use_new_bpjs_ui" value="{is_use_new_bpjs_ui}" class="ipt">
+                    </td>
+                </tr>
+                <!-- E: new_ui_vclaim -->
+
+                <!-- VCLAIM -->
+
+                <!-- aplicare -->
+                <tr style="display:{disp_apli}">
+                    <td class="label" width="20%">Link BPJS ( APPLICARES )</td>
+                    <td>
+                        <input type="text" style="width:100%" name="bpjs_applicare_link" id="bpjs_applicare_link" value="{bpjs_applicare_link}" class="ipt">
+                    </td>
+                </tr>
+                <!-- aplicare -->
+
+                <!-- EKLAIM -->
+                <tr style="display:{disp_eklaim}">
+                    <td class="label" width="20%">Apakah Menggunakan Settingan Komponen Tarif E-Klaim ?</td>
+                    <td>
+                        <input type="text" style="width:100%" name="use_config_eklaim" id="use_config_eklaim" value="{use_config_eklaim}" class="ipt">
+                    </td>
+                </tr>
+                <tr style="display:{disp_eklaim}">
+                    <td class="label" width="20%">Encryption Key E KLAIM</td>
+                    <td>
+                        <input type="text" style="width:100%" name="eclaim_encrypt" id="eclaim_encrypt" value="{eclaim_encrypt}" class="ipt">
+                    </td>
+                </tr>
+                <tr style="display:{disp_eklaim}">
+                    <td class="label" width="20%">Url EKLAIM</td>
+                    <td>
+                        <input type="text" style="width:100%" name="link_eclaim" id="link_eclaim" value="{link_eclaim}" class="ipt">
+                    </td>
+                </tr>
+                <!-- EKLAIM -->
+
+                <!-- MJKN -->
+                <tr style="display:{disp_mjkn}">
+                    <td class="label" width="20%">Flagging Pengiriman Data JKN Mobile Berdasarkan TaskID</td>
+                    <td>
+                        <input type="text" style="width:100%" name="pengiriman_taskid_jkn" id="pengiriman_taskid_jkn" value="{pengiriman_taskid_jkn}" class="ipt">
+                    </td>
+                </tr>
+                <tr style="display:{disp_mjkn}">
+                    <td class="label" width="20%">Flagging Pengiriman Data JKN Mobile Untuk Pasien Non-JKN</td>
+                    <td>
+                        <input type="text" style="width:100%" name="pengiriman_taskid_non_jkn" id="pengiriman_taskid_non_jkn" value="{pengiriman_taskid_non_jkn}" class="ipt">
+                    </td>
+                </tr>
+                <tr style="display:{disp_mjkn}">
+                    <td class="label" width="20%">[JKN - Admin Only] Base URL Cloud JKN Mobile</td>
+                    <td>
+                        <input type="text" style="width:100%" name="base_url_cloud_jkn_mobile" id="base_url_cloud_jkn_mobile" value="{base_url_cloud_jkn_mobile}" class="ipt">
+                    </td>
+                </tr>
+                <tr style="display:{disp_mjkn}">
+                    <td class="label" width="20%">[JKN - Admin Only] Password Untuk Cloud JKN Mobile</td>
+                    <td>
+                        <input type="text" style="width:100%" name="password_jkn_mobile_cloud" id="password_jkn_mobile_cloud" value="{password_jkn_mobile_cloud}" class="ipt">
+                    </td>
+                </tr>
+                <tr style="display:{disp_mjkn}">
+                    <td class="label" width="20%">[JKN - Admin Only] Username Untuk Cloud JKN Mobile</td>
+                    <td>
+                        <input type="text" style="width:100%" name="username_jkn_mobile_cloud" id="username_jkn_mobile_cloud" value="{username_jkn_mobile_cloud}" class="ipt">
+                    </td>
+                </tr>
+                <tr style="display:{disp_mjkn}">
+                    <td class="label" width="20%">[JKN] Apakah Menggunakan JKN Mobile ?</td>
+                    <td>
+                        <input type="text" style="width:100%" name="is_use_jkn_mobile" id="is_use_jkn_mobile" value="{is_use_jkn_mobile}" class="ipt">
+                    </td>
+                </tr>
+                <tr style="display:{disp_mjkn}">
+                    <td class="label" width="20%">Link Jkn V2.1</td>
+                    <td>
+                        <input type="text" style="width:100%" name="link_jkn_bpjs" id="link_jkn_bpjs" value="{link_jkn_bpjs}" class="ipt">
+                    </td>
+                </tr>
+                <tr style="display:{disp_mjkn}">
+                    <td class="label" width="20%">Pass Id Jkn V2.1</td>
+                    <td>
+                        <input type="text" style="width:100%" name="pass_jkn_bpjs" id="pass_jkn_bpjs" value="{pass_jkn_bpjs}" class="ipt">
+                    </td>
+                </tr>
+                <tr style="display:{disp_mjkn}">
+                    <td class="label" width="20%">User Id Jkn V2.1</td>
+                    <td>
+                        <input type="text" style="width:100%" name="user_jkn_bpjs" id="user_jkn_bpjs" value="{user_jkn_bpjs}" class="ipt">
+                    </td>
+                </tr>
+                <tr style="display:{disp_mjkn}">
+                    <td class="label" width="20%">User Key JKN Mobile V2.1</td>
+                    <td>
+                        <input type="text" style="width:100%" name="user_key_jkn" id="user_key_jkn" value="{user_key_jkn}" class="ipt">
+                    </td>
+                </tr>
+                <tr style="display:{disp_mjkn}">
+                    <td class="label" width="20%">User Key JKN Mobile V2.1</td>
+                    <td>
+                        <input type="text" style="width:100%" name="user_key_jkn" id="user_key_jkn" value="{user_key_jkn}" class="ipt">
+                    </td>
+                </tr>
+                <tr style="display:{disp_mjkn}">
+                    <td class="label" width="20%">[JKN] Konsep Pengiriman Tambah Antrean JKN Mobile</td>
+                    <td>
+                        <input type="text" style="width:100%" name="is_use_jkn_validate" id="is_use_jkn_validate" value="{is_use_jkn_validate}" class="ipt">
+                    </td>
+                </tr>
+                <tr style="display:{disp_mjkn}">
+                    <td class="label" width="20%">Proses Rencana Kontrol BPJS dibuat Auto Perjanjian dan Tambah Antrean JKN ?</td>
+                    <td>
+                        <input type="text" style="width:100%" name="is_use_rk_app_jkn" id="is_use_rk_app_jkn" value="{is_use_rk_app_jkn}" class="ipt">
+                    </td>
+                </tr>
+								<!-- B: icare_jkn -->
+                <tr style="display:{disp_mjkn}">
+                    <td class="label" width="20%">Link iCare JKN</td>
+                    <td>
+                        <input type="text" style="width:100%" name="link_icare_jkn_bpjs" id="link_icare_jkn_bpjs" value="{link_icare_jkn_bpjs}" class="ipt">
+                    </td>
+                </tr>
+								<!-- E: icare_jkn -->
+                <tr style="display:{disp_mjkn}">
+                    <td class="label" width="20%">Gunakan fitur edit identitas kiosK BPJS ?</td>
+                    <td>
+                        <input type="text" style="width:100%" name="edit_identitas_bpjs_kiosk" id="edit_identitas_bpjs_kiosk" value="{edit_identitas_bpjs_kiosk}" class="ipt">
+                    </td>
+                </tr>
+                <!-- MJKN -->
+            </table>
+  		</div>
+  		<footer>
+            <label style="float: left; border: 2px solid #205E61; background: #AAE3E2; padding: 3px; color: #205E61; font-weight: bold;border-radius: 5px; display: {disp_vclaim};">
+                Versi 
+                <input type="text" name="versi_vclaim" id="versi_vclaim" value="{versi_vclaim}" style="margin-left :10px;background-color: DEFCF9; border:1px solid #3F979B;border-radius: 5px;">
+            </label>
+            <label style="float: left; border: 2px solid #205E61; background: #AAE3E2; padding: 3px; color: #205E61; font-weight: bold;border-radius: 5px; display: {disp_eklaim};">
+                Versi 
+                <input type="text" name="versi_eclaim" id="versi_eclaim" value="{versi_eclaim}" style="margin-left :10px;background-color: DEFCF9; border:1px solid #3F979B;border-radius: 5px;">
+            </label>
+            <label style="float: left; border: 2px solid #205E61; background: #AAE3E2; padding: 3px; color: #205E61; font-weight: bold;border-radius: 5px; display: {disp_apli};">
+                Versi 
+                <input type="text" name="versi_apli" id="versi_apli" value="{versi_apli}" style="margin-left :10px;background-color: DEFCF9; border:1px solid #3F979B;border-radius: 5px;">
+            </label>
+            <label style="float: left; border: 2px solid #205E61; background: #AAE3E2; padding: 3px; color: #205E61; font-weight: bold;border-radius: 5px; display: {disp_mjkn};">
+                Versi 
+                <input type="text" name="versi_mjkn" id="versi_mjkn" value="{versi_mjkn}" style="margin-left :10px;background-color: DEFCF9; border:1px solid #3F979B;border-radius: 5px;">
+            </label>
+            <input id="btn-edit" name="tampil" class="btn btn-default btn-small" type="button" value="Edit Konfigurasi"/>
+            <input id="btn-batal" style="display: none;" name="tampil" class="btn btn-default btn-small" type="button" value="Batal"/>
+            <input id="btn-lihat" name="tampil" class="btn btn-primary btn-small" type="submit" value="Simpan"/>
+        </footer>
+  	</form>
+</div>
+<script type="text/javascript">
+    $('.ipt').attr('readonly', true);
+
+    $( "#btn-edit" ).on( "click", function() {
+        $('.ipt').each(function(i, obj) {
+            $(this).attr('readonly', false);
+        });
+        $("#btn-batal").show();
+        $("#btn-edit").hide();
+    });
+
+     $( "#btn-batal" ).on( "click", function() {
+        $('.ipt').each(function(i, obj) {
+            $(this).attr('readonly', true);
+        });
+        $("#btn-batal").hide();
+        $("#btn-edit").show();
+    });
+</script>
+<!-- end:apotek_online_mapping_konfigurasi.html -->

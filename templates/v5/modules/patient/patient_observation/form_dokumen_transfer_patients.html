@@ -1,0 +1,1029 @@
+<style type="text/css">
+	.fb-render
+	{
+		margin: auto;
+		max-width: 1280px;
+	}
+
+	fieldset { border-top: none !important; }
+    table tr td { border-top: none !important; }
+    .biru { background: #A9C1FA; font-weight: bold; vertical-align: middle !important; text-transform: uppercase; }
+    .tengah { vertical-align: middle !important; }
+</style>
+
+<div class="row">
+	<section id="widget-grid">
+		<div class="col-sm-12" style="margin: 10px 0;">
+			<div class="col-xs-12 col-sm-2 no-padding">
+				<div class="side-nav no-padding">
+					{NAV}
+				</div>
+			</div>
+
+			<!-- NEW COL START -->
+			<div class="col-xs-12 col-sm-10">
+				{PROFILE_HEADER}
+
+				<div class="row">
+					<div class="col-xs-12 col-sm-12 col-lg12"></div>
+				</div>
+
+				<section id="widget-grid">
+					<!-- row -->
+					<div class="row">
+						<div class="col-xs-12 col-sm-12 col-md-12 col-lg-12">
+							<div id="myTabContent1" class="tab-content clear">
+								<!-- Upload Dokumen -->
+								<div class="tab-pane fade in active" id="Upl">
+									<ul class="reslist" id="idUpl">
+										<div class="jarviswidget clear" id="wid-id-0">
+											<header>
+												<span class="widget-icon"><i class="fa fa-user"></i></span>
+												<h2>{{TRANSFER PASIEN}}</h2>
+											</header>
+
+											<div id="fb" class="fb-render">
+												<div class="row padding-10">
+												    <div class="jarviswidget jarviswidget-color-blueDark" id="wid-id-0" data-widget-editbutton="false">
+												        <header>
+												            <h2></h2>
+												        </header>
+
+												        <div class="widget-body">
+												            <form class="smart-form" id="FormTransferPatients">
+												                <fieldset>
+												                    <div class="row">
+												                        <section class="col col-2">
+												                            <label class="label">Tanggal Pindah</label>
+												                            <label class="input">
+												                                <i class="icon-append fa fa-calendar"></i>
+												                                <input type="text" myid="check_cara" name="tgl_pindah" id="tgl_pindah" class="datepicker input-sm" data-dateformat="dd-mm-yy" readonly="" />
+												                            </label>
+												                        </section>
+
+												                        <section class="col col-2">
+												                            <label class="label">Jam Pindah</label>
+												                            <label class="input">
+												                                <i class="icon-append fa fa-clock-o"></i>
+												                                <input type="text" myid="check_cara" name="jam_pindah" id="jam_pindah" class="timepicker" readonly="" />
+												                            </label>
+												                        </section>
+
+												                        <section class="col col-6">
+												                            <label class="label">Ke Ruang Tujuan</label>
+												                            <label class="input">
+												                                <input type="text" myid="check_cara" name="ruang_rs_tujuan" id="ruang_rs_tujuan" />
+												                            </label>
+												                        </section>
+												                    </div>
+
+												                    <div class="row">
+												                        <section class="col col-4">
+												                            <label class="label">Alasan Transfer</label>
+												                            <label class="input">
+												                                <input type="text" myid="check_cara" name="alasan_transfer" id="alasan_transfer" />
+												                            </label>
+												                        </section>
+
+												                        <section class="col col-8">
+												                            <label class="label">Atas Permintaan</label>
+												                            <div class="row">
+												                                <div class="col col-6">
+												                                    <div class="inline-group">
+												                                        <label class="radio">
+												                                            <input type="radio" myid="check_cara" name="atas_permintaan" value="dokter" onchange="showText(1, this);" />
+												                                            <i></i>Dokter
+												                                        </label>
+
+												                                        <label class="radio">
+												                                            <input type="radio" myid="check_cara" name="atas_permintaan" value="pasien_keluarga" onchange="showText(1, this);" />
+												                                            <i></i>Pasien / Keluarga
+												                                        </label>
+
+												                                        <label class="radio">
+												                                            <input type="radio" myid="check_cara" name="atas_permintaan" value="lainnya" onchange="showText(1, this);" />
+												                                            <i></i>Lainnya
+												                                        </label>
+												                                    </div>
+												                                </div>
+
+												                                <div class="col col-6">
+												                                    <label class="input">
+												                                        <input type="text" myid="check_cara" name="atas_permintaan_lain_txt" id="atas_permintaan_lain_txt" />
+												                                    </label>
+												                                </div>
+												                            </div>
+												                        </section>
+												                    </div>
+
+												                    <section>
+												                        <label class="label">Riwayat Alergi</label>
+												                            <div class="row">
+												                                <div class="col col-3">
+												                                    <div class="inline-group">
+												                                        <label class="radio">
+												                                            <input type="radio" myid="check_cara" name="riwayat_alergi" value="f" onchange="showText(2, this);" />
+												                                            <i></i>Tidak
+												                                        </label>
+
+												                                        <label class="radio">
+												                                            <input type="radio" myid="check_cara" name="riwayat_alergi" value="t" onchange="showText(2, this);" />
+												                                            <i></i>Ya, Sebutkan
+												                                        </label>
+												                                    </div>
+												                                </div>
+
+												                                <div class="col col-9">
+												                                    <label class="input">
+												                                        <input type="text" myid="check_cara" name="riwayat_alergi_ya_txt" id="riwayat_alergi_ya_txt" />
+												                                    </label>
+												                                </div>
+												                            </div>
+												                    </section>
+
+												                    <section>
+												                        <label class="label">Asesmen Pre Transfer</label>
+												                        <label class="textarea">
+												                            <textarea type="textarea" myid="check_cara" name="asesmen_pre_transfer" id="asesmen_pre_transfer" rows="3" class="custom-scroll"></textarea>
+												                        </label>
+												                    </section>
+
+												                    <div class="row">
+												                        <section class="col col-4">
+												                            <label class="label">
+												                                Keadaan Umum
+
+												                                <a id="SelectTTV" class="btn btn-default btn-sm" data-index="1">
+												                                    <i class="fa fa-edit"></i>
+												                                    Pilih TTV
+												                                </a>
+												                            </label>
+												                            <div class="inline-group">
+												                                <label class="radio">
+												                                    <input type="radio" myid="check_cara" name="keadaan_umum" value="baik" />
+												                                    <i></i>Baik
+												                                </label>
+
+												                                <label class="radio">
+												                                    <input type="radio" myid="check_cara" name="keadaan_umum" value="sedang" />
+												                                    <i></i>Sedang
+												                                </label>
+
+												                                <label class="radio">
+												                                    <input type="radio" myid="check_cara" name="keadaan_umum" value="lemah" />
+												                                    <i></i>Lemah
+												                                </label>
+												                            </div>
+												                        </section>
+
+												                        <section class="col col-8">
+												                            <table class="table">
+												                                <tr>
+												                                    <td>
+												                                        <div class="row">
+												                                            <div class="col col-6">Tinggi Badan</div>
+
+												                                            <div class="col col-4">
+												                                                <label class="input">
+												                                                    <input type="text"myid="check_cara" name="tinggi_badan1" id="tinggi_badan1" />
+												                                                </label>
+												                                            </div>
+
+												                                            <i></i>cm
+												                                        </div>
+												                                    </td>
+												                                    <td>
+												                                        <div class="row">
+												                                            <div class="col col-6">Berat Badan</div>
+
+												                                            <div class="col col-4">
+												                                                <label class="input">
+												                                                    <input type="text"myid="check_cara" name="berat_badan1" id="berat_badan1" />
+												                                                </label>
+												                                            </div>
+
+												                                            <i></i>kg
+												                                        </div>
+												                                    </td>
+												                                    <td>
+												                                        <div class="row">
+												                                            <div class="col col-5">Nadi</div>
+
+												                                            <div class="col col-4">
+												                                                <label class="input">
+												                                                    <input type="text" myid="check_cara" name="nadi1" id="nadi1" />
+												                                                </label>
+												                                            </div>
+
+												                                            <i></i>X / menit
+												                                        </div>
+												                                    </td>
+												                                </tr>
+												                                <tr>
+												                                    <td>
+												                                        <div class="row">
+												                                            <div class="col col-6">Tekanan Darah</div>
+
+												                                            <div class="col col-4">
+												                                                <label class="input">
+												                                                    <input type="text" myid="check_cara" name="tekanan_darah1" id="tekanan_darah1" />
+												                                                </label>
+												                                            </div>
+
+												                                            <i></i>mmHg
+												                                        </div>
+												                                    </td>
+												                                    <td>
+												                                        <div class="row">
+												                                            <div class="col col-6">Suhu</div>
+
+												                                            <div class="col col-4">
+												                                                <label class="input">
+												                                                    <input type="text" myid="check_cara" name="suhu1" id="suhu1" />
+												                                                </label>
+												                                            </div>
+
+												                                            <i></i>&deg;C
+												                                        </div>
+												                                    </td>
+												                                    <td>
+												                                        <div class="row">
+												                                            <div class="col col-5">Pernafasan</div>
+
+												                                            <div class="col col-4">
+												                                                <label class="input">
+												                                                    <input type="text" myid="check_cara" name="pernafasan1" id="pernafasan1" />
+												                                                </label>
+												                                            </div>
+
+												                                            <i></i>X / menit
+												                                        </div>
+												                                    </td>
+												                                </tr>
+												                            </table>
+												                        </section>
+												                    </div>
+
+												                    <div class="row">
+												                        <section class="col col-3">
+												                            <label class="label">Khusus Pasien Maternitas</label>
+												                        </section>
+
+												                        <section class="col col-6">
+												                            <label class="label">Pendarahan</label>
+												                            <div class="inline-group">
+												                                <label class="radio">
+												                                    <input type="radio" myid="check_cara" name="pendarahan" value="t" />
+												                                    <i></i>Ya
+												                                </label>
+
+												                                <label class="radio">
+												                                    <input type="radio" myid="check_cara" name="pendarahan" value="f" />
+												                                    <i></i>Tidak
+												                                </label>
+												                            </div>
+												                        </section>
+
+												                        <section class="col col-3">
+												                            <label class="label">Kontraksi Uterus</label>
+												                            <label class="input">
+												                                <input type="text" myid="check_cara" name="kontraksi_uterus" id="kontraksi_uterus" />
+												                            </label>
+												                        </section>
+												                    </div>
+
+												                    <div class="row">
+												                        <section class="col col-3">
+												                            <label class="label">Khusus Pasien Neonatus</label>
+												                        </section>
+
+												                        <section class="col col-6">
+												                            <label class="label">Cacat Bawaan</label>
+												                            <div class="row">
+												                                <div class="col col-4">
+												                                    <div class="inline-group">
+												                                        <label class="radio">
+														                                    <input type="radio" myid="check_cara" name="cacat_bawaan" value="f" onchange="showText(7, this);" />
+														                                    <i></i>Tidak
+														                                </label>
+
+												                                        <label class="radio">
+														                                    <input type="radio" myid="check_cara" name="cacat_bawaan" value="t" onchange="showText(7, this);" />
+														                                    <i></i>Ya
+														                                </label>
+												                                    </div>
+												                                </div>
+
+												                                <div class="col col-8">
+												                                    <label class="input">
+												                                        <input type="text" myid="check_cara" name="cacat_bawaan_ya_txt" id="cacat_bawaan_ya_txt" />
+												                                    </label>
+												                                </div>
+												                            </div>
+												                        </section>
+
+												                        <section class="col col-3">
+												                            <label class="label">APGAR Score</label>
+												                            <label class="input">
+												                                <input type="text" myid="check_cara" name="apgar_skor" id="apgar_skor" />
+												                            </label>
+												                        </section>
+												                    </div>
+
+												                    <div class="row">
+												                        <section class="col col-3"></section>
+
+												                        <section class="col col-3">
+												                            <label class="label">Cap Kaki Bayi</label>
+												                            <div class="inline-group">
+												                                <label class="radio">
+												                                    <input type="radio" myid="check_cara" name="cap_kaki_bayi" value="t" />
+												                                    <i></i>Ya
+												                                </label>
+
+												                                <label class="radio">
+												                                    <input type="radio" myid="check_cara" name="cap_kaki_bayi" value="f" />
+												                                    <i></i>Tidak
+												                                </label>
+												                            </div>
+												                        </section>
+												                    </div>
+
+												                    <div class="row">
+												                        <section class="col col-3">
+												                            <label class="label">Pemeriksaan Penunjang</label>
+												                        </section>
+
+												                        <section class="col col-3">
+												                            <label class="checkbox">
+												                                <input type="checkbox" myid="check_cara" name="pemeriksaan_penunjang[]" id="pemeriksaan_lab" value="lab" onchange="showText(3, this);" />
+												                                <i></i>Laboratorium
+												                            </label>
+												                        </section>
+
+												                        <section class="col col-6">
+												                            <label class="textarea">
+												                                <textarea type="textarea" myid="check_cara" name="penunjang_lab" id="penunjang_lab" rows="3" class="custom-scroll"></textarea>
+												                            </label>
+												                        </section>
+												                    </div>
+
+												                    <div class="row">
+												                        <section class="col col-3">
+												                            <label class="label">&nbsp;</label>
+												                        </section>
+
+												                        <section class="col col-3">
+												                            <label class="checkbox">
+												                                <input type="checkbox" myid="check_cara" name="pemeriksaan_penunjang[]" id="pemeriksaan_rad" value="rad" onchange="showText(4, this);" />
+												                                <i></i>Radiologi
+												                            </label>
+												                        </section>
+
+												                        <section class="col col-6">
+												                            <label class="textarea">
+												                                <textarea type="textarea" myid="check_cara" name="penunjang_rad" id="penunjang_rad" rows="3" class="custom-scroll"></textarea>
+												                            </label>
+												                        </section>
+												                    </div>
+
+												                    <div class="row">
+												                        <section class="col col-3">
+												                            <label class="label">&nbsp;</label>
+												                        </section>
+
+												                        <section class="col col-3">
+												                            <label class="checkbox">
+												                                <input type="checkbox" myid="check_cara" name="pemeriksaan_penunjang[]" id="pemeriksaan_ekg" value="ekg" onchange="showText(5, this);" />
+												                                <i></i>EKG
+												                            </label>
+												                        </section>
+
+												                        <section class="col col-6">
+												                            <label class="textarea">
+												                                <textarea type="textarea" myid="check_cara" name="penunjang_ekg" id="penunjang_ekg" rows="3" class="custom-scroll"></textarea>
+												                            </label>
+												                        </section>
+												                    </div>
+
+												                    <div class="row">
+												                        <section class="col col-3">
+												                            <label class="label">&nbsp;</label>
+												                        </section>
+
+												                        <section class="col col-3">
+												                            <label class="checkbox">
+												                                <input type="checkbox" myid="check_cara" name="pemeriksaan_penunjang[]" id="pemeriksaan_lain" value="lain" onchange="showText(6, this);" />
+												                                <i></i>Lainnya
+												                            </label>
+												                        </section>
+
+												                        <section class="col col-6">
+												                            <label class="textarea">
+												                                <textarea type="textarea" myid="check_cara" name="penunjang_lain" id="penunjang_lain" rows="3" class="custom-scroll"></textarea>
+												                            </label>
+												                        </section>
+												                    </div>
+
+												                    <section>
+												                        <label class="label">Diagnosa Medik</label>
+												                        <label class="textarea">
+												                            <textarea type="textarea" myid="check_cara" name="diagnosa_medik" id="diagnosa_medik" rows="3" class="custom-scroll"></textarea>
+												                        </label>
+												                    </section>
+
+												                    <section>
+												                        <table class="table table-hover" id="tbl_alat_terpasang">
+												                            <thead>
+												                                <tr>
+												                                    <th colspan="4">Alat Yang Terpasang</th>
+												                                </tr>
+												                                <tr>
+												                                    <th class="text-center biru" width="5%">No</th>
+												                                    <th class="text-center biru" width="20%">Alat Yang Terpasang</th>
+												                                    <th class="text-center biru" width="5%">Tanggal</th>
+												                                    <th class="text-center biru" width="5%">&nbsp;</th>
+												                                </tr>
+												                            </thead>
+												                            <tbody></tbody>
+												                            <tfoot>
+												                                <tr>
+												                                    <td colspan="4">
+												                                        <a id="AddRow" class="btn btn-default btn-sm" data-type="alat_terpasang">
+												                                            <i class="fa fa-plus-square"></i>
+												                                            Tambah Baris
+												                                        </a>
+												                                    </td>
+												                                </tr>
+												                            </tfoot>
+												                        </table>
+												                    </section>
+
+												                    <section>
+												                        <table class="table table-hover" id="tbl_obat_cairan">
+												                            <thead>
+												                                <tr>
+												                                    <th colspan="4">Obat / Cairan</th>
+												                                </tr>
+												                                <tr>
+												                                    <th class="text-center biru" width="5%">No</th>
+												                                    <th class="text-center biru" width="20%">Obat / Cairan</th>
+												                                    <th class="text-center biru" width="5%">Jumlah</th>
+												                                    <th class="text-center biru" width="5%">&nbsp;</th>
+												                                </tr>
+												                            </thead>
+												                            <tbody></tbody>
+												                            <tfoot>
+												                                <tr>
+												                                    <td colspan="4">
+												                                        <a id="AddRow" class="btn btn-default btn-sm" data-type="obat_cairan">
+												                                            <i class="fa fa-plus-square"></i>
+												                                            Tambah Baris
+												                                        </a>
+												                                    </td>
+												                                </tr>
+												                            </tfoot>
+												                        </table>
+												                    </section>
+
+												                    <section>
+												                        <label class="label">Lainnya</label>
+												                        <label class="textarea">
+												                            <textarea type="textarea" myid="check_cara" name="lainnya1" id="lainnya1" rows="3" class="custom-scroll"></textarea>
+												                        </label>
+												                    </section>
+
+												                    <section>
+												                        <table class="table table-hover">
+												                            <thead>
+												                                <tr>
+												                                    <th class="text-center" colspan="3">KONDISI PROSES TRANSFER</th>
+												                                </tr>
+												                            </thead>
+												                            <tbody>
+												                                <tr>
+												                                    <td class="text-center biru" width="10%">Kondisi Umum</td>
+												                                    <td class="text-center biru" width="20%">
+												                                        Selama Transfer
+
+												                                        <a id="SelectTTV" class="btn btn-default btn-sm" data-index="2">
+												                                            <i class="fa fa-edit"></i>
+												                                            Pilih TTV
+												                                        </a>
+												                                    </td>
+												                                    <td class="text-center biru" width="20%">
+												                                        Sesudah Transfer
+
+												                                        <a id="SelectTTV" class="btn btn-default btn-sm" data-index="3">
+												                                            <i class="fa fa-edit"></i>
+												                                            Pilih TTV
+												                                        </a>
+												                                    </td>
+												                                </tr>
+												                                <tr>
+												                                    <td>Keadaan Umum</td>
+												                                    <td>
+												                                        <div class="inline-group">
+												                                            <label class="radio text-center">
+												                                                <input type="radio" myid="check_cara" name="keadaan_umum_sebelum_transfer" value="baik" />
+												                                                <i></i>Baik
+												                                            </label>
+
+												                                            <label class="radio text-center">
+												                                                <input type="radio" myid="check_cara" name="keadaan_umum_sebelum_transfer" value="sedang" />
+												                                                <i></i>Sedang
+												                                            </label>
+
+												                                            <label class="radio text-center">
+												                                                <input type="radio" myid="check_cara" name="keadaan_umum_sebelum_transfer" value="lemah" />
+												                                                <i></i>Lemah
+												                                            </label>
+												                                        </div>
+												                                    </td>
+												                                    <td>
+												                                        <div class="inline-group">
+												                                            <label class="radio">
+												                                                <input type="radio" myid="check_cara" name="keadaan_umum_sesudah_transfer" value="baik" />
+												                                                <i></i>Baik
+												                                            </label>
+
+												                                            <label class="radio">
+												                                                <input type="radio" myid="check_cara" name="keadaan_umum_sesudah_transfer" value="sedang" />
+												                                                <i></i>Sedang
+												                                            </label>
+
+												                                            <label class="radio">
+												                                                <input type="radio" myid="check_cara" name="keadaan_umum_sesudah_transfer" value="lemah" />
+												                                                <i></i>Lemah
+												                                            </label>
+												                                        </div>
+												                                    </td>
+												                                </tr>
+												                                <tr>
+												                                    <td>Vital Sign</td>
+												                                    <td>
+												                                        <div class="col col-4">Tinggi Badan</div>
+
+												                                        <div class="col col-4">
+												                                            <label class="input">
+												                                                <input type="text"myid="check_cara" name="tinggi_badan2" id="tinggi_badan2" />
+												                                            </label>
+												                                        </div>
+
+												                                        <i></i>cm
+												                                    </td>
+												                                    <td>
+												                                        <div class="col col-4">Tinggi Badan</div>
+
+												                                        <div class="col col-4">
+												                                            <label class="input">
+												                                                <input type="text"myid="check_cara" name="tinggi_badan3" id="tinggi_badan3" />
+												                                            </label>
+												                                        </div>
+
+												                                        <i></i>cm
+												                                    </td>
+												                                </tr>
+												                                <tr>
+												                                    <td>&nbsp;</td>
+												                                    <td>
+												                                        <div class="col col-4">Berat Badan</div>
+
+												                                        <div class="col col-4">
+												                                            <label class="input">
+												                                                <input type="text"myid="check_cara" name="berat_badan2" id="berat_badan2" />
+												                                            </label>
+												                                        </div>
+
+												                                        <i></i>kg
+												                                    </td>
+												                                    <td>
+												                                        <div class="col col-4">Berat Badan</div>
+
+												                                        <div class="col col-4">
+												                                            <label class="input">
+												                                                <input type="text"myid="check_cara" name="berat_badan3" id="berat_badan3" />
+												                                            </label>
+												                                        </div>
+
+												                                        <i></i>kg
+												                                    </td>
+												                                </tr>
+												                                <tr>
+												                                    <td>&nbsp;</td>
+												                                    <td>
+												                                        <div class="col col-4">Tekanan Darah</div>
+
+												                                        <div class="col col-4">
+												                                            <label class="input">
+												                                                <input type="text" myid="check_cara" name="tekanan_darah2" id="tekanan_darah2" />
+												                                            </label>
+												                                        </div>
+
+												                                        <i></i>mmHg
+												                                    </td>
+												                                    <td>
+												                                        <div class="col col-4">Tekanan Darah</div>
+
+												                                        <div class="col col-4">
+												                                            <label class="input">
+												                                                <input type="text" myid="check_cara" name="tekanan_darah3" id="tekanan_darah3" />
+												                                            </label>
+												                                        </div>
+
+												                                        <i></i>mmHg
+												                                    </td>
+												                                </tr>
+												                                <tr>
+												                                    <td>&nbsp;</td>
+												                                    <td>
+												                                        <div class="col col-4">Nadi</div>
+
+												                                        <div class="col col-4">
+												                                            <label class="input">
+												                                                <input type="text" myid="check_cara" name="nadi2" id="nadi2" />
+												                                            </label>
+												                                        </div>
+
+												                                        <i></i>X / menit
+												                                    </td>
+												                                    <td>
+												                                        <div class="col col-4">Nadi</div>
+
+												                                        <div class="col col-4">
+												                                            <label class="input">
+												                                                <input type="text" myid="check_cara" name="nadi3" id="nadi3" />
+												                                            </label>
+												                                        </div>
+
+												                                        <i></i>X / menit
+												                                    </td>
+												                                </tr>
+												                                <tr>
+												                                    <td>&nbsp;</td>
+												                                    <td>
+												                                        <div class="col col-4">Suhu</div>
+
+												                                        <div class="col col-4">
+												                                            <label class="input">
+												                                                <input type="text" myid="check_cara" name="suhu2" id="suhu2" />
+												                                            </label>
+												                                        </div>
+
+												                                        <i></i>&deg;C
+												                                    </td>
+												                                    <td>
+												                                        <div class="col col-4">Suhu</div>
+
+												                                        <div class="col col-4">
+												                                            <label class="input">
+												                                                <input type="text" myid="check_cara" name="suhu3" id="suhu3" />
+												                                            </label>
+												                                        </div>
+
+												                                        <i></i>&deg;C
+												                                    </td>
+												                                </tr>
+												                                <tr>
+												                                    <td>&nbsp;</td>
+												                                    <td>
+												                                        <div class="col col-4">Pernafasan</div>
+
+												                                        <div class="col col-4">
+												                                            <label class="input">
+												                                                <input type="text" myid="check_cara" name="pernafasan2" id="pernafasan2" />
+												                                            </label>
+												                                        </div>
+
+												                                        <i></i>X / menit
+												                                    </td>
+												                                    <td>
+												                                        <div class="col col-4">Pernafasan</div>
+
+												                                        <div class="col col-4">
+												                                            <label class="input">
+												                                                <input type="text" myid="check_cara" name="pernafasan3" id="pernafasan3" />
+												                                            </label>
+												                                        </div>
+
+												                                        <i></i>X / menit
+												                                    </td>
+												                                </tr>
+												                                <tr>
+												                                    <td>&nbsp;</td>
+												                                    <td>
+												                                        <div class="col col-4">E</div>
+
+												                                        <div class="col col-4">
+												                                            <label class="input">
+												                                                <input type="text" myid="check_cara" name="e_gcs2" id="e_gcs2" mygcs="yes" data-index="2" onchange="HitungSkor(2);" />
+												                                            </label>
+												                                        </div>
+												                                    </td>
+												                                    <td>
+												                                        <div class="col col-4">E</div>
+
+												                                        <div class="col col-4">
+												                                            <label class="input">
+												                                                <input type="text" myid="check_cara" name="e_gcs3" id="e_gcs3" mygcs="yes" data-index="3" onchange="HitungSkor(3);" />
+												                                            </label>
+												                                        </div>
+												                                    </td>
+												                                </tr>
+												                                <tr>
+												                                    <td>&nbsp;</td>
+												                                    <td>
+												                                        <div class="col col-4">M</div>
+
+												                                        <div class="col col-4">
+												                                            <label class="input">
+												                                                <input type="text" myid="check_cara" name="m_gcs2" id="m_gcs2" mygcs="yes" data-index="2" onchange="HitungSkor(2);" />
+												                                            </label>
+												                                        </div>
+												                                    </td>
+												                                    <td>
+												                                        <div class="col col-4">M</div>
+
+												                                        <div class="col col-4">
+												                                            <label class="input">
+												                                                <input type="text" myid="check_cara" name="m_gcs3" id="m_gcs3" mygcs="yes" data-index="3" onchange="HitungSkor(3);" />
+												                                            </label>
+												                                        </div>
+												                                    </td>
+												                                </tr>
+												                                <tr>
+												                                    <td>&nbsp;</td>
+												                                    <td>
+												                                        <div class="col col-4">V</div>
+
+												                                        <div class="col col-4">
+												                                            <label class="input">
+												                                                <input type="text" myid="check_cara" name="v_gcs2" id="v_gcs2" mygcs="yes" data-index="2" onchange="HitungSkor(2);" />
+												                                            </label>
+												                                        </div>
+												                                    </td>
+												                                    <td>
+												                                        <div class="col col-4">V</div>
+
+												                                        <div class="col col-4">
+												                                            <label class="input">
+												                                                <input type="text" myid="check_cara" name="v_gcs3" id="v_gcs3" mygcs="yes" data-index="3" onchange="HitungSkor(3);" />
+												                                            </label>
+												                                        </div>
+												                                    </td>
+												                                </tr>
+												                                <tr>
+												                                    <td>&nbsp;</td>
+												                                    <td>
+												                                        <div class="col col-4">GCS</div>
+
+												                                        <div class="col col-4">
+												                                            <label class="input">
+												                                                <input type="text" myid="check_cara" name="gcs2" id="gcs2" readonly="" />
+												                                            </label>
+												                                        </div>
+												                                    </td>
+												                                    <td>
+												                                        <div class="col col-4">GCS</div>
+
+												                                        <div class="col col-4">
+												                                            <label class="input">
+												                                                <input type="text" myid="check_cara" name="gcs3" id="gcs3" readonly="" />
+												                                            </label>
+												                                        </div>
+												                                    </td>
+												                                </tr>
+												                                <tr>
+												                                    <td>&nbsp;</td>
+												                                    <td>
+												                                        <div class="col col-4">Skala Nyeri</div>
+
+												                                        <div class="col col-4">
+												                                            <label class="input">
+												                                                <input type="text" myid="check_cara" name="skala_nyeri2" id="skala_nyeri2" />
+												                                            </label>
+												                                        </div>
+												                                    </td>
+												                                    <td>
+												                                        <div class="col col-4">Skala Nyeri</div>
+
+												                                        <div class="col col-4">
+												                                            <label class="input">
+												                                                <input type="text" myid="check_cara" name="skala_nyeri3" id="skala_nyeri3" />
+												                                            </label>
+												                                        </div>
+												                                    </td>
+												                                </tr>
+												                                <tr>
+												                                    <td>&nbsp;</td>
+												                                    <td>
+												                                        <div class="col col-4">SPO2</div>
+
+												                                        <div class="col col-4">
+												                                            <label class="input">
+												                                                <input type="text" myid="check_cara" name="spo2" id="spo2" />
+												                                            </label>
+												                                        </div>
+
+												                                        <i></i>%
+												                                    </td>
+												                                    <td>
+												                                        <div class="col col-4">SPO2</div>
+
+												                                        <div class="col col-4">
+												                                            <label class="input">
+												                                                <input type="text" myid="check_cara" name="spo3" id="spo3" />
+												                                            </label>
+												                                        </div>
+
+												                                        <i></i>%
+												                                    </td>
+												                                </tr>
+												                                <tr>
+												                                    <td>Catatan Lainnya</td>
+												                                    <td>
+												                                        <label class="textarea">
+												                                            <textarea type="textarea" myid="check_cara" name="catata_lainnya_sebelum_transfer" id="catata_lainnya_sebelum_transfer" rows="3" class="custom-scroll"></textarea>
+												                                        </label>
+												                                    </td>
+												                                    <td>
+												                                        <label class="textarea">
+												                                            <textarea type="textarea" myid="check_cara" name="catata_lainnya_sesudah_transfer" id="catata_lainnya_sesudah_transfer" rows="3" class="custom-scroll"></textarea>
+												                                        </label>
+												                                    </td>
+												                                </tr>
+												                            </tbody>
+												                        </table>
+												                    </section>
+
+												                    <section>
+												                        <table class="table table-hover">
+												                            <thead>
+												                                <tr>
+												                                    <th class="text-center" colspan="2">KLASIFIKASI PASIEN, PETUGAS TRANSFER & STANDAR PERALATAN</th>
+												                                </tr>
+												                            </thead>
+												                            <tbody>
+												                                <tr>
+												                                    <td>Level Pasien</td>
+												                                    <td>
+												                                        <div class="row">
+												                                            <div class="col col-3">
+												                                                <label class="radio">
+												                                                    <input type="radio" myid="check_cara" name="level_pasien" value="0" />
+												                                                    <i></i>0
+												                                                </label>
+												                                            </div>
+
+												                                            <div class="col col-3">
+												                                                <label class="radio">
+												                                                    <input type="radio" myid="check_cara" name="level_pasien" value="1" />
+												                                                    <i></i>1
+												                                                </label>
+												                                            </div>
+
+												                                            <div class="col col-3">
+												                                                <label class="radio">
+												                                                    <input type="radio" myid="check_cara" name="level_pasien" value="2" />
+												                                                    <i></i>2
+												                                                </label>
+												                                            </div>
+
+												                                            <div class="col col-3">
+												                                                <label class="radio">
+												                                                    <input type="radio" myid="check_cara" name="level_pasien" value="3" />
+												                                                    <i></i>3
+												                                                </label>
+												                                            </div>
+												                                        </div>
+												                                    </td>
+												                                </tr>
+												                                <tr>
+												                                    <td>Petugas Transfer</td>
+												                                    <td>
+												                                        <div class="row">
+												                                            <div class="col col-3">
+												                                                <label class="checkbox">
+												                                                    <input type="checkbox" myid="check_cara" name="petugas_transfer[]" value="perawat" />
+												                                                    <i></i>Perawat
+												                                                </label>
+												                                            </div>
+
+												                                            <div class="col col-3">
+												                                                <label class="checkbox">
+												                                                    <input type="checkbox" myid="check_cara" name="petugas_transfer[]" value="dokter" />
+												                                                    <i></i>Dokter
+												                                                </label>
+												                                            </div>
+												                                        </div>
+												                                    </td>
+												                                </tr>
+												                                <tr>
+												                                    <td>Standar Peralatan</td>
+												                                    <td>
+												                                        <div class="row">
+												                                            <div class="col col-3">
+												                                                <label class="checkbox">
+												                                                    <input type="checkbox" myid="check_cara" name="standar_peralatan[]" value="ambubag" />
+												                                                    <i></i>Ambubag
+												                                                </label>
+
+												                                                <label class="checkbox">
+												                                                    <input type="checkbox" myid="check_cara" name="standar_peralatan[]" value="portable_suction" />
+												                                                    <i></i>Portable Suction
+												                                                </label>
+												                                            </div>
+
+												                                            <div class="col col-3">
+												                                                <label class="checkbox">
+												                                                    <input type="checkbox" myid="check_cara" name="standar_peralatan[]" value="alat_vital_sign" />
+												                                                    <i></i>Alat Vital Sign
+												                                                </label>
+
+												                                                <label class="checkbox">
+												                                                    <input type="checkbox" myid="check_cara" name="standar_peralatan[]" value="obat_emergency" />
+												                                                    <i></i>Obat Emergency
+												                                                </label>
+												                                            </div>
+
+												                                            <div class="col col-3">
+												                                                <label class="checkbox">
+												                                                    <input type="checkbox" myid="check_cara" name="standar_peralatan[]" value="oksigen_transport" />
+												                                                    <i></i>Oksigen Transport
+												                                                </label>
+
+												                                                <label class="checkbox">
+												                                                    <input type="checkbox" myid="check_cara" name="standar_peralatan[]" value="syringe_pump" />
+												                                                    <i></i>Syringe Pump
+												                                                </label>
+												                                            </div>
+
+												                                            <div class="col col-3">
+												                                                <label class="checkbox">
+												                                                    <input type="checkbox" myid="check_cara" name="standar_peralatan[]" value="bedside_monitor" />
+												                                                    <i></i>Bedside Monitor
+												                                                </label>
+
+												                                                <label class="checkbox">
+												                                                    <input type="checkbox" myid="check_cara" name="standar_peralatan[]" value="infusion_pump" />
+												                                                    <i></i>Infusion Pump
+												                                                </label>
+												                                            </div>
+												                                        </div>
+												                                    </td>
+												                                </tr>
+												                                <tr>
+												                                    <td>Lainnya</td>
+												                                    <td>
+												                                        <label class="textarea">
+												                                            <textarea type="textarea" myid="check_cara" name="lainnya2" id="lainnya2" rows="3" class="custom-scroll"></textarea>
+												                                        </label>
+												                                    </td>
+												                                </tr>
+												                            </tbody>
+												                        </table>
+												                    </section>
+												                </fieldset>
+
+												                <footer>
+												                	<a href="javascript:void(0);" class="btn btn-primary" id="btnSimpan">{{Simpan}}</a>
+												                	<a href="javascript:void(0);" class="btn btn-default" id="btnBack">{{Kembali}}</a>
+												                </footer>
+												            </form>
+												        </div>
+												    </div>
+												</div>
+											</div>
+										</div>
+									</ul>
+								</div>
+							</div>
+						</div>
+					</div>
+				</section>
+			</div>
+		</div>
+	</section>
+</div>
+
+<div class="modal fade" id="myModal" tabindex="-1" role="dialog" aria-labelledby="myModal" aria-hidden="true">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content padding-15">
+            <div class="modal-body"></div>
+        </div>
+    </div>
+</div>
+
+<script src="{RELPATH}/modules/patient/patient_observation/form_dokumen_transfer_patients.js?rnd={RND}"></script>
+
+<!-- BEGIN DYNAMIC BLOCK: row_alat -->
+<script type="text/javascript">
+	TransferPatients.addItem('alat_terpasang', '{VID1}', '{VALAT}', '{VTGL}');
+</script>
+<!-- END DYNAMIC BLOCK: row_alat -->
+
+<!-- BEGIN DYNAMIC BLOCK: row_obat -->
+<script type="text/javascript">
+	TransferPatients.addItem('obat_cairan', '{VID2}', '{VOBAT}', '{VJML}');
+</script>
+<!-- END DYNAMIC BLOCK: row_obat -->

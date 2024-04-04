@@ -1,0 +1,28 @@
+<!-- start list_sms_group.html -->
+<script language="JavaScript" src="images/popUp.js"></script>
+<form name="frm_app" action="?mod=sms&cmd=sms_group_delete" method="post" onSubmit="return window.confirm('You will delete selected.')">
+<table   cellspacing="0" width="100%">
+<tbody><tr> 
+<td><h3><img src="images/h3button.png" align="absmiddle" height="13" width="13"> SMS Group
+    <hr></h3></td>
+</tr>
+</tbody></table>
+<table  cellspacing="0"  width="40%">
+<tr><td><input type="button" class="button" value="Add SMS Group" onClick="NewWindow('?mod=sms&cmd=sms_group_add', 'param', 510, 100, 'yes')"> 
+<input type="submit" class="button" value="Delete Selected Items"></td></tr>
+</table>
+<table  cellspacing="0"  class="daftarView" width="40%">
+	<tr class="daftarViewTRTD"><th width="20"></th>
+    <th width="419">Group Name</th><th width="37">&nbsp;</th></tr>
+<!-- BEGIN DYNAMIC BLOCK: row -->
+	<tr class="{VTDCLASS}">
+		<td align="right"><input type="checkbox" class="radio" name="smsdel[]" value="{VSMSID}"></td>
+		<td><a href="?mod=sms_group&sms_id={VSMSID}">{VAPPNAME}</a></td>
+		<td><input type="button" class="button" value="Edit"  onClick="NewWindow('?mod=sms&cmd=sms_group_edit&sms_id={VSMSID}', 'param', 510, 100, 'yes')"></td>
+	</tr>
+<!-- END DYNAMIC BLOCK: row -->
+</table>
+</form>
+<br>
+{VDETIL}
+<!-- end list_sms_group.html -->

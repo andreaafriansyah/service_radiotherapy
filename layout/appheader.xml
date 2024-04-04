@@ -1,0 +1,6 @@
+<?xml version="1.0"?>
+<layout>
+	<top><part type="graphical" name="user" sub="auth" /></top>
+	<mid><part type="graphical" name="mainmenu" sub="appheader" /></mid>
+	<low><part type="graphical" name="blank" sub="" /></low>
+</layout>

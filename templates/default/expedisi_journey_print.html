@@ -1,0 +1,89 @@
+<!-- START expedisi_journey_print.html -->
+<!-- BEGIN DYNAMIC BLOCK: XLSHIDE -->
+<div id="functions">
+    <ul>
+        <li><a href="#" onClick="window.print();">Cetak</a></li>
+        <li><a href="#" onClick="window.close();">Tutup</a></li>
+    </ul>
+</div>
+<!-- END DYNAMIC BLOCK: XLSHIDE -->
+
+<div id="previews">
+	<!-- BEGIN DYNAMIC BLOCK: XLSHIDE_2 -->
+	<table width="100%">
+		<thead>
+			<tr>
+				<td align="left">
+					<!-- <span style='float:left;'></span> -->
+					<div style="display: flex; justify-content: left; padding: 8px 0px;" id="lhd">
+						<img src="{RS_LOGO_PRINT_NOTXT}" style="height: 70px;" />
+						<span style="margin-left: 20px;">
+						<h3 style="margin: 0px;">{RS_NAME_LONG}</h3>
+							{RS ADDRESS} {RS CITY}<br>
+							Telp. {RS PHONE} Fax. {RS_FAX}<br>
+							NPWP: {RS_NPWP}<br>
+						</span>
+					</div>
+				</td>
+			</tr>
+		</thead>
+	</table>
+	<!-- END DYNAMIC BLOCK: XLSHIDE_2 -->
+
+	<h2 class="bdr">
+		{TITLE}
+		<span>Periode {tgl1} s/d {tgl2}</span>
+	</h2>
+
+	<table width="100%" class="bdr1 pad">
+		<thead>
+			<tr>
+				<th rowspan="2">{{NO}}</th>
+				<th rowspan="2">{{No. RM}}</th>
+				<th rowspan="2">{{Nama Pasien}}</th>
+				<th rowspan="2">{{No. Registrasi}}</th>
+				<th rowspan="2">{Tgl.Masuk}</th>
+				<th rowspan="2">{{Departemen / Kelas - Ruang}}</th>
+				<th rowspan="2">{Dokter}</th>
+        <th colspan="10">{{Log Waktu}}</th>
+			</tr>
+      <tr>
+        <th>{{User RM Siap}}</th>
+        <th>{{Waktu RM Siap}}</th>
+        <th>{{User RM Kirim}}</th>
+        <th>{{Waktu RM Kirim}}</th>
+        <th>{{User Poli Terima}}</th>
+        <th>{{Waktu Poli Terima}}</th>
+        <th>{{User Poli Kirim}}</th>
+        <th>{{Waktu Poli Kirim}}</th>
+        <th>{{User RM Terima}}</th>
+        <th>{{Waktu RM Terima}}</th>
+      </tr>
+		</thead>
+    <tbody>
+      <!-- BEGIN DYNAMIC BLOCK: row -->
+      <tr>
+        <td>{VNO}</td>
+        <td>{VNORM}</td>
+        <td>{VNAMA}</td>
+        <td>{VNOREG}</td>
+        <td align="center">{VREG_DATE}</td>
+        <td>{VCURRENT}</td>
+        <td>{VDOCTOR}</td>
+				<td>{VTASKID1_USER}</td>
+        <td>{VTASKID1}</td>
+				<td>{VTASKID2_USER}</td>
+        <td>{VTASKID2}</td>
+				<td>{VTASKID3_USER}</td>
+        <td>{VTASKID3}</td>
+				<td>{VTASKID4_USER}</td>
+        <td>{VTASKID4}</td>
+				<td>{VTASKID5_USER}</td>
+        <td>{VTASKID5}</td>
+      </tr>
+      <!-- END DYNAMIC BLOCK: row -->
+    </tbody>
+	</table>
+</div>
+</div>
+<!-- END expedisi_journey_print.html -->

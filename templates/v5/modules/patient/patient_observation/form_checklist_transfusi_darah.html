@@ -1,0 +1,924 @@
+<style type="text/css">
+	.fb-render
+	{
+		margin: auto;
+		max-width: 1280px;
+	}
+
+	fieldset { border-top: none !important; }
+    table tr td { border-top: none !important; }
+    .biru { background: #A9C1FA; font-weight: bold; vertical-align: middle !important; text-transform: uppercase; }
+    .head { background: #FFF; font-weight: bold; vertical-align: middle !important; }
+    .tengah { text-align: center; vertical-align: middle !important; }
+    .tengah2 { text-align: center; }
+    .margin-left-25 { margin-left: 25px !important; }
+</style>
+
+<div class="row">
+	<section id="widget-grid">
+		<div class="col-sm-12" style="margin: 10px 0;">
+			<div class="col-xs-12 col-sm-2 no-padding">
+				<div class="side-nav no-padding">
+					{NAV}
+				</div>
+			</div>
+
+			<!-- NEW COL START -->
+			<div class="col-xs-12 col-sm-10">
+				{PROFILE_HEADER}
+
+				<div class="row">
+					<div class="col-xs-12 col-sm-12 col-lg12"></div>
+				</div>
+
+				<section id="widget-grid">
+					<!-- row -->
+					<div class="row">
+						<div class="col-xs-12 col-sm-12 col-md-12 col-lg-12">
+							<div id="myTabContent1" class="tab-content clear">
+								<!-- Upload Dokumen -->
+								<div class="tab-pane fade in active" id="Upl">
+									<ul class="reslist" id="idUpl">
+										<div class="jarviswidget clear" id="wid-id-0">
+											<header>
+												<span class="widget-icon"><i class="fa fa-user"></i></span>
+												<h2>{{CHECKLIST TRANSFER PASIEN}}</h2>
+											</header>
+
+											<div id="fb" class="fb-render">
+												<div class="row padding-10">
+												    <div class="jarviswidget jarviswidget-color-blueDark" id="wid-id-0" data-widget-editbutton="false">
+												        <header>
+												            <h2></h2>
+												        </header>
+
+												        <div class="widget-body">
+												            <form class="smart-form" id="FormChkTransfusiDarah">
+												                <fieldset>
+												                	<div class="row">
+												                    	<section class="col col-5">
+												                    		<label class="label">{{Persetujuan Pemberian Transfusi}} *)</label>
+												                    		<div class="row">
+									                                    		<div class="col col-4">
+									                                                <label class="checkbox">
+									                                                    <input type="checkbox" name="persetujuan_pemberian_transfusi" id="persetujuan_pemberian_transfusi_ya" value="Ada" onchange="SetCHK(this.name, this.value);" />
+									                                                    <i></i>{{Ada}}
+									                                                </label>
+									                                            </div>
+
+									                                    		<div class="col col-4">
+									                                                <label class="checkbox">
+									                                                    <input type="checkbox" name="persetujuan_pemberian_transfusi" id="persetujuan_pemberian_transfusi_no" value="Tidak Ada" onchange="SetCHK(this.name, this.value);" />
+									                                                    <i></i>{{Tidak Ada}}
+									                                                </label>
+									                                            </div>
+								                                            </div>
+												                        </section>
+
+												                        <section class="col col-3">
+												                            <label class="label">{{Jam Pemberian Transfusi}}</label>
+												                            <label class="input" style="width: 100px;">
+												                                <i class="icon-append fa fa-clock-o"></i>
+												                                <input type="text" name="jam_pemberian_transfusi" id="jam_pemberian_transfusi" class="timepicker" readonly="" />
+												                            </label>
+												                        </section>
+												                    </div>
+
+												                    <div class="row">
+												                    	<section class="col col-4">
+												                    		<label class="label">{{Golongan Darah Pasien}} *)</label>
+												                    		<div class="row">
+									                                    		<div class="col col-3">
+									                                                <label class="checkbox">
+									                                                    <input type="checkbox" name="golongan_darah_pasien" id="golongan_darah_pasien_a" value="A" onchange="SetCHK(this.name, this.value);" />
+									                                                    <i></i>A
+									                                                </label>
+									                                            </div>
+
+									                                    		<div class="col col-3">
+									                                                <label class="checkbox">
+									                                                    <input type="checkbox" name="golongan_darah_pasien" id="golongan_darah_pasien_b" value="B" onchange="SetCHK(this.name, this.value);" />
+									                                                    <i></i>B
+									                                                </label>
+									                                            </div>
+
+									                                            <div class="col col-3">
+									                                                <label class="checkbox">
+									                                                    <input type="checkbox" name="golongan_darah_pasien" id="golongan_darah_pasien_ab" value="AB" onchange="SetCHK(this.name, this.value);" />
+									                                                    <i></i>AB
+									                                                </label>
+									                                            </div>
+
+									                                            <div class="col col-3">
+									                                                <label class="checkbox">
+									                                                    <input type="checkbox" name="golongan_darah_pasien" id="golongan_darah_pasien_o" value="O" onchange="SetCHK(this.name, this.value);" />
+									                                                    <i></i>O
+									                                                </label>
+									                                            </div>
+								                                            </div>
+												                        </section>
+
+												                        <section class="col col-4">
+												                    		<label class="label">{{Rhesus}} *)</label>
+												                    		<div class="row">
+									                                    		<div class="col col-5">
+									                                                <label class="checkbox">
+									                                                    <input type="checkbox" name="rhesus" id="rhesus_positif" value="Positif" onchange="SetCHK(this.name, this.value);" />
+									                                                    <i></i>{{Positif}} (+)
+									                                                </label>
+									                                            </div>
+
+									                                    		<div class="col col-5">
+									                                                <label class="checkbox">
+									                                                    <input type="checkbox" name="rhesus" id="rhesus_negatif" value="Negatif" onchange="SetCHK(this.name, this.value);" />
+									                                                    <i></i>{{Negatif}} (-)
+									                                                </label>
+									                                            </div>
+								                                            </div>
+												                        </section>
+
+												                        <section class="col col-4">
+												                    		<label class="label">{{Asal Darah (Donor)}} *)</label>
+												                    		<div class="row">
+									                                    		<div class="col col-4">
+									                                                <label class="checkbox">
+									                                                    <input type="checkbox" name="asal_darah" id="asal_darah_pmi" value="PMI" onchange="SetCHK(this.name, this.value);" />
+									                                                    <i></i>{{PMI}}
+									                                                </label>
+									                                            </div>
+
+									                                    		<div class="col col-4">
+									                                                <label class="checkbox">
+									                                                    <input type="checkbox" name="asal_darah" id="asal_darah_keluarga" value="Keluarga" onchange="SetCHK(this.name, this.value);" />
+									                                                    <i></i>{{Keluarga}}
+									                                                </label>
+									                                            </div>
+								                                            </div>
+												                        </section>
+												                    </div>
+
+												                    <div class="row">
+												                    	<section class="col col-4">
+												                    		<label class="label">{{Jumlah Darah}}</label>
+												                            <label class="input">
+							                                                	<input type="text" name="jumlah_darah" id="jumlah_darah" />
+							                                                </label>
+												                        </section>
+
+												                        <section class="col col-4">
+												                    		<label class="label">{{Volume Darah}}</label>
+												                            <label class="input">
+							                                                	<input type="text" name="volume_darah" id="volume_darah" />
+							                                                </label>
+												                        </section>
+
+												                        <section class="col col-4">
+												                    		<label class="label">{{Reaksi Transfusi}}</label>
+												                    		<div class="row">
+									                                    		<div class="col col-4">
+									                                                <label class="checkbox">
+									                                                    <input type="checkbox" name="reaksi_transfusi" id="reaksi_transfusi_no" value="Tidak" onchange="SetCHK(this.name, this.value); showText(1, 'reaksi_transfusi_ya', 'reaksi_transfusi_ya_txt');" />
+									                                                    <i></i>{{Tidak}}
+									                                                </label>
+																				</div>
+								                                            </div>
+
+								                                            <div class="row">
+									                                    		<div class="col col-2">
+									                                                <label class="checkbox">
+									                                                    <input type="checkbox" name="reaksi_transfusi" id="reaksi_transfusi_ya" value="Ya" onchange="SetCHK(this.name, this.value); showText(1, this.id, 'reaksi_transfusi_ya_txt');" />
+									                                                    <i></i>{{Ya}}
+									                                                </label>
+																				</div>
+
+																				<div class="col col-10">
+									                                                <label class="input">
+									                                                	<input type="text" name="reaksi_transfusi_ya_txt" id="reaksi_transfusi_ya_txt" />
+									                                                </label>
+																				</div>
+								                                            </div>
+												                        </section>
+												                    </div>
+
+												                    <div class="row">
+												                        <section class="col col-4">
+												                            <label class="label">{{Tanggal Pembuatan / Pengambilan}}</label>
+												                            <label class="input" style="width: 150px;">
+												                                <i class="icon-append fa fa-calendar"></i>
+												                                <input type="text" name="tgl_pengambilan" id="tgl_pengambilan" class="datepicker input-sm" data-dateformat="dd-mm-yy" readonly="" />
+												                            </label>
+												                        </section>
+
+												                        <section class="col col-4">
+												                            <label class="label">{{Tanggal Kadaluarsa}}</label>
+												                            <label class="input" style="width: 150px;">
+												                                <i class="icon-append fa fa-calendar"></i>
+												                                <input type="text" name="tgl_kadaluarsa" id="tgl_kadaluarsa" class="datepicker input-sm" data-dateformat="dd-mm-yy" readonly="" />
+												                            </label>
+												                        </section>
+												                    </div>
+
+												                    <section>
+												                    	<label class="label">{{Produk Darah Yang Diterima}} *)</label>
+												                    	<div class="row">
+								                                    		<div class="col col-4">
+								                                                <label class="checkbox">
+								                                                    <input type="checkbox" name="produk_darah[]" id="produk_darah_dl" value="Darah Lengkap" />
+								                                                    <i></i>{{Darah Lengkap}}
+								                                                </label>
+																			</div>
+
+																			<div class="col col-4">
+								                                                <label class="checkbox">
+								                                                    <input type="checkbox" name="produk_darah[]" id="produk_darah_pc" value="Packed Cell" />
+								                                                    <i></i>{{Packed Cell}}
+								                                                </label>
+																			</div>
+
+																			<div class="col col-4">
+								                                                <label class="checkbox">
+								                                                    <input type="checkbox" name="produk_darah[]" id="produk_darah_p" value="Plasma" />
+								                                                    <i></i>{{Plasma}}
+								                                                </label>
+																			</div>
+							                                            </div>
+
+							                                            <div class="row">
+								                                    		<div class="col col-4">
+								                                    			<div class="margin-left-25">
+								                                    				<label class="checkbox">
+									                                                    <input type="checkbox" name="produk_darah_dl[]" id="produk_darah_dl_segar" value="Segar" />
+									                                                    <i></i>{{Segar (< 48 Jam)}}
+									                                                </label>
+
+									                                                <label class="checkbox">
+									                                                    <input type="checkbox" name="produk_darah_dl[]" id="produk_darah_dl_baru" value="Baru" />
+									                                                    <i></i>{{Baru (< 6 Hari)}}
+									                                                </label>
+
+									                                                <label class="checkbox">
+									                                                    <input type="checkbox" name="produk_darah_dl[]" id="produk_darah_dl_biasa" value="Biasa" />
+									                                                    <i></i>{{Biasa}}
+									                                                </label>
+								                                    			</div>
+																			</div>
+
+																			<div class="col col-4">
+																				<div class="margin-left-25">
+									                                                <label class="checkbox">
+									                                                    <input type="checkbox" name="produk_darah_pc[]" id="produk_darah_pc_biasa" value="Biasa" />
+									                                                    <i></i>{{Biasa}}
+									                                                </label>
+
+									                                                <label class="checkbox">
+									                                                    <input type="checkbox" name="produk_darah_pc[]" id="produk_darah_pc_leucodepleted" value="Leucodepleted" />
+									                                                    <i></i>{{Leucodepleted}}
+									                                                </label>
+
+									                                                <label class="checkbox">
+									                                                    <input type="checkbox" name="produk_darah_pc[]" id="produk_darah_pc_lecoreduction" value="Lecoreduction" />
+									                                                    <i></i>{{Lecoreduction}}
+									                                                </label>
+									                                            </div>
+																			</div>
+
+																			<div class="col col-4">
+																				<div class="margin-left-25">
+									                                                <label class="checkbox">
+									                                                    <input type="checkbox" name="produk_darah_p[]" id="produk_darah_p_lp" value="Liquid Plasma" />
+									                                                    <i></i>{{Liquid Plasma}}
+									                                                </label>
+
+									                                                <label class="checkbox">
+									                                                    <input type="checkbox" name="produk_darah_p[]" id="produk_darah_p_ffp" value="Fresh Frozen Plasma" />
+									                                                    <i></i>{{Fresh Frozen Plasma}}
+									                                                </label>
+									                                            </div>
+																			</div>
+							                                            </div>
+												                    </section>
+
+												                    <section>
+												                    	<div class="row">
+												                    		<div class="col col-3">
+												                    			<label class="label">{{Faktor Pembekuan}} *)</label>
+												                    		</div>
+
+								                                    		<div class="col col-9">
+								                                                <label class="checkbox">
+								                                                    <input type="checkbox" name="faktor_pembekuan[]" id="faktor_pembekuan_tc" value="Trombocyt Concentrate" />
+								                                                    <i></i>{{Trombocyt Concentrate (TC)}}
+								                                                </label>
+
+								                                                <label class="checkbox">
+								                                                    <input type="checkbox" name="faktor_pembekuan[]" id="faktor_pembekuan_cahf" value="Cryoprecipitate - AHF" />
+								                                                    <i></i>{{Cryoprecipitate - AHF}}
+								                                                </label>
+
+								                                                <label class="checkbox">
+								                                                    <input type="checkbox" name="faktor_pembekuan[]" id="faktor_pembekuan_tca" value="TC Apheresis" />
+								                                                    <i></i>{{TC Apheresis}}
+								                                                </label>
+																			</div>
+							                                            </div>
+
+							                                            <div class="row">
+							                                            	<div class="col col-3">&nbsp;</div>
+
+								                                    		<div class="col col-1">
+								                                                <label class="checkbox">
+								                                                    <input type="checkbox" name="faktor_pembekuan[]" id="faktor_pembekuan_lain" value="Lainnya" onchange="showText(1, this.id, 'faktor_pembekuan_lain_txt');" />
+								                                                    <i></i>{{Lainnya}}
+								                                                </label>
+																			</div>
+
+																			<div class="col col-8">
+								                                                <label class="input">
+								                                                	<input type="text" name="faktor_pembekuan_lain_txt" id="faktor_pembekuan_lain_txt" />
+								                                                </label>
+																			</div>
+							                                            </div>
+							                                        </section>
+
+							                                        <section>
+												                    	<div class="row">
+												                    		<div class="col col-3">
+												                    			<label class="label">{{Kondisi Kantong Darah}} *)</label>
+												                    		</div>
+
+												                    		<div class="col col-1">
+								                                                <label class="checkbox">
+								                                                    <input type="checkbox" name="kondisi_kantong_darah" id="kondisi_kantong_darah_baik" value="Baik" onchange="SetCHK(this.name, this.value); showText(1, 'kondisi_kantong_darah_rusak', 'kondisi_kantong_darah_rusak_txt');" />
+								                                                    <i></i>{{Baik}}
+								                                                </label>
+																			</div>
+
+																			<div class="col col-1">
+								                                                <label class="checkbox">
+								                                                    <input type="checkbox" name="kondisi_kantong_darah" id="kondisi_kantong_darah_rusak" value="Rusak" onchange="SetCHK(this.name, this.value); showText(1, this.id, 'kondisi_kantong_darah_rusak_txt');" />
+								                                                    <i></i>{{Rusak}}
+								                                                </label>
+																			</div>
+
+																			<div class="col col-6">
+								                                                <label class="input">
+								                                                	<input type="text" name="kondisi_kantong_darah_rusak_txt" id="kondisi_kantong_darah_rusak_txt" />
+								                                                </label>
+																			</div>
+							                                            </div>
+							                                        </section>
+
+							                                        <section>
+												                    	<div class="row">
+												                    		<div class="col col-3">
+												                    			<label class="label">{{Premedikasi}} *)</label>
+												                    		</div>
+
+												                    		<div class="col col-1">
+								                                                <label class="checkbox">
+								                                                    <input type="checkbox" name="premedikasi" id="premedikasi_ya" value="Ya" onchange="SetCHK(this.name, this.value);" />
+								                                                    <i></i>{{Ya}}
+								                                                </label>
+																			</div>
+
+																			<div class="col col-1">
+								                                                <label class="checkbox">
+								                                                    <input type="checkbox" name="premedikasi" id="premedikasi_tidak" value="Tidak" onchange="SetCHK(this.name, this.value);" />
+								                                                    <i></i>{{Tidak}}
+								                                                </label>
+																			</div>
+							                                            </div>
+							                                        </section>
+
+							                                        <section>
+												                    	<table class="table table-bordered table-hover">
+												                            <thead>
+												                                <tr>
+												                                    <th class="bordered biru tengah" colspan="5">{{Pemeriksaan I}}</th>
+												                                </tr>
+												                                <tr>
+												                                	<th class="head tengah bordered" rowspan="2" style="width: 5%;">No</th>
+												                                	<th class="head tengah bordered" rowspan="2" style="width: 20%;">{{Elemen Penilaian}}</th>
+												                                	<th class="head tengah bordered" colspan="2">{{Hasil}} *)</th>
+												                                	<th class="head tengah bordered" rowspan="2" style="width: 20%;">{{Keterangan}}</th>
+												                                </tr>
+												                                <tr>
+												                                	<th class="head tengah bordered" style="width: 10%;">{{Sesuai}}</th>
+												                                	<th class="head tengah bordered" style="width: 10%;">{{Tidak Sesuai}}</th>
+												                                </tr>
+												                            </thead>
+												                            <tbody>
+												                            	<tr>
+												                            		<td class="bordered tengah2" rowspan="10">1</td>
+												                            		<td class="bordered">{{Kesesuaian Identitas Pasien}}</td>
+												                            		<td class="bordered tengah">&nbsp;</td>
+												                            		<td class="bordered tengah">&nbsp;</td>
+												                            		<td class="bordered" rowspan="12">
+												                            			<label class="textarea">
+											                                                <textarea type="textarea" name="pemeriksaan1_1a_ket" id="pemeriksaan1_1a_ket" rows="32" class="custom-scroll"></textarea>
+											                                            </label>
+												                            		</td>
+												                            	</tr>
+												                            	<tr>
+												                            		<td class="bordered">a. {{Nama Pasien Dengan Gelang Identitas}}</td>
+												                            		<td class="bordered tengah">
+												                            			<label class="checkbox">
+										                                                    <input type="checkbox" name="pemeriksaan1_1a_opsi" id="pemeriksaan1_1a_opsi_sesuai" value="Sesuai" onchange="SetCHK(this.name, this.value);" />
+										                                                    <i></i>{{Sesuai}}
+										                                                </label>
+												                            		</td>
+												                            		<td class="bordered tengah">
+												                            			<label class="checkbox">
+										                                                    <input type="checkbox" name="pemeriksaan1_1a_opsi" id="pemeriksaan1_1a_opsi_tidak_sesuai" value="Tidak Sesuai" onchange="SetCHK(this.name, this.value);" />
+										                                                    <i></i>{{Tidak Sesuai}}
+										                                                </label>
+												                            		</td>
+												                            	</tr>
+												                            	<tr>
+												                            		<td class="bordered">b. {{Nama Pasien Dengan Kantong Darah}}</td>
+												                            		<td class="bordered tengah">
+												                            			<label class="checkbox">
+										                                                    <input type="checkbox" name="pemeriksaan1_1b_opsi" id="pemeriksaan1_1b_opsi_sesuai" value="Sesuai" onchange="SetCHK(this.name, this.value);" />
+										                                                    <i></i>{{Sesuai}}
+										                                                </label>
+												                            		</td>
+												                            		<td class="bordered tengah">
+												                            			<label class="checkbox">
+										                                                    <input type="checkbox" name="pemeriksaan1_1b_opsi" id="pemeriksaan1_1b_opsi_tidak_sesuai" value="Tidak Sesuai" onchange="SetCHK(this.name, this.value);" />
+										                                                    <i></i>{{Tidak Sesuai}}
+										                                                </label>
+												                            		</td>
+												                            	</tr>
+												                            	<tr>
+												                            		<td class="bordered">c. {{Nama Pasien Dengan Kartu Label}}</td>
+												                            		<td class="bordered tengah">
+												                            			<label class="checkbox">
+										                                                    <input type="checkbox" name="pemeriksaan1_1c_opsi" id="pemeriksaan1_1c_opsi_sesuai" value="Sesuai" onchange="SetCHK(this.name, this.value);" />
+										                                                    <i></i>{{Sesuai}}
+										                                                </label>
+												                            		</td>
+												                            		<td class="bordered tengah">
+												                            			<label class="checkbox">
+										                                                    <input type="checkbox" name="pemeriksaan1_1c_opsi" id="pemeriksaan1_1c_opsi_tidak_sesuai" value="Tidak Sesuai" onchange="SetCHK(this.name, this.value);" />
+										                                                    <i></i>{{Tidak Sesuai}}
+										                                                </label>
+												                            		</td>
+												                            	</tr>
+												                            	<tr>
+												                            		<td class="bordered">d. {{Tanggal Lahir Pasien Dengan Gelang Identitas}}</td>
+												                            		<td class="bordered tengah">
+												                            			<label class="checkbox">
+										                                                    <input type="checkbox" name="pemeriksaan1_1d_opsi" id="pemeriksaan1_1d_opsi_sesuai" value="Sesuai" onchange="SetCHK(this.name, this.value);" />
+										                                                    <i></i>{{Sesuai}}
+										                                                </label>
+												                            		</td>
+												                            		<td class="bordered tengah">
+												                            			<label class="checkbox">
+										                                                    <input type="checkbox" name="pemeriksaan1_1d_opsi" id="pemeriksaan1_1d_opsi_tidak_sesuai" value="Tidak Sesuai" onchange="SetCHK(this.name, this.value);" />
+										                                                    <i></i>{{Tidak Sesuai}}
+										                                                </label>
+												                            		</td>
+												                            	</tr>
+												                            	<tr>
+												                            		<td class="bordered">e. {{Tanggal Lahir Pasien Dengan Kantong Darah}}</td>
+												                            		<td class="bordered tengah">
+												                            			<label class="checkbox">
+										                                                    <input type="checkbox" name="pemeriksaan1_1e_opsi" id="pemeriksaan1_1e_opsi_sesuai" value="Sesuai" onchange="SetCHK(this.name, this.value);" />
+										                                                    <i></i>{{Sesuai}}
+										                                                </label>
+												                            		</td>
+												                            		<td class="bordered tengah">
+												                            			<label class="checkbox">
+										                                                    <input type="checkbox" name="pemeriksaan1_1e_opsi" id="pemeriksaan1_1e_opsi_tidak_sesuai" value="Tidak Sesuai" onchange="SetCHK(this.name, this.value);" />
+										                                                    <i></i>{{Tidak Sesuai}}
+										                                                </label>
+												                            		</td>
+												                            	</tr>
+												                            	<tr>
+												                            		<td class="bordered">f. {{Tanggal Lahir Pasien Dengan Kartu Label}}</td>
+												                            		<td class="bordered tengah">
+												                            			<label class="checkbox">
+										                                                    <input type="checkbox" name="pemeriksaan1_1f_opsi" id="pemeriksaan1_1f_opsi_sesuai" value="Sesuai" onchange="SetCHK(this.name, this.value);" />
+										                                                    <i></i>{{Sesuai}}
+										                                                </label>
+												                            		</td>
+												                            		<td class="bordered tengah">
+												                            			<label class="checkbox">
+										                                                    <input type="checkbox" name="pemeriksaan1_1f_opsi" id="pemeriksaan1_1f_opsi_tidak_sesuai" value="Tidak Sesuai" onchange="SetCHK(this.name, this.value);" />
+										                                                    <i></i>{{Tidak Sesuai}}
+										                                                </label>
+												                            		</td>
+												                            	</tr>
+												                            	<tr>
+												                            		<td class="bordered">g. {{Nomor Rekam Medis Pasien Dengan Gelang Identitas}}</td>
+												                            		<td class="bordered tengah">
+												                            			<label class="checkbox">
+										                                                    <input type="checkbox" name="pemeriksaan1_1g_opsi" id="pemeriksaan1_1g_opsi_sesuai" value="Sesuai" onchange="SetCHK(this.name, this.value);" />
+										                                                    <i></i>{{Sesuai}}
+										                                                </label>
+												                            		</td>
+												                            		<td class="bordered tengah">
+												                            			<label class="checkbox">
+										                                                    <input type="checkbox" name="pemeriksaan1_1g_opsi" id="pemeriksaan1_1g_opsi_tidak_sesuai" value="Tidak Sesuai" onchange="SetCHK(this.name, this.value);" />
+										                                                    <i></i>{{Tidak Sesuai}}
+										                                                </label>
+												                            		</td>
+												                            	</tr>
+												                            	<tr>
+												                            		<td class="bordered">h. {{Nomor Rekam Medis Pasien Dengan Kantong Darah}}</td>
+												                            		<td class="bordered tengah">
+												                            			<label class="checkbox">
+										                                                    <input type="checkbox" name="pemeriksaan1_1h_opsi" id="pemeriksaan1_1h_opsi_sesuai" value="Sesuai" onchange="SetCHK(this.name, this.value);" />
+										                                                    <i></i>{{Sesuai}}
+										                                                </label>
+												                            		</td>
+												                            		<td class="bordered tengah">
+												                            			<label class="checkbox">
+										                                                    <input type="checkbox" name="pemeriksaan1_1h_opsi" id="pemeriksaan1_1h_opsi_tidak_sesuai" value="Tidak Sesuai" onchange="SetCHK(this.name, this.value);" />
+										                                                    <i></i>{{Tidak Sesuai}}
+										                                                </label>
+												                            		</td>
+												                            	</tr>
+												                            	<tr>
+												                            		<td class="bordered">i. {{Nomor Rekam Medis Pasien Dengan Kartu Label}}</td>
+												                            		<td class="bordered tengah">
+												                            			<label class="checkbox">
+										                                                    <input type="checkbox" name="pemeriksaan1_1i_opsi" id="pemeriksaan1_1i_opsi_sesuai" value="Sesuai" onchange="SetCHK(this.name, this.value);" />
+										                                                    <i></i>{{Sesuai}}
+										                                                </label>
+												                            		</td>
+												                            		<td class="bordered tengah">
+												                            			<label class="checkbox">
+										                                                    <input type="checkbox" name="pemeriksaan1_1i_opsi" id="pemeriksaan1_1i_opsi_tidak_sesuai" value="Tidak Sesuai" onchange="SetCHK(this.name, this.value);" />
+										                                                    <i></i>{{Tidak Sesuai}}
+										                                                </label>
+												                            		</td>
+												                            	</tr>
+												                            	<tr>
+												                            		<td class="bordered tengah2">2</td>
+												                            		<td class="bordered">{{Kesesuaian Golongan Darah Dan Rhesus Permintaan Dengan Kantong Darah}}</td>
+												                            		<td class="bordered tengah">
+												                            			<label class="checkbox">
+										                                                    <input type="checkbox" name="pemeriksaan1_2_opsi" id="pemeriksaan1_2_opsi_sesuai" value="Sesuai" onchange="SetCHK(this.name, this.value);" />
+										                                                    <i></i>{{Sesuai}}
+										                                                </label>
+												                            		</td>
+												                            		<td class="bordered tengah">
+												                            			<label class="checkbox">
+										                                                    <input type="checkbox" name="pemeriksaan1_2_opsi" id="pemeriksaan1_2_opsi_tidak_sesuai" value="Tidak Sesuai" onchange="SetCHK(this.name, this.value);" />
+										                                                    <i></i>{{Tidak Sesuai}}
+										                                                </label>
+												                            		</td>
+												                            	</tr>
+												                            	<tr>
+												                            		<td class="bordered tengah2">3</td>
+												                            		<td class="bordered">{{Kesesuaian Nomor Label Dan Nomor Kantong Darah}}</td>
+												                            		<td class="bordered tengah">
+												                            			<label class="checkbox">
+										                                                    <input type="checkbox" name="pemeriksaan1_3_opsi" id="pemeriksaan1_3_opsi_sesuai" value="Sesuai" onchange="SetCHK(this.name, this.value);" />
+										                                                    <i></i>{{Sesuai}}
+										                                                </label>
+												                            		</td>
+												                            		<td class="bordered tengah">
+												                            			<label class="checkbox">
+										                                                    <input type="checkbox" name="pemeriksaan1_3_opsi" id="pemeriksaan1_3_opsi_tidak_sesuai" value="Tidak Sesuai" onchange="SetCHK(this.name, this.value);" />
+										                                                    <i></i>{{Tidak Sesuai}}
+										                                                </label>
+												                            		</td>
+												                            	</tr>
+												                            </tbody>
+												                        </table>
+												                    </section>
+
+												                    <section>
+												                        <table class="table table-bordered table-hover">
+												                            <thead>
+												                                <tr>
+												                                    <th class="bordered biru tengah" colspan="5">{{Pemeriksaan I}}</th>
+												                                </tr>
+												                                <tr>
+												                                	<th class="head tengah bordered" rowspan="2" style="width: 5%;">No</th>
+												                                	<th class="head tengah bordered" rowspan="2" style="width: 20%;">{{Elemen Penilaian}}</th>
+												                                	<th class="head tengah bordered" colspan="2">{{Hasil}} *)</th>
+												                                	<th class="head tengah bordered" rowspan="2" style="width: 20%;">{{Keterangan}}</th>
+												                                </tr>
+												                                <tr>
+												                                	<th class="head tengah bordered" style="width: 10%;">{{Sesuai}}</th>
+												                                	<th class="head tengah bordered" style="width: 10%;">{{Tidak Sesuai}}</th>
+												                                </tr>
+												                            </thead>
+												                            <tbody>
+												                            	<tr>
+												                            		<td class="bordered tengah2" rowspan="10">1</td>
+												                            		<td class="bordered">{{Kesesuaian Identitas Pasien}}</td>
+												                            		<td class="bordered tengah">&nbsp;</td>
+												                            		<td class="bordered tengah">&nbsp;</td>
+												                            		<td class="bordered" rowspan="12">
+												                            			<label class="textarea">
+											                                                <textarea type="textarea" name="pemeriksaan2_1a_ket" id="pemeriksaan2_1a_ket" rows="32" class="custom-scroll"></textarea>
+											                                            </label>
+												                            		</td>
+												                            	</tr>
+												                            	<tr>
+												                            		<td class="bordered">a. {{Nama Pasien Dengan Gelang Identitas}}</td>
+												                            		<td class="bordered tengah">
+												                            			<label class="checkbox">
+										                                                    <input type="checkbox" name="pemeriksaan2_1a_opsi" id="pemeriksaan2_1a_opsi_sesuai" value="Sesuai" onchange="SetCHK(this.name, this.value);" />
+										                                                    <i></i>{{Sesuai}}
+										                                                </label>
+												                            		</td>
+												                            		<td class="bordered tengah">
+												                            			<label class="checkbox">
+										                                                    <input type="checkbox" name="pemeriksaan2_1a_opsi" id="pemeriksaan2_1a_opsi_tidak_sesuai" value="Tidak Sesuai" onchange="SetCHK(this.name, this.value);" />
+										                                                    <i></i>{{Tidak Sesuai}}
+										                                                </label>
+												                            		</td>
+												                            	</tr>
+												                            	<tr>
+												                            		<td class="bordered">b. {{Nama Pasien Dengan Kantong Darah}}</td>
+												                            		<td class="bordered tengah">
+												                            			<label class="checkbox">
+										                                                    <input type="checkbox" name="pemeriksaan2_1b_opsi" id="pemeriksaan2_1b_opsi_sesuai" value="Sesuai" onchange="SetCHK(this.name, this.value);" />
+										                                                    <i></i>{{Sesuai}}
+										                                                </label>
+												                            		</td>
+												                            		<td class="bordered tengah">
+												                            			<label class="checkbox">
+										                                                    <input type="checkbox" name="pemeriksaan2_1b_opsi" id="pemeriksaan2_1b_opsi_tidak_sesuai" value="Tidak Sesuai" onchange="SetCHK(this.name, this.value);" />
+										                                                    <i></i>{{Tidak Sesuai}}
+										                                                </label>
+												                            		</td>
+												                            	</tr>
+												                            	<tr>
+												                            		<td class="bordered">c. {{Nama Pasien Dengan Kartu Label}}</td>
+												                            		<td class="bordered tengah">
+												                            			<label class="checkbox">
+										                                                    <input type="checkbox" name="pemeriksaan2_1c_opsi" id="pemeriksaan2_1c_opsi_sesuai" value="Sesuai" onchange="SetCHK(this.name, this.value);" />
+										                                                    <i></i>{{Sesuai}}
+										                                                </label>
+												                            		</td>
+												                            		<td class="bordered tengah">
+												                            			<label class="checkbox">
+										                                                    <input type="checkbox" name="pemeriksaan2_1c_opsi" id="pemeriksaan2_1c_opsi_tidak_sesuai" value="Tidak Sesuai" onchange="SetCHK(this.name, this.value);" />
+										                                                    <i></i>{{Tidak Sesuai}}
+										                                                </label>
+												                            		</td>
+												                            	</tr>
+												                            	<tr>
+												                            		<td class="bordered">d. {{Tanggal Lahir Pasien Dengan Gelang Identitas}}</td>
+												                            		<td class="bordered tengah">
+												                            			<label class="checkbox">
+										                                                    <input type="checkbox" name="pemeriksaan2_1d_opsi" id="pemeriksaan2_1d_opsi_sesuai" value="Sesuai" onchange="SetCHK(this.name, this.value);" />
+										                                                    <i></i>{{Sesuai}}
+										                                                </label>
+												                            		</td>
+												                            		<td class="bordered tengah">
+												                            			<label class="checkbox">
+										                                                    <input type="checkbox" name="pemeriksaan2_1d_opsi" id="pemeriksaan2_1d_opsi_tidak_sesuai" value="Tidak Sesuai" onchange="SetCHK(this.name, this.value);" />
+										                                                    <i></i>{{Tidak Sesuai}}
+										                                                </label>
+												                            		</td>
+												                            	</tr>
+												                            	<tr>
+												                            		<td class="bordered">e. {{Tanggal Lahir Pasien Dengan Kantong Darah}}</td>
+												                            		<td class="bordered tengah">
+												                            			<label class="checkbox">
+										                                                    <input type="checkbox" name="pemeriksaan2_1e_opsi" id="pemeriksaan2_1e_opsi_sesuai" value="Sesuai" onchange="SetCHK(this.name, this.value);" />
+										                                                    <i></i>{{Sesuai}}
+										                                                </label>
+												                            		</td>
+												                            		<td class="bordered tengah">
+												                            			<label class="checkbox">
+										                                                    <input type="checkbox" name="pemeriksaan2_1e_opsi" id="pemeriksaan2_1e_opsi_tidak_sesuai" value="Tidak Sesuai" onchange="SetCHK(this.name, this.value);" />
+										                                                    <i></i>{{Tidak Sesuai}}
+										                                                </label>
+												                            		</td>
+												                            	</tr>
+												                            	<tr>
+												                            		<td class="bordered">f. {{Tanggal Lahir Pasien Dengan Kartu Label}}</td>
+												                            		<td class="bordered tengah">
+												                            			<label class="checkbox">
+										                                                    <input type="checkbox" name="pemeriksaan2_1f_opsi" id="pemeriksaan2_1f_opsi_sesuai" value="Sesuai" onchange="SetCHK(this.name, this.value);" />
+										                                                    <i></i>{{Sesuai}}
+										                                                </label>
+												                            		</td>
+												                            		<td class="bordered tengah">
+												                            			<label class="checkbox">
+										                                                    <input type="checkbox" name="pemeriksaan2_1f_opsi" id="pemeriksaan2_1f_opsi_tidak_sesuai" value="Tidak Sesuai" onchange="SetCHK(this.name, this.value);" />
+										                                                    <i></i>{{Tidak Sesuai}}
+										                                                </label>
+												                            		</td>
+												                            	</tr>
+												                            	<tr>
+												                            		<td class="bordered">g. {{Nomor Rekam Medis Pasien Dengan Gelang Identitas}}</td>
+												                            		<td class="bordered tengah">
+												                            			<label class="checkbox">
+										                                                    <input type="checkbox" name="pemeriksaan2_1g_opsi" id="pemeriksaan2_1g_opsi_sesuai" value="Sesuai" onchange="SetCHK(this.name, this.value);" />
+										                                                    <i></i>{{Sesuai}}
+										                                                </label>
+												                            		</td>
+												                            		<td class="bordered tengah">
+												                            			<label class="checkbox">
+										                                                    <input type="checkbox" name="pemeriksaan2_1g_opsi" id="pemeriksaan2_1g_opsi_tidak_sesuai" value="Tidak Sesuai" onchange="SetCHK(this.name, this.value);" />
+										                                                    <i></i>{{Tidak Sesuai}}
+										                                                </label>
+												                            		</td>
+												                            	</tr>
+												                            	<tr>
+												                            		<td class="bordered">h. {{Nomor Rekam Medis Pasien Dengan Kantong Darah}}</td>
+												                            		<td class="bordered tengah">
+												                            			<label class="checkbox">
+										                                                    <input type="checkbox" name="pemeriksaan2_1h_opsi" id="pemeriksaan2_1h_opsi_sesuai" value="Sesuai" onchange="SetCHK(this.name, this.value);" />
+										                                                    <i></i>{{Sesuai}}
+										                                                </label>
+												                            		</td>
+												                            		<td class="bordered tengah">
+												                            			<label class="checkbox">
+										                                                    <input type="checkbox" name="pemeriksaan2_1h_opsi" id="pemeriksaan2_1h_opsi_tidak_sesuai" value="Tidak Sesuai" onchange="SetCHK(this.name, this.value);" />
+										                                                    <i></i>{{Tidak Sesuai}}
+										                                                </label>
+												                            		</td>
+												                            	</tr>
+												                            	<tr>
+												                            		<td class="bordered">i. {{Nomor Rekam Medis Pasien Dengan Kartu Label}}</td>
+												                            		<td class="bordered tengah">
+												                            			<label class="checkbox">
+										                                                    <input type="checkbox" name="pemeriksaan2_1i_opsi" id="pemeriksaan2_1i_opsi_sesuai" value="Sesuai" onchange="SetCHK(this.name, this.value);" />
+										                                                    <i></i>{{Sesuai}}
+										                                                </label>
+												                            		</td>
+												                            		<td class="bordered tengah">
+												                            			<label class="checkbox">
+										                                                    <input type="checkbox" name="pemeriksaan2_1i_opsi" id="pemeriksaan2_1i_opsi_tidak_sesuai" value="Tidak Sesuai" onchange="SetCHK(this.name, this.value);" />
+										                                                    <i></i>{{Tidak Sesuai}}
+										                                                </label>
+												                            		</td>
+												                            	</tr>
+												                            	<tr>
+												                            		<td class="bordered tengah2">2</td>
+												                            		<td class="bordered">{{Kesesuaian Golongan Darah Dan Rhesus Permintaan Dengan Kantong Darah}}</td>
+												                            		<td class="bordered tengah">
+												                            			<label class="checkbox">
+										                                                    <input type="checkbox" name="pemeriksaan2_2_opsi" id="pemeriksaan2_2_opsi_sesuai" value="Sesuai" onchange="SetCHK(this.name, this.value);" />
+										                                                    <i></i>{{Sesuai}}
+										                                                </label>
+												                            		</td>
+												                            		<td class="bordered tengah">
+												                            			<label class="checkbox">
+										                                                    <input type="checkbox" name="pemeriksaan2_2_opsi" id="pemeriksaan2_2_opsi_tidak_sesuai" value="Tidak Sesuai" onchange="SetCHK(this.name, this.value);" />
+										                                                    <i></i>{{Tidak Sesuai}}
+										                                                </label>
+												                            		</td>
+												                            	</tr>
+												                            	<tr>
+												                            		<td class="bordered tengah2">3</td>
+												                            		<td class="bordered">{{Kesesuaian Nomor Label Dan Nomor Kantong Darah}}</td>
+												                            		<td class="bordered tengah">
+												                            			<label class="checkbox">
+										                                                    <input type="checkbox" name="pemeriksaan2_3_opsi" id="pemeriksaan2_3_opsi_sesuai" value="Sesuai" onchange="SetCHK(this.name, this.value);" />
+										                                                    <i></i>{{Sesuai}}
+										                                                </label>
+												                            		</td>
+												                            		<td class="bordered tengah">
+												                            			<label class="checkbox">
+										                                                    <input type="checkbox" name="pemeriksaan2_3_opsi" id="pemeriksaan2_3_opsi_tidak_sesuai" value="Tidak Sesuai" onchange="SetCHK(this.name, this.value);" />
+										                                                    <i></i>{{Tidak Sesuai}}
+										                                                </label>
+												                            		</td>
+												                            	</tr>
+												                            </tbody>
+												                        </table>
+												                    </section>
+
+												                    <section>
+												                    	<div class="row">
+												                    		<div class="col col-3">
+												                    			<label class="label">{{Darah Siap Ditransfusi}}</label>
+												                    		</div>
+
+												                    		<div class="col col-1">
+								                                                <label class="checkbox">
+								                                                    <input type="checkbox" name="darah_transfusi" id="darah_transfusi_ya" value="Ya" onchange="SetCHK(this.name, this.value); showText(1, 'darah_transfusi_tidak', 'darah_transfusi_tidak_txt');" />
+								                                                    <i></i>{{Ya}}
+								                                                </label>
+																			</div>
+
+																			<div class="col col-2">
+								                                                <label class="checkbox">
+								                                                    <input type="checkbox" name="darah_transfusi" id="darah_transfusi_tidak" value="Tidak" onchange="SetCHK(this.name, this.value); showText(1, this.id, 'darah_transfusi_tidak_txt');" />
+								                                                    <i></i>{{Tidak, Karena}}
+								                                                </label>
+																			</div>
+
+																			<div class="col col-6" style="margin-left: -35px;">
+								                                                <label class="input">
+								                                                	<input type="text" name="darah_transfusi_tidak_txt" id="darah_transfusi_tidak_txt" />
+								                                                </label>
+																			</div>
+							                                            </div>
+							                                        </section>
+
+							                                        <div class="row">
+								                                        <section class="col col-3">
+								                                        	<label class="label">{RSCITY}, </label>
+								                                        </section>
+
+								                                        <section class="col col-4">
+						                                        			<label class="input" style="margin-left: -150px; width: 150px;">
+												                                <i class="icon-append fa fa-calendar"></i>
+												                                <input type="text" name="tgl_input" id="tgl_input" class="datepicker input-sm" data-dateformat="dd-mm-yy" readonly="" />
+												                            </label>
+							                                        	</section>
+							                                        </div>
+
+							                                        <div class="row">
+								                                        <section class="col col-4">
+								                                        	<label class="label text-center">
+								                                        		{{Pemeriksa 1}} <br />
+								                                        		{{Perawat Pelaksana}}
+								                                        	</label>
+								                                        	<label class="select text-center">
+									                            				<select type="select" name="perawat_pelaksana" id="perawat_pelaksana">
+									                            					<option></option>
+									                            					{OPT_NURSE}
+									                            				</select>
+
+								                                                <i></i>
+								                                            </label>
+								                                            <label class="label text-center">
+								                                        		{{Nama dan TTD}}
+								                                        	</label>
+								                                        </section>
+
+								                                        <section class="col col-4">
+								                                        	<label class="label text-center">
+								                                        		{{Pemeriksa 2}} <br />
+								                                        		{{Karu / Perawat PJ Shift}}
+								                                        	</label>
+								                                        	<label class="select text-center">
+									                            				<select type="select" name="perawat_pj" id="perawat_pj">
+									                            					<option></option>
+									                            					{OPT_NURSE}
+									                            				</select>
+
+								                                                <i></i>
+								                                            </label>
+								                                            <label class="label text-center">
+								                                        		{{Nama dan TTD}}
+								                                        	</label>
+								                                        </section>
+
+								                                        <section class="col col-4">
+								                                        	<label class="label text-center">
+								                                        		{{Mengetahui}} <br />
+								                                        		{{Dokter Jaga Ruangan}}
+								                                        	</label>
+								                                        	<label class="select text-center">
+									                            				<select type="select" name="dokter_jaga_ruangan" id="dokter_jaga_ruangan">
+									                            					<option></option>
+									                            					{OPT_DOCTOR}
+									                            				</select>
+
+								                                                <i></i>
+								                                            </label>
+								                                            <label class="label text-center">
+								                                        		{{Nama dan TTD}}
+								                                        	</label>
+								                                        </section>
+							                                        </div>
+												                </fieldset>
+
+												                <footer>
+												                	<!-- BEGIN DYNAMIC BLOCK: row_btn -->
+												                	<a href="javascript:void(0);" class="btn btn-primary" id="btnSimpan" data-final="t">{{Save Final}}</a>
+												                	<a href="javascript:void(0);" class="btn btn-primary" id="btnSimpan" data-final="f">{{Save Draft}}</a>
+												                	<!-- END DYNAMIC BLOCK: row_btn -->
+
+												                	<a href="javascript:void(0);" class="btn btn-default" id="btnBack">{{Back}}</a>
+												                </footer>
+												            </form>
+												        </div>
+												    </div>
+												</div>
+											</div>
+										</div>
+									</ul>
+								</div>
+							</div>
+						</div>
+					</div>
+				</section>
+			</div>
+		</div>
+	</section>
+</div>
+
+<div class="modal fade" id="myModal" tabindex="-1" role="dialog" aria-labelledby="myModal" aria-hidden="true">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content padding-15">
+            <div class="modal-body"></div>
+        </div>
+    </div>
+</div>
+
+<script src="{RELPATH}/modules/patient/patient_observation/form_checklist_transfusi_darah.js?rnd={RND}"></script>

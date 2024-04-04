@@ -1,0 +1,159 @@
+<!-- start doctor_edit --> 
+<div align="left">{ERRORMSG} 
+  <script language="JavaScript">
+
+function chkform_addform(frm)
+{
+	if (!checkBlank(frm.name_real)) return false;
+	return true;
+}
+</script>
+ 
+  <Table>
+  <tr>
+  <td>
+  <font size="2">{TITLE}</font> 
+  </td></tr></Table>
+<form action="?mod=doctor_register" name="addform" method="post" ENCTYPE="multipart/form-data" onSubmit="return chkform_addform(this)">  
+<table width="100%"    >
+  <tr align="left" bgcolor="677E88"> 
+    <td colspan="3"><font color="#FFFFFF">I. {TITLE_P}</font></td>
+  </tr>
+  <tr align="left"> 
+    <td width="3%" align="right" bgcolor="EAF6EC">1.</td>
+    <td width="38%" bgcolor="EAF6EC">{NAME_REAL}</td>
+    <td width="59%" ><i><font size="1"> 
+      <input name="name_real" type="text"  id="name_real" value="{VNAME_REAL}" size="44" maxlength="127">
+      {NAME_PATIENT}<br>
+      <input name="name_marga" type="text"  id="name_marga" value="{VNAME_MARGA}" size="44" maxlength="63">
+      {NAME_F} </font></i> </td>
+  </tr>
+  <tr align="left"> 
+    <td align="right" bgcolor="EAF6EC">2.</td>
+    <td bgcolor="EAF6EC">{NAME_FAMILY}(Ayah/Ibu/Suami/Istri/Marga) </td>
+    <td ><input name="name_family" type="text"  id="name_family" value="{VNAME_FAMILY}" size="44" maxlength="63"></td>
+  </tr>
+  <tr align="left"> 
+    <td align="right" bgcolor="EAF6EC">3.</td>
+    <td bgcolor="EAF6EC">{NAT_IDNR}</td>
+    <td ><input name="nat_idnr" type="text"  id="nat_idnr" value="{VNAT_IDNR}" maxlength="63"></td>
+  </tr>
+  <tr align="left"> 
+    <td align="right" bgcolor="EAF6EC">4.</td>
+    <td bgcolor="EAF6EC">{BIRTH_PLACE}, {DATE_BIRTH}</td>
+    <td ><input name="birth_place" type="text"  id="birth_place" value="{VBIRTH_PLACE}" maxlength="200">
+      , 
+      <select name="bdate"  id="bdate">
+		{OPT_DATE}
+              
+      </select>
+      , 
+      <select name="bmonth"  id="bmonth">
+		{OPT_MONTH}
+              
+      </select>
+      , 
+      <input name="byear" type="text"  value="{BYEAR}" size="6" maxlength="4"> 
+    </td>
+  </tr>
+  <tr align="left"> 
+    <td align="right" bgcolor="EAF6EC">5.</td>
+    <td bgcolor="EAF6EC">{SEX}</td>
+    <td ><input name="sex" type="radio" value="m" {MALE_CHECKED}>
+      {MALE} 
+      <input type="radio" name="sex" value="f" {FEMALE_CHECKED}>
+      {FEMALE} </td>
+  </tr>
+  <tr align="left"> 
+    <td align="right" bgcolor="EAF6EC">6.</td>
+    <td bgcolor="EAF6EC">{CITIZENSHIP}</td>
+    <td ><input name="citizenship" type="text"  id="citizenship" value="{VCITIZENSHIP}" maxlength="30"></td>
+  </tr>
+  <tr align="left"> 
+    <td align="right" bgcolor="EAF6EC">7.</td>
+    <td bgcolor="EAF6EC">{RELIGION}</td>
+    <td ><input name="religion" type="text"  id="religion" value="{VRELIGION}" maxlength="127"></td>
+  </tr>
+  <tr align="left"> 
+    <td align="right" bgcolor="EAF6EC">8.</td>
+    <td bgcolor="EAF6EC">{LAST_EDU}</td>
+    <td ><input name="last_edu" type="text"  id="last_edu" value="{VLAST_EDU}" size="44" maxlength="200"></td>
+  </tr>
+  <tr align="left"> 
+    <td align="right" bgcolor="EAF6EC">9.</td>
+    <td bgcolor="EAF6EC">{JOB}</td>
+    <td ><input name="job" type="text"  id="job" value="{VJOB}" size="44" maxlength="63"></td>
+  </tr>
+  <tr> 
+    <td align="right" bgcolor="#ADC2B3">11.</td>
+    <td align="left" bgcolor="#ADC2B3">{ADDR_DESC}</td>
+    <td align="center" bgcolor="#ADC2B3">&nbsp;</td>
+  </tr>
+  <tr align="left"> 
+    <td align="right" bgcolor="EAF6EC">&nbsp;</td>
+    <td bgcolor="EAF6EC">{ADDR_STR}</td>
+    <td ><input name="addr_str" type="text"  id="addr_str" value="{VADDR_STR}" size="50" maxlength="63"></td>
+  </tr>
+  <tr align="left"> 
+    <td align="right" bgcolor="EAF6EC">&nbsp;</td>
+    <td bgcolor="EAF6EC">{KELURAHAN}</td>
+    <td ><input name="kelurahan" type="text"  id="kelurahan" value="{VKELURAHAN}" maxlength="63"></td>
+  </tr>
+  <tr align="left"> 
+    <td align="right" bgcolor="EAF6EC">&nbsp;</td>
+    <td bgcolor="EAF6EC">{KECAMATAN}</td>
+    <td ><input name="kecamatan" type="text"  id="kecamatan" value="{VKECAMATAN}" maxlength="63"></td>
+  </tr>
+  <tr align="left"> 
+    <td align="right" bgcolor="EAF6EC">&nbsp;</td>
+    <td bgcolor="EAF6EC">{KABUPATEN}</td>
+    <td ><input name="kabupaten" type="text"  id="kabupaten" value="{VKABUPATEN}" maxlength="63"></td>
+  </tr>
+  <tr align="left"> 
+    <td align="right" bgcolor="EAF6EC">&nbsp;</td>
+    <td bgcolor="EAF6EC">{ADDR_PROV}</td>
+    <td ><input name="addr_prov" type="text"  id="addr_prov" value="{VADDR_PROV}" maxlength="63"></td>
+  </tr>
+  <tr align="left"> 
+    <td align="right" bgcolor="EAF6EC">&nbsp;</td>
+    <td bgcolor="EAF6EC">{ADDR_ZIP}</td>
+    <td ><input name="addr_zip" type="text"  id="addr_zip" value="{VADDR_ZIP}" maxlength="7"></td>
+  </tr>
+  <tr align="left"> 
+    <td align="right" bgcolor="EAF6EC">&nbsp;</td>
+    <td bgcolor="EAF6EC">{PH_NR}</td>
+    <td ><input name="ph_code" type="text"  id="oph_code" value="{VPH_CODE}" size="6" maxlength="4"> 
+      <input name="ph_nr" type="text"  id="ph_nr" value="{VPH_NR}" maxlength="10"></td>
+  </tr>
+  <tr align="left"> 
+    <td align="right" bgcolor="EAF6EC">&nbsp;</td>
+    <td bgcolor="EAF6EC">{MOBILE_NR}</td>
+    <td ><input name="mobile_nr" type="text"  id="mobile_nr" value="{VMOBILE_NR}" maxlength="16"></td>
+  </tr>
+  <tr bgcolor="#ADC2B3"> 
+    <td align="right">11.</td>
+    <td align="left">{OFF_ADDRESS}</td>
+    <td align="center">&nbsp;</td>
+  </tr>
+  <tr align="left"> 
+    <td height="22" align="right" bgcolor="EAF6EC">&nbsp;</td>
+    <td bgcolor="EAF6EC">{OFF_ADDR}</td>
+    <td ><input name="off_addr" type="text"  id="off_addr" value="{VOFF_ADDR}" size="50" maxlength="63"></td>
+  </tr>
+  <tr align="left"> 
+    <td align="right" bgcolor="EAF6EC">&nbsp;</td>
+    <td bgcolor="EAF6EC">{OPH_NR}</td>
+    <td ><input name="oph_code" type="text"  id="oph_code" value="{VOPH_CODE}" size="5" maxlength="4"> 
+      <input name="oph_nr" type="text"  id="oph_nr" value="{VOPH_NR}" maxlength="10"></td>
+  </tr>
+</table>
+  <div align="center"> <br>
+    <input name="kirim" type="submit" id="kirim" value="{SUBMIT}">
+  <input name="pid" type="hidden" id="pid" value="{VPID}">
+  <input name="batal" type="button" id="batal" value="{CANCEL}" onClick="history.go(-1);">
+ 
+</div>
+<p>&nbsp;</p>
+ </form>
+<!-- end doctor_edit -->
+</div>

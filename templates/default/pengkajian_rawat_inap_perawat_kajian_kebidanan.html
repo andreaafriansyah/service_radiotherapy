@@ -1,0 +1,551 @@
+<!--Start pengkajian_rawat_inap_perawat_kajian_kebidanan.html-->
+<script type="text/javascript">
+    $(document).ready(function(){
+        var str = '{CHK_RPG}';
+        var temp = new Array();
+        temp = str.split(",");
+        for (i=0; i!=temp.length;i++) {
+            var checkbox = $("input[type='checkbox'][value='"+temp[i]+"']");
+            checkbox.attr("checked","checked");
+        }
+
+        //hide edit jika mode != insert
+        var mode = '{VMODE}';
+        var uid  = '{UID}';
+        if (mode == 'update') {
+            $(":input").each(function(){
+                var alt = $(this);
+                if(alt.attr("type")!= "button")
+                    alt.attr("disabled","true");
+            });
+            if (uid == 't') {
+                $("#edit").hide();
+            }; 
+        }else{
+            $("#edit").hide();
+        }
+        tampil();
+    });
+    function tampil(){
+        if (document.getElementById('menikah').value =='t') document.getElementById('lama_nikah').style.display ='';
+        else document.getElementById('lama_nikah').style.display ='none';
+        if (document.getElementById('kb').value =='t') {
+            document.getElementById('jenis_kb').style.display ='';
+            document.getElementById('lama_kb').style.display ='';
+        }
+        else {
+            document.getElementById('jenis_kb').style.display ='none';
+            document.getElementById('lama_kb').style.display ='none';
+        }
+        if (document.getElementById('komplikasi_kehamilan').value =='6') document.getElementById('komplikasi_note').style.display ='';
+        else document.getElementById('komplikasi_note').style.display ='none';
+        if (document.getElementById('obat').value =='1') document.getElementById('obat_note').style.display ='';
+        else document.getElementById('obat_note').style.display ='none';
+        if (document.getElementById('penyakit').value =='6') document.getElementById('penyakit_note').style.display ='';
+        else document.getElementById('penyakit_note').style.display ='none';
+        if (document.getElementById('his').value =='t') {
+            document.getElementById('his_frekuensi').style.display ='';
+            document.getElementById('his_kualitas').style.display ='';
+            document.getElementById('his_detik').style.display ='';
+        }
+        else{ 
+            document.getElementById('his_frekuensi').style.display ='none';
+            document.getElementById('his_detik').style.display ='none';
+            document.getElementById('his_kualitas').style.display ='none';
+        }
+        if (document.getElementById('pembukaan').value =='t') document.getElementById('pembuka_note').style.display ='';
+        else document.getElementById('pembuka_note').style.display ='none';
+        if (document.getElementById('ketuban').value =='1') document.getElementById('ketuban_note').style.display ='';
+        else document.getElementById('ketuban_note').style.display ='none';
+        if (document.getElementById('presentasi').value =='3') document.getElementById('presentasi_note').style.display ='';
+        else document.getElementById('presentasi_note').style.display ='none';
+        if (document.getElementById('akselerasi').value =='t') document.getElementById('akselerasi_jenis').style.display ='';
+        else document.getElementById('akselerasi_jenis').style.display ='none';
+    }
+</script>
+<div class="subwrap">
+    <h1>History Kajian Kebidanan & Ginekologi</h1>
+    <div class="listing">
+        <table width="100%" id="tableVisit">
+            <thead>
+                <tr>
+                    <th width="10%">Tanggal</th>
+                    <!-- <th width="35%">Dokter</th> -->
+                    <th width="35%">Edited By</th>
+                    <!-- <th width="10%">Tanggal Input</th> -->
+                </tr>
+            </thead>
+            <tbody>
+                  <!-- BEGIN DYNAMIC BLOCK: row -->
+                  <tr> 
+                    <td align="center"><a href="?mod=ranap_pengkajian_perawat_kajian_kebidanan&pnkid={VPNKID}&pid={VPID}&mode=tampil&regpid={VREGPID}">{DATE} {TIME}</a></td>
+                    <!-- <td>{VDOKTER}</td> -->
+                    <td align="center">{VUSER}</td>
+                    <!-- <td align="center">{VTANGGAL_INPUT}</td> -->
+                  </tr>
+                  <!-- END DYNAMIC BLOCK: row -->
+            </tbody>
+        </table>
+    </div>
+    <h1>Kajian Kebidanan & Ginekologi</h1>
+    <form action="?mod=ranap_pengkajian_perawat_kajian_kebidanan_add&pid={VPID}&regpid={VREGPID}&mode={VMODE}&{SID}" method="post" name="frm" id="frm">
+    <input type="hidden" name="pnkid" value="{VPNKID}" />
+        <table width="100%">
+            <tbody>
+                <tr>
+                    <td colspan="4" class="group tits">Masuk Kamar Bersalin</td>
+                </tr>
+                <tr>
+                    <td width="20%" class="label">Tanggal</td>
+                    <td width="30%"><input type="text" style="width: 60px;" placeholder="00-00-0000" id="tgl_masuk" name="tgl_masuk" value="{VTGLMASUK}" readonly> <img width="16" src="images/date_picker.gif" onclick="return showCalendar('tgl_masuk', 'dd-mm-y')"></td>
+                    <td width="20%" class="label">Pukul</td>
+                    <td width="30%"><input type="text" style="width: 40px;" placeholder="00:00" value="{VJAMMASUK}" id="jam_masuk" name="jam_masuk"></td>
+                </tr>
+                <tr>
+                    <td colspan="4" class="group tits">Riwayat Obstetri</td>
+                </tr>
+                <tr>
+                    <td class="label">Menarche Usia</td>
+                    <td colspan="3"><input type="text" style="width: 30px;" id="menarche_usia" name="menarche_usia" value="{vmenarche_usia}"> Tahun</td>
+                </tr>
+                <tr>
+                    <td colspan="4" class="label"><strong>MENSTRUASI</strong></td>
+                </tr>
+                <tr>
+                    <td class="label">Siklus</td>
+                    <td>
+                        <select name="siklus" id="siklus">
+                            <option value="1">Teratur</option>
+                            <option value="0" {CHKSIKLUS}>Tidak Teratur</option>
+                        </select>
+                        Lamanya : <input type="text" style="width: 30px;" id="lama_siklus" name="lama_siklus" value="{vlama_siklus}"> Hari
+                    </td>
+                    <td class="label">Dysmenorhea</td>
+                    <td>
+                        <select name="dysmenorhea" id="dysmenorhea">
+                            <option value="t">Ya</option>
+                            <option value="f" {CHKDYSMENORHEA}>Tidak</option>
+                        </select>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="label">Menikah</td>
+                    <td>
+                        <select name="menikah" id="menikah" onclick="tampil();">
+                            <option value="t">Ya</option>
+                            <option value="f" {CHKMENIKAH}>Tidak</option>
+                        </select><br>
+                        Lama Pernikahan : <input type="text" id="lama_nikah" name="lama_nikah" value="{vlama_nikah}" placeholder=" Isi jika ya." onblur="tampil"></option>
+                    </td>
+                    <td class="label">Keluarga Berencana</td>
+                    <td>
+                        <select name="kb" id="kb" onclick="tampil();">
+                            <option value="t">Ya</option>
+                            <option value="f" {CHKKB}>Tidak</option>
+                        </select>
+                        <table width="100%">
+                            <tbody>
+                                <tr>
+                                    <td>Jenis</td>
+                                    <td><input type="text" style="width: 100%" placeholder=" Isi jika ya." id="jenis_kb" name="jenis_kb" value="{vjenis_kb}"></td>
+                                </tr>
+                                <tr>
+                                    <td>Lamanya</td>
+                                    <td><input type="text" style="width: 100%" id="lama_kb" name="lama_kb" value="{vlama_kb}" placeholder=" Isi jika ya."></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </td>
+                </tr>
+                <tr>
+                    <td colspan="4"><strong>RIWAYAT KEHAMILAN</strong></td>
+                </tr>
+                <tr>
+                    <td colspan="4" style="padding: 5px;">
+                        <table width="100%" id="tbl_riwayat">
+                            <thead>
+                                <!-- <th>No</th> -->
+                                <th>Tahun</th>
+                                <th>Jenis</th>
+                                <th>Penolong</th>
+                                <th>Umur Kehamilan</th>
+                                <th>JK Bayi</th>
+                                <th>BB Bayi</th>
+                                <th>Keterangan</th>
+                            </thead>
+                            <tbody>
+                            <!-- BEGIN DYNAMIC BLOCK: history -->
+                                <tr>
+                                    <td>
+                                        <input type="hidden" name="add_history[]" value="{VPPHID}">
+                                        <input type="text" style="width: 100%"  name="tahun[]" value="{VTAHUN}">
+                                    </td>
+                                    <td><input type="text" style="width: 100%"  name="jenis[]" value="{VJENIS}"></td>
+                                    <td><input type="text" style="width: 100%"  name="penolong[]" value="{VPENOLONG}"></td>
+                                    <td><input type="text" style="width: 100%"  name="umur_hamil[]" value="{VUMUR_HAMIL}"></td>
+                                    <td><input type="text" style="width: 100%"  name="jk_bayi[]" value="{VJK_BAYI}"></td>
+                                    <td><input type="text" style="width: 100%"  name="bb_bayi[]" value="{VBB_BAYI}"></td>
+                                    <td><input type="text" style="width: 100%"  name="ket[]" value="{VKET}"></td>
+                                </tr>
+                            <!-- END DYNAMIC BLOCK: history -->
+                            </tbody>
+                        </table>
+                        <input type="button" value="Tambah Baris" onclick="add_row();">
+                    </td>
+                </tr>
+                <tr>
+                    <td class="label">Komplikasi Kehamilan</td>
+                    <td colspan="4">
+                        <select name="komplikasi_kehamilan" id="komplikasi_kehamilan" onclick="tampil();">
+                            <option value="0">Tidak Ada</option>
+                            <option value="1" {CHKKOMPLIKASI1}>Pre Eklampsia</option>
+                            <option value="2" {CHKKOMPLIKASI2}>Eklampsi</option>
+                            <option value="3" {CHKKOMPLIKASI3}>Pendarahan</option>
+                            <option value="4" {CHKKOMPLIKASI4}>Berat</option>
+                            <option value="5" {CHKKOMPLIKASI5}>Ringan</option>
+                            <option value="6" {CHKKOMPLIKASI6}>Lain-Lain</option>
+                        </select>
+                        <input type="text" placeholder=" Isi jika lain lain." id="komplikasi_note" name="komplikasi_note" value="{vkomplikasi_note}">
+                    </td>
+                </tr>
+                <tr>
+                    <td colspan="4" class="label"><strong>KEBIASAAN IBU HAMIL</strong></td>
+                </tr>
+                <tr>
+                    <td class="label">Obat - Obatan</td>
+                    <td>
+                        <select name="obat" id="obat" onclick="tampil();">
+                            <option value="0">Vitamin</option>
+                            <option value="1" {CHKOBAT}>Lain - lain</option>
+                        </select>
+                        <input type="text" id="obat_note" name="obat_note" value="{vobat_note}" placeholder=" Isi jika lain lain.">
+                    </td>
+                    <td class="label">Jamu - Jamuan</td>
+                    <td>
+                        <select name="jamu" id="jamu">
+                            <option value="t">Ya</option>
+                            <option value="f" {CHKJAMU}>Tidak</option>
+                        </select>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="label">Merokok</td>
+                    <td>
+                        <select name="rokok" id="rokok">
+                            <option value="t">Ya</option>
+                            <option value="f" {CHKROKOK}>Tidak</option>
+                        </select>
+                    </td>
+                    <td class="label">Lain - Lain</td>
+                    <td><input type="text" style="width: 100%;" id="kebiasaan_note" name="kebiasaan_note" value="{vkebiasaan_note}" ></td>
+                </tr>
+                <tr>
+                    <td colspan="4" class="label"><strong>PENYAKIT SELAMA KEHAMILAN</strong></td>
+                </tr>
+                <tr>
+                    <td class="label">Penyakit Selama Kehamilan</td>
+                    <td colspan="3">
+                        <select name="penyakit" id="penyakit" onclick="tampil();">
+                            <option value="0">Anemia</option>
+                            <option value="1" {CHKPENYAKIT1}>Hipertensi</option>
+                            <option value="2" {CHKPENYAKIT2}>Diabetes</option>
+                            <option value="3" {CHKPENYAKIT3}>Vitium Cordis</option>
+                            <option value="4" {CHKPENYAKIT4}>TBC</option>
+                            <option value="5" {CHKPENYAKIT5}>Hepatitis</option>
+                            <option value="6" {CHKPENYAKIT6}>Lain - Lain</option>
+                        </select>
+                        <input type="text" style="width: 80%;" id="penyakit_note" name="penyakit_note" value="{vpenyakit_note}" placeholder=" Isi jika lain lain.">
+                    </td>
+                </tr>
+                <tr>
+                    <td colspan="4" class="label"><strong>STATUS OBSTETRIK</strong></td>
+                </tr>
+                <tr>
+                    <td class="label">Leopold I</td>
+                    <td>
+                        &bull; Tinggi Fundus Uteri <input type="text" style="width: 30px;" id="leopold_tinggi_fundus" name="leopold_tinggi_fundus" value="{vleopold_tinggi_fundus}"> 
+                        &bull; Posisi Bayi
+                        <select name="leopold_posisi_bayi" id="leopold_posisi_bayi">
+                            <option value="0">Memanjang</option>
+                            <option value="1" {CHKLEOPODBAYI1}>Lintang</option>
+                            <option value="2" {CHKLEOPODBAYI2}>Oblique</option>
+                        </select>
+                    </td>
+                    <td class="label">Leopold II</td>
+                    <td>
+                        <select name="leopold2" id="leopold2">
+                            <option value="0">Punggung Kiri</option>
+                            <option value="1" {CHKLEOPOD2}>Punggung Kanan</option>
+                        </select>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="label">Leopold III</td>
+                    <td>
+                        <select name="leopold3" id="leopold3">
+                            <option value="0">Letak Kepala</option>
+                            <option value="1" {CHKLEOPOD3}>Letak Bokong / Sungsang</option>
+                        </select>
+                    </td>
+                    <td class="label">Leopold IV</td>
+                    <td>
+                        <select name="leopold4" id="leopold4">
+                            <option value="0">1/5</option>
+                            <option value="1" {CHKLEOPOD41}>2/5</option>
+                            <option value="2" {CHKLEOPOD42}>3/5</option>
+                            <option value="3" {CHKLEOPOD43}>4/5</option>
+                            <option value="4" {CHKLEOPOD44}>5/5</option>
+                        </select>
+                    </td>
+                </tr>
+                <tr>
+                    <td colspan="4" class="label"><strong>PEMERIKSAAN KARDIOTOKOGRAFI</strong></td>
+                </tr>
+                <tr>
+                    <td class="label">Denyut Jantung Janin</td>
+                    <td>
+                        <select name="denyut_jantung_janin" id="denyut_jantung_janin">
+                            <option value="0">Irama Teratur</option>
+                            <option value="1" {CHKDENYUT}>Tidak Teratur</option>
+                        </select>
+                    </td>
+                    <td class="label">Akselerasi</td>
+                    <td>
+                        <select name="akselerasi" id="akselerasi" onclick="tampil();">
+                            <option value="t">Ada</option>
+                            <option value="f" {CHKAKSEL}>Tidak</option>
+                        </select>
+                        Jenis <select name="akselerasi_jenis" id="akselerasi_jenis">
+                            <option value="0">Dini</option>
+                            <option value="1" {CHKAKSELJENIS1}>Lambat</option>
+                            <option value="2" {CHKAKSELJENIS2}>Variabel</option>
+                        </select>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="label">Kontraksi Uterus</td>
+                    <td>
+                        <select name="kontraksi_uterus" id="kontraksi_uterus">
+                            <option value="t">Ada</option>
+                            <option value="f" {CHKKONTRAKSI}>Tidak</option>
+                        </select>                    
+                    </td>
+                    <td class="label">His</td>
+                    <td>
+                        <select name="his" id="his" onclick="tampil();">
+                            <option value="t">Ada</option>
+                            <option value="f" {CHKHIS}>Tidak</option>
+                        </select>   
+                    </td>
+                </tr>
+                <tr>
+                    <td class="label">Relaksasi</td>
+                    <td>
+                        <select name="relaksasi" id="relaksasi">
+                            <option value="t">Ada</option>
+                            <option value="f" {CHKRELAKSASI}>Tidak</option>
+                        </select>
+                    </td>
+                    <td class="label">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&vdash; Frekuensi</td>
+                    <td><input type="text" style="width: 50px;" id="his_frekuensi" name="his_frekuensi" value="{vhis_frekuensi}"> x/mnt</td>
+                </tr>
+                <tr>
+                    <td class="label">Gerak Janin</td>
+                    <td><input type="text" style="width: 50px;" id="gerak_janin" name="gerak_janin" value="{vgerak_janin}"> Kali Dalam <input type="text" style="width: 50px;" id="gerak_janin_menit" name="gerak_janin_menit" value="{vgerak_janin_menit}"> Menit
+</td>
+                    <td class="label">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&vdash; Lamanya</td>
+                    <td><input type="text" style="width: 50px;" id="his_detik" name="his_detik" value="{vhis_detik}"> Detik</td>
+                </tr>
+                <tr>
+                    <td></td>
+                    <td></td>
+                    <td class="label">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&angrt; Kualitas</td>
+                    <td>
+                        <select name="his_kualitas" id="his_kualitas">
+                            <option value="0">Ringan</option>
+                            <option value="1" {CHKKUALITAS1}>Sedang</option>
+                            <option value="2" {CHKKUALITAS2}>Kuat</option>
+                        </select>                    
+                    </td>
+                </tr>
+                <tr>
+                    <td colspan="4" class="label">PEMERIKSAAN DALAM (Dilakukan bila ada tanda-tanda inpartu)</td>
+                </tr>
+                <tr>
+                    <td class="label">Portio</td>
+                    <td>
+                        <select name="portio" id="portio">
+                            <option value="0">Tebal Lunak</option>
+                            <option value="1" {CHKPORTIO1}>Tipis</option>
+                            <option value="2" {CHKPORTIO2}>Lancip</option>
+                        </select>
+                    </td>
+                    <td class="label">Pembukaan</td>
+                    <td>
+                        <select name="pembukaan" id="pembukaan" onclick="tampil();">
+                            <option value="f">Tidak Ada</option>
+                            <option value="t" {CHKPEMBUKAAN}>Ada</option>
+                        </select>
+                        <input type="text" placeholder=" Isi bila ada" style="width: 70%;" id="pembuka_note" name="pembuka_note">
+                    </td>
+                </tr>
+                <tr>
+                    <td class="label">Ketuban</td>
+                    <td>
+                       <select name="ketuban" id="ketuban" onclick="tampil();">
+                            <option value="0">Negatif</option>
+                            <option value="1" {CHKKETUBAN1}>Positif</option>
+                            <option value="2" {CHKKETUBAN2}>Ragu tes la kmus</option>
+                        </select> 
+                        <input type="text" placeholder=" Isi bila ragu" style="width: 60%;" id="ketuban_note" name="ketuban_note" value="{vketuban_note}">
+                    </td>
+                    <td class="label">Presentasi</td>
+                    <td>
+                        <select name="presentasi" id="presentasi" onclick="tampil();">
+                            <option value="0">Kepala</option>
+                            <option value="1" {CHKPRESENTASI1}>Bokong</option>
+                            <option value="2" {CHKPRESENTASI2}>Muka</option>
+                            <option value="3" {CHKPRESENTASI3}>Lain-lain</option>
+                        </select>
+                        <input type="text" placeholder=" Isi bila lain-lain" style="width: 70%;" id="presentasi_note" name="presentasi_note" value="{vpresentasi_note}">
+                    </td>
+                </tr>
+                <tr>
+                    <td class="label">Penurunan Bagian Terendah</td>
+                    <td>
+                        <select name="penurunan" id="penurunan">
+                            <option value="0">Hodge I</option>
+                            <option value="1" {CHKPENURUNAN1}>Hodge II</option>
+                            <option value="2" {CHKPENURUNAN2}>Hodge III</option>
+                            <option value="3" {CHKPENURUNAN3}>Hodge IV</option>
+                        </select>
+                    </td>
+                    <td class="label">Blood Slim</td>
+                    <td>
+                        <select name="blood_slim" id="blood_slim">
+                            <option value="t">Ada</option>
+                            <option value="f" {CHKBLOOD}>Tidak Ada</option>
+                        </select>
+                    </td>
+                </tr>
+                <tr>
+                    <td colspan="4" class="label"><strong>RIWAYAT PENYAKIT GINEKOLOGI</strong></td>
+                </tr>
+                <tr>
+                    <td colspan="4" style="padding: 0;">
+                        <table width="100%;">
+                            <tbody>
+                                <tr>
+                                    <td width="25%"><input type="checkbox" value="ektropik" id="check_rpg[]" name="check_rpg[]"> Kehamilan Ektopik</td>
+                                    <td width="25%"><input type="checkbox" value="pendarahan" id="check_rpg[]" name="check_rpg[]"> Pendarahan</td>
+                                    <td width="25%"><input type="checkbox" value="uteri" id="check_rpg[]" name="check_rpg[]"> Myoma Uteri</td>
+                                    <td width="25%"><input type="checkbox" value="keputihan" id="check_rpg[]" name="check_rpg[]"> Keputihan</td>
+                                </tr>
+                                <tr>
+                                    <td><input type="checkbox" value="infeksi_saluran_genitalia" id="check_rpg[]" name="infeksi_saluran_genitalia"> Infeksi Saluran Genitalia</td>
+                                    <td><input type="checkbox" value="lain2" id="check_rpg[]" name="check_rpg[]"> Lain-lain</td>
+                                    <td><input type="checkbox" value="kista" id="check_rpg[]" name="check_rpg[]"> Kista Ovarium</td>
+                                    <td>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Warna : <input type="text" style="width: 80px;" id="warna" name="warna" value="{vwarna}"> <input type="checkbox" value="bau" id="check_rpg[]" name="check_rpg[]"> Bau <input type="checkbox" value="gatal" id="check_rpg[]" name="check_rpg[]"> Gatal</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </td>
+                </tr>
+                <tr>
+                    <td colspan="4" class="label"><strong>DIAGNOSIS</strong></td>
+                </tr>
+                <tr>
+                    <td class="label">Diagnosis</td>
+                    <td colspan="3"><input type="text" placeholder=" Isi Diagnosis" style="width: 100%;" id="diagnosis" name="diagnosis" value="{vdiagnosis}"></td>
+                </tr>
+                <tr>
+                    <td colspan="4" class="label"><strong>PROGNOSIS</strong></td>
+                </tr>
+                <tr>
+                    <td class="label">Prognosis Ibu</td>
+                    <td colspan="3"><input type="text" placeholder=" Isi Prognosis Ibu" style="width: 100%;" id="prognosis_ibu" name="prognosis_ibu" value="{vprognosis_ibu}"></td>
+                </tr>
+                <tr>
+                    <td class="label">Prognosis Bayi</td>
+                    <td colspan="3"><input type="text" placeholder=" Isi Prognosis Bayi" style="width: 100%;" id="prognosis_bayi" name="prognosis_bayi" value="{vprognosis_bayi}"></td>
+                </tr>
+                <tr>
+                    <td colspan="4" class="label"><strong>RENCANA</strong></td>
+                </tr>
+                <tr>
+                    <td class="label">Rencana</td>
+                    <td colspan="3">
+                        <select name="rencana" id="rencana">
+                            <option value="0">Partus Pervaginam</option>
+                            <option value="1" {CHKRENCANA1}>Sectio Cesaria</option>
+                            <option value="2" {CHKRENCANA2}>Partus Percobaan</option>
+                        </select>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+        <!-- <div class="lastedit"><span>Last Entry / Edited by :</span> {USERNAME} <span>Date :</span> {EDITDATE}</div> -->
+        <input type="submit" value="Simpan">
+        <input type="hidden" id="edit_form" name="edit_form" value="0" />
+        <input type="button" value="Revisi" {DISP_BTN} id="edit" onclick="open_edit(); if(document.frm.edit_form.value==1) { document.frm.edit_form.value=0; $(this).val('Revisi'); } else { document.frm.edit_form.value=1; $(this).val('Batal Revisi'); }">
+        <!-- <input type="button" value="Cetak"> -->
+    </form>
+        
+</div>
+<script type="text/javascript">
+function open_edit()
+    {
+        var edit = $('#edit_form').val();
+        if(edit == 1)
+        {
+            $(":input").each(function(){
+                var alt = $(this);
+                if(alt.attr("type")!= "button")
+                    alt.attr("disabled","true");
+            }); 
+        }
+        else
+        {
+            $(":input").each(function(){
+                var alt = $(this);
+                if(alt.attr("type")!= "button")
+                    alt.removeAttr("disabled");
+            });
+        }
+    }
+function add_row(){
+    var tblList     = document.getElementById("tbl_riwayat");
+    var tblBody     = tblList.tBodies[0];
+    var lastRow     = tblBody.rows.length;  
+    var row         = tblBody.insertRow(lastRow);
+
+    var newCell0 = row.insertCell(0);
+    newCell0.align ="center";
+    newCell0.innerHTML = '<input type="hidden" name="add_history[]" value="add"><td><input type="text" style="width: 100%" id="tahun_'+lastRow+'" name="tahun[]""></td>';
+
+    var newCell1 = row.insertCell(1);
+    newCell1.align ="center";
+    newCell1.innerHTML = '<td><input type="text" style="width: 100%" name="jenis[]" id="jenis_'+lastRow+'"></td>';    
+    
+    var newCell2 = row.insertCell(2);
+    newCell2.align ="center";
+    newCell2.innerHTML = '<td><input type="text" style="width: 100%" name="penolong[]" id="penolong_'+lastRow+'"></td>';
+    
+    var newCell3 = row.insertCell(3);
+    newCell3.align ="center";
+    newCell3.innerHTML = '<td><input type="text" style="width: 100%" name="umur_hamil[]" id="umur_hamil_'+lastRow+'"></td>';      
+
+    var newCell4 = row.insertCell(4);
+    newCell4.align ="center";
+    newCell4.innerHTML = '<td><input type="text" style="width: 100%" name="jk_bayi[]" id="jk_bayi_'+lastRow+'"></td>'; 
+
+    var newCell5 = row.insertCell(5);
+    newCell5.align ="center";
+    newCell5.innerHTML = '<td><input type="text" style="width: 100%" name="bb_bayi[]" id="bb_bayi_'+lastRow+'"></td>';   
+
+    var newCell6 = row.insertCell(6);
+    newCell6.align ="center";
+    newCell6.innerHTML = '<td><input type="text" style="width: 100%" name="ket[]" id="ket_'+lastRow+'"></td>';    
+}       
+</script>
+<!--End pengkajian_rawat_inap_perawat_kajian_kebidanan.html

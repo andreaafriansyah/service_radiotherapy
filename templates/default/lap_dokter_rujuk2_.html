@@ -1,0 +1,71 @@
+<!-- start lap_dokter_rujuk2.html -->
+<script language="JavaScript">
+function test(locid)
+{
+	popFullScreen("?mod=laboratorium_list_order_search_detail&locid="+locid+"&{SID}");
+}
+</script>
+<body onLoad="{ONLOAD}">
+<div class="general-container">
+<h1>{Laporan_Dokter_Rujukan}</h1>
+  <form method="GET" action="{VMOD}" name="frm" style="width:650px;" class="centered">
+  <input type="hidden" name="mod" value="{mod}">
+  <input type="hidden" name="dolist" value="yes">
+<table width="100%">
+  <tr> 
+    <td colspan="3" class="label" width="20%">{Perioda_Tanggal}</td>
+    <td>
+    <select name="d">{D}
+      </select>
+      <select name="m" >{M}
+      </select>
+      <select name="y" >{Y}
+      </select>
+      {Sampai} 
+      <select name="d2" >{D2}
+      </select>
+      <select name="m2" >{M2}
+      </select>
+      <select name="y2" >{Y2}
+      </select></td>
+  </tr>
+</table>
+    {SAVE_TO_EXCEL}
+    <input class="btn btn-primary" type="submit" name="login_button"  value="{Lihat}" onClick="if(!checkBlank(frm.lpgid)) return false;document.frm.login_button.disabled=true;document.frm.login_button.bgcolor='#ABB4CC';document.frm.login_button.value='PLEASE WAIT ....';document.frm.submit();">
+    
+ </form>
+<table width="100%" class="mainTable">
+  <thead> 
+  <tr>
+    <th align="center" width="7%">{NO}</th>
+    <th align="center" width="70%">{NAMA_DOKTER}</th>
+    <th align="center" width="11%">{JUMLAH}</th>
+    <th align="center" width="15%" colspan="2">{JUMLAH_RP}</th>
+   </tr> 
+    </thead>
+    <tbody>
+  	<!-- BEGIN DYNAMIC BLOCK: row -->
+  	<tr> 
+   	  <td align="center">{VNO}</td>
+		<td align="left" >{VNAMA_DOKTER}</td>
+    	<td align="center">{VJUMLAH}</td>
+        <td align="right" colspan="2">{VJUMLAH_RP}</td>
+    </tr>
+	<!-- END DYNAMIC BLOCK: row -->
+  	
+  	<tr style="font-weight: bold;">
+  	  <td align="center">&nbsp;</td>
+  	  <td align="right" >{Jumlah Pasien}</td>
+  	  <td align="center">{VTOTAL}&nbsp;</td>
+      <td align="right" >{JUMLAH_RP}</td>
+  	  <td align="right">{VTOTAL_RP}&nbsp;</td>
+    </tr>
+	</tbody>
+    <tfoot>
+        <tr><td colspan="5">&nbsp;&nbsp;{PREVNEXT}</td></tr>
+    </tfoot> 
+</table>
+
+</div>
+
+<!-- end lap_dokter_rujuk2.html -->

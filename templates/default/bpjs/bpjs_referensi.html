@@ -1,0 +1,50 @@
+<!-- start bpjs_refernsi.html -->
+<style type="text/css">
+  #frm {
+    width: 50%;
+    margin: auto;
+  }
+
+  #tbl-result {
+    width: 100%;
+    margin-top: 20px;
+  }
+</style>
+<div class="general-container">
+  <form id="frm" class="forms" name="frm" method="POST" action="?mod=verifikasi_bpjs&cmd=bpjs_referensi&tipe={tipe}">
+    <input name="pid" type="hidden" id="pid" value="{PID}" />
+    <header>Pencarian Referensi</header>
+    <div class="form-bg padding-10">
+      <fieldset>
+        <div>
+          <label>Nama / Kode</label>
+          <input type="text" name="cari" id="cari" value="{CARI}" />
+        </div>
+      </fieldset>
+    </div>
+    <footer>
+      <input id="cari" class="btn btn-primary" name="cari" type="submit" value="CARI" />
+    </footer>
+  </form>
+
+  <table id="tbl-result" class="typ1 strp">
+    <thead>
+      <tr>
+        <th>Kode</th>
+        <th>Nama</th>
+        <th>Pilih</th>
+      </tr>
+    </thead>
+    <tbody>
+      {DATA}
+    </tbody>
+  </table>
+</div>
+<script type="text/javascript">
+function pilih(kode, nama) {
+  window.opener.document.getElementById('{tipe}').value = kode; 
+  window.opener.document.getElementById('{tipe}text').value = nama; 
+  window.close();
+}
+</script>
+<!-- end bpjs_refernsi.html -->

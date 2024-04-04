@@ -1,0 +1,26 @@
+<!-- start reminder_registration.crm.html -->
+<table width="100%"     >
+	<thead>
+  		<tr>
+  			<th width="20%">DATE</th>
+  			<th width="20%">HOUR</th>
+  			<th width="30%">PATIENT NAME</th>
+  			<th width="30%">DOCTOR</th>
+  		</tr>
+	</thead>  		
+  		<!-- BEGIN DYNAMIC BLOCK: row -->
+  		<tr class="{CLASS}">
+  			<td>{DATE}</td>
+  			<td>{HOUR}</td>
+  			<td>{PATIENT_NAME}</td>
+  			<td>{DOCTOR}</td>
+  		</tr>
+  		<!-- END DYNAMIC BLOCK: row -->  		  		
+	<tfoot>
+		<tr>
+			<td align="right" valign="middle" colspan="4" >&nbsp;{PREVNEXT}&nbsp;</td>		
+		</tr>
+	</tfoot> 	
+</table>
+
+<!-- reminder_registration.crm.html -->

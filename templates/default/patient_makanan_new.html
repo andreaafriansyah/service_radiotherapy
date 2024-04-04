@@ -1,0 +1,277 @@
+<!-- start patient_makanan_new.html -->
+
+<script type="text/JavaScript">
+var index=0;
+var act = new Array();
+
+function reloadd(is_family,regpid,doc_id,pid)
+{	
+//	obj = document.getElementById('textarea_2');
+	var a ;//= new String(nama);
+	//obj.value += "\n" + a;
+	
+	frm_pq.action='?mod=makanan&is_family='+ is_family +'&regpid='+ regpid +'&doc_id='+doc_id+'&pid='+pid+'&{SID}';
+	frm_pq.submit();
+	
+}
+
+function checkAction(NO,ID){
+	var element = document.getElementById("cek"+ID);
+	var data = document.getElementById("data");
+	var check = element.checked;
+	if (check){
+	 	//alert("Set Edit :"+NO);
+		setEdit(NO,ID);
+		//data.style.display="";
+		
+	}else{
+	    	//alert("Set Cancel :"+NO);
+		setCancel(NO,ID);
+		//if(!checkBlank(element))
+			//data.style.display="none";
+	}
+}
+
+function setEdit(NO,ID){
+	var tbl = document.getElementById("table");
+	var brs = tbl.rows[NO];
+	//alert("Baris ke : "+brs);
+	
+	//var cel=brs.cells[3];	
+	//var data=cel.innerHTML;
+	
+	var cel2=brs.cells[4];	
+	var data2=cel2.innerHTML;
+	
+	var cel3=brs.cells[5];	
+	var data3=cel3.innerHTML;
+	
+	//cel.innerHTML = "<textarea type='text' id='text"+ID+"'>"+data+"</textarea><input type='hidden' value='"+data+"' id='hidden"+ID+"'>";
+	cel2.innerHTML = "<textarea type='text' name='text2["+ID+"]' id='text2"+ID+"'>"+data2+"</textarea><input type='hidden' value='"+data2+"' name='hidden2["+ID+"]' id='hidden2"+ID+"'>";
+	cel3.innerHTML = "<textarea type='text' name='text3["+ID+"]' id='text3"+ID+"'>"+data3+"</textarea><input type='hidden' value='"+data3+"' name='hidden3["+ID+"]' id='hidden3"+ID+"'>";
+	
+   	//alert("Data :"+data);
+	this.act.push(ID);	
+	//alert("Data :"+ID);
+	this.index++;	
+	//document.getElementById("save").disabled=false;
+	//document.getElementById("save").disabled=false;						
+}
+
+function setCancel(NO,ID){
+	var hidden = document.getElementById("hidden"+ID);
+	var hidden2 = document.getElementById("hidden2"+ID);
+	var hidden3 = document.getElementById("hidden3"+ID);
+
+	var tbl = document.getElementById("table");
+	var row = tbl.rows[NO];
+	//var cel = row.cells[3];
+	var cel2 = row.cells[4];
+	var cel3 = row.cells[5];
+	
+	//cel.innerHTML=hidden.value;
+	cel2.innerHTML=hidden2.value;
+	cel3.innerHTML=hidden3.value;
+	
+	this.index--;
+	if(this.index==0){
+		//document.getElementById("save").disabled=true;		
+	}						
+
+}
+
+function saveAction(){
+	var str="";
+	var i=0,k=0;
+	var now=-1;
+	var name=confirm("Are you sure want to update this order ")
+    	if (name==true)
+      	{					
+		//alert(this.act.length);
+		//alert(this.act[i]); 
+		/// mulai error	
+		for(;i<this.act.length;i++){
+			var check=document.getElementById("cek"+this.act[i]).checked;
+			//alert("CHECK : "+check);
+			if(check && now!=this.act[i]){
+				//var data=document.getElementById("text"+act[i]).value;
+				var data2=document.getElementById("text2"+act[i]).value;
+				var data3=document.getElementById("text3"+act[i]).value;
+				//alert("Data save :"+data2);
+				if(k==0){
+					//str="value1"+this.act[i]+"="+data;
+					str2="value2"+this.act[i]+"="+data2;
+					str3="value3"+this.act[i]+"="+data3;
+				}
+				else {
+					//str+="&value1"+this.act[i]+"="+data;
+					str2+="&value2"+this.act[i]+"="+data2;
+					str3+="&value3"+this.act[i]+"="+data3;
+				}
+				now=this.act[i];
+				k++;
+			}
+		}		
+		// close error		
+		//location.assign("?mod=makanan&act=edit&id_mak_var={IDMAK}&regpid={REGPID}&doc_id={DOC_ID}&pid={PID}&{SID}&"+str+"&"+str2+"&"+str3);
+		location.assign("?mod=makanan&act=edit&id_mak_var={IDMAK}&regpid={REGPID}&doc_id={DOC_ID}&pid={PID}&{SID}&"+str2+"&"+str3);
+	}else{
+		location.assign("?mod=makanan&id_mak_var={IDMAK}&regpid={REGPID}&doc_id={DOC_ID}&pid={PID}&{SID}&"+str+str2+str3);
+	}
+}
+
+function cancelAction(){
+	location.assign("?mod=cc_process&cmd=cc_payment_list&cc_type={CC_TYPE}&ac={AC}&reference={REFERENCE}&description={DESCRIPTION}&btch={BTCH}&chsr={CHSR}&d={D}&m={M}&y={Y}&d2={D2}&m2={M2}&y2={Y2}&{SID}");
+}
+
+function AddDiet (regpid)
+{
+  // NewWindow("?mod=konsul_gizi_noheader&cmd=edit_diagnosa_diet&regpid="+regpid+"&from=makanan&{SID}", "edit_diagnosa_diet", 600, 450, "yes");
+  popFullScreen2("?mod=konsul_gizi_noheader&cmd=edit_diagnosa_diet&regpid="+regpid+"&from=makanan&{SID}");
+}
+</script>
+
+<div class="popwrap">
+
+	<div class="popheader clear">
+		
+		<form name="frm_pq" method="post" class="forms clear">
+			<header>{MAKANAN PASIEN}</header>
+			<div class="padding-10 form-bg">
+				<fieldset class="fth">
+					<div>
+						<label>{Nama Pasien}</label>
+						<span class="dname">
+							{NAME_REAL} {NAME_FAMILY}
+						</span>
+					</div>
+				</fieldset>
+				<fieldset class="sxt">
+					<div>
+						<label>{Hari/Tanggal}</label>
+						<span>
+							{VHARI_TGL}&nbsp;&nbsp;{JAM} : {VJAM}
+						</span>
+					</div>
+				</fieldset>
+				<fieldset class="sxt">
+					<div>
+						<label>{Info Ruang Inap}</label>
+						<span>
+							{RUANG}
+						</span>
+					</div>
+				</fieldset>
+				<fieldset class="sxt">
+					<div>
+						<label>{No.Rekam_Medis}</label>
+						<span>
+							{VNOREG}
+						</span>
+					</div>
+				</fieldset>
+				<fieldset class="fth">
+					<div>
+						<label>{Tgl. Lahir} / {Umur}</label>
+						<span>
+							{VTGL_LHR} / {UMUR}
+						</span>
+					</div>
+				</fieldset>
+				<fieldset>
+					<div>
+						<label>{Dokter}</label>
+						<span>
+							{VDOKTER}
+						</span>
+					</div>
+				</fieldset>
+			</div>
+
+		</form>
+
+	</div>
+
+
+	<div class="popcontent">
+		
+		<form id="frm" class="forms clear" method="post" action="?mod=makanan&cmd=makanan_edit&is_family={IS_FAMILY}&doc_id={DOC_ID}&regpid={REGPID}&pid={PID}&{SID}">
+			<header>{List Makanan Pasien}</header>
+			<table width="100%" class="typ1 strp">
+				<thead>
+					<tr > 
+						<th width="50" align="center" >&nbsp;</th>
+						<th width="103" align="center" >{TANGGAL}</th>
+						<th width="60" align="center" >{JAM}</th>
+						<th width="179" align="center" style="display:{AA}" >{Diagnosa}</th>
+						<th width="152" align="center" style="display:{AA}">{Diet}</th>
+						<th width="50" align="center" style="display:{AA}">{KETERANGAN}</th>
+						<th width="125" align="center" >{BREAKFAST}</th>
+						<th width="125" align="center" >J10</th>
+						<th width="125" align="center" >{LUNCH}</th>
+						<th width="125" align="center" >J15</th>
+						<th width="125" align="center" >{DINNER}</th>
+						<th width="125" align="center" >J21</th>
+						<th width="125" align="center" >{Perawat}</th>
+					</tr>
+				</thead>
+				<tbody>
+				<!-- BEGIN DYNAMIC BLOCK: row -->
+					<tr>
+						<td align="center">
+						<INPUT TYPE="checkbox" NAME="cek[{ID}]" id="cek{ID}" onclick="javascript:checkAction({NO},{ID})" {DISABLE}>
+						</td>
+						<td align="center">{DATE}</td>
+						<td align="center">{JAM}</td>
+						<td align="left" style="display:{AA}">{VDIAGNOSA}</td>
+						<td align="left" style="display:{AA}">{VDIET}</td>
+						<td align="left" style="display:{AA}">{VKETERANGAN}</td>
+						<td align="center">{VBREAKFAST}</td>
+						<td align="center">{VJ10}</td>
+						<td align="center">{VLUNCH}</td>
+						<td align="center">{VJ15}</td>
+						<td align="center">{VDINNER}</td>
+						<td align="center">{VJ21}</td>
+						<td align="center">{VDOKTER2}</td>
+					</tr>
+					<input type="hidden" name="idi{NO}" id="idi{NO}" value="{ID}">            		
+					<input type="hidden" name="idi2{NO}" id="idi2{NO}" value="{ID2}">
+				<!-- END DYNAMIC BLOCK: row -->
+				</tbody>
+				{KOSONG} 
+			</table>
+
+
+			<div style="width: 400px; margin: 5px auto; display:{NONE}">
+				<div class="tableTitle" style="margin: 0;">Add Food Order for Family</div>
+				<table width="100%"  style="display:{DISP_ADD_DAY}">
+				<tr>
+				<td width="30%" class="label">Date : </td>
+				<td><input name="tanggal" type=text id="tanggal" value="{Vtanggal}" size=11 maxlength=10 />
+				<a href="#"><img src="images/date_picker.gif" width="16"  align="top" onClick="return showCalendar('tanggal', 'dd-mm-y')" style="border: 0;" /></a>yyyy-mm-dd
+				&nbsp;</td>
+				</tr>
+				</table>
+
+				</table>
+
+				<input name="Submit2" type="button"  onclick="if(!window.confirm('Tambah tanggal order ?')) return false; else window.location.replace('?mod=makanan&cmd=new_order_food_family&is_family=t&regpid={REGPID}&pid={PID}&tanggal='+document.getElementById('tanggal').value+'&{SID}');" value="Add Day" />
+
+			</div>
+
+			<footer>
+				<div class="left">
+					<input class="btn btn-default" type="button" value=" {Tutup} "  onClick="window.close();">
+					<input class="btn btn-default" type="button" value=" Refresh "  onClick="window.location.reload();">
+          <input class="btn btn-default" type="button" value="{{Add Day}}" onClick="AddDiet({REGPID});" style="display: {AA};" />
+				</div>
+				<input class="btn btn-primary" name="Submit" type="submit"  onclick="return window.confirm('Save data ?');" value=" Ubah " />
+			</footer>
+
+		</form>
+
+	</div>
+
+
+</div>
+<!-- end patient_makanan_new.html-->

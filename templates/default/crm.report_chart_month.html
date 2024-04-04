@@ -1,0 +1,65 @@
+<!-- start crm.report_chart_month.html.html -->
+<script type="text/javascript" src="charts/FusionCharts.js"></script>
+
+<script language="javascript">
+	function saveChart()
+	{
+		 //Get chart from its ID
+		 var chartToPrint = getChartFromId("chid");
+		 chartToPrint.saveAsImage();
+	}
+</script>
+
+<h1>{TITLE}</h1>
+
+<form action="?mod=crm&cmd=crm_report_month&{SID}" method="POST" name="tampil" id="tampil" style="width: 500px;" class="centered">
+<input type="hidden" name="do_report" value="yes"/>
+<input type="hidden" name="tipeuting" value="{vtipe}" />
+  <table width="100%" id="tbl_normal">
+  <tr> 
+    <td width="23%" class="label">{Tahun}</td>
+    <td width="61%" >
+		<select name="m1" class="textbox">
+		{OM1}
+      </select>
+			<select name="y1" class="textbox">
+			  
+    {OY1}
+      
+	    </select>
+		s/d
+    <select name="m2" class="textbox">
+		{OM2}
+      </select>
+      <select name="y2" class="textbox">
+    {OY2}
+      </select>
+    </td>
+  </tr>
+  <tr>
+    <td class="label">{Type_chart}</td>
+    <td>
+        <label><input type="radio" name="typechart" value="1" {CHK1} />Line</label> &nbsp;&nbsp;
+        <label><input type="radio" name="typechart" value="2" {CHK2} />Column</label> &nbsp;&nbsp;
+        <label><input type="radio" name="typechart" value="3" {CHK3} />Bar</label>
+        
+    </td>
+  </tr>
+</table>
+<input type="submit" name="login_button" class="buttons" value="{Tampil}" onClick="document.tampil.login_button.disabled=true;document.tampil.login_button.bgcolor='#ABB4CC';document.tampil.login_button.value='PLEASE WAIT ....';document.tampil.submit();" />
+</form>
+
+<div class="tableTitle" style="display:{DISP};">{REPORT}</div>
+<div class="listing" style="display:{DISP};">	
+<table width="100%">
+	<tbody style="border: 3px solid #99BBE8;">
+	<tr>
+	  <td style="background: #fff;" align="center">			
+          <!-- untuk FushionCharts v.3 --- GRAPH_BY_TYPE !-->
+          {ONE}
+      </td>
+    </tr>
+    </tbody>
+</table>
+</div>
+<!-- end crm.report_chart_month.html -->

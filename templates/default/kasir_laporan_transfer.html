@@ -1,0 +1,126 @@
+<!-- B: kasir_laporan_transfer.html -->
+
+<script type="text/javascript">
+    function otorisasi (id)
+    {
+        NewWindow("index.php?mod=authentifikasi&mode=admin&autgid=15&id="+id+"&description=export_excel_laporan_transfer&{SID}", "ganti_status", 600, 500, "no");
+        return false;
+    }
+
+    function set_val (id)
+    {
+        document.getElementById('is_excel').value = 't';
+        document.getElementById('mod').value = 'kasir_nh';
+        document.getElementById('frm').submit();
+        document.getElementById('is_excel').value = 'f';
+        document.getElementById('mod').value = 'kasir_controller';
+    }
+</script>
+
+<div class="general-container">
+
+    <form method="GET" name="frm" id="frm" class="forms">
+        <header>{TITLE}</header>
+        <input type="hidden" name="mod" id="mod" value="kasir_controller">
+        <input type="hidden" name="cmd" id="cmd" value="laporan_transfer">
+        <input type="hidden" name="is_excel" id="is_excel" value="f">
+        <div class="padding-10 form-bg">
+
+            <fieldset class="thd">
+                <div>
+                    <label>{PERIODA_TGL}</label>
+                    <select name="d_s" class="float" style="width: 45;">
+                        {CBO_DAYS_S}
+                    </select>
+                    <select name="m_s" class="float" style="width: 100;">
+                        {CBO_MONTHS_S}
+                    </select>
+                    <select name="y_s" class="float" style="width: 60;">
+                        {CBO_YEARS_S}
+                    </select>
+                    <span class="float" style="width: 10%; text-align: center;">{SAMPAI}</span>
+                    <select name="d_e" class="float" style="width: 45;">
+                        {CBO_DAYS_E}
+                    </select>
+                    <select name="m_e" class="float" style="width: 100;">
+                        {CBO_MONTHS_E}
+                    </select>
+                    <select name="y_e" class="float" style="width: 60;">
+                        {CBO_YEARS_E}
+                    </select>      
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>{{JENIS}}</label>
+                    {CB_TIPE}
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>{TRANSFER_TO}</label>
+                    {CBO_TRANSFER_TO}
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>{ACC_NO}</label>
+                    <input type="text" name="acc_no" id="acc_no" value="{VACC_NO}" />
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>{TRANSFER_FROM}</label>
+                    <input type="text" name="trans_from" value="{VTRANS_FROM}" />
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <input class="btn btn-default" type="button" name="excel"  value="SImpan Ke Excel" onclick="otorisasi('excel_laporan_transfer');">
+            <input class="btn btn-primary" type="submit" name="doList"  value="{Lihat}" />
+        </footer>
+    </form>
+
+
+    <table width="100%" class="typ1 strp">
+        <thead>
+            <tr>
+                <th>{NO}</th>
+                <th>{{Jenis}}</th>
+                <th>{PAY_DATE}</th>
+                <th>{NO_RM}</th>
+                <th>{NAMA_PASIEN}</th>
+                <th>{NOREG}</th>
+                <th>{TRANSFER_TO}</th>
+                <th>{TRANSFER_FROM}</th>
+                <th>{ACCOUNT_NO}</th>
+                <th>{AN}</th>
+                <th>{AMOUNT}</th>
+            </tr>
+        </thead>
+        <tbody>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <tr>
+            <td align="center">{VNO}</td>
+            <td>{VTIPE}</td>
+            <td>{VPAY_DATE}</td>
+            <td align="center">{VNO_RM}</td>
+            <td>{VNAMA_PASIEN}</td>
+            <td align="center">{VNOREG}</td>
+            <td>{VTRANSFER_TO}</td>
+            <td>{VTRANSFER_FROM}</td>
+            <td>{VACCOUNT_NO}</td>
+            <td>{VAN}</td>
+            <td align="right">{VAMOUNT}</td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+    </tbody>
+    <tfoot>
+        <tr>
+            <td colspan="9" align="right">Sub Total</td>
+            <td align="right">{VSUBTOTAL}</td>
+        </tr>
+    </tfoot>
+    </table>
+
+</div>
+<!-- E: kasir_laporan_transfer.html -->

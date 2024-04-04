@@ -1,0 +1,121 @@
+<!-- start report_outstand_bill_new.html -->
+<FORM METHOD=POST action="?mod=report_company_bill&cmd=ar_subsidiary&{SID}" name="login_form">
+  <table width="100%"  align="center"   >
+    <tr> 
+      <td colspan="2" ><img src="images/icon/tindakan.gif" width="27" height="17" align="absmiddle"> 
+        SUBSIDIARY AR REPORT</td>
+    </tr>
+    
+    
+    
+    <tr> 
+      <td width="10%">&nbsp;{PERIODA} : &nbsp; </td>
+     <td width="65%"> 
+      <select name="d" >{D}
+        </select>
+        / 
+        <select name="m" >{M}
+        </select>
+        / 
+        <select name="y" >{Y}
+        </select> &nbsp; - &nbsp; 
+        
+        <select name="d2" >{D2}
+        </select>
+        / 
+        <select name="m2" >{M2}
+        </select>
+        / 
+      <select name="y2" >{Y2}
+        </select>&nbsp;&nbsp;&nbsp;
+		</tr>
+		
+		<tr> 	
+			<td width="10%">&nbsp;Guarantor : &nbsp; </td>
+			<td>	{CBO_FIRM} </td>
+		</tr>
+    
+     <tr>
+		  <td align="center" colspan="2"> 
+		  	<input name="login_button" type="submit"  value="SHOW SUBSIDIARY REPORT" onClick="document.login_form.login_button.disabled=true;document.login_form.login_button.bgcolor='#ABB4CC';document.login_form.login_button.value='PLEASE WAIT ....';document.login_form.show_now.value='yes';document.login_form.submit();">
+		  </td>
+     </tr>
+  <input type=hidden name=show_now value="{SHOW}">
+    
+    
+  </table>
+</FORM>
+<br>
+<table width="100%"  align="center"   >
+    <tr> 
+      <td width="65%" align="center">BRAWIJAYA WOMEN &amp; CHILDREN HOSPITAL<br />
+        JALAN TAMAN BRAWIJAYA NO. 1 CIPETE UTARA, KEBAYORAN BARU, JAKARTA SELATAN<br />
+        021-7211337 021-7211364<br />
+        <br />
+        <font size="4"> SUBSIDIARY AR </font> </td>
+    </tr>
+    
+    
+</table>
+
+<tr> <br> {SAVE_TO_EXCEL} <br> </tr>
+
+<br>
+<table width="100%"  align="center"   >
+  <tr>
+    <td width="7%" align="center" >NO</td>
+    <td  align="center" >DATE</td>
+    <td  align="center" >INVOICE NO.</td>
+    <td  align="center" >INVOICE AMOUNT</td>
+    <td  align="center" >PAYMENT AMOUNT</td>
+    <td  align="center" >BANK </td>
+  </tr>
+ 
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+  	<td align="center">{NO}</td>
+    <td align="center">{DATE}</td>
+    <td>{INVOICE_NO}</td>
+    <td align="right">{INVOICE_AMT} </td>
+    <td align="right">{PAYMENT_AMT}</td>
+    <td>{BANK}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  
+  <tr>
+    <td colspan="3" align="right">TOTAL</td>
+    <td align="right">{VTOTAL_INV}</td>
+    <td align="right">{VTOTAL_PAY}</td>
+    <td align="right"></td>
+  </tr>
+  
+  <tr>
+    <td colspan="6" align="right"></td>
+  </tr>
+  
+  <tr>
+    <td colspan="3" align="right"><b>THIS PERIODE OUTSTANDING</b></td>
+    <td align="right"></td>
+    <td align="right"><b>{VSELISIH}</b></td>
+    <td align="right"></td>
+  </tr>
+  
+  <tr>
+    <td colspan="3" align="right">PREVIOUS OUTSTANDING</td>
+    <td align="right"></td>
+    <td align="right">{VPREV_OUT}</td>
+    <td align="right"></td>
+  </tr>
+  
+  <tr>
+    <td colspan="3" align="right"><b>TOTAL OUTSTANDING UNTIL {DATE_END}</b></td>
+    <td align="right"></td>
+    <td align="right"><b>{VTOT_OUT}</b></td>
+    <td align="right"></td>
+  </tr>
+  
+</table>
+<br><br>
+<!--<input type="button" value = "{Tutup}" onClick="JavaScript:window.close();"  >-->
+&nbsp;{SAVE_TO_EXCEL}
+<!-- end report_outstand_bill_new.html -->

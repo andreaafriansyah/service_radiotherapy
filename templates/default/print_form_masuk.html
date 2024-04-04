@@ -1,0 +1,465 @@
+<!-- start print_form_masuk --> 
+Works on IE 6.0.2
+paper size : Card
+margin top,bottom,left,right : 0
+Orientation : Landscape 
+-->
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html>
+<head>
+<title>Print</title>
+<meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">
+<style type="text/css">
+<!--
+body {margin: 0; padding: 0;}
+#cardbox {width: 320px; height: 4.5cm; margin: 1px auto; padding: 5px; border: 1px solid #fff;}
+#cardbox .blankspot {height: 2.2cm;}
+#cardbox .photo {float: left; height: 2.4cm; text-align: center; width: 85px; padding: 5px; font: .6em bold Arial, Helvetica, sans-serif; color: #666; text-transform: capitalize;}
+#cardbox .photo img {width: 1.7cm; height: 2.2cm; padding: 2px; border: 1px solid #ccc;}
+#cardbox .infobarcode {text-align: left; margin-left: 2.7cm; margin-top: 1px;}
+#cardbox .infocard {text-transform: uppercase; text-align: left; margin-left: 2.7cm; font: .7em bold Arial, Helvetica, sans-serif;}
+#cardbox .infocard2 {text-transform: uppercase; text-align: left; margin-left: 2.5cm; font: .9em bold Arial, Helvetica, sans-serif;}
+-->
+</style>
+</head>
+
+<body onLoad="window.print();">
+
+<p>&nbsp;</p>
+<hr>
+<div align="left"><strong>FORMULIR SAAT MASUK </strong></div>
+<hr>
+<table width="90%" border="0" cellpadding="0">
+  <tr>
+    <th width="1%" scope="row">&nbsp;</th>
+    <td width="17%">Nama Pasien </td>
+    <td width="1%">:</td>
+    <td width="32%">{NAMA}</td>
+    <td width="3%">&nbsp;</td>
+    <td width="16%">&nbsp;</td>
+    <td width="1%">&nbsp;</td>
+    <td width="29%">&nbsp;</td>
+  </tr>
+  <tr>
+    <th scope="row">&nbsp;</th>
+    <td>NO.R.M./Kasus</td>
+    <td>:</td>
+    <td>{RM}</td>
+    <td>&nbsp;</td>
+    <td>Kelas / No.T. Tidur </td>
+    <td>:</td>
+    <td>{RUANG} / {NO_TMPAT_TDUR}</td>
+  </tr>
+  <tr>
+    <th scope="row">&nbsp;</th>
+    <td>Tgl&amp;Jam Masuk </td>
+    <td>:</td>
+    <td>{TGL_MASUK}</td>
+    <td>&nbsp;</td>
+    <td>Nama Staf </td>
+    <td>:</td>
+    <td>&nbsp;</td>
+  </tr>
+</table>
+
+<hr>
+<div align="left"><div align="left"><strong>DATA PASIEN </strong></div></div>
+<hr>
+
+<table width="90%" border="0" cellpadding="0">
+  <tr>
+    <th width="1%" scope="row">&nbsp;</th>
+    <td width="17%">Tempat &amp; Tgl Lahir </td>
+    <td width="1%">:</td>
+    <td width="32%">{TEMPAT_LAHIR}, {TANGGAL_LAHIR} </td>
+    <td width="3%">&nbsp;</td>
+    <td width="16%">Umur</td>
+    <td width="1%">:</td>
+    <td width="29%">{UMUR}</td>
+  </tr>
+  <tr>
+    <th scope="row">&nbsp;</th>
+    <td>kebangsaan</td>
+    <td>:</td>
+    <td>{NATIONALITY}</td>
+    <td>&nbsp;</td>
+    <td>Jenis Kelamin </td>
+    <td>:</td>
+    <td>{KELAMIN}</td>
+  </tr>
+  <tr>
+    <th scope="row">&nbsp;</th>
+    <td>Status Perkawinan </td>
+    <td>:</td>
+    <td>{STATUS}</td>
+    <td>&nbsp;</td>
+    <td>Pendidikan</td>
+    <td>:</td>
+    <td>{PENDIDIKAN}</td>
+  </tr>
+    <tr>
+    <th scope="row">&nbsp;</th>
+    <td>Pekerjaan</td>
+    <td>:</td>
+    <td>{PEKERJAAN}</td>
+    <td>&nbsp;</td>
+    <td>Agama</td>
+    <td>:</td>
+    <td>{AGAMA}</td>
+  </tr>
+    <tr>
+    <th scope="row">&nbsp;</th>
+    <td>KTP/SIM/Passport</td>
+    <td>:</td>
+    <td>{NO_IDENTITAS}</td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+  </tr>
+      <tr>
+    <th scope="row">&nbsp;</th>
+    <td>Alamat</td>
+    <td>:</td>
+    <td colspan="5" rowspan="2" valign="top">{ALAMAT}</td>
+  </tr>
+      <tr>
+    <th scope="row">&nbsp;</th>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+  </tr>
+      <tr>
+    <th scope="row">&nbsp;</th>
+    <td>Kota &amp; Propinsi </td>
+    <td>:</td>
+    <td>{PROPINSI}</td>
+    <td>&nbsp;</td>
+    <td>Kode Pos </td>
+    <td>:</td>
+    <td>{KODE_POS}</td>
+  </tr>
+        <tr>
+    <th scope="row">&nbsp;</th>
+    <td>Negara</td>
+    <td>:</td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+  </tr>
+        <tr>
+    <th scope="row">&nbsp;</th>
+    <td>Telepon</td>
+    <td>:</td>
+    <td>{PHONE_KODE}-{NO_TLP}</td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+  </tr>
+</table>
+<hr>
+<div align="left"><strong>INFORMASI MEDIS </strong></div>
+<hr>
+<table width="90%" border="0" cellpadding="0">
+  <tr>
+    <th width="1%" scope="row">&nbsp;</th>
+    <td width="17%">Cara Masuk </td>
+    <td width="1%">:</td>
+    <td width="32%">{RUJUKAN}</td>
+    <td width="3%">&nbsp;</td>
+    <td width="16%">Dokter Pengirim </td>
+    <td width="1%">:</td>
+    <td width="29%">{DOKTER_RUJUK}</td>
+  </tr>
+  <tr>
+    <th scope="row">&nbsp;</th>
+    <td>Dokter yang Merawat </td>
+    <td>:</td>
+    <td>{DOKTER}</td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+  </tr>
+  <tr>
+    <th scope="row">&nbsp;</th>
+    <td>Diagnosa (saat Masuk) </td>
+    <td>:</td>
+    <td>{DIAGNOSA}</td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+  </tr>
+</table>
+<hr>
+<div align="left"><div align="left"><strong>DALAM KEADAAN DARURAT </strong></div></div>
+<hr>
+<table width="90%" border="0" cellpadding="0">
+  <tr>
+    <th width="1%" scope="row">&nbsp;</th>
+    <td width="17%">Nama</td>
+    <td width="1%">:</td>
+    <td width="32%">{CONTACT_NAMA}</td>
+    <td width="3%">&nbsp;</td>
+    <td width="16%">&nbsp;</td>
+    <td width="1%">&nbsp;</td>
+    <td width="29%">&nbsp;</td>
+  </tr>
+  <tr>
+    <th scope="row">&nbsp;</th>
+    <td>Alamat</td>
+    <td>:</td>
+    <td colspan="5" rowspan="2" valign="top">{CONTACT_ALAMAT}</td>
+  </tr>
+  <tr>
+    <th scope="row">&nbsp;</th>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+  </tr>
+    <tr>
+    <th scope="row">&nbsp;</th>
+    <td>Telepon</td>
+    <td>:</td>
+    <td colspan="5"><table width="100%" border="0" cellpadding="0">
+      <tr>
+        <td width="28%">{CONTACT_TLP_KODE}-{CONTACT_TLP}</td>
+        <td width="8%">Kantor</td>
+        <td width="2%">:</td>
+        <td width="20%">&nbsp;</td>
+        <td width="10%">Handphone</td>
+        <td width="2%">:</td>
+        <td width="18%">{CONTACT_HP}</td>
+      </tr>
+    </table></td>
+  </tr>
+    <tr>
+    <th colspan="8" scope="row">&nbsp;</th>
+  </tr>
+      <tr>
+    <th scope="row">&nbsp;</th>
+    <td>&nbsp;</td>
+    <td>:</td>
+    <td colspan="5"><table width="100%" border="0" cellpadding="0">
+      <tr>
+        <th width="2%" scope="row">&nbsp;</th>
+        <td width="13%">Pager/No.ID</td>
+        <td width="2%">:</td>
+        <td width="83%">&nbsp;</td>
+      </tr>
+    </table></td>
+  </tr>
+        <tr>
+    <th scope="row">&nbsp;</th>
+    <td>Hubungan dengan pasien </td>
+    <td>:</td>
+    <td>{HUBUNGAN}</td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+
+</table>
+<hr />
+<div align="left"><div align="left"><strong>PENJAMIN PEMBAYARAN </strong></div></div>
+<hr/>
+<table width="90%">
+  <tr>
+    <td width="1%">&nbsp;</td>
+    <td width="26%">Penjamin pembayaran </td>
+    <td width="1%">:</td>
+    <td width="39%">{PENJAMIN_PEBAYARAN}</td>
+    <td width="2%">&nbsp;</td>
+    <td width="12%">&nbsp;</td>
+    <td width="1%">&nbsp;</td>
+    <td width="18%">&nbsp;</td>
+  </tr>
+  <tr>
+    <td>&nbsp;</td>
+    <td>Data Perusahaan Rekanan / Asuransi </td>
+    <td>:</td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+  </tr>
+  <tr>
+    <td>1</td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+  </tr>
+  <tr>
+    <td>&nbsp;</td>
+    <td>Nama Perusahaan </td>
+    <td>:</td>
+    <td>{PERUSAAAN/ASURANSI}</td>
+    <td>&nbsp;</td>
+    <td>No. kode </td>
+    <td>:</td>
+    <td>&nbsp;</td>
+  </tr>
+  <tr>
+    <td>&nbsp;</td>
+    <td>Alamat</td>
+    <td>:</td>
+    <td>{ALAMAT_PENJAMIN}</td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+  </tr>
+  <tr>
+    <td>&nbsp;</td>
+    <td>No Telepon </td>
+    <td>:</td>
+    <td>{TELPON_PENJAMIN}</td>
+    <td>&nbsp;</td>
+    <td>No. Fax </td>
+    <td>:</td>
+    <td>{FAX_PENJAMIN}</td>
+  </tr>
+    <tr>
+    <td>&nbsp;</td>
+    <td>No. Anggota </td>
+    <td>:</td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+  </tr>
+  <tr>
+    <td>&nbsp;</td>
+    <td>Masa Berlaku s/d </td>
+    <td>:</td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+  </tr>
+    <tr>
+    <td>&nbsp;</td>
+    <td>Dikonfirmasi oleh </td>
+    <td>:</td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+    <td>Tgl. Konfirmasi </td>
+    <td>:</td>
+    <td>&nbsp;</td>
+  </tr>
+  <tr>
+    <td>&nbsp;</td>
+    <td>Hasil Informasi </td>
+    <td>:</td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+    <td>Paraf Staf </td>
+    <td>:</td>
+    <td>&nbsp;</td>
+  </tr>
+    <tr>
+    <td>2</td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+  </tr>
+  <tr>
+    <td>&nbsp;</td>
+    <td>Nama Perusahaan </td>
+    <td>:</td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+    <td>No. kode </td>
+    <td>:</td>
+    <td>&nbsp;</td>
+  </tr>
+  <tr>
+    <td>&nbsp;</td>
+    <td>Alamat</td>
+    <td>:</td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+  </tr>
+  <tr>
+    <td>&nbsp;</td>
+    <td>No Telepon </td>
+    <td>:</td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+    <td>No. Fax </td>
+    <td>:</td>
+    <td>&nbsp;</td>
+  </tr>
+    <tr>
+    <td>&nbsp;</td>
+    <td>No. Anggota </td>
+    <td>:</td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+  </tr>
+  <tr>
+    <td>&nbsp;</td>
+    <td>Masa Berlaku s/d </td>
+    <td>:</td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+  </tr>
+    <tr>
+    <td>&nbsp;</td>
+    <td>Dikonfirmasi oleh </td>
+    <td>:</td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+    <td>Tgl. Konfirmasi </td>
+    <td>:</td>
+    <td>&nbsp;</td>
+  </tr>
+  <tr>
+    <td>&nbsp;</td>
+    <td>Hasil Informasi </td>
+    <td>:</td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+    <td>Paraf Staf </td>
+    <td>:</td>
+    <td>&nbsp;</td>
+  </tr>
+    <tr>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+  </tr>
+ 
+</table>
+
+</body>
+</html>
+
+<!-- end print_form_masuk --> 

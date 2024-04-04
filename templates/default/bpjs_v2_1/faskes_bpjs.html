@@ -1,0 +1,49 @@
+<script language="javascript">
+
+function pilih(kode,nama){
+		window.opener.document.getElementById('perujuk_rs').value=kode;
+		window.opener.document.getElementById('perujuk_rsname').innerHTML=nama;
+		window.opener.document.getElementById('nmProvider').value=nama; 
+		window.close();
+
+}
+
+
+</script>
+
+
+
+<h1>Faskes BPJS</h1>
+<div class="listing">
+<form action="?mod=verifikasi_bpjs&cmd=faskes_bpjs" name="form1"  id="form1" method="post">
+
+<table width="100%" border="0">
+  <tr>
+    <td class="label">Nama RS / Puskesmas</td>
+    <td>&nbsp;&nbsp;&nbsp;
+<input type="text" name="cari" id="cari" value="{CARI}" />       
+&nbsp;&nbsp;&nbsp;
+<input type="submit" name="submit" value="CARI" />        
+    
+    </td>
+    <td>&nbsp;</td>
+  </tr>
+</table>
+</form>
+</div>
+<div class="listing">
+<table width="100%" border="1">
+  	<thead>
+          <tr>
+            <th width="50">Kode Cabang</th>
+            <th width="100">Kode Provider</th>
+            <th>Nama Cabang</th>
+            <th>Nama Provider</th>
+            <th>Pilih</th>
+          </tr>
+	</thead>
+    <tbody>
+	    {DATA}
+    </tbody>
+</table>
+</div>

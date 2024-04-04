@@ -1,0 +1,103 @@
+<!-- start daftar_makan_dokper_edit.html -->
+<script language="JavaScript">
+function go_cari()
+{
+	obj = GetObjectByName('keyword')
+	pop_url = "?mod=konsul_gizi_noheader&cmd=makanan_list";
+	//pop_url = "?mod=makanan&cmd=popup_select_item";	
+	pop_url += "&keyw=" + obj.value;
+	pop_url += "&{SID}";
+	NewWindow(pop_url,'list_menu',800,600,'yes');
+}
+function go_dok()
+{
+	obj = GetObjectByName('keydok')
+	pop_url = "?mod=konsul_gizi_noheader&cmd=dokper_list";
+	pop_url += "&keydok=" + obj.value;
+	pop_url += "&{SID}";
+	NewWindow(pop_url,'list_dokper',500,500,'yes');
+}
+function go_insert()
+{
+	var salah = 0;	
+	if(!checkBlank(frm.keyword)) return false;
+	if(!checkBlankAndNumber(frm.tmp_jml)) return false;
+	return true;
+}
+function test()
+{
+	alert();
+}
+</script>
+<div class="popwrap">
+    
+    <div class="popheader clear">
+        <form name="frm" id="frm" method="post" action="?mod=konsul_gizi_noheader&cmd=makanan_act_add_tmp&{SID}" onSubmit="return go_insert();" class="forms clear">
+            <header>{Tambah_Menu/Makanan}</header>
+            <div class="padding-10 form-bg">
+                <fieldset>
+                    <div>
+                        <label class="float-fix">{Dokter}</label>
+                        <input class="float" name="keydok" type="text" id="keydok" value="{KEYDOK}" style="width: 80%" />
+                        <input class="float btn btn-default btn-smal" name="Button" type="button" id="Button" onClick="go_dok();" value=" . . . " />
+                        <input name="regpid" type="hidden" id="regpid" value="{REGPID}" />
+                    </div>
+                </fieldset>
+                <fieldset class="sxh">
+                    <div>
+                        <label class="float-fix">{Menu}</label>
+                        <input class="float" name="keyword" type="text" id="keyword" readonly="" style="width:80%">
+                        <input class="float btn btn-default btn-smal" type="button" name="Button" value=" . . . " onClick="go_cari();">
+                        <input name="tmp_mid" type="hidden" id="tmp_mid">
+                    </div>
+                </fieldset>
+                <fieldset class="sxt">
+                    <div>
+                        <label>{Jumlah}</label>
+                        <input name="tmp_jml" type="text" id="tmp_jml" size="4">
+                    </div>
+                </fieldset>
+            </div>
+            <footer>
+                <div class="left">
+                    <input class="btn btn-default" type="reset" name="Reset" value="Reset" />
+                </div>
+                <input class="btn btn-default" type="submit" name="Submit" value="{Tambah_ke_List}"> 
+            </footer>
+        </form>
+    </div>
+
+    <div class="popcontent">
+        <form name="frm_list" id="frm_list" method="post" action="?mod=konsul_gizi_noheader&cmd=daftar_makan_dokper_edit_act&{SID}" class="forms clear">
+            <input name="dokper" type="hidden" id="dokper" value="{REGPID}" />
+            <table width="100%" class="typ1 strp">
+                <thead> 
+                <th width="9%">NO.</th>
+                <th width="48%">{Makanan}</th>
+                <th width="16%">{Jumlah}</th>
+                <th width="27%">{Harga_Satuan}</th>
+                </thead>
+                <!-- BEGIN DYNAMIC BLOCK: rew -->
+                <tr> 
+                <td align="center">{VNO}</td>
+                <td>{VMAK} 
+                  <input name="mid[]" type="hidden" id="mid[]" value="{VMID}"></td>
+                <td align="center">{VJML} 
+                  <input name="jml[]" type="hidden" id="jml[]" value="{VJML}"></td>
+                <td align="right">{VHARGA_S}</td>
+                </tr>
+                <!-- END DYNAMIC BLOCK: rew -->
+                <tfoot>
+                <tr align="center"> 
+                <td colspan="4">{SAVE}</td>
+                </tr>
+                </tfoot>
+            </table>
+            <footer>
+                <input class="btn btn-default" type="button" value=" {Tutup} " onClick="window.close();">
+            </footer>
+        </form>
+    </div>
+
+</div>
+<!-- end daftar_makan_dokper_edit.html -->

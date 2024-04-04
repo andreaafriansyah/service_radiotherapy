@@ -1,0 +1,101 @@
+<!-- start ar_company_bill_list.html -->
+
+<table width="100%"    >
+  <tr align="left" valign="middle">
+    <td height="25" colspan="4" >
+      {LIST_OF_AR}    </td>
+  </tr>
+  
+ 
+</table>
+
+
+<div >
+<table width="100%"    id="table">
+	<tr>
+      		<td width="5%"  rowspan="2" />{NO}</td>
+      		<td width="20%" align="center"  rowspan="2">{NAMA_PASIEN}</td>
+      		<td width="14%" align="center"  rowspan="2">{PAYMENT_DATE}</td>
+      		<td width="9%" align="center"  rowspan="2">{DUE_DATE}</td>
+      		<td width="10%" align="center" rowspan="2">{TOTAL_HUTANG}</td>
+      	   		      		
+      		<td colspan="8" align="center" valign="middle"  >Due Date Period (in days)</td>
+	</tr>
+	<tr>
+		<td align="center" valign="middle" >&lt;=0</td>
+		<td align="center" valign="middle" >0-15</td>
+		<td align="center" valign="middle" >16-30</td>
+		<td align="center" valign="middle" >31-60</td>
+		<td align="center" valign="middle" >&gt;60</td>
+	</tr>
+	      	
+     	<!-- BEGIN DYNAMIC BLOCK: grp -->
+     	<tr>
+     		<td colspan="4" >{FIRM} (<font size="0.5pt">Ref : {INV_NUM}</font>) (Total Invoice : {INV_AMT})</td>     		
+     		<!-- td align="right">{VTOTAL_BAYAR}</td></td !--> 
+     		<td align="right">&nbsp;</td>
+     		 		     		    		
+     		<td colspan="6" >&nbsp;</td>
+     	</tr>
+     	<!-- BEGIN DYNAMIC BLOCK: row -->
+    	<tr >
+      		<td align="right">{VNO}</td>
+      		<td>{VPATIENT}</td>
+      		<td>{VPAYMENT_DATE}</td>
+      		<td>{VDUE_DATE}</td>
+      		<td align="right">
+								
+   		    {VBILL}
+			<!--<input type="text"  id="real_am_reciv[{GAJID}]" name="real_am_reciv[{GAJID}]" value="{VBILL2}" />-->			</td >      	      		
+      	     		
+      		<td align="right" valign="middle" >{up0}</td>
+		<td height="25" align="right" valign="middle" >{up1}</td>
+		<td height="25" align="right" valign="middle" >{up2}</td>
+		<td height="25" align="right" valign="middle" >{up3}</td>
+		<td height="25" align="right" valign="middle" >{up4}</td>
+      	</tr>
+    	<!-- END DYNAMIC BLOCK: row -->    	
+    	<tr >
+      		<td align="right" colspan="6">{Sub_Total}</td>
+      		<td height="25" align="right" valign="middle" >{jml_up0}</td>
+      		<td height="25" align="right" valign="middle" >{jml_up1}</td>
+		<td height="25" align="right" valign="middle" >{jml_up2}</td>
+		<td height="25" align="right" valign="middle" >{jml_up3}</td>
+		<td height="25" align="right" valign="middle" >{jml_up4}</td>
+      	</tr>
+    	<!-- END DYNAMIC BLOCK: grp -->    	
+    	<tr>
+    		<td colspan="6" align="right" >{Total}</td>    	
+    		<td align="right" valign="middle" >{jml20}</td>
+    		<td height="25" align="right" valign="middle" >{jml21}</td>
+		<td height="25" align="right" valign="middle" >{jml22}</td>
+		<td height="25" align="right" valign="middle" >{jml23}</td>
+		<td height="25" align="right" valign="middle" >{jml24}</td>	    	
+		
+    	</tr>
+    	<tr>
+    		<td colspan="6" align="right" >Total Summary</td>    	
+    		<td align="right" valign="middle"  colspan=5>{totsum}</td>
+    	</tr>
+
+      
+</table>
+
+
+</div>
+</form>
+{PREVNEXT}
+<br><br>
+<!-- table width="95%">
+  <tr>
+    <td width="28%">&nbsp;</td>
+    <td >{TOTAL_HAL}</td>
+    <td  width="31%" align="right">{VTOTAL_HAL}</td>
+  </tr>
+  <tr>
+    <td>&nbsp;</td>
+    <td >{TOTAL}</td>
+    <td  align="right">{VTOTAL}</td>
+  </tr>
+</table !-->
+<!-- end ar_company_bill_list.html -->

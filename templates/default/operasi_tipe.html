@@ -1,0 +1,33 @@
+<!-- start operasi_tipe.html --> 
+<div class="general-container">
+
+	<form class="forms">
+		<header>{TITLE}</header>
+
+		<table width="100%" class="typ1 strp noborder">
+			<thead>
+				<tr> 
+					<th width="5%">{NO}</th>
+					<th>{TIPEOR}</th>
+					<th width="10%"></th>
+				</tr>
+			</thead>
+			<tbody>
+			    <!-- BEGIN DYNAMIC BLOCK: row -->
+				<tr> 
+					<td align="right">{VNO}</td>
+					<td>{VTIPEOR}</td>
+					<td width="200" align="center">
+			        	<input class="btn btn-default" name="edit" type="button" value="{Edit}" onclick="window.location.replace('?mod=operasi_jenis&cmd=operasi_type_edit&otid={OTID}&{SID}');" />
+			        </td>
+				</tr>  
+				<!-- END DYNAMIC BLOCK: row -->   
+			</tbody>
+		</table>
+		<footer>
+			<input class="btn btn-primary" name="tambah" type="button" value="{TAMBAH}" onclick="window.location.replace('?mod=operasi_jenis&cmd=operasi_type_edit&act=tambah&{SID}');" />
+		</footer>
+	</form>
+
+</div>
+<!-- end operasi_tipe.html -->

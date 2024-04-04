@@ -1,0 +1,49 @@
+<!-- start laporan_perawat_prn.html -->
+<script language="javascript">
+function printPage() 
+{ 	
+	document.getElementById('divButtons').style.display='none'; 
+	window.print();
+    document.getElementById('divButtons').style.display='';
+	return false;
+} 
+</script>
+<div class="print_function" id="divButtons">
+  <input name="button2" type="button"  onclick="printPage();" value = "Print"  />
+  <input type="button" value = "Tutup" onClick="JavaScript:window.close();"  >
+</div>
+
+<div class="print">
+<h1>
+	<div>
+  {V_COMP_CITY}, {V_NOW}
+  	<span>{TITLE}</span>
+  </div>
+  {PASIEN}
+  <!--<span>{JT}</span>-->
+  <span>NORM  : {NORM}</span>
+  <span>NOREG : {NOREG}</span>
+</h1>
+<table width="100%">
+  <tr> 
+    <th align="center" >{Tanggal}</th>
+    <th width="25%" align="center" >{Catatan}</th>
+    <th width="25%"  align="center" >{Tindakan}</th>
+	<th align="100" >Nurse</th>
+    <th align="center" >Shift</th>
+    <th align="center" >Create Time</th>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+    <td align="center"> {DATE}<br />{TIME}</td>
+    <td align="left">{C}</td>
+    <td align="left">{VTINDAKAN}</td>
+    <td align="center">{vnurse}<br />Entry by : <em>{VENTRY}</em></td>
+     <td align="center">{vshift}</td>
+     <td align="center">{vctime}</td>
+  </tr>
+  
+  <!-- END DYNAMIC BLOCK: row -->
+  </table>
+</div>
+<!-- end laporan_perawat_prn.html -->

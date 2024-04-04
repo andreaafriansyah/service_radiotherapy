@@ -1,0 +1,68 @@
+<!-- start pr_paket_askes.html -->
+<script language="JavaScript">
+function checkForm()
+{
+	if(!checkBlank(frm.pasid)) return false;
+	if(!checkBlankAndNumber(frm.jumlah)) return false;
+	return true;
+}
+</script>
+<table width="100%"    bgcolor="#99CCCC">
+  <tr bgcolor="#ADC2B3"> 
+    <td width="5%" align="center" bgcolor="#ADC2B3">No.</td>
+    <td width="10%" align="center" bgcolor="#ADC2B3">Tanggal</td>
+    <td width="46%" height="30" align="center" bgcolor="#ADC2B3">Nama 
+      Paket</td>
+    <td width="6%" align="center" bgcolor="#ADC2B3">Jumlah</td>
+    <td width="9%" align="center">Harga<br>
+      Kesepakatan</td>
+    <td width="9%" align="center">Harga<br>
+      SKB</td>
+    <td width="9%" align="center">IUR<br>
+      Bayar</td>
+    <td width="6%" align="center">Fungsi</td>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr bgcolor="#F7FBFB"> 
+    <td align="center">{VNO}.</td>
+    <td align="center">{VDATE}</td>
+    <td>{VPAKET_NAME}</td>
+    <td align="center">{VJML}</td>
+    <td align="right" bgcolor="#F7FBFB">{VHARGA_KSPKTN}</td>
+    <td align="right" bgcolor="#F7FBFB">{VHARGA_SKB}</td>
+    <td align="right" bgcolor="#F7FBFB">{VHARGA_IUR}</td>
+    <td align="center" bgcolor="#F7FBFB">{VFUNC} </td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+</table>
+<br>
+<form name="frm" id="frm" method="post" action="?mod=penata_rekening_frame&cmd=paket_askes_act_add&pid={VPID}&regpid={VREGPID}" onSubmit="return checkForm()">
+  <table width="50%"   >
+    <tr align="center" bgcolor="#50A0A0"> 
+      <td height="22" colspan="3"><font color="#FFFFFF">Input Paket Askes 
+        Untuk Pasien</font></td>
+    </tr>
+    <tr> 
+      <td width="23%" bgcolor="#99CCCC">Paket</td>
+      <td width="3%" align="center" bgcolor="#E4F1F1">:</td>
+      <td width="74%" bgcolor="#E4F1F1">{VPAKET}</td>
+    </tr>
+    <tr>
+      <td bgcolor="#99CCCC">Jumlah</td>
+      <td align="center" bgcolor="#E4F1F1">:</td>
+      <td bgcolor="#E4F1F1"><input name="jumlah" type="text"  id="jumlah" size="6"></td>
+    </tr>
+    <tr> 
+      <td bgcolor="#99CCCC">Sub Paket dari</td>
+      <td align="center" bgcolor="#E4F1F1">:</td>
+      <td bgcolor="#E4F1F1">{VSUBPAKET}</td>
+    </tr>
+    <tr> 
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td><input type="submit" name="Submit" value="Simpan" > 
+	  <input type="reset" name="Reset" value="Reset" ></td>
+    </tr>
+  </table>
+</form>
+<!-- end pr_paket_askes.html --

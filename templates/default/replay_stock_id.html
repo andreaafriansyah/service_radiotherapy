@@ -1,0 +1,97 @@
+<script type="text/javascript">
+	function ref(x) {
+		location.replace(document.URL+'&bid='+x);
+	}
+</script>
+<style type="text/css">
+	.alert-warning {
+	    border-color: #dfb56c;
+	    color: #826430;
+	    background-color: #efe1b3;
+	}
+
+	.alert {
+	    margin-bottom: 20px;
+	    margin-top: 0;
+	    color: #675100;
+	    border-width: 0;
+	    border-left-width: 5px;
+	    padding: 10px;
+	    border-radius: 0;
+	    -webkit-border-radius: 0;
+	    -moz-border-radius: 0;
+	}
+</style>
+<div class="general-container">
+	<form method="post" id="myform" action="?mod=farmasi_revaluation&cmd=replay_stock_id" style="margin: 0 auto;" class="forms">
+		<header>Proses replay ID stok</header>
+		<div class="messages info">PASTIKAN PROJECT YG MAU COPAS SUDAH TIDAK MENGGUNAKAN BATCH NUMBER(bukan batch number penerimaan) PADA SAAT TRANSAKSI KE PASIEN  <br><i>Notes: sebagian besar project harusnya sudah tidak menggunakan batch number</i></div>
+		<!-- <div class="alert alert-warning" style="text-align: justify;">
+		  <strong><i class="fa fa-info-circle"></i> Penjelasan Fitur :</strong> 
+		  PASTIKAN PROJECT YG MAU COPAS SUDAH TIDAK MENGGUNAKAN BATCH NUMBER(bukan batch number penerimaan) PADA SAAT TRANSAKSI KE PASIEN <i>Notes: sebagian besar project harusnya sudah tidak menggunakan batch number</i>
+		</div> -->
+		<table style="width: 100%" class="typ1 strp">
+			<tr>
+				<td class="label" width="20%">Gudang</td>
+				<td>{cb_gudang}</td>
+			</tr>
+			<tr>
+				<td class="label">Kode barang</td>
+				<td><input type="text" name="kode_brg" id="kode_brg" value=""> * <i>diisi khusus eksekusi per item</i></td>
+			</tr>
+			<tr>
+				<td class="label">Jum Data</td>
+				<td><input type="text" name="limit" id="limit" value="50"> * <i>diisi khusus eksekusi per gudang biar membebani server khusus gudang2 yg banyak minusnya </i></td> 
+			</tr>
+		</table>
+		<footer>
+			<input type="button" class="btn btn-primary" name="" value="Proses Per Item" onclick="proses();">
+			<input type="button" class="btn btn-primary" id="per_gudang" value="Proses Per Gudang" onclick="proses_gudang();">
+			<input type="button" class="btn btn-default" id="cari_stok_min" value="Cari Stok Min" onclick="cari();">
+		</footer>
+	</form>
+</div>
+<script type="text/javascript">
+
+
+function cari(){
+	var kode_gk = document.getElementById('kode_gk').value;
+	if(kode_gk==''){
+		alert('Gudang belum dipilih !');
+		return false;
+	}
+	NewWindow('?mod=migrasi_panel_nh&cmd=list_stok_min_adj&kode_gk='+kode_gk,'cek minus adjustment','1200','600','yes');
+}
+
+function proses(){
+	var kode_brg = document.getElementById('kode_brg').value;
+	var kode_gk = document.getElementById('kode_gk').value;
+
+	if(kode_gk==''){
+		alert('Gudang belum dipilih !');
+		return false;
+	}
+
+	if(kode_brg==''){
+		alert('Kode Barang belum diisi !');
+		return false;
+	}
+
+	NewWindow('?mod=migrasi_panel_nh&cmd=act_replay_stock_id&kode_gk='+kode_gk+'&kode_brg='+kode_brg,'proses koreksi id','1200','600','yes');
+}
+
+function proses_gudang(){
+
+	var kode_gk = document.getElementById('kode_gk').value;
+
+	var limit = document.getElementById('limit').value;
+
+	if(kode_gk==''){
+		alert('Gudang belum dipilih !');
+		return false;
+	}
+
+	if(confirm('Data akan diproses pergudang ?'))
+	NewWindow('?mod=migrasi_panel&cmd=act_replay_stok_gudang&kode_gk='+kode_gk+'&limit='+limit,'proses koreksi per gudang','1200','600','yes');
+}
+</script>

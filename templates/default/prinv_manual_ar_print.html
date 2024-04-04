@@ -1,0 +1,95 @@
+<!-- START prinv_manual_ar_print.html -->
+<div style="{VIEW_ONLY}" id="divButtons" class="print_function">
+  <form>       
+    <input type="button" onclick="window.print();" value="Print">
+    <input type="button" onclick="JavaScript:window.close();" value="Close">
+  </form> 
+</div>
+
+<div class="print_po" style="padding-top:4cm;padding-left:2cm">
+<table style="border:none;width: 100%;">
+<thead style="border: none;">
+<tr style="border: none;">
+	<td class="hinfo" style="border:none;">
+	
+            <table class="cleared" style="font-size:10pt; font-family:calibri;float:left;width:100%">
+			<tr><td colspan="3" style="padding:0 0 10px 0">{VCITY}, {VTANGGAL_INV}</td></tr>
+			<tr><td style="padding:0;width:50px" nowrap>Nomor </td>
+				<td style="padding:0;width:5px">&nbsp;&nbsp;&nbsp;:&nbsp;&nbsp;&nbsp;</td>
+				<td style="padding:0;">{vinv}</td></tr>
+			<tr><td style="padding:0;" nowrap>Lampiran </td>
+				<td style="padding:0;width:5px">&nbsp;&nbsp;&nbsp;:&nbsp;&nbsp;&nbsp;</td>
+				<td style="padding:0;">{VLAMP}</td></tr>
+			<tr><td style="padding:0;" nowrap>Hal </td>
+				<td style="padding:0;width:5px">&nbsp;&nbsp;&nbsp;:&nbsp;&nbsp;&nbsp;</td>
+				<td style="padding:0;">{VHAL}</td></tr>
+			<tr><td colspan="3" style="padding:10px 0 10px 0">Kepada Yth,</td></tr>
+			<tr><td colspan="3" style="padding:0 0 10px 0"><strong>{VCOMPANY}</strong></td></tr>
+			<tr><td colspan="3" style="padding:0 0 10px 0"><strong>{VALM}</strong></td></tr>
+			</table>
+			
+	</td>
+</tr>
+</thead>
+<tbody style="border: none;">
+<tr style="border: none;">
+	<td class="hinfo" style="border: none;">
+	
+		<table class="cleared" style="font-size:10pt; font-family:calibri;float:left;width:100%">
+		<tr><td colspan="3" style="padding:0 0 10px 0">Dengan hormat,</td></tr>
+		<tr><td colspan="3" style="padding:0 0 10px 0">Bersama dengan surat ini kami kirimkan surat tagihan atas nama :</td></tr>
+		<tr><td style="padding:0;width:50px" nowrap>Keterangan </td>
+			<td style="padding:0;width:5px">&nbsp;&nbsp;&nbsp;:&nbsp;&nbsp;&nbsp;</td>
+			<td style="padding:0;">{vket}</td></tr>
+		<tr><td style="padding:0;"nowrap>Periode </td>
+			<td style="padding:0;width:5px">&nbsp;&nbsp;&nbsp;:&nbsp;&nbsp;&nbsp;</td>
+			<td style="padding:0;">{vper}</td></tr>
+		<tr><td style="padding:0;"nowrap>Jumlah </td>
+			<td style="padding:0;width:5px">&nbsp;&nbsp;&nbsp;:&nbsp;&nbsp;&nbsp;</td>
+			<td style="padding:0;"><table style="font-size:10pt; font-family:calibri;float:left;width:60%"><tr><td style="padding:0;width:90px;" align="right">{VJUM}</td><td style="padding:0;width:px">&nbsp </td><tr></table></td>
+		<tr style="display:{DPAJAK};"><td style="padding:0;"nowrap>Ppn </td>
+			<td style="padding:0;width:5px">&nbsp;&nbsp;&nbsp;:&nbsp;&nbsp;&nbsp;</td>
+			<td style="padding:0;"><table style="font-size:10pt; font-family:calibri;float:left;width:100%"><tr><td style="padding:0;width:90px;" align="right">{VPJK}</td><td style="padding:0;width:px">&nbsp </td><tr></table></td></td></tr>
+            
+            <tr ><td style="padding:0;"nowrap>Total </td>
+			<td style="padding:0;width:5px">&nbsp;&nbsp;&nbsp;:&nbsp;&nbsp;&nbsp;</td>
+			<td style="padding:0;"><table style="font-size:10pt; font-family:calibri;float:left;width:100%"><tr><td style="padding:0;width:90px;" align="right">{VTOTAL}</td><td style="padding:0;width:px">&nbsp </td><tr></table></td></td></tr>
+		
+        <tr><td style="padding:0;"nowrap>Terbilang </td>
+			<td style="padding:0;width:5px">&nbsp;&nbsp;&nbsp;:&nbsp;&nbsp;&nbsp;</td>
+			<td style="padding:0;">{VTBL}</td></tr>
+		<tr><td colspan="3" style="padding:10px 0 10px 0">Pembayaran dapat dilakukan hanya dengan petugas yang ditentukan oleh RSIA Grand Family dengan membawa surat tugas atau dapat juga mentransfer ke ACC kami :</td></tr>
+		<tr><td style="padding:0;" nowrap>Nama Bank </td>
+			<td style="padding:0;width:5px">&nbsp;&nbsp;&nbsp;:&nbsp;&nbsp;&nbsp;</td>
+			<td style="padding:0;">BCA</td></tr>
+		<tr><td style="padding:0;" nowrap>No Rekening </td>
+			<td style="padding:0;width:5px">&nbsp;&nbsp;&nbsp;:&nbsp;&nbsp;&nbsp;</td>
+			<td style="padding:0;">168-306-908-0</td></tr>
+		<tr><td style="padding:0;" nowrap>Atas Nama </td>
+			<td style="padding:0;width:5px">&nbsp;&nbsp;&nbsp;:&nbsp;&nbsp;&nbsp;</td>
+			<td style="padding:0;">PT Family Bahagia Sejahtera</td></tr>
+		<tr><td style="padding:0;" nowrap>Bank Code </td>
+			<td style="padding:0;width:5px">&nbsp;&nbsp;&nbsp;:&nbsp;&nbsp;&nbsp;</td>
+			<td style="padding:0;">CENAIDJA</td></tr>
+		<tr><td colspan="3" style="padding:10px 0 10px 0">Mohon Bukti pembayaran/transfer agar kirimkan kepada bagian keuangan RSIA Grand Family atau di 021-29673734, maksimal 3 hari setelah pembayaran dilakukan. Harap dicantumkan dengan lengkap : nomor kwitansi dan nominal yang dibayar.</td></tr>
+		<tr><td colspan="3" style="padding:0 0 10px 0">Atas kepercayaan dan kerjasamanya, diucapkan terimakasih.</td></tr>
+		</table>
+		
+	</td>
+</tr>
+</tbody>
+<tfoot style="border: none;">
+<tr style="border: none;">
+	<td class="hinfo" style="border: none;">
+	RSIA Grand Family<br /><br /><br /><br /><br /><br /><br /><br /><br />
+
+
+
+	<u>{VDIRUTKEUANGAN}</u><br />
+	{JABATAN}
+	</td>
+</tr>
+</tfoot>
+</table>
+</div>
+<!-- END prinv_manual_ar.html -->

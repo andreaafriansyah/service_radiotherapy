@@ -1,0 +1,242 @@
+<!-- START: laporan_vct_prn.html -->
+
+<style type="text/css">
+	table tr th { vertical-align: middle; font-weight: bold; }
+	h2 span { text-transform: uppercase; font-weight: bold; }
+</style>
+
+<style type="text/css" media="print">
+    @page {
+        margin-top: -1.5cm;
+        padding: 0;
+    }
+</style>
+
+<!-- BEGIN DYNAMIC BLOCK: XLSHIDE -->
+<div id="functions">
+    <ul>
+        <li><a href="#" onClick="window.print();">Print</a></li>
+        <li><a href="#" onClick="window.close();">Close</a></li>
+    </ul>
+</div>
+<!-- END DYNAMIC BLOCK: XLSHIDE -->
+
+<div id="previews">
+    <div id="lhd" style="margin-top: -5px;">
+        <div class="lgo" style="margin-bottom: 25px;"><img src="{RSLOGO}" style="height: 95px;"></div>
+        <div class="ttl" style="margin-left: 10px ; margin-top: 10px">
+            <span class="nme">{RSNAME}</span>
+            <span>{RSADDR}</span>
+            <span>Phone : {RSPHONE}, Fax : {RSFAX}</span>
+            <span>{RSCITY} - {RSPROV}</span>
+        </div>
+    </div>
+
+    <h2 class="bdr">
+        {TITLE}
+        <span>{PERIODE} : {VBLN}&nbsp;{VTHN}</span>
+        <span>{DEPT} : {VDEPT}</span>
+        <span>{JENIS_REP} : {VJENIS_REP}</span>
+    </h2>
+
+    <table width="100%" class="bdr1 pad">
+    	<!-- BEGIN DYNAMIC BLOCK: rekap -->
+		<thead>
+			<tr>
+				<th rowspan="3">No</th>
+				<th rowspan="3">{KEC}</th>
+				<th rowspan="3">{KEL}</th>
+				<th rowspan="2" colspan="2">{JML_TES}</th>
+				<th rowspan="2" colspan="2">{HAS}</th>
+				<th colspan="15">{HAS_POS}</th>
+				<th colspan="6">{JEN_PAR}</th>
+				<th colspan="4">{PENGOBAT}</th>
+				<th rowspan="3">{KET}</th>
+			</tr>
+			<tr>
+				<th colspan="2">0 - 11 BLN</th>
+				<th colspan="2">1 - 4 THN</th>
+				<th colspan="2">5 - 9 THN</th>
+				<th colspan="2">10 - 14 THN</th>
+				<th colspan="2">15 - 54 THN</th>
+				<th colspan="2">&gt; 54 THN</th>
+				<th colspan="2">{JUM}</th>
+				<th rowspan="2">{TOT}</th>
+				<th rowspan="2">PF</th>
+				<th rowspan="2">PV</th>
+				<th rowspan="2">PM</th>
+				<th rowspan="2">PO</th>
+				<th rowspan="2">MIX</th>
+				<th rowspan="2">{JUM}</th>
+				<th rowspan="2">OAM</th>
+				<th colspan="3">Non OAM</th>
+			</tr>
+			<tr>
+				<th>{MIK}</th>
+				<th>RDT</th>
+				<th>( + )</th>
+				<th>( - )</th>
+				<th>L</th>
+				<th>P</th>
+				<th>L</th>
+				<th>P</th>
+				<th>L</th>
+				<th>P</th>
+				<th>L</th>
+				<th>P</th>
+				<th>L</th>
+				<th>P</th>
+				<th>L</th>
+				<th>P</th>
+				<th>L</th>
+				<th>P</th>
+				<th>CH</th>
+				<th>SP</th>
+				<th>KINA</th>
+			</tr>
+			{TH_NO}
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row_rekap -->
+			<tr>
+				<td align="center">{VNO}</td>
+				<td>{VKEC}</td>
+				<td>{VKEL}</td>
+				<td align="center">{VMIK}</td>
+				<td align="center">{VRDT}</td>
+				<td align="center">{VHAS_POS}</td>
+				<td align="center">{VHAS_NEG}</td>
+				<td align="center">{VUMUR_0_M}</td>
+				<td align="center">{VUMUR_0_F}</td>
+				<td align="center">{VUMUR_1_M}</td>
+				<td align="center">{VUMUR_1_F}</td>
+				<td align="center">{VUMUR_2_M}</td>
+				<td align="center">{VUMUR_2_F}</td>
+				<td align="center">{VUMUR_3_M}</td>
+				<td align="center">{VUMUR_3_F}</td>
+				<td align="center">{VUMUR_4_M}</td>
+				<td align="center">{VUMUR_4_F}</td>
+				<td align="center">{VUMUR_5_M}</td>
+				<td align="center">{VUMUR_5_F}</td>
+				<td align="center">{VUMUR_M}</td>
+				<td align="center">{VUMUR_F}</td>
+				<td align="center">{VTOTAL_UMUR}</td>
+				<td align="center">{VPF}</td>
+				<td align="center">{VPV}</td>
+				<td align="center">{VPM}</td>
+				<td align="center">{VPO}</td>
+				<td align="center">{VMIX}</td>
+				<td align="center">{VJUM_JEN_PAR}</td>
+				<td align="center">{VOAM}</td>
+				<td align="center">{VNON_OAM_CH}</td>
+				<td align="center">{VNON_OAM_SP}</td>
+				<td align="center">{VNON_OAM_KINA}</td>
+				<td>&nbsp;</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: row_rekap -->
+		</tbody>
+		<tfoot>
+			<tr>
+				<td colspan="3" align="center"><b>{TOT}</b></td>
+				<td align="center"><b>{VTOT_MIK}</b></td>
+				<td align="center"><b>{VTOT_RDT}</b></td>
+				<td align="center"><b>{VTOT_HAS_POS}</b></td>
+				<td align="center"><b>{VTOT_HAS_NEG}</b></td>
+				<td align="center"><b>{VTOT_UMUR_0_M}</b></td>
+				<td align="center"><b>{VTOT_UMUR_0_F}</b></td>
+				<td align="center"><b>{VTOT_UMUR_1_M}</b></td>
+				<td align="center"><b>{VTOT_UMUR_1_F}</b></td>
+				<td align="center"><b>{VTOT_UMUR_2_M}</b></td>
+				<td align="center"><b>{VTOT_UMUR_2_F}</b></td>
+				<td align="center"><b>{VTOT_UMUR_3_M}</b></td>
+				<td align="center"><b>{VTOT_UMUR_3_F}</b></td>
+				<td align="center"><b>{VTOT_UMUR_4_M}</b></td>
+				<td align="center"><b>{VTOT_UMUR_4_F}</b></td>
+				<td align="center"><b>{VTOT_UMUR_5_M}</b></td>
+				<td align="center"><b>{VTOT_UMUR_5_F}</b></td>
+				<td align="center"><b>{VTOT_UMUR_M}</b></td>
+				<td align="center"><b>{VTOT_UMUR_F}</b></td>
+				<td align="center"><b>{VTOT_UMUR}</b></td>
+				<td align="center"><b>{VTOT_PF}</b></td>
+				<td align="center"><b>{VTOT_PV}</b></td>
+				<td align="center"><b>{VTOT_PM}</b></td>
+				<td align="center"><b>{VTOT_PO}</b></td>
+				<td align="center"><b>{VTOT_MIX}</b></td>
+				<td align="center"><b>{VTOT_JEN_PAR}</b></td>
+				<td align="center"><b>{VTOT_OAM}</b></td>
+				<td align="center"><b>{VTOT_NON_OAM_CH}</b></td>
+				<td align="center"><b>{VTOT_NON_OAM_SP}</b></td>
+				<td align="center"><b>{VTOT_NON_OAM_KINA}</b></td>
+				<td>&nbsp;</td>
+			</tr>
+		</tfoot>
+		<!-- END DYNAMIC BLOCK: rekap -->
+
+		<!-- BEGIN DYNAMIC BLOCK: detail -->
+		<thead>
+			<tr>
+				<th rowspan="3">No</th>
+				<th rowspan="3">{NAMA_PAS}</th>
+				<th colspan="2">{UMUR}</th>
+				<th rowspan="3">{JOB}</th>
+				<th rowspan="3">{NAMA_KK}</th>
+				<th rowspan="2" colspan="2">{TEM_TING}</th>
+				<th colspan="2">{HAS}</th>
+				<th colspan="5">{JEN_PAR}</th>
+				<th colspan="4">{PENGOBAT}</th>
+				<th rowspan="3">{KET}</th>
+			</tr>
+			<tr>
+				<th rowspan="2">L</th>
+				<th rowspan="2">P</th>
+				<th rowspan="2">( + )</th>
+				<th rowspan="2">( - )</th>
+				<th rowspan="2">PF</th>
+				<th rowspan="2">PV</th>
+				<th rowspan="2">PM</th>
+				<th rowspan="2">PO</th>
+				<th rowspan="2">MIX</th>
+				<th rowspan="2">OAM</th>
+				<th colspan="3">Non OAM</th>
+			</tr>
+			<tr>
+				<th>{KEC}</th>
+				<th>{KEL}</th>
+				<th>CH</th>
+				<th>SP</th>
+				<th>KINA</th>
+			</tr>
+			{TH_NO}
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row_detail -->
+			{TR_TGL}
+			<tr>
+				<td align="center">{VNO}</td>
+				<td>{VNAMA_PAS}</td>
+				<td align="center">{VL}</td>
+				<td align="center">{VP}</td>
+				<td>{VJOB}</td>
+				<td>&nbsp;</td>
+				<td>{VKEC}</td>
+				<td>{VKEL}</td>
+				<td>{VHAS_POS}</td>
+				<td>{VHAS_NEG}</td>
+				<td align="center">{VPF}</td>
+				<td align="center">{VPV}</td>
+				<td align="center">{VPM}</td>
+				<td align="center">{VPO}</td>
+				<td align="center">{VMIX}</td>
+				<td align="center">{VOAM}</td>
+				<td align="center">{VNON_OAM_CH}</td>
+				<td align="center">{VNON_OAM_SP}</td>
+				<td align="center">{VNON_OAM_KINA}</td>
+				<td>&nbsp;</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: row_detail -->
+		</tbody>
+		<!-- END DYNAMIC BLOCK: detail -->
+	</table>
+</div>
+
+<!-- END: laporan_vct_prn.html -->

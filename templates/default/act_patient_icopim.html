@@ -1,0 +1,88 @@
+<!-- start act_patient_icopim -->
+
+<script type="text/javascript" language="javascript">
+$(document).ready(function() {
+  $("#container").tinytabs({
+     effect: "default",
+     speed: "fast",
+     selected: "#{deftab}"
+  });
+});
+</script>
+<h3>{TITLE}</h3>
+	<form action="?mod=add_patient_icd" method="get">
+    <div class="listing">
+	<table width="100%">
+		<input type="hidden" name="mod" value="add_patient_icd">
+		<input type="hidden" name="regpid" value="{VREGPID}">
+		
+		<input type="hidden" name="pid" value="{VPID}">
+		<input type="hidden" name="key" value="{VKEY}">
+		<input type="hidden" name="by" value="{VBY}">
+		<input type="hidden" name="min" value="{VMIN}">
+		<input type="hidden" name="max" value="{VMAX}">
+		<input type="hidden" name="did" value="{VDID}">
+		<input type="hidden" name="cari" value="TRUE">
+		<input type="hidden" name="temp_now2" value="{temp_now2}" />
+
+		<thead>
+
+		<th  align="center">
+			{KODE ICOPIM}
+		</th>
+		<th  align="center" nowrap="nowrap">
+			{NAMA ICOPIM}		</th>
+		<th  align="center" nowrap="nowrap">FUNGSI</th>
+		</thead>
+		<!-- BEGIN DYNAMIC BLOCK: row1 -->
+		<!-- {PARENT} -->
+		<tr bgcolor="{BGCOLOR}">
+			
+			<td align="center">
+				<input type="hidden" name="icoid" value="{ICOID}">{VKODE_ICOPIM}&nbsp;			</td>
+			<td>
+				{VNAMA_ICOPIM}			</td>
+			<td align="center">{VTAMBAH}		
+	  </tr>
+		<!-- {PARENT} -->
+		<!-- END DYNAMIC BLOCK: row1 -->
+		<tr valign="middle">
+			<td colspan="3" align="center">&nbsp;</td>
+		</tr>
+		<tfoot>
+		<td colspan="3" align="right">
+			&nbsp;{PREVNEXT}&nbsp;
+		</td>
+		</tfoot>
+	</table>
+    </div>
+	<input type="hidden" name="icopimid" value="{ICOPIM_ID}">	
+	<input type="hidden" name="icoid" value="{ICOID}">
+
+	</form>
+
+
+    <form action="?mod=act_patient_icopim" method="get" name='frm2' id="frm2">
+    <input type="hidden" name="mod" value="act_patient_icopim" />
+    <input type="hidden" name="regpid" value="{VREGPID}" />
+      <input type="hidden" name="pid" value="{VPID}" />
+      <input type="hidden" name="did" value="{VDID}" />
+	   <input type="hidden" name="temp_now2" value="2" />
+	   <input type="hidden" name="id_tindakan" value="{ID_TINDAKAN}" />
+        <input type="hidden" name="ipid" value="{IPID}" />
+	   <input type="hidden" name="deftab" value="{DEFTAB}" />
+
+      <table border="0" cellpadding="1" cellspacing="1" bgcolor="#FFFFFF">
+        <tr>
+          <td><strong>Search</strong>
+                <input type="text" name="key2" class="textbox" value="{VKEY2}" />
+             
+            <input type="submit" name="submit2" class="buttons" value="{FIND}" />
+            &nbsp;
+            
+            <!--<input type="button" name="back_report" value="{Kembali}" style="display:{BACK_REPORT}" class="buttons" onclick="window.location='javascript:history.back(1)'" />-->
+          </td>
+        </tr>
+      </table>
+	  </form>
+<!-- end act_patient_icopim -->

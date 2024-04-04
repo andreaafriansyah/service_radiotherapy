@@ -1,0 +1,65 @@
+<!-- start crm.concern_header_history.html -->
+<div class="listing">
+<table width="100%">
+<thead>
+    <tr>
+        <th width="10%">
+             {ID}
+        </th>
+        <th width="15%">
+             {DATE_RECEIVED}
+        </th>
+        <th width="25%">
+             {TYPE}
+        </th>
+        <th width="25%">
+             {CATEGORY}
+        </th>
+        <th width="15%">
+             {STATUS}
+        </th>
+        <th width="10%">
+             {FUNCTION}
+        </th>
+    </tr>
+</thead>
+<tbody>
+<!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr>
+        <td>
+            <a href="#" onclick="NewWindow('?mod=crm_concern_header&cmd=form_detail_concern&cid={VCID}&pid={PID}&{SID}','popup',800,650,'yes')" />{VID}</a>
+        </td>
+        <td>
+             {DATE}
+        </td>
+        <td>
+             {VTYPE}
+        </td>
+        <td>
+             {VCATEGORY}
+        </td>
+        <td>
+             {VSTATUS}
+        </td>
+        <td align="center">
+            <!--a href="#" onclick="NewWindow('?mod=crm_concern_header&cmd=form_concern_header&mode=edit&chid={ID}&pid={PID}&{SID}','popup',800,650,'no')" />EDITold</a-->
+            <!--a href="#" onclick="NewWindow('?mod=crm_concern_header&cmd=form_concern_add&pid={PID}&chid={ID}&do=edit&cid={VCID}&{SID}','popup',800,650,'no')" />EDIT</a-->
+            <input type="button" value="{Edit}" name="Edit" id="Edit" onclick="NewWindow('?mod=crm_concern_header&cmd=form_concern_add&pid={PID}&chid={ID}&do=edit&cid={VCID}&{SID}','popup',800,650,'yes')" />
+            <!--a href="#" onclick="NewWindow('?mod=form_add_concern_history&mod=form_concern_history&chid={ID}&pid={PID}&{SID}','popup',650,650,'no')" />ADD CONCERN</a-->
+        </td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+</tbody>
+    <!--tr>
+        <td colspan="5" class="bfunc" style="background: #fff;">
+            <a href="#" onclick="NewWindow('?mod=crm_concern_header&cmd=form_concern_header&pid={PID}&chid={ID}&{SID}','popup',650,650,'no')" /><span>Add Concern Header</span></a>
+        </td>
+    </tr-->
+<tfoot>
+    <tr><td colspan="6">{PREVNEXT}</td></tr>
+</tfoot>
+</table>
+<!--input type="button" value="{Add_Concern_Header}" name="add_ch" id="add_ch" onclick="NewWindow('?mod=crm_concern_header&cmd=form_concern_header&pid={PID}&chid={ID}&{SID}','popup',650,650,'no');" /-->
+<input type="button" value="{Add_Concern}" name="add_ch" id="add_ch" onclick="NewWindow('?mod=crm_concern_header&cmd=form_concern_add&pid={PID}&chid={ID}&do=add&{SID}','popup',650,650,'yes');" />
+</div>
+<!-- END crm.concern_header_history.html -->

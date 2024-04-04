@@ -1,0 +1,291 @@
+<!-- start formulir_masukkeluar.html -->
+<style media="print">
+    body { margin: 0; margin-top: -1.5cm; }
+</style>
+<div id="functions">
+    <ul>
+        <li><a href="#" onclick="javascript: window.print();">Print</a></li>
+        <li><a href="#" onclick="javascript: window.close();">Close</a></li>
+    </ul>
+</div>
+<div id="previews">
+
+    <h2 class="ctr" style="margin-bottom: 10px;">
+        RINGKASAN MASUK DAN KELUAR
+    </h2>
+	<table width="100%" class="bdr1 pad">
+    	<tbody>
+        	<tr>
+            	<td colspan="6">
+
+                    <table width="100%" id="blok" class="bdr1 pad">
+                        <tr>
+                            <td colspan="4" class="label" style="border-bottom: 1px solid #333;">NAMA LENGKAP</td>
+                        <tr>
+                        </tr>
+                            <td colspan="4" class="name" style="border-bottom: 1px solid #333; font-size: 1.2rem;"><strong>{VNM_LENGKAP}</strong></td>
+                        </tr>
+                        <tr>
+                            <td class="label" width="20%">NOREG</td>
+                            <td width="30%">{NOREG}</td>
+                            <td class="label" width="20%">NORM</td>
+                            <td width="30%">{NORM}</td>
+                        </tr>
+                        <tr>
+                            <td class="label" width="20%">TANGGAL LAHIR</td>
+                            <td width="30%">{VTGL_LHR}</td>
+                            <td class="label" width="20%">UMUR</td>
+                            <td width="30%">{VUMUR}</td>
+                        </tr>
+                        <tr>
+                            <td class="label" width="20%">DIRAWAT YG KE</td>
+                            <td width="30%">{RAWATKE}</td>
+                            <td class="label" width="20%">STATUS</td>
+                            <td width="30%">{VSTATUS}</td>
+                        </tr>
+                       <!--  <tr>
+                            <td class="label" width="20%">KELAMIN</td>
+                            <td width="30%">{VSEX}</td>
+                            <td class="label" width="20%">TELP</td>
+                            <td width="30%">{VTELP}</td>
+                        </tr> -->
+                        <tr>
+                            <td class="label" width="20%">SUKU</td>
+                            <td width="30%">{VSUKU}</td>
+                            <td class="label" width="20%">AGAMA</td>
+                            <td width="30%">{VAGAMA}</td>
+                        </tr>
+                        <tr>
+                            <td class="label" width="20%">PENDIDIKAN</td>
+                            <td width="30%">{VPENDIDIKAN}</td>
+                            <td class="label" width="20%">PEKERJAAN</td>
+                            <td width="30%">{VPEKERJAAN}</td>
+                        </tr>
+                        <tr>
+                            <td class="label" width="20%">JENIS KELAMIN</td>
+                            <td width="30%">{VSEX}</td>
+                            <td class="label" width="20%">TELP</td>
+                            <td width="30%">{VTELP}</td>
+                        </tr>
+                        <tr>
+                            <td class="label" width="20%">ALAMAT</td>
+                            <td>{VALMT_TETAP}</td>
+                            <td class="label" width="20%">KELUARGA TERDEKAT / ALAMAT</td>
+                            <td colspan="3">{VKEL_TDK}, {VTELP_TDK}</td>
+                        </tr>
+                         <tr>
+                            <td class="label" width="20%">Golongan Darah</td>
+                            <td width="30%">{VGOL}</td>
+                            <td class="label" width="20%">Kelompok Pasien</td>
+                            <td width="30%">{VPENJAMIN}</td>
+                        </tr>
+                    </table>	
+                    
+				</td>
+            </tr>
+            <tr>
+            	<td>
+                
+                    <table width="100%" id="blok" class="bdr1 pad">
+                        <tr>
+                            <td class="label" width="20%">NAMA AYAH / SUAMI</td>
+                            <td width="30%">{VNAMA_AYAH}</td>
+                            <td class="label" width="20%">NAMA IBU / ISTRI</td>
+                            <td width="30%">{VNAMA_IBU}</td>
+                        </tr>
+                        <tr>
+                            <td class="label" width="20%">PEKERJAAN AYAH</td>
+                            <td width="30%">{VNAMA_AYAH}</td>
+                            <td class="label" width="20%">PEKERJAAN IBU</td>
+                            <td width="30%">{VKERJA_IBU}</td>
+                        </tr>
+                        <tr>
+                            <td class="label" width="20%">DIKIRIM OLEH</td>
+                            <td width="30%" >{VDIKIRIM_OLEH}</td>
+                            <td class="label" width="20%">DIAGNOSA KERJA / BANDING</td>
+                            <td width="30%" >{VDIAG_KERJA}</td>
+                        </tr>
+                    </table>
+                    	
+				</td>
+            </tr>
+            <tr>
+            	<td>
+                
+                    <table width="100%" id="blok" class="bdr1 pad">
+                        <tr>
+                            <td class="label" colspan="4" align="center" style="border-bottom: 1px solid #333; font-weight: bold;">MASUK & KELUAR</td>
+                        </tr>
+                        <tr>
+                            <td class="label" width="20%">Masuk Tanggal</td>
+                            <td width="30%">{VD_MSK}/{VM_MSK}/{VY_MSK}, Pukul {VJAM_MSK}</td>
+                            <td class="label" width="20%">Keluar Tanggal</td>
+                            <td width="30%">{VD_KLR}/{VM_KLR}/{VY_KLR}, Pukul {VJAM_KLR}</td>
+                        </tr>
+                        <tr>
+                            <td class="label" width="20%">LAMA RAWAT</td>
+                            <td width="30%"><!-- {VLAMA_RAWAT}--> </td>
+                            <td class="label" width="20%">SEBAB DIRAWAT</td>
+                            <td>{VSEBAB}</td>
+                            <!--td class="label" width="20%">PS / PR</td>
+                            <td width="30%">{VRSPR}</td-->
+                        </tr>
+                        <tr>
+                            <td class="label" width="20%">KEADAAN KELUAR</td>
+                            <td width="30%">{VK_KELUAR}</td>
+                            <td class="label" width="20%">CARA KELUAR</td>
+                            <td width="30%">{VC_KELUAR}</td>
+                        </tr>
+                        <tr>
+                            <td class="label" width="20%">SEBAB KEMATIAN</td>
+                            <td width="30%">{VSEBAB_MATI}</td>
+                            <td class="label" width="20%">PENYEBAB LUAR CIDERA</td>
+                            <td width="30%">{VC_KELUAR}</td>
+                        </tr>
+                        <tr>
+                            <td class="label" width="20%">RUANG</td>
+                            <td width="30%">{VRUANG}</td>
+                            <td class="label" width="20%">KELAS</td>
+                            <td width="30%">{VKELAS}</td>
+                        </tr>
+                        <tr>
+                            <td class="label" width="20%">BAGIAN PELAYANAN RAWAT INAP</td>
+                            <td width="30%">{VPOLI}</td>
+                        </tr>
+                    </table>
+                    
+				</td>
+            </tr>
+            <tr>
+            	<td>
+                
+                    <table width="100%" style="display: none;" class="bdr1 pad">
+                        <tr>
+                            <td colspan="3" class="label">BAGIAN</td>
+                        </tr>
+                        <tr>
+                            <td valign="top" width="33%" style="padding: 5px;">
+                            <!-- BEGIN DYNAMIC BLOCK: bagian1 -->
+                            {BAG_1}
+                            <!-- END DYNAMIC BLOCK: bagian1 -->
+                            </td>
+                            <td valign="top"width="33%" style="padding: 5px;">
+                            <!-- BEGIN DYNAMIC BLOCK: bagian2 -->
+                            {BAG_2}
+                            <!-- END DYNAMIC BLOCK: bagian2 -->
+                            </td>
+                            <td valign="top" width="33%" style="padding: 5px;">
+                            <!-- BEGIN DYNAMIC BLOCK: bagian3 -->
+                            {BAG_3}
+                            <!-- END DYNAMIC BLOCK: bagian3 -->
+                            </td>
+                        </tr>
+                    </table>
+                        
+				</td>
+            </tr>
+            <tr>
+            	<td>
+					
+                    <table width="100%" id="blok" class="bdr1 pad">
+                    	<tr>
+                        	<td rowspan="2" class="dgrb" width="2%"><div class="vertext">DIAGNOSA</div></td>
+                        	<td>
+                            	A. PENYAKIT/ DIAGNOSA UTAMA :
+                                <div class="diaction">{DG_UTAMA}</div>
+                            </td>
+                            <td>
+                                C. KODE ICD-10/ DIAGNOSA UTAMA :
+                                <div class="diaction">{KODE_DG_UTAMA}</div>
+                            </td>
+                    	</tr>
+                    	<tr>
+                        	<td>
+                            	B. KOMPLIKASI / DIAGNOSA SEKUNDER :
+                                <div class="diaction">{DG_PLUS}</div>
+                            </td>
+                            <td>
+                                D. KODE ICD-10/ DIAGNOSA SEKUNDER :
+                                <div class="diaction">{KODE_DG_PLUS}</div>
+                            </td>
+                    	</tr>
+                    	<tr>
+                        	<td rowspan="3" class="dgrb" width="2%"><div class="vertext">OPERASI / TINDAKAN</div></td>
+                        	<td>
+                                OPERASI/ TINDAKAN I :
+                                <div class="diaction">{OT_1}</div>
+                            </td>
+                            <td>
+                                E: Kode ICOPIM :
+                            </td>
+                    	</tr>
+                    	<tr>
+                        	<td>
+                                OPERASI/ TINDAKAN II :
+                                <div class="diaction">{OT_2}</div>
+                            </td>
+                            <td>
+                                F: Kode ICOPIM :
+                            </td>
+                    	</tr>
+                        <tr>
+                            <td>
+                                TANGGAL OPERASI :
+                                <div class="diaction">{VTGL_OPERASI}</div>
+                            </td>
+                        </tr>
+                    </table>
+                    <table width="100%" id="blok" class="bdr1 pad">
+                    <tr>
+                            <td rowspan="2" class="dgrb" width="2%"><div class="vertext">KODE</div></td>
+                            <td>
+                                REFERAL :
+                                <div class="diaction">{OT_1}</div>
+                            </td>
+                            <td>
+                                DAERAH :
+                                <div class="diaction">{OT_1}</div>
+                            </td>
+                            <td >
+                                BTL : {VBTL}
+                            </td>
+                            <td >
+                                BEKASI
+                            </td>
+                            <!--td style="width:100px;">
+                                ( <input type="text" style="text-align:center;border:none;"> )
+                            </td-->
+                        </tr>
+                    </table>  
+
+
+                </td>
+            </tr>
+            <tr>
+            	<td>
+                
+                    <table width="100%" id="blok" class="bdr1 pad">
+                        <tr>
+                            <td colspan="1" width="30%" align="center">
+                                <div style="margin-bottom: 50px;">TANDA TANGAN DAN NAMA DOKTER</div>
+                                <div style="padding: 10px;">{VDR}</div>
+                            </td>
+                             <td colspan="1" width="30%" align="center">
+                                <div style="margin-bottom: 50px;">TANDA TANGAN DAN NAMA PASIEN</div>
+                                <div style="padding: 10px;">{VNM_LENGKAP}</div>
+                                
+                            </td>
+                            <td colspan="1" width="30%" align="center">
+                                <div style="margin-bottom: 50px;">NAMA PETUGAS</div>
+                                <div style="padding: 10px;">{VPETUGAS}</div>
+                            	
+                            </td>
+                        </tr>
+                    </table>
+
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+<!-- end formulir_masukkeluar.html -->

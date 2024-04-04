@@ -1,0 +1,27 @@
+ <!-- start laboratory_harga_khusus_add.html -->
+<h1>{TITLE_ADD}</h1>
+<div class="alert">{ERRORMSG}</div>
+ <form name="addform" method="post" action="?mod=laboratory_harga_khusus_act">
+<table width="100%"     >
+    <tr>
+			<th   align="center" width="40%">{NAMA_CLASS}</th>
+		  <th   align="center">{HARGA}</th>
+		  
+    <th align="center"  >{HARGA_P}</th>
+		</tr>
+		 <!-- BEGIN DYNAMIC BLOCK: class -->  
+		<tr>
+			<td  align="center">{VNAMA_CLASS}</td>
+      <td  align="left"><input  type="text" name="tarif[]" value="{VHARGA}" size="16"></td>
+	  <td ><input name="tarif_p[]" type="text" size="16"  value="{VHARGA_P}"></td>
+			<input type="hidden" name="hcid[]" value="{VHCID}">
+    </tr>
+		 <!-- END DYNAMIC BLOCK: class -->  
+  </table>
+<input type="hidden" name="ltpid" value="{VLTPID}">	
+<input type="hidden" name="ltid" value="{VLTID}">
+<input type="hidden" name="action" value="{VACTION}">
+<input type="submit"  name="add" value="{Simpan}" >&nbsp;&nbsp;<input type="button"  name="cancel" value="{Batal}" onClick="window.location.replace('?mod=laboratory_harga_khusus&ltpid={VLTPID}')">&nbsp;&nbsp;
+</form>
+<!-- end laboratory_harga_khusus_add.html -->
+

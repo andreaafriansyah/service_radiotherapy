@@ -1,0 +1,283 @@
+<!-- START: lpk.html -->
+
+<h1>Detail Lembar Pengajuan Klaim</h1>
+
+<div class="listing">
+<table width="100%">
+<tr>
+    <td class="label" width="20%">No SEP</td>
+    <td>{SEP}</td>
+</tr>
+<tr>
+    <td class="label" width="20%">Tanggal Masuk</td>
+    <td>{TGLMASUK}</td>
+</tr>
+<tr>
+    <td class="label" width="20%">Tanggal Keluar</td>
+    <td>{TGLKELUAR}</td>
+</tr>
+<tr>
+    <td class="label" width="20%">Jaminan</td>
+    <td>1 JKN</td>
+</tr>
+<tr>
+    <td class="label" width="20%">Poli (Khusus Rawat Jalan)</td>
+    <td>
+      <input type="text" name="poli" id="poli" value="{POLI}" readonly="" disabled="">
+      <input type="text" name="politext" id="politext" value="{POLITEXT}" readonly="" disabled="">
+      <div id="polyx" style="clear:both; font-weight:bold; color:red; margin-left:10px; display: none;">{POLI}</div>&nbsp;
+      <input type="button" name="btnpoly" value="Pilih Poli LPK" onclick="pilih_referensi('poli')" >
+      
+
+    </td>
+</tr>
+<tr><td colspan="2" class="label">PERAWATAN</td></tr>
+<tr>
+    <td class="label" width="20%">Ruang Rawat</td>
+    <td>
+      <input type="text" name="ruangrawat" id="ruangrawat" value="{RUANGRAWAT}" readonly="" disabled="">
+      <input type="text" name="ruangrawattext" id="ruangrawattext" value="{RUANGRAWATTEXT}" readonly="" disabled="">
+      &nbsp;<input type="button" name="btnruangrawat" value="Pilih Ruang Rawat" onclick="pilih_referensi('ruangrawat')"></td>
+</tr>
+<tr>
+    <td class="label" width="20%">Kelas Rawat</td>
+    <td>
+      <input type="text" name="kelasrawat" id="kelasrawat" value="{KELASRAWAT}" readonly="" disabled="">
+      <input type="text" name="kelasrawattext" id="kelasrawattext" value="{KELASRAWATTEXT}" readonly="" disabled="">
+      &nbsp;<input type="button" name="kelasrawat" value="Pilih Kelas Rawat" onclick="pilih_referensi('kelasrawat')"></td>
+</tr>
+
+<tr>
+    <td class="label" width="20%">Spesialistik</td>
+    <td>
+      <input type="text" name="spesialistik" id="spesialistik" value="{SPESIALISTIK}" readonly="" disabled="">
+      <input type="text" name="spesialistiktext" id="spesialistiktext" value="{SPESIALISTIKTEXT}" readonly="" disabled="">
+      <input type="button" name="btnSpesialistik" value="Pilih Spesialistik LPK" onclick="pilih_referensi('spesialistik')" >
+    </td>
+</tr>
+
+<tr>
+    <td class="label" width="20%">Cara Keluar</td>
+    <td>
+      <input type="text" name="carakeluar" id="carakeluar" value="{CARAKELUAR}" readonly="" disabled="">&nbsp;
+      <input type="text" name="carakeluartext" id="carakeluartext" value="{CARAKELUARTEXT}" readonly="" disabled="">&nbsp;
+      <input type="button" name="btnSpesialistik" value="Pilih Cara Keluar LPK" onclick="pilih_referensi('carakeluar')" >
+
+</td>
+</tr>
+
+<tr>
+    <td class="label" width="20%">Kondisi Pulang</td>
+    <td>
+      <input type="text" name="pascapulang" id="pascapulang" value="{KONDISIPULANG}" readonly="" disabled="">&nbsp;
+      <input type="text" name="pascapulangtext" id="pascapulangtext" value="{KONDISIPULANGTEXT}" readonly="" disabled="">&nbsp;
+      <input type="button" name="btnSpesialistik" value="Pilih Cara Keluar LPK" onclick="pilih_referensi('pascapulang')" >
+</td>
+</tr>
+
+<tr>
+    <td class="label" width="20%">Diagnosa Kode</td>
+    <td>{DIAGNOSA} 
+
+      <button onclick="popFullScreen(this.href='?mod=patient_icd&pid={PID}&regpid={REGPID}');return false;">Diagnosa</button>
+
+    </td>
+</tr>
+
+<tr>
+    <td class="label" width="20%">Procedure</td>
+    <td>{PROCEDURE}</td>
+</tr>
+
+<tr>
+    <td class="label" colspan="2">Rencana TL</td>
+</tr>
+
+<tr>
+    <td class="label" width="20%">Tindak Lanjut</td>
+    <td>{TINDAKLANJUT}</td>
+</tr>
+
+<tr>
+    <td class="label" width="20%">Dirujuk Ke</td>
+    <td>
+
+
+         <div style="float:left">
+            <input type="hidden" value="{KDPROV}" id="perujuk_rs" name="perujuk_rs" />
+            <input type="hidden" value="{NMPROV}" id="nmProvider" name="nmProvider" />
+            <div id="perujuk_rsname" style="clear:both; font-weight:bold; color:red; margin-left:10px;">{KDPROV} | {NMPROV}</div>
+            <div id="perujuk_rsalamat" style="clear:both; font-weight:bold; color:green; margin-left:10px;"></div>
+            <input type="hidden" value="" id="alamat_provider" name="alamat_provider" />            
+
+          </div>
+        <div style="float:left; margin-left:3%">
+          <input type="button" name="prjk" id="prjk" value="Pilih PPK" onclick="open_perujuk();" style="color:#FFF; width:50px; float:left" />
+         </div>
+      </td>
+  </tr>
+
+<tr><td colspan="2" class="label">KONTROL KEMBALI</td></tr>
+
+<tr>
+    <td class="label" width="20%">Tanggal Kontrol</td>
+    <td>
+      <input type="text" name="tglkontrol" value="{TGLKONTROL}" id="tglkontrol" readonly="readonly" disabled="" />
+      <img src="images/date_picker.gif" width="16"  align="top" onClick="return showCalendar('tglkontrol', 'dd-mm-y')" />
+    </td>
+</tr>
+
+<tr>
+    <td class="label" width="20%">Poli Kontrol</td>
+    <td>
+      <input type="text" name="polikontrol" id="polikontrol" value="{POLIKONTROL}" readonly="" disabled="">&nbsp;
+      <input type="text" name="polikontroltext" id="polikontroltext" value="{POLIKONTROLTEXT}" readonly="" disabled="">&nbsp;
+      <input type="button" name="btnpolikontrol" value="Pilih Poli Kontrol" onclick="pilih_referensi('polikontrol')" >
+</td>
+</tr>
+
+<tr>
+    <td class="label" width="20%">Dokter</td>
+    <td>
+      <input type="text" name="dokter" id="dokter" value="{DOKTER}" readonly="" disabled="">&nbsp;
+      <input type="text" name="doktertext" id="doktertext" value="{DOKTERTEXT}" readonly="" disabled="">&nbsp;
+      <input type="button" name="btnpolikontrol" value="Pilih Dokter" onclick="pilih_referensi('dokter')" >
+
+    </td>
+</tr>
+
+<tr>
+  <td colspan="2" align="left" class="label">
+    <input name="login_button" type="button"  value="Insert / Update LPK " onclick="kirim();" /> &nbsp;&nbsp;    
+    <input name="login_button" type="button"  value="Hapus LPK " onclick="hapus();" /> &nbsp;&nbsp;    
+  </td>
+</tr>
+</table>
+
+</div>
+
+<script type="text/javascript">
+
+  function kirim(){
+
+    sep               = '{SEP}';
+    regd              = '{TGLMASUK}';
+    disd              = '{TGLKELUAR}';
+    jaminan           = 1;
+    poli              = document.getElementById('poli').value;
+    kelasrawat        = document.getElementById('kelasrawat').value;
+    ruangrawat        = document.getElementById('ruangrawat').value;
+    spesialistik      = document.getElementById('spesialistik').value;
+    carakeluar        = document.getElementById('carakeluar').value;
+    pascapulang       = document.getElementById('pascapulang').value;
+    tindaklanjut      = document.getElementById('tindaklanjut').value;
+    kodePPK           = document.getElementById('perujuk_rs').value;
+    tglkontrol        = document.getElementById('tglkontrol').value;
+    polikontrol       = document.getElementById('polikontrol').value;
+    dpjp              = document.getElementById('dokter').value;
+
+    politext          = document.getElementById('politext').value;
+    ruangrawattext    = document.getElementById('ruangrawattext').value;
+    kelasrawattext    = document.getElementById('kelasrawattext').value;
+    spesialistiktext  = document.getElementById('spesialistiktext').value;
+    carakeluartext    = document.getElementById('carakeluartext').value;
+    pascapulangtext   = document.getElementById('pascapulangtext').value;
+    nmProvider        = document.getElementById('nmProvider').value;
+    polikontroltext   = document.getElementById('polikontroltext').value;
+    doktertext        = document.getElementById('doktertext').value;
+
+
+     $.ajax({
+        url : '?mod=webservice&cmd=send_lpk',
+        type: 'GET',
+         data: {
+            sep                   : sep,
+            regd                  : regd,
+            disd                  : disd,
+            jaminan               : jaminan,
+            poli                  : poli,
+            kelasrawat            : kelasrawat,
+            spesialistik          : spesialistik,
+            carakeluar            : carakeluar,
+            kondisipulang         : pascapulang,
+            tindaklanjut          : tindaklanjut,
+            kodePPK               : kodePPK,
+            tglkontrol            : tglkontrol,
+            polikontrol           : polikontrol,
+            ruangrawat            : ruangrawat,
+            dpjp                  : dpjp,
+            regpid                : '{REGPID}',
+            lpkid                 : '{LPKID}',
+            politext           :  politext,
+            ruangrawattext     :  ruangrawattext,
+            kelasrawattext     :  kelasrawattext,
+            spesialistiktext   :  spesialistiktext,
+            carakeluartext     :  carakeluartext,
+            pascapulangtext    :  pascapulangtext,
+            nmprovider         :  nmProvider,
+            polikontroltext    :  polikontroltext,
+            doktertext         :  doktertext,
+          },
+
+        crossDomain: true,
+        dataType: 'json',
+        success:function(data) {
+            
+            if (data.response_code != 200){
+                alert('Response Code : \n [ '+data.response_code+' :: '+data.response_msg+' ]');
+                return false;
+            }else{
+                alert(data.response_msg);
+                window.close();
+              }
+            
+          },
+        error: function() {alert('gagal'); }
+      });
+
+  }
+
+  function hapus(){
+
+    sep               = '{SEP}';
+
+       $.ajax({
+        url : '?mod=webservice&cmd=del_lpk',
+        type: 'GET',
+         data: {
+            sep                   : sep,
+            regpid                : '{REGPID}',
+            lpkid                 : '{LPKID}'
+          },
+
+        crossDomain: true,
+        dataType: 'json',
+        success:function(data) {
+            
+            if (data.response_code != 200){
+                alert('Response Code : \n [ '+data.response_code+' :: '+data.response_msg+' ]');
+                return false;
+            }else{
+                alert(data.response_msg);
+                window.close();
+              }
+            
+          },
+        error: function() {alert('gagal'); }
+      });
+
+  }
+
+
+  function open_perujuk(){
+      popFullScreen('?mod=verifikasi_bpjs&cmd=faskes_bpjs');
+    }
+
+
+  function pilih_referensi(ref){
+      popFullScreen('?mod=verifikasi_bpjs&cmd=bpjs_referensi&tipe='+ref);
+    }
+
+</script>
+
+<!-- END: lpk.html -->

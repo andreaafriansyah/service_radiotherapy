@@ -1,0 +1,96 @@
+<!--start igd_pengkajian.html-->
+<link rel="stylesheet" href="assets/styles/font-awesome.css">
+<script src="assets/scripts/jquery.alt-checkbox.js"></script>
+
+<script language="javascript">
+	
+	function disable(a){
+			 if ($('#checkbox1').is(':checked')) {
+						 $('#checkbox2').attr('disabled', 'disabled');  
+						 $('#checkbox3').attr('disabled', 'disabled');  
+						 $('#checkbox4').attr('disabled', 'disabled');  
+						 $('#checkbox5').attr('disabled', 'disabled');  
+				} else if ($('#checkbox2').is(':checked')) {
+						 $('#checkbox1').attr('disabled', 'disabled');  
+						 $('#checkbox3').attr('disabled', 'disabled');  
+						 $('#checkbox4').attr('disabled', 'disabled');  
+						 $('#checkbox5').attr('disabled', 'disabled');  
+				} else if ($('#checkbox3').is(':checked')) {
+						 $('#checkbox1').attr('disabled', 'disabled');  
+						 $('#checkbox2').attr('disabled', 'disabled');  
+						 $('#checkbox4').attr('disabled', 'disabled');  
+						 $('#checkbox5').attr('disabled', 'disabled');  
+				} else if ($('#checkbox4').is(':checked')) {
+						 $('#checkbox1').attr('disabled', 'disabled');  
+						 $('#checkbox2').attr('disabled', 'disabled');  
+						 $('#checkbox3').attr('disabled', 'disabled');  
+						 $('#checkbox5').attr('disabled', 'disabled');  
+				} else if ($('#checkbox5').is(':checked')) {
+						 $('#checkbox1').attr('disabled', 'disabled');  
+						 $('#checkbox2').attr('disabled', 'disabled');  
+						 $('#checkbox3').attr('disabled', 'disabled');  
+						 $('#checkbox4').attr('disabled', 'disabled');  
+					}
+	
+		document.getElementById('tipe_emergensi').value = document.getElementById('checkbox'+a).value ;
+		}
+
+</script>
+<div style="padding: 0;">
+	<h1>Tipe Emergensi</h1>
+	<form id="triage" action="?mod=igd_pengkajian&cmd=act_input_pengkajian&regpid={VREGPID}&pid={VPID}&{SID}" method="post" name="frm">
+		<table width="100%">
+			<tbody>
+				<tr>
+					<td width="20%">
+						<div>
+							<span class="">
+								<input type="checkbox" id="checkbox1" value="1" {CHKCEk1} name="te1" onclick="disable(1)" />
+							</span>
+							Gawat Darurat
+						</div>
+					</td>
+					<td width="20%">
+						<div>
+							<span class="blu">
+								<input type="checkbox" id="checkbox2" value="2" {CHKCEk2} name="te2"  onclick="disable(2)"/>
+							</span>
+							Gawat Tidak Darurat
+						</div>
+					</td>
+					<td width="20%">
+						<div>
+							<span class="ylw">
+								<input type="checkbox" id="checkbox3" value="3" {CHKCEk3} name="te3"  onclick="disable(3)"/>
+							</span>
+							Darurat Tidak Gawat
+						</div>
+					</td>
+					<td width="20%">
+						<div>
+							<span class="grn">
+								<input type="checkbox" id="checkbox4" value="4" {CHKCEk4} name="te4"  onclick="disable(4)"/>
+							</span>
+							Tidak Gawat Tidak Darurat
+						</div>
+					</td>
+					<td width="20%">
+						<div>
+							<span class="blk">
+								<input type="checkbox" id="checkbox5" value="5" {CHKCEk5} name="te5"  onclick="disable(5)"/>
+							</span>
+							Meninggal / DOA
+						</div>
+					</td>
+				</tr>
+				<tr>
+					<td>Entry by : {VENTRY_BY}</td>
+				</tr>
+			</tbody>
+		</table>
+		<input type="hidden" name="mode" value="{VMODE}" />
+		<input type="hidden" name="tipe_emergensi" id="tipe_emergensi" />
+		<input type="submit" value="Simpan" style="display:{VSHOW_SIMPAN}">
+	</form>
+</div>
+<!--end igd_pengkajian.html-->

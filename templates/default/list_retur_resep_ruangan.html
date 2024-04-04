@@ -1,0 +1,112 @@
+<!-- START: list_retur_resep_ruangan.html -->
+
+<script type="text/javascript">
+	function NewRetur () {
+		window.location.replace('?mod=room_depot&cmd=cari_pasien_retur_resep_ruangan&{SID}');
+	}
+
+	function EditRetur (regpid, no_resep, trrid) {
+		window.location.replace('?mod=room_depot&cmd=retur_resep_ruangan_add&regpid='+regpid+'&no_resep='+no_resep+'&trrid='+trrid+'&{SID}');
+	}
+
+	function do_printxls (type) {
+		$link = "cetak.php?mod=room_depot_noheader&cmd=list_retur_resep_ruangan";
+		$link += "&tgl1="+frm.tgl1.value;
+		$link += "&tgl2="+frm.tgl2.value;
+		$link += "&norm="+frm.norm.value;
+		$link += "&nama_pasien="+frm.nama_pasien.value;
+		$link += "&noreg="+frm.noreg.value;
+		$link += "&no_resep="+frm.no_resep.value;
+		$link += "&view=yes";
+
+		if (type == 1) {
+			$link += "&is_excel=yes";
+			window.location.replace($link);
+		} else {
+			$link += "&is_print=yes";
+			popFullScreen($link);
+		};
+	}
+</script>
+
+<h1>{TITLE}</h1>
+
+<form name="frm" id="frm" method="POST" action="?mod=room_depot&cmd=list_retur_resep_ruangan&{SID}" class="centered" style="width: 500px;">
+	<table width="100%">
+		<tr>
+			<td class="label" width="10%">{PERIODE}</td>
+			<td width="30%" colspan="3">
+				<input type="text" name="tgl1" id="tgl1" value="{VTGL1}" readonly="" />
+            	<img width="16" align="top" onclick="return showCalendar('tgl1', 'dd-mm-y')" src="images/date_picker.gif" />
+            	&nbsp; S/D &nbsp;
+            	<input type="text" name="tgl2" id="tgl2" value="{VTGL2}" readonly="" />
+            	<img width="16" align="top" onclick="return showCalendar('tgl2', 'dd-mm-y')" src="images/date_picker.gif" />
+			</td>
+		</tr>
+		<tr>
+			<td class="label">{RM}</td>
+			<td><input type="text" name="norm" id="norm" value="{VRM}" style="width: 100%;" /></td>
+			<td class="label">{NAMA}</td>
+			<td><input type="text" name="nama_pasien" id="nama_pasien" value="{VNAMA}" style="width: 100%;" /></td>
+		</tr>
+		<tr>
+			<td class="label">{REG}</td>
+			<td><input type="text" name="noreg" id="noreg" value="{VREG}" style="width: 100%;" /></td>
+			<td class="label">{RESEP}</td>
+			<td><input type="text" name="no_resep" id="no_resep" value="{VRESEP}" style="width: 100%;" /></td>
+		</tr>
+	</table>
+
+	<input type="submit" name="view" id="view" value="{VIEW}" />&nbsp;
+	<input type="button" name="xls" id="xls" value="XLS" onclick="do_printxls(1);" />&nbsp;
+	<input type="button" name="print" id="print" value="Print" onclick="do_printxls();" />&nbsp;
+	<input type="button" name="add" id="add" value="{ADD}" onclick="NewRetur();" style="background:red;" />
+</form>
+
+<div class="listing">
+	<table width="100%">
+		<thead>
+			<tr>
+				<th width="3%">No</th>
+				<th width="10%">{REQ_RET}</th>
+				<th width="10%">{KODE_RET}</th>
+				<th width="5%">{RM}</th>
+				<th width="10%">{NAMA}</th>
+				<th width="7%">{REG_DATE}</th>
+				<th width="5%">{REG}</th>
+				<th width="10%">{POLI}</th>
+				<th width="5%">{FIRM}</th>
+				<th width="10%">{RESEP}</th>
+				<th width="10%">{KODE_GK}</th>
+				<th width="7%">{TOTAL}</th>
+				<th width="5%">&nbsp;</th>
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr>
+				<td align="center">{VNO}</td>
+				<td align="center">{VREQ_RET}</td>
+				<!--td align="center">{VKODE_RET}</td-->
+				<td align="center"><a onclick="NewWindow(this.href, 'detil retur', '700', '600', 'yes'); return false;" href="cetak.php?mod=room_depot_noheader&cmd=retur_resep_ruangan_detail&trrid={VTRRID}&{SID}">{VKODE_RET}</a></td>
+				<td align="center">{VNO_RM}</td>
+				<td>{VNAMA}</td>
+				<td align="center">{VREG_DATE}</td>
+				<td align="center">{VNO_REG}</td>
+				<td align="center">{VPOLI}</td>
+				<td align="center">{VFIRM}</td>
+				<!--td align="center">{VNORESEP}</td-->
+				<td align="center"><a onclick="NewWindow(this.href, 'detil retur', '700', '600', 'yes'); return false;" href="cetak.php?mod=room_depot_noheader&cmd=retur_resep_ruangan_detail&trrid={VTRRID}&{SID}">{VNORESEP}</a></td>
+				<td align="center">{VKODE_GK}</td>
+				<td align="right">{VTOTAL}</td>
+				<td align="center">
+					<!--a onclick="if (confirm('Edit No. Permintaan Retur : {VKODE_RET} ?')) { EditRetur('{VREGPID}', '{VNO_RESEP}', '{VTRRID}'); } else { return false; }" href="#">[Edit]</a-->
+					<a onclick="if (confirm('Hapus No. Permintaan Retur : {VKODE_RET} ?')) { return true; } else { return false; }" href="?mod=room_depot_noheader&cmd=hapus_retur_ruangan&trrid={VTRRID}">[Hapus]</a>
+				</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+	</table>
+</div>
+
+<!-- END: list_retur_resep_ruangan.html -->

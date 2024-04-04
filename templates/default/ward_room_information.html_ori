@@ -1,0 +1,87 @@
+<!-- START: ward_room_information.html -->
+<script type="text/javascript">
+    var theObj = "";
+
+    function toolTip (text, photo, ktp, me) {
+        theObj = me;
+        theObj.onmousemove = updatePos;
+		if(photo == ''){
+		
+			photo = 'default.jpg';
+		
+		}
+		
+		if(ktp == ''){
+		
+			ktp = 'default.jpg';
+		
+		}
+        var mytext = '<table width="100%">' + 
+                     ' <tbody>' + 
+                     '   <tr>' + 
+					 '     <td align="center"><label style="display:block;text-align:center;font-weight:bold;margin-left:-15px">Foto 3x4</label><img src="photo/'+photo+'" style="width:100px;height:120px;"></td>' +
+                     '     <td>'+text+'</td>' + 
+                      
+                     '   </tr>' + 
+                     '   <tr>' + 
+					 
+                     '     <td colspan=2 align="center"><label style="display:block;text-align:center;font-weight:bold;margin-left:-10px">Kartu Identitas</label><img style="width:350px;height:200px;" src="upload_identity_card/'+photo+'"></td>' + 
+                     '   </tr>' + 
+                     ' </tbody>' + 
+                     '</table>';
+
+        document.getElementById('toolTipBox').innerHTML = mytext;
+        document.getElementById('toolTipBox').style.display = "block";
+        window.onscroll = updatePos;
+    }
+
+    function updatePos () {
+        var ev = arguments[0] ? arguments[0] : event;
+        var x = ev.clientX;
+        var y = ev.clientY;
+        diffX = -250;
+        diffY = -50;
+
+        document.getElementById('toolTipBox').style.top = y - 2 + diffY + document.body.scrollTop + "px";
+        document.getElementById('toolTipBox').style.left = x -2 + diffX + document.body.scrollLeft + "px";
+        theObj.onmouseout = hideMe;
+    }
+
+    function hideMe () {
+        document.getElementById('toolTipBox').style.display = "none";
+    }
+
+    function viewDetail (pid, regpid,regnum) {
+     //   window.location.replace("?mod=patient_select&cmd=view_detail&page=registration&pid="+pid+"&regpid="+regpid+"&{SID}");
+        window.top.location.replace("index5.php#m/patient/registration_detail/?pid="+pid+"&regnum="+regnum+"&regpid="+regpid+"&{SID}");
+        
+
+        //http://192.168.1.222/index.php?mod=patient_ops_select_diagnosa&page=admit&va=A1&pid=474246&regpid=366&ROEMANI=cg6kqeeotd7v9vuvmlmvafgud5
+        //
+    }
+</script>
+<style>
+    #toolTipBox { position: absolute; top: 0; background: #fff; border: 1px solid #ccc; }
+    #beds { overflow: hidden; background: #fff; }
+    #beds span { background: #fff; display: block; clear: both; border: 1px solid #FAFAFA; padding: 10px; font-size: 12px; font-weight: bold; letter-spacing: 2px; }
+    #beds li { float: left; width: 20%; }
+    #beds li div.cbed {  border: 1px solid #FAFAFA; background: #fff; padding: 10px; }
+    #beds li:hover div.cbed { background: #FAFAFA; }
+</style>
+
+<form name="frm" id="frm" class="forms" style="margin: 0;">
+
+    <!-- <header>{Info Ruang Inap}</header> -->
+    <header style="display : {VDISP};">{VROOM}</header>
+    <div class="padding-10 form-bg">
+        <ul id="beds">
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        {VCLASS}
+        {VBED}
+        <!-- END DYNAMIC BLOCK: row -->
+        </ul>
+    </div>
+
+</form>
+
+<!-- END: ward_room_information.html -->

@@ -1,0 +1,124 @@
+<!-- start add_tanggal_merah.html -->
+
+<script type="text/javascript">
+        function hapusTglMerah(url)
+        {
+                var r = confirm('Yakin Menghapus data?');
+                if(r == true)
+                {
+                        window.location.replace(url);
+                }
+        }
+
+        function validasiEkstensi(){
+            var inputFile = document.getElementById('upload_file');
+            var pathFile = inputFile.value;
+            var ekstensiOk = /(\.xls|\.xlsx)$/i;
+            if(!ekstensiOk.exec(pathFile)){
+                alert('Silakan upload file yang dengan ekstensi .xls/.xlsx');
+                inputFile.value = '';
+                return false;
+            }else{
+                // Preview gambar
+                if (inputFile.files && inputFile.files[0]) {
+                    var reader = new FileReader();
+                    reader.onload = function(e) {
+                        document.getElementById('preview').innerHTML = '<img src="'+e.target.result+'" style="height:300px"/>';
+                    };
+                    reader.readAsDataURL(inputFile.files[0]);
+                }
+            }
+        }
+</script>
+<div class="general-container"> 
+<div id="div_add" name="div_add" style="margin:20px;">
+        <table width="100%">
+                <tr>
+                        <td width="50%">
+                                <form method="POST" name="frm2" id="frm2" style="width: 100%;border: 1px solid #CCCCCC; box-shadow: 0 0 2px rgb(0 0 0 / 20%); margin-left: auto; margin-right:auto;" class="centered typ1 strp" class="forms" enctype="multipart/form-data">
+                                        <input type = "hidden" name = "mod" value = "add_tanggal_merah">
+                                        <input type = "hidden" name = "upload" id="upload" value = "">
+                                        <input type = "hidden" name = "download" id="download" value = "">
+                                        <header>Upload Hari Libur Nasional</header>
+                                        <div class="padding-10 form-bg">
+                                                <fieldset class="hlf">
+                                                        <div>
+                                                                <label style="padding:5px; ">Upload File Libur (*.xls)</label>
+                                                                <div>
+                                                                        <input type="file" name="file" id="file" class="forms" onchange="return validasiEkstensi()">
+                                                                </div>
+                                                        </div>
+                                                </fieldset>
+                                                <fieldset class="hlf">
+                                                        <div>
+                                                                <label style="padding:5px; ">Download Template</label>
+                                                                <div>
+                                                                        <button id="btn_temp" class="btn btn-info" type="submit" onclick="$('#upload').val('');$('#download').val('t');">Template</button>
+                                                                </div>
+                                                        </div>
+                                                </fieldset>
+                                        </div>
+                                        <footer>
+                                                <input name="btn_upload" class="btn btn-success" type="submit"  value="Upload" onclick="$('#upload').val('t');$('#download').val('');" style="float: left;">
+                                        </footer>
+                                    </form>                
+                        </td>
+                        <td width="50%">
+                                <form method="GET" name="frm" id="frm" style="width: 100%;border: 1px solid #CCCCCC; box-shadow: 0 0 2px rgb(0 0 0 / 20%); margin-left: auto; margin-right:auto;" class="centered typ1 strp" class="forms">
+                                        <input type = "hidden" name = "mod" value = "add_tanggal_merah">
+                                        <input type = "hidden" name = "upload" id="upload" value = "">
+                                            <header>{VLISTTANGGALMERAH}</header>
+                                        <input type="hidden" name="act" value="f">
+                                                <div class="padding-10 form-bg">
+                                                        <fieldset>
+                                                               <div>
+                                                                        <label style="padding:5px; ">{VTAHUN}</label>
+                                                                        <div>
+                                                                                {STAHUN}
+                                                                        </div>
+                                                               </div>
+                                                        </fieldset>
+                                                </div>
+                                        <footer>
+                                                <input name="submit" class="btn btn-warning" type="submit"  value="{Tampil}" >
+                                                <input type="button" value=" {TambahBaru} " class="btn btn-primary " onclick="NewWindow('{LinkAddBaru}', 'Add Tanggal Merah', '600', '400', 'yes')">    
+                                        </footer>
+                                    </form>
+                        </td>
+                </tr>
+        </table>
+</div>
+
+<div class="listing">
+        <table width="100%" class="typ1 strp">
+                <thead>
+                        <tr>
+                                <th width="3%" style="text-align: center;">No</th>
+                                <th width="15%" style="text-align: center;">Tanggal</th>
+                                <th width="15%" style="text-align: center;">Event</th>
+                                <th width="10%" style="text-align: center;">Fungsi</th>
+                        </tr>
+                </thead>
+                <tbody>
+                        <!-- BEGIN DYNAMIC BLOCK: row -->
+                        <tr>
+                                <td align="center">{VNO}</td>
+                                <td align="center">{VTANGGAL}</td>
+                                <td align="center">{VEVENT}</td>
+                                <td align="center">{VEDIT}{VHAPUS}</td>
+                                
+                        </tr>
+                        <!-- END DYNAMIC BLOCK: row -->
+                </tbody>
+            <tfoot>
+                <tr>
+                        <td colspan="10">&nbsp;</td>
+                </tr>
+            </tfoot>
+        </table>
+</div>
+</div>
+
+
+
+<!-- end add_tanggal_merah.html -->

@@ -1,0 +1,364 @@
+<!-- start farmasi_purchasing_new -->
+<script language="javascript">
+function remove_item(kode)
+{
+  var tutup = getCheckedValue(document.frm_main.elements['tutup']);  
+  var s = '';
+  s += '&keterangan=' + document.frm_main.keterangan.value;
+  s += '&tutup=' + tutup;
+  s += '&d=' + document.frm_main.d.value;
+  s += '&m=' + document.frm_main.m.value;
+  s += '&y=' + document.frm_main.y.value;
+  s += '&kode_gk=' + document.frm_main.kode_gk.options[document.frm_main.kode_gk.selectedIndex].value;
+  s += '&is_farmasi=t';
+  s += '&is_log='+document.frm_main.is_log.value;;
+  s += '&btnpesan='+document.frm_main.btnpesan.value;
+  s += '&kode_po={VPO}';
+  s += '&kode_spbgk={VKODE_SPBGK}';
+  s += '&act={VCMD}';
+  s += '&edit_data={VEDIT}';
+  
+
+  window.location.replace('?mod={VMOD}&cmd=pesan&inp=remove&num='+kode+s+'&from={VFROM}&{SID}');
+}
+
+function delete_purchase(kode) 
+{
+    spbgk = document.getElementById('kode_spbgk').value;
+
+    if(confirm('Data Purchase Request akan dihapus?')) {
+        window.location.replace('?mod=farmasi_purchasing&cmd=act_delete&kode_po='+kode+'&kode_spbgk='+spbgk+'&from={VFROM}&is_log={IS_LOG}&{SID}');
+    }
+    return false;
+}
+    
+function edit_item(kode)
+{
+    
+  var tutup = getCheckedValue(document.frm_main.elements['tutup']); 
+  var s = '';
+  s += '&keterangan=' + document.frm_main.keterangan.value;
+  s += '&tutup=' + tutup;
+  s += '&d=' + document.frm_main.d.value;
+  s += '&m=' + document.frm_main.m.value;
+  s += '&y=' + document.frm_main.y.value;
+  s += '&kode_gk=' + document.frm_main.kode_gk.options[document.frm_main.kode_gk.selectedIndex].value;
+  s += '&is_farmasi=t';
+  s += '&is_log='+document.frm_main.is_log.value;;
+  s += '&btnpesan='+document.frm_main.btnpesan.value;
+  s += '&kode_po={VPO}';
+  s += '&kode_spbgk={VKODE_SPBGK}';
+  s += '&act={VCMD}';
+  s += '&edit_data={VEDIT}';
+  
+  window.location.replace('?mod={VMOD}&cmd=pesan&editItem=edit&inp=edit&idItem='+kode+s+'&from={VFROM}&{SID}&#jumlah');
+  //document.getElementById('jumlah').focus(); 
+}
+
+function check_input(frm)
+{
+  var frm_main = MWJ_findObj('frm_main');
+  
+  if ((!checkBlankAndNumber(frm.banyak)) || (!checkBlank(frm.kode_brg)) || (!checkBlank(frm.note)))
+  {
+    return false;
+  }
+  
+  if(parseInt(document.getElementById('jumlah').value)<1) {
+    alert('Jumlah pemesanan belum diisi');
+    document.getElementById('jumlah').value='0';
+    document.getElementById('jumlah').focus();
+    return false;
+  }
+  frm.d.value=document.frm_main.d.value;
+  frm.m.value=document.frm_main.m.value;
+  frm.y.value=document.frm_main.y.value;
+  frm.is_log.value=document.frm_main.is_log.value;
+  frm.keterangan.value=document.frm_main.keterangan.value;
+  frm.btnpesan.value=document.frm_main.btnpesan.value;
+  
+  //frm.ord_type.value=getCheckedValue(frm_main.ord_type);
+  frm.kode_gk.value=document.frm_main.kode_gk.options[document.frm_main.kode_gk.selectedIndex].value;
+  
+  frm.submit();
+}
+
+function check_pesan(frm)
+{
+  if (!checkBlank(frm.kode_gk) || !checkBlank(frm.keterangan))
+  {
+    return false;
+  }
+  if (frm.numitem.value == '0')
+  {
+    alert('Warning: Data item yang akan dipesan belum ada !!!');
+    return false;
+  }
+  
+  if(confirm('Pastikan data-data yang diinput telah benar. Lakukan pemesanan ?'))  
+    frm.submit();
+  else
+    return false;
+}
+
+function list_cbsatuan(kode)
+{
+  var i,j,k,f;
+  var o,z;
+  var frm_input = MWJ_findObj('frm_input');
+  frm_input.kode_brg.value=list_cbsatuan.arguments[0];
+  z=list_cbsatuan.arguments.length;
+  document.getElementById('harga_dasar').value = list_cbsatuan.arguments[z-1];
+  document.getElementById('jumlah').focus();
+  frm_input.nama_brg.value=list_cbsatuan.arguments[z-2];
+  frm_input.kode_satuan.length = 0;
+  j = 0;
+  
+  if (list_cbsatuan.arguments.length > 0)
+  {
+	
+	k = 1;
+    for (i=1; k<list_cbsatuan.arguments.length-3; i++)
+    {
+      frm_input.kode_satuan.length = i;
+      o = new Option(list_cbsatuan.arguments[k+1],list_cbsatuan.arguments[k]);
+      frm_input.kode_satuan.options[i-1]= o;
+      j++;
+	  k = k + 2;
+    }
+  }
+  frm_input.btninp.disabled=false;
+}
+var errmsg='{ERR}';
+if (errmsg != '')
+{
+  alert(errmsg);
+}
+
+function berubah(kode_gk)
+{
+  var frm_main = MWJ_findObj('frm_main');
+	if((kode_gk == 16) || (kode_gk == 19) || (kode_gk == 36))
+	{
+		document.all.isf.style.display = '';
+		if(frm_main.is_farmasi.value == 't')
+		{
+			//document.all.disp.style.display = 'none'; 
+			document.all.supp.style.display = 'none';
+		}
+		else
+		{
+			//document.all.disp.style.display = ''; 
+			document.all.supp.style.display = '';
+		}
+	}
+	else
+	{
+		//document.all.disp.style.display = 'none'; 
+		document.all.supp.style.display = 'none';
+		document.all.isf.style.display = 'none';
+	}
+}
+
+
+function getCheckedValue(radioObj) {
+	if(!radioObj)
+		return "";
+	var radioLength = radioObj.length;
+	if(radioLength == undefined)
+	if(radioObj.checked)
+		return radioObj.value;
+	else
+		return "";
+	for(var i = 0; i < radioLength; i++) {
+		if(radioObj[i].checked) {
+			return radioObj[i].value;
+		}
+	}
+	return "";
+}
+
+function get_supp(kode_supp,nama_supp) {
+   var frm_input = MWJ_findObj('frm_input');
+   frm_input.kd_supp.value = kode_supp;
+   frm_input.nama_supp.value = nama_supp;
+   
+   document.getElementById('jumlah').focus(); 
+}
+
+function cek_angka(e,id){
+    var ank=e.charCode? e.charCode : e.keyCode;
+    
+    if (ank!=8){
+        if (ank<48||ank>57){
+            (id == 'jumlah') ? $("#errmsg").html("Harus berupa angka positif").show().fadeOut("slow") : $("#errmsg2").html("Harus berupa angka positif").show().fadeOut("slow"); 
+            return false;
+        }
+    }
+}
+
+</script>
+<h1>{LIST}</h1>
+<form name="frm_main" action="?mod={VMOD}&cmd={VCMD}&edit={VEDIT}&from={VFROM}&{SID}" method="post" enctype="multipart/form-data">
+<input type="hidden" name="numitem" value="{NUMVAL}" />
+<input type="hidden" name="kode_po" value="{VPO}" />
+<input type="hidden" name="kode_spbgk" value="{VKODE_SPBGK}" id="kode_spbgk" />
+<input type="hidden" name="is_log" value="{IS_LOG}" id="is_log" />
+<table width="100%">
+  <tr> 
+    <td class="label">&nbsp;{TGL} </td>
+    <td>&nbsp;:
+        <select name="d" >{D}</select>/
+        <select name="m" >{M}</select>/
+        <select name="y" >{Y}</select>    
+    </td>
+  </tr>
+  <tr> 
+    <td class="label">&nbsp;Room</td>
+    <td>&nbsp;: {VRUANG}</td>
+  </tr>
+  <tr> 
+    <td class="label">&nbsp;{KET} </td>
+    <td>&nbsp;: <input type="text"  name="keterangan" size="90" value="{VKET}" /></td>
+  </tr> 
+  <!--
+  <tr {SHOW}> 
+    <td>&nbsp;Close Purchase</td>
+    <td>
+        &nbsp;<input type="radio" name="tutup" id="tutup" value="t" {YES} /> &nbsp; Yes 
+        &nbsp;<input type="radio" name="tutup" id="tutup" value="f" {NO} /> &nbsp; No
+    </td>
+  </tr>
+  -->
+  <tr> 
+    <td colspan="2" style="padding: 0;">
+<div class="listing" style="margin: 2px; margin-top: 0;">
+<table width="100%"  >
+  <thead align="center"> 
+    <tr><th width="4%">No.</th>
+        <th width="6%">{Kode_Item}</th>
+        <th width="25%">{Nama_Item}</th>
+        <th width="20%">{Nama_Supp}</th>
+        <th width="8%">Status</th>
+        <th width="6%">{Satuan}</th>
+        <th width="7%">{Jumlah}</th>
+        <!--
+        <th width="7%">{Harga_Dasar} </th>
+        <th width="10%">{Subtotal}</th>
+        -->
+        <th width="7%">{Action}</th>
+    </tr>
+  </thead>
+  
+<!-- BEGIN DYNAMIC BLOCK: row --> 
+  <tr> 
+    <td align="center">{VNORM}&nbsp;</td>
+    <td align="left">{VKODE}&nbsp;</td>
+    <td align="left">{VITEM}&nbsp;</td>
+    <td align="left">{VSUPP}&nbsp;</td>
+    <td align="center">{VSTAT}</td>
+    <td align="center">{VSAT}&nbsp;</td>
+    <td align="right">{VJUMLAH}&nbsp;</td>
+    <!--
+    <td align="right">{VHD}&nbsp;</td>
+    <td align="right">{VSUBTOTAL}</td> 
+    -->
+    <td align="center">{BTN_EDIT} &nbsp; {BTN_REMOVE}</td>
+  </tr>
+<!-- END DYNAMIC BLOCK: row --> 
+  <!--
+  <tr>
+        <td colspan="7"></td> 
+        <td align="center"><b>TOTAL :</b></td>
+        <td align="right">{VTOTAL}</td>
+        <td>&nbsp;</td>
+  </tr>
+  -->
+	</table>
+	</div></td>
+  </tr>
+  <tr>
+    <td colspan="2">&nbsp;
+        <input type="hidden" name="total" value="{VTOT}" />
+        <input type="hidden" name="pesan" value=" Pesan Item " />
+        <input type="button" name="btnpesan" value="{Pesan Item}"  onclick="check_pesan(frm_main);" {HIDE1} /> &nbsp;
+        <input type="button" name="btncancel" value="{Cancel Purchase Request}"  onclick="delete_purchase({VPO});" {HIDE2} /> &nbsp;
+        <input type="button" name="btnback" value="Back"  onclick="window.location.replace('?mod={VMOD}&cmd=list_pr&from={VFROM}&is_log={IS_LOG}&{SID}');" />
+    </td>
+  </tr>
+  </table>
+    
+</form>
+  
+  <tr>
+    <td colspan="2" align="center"> 
+    <form name="frm_input" action="?mod={VMOD}&cmd=pesan&from={VFROM}" method="post" enctype="multipart/form-data" style="width: 500px; {HIDE}" class="centered">
+        <input type="hidden" name="d" />
+        <input type="hidden" name="m" />
+        <input type="hidden" name="y" />
+        <input type="hidden" name="is_log" />
+        <input type="hidden" name="kode_gk" />
+        <input type="hidden" name="keterangan" />
+        <input type="hidden" name="tutup" />
+        <input type="hidden" name="num" value="{ID_ITEM}" />
+        <input type="hidden" name="btnpesan" />
+        <input type="hidden" name="nama_brg" value="{VNAMA_BRG}" />
+        <input type="hidden" name="kd_supp" id="kd_supp" value="{VKODE_SUPP}"/>
+        <input type="hidden" name="edit_data" value="{VEDIT}"/>
+        <input type="hidden" name="kode_po" value="{VPO}"/>
+        <input type="hidden" name="act" value="{VCMD}"/>
+        <input type="hidden" name="kode_spbgk" value="{VKODE_SPBGK}" />
+        <input type="hidden" name="harga_dasar" id="harga_dasar" value="{VHARGA_DASAR}"/>
+        
+        <div class="tableTitle" style="margin: 0;">{Pilihan_Item}</div>
+        <table width="100%">
+        <tr>
+          <td class="label">{Kode_Item}</td>
+          <td>: <input type="text" name="kode_brg" value="{VKODE_BRG}" readonly="readonly"/> &nbsp; 
+          <input type="button" value=" ... " class="buttons" onclick="NewWindow('?mod=farmasi_get_barang&cmd=popup_select_item&is_log={IS_LOG}&auto=t', 'select_item', 680, 550, 'yes')" />
+          </td>
+        </tr>
+        <tr>
+		  <td class="label">{Supplier}</td>
+		  <td>:
+            <input name="nama_supp" type="text" size="55" id="nama_supp" readonly="readonly" value="{VNAMA_SUPP}" /> &nbsp;
+            <input type="button" class="buttons"  onclick="NewWindow('?mod=farmasi_get_barang&cmd=popup_select_supplier&auto=t', 'select supplier', 700, 550, 'yes');" value=" ... " />
+            </td>
+            
+	    </tr>
+        <tr>
+          <td class="label">{Jumlah}</td>
+          <td>: <input type="text" name="banyak" value="{VBANYAK}" onkeypress="return cek_angka(event,this.id);" id="jumlah" style="text-align: right;" /> <span id="errmsg" style="color: red;"></span></td>
+        </tr>
+        <!--
+        <tr>
+          <td class="label">{Harga_Dasar}</td>
+          <td>: <input type="text" name="harga_dasar" id="harga_dasar" value="{VHARGA_DASAR}" onkeypress="return cek_angka(event,'harga');" style="text-align: right;" /> <span id="errmsg2" style="color: red;"></span></td>
+        </tr>
+        -->
+        <tr>
+          <td class="label">{Satuan}</td>
+          <td>: {CBSAT}</td>
+        </tr>
+		<tr >
+		  <td class="label">Status</td>
+		  <td> : 
+		    <select name="status_item" id="status_item" >
+              <option value="reguler" >REGULER</option>
+              <option value="urgent" {PILIH}>URGENT</option>
+            </select></td>
+	    </tr>        
+		<tr>
+          <td class="label">Note</td>
+          <td>: 
+          <textarea name="note" cols="50" id="note" >{VNOTE}</textarea></td>
+        </tr>
+      </table>
+      <input type="hidden" name="inp" class="buttons" value="{INSERT}" /> 
+      <input type="button" name="btninp"  value="{INSERT}" onclick="check_input(frm_input);" {TURN_OFF} />
+</form>
+    </td>
+  </tr>
+  
+</table>
+<!-- end farmasi_purchasing_new -->

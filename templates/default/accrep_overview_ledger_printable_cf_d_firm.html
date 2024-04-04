@@ -1,0 +1,57 @@
+<!-- start accrep_overview_ledger_printable_cf_d_firm -->
+<div class="print_function">
+    <input type="button" value="Export To PDF" onclick="window.location.replace('{PDF_URL}')" />
+    <input type="button" value="Export To CSV" onclick="window.location.replace('{CSV_URL}')" />
+    <input type="button" value="Print" onclick="window.print('')" />
+    <input type="button" value="Close Window" onclick="window.close()" />
+</div>
+
+<div class="print">
+
+<h1>
+	Cash Flow Statement -- Detail
+	<span>{APERIODE} {VAP}&nbsp;</span>
+</h1>
+
+<h2 align="right">
+    {PERIODE} {VBLN} {YEAR} {VTHN}
+</h2>
+<table width="100%">
+	<thead>
+    <tr>
+        <th>GL Acccount</th>
+        <th NOWRAP>Doc. ID#</th>
+        <th>Trans. Date</th>
+        <th>&nbsp;</th>
+        <th>Amount Local</th>
+        <th align=center>Description</th>
+        <th style="display: {SHOWRM};">No.RM</th>
+        <th style="display: {SHOWRM};">Pasien</th>
+		<th>Penjamin</th>
+    </tr>
+    </thead>
+    <tbody>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    {BALBEGIN}
+	{TYPE_PASIEN}
+    <tr>
+        <td NOWRAP>{VCOA} {VDESC} &nbsp;&nbsp;</td><td align="center">{GLTID}</td>
+        <td align="center">{TDATE}</td>
+        <td align="center">{JOCODE}</td>
+        <td align=right>{DEB}</td><td>{DESC}</td>
+        <td style="text-align: center; display: {SHOWRM};">{VNORM}</td>
+        <td style="text-align: left; display: {SHOWRM};">{VPASIEN}</td>
+		<td>{VIFIRM}</td>
+    </tr>
+    {BALEND}
+    <!-- END DYNAMIC BLOCK: row -->
+    </tbody>
+</table>
+<span class="generated">{GENERAETED_DATE}</span>
+</div>
+
+<!--
+{VCOMPANY}<br>
+-->
+<!-- end accrep_overview_ledger_printable_cf_d_firm -->
+

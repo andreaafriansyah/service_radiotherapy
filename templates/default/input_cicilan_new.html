@@ -1,0 +1,263 @@
+
+<!-- input_cicilan_new.html -->
+<script type="text/javascript">
+
+
+  function ganti_supp(){
+    var coid = document.getElementById('coid').value;
+    if(coid!=''){
+      $.post('?mod=finance_ap_noheader&cmd=get_duedate_dp&coid='+coid,function(data){
+        
+        var res = JSON.parse(data);
+
+        $('#tgl_duedate').val(res.duedate);
+
+      });
+    }else{
+      $('#tgl_duedate').val('');
+    }
+  }
+</script>
+<div class="general-container">
+
+    <form name="frm1" id="frm1" method="post" action="?mod=finance_ap&cmd=save_cicilan" class="forms">
+        <header>
+            <div class="search-toggle">
+                <span onclick="popup_jurnal({gltid});">KODE AP # {kode_ap}</span>
+            </div>
+            A/P Purchasing Cicilan
+        </header>
+        <input type="hidden" name="gltid" id="gltid" value="{gltid}">
+        <input type="hidden" name="gcid" id="gcid" value="{gcid}">
+        <input type="hidden" name="curr_rate" id="curr_rate" value="{curr_rate}">
+        <div class="padding-10 form-bg">
+
+            <fieldset>
+                <fieldset class="fth">
+                    <div>
+                        <label class="float-fix">Tgl AP</label>
+                        <input class="float" style="width: 80%; text-align: center;" type="text" name="tgl_ap" id="tgl_ap" value="{tgl_ap}" readonly="readonly">
+                        <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl_ap', 'dd-mm-y');"></span>
+                    </div>
+                </fieldset>
+                <fieldset class="fth">
+                    <div>
+                        <label class="float-fix">Jatuh Tempo</label>
+                        <input class="float" style="width: 80%; text-align: center;" type="text" name="tgl_duedate" id="tgl_duedate" value="{tgl_duedate}" readonly="readonly">
+                        <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl_duedate', 'dd-mm-y');"></span>
+                    </div>
+                </fieldset>       
+                <fieldset class="fth">
+                    <div>
+                        <label class="float-fix">Tgl Faktur Pajak</label>
+                        <input class="float" style="width: 80%; text-align: center;" type="text" name="tgl_faktur_pajak" id="tgl_faktur_pajak" value="{tgl_faktur_pajak}" readonly="readonly">
+                        <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl_faktur_pajak', 'dd-mm-y');"></span>
+                    </div>
+                </fieldset>
+                <fieldset class="fth">
+                    <div>
+                        <label>Faktur Pajak</label>
+                        <input type="text" name="faktur_pajak" id="faktur_pajak" value="{faktur_pajak}">
+                    </div>
+                </fieldset>
+            </fieldset>
+            <fieldset>        
+                <fieldset class="fot">
+                    <div>
+                        <label>Invoice</label>
+                        <input type="text" name="invoice" id="invoice" value="{invoice}">
+                    </div>
+                </fieldset>
+                <fieldset class="fot">
+                    <div>
+                        <label>Supplier</label>
+                        {cb_supplier}
+                    </div>
+                </fieldset>
+                <fieldset class="fot">
+                    <div>
+                        <label>{{PO}}</label>
+                        <input type="text" class="float" name="kode_po" id="kode_po" value="{kode_po}" readonly="readonly" style="width:80%"> 
+                        <input type="button" id="choose_po" value="..." onclick="popup_po();">
+                    </div>
+                </fieldset>    
+                <fieldset class="fot">
+                    <div>
+                        <label>{{Curr}}</label>
+                        <div id="view_curr">{vcurr}</div><input type="hidden" name="gcid" id="gcid" value="{gcid}"><input type="hidden" name="curr_rate" id="curr_rate" value="{curr_rate}"> 
+                    </div>
+                </fieldset>  
+                <fieldset class="fot">
+                    <div>
+                        <label>{{Cicilan Ke}}</label>
+                        <input type="text" name="cicilan_ke" id="cicilan_ke" value="{cicilan_ke}"> 
+                    </div>
+                </fieldset> 
+            </fieldset>
+            <fieldset>        
+                <fieldset>
+                    <div>
+                        <label>Kelengkapan Dokumen</label>
+                        <span>
+                            <input type="checkbox" name="b_faktur_pajak" id="b_faktur_pajak" value="t" {chk1}> Faktur Pajak 
+                            <input type="checkbox" name="b_po_spk" id="b_po_spk" value="t" {chk2}> PO/SPK
+                            <input type="checkbox" name="b_surat_jalan" id="b_surat_jalan" value="t" {chk3}> Surat Jalan  
+                            <input type="checkbox" name="b_grn" id="b_grn" value="t" {chk4}> Tanda Terima Barang
+                            <input type="checkbox" name="b_nota_retur" id="b_nota_retur" value="t" {chk5}> Nota Retur
+                            <input type="checkbox" name="b_kwitansi" id="b_kwitansi" value="t" {chk6}> Kwitansi
+                        </span>
+                    </div>
+                </fieldset>
+            </fieldset>
+            <fieldset>
+                <div>
+                    <label>Keterangan</label>
+                    <textarea name="keterangan" id="keterangan" rows="3">{keterangan}</textarea>
+                </div>
+            </fieldset>
+            <fieldset>     
+                <fieldset class="fot">
+                    <div>
+                        <label>{{Nominal PO}} </label>
+                        <input type="text" name="total_po" id="total_po" value="{total_po}" readonly="readonly"> 
+                    </div>
+                </fieldset>     
+                <fieldset class="fot">
+                    <div>
+                        <label>{{Sisa}} </label>
+                        <input type="text" name="sisa" id="sisa" value="{sisa}" readonly="readonly"> 
+                    </div>
+                </fieldset>    
+                <fieldset class="fot">
+                    <div>
+                        <label>{{Nominal Cicilan}}</label>
+                        <input type="text" name="cicilan" id="cicilan" value="{cicilan}"  onblur="hitungTotal();" > 
+                    </div>
+                </fieldset>
+                <fieldset class="fot">
+                    <div>
+                        <label>{{Ppn}}</label>
+                        <input type="text" class="float" name="ppn_persen" id="ppn_persen" value="{ppn_persen}" style="width:20%" onblur="hitungTotal();">
+                        <input type="text" class="float" name="vppn_rp" id="vppn_rp" value="{ppn_rp}" readonly="readonly" style="width:80%"> 
+                        <input type="hidden" name="ppn_rp" id="ppn_rp" value="{ppn_rp}"> 
+                    </div>
+                </fieldset>
+                <fieldset class="fot">
+                    <div>
+                        <label>{{Total}}</label>
+                        <input type="text" name="vtotal" id="vtotal" value="{total}" class="float" readonly="readonly">
+                        <input type="hidden" name="total" id="total" value="{total}" > 
+                    </div>
+                </fieldset>
+            </fieldset>
+        </div>
+
+        <footer>
+            <div class="left">
+                <input class="btn btn-default" type="button" name="kembali" id="kembali" value="Kembali" onclick="window.location.replace('?mod=finance_ap&cmd=list_cicilan')">
+                <input class="btn btn-default" type="button" value="Hapus AP" id="hapus" onclick="hapus_ap();" style="display: {hide}">
+            </div>
+            <input class="btn btn-primary" type="button" name="simpan" value="Simpan" onclick="save_ap();" style="display: {hide1}">
+        </footer>
+
+    </form>
+
+</div>
+
+<script type="text/javascript">
+
+  function popup_jurnal(gltid){
+   
+    NewWindow('?mod=accounting_noheader&cmd=detail_jurnal&__submenu=1&gltid='+gltid, 'select_grn', 900, 600, 'yes');
+  }
+
+  function popup_po(){
+    var coid = $('#coid').val();
+
+    if(coid==''){
+      alert('Supplier belum dipilih !');
+      return false;
+    }
+    NewWindow('?mod=finance_ap_noheader&cmd=pilih_po_cicilan&coid='+coid, 'select_grn', 900, 600, 'yes');
+  }
+
+  function hitungTotal(){
+      var sisa = (document.getElementById('sisa').value ? document.getElementById('sisa').value : 0);
+      sisa = restoreMoneyValueFloatFromStr(sisa);
+      var nominal = parseFloat(document.getElementById('cicilan').value ? document.getElementById('cicilan').value : 0);
+      var ppn_rp = parseFloat(document.getElementById('ppn_rp').value ? document.getElementById('ppn_rp').value : 0);
+      var ppn_persen = parseFloat(document.getElementById('ppn_persen').value ? document.getElementById('ppn_persen').value : 0);
+
+      var total = 0;
+
+      if(nominal > sisa) 
+      {
+        alert('{{Nominal cicilan tidak boleh lebih besar dari sisa.}}');
+        nominal = 0;
+        document.getElementById('cicilan').value = 0;
+      }
+
+      ppn_rp = nominal * (ppn_persen/100);
+      
+      document.getElementById('vppn_rp').value = entryFormatMoneyFloat_val(ppn_rp);
+
+      document.getElementById('ppn_rp').value = ppn_rp;
+
+      total = nominal + ppn_rp;
+
+      document.getElementById('vtotal').value = entryFormatMoneyFloat_val(total);
+      document.getElementById('total').value = total; 
+  }
+
+  function save_ap(){
+
+    if($('#coid').val()==''){
+      alert('Supplier belum dipilih !');
+      return false;
+    }
+
+    if($('#invoice').val()==''){
+      alert('Invoice belum diisi !');
+      $('#invoice').focus();
+      return false;
+    }
+
+    if($('#tgl_duedate').val()==''){
+      alert('Tanggal jatuh tempo belum diisi !');
+      $('#tgl_duedate').focus();
+      return false;
+    }
+
+    if($('#cicilan_ke').val()==''){
+      alert('Cicilan Ke belum diisi !');
+      $('#cicilan_ke').focus();
+      return false;
+    }
+
+    if($('#faktur_pajak').val()!='' && $('#tgl_faktur_pajak').val()==''){
+      alert('Tanggal faktur pajak belum diisi !');
+      $('#faktur_pajak').focus();
+      return false;
+    }
+
+    if($('#cicilan').val()=='' || $('#cicilan').val()=='0'){
+      alert('Nominal Cicilan belum diisi !');
+      $('#cicilan').focus();
+      return false;
+    }
+
+    if(confirm('Pastikan data-data telah diinput dengan benar. Lanjutkan proses simpan ?')){
+      $('#frm1').submit();
+    }
+
+  }
+
+  function hapus_ap(gltid){
+    if(confirm('Data AP akan dihapus ?')){
+      $('#frm1').attr('action','?mod=finance_ap&cmd=delete_ap&from=cicilan');
+      $('#frm1').submit();
+    }
+  }
+
+</script>
+<!--input_cicilan_new -->

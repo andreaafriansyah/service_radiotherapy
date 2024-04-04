@@ -1,0 +1,124 @@
+<!-- START: laporan_data_ibu_aktif_vk_prn.html -->
+
+<style type="text/css">
+    table tr th { vertical-align: middle; text-transform: uppercase; }
+    h2 { text-transform: uppercase; }
+</style>
+
+<style type="text/css" media="print">
+    @page {
+        margin-top: -1.5cm;
+        padding: 0;
+    }
+</style>
+
+<!-- BEGIN DYNAMIC BLOCK: XLSHIDE -->
+<div id="functions">
+    <ul>
+        <li><a href="#" onClick="window.print();">Cetak</a></li>
+        <li><a href="#" onClick="window.close();">Tutup</a></li>
+    </ul>
+</div>
+<!-- END DYNAMIC BLOCK: XLSHIDE -->
+
+<div id="previews">
+    <div id="lhd" style="margin-top: -5px;">
+        <div class="lgo" style="margin-bottom: 25px;"><img src="{RSLOGO}" style="height: 95px;"></div>
+        <div class="ttl" style="margin-left: 10px ; margin-top: 10px">
+            <span class="nme">{RSNAME}</span>
+            <span>{RSADDR}</span>
+            <span>Phone : {RSPHONE}, Fax : {RSFAX}</span>
+            <span>{RSCITY} - {RSPROV}</span>
+        </div>
+    </div>
+
+    <h2 class="ctr bdr">
+        {SENSUS_HARIAN_PASIEN} {RSNAME}
+        <span>{RAWAT_INAP} - (ANTARA JAM 00.00 s/d 24.00)</span>
+    </h2>
+
+    <table width="100%" class="bdr1 pad">
+        <tr>
+            <td>
+                <h3>{Pasien_Masuk_rawat_Dari_TPP_Rawat_INAP}</h3>
+
+                <table>
+                    <thead>
+                        <tr align="center">
+                            <th width="7%" rowspan="2">{No_Urut}</th>
+                            <th width="25%" rowspan="2">{NAMA_PASIEN}</th>
+                            <th colspan="2">{NOMOR}</th>
+                            <th width="14%" rowspan="2">{JAMINAN}</th>
+                            <th rowspan="2">{DOKTER}</th>
+                            <th width="19%" rowspan="2">{DIAGNOSIS}</th>
+                            <th rowspan="2">{TGL_MSK_RUANGAN}</th>
+                        </tr>
+                        <tr align="center">
+                            <th width="13%">RM/K</th>
+                            <th width="9%">{KMR/KLS}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- BEGIN DYNAMIC BLOCK: row1 -->
+                        <tr>
+                            <td align="center">{VNO1}</td>
+                            <td>{VNMPASIEN1}</td>
+                            <td align="center">{VRM1}</td>
+                            <td align="center">{VRC1}</td>
+                            <td align="center">{VJAMINAN1}</td>
+                            <td>{VDOK1}</td>
+                            <td>{VDIAG1}</td>
+                            <td align="center">{VTGL_MSK1}</td>
+                        </tr>
+                        <!-- END DYNAMIC BLOCK: row1 -->
+                    </tbody>
+                    <tfoot>
+                        <tr><td colspan="8"></td></tr>
+                    </tfoot>
+                </table>
+            </td>
+            <td>
+                <h3>{Pasien_Keluar_Rawat}</h3>
+
+                <table>
+                    <thead>
+                        <tr align="center">
+                            <th width="7%" rowspan="2">{No_Urut}</th>
+                            <th width="19%" rowspan="2">{NAMA_PASIEN}</th>
+                            <th colspan="2">{NOMOR}</th>
+                            <th width="12%" rowspan="2">{JAMINAN}</th>
+                            <th width="16%" rowspan="2">{DOKTER}</th>
+                            <th width="15%" rowspan="2">{DIAGNOSIS}</th>
+                            <th width="13%" rowspan="2">{TGL_MSK_RUANGAN}</th>
+                            <th width="8%" rowspan="2">{TGL_KLR_RUANGAN}</th>
+                        </tr>
+                        <tr align="center">
+                            <th width="11%">RM/K</th>
+                            <th width="6%">KMR/KLS</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- BEGIN DYNAMIC BLOCK: row2 -->
+                        <tr>
+                            <td align="center">{VNO2}</td>
+                            <td>{VNMPASIEN2}</td>
+                            <td align="center">{VRM2}</td>
+                            <td align="center">{VRC2}</td>
+                            <td>{VJAMINAN2}</td>
+                            <td>{VDOK2}</td>
+                            <td>{VDIAG2}</td>
+                            <td align="center">{VTGL_MSK2}</td>
+                            <td align="center">{VTGL_KLR}</td>
+                        </tr>
+                        <!-- END DYNAMIC BLOCK: row2 -->
+                    </tbody>
+                    <tfoot>
+                       <tr><td colspan="9"></td></tr>
+                    </tfoot>
+                </table>
+            </td>
+        </tr>
+    </table>
+</div>
+
+<!-- END: laporan_data_ibu_aktif_vk_prn.html -->

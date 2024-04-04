@@ -1,0 +1,73 @@
+<!-- START: report_bill_cancel_payment.html -->
+
+<form name="login_form" method="POST" action="?mod=report_bill_cancel_payment&{SID}" class="forms">
+    <header>{{CANCEL PAYMENT REPORT}}</header>
+
+    <div class="form-bg padding-10">
+        <fieldset>
+            <div>
+                <label class="float-fix">{PERIODA}</label>
+                <select class="float" style="width: 5%;" name="d">{D}</select>
+                <select class="float" style="width: 10%;" name="m">{M}</select>
+                <select class="float" style="width: 6%;" name="y">{Y}</select>
+                <span class="float text" style="margin: 0 2%;">-</span>
+                <select class="float" style="width: 5%;" name="d2">{D2}</select>
+                <select class="float" style="width: 10%;" name="m2">{M2}</select>
+                <select class="float" style="width: 6%;" name="y2">{Y2}</select>
+            </div>
+        </fieldset>
+    </div>
+
+    <footer>
+        <input class="btn btn-primary" type="submit" name="login_button" value="{Tampil}" onClick="document.login_form.login_button.disabled = true;document.login_form.login_button.bgcolor = '#ABB4CC';document.login_form.login_button.value = 'PLEASE WAIT ....';document.login_form.submit();" />
+        <input class="btn btn-default" type="button" value="{Tutup}" onClick="JavaScript:window.close();" />
+        <!--{SAVE_TO_EXCEL}-->
+    </footer>
+</form>
+
+<table class="typ1 strp" width="100%">
+    <thead>
+        <tr>
+            <th align="center" valign="top" class="subhead">{NO}</th>
+            <th align="center" valign="top" class="subhead">{TGLCANCEL}</th>
+            <th align="center" valign="top" class="subhead">{CANCELOLEH}</th>
+            <th align="center" valign="top" class="subhead">{OTORISASIOLEH}</th>
+            <th align="center" valign="top" class="subhead">BILL NO.</th>
+            <!--<th align="center" valign="top" class="subhead">{TGLBILL}</th>-->
+            <th align="center" valign="top" class="subhead">{BILLOLEH}</th>
+            <th align="center" valign="top" class="subhead">NO. REG.</th>
+            <th align="center" valign="top" class="subhead">{MRN}</th>
+            <th align="center" valign="top" class="subhead">{NAME}</th>
+            <th align="center" valign="top" class="subhead">{TGLBAYAR}</th>
+        	<!--<th align="center" valign="top" class="subhead">{BAYAROLEH}</th>-->
+            <th align="center" valign="top" class="subhead">{BAYARUSER}</th>
+            <th align="center" valign="top" class="subhead">{TIPEBAYAR}</th>
+            <th align="center" valign="top" class="subhead">{ALASAN}</th>
+            <th align="center" valign="top" class="subhead">{AMOUNT}</th>
+        </tr>
+    </thead>
+    <tbody>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <tr>
+            <td align="center" valign="top">{VNO}</td>
+            <td align="center" valign="top"><span class="subhead">{VTGLCANCEL}</span></td>
+            <td align="center" valign="top"><span class="subhead">{VCANCELOLEH}</span></td>
+            <td align="center" valign="top"><span class="subhead">{VOTORISASIOLEH}</span></td>
+            <td align="center" valign="top">{VBILLNO}</td>
+           <!-- <td align="center" valign="top">{VTGLBILL}</td>-->
+            <td align="center" valign="top">{VBILLOLEH}</td>
+            <td align="center" valign="top">{VNOREG}</td>
+            <td align="center" valign="top">{VMRN}</td>
+            <td valign="top">{VNAME}</td>
+            <td align="center" valign="top">{VTGLBAYAR}</td>
+        	<!--<td align="center" valign="top">{VBAYAROLEH}</td>-->
+            <td align="left" valign="top">{VBAYARUSER}</td>
+            <td valign="top">{VTIPEBAYAR}</td>
+        	<td valign="top">{VALASAN}</td>
+            <td align="right" valign="top">{VAMOUNT}</td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+    </tbody>
+</table>
+
+<!-- END: report_bill_cancel_payment.html -->

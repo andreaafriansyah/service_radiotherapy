@@ -1,0 +1,66 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<!-- start detail.html -->
+<html>
+<head>
+<title>teraMedik : Healthcare Informatics</title>
+</head>
+<body>
+
+<h1>{TITLE}</h1>
+		<script language="javascript">
+		function do_submit_form(frm)
+		{
+		if (!checkBlankText(frm.coaid)) return false;
+		if (!checkBlankText(frm.bmonth)) return false;
+		if (!checkBlankText(frm.bval)) return false;
+		
+		  if (document.auto_frm.bmonth.value > 12) {
+            alert("Month Tidak Boleh Lebih Dari 12");
+            document.forms['frm'].bmonth.focus();
+            return false;		
+		  }
+			if (confirm('Save Data ?')) frm.submit();
+		}
+		</script>
+<center><FORM METHOD=POST ACTION="{ACTION}" ENCTYPE="multipart/form-data" name="auto_frm">
+<TABLE bordercolor='#8CACBB' CELLPADDING='3' cellspacing='1' width="50%" id="normaltext" >
+<TR >
+  <TD align=left class="rowB" width="1%" nowrap="nowrap">{COA} :</TD>
+  <TD align=left class="rowA"> {CMB}
+ </TD>
+</TR>
+<TR >
+  <TD align=left class="rowB" width="1%" nowrap="nowrap">{YEAR} :</TD>
+  <TD align=left class="rowA">
+   <input type='text' name='byear' class=formfield value="{VBYEAR}" size="40"> 
+   </TD>
+</TR>
+<TR >
+  <TD align=left class="rowB" width="1%" nowrap="nowrap">{MONTH} :</TD>
+  <TD align=left class="rowA">
+   <input type='text' name='bmonth' class=formfield value="{VBMONTH}" size="40"> 
+   </TD>
+</TR>
+<TR >
+  <TD align=left class="rowB" width="1%" nowrap="nowrap">{BUDGET} :</TD>
+  <TD align=left class="rowA"> 
+  <input type='text' name='bval' class=formfield value="{VBVAL}" size="40"> </TD>
+  </TR>
+	<input type=hidden name='bcid' value='{VBBCID}'>
+</TABLE>
+<br>
+						<div id="fm-submit">
+						<div align="center">
+						  <input type='button' value='Save' class='buttons' onClick="do_submit_form(auto_frm);" style="width: 80px"> &nbsp;&nbsp;&nbsp;
+						  <input type='button' value='Cancel' class='buttons' onClick="window.history.back(-1);" style="width: 80px">
+		    		</div>
+						</div>  
+			</form>
+		</center>
+		
+		
+
+  
+
+</body>
+</html>

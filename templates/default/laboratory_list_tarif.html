@@ -1,0 +1,66 @@
+<!-- start laboratory_list_tarif.html -->
+<script language="JavaScript1.2">
+	
+
+}
+</script>  
+<body>  
+<br />
+&nbsp;&nbsp;&nbsp;<b>Firm Group : {CBFIRMGRUP}</b>
+<br /><br />
+<form style="float: left;width:98%" action="?mod=laboratory_noheader&cmd=list_tarif_act&lpid={LPID}&fgid={FGID}&mode=edit&{SID}" name="frm" method="post">
+
+<table width="100%"  align="left">
+  <thead>
+    <th>{KLASNAME}</th>
+    <th>{COSTDR}</th>
+    <th>{COSTJP}</th>
+    <th>{COSTOTH}</th>
+    <th>{SALESRS}</th>
+  </thead>
+  <tbody>
+      <!-- BEGIN DYNAMIC BLOCK: row -->
+      <tr> 
+        <td>{VKLASNAME}</td>
+        <td align="right">{VCOSTDR}</td>
+        <td align="right">{VCOSTJP}</td>
+        <td align="right">{VCOSTOTH}</td>
+        <td align="right">{VSALESRS}</td>
+      </tr>
+      <!-- END DYNAMIC BLOCK: row -->
+  </tbody>  
+  <tfoot>
+      <tr>
+        <td colspan="5" align="center">
+            &nbsp;&nbsp;&nbsp; <input type="button" name="submitBtn3" value="{AddEdit} " id="addedit">
+            &nbsp;&nbsp;&nbsp; <input type="button" name="submitBtn2" value="{Tutup}"  onClick="window.close();">            
+            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+            &nbsp;&nbsp;&nbsp; {SUBMIT}
+            &nbsp;&nbsp;&nbsp; {BATAL}
+		</td> 
+      </tr>
+  </tfoot>
+</table>
+
+</form>
+
+</body>	   
+<script language="javascript">
+    $("input#addedit").click(function()
+    {
+        window.location.replace("?mod=laboratory_noheader&cmd=list_tarif&lpid={LPID}&fgid={FGID}&mode=edit&{SID}");
+    });
+    
+    $("select#cb_fgid").change(function()
+    {
+        var fgid = $(this).val();
+        window.location.replace("?mod=laboratory_noheader&cmd=list_tarif&lpid={LPID}&fgid=" + fgid + "&{SID}");
+    });
+    
+    $("input#batal").click(function()
+    {
+        window.location.replace("?mod=laboratory_noheader&cmd=list_tarif&lpid={LPID}&fgid={FGID}&{SID}");
+    });
+</script>	
+<!-- end laboratory_list_tarif.html -->

@@ -1,0 +1,19 @@
+<!-- start crm.concern_category.html -->
+<h1>Kirim USSD</h1>
+<form method="POST" action="index.php?mod=crm_new&cmd=ussd" style="width: 500px; margin: 0 auto 10px auto;">
+	<table width="100%">
+		<tr>
+			<td class="label" width="30%">Kode USSD</td>
+			<td><input type="text"  id="ussd" name="ussd" value="{USSD}" size="5" />
+            <input type="submit" value="Kirim" name="kirim" />
+            </td>
+		</tr>
+	</table>
+</form>
+<div style="margin:auto; text-align:center">
+<textarea disabled="disabled" style="height:200px; width:50%; font-size:1em">
+{OUTPUT}
+</textarea>
+</div>
+<!-- end crm.concern_category.html -->
+

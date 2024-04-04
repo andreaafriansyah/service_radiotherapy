@@ -1,0 +1,74 @@
+<h1>{TITLE_EXC}</h1>
+
+<div class="listing">
+<table width="100%">
+  <thead> 
+  <tr>
+    <th align="center" width="50">{NO}</th>
+    <th align="center" width="119" nowrap>{TGL_ORDER}</th>
+    <th align="center" width="82">{TGL_SAMPLING}</th>
+	<th align="center" width="82">{NO_RM}</th>
+    <th align="center" width="200">{NAMA}</th>
+    <th align="center" width="100">{NO_REGISTRASI}</th>
+    <th align="center" width="80">{NO_ORDER}</th>
+    <th align="center" width="127">{TYPE_KUN}</th>
+    <th align="center" width="127">{Penjamin}</th>
+    <th align="center" width="108">Order</th>
+    <th align="center" width="90">Tgl Hapus<br>Pertama</th>
+    <th align="center" width="100">Hapus Oleh</th>
+    <th align="center" width="100">Hapus Deskripsi</th>
+  </tr>
+  </thead>
+  {KOSONG} 
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr class="{cito}"> 
+    <td align="center">&nbsp;{VNO}</td>
+	<td align="center">&nbsp;{VTGL_ORDER}</td>
+	<td align="center">{VTGL_SAMPLING}</td>
+    <td align="center">&nbsp;{VNO_RM}</td>
+    <td>&nbsp;{VNAMA}</td>
+    <td align="center">&nbsp;{VNO_REGISTRASI}</td>
+    <td align="center">&nbsp;{VNO_ORDER}</td>
+    
+    <td align="left">&nbsp;{VTYPE_KUN} {VKELAS} {VRUANG}</td>
+    <td align="center">&nbsp;{VPEN}</td>
+    <td align="center">{VORDER}</td>
+    <td align="center"> {VTGLDEL}</td>
+    <td align="center"> {VNAMADEL}</td>
+    <td align="center"> {VDESCDEL}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  
+</table>
+</div><br>
+<!-- <div class="listing">
+  <div class="tablelegend">KETERANGAN</div>
+<table width="100%">
+  <tr>
+    <td colspan="2" style="align:left;">
+      Kolom Status Hapus Parameter <br>
+    </td>
+  </tr>
+  <tr>
+    <td width="10%">
+      'SEMUA' 
+    </td>
+    <td>
+      : Semua parameter order dihapus beserta orderannya
+    </td>
+  </tr>
+  <tr>
+    <td width="10%">
+      'SEBAGIAN' 
+    </td>
+    <td>
+      : Sebagian parameter order dihapus tanpa menghapus orderannya
+    </td>
+  </tr>
+</table>
+
+</div> -->
+<!--iframe name="printable" src="?mod=auto_refresh&cmd=lab_check_order&first=t&{SID}" height="1" width="1"-->
+
+<script type="text/javascript" language="javascript">soundManagerInit();</script>
+<!-- end laboratory_list_order.html -->

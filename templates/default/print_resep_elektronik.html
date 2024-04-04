@@ -1,0 +1,58 @@
+<!-- start print_resep_elektronik.html -->
+<style>
+	.print td { padding: 2px 0!important;}
+</style>
+<div class="print_function">        
+    <input type="button" value="Print" onclick="window.print();" />
+    <input type="button" value="Close" onclick="JavaScript:window.close();" /> 
+</div>
+
+<div class="print">
+<!--<span>No. Resep: {VRESEP}</span><br />-->
+<h1 style="text-align: center;">{TITLE}</h1>
+<table width="100%" align="left" style="margin: 0; font-size: .6em;">
+	<tr>
+		<td colspan="4" align="right"><h2>Jakarta</h2></td>		
+	</tr>
+	<!-- BEGIN DYNAMIC BLOCK: row -->
+	<tr>
+		<td width="5%">R/</td>
+		<td>{VNAMA_OBAT}</td>
+		<td width="1cm">{VSATUAN}</td>
+		<td width="1cm">{VQTY}</td>		
+		<!--td>{VSIGNA}</td-->
+	</tr>
+    <tr>
+        <td colspan="4">{VSIGNA} {VSIGNAPLUS}</td>
+    </tr>
+	<!-- END DYNAMIC BLOCK: row -->
+        <tr><td colspan=4><hr></td></tr>
+	<tr>
+		<td colspan="4">Nama Pasien : {VNAMA_PASIEN}</td>
+	</tr>
+	<tr>
+		<td colspan="4">Umur Pasien : {VUMUR}</td>
+	</tr>
+	<tr>
+		<td colspan="4">Nama Dokter : {VDOC}</td>		
+	</tr>
+    <tr>
+		<td colspan="4">
+        <br />
+        <table width="100%" align="center" class="cleared">
+        <tr>
+            <td width="80%"></td>
+            <td style="text-align: center;">User Input</td>
+        </tr>
+        <tr>
+            <td></td>
+            <td style="text-align: center;"><br />{VUSERIN}</td>
+        </tr>
+        </table>
+        </td>		
+	</tr>
+</table>
+
+
+</div>
+<!-- start print_resep_elektronik.html -->

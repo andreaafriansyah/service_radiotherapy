@@ -1,0 +1,33 @@
+<!-- start wirstband_qty.html -->
+<script language="JavaScript">
+function band()
+{	
+	a=MWJ_findObj('jml');
+	if (!checkBlankAndNumber(a)) return false;
+	b=Math.ceil(a.value/2);
+	if(b>6)
+	{
+		c=660;
+		d='yes';
+	}
+	else
+	{
+		c=(b*100)+60;
+		d='no';
+	}
+	NewWindow('?mod=print_wirstband&regpid={REGPID}&jml='+a.value+'&{SID}','wirstband1','850',c,d);
+	window.close();
+	return false;
+}
+</script>
+<table width="75%"    >
+  <tr> 
+    <td width="88%" bgcolor="#EAF6EC">Jumlah label yang akan di cetak : </td>
+    <td width="12%" > <input type="text" name="jml" size="3" > 
+    </td>
+  </tr>
+  <tr align="center" > 
+    <td colspan="2"><input name="Input" type="button" value=" Preview"  onClick="band();"></td>
+  </tr>
+</table>
+<!-- end wirstband_qty.html -->

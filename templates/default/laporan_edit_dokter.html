@@ -1,0 +1,72 @@
+<!-- start laporan_edit_dokter.html-->
+<div class="general-container">
+      
+    <form name="frm" action="?mod=rekap_ap_dokter&cmd=laporan_edit_dokter&act=cari" method="post" style="{DISPFORM}" class="forms">
+        <header>{TITLE}</header>
+        <div class="padding-10 form-bg">
+            <fieldset class="fth">
+                <div>
+                    <label class="float-fix">{{Periode Edit Dokter}}</label>
+                    <input class="float" style="width: 30%;" type="text" id="mydate1" name="mydate1" value="{MYDATE1}" maxlength="10" size="10">
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('mydate1', 'dd-mm-y')"></span>
+                    <span class="float"></span>
+                    <span class="float" style="margin: 5px 10px;">{sampai}</span>
+                    <input class="float" style="width: 30%;" type="text" id="mydate2" name="mydate2" value="{MYDATE2}" maxlength="10" size="10">
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('mydate2', 'dd-mm-y')"></span>
+                </div>
+            </fieldset>
+            <fieldset class="thd">
+                <div>
+                    <label>Dokter</label>
+                    {CMBDOKTER}
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <div class="left">
+                <input class="btn btn-primary" name="view" type="submit" value="Cari" onclick="frm.action = '?mod=rekap_ap_dokter&cmd=laporan_edit_dokter&act=cari';">
+                <input class="btn btn-default" name="view" type="button" value="Ekspor Ke Excel" onclick="frm.action = '?mod=rekap_ap_dokter_nomenu&cmd=laporan_edit_dokter&act=cari&xls=yes'; frm.submit();">
+            </div>
+        </footer>
+    </form>
+
+
+    <table width="100%" class="typ1 strp">
+        <div class="header">{TITLE} {periode}</div>
+        <thead class="multi-header">
+    	<tr>
+        	<th style="text-align: center;">No</th>
+            <th style="text-align: center;">Tanggal Tindakan</th>
+            <th style="text-align: center;">Nama Tindakan</th>
+            <th style="text-align: center;">No RM</th>
+            <th style="text-align: center;">No Registrasi</th>
+            <th style="text-align: center;">Dokter</th>
+            <th style="text-align: center;">Share DR</th>
+            <th style="text-align: center;">Perubahan Dokter</th>
+            <th style="text-align: center;">Perubahan Share DR</th>
+            <th style="text-align: center;">Tanggal Edit</th>
+            <th style="text-align: center;">User Edit</th>
+       	</tr>
+        </thead>
+        <tbody>
+        <!-- BEGIN DYNAMIC BLOCK: row -->   
+    	<tr>
+        	<td align="center">{no}</td>
+            <td align="center">{vtgl_tindakan}</td>
+            <td align="center">{vtindakan}</td>
+            <td align="center">{vno_rm}</td>
+            <td align="center">{vno_reg}</td>
+            <td align="center">{Dokter}</td>
+            <td align="right">{vjasa_dokter}</td>
+            <td align="center">{vdokter_lama}</td>
+            <td align="right">{vjasa_dokter_lama}</td>
+            <td align="center">{vtgl_edit}</td>
+            <td align="center">{vuser_edit}</td>
+       	</tr>        
+        <!-- END DYNAMIC BLOCK: row --> 
+        </tbody>
+    </table>
+
+</div>
+<!-- end laporan_edit_dokter.html-->
+

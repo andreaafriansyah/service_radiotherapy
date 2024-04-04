@@ -1,0 +1,633 @@
+<div class="row">
+	<section id="widget-grid">
+    <div class="col-sm-12 margin-bottom-10">
+
+    	<div class="col-xs-12 col-sm-2 no-padding">
+        <div class="side-nav no-padding">
+        	{NAV}
+        </div>
+      </div>
+
+			<div class="col-xs-12 col-sm-10 no-padding" id="contentSOAP">
+
+				{PROFILE_HEADER}
+				
+				{ALERT}
+
+				<div class="row">
+					<div class="col-xs-12 col-sm-12 col-lg12">
+						<div class="well well-clr no-padding txt-color-red">
+							<div class="pull-right">
+								<a class="btn btn-lg btn-default" id="addSOAP" rel="tooltip" title="Add New SOAP" data-placement="left" data-regpid="{REGPID}"><i class="fa fa-edit"></i></a>
+								<a class="btn btn-lg btn-default hidden" id="backToSOAP" rel="tooltip" title="Back to SOAP list" data-placement="left" data-regpid="{REGPID}"><i class="fa fa-chevron-left"></i></a>
+							</div>
+							<img src="img/icons/worklist.png" alt="Medical Notes" class="header-image">
+							<b class="font-lg">Medical Notes</b><br><small class="text-muted">Short description, bla bla bla</small>
+						</div>
+					</div>
+				</div>
+
+				<div class="row" id="listSOAP">
+					<div class="col-xs-12 col-sm-12 col-lg-12">
+						<div class="well well-clr no-padding">
+							<ul class="neutral-list font-xs" id="outputPatientNotes"></ul>
+						</div>
+					</div>
+				</div>
+			</div>
+
+		</div>
+	</section>
+</div>
+
+<template id="tplPatientNotes">
+	{|#DataSOAP|}
+	<li class="well well-light">
+		<div class="pull-right">
+			<button class="btn btn-sm btn-default" data-id={|id|} rel="tooltip" title="Print"><i class="fa fa-print"></i></button>
+			<button class="btn btn-sm btn-default" data-id={|id|} rel="tooltip" title="Edit"><i class="fa fa-edit"></i></button>
+			<button class="btn btn-sm btn-default" id="toggle-note-{|id|}" data-id={|id|} rel="tooltip" title="Show / Hide Detail"><i class="fa fa-angle-double-down"></i></button>
+		</div>
+		<strong class="txt-color-red font-md">{{Encounter}} #{|inc|}</strong> <br>
+		<span class="text-muted">{{Added on}} <span class="text-primary">{|diag_date|}</span> at <span class="text-primary">{|diag_time|}</span>
+		<strong>{{by}}</strong> <span class="text-primary">{|doctor|}</span></span>
+		<div class="soap-wrapper" id="med-note-{|id|}">
+			<div class="row">
+
+				<div class="col-xs-12 col-sm-12 col-lg-3">
+					<h5 class="text-success no-margin font-md"><strong>{{SUBJECTIVE}}</strong></h5>
+					{|#DataSubjective|}
+						
+						{|data_subjective|}
+
+						{|#cc_hpi|}
+							<strong class="font-sm text-primary">CC + HPI :</strong>
+							<div class="more">{|data_cc_hpi|}</div>
+						{|/cc_hpi|}
+
+						{|#pmh|}
+							<strong class="font-sm text-primary">{{PAST MEDICAL HISTORY}} :</strong>
+							<div class="more">{|data_pmh|}</div>
+						{|/pmh|}
+
+						{|#psh|}
+							<strong class="font-sm text-primary">{{PAST SURGICAL HISTORY}} :</strong>
+							<div class="more">{|data_psh|}</div>
+						{|/psh|}
+
+						{|#alergi|}
+							<strong class="font-sm text-primary">{{ALLERGIES}} :</strong>
+							<div class="more">{|data_alergi|}</div>
+						{|/alergi|}
+					{|/DataSubjective|}
+				</div>
+
+				<div class="col-xs-12 col-sm-12 col-lg-3">
+					<h5 class="text-success no-margin font-md"><strong>{{OBJECTIVE}}</strong></h5>
+					{|#DataObjective|}
+
+						{|data_objective|}
+
+						{|#vital|}
+							<strong class="font-sm text-primary">{{VITALS}} :</strong>
+							<div class="more">{|data_vital|}</div>
+						{|/vital|}
+
+						{|#pexam|}
+							<strong class="font-sm text-primary">{{PHYSICAL EXAMINATION}} :</strong>
+							<div class="more">{|data_pexam|}</div>
+						{|/pexam|}
+
+						{|#sexam|}						
+							<strong class="font-sm text-primary">{{SYSTEMIC EXAMINATION}} :</strong>
+							<div class="more">{|data_sexam|}</div>
+						{|/sexam|}
+
+						{|#obser|}
+							<strong class="font-sm text-primary">{{OBSERVATION}} :</strong>
+							<div class="more">{|data_obser|}</div>
+						{|/obser|}
+					{|/DataObjective|}
+				</div>
+
+				<div class="col-xs-12 col-sm-12 col-lg-3">
+					<h5 class="text-success no-margin font-md"><strong>{{ASSESMENT}}</strong></h5>
+					{|#DataAssesment|}
+
+						{|data_assesment|}
+
+						{|#diagnosis|}
+							<strong class="font-sm text-primary">{{DIAGNOSIS}} :</strong>
+							<div class="more">{|data_diagnosis|}</div>
+						{|/diagnosis|}
+
+						{|#problem|}
+							<strong class="font-sm text-primary">{{PROBLEMS}} :</strong>
+							<div class="more">{|data_problem|}</div>
+						{|/problem|}
+
+						{|#pnote|}
+							<strong class="font-sm text-primary">{{PROGRESS NOTE}} :</strong>
+							<div class="more">{|data_pnote|}</div>
+						{|/pnote|}
+					{|/DataAssesment|}
+				</div>
+
+				<div class="col-xs-12 col-sm-12 col-lg-3">
+					<h5 class="text-success no-margin font-md"><strong>{{PLANNING}}</strong></h5>
+					{|#DataPlanning|}
+
+						{|data_planning|}
+
+						{|#order|}
+							<strong class="font-sm text-primary">{{ORDER}} :</strong>
+							<div class="more">{|data_order|}</div>
+						{|/order|}
+
+						{|#advice|}
+							<strong class="font-sm text-primary">{{ADVICE}} :</strong>
+							<div class="more">{|data_advice|}</div>
+						{|/advice|}
+
+						{|#prescrip|}
+							<strong class="font-sm text-primary">{{PRESCRIPTION}} :</strong>
+							<div class="more"> {|data_prescrip|} </div>
+						{|/prescrip|}
+
+						{|#prescrip_tmp|}
+							<strong class="font-sm text-primary">{{PRESCRIPTION}} :</strong>
+							<div>
+								<ul class="prescription-list">
+									{|#data_prescrip|}
+									<li>
+										<div class="pull-right">{|jml|} {|satuan|}</div>
+										<strong>{|nama_obat|}</strong>
+										<div class="text-success">{|signa|}</div>
+									</li>
+									{|/data_prescrip|}
+								</ul>
+							</div>
+						{|/prescrip_tmp|}
+					{|/DataPlanning|}
+				</div>
+
+			</div>
+		</div>
+	</li>
+	{|/DataSOAP|}
+</template>
+
+<template id="tplData">
+	{TPL_DATA}
+</template>
+
+<template id="tplFormSOAP">
+	<div class="row" style="margin-top: 10px;" id="divFormSOAP">		
+		<article class="col-lg-12 col-xs-12 col-sm-12">
+			<div class="jarviswidget clear" id="wid-id-0" 
+					data-widget-colorbutton="false" 
+					data-widget-deletebutton="false" 
+					data-widget-fullscreenbutton="false" 
+					data-widget-editbutton="false" 
+					data-widget-togglebutton="true" >
+
+				<header>
+					<span class="widget-icon"> <i class="fa fa-user"></i> </span>
+					<h2>{{Add Patient Notes}}</h2>
+					
+					<div class="onoffswitch-container pull-right">
+						<span class="onoffswitch-title"><b>{{Use Plain Text Format}}</b></span> 
+						<span class="onoffswitch">
+							<input type="checkbox" class="onoffswitch-checkbox" id="use_plain" data-regpid="{REGPID}">
+							<label class="onoffswitch-label" for="use_plain"> 
+								<span class="onoffswitch-inner" data-swchon-text="Yes" data-swchoff-text="No"></span> 
+								<span class="onoffswitch-switch"></span>
+							</label>
+						</span>
+						&nbsp;&nbsp;
+					</div>
+				</header>
+
+				<div>
+					<div class="widget-body">
+						<form id="formSOAP" class="smart-form">
+							<fieldset id="outputSOAPContent" class="padding-5"></fieldset>
+							<footer>
+								<button type="button" class="btn btn-primary font-xs" id="saveSOAP">{{Save}}</button>
+								<button type="button" class="btn btn-default font-xs" id="cancelSOAP">{{Cancel}}</button>
+							</footer>
+						</form>
+					</div>
+				</div>
+
+			</div>
+		</article>
+	</div>
+</template>
+
+<template id="tplPlainSOAP">
+	<div class="col col-xs-6 font-sm no-margin smart-form">
+		<div class="col-xs-12 margin-10v">
+			<h5 class="text-success no-margin font-sm"><strong>{{SUBJECTIVE}}</strong></h5>
+			<label class="textarea textarea-resizable">
+				<textarea name="subjective" id="subjective" class="comp_soap" rows="7"></textarea>
+			</label>
+		</div>
+		<div class="col-xs-12 margin-10v">
+			<h5 class="text-warning no-margin font-sm"><strong>{{OBJECTIVE}}</strong></h5>
+			<label class="textarea textarea-resizable">
+				<textarea name="objective" id="objective" class="comp_soap" rows="7"></textarea>
+			</label>
+		</div>
+		<div class="col-xs-12 margin-10v">
+			<h5 class="text-primary no-margin font-sm"><strong>{{ASSESMENT}}</strong></h5>
+			<label class="textarea textarea-resizable">
+				<textarea name="assesment" id="assesment" class="comp_soap" rows="7"></textarea>
+			</label>
+		</div>
+		<div class="col-xs-12 margin-10v">
+			<h5 class="text-danger no-margin font-sm"><strong>{{PLANNING}}</strong></h5>
+			<label class="textarea textarea-resizable">
+				<textarea name="planning" id="planning" class="comp_soap" rows="7"></textarea>
+			</label>
+		</div>
+	</div>
+
+	<div class="col col-xs-6 font-sm no-margin">
+
+		<div class="jarviswidget"
+			data-widget-colorbutton="false"
+			data-widget-deletebutton="false"
+			data-widget-fullscreenbutton="false"
+			data-widget-editbutton="false"
+			data-widget-togglebutton="true"
+		>
+			<div class="widget-body no-padding" style="margin-top: 25px;">
+				<ul id="internal-tab-1" class="nav nav-tabs tabs-pull-left font-xs">
+					<li id="actTab" class="active">
+						<a href="#ctnAct" data-toggle="tab" data-id='Lab'>{{Actions}}</a>
+					</li>
+					<li id="soapTab">
+						<a href="#ctnSoap" data-toggle="tab" data-id='Rad'>{{SOAP History}}</a>
+					</li>
+				</ul>
+
+				<div class="tab-content">
+
+					<div class="tab-pane active padding-10h" id="ctnAct">
+						<div class="col-xs-12">
+							<div class="inline-group">
+								<div class="margin-10v">
+									<a class="pointer addAlergi padding-5">
+										<div class="sq-success pull-left"></div> {{Alergi}}
+									</a>
+								</div>
+								<div class="margin-10v">
+									<a class="pointer addDiagnosis padding-5">
+										<div class="sq-primary pull-left"></div> {{Diagnosis}}
+									</a>
+								</div>
+								<div class="margin-10v">
+									<a class="pointer addMedicalOrder padding-5">
+										<div class="sq-danger pull-left"></div> {{Medical Order}}
+									</a>
+								</div>
+							</div>
+						</div>
+					</div>
+
+					<div class="tab-pane fade" id="ctnAct"></div>
+
+				</div>
+
+			</div>
+		</div>
+	</div>
+</template>
+
+<template id="tplCategorizeSOAP">
+	<div class="row">
+		<div class="col col-xs-6">
+			<div class="col col-xs-12 font-xs margin-bottom-10">
+				<div class="col-xs-12"><h5 class="text-success no-margin font-md"><strong>{{SUBJECTIVE}}</strong></h5></div>
+				<div class="col-xs-12 div-border padding-right-1">
+					<table class="table-bordered" width="100%">
+						<tr>
+							<td class="padding-5" width="30%" valign="top" bgcolor="#B1D6F9"><b> {{CC + HPI}} </b></td>
+							<td class="padding-5" valign="middle">
+								<a class="pointer inputSOAP" data-group="subjective" data-regpid="{REGPID}" id="CCHPI" data-emptytext="{{No CC HPI}}"></a>
+								<textarea name="CCHPI" data-group="subjective" class="hidden">{{No CC HPI}}</textarea>
+							</td>
+						</tr>
+						<tr>
+							<td class="padding-5" valign="top" bgcolor="#B1D6F9"><b> {{Past Medical History}} </b></td>
+							<td class="padding-5" valign="middle">
+								<a class="pointer inputSOAP" data-group="subjective" data-regpid="{REGPID}" id="PMH" data-emptytext="{{No Past Medical History}}"></a>
+								<textarea name="PMH" data-group="subjective" class="hidden">{{No Past Medical History}}</textarea>
+							</td>
+						</tr>
+						<tr>
+							<td class="padding-5" valign="top" bgcolor="#B1D6F9"><b> {{Past Surgical History}} </b></td>
+							<td class="padding-5" valign="middle">
+								<a class="pointer inputSOAP" data-group="subjective" data-regpid="{REGPID}" id="PSH" data-emptytext="{{No Past Surgical History}}"></a>
+								<textarea name="PSH" data-group="subjective" class="hidden">{{No Past Surgical History}}</textarea>
+							</td>
+						</tr>
+						<tr>
+							<td class="padding-5" valign="top" bgcolor="#B1D6F9"><b> {{Allergies}} </b></td>
+							<td class="padding-5" valign="middle">
+								<a class="pointer inputSOAP" data-group="subjective" data-regpid="{REGPID}" id="ALERGI" data-emptytext="{{No Allergies}}"></a>
+								<textarea name="ALERGI" data-group="subjective" class="hidden">{{No Allergies}}</textarea>
+							</td>
+						</tr>
+						<tr>
+							<td class="padding-5" valign="top" bgcolor="#B1D6F9"><b> Other </b></td>
+							<td class="padding-5" valign="middle">
+								<a class="pointer inputSOAP" data-group="subjective" data-regpid="{REGPID}" id="OTHER"></a>
+								<textarea name="OTHER" data-group="subjective" class="hidden"></textarea>
+							</td>
+						</tr>
+					</table>
+				</div>
+			</div>
+
+			<div class="col col-xs-12 font-xs margin-bottom-10">
+				<div class="col-xs-12"><h5 class="text-success no-margin font-md"><strong>OBJECTIVE</strong></h5></div>
+				<div class="col-xs-12 div-border padding-right-1">
+					<table class="table-bordered" width="100%">
+						<tr>
+							<td class="padding-5" width="30%" valign="top" bgcolor="#B1D6F9"><b> {{Vitals}} </b></td>
+							<td class="padding-5" valign="top">
+								<a class="pointer inputSOAP" data-group="objective" data-regpid="{REGPID}" id="VITAL" data-emptytext="{{No Vitals}}"></a>
+								<textarea name="VITAL" data-group="objective" class="hidden">{{No Vitals}}</textarea>
+							</td>
+						</tr>
+						<tr>
+							<td class="padding-5" valign="top" bgcolor="#B1D6F9"><b> {{Physical Examination}} </b></td>
+							<td class="padding-5" valign="top">
+								<a class="pointer inputSOAP" data-group="objective" data-regpid="{REGPID}" id="PEXAM" data-emptytext="{{No Physical Examination}}"></a>
+								<textarea name="PEXAM" data-group="objective" class="hidden">{{No Physical Examination}}</textarea>
+							</td>
+						</tr>
+						<tr>
+							<td class="padding-5" valign="top" bgcolor="#B1D6F9"><b> {{Systemic Examination}} </b></td>
+							<td class="padding-5" valign="top">
+								<a class="pointer inputSOAP" data-group="objective" data-regpid="{REGPID}" id="SEXAM" data-emptytext="{{No Systemic Examination}}"></a>
+								<textarea name="SEXAM" data-group="objective" class="hidden">{{No Systemic Examination}}</textarea>
+							</td>
+						</tr>
+						<tr>
+							<td class="padding-5" valign="top" bgcolor="#B1D6F9"><b> {{Observation}} </b></td>
+							<td class="padding-5" valign="top">
+								<a class="pointer inputSOAP" data-group="objective" data-regpid="{REGPID}" id="OBSER" data-emptytext="{{No Observation}}"></a>
+								<textarea name="OBSER" data-group="objective" class="hidden">{{No Observation}}</textarea>
+							</td>
+						</tr>
+						<tr>
+							<td class="padding-5" valign="top" bgcolor="#B1D6F9"><b> {{Other}} </b></td>
+							<td class="padding-5" valign="top">
+								<a class="pointer inputSOAP" data-group="objective" data-regpid="{REGPID}" id="OTHER"></a>
+								<textarea name="OTHER" data-group="objective" class="hidden"></textarea>
+							</td>
+						</tr>
+					</table>
+				</div>
+			</div>
+
+			<div class="col col-xs-12 font-xs margin-bottom-10">
+				<div class="col-xs-12"><h5 class="text-success no-margin font-md"><strong>{{ASSESMENT}}</strong></h5></div>
+				<div class="col-xs-12 div-border padding-right-1">
+					<table class="table-bordered" width="100%">
+						<tr>
+							<td class="padding-5" width="30%" valign="top" bgcolor="#B1D6F9"><b> {{Diagnosis}} </b></td>
+							<td class="padding-5" valign="top">
+								<a class="pointer inputSOAP" data-group="assesment" data-regpid="{REGPID}" id="DIAGNOSIS" data-emptytext="{{No Diagnosis}}"></a>
+								<textarea name="DIAGNOSIS" data-group="assesment" class="hidden">{{No Diagnosis}}</textarea>
+							</td>
+						</tr>
+						<tr>
+							<td class="padding-5" valign="top" bgcolor="#B1D6F9"><b> {{Problems}} </b></td>
+							<td class="padding-5" valign="top">
+								<a class="pointer inputSOAP" data-group="assesment" data-regpid="{REGPID}" id="PROBLEM" data-emptytext="{{No Problems}}"></a>
+								<textarea name="PROBLEM" data-group="assesment" class="hidden">{{No Problems}}</textarea>
+							</td>
+						</tr>
+						<tr>
+							<td class="padding-5" valign="top" bgcolor="#B1D6F9"><b> {{Progress Note}} </b></td>
+							<td class="padding-5" valign="top">
+								<a class="pointer inputSOAP" data-group="assesment" data-regpid="{REGPID}" id="PNOTE" data-emptytext="{{No Progress Note}}"></a>
+								<textarea name="PNOTE" data-group="assesment" class="hidden">{{No Progress Note}}</textarea>
+							</td>
+						</tr>
+						<tr>
+							<td class="padding-5" valign="top" bgcolor="#B1D6F9"><b> {{Other}} </b></td>
+							<td class="padding-5" valign="top">
+								<a class="pointer inputSOAP" data-group="assesment" data-regpid="{REGPID}" id="OTHER"></a>
+								<textarea name="OTHER" data-group="assesment" class="hidden"></textarea>
+							</td>
+						</tr>
+					</table>
+				</div>
+			</div>
+
+			<div class="col col-xs-12 font-xs margin-bottom-10">
+				<div class="col-xs-12"><h5 class="text-success no-margin font-md"><strong>{{PLANNING}}</strong></h5></div>
+				<div class="col-xs-12 div-border padding-right-1">
+					<table class="table-bordered" width="100%">
+						<tr>
+							<td class="padding-5" width="30%" valign="top" bgcolor="#B1D6F9"><b> {{Order}} </b></td>
+							<td class="padding-5" valign="top">
+								<a class="pointer inputSOAP" data-group="planning" data-regpid="{REGPID}" id="ORDER" data-emptytext="{{No Order}}"></a>
+								<textarea name="ORDER" data-group="planning" class="hidden">{{No Order}}</textarea>
+							</td>
+						</tr>
+						<tr>
+							<td class="padding-5" valign="top" bgcolor="#B1D6F9"><b> {{Advice}} </b></td>
+							<td class="padding-5" valign="top">
+								<a class="pointer inputSOAP" data-group="planning" data-regpid="{REGPID}" id="ADVICE" data-emptytext="{{No Advice}}"></a>
+								<textarea name="ADVICE" data-group="planning" class="hidden">{{No Advice}}</textarea>
+							</td>
+						</tr>
+						<tr>
+							<td class="padding-5" valign="top" bgcolor="#B1D6F9"><b> {{Prescription}} </b></td>
+							<td class="padding-5" valign="top">
+								<a class="pointer inputSOAP" data-group="planning" data-regpid="{REGPID}" id="PRESCRIP" data-emptytext="{{No Prescription}}"></a>
+								<textarea name="PRESCRIP" data-group="planning" class="hidden">{{No Prescription}}</textarea>
+							</td>
+						</tr>
+						<tr>
+							<td class="padding-5" valign="top" bgcolor="#B1D6F9"><b> {{Other}} </b></td>
+							<td class="padding-5" valign="top">
+								<a class="pointer inputSOAP" data-group="planning" data-regpid="{REGPID}" id="OTHER"></a>
+								<textarea name="OTHER" data-group="planning" class="hidden"></textarea>
+							</td>
+						</tr>
+					</table>
+				</div>
+			</div>
+		</div>
+
+		<div class="col col-xs-6">
+
+				<div class="jarviswidget"
+					data-widget-colorbutton="false"
+					data-widget-deletebutton="false"
+					data-widget-fullscreenbutton="false"
+					data-widget-editbutton="false"
+					data-widget-togglebutton="true"
+				>
+					<div class="widget-body no-padding" style="margin-top: 18px;">
+						<ul id="internal-tab-1" class="nav nav-tabs tabs-pull-left font-xs">
+							<li id="actTab" class="active">
+								<a href="#ctnAct" data-toggle="tab" data-id='Lab'>{{Actions}}</a>
+							</li>
+							<li id="soapTab">
+								<a href="#ctnSoap" data-toggle="tab" data-id='Rad'>{{SOAP History}}</a>
+							</li>
+						</ul>
+
+						<div class="tab-content">
+							<div class="tab-pane active" id="ctnAct"></div>
+							<div class="tab-pane fade" id="ctnAct"></div>
+						</div>
+
+					</div>
+				</div>
+		</div>
+	</div>
+
+</template>
+
+<div class="modal fade" id="myModal" tabindex="-1" role="dialog" aria-labelledby="myModal" aria-hidden="true">
+	<div class="modal-dialog">
+		<div class="modal-content"></div>
+	</div>
+</div>
+
+<template id="tplModalDiagnosis">
+	<div class="modal-body">
+		<div class="smart-form">
+			<header class="form-header mp3">{{Search ICD 10}}</header>
+			<div class="font-sm margin-bottom-10" id="icdForm">
+				<b> {{Enter Name or Code of ICD 10}} </b>
+				<label class="input margin-bottom-10">
+					<input type="text" id="search_icd10">
+				</label>
+				<label class="checkbox margin-bottom-10">
+					<input type="checkbox" id="icd_primary" checked="checked">
+					<i></i>{{Check as Primary}}
+				</label>
+				<label class="select select-multiple">
+					<select id="icdList" multiple="true"></select>
+				</label>
+				<button class="btn btn-danger font-xs padding-5 margin-top-5" id="deleteICD"> {{Delete ICD}} </button> <br />
+				<small class="text-muted">{{* To delete ICD, select from existing ICD above, then click Delete ICD}}</small>
+			</div>
+
+			<div class="row padding-10h">
+				<section class="col col-lg-12 col-xs-12">
+					<label class="font-xs txt-color-blueLight"><b>{{List Selected Diagnosis}}</b></label>
+					<label class="table">
+						<table width="100%" class="table" id="selectedIcd">
+							<thead>
+								<tr>
+									<td width="70%" class="padding-5v">{{Kode / Nama}}</td>
+									<td width="10%">{{Utama}}</td>
+									<td>{{Action}}</td>
+								</tr>
+							</thead>
+							<tbody></tbody>
+						</table>
+					</label>
+				</section>
+			</div>
+
+			<footer>
+				<button class="btn btn-primary font-xs" id="inputICD"> {{Save}} </button>
+				<button class="btn btn-default font-xs" data-dismiss="modal" id="cancelICD"> {{Cancel}} </button>
+			</footer>
+		</div>
+	</div>
+</template>
+
+<template id="tplModalAlergi">
+	<div class="modal-body smart-form">
+		<header class="form-header mp3">{{Isian Alergi}}</header>
+		<div class="row padding-10" id="alergiForm">
+			<section class="col col-lg-12 col-xs-12">
+				<label class="font-xs txt-color-blueLight"><b>{{Tipe Alergi}}</b></label>
+				<div class="inline-group">
+					<label class="radio">
+						<input type="radio" name="alergi_type" id="alergi_type" value="za"> <i></i> {{Zat Aktif}}
+					</label>
+					<label class="radio">
+						<input type="radio" name="alergi_type" id="alergi_type" value="ma"> <i></i> {{Makanan}}
+					</label>
+				</div>
+			</section>
+
+			<section class="col col-lg-12 col-xs-12">
+				<section class="al-za hidden">
+					<label class="font-xs txt-color-blueLight"><strong>{{Zat Aktif}}</strong></label>
+					<label class="input">
+						<input type="text" id="paramZatAktifSearch">
+						<b class="tooltip tooltip-top-left">
+							<i class="fa fa-warning txt-color-teal"></i> &nbsp; {{Masukan nama zat aktif obat}}
+						</b>
+					</label>
+				</section>
+
+				<section class="al-ma hidden">
+					<label class="font-xs txt-color-blueLight"><strong>{{Makanan}}</strong></label>
+					<label class="input">
+						<input type="text" id="paramMakanan">
+						<b class="tooltip tooltip-top-left">
+							<i class="fa fa-warning txt-color-teal"></i> &nbsp; {{Tekan enter untuk memasukan, jika lebih dari 1 bisa dipisahkan dengan koma}}
+						</b>
+					</label>
+				</section>
+			</section>
+		</div>
+		<div class="row padding-10h">
+			<section class="col col-lg-12 col-xs-12">
+				<label class="font-xs txt-color-blueLight"><b>{{List Alergi}}</b></label>
+				<label class="table">
+					<table width="100%" class="table" id="selectedAlergi">
+						<thead>
+							<tr>
+								<td width="80%" class="padding-5v">{{Nama}}</td>
+								<td>{{Action}}</td>
+							</tr>
+						</thead>
+						<tbody></tbody>
+					</table>
+				</label>
+			</section>
+		</div>
+
+		<footer>
+			<button class="btn btn-primary font-xs" id="inputAlergi"> {{Save}} </button>
+			<button class="btn btn-default font-xs" data-dismiss="modal" id="cancelAlergi"> {{Cancel}} </button>
+		</footer>
+	</div>
+</template>
+
+<template id="tplRightBlockLab">
+	<ul class="list-group">
+	{|#GroupDisease|}
+		<li class="list-group-item" ><b>{|dept|}</b></li>
+		{|#detail|}
+			<li class="list-group-item pointer" data-ids="{|ids|}" data-names="{|names|}" data-lgdid="{|lgdid|}" title="{{Click to add from template}}" id="lab-item-tpl"> &nbsp;&nbsp;&nbsp; {|name|}</li>
+		{|/detail|}
+	{|/GroupDisease|}
+	</ul>
+</template>
+
+<template id="tplLocalize">
+	var _tambahan = '{{Tambahan}}',
+			_utama = '{{Utama}}';
+</template>
+
+<!-- LOAD JS FILE -->
+<script src="{RELPATH}/js/plugin/x-editable/x-editable.min.js"></script>
+<script src="{RELPATH}/modules/patient/patient_notes/patient_notes.js"></script>

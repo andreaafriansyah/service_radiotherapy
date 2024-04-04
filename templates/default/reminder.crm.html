@@ -1,0 +1,51 @@
+<!-- start reminder.crm.html -->
+<table width="100%"  cellpadding="3" cellspacing="20">
+<tbody>
+	<tr>
+	<td width="60%" align="left">		
+	<span class="subsectiontitle">REMINDER OF THE DAY :</span>
+	<div style="padding: 2px; border: 1px solid #F0E1F0; background: #E8D0E7;">
+		<div style="background: #fff; padding: 2px;">
+			<div class="subsectiontitle2">Appointment Patient</div>
+				<div class="listing">
+					<iframe frame name="schedule_doctor" src="?mod=reminder_registration&cmd=reminder_registration&{SID}" height="100%" width="100%">
+					</iframe>
+				</div>
+			<div class="subsectiontitle2"><P align="left">Birthday Reminder</p></div>
+				<div class="listing">
+					{REMINDER_BIRTH_DATE}
+				</div>			
+			</div>
+		</div>	
+
+		<div class="listing">
+			<span class="subsectiontitle">UPCOMING EVENTS :</span>
+				{EVENT}
+		</div>
+		<table width="100%" cellspacing="0"  />
+				  <tr>
+					<td class="outborder">
+			<span class="subsectiontitle">INFORMATION : </span>
+				{INFORMATION}
+		</td></tr>
+		</table>
+		</div>
+	</td>
+
+	<!-- KESAMPING KANAN !-->
+	<td width="40%">
+		<div> 
+			<span class="subsectiontitle">CALENDAR :</span>
+				{CALENDAR}
+		</div>
+		<br>
+		<div class="listing"> 
+			<span class="subsectiontitle">TODAY'S DOCTOR SCHEDULE : </span>				
+				<iframe frame name="schedule_doctor" src="?mod=today_doctor_schedule&cmd=today_doctor_schedule&{SID}" height="250" width="100%">
+				</iframe>
+		</div>
+		
+</td></tr>    
+</tbody>
+</table>
+<!-- end reminder.crm.html --> 

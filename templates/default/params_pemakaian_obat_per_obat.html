@@ -1,0 +1,78 @@
+<h1>{JUDUL_PEMAKAIAN BARANG}</h1>
+<form name="frmMain" method="get" style="width:50%;" class="centered">
+<table width="100%">
+	<tr>
+		<td width='13%' class="label">Periode </td>
+		<td width="18%">
+            <input type='text' name="tgl1" id="tgl1" size="12" maxlength="10" value="{tgl1}" /> 
+            <a href="#"><img src="images/date_picker.gif" width="16"  align="top" onClick="return showCalendar('tgl1', 'dd-mm-y')" /></a>
+            &nbsp;&nbsp;&nbsp;-&nbsp;&nbsp;&nbsp;
+            <input type='text' name="tgl2" id="tgl2" size="12" maxlength="10" value="{tgl2}" /> 
+            <a href="#"><img src="images/date_picker.gif" width="16"  align="top" onClick="return showCalendar('tgl2', 'dd-mm-y')" /></a>
+        </td>
+	</tr>
+    <tr>
+		<td class="label">Jenis Laporan </td>
+        <td><select name="jenis_laporan" id="jenis_laporan" onchange="pilihLaporan();">
+                <option value="1" >Laporan Pemakaian Obat</option>
+                <option value="2" >Laporan Pemakaian Obat Per Pasien</option>
+                <option value="3" >Laporan Pemakaian Obat Ruangan/Poliklinik</option>
+                <option value="4" >Laporan Pemakaian Obat Per Golongan Barang</option>
+            </select>
+        </td>     
+	</tr>
+	<tr id="1">
+		<td class="label">Gudang </td>
+        <td>{CB_RUANGAN}</td>        
+	</tr>
+    <tr id="2" style="display: none;">
+		<td class="label">Poliklinik </td>
+        <td>{CB_POLI}</td>        
+	</tr>
+	<tr id="8" style="display: none;">
+		<td class="label">Golongan </td>
+        <td>{CB_GOL}</td>        
+	</tr>
+    <tr id="3">
+		<td class="label">Asal Pasien </td>
+        <td>
+        <select name="asal_pasien" id="asal_pasien">
+                <option value="1" >ALL</option>
+                <option value="2" >RAWAT JALAN</option>
+                <option value="3" >RAWAT INAP</option>
+                <option value="4" >OTC</option>
+            </select>
+        </td>
+	</tr>
+	<tr id="4">
+		<td class="label">Nama Obat </td>
+        <td><input type='text' name='item' id="item" size="43" value="{VITEM}" /></td>
+	</tr>
+	<tr id="7">
+		<td class="label">Kategori Generik Obat </td>
+        <td>
+                <select name="generik" id="generik">
+                <option value="1" >ALL</option>
+                <option value="2" >Non Generik</option>
+                <option value="3" >Generik</option>
+            </select>
+
+        </td>
+	</tr>
+
+    <tr id="5" style="display: none;">
+		<td class="label">Nama Pasien </td>
+        <td><input type='text' name='pasien' id="pasien" size="43" value="{VITEM}" /></td>
+	</tr>
+    <tr id="6" style="display: none;">
+		<td class="label">Nomor Rekam Medis </td>
+        <td><input type='text' name='no_rm' id="no_rm" size="43" value="{VITEM}" /></td>
+	</tr>
+</table> 
+<input type='button' value=" Preview " name="btnView" onclick="viewPrint();" /> &nbsp; 
+<input type='button' value=" Setting " name="btnSetting" onclick="NewWindow('?mod=setup_penandatangan_report&cmd=setup_penandatangan&{SID}', 'setup_penandatangan', 600, 300, 'yes')" /> 
+
+</form> 
+<!--<div id="tblResult">{VLIST_REPORT}</div> -->
+
+<!-- end params_pemakaian_obat_per_dokter.html -->  

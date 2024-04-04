@@ -1,0 +1,27 @@
+/*
+//TUNJANGAN PAJAK
+			$batas1 = 25000000;
+			$batas2 = 50000000;
+			$batas3 = 100000000;
+			$batas4 = 200000000;
+
+			//echo	"pkp1 = $pkp1";
+
+			if($pkp1 <= $batas1){																		// PhKP setahun sampai dengan Rp. 25.000.000,-
+				//echo	"pkp di bates 1<br>";
+				$tunjangan_pajak = (1/12) * (5/95 * $pkp1);
+			}else if(($pkp1 > $batas1) && ($pkp1 <= $batas2)){				// PhKP setahun antara Rp. 25.000.000,- s/d Rp. 50.000.000,-
+				//echo	"pkp di bates 2<br>";
+				$tunjangan_pajak = (1/12) * (($pkp1 - 12500000)/9);
+			}else if(($pkp1 > $batas2) && ($pkp1 <= $batas3)){				// PhKP setahun antara Rp. 50.000.000,- s/d Rp. 100.000.000,-
+				//echo	"pkp di bates 3<br>";
+				$tunjangan_pajak = (1/12) * (((3 * $pkp1)-75000000)/17);
+			}else if(($pkp1 > $batas3) && ($pkp1 <= $batas4)){				// PhKP setahun antara Rp. 100.000.000,- s/d Rp. 200.000.000,-
+				//echo	"pkp di bates 4<br>";
+				$tunjangan_pajak = (1/12) * (($pkp1-55000000)/3);
+			}else if($pkp1 > $batas5){																// PhKP setahun diatas Rp. 200.000.000,-
+				//echo	"pkp di bates 5<br>";
+				$tunjangan_pajak = (1/12) * (((7 * $pkp1) - 675000000) / 13);
+			}
+			$final_salary['tunjanganpajak'] = round($tunjangan_pajak);
+			*/

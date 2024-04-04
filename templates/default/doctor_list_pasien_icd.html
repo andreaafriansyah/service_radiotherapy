@@ -1,0 +1,73 @@
+<!-- start doctor_list_pasien_icd.html -->
+{TAB_TIPE}
+
+<div class="general-container">
+
+<form action="" method="GET" name="frm" class="forms">
+  <input type="hidden" name="mod" value="doctor_list_pasien">
+	<input type="hidden" name="tipe" value="{PATIENT_TYPE}">
+    <header>{DAFTAR_PASIEN_IGD}</header> 
+    <div class="padding-10 form-bg">
+        <fieldset class="fth">
+            <div>
+                <label class="float-fix">{SCARI_TANGGAL} / Perioda</label>
+                <input type="text" size="12" name="stanggal_reg"  value="{VSCARI_TANGGAL}" readonly class="float" style="width: 35%; text-align: center;">
+                <a href="#" class="float" style="width: 5%;"><span class="fas fa-calendar append" onclick="return showCalendar('stanggal_reg', 'dd-mm-y')"></span></a>
+                <span style="float: left; width: 10%; text-align: center;"><!-- {ECARI_TANGGAL} --></span>
+                <input type="text" size="12" name="etanggal_reg" value="{VECARI_TANGGAL}" readonly class="float" style="width: 35%; text-align: center;">
+                <a href="#" class="float" style="width: 5%;"><span class="fas fa-calendar append" onclick="return showCalendar('etanggal_reg', 'dd-mm-y')"></span></a>
+            </div>
+        </fieldset>
+        <fieldset class="trd">
+            <div>
+                <label>{Pilih_Dokter}</label>
+                {DOK}
+            </div>
+        </fieldset>
+    </div>
+    <footer>
+        <input type="submit" name="cari" value="{CARI}" class="btn btn-primary">
+    </footer>
+</form>
+
+<table width="100%" class="typ1 strp">
+	<thead>
+        <tr> 
+          <th width="8%" align="center">{No}</th>
+          <th width="17%" align="center">{Tanggal}</th>
+          <!--td width="11%" align="center">{Tanggal}</td-->
+          <th width="17%" align="center">{No.RM}</th>
+          <th width="33%" align="center">{Nama_Pasien}</th>
+          <th width="25%" align="center">{Penjamin}</th>
+          <th width="25%" align="center">{Fungsi}</th>
+        </tr>
+        </thead>
+        <tbody>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <tr> 
+          <td align="center" class="{plasma}">{VNO}&nbsp;</td>
+          <td align="center" class="{plasma_plus}">{VTGL}&nbsp;</td>
+          <!--td align="center" class="{plasma}">{VTGL}&nbsp;</td-->
+          <td align="center" class="{plasma_plus}">{VRM}&nbsp;</td>
+          <!-- hidden by erik terkait link td class="{plasma}"><a href="?mod=patient_view_admit&pid={PID}&regpid={REGPID}&{SID}"><img src="images/{VIMG}" alt="{VALT}" border=0 align="absmiddle">{VPASIEN}</a>&nbsp;</td -->
+          <td class="{plasma}"><a href="?mod=patient_ops_select_diagnosa&page=admit&va=V4&pid={PID}&regpid={REGPID}&{SID}"><img src="images/{VIMG}" alt="{VALT}" border=0 align="absmiddle">{VPASIEN}</a>&nbsp;</td>
+          <td class="{plasma}">{VPEN}&nbsp;</td>
+          <!--td class="{plasma}"><a href='print.php?mod=soap_bar_outpatient&page=soap&popup=t&pid={PID}&regpid={REGPID}&{SID}' onClick='popFullScreen(this.href);return false;'><img src='images/nurse_report.gif' alt="Progress Note" border=0 align='absmiddle'></a>&nbsp;</td-->
+          <td class="{plasma}"><a href='print.php?mod=igd_pengkajian&cmd=dokter_pengkajian2&page=soap&popup=t&pid={PID}&regpid={REGPID}&{SID}' onClick='popFullScreen2(this.href); return false;'><img src='images/nurse_report.gif' alt="Progress Note" border=0 align='absmiddle'></a>&nbsp;</td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+        <!-- BEGIN DYNAMIC BLOCK: rowEmpty -->
+        <tr> 
+          <!--td colspan="9" align="center"><em><font color='#FF0000'>&nbsp;{MSG}</font></em></td-->
+		  <td colspan="6" align="center">&nbsp;{MSG}</td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: rowEmpty -->
+        </tbody>
+        <tfoot>
+        	<tr>
+        	<td colspan="6">{PREVNEXT}&nbsp;</td>
+            </tr>
+        </tfoot>
+      </table>
+</div>
+<!-- end doctor_list_pasien_icd.html -->

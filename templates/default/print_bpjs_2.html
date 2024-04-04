@@ -1,0 +1,164 @@
+<!-- start print_karcis -->
+<style>
+.sm td, .sm th, .sm tr { padding:  1px 1px!important; border: none;}
+
+.print table td {
+    border-bottom: 0 solid #ccc;
+    padding: 2px;
+    vertical-align: top;
+}
+</style>
+<script type="text/javascript">
+function printPageFirst() 
+{
+
+	jsPrint(window, true);
+	window.close();
+
+}
+
+  function show_hide (val) {
+    if (val=='Show Old RM') {
+      document.getElementById('sh_old').value = 'Hide Old RM';
+      document.getElementById('old_rm').style.display='';
+    }else if (val=='Hide Old RM') {
+      document.getElementById('sh_old').value = 'Show Old RM';
+      document.getElementById('old_rm').style.display='none';
+    };
+  }
+</script>
+<body onLoad="printPageFirst();">
+
+<div class="print" style="border: none;font-size: 14pt; width:97%">
+<div style="width:auto; margin:auto; text-align:center">
+<!-- <img src="images/aini-logo.png" style="float:left; height:30px; margin-top:-9px;">&nbsp;&nbsp; -->
+<img src="images/logobpjs.jpg" style="height:35px; float:left; margin-right:70px;margin-left:20px">
+<h1 style="font-size:.8em; float:left; border:none">SURAT ELEGIBILITAS PESERTA<br>{RS_NAME}
+</h1>
+<br>
+  <h1 style="border: none; font-size:.8em;margin-left:-30px">
+  <div style="border: none;">
+    	<span style="font-size:1.5em;">No. RM BARU</span>
+        <span>{VNOPID}</span>
+    </div>
+
+</div>
+
+<table width="100%" border="1" style="font-size:.6em" class="cleared">
+  <tr >
+    <td width="15%">No SEP</td>
+    <td width="30%">: {VNOSEP}</td>
+    <td width="15%">Peserta</td>
+    <td width="40%">: {VPESERTA}</td>
+  </tr>
+  <tr>
+    <td>Tgl. SEP</td>
+    <td>: {VTGLSEP}</td>
+    <td>COB</td>
+    <td>:</td>
+  </tr>
+  <tr>
+    <td>No. Kartu</td>
+    <td>: {VNOKARTU}</td>
+    <td>Jns Rawat</td>
+    <td>: {VJNSRAWAT}</td>
+  </tr>
+  <tr>
+    <td>Nama Peserta</td>
+    <td>: {NMPESERTA}</td>
+    <td>Kelas Tanggungan</td>
+    <td>: {VKRAWAT}</td>
+  </tr>
+    <tr>
+    <td>No. Reg</td>
+    <td>: {VNOREG}</td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+  </tr>
+  <tr>
+    <td>Tgl Lahir</td>
+    <td>: {VLAHIR} ({UMUR})</td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+  </tr>
+  <tr>
+    <td>Jns Kelamin</td>
+    <td>: {VKELAMIN}</td>
+    <td colspan="2" rowspan="4">
+
+<table width="100%" border="0" style=" border:none; margin:auto" class="cleared">
+  <tr style=" border:none;">
+    <td width="17%" valign="top" style=" border-bottom:solid 1px;">Pasien/<br>
+      Keluarga Pasien
+  <br><br><br></td>
+  <td width="4.5%" valign="top" >&nbsp;
+  <br>
+  <br><br>
+          </td>
+    <td width="19%" valign="top" style=" border:none;border-bottom:solid 1px;">Petugas<br>
+      BPJS Kesehatan
+  <br><br><br>
+     </td>
+           <td width="4.5%" valign="top" >&nbsp;
+  <br>
+  <br><br>
+          </td>
+    <td width="19%" valign="top" style=" border:none; border-bottom:solid 1px;">Petugas<br>
+      Pendaftaran
+  <br><br><br>
+      {VLOGIN}    </td>
+      
+      <td width="9%" valign="top" >&nbsp;
+  <br>
+  <br><br>
+          </td>
+     
+           <td width="16%" valign="top" ><br>
+  <br><br>
+          </td>
+      
+    </tr>
+</table>    </td>
+    </tr>
+  <tr style="{VDISP_TUJUAN}">
+    <td>{VTUJUAN}</td>
+    <td>: {VPOLY}</td>
+    </tr>
+  <tr>
+    <td valign="top">Asal Faskes Tk. I</td>
+    <td valign="top">: {VASAL} </td>
+    </tr>
+  <tr valign="top">
+    <td  valign="top">Diagnosa Awal</td>
+    <td  valign="top">: {VDIAG}</td>
+    </tr>
+  <tr valign="top">
+    <td  valign="top">Catatan</td>
+    <td  valign="top">:{VCATATAN}</td>
+  </tr>
+</table>
+<br/>
+<div style="padding-top:5px">
+<span style="font-size:.5em; font-style:italic;">
+* Saya Menyetujui BPJS Kesehatan menggunakan informasi Medis Pasien jika diperlukan.<br>
+</span>
+</div>
+<div style="padding-top:5px">
+<span style="font-size:.5em; font-style:italic;">
+* SEP bukan sebagai bukti penjaminan peserta<br>
+</span>
+</div>
+<div style="padding-top:5px">
+<span style="font-size:.5em; font-style:italic;">
+* Peserta PBI sesuai dengan hak kelas tanggungan nya (<strong>tidak boleh naik kelas</strong>)
+</span>
+</div>
+<div style="padding-top:5px">
+    <span style="font-size:.5em; font:bolder">
+    	<strong>Cetakan ke {COUNTER_PRINT} - {VNOW}</strong>
+    </span> 
+</div>    
+</div>
+</body>
+
+<!-- start print_karcis -->

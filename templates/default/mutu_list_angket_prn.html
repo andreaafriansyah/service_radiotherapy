@@ -1,0 +1,69 @@
+<!-- B:mutu_list_angket_prn.html -->
+<style type="text/css">
+	div#previews {overflow: visible;} 
+	div#previews table.bdr1.pad{border:1px solid #000 !important;margin-top:8px;}
+	div#previews table.bdr1.pad tr th {border:1px solid #000 !important; padding:4px 5px;}
+	div#previews table.bdr1.pad tr td {border:1px solid #000 !important; padding:3px;}
+</style>
+
+<!-- BEGIN DYNAMIC BLOCK: hidexls -->
+<div id="functions">
+    <ul>
+        <li><a href="#" onClick="window.print();">Print</a></li>
+        <li><a href="#" onClick="window.close();">Close</a></li>
+    </ul>
+</div>
+<!-- END DYNAMIC BLOCK: hidexls -->
+
+<div id="previews">
+
+<h2>{TITLE}</h2>
+
+	<table width="100%" class="">
+		<tr>
+			<td class="label" width="15%">Periode Bulan Tahun</td>
+			<td>: {VBLN}&nbsp;&nbsp;{VTHN}</td>
+		</tr>
+		<tr>
+			<td class="label">Minggu</td>
+			<td>: {VMGU}</td>
+		</tr>
+	</table>
+
+	<table width="100%" class="bdr1 pad" border="1">
+		<thead>
+			<tr>
+				<th rowspan="2">No.</th>
+				<th rowspan="2">Karakteristik</th>
+				<!-- BEGIN DYNAMIC BLOCK: minggu1 -->
+				<th colspan="6">{MINGGU}</th>
+				<!-- END DYNAMIC BLOCK: minggu1 -->
+			</tr>
+			<tr>
+				<!-- BEGIN DYNAMIC BLOCK: minggu2 -->
+				<th>Sangat Tidak Puas</th>
+				<th>Tidak Puas</th>
+				<th>Cukup</th>
+				<th>Puas</th>
+				<th>Sangat Puas</th>
+				<th>Keterangan / saran</th>
+				<!-- END DYNAMIC BLOCK: minggu2 -->
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			{TR_TOTAL}
+			{HEAD_KARAKTER}
+			<tr>
+				<td>{VNO}</td>
+				<td nowrap="true">{VKARAKTER}</td>
+				<!-- BEGIN DYNAMIC BLOCK: inrow -->
+				<td align="{VALIGN}">{VJML}</td>
+				<!-- END DYNAMIC BLOCK: inrow -->
+			</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+			{TR_TOTAL2}
+		</tbody>
+	</table>
+</div>
+<!-- E:mutu_list_angket_prn.html -->

@@ -1,0 +1,33 @@
+<!-- start crm.concern_search_result.html --> 
+<h1>{TITLE}</h1>
+<div class="listing">
+<table width="100%">
+  <tr align="center">
+    <th width="4%" >NO</th> 
+    <th width="9%"  >{CID}</th>
+    <th width="27%" >{Nama}</th>
+    <th width="18%" >{TYPE}</th>
+    <th width="18%" >{CATEGORY}</th>
+    <th width="16%" >{RECIEVED_DATE}</th>
+    <th width="8%" >FUNCTION</th>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr align="center">
+    <td align="center">{VNO}</td> 
+    <td align="center">{VCID}</td>
+    <td align="left"> 
+      <a href="{HREF}"><img src="images/icon/{VSEX}" alt="{SEX}"  > 
+      {NAME}</a> </td>
+    <td align="left">{VTYPE}</td>
+    <td align="left"><span >{VCATEGORY}</span></td>
+    <td align="center">{DATE_RECIEVED}</td>
+    <td align="center">
+		<a href="#" onClick="NewWindow('?mod=form_edit_concern_history&cid={VCID}&pid={VPID}&{SID}','popup',650,500,'no')" />EDIT</a>    </td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  <tfoot>
+  	<tr><td colspan="7">{PREVNEXT}</td></tr>
+  </tfoot>
+</table>
+</div>
+<!-- end crm.concern_search_result.html -->

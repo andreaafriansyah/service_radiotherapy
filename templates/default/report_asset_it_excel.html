@@ -1,0 +1,45 @@
+<!-- start report_asset_it_excel -->
+<table width="100%"  align="center"  >
+    <tr> 
+      <td width="65%" align="center">{RS NAME}<br />
+        {RS ADDRESS}, {RS CITY}<br />
+        {RS PHONE}<br />
+        <br />
+        IT FIXED ASSET LIST </td>
+    </tr>
+</table>
+<br>
+<table width="100%"  align="center"   >
+  <tr>
+    <td width="3%" align="center" >NO</td>
+    <td width="10%" align="center" >{ASSET NAME}</td>
+    <td width="15%" align="center" >{DESCRIPTION}</td>
+    <td width="10%" align="center" >{MERK}</td>
+	<td width="10%" align="center" >{SERIAL NUMBER}</td>
+    <td width="5%" align="center" >{FIXED ASSET}</td>
+	<td width="15%" align="center" >{FIXED ASSET CODE}</td>
+    <td width="15%" align="center" >{RECEIVED DATE}</td>
+    <td width="10%" align="center" >{TYPE}</td>
+    <td width="11%" align="center" >{LOCATION}</td>
+    <td width="11%" align="center" >{COST CENTER}</td>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+    <td align="center">{NO}</td>
+    <td align="center">{VNAMEASSET}</td>
+    <td>{VDESCRIPTION}</td>
+    <td align="center">{VMERK}</td>
+    <td>{VSERIALNUMBER}</td>
+    <td align="center">{VISFA}</td>
+	<td align="center">{VFACODE}</td>
+    <td>{VRECEIVEDDATE}</td>
+	<td align="left">{VTYPE}</td>
+    <td align="left">{VLOCATION}</td>
+    <td align="left">{VCOSTCENTER}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+</table>
+<br><br>
+<input type="button" value = "{Tutup}" onClick="JavaScript:window.close();"  >
+&nbsp;{SAVE_TO_EXCEL}
+<!-- end report_asset_it_excel -->

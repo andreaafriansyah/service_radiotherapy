@@ -1,0 +1,71 @@
+<!-- start payroll_setup_coa -->
+<div id="listing">
+<script language="javascript">
+
+
+</script>
+<h1>Payroll Periode and Chart Of Account Setting</h1>
+<form method="post" id="myForm" action="?mod=payroll_setupdata&cmd=act_setup_coa">
+<table width="100%"  align="center"  >
+  <tr>
+    <td class="label">Tanggal Awal Perhitungan Gaji (1-31)</td>
+    <td><input type="text"  size="5" name="tgl_start" value="{tgl_start}"/>	</td>
+  </tr>
+  <tr> 
+    <td class="label">C.O.A Hutang Gaji Karyawan (Credit)</td>
+    <td>
+        {CB_AP_SALARY}
+    </td>
+  </tr> 
+<!--   
+  <tr> 
+    <td>C.O.A Expense Gaji Karyawan (Debet)</td>
+    <td>{CB_EXP_SALARY}</td>
+  </tr>
+-->
+  <tr> 
+    <td width="15%" class="label">C.O.A Hutang Pinjaman Karyawan (Credit)</td>
+    <td>{CB_AP_ADVANCE}</td>
+    </tr> 
+  <tr>
+    <td class="label">C.O.A Pinjaman Karyawan (Debet)</td>
+    <td>{CB_AR_ADVANCE}</td>
+    </tr>     
+  <tr> 
+    <td class="label">C.O.A Potongan PPh 21 (Credit)</td>
+    <td>{CB_AP_PPH}</td>
+    </tr> 
+  <tr> 
+    <td class="label">C.O.A Beban Tunjangan PPh21 (debet)</td>
+    <td>{CB_AP_TUNJANGAN_PPH}</td>
+  </tr>  
+  <tr> 
+    <td class="label">C.O.A Hutang Akrual Tunjangan Bonus dan THR (credit)</td>
+    <td>{CB_ACCRUAL}</td>
+  </tr>
+   <tr> 
+    <td class="label">Persen Biaya Jabatan</td>
+    <td><input type="text" name="std_persen_biaya_jabatan" value="{PERSEN_JAB}" style="text-align:right" size="3" /> %</td>
+  </tr>  
+  <tr> 
+    <td class="label">Maksimum Biaya Jabatan Per Bulan</td>
+    <td><input type="text" name="std_max_biaya_jabatan_bln" value="{MAX_JAB}" style="text-align:right" /></td>
+  </tr>
+  <tr> 
+    <td class="label">Cara Perhitungan Pajak</td>
+    <td>{VCARA_PERHITUNGAN}</td>
+  </tr>
+  <tr> 
+    <td class="label">Persentase Kenaikan Tarif PPh21 bila tidak memilik NPWP</td>
+    <td><input type="text" name="pph21_no_npwp" value="{VNO_NPWP}"  style="text-align:right" size="3" /> %</td>
+  </tr>
+
+</table>		
+     <input  type="submit" name="simpan" value="SAVE"> 
+		    
+		 <!--<input  onclick="history.back(1)" type="button" name="btn_cancel" value="CANCEL"> -->
+		 
+
+</form>
+</div>
+<!-- end payroll_setup_coa -->

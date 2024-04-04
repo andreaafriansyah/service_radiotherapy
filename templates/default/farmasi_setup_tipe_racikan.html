@@ -1,0 +1,145 @@
+<!-- B:farmasi_setup_tipe_racikan.html -->
+<script src="assets/scripts/jquery.blockUI.js"></script>
+<script type="text/javascript">
+  function add_edit_item(mtrid,vtipe,is_aktif,satuan) {
+      $("#tipe_racikan_in").val(vtipe);
+      $("#satuan").val(satuan);
+      $("#mtrid").val(mtrid);
+      if (is_aktif=='f') {
+        $("#rad_aktif_in_2").attr('checked', true);
+      } else {
+        $("#rad_aktif_in_1").attr('checked', true);
+      }
+      
+      $.blockUI( { message: $('#add_edit_item') });
+  }
+  
+  function doCancelEdit(){
+    $("#tipe_racikan_in").val('');
+    $("#mtrid").val('');
+    $.unblockUI();
+  }
+  
+  function doSaveEdit() {
+    var mtrid = $("#mtrid").val();
+    var tipe_racikan = $("#tipe_racikan_in").val();
+    var satuan = $("#satuan").val();
+    var is_aktif = $("input[name=rad_aktif_in]:checked").val();
+    
+    $.post("?mod=farmasi_setup_embalase_ctrl&cmd=farmasi_setup_tipe_racikan_act&{SID}",{mtrid:mtrid,tipe_racikan:tipe_racikan,is_aktif:is_aktif,satuan:satuan},
+      function(data){
+        if(data=='0') {
+          alert('Proses Berhasil!');
+        } else {
+          alert('Proses Gagal!');
+        }
+        window.location.reload();
+      }, 'json'
+    );
+    
+    $.unblockUI();
+  }
+</script>
+<style type="text/css">
+  div.blockUI.blockOverlay{cursor:auto !important;}
+  div.blockUI.blockMsg.blockPage{cursor:auto !important;}
+</style>
+
+<div class="general-container">
+
+  <form id="frm_racikan" name="frm_racikan" method="POST" class="forms" action="?mod=farmasi_setup_embalase_ctrl&cmd=farmasi_setup_tipe_racikan&{SID}">
+    <header>Setup Tipe Racikan</header>
+    <div class="padding-10 form-bg">
+      <fieldset class="tsx">
+        <div>
+          <label>Tipe Racikan</label>
+          <input type="text" name="tipe_racikan" id="tipe_racikan" value="{TIPE_RACIKAN}" size="40px">
+        </div>
+      </fieldset>
+      <fieldset class="thd">
+        <div>
+          <label>Aktif</label>
+          <span>
+            <input type="radio" name="rad_aktif" id="rad_aktif_0" value="0" {CHK_0}> Semua &nbsp;&nbsp;
+            <input type="radio" name="rad_aktif" id="rad_aktif_1" value="1" {CHK_1}> Aktif &nbsp;&nbsp;
+            <input type="radio" name="rad_aktif" id="rad_aktif_2" value="2" {CHK_2}> Tidak Aktif &nbsp;&nbsp;
+          </span>
+        </div>
+      </fieldset>
+    </div>
+    <footer>
+      <div class="left">
+        <input class="btn btn-default" type="button" name="btn_add" id="btn_add" value="Tambah" onClick="add_edit_item(0);">
+      </div>
+      <input class="btn btn-primary" type="submit" name="btn_submit" id="btn_submit" value="Lihat">
+    </footer>
+  </form>
+
+  <table width="100%" class="typ1 strp">
+    <thead>
+      <tr>
+        <th width="3%">No.</th>
+        <th>Tipe Racikan</th>
+        <th width="10%">Status</th>
+        <th width="15%">Fungsi</th>
+      </tr>
+    </thead>
+    <tbody>
+      <!-- BEGIN DYNAMIC BLOCK: row -->
+      <tr>
+        <td>{VNO}</td>
+        <td>{VTIPE}</td>
+        <td align="center"><img width="16" align="absmiddle" src="images/{AKTIFASI_IMG}" style="" title="{AKTIFASI}" onclick=""></td>
+        <td align="center">
+          <img width="16" align="absmiddle" src="images/icon/note.gif" style="cursor:pointer;" title="Edit Data" onclick="add_edit_item({MTRID},'{VTIPE}','{IS_ACTIVE}','{VSATUAN}');">         
+        </td>
+      </tr>
+      <!-- END DYNAMIC BLOCK: row -->
+    </tbody>
+  </table>
+
+</div>
+
+<div class="general-container" id="add_edit_item" style="display: none; text-align: left !important;">
+  <form class="forms">
+    <header class="frm_edit_title">{{Tambah Tipe Racikan}}</header>
+
+    <div class="form-bg padding-10">
+        <fieldset class="hlf">
+            <div>
+                <label>{{Tipe Racikan}}</label>
+                <input type="text" name="tipe_racikan_in" id="tipe_racikan_in" value="" />
+                <input type="hidden" name="mtrid" id="mtrid" value="" />
+            </div>
+        </fieldset>
+
+        <fieldset class="hlf">
+            <div>
+                <label>{{Aktif}}</label>
+                <span>
+                  <input type="radio" name="rad_aktif_in" id="rad_aktif_in_1" value="1" /> Aktif &nbsp;&nbsp;
+                  <input type="radio" name="rad_aktif_in" id="rad_aktif_in_2" value="2" /> Tidak Aktif &nbsp;&nbsp;
+                </span>
+            </div>
+        </fieldset>
+    </div>
+
+    <div class="form-bg padding-10">
+      <fieldset>
+        <div>
+          <label>{{Satuan}}</label>
+          <span>
+            <input type="text" name="satuan" id="satuan" value="" /> <br />
+            <i style="font-size:.8em;"> ** Jika satuan yg diinput lebih dari satu, gunakan koma sebagai pemisah </i>
+          </span>
+        </div>
+      </fieldset>
+    </div>
+
+    <footer>
+      <input class="btn btn-default" type="button" value="Batal" onclick="doCancelEdit();" />
+      <input class="btn btn-primary" type="button" value="Simpan" onclick="doSaveEdit();" />
+    </footer>
+  </form>    
+</div>
+<!-- E:farmasi_setup_tipe_racikan.html -->

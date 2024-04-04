@@ -1,0 +1,25 @@
+<!-- start list_insiden.html -->
+<!-- <div class="TableTitle">List Insiden</div> -->
+<div class="general-container">
+  <header>{{List Insiden}}</header>
+<table width="100%" class="typ1 strp">
+  <tr>
+    <th style="width:15px">NO</th>
+    <th>Nama Insiden</th>
+    <th style="width:250px">Fungsi</th>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+    <td align="center">{VNO}</td>
+    <td>{VNAMA}</td>
+    <td><input class="btn btn-danger" type="button" name="btnhapus" value="Hapus" onclick="if(confirm('Yakin akan menghapus?')){ window.location.replace('?mod=mutu_nh&cmd=insiden_act&mmiid={mmiid}&act=3&{SID}'); }" />
+        <input class="btn btn-secondary" type="button" name="btnEdit" value="Edit" onclick="NewWindow('?mod=mutu_nh&cmd=add_insiden&mmiid={mmiid}&{SID}','editkios',600,150,'yes');" /></td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  
+</table>
+<footer>
+    <input class="btn btn-primary" type="button" value="Tambah Insiden"  onclick="NewWindow('?mod=mutu_nh&cmd=add_insiden&kecelakaan={kecelakaan}&{SID}','editkios',600,150,'yes');" />
+  </footer>
+</div>
+<!-- end list_insiden.html -->

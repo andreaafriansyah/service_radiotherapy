@@ -1,0 +1,329 @@
+<div class="smart-form">
+	<header class="form-header">{{Pencarian ICD 10}}</header>
+	<div class="font-sm margin-bottom-10" id="icdForm">
+		<b> {{Ketikan kode atau nama ICD 10}} </b>
+		<label class="input margin-bottom-10">
+			<input type="text" id="search_icd10">
+		</label>
+	</div>
+	<div class="clearfix margin-10v" id="cik"></div>
+	<div class="row">
+		<section class="col col-lg-12 col-xs-12" id="sec-savedIcd">
+			<label class="font-xs txt-color-blueLight"><b>{{Diagnosa yang sudah disimpan}}</b></label>
+			<label class="table">
+				<table width="100%" class="table" id="savedIcd">
+					<thead>
+						<tr>
+							<th width="70%" class="padding-5v">{{Kode / Nama}}</th>
+							<th width="10%">{{Utama}}</th>
+              <th>{{Hapus}}</th>
+						</tr>
+					</thead>
+					<tbody></tbody>
+				</table>
+			</label>
+		</section>
+
+		<section class="col col-lg-12 col-xs-12">
+			<label class="font-xs txt-color-blueLight"><b>{{Diagnosa yang dipilih}}</b></label>
+			<label class="table">
+				<table width="100%" class="table" id="selectedIcd">
+					<thead>
+						<tr>
+							<th width="70%" class="padding-5v">{{Kode / Nama}}</th>
+							<th width="10%">{{Utama}}</th>
+							<th>{{Hapus}}</th>
+						</tr>
+					</thead>
+					<tbody></tbody>
+				</table>
+			</label>
+		</section>
+	</div>
+
+	<footer>
+		<button class="btn btn-primary font-xs" id="inputICD"> {{Save}} </button>
+		<button class="btn btn-default font-xs" id="cancelICD"> {{Cancel}} </button>
+	</footer>
+</div>
+
+<script type="text/javascript">
+	/* DELETE ICD */
+	$(document).off('click', '#deleteICD').on('click', '#deleteICD', function(){
+		var id = $(this).attr('row-id');
+		$('tr[id=row-'+id+']').remove();
+		return false;
+	});
+
+  /* DELETE ICD SAVED */
+  $(document).off('click', '#deleteICDSaved').on('click', '#deleteICDSaved', function(){
+    var paid = $(this).attr('row-paid');
+    var id = $(this).attr('rows-id');
+
+      $.SmartMessageBox({
+        title : "Hapus Diagnosa ?",
+        /*content : "Alasan Hapus diagnosa...",*/
+        buttons : "[Tidak][Ya]"
+        /*input : "text",
+        inputValue  : "",
+        placeholder : "Isi Alasan"*/
+      }, function(ButtonPress, Value) {
+        if (ButtonPress == "Tidak") return 0;
+  
+        $.ajax({
+          url: '{RELPATH}/modules/patient',
+          data: {cmd: 'delOrderICD10', paid: paid, delete_notes: Value, mdl: module}, /* myTask : ICD 9 CM di Laporan Operasi */
+          dataType: 'JSON',
+          async: false,
+          cache: true,
+          success: function(data) {
+            //alert(data.status);
+            if(data.status == 1) {
+              $('tr[id=rows-'+id+']').remove();  
+            } else {
+              alert(data.msg);
+            }
+          }
+        });
+
+        return false;
+
+      });
+
+  });
+
+	/* cancel input icd */
+	$(document).off('click', '#cancelICD').on('click', '#cancelICD', function(){
+		$('#search_icd10').autocomplete('destroy');
+
+		if ('{from}' == 'ot_labor') closeModal('myModal2');
+		else closeModal();
+	});
+
+	/* init icd autocomplete */
+	$('#search_icd10').autocomplete({
+		autoFocus: true,
+		minLength: 2,
+		appendTo: '#icdForm',
+		source: function(req, res) {
+			$.ajax({
+				url: '{RELPATH}/modules/icd',
+				data: {cmd: 'apiGetIcd', param: req.term, JWT: _JWT, mdl: module}, /* myTask : ICD 9 CM di Laporan Operasi */
+				dataType: 'JSON',
+				success: function(data) {
+					res(data);
+				}
+			});
+		},
+		select: function(ev, ui) {
+			ev.preventDefault();
+
+			var list = $('#selectedIcd tbody');
+			var list_saved = $('#savedIcd tbody');
+
+			var checkExist = $(list).find('tr[id="row-'+ui.item.id+'"]').length;
+			var checkExistSave = $(list_saved).find('tr[id="rows-'+ui.item.id+'"]').length;
+				
+			/* cek jika ICD sudah ditambahkan agar tidak double input */
+			if ( checkExist > 0 ) {
+				$.bigBox({
+					title : "ICD sudah diinputkan",
+					content : ui.item.value + " sudah ada didalam list",
+					color : "#C46A69",
+					icon : "fa fa-warning shake animated"
+				});
+			}
+			else if ( checkExistSave > 0 ){
+				$.bigBox({
+					title : "ICD sudah diinputkan",
+					content : ui.item.value + " sudah ada didalam database",
+					color : "#C46A69",
+					icon : "fa fa-warning shake animated"
+				});
+			}
+			 else {
+
+				var checked = '';
+
+				if ( $(list).find('tr').length == 0 )
+					checked = 'checked';
+
+				var tr  = '<tr id="row-'+ui.item.id+'">';
+						tr += '<input type="hidden" id="icdid" value='+ ui.item.id +' />';
+						tr += '<input type="hidden" id="tsdid" value=0 />';
+						tr += '<td>'+ ui.item.value +'</td>';
+						tr += '<td> \
+										<label> \
+										  <input type="checkbox" id="is_utama" '+checked+' class="checkbox style-3"> \
+										  <span></span> \
+										</label> \
+									</td>';
+						tr += '<td> <i class="fa fa-times fa-lg pointer text-danger" id="deleteICD" row-id="'+ui.item.id+'"></i> </td>';
+						tr += '</tr>';
+
+				/* masukan ke list */
+				$(tr).prependTo(list);
+			}
+
+			$(this).val('');
+			$(this).removeClass("ui-autocomplete-loading");
+			return false;
+		}
+	});
+
+	/* fungsi ini untuk mengambil data ICD yg sudah tersimpan */
+	function loadExistingData() {
+		$.ajax({
+			url: '{RELPATH}/modules/patient',
+			data: {cmd: 'getDataIcd', regpid:{REGPID}, mdl:module}, /* myTask : ICD 9 CM di Laporan Operasi */
+			dataType: 'JSON',
+			success: function(d) {
+				if ( d.success ) {
+					var list = $('#savedIcd tbody');
+					$(list).html('');
+					$.each(d.data, function(k,v){
+						var trdata = '<tr id="rows-'+v.id+'">';
+								trdata+='<input type="hidden" id="icdid_db" value="'+v.id+'"/>';
+								trdata+='<input type="hidden" id="tsdid_db" value="0"/>';
+								trdata+='<input type="hidden" id="is_utama_db" value="'+v.is_utama+'"/>';
+								trdata+= '<td>'+v.nama+'</td>';
+								trdata+= '<td>'+v.is_utama+'</td>';
+
+                // if ( _FROM == 'soap' ) {
+                //   trdata+= '<td></td>';
+                // } else {
+                  trdata+= '<td><i class="fa fa-times fa-lg pointer text-danger" id="deleteICDSaved" rows-id="'+v.id+'" row-paid="'+v.paid+'"></i></td>';
+                // }
+
+								trdata+= '</tr>';
+						$(list).append(trdata);
+					});
+				} else {
+					$('#sec-savedIcd').addClass('hidden');
+				}
+			}
+		});
+	}
+
+	function insertToPatientIcd(el, insert=false) {
+
+		if ( $(el).length == 0 ) {
+			alert('Element ' +el+ ' tidak ada, pastikan initialize element sudah benar');
+			return false;
+		}
+
+		var list = $('#selectedIcd tbody tr');
+
+		/* value text untuk dimasukan ke SOAP */
+		var txt = '',
+			txt_utama = '',
+			txt_tambahan = '';
+
+		/* kalau ada data baru proses */
+		if ( list.length > 0 )
+		{
+			/* variable untuk dikirimkan ke temp_soap_data */
+			var icdids = [];
+			var utamas = {};
+
+			/* loop data */
+			$.each(list, function(){
+				var kode_nama 	= $(this).find('td:first').html().trim();
+				var is_utama 	= $(this).find('#is_utama').is(':checked');
+				var icdid 		= $(this).find('#icdid').val();
+
+				if ( is_utama )
+				{
+					txt += 'Utama : ' + kode_nama + '\n';
+					txt_utama += kode_nama + '\n';
+				}
+				else
+				{
+					txt += 'Tambahan : ' + kode_nama + '\n';
+					txt_tambahan += kode_nama + '\n';
+				}
+
+				icdids.push(icdid);
+				utamas[icdid] = is_utama ? 't' : 'f';
+			});
+
+			/* set value to el */
+			if ( '{from}' == 'ot_labor' )
+			{
+				var diagold = $.trim($(el).val()),
+					enterdata = diagold ? '\n' : '';
+
+				txt = diagold + enterdata + txt;
+				$(el).val(txt);
+			}
+			else if ( '{from}' == 'dokumen' )
+			{
+				var diagold = $.trim($(el).val()),
+					enterdata = diagold ? '\n' : '';
+
+				txt_utama = diagold + enterdata + txt_utama;
+				$(el).val(txt_utama);
+
+				var diagold = $.trim($('textarea[id=diagnosa_banding]').val()),
+					enterdata = diagold ? '\n' : '';
+
+				txt_tambahan = diagold + enterdata + txt_tambahan;
+				$('textarea[id=diagnosa_banding]').val(txt_tambahan);
+			}
+			else if ( '{from}' == 'new_dokumen' )
+			{
+				setDiag(txt_utama, txt_tambahan);
+			}
+			else if ( '{from}' == 'new_dokumen2' )
+			{
+				setDiag2('{idx}', txt, txt_tambahan);
+			}
+			else
+			{
+				$(el).html(txt);
+				$(el).text(txt);
+				$(el).val(txt);
+			}
+
+			if ( insert ) {
+				var data = {
+					cmd: 'apiSaveIcd', 
+					regpid: {REGPID},
+					id: icdids,
+					utama: utamas
+				};
+
+				$.get('{RELPATH}/modules/patient', data, function(d){
+					if ( d.success ) {
+						console.log(d.msg);
+					} else {
+						console.log(d.msg);
+						return false;
+					}
+				}, 'json');
+			}
+		} else {
+			$.bigBox({
+				title : "Data diagnosa / ICD kosong",
+				content : "Belum ada diagnosa yang dipilih, tekan tombol batal jika ingin membatalkan penginputan",
+				color : "#C46A69",
+				icon : "fa fa-warning shake animated"
+			});
+			return false;
+		}
+
+		$('#search_icd10').autocomplete('destroy');
+
+		if ('{from}' == 'ot_labor') closeModal('myModal2');
+		else if ('{from}' == 'new_dokumen2') closeModal();
+		else
+		{
+			closeModal();
+			$('#myModal .modal-dialog').removeAttr('style');
+			$('#myModal .modal-dialog').removeClass('modal-lg');
+			$('#myModal .modal-dialog').removeClass('modal-xl');
+		}
+	}
+
+	loadExistingData();
+</script>

@@ -1,0 +1,42 @@
+<!-- start cari_pasien_bpjs.html -->
+
+<script language="javascript">
+
+function update(hcid) {
+
+  popFullScreen('?mod=verifikasi_bpjs&cmd=update_room_applicare&hcid='+hcid);
+}
+
+</script>
+
+
+
+<h1>Update Data Ruangan Terbaru ke Applicares</h1>
+<div class="listing" style="width:60%; float:left">
+<table width="100%" border="1">
+  <thead>
+  <tr>
+    <th width="50">No</th>
+    <th>Kelas RS</th>
+    <th>Kelas Applicares BPJS</th>
+    <th>Update</th>
+  </tr>
+</thead>
+<tbody>
+		<!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+    <td>{VNO}</td>
+    <td>{VRS}</td>
+    <td>{VMAPPING}</td>
+    <td align="center">
+    <input type="button" name="button" value="Update Room !" id="buttonsRed" onclick="update({HCID})" /></td>
+  </tr>
+		<!-- END DYNAMIC BLOCK: row -->
+  </tbody>
+</table>
+</div>
+<p>&nbsp;</p>
+<p>&nbsp;</p>
+
+<p>&nbsp;</p>
+<!-- end cari_pasien_bpjs.html -->

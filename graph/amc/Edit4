@@ -1,0 +1,20 @@
+<!-- start crm.data_report_by_type.html -->
+<chart>
+	<series>
+	<!-- value xid="0">Xbox 360</value>
+	<value xid="1">PlayStation 3</value !-->
+		<!-- BEGIN DYNAMIC BLOCK: row -->		
+			<value xid="{NO}">{TYPE} {QTY}</value>
+		<!-- END DYNAMIC BLOCK: row -->   
+	</series>
+	<graphs>
+		<graph gid="0" color="#9FCD95" gradient_fill_colors="#FFFFFF, #9FCD95">
+		<!-- BEGIN DYNAMIC BLOCK: comment -->
+			<!-- value xid="0" description="Click for more info about Xbox 360" url="http://www.xbox360.com">10</value>
+			<value xid="1" description="Click for more info about PlayStation 3" url="http://www.playstation.com">599</value !-->
+			<value xid="{NO}" description="{DESCRIPTION}" url="{URL}">{QTY}</value>
+		<!-- END DYNAMIC BLOCK: comment -->  
+		</graph>
+	</graphs>
+</chart>
+<!-- end crm.data_report_by_type.html -->

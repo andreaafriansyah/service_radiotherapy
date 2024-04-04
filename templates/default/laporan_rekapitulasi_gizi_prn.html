@@ -1,0 +1,80 @@
+<!-- START: laporan_rekapitulasi_gizi_prn.html -->
+
+<style type="text/css">
+	table tr th { vertical-align: middle; }
+	h2 span { text-transform: uppercase; font-weight: bold; }	
+</style>
+
+<!-- BEGIN DYNAMIC BLOCK: XLSHIDE -->
+<div id="functions">
+    <ul>
+        <li><a href="#" onClick="window.print();">Print</a></li>
+        <li><a href="#" onClick="window.close();">Close</a></li>
+    </ul>
+</div>
+<!-- END DYNAMIC BLOCK: XLSHIDE -->
+
+<div id="previews">
+    <div id="lhd" style="margin-top: -5px;">
+        <div class="lgo" style="margin-bottom: 25px;"><img src="{RSLOGO}" style="height: 95px;"></div>
+        <div class="ttl" style="margin-left: 10px ; margin-top: 10px">
+            <span class="nme">{RSNAME}</span>
+            <span>{RSADDR}</span>
+            <span>Phone : {RSPHONE}, Fax : {RSFAX}</span>
+            <span>{RSCITY} - {RSPROV}</span>
+        </div>
+    </div>
+
+    <h2 class="bdr">
+        {TITLE}
+        <span>{TGL} : {VTG1} S/D {VTG2}</span>
+        <span>{ROOM} : {VROOM}</span>
+        <span>{JENIS} : {VJENIS}</span>
+    </h2>
+
+    <!-- BEGIN DYNAMIC BLOCK: detail -->
+    <table width="100%" class="bdr1 pad">
+    	<thead>
+			<tr>
+				<th width="5%">No</th>
+				<th width="5%">{ROOM}</th>
+				<th width="5%">{NO_RM}</th>
+				<th width="10%">{NAMA_PASIEN}</th>
+				<th width="10%">{JENIS_DIET}</th>
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row_detail -->
+			<tr>
+				<td align="center">{VNO}</td>
+				<td>{VROOM2}</td>
+				<td align="center">{VNO_RM}</td>
+				<td>{VNAMA_PASIEN}</td>
+				<td>{VJENIS_DIET}</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: row_detail -->
+		</tbody>
+	</table>
+	<!-- END DYNAMIC BLOCK: detail -->
+
+	<!-- BEGIN DYNAMIC BLOCK: rekap -->
+    <table width="100%" class="bdr1 pad">
+    	<thead>
+			<tr>
+				<th width="5%">{ROOM}</th>
+				<th width="10%">{JML_PAS_DIET}</th>
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row_rekap -->
+			<tr>
+				<td>{VROOM3}</td>
+				<td align="center">{VJML_PAS_DIET}</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: row_rekap -->
+		</tbody>
+	</table>
+	<!-- END DYNAMIC BLOCK: rekap -->
+</div>
+
+<!-- END: laporan_rekapitulasi_gizi_prn.html -->

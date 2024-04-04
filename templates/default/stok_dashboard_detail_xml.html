@@ -1,0 +1,34 @@
+<rows total_count='{TOTAL_COUNT}' pos='{POS_START}'>
+    <!-- BEGIN DYNAMIC BLOCK: head -->
+    <head>
+        <column id="no" type="ron" width="50" align="center" sort="int">No.</column>
+        <column id="kode_item" type="ro" width="100" align="center" sort="int">Kode Item</column>
+        <column id="nama_item" type="ro" width="250" align="left" sort="int">Nama Item</column>
+        <column id="satuan" type="ron" width="100" align="center" sort="int">Satuan</column>
+        <column id="min_stok" type="ron" width="100" align="center" sort="int">Min. Stok</column>
+        <column id="max_stok" type="ron" width="100" align="center" sort="int">Max. Stok</column>
+        <column id="stok" type="ron" width="100" align="center" sort="int">Sisa Stok</column>
+        <column id="supplier" type="ro" width="250" align="left" sort="int">Supplier</column>
+        <column id="tgl_pr" type="ro" width="150" align="center" sort="int" hidden="true">Tgl. PR</column>
+        <column id="tgl_po" type="ro" width="150" align="center" sort="int" hidden="true">Tgl. PO</column>
+        <settings>
+            <colwidth>px</colwidth>
+        </settings>
+        
+    </head>
+    <!-- END DYNAMIC BLOCK: head -->
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <row id="{id}">
+        <cell>{id}</cell>
+        <cell>{kode_brg}</cell>
+        <cell>{nama_brg}</cell>
+        <cell>{kode_satuan}</cell>
+        <cell>{stok_min}</cell>
+        <cell>{stok_max}</cell>
+        <cell>{sisa_stok}</cell>
+        <cell>{supplier}</cell>
+        <cell>{tgl_pr}</cell>
+        <cell>{tgl_po}</cell>
+    </row>
+    <!-- END DYNAMIC BLOCK: row -->
+</rows>

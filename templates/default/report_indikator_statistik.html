@@ -1,0 +1,238 @@
+<h1>Laporan Indikator dan Statistik Rumah Sakit Per Tahun</h1>
+
+<form method="post" action="?mod=report_pop&cmd=report_indikator_statistik" style="width: 20%; margin: 0 auto;">
+	<table width="100%" align="center">
+		<tr>
+			<td class="label">Tahun</td>
+			<td>{CB_TAHUN} <input type="submit" name="submit" value="TAMPIL"></td>
+		</tr>
+	</table>
+</form>
+<br>
+<div class="listing">
+	<table width="100%" style="text-align: center;">
+		<thead>
+			<tr>
+				<th>Keterangan</th>
+				<th>Januari</th>
+				<th>Februari</th>
+				<th>Maret</th>
+				<th>April</th>
+				<th>Mei</th>
+				<th>Juni</th>
+				<th>Juli</th>
+				<th>Agustus</th>
+				<th>September</th>
+				<th>Oktober</th>
+				<th>November</th>
+				<th>Desember</th>
+				<th>Jumlah</th>
+			</tr>
+		</thead>
+		<tbody>
+			<tr>
+				<td>BOR</td>
+				<td align="center">{vBln1}</td>
+				<td align="center">{vBln2}</td>
+				<td align="center">{vBln3}</td>
+				<td align="center">{vBln4}</td>
+				<td align="center">{vBln5}</td>
+				<td align="center">{vBln6}</td>
+				<td align="center">{vBln7}</td>
+				<td align="center">{vBln8}</td>
+				<td align="center">{vBln9}</td>
+				<td align="center">{vBln10}</td>
+				<td align="center">{vBln11}</td>
+				<td align="center">{vBln12}</td>
+				<td align="center">{jum_total}</td>
+			</tr>
+
+			<tr>
+				<td>JP</td>
+				<td align="center">{vBln1jp}</td>
+				<td align="center">{vBln2jp}</td>
+				<td align="center">{vBln3jp}</td>
+				<td align="center">{vBln4jp}</td>
+				<td align="center">{vBln5jp}</td>
+				<td align="center">{vBln6jp}</td>
+				<td align="center">{vBln7jp}</td>
+				<td align="center">{vBln8jp}</td>
+				<td align="center">{vBln9jp}</td>
+				<td align="center">{vBln10jp}</td>
+				<td align="center">{vBln11jp}</td>
+				<td align="center">{vBln12jp}</td>
+				<td align="center">{jum_totaljp}</td>
+			</tr>
+
+			<tr>
+				<td>A LOS</td>
+				<td align="center">{vBln1l}</td>
+				<td align="center">{vBln2l}</td>
+				<td align="center">{vBln3l}</td>
+				<td align="center">{vBln4l}</td>
+				<td align="center">{vBln5l}</td>
+				<td align="center">{vBln6l}</td>
+				<td align="center">{vBln7l}</td>
+				<td align="center">{vBln8l}</td>
+				<td align="center">{vBln9l}</td>
+				<td align="center">{vBln10l}</td>
+				<td align="center">{vBln11l}</td>
+				<td align="center">{vBln12l}</td>
+				<td align="center">{jum_totall}</td>
+			</tr>
+
+			<tr>
+				<td>BTO</td>
+				<td align="center">{vBln1b}</td>
+				<td align="center">{vBln2b}</td>
+				<td align="center">{vBln3b}</td>
+				<td align="center">{vBln4b}</td>
+				<td align="center">{vBln5b}</td>
+				<td align="center">{vBln6b}</td>
+				<td align="center">{vBln7b}</td>
+				<td align="center">{vBln8b}</td>
+				<td align="center">{vBln9b}</td>
+				<td align="center">{vBln10b}</td>
+				<td align="center">{vBln11b}</td>
+				<td align="center">{vBln12b}</td>
+				<td align="center">{jum_totalb}</td>
+			</tr>
+
+			<tr>
+				<td>TOI</td>
+				<td align="center">{vBln1t}</td>
+				<td align="center">{vBln2t}</td>
+				<td align="center">{vBln3t}</td>
+				<td align="center">{vBln4t}</td>
+				<td align="center">{vBln5t}</td>
+				<td align="center">{vBln6t}</td>
+				<td align="center">{vBln7t}</td>
+				<td align="center">{vBln8t}</td>
+				<td align="center">{vBln9t}</td>
+				<td align="center">{vBln10t}</td>
+				<td align="center">{vBln11t}</td>
+				<td align="center">{vBln12t}</td>
+				<td align="center">{jum_totalt}</td>
+			</tr>
+
+			<tr>
+				<td>JPK</td>
+				<td align="center">{vBln1j}</td>
+				<td align="center">{vBln2j}</td>
+				<td align="center">{vBln3j}</td>
+				<td align="center">{vBln4j}</td>
+				<td align="center">{vBln5j}</td>
+				<td align="center">{vBln6j}</td>
+				<td align="center">{vBln7j}</td>
+				<td align="center">{vBln8j}</td>
+				<td align="center">{vBln9j}</td>
+				<td align="center">{vBln10j}</td>
+				<td align="center">{vBln11j}</td>
+				<td align="center">{vBln12j}</td>
+				<td align="center">{jum_totalj}</td>
+			</tr>
+
+			<tr>
+				<td>JHR</td>
+				<td align="center">{vBln1jh}</td>
+				<td align="center">{vBln2jh}</td>
+				<td align="center">{vBln3jh}</td>
+				<td align="center">{vBln4jh}</td>
+				<td align="center">{vBln5jh}</td>
+				<td align="center">{vBln6jh}</td>
+				<td align="center">{vBln7jh}</td>
+				<td align="center">{vBln8jh}</td>
+				<td align="center">{vBln9jh}</td>
+				<td align="center">{vBln10jh}</td>
+				<td align="center">{vBln11jh}</td>
+				<td align="center">{vBln12jh}</td>
+				<td align="center">{jum_totaljh}</td>
+			</tr>
+
+			<tr>
+				<td>JPM</td>
+				<td align="center">{vBln1jpm}</td>
+				<td align="center">{vBln2jpm}</td>
+				<td align="center">{vBln3jpm}</td>
+				<td align="center">{vBln4jpm}</td>
+				<td align="center">{vBln5jpm}</td>
+				<td align="center">{vBln6jpm}</td>
+				<td align="center">{vBln7jpm}</td>
+				<td align="center">{vBln8jpm}</td>
+				<td align="center">{vBln9jpm}</td>
+				<td align="center">{vBln10jpm}</td>
+				<td align="center">{vBln11jpm}</td>
+				<td align="center">{vBln12jpm}</td>
+				<td align="center">{jum_totaljpm}</td>
+			</tr>
+
+			<tr>
+				<td>M < 48 J</td>
+				<td align="center">{vBln1mk}</td>
+				<td align="center">{vBln2mk}</td>
+				<td align="center">{vBln3mk}</td>
+				<td align="center">{vBln4mk}</td>
+				<td align="center">{vBln5mk}</td>
+				<td align="center">{vBln6mk}</td>
+				<td align="center">{vBln7mk}</td>
+				<td align="center">{vBln8mk}</td>
+				<td align="center">{vBln9mk}</td>
+				<td align="center">{vBln10mk}</td>
+				<td align="center">{vBln11mk}</td>
+				<td align="center">{vBln12mk}</td>
+				<td align="center">{jum_totalmk}</td>
+			</tr>
+
+			<tr>
+				<td>M > 48 J</td>
+				<td align="center">{vBln1ml}</td>
+				<td align="center">{vBln2ml}</td>
+				<td align="center">{vBln3ml}</td>
+				<td align="center">{vBln4ml}</td>
+				<td align="center">{vBln5ml}</td>
+				<td align="center">{vBln6ml}</td>
+				<td align="center">{vBln7ml}</td>
+				<td align="center">{vBln8ml}</td>
+				<td align="center">{vBln9ml}</td>
+				<td align="center">{vBln10ml}</td>
+				<td align="center">{vBln11ml}</td>
+				<td align="center">{vBln12ml}</td>
+				<td align="center">{jum_totalml}</td>
+			</tr>
+
+			<tr>
+				<td>NDR</td>
+				<td align="center">{vBln1n}</td>
+				<td align="center">{vBln2n}</td>
+				<td align="center">{vBln3n}</td>
+				<td align="center">{vBln4n}</td>
+				<td align="center">{vBln5n}</td>
+				<td align="center">{vBln6n}</td>
+				<td align="center">{vBln7n}</td>
+				<td align="center">{vBln8n}</td>
+				<td align="center">{vBln9n}</td>
+				<td align="center">{vBln10n}</td>
+				<td align="center">{vBln11n}</td>
+				<td align="center">{vBln12n}</td>
+				<td align="center">{jum_totaln}</td>
+			</tr>
+
+			<tr>
+				<td>GDR</td>
+				<td align="center">{vBln1g}</td>
+				<td align="center">{vBln2g}</td>
+				<td align="center">{vBln3g}</td>
+				<td align="center">{vBln4g}</td>
+				<td align="center">{vBln5g}</td>
+				<td align="center">{vBln6g}</td>
+				<td align="center">{vBln7g}</td>
+				<td align="center">{vBln8g}</td>
+				<td align="center">{vBln9g}</td>
+				<td align="center">{vBln10g}</td>
+				<td align="center">{vBln11g}</td>
+				<td align="center">{vBln12g}</td>
+				<td align="center">{jum_totalg}</td>
+			</tr>
+		</tbody>
+	</table>
+</div>

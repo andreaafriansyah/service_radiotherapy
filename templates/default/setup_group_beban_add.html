@@ -1,0 +1,69 @@
+<!-- START: setup_group_beban.html -->
+
+<script type="text/javascript">
+	function cek_angka (e) {
+	    var ank = e.charCode ? e.charCode : e.keyCode;
+
+	    if (ank != 8 && ank != 46 && (!ank >= 37 || !ank <= 40)) {        
+	        if (ank < 48 || ank > 57) 
+	            return false;
+	    }
+	}
+
+	$(document).ready(function() {
+		showHeader();
+	});
+
+	function showHeader () {
+		var is_header = document.getElementById('is_header');
+		var tr_parent = document.getElementById('tr_parent');
+
+		if (is_header.value == 'f')
+			tr_parent.style.display = '';
+		else
+			tr_parent.style.display = 'none';
+	}
+
+	function doAdmit () {
+		var is_header = document.getElementById('is_header').value;
+
+		if (is_header == 'f')
+			if (!checkBlank(frm.parent_gbplid)) return false;
+
+		if (!checkBlank(frm.groupname)) return false;
+		if (!checkBlank(frm.urutan)) return false;
+
+		if (confirm('Proses Data ? '))
+            frm.submit();
+
+        return false;
+	}
+</script>
+
+<h1>{TITLE}</h1>
+
+<form name="frm" id="frm" method="POST" action="?mod=accounting&cmd=setup_group_beban_add&gbplid={VGBPLID}&act=yes&{SID}" class="centered" style="width: 500px;">
+	<table width="100%">
+		<tr>
+			<td class="label">{TYPE_GROUP}</td>
+			<td>{CBTYPE_GROUP}</td>
+		</tr>
+		<tr id="tr_parent">
+			<td class="label">{HDR_GROUP}</td>
+			<td>{CBHDR_GROUP}</td>
+		</tr>
+		<tr>
+			<td class="label" width="10%">{GRP_NAME}</td>
+			<td width="20%"><input type="text" name="groupname" id="groupname" value="{VGRP_NAME}" style="width: 75%;"></td>
+		</tr>
+		<tr>
+			<td class="label">{URUT}</td>
+			<td><input type="text" name="urutan" id="urutan" value="{VURUT}" onkeypress="return cek_angka(event);" style="width: 50%;"></td>
+		</tr>
+	</table>
+
+  	<input type="button" name="save" id="save" value="{SAVE}" onclick="doAdmit();" />&nbsp;
+  	<input type="button" name="close" id="close" value="{CLOSE}" onclick="window.close();" />
+</form>
+
+<!-- END: setup_group_beban.html -->

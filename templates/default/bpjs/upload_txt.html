@@ -1,0 +1,45 @@
+<!-- start upload_payment_ar.html -->
+<h1>Upload File TXT dari NCC</h1>
+
+<script>
+
+function upload_cek()
+{
+  obj1 = document.getElementById('frm');
+  
+  if (!checkBlank(MWJ_findObj('keterangan'))) return false;
+  
+  if (document.getElementById('file').value == "")
+  {
+    alert("Please fill file to upload");
+    return false;
+  }
+  
+  obj1.submit();
+}
+
+function download()
+{
+	window.location.replace('?mod=report_company_bill_noheader&cmd=act_download_payment_ar&{SID}');
+}
+
+</script>
+
+<form name="frm" id="frm" method="post" enctype="multipart/form-data" action="?mod=inacbg_nh&cmd=save_upload_txt&{SID}">
+<table width="100%">
+	<tr>
+	  <td width="200" class="label">Keterangan</td>
+	  <td><input type="text" value="" name="keterangan" id="keterangan" style="width:100%" /></td>
+    </tr>
+	<tr>
+    	<td class="label">File</td>
+    	<td><input id="file" name="file" type="file" size="40" > 
+    	  (*.txt)</td>
+	</tr>
+</table>
+<br>
+  <input type="button" name="Button" value="Upload"  onClick="upload_cek();"> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+</form>
+
+
+<!-- end upload_payment_ar.html -->

@@ -1,0 +1,31 @@
+<!--start - itss_location_add.html-->
+
+<h1>{TITLE}</h1>
+
+<form name="frm" action="?mod=input_extra_app_noheader&cmd=location_act&lid={LID}&{SID}" method="post">
+<table width="100%">
+    <tr>
+        <td class="label">{Location}</td>
+        <td><input type="text" name="name" value="{VLOCATION}" style="width:100%;" /></td>
+    </tr>    
+    <tr>
+        <td class="label">{Description}</td>
+        <td><textarea name="description" cols="50" rows="4">{VDESCRIPTION}</textarea></td>
+    </tr>    
+    <tr>
+        <td class="label">{Floor}</td>
+        <td><input type="text" name="floor" value="{VFLOOR}" /></td>
+    </tr>    
+    <tr>
+        <td class="label">Active</td>
+        <td valign="middle">
+        <label><input name="is_active" type="radio" value="true" {CHKACTIVE} /> Yes</label> &nbsp;&nbsp;&nbsp;
+        <label><input name="is_active" type="radio" value="false" {CHKNOTACTIVE} /> No</label>
+        </td>
+    </tr>    
+</table>
+<input name="{Simpan}" type="submit" value="{Simpan}" />
+<input name="{Tutup}" type="button" value="{Tutup}" onclick="window.close();" />
+</form>
+
+<!--end - itss_location_add.html-->

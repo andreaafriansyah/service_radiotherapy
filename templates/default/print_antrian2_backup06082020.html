@@ -1,0 +1,126 @@
+<!-- start print_antrian -->
+<style media="print">
+    body { margin: 0 -.2cm; margin-top: -1.4cm; }
+</style>
+<script type="text/javascript">
+function printPageFirst() 
+{   
+    document.getElementById('divButtons').style.display='none';
+    window.print();
+    document.getElementById('divButtons').style.display='';
+    window.close();
+}
+
+function prosesPrint() {
+	if ('{IS_AUTO_PRINT}' == 't') {
+		//automatis print
+		PrintAntrian();
+	} else {
+		//manual print
+		printPageFirst();
+	}
+}
+</script>
+<body onload="prosesPrint()">
+
+	<div id="functions">
+	 	<ul>
+	 		<li><a href="#" onclick="JavaScript:window.print();">Print</a></li>
+	 		<li><a href="#" onclick="JavaScript:window.close();">Close</a></li>
+	 	</ul>
+	</div>
+
+	<div id="previews" style="width: 7cm;margin-left: 15px;">
+
+
+        <div id="ftr" class="tp1" style="border: 1px solid #000">
+        	<div class="wpr">
+
+		        <div id="lhd" style="padding: 0px 0; margin: 0; text-align: center;display: ;">
+		        	<div class="lgo"><img src="images/logoRSDH.png" alt="" style="width: 70px;height: 70px;"></div>
+		        </div>
+		        <h3 class="ctr">
+		        	{VNAMA}
+		        	<span style="font-size: 1em">{VNORM}</span>
+		        	<span style="font-size: 1em">PENJAMIN : {FIRM}</span>
+		        	<span style="font-size: 0.9em"><strong>REG# {NOREG} - {V_REG}</strong></span>
+		        </h3>
+		        <h3 class="ctr">
+		        	<strong style="font-size: 1em">{KLINIK}</strong>
+		        	<span style="font-size: 1em">{DR}</span>
+		        </h3>
+		        <h1 class="ctr">
+		        	<span style="font-size: 0.7em">NOMOR ANTRIAN</span>
+		        	<strong style="font-size: 4em;">{ANTRIAN}</strong>
+		        </h1>
+		        <h4 class="ctr" style="font-size: 1.3em">
+		        	SILAHKAN MENUNGGU PANGGILAN
+		        	<!-- <span>{RUANG} - Lantai {LANTAI}</span> -->
+		        	<strong>LEMBAR UNTUK PASIEN</strong>
+		        </h4>
+
+        	</div>
+        </div>        
+
+	</div>
+
+</body>
+<script>
+	
+	function PrintAntrian()
+	{
+		//return false;
+		<!-- alert('test');return false; -->
+		 //var myprinter = '\\\\192.168.1.210\\\printAntrian';
+		 //var myprinter = 'doPDF v6';
+		 //var myprinter = 'EPSON TM-U220 Receipt';
+		 //var myprinter = '\\\\192.168.0.181\\\PrintAntrian';
+		 var myprinter = '\\\\{VIP_PRINTER}\\\{VNAMA_PRINTER}';	
+	   
+	   jsPrintSetup.setPrinter(myprinter);
+	   
+	   //alert(jsPrintSetup.setPrinter(myprinter)); return false;
+	   
+	   // set portrait orientation
+		 jsPrintSetup.setOption('orientation', jsPrintSetup.kPortraitOrientation);
+	   
+		 // set top margins in millimeters
+	   jsPrintSetup.setOption('marginTop', 0);
+	   jsPrintSetup.setOption('marginBottom', 0);
+	   jsPrintSetup.setOption('marginLeft', 0);
+	   jsPrintSetup.setOption('marginRight', 0);
+	   
+		 // Set paper size
+		 jsPrintSetup.setOption('paperHeight', 20); // untuk setting size ukuran label
+		 // jsPrintSetup.setOption('paperWidth', 90);
+		 jsPrintSetup.kPaperSizeMillimeters;
+       
+	   // set page header
+	   jsPrintSetup.setOption('headerStrLeft', '');
+	   jsPrintSetup.setOption('headerStrCenter', '');
+	   jsPrintSetup.setOption('headerStrRight', '');
+	   
+	   // set empty page footer
+	   jsPrintSetup.setOption('footerStrLeft', '');
+	   jsPrintSetup.setOption('footerStrCenter', '');
+	   jsPrintSetup.setOption('footerStrRight', '');
+		 
+		 
+	   //jsPrintSetup.clearSilentPrint();	   
+		 //Suppress print dialog
+		 //jsPrintSetup.setSilentPrint(true);/** Set silent printing */
+		 // Do Print      
+		 //jsPrintSetup.print();
+		 
+		 //jsPrintSetup.setSilentPrint(false);/** Set silent printing */
+		 
+		 jsPrintSetup.clearSilentPrint();
+		 jsPrintSetup.setOption('printSilent', 1);
+		 jsPrintSetup.print();
+	   
+	   //window.close();
+    }
+
+</script>
+<!-- end print_antrian -->
+

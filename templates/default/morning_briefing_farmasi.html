@@ -1,0 +1,78 @@
+<!-- start morning_briefing_farmasi.html -->
+<script type="text/javascript">
+	function do_preview() {
+		var tgl = frm.tgl.value;
+		var shift = frm.shift.value;
+		NewWindow('printnew.php?mod=farmasi_report_apotek_nh&cmd=report_morning_briefing&is_print=t&tgl='+tgl+'&shift='+shift+'&{SID}','print_report_morning_breafing_farm',800,700,'yes');
+	}	
+</script>
+
+<div class="general-container">
+
+	<form name="frm" method="post" action="?mod=farmasi_report_apotek&cmd=report_morning_briefing&{SID}" class="forms">
+		<header>{TITLE}</header>
+		<div class="padding-10 form-bg">
+			<fieldset class="sxt">
+				<div>
+					<label class="float-fix">Tanggal</label>
+					<input class="float" style="width: 50%;" id="tgl" type="text" value="{VTGL}" readonly="readonly" maxlength="10" size="8" name="tgl" />
+					<span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl', 'dd-mm-y')"></span>
+				</div>
+			</fieldset>
+			<fieldset class="fth">
+				<div>
+					<label>Shift</label>
+					{CB_SHIFT}
+				</div>
+			</fieldset>
+		</div>
+		<footer>
+			<div class="left">
+				<input class="btn btn-default" type="button" name="btn_preview" id="btn_preview" value="Print Preview" onClick="do_preview();" >
+			</div>
+			<input class="btn btn-primary" type="submit" name="btn_submit" id="btn_submit" value="Tampil" />
+		</footer>
+	</form>
+
+	<table  width="100%" class="typ1 strp">
+		<thead align="center" class="multi-header"> 
+			<tr>
+				<th width="3%" rowspan="2">NO</th>
+				<th rowspan="2">Departement</th>
+				<th width="30%" align="center" colspan="3">Resep Masuk</th>
+				<th width="10%" rowspan="2">Subtotal</th>
+				<th width="27%" rowspan="2">Keterangan</th>
+			</tr>
+			<tr>
+				<th width="10%">UMUM</th>
+				<th width="10%">KONTRAKTOR</th>
+				<th width="10%">JKN</th>
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr>
+				<td>{VNO}</td>
+				<td nowrap="nowrap">{VDEPARTEMENT}</td>
+				<td align="right">{VUMUM}</td>
+				<td align="right">{VKONTRAKTOR}</td>
+				<td align="right">{JKN}</td>
+				<td align="right">{SUBTOTAL}</td>
+				<td>&nbsp;</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+		<tfoot>
+			<tr style="font-weight:bold">
+				<td align="center" colspan="2" >TOTAL</td>
+				<td align="right">{TOTAL_UMUM}</td>
+				<td align="right">{TOTAL_KONTRAKTOR}</td>
+				<td align="right">{TOTAL_JKN}</td>
+				<td align="right">{TOTAL}</td>
+				<td>&nbsp;</td>
+			</tr>
+		</tfoot>
+	</table>
+
+</div>
+<!-- end  morning_briefing_farmasi.html-->

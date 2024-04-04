@@ -1,0 +1,46 @@
+<!--start paket_tarif.html-->
+<div class="popwrap">
+    <div class="popcontent">
+
+        <form class="forms clear" id="form1" name="form1" method="post" action="?mod=paket_rawat_add&cmd=act_paket_tarif&{SID}">
+            <header>TARIF PAKET : {NAMAPAKET}</header>
+            <div class="padding-10 form-bg">
+                <fieldset>
+                    <div>
+                        <label>{FIRM GROUP}</label>
+                        {CMBFG}
+                    </div>
+                </fieldset>
+            </div>
+            <table width="100%" class="typ1">
+                <thead>
+                    <tr>
+                        <th>{NAMA_CLASS}</th>
+                        <th>{HARGA}</th>
+                        <th {DISPASKES}>{SKB}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- BEGIN DYNAMIC BLOCK: row -->
+                    <tr>
+                        <td align="center">{VNAMA_CLASS}
+                        <input type="hidden" name="hcid[]" value="{VHCID}" /></td>
+                        <td align="center" width="40%">
+                        <input class="textbox" type="text" name="tarif[]" value="{VTARIF}" size="17" readonly/></td>
+                        <td align="center" {DISPASKES}><input class="textbox" type="text" name="skb[]" value="{VSKB}" size="17" /></td>
+                    </tr>
+                    <!-- END DYNAMIC BLOCK: row -->
+                </tbody>
+            </table>
+            <footer>
+                <div class="left">
+                    <input class="btn btn-default" type="button" class="buttons" name="cancel" value="Batal" onclick="window.close();" />
+                </div>
+                <input type="hidden" name="prid" value="{VPRID}">   
+                <!-- <input class="btn btn-primary" type="submit" class="buttons" name="add" value="Simpan" /> -->
+            </footer>
+        </form>
+
+    </div>
+</div>
+<!--end paket_tarif.html-->

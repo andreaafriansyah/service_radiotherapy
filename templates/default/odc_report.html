@@ -1,0 +1,88 @@
+<!-- start odc_report.html --> 
+<div class="general-container">
+
+    <FORM METHOD="POST" action="?mod=odc_report&cmd=odc_report" name="frm" id="frm" class="forms">
+        <header>{JUDUL}</header>
+        <div class="padding-10 form-bg">
+            <fieldset class="fth">
+                <div>
+                    <label class="float-fix">{Periode}</label>
+                    <input type="text" class="float" style="width: 30%;" name="tgl1" id="tgl1" size="20" maxlength="10" readonly="readonly" value="{tgl1}" /> 
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+                    <span class="float text append" style="border-right: none;">-</span>
+                    <input type="text" class="float" style="width: 30%;" name="tgl2" id="tgl2" size="20" maxlength="10" readonly="readonly" value="{tgl2}" /> 
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl2', 'dd-mm-y')"></span>
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <div class="left">
+                <!--{SAVE_TO_EXCEL}-->
+                <input name="tutup_button" class="btn btn-default" type="button" value=" {Tutup} " onClick="window.close();" />
+            </div>
+            <input name="tampil_button" class="btn btn-primary" type="submit" value=" {Tampil} " />
+        </footer>
+    </FORM>
+
+    <table width="100%" class="typ1 strp">
+        <thead>
+            <tr align="center">
+                <th width="8%" height="24">
+                    No
+                </th>
+                <th width="10%">
+                    {MRN} 
+                </th>
+                <th width="27%">
+                    {NAMA}
+                </th>
+                <th width="20%">
+                    {REGDATE}
+                </th>
+                <th width="19%" align="center">
+                    {DOKTER}
+                </th>
+                <th width="19%" align="center">
+                    {DIAGNOSA}
+                </th>
+                <th width="16%">
+                    {GUARANTOR}
+                </th>
+            </tr>
+        </thead>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <tr>
+            <td>
+                {VNO}
+            </td>
+            <td>
+                {VMRN}
+            </td>
+            <td>
+                {VNAMA}
+            </td>
+            <td>
+                {VREGDATE}
+            </td>
+            <td align="left">
+                {VDOKTER}
+            </td>
+            <td align="left">
+                {VDIAGNOSA}        
+            </td>
+            <td>
+                {VGUARANTOR}
+            </td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+        <tfoot>
+            <tr>
+                <td colspan="7" class="paging">{PREVNEXT}</td>
+            </tr>
+        </tfoot>
+    </table>
+
+
+</div>
+  
+<!-- End odc_report.html -->

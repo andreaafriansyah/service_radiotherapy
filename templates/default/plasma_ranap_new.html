@@ -1,0 +1,355 @@
+<!-- START templates/default/plasma_ranap_new.html -->
+
+<style>
+	body, html { 
+		background: #0C043F;
+		background-size: cover;
+		height: 100%; 
+		font-size: 12px;
+	}
+	.kiosk-header {
+		background: 
+			linear-gradient(135deg, #ffffff 21px, #f0f1f2 22px, #f0f1f2 24px, transparent 24px, transparent 67px, #f0f1f2 67px, #f0f1f2 69px, transparent 69px), 
+			linear-gradient(225deg, #ffffff 21px, #f0f1f2 22px, #f0f1f2 24px, transparent 24px, transparent 67px, #f0f1f2 67px, #f0f1f2 69px, transparent 69px)0 64px;
+		background-color: #ffffff;
+		background-size: 64px 128px;
+	}
+	.kiosk-content .display-left {
+		background-color: #fff;
+	}
+
+	#content-container {
+		color: #fff;
+		overflow-y: hidden;
+		font-family: aria;
+		text-shadow: 1px 1px 5px #000;
+	}
+
+	.hcid-container {
+		border: 3px solid #595959;
+		box-sizing: border-box;
+		border-radius: 4px;
+		margin-bottom: 12px;
+	}
+
+	.hcid .head-hcid {
+		height: 40px;
+		background: #036ca3;
+		padding: 10px;
+	}
+	.hcid .head-hcid p {
+		text-transform: uppercase;
+		font-weight: bold;
+		font-size: 24px;
+		color: #FFF;
+		vertical-align: middle;
+	}
+
+	.class-name {
+		/*text-align: center;*/
+		/*background-color: #007980;*/
+		padding: 8px;
+		/*font-size: 4em;*/
+		font-weight: bold;
+	}
+
+	.hcid .content-hcid.head-hrid {
+		padding: 10px 10px 0px;
+	}
+	.hcid .content-hcid:not(.head-hrid) {
+		/*height: 500px;*/
+		padding: 10px;
+	}
+
+	.hcid .content-hcid .isi {
+		height: 35px;
+		display: flex;
+		justify-content: center;
+		align-items: center;
+	}
+	.hcid .content-hcid .isi.odd {
+		background-color: #e1f4fe;
+	}
+	.hcid .content-hcid .isi.even {
+		background-color: #fff;
+	}
+	.hcid .content-hcid .isi_head {
+		background: #036ca3;
+	}
+	.hcid .content-hcid .isi_head p {
+		color: #FFF;
+		text-shadow: 1px 1px 5px #000;
+	}
+	.hcid .content-hcid p {
+		text-transform: uppercase;
+		font-weight: bold;
+		font-size: 18px;
+		color: #000;
+		text-shadow: 1px 1px 5px #CCC;
+		vertical-align: middle;
+	}
+
+	.hrid-header {
+		background-color: #0394a3;
+		padding: 8px;
+		font-size: 2em;
+		display: flex;
+	}
+
+	.hrid-row {
+		color: #000;
+		padding: 8px;
+		font-size: 2em;
+		display: flex;
+		font-weight: 500;
+		text-shadow: 1px 1px 5px #CCC;
+	}
+
+	.hrid-row.even {
+		background-color: #f4feff;
+	}
+	.hrid-row.odd {
+		background-color: #e1fcfe;
+	}
+
+	.room-name {
+		width: 47.5%;
+		padding-left: 20px;
+		box-sizing: border-box;
+	}
+	.total-bed {
+		width: 17.5%;
+		text-align: center;
+	}
+	.fill-bed {
+		width: 17.5%;
+		text-align: center;
+	}
+	.avail-bed {
+		width: 17.5%;
+		text-align: center;
+	}
+
+
+	.fl {float: left;}
+	.fr {float: right;}
+	.center {text-align: center;}
+
+</style>
+
+<script type="text/javascript" src="assets/scripts/jquery.sound.js"></script>
+<script type="text/javascript" src="assets/antrian/script/soundmanager2-nodebug-jsmin.js"></script>
+<script type="text/javascript" src="assets/antrian/script/terbilang.js"></script>
+
+<script type="text/javascript">
+function jam() {
+	var e = document.getElementById('jam'),
+	d = new Date(), h, m, s;
+	h = d.getHours();
+	m = d.getMinutes();
+	s = d.getSeconds();
+
+	e.innerHTML = h +':'+ m +':'+ s;
+
+	setTimeout('jam()', 1000);
+}
+
+function getDataPlasmaRanap() {
+	$.ajax({
+		url: 'index.php?mod=plasma_antrian&cmd=plasma_ranap_new_data',
+		data: { hnsid: '{hnsid}' }, 
+		method: 'get',
+		success: function (res) {
+			data = JSON.parse(res);
+			if (!data) return false;
+			// data = data.slice(0, 20);
+			data.forEach(function (room, i) {
+				let swiperSlide = $(`#hcid-${room.hcid}`);
+				if (swiperSlide.length === 0) {
+					swiperSlide = $('#hcid-0.swiper-slide').clone();
+					swiperSlide.attr('id', `hcid-${room.hcid}`);
+					swiperSlide.attr('data-hcid', room.hcid);
+					let hcidLabel = swiperSlide.find(`#label-hcid-0`);
+					hcidLabel.attr('id', `label-id-${room.hcid}`).html(room.class_name);
+					let hcidContent = swiperSlide.find(`#content-hcid-0`);
+					hcidContent.attr('id', `content-hcid-${room.hcid}`);
+
+					$(`#content-container`).append(swiperSlide);
+				}
+
+				let hrid = $(`#hrid-0`).clone();
+				hrid.attr('id', `hrid-${room.hrid}`)
+				hrid.find('.room-name p').html(`${room.hrid} - ${room.room_prefix}`);
+				hrid.find('.total-bed p').html(room.total_bed);
+				hrid.find('.fill-bed p').html(room.bed_terisi);
+				hrid.find('.avail-bed p').html(room.bed_kosong);
+
+				if (swiperSlide.find(`#hrid-0`).length > 0) swiperSlide.find(`#hrid-0`).remove();
+				swiperSlide.find('.list-hrid').append(hrid);
+
+			});
+
+			let height = $(`.kiosk-content`).outerHeight();
+			$(`#content-container`).css('height', height);
+
+			animateContent();
+			animateContentRunner();
+		},
+	});
+
+}
+
+function animateContent() {
+	let scrollTarget = $(`#content-container`);
+	let childLength = $('.isi-content').length;
+	let delay = childLength * 1000;
+	scrollTarget.scrollTop(0);
+	scrollTarget.animate({
+		scrollTop: scrollTarget.get(0).scrollHeight,
+	}, delay);
+}
+
+function animateContentRunner(){
+	let scrollTarget = $(`#content-container`);
+	if (scrollTarget.get(0).scrollHeight === scrollTarget.scrollTop() + scrollTarget.height()) {
+		scrollTarget.stop();
+		animateContent();
+	}
+	setTimeout(function(){
+		animateContentRunner();
+	}, 2000);
+}
+
+function initSocket() {
+	const NODE_URL = "{ipnodejs}";
+	const initSocket = () => {
+	const socket = io(NODE_URL)
+		socket.on('connect_error', err => {
+			alert('Gagal menghubungkan ke socket.')
+		})
+		return socket
+	}
+
+	const socket = initSocket();
+
+	socket.on('ranap.update-dashboard', function(data){
+		if (data.mode === 'update-hrid') {
+			let hrid = $(`#hrid-${data.hrid}`);
+			hrid.find('.room-name p').html(data.room_name);
+			hrid.find('.total-bed p').html(data.total_bed);
+			hrid.find('.fill-bed p').html(data.bed_terisi);
+			hrid.find('.avail-bed p').html(data.bed_kosong);
+		} else {
+			window.location.reload();
+		}
+		console.log(data);
+	});
+}
+
+$(document).ready(function () {
+	jam();
+								
+	$('body').layout({
+	  center__paneSelector: ".kiosk-container"
+	});
+	
+	$('.kiosk-container').layout({
+		  center__paneSelector: ".kiosk-content"
+		, north__paneSelector: ".kiosk-header"
+		, north__size: 110
+		, north__spacing_open: 0
+		, south__paneSelector: ".kiosk-footer"
+		, south__size: 50
+		, south__spacing_open: 0
+	});
+	
+	$('.kiosk-content').layout({
+		  center__paneSelector: ".display-left"
+		, east__spacing_open: 0
+	});
+
+	// for (var i = 2; i <= 2; i++) {
+	// 	let hcidContent = $('#hcid-1').clone();
+	// 	hcidContent.attr('id', `hcid-${i}`);
+	// 	hcidContent.find('.class-name').html(`VIP ${i}`);
+	// 	$('#content-container').append(hcidContent);
+	// }
+
+	getDataPlasmaRanap();
+
+	initSocket();
+
+});
+</script>
+
+<div class="kiosk-container">
+
+	<div class="kiosk-header">
+
+		<div style="font-family: arial; color: #036ca3" class="apptitle">
+			{RSNAME}
+		</div>
+
+		<div style="color: #dc0062;margin-left: 80px; font-size: 32px;" class="appslogan">
+			<div style="color: #dc0062;margin-top: -20px; font-size: 32px;font-family: 'Circular Std Bold'; text-shadow: 0 0 2px rgba(0, 0, 0, 0.8);" align="center">
+				{nama_plasma}
+				<p id="jam"></p>
+			</div>
+		</div>
+
+		<div class="appdeveloper">
+			<font color="#036ca3">tera</font><span>Medik</span>
+			<span style="color: black" class="appdesc">HOSPITAL INFORMATION SYSTEM</span>
+		</div>
+
+	</div>
+
+	<div class="kiosk-content">
+		
+		<div class="display-left">
+
+			<div id="content-container"></div>
+
+		</div>
+
+	</div>
+
+	<div style="background-color: #036ca3" class="kiosk-footer">
+		<marquee>{VRTEXT}</marquee>
+	</div>
+
+</div>
+
+<div id="sample-container" style="display: none;">
+
+	<div class="swiper-slide" id="hcid-0" data-hcid="0">
+		<div class="hcid">
+			<div class="head-hcid">
+				<div class="center class-name"><p id="label-hcid-0">{class_name}</p></div>
+			</div>
+
+			<div class="content-hcid head-hrid">
+				<div class="isi isi_head">
+					<div class="fl center room-name"><p>{{NAMA RUANG}}</p></div>
+					<div class="fl center total-bed"><p>{{Total Bed}}</p></div>
+					<div class="fl center fill-bed"><p>{{Bed Terisi}}</p></div>
+					<div class="fl center avail-bed"><p>{{Bed Kosong}}</p></div>
+				</div>
+			</div>
+
+			<div class="content-list" id="content-hcid-0">
+				<div class="content-hcid list-hrid">
+					<div class="isi isi-content" id="hrid-0">
+						<div class="fl room-name"><p>{room_prefix}</p></div>
+						<div class="fl center total-bed"><p>{total_bed}</p></div>
+						<div class="fl center fill-bed"><p>{bed_terisi}</p></div>
+						<div class="fl center avail-bed"><p>{bed_kosong}</p></div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+</div>
+
+<!-- END templates/default/plasma_ranap_new.html

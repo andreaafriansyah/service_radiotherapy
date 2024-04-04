@@ -1,0 +1,155 @@
+<!-- start mainemployee.html -->
+<script language="JavaScript">
+function getSpecificEmp(mode){
+	var did = document.form1.did.value;
+	var etid = document.form1.etid.value;
+	/**
+	 * Location removed!
+	 * Firman <firman@labs.karet.org>, 2005/04/28 12:37:31
+	 */
+	// var lid = document.form1.lid.value;
+	var namasearch = document.form1.search_nama.value;
+	
+	/**
+	 * Location removed!
+	 * Firman <firman@labs.karet.org>, 2005/04/28 12:37:31
+	 */
+	//document.location="?mod=payroll_person&cmd=list_person&did=" + did + "&etid=" + etid + "&lid=" + lid + "&search_nama=" + namasearch;
+	document.location="?mod=payroll_person&cmd=list_person&did=" + did + "&etid=" + etid + "&search_nama=" + namasearch+"&dosearch=yes&mode="+mode;
+}
+function stopemployee(pid, path){
+	NewWindow("?mod=payroll_person_popup&cmd=" + path + "&pid=" + pid, '', 500, 250, 'yes');
+}
+</script>
+
+<h1>List Of Employee</h1>
+
+<!-- BEGIN DYNAMIC BLOCK: hide1 -->
+
+    <form name="form1" action="?mod=payroll_person&cmd=list_person" method="post" style="width: 500px;" class="centered">
+<div class="tableTitle" style="margin: 0;">Search Employee</div>
+<table width="100%">
+          <tr>
+            <td>
+<input type="hidden" name="dosearch" value="yes">				
+  <input type="text" name="search_nama" value="{VNAMESEARCH}" style="width: 88%;">
+					<!--  input type="button" name="Submit" value="Search" onClick="getSpecificEmp()">  -->
+            
+            </td>
+          </tr>
+</table>
+<div class="tableTitle" style="margin: 0;">Sort Data</div>
+<table width="100%">
+        
+          <tr> 
+            <td width="30%" class="label">Department</td>
+            <td>{DEPARTMENT_MENUITEM} </td>
+            <td width="30%" class="label">Employee Type</td>
+            <td >{TYPE_MENUITEM} </td>
+          </tr>
+        </table>
+         <input type="button" name="Submit2" value="Search" onClick="getSpecificEmp('html')"> <input type="button" name="Submit3" value="XLS" onClick="getSpecificEmp('xls')">
+</form>
+	 
+<!-- END DYNAMIC BLOCK: hide1 -->  
+
+<div class="listing">
+<table width="100%">
+<form action="?mod=payroll_person&cmd=act_set_working_status" method="post">
+
+<!-- BEGIN DYNAMIC BLOCK: hide2 -->
+
+<tr>
+	<th colspan="11" style="text-align: right">
+     <!--  input type="button" name="Submit2" value="Add Employee" onClick="window.location.replace('?mod=payroll_person&cmd=add_person&status=addnew&new=true');"  --> 
+     <input type="button" name="Submit2" value="Add Employee" onClick="window.location.replace('?mod=payroll_person&cmd=add_person&status=add');">
+     <!-- <input type="button" name="Submit2" value="Upload Employee" onClick="NewWindow('?mod=payroll_upload_person_popup&cmd=show_upload', '', 300, 150, 'yes');return false;"> --> 
+    </th>
+</tr>
+
+<!-- END DYNAMIC BLOCK: hide2 -->
+
+
+<tr>
+	<th width="6%">
+		{NIK}
+	</th>
+	<th width="54%">
+		{NAME}
+	</th>
+	<th width="6%">
+		Jenis Kelamin
+	</th>	
+	<th width="6%">
+		Agama
+	</th>
+	<th width="6%">
+		Pendidikan
+	</th>		
+	<th width="6%">
+		Department
+	</th>
+	<th width="16%">
+		Employee Type
+	</th>		
+	<th width="8%">
+		{STATUS}
+	</th>
+	<th width="12%">
+		<!--{STARTDATE}-->
+		 {BASESALARY}
+	</th>
+	<th width="10%">
+		<!--{BASESALARY}-->
+		 {POSITION}
+	</th>
+	
+	<!-- <th width="10%">
+		{COMMAND}
+	</th> -->
+	<!-- <td width="10%">Pilihan</td> -->
+</tr>
+<!-- BEGIN DYNAMIC BLOCK: row -->
+<tr>
+	<td align="center">
+		{VNIK}
+	</td>
+	<td>
+		<a href="?mod=payroll_person&cmd=emp_detail&pid={PID}" title="Lihat Data Lengkap">{VNAME} {VMARGA}</a>
+	</td>
+	<td align="center">
+		{JK}
+	</td>
+	<td align="center">
+		{AGAMA}
+	</td>
+	<td align="center">
+		{PENDIDIKAN}
+	</td>
+	<td align="center">
+		{DEPT}
+	</td>
+	<td align="center">
+		{GRADE}
+	</td>				
+
+	<td align="center">
+		{VSTATUS}
+	</td>
+	<td align="right">
+		{VBASESALARY}
+	</td>
+	<td align="center">
+		{VPOSITION}
+	</td>
+	<!-- <td align="center">
+		<input type="button" name="Submit3" value="{VCOMMAND}" onclick="stopemployee({PID}, '{VPATH}');">
+	</td>-->
+</tr>
+<!-- END DYNAMIC BLOCK: row -->
+</form>
+
+</table>
+<div class="tableFoot" style="text-align: right;">{PREVNEXT}</div>
+</div>
+<!-- end mainemployee.html -->

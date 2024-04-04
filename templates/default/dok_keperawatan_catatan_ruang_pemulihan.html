@@ -1,0 +1,591 @@
+<!-- start catatan ruang pemulihan-->
+<script src="charts/Highcharts/js/highcharts.js"></script>
+<script src="charts/Highcharts/js/highcharts-more.js"></script>
+<script src="charts/Highcharts/js/modules/exporting.js"></script>
+<script src="assets/scripts/jquery.maskedinput.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+	jQuery(function($){
+	   $(".jam").mask("99:99");
+	});
+
+	function cek_cara(){
+    	$('#btn_simpan').css('display','');
+    	$('#btn_edit').css('display','none');
+    	$('#tambah_baris').css('display','');
+    	var z = document.querySelectorAll('#check_cara');
+    
+	    for(i=0;i<=z.length;i++){
+	        z[i].disabled=false;
+	    }
+  	}
+
+  	function calc_score1(){
+  		var n1 = $(".nilai_1_1").val();
+  		var n2 = $(".nilai_1_2").val();
+  		var n3 = $(".nilai_1_3").val();
+  		var n4 = $(".nilai_1_4").val();
+  		var n5 = $(".nilai_1_5").val();
+
+  		var total1 = Number(n1) + Number(n2) + Number(n3) + Number(n4) + Number(n5);
+
+  		document.getElementById('jumlahnya_1').value = total1;
+
+	  		if (total1 >= 8) {
+	  			$("#ket_dewasa").html("Pasien bisa dipindah Ke Ruangan");
+	  			$("#ket_skor1").val("Pasien bisa dipindah Ke Ruangan");
+	  		}else{
+	  			$("#ket_dewasa").html("Pasien belum boleh pindah dari ruangan pemulihan");
+	  			$("#ket_skor1").val("Pasien belum boleh pindah dari ruangan pemulihan");
+	  		}
+
+  	}
+
+  	function calc_score2(){
+  		var n1 = $(".nilai_2_1").val();
+  		var n2 = $(".nilai_2_2").val();
+  		var n3 = $(".nilai_2_3").val();
+
+  		var total1 = Number(n1) + Number(n2) + Number(n3);
+
+  		document.getElementById('jumlahnya_2').value = total1;
+
+	  		if (total1 >= 5) {
+	  			$("#ket_anak").html("Pasien bisa dipindah Ke Ruangan");
+	  			$("#ket_skor2").val("Pasien bisa dipindah Ke Ruangan");
+	  		}else{
+	  			$("#ket_anak").html("Pasien belum boleh pindah dari ruangan pemulihan");
+	  			$("#ket_skor2").val("Pasien belum boleh pindah dari ruangan pemulihan");
+	  		}
+  	}
+
+  	function calc_score3(){
+  		var a = $(".score_3").val();
+
+	  		if (a <= 2) {
+	  			$("#ket_bromage").html("Pasien bisa dipindah Ke Ruangan");
+	  			$("#ket_skor3").val("Pasien bisa dipindah Ke Ruangan");
+	  		}else{
+	  			$("#ket_bromage").html("Pasien belum boleh pindah dari ruangan pemulihan");
+	  			$("#ket_skor3").val("Pasien belum boleh pindah dari ruangan pemulihan");
+	  		}
+  	}
+
+  	function add_row(){
+        var tblList     = document.getElementById("table_catatan");
+        var tblBody     = tblList.tBodies[0];
+        var lastRow     = tblBody.rows.length;  
+        var row         = tblBody.insertRow(lastRow);
+        var dt          = new Date();
+        var time        = dt.getHours() + ":" + dt.getMinutes() ;  
+
+        // var cb_nurse = '{CBPERAWAT}';
+        // cb_nurse = cb_nurse.replace('name="nurse_id[]"', 'name="nurse_id[]" id="nurse_id_'+lastRow+'"');
+
+
+        var newCell0 = row.insertCell(0);
+        newCell0.align ="center";
+        newCell0.innerHTML = '<input type="hidden" name="add[]" value="add"><input type="text" placeholder="00:00" style="width: 40px; text-align: center;" id="jamm" name="jamm[]" value="'+time+'">';
+
+        var newCell1 = row.insertCell(1);
+        newCell1.align ="center";
+        newCell1.innerHTML = '<input type="text" id="siastolik" name="siastolik[]">';
+
+        var newCell2 = row.insertCell(2);
+        newCell2.align ="center";
+        newCell2.innerHTML = '<input type="text" id="diastolik" name="diastolik[]">';
+        
+        var newCell3 = row.insertCell(3);
+        newCell3.align ="center";
+        newCell3.innerHTML = '<input type="text" id="nadi" name="nadi[]">';
+
+        var newCell4 = row.insertCell(4);
+        newCell4.align ="center";
+        newCell4.innerHTML = '<input type="text" id="rr" name="rr[]">';
+    }  
+
+    $(function () {
+
+	    var tensi = [{tensinya}],
+	        rr = [{rrnya}],
+	        nadi = [{nadinya}];
+	    
+	    var maxArray = [];
+	    var minArray = [];
+	    var dataArrayLength = tensi.length;
+	    for (var i = 0; i < dataArrayLength; i++) {
+	        minArray[i] = [tensi[i][0], tensi[i][1]];
+	        maxArray[i] = [tensi[i][0], tensi[i][2]];
+	    }
+
+	    $('#container').highcharts({
+
+	        title: {
+	            text: 'Catatan Pasien'
+	        },
+
+	        xAxis: {
+	            categories: [{jamnya}]
+	        },
+
+	        yAxis: {
+	            title: {
+	                text: null
+	            }
+	        },
+
+	        tooltip: {
+	            crosshairs: true,
+	            shared: true
+	        },
+
+	        legend: {
+	        },
+					
+	        colors: ['#f15c80', '#90ed7d', '#263249'],
+
+	        series: [{
+	            name: 'Sistolik',
+	            data: minArray,
+	            zIndex: 1,
+	            color: Highcharts.getOptions().colors[3],
+	            marker: {
+	                fillColor: 'white',
+	                lineWidth: 2,
+	                lineColor: Highcharts.getOptions().colors[3],
+	            }
+	        }, {
+	            name: 'Diastolik',
+	            showInLegend: true, 
+	            data: maxArray,
+	            zIndex: 1,
+	            color: Highcharts.getOptions().colors[1],
+	            marker: {
+	                fillColor: 'white',
+	                lineWidth: 2,
+	                lineColor: Highcharts.getOptions().colors[1],
+	            }
+	        }, {
+	            name: 'Nadi',
+	            data: nadi,
+	            zIndex: 1,
+	            marker: {
+	                fillColor: 'white',
+	                lineWidth: 2,
+	                lineColor: Highcharts.getOptions().colors[5]
+	            }
+	        }, {
+	            name: 'RR',
+	            data: rr,
+	            zIndex: 1,
+	            marker: {
+	                fillColor: 'white',
+	                lineWidth: 2,
+	                lineColor: Highcharts.getOptions().colors[2]
+	            }
+	        },{
+	            name: 'Tensi',
+	            data: tensi,
+	            type: 'arearange',
+	            lineWidth: 0,
+	            color: Highcharts.getOptions().colors[0],
+	            fillOpacity: 0.3,
+	            zIndex: 0
+	        }]
+	    });
+	});
+</script>
+<style type="text/css">
+	textarea{
+		height: 100%;
+		width: 100%;
+	}
+</style>
+<form name="frm" method="post" action="?mod=dok_keperawatan&cmd=catatan_ruang_pemulihan_add&regpid={REGPID}&pid={PID}&{SID}">
+	<div class="tableInfo" style="margin:0;">Catatan Ruang Pemulihan dan Skor Aldrette</div>
+	<table width="100%">
+    	<tr>
+    		<td class="label">Jam masuk</td>
+    		<td class="3"><input id="check_cara" {DISABLED} type="text" name="jam_masuk" class="jam" value="{jam_masuk}" size="5" maxlength="5"> WIB</td>
+    	</tr>
+    	<tr>
+    		<td class="label">Jalan Nafas</td>
+    		<td><input id="check_cara" {DISABLED} type="radio" name="jalan_nafas" value="bersih_dan_lapang" {jalan_nafas1}>Bersih dan Lapang</td>
+    		<td colspan="2"><input id="check_cara" {DISABLED} type="radio" name="jalan_nafas" value="terpasang_alat_bantu" {jalan_nafas2}>Terpasang Alat Bantu</td>
+    	</tr>
+    	<tr>
+    		<td class="label">Pernafasan</td>
+    		<td><input id="check_cara" {DISABLED} type="radio" name="pernafasan" value="spontan" {pernafasan1}>Spontan</td>
+    		<td colspan="2"><input id="check_cara" {DISABLED} type="radio" name="pernafasan" value="dibantu" {pernafasan2}>Dibantu</td>
+    	</tr>
+    	<tr>
+    		<td class="label">Bila Spontan</td>
+    		<td><input id="check_cara" {DISABLED} type="radio" name="bila_spontan" value="adekuat_bersuara" {bila_spontan1}>Adekuat Bersuara</td>
+    		<td><input id="check_cara" {DISABLED} type="radio" name="bila_spontan" value="penyumbatan" {bila_spontan2}>Penyumbatan</td>
+    		<td><input id="check_cara" {DISABLED} type="radio" name="bila_spontan" value="membutuhkan_bantuan_alat" {bila_spontan3}>Membutuhkan Bantuan Alat</td>
+    	</tr>
+    	<tr>
+    		<td class="label">Kesadaran</td>
+    		<td><input id="check_cara" {DISABLED} type="radio" name="kesadaran" value="sadar_betul" {kesadaran1}>Sadar Betul</td>
+    		<td><input id="check_cara" {DISABLED} type="radio" name="kesadaran" value="belum_betul" {kesadaran2}>Belum Betul</td>
+    		<td><input id="check_cara" {DISABLED} type="radio" name="kesadaran" value="tidur_malam" {kesadaran3}>Tidur Malam</td>
+    	</tr>
+    	<tr>
+    		<td colspan="4">
+    			<table id="table_catatan" width="100%">
+					<thead>
+						<tr>
+							<th rowspan="2">Jam</th>
+							<th colspan="2">Tensi</th>
+							<th rowspan="2">Nadi</th>
+							<th rowspan="2">RR</th>
+							<th rowspan="2">Aksi</th>
+						</tr>
+						<tr>
+							<th>Siatolik</th>
+							<th>Diastolik</th>
+						</tr>
+					</thead>
+					<tbody>
+						<!-- BEGIN DYNAMIC BLOCK: row -->
+						<tr>
+							<td>
+								{jamm}
+		                        <!-- <input type="hidden" name="add[]" value="{dkcpid}">
+		                        <input type="hidden" name="jamm[]" value="{jamm}" id="jamm{VNO}"> -->
+		                    </td>
+		                    <td><!-- <input type="hidden" id="siastolik{VNO}" name="siastolik[]" value="{siastolik}"> -->{siastolik}</td>
+		                    <td><!-- <input type="hidden" id="diastolik{VNO}" name="diastolik[]" value="{diastolik}"> -->{diastolik}</td>
+		                    <td><!-- <input type="hidden" id="nadi{VNO}" name="nadi[]" value="{nadi}"> -->{nadi}</td>
+		                    <td><!-- <input type="hidden" id="rr{VNO}" name="rr[]" value="{rr}"> -->{rr}</td>
+		                    <td align="center"><input type="button" id="hapus" value="Hapus" onclick="window.location.replace('?mod=dok_keperawatan_frame&cmd=delete_catatan_pasien3&dkcp2id={dkcp2id}&regpid={VREGPID}&pid={VPID}&{SID}');"></td>
+						</tr>
+						<!-- END DYNAMIC BLOCK: row -->
+					</tbody>
+				</table>
+				<input type="button" value="Tambah Baris" onclick="add_row();" id="tambah_baris" style="display: {display_tb}">
+				
+    		</td>
+    	</tr>
+    	<tr>
+    		<td colspan="3">
+    			<table width="100%">
+    				<tr>
+    					<td><div id="container" style="min-width: 310px; height: 400px; margin: 0 auto"></div></td>
+    				</tr>
+    			</table>
+    		</td>
+    		<td>
+    			<table width="100%">
+    				<tr>
+    					<td class="label">Obat Obatan</td>
+    				</tr>
+    				<tr>
+    					<td><textarea name="obat_obatan" id="check_cara" {DISABLED}>{obat_obatan}</textarea></td>
+    				</tr>
+    				<tr>
+    					<td class="label">Infus / Transfusi</td>
+    				</tr>
+    				<tr>
+    					<td>
+    						<textarea name="infus_transfusi" id="check_cara" {DISABLED}>{infus_transfusi}</textarea>	
+    					</td>
+    				</tr>
+    			</table>
+    		</td>
+    	</tr>
+    	<tr>
+    		<td class="group tits" colspan="4">Catatan Pasca Sedasi/ Anastesi</td>
+    	</tr>
+    	<tr>
+    		<td class="label">Jumlah urine</td>
+    		<td colspan="3"><input id="check_cara" {DISABLED} type="text" name="jumlah_urine" value="{jumlah_urine}"> cc</td>
+    	</tr>
+    	<tr>
+    		<td class="label">Komplikasi</td>
+    		<td colspan="3"><input id="check_cara" {DISABLED} type="text" name="komplikasi" value="{komplikasi}"></td>
+    	</tr>
+    	<tr>
+    		<td class="label">Penatalaksanaan</td>
+    		<td colspan="3"><input id="check_cara" {DISABLED} type="text" name="penatalaksanaan" value="{penatalaksanaan}"></td>
+    	</tr>
+    	<tr>
+    		<td colspan="2" class="group tits">Instruksi Padca Sedasi / Anestesi</td>
+    		<td colspan="2" class="group tits">Instruksi Khusus</td>
+    	</tr>
+    	<tr>
+    		<td class="label">1. Infus</td>
+    		<td><input id="check_cara" {DISABLED} type="text" name="infus" value="{infus}"></td>
+    		<td class="label">1. Posisi Pasien</td>
+    		<td><input id="check_cara" {DISABLED} type="text" name="posisi_pasien" value="{posisi_pasien}"></td>
+    	</tr>
+    	<tr>
+    		<td class="label">2. Antibiotika</td>
+    		<td><input id="check_cara" {DISABLED} type="text" name="antibiotika" value="{antibiotika}"></td>
+    		<td class="label">2. Awasi Tekanan Darah Post Operasi</td>
+    		<td><input id="check_cara" {DISABLED} type="text" name="tekanan_darah_post_operasi" value="{tekanan_darah_post_operasi}"></td>
+    	</tr>
+    	<tr>
+    		<td class="label">3. Analgetik</td>
+    		<td><input id="check_cara" {DISABLED} type="text" name="analgetik" value="{analgetik}"></td>
+    		<td colspan="2">- Tiap <input id="check_cara" {DISABLED} type="text" name="tiap_menit" value="{tiap_menit}"> menit, selama <input id="check_cara" {DISABLED} type="text" name="selama" value="{selama}"> jam</td>
+    	</tr>
+    	<tr>
+    		<td class="label">4. Anti Muntah</td>
+    		<td><input id="check_cara" {DISABLED} type="text" name="anti_muntah" value="{anti_muntah}"></td>
+    		<td colspan="2">- Bila TD Sistole: <input id="check_cara" {DISABLED} type="text" name="td_sistole" value="{td_sistole}"></td>
+    	</tr>
+    	<tr>
+    		<td class="label">5. Minum</td>
+    		<td><input id="check_cara" {DISABLED} type="text" name="minum" value="{minum}"></td>
+    		<td colspan="2">- Terapi <input id="check_cara" {DISABLED} type="text" name="terapi" value="{terapi}"></td>
+    	</tr>
+    	<tr>
+    		<td class="label">6. Lain - lain</td>
+    		<td><input id="check_cara" {DISABLED} type="text" name="lain_lain" value="{lain_lain}"></td>
+    		<td class="label">3. Lain-lain</td>
+    		<td><input id="check_cara" {DISABLED} type="text" name="lain_lain_2" value="{lain_lain_2}"></td>
+    	</tr>
+	</table>
+	<table width="100%">
+		<tr>
+			<td align="center" class="group tits">KRITERIA PASIEN KELUAR RUANG PEMULIHAN</td>
+		</tr>
+		<tr>
+			<td align="center" class="group tits">Aldrete Score Pasca General Anestesi (Dewasa)</td>
+		</tr>
+		<tr>
+			<td>
+				<table width="100%">
+					<tr>
+						<th>No</th>
+						<th>Tanda</th>
+						<th>Kriteria</th>
+						<th>Score</th>
+						<th>Nilai</th>
+						<th>Ket</th>
+					</tr>
+					<tr>
+						<td align="center">1</td>
+						<td align="center">Motorik</td>
+						<td>
+							1.	Mampu menggerakkan 4 ektrimitas spontan <br>
+							2.	Mampu menggerakkan 2 ektrimitas spontan<br>
+							3.	Tidak mampu menggerakkan ekstrimitas
+
+						</td>
+						<td align="center">
+							2<br>1<br>0
+						</td>
+						<td><input id="check_cara" {DISABLED} type="text" name="nilai_1" value="{nilai_1}" style="width: 100%; text-align: center;" maxlength="1" class="nilai_1_1" onkeyup="calc_score1();"></td>
+						<td rowspan="6" align="center" style="vertical-align: middle;"><span id="ket_dewasa">{ket_skor1}</span><input type="hidden" name="ket_skor1" id="ket_skor1" value="{ket_skor1}"></td>
+					</tr>
+					<tr>
+						<td align="center">2</td>
+						<td align="center">Respirasi</td>
+						<td>
+							1.	Nafas adekuat, mampu nafas dalam & batuk<br>
+							2.	Dyspneu, nafas terbatas<br>
+							3.	Apneu/tidak bernafas
+
+						</td>
+						<td align="center">
+							2<br>1<br>0
+						</td>
+						<td><input id="check_cara" {DISABLED} type="text" name="nilai_2" value="{nilai_2}" style="width: 100%; text-align: center;" maxlength="1" class="nilai_1_2" onkeyup="calc_score1();"></td>
+					</tr>
+					<tr>
+						<td align="center">3</td>
+						<td align="center">Sirkuasi</td>
+						<td>
+							1.	TD +- 20 mmHg nilai pra anestesi<br>
+							2.	TD +- 20 - 50 mmHg dari anestesi<br>
+							3.	TD +- 50 mm Hg dari pra anestesi
+
+						</td>
+						<td align="center">
+							2<br>1<br>0
+						</td>
+						<td><input id="check_cara" {DISABLED} type="text" name="nilai_3" value="{nilai_3}" style="width: 100%; text-align: center;" maxlength="1" class="nilai_1_3" onkeyup="calc_score1();"></td>
+					</tr>
+					<tr>
+						<td align="center">4</td>
+						<td align="center">Kesadaran</td>
+						<td>
+							1.	Sadar penuh<br>
+							2.	Bangun jika dipanggil<br>
+							3.	Tidak ada respon<br>
+						</td>
+						<td align="center">
+							2<br>1<br>0
+						</td>
+						<td><input id="check_cara" {DISABLED} type="text" name="nilai_4" value="{nilai_4}" style="width: 100%; text-align: center;" maxlength="1" class="nilai_1_4" onkeyup="calc_score1();"></td>
+					</tr>
+					<tr>
+						<td align="center">5</td>
+						<td align="center">Warna Kullit</td>
+						<td>
+							1.	Kemerahan<br>
+							2.	Pucat<br>
+							3.	Sianosis<br>
+						</td>
+						<td align="center">
+							2<br>1<br>0
+						</td>
+						<td><input id="check_cara" {DISABLED} type="text" name="nilai_5" value="{nilai_5}" style="width: 100%; text-align: center;" maxlength="1" class="nilai_1_5" onkeyup="calc_score1();"></td>
+					</tr>
+					<tr>
+						<td colspan="4" align="center">Jumlah</td>
+						<td><input type="text" name="jumlah_1" value="{jumlah_1}" style="width: 100%; text-align: center;" readonly="readonly" id="jumlahnya_1"></td>
+					</tr>
+				</table>
+			</td>
+		</tr>
+		<tr>
+			<td colspan="6" align="center" class="group tits">Steward Score Pasca General Anestesi (Anak)</td>
+		</tr>
+		<tr>
+			<td>
+				<table width="100%">
+					<tr>
+						<th>No</th>
+						<th>Tanda</th>
+						<th>Kriteria</th>
+						<th>Score</th>
+						<th>Nilai</th>
+						<th>Ket</th>
+					</tr>
+					<tr>
+						<td align="center">1</td>
+						<td align="center">Kesadaran</td>
+						<td>
+							1.	Bangun<br>
+							2.	Respon terhadap rangsang<br>
+							3.	Tidak ada respon
+						</td>
+						<td align="center">
+							2<br>1<br>0
+						</td>
+						<td><input id="check_cara" {DISABLED} type="text" name="nilai_2_1" value="{nilai_2_1}" style="width: 100%; text-align: center;" class="nilai_2_1" onkeyup="calc_score2();"></td>
+						<td rowspan="4" align="center" style="vertical-align: middle;"><span id="ket_anak">{ket_skor2}</span><input type="hidden" name="ket_skor2" id="ket_skor2" value="{ket_skor2}"></td>
+					</tr>
+					<tr>
+						<td align="center">2</td>
+						<td align="center">Respirasi</td>
+						<td>
+							1.	Batuk/menangis<br>
+							2.	Pertahankan jalan nafas<br>
+							3.	Perlu bantuan nafas
+						</td>
+						<td align="center">
+							2<br>1<br>0
+						</td>
+						<td><input id="check_cara" {DISABLED} type="text" name="nilai_2_2" value="{nilai_2_2}" style="width: 100%; text-align: center;" class="nilai_2_2" onkeyup="calc_score2();"></td>
+					</tr>
+					<tr>
+						<td align="center">3</td>
+						<td align="center">Motorik</td>
+						<td>
+							1.	Gerak bertujuan<br>
+							2.	Gerak tanpa tujuan<br>
+							3.	Tidak ada gerak
+						</td>
+						<td align="center">
+							2<br>1<br>0
+						</td>
+						<td><input id="check_cara" {DISABLED} type="text" name="nilai_2_3" value="{nilai_2_3}" style="width: 100%; text-align: center;" class="nilai_2_3" onkeyup="calc_score2();"></td>
+					</tr>
+					<tr>
+						<td colspan="4" align="center">Jumlah</td>
+						<td><input type="text" name="jumlah_2" value="{jumlah_2}" style="width: 100%; text-align: center;" readonly="readonly" id="jumlahnya_2"></td>
+					</tr>
+				</table>
+			</td>
+		</tr>
+		<tr>
+			<td colspan="6" class="group tits">Bromage Score Pasca Regional Anestesi</td>
+		</tr>
+		<tr>
+			<td>
+				<table width="100%">
+					<tr>
+						<th>No</th>
+						<th>Kriteria</th>
+						<th>Score</th>
+						<th>Nilai</th>
+						<th>Ket</th>
+					</tr>
+					<tr>
+						<td align="center">1</td>
+						<td>Gerakan penuh di tungkai</td>
+						<td align="center">
+							0
+						</td>
+						<td rowspan="4" style="vertical-align: middle;"><input id="check_cara" {DISABLED} type="text" name="nilai_3_1" value="{nilai_3_1}" style="width: 100%; text-align: center;" class="score_3" onkeyup="calc_score3();"></td>
+						<td rowspan="4" align="center" style="vertical-align: middle;"><span id="ket_bromage">{ket_skor3}</span><input type="hidden" name="ket_skor3" id="ket_skor3" value="{ket_skor3}"></td>
+					</tr>
+					<tr>
+						<td align="center">2</td>
+						<td>Tidak mampu ekstensi tungkai</td>
+						<td align="center">
+							1
+						</td>
+					</tr>
+					<tr>
+						<td align="center">3</td>
+						<td>Tidak mampu fleksi lutut</td>
+						<td align="center">
+							2
+						</td>
+					</tr>
+					<tr>
+						<td align="center">4</td>
+						<td>Tidak mampu fleksi pergelangan kaki</td>
+						<td align="center">
+							3
+						</td>
+					</tr>
+				</table>
+			</td>
+		</tr>
+	</table>
+	<table width="100%">
+		<tr>
+			<td class="label">Tanda Vital</td>
+			<td>TD <input id="check_cara" {DISABLED} type="text" name="td" value="{td}"></td>
+			<td>N <input id="check_cara" {DISABLED} type="text" name="n" value="{n}"></td>
+			<td>R <input id="check_cara" {DISABLED} type="text" name="r" value="{r}"></td>
+			<td colspan="2">SpO2 <input id="check_cara" {DISABLED} type="text" name="spo2" value="{spo2}"></td>
+		</tr>
+		<tr>
+			<td class="label">Jam Keluar</td>
+			<td><input id="check_cara" {DISABLED} type="text" name="jam_keluar" value="{jam_keluar}"> WIB</td>
+			<td class="label">Dipindahkan ke</td>
+			<td><input id="check_cara" {DISABLED} type="radio" name="dipindahkan_ke" value="ruangan" {dipindahkan_ke1}>Ruangan</td>
+			<td><input id="check_cara" {DISABLED} type="radio" name="dipindahkan_ke" value="icu" {dipindahkan_ke2}>ICU</td>
+			<td><input id="check_cara" {DISABLED} type="radio" name="dipindahkan_ke" value="pulang" {dipindahkan_ke3}>Pulang</td>
+		</tr>
+		<tr>
+			<td colspan="6"> </td>
+		</tr>
+		<tr>
+			<td colspan="3" align="center">
+				Dokter Anestesi<br><br><br>
+				{DOK_ANAS}<br>
+				Tanda tangan dan nama lengkap
+			</td>
+			<td colspan="3" align="center">
+				Perawat<br><br><br>
+				{PERAWAT}<br>
+				Tanda tangan dan nama lengkap
+			</td>
+		</tr>
+	</table>
+	<hr style="border: 2px solid #99BBE8;">
+	<input type="hidden" name="mode" value="{vmode}">
+    <input type="submit" value="{VSUBMIT}" id="btn_simpan" style="display: {display}">
+    <input type="button" name="edit" value="Edit Data" onclick="cek_cara();" id="btn_edit" style="display: {display_edit}"/>
+    <input type="button" name="print" value="PRINT" onclick="popFullScreen('print.php?mod=dok_keperawatan_frame&cmd=catatan_ruang_pemulihan&is_print=t&regpid={REGPID}&pid={PID}');return false;" style="display: {display_print}" />
+    <!-- <a href="?mod=print_pengkajian_perawat_kajian_pasien&cmd=pengkajian_rawat_inap_perawat_kajian_pasien&is_excel=t&regpid={REGPID}&pid={PID}&arpkid={ARPKID}&tampil=t"><input id="check_cara" {DISABLED} id="check_cara" {DISABLED} type="button" name="excel" value="Export To Excel"  style="display: {display_print}"></a> -->
+</form>
+<!--end dok_keperawatan_pra1

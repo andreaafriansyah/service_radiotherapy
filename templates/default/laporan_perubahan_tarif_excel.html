@@ -1,0 +1,72 @@
+<!-- START: laporan_perubahan_tarif_excel.html -->
+<div class="general-container">
+
+  <table>
+    <tr>
+      <td>{{Laporan Perubahan Tarif}}</td>
+    </tr>
+    <tr>   
+      <td>Periode</td>
+      <td>{tgl1} s/d {tgl2}</td>      
+    </tr>
+    <tr>
+      <td>Periode Tarif</td>
+      <td>{cbPeriodeTarif}</td>
+    </tr>
+    <tr>
+      <td>Group Tarif</td>
+      <td>{cbGroup}</td>
+    </tr>
+    <tr>
+      <td>Kelas</td>
+      <td>{cbClass}</td>
+    </tr>
+  </table>
+
+  <br>
+
+  <table width="100%" class="typ1 strp">
+    <thead>
+      <tr>
+        <th>{{No}}</th>
+        <th>{{Kode Barang}}</th>        
+        <th>{{Nama Barang}}</th>
+        <th>{{Periode Tarif}}</th>
+        <th>{{Group Tarif}}</th>
+        <th>{{Kelas}}</th>
+        <th>{{HNA}}</th>
+        <th>{{Margin (%)}}</th>
+        <th>{{Margin (Rp)}}</th>
+        <th>{{Harga Jual}}</th>
+        <th>{{harga Jual Baru}}</th>
+        <th>{{User}}</th>
+        <th>{{Tanggal Edit}}</th>        
+      </tr>
+    </thead>
+    <tbody>
+      <!-- BEGIN DYNAMIC BLOCK: row -->
+      <tr>
+        <td>{no}</td>
+        <td>{kode_brg}</td>
+        <td>{nama_brg}</td>
+        <td>{periode_name}</td>
+        <td>{fgname}</td>
+        <td>{class_name}</td>
+        <td>{hna}</td>
+        <td>{margin_persen}</td>
+        <td>{margin_rp}</td>
+        <td>{selling}</td>
+        <td>{selling_new}</td>
+        <td>{userby}</td>
+        <td>{createtime}</td>
+      </tr>
+      <!-- END DYNAMIC BLOCK: row -->
+    </tbody>    
+    <tfoot>
+      <tr>
+        <td colspan="14">{PREVNEXT}</td>
+      </tr>
+    </tfoot>
+  </table>
+</div>
+<!-- END: laporan_perubahan_tarif_excel.html -->

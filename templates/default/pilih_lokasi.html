@@ -1,0 +1,34 @@
+<!-- start kasir_tarif_standart -->
+<script type="text/javascript" src="assets/scripts/tools.js" language="javascript"></script>
+<link rel="stylesheet" href="assets/bootstrap/css/bootstrap.min.css">
+<div class="general-container">
+    <div class="overlay" id="overlay"> 
+        <div class="contentWrap"></div> 
+    </div>
+
+    <form class="forms" action="?mod={VMOD2}&max={MAX}" method="post">
+        <header>Pilih Lokasi Praktik</header> 
+
+    <div class="container-fluid">
+      <div class="row">
+      <!-- BEGIN DYNAMIC BLOCK: row -->
+        <!-- <div style="margin-top: 7px !important;" class="col-sm-2"> -->
+            <fieldset class="fth" style="margin-bottom: 8px;margin-top: 8px">
+          <div>
+          <input type="button" class="btn btn-default btn-md" name="btnhapus" value="{lokasi}" style="margin-right: 20px;" onclick="if(confirm('Yakin akan memilih lokasi ini ?')){ window.location.replace('?mod=masterdata_ruprak_nh&cmd=ini_lokasi&dsid={dsid}&act={act}&plid={plid}&{SID}'); }" />
+        </div>
+      </fieldset>
+      <!-- </div> -->
+      <!-- END DYNAMIC BLOCK: row -->
+      </div>
+    </div>
+
+        <footer>
+	<input class="btn btn-primary" type="button" name="add" value="CLOSE" onclick="window.close();">
+        </footer>
+
+    </form>
+
+</div>
+<!-- end kasir_tarif_standart -->
+

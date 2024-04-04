@@ -1,0 +1,515 @@
+<!-- start select_mst_barang_pr -->
+<script language="javascript" type="text/javascript">
+    
+function cek_angka(e,id){
+    var ank=e.charCode? e.charCode : e.keyCode;
+    
+    if (ank!=8){
+        if ((ank<48||ank>57) && (ank!=9)){ 
+            return false;
+        }
+    }
+}
+
+$(document).ready(function() {
+   $('#keyw').focus(); 
+});
+
+function pushData(id) {
+    
+    var status_item = document.getElementsByName('status_item[]')[id].value;
+    var kode_brg    = document.getElementsByName('kode_brg[]')[id].value;
+    var nama_brg    = document.getElementsByName('nama_brg[]')[id].value;
+    var kode_satuan = document.getElementsByName('kode_satuan[]')[id].value;
+    var harga       = document.getElementsByName('harga[]')[id].value;
+    var jumlah      = document.getElementsByName('order[]')[id].value;
+    var sisa_stok   = document.getElementsByName('sisa_stok[]')[id].value;//add cv
+    var min   = document.getElementsByName('min[]')[id].value;//add cv
+    var max   = document.getElementsByName('max[]')[id].value;//add cv
+    var diskon   = document.getElementsByName('diskon[]')[id].value;//add cv
+    var kode_satuan_ori   = document.getElementsByName('kode_satuan_ori[]')[id].value;//add cv
+
+	sisa_stok = sisa_stok+' ('+kode_satuan_ori+')';
+    //var kode_supp   = document.getElementById('kode_supp').value;
+    //var nama_supp   = document.getElementById('kode_supp').options[document.getElementById('kode_supp').selectedIndex].text;
+    var kodeBrgList = window.opener.document.getElementsByName('kode_brg[]');
+    var fre   = document.getElementsByName('fre[]')[id].value;//add cv
+    var usage   = document.getElementsByName('usage[]')[id].value;//add cv
+    var usage_31   = document.getElementsByName('usage_31[]')[id].value;//add cv
+    var po   = document.getElementsByName('po[]')[id].value;//add cv
+    var pr   = document.getElementsByName('pr[]')[id].value;//add cv
+    var usage   = document.getElementsByName('usage[]')[id].value;//add cv
+    var max_usage   = document.getElementsByName('max_usage[]')[id].value;//add cv
+    var saldo   = document.getElementsByName('saldo[]')[id].value;//add cv
+    var saldo_expire   = document.getElementsByName('saldo_expire[]')[id].value;//add cv
+    var nonform   = document.getElementsByName('nonform[]')[id].value;//add cv
+    var is_askes   = document.getElementsByName('is_askes[]')[id].value;//add cv
+    
+		var is_depleting_stok   = document.getElementsByName('is_depleting_stok[]')[id].value;
+
+    var saldo_ins_farmasi   = document.getElementsByName('saldo_ins_farmasi[]')[id].value; /* myTask : print PR */
+	
+   
+    for(var i=0;i<kodeBrgList.length;i++) {
+        if((kode_brg==kodeBrgList[i].value)) {
+            return false;
+        }        
+    }
+
+    //window.opener.addItem('-1',kode_brg,nama_brg,kode_satuan,nama_supp,kode_supp,harga,status_item,''); //OLD supp dihide
+    //window.opener.addItem('-1',kode_brg,nama_brg,kode_satuan,harga,status_item,jumlah);
+    
+    //add icep 110712
+    $.post('?mod=farmasi_purchasing&cmd=cek_outstanding',{kode_brg:kode_brg},
+        function(data){
+            var cek = $.evalJSON(data);
+            if(cek=='0'){
+                if(!confirm('Obat yang akan di Reorder masih dalam status Outstanding , apakah yakin akan melakukan ReOrder kembali ?')){
+                    return false;
+                }
+            }
+						if(is_depleting_stok == 't'){
+							if(!confirm('barang depleting stok, tetap ingin mengorder barang ini ?')){
+                    return false;
+                }
+						}
+            window.opener.addItem('-1',kode_brg,nama_brg,kode_satuan,harga,status_item,jumlah,sisa_stok,min,max,diskon,kode_satuan_ori, 0, fre, usage, max_usage, saldo, saldo_expire,nonform,is_askes, usage_31, po, pr, '', saldo_ins_farmasi);//edit cv /* myTask : print PR */
+        }
+    );
+    //end icep
+}
+
+function mycheck(frm)
+{
+
+  var kode	= document.getElementById('kode').value;
+  
+	  if(kode ==''){
+			  //if (!checkBlank(frm.kel_brg)) return false;  
+			  if (!checkBlank(frm.keyw)) return false;
+	  }
+  
+  
+  frm.submit();
+}
+
+</script>
+
+<!-- <div class="popwrap"> -->
+<div class="popwrap" style="{HIDEPR}">
+
+    <div class="popheader" style="padding: 0;">
+    <form name="frm" action="?mod=farmasi_get_barang&cmd=popup_select_item_po_rev&{SID}" method="GET" id="frm" class="forms clear">
+        <header>{TITLE}</header> 
+        <input type="hidden" name="is_log" value="{IS_LOG}" />
+        <input type="hidden" name="is_inpatient" value="{VIS_INPATIENT}" />
+        <input type="hidden" name="kode_gk" id="kode_gk" value="{KODE_GK}" />
+        <div class="padding-10 form-bg">
+            <fieldset class="sxt">
+                <div>
+                    <label>Type PR</label>
+                    <select name="type_pr" onchange="document.getElementById('delay').style.display=''; document.getElementById('frm').submit();">
+                        <option value="1" {SEL1}>Normal</option>
+                        <!--<option value="2" {SEL2}>Reorder Level</option>
+                        <option value="3" {SEL3}>1 Minggu</option>
+                        <option value="4" {SEL4}>2 Minggu</option>-->
+                        <option value="5" {SEL5}>By Min Max</option>
+                    </select>
+                    
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>Kategori Barang</label>
+                    {VCB_KEL}
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>Kode Pemesanan</label>
+                    <input type="text" name="kode" value="{KODE}" id="kode" />
+                </div>
+            </fieldset>
+            <fieldset class="thd">
+                <div>
+                    <label class="float-fix">{Nama Item}</label>
+                    <input type="hidden" name="mod" value="farmasi_get_barang" />
+                    <input type="hidden" name="cmd" value="popup_select_item_pr" />
+                    <input type="text" name="keyw" size="54" id="keyw" value="{VKEYW}" class="float" style="width: 75%;" />
+                    <input class="float btn btn-small btn-default" style="margin: 2px;" name="button" type="submit" value="{Search}" onclick="return mycheck(frm);"/> 
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label>Principal</label>
+                    {VCB_PABRIK}
+                </div>
+            </fieldset>
+        </div>
+    </form>
+    </div>
+		<div style="display:flex">
+    {VKETNON} {VKETDEP}
+		</div>
+    <div class="popcontent">
+
+    <table width="100%" class="typ1 strp">
+      <thead align="center">
+      <tr><th width="2%" rowspan="2">No</th> 
+          <th width="10%" rowspan="2">Status</th>  
+          <th rowspan="2">{Nama Item}</th>
+          <th width="10%" rowspan="2">
+            <!-- {Satuan} -->
+            {{Purchase Unit}}
+          </th>
+          <!--<th colspan="2">{{Satuan Kecil}}</th>-->
+          <th rowspan="2">{{Konversi Unit}}</th>
+          <!--<th>{Amprah}</th> -->
+          <th rowspan="2">Stok Min</th>
+          <th rowspan="2">Stok Maks</th>
+          <th rowspan="2">{Pemakaian}</th>
+          <th rowspan="2">Fre 7H</th>
+          <th rowspan="2">Usage 7H</th>
+          <th rowspan="2">Usage 31H</th>
+          <th rowspan="2">Max Usage 31H</th>
+          <th rowspan="2">PO Outstanding 60H</th>
+          <th rowspan="2">PR Outstanding 60H</th>
+          <!--th rowspan="2">Total Saldo</th>
+          <th rowspan="2">Saldo Expired</th-->
+          <th rowspan="2">Order</th>
+          <th width="7%" rowspan="2">{Action}</th>
+      </tr>
+      <tr>
+        <!--<th>{{Sat}}</th>
+        <th>{{Jml}}</th>-->
+       <!-- <th>{{Sat}}</th>
+        <th>{{Jml}}</th>-->
+    </tr>
+      </thead>
+      <tbody style="font-size: 7.5pt;">
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+      <tr {VSTYLE}>
+        <td align="left">{VNO}</td>
+        <td><select name="status_item[]" id="status_item[]">
+                <option value="reguler">Reguler</option>
+                <!-- sfii -->
+                <!-- <option value="urgent">Urgent</option> -->
+                <option value="urgent">Cito</option>
+            </select>
+        </td>
+        <td>{VKODE_BRG} - {VITEM}</td>
+        <td>
+            {VSAT}
+            <input type="hidden" id="kode_brg[{VID}]" name="kode_brg[]" value="{VKODE_BRG}" />
+            <input type="hidden" id="kode_brg1" name="kode_brg1" value="{VKODE_BRG}" />
+            <input type="hidden" id="nama_brg[{VID}]" name="nama_brg[]" value="{VITEM}" />
+            <input type="hidden" id="harga[{VID}]" name="harga[]" value="{VHARGA}" />
+            <input type="hidden" id="kode_satuan[{VID}]" name="kode_satuan[]" value="{VKODE_SAT}" />
+            <input type="hidden" name="vid" id="vid" value="{VID}" />
+            <input type="hidden" id="sisa_stok[{VID}]" name="sisa_stok[]" value="{VSISA_STOK}" />
+            <input type="hidden" id="sisa_stok_ori[{VID}]" name="sisa_stok_ori[]" value="{VSISA_STOK}" />
+            <input type="hidden" id="kode_satuan_ori[{VID}]" name="kode_satuan_ori[]" value="{VKODE_SAT}" />
+            <input type="hidden" id="min[{VID}]" name="min[]" value="{VMIN}" />
+            <input type="hidden" id="max[{VID}]" name="max[]" value="{VMAX}" />
+            <input type="hidden" id="diskon[{VID}]" name="diskon[]" value="{VDISKON}" />
+            <input type="hidden" id="fre[{VID}]" name="fre[]" value="{VFRE}" />
+            <input type="hidden" id="usage[{VID}]" name="usage[]" value="{VUSAGE}" />
+            <input type="hidden" id="usage_31[{VID}]" name="usage_31[]" value="{VUSAGE31}" />
+            <input type="hidden" id="max_usage[{VID}]" name="max_usage[]" value="{VMAX_USAGE}" />
+            <input type="hidden" id="po[{VID}]" name="po[]" value="{VPO}" />
+            <input type="hidden" id="pr[{VID}]" name="pr[]" value="{VPR}" />
+            <input type="hidden" id="saldo[{VID}]" name="saldo[]" value="{VSALDO}" />
+            <input type="hidden" id="saldo_expire[{VID}]" name="saldo_expire[]" value="{VSALDO_EXPIRED}" />
+            <input type="hidden" id="nonform[{VID}]" name="nonform[]" value="{VNONFORM}" />
+            <input type="hidden" id="is_askes[{VID}]" name="is_askes[]" value="{VIS_ASKES}" />
+						<input type="hidden" id="is_depleting_stok[{VID}]" name="is_depleting_stok[]" value="{VIS_DEPLETING_STOK}" />
+            <input type="hidden" id="saldo_ins_farmasi[{VID}]" name="saldo_ins_farmasi[]" value="{VSALDO_INS_FARMASI}" /> <!-- myTask : print PR -->
+        </td>
+        <!--<td>{VSATKECIL}</td>
+        <td align="right">{VSATKECIL_JML}</td>-->
+        <td>{VKONVERS}</td>
+        <!--<td align="right">{VSATBESAR_JML}</td>-->
+        <!--<td align="right">{VAMPRAH}</td> -->
+        <td align="right">{VMIN}</td>
+        <td align="right">{VMAX}</td>
+        <td align="right">{VSTOK_PAKAI}</td>
+        <td align="right">{VFRE}</td>
+        <td align="right">{VUSAGE}</td>
+        <td align="right">{VUSAGE31}</td>
+        <td align="right">{VMAX_USAGE}</td>
+        <td align="right">{VPO}</td>
+        <td align="right">{VPR}</td>
+        <!--td align="right">{VSALDO}</td>
+        <td align="right">{VSALDO_EXPIRED}</td-->
+        <td align="right"><input type="text" name="order[]" id="order[{VID}]" value="{VORDER}" /></td>
+        <td align="center">
+            <input class="btn btn-small btn-default" type="button" name="pilih" id="pilih" value="{Pilih}" onclick="pushData({VID});" />
+        </td>
+      </tr>
+    <!-- END DYNAMIC BLOCK: row --> 
+      </tbody>
+      <tfoot>
+      <tr>
+        <td colspan="16" class="paging">
+            {PREVNEXT}
+        </td>
+      </tr>  
+      </tfoot>
+    </table>
+
+    </div>
+
+    <div class="popfooter">
+        <input type="button" class="btn btn-default" value="{Tutup}" onclick="window.close();" />
+    </div>
+
+</div>
+
+<!-- B: is_bayangan -->
+<div class="popwrap" style="{HIDENONPR}">
+    <div class="popheader" style="padding: 0;">
+        <div class="header">{{List Barang Tanpa Master}}</div>
+        <input type="hidden" name="sequence" id="sequence" value="{sequence}" />
+
+        <table width="100%" id="oyeahNihItem" class="typ1 strp">
+            <thead>
+                <tr>
+                    <th width="2%">No</th>
+                    <!--
+                    <th width="10%">{{Prefix}}</th>
+                    -->
+                    <th width="10%">{{Status}}</th>
+                    <th>{{Nama Item}}</th>
+                    <th width="8%">{{Satuan}}</th>
+                    <th width="2%">{{Order}}</th>
+                    <!--
+                    <th width="5%">{{Harga}}</th>
+                    -->
+                    <th width="3%">{{Action}}</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td align="center">1</td>
+                    <!--
+                    <td align="center">
+                    <select name="prefix_item[]" id="prefix_item_1" style="width: 100%;">
+                        {MSTPREFIX}
+                    </select>
+                    </td>
+                    -->
+                    <td align="center">
+                        <select name="status_item[]" id="status_item_1" style="width: 100%;">
+                            <option value="reguler">Reguler</option>
+                            <option value="urgent">Urgent</option>
+                        </select>
+                    </td>
+                    <td align="center">
+                        <input type="hidden" name="kode_brg[]" id="kode_brg_1" value="{vkode_obat}" />
+                        <input type="text" name="nama_brg[]" id="nama_barang_1" value="" placeholder="Nama Item" />
+                    </td>
+                    <td align="center">
+                        <p id="add_cmb_1">{sat}</p>
+                    </td>
+                    <td align="center">
+                        <input type="text" name="order[]" id="jumlah_1" value="" onkeypress="return cek_angka(event);" style="text-align: center;" />
+                    </td>
+                    <!--
+                    <td align="center">
+                        <input type="text" name="harga[]" id="harga_1" value="" onkeypress="return cek_angka(event);" style="text-align: right;" />
+                    </td>
+                    -->
+                    <td align="center">
+                        <input class="btn btn-default" type="button" name="pilih" id="pilih_1" value="{Pilih}" onclick="var x = 1; pushData_new(x);" />
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+<!-- E: is_bayangan -->
+
+<div id="delay" style="display: none; position: fixed; width: 100%; top: 0; bottom: 0; left: 0; right: 0; background: rgba(243, 246, 251, .9);">
+    <div style="width: 100px; margin: 30% auto; text-align: center;">
+    <img src="images/ajax-loader.gif" border="0" />
+    </div>
+</div>
+
+
+<script type="text/javascript">
+
+$(document).ready(function() {
+    $("select#kode_satuan1").change(function() {
+        var vid         = $(this).siblings("#vid").val();
+        var kode_brg    = $(this).siblings("#kode_brg1").val();
+        var kode_satuan = $(this).val();
+        var kode_gk = {KODE_GK};
+        var kode_satuan_old = document.getElementById('kode_satuan_ori['+vid+']').value;
+        var sisa_stok = document.getElementById('sisa_stok_ori['+vid+']').value;
+        //alert('tobe change ...'+kode_satuan_old+' :: '+kode_satuan);
+        
+        document.getElementById('kode_satuan['+vid+']').value = kode_satuan;
+        
+        $.post('?mod=farmasi_purchasing&cmd=get_harga',{kode_brg:kode_brg,kode_satuan:kode_satuan, curr_rate:1,kode_gk:kode_gk,kode_satuan_old:kode_satuan_old,sisa_stok:sisa_stok},
+                function(data) {
+                    var hasil = $.evalJSON(data);
+                    
+                    if(hasil[0].status=='1'){
+                        document.getElementById('harga['+vid+']').value = hasil[1].harga_beli;  
+                        //alert('harga baru:'+hasil[1].harga_beli);
+                        //document.getElementById('sisa_stok['+vid+']').value = hasil[3].sisa_stok;
+                    } else {
+                        alert('error');
+                    }
+                }
+        );
+    });
+
+    // Reload Function, Akibat Default Satuan Besar
+    $( "select#kode_satuan1" ).trigger( "change" );
+
+    //B: is_bayangan
+    // document.getElementById('sequence').value = window.opener.cek_old_list('pop_up');
+    // document.getElementById('kode_brg_1').value = 'XXX' + document.getElementById('sequence').value;
+    //END: is_bayangan
+});
+
+    // S: Add PR Bayangan
+    function pushData_new (id)
+    {
+        var nama_brg        = $('#nama_barang_' + id).val(),
+            kode_satuan     = $('#kode_satuan_' + id).val(),
+            // harga           = $('#harga_' + id).val(),
+            status_item     = $('#status_item_' + id).val(),
+            jumlah          = $('#jumlah_' + id).val(),
+            kode_brg        = $('#kode_brg_' + id).val(),
+            prefix_item     = $('#prefix_item_' + id).val();
+
+        // var sqlsel = '<table><tr><td class=label align=center>APT</td></tr><tr><td align=center>1099</td></tr></table>';
+
+        if (nama_brg == "")
+        {
+            alert('Nama Item Belum di Isi');
+            return false;
+        }
+
+        if (kode_satuan == "")
+        {
+            alert('Kode Satuan Belum di Pilih');
+            return false;
+        }
+
+        /*
+        if (harga == "")
+        {
+            alert('Harga Belum di Isi');
+            return false;
+        }
+        */
+
+        if (jumlah == "")
+        {
+            alert('Jumlah Order Belum di Isi');
+            return false;
+        }
+
+        if (prefix_item == "")
+        {
+            alert('Prefix Barang Belum di Isi');
+            return false;
+        }
+
+        // kode_brg = kode_brg.split("XXX")[1];
+        // kode_brg = prefix_item + kode_brg;
+        // kode_brg = kode_brg;
+        console.log({ kode_brg });
+
+        debugger;
+
+        // sqlsel
+        window.opener.addItem('-1', kode_brg, nama_brg, kode_satuan, 0, status_item, jumlah, 0, 0, 0, 0, kode_satuan, 0, 0, 0, 0, 0, 0, 'f', 'f', 0, 0, 0, '', 0);
+
+        $('#nama_barang_' + id).attr('disabled', 'disabled');
+        $('#kode_satuan_' + id).attr('disabled', 'disabled');
+        // $('#harga_' + id).attr('disabled', 'disabled');
+        $('#status_item_' + id).attr('disabled', 'disabled');
+        $('#jumlah_' + id).attr('disabled', 'disabled');
+        $('#pilih_' + id).attr('style', 'display:none');
+
+        pushNewItemWOW(id);
+    }
+
+    function pushNewItemWOW (no)
+    {
+        var tblList     = document.getElementById("oyeahNihItem");
+        var tblBody     = tblList.tBodies[0];
+        var lastRow     = tblBody.rows.length;
+        var row         = tblBody.insertRow(lastRow);
+
+        lastRow += 1;
+
+        var newCell         = row.insertCell(0);
+        newCell.align       = "center";
+        newCell.innerHTML   = lastRow;
+
+        /*
+        var newCell         = row.insertCell(1);
+        newCell.align       = "center";
+        newCell.innerHTML   = '<select name="prefix_item[]" id="prefix_item_' + lastRow + '">{MSTPREFIX}</select>';
+        */
+
+        var newCell         = row.insertCell(1);
+        newCell.align       = "center";
+        newCell.innerHTML   = '<select name="status_item[]" id="status_item_' + lastRow + '"><option value="reguler">Reguler</option><option value="urgent">Urgent</option></select>';
+
+        var newCell         = row.insertCell(2);
+        newCell.align       = "center";
+        newCell.innerHTML   = '<input type="text" name="nama_brg[]" id="nama_barang_' + lastRow + '" value="" style="width: 100%;" placeholder="Nama Item" /><input type="hidden" name="kode_brg[]" id="kode_brg_' + lastRow + '" value="" />';
+
+        var newCell         = row.insertCell(3);
+        newCell.align       = "center";
+        newCell.innerHTML   = '<p id="add_cmb_' + lastRow + '"></p>';
+
+        $.post('?mod=farmasi_purchasing&cmd=get_combo_satuan', { id: lastRow },
+            function (data)
+            {
+                $('#add_cmb_' + lastRow).html(data);
+            }
+        );
+
+        /*
+        var newCell         = row.insertCell(3);
+        newCell.align       = "center";
+        newCell.innerHTML   = yy;
+        */
+
+        var newCell         = row.insertCell(4);
+        newCell.align       = "center";
+        newCell.innerHTML   = '<input type="text" name="order[]" id="jumlah_' + lastRow + '" value="" style="text-align: center;" onkeypress="return cek_angka(event);" />';
+
+        /*
+        var newCell = row.insertCell(5);
+        newCell.align ="center";
+        newCell.innerHTML = '<input type="text" name="harga[]" id="harga_' + lastRow + '" value="" style="text-align: right;" onkeypress="return cek_angka(event);" />';
+        */
+
+        var newCell         = row.insertCell(5);
+        newCell.align       = "center";
+        newCell.innerHTML   = '<input class="btn btn-default" type="button" name="pilih" id="pilih_' + lastRow + '" value="{Pilih}" onclick="pushData_new(' + lastRow + ');" />';
+
+        /* var seq     = parseInt($('#sequence').val()),
+            nextSeq = parseInt(seq) + 1;
+
+        $('#kode_brg_' + lastRow).val('XXX' + nextSeq);
+        $('#sequence').val(nextSeq);
+
+        $.post('?mod=farmasi_purchasing&cmd=update_sequence', { seq: nextSeq },
+            function (data)
+            {
+                // console.log(data);
+            }
+        ); */
+    }
+    // E: Add PR Bayangan
+</script>
+<!-- end select_mst_barang_pr -->

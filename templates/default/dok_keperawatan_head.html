@@ -1,0 +1,113 @@
+<!-- start dok_keperawatan_head -->
+<script type="text/javascript" src="assets/scripts/ui.layout.js"></script>
+<script language="JavaScript">
+
+function fungsi_bmi()
+{
+	A=document.frm.height_2.value;
+	B=document.frm.weight.value;
+	if(A!='' && B!='')
+	{
+		A=A/100;
+		C = B/(A*A);
+		document.frm.bmi.value=C;
+	}
+}
+
+function chkform_addform(frm)
+{
+//	cat dok
+  if(frm.cat_dokter_s.value!="" || frm.cat_dokter_o.value!="" || frm.cat_dokter_a.value!="" || frm.cat_dokter_p.value!="")
+  {
+	if(frm.doc_id.selectedIndex == 0)
+	{
+		document.frm.button_login.value="{SAVE}";
+		document.frm.button_login.disabled=false;
+		return msgFilterErr('Harap mengisi dokter',frm.doc_id);
+	}
+  }
+// cat peraw  
+  if(frm.cat_perawat_s.value!="" || frm.cat_perawat_o.value!="" || frm.cat_perawat_a.value!="" || frm.cat_perawat_p.value!="")  
+  {
+	  if (frm.perawat_id.selectedIndex == 0)
+	  {
+			document.frm.button_login.value="{SAVE}";
+			document.frm.button_login.disabled=false;
+			return msgFilterErr('Maaf Anda tidak bisa mengisi form inputan perawat',frm.perawat_id);
+	  }
+  }
+  if(frm.cat_dokter_s.value=="" && frm.cat_dokter_o.value=="" && frm.cat_dokter_a.value=="" && frm.cat_dokter_p.value=="" && frm.cat_perawat_s.value=="" && frm.cat_perawat_o.value=="" && frm.cat_perawat_a.value=="" && frm.cat_perawat_p.value=="" && frm.doc_id.selectedIndex == 0 && frm.perawat_id.selectedIndex == 0)
+  {
+	  window.alert('Form Harap diisi');
+		document.frm.button_login.value="{SAVE}";
+		document.frm.button_login.disabled=false;
+	return false;
+  }
+	frm.submit();
+}
+
+function disable_form(frm)
+{		
+		alert('Anda Tidak Bisa Input Data Untuk Registrasi Pasien yang Lalu !');
+		frm.button_login.disabled=true;
+}
+function disable_form_confirm(frm)
+{		
+		alert('ANDA TIDAK BISA MENAMBAHKAN PENULISAN SOAP VISITE DOKTER,\n TAGIHAN SUDAH DIVALIDASI OLEH BAGIAN KEUANGAN \n SILAHKAN HUBUNGI BAGIAN KEUANGAN !');
+		frm.cat_dokter_s.disabled=true;
+		frm.cat_dokter_o.disabled=true;
+		frm.cat_dokter_a.disabled=true;
+		frm.cat_dokter_p.disabled=true;
+		frm.doc_id.disabled=true;
+//		frm.button_login.disabled=true;
+		frm.Hapus.disabled=true;
+}
+</SCRIPT>
+<h1>Laporan Operasi</h1>
+<div class="listing">
+<table width="100%"   cellpadding="3" >
+        <tr> 
+          <td width="22%" class="label">{Diagnosa}</td>
+          <td colspan="3">{VDIAG}</td>
+        </tr>
+        <tr> 
+          <td class="label">{Dr. Bedah}</td>
+          <td width="36%">{VDOKTERBEDAH}</td>
+          <td width="12%" class="label">{Dr. Asisten}</td>
+          <td width="30%">{VDOKASIS}</td>
+        </tr>
+        <tr> 
+          <td class="label">{Dr. Anesthesi}</td>
+          <td >{VDOKTERANES}</td>
+          <td class="label"><!--{Tindakan}-->
+          Penata Anesthesy</td>
+          <td>{VPenata Anesthesy}</td>
+        </tr>
+        <tr> 
+          <td class="label">{Tanggal}</td>
+          <td >{VTANGGAL}</td>
+          <td class="label">{Kelas}/{Ruangan}</td>
+          <td>{INFOROOM}</td>
+  </tr>
+</table>
+</div>
+<ul class="tab">
+    <li><a href="?mod=dok_keperawatan&cmd=list&regpid={VREGPID}&pid={VPID}&var_be=10&ooid={VOOID}&viewonly={VIEWONLY}">LAPORAN OPERASI</a></li>
+    <li><a href="?mod=dok_keperawatan&cmd=list&regpid={VREGPID}&pid={VPID}&var_be=0&ooid={VOOID}&viewonly={VIEWONLY}">CATATAN SEDASI / ANESTESI</a></li>
+    <li><a href="?mod=dok_keperawatan&cmd=list&regpid={VREGPID}&pid={VPID}&var_be=1&ooid={VOOID}&viewonly={VIEWONLY}">CATATAN RUANG PEMULIHAN DAN SKOR ALDRETTE</a></li>
+    <li><a href="?mod=dok_keperawatan&cmd=list&regpid={VREGPID}&pid={VPID}&var_be=2&ooid={VOOID}&viewonly={VIEWONLY}">CATATAN OPERASI</a></li>
+    <li><a href="?mod=dok_keperawatan&cmd=list&regpid={VREGPID}&pid={VPID}&var_be=3&ooid={VOOID}&viewonly={VIEWONLY}">CATATAN OPERASI LOKAL</a></li>
+    <li><a href="?mod=dok_keperawatan&cmd=list&regpid={VREGPID}&pid={VPID}&var_be=4&ooid={VOOID}&viewonly={VIEWONLY}">CATATAN STATUS FISIOLOGIS DENGAN LOKAL ANESTESI</a></li>
+    <!-- <li><a href="#" onClick="NewWindow('?mod=grafik_vital&cmd=show_vital&regpid={VREGPID}','grafik_vital',800,300,'yes');">Grafik Vital</a></li> -->
+    <!--li><a href="?mod=dok_keperawatan&cmd=list&regpid={VREGPID}&pid={VPID}&var_be=6&ooid={VOOID}&viewonly={VIEWONLY}">Post - Anaesthesia Recovery</a></li-->
+    <!-- <li><a href="?mod=dok_keperawatan&cmd=list&regpid={VREGPID}&pid={VPID}&var_be=7&ooid={VOOID}&viewonly={VIEWONLY}">Recovery Room Events</a></li>
+    <li><a href="?mod=dok_keperawatan&cmd=list&regpid={VREGPID}&pid={VPID}&var_be=8&ooid={VOOID}&viewonly={VIEWONLY}">Operating Report</a></li>
+    <li><a href="?mod=dok_keperawatan&cmd=list&regpid={VREGPID}&pid={VPID}&var_be=9&ooid={VOOID}&viewonly={VIEWONLY}">Operation Notes</a></li> -->
+  </ul>
+<table width="100%"  cellspacing="0" align="left">
+  <tr>
+    <td>{ISIAN}</td>
+	</tr>
+</table>
+
+  <!-- end dok_keperawatan_head -->

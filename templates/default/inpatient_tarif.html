@@ -1,0 +1,157 @@
+<!-- START: inpatient_tarif.html -->
+
+<form name="frm" method="POST" action="?{PARAMACT}" class="forms">
+    <header>
+        <div class="search-toggle"></div>
+
+        {TITLE}<span>{TDK_NAME} : {VTDK_NAME}</span>
+    </header>
+
+    <div class="form-bg padding-10">
+        <fieldset>
+            <div>
+                <label>{Periode}</label>
+                {CMBPERIODE}
+            </div>
+        </fieldset>
+
+        <fieldset class="hlf">
+            <div>
+                <label>{FIRMGRUP}</label>
+                {CBFGID}
+            </div>
+        </fieldset>
+
+        <fieldset class="hlf">
+            <div>
+                <label>{TRFGRUP}</label>
+                {CBTTID}
+            </div>
+        </fieldset>
+    </div>
+
+    <table width="100%" class="typ2 strp">
+        <thead>
+            <tr>
+                <th width="150">{NAMA_CLASS}</th>
+                <th style="display: {VCRM};">{DOKTER}</th>
+                <th style="display: {VHEMO};">Tarif Dokter 2</th>
+                <th style="display: {VHEMO};">Tarif Dokter 2</th>
+                <th style="display: {VCRM};">{RS}</th>
+                <th style="display: {VCRM};">{JP}</th>
+                <th style="display: {VCRM};">BAHP</th>
+                <th style="display: {VCRM};">{OTHER}</th>
+                <th>{HARGA}</th>
+                <th style="display: {VIEWASKES};">{SKB}</th>
+                <th style="display: {VIEWASKES};">{IURBAYAR}</th>
+                <th>KSO</th>
+                <!--<th style="display:{VCRM}"></th>-->
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: hot_class -->
+            <tr> 
+                <td>{VNAMA_CLASS}</td>
+                <td align="right" style="display: {VCRM};">{VDOKTER}</td>
+                <td align="right" style="display: {VHEMO};">{VDOKTER_HEMO2}</td>
+                <td align="right" style="display: {VHEMO};">{VDOKTER_HEMO3}</td>
+                <td align="right" style="display: {VCRM};">{VRS}</td>
+                <td align="right" style="display: {VCRM};">{VJP}</td>
+                <td align="right" style="display: {VCRM};">{VBAHP}</td>
+                <td align="right" style="display: {VCRM};">{VOTHER}</td>
+                <td align="right" class="pink">{VTOTAL}</td>
+                <td align="right" style="display: {VIEWASKES};" class="yellow">{VSKB}</td>
+                <td align="right" style="display: {VIEWASKES};" class="green">{VIURBAYAR}</td>
+                <td align="right">{KSO}</td>
+                <!--<td align="center" style="display:{VCRM}">{delete}</td>-->
+            </tr>
+            <!-- END DYNAMIC BLOCK: hot_class -->
+        </tbody>
+    </table>
+
+    <footer>
+        <!--
+        <input class="btn btn-primary" type="button" name="submitBtn3" id="addedit" value="{AddEdit}" style="display: {VCRM}" />
+        <input class="btn btn-default" type="button" name="cancel" value="{Tutup} Window" onClick="window.close();" />
+        -->
+
+        {SUBMIT}
+        {BATAL}
+    </footer>
+</form>
+
+<script type="text/javascript">
+    $("input#addedit").click(function ()
+    {
+        window.location.replace("?{PARAM}");
+    });
+
+    $("select#periode_id").change(function ()
+    {
+        var periode_id = $(this).val();
+
+        window.location.replace("?{PARAMP}&periode_id=" + periode_id);
+    });
+
+    $("select#fgid").change(function ()
+    {
+        var fgid = $(this).val();
+
+        window.location.replace("?{PARAMF}&fgid=" + fgid);
+    });
+
+    $("select#ttid").change(function ()
+    {
+        var ttid = $(this).val();
+
+        window.location.replace("?{PARAMT}&ttid=" + ttid);
+    });
+
+    $("input#batal").click(function ()
+    {
+        var param = "{PARAM}";
+        param = param.replace("&mode=edit", "");
+
+        window.location.replace("?" + param);
+    });
+
+    function cek_angka(e,id){
+        var ank=e.charCode? e.charCode : e.keyCode;
+        
+        if (ank!=8){
+            if (ank<46||ank==47||ank>57){
+                return false;
+            }
+        }
+    }
+
+    function re_cal (id)
+    {
+        dr         = document.getElementById('cost_dr' + id).value;
+        dr2         = document.getElementById('cost_dr_hemo2' + id).value;
+        if(!dr2){
+            dr2 = 0;
+        }
+        dr3         = document.getElementById('cost_dr_hemo3' + id).value;
+        if(!dr3){
+            dr3 = 0;
+        }
+        rs         = document.getElementById('sales_rs' + id).value;
+        sales_bahp = document.getElementById('sales_bahp' + id).value;
+        other      = document.getElementById('cost_other' + id).value;
+        jp         = document.getElementById('cost_jp' + id).value;
+        skb        = document.getElementById('skb' + id).value;
+
+        if (dr == "") dr = 0;
+        if (rs == "") rs = 0;
+        if (sales_bahp == "") sales_bahp = 0;
+        if (other == "") other = 0;
+        if (jp == "") jp = 0;
+        if (skb == "") skb = 0;
+
+        document.getElementById('total' + id).value = parseFloat(dr) + parseFloat(dr2) + parseFloat(dr3) + parseFloat(rs) + parseFloat(other) + parseFloat(jp) + parseFloat(sales_bahp);
+        document.getElementById('iurbayar' + id).value = parseFloat(document.getElementById('total'+id).value) - parseFloat(skb);
+    }
+</script>
+
+<!-- END: inpatient_tarif.html -->

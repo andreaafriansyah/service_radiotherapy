@@ -1,0 +1,17 @@
+<!-- start crm.form_add_special_notes.html -->
+<!--h3>FORM ADD SPECIAL NOTES</h3-->	
+<form name="frm" method="post" action="?mod=crm&cmd=special_notes_add&pid={PID}&SID={SID}" style="margin: 10px;"/>
+<table width="100%"   cellspacing="0">
+    <tr>	
+    <tr>
+        <td align="right">
+          <div class="label">{NOTES}</div>
+            <textarea name="notes" rows="8" id="notes" style="width: 100%;"> </textarea>
+        </td>
+    </tr>
+</table>
+<input type="button" value="{CANCEL}" onClick="window.close()">
+<input type="submit" value="{SUBMIT}" >
+<input type="hidden" name="mrn" id="mrn" value={PID }/>
+</form>			
+<!-- end crm.form_add_special_notes.html --> 

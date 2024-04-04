@@ -1,0 +1,53 @@
+<!-- start info_ruang_inap -->
+<div class="general-container">
+
+    <form name="frm" action="?mod=hotelservice_ruang_info" method="post" enctype="multipart/form-data" class="forms">
+        <header>Informasi Ruang Inap</header>
+        <div class="padding-10 form-bg">
+            <fieldset>
+                <div>
+                    <label>{KETERSEDIAAN_KAMAR_UNTUK}</label>
+                    {CMBKELAS}
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <input class="btn btn-primary" type="submit"  value="{LIHAT}">
+        </footer>
+
+
+        <table width="100%" class="typ1 strp">
+            <div class="header">{{Daftar Ruangan Kelas}} {VKELAS} {VSTATUSKELAS}</div>
+            <thead>
+                <tr>
+                    <th>{NM_RUANG}</th>
+                    <th>{JUMLAH}</th>
+                    <th>Cost Center</th>
+                    <th>{KETERANGAN}</th>
+                    <th colspan="3">{FUNGSI}</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- BEGIN DYNAMIC BLOCK: row2 -->
+                <tr {BGROW}> 
+                    <td><a href="?mod=hotelservice_bed_info_masterdata&hrid={IDROOM}&hcid={IDCLASS}">{NMRUANG}</a></td>
+                    <td>{JML_TMP_TIDUR}</td>
+                    <td>{VCC}</td>
+                    <td>{DESC}</td>
+                    <td width="10%"><a href="?mod=hotelservice_edit_ruang_masterdata&hrid={IDROOM}&hcid={IDCLASS}">{EDIT}</a></td>
+                    <td width="10%">{DELETE}</td>
+                    <td width="10%">{IS_AKTIF}</td> 
+                    </tr>
+                <!-- END DYNAMIC BLOCK: row2 -->
+            </tbody>
+        </table>
+        <footer>
+            <div class="left">
+                <input class="btn btn-default" type="button" name="Button1"  value="{KEMBALI}" onClick="window.location='?mod=masterdata_kamar&{SID}'">
+            </div>
+             <input class="btn btn-primary" type="button" name="Button2" value="{TAMBAH_RUANG}" onClick="window.location='?mod=hotelservice_add_ruang&hcid={HCID}&{SID}'">
+        </footer>
+    </form>
+
+</div>
+<!-- end info_ruang_inap -->

@@ -1,0 +1,168 @@
+<!-- start bill_patient2.html -->
+
+<h1>
+	<div>
+    	Medical Record Number
+        <span>{NOPID}</span>
+    </div>
+    Tagihan Pasien
+	<span>Patient Bill</span>
+</h1>
+
+<div class="print">
+
+		<table width="100%"  align="center"  cellspacing="0">
+			<tr align="center">
+				<td>
+					<h2 style="border: none;"><u>PATIENT BILL</u></h2>
+					{BILL_NO}
+				</td>
+			</tr>
+			<tr align="center">
+				<td align="right">Reg. Number : {vno_reg}</td>
+			</tr>
+			<tr>
+			<td>
+			<!-- BEGIN DYNAMIC BLOCK: atas -->
+				<table width="100%"  cellspacing="0" >
+					<tr>
+						<th align="left"><b>MRN</b></th>
+						<td align="left">:&nbsp;{NOPID}</td>
+						<th width="17%" align="left"><b>Reg. Date</b></th>
+						<td width="30%">:&nbsp;{REGDATE}</td>
+					</tr>
+					<tr>
+						<th align="left"><b>Name</b></th>
+						<td align="left">:&nbsp;{NAMA}</td>
+						<th align="left"><b>Age</b></th>
+						<td>: {VUMUR}</td>
+					</tr>
+					<tr>
+						
+                <th align="left"><b>Guarantor</b></th>
+						<td>: 
+							<!-- BEGIN DYNAMIC BLOCK: rowPasienFirm -->{P_FIRMNAME}&nbsp;
+							<!-- END DYNAMIC BLOCK: rowPasienFirm -->						</td>
+						<th align="left"><b>Doctor</b></th>
+						<td>: {DOKTER}</td>
+					</tr>
+					<tr>
+						<th align="left"><b>Address</b></th>
+						<td colspan="3">: {ADDR}</td>
+					</tr>
+					<tr>
+					  <th align="left">&nbsp;</th>
+					  <td colspan="3">&nbsp;</td>
+				  </tr>
+				</table>
+			<!-- END DYNAMIC BLOCK: atas -->			
+			</td>
+		</table>
+		<table width="100%" cellspacing="0" >
+          <tr>
+            
+          <td width="65%" align="left">DESCRIPTION</td>
+            
+          <td width="5%" align="right"> QTY</td>
+            
+          <td width="15%" align="right"> PRICE</td>
+            <td width="5%" align="right">&nbsp;</td>
+            
+          <td width="10%" align="right"> PAYABLE</td>
+          </tr>
+          <!-- BEGIN DYNAMIC BLOCK: row_sub_detail -->
+		  {BSUBDETAIL}
+  <!-- END DYNAMIC BLOCK: row_sub_detail -->
+  <!-- BEGIN DYNAMIC BLOCK: row_total_tagihan -->
+  <!-- END DYNAMIC BLOCK: row_total_tagihan -->
+  <!-- BEGIN DYNAMIC BLOCK: row_potongan -->
+  <tr style="display : {DISP_POT}">
+    <td colspan="2">DISC{PERSEN}</td>
+    <td align="right">&nbsp;</td>
+    <td colspan="2" align="right">{TOTPOTONGAN}</td>
+  </tr>
+  <tr style="display : {DISP_POT}">
+    <td colspan="2">{SISA TAGIHAN}</td>
+    <td align="right">&nbsp;</td>
+    <td colspan="2" align="right">{TT_MIN_POT}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row_potongan -->
+  <!-- BEGIN DYNAMIC BLOCK: row_firm_bill -->
+  <!-- END DYNAMIC BLOCK: row_firm_bill -->
+  <!-- BEGIN DYNAMIC BLOCK: row_pembayaran -->
+  <!-- END DYNAMIC BLOCK: row_pembayaran -->
+  <!-- BEGIN DYNAMIC BLOCK: row_back_deposit -->
+  <!-- END DYNAMIC BLOCK: row_back_deposit -->
+  <!-- BEGIN DYNAMIC BLOCK: row_bawah -->
+  <!-- END DYNAMIC BLOCK: row_bawah -->
+  <tr style="display:{DISP1}">
+    <td colspan="2" align="right">TOTAL BILL</td>
+    <td align="right">Rp.</td>
+    <td colspan="2" align="right">{TOTALLTAGIHAN}</td>
+  </tr>
+	<tr style="display:{DISP1}">
+			<td colspan="5" class="label">
+				{TOTALLTAGIHANTEXT}			</td>
+			</tr>
+  <tr style="display:none">
+    <td colspan="5" align="right">{NOMINAL}</td>
+  </tr>	
+  				<!-- BEGIN DYNAMIC BLOCK: row_pembayaran_detail -->
+                  <tr>
+                    <td colspan="5" align="left"><hr size="1" style="margin: 5px auto;" /></td>
+                  </tr>
+                  <tr>
+                    <td colspan="3" align="left">**&nbsp;{NUM} {JENIS_BAYAR}</td>
+                    <td align="right">&nbsp;</td>
+                    <td width="16%" align="right">{SUBBAYAR}</td>
+                  </tr>
+                  <!-- END DYNAMIC BLOCK: row_pembayaran_detail -->
+                  
+                  <!-- BEGIN DYNAMIC BLOCK: row_patient_bill -->
+                  <tr>
+                    <td colspan="3" align="left">PAYMENT REQUIRED </td>
+                    <td align="right">Rp. </td>
+                    <td width="16%" align="right">{SISA}</td>
+                  </tr>
+                  <tr>
+                    <td colspan="6" align="left">AMOUNT : {NOMINAL_SISA}</td>
+                  </tr>
+                  <!-- END DYNAMIC BLOCK: row_patient_bill -->
+                <!-- BEGIN DYNAMIC BLOCK: row_alldp -->
+                <tr>
+                <td class="label" colspan="6" >DEPOSIT :</td>
+                </tr>
+                <tr>
+                <td class="label" align="right">PAYMENT DATE</td>
+                <td class="label">RECEIPT NO.</td>
+                <td class="label" colspan="4">AMOUNT</td>
+                </tr>
+                <!-- BEGIN DYNAMIC BLOCK: row_dp -->
+                <tr>
+                <td class="label" align="right">{VDP_DATE}</td>
+                <td class="label">{VRECEIPT_NO}</td>
+                <td class="label" align="right" colspan="4">{VAMOUNT}</td>
+                </tr>
+                <!-- END DYNAMIC BLOCK: row_dp -->
+                <tr>
+                <td class="label" align="right" colspan="2">TOTAL DP</td>
+                <td class="label" align="right" colspan="4">{VTOTAL_DP}</td>
+                </tr>
+                <!-- END DYNAMIC BLOCK: row_alldp -->
+  				<tr>
+					    <td colspan="4" align="left" valign="middle">
+							<div style="text-align: right; padding-right: 50px; margin-bottom: 5px; color: #ccc;">
+								
+								<br>								
+								<br>
+								{ROW_PETUGAS}
+								<br>								
+								<br>
+							</div>						</td>
+				      </tr>
+  
+        </table>
+</div>
+{PINHAL}{TPL_CN}
+
+<!-- end bill_patient2.html -->					    

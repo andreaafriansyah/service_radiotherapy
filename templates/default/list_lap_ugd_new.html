@@ -1,0 +1,70 @@
+<!-- START: list_lap_ugd_new.html -->
+
+<script type="text/javascript">
+    function do_printxls (type) {
+        $link = "cetak.php?mod=report_ugd_order_labrad&cmd=list_lap_ugd";
+        $link += "&y="+frm.y.value;
+        $link += "&did="+frm.did.value;
+
+        if (type == 1) {
+            $link += "&is_excel=yes";
+            window.location.replace($link);
+        } else {
+            $link += "&is_print=yes";
+            $link += "&{SID}";
+
+            popFullScreen($link);
+        };
+    }
+</script>
+
+<h1>{TITLE}</h1>
+
+<form name="frm" id="frm" method="POST" action="?mod=report_ugd_order_labrad&cmd=list_lap_ugd&{SID}" class="centered" style="width: 300px;">
+    <table width="100%">
+        <tr>
+            <td class="label" width="10%">{PERIODE}</td>
+            <td width="20%">{CBTHN}</td>
+        </tr>
+        <tr>
+            <td class="label">{DEPT}</td>
+            <td>{CBDEPT}</td>
+        </tr>
+    </table>
+
+    <input type="submit" name="view" id="view" value="{VIEW}" />&nbsp;
+    <input type="button" name="xls" id="xls" value="XLS" onclick="do_printxls(1);" />&nbsp;
+    <input type="button" name="print" id="print" value="Print" onclick="do_printxls();" />
+</form>
+
+<div class="listing">
+    <table width="100%">
+        <thead>
+            <tr>
+                <th width="5%" rowspan="2">No</th>
+                <th width="15%" rowspan="2">{URAI}</th>
+                <th colspan="12">{BLN}</th>
+                <th width="5%" rowspan="2">{TOT}</th>
+                <th width="10%" rowspan="2">{KET}</th>
+            </tr>
+            <tr>
+                <!-- BEGIN DYNAMIC BLOCK: bln -->
+                <th width="5%">{VBLN}</th>
+                <!-- END DYNAMIC BLOCK: bln -->
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr>
+                <td align="center">{VNO}</td>
+                <td>{VURAI}</td>
+                {VJML}
+                <td align="center">{VTOT}</td>
+                <td>{VKET}</td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+    </table>
+</div>
+
+<!-- END: list_lap_ugd_new.html -->

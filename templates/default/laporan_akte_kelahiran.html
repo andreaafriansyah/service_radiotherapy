@@ -1,0 +1,56 @@
+<!-- start laporan_akte_kelahiran.html -->
+<h1>Laporan Surat Keterangan Lahir ( SKL )</h1>
+<form action="?mod=report_pop&cmd=laporan_akte_kelahiran" method="post" id='frm' name='frm' style='margin:auto;width:600px;'>
+	<table width='100%'>
+		<tr>
+			<td width='30%' class='label'>Periode Akte</td>
+			<td>
+				<input type="text" name="tgl1" id="tgl1" size="20" maxlength="10" readonly="readonly" value="{tgl1}" /> 
+    <img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl1', 'dd-mm-y')" />
+    &nbsp; - &nbsp; 
+    <input type="text" name="tgl2" id="tgl2" size="20" maxlength="10" readonly="readonly" value="{tgl2}" /> 
+    <img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl2', 'dd-mm-y')" />
+			</td>
+		</tr>
+		<tr>
+			<td width='30%' class='label'>RM Bayi</td>
+			<td><input type='text' name='rm_bayi' id='rm_bayi' value='{VRMBAYI}'/></td>
+		</tr>
+		<tr>
+			<td width='30%' class='label'>Kelas</td>
+			<td>{VKELAS}</td>
+		</tr>
+		<tr>
+			<td width='30%' class='label'>Ruangan</td>
+			<td>{COMBORUANGAN}</td>
+		</tr>
+	</table>
+	<input type='submit' value='Cari' onClick="document.frm.action='?mod=report_pop&cmd=laporan_akte_kelahiran&is_excel=no';"></input>
+	<input type='submit' value='Excel' onClick="document.frm.action='?mod=report_pop&cmd=laporan_akte_kelahiran&is_excel=yes';"></input>
+</form>
+<br>
+<div class='listing'>
+	<table width='100%'>
+		<tr>
+			<th width='5%'>No</th>
+			<th width='10%'>TGL Pembuatan Akte Kelahiran</th>
+			<th width='10%'>Ruang</th>
+			<th width='5%'>No RM Ibu</th>
+			<th width='10%'>Nama Ibu</th>
+			<th width='5%'>No Rm Bayi</th>
+			<th width='10%'>Nama Bayi</th>
+		</tr>
+		<!-- BEGIN DYNAMIC BLOCK: row -->
+		<tr>
+			<td align="center">{NO}</td>
+			<td align='center'>{TGL_AKTE}</td>
+			<td>{VRUANG}</td>
+			<td align='center'>{VRM_IBU}</td>
+			<td>{VNM_IBU}</td>
+			<td align='center'>{VRM_BAYI}</td>
+			<td>{VNM_BAYI}</td>
+		</tr>
+		<!-- END DYNAMIC BLOCK: row -->
+	</table>
+</div>
+<!-- end laporan_akte_kelahiran.html -->

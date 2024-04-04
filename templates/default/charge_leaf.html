@@ -1,0 +1,94 @@
+<!--start charge_leaf.html--> 
+<script language="JavaScript"> 
+function printPage() 
+{ 
+	if(document.all) 
+	{
+		document.all.divButtons.style.visibility = 'hidden'; 
+		window.print(); 
+		document.all.divButtons.style.visibility = 'visible'; 
+	} 
+	else 
+	{
+		document.getElementById('divButtons').style.visibility = 'hidden'; 
+		window.print(); 
+		document.getElementById('divButtons').style.visibility = 'visible'; 
+	} 
+} 
+</script>
+<table width="100%"  align="center"  cellspacing="0" >
+	<tr> 
+		<td colspan="3" class="leftCorner2" align="center"><font size="+2">Charge 
+			Slip</font></td>
+	</tr>
+	<tr> 
+		<td width="22%" class="border_1">{No.Rekam_medis}</td>
+		<td colspan="2"> &nbsp;: {VRM}</td>
+	</tr>
+	<tr> 
+		<td class="border_1">{No.Registrasi}</td>
+		<td colspan="2"> &nbsp;: {VREG}</td>
+	</tr>
+	<tr> 
+		<td class="border_1">{Nama_Pasien} </td>
+		<td colspan="2"> &nbsp;: {VNMP}</td>
+	</tr>
+	<tr> 
+		<td class="border_1">{Poly/Unit Layanan}</td>
+		<td colspan="2"> &nbsp;: {VDEPT}</td>
+	</tr>
+	<tr> 
+		<td class="leftCorner2">{Dokter}</td>
+		<td colspan="2" class="linebuttom">&nbsp;: {VDOC} </td>
+	</tr>
+	<tr> 
+		<td class="border_1">&nbsp;</td>
+		<td colspan="2" >&nbsp; </td>
+	</tr>
+	<tr align="center"> 
+		<td colspan="3" class="leftCorner2"><table width="100%"   >
+				<tr> 
+					<th width="11%">No</th>
+					<td width="58%">{Keterangan}</td>
+					<td width="31%" align="right">{Biaya}</td>
+				</tr>
+				<!-- BEGIN DYNAMIC BLOCK: row -->
+				<tr> 
+					<td align="center">{VNO}</td>
+					<td>&nbsp;&nbsp;{VKET}</td>
+					<td align="right">{VBIAYA}</td>
+				</tr>
+				<!-- END DYNAMIC BLOCK: row -->
+			</table></td>
+	</tr>
+	<!-- BEGIN DYNAMIC BLOCK: row_total -->
+	<tr align="center"> 
+		<td colspan="3" class="leftCorner2">
+		  <table width="100%"   >	
+				<tr> 
+					<td width="11%" align="center">&nbsp;</td>
+					<td width="58%">&nbsp;&nbsp;{VTOTAL}</td>
+					<td width="31%" align="right">{VTOTAL_VAL}</td>
+				</tr>
+			</table>
+		</td>
+	</tr>
+	<!-- END DYNAMIC BLOCK: row_total -->
+	<tr> 
+		<td class="leftCorner2">&nbsp;</td>
+		<td width="41%" class="linebuttom"><br> <br> <br> <br> <br> <br> <br> <br> 
+			<br></td>
+		<td width="37%" align="center" valign="bottom" class="linebuttom">( {VDOC} 
+			)</td>
+	</tr>
+</table>
+<CENTER>
+<BR><BR><BR>
+	<div id="divButtons" name="divButtons"> 
+		<input type="button" value = "Print" onClick="printPage()" >
+		&nbsp;&nbsp;&nbsp; 
+		<input type="button" value = "{Tutup}" onClick="JavaScript:window.close();"  >
+	</div><BR>
+</CENTER>
+
+<!--end charge_leaf.html-->

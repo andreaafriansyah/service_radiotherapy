@@ -1,0 +1,29 @@
+<!-- start list_cn --> 
+<h1>List Billing Credit Note</h1>
+<table width="100%">
+<thead>
+<tr><th width="15px">No</th>
+	<th width="75px">Tgl Tagihan</th>
+    <th width="75px">Nomor Tagihan</th>
+	<th>Nama Pasien</th>
+    <th>Tot Biaya</th>
+    <th>Jml Terjamin</th>
+    <th>Tagihan Pasien</th>
+    <th>User Input</th>
+</tr>
+</thead>
+<tbody>
+<!-- BEGIN DYNAMIC BLOCK: row -->
+<tr><td align="center">{vno}</td> 
+    <td align="center">{vtgl_tag}</td>
+    <td align="center">{vno_tag}</td>
+    <td align="left">{vnm_pas}</td>
+    <td align="right">{vtotb}</td>
+    <td align="right">{vjmljamin}</td>
+    <td align="right">{vtagpas}</td>
+    <td align="left">{vuser}</td>
+</tr>
+<!-- END DYNAMIC BLOCK: row -->
+</tbody>
+</table>
+<!-- end list_cn -->

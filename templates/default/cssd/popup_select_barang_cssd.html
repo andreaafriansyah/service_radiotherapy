@@ -1,0 +1,179 @@
+<!-- start popup_select_barang_cssd.html -->
+<script language="javascript" src="assets/base/scripts/system/jquery.layout.min.js"></script>
+<script language="javascript" src="assets/base/scripts/layout/simple2.search.popup.layout.js"></script>
+
+<script language="javascript">
+
+$(document).ready(function()
+{
+   $("input#keyw").focus(); 
+});
+
+function pushData(id) {
+        
+    var kode_asset       = document.getElementsByName('kode_asset[]')[id].value;
+    var kode_brg       = document.getElementsByName('kode_brg[]')[id].value;
+    var nama_brg       = document.getElementsByName('nama_brg[]')[id].value;    
+    var tgl_efektif       = document.getElementsByName('tgl_efektif[]')[id].value;    
+    var cssdiid       = document.getElementsByName('cssdiid[]')[id].value;    
+    var kodeAssetList    = window.opener.document.getElementsByName('kode_asset[]');	
+    var src = document.getElementsByName('src[]')[id].value;    
+
+    // if(document.getElementById('kode_gk_tujuan').value=='1')
+    //     var stok    = document.getElementsByName('stok_all[]')[id].value;
+    // else
+    //     var stok    = document.getElementsByName('stok[]')[id].value;
+
+    var stok    = document.getElementsByName('stok[]')[id].value;
+    
+    if(parseFloat(stok)<=0) {
+        alert('Stok item '+nama_brg+' kosong !');
+        return false;
+    }
+
+    for(var i=0;i<kodeAssetList.length;i++) {
+        if((kode_asset==kodeAssetList[i].value)) {
+            return false;
+        }
+    }
+
+        window.opener.addItem(kode_asset,kode_brg,nama_brg,stok,tgl_efektif,cssdiid, src);
+        window.close();
+}
+
+function input_all()
+{
+    var check = document.querySelectorAll('.pil_data');
+
+    var jum = 0;
+    for(i=0;i<check.length;i++)
+    {
+        if(check[i].checked == true)
+        {
+            var jum = 1;
+            pushData(i);
+            check[i].checked=false;
+            document.getElementById('check_all').checked = false;
+        }
+
+    }
+
+    if(jum==0)
+    {
+        alert('Tidak ada item yang dipilih');
+        return false;
+    }
+}
+
+function cek_stok_kirim(nilai_combo,id,nilai_statis)
+{
+    var satuan = nilai_combo.split(':');
+    var nilai_now = nilai_statis;
+
+    var nilai_akhir = nilai_now/satuan[1];
+
+    document.getElementById('stok_kirim_'+id).innerHTML = nilai_akhir;
+}
+
+function check_semua(id)
+{
+    var check = document.querySelectorAll('.pil_data');
+
+    var jum = 0;
+    if(id.checked==true)
+    {
+        for(i=0;i<check.length;i++)
+        {
+            check[i].checked=true;
+        }
+    }
+    else
+    {
+        for(i=0;i<check.length;i++)
+        {
+            check[i].checked=false;
+        }   
+    }
+}
+
+</script>
+
+<div class="popwrap">
+    
+    <div class="popheader">
+        
+        <!-- <h1>{TITLE}</h1> -->
+        <form name="frm" id="frm" action="?mod=cssd_noheader&cmd=popup_select_barang_rev&from={VFROM}&{SID}" method="GET" class="forms">
+            <input type="hidden" name="mod" value="cssd_noheader" />
+            <input type="hidden" name="cmd" value="popup_select_barang_rev" />
+            <input type="hidden" name="kode_gk" value="{VKODE_GK}" />
+            <input type="hidden" name="kode_gk_tujuan" id="kode_gk_tujuan" value="{VKODE_GK_TUJU}" />
+            <input type="hidden" name="nama_ruangan" value="{VNAMA_RUANG}" />
+        
+            <header>Pilih Item Barang (Mutasi)</header>
+            
+            <fieldset class="thd">
+                <div>
+                    <label>{Cari}</label>
+                    <input type="text" name="key" id="key" size="75" value="{VKEY}" placeholder="Contoh : Nama Barang atau Kode Barang" class="float" style="width: 100%" />
+                </div>
+            </fieldset>  
+            <footer>                
+                    <input type="submit" name="button" value="{Cari}" class="float btn btn-small" style="width: 10%; margin-top: 15px;float: left;" />
+            </footer>
+
+        </form>        
+    </div>
+
+    <div class="popcontent">
+
+        <table width="100%" class="typ1 strp noborder">
+          <thead align="center">
+            <tr>
+                <th width="17%" style="text-align: center;">Kode Barang Asset</th>
+                <th width="9%" style="text-align: center;">Kode Barang</th>
+                <th width="30%" style="text-align: center;">Nama Barang</th>
+                <th width="10%" style="text-align: center;">Tanggal Efektif</th>
+                <th style="text-align: center;" width="10%"> 
+                       <span>
+                         <input type='button' value='Input' class='btn btn-default' onclick='input_all();'/><br>
+                         <input type='checkbox' id='check_all' name='check_all' onclick='check_semua(this)'/>
+                       </span>
+            </th>
+            </tr> 
+          </thead>
+          <tbody>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr align="left">
+                <td>{VKODE_ASSET}</td>
+                <td align="center">{VKODE_BRG}</td>
+                <td>{VNAMA_BRG}</td>
+                <td align="center">{VTGL_EFKETIF}</td>
+                <td align="center">
+                    <!--<input type="button" class="btn btn-small btn-default" value="{Pilih}" name="btn_pilih" id="btn_pilih" onclick="pushData({VID})" />-->
+                    <input type='checkbox' name='pilih_data[]' id='pilih_data[]' class='pil_data' value='{VID}'/>
+                    <input type="hidden" name="kode_asset[]" id="kode_asset[]" value="{VKODE_ASSET}" />
+                    <input type="hidden" name="cssdiid[]" id="cssdiid[]" value="{VCSSDIID}" />
+                    <input type="hidden" name="kode_brg[]" id="kode_brg[]" value="{VKODE_BRG}" />
+                    <input type="hidden" name="nama_brg[]" id="nama_brg[]" value="{VNAMA_BRG}" />
+                    <input type="hidden" name="stok[]" id="stok[]" value="1" />
+                    <input type="hidden" name="tgl_efektif[]" id="tgl_efektif[]" value="{VTGL_EFKETIF}" />
+                    <input type="hidden" name="src[]" id="src[]" value="{VSRC}" />
+                    
+                </td>
+            </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+            </tbody>
+        </table>
+
+    </div>
+
+    <div class="popfooter">
+        
+        <div class="left">{PREVNEXT}</div>
+        <input class="btn btn-primary" type="button" value="{Tutup}" onclick="window.close();" />        
+        
+    </div>
+
+</div>
+<!-- end popup_select_barang_cssd.html -->

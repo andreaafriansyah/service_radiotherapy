@@ -1,0 +1,343 @@
+<!-- START: form_carian_keseimbangan.html -->
+
+<script language="javascript">
+    function parenatal_cairan (x, y, id)
+    {
+        if (id == 1)
+        {
+            if (!checkNumber(x, y)) return false;
+
+            if (x.value == 0)
+            {
+                frm.t12.value = 0;
+                return;
+            }
+
+            if (parseInt(y.value) > parseInt(x.value))
+            {
+                $('#t12').attr('required','required');
+                $('#t12').attr('placeholder', 'Isi Manual Jika Pasang Baru');
+                $('#t12').val('');
+
+                return false; 
+            }
+
+            frm.t12.value = x.value - y.value;
+        }
+
+        if (id == 2)
+        {
+            if (!checkNumber(x, y)) return false;
+
+            if (x.value == 0)
+            {
+                frm.t15.value = 0;
+                return;
+            }
+
+            if (parseInt(y.value) > parseInt(x.value))
+            {
+                $('#t15').attr('required', 'required');
+                $('#t15').attr('placeholder', 'Isi Manual Jika Pasang Baru');
+                $('#t15').val('');
+
+                return false;
+            }
+
+            frm.t15.value = x.value - y.value;
+        }
+
+        if (id == 3)
+        {
+            if (!checkNumber(x, y)) return false;
+
+            if (x.value == 0)
+            {
+                frm.t18.value = 0;
+                return;
+            }
+
+            if (parseInt(y.value) > parseInt(x.value))
+            {
+                $('#t18').attr('required', 'required');
+                $('#t18').attr('placeholder', 'Isi Manual Jika Pasang Baru');
+                $('#t18').val('');
+
+                return false;
+            }
+
+            frm.t18.value = x.value - y.value;
+        }
+
+        if (id == 4)
+        {
+            if (!checkNumber(x, y)) return false;
+
+            if (x.value == 0)
+            {
+                frm.t21.value = 0;
+                return;
+            }
+
+            if (parseInt(y.value) > parseInt(x.value))
+            {
+                $('#t21').attr('required', 'required');
+                $('#t21').attr('placeholder', 'Isi Manual Jika Pasang Baru');
+                $('#t21').val('');
+
+                return false;
+            }
+
+            frm.t21.value = x.value - y.value;
+        }
+
+        if (id == 5)
+        {
+            if (!checkNumber(x, y)) return false;
+
+            if (x.value == 0)
+            {
+                frm.t24.value = 0;
+                return;
+            }
+
+            if (parseInt(y.value) > parseInt(x.value))
+            {
+                $('#t24').attr('required', 'required');
+                $('#t24').attr('placeholder', 'Isi Manual Jika Pasang Baru');
+                $('#t24').val('');
+
+                return false;
+            }
+
+            frm.t24.value = x.value - y.value;
+        }
+    }
+
+    function cek_angka (e)
+    {
+        var ank = e.charCode ? e.charCode : e.keyCode;
+
+        if (ank != 8 && ank != 46 && (!ank >= 37 || !ank <= 40))
+            if (ank < 48 || ank > 57) return false;
+    }
+
+    $( document ).ready(function()
+    {
+        frm.t12.style.backgroundColor = '#EFEEED';
+        frm.t15.style.backgroundColor = '#EFEEED';
+        frm.t18.style.backgroundColor = '#EFEEED';
+        frm.t21.style.backgroundColor = '#EFEEED';
+        frm.t24.style.backgroundColor = '#EFEEED';
+
+        if ('{VBLANK}' == '1')
+        {
+            frm.t12.value = frm.t10.value;
+            frm.t15.value = frm.t13.value;
+            frm.t18.value = frm.t16.value;
+            frm.t21.value = frm.t19.value;
+            frm.t24.value = frm.t22.value;
+        }
+    });
+</script>
+
+<form name="frm" id="frm" method="POST" action="?mod=act_keseimbangan_cairan&regpid={VREGPID}&pid={VPID}" class="forms">
+    <input type="hidden" name="kc_id" id="kc_id" value="{KC_ID}" />
+    <input type="hidden" name="id_jam" id="id_jam" value="{IDJAM}" />
+    <input type="hidden" name="create_time" id="create_time" value="{TGL}" />
+
+    <header>{FORM ISIAN CAIRAN KESEIMBANGAN}</header>
+
+    <div class="form-bg padding-10">
+        <fieldset>
+            <div>
+                <strong>
+                    <label>{Jam} / {Tanggal}</label>
+                    {VJAM} / {VTANGGAL}
+                </strong>
+            </div>
+        </fieldset>
+
+        <fieldset class="hlf">
+            <div>
+                <label>{Intek} {Minum}</label>
+                <input type="text" name="t1" id="t1" value="{t1}" onkeypress="return cek_angka(event);" />
+            </div>
+        </fieldset>
+
+        <fieldset class="hlf">
+            <div>
+                <label>{Intek} {Sonde}</label>
+                <input type="text" name="t2" id="t2" value="{t2}" onkeypress="return cek_angka(event);" />
+            </div>
+        </fieldset>
+
+        <fieldset class="hlf">
+            <div>
+                <label>{Output} {Urine}</label>
+                <input type="text" name="t3" id="t3" value="{t3}" onkeypress="return cek_angka(event);" />
+            </div>
+        </fieldset>
+
+        <fieldset class="hlf">
+            <div>
+                <label>{Output} {Drain}</label>
+                <input type="text" name="t4" id="t4" value="{t4}" onkeypress="return cek_angka(event);" />
+            </div>
+        </fieldset>
+
+        <fieldset class="hlf">
+            <div>
+                <label>{Output} {Muntah}</label>
+                <input type="text" name="t5" id="t5" value="{t5}" onkeypress="return cek_angka(event);" />
+            </div>
+        </fieldset>
+
+        <fieldset class="hlf">
+            <div>
+                <label>{Output} {IWL}</label>
+                <input type="text" name="t6" id="t6" value="{t6}" onkeypress="return cek_angka(event);" />
+            </div>
+        </fieldset>
+
+        <fieldset class="hlf">
+            <div>
+                <label>{{Output Darah}}</label>
+                <input type="text" name="t7" id="t7" value="{t7}" onkeypress="return cek_angka(event);" />
+            </div>
+        </fieldset>
+
+        <fieldset class="hlf">
+            <div>
+                <label>{{Output BAB}}</label>
+                <input type="text" name="t8" id="t8" value="{t8}" onkeypress="return cek_angka(event);" />
+            </div>
+        </fieldset>
+
+        <fieldset>
+            <div>
+                <label>{{Output NGT}}</label>
+                <input type="text" name="t9" id="t9" value="{t9}" onkeypress="return cek_angka(event);" />
+            </div>
+        </fieldset>
+
+        <fieldset class="hlf" style="display: none;">
+            <div>
+                <label>{P Cairan R I}</label>
+                <input type="text" name="t10" id="t10" value="{t10}" onkeypress="return cek_angka(event);" onChange="parenatal_cairan(this, GetObjectByName('t11'), 1);" />
+            </div>
+        </fieldset>
+
+        <fieldset class="hlf">
+            <div>
+                <label>{P Cairan T I}</label>
+                <input type="text" name="t11" id="t11" value="{t11}" onkeypress="return cek_angka(event);" onChange="parenatal_cairan(GetObjectByName('t10'), this, 1);" />
+            </div>
+        </fieldset>
+
+        <fieldset class="hlf">
+            <div>
+                <label>{P Cairan M I}</label>
+                <input type="text" name="t12" id="t12" value="{t12}" onkeypress="return cek_angka(event);" />
+            </div>
+        </fieldset>
+
+        <fieldset class="hlf" style="display: none;">
+            <div>
+                <label>{P Cairan R II}</label>
+                <input type="text" name="t13" id="t13" value="{t13}" onkeypress="return cek_angka(event);" onChange="parenatal_cairan(this, GetObjectByName('t14'), 2);" />
+            </div>
+        </fieldset>
+
+        <fieldset class="hlf">
+            <div>
+                <label>{P Cairan T II}</label>
+                <input type="text" name="t14" id="t14" value="{t14}" onkeypress="return cek_angka(event);" onChange="parenatal_cairan(GetObjectByName('t13'), this, 2);" />
+            </div>
+        </fieldset>
+
+        <fieldset class="hlf">
+            <div>
+                <label>{P Cairan M II}</label>
+                <input type="text" name="t15" id="t15" value="{t15}" onkeypress="return cek_angka(event);" />
+            </div>
+        </fieldset>
+
+        <fieldset class="hlf" style="display: none;">
+            <div>
+                <label>{P Cairan R III}</label>
+                <input type="text" name="t16" id="t16" value="{t16}" onkeypress="return cek_angka(event);" onChange="parenatal_cairan(this, GetObjectByName('t17'), 3)" />
+            </div>
+        </fieldset>
+
+        <fieldset class="hlf">
+            <div>
+                <label>{P Cairan T III}</label>
+                <input type="text" name="t17" id="t17" value="{t17}" onkeypress="return cek_angka(event);" onChange="parenatal_cairan(GetObjectByName('t16'), this, 3);" />
+            </div>
+        </fieldset>
+
+        <fieldset class="hlf">
+            <div>
+                <label>{P Cairan M III}</label>
+                <input type="text" name="t18" id="t18" value="{t18}" onkeypress="return cek_angka(event);" />
+            </div>
+        </fieldset>
+
+        <fieldset class="hlf" style="display: none;">
+            <div>
+                <label>{P Cairan R IV}</label>
+                <input type="text" name="t19" id="t19" value="{t19}" onkeypress="return cek_angka(event);" onChange="parenatal_cairan(this, GetObjectByName('t20'), 4);" />
+            </div>
+        </fieldset>
+
+        <fieldset class="hlf">
+            <div>
+                <label>{P Cairan T IV}</label>
+                <input type="text" name="t20" id="t20" value="{t20}" onkeypress="return cek_angka(event);" onChange="parenatal_cairan(GetObjectByName('t19'), this, 4);" />
+            </div>
+        </fieldset>
+
+        <fieldset class="hlf">
+            <div>
+                <label>{P Cairan M IV}</label>
+                <input type="text" name="t21" id="t21" value="{t21}" onkeypress="return cek_angka(event);" />
+            </div>
+        </fieldset>
+
+        <fieldset class="hlf" style="display: none;">
+            <div>
+                <label>{P Cairan R V}</label>
+                <input type="text" name="t22" id="t22" value="{t22}" onkeypress="return cek_angka(event);" onChange="parenatal_cairan(this, GetObjectByName('t23'), 5)" />
+            </div>
+        </fieldset>
+
+        <fieldset class="hlf">
+            <div>
+                <label>{P Cairan T V}</label>
+                <input type="text" name="t23" id="t23" value="{t23}" onkeypress="return cek_angka(event);" onChange="parenatal_cairan(GetObjectByName('t22'), this, 5);" />
+            </div>
+        </fieldset>
+
+        <fieldset class="hlf">
+            <div>
+                <label>{P Cairan M V}</label>
+                <input type="text" name="t24" id="t24" value="{t24}" onkeypress="return cek_angka(event);" />
+            </div>
+        </fieldset>
+
+        <fieldset>
+            <div>
+                <label>{Keterangan}</label>
+                <textarea name="t25" id="t25">{t25}</textarea>
+            </div>
+        </fieldset>
+    </div>
+
+    <footer>
+        <input class="btn btn-default" type="button" name="batal" value="{Batal}" onClick="window.close();" />
+        <input class="btn btn-primary" type="submit" name="simpan" value="{Simpan}" />
+    </footer>
+</form>
+
+<!-- END: form_carian_keseimbangan.html -->

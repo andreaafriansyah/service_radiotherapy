@@ -1,0 +1,49 @@
+<!-- start monthly_report_concern.html-->
+<table width="100%"  align="center"  >
+    <tr> 
+      <td width="65%" align="center">{RS NAME}<br />
+        {RS ADDRESS}, {RS CITY}<br />
+        {RS PHONE}<br />
+        <br />
+        LIST PATIENT CONCERN  </td>
+    </tr>
+</table>
+<br>
+<table width="100%"  align="center"   >
+ <tr>
+    <td width="3%" align="center" >NO</td>
+     <td width="4%" align="center" >{DAY/DATE}</td>
+    <td width="4%" align="center" >{MRN}</td>
+    <td width="10%" align="center" >{NAME}</td>
+    <td width="7%" align="center" >{VISIT}</td>
+    <td width="7%" align="center" >DOCTOR</td>
+    <td width="7%" align="center" >{TYPE}</td>
+	<td width="7%" align="center" >CATAGORY</td>
+    <td width="20%" align="center" >CONCERN</td>
+	<td width="10%" align="center" >FURTHER FOLLOW UP</td>
+    <td width="6%" align="center" >STATUS</td>
+    <td width="4%" align="center" >RECOMENDED</td>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+    <td align="center">{VNO}</td>
+     <td align="center">{VDAYDATE}</td>
+    <td align="center">{VMRN}</td>
+    <td>{VNAMA}</td>
+    <td align="center">{VVISIT}</td>
+    <td align="center">{VDOCTOR}</td>
+	<td align="center">{VTYPE}</td>
+    <td>{VCATAGORY}</td>
+	<td align="left">{VCONCERN}</td>
+    <td align="left">{VFFOLLOWUP}</td>
+    <td align="left">{VSTATUS}</td>
+    <td align="center">{VRECOM}</td>
+  </tr>
+  
+  <!-- END DYNAMIC BLOCK: row -->
+</table>
+
+<br><br>
+<input type="button" value = "{Tutup}" onClick="JavaScript:window.close();"  >
+&nbsp;{SAVE_TO_EXCEL}
+<!-- end monthly_report_concern.html -->

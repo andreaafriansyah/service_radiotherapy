@@ -1,0 +1,54 @@
+<!-- start eclaim_cob.html -->
+<style type="text/css">
+  #tbl-data {
+      margin-top: 20px;
+  }
+</style>
+<div class="general-container">
+  <form id="form" class="forms">
+      <header>Setup COB</header>
+      <footer>
+          <input id="btn-add" class="btn btn-primary" type="button" value="Tambah COB" />
+      </footer>
+  </form>
+  <table id="tbl-data" width="100%" class="typ1 strp">
+      <thead>
+            <tr>
+                <th>No</th>
+                <th>Kode COB</th>
+                <th>Nama COB</th>
+                <th>Perusahaan</th>
+                <th>Alamat</th>
+                <th>URI EndPoint</th>
+                <th>Status</th>
+                <th>Fungsi</th>
+            </tr>
+      </thead>
+      <tbody>
+          <!-- BEGIN DYNAMIC BLOCK: row -->
+          <tr>
+                <td>{VNO}</td>
+                <td>{KODE}</td>
+                <td>{NAMA}</td>
+                <td>{PERUSAHAAN}</td>
+                <td>{ALAMAT}</td>
+                <td>{URI}</td>
+                <td>{STATUS}</td>
+                <td>&nbsp;
+                    <a href="?mod=verifikasi_bpjs_new&cmd=add_edit_cob&ecobid={ECOBID}">
+                        <img src="images/edit.gif"  height="17px" style="cursor:pointer;" />
+                    </a>
+                </td>
+          </tr>
+          <!-- END DYNAMIC BLOCK: row -->
+      </tbody>
+  </table>
+</div>
+<script type="text/javascript">
+  $(function(){
+      $('#btn-add').click(function(){
+          window.location.replace('index.php?mod=verifikasi_bpjs_new&cmd=add_edit_cob&ecobid=');
+      });
+  });
+</script>
+<!-- end eclaim_cob.html -->

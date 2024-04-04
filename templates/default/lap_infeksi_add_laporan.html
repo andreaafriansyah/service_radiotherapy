@@ -1,0 +1,362 @@
+<script type="text/javascript">
+    $(document).ready(function() {
+        $("#data2").autocomplete("?mod=mutu_nh&cmd=searchPegawai", {
+            minChars: 1,
+            width: 350,
+            mustMatch: false
+        });
+
+        $("#data2").result(function(event, data, formatted) {
+            if (data) {
+                var pid = data[1];
+                $.post('?mod=mutu_nh&cmd=getTTDPegawai',{pid:pid},
+                        function(data) {
+                            var hasil = $.evalJSON(data);
+                            if(hasil[0].status=='1'){        
+                                $("#image_ttd_1").attr("src",hasil[1].ttd);
+                                $("#data1").val(hasil[1].ttd);
+                            } else {
+                                alert('Data TTD Tidak Ada');
+                            }
+                        }
+                );   
+            }
+                
+        });
+
+        $("#data11").autocomplete("?mod=mutu_nh&cmd=searchPegawai", {
+            minChars: 1,
+            width: 350,
+            mustMatch: false
+        });
+
+        $("#data11").result(function(event, data, formatted) {
+            if (data) {
+                var pid = data[1];
+                $.post('?mod=mutu_nh&cmd=getTTDPegawai',{pid:pid},
+                        function(data) {
+                            var hasil = $.evalJSON(data);
+                            if(hasil[0].status=='1'){        
+                                $("#image_ttd_2").attr("src",hasil[1].ttd);
+                                $("#data10").val(hasil[1].ttd);
+                            } else {
+                                alert('Data TTD Tidak Ada');
+                            }
+                        }
+                );   
+            }
+                
+        });
+
+        $("#data38").autocomplete("?mod=mutu_nh&cmd=searchPegawai", {
+            minChars: 1,
+            width: 350,
+            mustMatch: false
+        });
+
+        $("#data38").result(function(event, data, formatted) {
+            if (data) {
+                var pid = data[1];
+                $.post('?mod=mutu_nh&cmd=getTTDPegawai',{pid:pid},
+                        function(data) {
+                            var hasil = $.evalJSON(data);
+                            if(hasil[0].status=='1'){        
+                                $("#image_ttd_3").attr("src",hasil[1].ttd);
+                                $("#data37").val(hasil[1].ttd);
+                            } else {
+                                alert('Data TTD Tidak Ada');
+                            }
+                        }
+                );   
+            }
+                
+        });
+
+        $("#data40").autocomplete("?mod=mutu_nh&cmd=searchPegawai", {
+            minChars: 1,
+            width: 350,
+            mustMatch: false
+        });
+
+        $("#data40").result(function(event, data, formatted) {
+            if (data) {
+                var pid = data[1];
+                $.post('?mod=mutu_nh&cmd=getTTDPegawai',{pid:pid},
+                        function(data) {
+                            var hasil = $.evalJSON(data);
+                            if(hasil[0].status=='1'){        
+                                $("#image_ttd_4").attr("src",hasil[1].ttd);
+                                $("#data39").val(hasil[1].ttd);
+                            } else {
+                                alert('Data TTD Tidak Ada');
+                            }
+                        }
+                );   
+            }
+                
+        });
+
+        $("#data42").autocomplete("?mod=mutu_nh&cmd=searchPegawai", {
+            minChars: 1,
+            width: 350,
+            mustMatch: false
+        });
+
+        $("#data42").result(function(event, data, formatted) {
+            if (data) {
+                var pid = data[1];
+                $.post('?mod=mutu_nh&cmd=getTTDPegawai',{pid:pid},
+                        function(data) {
+                            var hasil = $.evalJSON(data);
+                            if(hasil[0].status=='1'){        
+                                $("#image_ttd_5").attr("src",hasil[1].ttd);
+                                $("#data41").val(hasil[1].ttd);
+                            } else {
+                                alert('Data TTD Tidak Ada');
+                            }
+                        }
+                );   
+            }
+                
+        });
+    });
+function revisi(miid, mihid)
+{
+  var result=window.prompt("Alasan Revisi :");
+  if (result==null) {
+      alert('Alasan Revisi harus diisi !');       
+      return false;
+  }
+  window.location.replace('?mod={mod}&cmd=lap_infeksi_add_laporan&pid={pid}&regpid={regpid}&miid='+miid+'&mihid'+mihid);
+}
+
+function allHistory(x){
+    if(x=='1'){
+        window.location.replace('?mod={mod}&cmd=lap_infeksi_add_laporan&regpid={regpid}&pid={pid}&mpid={mpid}&all=2&{SID}');
+    }else{
+        window.location.replace('?mod={mod}&cmd=lap_infeksi_add_laporan&regpid={regpid}&pid={pid}&mpid={mpid}&all=1&{SID}');
+    }
+}
+</script>
+<style type="text/css">
+    .label {
+        text-align: ;
+    }
+
+    .txt {
+        width: 100%%
+    }
+</style>
+
+    <div class="listing">
+      <table width="100%">
+        <tr>
+          <th colspan="4">Histori FORM INPUT LAPORAN PENCEGAHAN INFEKSI ALIRAN DARAH PRIMER</th>
+        </tr>
+        <tr>
+          <th>No</th>
+          <th>Tanggal</th>
+          <th>User</th>
+          <th width="40%">Fungsi</th>
+        </tr>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <tr>
+          <td align="center">{VNO}</td>
+          <td align="center">{VTANGGAL}</td>
+          <td align="center">{VUSER}</td>
+          <td align="center">{REVISI}<!--  {HAPUS} {PREVIEW} --></td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+        <tr>
+            <td colspan="4" class="label"><a href="#" onclick="allHistory({VALLHIS})" id="allhis">{VDESKRIPSIHIS}</a></td>
+        </tr>
+      </table>
+    </div>
+
+<form name="frm" id="frm" method="POST" action="?mod={mod}&cmd=act_lap_infeksi_add_laporan&regpid={regpid}&pid={pid}&miid={miid}&{SID}" class="centered">
+    <input type="hidden" name="miid" value="{miid}">
+    <input type="hidden" name="mihid" value="{mihid}">
+    <input type="hidden" name="from" id="from" value="">
+    <head>
+        <h2>FORM INPUT LAPORAN PENCEGAHAN INFEKSI ALIRAN DARAH PRIMER</h2>
+    </head>
+    <table width="100%">
+        <tr>
+            <td class="label" width="20%">Nama Pasien</td>
+            <td width="30%">{nama}</td>
+            <td class="label" width="20%">No RM</td>
+            <td width="30%">{norm}</td>
+        </tr>
+        <tr>
+            <td class="label" width="20%">Tgl Lahir</td>
+            <td width="30%">{tgl}</td>
+            <td class="label" width="20%">Ruang / No Registrasi</td>
+            <td width="30%">{ruang}</td>
+        </tr>
+    </table>
+    <table width="100%">
+        <tr>
+            <td style="vertical-align: middle;" class="label" width="20%">Tanggal</td>
+            <td style="vertical-align: middle;" width="30%">
+                <input type="text" style="width:50%" readonly="" id="tanggal" name="tanggal" value="{tanggal}" maxlength="10" size="10" />
+                <img width="16"  onclick="return showCalendar('tanggal', 'dd-mm-y')" src="images/date_picker.gif" />
+            </td>
+            <td style="vertical-align: middle;" class="label" width="20%">UVC</td>
+            <td style="vertical-align: middle;" width="30%">&nbsp;</td>
+        </tr>
+    </table>
+    <table width="100%">
+        <thead>
+            <tr>
+                <th colspan="6" style="font-weight: bold;font-size: 14px;">I. PEMASANGAN CATETER VENA CENTRAL/ HD CATHETER/ TEMPORARY PACE MAKER (TPM)*</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td width="5%" class="label">No</td>
+                <td width="60%" class="label">Komponen Bundles</td>
+                <td width="5%" class="label" align="center">Ya</td>
+                <td width="5%" class="label" align="center">Tidak</td>
+                <td width="10%" rowspan="3" style="vertical-align: middle;">
+                    <input name="data1" type="hidden" id="data1" value="{data1}" />
+                    <img width="200px" height="100px" id="image_ttd_1" src="{data1}" style="display:{DISTTD};"></img><br>
+                </td>
+                <td width="15%" rowspan="3" style="vertical-align: middle;">
+                    <input type="text" name="data2" id="data2" value="{data2}" style="width: 100%">
+                </td>
+            </tr>
+            <tr>
+                <td class="label" align="center">1</td>
+                <td>Melakukan prosedur kebersihan tangan </td>
+                <td align="center"><input type="radio" name="data3" value="1" {data3_1}></td>
+                <td align="center"><input type="radio" name="data3" value="2" {data3_2}></td>
+            </tr>
+            <tr>
+                <td class="label" align="center">2</td>
+                <td>
+                    Operator dan asisten menggunakan APD :
+                    <br>
+                    <input type="checkbox" name="data4" value="t" {data4}>Topi
+                    <input type="checkbox" name="data5" value="t" {data5}>Masker
+                    <input type="checkbox" name="data6" value="t" {data6}>Gaun Steril
+                    <input type="checkbox" name="data7" value="t" {data7}>Sarung Tangan
+                </td>
+                <td align="center"><input type="radio" name="data8" value="1" {data8_1}></td>
+                <td align="center"><input type="radio" name="data8" value="2" {data8_2}></td>
+            </tr>
+            <tr>
+                <td class="label" align="center">3</td>
+                <td>Tutupi seluruh kepala dan badan pasien dari atas sampai bawah dengan steril drape</td>
+                <td align="center"><input type="radio" name="data9" value="1" {data9_1}></td>
+                <td align="center"><input type="radio" name="data9" value="2" {data9_2}></td>
+                <td rowspan="3" colspan="2" align="center">
+                    <input name="data10" type="hidden" id="data10" value="{data10}" />
+                    <img width="200px" height="100px" id="image_ttd_2" src="{data10}" style="display:{DISTTD};"></img><br>
+                    <input type="text" name="data11" id="data11" value="{data11}">
+                </td>
+            </tr>
+            <tr>
+                <td class="label" align="center">4</td>
+                <td>
+                    Pemakaian antiseptik kulit :
+                    <br>
+                    <input type="checkbox" name="data12" value="t" {data12}>Chlorhexidine 2 %
+                    <input type="checkbox" name="data13" value="t" {data13}>Povidone-iodine
+                    <input type="checkbox" name="data14" value="t" {data14}>Alcohol 70%
+                </td>
+                <td align="center"><input type="radio" name="data15" value="1" {data15_1}></td>
+                <td align="center"><input type="radio" name="data15" value="2" {data15_2}></td>
+            </tr>
+            <tr>
+                <td class="label" align="center">5</td>
+                <td>
+                    Pemilihan lokasi kateter yang optimal : 
+                    <br>
+                    <input type="checkbox" name="data16" value="t" {data16}>Area Subclavia
+                    <input type="checkbox" name="data17" value="t" {data17}>Area Femoral
+                    <input type="checkbox" name="data18" value="t" {data18}>Area jugular
+                    <input type="checkbox" name="data19" value="t" {data19}>
+                    <input type="text" name="data20" value="{data20}" style="border:none; border-bottom: 1px solid;">
+                </td>
+                <td align="center"><input type="radio" name="data21" value="1" {data21_1}></td>
+                <td align="center"><input type="radio" name="data21" value="2" {data21_2}></td>
+            </tr>
+            <tr><td colspan="6" align="right" class="label"><button type="button" onclick="document.getElementById('from').value='head';frm.submit();">SIMPAN </button></td></tr>
+        </tbody>
+        
+    </table>
+    <table width="100%">
+        <thead>
+            <tr>
+                <th colspan="5" style="font-weight: bold;font-size: 14px;">II. PEMANTAUAN HARIAN</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td class="label" width="5%" align="center">NO</td>
+                <td class="label" width="65%" align="center">KOMPONEN BUNDLES</td>
+                <td class="label" width="10%" align="center">PAGI</td>
+                <td class="label" width="10%" align="center">SIANG</td>
+                <td class="label" width="10%" align="center">MALAM</td>
+            </tr>
+            <tr>
+                <td class="label" align="center">1</td>
+                <td>Apakah Kateter vena sentral masih dibutuhkan?</td>
+                <td align="center"><input type="checkbox" name="data22" value="t" {data22}></td>
+                <td align="center"><input type="checkbox" name="data23" value="t" {data23}></td>
+                <td align="center"><input type="checkbox" name="data24" value="t" {data24}></td>
+            </tr>
+            <tr>
+                <td class="label" align="center">2</td>
+                <td>Hand Hygiene saat penanganan CVC</td>
+                <td align="center"><input type="checkbox" name="data25" value="t" {data25}></td>
+                <td align="center"><input type="checkbox" name="data26" value="t" {data26}></td>
+                <td align="center"><input type="checkbox" name="data27" value="t" {data27}></td>
+            </tr>
+            <tr>
+                <td class="label" align="center">3</td>
+                <td>APD Sarung tangan  saat penanganan CVC </td>
+                <td align="center"><input type="checkbox" name="data28" value="t" {data28}></td>
+                <td align="center"><input type="checkbox" name="data29" value="t" {data29}></td>
+                <td align="center"><input type="checkbox" name="data30" value="t" {data30}></td>
+            </tr>
+            <tr>
+                <td class="label" align="center">4</td>
+                <td>Perawatan lokasi insersi jika kotor </td>
+                <td align="center"><input type="checkbox" name="data31" value="t" {data31}></td>
+                <td align="center"><input type="checkbox" name="data32" value="t" {data32}></td>
+                <td align="center"><input type="checkbox" name="data33" value="t" {data33}></td>
+            </tr>
+            <tr>
+                <td class="label" align="center">5</td>
+                <td>Tanda muncul infeksi</td>
+                <td align="center"><input type="checkbox" name="data34" value="t" {data34}></td>
+                <td align="center"><input type="checkbox" name="data35" value="t" {data35}></td>
+                <td align="center"><input type="checkbox" name="data36" value="t" {data36}></td>
+            </tr>
+            <tr>
+                <td colspan="2" class="label" style="vertical-align: middle;">Nama dan Tanda Ttangan</td>
+                <td>
+                    <input name="data37" type="hidden" id="data37" value="{data37}" />
+                    <img width="200px" height="100px" id="image_ttd_3" src="{data37}" style="display:{DISTTD};"></img><br>
+                    <input type="text" name="data38" id="data38" value="{data38}" style="width: 100%">
+                </td>
+                <td>
+                    <input name="data39" type="hidden" id="data39" value="{data39}" />
+                    <img width="200px" height="100px" id="image_ttd_4" src="{data39}" style="display:{DISTTD};"></img><br>
+                    <input type="text" name="data40" id="data40" value="{data40}" style="width: 100%">
+                </td>
+                <td>
+                    <input name="data41" type="hidden" id="data41" value="{data41}" />
+                    <img width="200px" height="100px" id="image_ttd_5" src="{data41}" style="display:{DISTTD};"></img><br>
+                    <input type="text" name="data42" id="data42" value="{data42}" style="width: 100%">
+                </td>
+            </tr>
+            <!-- <tr>
+                <td colspan="5" align="right" class="label"><b>* Bila kateter masih dibutuhkan, GANTI kateter, urine bag dan sertakan formulir pemantauan baru.</b></td>
+            </tr> -->
+        </tbody>
+    </table>
+    <button type="submit">SIMPAN</button>
+    <button type="button" onclick="history.back();">BATAL</button>
+</form>

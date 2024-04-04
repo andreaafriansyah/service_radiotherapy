@@ -1,0 +1,453 @@
+<!-- START: filter_laporan_penjualan_barang_konsinyasi_pasien.html --> 
+
+<script>
+function show_hide_filter(myval)
+{
+	$viewpabrik = 'none';
+	$viewpbf = 'none';
+	$viewpenjamin = 'none';
+	$viewgudang = 'none';
+	$viewpoli = 'none';
+	$viewgolongan = 'none';
+	$viewcomodity = 'none';
+	$viewkategori = 'none';
+	$viewdokter = 'none';
+	$viewasalpasien = 'none';
+	$viewnamaobat = 'none';
+	$viewaskes = 'none';
+	$viewgenerik = 'none';
+	$viewrm = 'none';
+	$viewpasien = 'none';
+    $viewregistrasi = 'none';
+    $viewrekap = 'none';
+    $viewdokterpabrik = 'none';
+	
+	if(myval == 'obat') 
+	{
+		$viewpenjamin = '';
+		$viewgudang = '';
+		$viewpoli = '';
+		$viewasalpasien = '';
+		$viewgolongan = '';
+		$viewkategori = '';
+		$viewnamaobat = '';
+		$viewaskes = '';
+		$viewgenerik = '';
+		$viewrm = '';
+		$viewpasien = '';
+		$viewregistrasi = '';
+		$viewrekap = '';
+	}
+	if(myval == 'pasien' || myval == 'pasien_konsi')
+	{
+		$viewnamaobat = '';
+		$viewrm = '';
+		$viewpasien = '';
+		$viewregistrasi = '';
+		$viewrekap = '';
+	}
+	if(myval == 'penjamin')
+	{
+		$viewpenjamin = '';
+		$viewasalpasien = '';
+		$viewnamaobat = '';
+		$viewrm = '';
+		$viewpasien = '';
+		$viewregistrasi = '';
+		$viewrekap = '';
+	}
+	if(myval == 'dokter') 
+	{
+		$viewpenjamin = '';
+		$viewpoli = '';
+		$viewdokter = '';
+		$viewasalpasien = '';
+		$viewnamaobat = '';
+		$viewrm = '';
+		$viewpasien = '';
+		$viewregistrasi = '';
+		$viewrekap = '';
+	}
+	if(myval == 'departemen') 
+	{
+		$viewgudang = '';
+		$viewpoli = '';
+		$viewnamaobat = '';
+		$viewaskes = '';
+		$viewgenerik = '';
+		$viewrm = '';
+		$viewpasien = '';
+		$viewregistrasi = '';
+		$viewrekap = '';
+	}
+	if(myval == 'golongan') 
+	{
+		$viewgolongan = '';
+		$viewnamaobat = '';
+		$viewrm = '';
+		$viewpasien = '';
+		$viewregistrasi = '';
+		$viewrekap = '';
+	}
+	if(myval == 'comodity') 
+	{
+		$viewcomodity = '';
+		$viewnamaobat = '';
+		$viewrm = '';
+		$viewpasien = '';
+		$viewregistrasi = '';
+		$viewrekap = '';
+	}
+	if(myval == 'kategori')
+	{
+		$viewkategori = '';
+		$viewnamaobat = '';
+		$viewrm = '';
+		$viewpasien = '';
+		$viewregistrasi = '';
+		$viewrekap = '';
+	}
+	if(myval == 'psikotropika')
+	{
+		$viewnamaobat = '';
+		$viewrm = '';
+		$viewpasien = '';
+		$viewregistrasi = '';
+		$viewrekap = '';
+	}
+	if(myval == 'narkotika')
+	{
+		$viewnamaobat = '';
+		$viewrm = '';
+		$viewpasien = '';
+		$viewregistrasi = '';
+		$viewrekap = '';
+	}
+	if(myval == 'pabrik')
+	{
+		$viewpabrik = '';
+		$viewnamaobat = '';
+		$viewrekap = '';
+	}
+	if(myval == 'suplier')
+	{
+		$viewpbf = '';
+		$viewnamaobat = '';
+		$viewrekap = '';
+	}
+    
+    if(myval == 'dokter_pabrik')
+	{
+		$viewpoli = '';
+		$viewdokter = '';
+		$viewasalpasien = '';
+		$viewnamaobat = '';
+		$viewrm = '';
+		$viewpasien = '';
+		$viewregistrasi = '';
+		$viewrekap = '';
+        $viewpabrik = '';
+		$viewnamaobat = '';
+		$viewrekap = '';
+	}
+	
+	document.getElementById('pabrik').style.display		=$viewpabrik;
+	document.getElementById('pbf').style.display		=$viewpbf;
+	document.getElementById('penjamin').style.display	=$viewpenjamin;
+	document.getElementById('gudang').style.display		=$viewgudang;
+	document.getElementById('comodity').style.display	=$viewcomodity;
+	document.getElementById('poli').style.display		=$viewpoli;
+	document.getElementById('golongan').style.display	=$viewgolongan;
+	document.getElementById('kategori').style.display	=$viewkategori;
+	//document.getElementById('dokter').style.display		=$viewdokter;
+	document.getElementById('dokter').style.display		='';
+	document.getElementById('asalpasien').style.display	=$viewasalpasien;
+	document.getElementById('namaobat').style.display	=$viewnamaobat;
+	document.getElementById('askes').style.display		=$viewaskes;
+	document.getElementById('generik').style.display	=$viewgenerik;
+	document.getElementById('rm').style.display			=$viewrm;
+	document.getElementById('pasien').style.display		=$viewpasien;
+    document.getElementById('registrasi').style.display	=$viewregistrasi;
+    document.getElementById('rekap').style.display		=$viewrekap;
+    //document.getElementById('dokter_pabrik').style.display		=$viewdokterpabrik;
+
+	if ('{VFROM}' == 'optik') {
+    	document.getElementById('tdjenis').style.display = 'none';
+    	document.getElementById('gudang').style.display = 'none';
+    	document.getElementById('golongan').style.display = 'none';
+    	document.getElementById('askes').style.display = 'none';
+    	document.getElementById('generik').style.display = 'none';
+    	document.getElementById('racikan').style.display = 'none';
+    	document.getElementById('periode_jam1').style.display = 'none';
+    	document.getElementById('periode_jam2').style.display = 'none';
+    }
+}
+
+function preview_print(is_excel)
+{
+	myaction = '?mod=print_penjualan_obat&cmd=act_laporan_penjualan_barang';
+	myaction +='&tgl1='+document.getElementById('tgl1').value;
+    myaction +='&tgl2='+document.getElementById('tgl2').value;
+
+	if ('{VFROM}' != 'optik') {
+		myaction +='&h='+document.getElementById('h').value;
+		myaction +='&i='+document.getElementById('i').value;
+	    myaction +='&h2='+document.getElementById('h2').value;
+		myaction +='&i2='+document.getElementById('i2').value;
+    }
+
+    myaction +='&jenis_laporan='+document.getElementById('jenis_laporan').value;
+    myaction +='&kodePabrik='+document.getElementById('kodePabrik').value;
+    myaction +='&kodeSupp='+document.getElementById('kodeSupp').value;
+    myaction +='&kodePenjamin='+document.getElementById('kodePenjamin').value;
+    myaction +='&kodeGk='+document.getElementById('kodeGk').value;
+    myaction +='&kodePoli='+document.getElementById('kodePoli').value;
+    myaction +='&kodeGol='+document.getElementById('kodeGol').value;
+    myaction +='&lokasi='+document.getElementById('lokasi').value;
+    myaction +='&kodeKat='+document.getElementById('kodeKat').value;
+    myaction +='&kodedokter='+document.getElementById('kodedokter').value;
+    myaction +='&asal_pasien='+document.getElementById('asal_pasien').value;
+    myaction +='&item='+document.getElementById('item').value;
+    myaction +='&jenis_obat='+document.getElementById('jenis_obat').value;
+    myaction +='&generik='+document.getElementById('is_generik').value;
+    myaction +='&no_rm='+document.getElementById('no_rm').value;
+    myaction +='&nama_pasien='+document.getElementById('nama_pasien').value;
+    myaction +='&no_reg='+document.getElementById('no_reg').value;
+    myaction +='&is_rekap='+document.getElementById('is_rekap').value;
+    myaction +='&kodeUser='+document.getElementById('kodeUser').value;
+    myaction +='&is_racikan='+document.getElementById('is_racikan').value;
+    myaction +='&jenis_pasien='+document.getElementById('jenis_pasien').value;
+    myaction +='&status_payment='+document.getElementById('status_payment').value;
+    myaction +='&from={VFROM}';
+	
+	if(is_excel== 'excel')
+	{
+		myaction +='&is_excel=1';
+		window.location.replace(myaction);
+	}
+	else	
+	{
+		myaction +='&is_excel=0';		
+    	popFullScreen('printnew.php'+myaction,'Window1','menubar=no,,,toolbar=no');
+	}
+}
+
+</script>
+
+<style>
+	#datesel select { float: left; width: 35%; }
+</style>
+
+<div class="general-container">
+	<form name="frmMain" method="post" class="forms">
+		<header>Filter Laporan Penjualan Obat Konsinyasi Per Pasien</header>
+
+		<div class="padding-10 form-bg">
+			<fieldset class="hlf">
+				<div id="datesel">
+					<label class="float-fix">{Periode}</label>
+					<input class="float" style="width: 15%;" type='text' name="tgl1" id="tgl1" value="{tgl1}" readonly="" />
+					<span class="float fas fa-calendar-alt append" onClick="return showCalendar('tgl1', 'dd-mm-y')"></span> 
+					<span id="periode_jam1" style="float: left; padding: 0; margin: 0 1px;">
+						<span class="float fas fa-clock prepend"></span>{VH}{VI}
+					</span>
+					<span class="float prepend text" style="margin-left: -6px; border-right: 1px solid #ccc; margin-right: 2px;">S/D</span>
+					<input class="float" style="width: 15%;" type='text' name="tgl2" id="tgl2" value="{tgl2}" readonly="" />
+					<span class="float fas fa-calendar-alt append" onClick="return showCalendar('tgl2', 'dd-mm-y')"></span> 
+					<span id="periode_jam2" style="float: left; padding: 0; margin: 0 1px;">
+						<span class="float fas fa-clock prepend"></span>{VH2}{VI2}
+					</span>
+				</div>
+			</fieldset>
+
+			<fieldset class="hlf" style="display: none;">
+				<div>
+					<label for="">{Jenis Laporan}</label>
+					<select name="jenis_laporan" id="jenis_laporan" onchange="show_hide_filter(this.value)">
+						<option value="obat" >{Laporan Penjualan Obat}</option>
+						<option value="pasien" >{Laporan Penjualan Obat Per Pasien}</option>
+						<option value="pasien_konsi" selected="">{{Laporan Penjualan Obat Konsinyasi Per Pasien}}</option>
+						<option value="penjamin" >{Laporan Penjualan Obat Per Penjamin}</option>
+						<option value="dokter" >{Laporan Penjualan Obat Per Dokter}</option>
+						<option value="departemen" >{Laporan Penjualan Obat Per Departemen/Poliklinik}</option>
+						<option value="golongan" >{Laporan Penjualan Obat Per Golongan Barang}</option>
+						<option value="comodity" >{Laporan Penjualan Obat Per Commodity Barang}</option>
+						<option value="kategori" >{Laporan Penjualan Obat Per Kategori Barang}</option>
+						<option value="psikotropika" >{Laporan Penjualan Obat Psikotropika}</option>
+						<option value="narkotika" >{Laporan Penjualan Obat Narkotika}</option>
+						<option value="pabrik">{Laporan Penjualan Obat Per Pabrik}</option>
+						<option value="suplier">{Laporan Penjualan Obat Per Suplier/PBF}</option>
+						<option value="dokter_pabrik">{Laporan Penjualan Obat Per Dokter dan Per Pabrik}</option>
+					</select>
+				</div>
+			</fieldset>
+
+			<fieldset class="sxt" id="tdjenis" style='display:none'>
+				<div>
+					<label>{JEN_PAS}</label>
+					{CB_JENPAS}
+				</div>
+			</fieldset>			
+			<fieldset class="sxt" id="tduser">
+				<div>
+					<label>User</label>
+					{CB_USER}
+				</div>
+			</fieldset>
+			<fieldset class="sxt" id="pabrik">
+				<div>
+					<label>{Pabrik}</label>
+					{CB_PABRIK}
+				</div>
+			</fieldset>
+			<fieldset class="sxt" id="pbf">
+				<div>
+					<label>{PBF}</label>
+					{CB_PBF}
+				</div>
+			</fieldset>
+			<fieldset class="sxt" id="penjamin">
+				<div>
+					<label>{Penjamin}</label>
+					{CB_PENJAMIN}
+				</div>
+			</fieldset>
+			<fieldset class="sxt" id="gudang">
+				<div>
+					<label>{Gudang}</label>
+					{CB_RUANGAN}
+				</div>
+			</fieldset>
+			<fieldset class="sxt" id="poli">
+				<div>
+					<label>{Poliklinik}</label>
+					{CB_POLI}
+				</div>
+			</fieldset>
+			<fieldset class="sxt" id="golongan">
+				<div>
+					<label>{Golongan}</label>
+					{CB_GOL}
+				</div>
+			</fieldset>
+			<fieldset class="sxt" id="comodity">
+				<div>
+					<label>{Comodity}</label>
+					{CB_COM}
+				</div>
+			</fieldset>
+			<fieldset class="sxt" id="kategori">
+				<div>
+					<label>{Kategori}</label>
+					{CB_KAT}
+				</div>
+			</fieldset>
+			<fieldset class="sxt" id="dokter">
+				<div>
+					<label>{Dokter}</label>
+					{CB_DOK}
+				</div>
+			</fieldset>
+			<fieldset class="sxt" id="asalpasien">
+				<div>
+					<label>{Asal Pasien}</label>
+					<select name="asal_pasien" id="asal_pasien">
+		                <option value="1" >{ALL}</option>
+		                <option value="2" >{RAWAT JALAN}</option>
+		                <option value="3" >{RAWAT INAP}</option>
+		                <option value="4" >{OTC}</option>
+	            	</select> 
+				</div>
+			</fieldset>
+			<fieldset class="sxt" id="namaobat">
+				<div>
+					<label>{Nama Obat}</label>
+					<input type='text' name='item' id="item" size="43" value="{VITEM}" />
+				</div>
+			</fieldset>
+			<fieldset class="sxt" id="askes">
+				<div>
+					<label>{ASKES/NON ASKES}</label>
+					<select name="jenis_obat" id="jenis_obat">
+	                    <option value="1">{ALL}</option>
+	                    <option value="2">{ASKES}</option>
+	                    <option value="3">{NON ASKES}</option>
+	               </select> 
+				</div>
+			</fieldset>
+			<fieldset class="sxt" id="generik">
+				<div>
+					<label>{Kategori Generik Obat}</label>
+					<select name="is_generik" id="is_generik">
+		                <option value="1" >{ALL}</option>
+		                <option value="2" >{Generik}</option>
+		                <option value="3" >{{Paten}}</option>
+		                <option value="4" >{{Lain - lain}}</option>
+	            	</select>  
+				</div>
+			</fieldset>
+			<fieldset class="sxt" id="racikan">
+				<div>
+					<label>Racikan/Obat Jadi</label>
+					<select name="is_racikan" id="is_racikan">
+                        <option value="1" >All</option>
+                        <option value="2" >Racikan</option>
+                        <option value="3" >Obat Jadi</option>
+                    </select> 
+				</div>
+			</fieldset>
+			<fieldset class="sxt" id="rm">
+				<div>
+					<label>{Nomor Rekam Medis}</label>
+					<input type='text' name='no_rm' id="no_rm" size="43" value="{VRM}" />
+				</div>
+			</fieldset>
+			<fieldset class="sxt" id="pasien">
+				<div>
+					<label>{Nama Pasien}</label>
+					<input type='text' name='nama_pasien' id="nama_pasien" size="43" value="{VNAMA}" />
+				</div>
+			</fieldset>
+			<fieldset class="sxt" id="registrasi">
+				<div>
+					<label>{Nomor Registrasi}</label>
+					<input type='text' name='no_reg' id="no_reg" size="43" value="{VREG}" />
+				</div>
+			</fieldset>
+			<fieldset class="sxt" id="rekap">
+				<div>
+					<label>{Detail/Rekap}</label>
+					<select name="is_rekap" id="is_rekap">
+	                	<option value="1" >{Detail}</option>
+	                	<option value="2" >{Rekap}</option>
+	            	</select>
+				</div>
+			</fieldset>
+
+			<fieldset class="sxt">
+				<div>
+					<label>Status Pembayaran</label>
+					<select name="status_payment" id="status_payment">
+		                <option value="1">ALL</option>
+		                <option value="2">Tunai</option>
+		                <option value="3">Dijamin</option>
+	            	</select>
+				</div>
+			</fieldset>
+
+		</div>
+		<footer>
+			<div class="left">
+				<input class="btn btn-default" type='button' value="Simpan Ke Excel" name="btnExcel" onclick="preview_print('excel')" /> 
+				<input class="btn btn-default" type='button' value=" Pengaturan " name="btnSetting" onclick="NewWindow('?mod=setup_penandatangan_report&cmd=setup_penandatangan&{SID}', 'setup_penandatangan', 600, 300, 'yes')" /> 
+			</div>
+			<input class="btn btn-primary" type='button' value="Tampilkan" name="btnView" onclick="preview_print('')" />
+		</footer>
+	</form>
+</div>
+
+<script>
+	show_hide_filter('pasien_konsi');
+</script>
+
+<!-- END: filter_laporan_penjualan_barang_konsinyasi_pasien.html --> 

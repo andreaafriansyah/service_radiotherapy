@@ -1,0 +1,149 @@
+<!-- Bread crumb is created dynamically -->
+<!-- row -->
+<link rel="stylesheet" type="text/css" media="screen" href="{RELPATH}/css/invoice.min.css">
+<div class="row">
+
+	<section>
+	
+		<div class="col-sm-12" style="margin: 10px 0;">
+
+			<div class="col-xs-12 col-sm-2 no-padding">
+
+				<div class="side-nav no-padding">
+
+					{NAV}
+
+				</div>
+
+			</div>
+			
+			<div class="col-xs-12 col-sm-12 no-padding">
+
+
+				<section id="widget-grid" class="">
+
+					<!-- row -->
+					<div class="row">
+
+						<div class="col-xs-12 col-sm-12 col-md-12 col-lg-12">
+
+							<ul id="myTab1" class="nav nav-tabs bordered">
+								<li id="tabLab" class="active">
+									<a href="#Lab" data-toggle="tab" data-id='Lab'>Laboratory</a>
+								</li>
+								<li id="tabRad">
+									<a href="#Rad" data-toggle="tab" data-id='Rad'>Radiology</a>
+								</li>								
+							</ul>
+
+							<div id="myTabContent1" class="tab-content" style="background: #fff">
+
+								<!-- lab -->
+								<div class="tab-pane fade in active" id="Lab">
+								
+									<ul style="list-style: none; margin: 0; padding: 0;" id="idLab"></ul>
+
+								</div>
+								<!-- lab -->
+
+								<div class="tab-pane fade" id="Rad">
+
+									<ul class="reslist" style="list-style: none; margin: 0; padding: 0;" id="idRad"></ul>
+
+								</div>
+
+						</div>
+
+					</div>
+
+				</section>			
+
+			</div>
+
+		</div>
+
+	</section>		
+
+</div>
+
+<template id="tplLabResult">
+	{|#LabResult|}
+	<li class="well well-clr">
+		<h6 class="txt-color-red">
+			<span class="pull-right">
+				<a href="#" class="btn btn-default btn-sm"><i class="fa fa-file-text-o"></i></a>
+				<a href="#m/patient/medical_support?cmd=print_result&mdl=lab&pid={PID}&regnum={REGNUM}&idorder={|id_order|}" class="btn btn-default btn-sm" data-order="{|id_order|}"><i class="fa fa-print"></i></a>
+			</span>
+			<!--OP-LAB#01012018-123-->
+			{|no_order|}
+			<br><small>Ordered on <span class="text-primary">{|order_date|}</span> by <span class="text-primary">{|usercreate|}</span></small>
+		</h6>		
+		<ul class="reslist" style="border-top: 1px solid #EAEAEA; padding: 2px 0; margin-top: 5px; list-style: none;">
+			<li class="row header text-primary">
+				<div class="col-lg-4">Parameter</div>
+				<div class="col-lg-2">Value</div>
+				<div class="col-lg-1">Unit</div>
+				<div class="col-lg-2">Normal</div>
+				<div class="col-lg-3">Note</div>
+			</li>
+			{|#LabResultDetail|}
+			<li class="row padding-5v">
+				<div class="col-lg-4 parent txt-color-green">{|lpname|}</div>
+				<div class="col-lg-2">{|result|}</div>
+				<div class="col-lg-1">{|nnormal|}</div>
+				<div class="col-lg-2">{|lpsatuan|}</div>
+				<div class="col-lg-3">{|result_note|}</div>
+			</li>							
+			{|/LabResultDetail|}
+		</ul>
+	</li>
+	{|/LabResult|}										
+</template>
+
+<template id="tplRadResult">
+	{|#RadResult|}
+	<li class="well well-clr">
+		<h6 class="txt-color-red">
+			<span class="pull-right">
+				<a href="#" class="btn btn-default btn-sm"><i class="fa fa-file-text-o"></i></a>
+				<a href="#m/patient/medical_support?cmd=print_result&mdl=rad&pid={PID}&regnum={REGNUM}&idorder={|id_order|}" class="btn btn-default btn-sm" data-order="{|id_order|}"><i class="fa fa-print"></i></a>
+				<a href="#" class="btn btn-default btn-sm"><i class="fa fa-angle-double-down"></i></a>
+			</span>
+			<!--OP-RAD#01012018-123-->
+			{|no_order|}
+			<br><small>Ordered on <span class="text-primary">{|order_date|}</span> by <span class="text-primary">{|usercreate|}</span></small>
+		</h6>
+		<ul class="font-xs" style="border-top: 1px solid #EAEAEA; padding: 2px 0; margin-top: 5px; list-style: none;">
+			<li class="row header text-primary">
+				<div class="col-lg-12">Parameter</div>
+			</li>
+			{|#RadResultDetail|}
+			<li class="row padding-5v">
+				<div class="col-lg-12 parent txt-color-green">
+					<div class="pull-right"><a href="#" class="btn btn-default btn-xs"><i class="fa fa-eye"></i></a></div>
+					{|jenis_periksa|}
+					<br><span class="text-muted">Scan No # : {|no_scan|}</span>
+				</div>
+
+				<div class="col-lg-6 child no-padding">
+					<div class="ex-title text-warning">Findings</div>
+					<div class="ex-content">{|diagnosa|}</div> 
+				</div>
+				
+				<div class="col-lg-6 child no-padding">
+					<div class="ex-title text-warning">Impression</div>
+					<div class="ex-content">{|impression|}</div>
+					<div class="ex-title text-warning">Suggestion</div>
+					<div class="ex-content">{|suggestion|}</div>
+				</div>
+			</li>
+			{|/RadResultDetail|}												
+		</ul>
+	</li>
+	{|/RadResult|}
+</template>
+
+<!-- LOAD JS FILE -->
+<script src="{RELPATH}/modules/patient/medical_support/medical_support.js"></script>
+
+<!-- end row -->

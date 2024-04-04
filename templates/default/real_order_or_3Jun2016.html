@@ -1,0 +1,110 @@
+<!-- start real_order_or.html --> 
+<font color="red">{MSG}</font>
+<link href="images/print.css" rel="stylesheet" type="text/css">
+<script src="assets/scripts/jquery.maskedinput.js" type="text/javascript"></script>
+<script language="JavaScript">
+jQuery(function($){
+   $("#jam").mask("99:99");
+   $("#jam_bl").mask("99:99");
+});
+
+function chkform_addform(frm)
+{
+	if ((!checkBlank(addform.orrid))) return false;
+	if ((!checkBlank(addform.hcid))) return false;
+	/*if (addform.orrid.value == "")
+		{
+		alert ('{Pilih Terlebih Dahulu Ruangan Tempat Tindakan Dilakukan} \n \n {Apakah di Ruang OK atau VK} ');
+		addform.orrid.focus();
+		addform.orrid.style.backgroundColor = "wheat";
+		return false;
+		}
+
+  if (addform.hcid.value == "")
+  {
+    msgFilterErr('Harap memilih kelas',addform.hcid);
+    return false;
+  }
+*/  
+	return true;
+	
+}
+</script>
+<style type="text/css">
+<!--
+.curimg {
+	cursor: hand;
+}
+-->
+</style>
+
+<script language="JavaScript">
+
+function chkform_addform(frm)
+{
+	if (!checkBlank(document.getElementById('jam'))) return false;
+}
+
+function disable_form(frm)
+{		
+		alert('{Data Pemesanan Ruang Operasi Sudah Dimasukan} !\n\n {Untuk Mengisi Catatan Hasil Operasi, Silahkan Lihat di Daftar Pasien Ruang Bedah atau Ruang Bersalin}');
+		addform.submit.disabled=true;
+		addform.cat_or.disabled=true;
+		window.location.replace('?mod=ruang_operasi_order&regpid={REGPID}&pid={PID}&{SID}');
+}
+function disable_form1(frm)
+{		
+		alert('{Anda Tidak Bisa Melakukan Pemesanan Ruang Operasi Untuk Data Registrasi Yang Telah Lalu}');
+		addform.submit.disabled=true;
+		addform.cat_or.disabled=true;
+}
+</script>
+<body {DISABLE}>
+<form action="?mod=order_or&cmd={AKSI}&pid={PID}&regpid={REGPID}&{SID}" name="addform" method="post" onSubmit="return chkform_addform(this)" {VDISPLAY1}>
+<input name="backmod" type="hidden" value="{backmod}">
+<div class="tableInfo" style="margin:0;">{TITLE}</div>
+            <table width="100%"    >
+              <tr> 
+                <td width="22%" class="label">{TGL_OR}</td>
+                <td width="78%" >: {VTGL} {JAM} 
+                 <input name="jam" type="text"  id="jam" value="{VJAM}" size="5" maxlength="5"></td>
+              </tr>
+              <tr> 
+                <td width="22%" class="label">Permintaan Tanggal Bayi Lahir</td>
+                <td width="78%" >: {VTGL_BL} {JAM} 
+                  <input name="jam_bl" type="text"  id="jam_bl" value="{VJAM_BL}" size="5" maxlength="5"></td>
+              </tr>
+              <tr> 
+                <td class="label">{RUANG}</td>
+                <td >: {VRUANG}</td>
+              </tr>							
+              <tr> 
+                	<td class="label">{OR_TYPE}</td>
+                	<td >: {VOR_TYPE}</td>
+              </tr>
+              <tr> 
+                	<td class="label">{OR_USE}</td>
+                	<td >: {VOR_USE}</td>
+              </tr>
+              <tr style="display:"> 
+                <td class="label">{KELAS}</td>
+                <td >: {VKELAS} <font color="red">{KET_KELAS}</font></td>
+              </tr>
+              <tr style="display:">
+                <td class="label">{CAT_OR} : </td>
+                <td >: 
+                <textarea name="cat_or" cols="40" rows="4">{VCAT_OR}</textarea>
+								</td>
+              </tr>
+            </table>
+    <input  name="submit" type="submit" id="submit" value="{BUTTON3}">
+    <input  type="button" name="Button" value="{BUTTON4}" onClick="window.location.replace('?mod=ruang_operasi&regpid={REGPID}&pid={PID}&backmod={backmod}&{SID}');">
+  </form>
+	<div class="listing" {VDISPLAY2}>
+	<table width="100%">
+		<tr>
+			<td>{VMSG}</td>
+		</tr>
+	</table>
+	</div>
+<!-- end real_order_or.html -->

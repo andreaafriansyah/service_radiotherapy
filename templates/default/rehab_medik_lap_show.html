@@ -1,0 +1,98 @@
+<!-- start rehab_medik_lap_show.html -->
+<!-- start hendri 07-07-2018 -->
+<div class="general-container">
+  <form id="form-rehab-medik" class="forms" name="form1" action="?{sid}" method="post">
+    <header>{TITLE_REPORT}</header>
+    <div class="padding-10 form-bg">
+      <fieldset class="egt">
+        <div id="datesel">
+          <label class="float-fix">{PERIODE}</label>
+          <span>{vperiode}</span>
+        </div>
+      </fieldset>
+    </div>
+    <footer id="idprint">
+      <input class="btn-action btn btn-primary" type="button" value="{PRINT}" data-id="print">
+    </footer>
+  </form>
+
+    <table width="100%" class="typ1 strp">
+        <thead>
+            <tr> 
+                <th rowspan="2">{{No}}</th>
+                <th rowspan="2">{{Description}}</th>
+                <th colspan="{colspan}" style="text-align: center">{TIPE_SHOW}</th>
+                <!-- <th rowspan="2">{Total}</th> -->
+                <th colspan="{colspan_weekly}" style="display: {display_daily};">{{Weekly}}</th>
+            </tr>
+            <tr>
+                <!-- BEGIN DYNAMIC BLOCK: head_d -->
+                <th>{d}</th>
+                <!-- END DYNAMIC BLOCK: head_d -->
+
+                <!-- BEGIN DYNAMIC BLOCK: head_w -->
+                <th style="display: {display_daily};">{w}</th>
+                <!-- END DYNAMIC BLOCK: head_w -->
+            </tr>      
+        </thead>
+            <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr>
+                <td><b>{vno}</b></td>
+                <td><b>{vdescription}</b></td>
+                <!-- BEGIN DYNAMIC BLOCK: row_d -->
+                <td>{vd}</td>
+                <!-- END DYNAMIC BLOCK: row_d -->
+                <!-- <td>{vd_subtotal}</td> -->
+                <!-- BEGIN DYNAMIC BLOCK: row_w -->
+                <td style="display: {display_daily};">{vw}</td>
+                <!-- END DYNAMIC BLOCK: row_w -->
+            </tr>
+            <!-- BEGIN DYNAMIC BLOCK: row_2 -->
+            <tr>
+                <td></td>
+                <td>{vdescriptiond}</td>
+                <!-- BEGIN DYNAMIC BLOCK: row_dd
+                <td>{vdd}</td>
+                END DYNAMIC BLOCK: row_dd
+                BEGIN DYNAMIC BLOCK: row_wd
+                <td style="display: {display_daily};">{vwd}</td>
+                END DYNAMIC BLOCK: row_wd -->
+            </tr>
+            <!-- END DYNAMIC BLOCK: row_2 -->
+            <tr>
+                <td colspan="2" align="center">total</td>
+                <!-- BEGIN DYNAMIC BLOCK: row_de -->
+                <td>{vd_subtotald}</td>
+                <!-- END DYNAMIC BLOCK: row_de -->
+                <!-- BEGIN DYNAMIC BLOCK: row_we -->
+                <td style="display: {display_daily};">{vd_subtotalw}</td>
+                <!-- END DYNAMIC BLOCK: row_we -->
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+        <tfoot>
+            <tr>
+                <td colspan="2">{{Jumlah Kunjungan}}</td>
+                <!-- BEGIN DYNAMIC BLOCK: foot_d -->
+                <td>{fd}</td>
+                <!-- END DYNAMIC BLOCK: foot_d -->
+                <!-- <td>{fd_total}</td> -->
+                <!-- BEGIN DYNAMIC BLOCK: foot_w -->
+                <td style="display: {display_daily};">{fw}</td>
+                <!-- END DYNAMIC BLOCK: foot_w -->
+            </tr>
+        </tfoot>
+    </table>
+</div>
+<script type="text/javascript">
+  $(function(){
+    $('.btn-action').click(function(e){
+        $('#idprint').css('display', 'none');
+        window.print();
+        $('#idprint').css('display', 'block');
+    });
+  });
+</script>
+<!-- end hendri 07-07-2018 -->
+<!-- end rehab_medik_lap_show.html -->

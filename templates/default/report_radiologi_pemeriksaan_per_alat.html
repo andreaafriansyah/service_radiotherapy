@@ -1,0 +1,75 @@
+<!-- START: report_radiologi_pemeriksaan_per_alat.html -->
+
+<script type="text/javascript">
+    function do_printxls (type) {
+        $link = "cetak.php?mod=rad_report_nh&cmd=pemeriksaan_per_alat";        
+        $link += "&rmonth="+frm.rmonth.value;
+        $link += "&ryear="+frm.ryear.value;
+
+        if (type == 1) {
+            $link += "&is_excel=yes";
+            window.location.replace($link);
+        } else {
+            $link += "&is_print=yes";
+            popFullScreen($link);
+        };
+    }
+
+    function changeClass () {
+        var room_id = frm.room_id.value;
+
+        $.post('?mod=report_per_day&cmd=get_combo_kelas', { room_id: room_id},
+            function(data) {
+                $('#td_kelas').html(data[0].combo);
+            }, 'json'
+        );
+    }
+</script>
+
+<div class="general-container">
+
+    <form name="frm" id="frm" method="POST" action="?mod=rad_report&cmd=pemeriksaan_per_alat&{SID}" class="forms">
+        <header>{{Laporan Jumlah Pemeriksaan Per Alat}}</header>
+        <div class="padding-10 form-bg">
+            <style>#month select{float:left;width:60%;}#month select:nth-child(3){float:left;width:40%;}</style>
+            <fieldset class="sxt">
+                <div id="month">
+                    <label class="float-fix">{{Periode}}</label>
+                    {CBBLN}{CBTHN}
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <input class="btn btn-default" type="button" name="xls" id="xls" value="Simpan Ke Excel" onclick="do_printxls(1);" />
+            <input class="btn btn-default" type="button" name="print" id="print" value="Cetak" onclick="do_printxls();" />
+            <input class="btn btn-primary" type="submit" name="tampil" id="tampil" value="Tampil" />
+        </footer>
+    </form>
+
+    <table width="100%" class="typ1 strp">
+        <thead>
+            <tr>
+                <th >{{Tanggal}}</th>
+                <!-- BEGIN DYNAMIC BLOCK: rh_group -->
+                <th >{rad_group_name}</th>        
+                <!-- END DYNAMIC BLOCK: rh_group -->        
+                <th >{{Jumlah Pemeriksaan}}</th>
+                <th >{{Jumlah Pasien}}</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr>
+                <td>{tgl_order}</td>
+                <!-- BEGIN DYNAMIC BLOCK: row_per_group -->
+                <td>{jml_pemeriksaan_pergroup}</td>
+                <!-- END DYNAMIC BLOCK: row_per_group -->
+                <td>{jml_pemeriksaan}</td>
+                <td>{jml_pasien}</td>                
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+    </table>
+
+</div>
+<!-- END: report_radiologi_pemeriksaan_per_alat.html -->

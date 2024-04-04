@@ -1,0 +1,117 @@
+<!-- start report_pregnacyx_grid.html-->
+<div class="listing">
+<div class="listwrap">
+  <table width="1300" id="scrolled">
+    <tr>
+      <th width="5%" rowspan="2" align="center">
+        NO
+      </th>
+      <th width="6%" rowspan="2" align="center">
+        NO REGISTRASI
+      </th>
+      <th width="6%" rowspan="2" align="center">
+        CLASS
+      </th>
+      <th width="6%" rowspan="2" align="center">
+        ADDRESS
+      </th>
+      <th width="15%" align="center">
+        Mother
+      </th>
+      <th width="15%" align="center">
+        Baby
+      </th>
+      <th width="10%" rowspan="2" align="center">
+        {ADM DATE} / {TIME}
+      </th>
+      <th width="10%" rowspan="2" align="center">
+        DISCHARGE DATE / {TIME}
+      </th>
+      <th rowspan="2" align="center">
+        BILL MOM
+      </th>
+      <th rowspan="2" align="center">
+        CN MOM
+      </th>
+      <th rowspan="2" align="center">
+        BILL CHILD
+      </th>
+      <th rowspan="2" align="center">
+        CN CHILD
+      </th>
+      <th width="13%" rowspan="2" align="center">
+        BORN DATE 
+      </th>
+      <th width="10%" rowspan="2" align="center">
+        DOCTOR
+      </th>
+      <th width="11%" rowspan="2" align="center">
+        TREATMENT
+      </th>
+    </tr>
+    <tr>
+      <th align="center">
+        {MRN}/{NAME}
+      </th>
+      <th width="15%" align="center">
+        {MRN}/{NAME}
+      </th>
+    </tr>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr>
+      <td align="center">
+        {NO}
+      </td>
+      <td align="center">
+        {NO REGISTRASI}
+      </td>
+      <td align="center">
+        {CLASS}
+      </td>
+      <td align="center">
+        {VADDRESS}
+      </td>
+      <td>
+        {MRNUMBER} {NAME_REAL}
+      </td>
+      <td>
+        {MRNUMBER1} {NAME_REAL1}
+      </td>
+      <td align="center">
+        {ADM DATE}
+      </td>
+      <td align="center">
+        {DISCHARGE DATE}
+      </td>
+      <td align="center">
+        {BILL_MOM}
+      </td>
+      <td align="center">
+        {CN_MOM}
+      </td>
+      <td align="center">
+        {BILL_CHILD}
+      </td>
+      <td align="center">
+        {CN_CHILD}
+      </td>
+      <td>
+        {BORN DATE}
+      </td>
+      <td align="left">
+        {DOCTOR}
+      </td>
+      <td align="left">
+        {VTREATMENT}
+      </td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+  </table>
+</div>
+  <input type="button" value="{Tutup}" onclick="JavaScript:window.close();" />
+   {SAVE_TO_EXCEL} 
+</div>
+<script type="text/javascript">
+	if(typeof tableScroll == 'function'){tableScroll('scrolled');}
+</script>
+<!-- end report_pregnacy -->

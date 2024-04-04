@@ -1,0 +1,70 @@
+<!-- start lap_dokter_rujuk.html -->
+<script language="JavaScript">
+function test(locid)
+{
+	popFullScreen("?mod=laboratorium_list_order_search_detail&locid="+locid+"&{SID}");
+}
+</script>
+<body onLoad="{ONLOAD}">
+<h1>{Laporan_Dokter_Rujukan}</h1>xx
+  <form method="GET" action="{VMOD}" name="frm" style="width:550px;" class="centered">
+  <input type="hidden" name="mod" value="lap_dokter_rujukan">
+  <input type="hidden" name="dolist" value="yes">
+<table width="100%">
+  <tr> 
+    <td colspan="3" class="label" width="20%">{Perioda_Tanggal}</td>
+    <td>
+    <select name="d">{D}
+      </select>
+      - 
+      <select name="m" >{M}
+      </select>
+      - 
+      <select name="y" >{Y}
+      </select>
+      {Sampai} 
+      <select name="d2" >{D2}
+      </select>
+      - 
+      <select name="m2" >{M2}
+      </select>
+      - 
+      <select name="y2" >{Y2}
+      </select></td>
+  </tr>
+</table>
+    <input type="submit" name="login_button"  value="{Lihat}" onClick="if(!checkBlank(frm.lpgid)) return false;document.frm.login_button.disabled=true;document.frm.login_button.bgcolor='#ABB4CC';document.frm.login_button.value='PLEASE WAIT ....';document.frm.submit();">
+    <input name="Reset" type="reset"  value="Reset">    </td>
+  </form>
+<div class="listing">
+<table width="100%">
+  <thead> 
+  <tr>
+    <th align="center" width="50">{NO}</th>
+    <th align="center" width="100">{NAMA_DOKTER}</th>
+    <th align="center" width="80">{JUMLAH}</th>
+   </tr> 
+    </thead>
+    <tbody>
+   <tr style="background: #eee;"><td colspan="3" style="text-align: center; color: #F00; border-bottom: 1px solid #99BBE8; padding: 10px;">{KOSONG}</td></tr>
+  	<!-- BEGIN DYNAMIC BLOCK: row -->
+  	<tr> 
+   	  <td align="center">{VNO}</td>
+		<td align="left" >{VNAMA_DOKTER}</td>
+    	<td align="center">{VJUMLAH}</td>
+    </tr>
+	<!-- END DYNAMIC BLOCK: row -->
+  	
+  	<tr>
+  	  <td align="center">&nbsp;</td>
+  	  <td align="right" >{Jumlah Pasien}</td>
+  	  <td align="center">{VTOTAL}&nbsp;</td>
+	  </tr>
+	</tbody>
+    <tfoot>
+        <tr><td colspan="3">&nbsp;{PREVNEXT}&nbsp;</td></tr>
+    </tfoot> 
+</table>
+</div>
+{PREVNEXT}
+<!-- end lap_dokter_rujuk.html -->

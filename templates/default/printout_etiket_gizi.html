@@ -1,0 +1,245 @@
+<!-- B:printout_etiket_gizi.html -->
+
+<style type="text/css">
+	h1 {font-size:.7em;margin:0;padding:0;text-align: center;font-weight:bold;}
+	.main_etiket {width:21cm;margin:5px;font-family: Arial,Helvetica,sans-serif;}
+	.etiket_gizi {border:1px solid #000; width:10cm;height: 6cm;padding:10px;page-break-after:always;margin-bottom: 10px;}
+	.gizi_title img {height:18px;display:inline;}
+	.kop_gizi {margin:auto; font-weight:bold; padding: 5px;}
+	.gizi_head {margin: auto; font-size: 10pt; font-weight:bold;margin-top:10px;}
+	.gizi_head ul li {margin:2px 0;}
+	.gizi_head ul li span {display: inline-block;vertical-align: text-top;width: 90px; background:}
+	.etiket_gizi_tbl{font-size: 6pt;}
+	.etiket_gizi_tbl th{ border:1px solid #000; padding:2px;letter-spacing: .5px;}
+	.etiket_gizi_tbl td{ border:1px solid #000; padding:0 4px;letter-spacing: .5px;}
+	.gizi_note{text-align: justify;font-size:7pt;padding-top:4px;}
+	.gizi_note span{font-size:8pt;}
+	.gizi_note p span{font-size:7pt;display: inline-block; vertical-align: text-top;width: 70px;}
+	.gizi_petugas{font-size:8pt;font-weight:bold;text-align:center;padding:20px 5px 10px;float:right;}
+	
+	/*@media print {
+		.etiket_gizi:nth-of-type(6n) {
+			page-break-after:always;
+		}
+	}*/
+</style>
+
+<script type="text/javascript">
+	function reload_page() {
+		var jml_etiket = document.getElementById('jml_etiket').value;
+		window.location.replace('print.php?mod=konsul_gizi_noheader&cmd=printout_etiket_gizi&regpid={REGPID}&jml_etiket='+jml_etiket+'&{SID}');
+	}
+</script>
+
+<!--div class="print_function">
+    <input type="button" value ="Print"  onClick="window.print();">
+    <input type="button" value ="Close"  onClick="window.close();">
+	&nbsp;&nbsp;&nbsp;
+	<span style="{DISP_JML}">Jumlah Etiket Pasien : </span>
+	<input type="text" value="{JML_ETIKET}" name="jml_etiket" id="jml_etiket" size="1px" style="text-align:right;{DISP_JML}" >
+    <input type="button" value ="Reload"  onClick="reload_page();" style="{DISP_JML}">
+</div-->
+
+<div class="print_function">
+	<form id="frm" name="frm" action="?mod=konsul_gizi_noheader&cmd=printout_etiket_gizi&regpid={REGPID}&regpasien={REGPASIEN}&{SID}" method="POST">
+		<input type="hidden" id="print" name="print" value="yes" />
+		<input type="submit" value="Print" />
+		<input type="button" value="Close" onClick="window.close();" />
+
+		&nbsp;&nbsp;&nbsp;
+		<span style="{DISP_JML}">Jumlah Etiket Pasien : </span>
+		<input type="text" value="{JML_ETIKET}" name="jml_etiket" id="jml_etiket" size="1px" style="text-align:right;{DISP_JML}" />
+	    <input type="button" value ="Reload"  onClick="reload_page();" style="{DISP_JML}" />
+	</div>
+</form>
+
+<div class="main_etiket">
+	<!-- BEGIN DYNAMIC BLOCK: row -->
+	<div class="etiket_gizi">
+		<!--<div class="gizi_title">
+			<img src="images/logo_no_bgr.png">
+			<h1 style="{DISP_KELAS}">ETIKET MAKAN KELAS I DAN VIP</h1>
+		</div>-->
+		<div class="kop_gizi">
+			<table width='100%'>
+			<tr>
+			<!--Td rowspan='2'><img src='images/logo_roemani.png' width='30'></Td-->
+			<td align='center'>{RS_NAME} SEMARANG</td>
+			</tr>
+			<Tr>
+			<td align='center'>INSTALASI GIZI</td>
+			</Tr>
+			</table>
+		</div>
+
+		<hr>
+
+		<div class="gizi_head">
+			<table width='100%'>
+			<Tr>
+				<td>No. CM</td>
+				<td>: {PID}</td>
+				<td>Tgl Lahir</td>
+				<Td>: {TGL_LAHIR}</Td>
+			</Tr>
+			<tr>
+				<td>Nama Pasien</td>
+				<td colspan='3'>: {NAMA}</td>
+			</tr>
+			<Tr>
+				<td>Ruang</td>
+				<td colspan='3'>: {RUANG}</td>
+			</Tr>
+			<Tr>
+				<!--td>Diet</td>
+				<td colspan='3'>: <input type='text' value='{DIET}' style='border:none;outline:none;'/></td-->
+				<td colspan='4' align="center" style="font-weight:bold;">{DIET}</td>
+			</Tr>
+			<!--Tr>
+				<td colspan='1' align='left'>Keterangan</td>
+				<Td colspan='3' align='left'>: <input type='tex' value='{VKETERANGAN}' style='border:none;outline:none;'/></Td>
+			</Tr>
+			<tr>
+
+			</tr-->
+			</table>
+			<!--<ul>
+				<li><span>NO. RM</span>: {PID}</li>
+				<li><span>TANGGAL</span>: {REG_DATE}</li>
+				<li><span>NAMA PASIEN</span>: <span >{NAMA}</span></li>
+                <li><span>NO REGISTER</span>: {PID}</li>
+				<li><span>TANGGAL LAHIR</span>: {TGL_LAHIR}</li>
+				<li><span>RUANGAN/KLAS</span>: {RUANG}</li>
+				<li><span>DIET</span>: {DIET}</li>
+			</ul>-->
+	  </div>
+      <!--
+		<div style="text-align:center;padding-top:4px;{DISP_KELAS">
+		<table width="100%" border="1" class="etiket_gizi_tbl">
+			<thead>
+				<tr>
+					<th>NO</th>
+					<th>NAMA PERALATAN</th>
+					<th>SAT</th>
+					<th>JUMLAH</th>
+					<th>KETERANGAN</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr>
+					<td>1</td>
+					<td>Baki makan</td>
+					<td align="center" >Bh</td>
+					<td>&nbsp;</td>
+					<td>&nbsp;</td>
+				</tr>
+				<tr>
+					<td>2</td>
+					<td>Piring makan</td>
+					<td align="center" >Bh</td>
+					<td>&nbsp;</td>
+					<td>&nbsp;</td>
+				</tr>
+				<tr>
+					<td>3</td>
+					<td>Mangkuk sayur</td>
+					<td align="center" >Bh</td>
+					<td>&nbsp;</td>
+					<td>&nbsp;</td>
+				</tr>
+				<tr>
+					<td>4</td>
+					<td>Piring Lauk</td>
+					<td align="center" >Bh</td>
+					<td>&nbsp;</td>
+					<td>&nbsp;</td>
+				</tr>
+				<tr>
+					<td>5</td>
+					<td>Piring Nabati</td>
+					<td align="center" >Bh</td>
+					<td>&nbsp;</td>
+					<td>&nbsp;</td>
+				</tr>
+				<tr>
+					<td>6</td>
+					<td>Piring cah sayuran</td>
+					<td align="center" >Bh</td>
+					<td>&nbsp;</td>
+					<td>&nbsp;</td>
+				</tr>
+				<tr>
+					<td>7</td>
+					<td>Piring buah</td>
+					<td align="center" >Bh</td>
+					<td>&nbsp;</td>
+					<td>&nbsp;</td>
+				</tr>
+				<tr>
+					<td>8</td>
+					<td>Gelas Formula</td>
+					<td align="center" >Bh</td>
+					<td>&nbsp;</td>
+					<td>&nbsp;</td>
+				</tr>
+				<tr>
+					<td>9</td>
+					<td>Gelas Jus</td>
+					<td align="center" >Bh</td>
+					<td>&nbsp;</td>
+					<td>&nbsp;</td>
+				</tr>
+				<tr>
+					<td>10</td>
+					<td>Cangkir teh</td>
+					<td align="center" >Bh</td>
+					<td>&nbsp;</td>
+					<td>&nbsp;</td>
+				</tr>
+				<tr>
+					<td>11</td>
+					<td>Alas cangkir teh</td>
+					<td align="center" >Bh</td>
+					<td>&nbsp;</td>
+					<td>&nbsp;</td>
+				</tr>
+			</tbody>
+		</table>
+		</div>
+        -->
+        <!---
+		<div class="gizi_note">
+			<div style="{DISP_KELAS}">
+			<span><b><i>Catatan :</i></b></span>
+			<p>Terima kasih telah menjaga, memelihara serta mengembalikan alat alat makan yang telah digunakan sesuai waktunya.</p>
+			<p>Apabila ada alat alat makan pecah/hilang saat digunakan atau pada saat pengambilan alat alat kotor oleh petugas gizi, alat alat makan pecah/hilang tersebut menjadi tanggungjawab pasien/keluarga pasien.</p>
+			<br>
+			</div>
+			<div>
+			<span><u>Jam Makan :</u></span>
+			<p style="margin-top:2px;">
+				<span>Makan Pagi</span>: 06.30 - 07.30 <br>
+				<span>Makan Siang</span>: 12.00 - 13.30 <br>
+				<span>Makan Malam</span>: 17.00 - 18.00 <br>
+				<i>"Sebaiknya makanan dikonsumsi tidak lebih dari 2 jam"</i>
+			</p>
+			</div>
+		</div>
+		
+		<div style="height: 80px;{DISP_KELAS}">
+			<span class="gizi_petugas">
+				<b>Petugas Gizi</b>
+				<br><br><br><br>
+				(..................................)
+			</span>
+		</div>-->
+	</div>
+	<!--{DIV_PAGE_BREAK}-->
+	<!-- END DYNAMIC BLOCK: row -->
+</div>
+
+<script language="javascript">
+  {VONLOAD}
+</script> 
+
+<!-- E:printout_etiket_gizi.html -->

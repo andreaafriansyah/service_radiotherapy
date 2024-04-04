@@ -1,0 +1,158 @@
+<!-- start report_outstanding_pr.html -->
+<script language="javascript">
+/*
+$(document).ready(function() {
+    $('#listing').css("display", "none");
+    $('#listing').empty().html(data); 
+    if($("input:radio[name=report_type]:checked").val()=='unbill'){
+        $('#show_unbil').css("display", "");
+        $('#show_outstand_1').css("display", "none");
+        $('#show_outstand_2').css("display", "none");
+    }else{
+        $('#show_unbil').css("display", "none");
+        $('#show_outstand_1').css("display", "");
+        $('#show_outstand_2').css("display", "");
+    }
+    alert($("input:radio[name=report_type]:checked").val());
+});*/
+
+function do_submit(frm)
+{
+    link = '&tgl1='+$("#tgl1").val()+'&tgl2='+$("#tgl2").val();
+    link += '&kode_supp='+$("#kode_supp option:selected").val();
+    link += '&keyw='+$("#keyw").val();
+    link += '&nopr='+$("#nopr").val();
+    link += '&status='+$("#status option:selected").val();
+    link += '&is_log='+$("input:radio[name=is_log]:checked").val();
+    link += '&is_inp='+$("#is_inp option:selected").val();
+    link += '&tampil=1&{sid}';
+        
+    if($("#print").val()=='t'){
+        popFullScreen('{mod_excel}&prn=t'+link);
+    }else if($("#xls").val()=='t'){
+        window.location.replace('{mod_excel}&is_excel=t'+link);
+    }else{
+        window.location.replace('{ACTION}'+link);    
+    }
+    
+    $("#print").val('');
+    $("#xls").val('');
+}
+
+function printPage(){
+    document.getElementById('divButtons').style.display = 'none';
+    window.print();
+    document.getElementById('divButtons').style.display = '';
+}
+</script>
+<!-- BEGIN DYNAMIC BLOCK: print -->
+<div class="print_function" id="divButtons">
+  <input type="button" value="Print"  onclick="printPage();" />
+  <input type="button" value="Close" onclick="JavaScript:window.close();" />
+</div>
+<!-- END DYNAMIC BLOCK: print -->
+<div class="general-container">
+
+    <!-- BEGIN DYNAMIC BLOCK: search -->
+    <form method="POST" action="{ACTION}" name="login_form"  class="forms">
+        <header>Filter</header>
+        <input type="hidden" name="xls" id="xls" value="" />
+        <input type="hidden" name="print" id="print" value="" />
+        <input type="hidden" name="tampil" id="tampil" value="" />
+       <div class="padding-10 form-bg">
+            <fieldset class="fth">
+                <div>
+                    <label class="float-fix">Periode</label>
+                    <input class="float" style="width: 30%" type='text' name="tgl1" id="tgl1" maxlength="10" value="{tgl1}" /> 
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+                    <span class="float" style="margin: 5px 10px;">S/D</span>
+                    <input class="float" style="width: 30%" type='text' name="tgl2" id="tgl2" maxlength="10" value="{tgl2}" /> 
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl2', 'dd-mm-y')"></span>
+                </div>
+            </fieldset>
+            <fieldset class="thd">
+                <div>
+                    <label>P.B.F</label>
+                    {CBPBF}
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{{Item}}</label>
+                    <input type="text" name="keyw" id="keyw" value="{vkeyw}" size="50"/>
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>{{No. PP}}</label>
+                    <input type="text" name="nopr" id="nopr" value="{vnopr}" size="50" />
+                </div>
+            </fieldset>
+            <div class="clear-fix"></div>
+            <fieldset class="fth">
+                <div>
+                    <label>Status</label>
+										{CBSTATUS}
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>Tipe</label>
+                    <span>
+                        <input type="radio" name="is_log" id="is_log1" value="f" {CHKLOGF}/> {{Obat/Alkes}}
+                        <input type="radio" name="is_log" id="is_log2" value="t" {CHKLOGT}/> {{Logistik}}
+                    </span>
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <div class="left"><input class="btn btn-default" type="button" value=" {{Ekspor Ke Excel}} "onclick="javascript:document.getElementById('xls').value='t';do_submit(this);" /></div>
+            <input class="btn btn-default" name="login_button" type="submit"  value=" {{Lihat}} " onclick="document.login_form.login_button.disabled=true;document.login_form.login_button.bgcolor='#ABB4CC';document.login_form.login_button.value='PLEASE WAIT ....';document.login_form.tampil.value='1';document.login_form.submit();" /> &nbsp;
+            <input class="btn btn-primary" type="button" value=" {{Print}} "onclick="javascript:document.getElementById('print').value='t';do_submit(this);" />
+        </footer>
+    </form>
+    <!-- END DYNAMIC BLOCK: search -->
+
+<table width="100%" class="typ1 strp" style="display: {SHOWRESULT};">
+    <div class="header">{UNBILL REPORT}</div>
+  <thead>
+  <tr>
+    <th width="12%" align="center" >{{No. PR}}</th>
+    <th width="8%" align="center" >{{Tgl. App}}</th>
+    <th width="10%" align="center" >{{Lokasi}}</th>
+    <th width="10%" align="center" >{{P.B.F}}</th>
+    <th width="5%" align="center" >{{Kode Item}}</th>
+    <th width="20%" align="center" >{{Nama Item}}</th>
+    <th width="5%" align="center" >{{Satuan}}</th>
+    <th width="10%" align="center" >{{Jml. App}}</th>
+    <th width="10%" align="center" >{{Jml. Telah di Order}} </th>
+    <th width="10%" align="center" >{{Jml. Belum di Order}}</th>
+    <th width="10%" align="center" >{{Jml. Belum (Kecil)}}</th>
+	<th width="5%">{{Status}}</th>
+  </tr>
+  </thead>
+  <tbody>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+  	<td align="center">{VNOPR}</td>
+    <td align="center">{VTGLAPP}</td>
+    <td>{VLOKASI}</td>
+    <td>{VPBF}</td>
+    <td>{VKODEITEM}</td>
+    <td>{VITEM}</td>
+    <td align="center">{VSAT}</td>
+    <td align="right">{VJAPP}</td>
+    <td align="right">{VJORDER} </td>
+    <td align="right">{VJBLMORDER}</td>
+    <td align="right">{VJBLMORDER_KECIL}</td>
+	<td align="center">{VSTATUS}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  </tbody>
+  <tfoot>
+  <tr class="paging"><td colspan="12">{PREVNEXT}</td></tr>
+  </tfoot>
+</table>
+
+</div>
+<!-- end report_outstanding_pr.html -->

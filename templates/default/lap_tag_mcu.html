@@ -1,0 +1,76 @@
+<!-- start lap_tag_mcu.html -->
+<FORM METHOD="POST" action="?mod=tag_mcu" name="frm" id="frm">
+  <table width="100%"  align="center"   >
+    <tr > 
+      <td colspan="2" ><img src="images/icon/tindakan.gif" width="27" height="17" align="absmiddle">{LAPORAN_TAGIHAN_MCU_PERUSAHAAN} </td>
+    </tr>
+    <tr > 
+      <td width="31%"><div align="right">&nbsp;{Periode_Tanggal} : </div></td>
+      <td width="69%"> <select name="d" >{D}
+        </select>
+        / 
+        <select name="m" >{M}
+        </select>
+        / 
+        <select name="y" >{Y}
+        </select> &nbsp; - &nbsp; <select name="dd"  id="dd">{DD}
+        </select>
+        / 
+        <select name="mm"  id="mm">{MM}
+        </select>
+        / 
+        <select name="yy"  id="yy">{YY}
+        </select> </td>
+    </tr>
+    <tr > 
+      <td><div align="right">{Nama_Perusahaan} :</div></td>
+      <td>{VIFIRM_ID}</td>
+    </tr>
+    <tr > 
+      <td colspan="2"><div align="center"> 
+        <!--<input name="login_button" type="submit"  value=" Tampil " onClick="document.login_form.login_button.disabled=true;document.login_form.login_button.bgcolor='#ABB4CC';document.login_form.login_button.value='PLEASE WAIT ....';document.login_form.submit();">-->
+        <input name="cetak_button" type="submit"  value=" {Cetak} "  onClick="frm.action=frm.action+'&cetak=yes'">  
+		&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+		<input name="tampil_button" type="submit"  value=" {Tampil} " >          
+		  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 
+          <input name="tutup_button" type="button"  value=" {Tutup} " onClick="window.close();">
+        </div></td>
+    </tr>
+  </table>
+
+</FORM>
+<div class="listing">
+<table  width="98%"    >
+  <thead>
+  
+  <tr align="center"  > 
+    <th width="6%" height="24" >No</th>
+    <th>{Nama_Perusahaan} </th>
+    <th width="10%">{Tgl_Reg}. </th>
+	<th width="23%">{Nama_Paket}</th>
+    <th width="7%" align="center">{Jumlah_Pasien}</th>
+    <th width="12%">{Tarif_Paket}</th>
+    <th width="12%">{Jumlah_Tarif_Paket}</th>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr > 
+    <td><div align="center">{VNO}</div></td>
+    <td><div align="left">{VPRSHN}&nbsp;</div></td>
+    <td><div align="center">{VTGL}</div></td>
+	<td>{VNAMAP}&nbsp;</td>
+    <td align="center">{VJUMPASIEN}&nbsp;</td>
+    <td><div align="right">{VTARIF_PAKET}&nbsp;</div></td>
+    <td><div align="right">{VJUM_TARIF_PAKET}</div></td>
+  </tr>
+  {VTOTAL_FIRM}
+  <!-- END DYNAMIC BLOCK: row -->
+  <tr > 
+    <td colspan="5"> <div align="right">&nbsp;TOTAL &nbsp; </div></td>
+    <td>&nbsp;</td>
+    <td><div align="right">{VJML}&nbsp;</div></td>
+  </tr>
+  </thead>
+</table>
+</div>
+<!-- End lap_tag_mcu.html -->
+<p>&nbsp;</p>

@@ -1,0 +1,43 @@
+<!-- start upload_cs_it_list --> 
+<table width="100%"   ><tr>
+    <td ><img src="images/icon/i07_1.gif" width="16" align="absmiddle"> 
+      {TITLE} </td>
+  </tr></table><br>
+<br>
+
+<table width="100%"   >
+  <tr align="center"> 
+    <td width="5%"  >NO</td>
+    <td width="5%" >MONTH</td>
+    <td width="5%"  >YEAR</td>
+    <td width="10%"  >ITEM</td>
+    <td width="10%" > DOWNLOAD USER</td>
+    <td width="10%" >DOWNLOAD DATE</td>
+    <td width="5%" >UPLOAD</td>
+    <td width="10%" >UPLOAD DATE</td>
+    <td width="20%" >{Fungsi}</td>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr align="center"> 
+    <td align="center">{VID}</td>
+    <td align="left" >{VMONTH}</td>
+    <td align="left">{VYEAR}</td>
+    <td align="center">{VITEM}</td>
+    <td align="center">{VDOWNLOADUSER}</td>
+    <td align="center">{VDOWNLOADDATE}</td>
+    <td align="center">{VUPLOAD}</td>
+    <td align="center">{VUPLOADDATE}</td>
+    <td>
+	<table width="100%"  cellspacing="0" >
+	  <tr>
+    	<td width="18%" height="10" align="center"><div id="buttlink" style="width: 80px;"><div class="buttlink_in">{UUPLOAD}</div></div></td>
+        <td width="18%" height="10" align="center"><div id="buttlink" style="width: 80px;"><div class="buttlink_in">{UAPPROVE}</div></div></td>
+	  </tr>
+	</table>	</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  <tfoot>
+  <td colspan="8" align="right" valign="middle">&nbsp;{PREVNEXT}&nbsp;</td>
+  <td width="1%"></tfoot>
+</table>
+<!-- end upload_cs_it_list -->

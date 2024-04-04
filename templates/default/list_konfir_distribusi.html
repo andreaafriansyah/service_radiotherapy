@@ -1,0 +1,37 @@
+<!-- START: list_konfir_distribusi.html -->
+<div class="popwrap">
+    <div class="popcontent">
+        <table width="100%" class="typ1 strp">
+            <div class="header">{TITTLE}</div>
+            <thead align="center">
+                <tr>
+                    <th width="5%">No.</th>
+                    <th width="15%">NO Movement</th>
+                    <th width="15%">NO Permintaan</th>
+                    <th width="20%">Tgl. Permintaan</th>
+                    <th width="15%">Gd. Pengirim</th>
+                    <th width="15%">Gd. Penerima</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- BEGIN DYNAMIC BLOCK: row -->
+                <tr>
+                    <td>{vno}</td>
+                    <td>{mov}</td>
+                    <td>{pr}</td>
+                    <td>{trans_date}</td>
+                    <td>{pengirim}</td>
+                    <td>{penerima}</td>
+                </tr>
+                <!-- END DYNAMIC BLOCK: row -->                    
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td colspan="6" align="right" class="paging">&nbsp;</td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+</div>
+
+<!-- END: list_konfir_distribusi.html --> 

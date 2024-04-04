@@ -1,0 +1,66 @@
+<script>
+function confirmDelete(delUrl) {
+  if (confirm("Hapus Data ?")) {
+    document.location = delUrl;
+  }
+}
+</script>
+<div class="general-container">
+
+    <FORM METHOD=POST action="{ACTION}" name="login_form" class="forms">
+        <header>{TITLE}</header>
+        <div class="padding-10 form-bg">
+            <fieldset class="hlf">
+                <div>
+                    <label>{COA}</label>
+                    <input type="text" name="coa" id="textfield" value="{COAVALUE}" />
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label>{YEAR}</label>
+                    <input type="text" name="year" id="textfield2" value="{YEARVALUE}" />
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <div class="left"><input type="button" class="btn btn-default" value="Add New Budget" onClick="window.location.replace('{aksitambah}')"></div>
+            <input class="btn btn-primary" name="login_button" type="submit"  value=" {Tampil} " onClick="document.login_form.login_button.disabled=true;document.login_form.login_button.bgcolor='#ABB4CC';document.login_form.login_button.value='PLEASE WAIT ....';document.login_form.submit();">
+        </footer>
+    </FORM>
+
+    <table width="100%" class="typ1 strp">
+    <thead>
+    <tr>
+    <th>{NO}</th>
+    <th>{COA}</th>
+    <th>{YEAR}</th>
+    <th>{MONTH}</th>
+    <th>{BUDGET}</th>
+    <th>&nbsp;</th>
+    </tr>
+    </thead>
+    <tbody>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr>
+    <td>{VNO}</td>
+    <td>{VCOA}</td>
+    <td align="center">{VYEAR}</td>
+    <td align="center">{VMONTH}</td>
+    <td align="right">{VBUDGET}</td>
+    <td align="center">
+    {VEDIT}&nbsp;&nbsp
+    <a href="javascript:confirmDelete('{LINKDEL}')">{VDELETE}</a>
+    </td>
+    </tr>
+
+    <!-- END DYNAMIC BLOCK: row -->
+    </tbody>
+    <tfoot>
+    <tr>
+    <td colspan="11" class="paging">{PREVNEXT}</td>
+    </tr>
+    </tfoot>
+    </table>
+
+</div>

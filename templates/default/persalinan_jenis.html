@@ -1,0 +1,84 @@
+<!-- START: persalinan_jenis.html -->
+<div class="general-container">
+
+	<font color="red" face="Arial, Helvetica, sans-serif">
+		<strong>{ERRORMSG}</strong>
+	</font>
+
+	<form name="frm" method="GET" action="?" class="forms">
+		<input type="hidden" name="mod" id="mod" value="persalinan_jenis" />
+
+		<header>
+	        <div class="search-toggle"></div>
+
+	        {TITLE_PERSALINAN}
+	    </header>
+
+	    <div class="form-bg padding-10">
+	        <fieldset class="hlf">
+	            <div>
+	                <label>{NAMA_TINDAKAN}</label>
+	                <input type="text" name="nm_tdkn" id="nm_tdkn" value="{VNM_TDKN}" />
+	            </div>
+	        </fieldset>
+	        <fieldset class="hlf">
+	            <div>
+	                <label>Status</label>
+	                {CBSTATUS}
+	            </div>
+	        </fieldset>
+	    </div>
+
+	     <fieldset style='display: none;'>
+                    <div>
+                        <label>{FGID}</label>
+                       {CBFGID}
+                    </div>
+                </fieldset>
+
+                 <fieldset style='display: none;'>
+                    <div>
+                        <label>{TTID}</label>
+                       {CBTTID}
+                    </div>
+                </fieldset>
+
+
+		<footer>
+			<input class="btn btn-primary" type="submit" name="btn_search" id="btn_search" value="{CARI}" />
+			<input class="btn btn-default" type="button" name="addb" value="{TAMBAH}" onClick="NewWindow('?mod=persalinan_jenis_add&{SID}', 'Tambah', 800, 200);" />
+		</footer>
+	</form>
+	
+	<table width="100%" class="typ1 strp">
+		<thead>
+			<tr>
+				<th style="text-align: center; width: 5%;">{NO}</th>
+				<th style="text-align: center; width: 10%;">{CODE}</th>
+				<th style="text-align: center;">{NAMA_PERSALINAN}</th>
+				<th style="text-align: center;">Riwayat Terakhir Ubah Tarif</th>
+				<th style="text-align: center; width: 20%;">&nbsp;</th>
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: persalinan -->
+			<tr style="background-color: {VBG}"> 
+			    <td align="center">{VNO}</td>
+			    <td align="center">{VCODE}</td>
+			    <td>{VNAMA_PERSALINAN}</td>
+			    <td align="center"><b>{VHISTORY_EDIT}</b></td>
+			    <td align="center" style="white-space: nowrap;">
+			    	<input class="btn btn-small btn-default" type="button" name="tarif" value="{TARIF}" onClick="NewWindow('?mod=inpatient_tarif&cmd=inpatient_tarif&ttid='+document.getElementById('ttid').value+'&fgid='+document.getElementById('fgid').value+'&ptiid={VPJID}&tdkname={VNAMA_PERSALINAN}&ptsid={PTSID}&{SID}', 'Edit', 1000, 600, 'yes');" />
+			    	<input class="btn btn-small btn-default" type="button" name="tambah" value="{EDIT}" onClick="NewWindow('?mod=persalinan_jenis_add&pjid={VPJID}&action=edit&{SID}', 'Edit', 800, 200);" />
+				<input class="btn btn-small btn-default" type="button" name="hapus" value="{HAPUS}" onClick="if (confirm('Anda Yakin Akan Merubah Status Alat Ini ?')) {window.location.replace('?mod=persalinan_jenis_act&pjid={VPJID}&action=delete&aksi={aksi}&{SID}');}" />
+				</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: persalinan -->
+		</tbody>
+		<tfoot>
+			<td colspan="4" class="paging">{PREVNEXT}</td>
+		</tfoot>
+	</table>
+
+</div>
+<!-- END: persalinan_jenis.html -->

@@ -1,0 +1,46 @@
+<!-- start laporan_pembayaran_hutang_xls.html -->
+<style type="text/css">
+.th_border {
+	 border-right:1px solid #000;
+	 border-bottom:1px solid #000;
+}
+</style>
+<center><h1>{TITLE}</h1>{SUB_TITLE}
+</center>
+<table width="100%" style="border:1px solid #000;">
+  <tr>
+    <th valign="top" class="th_border">{NO}</th>
+     <th valign="top" class="th_border">No Invoice </th>
+    <!--th valign="top" class="subhead">Tanggal Ap Purchasing</th>
+    <th valign="top" class="th_border">No PO </th>
+    <th valign="top" class="th_border">{TGL_FAKTUR}</th-->
+    <th valign="top" class="th_border">{SUPPLIER}</th>
+    <th valign="top" class="th_border">{BANK}</th>
+    <th valign="top" class="th_border">{TGL_VOUCHER}</th>
+    <th valign="top" class="th_border">{NO_VOUCHER}</th>
+    <th valign="top" class="th_border">{PEMBAYARAN}</th>
+    <th valign="top" class="th_border">{PPN}</th>
+    <th valign="top" class="th_border">{PPH}</th>
+    <th valign="top" class="th_border">{TOTAL}</th>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  {TITLE_PEMBAYARAN}
+  <tr style="display:{none_title};">
+    <td valign="top" class="th_border">{VNO}</td>
+    <td valign="top" class="th_border">{VNO_INV}</td>
+    <!--td valign="top" class="subhead">{VTGL_PUR}</td>
+    <td valign="top" class="th_border">{VNO_PO}</td>
+    <td valign="top" class="th_border">{VTGL_FAKTUR}</td-->
+    <td valign="top" class="th_border">{VSUPPLIER}</td>
+    <td valign="top" class="th_border">{VBANK}</td>
+    <td valign="top" class="th_border">{VTGL_VOUCHER}</td>
+    <td valign="top" class="th_border" align='center'>{VNO_VOUCHER}</td>
+    <td align="right" valign="top" class="th_border">{VPEMBAYARAN}</td>
+    <td align="right" valign="top" class="th_border">{VPPN}</td>
+    <td align="right" valign="top" class="th_border">{VPPH}</td>
+    <td align="right" valign="top" class="th_border">{VTOTAL}</td>
+  </tr>
+  {SUBTOTAL}
+  <!-- END DYNAMIC BLOCK: row -->
+</table>
+<!-- start laporan_pembayaran_hutang_xls.html -->

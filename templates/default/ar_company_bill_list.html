@@ -1,0 +1,1368 @@
+<!-- start ar_company_bill_list.html -->
+
+<link rel="stylesheet" href="templates/v5/js/plugin/select2/css/select2.min.css">
+<script src="templates/v5/js/plugin/select2/js/select2.min.js"></script>
+<script language="javascript">
+
+	$( document ).ready(function() {
+		$("select[name='ifirm_id']").select2();
+		$("select[name='coaid']").select2();
+		$(".dccid").select2();
+	});
+</script>
+<style type="text/css">
+		.jconfirm-content {
+			padding-top: 10px;
+		}
+
+    .select2-container { 
+    	width: 80% !important; 
+    	float: left;
+    	margin-top: 2px !important;
+    }
+    form fieldset div span { 
+    	padding: 0px 0; 
+    	margin:0px 0; 
+    }
+
+    .select2-container--default .select2-selection--single { 
+    	padding-left: 5px !important; 
+   	}
+    .select2-results { 
+    	font-size: 80%; 
+    }
+
+    table td img {
+    margin-right: 6px;
+	}
+
+  fieldset label.lbl_radio {
+    cursor : pointer;
+    font-size: 12px !important;
+    font-weight: normal;
+    display: inline-block;
+    text-transform: none;
+    letter-spacing: normal;
+  }
+
+  table tr.red {
+    background: #F77575 !important;
+	}
+</style>
+<script type="text/javascript" src="assets/scripts/jquery.chainedSelects.js"></script>
+<link rel="stylesheet" type="text/css" media="screen, projection" href="{RELPATH}v5/js/plugin/select2/css/select2.min.css">
+<script src="{RELPATH}v5/js/plugin/select2/js/select2.min.js"></script>
+<script language=javascript>
+
+function show_cc (obj){
+	console.log(obj.id);
+	var arr = obj.id.split('_');
+	//alert(arr[2]);
+	if(obj.value){
+		document.getElementById('tr_'+arr[2]).style.display='';
+	}else{
+		document.getElementById('tr_'+arr[2]).style.display='none';
+	}
+}
+
+function set_diskon_patient(mygaaid, mydisc_persen)
+{
+	set_restore_money_new('restore','',mygaaid);
+
+	var mysemua_gajidnya_gaaid  = GetObjectByName('semua_gajidnya_gaaid['+mygaaid+']');
+	mygajid = mysemua_gajidnya_gaaid.value.split(',');
+
+	$('.diskondong_'+mygaaid).each(function(i, obj) {
+    	myrealamount = GetObjectByName('real_paid_amount['+mygajid[i]+']').value;    	
+    	obj.value = Math.round((parseFloat(mydisc_persen) /100) * myrealamount);
+    	GetObjectByName('total_amount['+mygajid[i]+']').value = parseFloat(myrealamount) - parseFloat(obj.value);
+	});
+
+//	alert('tes');
+	set_restore_money_new('set','',mygaaid);
+}
+
+function update_total_discount(mygaaid, mydisc_persen)
+{
+	set_restore_money_new('restore','',mygaaid);
+/*	if(mydisc_persen != 0){
+	alert(mydisc_persen);
+	}
+	*/
+	var mysemua_gajidnya_gaaid  = GetObjectByName('semua_gajidnya_gaaid['+mygaaid+']');
+	var mydiscount  = GetObjectByName('discount['+mygaaid+']');
+	var mydiscount_rp  = GetObjectByName('discount_rp['+mygaaid+']');
+	var mytmp_discount_rp  = GetObjectByName('tmp_discount_rp['+mygaaid+']');
+  	var mytotal  = GetObjectByName('mytot');
+  	var objtotv = GetObjectByName('mytotv');
+	var coaid_disc = GetObjectByName('coaid_disc['+mygaaid+']');
+	
+	// pilih coa dulu
+	if(coaid_disc.value=='' && mydisc_persen != 0)
+	{
+		alert('{{Pilih COA Diskon terlebih dahulu}}');
+		mydiscount.value = 0;
+		set_restore_money_new('set','',mygaaid);
+		return false;
+	}
+
+	if(mydisc_persen == '' || mydisc_persen > 100)
+		mydisc_persen = 0;
+		
+//	alert(parseFloat(mydisc_persen));	
+
+//	mydiscount.value = parseFloat(mydisc_persen);
+		mydiscount.value = mydisc_persen;
+//	alert(mydiscount.value);	
+	mygajid = mysemua_gajidnya_gaaid.value.split(',');
+	
+	var subtot = 0;
+	
+	x = mygajid.length;
+	
+	for (i=0;i<=x;i++)
+	{
+		if(mygajid[i])
+		{
+			//alert('real_paid_amount['+mygajid[i]+']');
+			myrealamount = GetObjectByName('real_paid_amount['+mygajid[i]+']');
+			subtot += parseFloat(myrealamount.value);
+		}
+	}
+	
+	mydiscount_rp.value = Math.round((parseFloat(mydisc_persen) /100) * subtot);
+		
+	mytotal.value = Math.round(parseFloat(mytotal.value) - (parseFloat(mydiscount_rp.value) - parseFloat(mytmp_discount_rp.value)));
+  	objtotv.innerHTML = float2FormatMoney(Math.round(mytotal.value));
+	
+	mytmp_discount_rp.value = Math.round(mydiscount_rp.value);
+
+	set_restore_money_new('set','',mygaaid);
+}
+
+function update_total_discount_rp(mygaaid, mydisc_rp)
+{	
+	set_restore_money_new('restore','',mygaaid);
+
+	var mysemua_gajidnya_gaaid  = GetObjectByName('semua_gajidnya_gaaid['+mygaaid+']');
+	var mydiscount  = GetObjectByName('discount['+mygaaid+']');
+	var mydiscount_rp  = GetObjectByName('discount_rp['+mygaaid+']');
+	var mytmp_discount_rp  = GetObjectByName('tmp_discount_rp['+mygaaid+']');
+  	var mytotal  = GetObjectByName('mytot');
+  	var objtotv = GetObjectByName('mytotv');
+	var coaid_disc = GetObjectByName('coaid_disc['+mygaaid+']');
+			
+	// pilih coa dulu
+	if(coaid_disc.value=='' && mydisc_rp != 0)
+	{
+		alert('{{Pilih COA Diskon terlebih dahulu}}');
+		mydiscount.value = 0;
+		set_restore_money_new('set','',mygaaid);
+		return false;
+	}
+	
+	mygajid = mysemua_gajidnya_gaaid.value.split(',');
+	
+	var subtot = 0;
+	
+	x = mygajid.length;
+	
+	for (i=0;i<=x;i++)
+	{
+		if(mygajid[i])
+		{
+			//alert('real_paid_amount['+mygajid[i]+']');
+			myrealamount = GetObjectByName('real_paid_amount['+mygajid[i]+']');
+			subtot += parseFloat(myrealamount.value);
+		}
+	}
+	
+	if((mydiscount_rp.value < 0 && mydiscount_rp.value < subtot) || (mydiscount_rp.value > 0 && mydiscount_rp.value > subtot))
+		mydiscount_rp.value = 0;
+	
+	if(mydiscount_rp.value == 0)
+		mydiscount.value = 0;
+	else
+		mydiscount.value = parseFloat((parseFloat(mydiscount_rp.value) / subtot) * 100);
+			
+	mytotal.value = Math.round(parseFloat(mytotal.value) - (parseFloat(mydiscount_rp.value) - parseFloat(mytmp_discount_rp.value)));
+  	objtotv.innerHTML = float2FormatMoney(Math.round(mytotal.value));
+	
+	mytmp_discount_rp.value = Math.round(mydiscount_rp.value);
+
+	set_restore_money_new('set','',mygaaid);
+}
+
+function update_total_administrasi_rp(mygaaid, myadm_rp)
+{
+			 set_restore_money_new('restore','',mygaaid);
+        var mysemua_gajidnya_gaaid  = GetObjectByName('semua_gajidnya_gaaid2['+mygaaid+']');
+        var myadministrasi_rp  = GetObjectByName('administrasi_rp['+mygaaid+']');
+        var mytmp_administrasi_rp  = GetObjectByName('tmp_administrasi_rp['+mygaaid+']');
+        var mytotal  = GetObjectByName('mytot');
+        var objtotv = GetObjectByName('mytotv');
+
+        mygajid = mysemua_gajidnya_gaaid.value.split(',');
+
+        var subtot = 0;
+
+        x = mygajid.length;
+
+
+        if(myadm_rp == ''){
+                myadm_rp = 0;
+        }
+
+        for (i=0;i<=x;i++)
+        {
+                if(mygajid[i])
+                {
+        //alert(myadm_rp);
+
+                        //alert('real_paid_amount['+mygajid[i]+']');
+                        myrealamount = GetObjectByName('real_paid_amount['+mygajid[i]+']');
+                        subtot += parseFloat(myrealamount.value);
+                }
+        }
+//			  alert(myadministrasi_rp.value+'-'+subtot);
+        if((parseFloat(myadministrasi_rp.value) < 0 && parseFloat(myadministrasi_rp.value) < parseFloat(subtot)) || (parseFloat(myadministrasi_rp.value) > 0 && parseFloat(myadministrasi_rp.value) > parseFloat(subtot))){
+                myadministrasi_rp.value = 0;
+		}
+
+        mytotal.value = Math.round(parseFloat(mytotal.value) - (parseFloat(myadministrasi_rp.value) - parseFloat(mytmp_administrasi_rp.value)));
+        objtotv.innerHTML = float2FormatMoney(Math.round(mytotal.value));
+
+        mytmp_administrasi_rp.value = Math.round(myadministrasi_rp.value);
+			set_restore_money_new('set','',mygaaid);
+}
+
+function update_total_penerimaan_rp(mygaaid, mypen_rp)
+{
+			  set_restore_money_new('restore','',mygaaid);
+        var mysemua_gajidnya_gaaid  = GetObjectByName('semua_gajidnya_gaaid3['+mygaaid+']');
+        var mypenerimaan_rp  = GetObjectByName('penerimaan_rp['+mygaaid+']');
+        var mytmp_penerimaan_rp  = GetObjectByName('tmp_penerimaan_rp['+mygaaid+']');
+//				GetObjectByName('tmp_penerimaan_rp['+mygaaid+']').value = 999;
+//			  alert(GetObjectByName('tmp_penerimaan_rp['+mygaaid+']').value);
+        var mytotal  = GetObjectByName('mytot');
+        var objtotv = GetObjectByName('mytotv');
+
+        mygajid = mysemua_gajidnya_gaaid.value.split(',');
+
+        var subtot = 0;
+
+        x = mygajid.length;
+
+
+        if(mypen_rp == ''){
+                mypen_rp = 0;
+        }
+
+        for (i=0;i<=x;i++)
+        {
+                if(mygajid[i])
+                {
+        
+                               myrealamount = GetObjectByName('real_paid_amount['+mygajid[i]+']');
+                        			subtot += parseFloat(myrealamount.value);
+                }
+        }
+			
+//				alert(subtot+' | '+mypenerimaan_rp.value+' | '+mytmp_penerimaan_rp.value);
+				if(parseFloat(mypenerimaan_rp.value) == 0){
+                mypenerimaan_rp.value = 0;
+    		}
+
+
+        mytotal.value = Math.round(parseFloat(mytotal.value) + (parseFloat(mypenerimaan_rp.value) - parseFloat(mytmp_penerimaan_rp.value)));
+        objtotv.innerHTML = float2FormatMoney(Math.round(mytotal.value));
+        mytmp_penerimaan_rp.value = Math.round(mypenerimaan_rp.value);
+				 set_restore_money_new('set','',mygaaid);
+
+}
+
+
+function update_total_pph_rp(mygaaid, mypph_rp)
+{
+       set_restore_money_new('restore','',mygaaid);
+        var mysemua_gajidnya_gaaid  = GetObjectByName('semua_gajidnya_gaaid4['+mygaaid+']');
+        var mypph_rp  = GetObjectByName('pph_rp['+mygaaid+']');
+        var mytmp_pph_rp  = GetObjectByName('tmp_pph_rp['+mygaaid+']');
+        var mytotal  = GetObjectByName('mytot');
+        var objtotv = GetObjectByName('mytotv');
+
+        mygajid = mysemua_gajidnya_gaaid.value.split(',');
+
+        var subtot = 0;
+
+        x = mygajid.length;
+
+
+        if(mypph_rp == ''){
+                mypph_rp = 0;
+        }
+
+        for (i=0;i<=x;i++)
+        {
+                if(mygajid[i])
+                {
+        //alert(myadm_rp);
+
+                        //alert('real_paid_amount['+mygajid[i]+']');
+                        myrealamount = GetObjectByName('real_paid_amount['+mygajid[i]+']');
+                        subtot += parseFloat(myrealamount.value);
+                }
+        }
+//        alert(myadministrasi_rp.value+'-'+subtot);
+        if((parseFloat(mypph_rp.value) < 0 && parseFloat(mypph_rp.value) < parseFloat(subtot)) || (parseFloat(mypph_rp.value) > 0 && parseFloat(mypph_rp.value) > parseFloat(subtot))){
+                mypph_rp.value = 0;
+    }
+
+        mytotal.value = Math.round(parseFloat(mytotal.value) - (parseFloat(mypph_rp.value) - parseFloat(mytmp_pph_rp.value)));
+        objtotv.innerHTML = float2FormatMoney(Math.round(mytotal.value));
+
+        mytmp_pph_rp.value = Math.round(mypph_rp.value);
+      set_restore_money_new('set','',mygaaid);
+}
+
+
+function cancel_invoice(f)
+{
+  var inv_checked = false;
+  // $('input[id=cancel_inv_id]').each(function(i,v) {
+  //   if($(this).attr('checked') == true)
+  //   {
+  //     inv_checked = true;
+  //   }
+  // });
+   $('.cancel_ar').each(function(i,v) {
+
+    if($(this).is(':checked'))
+    {
+      inv_checked = true;
+    }
+  });
+  
+  if(!inv_checked)
+  {
+    alert('Please select invoice to cancel.');
+  }
+  else
+  {
+    if(confirm('Cancel Invoice?'))
+    {
+      f.action = "?mod=report_company_bill&cmd=ar_company_bill_cancel";
+      f.submit();  
+    }
+    
+  }
+  
+}
+
+function cek_receive_pay() {
+	var coaid = document.getElementById('coaid').value;
+	var cbidate = document.getElementById('cbidate').value;
+
+	var d1 = frm.d_s.value;
+	var m1 = frm.m_s.value;
+	var y1 = frm.y_s.value;
+
+	var d2 = frm.d_e.value;
+	var m2 = frm.m_e.value;
+	var y2 = frm.y_e.value;
+
+	var tgl1 = d1+'-'+m1+'-'+y1;
+	var tgl2 = d2+'-'+m2+'-'+y2;
+
+	frmx.action += '&tgl1='+tgl1+'&tgl2='+tgl2;
+	var kosong = 0;
+	$('.cb_disc').each(function () {
+                       if(this.value != ''){
+                        var arr = this.id.split('_');
+                        if($('#dccid_'+arr[2]).val() == ''){
+                                alert('Cost Center Belum Di Isi');
+                                $('#dccid_'+arr[2]).select2('open');
+                                kosong = 1;
+                        }
+                }
+        });
+
+	if(kosong == 1){
+		return false;
+	}
+
+	if (coaid == '') {
+		document.frmx.coaid.focus();
+		document.frmx.coaid.style.backgroundColor = "#f5deb3";
+		alert('Bank belum dipilih!');
+		return false;
+	}
+	
+	if (cbidate == '') {
+		document.frmx.cbidate.focus();
+		document.frmx.cbidate.style.backgroundColor = "#f5deb3";
+		alert('Tanggal penerimaan payment belum dipilih!');
+		return false;
+	}
+	
+	if ((coaid != '') && (cbidate != '')) {
+		set_restore_money_new('restore','','','all');
+
+		frmx.submit();
+	}
+}
+
+function cek_angka(e,id){
+    var ank=e.charCode? e.charCode : e.keyCode;
+    if (ank!=8){
+        if ((ank<48||ank>57)&&(ank!=46)&&(ank!=44)){
+            (id == 'jumlah') ? $("#errmsg").html("Harus berupa angka positif").show().fadeOut("slow") :
+			$("#errmsg2").html("Harus berupa angka positif").show().fadeOut("slow"); 
+            return false;
+        }
+    }
+}
+function checkAllFields(ref)
+{
+var chkAll = document.getElementById('checkAll');
+var checks = document.getElementsByClassName('paid[]');
+var gajidna = document.getElementsByClassName('gajidna[]');
+var total = 0;
+var objtot  = GetObjectByName('mytot');
+//var removeButton = document.getElementById('removeChecked');
+var boxLength = checks.length;
+var allChecked = false;
+var totalChecked = 0;
+	if (ref == 1)
+	{
+		if ( chkAll.checked == true )
+		{
+			alert(boxLength);
+			for ( i=0; i < boxLength; i++ ){
+				checks[i].checked = true;
+				alert(gajidna[i].value);
+				document.getElementById('tmp_paid_amount['+gajidna[i].value+']').value = document.getElementById('paid_amount['+gajidna[i].value+']').value;
+				document.getElementById('real_paid_amount['+gajidna[i].value+']').value = document.getElementById('paid_amount['+gajidna[i].value+']').value;
+				total += parseFloat(document.getElementById('real_paid_amount['+gajidna[i].value+']').value);
+			}
+			//if(checks[i].value < 10000)
+			
+			//tmp_paid_amount[i] = 1000;
+			//
+			
+		}
+		else
+		{
+			for ( i=0; i < boxLength; i++ ){
+				checks[i].checked = false;
+				document.getElementById('tmp_paid_amount['+gajidna[i].value+']').value = 0;
+				document.getElementById('real_paid_amount['+gajidna[i].value+']').value = 0;
+				total += parseFloat(document.getElementById('real_paid_amount['+gajidna[i].value+']').value);
+			}
+			
+			//document.getElementById('tmp_paid_amount['+gajidna[i]+']').value = 0;
+		}
+		
+	}
+	else
+	{
+		for ( i=0; i < boxLength; i++ )
+		{
+			if ( checks[i].checked == true )
+			{
+			allChecked = true;
+			continue;
+			}
+			else
+			{
+			allChecked = false;
+			break;
+			}
+		}
+		if ( allChecked == true )
+		chkAll.checked = true;
+		else
+		chkAll.checked = false;
+	}
+	for ( j=0; j < boxLength; j++ )
+	{
+		if ( checks[j].checked == true )
+		totalChecked++;
+	}
+	objtot.value = total;
+	GetObjectByName('mytotv').innerHTML = float2FormatMoney(objtot.value);
+	//removeButton.value = "Send SMS for ["+totalChecked+"] Selected";
+}
+
+function checkAllFields_perpenjamin(ref,gaaid)
+{
+var chkAll = document.getElementById('checkAllPerpenjamin['+gaaid+']');
+var checks = document.getElementsByClassName('paid['+gaaid+']');
+var gajidna = document.getElementsByClassName('gajidna['+gaaid+']');
+var gaaidna = document.getElementsByClassName('gaaidna[]');
+var total = 0;
+var objtot  = GetObjectByName('mytot');
+//var removeButton = document.getElementById('removeChecked');
+var boxLength = checks.length;
+var allChecked = false;
+var totalChecked = 0;
+	if (ref == 1)
+	{
+		if ( chkAll.checked == true )
+		{
+			for ( i=0; i < boxLength; i++ ){
+				checks[i].checked = true;
+				//alert(gajidna[i].value);
+				document.getElementById('tmp_paid_amount['+gajidna[i].value+']').value = document.getElementById('paid_amount['+gajidna[i].value+']').value;
+				document.getElementById('real_paid_amount['+gajidna[i].value+']').value = document.getElementById('paid_amount['+gajidna[i].value+']').value;
+				total += parseFloat(document.getElementById('real_paid_amount['+gajidna[i].value+']').value);
+			}
+			//if(checks[i].value < 10000)
+			
+			//tmp_paid_amount[i] = 1000;
+			//
+			
+		}
+		else
+		{
+			for ( i=0; i < boxLength; i++ ){
+				checks[i].checked = false;
+				document.getElementById('tmp_paid_amount['+gajidna[i].value+']').value = 0;
+				document.getElementById('real_paid_amount['+gajidna[i].value+']').value = 0;
+				total += parseFloat(document.getElementById('real_paid_amount['+gajidna[i].value+']').value);
+			}
+			
+			//document.getElementById('tmp_paid_amount['+gajidna[i]+']').value = 0;
+		}
+		
+	}
+	else
+	{
+		for ( i=0; i < boxLength; i++ )
+		{
+			if ( checks[i].checked == true )
+			{
+			allChecked = true;
+			continue;
+			}
+			else
+			{
+			allChecked = false;
+			break;
+			}
+		}
+		if ( allChecked == true )
+		chkAll.checked = true;
+		else
+		chkAll.checked = false;
+	}
+	for ( j=0; j < boxLength; j++ )
+	{
+		if ( checks[j].checked == true )
+		totalChecked++;
+	}
+	objtot.value = total;
+	GetObjectByName('mytotv').innerHTML = float2FormatMoney(parseFloat(objtot.value));
+}
+
+function chk_all_row (is_checked) {
+	var  gaaid = {arr_gaaid};
+
+	if($("#is_rekap").is(':checked')) {
+		chk_all_row_rekap(is_checked);
+		return false;
+	}
+
+	for (var i = 0; i<gaaid.length; i++) {
+		var chk_all_invc = document.getElementById('checkAllPerpenjamin['+gaaid[i]+']');
+
+		if (is_checked)
+			chk_all_invc.checked = true;
+		else
+			chk_all_invc.checked = false;
+
+		chk_all_inv(gaaid[i], is_checked);
+	}
+}
+
+function chk_all_inv(gaaid, is_checked) {
+	$.post("?mod=report_company_bill&cmd=get_gjid_inv&{SID}", {gaaid:gaaid},
+		function (data) {
+			for (var i = 0; i < data.length; i++) {
+				var paids = document.getElementById('paid['+data[i]+']');
+
+				if (is_checked)
+				{
+					paids.checked = true;
+					
+				}
+				else {
+					document.getElementById('checkAll').checked = false;
+					paids.checked = false;
+
+				}
+
+				update_total('paid_amount['+data[i]+']', 'paid['+data[i]+']', true, gaaid);
+
+				
+
+			}
+		}, "json"
+	);
+}
+
+function update_total(amo,cek,ischeck)
+{
+  set_restore_money_new('restore',"real_"+amo);
+
+  var objamo  = GetObjectByName(amo);
+  var objamo2 = GetObjectByName('real_'+amo);
+  var objdisc = GetObjectByName('discount_'+amo);
+  var objamo_tmp = GetObjectByName('tmp_'+amo);
+  var objcek  = GetObjectByName(cek);
+  var objtot  = GetObjectByName('mytot');
+  var objtotv = GetObjectByName('mytotv');
+  
+  var objgaaid_no = GetObjectByName('gaaid_no_'+amo);
+  var objgaaid_disc_persen = GetObjectByName('discount['+objgaaid_no.value+']');
+    
+  var tmp1,tmp2,tmp3;
+  
+  if(objamo.value==''){ objamo.value = 0; }
+  if(objamo2.value==''){ objamo2.value = 0; }
+  if(objdisc.value==''){ objdisc.value = 0; }
+  if(objamo_tmp.value==''){ objamo_tmp.value = 0; }
+  if(objtot.value==''){ objtot.value = 0; }
+  if(objtotv.value==''){ objtotv.value = 0; }
+  
+  tmp1 = parseFloat(objtot.value);
+  tmp2 = parseFloat(objamo2.value);
+  tmp3 = parseFloat(objamo.value);
+  
+  //check
+  if (tmp2 > tmp3)
+  {
+    objamo2.value = objamo.value;
+    tmp2 = tmp3;
+  }
+  if (tmp2 < 0)
+  {
+    objamo2.value = 0;
+    tmp2 = 0;
+  }
+  
+  
+  //alert('tmp1='+tmp1);
+  if (ischeck)
+  {
+    if (objcek.checked)
+    {
+      tmp1 -= parseFloat(objamo_tmp.value);
+      tmp1 += parseFloat(objamo.value);
+      objamo2.value = objamo.value;
+      objamo_tmp.value = objamo.value;
+    }
+    else
+    {
+      //tmp1 -= parseFloat(objamo.value);
+      tmp1 -= parseFloat(objamo2.value);
+      objamo2.value = 0;
+      objdisc.value = 0;
+      objamo_tmp.value = 0;
+    }
+  }
+  else
+  {
+    tmp1 -= parseFloat(objamo_tmp.value);
+    tmp1 += tmp2;
+    objamo_tmp.value = objamo2.value;
+  }
+
+  objtot.value = tmp1;
+  objtotv.innerHTML = float2FormatMoney(objtot.value);
+
+  set_restore_money_new('set',"real_"+amo);
+  
+  // hitung lagi diskonnya (yang persen)
+  set_diskon_patient(objgaaid_no.value,objgaaid_disc_persen.value);
+  update_total_discount(objgaaid_no.value,objgaaid_disc_persen.value);
+}
+
+// B: sfii hasil rekap
+function chk_all_row_rekap(is_checked){
+	var chk_rekaps = document.getElementsByClassName('chk_rekap');
+	document.getElementById('mytot').value = 0;
+	document.getElementById('mytotv').innerHTML = 0;
+	
+	for(var i=0;i<chk_rekaps.length;i++) {
+		var obj_chk = chk_rekaps[i];
+		if (is_checked) {
+			obj_chk.checked = true;
+			
+			//cek_payment(id,gaaid,nominal,is_parsial)
+			cek_payment(obj_chk,obj_chk.value,obj_chk.getAttribute("data-amount"),false);
+		} else {
+			obj_chk.checked = false;
+			GetObjectByName('discount_rp['+obj_chk.value+']').value = 0;
+			GetObjectByName('tmp_discount_rp['+obj_chk.value+']').value = 0;
+		}
+	}
+}
+
+function cek_payment(id,gaaid,nominal,is_parsial=true)
+{
+	var chk_rekaps = document.getElementsByClassName('chk_rekap');
+	var objtot  = GetObjectByName('mytot');
+	var objtotv = GetObjectByName('mytotv');
+	var mydiscount_rp  = GetObjectByName('discount_rp['+gaaid+']');
+	var mydiscount  = GetObjectByName('discount['+gaaid+']');
+	var tmp_discount_rp = GetObjectByName('tmp_discount_rp['+gaaid+']');
+	var total_ar = parseFloat(objtot.value);
+	var allChecked = false;
+	
+	//B:untuk checkbox all
+	if(is_parsial) {
+		for(var i=0;i<chk_rekaps.length;i++) {
+			if ( chk_rekaps[i].checked == true ) {
+				allChecked = true;
+				continue;
+			} else {			
+				allChecked = false;
+				break;
+			}
+		}
+		
+		if ( allChecked == true )
+			document.getElementById('checkAll').checked = true;
+		else
+			document.getElementById('checkAll').checked = false;
+	}
+	//E:untuk checkbox all
+
+	if(id.checked == true)
+	{
+		console.log(total_ar);
+		console.log(nominal);
+		total_ar += parseFloat(nominal);
+	}
+	else{
+		var disc_rp = (isNaN(mydiscount_rp.value)) ? 0 : mydiscount_rp.value;
+		total_ar -= parseFloat(nominal);
+		total_ar += parseFloat(disc_rp);
+		
+		mydiscount_rp.value = 0;
+		mydiscount.value = 0;
+		tmp_discount_rp.value = 0;
+		//new_disc(gaaid,0);
+	}
+	
+	objtot.value = parseFloat(total_ar);
+	objtotv.innerHTML = float2FormatMoney(total_ar);
+}
+
+
+function new_disc(gaaid,disc_rp,is_persen)
+{
+	var objtot  = GetObjectByName('mytot');
+	var objtotv = GetObjectByName('mytotv');
+	var mydiscount_rp  = GetObjectByName('discount_rp['+gaaid+']');
+	var mydiscount  = GetObjectByName('discount['+gaaid+']');
+	var mytmp_discount_rp  = GetObjectByName('tmp_discount_rp['+gaaid+']');
+	var myamount = GetObjectByName('is_rekap_gaaid['+gaaid+']').getAttribute("data-amount");	
+	var discount2 = 0;
+	var discount_rp2 = 0;
+	var new_total = 0;
+	
+	myamount = parseFloat(myamount);
+	if(is_persen) {
+		discount2		 = parseFloat(mydiscount.value);
+		discount_rp2 = (discount2/100) * parseFloat(myamount);
+	} else {
+		discount_rp2 = parseFloat(mydiscount_rp.value);
+		discount2		 = (parseFloat(myamount) > 0) ? (discount_rp2 / parseFloat(myamount))*100 : 0;
+	}
+	
+	discount2		 = (isNaN(discount2)) ? 0 : Math.round(discount2,0);
+	discount_rp2 = (isNaN(discount_rp2)) ? 0 : Math.round(discount_rp2,0);
+	
+	if(discount2 > 100) {
+		mydiscount.value = 0;
+		mydiscount_rp.value = 0;
+		alert('Nilai diskon ('+float2FormatMoney(discount_rp2)+') lebih besar dari total invoice ('+float2FormatMoney(myamount)+')');
+		return false;
+	}
+	
+	mydiscount.value = discount2;
+	mydiscount_rp.value = discount_rp2;
+	objtot.value = Math.round(parseFloat(objtot.value) - (parseFloat(discount_rp2) - parseFloat(mytmp_discount_rp.value)));
+	objtotv.innerHTML = float2FormatMoney(Math.round(objtot.value));
+	
+	mytmp_discount_rp.value = Math.round(mydiscount_rp.value);
+	return false;
+}
+
+function cek_receive_pay_new() {
+	var coaid = document.getElementById('coaid').value;
+	var cbidate = document.getElementById('cbidate').value;
+	
+	if (coaid == '') {
+		document.frmx.coaid.focus();
+		document.frmx.coaid.style.backgroundColor = "#f5deb3";
+		alert('Bank belum dipilih!');
+		return false;
+	}
+	
+	if (cbidate == '') {
+		document.frmx.cbidate.focus();
+		document.frmx.cbidate.style.backgroundColor = "#f5deb3";
+		alert('Tanggal penerimaan payment belum dipilih!');
+		return false;
+	}
+	
+	if ((coaid != '') && (cbidate != '')) frmx.submit();
+}
+// E: sfii hasil rekap
+
+function saveDraftHandler() {
+	let data = {
+		gajid: [], // input amount
+		gaaid: [], // input discount
+	};
+	$('input[data-gajid]').each(function () {
+		let gajid = $(this).attr('data-gajid');
+		let gaaid = $(this).attr('data-gaaid');
+		data.gajid.push({
+			gajid,
+      is_checked: $(this).is(':checked') ? 't' : 'f',
+			real_paid_amount: restoreMoneyValueFloat($(`[name="real_paid_amount[${gajid}]"]:first`).get(0)) || 0,
+			discount_paid_amount: restoreMoneyValueFloat($(`[name="discount_paid_amount[${gajid}]"]:first`).get(0)) || 0,
+		});
+	});
+	$('input[data-gaaid-discount]').each(function () {
+		let self = $(this);
+		let gaaid = self.attr('data-gaaid-discount');
+		data.gaaid.push({
+			gaaid,
+			coaid_disc: $(`[name="coaid_disc[${gaaid}]"]:first`).val(),
+			discount: restoreMoneyValueFloat(self.get(0)) || 0,
+		});
+	});
+
+	$.confirm({
+		boxWidth: '50%',
+		useBootstrap: false,
+		title: 'Harap Tunggu',
+		type: 'blue',
+		content: function () {
+			var self = this;
+			return $.ajax({
+				url: '?mod=report_company_bill_noheader&cmd=save_draft_payment_ar',
+				dataType: 'json',
+				data: JSON.stringify({ data }),
+				headers: {
+					'Content-type': 'application/json; charset=UTF-8',
+				},
+				type: "POST",
+		  }).done(function (res) {
+				self.close();
+				console.log(res.success);
+				if (res.success) {
+					tinfo('Draft berhasil disimpan');
+				} else {
+					talert('Draft gagal disimpan');
+				}
+			});
+		}
+	});
+}
+
+function set_restore_money_new(type,amo='',id='',is_all=''){
+	if(amo != ''){
+		inp_amount = GetObjectByName(amo);
+		if(type == 'restore'){
+			inp_amount.value = restoreMoneyValueFloat(inp_amount);
+		}else{
+			inp_amount.value = float2FormatMoney(inp_amount.value);
+		}
+	}else if(id != ''){
+		var p_amount = $("input[class='real_paid_amount["+id+"]']");
+		set_restore_obj(type,p_amount);
+
+		var p_diskondong = $("input[class='diskondong_"+id+"']");
+		set_restore_obj(type,p_diskondong);
+
+		var p_totamount = $("input[class='totamount_"+id+"']");
+		set_restore_obj(type,p_totamount);
+		
+		var inp_disc_rp = $("input[class='discount_rp_"+id+"']")[0];
+		//console.log(inp_disc_rp);
+		if(type == 'restore'){
+			inp_disc_rp.value = restoreMoneyValueFloat(inp_disc_rp);
+		}else{
+			inp_disc_rp.value = float2FormatMoney(inp_disc_rp.value);
+		}
+
+		var inp_pen_rp = $("input[class='penerimaan_rp_"+id+"']")[0];
+    if(type == 'restore'){
+      inp_pen_rp.value = restoreMoneyValueFloat(inp_pen_rp);
+    }else{
+      inp_pen_rp.value = float2FormatMoney(inp_pen_rp.value);
+    }
+
+		var inp_adm_rp = $("input[class='administrasi_rp_"+id+"']")[0];
+    if(type == 'restore'){
+      inp_adm_rp.value = restoreMoneyValueFloat(inp_adm_rp);
+    }else{
+      inp_adm_rp.value = float2FormatMoney(inp_adm_rp.value);
+    }
+
+		var inp_pph_rp = $("input[class='pph_rp_"+id+"']")[0];
+    if(type == 'restore'){
+      inp_pph_rp.value = restoreMoneyValueFloat(inp_pph_rp);
+    }else{
+      inp_pph_rp.value = float2FormatMoney(inp_pph_rp.value);
+    }
+
+
+
+		//console.log(cls_amount);
+	}else if(is_all != ''){
+		var chk_gaaid = $("input[type='checkbox'][class='chk_gaaid']");
+                var val_chk = set_restore_obj(type,chk_gaaid, 'value');
+                //console.log(val_chk.length);
+                for( var x = 0; x < val_chk.length; x++ ){
+                        set_restore_money_new(type,'',val_chk[x]);
+                        //console.log(val_chk[x]);
+                }
+	}
+}
+
+function set_restore_obj(type,p,ret=''){
+	if(ret != '') var arr_ret = new Array();
+        for (var key in p) {
+                if (p.hasOwnProperty(key)) {
+                        if(parseInt(key) >= 0){
+				if(ret == ''){
+	                                //console.log(p[key].id);
+        	                        inp_amount = document.getElementById(p[key].id);
+                	                if(type == 'restore'){
+                        	                inp_amount.value = restoreMoneyValueFloat(inp_amount);
+                                	}else{
+                                        	inp_amount.value = float2FormatMoney(inp_amount.value);
+	                                }
+				}else{
+					if(ret == 'value'){
+						arr_ret.push(p[key].value);
+					}
+				}
+                        }
+                }
+        }
+	if(ret != '') return arr_ret;
+}
+</script>
+
+<div class="general-container">
+
+	<font color="#FF0000">{ERRMSG}</font>
+	<form method="GET" action="?" name="frm" id="frm" class="forms">
+		<header>{LIST_OF_AR}</header>
+		<input type="hidden" name="mod" id="mod" value="report_company_bill">
+		<input type="hidden" name="cmd" value="ar_company_bill_list">
+		<input type="hidden" name="is_excel" value="0">
+		<div class="padding-10 form-bg">
+			<fieldset class="hlf">
+				<div>
+					<label class="float-fix">Perioda</label>
+					<select class="float" style="width: 10%;" name="d_s" >
+						{CBO_DAYS_S}
+					</select>
+					<select class="float" style="width: 21%;" name="m_s"  >
+						{CBO_MONTHS_S}
+					</select>
+					<select class="float" style="width: 14%;" name="y_s"  >
+						{CBO_YEARS_S}
+					</select>
+					<span class="float" style="margin: 5px 10px;">{SAMPAI}</span>
+					<select class="float" style="width: 10%;" name="d_e"  >
+						{CBO_DAYS_E}
+					</select>
+					<select class="float" style="width: 21%;" name="m_e"  >
+						{CBO_MONTHS_E}
+					</select>
+					<select class="float" style="width: 14%;" name="y_e"  >
+						{CBO_YEARS_E}
+					</select>  
+				</div>
+
+				<div>
+					<label>{{Rekap invoice}}</label>
+					<input type="checkbox" name="is_rekap" id="is_rekap" value="yes" {CHK_REKAP}>
+					<span style="display:inline; color:red;">
+						* ceklis jika ingin melakukan <i>cancel invoice</i> atau <i>Receive Payment</i> per Group<br>
+						<!-- - tampilan hanya akan memunculkan ceklis untuk cancel invoice dan <i>Receive Payment</i><br> -->
+						<!-- - tidak bisa print kwitansi atau lain - lain -->
+					</span>
+				</div>
+			</fieldset>
+			<fieldset class="hlf">
+				<div>
+					<label>{NAMA_PERUSAHAAN}</label>
+					{CBO_FIRM} 
+				</div>
+			</fieldset>
+			<fieldset class="fth">
+			    <div>
+			      <label>{{Total Piutang}}</label>
+			      <input type="radio" name="npid" id="rad_nilai_piutang1" value="1" {CHK_NPID1}><label for="rad_nilai_piutang1" class="lbl_radio">{{Semua}}</label>
+			      <input type="radio" name="npid" id="rad_nilai_piutang2" value="2" {CHK_NPID2}><label for="rad_nilai_piutang2" class="lbl_radio">&ne; 0 (Tidak Nol)</label>
+			      <input type="radio" name="npid" id="rad_nilai_piutang3" value="3" {CHK_NPID3}><label for="rad_nilai_piutang3" class="lbl_radio">&#61; 0 (Nol)</label>
+			    </div>
+			</fieldset>
+			<fieldset class="fth">
+				<div>
+					<label>{{No. Invoice}}</label>
+					<input type="text" name="invoice_num" id="invoice_num" value="{VINVOICE_NUM}" style="width:120px;">
+				</div>
+			</fieldset>
+			<fieldset class="hlf">
+			</fieldset>
+		</div>
+		<footer>
+			<div class="left">
+				<input class="btn btn-default" type="submit" name="excel"  value="Simpan Ke Excel" onclick="this.form.is_excel.value='1'; this.form.mod.value='report_company_bill_noheader';">
+			</div>
+			<input class="btn btn-primary" type="submit" name="doList"  value="{Lihat}" onclick="this.form.is_excel.value='0';">
+		</footer>
+	</form>
+
+
+
+	<form class="forms" name="frmx" id="frmx" action="?mod=report_company_bill&cmd=receive_company_bill&{SID}" method="post">
+		<!-- sfii rekap hasil-->
+		<input type='hidden' name='is_rekap' value='{IS_REKAP}'/>
+
+		<header>Receive Payment</header>
+		<div class="padding-10 form-bg">
+			<fieldset class="hlf">
+				<style>#banksel select { float: left; width: 75%; }</style>
+				<div id="banksel">
+					<label class="float-fix">Cash / Bank Account</label>
+					{CBA}
+					<input type=hidden name="d_s" value="{d_s}">
+					<input type=hidden name="m_s" value="{m_s}">
+					<input type=hidden name="y_s" value="{y_s}">
+					<input type=hidden name="d_e" value="{d_e}">
+					<input type=hidden name="m_e" value="{m_e}">
+					<input type=hidden name="y_e" value="{y_e}">
+					<input type=hidden name="is_inpatient" value="{is_inpatient}">
+					<input type=hidden name="ifirm_id" value="{IFIRM_ID}"> 
+					<input type=text class="float" name="cbidate" id="cbidate" value="" style="width: 15%;" >
+					<span class="float fas fa-calendar-alt append" onClick="if (''=='') return showCalendar('cbidate', 'dd-mm-y')"></span>
+				</div>
+			</fieldset>
+			<fieldset class="fth">
+				<div>
+					<label>Nominal yang Diterima</label>
+					<input type="hidden" name="mytot" value=0 id="mytot">
+					<span id=mytotv name=mytotv>{TOT}</span>
+				</div>
+			</fieldset>
+			<fieldset class="fth">
+				<div>
+					<label>Keterangan</label>
+					<input type="text" style="width:100%" name="keterangan_ar" value="" />
+				</div>
+			</fieldset>
+		</div>
+		<table width="100%" class="typ1 strp">
+			<thead class="multi-header">
+				<tr>
+					<th width="5%"  rowspan="2" />{NO}</td>
+					<th width="20%" align="center"  rowspan="2">{NAMA_PASIEN}</th>
+					<th width="10%" align="center"  rowspan="2">{{No Registrasi}}</th>
+					<th width="14%" align="center"  rowspan="2">{PAYMENT_DATE}</th>
+					<th width="9%" align="center"  rowspan="2">{DUE_DATE}</th>
+					<th width="10%" align="center"  rowspan="2">{TOTAL_HUTANG}</th>
+					<th align="center"  rowspan="2" width="10%">{FUNGSI}<div><input id="checkAll" type="checkbox" onClick="chk_all_row(this.checked);"></div></th>
+					<th width="10%" align="center"  rowspan="2">Diskon Pasien</th>
+					<th width="10%" align="center"  rowspan="2">Total</th>
+					<th colspan="5" align="center"  >Due Date Period (in days)</th>
+					<th rowspan="2">Cancel ?</th>
+				</tr>
+				<tr>
+					<th align="center" >&lt;=0</th>
+					<th align="center" >0-15</th>
+					<th align="center" >16-30</th>
+					<th align="center" >31-60</th>
+					<th align="center" >&gt;60</th>
+				</tr>
+			</thead>
+			<tbody>
+				<!-- BEGIN DYNAMIC BLOCK: grp -->
+				<tr>
+				<td colspan="4" >
+					{FIRM} (<font size="0.5pt">Ref : {INV_NUM}</font>) (Total Invoice : {INV_AMT})
+
+					<a href="#" Onclick="NewWindow('?mod=report_company_bill_popup&cmd=invoice_notes&chg_gaaid={GAAID}&invoice_no={INV_NUM}&corporate={FIRM}&invoice_amount={INV_AMT}&{SID}','Invoive Notes',800,400,'yes');return false;">
+							<img src="images/icon/data_medis.gif" width="16" title="Update Tanggal Terima" border="0" align="absmiddle" />
+						</a>
+					
+					<div id="mynote_{GAAID}" style="font-size:.8em;">
+						<u style="float:left; margin-right: 5px;">{{Info Pengiriman}}</u> <br/> 
+						{{Tgl. Terima}} : {VTGL1} <br/>
+						Nama : {VNAMA} <br/>
+						Notes : {VNOTES}
+          </div>
+
+				</td>
+				<td align="right">&nbsp;</td>
+				<td width="3%" >
+				<input type='checkbox' onclick="cek_payment(this,'{GAAID}',{INV_AMT_REKAP});" name='is_rekap_gaaid[{GAAID}]' class="chk_rekap" value='{GAAID}' style="float:left;{DISP_REKAP2}" data-amount="{INV_AMT_REKAP}"/>
+				<input id="checkAllPerpenjamin[{GAAID}]" type="checkbox" value="{GAAID}" class="chk_gaaid" onClick="chk_all_inv(this.value,this.checked);" style="float:left;{DISP_REKAP1}"/>
+				
+				<a href="#" Onclick="NewWindow('printnew.php?mod=print_invoice_company_bill&cmd=print_invoice_cover_letter&gaaid={GAAID}&inv_num={INV_NUM}&firm_id={FIRM_ID}&is_printed=t&is_inpatient={IS_INPATIENT}&{SID}','Print_Invoice_Company_Bill',700,800,'yes');return false;"><img src="images/icons/payment/coverletter.png" alt="{Print_Invoice}" width="16"  align="absmiddle" title="Surat Pengantar" /></a>
+				<a href="#" Onclick="NewWindow('cetak.php?mod=print_invoice_company_bill&cmd=print_invoice_kwitansi&gaaid={GAAID}&inv_num={INV_NUM}&firm_id={FIRM_ID}&is_printed=t&is_inpatient={IS_INPATIENT}&{SID}','Print_Invoice_Company_Bill',850,500,'yes');return false;"><img src="images/icons/payment/kwitansi.png" alt="{Print_Invoice}" width="16"  align="absmiddle" title="kwitansi" /></a>
+				<a onclick="popFullScreen2(this.href);return false;" href="cetak.php?mod=report_company_bill_print&is_rekap=t&checkRegpid={CHECK_REGPID}&is_inpatient=x&gaaid={GAAID}&firm_id={FIRM_ID}&inv_num={INV_NUM}&is_printed=t&d_s={d_s}&m_s={m_s}&y_s={y_s}&d_e={d_e}&m_e={m_e}&y_e={y_e}&{SID}">
+				<img width="16" align="absmiddle" title="Rekapitulasi Tagihan Pasien Penjamin" src="images/icon/bubble-jet-printer-icon.png" />
+				</a>
+				<a onclick="popFullScreen2(this.href);return false;" href="cetak.php?mod=report_company_bill_print_new&is_rekap=t&checkRegpid={CHECK_REGPID}&is_inpatient=x&gaaid={GAAID}&firm_id={FIRM_ID}&inv_num={INV_NUM}&is_printed=t&d_s={d_s}&m_s={m_s}&y_s={y_s}&d_e={d_e}&m_e={m_e}&y_e={y_e}&{SID}">
+                                <img width="16" align="absmiddle" title="Rekapitulasi Tagihan Pasien Penjamin New" src="images/print.gif" />
+                                </a>
+				<a href="#" Onclick="NewWindow('cetak.php?mod=print_invoice_company_bill&cmd=print_invoice_company_bill&gaaid={GAAID}&inv_num={INV_NUM}&firm_id={FIRM_ID}&is_printed=t&is_inpatient={IS_INPATIENT}&{SID}','Print_Invoice_Company_Bill',600,800,'yes');return false;"><img src="images/icons/payment/invoice.png" alt="{Print_Invoice}" width="16"  align="absmiddle" title="invoice" /></a>
+				<a href="#" Onclick="NewWindow('cetak.php?mod=print_invoice_company_bill&cmd=print_invoice_tanda_terima&gaaid={GAAID}&firm_id={FIRM_ID}&inv_num={INV_NUM}&is_printed=t','Print_Invoice_Company_Bill',800,550,'yes');return false;"><img src="images/icons/payment/tandaterima.png" alt="{Print_Invoice}" width="16"  align="absmiddle" title="tanda terima" /></a>
+				<a href="#" Onclick="popFullScreen('cetak.php?mod=report_company_bill_noheader&cmd=rekapan_tagihan_kps_bpjs&gaaid={GAAID}&ifirm_id={FIRM_ID}');" {VDISP_KPS}><img src="images/icon/documents.gif" alt="Print Rekapan" width="16" align="absmiddle" title="Print Rekapan" /></a>
+				</td>    		     		    		
+				<td colspan="8" >&nbsp;</td>
+				<td align="center">
+				<input type="checkbox" class="cancel_ar" name="cancel_inv[{GAAID}]" id="cancel_inv_{idx}"  data-gaaida="{gaaida}" style="display: {DISP_CANCEL};" />
+				</td>
+				</tr>
+				<!-- BEGIN DYNAMIC BLOCK: row -->
+				<tr >
+				<td align="right">{VNO}</td>
+				<td>{VPATIENT}</td>
+				<td>{VREG}</td>
+				<td>{VPAYMENT_DATE}</td>
+				<td>{VDUE_DATE}</td>
+				<td align="right">
+				{VBILL}
+				</td >      
+				<!-- rekap AR tambah {DISP_REKAP1}, by sfii -->	      		
+				<td align="right" nowrap style="{DISP_REKAP1}">
+					
+				<input type="checkbox" class="paid[{GAAID}]" name="paid[{GAJID}]" data-gajid="{GAJID}" data-gaaid="{GAAID}" value="t" onClick="update_total('paid_amount[{GAJID}]','paid[{GAJID}]',true)" id="paid[{GAJID}]" />
+				<input type=text size="9" name="real_paid_amount[{GAJID}]" id="real_paid_amount[{GAJID}]" class="real_paid_amount[{GAAID}]" value="0" onKeyup="entryFormatMoneyFloat(this);" onkeypress="return cek_angka(event);" style="width:85%" onkeyup="update_total('paid_amount[{GAJID}]','paid[{GAJID}]');">
+				<input type=hidden name="tmp_paid_amount[{GAJID}]" value="0" id="tmp_paid_amount[{GAJID}]" class="tmp_paid_amount[{GAAID}]">
+				<input type=hidden name="paid_amount[{GAJID}]" id="paid_amount[{GAJID}]" value="{VAMOUNT}" class="paid_amount[{GAAID}]">
+				<input type=hidden name="gajidna[]" value="{GAJID}" class="gajidna[{GAAID}]">
+				<input type=hidden name="billno[{GAJID}]" value="{VNO}">
+				<input type=hidden name="gaaid_no_paid_amount[{GAJID}]" value="{GAAID_NO}">
+				<input type=hidden name="gaaidna[]" value="{GAAID}" class="gaaidna[]">
+				<input type=hidden name="jenis_ar[{GAJID}]" value="{jenis_ar}" id="jenis_ar_{GAJID}">
+				</td>      		
+				<td align="right" nowrap style="{DISP_REKAP1}">
+					<input type=text size="9" name="discount_paid_amount[{GAJID}]" id="discount_paid_amount[{GAJID}]" class="diskondong_{GAAID}" value="0" readonly="readonly" onkeypress="return cek_angka(event);" onkeyup="update_total('paid_amount[{GAJID}]','paid[{GAJID}]');">
+				</td>
+				<td align="right" nowrap style="{DISP_REKAP1}">
+					<input type=text size="9" name="total_amount[{GAJID}]" id="total_amount[{GAJID}]" class="totamount_{GAAID}" value="0" readonly="readonly" onkeypress="return cek_angka(event);" onkeyup="update_total('paid_amount[{GAJID}]','paid[{GAJID}]');">
+				</td>
+				<td align="right" nowrap>{up0}</td>
+				<td height="25" align="right" nowrap>{up1}</td>
+				<td height="25" align="right" nowrap>{up2}</td>
+				<td height="25" align="right" nowrap>{up3}</td>
+				<td height="25" align="right" nowrap>{up4}</td>
+				<td>&nbsp;</td>
+				</tr>
+				<!-- END DYNAMIC BLOCK: row -->    	
+				<tr >
+				<td align="right" colspan="9" class="label">
+					Discount : {CMBCOADISC} &nbsp;&nbsp;&nbsp;
+					<input type=hidden name="semua_gajidnya_gaaid[{GAAID}]" value="{ALLGAJID}">          
+					<input type=text style="width: 10%;" size="2" name="discount[{GAAID}]" id="discount_{GAAID}" data-gaaid-discount="{GAAID}" value="0" onkeypress="return cek_angka(event);" onkeyup="update_total_discount({GAAID},this.value);" onchange="set_diskon_patient({GAAID},this.value);"> 
+					% = 
+					<input type=text style="width: 20%;" size="9" name="discount_rp[{GAAID}]" class="discount_rp_{GAAID}" value="0" onkeypress="return cek_angka(event);" onkeyup="entryFormatMoneyFloat(this);update_total_discount_rp({GAAID},this.value);" onchange="set_diskon_patient({GAAID},document.getElementById('discount_{GAAID}').value);">
+					<input type=hidden name="tmp_discount_rp[{GAAID}]" value="0">          
+				</td>
+				<td height="25" align="right" nowrap class="label">&nbsp;</td>
+				<td height="25" align="right" nowrap class="label">&nbsp;</td>
+				<td height="25" align="right" nowrap class="label">&nbsp;</td>
+				<td height="25" align="right" nowrap class="label">&nbsp;</td>
+				<td height="25" align="right" nowrap class="label">&nbsp;</td>
+				<td class="label">&nbsp;</td>
+				</tr>
+				<tr id="tr_{GAAID}" style="display: none">
+					<td colspan="2" class="label">						
+					</td>
+					<td class="label" align="right">
+						Cost Center : 
+					</td>
+					<td colspan="2" class="label">
+						{CBDCC}
+					</td>
+					<td colspan="9" class="label">
+						
+					</td>
+				</tr>
+				<tr >
+					<td align="right" colspan="7" class="label">Administrasi : {CMBCOAADM} &nbsp;&nbsp;&nbsp;
+						<input type=hidden name="semua_gajidnya_gaaid2[{GAAID}]" value="{ALLGAJID}">
+						<input type=text style="width: 20%;" size="9" name="administrasi_rp[{GAAID}]" class="administrasi_rp_{GAAID}" value="0" onkeypress="return cek_angka(event);" onkeyup="entryFormatMoneyFloat(this);update_total_administrasi_rp({GAAID},this.value);">
+						<input type="hidden" name="tmp_administrasi_rp[{GAAID}]" value="0">
+					</td>
+					<td height="25" align="right" nowrap class="label">&nbsp;</td>
+					<td height="25" align="right" nowrap class="label">&nbsp;</td>
+					<td height="25" align="right" nowrap class="label">&nbsp;</td>
+					<td height="25" align="right" nowrap class="label">&nbsp;</td>
+					<td height="25" align="right" nowrap class="label">&nbsp;</td>
+					<td class="label" colspan="3">&nbsp;</td>
+					</tr>
+					<tr >
+					<td align="right" colspan="7" class="label">Penerimaan : {CMBCOAPENERIMAAN} &nbsp;&nbsp;&nbsp;
+					<input type=hidden name="semua_gajidnya_gaaid3[{GAAID}]" value="{ALLGAJID}">
+					<input type=text style="width: 20%;" size="9" name="penerimaan_rp[{GAAID}]" class="penerimaan_rp_{GAAID}" value="0" onkeypress="return cek_angka(event);" onkeyup="update_total_penerimaan_rp({GAAID},this.value);">
+					<input type="hidden" name="tmp_penerimaan_rp[{GAAID}]" value="0">
+					</td>
+					<td height="25" align="right" nowrap class="label">&nbsp;</td>
+					<td height="25" align="right" nowrap class="label">&nbsp;</td>
+					<td height="25" align="right" nowrap class="label">&nbsp;</td>
+					<td height="25" align="right" nowrap class="label">&nbsp;</td>
+					<td height="25" align="right" nowrap class="label">&nbsp;</td>
+					<td class="label" colspan="3">&nbsp;</td>
+					</tr>
+					<tr >
+          <td align="right" colspan="7" class="label">PPH : {CMBCOAPPH} &nbsp;&nbsp;&nbsp;
+            <input type=hidden name="semua_gajidnya_gaaid4[{GAAID}]" value="{ALLGAJID}">
+            <input type=text style="width: 20%;" size="9" name="pph_rp[{GAAID}]" class="pph_rp_{GAAID}" value="0" onkeypress="return cek_angka(event);" onkeyup="entryFormatMoneyFloat(this);update_total_pph_rp({GAAID},this.value);">
+            <input type="hidden" name="tmp_pph_rp[{GAAID}]" value="0">
+          </td>
+          <td height="25" align="right" nowrap class="label">&nbsp;</td>
+          <td height="25" align="right" nowrap class="label">&nbsp;</td>
+          <td height="25" align="right" nowrap class="label">&nbsp;</td>
+          <td height="25" align="right" nowrap class="label">&nbsp;</td>
+          <td height="25" align="right" nowrap class="label">&nbsp;</td>
+          <td class="label" colspan="3">&nbsp;</td>
+          </tr>
+          <tr >
+				<tr >
+				<td align="right" colspan="9" class="label">{Sub_Total}</td>
+				<td height="25" align="right" nowrap class="label">{jml_up0}</td>
+				<td height="25" align="right" nowrap class="label">{jml_up1}</td>
+				<td height="25" align="right" nowrap class="label">{jml_up2}</td>
+				<td height="25" align="right" nowrap class="label">{jml_up3}</td>
+				<td height="25" align="right" nowrap class="label">{jml_up4}</td>
+				<td class="label">&nbsp;</td>
+				</tr>
+				<!-- END DYNAMIC BLOCK: grp -->    	
+			</tbody>
+			<tfoot>
+				<tr>
+				<td colspan="9" align="right" class="label">{Total}</td>    	
+				<td align="right" nowrap class="label">{jml20}</td>
+				<td height="25" align="right" nowrap class="label">{jml21}</td>
+				<td height="25" align="right" nowrap class="label">{jml22}</td>
+				<td height="25" align="right" nowrap class="label">{jml23}</td>
+				<td height="25" align="right" nowrap class="label">{jml24}</td>	    	
+				<td class="label">&nbsp;</td>	
+				</tr>
+				<tr>
+				<td colspan="9" align="right" class="label">Total Summary</td>    	
+				<td align="right" nowrap colspan=5 class="label">{totsum}</td>
+				<td class="label">&nbsp;</td>	
+				</tr>
+			</tfoot>
+		</table>
+		<footer>
+			<div class="left">
+				<input class="btn btn-default" type="button" name="doCancel" value="Pembatalan Tagihan" onclick="cancel_invoice(frmx);" />
+			</div>
+			
+			<input class="btn btn-default" type="button" id="btnDraft" value="{{Simpan Draft}}" onclick="saveDraftHandler();" />
+			<!-- rekap bayar, by sfii -->
+			<!-- <input class="btn btn-primary" type="button" name="doList"  id="doList" value="Penerimaan Pembayaran" onclick="return cek_receive_pay();"> -->
+			<input class="btn btn-primary" type="button" name="doList"  id="doList" value="Penerimaan Pembayaran" onclick="return cek_receive_pay();" style="{DISP_REKAP1}">
+			<input class="btn btn-primary" type="button" name="doList"  id="doList" value="Penerimaan Pembayaran" onclick="return cek_receive_pay_new();" style="{DISP_REKAP2}" >
+		</footer>
+	</form>
+
+
+</div>
+
+<script type="text/javascript">
+$(document).ready(function(){
+	$('.cancel_ar').each(function(index,value){
+		console.log(index + ':' + $(value).text()); 
+		$("#cancel_inv_"+(index)).change(function(){
+			//alert('test');
+			var gaaid  = $("#cancel_inv_"+(index)).attr("data-gaaida");
+			
+			//NewWindow("index.php?mod=report_company_bill_noheader&cmd=ajax_ap_payment&gaaid="+gaaid);
+			$.ajax({
+				url: "index.php?mod=report_company_bill_noheader&cmd=ajax_ap_payment",
+				dataType:'JSON',
+				type: 'POST',
+				data : {
+					gaaid 	: gaaid,
+					
+				},
+				success: function(data){
+					//console.log(data);
+					//var x = JSON.parse(data);
+					//alert(data);
+					if(data>0){
+
+						alert(' Cancel A/R tidak bisa dilakukan, Karena ada A/P Dokter nya belum dicancel');
+						$("#cancel_inv_"+(index)).attr('checked', false);
+					}
+					// if(data.success==true){
+					// 	alert(data.message);
+					// 	$("#content",window.parent.document).attr("src",'index.php?mod=tasks&cmd=tasks_list&MTM='+SID);
+					// }
+					
+				},
+				error: function(){
+
+				}
+			});
+		});
+	});
+
+  let data = {
+    gajid: [], // input amount
+    gaaid: [], // input discount
+  };
+  $('input[data-gajid]').each(function () {
+    let gajid = $(this).attr('data-gajid');
+    data.gajid.push(gajid);
+  });
+  $('input[data-gaaid-discount]').each(function () {
+    let self = $(this);
+    let gaaid = self.attr('data-gaaid-discount');
+    data.gaaid.push(gaaid);
+  });
+
+  $.ajax({
+    url: '?mod=report_company_bill_noheader&cmd=get_draft_payment_ar',
+    type: 'get',
+    data: data,
+    success: function (res) {
+      const { gaaid, gajid } = res;
+      gajid?.forEach(function (draft, i) {
+        console.log(draft);
+        $(`input[data-gajid="${draft.gajid}"]`).attr('checked', (draft.is_checked == 't' ? true : false));
+        update_total(`paid_amount[${draft.gajid}]`, `paid[${draft.gajid}]`, true);
+        $(`[name="real_paid_amount[${draft.gajid}]"]:first`).val(float2FormatMoney(draft.real_paid_amount));
+        // $(`[name="discount_paid_amount[${draft.gajid}]"]:first`).val(float2FormatMoney(draft.discount_paid_amount));
+      });
+      gaaid?.forEach(function (draft, i) {
+        console.log(draft);
+        $(`input[data-gaaid-discount="${draft.gaaid}"]`).val(float2FormatMoney(draft.discount));
+        $(`[name="coaid_disc[${draft.gaaid}]"]:first`).val(draft.coaid_disc);
+        update_total_discount(draft.gaaid, $(`input[data-gaaid-discount="${draft.gaaid}"]`).val());
+        set_diskon_patient(draft.gaaid, $(`input[data-gaaid-discount="${draft.gaaid}"]`).val());
+      });
+    },
+  });
+});
+</script>
+<!-- end ar_company_bill_list.html -->

@@ -1,0 +1,102 @@
+<!-- start transaksi_apotek_list_retur_resep.html -->
+<div class="general-container">
+    <!-- BEGIN DYNAMIC BLOCK: html -->
+    <!-- BEGIN DYNAMIC BLOCK: xlshide -->
+
+    <form action="" method="POST" id="frm1" name="frm1" class="forms">
+        <header>Laporan Retur Resep</header>
+        <!--input type="hidden" name="mod" value="af_report_retur_resep"-->
+        <input type="hidden" name="mod" value="retur_resep">
+        <input type="hidden" name="cmd" value="report_retur_resep">
+        <input type="hidden" name="xls" value="">
+        <input type="hidden" name="aksi" id="aksi" value="">
+        <div class="padding-10 form-bg">
+            <fieldset class="fth">
+                <Div>
+                    <label class="float-fix">{tanggal}</label>
+                    <input class="float" style="width: 30%" type=text name="tgl1" id="tgl1" size=11 maxlength=10 value="{tgl1}" />
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+                    <span class="float" style="margin: 5px 10px;">S/D</span>
+                    <input class="float" style="width: 30%" type=text name="tgl2" id="tgl2" size=11 maxlength=10 value="{tgl2}" />
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl2', 'dd-mm-y')"></span>
+                </Div>
+            </fieldset>
+            <fieldset class="fth">
+                <Div>
+                    <label>{nama pasien}</label>
+                    <input type="text" name="nama_pasien" id="nama_pasien" value="" />
+                </Div>
+            </fieldset>
+            <fieldset class="fth">
+                <Div>
+                    <label>{penjamin} </label>
+                    {CPENJAMIN}
+                </Div>
+            </fieldset>
+            <fieldset class="fth">
+                <Div>
+                    <label>{nama item}</label>
+                    <input type="text" name="nama_item" id="nama_item" value="" />
+                </Div>
+            </fieldset>
+        </div>
+        <footer>
+            <div class="left">
+                <input class="btn btn-default" type=button value="Simpan Ke Excel" onClick="frm1.aksi.value='ok';frm1.xls.value='yes';frm1.submit();">
+            </div>
+            <input class="btn btn-primary" type=submit value="Cari" name="search" onClick="frm1.aksi.value='ok';frm1.xls.value='';">
+        </footer>
+    </form>
+    <!-- END DYNAMIC BLOCK: xlshide -->
+
+    <!-- END DYNAMIC BLOCK: html -->
+
+    <table  width="100%"  id="mainTable" class="typ1 strp">
+        <thead align="center"> 
+        	<tr>
+        		<th width="30" rowspan="2">{No}</th>
+        		<th width="50" rowspan="2">{TGLRETUR}</th>
+        		<th rowspan="2">{Nama}</th>
+        		<th width="100" rowspan="2">{penjamin}</th>
+        		<th rowspan="2">{nama item}</th>		
+        		<th width="50" colspan="2">{retur}</th>        
+        		<th width="50" rowspan="2">{tunai}</th>
+        		<th rowspan="2">{dijamin}</th>		
+        		<!--th width="50">{FUNGSI}</th-->
+        	</tr>
+        	<tr>		
+        		<th>{jumlah}</th>
+        		<th>{satuan}</th>
+        	</tr>
+        </thead>
+        <tbody>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+          <tr align="center"> 
+            <td align="center">{VNO}</td>
+            <td align="left" nowrap>{VTGLRETUR}</td>
+            <td align="left" nowrap>{VNAMA}</td>
+            <td align="left">{VPENJAMIN}</td>
+            <td align="left" nowrap>{VITEM}</td>
+            <td align="right" nowrap>{VJML}</td>    
+            <td align="left" nowrap>{VSATUAN}</td>    
+            <td align="right" nowrap>{VTUNAI}</td>
+            <td align="right" nowrap>{VJAMIN}</td>    
+            <!--td align="left" nowrap>{VFUNGSI}</td-->
+          </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+        	<tr>
+        		<td colspan="6">&nbsp;</td>
+        		<td align="right">Total:</td>
+        		<td align="right">{VTOT1}</td>
+        		<td align="right">{VTOT2}</td>
+        	</tr>
+        </tbody>
+        <tfoot>
+            <tr>
+                <td colspan="9" class="paging">{PREVNEXT}</td>
+            </tr>
+        </tfoot>
+    </table>
+
+</div>
+<!-- end transaksi_apotek_list_retur_resep.html -->

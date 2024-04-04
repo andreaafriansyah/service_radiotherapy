@@ -1,0 +1,37 @@
+ <!-- del_temp.html -->
+<link href="images/print.css" rel="stylesheet" type="text/css">
+<script language="JavaScript">
+function chkform_addform(frm)
+{	
+	if (!checkBlank(frm.REASON)) return false;
+	return true;
+}
+</script>
+<form name="login_pass" method="post" action="?mod=masterdata_admin_popup&cmd=read_temp&tiid={VTIID}&disable=true&savedel=true" onSubmit="return chkform_addform(this)">
+<table width="100%"   >
+  <tr>
+    <td bgcolor="#677E88" colspan="2"></td>
+  </tr>
+  <tr>
+    <td bgcolor="#677E88" colspan="2">&nbsp;Reason Delete</td>
+  </tr>
+  <tr>
+    <td bgcolor="#677E88" colspan="2"></td>
+  </tr>
+
+	</table>
+  <table width="100%"   cellspacing="0" >
+    <tr  bgcolor="#E5E5E5"> 
+      <td class="TDBorder">&nbsp;Reason</td>
+      <td class="TDBorder"> &nbsp;
+        <textarea name="REASON" cols="60" rows="5"  id="REASON">{vreason}</textarea></td>
+     </tr>
+  </table>
+  <div align="center"><br>
+    &nbsp;&nbsp;
+    <input type="submit"  name="add" value="{SUBMIT}" >
+    &nbsp;&nbsp;
+    <input type="button"  name="cancel" value="{Tutup}"  onClick="window.close();">
+    &nbsp;&nbsp; </div>
+</form>
+<!-- end del_temp.html -->

@@ -1,0 +1,44 @@
+<!-- start lap_ranap_labrad_excel -->
+<h1>{JUDUL}</h1>
+
+
+<div class="listing">
+<table width="100%" >
+  <tr>
+    <th width="5%" align="center" >NO</th>
+   <!-- <th width="11%" align="center" >{ORDER DATE}</th>-->
+    <th width="8%" align="center" >{NO REG}</th>
+    <th width="8%" align="center" >{MRN}</th>
+    <th width="17%" align="center" >{NAME}</th>
+  <th width="12%" align="center" >{LAB}</th>
+	  <th width="9%" align="center" >{RAD}</th>
+    
+	<!--<th width="21%" align="center" >{TREATMENT}</th>
+    <th width="9%" align="center" >STATUS</th>-->
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+    <td align="center">{VNO}</td>
+    <!--<td align="center"><span >{VORDER DATE}</span></td>-->
+    <td align="center"><span >{VNO REG}</span></td>
+    <td align="center">{VMRN}</td>
+    <td>{VNAME}</td>
+    <td align="center"><span >{VLAB}</span></td>
+	  <td align="center"><span>{VRAD}</span></td>
+    
+	<!--<td align="left">{VTREATMENT}</td>
+    <td align="center">{VSTATUS}</td>-->
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  <tr>
+  	<td colspan="3">&nbsp;</td>
+    <td>Total</td>
+    <td align="center">{VTOTAL_LAB}</td>
+   	<td align="center">{VTOTAL_RAD}</td>
+  </tr>
+  <!--<tfoot><tr><td colspan="5">{PREVNEXT}</td></tr></tfoot>-->
+</table>
+<input type="button" value = "{Tutup}" onClick="JavaScript:window.close();"  >
+
+</div>
+<!-- end lap_ranap_labrad_excel -->

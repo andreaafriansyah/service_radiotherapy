@@ -1,0 +1,122 @@
+<!-- start farmasi_get_obat -->
+<script type="text/javascript" src="assets/base/scripts/system/jquery.layout.min.js"></script>
+<script language="javascript1.2">
+
+$(document).ready(function(){  
+   $('#keyw').focus();
+
+    $('body').layout({ 
+        
+            applyDefaultStyles:     false
+        ,   center__paneSelector:   ".popwrap" 
+        ,   center__onresize:       "middleLayout.resizeAll" 
+
+    });
+
+    $('.popwrap').layout({ 
+        
+            applyDefaultStyles:     false
+        ,   center__paneSelector:   ".popcontent" 
+        ,   center__onresize:       "middleLayout.resizeAll" 
+        ,   north__paneSelector:    ".popheader" 
+        ,   north__size:            165
+        ,   north__resizable:       false
+        ,   north__closable:        false
+        ,   north__spacing_open:    0
+        ,   south__paneSelector:    ".popfooter" 
+        ,   south__size:            45
+        ,   south__resizable:       false
+        ,   south__closable:        false
+        ,   south__spacing_open:    0
+    });
+
+});
+</script>
+<div class="popwrap">
+
+    <div class="popheader clear">
+        <form name="frm" action="?mod=farmasi_get_obat" method="post" class="forms clear">
+            <header>{TITLE}</header>
+            <div class="padding-10 form-bg">
+                <fieldset>
+                    <div>
+                        <label>{Kode Obat / Nama Obat}</label>
+                        <input type="text" name="keySearch" id="keyw" size="55" value="{VKEY}" />
+                    </div>
+                </fieldset>
+            </div>
+            <footer>
+                <input type="hidden" name="keyw_sta" id="keyw_sta" value="{VKEYSTA}" />
+                <input class="btn btn-primary" name="button" type="submit"   value="Search" title="Search"/>
+            </footer>
+        </form>
+    </div>
+
+    <div class="popcontent">
+        <table width="100%" class="typ1 strp">
+        <thead align="center">
+            <tr>
+                <th width="15%">{Kode Obat}</th>
+                <th>{Nama Obat}</th>
+                <th width="10%">&nbsp;</th>
+            </tr>
+        </thead>
+        <tbody>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr align="center">
+                <td align="left">{VKODEOBAT}</td>
+                <td align="left">{VOBAT}</td>
+                <td align="center">
+                    <input class="btn btn-small btn-default" type="button" id="pilih" name="pilih" value="{Pilih}" />
+                    <input type="hidden" id="kode_obat" name="kode_obat" value="{VKODEOBAT}"/>
+                    <input type="hidden" name="nama_obat" id="nama_obat" value="{VOBAT}" />
+                </td>
+            </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+
+        <tfoot>
+          <tr><td colspan="4" class="paging">{PREVNEXT}</td></tr>
+        </tfoot>
+        </table>
+    </div>
+    <div class="popfooter">
+        <input type="button" value="Close" class="btn btn-primary">
+    </div>
+</div>
+
+<script type="text/javascript">
+
+$(document).ready(function() {
+    $("input#pilih").click(function() {
+        var kode_obat = $(this).siblings("#kode_obat").val();
+        var nama_obat = $(this).siblings("#nama_obat").val();
+        
+        $.post('?mod=farmasi_get_gol_obat',{kode_obat:kode_obat},
+            function(data) {
+                var hasil = $.evalJSON(data);
+                
+                if(hasil[0].status=='1'){
+                    window.opener.clearList();
+                    
+                    for(var i=1;i<hasil.length;i++) {                                
+                        window.opener.addItem(hasil[i].gid,hasil[i].kode_golongan, hasil[i].golongan);
+                    }
+                    window.opener.document.getElementById('kode_obat').value= kode_obat;
+                    window.opener.document.getElementById('nama_obat').value= nama_obat;
+                    window.opener.document.getElementById('add').style.display='';
+                    window.close();
+                } else {
+                    window.opener.document.getElementById('kode_obat').value= kode_obat;
+                    window.opener.document.getElementById('nama_obat').value= nama_obat;
+                    window.opener.document.getElementById('add').style.display='';
+                    window.opener.clearList();
+                    window.close();
+                }
+            }
+        );
+    });
+});
+    
+</script>
+<!-- end farmasi_get_obat -->

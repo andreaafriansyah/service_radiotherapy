@@ -1,0 +1,193 @@
+<!-- START : show_kemenkes.html -->
+<style>
+	p {
+		line-height:18pt;
+	}
+	p table tr td {
+		line-height:14pt;
+		font-size:12pt;
+		padding-bottom:2px;
+		padding-top:2px;
+	}
+</style>
+<div class="general-container">
+	<form class="forms">
+		<input type="hidden" id="hari_rawat" value="{VHARI}" />
+		<input type="hidden" id="jam_rawat" value="{VJAM}" />
+		<input type="hidden" id="tipe_variabel" value="{VTIPEVAR}" />
+		<input type="hidden" id="kpid" value="{VKPID}" />
+		<input type="hidden" id="var_txt_asli" value="{VVAR_ASLI}" />
+		<header>Komponen Klaim Kemenkes</header>
+		<div class="padding-10 form-bg">
+			<fieldset>
+				<div>
+					<p>
+						<font  style="display:{VDISRANAP};">Lama Perawatan Pasien : <font id="lama_txt">{VLAMA}</font></font> <br>
+						Penggunaan Variabel Tarif : <font id="var_txt">{VVAR}</font><br>
+				        </p>
+				        <p style="display:{VDISK};">
+				                Detail Komponen : <br>
+						<table width="100%">
+							<tr>
+								<td width="30%">- Kriteria</td>
+								<td width="1%"> : </td>
+								<td><b>{D_KRITERIA}</b></td>
+							</tr>
+							<tr style="display:{VDISEOLD};">
+                                                                <td>- Tarif Per Hari</td>
+                                                                <td width="1%"> : </td>
+                                                                <td><b>{D_TARIF}</b></td>
+                                                        </tr>
+                                                        <tr>
+                                                                <td>- Total Klaim</td>
+                                                                <td width="1%"> : </td>
+                                                                <td><b>{D_TK}</b></td>
+                                                        </tr>
+						</table>
+				        </p>
+				</div>
+			</fieldset>
+		</div>
+	</form>
+	<hr noshade>
+	<p style="float:right;display:{VDISK};" class="data_ada">
+		<input type="button" class="btn btn-default" value="Tutup" onClick="window.close();" />
+		<input type="button" class="btn btn-primary" style="display:{VDISK2}" value="Edit Data" onClick="edit_data();" />
+	</p>
+	<table width="100%" class="typ1 strp distipe1" style="display:{VDISTIPE1};">
+		<thead>
+		<tr>
+			<th width="10%" style="text-align:center;">{{No}}</th>
+                        <th>Kriteria</th>
+			<th>{TARIFMASTER}</th>
+			<th style="display:{VDISTEST};">Tarif Persentase Per Hari</th>
+			<th>Total Klaim</th>
+			<th></th>
+                </tr>
+		</thead>
+		<tbody>
+		<tr style="display:{VDISTEST};">
+			<th colspan="6" style="text-align:center;">
+				ODP/PDP/KONFIRMASI COVID-19 TANPA <br>KOMORBID/PENYAKIT PENYERTA DAN/ATAU KOMPLIKASI
+			</th>
+		</tr>
+		<!-- BEGIN DYNAMIC BLOCK: row_tanpa -->
+		<tr>
+			<td align="center">{VNO}</td>
+			<td>{VKRITERIA}</td>
+			<td align="right">{VTARIF}</td>
+			<td align="right" style="display:{VDISTEST};">{VTP}</td>
+			<td align="right" id="tk_{VKMID}">{VTK}</td>
+			<td align="center">
+				<input type="button" class="btn btn-primary" value="Pilih" onClick="pilih('{VKMID}')" />
+				<input type="hidden" id="tarif_{VKMID}" value="{VTARIF_REAL}" />
+                        </td>
+		</tr>
+		<!-- END DYNAMIC BLOCK: row_tanpa -->
+
+		<tr style="display:{VDISTEST};">
+                        <th colspan="6" style="text-align:center;">
+				ODP/PDP/KONFIRMASI COVID-19 DENGAN <br>KOMORBID/PENYAKIT PENYERTA DAN/ATAU KOMPLIKASI
+			</th>
+                </tr>
+		<!-- BEGIN DYNAMIC BLOCK: row_dengan -->
+                <tr>
+                        <td align="center">{VNO}</td>
+                        <td>{VKRITERIA}</td>
+                        <td align="right">{VTARIF}</td>
+			<td align="right" style="display:{VDISTEST};">{VTP}</td>
+			<td align="right" id="tk_{VKMID}">{VTK}</td>
+			<td align="center">
+				<input type="button" class="btn btn-primary" value="Pilih" onClick="pilih('{VKMID}')" />
+				<input type="hidden" id="tarif_{VKMID}" value="{VTARIF_REAL}" />
+			</td>
+                </tr>
+                <!-- END DYNAMIC BLOCK: row_dengan -->
+		</tbody>
+
+	</table>
+
+	<table width="100%" class="typ1 strp distipe2" style="display:{VDISTIPE2};">
+                <thead>
+                <tr>
+                        <th width="10%" style="text-align:center;">{{No}}</th>
+                        <th>Kriteria</th>
+                        <th>Tariff Klaim</th>
+                        <th></th>
+                </tr>
+                </thead>
+                <tbody>
+		<!-- BEGIN DYNAMIC BLOCK: row_tipe2 -->
+		<tr>
+			<td align="center">1</td>
+			<td>Terkonfirmasi</td>
+			<td><font id="vtipe_value">{VTIPE_VALUE}</font></td>
+			<td align="center">
+                                <input type="button" class="btn btn-primary" value="Pilih" onClick="pilih2('tipe_value')" />
+                        </td>
+                </tr>
+		<tr>
+                        <td align="center">2</td>
+                        <td>Suspek Covid 19</td>
+                        <td><font id="vtipe_value2">{VTIPE_VALUE2}</font></td>
+                        <td align="center">
+                                <input type="button" class="btn btn-primary" value="Pilih" onClick="pilih2('tipe_value2')" />
+                        </td>
+                </tr>
+		<!-- END DYNAMIC BLOCK: row_tipe2 -->
+		</body>
+	</table>
+</div>
+<script type="text/javascript">
+	function pilih(kmid,is_pilih2=''){
+		if(is_pilih2 != ''){
+			var tk = $('#v'+is_pilih2).html();
+		}else{
+			var tk = $('#tk_'+kmid).html();
+		}
+		var regpid = '{VREGPID}';
+		var kpid = parseInt(($('#kpid').val()));
+		if(confirm('Total Klaim Sebesar Rp.'+tk+' ?')){
+			$.ajax({
+				url	: '?mod=kasir_nh&cmd=kemenkes_pasien_add',
+				data	: {regpid:regpid,kmid:kmid,kpid:kpid,is_pilih2:is_pilih2},
+				success	: function(ret){
+					if(ret == '200'){
+						alert("Komponen Behasil dipilih !!");
+						window.opener.location.reload();
+						window.close();
+					}else{
+						alert("Komponen Gagal dipilih !!");
+						return false;
+					}
+					//var hasil = $.evalJSON(ret);
+				}
+			});	
+		}else{
+			return false;
+		}
+	}
+
+	function pilih2(tipe){
+		pilih(0,tipe);
+        }
+
+        function edit_data(){
+                if(confirm('Yakin Akan Melakukan Edit Data ?')){
+                        var lama = $('#hari_rawat').val()+' Hari, '+$('#jam_rawat')+' Jam';
+                        var vvar = $('#var_txt_asli').val();
+                        var tipe_variabel = $('#tipe_variabel').val();
+                        $('.data_ada').css('display','none');
+                        if(tipe_variabel == '1'){
+                                $('.distipe1').css('display','');
+                                $('.distipe2').css('display','none');
+                        }else{
+                                $('.distipe1').css('display','none');
+                                $('.distipe2').css('display','');
+                        }
+                }else{
+                        return false;
+                }
+        }
+</script>
+<!-- END : show_kemenkes.html -->

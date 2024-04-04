@@ -1,0 +1,41 @@
+<!-- start change_doctor -->
+<style type="text/css">
+	.alert-warning {
+	    border-color: #dfb56c;
+	    color: #826430;
+	    background-color: #efe1b3;
+	}
+
+	.alert {
+	    margin-bottom: 20px;
+	    margin-top: 0;
+	    color: #675100;
+	    border-width: 0;
+	    border-left-width: 5px;
+	    padding: 10px;
+	    border-radius: 0;
+	    -webkit-border-radius: 0;
+	    -moz-border-radius: 0;
+	}
+</style>
+<div class="general-container">
+	<form name="frm" action="?mod=change_doctor&cmd=act_edit_dokter&regpid={REGPID}&tipe={TIPE}&{SID}" method="post" class="forms">
+		<header>{Form Penggantian Dokter}</header>
+		<div class="padding-10 form-bg">
+		<div class="alert alert-warning" style="text-align: justify;">
+		  <strong><i class="fa fa-info-circle"></i> Penjelasan Fitur : </strong> {Form ini akan mengganti dokter pemeriksa} {pada registrasi pasien bersangkutan}
+		</div>
+			<fieldset>
+	            <div>
+	                <label>{Nama dokter pengganti}</label>
+	                {VDOCTOR}
+	            </div>
+	        </fieldset>
+		</div>
+		<footer>
+			<input type="button" class="btn btn-primary"  value=" {Simpan} " onClick="if (confirm('{Anda yakin untuk mengganti dokter} ?')) {frm.submit();}">
+			<input type="button" class="btn btn-default"  value=" {Tutup} " onClick="window.close();">
+		</footer>
+	</form>	
+</div>
+<!-- end change_doctor -->

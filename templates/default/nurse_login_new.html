@@ -1,0 +1,56 @@
+ <!-- start nurse_login_new.html -->
+   <script language="JavaScript">
+
+function chkform_addform(frm)
+{
+	if (!checkBlank(frm.name_real,frm.login_pass.login_name,frm.login_pass.pass)) return false;
+	if (frm.login_pass.pass.value != frm.login_pass.conf_pass.value)
+			{
+				frm.login_pass.focus();
+				frm.login_pass.style.backgroundColor = "wheat";
+				alert('password tidak sama !');
+				return false
+			}
+	return true;
+}
+</script>
+<body onload="window.document.login_pass.login_name.disabled=true;">
+<table width="100%"  cellspacing="0" >
+
+  <tr>
+    <td bgcolor="#677E88" colspan="2"><font size="2" color="#FFFFFF">&nbsp;{TITLE}</font></td>
+  </tr>
+	<tr>
+		<td colspan="2">&nbsp;</td>
+	</tr>
+	<tr>
+		<td width="20%">{NAMA_NURSE} :</td><td align="left">{VNAMA_NURSE}</td>
+	</tr>
+	</table>
+<form name="login_pass" method="post" action="?mod=nurse_login_act&pid={VPID}&{SID}" onsubmit="return chkform_addform(this)">
+  <table width="100%"  cellpadding="3" cellspacing="2">
+    <tr align="left"  bgcolor="#E5E5E5"> 
+      <td>{LOG_NAME}</td>
+      <td colspan="2"> 
+        <input name="login_name" type="text"  size="30" value="{VLOGIN_NAME}" maxlength="30">
+      </td>
+    </tr>
+    <tr  bgcolor="#E5E5E5"> 
+      <td>{PASS}</td>
+      <td> 
+        <input name="pass" type="password"  size="15" >
+      </td>
+      <td>{KONF_PASS}&nbsp;&nbsp; 
+        <input name="conf_pass" type="password"  size="15" >
+      </td>
+    </tr>
+  </table>
+  <div align="center"><br>
+    &nbsp;&nbsp;
+    <input type="submit"  name="add" value="{SUBMIT}" >
+    &nbsp;&nbsp;
+    <input type="button"  name="cancel" value="Tutup Window"  onClick="window.close();">
+    &nbsp;&nbsp; </div>
+</form>
+</body>
+<!-- end nurse_login_new.html -->

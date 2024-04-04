@@ -1,0 +1,99 @@
+<!-- B: ar_dr_report.html -->
+<script language="javascript">
+function save_to_excel()
+{
+	var selObj = document.getElementById("ifirm_id");
+	s = 'index.php?mod=report_company_bill_noheader&cmd=ar_dr_report&is_excel=1';
+	s += '&d_s={D_S}';
+	s += '&m_s={M_S}';
+	s += '&y_s={Y_S}';
+	s += '&d_e={D_E}';
+	s += '&m_e={M_E}';
+	s += '&y_e={Y_E}';
+	s += '&{SID}';
+	//alert(s);
+	//return false;
+	window.location.replace(s);
+}
+</script>
+
+<h1>{LIST_OF_AR}</h1>
+<font color="#FF0000">{ERRMSG}</font>
+
+
+<form method="POST" name="frm" style="width: 700px;" class="centered">
+  <input type="hidden" name="mod" value="report_company_bill">
+  <input type="hidden" name="cmd" value="ar_dr_report">
+  <table width="100%">
+  <tr>
+    <td width="25%" class="label">{PERIODA_TGL}</td>
+    <td colspan="3" >
+      <select name="d_s" >
+{CBO_DAYS_S}
+      </select>
+      -
+      <select name="m_s"  >
+{CBO_MONTHS_S}
+      </select>
+      -
+      <select name="y_s"  >
+{CBO_YEARS_S}
+      </select>
+      {SAMPAI}
+      <select name="d_e"  >
+{CBO_DAYS_E}
+      </select>
+      -
+      <select name="m_e"  >
+{CBO_MONTHS_E}
+      </select>
+      -
+      <select name="y_e"  >
+{CBO_YEARS_E}
+      </select>      </td>
+  </tr>
+  <!--<tr>
+    <td class="label">{NAMA_PERUSAHAAN}</td>
+    <td >
+      {CBO_FIRM}      </td>
+  </tr>-->
+  </table>
+      <input type="submit" name="doList"  value="{Lihat}" />
+      <input type="button" name="excel"  value="Export To Excel" onclick="save_to_excel()"/>
+      <input name="Reset" type="reset"  value="Reset" onClick="window.location.replace('?mod=report_company_bill&cmd=ar_dr_report&{SID}');"/> 
+</form>
+
+<div class="listing">
+<table width="100%">
+  <tr>
+    <th width="7%" >{NO}</th>
+    <!--<th  >{GL Acccount}</th>
+    <th  >{Doc. ID#}</th>-->
+     <th  > {No.Registrasi}</th>
+    <th  > {Trans. Date}</th>
+    <th  >{NAMA PEGAWAI} </th>
+    <th >{Description}</th>
+    <th  >{Amount Local}</th>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+ 	<tr>
+  			<td align="center">{VNO}</td>
+        <!--<td NOWRAP>{VCOA} {VDESC} &nbsp;&nbsp;</td>
+        <td align="center">{GLTID}</td>-->
+        <td align="center">{VNOREGISTRASI}</td>
+        <td align="center">{TDATE}</td>
+        <td align="left">{PEGAWAI}</td>
+        <td>{DESC}</td>
+        <td align="right">{DEB}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  <tfoot>
+  <tr>
+    <td colspan="5" align="right">{TOTAL}</td>
+    <td align="right">{VTOTAL}</td>
+  </tr>
+  </tfoot>
+</table>
+
+<!-- B: ar_dr_report.html -->
+

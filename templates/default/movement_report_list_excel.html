@@ -1,0 +1,67 @@
+<!-- movement_report_list_excel.html -->
+{MOVREP} - {BARANG}<br />Periode : {TGL1} s/d {TGL2}
+<table border="1">
+  <thead align="center">
+    <tr>
+      <th rowspan="2">{MOVEDATE}</th>
+      <th rowspan="2">{REFNO}</th>
+      <th rowspan="2">{TRANSTYPE}</th>
+      <!--<th>{BATCH}</th>-->
+       <th rowspan="2">{{User}}</th>
+      <th rowspan="2">{EXPDATE}</th>
+      <th rowspan="2">{UOM}</th>
+      <th rowspan="2">{WACOST}</th>
+     <th colspan="2">Lokasi</th>
+      <th colspan="4">Jumlah Nominal</th>
+      <th colspan="2">Saldo</th>
+    </tr>
+    <tr>
+      <th>{FROM}</th>
+      <th>{TO}</th>
+      <th>{OUT}</th>
+      <th>{AMOUNT OUT}</th>
+      <th>{IN}</th>
+      <th>{AMOUNT IN}</th>
+      <th>{QTY}</th>
+      <th>{AMOUNT}</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td align="right" colspan="13"><strong>Saldo Awal</strong></td>
+      <td align="right"><strong>{VVOLAWAL}</strong></td>
+      <td align="right"><strong>{VSALDOAWAL}</strong></td>
+    </tr>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr>
+      <td>{VMOVEDATE}</td>
+      <td>{VREFNO}</td>
+      <td>{VTRANSTYPE}</td>
+       <td>{VUSER}</td>
+      <td>{VEXPDATE}</td>
+      <td>{VUOM}</td>
+      <td>{VWACOST}</td>
+      <td>{VFROM}</td>
+      <td>{VTO}</td>
+      <td align="right">{VOUT}</td>
+      <td align="right">{VAMOUNT_OUT}</td>
+      <td align="right">{VIN}</td>
+      <td align="right">{VAMOUNT_IN}</td>
+      <td align="right">{VQTY}</td>
+      <td align="right">{VAMOUNT}</td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+    <tr>
+      <td align="right" colspan="13"><strong>Total Akhir</strong></td>
+      <td align="right"><strong>{VVOLAKHIR}</strong></td>
+      <td align="right"><strong>{VSALDOAKHIR}</strong></td>
+    </tr>
+  </tbody>
+  <tfoot>
+    <tr>
+      <td colspan="22">&nbsp;</td>
+    </tr>
+  </tfoot>
+</table>
+<!-- end movement_report_excel.html -->
+

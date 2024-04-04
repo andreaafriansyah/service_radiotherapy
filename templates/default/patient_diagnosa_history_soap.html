@@ -1,0 +1,97 @@
+<!-- start patient_diagnosa_history_soap.html -->
+<h1>{TITLE}</h1>
+<form>
+<table width="100%">
+<tr>
+  <td colspan="4" class="label">{NAME_PATIENT}</td>
+  </tr>
+<tr>
+  <td colspan="4"><div class="dname">{NAME_REAL} {NAME_FAMILY}</div></td>
+  </tr>
+<tr>
+	<td width="18%" class="label">
+		 {NO_REG}
+	</td>
+	<td width="32%">
+		 {NOREG}
+	</td>
+	<td width="18%" class="label">{NO_RM} </td>
+	<td width="32%">{VNO_RM}</td>
+</tr>
+<tr>
+	<td class="label">{JNS_KEL} </td>
+	<td>{VJNS_KEL} </td>
+	<td class="label">{UMUR} </td>
+	<td>{VUMUR} </td>
+</tr>
+<tr>
+  <td class="label">{POLI} </td>
+  <td>{P} </td>
+  <td class="label">{DOKTER} </td>
+  <td>{NAME_DOKTER} </td>
+</tr>
+</table>
+</form>
+
+<!-- mulai : history diagnosa -->
+<div class="listing">
+<table width="100%" align="center">
+<tr>
+	<th align="center">
+		 {KODE_ICD}
+	</th>
+	<th align="center">
+		 {NM_ICD}
+	</th>
+	<th align="center">
+		 {KDI}
+	</th>
+	<th align="center">
+		 {NDI}
+	</th>
+	<th align="center">
+		 {STATUS}
+	</th>
+	<th align="center">
+		 {ISB}
+	</th>
+	<th align="center">
+		 {FUNGSI}
+	</th>
+</tr>
+<!-- BEGIN DYNAMIC BLOCK: row -->
+<tr>
+	<td>
+		 {VKODE_ICD}
+	</td>
+	<td>
+		 {VNAMA_ICD}
+	</td>
+	<td>
+		 {VKDI}
+	</td>
+	<td>
+		 {VNDI}
+	</td>
+	<td>
+		 {VSTATUS}
+	</td>
+	<td align="center">
+		 {IS_B}
+	</td>
+	<td align="center">
+		 {VFUNGSI}
+	</td>
+</tr>
+<!-- END DYNAMIC BLOCK: row -->
+<tfoot>
+<tr>
+	<td align="center" colspan="7">
+		 {KET}
+	</td>
+</tr>
+</tfoot>
+</table>
+</div>
+<!-- end : history diagnosa -->
+<!-- end patient_diagnosa_history_soap.html -->

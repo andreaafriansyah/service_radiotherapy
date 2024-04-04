@@ -1,0 +1,96 @@
+<!-- start laboratory_rujukan.html -->
+
+<h1>{LAPORAN_RUJUKAN}</h1>
+<form action="?mod=laboratory_rujukan&cmd=act" method="post" name="tampil" enctype="multipart/form-data" class="centered" style="width: 550px;">
+<table width="100%">
+    <tr> 
+      <td width="20%" class="label">{Periode}</td>
+      <td width="80%" nowrap>: 
+        <input type="text" name="tgl1" id="tgl1" size="20" maxlength="10" readonly="readonly" value="{tgl1}" /> 
+        <img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl1', 'dd-mm-y')" />
+        &nbsp; - &nbsp; 
+        <input type="text" name="tgl2" id="tgl2" size="20" maxlength="10" readonly="readonly" value="{tgl2}" /> 
+        <img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl2', 'dd-mm-y')" />
+      
+      </td>
+    </tr>
+     <tr>
+      <td class="label">{Rujukan}</td>
+      <td nowrap>:&nbsp;{rujuk}</td>
+    </tr>
+		<tr>
+      <td class="label">{Tipe Pasien}</td>
+      <td nowrap>:
+				<select name="tipe" style="width:100px"; >
+					<option value="all" {all}></option>
+					<option value="inpatient" {out}>{INPATIENT}</option>
+                    <option value="mcu" {mcu}>MCU</option>
+					<option value="odc" {odc}>ODC</option>
+                    <option value="outpatient" {in}>{OUTPATIENT}</option>
+					
+				</select>
+			</td>
+    </tr>
+  </table>
+  <input type="submit" name="login_button"  value="{Tampil}" onClick="document.tampil.login_button.disabled=true;document.tampil.login_button.bgcolor='#ABB4CC';document.tampil.login_button.value='PLEASE WAIT ....';document.tampil.submit();" />
+</form>
+
+  <table width="100%"   >
+  <thead>
+    <tr align="center"> 
+      <th width="58" height="18" > <div align="center">{No}</div></th>
+      <th width="88" ><div align="center">{Tgl}</div></th>
+      <th width="169" nowrap="nowrap" ><div align="center">{Nama_Pasien} </div></th>
+      <th width="129" nowrap="nowrap" ><div align="center">MRN </div></th>
+      <th width="191" ><div align="center">{Pemeriksaan} </div></th>
+      <th width="174" ><div align="center">{Dokter}</div></th>
+      <th width="139"  style="display:none"><div align="center">{BWCH}&nbsp;({RP.})</div></th>
+      <th width="129" style="display:none"><div align="center">{Rujukan}&nbsp;({RP.})</div></th>
+      <th width="129" style="display:none">{PENJAMIN}</th>
+      <th width="129" >Status</th>
+      <!-- <td width="53" rowspan="3" align="center" class="TDBorder"><font color="#000000" size="1">LAMA RAWAT<br>
+					(LOS)<br>(dlm. Jam)</font></td> -->
+      </tr>
+    
+	</thead>
+	<tbody>
+	<!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr> 
+      <td height="18" align="center" >&nbsp;{no}</td>
+      <td align="center" width="88" >&nbsp;{tgl}</td>
+      <td align="left" >&nbsp;{nama}</td>
+       <td align="left" >&nbsp;{mrn}</td>
+      <td align="left" >&nbsp;{periksa}</td>
+      <td align="left" width="174">&nbsp;{nama_dokter}</td>
+      <td  align="right"  style="display:none">&nbsp;{harga}</td>
+      <td  align="right" style="display:none">&nbsp;{harga_rujuk}</td>
+      <td  align="left" style="display:none">&nbsp;{nama_penjamin}</td>
+       <td  align="left">&nbsp;{status}</td>
+      <!-- <td class="TDBorder" align="right">&nbsp;{VLMRWT}</td> -->
+	</tr>
+	   <!-- END DYNAMIC BLOCK: row -->
+    <!--   
+    <tr bgcolor="{VBG}" style="font-weight: bold;">
+      <td height="18" align="center" >&nbsp;</td>
+      <td align="center" >&nbsp;</td>
+      <td align="left" >&nbsp;</td>
+      <td align="left" >&nbsp;</td>
+     <td align="left" >&nbsp;</td>
+      <td align="right">Total&nbsp;</td>
+      <td  align="right">&nbsp;{total_harga}</td>
+      <td  align="right" style="display:none">&nbsp;{total_rujukan}</td>
+      <td  align="right" style="display:none">&nbsp;</td>
+      <td  align="right">&nbsp;</td>
+    </tr>
+    -->
+      </tbody>
+      <tfoot>
+      	<tr>
+        	<td colspan="10" align="right" class="paging">{PREVNEXT}</td>
+        </tr>
+      </tfoot>
+  </table> 
+  <input type="button"  value="{Tutup}" onClick="window.close();" />
+{SAVE_TO_EXCEL}
+</div> 
+<!-- end laboratory_rujukan.html -->

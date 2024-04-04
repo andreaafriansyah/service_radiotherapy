@@ -1,0 +1,78 @@
+<!-- start plasma_antrian_triase_md.html -->
+<script type="text/javascript" src="assets/scripts/jquery.sound.js"></script>
+<script>
+function setAutoRefreshCall()
+{
+	cek_call_pasien();
+	setTimeout("setAutoRefreshCall()",3000);
+}
+
+function BlinkHeader()
+{
+	$("#counter").fadeIn(100).fadeOut(100).fadeIn(100).fadeOut(100).fadeIn(100);
+	$("#tipe").fadeIn(100).fadeOut(100).fadeIn(100).fadeOut(100).fadeIn(100);
+	$("#nomor").fadeIn(100).fadeOut(100).fadeIn(100).fadeOut(100).fadeIn(100);
+	setTimeout("BlinkHeader()",2000);
+}
+
+$(document).ready(function () {
+	$('body').layout({ 
+		center__paneSelector:	".outer-center" 
+	}); 
+	$('div.outer-center').layout({ 
+		center__paneSelector:	".middle-center" 
+	}); 
+	$('div.middle-center').layout({ 
+		center__paneSelector:	".inner-center" 
+	,	north__size:			120 
+	,	west__size:				170 
+	,	south__size:			60 
+	,	spacing_open:			5 
+	,	spacing_closed:			5 
+	,	north__closable:		false
+	});
+	
+	setAutoRefreshCall();
+	BlinkHeader();
+});
+
+</script> 
+
+<div class="outer-center" style="padding: 5px; border: 1px solid #99BBE8;">
+<div class="middle-center" style="padding: 5px; border: 1px solid #99BBE8;">
+	<div class="ui-layout-north" style="background: #DFE8F6">
+    
+    	<div style="font-size: 4em; font-family: Highway; src: url('assets/styles/plasma/EHSMB.ttf'); color: #fff;">
+            <div style="float: left; margin: 6px; border: 1px solid #99BBE8;background: #fff;">
+                <span style="display: block; font-family: Arial; font-size: .2em; padding: 5px 20px; margin-bottom: 8px; border-bottom: 1px solid #99BBE8; text-align:center; background: #99BBE8; font-weight: bold; color: #fff;">NOMOR ANTRIAN</span>
+                <span style="padding: 5px; display: block; text-align: center; color: #171E6A" id="nomor">&nbsp;</span>
+            </div>
+            <div style="float: right; padding: 45px 0; margin-right: 20px; color: #171E6A" id="counter"></div>
+            <div style="float: right; padding: 45px 0; margin-right: 20px; color: #171E6A">Di Loket </div>
+            <div style="float: left; padding: 45px 0; color: #171E6A" id="tipe"></div>
+        </div>
+    
+    	<!--div>Konter <div id="counter" style="font-size:32px"></div></div-->
+    </div>
+ </div>
+ </div>
+ 
+<script type="text/javascript">
+function cek_call_pasien() {
+	var counter = $("#counter");
+	var tipe    = $("#tipe");
+	var nomor   = $("#nomor");
+	$.post('?mod=ant_awal&cmd=cek_call_pasien',{},
+		function(data) {
+			var hasil = $.evalJSON(data);
+			if(hasil[0].status=='1') {
+				counter.html(hasil[1].konteur);
+				tipe.html(hasil[1].atname);
+				nomor.html(hasil[1].count);
+			}
+		}
+	);		
+}
+
+</script>
+<!-- end plasma_antrian_trease_md -->

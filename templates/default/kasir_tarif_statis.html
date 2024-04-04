@@ -1,0 +1,37 @@
+<!-- start kasir_tarif_statis.html -->
+<div class="general-container">
+    <form class="forms" name="form1" action="?mod=kasir_controller_popup&cmd=act_kasir_tarif_statis&tsid={TSID}" method="POST">
+        <header>{TITLE}</header>
+        <div class="padding-10 form-bg">
+            <fieldset>
+                <div>
+                    <label>{Periode}</label>
+                    {CMBPERIODE}
+                </div>
+            </fieldset>
+        </div>
+        <table width="100%" class="typ1 noborder">
+            <thead>
+                <tr> 
+                    <th>{FIRMGROUP}</th>
+                    <th>{TARIF}</th>
+                    <th>SKB</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- BEGIN DYNAMIC BLOCK: row -->
+                <tr>
+                    <td>{VFIRMGROUP}</td>
+                    <td align="center"><input name="tarif[{FGID}]" type="text" value="{VTARIF}" /></td>
+                    <td align="center"><input name="skb[{FGID}]" type="text" value="{VSKB}" {VDISABLE} /></td>
+                </tr>
+                <!-- END DYNAMIC BLOCK: row -->
+            </tbody>
+        </table>
+        <footer>
+          <input class="btn btn-default" type="button" value=" Tutup " onclick="window.close();">
+          <input class="btn btn-primary" type="submit" name="Submit"  value="{SIMPAN}">
+        </footer>
+    </form> 
+</div>
+<!-- end kasir_tarif_statis.html -->

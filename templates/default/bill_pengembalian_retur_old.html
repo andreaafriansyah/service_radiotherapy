@@ -1,0 +1,38 @@
+<!-- start bill_pengembalian_retur.html -->
+
+<h1>{TITLE}</h1>
+
+<form name="frminput" action="?mod=kasir_controller_popup&cmd=payback_retur&act=bayar&pid={PID}&regpid={REGPID}&bpid={BPID}" method="post">
+<table width="100%">
+    <tr>
+    	<td class="label">{PASIEN}</td>
+        <td>{VPASIEN}</td>
+    </tr>
+    <tr>
+    	<td class="label">{JUMLAH}</td>
+        <td>{VJUMLAH}<input name="jumlah" type="hidden" value="{VJML}" /></td>
+    </tr>
+    <tr>
+    	<td class="label">{TANGGAL}</td>
+        <td>{VTANGGAL}</td>
+    </tr>
+    <tr>
+    	<td class="label">{KET}</td>
+        <td><input name="ket" type="text" style="width:100%" /></td>
+    </tr>
+    <tr>
+    	<td class="label">{USER}</td>
+        <td>{VUSER}</td>
+    </tr>
+    <tr>
+    	<td class="label">{PASS}</td>
+        <td><input name="pass" type="password" /></td>
+    </tr>
+</table>
+<input name="from_cn" type="hidden" value="{from_cn}" />
+<input name="submit" type="submit" value="{BAYAR}" />
+<input name="btnexit" type="button" value="{KELUAR}" onclick="window.close();" />
+</form>
+
+<!-- start bill_pengembalian_retur.html -->
+

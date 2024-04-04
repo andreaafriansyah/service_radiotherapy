@@ -1,0 +1,157 @@
+<!-- START: rehab_medik_mesin.html -->
+<script type="text/javascript">
+ $(document).ready(function()
+         {
+              
+              $("#key_alat").autocomplete("?mod=tindakan_rehab_medik&cmd=searchLim&ptiid={VPTIID}",
+              {
+                    minChars: 3,
+                    width: 350,
+                    mustMatch: true
+              });
+
+              $("#key_alat").result(function(event,data,formatted)
+              {
+                  if (data)
+                  {
+                     var mapid = data[1];
+                     var rsidList = document.getElementsByName('mapid[]');
+
+                     for (var i = 0; i < rsidList.length; i++)
+                    {
+                        if (mapid == rsidList[i].value)
+                        {
+                            alert('Alat '+data[0]+' telah berada dilist !');
+                            return false;
+                        }
+                    }
+                      console.log(data[0]);
+                      addItem(data[1], data[0]);
+                  }
+
+              });
+          
+        });
+
+   // $("#key_alat").result(function(data)
+    //{
+      //  alert('tes');
+        /*if (data)
+        {
+            var mapid = data[1];
+            var rsidList = document.getElementsByName('mapid[]');
+
+            for (var i = 0; i < rsidList.length; i++)
+            {
+                if (rsid == rsidList[i].value)
+                {
+                    alert('Alat '+data[0]+' telah berada dilist !');
+                    return false;
+                }
+            }
+
+            addItem(data[1], data[0]);
+        }*/
+   // });
+function sub_mit(frms)
+{
+   document.getElementById('frm').submit();
+}
+
+function addItem(mapid, nama_alat)
+    {
+    //    alert('tes');
+        var tblList     = document.getElementById("tbl_alat");
+        var tblBody     = tblList.tBodies[0];
+        var lastRow     = tblBody.rows.length;
+        var row         = tblBody.insertRow(lastRow);
+
+      
+        row.setAttribute('class','row-'+mapid);
+        var newCell       = row.insertCell(0);
+        newCell.innerHTML = nama_alat + "<input type='hidden' name='mapid[]' id='mapid[]' value='"+mapid+"' /><input type='hidden' name='nama_alat[]' id='nama_alat[]' value='"+nama_alat+"' />";
+
+      
+
+        var newCell       = row.insertCell(1);
+        newCell.align     = "center";
+        newCell.innerHTML = "<img src='images/mark1.gif' style='cursor: pointer; border: none;' onclick='removeItem("+mapid+");' title='Remove item' />";
+
+        document.getElementById('key_alat').value = '';
+    }
+function removeItem(id)
+{
+    $('.row-'+id).remove();
+}
+
+
+</script>
+<form name="frm" id="frm" method="POST" action="?mod=tindakan_rehab_medik&cmd=rehab_medik_mesin&act=yes" class="forms">
+    <input type="hidden" name="regpid" id="regpid" value="{REGPID}" />
+    <input type="hidden" name="pid" id="pid" value="{PID}" />
+    <input type="hidden" name="ptid" id="ptid" value="{PTID}" />
+    <input type="hidden" name="jmid" id="jmid" value="{JMID}" />
+
+    <header>
+        <div class="search-toggle"></div>
+
+        {{Tambah Penggunaan Alat}}
+    </header>
+
+    <div class="form-bg padding-10">
+        <fieldset class="hlf">
+            <div>
+                <label>{{No. RM}}</label>
+                {VRM}
+            </div>
+        </fieldset>
+
+        <fieldset class="hlf">
+            <div>
+                <label>{{Nama Pasien}}</label>
+                {VNAMA}
+            </div>
+        </fieldset>
+
+        <fieldset class="hlf">
+            <div>
+                <label>{{Nama Tindakan}}</label>
+                {VTINDAKAN}
+            </div>
+        </fieldset>
+
+        <fieldset class="hlf">
+            <div>
+                <label>{{Alat}}</label>
+                <!--{CB_ALAT}-->
+                <input type='text' class='form-control' name='key_alat' id='key_alat' placeholder='Cari Alat ... '/>
+            </div>
+        </fieldset>
+        <fieldset>
+            <div>
+                <label>{{List Alat}}</label>
+                <table class='typ2 strp' width='100%' id='tbl_alat'>
+                    <thead>
+                      <tr>
+                          <th>Nama Alat</th>
+                          <th width='5%'>Fungsi</th>
+                      </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table> 
+            </div>
+        </fieldset>
+    </div>
+  <input type="text" name="wakwaw" id="wakwaw"  class='form-control' style='display:none'/>
+    <footer>
+        <input class="btn btn-small btn-primary" type="button" name="simpan" id="simpan" value="{{Simpan}}" onclick='sub_mit(this.form);'/>
+        <input class="btn btn-small btn-default" type="button" name="kembali" id="kembali" value="{{Tutup}}" onclick="window.close();" />
+    </footer>
+</form>
+<script type='text/javascript'>
+<!-- BEGIN DYNAMIC BLOCK: row -->;
+ addItem('{VMAPID}','{VNAMA_ALAT}');
+<!-- END DYNAMIC BLOCK: row -->
+
+</script>
+<!-- END: rehab_medik_mesin.html -->

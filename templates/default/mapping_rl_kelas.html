@@ -1,0 +1,30 @@
+<!-- start mapping_rl_kelas.html -->
+
+<div class="general-container">
+<form name="search" method="POST" action="?mod=master_rl_noheader&cmd=mapping_rl_kelas_act&{SID}" class="forms">
+	<header>{Setup Mapping Kelas}</header>
+<table width="100%" align="center" class="typ1 strp">
+	<thead>
+		<tr>
+			<th width="4%">{No.}</th>
+			<th>{Nama_kelas}</th>
+			<th>{Mapping ke kelas}</th>
+		</tr>
+	 </thead>
+	 
+	 <tbody>
+	   <!-- BEGIN DYNAMIC BLOCK: row -->
+	 	<tr>
+			<td align="center">{VNO}</td>
+			<td>{VCLASS}<input type="hidden" name="hcid[]" id="hcid[{VHCID}]" value="{VHCID}" /></td>
+			<td>{CKELAS}</td>
+		</tr>
+		 <!-- END DYNAMIC BLOCK: row -->
+	 </tbody>	
+</table>
+<footer>
+<input type="submit" name="btn_update" id="btn_update" value="{{Simpan}}" class="btn btn-primary" />
+</footer>
+</form>
+</div>
+<!-- end mapping_rl_kelas.html -->

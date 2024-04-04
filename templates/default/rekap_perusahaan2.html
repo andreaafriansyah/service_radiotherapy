@@ -1,0 +1,94 @@
+<!-- start rekap_perusahaan2.html -->
+<div class="general-container">
+
+    <form action="?mod=rekap_perusahaan2&cmd=act" method="post" name="tampil" enctype="multipart/form-data" class="forms">
+        <header>{REKAPITULASI_PASIEN_PERUSAHAAN}</header>
+        <div class="padding-10 form-bg">
+            <fieldset class="sxt">
+                <div>
+                    <label>Tipe</label>
+                    {Periode}
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label class="float-fix">Periode</label>
+                    <input class="float" style="width: 30%" type="text" name="tgl1" id="tgl1" size="20" maxlength="10" readonly="readonly" value="{tgl1}" />
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span> 
+                    <span class="float" style="width: 10%; text-align: center;">{s/d}</span>
+                    <input class="float" style="width: 30%" type="text" name="tgl2" id="tgl2" size="20" maxlength="10" readonly="readonly" value="{tgl2}" />
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl2', 'dd-mm-y')"></span> 
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>{Departemen}</label>
+                    {VDEPT}
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>{Urut_Berdasarkan}</label>
+                    {VURUT}
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{Penjamin}</label>
+                    {CBPENJ}
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <input class="btn btn-primary"  type="submit" name="login_button"  value="{Tampil}" onClick="document.tampil.login_button.disabled=true;document.tampil.login_button.bgcolor='#ABB4CC';document.tampil.login_button.value='PLEASE WAIT ....';document.tampil.submit();" />
+        </footer>
+    </form>
+
+        <table width="100%" class="typ1 strp">
+        <thead>
+        <tr> 
+        <th width="50" align="center" > {No}</th>
+        <th width="74" align="center" >{No.RM}</th>
+        <th width="281" align="center" >{Nama_Pasien} </th>
+        <th width="177" align="center" >{Tanggal_Masuk} </th>
+        <th width="168" align="center" >{Tanggal_Keluar}</th>
+        <th width="140" align="center" >{UNIT}</th>
+        <th width="112" align="center" >{Penjamin}</th>
+        <th width="229" align="center" >{Perusahaan}</th>
+        <th width="205" align="center" >{No_Pegawai/No.Polis}</th>
+        <th width="182" align="center" >{Nama_Pegawai}</th>
+        <th width="101" align="center" >{Bagian}</th>
+        <th width="101" align="center" >{Group}</th>
+        <th width="124" align="center" >{Hubungan}</th>
+        </tr>
+        </thead>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <tr> 
+        <td align="center" >{VNO}</td>
+        <td align="center" >{VNORM}</td>
+        <td>{VNAMA}</td>
+        <td align="center" >{VTGL_M}</td>
+        <td align="center" >{VTGL_K}</td>
+        <td align="center">{VUNIT}</td>
+        <td align="center">{VJAMIN}</td>
+        <td align="center">{VUSAHA}</td>
+        <td align="center">{VPOLIS}</td>
+        <td align="center">{VPEG}</td>
+        <td align="center" >{VBAG}</td>
+        <td align="center" >{VGRP}</td>
+        <td align="center" >{VHUB}</td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+        <tfoot>
+            <td colspan="13" class="paging">{PREVNEXT}</td>
+        </tfoot>
+        </table> 
+
+        <input class="btn btn-default" type="button" value="TUTUP" onclick="window.close()" />
+        <input class="btn btn-default" type="button" value="Simpan Ke Excel" />
+
+</div>
+<script type="text/javascript">
+	if(typeof tableScroll == 'function'){tableScroll('scrolled');}
+</script>
+<!-- end rekap_perusahaan2.html -->

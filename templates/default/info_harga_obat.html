@@ -1,0 +1,100 @@
+<!-- start info_harga_obat.html -->
+
+<script language="javascript">
+  function exportXLS (type) {
+    $link  = '?mod=tarif_perusahaan_update&cmd=info_harga_obat';
+    $link += '&fgid='+frm.fgid.value;
+    $link += '&hcid='+frm.hcid.value;
+    $link += '&key='+frm.key.value;
+    $link += '&periode_id='+frm.periode_id.value;
+
+    if (type == 0) {
+      $link += '&is_excel=yes&{SID}';
+      window.location.replace($link);
+    } else if (type == 1) {
+      $link += '&is_print=yes&{SID}';
+      popFullScreen($link);
+    }
+  }
+</script>
+
+<div class="general-container">
+
+    <form name="frm" id="frm" method="get" action="?mod={MOD}&{SID}" class="forms">
+        <header>{TITLE}</header>
+        <input type="hidden" name="mod" value="{MOD}" />
+        <input type="hidden" name="menu" value="{MENU}" />
+        <div class="padding-10 form-bg">
+            <fieldset class="thd">
+                <div>
+                    <label>Periode Tarif</label>
+                    {CBPERIODE}
+                </div>
+            </fieldset>
+            <fieldset class="thd">
+                <div>
+                    <label>{Group Tarif}</label>
+                    {TIPE}
+                </div>
+            </fieldset>
+            <fieldset class="thd">
+                <div>
+                    <label>{Kelas}</label>
+                    {CB_KELAS}
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label>{SEARCH}</label>
+                    <input type="text" name="key" id="key" value="{VKEY}"/>
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label>Kategori Barang</label>
+                    {COMBO_KAT}
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <div class="left">
+                <input class="btn btn-default" type="button" name="xls" id="xls" value="Simpan Ke  Excel" onclick="exportXLS(0);" />
+                <input class="btn btn-default" type="button" name="print" id="print" value="cetak" onclick="exportXLS(1);" />
+            </div>
+            <input class="btn btn-primary" type="submit" name="btn_view" id="btn_view" value="lihat" />
+        </footer>
+    </form>
+
+    <table width="100%" id="list_barang" class="typ1 strp">
+      <thead> 
+        <tr>
+            <th width="15%">{KODE OBAT}</th>
+            <th>{NAMA OBAT}</th>
+    		<th width="10%">{SATUAN}</th>
+    	    <th>{GOLONGAN}</th>
+    		<th>Harga Jual</th>
+            <th>Kelas</th>
+            <th>Periode</th>
+        </tr>
+      </thead>
+      <tbody>
+      <!-- BEGIN DYNAMIC BLOCK: row -->
+      <tr> 
+        <td>{VKODE}</td>
+        <td>{VITEM_NAME}</td>
+        <td>{VSATUAN}&nbsp;</td>
+        <td>{VGOL}</td>
+        <td align="right"><strong>{VSELLING}</strong></td>	
+        <td>{VKELAS}</td>
+        <td>{VPERIODE}</td>
+      </tr>
+      <!-- END DYNAMIC BLOCK: row -->
+      </tbody>
+    	<tfoot>
+    	<td colspan="8" class="paging">&nbsp;{PREVNEXT}&nbsp;</td>
+    	</tfoot>
+    </table>
+
+</div>
+
+<!-- end info_harga_obat.html -->

@@ -1,0 +1,47 @@
+<!-- start patient_kunjungan_dokter_view -->
+<table width="100%"   >
+    <tr > 
+      <td width="158">{NO_REG}</td>
+      <td width="117">{VNO_REG}</td>
+      <td rowspan="4" align="center">{TITLE}</td>
+    </tr>
+    <tr > 
+      <td>{NAME_PATIENT}</td>
+      <td colspan="2">{VNAME_PATIENT}</td>
+    </tr>
+    <tr > 
+      <td>{NO_RM}</td>
+      <td colspan="2">{VNO_RM}</td>
+		</tr>		
+		<tr > 
+      <td>{DEPARTMENT}</td>
+			<td colspan="2"> {NM_DEPARTMENT} </td>
+    </tr>
+		<tr > 
+      <td>{DOKTER}</td>
+			<td colspan="2"> {NAME_DOKTER} </td>
+    </tr>
+    <tr > 
+      <td colspan="3"><hr></td>
+    </tr>
+	  <tr bgcolor="677E88"> 
+      <td align="center"><font color="#FFFFFF">{TANGGAL} </font></td>
+      <td align="center"><font color="#FFFFFF">{WAKTU}</font></td>
+      <td width="329" align="center"><font color="#FFFFFF">{CATATAN}</font></td>	  
+    </tr>
+    <tr align="center" bgcolor="#DEE0E0"> 			
+      <td align="center"> 
+        {DATENOW}
+        </td>
+      <td align="center"> 
+        {TIMENOW}
+        </td>
+      <td align="center">{DIAG}</td>	  
+    </tr>
+		<tr align="center">
+			<td colspan="3" ><br>
+        <input type="button" name="batal" value="{BATAL}"  onClick="window.close();"> </td>
+		</tr>
+</form>
+</table>
+<!-- end patient_kunjungan_dokter_view -->

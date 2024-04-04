@@ -1,0 +1,535 @@
+<!-- start cc_payment_list.html --> 
+<script type="text/JavaScript">
+var index=0;
+var act = new Array();
+
+function formatMoney(number, places, thousand, decimal) {
+	number = number || 0;
+	places = !isNaN(places = Math.abs(places)) ? places : 0;
+	thousand = thousand || ".";
+	decimal = decimal || ",";
+	var negative = number < 0 ? "-" : "",
+	    i = parseInt(number = Math.abs(+number || 0).toFixed(places), 10) + "",
+	    j = (j = i.length) > 3 ? j % 3 : 0;
+	return negative + (j ? i.substr(0, j) + thousand : "") + i.substr(j).replace(/(\d{3})(?=\d)/g, "$1" + thousand) + (places ? decimal + Math.abs(number - i).toFixed(places).slice(0) : "");
+}
+function checkAllAction(cek)
+{
+	var jml_baris = {jml_data};
+	//alert(jml_baris);
+	if(jml_baris>0) {
+		for(var i=1;i<=jml_baris;i++) {
+			var id = document.getElementById('no_urut['+i+']').value;
+			var cek_disb = document.getElementById('cek_disb['+i+']').value;
+			var cek_per_item = document.getElementById('cek'+id);
+			if(cek.checked) {
+				if(cek_disb=='t') {
+				    //edit by icep
+				    if(!document.getElementById('cek'+id).checked==true){//untuk mengecek apakah sudah di ceklis apa belom, kalo belom maka jalankan perintah
+                        //alert('cekicep');
+                        cek_per_item.checked = true;// checkbox di ceklis
+					    setEdit(i,id);
+                    }
+                    
+					//cek_per_item.checked = true;
+					//setEdit(i,id);
+				}				
+			} else {
+				if(cek_disb=='t') {
+				    //edit by icep
+				    if(document.getElementById('cek'+id).checked==true){//untuk mengecek apakah sudah di ceklis apa belom, kalo sudah maka jalankan perintah
+                        //alert('cekicep');
+                        cek_per_item.checked = false;// checkbox di unceklis
+					    setCancel(i,id);
+                    }
+                    
+					//cek_per_item.checked = false;
+					//setCancel(i,id);
+				}
+			}
+		}
+	}	
+}
+
+function checkAction(NO,ID){
+	var element = document.getElementById("cek"+ID);
+	var data = document.getElementById("data");
+	var check = element.checked;
+	if (check){
+	 	//alert("Set Edit :"+NO);
+		setEdit(NO,ID);
+		//data.style.display="";
+		
+	}else{
+	    	//alert("Set Cancel :"+NO);
+		document.getElementById("cek_all").checked=false;
+		setCancel(NO,ID);	
+		//if(!checkBlank(element))
+			//data.style.display="none";
+	}
+}
+
+function setEdit(NO,ID){
+	var tbl = document.getElementById("table");
+	var total_orig = document.getElementById("total_orig");
+	var total_asli = document.getElementById("total_asli"); //utk tampilan doang ga ikut perhitungan
+	var brs = tbl.rows[NO];
+    //subtotal
+    var subtotal_html = document.getElementById("xmytotal");
+    var subtotal = parseFloat(restoreMoneyValueFloat(subtotal_html));
+    //alert(subtotal);
+	//alert("Baris ke : "+brs);
+	var cel=brs.cells[8];
+	var data=cel.innerHTML;
+	
+	var frepay = document.getElementById("frepay").value;
+	var tot_frepay_html = document.getElementById("mydisc");
+	var tot_frepay = parseFloat(restoreMoneyValueFloat(tot_frepay_html));
+	
+	var disc = 0;
+	var total = 0;
+    /* update icep : scriptnya gak jadi di pake, karena udah di filter di depan [checkAllAction(cek)]
+    //cek by icep
+    //var pola = "[0-9]+(\.[0-9]*)?";
+    var pola2 = "^[0-9]+(\.)";
+    rx = new RegExp(pola2);
+    var cek = cel.innerHTML;
+    if (cek.match(rx)){
+        //alert('bukan angka');
+        //cel.innerHTML = "<input type='text' value='"+data+"' id='text"+ID+"' onKeyUp='entryFormatMoneyFloat(this);do_settle(this,hidden"+ID+")' style='text-align:right' readonly><input type='hidden' value='"+data+"' id='hidden"+ID+"'>";
+    }
+    //end icep
+    */
+	cel.innerHTML = "<input type='text' value='"+data+"' id='text"+ID+"' onKeyUp='entryFormatMoneyFloat(this);do_settle(this,hidden"+ID+")' style='text-align:right' readonly><input type='hidden' value='"+data+"' id='hidden"+ID+"'>";
+	
+	total_ori = parseFloat(total_orig.value);
+	total_ori += parseFloat(restoreMoneyValueFloat(document.getElementById("text"+ID)));
+	total_orig.value = total_ori;
+	disc = (total_ori * (frepay/100));
+	total = total_ori-disc;
+	
+	total_asli = formatMoney(total_ori);
+	disc = formatMoney(disc);
+	total = formatMoney(total);
+	
+	sub_frepay = parseFloat((restoreMoneyValueFloat(document.getElementById("text"+ID)) * frepay/100));
+	tot_frepay += sub_frepay;
+    subtotal += parseFloat(restoreMoneyValueFloat(document.getElementById("text"+ID)));
+	subtotal -= sub_frepay;
+	
+	document.getElementById('total_asli').value = total_asli;	
+    tot_frepay_html.value = disc;
+    subtotal_html.value = total;
+	
+  	//window.alert(parseFloat(restoreMoneyValueFloat(document.getElementById("text"+ID))));
+	//alert(subtotal);
+	
+    //adjustment
+    //var adj = parseFloat(restoreMoneyValueFloat(document.getElementById("mydisc")));
+    //subtotal -= adj;
+    
+    //update subtotal
+    //subtotal_html.value = subtotal;	
+    //tot_frepay_html.value = tot_frepay;
+
+	
+	//alert(test);
+	
+    //document.getElementById("mytotal").value = subtotal;
+    //entryFormatMoneyFloat(subtotal_html);
+    //entryFormatMoneyFloat(total_asli);
+    //entryFormatMoneyFloat(tot_frepay_html);
+
+
+  
+   	//alert("Data :"+data);
+	this.act.push(ID);
+	//alert("Data :"+ID);
+	this.act.sort();
+	this.index++;	
+	//document.getElementById("save").disabled=false;
+	document.getElementById("save1").disabled=false;						
+}
+
+function setCancel(NO,ID){
+	//subtotal
+	var subtotal_html = document.getElementById("xmytotal");
+	var total_orig = document.getElementById("total_orig");
+	var total_asli = document.getElementById("total_asli"); //utk tampilan doang ga ikut perhitungan
+	var subtotal = parseFloat(restoreMoneyValueFloat(subtotal_html));
+	//alert(subtotal);
+	var hidden = document.getElementById("orig"+ID);
+
+	var frepay = document.getElementById("frepay").value;
+	var tot_frepay_html = document.getElementById("mydisc");
+	var tot_frepay = parseFloat(restoreMoneyValueFloat(tot_frepay_html));	
+	var disc = 0;
+	var total = 0;
+	
+	total_ori = parseFloat(total_orig.value);
+	total_ori -= parseFloat(restoreMoneyValueFloat(document.getElementById("text"+ID)));
+	total_orig.value = total_ori;
+	
+	disc = (total_ori * (frepay/100));
+	total = total_ori-disc;
+	
+	total_asli = formatMoney(total_ori);
+	disc = formatMoney(disc);
+	total = formatMoney(total);
+	
+	sub_frepay = parseFloat((restoreMoneyValueFloat(document.getElementById("text"+ID)) * frepay/100));
+	tot_frepay -= sub_frepay;
+	subtotal -= parseFloat(restoreMoneyValueFloat(document.getElementById("text"+ID)));
+	subtotal += sub_frepay;
+  
+	var tbl = document.getElementById("table");
+	var row = tbl.rows[NO];
+	var cel = row.cells[8];
+	cel.innerHTML=hidden.value;
+	
+	document.getElementById('total_asli').value = total_asli;	
+    tot_frepay_html.value = disc;
+    subtotal_html.value = total;
+
+	//adjustment
+	//var adj = parseFloat(restoreMoneyValueFloat(document.getElementById("mydisc")));
+	//subtotal -= adj;
+
+	//update subtotal
+	//subtotal_html.value = total;
+	//entryFormatMoneyFloat(subtotal_html);
+	//tot_frepay_html.value = disc;
+	//entryFormatMoneyFloat(tot_frepay_html);
+	//entryFormatMoneyFloat(total_asli);
+
+	if (subtotal<=0)
+	{
+		subtotal_html.value = 0;
+		//alert('yes : '+ subtotal);
+		document.getElementById("mydisc").value = 0;
+		document.getElementById("orig_disc").value = 0;
+		//alert('yes'+document.getElementById("mydisc").value);
+	}
+  
+	this.index--;
+	if(this.index==0){
+		//document.getElementById("save").disabled=true;
+		document.getElementById("save1").disabled=true;
+	}						
+
+}
+
+function do_adjust()
+{
+  var subtotal_html = document.getElementById("xmytotal");
+  var subtotal = parseFloat(restoreMoneyValueFloat(subtotal_html));
+  
+  var subtotal_disc_html = document.getElementById("mydisc");
+  var subtotal_disc = parseFloat(restoreMoneyValueFloat(subtotal_disc_html));
+  
+  var orig_disc_html = document.getElementById("orig_disc");
+  var orig_disc = parseFloat(restoreMoneyValueFloat(orig_disc_html));
+  
+  var subtotal_more_html = document.getElementById("mymore");
+  var subtotal_more = parseFloat(restoreMoneyValueFloat(subtotal_more_html));
+  
+  var total_orig_html = document.getElementById("total_orig");
+  var total_orig = parseFloat(restoreMoneyValueFloat(total_orig_html));
+  
+  var total_asli =0;
+
+  //alert(total_orig);
+  
+  if(subtotal_disc > (subtotal + orig_disc))
+  {
+		subtotal_disc = 0;
+		subtotal_disc_html.value = 0;
+  }
+  
+  // subtotal = parseFloat(total_orig) - (parseFloat(subtotal_disc));
+  subtotal = parseFloat(total_orig) - (parseFloat(subtotal_disc)) + parseFloat(subtotal_more);
+   
+  subtotal_html.value = subtotal;
+  entryFormatMoneyFloat(subtotal_html);
+
+  orig_disc_html.value = subtotal_disc;
+  entryFormatMoneyFloat(orig_disc_html);
+
+  subtotal_more_html.value = subtotal_more;
+  entryFormatMoneyFloat(subtotal_more_html);
+
+}
+
+function do_settle(obj,hobj)
+{
+  var subtotal_html = document.getElementById("xmytotal");
+  var subtotal = parseFloat(restoreMoneyValueFloat(subtotal_html));
+  //alert('1:'+subtotal);
+  var myval = parseFloat(restoreMoneyValueFloat(obj));
+  //alert('2:'+myval);
+  var oldval = parseFloat(restoreMoneyValueFloat(hobj));
+
+  //hitung
+  subtotal = subtotal - oldval + myval;
+  //samakan
+  hobj.value = obj.value;
+  //alert(subtotal);
+  
+  subtotal_html.value = subtotal;
+  entryFormatMoneyFloat(subtotal_html);
+}
+
+
+
+function saveAction(){
+	var str="";
+	var i=0,k=0;
+	var now=-1;
+    //cek, discount tdk boleh > pay
+  var tot_val = parseFloat(restoreMoneyValueFloat(document.getElementById("xmytotal")));
+  if ( tot_val+'' == 'NaN')
+  {
+    tot_val = -1;
+  }
+
+  var tot_disc = parseFloat(restoreMoneyValueFloat(document.getElementById("mydisc")));
+  if ( tot_disc+'' == 'NaN')
+  {
+    tot_disc = -1;
+  }
+  
+    if (tot_val < tot_disc)
+    {
+      alert('Discount cannot bigger then total settlement');
+      return false;
+    }
+	var name=confirm("Are you sure want to update this payment ")
+	if (name==true)
+  	{					
+		//alert(this.act.length);
+		//alert(this.act[i]); 
+		/// mulai error
+		var ref=document.getElementById("reference");
+		var des=document.getElementById("description");
+		var ac=document.getElementById("ac");
+		var cc_type=document.getElementById("cc_type");
+		var cc_type_real=document.getElementById("cc_type_real");
+		var mytgl=document.getElementById("tgl").value;
+    
+		if(!checkBlank(ref) || !checkBlank(ac) || !checkBlank(cc_type) || !checkBlank(cc_type_real)) return false;										
+    
+		for(;i<this.act.length;i++){
+			var check=document.getElementById("cek"+this.act[i]).checked;
+			//alert("CHECK : "+check);
+			//if(check && now!=this.act[i]){
+			if(check){
+				var data=document.getElementById("text"+act[i]).value;
+				//alert("Data save :"+data);
+				if(k==0)str="value"+this.act[i]+"="+data;
+				else str+="&value"+this.act[i]+"="+data;
+				now=this.act[i];
+				k++;
+			}
+		}
+	    str += '&mydisc=' + document.getElementById("mydisc").value;
+	    str += '&mymore=' + document.getElementById("mymore").value;
+	    str += '&mytotal=' + document.getElementById("xmytotal").value;
+	    str += '&tgl=' + mytgl;
+		
+		// close error
+		//alert("STR :"+str);
+		//return false;
+
+		location.assign("?mod=cc_process&cmd=cc_payment_list&act=edit&cc_type={CC_TYPE}&cc_type_real="+cc_type_real.value+"&ac={AC}&reference="+ref.value+"&description="+des.value+"&btch={BTCH}&chsr={CHSR}&d={D}&m={M}&y={Y}&d2={D2}&m2={M2}&y2={Y2}&{SID}&is_sett={IS_SETT}&"+str);
+	}else{
+			location.assign("?mod=cc_process&cmd=cc_payment_list&cc_type={CC_TYPE}&cc_type_real={CC_TYPE_REAL}&ac={AC}&reference={REFERENCE}&description={DESCRIPTION}&btch={BTCH}&chsr={CHSR}&d={D}&m={M}&y={Y}&d2={D2}&m2={M2}&y2={Y2}&{SID}");
+	}
+}
+
+function cancelAction(){
+	location.assign("?mod=cc_process&cmd=cc_payment_list&cc_type={CC_TYPE}&ac={AC}&reference={REFERENCE}&description={DESCRIPTION}&btch={BTCH}&chsr={CHSR}&d={D}&m={M}&y={Y}&d2={D2}&m2={M2}&y2={Y2}&{SID}");
+}
+
+</script>
+
+<div class="general-container">
+
+	<form class="forms" method="POST" action="?mod=cc_process&cmd=cc_payment_list&{SID}" name="frm" id="frm" />
+		<header>Filter</header>
+
+		<div class="padding-10 form-bg">
+			<fieldset class="trd">
+				<div>
+					<label class="float-fix">{Perioda_Tanggal}</label>
+					<span class="float fas fa-calendar-alt prepend"></span>
+					<select name="d" class="float" style="width: 6%">{DAYS}</select>
+					<select name="m" class="float" style="width: 12%">{MONTHS}</select>
+					<select name="y" class="float" style="width: 8%">{YEARS}</select>
+					<span class="float fas fa-clock prepend"></span>
+					<select name="h" class="float" style="width: 7%;">{HOURS}</select>
+					<select name="mn" class="float" style="width: 7%;">{MINUTE}</select>	
+					<span class="float" style="width: 2%; text-align: center; margin: 2px 0; padding: 6px;">-</span>
+					<span class="float fas fa-calendar-alt prepend"></span>
+					<select name="d2" class="float" style="width: 6%">{DAYS2}</select>
+					<select name="m2" class="float" style="width: 12%">{MONTHS2}</select>
+					<select name="y2" class="float" style="width: 8%">{YEARS2}</select>
+					<span class="float fas fa-clock prepend"></span>
+					<select name="h2" class="float" style="width: 7%;">{HOURS2}</select>
+					<select name="mn2" class="float" style="width: 7%;">{MINUTE2}</select>
+				</div>
+			</fieldset>
+			<fieldset class="fth">
+				<div>
+					<label>{CC_Number}</label>
+					<input type="text" name="ccnumber" id="ccnumber" value="">
+				</div>
+			</fieldset>
+
+			<fieldset class="fot">
+				<div>
+					<label>{Batch_No}</label>
+					<input type="text" name="btch" value="{BTCH}"  size="5" />
+				</div>
+			</fieldset>
+			<fieldset class="fot">
+				<div>
+					<label>Auth No.</label>
+					<input type="text" name="auth" value="{AUTH}"  size="5" />
+				</div>
+			</fieldset>
+			<style>#cardtype select { float: left; width: 20%; }#cardtype select:nth-child(2) { float: left; width: 80%; }</style>
+			<fieldset style="width: 40%;">
+				<div id="cardtype">
+					<label class="float-fix">{CC_Type}</label>
+					{VCC_TYPE}{VTYPE_CC}
+				</div>
+			</fieldset>
+
+			<fieldset class="fot">
+				<div>
+					<label>{CC_Settled}</label>
+					<span>
+						<input type="radio" id="is_sett" name="is_sett" value="t" {CHKIN} /> Sudah
+						<input name="is_sett" id="is_sett" type="radio" value="f" {CHKOUT} /> Belum 
+						<input type="radio" id="is_sett" name="is_sett" value="" {CHKALL} /> All
+					</span>
+				</div>
+			</fieldset>
+		</div>	
+		<footer>
+			<input type="hidden" name="dolist" value="" />
+			<div class="left"><input class="btn btn-default" type="submit"  value="Simpan Ke Excel" onClick="frm.action='?mod=cc_process_nomenu&cmd=cc_payment_list';frm.dolist.value='excel';"></div>
+			<input class="btn btn-primary" type="submit"  value="Cari" onClick="frm.action='?mod=cc_process&cmd=cc_payment_list';frm.dolist.value='yes';">
+	        
+		</footer>
+	<header style="border-top: 1px solid #ccc;">Data Kartu</header>
+	<table width="100%" id="table" class="typ1 noborder">
+	    	<thead align="center"> 
+	    	<tr>
+		      	<th align="center" valign="middle">{Paid}<br><INPUT TYPE="checkbox" NAME="" id="cek_all" onclick="javascript:checkAllAction(this)"></th>
+		      	<th align="center" valign="middle">No Registrasi</th>
+	            <th align="center" valign="middle">Nama Pasien</th>
+	            <th align="center" valign="middle">{Card_No.}</th>
+		      	<th align="center" valign="middle">{Payment_Date}</th>
+		      	<th align="center" valign="middle">{Batch_No}</th>
+		      	<th align="center" valign="middle">{Auth_No}</th>
+		      	<!-- th align="center" valign="middle">{Receipt_Type}</th !-->
+		      	<th align="center" valign="middle">{Receipt_No}</th>
+		      	<th align="center" valign="middle">{Card_Amount}</th>	
+		      	<th align="center" valign="middle">{Amt_Paid}</th>
+		      	<!-- <th align="center" valign="middle">ADJUSTMENT</th> -->
+		      	<th align="center" valign="middle"> {Outstanding Amount}</th>	      	
+		</tr>	      	
+		</thead>	    
+	    	<!-- BEGIN DYNAMIC BLOCK: row -->
+	    	<tr > 
+	      		<td align="center">
+	      			<INPUT TYPE="checkbox" NAME="" id="cek{ID}" onclick="javascript:checkAction({NO},{ID})" {DISABLE}>
+					<input type="hidden" name="no_urut[{NO}]" id="no_urut[{NO}]" value="{ID}" />
+					<input type="hidden" name="cek_disb[{NO}]" id="cek_disb[{NO}]" value="{CEK}" />
+		      	</td>
+	            <td align="left">{VNOREG}</td>
+	            <td align="left">{VNAPAS}</td>
+	      		<td align="left">&nbsp;{VCARDNO}</td>
+	      		<td align="center">{VPAYMENT_DATE}</td>
+	      		<td align="center">{VBATCH_NO}</td>
+	      		<td align="center">{VAUTH_NO}</td>
+	      		<!-- td align="center">{VRECEIPT_TYPE}</td !-->
+	      		<td align="right">{VRECEIPT_NO}&nbsp;</td>      
+	      		<td align="right">{VCARD_AMOUNT}</td>
+	      		<td align="right">{VAMT_PAID}</td>
+	          <!--
+	      		<td align="right">{VAMOUNT_ADJUST}</td>
+	          -->
+	      		<td align="right" >{VAMOUNT}</td>
+	      		<input type="hidden" name="orig{ID}" id="orig{ID}" value="{VAMOUNT}" />            		
+	      		<input type="hidden" name="idi{NO}" id="idi{NO}" value="{ID}" />
+	    	</tr>
+	    	<!-- END DYNAMIC BLOCK: row -->    
+
+	     	<tr > 
+	      		<td align="right" COLSPAN="10"><b>TOTAL SELECTED</b></td>
+	      		<td align="right"><input type="text" name="total_asli" id="total_asli" readonly="readonly" value="0" style="text-align: right;" /></td>
+	    	</tr>     
+	    	<tr>
+				<td align="right"  COLSPAN="10"><b>TOTAL BIAYA ADM</b></td>
+	      		<td align="right" >
+					<b>Rp.</b><input  type="text" name="mydisc" id="mydisc" value="0" onkeyup="entryFormatMoneyFloat(this);do_adjust();" style="text-align: right;" />				
+					<input type="hidden" name="orig_disc" id="orig_disc" value="0">
+					<input type="hidden" name="frepay" id="frepay" value="{FREPAY}">
+				</td>
+	    	</tr>
+	    	<tr>
+					<td align="right"  COLSPAN="10"><b>TOTAL BIAYA LAIN-LAIN</b></td>
+					<td align="right" >
+						<b>Rp.</b><input  type="text" name="mymore" id="mymore" value="0" onkeyup="entryFormatMoneyFloat(this);do_adjust();" style="text-align: right;" />
+						<input type="hidden" name="orig_more" id="orig_more" value="0">
+					</td>
+	    	</tr>
+				<tr> 
+	      		<td align="right" COLSPAN="10"><b>TOTAL</b></td>
+	      		<td align="right">
+					<input  type="text" name="xmytotal" id="xmytotal" value="0" readonly style="text-align: right;" />
+					<input type="hidden" name="total_orig" id="total_orig" value="0"/>
+				</td>
+	    	</tr> 
+	</table>
+
+	<div id="data" >	
+		<header>Data Input</header>
+		<div class="padding-10 form-bg">
+			<fieldset class="sxt">
+				<div>
+					<label class="float-fix">Date</label>
+					<input class="float" style="width: 80%;" type="text" id="tgl" name="tgl"  value="{TGL}" readonly>
+					<span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl', 'dd-mm-y')"></span>
+				</div>
+			</fieldset>
+			<fieldset class="sxt">
+				<div>
+					<label>{Reference}</label>
+					<input type="text" id="reference" name="reference"  value="{VREFERENCE}">
+				</div>
+			</fieldset>
+			<fieldset class="thd">
+				<div>
+					<label>{CC_Type_REAL}</label>
+					{VCC_TYPE_REAL}
+				</div>
+			</fieldset>
+			<fieldset class="thd">
+				<div>
+					<label>{Description}</label>
+					<input size="100" type="text" id="description" name="description"  value="{VDESCRIPTION}">
+				</div>
+			</fieldset>
+		</div>
+	</div>
+	<footer>
+		<input class="btn btn-primary" type="button"  disabled id="save1" name="save1" value="{Proses}" onclick="javascript:saveAction()" >
+	</footer>
+</form>
+
+</div>
+<!-- /form !-->
+<!-- end cc_payment_list.html --> 

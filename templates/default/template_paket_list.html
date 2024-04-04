@@ -1,0 +1,55 @@
+<!-- start template_paket_list.html --> 
+<div class="general-container">
+
+
+    <form action="?mod=template_paket&{SID}" method="POST" name="frm" id="frm" class="forms">
+        <header>{TEMPLATE_PAKET}</header>	
+        <div class="padding-10 form-bg">
+            <fieldset class="hlf">
+                <div>
+                    <label>{Judul Resep}</label>
+                    <input name="judul" type="text" id="judul" value="{VJUDUL}" size="55" >
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label>{Deskripsi}</label>
+                    <input name="deskripsi" type="text" id="deskripsi" value="{VDESKRIPSI}" size="55" >
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <div class="left">
+                <input class="btn btn-default" type="button" name="bAdd" value="{Tambah}" onclick="window.location.replace('?mod=template_paket&cmd=add_rev&from=add&{SID}');"/>
+            </div>
+            <input class="btn btn-primary" type="submit" name="Submit"  value="{Cari}" />
+        </footer>
+    </form>
+
+    <table width="100%" class="typ1 strp">
+    	<thead>
+      <tr align="center">
+        <th style="width: 8%;">Tipe Template</th>
+        <th width="8%">{Judul}</th>
+        <th width="18%">{Deskripsi}</th>
+        <th>{TEMPLATE_PAKET}</th>
+        <th colspan="2">{Fungsi}</th>
+    	</tr>
+    	</thead>
+      <!-- BEGIN DYNAMIC BLOCK: row -->
+      <tr>
+        <td>{VTIPE}</td>
+        <td  height="23" align="center">{VTITLE}</td>
+        <td >{VDESC}</td>
+        <td ><strong>{VISI}</strong></td>
+        <td width="5%" align="center">
+       	<input name="pilihan{TPID}" type="hidden" id="pilihan{TPID}" value="{VISI_PILIH}" />
+        <input class="btn btn-small btn-default" type="button" title="{Rubah Data Paket}" name="bEdit" value="{Ubah}"  onclick="window.location.replace('?mod=template_paket&cmd=add_rev&from=edit&tpid={TPID}&{SID}');" /></td>
+        <td width="5%" align="center">
+        <input class="btn btn-small btn-default" type="button" title="{Hapus Data Paket}" name="bDel" value="{Hapus}"  onclick="if(window.confirm('{Hapus Template Paket} ?')){window.location.replace('?mod=template_paket&cmd=delete_template_rev&act=hapus&tpid={TPID}&{SID}');}else{return false;}" />		</td>
+      </tr>
+      <!-- END DYNAMIC BLOCK: row -->
+    </table>
+
+</div>
+<!-- end template_paket_list.html -->

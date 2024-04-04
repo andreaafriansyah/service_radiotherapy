@@ -1,0 +1,68 @@
+<!-- start add_kunjungan_dokter -->
+<script language="JavaScript">
+
+function chkform_addform(frm)
+{
+	if ((!checkBlank(frm.diagnosa))||(!checkBlank(frm.tanggal))||(!checkBlank(frm.waktu))) return false;
+	return true;
+}
+</script>
+<table width="100%"   >
+    <tr > 
+      <td width="158">{NO_REG}</td>
+      <td width="117">{VNO_REG}</td>
+      <td colspan="2" rowspan="4" align="center">{TITLE}</td>
+    </tr>
+    <tr > 
+      <td>{NAME_PATIENT}</td>
+      <td>{VNAME_PATIENT}</td>
+    </tr>
+    <tr > 
+      <td>{NO_RM}</td>
+      <td>{VNO_RM}</td>
+		</tr>		
+		<form action="?mod=act_add_diagnosa&regpid={REGPID}&pid={PID}" method="post" ENCTYPE="multipart/form-data" onSubmit="return chkform_addform(this)">
+		<tr > 
+      <td>{DEPARTMENT}</td>
+			<td><select name="did" >
+<!-- BEGIN DYNAMIC BLOCK: row1 -->
+					<option value="{DID}">{NM_DEPARTMENT}</option>
+<!-- END DYNAMIC BLOCK: row1 -->
+			</select></td>
+    </tr>
+		<tr > 
+      <td>{KELAS}</td>
+			<td>{VKELAS}</td>
+    </tr>
+		<tr > 
+      <td>{DOKTER}</td>
+			<td><select name="id_dokter" >
+<!-- BEGIN DYNAMIC BLOCK: row2 -->					
+			<option value="{PID_DOC}">Dr. {NAME_DOKTER}</option>
+<!-- END DYNAMIC BLOCK: row2 -->
+			</select></td>
+    </tr>
+    <tr > 
+      <td colspan="4"><hr></td>
+    </tr>
+	  <tr bgcolor="677E88"> 
+      <td align="center"><font color="#FFFFFF">{TANGGAL} </font></td>
+      <td align="center"><font color="#FFFFFF">{WAKTU}</font></td>
+      <td width="329" align="center"><font color="#FFFFFF">{CATATAN}</font></td>	  
+    </tr>
+    <tr align="center" bgcolor="#DEE0E0"> 			
+      <td align="center"> 
+        <input name="tanggal" value="{DATENOW}" type="text"  size="20">
+        </td>
+      <td align="center"> 
+        <input name="waktu" value="{TIMENOW}" type="text"  size="10">
+        </td>
+      <td align="center"><textarea name="diagnosa"  cols="60" rows="10"></textarea></td>	  
+    </tr>
+		<tr align="center">
+			<td colspan="4" ><br> <input type="submit" name="Submit"   value="{SAVE}"> 
+        <input type="button" name="batal" value="{BATAL}"  onClick="window.close();"> </td>
+		</tr>
+</form>
+</table>
+<!-- end add_kunjungan_dokter -->

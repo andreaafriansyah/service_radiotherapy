@@ -1,0 +1,43 @@
+<!--start - support_contact_add.html-->
+
+<h1>{TITLE}</h1>
+
+<form name="frm" action="?mod=input_extra_app_noheader&cmd=support_contact_act&scid={SCID}&{SID}" method="post">
+<table width="100%">
+    <tr>
+        <td class="label">{Nama}</td>
+        <td>{CMBNAMA}</td>
+    </tr>    
+    <tr>
+        <td class="label">{Phone}</td>
+        <td><input type="text" name="phone" value="{VPHONE}" /></td>
+    </tr>    
+    <tr>
+        <td class="label">Email</td>
+        <td><input type="text" name="email" value="{VEMAIL}" /></td>
+    </tr>    
+    <tr>
+        <td class="label">{Bagian}</td>
+        <td>{CMBBAGIAN}</td>
+    </tr>    
+    <tr>
+        <td class="label">{Notification}</td>
+        <td valign="middle">
+        <label><input name="is_notif_it" type="checkbox" value="true" {CHKIT} /> IT</label> &nbsp;&nbsp;&nbsp;
+        <label><input name="is_notif_ss" type="checkbox" value="true" {CHKSS} /> SS</label> &nbsp;&nbsp;&nbsp;
+        <label><input name="is_notif_driver" type="checkbox" value="true" {CHKDRIVER} /> Driver</label> 
+        </td>
+    </tr>     
+    <tr>
+        <td class="label">Active</td>
+        <td valign="middle">
+        <label><input name="is_active" type="radio" value="true" {CHKACTIVE} /> Yes</label> &nbsp;&nbsp;&nbsp;
+        <label><input name="is_active" type="radio" value="false" {CHKNOTACTIVE} /> No</label>
+        </td>
+    </tr>    
+</table>
+<input name="{Simpan}" type="submit" value="{Simpan}" />
+<input name="{Tutup}" type="button" value="{Tutup}" onclick="window.close();" />
+</form>
+
+<!--end - support_contact_add.html-->

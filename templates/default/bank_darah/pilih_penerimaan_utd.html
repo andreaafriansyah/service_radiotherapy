@@ -1,0 +1,142 @@
+<!-- START: bank_darah/pilih_penerimaan_utd.html -->
+<script type="text/javascript">
+    function checkAll ()
+    {        
+        // var liid = document.getElementsByName('liid[]');
+        var kode_brg = document.getElementsByName('kode_brg[]');
+        var all      = document.getElementById('all').checked;
+        var cekList  = document.getElementsByName('cek[]');        
+
+        for (var i = 0; i < kode_brg.length; i++)
+            cekList[i].checked = all ? true : false;
+    }
+
+    function prosesInput ()
+    {
+         
+        var kode_terima     = document.getElementsByName('kode_terima[]');
+        var kode_brg        = document.getElementsByName('kode_brg[]');
+        var nama_brg        = document.getElementsByName('nama_brg[]');
+        var jenis_darah     = document.getElementsByName('jenis_darah[]');
+        var tgl_aftap       = document.getElementsByName('tgl_aftap[]');
+        var tgl_exp         = document.getElementsByName('tgl_exp[]');
+        var no_kantong      = document.getElementsByName('no_kantong[]');
+        var harga           = document.getElementsByName('harga[]');
+        var no              = document.getElementsByName('no[]');
+        var cek             = document.getElementsByName('cek[]');       
+        var all             = document.getElementsByName('all[]'); 
+        // var no_kantong_list = window.opener.document.getElementsByName('no_kantong[]');
+
+        // for(var j=0;j<no_kantong_list.length;j++) {
+        //     if((no_kantong==no_kantong_list[j].value)) {
+        //         alert('sudah ada di list !');
+        //         return false;
+        //     }        
+        // }
+
+        for (var i = 0; i < nama_brg.length; i++)
+        {
+            if (cek[i].checked)
+            {                
+                window.opener.addItem(kode_brg[i].value, nama_brg[i].value,jenis_darah[i].value, no_kantong[i].value, tgl_aftap[i].value, tgl_exp[i].value,harga[i].value,no[i].value,kode_terima[i].value);
+
+                // cek[i].checked = false;                
+            }
+        }
+        
+        // window.close();
+
+    }
+</script>
+
+<form name="frm" id="frm" method="POST" action="?mod=bank_darah_noheader&cmd=pilih_penerimaan_utd" class="forms">
+
+    <header>
+        <div class="search-toggle"></div>
+
+        {Title}
+    </header>
+
+    <div class="form-bg padding-10">
+        <fieldset class="fth">
+            <div>
+                <label>Nomor Faktur</label>
+                <input type="text" name="no_faktur" id="no_faktur" value="{VNO_FAKTUR}" />
+            </div>
+        </fieldset>
+        <fieldset class="fth">
+            <div>
+                <label>Nomor Kantong</label>
+                <input type="text" name="no_kantong" id="no_kantong" value="{VNO_KANTONG}" />
+            </div>
+        </fieldset>
+    </div>
+
+    <footer>
+        <input class="btn btn-primary" type="submit" name="btn_search" id="btn_search" value="{CARI}" />
+    </footer>
+</form> 
+
+<table width="100%" class="typ2 strp">
+    <tfoot>
+        <tr>
+            <td class="paging">
+                <div style="float: left;">{PREVNEXT}</div>
+                <div style="float: right;">
+                    <input class="btn btn-default" type="button" name="close" id="close" value="{Tutup}" onclick="window.close();" />
+                    <input class="btn btn-default" type="button" name="proses" id="proses" value="Input" onclick="prosesInput();" />
+                </div>
+            </td>
+        </tr>
+    </tfoot>
+</table>
+
+<table width="100%" class="typ2 strp">
+    <thead>
+    	<tr>
+            <th width="3%" style="text-align: center;">No</th>
+    		<th width="30%" style="text-align: center;">{Nama Item}</th>
+    		<th style="text-align: center;">Jenis Darah</th>
+            <th style="text-align: center;">{{No Kantong}}</th>
+            <th style="text-align: center;">Tgl Aftap</th>
+            <th><input type="checkbox" name="all" id="all" onclick="checkAll();" /></th>
+        </tr>
+    </thead>
+    <tbody>
+    	<!-- BEGIN DYNAMIC BLOCK: row -->
+        <tr>
+    		<td>{VNO}</td>
+            <td>{VITEM}</td>
+            <td>{VJENIS_DARAH}</td>
+    		<td style="text-align: center;">{VNO_KANTONG}</td>		
+            <td style="text-align: center;">{VTGL_AFTAP}</td>
+            <td align="center">
+                <input type="hidden" name="kode_terima[]" id="kode_terima[{VID}]" value="{VKODE_TERIMA}" />
+                <input type="hidden" name="jenis_darah[]" id="jenis_darah[{VID}]" value="{VJENIS_DARAH}" />
+                <input type="hidden" name="kode_brg[]" id="kode_brg[{VID}]" value="{VKODE_BRG}" />
+                <input type="hidden" name="nama_brg[]" value="{VITEM}" />            
+                <input type="hidden" name="no_kantong[]" id="no_kantong[{VID}]" value="{VNO_KANTONG}" />
+                <input type="hidden" name="tgl_aftap[]" id="tgl_aftap[{VID}]" value="{VTGL_AFTAP}" />
+                <input type="hidden" name="tgl_exp[]" id="tgl_exp[{VID}]" value="{VTGL_EXP}" />
+                <input type="hidden" name="harga[]" id="harga[{VID}]" value="{VHARGA}" />
+                <input type="hidden" name="vid" id="vid" value="{VID}" />
+                <input type="hidden" name="no[]" id="no[{VID}]" value="{VNO}" />
+                <input type="checkbox" class="buttons" name="cek[]" id="cek[]"  />
+            </td>
+        </tr>
+    	<!-- END DYNAMIC BLOCK: row -->
+    </tbody>
+    <tfoot>
+        <tr>
+            <td colspan="6" class="paging">
+            <div style="float: left;">{PREVNEXT}</div>
+            <div style="float: right;">
+                <input class="btn btn-default" type="button" name="close" id="close" value="{Tutup}" onclick="window.close();" />
+                <input class="btn btn-default" type="button" name="proses" id="proses" value="Input" onclick="prosesInput();" />
+            </div>
+            </td>
+        </tr>  
+    </tfoot>
+</table>
+
+<!-- END: bank_darah/pilih_penerimaan_utd.html -->

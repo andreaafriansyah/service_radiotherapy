@@ -1,0 +1,72 @@
+<!-- start report_it_complain_list.html -->
+<table width="100%"    >
+<form method="POST" action="?mod=masterdata_admin_report&cmd=report_it_complain" name="frm" id="frm">
+		<tr align="left" valign="middle"> 
+			<td height="25" colspan="4" ><img src="images/icon/show-calendar.gif" width="26" height="22" align="absmiddle">{REPORT_IT_COMPLAIN}</td>
+		</tr>
+		
+		<tr> 
+      			<td align="left" valign="middle">&nbsp;{PERIODA} </td>
+		  <td colspan="3" align="left" valign="middle" > 
+			<select name="d" >{D}
+        </select>
+        / 
+        <select name="m" >{M}
+        </select>
+        / 
+        <select name="y" >{Y}
+        </select> &nbsp; - &nbsp; <select name="d2" >{D2}
+        </select>
+        / 
+        <select name="m2" >{M2}
+        </select>
+        / 
+      <select name="y2" >{Y2}
+        </select></td>
+		</tr>
+		<tr>
+		  <td align="left" valign="middle">&nbsp;{Pilihan}</td>
+		  <td colspan="3" align="left" valign="middle" >{VPILIHAN}</td>
+  		</tr>
+		<tr align="center" valign="bottom"> 
+		  <td height="30" colspan="4"> <input type="submit"  value="{Tampil}" onClick="frm.dolist.value='yes';"></td>
+		</tr>		
+</form>
+</table>	
+<br />
+<table width="100%"     >
+    	<tr>
+	      	<td width="3%" align="center" valign="middle" >No.</td>
+	      	<td width="10%" align="center" valign="middle" >{TANGGAL}</td>
+	      	<td width="10%" align="center" valign="middle" >{USER}</td>
+	      	<td width="14%" align="center" valign="middle" >{COMPLAIN}</td>
+            <td width="14%" align="center" valign="middle" >{ITEM}</td>
+	      	<td width="8%" align="center" valign="middle" >{LOCATION}</td>
+	      	<td width="11%" align="center" valign="middle" >{TYPE}</td>
+	      	<td width="15%" align="center" valign="middle" >{RESPONSE}</td>
+	      	<td width="5%" align="center" valign="middle" >{FINISH}</td>
+	      	<td width="10%" align="center" valign="middle" >{FINISH_DATE}</td>
+  </tr>	      	
+		    
+    	<!-- BEGIN DYNAMIC BLOCK: row -->
+    	<tr > 
+      		<td align="center">{VNO}</td>
+      		<td align="left">&nbsp;{VTANGGAL}</td>
+      		<td align="center">{VUSER}</td>
+      		<td align="left">{VCOMPLAIN}</td>
+            <td align="left">{VITEM}</td>
+      		<td align="center">{VLOCATION}</td>
+      		<td align="left">{VTYPE}&nbsp;</td>                 		
+      		<td align="left">{VRESPONSE}&nbsp;</td>                 		
+      		<td align="left">{VFINISH}&nbsp;</td>                 		
+      		<td align="left">{VFINISH_DATE}&nbsp;</td>                 		
+    	</tr>
+    	<!-- END DYNAMIC BLOCK: row -->    
+</table>
+
+<br /><br />
+<div align="center">
+{SAVE_TO_EXCEL}
+</div>
+<br />
+<!-- end report_it_complain_list.html --> 

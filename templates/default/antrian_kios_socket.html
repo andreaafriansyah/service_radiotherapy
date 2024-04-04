@@ -1,0 +1,346 @@
+<!-- start : antrian_kios.html -->
+<style type="text/css">
+	.dropdown {
+      display: inline-block;
+      position: relative;
+    }
+
+    .dd-button {
+      display: inline-block;
+      border: 1px solid gray;
+      border-radius: 4px;
+      padding: 5px 50px 5px 10px;
+      background-color: #2F70A8;
+      color: white;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .dd-button:after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      right: 15px;
+      transform: translateY(-50%);
+      width: 0; 
+      height: 0; 
+      border-left: 5px solid transparent;
+      border-right: 5px solid transparent;
+      border-top: 5px solid white;
+    }
+
+    .dd-button:hover {
+      background-color: #3276B1;
+    }
+
+    .dd-input {
+      display: none;
+    }
+
+    .dd-menu {
+      position: absolute;
+      top: 100%;
+      padding: 0;
+      margin: 2px 0 0 0;
+      box-shadow: 0 0 6px 0 rgba(0,0,0,0.1);
+      background-color: #D8EDFF;
+      list-style-type: none;
+      z-index: 9999;
+    }
+
+    .dd-input + .dd-menu {
+      display: none;
+    } 
+
+    .dd-input:checked + .dd-menu {
+      display: block;
+    } 
+
+    .dd-menu li {
+      padding: 8px;
+      cursor: pointer;
+      white-space: nowrap;
+      text-align: left;
+    }
+
+    .dd-menu li:hover {
+      background-color: #f6f6f6;
+    }
+
+    .dd-menu li span {
+      display: block;
+      margin: -10px -20px;
+      padding: 10px 20px;
+    }
+
+    .dd-menu li.divider{
+      padding: 0;
+      border-bottom: 1px solid #cccccc;
+    }
+
+    tr[class^=detail_] { display: none; }
+
+    .nama-kios { line-height: 30px; font-size: 1.3em; font-weight: bolder; }
+
+    .mt6 { margin-top: 6px; }
+    .mtn4 { margin-top: -6px; }
+    table.tbl-kios { margin-bottom: 10px; }
+    tr[class^=tr-non-data-warning] { display: none; }
+    td.td-loket { padding-left: 4px; }
+    div.detail-loket { float: left; width: 30%; }
+    div.detail-loket a { padding: 0 6px; }
+    div[class^=div-loket-kosong] { display:none; }
+</style>
+
+<div class="general-container">
+
+	<form action="?mod=plasma_socket&cmd=kios_antrian&from={FROM}" method="POST" id="form-search-kios" name="form-search-kios" class="forms">
+      <header>
+          {{Form Pencarian Kios}}
+      </header>
+      <div class="padding-10 form-bg">
+          <fieldset class="thd">
+              <div>
+                  <label class="float-fix">{{Nama Kios}}</label>
+                  <input type="text" name="s-name" value="{SNAME}">
+              </div>
+          </fieldset>
+          <fieldset class="thd">
+              <div>
+              	<label class="float-fix">&nbsp;</label>
+          			<input type="submit" value="{{Cari Kios}}" class="btn btn-primary" name="search"/> &nbsp;
+          			<input type="button" value="{{Tambah Kios}}" class="btn btn-update"  onclick="addKios();" /> &nbsp; 
+              </div>
+          </fieldset>
+      </div>
+  </form>
+
+	<!-- BEGIN DYNAMIC BLOCK: kios -->
+	<table class="typ1 tbl-kios" width="100%">
+		<tr>
+			<td colspan="2" valign="middle">
+				<h2 class="nama-kios"><i class="fa fa-desktop"></i> &nbsp; {namakios}</h2>
+			</td>
+			<td align="right">
+				<label class="dropdown">
+					<div class="dd-button">{{Fungsi}}</div>
+					<input type="checkbox" class="dd-input" id="test">
+					<ul class="dd-menu">
+						<li>
+							<span onClick="showKios('{idkios}')" >
+								<i class="fa fa-eye" style="font-size: 14px; color: #00cc66; margin-right: 5px;"></i>
+								<b>{{Lihat Kios}}</b>
+							</span>
+						</li>
+						<li>
+							<span onClick="editKios('{idkios}'); return false;" >
+								<i class="fa fa-edit" style="font-size: 14px; color: #00cc66; margin-right: 5px;"></i>
+								<b>{{Ubah}}</b>
+							</span>
+						</li>
+						<li>
+							<span onClick="deleteKios('{idkios}'); return false;" >
+								<i class="fa fa-trash" style="font-size: 14px; color: #00cc66; margin-right: 5px;"></i>
+								<b>{{Hapus}}</b>
+							</span>
+						</li>
+						<li>
+							<span onClick="addTombol('{idkios}')" >
+								<i class="fa fa-plus" style="font-size: 14px; color: #00cc66; margin-right: 5px;"></i>
+								<b>{{Tambah Tombol}}</b>
+							</span>
+						</li>
+					</ul>
+				</label>
+			</td>
+		</tr>
+
+		<tr>
+			<th colspan="2"><h2>{{List Tombol}} <i class="fa fa-turn-down"></i></h2></th>
+		</tr>
+		
+		<!-- BEGIN DYNAMIC BLOCK: tombol -->
+		<tr>
+			<td colspan="3">
+				<table class="typ1" width="100%">
+					<tr class="tr-{kodetombol}">
+						<td width="1%">
+							<i class="fa fa-plus-circle mt6" id="show_{idtombol}" onclick="show_detail('{idtombol}')" style="font-size: 14px; color: #00cc66;"></i>
+							<i class="fa fa-minus-circle mt6" id="hide_{idtombol}" onclick="hide_detail('{idtombol}')" style="font-size: 14px; color: #ff1a1a;display: none;"></i>
+						</td>
+						<td><h3 class="mt6">{namatombol} [ {kodetombol} ]</h3></td>
+						<td align="right">
+							<input class="btn btn-default btn-small" type="button" name="btnhapus" value="{{Ubah}}" onclick="editTombol('{idtombol}')">
+							<input class="btn btn-default btn-small" type="button" name="btnhapus" value="{{Hapus}}" onclick="deleteTombol('{idtombol}')">
+						</td>
+					</tr>
+					<tr class="tr-non-data-warning-{kodetombol}">
+						<td colspan="3">{{Belum ada data tombol! Silakan tambah data tombol di tombol fungsi sebelah kanan}}</td>
+					</tr>
+					<!-- BEGIN DYNAMIC BLOCK: loket -->
+						<tr class="detail_{idtombol}">
+							<td>&nbsp;</td>
+							<td>
+								<div class="div-loket-{idloket}" data-id="{idtombol}">
+									<div class="detail-loket">
+										<i class="fa fa-level-up-alt" style="transform: rotate(90deg);"></i> &nbsp;
+										{namaloket}
+									</div>
+									<div class="detail-loket">
+										<i class="fa fa-volume-up"></i> &nbsp;
+										{suaraloket}
+									</div>
+									<div class="detail-loket">
+										<a href="#" title="{{Ubah}}" onclick="editLoket('{idloket}')"><i class="fa fa-edit text-warning"></i></a>
+										<a href="#" title="{{Hapus}}" onclick="deleteLoket('{idloket}')"><i class="fa fa-trash text-danger"></i></a>
+									</div>
+								</div>
+								<div class="div-loket-kosong-{idtombol}">{{Belum ada data loket, silakan tambahkan data loket}}</div>
+							</td>
+						</tr>
+					<!-- END DYNAMIC BLOCK: loket -->
+					<tr class="detail_{idtombol}">
+						<td colspan="3">
+							<input type="button" class="btn btn-small btn-primary" value="{{Tambah Loket}}" data-idkios="{idkios}" data-idtombol="{idtombol}" onclick="addLoket(this)">
+						</td>
+					</tr>
+				</table>
+			</td>
+		</tr>
+		<!-- END DYNAMIC BLOCK: tombol -->
+	</table>
+	<!-- END DYNAMIC BLOCK: kios -->
+</div>
+
+<script type="text/javascript">
+	function showKios(id)
+	{
+		popFullScreen2('?mod=ant_awal&cmd=ant_kiostombol&akid='+id)
+	}
+
+	function addKios()
+	{
+		NewWindow('?mod=ant_awal&cmd=kiosea&from={FROM}&{SID}','addkios',600,250,'yes');
+	}
+
+	function editKios(id)
+	{
+		NewWindow('?mod=ant_awal&cmd=kiosea&akid='+id+'&from={FROM}','editkios',600,250,'yes');
+	}
+
+	function deleteKios(id)
+	{
+		if ( confirm('Data kios, tombol dan loket akan dihapus, lanjutkan proses ?') ) {
+			$.post('?mod=ant_menu&cmd=kiosact&from={FROM}&akid='+id+'&new=1&act=3', {}, function(ret){
+				if ( ret == '4' ) {
+					alert('{{Tidak dapat menghapus tombol, karena sudah ada data antrian}}');
+					return false;
+				}else if ( ret == '3' ) {
+					alert('{{Gagal menghapus data loket}}');
+					return false;
+				} else if ( ret == '2' ) {
+					alert('{{Gagal menghapus data tombol}}');
+					return false;
+				} else if ( ret == '1' ) {
+					alert('{{Gagal menghapus data kios}}');
+					return false;
+				} else if ( ret == '0' ) {
+					alert('{{Proses hapus berhasil}}');
+					window.location.replace('?mod=plasma_socket&cmd=kios_antrian&from={FROM}')
+				}
+			})
+		}
+	}
+
+	function addTombol(id)
+	{
+		NewWindow('?mod=ant_awal&cmd=tombolea&akid='+id+'&from={FROM}','addkios',750,650,'yes');
+	}
+
+	function editTombol(id)
+	{
+		NewWindow('?mod=ant_awal&cmd=tombolea&atid='+id+'&from={FROM}','editkios',650,370,'yes');
+	}
+
+	function deleteTombol(id)
+	{
+		if ( confirm('Data tombol dan loket akan dihapus, lanjutkan proses ?') ) {
+			$.post('?mod=ant_menu&cmd=tombolact&from={FROM}&atid='+id+'&new=1&act=3', {}, function(ret){
+				if ( ret == '3' ) {
+					alert('{{Tidak dapat menghapus tombol, karena sudah ada data antrian}}');
+					return false;
+				} else if ( ret == '2' ) {
+					alert('{{Gagal menghapus data loket}}');
+					return false;
+				} else if ( ret == '1' ) {
+					alert('{{Gagal menghapus data tombol}}');
+					return false;
+				} else if ( ret == '0' ) {
+					alert('{{Proses hapus berhasil}}');
+					window.location.replace('?mod=plasma_socket&cmd=kios_antrian&from={FROM}')
+				}
+			})
+		}
+	}
+
+	function addLoket(el)
+	{
+		const idkios = $(el).data('idkios')
+		const idtombol = $(el).data('idtombol')
+
+		NewWindow('?mod=ant_awal&cmd=kiostombolea&akid='+idkios+'&atid='+idtombol+'&from={FROM}','editkios',850,370,'yes');
+	}
+
+	function editLoket(id)
+	{
+		NewWindow('?mod=ant_awal&cmd=kiostombolea&aktid='+id+'&from={FROM}','editkios',850,370,'yes');
+	}
+
+	function deleteLoket(id)
+	{
+		if ( confirm('Data loket akan dihapus, lanjutkan proses ?') ) {
+			$.post('?mod=ant_menu&cmd=kiostombolact&from={FROM}&aktid='+id+'&new=1&act=3', {}, function(ret){
+				if ( ret == '2' ) {
+					alert('{{Tidak dapat menghapus loket, karena sudah ada data antrian}}');
+					return false;
+				} else if ( ret == '1' ) {
+					alert('{{Gagal menghapus data loket}}');
+					return false;
+				} else if ( ret == '0' ) {
+					alert('{{Proses hapus berhasil}}');
+					window.location.replace('?mod=plasma_socket&cmd=kios_antrian&from={FROM}')
+				}
+			})
+		}
+	}
+
+	function show_detail(id)
+	{
+		$("#show_"+id).hide();
+		$("#hide_"+id).show();
+		$(".detail_"+id).show();
+	}
+
+	function hide_detail(id)
+	{
+		$("#show_"+id).show();
+		$("#hide_"+id).hide();
+		$(".detail_"+id).hide();
+	}
+
+	$(document).ready(function(){
+		const $nonTombol = $('tr.tr-non-tombol')
+		if ( $nonTombol.length > 0 ) {
+			$nonTombol.remove()
+			$('tr.tr-non-data-warning-non-tombol').show()
+		}
+
+		const $nonLoket = $('div.div-loket-non-loket')
+		$.each($nonLoket,function(k, t){
+			const id = $(t).data('id')
+			$(t).remove()
+			$('div.div-loket-kosong-'+id).show()
+		})
+	})
+</script>
+<!-- end : antrian_kios.html -->

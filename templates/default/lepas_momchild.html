@@ -1,0 +1,64 @@
+<!-- start lepas_momchild.html -->
+<script type="text/javascript">
+        function get_bayi()
+        {
+                NewWindow('?mod=rekam_medis_pop&cmd=get_list_bayi','','700','400','yes');
+        }
+
+        function cek_nilai()
+        {
+                if(document.getElementById('pid_bayi').value == '')
+                {
+                        alert('Pilih Bayi Terlebih Dahulu');
+                        return false;
+                }
+                else
+                {
+                        var nama_ibu = document.getElementById('nama_ibu').innerHTML;
+                        var nama_bayi = document.getElementById('nama_bayi').innerHTML;
+                        if(confirm('Apakah anda yakin akan melepas relasi ibu '+nama_ibu+' dan bayi '+nama_bayi+' ?'))
+                        {
+                                document.getElementById('act').value = 1;
+                                return true;
+                        }
+                        return false;
+                }
+
+        }
+</script>
+<div class="general-container">
+        <center>{MSG}<form method='post' action='?mod=rekam_medis&cmd=lepas_momchild' style='width:550px;' name='frm' id='frm' class="forms">
+                <header>
+                <div class="search-toggle"></div>
+                Lepas Relasi Ibu & Bayi (Per Pasien)
+                </header>
+		<input type='hidden' name='act' id='act' value='0'/>
+                <div class="form-bg padding-10">
+                        <fieldset class="thd">
+                            <div>
+                                <label>Pilih Bayi</label>
+                                <input type='text' name='pid_bayi' id='pid_bayi' readonly />
+                                <input type='button' value='Cari Bayi' onclick='get_bayi();' class="btn btn-primary btn-small" />
+                            </div>
+                        </fieldset>
+                        <fieldset class="thd">
+                            <div>
+                                <label>Nama Bayi</label>
+                                <span id="nama_bayi"></span>
+                            </div>
+                        </fieldset>
+                        <fieldset class="thd">
+                            <div>
+                                <label>RM / Nama Ibu</label>
+                                <span id="nama_ibu"></span>
+                                <input type='hidden' name='pid_ibu' id='pid_ibu'/>
+                                <input type='hidden' name='mcidnya' id='mcidnya'/>
+                            </div>
+                        </fieldset>
+                </div>
+                <footer>
+                        <input class="btn btn-primary" type="submit" name="Submit" value="Lepas Relasi" onclick="return cek_nilai();" />
+                </footer>
+        </form>
+</div>
+<!-- end lepas_momchild.html -->

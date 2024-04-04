@@ -1,0 +1,84 @@
+<!-- start family_food_add.html -->
+<script language="JavaScript">
+function go_cari()
+{
+	obj = GetObjectByName('keyword')
+	pop_url = "?mod=konsul_gizi_noheader&cmd=makanan_list";
+	pop_url += "&keyw=" + obj.value;
+	pop_url += "&{SID}";
+	NewWindow(pop_url,'list_menu',800,600,'yes');
+}
+function go_dok()
+{
+	obj = GetObjectByName('keydok')
+	pop_url = "?mod=konsul_gizi_noheader&cmd=dokper_list";
+	pop_url += "&keydok=" + obj.value;
+	pop_url += "&{SID}";
+	NewWindow(pop_url,'list_dokper',400,500,'yes');
+}
+function go_insert()
+{
+	var salah = 0;	
+	if(!checkBlank(frm.keyword)) return false;
+	if(!checkBlankAndNumber(frm.tmp_jml)) return false;
+	return true;
+}
+function test()
+{
+	alert();
+}
+</script>
+<form name="frm" id="frm" method="post" action="?mod=konsul_gizi&cmd=act_family_food_add&regpid={VREGPID}&{SID}" onSubmit="return go_insert();">
+        <table width="70%"    >
+          <tr> 
+            <td colspan="3" align="center" >{Tambah_Menu/Makanan}</td>
+          </tr>          
+          <tr> 
+            <td width="38%" align="right">{Menu}&nbsp;&nbsp;</td>
+            <td width="2%" align="center">:</td>
+            <td width="60%"> 
+              <input name="keyword" type="text"  id="keyword" readonly="">
+              <input type="button" name="Button" value=" . . . "  onClick="go_cari();">
+              <input name="tmp_mid" type="hidden" id="tmp_mid">            </td>
+          </tr>
+          <tr> 
+            <td align="right">{Jumlah}&nbsp;&nbsp;</td>
+            <td align="center">:</td>
+            <td><input name="tmp_jml" type="text" id="tmp_jml" size="4" >            </td>
+          </tr>
+          <tr> 
+            <td align="center">&nbsp;</td>
+            <td align="center">&nbsp;</td>
+            <input name="dokper" type="hidden" id="regpid" value="{VREGPID}" />
+            <td><input type="submit" name="Submit" value="{Tambah_ke_List}" > 
+              <input type="reset" name="Reset" value="Reset" ></td>
+          </tr>
+        </table>
+</form>
+      <form name="frm_list" id="frm_list" method="post" action="?mod=konsul_gizi&cmd=family_food_add_act&regpid={VREGPID}&{SID}">
+	  <input name="dokper" type="hidden" id="regpid" value="{VREGPID}" />
+	  <div class="listing">
+        <table width="70%"   >
+          <thead> 
+          <th width="9%">NO.</th>
+            <th width="48%">{Makanan}</th>
+            <th width="16%">{Jumlah}</th>
+            <th width="27%">{Harga_Satuan}</th>
+          </thead>
+          <!-- BEGIN DYNAMIC BLOCK: rew -->
+          <tr> 
+            <td align="center">{VNO}</td>
+            <td>{VMAK} 
+              <input name="mid[]" type="hidden" id="mid[]" value="{VMID}"></td>
+            <td align="center">{VJML} 
+              <input name="jml[]" type="hidden" id="jml[]" value="{VJML}"></td>
+            <td align="right">{VHARGA_S}</td>
+          </tr>
+          <!-- END DYNAMIC BLOCK: rew -->
+          <tr align="center"> 
+            <td colspan="4">{SAVE}</td>
+          </tr>
+        </table>
+		</div>
+      </form>
+<!-- end family_food_add.html -->

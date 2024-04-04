@@ -1,0 +1,96 @@
+<!-- start konsul_gizi_list_menu.html -->
+<script language="JavaScript">
+<!--
+function refresh()
+{
+  window.location.replace(window.location);
+  return false;
+}
+
+function toggleLayer(layer_id)
+{
+	if (document.getElementById(layer_id).style.display != "none") {
+		document.getElementById(layer_id).style.display = "none";
+	} else {
+		document.getElementById(layer_id).style.display = "";
+	}
+}
+function toggleExpand(base_url, layer_id, img_id) {
+	var img_obj = document.getElementById(img_id);
+	var layer_obj = document.getElementById(layer_id);
+
+	if (layer_obj.style.display == "") {
+		//img_obj.src = base_url + "images/collapse.gif";
+		img_obj.src = "images/collapse.gif";
+		layer_obj.style.display = "none";
+	} else {
+		//img_obj.src = base_url + "images/expand.gif";
+		img_obj.src =  "images/expand.gif";
+		layer_obj.style.display = "";
+	}
+}
+
+
+//-->
+</script>
+<div class="general-container">
+
+	<!-- BEGIN DYNAMIC BLOCK: legend_entry -->
+	<!-- {LEGEND_IMG} {LEGEND_DESC} -->
+	<!-- END DYNAMIC BLOCK: legend_entry -->
+
+	<table width="100%" class="typ1 strp">
+		<div class="header">{MENU_TITLE_LIST}</div>
+		<tbody>
+		<!-- BEGIN DYNAMIC BLOCK: grp -->
+			<tr>
+				<td>
+					<a href="#"><img id="img_{MENU_CAT_ID}" src="images/collapse.gif"  onclick="javascript:toggleExpand('{CONFIG_BASEDIR}','layer_{MENU_CAT_ID}','img_{MENU_CAT_ID}')" /></a>
+				{MENU_CAT_NAME}
+				</td>
+			</tr>
+			<tr style="display: none" id="layer_{MENU_CAT_ID}">		
+				<td style="padding:0" colspan="4">
+
+					<table width="100%">
+					<thead>
+						<tr>
+							<th width="5%" align="center">{MENU_NO}</th>
+							<th width="10%" align="center">{MENU_NAMA}</th>
+							<th width="10%" align="center">{TIME}</th>
+							<th align="center">{ITEM_PAKET}</th>
+							<th width="10%" align="center">{MENU_HARGA}</th>
+							<th width="10%" align="center">{MENU_KET}</th>
+							<th width="20%"></th>
+						</tr>
+					</thead>
+					<tbody>
+						<!-- BEGIN DYNAMIC BLOCK: row -->
+						<tr> 
+							<td align="left" >{VMENU_NO}</td>
+							<td align="left">{VMENU_NAMA}</td>
+							<td align="leftr">{VTIME}</td>
+							<td align="left">{VITEM_PAKET}</td>
+							<td width="123" align="right">{VMENU_HARGA}</th>
+							<td align="left">{VMENU_KET}</td>
+							<td width="25" align="center">
+								{BEDIT} {BDELETE}
+							</td>
+						</tr>
+						<!-- END DYNAMIC BLOCK: row -->
+					</tbody>
+					</table>
+
+				</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: grp -->
+		</tbody>
+		<tfoot>
+			<tr>
+				<td class="paging">{PREVNEXT}</td>
+			</tr>
+		</tfoot>
+	</table>
+
+</div>
+<!-- end konsul_gizi_list_menu.html -->

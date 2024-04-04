@@ -1,0 +1,88 @@
+<!-- START: retur_resep_pilih_item.html -->
+
+<script type="text/javascript">
+    function pilih_item (bprid, bpid, bill_no, kode_brg, nama_barang, ygsudah, vol, kode_satuan, amount_sales, ratarata, coaid_credit, coaid_debet, coaid_sales_debet, isdijamin, no_resep, discount,kode_trans_d)
+    {
+
+			var potongan = 0;
+			var pot = document.getElementById('val_pot_'+kode_trans_d).value;
+			var harga_asli = amount_sales;
+			if(parseInt(pot) > 0){
+				potongan = amount_sales * pot / 100;
+				amount_sales = amount_sales - potongan;
+			}
+			
+    	var x = window.opener.add_item(bprid, bpid, bill_no, kode_brg, nama_barang, ygsudah, vol, kode_satuan, amount_sales, ratarata, coaid_credit, coaid_debet, coaid_sales_debet, isdijamin,no_resep, discount, '',pot,harga_asli);
+
+        if ( x == 'atuh' )
+        {
+            alert('Barang sudah ada di dalam list');
+            return false;
+        }
+    }
+		
+	function set_pot(obj,idx){
+		if($(obj).is(":checked")){
+			document.getElementById('txt_pot_'+idx).innerHTML = '';		
+			document.getElementById('val_pot_'+idx).value = document.getElementById('hid_pot_'+idx).value;
+			document.getElementById('val_pot_'+idx).style.display='';	
+		}else{
+			document.getElementById('txt_pot_'+idx).innerHTML = document.getElementById('hid_pot_'+idx).value;
+			document.getElementById('val_pot_'+idx).value = 0;
+			document.getElementById('val_pot_'+idx).style.display='none';
+		}
+	}
+
+</script>
+
+<div class="general-container">
+    <div class="header">
+        {TITLE}
+        <span>{subtitle}</span>
+    </div>
+
+    <table width="100%" class="typ1 strp">
+        <thead>
+        	<tr>
+            	<th>{nobill}</th>
+            	<th>{RESEP}</th>
+            	<th>{kodebrg}</th>
+            	<th>{namabrg}</th>
+            	<th>{yangsudah}</th>
+            	<th>{jumlahtrans}</th>
+            	<th>{satuantrans}</th>
+            	<th>{hargatrans}</th>
+            	<th>{ratatrans}</th>
+            	<th>{dijamin}</th>
+                <th>{potongan}</th>
+            	<th>{fungsi}</th>
+							<th>Menggunakan Potongan ? </th>
+           	</tr>
+        </thead>
+        <tbody>
+        	<!-- BEGIN DYNAMIC BLOCK: row -->
+        	<tr>
+            	<td align="center">{vnobill}</td>
+            	<td align="center">{VRESEP}</td>
+            	<td align="center">{vkodebrg}</td>
+            	<td>{vnamabrg}</td>
+            	<td align="right">{vyangsudah}</td>
+            	<td align="right">{vjumlahtrans}</td>
+            	<td align="center">{vsatuantrans}</td>
+            	<td align="right">{vhargatrans}</td>
+            	<td align="right">{vratatrans}</td>
+            	<td align="center">{vdijamin}</td>
+                <td align="center"><font id="txt_pot_{vkode_trans_d}">{vpotongan}</font><input type="hidden" value="{vpotongan}" name="hid_pot_{vkode_trans_d}" id="hid_pot_{vkode_trans_d}" style="display:;width:50px"/><input type="text" value="0" name="val_pot_{vkode_trans_d}" id="val_pot_{vkode_trans_d}" style="display:none;width:25px"/> % </td>
+            	<td align="center">{vfungsi}</td>
+								<td><input type="checkbox" id="pot_{vkode_trans_d}" onclick="set_pot(this,'{vkode_trans_d}')"/> </td>
+            </tr>
+        	<!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+    </table>
+
+    <footer>
+        <input class="btn btn-default" type="button" name="tutup" value="close" onclick="window.close();" />
+    </footer>
+</div>
+
+<!-- END: retur_resep_pilih_item.html -->

@@ -1,0 +1,33 @@
+<!-- start report_dp_detail.html -->
+<h1>{TITLE}</h1>
+<div class="listing">
+	<table width="100%">
+		  <thead> 
+		  <tr>
+			<th align="center" width="5%">{NO}</th>
+			<th align="center" width="10%">{NO.RM}</th>
+			<th align="center" width="25%">{NAMA}</th>
+			<th align="center" width="15%">{JML_UANG}</th>
+			<th align="center" width="15%">{PEMAKAIAN_UANG_MUKA}</th>
+			<th align="center" width="15%">{SISA}</th>
+			<th align="center" width="5%"> &nbsp; </th>
+		  </tr>
+		  </thead>
+		  <tbody>
+		  <!-- BEGIN DYNAMIC BLOCK: row -->
+		  <tr>
+				<td>{VNO}</td>
+				<td>{VNO_RM}</td>
+				<td>{VNAMA}</td>
+				<td align="right">{VJML_UANG}</td>
+				<td align="right">{VPEMAKAIAN_UANG_MUKA}</td>
+				<td align="right">{VSISA}</td>
+				<td align="center">{VDETAIL}</td>
+		  </tr>
+		  <!-- END DYNAMIC BLOCK: row -->
+		  </tbody>
+		  <tfoot><tr><td colspan="7">{PREVNEXT}</td></tr></tfoot>
+	</table>
+	<!--<input type="button" name="close" value="{TUTUP}" onclick="window.close();">-->
+</div>
+<!-- report_dp_detail.html -->

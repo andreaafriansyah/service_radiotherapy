@@ -1,0 +1,112 @@
+<!-- start report_dead_patient -->
+<div class="general-container">
+    <form method="POST" action="?mod=report_dead_patient" name="login_form" class="forms">
+        <header>{JUDUL}</header>
+        <div class="padding-10 form-bg">
+            <fieldset class="fth">
+                <div>
+                    <label class="float-fix">Periode</label>
+                    <input type="text" class="float" style="width: 30%;" name="tgl1" id="tgl1" size="20" maxlength="10" readonly="readonly" value="{tgl1}" /> 
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+                    <span class="float text append" style="border-right: none;">Sampai</span>
+                    <input type="text" class="float" style="width: 30%;" name="tgl2" id="tgl2" size="20" maxlength="10" readonly="readonly" value="{tgl2}" /> 
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl2', 'dd-mm-y')"></span>
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>{TIPE PASIEN}</label>
+                    {CB_TIPE}
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>Tempat Meninggal</label>
+                    {CB_DEAD_PLACE}
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>Pasien</label>
+                    {CB_PATIENT}
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>Ruangan</label>
+                    {CB_CLASS}
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <div class="left">
+               <!-- <input type="button" class="btn btn-default" name="button" value="Print" onclick="print();" /> -->
+               <!-- {SAVE_TO_EXCEL} -->
+               <input type="button" class="btn btn-default" value = "{Tutup}" onclick="JavaScript:window.close();"> 
+            </div>
+           <input name="login_button" type="submit" class="btn btn-primary"  value=" {Tampil} " onclick="document.login_form.login_button.disabled=true;document.login_form.login_button.bgcolor='#ABB4CC';document.login_form.login_button.value='PLEASE WAIT ....';document.login_form.submit();" />
+        </footer>
+    </form>
+    <table width="100%" class="typ1 strp">
+        <thead>
+      <tr>
+         <th width="5%" rowspan="2" align="center" valign="middle" >NO</th>
+         <th width="11%" rowspan="2" align="center" valign="middle" >{REG DATE}</th>
+         <th width="8%" rowspan="2" align="center" valign="middle" >{NO REG}</th>
+         <th width="8%" rowspan="2" align="center" valign="middle" >{MRN}</th>
+         <th width="17%" rowspan="2" align="center" valign="middle" >{NAME}</th>
+         <th width="8%" rowspan="2" align="center" valign="middle" >{SEX}</th>
+         <th width="8%" rowspan="2" align="center" valign="middle" >{{TIPE PASIEN}}</th>
+         <th width="8%" rowspan="2" align="center" valign="middle" >{UMUR}</th>
+         <th width="12%" rowspan="2" align="center" valign="middle" >{DOCTOR}</th>
+         <th rowspan="2">Tgl masuk</th>
+         <th rowspan="2">{DISCHARGE_DATE}</th>
+         <th rowspan="2">{DEAD_TIME}</th>
+         <th rowspan="2">TMP MENINGGAL</th>
+         <th colspan="2" align="center" >{PASIEN MENINGGAL}</th>
+         <th rowspan="2">{ICD}</th>
+         <th rowspan="2">{DIAGNOSA_DEAD}</th>
+         <th colspan="2">{JS_DEAD}</th>
+      </tr>
+      <tr>
+         <th align="center" >&lt; 48 {JAM} </th>
+         <th align="center" >&gt; 48 {JAM}</th>
+         <th align="center" >{DOA}</th>
+         <th align="center" >{DNR}</th>
+      </tr>
+      </thead>
+      <tbody>
+      <!-- BEGIN DYNAMIC BLOCK: row --> 
+      <tr>
+         <td align="center">{NO}</td>
+         <td align="center"><span >{REG DATE}</span></td>
+         <td align="center"><span >{NO REG}</span></td>
+         <td align="center">{MRN}</td>
+         <td>{NAME}&nbsp;{VTITLE}</td>
+         <td>{VSEX}</td>
+         <td>{VTIPE}</td>
+         <td>{VUMUR}</td>
+         <td align="left"><span >{DOCTOR}</span></td>
+         <td align="center">{REG DATE}</td>
+         <td align="center">{VDISCHARGE_DATE}</td>
+         <td align="center">{VDEAD_TIME}</td>
+         <td align="center">{VPLACE}</td>
+         <td width="9%" align="center">{VK_48}</td>
+         <td width="9%" align="center">{VL_48}</td>
+         <td align="center">{VICD}</td>
+         <td align="center">{VDIAGNOSA_DEAD}</td>
+         <td width="9%" align="center">{VDOA}</td>
+         <td width="9%" align="center">{VDNR}</td>
+      </tr>
+      <!-- END DYNAMIC BLOCK: row -->
+      </tbody>
+      <tfoot>
+         <tr>
+            <td colspan="19" class="paging">{PREVNEXT}</td>
+         </tr>
+      </tfoot>
+    </table>
+
+</div>
+
+<!-- end report_dead_patient -->

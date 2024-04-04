@@ -1,0 +1,32 @@
+<!-- start changepayment.html -->
+<h1>Change Payment Method</h1>
+<form action="?mod=payroll_transaksi_popup&cmd=act_change_payment&pid={PID}" method="post" onSubmit="checkInput(this); return false;">
+  <input name="nik" type="hidden" id="nik" value="{VPREVNIK}">
+  <input name="nama" type="hidden" id="nama" value="{VPREVNAMA}">
+  <input name="bulan" type="hidden" id="bulan" value="{VPREVBULAN}">
+  <input name="tahun" type="hidden" id="tahun" value="{VPREVTAHUN}">
+  <table width="100%">
+    <tr> 
+      <td width="50%" class="label">{NIK}</td>
+      <td>{VNIK}</td>
+    </tr>
+    <tr> 
+      <td class="label">{NAME}</td>
+      <td>{VNAME}</td>
+    </tr>
+    <tr> 
+      <td class="label">{BAYARBLNINI}</td>
+      <td>{VBAYARBLNINI}</td>
+    </tr>
+    <tr> 
+      <td class="label">{BAYARBLNINIBARU}</td>
+      <td> 
+        <select name="payment" id="payment">
+		{BANKACC_MENUITEM}
+        </select></td>
+    </tr>
+  </table>
+  <input type="submit" name="Submit" value="OK" class="buttons4">
+  <input type="button" name="Submit2" value="Cancel" class="buttons4" onClick="window.close();">
+</form>
+<!-- end changepayment.html -->

@@ -1,0 +1,94 @@
+<!-- start print_selisih_stock_so.html-->
+<script type="text/javascript">
+function printPage() 
+{ 	
+	/*document.getElementById('divButtons').style.display='none'; 
+	document.getElementById('divButtons1').style.display='none'; */
+	window.print();
+   /* document.getElementById('divButtons').style.display='';
+    document.getElementById('divButtons1').style.display='';*/
+	return false;
+} 
+
+function view_data()
+{
+    var kode_gk = $('#kode_gk').val(),
+        stid = $('#stid').val(),
+        tipe_data = $('#tipe_data').val(),
+        jenis_brg = $('#jenis_brg').val();
+        mrpid     = $('#mrpid').val();
+        
+    window.location.replace('?mod=farmasi_revaluation_popup&cmd=print_selisih_stock_so&xls=yes&kode_gk='+kode_gk+'&stid='+stid+'&jenis_brg='+jenis_brg+'&mrpid='+mrpid);
+}
+</script>
+<div class="print_function" id="divButtons">        
+    <input type="button" value="Print" onclick="printPage();" />
+    <input type="button" value="Close" onclick="JavaScript:window.close();" /> 
+    <input type="button" value="xls" onclick="view_data();" />
+    <input type="hidden" name="kode_gk" id="kode_gk" value="{vkode_gk}" />
+    <input type="hidden" name="stid" id="stid" value="{vstid}" />
+    <input type="hidden" name="mrpid" id="mrpid" value="{vmrpid}" />
+    <input type="hidden" name="jenis_brg" id="jenis_brg" value="{vjenis_brg}" />
+</div>
+
+<div class="print">
+  <h1 style="font-size:12pt ;">
+    SELISIH STOCK TAKE {vgudang}
+    <span>Tanggal : {VTGL}</span>
+</h1>
+
+ 
+	<table width="100%" style="margin:0;padding:0;font-size:8pt;">
+    <thead>
+    <tr>
+        <th width="3cm">KODE BRG</th>
+        <th>NAMA BARANG</th>
+        <th width="2cm">SATUAN</th>
+	<!--<th width="1.5cm">STOK SISTEM</th>-->
+        <th width="1.5cm">STOK FISIK</th>
+        <th width="1.5cm">SELISIH</th>
+        <th width="3cm">KETERANGAN</th>
+        <th width="1.5cm">WAC</th>
+        <th width="1.5cm">NOMINAL</th>
+    </tr>
+    </thead>
+    <tbody>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr>
+      <td><NOBR>{vkode_brg}</td>
+      <td>{vnama_brg}</td>
+      <td>{vkode_satuan}</td>
+      <!-- <td align="right">{vstok_sistem}</td>-->
+      <td align="right">{vstok_fisik}</td>
+      <td align="right">{vselisih}</td>
+      <td>{vketerangan}</td>
+      <td align="right">{vwac}</td>
+      <td align="right">{vnominal}</td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+   </tbody>
+   <tfoot>
+    <tr>
+        <td colspan="8" align="right">Total</td><td align="right">{vtotal}</td>
+    </tr>
+   </tfoot>
+ </table>
+ <table width="100%" align="center" class="cleared">
+    <tr>
+        <td width="33%" align="center" style="border: none;">
+        Petugas Input<br /><br /><br /><br /><br /><br /><br /><NOBR>
+        (<u> .............................................................. </u>) </td>
+        <td width="33%" align="center">
+        Penangggung Jawab Gudang/Ruangan<br /><br /><br /><br /><br /><br /><br /><NOBR>
+        (<u> .............................................................. </u>) 
+        </td>
+        </td>
+        <td width="33%" align="center">
+        Keuangan<br /><br /><br /><br /><br /><br /><br /><NOBR>
+        (<u> .............................................................. </u>)
+        </td>
+        </tr>
+    </table>
+
+</div>
+<!-- end print_selisih_stock_so.html -->

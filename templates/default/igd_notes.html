@@ -1,0 +1,153 @@
+<!-- START: igd_notes.html -->
+
+<script type="text/javascript">
+    function chkform_addform (frm)
+    {
+      if (document.getElementById('illnes_category').value == 0)
+        {
+        alert('Harap Isi illnes category terlebih dahulu');
+        return false;
+      }
+
+      if (document.getElementById('reg_status').value == '')
+        {
+        alert('harap isi alasan keluar');
+            return false;
+      }
+
+      document.getElementById('frm').submit();
+    }
+
+    function get_dead (a)
+    {
+      if (a == 'dead')
+        {
+            document.getElementById('show_dead').style.display = '';
+            // document.getElementById('show_dead1').style.display = '';
+      }
+        else
+        {
+            document.getElementById('show_dead').style.display = 'none';
+            document.getElementById('show_dead1').style.display = 'none';
+      }
+    }
+</script>
+
+<form class="forms">
+    <header>{Catatan IGD}</header>
+
+    <div class="form-bg padding-10">
+        <fieldset class="hlf">
+            <div>
+                <label>{NAME}</label>
+                <span>{VNAME}</span>
+            </div>
+        </fieldset>
+
+        <fieldset class="hlf">
+            <div>
+                <label>{No. Reg}</label>
+                <span>{VREG}</span>
+            </div>
+        </fieldset>
+
+        <fieldset class="hlf">
+            <div>
+                <label>{REG DATE}</label>
+                <span>{VREG_DATE}</span>
+            </div>
+        </fieldset>
+
+        <fieldset class="hlf">
+            <div>
+                <label>{DOC}</label>
+                <span>{VDOC}</span>
+            </div>
+        </fieldset>
+    </div>
+</form>
+
+<form name="frm" id="frm" method="POST" action="?mod=ugd_popup&cmd=ugd_notes_act" class="forms" onSubmit="return chkform_addform(this)">
+    <input type="hidden" name="regpid" value="{regpid}" />
+    <input type="hidden" name="pid" value="{pid}" />
+    <input type="hidden" name="is_discharged" value="{is_discharged}" />
+    <input type="hidden" name="discharge_date" value="{discharge_date}" />
+    <input type="hidden" name="discharge_by" value="{discharge_by}" />
+
+    <div class="form-bg padding-10">
+        <fieldset class="hlf">
+            <div>
+                <label>{REG_REASON}</label>
+                {VREG_REASON}
+            </div>
+        </fieldset>
+
+        <fieldset class="hlf">
+            <div>
+                <label>{EMERGENCY_TYPE}</label>
+                {VEMERGENCY_TYPE}
+            </div>
+        </fieldset>
+
+        <fieldset class="thd">
+            <div>
+                <label>{{Illnes Category}}</label>
+                {VILLNES_CATEGORY}
+            </div>
+        </fieldset>
+
+        <fieldset class="thd">
+            <div>
+                <label>{DISCHARGE_REASON}</label>
+                <select class="textbox" name="reg_status" id="reg_status" onchange="get_dead(this.value);">
+                    <option value=""></option>
+                    <option value="sembuh"{sel_normal} >Sembuh</option>
+                    <option value="rujuk" {sel_rujuk}>Dirujuk</option>
+                    <option value="dead" {sel_dead}>Meninggal Di UGD</option>
+                    <option value="doa" {sel_doa}>DOA</option>
+                    <option value="pulang_paksa" {sel_paksa}>Pulang Paksa</option>
+                    <option value="inpatient" {sel_ip}>{RAWAT_INAP}</option>
+                    <!--option value="tidak_tahu" {sel_tidak_tahu}>Tidak Tahu</option-->
+                    <option value="pasien_kabur" {sel_pasien_kabur}>Pasien Kabur</option>
+                    <option value="aps" {sel_aps}>Atas Permintaan Sendiri</option>
+                    <option value="berobat_jalan" {sel_berobat_jalan}>Berobat Jalan</option>
+                </select>
+            </div>
+        </fieldset>
+
+        <fieldset class="thd" id="show_dead" style="display: {VSHOW_DEAD};">
+            <div>
+                <label>{DEAD_TIME}</label>
+                <span>
+                    <input type="radio" name="keadaan_keluar" value="4" {sel24} /> {Kurang dari} 48 {Jam}&nbsp;&nbsp;
+                    <input type="radio" name="keadaan_keluar" value="5" {sel72} /> {Lebih dari} 48 {Jam}&nbsp;&nbsp;
+                    <input type="radio" name="keadaan_keluar" value="6" {dnr} /> DNR
+                </span>
+            </div>
+        </fieldset>
+
+        <fieldset class="hlf" id="show_dead1" style="display: none;">
+            <div>
+                <label>{{Jenis Kematian}}</label>
+                <span>
+                    <input type="radio" name="js_kematian" value="doa" {doa} /> DOA&nbsp;&nbsp;
+                    <input type="radio" name="js_kematian" value="dnr" {dnr} /> DNR
+                </span>
+            </div>
+        </fieldset>
+
+        <fieldset>
+            <div>
+                <label>{Tindakan}</label>
+                <textarea name="treatment_notes_igd" id="treatment_notes_igd" rows="3" >{VTREAT}</textarea>
+            </div>
+        </fieldset>
+    </div>
+
+    <footer>
+        <input class="btn btn-primary" type="submit" name="Submit" value="{SAVE}" />
+        <input class="btn btn-default" type="button" name="button" id="button" value="{CLOSE}" onClick="window.close();" />
+    </footer>
+</form>
+
+<!-- END: igd_notes.html -->

@@ -1,0 +1,290 @@
+<!-- start form_rujukan.html -->
+<style type="text/css">
+    .hidden {
+        display: none !important;
+    }
+    .txt-danger {
+        color: #F00 !important;
+    }
+    .fl {
+        float: left;
+    }
+    .fr {
+        float: right;
+    }
+    .btn-create {
+        background: #0F9F66;
+        border: 1px solid #0F9F66;
+        box-shadow: 0 -3px 1px #0F9F66 inset, 0 0 2px rgba(255, 255, 255, 0.08);
+        color: #FFFFFF;
+    }
+    .btn-create:hover {
+        background: #086b43;
+        border: 1px solid #086b43;
+        box-shadow: 0 -3px 1px #086b43 inset, 0 0 2px rgba(255, 255, 255, 0.08);
+    }
+
+    .btn-update {
+        background: #f0ad4e;
+        border: 1px solid #eea236;
+        box-shadow: 0 -3px 1px #f0ad4e inset, 0 0 2px rgba(255, 255, 255, 0.08);
+        color: #FFFFFF;
+    }
+
+    .btn-update:hover {
+        background: #d58512;
+        border: 1px solid #ec971f;
+        box-shadow: 0 -3px 1px #d58512 inset, 0 0 2px rgba(255, 255, 255, 0.08);
+    }
+
+    .btn-danger {
+        background: #d9534f;
+        border: 1px solid #d43f3a;
+        box-shadow: 0 -3px 1px #d9534f inset, 0 0 2px rgba(255, 255, 255, 0.08);
+        color: #FFFFFF;
+    }
+
+    .btn-danger:hover {
+        background: #c9302c;
+        border: 1px solid #ac2925;
+        box-shadow: 0 -3px 1px #c9302c inset, 0 0 2px rgba(255, 255, 255, 0.08);
+    }
+
+    .btn.disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+    #form {
+        width: 50%;
+        margin: auto;
+    }
+    #form .txt-select {
+        clear: both;
+        font-weight: bold;
+        color: #F00;
+        margin-left: 10px;
+        font-size: 12px;
+    }
+    #form #searchpoly, #form #searchdiagnosa {
+        width: 50%;
+    }
+</style>
+<div class="general-container">
+    <form id="form" class="forms" name="form" action="index.php?mod=vclaim_rujukan_nh&cmd=rujukan_act&{SID}" method="POST">
+        <input type="hidden" value="{BPJSID}" name="bpjsid" />
+        <input type="hidden" value="{RUJID}" name="rujid" />
+
+        <header>Insert / Update Rujukan</header>
+        <div class="form-bg padding-10">
+            <fieldset>
+                <div>
+                    <label class="float-fix">No. Rujukan</label>
+                    <input id="norujukan" name="norujukan"  type="text" value="{NORUJUKAN}" readonly />
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label class="float-fix">Tgl. Rujukan</label>
+                    <input id="tglrujukan" name="tglrujukan" type="text" value="{tglrujukan}" onclick="return showCalendar('tglrujukan', 'y-mm-dd')" readonly/>
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+              <div>
+                <label>{{Tanggal Rencana Rujukan}}</label>
+                <input type="text" value="{tglrencanarujukan}"  readonly="" name="tglrencanarujukan"  id="tglrencanarujukan" onclick="return showCalendar('tglrencanarujukan', 'y-mm-dd')"/>
+              </div>
+            </fieldset>
+            <fieldset>
+                <div>
+                    <label class="float-fix">No. SEP</label>
+                    <input id="sep" name="sep" type="text" value="{NOSEP}" readonly />
+                </div>
+            </fieldset>
+            <fieldset>
+                <div>
+                    <label class="float-fix">Di Rujuk Ke</label>
+                    <select id="asalrujukan" name="asalrujukan">
+                        <option value=""> -- Pilih --</option>
+                        <option value="1" {CHKFASKES1}>Faskes 1</option>
+                        <option value="2" {CHKFASKES2}>Faskes 2 (Rumah Sakit)</option>
+                    </select>
+                    <br>
+                    <input id="perujuk_rs" name="dirujuk" type="hidden" value="{PPK_DIRUJUK}" />
+                    <input id="perujuk_name" name="dirujuk_nama" type="hidden" value="{PPK_DIRUJUK_TEXT}" />
+                    <div id="perujuk_rsname" class="txt-select">{PPK_DIRUJUK} {PPK_DIRUJUK_TEXT}</div>
+                    <input id="searchfaskes1" class="searchfaskes hidden" name="searchfaskes1" type="text" value="" placeholder="Masukkan Kode/Nama Faskes Perujuk 1">
+                    <input id="searchfaskes2" class="searchfaskes hidden" name="searchfaskes2" type="text" value="" placeholder="Masukkan Kode/Nama Faskes Perujuk 2">
+                    <input id="clear_faskes" class="btn btn-danger" name="clear_faskes" type="button" value="Hapus" title="Hapus faskes yang dipilih" />
+                </div>
+            </fieldset>
+            <fieldset>
+                <div>
+                    <label class="float-fix">Jenis Pelayanan</label>
+                    <select id="jp" name="jp">
+                        <option value="1" {selri}>Rawat Inap</option>
+                        <option value="2" {selrj}>Rawat Jalan</option>
+                </select>
+                </div>
+            </fieldset>
+            <fieldset id="polina">
+                <div>
+                    <label class="float-fix">Poli Rujukan</label>
+                    <input id="poly" name="polirujuk" type="hidden" value="{POLITEXT}" />
+                    <input id="poly_tex2" name="polirujuk2" type="hidden" value="{POLITEXT}" />
+                    <div id="polyx" name="politext" class="txt-select">{POLITEXT}</div>
+                    <input id="searchpoly" class="fl" name="searchpoly" type="text" value="" placeholder="Masukkan Nama Poli Tujuan">
+                    <input id="btn-clear-poly" class="btn btn-danger" name="clear_poly" type="button" value="Hapus" title="Hapus poli tujuan" />
+                    <span class="txt-danger">* Khusus Rajal</span>
+                </div>
+            </fieldset>
+            <fieldset>
+                <div>
+                    <label class="float-fix">Diagnosa</label>
+                    <input id="diagnosa" name="diagnosa" type="hidden" value="{VDIAG}" />
+                    <div id="diagnosax" name="diagnosa_nama" class="txt-select">{VDIAGTEXT}</div>
+                    <input id="searchdiagnosa" class="fl" name="searchdiagnosa" type="text" value="" placeholder="Masukkan Kode/Nama Diagnosa">
+                    <input id="btn-clear-diag" class="btn btn-danger" name="clear_diag" type="button" value="Hapus" title="Hapus diagnosa" />
+                </div>
+            </fieldset>
+            <fieldset>
+                <div>
+                    <label class="float-fix">Tipe Rujukan</label>
+                    {TIPERUJUKAN}
+                </div>
+            </fieldset>
+            <fieldset>
+                <div>
+                    <label class="float-fix">Catatan</label>
+                    <textarea name="catatan" id="catatan" style="width: 100%">{catatan}</textarea>
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <input id="btn-simpan" class="btn btn-primary" type="submit" name="submit" value="Simpan" />
+        </footer>
+    </form>
+</div>
+<script type="text/javascript">
+    $(function(){
+        var selri = "{selri}";
+        var selrj = "{selrj}";
+
+        var jp = 1;
+        if(selrj != '') {
+            jp = 2;
+        }
+        
+        show_jp(jp);
+        
+        $('#jp').change(function(){
+            var value = $(this).val();
+
+            show_jp(value);
+        });
+
+        $('#searchpoly').autocomplete("?mod=vclaim_nm&cmd=bpjs_poli_auto&{SID}", {
+            minChars: 3,
+            width: 350,
+            mustMatch: true
+        });
+
+        $('#searchpoly').result(function (event, data, formatted) {
+            $('#searchpoly').val("");
+            $('#poly').val("");
+            $('#poly').val(data[1]);
+            $('#poly_tex2').val(data[0]);
+            $('#polyx').html(data[0]);
+        });
+
+        $('#btn-clear-poly:not(.disabled)').click(function () {
+            $('#polyx').html("");
+            $('#poly').val("");
+            $('#searchpoly').focus();
+        });
+
+        $('#searchdiagnosa').autocomplete("?mod=vclaim_nm&cmd=bpjs_diagnosa_auto&{SID}", {
+            minChars: 3,
+            width: 350,
+            mustMatch: true
+        });
+
+        $('#searchdiagnosa').result(function (event, data, formatted) {
+            $('#searchdiagnosa').val("");
+            $('#diagnosa').val("");
+            $('#diagnosa').val(data[1]);
+            $('#diagnosax').html(data[0]);
+        });
+
+        $('#btn-clear-diag').click(function () {
+            $('#diagnosax').html("");
+            $('#diagnosa').val("");
+            $('#searchdiagnosa').focus();
+        });
+
+        $('#asalrujukan').change(function () {
+            asalrujukan = $(this).val();
+
+            show_search_faskes(asalrujukan);
+        });
+
+        $('#searchfaskes1').autocomplete("?mod=vclaim_nm&cmd=bpjs_faskes_auto&asalrujukan=1&{SID}", {
+            minChars: 3,
+            width: 350,
+            mustMatch: true
+        });
+
+        $('#searchfaskes1').result(function (event, data, formatted) {
+            $(this).val("");
+            $('#perujuk_rs').val("");
+            $('#perujuk_name').val("");
+            $('#perujuk_rs').val(data[1]);
+            $('#perujuk_name').val(data[0]);
+            $('#perujuk_rsname').html(data[1] + " | " + data[0]);
+        });
+
+        $('#searchfaskes2').autocomplete("?mod=vclaim_nm&cmd=bpjs_faskes_auto&asalrujukan=2&{SID}", {
+            minChars: 3,
+            width: 350,
+            mustMatch: true
+        });
+
+        $('#searchfaskes2').result(function (event, data, formatted) {
+            $(this).val("");
+            $('#perujuk_rs').val("");
+            $('#perujuk_name').val("");
+            $('#perujuk_rs').val(data[1]);
+            $('#perujuk_name').val(data[0]);
+            $('#perujuk_rsname').html(data[1] + " | " + data[0]);
+        });
+
+        $('#clear_faskes').click(function () {
+            $('#perujuk_rsname').html("");
+            $('#perujuk_rs').val("");
+            $('#perujuk_name').val("");
+
+            show_search_faskes(asalrujukan);
+        });
+    });
+
+    function show_jp(jp) {
+        if(jp == 2) {
+            $('#polina').removeClass('hidden');
+        }else{
+            $('#polina').addClass('hidden');
+        }
+    }
+
+    function show_search_faskes(faskes) {
+        if (faskes == "1") {
+            $('#searchfaskes1').removeClass('hidden');
+            $('#searchfaskes2').addClass('hidden');
+        } else if ((faskes == "2")) {
+            $('#searchfaskes1').addClass('hidden');
+            $('#searchfaskes2').removeClass('hidden');
+        } else {
+            $('#searchfaskes1').addClass('hidden');
+            $('#searchfaskes2').addClass('hidden');
+        }
+    }
+</script>
+<!-- end form_rujukan.html -->

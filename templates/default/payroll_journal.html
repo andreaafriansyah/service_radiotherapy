@@ -1,0 +1,59 @@
+<!-- B: payroll_journal -->
+<h1>{TITLE}</h1>
+<form name="frm2" method="post" action="?mod=payroll_transaksi&cmd=jurnal_act">
+<input type="hidden" name="bulan" value="{BULAN}" />
+<input type="hidden" name="tahun" value="{TAHUN}" />
+<table width="100%">
+	<tr>
+	  <td class="label">{TRANS_DATE}</td>
+	  <td> <input type="text" name="trans_date" id="trans_date" size="10" maxlength="10" readonly="readonly" value="{VTRANS_DATE}" style="text-align:center" /> 
+   	      <img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('trans_date', 'dd-mm-y')" /></td>
+	  </tr>
+	<tr>
+		<td class="label" width="20%">{PERIOD}</td>
+    <td>{VPERIOD} &nbsp;&nbsp;{MSG}</td>
+	</tr>
+<!--
+  <tr>
+  	<td class="label">Payment Account</td>
+    <td>{VPAY_ACCOUNT}</td>
+  </tr>
+-->  
+</table>
+
+<div class="tableFoot">Detail Transactions</div>
+<table width="100%">
+	<tr>
+  	<th>{DEPARTMENT}</th>
+    <th>Cost Center</th>
+    <th>Component</th>
+    <th>COA</th>    
+    <th>DEBET</th>
+    <th>CREDIT</th>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+  	<td>{VDEPARTMENT}<input type="hidden" name="did[]" value="{VDID}" /></td>
+    <td>{VCOST_CENTER}</td>
+    <td>{VCOMPONENT} <input type="hidden" name="comp[]" value="{VCOMPONENT}" />
+    		<input type="hidden" name="kopid[]" value="{KOPID}" /></td>
+    <td>{VCOA}<input type="hidden" name="coa[]" value="{COAID}" /></td>
+    <td align="right">{VAMOUNT}<input type="hidden" name="amount[]" value="{VAMMOUNT_NOFORMAT}" /></td>
+    <td align="right">{VAMOUNTC}<input type="hidden" name="amountc[]" value="{VAMMOUNT_NOFORMATC}" /></td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  <tr><td></td></tr>
+  <tr>
+  	<td colspan="4" align="right" class="label"><b>TOTAL</b></td>
+    <td align="right" class="label"><b>{VTOTAL} <input type="hidden" name="total" value="{VTOTAL_NOFORMAT}" /></b></td>
+    <td align="right" class="label"><b>{VTOTALC} <input type="hidden" name="totalc" value="{VTOTAL_NOFORMATC}" /></b></td>
+  </tr>
+</table>
+
+<div class="tableFoot">
+	<input type="button" value="Create Journal" class="buttons1" onclick="if(window.confirm('{CONFIRM}')) frm2.submit();" {DIS_JOURNAL}  />
+  <input type="button" value="Cancel" onClick="window.location.replace('?mod=payroll_transaksi&cmd=search_period');" />
+</div>
+</form>
+
+<!-- E: payroll_journal -->

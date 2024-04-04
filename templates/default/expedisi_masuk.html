@@ -1,0 +1,139 @@
+<!-- start expedisi_masuk.html -->
+<script language="JavaScript">
+function rst()
+{
+	frm.pid.value = '';
+	frm.nama.value = '';
+}
+</script>
+<h1>{EKSPEDISI_REKAM_MEDIS(STATUS_DI_DALAM)}</h1>
+<form name="frm" id="frm" action="?mod=expedisi&cmd=patient_list_file_inside&" method="post" style="width: 800px;" class="centered">
+	<table width="100%">
+	<tr>
+		<td class="label">Medical Record ID</td>
+        <td>
+			<input name="pid" type="text" id="pid" value="{VPID}" style="width: 100%;">
+		</td>
+		<td class="label">{Nama}</td>
+        <td>
+			<input name="nama" type="text" id="nama" value="{VNAMA}" style="width: 100%;">
+		</td>
+	</tr>
+	<tr>
+		<td class="label">{dari} Periode</td>
+        <td>
+			<select name="d1" id="d1">
+				{D1}
+			</select>
+			<select name="m1" id="m1">
+				{M1}
+			</select>
+			<select name="y1" id="y1">
+				{Y1}
+			</select>
+			 {Jam} :
+			<select name="h1" id="h1">
+				{H1}
+			</select>
+			<select name="i1" id="i1">
+				{I1}
+			</select>
+		</td>
+		<td class="label">{sampai} Periode</td>
+        <td>
+			<select name="d2" id="d2">
+				{D2}
+			</select>
+			<select name="m2" id="m2">
+				{M2}
+			</select>
+			<select name="y2" id="y2">
+				{Y2}
+			</select>
+			 {Jam} :
+			<select name="h2" id="h2">
+				{H2}
+			</select>
+			<select name="i2" id="i2">
+				{I2}
+			</select>
+		</td>
+	</tr>
+	</table>
+    <input type="submit" name="Submit" value="{Cari}" >
+    <input type="button" name="Submit2" value="Reset"  onclick="rst();">
+</form>
+<div class="listing">
+<table width="100%">
+<thead>
+<tr>
+	<th width="3%" >
+		NO.
+	</th>
+	<th width="7%" >
+		{No.RM}
+	</th>
+	<th width="15%">
+		{Nama_Pasien}
+	</th>
+	<th width="10%" >
+		{Tgl.Masuk_File} 
+	</th>
+	<th width="16%" >
+		{Poli}
+	</th>
+	<th width="5%" >
+		{Ruang}
+	</th>
+	<th width="5%" >
+		{Kelas}
+	</th>
+	<th width="17%" >
+		{Dokter}
+	</th>
+	<th width="5%" >
+		{Fungsi}
+	</th>
+</tr>
+</thead>
+<tbody>
+<!-- BEGIN DYNAMIC BLOCK: row -->
+<tr>
+	<td >
+		{VNO}
+	</td>
+	<td >
+		{VNORM}
+	</td>
+	<td>
+		<a href="{HREF}" onclick="">{VSEX} {VNAMA} </a>
+	</td>
+	<td>
+		 {VTGLM}
+	</td>
+	<td >
+		{VPOLI}
+	</td>
+	<td >
+		{VRUANG}
+	</td>
+	<td >
+		{VKELAS}
+	</td>
+	<td >
+		{VDOK}
+	</td>
+	<td >
+		{VFUNC}
+	</td>
+</tr>
+<!-- END DYNAMIC BLOCK: row -->
+</tbody>
+<tfoot>
+	<tr>
+    	<td colspan="9">&nbsp;{PREVNEXT}&nbsp;</td>
+    </tr>
+</tfoot>
+</table>
+</div>
+<!-- end expedisi_masuk.html -->

@@ -1,0 +1,33 @@
+<!-- start assign_firm.html -->
+<div class="popwrap">
+    <div class="popcontent">
+
+    <form class="forms clear" name="frm" id="frm" method="post" action="?mod=penjamin_popup&cmd=act_assign_firm&fptid={VFPTID}&is_inpatient={VIS_INP}">
+        <table width="100%" class="typ1 strp">
+            <thead>
+                <tr align="center"> 
+                    <th width="7%">No.</th>
+                    <th width="84%">{Nama Perusahaan}</th>
+                    <th width="9%">{Pilihan}</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- BEGIN DYNAMIC BLOCK: row -->
+                <tr>
+                    <td align="center">{VNO}</td>
+                    <td>{VFIRM_NAME}</td>
+                    <td align="center">{VCHK}</td>
+                </tr>
+                <!-- END DYNAMIC BLOCK: row -->
+            </tbody>
+            <tfoot>
+                <tr> 
+                    <td colspan="3" align="center"><input class="btn btn-small btn-primary" type="submit" name="Submit" value="{Simpan}" ></td>
+                </tr>
+            </tfoot>
+        </table>
+    </form>
+
+    </div>
+</div>
+<!-- end assign_firm.html -->

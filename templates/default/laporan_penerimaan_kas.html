@@ -1,0 +1,94 @@
+<!-- START: laporan_penerimaan_kas.html -->
+
+<script type="text/javascript">
+    function do_printxls (type) {
+        $link = "cetak.php?mod=kasir_nh&cmd=laporan_penerimaan_kas";
+        $link += "&tgl1="+frm.tgl1.value;
+        $link += "&tgl2="+frm.tgl2.value;
+        if (type == 1) {
+            $link += "&is_excel=yes";
+            window.location.replace($link);
+        } else {
+            $link += "&is_print=yes";
+            popFullScreen($link);
+        };
+    }
+</script>
+
+<div class="general-container">
+
+    <form name="frm" id="frm" method="POST" action="?mod=kasir_laporan&cmd=laporan_penerimaan_kas&{SID}" class="forms">
+        <header>{TITLE}</header>
+        <div class="padding-10 form-bg">
+            <fieldset class="thd">
+                <div>
+                    <label>Periode Tgl Input</label>
+                    <input class="float" style="width: 20%" type="text" name="tgl1" id="tgl1" value="{VTGL1}" readonly="" />
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+                    <span class="float" style="width: 20%; text-align: center;">S/D</span>
+                    <input class="float" style="width: 20%" type="text" name="tgl2" id="tgl2" value="{VTGL2}" readonly="" />
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl2', 'dd-mm-y')"></span>
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <input class="btn btn-default" type="button" name="xls" id="xls" value="SImpan Ke Excel" onclick="do_printxls(1);" />
+            <input class="btn btn-default" type="button" name="print" id="print" value="Cetak" onclick="do_printxls();" />
+            <input class="btn btn-primary" type="submit" name="view" id="view" value="Tampil" />
+        </footer>
+    </form>
+
+    <table width="100%" class="typ1 strp">
+        <thead>
+            <tr>
+                <th width="1%">No</th>
+                <th>Keterangan</th>
+                <th>Saldo</th>
+            </tr>
+        </thead>
+        <tbody>
+						<tr>
+								<td colspan="3"><b><u>Pembayaran</u></b></td>
+						</tr>
+						<!-- BEGIN DYNAMIC BLOCK: row -->
+				    <tr>
+					    <td colspan="3"><b>{VBAYAR}</b></td>
+			   	 	</tr>
+						    <!-- BEGIN DYNAMIC BLOCK: row_d -->
+      	   	<tr>
+        				<td align="center">{VNO}</td>
+				        <td>{VNAMA_KASIR}</td>
+				        <td>{VAMOUNT}</td>
+		        </tr>
+				        <!-- END DYNAMIC BLOCK: row_d -->
+        		<tr class="purple">
+			          <td colspan="2"><b> TOTAL {VBAYAR}</b></td>
+				       <td ><b>{VTOT_AMOUNT}</b></td>
+        		</tr>
+            <!-- END DYNAMIC BLOCK: row -->
+						<tr><td colspan="3">&nbsp;</td></tr>
+						<tr class="purple">
+                <td colspan="2"><b> TOTAL CASH</b></td>
+               <td ><b>{VTOT_CASH}</b></td>
+            </tr>
+						<tr class="purple">
+                <td colspan="2"><b> TOTAL CREDIT</b></td>
+               <td ><b>{VTOT_CREDIT}</b></td>
+            </tr>
+						<tr class="purple">
+                <td colspan="2"><b> TOTAL DEBET</b></td>
+               <td ><b>{VTOT_DEBET}</b></td>
+            </tr>
+						<tr class="purple">
+                <td colspan="2"><b> TOTAL TRANSFER</b></td>
+               <td ><b>{VTOT_TRANSFER}</b></td>
+            </tr>
+						<tr class="purple">
+                <td colspan="2"><b> TOTAL ALL</b></td>
+               <td ><b>{VTOT_AMOUNT_ALL}</b></td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<!-- END: laporan_penerimaan_kas.html -->

@@ -1,0 +1,34 @@
+<!-- start report_poli_wilayah_tablist_bln.html -->
+<table width="100%" class="typ1 strp">
+  <thead>
+  <tr>
+  <th width="5%" rowspan="2">{{No}}</th>
+  <th width="22%" rowspan="2">{{Area}}</th>
+  <th colspan="{vcols}" style="text-align: center;">{vmonth_nm}</th>
+  <th width="6%" rowspan="2">{{Total}}</th>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: day1 -->
+  <th width="">{vdays}</th>
+  <!-- END DYNAMIC BLOCK: day1 -->
+  <tr>
+
+  </tr>
+  </thead>
+  <tbody>
+  <!-- BEGIN DYNAMIC BLOCK: row -->  
+  {TR}
+  <!-- END DYNAMIC BLOCK: row -->
+</tbody>
+  <tfoot>
+    <tr>
+    <td colspan="2" align="right">{{Jumlah}}&nbsp;</td>
+    <!-- BEGIN DYNAMIC BLOCK: day3 -->
+    <td>&nbsp;{vjml}</td>
+    <!-- END DYNAMIC BLOCK: day3 -->
+    <td>&nbsp;
+    {vltot}</td>
+    </tr>
+  </tfoot>
+</table>
+<!--{SAVE_TO_EXCEL}-->
+<!-- end report_poli_wilayah_tablist_bln.html -->

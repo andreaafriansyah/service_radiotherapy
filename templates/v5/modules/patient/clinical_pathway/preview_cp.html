@@ -1,0 +1,68 @@
+<div class="row">
+
+  <section id="widget-grid">
+  
+    <div class="col-sm-12" style="margin: 10px 0;">
+
+      
+      <div class="col-xs-12 col-sm-12 no-padding">
+
+
+        <div class="row" id="cp_row">
+          
+          <article class="col-xs-12 col-sm-12 col-lg-12">
+
+            <div class="jarviswidget clear" id="wid-id-ip1"
+              data-widget-colorbutton="false"
+              data-widget-deletebutton="false"
+              data-widget-fullscreenbutton="false"
+              data-widget-editbutton="false"
+              data-widget-togglebutton="true"
+            >
+
+              <header>
+        <div class="row">
+          <div class="col-xs-12 col-sm-12 col-lg12">
+            <div class="well well-clr no-padding txt-color-red">
+              <img src="{RELPATH}/img/icons/timeline.png" alt="Setup" class="header-image">
+              <b class="font-lg">Preview Clinical Pathway</b>
+            </div>
+<a class="btn btn-default font-xs " onclick="location.replace('#m/patient/clinical_pathway/?cmd=list_cp')">Back</a>
+<a class="btn btn-default font-xs " onclick="location.replace('#m/patient/clinical_pathway/?cmd=edit_cp&cpmid={cpmid}')">Edit</a>
+          </div>
+        </div>        
+              </header>
+
+              <div>
+                <div id="mytext"></div>
+{CONTENT}
+
+              </div>
+
+            </div>
+
+          </article>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </section>
+
+</div>
+
+<script type="text/javascript">
+
+//pageSetUp();
+
+//change this!!
+var token = "{JWT}";
+var _JWT = "{JWT}";
+var _PATH = "{RELPATH}";
+
+//drawBreadCrumb(["Records","{MRNUMBER}","Summary"]);
+
+</script>
+

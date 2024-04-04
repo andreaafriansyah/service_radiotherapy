@@ -1,0 +1,80 @@
+<!-- start lap_igd.html -->
+<script type="text/javascript">
+function printPreview(type){
+    var data ='';
+    
+    data = data+'&tgl1='+document.getElementById('tgl1').value;
+    data = data+'&tgl2='+document.getElementById('tgl2').value;
+    data = data+'&doctor_id='+document.getElementById('doctor_id').value;
+
+    if (type == 1) {
+      data = data+'&is_excel=2';
+      popFullScreen('print.php?mod=report_print&cmd=igd'+data,'Window1','menubar=no,,,toolbar=no');
+    } else {
+      data = data+'&is_excel=1';
+      window.location.replace('print.php?mod=report_print&cmd=igd'+data);
+    }
+}
+</script>
+<div class="general-container">
+
+    <FORM METHOD="POST" action="?mod={MOD}&{SID}" name="frm_sort" class="forms">
+        <header>{REKAPITULASI DATA KUNJUNGAN IGD PER DOKTER}</header>
+        <div class="padding-10 form-bg">
+            <fieldset class="fth">
+                <div>
+                    <label class="float-fix">PERIODE</label>
+                    <input class="float" style="width: 35%" type="text" name="tgl1" id="tgl1" size="20" maxlength="10" readonly="readonly" value="{tgl1}" /> 
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl1', 'dd-mm-y')" style="margin-right: 2px;"></span>
+                    <input class="float" style="width: 35%" type="text" name="tgl2" id="tgl2" size="20" maxlength="10" readonly="readonly" value="{tgl2}" /> 
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl2', 'dd-mm-y')"></span>
+                </div>
+            </fieldset>
+            <fieldset class="trd">
+                <div>
+                    <label>Dokter</label>
+                    {CBDOK}
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <input class="btn btn-default" type="button" value="Cetak" onclick="printPreview(1);" />
+            <input class="btn btn-default" type="button" value="Simpan Ke Excel" onclick="printPreview(0);" />
+            <input class="btn btn-primary" name="login_button" type="submit"  value=" {Tampil} " onClick="document.login_form.login_button.disabled=true;document.login_form.login_button.bgcolor='#ABB4CC';document.login_form.login_button.value='PLEASE WAIT ....';document.login_form.submit();">
+        </footer>
+
+        <header style="border-top: 1px solid #cccc;">{DATE}</header>
+
+        <table width="100%" class="typ1 strp">
+            <thead>
+                <tr> 
+                  <th align="center">{Dokter}</th>
+                  <th align="center">Cancel Registration </th>
+                  <th align="center">{Jumlah Pasien}</th>
+                  <th align="center">{LIHAT}</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- BEGIN DYNAMIC BLOCK: row -->
+                <tr> 
+                  <td>&nbsp;&nbsp;{VDOK}</td>
+                  <td align="center">{VJML_CANCEL}</td>
+                  <td align="center">&nbsp;{VJML}</td>
+                  <td align="center">&nbsp;{VDE}</td>
+                </tr>
+                <!-- END DYNAMIC BLOCK: row -->
+            </tbody>
+            <tfoot>
+                <tr style="font-weight: bold;">
+                  <td>Total</td>
+                  <td align="center">{VTJML_CANCEL}</td>
+                  <td align="center">{VJTML}</td>
+                  <td></td>
+                </tr>
+            </tfoot>
+        </table>
+
+    </FORM>
+
+</div>
+<!-- end lap_igd.html -->

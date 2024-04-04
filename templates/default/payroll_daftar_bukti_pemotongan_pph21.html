@@ -1,0 +1,56 @@
+<!-- B: payroll_daftar_bukti_pemotongan_pph21.html -->
+
+<h1>{TITLE}</h1>
+
+<!-- BEGIN DYNAMIC BLOCK: frmexcel -->
+<form name="frm" method="post" action="">  
+<table width="100%"   >
+  
+  <tr>
+    <td width="25%" class="label">{PERIODE}</td>
+    <td>: {VMM} - {VYY}</td>
+  </tr>
+  <tr>
+    <td class="label">{DEPT} </td>
+    <td>: {VDEPT}</td>
+  </tr>
+  <tr> 
+     <td class="label">{TIPE}</td>
+     <td>: {VTIPE}</td>
+  </tr>
+</table>
+<input name="submit" type="submit" value="&nbsp; {cari} &nbsp;" onclick="frm.action = '?mod=payroll_pph&cmd=daftar_bukti_pemotongan_pph21&cari=ok&{SID}';" /> 
+&nbsp;&nbsp;
+<input name="xls" type="submit" value="XLS" onclick="frm.action = '?mod=payroll_pph_popup&cmd=daftar_bukti_pemotongan_pph21&cari=ok&{SID}';" />
+</form>
+<!-- END DYNAMIC BLOCK: frmexcel -->
+
+<div class="listing">
+<table width="100%">
+  <thead> 
+  <tr>
+    <th width="25">{no}</th>
+    <th>NPWP</th>
+    <th>{pegawai}</th>
+    <th width="15%">{JMLOBJ}</th>
+    <th width="15%">{PPHDIPOTONG}</th>    
+  </tr>
+  </thead>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr> 
+    <td align="right">{VNO}</td>
+    <td>{VNPWP}</td>
+    <td>{VPEGAWAI}</td>
+    <td align="right">{VJMLOBJ}</td>
+    <td align="right">{VPPH}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  <tr> 
+    <td colspan="3" class="green"><strong>TOTAL</strong></td>
+    <td class="green" align="right"><strong>{TOTAL1}</strong></td>
+    <td class="green" align="right"><strong>{TOTAL2}</strong></td>
+  </tr>
+</table>
+</div>
+
+<!-- E: payroll_daftar_bukti_pemotongan_pph21.html -->

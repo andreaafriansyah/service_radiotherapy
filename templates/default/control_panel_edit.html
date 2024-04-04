@@ -1,0 +1,100 @@
+<!-- start control_panel_edit -->
+
+<!-- myTask : Konfirmasi Pasien Pulang di Farmasi -->
+<link rel="stylesheet" href="templates/v5/js/plugin/select2/css/select2.min.css">
+<style>
+.select2-results{
+    font-size: 80%;
+}
+.select2-dropdown--below {
+    top: -0.3rem;
+    width: 80%;
+}
+
+.select2 {
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+.select2 span {
+    margin: 0 3px !important;
+    padding: 0 !important;
+    line-height: 14px !important;
+}
+</style>
+<script type="text/javascript">
+    if ( '{execjs}' == 'yes' ) {
+        $.getScript( "templates/v5/js/plugin/select2/js/select2.min.js" )
+          .done(function( script, textStatus ) {
+            console.log( textStatus );
+
+            /* set combo gudang */
+            if ( '{VDATA}' != '' ) {
+                $.each('{VDATA}'.split(","), function(i,e){
+                    $("#cbgroup option[value='" + e + "']").prop("selected", true);
+                });
+            }
+            $('#cbgroup').select2();
+            $('#regdata').hide();
+          })
+          .fail(function( jqxhr, settings, exception ) {
+            console.log( exception );
+        });
+    } else {
+        $('#cbgroup').hide();
+    }
+
+
+var getParams = function (url) {
+	var params = {};
+	var parser = document.createElement('a');
+	parser.href = url;
+	var query = parser.search.substring(1);
+	var vars = query.split('&');
+	for (var i = 0; i < vars.length; i++) {
+		var pair = vars[i].split('=');
+		params[pair[0]] = decodeURIComponent(pair[1]);
+	}
+	return params;
+};
+
+
+$(document).ready(function() {
+	var getUrl = getParams(window.location.href);
+	if(getUrl.mod != "edit_masterdata_control_panel") {
+		$('.forms[name="frm"]').attr('action', '?mod='+getUrl.mod+'&cmd=act_edit_masterdata_control_panel&confname={VCONFNAME}&type={MYTYPE}');
+	}
+	});
+</script>
+<!-- myTask : Konfirmasi Pasien Pulang di Farmasi -->
+
+<div class="general-container" style="margin: 2px;">
+    <form class="forms" style="margin: 0;" name="frm" method="post" action="?mod=act_edit_masterdata_control_panel&confname={VCONFNAME}&type={MYTYPE}&{SID}">
+        <header style="margin: 0">{TITLE} Parameter</header>
+        <div class="padding-10 form-bg">
+            <fieldset>
+                <div>
+                    <label>{DESC}</label>
+                    <input name="{description}" type="text"  value="{VDESC}" size="70">
+                </div>
+            </fieldset>
+            <fieldset>
+                <div>
+                    <label>{DATA}</label>
+                    <input name="data" type="text" value="{VDATA}" size="25" id="regdata">
+                    {cbgroup} <!-- myTask : Konfirmasi Pasien Pulang di Farmasi -->
+                </div>
+            </fieldset>
+            <div class="clear-fix"></div>
+            <div class="messages info">
+                <span>{TYPE}</span>
+                {VTYPE}
+            </div>
+        </div>
+        <footer>
+            <input class="btn btn-default" type="submit" name="Submit2" value="{CLOSE}"  onClick="window.close();">
+            <input class="btn btn-primary" type="submit" name="Submit" value="{SUBMIT}"  onClick="return checkBlank(frm.description,frm.data);">
+        </footer>
+    </form>
+</div>
+<!-- end control_panel_edit -->

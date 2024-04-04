@@ -1,0 +1,209 @@
+/* 
+	teraMedik Mobile 	http://www.teramedik.com 
+	by Agung Nugroho	dwun2@yahoo.com	
+	============================================	*/
+	
+/*	Resets	*/
+
+html,body,div,span,applet,object,iframe,h1,h2,h3,h4,h5,h6,p,blockquote,pre,a,abbr,acronym,address,big,cite,code,del,dfn,em,font,img,ins,kbd,q,s,samp,small,strike,strong,sub,sup,tt,var,dl,dt,dd,ol,ul,li,fieldset,form,label,legend,table,caption,tbody,tfoot,thead,tr,th,td{margin:0;padding:0;border:0;outline:0;font-weight:inherit;font-style:inherit;font-size:inherit;font-family:inherit;vertical-align:baseline;}
+body{overflow-x:hidden;}
+img{vertical-align:middle;}
+
+/*	Gloval Variables	*/
+
+* {padding: 0; margin: 0;}
+
+article,aside,audio,figure,figcaption,footer,header,nav,section,video {
+	display: block; /* Fixes new HTML5 elements */
+}
+
+body {
+	margin: 0 auto;
+	min-height: 100%;
+	font-family: Arial, Helvetica, sans-serif;
+	font-size: .9em; line-height: 1.5em;
+	background: rgb(223, 232, 246);
+}
+
+html, body, header, article, article section, footer {position: relative;}
+
+figure {position: relative;}
+figure img, video, object {display: block; max-width: 100%;}	/* Scales wide media to fit the screen */
+
+h1 { color: rgb(23, 47, 93); font-size: 1.2em; font-weight: bold; border-bottom: 1px solid rgb(153, 187, 232); padding: 5px 0; margin-bottom: 5px; }
+h1 span.records { float: right; font-size: .7em; font-weight: normal; color: rgb(102, 102, 102); }
+h2 { color: rgb(23, 47, 93); background: rgb(243, 246, 252); font-size: 1em; font-weight: bold; border-top: 1px solid rgb(195, 215, 242);  border-bottom: 1px solid rgb(195, 215, 242); padding: 0; margin-bottom: 2px; }
+
+/*	Boxes	*/
+
+header { margin: 0; background: rgb(28, 60, 120) url(../../images/mobile/ui/hdbg.png) top left repeat-x; border-bottom: 1px solid rgb(153, 187, 232); }
+article { border-top: 1px solid rgb(153, 187, 232); margin: 0; padding: 2px; background: rgb(255, 255, 255); color: rgb(51, 51, 51); }
+footer { border-top: 1px solid rgb(153, 187, 232); clear: both; margin: 0; padding: 10px; font-size: .7em; background: url(../../images/mobile/ui/grad.png) top center repeat-x; text-align: center; }
+section { padding: 5px; }
+
+.login { padding: 10px; }
+.loginbox { margin: 0 5px; border: 1px solid rgb(153, 187, 232); border-bottom: none; }
+.foot { margin: 0 5px; }
+.signout { float: right; text-align: center; margin: 5px; margin-top: 7px; background: url(../../images/mobile/ui/srch.png) top center no-repeat; }
+.signout img { padding: 4px 8px; }
+#lheader { margin-bottom: 4px; }
+#uinfo { margin: 2px 0 0 0; padding: 3px; z-index: 1; background: rgb(223, 232, 246); border: none; }
+#umenu { margin-bottom: 0; padding-bottom: 0; z-index: 1; background: rgb(223, 232, 246)  url(../../images/mobile/ui/grad.png) top center repeat-x; border: none; display: block; clear: both; }
+#content { margin-top: 0; }
+footer span { display: block; line-height: 14px; }
+.tabs { clear: both; border: 1px solid rgb(153, 187, 232); padding: 3px; background: rgb(223, 231, 247); }
+.cleared { clear: both; visibility: hidden; }
+.compose { font-size: .9em; line-height: 120%; }
+.loading { padding: 10px; margin-bottom: -2px; text-align: center; background: rgb(255, 255, 255); border-top: 1px solid rgb(153, 187, 232); display: block; }
+.tloading { padding: 10px; text-align: center; background: rgb(255, 255, 255); border: 1px solid rgb(153, 187, 232); }
+
+.tabs h1 { background: rgb(38, 56, 98); border: 1px solid rgb(153, 187, 232); border-bottom: none; color: rgb(255, 255, 255); margin: 0; padding: 10px; }
+
+/* 	Bars 	*/
+
+.bar1 { color: rgb(23, 47, 93); background: rgb(243, 246, 252); font-size: .8em; font-weight: bold; border-top: 1px solid rgb(195, 215, 242);  border-bottom: 1px solid rgb(195, 215, 242); padding: 2px; margin-top: -4px; height: 25px; }
+.bar1 a { float: left; text-decoration: none; background: url(../../images/mobile/ui/bar-l.png) top left no-repeat; padding: 0 0 0 11px; margin-right: 5px; margin-bottom: 4px; color: rgb(23, 47, 93); }
+.bar1 a span { text-decoration: none; background: url(../../images/mobile/ui/bar-r.png) top right no-repeat; display:block; padding: 4px 20px 2px 4px; letter-spacing: 2px; text-transform: uppercase; }
+
+.att-bar { color: rgb(23, 47, 93); background: rgb(243, 246, 252); font-size: .8em; font-weight: bold; border-top: 1px solid rgb(195, 215, 242);  border-bottom: 1px solid rgb(195, 215, 242); padding: 2px; }
+.att-bar span { display: block; padding: 2px 8px; background: rgb(203, 218, 240); }
+.att-bar a { text-decoration: none; font-weight: bold; color: rgb(102, 102, 102); }
+ul.attlist { margin: 0; margin-top: 2px; padding: 0; list-style: none; border-top: 1px solid rgb(195, 215, 242); }
+ul.attlist li { margin: 0; padding: 2px; border-bottom: 1px solid rgb(203, 218, 240); }
+
+/*	Usermenu	*/
+
+.login form {}
+.login label { display: block; }
+.login div { display: block; margin: 5px; margin-right: 20px; }
+.login input { padding: 5px; }
+.login input[type=text] { width: 100%; font-size: 1.3em; }
+.login input[type=password] { width: 100%; font-size: 1.3em; }
+
+/*	Usermenu	*/
+
+ul.usermenu { margin: 0; padding: 0; list-style: none; clear: both; }
+ul.usermenu li { margin: 0; margin-bottom: -1px; padding: 0; float: left; width: 20%; }
+ul.usermenu li a { margin: 1px; margin-bottom: 0; padding: 5px 10px; display: block; background: rgb(203, 218, 240); border: 1px solid rgb(153, 187, 232); text-align: center; text-decoration: none; color: rgb(153, 187, 232); }
+ul.usermenu li a.current { border: 1px solid rgb(153, 187, 232); border-bottom: 1px solid rgb(255, 255, 255); background: rgb(255, 255, 255); }
+
+/*	Patient Menu	*/
+
+ul.pmenu { margin: 0; margin-top: 5px; padding: 0; list-style: none; clear: both; }
+ul.pmenu li { margin: 0; margin-bottom: -1px; padding: 0; float: left; width: 25%; font-size: .7em;}
+ul.pmenu li a { margin: 0; padding: 4px 0; display: block; background: rgb(255, 255, 255); border: none; text-align: center; text-decoration: none; text-transform: uppercase; color: rgb(23, 47, 93); }
+ul.pmenu li a.current { border: 1px solid rgb(153, 187, 232); border-bottom: 1px solid rgb(223, 231, 247); background: rgb(223, 231, 247); font-weight: bold; }
+
+/*	Generic List	*/
+ul.list { background: rgb(255, 255, 255); margin: 0; padding: 0; list-style: none; font-size: .9em; border: 1px solid rgb(153, 187, 232); }
+ul.list li { margin: 1px 0; border-bottom: 1px solid rgb(223, 231, 247); }
+ul.list li a { color: rgb(59, 89, 152); text-decoration: none; }
+ul.list li:last-child { margin: 0; } 
+
+.cito { background: rgb(243, 246, 252); }
+
+.visit { line-height: 120%; padding: 10px; }
+.visit span { display: block; }
+.visit span.date { font-size: .7em; float: right; line-height: 100%; text-align: center; }
+.visit span.unit { font-weight: bold; font-size: 1.1em; }
+.visit span.doctor { font-size: .85em; color: rgb(102, 102, 102); }
+
+.results { line-height: 120%; padding: 10px; background: url(../../images/mobile/ui/arrow.gif) 4px right no-repeat; }
+.results span { display: block; }
+.results span.order { font-weight: bold; font-size: 1em; color: rgb(59, 89, 152); }
+.results span.doctor { font-size: .85em; color: rgb(102, 102, 102); }
+
+span.norec { background: rgb(255, 255, 255); border: 1px solid rgb(153, 187, 232); border-top: none; text-align: center; display: block; clear: both; padding: 5px; padding-top: 10px;  }
+
+.reports { padding: 6px 5px; }
+.reports span { display: block; }
+.reports span.type { text-transform: uppercase; }
+
+
+/*	Patient List	*/
+
+ul.plist { margin: 0; padding: 0; list-style: none; font-size: .8em; }
+ul.plist li { margin: 0; padding: 8px 5px 5px 35px; border-bottom: 1px solid rgb(223, 231, 247); line-height: 14px; }
+ul.plist li.male { background: url(../../images/mobile/icons/pmale.png) 6px 8px no-repeat; }
+ul.plist li.female { background: url(../../images/mobile/icons/pfemale.png) 6px 8px no-repeat; }
+ul.plist li span { display: block; }
+ul.plist li span a { text-decoration: none; color: rgb(59, 89, 152); }
+ul.plist li span.patient { font-size: 1.3em; font-weight: bold; }
+ul.plist li span.info { font-size: .95em; color: rgb(102, 102, 102); }
+
+/*	Messages */
+
+ul.msg { margin: 0; padding: 0; list-style: none; font-size: .8em; clear: both; }
+ul.msg li { margin: 0; padding: 5px; border-bottom: 1px solid rgb(243, 246, 252); }
+ul.msg li a { text-decoration: none; }
+ul.msg li div.info { float: right; margin-left: 5px; text-align: center; line-height: 14px; }
+ul.msg li div.image { float: left; margin-right: 5px; width: 20px; }
+ul.msg li div.image img { width: 16px; height: 16px; margin:0; padding: 2px; }
+ul.msg li div.message { margin: 0 45px 0 25px; line-height: 16px; }
+ul.msg li div span { display: block; }
+ul.msg li div span.user a { font-size: 1.2em; font-weight: bold; color: rgb(51, 51, 51); }
+ul.msg li div span.subject a { color: rgb(59, 89, 152); font-size: 1.1em;  }
+ul.msg li div span.msg { color: rgb(119, 119, 119); }
+ul.msg li div span.date { color: rgb(153, 153, 153); }
+ul.msg li div span.delete { color: rgb(59, 89, 152); }
+ul.msg li div span.reply a { color: rgb(59, 89, 152); }
+
+ul.mdetail { margin: 0; padding: 0; list-style: none; font-size: .8em; }
+ul.mdetail li { margin: 0; padding: 5px; border-bottom: 1px solid rgb(243, 246, 252); margin-bottom: 5px; line-height: 120%; clear: both; }
+ul.mdetail li h1 { clear: both; border: none; padding: 0; }
+ul.mdetail li div.image { float: left; margin-right: 5px; clear: both; margin-bottom: 10px; }
+ul.mdetail li div.image img { width: 35px; height: 35px; margin:0; padding: 2px; border: 1px solid rgb(195, 215, 242); background: rgb(255, 255, 255); }
+ul.mdetail li div.message { overflow: auto; line-height: 18px; }
+ul.mdetail li div.sender { line-height: 14px; }
+ul.mdetail li div.message { line-height: 18px; clear: both; border-top: 1px solid rgb(243, 246, 252); padding: 5px 0; color: rgb(51, 51, 51); font-size: 1em; }
+ul.mdetail li div.message p { margin: .8em 0; }
+ul.mdetail li div span { display: block; }
+ul.mdetail li div span.label { font-size: .75em; border-bottom: 1px solid rgb(243, 246, 252); font-weight: bold; color: rgb(153, 153, 153); letter-spacing: 1px; }
+ul.mdetail li div span.user { font-size: 1.2em; font-weight: bold; margin-top: 2px; color: rgb(28, 60, 120); }
+ul.mdetail li div span.date { color: rgb(153, 153, 153); font-size: .85em;  }
+
+/*	Pagination */
+
+ul.pagination { padding: 10px 0 0 0; clear: both; font-size: .9em; }
+ul.pagination li { list-style: none; float: left; }
+ul.pagination li span { display: block; margin: 2px; padding: 4px 6px; }
+ul.pagination li a { display: block; margin: 2px; padding: 4px 6px; text-decoration: none; color: rgb(59, 89, 152); }
+
+
+/*	Patient Data */
+
+.pimg { float: left; }
+.pimg img { padding: 2px; border: 1px solid rgb(153, 187, 232); margin-bottom: 5px; }
+.pdata { margin-left: 60px; margin-top: 6px; line-height: 1em; }
+.pdata span { display: block; line-height: 120%;  }
+.pdata span.patient { color: rgb(23, 47, 93); font-size: 1.2em; font-weight: bold; }
+.pdata span.shortinf { color: rgb(153, 153, 153); font-size: .85em; text-transform: capitalize; }
+.pdata span.address { color: rgb(102, 102, 102); font-size: .75em; text-transform: capitalize; }
+
+/*	Calendar */
+
+table.calendar { border: 1px solid rgb(153, 187, 232); border-collapse: collapse; }
+table.calendar th { border: 1px solid rgb(153, 187, 232); width: 14.2%; padding: 2px 0; font-weight: bold; text-align: center; }
+table.calendar td { border: 1px solid rgb(153, 187, 232); width: 14.2%; padding: 2px 0; text-align: center; background: rgb(203, 218, 240) url(../../images/mobile/ui/bar.png) top center repeat-x; }
+table.calendar td.current { background: rgb(28, 60, 120); }
+table.calendar td a { text-decoration: none; color: rgb(28, 60, 120); }
+table.calendar td.current a { color: rgb(255, 255, 255); }
+
+/*	Patient Info Table */
+
+.tabs table { border: none; border: 1px solid rgb(153, 187, 232);  border-collapse: collapse; }
+.tabs table th { border-bottom: 1px solid rgb(153, 187, 232); width: 14.2%; padding: 1px 4px; font-weight: bold; font-size: .6em; text-align: left; text-transform: uppercase; letter-spacing: 1px; background: rgb(243, 246, 252); color: rgb(23, 47, 93); }
+.tabs table td { border-bottom: 1px solid rgb(153, 187, 232); width: 14.2%; font-size: .85em; padding: 2px 4px; background: rgb(255, 255, 255); color: rgb(102, 102, 102); }
+
+/*	Search */
+
+.searchbox { border: 1px solid rgb(153, 187, 232); background: rgb(223, 232, 246); }
+.searchbox .wrapper { background: rgb(223, 232, 246); margin: 4px; }
+.searchbox .wrapper .textbox { margin-right: 39px; }
+.searchbox .wrapper .textbox input[type=text] { padding: 4px; width: 100%; border: 1px solid rgb(153, 187, 232); border-right: none; }
+.searchbox .wrapper .button { float: right; }
+.searchbox .wrapper .button button { padding: 4px; width: 30px; border: 1px solid rgb(153, 187, 232); background: rgb(203, 218, 240) url(../../images/mobile/ui/bar.png) top center repeat-x; }
+
+
+
+/*	============================================	*/

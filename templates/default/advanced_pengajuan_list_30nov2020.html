@@ -1,0 +1,149 @@
+<!-- start advanced_pengajuan_list.html -->
+<script language="javascript">
+function show_setting() 
+{
+	if(document.getElementById('id_show').value == 'n')
+	{
+		document.getElementById('id_show').value = 'y';
+		document.getElementById('dsetting').style.display = '';
+	}
+	else
+	{
+		document.getElementById('id_show').value = 'n';
+		document.getElementById('dsetting').style.display = 'none';
+	}
+}
+
+function cek_angka(e,id){
+    var ank=e.charCode? e.charCode : e.keyCode;
+    if (ank!=8){
+        if ((ank<48||ank>57)&&(ank!=46)&&(ank!=44)){
+            (id == 'jumlah') ? $("#errmsg").html("Harus berupa angka positif").show().fadeOut("slow") :
+			$("#errmsg2").html("Harus berupa angka positif").show().fadeOut("slow"); 
+            return false;
+        }
+    }
+}
+</script>
+<div class="general-container">
+
+    <FORM METHOD="POST" action="?mod=advanced&cmd=submission_list&{SID}" id="dsetting" class="forms">
+        <header>{judul}</header>
+        <input type="hidden" name="id_show" id="id_show" value="n" />  
+        <div class="padding-10 form-bg">
+            <fieldset class="fot">
+                <div>
+                    <label style="float-fix">{periode}</label>
+                    <input class="float" style="width: 32%;" type="text" name="tgl1" id="tgl1" size="20" maxlength="10" readonly="readonly" value="{tgl1}" />
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span> 
+                    <input class="float" style="width: 32%; margin-left: 1px;" type="text" name="tgl2" id="tgl2" size="20" maxlength="10" readonly="readonly" value="{tgl2}" />
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl2', 'dd-mm-y')"></span> 
+                </div>
+            </fieldset>
+            <fieldset class="fot">
+                <div>
+                    <label>{pengaju}</label>
+                    <input type="text" name="pengaju" id="pengaju" value="{spengaju}" />
+                </div>
+            </fieldset>
+            <fieldset class="fot">
+                <div>
+                    <label>{keterangan}</label>
+                    <input type="text" name="keterangan" id="keterangan" value="{sketerangan}" />
+                </div>
+            </fieldset>
+            <fieldset class="fot">
+                <div>
+                    <label class="float-fix">{jumlah}</label>
+                    <select name="jcair" id="jcair" class="float" style="width: 20%;">
+                        <option value="=" {jcair_1} >= </option>
+                        <option value=">" {jcair_2} >> </option>
+                        <option value="<" {jcair_3} >< </option>
+                    </select>
+                    <input type="text" class="float" style="width: 80%; text-align: right;" name="bcair" onkeypress="return cek_angka(event);" id="bcair" value="{sbcair}" />
+                </div>
+            </fieldset>
+            <fieldset class="fot">
+                <div>
+                    <label>{status}</label>
+                    <select name="status" id="status">
+                        <option value=""></option>
+                        <option value="1" {status_1} >Rejected</option>
+                        <option value="2" {status_2} >New</option>
+                        <option value="3" {status_3} >Tobe Approved</option>
+                        <option value="4" {status_4} >Approved</option>
+                        <option value="5" {status_5} >Approved sudah dicairkan</option>
+                    </select>
+                </div>
+            </fieldset>
+        </div>   
+        <footer>
+            <div class="left">{SAVE_TO_EXCEL}</div>
+            <input name="tampil_button" type="submit"  value="Cari" class="btn btn-primary" >
+        </footer>
+    
+    </FORM>
+
+    <div class="listing" style="display: {DTABEL};">
+
+    <div>
+        <table width="100%" class="typ2">
+            <thead>
+                <tr>
+                    <th colspan="5" style="vertical-align: middle;">
+                        <input type="button" class="btn btn-small btn-default" value="Tambah Pengajuan" onclick="window.location.replace('?mod=advanced&cmd=submission_add&{SID}');" name="btnTambah" style="float:right; margin: -5px;" />
+                        Keterangan
+                    </th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td width="20%"><img src="images/mark1.gif"> Ditolak [1]</td>
+                    <td width="20%"><img src="images/mark2.gif"> Baru [2]</td>
+                    <td width="20%"><img src="images/mark3.gif"> Menunggu Persetujuan [3]</td>
+                    <td width="20%"><img src="images/mark4.gif"> Disetujui [4]</td>
+                    <td width="20%"><img src="images/mark5.gif"> Permintaan Yang Telah Terpenuhi [5]</td>
+                </tr>
+            </tbody>
+        </table>
+            
+    </div>
+
+    <table width="100%" class="typ1 strp">
+        <thead>
+        <tr><th width="15px">{no}</th>
+            <th width="145px">{kode}</th>
+            <th>{pengaju}</th>
+            <th width="75px">{tanggal}</th>
+            <th width="125px">{jumlah}</th>
+            <th width="125px" style="display:none">{blm_cair}</th>
+            <th>{keterangan}</th>
+            <th width="55px">{status}</th>
+        	<th width="55px">{delete}</th>
+        </tr>
+        </thead>
+        <tbody>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <tr><td align="center">{vno}</td> 
+            <td align="center">{vkode}</td>
+            <td align="left">{vpengaju}</td>
+            <td align="center">{vtanggal}</td>
+            <td align="right">{vjumlah}</td>
+            <td align="right" style="display:none">{vblm_cair}</td>
+            <td align="left">{vketerangan}</td>
+            <td align="center">{vstatus}</td>
+        	<td align="center">{vdelete}</td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+        <tfoot>
+            <tr>
+                <td colspan="15" class="paging">{PREVNEXT}</td>
+            </tr>
+        </tfoot>
+    </table>
+
+    </div>
+
+</div>
+<!-- End advanced_pengajuan_list.html -->

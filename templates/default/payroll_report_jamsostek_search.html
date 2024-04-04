@@ -1,0 +1,14 @@
+<!-- B: payroll_report_jamsostek_search.html -->
+<h1>Search Report<span>{TITLE}</span></h1>
+<form name="form1" style="width: 500px;" class="centered" method="post">
+	<table width="100%">
+	<tr>
+	  <td width="15%" class="label">Period</td>
+	  <td><select name="bulan" id="bulan">{BULAN_MENUITEM}</select>
+	    <select name="tahun" id="tahun">{TAHUN_MENUITEM}</select>
+	    </td>
+	  </tr>
+	</table>
+	<input type="submit" name="Submit2" value="Submit" onclick="NewWindow('?mod={VMOD}&cmd={VCMD}&act=show&bulan='+$('#bulan').val()+'&tahun='+$('#tahun').val(), 'jamsostek_rep', 800, 600, 'yes') " />
+</form>
+<!-- E: payroll_report_jamsostek_search.html -->

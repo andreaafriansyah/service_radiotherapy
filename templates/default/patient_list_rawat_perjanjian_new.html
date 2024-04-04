@@ -1,0 +1,53 @@
+<!-- start patient_list_rawat_perjanjian_new.html -->
+<br> 
+<SCRIPT LANGUAGE="JavaScript">
+<!--
+	function bukan(){
+		window.alert("Pasien Tidak dijadwalkan registrasi untuk hari ini");
+		return false;
+	}
+//-->
+</SCRIPT>
+<table width="100%" border="2"  cellspacing="0" bordercolor="#677E88" bgcolor="#677E88">
+  <tr>
+    <td bgcolor="677E88"><font color="#FFFFFF"><img src="images/icon/admit.gif" width="14" height="14" align="absmiddle"> 
+      <font color="#FFFFFF">{TITLE}</font> </font></td>
+  </tr>
+</table>
+ 
+{PREVNEXT} 
+<table width="100%"   >
+  <tr align="center" bgcolor="#ADC2B3"> 
+    <td width="4%">No</td>
+    <td width="7%"><font color="#000000">No. RM</font></td>
+    <td width="20%" ><font color="#000000">Nama</font></td>
+    <td width="20%"><font color="#000000">Alamat</font></td>
+    <td width="15%">Telepon</td>
+    <td width="15%">Unit</td>
+    <td>Dokter</td>
+    <td width="3%">Jadwal Praktek</td>
+    <td width="3%">&nbsp;</td>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr align="center" bgcolor="{BG}"> 
+    <td align="center">{VNOURUT}</td>
+    <td align="center">{VNORM}</td>
+    <td align="left">{VNAMA}</td>
+    <td align="left">{VALAMAT}</td>
+    <td align="center">{VDOC}</td>
+    <td align="center">{UNIT}</td>
+    <td align="center">{DK}</td>
+    <td align="center">{JP}</td>
+    <td align="center">&nbsp;&nbsp; <a href="{ON_CANCEL}" onClick="NewWindow(this.href,'cancelreg',500,500,'auto');return false;"><img src="images/icon/cancel_admission.gif" alt="Batal Perjanjian" width="16"  style="cursor:hand"></a>&nbsp; 
+    </td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  {KOSONG} 
+</table>
+{PREVNEXT} 
+<br>
+
+<br>
+<input type="button" name="Button" value="Print"  onClick="popFullScreen('{PRINT_URL}');" style="width:'150';height:'20';">
+<br>
+<!-- end patient_list_rawat_perjanjian_new.html -->

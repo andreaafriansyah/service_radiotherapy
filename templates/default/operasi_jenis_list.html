@@ -1,0 +1,89 @@
+<!-- start operasi_list_tindakan.html -->
+<script type="text/javascript">
+$(document).ready(function(){
+    $(".search-toggle a").click(function(){
+        $("#legend").slideToggle();
+    });
+});
+function countit(){
+    var key = $('#key').val().length;
+    if (key !='' && key < 3){
+        alert('Pencarian berdasar nama minimal harus 3 huruf');
+    }else{
+        document.forms["myform"].submit();
+    }
+    
+}
+</script>
+<div class="general-container">
+
+	<form action="?" method="get" name="myform" class="forms">
+		<input type="hidden" name="mod" value="{mod}" />
+		<input type="hidden" name="cmd" value="setup_jenis_operasi" />
+		<header>
+			<div class="search-toggle">
+				<a href="#" class="fas fa-question-circle"></a>
+			</div>
+			{TITLE}
+		</header>
+		<div class="padding-10 form-bg">
+			<fieldset>
+				<div>
+					<label>{NAMA_JNS}</label>
+					<input type="text" name="key" id="key" value="{Vkey}" />
+				</div>
+			</fieldset>
+		</div>
+		<footer>
+			<div class="left">
+				<input class="btn btn-default" type="button" name="add_operasi" value="{ADD_OPERASI}" onclick=" NewWindow('?mod=operasi_jenis_nomenu&cmd=setup_jenis_operasi_form&act=add&{SID}','Operasi','500','400','yes');return false;"/>
+				<!-- myTask : penunjang lainnya, ubah 200 >> 400 -->
+			</div>
+			<input class="btn btn-primary" type="button" name="cari" value="{Cari}" onclick="countit(this);" />
+		</footer>
+	</form>
+
+	<table width="100%" class="typ1 strp">
+		<thead>
+			<th height="15" align="center"  width="40%"> 
+				{NAMA_JNS}	
+			</th>
+			<th>Departemen</th>
+			<th>{FUNGSI}</th>
+		</thead>
+		<!-- BEGIN DYNAMIC BLOCK: row -->
+		<tr> 
+			<td>{VJENIS_OPERASI}</td>
+			 <td>{VDEPARTEMEN}</td>
+			<td align="center" height="21"> 
+				{EDIT}{DELETE} 
+			</td>
+		</tr>
+		<!-- END DYNAMIC BLOCK: row -->
+		<tfoot> 
+			<td colspan="3" class="paging"> {PREVNEXT} </td>
+		</tfoot>
+	</table>
+
+	<div id="legend">
+		<div class="legend-container">
+			<table width="100%" class="typ2">
+				<thead>
+					<tr>
+						<th colspan="3">Legend</th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr>
+						<td width="33.33%"><img width="16" align="absmiddle" src="images/icon/waiting.gif"> Edit Data</td>
+						<td width="33.33%"><img width="16" align="absmiddle" src="images/mark4.gif"> Jenis Aktif</td>
+						<td width="33.33%"><img width="16" ialign="absmiddle" src="images/mark1.gif"> Jenis Nonaktif</td>
+					</tr>
+				</tbody>
+			</table>			
+		</div>
+	</div>
+
+
+</div>
+<!-- end operasi_list_tindakan.html -->

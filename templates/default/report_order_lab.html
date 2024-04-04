@@ -1,0 +1,65 @@
+<!-- BEGIN report_order_lab.html -->
+<div class="general-container">
+
+	<!-- BEGIN DYNAMIC BLOCK: xlshide -->
+	<form class="forms" method="POST" action="?mod=laboratory_report&cmd=report_order_lab&{SID}" name="frm" id="frm" onSubmit="document.getElementById('xls').value='no';document.getElementById('aksi').value='yes';this.submit();"/>
+		<header>{VTITLE}</header>
+		<input type="hidden" name="aksi" id="aksi" value="no">
+		<input type="hidden" name="xls" id="xls" value="no">
+		<div class="padding-10 form-bg">
+			<fieldset class="hlf">
+				<div>
+					<label>{TIPE}</label>
+					<select name="is_inpatient" id="is_inpatient">
+            <option value="t" {SELECT_PATIENT_T}>Rawat Inap</option>
+            <option value="f" {SELECT_PATIENT_F}>Rawat Jalan</option>
+					</select>
+				</div>
+			</fieldset>
+			<fieldset class="hlf">
+				<div>
+					<label class="float-fix">{PERIODE}</label>
+					<select class="float" style="width: 20%" name="m" id="m">
+						{MONTH}
+					</select>
+					<select class="float" style="width: 15%" name="y" id="y">
+						{YEAR}
+					</select>
+				</div>
+			</fieldset>
+		</div>
+		<footer>
+			<input class="btn btn-default" type="button" name="btnXls" id="btnXls" value=" SIMPAN KE EXCEL " onclick="document.getElementById('aksi').value='yes';document.getElementById('xls').value='yes';document.frm.submit();">
+			<input class="btn btn-primary" type="submit" name="btnSubmit" id="btnSubmit" value=" CARI ">
+		</footer>
+	</form>
+	<!-- END DYNAMIC BLOCK: xlshide -->
+
+	<table width="100%" class="typ1 strp">
+		<thead>
+		<tr>
+			<th>{TANGGAL}</th>
+			<th>{TIPE}</th>
+			<th>{JML}</th>
+		</tr>
+		</thead>
+		<tbody>
+		<!-- BEGIN DYNAMIC BLOCK: row -->
+		<tr>
+			<td align="center">{vtanggal}</td>
+			<td align="center">{vtipe}</td>
+			<td align="right">{vjml}</td>			
+		</tr>
+		<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+		<tfoot>
+			<tr>
+			<td>&nbsp;</td>
+			<td align="right">Total:</td>
+			<td align="right">{VTOTAL}</td>
+			</tr>
+		</tfoot>
+	</table>
+
+</div>
+<!-- END report_order_lab.html -->

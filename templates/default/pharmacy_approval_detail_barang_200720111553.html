@@ -1,0 +1,53 @@
+<!-- start pharmacy_approval_detail_barang -->
+
+<div class="listing">
+<div class="listwrap">
+  <table width="100%">
+    <thead>
+      <tr>
+        <th rowspan="2">NO.PR</th>
+        <th colspan="5">{Requested_items}</th>
+        <th colspan="7" class="alt2">{Approved_items} of {APP} </th> 
+      </tr>
+      <tr>
+        <th>{Kode_Item}</th>
+        <th>{Nama_Item}</th>
+        <th>{Kode_Satuan}</th>
+        <th>{jml}</th>
+        <th>Status</th>
+        <th>{Supplier}</th>
+        <th>JML APP</th>
+        <th>{Harga}@</th>
+        <th>{Disc}</th>
+        <th>PM</th>
+        <th>FM</th>
+        <th>CEO</th>
+      </tr>
+    </thead>
+    <tbody>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr {URGENT}>
+      <td>{VKODEPR}</td>
+      <td>{VKODE}</td>
+      <td>{VITEM}</td>
+      <td>{VSATR}</td>
+      <td align="right">{VJMLR}</td>
+      <td>{VSTATUS}</td>
+      <td>{VSUPA}</td>
+      <td align="right">{VJMLA}</td>
+      <td align="right">{VHRGA}</td>
+      <td align="right">{VDISC}</td>
+      <td align="center">{VPM}</td>
+      <td align="center">{VFM}</td>
+      <td align="center">{VCE}</td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+    </tbody>
+  </table>
+</div>
+</div>
+<script type="text/javascript">
+	if(typeof tableScroll == 'function'){tableScroll('scrolled');}
+</script>
+
+<!-- end pharmacy_approval_detail_barang -->

@@ -1,0 +1,44 @@
+<!-- start kasir_urutan.html -->
+<script type="text/javascript">
+function cek_angka(e,id){
+    var ank=e.charCode? e.charCode : e.keyCode;
+    if (ank!=8){
+        if ((ank<48||ank>57)&&(ank!=46)&&(ank!=44)){
+            (id == 'jumlah') ? $("#errmsg").html("Harus berupa angka positif").show().fadeOut("slow") :
+			$("#errmsg2").html("Harus berupa angka positif").show().fadeOut("slow"); 
+            return false;
+        }
+    }
+}
+</script>
+<div class="general-container">
+
+    <form method="POST" action="?mod=kasir_urutan_header_act" name="frm" class="forms">
+        <header>Urutal Judul Pada Cetakan Transaksi</header>
+        <div class="messages info">Urutan paling kecil ditampilkan paling atas</div>
+        <div class="form-bg">
+            <table width="100%" class="typ1 strp">
+                <thead>
+                    <tr>
+                        <th width="2%">No</th>
+                        <th>Nama Header</th>
+                        <th width="5%">Urutan</th>
+                    </tr>
+                </thead>
+                <tbody>
+                <!-- BEGIN DYNAMIC BLOCK: row -->
+                <tr><td>{VNO}</td>
+                <td>{VNAMA}</td>
+                <td><input type="text" name="urutan_kasir[{BPHID}]" id="id_urutan_kasir" value="{VURUTAN}" size="5" maxlength="3" onkeypress="return cek_angka(event);" /></td>
+                </tr>
+                <!-- END DYNAMIC BLOCK: row -->
+            </tbody>
+            </table>
+        </div>
+        <footer>
+            <input class="btn btn-primary" type="submit" name="btnsubmit" value="UPDATE URUTAN" />
+        </footer>
+    </form>
+
+</div>
+<!-- end kasir_urutan.html -->

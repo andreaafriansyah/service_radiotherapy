@@ -1,0 +1,154 @@
+<!-- start report_obat_rl-->
+<script language="javascript">
+
+function print_and_close()
+{
+	document.getElementById('loadClass1').className= 'print';
+    document.getElementById('loadClass2').className= 'print';
+    document.getElementById('loadClass3').className= 'print';
+    document.getElementById('search').style.display='none';
+	
+    window.print();
+		
+	document.getElementById('loadClass1').className= 'listing';
+    document.getElementById('loadClass2').className= 'listing';
+    document.getElementById('loadClass3').className= 'listing';
+    document.getElementById('search').style.display='';
+}
+
+//add icep
+function excel(){
+    var ryear = document.getElementById('ryear').value;
+    location.replace('?mod=report_rl3_list&cmd=report_obat&is_excel=1&ryear='+ryear);
+}
+</script>
+<div class="general-container">
+
+	<form name="search" id="search" method="POST" action="?mod=report_rl3_list&cmd=report_obat&{SID}" class="forms">
+		<header>PENGADAAN OBAT, PENULISAN DAN PELAYANAN RESEP</header>
+		<div class="padding-10 form-bg">
+			<fieldset class="egt">
+				<div><label>{TAHUN}</label>{VCB_YEAR}</div>
+			</fieldset>
+		</div>
+		<footer>
+			<div class="left">
+				<input name="tombol" class="btn btn-default" type="button"  id="tombol" onClick="print_and_close();" value="Print" />
+				<input type="button" class="btn btn-default" value="Excel" onclick="$('#is_excel').val('t');excel();" />
+				<input type="button" class="btn btn-default" name="button" value="Close"  id="tombol2" onClick="window.close();" />
+			</div>
+			<input type="submit" class="btn btn-primary" name="Submit"  value="{CARI}">
+		</footer>
+	</form>
+
+	<div id="loadClass2"> 
+	<table width="100%" class="typ1 strp">
+		<div class="header">3.13. Pengadaan Obat, Penulisan dan Pelayanan Resep</div>
+		<div class="header">A. Pengadaan Obat</div>
+		<thead>
+			<tr>
+				<th>{NO}</th>
+				<th>{GOLONGAN_OBAT}</th>
+				<th>{JUMLAH_GOLONGAN_OBAT}</th>
+				<th>{JUMLAH_ITEM}</th>
+				<th>{JUMLAH_ITEM_FORMULATORIUM}</th>
+			</tr>
+			<tr style="background-color:grey;">
+				<td align="center">1</td>
+				<td align="center">2</td>
+				<td align="center">3</td>
+				<td align="center">4</td>
+				<td align="center">5</td>
+			</tr>
+		</thead>
+		<tbody>
+			<tr>
+				<td align="center">1</td>
+				<td>Obat Generik</td>
+				<td align="center">{GENERIKA}</td>
+				<td align="center">{JML_GEN}</td>
+				<td align="center">{OF_GEN}</td>
+			</tr>
+			<tr>
+			  <td align="center">2</td>
+			  <td>Obat Non Generik Formularium</td>
+			  <td align="center">{NONGEFOR}</td>
+			  <td align="center">{JML_NONGEFOR}</td>
+			  <td align="center">{OF_NONGEFOR}</td>
+		  </tr>
+			<tr>
+			  <td align="center">3</td>
+			  <td>Obat Non Generik Non Formularium</td>
+			  <td align="center">{NONGENONFOR}</td>
+			  <td align="center">{JML_NONGENONFOR}</td>
+			  <td align="center">{OF_NONGENONFOR}</td>
+		  </tr>
+		</tbody>
+		<tfoot>
+			<tr>
+			  <td align="center">99</td>
+			  <td><strong>TOTAL</strong></td>
+			  <td align="center">{TOTAL}</td>
+			  <td align="center">{TOTAL_JML}</td>
+			  <td align="center">{TOTAL_OF}</td>
+		  </tr>
+		</tfoot>
+	</table>
+	</div>
+	<br>
+	<div id="loadClass3"> 
+	<table width="100%" class="typ1 strp">
+		<div class="header">Penulisan dan Pelayanan Resep</div>
+		<thead>
+			<tr>
+				<th width="1%">{NO}</th>
+				<th width="11%">{GOLONGAN_OBAT}</th>
+				<th width="24%">{RAJAL}</th>
+				<th width="17%">{IGD}</th>
+				<th width="19%">{RANAP}</th>
+			</tr>
+			<tr style="background-color:grey;">
+				<td align="center">1</td>
+				<td align="center">2</td>
+				<td align="center">3</td>
+				<td align="center">4</td>
+				<td align="center">5</td>
+			</tr>
+		</thead>
+		<tbody>
+			<tr>
+				<td align="center">1</td>
+				<td>Obat Generik</td>
+				<td align="center">{RJ_G}</td>
+				<td align="center">{IGD_G}</td>
+				<td align="center">{RI_G}</td>
+			</tr>
+			<tr>
+			  <td align="center">2</td>
+			  <td>Obat Non Generik Formularium</td>
+			  <td align="center">{RJ_NGF}</td>
+			  <td align="center">{IGD_NGF}</td>
+			  <td align="center">{RI_NGF}</td>
+		  </tr>
+			<tr>
+			  <td align="center">3</td>
+			  <td>Obat Non Generik Non Formularium</td>
+			  <td align="center">{RJ_NGNF}</td>
+			  <td align="center">{IGD_NGNF}</td>
+			  <td align="center">{RI_NGNF}</td>
+		  </tr>
+		</tbody>
+		<tfoot>
+			<tr>
+			  <td align="center">99</td>
+			  <td><strong>TOTAL</strong></td>
+			  <td align="center">{RJ_TOT}</td>
+			  <td align="center">{IGD_TOT}</td>
+			  <td align="center">{RI_TOT}</td>
+		  </tr>
+		  </tfoot>
+	</table>
+	</div>
+
+</div>
+<!-- end report_obat_rl -->

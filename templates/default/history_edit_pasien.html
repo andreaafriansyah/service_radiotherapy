@@ -1,0 +1,57 @@
+<!-- start history_edit_pasien.html -->
+<div class='general-containter'>
+	<form name="frm_search" action="?mod=rekam_medis_lap&cmd=history_edit_pasien" method="post" class="forms">
+		<header>History Edit Data Identitas Pasien</header>
+		<div class="padding-10 form-bg">
+			<fieldset class="thd">
+				<div>
+					<label class="float-fix">Tanggal Edit</label>
+					<input class="float" style="width: 30%" type="text" size="12" name="tgl1" id="tgl1"  value="{Vtgl1}" readonly> 
+					<span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+					<span class="float" style="width: 10%; text-align: center;">s/d</span>
+					<input class="float" style="width: 30%" type="text" size="12" name="tgl2" id="tgl2"  value="{Vtgl2}" readonly> 
+					<span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl2', 'dd-mm-y')"></span>
+				</div>
+			</fieldset>
+			<fieldset class="thd">
+					<div>
+					<label>No RM</label>
+					<input type='text' name='norm' placeholder='Contoh : 00-03-81-66' value='{vnorm}' class='form-control'/>
+				</div>
+			</fieldset>
+			<fieldset class="thd">
+				<div>
+					<label>Nama Pasien</label>
+					<input type='text' name='namap' value='{vnamap}' placeholder='Contoh : ANANG WAHYUDI'class='form-control'/>
+				</div>
+			</fieldset>
+		</div>
+		<footer>
+			<input class="btn btn-primary" type="submit" name="cari" id="cari" value="Cari">
+		</footer>
+	</form>
+
+	<table width="100%" class="typ1 strp">
+	  <thead align="center">
+	  	<tr>
+	  		<th>No</th>
+	  		<th>No RM</th>
+	  		<th>Nama Pasien</th>
+	  		<th>Nama User Edit</th>
+	  		<th>Waktu Edit</th>
+	  	</tr>
+	  </thead>
+	  <tbody>
+	  	<!-- BEGIN DYNAMIC BLOCK: row -->
+	  	<tr>
+	  		<td>{VNO}</td>
+	  		<td><a onclick="popFullScreen('?mod=rekam_medis_lap_nh&cmd=detail_edit_pasien&pid={pid}&time_edit={time_edit}');">{VRM}</a></td>
+	  		<td>{VNAMA_REAL}</td>
+	  		<td>{USER_EDIT}</td>
+	  		<td>{VTGL_EDIT}</td>
+	  	</tr>
+	  	<!-- END DYNAMIC BLOCK: row -->
+	  </tbody>
+	</table>
+</div>
+<!-- end history_edit_pasien.html -->

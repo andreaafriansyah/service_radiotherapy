@@ -1,0 +1,170 @@
+<!-- start patient_pemakaian_alat_add.html -->
+<script language="javascript">
+function check_form(frm)
+{
+	if(frm.eqid_sum.value < 1){
+		alert('{NTINDAKAN}');
+		return false;
+	}
+	parent.topFrame.finish();
+	return true;
+}
+
+function count_ptiid(obj)
+{
+	id_sum = MWJ_findObj('eqid_sum');
+	if(obj.checked) {
+		id_sum.value = parseInt(id_sum.value) + 1;
+	} else {
+		id_sum.value = parseInt(id_sum.value) - 1;
+	}
+}
+
+function check_input(kode){
+    var this_obj = $("#valeqid_"+kode);
+    this_obj.parent().find("input#eqid").attr("checked",true);
+    var imgload = "<img src=\"images/loading16x16.gif\">";
+    this_obj.parent().parent().find("td#kelas").empty().append(imgload);
+    this_obj.parent().parent().find("td#qty").empty().append(imgload);
+    
+    $.ajax({
+        url: "index.php?mod=patient_alat&cmd=load_hotel_class",
+        type: "POST",
+        data: {
+                regpid: {REGPID}, 
+                pid: {PID},
+                eqid: this_obj.val() 
+        },
+        success: function(html){
+            this_obj.parent().parent().find("td#kelas").empty().append(html);
+        }
+    });
+    
+    var qty = "<input type=\"text\" name=\"qty_" + this_obj.val() + "\" value=\"1\" />";
+    this_obj.parent().parent().find("td#qty").empty().append(qty);
+}
+
+function tesregtgl(tglinput){
+    var element = document.getElementById('tgl1');
+    $.ajax({
+        url: "index.php?mod=cek_regdate",
+        type: "POST",
+        data: {
+        regpid: {regpid}, 
+        tgl1: tglinput,
+        },
+        success: function(hasil){
+            if(hasil=="minus"){
+                alert('{alerttgl}({tglreg})');
+                element.value = '{tgl1}';
+            }
+        }
+    });
+}    
+</script>
+
+<form method="post" name="frm" action="?mod=patient_alat&cmd={CHECK}&regpid={REGPID}&pid={PID}" enctype="multipart/form-data" onSubmit="return check_form(this);">	
+
+<table width="100%">
+<input type="hidden" name="doctor_id" value="{DOCTOR_ID}" />	
+<tr {VDISPLAY}> 
+    <td valign="top" class="label" width="120">{TANGGAL}</td>
+    <td width="320"> 
+        <input type="text" name="tgl1" id="tgl1" size="20" maxlength="10" readonly="readonly" value="{tgl1}" onchange="tesregtgl(this.value)" /> 
+        <img src="images/date_picker.gif" width="16" align="top" onclick="return showCalendar('tgl1', 'dd-mm-y')" alt="Tanggal 1" />
+        <input type="text" name="jam" value="{TIME}" size="4" />    
+    </td>
+    <td rowspan="2" valign="top" class="label" width="100">{CATATAN}</td>
+    <td rowspan="2"  valign="top"><textarea name="diagnosa"  cols="30" rows="2"></textarea></td>    
+</tr>
+<tr {VDISPLAY}>             
+    <td valign="top" class="label">{DOKTER}</td>
+    <td valign="top">{VCB_DOC}</td>                                           
+</tr>
+</table>
+
+<table width="100%" {DISPLIST}>                       
+<thead>    
+    <tr>
+        <th colspan="2">{ALAT}</th>
+        <th>{KELAS}</th>
+        <th>{JUMLAH}</th>
+    </tr>
+</thead>
+<tbody>
+<!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+    <td width="5%">
+        <input name="eqid[{EQID}]" type="checkbox" id="eqid" value="{EQID}" onClick="count_ptiid(this);" />
+        <input name="nj_eqid[{EQID}]" type="hidden" id="nj_eqid" value="{NJ_EQID}" />
+        <input name="val_eqid[{EQID}]" type="hidden" id="valeqid_{EQID}"  value="{EQID}"/>
+    </td>
+    <td width="41%">
+        <input name="nm_eqid[{EQID}]" type="hidden" id="nm_eqid" value="{VNAMA}" />
+        {VNAMA}
+    </td>
+    <td width="200" id="kelas"></td>
+    <td width="200" id="qty"></td>
+  </tr>
+<!-- END DYNAMIC BLOCK: row -->
+</tbody>
+<!--tfoot><tr><td colspan="4"></td></tr></tfoot-->                            
+</table>
+{VMSG}
+			<input type="submit" name="Submit"   value="{SAVE}" {VDISPLAY}> 
+			<input type="button" name="Submit2" value="{TUTUP}"   onClick="window.close();" style="display:none">
+      <input name="eqid_sum" type="hidden" id="eqid_sum" value="0" />
+    </form>
+
+
+<script language="javascript">
+$("input#eqid").click(function()
+{
+    var this_obj = $(this);
+    var cek_tdk_jamin;
+    if ($(this).attr("checked"))
+    {
+        //cek dulu dijamin tidaknya
+        this_obj.attr("checked", false);
+        cek_tdk_jamin = $(this).parent().find("#nj_eqid").val();
+        if(cek_tdk_jamin==1)
+        {
+            var kode = $(this).val();
+            var nama = $(this).parent().parent().find("#nm_eqid").val();
+            if(confirm(nama+" {NOJAMIN}")){
+                NewWindow("?mod=cek_tidak_dijamin&cmd=auth_tidak_dijamin&stat=auth&kode="+kode, "ganti_status", 300, 200, "no");
+            }else{
+                return false;
+            }
+        }else{
+            this_obj.attr("checked", true);
+            var imgload = "<img src=\"images/loading16x16.gif\">";
+            $(this).parent().parent().find("td#kelas").empty().append(imgload);
+            $(this).parent().parent().find("td#qty").empty().append(imgload);
+            
+            $.ajax({
+                url: "index.php?mod=patient_alat&cmd=load_hotel_class",
+                type: "POST",
+                data: {
+                        regpid: {REGPID}, 
+                        pid: {PID},
+                        eqid: $(this).val() 
+                },
+                success: function(html){
+                    this_obj.parent().parent().find("td#kelas").empty().append(html);
+                }
+            });
+            
+            var qty = "<input type=\"text\" name=\"qty_" + $(this).val() + "\" value=\"1\" />";
+            $(this).parent().parent().find("td#qty").empty().append(qty);
+        }
+    }
+    else
+    {
+        $(this).parent().parent().find("td#kelas").empty();
+        $(this).parent().parent().find("td#qty").empty();
+    }        
+});
+</script>
+
+<!-- end patient_pemakaian_alat_add.html-->

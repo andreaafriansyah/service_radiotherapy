@@ -1,0 +1,175 @@
+<!-- start print_etiket_preview.html -->
+<script>
+function IsiSemua(a) 
+{
+    var jum_row = document.getElementById('mainTable').tBodies[0].rows.length;
+    
+    var jmlall=document.getElementById('jumlah').value;	
+    for(var i=1;i<=jum_row;i++) 
+	{
+		document.getElementById('jml['+i+']').value=jmlall;
+    }
+}
+
+function printEuy()
+{
+	var tgl = document.getElementById('tgl').value;
+	var kode = document.getElementById('kode_trans').value;
+	var gltid = document.getElementById('gltid').value;
+	var kode_gk = document.getElementById('kode_gk').value;
+	var asl = document.getElementById('asl').value;
+	NewWindow('?mod=resep_pasien_noheader&cmd=printEtiket&tgl='+tgl+'&kode='+kode_trans+'&mode=printEtiket&gltid='+gltid+'&kode_gk='+kode_gk+'&asl='+asl+'&{SID}', 'etiket', 800, 400, 'yes');
+}
+
+function printEtiketUdd ()
+{
+  frm1.type_resep.value = 'udd';
+  frm1.submit();
+}
+
+function printEtiketNonUdd ()
+{
+  frm1.action = 'cetak.php?mod=resep_pasien_noheader&cmd=printEtiket&{SID}';
+  frm1.type_resep.value = 'non_udd';
+  frm1.is_pdf.value = 't';
+  frm1.submit();
+}
+
+function printEtiketNormally ()
+{
+  frm1.action = 'cetak.php?mod=resep_pasien_noheader&cmd=printEtiket&{SID}';
+//  frm1.type_resep.value = 'non_udd';
+  frm1.is_pdf.value = 't';
+  frm1.submit();
+}
+
+</script>
+<div class="general-container">
+  <form  id="frm1" name="frm1" method="POST" action="cetak.php?mod=resep_pasien_noheader&cmd=printEtiketUdd&{SID}" class='forms'>
+    <input type="hidden" name="tgl" id="tgl" value="{VTGL}" />
+    <input type="hidden" name="kode_trans" id="kode_trans" value="{VKODE}" />
+    <input type="hidden" name="gltid" id="gltid" value="{VGLTID}" />
+    <input type="hidden" name="kode_gk" id="kode_gk" value="{VKODEGK}" />
+    <input type="hidden" name="asl" id="asl" value="{VASAL}" />
+    <input type="hidden" name="type_resep" id="type_resep" />
+    <input type="hidden" name="is_pdf" id="is_pdf" />
+
+    <header>{{PRINT ETIKET}}</header>
+
+    <table width="100%" class="typ1 strp">
+      <thead>
+        <tr>
+            <td class="label">{Nama pasien} </td>
+            <td>{VPASIEN}</td>
+            <td class="label">{Ward} </td>
+            <td>{VASAL}</td>
+    
+       </tr>
+       <tr>
+            <td class="label">{Room} </td>
+            <td>{VRUANG}</td>
+        </tr> 
+      </thead>
+    </table>
+    <table width="100%" class="typ1 strp">
+      <thead>
+        <tr>
+                <th width='5%'>{No}</th>        
+                <th>{Nama}</th>
+                {HEADER_WAKTU_MINUM}
+                <th>{signa}</th>
+                <th>{signaplus}</th>
+                <!--<th>{dosis}</th>-->
+                <th>{peringatan}</th>        
+                <th width='15%'>Jumlah di Print 
+                      <input type="text" name="jumlah" id="jumlah" size="2" value="1"/>
+                      <input type="button" value=" set " name="btn1" id="btn1" onclick="IsiSemua();" class='btn btn-default' />
+                </th>        
+                <th width="13%">Exp Date</th>
+          </tr>
+      </thead>
+      <tbody>
+          <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr align="center"> 
+              <td align="center">{VNO}</td>
+              <td align="left" nowrap>{VNAMA}</td>
+              {BODY_WAKTU_MINUM}
+              <td align="left" nowrap>{VSIGNA}</td>
+              <td align="left" nowrap>{VSIGNAPLUS}</td>
+              <!--td align="left" nowrap>{VDOSIS}</td-->
+              <td align="left" nowrap>{VWARNING}</td>    
+              <td align="right" nowrap width="100">{VPRINT}</td> 
+               <Td align='center'>
+                <input class="float" style="width: 70%;" type='text' class='textbox' id="exp_date_etiket[{VOBAT}][]" name="exp_date_etiket[{VOBAT}][]" value="{VEXP_DATE_ETIKET}" size='11' maxlength='10'>
+                <span class="float fas fa-calendar append" style="margin-right: 10px;" onclick="return showCalendar('exp_date_etiket[{VOBAT}][]', 'dd-mm-y')"></span>
+              </Td> 
+            </tr>
+          <!-- END DYNAMIC BLOCK: row -->
+      </tbody>
+    </table>
+    <footer>
+      <!--input type="submit" name="print1" id="print1" value=" Print " class='btn btn-primary'/-->
+
+      <!-- BEGIN DYNAMIC BLOCK: btn_udd -->
+      <input type="button" name="print_udd" id="print_udd" value=" Print Obat dan Alkes Rutin " class='btn btn-default' onclick="printEtiketUdd();" />
+      <!-- END DYNAMIC BLOCK: btn_udd -->
+	<input type="button" name="print_udd" id="print_udd" value=" Print" class='btn btn-default' onclick="printEtiketNormally();" />
+      <!-- BEGIN DYNAMIC BLOCK: btn_non_udd -->
+      <input type="button" name="print_non_udd" id="print_non_udd" value=" Print Non UDD " class='btn btn-default' onclick="printEtiketNonUdd();" />
+      <!-- END DYNAMIC BLOCK: btn_non_udd -->
+    </footer>
+  </form>
+</div>
+<!--<div class="tableTitle">Print Etiket</div>
+<div class="listing">
+<form name="frm1" id="frm1" method="POST" action="?mod=resep_pasien_noheader&cmd=printEtiket&{SID}">
+<input type="hidden" name="tgl" id="tgl" value="{VTGL}" />
+<input type="hidden" name="kode_trans" id="kode_trans" value="{VKODE}" />
+<input type="hidden" name="gltid" id="gltid" value="{VGLTID}" />
+<input type="hidden" name="kode_gk" id="kode_gk" value="{VKODEGK}" />
+<input type="hidden" name="asl" id="asl" value="{VASAL}" />
+<table width="100%">
+	<tr>
+		<td class="label">{Nama pasien} </td>
+		<td>{VPASIEN}</td>
+		<td class="label">{Ward} </td>
+		<td>{VASAL}</td>
+		
+	</tr>
+	<tr>
+		<td class="label">{Room} </td>
+		<td>{VRUANG}</td>
+	</tr>	
+</table>
+<table width="100%" id="mainTable">
+  <thead>
+	<tr>
+        <th>{No}</th>        
+        <th>{Nama}</th>
+        <th>{signa}</th>
+        <th>{signaplus}</th>
+        <th>{dosis}</th>
+        <th>{peringatan}</th>        
+        <th>Jumlah di Print <input type="text" name="jumlah" id="jumlah" size="2" value="1"/>
+		<input type="button" value=" set " name="btn1" id="btn1" onclick="IsiSemua();" />
+		</th>        
+    </tr>
+  </thead>
+  <tbody>-->
+<!-- BEGIN DYNAMIC BLOCK: row -->
+  <!--<tr align="center"> 
+    <td align="center">{VNO}</td>
+    <td align="left" nowrap>{VNAMA}</td>
+    <td align="left" nowrap>{VSIGNA}</td>
+    <td align="left" nowrap>{VSIGNAPLUS}</td>-->
+    <!--td align="left" nowrap>{VDOSIS}</td-->
+    <!--<td align="left" nowrap>{VWARNING}</td>    
+    <td align="right" nowrap width="100">{VPRINT}</td>   
+  </tr>-->
+<!-- END DYNAMIC BLOCK: row -->
+<!--</tbody>
+</table>
+<input type="submit" name="print1" id="print1" value=" Print "/>
+</form>
+</div>-->
+<!-- end print_etiket_preview.html -->

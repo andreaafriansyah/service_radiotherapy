@@ -1,0 +1,414 @@
+<!-- start pharmacy_approval_process -->
+<script language="JavaScript">
+function checkdo(do_it)	
+	{		
+		document.frm_app.action=do_it;
+		document.frm_app.submit;
+	}
+
+
+function list_cbsatuan()
+{
+  var i,j,k,f; 
+  var o;
+  j = 0;
+	alert(list_cbsatuan.arguments[0]);
+  if (list_cbsatuan.arguments.length > 0)
+  {
+		k = 1;
+		var okodesat = document.getElementById('satuan_app['+list_cbsatuan.arguments[0]+']');
+		
+		for (i=1; k<list_cbsatuan.arguments.length-3; i++)
+    	{
+      			//frm_app.satuan_app[list_cbsatuan.arguments[0]].length = i;
+				o = new Option(list_cbsatuan.arguments[k+1],list_cbsatuan.arguments[k]);
+				okodesat.options[i-1]= o;
+      		j++;
+	 		k = k + 2;
+    	}
+  }
+
+ // frm_input.btninp.disabled=false;
+ paste_barang(list_cbsatuan.arguments[7],list_cbsatuan.arguments[1],list_cbsatuan.arguments[6],list_cbsatuan.arguments[8],list_cbsatuan.arguments[0])
+}	
+
+
+function choose_supplier(kode_supp,nama_supp,harga_dasar)
+{
+	frm_input.kode_supp.value = kode_supp;
+	frm_input.nama_supp.value = nama_supp;
+	frm_input.harga_dasar.value = harga_dasar;
+}
+
+function paste_supplier(nama_supp,kode_supp,i)
+{
+	var namasupp =document.getElementById('nama_supp['+i+']');
+	namasupp.value =nama_supp;
+	var kodesupp =document.getElementById('kode_supp_app['+i+']');
+    kodesupp.value =kode_supp.trim();
+}
+
+function paste_barang(kode_brg,kode_brg_asli,nama_brg,harga,i,kodesat)
+{
+	
+	var okode_brg = document.getElementById('kode_brg_app['+i+']');
+	var okode_brg_asli = document.getElementById('kode_brg_asli_app['+i+']');
+	var onama_brg = document.getElementById('nama_brg_app['+i+']');
+	var oharga_app = document.getElementById('harga_app['+i+']');
+	var osatuan_app = document.getElementById('satuan_app['+i+']');
+		okode_brg.value=kode_brg;
+		okode_brg_asli.value=kode_brg_asli;
+		onama_brg.value = nama_brg;
+		oharga_app.value = harga;
+		osatuan_app.value = kodesat;
+		HargaAing(i);
+}
+	
+function getTE(pid,nama)
+{   
+    if(pid=='')
+    {
+        document.getElementById('finance_manager').checked=true;
+        document.getElementById('namate').value='';
+    }
+    else
+    {
+        document.getElementById('namate').value = nama;
+        document.getElementById('pid_te').value = pid;
+    }
+}
+
+function HargaAing(i,j)
+{
+	var hrg = document.getElementById('harga_app['+i+']');
+	var jml = document.getElementById('jumlah_app['+i+']');
+	var disc = document.getElementById('discount_app['+i+']');
+	var total = document.getElementById('subtotal_app['+i+']');
+	total.value=(parseFloat(hrg.value)-parseFloat(disc.value))*parseFloat(jml.value);
+	
+	//alert(total.value);
+
+	//var ohrg = document.getElementById('harga['+i+']');
+	//var ojml = document.getElementById('jumlah['+i+']');
+	//var ototal = document.getElementById('subtotal['+i+']');
+	//ototal.value=parseInt(ohrg.value)*parseInt(ojml.value);
+	var ket_det = document.getElementById('app_desc['+i+']');
+	if ((j==3) || (j==2) )	
+		{
+			var result=window.prompt("description");
+			if (result!=null) {ket_det.value=result;}
+		}
+	refresh_total();
+}
+
+function refresh_total()
+{	
+	var total_app = document.getElementById('total_app');
+	var total_app_after_disc = document.getElementById('total_app_after_disc');
+	var total_discount = document.getElementById('total_discount');
+	var total_pending = document.getElementById('total_pending');
+	var total_pending_after_disc = document.getElementById('total_pending_after_disc');
+	var total_reject = document.getElementById('total_reject');
+	var total_reject_after_disc = document.getElementById('total_reject_after_disc');
+	var jmlrow = document.getElementById('jmlrow');
+	var total_pr = document.getElementById('total_pr');
+	var total_pr_after_disc = document.getElementById('total_pr_after_disc');
+	
+	var myvalue,tot_app,tot_pending,tot_reject,jml,tot_pr;
+	tot_app=0; tot_app_after_disc=0;
+	tot_pr=0; tot_pr_after_disc=0;
+	tot_pending=0; tot_pending_after_disc=0;
+	tot_reject=0; tot_reject_after_disc=0;
+	jml=jmlrow.value;
+  tot_disc = 0;
+	
+	for (i=1;i<=jml;i++) 
+		{			
+			myvalue='';
+			var total = document.getElementById('subtotal_app['+i+']');
+			var mychka = document.getElementById('CHK'+i+'a');
+			var mychkb = document.getElementById('CHK'+i+'b');
+			var mychkc = document.getElementById('CHK'+i+'c');
+	    var disc = document.getElementById('discount_app['+i+']');
+	    var myjml = document.getElementById('jumlah_app['+i+']');
+			//var osubtotal = document.getElementById('subtotal['+i+']');
+      tot_disc = parseInt(tot_disc)+(parseInt(disc.value) * parseInt(myjml.value));
+			
+			if (mychka.checked){myvalue='a';}
+			if (mychkb.checked){myvalue='b';}
+			if (mychkc.checked){myvalue='c';}
+			
+			//tot_pr=parseInt(tot_pr)+parseInt(osubtotal.value);
+			if (myvalue=='a')
+			{
+        tot_app=parseInt(tot_app)+(parseInt(total.value) + (parseInt(myjml.value)*parseInt(disc.value))); //tambah discountnya
+        tot_app_after_disc=parseInt(tot_app_after_disc)+parseInt(total.value);
+				mychka.value='a';
+			}
+			else if (myvalue=='b')
+			{
+        tot_pending=parseInt(tot_pending)+(parseInt(total.value) + (parseInt(myjml.value)*parseInt(disc.value))); //tambah discountnya
+        tot_pending_after_disc=parseInt(tot_pending_after_disc)+parseInt(total.value);	
+				mychkb.value='b';
+				}
+			else if (myvalue=='c')
+			{
+        tot_reject=parseInt(tot_reject)+(parseInt(total.value) + (parseInt(myjml.value)*parseInt(disc.value))); //tambah discountnya
+        tot_reject_after_disc=parseInt(tot_reject_after_disc)+parseInt(total.value);
+				mychkc.value='c';
+				}
+		}
+		
+		total_app.value=parseInt(tot_app);
+		total_reject.value=parseInt(tot_reject);
+		total_pending.value=parseInt(tot_pending);
+        total_discount.value = tot_disc;
+		total_app_after_disc.value=parseInt(tot_app_after_disc);
+		total_reject_after_disc.value=parseInt(tot_reject_after_disc);
+		total_pending_after_disc.value=parseInt(tot_pending_after_disc);
+		//total_pr.value=parseInt(tot_pr);
+		
+	
+}
+
+function check_input(frm)
+{
+  var jmlrow = document.getElementById('jmlrow').value;
+  
+  for(var i=1;i<=jmlrow;i++) {
+      if((document.getElementById('jumlah_app['+i+']').value=='') || (parseInt(document.getElementById('jumlah_app['+i+']').value)==0)) {
+          alert('Jumlah item belum diisi!!');
+          document.getElementById('jumlah_app['+i+']').focus();
+          return false;
+      }
+      
+      if((document.getElementById('harga_app['+i+']').value=='') || (parseFloat(document.getElementById('harga_app['+i+']').value)==0)) {
+          alert('Harga item belum diisi!!');
+          document.getElementById('harga_app['+i+']').focus();
+          return false;
+      } 
+  }
+}
+
+function getCheckedValue(radioObj) {
+	if(!radioObj)
+		return "";
+	var radioLength = radioObj.length;
+	if(radioLength == undefined)
+	if(radioObj.checked)
+		return radioObj.value;
+	else
+		return "";
+	for(var i = 0; i < radioLength; i++) {
+		if(radioObj[i].checked) {
+			return radioObj[i].value;
+		}
+	}
+	return "";
+}
+
+function cek_pending(event){
+  
+    var jmlrow = document.getElementById('jmlrow');
+    var ada=false; 
+  
+    for(var i=1; i<=jmlrow.value; i++) {
+        chk = getCheckedValue(document.getElementById('CHK'+i+'b'));
+        if(chk=='b'){
+            ada=true;
+            break;
+        }      
+    }
+    if((ada) && (document.getElementById('btnClick').value=='final')){
+        alert('Purchase tidak dapat diproses.\t\nNote : Masih ada item yang berstatus pending\t\nLakukan \"Save Draft\" untuk menyimpan purchase sementara ');
+        event.preventDefault();
+    }  
+}
+
+function cek_angka(e){
+    var ank=e.charCode? e.charCode : e.keyCode;
+    
+    if ((ank!=8) && (ank!=46) && (!(ank>=37)||!(ank<=40))){
+        if (ank<48||ank>57){ 
+            return false;
+        }
+    }
+}
+	
+</script>
+
+ <form name="frm_app" id="frm_app" method="post" onsubmit="cek_pending(event);" enctype="multipart/form-data" action="?mod=purchasing&cmd=approval_process_act&{SID}">
+        <input type="hidden" name="aptype" value="{VAPP}" /> 
+        <input type="hidden" name="apid_parent" value="{VAPID_PARENT}" />
+        <input type="hidden" name="apid" value="{VAPID}" />
+        <input type="hidden" name="pid_te" id="pid_te" value="{VPID_TE}" />
+        <input type="hidden" name="pr" value="{VPURCHASE}" />
+<div class="tableTitle" style="margin:0;">{JUDUL_APPROVAL}</div>
+<table width="100%">
+   <tr>
+     <td><table width="100%">
+       <thead>
+       </thead>
+       <tr>
+         <th colspan="3"><div align="left">PR Info </div></th>
+         <th colspan="3"><div align="left">Approval Process {APP}</div></th>
+         <td></thead></td>
+       </tr>
+       <tr>
+         <td width="17%" class="label">#PR / Date </td>
+         <td width="1%">:</td>
+         <td width="31%">{VPR}<input type="hidden" name="nomorpr" value="{VPR}" />
+           / {VTGLR} </td>
+         <td width="17%" class="label" >No.Approval</td>
+         <td width="1%" >:</td>
+         <td width="33%" ><input type="text"  name="apiddone" size="20" value="{VAPPDONE}" readonly="true"/>
+           <input type="hidden" name="apiddone" value="{VAPIDDONE}" /></td>
+       </tr>
+       <tr>
+         <td class="label">{Ruang}</td>
+         <td>:</td>
+         <td>{VRUANGR}</td>
+		 <td class="label">{Tanggal} </td>
+		 <td>:</td>
+		 <td><select name="d1" >{D1}</select>/<select name="m1" >{M1}</select>/<select name="y1" >{Y1}</select></td>
+       </tr>
+       <tr>
+         <td class="label">{User}</td>
+         <td>:</td>
+         <td>{VUSERR}</td>
+         <td class="label">{Keterangan}</td>
+         <td>:</td>
+         <td><input type="text"  name="keterangan" size="50" value="{VKET}"/></td>
+       </tr>
+       <tr>
+         <td class="label">{Keterangan}</td>
+         <td>:</td>
+         <td>{VKETR}</td>
+          <td class="label">&nbsp;</td>
+         <td>&nbsp;</td>
+         <td>&nbsp;</td>
+         </tr>
+       
+     </table></td>
+   </tr>
+ </table>
+<div class="listing">
+ <table width="100%"  >
+   <thead>
+     <tr>
+       <th rowspan="2">OK</th>
+       <th rowspan="2">PND</th>
+       <th rowspan="2">CNL</th>
+       <th rowspan="2">NO.PR</th>
+       <th colspan="8">{Approved_items} {APP}</th>
+     </tr>
+     <tr>
+       <th>{Nama_Item}</th>
+       <th>{jml}</th>
+       <th>{Kode_Satuan}</th>
+       <th>{Harga}</th>
+       <th>Discount @</th>
+       <th>{Sub_Total}</th>
+       <th>{Supplier}</th>
+       <th>{Keterangan}</th>
+     </tr>
+   </thead>
+   <!-- BEGIN DYNAMIC BLOCK: row -->
+   <tr {VCLASS}>
+     <td>
+	   <input name="CHK[{VNO}]" id="CHK{VNO}a" type="radio" value="{VA}" onclick="HargaAing({VNO},1);" {VOK} />   
+     </td>
+     <td>
+        <input name="CHK[{VNO}]" id="CHK{VNO}b" type="radio" value="{VB}" {VPND} onclick="HargaAing({VNO},2);" />
+     </td>
+     <td>
+        <input name="CHK[{VNO}]" id="CHK{VNO}c" type="radio" value="{VC}" {VCNL} onclick="HargaAing({VNO},3);" />
+     </td>
+     <td>
+         <input name="kode_gk_ruangan[{VNO}]" type="hidden" id="kode_gk_ruangan[{VNO}]" value="{VKODEGKRUANGAN}" />
+         <input name="kode_gk_ruangan{VNO}" type="hidden" id="kode_gk_ruangan{VNO}" value="{VKODEGKRUANGAN}" />
+         <input name="is_capex[{VNO}]" type="hidden" id="is_capex[{VNO}]" value="{VCAPEX}"/>
+ 		 <input name="nomorpr_d[{VNO}]" type="hidden" id="nomorpr_d[{VNO}]" value="{VNOPR}" />
+       <input name="status_item[{VNO}]" type="hidden" id="status_item[{VNO}]" value="{VSTATUSITEM}" />
+       {VNOPR}
+     </td>
+     <td align="left" style="white-space: nowrap;">
+		<input name="button2" type="hidden" onclick="NewWindow('?mod=purchasing_det&cmd=popup_select_item_approval&{SID}&i={VNO}', 'select_item', 500, 695, 'yes')" value="..." />
+        <input name="kode_brg_app[{VNO}]" type="hidden" id="kode_brg_app[{VNO}]" value="{VKODE_BRGA}" />
+        <input name="kode_brg_app{VNO}" type="hidden" id="kode_brg_app{VNO}" value="{VKODE_BRGA}" />
+        <input name="kode_brg[{VNO}]" type="hidden" id="kode_brg[{VNO}]" value="{VKODE_BRG}" />
+	    <input name="nama_brg_app{VNO}" type="hidden" id="nama_brg_app{VNO}" value="{VITEMA}" />
+        <input name="satuan[{VNO}]" type="hidden" id="satuan[{VNO}]" value="{VSATR}" />
+	    <input name="jumlah[{VNO}]" type="hidden" id="jumlah[{VNO}]" value="{VJMLR}" />
+	    <input name="harga[{VNO}]" type="hidden" id="harga[{VNO}]" value="{VHRGR}" />
+	    <input name="subtotal[{VNO}]" type="hidden" id="subtotal[{VNO}]" value="{VTOTR}" />
+	    <input name="apidd_parent[{VNO}]" type="hidden" id="apidd_parent[{VNO}]" value="{VAPIDD_PARENT}" />
+	    <input name="nomorpr_d_old[{VNO}]" type="hidden" id="nomorpr_d_old[{VNO}]" value="{VNOMORPROLD}" />
+	    <input name="discount[{VNO}]" type="hidden" id="discount[{VNO}]" value="{VDISCOUNT}" />
+        <input name="button" type="button" onclick=" NewWindow('?mod=purchasing_det&cmd=popup_item_approval_info&{SID}&i={VNO}&kode_brg='+kode_brg_app{VNO}.value+'&nama_brg={VITEMA}', 'select_supp', 640, 500, 'yes');" value="info" />
+        <input name="nama_brg_app[{VNO}]" type="text" id="nama_brg_app[{VNO}]" value="{VITEMA}" size="35" readonly="true" />
+     </td>
+     <td align="left">
+        <input name="jumlah_app[{VNO}]" id="jumlah_app[{VNO}]" type="text" value="{VJMLA}" size="4" onkeypress="return cek_angka(event);" onchange="HargaAing({VNO});" />
+     </td>
+     <td align="left">
+        <input name="satuan_app[{VNO}]" id="satuan_app[{VNO}]" type="text" value="{VSATA}" size="10"  readonly="true" />
+     </td>
+     <td style="white-space: nowrap;"><input name="harga_app[{VNO}]" id="harga_app[{VNO}]" type="text" value="{VHRGA}" size="10" onkeypress="return cek_angka(event);" onchange="HargaAing({VNO});" /></td>
+     <td style="white-space: nowrap;"><input name="discount_app[{VNO}]" id="discount_app[{VNO}]" type="text" value="{VDISC}" size="10" onkeypress="return cek_angka(event);" onchange="HargaAing({VNO});" /></td>
+     <td style="white-space: nowrap;"><input name="subtotal_app[{VNO}]" id="subtotal_app[{VNO}]" type="text" value="{VTOTA}" size="14"  readonly="true" /></td>
+     <td style="white-space: nowrap;">
+		 		<input name="kode_supp_app[{VNO}]" id="kode_supp_app[{VNO}]" type="hidden" value="{VKODESUPA}" />
+       <input name="button" type="button"  onclick=" NewWindow('?mod=purchasing_det&cmd=popup_select_supp_approval&{SID}&i={VNO}&kode_brg='+kode_brg_app{VNO}.value+'&nama_brg='+encodeURI(nama_brg_app{VNO}.value), 'select_supp', 800, 500, 'yes');" value=" ... " />
+       <input name="nama_supp[{VNO}]" id="nama_supp[{VNO}]" type="text"  readonly="true" value="{VSUPA}" /></td>
+     <td align="left" style="white-space: nowrap;"><input name="app_desc[{VNO}]" id="app_desc[{VNO}]" type="text"  value="{VAPPDESC}" /></td>
+     </tr>
+   <!-- END DYNAMIC BLOCK: row -->
+ </table>
+</div>
+
+ <table width="100%"   >
+   <tr>
+     <td width="30%"><input type="hidden" name="pesan" value=" Pesan Item " />
+       <input type="hidden" name="btnClick" id="btnClick" value="" />  
+	   <input type="submit" name="btndraft" value="Save Draft" onclick="getElementById('btnClick').value='draft'; return check_input();" />
+       <input type="submit" name="btnfinal" id="btnfinal" value="Process" onclick="return check_input();" />
+       <input type="button" name="btnpesan2" value="Back"  onclick="window.location.replace('?mod=approval_purchasing&cmd=list_outstandingpr&ordertype=approval&aptype={VAPP}');" /></td>
+     <td width="17%" class="label"><div align="right">Total PR </div></td>
+     <td width="1%">:</td>
+     <td width="18%"><label>
+       <input name="total_pr_after_disc" id="total_pr_after_disc" type="text"  value="{VTOTPR_AFTER_DISC}" readonly="readonly" />
+       <input name="total_pr" id="total_pr" type="hidden"  value="{VTOTPR}" readonly="readonly" />
+     </label></td>
+     <td width="16%" class="label"><div align="right">Total Pending </div></td>
+     <td width="1%">:</td>
+     <td width="17%">
+     <input name="total_pending_after_disc" id="total_pending_after_disc" type="text"  value="{VTOTPND_AFTER_DISC}" readonly="readonly" />
+     <input name="total_pending" id="total_pending" type="hidden"  value="{VTOTPND}" readonly="readonly" />     </td>
+   </tr>
+   <tr>
+     <td><input type="hidden" name="jmlrow" id="jmlrow" value="{VJMLROW}" /></td>
+     <td class="label"><div align="right">Total Approved</div></td>
+     <td>:</td>
+     <td>
+     <input name="total_app_after_disc" id="total_app_after_disc" type="text"  value="{VTOTAPP_AFTER_DISC}" readonly="readonly" />
+     <input name="total_app" id="total_app" type="hidden"  value="{VTOTAPP}" readonly="true" />     </td>
+     <td class="label"><div align="right">Total Reject </div></td>
+     <td>:</td>
+     <td>
+     <input name="total_reject_after_disc" id="total_reject_after_disc" type="text"  value="{VTOTREJ_AFTER_DISC}" readonly="readonly" />
+     <input name="total_reject" id="total_reject" type="hidden"  value="{VTOTREJ}" readonly="readonly" />     </td>
+   </tr>
+   <tr>
+     <td><input type="hidden" name="jmlrow2" id="jmlrow2" value="{VJMLROW}" /></td>
+     <td class="label"><div align="right">Total All Discount</div></td>
+     <td>:</td>
+     <td><input name="total_discount" id="total_discount" type="text"  value="{VTOTDISC}" readonly="readonly" /></td>
+     <td class="label">&nbsp;</td>
+     <td>&nbsp;</td>
+     <td>&nbsp;</td>
+   </tr>
+ </table>
+ </form>
+<center>
+<!-- end pharmacy_approval_process -->

@@ -1,0 +1,374 @@
+<!-- start detail_bayi.html -->
+<style type="text/css">
+<!--
+.text_disable {	background-color: #FFFFFF;
+	border: 1px solid #CCCCCC;
+	font-family: Verdana, Arial, Helvetica, sans-serif;
+	font-size: 10px;
+	font-weight: bold;
+	color: #000000; 
+}
+-->
+</style>
+ 
+<div align="center">
+<h1>{TITLE}</h1>
+<FONT COLOR="#CC0000"><I>{MSG}</I></FONT>
+<form class="center" style="width: 90%;">
+<table width="100%" class="strp">
+      <tr>
+        <td class="label" align="right" width="3%">#</td>
+        <td class="label" colspan="2">{NO_SKL}</td>
+        <td width="54%">{VNOMOR_SKL}</td>
+      </tr>
+      <tr align="left" >
+        <td class="label" align="right" width="3%">1.</td>
+        <td class="label" colspan="3"><b>{{Tim Persalinan}}</b></td>
+      </tr>
+      <tr align="left">
+        <td class="label" align="right" width="3%"></td>
+        <td class="label" colspan="2">{NM_DOKTER}</td>
+        <td width="54%"> {VDOKTER} </td>
+      </tr>
+      <tr align="left">
+        <td class="label" align="right" width="3%"></td>
+        <td class="label" colspan="2">{NM_DOKTER_SKL}</td>
+        <td width="54%"> {VDOKTER_SKL} </td>
+      </tr>
+      <tr align="left">
+        <td class="label" align="right" width="3%"></td>
+        <td class="label" colspan="2">{{Profesi}}</td>
+        <td width="54%"> {VJABATAN} </td>
+      </tr>
+      <tr align="left">
+        <td class="label" align="right" width="3%"></td>
+        <td class="label" colspan="2">{{SIP}}</td>
+        <td width="54%"> {VSIP} </td>
+      </tr>
+      <tr align="left">
+        <td class="label" align="right" width="3%"></td>
+        <td class="label" colspan="2">{NM_DOKTER_PL}</td>
+        <td   width="54%"> {VDOKTER_PL} </td>
+      </tr>
+      <tr align="left" >
+        <td class="label" align="right" width="3%">2.</td>
+        <td class="label" colspan="3"><b>{{Pihak Rumah Sakit}}</b></td>
+      </tr>
+      <tr align="left">
+        <td class="label" align="right" width="3%"></td>
+        <td class="label" colspan="2">{{Nama}}</td>
+        <td   width="54%"> {VPIHAK_RS} </td>
+      </tr>
+      <tr align="left">
+        <td class="label" align="right" width="3%"></td>
+        <td class="label" colspan="2">{{Jabatan}}</td>
+        <td   width="54%">Direktur Rumah Sakit</td>
+      </tr>
+      <tr align="left" >
+        <td class="label" align="right" width="3%">3.</td>
+        <td class="label" colspan="3">&nbsp;<b>{TITLE_P}</b></td>
+      </tr>
+      <tr align="left">
+        <td class="label" align="right" width="3%"></td>
+        <td class="label" colspan="2">{{Pada Hari}}</td>
+        <td width="54%" >{VDAYB_BAYI}</td>
+      </tr>
+      <tr align="left">
+        <td class="label" align="right" width="3%"></td>
+        <td class="label" colspan="2">{{Tanggal Lahir}}</td>
+        <td  width="54%">{TGLLAHIR}</td>
+      </tr>
+      <tr align="left">
+        <td class="label" align="right" width="3%"></td>
+        <td class="label" colspan="2">{{Pukul}}</td>
+        <td  width="54%">{VPUKUL}</td>
+      </tr>
+      <tr align="left">
+        <td class="label" align="right" width="3%"></td>
+        <td class="label" colspan="2">{NAME_BAYI}</td>
+        <td width="54%" >{VNAME_BAYI} </td>
+      </tr>
+      <tr align="left">
+        <td class="label" align="right" width="3%"></td>
+        <td class="label" colspan="2">{NAME_BAYI_SKL}</td>
+        <td width="54%" >{VNAME_BAYI_SKL} </td>
+      </tr>
+      <tr align="left">
+        <td class="label" align="right" width="3%"></td>
+        <td class="label" colspan="2">{{No. Rekam Medis}}</td>
+        <td width="54%" >{NORM_BAYI}</td>
+      </tr>
+      <tr align="left">
+        <td class="label" width="3%" align="right"></td>
+        <td class="label" colspan="2">{JNS_KELAMIN}</td>
+        <td   width="54%">{KEL}</td>
+      </tr>
+      <tr align="left">
+        <td class="label" align="right" width="3%"></td>
+        <td class="label" colspan="2">{PANJANG}</td>
+        <td width="54%">{VPANJANG} cm </td>
+      </tr>
+      <tr align="left">
+        <td class="label" align="right" width="3%">&nbsp;</td>
+        <td class="label" colspan="2">{BERAT}</td>
+        <td width="54%">{VBERAT} gram </td>
+      </tr>
+      <tr align="left">
+        <td class="label" align="right" width="3%"></td>
+        <td class="label" colspan="2">{{Cara Persalinan}}</td>
+        <td width="54%">{VKELAHIRAN_NORMAL} {VSPONTAN_LABOR_TXT}</td>
+      </tr>
+      <tr align="left">
+        <td class="label" align="right" width="3%"></td>
+        <td class="label" colspan="2">{Kelainan Bawaan}</td>
+        <td   width="54%">{VKEL_FISIK}</td>
+      </tr>
+      <tr align="left">
+        <td class="label" align="right" width="3%"></td>
+        <td colspan="2" class="label">Kelahiran tunggal/ kembar ke</td>
+        <td   width="54%">{VKELAHIRAN_KE}</td>
+      </tr>
+      <tr align="left" {DISP_TUNGGAL}>
+        <td class="label" align="right" width="3%"></td>
+        <td class="label" colspan="2">{{Kelahiran}}</td>
+        <td>Tunggal</td>
+      </tr>
+      <tr align="left" {DISP_KEMBAR}>
+        <td class="label" align="right" width="3%"></td>
+        <td colspan="2" class="label">Kelahiran tunggal/ kembar</td>
+        <td>{VKEMBAR_KE}</td>
+      </tr>
+      <tr align="left">
+        <td class="label" align="right" width="3%">4.</td>
+        <td class="label" colspan="3">&nbsp;<b>{{Identitas Ibu}}</b></td>
+      </tr>
+      <tr align="left">
+        <td class="label" align="right" width="3%">&nbsp;</td>
+        <td class="label" colspan="2">{NAMA_IBU}</td>
+        <td colspan="2"  >{VNAMA_IBU}</a></td>
+      </tr>
+      <tr align="left">
+        <td class="label" align="right" width="3%">&nbsp;</td>
+        <td class="label" colspan="2">{NAMA_IBU} (di SKL)</td>
+        <td colspan="2"  >{VNAMA_IBU_SKL}</a></td>
+      </tr>
+      <tr align="left">
+        <td class="label" align="right" width="3%">&nbsp;</td>
+        <td class="label" colspan="2">{{No. Rekam Medis Ibu}}</td>
+        <td colspan="2">{VNORM_IBU}</a></td>
+      </tr>
+      <tr align="left">
+        <td class="label" align="right" width="3%">&nbsp;</td>
+        <td class="label" colspan="2">{IDCARD_IBU}</td>
+        <td colspan="2"  >{VIDCARD_IBU}</a></td>
+      </tr>
+      <tr align="left">
+        <td class="label" align="right" width="3%">&nbsp;</td>
+        <td class="label" colspan="2">{ADDR_IBU}</td>
+        <td colspan="2"  >{VADDR_IBU}</a></td>
+      </tr>
+      <tr align="left">
+        <td class="label" align="right" width="3%">5.</td>
+        <td class="label" colspan="3">&nbsp;<b>{{Data lain-lain}}</b></td>
+      </tr>
+      <tr align="left">
+        <td class="label" align="right" width="3%"></td>
+        <td class="label" colspan="2">{KEADAAN2}</td>
+        <td   width="54%">{KEADAAN}</td>
+      </tr>
+			<tr align="left">
+        <td class="label" align="right" width="3%"></td>
+        <td class="label" colspan="2">{Tgl Meninggal} </td>
+        <td   width="54%">{TGLKELUAR}</td>
+      </tr>
+			 <tr align="left">
+        <td class="label" align="right" width="3%"></td>
+        <td class="label" colspan="2">{Deskripsi} {KEADAAN2} {Meniggal} </td>
+        <td   width="54%">{REASON_DIE}</td>
+      </tr>			
+      <tr >
+        <td class="label" align="right" width="3%" ></td>
+        <td class="label" colspan="3" align="left" >{KELAS}</td>
+      </tr>
+      <tr align="left">
+        <td class="label" align="right" width="3%"></td>
+        <td class="label" colspan="2">{KAMAR_RUANG}</td>
+        <td colspan="2"  >{ROOM}</a></td>
+      </tr>
+      <tr align="left" style="display:none">
+        <td class="label" align="right" width="3%"></td>
+        <td class="label" colspan="2">Description</td>
+        <td colspan="2"  >{VDESC}</td>
+      </tr>
+      <tr align="left">
+        <td class="label" align="right" width="3%"></td>
+        <td class="label" colspan="2">{NO_TEMPAT_TIDUR}</td>
+        <td colspan="2"  >{VDESC}<!--{BED}--></td>
+      </tr>
+      <tr>
+        <td class="label" align="right" width="3%"></td>
+        <td class="label" colspan="3" align="left"  >{DATA_ORTU}</td>
+      </tr>
+      <tr align="left">
+        <td class="label" align="right" width="3%"></td>
+        <td class="label" colspan="2">{NAMA_AYAH}</td>
+        <td colspan="2"  >{VNAMA_AYAH}</a></td>
+      </tr>
+      <tr align="left">
+        <td class="label" align="right" width="3%"></td>
+        <td class="label" colspan="2">{IDCARD_AYAH}</td>
+        <td colspan="2"  >{VIDCARD_AYAH}</a></td>
+      </tr>
+      <tr align="left">
+        <td class="label" align="right" width="3%"></td>
+        <td class="label" colspan="2">{JOB_AYAH}</td>
+        <td colspan="2"  >{VJOB_AYAH}</a></td>
+      </tr>
+      <tr align="left">
+        <td class="label" align="right" width="3%"></td>
+        <td class="label" colspan="2">{ADDR_AYAH}</td>
+        <td colspan="2"  >{VADDR_AYAH}</a></td>
+      </tr>
+      <tr>
+        <td class="label" align="right" width="3%" ></td>
+        <td class="label" colspan="3" align="left"  >{BAYI_DETAIL}</td>
+      </tr>
+      <tr align="left">
+        <td class="label" align="right" width="3%">&nbsp;</td>
+        <td class="label" colspan="2">{GOL_DARAH}</td>
+        <td   width="54%">{VGOL_DARAH}</td>
+      </tr>
+      <tr align="left">
+        <td class="label" width="3%" height="34" align="right">&nbsp;</td>
+        <td class="label" colspan="2">{NO_P}</td>
+        <td   width="54%">{VNO_P}        </td>
+      </tr>
+      <tr align="left">
+        <td class="label" align="right" width="3%">&nbsp;</td>
+        <td class="label" colspan="2">{LK_KEPALA}</td>
+        <td   width="54%">{VLK_KEPALA}
+          cm </td>
+      </tr>
+      <tr align="left">
+        <td class="label" align="right">&nbsp;</td>
+        <td class="label" colspan="2">{LK_DADA}</td>
+        <td  >{VDADA}
+          cm </td>
+      </tr>
+      <tr align="left">
+        <td class="label" align="right">&nbsp;</td>
+        <td class="label" colspan="2">{APGAR_SKOR} 1 Minutes </td>
+        <td  >{VAPGAR_SKOR}</td>
+      </tr>
+      <tr align="left">
+        <td class="label" align="right" width="3%">&nbsp;</td>
+        <td class="label" colspan="2">{APGAR_SKOR} 5 Minutes </td>
+        <td   width="54%">{VAPGAR_SKOR_5}</td>
+      </tr>
+      <tr align="left">
+        <td class="label" align="right" width="3%">&nbsp;</td>
+        <td class="label" colspan="2">{KEL_TUNGGAL_KEMB} </td>
+        <td   width="54%">{VKEL_TUNGGAL_KEMB}</td>
+      </tr>
+      <tr align="left">
+        <td class="label" align="right" width="3%">&nbsp;</td>
+        <td class="label" colspan="2">{KEL_NORMAL} </td>
+        <td   width="54%">{VKEL_NORMAL}</td>
+      </tr>
+      <tr align="left">
+        <td class="label" align="right" width="3%">&nbsp;</td>
+        <td class="label" colspan="2">{KEL_TDK} </td>
+        <td   width="54%">{VKEL_TDK}</td>
+      </tr>
+      <tr>
+        <td class="label" align="right" width="3%" ></td>
+        <td class="label" colspan="3" align="left" >Pregnant History</td>
+      </tr>
+      <tr align="left">
+        <td class="label" align="right" width="3%">&nbsp;</td>
+        <td class="label" colspan="2">Gestasi</td>
+        <td   width="54%">{VGESTASI}
+          week </td>
+      </tr>
+      <tr align="left">
+        <td class="label" align="right" width="3%">&nbsp;</td>
+        <td class="label" colspan="2">Pregnant G / P / A </td>
+        <td   width="54%">{VPREG_G}
+          /
+          {VPREG_P}
+          /
+        {VPREG_A}</td>
+      </tr>
+      <tr align="left">
+        <td class="label" align="right" width="3%">&nbsp;</td>
+        <td class="label" colspan="2">Pregnant Complication</td>
+        <td   width="54%">{preg_complication}        </td>
+      </tr>
+      <tr align="left">
+        <td class="label" align="right" width="3%">&nbsp;</td>
+        <td class="label" colspan="2">Precentace</td>
+        <td   width="54%">{vprecentace}        </td>
+      </tr>
+      <tr align="left">
+        <td class="label" align="right" width="3%">&nbsp;</td>
+        <td class="label" colspan="2">Partus</td>
+        <td   width="54%">{VPARTUS}        </td>
+      </tr>
+      <tr align="left">
+        <td class="label" align="right" width="3%">&nbsp;</td>
+        <td class="label" colspan="2">Partus Complication</td>
+        <td   width="54%">{VPRATUS_COMPLICATION}        </td>
+      </tr>
+      <tr align="left">
+        <td class="label" align="right" width="3%">&nbsp;</td>
+        <td class="label" colspan="2">Placenta (weight/measure/anomaly) </td>
+        <td   width="54%">{VPLACENTAWEIGHT}
+          /
+          {VPLACENTAMEASURE}
+          /
+        {VPLACENTAANOMALY}</td>
+      </tr>
+      <tr style="display: {DISP_BTP};">
+        <td class="label" align="right" width="3%" ></td>
+        <td class="label" colspan="3" align="left" >{{Bank Tali Pusar}}</td>
+      </tr>
+      <tr align="left"  style="display: {DISP_BTP};">
+        <td class="label" align="right">&nbsp;</td>
+        <td class="label" colspan="2">{TGL} / {JAM} {{Pengambilan Darah Tali Pusar}}</td>
+        <td>{VTGL_BTP}</td>
+      </tr>
+      <tr align="left"  style="display: {DISP_BTP};">
+        <td class="label" align="right">&nbsp;</td>
+        <td class="label" colspan="2">{{Dokter Kandungan / Perawat Pengambil Darah Tali Pusar}}</td>
+        <td>{VDR_BTP}</td>
+      </tr>
+      <tr align="left"  style="display: {DISP_BTP};">
+        <td class="label" align="right">&nbsp;</td>
+        <td class="label" colspan="2">{{Nama Bank Tali Pusar}}</td>
+        <td>{VBANK_BTP}</td>
+      </tr>
+      <tr align="left"  style="display: {DISP_BTP};">
+        <td class="label" align="right">&nbsp;</td>
+        <td class="label" colspan="2">{{Keterangan}}</td>
+        <td>{VKET_BTP}</td>
+      </tr>
+       <tr style="display: {DISP_TGL};">
+        <td class="label" align="right" width="3%" ></td>
+        <td class="label" colspan="3" align="left" >{{Pembuatan Akte Kelahiran}}</td>
+      </tr>
+      <tr align="left"  style="display: {DISP_TGL};">
+        <td class="label" align="right">&nbsp;</td>
+        <td class="label" colspan="2">{TGL} {{Pembuatan Akte Kelahiran}}</td>
+        <td>{VTGL_AKTE}</td>
+      </tr>
+    </table>
+		<div class="padding-10">
+			<input name="Button" type="button" id="kirim" class="btn btn-default" value="{BUTTON1}" onClick="popFullScreen2('?mod=laboratory_detail_inap&regpid={VREGPID}&pid={PIDBAYI}&from=bayi&{SID}');return false;"">
+			<input name="batal" style="display:none" type="button" id="batal" class="btn btn-default" value="{BUTTON2}"  onClick="window.location.replace('?mod=rrbbl&regpid={REGPID}&pid={PID}&pidbayi={PIDBAYI}&{SID}');">
+			&nbsp;
+			<input name="bEdit" type="button" id="bEdit" class="btn btn-default" value="Edit" onclick="window.location.replace('?mod=detail_bayi_edit&pid={PID}&regpid={REGPID}&pidbayi={PIDBAYI}&{SID}');" />
+		</div>
+</form>
+    
+</div>
+<!-- end detail_bayi.html -->

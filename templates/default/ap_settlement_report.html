@@ -1,0 +1,74 @@
+<!-- start ap_settlement_report -->
+{PARAM}
+
+<div class="listing">
+	<table width="100%" >
+		<thead> 
+			<th width="1%" align="center" valign="middle"  >NO</th>
+			<th align="center" valign="middle"  >NAMA SUPPLIER</th>
+			<th align="center" valign="middle"  >KODE AP</th>
+			<th align="center" valign="middle"  >DESKRIPSI</th>
+			<th width="1%" align="center" valign="middle" >TGL</th>
+			<th width="1%" align="center" valign="middle" >DOC.NO</th>
+			<th align="center" valign="middle"  >JUMLAH UANG</th>
+			<th align="center" valign="middle"  >SALDO</th>
+	 	</thead>
+
+<!-- BEGIN DYNAMIC BLOCK: row -->
+
+<!-- BEGIN DYNAMIC BLOCK: anak -->
+
+		<tr> 
+			<td height="25" align="center" valign="middle">{no}</td>
+			<td height="25" align="left" valign="middle" nowrap="nowrap">{coname}</td>
+			<td height="25" align="left" valign="middle" nowrap="nowrap">{apcode}</td>
+			<td height="25" align="center" valign="middle" nowrap="nowrap">{ref_text}</td>
+			<td height="25" align="center" valign="middle" nowrap>{mydate}</td>
+			<td height="25" align="center" valign="middle" nowrap>{duedate}</td>
+			<td height="25" align="right" valign="middle" nowrap>{myamount}</td>
+			<td align="right" valign="middle" nowrap>{saldo}</td>
+	 	</tr>		
+
+<!-- END DYNAMIC BLOCK: anak -->
+
+		<tr> 
+			<td height="25" align="right" valign="middle" colspan="6">{total_coname}</td>
+			<td height="25" align="right" valign="middle" nowrap>{jml_myamount}</td>
+			<td align="right" valign="middle" nowrap>{jml_up0}</td>
+		</tr>
+
+<!-- END DYNAMIC BLOCK: row -->
+
+		<tr> 
+			<td colspan="6" align="right" valign="middle" class="title" ></td>
+			<td colspan="2" align="right" valign="middle" class="title" ></td>
+	 	</tr>
+
+<!--	 	
+	 	<tr> 
+			<td colspan="5" align="right" valign="middle" class="title" >AP Manual journal</td>
+			<td colspan="2" align="right" valign="middle" class="title" >{manual_journal}</td>
+	 	</tr>
+-->
+
+		<thead> 
+			<th height="25" colspan="6" align="right" valign="middle" >ENDING BALANCE</th>
+			<th height="25" colspan="2" align="right" valign="middle" >{ending_balance}</th>
+	 	</thead>
+
+
+<!--
+		<tr class="rowSum"> 
+			<td height="25" align="right" valign="middle" colspan="5">TOTAL</td>
+			<td height="25" align="right" valign="middle" nowrap>{ttl_myamount}</td>
+			<td align="right" valign="middle" nowrap>{ttl_up0}</td>
+			<td height="25" align="right" valign="middle" nowrap>{ttl_up1}</td>
+			<td height="25" align="right" valign="middle" nowrap>{ttl_up2}</td>
+			<td height="25" align="right" valign="middle" nowrap>{ttl_up3}</td>
+			<td height="25" align="right" valign="middle" nowrap>{ttl_up4}</td>
+		</tr>
+-->
+
+	</table>	
+</div>
+<!-- end ap_settlement_report -->

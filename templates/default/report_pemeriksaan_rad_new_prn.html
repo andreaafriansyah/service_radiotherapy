@@ -1,0 +1,155 @@
+<!-- START: report_pemeriksaan_rad_new_prn.html -->
+
+<style type="text/css">
+    table tr th { vertical-align: middle; text-transform: uppercase; }
+    h2 { text-transform: uppercase; }
+</style>
+
+<style type="text/css" media="print">
+    @page {
+        margin-top: -1.5cm;
+        padding: 0;
+    }
+</style>
+
+<!-- BEGIN DYNAMIC BLOCK: XLSHIDE -->
+<div id="functions">
+    <ul>
+        <li><a href="#" onClick="window.print();">Cetak</a></li>
+        <li><a href="#" onClick="window.close();">Tutup</a></li>
+    </ul>
+</div>
+<!-- END DYNAMIC BLOCK: XLSHIDE -->
+
+<div id="previews">
+    <div id="lhd" style="margin-top: -5px;">
+        <div class="lgo" style="margin-bottom: 25px;"><img src="{RSLOGO}" style="height: 95px;"></div>
+        <div class="ttl" style="margin-left: 10px ; margin-top: 10px">
+            <span class="nme">{RSNAME}</span>
+            <span>{RSADDR}</span>
+            <span>Phone : {RSPHONE}, Fax : {RSFAX}</span>
+            <span>{RSCITY} - {RSPROV}</span>
+        </div>
+    </div>
+
+    <h2 class="bdr">
+        {TITLE}
+        <span>{PERIODE} : {VBLN}&nbsp;{VYEAR}</span>
+        <span>{{Tipe Report}} : {VTYPE_REP}</span>
+
+    </h2>
+
+    <table width="100%" class="bdr1 pad">
+        <thead>
+            <tr>
+                <th>{{No}}</th>
+                <th>{{Description}}</th>
+                {VTH}
+                <th>{{Total}}</th>
+                <th>{YTD}</th>
+            </tr>
+            <tr>
+                <th>1</th>
+                <th colspan="35">SOURCE OF PATIENT (No. of Tests) :</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td></td>
+                <td> - {{Policlinic}}</td>
+                {TDPOLI}
+            </tr>
+            <tr>
+                <td></td>
+                <td> - {{Emergency}}</td>
+                {TDEMER}
+            </tr>
+            <tr>
+                <td></td>
+                <td> - {{Inpatient}}</td>
+                {TDINP}
+            </tr>
+            <tr>
+                <td></td>
+                <td> - {{Langsung}}</td>
+                {TDLANG}
+            </tr>
+            <tr>
+                <td></td>
+                <td> - {{MCU}}</td>
+                {TDMCU}
+            </tr>
+            <tr>
+                <td colspan="2"><b>{{Total}}</b></td>
+                {TDPERTGLNA1}
+            </tr>
+            <tr>
+                <td colspan="100"></td>
+            </tr>
+            <tr>
+                <td></td>
+                <td>{{Penjamin Bayar}}</td>
+                {VTDKOSONG}
+            </tr>
+            <tr>
+                <td></td>
+                <td> - {{Reguler}}</td>
+                {TDREGULER}
+            </tr><tr>
+                <td></td>
+                <td> - {{BPJS}}</td>
+                {TDBPJS}
+            </tr><tr>
+                <td></td>
+                <td> - {{InHealth}}</td>
+                {TDINHEALTH}
+            </tr>
+            <tr>
+                <td colspan="2"><b>{{Total}}</b></td>
+                {TDPERTGLNA2}
+            </tr>
+        <tr>
+            <td colspan="100"></td>
+        </tr>
+        </tbody>
+
+        <thead>
+            <tr>
+                <th>2</th>
+                <th>NO. OF PATIENT :</th>
+                {TDNOOFPATIENT}
+            </tr>
+        </thead>
+    </table>
+    <br>
+    <table width="100%" class="bdr1 pad">
+        <thead>
+            <tr>
+                <th>{{No}}</th>
+                <th>{{Description}}</th>
+                {VTH}
+                <th>{{Total}}</th>
+                <th>{YTD}</th>
+            </tr>
+            <tr>
+                <th>3</th>
+                <th colspan="35">SERVICES (No. of Orders) :</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr>
+                <td></td>
+                <td>- {VRGNAME}</td>
+                {VTD_RG}
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+        <tr>
+                <td colspan="2"><b>{{Total}}</b></td>
+                {TDPERTGLNA3}
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<!-- END: report_pemeriksaan_rad_new_prn.html -->

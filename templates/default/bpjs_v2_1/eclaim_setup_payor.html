@@ -1,0 +1,40 @@
+<h1>Setup Payor</h1>
+<p><br />
+</p>
+<div class="listing" style="width:50%; margin:auto">
+
+
+<table width="100%" border="0">
+<thead>
+  <tr>
+    <th>No</th>
+    <th>PAYOR ID</th>
+    <th>PAYOR CODE</th>
+    <th>PAYMENT PLAN NAME</th>
+    <th>Status</th>
+    <th>Fungsi</th>
+    </tr>
+</thead>
+<tbody>
+		<!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+    <td>{VNO}</td>
+    <td>{PAYORID}</td>
+    <td>{PAYORCODE}</td>
+    <td>{PPN}</td>
+    <td>{STATUS}</td>
+    <td>&nbsp;
+    <a href="?mod=verifikasi_bpjs_new&cmd=add_edit_payor&epid={EPID}">
+      <img src="images/edit.gif"  height="17px" style="cursor:pointer;" />
+      </a>
+    </td>
+    </tr>
+		<!-- END DYNAMIC BLOCK: row -->
+</tbody>
+</table>
+<input type="button" value="Tambah Payor" onclick="window.location.replace('index.php?mod=verifikasi_bpjs_new&cmd=add_edit_payor&epid=')" />
+</div>
+<br>
+<span style="margin:2%; font-size:.8em; color:#F00; font-style:italic">
+<strong>Nb :</strong> 
+Untuk Bridging dengan Eklaim, Jaminan Harus sama dengan yang ada di E-Klaim (Payplan ID / payor_id,payor_code) <strong>( Setup->Jaminan-> add/edit)</strong></

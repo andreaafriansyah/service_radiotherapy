@@ -1,0 +1,161 @@
+<!-- start advanced_settlement_list.html -->
+<script language="javascript">
+function show_setting() 
+{
+	if(document.getElementById('id_show').value == 'n')
+	{
+		document.getElementById('id_show').value = 'y';
+		document.getElementById('dsetting').style.display = '';
+	}
+	else
+	{
+		document.getElementById('id_show').value = 'n';
+		document.getElementById('dsetting').style.display = 'none';
+	}
+}
+
+function cek_angka(e,id){
+    var ank=e.charCode? e.charCode : e.keyCode;
+    if (ank!=8){
+        if ((ank<48||ank>57)&&(ank!=46)&&(ank!=44)){
+            (id == 'jumlah') ? $("#errmsg").html("Harus berupa angka positif").show().fadeOut("slow") :
+			$("#errmsg2").html("Harus berupa angka positif").show().fadeOut("slow"); 
+            return false;
+        }
+    }
+}
+</script>
+<div class="general-container">
+
+    <FORM METHOD="POST" action="?mod=advanced&cmd=settlement_report&{SID}" class="forms">
+        <input type="hidden" name="id_show" id="id_show" value="n" />     
+        <header>{judul}</header>
+        <div class="padding-10 form-bg">
+            <fieldset class="fth">
+                <div>
+                    <label class="float-fix">{periode}</label>
+                    <input class="float" style="width: 30%" type="text" name="tgl1" id="tgl1" size="20" maxlength="10" readonly="readonly" value="{tgl1}" /> 
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+                    <span class="float text append" style="border-right: none;">S/D</span>
+                    <input class="float" style="width: 30%" type="text" name="tgl2" id="tgl2" size="20" maxlength="10" readonly="readonly" value="{tgl2}" /> 
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl2', 'dd-mm-y')"></span>
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>{pengaju}</label>
+                    <input type="text" name="pengaju" id="pengaju" value="{spengaju}" />
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>{kodesettle}</label>
+                    <input type="text" name="kodecair" id="kodecair" value="{skodecair}" />
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label class="float-fix">{jumlahx}</label>
+                    <select name="tcair" id="tcair" class="float" style="width: 50%;">
+                        <option value=""></option>
+                        <option value="jumlah" {tcair_1} >Jumlah Dicairkan</option>
+                        <option value="jumlahcair" {tcair_2} >Jumlah Settlement</option>
+                        <option value="sisacair" {tcair_3} >Sisa Settlement</option>
+                    </select>
+                    <select name="jcair" id="jcair" class="float" style="width: 18%;">
+                        <option value="=" {jcair_1} >= </option>
+                        <option value=">" {jcair_2} >> </option>
+                        <option value="<" {jcair_3} >< </option>
+                    </select>
+                    <input class="float" style="width: 32%" type="text" name="bcair" onkeypress="return cek_angka(event);" id="bcair" value="{sbcair}" />
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>{status}</label>
+                    <select name="status" id="status">
+                        <option value=""></option>
+                        <option value="1" {status_1} >Sudah Disettlement</option>
+                        <option value="2" {status_2} >Memiliki Sisa Settlement</option>
+                        <option value="3" {status_3} >Belum Disettlement</option>
+                    </select>
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <div class="left">
+                <input class="btn btn-default" name="tampil_button" type="submit"  value=" {tampil} " > {SAVE_TO_EXCEL}
+            </div>
+            <input class="btn btn-primary" type="button" value="Tambah Settlement" onclick="window.location.replace('?mod=advanced&cmd=settlement_add&{SID}');" name="btnTambah"/>
+        </footer>
+    </FORM>
+
+    <div style="display: {DTABEL};">
+
+        <div style="font-family:Arial, Helvetica, sans-serif; font-size:11px; font-weight:bold; color:#45719d; padding-bottom:30px"><!--&nbsp;&nbsp;&nbsp;Legend :
+        <img width="16" height="16" align="absmiddle" src="images/mark1.gif"> &nbsp;&nbsp;Rejected [1]&nbsp;&nbsp;
+        <img width="16" height="16" align="absmiddle" src="images/mark2.gif"> New [2]&nbsp;&nbsp;
+        <img width="16" height="16" align="absmiddle" src="images/mark3.gif"> &nbsp;&nbsp;Tobe Approved [3]&nbsp;&nbsp;
+        <img width="16" height="16" align="absmiddle" src="images/mark4.gif"> &nbsp;&nbsp;Approved [4]&nbsp;&nbsp;
+        <img width="16" height="16" align="absmiddle" src="images/mark5.gif"> &nbsp;&nbsp;Approved sudah dicairkan [5]&nbsp;&nbsp;-->
+        <table style="border:none; font-size:9px; background:none;float:left">
+        <tr><td width="3px" style="border: 1px solid #000000; background: none repeat scroll 0% 0% #FFFFFF;"></td>
+            <td style="border:none">Sudah Disettlement&nbsp;&nbsp;&nbsp;</td>
+            <td width="3px" style="border: 1px solid #000000; background: none repeat scroll 0% 0% #CCFF66;"></td>
+            <td style="border:none">Memiliki sisa settlement&nbsp;&nbsp;&nbsp;</td>
+            <td width="3px" style="border: 1px solid #000000; background: none repeat scroll 0% 0% #CC0000;"></td>
+            <td style="border:none">Belum disttlement</td>
+            <td width="3px"><img border="0" src="images/mark4.gif" title="Lihat Detail"></td>
+            <td style="border:none">Lihat Detail</td>
+            <td width="3px"><img border="0" src="images/icons/topmenu/akuntansi.png" title="Lihat Jurnal"></td>
+            <td style="border:none">Lihat Jurnal</td>
+            </tr>    
+        </table>
+
+    </div>
+
+    <table width="100%" class="typ1 strp">
+    <thead>
+    <tr><th rowspan="2" width="15px">{no}</th>
+    	<th rowspan="2">{nm_pengaju}</th>
+        <th colspan="4">Pencairan</th>
+        <th colspan="7">Settlement</th>
+    </tr>
+    <tr><th width="145px">{kodecair}</th>
+    	<th width="75px">{tglsettle}</th>
+        <th width="75px">{jumlahcair}</th>
+        <th width="75px">{sisasettle}</th>
+        <th width="145px">{kodesettle}</th>
+        <th width="75px">{tglsettle}</th>
+        <th width="75px">{jumlah}</th>
+        <th>{user}</th>
+        <th>{keterangan}</th>
+        <th width="55px">{status}</th>
+    	<th width="55px">{delete}</th>
+        </tr>
+    </thead>
+    <tbody>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr style="background-color:{vwarna}"><td align="center">{vno}</td> 
+        <td align="left">{vnm_pengaju}</td>
+        <td align="center">{vkodecair}</td>
+         <td align="center">{vtglcair}</td>
+        <td align="right">{vjumlahcair}</td>
+        <td align="right">{vsisa}</td>
+        <td align="center">{vkode}</td>
+        <td align="center">{vtanggal}</td>
+        <td align="right">{vjumlah}</td>
+        <td align="left">{vuser}</td>
+        <td align="left">{vketerangan}</td>
+        <td align="center">{vstatus} {vjournal} {vstat}</td>
+    	<td align="center">{vdelete}</td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+    </tbody>
+    <tfoot>
+    <tr><td colspan="15" class="paging">{PREVNEXT}</td></tr>
+    </tfoot>
+    </table>
+
+</div>
+<!-- End advanced_settlement_list.html -->

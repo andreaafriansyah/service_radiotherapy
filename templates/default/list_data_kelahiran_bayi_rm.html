@@ -1,0 +1,82 @@
+<!-- START: list_data_kelahiran_bayi.html -->
+
+<script type="text/javascript">
+	function do_printxls (type) {
+		$link = "cetak.php?mod=operasi_noheader&cmd=list_data_kelahiran_bayi";
+		$link += "&tgl1="+frm.tgl1.value;
+		$link += "&tgl2="+frm.tgl2.value;
+
+		if (type == 1) {
+			$link += "&is_excel=yes";
+			window.location.replace($link);
+		} else {
+			$link += "&is_print=yes";
+			$link += "&{SID}";
+
+			popFullScreen($link);
+		};
+	}
+</script>
+<div class="general-container">
+
+	<form name="frm" id="frm" method="POST" action="?mod=list_data_kelahiran_bayi_rm&{SID}" class="forms">
+		<header>{TITLE}</header>
+		<div class="padding-10 form-bg">
+			<fieldset>
+				<div>
+					<label>{PERIODE}</label>
+					<input class="float" style="width: 10%; text-align: center;" type="text" name="tgl1" id="tgl1" value="{VTGL1}" readonly="" />
+					<span class="float fas fa-calendar append" style="margin-right: 10px;" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+					<input class="float" style="width: 10%; text-align: center;" type="text" name="tgl2" id="tgl2" value="{VTGL2}" readonly="" />
+					<span class="float fas fa-calendar append" onclick="return showCalendar('tgl2', 'dd-mm-y')"></span>
+				</div>
+			</fieldset>
+		</div>
+		<footer>
+			<!--<input class="btn btn-default" type="button" name="xls" id="xls" value="XLS" onclick="do_printxls(1);" />
+			<input class="btn btn-default" type="button" name="print" id="print" value="Print" onclick="do_printxls();" /-->
+			<input class="btn btn-primary" type="submit" name="lihat" id="lihat" value="{LIHAT}" />
+		</footer>
+	</form>
+
+	<table width="100%" class="typ1 strp">
+		<thead>
+			<tr>
+				<th width="5%">No</th>
+				<th width="5%">{RM_CHILD}</th>
+				<th width="10%">{NAMA_CHILD}</th>
+				<th width="5%">{TGL_LHR}</th>
+				<th width="5%">{TGL_REG}</th>
+				<th width="5%">{NO_LBL}</th>
+				<th width="5%">{RM_MOM}</th>
+				<th width="10%">{NAMA_MOM}</th>
+        <th width="2%">{{Fungsi}}</th>
+        
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr>
+				<td align="center">{VNO}</td>
+				<td align="center">{VRM_CHILD}</td>
+				<td>{VNAMA_CHILD}</td>
+				<td align="center">{VTGL_LHR}</td>
+				<td align="center">{VTGL_REG}</td>
+				<td align="center">{VNO_LBL}</td>
+				<td align="center">{VRM_MOM}</td>
+				<td>{VNAMA_MOM}</td>
+        <td><a href="#" onClick="NewWindow('cetak.php?mod=surat_keterangan_lahir&pid={PIDNYA}&regpid={REGPIDNYA}&pidbayi={PIDBAYINYA}&{SID}','surat_keterangan_lahir',550,800,'yes');return false;">
+            <img src="images/icon/data_medis.gif" alt="Surat Keterangan Lahir" border="0" align="absmiddle">
+          </a>
+					<a href="#" onClick="NewWindow('?mod=detail_bayi_edit&pid={PIDNYA}&regpid={REGPIDNYA}&pidbayi={PIDBAYINYA}&from=rm&{SID}','surat_keterangan_lahir',550,800,'yes');return false;">
+            <img src="images/icon/note.gif" alt="Edit Identitas Bayi" border="0" align="absmiddle">
+          </a>
+        </td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+	</table>
+
+</div>
+<!-- END: list_data_kelahiran_bayi.html -->
+

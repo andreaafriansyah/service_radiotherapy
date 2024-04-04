@@ -1,0 +1,76 @@
+<!-- start report_rekapitulasi_kunjungan_pasien.html -->
+<h1>{Rekapitulasi Data Kunjungan Pasien}</h1>
+<form action="?{SID}" method="get" name="fSearch" class="centered" id="fSearch" style="width: 640px;">
+<input name="mod" type="hidden" value="report_rekapitulasi"> 
+<input name="cmd" type="hidden" value="kunjungan_pasien"> 
+<table width="100%">
+<tr>
+	<td class="label" width="20%">{TANGGAL}</td>
+	<td>
+		<input type="text" name="tgl1" id="tgl1" size="20" maxlength="10" readonly="readonly" value="{tgl1}" /> 
+		<img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl1', 'dd-mm-y')" />
+		&nbsp;&nbsp;-&nbsp;&nbsp; 
+		<input type="text" name="tgl2" id="tgl2" size="20" maxlength="10" readonly="readonly" value="{tgl2}" /> 
+		<img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl2', 'dd-mm-y')" />
+		</td>
+</tr>
+<tr>
+  <td class="label">{Dokter}</td>
+  <td>{cbDok} </td>
+</tr>
+</table>
+<input name="sTampil" type="submit" id="sTampil" value=" {Tampil} " />
+<input name="bTutup" type="button" id="bTutup" onclick="window.close();"  value="{Tutup}" />
+</form>
+<div class="listing" style="display: {DTABEL};">
+<table width="100%">
+<thead>
+<tr align="center">
+	<th width="1%" rowspan="2">No.</th> 
+	<th width="19%" rowspan="2">{Dokter}</th>
+	<th colspan="2">{Jml_Pasien} / Registrasi </th>
+	<th colspan="2">{Jml_Pasien} / Klinik </th>
+	<th width="12%" rowspan="2">{Total_Pasien}</th>
+	<th width="7%" rowspan="2">Persentase</th>
+	<th width="5%" rowspan="2">Detail</th>
+</tr>
+<tr align="center"  >
+	<th width="7%">{Baru}</th>
+	<th width="9%">{Lama}</th>
+	<th width="7%">{Baru}</th>
+	<th width="9%">{Lama}</th>
+</tr>
+</thead>
+<tbody>
+<!-- BEGIN DYNAMIC BLOCK: row_h -->
+<tr >
+  <!--td align="right">&nbsp;</td-->
+  <td colspan="2"><strong>{vdept}</strong></td>
+  <td align="right">&nbsp;</td>
+  <td align="right">&nbsp;</td>
+  <td align="right">&nbsp;</td>
+  <td align="right">&nbsp;</td>
+  <td align="right">&nbsp;</td>
+  <td align="right">&nbsp;</td>
+  <td align="right">&nbsp;</td>
+</tr>
+<!-- BEGIN DYNAMIC BLOCK: row -->
+{eusi}
+<!-- END DYNAMIC BLOCK: row -->
+{total_detail}
+<!-- END DYNAMIC BLOCK: row_h -->
+<tr >
+	<td colspan="2" align="right"><b>{Total}</b></td> 
+	<td align="right"><b>{tb}&nbsp;</b></td>
+	<td align="right"><b>{tl}&nbsp;</b></td>
+	<td align="right"><b>{tkb}&nbsp;</b></td>
+	<td align="right"><b>{tkl}&nbsp;</b></td>
+	<td align="right"><b>{vall_total}&nbsp;</b></td>
+	<td align="right">&nbsp;</td>
+	<td align="right">&nbsp;</td>
+</tr>
+</tbody>
+</table>
+</div>
+<input name="bExcel" type="button" class="buttons" id="bExcel" onclick="window.location.replace('?mod=report_rekapitulasi&cmd=kunjungan_pasien&exc=1&tgl1={tgl1}&tgl2={tgl2}&{SID}');" value=" Save To Excel ">
+<!-- end report_rekapitulasi_kunjungan_pasien.html -->

@@ -1,0 +1,49 @@
+<!-- start kasir_tarif_standart -->
+<script type="text/javascript" src="assets/scripts/tools.js" language="javascript"></script>
+<link rel="stylesheet" href="assets/bootstrap/css/bootstrap.min.css">
+<div class="general-container">
+    <div class="overlay" id="overlay"> 
+        <div class="contentWrap"></div> 
+    </div>
+
+    <form class="forms" action="?mod={VMOD2}&max={MAX}" method="post">
+        <header>Pilih Lokasi Praktik</header> 
+
+    <div class="container-fluid">
+      <div class="row">
+      <table width="100%" class="typ1 strp">
+        <tr> 
+          <th>Plasma</th>
+          <th>Dokter</th>
+          <th>Deparment</th>
+          <th>Fungsi</th>
+        </tr>
+      <!-- BEGIN DYNAMIC BLOCK: row -->
+        <tr>
+          <td>{lokasi}</td>
+          <td>{nama}</td>
+          <td>{dept}</td>
+          <td><input type="button" class="btn btn-default btn-sm" name="btnhapus" value="HAPUS" style="margin-right: 20px;" onclick="if(confirm('Yakin akan memilih lokasi ini ?')){ window.location.replace('?mod=masterdata_ruprak_nh&cmd=ini_lokasi&dsid={dsid}&act={act}&dlid={dlid}&{SID}'); }" /></td>
+        </tr>
+      <!-- END DYNAMIC BLOCK: row -->
+      </table>
+
+        <!-- <div style="margin-top: 7px !important;" class="col-sm-2"> -->
+            <!-- <fieldset class="hlf" style="margin-bottom: 8px;margin-top: 8px">
+          <div>
+          <input type="button" class="btn btn-default btn-md" name="btnhapus" value="{lokasi} - {nama} - {dept}" style="margin-right: 20px;" onclick="if(confirm('Yakin akan memilih lokasi ini ?')){ window.location.replace('?mod=masterdata_ruprak_nh&cmd=ini_lokasi&dsid={dsid}&act={act}&plid={plid}&{SID}'); }" />
+        </div>
+      </fieldset> -->
+      <!-- </div> -->
+      </div>
+    </div>
+
+        <footer>
+	<input class="btn btn-primary" type="button" name="add" value="CLOSE" onclick="window.close();">
+        </footer>
+
+    </form>
+
+</div>
+<!-- end kasir_tarif_standart -->
+

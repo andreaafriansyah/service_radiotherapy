@@ -1,0 +1,52 @@
+<!-- start kunjungan_dokter_list --> 
+<table width="100%"   >
+  <tr>
+    <td colspan="2"><font size="2"><img src="images/icon/patient1.gif" width="20"  align="absmiddle">
+      {TITLE} </font></td>
+  </tr>
+  <tr>
+    <td width="75%" align="left" >
+
+<br>{PREVNEXT}
+<table width="100%"   >
+ 
+  <tr align="center" bgcolor="#ADC2B3"> 
+    <td width="17%"><font color="#000000">Tgl. Periksa</font></td>
+    <td width="23%"><font color="#000000">Unit Layanan</font></td>
+    <td><font color="#000000">Dokter</font></td>
+    <td width="8%"><font color="#000000">Pilihan</font></td>
+  </tr>
+<!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr align="center" > 
+    <td align="left">{VTGL}</td>
+    <td align="left">{VDEPT}</td>
+    <td align="left">{VDOC}</td>
+		<td>&nbsp;<a href="?mod=view_diagnosa_kunjungan&kdid={KDID}&regpid={REGPID}&{SID}" onClick="NewWindow(this.href,'view_kunjungan','600','400','yes');return false;">[{PILIH}]</a></td>
+  </tr>
+<!-- END DYNAMIC BLOCK: row -->
+   <tr align="center" > 
+    <td align="left">&nbsp;</td>
+    <td align="left">&nbsp;</td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+  </tr>
+
+</table>{PREVNEXT}
+<br><br>
+<center>
+	<input name="tambah_diagnosa" type="button"  value="{TAMBAH}" onClick="NewWindow('?mod=tambah_diagnosa&regpid={REGPID}&{SID}','add_diagnosa','800','600','no');return false;">	
+	&nbsp;&nbsp;&nbsp;&nbsp;<input  type="button" onClick="history.back(-1);" value="{TUTUP}">
+</center>
+</td>
+    <td width="25%" align="center">
+
+{MED_MENU}
+
+<br>
+
+{OPS_MENU}
+
+    </td>
+  </tr>
+</table>
+<!-- end kunjungan_dokter_list -->

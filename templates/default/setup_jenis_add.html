@@ -1,0 +1,44 @@
+<!-- START: setup_jenis_add.html -->
+
+<script type="text/javascript">
+	function cek_angka (e) {
+	    var ank = e.charCode ? e.charCode : e.keyCode;
+
+	    if (ank != 8 && ank != 46 && (!ank >= 37 || !ank <= 40)) {        
+	        if (ank < 48 || ank > 57) 
+	            return false;
+	    }
+	}
+
+	function doAdmit () {
+		if (!checkBlank(frm.nama_jenis)) return false;
+
+		if (confirm('Proses Data ? '))
+            frm.submit();
+
+        return false;
+	}
+</script>
+
+<h1>{TITLE}</h1>
+
+<form name="frm" id="frm" method="POST" action="?mod=cssd_nh&cmd=setup_jenis_add&cmjid={VCMJID}&act=yes&{SID}" class="centered" style="width: 500px;">
+	<table width="100%">
+		<tr>
+			<td class="label" width="10%">{NAMA_JENIS}</td>
+			<td width="20%"><input type="text" name="nama_jenis" id="nama_jenis" value="{VNAMA_JENIS}" style="width: 75%;"></td>
+		</tr>
+		<tr>
+			<td class="label">{STATUS}</td>
+			<td>
+				<input type="radio" name="is_aktif" id="aktif" value="t" {CHK_AKTIF} />&nbsp;Aktif&nbsp;
+				<input type="radio" name="is_aktif" id="non_aktif" value="f" {CHK_NON_AKTIF} />&nbsp;Tidak Aktif
+			</td>
+		</tr>
+	</table>
+
+  	<input type="button" name="save" id="save" value="{SAVE}" onclick="doAdmit();" />&nbsp;
+  	<input type="button" name="close" id="close" value="{CLOSE}" onclick="window.close();" />
+</form>
+
+<!-- END: setup_jenis_add.html -->

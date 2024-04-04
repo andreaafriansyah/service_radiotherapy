@@ -1,0 +1,904 @@
+<!-- start nutrient_order_answer.html -->
+<script language="JavaScript">
+<!--
+function chkform(frm)
+{
+  if (!checkBlank(frm.finished_day)) return false;
+  if (!checkBlank(frm.finished_time)) return false;
+  if (!checkBlank(frm.diag_akhir)) return false;
+  if ((!frm.is_finished[0].checked) && (!frm.is_finished[1].checked) )
+ {
+    msgFilterErr('{Apakah konsultasi ini akan dinyatakan selesai} ?.',frm.is_finished[0]);
+    return false;
+  }
+  
+  var regpid = frm.regpid.value;
+  var tdk_name = frm.tdk_name.value;
+  var jmid = '{JMID}';
+  
+  if(tdk_name != null)
+  {
+	  $.post('?mod=nutrient_order_nomenu&cmd=cek_tarif_tdk_gizi',{regpid:regpid, tdk_name:tdk_name, jmid:jmid},
+			 function(data) {
+						if(data == 0)
+						{
+							alert("Tarif Tindakan Belum di Set!!");
+							return false;
+						}
+						else
+						{
+							frm.submit();
+						}
+			} 
+		);
+  }
+  else
+  {
+		frm.submit();
+  }
+}
+
+function refresh()
+{
+  window.location.replace(window.location);
+  return true;
+}
+
+function edit()
+{
+  window.location.replace('?mod=nutrient_order&cmd=answer_diagnosa&jmid={JMID}&mode=edit&{SID}');
+  return true;
+}
+
+function edit_cancel()
+{
+  window.location.replace('?mod=konsultasi&cmd=answer_diagnosa&okid={OKID}&{SID}');
+  return true;
+}
+function balas(f)
+{
+	var vis_show = MWJ_findObj('tabel_balas').value;
+	if (vis_show == "f")
+	{
+		MWJ_findObj('tabel_balas').style.display = "none";
+		f.value=" {Balas} ";
+		document.getElementById('tabel_balas').value = "t";
+	} else {
+		MWJ_findObj('tabel_balas').style.display = "";
+		f.value=" {Batal} ";
+		document.getElementById('tabel_balas').value = "f";
+	}
+}
+
+function tombol_hide_menu(obj)
+{
+	var val_hide = MWJ_findObj('val_hide').value;
+	if(val_hide=='t')
+	{
+		obj.value="SHOW MENU MAKAN";
+		MWJ_findObj('hide_menu1').style.display = "none";
+		MWJ_findObj('hide_menu2').style.display = "none";
+		MWJ_findObj('hide_menu3').style.display = "none";
+		MWJ_findObj('hide_menu4').style.display = "none";
+		MWJ_findObj('hide_menu5').style.display = "none";
+		MWJ_findObj('hide_menu6').style.display = "none";
+		MWJ_findObj('hide_menu7').style.display = "none";
+		MWJ_findObj('hide_menu8').style.display = "none";
+		MWJ_findObj('hide_menu9').style.display = "none";
+		MWJ_findObj('hide_menu10').style.display = "none";
+		MWJ_findObj('hide_menu11').style.display = "none";
+		MWJ_findObj('hide_menu12').style.display = "none";
+		MWJ_findObj('hide_menu13').style.display = "none";
+		MWJ_findObj('hide_menu14').style.display = "none";
+		MWJ_findObj('hide_menu15').style.display = "none";
+		MWJ_findObj('hide_menu16').style.display = "none";
+		MWJ_findObj('hide_menu17').style.display = "none";
+		MWJ_findObj('val_hide').value='f';
+	}
+	else
+	{
+		obj.value="HIDE MENU MAKAN";
+		MWJ_findObj('hide_menu1').style.display = "";
+		MWJ_findObj('hide_menu2').style.display = "";
+		MWJ_findObj('hide_menu3').style.display = "";
+		MWJ_findObj('hide_menu4').style.display = "";
+		MWJ_findObj('hide_menu5').style.display = "";
+		MWJ_findObj('hide_menu6').style.display = "";
+		MWJ_findObj('hide_menu7').style.display = "";
+		MWJ_findObj('hide_menu8').style.display = "";
+		MWJ_findObj('hide_menu9').style.display = "";
+		MWJ_findObj('hide_menu10').style.display = "";
+		MWJ_findObj('hide_menu11').style.display = "";
+		MWJ_findObj('hide_menu12').style.display = "";
+		MWJ_findObj('hide_menu13').style.display = "";
+		MWJ_findObj('hide_menu14').style.display = "";
+		MWJ_findObj('hide_menu15').style.display = "";
+		MWJ_findObj('hide_menu16').style.display = "";
+		MWJ_findObj('hide_menu17').style.display = "";
+		MWJ_findObj('val_hide').value='t';
+	}
+	
+}
+
+function isi_formula(isi,id)
+{
+	obj = MWJ_findObj('diag_akhir');
+	var a = new String(isi);
+	obj.value = a;
+}
+//-->
+</script>
+<div class="popwrap">
+    
+    <div class="popheader clear">
+
+        <form class="forms clear">
+            
+            <header>
+                <div class="search-toggle">
+                    {NO_REG} : {NOREG}
+                </div>
+                {TITLE}
+            </header>
+            <div class="padding-10 form-bg">
+                <fieldset class="fth">
+                    <div>
+                        <label>{NAME_PATIENT}</label>
+                        <span>{NAME_REAL} {NAME_FAMILY}</span>
+                    </div>
+                </fieldset>
+                <fieldset class="sxt">
+                    <div>
+                        <label>{UMUR}</label>
+                        <span>{VUMUR}</span>
+                    </div>
+                </fieldset>
+                <fieldset class="sxt">
+                    <div>
+                        <label>{NO_RM}</label>
+                        <span>{VNOREG}</span>
+                    </div>
+                </fieldset>
+                <fieldset class="sxt">
+                    <div>
+                        <label>{TINGGI_BADAN}</label>
+                        <span>{VTINGGI_BADAN} Cm</span>
+                    </div>
+                </fieldset>
+                <fieldset class="sxt">
+                    <div>
+                        <label>{BERAT_BADAN}</label>
+                        <span>{VBERAT_BADAN} Kg</span>
+                    </div>
+                </fieldset>
+                <!--
+                <fieldset>
+                    <div>
+                        <label>{ALAMAT}</label>
+                        <span>{VALAMAT}</span>
+                    </div>
+                </fieldset>
+                -->
+            </div>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <!-- END DYNAMIC BLOCK: row -->
+            <div class="padding-10 form-bg">
+                oooola
+            </div>
+            <table width="100%">
+                <tr> 
+                <th class="label">{TANGGAL} </th>
+                <th>{Diagnosa Pengantar Konsul}</th>
+                <th>{{Clinical Notes}}</th>
+                </tr>
+
+                <tr> 
+                <td align="center">{KONSUL_DAY}<br>
+                {KONSUL_TIME} <br> <br> <em><font size="1">Entry to system by 
+                :</font><font size="1"><br>
+                {ENTRY_BY}</font><br>
+                </em></td>
+                <td>
+                {Ke} 
+                : {TO_DOCTOR} || {Dari} 
+                : {FROM_DOCTOR}<br />
+                <br />
+                {VDIAG_AWAL}
+                </td>
+                <td>
+                {VCLINICAL_NOTES}
+                </td>
+                </tr>
+                <tr align="right"> 
+                <td colspan="3">
+                <input type="button" class="btn btn-small btn-default" name="Button" value="{Balas}"  onClick="balas(this);" style="display : {VDISP2}">    </td>
+                </tr>  
+            </table>
+
+        </form>
+
+    </div>
+
+    <script type="text/javascript">
+    function getDiag(){
+    var diag = document.getElementById('diag').value;
+    }
+
+    function mantap(){
+    $( "#pemicu").unbind( "click" );
+    $("#pemicu").click(function(){
+    NewWindow("?mod=diagnosa_gizi&from=diag&val="+$("#diag").val()+"&ok=1,select_formula,800,400,yes");
+    });
+    }
+
+    $(document).ready(function(){
+    mantap();
+    });
+
+    function calcIMT(){
+    var bb = document.getElementById('bb1').value;
+    var tb = document.getElementById('tb1').value;
+
+    var total = bb / ((tb/100)*(tb/100));
+    var grand_total = Math.round(total).toFixed(2);
+
+    document.getElementById('imt').value = grand_total;
+    }
+    </script>
+    
+    <div class="popcontent">
+
+        <div class="popheader clear" id="tabel_balas" style="display : {VDISP}">
+            <form class="forms clear" action="?mod=nutrient_order_nomenu&cmd=konseling_gizi_add&pid={VPID}&regpid={VREGPID}&jmid={JMID}&tester_id={tester_id}" method="post" name="frm" id="frm">
+                <header>
+                    {FORM BALASAN KONSUL}
+                </header>
+                <div class="padding-10 form-bg">
+                    <fieldset class="hlf">
+                        <div>
+                            <label>Tanggal</label>
+                            <span>{TNOW}</span>
+                        </div>
+                    </fieldset>
+                    <fieldset class="hlf">
+                        <div>
+                            <label>Dokter Penanggung Jawab</label>
+                            <span>{DOKTER}</span>
+                        </div>
+                    </fieldset>
+                    <fieldset class="hlf">
+                        <div>
+                            <label>Mohon Dilakukan</label>
+                            <input type="checkbox" name="analisis" value="t" {MD1}> Analisis Asupan Makanan
+                            <input type="checkbox" name="konseling_gizii" value="t" {MD2}> Konseling Gizi
+                        </div>
+                    </fieldset>
+                    <fieldset class="fth">
+                        <div>
+                            <label>Berat Badan</label>
+                            <input type="text" name="bb_awal" id="bb" value="{BB1}" style="width: 30px"> kg
+                        </div>
+                    </fieldset>
+                    <fieldset class="fth">
+                        <div>
+                            <label>Tinggi Badan</label>
+                            <input type="text" name="tb_awal" id="tb" style="width: 30px" value="{TB1}"> cm
+                        </div>
+                    </fieldset>
+                    <fieldset class="hlf">
+                        <div>
+                            <label>Hasil Pemeriksaan Klinik / Pemeriksaan Laboratorium <!-- Penting --></label>
+                            <textarea name="pemeriksaan_klinik" id="pemeriksaan_klinik" style="width: 100%; height: 100px;">{pemeriksaan_klinik}</textarea>
+                        </div>
+                    </fieldset>
+                    <fieldset class="hlf">
+                        <div>
+                            <label>Diagnosis Medis</label>
+                            <textarea name="diagnosis_medis" id="diagnosis_medis" style="width: 100%; height: 100px;">{diagnosis_medis}</textarea>
+                        </div>
+                    </fieldset>
+                    <fieldset class="hlf">
+                        <div>
+                            <label>Pengobatan Penting</label>
+                            <textarea name="pengobatan_penting" id="pengobatan_penting" style="width: 100%; height: 100px;">{pengobatan_penting}</textarea>
+                        </div>
+                    </fieldset>
+                    <fieldset class="hlf">
+                        <div>
+                            <label>Diet yang Dianjurkan</label>
+                            <textarea name="diet_yg_dianjurkan" id="diet_yg_dianjurkan" style="width: 100%; height: 100px;">{diet_yg_dianjurkan}</textarea>
+                        </div>
+                    </fieldset>
+                    <fieldset class="hlf">
+                        <div>
+                            <label>Dokter yang Meminta</label>
+                            {doctor}
+                            <br>
+                            Tanda Tangan dan Nama Terang
+                        </div>
+                    </fieldset>
+                </div>
+                <header>
+                    Pengkajian Gizi oleh Dietisien
+                </header>
+                <div class="padding-10 form-bg">
+                    <fieldset class="hlf">
+                        <div>
+                            <label>a. Anthropometri</label>
+                            <textarea name="anthropometri" id="anthropometri" style="width: 100%;">{ANTHROPOMETRI}</textarea>
+                            <span style="text-align:right; width:100%; float:right"><a href="#" style="text-decoration:none; font-weight:bold" onClick="return NewWindow('?mod=diagnosa_gizi&from=a','select_formula',800,400,'yes');">Anthropometri</a></span>
+                        </div>
+                    </fieldset>
+                    <fieldset class="hlf">
+                        <div class="padding-10 form-bg">
+                            <fieldset class="hlf">
+                                <div>
+                                    <label>BB</label>
+                                    <input type="text" id="bb1" name="bb" value="{BB}" style="width: 80%;" onkeyup="calcIMT();">kg
+                                </div>
+                            </fieldset>
+                            <fieldset class="hlf">
+                                <div>
+                                    <label>LILA</label>
+                                    <input type="text" name="lila" value="{LILA}" style="width: 80%;">
+                                </div>
+                            </fieldset>
+                            <fieldset class="hlf">
+                                <div>
+                                    <label>Perubahan BB</label>
+                                    <input type="text" name="perubahan_bb" value="{PERUBAHAN_BB}" style="width: 80%;">
+                                </div>
+                            </fieldset>
+                            <fieldset class="hlf">
+                                <div>
+                                    <label>TB</label>
+                                    <input type="text" id="tb1" name="tb" value="{TB}" style="width: 80%;" onkeyup="calcIMT();">cm
+                                </div>
+                            </fieldset>
+                            <fieldset class="hlf">
+                                <div>
+                                    <label>IMT</label>
+                                    <input type="text" name="imt" id="imt" value="{IMT}" style="width: 80%;" readonly="readonly">
+                                </div>
+                            </fieldset>
+                        </div>
+                    </fieldset>
+                    <fieldset class="hlf">
+                        <div>
+                            <label>b. Biokimia</label>
+                            <textarea name="biokimia" id="biokimia" style="width: 100%;">{BIOKIMIA}</textarea>
+                            <span style="text-align:right; width:100%; float:right"><a href="#" style="text-decoration:none; font-weight:bold" onClick="return NewWindow('?mod=diagnosa_gizi&from=b','select_formula',800,400,'yes');">Biokimia</a></span>
+                        </div>
+                    </fieldset>
+                    <fieldset class="hlf">
+                        <div>
+                            <label>c. Klinis / Fisik</label>
+                            <textarea name="klinis_fisik" id="klinis_fisik" style="width: 100%;">{KLINIS_FISIK}</textarea>
+                            <span style="text-align:right; width:100%; float:right"><a href="#" style="text-decoration:none; font-weight:bold" onClick="return NewWindow('?mod=diagnosa_gizi&from=c','select_formula',800,400,'yes');">Klinis / Fisik</a></span>
+                        </div>
+                    </fieldset>
+                    <fieldset class="hlf">
+                        <div>
+                            <label>d. Riwayat Gizi</label>
+                            <textarea name="riwayat_gizi" id="riwayat_gizi" style="width: 100%;">{RIWAYAT_GIZI}</textarea>
+                            <span style="text-align:right; width:100%; float:right"><a href="#" style="text-decoration:none; font-weight:bold" onClick="return NewWindow('?mod=diagnosa_gizi&from=d','select_formula',800,400,'yes');">Riwayat Gizi</a></span>
+                        </div>
+                    </fieldset>
+                    <fieldset class="hlf">
+                        <div>
+                            <label>e. Riwayat Personal</label>
+                            <textarea name="riwayat_personal" id="riwayat_personal" style="width: 100%;">{RIWAYAT_PERSONAL}</textarea>
+                            <span style="text-align:right; width:100%; float:right"><a href="#" style="text-decoration:none; font-weight:bold" onClick="return NewWindow('?mod=diagnosa_gizi&from=e','select_formula',800,400,'yes');">Riwayat Personal</a></span>
+                        </div>
+                    </fieldset>
+                    <fieldset class="">
+                        <div>
+                            <label>Diagnosis Gizi</label>
+                            <textarea name="diagnosis_gizi" id="diagnosis_gizi" style="width: 100%;">{DIAGNOSIS_GIZI}</textarea>
+                            <span style="text-align:right; width:100%; float:right"><a id="pemicu" href="#" style="text-decoration:none; font-weight:bold;">Diagnosis Gizi</a></span>
+                        </div>
+                    </fieldset>
+                </div>
+                <header>INTERVENSI GIZI</header>
+                <div class="padding-10 form-bg">
+                    <fieldset class="hlf">
+                        <div>
+                            <label>a. Tujuan</label>
+                            <textarea name="tujuan" id="tujuan" style="width: 100%; height: 100px;">{TUJUAN}</textarea>
+                        </div>
+                    </fieldset>
+                    <fieldset class="hlf">
+                        <div>
+                            <label>b. Intervensi</label>
+                            <div class="padding-10 form-bg">
+                                <fieldset class="hlf">
+                                    <div>
+                                        <label>Jenis diet</label>
+                                        <input type="text" name="jenis_diet" id="jenis_diet" value="{JENIS_DIET}">
+                                    </div>
+                                </fieldset>
+                                <fieldset class="hlf">
+                                    <div>
+                                        <label>Kebutuhan gizi</label>
+                                        <input type="text" name="kebutuhan_gizi" id="kebutuhan_gizi" value="{KEBUTUHAN_GIZI}">
+                                    </div>
+                                </fieldset>
+                                <fieldset class="hlf">
+                                    <div>
+                                        <label>Bentuk makanan</label>
+                                        <input type="text" name="bentuk_makanan" id="bentuk_makanan" value="{BENTUK_MAKANAN}">
+                                    </div>
+                                </fieldset>
+                                <fieldset class="hlf">
+                                    <div>
+                                        <label>Energi</label>
+                                        <input type="text" name="energi" id="energi" value="{ENERGI}"  readonly> Kal &nbsp;<input type="button" value="Hitung Energi" onclick="hitung_energi();"></input>
+                                    </div>
+                                </fieldset>
+                                <fieldset class="hlf">
+                                    <div>
+                                        <label>Frekuensi</label>
+                                        <input type="text" name="frekuensi" id="frekuensi" value="{FREKUENSI}">
+                                    </div>
+                                </fieldset>
+                                <fieldset class="hlf">
+                                    <div>
+                                        <label>Protein</label>
+                                        <input type="text" name="protein" id="protein" value="{PROTEIN}" readonly> g
+                                    </div>
+                                </fieldset>
+                                <fieldset class="hlf">
+                                    <div>
+                                        <label>Rute pemberian</label>
+                                        <input type="text" name="rute_pemberian" id="rute_pemberian" value="{RUTE_PEMBERIAN}">
+                                    </div>
+                                </fieldset>
+                                <fieldset class="hlf">
+                                    <div>
+                                        <label>Lemak</label>
+                                        <input type="text" name="lemak" id="lemak" value="{LEMAK}" readonly> Kal
+                                    </div>
+                                </fieldset>
+                                <fieldset class="hlf">
+                                    <div>
+                                        <label>Karbohidrat</label>
+                                        <input type="text" name="karbohidrat" id="karbohidrat" value="{KARBOHIDRAT}" readonly> Kal
+                                    </div>
+                                </fieldset>
+                            </div>
+                        </div>
+                    </fieldset>
+                    <fieldset class="hlf">
+                        <div>
+                            <label>c. Konseling Gizi / Intervensi</label>
+                            <textarea name="konseling_gizi" id="konseling_gizi" style="width: 100%; height: 100px;">{konseling_gizi}</textarea>
+                        </div>
+                    </fieldset>
+                    <fieldset class="hlf">
+                        <div>
+                            <label>Rencana Monitoring dan Evaluasi Gizi</label>
+                            <textarea name="rencana_monitoring" id="rencana_monitoring" style="width: 100%; height: 100px;">{rencana_monitoring}</textarea>
+                        </div>
+                    </fieldset>
+                    <fieldset class="hlf">
+                        <div>
+                            <label>Tanda Tangan Ahli Gizi <br> Dietesien / Ahli Gizi</label>
+                            {nurse}
+                        </div>
+                    </fieldset>
+                    <fieldset class="hlf">
+                        <div>
+                            <label>Tanggal</label>
+                            {TNOW}
+                        </div>
+                    </fieldset>
+                    <fieldset class="hlf" style="display : {VDISP3}">
+                        <div>
+                            <label>Status</label>
+                            <input type="radio" name="is_finished" value="t" {VFINISHYES}>{Selesai} 
+                            <input type="radio" name="is_finished" value="f" {VFINISHNO}>{Belum Selesai}
+                        </div>
+                    </fieldset>
+                    <input type="hidden" name="diag" id="diag" value="{VAL}">
+                    <input type="hidden" name="mode" value="{vmode}">
+                </div>
+                <footer>
+                    <input type="submit" value="{VSUBMIT}" id="btn_simpan" class="btn btn-primary">
+                </footer>
+            </form>
+        </div>
+
+        <div class="subwrap" style="display: none;">
+        <div class="header">{FORM BALASAN KONSUL}</div>
+        <form action="?mod=nutrient_order_nomenu&cmd=konseling_gizi_add&pid={VPID}&regpid={VREGPID}&jmid={JMID}&tester_id={tester_id}" method="post" name="frm" id="frm">
+        <table width="100%" id="tabel_balas" style="display : {VDISP}">
+        <tbody>
+        <tr>
+        <td colspan="4"><b>Yth. Dietisien / Ahli Gizi</b></td>
+        <td class="label">Tanggal</td>
+        <td>{TNOW}</td>
+        <td class="label">Dokter penanggung jawab</td>
+        <td>{DOKTER}</td>
+        </tr>
+        <tr>
+        <td class="label" colspan="2">Mohon dilakukan</td>
+        <td colspan="6">
+        <input type="checkbox" name="analisis" value="t" {MD1}> Analisis Asupan Makanan
+        <input type="checkbox" name="konseling_gizii" value="t" {MD2}> Konseling Gizi
+        </td>
+        </tr>
+        <tr>
+        <td colspan="2" class="label">Berat Badan</td>
+        <td colspan="2"><input type="text" name="bb_awal" id="bb" value="{BB1}" style="width: 30px"> kg</td>
+        <td colspan="2" class="label">Tinggi Badan</td>
+        <td colspan="2"><input type="text" name="tb_awal" id="tb" style="width: 30px" value="{TB1}"> cm</td>
+        </tr>
+        <tr>
+        <td colspan="8" class="group tits top">Hasil Pemeriksaan Klinik / Pemeriksaan Laboratorium Penting</td>
+        </tr>
+        <tr>
+        <td colspan="8">
+        <textarea name="pemeriksaan_klinik" id="pemeriksaan_klinik" style="width: 100%; height: 100px;">{pemeriksaan_klinik}</textarea>
+        </td>
+        </tr>
+        <tr>
+        <td colspan="8" class="group tits top">Diagnosis Medis</td>
+        </tr>
+        <tr>
+        <td colspan="8">
+        <textarea name="diagnosis_medis" id="diagnosis_medis" style="width: 100%; height: 100px;">{diagnosis_medis}</textarea>
+        </td>
+        </tr>
+        <tr>
+        <td colspan="8" class="group tits top">Pengobatan Penting</td>
+        </tr>
+        <tr>
+        <td colspan="8">
+        <textarea name="pengobatan_penting" id="pengobatan_penting" style="width: 100%; height: 100px;">{pengobatan_penting}</textarea>
+        </td>
+        </tr>
+        <tr>
+        <td colspan="8" class="group tits top">Diet yang Dianjurkan</td>
+        </tr>
+        <tr>
+        <td colspan="8">
+        <textarea name="diet_yg_dianjurkan" id="diet_yg_dianjurkan" style="width: 100%; height: 100px;">{diet_yg_dianjurkan}</textarea>
+        </td>
+        </tr>
+        <tr>
+        <td colspan="7"></td>
+        <td align="center" width="20%">
+        Dokter yang Meminta, <br>
+        <br><br><br>
+        {doctor}<br>
+        Tanda Tangan dan Nama Terang
+        </td>
+        </tr>
+        <tr>
+        <td colspan="8" class="group tits" align="center">Pengkajian Gizi oleh Dietisien</td>
+        </tr>
+        <tr>
+        <td colspan="8" class="group tits top">a. Anthropometri</td>
+        </tr>
+        <tr>
+        <td colspan="4" rowspan="2">
+        <textarea name="anthropometri" id="anthropometri" style="width: 100%;">{ANTHROPOMETRI}</textarea>
+        <span style="text-align:right; width:100%; float:right"><a href="#" style="text-decoration:none; font-weight:bold" onClick="return NewWindow('?mod=diagnosa_gizi&from=a','select_formula',800,400,'yes');">Anthropometri</a></span>
+        </td>
+        <td>BB: <input type="text" id="bb1" name="bb" value="{BB}" style="width: 30px;" onkeyup="calcIMT();">kg</td>
+        <td>LILA: <input type="text" name="lila" value="{LILA}" style="width: 30px;"></td>
+        <td>Perubahan BB: <input type="text" name="perubahan_bb" value="{PERUBAHAN_BB}" style="width: 30px;"></td>
+        <td></td>
+        <tr>
+        <td>TB: <input type="text" id="tb1" name="tb" value="{TB}" style="width: 30px;" onkeyup="calcIMT();">cm</td>
+        <td>IMT: <input type="text" name="imt" id="imt" value="{IMT}" style="width: 30px;" readonly="readonly"></td>
+        <td></td>
+        <td></td>
+        </tr>
+        <td colspan="8" class="group tits top">b. Biokimia</td>
+        </tr>
+        <tr>
+        <td colspan="8">
+        <textarea name="biokimia" id="biokimia" style="width: 100%;">{BIOKIMIA}</textarea>
+        <span style="text-align:right; width:100%; float:right"><a href="#" style="text-decoration:none; font-weight:bold" onClick="return NewWindow('?mod=diagnosa_gizi&from=b','select_formula',800,400,'yes');">Biokimia</a></span>
+        </td>
+        </tr>
+
+        <tr>
+        <td colspan="8" class="group tits top">c. Klinis / Fisik</td>
+        </tr>
+        <tr>
+        <td colspan="8">
+        <textarea name="klinis_fisik" id="klinis_fisik" style="width: 100%;">{KLINIS_FISIK}</textarea>
+        <span style="text-align:right; width:100%; float:right"><a href="#" style="text-decoration:none; font-weight:bold" onClick="return NewWindow('?mod=diagnosa_gizi&from=c','select_formula',800,400,'yes');">Klinis / Fisik</a></span>
+        </td>
+        </tr>
+        <tr>
+        <td colspan="8" class="group tits top">d. Riwayat Gizi</td>
+        </tr>
+        <tr>
+        <td colspan="8">
+        <textarea name="riwayat_gizi" id="riwayat_gizi" style="width: 100%;">{RIWAYAT_GIZI}</textarea>
+        <span style="text-align:right; width:100%; float:right"><a href="#" style="text-decoration:none; font-weight:bold" onClick="return NewWindow('?mod=diagnosa_gizi&from=d','select_formula',800,400,'yes');">Riwayat Gizi</a></span>
+        </td>
+        </tr>
+        <tr>
+        <td colspan="8" class="group tits top">e. Riwayat Personal</td>
+        </tr>
+        <tr>
+        <td colspan="8">
+        <textarea name="riwayat_personal" id="riwayat_personal" style="width: 100%;">{RIWAYAT_PERSONAL}</textarea>
+        <span style="text-align:right; width:100%; float:right"><a href="#" style="text-decoration:none; font-weight:bold" onClick="return NewWindow('?mod=diagnosa_gizi&from=e','select_formula',800,400,'yes');">Riwayat Personal</a></span>
+        </td>
+        </tr>
+        <tr>
+        <td colspan="8" class="group tits top">Diagnosis Gizi</td>
+        </tr>
+        <tr>
+        <td colspan="8">
+        <textarea name="diagnosis_gizi" id="diagnosis_gizi" style="width: 100%;">{DIAGNOSIS_GIZI}</textarea>
+        <span style="text-align:right; width:100%; float:right"><a id="pemicu" href="#" style="text-decoration:none; font-weight:bold;">Diagnosis Gizi</a></span>
+        </td>
+        </tr>
+        <tr>
+        <td colspan="8" class="group tits" align="center">INTERVENSI GIZI</td>
+        </tr>
+        <tr>
+        <td colspan="8" class="group tits top">a. Tujuan</td>
+        </tr>
+        <tr>
+        <td colspan="8">
+        <textarea name="tujuan" id="tujuan" style="width: 100%; height: 100px;">{TUJUAN}</textarea>
+        </td>
+        </tr>
+        <tr>
+        <td colspan="8" class="group tits top">b. Intervensi</td>
+        </tr>
+        <tr>
+        <td class="label" colspan="2">Jenis diet</td>
+        <td colspan="2"><input type="text" name="jenis_diet" id="jenis_diet" value="{JENIS_DIET}"></td>
+        <td class="label" colspan="2">Kebutuhan gizi</td>
+        <td colspan="2"><input type="text" name="kebutuhan_gizi" id="kebutuhan_gizi" value="{KEBUTUHAN_GIZI}"></td>
+        </tr>
+        <tr>
+        <td class="label" colspan="2">Bentuk makanan</td>
+        <td colspan="2"><input type="text" name="bentuk_makanan" id="bentuk_makanan" value="{BENTUK_MAKANAN}"></td>
+        <td class="label" colspan="2">Energi</td>
+        <td colspan="2"><input type="text" name="energi" id="energi" value="{ENERGI}"  readonly> Kal &nbsp;<input type="button" value="Hitung Energi" onclick="hitung_energi();"></input></td>
+        </tr>
+        <tr>
+        <td class="label" colspan="2">Frekuensi</td>
+        <td colspan="2"><input type="text" name="frekuensi" id="frekuensi" value="{FREKUENSI}"></td>
+        <td class="label" colspan="2">Protein</td>
+        <td colspan="2"><input type="text" name="protein" id="protein" value="{PROTEIN}" readonly> g</td>
+        </tr>
+        <tr>
+        <td class="label" colspan="2">Rute pemberian</td>
+        <td colspan="2"><input type="text" name="rute_pemberian" id="rute_pemberian" value="{RUTE_PEMBERIAN}"></td>
+        <td class="label" colspan="2">Lemak</td>
+        <td colspan="2"><input type="text" name="lemak" id="lemak" value="{LEMAK}" readonly> Kal</td>
+        </tr>
+        <tr>
+        <td colspan="2"></td>
+        <td colspan="2"></td>
+        <td class="label" colspan="2">Karbohidrat</td>
+        <td colspan="2"><input type="text" name="karbohidrat" id="karbohidrat" value="{KARBOHIDRAT}" readonly> Kal</td>
+        </tr>
+        <tr>
+        <td colspan="8" class="group tits top">c. Konseling Gizi / Intervensi</td>
+        </tr>
+        <tr>
+        <td colspan="8">
+        <textarea name="konseling_gizi" id="konseling_gizi" style="width: 100%; height: 100px;">{konseling_gizi}</textarea>
+        </td>
+        </tr>
+        <tr>
+        <td colspan="8" class="group tits top">Rencana Monitoring dan Evaluasi Gizi</td>
+        </tr>
+        <tr>
+        <td colspan="8">
+        <textarea name="rencana_monitoring" id="rencana_monitoring" style="width: 100%; height: 100px;">{rencana_monitoring}</textarea>
+        </td>
+        </tr>
+        <tr>
+        <td colspan="4" width="50%" align="center">
+        Tanda Tangan Ahli Gizi<br>
+        Dietesien / Ahli Gizi<br><br><br><br>
+        {nurse}
+        </td>
+        <td colspan="4" width="50%" align="center">
+        Tanggal {TNOW}
+        </td>
+        </tr>
+        <tr style="display : {VDISP3}">
+        <td class="label">Status </td>
+        <td colspan="3"><input type="radio" name="is_finished" value="t" {VFINISHYES}>
+        {Selesai} 
+        <input type="radio" name="is_finished" value="f" {VFINISHNO}>
+        {Belum Selesai}</td>
+        </tr>
+        </tbody>
+        </table>
+        <input type="hidden" name="diag" id="diag" value="{VAL}">
+        <input type="hidden" name="mode" value="{vmode}">
+        <input type="submit" value="{VSUBMIT}" id="btn_simpan">
+
+        </form>
+        </div>
+
+        <form method="post" action=""  name='isi_formula' style="display : none">
+        <input name="c_vr" type="hidden" value="{c_vr}" />
+        <input name="a" type="hidden" value="{SAVE}" />
+        <input name="regpid" type="hidden" value="{regpid}" />
+        <input name="tester_id" type="hidden" value="{tester_id}" />
+        <input name="jmid" type="hidden" value="{JMID}" />
+        <input name="pid" type="hidden" value="{pid}" />
+        <input name="hcid" type="hidden" value="{HCID}" />
+        <input name="gizi_idd" type="hidden" value="{GIZI_ID}" />
+        <table width="100%" id="tabel_balas" style="display : {VDISP}">
+        <tr> 
+        <td width="20%" class="label">{Tanggal Konsultasi}</td>
+        <td width="30%">{VFINISHED_DAY} {VFINISHED_TIME}</td>
+        <td width="20%" class="label">{Dokter Konsultan}</td>
+        <td width="30%">{TO_DOCTOR}</td>
+        </tr>
+        <tr>
+        <td colspan="4" class="label"><input type="hidden" name="val_hide" value="t"><input type="button" name="menu_hide" value="HIDE MENU MAKAN" onclick="tombol_hide_menu(this);"></td>
+        </tr>
+        <tr id="hide_menu1" style="display:show;"> 
+        <td class="label" rowspan="5"><br><br><br><br>{PAGI}</td>
+        <td class="label">{NASI_PAGI}</td>
+        <td colspan="2">
+        <input type="text" name="nasi_pagi"  value="{VNASI_PAGI}" size="50" />
+        </td>
+        </tr>
+        <tr id="hide_menu2" style="display:show;">
+        <td class="label">{TELUR_PAGI}</td>
+        <td colspan="2">
+        <input type="text" name="telur_pagi"  value="{VTELUR_PAGI}" size="50" />
+        </td>
+        </tr>
+        <tr id="hide_menu3" style="display:show;">
+        <td class="label">{SAYURAN_PAGI}</td>
+        <td colspan="2">
+        <input type="text" name="sayuran_pagi"  value="{VSAYURAN_PAGI}" size="50" />
+        </td>
+        </tr>
+        <tr id="hide_menu4" style="display:show;">
+        <td class="label">{MINYAK_PAGI}</td>
+        <td colspan="2">
+        <input type="text" name="minyak_pagi"  value="{VMINYAK_PAGI}" size="50" />
+        </td>
+        </tr>
+        <tr id="hide_menu5" style="display:show;">
+        <td class="label">{GULA_PAGI}</td>
+        <td colspan="2">
+        <input type="text" name="gula_pagi"  value="{VGULA_PAGI}" size="50" />
+        </td>
+        </tr>
+        <tr id="hide_menu6" style="display:show;">
+        <td colspan="2" class="label">{PUKUL10}</td>
+        <td><textarea name="pukul10" cols="43" rows="3">{VPUKUL10}</textarea></td>
+        </tr>
+        <tr id="hide_menu7" style="display:show;"> 
+        <td class="label" rowspan="5"><br><br><br><br>{SIANG}</td>
+        <td class="label">{NASI_SIANG}</td>
+        <td colspan="2">
+        <input type="text" name="nasi_siang"  value="{VNASI_SIANG}" size="50" />
+        </td>
+        </tr>
+        <tr id="hide_menu8" style="display:show;">
+        <td class="label">{TELUR_SIANG}</td>
+        <td colspan="2">
+        <input type="text" name="telur_siang"  value="{VTELUR_SIANG}" size="50" />
+        </td>
+        </tr>
+        <tr id="hide_menu9" style="display:show;">
+        <td class="label">{SAYURAN_SIANG}</td>
+        <td colspan="2">
+        <input type="text" name="sayuran_siang"  value="{VSAYURAN_SIANG}" size="50" />
+        </td>
+        </tr>
+        <tr id="hide_menu10" style="display:show;">
+        <td class="label">{PEPAYA_SIANG}</td>
+        <td colspan="2">
+        <input type="text" name="pepaya_siang"  value="{VPEPAYA_SIANG}" size="50" />
+        </td>
+        </tr>
+        <tr id="hide_menu11" style="display:show;">
+        <td class="label">{MINYAK_SIANG}</td>
+        <td colspan="2">
+        <input type="text" name="minyak_siang"  value="{VMINYAK_SIANG}" size="50" />
+        </td>
+        </tr>
+        <tr id="hide_menu12" style="display:show;">
+        <td colspan="2" class="label">{PUKUL16}</td>
+        <td><textarea name="pukul16" cols="43" rows="3">{VPUKUL16}</textarea></td>
+        </tr>
+        <tr id="hide_menu13" style="display:show;"> 
+        <td class="label" rowspan="5"><br><br><br><br>{MALAM}</td>
+        <td class="label">{NASI_MALAM}</td>
+        <td colspan="2">
+        <input type="text" name="nasi_malam"  value="{VNASI_MALAM}" size="50" />
+        </td>
+        </tr>
+        <tr id="hide_menu14" style="display:show;">
+        <td class="label">{TELUR_MALAM}</td>
+        <td colspan="2">
+        <input type="text" name="telur_malam"  value="{VTELUR_MALAM}" size="50" />
+        </td>
+        </tr>
+        <tr id="hide_menu15" style="display:show;">
+        <td class="label">{SAYURAN_MALAM}</td>
+        <td colspan="2">
+        <input type="text" name="sayuran_malam"  value="{VSAYURAN_MALAM}" size="50"/>
+        </td>
+        </tr>
+        <tr id="hide_menu16" style="display:show;">
+        <td class="label">{MINYAK_MALAM}</td>
+        <td colspan="2">
+        <input type="text" name="minyak_malam"  value="{VMINYAK_MALAM}" size="50"/>
+        </td>
+        </tr>
+        <tr  id="hide_menu17" style="display:show;"> 
+        <td class="label">{PISANG_MALAM}</td>
+        <td colspan="2">
+        <input type="text" name="pisang_malam"  value="{VPISANG_MALAM}" size="50"/>
+        </td>
+        </tr>
+        <tr> 
+        <td class="label">{Diagnosa Hasil Konsultasi}</td>
+        <td colspan="3">
+        <input type="button" name="Button"  value="DIAGNOSA TEMPLATE" onClick="NewWindow('?mod=formula_select&roid={ID}&doc_id={DOCID}&{SID}','normal_value',800,600,'yes');return false;" />
+        </td>
+        </tr>
+        <tr> 
+        <td align="center" colspan="4">
+        {VDIAG_AKHIR}
+        <!-- END DYNAMIC BLOCK: row_edit -->
+        </td>
+        </tr>
+        <tr style="display : {VDISP3}">
+        <td class="label"> {TDK_LIST} </td>
+        <td colspan="3"> {VTDK_LIST} {STAT_BYR}</td>
+        </tr>
+        <tr style="display : {VDISP3}">
+        <td class="label">Status </td>
+        <td colspan="3"><input type="radio" name="is_finished" value="t" {VFINISHYES}>
+        {Selesai} 
+        <input type="radio" name="is_finished" value="f" {VFINISHNO}>
+        {Belum Selesai}</td>
+        </tr>
+        </table>
+        <!-- BEGIN DYNAMIC BLOCK: row_submit -->
+        <input name="submit1" type="button" class="btn btn-default"   id="submit1" value="{SAVE}" onClick="chkform(this.form);" > 
+        <input name="kirim" type="submit" class="btn btn-default" id="kirim"  value="{SUBMIT}" style="display:none;">
+        <!-- END DYNAMIC BLOCK: row_submit -->
+        <input type="button" name="Submit2" class="btn btn-default" value="{TUTUP}"   onClick="window.close();"> 
+         {EDIT} {PRINT}      
+        </form>
+
+    </div>
+
+</div>
+<!-- end nutrient_order_answer_new.html -->
+<p class="textkonsul">&nbsp;</p>
+
+</div>
+<script type="text/javascript">
+    function hitung_energi(){
+        var bb = document.getElementById("bb").value;
+        var tb = document.getElementById("tb").value;
+        if(bb == "" || tb == ""){alert("Berat Badan dan Tinggi Badan harap diisi terlebih dahulu ");}
+        else{
+            window.open("?mod=ranap_pengkajian_noheader&cmd=hitung_energi&bb="+bb+"&tb="+tb+"&regpid={VREGPID}","popHitungEnergi","width=600,height=700,scrollbars=yes,top=0");
+        }
+    }
+
+    function isi_energi(w,x,y,z){
+        $("#energi").val(w);
+        $("#karbohidrat").val(x);
+        $("#protein").val(y);
+        $("#lemak").val(z);
+    }
+</script>

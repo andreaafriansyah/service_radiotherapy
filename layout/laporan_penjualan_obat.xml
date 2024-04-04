@@ -1,0 +1,13 @@
+<?xml version="1.0"?>
+<layout>
+<top>
+<part type="graphical" name="user" sub="auth" />
+<!--
+<part type="graphical" name="medical_depot" sub="medical_depot_menu" />
+-->
+<part type="graphical" name="pharmacy" sub="pharmacy_menu" />
+
+</top>
+<mid><part type="graphical" name="farmasi_report.report_penjualan_obat" sub="controller" /></mid>
+<low><part type="graphical" name="blank" sub="blank" /></low>
+</layout>

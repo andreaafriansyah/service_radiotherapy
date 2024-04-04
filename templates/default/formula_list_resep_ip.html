@@ -1,0 +1,64 @@
+<!-- START: formula_list_resep_ip.html -->
+
+<form name="frm" id="frm" method="POST" action="?mod=formula_resep&cmd=formula_list_resep_ip&{SID}" class="forms">
+    <header>
+        <div class="search-toggle"></div>
+
+        {TEMPLATE_RESEP}
+    </header>
+
+    <div class="form-bg padding-10">
+        <fieldset class="hlf">
+            <div>
+                <label>{Judul Resep}</label>
+                <input type="text" name="judul" id="judul" value="{VJUDUL}" />
+            </div>
+        </fieldset>
+
+        <fieldset class="hlf">
+            <div>
+                <label>{Deskripsi}</label>
+                <input type="text" name="deskripsi" id="deskripsi" value="{VDESKRIPSI}" />
+            </div>
+        </fieldset>
+    </div>
+
+    <footer>
+        <input class="btn btn-primary" type="submit" name="Submit" value="{Cari}" />
+        <input class="btn btn-default" type="button" name="addnew" value="{Tambah}" onclick="window.location.replace('?mod=formula_resep&cmd=formula_resep_ip_act&act=viewadd&{SID}');" />
+    </footer>
+</form>
+
+<table width="100%" class="typ1 strp">
+	<thead>
+        <tr>
+            <th width="18%">{Nama Dokter}</th>
+            <th width="8%">{Judul}</th>
+            <th width="18%">{Deskripsi}</th>
+            <th width="40%">{TEMPLATE_RESEP}</th>
+        	<th width="16%">{Fungsi}</th>
+        </tr>
+    </thead>
+    <tbody>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <tr>
+            <td>{VNAMA}</td>
+            <td height="23">{VTITLE}</td>
+            <td>{VDESC}</td>
+            <td><strong>{VISI}</strong></td>
+            <td width="16%" align="center">
+                <input type="hidden" name="pilihan{FOBID}" id="pilihan{FOBID}" value="{VISI_PILIH}" />
+                <input class="btn btn-default" type="button" name="Button" value="{Ubah}" onClick="window.location.replace('?mod=formula_resep&cmd=formula_resep_ip_act&act=viewedit&fobid={FOBID}&doc_id={DOC_ID}&{SID}');" />
+                <input class="btn btn-default" type="button" name="Button2" value="{Hapus}" onClick="if(window.confirm('{Hapus formula} ?')){window.location.replace('?mod=formula_resep&cmd=formula_resep_ip_act&act=hapus&fobid={FOBID}&{SID}');}else{return false;}" />
+            </td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+    </tbody>
+    <tfoot>
+        <tr>
+            <td height="23" colspan="5" class="paging">{PREVNEXT}</td>
+        </tr>
+    </tfoot>
+</table>
+
+<!-- END: formula_list_resep_ip.html -->

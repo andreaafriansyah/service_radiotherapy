@@ -1,0 +1,300 @@
+<!-- START: laporan_pasien_harian.html -->
+
+<script type="text/javascript">
+    function do_printxls (type) {
+        $link = "cetak.php?mod=report_noheader&cmd=laporan_pasien_harian";
+        $link += "&&room_id={VROOM_ID}";
+        $link += "&tgl1="+frm_srch.tgl1.value;
+        $link += "&hcid="+frm_srch.hcid.value;
+        $link += "&doctor_id="+frm_srch.doctor_id.value;
+        $link += "&ifirm_id="+frm_srch.ifirm_id.value;
+        $link += "&diagnosa_awal="+frm_srch.diagnosa_awal.value;
+
+        if (type == 1) {
+            $link += "&is_excel=yes";
+            window.location.replace($link);
+        } else {
+            $link += "&is_print=yes";
+            popFullScreen($link);
+        };
+    }
+</script>
+
+    <form name="frm_srch" method="POST" action="?mod=laporan_pasien_harian&room_id={VROOM_ID}&{SID}" class="forms">
+        <header>{SENSUS_HARIAN_PASIEN}</header>
+        <div class="padding-10 form-bg">
+            <fieldset class="fot">
+                <div>
+                    <label class="float-fix">{Tanggal}</label>
+                    <input type="text" class="float" style="width: 80%;" name="tgl1" id="tgl1" value="{tgl1}" readonly="" />
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+                </div>
+            </fieldset>
+            <fieldset class="fot">
+                <div>
+                    <label>{Kelas}</label>
+                    {CLASS}
+                </div>
+            </fieldset>
+            <fieldset class="fot">
+                <div>
+                    <label>{DOC}</label>
+                    {CBDOC}
+                </div>
+            </fieldset>
+            <fieldset class="fot">
+                <div>
+                    <label>{FIRM}</label>
+                    {CBFIRM}
+                </div>
+            </fieldset>
+            <fieldset class="fot">
+                <div>
+                    <label>{DIAG_AWAL}</label>
+                    <input type="text" name="diagnosa_awal" id="diagnosa_awal" value="{VDIAG_AWAL}"/>
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <div class="left">
+                <input type="button" class="btn btn-default" name="xls" id="xls" value="{{Export ke Excel}}" onclick="do_printxls(1);" />&nbsp;
+                <input type="button" class="btn btn-default" name="print" id="print" value="{{Cetak}}" onclick="do_printxls();" />
+            </div>
+            <input type="submit" class="btn btn-primary" name="view" id="view" value="{{Lihat}}" />&nbsp;
+        </footer>
+    </form>
+
+    <table width="100%" class="typ2">
+        <tr>
+            <td valign="top">
+                <table width="100%" class="typ1">
+                    <div class="header">{Pasien_Masuk_rawat_Dari_TPP_Rawat_INAP}</div>
+                    <thead>
+                        <tr align="center">
+                            <th width="7%" rowspan="2">{No_Urut}</th>
+                            <th width="25%" rowspan="2">{NAMA_PASIEN}</th>
+                            <th colspan="2">{NOMOR}</th>
+                            <th width="14%" rowspan="2">{JAMINAN}</th>
+                            <th rowspan="2">{DOKTER}</th>
+                            <th width="19%" rowspan="2">{DIAGNOSIS}</th>
+                            <th rowspan="2">{TGL_MSK_RUANGAN}</th>
+                        </tr>
+                        <tr align="center">
+                            <th width="13%">RM/K</th>
+                            <th width="9%">{KMR/KLS}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- BEGIN DYNAMIC BLOCK: row1 -->
+                        <tr>
+                            <td align="center">{VNO1}</td>
+                            <td>{VNMPASIEN1}</td>
+                            <td align="center">{VRM1}</td>
+                            <td align="center">{VRC1}</td>
+                            <td>{VJAMINAN1}</td>
+                            <td>{VDOK1}</td>
+                            <td>{VDIAG1}</td>
+                            <td align="center">{VTGL_MSK1}</td>
+                        </tr>
+                        <!-- END DYNAMIC BLOCK: row1 -->
+                    </tbody>
+                    <tfoot>
+                        <tr><td colspan="8"></td></tr>
+                    </tfoot>
+                </table>
+            </td>
+            <td width="50%" valign="top">
+                <table width="100%" class="typ1">
+                    <div class="header">{Pasien_Keluar_Rawat}</div>
+                    <thead>
+                        <tr align="center">
+                            <th width="7%" rowspan="2">{No_Urut}</th>
+                            <th width="19%" rowspan="2">{Nama_Pasien}</th>
+                            <th colspan="2">{Nomor}</th>
+                            <th width="12%" rowspan="2">{JAMINAN}</th>
+                            <th width="16%" rowspan="2">{DOKTER}</th>
+                            <th width="15%" rowspan="2">{DIAGNOSIS}</th>
+                            <th width="13%" rowspan="2">{TGL_MSK_RUANGAN}</th>
+                            <th width="8%" rowspan="2">{LAMA_RWT}</th>
+                        </tr>
+                        <tr align="center">
+                            <th width="11%">RM/K</th>
+                            <th width="6%">KMR/KLS</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- BEGIN DYNAMIC BLOCK: row2 -->
+                        <tr>
+                            <td align="center">{VNO2}</td>
+                            <td>{VNMPASIEN2}</td>
+                            <td align="center">{VRM2}</td>
+                            <td align="center">{VRC2}</td>
+                            <td>{VJAMINAN2}</td>
+                            <td>{VDOK2}</td>
+                            <td>{VDIAG2}</td>
+                            <td align="center">{VTGL_MSK2}</td>
+                            <td align="center">{VLM_RAWAT2}</td>
+                        </tr>
+                        <!-- END DYNAMIC BLOCK: row2 -->
+                    </tbody>
+                    <tfoot>
+        	           <tr><td colspan="9"></td></tr>
+                    </tfoot>
+                </table>
+            </td>
+        </tr>
+        <tr>
+            <td valign="top">
+                <table width="100%" class="typ1">
+                    <div class="header">{Pasien_Pindahan_Dari_Instansi/Ruangan_Lain}</div>
+                    <thead>
+                        <tr align="center">
+                            <th width="7%" rowspan="2">{No_Urut}</th>
+                            <th width="25%" rowspan="2">{NAMA_PASIEN}ss</th>
+                            <th colspan="2">{NOMOR}</th>
+                            <th width="14%" rowspan="2">{JAMINAN}</th>
+                            <th width="19%" rowspan="2">{DIAGNOSIS}</th>
+                            <th width="13%" rowspan="2">{DARI}</th>
+                        </tr>
+                        <tr align="center">
+                            <th width="9%">RM/K</th>
+                            <th width="13%">{KMR/KLS}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- BEGIN DYNAMIC BLOCK: row3 -->
+                        <tr>
+                            <td align="center">{VNO3}</td>
+                            <td>{VNMPASIEN3}</td>
+                            <td>{VRM3}</td>
+                            <td>{VRC3}</td>
+                            <td>{VJAMINAN3}</td>
+                            <td>{VDIAG3}</td>
+                            <td>{VDARI3}</td>
+                        </tr>
+                        <!-- END DYNAMIC BLOCK: row3 -->
+                    </tbody>
+                    <tfoot>
+        	           <tr><td colspan="7"></td></tr>
+                    </tfoot>
+                </table>
+            </td>
+            <td valign="top">
+                <table width="100%" class="typ1">
+                    <div class="header">{Pasien_Pindahkan_ke_instalasi/ruangan_lain}</div>
+                    <thead>
+                        <tr align="center">
+                            <th width="7%" rowspan="2">{No_Urut}</th>
+                            <th width="25%" rowspan="2">{NAMA_PASIEN}</th>
+                            <th colspan="2">{NOMOR}</th>
+                            <th width="14%" rowspan="2">{JAMINAN}</th>
+                            <th width="19%" rowspan="2">{DIAGNOSIS}</th>
+                            <th width="13%" rowspan="2">{KE}</th>
+                        </tr>
+                        <tr align="center">
+                            <th width="9%">RM/K</th>
+                            <th width="13%">{KMR/KLS}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- BEGIN DYNAMIC BLOCK: row4 -->
+                        <tr> 
+                            <td align="center">{VNO4}</td>
+                            <td>{VNMPASIEN4}</td>
+                            <td>{VRM4}</td>
+                            <td>{VRC4}</td>
+                            <td>{VJAMINAN4}</td>
+                            <td>{VDIAG4}</td>
+                            <td>{VKE4}</td>
+                        </tr>
+                        <!-- END DYNAMIC BLOCK: row4 -->
+                    </tbody>
+                    <tfoot>
+                        <tr><td colspan="7"></td></tr>
+                    </tfoot>
+                </table>
+            </td>
+        </tr>
+        <tr>
+            <td valign="top">
+                <table width="100%" class="typ1">
+                    <div class="header">{Pasien_Meninggal}</div>
+                    <thead>
+                        <tr align="center">
+                            <th width="7%" rowspan="2">{No_Urut}</th>
+                            <th width="19%" rowspan="2">{Nama_Pasien}</th>
+                            <th width="13%" rowspan="2">No RM/K</th>
+                            <th width="13%" rowspan="2">{JAMINAN}</th>
+                            <th width="17%" rowspan="2">{DIAGNOSIS}</th>
+                            <th width="13%" rowspan="2">{TGL_MSK_RUANG}</th>
+                            <th colspan="2">{LAMA_RAWAT}</th>
+                            <th width="11%" rowspan="2">{DOKTER}</th>
+                        </tr>
+                        <tr> 
+                            <th width="10%" align="center">&lt;48{Jam}</th>
+                            <th width="12%" align="center">&gt;48{Jam}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- BEGIN DYNAMIC BLOCK: row5 -->
+                        <tr>
+                            <td align="center">>{VNO5}</td>
+                            <td>{VNMPASIEN5}</td>
+                            <td align="center">{VRM5}</td>
+                            <td>{VJAMINAN5}</td>
+                            <td>{VDIAG5}</td>
+                            <td align="center">{VTGL_MSK5}</td>
+                            <td align="right">{VLM_RAWAT_A5}</td>
+                            <td align="right">{VLM_RAWAT_B5}</td>
+                            <td>{VDOK5}</td>
+                        </tr>
+                        <!-- END DYNAMIC BLOCK: row5 -->
+                    </tbody>
+                    <tfoot>
+                        <tr><td colspan="9"></td></tr>
+                    </tfoot>
+                </table>
+            </td>
+            <td valign="top">
+                <table width="100%" class="typ1">
+                    <div class="header">{Total_dan_kapasitas}</div>
+                    <thead>
+                        <tr>
+                            <th width="12%" rowspan="2">&nbsp;</th>
+                            <th width="24%" colspan="2">{PASIEN}</th>
+                            <th width="24%" colspan="2">{TRANSFER}</th>
+                            <th width="12%" rowspan="2">{MENINGGAL}</th>
+                            <th width="24%" colspan="2">{TEMPAT_TIDUR}</th>
+                        </tr>
+                        <tr>
+                            <th width="12%">{PASIEN_MASUK}</th>
+                            <th width="12%">{PASIEN_KELUAR}</th>
+                            <th width="12%">{TRANSFER_MASUK}</th>
+                            <th width="12%">{TRANSFER_KELUAR}</th>
+                            <th width="12%">{KAPASITAS}</th>
+                            <th width="12%">{TERSEDIA}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr> 
+                            <td>{Total}</td>
+                            <td>{VPASIEN_MASUK}</td>
+                            <td>{VPASIEN_KELUAR}</td>
+                            <td>{VTRANSFER_MASUK}</td>
+                            <td>{VTRANSFER_KELUAR}</td>
+                            <td>{VMENINGGAL}</td>
+                            <td>{VKAPASITAS}</td>
+                            <td>{VTERSEDIA}</td>
+                        </tr>
+                    </tbody>
+                    <tfoot>
+                        <tr><td colspan="8"></td></tr>
+                    </tfoot>
+                </table>
+            </td>
+        </tr>
+    </table>
+
+</div>
+
+<!-- END: laporan_pasien_harian.html -->

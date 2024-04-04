@@ -1,0 +1,66 @@
+<!-- Start cost_center.html -->
+<div class="general-container">
+
+
+	<form method="post" name="frm" id="frm" action="?mod=keuangan_cmd&cmd=cost_center_setup" class="forms">
+		<header>Profit / Cost Center</header>
+		<div class="padding-10 form-bg">
+			<fieldset class="thd">
+				<div>
+					<label>Code</label>
+					<input type="text" id="dcccode" name="dcccode" value="{sdcccode}" />
+				</div>
+			</fieldset>
+			<fieldset class="thd">
+				<div>
+					<label>Name</label>
+					<input type="text" id="dccname" name="dccname" value="{sdccname}" />
+				</div>
+			</fieldset>
+			<fieldset class="thd">
+				<div>
+					<label>Type</label>
+					<select name="tipe" id="tipe">
+						<option {sel0}>All</option>
+						<option value="1" {sel1}>Profit Center</option>
+						<option value="2" {sel2}>Cost Center</option>
+					</select>
+				</div>
+			</fieldset>
+		</div>
+		<footer>
+			<div class="left"><input class="btn btn-default" type="button" class="buttons" value="Add New Profit / Cost Center" onClick="window.location.replace('?mod=keuangan_cmd&cmd=cost_center_setup_edit&mode=add&{SID}')"></div>
+			<input class="btn btn-primary" type="submit" value="Search" />
+		</footer>
+	</form>
+
+	<TABLE width="100%" class="typ1 strp">
+		<thead> 
+		<tr>
+		<TH>No.</TH>
+		<TH align=left> CODE </TH>
+		<TH align=left> COST CENTER </TH>
+		<TH align=left> Type </TH>
+		<TH align=left> &nbsp; </TH>
+		<tr>
+		</thead>
+		<tbody>
+		<!-- BEGIN DYNAMIC BLOCK: row -->
+		<TR>
+		<TD> &nbsp; {NO}</TD>	
+		<TD>{CODE}</TD>
+		<TD>{COST_CENTER}</TD>
+		<TD>{vtipe}</TD>
+		<TD align='right'> {ACTION} </TD>
+		</TR>
+		<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+		<tfoot>
+			<tr>
+				<td colspan="5" class="paging">{PREVNEXT}</td>
+			</tr>
+		</tfoot>
+	</TABLE>
+
+</div>
+<!-- End cost_center.html -->

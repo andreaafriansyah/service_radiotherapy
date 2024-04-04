@@ -1,0 +1,20 @@
+<?xml version="1.0"?>
+<layout>
+
+<left>
+<!--part type="graphical" name="mobile" sub="top_script" /-->
+</left>
+
+<top>
+<part type="graphical" name="user" sub="auth" />
+<part type="graphical" name="mobile" sub="public_header" />
+</top>
+
+<mid>
+<!--part type="graphical" name="mobile" sub="public_content" /-->      
+</mid>
+
+<low>
+<!--part type="graphical" name="mobile" sub="public_footer" /-->
+</low>
+</layout>

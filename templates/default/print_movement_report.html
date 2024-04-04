@@ -1,0 +1,105 @@
+<!-- start print_movement_report.html-->
+<script type="text/javascript">
+function printPage() 
+{ 	
+	document.getElementById('divButtons').style.display='none'; 
+	window.print();
+    document.getElementById('divButtons').style.display='';
+	return false;
+} 
+
+</script>
+
+
+<div class="print">
+<div class="print_function" id="divButtons">        
+    <input type="button" value="Print" onclick="printPage();" />
+    <input type="button" value="Close" onclick="JavaScript:window.close();" /> 
+</div>
+
+<table width="95%">
+		<tr>
+    <td>
+    <h1>
+    <div>
+    	{GUDANG}
+    	<span style="font-style: normal; font-size: 12pt; display: block; padding: 4pt;">{NAMAOBAT}</span>
+    </div>
+	{MOVEMENT}
+    <span>{Tanggal} : {VTGL}</span>
+</h1>
+    </td>
+    </tr>
+  
+    <tr>
+    	<td><table width="100%" id="mainTable" >
+  <thead align="center">  
+       <tr> 
+        <th rowspan="2" style="width:2cm">{MOVEDATE}</th>  
+      
+        <th rowspan="2"style="width:2cm">{REFNO}</th>
+        <th rowspan="2"style="width:5cm">{TRANSTYPE}</th>
+        <!--<th>{BATCH}</th>-->
+        <th rowspan="2"style="width:2cm">{EXPDATE}</th>
+        <th rowspan="2" style="width:2cm">Batch Number</th>
+        <th rowspan="2"style="width:2cm">{UOM}</th>
+        <th rowspan="2"style="width:2cm">{WACOST}</th>
+        <th colspan="2"style="width:6cm">LOCATION</th>
+        <th colspan="4">QUANTITY / AMOUNT</th>
+        <th colspan="2">BALANCE</th>      
+      </tr>
+      <tr>
+        <th style="width:3cm">{FROM}</th>
+        <th style="width:3cm">{TO}</th>
+        <th style="width:1cm">{OUT}</th>
+        <th style="width:2cm">{AMOUNT OUT}</th>
+        <th style="width:2cm">{IN}</th>   
+        <th style="width:2cm">{AMOUNT IN}</th>
+        <th style="width:2cm">{QTY}</th>
+        <th style="width:2cm">{AMOUNT}</th>
+      </tr>
+  </thead>
+  <tbody>
+<!-- BEGIN DYNAMIC BLOCK: row -->
+  {JUMLAH}    
+  {JUDUL}
+  {JQTY}  
+  <tr> 
+    <td>{VMOVEDATE}</td>     
+    
+    <td>{VREFNO}</td>
+    <td>{VTRANSTYPE}</td>
+    <!--<td align="center">{VBATCH}</td>-->
+    <td>&nbsp;{VEXPDATE}</td>
+    <td>{VBATCH}</td>
+    <td>&nbsp;{VUOM}</td>
+    <td>&nbsp;{VWACOST}</td>
+    <td>{VFROM}</td>
+    <td>{VTO}</td>
+    <td align="right">{VOUT}</td> 
+    <td align="right">{VAMOUNT_OUT}</td>
+    <td align="right">{VIN}</td> 
+    <td align="right">{VAMOUNT_IN}</td>
+    <td align="right">{VQTY}</td> 
+    <td align="right">{VAMOUNT}</td>  
+  </tr>
+<!-- END DYNAMIC BLOCK: row -->
+</tbody>
+</table></td>
+    </tr>
+    </table>
+        
+        
+<table width="100%" class="cleared">
+	<tr>
+		<td width="30%" align="center" style="vertical-align: bottom;">&nbsp;</td>
+		<td width="40%"></td>
+		<td width="30%" align="center" style="vertical-align: bottom;">
+             {KOTA}, {TANGGAL_LENGKAP}
+             <br /><br /><br /><br /><br /><br /><br /><br />
+            (<u> {NAME} </u>)
+        </td>
+    </tr>
+</table>
+</div>
+<!-- end print_penerimaan.html -->

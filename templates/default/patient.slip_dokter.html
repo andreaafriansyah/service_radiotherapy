@@ -1,0 +1,101 @@
+<!-- start: patient.slip_dokter -->
+<style>
+  body { font-size: 1em; }
+  h1 { font-size: 1em!important; padding-bottom: 10px; }
+  table { margin:  0; padding:  0; }
+  .print { margin-top: 0; padding-top: 0; }
+  .print td { padding: 0!important; }
+  .print td div.dot { border-bottom:1px dotted #000; height:20px; }
+  .slipfoot { font-size: .7em; font-family:  Arial; padding: 10px 0; }
+  .slipfoot span { display: block; }
+  .sign { padding-top: 60px; font-family:  Arial; font-size: .8em; text-align: center; }
+</style>
+<div class="print_function" id="divButtons" style="{VIEW_ONLY}">
+  <form name="frmprint" id="frmprint" method="post" action="?mod=print_slip_dokter&pid={PID}&regpid={REGPID}&print=yes&{SID}">        
+    <input name="Submit" type="submit" value="Print">
+    <input type="button" value="Close" onClick="JavaScript:window.close();"><input name="id_show" id="id_show" type="hidden" value="n" />
+  </form> 
+</div>
+
+<div class="print" style="width: 7cm;">
+  <h1 style="text-align: center;">SLIP JASA DOKTER</h1>
+  <table width="100%" style="font-family: Calibri!important;">
+    <tr>
+      <td width="30%">No Antrian</td>
+      <td>: {VNO_URUT}</td>
+    </tr>
+    <tr>
+      <td width="30%">Bagian/ poli</td>
+      <td>: {VNM_PEMINJAM}</td>
+    </tr>    
+    <tr>
+      <td width="30%">Nomor RM</td>
+      <td>: {VNO_MEDICAL_REC}</td>
+    </tr>    
+    <tr>
+      <td width="30%">Nama Pasien</td>
+      <td>: {VNM_PASIEN}</td>
+    </tr>    
+    <tr>
+      <td width="30%">Nama Dokter</td>
+      <td>: {VDOKTER}{VDOKTER_TITLE2}</td>
+    </tr>   
+    <tr>
+      <td width="30%">Penjamin</td>
+      <td>: {VNO_perusahaan}</td>
+    </tr>
+     <tr>
+      <td width="30%">Tanggal</td>
+      <td>: {VTERTANGGAL}&nbsp; &nbsp; &nbsp;  </td>
+    </tr>    
+    <tr>
+      <td width="30%">No. Registrasi</td>
+      <td>: {VNO_REG}</td>
+    </tr>
+    <tr>
+      <td width="30%">Rincian</td>
+      <td>:</td>
+    </tr>
+    <!-- BEGIN DYNAMIC BLOCK: list_rinci -->
+    <tr>
+      <td width="30%">&nbsp;&nbsp;{VRINCI}</td>
+      <td>: {VAMOUNT}</td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: list_rinci -->
+  </table>
+
+  <table width="100%">
+    <tr>
+      <td><div class="dot"></div></td>
+    </tr>
+    <tr>
+      <td><div class="dot"></div></td>
+    </tr>
+    <tr>
+      <td><div class="dot"></div></td>
+    </tr>
+    <tr>
+      <td><div class="dot"></div></td>
+    </tr>
+    <tr>
+      <td><div class="dot"></div></td>
+    </tr>
+    <tr>
+      <td><div class="dot"></div></td>
+    </tr>
+  </table>
+
+  <div class="slipfoot">
+    <span>Petugas : {VPETUGAS}</span>
+    <span>Dicetak : {NOW}</span>
+  </div>
+
+  <div class="sign"><strong><u>( {VDOKTER}{VDOKTER_TITLE2} )</u></strong></div>
+
+</div>
+
+
+<script type="text/javascript">
+{SCRIPT}
+</script>
+<!-- end: patient.slip_dokter -->

@@ -1,0 +1,91 @@
+<!-- START : bpjs/change_no_antrian.html -->
+<style>
+span {
+	padding:0px !important;
+	margin:0px;
+}
+</style>
+<div class="general-container">
+<form name="fgudang" id="fgudang" method="post" action="" class="forms"> 
+	<header>Perubahan Nomor Antrian Pendaftaran</header>
+	<div class="padding-10 form-bg">
+		<fieldset class="thd">
+			<div>
+				<label>Nama Pasien</label>
+				<span><strong>{VNAMA_PASIEN}</strong></span>
+			</div>
+		</fieldset>
+		<fieldset class="thd">
+                        <div>
+                                <label>No. RM</label>
+                                <span><strong>{VNO_RM}</strong></span>
+                        </div>
+                </fieldset>
+                <fieldset class="thd">
+                        <div>
+                                <label>No. reg</label>
+                                <span><strong>{VNO_REG}</strong></span>
+                        </div>
+                </fieldset>
+		<fieldset class="thd">
+                        <div>
+                                <label>Poli</label>
+                                <span><strong>{VPOLI}</strong></span>
+                        </div>
+                </fieldset>
+                <fieldset class="thd">
+                        <div>
+                                <label>No. Antrian Poli</label>
+                                <span><strong>{VANTRIAN_POLI}</strong></span>
+                        </div>
+                </fieldset>
+                <fieldset class="thd">
+                        <div>
+                                <label>No. Antrian Pendaftaran (Asal)</label>
+                                <span><strong>{VANTRIAN_ASAL}</strong></span>
+                        </div>
+                </fieldset>
+		<fieldset class="thd">
+                        <div>
+                                <label>No. Antrian Pendaftaran (Baru)</label>
+				<input type="text" name="no_antrian_pendaftaran" id="no_antrian_pendaftaran" onChange="chAnt();" style="width:60px;" value="{VANTRIAN}" />     
+                        </div>
+                </fieldset>
+	</div>
+	<footer>
+		<input type="button" class="btn btn-primary" value="Simpan" onClick="saveData();" />
+	</footer>
+</form>
+</div>
+<script type="text/javascript">
+function chAnt(){
+        var no_antrian_pendaftaran = ($("#no_antrian_pendaftaran").val()).trim();
+	var regpid = '{VREGPID}';
+        //if(!($("#is_tanpa_antrian").is(":checked"))){
+                if(no_antrian_pendaftaran.trim() != '' && no_antrian_pendaftaran.trim() != '-'){
+                        $.ajax({
+                                url             : '?mod=webservice_jkn_v2&cmd=cek_noantrian&from=ajax',
+                                data            : {no_antrian_pendaftaran:no_antrian_pendaftaran,regpid:regpid},
+                                success         : function(d){
+                                        var h = JSON.parse(d);
+                                        if(h.code != '200'){
+                                                alert(h.message);
+                                                $("#no_antrian_pendaftaran").val('');
+                                        }
+                                }
+                        });
+                }
+        //}
+}
+
+function saveData(){
+	var no_antrian_pendaftaran = $("#no_antrian_pendaftaran").val();
+	if(no_antrian_pendaftaran.trim() == ''){
+		alert("Nomor antrian pendaftaran tidak boleh kosong !");
+		return false;
+	}
+
+	window.location.replace('index.php?mod=webservice_jkn_v2&cmd=change_no_antrian&act=yes&regpid={VREGPID}&no_antrian_pendaftaran='+no_antrian_pendaftaran);
+}
+</script>
+<!-- END : bpjs/change_no_antrian.html -->

@@ -1,0 +1,54 @@
+<!-- start kalkulator_lab -->
+<h1>{TITLE}</h1>
+<form action="?" method="get" style="width:550px" class="centered">
+<input type="hidden" name="mod" value="{mod}"/>
+<input type="hidden" name="cmd" value="list_depan"/>
+<table width="100%">
+<tr>
+	<td width="130px" class="label">{GROUP}</td>
+    <td>
+        {VGROUP}
+    </td>
+	<td width="70" class="label">{CLASS}</td>
+    <td>
+        {VCLASS}
+    </td>
+</tr>
+</table>
+</form>
+
+<div class="listing">
+<table width="100%">
+	<thead>
+	<tr> 
+      <th width="10%" align="center">{NO}</th>
+   	  <th width="8%" align="center">{KODE}</th>
+   	  <th align="center">{NAMA_PARAM}</th>	    	
+   	  <th align="center">{HARGA}</th>
+      <th align="center">{FUNGSI}</th>
+	</tr>
+    </thead>
+    <tbody>
+	<!-- BEGIN DYNAMIC BLOCK: row -->
+	<tr>	
+      <td>{VNO}</td>
+      <td>{VKODE}</td>
+      <td>{VNAMA_PARAM}</td>
+      <td align="right">{VHARGA}</td>
+      <td align="center">{VFUNGSI}</td>
+	</tr>
+	<!-- END DYNAMIC BLOCK: row -->	
+    </tbody>
+    <tfoot>
+    	<tr>
+<td colspan='9' style="{VDISPLAY}" class="label">{TAM} 
+: {TAMV}&nbsp;
+<input type="button"  value="{Tambah}" onclick="if ((!checkBlank(addform.ltpid))) return false;if (confirm('{Tambah_Paramerer_Baru} ?')) window.location.replace('?mod=laboratory_act_edit_para&act=add&lpid='+document.addform.cmblpid.options[document.addform.cmblpid.selectedIndex].value+'&locid={VLOCID}&{SID}');" />
+			</td>
+        </tr>
+    </tfoot>
+</table>
+    <input type="button" name="reset" value="{RESET}" onClick="window.location.replace('');return false;">
+</div>
+
+<!-- end kalkulator_lab -->

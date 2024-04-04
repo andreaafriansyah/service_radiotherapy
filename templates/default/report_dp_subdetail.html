@@ -1,0 +1,70 @@
+<!-- start report_dp_subdetail.html -->
+<div class="popwrap">
+
+	<div class="popheader clear">
+		<div class="header">
+			<div class="search-toggle" style="float: right;">
+				{VNO_RM}
+			</div>
+			{TITLE}
+		</div>
+	</div>
+
+	<div class="popcontent">
+		<table width="100%" class="typ1 strp">
+			  <thead> 
+			  <tr>
+				<th align="center" width="10%">{NO.KW}</th>
+				<th align="center" width="25%">{TGL_UM}</th>
+				<th align="center" width="15%">{JML_UANG}</th>
+				<!--<th align="center" width="15%">{TGL_BYR}</th>-->
+				<th align="center" width="15%">{JML_BACK}</th> 
+				<th align="center" width="15%">{JML_BYR}</th>
+			  </tr>
+			  </thead>
+			  <tbody>
+			  <!-- BEGIN DYNAMIC BLOCK: row -->
+			  <tr>
+					<td>{VNO_KW}</td>
+					<td>{VTGL_UM}</td>
+					<td align="right">{VJML_UANG}</td>
+					<!--<td>{VTGL_BYR}</td>-->
+					<td align="right">{VJML_BACK}</td> 
+					<td align="right">{VJML_BYR}</td>
+			  </tr>
+			  <!-- END DYNAMIC BLOCK: row -->
+			  </tbody>
+			  <tr>
+					<td colspan="2" align="center"  class="label"><strong>{TOTALUM}</strong></td>
+					<td align="right"  class="label"><strong>{VTOTAL_UM}</strong></td>
+					<td align="right" class="label">&nbsp;</td> 
+					<td align="right" class="label">&nbsp;</td> 
+				</tr>
+				<tr>
+					<td colspan="2" align="center" class="label"><strong>{TOTAL_BACK}</strong></td>
+					<td align="right" class="label">&nbsp;</td>
+					<td align="right"  class="label"><strong>{VTOTAL_BACK}</strong></td>
+					<td align="right"  class="label">&nbsp;</td>
+				</tr>
+				<tr>
+					<td colspan="2" align="center" class="label"><strong>{TOTALBYR}</strong></td>
+					<td align="right" class="label">&nbsp;</td>
+					<td align="right" class="label">&nbsp;</td>
+					<td align="right"  class="label"><strong>{VTOTAL_BYR}</strong></td>
+				</tr>
+				<tr>
+					<td colspan="2" align="center" class="label"><strong>{SISA}</strong></td>
+					<td align="right" colspan="3" class="label"><strong>{VTOTALSISA}</strong></td> 
+				</tr>
+				<tfoot>
+			  </tfoot>
+		</table>
+		
+	</div>
+
+	<div class="popfooter">
+		<input type="button" name="close" value="{TUTUP}" class="btn btn-primary" onclick="window.close();">
+	</div>
+
+</div>
+<!-- report_dp_subdetail.html -->

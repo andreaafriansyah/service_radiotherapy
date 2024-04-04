@@ -1,0 +1,32 @@
+<!-- START cu_it_check_double.html -->
+<style type="text/css">
+<!--
+.style1 {
+	color: #FF0000;
+	font-weight: bold;
+}
+-->
+</style>
+ 
+<br><br>
+<table width="100%"    >
+
+  <tr><thead>
+    <td >{MONTH}</td>
+    <td >{YEAR}</td>
+    <td >{TYPE}</td>
+    <td >{UPLOAD}</td>
+  </tr><thead>
+  
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+    <td>{VMONTH}</td>
+    <td>{VYEAR}</td>
+    <td>{VTYPE}</td>
+    <td>{VUPLOAD}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+</table><br>
+<input type="button" name="Button" value="Teruskan"  onClick="window.opener.chkform_addform();window.close();">
+<input type="button" name="Button" value="Batalkan"  onClick="window.close();">
+<!-- END cu_it_check_double.html -->

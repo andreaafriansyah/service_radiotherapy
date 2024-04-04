@@ -1,0 +1,111 @@
+<!-- start report_outstand_bill_new.html -->
+<h1>{OUTSTANDING BILL REPORT}</h1>
+<FORM METHOD="POST" action="" name="login_form" style="width: 700px;" class="centered">
+  <table width="100%">
+    <tr> 
+      <td width="17%" valign="middle" class="label"><p>{PERIODA}</p>      </td>
+      <!--<td width="28%" valign="middle">
+	  <input type="text" readonly="" value="{STGL}" name="stanggal_bill" size="12">
+		<img width="16" onclick="return showCalendar('stanggal_bill', 'dd-mm-y')" src="images/date_picker.gif">
+	  </td>
+      <td width="5%" valign="middle" class="label">s/d</td>-->
+      <td width="33%" valign="middle" colspan="3"> 
+	  <input type="text" readonly="" value="{ETGL}" name="etanggal_bill" size="12">
+		<img width="16" onclick="return showCalendar('etanggal_bill', 'dd-mm-y')" src="images/date_picker.gif"></td>
+		
+		<td width="17%" valign="middle" class="label">MRN</td>
+      <td width="33%" colspan="3" valign="middle"><input  size="14" type="text" name="mrn" value="{MRN_SEARCH}" />
+      <input type="hidden" name="show_now" value="{SHOW}" /></td>
+    </tr>
+    <tr>
+      <td valign="middle" class="label">Jenis</td>
+      <td colspan="3" valign="middle"><select name="is_inp" >
+        <option value="">ALL</option>
+        <option value="f" {SELECT_F}>{OUTPATIENT}</option>
+        <option value="t" {SELECT_T}>{INPATIENT}</option>
+      </select></td>
+	  
+	  <td valign="middle" class="label">{PENJAMIN}</td>
+	  <td valign="middle" >
+		<input type="radio" name="penjamin" id="penjamin" value="yes" {check_yes}/> {ya}
+		&nbsp;&nbsp;
+		<input type="radio" name="penjamin" id="penjamin" value="no" {check_no}/> {tidak}
+	  </td>
+    </tr>
+    <!--tr>
+      <td valign="middle" class="label">MRN</td>
+      <td colspan="3" valign="middle"><input  size="14" type="text" name="mrn" value="{MRN_SEARCH}" />
+      <input type="hidden" name="show_now" value="{SHOW}" /></td>
+    </tr-->
+    <!--tr>
+      <td valign="middle" class="label">&nbsp;</td>
+      <td colspan="3" valign="middle">
+	  
+	  <input name="login_button" type="submit"  value=" {Tampil} " onclick="document.login_form.login_button.disabled=true;document.login_form.login_button.bgcolor='#ABB4CC';document.login_form.login_button.value='PLEASE WAIT ....';document.login_form.show_now.value='yes';document.login_form.submit();" />
+	  
+	  
+	  
+	  </td>
+    </tr-->
+  </table>
+  <input type="submit" onclick="document.login_form.login_button.disabled=true;document.login_form.login_button.bgcolor='#ABB4CC';document.login_form.login_button.value='PLEASE WAIT ....';document.login_form.show_now.value='yes';document.login_form.submit();" value=" Tampil " name="login_button">
+</FORM>
+<div class="listing">
+<table width="100%">
+  <tr>
+    <th width="7%" rowspan="2">{NO}</th>
+    <th rowspan="2"  >{MRN}</th>
+    <th  rowspan="2" >{NAME}</th>
+    <th  rowspan="2" > {NOREG}</th>
+    <th  rowspan="2" >{ADM DATE}</th>
+    <th  rowspan="2" >AGE</th>
+    <th  rowspan="2">{WARD}</th>
+    <th  rowspan="2">{TOTAL_AMOUNT} </th>
+	<th  rowspan="2" >{TOTAL_PAYMENT} </th>
+    <th  rowspan="2">{TOTAL}</th>
+    <th colspan="5">Aging Period (in days)</th>
+    <th  rowspan="2">Notes</th>
+  </tr>
+  <tr>
+	<th align="center" >&lt;=0</th>
+	<th align="center" >0-15</th>
+	<th align="center" >16-30</th>
+	<th align="center" >31-60</th>
+	<th align="center" >&gt;60</th>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr {class_red}>
+  	<td>{VNO}</td>
+    <td>{VPID}</td>
+    <td>{VNAME}</td>
+    <td><span ><!-- <a href="#" Onclick="NewWindow('?mod=kasir_lihat_tagihan&pid={VPID}&regpid={VREGPID}&bpid={VBPID}','Patient Billing',700,800,'yes');return false;"><img src="images/icon/rp.gif" width="16"  align="absmiddle" /></a>--> {VNOREG}</span></td>
+    <td>{VADM DATE}</td>
+    <td align="center">{VAGE}</td>
+    <td>{VWARD}</td>
+    <td align="right">{VTOTAL_AMOUNT} </td>
+	<td align="right">{VTOTAL_PAYMENT} </td>
+    <td align="right">{TOTAL}</td>
+	<td align="right" nowrap>{up0}</td>
+	<td align="right" nowrap>{up1}</td>
+	<td align="right" nowrap>{up2}</td>
+	<td align="right" nowrap>{up3}</td>
+	<td align="right" nowrap>{up4}</td>
+	<td>
+		<a href="#" Onclick="NewWindow('?mod=report_unbill_notes&cmd=change_ots_notes&bpid={VBPID}&patient={VNAME}&no_reg={VNOREG}&check_out={VADM DATE}&bill_amount={TOTAL}&baris={VBARIS}','Changes Bill Notes',500,310,'yes');return false;">
+			<img src="images/edit_modify.gif" />
+		</a>
+		{VNOTES}
+	</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  <tfoot>
+  <tr>
+    <td colspan="7" align="right">{TOTAL}</td>
+    <td align="right">{VTOTAL}</td>
+	<td colspan="8" > &nbsp; </td>
+  </tr>
+  </tfoot>
+</table>
+{SAVE_TO_EXCEL}
+</div>
+<!-- end report_outstand_bill_new.html -->

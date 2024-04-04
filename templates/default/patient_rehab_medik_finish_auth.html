@@ -1,0 +1,44 @@
+<!-- start patient_discharge_auth --> 
+<script language="javascript">
+function select_ubah()
+{
+  return true;
+}
+
+</script>
+
+<div class="general-container">
+	<form action="?mod=rehab_medik_nomenu&cmd=act_finish_dev&pid={PID}&regpid={REGPID}&jmid={JMID}&unfinish={UNFINISH}" method="post" enctype="multipart/form-data" name="frmq" id="frmq" class="forms">
+		<header>{TITLE}</header>
+
+		<div class="padding-10 form-bg">
+			<small class="text-danger">{ALERTMSG}</small>
+
+			<fieldset class="hlf" style="display:{DISP_REA}">
+				<div>
+					<label>{REASON}(Rehab Medic)</label>
+					{VREASON}
+				</div>
+			</fieldset>
+
+			<fieldset class="hlf">
+				<div>
+					<label>{ENTER}</label>
+					<input type="password" name="pass" id="pass" placeholder="Masukkan password anda">
+				</div>
+			</fieldset>
+
+			<div style="display:{VDISUNIFINISH};">
+			<div style="display:{DISP_REA}">Note: Reason only for rehab_medik discharge</div>
+			</div>
+		</div>
+
+		<footer style="display: flex;">
+			<input type="hidden" class="btn btn-primary" name="act_ref" value="{VACT_REF}"> 
+			<input type="hidden" class="btn btn-primary" name="special_id" value="{VSPECIAL_ID}">
+			<input type="submit" class="btn btn-primary" name="dologin" value="{LOGIN}">&nbsp;&nbsp;
+			<input type="button" class="btn btn-default"  name="doclose" value="{CLOSE}" onClick="window.close();return false;">
+		</footer>
+</form>
+</div>
+<!-- end patient_discharge_auth -->

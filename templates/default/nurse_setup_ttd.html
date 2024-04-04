@@ -1,0 +1,189 @@
+<!-- B: nurse_setup_plafon.html -->
+<div class="general-container">
+
+    <form class="forms" name="frm" action="?mod=nurse_pop&cmd=setup_ttd_act&empid={VEMPID}&{SID}" method="post">
+        <header>{TITLE}</header>
+        <div class="padding-10 form-bg">
+            <fieldset class="hlf">
+                <div>
+                    <label>{NAMA}</label>
+                    <span>{VNAMA}</span>
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label>Tanda Tangan</label>
+                    <span>
+                        <div id="back_img_2" style="width:200;display:{DISTTDPEN}" ></div>
+                        <input name="diagnosa_pentablet" type="hidden" id="diagnosa_pentablet" value="{diagnosa_pentablet}" />
+                        <img width="200px" height="100px" id="image_ttd_2" src="{SRC_IMAGE_TTD}" style="display:{DISTTD};"></img><br>
+                        <input type="button" class="btn btn-primary" value="ttd pentablet" onclick="ttd_pentablet(2)"></input>
+                    </span>
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <input class="btn btn-default" type="button" name="bt_cancel" value="Tutup" onclick="window.close();" />
+            <input class="btn btn-primary" type="submit" name="bt_simpan" value="Simpan" />
+        </footer>
+
+    </form> 
+
+</div>
+<script type="text/javascript">
+    $(document).ready(function() {
+        var wrapper = document.getElementById("signature-pad"),
+            clearButton = wrapper.querySelector("[data-action=clear]"),
+            eraserButton = wrapper.querySelector("[data-action=eraser]"),
+            writeButton = wrapper.querySelector("[data-action=write]"),
+            saveButton = wrapper.querySelector("[data-action=save]"),
+            canvas = wrapper.querySelector("#canvas-doc"),
+            signaturePad, signaturePad_SOAP;
+
+        // init
+        $('#btn_eraser').show();
+        $('#btn_write').hide();
+
+        var signatureSOAPImage = function(canvas, signaturePad, saveButton, clearButton, eraserButton, writeButton) {
+            function resizeCanvas () {
+                var ratio =  Math.max(window.devicePixelRatio || 1, 1);
+                canvas.width = canvas.offsetWidth * ratio;
+                canvas.height = canvas.offsetHeight * ratio;
+                canvas.getContext("2d").scale(ratio, ratio);
+            }
+
+            window.onresize = resizeCanvas;
+            resizeCanvas();
+            signaturePad = new SignaturePad(canvas);
+            signaturePad_SOAP = new SignaturePad(canvas);
+
+            clearButton.addEventListener("click", function (event) {
+                event.preventDefault();
+                signaturePad.clear();
+            });
+
+            eraserButton.addEventListener("click", function (event) {
+                event.preventDefault();
+                signaturePad.erase();
+                $('#btn_eraser').hide();
+                $('#btn_write').show();
+            });
+
+            writeButton.addEventListener("click", function (event) {
+                event.preventDefault();
+
+                signaturePad.minWidth = 0.5;
+                signaturePad.maxWidth = 2.5;
+
+                signaturePad._ctx.globalCompositeOperation = "source-over";
+                signaturePad._ctx.strokeStyle = "rgb(66, 133, 244)";
+                signaturePad._ctx.fillStyle = "rgb(66, 133, 244)";
+
+                $('#btn_eraser').show();
+                $('#btn_write').hide();
+            });
+
+            return signaturePad_SOAP;
+        };
+
+        signatureSOAPImage(canvas, signaturePad, saveButton, clearButton, eraserButton, writeButton);
+
+        $('textarea').elastic();
+        $('#btn_simpan').click(function(event) {
+            //event.preventDefault();
+            var diagnosa_soap = signaturePad_SOAP.toDataURL();
+
+            if ($('#diagnosa_pentablet').val() == "")
+                $('#diagnosa_pentablet').val(diagnosa_soap);
+        });
+      
+        var vis_pentablet = $('#is_pentablet').val();
+        var pentablet_def = '{pentablet_def}';
+        if (vis_pentablet == 't') {
+            $("#lbl_pentablet").html('With PenTablet');
+
+            if (pentablet_def == '2') {
+                $('#pentablet').attr('checked', true);
+                var wrapper = document.getElementById("signature-pad"),
+                clearButton = wrapper.querySelector("[data-action=clear]"),
+                eraserButton = wrapper.querySelector("[data-action=eraser]"),
+                saveButton = wrapper.querySelector("[data-action=save]"),
+                canvas = wrapper.querySelector("#canvas-doc"),
+                signaturePad, signaturePad_SOAP;
+
+                $('#default_soap').css("display", "none");
+                $('.def_soap').css("display", "none");
+                $('#tablet_soap_dok').css('display', '');
+
+                signatureSOAPImage(canvas, signaturePad, saveButton, clearButton, eraserButton, writeButton);
+                $('#is_pentablet').val('t');
+            } else {
+                $('#pentablet').attr('checked',false);
+                $('#default_soap').css('display','');
+                $('.def_soap').css('display','');
+                $('#tablet_soap_dok').css("display", "none");
+                $('#is_pentablet').val('f');
+            }
+        } else {
+            $("#lbl_pentablet").html('With PenTablet');
+            $('#pentablet').attr('checked', false);
+        }
+
+        $('#pentablet').change(function(){
+            var x = $('#pentablet').attr('checked') ? true : false;
+
+            if ($(this).attr("checked")) {
+                var wrapper = document.getElementById("signature-pad"),
+                    clearButton = wrapper.querySelector("[data-action=clear]"),
+                    eraserButton = wrapper.querySelector("[data-action=eraser]"),
+                    saveButton = wrapper.querySelector("[data-action=save]"),
+                    canvas = wrapper.querySelector("#canvas-doc"),
+                    signaturePad, signaturePad_SOAP;
+
+                $('#default_soap').css("display", "none");
+                $('.def_soap').css("display", "none");
+                $('#tablet_soap_dok').css('display', '');
+
+                signatureSOAPImage(canvas, signaturePad, saveButton, clearButton, eraserButton, writeButton);
+                $('#is_pentablet').val('t');
+            } else {
+                $('#default_soap').css('display', '');
+                $('.def_soap').css('display', '');
+                $('#tablet_soap_dok').css("display", "none");
+                $('#is_pentablet').val('f');
+            }
+        });
+    });
+
+    function tampil_ttd (x, y) {
+        $("#diagnosa_pentablet").val(y);
+        $("#image_ttd_"+x).css("display","");
+        $("#image_ttd_"+x).attr("src",""+y+"");
+        $("#back_img_"+x).css("display","none");
+    }
+
+    function click_perawat () {
+        $("#back_img_1").css("display","");
+        $("#image_ttd_1").css("display","none");
+    }
+
+    function PopupCenter (url, title, w, h) {
+        var dualScreenLeft = window.screenLeft != undefined ? window.screenLeft : screen.left;
+        var dualScreenTop = window.screenTop != undefined ? window.screenTop : screen.top;
+        var width = window.innerWidth ? window.innerWidth : document.documentElement.clientWidth ? document.documentElement.clientWidth : screen.width;
+        var height = window.innerHeight ? window.innerHeight : document.documentElement.clientHeight ? document.documentElement.clientHeight : screen.height;
+        var left = ((width / 2) - (w / 2)) + dualScreenLeft + 100;
+        var top = ((height / 2) - (h / 2)) + dualScreenTop + 100;
+
+        var newWindow = window.open(url, title, 'scrollbars=yes, width=' + w + ', height=' + h + ', top=' + top + ', left=' + left);
+
+        if (window.focus) {
+            newWindow.focus();
+        }
+    }
+
+    function ttd_pentablet (x) {
+        PopupCenter('?mod=ranap_pengkajian_noheader&cmd=ttd_pentablet&jenis='+x+'', 'pop', 800, 400);
+    }
+</script>
+<!-- E: nurse_setup_plafon.html -->

@@ -1,0 +1,218 @@
+<!-- START: mutu_list_kmkp_8_add.html -->
+
+<script type="text/javascript">
+	function cek_angka (e) {
+	    var ank = e.charCode ? e.charCode : e.keyCode;
+
+	    if (ank != 8 && ank != 46 && (!ank >= 37 || !ank <= 40)) {        
+	        if (ank < 48 || ank > 57) 
+	            return false;
+	    }
+	}
+
+	function doAdmit () {
+		var tblList		= document.getElementById("tbl_pasien");
+        var tblBody		= tblList.tBodies[0];
+        var pid			= document.getElementsByName('pid[]');
+        var diagnosa	= document.getElementsByName('diagnosa[]');
+        var hasil 		= document.getElementsByName('hasil[]');
+
+        if(tblBody.rows.length<1) {
+            alert('Pasien Belum Dipilih !!!');
+            return false;
+        } else {
+        	for (var i = 0; i < pid.length; i++) {
+        		if (diagnosa[i].value == '') {
+                    alert('Diagnosa Belum Diisi!');
+                    diagnosa[i].focus();
+                    return false;
+                }
+
+                if (hasil[i].value == '') {
+                    alert('Hasil Belum Diisi!');
+                    hasil[i].focus();
+                    return false;
+                }
+        	}
+        }
+
+		if (confirm('Proses Data ? '))
+            frm.submit();
+
+        return false;
+	}
+
+	function addItem (pid, nama_pasien, tgl_lhr, diagnosa, hasil, mlkid)
+	{
+		var tblList     = document.getElementById("tbl_pasien");
+	    var tblBody     = tblList.tBodies[0];
+		var lastRow     = tblBody.rows.length;
+		var row         = tblBody.insertRow(lastRow);
+
+	    var newCell0      	= row.insertCell(0);
+	    newCell0.align  	= "center";
+		newCell0.innerHTML	= lastRow+1;
+	    
+		var newCell1 		= row.insertCell(1);
+		newCell1.innerHTML 	= nama_pasien+'<input type="hidden" name="pid[]" id="pid[]" value="'+pid+'" /><input type="hidden" name="mlkid[]" id="mlkid[]" value="'+mlkid+'" />';
+	    
+	    var newCell2 		= row.insertCell(2);
+	    newCell2.align  	= "center";
+		newCell2.innerHTML  = tgl_lhr;
+
+		var newCell3 		= row.insertCell(3);
+	    newCell3.align 		= "center";
+		newCell3.innerHTML 	= '<input type="text" name="diagnosa[]" id="diagnosa[]" value="'+diagnosa+'" />';
+
+		var newCell4 		= row.insertCell(4);
+	    newCell4.align 		= "center";
+		newCell4.innerHTML 	= '<input type="text" name="hasil[]" id="hasil[]" value="'+hasil+'" onkeypress="return cek_angka(event);" style="text-align:right;" />';
+
+	    var newCell5 		= row.insertCell(5);
+	    newCell5.align 		= "center";
+		newCell5.innerHTML 	= '<img src="images/mark1.gif" onclick="removeItem('+lastRow+', this);" title="Remove item" />';
+	}
+
+	function removeItem(id,objek) {
+		var tblList = document.getElementById("tbl_pasien");
+		var tblBody = tblList.tBodies[0];
+
+		tblBody.deleteRow(id);
+		updateIndex();
+	}
+
+	function updateIndex() {
+	    var tblList		= document.getElementById("tbl_pasien");
+	    var tblBody		= tblList.tBodies[0];
+	    var diagnosa	= document.getElementsByName('diagnosa[]');
+	    
+	    for (var i = 0; i < tblBody.rows.length; i++) {
+			tblBody.rows[i].cells[0].innerHTML = i+1;
+			tblBody.rows[i].cells[3].innerHTML = '<input type="text" name="diagnosa[]" id="diagnosa[]" value="'+diagnosa[i].value+'" />';
+	        tblBody.rows[i].cells[5].innerHTML = '<img src="images/mark1.gif" onclick="removeItem('+i+', this);" title="Remove item" />';
+	    }
+	}
+</script>
+
+<h1>{TITLE}</h1>
+
+<form name="frm" id="frm" method="POST" action="?mod=mutu_nh&cmd=mutu_list_kmkp_8_add&act=yes&{SID}" class="centered" style="width: 800px;">
+	<table width="100%">
+		<tr>
+			<td class="label" width="20%">{VAR}</td>
+			<td width="30%">
+				{VVAR}
+				<input type="hidden" name="mmkid" id="mmkid" value="{VMMKID}" />
+			</td>
+			<td class="label">{ROOM}</td>
+			<td>
+				{VROOM}
+				<input type="hidden" name="room_id" id="room_id" value="{VROOMID}" />
+			</td>
+		</tr>
+		<tr>
+			<td class="label">{TGL}</td>
+			<td>
+				{VTG}
+				<input type="hidden" name="tgl" id="tgl" value="{VTGL}" />
+			</td>
+			<td class="label">{CARPAS}</td>
+			<td><input type="text" name="cari_pasien" id="cari_pasien" /></td>
+		</tr>
+		<tr>
+			<td colspan="4">
+				<div class="tableTitle" style="margin: 0;">{SUBTITLE}</div>
+				<table width="100%" id="tbl_pasien">
+					<thead>
+						<tr>
+							<th>{NO}</th>
+							<th>{NAMA}</th>
+							<th>{TGL_LHR}</th>
+							<th>{DIAG}</th>
+							<th>{HASIL}</th>
+							<th>&nbsp;</th>
+						</tr>
+					</thead>
+					<tbody></tbody>
+				</table>
+			</td>
+		</tr>
+		<tr>
+			<td colspan="4">
+				<div class="tableTitle" style="margin: 0;">{SUBTITLE2}</div>
+				<table width="100%" id="tbl_pasien">
+					<thead>
+						<tr>
+							<th>{NO}</th>
+							<th>{TGLH}</th>
+							<th>{USERH}</th>
+							<th>{TGL}</th>
+							<th>{NAMA}</th>
+							<th>{TGL_LHR}</th>
+							<th>{DIAG}</th>
+							<th>{HASIL}</th>
+						</tr>
+					</thead>
+					<tbody>
+						<!-- BEGIN DYNAMIC BLOCK: row2 -->
+						<tr>
+							<td align="center">{VNOH}</td>
+							<td align="center">{VTGLEH}</td>
+							<td>{VUSEREH}</td>
+							<td align="center">{VTGLH}</td>
+							<td>{VNAMAH}</td>
+							<td align="center">{VTGL_LHRH}</td>
+							<td>{VDIAGH}</td>
+							<td align="center">{VHASILH}</td>
+						</tr>
+						<!-- END DYNAMIC BLOCK: row2 -->
+					</tbody>
+				</table>
+			</td>
+		</tr>
+	</table>
+
+	<input type="button" name="save" id="save" value="{SAVE}" onclick="doAdmit();" />&nbsp;
+	<input type="button" name="close" id="close" value="{CLOSE}" onclick="window.close();" />
+</form>
+
+<script type="text/javascript">
+	<!-- BEGIN DYNAMIC BLOCK: row -->
+	addItem('{VPID}', '{VNAMA_PASIEN}', '{VTGL_LHR}', '{VDIAG}', '{VHAS}', '{VMLKID}')
+	<!-- END DYNAMIC BLOCK: row -->
+
+	$(document).ready(function() {
+    	$("#cari_pasien").autocomplete("?mod=mutu_nh&cmd=searchPasien", {
+	        minChars: 2,
+    		width: 350,
+    		mustMatch: true
+    	});
+	});
+
+	$("#cari_pasien").result(function(event, data, formatted) {
+		if (data) {
+		    var pid = data[1];
+
+		    $.post('?mod=mutu_nh&cmd=getPasien', {pid:pid},
+				function (data) {
+                	var hasil = $.evalJSON(data);
+
+					if (hasil[0].status == '1') {
+						var pidList = document.getElementsByName('pid[]');
+						for(var i = 0; i < pidList.length; i++) {
+							if (hasil[1].pid == pidList[i].value) {
+								alert(hasil[1].nama_pasien+' Telah Berada Dilist !');
+								return false;
+							}
+						}
+
+                        addItem (hasil[1].pid, hasil[1].nama_pasien, hasil[1].tgl_lhr, '', '', 0);
+					} else
+                    	alert('Pasien Tidak Tersedia Di Sistem !');
+				}
+            );
+		}
+	});
+</script>
+
+<!-- END: mutu_list_kmkp_8_add.html -->

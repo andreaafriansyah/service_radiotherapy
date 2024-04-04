@@ -1,0 +1,250 @@
+<!-- start kasir_payback_deposit -->
+<script language="javascript">
+
+var total = {TOTALUM};
+/* javascript
+ * author	: dadan
+ * todo 	: handle dp return type
+ * hint		: val_type has 2 option, cash or cc
+ */
+function init_return_type(val_type)
+{
+	if(val_type=='') val_type = ret_type;
+	if(val_type=='cash')
+	{
+		bill.return_option[0].checked = true;
+		bill.return_option[1].checked = false;
+		bill.return_option[2].checked = false;
+		setDisplay('cc1', 'none');
+		setDisplay('cc2', 'none');
+		setDisplay('cc3', 'none');
+		setDisplay('cc4', 'none');
+		setDisplay('cc5', 'none');
+    setDisplay('cash', '');
+		setDisplay('tr1', 'none');
+		setDisplay('tr2', 'none');
+		setDisplay('tr3', 'none');
+		setDisplay('tr4', 'none');
+	}
+	else if(val_type=='cc')
+	{
+		bill.return_option[0].checked = false;
+		bill.return_option[1].checked = true;
+		bill.return_option[2].checked = false;
+		setDisplay('cc1', '');
+		setDisplay('cc2', '');
+		setDisplay('cc3', '');
+		setDisplay('cc4', '');
+		setDisplay('cc5', '');
+    		setDisplay('cash', 'none');
+		setDisplay('tr1', 'none');
+		setDisplay('tr2', 'none');
+		setDisplay('tr3', 'none');
+		setDisplay('tr4', 'none');
+	}
+	else if(val_type=='transfer')
+	{
+		bill.return_option[0].checked = false;
+		bill.return_option[1].checked = false;
+		bill.return_option[2].checked = true;
+		setDisplay('cc1', 'none');
+		setDisplay('cc2', 'none');
+		setDisplay('cc3', 'none');
+		setDisplay('cc4', 'none');
+		setDisplay('cc5', 'none');
+   		setDisplay('cash', 'none');
+		setDisplay('tr1', '');
+		setDisplay('tr2', '');
+		setDisplay('tr3', '');
+		setDisplay('tr4', '');
+	}
+}
+
+function setDisplay(objId, value)
+{
+  var obj = document.getElementById(objId);
+	if (obj == null) return;
+	if (obj.style.display != value) {
+    obj.style.display = value;
+	}
+}
+
+function check_add(frm)
+{
+	if (!confirm('{Kembalikan Uang Muka} ?'))
+	{
+		return false;
+	}
+    if(!checkBlankAndNumber(frm.jml)) return false;
+    if(!checkBlank(frm.pass)) return false;
+	if (frm.jml.value > total)
+	{
+		alert('{Jumlah pengembalian harus lebih kecil dari sisa}!');
+		return false;
+	}
+	if(bill.return_option[1].checked)
+	{
+		if(bill.pay_type[0].checked == false && bill.pay_type[1].checked == false && bill.pay_type[2].checked == false) {
+				alert('Pilih Tipe Kartunya !');
+				return false;
+			}
+		if(!checkBlank(frm.cc_id)) return false;
+		if(!checkBlank(frm.cc_number)) return false;
+			if(!checkBlank(frm.auth_num)) return false;
+			if(!checkBlank(frm.batch_num)) return false;
+	}
+	else if(bill.return_option[2].checked)
+		{
+			if(!checkBlank(frm.coaid_tr)) return false;
+			if(!checkBlank(frm.transfer_from)) return false;		
+			if(!checkBlank(frm.account_no)) return false;
+			if(!checkBlank(frm.an)) return false;
+		}
+
+    return true;
+}
+
+</script>
+
+<div class="general-container" style="margin: 2px;">
+
+    <form name="bill" id="bill" action="?mod=act_kasir_payback_deposit&regpid={REGPID}&pid={PID}&bayar={VBAYAR}&{SID}" method="POST" onSubmit="return check_add(this);" class="forms">
+        <header>{Pengembalian Uang Muka Pasien}</header>
+        <!-- BEGIN DYNAMIC BLOCK: blockPayback -->
+
+        <div class="padding-10 form-bg">
+
+            <div class="messages danger">{ALERT}</div>
+
+            <fieldset class="hlf">
+                <div>
+                    <label>{Pasien}</label>
+                    <span>{VPAS}</span>
+                </div>
+            </fieldset>
+            
+            <fieldset class="fth">
+                <div>
+                    <label>{Sisa Uang Muka}</label>
+                    <span><strong class="text-muted">Rp.</strong> {TOTUM}</span>
+                </div>
+            </fieldset>
+            
+            <fieldset class="fth">
+                <div>
+                    <label>{Tanggal} </label>
+                    <span>{TGL}</span>
+                </div>
+            </fieldset>
+            
+            <fieldset>
+                <div>
+                    <label>{Keterangan}</label>
+                    <input type="text" name="ket">
+                </div>
+            </fieldset>
+            
+            <fieldset class="hlf">
+                <div>
+                    <label>{Petugas}</label>
+                    <span>{VPET}</span>
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label>Password {Petugas}</label>
+                    <input type="password" name="pass" value="" class="textbox2" style=" width:150px;">
+                </div>
+            </fieldset>
+            
+            <fieldset>
+                <div>
+                    <label>{RETURN_TYPE}</label>
+                    <span>
+                    <input name="return_option" id="return_option" type="radio" onclick="init_return_type('cash');" value="cash" {CHECKED_CASH} />
+                    Cash
+                    <input name="return_option" id="return_option" type="radio" value="cc" onclick="init_return_type('cc');" {CHECKED_CC}/>
+                    Credit Card
+                    <input name="return_option" id="return_option" type="radio" value="transfer" onclick="init_return_type('transfer');" {CHECKED_TR}/> 
+                    Transfer
+                    </span>
+                </div>
+            </fieldset>
+            
+            <table width="100%" class="typ4">
+                <tr align="center" id="cc1" style="display:none;">
+                    <td colspan="2" align="left">{Tipe Kartu}</td>
+                    <td align="left"><input name="pay_type" id="radio" type="radio" value="1" />
+                    Credit
+                    &nbsp;&nbsp;&nbsp;&nbsp;
+                    <input name="pay_type" id="radio" type="radio" value="2" />
+                    Debet
+                    &nbsp;&nbsp;&nbsp;&nbsp;
+                    <input name="pay_type" id="radio" type="radio" value="3" />
+                    BCA CARD </td>
+                </tr>
+                <tr align="center" id="cc2" style="display:none;">
+                    <td colspan="2" align="left">{Origin}</td>
+                    <td align="left">{CC}</td>
+                </tr>
+                <tr align="center" id="cc3" style="display:none;">
+                    <td colspan="2" align="left">{Nomor Kartu}</td>
+                    <td align="left"><input type="text" name="cc_number"></td>
+                </tr>
+                <tr align="center" id="cc4" style="display:none;">
+                    <td colspan="2" align="left">{Nomor Otorisasi}</td>
+                    <td align="left"><input name="auth_num" type="text id="auth_num"/></td>
+                </tr>
+                <tr align="center" id="cc5" style="display:none;">
+                    <td colspan="2" align="left">{Nomor Batch}</td>
+                    <td align="left"><input name="batch_num" type="text" id="batch_num"/></td>
+                </tr>
+		<tr align="center" id="tr2" style="display:none;">
+                    <td align="left" colspan="2">Transfer To</td>
+                    <td align="left"><input name="transfer_from" type="text" class="textbox2" id="transfer_from"/></td>
+                </tr>
+
+                <tr align="center" id="tr1" style="display:none;">
+                    <td align="left" colspan="2">Transfer From</td>
+                    <td align="left">{VCOA_TR}</td>
+                </tr>
+                <!--tr align="center" id="tr2" style="display:none;">
+                    <td align="left" colspan="2">Transfer From</td>
+                    <td align="left"><input name="transfer_from" type="text" class="textbox2" id="transfer_from"/></td>
+                </tr-->
+                <tr align="center" id="tr3" style="display:none;">
+                    <td align="left" colspan="2">Account No</td>
+                    <td align="left" ><input name="account_no" type="text" id="account_no"/></td>
+                </tr>
+                <tr align="center" id="tr4" style="display:none;">
+                    <td align="left" colspan="2">an</td>
+                    <td align="left" ><input name="an" type="text" id="an"/></td>
+                </tr>
+
+            </table>
+
+            <fieldset class="hlf">
+                <div>
+                    <label>{Jumlah Pengembalian}</label>
+                    <input type="text" name="jml"  style="text-align:right;" value="{TOTAL}">
+                </div>
+            </fieldset>
+            <fieldset class="hlf" id="cash">
+                <div>
+                    <label>Cash From</label>
+                    {VCOACASH}
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <div class="left"><input class="btn btn-small btn-default" name="buttonk" type="button"  onClick="window.close();" value="{Tutup}"></div>
+            <input class="btn btn-small btn-primary" name="add" type="submit"  value="{Simpan}">
+        </footer>
+    <!-- END DYNAMIC BLOCK: blockPayback --> 
+    </form>
+
+</div>
+<script language="javascript">
+	init_return_type('{INIT_RET_TYPE}');
+</script>
+<!-- end kasir_payback_deposit -->

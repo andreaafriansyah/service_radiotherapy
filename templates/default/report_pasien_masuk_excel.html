@@ -1,0 +1,62 @@
+<!-- START: report_pasien_masuk_excel.html -->
+<div class="general-container">
+  <table width="100%">
+    <tr>
+      <td colspan="14" align="center"><b>{{Laporan Harian Pasien Masuk}}</b></td>
+    </tr>
+    <tr>
+      <td colspan="14" align="center">{{Periode Tgl Registrasi}} {tgl1} s/d {tgl2}</td>
+    </tr>
+  </table>
+  <br>
+  <table width="100%" border="1">
+    <thead>
+      <tr>
+        <th rowspan="2">{{No}}</th>
+				<th rowspan="2">{{No RM}}</th>
+        <th rowspan="2">{{No Reg}}</th>        
+        <th colspan="2">{{Nama Pasien}}</th>
+        <th rowspan="2">{{JK}}</th>
+        <th rowspan="2">{{Tanggal Lahir}}</th>
+        <th rowspan="2">{{Jam Masuk}}</th>
+        <th rowspan="2">{{Umur}}</th>
+        <th rowspan="2">{{Agama}}</th>
+        <th rowspan="2">{{Alamat}}</th>
+				<th rowspan="2">{{Penjamin}}</th>
+        <th rowspan="2">{{Cara Masuk}}</th>
+        <th rowspan="2">{{Ruang Rawat}}</th>
+        <th rowspan="2">{{Kelas}}</th>
+        <th rowspan="2">{{SMF}}</th>
+        <th rowspan="2">{{Dokter Yg Merawat}}</th>
+      </tr>
+      <tr>
+        <th>{{Nama Sendiri}}</th>
+        <th>{{Nama Keluarga}}</th>
+      </tr>
+    </thead>
+    <tbody>
+      <!-- BEGIN DYNAMIC BLOCK: row -->
+      <tr>
+        <td>{no}</td>
+				<td>{no_rm}</td>
+        <td>{no_reg}</td>
+        <td>{name_real}</td>
+        <td>{name_family}</td>
+        <td>{jk}</td>
+        <td>{date_of_birth}</td>
+        <td>{reg_hour}</td>
+        <td>{age}</td>
+        <td>{religion}</td>
+        <td>{addr_str1}</td>
+				<td>{penjamin}</td>
+        <td>{cara_masuk}</td>
+        <td>{room}</td>
+        <td>{class_name}</td>
+        <td>{docname}</td>
+        <td>{docname}</td>
+      </tr>
+      <!-- END DYNAMIC BLOCK: row -->
+    </tbody>
+  </table>
+</div>
+<!-- END: report_pasien_masuk_excel.html -->

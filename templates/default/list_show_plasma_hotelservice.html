@@ -1,0 +1,31 @@
+<!-- start list_show_plasma_hotelservice --> 
+<script language="javascript">
+function show(){
+    var hnsid = $('#hnsid').val();
+    if(hnsid==""){
+        alert('Paviliun belum di pillih !');
+        return false;
+    }else{
+        //NewWindow('?mod=plasma_antrian&cmd=rawat_inap&hnsid='+hnsid+'&MYSID');
+        // NewWindow('plasma.php?mod=plasma_antrian&cmd=plasma_rain&hnsid='+hnsid+'&{MYSID}','plasma',1024,1024,'no');
+        NewWindow('plasma.php?mod=plasma_antrian&cmd=plasma_ranap_new&hnsid='+hnsid+'&drf=p&{MYSID}','plasma',1024,1024,'no');
+        return false;
+    }
+}
+
+</script>
+<div class="general-container">
+    <form action="?mod=act_hotelservice_search_patient" name="form1" method="GET" class="forms">
+        <header>{TITLE}</header>
+        <div class="padding-10 form-bg">
+        <input type="hidden" name="mod" value="act_hotelservice_search_patient">
+            <fieldset>
+                <div><label>{PAVILIUN}</label>{VPAVILIUN}</div>
+            </fieldset>
+        </div>
+        <footer>
+            <input class="btn btn-primary" type="button" name="Submit"  value="lihat" onclick="show()" />
+        </footer>
+    </form>
+</div>
+<!-- end list_show_plasma_hotelservice -->

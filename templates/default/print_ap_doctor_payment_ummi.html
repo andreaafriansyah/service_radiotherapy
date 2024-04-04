@@ -1,0 +1,130 @@
+<div class="print_function">
+    <input type="button" value="Print" onClick="window.print();" >
+    <input type="button" name="Button" value="Tutup" onClick="window.close();" >
+</div>
+
+<!--<h1>A/P Doctor Payment</h1>-->
+
+<div class="print" style="padding:0;">
+<table width="100%" class="cleared" style="padding:0;">
+	<tr>
+		<td class="hinfo">
+		<div class="reg"></div>         
+		<img src="{VLOGO}">
+		<div class="hinfo">
+			<h1>{VCOMPANY}</h1>
+			<span>{VADDRESS}</span>
+			<span>Phone/Fax : {VPHONE} / {VFAX}</span>
+			<span>{VCITY} - {VPROV}</span>
+			<span>NPWP : {VNPWP} </span> 
+		</div>
+		</td>
+	</tr>
+	<tr>
+		<td width="15%">{NAMA_DOCTOR}</td>
+		<td>: {VNAMA_DOCTOR}</td>
+		<td width="15%">{TANGGAL}</td>
+		<td>: {VTANGGAL}</td>		
+	</tr>
+	<tr>
+		<td width="15%">{CARA_BAYAR}</td>
+		<td>: {VCARA_BAYAR}</td>
+		<td colspan="2">&nbsp;</td>
+	</tr>
+	<tr>
+		<td width="15%">{NOREK}</td>
+		<td>: {VNOREK}</td>
+		<td colspan="2">&nbsp;</td>
+	</tr>
+	<tr>
+		<td width="15%">{TGL_BAYAR}</td>
+		<td>: {VTGL_BAYAR}</td>
+		<td colspan="2">&nbsp;</td>
+	</tr>
+	<tr>
+		<td width="15%">{KETERANGAN}</td>
+		<td>: {VKETERANGAN}</td>
+		<td colspan="2">&nbsp;</td>
+	</tr>
+</table>
+<table width="100%" style="padding:0;" >
+  <tr>
+    <th style="width: 10;">{TGL_BILL}</th>
+    <th style="width: 10;">{TGL_AP_DOKTER}</th>
+    <th style="width: 65;">{NAMA_PASIEN}</th>
+    <th style="width: 15;">{NO_REG}</th>
+    <th style="width: 10;">{JUMLAH}</th>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+    <td align="center">{VTGL_BILL}</td>
+    <td align="center">{VTGL_AP_DOKTER}</td>
+    <td>{VNAMA_PASIEN}</td>
+    <td align="center">{VNO_REG}</td>
+    <td align="right">{VJUMLAH}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  <tr>
+    <td colspan="4" align="right"><b>{SUBTOTAL_AP}&nbsp;&nbsp;(A) :</b></td>
+    <td align="right"><b>{VSUB_TOTAL_AP}</b></td>
+  </tr>
+  <tr>
+	<td colspan="5">&nbsp;</td>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row_addlessap -->
+  <tr>
+	<td colspan="2">&nbsp;</td>
+	<td colspan="2" >{keterangan} [{db/cr}] </td>
+	<td align="right">{VADD_LESS_AP}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row_addlessap -->
+  </tr>
+	<td colspan="4" align="right"><b>{SUB_TOTAL_ADDLESSAP}&nbsp;&nbsp;(B) :</b></td>
+	<td align="right"><b>{VSUB_TOTAL_ADDLESSAP}</b></td>
+  </tr>
+  <tr>
+	<td colspan="5">&nbsp;</td>
+  </tr>
+  <tr>
+    <td colspan="4" align="right">{TOTAL A/P}&nbsp;&nbsp;(A+B) :</td>
+    <td align="right">{VTOTAL_AP}</td>
+  </tr>
+  <tr>
+    <td colspan="4" align="right">{PPH21} :</td>
+    <td align="right">{VPPH21}</td>
+  </tr>
+  <tr>
+    <td colspan="4" align="right">{POT_CC} :</td>
+    <td align="right">{VPOT_CC}</td>
+  </tr>
+  <tr>
+	<td colspan="5">&nbsp;</td>
+  </tr>
+   <!-- BEGIN DYNAMIC BLOCK: row_addless -->
+  <tr>
+	<td colspan="2">&nbsp;</td>
+	<td colspan="2" >{keterangan} [{db/cr}]</td>
+	<td align="right">{VADD_LESS}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row_addless -->
+  </tr>
+	<td colspan="4" align="right"><b>{SUB_TOTAL_ADDLESS} :</b></td>
+	<td align="right"><b>{VSUB_TOTAL_ADDLESS}</b></td>
+  </tr>
+  <tr>
+	<td colspan="5">&nbsp;</td>
+  </tr>
+  <!--<tr>
+    <td colspan="3" align="right">{HUTANG_PASIEN} :</td>
+    <td align="right">{VHUTANG_PASIEN}</td>
+  </tr>-->
+  <tr>
+    <td colspan="4" align="right">{HUTANG_DR} :</td>
+    <td align="right">{VHUTANG_DR}</td>
+  </tr>
+  <tr>
+    <td colspan="4" align="right"><b>{TOTAL_RECEIVE} :</b></td>
+    <td align="right"><b>{VTOTAL_RECEIVE}</b></td>
+  </tr>
+</table>
+</div>

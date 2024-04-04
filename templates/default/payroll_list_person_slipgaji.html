@@ -1,0 +1,108 @@
+<!-- start list_person_slipgaji.html --> 
+<script language="JavaScript" src="images/popUp.js">
+</script>
+<script language="JavaScript">
+function getSpecificEmp()
+{
+	var did = document.form1.did.value;
+	var bulan = document.form1.bulan.value;
+	var tahun = document.form1.tahun.value;
+	var from = document.form1.from.value;
+	var to = document.form1.to.value;
+
+	if(from!='' && isNaN(from)) return false;
+	if(to!='' && isNaN(to)) return false;
+	
+	document.location="?mod=payroll_slipgaji&cmd=list_slipgaji&did=" + did + "&bulan=" + bulan + "&tahun=" + tahun+ "&from=" + from+ "&to=" + to;
+}
+
+function getTimeSheet(pid, bulan, tahun)
+{
+	var did = document.form1.did.value;
+	var etid = document.form1.etid.value;
+	var lid = document.form1.lid.value;
+	//window.alert("?mod=payroll_transaksi&cmd=time_sheet&pid=" + pid + "&bln=" + bulan + "&thn=" + tahun + "&halamanmana={HALAMANMANA}&did=" + did + "&etid=" + etid + "&lid=" + lid);
+	NewWindow("?mod=payroll_transaksi&cmd=time_sheet&pid=" + pid + "&bln=" + bulan + "&thn=" + tahun + "&halamanmana={HALAMANMANA}&did=" + did + "&etid=" + etid + "&lid=" + lid,'time_sheet', 800, 500, 'yes')
+}
+
+function PrintAll()
+{
+	var did = document.form1.did.value;
+	var bulan = document.form1.bulan.value;
+	var tahun = document.form1.tahun.value;
+	var from = document.form1.from.value;
+	var to = document.form1.to.value;
+
+	if(from!='' && isNaN(from)) return false;
+	if(to!='' && isNaN(to)) return false;
+	
+	var url = "?mod=payroll_slipgaji_popup&cmd=print_slipgaji&did=" + did + "&bulan=" + bulan + "&tahun=" + tahun+ "&from=" + from+ "&to=" + to; 
+	popFullScreen(url);
+	return false;
+}
+</script>
+<h1>{TITLE1}</h1>
+<form name="form1" style="width: 500px;" class="centered">
+	<table width="100%">
+	<tr>
+		<td width="15%" class="label">
+			Department
+		</td>
+		<td>
+			{DEPARTMENT_MENUITEM}
+		</td>
+		<td width="15%" class="label">
+			Periode
+		</td>
+		<td>
+			<select name="bulan">
+				 {BULAN_MENUITEM}
+			</select>
+		</td>
+		<td width="15%" class="label">
+			Tahun
+		</td>
+		<td>
+			<select name="tahun">
+				 {TAHUN_MENUITEM}
+			</select>
+		</td>
+	</tr>
+	<tr>
+		<td width="15%" class="label">From NIK</td>
+		<td colspan="5"><input type="text" name="from" id="from" value="{VFROM}" size="11"/> TO <input type="text" name="to" id="to" value="{VTO}" size="11"/>&nbsp;&nbsp;[ex: 0001 to 0005]</td>		
+	</tr>
+	</table>
+	<input type="button" name="Submit2" value="Submit" onclick="getSpecificEmp()">&nbsp;&nbsp;<input type="button" name="Submit3" value=" Print " onclick="PrintAll()">
+</form>
+<div class="listing">
+<table width="100%">
+<tr>
+	<th width="6%">
+		NIK
+	</th>
+	<th width="42%">
+		Name
+	</th>
+	<th width="52%">
+		Take Home Pay
+	</th>
+</tr>
+<!-- BEGIN DYNAMIC BLOCK: row -->
+<tr>
+	<td>
+		{VNIK}
+	</td>
+	<td>
+		<a href="{HEREF}" title="Lihat Slip Gaji" onclick="NewWindow(this.href, '', 900, 650, 'yes');return false;"> {VNAME} </a>
+	</td>
+	<td align="right">
+		{VTHP}
+	</td>	
+</tr>
+<!-- END DYNAMIC BLOCK: row -->
+<tfoot><tr><td colspan="3"></td></tr>
+</table>
+<div class="tableFoot">{PREVNEXT}</div>
+</div>
+<!-- end list_person_slipgaji.html -->

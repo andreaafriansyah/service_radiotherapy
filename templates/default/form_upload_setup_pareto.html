@@ -1,0 +1,36 @@
+<!-- START: form_upload_setup_pareto.html -->
+
+<div class="listing">
+	<table width="100%">
+		<thead>
+			<tr>
+				<th width="5%">No</th>
+				<th width="5%">Kode Barang</th>
+				<th width="10%">Nama Barang</th>
+				<th width="5%">Satuan</th>
+				<th width="10%">{KEB_BRG}</th>
+				<th width="10%">{COST_PESAN}</th>
+				<th width="10%">{COST_SAVE}</th>
+				<th width="10%">EOQ<br /><font color="red"><i>(Dihitung Otomatis Oleh Sistem)</i></font></th>
+				<th width="10%">EOQ Revisi<br /><font color="red"><i>(Diisi Jika Ada EOQ Revisi)</i></font></th>
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr>
+				<td align="center">{VNO}</td>
+				<td align="center">{VKODE_BRG}</td>
+				<td>{VNAMA_BRG}</td>
+				<td align="center">{VKODE_SAT}</td>
+				<td align="center">{VKEB_BRG}</td>
+				<td align="center">{VCOST_PESAN}</td>
+				<td align="center">{VCOST_SAVE}</td>
+				<td align="center">{VEOQ}</td>
+				<td align="center">{VEOQ_REV}</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+	</table>
+</div>
+
+<!-- END: form_upload_setup_pareto.html -->

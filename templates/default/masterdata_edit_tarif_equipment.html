@@ -1,0 +1,70 @@
+<!-- start masterdata_edit_tarif_equipment -->
+<span>{MSG}</font>
+<h1>{OPS}<span>{ACCTYPE}</span></h1>
+
+<div class="listing" style="font1">
+    <font class="font1">
+        {FIRMGRUP} : {CBFG}
+    </font>
+</div>
+
+<form action="{HREF}&is_medical={ISMEDICAL}&eqid={VEQID}&{SID}" method="post" enctype="multipart/form-data">
+<div class="listing">
+<table width="100%"   >
+  
+    <input type="hidden" name="eqid" value="{VEQID}">
+    <thead>
+    <tr> 
+      <th>{KELAS}</th>
+      <th>{DOKTER}</th>
+    	<th>{RS}</th>
+        <th>{JP}</th>
+        <th>{OTHER}</th>
+      <!-- <td width="144" align="center">{DOKTER}</td>
+			<td width="144" align="center">{BAHAN}</td> -->
+    </tr>
+    </thead>    
+    <tbody>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    
+    <tr> 
+      <td><input type="hidden" name="old_id[{HCID}]" value="{OLDTARIF}">
+    <input type="hidden" name="etid[{HCID}]" value="{ETID}">
+    {CNAME}</td>
+      <td align="center" >
+        <input type="text" style="{WIDTH}" name="cost_dr[{HCID}]"  value="{VDOKTER}"> 
+        <input type="hidden" style="{WIDTH}" name="fgid[{HCID}]"  value="{VFGID}"> 
+      </td>
+	  <td align="center" >
+        <input type="text" style="{WIDTH}"  name="sales_rs[{HCID}]"  value="{VRS}"> 
+      </td>
+      <td align="center" >
+        <input type="text" style="{WIDTH}"  name="cost_jp[{HCID}]"  value="{VJP}"> 
+      </td>
+      <td align="center" >
+        <input type="text" style="{WIDTH}"  name="cost_other[{HCID}]"  value="{VOTHER}"> 
+      </td>
+      <!-- <td align="center" ><input type="text" name="tarif_dokter[{HCID}]"  value="{VTARIFD}"> 
+      </td>
+			<td align="center" ><input type="text" name="tarif_bahan[{HCID}]"  value="{VTARIFB}"> 
+      </td> -->
+    </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+   </tbody>
+  
+</table>
+<input type="hidden" name="act" value="{VACT}">
+<INPUT type="submit"  value="{SUBMIT}"> 
+&nbsp;&nbsp; <INPUT type="button"  value="{BATAL}" onClick="window.location.replace('?mod=masterdata_equipment_khusus&cmd=edit_tarif&act=list&eqid={VEQID}&fgid={FGID}&is_medical={ISMEDICAL}&{SID}');">
+</div>
+</form>
+
+<script>
+    $("select#fgid").change(function()
+    {
+        var m = $(this).val();
+        window.location.replace("?{PARAMF}&fgid="+m);
+    })
+</script>
+
+<!-- end masterdata_edit_tarif_equipment -->

@@ -1,0 +1,107 @@
+<!--start rekap_kunj_pershn.html-->
+
+<script type="text/javascript">
+  function printPreview ()
+  {
+    $link = "cetak.php?mod=rekap_kunj_pershn";
+    $link += "&tgl1="+frm.tgl1.value;
+    $link += "&tgl2="+frm.tgl2.value;
+    $link += "&cetak=yes";
+
+    popFullScreen($link);
+  }
+</script>
+
+<div class="general-container">
+
+<form action="?mod=rekap_kunj_pershn" method="post" name="frm" class="forms">
+  <header>{REKAPAN_KUNJUNGAN_PERUSAHAAN_REKANAN}</header>
+    <div class="padding-10 form-bg">
+        <fieldset class="fth">
+            <div>
+                <label class="float-fix">{Periode_Tanggal}</label>
+                <input type="text" class="float" style="width: 30%;" name="tgl1" id="tgl1" size="20" maxlength="10" readonly="readonly" value="{tgl1}" /> 
+                <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+                <span class="float text append" style="border-right: none;">-</span>
+                <input type="text" class="float" style="width: 30%;" name="tgl2" id="tgl2" size="20" maxlength="10" readonly="readonly" value="{tgl2}" /> 
+                <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl2', 'dd-mm-y')"></span>
+            </div>
+        </fieldset>
+    </div>  
+  <footer>
+    <div class="left">
+      <input name="tutup_button" class="btn btn-default" type="button" value=" {Tutup} " onClick="window.close();" />
+      <input name="cetak_button" class="btn btn-default" type="submit" value=" {Cetak} " onClick="printPreview();" />
+      <!--{SAVE_TO_EXCEL}-->
+    </div>
+      <input name="tampil_button" class="btn btn-primary" type="submit" value=" {Tampil} " />
+  </footer>
+</form>
+
+  <table width="100%" class="typ1 strp">
+    <thead>
+      <tr>
+        <th align="center">
+          {No} 
+        </th>
+        <th align="center">
+          {Nama_Perusahaan} 
+        </th>
+        <th align="center">
+          {Rawat_Jalan} 
+        </th>
+        <th align="center">
+          {Rawat_Inap} 
+        </th>
+        <th align="center">
+          MCU 
+        </th>
+      </tr>
+    </thead>
+      <!-- BEGIN DYNAMIC BLOCK: row -->
+      <tr>
+        <td>
+          {VNO}
+        </td>
+        <td>
+          {VPRSHN}
+        </td>
+        <td>
+          {VRAJAL}
+        </td>
+        <td>
+          {VRAIN}
+        </td>
+        <td>
+          {VMCU}
+        </td>
+      </tr>
+      <!-- END DYNAMIC BLOCK: row -->
+      <tfoot>
+      <tr>
+        <td colspan="2" align="right">
+          {Jumlah} : 
+        </td>
+        <td>
+           {VJAL} 
+        </td>
+        <td>
+          {VIN}
+        </td>
+        <td>
+          {VTMCU}
+        </td>
+      </tr>
+      <tr>
+        <td colspan="2" align="right">
+          TOTAL ({Jumlah}+MCU ) : 
+        </td>
+        <td colspan="3">
+          {VTOT}
+        </td>
+      </tr>
+      </tfoot>
+  </table>
+
+</div>
+<!--end rekap_kunj_pershn.html-->

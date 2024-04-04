@@ -1,0 +1,147 @@
+<!-- start mutasi_opname.html -->
+<script language="JavaScript">
+
+    $(document).ready(function(){
+        $(".search-toggle a").click(function(){
+            $("#legend").slideToggle();
+        });
+    });
+
+    Number.prototype.formatMoney = function(c, d, t){
+       var n = this, c = isNaN(c = Math.abs(c)) ? 2 : c, d = d == undefined ? "," : d, t = t == undefined ? "." : t, s = n < 0 ? "-" : "", i = parseInt(n = Math.abs(+n || 0).toFixed(c)) + "", j = (j = i.length) > 3 ? j % 3 : 0;
+       return s + (j ? i.substr(0, j) + t : "") + i.substr(j).replace(/(\d{3})(?=\d)/g, "$1" + t) + (c ? d + Math.abs(n - i).toFixed(c).slice(2) : "");
+    };
+
+    function popUp_permintaan() {
+        
+        NewWindow('?mod=farmasi_list_transfer_gudang&cmd=popup_select_gudang_rev&from={VFROM}','permintaan_gudang','700','600','yes');
+    }
+
+    function popUp_ruangan(asal) {
+        NewWindow('?mod=cssd_noheader&cmd=popup_select_ruangan&asal='+asal+'','permintaan_gudang','600','600','yes');
+    }   
+
+    function cek_angka(e){
+        var ank=e.charCode? e.charCode : e.keyCode;
+        
+        if ((ank!=8) && (!(ank>=37)||!(ank<=40))){        
+            if (ank<48||ank>57){
+                return false;    
+            }
+        }
+    }
+
+    function prosesPesan() {       
+    	var gudang_gudang_asal =document.getElementById('asal_kirim').value;
+    	var gudang_gudang_tujuan =document.getElementById('tujuan_kirim').value;
+    	// var is_cost		= document.getElementById('is_cost').value;
+    	if((gudang_gudang_asal!='')||(gudang_gudang_tujuan!=''))
+    	{
+    		// if(is_cost!='yes'){
+    			if(gudang_gudang_asal==gudang_gudang_tujuan)
+    			{
+    				 alert('ruang asal pengirim dan tujuan pengirim tidak boleh sama');
+				document.getElementById('btnpesan').value = 'Simpan';
+				document.getElementById('btnpesan').disabled = false;
+    				   return false;
+    			}
+    			
+    			// }
+    	}         
+        
+        if(document.getElementById('kode_gk_asal').value=='') {
+            alert('Ruangan asal pengirim belum dipilih !');
+            return false;
+        }
+        
+        if(document.getElementById('kode_gk_tujuan').value=='') {
+            alert('Ruangan tujan pengiriman belum dipilih !');
+	     document.getElementById('btnpesan').value = 'Simpan';
+                                document.getElementById('btnpesan').disabled = false;
+            return false;
+        }        
+        
+    	if(confirm('Pastikan data-data telah diinput dengan benar. Lanjutkan proses ?')){
+                document.getElementById('frm_main').submit();
+    	}
+    	 else{
+            document.getElementById('btnpesan').value = 'Simpan';
+            document.getElementById('btnpesan').disabled = false;
+            return false;
+        }
+    }
+
+    	 
+</script>
+
+<div class="general-container">
+
+    <form id="frm_main" class="forms" name="frm_main" action="?mod={VMOD}&cmd={VCMD}&from={VFROM}&{SID}" method="post" enctype="multipart/form-data">
+            
+        <header>
+            <div class="search-toggle">
+                <a href="#"><img src="img/info-squared.png" alt="Legenda"></a>
+            </div>
+            {TITLE}
+        </header>
+        <div class="padding-10 form-bg">
+            <fieldset class="sxt">
+                <div>
+                    <label>{Tanggal}</label>
+                    <input type='text' name="tgl1" id="tgl1" value="{tgl1}" readonly="readonly" disabled="disabled" /> 
+                    <input type='hidden' name="tgl_transfer" id="tgl_transfer" value="{tgl1}" /> 
+		    <input type='hidden' name="kode_asset" id="kode_asset" value="{vkode_asset}" />
+		    <input type='hidden' name="kode_transfer" id="kode_transfer" value="{vkode_transfer}" />
+		    <input type='hidden' name="kode_brg" id="kode_brg" value="{vkode_brg}" />
+		    <input type='hidden' name="cssdiid" id="cssdiid" value="{vcssdiid}" />
+		    <input type='hidden' name="keterangan" id="keterangan" value="{vketerangan}" />
+		    <input type='hidden' name="cssdsoid" id="cssdsoid" value="{vcssdsoid}" />
+                </div>                
+            </fieldset>
+            <!-- <fieldset class="sxt" style="display:{VNONE}"> -->
+           
+            <fieldset class="thd">
+                <div>
+                    <label class="float-fix">{Ruang Asal Pengirim}</label>
+		    <input type="text" class="float" style="width: 85%" value="{vgudang_asal}" name="asal_kirim" size="35" id="asal_kirim" readonly="readonly"/>
+		    <input type="hidden" name="kode_gk_asal" id="kode_gk_asal" value="{vcssdrid}"/>
+                    <!--input type="button" class="float fas fa-ellipsis-h append" value=" . . . " onclick="popUp_ruangan('asal')"/-->
+                </div>
+            </fieldset>
+             <fieldset class="thd">
+                <div>
+                    <label class="float-fix">{Tujuan Pengiriman}</label>
+                    <input type="text" class="float" style="width: 85%" name="tujuan_kirim" size="35" id="tujuan_kirim" readonly="readonly" />
+                    <input type="hidden" name="kode_gk_tujuan" id="kode_gk_tujuan" />
+                    <input type="hidden" name="dccid" id="dccid" />
+                    <input type="button" class="float fas fa-ellipsis-h append" value=" . . . " onclick="popUp_ruangan('tujuan');"/>
+                </div>
+            </fieldset>
+        </div>                    
+
+        <footer>
+	    <div style="float:left"><input class="btn btn-default" type="button" style="text-transform: none;" name="btn_back" value="{Back}" onclick="window.location.replace('?mod={VMOD}&cmd={VCMD_BACK}&from={FROM}&{SID}')" /></div>
+            <!-- <input class="btn btn-default" type="button" style="text-transform: none;" name="btn_add" value="{Tambah Item}" onclick="popUp_addItem();" /> -->
+            <!--input class="btn btn-default" type="button" style="text-transform: none;" name="btn_back" value="{Back}" onclick="window.location.replace('?mod={VMOD}&cmd={VCMD_BACK}&from={FROM}&{SID}')" /-->
+            <input class="btn btn-primary" type="button" style="text-transform: none;" id="btnpesan" name="btnpesan" value="{Simpan}" onclick="this.value = 'Please wait...';this.disabled = true;prosesPesan();" />    
+        </footer>
+
+    </form>
+
+</div>
+
+<div id="legend">
+    <div class="legend-container">
+        <table width="100%" class="typ2">
+            <tr>
+                <td colspan="2">{Legend}a</td>
+            </tr>
+            <tr>
+                <td width="50%"><img src="images/stok1.gif" /> {Harap menghapus stok yang kosong}</td>
+                <td width="50%"><img src="images/stok2.gif" /> {Permintaan melebihi stok}</td>
+            </tr>
+        </table>
+    </div> 
+</div>
+
+<!-- end mutasi_opname.html

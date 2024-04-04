@@ -1,0 +1,9 @@
+<?xml version="1.0"?>
+<layout>
+<top>
+<part type="graphical" name="user" sub="auth" />
+<part type="graphical" name="laboratory" sub="laboratorium_menu" />
+</top>
+<mid><part type="graphical" name="laboratory" sub="laboratorium_pasien_perpemeriksaan" /></mid>
+<low><part type="graphical" name="blank" sub="blank" /></low>
+</layout>

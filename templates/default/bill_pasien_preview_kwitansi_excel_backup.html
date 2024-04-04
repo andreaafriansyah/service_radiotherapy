@@ -1,0 +1,142 @@
+<!-- start bill_pasien_preview_kwitansi -->
+<h1>
+    <div>
+        Medical Record Number
+        <span>{NOPID}</span>
+    </div>
+    Tagihan Pasien
+    <span>Patient Bill</span>
+		{RS}
+</h1>
+<table width="100%">
+<tr align="center">
+	<td>
+        <table width="100%">
+          <tr>
+            <td colspan="4" class="label"> {{Nama Pasien}}</td>
+            </tr>
+          <tr></tr>
+          <tr>
+            <td colspan="4" class="name"> {NAMA} </td>
+            </tr>
+          <tr>
+            <td class="label" width="20%"> {No.Registrasi} </td>
+            <td width="30%"> {NOREG} </td>
+            <td class="label" width="20%"> {Tgl.Reg/Masuk} </td>
+            <td width="30%"> {REGDATE} </td>
+            </tr>
+          <tr>
+            <td class="label"> {Umur} </td>
+            <td>{UMUR}</td>
+            <td class="label">{ROOM}</td>
+            <td>{VROOM}</td>
+            </tr>
+          <tr>
+            <td class="label"> {Alamat} </td>
+            <td colspan="3"> {ADDR} </td>
+            </tr>
+          <tr>
+            <td class="label"> {Penanggungjawab} </td>
+            <td> {P_JAWAB} </td>
+            <td class="label"> {Penjamin} </td>
+            <td> {VPENJAMIN} </td>
+            </tr>
+        </table>
+	</td>
+</tr>
+<tr align="center">
+	<td><table width="100%">
+	  <thead>
+	    <tr>
+	      <th width="25" align="center"> No </th>
+	      <th width="20%" align="center"> Tanggal </th>
+	      <th> {JENIS_PELAYANAN} </th>
+	      <th width="5%" align="right" style="display:{DISPLAY_HRG}" >{QTY} </th>
+	      <th width="10%" align="right" style="display:{DISPLAY_HRG}">{{DISKON}}</th>
+	      <th width="10%" align="right" style="display:{DISPLAY_HRG}"> {HARGA} </th>
+	      </tr>
+	    </thead>
+	  <!-- BEGIN DYNAMIC BLOCK: rowgroup -->
+	  <tr>
+	    <td colspan="4"><strong> {HEADER} </strong></td>
+	    <td align="right" nowrap="nowrap" style="display:{DISPLAY_HDRHRG}"><strong>{SUBTOTDISCOUNT}</strong></td>
+	    <td align="right" nowrap="nowrap" style="display:{DISPLAY_HDRHRG}"><strong>{SUBTOTAMOUNT}</strong></td>
+	    </tr>
+	  <!-- BEGIN DYNAMIC BLOCK: rowdetail -->
+	  <tr style="display:{DISPLAY_DETAIL}">
+	    <td align="right"> {BNUM}. </td>
+	    <td align="center" nowrap="nowrap"> {BTGL} </td>
+	    <td> {BTITLE} </td>
+	    <td align="right" nowrap="nowrap" style="display:{DISPLAY_HRG}"> {VQTY} </td>
+	    <td align="right" nowrap="nowrap" style="display:{DISPLAY_HRG}">{VDISCOUNT}</td>
+	    <td align="right" nowrap="nowrap" style="display:{DISPLAY_HRG}">{VAMOUNT}</td>
+	    </tr>
+	  <!-- END DYNAMIC BLOCK: rowdetail -->
+	  <tr style="display:{DISPLAY_SUBTOTHRG}">
+	    <td align="right" nowrap="nowrap" colspan="4"><strong> {{Subtotal}} </strong></td>
+	    <td align="right" nowrap="nowrap"><strong>{SUBTOTDISCOUNT}</strong></td>
+	    <td align="right" nowrap="nowrap"><strong>{SUBTOTAMOUNT}</strong></td>
+	    </tr>
+	  <!-- END DYNAMIC BLOCK: rowgroup -->
+	  <tr style="display:{DISPLAY_HRG}">
+	    <td align="right">&nbsp;</td>
+	    <td><strong> {TOTAL} </strong></td>
+	    <td>&nbsp;</td>
+	    <td align="right" nowrap="nowrap"></td>
+	    <td align="right" nowrap="nowrap">&nbsp;</td>
+	    <td align="right" nowrap="nowrap"><strong>{VTOTAL}</strong></td>
+	    </tr>
+	  <tr style="display:{DISPLAY_HRG}">
+	    <td align="right">&nbsp;</td>
+	    <td><strong> {TOTAL_DISKON} </strong></td>
+	    <td>&nbsp;</td>
+	    <td align="right" nowrap="nowrap"></td>
+	    <td align="right" nowrap="nowrap">&nbsp;</td>
+	    <td align="right" nowrap="nowrap"><strong>{VTOTDISC}</strong></td>
+	    </tr>
+	  <tr style="display:{DISPLAY_HRG}">
+	    <td align="right">&nbsp;</td>
+	    <td><strong> {TOTAL_TAGIHAN} </strong></td>
+	    <td>&nbsp;</td>
+	    <td align="right" nowrap="nowrap"></td>
+	    <td align="right" nowrap="nowrap">&nbsp;</td>
+	    <td align="right" nowrap="nowrap"><strong>{VTOTBAYAR}</strong></td>
+	    </tr>
+	  <tr style="display:{DISPLAY_HRG}">
+	    <td align="right">&nbsp;</td>
+	    <td><strong>{UANG_MUKA} </strong></td>
+	    <td>&nbsp;</td>
+	    <td align="right" nowrap="nowrap"></td>
+	    <td align="right" nowrap="nowrap">&nbsp;</td>
+	    <td align="right" nowrap="nowrap"><strong>{VUM}</strong></td>
+	    </tr>
+	  <tr style="display:{DISPLAY_HRG}">
+	    <td align="right">&nbsp;</td>
+	    <td><strong> {SISA_TAGIHAN} </strong></td>
+	    <td>&nbsp;</td>
+	    <td align="right" nowrap="nowrap"></td>
+	    <td align="right" nowrap="nowrap"></td>
+	    <td align="right" nowrap="nowrap"><strong>{VSISA}</strong></td>
+	    </tr>
+    </table></td>
+</tr>
+</table>
+<table width="100%" class="cleared">
+  <tr>
+    <td colspan="4" width="70%" style="vertical-align: bottom;">
+     <div class="pnote">
+        <span>&bull;&nbsp;{{Perkiraan Tagihan Sementara}}</span>
+        <span>&bull;&nbsp;({{Harap meminta bill asli/kuitansi bila telah melakukan pembayaran}})</span>
+        <span>&bull;&nbsp;{{Rincian_ini_bukanlah_bukti_pembayaran_yang_sah,Status_Pasien_masih_status_rawat/belum_pulang}}.</span> 		
+        <span>&bull;&nbsp;{{Apabila_ada_tagihan_yang_belum_tercantum,akan_ditagihkan_kemudian,antara_lain:Biaya_Rawat_jalan(poli/lab/radiologi/apotik)}}</span>
+     </div>
+     </td>
+    <td align="center"> {TANGGAL}<br />
+      <br />
+      <br />
+      <br />
+      <u>&nbsp;<strong>{KA_SIE_KEUANGAN}</strong>&nbsp;</u><br />
+      <!--Keuangan--></td>
+  </tr>
+</table>
+<!-- end bill_pasien_preview_kwitansi -->

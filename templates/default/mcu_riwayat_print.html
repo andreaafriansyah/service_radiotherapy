@@ -1,0 +1,291 @@
+<!-- START: mcu_riwayat_print.html -->
+
+<style type="text/css">
+    h3 { padding-bottom: 10px; margin-bottom: 5px; }
+    h4 { margin-bottom: 5px; }
+</style>
+
+<style type="text/css" media="print">
+    @page { margin: 1cm; margin-top: 3.5cm; padding: 0; }
+    body { margin: 0; padding: 0; }
+    body #previews { margin: 0; padding: 0; }
+</style>
+
+<!-- B: Print Render -->
+<div id="functions">
+    <ul>
+        <li><a href="#" onclick="window.print();">{{Print}}</a></li>
+        <li><a href="#" onclick="window.close();">{{Close}}</a></li>
+    </ul>
+</div>
+
+<div id="previews">
+    <h2 class="bdr">
+        <span class="rgt">
+            <span class="til">{{Nomor RM}}</span>
+            <span>{VNOREKMED}</span>
+        </span>
+
+        {{Riwayat Penyakit Pasien}}
+        <span>{{PATIENT DISEASE HISTORY}}</span>
+    </h2>
+
+    <h3 style="width: 50%; float: left;">
+        <span style="font-weight: normal; color: #333;">{{Nama Lengkap}}</span>
+        {VNAME_REAL}
+    </h3>
+
+    <div id="hhr" class="hrt">
+        <ul>
+            <li>
+                <span>{{Tgl. Pemeriksaan}}</span>: {VREG_DATE}
+            </li>
+        </ul>
+    </div>
+
+    <table width="100%">
+        <tbody>
+            <tr>
+                <td colspan="2">
+                    <h3>Keluhan Sekarang</h3>
+
+                    <div class="fil">
+                        {VCOL[0]}
+                    </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+
+    <table style="page-break-after: always;" width="100%">
+        <tbody>
+            <tr>
+                <td colspan="2">
+                    <h3 class="bdr">I. Penyakit Yang Pernah Diderita</h3>
+                </td>
+            </tr>
+            <tr>
+                <td width="50%">
+                    <h4>Kencing Manis</h4>
+
+                    <div class="fil">
+                        {VCOL[1][2]}
+                    </div>
+
+                    <h4>Penyakit Jantung</h4>
+
+                    <div class="fil">
+                        {VCOL[3][2]}
+                    </div>
+
+                    <h4>Penyakit Ginjal</h4>
+
+                    <div class="fil">
+                        {VCOL[5][2]}
+                    </div>
+
+                    <h4>Perawatan</h4>
+
+                    <div class="fil">
+                        {VCOL[22][2]}
+                    </div>
+
+                    <h4>Pengobatan</h4>
+
+                    <div class="fil">
+                        {VCOL[24][2]}
+                    </div>
+
+                    <h4>Lain-Lain</h4>
+
+                    <div class="fil">
+                        {VCOL[9][2]}
+                    </div>
+                </td>
+                <td width="50%">
+                    <h4>Hipertensi</h4>
+
+                    <div class="fil">
+                        {VCOL[2][2]}
+                    </div>
+
+                    <h4>Penyakit Paru-Paru</h4>
+
+                    <div class="fil">
+                        {VCOL[4][2]}
+                    </div>
+
+                    <h4>Kecelakaan</h4>
+
+                    <div class="fil">
+                        {VCOL[25][2]}
+                    </div>
+
+                    <h4>Prosedur Bedah</h4>
+
+                    <div class="fil">
+                        {VCOL[23][2]}
+                    </div>
+
+                    <h4>Alergi</h4>
+
+                    <div class="fil">
+                        {VCOL[8][2]}
+                    </div>
+
+                    <!--
+                    <h4>Penyakit Ayan</h4>
+
+                    <div class="fil">- Isi -</div>
+                    -->
+                </td>
+            </tr>
+        </tbody>
+    </table>
+
+    <table width="100%">
+        <tbody>
+            <tr>
+                <td colspan="2">
+                    <h3 class="bdr">II. Penyakit Keluarga</h3>
+                </td>
+            </tr>
+            <tr>
+                <td width="50%">
+                    <h4>Hipertensi</h4>
+
+                    <div class="fil">
+                        {VCOL[6][2]}
+                    </div>
+
+                    <h4>Penyakit Jantung</h4>
+
+                    <div class="fil">
+                        {VCOL[17][2]}
+                    </div>
+
+                    <h4>Gangguan Jiwa</h4>
+
+                    <div class="fil">
+                        {VCOL[19][2]}
+                    </div>
+                </td>
+                <td width="50%">
+                    <h4>Diabetes Mellitus</h4>
+
+                    <div class="fil">
+                        {VCOL[16][2]}
+                    </div>
+
+                    <h4>Penyakit Ginjal</h4>
+
+                    <div class="fil">
+                        {VCOL[18][2]}
+                    </div>
+
+                    <h4>Lain-Lain</h4>
+
+                    <div class="fil">
+                        {VCOL[20][2]}
+                    </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+        
+    <table width="100%">
+        <tbody>
+            <tr>
+                <td colspan="2">
+                    <h3 class="bdr">Kebiasaan</h3>
+                </td>
+            </tr>
+            <tr>
+                <td width="50%">
+                    <h4>Kebiasaan Makan</h4>
+
+                    <div class="fil">
+                        {VCOL[11][2]}
+                    </div>
+
+                    <h4>Merokok</h4>
+
+                    <div class="fil">
+                        {VCOL[13][2]}
+                    </div>
+
+                    <h4>Lain-lain</h4>
+
+                    <div class="fil">
+                        {VCOL[26][2]}
+                    </div>
+
+                    <!--
+                    <h4>Obat-obatan Diabetes</h4>
+
+                    <div class="fil">- Isi -</div>
+                    -->
+                </td>
+                <td width="50%">
+                    <h4>Minum Alkohol</h4>
+
+                    <div class="fil">
+                        {VCOL[12][2]}
+                    </div>
+
+                    <h4>Olahraga</h4>
+
+                    <div class="fil">
+                        {VCOL[14][2]}
+                    </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+
+    <table width="100%">
+        <tbody>
+            <tr>
+                <td width="25%" align="center">Petugas Pemeriksa MCU</td>
+                <td width="25%">&nbsp;</td>
+                <td width="25%">&nbsp;</td>
+                <td width="25%" align="center">Yang Diperiksa,</td>
+            </tr>
+            <tr>
+                <td width="25%" style="height: 50px;">&nbsp;</td>
+                <td width="25%" style="height: 50px;">&nbsp;</td>
+                <td width="25%" style="height: 50px;">&nbsp;</td>
+                <td width="25%" style="height: 50px;">&nbsp;</td>
+            </tr>
+            <tr>
+                <td width="25%" align="center">
+                    <u>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                    </u>
+                </td>
+                <td width="25%">&nbsp;</td>
+                <td width="25%">&nbsp;</td>
+                <td width="25%" align="center">
+                    <u>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                    </u>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+<!-- E: Print Render -->
+
+<!-- END: mcu_riwayat_print.html -->

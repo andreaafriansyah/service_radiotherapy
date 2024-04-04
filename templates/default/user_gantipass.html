@@ -1,0 +1,110 @@
+ <!-- start user_gantipass.html -->
+
+<style>
+.field-icon {
+	font-size: 18px!important;
+	filter: alpha(opacity=100);
+	color: #3276B1;
+	float: right;
+	padding: 8px;
+	margin-right: 3px;
+	margin-top: -33px;
+	position: relative;
+	z-index: 2;
+}
+</style>
+
+<script language="JavaScript">
+	function chkform_addform(frm)
+	{	
+		if (!checkBlank(frm.pass,frm.conf_pass)) return false;
+		if (frm.pass.value != frm.conf_pass.value)
+		{
+			frm.conf_pass.focus();
+			frm.conf_pass.style.backgroundColor = "wheat";
+			alert('{Password_Baru_tidak_sama} !');
+			return false;
+		}
+
+		if(frm.conf_pass.value.length<6)
+		{
+			alert('{{Password minimal 6 karakter}} !');
+			return false;
+		}
+		
+		return true;
+	}
+
+	function show_hide_pass(myObj, isShow)
+	{
+		if(isShow=='t')
+		{
+			$('#showPassIcon_'+myObj).hide();
+			$('#hidePassIcon_'+myObj).show();
+			$('#'+myObj).prop('type', 'text');
+		}
+		else
+		{
+			$('#showPassIcon_'+myObj).show();
+			$('#hidePassIcon_'+myObj).hide();
+			$('#'+myObj).prop('type', 'password');
+		}
+	}
+</script>
+<div class="popwrap">
+
+	<div class="popheader clear">
+		<form class="forms clear" name="login_pass" method="post" action="?mod=edit_passuser_act&login_id={VLOGID}&{SID}" onsubmit="return chkform_addform(this)">
+
+			<input type='hidden' name='tipe_akses' id='tipe_akses' value='{VTIPEAKSES}'/>
+			<header>{TITLE}</header>
+			<div class="note"><em>{MSG}</em></div>
+			<div class="padding-10 form-bg">
+				<fieldset class="hlf">
+					<div>
+						<label>{NAMA_ASLI}</label>
+						<span>{VNAMA_ASLI}</span>
+					</div>
+				</fieldset>
+				<fieldset class="hlf">
+					<div>
+						<label>{LOG_NAME}</label>
+						<span style='display:{VDISPINPUT}'>{VLOGIN_NAME}</span>
+						<input type='{VTYPEINPUT}' name='login_name' id='login_name' value='{VLOGIN_NAME}'/>
+					</div>
+				</fieldset>
+				{IS_ADMIN} {IS_USER}
+				<fieldset>
+					<fieldset class="hlf">
+						<div>
+							<label>{PASS}</label>
+							<input id="pass" name="pass" type="password" size="15" maxlength="255" >
+			            	<span id="showPassIcon_pass" class="fa fa-eye field-icon" title="Tampilkan Password" onclick="show_hide_pass('pass','t')"></span>
+			            	<span id="hidePassIcon_pass" style="display:none;"class="fa fa-eye-slash field-icon" title="Sembunyikan Password" onclick="show_hide_pass('pass','f')"></span>
+						</div>
+					</fieldset>
+					<fieldset class="hlf">
+						<div>
+							<label>{KONF_PASS}</label>
+							<input id="conf_pass" name="conf_pass" type="password" size="15" maxlength="255" >
+			            	<span id="showPassIcon_conf_pass" class="fa fa-eye field-icon" title="Tampilkan Password" onclick="show_hide_pass('conf_pass','t')"></span>
+			            	<span id="hidePassIcon_conf_pass" style="display:none;" class="fa fa-eye-slash field-icon" title="Sembunyikan Password" onclick="show_hide_pass('conf_pass','f')"></span>
+						</div>
+					</fieldset>
+				</fieldset>
+				<fieldset>
+					<div>
+						 <label>Minimal harus 6 karakter dengan kombinasi Huruf (besar/kecil) dan Angka. 
+						 	<a href="#" target="content" onclick="NewWindow('?mod=masterdata_user_nh&cmd=info_popup_password_aman','info_popup_password_aman',600,550,'yes');return false;"> Kenapa? </a> 
+						 </label>
+					</div>
+				</fieldset>
+			</div>
+			<footer>
+				<div class="left"><input class="btn btn-default" type="button" name="cancel" value="{Tutup} Window" onclick="window.close();"></div>
+				<input class="btn btn-primary" type="submit" name="add" value="{SUBMIT}">
+			</footer>
+		</form>
+	</div>
+</div>
+<!-- end user_gantipass.html -->

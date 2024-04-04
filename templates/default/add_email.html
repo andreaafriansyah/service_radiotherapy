@@ -1,0 +1,60 @@
+<!-- start add_email.html --> 
+<div align="center"> 
+  <table width="100%"    >    
+    <tr> 
+      <td align="left" ><img src="images/icon/nurse.gif" align="absmiddle"> {TITLE} 
+      </td>
+    </tr>
+  </table>
+  {ERRORMSG}
+  <script language="JavaScript">
+
+	function chkform_addform(frm)
+	{
+		<!--	if (!checkBlank(frm.bdate)) return false; -->
+		return true;
+	}
+	
+</script>
+<body onLoad="on_load('{OL}');">
+  <form action="?mod=email&cmd=send_email&{MYSID}" name="addform" method="post" onSubmit="return chkform_addform(this)">
+    <br>
+    <table width="100%"    >
+
+      <tr align="left"> 
+        <td width="3%" height="35" align="right">1.</td>
+        <td colspan="2">To</td>
+        <td  width="75%">
+        <textarea name="to" cols="100" rows="2"  id="to">{vto}</textarea></td>
+      </tr>
+      <tr align="left" > 
+        <td width="3%" height="39" align="right">2.</td>
+        <td colspan="2">CC</td>
+        <td  width="75%">
+        <textarea name="cc" cols="100" rows="2"  id="cc">{vcc}</textarea></td>
+      </tr>
+        <tr align="left" style="display :none"> 
+        <td align="right" width="3%">3.</td>
+        <td colspan="2">Type</td>
+        <td  width="75%" >{vtype} </td>
+      </tr>
+    </tr>
+   
+       <tr align="left" > 
+        <td width="3%" height="64" align="right">4.</td>
+        <td colspan="2">Message</td>
+        <td  width="75%">
+        <textarea name="message" cols="100" rows="20"  id="message">{vmessage}</textarea></td>
+      </tr>
+   </table>
+<div align="center"><br>
+	 <input name="kirim" type="submit" id="kirim"  value="{SUBMIT}">
+      <input name="batal" type="button" id="batal" value="{CANCEL}"  onClick="window.history.back();">
+      <input name="href" type="hidden" id="href" value="{vhref}">
+      <input name="tiid" type="hidden" id="tiid" value="{VTIID}">
+      <br>
+    </div>
+<p>&nbsp;</p>
+ </form>
+<!-- end add_email.html -->
+</div>

@@ -1,0 +1,164 @@
+<!-- start edit_journal_simple --> 
+<div class="general-container">
+<!-- <h1>Edit Jurnal </h1> -->
+<!-- <h2>
+&nbsp;<span style="display:">
+  <img src="images/print.gif" alt="Print This Page" onclick="NewWindow('print.php?mod=accounting_noheader&__submenu={__SUBMENU}&cmd=detail_jurnal_print&print=yes&bpbid={bpbid}&gltid={GLTID}&drid={DRID}&duedate={DUEDATE}&{SID}','print_detail','800','600','yes');return false;" /> -->
+            <!--input type="button"  value="P R I N T" onClick="NewWindow('print.php?mod=accounting_noheader&__submenu={__SUBMENU}&cmd=detail_jurnal_print&print=yes&bpbid={bpbid}&gltid={GLTID}&drid={DRID}&duedate={DUEDATE}&{SID}','print_detail','800','600','yes');return false;" /-->
+  <!-- </span>
+</h2> -->
+<font color=red>{MSG}</font>
+<div class="general-container">
+
+
+<form id="frm" name="frm" action="?mod=accounting_noheader&cmd=edit_trans_simple&save=y&gltid={GLTID}&{SID}" method="post" class="forms">
+
+<header>Edit Jurnal</header>
+
+<div class="padding-10 form-bg">
+
+      <fieldset class="egt">
+        <div>
+          <label>No. Doc</label>
+          <span>{DOCID}</span>
+          <!-- BEGIN DYNAMIC BLOCK: showjp -->
+          <span style="display:{none}">[<a onclick="if (confirm('Buat Jurnal Pembalik?')) location.replace('?mod=accounting&cmd=make_reverse_journal&gltid={GLTID}&{SID}');" title="Buat Jurnal Pembalik"><img src="images/icon/cancel_admission.gif" title="Reverse This Journal"> &nbsp; <strong>Buat Jurnal Pembalik</strong></a>]</span>
+          <!-- END DYNAMIC BLOCK: showjp -->          
+        </div>
+      </fieldset>
+      <fieldset class="sxt">
+        <div>
+          <label>Mata Uang</label>
+          <span>{CURR} &nbsp; Rate: &nbsp;{CRATE}</span>
+        </div>
+      </fieldset>
+      <fieldset class="egt">
+        <div>
+          <label>Tgl. Doc</label>
+          <span>{DDATE}</span>
+        </div>
+      </fieldset>
+      <fieldset class="egt">
+        <div>
+          <label>Status</label>
+          <span>{ISPOSTED}</span>
+        </div>
+      </fieldset>
+      <fieldset class="sxt">
+        <div>
+          <label>Tipe Doc</label>
+          <span>{DTYPE}</span>
+        </div>
+      </fieldset>
+      <fieldset class="sxt">
+        <div>
+          <label>Petugas</label>
+          <span>{POSTBY}</span>
+        </div>
+      </fieldset>
+      <fieldset class="fth"  style="display:{none3}">
+        <div>
+          <label>Kode Voucher</label>
+          <span>{NOTE} / Supplier Name. {SUPPLIER}</span>
+        </div>
+      </fieldset>
+      <fieldset>
+        <div>
+          <label>Keterangan</label>
+          <span>{DESC}</span>
+        </div>
+      </fieldset>
+
+    </div>
+<center>
+<table    style="width: 100%;" class="typ2 strp noborder neutral">
+  <thead>
+  <tr>
+    <td width="2%" rowspan="2" align="center" valign="middle" class="title">GL Account </td>
+    <td width="30%" rowspan="2" align="center" valign="middle" class="title">Description</td>
+    <td colspan="2" align="center" valign="middle" class="title">Amount Local </td>
+    <td colspan="2" align="center" valign="middle" class="title">Amount Original </td>
+    <td width="7%" rowspan="2" align="center" valign="middle" class="title">Reg. Num#</td>
+    <td width="7%" rowspan="2" align="center" valign="middle" class="title">Cost Center</td>
+    <!--
+    <td width="7%" rowspan="2" align="center" valign="middle" class="title">JO#</td>
+    -->
+  </tr>
+  <tr>
+    <td width="5%" align="center" valign="middle" class="title">Debet</td>
+    <td width="5%" align="center" valign="middle" class="title">Credit</td>
+    <td width="5%" align="center" valign="middle" class="title">Debet</td>
+    <td width="5%" align="center" valign="middle" class="title">Credit</td>
+  </tr>
+  </thead>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+    <td width="2%" valign="middle">{GL}</td>
+    <td valign="middle">&nbsp;{DESC}</td>
+    <td width="10%" valign="middle">&nbsp;{DEB}</td>
+    <td width="10%" valign="middle">&nbsp;{CRE}</td>
+    <td width="10%" valign="middle">&nbsp;{DEBO}</td>
+    <td width="10%" valign="middle">&nbsp;{CREO}</td>
+    <td width="7%" valign="middle">&nbsp;{NO_REG}</td>
+    <td width="7%" valign="middle">&nbsp;{CC}</td>
+    <!--
+    <td width="7%" valign="middle">&nbsp;{JO}</td>
+    -->
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  <tr>
+    <td width="2%" valign="middle">&nbsp;</td>
+    <td valign="middle">&nbsp;</td>
+    <td width="5%" valign="middle">&nbsp;</td>
+    <td width="5%" valign="middle">&nbsp;</td>
+    <td width="5%" valign="middle">&nbsp;</td>
+    <td width="5%" valign="middle">&nbsp;</td>
+    <td width="5%" valign="middle">&nbsp;</td>
+    <td width="15%" valign="middle">&nbsp;</td>
+    <!--
+    <td width="5%" valign="middle">&nbsp;</td>
+    -->
+  </tr>
+  <tr class="rowSum">
+    <td colspan="2" align="center" valign="middle">T O T A L</td>
+    <td width="12%" valign="middle">{TDEB}</td>
+    <td width="12%" valign="middle">{TCRE}</td>
+    <td width="12%" valign="middle">{CTDEB}</td>
+    <td width="12%" valign="middle">{CTCRE}</td>
+    <td width="7%" valign="middle">&nbsp;</td>
+    <td width="4%" valign="middle">&nbsp;</td>
+    <!--
+    <td width="7%" valign="middle">&nbsp;</td>
+    -->
+  </tr>
+</table>
+<footer>
+	<input type="button" class="btn btn-primary" value=" S A V E " onClick="if (confirm('Save this transaction?')) frm.submit();">
+  <input type="button" class="btn btn-primary" value=" P R I N T " onclick="NewWindow('print.php?mod=accounting_noheader&__submenu={__SUBMENU}&cmd=detail_jurnal_print&print=yes&bpbid={bpbid}&gltid={GLTID}&drid={DRID}&duedate={DUEDATE}&{SID}','print_detail','800','600','yes');return false;">
+</footer>
+</form>
+</center>
+<br>
+<div style="display:{none2};">
+<h2 align="left">Approval History </h2>
+<table width="100%"   >
+  <tr>
+    <td width="18%" align="center" class="title">Date</td>
+    <td width="64%" align="center" class="title">Notes</td>
+    <td width="18%" align="center" class="title">By</td>
+    <td align="center" class="title">Approval</td>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: riw -->
+  <tr>
+    <td align="center">{TGL}</td>
+    <td align="left">{NOTE}</td>
+    <td align="left">{BY}</td>
+    <td align="left">{STATUS}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: riw -->
+</table>
+</div>
+</div>
+</div>
+<!-- end edit_journal_simple -->
+		  

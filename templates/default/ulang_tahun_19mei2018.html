@@ -1,0 +1,49 @@
+<!-- start ulang_tahun_19mei2018.html -->
+<table width="100%"    >
+  <tr> 
+    <td ><img src="images/icon/i07_1.gif" width="16" align="absmiddle"> 
+      {TITLE} {BULAN}</td>
+  </tr>
+  <tr>
+    <td align="left">
+	<table width="50%"   cellspacing="0">
+      <tr>
+        <td>Filter</td>
+        <td>: {OPT} </td>
+      </tr>
+    </table>
+	</td>
+  </tr>
+</table>
+
+<table width="100%"   cellspacing="0">
+  <tr> 
+		<td width="75%" align="left"><br />
+	  <div class="listing">  
+      <table width="100%"  align="left"  >
+        <thead align="center"> 
+          <th width="6%">{NO}&nbsp;</th>
+          <th width="14%">{NO_RM}&nbsp;</th>
+          <th width="36%">{NAMA_PASIEN}&nbsp;</th>
+          <th width="27%">{TANGGAL_LAHIR}&nbsp;</th>
+          <th width="17%">{TELP}&nbsp;</th>
+        </thead>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <tr> 
+          <td align="right">{VNO}</td>
+          <td align="center">{VNO_RM}</td>
+          <td align="left"><a href='?mod=patient_select&pid={IDPASIEN}&cmd=view_detail&'>{SEXIMG}{NAMA}</a></td>
+          <td align="center">{VTANGGAL_LAHIR}</td>
+          <td align="left"><div align="center">{VTELP}</div></td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+		<tfoot>
+			<td colspan="5" align="right">&nbsp;{PREVNEXT}</td>
+		</tfoot>
+    </table>
+	</div>
+	</td>
+  </tr>
+</table>
+
+<!-- end ulang_tahun_19mei2018.html -->

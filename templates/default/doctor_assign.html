@@ -1,0 +1,386 @@
+<!-- start doctor_assign.html --> 
+<script language="JavaScript">
+function persentase(num)
+{
+	obj1 = addform.doctor_tarif;
+	obj2 = addform.share_konsul;
+	res_val = (num*100)/obj1.value;
+	obj2.value = res_val.toFixed(3);
+}
+function persentase2(num)
+{
+	obj1 = addform.doctor_tarif_nite;
+	obj2 = addform.share_konsul_m;
+	res_val = (num*100)/obj1.value;
+	obj2.value = res_val.toFixed(3);
+}
+</script>
+    <script language="JavaScript">
+
+function chkform_addform(frm)
+{
+    if (!checkBlank(frm.id_tenaga)) return false;
+    if (!checkBlank(frm.name_real)) return false;
+    if (!checkBlank(frm.birth_place)) return false;
+    if (!checkBlank(frm.byear)) return false;
+    if (!checkBlank(frm.sip)) return false;
+    if (!checkBlank(frm.str)) return false;
+    if (!checkBlank(frm.expire_date)) return false;
+    if (!checkBlank(frm.expire_date_str)) return false;
+ 	
+    if((document.getElementById('sex0').checked==false) && (document.getElementById('sex1').checked==false)){
+        msgFilterErr('Harap Memilih Jenis Kelamin.',document.getElementById('sex0'));
+		return false;
+    }
+    
+	if ((parseFloat(frm.share_konsul.value) > 100)||(parseFloat(frm.share_konsul.value) < 0)||(isNaN(frm.share_konsul.value))) 
+	{
+		alert("Sharing Konsultasi MAX 100% & MIN 0%");
+		return false;
+	}
+	if ((parseFloat(frm.share_visite.value) > 100)||(parseFloat(frm.share_visite.value) < 0)||(isNaN(frm.share_visite.value))) 
+	{
+		alert("Sharing Visite MAX 100% & MIN 0%");
+		return false;
+	}
+	return false;
+}
+</script>
+
+<div class="general-container">
+
+	<form class="forms" action="?mod=doctor_register&{SID}" name="addform" method="post" enctype="multipart/form-data" onsubmit="return chkform_addform(this);">
+		<header>{TITLE_P}</header>
+		{ERRORMSG} 
+		<div class="padding-10 form-bg">
+			<fieldset class="sxt">
+				<div>
+					<label>{TIPE_TARIF}</label>
+					{VMENU_TARIF}
+				</div>
+			</fieldset>
+			<fieldset class="sxt">
+				<div>
+					<label>{{TIPE VISITE}}</label>
+					{VCMBVISITE}
+				</div>
+			</fieldset>
+      <fieldset class="egt">
+        <div>
+          <label class="required">{SHORT_ID} *</label>
+          {COM_TENAGA_MEDIS}
+        </div>
+      </fieldset>
+			<fieldset class="thd">
+				<div>
+					<label class="required">{NAME_REAL} *</label>
+					<input name="name_real" type="text" id="name_real" value="{VNAME_REAL}" size="44" maxlength="127">
+				</div>
+			</fieldset>
+			<fieldset class="fth">
+				<div>
+					<label>{NAME_MARGA}, {(Ayah/Ibu/Suami/Istri)}</label>
+					<input name="name_marga" type="text" id="name_family" value="{VNAME_MARGA}" size="44" maxlength="63">
+				</div>
+			</fieldset>
+			<fieldset class="fth">
+				<div>
+					<label>{NAT_IDNR}</label>
+					<input name="nat_idnr" type="text" id="nat_idnr" value="{VNAT_IDNR}" maxlength="63">
+				</div>
+			</fieldset>
+			<fieldset class="thd">
+				<div>
+					<label class="required float-fix">{BIRTH_PLACE}, {DATE_BIRTH} *</label>
+					<input class="float" style="width: 55%;" name="birth_place" type="text" id="birth_place" value="{VBIRTH_PLACE}" maxlength="200">
+					<select class="float" style="width: 15%;" name="bdate" id="bdate">{OPT_DATE}</select>
+					<select class="float" style="width: 15%;" name="bmonth" id="bmonth">{OPT_MONTH}</select>
+					<input class="float" style="width: 15%;" name="byear" type="text" value="{BYEAR}" size="6" maxlength="4">
+				</div>
+			</fieldset>
+			<fieldset class="sxt">
+				<div>
+					<label  class="required">{SEX} *</label>
+					<span>
+						<input name="sex" id="sex0" type="radio" value="m" {male_checked}> {MALE}
+						<input type="radio" name="sex" id="sex1" value="f" {female_checked}> {FEMALE}
+					</span>
+				</div>
+			</fieldset>
+			<fieldset class="fth">
+				<div>
+					<label>{CITIZENSHIP}</label>
+					<input name="citizenship" type="text" id="citizenship" value="{VCITIZENSHIP}" maxlength="30">
+				</div>
+			</fieldset>
+			<fieldset class="sxt">
+				<div>
+					<label>{RELIGION}</label>
+					<input name="religion" type="text" id="religion" value="{VRELIGION}" maxlength="127">
+				</div>
+			</fieldset>
+			<fieldset class="sxt">
+				<div>
+					<label>{LAST_EDU}</label>
+					<input name="last_edu" type="text" id="last_edu" value="{VLAST_EDU}" size="44" maxlength="200">
+				</div>
+			</fieldset>
+			<fieldset class="sxt">
+				<div>
+					<label>{JOB}</label>
+					<input name="job" type="text" id="job" value="{VJOB}" size="44" maxlength="63">
+				</div>
+			</fieldset>
+			<fieldset class="sxt">
+				<div>
+					<label>Bank</label>
+					<input type="text" name="bank" value="{VBANK}" />
+				</div>
+			</fieldset>
+			<fieldset class="sxt">
+				<div>
+					<label>Bank Cabang</label>
+					<input type="text" name="bank_cabang" value="{VBANKCABANG}" />
+				</div>
+			</fieldset>
+			<fieldset class="sxt">
+				<div>
+					<label>Bank Atas Nama</label>
+					<input type="text" name="bank_an" value="{VBANKAN}" />
+				</div>
+			</fieldset>
+			<fieldset class="sxt">
+				<div>
+					<label>Bank No. Rekening</label>
+					<input type="text" name="bank_norek" value="{VBANKNOREK}" />
+				</div>
+			</fieldset>
+			<fieldset class="sxt">
+				<div>
+					<label>NPWP</label>
+					<input type="text" name="npwp" value="{VNPWP}" />
+				</div>
+			</fieldset>
+			<fieldset class="sxt">
+				<div>
+					<label class="required">SIP * </label>
+					<input type="text" name="sip" value="{VSIP}" />
+				</div>
+			</fieldset>
+			<fieldset class="sxt">
+				<div>
+					<label class="required">{{Tanggal Kadaluarsa SIP}} *</label>
+            <input  name="expire_date" id="expire_date" type="text" value="{VEXPIRE_DATE_RAW}" onKeyPress="checkKey(event,this,this.form);" readonly style="width: 80%; display: inline-block;" />
+            <span class="float fas fa-calendar-alt append" onClick="return showCalendar('expire_date', 'dd-mm-y')"></span>
+				</div>
+			</fieldset>
+			<fieldset class="sxt">
+				<div>
+					<label class="required">{{STR}} *</label>
+					<input name="str" type="text" id="str" value="{VSTR}" size="44" maxlength="63">
+				</div>
+			</fieldset>
+			<fieldset class="sxt">
+				<div>
+					<label class="required">{{Tanggal Kadaluarsa STR}} *</label>
+            <input  name="expire_date_str" id="expire_date_str" type="text" value="{VEXPIRE_DATE_STR_RAW}" onKeyPress="checkKey(event,this,this.form);" readonly style="width: 80%; display: inline-block;" />
+            <span class="float fas fa-calendar-alt append" onClick="return showCalendar('expire_date_str', 'dd-mm-y')"></span>
+				</div>
+			</fieldset>
+		</div>
+		<header>{ADDR_DESC}</header>
+		<div class="padding-10 form-bg">
+			<fieldset class="fth">
+				<div>
+					<label>{ADDR_STR}</label>
+					<input name="addr_str" type="text" id="addr_str" value="{VADDR_STR}" maxlength="63">
+				</div>
+			</fieldset>
+			<fieldset class="fth">
+				<div>
+					<label>{KELURAHAN}</label>
+					<input name="kelurahan" type="text" id="kelurahan" value="{VKELURAHAN}" maxlength="63">
+				</div>
+			</fieldset>
+			<fieldset class="fth">
+				<div>
+					<label>{KECAMATAN}</label>
+					<input name="kecamatan" type="text" id="kecamatan" value="{VKECAMATAN}" maxlength="63">
+				</div>
+			</fieldset>
+			<fieldset class="fth">
+				<div>
+					<label>{KABUPATEN}</label>
+					<input name="kabupaten" type="text" id="kabupaten" value="{VKABUPATEN}" maxlength="63">
+				</div>
+			</fieldset>
+			<fieldset class="fth">
+				<div>
+					<label>{ADDR_PROV}</label>
+					<input name="addr_prov" type="text" id="addr_prov" value="{VADDR_PROV}" maxlength="63">
+				</div>
+			</fieldset>
+			<fieldset class="fth">
+				<div>
+					<label>{ADDR_ZIP}</label>
+					<input name="addr_zip" type="text" id="addr_zip" value="{VADDR_ZIP}" maxlength="7">
+				</div>
+			</fieldset>
+			<fieldset class="fth">
+				<div>
+					<label class="float-fix">{PH_NR}</label>
+					<input class="float" style="width: 30%" name="ph_code" type="text" id="oph_code" value="{VPH_CODE}" size="6" maxlength="4">
+					<input class="float" style="width: 70%" name="ph_nr" type="text" id="ph_nr" value="{VPH_NR}" maxlength="10">
+				</div>
+			</fieldset>
+			<fieldset class="fth">
+				<div>
+					<label>{MOBILE_NR}</label>
+					<input name="mobile_nr" type="text" id="mobile_nr" value="{VMOBILE_NR}" maxlength="16">
+				</div>
+			</fieldset>
+		</div>
+		<header>{OFF_ADDRESS}</header>
+		<div class="padding-10 form-bg">
+			<fieldset class="trd">
+				<div>
+					<label>{OFF_ADDR}</label>
+					<input name="off_addr" type="text" id="off_addr" value="{VOFF_ADDR}" size="50" maxlength="63">
+				</div>
+			</fieldset>
+			<fieldset class="fth">
+				<div>
+					<label class="float-fix">{OPH_NR}</label>
+					<input class="float" style="width: 30%" name="oph_code" type="text" id="oph_code" value="{VOPH_CODE}" size="5" maxlength="4">
+					<input class="float" style="width: 70%" name="oph_nr" type="text" id="oph_nr" value="{VOPH_NR}" maxlength="10">
+				</div>
+			</fieldset>
+		</div>
+		<header>{JOB_DESC}</header>
+		<div class="padding-10 form-bg">
+			<fieldset class="sxt">
+				<div>
+					<label>{DOCTOR_ID}</label>
+					<input name="doctor_id" type="text" id="off_addr" value="{VDOCTOR_ID}" size="10" maxlength="63">
+				</div>
+			</fieldset>
+			<fieldset class="thd">
+				<div>
+					<label>{CONTRACT_CLASS}</label>
+					<input name="contract_class" type="text" id="off_addr" value="{VCONTRACT_CLASS}" maxlength="63">
+				</div>
+			</fieldset>
+			<fieldset class="thd">
+				<div>
+					<label>{JOB_FUNCTION_TITLE}</label>
+					<input name="job_function_title" type="text" id="off_addr" value="{VJOB_FUNCTION_TITLE}" maxlength="63">
+				</div>
+			</fieldset>
+			<fieldset class="sxt">
+				<div>
+					<label class="float-fix">{DATE_EXIT}</label>
+					<select class="float" style="width: 30%;" name="exit_bdate" id="join_bdate">
+						{VEXIT_BDATE}
+					</select>
+					<select class="float" style="width: 30%;" name="exit_bmonth" id="select">
+						{VEXIT_BMONTH}
+					</select>
+					<input class="float" style="width: 40%;" name="exit_byear" type="text" value="{VEXIT_BYEAR}" size="6" maxlength="4" />
+				</div>
+			</fieldset>
+			<fieldset class="sxt">
+				<div>
+					<label class="float-fix">{CONTRACT_START}</label>
+					<select class="float" style="width: 30%;" name="con_start_bdate" id="join_bdate">
+						{VCON_START_BDATE}
+					</select>
+					<select class="float" style="width: 30%;" name="con_start_bmonth" id="join_bmonth">
+						{VCON_START_BMONTH}
+					</select>
+					<input class="float" style="width: 40%;" name="con_start_byear" type="text" value="{VCON_START_BYEAR}" size="6" maxlength="4" />
+				</div>
+			</fieldset>
+			<fieldset class="sxt">
+				<div>
+					<label class="float-fix">{CONTRACT_END}</label>
+					<select class="float" style="width: 30%;" name="con_end_bdate" id="join_bdate">
+						{VCON_END_BDATE}
+					</select>
+					<select class="float" style="width: 30%;" name="con_end_bmonth" id="join_bmonth">
+						{VCON_END_BMONTH}
+					</select>
+					<input class="float" style="width: 40%;" name="con_end_byear" type="text" value="{VCON_END_BYEAR}" size="6" maxlength="4" />
+				</div>
+			</fieldset>
+			<fieldset class="sxt">
+				<div>
+					<label>{DOC_TAMU}</label>
+					<span>
+						<input name="is_doc_tamu" type="checkbox" value="t" {CHECKLIST} /> {checklist_jika_dokter_tamu}
+					</span>
+				</div>
+			</fieldset>
+			<fieldset class="thd">
+				<div>
+					<label>{GUARANTEE_FEE}</label>
+					<input name="guarantee_fee" type="text" id="guarantee_fee" value="{VGUARANTEE_FEE}" maxlength="63" />
+				</div>
+			</fieldset>
+		</div>
+		<!-- BEGIN DYNAMIC BLOCK: class -->
+		<!-- END DYNAMIC BLOCK: class -->
+		<header>{DEPT_TUJUAN}</header>
+		<div class="padding-10 form-bg">
+			
+			<table width="100%">
+			<!-- BEGIN DYNAMIC BLOCK: dept -->
+			{TR}
+			<td>
+			<input type="checkbox" name="num_row[{VNO}]" value="{VDID}" {check} />
+			{VNAME_DEPT}
+			<input type="hidden" name="ddid[{VNO}]" value="{VDDID}" />
+			<input type="hidden" name="did[{VNO}]" value="{VDID}" /></td>
+			{TRE}
+			<!-- END DYNAMIC BLOCK: dept -->
+			</table>
+			
+		</div>
+		<header>{PHOTONAME}</header>
+		<div class="padding-10 form-bg">
+			<fieldset class="fth">
+				<div>
+					<label>{BROWSE}</label>
+					<input name="photo" type="file" id="photo" value="{VPHOTO}" size="50" maxlength="63" />
+				</div>
+			</fieldset>
+			<fieldset class="trd">
+				<div>
+					<label>{{Aturan pembagian antrian walk in dan perjanjian, ex. 4:2 yaitu 4 perjanjian dan 2 walk in}}</label>
+					<input type="text" name="queuing_rules" id="queuing_rules" value="{queuing_rules}" style="width: 10%;" />
+				</div>
+			</fieldset>
+		</div>
+
+		<header>{{BPJS KESEHATAN}}</header>
+		<div class="padding-10 form-bg">
+			<fieldset class="fth">
+				<div>
+					<label>{{Kode DPJP BPJS}}</label>
+					{CBDPJP}
+				</div>
+			</fieldset>
+		</div>
+		
+		<input name="act" type="hidden" value="{VACT}">
+		<input name="pid" type="hidden" id="pid" value="{VPID}">
+		<footer>
+			<div class="left">
+				<input class="btn btn-default" name="batal" type="button" id="batal" value="{CANCEL}" onclick="window.location.replace('?mod=doctor_detail&pid={VPID}&{SID}')">
+			</div>
+			<input class="btn btn-primary" name="kirim" type="submit" id="kirim" value="{SUBMIT}">
+		</footer>
+		
+	</form>
+
+</div>
+<!-- end doctor_assign.html -->

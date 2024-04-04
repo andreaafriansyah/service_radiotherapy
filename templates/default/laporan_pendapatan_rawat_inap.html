@@ -1,0 +1,178 @@
+<!-- START: laporan_pendapatan_rawat_inap.html -->
+
+<script type="text/javascript">
+    function do_printxls (type) {
+        $link = "cetak.php?mod=kasir_nh&cmd=laporan_pendapatan_rawat_inap";
+        $link += "&tgl1="+frm.tgl1.value;
+        $link += "&tgl2="+frm.tgl2.value;
+        if (type == 1) {
+            $link += "&is_excel=yes";
+            window.location.replace($link);
+        } else {
+            $link += "&is_print=yes";
+            popFullScreen($link);
+        };
+    }
+</script>
+
+<div class="general-container">
+
+    <form name="frm" id="frm" method="POST" action="?mod=kasir_laporan&cmd=laporan_pendapatan_rawat_inap&{SID}" class="forms">
+        <header>{TITLE}</header>
+        <div class="padding-10 form-bg">
+            <fieldset class="thd">
+                <div>
+                    <label>Periode Tgl Input</label>
+                    <input class="float" style="width: 20%" type="text" name="tgl1" id="tgl1" value="{VTGL1}" readonly="" />
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+                    <span class="float" style="width: 20%; text-align: center;">S/D</span>
+                    <input class="float" style="width: 20%" type="text" name="tgl2" id="tgl2" value="{VTGL2}" readonly="" />
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl2', 'dd-mm-y')"></span>
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <input class="btn btn-default" type="button" name="xls" id="xls" value="SImpan Ke Excel" onclick="do_printxls(1);" />
+            <input class="btn btn-default" type="button" name="print" id="print" value="Cetak" onclick="do_printxls();" />
+            <input class="btn btn-primary" type="submit" name="view" id="view" value="Tampil" />
+        </footer>
+    </form>
+
+    <table width="100%" class="typ1 strp">
+        <thead>
+            <tr>
+                <th width="1%">No</th>
+                <th>No.RM</th>
+                <th>NAMA PASIEN</th>
+                <th>NO REG</th>
+								<th>Tgl Masuk</th>
+								<th>Tgl Keluar</th>
+                <th>adm</th>
+                <th>alat</th>
+                <th>tdk</th>
+                <th>lab</th>
+                <th>rad</th>
+                <th>kamar</th>
+                <th>visit</th>
+                <th>operasi</th>
+                <th>persalinan</th>
+                <th>obat</th>
+                <th>facility</th>
+                <th>mcu</th>
+                <th>paket</th>
+                <th>darah</th>
+                <th>ambulance</th>
+                <th>hemo</th>
+                <th>rehab</th>
+                <th>biaya_lain</th>
+                <th>subtotal</th>
+                <th>disc</th>
+                <th>rounding</th>
+                <th>total</th>
+                <th>piutang</th>
+                <th>diskon</th>
+                <th>transfer</th>
+                <th>cash</th>
+                <th>dp</th>
+                <th>credit_bca</th>
+                <th>credit_bri</th>
+                <th>credit_cimb</th>
+                <th>credit_mandiri</th>
+                <th>debet_bca</th>
+                <th>debet_bri</th>
+                <th>debet_cimb</th>
+                <th>debet_mandiri</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr>
+                <td>{VNO}</td>
+				<td>{VNO_RM}</td>
+				<td>{VNAMA_PASIEN}</td>
+				<td>{VNO_REG}</td>
+				<td>{VTGL_MASUK}</td>
+				<td>{VTGL_KELUAR}</td>
+				<td>{adm}</td>
+				<td>{alat}</td>
+				<td>{tdk}</td>
+				<td>{lab}</td>
+				<td>{rad}</td>
+				<td>{kamar}</td>
+				<td>{visit}</td>
+				<td>{operasi}</td>
+				<td>{persalinan}</td>
+				<td>{obat}</td>
+				<td>{facility}</td>
+				<td>{mcu}</td>
+				<td>{paket}</td>
+				<td>{darah}</td>
+				<td>{ambulance}</td>
+				<td>{hemo}</td>
+				<td>{rehab}</td>
+				<td>{biaya_lain}</td>
+				<td>{subtotal}</td>
+				<td>{disc}</td>
+				<td>{rounding}</td>
+				<td>{total}</td>
+				<td>{piutang}</td>
+				<td>{diskon}</td>
+				<td>{transfer}</td>
+				<td>{cash}</td>
+				<td>{dp}</td>
+				<td>{credit_bca}</td>
+				<td>{credit_bri}</td>
+				<td>{credit_cimb}</td>
+				<td>{credit_mandiri}</td>
+				<td>{debet_bca}</td>
+				<td>{debet_bri}</td>
+				<td>{debet_cimb}</td>
+				<td>{debet_mandiri}</td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+        <tfoot>
+            <tr>
+                <td class="label" colspan="6" align="right"><b>Total</b></td>
+                <td class="label"><b>{tot_adm}</b></td>
+                <td class="label"><b>{tot_alat}</b></td>
+                <td class="label"><b>{tot_tdk}</b></td>
+                <td class="label"><b>{tot_lab}</b></td>
+                <td class="label"><b>{tot_rad}</b></td>
+                <td class="label"><b>{tot_kamar}</b></td>
+                <td class="label"><b>{tot_visit}</b></td>
+                <td class="label"><b>{tot_operasi}</b></td>
+                <td class="label"><b>{tot_persalinan}</b></td>
+                <td class="label"><b>{tot_obat}</b></td>
+                <td class="label"><b>{tot_facility}</b></td>
+                <td class="label"><b>{tot_mcu}</b></td>
+                <td class="label"><b>{tot_paket}</b></td>
+                <td class="label"><b>{tot_darah}</b></td>
+                <td class="label"><b>{tot_ambulance}</b></td>
+                <td class="label"><b>{tot_hemo}</b></td>
+                <td class="label"><b>{tot_rehab}</b></td>
+                <td class="label"><b>{tot_biaya_lain}</b></td>
+                <td class="label"><b>{tot_subtotal}</b></td>
+                <td class="label"><b>{tot_disc}</b></td>
+                <td class="label"><b>{tot_rounding}</b></td>
+                <td class="label"><b>{tot_total}</b></td>
+                <td class="label"><b>{tot_piutang}</b></td>
+                <td class="label"><b>{tot_diskon}</b></td>
+                <td class="label"><b>{tot_transfer}</b></td>
+                <td class="label"><b>{tot_cash}</b></td>
+                <td class="label"><b>{tot_dp}</b></td>
+                <td class="label"><b>{tot_credit_bca}</b></td>
+                <td class="label"><b>{tot_credit_bri}</b></td>
+                <td class="label"><b>{tot_credit_cimb}</b></td>
+                <td class="label"><b>{tot_credit_mandiri}</b></td>
+                <td class="label"><b>{tot_debet_bca}</b></td>
+                <td class="label"><b>{tot_debet_bri}</b></td>
+                <td class="label"><b>{tot_debet_cimb}</b></td>
+                <td class="label"><b>{tot_debet_mandiri}</b></td>
+            </tr>
+        </tfoot>
+    </table>
+
+</div>
+
+<!-- END: laporan_pendapatan_rawat_inap.html -->

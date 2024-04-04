@@ -1,0 +1,50 @@
+<!-- start icd -->
+<script type="text/javascript" src="assets/base/scripts/system/jquery.layout.min.js"></script>
+<script type="text/javascript">
+    var barLayout; 
+    $(document).ready(function () {
+
+        $('body').layout({ 
+            
+                applyDefaultStyles:     false
+            ,   center__paneSelector:   ".popwrap" 
+            ,   center__onresize:       "middleLayout.resizeAll" 
+
+        });
+
+        $('.popwrap').layout({ 
+            
+                applyDefaultStyles:     false
+            ,   center__paneSelector:   ".popcontent" 
+            ,   center__onresize:       "middleLayout.resizeAll" 
+            ,   north__paneSelector:    ".popheader" 
+            ,   north__size:            170
+            ,   north__resizable:       false
+            ,   north__closable:        false
+            ,   north__spacing_open:    0
+            ,   south__paneSelector:    ".popfooter" 
+            ,   south__size:            45
+            ,   south__resizable:       false
+            ,   south__closable:        false
+            ,   south__spacing_open:    0
+        });
+
+        $('.popcontent').perfectScrollbar();
+
+    });
+</script>
+<body {DISABLE}>
+
+    <div class="popwrap">
+        <iframe class="popheader" src="?mod=all_soap&pid={VPID}&{SID}" width="100%" height="400" name="detail" id="detail" frame style="border: 1px solid #ccc;"></iframe> 
+        <iframe class="popcontent" src="?mod=patient_icd_soap_outpatient&regpid={VREGPID}&pid={VPID}&{SID}" name="detail" id="detail" frame  style="border: 1px solid #ccc;"> 
+        </iframe> 
+        <div class="popfooter">
+            <input class="btn btn-primary" type="button" name="button"  value="Close" onClick="window.close();window.opener.location.replace('?mod=rekam_medis_icd_op&d={vd1}&m={vm1}&y={vy1}&d2={vd2}&m2={vm2}&y2={vy2}');" />
+        </div>
+    </div>
+</body>
+
+
+
+<!-- end icd -->

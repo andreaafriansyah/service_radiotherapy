@@ -1,0 +1,171 @@
+<!--Start pengkajian_rawat_inap_dokter_soap.html-->
+
+<script type="text/javascript">
+$(document).ready(function(){
+  var is_perawat = '{uid}';
+  if (is_perawat == 't') {
+        $(":input").each(function(){
+            var alt = $(this);
+            if(alt.attr("type")!= "button")
+                alt.attr("disabled","true");
+        }); 
+        $("#submit").hide();
+    }
+});
+function save_soap_session()
+{
+  var diagnosa_s = $("#cat_dokter_s").val();
+  var diagnosa_o = $("#cat_dokter_o").val();
+  var diagnosa_a = $("#cat_dokter_a").val();
+  var diagnosa_p = $("#cat_dokter_p").val();
+  var cat_tindakan = $("#cat_tindakan").val();
+  var url = "?mod=patient_noheader&cmd=save_session_soap";
+  var data = {regpid:{REGPID}, diagnosa_s:diagnosa_s, diagnosa_o:diagnosa_o, diagnosa_a:diagnosa_a, diagnosa_p:diagnosa_p, cat_tindakan:cat_tindakan};
+  
+  $.post(url, data, function(res){
+    //console(res);
+    console.log("masuk");
+  });
+}
+
+function isi_object(isi,vid)
+{   
+  if (isi == 'soap') {
+    $.post('?mod=doctor_soap_template&cmd=get_template_soap&{SID}', {id:vid}, 
+      function(data) {
+        $('#cat_dokter_s').val(data.s);
+        $('#cat_dokter_o').val(data.o);
+        $('#cat_dokter_a').val(data.a);
+        $('#cat_dokter_p').val(data.p);
+        return false;
+      }, 'json'
+    );
+  }
+}
+
+function cek_angka (e) {
+  var ank = e.charCode ? e.charCode : e.keyCode;
+
+  if ((ank != 8) && (ank != 46) && (!(ank >= 37) || !(ank <= 40))) {        
+    if (ank < 48 || ank > 57)
+      return false;
+  }
+}
+
+function cekDiskon (obj) {
+  if (obj.value > 100 || obj.value < 0) {
+    alert('Diskon Tidak Boleh Melebihi 100 Dan Kurang Dari 0');
+    obj.value = 0;
+    return false;
+  }
+}
+
+function doAdmit () {
+  var disc = frm.discount_doc.value;
+  var msg = disc == 0 ? 'Lanjutkan Simpan SOAP Tanpa Diskon Visit ?' : 'Lanjutkan Simpan SOAP Dengan Diskon Visit '+disc+' %';
+
+  if (confirm(msg))
+    frm.submit();
+
+  return false;
+}
+</script>
+
+<style>
+  .vwrap { overflow: hidden; margin: 20px; }
+  .vwrap .vittitle { font-family: 'Montserrat'; padding: 0 5px 10px 5px; text-transform: uppercase; }
+  .vwrap .vittitle .date { float: right; font-size: 12px; margin-top: 5px; letter-spacing: 2px; font-family: 'Open Sans'; }
+  .vwrap .vittitle i { color: #358226; }
+  .vwrap .halfb { float: left; width: 50%; }
+  .vwrap .halfb .blocks { margin: 3px; font-family: 'Open Sans'; font-size: 13px; line-height: 1.6em; text-shadow: 0 0 2px rgba(0,0,0,.2); }
+  .vwrap .halfb .blocks .soapblock { min-height: 80px; }
+  .vwrap .halfb .blocks label { border-bottom: 1px solid #DFE8F6; color: #EC102D; font-family: 'Montserrat'; display: block; font-size: 10px; font-weight: normal; text-transform: uppercase; letter-spacing: 2px; padding: 2px 0; margin-bottom: 2px; }
+  .vwrap .header { clear: both; color: #4A8D68; font-family: 'Montserrat'; display: block; font-size: 16px; font-weight: normal; text-transform: uppercase; letter-spacing: 2px; margin: 5px 3px; padding-top: 10px; }
+  .vwrap .header span { color: #358226; display: block; font-family: 'Open Sans'; font-size: 11px; text-transform: capitalize; }
+  .vwrap .vitals { float: left; width: 25%; }
+  .vwrap .vitals div { background: #DFE8F6; border: 1px solid #99BBE8; margin: 3px; font-family: 'Open Sans'; padding: 10px; box-shadow: 0 0 2px rgba(0,0,0,.2); }
+  .vwrap .vitals div .vtitle { font-family: 'Montserrat'; font-weight: normal; font-size: 12px; text-transform: uppercase; }
+  .vwrap .vitals div .vvalue { color: #078574; float: right; font-family: 'Open Sans'; font-weight: bold; font-size: 12px; }
+  .vwrap .vitals div .vvalue span { font-weight: normal; color: #EC102D; text-shadow: 0 0 2px rgba(0,0,0,.2); }
+  .vwrap .vitals div .vvalue sup { vertical-align: top; font-size: 7px; }  
+</style>
+
+<div class="vwrap">
+  <div class="vittitle">
+    <div class="date"><i class="fa fa-calendar"></i> {DATENOW} <i class="fa fa-clock-o"></i> {HOUR}</div>
+    Tanda - Tanda Vital
+  </div>
+
+  <div class="vitals"><div><span class="vvalue">{weight} <span>Kg</span></span><span class="vtitle">BB</span></div></div>
+  <div class="vitals"><div><span class="vvalue">{height_2} <span>Cm</span></span><span class="vtitle">TB</span></div></div>
+  <div class="vitals"><div><span class="vvalue">{bp} <span>mm Hg</span></span><span class="vtitle">TD</span></div></div>
+  <div class="vitals"><div><span class="vvalue">{pr} <span>x / Menit</span> </span><span class="vtitle">Nadi</span></div></div>
+  <div class="vitals"><div><span class="vvalue">{temperature} <span>C</span></span><span class="vtitle">Suhu</span></div></div>
+  <div class="vitals"><div><span class="vvalue">{rr} <span>x / Menit</span></span><span class="vtitle">RR</span></div></div>
+  <div class="vitals"><div><span class="vvalue"><span>E</span>&nbsp;&nbsp;{es} &nbsp;&nbsp;&nbsp;<span>M &nbsp;&nbsp;</span>{me}&nbsp;&nbsp;&nbsp;<span>V</span>&nbsp;&nbsp;{vo}</span><span class="vtitle">GCS</span></div></div>
+  <!--div class="vitals"><div><span class="vvalue">{spo} <span>%</span></span><span class="vtitle">SpO2</span></div></div-->
+  
+  <div class="halfb">
+    <div class="blocks">
+      <label for="">Prediagnosis</label>
+      {referrer_notes}
+    </div>
+  </div>
+
+  <div class="halfb">
+    <div class="blocks">
+      <label for="">Allergies</label>
+      {vket_alergi}
+    </div>
+  </div>
+
+  <div class="header">
+    Doctor SOAP
+  </div>
+</div>
+
+<div class="subwrap">
+  
+  <form method="post" name="frm" id="frm" action="?mod=ranap_pengkajian_dokter_soap_add&regpid={REGPID}&pid={PID}&{SID}">
+    <input type="button" name="Button2" value="Soap Template"  onClick="NewWindow('?mod=soap_object_select&roid=3&doc_id={DOC_ID}&{SID}','select_formula',800,400,'yes');" style="float:right;margin-bottom:5px;" />
+
+    <table width="100%">
+      <tr>
+        <td width="50%" class="group tits">Subjective</td>
+        <td width="50%" class="group tits">Objective</td>
+      </tr>
+      <tr>
+        <td><textarea name="cat_dokter_s" id="cat_dokter_s" onblur="save_soap_session();" class="soap" style="width: 100%; height: 100px;" {dis}>{cat_dokter_s}</textarea></td>
+        <td><textarea name="cat_dokter_o" id="cat_dokter_o" onblur="save_soap_session();" class="soap" style="width: 100%; height: 100px;" {dis}>{cat_dokter_o}</textarea></td>
+      </tr>
+      <tr>
+        <td class="group tits">Assesment</td>
+        <td class="group tits">Planning</td>
+      </tr>
+      <tr>
+        <td><textarea name="cat_dokter_a" id="cat_dokter_a" onblur="save_soap_session();" class="soap" style="width: 100%; height: 100px;" {dis}>{cat_dokter_a}</textarea></td>
+        <td><textarea name="cat_dokter_p" id="cat_dokter_p" onblur="save_soap_session();" class="soap" style="width: 100%; height: 100px;" {dis}>{cat_dokter_p}</textarea></td>
+      </tr>
+      <tr>
+        <td class="group tits" colspan="2">Instruksi / Tindakan / Catatan (Bila ada)</td>
+      </tr>
+      <tr>
+        <td colspan="2"><textarea name="cat_tindakan" id="cat_tindakan" onblur="save_soap_session();" class="soap" style="width: 100%; height: 100px;" {dis}>{cat_tindakan}</textarea></td>
+      </tr>
+      <tr>
+        <td class="group tits" {DISPDOKTER}>Dokter Pemeriksa : </td>
+        <td class="group tits">
+          Diskon Dokter : <input type="text" class="soap" name="discount_doc" id="discount_doc" value="0" onkeypress="return cek_angka(event);" onchange="cekDiskon(this);" maxlength="3" size="4" /> %
+        </td>
+      </tr>
+      <tr {DISPDOKTER}>
+        <td colspan="2">{VDOKTER}</td>
+      </tr>
+    </table>
+    
+    <input type="submit" value="SUBMIT" id="submit">
+
+  </form>
+
+</div>
+<!--End pengkajian_rawat_inap_dokter_soap.html-->

@@ -1,0 +1,36 @@
+<!-- Start laporan_bayi_lahir_rendah.html -->
+<h1>Laporan Bayi Baru Lahir</h1>
+
+<div class='listing'>
+	<table width='100%'>
+		<tr>
+			<th>No</th>
+			<th>Nama Ibu</th>
+			<th>RM Ibu</th>
+			<th>Nama Bayi</th>
+			<th>RM Bayi</th>
+			<th>Tanggal Lahir Bayi</th>
+			<th>Berat Bayi</th>
+			<th>Panjang Bayi</th>
+			<th>Keadaan Bayi</th>
+			<th>Tipe Penjamin</th>
+      <th>Tindakan</th>
+		</tr>
+		<!-- BEGIN DYNAMIC BLOCK: row -->
+		<tr>
+			<td align='center'>{VNO}</td>
+			<td >{VNAMA_IBU}</td>
+			<td align='center'>{VRM_IBU}</td>
+			<td >{VNAMA_BAYI}</td>
+			<td align='center'>{VRM_BAYI}</td>
+			<td align='center'>{VTGLLAHIR_BAYI}</td>
+			<td align='center'>{VBERAT_BAYI}</td>
+			<td align='center'>{VPANJANG}</td>
+			<td align='center'>{VMENINGGAL}</td>
+        <td align="center">{VTIPE_PENJAMIN}</td>
+        <td align="center">{VTINDAKAN}</td>
+		</tr>
+		<!-- END DYNAMIC BLOCK: row -->
+	</table>
+</div>
+<!-- end laporan_bayi_lahir_rendah.html -->

@@ -1,0 +1,60 @@
+<!-- START: report_radiologi_pemeriksaan_per_alat_prn.html -->
+<style type="text/css">
+    table tr th { vertical-align: middle; text-transform: uppercase; }
+    table tr td { border: 1px solid #000; text-align: center; padding: 2px; }
+    table tr td.ctitle { text-align: left }
+    h2 { text-transform: uppercase; }
+</style>
+
+<style type="text/css" media="print">
+    @page {
+        margin-top: -1.5cm;
+        padding: 0;
+    }
+</style>
+
+<!-- BEGIN DYNAMIC BLOCK: XLSHIDE -->
+<div id="functions">
+    <ul>
+        <li><a href="#" onClick="window.print();">Cetak</a></li>
+        <li><a href="#" onClick="window.close();">Tutup</a></li>
+    </ul>
+</div>
+<!-- END DYNAMIC BLOCK: XLSHIDE -->
+
+<table width="100%">
+    <tr>
+        <td colspan="22">{{Laporan Jumlah Pemeriksaan Per Alat}}</td>
+    </tr>
+    <tr>
+        <td colspan="2">{{Periode}}</td>
+        <td colspan="20">{VBLN} {VYEAR}</td>
+    </tr>
+</table>
+
+    <table width="100%" class="typ1 strp">
+        <thead>
+            <tr>
+                <th >{{Tanggal}}</th>
+                <!-- BEGIN DYNAMIC BLOCK: rh_group -->
+                <th >{rad_group_name}</th>        
+                <!-- END DYNAMIC BLOCK: rh_group -->        
+                <th >{{Jumlah Pemeriksaan}}</th>
+                <th >{{Jumlah Pasien}}</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr>
+                <td>{tgl_order}</td>
+                <!-- BEGIN DYNAMIC BLOCK: row_per_group -->
+                <td>{jml_pemeriksaan_pergroup}</td>
+                <!-- END DYNAMIC BLOCK: row_per_group -->
+                <td>{jml_pemeriksaan}</td>
+                <td>{jml_pasien}</td>                
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+    </table>
+
+<!-- END: report_radiologi_pemeriksaan_per_alat_prn.html -->

@@ -1,0 +1,96 @@
+<!-- start laboratory_rujukan.html -->
+<div class="general-container">
+<!-- BEGIN DYNAMIC BLOCK: search -->
+<form action="?mod=laboratory_report&cmd=report_lab_rekonsiliasi" method="get" name="tampil" id="tampil" enctype="multipart/form-data" class="forms">
+    <header>{Laporan Rekonsiliasi Laboratorium}</header>
+    <input type="hidden" name="xls" id="xls" value="" />
+    <input type="hidden" name="mod" value="laboratory_report" />
+    <input type="hidden" name="next_no" value="{no_vn}" />
+    <input type="hidden" name="cmd" value="report_lab_rekonsiliasi" />
+    <div class="padding-10 form-bg">
+        <fieldset class="fth">
+            <div>
+                <label class="float-fix">{Periode}</label>
+                <input class="float" style="width: 25%" type="text" name="tgl1" id="tgl1" size="20" maxlength="10" readonly="readonly" value="{tgl1}" />
+                <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl1', 'dd-mm-y')" style="margin-right: 10px;"></span> 
+                <input class="float" style="width: 25%" type="text" name="tgl2" id="tgl2" size="20" maxlength="10" readonly="readonly" value="{tgl2}" />
+                <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl2', 'dd-mm-y')"></span> 
+            </div>
+        </fieldset>
+        <fieldset class="sxt">
+            <div>
+                <label>{Tipe Pasien}</label>
+                <select name="tipe">
+                    <option value="all" {all}>ALL</option>
+                    <option value="otc" {otc}>OTC</option>
+                    <option value="out" {out}>OUTPATIENT</option>
+                </select>                
+            </div>
+        </fieldset>
+        <fieldset class="fth">
+            <div>
+                <label>{Dokter}</label>
+                {VCB_DOK}
+            </div>
+        </fieldset>
+	<fieldset class="fth">
+                <div>
+			<label>{{Parameter}}</label>
+                    {CBPARAM}
+                </div>
+            </fieldset>
+	    <fieldset class="sxt">
+                <div>
+			<label>{{KELAS}}</label>
+                    {VKELAS}
+                </div>
+            </fieldset>
+    </div>
+    <footer>
+        <input class="btn btn-default" type="button" value="simpan ke excel" onclick="document.getElementById('xls').value='yes'; document.getElementById('tampil').submit();" />
+        <input class="btn btn-primary" type="submit" value="{Tampil}" onclick="document.getElementById('xls').value=''" />
+    </footer>
+</form>
+<!-- END DYNAMIC BLOCK: search -->
+
+  <table width="100%" class="typ1 strp">
+  <thead>
+    <tr> 
+      <th width="8%">No</th>
+      <th>Tgl</th>
+      <th>{Nama Pasien}</th>
+      <th>[MRN] No Order</th>
+      <th>{Pemeriksaan}</th>
+      <th>{Dokter}</th>
+      <th>Harga (RP.)</th>
+      <th>Status</th>
+    </tr>
+    
+	</thead>
+	<tbody>
+	<!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr> 
+      <td height="18" align="center" >&nbsp;{no}</td>
+      <td align="center" width="88" >&nbsp;{tgl}</td>
+      <td>{nama}</td>
+      <td align="center">{mrn}</td>
+      <td>{periksa}</td>
+      <td>{nama_dokter}</td>
+      <td align="right">{harga}</td>
+      <td>{status}</td>
+	</tr>
+	   <!-- END DYNAMIC BLOCK: row -->
+      </tbody>
+    
+      <tfoot>
+      	<tr>
+        	<td colspan="7" align="right">{VTOTAL}</td><td>&nbsp;</td>
+        </tr>
+		<tr style="border-top: 1px solid #ccc;">
+			<td colspan="8" class="paging">{PREVNEXT}</td>
+		</tr>
+      </tfoot>
+  </table> 
+
+</div> 
+<!-- end laboratory_rujukan.html -->

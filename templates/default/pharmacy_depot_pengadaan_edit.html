@@ -1,0 +1,172 @@
+<!-- start pharmacy_depot_pengadaan_edit -->
+<script language ="javascript">
+function check_input(frm)
+{
+  if (!checkBlank(frm.kode_supp)) return false;
+}
+  
+function HitungHarga(i)
+{
+	var oharga=document.getElementById('harga['+i+']');
+	var obanyak=document.getElementById('banyak['+i+']');
+	var osubtot=document.getElementById('subtot['+i+']');
+		
+//	var oharga_app = document.getElementById('subtot['+i+']');
+	osubtot.value=parseInt(oharga.value*obanyak.value);
+	refresh_total();
+}
+function refresh_total()
+{	
+	var ototal = document.getElementById('total');
+	var jmlrow = document.getElementById('jml_row');
+	var jml,i;
+	tot=0;
+	jml=jmlrow.value;
+	i=1;
+	while (i<=jml)
+		{			
+			var osubtotal = document.getElementById('subtot['+i+']');
+			tot=parseInt(tot)+parseInt(osubtotal.value);
+			i=i+1;
+		}
+		ototal.value=parseInt(tot);
+}
+
+function remove_item(kode_brg)
+{
+  var s = '';
+  s += '&ket=' + document.frm_main.keterangan.value;
+  s += '&kode_supp=' + document.frm_main.kode_supp.value;
+  //s += '&dd=' + document.frm_main.d.value;
+  //s += '&mm=' + document.frm_main.m.value;
+  //s += '&yy=' + document.frm_main.y.value;
+//  alert('test');
+  document.frm_main.action='?mod=pharmacy_depot&cmd=create_po&status=remove&kode_brg='+kode_brg+'&{SID}';
+  document.frm_main.submit();
+}
+
+function update_item(kode_brg,qty,qtyorder,satuan,kode_brg_asli,nama_brg,harga,apidd,nomorpr_d,kode_supp)
+{
+  var s = '';
+  s += '&ket=' + document.frm_main.keterangan.value;
+  s += '&kode_supp=' + document.frm_main.kode_supp.value;
+  //s += '&dd=' + document.frm_main.d.value;
+  //s += '&mm=' + document.frm_main.m.value;
+  //s += '&yy=' + document.frm_main.y.value;
+  
+  document.frm_main.action='?mod=pharmacy_depot&cmd=create_po&status=add&kode_brg='+kode_brg+'&jml='+qty+'&jml_order='+qtyorder+'&kodesat='+satuan+'&kode_brg_asli='+kode_brg_asli+'&nama_brg='+nama_brg+'&harga='+harga+'&apidd='+apidd+'&nomorpr_d='+nomorpr_d+'&kode_supp='+kode_supp+'&{SID}';
+  //restoreMoney();
+  document.frm_main.submit();
+}
+</script>
+<div class="general-container">
+
+    <form name="frm_main" id="frm_main" action="?mod=pharmacy_depot&cmd=act_pengadaan&{SID}" method="post" enctype="multipart/form-data" onSubmit="return check_input(this)" class="forms">
+        <input type="hidden" name="po_id" value="{POID}">
+        <input type="hidden" name="kodepo" value="{KODEPO}" />
+        <header>{LIST}</header>
+        <div class="padding-10 form-bg">
+            <fieldset class="fth">
+                <div>
+                    <label>{TGL_PO}</label>
+                    <span>{VTGL}</span>
+                </div>
+                <div id="isf">
+                    <label>Termin Pembayaran (Hari)</label>
+                    <input name="term" type="text"  id="term" value="{VTERM}" />
+                </div>
+                <div>
+                    <label>Vendor Invoice Number</label>
+                    <input name="vendor_invoice" type="text"  id="vendor_invoice" value="{VVIN}" />
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label class="float-fix">Request Delivery Date</label>
+                    <select class="float" style="width: 30%" name="d">{D}</select>
+                    <select class="float" style="width: 30%" name="m">{M}</select>
+                    <select class="float" style="width: 40%" name="y">{Y}</select>
+                </div>
+                <div>
+                    <label>Project Code</label>
+                    <input name="project_code" type="text"  id="project_code" value="{VPROJ}" />
+                </div>
+                <div>
+                    <label>Vendor Quotation Number</label>
+                    <input name="vendor_quotation" type="text"  id="vendor_quotation" value="{VVQN}" />
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label>{SUPP}</label>
+                    {VSUPP}
+                </div>
+                <div>
+                    <label>{KET}</label>
+                    <textarea name="keterangan" type="text" id="keterangan" onkeyup="document.frm_input.keterangan.value=this.value" onkeypress="if(event.keyCode==13){document.frm_mainp.btnpesan.focus();return false;}" />{VKET}</textarea>
+                </div>
+            </fieldset>
+        </div>
+
+        <table width="100%" class="typ1 strp" style="display:{NONE}">
+            <header>List Items</header>
+            <thead>
+                <tr>
+                    <th width="5%">No.</th>
+                    <th width="5%">{Kode_Item}</th>
+                    <th>{Nama_Item}</th>
+                    <th width="11%">{Kode_Satuan}</th>
+                    <th width="12%">{Jml.Pesan}</th>
+                    <th width="12%">{Harga}</th>
+                    <th width="10%">Discount</th>
+                    <th width="12%">{Sub_Total}</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- BEGIN DYNAMIC BLOCK: row --> 
+                <tr align="center"> 
+                    <td align="center">{VNORM}</td>
+                    <td align="left">{VKODEASLI}
+                    <input name="kode_brg[{VNORM}]" type="hidden" id="kode_brg[{VNORM}]" value="{VKODE}" size="5" />
+                    <input name="kode_satuan[{VNORM}]" type="hidden" id="kode_satuan[{VNORM}]" value="{VKSAT}" size="5" />
+                    <input name="kode_po_d[{VNORM}]" type="hidden" id="kode_po_d[{VNORM}]" value="{VKPD}" size="5" />
+                    <input name="kode_po_d[{VNORM}]" type="hidden" id="kode_po_d[{VNORM}]" value="{VKPOD}" size="5" />
+                    <input name="kode_spbgb_d[{VNORM}]" type="hidden" id="kode_spbgb_d[{VNORM}]" value="{VKSPBGBD}" size="5" />
+                    <input name="apidd[{VNORM}]" type="hidden" id="apidd[{VNORM}]" value="{VAPIDD}" size="5" />
+                    <input name="nomorpr_d[{VNORM}]" type="hidden" id="nomorpr_d[{VNORM}]" value="{VNOPRD}" size="5" /></td>
+                    <td align="left">{VITEM}</td>
+                    <td align="center">{VKSAT}</td>
+                    <td align="center"><input name="banyak[{VNORM}]" type="text" id="banyak[{VNORM}]" value="{VBYK}" size="5"  readonly="true" /></td>
+                    <td>
+                    <input name="harga[{VNORM}]" type="text" id="harga[{VNORM}]" value="{VHARGA}" size="10"  onchange="HitungHarga('{VNORM}');" readonly="true" />
+                    </td>
+                    <td>
+                    <input name="disc[{VNORM}]" type="text" id="disc[{VNORM}]" value="{VDISC}" size="10"  onchange="HitungHarga('{VNORM}');" readonly="true" />
+                    </td>
+
+                    <td>
+                    <input name="subtot[{VNORM}]" type="text" id="subtot[{VNORM}]" value="{VSUBTOT}" size="15"  readonly="true" />
+                    </td>
+                </tr>
+                <!-- END DYNAMIC BLOCK: row -->
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td colspan="7" align="right"><strong>PPN Rp.</strong></td>
+                    <td><input name="myppn" type="text" id="myppn" value="{MYPPN}" size="15"  readonly="true" /></td>
+                </tr>
+                <tr>
+                    <td colspan="7" align="right">
+                        <strong>Total Rp.</strong>
+                    </td>
+                    <td>
+                        <input name="jml_row" type="hidden" id="jml_row" value="{VROW}"/>
+                        <input name="total" type="text" id="total" value="{VTOTAL}" size="15"  readonly="true" />  
+                    </td>
+                </tr>
+            </tfoot>
+        </table>
+    </form>
+
+</div>
+<!-- end pharmacy_depot_pengadaan_edit -->

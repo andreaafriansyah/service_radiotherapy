@@ -1,0 +1,29 @@
+<!-- B: form_kelurahan.html -->
+<div class="general-container">
+    <form name="frm" id="frm" method="POST" action="" onsubmit="return cf(this);" class="forms">
+        <input type="hidden" name="id" id="id" value="{id}" />
+        <header>{{Form Propinsi}}</header>
+        <div class="padding-10 form-bg">
+            <fieldset>
+                <div>
+                    <label>{{Propinsi}}</label>
+                    <input type="text" name="propinsi" id="propinsi" value="{propinsi}" />
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <div class="left">
+                <input class="btn btn-default" type="button" name="batal"  value="Batal" onclick="window.close()" />
+            </div>
+            <input class="btn btn-primary" type="submit" name="Submit" value="Simpan"  />
+        </footer>  
+    </form>
+</div>
+<script type="text/javascript">
+function cf(f)
+{
+    if(!checkBlank(document.getElementById('propinsi'))) return false;
+    return true;
+}
+</script>
+<!-- E: form_kelurahan.html -->

@@ -1,0 +1,222 @@
+<!-- START: surat_keterangan_lahir_baru.html -->
+
+<style type="text/css">
+    .lng li span { width: 50% !important; }
+</style>
+
+<style type="text/css" media="print">
+    @page { margin: 1cm; padding: 0; }
+    body { padding: 0; }
+    body #previews { padding: 0; }
+</style>
+
+<div id="functions">
+    <ul>
+        <li><a href="#" onClick="window.print();">{{Print}}</a></li>
+        <li><a href="#" onClick="window.close();">{{Close}}</a></li>
+    </ul>
+</div>
+
+<!-- B: Print View -->
+<div id="previews">
+    <!--div id="logo" style="margin-bottom: 70px !important;">
+        <div style="float: left;"><img src="{RS_LOGO_PRINT}" width="150"></div>
+        <div style="float: left; margin-left: 10px; line-height: 13px;">
+            <span style="font-size: 1.5em; font-weight: bold;">{RS NAME}</span> <br />
+            <span>{RS ADDRESS}</span> <br />
+            <span>Telp. {RS PHONE}  Fax {RS_FAX}</span> <br />
+            <span>{RS_CITY} - {RS_PROVINSI}</span>
+        </div>
+    </div-->
+
+    <div id="lhd">
+        <h3 class="ctr">
+            <u>SURAT KETERANGAN LAHIR</u>
+            <span style="font-size: .8em;"><i>BIRTH CERTIFICATE</i></span>
+        </h3>
+    </div>
+
+    <h3 class="ctr" style="margin: 0; padding: 0;">
+        {VNOMOR}
+    </h3>
+
+    <div id="ftr" class="tp1">
+        <div class="wpr">
+            <div class="npm" style="font-size: 1.1em; margin: 0 0;">
+                <b>
+                    <p>
+                        Yang bertandatangan di bawah ini : {VDOKTER}<br>
+                        <em>The undersigned Obsterician </em>
+                    </p>
+
+                    <p>
+                        Menerangkan dengan sesunggunya bahwa telah lahir seorang bayi :<br>
+                        <em>Herewith certify the birth of :</em> 
+                    </p>
+                </b>
+            </div>
+        </div>
+    </div>
+    
+    <!--
+    <div id="hhr" style="margin: 0 0; width: 90%;">
+        <ul class="lng">
+            <li><span>Nama / <i>Name</i></span>: {VBAYI}</li>
+            <li><span>Jenis Kelamin / <i>Sex</i></span>: {VGENDER} / {VGENDER2}</li>
+            <li><span>Tanggal Lahir / Date of Birth</span>: {VTGL_LHR}</li>
+            <li><span>Hari / Day</span>: {VDAY} / {VDAY2}</li>
+            <li><span>Waktu / Time</span>: {VTIME}</li>
+            <li><span>Anak Ke / Child No</span>: {VCHILD_NO}</li>
+        </ul>
+    </div>
+    -->
+
+    <table class="pad" width="100%">
+        <tr>
+            <td style="width: 30%;">Nama / <i>Name</td>
+            <td>: {VBAYI}</td>
+        </tr>
+        <tr>
+            <td>Jenis Kelamin / <i>Sex</i></td>
+            <td>: {VGENDER} / {VGENDER2}</td>
+        </tr>
+        <tr>
+            <td>Tanggal Lahir / <i>Date of Birth</i></td>
+            <td>: {VTGL_LHR}</td>
+        </tr>
+        <tr>
+            <td>Hari / <i>Day</i></td>
+            <td>: {VDAY} / {VDAY2}</td>
+        </tr>
+        <tr>
+            <td>Waktu / <i>Time</i></td>
+            <td>: {VTIME}</td>
+        </tr>
+        <tr>
+            <td>Anak Ke / <i>Child No</i></td>
+            <td>: {VCHILD_NO}</td>
+        </tr>
+    </table>
+    
+    <hr style="clear: both; border: none;">
+    
+    <h3 style="font-size: 1em; margin: 0 0;">
+        <b>
+            <u>Dari Seorang Perempuan :</u>
+            <span style="font-size: 1em;"><i>From a Woman With :</i></span>
+        </b>
+    </h3>
+    
+    <!--
+    <div id="hhr" style="margin: 0 0; width: 90%;">
+        <ul class="lng">
+            <li><span>Nama / <i>Name</i></span>: {VIBU}</li>
+            <li><span>Tanggal Lahir / <i>Date of Birth</i></span>: {VTGL_LHR_IBU}</li>
+            <li><span>Tempat Lahir / <i>Place of Birth</i></span>: {VTMP_LHR_IBU}</li>
+            <li><span>No. Identitas / <i>ID No</i></span>: {VID_IBU}</li>
+            <li><span>Pekerjaan / <i>Occupation</i></span>: {VJOB_IBU}</li>
+            <li><span>Alamat / <i>Address</i></span>: {VADDR_IBU}</li>
+        </ul>
+    </div>
+    -->
+
+    <table class="pad" width="100%">
+        <tr>
+            <td style="width: 30%;">Nama / <i>Name</td>
+            <td>: {VIBU}</td>
+        </tr>
+        <tr>
+            <td>Tanggal Lahir / <i>Date of Birth</i></td>
+            <td>: {VTGL_LHR_IBU}</td>
+        </tr>
+        <tr>
+            <td>Tempat Lahir / <i>Place of Birth</i></td>
+            <td>: {VTMP_LHR_IBU}</td>
+        </tr>
+        <tr>
+            <td>No. Identitas / <i>ID No</i></td>
+            <td>: {VID_IBU}</td>
+        </tr>
+        <tr>
+            <td>Pekerjaan / <i>Occupation</i></td>
+            <td>: {VJOB_IBU}</td>
+        </tr>
+        <tr>
+            <td>Alamat / <i>Address</i></td>
+            <td>: {VADDR_IBU}</td>
+        </tr>
+    </table>
+
+    <hr style="clear: both; border: none;">
+
+    <h3 style="font-size: 1em; margin: 0 0;">
+        <b>
+            <u>Data Bayi :</u>
+            <span style="font-size: 1em;"><i>Baby Data :</i></span>
+        </b>
+    </h3>
+
+    <!--
+    <div id="hhr" style="margin: 0 0; width: 90%;">
+        <ul class="lng">
+            <li><span>Panjang / <i>Lenght</i></span>: {VLENGTH}</li>
+            <li><span>Berat / <i>Weight</i></span>: {VWEIGHT}</li>
+            <li><span>Cara Lahir / <i>Way of Born</i></span>: {VCARA_LHR}</li>
+            <li><span><u>Kembar / Tunggal</u><span><i>Multiple / Single</span></i></span>: {VKEL_TUNGGAL}</li>
+        </ul>
+    </div>
+    -->
+
+    <table class="pad" width="100%">
+        <tr>
+            <td style="width: 30%;">Panjang / <i>Lenght</td>
+            <td>: {VLENGTH}</td>
+        </tr>
+        <tr>
+            <td>Berat / <i>Weight</i></td>
+            <td>: {VWEIGHT}</td>
+        </tr>
+        <tr>
+            <td>Cara Lahir / <i>Way of Born</i></td>
+            <td>: {VCARA_LHR}</td>
+        </tr>
+        <tr>
+            <td>
+                <u>Kembar / Tunggal</u>
+                <br />
+                <i>Multiple / Single</i>
+            </td>
+            <td>: {VKEL_TUNGGAL}</td>
+        </tr>
+    </table>
+
+    <div id="ftr" class="tp2" style="margin: 0 0;">
+        <div class="wpr">
+            <div>
+                <p align="center">
+                    <br>
+                    <br>
+                    <br>  
+                    <br> 
+                    <!--{VUSER}-->
+                </p>
+            </div>
+        </div>
+
+        <div class="wpr">
+            <div>
+                <p align="center">
+                    {VKOTA}, {VNOW}
+                    <br>  
+                    <br>  
+                    <br>  
+                    <br> 
+                    <u>( {VDOKTER} )</u><br>
+                    Obstetric
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- END: surat_keterangan_lahir_baru.html -->

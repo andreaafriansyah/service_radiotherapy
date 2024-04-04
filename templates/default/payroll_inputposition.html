@@ -1,0 +1,52 @@
+<!-- start inputposition.html -->
+<script language="JavaScript">
+function checkInput(frm){
+	if((frm.name.value == '') || (frm.code.value == '')){
+		window.alert("You Must Field Name and Code of New JobTitle");
+		return false;
+	}else{
+		
+	}
+}
+
+function isNumberKey(evt)
+{
+	 var charCode = (evt.which) ? evt.which : evt.keyCode
+	 if (charCode > 31 && (charCode < 48 || charCode > 57))
+			return false;
+
+	 return true;
+}
+
+</script>
+<h1>{TITLE}</h1>
+<form name="form1" method="post" action="?mod=payroll_jobtitle&cmd=act_add_jobtitle&dtid={DTID}">
+    <table width="100%">
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <tr> 
+            <td width="40%" class="label">{DEPARTMENT}</td>
+            <td > {MENUITEM} 
+            </td>
+        </tr>
+        <tr> 
+            <td class="label">{CODE}</td>
+            <td><input name="code" type="text" value="{VCODE}" maxlength="8" {READONLY}></td>
+        </tr>
+        <tr> 
+            <td class="label">{NAME}</td>
+            <td > 
+            <input name="name" type="text" value="{VNAME}" maxlength="64">
+            </td>
+        </tr>
+        <tr> 
+            <td class="label">{BASE_SALLARY}</td>
+            <td > 
+            <input name="base_sallary" type="text" value="{VSALLARY}" onkeypress="return isNumberKey(event)" style="text-align:right">
+            </td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+    </table>
+    <input type="submit" name="Submit" value="Save" onClick="return checkInput(this.form);">
+    <input type="submit" name="Submit" value="Cancel" onClick="window.close();">
+</form>
+<!-- end inputposition.html -->

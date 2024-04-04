@@ -1,0 +1,22 @@
+ <!-- start doctor_login.html -->
+<table width="100%"  cellspacing="0" >
+</tr>
+  <tr>
+    <td bgcolor="#677E88" colspan="2"><font size="2" color="#FFFFFF">&nbsp;{TITLE}</font></td>
+  </tr>
+	<tr>
+		<td colspan="2">&nbsp;</td>
+	</tr>
+	<tr>
+		<td width="20%">{NAMA_DOKTER} :</td><td align="left">{VNAMA_DOKTER}</td>
+	</tr>
+	</table>
+<form name="addform" method="post" action="?mod=doctor_login_new&pid={VPID}&{SID}">
+<table width="100%"  cellpadding="3" cellspacing="2">
+<tr align="center"  bgcolor="#E5E5E5">
+	<td>{IS_LOGIN}</td>
+</table>
+<br>
+  &nbsp;&nbsp;<input type="submit"  name="add" value="{SUBMIT}" >&nbsp;&nbsp;<input type="button"  name="cancel" value="Tutup Window"  onClick="window.close();">&nbsp;&nbsp;
+</form>
+<!-- end doctor_login.html -->

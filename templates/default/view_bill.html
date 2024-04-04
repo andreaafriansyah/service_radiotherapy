@@ -1,0 +1,1339 @@
+<!-- start view_bill.html --> 
+<link rel="STYLESHEET" type="text/css" href="assets/dhtmlx/codebase/dhtmlxgrid.css">
+<link rel="STYLESHEET" type="text/css" href="assets/dhtmlx/codebase/skins/dhtmlxgrid_dhx_skyblue.css">
+<link rel="STYLESHEET" type="text/css" href="assets/dhtmlx/codebase/dhtmlxcalendar.css">
+<link rel="stylesheet" href="templates/v5/js/plugin/select2/css/select2.min.css">
+<script src="templates/v5/js/plugin/select2/js/select2.min.js"></script>
+<script language="javascript">
+
+var legendDisp = '';
+
+ $( document ).ready(function() {
+    $("select[name='cb_bphid']").select2(); 
+ });
+</script>
+<style>
+.select2-container{
+        width: 340px !important;
+}
+form fieldset div span{
+        padding: 0px 0 ;
+        margin:0px 0 ;
+}
+
+.select2-container--default .select2-selection--single{
+        padding-left: 5px !important;
+}
+.select2-results{
+        font-size: 80%;
+}
+</style>
+<style>
+div.gridbox div.ftr {
+    bottom: -6px;
+}
+.ftr, .ftr table, .ftr th, .ftr td, .ftr tr, .ftr tbody, .ftr thead {
+    padding: 0;
+    border: none;
+}
+<!-- BEGIN DYNAMIC BLOCK: hide_penjamin -->
+.ftr th:nth-child(10), .ftr th:nth-child(11) {
+    display:none;
+}
+<!-- END DYNAMIC BLOCK: hide_penjamin -->
+
+.objbox table, .objbox th, .objbox td, .objbox tr, .objbox tbody, .objbox thead {
+    border: none;
+}
+.hdr table, .hdr th, .hdr td, .hdr tr, .hdr tbody, .hdr thead {
+    border: none;
+}
+
+#box{
+    height:10px;
+    color:#fff;
+    padding:10px;
+    background: orange;
+}
+
+</style>
+<script src="assets/scripts/jquery.blockUI.js"></script>
+<script src="assets/dhtmlx/codebase/dhtmlxcommon.js"></script>
+<script src="assets/dhtmlx/codebase/dhtmlxgrid.js"></script>
+<script src="assets/dhtmlx/codebase/dhtmlxgridcell.js"></script>
+<script src="assets/dhtmlx/codebase/ext/dhtmlxgrid_srnd.js"></script>
+<script src="assets/dhtmlx/codebase/ext/dhtmlxgrid_group.js"></script>
+<script src="assets/dhtmlx/codebase/ext/dhtmlxgrid_filter.js"></script>
+<script src="assets/dhtmlx/codebase/ext/dhtmlxgrid_math.js"></script>
+<script src="assets/dhtmlx/codebase/ext/dhtmlxgrid_form.js"></script>
+<script src="assets/dhtmlx/codebase/ext/dhtmlxgrid_ssc.js"></script>
+<script src="assets/dhtmlx/codebase/dhtmlxcalendar.js"></script>	
+<script src="assets/dhtmlx/codebase/excells/dhtmlxgrid_excell_dhxcalendar.js"></script>
+<script type="text/javascript">
+var mygrid;
+var pasien_dijamin = {PASIEN_DIJAMIN};
+var obj_jenis_dijamin = '{OBJ_JENIS_DIJAMIN}';
+var idxChecked = 0;
+var idxTotalHarga = 5;
+var idxCostDr  = 15;
+var idxCostDrOrig  = 17;
+var idxSalesRs = 16;
+var idxSalesRsOrig = 18;
+var idxDijamin = 10;
+var idxDijaminPersen = 9;
+var idxDijaminOrig = 13;
+var idxTPay = 11;
+var idxTPayOrig = 14;
+var idxDisc = 8;
+var idxDiscType = 6;
+var idxDiscPersen = 7;
+var idxNotes = 21;
+var idxDiscWajib = 23;
+var idxKet = 3;
+var idxBPHID = 24;
+var idxPLID = 25;
+
+function doInitGrid()
+{    
+    mygrid = new dhtmlXGridObject('mygrid_container');
+    mygrid.setImagePath("assets/dhtmlx/codebase/imgs/");
+    
+    mygrid._in_header_set_discount = function(t,i,v){
+        type = (i == 6) ? 'disc_total' : 'disc_wajib_bayar';
+        if(!pasien_dijamin && i == 11)
+            t.innerHTML=v[0];
+        else    
+          /*  t.innerHTML=v[0]+"&nbsp;&nbsp;&nbsp;&nbsp;<input class='btn btn-small btn-default' type=button value='SET DISC' onClick=NewWindow('?mod=view_bill_controller_popup&cmd=set_all_disc&regpid={regpid}&jkid={jkid}&type="+type+"','set_all_disc','600','600','yes'); />";*/
+            t.innerHTML=v[0]+"&nbsp;&nbsp;&nbsp;&nbsp;<input class='btn btn-small btn-default' type=button value='SET DISC' onClick=\"NewWindow('?mod=authentifikasi&mode=admin&autgid=18&id=btndisc_"+type+"_{regpid}&description=set_diskon&{sid}', 'set_diskon', 600, 500, 'no');\" />";
+    }
+    mygrid._in_header_custom_filter = function(t,i,v){
+        t.innerHTML = '<input type="text" id="cfilter" style="width:90%;font-size:8pt;font-family:Tahoma;-moz-user-select:text;" onKeyPress="return disableEnterKey(event)">';
+        t.onclick = t.onmousedown = function(e) {
+    		(e || event).cancelBubble = true;
+    		return true
+    	};
+    	t.onselectstart = function() {
+    		return (event.cancelBubble = true)
+    	};
+    	mygrid.makeFilter(t.firstChild, i);
+    }
+    mygrid._in_header_custom_stat_total = function(t, i, c) {//stat total sudah tidak menghitung unchecked rows.
+        var calck = function() {
+    		var summ = 0;
+    		for (var j = 0; j < this.rowsBuffer.length; j++) {
+                var v = parseFloat(this._get_cell_value(this.rowsBuffer[j], i));
+                var ck = parseFloat(this._get_cell_value(this.rowsBuffer[j], idxChecked));
+                
+    			summ += (isNaN(v) || !ck) ? 0 : v
+    		};
+    		return this._maskArr[i] ? this._aplNF(summ, i) : (Math.round(summ * 100) / 100)
+    	};
+    	this._stat_in_header(t, calck, i, c, c)
+    };
+    
+    mygrid.setSkin("dhx_skyblue");
+    mygrid.init();
+    
+    mygrid.setFieldName("billdata[{ROW_ID}][{COLUMN_ID}]");
+    mygrid.enableEditEvents(true,false,true);
+    mygrid.submitOnlyChanged(false);
+    mygrid.submitOnlySelected(false);
+    mygrid.attachEvent("OnEditCell", doOnEditCell);
+    
+    mygrid.attachEvent("onXLE", showLoading);
+    mygrid.attachEvent("onXLS", function() {
+        showLoading(true);
+    });
+
+    mygrid.attachEvent("onCheck", doOnCheck);
+    mygrid.loadXML("xml_page.php?mod={mod}&cmd={cmd}&regpid={regpid}&jkid={jkid}&mode=1&{SID}", function(){
+        mygrid.groupBy(19);
+        insertAdmRanap();
+    });
+    
+}
+
+function showLoading(fl) 
+{
+    if (fl === true)
+    {
+        $('#mygrid_container').block({ 
+            message: $('#displayBox'),
+            css: { 
+                border: 'none', 
+                padding: '15px', 
+                backgroundColor: '#DFE8F6', 
+                '-webkit-border-radius': '10px', 
+                '-moz-border-radius': '10px', 
+                opacity: 1, 
+                color: '#fff' 
+            },
+            overlayCSS: {
+                backgroundColor: '#DFE8F6'
+            } 
+        });
+    }
+    else
+    {
+        $('#mygrid_container').unblock();
+    }
+}
+
+function doOnCheck(rId,cInd,state)
+{
+	if(mygrid.cells(rId,idxBPHID).getValue() == 16 || mygrid.cells(rId,idxBPHID).getValue() == 40)
+	{
+		alert('Tidak dapat melakukan UNCHECK untuk Pemakaian Obat dan Alkes. Harap hubungi bagian Apotek.');
+		mygrid.cells(rId,idxChecked).setValue('1');
+	}
+	else if(mygrid.cells(rId,idxBPHID).getValue() == 4 || mygrid.cells(rId,idxBPHID).getValue() == 5 || mygrid.cells(rId,idxBPHID).getValue() == 27 || mygrid.cells(rId,idxBPHID).getValue() == 30 || mygrid.cells(rId,idxBPHID).getValue() == 42 || mygrid.cells(rId,idxBPHID).getValue() == 48)
+    {
+        alert('Tidak dapat melakukan UNCHECK. Harap hubungi bagian terkait.');
+        mygrid.cells(rId,idxChecked).setValue('1');
+    }
+	else
+	{
+		$("#unCheckedNotes").val();
+		if(!state)
+		{
+			//NewWindow('?mod=popup_uncheck_bill&cmd=note_uncheck&bprid='+rId+'&{SID}','uncheck',400,200,'yes');
+			$("#unCheckedId").val(rId);     
+			$.blockUI( { message: $('#unchecked_form') });
+		}
+		else
+		{
+			mygrid.cells(rId,idxNotes).setValue('');
+			mygrid.setRowTextStyle(rId, "text-decoration: none;");
+		}
+		mygrid.callEvent("onGridReconstructed",[]);
+	}
+}
+
+//B:cv, 061114 tambah otorisasi akses cuy
+function set_val(id){
+    var datasplit = id.split("_");
+    var rId = datasplit[0];
+    var notes = datasplit[1];
+    if(notes == '')
+    {
+        alert("{Silahkan isi notes}");
+    }
+    else
+    {
+        mygrid.cells(rId,idxNotes).setValue(notes);
+        mygrid.setRowTextStyle(rId, "text-decoration: line-through; color: red;");
+        $.unblockUI();    
+    }
+}
+//E:cv
+
+function doSaveUncheckNotes()
+{
+    var rId = $("#unCheckedId").val();
+    var notes = $("#unCheckedNotes").val();
+    //B:cv, 061114 cek dulu cuy, pake otorisasi ayeunamah
+    var id = rId+'_'+notes;
+    NewWindow("?mod=authentifikasi&mode=admin&autgid=1&id="+id+"&description=uncheckedtagihan_bprid"+rId+"&{sid}", "uncheckedtagihan", 600, 500, "no");
+    //E:cv
+    /*
+    if(notes == '')
+    {
+        alert("{Silahkan isi notes}");
+    }
+    else
+    {
+        mygrid.cells(rId,idxNotes).setValue(notes);
+        mygrid.setRowTextStyle(rId, "text-decoration: line-through; color: red;");
+        $.unblockUI();    
+    }
+    */
+}
+
+function doCancelUncheck()
+{
+    var rId = $("#unCheckedId").val(); 
+    mygrid.cells(rId,idxChecked).setValue('1');
+    $.unblockUI();
+    mygrid.callEvent("onGridReconstructed",[]);
+}
+
+function set_val3(id)
+{
+    var kolom = id.split('_');
+    if(kolom[0]=='btndisc')
+    {   
+        var type = kolom[1]+'_'+kolom[2];
+        NewWindow('?mod=view_bill_controller_popup&cmd=set_all_disc&regpid={regpid}&jkid={jkid}&type='+type,'set_all_disc','600','600','yes');       
+    }
+    else{
+        //mygrid.cells(kolom[1],idxDiscType).setValue(kolom[3]);
+        //doOnEditCell(kolom[0],kolom[1],kolom[2],kolom[3],kolom[4],true);
+        mygrid.cells(kolom[1],kolom[2]).setValue(kolom[3]);
+        doOnEditCell(kolom[0],kolom[1],kolom[2],kolom[3],kolom[4],true);
+        mygrid.cells(kolom[1],kolom[2]).setValue(kolom[3]);
+    }
+}
+
+function open_add_komponen(){
+        NewWindow('?mod=view_bill_controller_popup&cmd=tambahan_komponen&pid={PID}&regpid={REGPID}&jkid={jkid}&{SID}', 'reg_info', 850, 500, 'yes');
+}
+
+function set_tarif(){
+        NewWindow('?mod=view_bill_controller_popup&cmd=setting_tarif&pid={PID}&regpid={REGPID}&{SID}', 'reg_info', 850, 500, 'yes');
+}
+
+function doOnEditCell(stage,rId,cInd,nValue,oValue,skip=false)
+{   
+    vTotalHarga = mygrid.cells(rId,idxTotalHarga).getValue();
+    var is_retur = (vTotalHarga > 0) ? false : true;
+    
+    if(vTotalHarga == 0 && cInd != 0)
+        return false;
+    if(cInd == 2)
+        return false;
+    if(mygrid.cells(rId,idxChecked).getValue() == 0 && cInd != idxChecked)
+        return false;
+    
+    $("#stageId").val(stage); //untuk handle save pada saat edit cell. karena menghasilkan nilai 16 
+    
+    if(stage == 2 && ((oValue != nValue) || (oValue=='' && nValue == '0')))
+    {
+		//if(nValue=='n' && pasien_dijamin) alert('Discount masuk ke kolom dijamin.');
+		
+        var discValue;
+        if(cInd == idxDiscType || cInd == idxDiscPersen || cInd == idxDisc )
+        {
+            vCostDrOrig = mygrid.cells(rId,idxCostDrOrig).getValue();
+            vCostDr = vCostDrOrig;
+            vSalesRsOrig = mygrid.cells(rId,idxSalesRsOrig).getValue();
+            vSalesRs = vSalesRsOrig;
+            vDijaminOrig = mygrid.cells(rId,idxDijaminOrig).getValue();
+            vDijamin = mygrid.cells(rId,idxDijamin).getValue();
+            vDiscType = mygrid.cells(rId,idxDiscType).getValue();
+            vTPayOrig = mygrid.cells(rId,idxTPayOrig).getValue();
+            
+			// kalau set diskon manula, hilangkan promo			
+			mygrid.cellById(rId,idxPLID).setValue('');
+			
+			vKet = mygrid.cells(rId,idxKet).getValue();
+			vKet = vKet.replace('<font color="red"><b>',"");
+			vKet = vKet.replace('</b></font>',"");
+			vKet = vKet.replace(" [PROMO]","");
+			vKet = vKet.replace(" [Disc. Dr]","");
+			vKet = vKet.replace(" [Disc. RS]","");
+			vKet = vKet.replace(" [Discount]","");
+			
+            //balikin persen disc wajib jadi 0
+            mygrid.cells(rId,idxDiscWajib).setValue(0);
+            
+            if(!is_retur && nValue < 0 && cInd == idxDisc) { 
+                alert('{Nilai diskon tidak boleh minus}'); 
+                mygrid.cellById(rId,cInd).setValue(0);
+                return false;
+            }
+            if(is_retur && nValue > 0 && cInd == idxDisc) { 
+                alert('{Nilai diskon untuk retur harus minus}'); 
+                mygrid.cellById(rId,cInd).setValue(0);
+                return false;
+            }
+            if((cInd == idxDiscPersen || cInd == idxDijaminPersen) && (nValue > 100 || nValue < 0))
+            {
+                alert('{Nilai persen tidak boleh kurang dari 0 dan lebih dari 100}'); 
+                mygrid.cellById(rId,cInd).setValue(oValue);
+                return false;
+            }
+            
+            if((cInd == idxDiscPersen || cInd == idxDisc) && vDiscType == 'n' && nValue != 0)
+            {
+                alert('{Silahkan pilih tipe diskon terlebih dahulu.}');
+                mygrid.cellById(rId,cInd).setValue('0');
+            }
+            else if((cInd == idxDiscPersen || cInd == idxDisc) && nValue == 0)
+            {
+                //do nothing. untuk menghindari perubahan ketika edit nominal disc.
+                if (vDiscType != 'n' && nValue == 0) {
+                    alert('Silahkan pilih tipe diskon normal jika tidak ada diskon.');
+                    mygrid.cellById(rId,cInd).setValue(oValue);
+                }
+            }
+            else
+            {
+                discPersen = (cInd == idxDiscPersen) ? nValue : 100;
+                if(cInd == idxDisc)
+                {
+                    discValue = nValue;
+                    discPersen = nValue / vTotalHarga * 100;
+                    mygrid.cellById(rId,idxDiscPersen).setValue('');
+                }
+
+                /* BEGIN : note 23 mei 2018 Rezon Cuy*/
+                /* OMNI ONLY 
+                   Jika akan menggunakan diskon ada otorisasi nya
+                   dari normal ke diskon maupun sebaliknya
+                */
+                /* --------------------------------------- ------------------------------------------ */
+                    if(skip==true) 
+                    {
+                         var id_khusus = stage+'_'+rId+'_'+cInd+'_'+nValue+'_'+oValue;
+                         NewWindow("?mod=authentifikasi&mode=admin&autgid=18&id="+id_khusus+"&description=set_diskon&{sid}", "set_diskon", 600, 500, "no");
+                         return false;
+                    }
+                /* --------------------------------------- ------------------------------------------ */
+
+                /* END : note 23 mei 2018 Rezon Cuy*/
+
+                if(vDiscType == 'f')//disc cost_dr
+                {
+					vKetDisc = " [Disc. Dr]";
+                    if(cInd != idxDisc) discValue = vCostDrOrig*discPersen/100;					
+                    vCostDr = vCostDrOrig - discValue;
+                    if((!is_retur && vCostDr < 0) || (is_retur && vCostDr > 0)) {alert('{FOC melebihi cost_dr}'); return false;}
+                }
+                else if(vDiscType == 's')//dics sales_rs
+                {
+					vKetDisc = " [Disc. RS]";
+                    if(cInd != idxDisc) discValue = vSalesRsOrig*discPersen/100;					
+                    vSalesRs = vSalesRsOrig - discValue;                    
+                    if((!is_retur && vSalesRs < 0) || (is_retur && vSalesRs > 0)) {alert('{SALES_RS melebihi sales_rs}'); return false;}
+                }
+                else if(vDiscType == 'd')//disc all
+                {
+    				vKetDisc = " [Discount]";
+                    if(cInd != idxDisc) discValue = (vCostDrOrig+vSalesRsOrig)*discPersen/100;					
+                    vCostDr = vCostDrOrig - ((vCostDrOrig)*discPersen/100);
+                    vSalesRs = vSalesRsOrig - ((vSalesRsOrig)*discPersen/100);
+
+//		   console.log(vTotalHarga);
+                    
+                    if((!is_retur && vSalesRs < 0) || (is_retur && vSalesRs > 0)) {alert('{SALES_RS melebihi sales_rs}'); return false;}
+                    if((!is_retur && vCostDr < 0) || (is_retur && vCostDr > 0)) {alert('{FOC melebihi cost_dr}'); return false;}
+                    if((!is_retur && discValue > vTotalHarga) || (is_retur && discValue < vTotalHarga)) {alert('{Potongan melebihi harga}'); return false;}
+                }
+                else if(vDiscType == 'n')//normal
+                {
+                    vKetDisc = "";
+                    discValue = 0;
+                    vDijamin = (!pasien_dijamin) ? 0 : vDijaminOrig;
+                    vCostDr = mygrid.cells(rId,idxCostDrOrig).getValue();
+                    vSalesRs = mygrid.cells(rId,idxSalesRsOrig).getValue();
+                }
+                
+                if(vDiscType != 'n' && discValue != 0)
+                {
+                    disc = Math.round(discValue);
+                    wajibBayar = vTotalHarga - vDijaminOrig;
+					
+					//if(condition && pasien_dijamin)
+                    if(pasien_dijamin)
+                    {
+                        sisa = vTotalHarga - wajibBayar;
+						condition = (!is_retur) ? (disc > wajibBayar) :  (disc < wajibBayar);
+						if(condition)
+							sisa -= disc - wajibBayar;
+							
+                        vDijamin = sisa;
+						wajibBayar = vTotalHarga - vDijamin - disc;
+						
+                    }					
+                }
+				else if(vDiscType != 'n' && discValue == 0)
+				{
+                    if(pasien_dijamin)
+                    {
+						vDijamin = vDijaminOrig;
+                        wajibBayar = vTotalHarga - vDijamin;						
+                    }					
+				}
+
+                if( oValue != nValue)
+                {
+                    mygrid.cellById(rId,idxDijaminPersen).setValue('');
+                    mygrid.cellById(rId,idxDiscPersen).setValue('');
+                }
+                mygrid.cellById(rId,idxDijamin).setValue(vDijamin);//set guarantee value
+                mygrid.cellById(rId,idxDisc).setValue(discValue);//set disc value
+                mygrid.cellById(rId,idxCostDr).setValue(vCostDr);//set cost_dr value
+                mygrid.cellById(rId,idxSalesRs).setValue(vSalesRs);//set sales_rs value
+                if (vDiscType == 'n') {
+                    mygrid.cellById(rId,idxDiscPersen).setValue('');
+                }else{
+                    mygrid.cellById(rId,idxDiscPersen).setValue(discPersen);
+                }
+				
+				mygrid.cellById(rId,idxKet).setValue(vKet+'<font color="red"><b>'+vKetDisc+'</b></font>');//set keterangan value
+            }
+        
+        }//end act for disc_type, disc_persen
+        else if(cInd == idxDijaminPersen)
+        {
+            if(nValue > 100 || nValue < 0)
+            {
+                alert('{Nilai persen tidak boleh kurang dari 0 dan lebih dari 100}'); 
+                mygrid.cellById(rId,cInd).setValue(oValue);
+                return false;
+            }
+            vDisc = mygrid.cellById(rId,idxDisc).getValue();
+            vTPay = vTotalHarga - vDisc;
+			
+			if(obj_jenis_dijamin=='total_harga')
+            	vDijamin = nValue*vTotalHarga/100;
+			else
+				vDijamin = nValue*vTPay/100;
+				
+			if((!is_retur && vDijamin > vTPay) || (is_retur && vDijamin < vTPay)) 
+			{
+				vDijamin = vTPay;
+			}
+			
+            mygrid.cellById(rId,idxDijamin).setValue(vDijamin);//set guarantee value
+        }
+        else if(cInd == idxDijamin)
+        {
+            if(!is_retur && nValue < 0) { 
+                alert('{Nilai dijamin tidak boleh minus}');
+                mygrid.cellById(rId,cInd).setValue(0);
+                return false;
+            }
+            if(is_retur && nValue > 0) { 
+                alert('{Nilai dijamin untuk retur harus minus}'); 
+                mygrid.cellById(rId,cInd).setValue(0);
+                return false;
+            }
+            mygrid.cellById(rId,idxDijaminPersen).setValue('');
+            vTPay = mygrid.cells(rId,idxTPay).getValue();
+            if((!is_retur && vTPay < 0) || (is_retur && vTPay > 0)) { 
+                alert('{Nilai dijamin melebihi harga}'); 
+                mygrid.cellById(rId,cInd).setValue(0);
+                return false; 
+            }
+        }
+        
+        mygrid.callEvent("onGridReconstructed",[]);
+        if(rId != 0 && rId != -1) 
+		{
+			insertAdmRanap();
+		}
+		
+        if(rId != -1) 
+		{
+			insertMaterai(0);
+		}
+        //console.log('cost_dr :'+mygrid.cellById(rId,idxCostDr).getValue()+' orig :'+mygrid.cellById(rId,idxCostDrOrig).getValue());
+    }
+    return true;
+	
+}
+
+function insertAdmRanap()
+{
+    allow_insert = {INSERT_ADM_RANAP};
+	cb_bphid = parseInt($("#cb_bphid").val());
+	
+	if(mygrid.doesRowExist(0) && cb_bphid != 0)
+		mygrid.deleteRow(0);
+
+    if(allow_insert && cb_bphid == 0)
+    {
+        sumDisc = mygrid.getFooterLabel(idxDisc);
+        sumTotal = mygrid.getFooterLabel(idxTotalHarga);
+        sumDijamin = mygrid.getFooterLabel(idxDijamin);
+        sumWajibBayar = mygrid.getFooterLabel(idxTPay);
+        maxNo = mygrid.getRowsNum();
+        
+        if(mygrid.doesRowExist(0))
+        {
+            currDijamin = mygrid.cells(0,idxDijamin).getValue();
+            currTotal = mygrid.cells(0,idxTotalHarga).getValue();
+            maxNo--;
+			if(mygrid.doesRowExist(-1)) // kalo ada materainya kurangi sekali lagi
+				maxNo--;
+        }
+        else
+        {
+            currDijamin = 0;
+            currTotal = 0;
+        }
+        
+        subDijamin = parseFloat(sumDijamin.replace(/,/g,'')) - currDijamin;
+        subTotal = parseFloat(sumWajibBayar.replace(/,/g,'')) + parseFloat(sumDijamin.replace(/,/g,'')) - currTotal;
+        
+		if(mygrid.getRowId(maxNo) == '-1') // materai tidak ikut dalam perhitungan adm rawat inap
+		{
+			subTotal = subTotal - mygrid.cellById(mygrid.getRowId(maxNo),idxTotalHarga).getValue();
+			subDijamin = subDijamin - mygrid.cellById(mygrid.getRowId(maxNo),idxDijamin).getValue();
+		}
+
+		// ambil biaya service. karena tidah ikut dihitung sebagai adm rawat inap
+		svcTotal 	= 0;
+		svcDijamin 	= 0;
+		for (i=0;i<=maxNo-1;i++)
+		{
+			if(mygrid.cellById(mygrid.getRowId(i),idxBPHID).getValue() == 15 || mygrid.cellById(mygrid.getRowId(i),19).getValue() == 'Biaya Pelayanan Rawat Inap')
+			{
+				if(mygrid.cellById(mygrid.getRowId(i),idxDijamin).getValue()=='')
+					svcvaldijamin = 0;
+				else
+					svcvaldijamin = parseFloat(mygrid.cellById(mygrid.getRowId(i),idxDijamin).getValue());
+					
+				
+				if(mygrid.cellById(mygrid.getRowId(i),idxTPay).getValue()=='')
+					svcvalwajib = 0;
+				else
+					svcvalwajib = parseFloat(mygrid.cellById(mygrid.getRowId(i),idxTPay).getValue());
+					
+				svcTotal 	+= svcvaldijamin + svcvalwajib;
+				svcDijamin 	+= svcvaldijamin;
+			}
+		}		
+		subTotal = subTotal - svcTotal;
+		subDijamin = subDijamin - svcDijamin;			
+	
+        if(mygrid.doesRowExist(0) && subTotal == 0)//klo discount all atau total wajib bayar nol.
+        {
+            mygrid.deleteRow(0);
+        }
+        else if(subTotal != 0)
+        {
+            url = "xml_page.php?mod=view_bill_controller&cmd=get_adm_ranap&regpid={regpid}&subtotal="+subTotal+"&dijamin="+subDijamin+"&maxno="+maxNo+"";
+            mygrid.updateFromXML(url, true, false, function(){
+                mygrid.callEvent("onGridReconstructed",[]);  
+				if(mygrid.doesRowExist(0))  
+					insertMaterai(0);
+				else
+					insertMaterai(1);
+            });    
+        }    
+		else
+			insertMaterai(0);
+    }
+	else
+		insertMaterai(0);
+}
+
+function insertMaterai(plusNO)
+{	
+    allow_insert = {INSERT_MATERAI};
+	cb_bphid = parseInt($("#cb_bphid").val());
+		
+	if(mygrid.doesRowExist(-1))
+		mygrid.deleteRow(-1);
+		
+    if(allow_insert && cb_bphid == 0)
+    {
+        sumDijamin = mygrid.getFooterLabel(idxDijamin);
+        sumWajibBayar = mygrid.getFooterLabel(idxTPay);
+        maxNo = mygrid.getRowsNum() + plusNO;
+           
+        if(mygrid.doesRowExist(-1))
+        {
+            currDijamin = mygrid.cells(-1,idxDijamin).getValue();
+            currTotal = mygrid.cells(-1,idxTotalHarga).getValue();
+            maxNo--;
+        }
+        else
+        {
+            currDijamin = 0;
+            currTotal = 0;
+        }
+        		
+        subDijamin = parseFloat(sumDijamin.replace(/,/g,'')) - currDijamin;
+        subTotal = parseFloat(sumWajibBayar.replace(/,/g,'')) + parseFloat(sumDijamin.replace(/,/g,'')) - currTotal;
+					
+        if(mygrid.doesRowExist(-1) && subTotal == 0)//klo discount all atau total wajib bayar nol.
+        {
+            mygrid.deleteRow(-1);
+        }
+		else if(subTotal != 0)
+        {
+            url = "xml_page.php?mod=view_bill_controller&cmd=get_materai&regpid={regpid}&subtotal="+subTotal+"&maxno="+maxNo+"";
+            mygrid.updateFromXML(url, true, false, function(){
+                mygrid.callEvent("onGridReconstructed",[]);    
+		insertAdmJasa(0);//adm jasa perawat
+            }); 
+        }    
+    }
+}
+
+// start fungsi adm jasa perawat
+function insertAdmJasa(plusNO,tot_adm,tot_adm_dijamin)
+{   
+    allow_insert = {INSERT_ADM_JASA};
+    is_aktif_config_jasa = {IS_AKTIF_JASA};
+    cb_bphid = parseInt($("#cb_bphid").val());
+        
+    if(mygrid.doesRowExist(-2))
+        mygrid.deleteRow(-2);
+        
+    if (is_aktif_config_jasa == 't') {
+        if(allow_insert && cb_bphid == 0)
+    {
+        maxNo = mygrid.getRowsNum();
+
+         maxNo = mygrid.getRowsNum();
+
+        sumDisc = mygrid.getFooterLabel(idxDisc);
+        sumTotal = mygrid.getFooterLabel(idxTotalHarga);
+        sumDijamin = mygrid.getFooterLabel(idxDijamin);
+        sumWajibBayar = mygrid.getFooterLabel(idxTPay);
+        maxNo = mygrid.getRowsNum();
+        
+
+
+        if(mygrid.doesRowExist(0))
+        {
+            currDijamin = mygrid.cells(0,idxDijamin).getValue();
+            currTotal = mygrid.cells(0,idxTotalHarga).getValue();
+            maxNo--;
+            if(mygrid.doesRowExist(-1)) // kalo ada materainya kurangi sekali lagi
+                maxNo--;
+        }
+        else
+        {
+            currDijamin = 0;
+            currTotal = 0;
+        }
+        
+        subDijamin = parseFloat(sumDijamin.replace(/,/g,'')) - currDijamin;
+        subTotal = parseFloat(sumWajibBayar.replace(/,/g,'')) + parseFloat(sumDijamin.replace(/,/g,'')) - currTotal;
+        
+        // alert(mygrid.cells(-1,idxKet).getValue());
+
+        // if(mygrid.getRowId(maxNo) == '-1') // materai tidak ikut dalam perhitungan adm rawat inap
+        var str = mygrid.cells(-1,idxKet).getValue();
+            str = str.toLowerCase();
+        if(str.includes("materai")) // materai tidak ikut dalam perhitungan adm rawat inap
+        {
+            // subTotal = subTotal - mygrid.cellById(mygrid.getRowId(maxNo),idxTotalHarga).getValue();
+            // subDijamin = subDijamin - mygrid.cellById(mygrid.getRowId(maxNo),idxDijamin).getValue();
+            subTotal = subTotal -mygrid.cells(-1,idxTotalHarga).getValue();
+            subDijamin = subDijamin - mygrid.cells(-1,idxDijamin).getValue();
+        }
+
+        // ambil biaya service. karena tidah ikut dihitung sebagai adm rawat inap
+        svcTotal    = 0;
+        svcDijamin  = 0;
+        for (i=0;i<=maxNo-1;i++)
+        {
+            if(mygrid.cellById(mygrid.getRowId(i),idxBPHID).getValue() == 15 || mygrid.cellById(mygrid.getRowId(i),19).getValue() == 'Biaya Pelayanan Rawat Inap')
+            {
+                if(mygrid.cellById(mygrid.getRowId(i),idxDijamin).getValue()=='')
+                    svcvaldijamin = 0;
+                else
+                    svcvaldijamin = parseFloat(mygrid.cellById(mygrid.getRowId(i),idxDijamin).getValue());
+                    
+                
+                if(mygrid.cellById(mygrid.getRowId(i),idxTPay).getValue()=='')
+                    svcvalwajib = 0;
+                else
+                    svcvalwajib = parseFloat(mygrid.cellById(mygrid.getRowId(i),idxTPay).getValue());
+                    
+                svcTotal    += svcvaldijamin + svcvalwajib;
+                svcDijamin  += svcvaldijamin;
+            }
+        }       
+        subTotal = subTotal - svcTotal;
+        subDijamin = subDijamin - svcDijamin;
+                    
+        if(mygrid.doesRowExist(-2) && subTotal == 0)//klo discount all atau total wajib bayar nol.
+        {
+            mygrid.deleteRow(-2);
+        }
+        else if(subTotal != 0)
+        {
+        // console.log(subTotal);
+            url = "xml_page.php?mod=view_bill_controller&cmd=get_adm_jasa_perawat&regpid={regpid}&subtotal="+subTotal+"&dijamin="+subDijamin+"&maxno="+maxNo+"";
+            mygrid.updateFromXML(url, true, false, function(){
+                mygrid.callEvent("onGridReconstructed",[]);    
+            }); 
+        }    
+    }
+    }
+}
+// end fungsi adm jasa perawat						     
+
+function set_disc_all(bphid,bill_type,diskon_persen,diskon_persen_pas,jamin_persen)
+{
+    url = "xml_page.php?mod=view_bill_controller&cmd=view_bill_data&regpid={regpid}&refresh=1&jkid={jkid}&bphid="+bphid+"&bill_type="+bill_type+"&diskon_persen="+diskon_persen+"&diskon_persen_pas="+diskon_persen_pas+"&jamin_persen="+jamin_persen+"";
+    mygrid.updateFromXML(url, false, false, function(){
+        mygrid.callEvent("onGridReconstructed",[]);    
+        insertAdmRanap();
+    });
+    return true;
+}
+
+function change_kelas_perawatan(jkid)
+{
+    url = "xml_page.php?mod={mod}&cmd={cmd}&regpid={regpid}&jkid="+jkid+"&mode=1&{SID}";
+    mygrid.updateFromXML(url, false, false, function(){
+        mygrid.callEvent("onGridReconstructed",[]);    
+        insertAdmRanap();
+    });
+    return true;
+}
+
+function changeBiayaPelayanan(bphid,kode_transs)
+{
+	var vkode_trans = '';
+	if (kode_transs != 0) 
+		vkode_trans = kode_transs.value;
+	else
+		vkode_trans = kode_transs;
+
+	
+	if(bphid=='16' || bphid=='40') {
+		$.post("?mod=view_bill_controller&cmd=get_sel_resep&{SID}",{bphid:bphid,regpid:{regpid},kode_trans:vkode_trans},
+			function(data){
+				$("#div_sel_resep").html(data);
+			}
+		);
+	} else {
+		$("#div_sel_resep").html('');
+	}
+	
+    var bphid_all = $("#cb_bphid").val();
+	/*
+	if(bphid=='16' || bphid=='40') {
+		$("#kode_trans").show();
+		vkode_trans = $("#kode_trans").val();
+	} else {
+		$("#kode_trans").hide();
+		vkode_trans = '';
+	}
+	*/
+	
+    url = "xml_page.php?mod={mod}&cmd={cmd}&regpid={regpid}&jkid={jkid}&bphid_sel="+bphid+"&bphid_all="+bphid_all+"&kode_trans_sel="+vkode_trans+"&mode=1&{SID}";
+    if(bphid == 0)
+    {
+        mygrid.loadXML(url, function(){
+            mygrid.groupBy(19);
+            mygrid.callEvent("onGridReconstructed",[]);
+            insertAdmRanap();
+        });
+    }
+    else
+    {
+        mygrid.updateFromXML(url, true, true, function(){
+            mygrid.callEvent("onGridReconstructed",[]);
+        });
+    }
+    return true;
+}
+
+function disableEnterKey(e)
+{
+     var key;
+     if(window.event)
+          key = window.event.keyCode;     //IE
+     else
+          key = e.which;     //firefox
+     
+     if(key == 13)
+          return false;
+     else
+          return true;
+}
+
+function saveBill(is_draft,a,vrounding)
+{
+    /* setup723, blok jika filter obat 23 == munculkan */
+    var sel_filter_obat23 = $('#cb_obat23').val();
+    if ( sel_filter_obat23 == '1' ) {
+        alert('Pembuatan billing obat 23 akan dilakukan otomatis oleh sistem');
+        return false;
+    }
+
+	//B : cv 30012015
+    var jenispasien			= document.getElementById('jenispasien').value;
+    if(jenispasien =='f' && is_draft== false){
+        //alert('Pasien Rajal');
+        if(a!=''){
+            if(a==1){
+    		  document.getElementById('keluar').value='t';
+    		}else if(a==2){
+    		  document.getElementById('keluar').value='f';
+    		}else{
+    			return false;	
+    		}
+    	}else{
+    	   NewWindow('?mod=view_bill_controller_noheader&cmd=keluarkan_pasien&pid={PID}&regpid={REGPID}&rounding='+vrounding+'&{SID}','reg_info',700,200,'yes');
+    	   return false;
+    	}
+        
+    }
+    
+    document.getElementById('rounding').value=vrounding;
+    //E : cv 30012015
+	
+	// cek kondisi untuk pasien rawat inap yang belum pulang (PARSIAL BILLING)
+	cb_bphid = parseInt($("#cb_bphid").val());
+	allow_save_all_bill = '{ALLOWSAVEBILL}';	
+	bphid_partial = '{BPHIDPARTIAL}';	
+	if(allow_save_all_bill == 'f' && !is_draft)
+	{
+		if(cb_bphid == 0)
+		{
+			alert("Proses simpan semua bill tidak bisa dilakukan, pasien belum dipulangkan.");
+			return false;
+		}		
+		bphid_partial = bphid_partial.split(",");			
+		for (i=0;i<=bphid_partial.length;i=i+1)
+		{
+			if(parseInt(bphid_partial[i])==cb_bphid)
+				allow_save_all_bill = 't';
+		}		
+		if(allow_save_all_bill=='f')
+		{
+			alert("Proses simpan bill parsial tidak bisa dilakukan untuk biaya pelayanan ini.");
+			return false;
+		}
+	}
+	// END --- cek kondisi untuk pasien rawat inap yang belum pulang (PARSIAL BILLING)
+		
+    stageId = $("#stageId").val();
+    if(stageId ==1)
+    {
+        alert("Proses simpan tidak bisa dilakukan, silahkan klik pada sembarang tempat");
+    }
+    else
+    {
+        //cek notes
+        url = "?mod=view_bill_controller_popup&cmd=check_patient_notes";
+        data = {regpid:{REGPID}};
+        $.post(url, data, function(ret){
+            if(ret == 1)
+                alert("Simpan bill tidak bisa dilakukan, karena masih ada note pasien yang belum dibaca.");
+            else
+            {
+                url2 = "?mod=view_bill_controller_popup&cmd=check_buka_transaksi";
+                data2 = {pid_kasir:{KASIR_ID}};
+                $.post(url2, data2, function(ret2){
+                    if(ret2 == 1) {
+                        alert("Simpan bill tidak bisa dilakukan, karena kasir belum buka transaksi.");
+                        window.location.replace('?mod=kasir_list_transaksi&cmd=kasir_open_register&{SID}');
+                    } else {
+                        if(is_draft)
+                        {
+                            $('#savedraft').val('t');
+                            mygrid.parentFormOnSubmit();
+                            document.bill.submit();
+                        }
+                        else // save final
+                        {
+                            if('{CHECKPLAFON}' == 't')  // kalau penjamin karyawan, cek sisa plafonnya
+                            {
+                                $.post('?mod=view_bill_controller_popup&cmd=get_sisa_plafon', {empid:{EMPID}}, function(sisa_plafon){
+                                    
+                                    totDijamin = mygrid.getFooterLabel(idxDijamin);
+                                    totDijamin = parseFloat(totDijamin.replace(/,/g,''));
+
+                                    if(sisa_plafon=='') sisa_plafon ='0';
+                                    if(sisa_plafon=='null') sisa_plafon ='0';
+
+                                    sisa_plafon = parseFloat(sisa_plafon) > 0 ? parseFloat(sisa_plafon.replace('"',"")) : 0;
+                                    
+                                    //alert(totDijamin);
+                                    //return false;
+                                            
+                                    if(sisa_plafon < totDijamin) // plafon tidak cukup
+                                    {
+                                        alert("Sisa Plafon tidak mencukupi. Sisa Plafon : "+sisa_plafon+", Jumlah Terjamin : "+totDijamin);
+                                        return false;
+                                    }
+                                    else // plafon cukup
+                                    {
+                                        mygrid.parentFormOnSubmit();
+                                        document.bill.submit();
+                                    }
+                                });
+                            }
+                            else // pasien biasa, pasien bukan penjamin karyawan
+                            {
+                                        mygrid.parentFormOnSubmit();
+                                        document.bill.submit();
+                            }
+                        }
+                    }
+                });
+            }
+        });    
+    }
+}
+
+
+$(document).ready(function(){
+    doInitGrid();
+
+    //add cv
+    setInterval(function(){blink()}, 1000);               
+    function blink() {
+        $("#box").fadeTo(100, 0.1).fadeTo(200, 1.0);
+    }
+
+    // Show Info
+    $("#detail_pasien").click(function(){
+        $("#pinfo").slideToggle();
+    });
+
+})
+
+	function disc_member (id) {
+        var free = document.getElementById('free_usg['+id+']');
+        var bprid = {TDK_MEMBER};
+        var regpid = {REGPID};
+        var pid = {PID};
+
+        if (free.checked==true) {
+            if(confirm('Set disc ?')) {
+                $.post('?mod=view_bill_controller_popup&cmd=set_disc_member', {disc_no:free.value, bprid:bprid, regpid:regpid, pid:pid, stat:1},
+                
+                    function(data) {
+                        if(data[0].alert_msg==1){
+                            window.location.replace("?mod=view_bill_controller&pid={PID}&regpid={REGPID}&{SID}");
+                        }else{
+                            alert('ERROR ! Terdapat kesalahan system');
+                        } 
+                               
+                        return false;
+                    }, 'json'
+                )
+            }else{
+                free.checked = false;
+                return false;
+            }
+        }else{
+            if(confirm('Cancel disc ?')) {
+                $.post('?mod=view_bill_controller_popup&cmd=set_disc_member', {disc_no:free.value, bprid:bprid, regpid:regpid, pid:pid, stat:2},
+                
+                    function(data) {
+                        if(data[0].alert_msg==1){
+                            window.location.replace("?mod=view_bill_controller&pid={PID}&regpid={REGPID}&{SID}");
+                        }else{
+                            alert('ERROR ! Terdapat kesalahan system');
+                        } 
+                               
+                        return false;
+                    }, 'json'
+                )
+            }else{
+                free.checked = true;
+                return false;
+            }
+        };
+
+        return false;
+    }
+
+	function disc_second_lock () {
+        var free = document.getElementById('free_usg_abvs');
+        var id_abvs = {ID_ABVS};
+        var regpid = {REGPID};
+        var pid = {PID};
+
+        if (free.checked==true) {
+            if(confirm('Set disc ?')) {
+                var type = 'add';
+            }else{
+                free.checked = false;
+                return false;
+            }
+        }else{
+            if(confirm('Cancel disc ?')) {
+                var type = 'cancel';
+            }else{
+                free.checked = true;
+                return false;
+            }
+        };
+
+        act_abvs(pid, regpid, id_abvs, type);
+        return false;
+    }
+
+    function act_abvs (pid, regpid, id_abvs, type) {
+        $.post('?mod=view_bill_controller_popup&cmd=set_disc_abvs', {id_abvs:id_abvs, regpid:regpid, pid:pid, type:type},
+            function(data) {
+                if(data[0].alert_msg==1){
+                    window.location.replace("?mod=view_bill_controller&pid={PID}&regpid={REGPID}&{SID}");
+                }else{
+                    alert('ERROR ! Terdapat kesalahan system');
+                } 
+                       
+                return false;
+            }, 'json'
+        )
+    }
+
+    /* setup723, fungsi show hide detail obat 23 */
+    function show_hide_obat23(val) {
+        sel_bphid = $('#cb_bphid').val();
+        url = "xml_page.php?mod={mod}&cmd={cmd}&regpid={regpid}&jkid={jkid}&bphid_sel="+sel_bphid+"&filter_obat23="+val+"&mode=1&{SID}";
+        if(sel_bphid == 0)
+        {
+            mygrid.loadXML(url, function(){
+                mygrid.groupBy(19);
+                mygrid.callEvent("onGridReconstructed",[]);
+                insertAdmRanap();
+            });
+        }
+        else
+        {
+            mygrid.updateFromXML(url, true, true, function(){
+                mygrid.callEvent("onGridReconstructed",[]);
+            });
+        }
+        return true;
+    }
+</script>
+
+<!-- !!!! START HTML !!! -->
+
+<div class="general-container">
+
+
+    <form action="?mod=view_bill_controller&cmd=bill_act&pid={PID}&regpid={REGPID}&{SID}" method="post" name="bill" id="bill" class="forms" enctype="multipart/form-data">
+    	<input type="hidden" name="keluar" id="keluar" value="" />
+    	<input type="hidden" name="rounding" id="rounding" value="" />
+    	<input type="hidden" name="jenispasien" id="jenispasien" value="{JPASIEN}" />
+
+        {PLAFONLEBIH}
+
+        <header>
+            <div class="search-toggle text-danger">
+                <strong>REG#{VNOREG}</strong>
+            </div>
+            <style>
+            .btnx {
+              background-color: #d54848;
+              border: none;
+              color: white;
+              padding: 8px 7px;
+              font-size: 11px;
+              font-weight: bold;
+              cursor: pointer;
+              margin-left: -10px;
+              border-top-right-radius: 10px;
+              border-bottom-right-radius: 10px;
+            }
+
+            /* Darker background on mouse-over */
+            .btnx:hover {
+              background-color: #8e3535;
+              color: white;
+            }
+            </style>
+            <a class="btnx" id="detail_pasien"><i class="fas fa-info-circle"></i> LIHAT / SEMBUNYIKAN DETAIL PEMBAYARAN</a>
+            <!-- <a class="far fa-address-book"  style="cursor: pointer;"></a> --> 
+            Tagihan Pasien : <span style="font-weight: normal;" class="text-danger">{VNORM} - <strong>{VNAMA}</strong></span>
+	    {KET_PLAFON}
+        </header>
+        <div class="padding-10 form-bg" id="pinfo" style="display: none;">
+            <!-- <div class="messages danger"><span>PERHATIAN</span>{TITLE}</div> -->
+            <fieldset class="hlf">
+                <div style="border: 1px solid #ccc; margin: 0; padding: 10px; margin-right: 5px; min-height: 250px;">
+                    <fieldset class="tsx">
+                        <div>
+                            <label>{NAMA}</label>
+                            <span><strong>{VNAMA}</strong></span>
+                        </div>
+                    </fieldset>
+                    <fieldset class="thd">
+                        <div>
+                            <label>{NORM}</label>
+                            <span><strong>{VNORM}</strong></span>
+                        </div>
+                    </fieldset>
+
+                    <fieldset class="thd">
+                        <div>
+                            <label>{NOREG}</label>
+                            <span>{VNOREG}</span>
+                        </div>
+                    </fieldset>
+                    <fieldset class="thd">
+                        <div>
+                            <label>{TANGGAL} & {VISIT}</label>
+                            <span>{VTANGGAL} (<strong class="text-danger">{VVISIT}</strong>)</span>
+                        </div>
+                    </fieldset>
+                    <fieldset class="thd">
+                        <div>
+                            <label>{Unit}</label>
+                            <span>{VUNIT}</span>
+                        </div>
+                    </fieldset>
+                    <fieldset>
+                        <div>
+                            <label>{PENJAMIN}</label>
+                            <span style="font-weight:bold;">
+                                {VPENJAMIN}&nbsp;
+                                <input type="hidden" name="firm_member" id="firm_member" value="{VFIRM_MEMBER}" />
+                                <input type="hidden" name="nama_pegawai" maxlength="63" size="30" value="{VPEGAWAI}" />
+                                <input type="hidden" name="nopeg" maxlength="63" value="{VNOPEG}" />
+                                <input type="hidden" name="bagian" maxlength="63" size="30" value="{VBAGIAN}" />
+                                <input type="hidden" name="subgroup" maxlength="63" size="30" value="{VSUBGROUP}" />
+                                <input type="hidden" name="hub_pegawai" maxlength="63" size="30" value="{VHUBUNG}" />
+                                <input type="hidden" name="ins_pay_type" maxlength="63" size="30" value="{VINS_PAY_TYPE}" />
+                                {PLAFON}
+                            </span>
+                        </div>
+                    </fieldset>
+
+                    <fieldset class="tsx">
+                        <div>
+                            <label>{TIPE_JAMIN}</label>
+                            <span>{VTIPE_JAMIN}&nbsp;</span>
+                        </div>
+                    </fieldset>
+                    <fieldset class="thd" style="{DISP_BPJS}">
+                        <div>
+                            <label>Kelas Tanggungan BPJS</label>
+                            <span>{VKELAS_BPJS}&nbsp;</span>
+                        </div>
+                    </fieldset>
+                     <fieldset class="tsx" style='{DISP_sBPJS}'>
+                        <div>
+                            <label>Plafon BPJS</label>
+                            <span>Rp. {VNOM_PLAFON}&nbsp;</span>
+                        </div>
+                    </fieldset>
+                     <fieldset class="thd" style="{DISP_BPsJS}">
+                        <div>
+                            <label>Tagihan Sementara</label>
+			    <span>Rp. {VNOM_TAG}&nbsp;<br><p style="font-size: 10px;color: red;">(Dikurangi Uang Muka)</p></span>
+                        </div>
+                    </fieldset>
+                    <!-- BEGIN DYNAMIC BLOCK: block_jaminan_kelas -->
+                    <fieldset style="display: {SHOWJK};">
+                        <div>
+                            <label>{Jaminan Kelas Perawatan}</label>
+                            {JKELAS}
+                        </div>    
+                    </fieldset>
+                    <!-- END DYNAMIC BLOCK: block_jaminan_kelas -->
+
+                </div>
+ 
+            </fieldset>
+
+            <fieldset class="hlf">
+
+                <div style="border: 1px solid #ccc; margin: 0; padding: 10px; margin-left: 5px; min-height: 250px;">
+                    
+                    <fieldset>
+                        <div>
+                            <label>Paket Perawatan</label>
+                            {PAKETRAWAT}<span><strong>{VPAKET}</strong>  &nbsp;&nbsp;                            
+                                <!-- BEGIN DYNAMIC BLOCK: list_paket -->
+                                {VLISTPAKET}
+                                <!-- END DYNAMIC BLOCK: list_paket -->
+                            </span>
+                        </div>
+                    </fieldset>
+                    <fieldset>
+                        <div>
+                            <label>Nama & Kode Promo</label>
+                            <span class="fas fa-plus-circle text-danger" style="float:right;cursor:pointer;" type="button" name="promo" id="promo" onclick="NewWindow('?mod=view_bill_controller_popup&cmd=edit_reg_promo&regpid={REGPID}&{SID}','edit_promo','600','400','yes');" value="{{Promo}}"></span>
+                            <span>{VPROMO}</span>
+                        </div>
+                    </fieldset>
+
+                    <div style="margin: 10px 5px;">{BABY_TO_MOM}</div>
+
+                </div>
+
+            </fieldset>
+            
+            <div class="clear-fix"></div>
+
+        </div>
+
+    	<!-- BEGIN DYNAMIC BLOCK: block_tabmenu -->
+    	<ul class="pages-tab four"> 
+    		<li><a href="?mod=view_bill_controller&pid={PID}&regpid={REGPID}&{SID}" class="current">{TAGIHAN}</a></li>
+    		<li><a href="?mod=kasir_payment{NOMENU}&from={FROM}&regpid={REGPID}&pid={PID}&{SID}">{PEMBAYARAN}</a></li>
+    		<li><a href="?mod=kasir_down_payment{NOMENU}&from={FROM}&pid={PID}&regpid={REGPID}&{SID}">{DPAYMENT} </a></li>
+    		<li>{PAYCHILD}</li>
+    	</ul>
+    	<!-- END DYNAMIC BLOCK: block_tabmenu -->
+        
+        <div class="form-bg" style="background: #F5F7FA; padding: 10px 5px 15px 5px;">
+            
+            <style>#biaya_pelayanan select{float:left;width: 50%;}</style>
+            <fieldset class="thd">
+                <div id="biaya_pelayanan">
+                    {SELECT_BPHID}<font id="div_sel_resep">{SELECT_RESEP}</font>
+
+                    <!-- setup723, combo obat23 -->
+                    <text>
+                        {CB_OBAT23}
+                    </text>
+                </div>
+            </fieldset>
+            <fieldset class="tsx">
+                <div style="padding: 2px; text-align: right;">
+{UBAH_KELAS}{DISCHRG}{BILL_PATIENT_TMP}{BILL_PATIENT}{EDIT_PENJAMIN}{EDIT_PRIORITAS}
+                    <button class="btn btn-small btn-default" onclick="NewWindow('?mod=patient_list_notes{NOMENU}&from={FROM}&regpid={REGPID}&pid={PID}&{SID}','Notes','800','400','yes');return false;" style="background: {BG_NOTE}">{NOTES}</button>
+                </div>
+            </fieldset>
+           
+        </div>
+
+    	<!-- BEGIN DYNAMIC BLOCK: block_keuangannote -->
+    		<table>
+    			<tr>
+    				<td><a href="?mod=patient_list_notes&regpid={REGPID}&pid={PID}&{SID}" onClick="NewWindow(this.href,'Notes','800','400','yes');return false;">{NOTES}{VIMGNOTES}</a></td>
+    				<td></td>
+    			</tr>
+    		</table>
+    	<!-- END DYNAMIC BLOCK: block_keuangannote -->
+
+    	<input name="regpid" type="hidden" value="{regpid}" />
+    	<input name="pid" type="hidden" value="{pid}" />
+    	<input name="ifirm_id" type="hidden" value="{ifirm_id}" />
+    	<input name="savedraft" id="savedraft" value="f" type="hidden" />
+        <div class="padding-10 form-bg" style="background: #F5F7FA; margin-bottom: 34px;">
+    	   <div id="mygrid_container" style="width:100%;height:390px; background-color:white;overflow:hidden"></div>
+        </div>
+    	<span id="recfound"></span>
+
+        <footer class="fixed">
+            <div class="function-wrap">
+                <div class="left">
+                    {CANCEL_MERGE_BILL}{EDIT_TANGGAL}<input class="btn btn-small btn-default"  type="button" value="Draft" onclick="saveBill(true,'','f');" />
+                </div>
+		<!--                <input class="btn btn-small btn-primary" type="button" value="Tambahan Komponen" onclick="NewWindow('?mod=authentifikasi&mode=admin&autgid=88&description=add_komponen&{SID}','add_komponen',600,500,'no');">-->
+		<input class="btn btn-small btn-default" type="button" value="Setting Tarif" onclick="set_tarif();">
+        <input class="btn btn-small btn-primary" type="button" value="Tambahan Komponen" onclick="open_add_komponen();">
+                <input class="btn btn-small btn-primary"  type="button" value="Simpan Tanpa Pembulatan" onclick="saveBill(false,'','f');" id="buttonsGreen" />
+                <input class="btn btn-small btn-primary"  type="button" value="Simpan" onclick="saveBill(false,'','t');" />
+                <input type="hidden" id="stageId" name="stageId" />
+            </div>
+        </footer>
+
+    </form>
+
+    <img id="displayBox" src="images/loading.gif" style="display:none" />
+    <div id="unchecked_form" style="display: none;">
+        <form class="forms" style="text-align: left;">
+            <input type="hidden" name="unCheckedId" id="unCheckedId" />
+
+            <header>{{Hapus Transaksi}}</header>
+
+            <div class="form-bg padding-10">
+                <fieldset>
+                    <div>
+                        <label>{{Catatan}}</label>
+                        <textarea name="unCheckedNotes" id="unCheckedNotes"></textarea>
+                    </div>
+                </fieldset>
+            </div>
+
+            <footer>
+                <input class="btn btn-primary" type="button" value="{{Simpan}}" onclick="doSaveUncheckNotes();" />
+                <input class="btn btn-default" type="button" value="{{Batal}}" onclick="doCancelUncheck();" />
+            </footer>
+        </form>
+    </div>
+</div>
+
+<!-- end view_bill.html -->

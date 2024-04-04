@@ -1,0 +1,118 @@
+<!-- start pelaporan.html -->
+<script language="JavaScript">
+function updateForm(){
+	var bulan = form1.bulan.value;
+	var tahun = form1.tahun.value;
+	var did = form1.did.value;
+	
+	document.location = "?mod=payroll_report&cmd=list_report&did=" + did + "&bulan=" + bulan + "&tahun=" + tahun;
+}
+</script>
+<table width="100%">
+  <tr> 
+    <td><form name="form1" method="post" action="">
+        <table width="30%">
+          <tr> 
+            <td width="30%" >Months</td>
+            <td width="70%" > <select name="bulan">
+				{BULAN_MENUITEM}
+              </select></td>
+          </tr>
+          <tr> 
+            <td >Years</td>
+            <td > <select name="tahun">
+				{TAHUN_MENUITEM}
+              </select></td>
+          </tr>
+          <tr> 
+            <td >Departement </td>
+            <td >{DEPARTMENT_MENUITEM}</td>
+          </tr>
+          <tr> 
+            <td ></td>
+            <td ><input type="button" name="Submit2" value="Submit" onClick="updateForm()"></td>
+          </tr>
+        </table>
+      </form></td>
+  </tr>
+  <tr> 
+    <td width="93%"> 
+       
+      </td>
+  </tr>
+</table>
+<!-- start pelaporan.html -->
+<table width="99%">
+  <tr> 
+    <td colspan="19"><img src="images/icon/discharge.gif" width="16" align="absmiddle">Departement 
+      : {VDEPARTMENT}</td>
+  </tr>
+  <tr> 
+    <td colspan="19">Laporan 
+      Penggajian Karyawan Bulan {VBULAN}: </td>
+  </tr>
+  <tr> 
+    <td width="4%">NIK</td>
+    <td width="5%">Name</td>
+    <td width="9%">Base Salary</td>
+    <td width="6%">Leave Payment </td>
+    <td width="5%">Overtime</td>
+    <td width="5%">THR</td>
+    <td width="6%">Geographical Bonus</td>
+    <td width="6%">Tax Allowance</td>
+    <td width="9%">Pesangon</td>
+    <td width="6%">Food Allowance</td>
+    <td width="9%">Jamsostek Individu</td>
+    <td width="5%">pph21</td>
+    <td width="8%">Total Gaji Karyawan</td>
+    <td width="8%">JHT dibayar perusahaan</td>
+    <td width="21%">JKK dibayar Perusahaan</td>
+    <td width="21%">JKM dibayar Perusahaan</td>
+    <td width="21%">Pesangon Accrued</td>
+    <td width="21%">THR Accrued</td>
+    <td width="21%">Total Beban Perusahaan</td>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr> 
+    <td>{VNIK}</td>
+    <td>{VNAME}</td>
+    <td>{VBASESALARY}</td>
+    <td>{VLEAVE}</td>
+    <td>{VOVERTIME}</td>
+    <td>{VTHR}</td>
+    <td>{VGEO}</td>
+    <td>{VTAXALLOWANCE}</td>
+    <td>{VPESANGON}</td>
+    <td>{VFOOD}</td>
+    <td>{VJAMSOSTEK}</td>
+    <td>{VPPH}</td>
+    <td>{VTOTALGAJIKARYAWAN}</td>
+    <td>{VJHT}</td>
+    <td>{VJKK}</td>
+    <td>{VJKM}</td>
+    <td>{VPESANGONACC}</td>
+    <td>{VTHRACC}</td>
+    <td>{VTOTALBEBAN}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  <tr bgcolor="#FFFF00"> 
+    <td colspan="2">Grand Total </td>
+    <td>{VGBASESALARY}</td>
+    <td>{VGLEAVE}</td>
+    <td>{VGOVERTIME}</td>
+    <td>{VGTHR}</td>
+    <td>{VGGEO}</td>
+    <td>{VGTAXALLOWANCE}</td>
+    <td>{VGPESANGON}</td>
+    <td>{VGFOOD}</td>
+    <td>{VGJAMSOSTEK}</td>
+    <td>{VGPPH}</td>
+    <td>{VGTOTALGAJIKARYAWAN}</td>
+    <td>{VGJHT}</td>
+    <td>{VGJKK}</td>
+    <td>{VGJKM}</td>
+    <td>{VGPESANGONACC}</td>
+    <td>{VGTHRACC}</td>
+    <td>{VGTOTALBEBAN}</td>
+  </tr>
+</table>

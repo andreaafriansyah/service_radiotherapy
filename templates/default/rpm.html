@@ -1,0 +1,139 @@
+<!-- start rpm.html -->
+<link href="images/print.css" rel="stylesheet" type="text/css">
+<form action="?mod=print_rpm&act=ps&pid={PID}&regpid={REGPID}" method="post">
+  <table width="700"  cellspacing="0" >
+    <tr align="center"> 
+      <td>&nbsp; </td>
+    </tr>
+    <tr> 
+      <td class="borders"><table width="100%">
+          <tr> 
+            <td width="15%">Nama Lengkap</td>
+            <td width="40%" colspan="2">: {NMLENGKAP}</td>
+            <td width="17%">No.Rekam Medis</td>
+            <td colspan="2">: {NORM}</td>
+          </tr>
+          <tr> 
+            <td>Umur</td>
+            <td colspan="2">: {UMUR}</td>
+            <td>Ru/Lantai</td>
+            <td colspan="2">: {RUANG}</td>
+          </tr>
+          <tr> 
+            <td>Jenis Kelamin</td>
+            <td colspan="2">: {SEX}</td>
+            <td>Tgl.Masuk</td>
+            <td width="146">: {TGL_MSK}</td>
+            <td width="179">Jam. {JAM_MSK}</td>
+          </tr>
+          <tr> 
+            <td>Kewarganegaraan</td>
+            <td colspan="2">: {KEWARGA}</td>
+            <td>Tgl.Meninggal</td>
+            <td>: {TGL_MATI}</td>
+            <td>Jam. {JAM_MATI}</td>
+          </tr>
+          <tr> 
+            <td>Agama</td>
+            <td colspan="2">: {AGAMA}</td>
+            <td>Unit Kerja</td>
+            <td colspan="2">: {DEPT}</td>
+          </tr>
+          <tr> 
+            <td>Pengirim</td>
+            <td colspan="4">: {PENGIRIM}</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr> 
+            <td>Alamat</td>
+            <td colspan="5">: {ALMT}</td>
+          </tr>
+        </table></td>
+    </tr>
+    <tr align="center"> 
+      <td class="borders1"> RESUME PASIEN MENINGGAL </td>
+    </tr>
+    <tr align="center">
+      <td class="borders1">
+        <table width="700"   cellspacing="0">
+          <tr> 
+            <td colspan="2"><u>Keluhan utama saat masuk :<br>
+              <textarea name="keluhan_msk" cols="100" rows="4"  id="keluhan_msk"></textarea>
+              </u></td>
+          </tr>
+          <!-- <tr> 
+            <td><u>Pemeriksaan</u>:<br>
+              <textarea name="pemeriksaan" cols="100"  rows="4" >{VPEMERIKSAAN}</textarea>
+            </td> 
+          </tr>-->
+          <tr> 
+            <td colspan="2"><u>Diagnosa</u>:<br> <textarea name="diagnosa" cols="100"  rows="4" ></textarea> 
+            </td>
+          </tr>
+          <tr> 
+            <td colspan="2"><u>Terapi / Tindakan :<br>
+              </u> <textarea name="therapy" cols="100"  rows="4" ></textarea> 
+            </td>
+          </tr>
+          <tr> 
+            <td colspan="2"><u>Perjalanan selama dirawat </u>:<br> 
+              <textarea name="tindakan" cols="100"  rows="4" ></textarea> 
+            </td>
+          </tr>
+          <tr> 
+            <td colspan="2"><u>Terapi / tindakan selama dirawat </u>:<br> 
+              <textarea name="tindakan_klinis" cols="100"  rows="4" ></textarea> 
+            </td>
+          </tr>
+          <tr> 
+            <td colspan="2"><u>Sebab Kematian</u></td>
+          </tr>
+          <tr> 
+            <td colspan="2"> <textarea name="sebab_kematian" cols="100" rows="4" ></textarea> 
+            </td>
+          </tr>
+		  <tr> 
+            <td colspan="2"><u>Catatan konfersi :</u></td>
+          </tr>
+          <tr> 
+            <td colspan="2"> <textarea name="cat_kon" cols="100" rows="4" ></textarea> 
+            </td>
+          </tr>
+          <!--<tr> 
+             <td>1. Utama<br>
+              <textarea name="kematian_utama" cols="100" rows="4" ></textarea>
+            </td>
+          </tr>
+          <tr> 
+            <td>2. Sekunder<br>
+              <textarea name="kematian_sekunder" cols="100" rows="4" ></textarea>
+            </td>
+          </tr>
+          <tr> 
+            <td><u>Catatan Konferensi tgl</u> : {KONFERENSI_TGL}</td>
+          </tr>
+          <tr> 
+            <td>
+              <textarea name="cat_konferensi" cols="100"  rows="4" ></textarea>
+            </td> 
+          </tr>-->
+          <tr> 
+            <td width="350">
+              </td>
+            <td width="342" align="center"><p>Bogor, {VNOW}<br>
+                Dokter yang Merawat</p>
+              <p>&nbsp;</p>
+              <p>{DOKTER_YGMERAWAT}</p></td>
+          </tr>
+          <tr> 
+            <td colspan="2" align="center"> <p>&nbsp;</p>
+               
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table><BR><BR><input name="print" type="submit" value="{PRINT}" >
+</form>
+<p>&nbsp;</p><p>&nbsp;</p><p>&nbsp;</p>
+<!-- end rpm.html -->

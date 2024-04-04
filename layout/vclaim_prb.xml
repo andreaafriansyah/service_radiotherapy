@@ -1,0 +1,11 @@
+<?xml version="1.0"?>
+<layout>
+<top>
+  <part type="graphical" name="user" sub="auth" />
+  <part type="graphical" name="webservice" sub="bpjs_menu" />
+</top>
+<mid>
+<part type="graphical" name="webservice.vclaim.vclaim_prb" sub="controller" />
+</mid>
+<low><part type="graphical" name="blank" sub="" /></low>
+</layout>

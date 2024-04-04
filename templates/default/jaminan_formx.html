@@ -1,0 +1,144 @@
+<!-- begin jaminan_form.html -->
+<script language="JavaScript">
+
+function chkform(frm) 
+{
+if ((!checkBlank(frm.nama))||(!checkBlank(frm.umur))||(!checkBlank(frm.alamat))||(!checkBlank(frm.telp))||(!checkBlank(frm.ktp))||(!checkBlank(frm.remuk))||(!checkBlank(frm.byear))||(!checkBlank(frm.sangmuka))) return false;
+	return true;
+}
+</script>
+<style type="text/css">
+<!--
+.style1 {
+	color: #FFFFFF;
+	font-weight: bold;
+}
+
+-->
+</style>
+
+<CENTER>
+<form name="frm" method="post" action="?mod=jaminan_suratx&regpid={REGPID}&pid={PID}&{SID" enctype="multipart/form-data" onSubmit="return chkform(this);">
+<table width="546"  >
+  <tr>
+    <td colspan="3" align="center"  ><span class="style1">{DATA PEMBUATAN PERNYATAAN} </span></td>
+  </tr>
+  <tr>
+    <td width="31%">{Nama} </td>
+    <td colspan="2" >:&nbsp;
+    <input name="nama" type="text"  id="nama" value="{NAMA_PENJAMIN}" size="30" /></td>
+  </tr>
+  <tr>
+    <td>{Umur} / {Kelamin} </td>
+    <td width="31%" > :&nbsp; <input name="umur" type="text"  id="umur" value="{UMUR_PENJAMIN}" size="6" />
+    {tahun} </td>
+    <td width="38%" ><label>
+      <input name="jnskel" type="radio" value="m" {CHECK_M} />
+      {Laki-laki}</label>
+      <label>
+      <input name="jnskel" type="radio" value="f" {CHECK_F} />
+    {Perempuan}</label></td>
+  </tr>
+  <tr>
+      <td>{Bekerja di} </td>
+      <td colspan="2" >:&nbsp;     <input name="bekerja" type="text"  id="bekerja" value="{BEKERJA}" size="50" />   </td>
+  </tr>
+  <tr>
+    <td>{Alamat}</td>
+    <td colspan="2" rowspan="2" >:&nbsp;  <input name="alamat" type="text"  id="alamat" value="{ALAMAT_PENJAMIN}" size="50" /></td>
+  </tr>
+  <tr>
+    <td>&nbsp;</td>
+    </tr>
+  <tr>
+    <td>{No.Telp/HP} </td>
+    <td colspan="2" >:&nbsp;
+    <input name="telp" type="text"  id="telp" value="{NO_TELP}" /></td>
+  </tr>
+  <tr>
+    <td>{Bukti diri} / {KTP} </td>
+    <td colspan="2" >:&nbsp;
+    <input name="ktp" type="text"  id="ktp" value="{NO_KTP}" size="40" /></td>
+  </tr>
+  <tr>
+    <td>{Rencana uang muka} (.Rp) </td>
+    <td >:&nbsp;
+    <input name="remuk" type="text"  id="remuk" value="{RENCANA_UM}" /></td>
+    <td >
+      <input name="byr" type="radio" value="1" {CHECK_1} />
+{Tunai}
+&nbsp;
+<input name="byr" type="radio" value="2" {CHECK_2} />
+{Kartu Kredit}</td>
+  </tr>
+  
+  <tr>
+        <td colspan="2" >{Sanggup membayar/menambah ruang muka sebesar} (Rp.)</td>
+    <td ><input name="sangmuka" type="text"  id="sangmuka" value="{MENAMBAH_UM}" /></td>
+  </tr>
+  <tr>
+    <td><label>
+      {Pada tanggal}&nbsp;</label></td>
+    <td colspan="2" >:&nbsp;&nbsp;<select name="bdate"  id="bdate" >
+		{OPT_DATE}
+              
+        </select>
+        , 
+        <select name="bmonth"  id="bmonth">
+		{OPT_MONTH}
+              
+        </select>
+        , 
+        <input name="byear" type="text"  value="{THN_UM}"  size="6" maxlength="4"> </td>
+    </tr>
+  <tr>
+    <td>{Hubungan}</td>
+    <td colspan="2" >
+:  <input name="hub" type="radio" value="1" {CHECKHUB_1} /> 
+{Diri Sendiri}
+
+      <br/>&nbsp;
+       <input name="hub" type="radio" value="2" {CHECKHUB_2} /> 
+{Anak}
+      <br />
+      &nbsp;
+      <input type="radio" name="hub" value="3" {CHECKHUB_3} />
+{Istri}
+      <br />
+      &nbsp;
+<input type="radio" name="hub" value="4" {CHECKHUB_4} />
+{Suami}
+      <br />
+      &nbsp;
+<input type="radio" name="hub" value="5" {CHECKHUB_5} /> 
+      {Ayah}
+      <br />
+      &nbsp;
+<input type="radio" name="hub" value="6" {CHECKHUB_6} /> 
+      {Ibu}
+      <br />
+      <label>
+      &nbsp;
+<input type="radio" name="hub" value="7" {CHECKHUB_7} /> 
+      {Keluarga}<br/>
+      &nbsp;
+<input type="radio" name="hub" value="8" {CHECKHUB_8} />
+{Teman}</td>
+
+   <tr>
+     <td align="center"><div align="left">{Catatan Penting} </div></td>
+     <td colspan="2" >&nbsp;
+          <textarea name="catatan" cols="50" id="catatan" >{CATATAN}</textarea></td>
+     </tr>
+   <tr>
+    <td colspan="3" align="center">
+      <input type="submit" name="Next" value="{Simpan}"  onClick="NewW" />
+&nbsp;
+<input type="reset" name="Submit2" value="Reset"  />
+&nbsp;
+<input name="button" type="button"  onClick="window.close();" value=" {Tutup} " /></td>
+  </tr>
+</table>
+</form>
+</CENTER>
+<!-- end jaminan_form.html -->

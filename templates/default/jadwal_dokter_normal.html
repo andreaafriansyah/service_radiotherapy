@@ -1,0 +1,97 @@
+<!-- start jadwal dokter -->
+<script language="javascript">
+function pilih_jadwal(did,dsid,doctor_id)
+{
+	var frm = window.opener.document.frm;
+	selectCombo(frm.did,did);
+	selectCombo(frm.dsid,dsid);
+	selectCombo(frm.doctor_id,doctor_id);
+	window.close();
+	return false;
+}
+</script>
+<table cellspacing=0 cellpadding=0 width=95% >
+<tr>
+	<td bgcolor="677E88"> <img src="images/show-calendar.gif" align="absmiddle"><b><font color="#FFFFFF">{Jadwal_Dokter_Harian}</font></b> </td>
+</tr>
+<tr>
+	<td>&nbsp;</td>
+</tr>
+</table>
+
+		<table cellspacing=0 cellpadding=2 width=95% >
+			<tr>
+				<td align=left width="40%">{KALENDER}</td> 	
+				<form  method="POST" enctype="multipart/form-data" action="?mod={VMOD}&numday={VNUMDAY}&currYear={YEAR}&currMonth={MONTH}&currDay={DAY}&pid={PID}&from={VFROM}&{VJAMIN}" name="frm" id="frm">
+				
+      <td colspan="2" align="left"> {Departemen} : 
+        <!-- <select name="did"  onchange="this.form.submit();">
+          <option value="">{PILIH}</option>
+          <!-- BEGIN DYNAMIC BLOCK: row -->
+          <option value="{VDID}"{PILIH}>{VNM_DEPARTMENT}</option>
+          <!-- END DYNAMIC BLOCK: row -->
+        </select> -->
+		{VDEPT}
+        </font>
+     			</td>
+				</form>
+				<form>
+  			<tr align="right"> 
+				<td colspan="3">{VHARI_VTGL}</td>
+  			</tr>
+  			<tr> 
+    			<td colspan="3" align="left"> 
+					<table width="100%"  align="left"   bgcolor="666666"> 
+			          	<tr align="center"> 
+            				<td rowspan="2" valign="middle" bgcolor="677E88"><font color="#FFFFFF">{Nama_Dokter}</font></td>
+            				<td colspan="24" bgcolor="677E88"><font color="#FFFFFF">Jam</font></td>
+          				</tr>
+          				<tr > 
+            				<td  align="center" bgcolor="#E4E4E4">00</td>
+            				<td  align="center" bgcolor="#E4E4E4">01</td>
+            				<td  align="center" bgcolor="#E4E4E4">02</td>
+							<td  align="center" bgcolor="#E4E4E4">03</td>
+							<td  align="center" bgcolor="#E4E4E4">04</td>
+							<td  align="center" bgcolor="#E4E4E4">05</td>
+							<td  align="center" bgcolor="#E4E4E4">06</td>
+							<td  align="center" bgcolor="#E4E4E4">07</td>
+							<td  align="center" bgcolor="#E4E4E4">08</td>
+							<td  align="center" bgcolor="#E4E4E4">09</td>
+							<td  align="center" bgcolor="#E4E4E4">10</td>
+							<td  align="center" bgcolor="#E4E4E4">11</td>
+							<td  align="center" bgcolor="#E4E4E4">12</td>
+							<td  align="center" bgcolor="#E4E4E4">13</td>
+							<td  align="center" bgcolor="#E4E4E4">14</td>
+							<td  align="center" bgcolor="#E4E4E4">15</td>
+							<td  align="center" bgcolor="#E4E4E4">16</td>
+							<td  align="center" bgcolor="#E4E4E4">17</td>
+							<td  align="center" bgcolor="#E4E4E4">18</td>
+							<td  align="center" bgcolor="#E4E4E4">19</td>
+							<td  align="center" bgcolor="#E4E4E4">20</td>
+							<td  align="center" bgcolor="#E4E4E4">21</td>
+							<td  align="center" bgcolor="#E4E4E4">22</td>
+							<td  align="center" bgcolor="#E4E4E4">23</td>
+						</tr>
+					<!-- BEGIN DYNAMIC BLOCK: row1 -->
+          				<tr onmouseout="this.style.backgroundColor='#F7F7F7'" onmouseover="this.style.backgroundColor='#C1C1C1'" style="BACKGROUND-COLOR: #F7F7F7"> 
+							<td align="left">&nbsp;<a href="?mod={LINK}&pid={VPID}&did={VDID}&numday={VNUMDAY}&currYear={YEAR}&currMonth={MONTH}&currDay={VCURRDAY}&reff={REFF}" title="Lihat Jadwal Praktek Dr. {VNM_DOKTER}">Dr. {VNM_DOKTER}</a></td>
+              
+							<!-- BEGIN DYNAMIC BLOCK: row2 -->
+              
+							<td {VBGCOLOR} onClick="{}" ll="window.parent.location.replace('?mod=ambil_jadwal_dokter&pid={PID}&d={DAY}&m={MONTH}&y={YEAR}&doctor_id={DOC_ID}&did={DID}&dsid={DSID}&{SID}');">&nbsp;</td>
+              
+							<!-- END DYNAMIC BLOCK: row2 -->
+              
+						</tr> 
+            
+					<!-- END DYNAMIC BLOCK: row1 -->	
+          				<tr align="center"> 
+							<td colspan="25" ><br>{KOSONG}&nbsp;</td>
+          				</tr>
+        <!-- </form> -->
+      				</table>
+				</td>
+  			</tr>
+		</form></table>
+<!-- end Jadwal Dokter-->
+&nbsp;&nbsp;{BUTTON}

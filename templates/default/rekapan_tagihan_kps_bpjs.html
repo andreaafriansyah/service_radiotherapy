@@ -1,0 +1,136 @@
+<!-- START: laporan_tb_dots_prn.html -->
+
+<style type="text/css">
+    table tr th { vertical-align: middle; text-transform: uppercase; }
+    h2 { text-transform: uppercase; }
+</style>
+
+<style type="text/css" media="print">
+    @page {
+        margin-top: -1.5cm;
+        padding: 0;
+    }
+</style>
+
+<!-- BEGIN DYNAMIC BLOCK: XLSHIDE -->
+<div id="functions">
+    <ul>
+        <li><a href="#" onClick="window.print();">Print This Page</a></li>
+        <li><a href="#" onClick="window.location.replace('{XLSLINK}');">Export Excel</a></li>
+        <li><a href="#" onClick="window.close();">Close</a></li>
+    </ul>
+</div>
+<!-- END DYNAMIC BLOCK: XLSHIDE -->
+
+<div id="previews">
+    <div id="lhd" style="margin-top: -5px;">
+        <div class="lgo" style="margin-bottom: 25px;"><img src="{RSLOGO}" style="height: 95px;"></div>
+        <div class="ttl" style="margin-left: 10px ; margin-top: 10px">
+            <span class="nme">{RSNAME}</span>
+            <span>{RSADDR}</span>
+            <span>Phone : {RSPHONE}, Fax : {RSFAX}</span>
+            <span>{RSCITY} - {RSPROV}</span>
+        </div>
+    </div>
+
+    <h2 class="bdr ctr">
+        {TITLE}<br/>
+        DI {RSNAME} {RSCITY}
+        <span>{PERIODE} : {VTGL}</span>
+    </h2>
+
+    <table width="100%" class="bdr1 pad">
+        <thead>
+            <tr>
+                <th rowspan="2">No</th>
+                <th rowspan="2">{NO_RM}</th>
+                <th rowspan="2">{NAMA_PASIEN}</th>
+                <th rowspan="2">NIK</th>
+                <th rowspan="2">{ADDR}</th>
+                <th rowspan="2">{TGL_LHR} / {UMUR}</th>
+                <th>{DIAG}</th>
+                <th colspan="2">{LAMA_RAWAT}</th>
+                <th>LOS</th>
+                <th colspan="2">{TAGIHAN}</th>
+                <th rowspan="2">{SELISIH}</th>
+                <th rowspan="2">{CAT_VER}</th>
+                <th rowspan="2">{KET}</th>
+            </tr>
+            <tr>
+                <th>(INA-CBG's)</th>
+                <th>{TGL_MSK}</th>
+                <th>{TGL_KLR}</th>
+                <th>(Hari)</th>
+                <th>(INA-CBG's)</th>
+                <th>{RSNAME_SHORT}</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            {TR_TYPE}
+            <tr>
+                <td align="center">{VNO}</td>
+                <td align="center">{VNO_RM}</td>
+                <td>{VNAMA_PASIEN}</td>
+                <td align="center">{VNIK}</td>
+                <td>{VADDR}</td>
+                <td align="center">{VTGL_LHR} / {VUMUR}</td>
+                <td align="center">{VDIAG}</td>
+                <td align="center">{VTGL_MSK}</td>
+                <td align="center">{VTGL_KLR}</td>
+                <td align="center">{VLOS}</td>
+                <td align="right">{VINACBG}</td>
+                <td align="right">{VAMOUNT_RS}</td>
+                <td align="right">{VSELISIH}</td>
+                <td>{VCAT_VER}</td>
+                <td>{VKET}</td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+            <tr>
+                <td align="right" colspan="10"><b>{TOTAL}</b></td>
+                <td align="right"><b>{VTOT_INACBG}</b></td>
+                <td align="right"><b>{VTOT_AMOUNT_RS}</b></td>
+                <td align="right"><b>{VTOT_SELISIH}</b></td>
+                <td colspan="2">&nbsp;</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div id="ftr" class="tp4">
+        <div class="wpr">
+            <div class="npm">
+                <p align="center">
+                    MENGETAHUI,<br>
+                    KEPALA DINAS KESEHATAN<br>
+                    PROVINSI PAPUA
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    drg. ALOISIUS GIYAI, M.Kes<br>
+                    PEMBINA UTAMA PEMUDA<br>
+                    NIP. 19720908 2002121 011
+                </p>
+            </div>
+        </div>
+
+        <div class="wpr rt">
+            <div class="npm">
+                <p align="center">
+                    VERIFIKATOR,
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    PONIDIN, SKM<br>
+                    Penata Tk.I<br>
+                    NIP. 19680305 199403 1 009
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- END: laporan_tb_dots_prn.html -->

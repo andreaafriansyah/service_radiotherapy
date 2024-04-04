@@ -1,0 +1,275 @@
+<link rel="stylesheet" type="text/css" href="assets/bpjs/css/default2.css"/>
+<style>
+html,body{
+	background: #FFF;	
+	}
+
+.ui-combobox {
+	position: relative;
+	display: inline-block;
+}
+.ui-combobox-toggle {
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	margin-left: -1px;
+	padding: 0;
+	/* adjust styles for IE 6/7 */
+	*height: 1.7em;
+	*top: 0.1em;
+}
+.ui-combobox-input {
+	margin: 0;
+	padding: 0.3em;
+}
+
+.bpjst tr td {
+	padding:7px;
+	font-size:.78em	
+	}
+</style>
+<script language="javascript">
+
+	function update_data_sep(){
+		var nokartu   = '{NOKARTU}';
+		var diagnosa  = document.getElementById('diagnosa').value;
+		var catatan   = document.getElementById('catatan').value;
+		var poly    = document.getElementById('poly').value;
+		var no_rujukan  = document.getElementById('no_rujukan').value;
+		var jp      = document.getElementById('jp').value;
+		var pid     = '';
+
+		var tgl_rujukan = document.getElementById('tgl_rujukan').value;
+		var perujuk_rs  = document.getElementById('perujuk_rs').value;
+
+		var tgl_sep   = document.getElementById('tgl_sep').value;
+		var lakalantas1   = document.getElementById('lakalantas1').checked;
+		var lakalantas2   = document.getElementById('lakalantas2').checked;
+		var lokasilaka   = document.getElementById('lokasilaka').value;
+		var kelasrawat   = document.getElementById('kelasrawat').value;
+
+
+		if(perujuk_rs==""){ alert("RS Perujuk Belum Di Isi") ;    
+		  document.getElementById('bsep').value='Generate SEP ( Auto )';
+		  document.getElementById('bsep').disabled=false;
+		   return false;}
+		
+		
+		if(tgl_rujukan==""){ alert("Tanggal Rujukan Belum Di Isi") ;    
+		  document.getElementById('bsep').value='Generate SEP ( Auto )';
+		  document.getElementById('bsep').disabled=false;
+		   return false;}
+		if(jp == ""){ alert("Jenis Pelayanan Belum Di Isi") ;    
+		  document.getElementById('bsep').value='Generate SEP ( Auto )';
+		  document.getElementById('bsep').disabled=false;
+		  return false;}
+		//if(catatan==""){ alert("Catatan Belum Di Isi") ;  return false;}
+		if(poly=="" && jp ==2){ alert("Poly Tujuan Belum Di Isi") ;   
+		  document.getElementById('bsep').value='Generate SEP ( Auto )';
+		  document.getElementById('bsep').disabled=false;
+		  return false;}
+		if(diagnosa==""){ alert("Diagnosa Belum Di Isi") ;    
+		  document.getElementById('bsep').value='Generate SEP ( Auto )';
+		  document.getElementById('bsep').disabled=false;
+		  return false;}
+		
+		
+		if ((lakalantas1==false) && (lakalantas2==false)){
+					alert('Pilih Penyebab kecelakaan Belum Di pilih!!');
+					document.getElementById('bsep').value='Generate SEP ( Auto )';
+					document.getElementById('bsep').disabled=false;
+					return false;
+			}
+		if (lakalantas1==true){
+				lakalantas = 1;
+				if (lokasilaka==''){
+					alert('Lokasi Kecelakaan Belum Di Isi!!');
+					document.getElementById('bsep').value='Generate SEP ( Auto )';
+					document.getElementById('bsep').disabled=false;
+					document.getElementById('lokasilaka').focus();
+					return false;
+					}
+				}
+
+		if (lakalantas2==true){lakalantas = 2}
+		
+			$.ajax({
+				url: "?mod=verifikasi_bpjs&cmd=act_update_data_sep&sep={VNOSEP}&nokartu="+nokartu+'&tgl_sep='+tgl_sep+"&tgl_rujukan="+tgl_rujukan+"&no_rujukan="+no_rujukan+'&perujuk_rs='+perujuk_rs+"&jp="+jp+"&diagnosa="+diagnosa+"&catatan="+catatan+"&poly="+poly+'&nmkelas='+kelasrawat+'&lakalantas='+lakalantas+'&lokasilaka='+lokasilaka+"&mr={MR}",
+				type: "Json",
+				success:function(data) {
+		
+			 var hasilx = $.evalJSON(data);
+				  var hasil     = hasilx[0];
+				  var codestatus    = hasilx[1];
+				  var message     = hasilx[2];
+				  var sep       = hasilx[3];
+				  if (hasil == 200){
+					  window.location.replace('index.php?mod=verifikasi_bpjs_new&cmd=cari_detail_sep&cari={VNOSEP}');
+					}else{
+					alert(codestatus);
+					document.getElementById('bsep').value='Generate SEP ( Auto )';
+					document.getElementById('bsep').disabled=false;
+					}
+			
+				}
+			});
+		
+		
+		}
+		
+
+	function open_diag(){
+			popFullScreen('?mod=verifikasi_bpjs&cmd=bpjs_diagnosa_search');
+	  }
+	
+	
+	function open_perujuk(){
+			popFullScreen('?mod=verifikasi_bpjs&cmd=faskes_bpjs');
+	  }
+	  
+function update_tglplg() {
+  popFullScreen('?mod=verifikasi_bpjs&cmd=update_tgl_pulang&sep={VNOSEP}');
+}
+
+function hapus_sep(sep){
+		var r = confirm("Yakin Akan Hapus SEP Ini?");
+		if (r == true) {
+					  popFullScreen('?mod=verifikasi_bpjs&cmd=hapus_sep_bpjs&sep={VNOSEP}');
+		} else {
+			
+			return false;
+		}
+				
+	}
+
+
+function mapping_trans(sep,noreg){
+			if (noreg==''){
+				alert("Belum Ada Registrasi, Untuk SEP Ini!!!");
+				return false;
+				}
+
+		  popFullScreen('?mod=verifikasi_bpjs&cmd=mapping_transaksi&sep={VNOSEP}&noreg={VNOREG}');				
+	}
+
+
+function print_sep(sep,noreg){
+			if (noreg==''){
+				alert("Belum Ada Registrasi, Untuk SEP Ini!!!");
+				return false;
+				}
+
+		  popFullScreen('index.php?mod=kasir_controller_popup&cmd=print_bpjs&regpid={REGPID}');
+		  	}
+
+
+function update_sep(sep){
+		  popFullScreen('index.php?mod=verifikasi_bpjs&cmd=update_data_sep&sep='+sep);
+	  	}
+
+
+
+
+</script>
+
+<h1>Update Surat Elegabilitas Peserta BPJS</h1>
+<div style="display:{DISP}; margin-top:2%">
+<div style="text-align:right; margin:1%"></div>
+
+        <div class="listing" style="display:{DISP}">
+          <table width="100%" border="0" style="font-size:.9em;" class="bpjst">
+          <tr>
+            <th colspan="4" style="background:#0E925C;text-shadow:none; color:#FFF">UPDATE DATA  SEP </th>
+          </tr>
+          <tr>
+            <td class="label"  style="width:25%; font-weight:bold" >NO RUJUKAN</td>
+            <td>{NORUJUK}<input type="hidden" id="no_rujukan" name="no_rujukan" value="{NORUJUK}"  {VREADRUJ} style="width:50%;" maxlength="19"/></td>
+            <td class="label"  style="width:25%; font-weight:bold">DIAGNOSA AWAL</td>
+            <td><input type="hidden" name="diagnosa" id="diagnosa" value="{VDIAG}" style="width:80%" readonly="readonly" />
+            <div id="diagnosax" style="clear:both; font-weight:bold; color:red; margin-left:10px;; float:left">{VDIAG2}</div>
+            <input type="button" name="diagnose" value="..." onclick="open_diag();" style="color:#FFF; width:50px; float:right" /></td>
+          </tr>
+          <tr>
+            <td class="label"  style="width:25%; font-weight:bold">FASKES PERUJUK</td>
+            <td>
+                    <div style="float:right; margin-left:1%">
+	                    <input type="button" name="prjk" id="prjk" value="..." onclick="open_perujuk();" style="color:#FFF; width:50px; float:right" />
+                     </div>
+
+                     <div style="float:left">
+                        <input type="hidden" value="{KDPROV}" id="perujuk_rs" name="perujuk_rs" />
+                        <input type="hidden" value="{NMPROV}" id="nmProvider" name="nmProvider" />
+                        <input type="hidden" value="{NMPROV}" id="nmProvider" name="nmProvider" />
+                        <div id="perujuk_rsname" style="clear:both; font-weight:bold; color:red; margin-left:1px;">{KDPROV} | {NMPROV}</div>
+                        <div id="perujuk_rsalamat" style="clear:both; font-weight:bold; color:green; margin-left:10px;"></div>
+                        <input type="hidden" value="" id="alamat_provider" name="alamat_provider" />            
+            </td>
+            <td class="label"  style="width:25%; font-weight:bold">JENIS PELAYANAN</td>
+            <td>
+            <select name="jp" id="jp">
+              <option value=""> -- Pilih --</option>
+              <option value="1" {DRANAP}>Rawat Inap</option>
+              <option value="2" {DRAJAL}>Rawat Jalan</option>
+            </select>
+
+            <select name="kelasrawat" id="kelasrawat">
+              <option value=""> -- Pilih --</option>
+              <option value="1" {CHKK1} >Kelas I</option>
+              <option value="2" {CHKK2}>Kelas II</option>
+              <option value="3" {CHKK3}>Kelas III</option>
+            </select>
+
+            </td>
+          </tr>
+          <tr>
+            <td class="label"  style="width:25%; font-weight:bold">TANGGAL RUJUKAN</td>
+            <td>
+                    {TGLRUJUK}<input type="hidden" id="tgl_rujukan" readonly="readonly" value="{TGLRUJUK}" re/></td>
+            <td class="label"  style="width:25%; font-weight:bold">POLY TUJUAN</td>
+            <td>
+
+                        {VPOLY} <span style="color:#F00; font-size:.8em;">&nbsp;&nbsp;* Khusus Rajal</span>            
+            </td>
+          </tr>
+          <tr>
+            <td class="label"  style="width:25%; font-weight:bold">TANGGAL SEP</td>
+            <td>{VTGLSEP}
+                    <input type="hidden" name="tgl_sep" id="tgl_sep" size="20" maxlength="10" readonly="readonly" value="{VTGLSEP}" /></td>
+            <td class="label"  style="width:25%; font-weight:bold">&nbsp;</td>
+            <td style="color:#F00">&nbsp;</td>
+          </tr>
+          <tr>
+            <td class="label"  style="width:25%; font-weight:bold">KECELAKAAN LALU LINTAS</td>
+            <td>
+<div style="margin-left:2%; float:left; display:">
+                    <input type="radio" value="1" name="lakalantas" id="lakalantas1" {LAKAA2}/> Ya
+</div>
+<div style="margin-left:3%; float:left; display:">
+                    <input type="radio" value="2" name="lakalantas" id="lakalantas2" {LAKAA}/> Tidak
+</div>
+<br> 
+<div style="clear:both"></div>
+{LAKAB}           
+            </td>
+            <td class="label"  style="width:25%; font-weight:bold">LOKASI KECELAKAAN</td>
+            <td>
+			        <input type="text" value="" id="lokasilaka" name="lokasilaka" />
+            
+            </td>
+          </tr>
+          <tr>
+            <td class="label" valign="top"  style="width:25%; font-weight:bold">CATATAN</td>
+            <td colspan="3"><span style="color:#F00">
+              <textarea name="catatan" id="catatan" style="width:100%; height:80px;">{CATATAN}</textarea>
+            </span></td>
+            </tr>
+          <tr>
+            <td colspan="4" class="label"  style="width:25%; font-weight:bold; background:#0E925C; color:#FFF; text-shadow:none; text-align:center">
+            
+<input type="button" name="bsep" value="UPDATE DATA SEP" onclick="this.value = 'Please wait...';this.disabled = true;update_data_sep();" id="bsep" style="float:right; background:#F60" />
+             </td>
+          </tr>
+        
+        </table>
+        </div>
+</div>

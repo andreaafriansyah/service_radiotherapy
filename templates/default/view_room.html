@@ -1,0 +1,137 @@
+<!-- start view_room -->
+<script language="javascript">
+// start hendri 06-05-2019 #hak kelas bpjs
+var verifikasi_bpjs = '{VERIFIKASI_BPJS}';
+// end hendri 06-05-2019 #hak kelas bpjs
+function dopilih_kamar(kelas,kamar,hrid,hbid,hcid)
+{
+    // start hendri 06-05-2019 #hak kelas bpjs
+    var pilih_kelas = true;
+    if(verifikasi_bpjs != '') {
+        var pid         = $('#pid').val();
+        var kelas_pilih = kelas;
+        if(kelas_pilih != 'VIP') {
+            kelas_pilih = kelas.trim().replace("KELAS", "");
+        }
+
+        $.ajax({
+            type: 'GET',
+            url: '?mod=kelas_bpjs&cmd=cek_kelas_bpjs&pid='+pid+'&kelas_pilih='+kelas_pilih,
+            success: function(result) {
+                if(!result) {
+                    alert('Kelas Yang Dipilih Tidak Boleh Melebihi Satu Tingkat Dari Hak Kelas');
+                    pilih_kelas = false;
+                }
+
+                if(pilih_kelas) {
+                    var f = window.opener.document.frm;
+                    //kls_min.style.display='';
+                    f.clname.value = kelas;
+                    f.room_nr.value = kamar;
+                    f.hrid.value = hrid;
+                    f.hbid.value = hbid;
+                    //f.bed_nr.value = bed;
+                    f.hcid.value=hcid;
+                    window.close();
+                }
+            }
+        });
+    } else {
+        var f = window.opener.document.frm;
+        //kls_min.style.display='';
+        f.clname.value = kelas;
+        f.room_nr.value = kamar;
+        f.hrid.value = hrid;
+        f.hbid.value = hbid;
+        //f.bed_nr.value = bed;
+        f.hcid.value=hcid;
+        window.close();
+    }
+    // end hendri 06-05-2019 #hak kelas bpjs
+	//for(i=0;i<f.req_hcid.length;i++)
+	//{
+	//	if(f.req_hcid.options[i].value==hcid)f.req_hcid.options[i].selected=true;
+	//}
+	return true;
+}
+</script>
+<div class="general-container" style="margin: 2px;">
+
+    <form action="?mod={HREF}&act={VACT}" method="post" enctype="multipart/form-data" class="forms clear">
+        <input name="pid" id="pid" type="hidden" value="{pid}">
+        <input name="regpid" id="regpid" type="hidden" value="{regpid}">
+            <div class="padding-10 form-bg">
+                <fieldset class="fth">
+                    <div>
+                        <label>Pasien</label>
+                        {NAMA}
+                    </div>
+                </fieldset>
+                <fieldset class="fth">
+                    <div>
+                        <label>Jenis Kelamin</label>
+                        {SEX}
+                    </div>
+                </fieldset>
+                <fieldset class="fth">
+                    <div>
+                        <label>Ketersediaan Kamar untuk Ruang</label>
+                        {ROOM}
+                    </div>
+                </fieldset>
+                <fieldset class="fth">
+                    <div>
+                        <label>{KETERSEDIAAN_KAMAR_UNTUK_KELAS}</label>
+                        {ROOM_CLASS}
+                    </div>
+                </fieldset>
+            </div>
+            <table width="100%" class="typ1 strp">
+                <thead>
+                    <tr align="center"> 
+                    <th width="20%" >{RUANG_/_KAMAR}</th>
+                    <th width="20%" >{{KELAS}}</th>
+                    <th width="10%" >Keterangan</th>
+                    <th >{NAMA_PASIEN}</th>
+                    <th >{JENIS_KELAMIN}</th>
+                    <!--
+                    <th width="8%" >{No. Reg}</th>
+                    <th width="7%" >{KET}</th>
+                    -->
+                    <th width="20%">Status</th>
+                </tr>
+                </thead>
+                <tbody>
+                <!-- BEGIN DYNAMIC BLOCK: row -->
+                <tr {BGCOL}> 
+                    <td align="center">{ROOMNO}</td>
+                    <td align="center">{VKELAS}</td>
+                    <td align="center" bgcolor="{CBEDTYPE}">{BEDNO}{BEDTYPE}</td>
+                    <td align="left"><!--{SEXIMG}--> {NAMA}</td>
+                    <td align="left">{SEX}</td>
+                    <!--
+                    <td align="center">{NOREG}</td>
+                    <td align="left">{VKET}</td>
+                    -->
+                    <td align="center">{STATUS}</td>
+                </tr>
+                <!-- END DYNAMIC BLOCK: row -->
+                </tbody>
+            </table>
+            
+            <ul class="colors" style="display: none;">
+                <li><span class="yellow"></span>{Pasien_sudah_masuk_kamar}</li>
+                <li><span class="pink"></span>{Kamar_tidak_bisa_ditempati}</li>
+                <li><span class="green"></span>{Pasien_belum_masuk_kamar}</li>
+                <li><span class="blue"></span>{Pasien_titipan}</li>
+                <li><span style="background-color: #FCF2E2;"></span>{extra_bed}</li>
+            </ul>
+        <footer>   
+            <input class="btn btn-primary" name="Button" type="button"  value="{Tutup}" onClick="window.close();">
+        </footer>
+    </form>
+        
+    </div>
+
+</div>
+<!-- start view_room -->

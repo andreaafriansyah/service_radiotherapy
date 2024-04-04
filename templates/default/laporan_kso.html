@@ -1,0 +1,139 @@
+<!-- START: laporan_kso.html-->
+
+<div class="general-container">
+
+    <!-- BEGIN DYNAMIC BLOCK: frm -->
+    <form name="frm" method="POST" action="?mod=finance_ap&cmd=laporan_kso" class="forms">
+        <header>Report Fee KSO</header>
+        <div class="padding-10 form-bg">
+            <fieldset class="fth">
+                <div>
+                    <label class="float-fix">Periode</label>
+                    <input class="float" style="width: 30%;" type="text" id="mydate" name="mydate" value="{TGL1}"/>
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('mydate', 'dd-mm-y')"></span>
+                    <span class="float" style="margin: 5px 10px;">s/d</span>
+                    <input class="float" style="width: 30%;" type="text" id="mydate2" name="mydate2" value="{TGL2}"/>
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('mydate2', 'dd-mm-y')"></span>
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>Tipe Tindakan</label>
+                    {CBTIPEBILL}
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>Status Tagihan</label>
+                    <select name="is_bill" id="is_bill">
+                        <option value="">All</option>
+                        <option value="2" {VSEL2}>Belum Dibuat Tagihan</option>
+                        <option value="1" {VSEL1}>Sudah Dibuat Tagihan</option>
+                    </select>
+                </div>
+            </fieldset>
+            <fieldset class="thd">
+                <div>
+                    <label>Nama Tindakan</label>
+                    <input type="text" id="namatdk" name="namatdk" value="{NAMATDK}" />
+                </div>
+            </fieldset>
+            <div class="clear-fix"></div>
+            <fieldset class="thd">
+                <div>
+                    <label>Nama Dokter</label>
+                    {CBDOKTER}
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>Tipe Rawat</label>
+                    {CMBTIPERAWAT}
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>Perawat</label>
+                    {CBNURSE}
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>Tipe Penjamin</label>
+                    <select name="tipe_penj">
+                        <option value="" {select1}>[ALL]</option>
+                        <option value="t" {select2}>[Karyawan]</option>
+                        <option value="f" {select3}>[Bukan Karyawan]</option>
+                    </select>
+                </div>
+            </fieldset>
+            <fieldset class="egt">
+                <div>
+                    <label>Paket</label>
+                    <span><input type="checkbox" name="is_paket" id="is_paket" value="t" {CHKPAKET} /> Ya</span>
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <div class="left"><input class="btn btn-default" type="submit" name="Excel" value="Ekspor Ke Excel" onclick="frm.action = '?mod=finance_ap_noheader&cmd=laporan_kso&excel=yes'; frm.submit();" /></div>
+            <input class="btn btn-primary" type="submit" name="submit" value="Cari" onclick="frm.action = '?mod=finance_ap&cmd=laporan_kso'; frm.submit();" />&nbsp;
+        </footer>
+    </form>
+    <!-- END DYNAMIC BLOCK: frm -->  
+
+    <table width="100%" class="typ1 strp">
+        <thead>
+            <tr>
+                <th width="25">No</th>
+                <th>Tanggal</th>
+                <th>Tgl Bill</th>
+                <th>No Reg</th>
+                <th>No RM</th>
+                <th>Nama Pasien</th>
+                <th>Deskripsi</th>
+                <th>Dokter</th>
+                <th>Perawat</th>
+                <th>Tipe Rawat</th>
+                <th>Gross</th>
+                <th>Discount</th>
+                <th>RS</th>
+                <th>KSO</th>
+                <th>JP</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr>
+                <td>{vNo}</td>
+                <td>{vTanggal}</td>
+                <td>{vTglBill}</td>
+                <td>{vNoReg}</td>
+                <td>{vNoRM}</td>
+                <td>{vNamaPasien}</td>
+                <td>{vDeskripsi}</td>
+                <td>{vDokter}</td>
+                <td>{VNURSE}</td>
+                <td>{vTipeRawat}</td>
+                <td align="right">{vGross}</td>
+        	    <td align="right">{VDISC}</td>
+                <td align="right">{vRS}</td>
+                <td align="right">{vKSO}</td>
+                <td align="right">{VJP}</td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+        <tfoot>
+            <tr class='green'>
+                <td colspan="10" align="right"><b>TOTAL</b></td>
+                <td align="right"><b>{vTOTGross}</b></td>
+                <td align="right"><b>{VTOTDISC}</b></td>
+                <td align="right"><b>{vTOTRS}</b></td>
+                <td align="right"><b>{vTOTKSO}</b></td>
+                <td align="right"><b>{VTOTJP}</b></td>
+            </tr>
+        </tfoot>
+    </table>
+
+</div>
+
+<!-- END: laporan_kso.html-->

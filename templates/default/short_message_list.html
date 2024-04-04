@@ -1,0 +1,19 @@
+<!-- start short_message_list.html -->
+<ul>
+            <div class="notifhead">
+                <a href="index.php?mod=messages" target="content" class="showall">Show All Messages</a>
+            </div>
+            <div class="wrap">
+        		<!-- BEGIN DYNAMIC BLOCK: row_message -->
+        		<li>
+                <img src="images/icons/modules/{IMAGE}" />
+                <div>
+                <b>{VSENDER}</b>
+                <span>{VTGL}</span>
+                <a href="index.php?mod=messages_read&meid={VMEID}&act=read&{SID}" target="content" style="display: block;">{VSUBJECT}</a>
+                </div>
+            </li>
+						<!-- END DYNAMIC BLOCK: row_message -->
+            </div>
+        </ul>
+<!-- end short_message_list.html -->

@@ -1,0 +1,126 @@
+<!-- start report_list_waktu.html -->
+<link rel="stylesheet" type="text/css" href="assets/dataTables/datatables.min.css">
+<script language="javascript" type="text/javascript" src="assets/dataTables/datatables.min.js"></script>
+
+<style type="text/css">
+  table.dataTable thead th, table.dataTable tfoot th {
+    font-weight : normal;
+  }
+
+  #list_dokter_wrapper .dt-buttons {
+    float:right;
+  }
+
+  #list_dokter_wrapper .dataTables_filter {
+    color : #15428B;
+    float : left;
+    font : .9em Arial, Helvetica, sans-serif;
+    text-align : left;
+    text-shadow: 1px 1px 0 #ccc;
+    margin-right:10px;
+    padding-right : 15px;
+    border-right : 1px solid #aaa;
+  }
+
+  #list_dokter_wrapper .dataTables_filter input {
+    padding: 4px;
+    width : 300px;
+  }
+
+  #list_dokter_wrapper .dt-buttons button.dt-button{
+    font-weight : bold;
+    padding : .2em 2em;
+  }
+
+  #list_dokter_wrapper .dataTables_length{
+    color : #15428B;
+    font: .9em Arial, Helvetica, sans-serif;
+    text-shadow: 1px 1px 0 #ccc;
+  }
+  #list_dokter_wrapper .dataTables_length select {
+    font: .8em Arial, Helvetica, sans-serif;
+  }
+</style>
+
+<script type="text/javascript">
+  $(document).ready( function () {
+    /* dom option :
+      l - length changing input control
+      f - filtering input
+      t - The table!
+      i - Table information summary
+      p - pagination control
+      r - processing display element
+      B - Buttons
+      R - ColReorder
+      S - Scroller
+      P - SearchPanes
+      Q - SearchBuilder
+    */
+
+    $('#list_dokter').DataTable({
+      dom : 'Bflrtip',
+      buttons: [
+        'searchBuilder',
+        {
+          extend: 'excel',
+          title: 'List Referensi Poli BPJS [Data From WS Vclaim 2.0]',
+          exportOptions: {
+            columns: ':not(.td_fungsi)'
+          }
+        },
+        {
+          extend: 'print',
+          title: 'List Referensi Poli BPJS [Data From WS Vclaim 2.0]',
+          exportOptions: {
+            columns: ':not(.td_fungsi)'
+          }
+        }
+      ]
+    });
+  });
+</script>
+
+<div class="general-container">
+  <form name="frm" method="post" action="?mod=webservice_jkn_v2_head&cmd=report_list_waktu" style="margin:auto;width:400px;" class="centered forms">
+        <header>{{Report List task}}</header>
+        <table width="100%">
+                <tr>
+                        <td width="30%" class="label">Kode Booking</td>
+                        <td>
+                                <input type="text" name="kodebooking" id="kodebooking" size="20" maxlength="15" value="{kodebooking}" />
+                        </td>
+                </tr>
+        </table>
+        <footer>
+        <input name="doSearch" type="submit" value="Lihat" class="btn btn-primary" onclick="this.disabled=true;this.value='Please Wait';this.form.submit();">
+        </footer>
+</form>
+<br>
+  <div style="padding:8px; border : 1px solid #CCC;">
+    <table style="width: 100%!important" class="typ1 strp" id="list_dokter">
+<thead>
+  <tr>
+    <th>No</th>
+    <th>Waktu RS</th>
+    <th>Waktu</th>
+    <th>Nama Task</th>
+    <th>ID Task</th>
+    <th>Kode Booking</th>
+ </tr>
+</thead>
+<tbody>
+                <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+    <td>{VNO}</td>
+     <td>{VWAKTURS}</td>
+    <td>{VWAKTU}</td>
+    <td>{VNMTASK}</td>
+    <td>{VIDTASK}</td>
+        <td>{VKDBOOKING}</td>
+      </tr>
+ <!-- END DYNAMIC BLOCK: row -->
+</tbody>
+</table>
+</div>
+<!-- end report_list_waktu.html -->

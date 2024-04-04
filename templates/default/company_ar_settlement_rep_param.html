@@ -1,0 +1,52 @@
+<!-- start company_ar_settlement_rep_param -->
+<script language="javascript">
+function just_reload()
+{
+	frm.action = frm.action + '&reload=t';
+	frm.submit();
+}
+</script>
+
+
+<form name="frm" id="frm" action="?mod={MOD}&cmd={CMD}" method="post" class="forms">
+<header> <div class="search-toggle">Peiode {sdate} s/d {edate}</div>{TITLE}</header>
+<div class="padding-10 form-bg">
+    <fieldset class="fth">
+        <div>
+            <label class="float-fix">Periode</label>
+            <input class="float" style="width: 30%;" type="text" id="sdate" name="sdate" value="{sdate}" maxlength="10" size="10">
+            <span class="float fas fa-calendar-alt append" onclick="return showCalendar('sdate', 'dd-mm-y')"></span>
+            <span class="float" style="margin: 5px 10px;">S/D</span>
+            <input class="float" style="width: 30%;" type="text" id="edate" name="edate" value="{edate}" maxlength="10" size="10">
+            <span class="float fas fa-calendar-alt append" onclick="return showCalendar('edate', 'dd-mm-y')"></span>
+        </div>
+    </fieldset>
+    <fieldset class="trd">
+        <div>
+            <label>Penjamin / Nama Perusahaan</label>
+            {ifirm}
+        </div>
+    </fieldset>
+    <fieldset class="fth">
+        <div>
+	    <label>No. Invoice</label>
+            <input type="text" name="no_invoice" id="no_invoice" value="{vno_invoice}" />
+	</div>
+    </fieldset>
+    <fieldset class="fth">
+        <div>
+            <label>No. Pembayaran</label>
+            <input type="text" name="no_pembayaran" id="no_pembayaran" value="{vno_pembayaran}" />
+        </div>
+    </fieldset>
+</div>
+<footer>
+    <div class="left">
+        <input type="button" name="xls" value="Simpan Ke Excel" class="btn btn-default" 
+    onclick="window.location.href='print_no_style.php?mod={MOD}_noheader&xls=t&submit=Submit&print_plain=y&__submenu=1&cmd={CMD}&sdate='+frm.sdate.value+'&edate='+frm.edate.value+'&ifirm_id='+frm.ifirm_id.value+'&no_invoice='+frm.no_invoice.value+'&no_pembayaran='+frm.no_pembayaran.value+'&{SID}'">
+    </div>
+    <input type="submit" name="submit" value="CARI" class="btn btn-primary" >
+</footer>
+</form>
+
+<!-- end company_ar_settlement_rep_param -->

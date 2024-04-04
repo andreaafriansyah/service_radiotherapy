@@ -1,0 +1,236 @@
+<!-- START: proses_dp_purchasing.html -->
+
+<div class='general-container'>
+	<form name="frm1" id="frm1" method="POST" action="?mod=finance_ap&cmd=save_dp_purchasing" class="forms" autocomplete="off">
+		<input type="hidden" name="gltid" id="gltid" value="{gltid}" />
+
+		<header>{{Proses DP Purchasing}}</header>
+
+		<div class="padding-10 form-bg">
+            <fieldset class="fot">
+                <div>
+                    <label class="float-fix">{{Tanggal DP}}</label>
+                    <input class="float" type="text" name="tgl_dp" id="tgl_dp" value="{tgl_dp}" style="width: 80%; text-align: center;" />
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl_dp', 'dd-mm-y');"></span>
+                </div>
+            </fieldset>
+
+            <fieldset class="fot">
+                <div>
+                    <label class="float-fix">{{Tanggal Faktur Pajak}}</label>
+                    <input class="float" type="text" name="tgl_faktur_pajak" id="tgl_faktur_pajak" value="{tgl_faktur_pajak}" style="width: 80%; text-align: center;" />
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl_faktur_pajak', 'dd-mm-y');"></span>
+                </div>
+            </fieldset>
+
+            <fieldset class="fot">
+                <div>
+                    <label>{{Faktur Pajak}}</label>
+                    <input type="text" name="faktur_pajak" id="faktur_pajak" value="{faktur_pajak}" />
+                </div>
+            </fieldset>
+
+            <fieldset class="fot">
+                <div>
+                    <label>{{Invoice}}</label>
+                    <input type="text" name="invoice" id="invoice" value="{invoice}" />
+                </div>
+            </fieldset>
+
+            <fieldset class="fot">
+                <div style="display: none">
+                    <label>{{Currency}}</label>
+                    <span id="view_curr">{vcurr}</span>
+                	<input type="hidden" name="gcid" id="gcid" value="{gcid}" />
+                	<input type="hidden" name="curr_rate" id="curr_rate" value="{curr_rate}" />
+                </div>
+            </fieldset>
+
+            <fieldset class="thd">
+                <div>
+                    <label>{{Supplier}}</label>
+                    {cb_supplier}
+                </div>
+            </fieldset>
+
+            <fieldset class="thd">
+                <div>
+                    <label>{{Bank}}</label>
+                    {cb_bank}
+                </div>
+            </fieldset>
+
+            <fieldset class="thd">
+                <div>
+                    <label>{{Nomor PO}}</label>
+                    <input class="float" type="text" name="kode_po" id="kode_po" value="{kode_po}" readonly="" style="width: 80%;" />
+		    <input type="hidden" name="nominal_po" id="nominal_po" value="{vnominal_po}" />
+		    <input type="hidden" name="sudah_dp" id="sudah_dp" value="0" />
+                    <input class="btn btn-default" type="button" name="choose_po" id="choose_po" value=". . ." onclick="popup_po();" />
+                </div>
+            </fieldset>
+
+            <fieldset class="thd">
+                <div>
+                    <label>{{Metode Pembayaran}}</label>
+                    {paytype}
+                </div>
+            </fieldset>
+
+            <fieldset class="thd">
+                <div>
+                    <label>{{Nomor Referensi/ Norek tujuan}}</label>
+                    <input type="text" name="nomor" id="nomor" value="{nomor}" />
+                </div>
+            </fieldset>
+
+            <fieldset class="thd">
+                <div>
+                    <label>{{Keterangan}}</label>
+                    <input type="text" name="keterangan" id="keterangan" value="{keterangan}" />
+                </div>
+            </fieldset>
+
+            <fieldset class="thd">
+                <div>
+                    <label>{{Nominal}}</label>
+                    <input type="text" name="nominal" id="nominal" value="{nominal}" style="text-align: right;" onkeypress="return cek_angka(event);" onblur="hitungTotal();" />
+                </div>
+            </fieldset>
+
+            <fieldset class="thd">
+            	<div>
+                	<label class="float-fix">{{PPN}}</label>
+                    <input class="float" type="text" name="ppn_persen" id="ppn_persen" value="{ppn_persen}" style="width: 20%; text-align: right;" onkeypress="return cek_angka(event);" onblur="hitungTotal();" /> 
+                    <span class="float" style="width: 5%;">%</span>
+                    <input class="float" type="text" name="vppn_rp" id="vppn_rp" value="{vppn_rp}" readonly="" style="width: 70%; text-align: right;" />
+					<input type="hidden" name="ppn_rp" id="ppn_rp" value="{ppn_rp}" />
+				</div>
+            </fieldset>
+
+            <fieldset class="thd">
+                <div>
+                    <label>{{Total}}</label>
+                    <input type="text" name="vtotal" id="vtotal" value="{total}" style="text-align: right;" onkeypress="return cek_angka(event);" readonly="" />
+					<input type="hidden" name="total" id="total" value="{total}" />
+                </div>
+            </fieldset>
+        </div>
+
+		<footer>
+			<div class="left">
+				<input class="btn btn-default" type="button" name="btn_back" id="btn_back" value="{{Kembali}}" onclick="window.location.replace('?mod=finance_ap&cmd=list_finance_dp');" />
+			</div>
+			<input class="btn btn-primary" type="button" name="simpan" id="simpan" value="{{Simpan}}" onclick="save_dp();" style="display: {hide1}" />
+			<input class="btn btn-default" type="button" name="hapus" id="hapus" value="{{Hapus}}" onclick="hapus_dp();" style="display: {hide2}" />
+		</footer>
+	</form>
+<script type="text/javascript">
+
+function cek_angka(e){
+	var ank=e.charCode? e.charCode : e.keyCode;
+
+	if ((ank!=8) && (ank!=46) && (!(ank>=37)||!(ank<=40))){        
+	    if (ank<48||ank>57){
+	        return false;
+	    }
+	}
+}
+
+function hitungTotal(){
+    var nominal = parseFloat(document.getElementById('nominal').value ? document.getElementById('nominal').value : 0);
+    var ppn_rp = parseFloat(document.getElementById('ppn_rp').value ? document.getElementById('ppn_rp').value : 0);
+    var ppn_persen = parseFloat(document.getElementById('ppn_persen').value ? document.getElementById('ppn_persen').value : 0);
+
+    var nominal_po = parseFloat(document.getElementById('nominal_po').value);
+    var sudah_dp = parseFloat(document.getElementById('sudah_dp').value);
+    var total = 0;
+
+    ppn_rp = Math.round(nominal * (ppn_persen/100));
+
+    total = nominal + ppn_rp;
+    if(total > (nominal_po-sudah_dp) ){
+	alert("Total DP tidak boleh Melebihin total PO");
+	document.getElementById('nominal').value = 0;
+	hitungTotal();
+	return false;
+    }
+    
+    document.getElementById('vppn_rp').value = entryFormatMoneyFloat_val(ppn_rp);
+
+    document.getElementById('ppn_rp').value = ppn_rp;
+
+    document.getElementById('vtotal').value = entryFormatMoneyFloat_val(total);
+    document.getElementById('total').value = total; 
+}
+
+function popup_po(){
+	var coid = $('#coid').val();
+
+	if(coid==''){
+		alert('Supplier belum dipilih !');
+		return false;
+	}
+	NewWindow('?mod=finance_ap_noheader&cmd=pilih_po_dp&coid='+coid, 'select_grn', 900, 600, 'yes');
+}
+
+function save_dp(){
+
+	var nominal = parseFloat(document.getElementById('nominal').value ? document.getElementById('nominal').value : 0);
+
+	if($('#invoice').val()==''){
+      alert('Invoice belum diisi !');
+      $('#invoice').focus();
+      return false;
+    }
+
+    if($('#faktur_pajak').val()!='' && $('#tgl_faktur_pajak').val()==''){
+      alert('Tanggal faktur pajak belum diisi !');
+      return false;
+    }
+
+	if(document.getElementById('coid').value==''){
+		alert('Supplier belum dipilih !');
+		return false;
+	}
+
+	if(document.getElementById('kode_po').value==''){
+		alert('Kode PO belum dipilih !');
+		return false;
+	}	
+
+	if(document.getElementById('id_bank').value==''){
+		alert('Bank belum dipilih !');
+		return false;
+	}
+
+	if(nominal <=0){
+		alert('Nominal belum dipilih !');
+		return false;
+	}
+
+	if(confirm('Pastikan data-data telah diinput dengan benar. Lanjutkan proses simpan ?')){
+		$('#frm1').submit();
+	}
+}
+
+function hapus_dp(){
+	if(confirm('DP akan dihapus ?')){
+		window.location.replace('?mod=finance_ap&cmd=hapus_dp&gltid={gltid}');
+	}
+}
+
+function getSisa(){
+	$.ajax({
+		url	: 'index.php?mod=finance_ap&cmd=get_sisa_po_dp',
+		data	: {kode_po:$("#kode_po").val(),gltid:'{gltid}'},
+		success	: function(d){
+			if(d == '') $("#sudah_dp").val('0');
+			else $("#sudah_dp").val(d);
+			//console.log(d);
+		}
+	});
+}
+</script>
+
+<!-- END: proses_dp_purchasing.html -->

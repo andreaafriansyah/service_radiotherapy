@@ -1,0 +1,41 @@
+<!-- START: otorisasi_pendaftaran.html -->
+
+<script language="javascript">
+    function cek_input () {
+        if(document.getElementById('autid').value == '') {
+            alert("User Name belum di pilih");
+    	    return false;
+        } else
+            document.getElementById('frmq').submit();
+    }
+</script>
+
+<form name="frmq" id="frmq" method="POST" action="?mod=otorisasi_pendaftaran&regpid={REGPID}&pid={PID}&log=1" enctype="multipart/form-data" class="center">
+    <input type="hidden" name="is_perj" id="is_perj" value="{VIS_PERJ}" />
+    <input type="hidden" name="peid" id="peid" value="{VPEID}" />
+    <input type="hidden" name="is_confirm" id="is_confirm" value="{VIS_CONF}" />
+
+	<table width="100%">
+        <tr>
+            <th colspan="2" align="center">OTORISASI</th>
+        </tr>
+        <tr id="ket_meninggal">
+            <td width="50%" class="label">User Name</td>
+            <td>{VUSER}</td>
+        </tr>
+        <tr> 
+            <td class="label">Password</td>
+            <td><input type="password" name="pass" id="pass" /></td>
+        </tr>
+        <tr>
+            <td colspan="2" class="label">
+                <input type="button" value="OK" onclick="cek_input()" />&nbsp;&nbsp;
+                <input type="button" value="Batal" onclick="window.close();" />
+            </td>
+        </tr>
+	</table>
+</form>
+
+<p style="color:#F00;margin-left:70px;">{MESAGE}</p>
+
+<!-- END: otorisasi_pendaftaran.html -->

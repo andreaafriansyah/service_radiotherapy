@@ -1,0 +1,55 @@
+<!-- start crm.event_detail.html -->
+<!-- modify by icep 14-05-12 -->
+<h1><center>{EVENT_DETAIL} {TITLE}</center></h1>
+<div class="listing"> 
+<table width="100%">
+	<tr>
+		<td>{EVENT_T}</td><td>: {TITLE}</td>
+	</tr>
+	<tr>
+		<td>{DATE_T}</td><td>: {DATE}</td>
+	</tr>
+	<tr>
+		<td>{DESCRIPTION_T} </td><td>: {DESCRIPTION}</td>
+	</tr>						
+</table>
+</div>
+<div style="clear: both;"></div>
+<div class="listing">
+<table width="100%">
+<thead>
+<tr>
+    <th colspan="5"><p align="left"><span class="subsectiontitle2" /><left>{REGISTERED_USERS}</left></span></th>
+</tr>
+<tr>
+    <th  width="5%">NO</th>
+	<th  width="15%">{NAME}</th>
+	<th  width="30%">{ADDRESS}</th>
+	<th  width="10%">{PHONE}</th>
+	<th  width="40%">REMARKS</th>
+</tr>
+</thead>
+<!-- BEGIN DYNAMIC BLOCK: row -->
+<tr class="{CLASS}">									
+	<td>{NO}</td>
+	<td>{NAME}</td>
+	<td>{ADDRESS}</td>
+	<td align="right">{PHONE}</td>
+	<td>{REMARKS}</td>
+</tr>
+<!-- END DYNAMIC BLOCK: row -->
+<!--tfoot>
+  	<td colspan="5" align="right" valign="middle">&nbsp;{PREVNEXT}</td>
+</tfoot-->
+<tfoot>
+  	<td colspan="5" align="left" valign="middle">
+    <input type="button" value="{ADD_REGISTER}" onClick="window.location.replace('?mod=form_event_registration&cmd=form_registration&eid={EID}&{SID}');" />&nbsp;
+    <input type="button" value="{BACK}" onClick="window.location.replace('?mod=crm&cmd=&eid={EID}&{SID}');" />&nbsp;
+    <input type="button" value="Export" onClick="NewWindow('?mod=crm_prn&cmd=print_event_detail&eid={EID}&{SID}');"/>&nbsp;
+    </td>
+</tfoot>
+</table>
+</div>
+<div style="clear: both;"></div>
+
+<!-- end crm.event_detail.html --> 

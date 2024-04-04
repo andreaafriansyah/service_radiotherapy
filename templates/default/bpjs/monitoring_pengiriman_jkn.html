@@ -1,0 +1,318 @@
+<!-- START : monitoring_pengiriman_jkn.html -->
+<style>
+td {
+        text-transform :none !important;
+}
+
+.tableLegend {
+  background: #F3F6FB;
+  border: 1px solid #CCCCCC;
+  padding: 5px;
+  margin: 0 5px;
+  color: #000;
+  font: .7em Arial, Helvetica, sans-serif;
+    font-weight: normal;
+  font-weight: bold;
+  text-shadow: 1px 1px 0 #EDF3FB;
+  text-align: left;
+  text-transform: capitalize;
+}
+</style>
+<div class="general-container">
+
+    <form name="search" method="get" action="?" class="forms" style="width:1000px;margin:auto;">
+        <input name="mod" type="hidden" value="webservice_jkn_v2_head">
+        <input name="cmd" type="hidden" value="monitoring_pengiriman">
+				<input id="data_kirim_ulang" type="hidden" value="" />
+        <header>
+            Log Internal Pengiriman JKN Antrian
+        </header>
+
+        <div class="padding-10 form-bg">
+	    <fieldset class="sxt">
+                <div>
+                    <label>Task ID</label>
+                    <select name="task_id" id="task_id">
+                        <option value=""></option>
+                        <option value="1" {VSETI1}>1</option>
+                        <option value="2" {VSETI2}>2</option>
+                        <option value="3" {VSETI3}>3</option>
+                        <option value="4" {VSETI4}>4</option>
+                        <option value="5" {VSETI5}>5</option>
+                        <option value="6" {VSETI6}>6</option>
+                        <option value="7" {VSETI7}>7</option>
+                        <option value="99" {VSETI99}>99</option>
+                        <option value="-1" {VSETI-1}>Tambah Antrean</option>
+                        <option value="-4" {VSETI-4}>Batal Antrean</option>
+                        <option value="-5" {VSETI-5}>Tambah Antrean Farmasi</option> <!-- antfarm_jkn -->
+												<option value="-2" {VSETI-2}>API Rujukan</option>
+                        <option value="-3" {VSETI-3}>API SEP</option>
+                        <option value="-6" {VSETI-6}>API Rujukan Jumlah SEP</option> <!-- jknvalidate -->
+												<option value="-7" {VSETI-7}>API iCare JKN</option> <!-- icare_jkn -->
+                    </select>
+                </div>
+            </fieldset>
+	     <fieldset class="sxt">
+                <div>
+                    <label>Status Pengiriman</label>
+		    <select name="status_pengiriman" id="status_pengiriman">
+		    	<option value=""></option>
+			<option value="t" {VSELSTt}>Sudah Terkirim</option>
+			<option value="f" {VSELSTf}>Belum Terkirim</option>
+		    </select>
+                </div>
+            </fieldset>
+	    <fieldset class="sxt">
+                <div>
+                    <label>Kode Booking</label>
+                    <input type="text" name="kode_booking" id="kode_booking" value="{VKODE_BOOKING}" />
+                </div>
+            </fieldset>
+             <fieldset class="sxt">
+                <div>
+                    <label>Kode Respon</label>
+                    <select name="kode_respon" id="kode_respon">
+                        <option value=""></option>
+												<option value="200" {VSELKR200}>200</option>
+												<option value="201" {VSELKR201}>201</option>
+												<option value="208" {VSELKR208}>208</option>
+												<option value="99" {VSELKR99}>Selain 200</option>
+												<option value="98" {VSELKR98}>Selain 200 & 208</option>
+                        <option value="-999" {VSELKR-999}>-999</option>
+                        <option value="-998" {VSELKR-998}>-998</option>
+                        <option value="-997" {VSELKR-997}>-997</option>
+                        <option value="-996" {VSELKR-996}>-996</option>
+                        <option value="-995" {VSELKR-995}>-995</option>
+                    </select>
+                </div>
+            </fieldset>
+
+						<fieldset class="thd">
+							<div>
+                <label class="float-fix">Periode</label>
+                <input class="float" style="width: 30%;" type="text" id="tgl1" name="tgl1" value="{VTGL1}" maxlength="10" size="10">
+                <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+                <span class="float" style="margin: 5px;">S/D</span>
+                <input class="float" style="width: 30%;" type="text" id="tgl2" name="tgl2" value="{VTGL2}" maxlength="10" size="10">
+                <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl2', 'dd-mm-y')"></span>
+							</div>
+            </fieldset>
+						<div class="clear-fix"></div>
+						<fieldset class="fth">
+							<div>
+								<label>Departmen</label>
+								{CBDEPT}
+							</div>
+						</fieldset>
+						<fieldset class="sxt">
+							<div>
+								<label>No. Reg</label>
+								<input type="text" name="no_reg" id="no_reg" value="{VNO_REG}" />
+							</div>
+						</fieldset>
+						<fieldset class="sxt">
+							<div>
+								<label>No. RM</label>
+								<input type="text" name="no_rm" id="no_rm" value="{VNO_RM}" />
+							</div>
+						</fieldset>
+						<fieldset class="sxt">
+							<div>
+								<label>Tipe Pasien</label>
+								<select name="tipe_pasien" id="tipe_pasien">
+									<option></option>
+									<option value="jkn" {seltp_jkn} >JKN</option>
+									<option value="nonjkn" {seltp_nonjkn} >Non JKN</option>
+								</select>
+							</div>
+						</fieldset>
+						<fieldset class="FTH">
+							<div>
+								<label>Pembuatan Tambah Antrean</label>
+								<select name="sumber_ta" id="sumber_ta">
+									<option></option>
+									<option value="verifikasi" {selta_verifikasi} >Verifikasi SEP</option>
+									<option value="autosep" {selta_autosep} >Auto SEP</option>
+									<option value="mjkn" {selta_mjkn} >Mobile JKN / Auto SKDP</option>
+									<option value="lainnya" {selta_lainnya} >Lainnya (SEP Susulan / Manual / Lain)</option>
+								</select>
+							</div>
+						</fieldset>
+				</div>
+
+        <footer style="border-top: 1px solid #fff">
+            <div class="padding-5h">
+								<input type="button" name="print" class="btn btn-default" value="Print" onClick="xlsprn('print');">
+								<input type="button" name="excel" class="btn btn-default" value="Excel" onClick="xlsprn('excel');">
+                <input type="submit" name="Submit" class="btn btn-primary" value="Tampil">
+            </div>
+        </footer>
+    </form>
+        <br>
+	<div class="tableLegend">
+<span class="green" style="border: 1px solid #ccc; margin-left: 10px;background-color:#ffd1d1;">&nbsp;&nbsp;&nbsp;&nbsp;</span> : Belum Melakukan Pengiriman
+</div>
+        <table width="100%" class="typ1 strp">
+		<thead>
+                <tr>
+                        <th rowspan="2" width="2%">No</th>
+                        <th rowspan="2">Kode Booking</th>
+			<th rowspan="2">Task ID</th>
+			<th rowspan="2">Petugas</th>
+			<th rowspan="2">Waktu</th>
+			<th colspan="3" style="text-align:center;">Detail Pasien</th>
+			<th colspan="4" style="text-align:center;">Status Pengiriman
+				<input type="button" class="btn btn-primary" style="float:right;padding:5px;margin-top:0px;margin-bottom:0px;font-size:7pt;" value="Kirim Ulang" onClick="send_back();" id="btn_send_back" />
+			</th>
+                </tr>
+		<tr>
+			<th>Nama</th>
+			<th>No. Reg</th>
+			<th>Poli</th>
+			<th>URL</th>
+			<th>Kode Respon</th>
+			<th>Detail</th>
+			<th style="text-align:center;">Kirim Ulang? <input type="checkbox" id="chk_all" value="t" onClick="chkAll();" /></th>
+		</tr>
+                </thead>
+
+                <!-- BEGIN DYNAMIC BLOCK: row -->
+                <tbody>
+                <tr style="background-color:{VBG};">
+                        <td align="center">{VNO}</td>
+												<td align="center">{VNOORDER} 
+													{TXTNOSEP} <!-- jknvalidate -->
+													<input type="hidden" value="{VNOORDER_ASLI}" />
+												</td>
+												<td align="center">{VTASKID}</td>
+                        <td>{VUSER}</td>
+                        <td align="left">{VCREATE_TIME}</td>
+												<td>{VPASIEN}</td>
+												<td align="center">{VNO_REG}</td>
+												<td>{VPOLI}</td>
+                        <td>{VURL}</td>
+												<td align="center">{VCODE_STATUS}</td>
+												<td align="center"><font style="color:blue;font-weight:bold;cursor:pointer;display:{VDISDETAIL};" onClick="showDetail('{VLWJID}')">[detail]</font></td>
+												<td align="center"> {CHK_SEND_BACK} </td>
+                </tr>
+                <tr class="tr_detail tr_detail_{VLWJID}" style="display:none;">
+                        <td colspan="15">
+                                <b>Detail Status Kode Booking {VNOORDER}</b>
+                                <table width="100%" class="typ1 strp" style="border: 1px solid black; width: 100%; word-wrap:break-word;table-layout: fixed;">
+                                        <thead>
+                                        <tr>
+                                                <th width="30%">Header</th>
+                                                <th width="30%">Complete URL & Request</th>
+                                                <th>Response</th>
+                                        </tr>
+                                        </thead>
+                                        <tbody>
+                                        <tr>
+                                                <td>{VHEADER}</td>
+                                                <td>{VREQUEST}</td>
+                                                <td style="line-height:10pt;">{VRESPONSE}</td>
+                                        </tr>
+                                        </tbody>
+                                </table>
+                        </td>
+                </tr>
+                </tbody>
+                <!-- END DYNAMIC BLOCK: row -->
+		<tfoot>
+		<tr>
+			<td colspan="15" align="center" class="paging">
+				{PREVNEXT}
+			</td>
+		</tr>
+		</tfoot>
+	</table>
+</div>
+<input type="hidden" id="stat" />
+<script type="text/javascript">
+	$(document).ready(function(){
+		$("#data_kirim_ulang").val('');
+		$(".kirim_ulan_chk").each(function(obj){
+                        $($(this)[0]).removeAttr("checked");
+                        chk_kirim($(this)[0].value);
+                });
+	});
+
+        function showDetail(mblid){
+                if($("#stat").val() == mblid){
+                        $(".tr_detail_"+mblid).fadeOut();
+                        $("#stat").val('');
+                }else{
+                        //$(".tr_detail").fadeOut();
+                        $(".tr_detail_"+mblid).fadeIn();
+                        $("#stat").val(mblid);
+                }
+        }
+
+	function chkAll(){
+		$(".kirim_ulan_chk").each(function(obj){
+		        if($("#chk_all").is(":checked"))
+		                $($(this)[0]).attr("checked","checked");
+		        else
+		                $($(this)[0]).removeAttr("checked");
+
+		        chk_kirim($(this)[0].value);
+		});
+	}
+
+	function chk_kirim(lwjid){
+		if($("#kirim_ulang_"+lwjid).is(":checked")){
+			var value = ($("#data_kirim_ulang").val())+lwjid+",";
+			$("#data_kirim_ulang").val(value);
+		}else{
+			var value = $("#data_kirim_ulang").val();
+			$("#data_kirim_ulang").val((value.replace(lwjid+",","")));
+		}
+	}
+
+	function send_back(){
+		var data_kirim_ulang = $("#data_kirim_ulang").val();
+		if(data_kirim_ulang == ''){
+			alert("Belum Ada Data Ter-Checklist !");
+			return false;
+		}else{
+			if(confirm("Kirim Data ter-Checklist ?")){
+				$("#btn_send_back").attr("disabled","disabled");
+				$("#btn_send_back").css("cursor","not-allowed");
+
+				$.ajax({
+					url	: '?mod=webservice_jkn_v2_head&cmd=act_send_back_jkn_mobile',
+					data	: {data_kirim_ulang:data_kirim_ulang},
+					success	: function(d){
+						var hasil = JSON.parse(d);
+						alert("Response\n"+hasil.msg);
+						location.reload();
+					}
+				});
+			}else{
+				return false;
+			}
+		}
+	}
+
+	function xlsprn(tipe){
+		var sub_url = '';
+		sub_url += '&task_id='+$("#task_id").val();
+		sub_url += '&status_pengiriman='+$("#status_pengiriman").val();
+		sub_url += '&kode_booking='+$("#kode_booking").val();
+		sub_url += '&kode_respon='+$("#kode_respon").val();
+		sub_url += '&tgl1='+$("#tgl1").val();
+		sub_url += '&tgl2='+$("#tgl2").val();
+		sub_url += '&dept='+$("#dept").val();
+		sub_url += '&no_reg='+$("#no_reg").val();
+		sub_url += '&no_rm='+$("#no_rm").val();
+		sub_url += '&tipe_pasien='+$("#tipe_pasien").val();
+		sub_url += '&sumber_ta='+$("#sumber_ta").val();
+
+		if(tipe == 'excel'){
+				location.replace('cetak.php?mod=webservice_jkn_v2&cmd=monitoring_pengiriman&excel=t'+sub_url);
+		}else{
+				popFullScreen('cetak.php?mod=webservice_jkn_v2&cmd=monitoring_pengiriman&print=t'+sub_url);
+		}
+	}
+</script>
+<!-- END : monitoring_pengiriman_jkn.html -->

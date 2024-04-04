@@ -1,0 +1,83 @@
+<!-- START daftar_paket_pasien.html -->
+
+<script>
+
+function check_form()
+{
+	var add_prid	= $("select[name='add_prid']").val();
+	var add_hcid	= $("select[name='add_hcid']").val();
+	
+	if(add_prid=='')
+	{
+		alert('{{Harap memilih paket.}}');
+		return false;
+	}		
+	if(add_hcid=='')
+	{
+		alert('{{Harap memilih kelas.}}');
+		return false;
+	}		
+}
+
+</script>
+
+<div class="general-container">
+    <table width="100%" class="typ1 strp">
+        <div class="header">{{DAFTAR PAKET}}</div>
+        <thead>
+            <tr>
+                <th width="25">{{NO}}</th>
+                <th>{{Paket}}</th>
+                <th>{{User}}</th>
+                <th width="80">{{Fungsi}}</th>
+            </tr>
+        </thead>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <tr>
+            <td align="right">{VNO}</td>
+            <td>{VPAKET_NAMA}</td>
+            <td align="center">{VPETUGAS}</td>    
+            <td align="center">{VFUNGSI}</td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+    </table>
+</div>
+
+<div class="general-container">
+    <form name="frm" id="frm" action="?mod=kasir_paket_detail&cmd=daftar_paket_pasien_act&regpid={REGPID}&{SID}" method="post" class="forms" onsubmit="return check_form();">
+        <table width="100%">
+            <header>{{TAMBAH PAKET}}</header>
+            <tr>
+                <td class="label" style="width:100">{{Paket}}</td>
+                <td><div class="ui-widget">{DROPD_PAKET}</div></td>
+            </tr>
+            <tr>
+                <td class="label">{{Kelas}}</td>
+                <td>{DROPD_KELAS}</td>
+            </tr>  
+        </table>
+        <footer>
+            <input type="submit" name="simpan" value="{{Simpan}}" class="btn btn-primary" >
+        </footer>
+    </form>
+</div>
+
+<div class="general-container">
+    <form name="frm" id="frm" action="?mod=kasir_paket_detail&cmd=daftar_paket_pasien_lanjutkan_act&regpid={REGPID}&{SID}" method="post" class="forms">
+        <table width="100%">
+            <header>{{LANJUTAN PAKET KUNJUNGAN}}</header>
+            <!-- BEGIN DYNAMIC BLOCK: rowpaketkunjungan --> 
+            <tr>
+                <td><input type="checkbox" name="ppkid[]" id="ppkid[]" value="{VPPKID}">
+                    {VPAKET},
+                    {{Kunjungan ke}} : <strong>{VKUNJUNGAN}</strong></td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: rowpaketkunjungan --> 
+        </table>
+        <footer>
+            <input type="button" name="batal" value="{{Tutup}}" onClick="window.close();" class="btn btn-default">
+            <input type="submit" name="simpan" value="{{Simpan}}" class="btn btn-primary" >
+        </footer>
+    </form>
+</div>
+<!-- END daftar_paket_pasien.html -->

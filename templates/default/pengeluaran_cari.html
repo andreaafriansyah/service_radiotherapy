@@ -1,0 +1,42 @@
+<!-- start pengeluaran_cari.html -->
+<script language="JavaScript">
+function pop_print()
+{
+	f = document.getElementById("frm");
+	url = "?mod=kasir_pengeluaran_print&print=yes"
+			+ "&start=" + f.y.value +"-"+ f.m.value +"-"+ f.d.value
+			+ "&end=" + f.yy.value +"-"+ f.mm.value +"-"+ f.dd.value
+			;
+	popFullScreen(url);
+}
+</script>
+<h1>{Pencarian}</h1>
+<form name="frm" id="frm" method="post" action="?mod=kasir_pengeluaran_result&{SID}" style="width:600px;" class="centered">
+  <table width="100%">
+    <tr> 
+      <td class="label" width="20%">{Dari}</td><td>
+      <select name="d" id="d" >
+	  {D}
+        </select> <select name="m" id="m" >
+	  {M}
+        </select> <select name="y" id="y" >
+	  {Y}
+        </select>
+      </td>
+      <td class="label" width="20%">{Sampai}</td><td>
+              <select name="dd" id="dd" >
+	  {DD}
+        </select>
+        <select name="mm" id="mm" >
+	  {MM}
+        </select>
+        <select name="yy" id="yy" >
+	  {YY}
+        </select>
+       </td>
+    </tr>
+  </table>
+  <input type="submit" name="Submit" value="&nbsp;&nbsp;&nbsp;{Cari}&nbsp;&nbsp;&nbsp;" >
+  <input type="button" name="Button" value="   Print   "  onClick="pop_print();">
+</form>
+<!-- end pengeluaran_cari.html -->

@@ -1,0 +1,48 @@
+<!-- start laboratory_list_test.html -->
+<h1>{TITLE_LIST_TEST}</h1>
+
+<form action="?mod=laboratory_listjob&{SID}" method="post" class="centered" style="width: 300px;">
+<table width="100%">
+<tr> 
+  <td width="30%" class="label">
+  {KAT}
+  </td>
+  <td class="sel">
+  {VKAT}<font color="red">{ERRORMSG}</font>
+  </td>
+</tr>
+</table>
+</form>
+
+<div class="tableLegend">{IMG1}: {ALT1} {IMG2}: {ALT2}</div>
+<div class="listing">
+<table width="100%">
+        <thead> 
+            <th width="50" align="center">No.</th>
+              <th width="93" align="center">{URUT}</th>
+          <th width="364" align="center">{PARAM}</th>
+          <th width="150" align="center">{HARGA}</th>
+          <th width="168" align="center">{NREF}</th>
+          <th width="115" align="center">{FUNGSI}</th>
+        </thead>
+        {KOSONG} 
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <tr> 
+          <td align="center">{VNO}</td>
+          <td align="center">{VURUT}</td>
+          <td align="center">{VPARAM}</a></td>
+          <td align="right">{VHARGA}&nbsp;&nbsp;</td>
+          <td align="center">{VREF}&nbsp;</td>
+          <td align="center">
+		  	<a href="?mod=laboratory_harga_khusus&ltpid={VLTPID}" onClick="NewWindow(this.href+'&ltpid='+{VLTPID},'jadwal','600','500','yes');return false;">
+				<img src="images/icon/rp.gif" alt="{Lihat_Harga_Khusus}"  align="absmiddle">			</a>&nbsp;
+			<a href="?mod=laboratory_newtest_act&delete=delete&ltpid={VLTPID}&lpgid={VLPGID}&{SID}" onClick="return confirm('{Hapus_Data_List_tes} ?');">
+				<img src="images/icon/cancel_admission.gif" alt="delete Data" width="15" height="15"  align="absmiddle">			</a>&nbsp;
+				<input name="is_show" id="is_show" type="checkbox" value="{VLTPID}" onClick="if(confirm('{ALT}')) { window.location.replace('?mod=laboratory_show&lpgid={VLPGID}&ltpid={VLTPID}&is_show={IS_SHOW}'); return true} else { return false; }" {checked}>		</td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+        <tfoot><tr><td colspan="6">&nbsp;{PREVNEXT}&nbsp;</td></tr></tfoot>
+      </table>
+</div>      
+
+<!-- end laboratory_list_test.html -- 

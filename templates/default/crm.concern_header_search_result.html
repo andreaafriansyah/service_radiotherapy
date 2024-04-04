@@ -1,0 +1,31 @@
+<!-- start crm.concern_header_search_result.html --> 
+<h1>{TITLE}</h1>
+<div class="listing">
+<table width="100%">
+  <tr align="center">
+    <th width="4%" >NO</th> 
+     <th width="27%" >{Nama}</th>
+    <th width="18%" >{VISIT}</th>
+    <th width="18%" >{DOCTOR}</th>
+    <th width="16%" >{RECIEVED_DATE}</th>
+    <th width="8%" >FUNCTION</th>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr align="center">
+    <td align="center">{VNO}</td> 
+      <td align="left"> 
+      <a href="{HREF}"><img src="images/icon/{VSEX}" alt="{SEX}"  > 
+      {NAME}</a> </td>
+    <td align="left">{VVISIT}</td>
+    <td align="left"><span >{VDOCTOR}</span></td>
+    <td align="center">{DATE_RECIEVED}</td>
+    <td align="center">	
+		<a href="#" onClick="NewWindow('?mod=crm_concern_header&cmd=form_concern_header&mode=edit&chid={VCHID}&pid={VPID}&{SID}','popup',700,750,'no')" />EDIT</a></td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  <tfoot>
+  	<tr><td colspan="6">{PREVNEXT}</td></tr>
+  </tfoot>
+</table>
+</div>
+<!-- end crm.concern_header_search_result.html-->

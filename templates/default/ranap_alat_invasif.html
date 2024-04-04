@@ -1,0 +1,148 @@
+<!--Start ranap_alat_invasif.html-->
+<script type="text/javascript">
+    function add_row(){
+        var tblList     = document.getElementById("monitor");
+        var tblBody     = tblList.tBodies[0];
+        var lastRow     = tblBody.rows.length;  
+        var row         = tblBody.insertRow(lastRow);
+        var dt          = new Date();
+        var time        = dt.getHours() + ":" + dt.getMinutes() ; 
+
+        var newCell0 = row.insertCell(0);
+        newCell0.align ="center";
+        newCell0.innerHTML = '<input type="hidden" name="add_monitor[]" value="add">{CB_ALAT1}<input type="text" name="alat_note[]" placeholder="Isi jika lain-lain" style="width:100%">';
+        
+        var newCell6 = row.insertCell(1);
+        newCell6.align ="center";
+        newCell6.innerHTML = '<input type="text" style="width: 100%;" name="posisi[]" id="posisi_'+lastRow+'">';
+
+        var newCell1 = row.insertCell(2);
+        newCell1.align ="left";
+        newCell1.innerHTML = '<input type="text" class="tgl" name="tanggal[]" id="tanggal_'+lastRow+'" value="{VNOW}" readonly> <img width="16" src="images/date_picker.gif" onclick="return showCalendar(\'tanggal_'+lastRow+'\', \'dd-mm-y\')"><input type="text" style="width:40px;" value="'+time+'" name="jam_pasang[]">{CB_PERAWAT_PASANG}';    
+
+        var newCell3 = row.insertCell(3);
+        newCell3.align ="center";
+        newCell3.innerHTML = '<input type="text" style="width: 100%;" name="no1[]" id="no1_'+lastRow+'">';
+
+        var newCell4 = row.insertCell(4);
+        newCell4.align ="left";
+        newCell4.innerHTML = '<input type="text" class="tgl" name="tanggal_ganti[]" id="tanggal_ganti_'+lastRow+'" value="" readonly> <img width="16" src="images/date_picker.gif" onclick="return showCalendar(\'tanggal_ganti_'+lastRow+'\', \'dd-mm-y\')"><input type="text" style="width:40px;" placeholder="00:00" name="jam_ganti[]">{CB_PERAWAT_GANTI}';
+
+        var newCell5 = row.insertCell(5);
+        newCell5.align ="center";
+        newCell5.innerHTML = '<input type="text" style="width: 100%;" name="no2[]" id="no2_'+lastRow+'">';
+
+        var newCell7 = row.insertCell(6);
+        newCell7.align ="center";
+        newCell7.innerHTML = '';
+
+        var newCell8 = row.insertCell(7);
+        newCell8.align ="center";
+        newCell8.innerHTML = '';
+
+        var newCell9 = row.insertCell(8);
+        newCell9.align ="center";
+        newCell9.innerHTML = '';
+	
+	var newCell10 = row.insertCell(9);
+        newCell10.align ="center";
+        newCell10.innerHTML = '';    
+    } 
+</script>
+
+<style>
+    .nomor              { width: 30px; text-align: center; }
+    .posisi             { width: 100%; text-align: center; }
+    .tgl                { width: 70px; text-align: center; }
+    .jam                { width: 40px; text-align: center; }
+    table               { font-family: 'Open Sans'; }
+    table td            { line-height: 1.2em; }
+    td img              { vertical-align: middle; display: inline-block; padding-bottom: 2px; margin: 0 2px; }
+    td input[type=text] { font-family: 'Open Sans'; display: inline-block; margin: 2px 0; padding: 5px; }
+    td select           { font-family: 'Open Sans'; display: inline-block; margin: 2px 0; padding: 0 5px; }
+    td select option    { font-family: 'Open Sans'; padding: 5px; }
+    td span             { color: #073883; font-family: 'Open Sans'; font-size: 9px; font-style: italic; font-weight: bold; letter-spacing: 1px; display: block; text-align: left; margin-top: 4px; }
+    td label            { display: block; border-bottom: 1px solid #cccccc; padding: 2px 0; margin: 4px 0; font-weight: bold; font-size: 8px; text-transform : uppercase; color: #073883; } 
+    td span.vdate {  font-style: normal; font-size: 8.5px; color: #b71c1c;}
+</style>
+
+<div class="subwrap">
+    <h1>Monitoring Alat-alat Invasif</h1>
+    <div class="warning" style="height:40px; font-size: 14px; line-height: 1.2em"><span class="fa fa-warning"></span>Pengontrolan lokasi tusukan dan tetesan infus atau kondisi alat invasif lain,<br> wajib diisi setiap hari</div>
+    <form name="frm" method="post" action="?mod=ranap_pengkajian&cmd=ranap_act_alat_invasif&regpid={VREGPID}&pid={VPID}">
+    <table width="100%" id="monitor">
+        <thead>
+            <tr>
+                <th rowspan="2" width="5%">Alat</th>
+                <th rowspan="2" width="10%">Posisi</th>
+                <th rowspan="2" width="10%">Pasang</th>
+                <th rowspan="2">No</th>
+                <th rowspan="2" width="10%">Ganti</th>
+                <th rowspan="2">No</th>
+                <th colspan="3">Kontrol Lokasi Tusukan, dan Tetesan Infus / Kondisi alat-alat invasif lain</th>
+        	<th rowspan="2">FUNGSI</th> 
+	   </tr>
+            <tr>
+                <th width="15%">Shift Pagi</th>
+                <th width="15%">Shift Siang</th>
+                <th width="15%">Shift Malam</th>
+            </tr>
+        </thead>
+        <tbody>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr>
+                <td align="center" style="white-space: nowrap; ">
+                    <input type="hidden" name="add_monitor[]" value="{VMAIID}">
+                    {CB_ALAT}
+                    <input type='hidden' name='alat_note[]' placeholder='Isi jika lain-lain' style='width:100%' value='{VALATNOTE}'>
+                    {VALAT}
+                </td>
+                <td align="center"><input type="text" class="posisi" name="posisi[]" value="{VPOSISI}" style="display:{DISPPOSISI};">{VPOSISI}</td>
+                <td style="white-space: nowrap;">
+                    <input type="hidden" class="tgl"  name="tanggal[]" id="tanggal_{VNO}" value="{VNOW}" readonly>
+                     <!-- <img width="16" src="images/date_picker.gif" onclick="return showCalendar('tanggal_{VNO}', \'dd-mm-y\')"> -->
+                     <input type="hidden" class="jam" placeholder="00:00" value="{VJAM_PASANG}" name="jam_pasang[]">
+                    {VTANGGAL} - {VJAM_PASANG}
+                    <span>{VPERAWAT_PASANG}</span>
+                </td>
+                <td align="center"><input type="hidden" class="nomor" name="no1[]" value="{VNO1}">{VNO1}</td>
+                <td style="white-space: nowrap;">
+                    <input type="text" class="tgl" name="tanggal_ganti[]" id="tanggal_ganti_{VNO}" value="{VTANGGALGANTI}" readonly style="display:{DISPGANTI};"> <img width="16" src="images/date_picker.gif" onclick="return showCalendar('tanggal_ganti_{VNO}', 'dd-mm-y')" style="display:{DISPGANTI};"><input type="text" class="jam" placeholder="00:00" value="{VJAM_GANTI}" name="jam_ganti[]" style="display:{DISPGANTI};">
+                    <p style="display:{DISPVGANTI};">{VTANGGALGANTI} - {VJAM_GANTI}</p>
+                    <span>{VPERAWAT_GANTI}</span>
+                </td>
+                <td align="center"><input type="text" class="nomor" name="no2[]" value="{VNO2}" style="display:{DISPNO2};">{VNO2}</td>
+                <td>
+                    <input type="text" style="width:100%;display:{DISPP2}" placeholder=" Isikan kondisi lokasi/tetesan.." name="P2[]" value="{VP2}">
+                    {VP2}
+                    <span>{VPERAWAT_P}</span>
+                    <input type="hidden" name="p_time[]" value="{VP_TIME}">
+                    <span class="vdate">{P_TIME}</span>
+                </td>
+                <td>
+                    <input type="text" style="width:100%;display:{DISPS2}" placeholder=" Isikan kondisi lokasi/tetesan.." name="S2[]" value="{VS2}">
+                    {VS2}
+                    <span>{VPERAWAT_S}</span>
+                    <input type="hidden" name="s_time[]" value="{VS_TIME}">
+                    <span class="vdate">{S_TIME}</span>
+                </td>
+                <td>
+                    <input type="text" style="width:100%;display:{DISPM2}" placeholder=" Isikan kondisi lokasi/tetesan.." name="M2[]" value="{VM2}">
+                    {VM2}
+                    <span>{VPERAWAT_M}</span>
+                    <input type="hidden" name="m_time[]" value="{VM_TIME}">
+                    <span class="vdate">{M_TIME}</span>
+                </td>
+                <td align="center">
+                    {VFUNGSI}
+                </td>
+            </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+    </table>
+    <input type="button" value="Tambah Baris" onclick="add_row();">
+    <input type="submit" value="Simpan">
+    </form>
+
+</div>
+<!--End ranap_alat_invasif.html

@@ -1,0 +1,64 @@
+<!-- START list_ruprak.html -->
+
+<script type="text/javascript">
+	function new_data () {
+		NewWindow("?mod=masterdata_ruprak_nh&cmd=add_ruprak&{SID}", "add_ruprak", 600, 500, "no");
+	}
+
+	function act_data (type, id) {
+		if (type==0) {
+			NewWindow("?mod=masterdata_ruprak_nh&cmd=add_ruprak&rpid="+id+"&{SID}", "add_ruprak", 600, 500, "no");
+		}else if (type==1){
+			if(confirm('Delete Data ?')) {
+				$.post('?mod=masterdata_ruprak_nh&cmd=del_ruprak',{rpid:id},
+				
+					function(data) {
+		            	if(data[0].alert_msg==1){
+			                window.location.reload();
+		                }else{
+							alert('Data Gagal Disimpan ! Terdapat kesalahan system');
+		                } 
+		                       
+		                return false;
+		            }, 'json'
+		        )
+			}
+		};
+	}
+</script>
+
+<h1>{TITLE}</h1>
+
+<form class="centered" style="width: 500px;" name="frm" id="frm" action="?mod=masterdata_ruprak&cmd=list_ruprak&{SID}" method="POST">
+	<table width="100%">
+		<tr>
+			<td class="label" width="15%">{ROOMNAME}</td>
+			<td width="30%"><input type="text" style="width: 90%;" value="{VROOMNAME}" id="rmname" name="rmname" /></td>
+		</tr>
+	</table>
+
+	<input type="submit" name="tampil" id="tampil" value="{CARI}" />
+	<input type="button" name="new" id="new" value="{NEW}" onclick="new_data();" />
+</form>
+
+<div class="listing">
+	<table width="100%">
+		<thead>
+			<tr>
+				<th>{NO}</th>
+				<th>{ROOMNAME}</th>
+				<th>&nbsp;</th>
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr {VCOLOR}>
+				<td align="center">{VNO}</td>
+				<td>{VNMROOM}</td>
+				<td align="center">{VFUNGSI}</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+	</table>
+</div>
+<!-- END list_ruprak.html -->

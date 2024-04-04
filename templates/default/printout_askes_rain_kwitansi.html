@@ -1,0 +1,140 @@
+<!-- START printout_askes_rain_kwitansi.html -->
+<div class="print_function" id="divButtons">
+        
+    <input type="button" value="Print"  onClick="window.print();">
+    <input type="button" value="Close" onClick="JavaScript:window.close();"><input name="id_show" id="id_show" type="hidden" value="n" />
+     
+
+</div>
+
+<div class="print">
+
+<h1>
+    <div>
+    	Medical Record Number
+    	<span>{NORM}</span>
+    </div>
+	KWITANSI PEMBAYARAN
+    <span>{NKW} - {TANGGAL} - {JAM}</span>
+</h1>
+
+<table width="100%">
+    <tr>
+        <td>
+        <!-- B: Info -->
+        <table width="100%">
+            <tr> 
+                <td colspan="4" class="label">Nama Pasien</td>
+          </tr>
+            <tr>
+              <td colspan="4" class="name">{NAMA}</td>
+            </tr>
+            <tr> 
+                <td width="20%" class="label">Tanggal Masuk</td>
+                <td width="30%">{REGDATE}</td>
+                <td width="20%" class="label">Tanggal Keluar</td>
+                <td width="30%">{DISCDATE}</td>
+            </tr>
+            <tr> 
+                <td class="label">No. Registrasi</td>
+                <td>{NOREG}</td>
+                <td class="label">Umur</td>
+                <td>{UMUR}</td>
+            </tr>
+            <tr>
+                <td class="label">Penanggung Jawab</td>
+                <td>{PAID_BY}</td>
+                <td class="label">Perusahaan</td>
+                <td>{P_FIRMNAME}</td>
+            </tr>
+            <tr style="display:{DISP_PENJAMIN}">
+              <td class="label">ID / Asuransi</td>
+              <td colspan="3">{P_ASSURANCEID}</td>
+            </tr>
+            <tr> 
+                <td class="label">Alamat</td>
+                <td colspan="3">{ADDRESS}</td>
+            </tr>
+        </table>        
+        <!-- E: Info -->
+	  </td>
+    </tr>
+    <tr>
+      <td>
+        <!-- B: Items -->
+        <table width="100%" class="bordered">
+        	<thead>
+            <tr>
+                <td colspan="7" align="center" class="group">Biaya Yang Tidak Ditanggung PT. ASKES</td>
+            </tr>
+            <tr> 
+                <th width="2%" align="center" nowrap>No.</th>
+                <th colspan="2" align="center">Tindakan</th>
+                <th width="5%" align="center" >JML</th>
+                <th width="15%" align="center">Biaya</th>
+            </tr>
+            </thead>
+            <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr> 
+                <td align="center">{NO}.</td>
+                <td colspan="2">{ITEM}</td>
+                <td align="center">{QTY}</td>
+                <td align="right" nowrap="nowrap">{PAYABLE}</td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+            <tr>
+                <td colspan="4" align="right" class="label">Sub Total</td>
+                <td align="right" nowrap="nowrap" class="label">{SUBTOT}</td>
+            </tr>
+            <tr>
+                <td colspan="4" align="right" class="label">Administrasi</td>
+                <td align="right" nowrap="nowrap" class="label">{ADMINS}</td>
+            </tr>
+            <tr>
+                <td colspan="4" align="right" class="label">Sub Total</td>
+                <td align="right" nowrap="nowrap" class="label">{ST+ADM}</td>
+            </tr>
+            <tr>
+                <td colspan="4" align="right" class="label">Cost Sharing ASKES</td>
+                <td align="right" nowrap="nowrap" class="label">{COSTSHARE}</td>
+            </tr>
+            <tr> 
+                <td colspan="4" align="right" class="label">Total Yang Dibayar Pasien</td>
+                <td align="right" nowrap="nowrap" class="label">{TOTAL}</td>        
+            </tr>
+            </tbody>
+        </table>
+        <!-- E: Items -->
+		</td>
+    </tr>
+    <tr>
+        <td>
+        <!-- B: Summary -->
+        <table width="100%">
+        	<tr>
+            	<td class="label">Terbilang : <em>{TERBILANG}</em></td>
+            </tr>
+        </table>
+        <!-- E: Summary -->
+		</td>
+    </tr>
+    <tr>
+        <td>
+        <!-- B: Signature -->
+        <table width="100%" class="cleared">
+            <tbody>
+            <tr>
+                <td align="center" width="50%"></td>
+                <td align="center">
+                    <div style="height: 100px;">{TANGGAL}<br />Ka. Divisi Keuangan</div>
+                    <strong><u>{STAFF_KETUA_KEUANGAN}</u></strong>
+                </td>
+            </tr>
+            </tbody>
+        </table>         
+        <!-- E: Signature -->
+		</td>
+    </tr>
+</table>
+</div>

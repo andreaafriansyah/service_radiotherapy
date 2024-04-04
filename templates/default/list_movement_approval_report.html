@@ -1,0 +1,140 @@
+<!-- start list_movement_approval_report -->
+<script language="JavaScript">
+function checkdo(do_it)	{		
+    document.frmmain.action=do_it;
+    document.frmmain.submit;
+}
+ 
+function viewClick() {
+    var appTypes   = getCheckedValue(document.frmMain.elements['appType']);
+    var appLevels  = getCheckedValue(document.frmMain.elements['appLevel']);
+    var paketData  = '';
+    
+    paketData += '&tgl1=' + document.frmMain.tgl1.value;
+    paketData += '&tgl2=' + document.frmMain.tgl2.value;
+    paketData += '&kode_gk=' + document.frmMain.kode_gk.value;
+    paketData += '&keySearch=' + document.frmMain.keySearch.value;
+    paketData += '&appType=' + appTypes;
+    paketData += '&appLevel=' + appLevels;
+    if(document.frmMain.kondisi1.checked)
+        paketData += '&kondisi1=' + document.frmMain.kondisi1.value;
+    else
+        paketData += '&kondisi1='
+    if(document.frmMain.kondisi2.checked)
+        paketData += '&kondisi2=' + document.frmMain.kondisi2.value;
+    else
+        paketData += '&kondisi2='
+    if(document.frmMain.kondisi3.checked)
+    paketData += '&kondisi3=' + document.frmMain.kondisi3.value;
+    else
+        paketData += '&kondisi3=';
+}
+
+function getCheckedValue(radioObj) {
+	if(!radioObj)
+		return "";
+	var radioLength = radioObj.length;
+	if(radioLength == undefined)
+	if(radioObj.checked)
+		return radioObj.value;
+	else
+		return "";
+	for(var i = 0; i < radioLength; i++) {
+		if(radioObj[i].checked) {
+			return radioObj[i].value;
+		}
+	}
+	return "";
+}
+
+function cekPO(cek1, cek2) {
+    
+    document.getElementById(cek2).checked=false;
+    if(cek1.checked){
+        document.getElementById('ceo').checked=true;
+        document.getElementById('approved').checked=true;
+    }
+    
+}
+
+function unCheckedPO() {
+    document.getElementById('kondisi2').checked=false;
+    document.getElementById('kondisi3').checked=false;
+}
+
+</script>
+<div class="general-container">
+
+    <form name="frmMain" method="get" class="forms">
+        <input type="hidden" name="mod" value="approval_report" />
+        <input type="hidden" name="xls" value="" />  
+        <header>{JUDUL_APPROVAL_REPORT}</header>
+        <div class="padding-10 form-bg">
+            <fieldset class="fth">
+                <div>
+                    <label class="float-fix">Periode</label>
+                    <input class="float" style="width: 30%;" type='text' name="tgl1" id="tgl1" size="12" maxlength="10" value="{tgl1}" />
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span> 
+                    <span class="float" style="margin: 5px 8px;">S/D</span>
+                    <input class="float" style="width: 30%;" type='text' name="tgl2" id="tgl2" size="12" maxlength="10" value="{tgl2}" />
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl2', 'dd-mm-y')"></span> 
+                </div>
+                <div>
+                    <label>NO PR</label>
+                    <input type='text' name='nomorPR' id="nomorPR" size="43" value="{VNOMORPR}" />
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>Ruangan</label>
+                    {CB_RUANGAN}
+                </div>
+                <div>
+                    <label>Nama Item</label>
+                    <input type='text' name='keySearch' id="keySearch" size="43" value="{VNAMA}" />
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>Status</label>
+                    <span>
+                        <input type="radio" name="appType" value='Approved' id="approved" {VSELECT_APP}> Approved <br/>
+                    <input type="radio" name="appType" value='Pending' onclick="unCheckedPO();" {VSELECT_PEN}/> Pending <br/>
+                    <input type="radio" name="appType" value='Rejected' onclick="unCheckedPO();" {VSELECT_REJ}/> Rejected
+                    </span>
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>Disetujui Oleh</label>
+                    <span><!--
+                        <input type="radio" name="appLevel" value='Kepala Gudang' onclick="unCheckedPO();" {VSELECT_FM}/> Kepala Gudang <br/>
+                    <input type="radio" name="appLevel" value='Kepala Instalasi' id="ceo" {VSELECT_CEO}/> Kepala Instalasi
+			-->
+			<input type="hidden" name="approval_type" value="{APPROVAL_TYPE}">
+			{CB_APPROVED_BY}
+		    </span>
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>Kondisi</label>
+                    <span>
+                        <input type="checkbox" name="kondisi1" id="kondisi1" value='selisih' {VKONDISI1}/> Qty Req <b>&lt;&gt;</b> Qty App <br/>
+                        <input type="checkbox" name="kondisi2" id="kondisi2" value='belumPO' onclick="cekPO(this,'kondisi3');" {VKONDISI2}/> {Belum dibuat PO} <br/>
+                        <input type="checkbox" name="kondisi3" id="kondisi3" value='sudahPO' onclick="cekPO(this,'kondisi2');" {VKONDISI3}/> {Sudah dibuat PO}
+                    </span>
+                </div>
+            </fieldset>
+        </div>
+        <footer> 
+            <div class="left">
+                <input class="btn btn-default" type='button' value="Export Ke Excel" onclick="frmMain.xls.value='yes';frmMain.submit();" />
+            </div>
+            <input class="btn btn-primary" type='submit' value="View" name="btnView" onclick="frmMain.xls.value='';"/> &nbsp; 
+        </footer>
+    </form> 
+    <div id="tblResult">{VLIST_REPORT}</div>
+
+</div>
+<!-- end list_movement_approval_report -->  

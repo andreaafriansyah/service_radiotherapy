@@ -1,0 +1,277 @@
+<!--B:report_verifikasi_pasien.html -->
+
+<script type="text/javascript">
+	function do_preview() {
+		//var url = 'mod='+frm_srch.mod.value+'&cmd='+frm_srch.cmd.value+'&is_print=t';
+		var url = 'mod=report_per_day&cmd='+frm_srch.cmd.value+'&is_print=t';
+		url += "&tgl1="+frm_srch.tgl1.value;
+		url += "&tgl2="+frm_srch.tgl2.value;
+		url += "&norm="+frm_srch.norm.value;
+		url += "&noreg="+frm_srch.noreg.value;
+		url += "&nama_pasien="+frm_srch.nama_pasien.value;
+		url += "&ptiid="+frm_srch.ptiid.value;
+		url += "&did="+frm_srch.did.value;
+		url += "&statusbill="+frm_srch.statusbill.value;
+		url += "&place="+frm_srch.place.value;
+		url += "&hcid="+frm_srch.hcid.value;
+
+		if (frm_srch.versi10.checked == true)
+			url += "&versi10="+frm_srch.versi10.value;
+
+		// url += "&tdkname="+frm_srch.tdkname.value;
+		url += "&jenis="+frm_srch.jenis.value;
+		if (frm_srch.is_lain.checked == true)
+                        url += "&is_lain="+frm_srch.is_lain.value;
+		url += "&act="+frm_srch.act.value;
+
+		popFullScreen2('printnew.php?'+url+'&{SID}');
+	}
+
+	function changeDept () {
+		var jenis = frm_srch.jenis.value;
+
+		$.post('?mod=report_per_day&cmd=get_combo_dept', { is_inp: jenis},
+			function(data) {
+				$('#td_dept').html(data[0].combo);
+			}, 'json'
+		);
+
+		changeTreat();
+	}
+
+	function changeTreat () {
+		var did = frm_srch.did.value;
+
+		$.post('?mod=report_per_day&cmd=get_combo_treat', { did: did},
+			function(data) {
+				$('#td_treat').html(data[0].combo);
+			}, 'json'
+		);
+	}
+
+	function changeClass () {
+		var place = frm_srch.place.value;
+
+		$.post('?mod=report_per_day&cmd=get_combo_kelas', { room_id: place},
+			function(data) {
+				$('#td_class').html(data[0].combo);
+			}, 'json'
+		);
+	}
+
+	function verif_bill(bpid){
+		if(bpid>0){
+			popFullScreen2('index.php?mod=report_per_day&cmd=verif_billing&bpid='+bpid+'&{SID}');
+		}
+	}
+</script>
+<div class="general-container">
+
+	<form name="frm_srch" id="frm_srch" class="forms" action="?" method="GET">
+		<header>Filter</header>
+		<input type="hidden" name="mod" id="mod" value="{VMOD}">
+		<input type="hidden" name="cmd" id="cmd" value="rekap_verifikasi_pasien">
+		<input type="hidden" name="{SID_K}" id="{SID_K}" value="{SID_V}">
+    <input type="hidden" name="jenis" id="jenis" value="{JENIS}">
+    <input type="hidden" name="act" id="act" value="yes">
+
+		<div class="padding-10 form-bg">
+			<fieldset class="thd" hidden>
+				<div>
+					<label class="float-fix">Periode Input Tindakan</label>
+					<input class="float" style="width: 30%" id="tgl1" type="text" value="{TGL1}" readonly="readonly" maxlength="10" size="10" name="tgl1">
+					<span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+					<span class="float" style="margin: 5px 10px;">s/d</span>
+					<input class="float" style="width: 30%" id="tgl2" type="text" value="{TGL2}" readonly="readonly" maxlength="10" size="10" name="tgl2">
+					<span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl2', 'dd-mm-y')"></span>
+				</div>
+			</fieldset>
+			<fieldset class="sxt">
+				<div>
+					<label>No RM</label>
+					<input type="text" name="norm" value="{NORM}" size="10">
+				</div>
+			</fieldset>
+			<fieldset class="sxt">
+				<div>
+					<label>No Registrasi</label>
+					<input type="text" name="noreg" value="{NOREG}" size="10" required>
+				</div>
+			</fieldset>
+			<fieldset class="fth">
+				<div>
+					<label>Nama Pasien</label>
+					<input type="text" name="nama_pasien" value="{NAMAPASIEN}" size="40">
+				</div>
+			</fieldset>
+			<fieldset class="fth" style="display: {VDISP_RJ};" hidden>
+				<div>
+					<label>Poliklinik</label>
+					<i d="td_dept">{VDEPT}</i>
+				</div>
+			</fieldset>
+			<fieldset class="sxt">
+				<div>
+					<label>Status Bill</label>
+					<select name="statusbill">
+						<option value="">All</option>
+						<option value="t" {CHECK3}>Billed</option>
+						<option value="f" {CHECK4}>Not Billed</option>
+					</select>
+				</div>
+			</fieldset>
+			 <fieldset class="fth">
+                                <div>
+                                        <label>Biaya Lain-lain</label>
+                                        <span><input type='checkbox' value='t' name='is_lain' {VCHK_LAIN}/> Tampilkan Tindakan Biaya Lain-lain</span>
+                                </div>
+                        </fieldset>
+			<fieldset class="sxt" hidden>
+				<div>
+					<label>Ruangan</label>					
+					{CB_PLACE}
+				</div>
+			</fieldset>
+			<fieldset class="sxt" hidden>
+				<div>
+					<label>Kelas</label>
+					<i id="td_class">{CB_CLASS}</i>
+				</div>
+			</fieldset>
+			<div class="clear-fix"></div>
+			<fieldset class="fth" hidden>
+				<div>
+					<label>Nama Tindakan</label>
+					<i id="td_treat">{VTDK}</i>
+				</div>
+			</fieldset>
+			<fieldset class="thd" hidden>
+				<div>
+					<label>Option</label>
+					<span><input type='checkbox' value='t' name='versi10' {VCHECKED}/> Tampilkan Tindakan Terbanyak Dalam Ruangan</span>
+				</div>
+			</fieldset>
+		</div>
+		<footer>
+			<div class="left"><input class="btn btn-default" type="button" name="btn_preview" id="btn_preview" value="Preview" onClick="do_preview();"></div>
+			<input class="btn btn-primary" type="submit" name="btn_submit" id="btn_submit" value="Cari">
+		</footer>
+	</form>
+
+	<table width="100%" class="typ1 strp">
+		<div class="header">{TITLE}</div>
+		<thead>
+			<tr>
+				<td colspan=2><b>No Reg / No RM</b></td>
+				<td colspan="13"> <b>{VNOREG}</b></td>
+			</tr>
+			 <tr>
+                                <td colspan=2><b>Nama Pasien</b></td>
+                                <td colspan="13"> <b>{VNAMA}</b></td>
+                        </tr>
+			 <tr>
+                                <td colspan=2><b>Nama Dokter</b></td>
+                                <td colspan="13"> <b>{VNAMA_DOK}</b></td>
+                        </tr>
+			 <tr>
+				 <td colspan=2><b>Penjamin</b></td>
+                                <td colspan="13"> <b>{VPENJAMIN}</b></td>
+                        </tr>
+			 <tr>
+                                <td colspan=2><b>No Bill</b></td>
+                                <td colspan="13"> <b>{VNO_BILL}</b></td>
+                        </tr>
+
+		</thead>
+		<thead>
+			<tr>
+				<th width="20">No</th>
+				<th width="70">Tanggal Input</th>
+				<!--<th width="180">No Reg / No RM / Nama</th>
+				 <th width="70">No RM</th>
+				 <th align="left" width="210">Departemen / DPJP</th> -->
+				<!--th align="left" width="230">Nama Pasien</th-->				
+				<th width="250">Nama Tagihan</th>
+				 <th width="250">Edit Dokter</th>
+				<th width="20">Jumlah</th>
+			  <th width="50">Persen Share Dr</th>
+				<th width="50">Share Dr</th>
+				<!--th width="50">Share RS</th>
+				<th width="50">Share JP</th>
+				<th width="50">Share BAHP</th>
+				<th width="50">Share Other</th-->
+				<th width="50">Selisih Dr</th>
+				<th width="50">Tot Sebelum Diskon</th>
+				<th width="50">INACBG</th>
+				<th width="50">Diskon</th>
+				<th width="50">Total</th>
+				<!--<th width="50" style="text-align:center;">Fungsi <br><input type="checkbox" name="all1" id="all1" onclick="checkAll();" /> </th>
+				<th width="100">Harga</th>
+				<th width="100">Status Bill</th-->
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr>
+				<td>{NO}</td>
+				<td align="center">{VTGLINPUT}</td>
+				<!--<td align="center">{Vnoreg}<br><p1 style="color: red;">[{VRM}]</p1><br><b>{VPASIEN}</b></td>
+				 <td align="center">{VRM}</td> 
+				 <td>{VDEPT}</td>-->			
+				<td>{VTDKNAME}</td>
+				<td>{VDOKTER}</td>
+				<td align="center">{VJML}</td>
+				<td align="right">{VPERSEN_DR}</td>
+				<td align="right">{VDR}</td>
+				<!--td align="right">{VRS}</td>
+				<td align="right">{VJP}</td>
+				<td align="right">{VBAHP}</td>
+				<td align="right">{VOTHER}</td-->
+				<td align="right">{VSELISIH}</td>
+				<td align="right">{VTOT_SBLM}</td>
+				<td align="right">{VINACBG}</td>
+				<td align="right">{VDISCOUNT}</td>
+				<td align="right">{VTOTAL}</td>
+				<!--<td align="center">{BTN_VERIF}</td>
+				<td align="right">{VHARGA}</td>
+				<td align="center">{VSTATUS}</td-->
+			</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+		</tbody>  
+		<tfoot>
+			<tr>
+				<td colspan="6"><strong>Total Tindakan Pasien : {VJML_POL}</strong></td>
+				<td colspan="2" style="text-align: right;">Total Harga : </td>
+				<td align="right">{VTOTAL_SEBELUM}</td>
+				<td align="right">{VTOTAL_DISKON}</td>
+				<td align="right">{VTOTAL_ALL}</td>
+				<!--td align="right"></td-->
+			</tr>
+			<tr>
+				<td colspan="11" class="paging">{PREVNEXT}</td>
+			</tr>
+		</tfoot>
+	</table>
+
+</div>
+<!-- <script type="text/javascript">
+	// autocomplete kolom search
+	$(document).ready(function() {
+		$("#tdkname").autocomplete("?mod=report_per_day&cmd=get_tindakan&{SID}", {
+				minChars: 3,
+				width: 280,
+				mustMatch: true
+		});	
+	
+		$("#tdkname").result(function(event, data, formatted) {
+			if (data) {
+				var ptiid = data[1];
+				$("#ptiid").val(ptiid);
+				//window.location.replace('?mod=homepage&pid='+id+'&TABUO1=ul21imr0gp9b8m4fmfalj8rgt3');
+			} else {
+				$("#ptiid").val('');
+			}
+		});
+	});
+</script> -->
+<!-- E:report_verifikasi_pasien.html

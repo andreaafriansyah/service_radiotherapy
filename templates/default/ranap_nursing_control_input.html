@@ -1,0 +1,108 @@
+<!--start ranap_nursing_control_input.html  -->
+<script src="images/calendar2.js" type=text/javascript></script>
+<script src="images/calendar2-en.js" type=text/javascript></script>
+<script src="images/calendar2-start.js" type=text/javascript></script>
+<script lang="javascript">
+function printPreview(){
+    var data ='';
+    data = data+'&pid={VPID}';
+    data = data+'&regpid={VREGPID}';
+    data = data+'&is_print=t';
+    //alert(data);
+    popFullScreen('?mod=print_grafik_vital&cmd=daftar_kontrol_istimewa'+data,'Window1','menubar=no,,,toolbar=no');
+}
+</script>
+<!--h1>{Daftar_Kontrol__Rekap}</h1-->
+<div class="subwrap">
+<form name="frm_soap" method="post" action="?mod=grafik_vital&cmd=act_kontrol_istimewa&page=ranap&regpid={VREGPID}">
+<input type="hidden" name="regpid" value="{VREGPID}"/>
+<input type="hidden" name="status" value="{VSTATUS}"/>
+<input type="hidden" name="kiid" value="{VKIID}"/>
+<input type="hidden" name="pid" value="{VPID}"/>
+    <table width="100%">
+        <tr> 
+            <th>{Tanggal}</th>
+            <th>{Jam}</th>
+            <th>{Suhu}</th>
+            <th>{Nadi}</th>
+            <th><!-- {Tekanan_Darah} -->BP</th>
+            <th>{Pernapasan}</th>
+            <th><!-- {Tensi} -->Heart Rate</th>
+            <!-- <th>{Respirasi/pernafasan}</th> -->
+            <th>{Saturasi Oksigen}</th>
+            <th>{GDS}</th>
+            <th>{Keterangan}</th>
+            <th>{Fungsi}</th>
+      </tr>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <tr>
+            <td align="center"> {VDATE} </td>
+            <td align="center"> {VTIME} </td>
+            <td align="center">{VSUHU}</td>
+            <td align="center">{VNADI}</td>
+            <td align="center">{VTEKDARAH}</td>
+            <td align="center">{VPERNAPASAN}</td>
+            <!--<td align="center">{VPEMPEROS}</td>
+            <td align="center">{VINTRAVENA}</td>
+            <td align="center">{VDIUROSIS}</td>
+            <td align="center">{VMUNTAH}</td>-->
+            <td align="center">{VTENSI}</td>
+            <!-- <td align="center">{VRESPIRASI}</td> -->
+            <td align="center">{VSATURASI}</td>
+            <td align="center">{VGDS}</td>
+            <td align="center">{VNOTE}</td>
+            <td align="center">{VEDIT}&nbsp;{VDEL}</td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+        <tr> 
+            <td colspan="11" align="center"></td>
+        </tr>
+    </table>
+    <hr>
+    <div class="tableTitle" style="margin: 0;"><!-- {Input} {Form_Input_Kontrol__Istimewa} -->Input Observasi Khusus</div>
+    <style>
+        input[type=text] { width: 70px; text-align: center; }
+    </style>
+    <table width="100%">
+        <tr>
+            <td class="label" width="10%">{Tanggal}</td>
+            <td width="15%">
+                <input type="text" name="tanggal" value="{vtanggal}" >
+                <img width="16"  align="top" onclick="return showCalendar('tanggal', 'dd-mm-y')" src="images/date_picker.gif"/>
+            </td>
+            <td class="label" width="10%">{Jam}</td>
+            <td width="15%">
+                <input type="text" name="time" value="{vtime}"> 
+            </td>
+            <td class="label" width="10%">{Suhu}</td>
+            <td width="15%"><input type="text" name="suhu" value="{vsuhu}" ></td>
+            <td class="label" width="10%">{Nadi}</td>
+            <td width="15%"><input type="text" name="nadi" value="{vnadi}" ></td>
+        </tr>
+        <tr>
+            <td class="label">{Tekanan_Darah}</td>
+            <td ><input type="text" name="tekanan" value="{vtekanandarah}" ></td>
+            <td class="label">{Pernapasan}</td>
+            <td ><input type="text" name="pernapasan" value="{vpernapasan}" ></td>
+            <td class="label"><!-- {Tensi} -->Heart Rate</td>
+            <td ><input type="text" name="tensi"  value="{vtensi}"></td>
+<!--         <tr>
+            <td class="label">{Respirasi/pernafasan}</td>
+            <td ><input type="text" name="respirasi" cols="60" rows="5"   value="{vrespirasi}"/></td>
+        </tr> -->
+            <td class="label">{Saturasi Oksigen}</td>
+            <td ><input type="text" name="saturasi" cols="60" rows="5"   value="{vsaturasi}"/></td>
+        </tr>
+        <tr>
+            <td class="label">{GDS}</td>
+            <td  colspan="7"><input type="text" name="gds" cols="60" rows="5"   value="{vgds}"/></td>
+        </tr>
+        <tr>
+            <td class="label">{Keterangan}</td>
+            <td colspan="7"><textarea name="note" cols="60" rows="5" style="width:100%">{vnote}</textarea></td>
+        </tr>
+    </table>
+  <input type="submit"  value="{Simpan}"/> &nbsp;<input type="button" value=" &nbsp; Print Preview &nbsp; " onclick="printPreview();" />
+</form>
+</div>
+<!-- end ranap_nursing_control_input.html

@@ -1,0 +1,54 @@
+<!-- start lap_poli_versi_orang_lembang.html -->
+<h1>{REKAPITULASI_DATA_KUNJUNGAN_POLIKILNIK_PER_DOKTER}</h1>
+<div class="tableTitle" style="display: {DTABEL};">{DATE}</div>
+<div class="listing" style="display: {DTABEL};">
+<table width="50%">
+  <thead>
+  <tr>
+    <th align="center"  width="20%" >{POLI / DOK}</th>
+    <th width="10%" align="center" >{ST}</th>
+    <th width="10%" align="center" >{P} (%) </th>
+    <th width="10%" align="center" >&nbsp;</th>
+  </tr>
+  </thead>
+  <tbody>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+    <td colspan="4" style="padding:0;"><span>{VPOLI}</span></td>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row1 -->
+  <tr>
+    <td>&nbsp;&nbsp;{VDOK}</td>
+    <td align="right">{VST}</td>
+    <td align="right">{VP}</td>
+    <!--
+    <td align="center">{VDE}</td>
+    -->
+  </tr>
+  <!-- END DYNAMIC BLOCK: row1 -->
+  <tr style="display:{VNONE};">
+    <td style="padding: 0;"><span>Total</span></td>
+    <td align="right" style="padding: 0;"><span>{VT}</span></td>
+    <td style="padding: 0;"><span>&nbsp;</span></td>
+    <!--
+    <td style="padding: 0;"><span>&nbsp;</span></td>
+    -->
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  <tr><td style="padding: 0;"><span>Total Seluruhnya</span></td>
+    <td align="right" style="padding: 0;"><span>{VTot}</span></td>
+    <td style="padding: 0;"><span>&nbsp;</span></td>
+	<td style="padding: 0;"><span>&nbsp;</span></td>
+  </tr>
+  </tbody>
+<tfoot>
+    <tr> 
+      <td colspan="4">
+      NB:<br />
+      1. This Report Exclude GIZI, OTC (Lab,Rad)<br />
+      2. This Report Base On Registration Date
+    </tr>
+ </tfoot>
+</table>
+</div>
+<!-- end lap_poli_versi_orang_lembang.html -->

@@ -1,0 +1,64 @@
+<script src="{RELPATH}/js/plugin/formbuilder/form-render.min.js"></script>
+<script src="{RELPATH}/js/plugin/formbuilder/form-builder.min.js"></script>
+
+<style>
+
+.btn:active {
+  position: unset;
+  top: unset;
+  left: unset;
+}
+
+</style>
+
+<div class="row">
+  <section id="widget-grid">
+    <div class="col-sm-12" style="margin: 10px 0;">
+          <article class="col-xs-12 col-sm-12 col-lg12">
+            <div class="jarviswidget clear" id="wid-id-ip1"
+              data-widget-colorbutton="false"
+              data-widget-deletebutton="false"
+              data-widget-fullscreenbutton="false"
+              data-widget-editbutton="false"
+              data-widget-togglebutton="true"
+            >
+              <header>
+          <div class="col-xs-12 col-sm-12 col-lg12">
+            <div class="well well-clr no-padding txt-color-red">
+              <img src="{RELPATH}/img/icons/timeline.png" alt="Setup" class="header-image">
+              <b class="font-lg">ASKEP FORM BUILDER</b>
+            </div>
+          </div>
+              </header>
+
+<table class="table">
+<tr><td>{{NAMA FORM}} &nbsp; </td><td><input type="hidden" id="alid" name="alid" value="{ALID}" /><input size="64" type="text" id="listname" name="listname" value="{ASKEP_FORM}" /></td></tr>
+<tr><td>{{KODE FORM}} &nbsp; </td><td><input size="32" type="text" id="kode" name="kode" value="{LISTCODE}" /></td></tr>
+<tr><td>{{TIPE PERAWATAN}} &nbsp; </td><td>{TIPE}</td></tr>
+<tr><td>PROVIDER</td><td>{PROV}</td></tr>
+<tr><td>{{KATEGORI}}</td><td>{KAT}</td></tr>
+</table>
+
+<textarea id="_DATA" style="display:none">
+{JSON_DATA}
+</textarea>
+
+<div id="fb-editor"></div>
+
+</div>
+</article>
+</div>
+</section>
+</div>
+
+
+
+<script>
+//change this!!
+var _PATH = "{RELPATH}";
+</script>
+
+
+<script src="{RELPATH}/modules/form_builder/form_builder.js?rnd={RND}"></script>
+
+

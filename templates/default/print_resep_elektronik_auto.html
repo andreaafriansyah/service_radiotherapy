@@ -1,0 +1,49 @@
+<!-- start print_resep_elektronik_auto.html -->
+
+<script type="text/javascript">
+	$( document ).ready(function() {
+    	window.close();
+	});
+</script>
+<style>
+	.print td { padding: 2px 0!important;}
+</style>
+<div class="print_function">        
+    <input type="button" value="Print" onclick="window.print();" />
+    <input type="button" value="Close" onclick="JavaScript:window.close();" /> 
+</div>
+<div class="print">
+<h1>&nbsp;</h1>
+
+<div style="font-family: Arial; border-bottom: 1px solid #ccc; padding: 10px 0;">
+	<span>No. Resep: {VRESEP}</span><br />
+	<span>Resep Dokter</span>
+</div>
+<table width="100%" style="margin: 0; font-size: .6em;">
+	<tr>
+		<td colspan="4" align="right"><h2>Jakarta</h2></td>		
+	</tr>
+	<!-- BEGIN DYNAMIC BLOCK: row -->
+	<tr>
+		<td width="10%">{VR}</td>
+		<td>{VNAMA_OBAT}</td>
+		<td>{VSATUAN}</td>
+		<td>{VQTY}</td>		
+		<!--td>{VSIGNA}</td-->
+	</tr>
+	<!-- END DYNAMIC BLOCK: row -->
+        <tr><td colspan=4><hr></td></tr>
+	<tr>
+		<td colspan="4">Nama Pasien : {VNAMA_PASIEN}</td>
+	</tr>
+	<tr>
+		<td colspan="4">Umur Pasien : {VUMUR}</td>
+	</tr>
+	<tr>
+		<td colspan="4">Nama Dokter : {VDOC}</td>		
+	</tr>
+</table>
+
+
+</div>
+<!-- start print_resep_elektronik_auto.html -->

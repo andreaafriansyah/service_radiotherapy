@@ -1,0 +1,138 @@
+<style scoped>
+	th {
+		text-align: center !important;
+	}
+
+  form fieldset {
+    display: flex;
+    flex-direction: row;
+  }
+
+  form fieldset div {
+    width: 37.5% !important;
+  }
+
+  form fieldset div.querter-width {
+    width: 25% !important;
+  }
+	
+  .legend {
+		position: absolute;
+		bottom: 0;
+		left: 0;
+		background: #326bb1c7;
+		color: white;
+		width: 100%;
+		padding: 10px 18px;
+		border-bottom: 3px solid #37669f;
+  }
+</style>
+<div class="general-container">
+  <form name="frm" id="frm" method="POST" action="" class="forms">
+    <input type="hidden" name="aksi" id="aksi" value="" />
+		<header>{MAIN_TITLE_TXT}</header>
+		<div class="padding-10 form-bg">
+			<fieldset>
+				<div>
+					<label>{STATUS_PULANG_TXT}</label>
+					<input type="text" name="status_name" id="status_name" value="{STATUS_PULANG_FILTER}"/>
+				</div>
+				<div>
+					<label>{KETERANGAN_TXT}</label>
+					<input type="text" name="keterangan" id="keterangan" value="{KETERANGAN_FILTER}"/>
+				</div>
+				<div class="querter-width">
+					<label>{STATUS_TXT}</label>
+					<select name="is_active" id="is_active">
+						<option value=""></option>
+						<option value="t" {FILTER_IS_ACTIVE_TRUE}>Aktif</option>
+						<option value="f" {FILTER_IS_ACTIVE_FALSE}>Non-Aktif</option>
+					</select>
+				</div>
+			</fieldset>
+		</div>
+		<footer>
+			<div class="left">
+				<input class="btn btn-default" type="button" name="Button"  value="{ADD_TXT}" onClick="window.location.replace('?mod=discharge_status&cmd=add_discharge_status')" />
+			</div>
+			<input class="btn btn-primary" type="submit" name="Submit" value="{SEARCH_TXT}"  />
+		</footer>
+  </form>
+  
+  <table width="100%" class="typ1">
+    <thead>
+      <tr>
+        <th width="5%">{NO_TXT}</th>
+        <th>{STATUS_PULANG_TXT}</th>
+        <th>{KETERANGAN_TXT}</th>
+        <th width="5%">{STATUS_TXT}</th>
+        <th width="15%">{LAST_MODIFY_TXT}</th>
+				<th width="15%">{MODIFIED_BY_TXT}</th>
+        <th width="15%">{AKSI_TXT}</th>
+      </tr>
+    </thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr {IS_ACTIVE}>
+				<td align="center">{NO}</td>
+				<td>{STATUS_PULANG}</td>
+				<td>{KETERANGAN}</td>
+        <td align="center">{STATUS}</td>
+				<td align="center">{LAST_MODIFY}</td>
+				<td align="center">{MODIFIED_BY}</td>
+				<td align="center">{AKSI}</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+		<tfoot>
+			<tr>
+				<td colspan="7" class="text-danger" style="text-transform: none; font-weight: 600;">
+					<p>Data yang sudah ditambahkan tidak dapat dihapus</p>
+					<p>Pastikan penambahan data status di input dengan benar</p>
+				</td>
+			</tr>
+		</tfoot>
+  </table>
+</div>
+
+<script>
+	$(() => {
+
+		$(document).on('click', '.btn-edit', (e) => {
+			const $this = $(e.currentTarget);
+			const mdsid = $this.attr('data-mdsid');
+
+			window.location = '?mod=discharge_status&cmd=edit_discharge_status&mdsid=' + mdsid;
+		});
+
+		$(document).on('click', '.btn-toggle', async (e) => {
+			const $this = $(e.currentTarget);
+			const mdsid = $this.attr('data-mdsid');
+			const is_active = $this.attr('data-is-active') === 't' ? 'f' : 't';
+
+			const url = '?mod=discharge_status&cmd=api_toggle_discharge_status';
+			const data = { mdsid, is_active };
+
+			try {
+				const result = await $.ajax({
+					method: 'POST',
+					url,
+					data,
+				});
+				const { success, message } = JSON.parse(result);
+
+				if (!success) {
+					throw new Error(message);
+				}
+
+				alert(message);
+
+				location.reload();
+			} catch (error) {
+				console.error(error);
+
+				alert(error);
+			}
+		})
+	})
+</script>

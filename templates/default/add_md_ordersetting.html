@@ -1,0 +1,231 @@
+<!-- start add_md_ordersetting.html -->
+<script language="javascript">
+function remove_item(kode)
+{
+  var ord1 = document.getElementById('ordertype1');
+  var s = '';
+  s += '&keterangan=' + document.frm_main.keterangan.value;
+  s += '&kode_gk=' + document.frm_main.kode_gk.options[document.frm_main.kode_gk.selectedIndex].value;
+  s += '&ord_type=' + document.frm_main.ord_type.value;
+
+  window.location.replace('?mod=medical_order_setting&cmd=add_medical_depot_order&mabid={VMABID}&inp=remove&num='+kode+s+'&{SID}');
+}
+
+function check_input(frm)
+{
+  //
+  if ((!checkBlankAndNumber(frm.qty)) || (!checkBlank(frm.kode_brg)))
+  {
+    return false;
+  }
+//  frm.d.value=document.frm_main.d.value;
+//  frm.m.value=document.frm_main.m.value;
+//  frm.y.value=document.frm_main.y.value;
+  frm.keterangan.value=document.frm_main.keterangan.value;
+  frm.ord_type.value=document.frm_main.ord_type.value;
+  frm.kode_gk.value=document.frm_main.kode_gk.options[document.frm_main.kode_gk.selectedIndex].value;
+ 
+/*  
+  if(document.frm_main.is_farmasi.value=='t') { 
+  //
+  	document.all.supp.style.display = 'none'; 
+  } else { 
+  	document.all.supp.style.display = '';
+  }
+*/
+  frm.submit();
+}
+function Check_order_type(frm)
+{
+	var ord1 = document.getElementById('ord_type');
+	 if (ord1.value='amprah_o')
+	 	{frm.ordertype_nya.value='amprah';}
+	 else if (ord1.value='pr_o')
+	 	{frm.ordertype_nya.value='pr'; }
+	 else if (ord1.value='pr_o')
+	 	{frm.ordertype_nya.value='amprah_no'; }
+	 else
+	 	{frm.ordertype_nya.value='pr_no'; }		
+}
+function check_pesan(frm)
+{
+  if (!checkBlank(frm.kode_gk))
+  {
+   // msgFilterErr('Error: Please fill',frm.kode_gk);
+    return false;
+  }
+  if (frm.numitem.value == '0')
+  {
+    alert('Error: No Item.');
+    return false;
+  }
+
+  frm.submit();
+}
+
+function list_cbsatuan(kode)
+{
+  var i,j,k,f;
+  var o,z;
+  frm_input.kode_brg.value=list_cbsatuan.arguments[0];
+  z=list_cbsatuan.arguments.length;
+  frm_input.kode_brg_asli.value=list_cbsatuan.arguments[z-1];
+  frm_input.kode_satuan.length = 0;
+  j = 0;
+  if (list_cbsatuan.arguments.length > 0)
+  {
+		k = 1;
+    for (i=1; k<list_cbsatuan.arguments.length-2; i++)
+    {
+      frm_input.kode_satuan.length = i;
+      o = new Option(list_cbsatuan.arguments[k+1],list_cbsatuan.arguments[k]);
+      frm_input.kode_satuan.options[i-1]= o;
+      j++;
+			k = k + 2;
+    }
+  }
+  frm_input.btninp.disabled=false;
+}
+
+var errmsg='{ERR}';
+if (errmsg != '')
+{
+  alert(errmsg);
+}
+
+function berubah(kode_gk)
+{
+	if((kode_gk == 16) || (kode_gk == 19) || (kode_gk == 36))
+	{
+		document.all.isf.style.display = '';
+		if(frm_main.is_farmasi.value == 't')
+		{
+			//document.all.disp.style.display = 'none'; 
+			document.all.supp.style.display = 'none';
+		}
+		else
+		{
+			//document.all.disp.style.display = ''; 
+			document.all.supp.style.display = '';
+		}
+	}
+	else
+	{
+		//document.all.disp.style.display = 'none'; 
+		document.all.supp.style.display = 'none';
+		document.all.isf.style.display = 'none';
+	}
+}
+
+</script>
+
+<form name="frm_main" action="?mod=medical_order_setting&cmd=act_order_setting&edit={VEDIT}&mabid={VMABID}&{SID}" method="post" enctype="multipart/form-data">
+<input type="hidden" name="numitem" value="{NUMVAL}">
+<input type="hidden" name="mabid" value="{VMABID}">
+<table width="100%"    >
+	<tr> 
+    <td align="center" colspan="2" ><img src="images/icon/i07_1.gif" width="16" align="absmiddle"> Order Setting </td>
+	</tr>
+  <tr> 
+    <td>&nbsp;Rooms</td>
+    <td>&nbsp;: {VRUANG}</td>
+  </tr>
+
+  <tr>
+    <td>&nbsp;Order Type</td>
+    <td>&nbsp;:
+      <select name="ord_type" id="ord_type" >
+        <option value="amprah_o" {AMO} >Amprah Obat</option>
+        <option value="pr_o" {PRO}>Purchase Obat</option>
+        <option value="amprah_no" {AMNO} >Amprah NON Obat</option>
+        <option value="pr_no" {PRNO} >Purchase NON Obat</option>
+      </select></td>
+  </tr>
+  <tr> 
+    <td>&nbsp;Description </td>
+    <td>&nbsp;: <input type="text"  name="keterangan" size="90" value="{VKET}" onKeyPress="if(event.keyCode==13){document.frm_main.btnpesan.focus();return false;}"></td>
+  </tr>
+  <tr> 
+    <td colspan=2>&nbsp;</td>
+  </tr>
+  <tr> 
+    <td colspan=2>
+
+<table width="100%" >
+  <tr>
+    <td ><img src="images/icon/discharge.gif" width="16" align="absmiddle"> 
+      List Order Item </td>
+  </tr>
+</table>
+<div class="listing">
+<table width="100%"  >
+  <thead align="center"> 
+    <tr><th width="8%">No.</th>
+      <th width="13%">Code</th>
+      <th width="16%">Desc</th>
+      <th width="10%">Qty</th>
+      <th width="6%">Uom</th>
+      <th width="9%">&nbsp;</th>
+  </thead>
+  
+<!-- BEGIN DYNAMIC BLOCK: row --> 
+  <tr align="center"> 
+    <td align="center">{VNORM}&nbsp;</td>
+    <td align="left">{VKODEASLI}&nbsp;</td>
+    <td align="left">{VITEM}&nbsp;</td>
+    <td align="left">{VJUMLAH}&nbsp;</td>
+    <td align="center">{VSAT}&nbsp;</td>
+    <td align="center"><input type="button"  value="Remove" onClick="remove_item('{VNUM}');">&nbsp;</td>
+  </tr>
+<!-- END DYNAMIC BLOCK: row --> 
+	</table>
+	</div></td>
+  </tr>
+  </table>
+  
+  <br>
+    <input type=hidden name="pesan" value=" Pesan Item ">
+    <input type=button name="btnpesan" value="{Pesan Item}"  onClick="check_pesan(frm_main);">
+</form>
+  
+  <tr>
+    <td colspan="2" align="center">
+    
+      <br> 
+			<form name="frm_input" action="?mod=medical_order_setting&cmd=add_medical_depot_order&mabid={VMABID}&inp=add&{SID}" method="post" enctype="multipart/form-data">
+<input type="hidden" name="kode_gk">
+<input type="hidden" name="keterangan">
+<input type="hidden" name="ordertype_nya">
+<input type="hidden" name="ord_type">
+<center>
+      <table   width="50%" >
+        <tr>
+        <td colspan="2" align=center >{Pilihan_Item}</td>
+        </tr>
+
+        <tr>
+          <td>Code</td>
+          <td>: <input type=text name=kode_brg_asli  onKeyUp="this.value = this.value.toUpperCase();" onBlur="if(frm_input.kode_brg_asli.value!='')NewWindow('?mod=pharmacy_depot_item&cmd=popup_select_item&{SID}&auto=t&keyw='+kode_brg_asli.value+'&keyw_sta='+frm_main.ord_type.value, 'select_item', 680, 550, 'yes');frm_input.btninp.disabled=true;"> &nbsp; <input type=button value=" ... " class=buttons onClick="NewWindow('?mod=pharmacy_depot_item&cmd=popup_select_item&{SID}&keyw='+kode_brg_asli.value+'&keyw_sta='+frm_main.ord_type.value, 'select_item', 680, 550, 'yes')">
+          <input type="hidden" name="kode_brg"/></td>
+        </tr>
+        <tr>
+          <td>Qty</td>
+          <td>: <input type=text name=qty > </td>
+        </tr>
+        <tr>
+          <td>UOM</td>
+          <td>: {CBSAT} </td>
+        </tr>
+        <tr>
+          <td colspan=2 align=center>
+          <input type=hidden name=inp class=buttons value="{INSERT}">
+          <input type="button" name="btninp"  value="{INSERT}" onclick="check_input(frm_input);" disabled /></td>
+        </tr>
+      </table>
+</form>
+    </td>
+  </tr>
+
+</table>
+
+<!-- end add_md_ordersetting.html -->

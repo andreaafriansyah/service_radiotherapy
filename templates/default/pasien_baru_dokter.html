@@ -1,0 +1,68 @@
+<script type="text/javascript">
+function popup(val) {
+	window.location.replace('?mod=report_per_day_keu_nh&cmd=pasien_baru_dokter&m={m}&y={y}&is_excel=1');
+}
+</script>
+<div class="general-container">
+  <form action="?mod=report_top&cmd=daily_report{sid}" method="get" name="flt" id="flt" class="forms">
+    <header>Laporan Jumlah Pasien Baru Per Dokter</header>
+    <input type="hidden" name="mod" value="report_per_day_keu">
+    <input type="hidden" name="cmd" value="pasien_baru_dokter">
+    <div class="padding-10 form-bg">
+     <fieldset class="fth">
+        <div id="datesel">
+          <label class="float-fix">{{Bulan}}</label>
+          <select name="m" id="m">{cbm}</select>
+        </div>
+      </fieldset>
+			<fieldset class="fth">
+        <div id="datesel">
+          <label class="float-fix">{{Tahun}}</label>
+          <select name="y" id="y">{cby}</select>
+        </div>
+      </fieldset>
+    </div>
+    <footer>
+      <input class="btn btn-default" value="XLS" onclick="popup('xls');" type="button">
+      <input class="btn btn-primary" value="Tampil" onclick="popup('view');" type="submit">
+    </footer>
+  </form>
+  <table width="100%" class="typ1 strp">
+    <thead>
+    <tr>
+      <th rowspan="2">{{No}}</th>
+      <th rowspan="2">{{Deskripsi}}</th>
+      <th colspan="{colspan}" align="center" style="text-align:center !important">{{Tanggal}}</th>
+      <th rowspan="2" style="text-align:center !important">Total</th>
+    </tr>
+    <tr>
+      <!-- BEGIN DYNAMIC BLOCK: head_d -->
+      <th style="text-align:center !important">{d}</th>
+      <!-- END DYNAMIC BLOCK: head_d -->
+
+   </tr>
+    </thead>
+    <tbody>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr>
+      <td>{vno}</td>
+      <td>{vpelayanan}</td>
+      <!-- BEGIN DYNAMIC BLOCK: row_d -->
+      <td style="text-align:center !important">{vd}</td>
+      <!-- END DYNAMIC BLOCK: row_d -->
+      <td style="text-align:center !important"><b>{vd_subtotal}</b></td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+    </tbody>
+    <tfoot>
+      <tr>
+        <td colspan="2">{{Jumlah Kunjungan}}</td>
+        <!-- BEGIN DYNAMIC BLOCK: foot_d -->
+        <td style="text-align:center !important"><b>{fd}</b></td>
+        <!-- END DYNAMIC BLOCK: foot_d -->
+        <td style="text-align:center !important"><b>{fd_total}</b></td>
+      </tr>
+    </tfoot>
+  </table>
+</div>
+<!-- e: vk_daily_report.html -->

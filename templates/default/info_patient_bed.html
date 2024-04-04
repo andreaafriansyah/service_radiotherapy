@@ -1,0 +1,32 @@
+<table width="100%" class="typ1 strp">
+  <tbody>
+    <tr>
+      <td align="center" rowspan="7" width="10%"><img src="photo/{photo}" style="width:100px;height:100px;"></td>
+      <td>{nama}</td>                      
+    </tr>
+    <tr>
+    	<td>{nomrn}</td>
+    </tr>
+    <tr>
+    	<td>{doctor}</td>
+    </tr>
+    <tr>
+    	<td>{reg_date}</td>
+    </tr>
+    <tr>
+    	<td>{jam_masuk}</td>
+    </tr>
+    <tr>
+    	<td>{ttp}</td>
+    </tr>
+    <tr>
+    	<td style="vertical-align: top;">{diag}</td>
+    </tr>
+    <tr>
+      <td colspan=2 align="center"><center><label style="display:block;text-align:center;font-weight:bold;">Kartu Identitas <br> {file_ktp}</label></center></td>
+    </tr>
+    <tr>
+      <td colspan="2"><center><input class="btn btn-primary" type="button" value="Detail" onClick="window.opener.viewDetail('{pid}', '{regpid}','{no_reg}'); window.close();"></center></td>
+    </tr>
+  </tbody>
+</table>

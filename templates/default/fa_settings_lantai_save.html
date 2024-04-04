@@ -1,0 +1,43 @@
+<!-- start fa_settings_lantai_save.html -->
+<script type="text/javascript">
+
+function prosesSimpan() {
+    
+    if(document.getElementById('nama_lantai').value=='') {
+        alert('Nama Lantai belum diisi !');
+        document.getElementById('nama_lantai').focus();
+        return false;
+    }
+    
+    if(confirm('Pastikan data-data telah diisi dengan benar. Lanjutkan proses ?')) {
+        document.getElementById('frm_input').action='?mod=fixed_asset&cmd=act_lantai_fixed_asset&lfaid={lfaid}';
+        document.getElementById('frm_input').submit();
+    }
+    else
+        return false
+
+}
+</script>
+<div class="general-container">
+
+    <form method="post" action="?mod=fixed_asset&cmd=fa_settings_lantai_add" id="frm_input" name="frm_input" class="forms" style="width: 100%">
+        <header>{TITLE}</header>
+        <input type="hidden" name="mode" id="mode" value="{VMODE}" />
+        <div class="padding-10 form-bg">
+            <fieldset class="fth">
+                <div>
+                    <label>{{Nama Lantai}}</label>
+                    <input type="text" id="nama_lantai" name="nama_lantai" value="{VNAMA_LANTAI}" style="width: 100%"><br>
+                    <input class="btn btn-primary" type="button" value="Save" onclick="prosesSimpan();" />
+                    <input class="btn btn-default" type="button" value="Back" onclick="window.location.replace('?mod=fixed_asset&cmd=fa_settings_lantai');" />
+                </div>
+            </fieldset>
+            
+        </div>
+        <footer style="float: left;">
+        </footer>
+    </form>
+
+</div>
+
+<!-- end fa_settings_lantai_save.html -->

@@ -1,0 +1,195 @@
+<!-- start patient_form_admit_inap -->
+<script>
+var alm_lr;
+
+	function disable1()
+	{
+		document.frm.clname.disabled=true;
+		document.frm.bed_nr.disabled=true;
+		document.frm.room_nr.disabled=true;
+		
+		if(document.frm.rujukan[0].checked == true)
+		{
+			document.frm.rujuk_id.disabled = false;
+			document.frm.id_luar.disabled =true;
+  		alm_luar.innerHTML = "";
+		}
+		if(document.frm.rujukan[1].checked == true)
+		{
+			document.frm.rujuk_id.disabled = true;
+			document.frm.id_luar.disabled =false;
+			alm_luar.innerHTML = alm_lr;
+		}
+		if(document.frm.rujukan[2].checked == true)
+		{
+			document.frm.rujuk_id.disabled = true;
+			document.frm.id_luar.disabled =true;
+			alm_luar.innerHTML = "";
+		}
+	}
+
+</script>
+<style>
+.text_disable {
+	background-color: #FFFFFF;
+	border: 1px solid #CCCCCC;
+	font-family: Verdana, Arial, Helvetica, sans-serif;
+	font-size: 10px;
+	font-weight: bold;
+	color: #000000; 
+}	
+</style>
+<body onload="disable1();">
+<table width="100%"   >
+  <tr> 
+    <td width="75%" align="left" > 
+{ERR_MSG}
+    <table width="100%"  align="left"  >
+
+        <form method="POST" enctype="multipart/form-data" action="?mod=patient_do_admit" name="frm" id="frm">
+		<input type="hidden" name="tipe" value="0">
+		<input type="hidden" name="pid" value="{PID}">
+		<input type="hidden" name="regpid" value="{REGPID}">
+		<input name="hrid" id="hrid" type="hidden" value="">
+		<input name="hbid" id="hbid" type="hidden" value="{HBID}">
+
+          <tr align="left"> 
+            <td colspan="4" bgcolor="#677E88"><font size="2"><img src="images/icon/patient1.gif" width="20"  align="absmiddle"></font> 
+              <font color="#FFFFFF">{REGISTRASI}</font></td>
+          </tr>
+          <tr> 
+            <td align="left" bgcolor="EAF6EC">{NOREG}</td>
+            <td width="75%" colspan="3" align="left" > <font color="#FF0000">{NOTYET}</font></td>
+          </tr>
+          <tr> 
+            <td align="left" bgcolor="EAF6EC">{TGLREG}</td>
+            <td colspan="3" align="left" >{VTGLREG}</td>
+          </tr>
+          <tr > 
+            <td colspan="4" align="left">&nbsp;</td>
+          </tr>
+          <tr> 
+            <td align="left" bgcolor="EAF6EC">{NORM}</td>
+            <td colspan="3" align="left" >{NOREKMED}</td>
+          </tr>
+          <tr> 
+            <td width="25%" align="left" bgcolor="EAF6EC">{NAMA_PASIEN} 
+            </td>
+            <td colspan="3" align="left" >{VNAMA_PASIEN}</td>
+          </tr>
+          <tr> 
+            <td align="left" bgcolor="EAF6EC">{NAMA_KELUARGA} </td>
+            <td colspan="3" align="left" >{VNAMA_KELUARGA}</td>
+          </tr>
+          <tr> 
+            <td align="left" bgcolor="EAF6EC">{BIRTH} </td>
+            <td colspan="3" align="left" >{VBIRTH}</td>
+          </tr>
+          <tr> 
+            <td height="17" align="left" bgcolor="EAF6EC">{JK} </td>
+            <td colspan="3" align="left" >{VJK} </td>
+          </tr>
+          <tr> 
+            <td height="17" align="left" bgcolor="EAF6EC">{ALAMAT_RUMAH} </td>
+            <td colspan="3" align="left" >{VALAMAT_RUMAH}</td>
+          </tr>
+          <tr> 
+            <td colspan="4" align="left" >&nbsp;</td>
+          </tr>
+          <tr> 
+            <td align="left" bgcolor="EAF6EC">{DOCTOR}</td>
+            <td colspan="3" align="left" >
+            {SELECT_DOCTOR}
+            </td>
+          </tr>
+
+          <tr> 
+            <td align="left" bgcolor="EAF6EC">{KELAS}</td>
+            <td colspan="3" align="left" >
+				<input name="clname" id="clname" type="text" class="text_disable" size="30" value="{CLNAME}">
+            {SELECT_KELAS}
+              &nbsp;&nbsp;<img src="images/icon/ward.gif" width="16" align="absmiddle"> 
+              <a href="" onClick="NewWindow('?mod=hotelservice_view&{SID}','kamar','800','300','yes');return false;">{LIHAT_KETERSEDIAAN_KAMAR_RAWAT}</a></td>
+          </tr>
+          <tr>
+            <td align="left" bgcolor="EAF6EC">{KAMAR_/_RUANG}</td>
+            <td colspan="3" align="left" ><input name="room_nr" id="room_nr" type="text" class="text_disable" size="30" value="{VROOM_NR}"></td>
+          </tr>
+          <tr> 
+            <td align="left" bgcolor="EAF6EC">{NO._TEMPAT_TIDUR}</td>
+            <td colspan="3" align="left" ><p> 
+							<input name="bed_nr" id="bed_nr" type="text" class="text_disable" size="30" value="{VBED_NR}">
+              </p></td>
+          </tr>
+          <!-- <tr> 
+            <td align="left" bgcolor="EAF6EC">{DIAGNOSA_AWAL}</td>
+            <td colspan="3" align="left" > <textarea name="diag" cols="40" rows="4" >{VDIAG}</textarea></td>
+          </tr> -->
+          <tr> 
+            <td align="left" bgcolor="EAF6EC"> {DIRUJUK_OLEH}</td>
+            <td colspan="3" align="left" >
+                <input type="radio" name="rujukan" value="1" {VRUJUK_DALAM} onClick="return disable1();">
+                &nbsp;Dalam Brawijaya&nbsp;{DLIST}<br>
+                <input type="radio" name="rujukan" value="2" {VRUJUK_LUAR} onClick="return disable1();">
+                &nbsp;Luar Brawijaya&nbsp;&nbsp;&nbsp;
+                <!-- <input name="rujuk" type="text"  size="35" value="{VRUJUK}"> -->{VRJK_LUAR}<br>
+								<div id="alm_luar" name="alm_luar"> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Nama & Alamat &nbsp;&nbsp;&nbsp;&nbsp;<br>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<input name="nama_luar" type="text"  size="40" value="{VNAMA_LUAR}"><br>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<textarea name="alm_luar" id="alm_luar" cols="40" rows="4" >{VALM_LUAR}</textarea></div>
+                <input type="radio" name="rujukan" value="3" {VRUJUK_SENDIRI} onClick="return disable1();">
+              &nbsp;Keinginan Sendiri 
+            </td>
+          </tr>
+          <!-- <tr> 
+            <td align="left" bgcolor="EAF6EC">{TERAPI}&nbsp;&nbsp;</td>
+            <td colspan="3" align="left" ><textarea name="terapi" cols="40" rows="4" >{VTERAPI}</textarea></td>
+          </tr> -->
+          <tr> 
+            <td align="left" bgcolor="EAF6EC">{CATATAN_RUJUKAN}</td>
+            <td colspan="3" align="left" ><textarea name="catatan" id="catatan" cols="40" rows="4" >{VNOTE}</textarea></td>
+          </tr>
+          <tr> 
+            <td align="left" bgcolor="EAF6EC">{TIPE_PEMBAYARAN}</td>
+            <td colspan="3" align="left" ><input type="radio" name="pay" value="1" {VPAYA}>
+{ASURANSI} 
+              <input type="radio" name="pay" value="2" {VPAYP}>
+{PERUSAHAAN} 
+              <input type="radio" name="pay" value="3" {VPAYB}>
+{BAYAR_CASH}</td>
+          </tr>
+<!--          
+          <tr> 
+            <td align="left" bgcolor="EAF6EC">{PERUSAHAAN_/_ASURANSI}</td>
+            <td colspan="3" align="left" ><input name="asuransi" type="text"  size="30" value="{VASURANSI}"></td>
+          </tr>
+-->
+<!--
+          <tr> 
+            <td align="left" bgcolor="EAF6EC">{PETUGAS_REGISTRASI}</td>
+            <td colspan="3" align="left" > <input name="regby" type="text"  value="Admin" size="30"></td>
+          </tr>
+-->
+          <tr align="center"> 
+            <td colspan="4" ><br> <input name="save" type="submit"  value="{SAVE}"> 
+              &nbsp;&nbsp;&nbsp; <input name="batal" type="button"  value="{BATAL}" onClick="history.go(-1)"> 
+            </td>
+          </tr>
+        </form>
+      </table></td>
+    <td width="25%" align="right"> 
+    
+{MED_MENU}
+
+      <br>
+   {ADMIT}   
+
+
+    </td>
+  </tr>
+  <SCRIPT LANGUAGE="JavaScript">
+	alm_lr = alm_luar.innerHTML;
+	alm_luar.innerHTML = "";
+  </SCRIPT>
+</table>
+</body>
+<!-- end patient_form_admit_inap -->

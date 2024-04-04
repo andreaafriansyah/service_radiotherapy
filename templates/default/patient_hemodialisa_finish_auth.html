@@ -1,0 +1,44 @@
+<!-- start patient_hemodialisa_finish_auth --> 
+<script language="javascript">
+function select_ubah()
+{
+  return true;
+}
+
+</script>
+<div class="popwrap">
+
+	<div class="popheader clear">
+		<form action="?mod=hemodialisa_nomenu&cmd=act_finish&pid={PID}&regpid={REGPID}&jmid={JMID}&unfinish={UNFINISH}" method="post" enctype="multipart/form-data" name="frmq" id="frmq" class="forms clear">
+			<header>{TITLE}</header>
+			<div class="padding-10 form-bg">
+				<div class="messages" {SHOWMSG}>{ALERTMSG}{ERRMSG}</div>
+				<fieldset style="margin-bottom:0.5rem;">
+					<div>
+						<label>{ENTER}</label>
+						<input type="password"  name="pass" >
+					</div>
+				</fieldset>
+				
+				<table width="100%" style="display:{VDISUNIFINISH};">
+					<tr style="display:{DISP_REA}">
+					  <td >{REASON}</td>
+					  <td >{VREASON} </td>
+				  </tr>
+					<tr style="display:{DISP_REA}"> 
+						<td colspan="2" >Note: Reason only for Hemodialisa discharge </td>
+					</tr>
+				</table>
+			</div>
+
+			<footer>
+				<input type="hidden"  name="act_ref" value="{VACT_REF}"> 
+				<input type="hidden" name="special_id" value="{VSPECIAL_ID}">
+				<input class="btn btn-default" type="button"  name="doclose" value="{CLOSE}" onClick="window.close();return false;">
+				<input class="btn btn-primary" type="submit"  name="dologin" value="{LOGIN}">
+			</footer>
+		</form>
+	</div>
+
+</div>
+<!-- end patient_discharge_auth -->

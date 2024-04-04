@@ -1,0 +1,205 @@
+<!-- start promo_detail_add.html -->
+
+<script src="assets/jquery_select2/select2.full.min.js"></script>
+<link rel="stylesheet" href="assets/jquery_select2/select2.css">
+
+<script>
+
+function check_form()
+{
+	var bphid 				= $("#bphid");
+	
+	var rule_type			= $('input[name=rule_type]');
+	
+	var price_from			= $('input[name=price_from]');
+	var price_to			= $('input[name=price_to]');
+	var discount_percent	= $('input[name=discount_percent]');
+	var discount_amount		= $('input[name=discount_amount]');
+		
+	if(bphid.val()=='')
+	{
+		alert('Harap memilih Group Billing.');
+		return false;
+	}
+	
+	if(rule_type.val() == 2)
+	{
+		if(price_from.val()=='' && price_to.val()=='')
+		{
+			alert('Harap mengisi Harga Dari dan/atau Harga Sampai');
+			return false;
+		}
+		
+		if(price_from.val() == price_to.val())
+		{
+			alert('Harga Dari dan Harga Sampai tidak boleh memiliki nilai yang sama.');
+			return false;
+		}
+	}
+	
+	if(rule_type.val() == 3)
+	{
+		if(bphid.val() == 3 || bphid.val() == 14) // khusus untuk tindakan dan persalinan harap pilih department
+		{
+			var did = $("#did");
+			
+			if(did.val()=='')
+			{
+				alert('Harap memilih Department.');
+				return false;
+			}
+		}
+		
+		var base_id = $("#base_id");
+		
+		if(base_id.val()=='')
+		{
+			alert('Harap memilih detail billing.');
+			return false;
+		}
+	}
+	
+	if(discount_percent.val() == '' && discount_amount.val() == '')
+	{
+		alert('Harap mengisi nilai Diskon (%) atau Diskon (Rp.).');
+		return false;
+	}
+	 
+	return true;
+}
+
+function get_detail(mybphid, mydid, mybase_id)
+{
+	var rule_type			= $('input[name=rule_type]');
+		
+	document.getElementById('department').innerHTML = '';
+	document.getElementById('detailbilling').innerHTML = '';
+	
+	// kalau tipe range ngga usah cari detail
+	if(rule_type.val() == 2)
+	{
+		return false;
+	}
+	
+	// kalau tipe detail
+	if(rule_type.val() == 3)
+	{	
+		// untuk tindakan dan persalinan munculkan departementnya
+		if(mybphid==3 || mybphid == 14)
+		{
+			get_department(mybphid, mydid);
+		}
+		else
+		{
+			get_list_item(mybphid, mydid, mybase_id);
+		}
+	}
+}
+
+function get_department(mybphid, mydid)
+{		
+	$.post('?mod=promo_tarif_popup&cmd=get_department',{bphid:mybphid, did:mydid},
+		function(data) 
+		{
+			var hasil = $.evalJSON(data);
+			document.getElementById('department').innerHTML = hasil;
+			$('#did').select2();
+		}
+	);
+}
+
+function get_list_item(mybphid, mydid, mybase_id)
+{
+	if(mybphid==3 || mybphid == 14)
+	{
+		if(mydid=='') // kalau tidak memilih did
+		{
+			document.getElementById('detailbilling').innerHTML = '';
+			return false;
+		}
+	}
+	
+	$.post('?mod=promo_tarif_popup&cmd=get_detail_billing',{bphid:mybphid, did:mydid, base_id:mybase_id},
+		function(data) 
+		{
+			var hasil = $.evalJSON(data);
+			document.getElementById('detailbilling').innerHTML = hasil;
+			$('#base_id').select2();
+		}
+	);
+}
+
+function set_value(mytipe)
+{
+	var discount_percent 	= $('input[name=discount_percent]');
+	var discount_amount 	= $('input[name=discount_amount]');
+	
+	if(mytipe=='setpersen')
+		discount_amount.val('');
+		
+	if(mytipe=='setamount')
+		discount_percent.val('');
+}
+
+</script>
+
+
+<div class="general-container">
+<form action="?mod=promo_tarif_popup&cmd=promo_detail_act&prid={PRID}&plid={PLID}&{SID}" name="frm" method="post" class="forms" onSubmit="return check_form();">
+
+<header>{TITLE}</header>
+
+<input type="hidden" name="rule_type" id="rule_type" class="rule_type" value="{RULETYPE}" /> 
+
+<table width="100%" class="typ1 strp">
+    <tr>
+        <td class="label">{{Group Billing}}</td>
+        <td>{CMBHEADER}</td>
+    </tr>
+    <tr style="display:{DISPDETAIL}">
+        <td class="label">{{Detail Billing}}</td>
+        <td><div id="department"></div>
+        	<div id="detailbilling"></div></td>
+    </tr>
+    <tr style="display:{DISPRANGE}">
+        <td class="label">{{Harga Dari}} (Rp.)</td>
+        <td><input type="text" name="price_from" id="price_from" class="price_from" value="{price_from}" /></td>
+    </tr>
+    <tr style="display:{DISPRANGE}">
+        <td class="label">{{Harga Sampai}} (Rp.)</td>
+        <td><input type="text" name="price_to" id="price_to" class="price_to" value="{price_to}" /></td>
+    </tr>
+    <tr>
+        <td class="label">{{Tipe Diskon}}</td>
+        <td>{DISCTYPE}</td>
+    </tr>    
+    <tr>
+        <td class="label">{{Diskon}} (%)</td>
+        <td><input id="discount_percent" name="discount_percent" type="text" value="{discount_percent}" style="width:100%" onchange="set_value('setpersen');" /></td>
+    </tr>   
+    <tr>
+        <td class="label">{{Diskon}} (Rp.)</td>
+        <td><input id="discount_amount" name="discount_amount" type="text" value="{discount_amount}" style="width:100%" onchange="set_value('setamount');" /></td>
+    </tr>       
+    <tr>
+        <td class="label">{{Notes}}</td>
+        <td><textarea name="notes" rows="5">{NOTES}</textarea></td>
+    </tr>       
+</table>
+<footer>
+<input type="button" name="batal" value="{{Batal}}" onClick="window.close();" class="btn btn-default">
+<input type="submit" name="simpan" value="{{Simpan}}" class="btn btn-primary" >
+</footer>
+
+</form>
+</div>
+
+<script>
+	(function(){
+		$('#bphid').select2();  // id combonya
+		
+		{scriptload}
+	}());		
+</script>
+
+<!-- END promo_detail_add.html -->

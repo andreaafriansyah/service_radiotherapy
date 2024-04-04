@@ -1,0 +1,42 @@
+ <!-- start batal_verifikasi_pasien_perjanjian.html -->
+<link href="images/print.css" rel="stylesheet" type="text/css">
+
+<div class="general-container">
+  <form name="login_pass" method="post" action="?mod=perjanjian_cmd_noheader&cmd=do_verif_penjamin&act=reject&peid={VPEID}&is_inpatient={is_inpatient}&{SID}">
+    <header>{TITLE}</header>
+    <div class="padding-10 form-bg">
+     <table width="100%" class="typ1 strp">
+                <thead>
+                        <tr>
+                                <th width="100%" style="text-align: center;">Alasan Reject</th>
+                        </tr>
+                </thead>
+                <tbody>
+                        <tr>
+                                <td align="left">
+                                  <input type="radio" name="alasan_tidak_diverifikasi" value="1"> Data Pribadi tidak sesuai dgn Data Penjamin <br>
+                                  <input type="radio" name="alasan_tidak_diverifikasi" value="2"> Data ditolak oleh Asuransi <br>
+                                  <input type="radio" name="alasan_tidak_diverifikasi" value="3"> Data Tidak Lengkap <br>
+                                  <input type="radio" name="alasan_tidak_diverifikasi" value="4"> Lainnya
+                                </td>
+                        </tr>
+                </tbody>
+            <tfoot>
+                <tr>
+                        <td colspan="10" style="text-align: right;"> <input type="submit" class="btn btn-primary font-xs"  name="add" value="{SUBMIT}">
+  <input type="button" name="cancel" class="btn font-xs" value="Tutup" onclick="window.close();"></td>
+                </tr>
+            </tfoot>
+        </table>
+         
+    </div>
+    <footer>
+     
+    </footer>
+  </form>
+</div>
+
+
+ 
+</form>
+<!-- end batal_verifikasi_pasien_perjanjian.html -->

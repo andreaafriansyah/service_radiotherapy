@@ -1,0 +1,40 @@
+<!-- start payroll_geograpical.html -->
+<script language="JavaScript">
+function editlocation(){
+	NewWindow("?mod=payroll_location_popup&cmd=edit_delete_location&lid={LID}&code={VCODE}&desc={VDESC}&amount={VAMOUNT}",'', 400, 300);
+} 
+</script>
+<h1>Setup Location</h1>
+<div class="listing">
+<table width="100%">
+    <tr> 
+        <th width="7%">{CODE}</th>
+        <th width="65%">{DESC}</th>
+        <th width="10%">{PROSENTASI}</th>
+        <th width="9%">{PEMBAGI}</th>
+        <th width="9%">Function</th>
+    </tr>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <form method="post" action="?mod=payroll_location_popup&cmd=edit_delete_location&lid={LID}&code={VCODE}&desc={VDESC}&amount={VAMOUNT}">
+    <tr> 
+        <td align="center">{VCODE}</td>
+        <td>{VDESC}</td>
+        <td align="center">{VAMOUNT}</td>
+        <td align="center">{VPEMBAGI}</td>
+        <td nowrap="nowrap"> <input type="button" name="Button2" value="Edit " onclick="NewWindow('?mod=payroll_location_popup&cmd=edit_delete_location&Submit=E&lid={LID}&code={VCODE}&desc={VDESC}&amount={VAMOUNT}&pembagi={VPEMBAGI}','','400','200');">
+          <input type="button" name="Submit2" value="Delete" onClick="if(window.confirm('Delete Record {VCODE}?'))
+        {document.location='?mod=payroll_location&cmd=edit_delete_location&Submit=D&lid={LID}';}"> 
+        </td>
+    </tr>
+    </form>
+    <!-- END DYNAMIC BLOCK: row -->
+    <tfoot>
+    <tr> 
+        <td colspan="5"><form name="form1" method="post" action="NewWindow('?mod=payroll_location_popup&cmd=add_location','','400','200','yes');" class="neutralize">
+          <input name="Button2" type="button" onClick="NewWindow('?mod=payroll_location_popup&amp;cmd=add_location','','400','200');" value="Add">
+        </form></td>
+    </tr>
+    </tfoot>
+</table>
+</div>
+<!-- end payroll_geograpical.html -->

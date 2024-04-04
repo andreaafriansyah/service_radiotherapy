@@ -1,0 +1,37 @@
+<!-- start eclaim_setup_add_coder.html -->
+<style type="text/css">
+    #form {
+        width: 50%;
+        margin: auto;
+    }
+</style>
+<div class="general-container">
+    <form id="form" class="forms" action="index.php?mod=eklaim&cmd=add_edit_coder_act" method="POST">
+        <input type="hidden" value="{ECCID}" name="eccid" />
+        <header>Add Edit Coder</header>
+        <div class="form-bg padding-10">
+            <fieldset>
+                <div>
+                    <label class="float-fix">Coder</label>
+                    <p>{CODER}</p>
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label class="float-fix">NIK</label>
+                    <input name="nik" type="text" value="{NIK}" />
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label class="float-fix">Status</label>
+                    <input name="status" type="checkbox" value="1" {CH}/>
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <input class="btn btn-primary" type="submit" value="Simpan" />
+        </footer>
+    </form>
+</div>
+<!-- end eclaim_setup_add_coder.html -->

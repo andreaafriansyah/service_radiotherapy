@@ -1,0 +1,36 @@
+<!-- start new_pl_printable_cc.html -->
+<div class="print_function">
+  <input type="button" value="Print" onclick="window.print('')" />
+  <input type="button" value="Export To Excel" onclick="window.location.replace('print_no_style.php?mod=accounting_report_print&cmd=show_report&reptype=income_statement_cc&ryear={RYEAR}&rmonth={RMONTH}&gpid={GPID}&coaid=&coaid2=&tbtype=group&xls=yes&{SID}')" />
+    <input type="button" value="Close Window" onclick="window.close()" />
+</div>
+
+<div class="print">
+<h1>
+	Profit And Loss By Cost Center
+	<span>Per : {VPERIOD}</span>
+</h1>
+
+<table width="100%" class="bordered">
+    <thead>
+      <tr>
+        <th>Description</th>
+        <th width="10%">{WHAT}</th>
+		<th width="10%">{VBLN_PREV}</th>
+        <th width="10%">{VBLN}</th>
+      </tr>
+    </thead>
+    <tbody>
+      <!-- BEGIN DYNAMIC BLOCK: row --> 
+      <tr>
+        <td>{VCOA}</td>
+        <td align="right">{STHN}{ADD}</td>
+        <td align="right">{SBLN_PREV}</td>
+        <td align="right">{SBLN}{ADD}</td>
+        </tr>
+      <!-- END DYNAMIC BLOCK: row -->
+    </tbody>
+</table>
+
+</div>
+<!-- end new_pl_printable_cc.html -->

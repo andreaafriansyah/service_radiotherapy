@@ -1,0 +1,91 @@
+<!-- start operasi_tipe_penggunaan_edit.html --> 
+<div class="general-container">
+
+	<form action="?mod=operasi_jenis&cmd=operasi_type_penggunaan_act&act={VACT}&utid={UTID}&{SID}" method="post" class="forms">
+		<header>{TITLE}</header>
+		<div class="padding-10 form-bg">
+			<fieldset>
+				<div>
+					<label>{TIPEOR}</label>
+					<input name="utname" type="text" value="{UTNAME}" />
+				</div>
+			</fieldset>
+			<fieldset class="sxt">
+				<div>
+					<label>{Operator}</label>
+					<span class="float prepend text" style="padding: 4px;"><input type="checkbox" name="use_operator" id="use_operator" {CHKOP} /></span> 
+					<input class="float" style="width: 55%;" name="persentase_operator" id="persentase_operator" type="text" value="{vpersen_operator}" size="3" maxlength="3" />
+					<span class="float append text">%</span>
+				</div>
+			</fieldset>
+			<fieldset class="sxt">
+				<div>
+					<label>{Anas}</label>
+					<span class="float prepend text" style="padding: 4px;"><input type="checkbox" name="use_anastesi" id="use_anastesi" {CHKANAS} /></span> 
+					<input class="float" style="width: 55%;" name="persentase_anastesi" id="persentase_anastesi" type="text" value="{vpersen_anastesi}" size="3" maxlength="3" /> 
+					<span class="float append text">%</span>
+				</div>
+			</fieldset>
+			<fieldset class="sxt">
+				<div>
+					<label>{Res}</label>
+					<span class="float prepend text" style="padding: 4px;"><input type="checkbox" name="use_resusitator" id="use_resusitator" {CHKRES} /></span> 
+					<input class="float" style="width: 55%;" name="persentase_resusitator" id="persentase_resusitator" type="text" value="{vpersen_resusitator}" size="3" maxlength="3" /> 
+					<span class="float append text">%</span>
+				</div>
+			</fieldset>
+			<fieldset class="sxt">
+				<div>
+					<label>{Tambahan}</label>
+					<span class="float prepend text" style="padding: 4px;"><input type="checkbox" name="use_tambahan" id="use_tambahan" {CHKTAMBAHAN} /></span> 
+					<input class="float" style="width: 55%;" name="persentase_tambahan" id="persentase_tambahan" type="text" value="{vpersen_tambahan}" size="3" maxlength="3" /> 
+					<span class="float append text">%</span>
+				</div>
+			</fieldset>
+			<fieldset class="sxt">
+				<div>
+					<label>{Alat}</label>
+					<span class="float prepend text" style="padding: 4px;"><input type="checkbox" name="use_alat" id="use_alat" {CHKALAT} /></span> 
+					<input class="float" style="width: 50%;" name="persentase_alat" id="persentase_alat" type="text" value="{vpersen_alat}" size="3" m5xlength="3" /> 
+					<span class="float append text">%</span>
+				</div>
+			</fieldset>
+			<fieldset class="sxt">
+				<div>
+					<label>{Ruangan}</label>
+					<span class="float prepend text" style="padding: 4px;"><input type="checkbox" name="use_ruangan" id="use_ruangan" {CHKRUANG} /></span> 
+					<input class="float" style="width: 55%;" name="persentase_ruangan" id="persentase_ruangan" type="text" value="{vpersen_ruangan}" size="3" maxlength="3" /> 
+					<span class="float append text">%</span>
+				</div>
+			</fieldset>
+		</div>
+		<footer>
+			<div class="left">
+				<input class="btn btn-default" name="tutup" type="button" value="{BATAL}" onClick="window.location.replace('?mod=operasi_jenis&cmd=operasi_type_penggunaan&{SID}');" />
+			</div>
+			<input class="btn btn-primary" name="submit" type="submit" value="{SIMPAN}" />
+		</footer>
+	</form>
+
+</div>
+<script type="text/javascript">
+
+(function(){
+    
+    $("input[type='checkbox']").click(function(){
+        
+        if(this.id == 'use_operator' && !this.checked) $('#persentase_operator').val('0');
+        
+        if(this.id == 'use_anastesi' && !this.checked) $('#persentase_anastesi').val('0');
+        
+        if(this.id == 'use_resusitator' && !this.checked) $('#persentase_resusitator').val('0');
+        
+        if(this.id == 'use_tambahan' && !this.checked) $('#persentase_tambahan').val('0');
+        
+        if(this.id == 'use_alat' && !this.checked) $('#persentase_alat').val('0');
+        
+        if(this.id == 'use_ruangan' && !this.checked) $('#persentase_ruangan').val('0');
+    });
+})();
+</script>
+<!-- end operasi_tipe_penggunaan_edit.html -->

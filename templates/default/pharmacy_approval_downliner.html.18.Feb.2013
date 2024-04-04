@@ -1,0 +1,46 @@
+<!-- start pharmacy_approval_downliner -->
+<div class="listing">
+<table width="100%">
+  <thead>
+    <tr>
+      <th width="3%" >No</th>
+      <th width="5%">PR #</th>
+      <th width="19%">Room</th>
+      <th width="12%">Requested Date </th>
+      <th width="31%">Description</th>
+      <!--th width="5%">S{5}</th>
+      <th width="5%">M{6}</th-->
+      <th width="5%">PM</th>
+      <th width="5%">FM</th>
+      <th width="6%">CEO</th>
+      <th width="14%">ACTION</th>
+    </tr>
+  </thead>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+    <td>{VNO}</td>
+    <td align="center">{VNOPR}</td>
+    <td align="left">{VROOM}</td>
+    <td align="center">{VREQDATE}</td>
+    <td>{VDESC}</td>
+    <!--td align="center">{VSF}</td>
+    <td align="center">{VMF}</td-->
+    <td align="center">{VPM}</td>
+    <td align="center">{VFM}</td>
+    <td align="center">{VCEO}</td>
+    <td >&nbsp;{VDETAIL}&nbsp;{VCONF}&nbsp;</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  <tfoot>
+    <tr>
+      <td colspan="12">{PREVNEXT}</td>
+    </tr>
+  </tfoot>
+</table>
+</div>
+<script type="text/javascript">
+	if(typeof tableScroll == 'function'){tableScroll('scrolled2');}
+</script>
+<!-- end pharmacy_approval_downliner -->
+
+

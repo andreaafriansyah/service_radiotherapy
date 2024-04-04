@@ -1,0 +1,105 @@
+<!-- start farmasi_list_retur_potong_utang -->
+
+<div class="general-container">
+
+
+    <!-- BEGIN DYNAMIC BLOCK: xlshide -->
+    <form action="" method="GET" id="frm1" name="frm1" class="forms">
+        <input type="hidden" name="mod" value="farmasi_retur_supplier">
+        <input type="hidden" name="cmd" value="retur_potong_utang">
+        <input type="hidden" name="xls" value="">
+        <header>{TITLE}</header>
+        <div class="padding-10 form-bg">
+            
+            <fieldset class="fth">
+                <div>
+                    <label class="float-fix">{tanggal}</label>
+                    <input class="float" style="width: 30%" type=text name="tgl1" id="tgl1" size=11 maxlength=10 value="{tgl1}">
+                    <span class="float fas fa-calendar append" onClick="return showCalendar('tgl1', 'dd-mm-y')" style="margin-right: 10px;"></span> 
+                    <input class="float" style="width: 30%" type=text name="tgl2" id="tgl2" size=11 maxlength=10 value="{tgl2}">
+                    <span class="float fas fa-calendar append" onClick="return showCalendar('tgl2', 'dd-mm-y')"></span> 
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{Supplier}</label>
+                    {COMBOSUPP}
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{barang}</label>
+                    <input type=text name=brg value="{brg}">
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{nama_user}</label>
+                    <input type=text name=pemesan value="{pemesan}">
+                </div>
+            </fieldset>
+
+        </div>
+
+        <footer>
+            <input class="btn btn-default" type=button value=" &nbsp; x l s &nbsp; " onClick="frm1.xls.value='yes';frm1.submit();"> 
+            <input class="btn btn-default" type=button value=" &nbsp; N e w &nbsp; " {ONCLICK} >         
+            <input class="btn btn-primary" type=submit value="Search" name="search" onClick="frm1.xls.value='';">
+        </footer>
+
+    </form>
+    <!-- END DYNAMIC BLOCK: xlshide -->
+
+<table width="100%" class="typ1 strp">
+
+  <thead align="center"> 
+        <tr><th width="5%">{NO}</th>  
+      
+          <th width="10%">{TANGGAL}</th>
+        <th>{KODE}</th>
+      <th>{ITEM}</th>
+        <th width="5%">{JUMLAH}</th>
+        <th>{PENERIMA}</th>
+        <th>{PETUGAS}</th>   
+          <th width="5%">Print</th>
+        <th width="5%">{FUNGSI}</th>
+        <!--<th width="11%">Status</th>-->
+  </thead>
+  <tbody>
+<!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr align="center"> 
+    <td>{VNO}</td>         
+    <td nowrap="" align="center">{VTANGGAL}</td>
+    <td>{VKODE}</td> 
+    <td nowrap="" align="left">&nbsp;{VSPB}</td>
+    <td nowrap="" align="left">&nbsp;{VJUMLAH}</td>
+    <td nowrap="">{VPENERIMA}</td>
+    <td>{VPETUGAS}</td>  
+    <td nowrap="" align="center">
+		<a id="print" href='' onclick="window.open('print.php?mod=farmasi_retur_supplier_no_menu&cmd=print_retur_potong_utang&gltid={GLTID}','Window1','menubar=no,,,toolbar=no');"><img border='0' title='Print' src='images/print.gif'></a>
+	</td>  
+    <td nowrap="">{VFUNGSI}</td>
+    <!--<td nowrap="" align="left">{VSTATUS}</td>-->
+  </tr>
+<!-- END DYNAMIC BLOCK: row -->
+</tbody>
+<tfoot>
+<tr><td colspan="9">{PREVNEXT}</td></tr>
+</tfoot>
+</table>
+
+</div>
+<script type="text/javascript">    
+    {ALERTS}
+    
+    $("a#del").click(function(event)
+    {
+        if (!confirm("Anda yakin ingin menghapus data ini??"))
+        {
+            event.preventDefault();
+        }        
+    });
+</script>    
+
+
+<!-- end farmasi_list_retur_potong_utang -->

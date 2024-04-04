@@ -1,0 +1,28 @@
+ <!-- start radiologi_harga_khusus -->
+<h1>{TITLE}</h1>
+<div class="listing">
+<table width="100%">
+  <tr> 
+    <th align="center" width="40%" >{NAMA_CLASS}</th>
+    <th align="center" width="30%" >{HARGA}</th>
+    <th width="30%" align="center" >{HARGA_P}</th>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr> 
+    <td width="40%" align="center">{VNAMA_CLASS}</td>
+    <td width="30%" align="center">{VHARGA}</td>
+    <td width="30%" align="center">{VHARGA_P}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  <tfoot>
+  <tr>
+  	<td colspan="3">&nbsp;</td>
+  </tr>
+  </tfoot>
+</table> 
+</div>
+<form name="addform" method="post" action="?mod=radiologi_harga_khusus_add&rsid={RSID}">
+ {ADD_BUTTON}&nbsp;&nbsp;<input type="button"  name="cancel" value="{Tutup} Window" onClick="window.close();" >&nbsp;&nbsp;<input type="button" name="Button"  value="{Tarif Askes}" onClick="NewWindow('?mod=harga_khusus_askes&cmd=radiologi_askes&rsid={RSID}','TarifAskes','550','550','yes');return false;">
+</form>
+<!-- <hr size="1"> -->
+<!-- end radiologi_harga_khusus -->

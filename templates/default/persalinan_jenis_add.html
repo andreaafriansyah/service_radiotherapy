@@ -1,0 +1,66 @@
+<!-- START: persalinan_jenis_add.html -->
+
+<script language="JavaScript">
+    function chkform_addform (frm)
+    {
+      	if (!checkBlank(frm.jenis)) return false;
+
+      	if (parseFloat(frm.doctor_share.value) > 100 || parseFloat(frm.doctor_share.value) < 0 || isNaN(frm.doctor_share.value))
+      	{
+      		alert("Sharing {Dokter} MAX 100% & MIN 0%");
+      		return false;
+      	}
+
+      	return true;
+    }
+</script>
+
+<center>{ERRORMSG}</center>
+
+<form name="addform" method="POST" action="?mod=persalinan_jenis_act&{SID}" class="forms" onSubmit="return chkform_addform(this)">
+    <input type="hidden" name="pjid" value="{VPJID}" />
+    <input type="hidden" name="action" value="{TAMBAH}" />
+
+    <header>
+        <div class="search-toggle"></div>
+
+        {TITLE_ADD}
+    </header>
+
+    <div class="form-bg padding-10">
+        <fieldset class="thd">
+            <div>
+                <label>{SUB_TDK}</label>
+                {VSUB}
+            </div>
+        </fieldset>
+
+        <fieldset class="thd">
+            <div>
+                <label>{CODE}</label>
+                <input type="text" name="kode" value="{VCODE}" maxlength="16" />
+            </div>
+        </fieldset>
+
+        <fieldset class="thd">
+            <div>
+                <label>{NAMA_PERSALINAN}</label>
+                <input type="text" name="jenis" value="{VJENIS}" />
+            </div>
+        </fieldset>
+
+        <!--fieldset>
+            <div>
+                <label>{SHARE}</label>
+                <input type="text" name="doctor_share" id="doctor_share" value="{VDOK_SHARE}" maxlength="6" />%
+            </div>
+        </fieldset-->
+    </div>
+
+    <footer>
+        <input class="btn btn-primary" type="submit" name="tambah" value="{TAMBAH}" />
+        <input class="btn btn-default" type="button" name="batal" value="{BATAL}" onClick="window.close()" />
+    </footer>
+</form>
+
+<!-- END: persalinan_jenis_add.html -->

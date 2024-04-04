@@ -1,0 +1,97 @@
+<!-- start report_outstand_bill_new.html -->
+
+<script language="JavaScript">
+
+function edit_notes(BARIS,NOTES){
+		
+	var tbl = document.getElementById("table");
+	var brs = tbl.rows[BARIS];
+	var cel=brs.cells[9];
+	var data=cel.innerHTML;
+	cel.innerHTML = NOTES;
+ 
+}
+</script>
+
+<!--
+<FORM METHOD=GET action="?" name="parameter_form">
+  <input type="hidden" name="mod" value="report_company_bill">
+  <input type="hidden" name="cmd" value="report_ar_aging">  
+  <table width="100%"  align="center"   >
+    <tr> 
+      <td colspan="2" ><img src="images/icon/tindakan.gif" width="27" height="17" align="absmiddle"> 
+        REPORT AR AGING</td>
+    </tr> -->
+    
+
+<table width="100%"  align="center"   >
+    <tr> 
+      <td width="65%" align="center">{RS NAME}<br />
+        {RS ADDRESS}, {RS CITY}<br />
+        {RS PHONE}<br />
+        <br />
+        DEBTOR AGING </td>
+    </tr>
+</table>
+
+<div >
+<table width="100%"    id="table">
+				<tr>
+      		<td width="5%"  rowspan="2">NO</td>
+      		<td width="5%"  rowspan="2">MRN</td>
+      		<td width="20%" align="center"  rowspan="2">PATIENT NAME</td>
+      		<td width="5%"  rowspan="2">BILL</td>
+      		<td width="5%"  rowspan="2">REGNO</td>
+      		<td width="5%"  rowspan="2">GUARANTOR</td>
+      		<td width="5%"  rowspan="2">REG.DATE</td>
+      		<td width="5%"  rowspan="2">CHECKOUT</td>
+      		<td width="5%"  rowspan="2">AGE</td>
+       		<td width="7%" align="center"  rowspan="2">BILL AMOUNT</td>
+      		<td width="10%" align="center"  rowspan="2">OUTSTANDING</td>
+      		<td colspan="3"width="22%" align="center"  >AGING OUTSTANDING</td>
+      	</tr>
+      	
+      		<tr>
+					<td align="center" valign="middle" >0-30</td>
+					<td align="center" valign="middle" >30-60</td>
+					<td align="center" valign="middle" >60-90</td>
+					<td align="center" valign="middle" >&gt=90</td>
+				</tr>
+
+     
+     	<!-- BEGIN DYNAMIC BLOCK: row -->
+    	<tr >
+      		<td align="left">{VNO}</td>
+      		<td align="left">{VMRN}</td>
+      		<td>{VPATIENT}</td>
+      		<td align="left">{VBILLNO}</td>
+      		<td align="left">{VREGNO}</td>
+      		<td align="left">{VGUARANTOR}</td>
+      		<td align="center">{VREG_DATE}</td>
+      		<td align="center">{VCHECKOUT}</td>
+      		<td align="center">{VAGE}</td>
+      		<td align="right">{VBILL}</td>
+      		<td align="right">{VOST} </td>
+      		<td align="right">{VAG1} </td>
+      		<td align="right">{VAG2} </td>
+      		<td align="right">{VAG3} </td>
+      		<td align="right">{VAG4} </td>
+      	 
+      	</tr>
+    	<!-- END DYNAMIC BLOCK: row -->
+    	
+    		<tr >
+      		<td align="right" colspan="9">Sub Total</td>
+      		<td height="25" align="right" valign="middle" nowrap>{jml_bill}</td>
+      		<td height="25" align="right" valign="middle" nowrap>{jml_ost}</td>
+      		<td height="25" align="right" valign="middle" nowrap>{jml_up1}</td>
+					<td height="25" align="right" valign="middle" nowrap>{jml_up2}</td>
+					<td height="25" align="right" valign="middle" nowrap>{jml_up3}</td>
+					<td height="25" align="right" valign="middle" nowrap>{jml_up4}</td>
+      	</tr>
+    
+ 
+</table>
+</div>
+
+<!-- end report_outstand_bill_new.html -->

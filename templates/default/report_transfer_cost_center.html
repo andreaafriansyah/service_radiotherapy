@@ -1,0 +1,135 @@
+<!-- report_transfer_cost_center.html -->
+<script type="text/javascript">
+$(document).ready(function(){
+    $(".search-toggle a").click(function(){
+        $(".advanced-search").slideToggle();
+    });
+});
+
+function printHandler(mode) {
+	let url = 'cetak.php?';
+	let mod = $('#mod').val();
+	$('#mod').val('farmasi_transfer_obat_alkes_nh');
+	url += $('#frm1').serialize();
+	url += '&mode='+mode;
+	$('#mod').val(mod);
+
+	if (mode == 'xls') window.open(url);
+	else popFullScreen2(url);
+}
+</script>
+
+<div class="general-container">
+	<form action="" method="GET" id="frm1" name="frm1" class="forms">
+		<input type="hidden" name="mod" id="mod" value="{VMOD}" />
+		<input type="hidden" name="cmd" value="report_transfer_cost_center" />
+
+		<header>
+			<div class="search-toggle"><a href="#"><img src="img/expand-arrow.png"></a></div>
+			<img src="img/icons/analyze.png"> {TITLE}
+		</header>
+
+		<div class="padding-10 form-bg">
+			<fieldset class="fth">
+				<div>
+					<label class="float-fix">Periode</label>
+					<input type="text" name="tgl1" id="tgl1" value="{tgl1}" readonly="readonly" class="float" style="width: 30%;">
+					<span onclick="return showCalendar('tgl1', 'dd-mm-y')" class="float fas fa-calendar append"></span>
+					<span class="float" style="margin: 5px 10px;">s/d</span>
+					<input type="text" name="tgl2" id="tgl2" value="{tgl2}" readonly="readonly" class="float" style="width: 30%;">
+					<span onclick="return showCalendar('tgl2', 'dd-mm-y')" class="float fas fa-calendar append"></span>
+				</div>
+			</fieldset>
+			<fieldset class="fth">
+				<div>
+					<label>{{Barang}}</label>
+					<input type="text" name="brg" id="brg" value="{brg}" />
+				</div>
+			</fieldset>
+			<fieldset class="fth">
+				<div>
+					<label>{{Gudang Pengirim}}</label>
+					{CB_PENGIRIM}
+				</div>
+			</fieldset>
+			<fieldset class="fth">
+				<div>
+					<label>{{Gudang Penerima}}</label>
+					{CB_PENERIMA}
+				</div>
+			</fieldset>
+			<div class="advanced-search">
+				<fieldset class="thd">
+					<div>
+						<label>{{Pemesan}}</label>
+						<input type="text" name="pemesan" id="pemesan" value="{pemesan}" />
+					</div>
+				</fieldset>
+				<fieldset class="thd">
+					<div>
+						<label>{{Kategori Barang}}</label>
+						{CKATBARANG}
+					</div>
+				</fieldset>
+				<fieldset class="thd">
+					<div>
+						<label>{{Material Group}}</label>
+						{COMB_MATERIAL_GROUP}
+					</div>
+				</fieldset>
+			</div>
+		</div>
+
+		<footer>
+			<input type="button" value="Simpan ke Excel" class="btn btn-default"  onclick="printHandler('xls');" /> 
+			<input type="button" value="cetak" class="btn btn-default"  onclick="printHandler('prn');" />
+			<input type="submit" value="Cari" class="btn btn-primary" name="search" onclick="$('#mode').val('');" />
+		</footer>
+	</form>
+
+	<table width="100%" class="typ1 strp">
+		<thead align="center"> 
+			<tr>
+        <th style="display:none" >No</th>
+        <th >KODE</th>   
+        <th width="120">{{TANGGAL}}</th>
+        <th width="225">{{ITEM}}</th>
+        <th width="25">{{JMLREQ}}</th>
+        <th width="35">{{JUMLAH}}</th>
+        <th width="85">{{NOMINAL}}</th>
+        <th width="205">{{PENGIRIM}}</th>
+        <th width="205">{{PENERIMA}}</th>
+        <th style="display:none">{{KODE}}</th>
+        <th>{{SPBGK}}</th>
+        <th>{{PETUGAS}}</th>
+				<th>{{STATUS}}</th>
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr> 
+				<td align="center" style="display:none">{VNO}</td>
+				<td >{VKODE}</td>       
+				<td align="center">{VTANGGAL}</td>
+				<td>{VSPB}</td>
+				<td>{VJMLREQ}</td>
+				<td>{VJUMLAH}</td>
+				<td align="right">{VNOMINAL}</td>
+				<td>{VPENGIRIM}</td>
+				<td>{VPENERIMA}</td>
+				<td style="display:none">{VKODE}</td> 
+				<td>{VSPBGK}</td> 
+				<td>{VPETUGAS}</td>
+				<td>{VSTATUS}</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+		<tfoot>
+			<tr>
+				<td colspan="12" class="paging">{PREVNEXT}</td>
+			</tr>
+		</tfoot>
+	</table>
+
+</div>
+<!-- end report_transfer_cost_center.html -->

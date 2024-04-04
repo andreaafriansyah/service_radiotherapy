@@ -1,0 +1,29 @@
+<!-- start general_setup_edit -->
+<form name="frm" method="post" action="?mod=masterdata_act_gs&confname={VCONFNAME}&{SID}">
+  <table width="100%" >
+    <tr> 
+      <td colspan="2" >{TITLE}</td>
+    </tr>
+    <tr> 
+      <td>{DESC}</td>
+      <td ><input name="description" type="text"  value="{VDESC}" size="70"></td>
+    </tr>
+    <tr> 
+      <td>{DATA}</td>
+      <td ><input name="data" type="text"  value="{VDATA}" size="25">
+        &nbsp;({TYPE}{VTYPE})</td>
+    </tr>
+    <tr align="center"> 
+      <td colspan="2"><input type="submit" name="Submit" value="{SUBMIT}"  onClick="return checkBlank(frm.description,frm.data);">
+        &nbsp;&nbsp; 
+        <input type="submit" name="Submit2" value="{CLOSE}"  onClick="window.close();"></td>
+    </tr>
+  </table>
+  <table width="100%">
+    <tr>
+      <td>&nbsp;</td>
+    </tr>
+  </table>
+</form>
+
+<!-- end general_setup_edit -->

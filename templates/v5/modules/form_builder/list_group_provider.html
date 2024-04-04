@@ -1,0 +1,151 @@
+<!-- start list_group_provider.html -->
+<script type="text/javascript">
+  function change_status(apgid,is_active){
+    console.log('change_status',apgid,is_active);
+    $.ajax({
+        type: 'POST',
+        url: _PATH + 'templates/v5/modules/form_builder/',
+        data: {cmd: 'build_group_provider_act', apgid:apgid, is_active:is_active, act:'update_status'},
+        dataType: 'JSON',
+        //contentType: 'application/json; charset=utf-8',
+        success: function(data) {
+            if (data.ret == 'ok') {
+                alert(data.msg);
+                window.location.replace( _PATH + 'index5.php#m/form_builder/?cmd=group_provider&".MYSID."');
+            } else {
+                alert('error save: ' + data.ret + '::' + data.msg);
+            }
+        },
+        error: function (req, stat, err) {
+            console.log(req, stat, err);
+            alert('Something wrong while retrieving data');
+            return false;
+        }
+     });
+  }
+</script>
+
+<div class="row">
+
+  <section id="widget-grid">
+
+    <div class="col-sm-12" style="margin: 10px 0;">
+
+
+      <div class="col-xs-12 col-sm-12 no-padding">
+
+
+        <div class="row" id="cp_row">
+
+          <article class="col-xs-12 col-sm-12 col-lg12">
+
+            <div class="jarviswidget clear" id="wid-id-ip1"
+              data-widget-colorbutton="false"
+              data-widget-deletebutton="false"
+              data-widget-fullscreenbutton="false"
+              data-widget-editbutton="false"
+              data-widget-togglebutton="true"
+            >
+
+              <header>
+        <div class="row">
+          <div class="col-xs-12 col-sm-12 col-lg12">
+            <div class="well well-clr no-padding txt-color-red">
+              <img src="{RELPATH}/img/icons/timeline.png" alt="Setup" class="header-image">
+              <b class="font-lg">List Group Provider (Table Of Contents)</b>
+
+            </div>
+          </div>
+          <div class="col-xs-12 col-sm-12 col-lg12">
+            <a class="btn btn-success" onclick="NewWindow('#m/form_builder/?cmd=build_group_provider','new','1200','800','yes');return false;" style="margin: 2px;">
+                  <i class="glyphicon glyphicon-file"></i> NEW</a>
+          </div>
+        </div>
+              </header>
+              <div>
+                <div id="mytext"></div>
+                <div class="widget-body" id="cp_content" style="height: 400px;">
+                <table id="tblpast_visite" class="table table-striped table-hover font-xs" width="100%">
+                <thead>
+                        <tr>
+                                <th>Nama Group</th>
+                                <th>Description</th>
+                                <th>Last Modified</th>
+                <th>Status</th>
+                                <th></th>
+                        </tr>
+                </thead>
+                <tbody>
+                <!-- BEGIN DYNAMIC BLOCK: row -->
+                        <tr>
+                                <td>{VNAMA}</td>
+                                <td>{VGPROV}</td>
+                                <td>{VLAST}</td>
+                                <td>{VSTATUS}</td>
+                                <td>{VCMD}</td>
+                        </tr>
+                <!-- END DYNAMIC BLOCK: row -->
+                        <tr>
+                                <td> </td>
+                                <td> </td>
+                                <td> </td>
+                                <td> </td>
+                <td> </td>
+                        </tr>
+
+                </tbody>
+                </table>
+
+                </div>
+
+              </div>
+
+            </div>
+
+          </article>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </section>
+
+</div>
+
+<!-- MODAL TEMPLATE -->
+<div class="modal" tabindex="-1" role="dialog" id="myModal">
+  <div class="modal-dialog" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Modal title</h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p>Modal body text goes here.</p>
+      </div>
+      <div class="modal-footer">
+<!--
+        <button type="button" class="btn btn-primary">Save changes</button>
+-->
+        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script type="text/javascript">
+
+//pageSetUp();
+
+//change this!!
+var token = "{JWT}";
+var _PATH = "{RELPATH}";
+
+//drawBreadCrumb(["Records","{MRNUMBER}","Summary"]);
+</script>
+
+<!-- end list_group_provider.html -->

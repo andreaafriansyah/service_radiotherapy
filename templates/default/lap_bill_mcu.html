@@ -1,0 +1,64 @@
+<!-- start lap_bill_mcu.html -->
+<h1>MCU BILL REPORT</h1>
+<FORM METHOD="POST" action="?mod=mcu_bill_report&cmd=mcu_bill_report" name="frm" id="frm" style="width: 500px;" class="centered">
+  <table width="100%"  align="center"   >
+	<tr>
+      <td width="25%" class="label">{Periode}</td>
+      <td>
+      <select name="d" >{D}
+        </select>
+        / 
+        <select name="m" >{M}
+        </select>
+        / 
+        <select name="y" >{Y}
+        </select>  -  <select name="d2"  id="d2">{D2}
+        </select>
+        / 
+        <select name="m2"  id="m2">{M2}
+        </select>
+        / 
+      <select name="y2"  id="y2">{Y2}
+        </select> 
+      </td>
+    </tr>
+  </table>
+<input name="tampil_button" type="submit"  value=" {Tampil} " >          
+<input name="tutup_button" type="button"  value=" {Tutup} " onClick="window.close();">
+{SAVE_TO_EXCEL}
+</FORM>
+
+<div class="listing">
+<table width="100%">
+  <thead>
+  
+  <tr align="center"  > 
+    <th width="6%" height="24" >No</th>
+    <th width="8%">MRN </th>
+    <th width="24%">{NAMA}. </th>
+	  <th width="11%">{REGDATE}</th>
+    <th width="23%" align="center">{NAMA_PAKET}</th>
+    <th width="14%">{TARIF PAKET}</th>
+    <th width="14%">{GUARANTOR}</th>
+  </tr>
+  </thead>
+  <tbody>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr > 
+    <td><div align="center">{VNO}</div></td>
+    <td><div align="left">{VMRN}</div></td>
+    <td><div align="left">{VNAMA}</div></td>
+		<td><div align="center">{VREGDATE}</div></td>
+    <td align="left">{VNAMA_PAKET}</td>
+    <td><div align="right">{VTARIF_PAKET}</div></td>
+    <td><div align="left">{VGUARANTOR}</div></td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  </tbody>
+  <tfoot>
+  	<tr><td colspan="7">{PREVNEXT}</td></tr>
+  </tfoot>
+</table>
+</div>
+
+<!-- End lap_bill_mcu.html -->

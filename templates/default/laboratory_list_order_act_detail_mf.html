@@ -1,0 +1,59 @@
+<!-- start laboratory_list_order_act_detail.html -->
+
+<table width="100%" colspan="0" cellspacing="0" >
+	<tr>
+    <td bgcolor="677E88" colspan="3"> <b><font color="#FFFFFF"><img src="images/documents.gif" width="16" height="17" align="absmiddle"> 
+      {TITLE_LIST_ORDER_DETAIL}</font></b>
+		</td>
+  </tr>
+	<tr>
+		<td colspan="3" align="center"><font color="red">&nbsp;</font></td>
+	</tr>
+	<tr>
+		<td width="20%">{NO_PID}</td><td width="50%">:&nbsp;{VNO_PID}</td><td bgcolor="EEEEEE">{FINISH_NOTE}&nbsp;:</td>
+	</tr>
+	<tr>
+		<td width="20%">{NO_REGPID}</td><td width="50%">:&nbsp;{VNO_REGPID}</td><td rowspan="5" bgcolor="#EEEEEE">{VFINISH_NOTE}</td>
+	</tr>
+	<tr>
+		<td width="20%">{NO_LOCID}</td><td width="50%">:&nbsp;{VNO_LOCID}</td>
+	</tr>
+	<tr>
+		<td width="20%">{NAMA}</td><td width="50%">:&nbsp;{VNAMA}</td>
+	</tr>
+	<tr>
+		<td width="20%">{TGL_REGISTRASI}</td><td width="50%">:&nbsp;{VTGL_REGISTRASI}</td>
+	</tr>
+	<tr>
+		<td width="20%">{RUJUKAN}</td><td width="50%">:&nbsp;{VRUJUKAN}</td>
+	</tr>
+</table>
+<br>
+<table width="100%">
+<tr><td align="left">
+	<table width="100%"    >
+		<tr bgcolor="#ADC2B3">
+			<td align="center" width="25">{NO}</td>
+			<td align="center">{NAMA_KAT}</td>
+			<td align="center">{NAMA_PARAM}</td>
+			<td align="center">{RESULT}</td>
+		 </tr>
+		<!-- BEGIN DYNAMIC BLOCK: row -->
+		<tr bgcolor="#EEEEEE">
+			<td align="center">{VNO}</td> 
+			<td align="center">{VNAMA_KAT}</td>
+			<td align="center">{VNAMA_PARAM}</td>
+			<td align="center">{VRESULT}</td>
+		</tr>
+		<!-- END DYNAMIC BLOCK: row -->
+	</table>
+	</td>
+</tr>
+</table>
+<br>
+	<input type="hidden" name="jml_row" value="{NM_ROW}">
+	<input type="hidden" name="locid" value="{VNO_LOCID}">
+	<input name="cancel" type="button" id="cancel" value="{CLOSE}"  onClick="window.locationClick='?mod=laboratory_list_order&{SID}'">&nbsp;&nbsp;<input type="button"  name="print" value="{PRINT}" onClick="popFullScreen(this.href='?mod=laboratory_list_order_search_detail&locid={VNO_LOCID}&{SID}','lab_list_order_detail','600','700','yes');return false;">
+	
+	<BR>
+<!-- end laboratory_list_order_act_detail.html -->

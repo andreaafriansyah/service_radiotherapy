@@ -1,0 +1,478 @@
+<script src="templates/v5/js/plugin/select2/js/select2.min.js"></script>
+<link rel="stylesheet" type="text/css" media="screen, projection" href="{RELPATH}v5/js/plugin/select2/css/select2.min.css">
+<script language="JavaScript">
+function go_popup(frm)
+{
+	if((MWJ_findObj("type").value=="detail") || (MWJ_findObj("type").value=="detail_inout")){
+		if(cek_blank()==false) return false;
+	}
+	
+	if(MWJ_findObj("type").value=="summary"){
+		
+		$link  = '?mod=kasir_list_transaksi_print&cmd=summary_cash_register';	
+		$link += '&m='+frm.m.value;
+		$link += '&y='+frm.y.value;	
+		$link += '&{SID}';
+	}
+	else if(MWJ_findObj("type").value=="detail_ppk"){
+		$link = 'print.php?mod=kasir_list_transaksi_print&cmd=laporan_transaksi_kasir_nonbill';
+		$link += '&cb_id='+frm.cb_id.value;
+		$link += '&type='+frm2.type.value;
+		$link += '&d='+frm.d.value;
+		$link += '&m='+frm.m.value;
+		$link += '&y='+frm.y.value;
+		$link += '&d2='+frm.d2.value;
+		$link += '&m2='+frm.m2.value;
+		$link += '&y2='+frm.y2.value;
+		$link += '&h='+frm.h.value;
+		$link += '&i='+frm.i.value;
+		$link += '&h2='+frm.h2.value;
+		$link += '&i2='+frm.i2.value;
+	$link += '&penjamin='+frm.penjamin.value;
+		$link += '&shift='+$("#shift option:selected").val();//add cv
+	}
+	else{
+		if (MWJ_findObj("type").value == "detail")
+			$link  = 'cetak.php?';
+		else
+			$link  = 'print.php?';
+
+		$link += 'mod=kasir_list_transaksi_print&cmd=list_transaksi_all_print';
+		$link += '&cb_id='+frm.cb_id.value;
+		$link += '&type='+frm2.type.value;
+		$link += '&d='+frm.d.value;
+		$link += '&m='+frm.m.value;
+		$link += '&y='+frm.y.value;
+		$link += '&d2='+frm.d2.value;
+		$link += '&m2='+frm.m2.value;
+		$link += '&y2='+frm.y2.value;
+		$link += '&h='+frm.h.value;
+		$link += '&i='+frm.i.value;
+		$link += '&h2='+frm.h2.value;
+		$link += '&i2='+frm.i2.value;
+		$link += '&penjamin='+frm.penjamin.value;
+		$link += '&shift='+$("#shift option:selected").val();//add cv
+	
+		if(frm.view_cash.checked){
+			$link += '&view_cash='+frm.view_cash.value;
+		}
+
+		if(frm.view_cn.checked){
+			$link += '&view_cn='+frm.view_cn.value;
+		}
+	
+		for(inp=0;	inp<2;	inp++)
+		{
+			if(frm.is_inp[inp].checked)
+				$link += '&is_inp='+frm.is_inp[inp].value;
+		}
+		$link += '&op_id=';
+		var koma = '';
+		started = false;
+		arr = new Array();
+		jum = '{JUM_OP}';
+		for(i=0;	i<jum;	i++)
+		{
+			obj = MWJ_findObj("op_id"+i);
+			if(obj.checked)
+			{
+				if(started) koma = ",";
+				$link += koma+obj.value;
+				started = true;
+			}
+		}
+		$link += '&doc_id='+frm.doc_id.value;
+		$link += '&did='+frm.did.value;
+		$link += '&is_clinic='+frm.is_clinic.value;
+		$link += '&{SID}';
+	}
+	popFullScreen($link);
+	
+//alert($link);	
+}
+
+
+function download_xls(frm){
+		$link  = '?mod=kasir_list_transaksi&cmd=download_misc';	
+		$link += '&cb_id='+frm.cb_id.value;
+		$link += '&type='+frm2.type.value;
+		$link += '&d='+frm.d.value;
+		$link += '&m='+frm.m.value;
+		$link += '&y='+frm.y.value;
+		$link += '&d2='+frm.d2.value;
+		$link += '&m2='+frm.m2.value;
+		$link += '&y2='+frm.y2.value;
+		$link += '&h='+frm.h.value;
+		$link += '&i='+frm.i.value;
+		$link += '&h2='+frm.h2.value;
+		$link += '&i2='+frm.i2.value;
+		$link += '&shift='+$("#shift option:selected").val();//add cv
+	
+		for(inp=0;	inp<2;	inp++)
+		{
+			if(frm.is_inp[inp].checked)
+				$link += '&is_inp='+frm.is_inp[inp].value;
+		}
+		$link += '&op_id=';
+		var koma = '';
+		started = false;
+		arr = new Array();
+		jum = '{JUM_OP}';
+		for(i=0;	i<jum;	i++)
+		{
+			obj = MWJ_findObj("op_id"+i);
+			if(obj.checked)
+			{
+				if(started) koma = ",";
+				$link += koma+obj.value;
+				started = true;
+			}
+		}
+		$link += '&doc_id='+frm.doc_id.value;
+		$link += '&did='+frm.did.value;
+		$link += '&{SID}';
+		
+		
+	popFullScreen($link);
+}
+
+function cek_all(o)
+{
+	if(o.checked) new_cek = true;
+	else new_cek = false;
+	
+	for(i=0;	i<'{JUM_OP}';	i++)
+	{
+		obj = MWJ_findObj("op_id"+i);
+		obj.checked = new_cek;
+	}
+}
+function cek_blank()
+{
+	cek = 0;
+	for(i=0;	i<'{JUM_OP}';	i++)
+	{
+		obj = MWJ_findObj("op_id"+i);
+		if(obj.checked) cek++;
+	}
+	if(cek == 0)
+	{
+		window.alert("{Harap_memilih_petugas_kasir}");
+		return false;
+	}
+}
+
+
+
+function download_iddokter(frm){
+		$link  = '?mod=kasir_list_transaksi_print&cmd=download_dokter';	
+		$link += '&{SID}';
+		
+	popFullScreen($link);
+}
+
+//cv 200415
+function disableJam()
+{
+    var shift = $("#shift option:selected").val();
+    if(shift=='0'){
+        /*
+        $("#h").removeAttr("disabled");
+        $("#i").removeAttr("disabled");
+        $("#h2").removeAttr("disabled");
+        $("#i2").removeAttr("disabled");
+        */
+        $("#h").css("display", "");
+        $("#i").css("display", "");
+        $("#h2").css("display", "");
+        $("#i2").css("display", "");
+        
+    }else{
+        /*
+        $("#h").attr("disabled","disabled");
+        $("#i").attr("disabled","disabled");
+        $("#h2").attr("disabled","disabled");
+        $("#i2").attr("disabled","disabled");
+        /*
+        if(shift=='1'){
+            var h = '00';
+            var i = '00';
+            var h2 = '07';
+            var i2 = '00';
+        }else if (shift==2){
+            var h = '07';
+            var i = '00';
+            var h2 = '14';
+            var i2 = '00';
+        }else if (shift==3){
+            var h = '14';
+            var i = '00';
+            var h2 = '21';
+            var i2 = '00';
+        }else if (shift==4){
+            var h = '21';
+            var i = '00';
+            var h2 = '23';
+            var i2 = '59';
+        }else{
+            var h = '00';
+            var i = '00';
+            var h2 = '00';
+            var i2 = '00';
+        }
+        */
+        
+        var h = '00';
+        var i = '00';
+        var h2 = '00';
+        var i2 = '00';
+        $("#h").val(h);
+        $("#i").val(i);
+        $("#h2").val(h2);
+        $("#i2").val(i2);
+        
+        $("#h").css("display", "none");
+        $("#i").css("display", "none");
+        $("#h2").css("display", "none");
+        $("#i2").css("display", "none");
+        
+    }
+}
+
+
+function show_tooltip(){
+	$("#legend1").slideToggle();
+}
+
+$(document).ready(function () {
+	$('[name="cb_id"]').select2();
+	$('[name="did"]').select2();
+	$('[name="doc_id"]').select2();
+});
+
+</script>
+<style type="text/css">
+    .alert-warning {
+        border-color: #dfb56c;
+        color: #826430;
+        background-color: #efe1b3;
+    }
+
+    .alert {
+        margin-bottom: 20px;
+        margin-top: 0;
+        color: #675100;
+        border-width: 0;
+        border-left-width: 5px;
+        padding: 10px;
+        border-radius: 0;
+        -webkit-border-radius: 0;
+        -moz-border-radius: 0;
+    }
+
+    #legend1 {
+        display: none;
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        width: 100%;
+        z-index: 100000;
+    }
+
+    .select2-container { width: 100% !important; }
+
+    form fieldset div span { padding: 0px 0; margin:0px 0; }
+
+    .select2-container--default .select2-selection--single { padding-left: 5px !important; }
+
+    .select2-results { font-size: 80%; }
+</style>
+<div id="legend1" style="display: none;">
+    <div class="legend-container">
+        <table width="100%" class="typ2">
+            <tbody>
+                <tr>
+                    <td>
+                        <div class="alert alert-warning" style="text-align: justify;">
+                          <strong><i class="fa fa-info-circle"></i> Penjelasan Fitur : </strong>
+                          <br>
+                          <br>
+                          <p id="notif">List Poliklinik yang tampil berdasarkan konfigurasi "Menu List Department" di setup departement</p>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+<!-- start list_payment_adv_form -->
+
+<div class="general-container">
+	
+	<form method="POST" action="?mod=kasir_list_transaksi&cmd=list_transaksi&sum=yes&{SID}" name="frm2" id="frm2" class="forms">
+		<header>Laporan Transaksi</header>
+		<div class="padding-10 form-bg">
+			<fieldset>
+				<div>
+					<label>{Type}</label>
+					{PILIHAN}
+				</div>
+			</fieldset>
+		</div>
+	</form>
+
+	<form method="POST" action="?mod=kasir_list_transaksi&cmd=list_transaksi&dolist=yes" name="frm" id="frm" class="forms">
+		<div class="padding-10 form-bg" style="display:{DISPLAY}">
+			
+			<fieldset>
+				<div>
+					<label style="float-fix">{Perioda_Tanggal}</label>
+					<select class="float" style="width: 5%;" name="d">{DAYS}</select>
+					<select class="float" style="width: 10%;" name="m">{MONTHS}</select>
+					<select class="float" style="width: 6%;" name="y">{YEARS}</select>
+					<span class="float prepend text" style="margin-left: 2%;">{Jam}</span>
+					<select class="float" style="width: 5%;" name="h" id="h" {DISABLEHI}>{HOURS}</select>
+					<select class="float" style="width: 5%;" name="i" id="i" {DISABLEHI}>{MINUTES}</select>
+					<span class="float text" style="margin: 0 2%;">Sampai Dengan</span>
+					<select class="float" style="width: 5%;" name="d2">{DAYS2}</select>
+					<select class="float" style="width: 10%;" name="m2">{MONTHS2}</select>
+					<select class="float" style="width: 6%;" name="y2">{YEARS2}</select>
+					<span class="float prepend text" style="margin-left: 2%;">{Jam}</span>
+					<select class="float" style="width: 5%;" name="h2" id="h2" {DISABLEHI}>{HOURS2}</select>
+					<select class="float" style="width: 5%;" name="i2" id="i2" {DISABLEHI}>{MINUTES2}</select>
+				</div>
+			</fieldset>
+			<fieldset class="thd">
+				<div>
+					<label>{Lihat}</label>
+					{CBOFILTER}
+				</div>
+			</fieldset>
+			<fieldset class="thd">
+				<div>
+					<label>{Poli} <a style="font-size: 8pt;" class="fas fa-question-circle" onclick="show_tooltip();"></a></label>
+					{VP}
+				</div>
+			</fieldset>
+			<fieldset class="thd">
+				<div>
+					<label>{Dokter_Praktek}</label>
+					{VDOKPRAK}
+				</div>
+			</fieldset>
+			<div class="clear-fix"></div>
+			<fieldset class="fth">
+				<div>
+					<label>{Perawatan}</label>
+					<span>
+						<input type="radio" id="is_inp" name="is_inp" value="t" {CHKIN} /> {Inap} 
+						<input name="is_inp" id="is_inp" type="radio" value="f" {CHKOUT} /> {Jalan} 
+						<input type="radio" id="is_inp" name="is_inp" value="" {CHKALL} /> {Inap/Jalan}
+					</span>
+				</div>
+			</fieldset>
+			<fieldset class="fth">
+				<div>
+					<label>Hanya Kolom Tunai</label>
+					<span>
+						<input type="checkbox" name="view_cash" id="view_cash" value="t">
+					</span>
+				</div>
+			</fieldset>
+			<fieldset class="fth">
+				<div>
+					<label>{{Shift}}</label>
+					<select name="shift" id="shift" onchange="disableJam();">
+						<option value="0" {SELSHIFT0}>{{ALL SHIFT}}</option>
+						<option value="1" {SELSHIFT1}>{{Shift 1 dini hari (00.00 sd 07.00)}}</option>
+						<option value="2" {SELSHIFT2}>{{Shift 1 Pagi (07.00 sd 14.00)}}</option>
+						<option value="3" {SELSHIFT3}>{{Shift 2 (14.00 sd 21.00)}}</option>
+						<option value="4" {SELSHIFT4}>{{Shift 3 ( 21.00 sd 24.00)}}</option>
+					</select>
+				</div>
+			</fieldset>
+			<fieldset class="fth">
+				<div>
+					<label>Dengan CN,Retur,Uang Muka</label>
+					<span>
+						<input type="checkbox" name="view_cn" id="view_cn" value="t" checked="checked">
+					</span>
+				</div>
+			</fieldset>
+
+			<fieldset class="hlf">
+				<div>
+					<label>{Klinik}</label>
+					<span>
+						<input type="radio" name="is_clinic" id="is_clinic" value="t" {c_is_clinic_t} /> {Pembayaran Klinik}&nbsp;<input type="radio" name="is_clinic" id="is_clinic" value="f" {c_is_clinic_f} /> {Semua Pembayaran} {Klinik}
+					</span>
+				</div>
+			</fieldset>
+			<fieldset class="hlf">
+				<div>
+					<label>Penjamin</label>
+					{CMBPENJAMIN}
+				</div>
+			</fieldset>
+			<fieldset class="hlf">
+				<div>
+					<label>{Petugas_Kasir}</label>
+					<span class="petugas">
+						{CEK_ALL}{SPETUGAS}
+					</span>
+				</div>
+			</fieldset>
+
+			<style>
+				.petugas {
+					line-height: 1.5rem;
+				}
+				.petugas input[type=checkbox] {
+					display: inline-block;
+					margin: 6px 10px;
+					float: left;
+				}
+				.petugas br {
+					clear: both;
+				}
+
+			</style>
+	
+		</div>
+
+		<footer>
+			<div class="left">
+				<input type="submit" class="btn btn-default" name="Submit" value="{Lihat_Petugas}"  onclick="frm.action = frm.action+'&type='+frm2.type.value	" style="display:{disp_petugas}" />
+				<input name="Reset" class="btn btn-default" type="reset"  value="Reset" />
+			</div>
+			<input name="imageField" type="image" src="images/blank_image.gif" width="1" height="1" >
+			<input name="Button" class="btn btn-primary" type="button"  value="Lihat" onClick="go_popup(this.form);"> 
+			<input name="download" class="btn btn-default" type="button"  value="Download" style="display:{DOWNLOADHIDE}" onclick="download_xls(this.form);" />
+		</footer>
+
+	</form>
+
+
+	<form  style="display:{DOWNLOADHIDE}" action="?mod=kasir_list_transaksi&cmd=act_upload_misc&{SID}" method="post" enctype="multipart/form-data">
+		<div class="header">{LIST_TRANSAKSI_PEMBAYARAN_PASIEN}</div>
+		<div class="header" style="display:{DOWNLOADHIDE}">Upload Data  Miscellaneous</div>
+
+
+	<table width="100%" border="0" style="display:{DOWNLOADHIDE}" >
+	<tr align="left">
+	<th width="37%" class="label">Download ID Dokter</th>
+	<td width="63%">
+	<input class="buttons" name="download" type="button"  value="Download ID Dokter" onclick="download_iddokter();" />
+	</td>
+	</tr>
+	<tr align="left">
+	<th width="37%" class="label">Upload Data Miscellaneous</th>
+	<td><input type="file" name="file" style="border:none" class="label"/>&nbsp;&nbsp;&nbsp;&nbsp;<input type="submit" name="submit" value="Upload!" /></td>
+	</tr>
+	</table>
+	</form>
+
+</div>
+
+<!-- end list_payment_adv_form -->

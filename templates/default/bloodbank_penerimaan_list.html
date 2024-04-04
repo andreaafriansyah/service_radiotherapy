@@ -1,0 +1,93 @@
+<!-- start bloodbank_penerimaan_list.html -->
+<script src="images/calendar2.js" type="text/javascript"></script>
+<script src="images/calendar2-en.js" type="text/javascript"></script>
+<script src="images/calendar2-start.js" type="text/javascript"></script>
+<script language="javascript">        
+    function add(url) 
+    {
+	   document.location.replace('?mod=bloodbank_inventory_new&cmd=penerimaan_add&act=1&{SID}');
+    }
+    
+    function confirm_fungtion(url,type)
+    {
+	   window.location.replace(url);
+    }
+</script>
+<h1>{TITLE}</h1>
+
+<!-- BEGIN DYNAMIC BLOCK: xlshide -->
+<form id="myform" name="myform" method="post" action="?mod=bloodbank_inventory_new&cmd=penerimaan_list&{SID}" style="width:630px;" class="centered">
+<input type="hidden" name="xls" value="" />
+<table width="100%">
+<tr>
+    <td width="20%" class="label">{Tanggal_Awal}</td>
+    <td>
+	    <input type="text" name="tgl_terima1" id="tgl_terima1" maxlength="10" value="{VTGL_TERIMA1}" readonly="readonly" />
+        <img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl_terima1', 'dd-mm-y')" />
+    </td>
+    <td width="20%" class="label">{Tanggal_Akhir}</td>
+    <td><input type="text" name="tgl_terima2" id="tgl_terima2" size="16" maxlength="10" value="{VTGL_TERIMA2}" readonly="readonly" />
+        <img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl_terima2', 'dd-mm-y')" /> 
+    </td>
+</tr>
+<tr>
+    <td class="label">{No_Pengiriman}</td>
+    <td><input type="text" name="no_kirim" id="no_kirim" value="{VNO_KIRIM}" /></td>
+    <td class="label">{No_Permintaan}</td>
+    <td><input type="text" name="no_minta" id="no_minta" value="{VNO_MINTA}" /></td>
+</tr>
+<tr>
+    <td class="label">{Petugas_Pengirim}</td>
+    <td><input type="text" name="petugas_kirim" id="petugas_kirim" value="{VP_KIRIM}" /></td>
+    <td class="label">{Petugas_Penerima}</td>
+    <td><input type="text" name="petugas_terima" id="petugas_terima" value="{VP_TERIMA}" /></td>
+</tr>
+</table>
+
+<input  type="submit" id="btn_search" name="btn_search" value="{SEARCH}" onclick="myform.xls.value='';" /> &nbsp;
+<input type="button" value="{XLS}" onclick="myform.xls.value='yes';myform.submit();" /> &nbsp;
+<input onclick="add();"  type="button" name="btn_add" value="{NEW}" />
+</form>
+<!-- END DYNAMIC BLOCK: xlshide -->
+
+<div class="listing">
+<div class="listwrap">
+<table width="2000" id="mainTable">
+  <tr> 
+    <th width="5%">NO</th>
+    <th width="10%">{Tgl_Terima} </th>
+    <th width="10%">{Tgl_Kirim} </th>
+    <th width="10%">{Tgl_Minta} </th>
+    <th width="10%">{No_Stok} </th>
+	<th width="10%">{Jenis_Darah}</th>
+	<th width="10%">{Gol_Darah}</th>
+    <th width="10%">{Rhesus}</th>
+    <th width="10%">{Nat}</th>
+    <th width="10%">{Tgl_Kad} </th>
+    <th width="10%">{Ket}</th>
+  </tr>
+ 
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr> 
+    <td>{VNO}</td>
+    <td>{VTGL_TERIMA}</td>
+    <td>{VTGL_KIRIM}</td>
+    <td>{VTGL_MINTA}</td>
+	<td>{VNO_STOK}</td>
+	<td>{VJS_DARAH}</td>
+    <td>{VGOL_DARAH}</td>
+    <td>{VRHESUS}</td>
+    <td>{VNAT}</td>
+    <td>{VTGL_KAD}</td>
+    <td>{VKET}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+</table>
+<div class="tableFoot">{PREVNEXT}</div>
+</div>
+</div>
+
+<script type="text/javascript">
+	if(typeof tableScroll == 'function'){tableScroll('mainTable');}
+</script>
+<!-- end bloodbank_penerimaan_list.html -->

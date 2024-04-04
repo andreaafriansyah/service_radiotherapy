@@ -1,0 +1,52 @@
+<!-- start lap_poli_detail --> 
+<h1>Daftar Pasien</h1>
+<form>
+<table width="100%" >
+  <tr>
+    <td class="label" width="20%">{Department}</td>
+    <td > : &nbsp;{VDEP}</td>
+  </tr>
+  <tr> 
+    <td class="label" >{Dokter}</td>
+    <td > : &nbsp;{VDOK}</td>
+  </tr>
+  <tr> 
+    <td class="label">{Tanggal}</td>
+    <td > : &nbsp;{DATE}</td>
+  </tr>
+</table>
+</form>
+
+<div class="listing">
+<table width="100%"   >
+<thead>
+  <tr align="center" > 
+    <th width="8%" >{No. RM}</th>
+    <th width="10%" >{No. REG}</th>
+    <th width="10%" >{Tgl. Kunjungan}</th>
+    <th width="27%">{Nama}</th>
+    <th width="35%">{Alamat}</th>
+	<th width="10%">{JENIS PASIEN}</th>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr align="center" > 
+    <td align="center">&nbsp;{VNORM}</td>
+    <td align="center">&nbsp;{VNOREG}</td>
+    <td align="center">&nbsp;{VTGLREG}</td>
+    <td align="left">&nbsp;<img src="images/icon/{VSEX}" alt="{SEX}"  > {NAMA} 
+    </td>
+    <td align="left">&nbsp;{ALAMAT}</td>
+	<td align="left">&nbsp;{vtes2} </td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  </thead>
+	<tfoot>
+   <tr>
+     <td colspan="10">{PREVNEXT}</td>
+   </tr>
+</tfoot> 
+</table>
+
+<!-- end lap_poli_detail -->
+<input type="button" value = "Tutup" onClick="JavaScript:window.close();"  >
+</div>

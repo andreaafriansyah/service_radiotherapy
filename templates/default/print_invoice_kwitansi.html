@@ -1,0 +1,151 @@
+<!-- start print_invoice_kwitansi.html -->
+<style media="print">
+    @page {
+        margin-top: 0; 
+        padding: 0;
+    }
+    body {
+        margin: 0;
+        margin-top: -2cm; 
+    }
+    .textinput { border: none; }
+</style>
+<script type="text/javascript">
+	function do_print() {
+		var no_kwitansi = document.getElementById('no_kwitansi').value;
+		var firm_name = document.getElementById('firm_name').value;		
+		
+		document.getElementById('no_kwitansi_li').innerHTML = ": <b>" + no_kwitansi+"</b>";
+		document.getElementById('firm_no_li').innerHTML = ": " + firm_name;
+		window.print();
+		document.getElementById('no_kwitansi_li').innerHTML = ": <input type='text' name='no_kwitansi' id='no_kwitansi' value='"+no_kwitansi+"' size='35px'>";
+		document.getElementById('firm_no_li').innerHTML = ': <input type="text" name="firm_name" id="firm_name" value="'+ firm_name + '" style="width: 25%;" />';
+		
+	}
+</script>
+
+<div id="functions">
+	<ul>
+		<li><a href="#" onClick="do_print();">Print</a></li>
+		<li><a href="#" onClick="window.close();">Close</a></li>
+	</ul>
+</div>
+
+<div id="previews">
+
+	<table width="100%">
+		<thead>
+			<tr>
+				<td align="left">
+					<!-- <span style='float:left;'></span> -->
+					<div style="display: flex; justify-content: left; height: 80px;">
+						<img src="{RS_LOGO_PRINT_NOTXT}" style="height: 65px; padding-top: 5px;" />
+						<span style="margin-left: 20px;">
+						<h3 style="margin: 0px;">{RS_NAME_LONG}</h3>
+							{RS ADDRESS} {RS CITY}<br>
+							Telp. {RS PHONE} Fax. {RS_FAX}<br>
+							NPWP: {RS_NPWP}<br>
+						</span>
+					</div>
+				</td>
+			</tr>
+		</thead>
+	</table>
+	
+	<h2 class="bdr" style="text-align:center;">KWITANSI</h2>
+	
+	<div id="hhr" class="ful pad1">
+		<table width="98%" class="pad">
+			<tr>
+				<td width="20%">
+					<b>No. Invoice</b>
+				</td>
+				<td class="isi" id="no_kwitansi_li">
+					: <input type="text" name="no_kwitansi" id="no_kwitansi" value="{VKWITANSI}" style="width: 80%;" class="textinput">
+				</td>				
+			</tr>
+			<tr>
+				<td>
+					<u>Sudah diterima dari</u><br><i>Received from</i>
+				</td>
+				<td class="isi" id="firm_no_li">
+					: <input type="text" name="firm_name" id="firm_name" value="{VBILL_TO}" style="width: 80%;" class="textinput"/>
+				</td>
+			</tr>
+			<tr>
+				<td>
+					<u>Untuk Pembayaran</u><br><i>Payment Of</i>
+				</td>
+				<td class="isi">
+					: Tagihan Pasien, sesuai dengan invoice No. {VREFERENCE}<br>{VDESC}
+				</td>
+			</tr>
+			<tr>
+				<td>
+					<u>Terbilang</u><br><i>Amount</i>
+				</td>
+				<td class="isi">
+					: # {VTERBILANG} #
+				</td>
+			</tr>
+			<tr>
+				<td>
+					<u>Jumlah Uang</u><br><i>Total</i>
+				</td>
+				<td class="isi">: <b>{VTOTAL}</b></td>
+			</tr>
+		</table>
+		
+	</div>
+	<div id="ftr" class="tp4">
+		<div class="wpr rl">
+			<div class="npm">
+				<p align="center">
+				{VCITY}, {VDATE}
+				<br>
+				<br>
+				<br>
+				<br>
+				<br>
+				<br>
+				<br>
+				 <!-- <u>{STAF}</u> -->
+				 <u>dr.P.Lanjar Sugiyanto,MARS</u>
+				<br>
+				 Direktur RS
+				<br>
+				
+				</p>
+			</div>
+		</div>
+		<div style="display: flex; flex-direction: column; justify-content: flex-end; height: 140px;">
+			<span style="margin-bottom: 4px;">Kwitansi ini dianggap lunas bila dilampirkan bukti transfer ke rekening kami.</span>
+			<span style="margin-bottom: 4px;">{BANK_ACCOUNT}. {BANK_BRANCH} {BANK_TRANSFER} an {BANK_NAME}</span>
+			<span style="margin-bottom: 4px;">Pembayaran paling lambat sesuai dengan perjanjian.</span>
+		</div>
+	</div>
+
+	<div style="margin-bottom: 10px;display:none;">
+		<table width="95%"   >
+			<tr style="display:{DISPLAYJ}">
+				<td align="left"><font size="2.5"><i>Nama {NAMAT} </i></td>
+				<td align="left" ><font size="2.5">: </font>  </td>       
+				<td align="left"> <font size="2.5">{VCONTACT_NAME}   </font></td>
+				<td align="left"><font size="2.5">Bagian</font></td>
+				<td align="left" ><font size="2.5">: </font>  </td>     
+				<td align="left"> <font size="2.5">{VDIVISION}   </font></td>  
+			</tr>
+		</table>
+	</div>
+</div>
+
+<div style="display:none; border: 1px dashed #fff; padding: 5px; margin: 5px; text-align: left; background: #FAF5FA;">
+<form method="post" name="xls" id="xls" style=" display:{TAMPIL}">
+<input type="hidden" name="xls" value="t" />
+
+<input type="button" name="" OnCLick="window.location.replace('?mod=print_invoice_company_bill&cmd=print_invoice_kwitansi&is_excel=1&gaaid={VGAAID}&inv_num={VINV_NUM}&firm_id={VFIRM_ID}&is_inpatient={IS_INPATIENT}');window.print;" value="Print Kwitansi"  style="border-width: 3px; border-style: double;">
+{EXP}
+</form>
+<!-- input type="button" name="" OnCLick="window.print();" value="Print Invoice"  style="border-width: 3px; border-style: double;"  !-->
+</div>
+<!-- END print_invoice_kwitansi.html -->

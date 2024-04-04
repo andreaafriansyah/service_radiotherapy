@@ -1,0 +1,97 @@
+<!-- start view_timesheet_person.html -->
+<script language="JavaScript">
+function getDetail(){
+	if(document.form1.tahun.value==""){
+		window.alert("Masukkan Tahun terlebih dahulu!");
+	}
+	else{
+		var bln = document.form1.bulan.value;
+		var thn = document.form1.tahun.value;
+		/*
+		window.alert("?mod=payroll_timesheet&cmd=detail_timesheet_person&pid={VNIK},name={VNAMA},bulan=" + bln + ",tahun=" + thn);
+		*/
+		document.location=
+			"?mod=payroll_advance_popup&cmd=view_detail_advance&pid={PID}&name={VNAMA}&bulan=" + bln + "&tahun=" + thn;
+	}
+}
+</script>
+<table width="100%">
+  <tr> 
+    <td colspan="2"></td>
+  </tr>
+  <tr> 
+    <td> <form name="form1" method="get" action="component.htm">
+        <table width="65%">
+          <!--DWLayoutTable-->
+          <tr> 
+            <td colspan="2">Employee Loan</td>
+          </tr>
+          <tr> 
+            <td width="52%">{NIK}</td>
+            <td width="48%">{VNIK}</td>
+          </tr>
+          <tr> 
+            <td width="52%">{NAMA}</td>
+            <td width="48%">{VNAMA}</td>
+          </tr>
+          <tr> 
+            <td width="52%">{BULAN}</td>
+            <td width="48%"> 
+			<select name="bulan">
+				{BULAN_MENUITEM}
+             </select> 
+			 </td>
+          </tr>
+          <tr> 
+            <td width="52%">{TAHUN}</td>
+            <td width="48%"><select name="tahun" id="tahun">
+						{TAHUN_MENUITEM}
+              </select></td>
+          </tr>
+          <tr> 
+            <td height="26" colspan="2">  
+              <input type="button" name="Submit" value="View Data" class="buttons4" onClick="getDetail();">
+               </td>
+          </tr>
+        </table>
+      </form></td>
+  </tr>
+  <tr> 
+        <td> 
+            {VSTATUSDATA}
+
+            <table width="65%">
+                <tr> 
+                    <td colspan='2'> 
+                        List Advance Person</td>
+                </tr>
+	<!-- BEGIN DYNAMIC BLOCK: row -->
+                <tr> 
+                    <td width="266">{TANGGAL}</td>
+                    <td width="209">{JUMLAH}</td>
+                </tr>
+                <!-- BEGIN DYNAMIC BLOCK: row1 -->
+                <tr> 
+                    <td>{VTANGGAL}</td>
+                    <td>{VJUMLAH}</td>
+                </tr>
+                <!-- END DYNAMIC BLOCK: row1 -->
+                <tr>
+                    <td>Total Advance This Month</td>
+                    <td>{VSUBTOT}</td>
+                </tr>
+	<!-- END DYNAMIC BLOCK: row -->
+                <tr> 
+                    <td>Total Advance</td>
+                    <td>Rp. {VTOTAD}</td>
+                </tr>
+            </table>
+
+      
+      
+        <input type="button" name="Submit2" value="Close" class="buttons4" onClick="window.close()">
+      
+      </td>
+  </tr>
+</table>
+<!-- end view_timesheet_person.html -->

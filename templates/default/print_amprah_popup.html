@@ -1,0 +1,88 @@
+<div class="print">
+<table width="95%">
+    <tr>
+    <td>
+    <h1>
+  <div>
+      KODE
+        <span style="font-style: normal; font-size: 12pt; display: block; padding: 4pt;"> {VKODE}</span>    </div>
+  <p style="margin-top:15px;margin-left:0px;float:left;">{TITLE}
+  <span>{TGL} : {VTGL}</span>   </p>
+</h1>
+    </td>
+    </tr>
+    <tr>
+    <td>
+
+        <table width="100%">
+            <tr>
+                <td width="20%" class="label">Gudang Peminta</td>
+                <td width="30%">{VASAL}</td>
+                <td class="label" width="20%">Kelompok Barang</td>
+                <td width="30%">{VTIPE}</td>
+            </tr>
+            <tr>
+                <td class="label">Gudang Yang Diminta</td>
+                <td>{VTUJUAN}</td>
+                <td class="label">User</td>
+                <td>{VUSER}</td>
+            </tr>
+            <tr>
+                <td class="label">{Keterangan}</td>
+                <td colspan="3">{VKETERANGAN}</td>
+            </tr>
+        </table>
+
+
+      </td>
+    </tr>
+    <tr>
+      <td>
+
+
+<table width="100%" class="bordered">
+  <thead>
+    <tr>
+        <th>NO</th>
+        <th>{STATUS}</th>
+        <th>{NAMA ITEM}</th>
+        <th>Kode Item</th>
+        <th style="display:{DISPFROM};">Harga Item</th>
+        <th>{STOK}</th>
+        <!-- <th>{STOK_TUJUAN}</th> -->
+        <th>{JML}</th>
+        <th>{SATUAN}</th>
+        <th style="display:{DISPFROM};">Total Harga</th>
+        </tr>
+    </thead>
+    <tbody>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr>
+        <td>{VNO}</td>
+        <td>{VSTATUS}</td>
+        <td>{VNAMA_ITEM}</td>
+        <td>{KODE}</td>
+        <td style="display:{DISPFROM};">{HARGA}</td>
+        <td>{VSTOK}</td>
+        <!-- <td>{VSTOK_TUJUAN}</td> -->
+        <td align="right">{VJML}</td>
+        <td>{VSATUAN}</td>
+        <td align="right" style="display:{DISPFROM};">{TOTAL}</td>
+        </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+
+    <tr style="display:{DISPFROM};">
+      <td colspan="8" align="right">Grand Total</td>
+      <td align="right" style="border-top:#000 solid 2px; font-weight:bold">{GTOTAL}</td>
+    </tr>
+    </tbody>
+</table>
+
+
+      </td>
+    </tr>
+    </table>
+</div>
+
+<!-- end print_amprah.html -->
+

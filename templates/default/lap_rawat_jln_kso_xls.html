@@ -1,0 +1,77 @@
+<!-- start lap_rawat_jln_kso.html -->
+<h1>{Sensus_Harian_Rawat_Jalan}</h1>
+<div class="tableTitle" style="display: {DTABEL};">{DATE}</div>
+<div class="listing" style="display: {DTABEL};">
+<div class="listwrap">
+  <table width="100%">
+    <thead>
+      <tr>
+    <th width="22" rowspan="2">No.</th>
+    <th colspan="2">{Nomor_Rekam_Medis} </th>
+    <th width="104" rowspan="2">{Nama_Dokter}</th>
+    <th width="104" rowspan="2">{Nama_Pasien}</th>
+    <th width="104" rowspan="2">{ALM}</th>
+    <th width="104" rowspan="2">{WIL}</th>
+    <th width="88" rowspan="2">{DEPT}</th>
+    <!--<th width="88" rowspan="3">{DKT}</th>-->
+    <th width="88" rowspan="2">{PENJAMIN}</th>
+    <th width="88" rowspan="2">{Keterangan}</th>
+    <!--<th colspan="4" rowspan="2" style="display:none">{Dirujuk_Ke}</th>-->
+    </tr>
+  <tr>
+    <th width="79">{Baru}</th>
+    <th width="85">{Lama}</th>
+	<!--<th width="21" style="display:none">Pol</th>
+    <th width="27" style="display:none">RW</th>
+    <th width="20" style="display:none">LL</th>
+    <th width="91" style="display:none">{Keterangan}</th>-->
+    </tr>
+    </thead>
+    <tbody>
+      <!-- BEGIN DYNAMIC BLOCK: row -->
+      <tr>
+    <td>{no}&nbsp;</td>
+    <td>{baru}&nbsp;</td>
+    <td>{lama}&nbsp;</td>
+    <td>{dokter}&nbsp;</td>
+    <td>{pasien}&nbsp;</td>
+    <td>{valm}&nbsp;</td>
+    <td>{vwil}&nbsp;</td>
+    <!--<td>{VBARU}&nbsp;</td>
+    <td>{VLAMA}&nbsp;</td>-->
+    <!--<td>{telp}&nbsp;</td>-->
+    <!--<td>{cod}&nbsp;</td>-->
+    <td>{VDEPT}</td>
+    <!--<td>{VDKT}</td>-->
+    <td>{VPENJAMIN}</td>
+    <td>{ket}&nbsp;</td>
+    <!--<td>{dkpol}&nbsp;</td>
+    <td>{dkrw}&nbsp;</td>
+    <td>{dkll}&nbsp;</td>
+    <td>{dkket}&nbsp;</td>-->
+    </tr>
+	  <!-- END DYNAMIC BLOCK: row -->
+  <tr style="display: {DJML};">
+    <td align="center">{JML}</td>
+    <td align="center">{jbaru}&nbsp;</td>
+    <td align="center">{jlama}&nbsp;</td>
+    <td align="center">&nbsp;</td>
+    <td align="center">&nbsp;</td>
+    <td align="center">&nbsp;</td>
+    <td align="center">&nbsp;</td>
+    <!--<td>{jtelp}&nbsp;</td>-->
+    <!--<td>{jcod}&nbsp;</td>-->
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+    <!--<td>&nbsp;</td>-->
+    <!--<td>{jdkpol}&nbsp;</td>
+    <td>{jdkrw}&nbsp;</td>
+    <td>{jdkll}&nbsp;</td>
+    <td>&nbsp;</td>-->
+    </tr>
+    </tbody>
+  </table>
+</div>
+</div>
+<!-- end lap_rawat_jln_kso.html -->

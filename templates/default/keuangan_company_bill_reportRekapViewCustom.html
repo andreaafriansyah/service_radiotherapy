@@ -1,0 +1,176 @@
+<!-- start keuangan_company_bill_reportRekapViewCustom.html -->
+<script language="JavaScript">
+function to_right()
+{	
+	obj1 = frm.list_kolom;
+	obj2 = GetObjectByName("kolom[]");
+	//obj2 = frm.kolom;
+	exist = false; // exist = udah ada di kolom kanan
+	for(i=0; i<obj1.length; i++)
+	{
+		if(obj1.options[i].selected)
+		{
+			for(j=0; j<obj2.length; j++)
+			{
+				if(obj1.options[i].value==obj2.options[j].value)
+				{
+					exist = true;
+					break;
+				}
+			}
+			if(!exist)
+			{
+				o = new Option(obj1.options[i].text,obj1.options[i].value);
+				obj2.options[obj2.length]= o;
+			}
+			exist = false;
+		}
+	}
+}
+
+function removeKolom()
+{
+	//obj2 = frm.kolom;
+	obj2 = GetObjectByName("kolom[]");
+	k = obj2.length - 1;
+	for(k; k > -1; k--)
+	{
+		if(obj2.options[k].selected)
+			obj2.options[k] = null;
+	}
+}
+function ClearCBBox(CbBox)
+{
+    len = GetObjectByName(CbBox).options.length ;
+    for( i=len-1;i>=0;i--)
+      GetObjectByName(CbBox).options[i]=null ;
+}
+function SelectAllCBBox(CbBox)
+{
+    len = GetObjectByName(CbBox).options.length ;	
+    for( i=len-1;i>=0;i--)
+      GetObjectByName(CbBox).options[i].selected = true ;
+}
+function UnSelectAllCBBox(CbBox)
+{
+    len = GetObjectByName(CbBox).options.length ;
+    for( i=len-1;i>=0;i--)
+      GetObjectByName(CbBox).options[i].selected = false ;
+}
+
+function view_sample(spid)
+{
+	var arrCol = new Array();
+	switch (spid) {
+	case 0 :
+	  arrCol = Array(0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18);
+	  break;
+	case 1 :
+	  arrCol = Array(0,1,2,3);
+	  break;
+	case 2 :
+	  arrCol = Array(0,2,4,6,7);
+	  break;
+	case 3 :
+	  arrCol = Array(0,1,3,5);
+	  break;
+	case 4 :
+	  arrCol = Array(0,8,10,13,14,15,16);
+	  break;
+	default :
+	  arrCol = Array(0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18);
+	} 
+	
+	obj1 = frm.list_kolom;
+	obj2 = GetObjectByName("kolom[]");
+	
+	UnSelectAllCBBox('list_kolom');
+	
+	for(a=0; a<arrCol.length; a++)
+	{
+		//window.alert(arrCol[a]);
+		obj1.options[arrCol[a]].selected=true;
+	}
+	ClearCBBox("kolom[]");
+	to_right();
+	SelectAllCBBox("kolom[]");
+
+	objFrame = GetObjectByName("sample_frame");
+	url = "?mod=report_company_bill_rekap_sample";
+	for(b=0; b<obj2.length; b++)
+	{
+		url += "&kolom[]=" + obj2.options[b].value;
+	}
+	objFrame.location = url;
+
+}
+function autoselect_kolom(arrCol)
+{
+	obj1 = frm.list_kolom;
+	obj2 = GetObjectByName("kolom[]");
+	
+	UnSelectAllCBBox('list_kolom');
+	
+	for(a=0; a<arrCol.length; a++)
+	{		
+		obj1.options[arrCol[a]].selected=true;
+	}
+	
+	ClearCBBox("kolom[]");
+	to_right();
+	SelectAllCBBox("kolom[]");
+
+	//frm.submit();
+}
+</script>
+<form name="frm" id="frm" method="post" action="?mod=report_company_bill_rekap_popup&cmd=pilih_kolom&{sid}" onSubmit="return SelectAllCBBox('kolom[]');" style="display:{noneExcel}">
+<input type="hidden" name="d_s" value="{d_s}" />
+<input type="hidden" name="m_s" value="{m_s}" />
+<input type="hidden" name="y_s" value="{y_s}" />
+<input type="hidden" name="d_e" value="{d_e}" />
+<input type="hidden" name="m_e" value="{m_e}" />
+<input type="hidden" name="y_e" value="{y_e}" />
+<input type="hidden" name="is_paid" value="{is_paid}" />
+<input type="hidden" name="ifirm_id" value="{ifirm_id}" />
+<input type="hidden" name="is_inpatient" value="{is_inpatient}" />
+<input type="hidden" name="detail_jd" value="{detail_jd}" />
+<input type="hidden" name="checkRegpid" value="{checkRegpid}" />
+<input type="hidden" name="rTipe" value="{rTipe}" />
+  <table width="500" >
+    <tr> 
+      <td width="34%" align="right">
+	  	<select name="list_kolom" size="15" multiple  id="list_kolom" style="width:200px">
+		<!-- BEGIN DYNAMIC BLOCK: data -->
+		{startGroup}
+		<option value="{id}">{value}</option>
+		{endGroup}
+		<!-- END DYNAMIC BLOCK: data -->
+      </select>
+      </td>
+      <td width="10%" align="center"><br> <input type="button" name="Button" value="   &gt;&gt;   "  onClick="to_right();"> 
+        <br> <br> <input type="button" name="Button" value="   &lt;&lt;   "  onClick="removeKolom();"> 
+        <br> <br>
+      </td>
+      <td width="56%">
+      <select name="kolom[]" id="kolom[]" size="15" multiple  style="width:200px">
+        </select>
+        </td>
+    </tr>    
+  </table>
+  <table width="500">
+    <!--tr> 
+      <td width="94">Discount</td>
+      <td width="13" align="center">:</td>
+      <td width="379"><input name="var_disc" type="text"  id="var_disc" value="{VDISC}" size="6">
+        % </td>
+    </tr-->
+    <tr>
+    	<td colspan="3" align="center"><input type="submit" name="Submit" value="{Lihat}" >&nbsp;<input type="button" name="Button" value="{Batal}"  onClick="window.close();"></td>
+    </tr>
+  </table>
+</form>
+{LISTING}
+<script language="javascript">
+<!--{AUTO_COLUMN}-->
+</script>
+<!-- end keuangan_company_bill_reportRekapViewCustom.html -->

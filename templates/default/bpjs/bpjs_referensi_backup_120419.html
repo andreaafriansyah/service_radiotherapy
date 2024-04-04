@@ -1,0 +1,40 @@
+<script language="javascript">
+	function pilih(kode,nama){
+      window.opener.document.getElementById('{tipe}').value=kode; 
+			window.opener.document.getElementById('{tipe}text').value=nama; 
+			window.close();
+		}
+</script>
+<h1>Pencarian Referensi</h1>
+<div class="listing">
+<form action="?mod=verifikasi_bpjs&cmd=bpjs_referensi&tipe={tipe}" name="form1"  id="form1" method="post">
+<input name="pid" type="hidden" id="pid" value="{PID}" />
+
+<table width="100%" border="0">
+  <tr>
+    <td class="label">Nama / Kode </td>
+    <td>&nbsp;&nbsp;&nbsp;
+<input type="text" name="cari" id="cari" value="{CARI}" />       
+&nbsp;&nbsp;&nbsp;
+<input type="submit" name="submit" value="CARI" />        
+    
+    </td>
+    <td>&nbsp;</td>
+  </tr>
+</table>
+</form>
+</div>
+<div class="listing">
+<table width="100%" border="1">
+  <thead>
+  <tr>
+    <th>Kode</th>
+    <th>Nama</th>
+    <th>Pilih</th>
+  </tr>
+</thead>
+<tbody>
+{DATA}</tbody>
+</table>
+</div>
+<input type="button" name="button" value="Pilih" onclick="pilih()" />

@@ -1,0 +1,139 @@
+<script>
+function reload(){
+frm.submit();
+}
+</script>
+<!-- start pharmacy_depot_stok_item --> 
+<h1>{LIST}</h1>
+<!-- BEGIN DYNAMIC BLOCK: xlshide -->
+
+<form id="frm" name="frm" action="?mod={VMOD}&cmd=list_stok&from={VFROM}&{SID}" method="GET" style="width: 95%;" class="centered">
+<input type="hidden" name="mod" value="{VMOD}" />
+<input type="hidden" name="from" value="{VFROM}" />
+<input type="hidden" name="cmd" value="list_stok" />
+<input type="hidden" name="mode" value="{MODE}" />
+<input type="hidden" name="xls" value="" />
+<input type="hidden" name="tampil" />
+<table width="100%">
+    <!--
+    <tr>
+    	<td width="20%" class="label">{AWAL}</td>
+    	<td width="30%">
+            <input type="text" name="tgl1" id="tgl1" value="{VTGL1}" readonly="readonly" />
+            <img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl1', 'dd-mm-y')" />
+        </td>
+    	<td width="20%" class="label">{AKHIR}</td>
+    	<td>
+            <input type="text" name="tgl2" id="tgl2" value="{VTGL2}" readonly="readonly" />
+            <img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl2', 'dd-mm-y')" />
+        </td>
+    </tr>
+    -->
+    <tr>
+    	<td class="label">{Tgl Trans}</td>
+        <td>
+        <input type="text" name="tgl_trans" id="tgl_trans" size="20" maxlength="10" readonly="readonly" value="{tgl_trans}" /> 
+        <img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl_trans', 'dd-mm-y')" alt="Tanggal Transaksi"/>
+        </td>
+        <td class="label">{Coa Inven}</td>
+    	<td>{CBCOAID}</td>
+    </tr>
+	<tr>
+    	<td width="20%" class="label">{Golongan}</td>
+    	<td width="30%">{KEL_BRG}</td>
+    	<td width="20%" class="label">{GUDANG}</td>
+    	<td>{SGUDANG}</td>
+    </tr>
+    <tr>
+        <td class="label">{Material Group}</td>
+        <td>{CB_MATERIAL}</td>
+        <td class="label">{GOL2}</td>
+    	<td>{CB_GOL2}</td>
+    </tr>
+	<tr>
+    	<td class="label">{Kode Barang}</td>
+    	<td><input type="text" value="{VKODE_BRG}" name="kode_brg" size="40" /></td>
+        <td class="label">{Nama Barang}</td>
+        <td><input type="text" value="{VNAMA_BRG}" name="nama_brg" size="43" /></td>
+    </tr>
+    <tr> 
+		<td class="label">{kategori barang}</td>
+		<td>{CB_KATBRG}</td>
+       
+ <td class="label">{RAK}</td>
+        <td>{VRAK}</td>
+	</tr>
+    <tr>
+        <td class="label">Principal</td><td>{cb_principal}</td>
+        <td class="label">Status Barang</td>
+        <td>{CB_STATBRG}</td>
+    </tr>
+</table>
+<input type="submit"  value="{View}" onclick="frm.xls.value='';frm.tampil.value='yes'"/>
+{SAVE_TO_EXCEL}
+</form>
+
+<!-- END DYNAMIC BLOCK: xlshide -->
+
+<div class="listing">
+<!--div class="listwrap"-->
+<!--table width="1000" id="mainTable"-->
+<table width="100%">
+  <thead align="center"> 
+    <tr>
+        <th width="8%">{KODE}</th>
+        <th>{NM_ITEM}</th>
+        <th width="8%">{UNIT}</th>
+        <th>{Golongan}</th>
+        <th>{Material Group}</th>
+       <th>Rak Penyimpanan</th>
+        <th>Pabrik</th>
+        <th width="8%">Harga rata - rata</th>
+        <th width="8%">{AMOUNT}</th>
+        <th width="6%">{STOK}</th>
+        <th width="6%">{EXP}</th>
+        <th width="6%">{SISA STOK}</th>
+        <th width="5%">{MIN}</th>
+        <th width="5%">Aktif</th>
+        <th width="5%">{ACTION}</th>
+    </tr>
+  </thead>
+
+<tbody>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr {ALERT}> 
+        <td>{CODES}</td>
+        <td>{NAME}</td>
+        <td align="center">{UNIT}</td>
+        <td>{VGOL}</td>
+        <td>{VMATERIAL}</td>
+        <td>{VRAK}</td>
+        <td>{vnama_pabrik}</td>
+        <td align="right">{VAVG}</td>
+        <td align="right">{VAMOUNT}</td>
+        <td align="right">{VSTOK}</td>
+        <td align="right">{VEXPIRED}</td>
+        <td align="right">{VSISA}</td>
+        <td align="right">{MIN_UNIT}</td>
+        <td align="center">{VAKTIF}</td>
+        <td align="center">{DETAIL}</td>
+    </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  <tr style="display:{SH_TALL}"><td colspan="21"><hr /></td></tr>
+  <tr style="display:{SH_TALL}"><td colspan="6"><strong>Total All</strong></td>
+  	  <td align="right">&nbsp;<!--strong>{T_VAVG}</strong--></td>
+      <td align="right"><strong>{T_VAMOUNT}</strong></td>
+      <td align="right">&nbsp;<!--strong>{T_VSTOK}</strong--></td>
+      <td align="right">&nbsp;<!--strong>{T_VEXPIRED}</strong--></td>
+      <td align="right">&nbsp;<!--strong>{T_VSISA}</strong--></td>
+      <td colspan="12">&nbsp;</td>
+      </tr>
+</tbody>
+</table>
+<div class="tableFoot">{PREVNEXT}</div>
+</div>
+<script>
+//if(typeof tableScroll == 'function'){tableScroll('mainTable');}
+</script>
+
+<!-- end pharmacy_depot_stok_item -->

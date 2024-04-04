@@ -1,0 +1,71 @@
+<!-- start igd_resep_elektronik_pengkajian.html-->
+<script type="text/javascript">
+function detail_row_d(rowid, obj, mode)
+{    
+    mode_x = mode;
+    var location = $(obj).parent().find("input#location_" + mode + "_" + rowid).val();
+    popFullScreen2(location);
+}
+</script>
+<body {ERRALERT}>
+<div id="daily_dose" >
+	<div class="listing">
+	<div class="tableTitle" style="margin: 0;">{Judul_Daily}</div>
+	<table width="100%">
+	<tr>
+		<th width="5%">{NO}</th>
+		<th width="10%">{TANGGAL}</th>
+		<th width="10%">{NORES}</th>
+		<th>{DOKTER}</th>
+		<th>{USER}</th>
+        <th width="10%">STATUS</th>
+		<th width="5%" align="center" style="display : {VALDADOS}">{ACTION}</th>
+	</tr>
+	<!-- BEGIN DYNAMIC BLOCK: rowd -->
+	<tr>
+		<td align="center">
+			{VNO_D}
+		</td>
+		<td align="center">
+			{DATE_D}
+		</td>
+		<td align="center">
+			<a href="#" onClick="detail_row_d({ROWID_D}, this, 'detail');">{VNORES_D}</a>
+			<input type="hidden" value="{LOCATIONDETAIL_D}" name="location_detail_{ROWID_D}" id="location_detail_{ROWID_D}" />
+		</td>
+		<td align="center">
+			{VDOKTER_D}
+		</td>
+		<td align="center">
+			{VUSER_D}
+		</td>
+        <td>{VSTATUS}</td>
+		<td align="center" style="display : {VALDADOS}">
+			{VFUNC_D}
+			<input type="hidden" value="{ISCONFM_D}" name="is_confirmed_d" id="is_confirmed_d" />
+			<input type="hidden" value="{LOCATIONEDIT_D}" name="location_edit_{ROWID_D}" id="location_edit_{ROWID_D}" />
+			<input type="hidden" value="{LOCATIONDEL_D}" name="location_del_{ROWID_D}" id="location_del_{ROWID_D}" />
+            
+		</td>
+	</tr>
+	<!-- END DYNAMIC BLOCK: rowd -->
+	<tfoot>
+		<tr>
+			<td colspan="9"></td>
+		</tr>
+	</tfoot>
+	</table>
+	<center>
+	<input type="button" value=" refresh " onClick="window.location.reload();" style="display : {VALDADOS2}" />
+    &nbsp;&nbsp;
+<input type="button" value="Resep Elektronik" onClick="NewWindow('index.php?mod=patient_inpatient_resep_noheader&cmd=resep_daily&regpid={VREGPID}&pid={VPID}&type_data={VTYPE_DATA}&from=resep_extra&{SID}','select_formula',window.parent.screen.width,window.parent.screen.height,'yes')" {tampil_rajal}/>
+&nbsp;&nbsp;
+    <input type="button" value="Resep Elektronik Daily" onClick="NewWindow('index.php?mod=patient_obat_daily_v2&cmd=resep_daily_v2&regpid={VREGPID}&pid={VPID}');" {tampil_inap} />
+    <input type="button" name="button"  value=" Tutup " onClick="window.close();" style="display:{POPUP}" />
+   <!-- 
+	&nbsp;
+	<input type='button' value="Add Resep" class='buttons' onclick="popFullScreen('index.php?mod=patient_outpatient_resep_noheader&cmd=resep_daily&regpid={VREGPID}&pid={VPID}&penrek={penrek}&type_data={VTYPE_DATA}&{SID}')" />
+	</center>-->
+  </div>
+</div>
+<!-- end igd_resep_elektronik_pengkajian.html-->

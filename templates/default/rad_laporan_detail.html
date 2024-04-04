@@ -1,0 +1,50 @@
+<!-- start rad_laporan_detail.html -->
+<br><br>
+<table width="100%"    >
+	<tr align="left" bgcolor="#DEE0E0"> 
+    <td height="1" colspan="2"></td>
+  </tr>
+  <tr> 
+    <td colspan="2" > <b><img src="images/documents.gif" width="16" height="17" align="absmiddle"> 
+      {TITLE_LIST} </b></td>
+  </tr>
+  <tr align="left" bgcolor="#DEE0E0"> 
+    <td height="1" colspan="2"></td>
+  </tr>
+  <tr> 
+    <td width="6%">{NO_REG}</td>
+    <td width="21%">:&nbsp;{VNO_REG}</td>    
+  </tr>  
+  <tr> 
+    <td width="6%">{ORDER_DATE}</td>
+    <td width="21%">:&nbsp;{VORDER_DATE}</td>
+  </tr>
+	<tr>
+		<td width="6%">{DR_PERUJUK}</td><td width="50%">:&nbsp;{VDR_PERUJUK}</td>
+	</tr>	
+</table>
+<br>
+<table width="100%"    >
+  <tr align="left" bgcolor="#000000"> 
+    <td height="1" colspan="3"></td>
+  </tr>
+  <tr> 
+    <td width="19%" align="center" >{NAMA_RAD}</td>
+    <td width="20%" align="center" >{TGL_SELESAI}</td>
+    <td width="49%" align="center" >{SUMMARY}</td>
+  </tr>
+  <tr align="left" bgcolor="#000000"> 
+    <td height="1" colspan="3"></td>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr align="center" > 
+    <td align="center">{VNAMA_RAD}</td>
+    <td align="center">{VTGL_SELESAI}</td>
+    <td align="left">{VSUMMARY}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  <tr align="left" bgcolor="#EEEEEE"> 
+    <td height="1" colspan="3"></td>
+  </tr>
+</table>
+<!-- end rad_laporan_detail.html -->

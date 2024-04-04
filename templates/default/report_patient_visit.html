@@ -1,0 +1,86 @@
+<!-- start report_patient_visit-->
+<h1>
+<img src="images/icon/tindakan.gif" width="27" height="17" align="absmiddle"> 
+Patient Visit Time Report
+</h1>
+<FORM METHOD=POST action="" name="login_form">
+  <table width="100%"  align="center"   >
+    <tr> 
+      <td colspan="4" ></td>
+    </tr>
+    <tr> 
+      <td width="10%">&nbsp;{PERIODA} : &nbsp; </td>
+      <td width="52%"> <select name="d" >{D}
+        </select>
+        / 
+        <select name="m" >{M}
+        </select>
+        / 
+        <select name="y" >{Y}
+        </select> &nbsp; - &nbsp; <select name="d2" >{D2}
+        </select>
+        / 
+        <select name="m2" >{M2}
+        </select>
+        / 
+      <select name="y2" >{Y2}
+        </select>&nbsp;&nbsp;&nbsp;
+	  &nbsp;&nbsp;&nbsp;</td>
+      <td width="25%">
+      
+Berdasarkan : 
+<select name="berdasarkan">
+      		<option value="a.discharge_date" {sel}>TANGGAL PULANG</option>
+      		<option value="c.bill_date" {sel2}>TANGGAL BILLING</option>
+      </select>
+      
+      </td>
+      <td width="13%"><input name="login_button" type="submit"  value=" {Tampil} " onclick="document.login_form.login_button.disabled=true;document.login_form.login_button.bgcolor='#ABB4CC';document.login_form.login_button.value='PLEASE WAIT ....';document.login_form.submit();" /></td>
+    </tr>
+  </table>
+</FORM>
+<div class="tableLegend">
+<table width="100%"  align="center"  >
+    <tr> 
+      <td width="65%" align="center">
+        PATIENT  VISIT TIME  REPORT <!--( &gt; 2 HOURS)--> </td>
+    </tr>
+</table>
+</div>
+<div class="listing">
+<table width="100%"  align="center"   >
+  <tr>
+    <th width="5%" align="center" >NO</th>
+    <th width="6%" align="center">RM</th>
+    <th width="10%" align="center">NAMA</th>
+    <th width="10%" align="center">TGL. REGISTRASI</th>
+    <th width="10%" align="center">TGL. PULANG</th>
+    <th width="10%" align="center">TGL. BILLING</th>
+    <th width="6%" align="center">NO. REGISTRASI</th>
+	<th width="15%" align="center">DOKTER</th>
+    <th width="15%" align="center">DEPARTMENT</th>
+    <th width="15%" align="center">INTERVAL REG - PULANG</th>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+    <td align="center">{NO}</td>
+    <td align="center">{MRNUMBER}</td>
+    <td>{NAME_REAL}</td>
+    <td align="center">{ADM DATE}</td>
+    <td align="center">{DISCHARGE_DATE}</td>
+    <td align="center">{BILL_DATE}</td>
+    <td>{NO REGISTRASI}</td>
+	<td align="left">{DOCTOR}</td>
+    <td align="left">{DEPARTMENT}</td>
+    <td align="left">{INTERVAL}</td>
+  </tr>
+  
+
+  <!-- END DYNAMIC BLOCK: row -->
+</table>
+
+<br><br>
+<input type="button" value = "{Tutup}" onClick="JavaScript:window.close();"  >
+&nbsp;{SAVE_TO_EXCEL}
+<!-- end report_patient_visit -->
+</div>

@@ -1,0 +1,34 @@
+<!-- start report_konsultasi_excel.html -->
+<h1>{REPORT_CONSULTATION}</h1>
+<br \>
+<table width="100%">
+    	<tr>
+	      	<th width="6%" align="center" valign="middle">No.</th>
+      	  <th width="10%" align="center" valign="middle">{Tanggal}</th>
+      	  <th width="8%" align="center" valign="middle">{No.Rm}</th>
+      	  <th width="20%" align="center" valign="middle">{Nama Pasien}</th>
+      	  <!--th width="13%" align="center" valign="middle">{Umur}</th-->
+          <th width="10%" align="center" valign="middle">{DATE_BIRTH}</th>
+          <th width="14%" align="center" valign="middle">{Visit Type}</th>
+      	  <th width="15%" align="center" valign="middle">{ROOM_CLASS}</th>
+      	  <th width="14%" align="center" valign="middle">{Result}</th>
+	      	<th width="15%" align="center" valign="middle">{Ahli Gizi}</th>
+  </tr>	      	
+		    
+    	<!-- BEGIN DYNAMIC BLOCK: row -->
+    	<tr > 
+      		<td align="center">{VNO}</td>
+      		<td align="left">&nbsp;{VTGL}</td>
+      		<td align="center">{VRM}&nbsp;</td>
+      		<td align="left">{VNAMA}</td>
+      		<!--td align="center">{VUMUR}&nbsp;</td-->
+          <td align="center">{VDATE_BIRTH}&nbsp;</td>
+      		<td align="left">{VVISIT}&nbsp;</td>
+          <td align="left">{VROOM_CLASS}&nbsp;</td>
+      		<td align="left">{VRESULT}&nbsp;</td>
+      		<td align="left">{VDOCTOR}&nbsp;</td>                 		
+    	</tr>
+    	<!-- END DYNAMIC BLOCK: row -->    
+</table>
+
+<!-- end report_konsultasi_excel.html --> 

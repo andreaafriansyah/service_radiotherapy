@@ -1,0 +1,58 @@
+<!-- START: list_mst_alat_penunjang_add.html -->
+
+<script type="text/javascript">
+	function doAdmit ()
+	{
+		if (!checkBlank(frm.kode_alat, frm.nama_alat, frm.type_alat)) return false;
+
+        if (document.getElementById('aktif').checked == false && document.getElementById('nonaktif').checked == false)
+        {
+        	alert('Status Belum Dipilih');
+    		return false;
+        }
+
+		if (confirm('Proses Data ? '))
+            frm.submit();
+
+        return false;
+	}
+</script>
+<div class="popwrap">
+	<div class="popcontent">
+<form name="frm" id="frm" method="POST" action="?mod=masterdata_ruprak_nh&cmd=list_mst_alat_penunjang_add&act=yes&{SID}" class="forms clear">
+	<input type="hidden" name="mapid" id="mapid" value="{VMAPID}" />
+
+	<header>
+        {{Daftar Master Alat Penunjang}}
+    </header>
+
+  	<table width="100%" class="typ1 noborder noshadow">
+		<tr>
+			<td class="label" width="20%">{{Kode Alat}}</td>
+			<td width="30%"><input type="text" name="kode_alat" id="kode_alat" value="{VKODE_ALAT}" style="width:100%" /></td>
+			<td class="label" width="20%">{{Nama Alat}}</td>
+			<td width="30%"><input type="text" name="nama_alat" id="nama_alat" value="{VNAMA_ALAT}" style="width:100%" /></td>
+		</tr>
+		<tr>
+			<td class="label">{{Type Alat}}</td>
+			<td>{CBTYPE}</td>
+			<td class="label">{{Nomor Alat}}</td>
+			<td><input type="text" name="nomor_alat" id="nomor_alat" value="{VNOMOR_ALAT}" style="width:100%" /></td>
+		</tr>
+		<tr>
+			<td class="label">{{Status}}</td>
+			<td>
+				<input type="radio" name="is_aktif" id="aktif" value="t" {CHKST} /> {{Aktif}} &nbsp;
+				<input type="radio" name="is_aktif" id="nonaktif" value="f" {CHKSF} /> {{Tidak Aktif}}
+			</td>
+		</tr>
+	</table>
+
+	<footer>
+		<input class="btn btn-default" type="button" name="close" id="close" value="{{Tutup}}" onclick="window.close();" />
+		<input class="btn btn-primary" type="button" name="save" id="save" value="{{Simpan}}" onclick="doAdmit();" />
+	</footer>
+</form>
+</div>
+</div>
+<!-- END: list_mst_alat_penunjang_add.html -->

@@ -1,0 +1,125 @@
+<!-- start rl53penyakitranap.html -->
+<script language="javascript">
+
+function print_and_close()
+{
+	/*document.getElementById('pengirim').style.border = 0;
+	document.getElementById('penerima').style.border = 0;
+	document.getElementById('d').style.border = 0;
+	document.getElementById('m').style.border = 0;
+	document.getElementById('y').style.border = 0;
+	document.getElementById('h').style.border = 0;
+	document.getElementById('i').style.border = 0;
+	document.getElementById('tgl').style.border = 0;
+	document.getElementById('jam').style.border = 0;
+	document.getElementById('lain').style.border = 0;
+	document.getElementById('lain').style.overflow = 'hidden';
+	document.getElementById('tombol').style.visibility='hidden';
+	document.getElementById('tombol2').style..visibility='hidden';*/
+	
+	window.print();
+		
+	window.close();
+	
+}
+</script>
+
+<div class="print_function" id="divButtons" style="{VIEW_ONLY}">
+  <form method="post" action="?mod=laboratorium_list_order_search_detail&locid={LOCID}&{SID}"> 
+    <input name="tombol" type="button"  id="tombol" onClick="print_and_close();" value="Print" />
+    <input type="button" value="Close" onClick="JavaScript:window.close();"><input name="id_show" id="id_show" type="hidden" value="n" />
+  </form> 
+
+</div>
+
+<div class="print">
+
+<table width="100%" border="0" style="border:none;">
+<tr>
+  <tdead>
+  <td class="hinfo" colspan="3">
+	<img src="images/interface/baktihusada.jpg" style="height:90px; width:auto">
+            <div class="hinfo">
+              <h1 style="font-family:Arial, Helvetica, sans-serif">Formulir RL {TITLE}</h1>                
+                <h2 style="font-size:14px">{JUDUL}</h2>
+</div>
+	</td>
+	</thead>
+</tr>
+</table>
+<br>
+<table width="100%" border="1" cellspacing="2" cellpadding="5">
+  <tr>
+    <td>
+    <form action="print.php?mod=report_rl5_list&cmd=rl53_pennyakitranaprajal&tipe={tipe}" method="post" name="frm">
+
+        <table width="50%" border="0" cellspacing="2" cellpadding="5" align="left" style="font-size:11px">
+          <tr>
+            <td class="label" width="40%">Kode RS</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td class="label">Nama RS</td>
+            <td>{VRS}</td>
+          </tr>
+          <tr>
+            <td class="label">{PERIODA}</td>
+            <td>{BLN1} &nbsp;{VTAHUN}</td>
+          </tr>
+        </table>
+        <div style="clear:both"></div>
+        <input type="submit" name="submit" value="Search" class="submit"  style="margin:10px;"/>
+            {EXCEL}
+	    {EXCELL}
+            
+    </form>
+    </td>
+  </tr>
+  <tr>
+    <td><table width="100%" border="1" cellspacing="2" cellpadding="5">
+      <tr align="center">
+        <td rowspan="2" width="5%" class="label">No Urut</td>
+        <td rowspan="2"  width="10%"class="label">No. Daftar Terperinci</td>
+        <td rowspan="2" class="label">Golongan Penyebab Penyakit</td>
+        <td colspan="2" class="label">Pasien Keluar Hidup Menurut Jenis Kelamin</td>
+        <td colspan="2" class="label">Pasien Keluar Mati Menurut Jenis Kelamin</td>
+        <td rowspan="2" class="label">Jumlah Pasien Keluar Hidup </td>
+        <td rowspan="2" class="label">Jumlah Pasien Keluar Mati</td>
+      </tr>
+      <tr align="center">
+        <td class="label" width="13%">LK</td>
+        <td class="label" width="13%">PR</td>
+        <td class="label" width="13%">LK</td>
+        <td class="label" width="13%">PR</td>
+        </tr>
+      <tr align="center" style="background-color:#999">
+        <td>1</td>
+        <td>2</td>
+        <td>3</td>
+        <td>4</td>
+        <td>5</td>
+        <td>6</td>
+        <td>7</td>
+        <td>8</td>
+        <td>9</td>
+      </tr>
+          <!-- BEGIN DYNAMIC BLOCK: row -->
+      <tr>
+        <td align="center" width="2%">{VNO}</td>
+        <td width="5%" align="center">{kode}</td>
+        <td>{nama}</td>
+        <td align="center">{male}</td>
+        <td align="center">{female}</td>
+        <td align="center">{male2}</td>
+        <td align="center">{female2}</td>
+        <td align="center">{hidup}</td>
+        <td align="center">{mati}</td>
+      </tr>
+          <!-- END DYNAMIC BLOCK: row -->
+    </table>
+    
+    </td>
+  </tr>
+</table>
+
+<!-- end sl4ranap.html -->

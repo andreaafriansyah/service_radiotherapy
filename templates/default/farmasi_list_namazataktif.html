@@ -1,0 +1,144 @@
+<!-- start farmasi_list_namazataktif.html -->
+<script type="text/javascript" src="assets/base/scripts/system/jquery.layout.min.js"></script>
+<script type="text/javascript">
+    var barLayout; 
+    $(document).ready(function () {
+
+        $('body').layout({ 
+            
+                applyDefaultStyles:     false
+            ,   center__paneSelector:   ".popwrap" 
+            ,   center__onresize:       "middleLayout.resizeAll" 
+
+        });
+
+        $('.popwrap').layout({ 
+            
+                applyDefaultStyles:     false
+            ,   center__paneSelector:   ".popcontent" 
+            ,   center__onresize:       "middleLayout.resizeAll" 
+            ,   north__paneSelector:    ".popheader" 
+            ,   north__size:            91
+            ,   north__resizable:       false
+            ,   north__closable:        false
+            ,   north__spacing_open:    0
+            ,   south__paneSelector:    ".popfooter" 
+            ,   south__size:            91
+            ,   south__resizable:       false
+            ,   south__closable:        false
+            ,   south__spacing_open:    0
+        });
+
+    });
+
+    function addgenerik(frm)
+    {
+    		
+    		if (!checkBlank(frm.nama_generik)) {return false;}
+    		
+    		if (confirm('Simpan data nama Zat Aktif?'))
+    		{
+    			return true;	
+    		}
+    		
+    }
+
+    var rowCount = 0;
+    if(opener.document.getElementById('row').value==''){
+    	rowCount=0;
+    }
+    else {
+    	
+    	row=opener.document.getElementById('row').value.split(',');
+    	for(var a in row) { 
+    		rowCount=(a*1)+1;
+    	}
+    }
+    	
+
+    function addItemGenerik(satuan,kode,kecil)
+    		{
+    		 	window.opener.addItemGenerik(satuan);
+                //window.close();
+    		}
+            
+    function editData(kode,nama) {
+        document.getElementById('nama_generik').value=nama;
+        document.getElementById('kode_generik').value=kode;
+        document.getElementById('status').value='edit';
+        document.getElementById('input_data').focus();
+    }
+
+</script>
+
+<div class="popwrap">
+
+    <div class="popheader" style="padding: 0;">
+        <form class="v3" name="listform" id="listform" action="" method="POST" class="forms">
+            <!--input type="hidden" value="select_namagenerik" name="mod" />    
+            <input type="hidden" value="farmasi_list_nama_generik" name="cmd" /-->  
+            <input type="hidden" value="select_zat_aktif" name="mod" />    
+            <input type="hidden" value="farmasi_list_nama_zataktif" name="cmd" />
+            <header>{SATUAN}</header>
+            <div class="padding-10 form-bg">
+                <fieldset>
+                    <div>
+                        <input type="text" name="satuan" class="float" style="width: 90%;" />
+                        <input class="float append text" style="width: 10%; padding: 6px; color: #FFF; background: #3276B1;" type="submit" value="{CARI}" name="cari" />
+                    </div>
+                </fieldset>
+            </div>
+        </form>
+    </div>
+
+    <div class="popcontent">
+
+        <table width="100%" class="typ1 strp">
+            <thead>
+                <tr>
+                    <th align="center" width="2%">No</th>
+                    <th align="center" >{Satuan}</th>
+                    <th align="center" width="20%">&nbsp;</th>
+                <tr> 
+            </thead>
+            <tbody>
+                <!-- BEGIN DYNAMIC BLOCK: row -->
+                <tr> 
+                    <td align="center">{VNO}</td>
+                    <td align="">{VSATUAN}</td>
+                    <td align="">
+                    {PILIH}
+                    <input value="PILIH" class="btn btn-default" type="button" name="btn_pil{VNO}" class="buttons" onclick="addItemGenerik('{VSATUAN}')" />
+                    <input type="button" class="btn btn-default" value="EDIT" onclick="editData('{KODESAT}','{VSATUAN}');" />
+                    </td>
+                </tr>
+                <!-- END DYNAMIC BLOCK: row -->
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td colspan="4" class="paging">{PREVNEXT}</td>
+                </tr>
+            </tfoot>
+        </table>
+
+    </div>
+
+    <div class="popfooter" style="padding: 0; text-align: left;">
+        <form class="v3" name="addform" id="addform" action="?mod=select_zat_aktif&cmd=farmasi_add_zat_aktif_act" method="POST">
+            <header>Tambah / Edit Nama Zat Aktif</header>
+            <div class="padding-10 form-bg">
+                <fieldset>
+                    <div>
+                        <input type="text" name="nama_generik" id="nama_generik" class="float" style="width: 90%" />
+                        <input type="hidden" name="kode_generik" id="kode_generik" />
+                        <input class="float append text" style="width: 10%; padding: 6px; color: #FFF; background: #3276B1;" type="submit" value="Simpan" name="Simpan" onclick="return addgenerik();" id="input_data" />
+                        <input type="hidden" name="status" id="status" />
+                    </div>
+                </fieldset>
+            </div>
+        </form>
+    </div>
+
+
+</div>
+<!-- end farmasi_list_namazataktif.html -->

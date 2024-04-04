@@ -1,0 +1,62 @@
+<!-- start report_ar_admedika_lampiran.html -->
+<h1>Rekapitulasi Tagihan Admedika</h1>
+<FORM METHOD=POST action="?mod=report_company_bill_noheader&cmd=ar_admedika_lampiran&{SID}" name="login_form" style="width:500px;" class="centered">
+  <table width="100%"   >
+	<tr>
+		<td class="label">List Billing</td>
+        <td><input type="text" name="list_bill" value="{VLIST_BILL}"  style="width:100%" id="list_bill" ></td>
+	</tr>
+  </table>
+  <input name="login_button" type="submit"  value="SHOW REPORT" onClick="document.login_form.login_button.disabled=true;document.login_form.login_button.bgcolor='#ABB4CC';document.login_form.login_button.value='PLEASE WAIT ....';document.login_form.show_now.value='yes';document.login_form.submit();">
+  <input type=hidden name=show_now value="{SHOW}">
+</FORM>
+
+<div class="listing">
+<table width="100%"   >
+  <tr>
+    <th width="7%" rowspan ="2" >NO</th>
+    <th  rowspan ="2" >TGL KUNJUNGAN</th>
+    <th  width="35%" rowspan ="2" >NAMA PASIEN</th>
+    <th  rowspan ="2" >NO KARTU PESERTA</th>
+    <th  rowspan ="2" >PATIENT BILL</th>
+    <th  colspan ="3" >UMUM</th>
+    <th  colspan ="4" >LAIN-LAIN</th>
+    <th  rowspan ="2" >TOTAL BIAYA</th>
+    <th  rowspan ="2" >SELISIH</th>
+    <th  rowspan ="2" >JUMLAH DITAGIHKAN</th>
+    <th  rowspan ="2" >UNKNOWN</th>
+  </tr>
+  <tr>
+    <th >UMUM</th>
+    <th >GIGI</th>
+    <th >SPES</th>
+    <th >USG</th>
+    <th >LAB</th>
+    <th >RAD</th>
+    <th >OBAT</th>
+  </tr>
+ 
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+  	<td width="7%" >{VNO}</td>
+    <td >{VDATE}</td>
+    <td  width="35%" >{VNAMA}</td>
+    <td >{VKARTU}</td>
+    <td >{VBILL}</td>
+    <td  align="right" >{VUMUM}</td>
+    <td  align="right" >{VGIGI}</td>
+    <td  align="right" >{VSPES}</td>
+    <td  align="right" >{VUSG}</td>
+    <td  align="right" >{VLAB}</td>
+    <td  align="right" >{VRAD}</td>
+    <td  align="right" >{VOBAT}</td>
+    <td  align="right" >{VTOTAL}</td>
+    <td  align="right" >{VPASIEN}</td>
+    <td  align="right" >{VJUMLAH}</td>
+    <td  align="right" >{VUC}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+</table>
+{SAVE_TO_EXCEL}
+</div>
+<!-- end report_ar_admedika_lampiran.html -->

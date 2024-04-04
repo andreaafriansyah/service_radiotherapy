@@ -1,0 +1,37 @@
+<!-- start unbill_settlement_report -->
+{PARAM}
+
+<div class="listing">
+	<table width="100%" >
+		<tr> 
+			<th width="1%" align="center">NO</th>
+		  <th align="center">No. Reg </th>
+		  <th align="center">NAMA PASIEN </th>
+		  <th align="center">DESKRIPSI</th>
+		  <th width="1%" align="center">TGL</th>
+		  <th align="center">JUMLAH UANG</th>
+			<th align="center">SALDO</th>
+	 	</tr>
+
+<!-- BEGIN DYNAMIC BLOCK: row -->
+
+<!-- BEGIN DYNAMIC BLOCK: anak -->
+		<tr> 
+			<td height="25" align="center">{no}</td>
+			<td align="left" nowrap="nowrap">{noreg}</td>
+			<td height="25" align="left" nowrap="nowrap">{name}</td>
+			<td height="25" align="center" nowrap="nowrap">{ref_text}</td>
+			<td height="25" align="center" nowrap>{mydate}</td>
+			<td height="25" align="right" nowrap>{myamount}</td>
+			<td align="right" nowrap>{saldo}</td>
+	 	</tr>		
+<!-- END DYNAMIC BLOCK: anak -->
+		<tr> 
+			<td height="25" align="right" colspan="5" class="label">{total_coname}</td>
+			<td height="25" align="right" nowrap class="label"><strong>{jml_myamount}</strong></td>
+			<td align="right" nowrap class="label"><strong>{jml_up0}</strong></td>
+		</tr>
+<!-- END DYNAMIC BLOCK: row -->
+	</table>	
+</div>
+<!-- end unbill_settlement_report -->

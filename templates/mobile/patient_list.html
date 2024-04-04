@@ -1,0 +1,29 @@
+<!-- start mobile/patient_list.html -->
+    <!-- B: Header -->
+    <header id="header"></header>
+    <!-- E: Header -->
+    <!-- B: User Menu -->
+    <article id="umenu"></article>
+    <!-- E: User Menu -->
+    <!-- B: Content -->
+    <article id="content">
+    	<section>
+            <h1>Search Results</h1>
+            <div id="results">
+                <ul class="plist">
+                <!-- BEGIN DYNAMIC BLOCK: row -->
+                    <li class="{M_VSEX}">
+                        <span class="patient"><a href="{HREF}">{NAMA} {NAMA2}</a></span>
+                        <span class="info">MRN : {VNORM}, {V_AGE}</span>
+                    </li>
+                <!-- END DYNAMIC BLOCK: row -->
+                </ul>
+            </div>
+            {PREVNEXT}
+        </section>
+    </article>
+    <!-- E: Content -->
+    <!-- B: Footer -->
+    <footer id="footer"></footer>
+    <!-- E: Footer -->
+<!-- end mobile/patient_list.html -->

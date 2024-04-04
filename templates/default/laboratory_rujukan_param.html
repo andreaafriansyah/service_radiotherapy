@@ -1,0 +1,52 @@
+<!-- START: laboratory_rujukan_param.html -->
+
+<script type="text/javascript">
+	function chance_supp (kode_supp) {
+		window.opener.frm.kode_rujuk.value = kode_supp;
+		window.close();
+	}
+</script>
+
+<div class="general-container">
+<form name="frm" name="frm" method="POST" action="?mod=laboratory_parameter_rev&cmd=laboratory_rujukan_param&is_rujuk={VIS_RUJUK}&{SID}" class="centered forms" style="width: 300px;margin:auto;">
+	<header>{TITLE}</header>
+	<div class="padding-10 form-bg">
+		<fieldset>
+				<div>
+					<label>Key</label>
+					<input type="text" name="key" id="key" value="{VKEY}" style="width: 100%" />
+				</div>
+		</fieldset>
+	</div>
+	<footer>
+		<input type="submit" class="btn btn-primary" name="cari" id="cari" value="Cari" />
+	</footer>
+</form>
+<br>
+	<table width="100%" class="typ1 strp">
+		<thead>
+			<tr>
+				<th width="5%">No</th>
+				<th width="5%">Kode Laboratory</th>
+				<th >Nama Laboratory</th>
+				<th >Alamat</th>
+				<th width="5%">&nbsp;</th>
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr>
+				<td align="center">{VNO}</td>
+				<td align="center">{VKODE}</td>
+				<td>{VNAMA}</td>
+				<td>{VADDR}</td>
+				<td align="center">
+					<input type="button" name="pilih" id="pilih" value="Pilih" class="btn btn-default" onclick="chance_supp('{VKODE}');" />
+				</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+	</table>
+</div>
+
+<!-- END: laboratory_rujukan_param.html -->

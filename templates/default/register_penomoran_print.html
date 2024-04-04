@@ -1,0 +1,71 @@
+<!-- start register_penomoran_print.html -->
+<html>
+<head>
+<title> .: Register Penomoran :.</title>
+<meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">
+<link href="images/style.css" rel="stylesheet" type="text/css">
+</head>
+
+<body onload="print(document);return true;">
+<table width="738"  cellspacing="0" >
+  <tr> 
+    <td width="164"><img src="images/logo2.gif" width="150" height="59"></td>
+    <td width="574"><font size="3">{VCOMPANY}</font><br> 
+			<font size="2">{VADDRESS} &nbsp;{PHONEFAX} : {VPHONE}<br>
+			{VCITY} - {VPROV}</font></td>
+  </tr>
+  <tr align="right" valign="bottom"> 
+    <td colspan="2"><p>&nbsp;</p>
+      <p><font size="5">Register penomoran</font> </p></td>
+  </tr>
+</table>
+<br>
+<table width="738"  cellspacing="0" >
+  <tr > 
+    <td colspan="2" align="center" class="TDBorder">Nomor</td>
+    <td colspan="2" align="center" class="TDBorder">Nama Pasien</td>
+    <td colspan="2" align="center" class="TDBorder">Tgl Lahir</td>
+    <td width="107" rowspan="2" align="center" class="TDBorder">Dokter</td>
+    <td width="67" rowspan="2" align="center" class="TDBorder">Tgl Kunj Klinik 
+      yang pertama</td>
+  </tr>
+  <tr > 
+    <td width="38" height="24" align="center" class="TDBorder">Urut</td>
+    <td width="67" align="center" class="TDBorder">RM</td>
+    <td width="121" align="center" class="TDBorder">Nama sendiri</td>
+    <td width="115" align="center" class="TDBorder">Nama Keluarga</td>
+    <td width="64" align="center" class="TDBorder">{HOSPITAL}</td>
+    <td width="59" align="center" class="TDBorder">Non<br />{HOSPITAL}</td>
+  </tr>
+  <tr> 
+    <td colspan="8" align="center" height="2" class="TDBorder"><img src="../images/blank_image.gif" width="1" height="1"></td>
+  </tr>
+  <tr bgcolor="#E5E5E5"> 
+    <td align="center" class="TDBorder">1</td>
+    <td align="center" class="TDBorder">2</td>
+    <td align="center" class="TDBorder">3</td>
+    <td align="center" class="TDBorder">4</td>
+    <td align="center" class="TDBorder">5</td>
+    <td align="center" class="TDBorder">6</td>
+    <td align="center" class="TDBorder">7</td>
+    <td align="center" class="TDBorder">8</td>
+  </tr>
+  <tr> 
+    <td height="1" colspan="8" align="center" class="TDBorder"><img src="../images/blank_image.gif" width="1" height="1"></td>
+	</tr>
+	<!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr> 
+    <td height="19" align="center" class="TDBorder">&nbsp;{VNO}</td>
+    <td align="center" class="TDBorder">&nbsp;{VRM}</td>
+    <td align="left" class="TDBorder">&nbsp;{VNM_REAL}</td>
+    <td align="left" class="TDBorder">&nbsp;{VNM_FML}</td>
+    <td align="center" class="TDBorder">&nbsp;{VIN_HOSPITAL}</td>
+    <td align="center" class="TDBorder">&nbsp;{VEX_HOSPITAL}</td>
+    <td align="left" class="TDBorder">&nbsp;{VDOKTER}</td>
+    <td align="center" class="TDBorder">&nbsp;{VTGL_KUNJUNG1}</td>
+	</tr>  
+	<!-- END DYNAMIC BLOCK: row -->
+</table>
+</body>
+</html>
+<!-- end register_penomoran_print.html -->

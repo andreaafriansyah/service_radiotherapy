@@ -1,0 +1,32 @@
+<!-- start af_plasmauser_header.html -->
+<script>
+	function show_daplasma(){
+		var kode_gk = document.getElementById('kode_gk').value;
+		if(kode_gk==''){
+			alert('Apotek Belum Dipilih !');
+			return false;
+		}else{
+			NewWindow('plasma.php?mod=ant_farmasi&cmd=vf_plasma&drf=x&kode_gk='+kode_gk,'plasma',1024,1024,'no');
+		}
+	}
+</script>
+<div class="general-container">
+	<form name="fgudang" id="fgudang" method="post" action="" class="forms">
+		<header>Antrian Panel</header>
+		<div class="padding-10 form-bg">
+			<fieldset>
+				<div>
+					{CBGUDANG}
+				</div>
+			</fieldset>
+		</div>
+		{PLASMAUSER}
+		<footer>
+			<div class="left">
+				<input class="btn btn-primary" type="submit" value="PILIH Ruangan" name="btnpilih" id="btnpilih" />
+			</div>
+			<input class="btn btn-primary" type="button" name="btnplasma" id="btnplasma" value="VIEW ANTRIAN" onclick="show_daplasma();" />
+		</footer>
+	</form>
+</div>
+<!-- end af_plasmauser_header.html -->

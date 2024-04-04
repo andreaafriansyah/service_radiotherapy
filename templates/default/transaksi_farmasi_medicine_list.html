@@ -1,0 +1,388 @@
+<!-- start transaksi_farmasi_medicine_list -->
+<link rel="STYLESHEET" type="text/css" href="assets/dhtmlx/codebase/dhtmlxgrid.css">
+<link rel="stylesheet" type="text/css" href="assets/dhtmlx/codebase/skins/dhtmlxgrid_dhx_skyblue.css">
+<script  src="assets/dhtmlx/codebase/dhtmlxcommon.js"></script>
+<script  src="assets/dhtmlx/codebase/dhtmlxgrid.js"></script>		
+<script  src="assets/dhtmlx/codebase/dhtmlxgridcell.js"></script>	
+<script  src="assets/dhtmlx/codebase/ext/dhtmlxgrid_start.js"></script>
+<script>
+	dhtmlx.skin = "dhx_skyblue";
+</script>
+<script type="text/javascript">
+function getArgs() {
+	var args = new Object();
+	var query = location.search.substring(1);
+	var pairs = query.split("&");
+	for(var i = 0; i < pairs.length; i++) 
+	{
+		var pos = pairs[i].indexOf('=');
+		if (pos == -1) continue;
+		var argname = pairs[i].substring(0,pos);
+		var value = pairs[i].substring(pos+1);
+		args[argname] = unescape(value);
+	}
+	return args;
+} 
+
+function checkKey(e,val,f) {
+	var ank=e.charCode? e.charCode : e.keyCode;
+	if(ank==13) {
+		if(val.value.length<3) {
+			alert('{Karakter minimal 3 huruf} !');
+			return false;
+		}
+		document.getElementById('dolist').value='t';
+		f.submit();
+	}	
+}
+
+function racikan(e,val,f) {
+	var ank=e.charCode? e.charCode : e.keyCode;
+	if(ank==13) {
+		//window.opener.input_racikan();
+
+		var rid = document.getElementById('rid').value;
+		var racik = document.getElementById('racik').value;
+		var mode = document.getElementById('mode').value;
+		var kode = document.getElementById('kode').value;
+		var gltid = document.getElementById('gltid').value;
+		var firm_id = document.getElementById('firm_id').value;
+		var parentId = document.getElementById('parentid').value;
+        var kode_gk = document.getElementById('dept').value;
+        //var hcid     = document.getElementById('hcid').value;
+
+        val = document.getElementById('tipe_racikan').value +' '+ val;
+
+        var asal = document.getElementById('asal').value;
+        var tipe_racikan = document.getElementById('tipe_racikan').value
+
+        if(asal=='rawat inap') jenis_perawatan = 2;
+        else jenis_perawatan = 1;
+
+		$.post("?mod=resep_pasien&cmd=getTuslah&{SID}", { tipe:2, nama: tipe_racikan, jenis_perawatan: jenis_perawatan, jumlah :1},function(data){
+            //alert(firm_id);
+            
+			window.opener.insertRacikanToKeranjang(val,rid,racik,data,mode,kode,gltid,firm_id,parentId, kode_gk);
+			 window.close();
+		});
+	}	
+}
+
+function domo(){
+	jQuery(document).bind('keydown', 'esc',function (evt){window.close();});
+}
+
+function reload_page(){
+    
+    if($('#nama_item').val()!=''){
+        document.getElementById('dolist').value='t';
+        $('#frm_main').submit();
+    }
+}
+
+//jQuery(document).ready(domo);
+$(document).ready(function(){
+	domo();
+	tipes=1;
+	$.post("?mod=resep_pasien&cmd=getTuslah&{SID}", { tipe:tipes },function(data){
+		document.getElementById('tuslah').value = data;
+		var args = getArgs();
+		if (args.racik) racik = parseFloat(args.racik);
+		if(racik>0)
+		{
+			document.getElementById('tuslah').value = 0;
+		}		
+	});
+
+	$('.attention').hide();
+	
+	if (document.getElementById('asal').value == 'rawat inap' || document.getElementById('asal').value == 'otc') {
+		setInterval(blinker, 1500); //Runs every second
+		$('.attention').show();
+	}
+});
+
+function blinker() {
+    $('.attention span').fadeOut(1500);
+    $('.attention span').fadeIn(1500);
+}
+</script>
+
+
+<body style="background: #F5F7FA;" onLoad="if(document.getElementById('ada').value=='') document.getElementById('nama_item').focus();">
+	
+<div class="general-container" style="margin: 2px;">
+
+	<div class="messages warning attention">
+		<span>Pengingat :</span>
+		APAKAH GUDANG / DEPO SUDAH DIPILIH DENGAN BENAR 
+	</div>
+
+	<form method="get" id="frm_main" action="?{sid}" class="forms clear">
+		<header>{title}</header>
+		<input type="hidden" name="mod" value="{mod}" />
+		<input type="hidden" name="cmd" value="{cmd}" />
+		<input type="hidden" name="dolist" id="dolist" value="f" />
+		<input type="hidden" name="ada" id="ada" value="{ada}" />
+		<input type="hidden" name="rid" id="rid" value="{rid}" />
+		<input type="hidden" name="realid" id="realid" value="{realid}" />
+		<input type="hidden" name="racik" id="racik" value="{racik}" />
+		<input type="hidden" name="parentid" id="parentid" value="{parentid}" />
+		<input type="hidden" name="asal" id="asal" value="{asal}" />
+		<input type="hidden" name="jamin" id="jamin" value="{jamin}" />
+		<input type="hidden" name="tuslah" id="tuslah" value="{tuslah}" />
+		<input type="hidden" name="dept" id="dept" value="{dept}" />
+		<input type="hidden" name="caption" id="caption" value="{dept}" />
+		<input type="hidden" name="mode" id="mode" value="{mode}" />
+		<input type="hidden" name="kode" id="kode" value="{vkode_trans}" />
+		<input type="hidden" name="kode_trans_daily" id="kode_trans_daily" value="{vkode_trans_daily}" />
+		<input type="hidden" name="gltid" id="gltid" value="{vgltid}" />
+		<input type="hidden" name="firm_id" id="firm_id" value="{vifirmid}" />
+		<input type="hidden" name="hcid" id="hcid" value="{vhcid}" />
+		<input type="hidden" name="gudang" id="gudang" value="{vgudang}" />
+		<input type="hidden" name="rm_peg" id="rm_peg" value="{vrm_peg}" />
+		<input type="hidden" name="regpid" id="regpid" value="{regpid}" />
+		<input type="hidden" name="fgid_jp" id="fgid_jp" value="{VFGID_JP}" />
+		<div class="padding-10 form-bg">
+			<fieldset class="hlf">
+				<div>
+					<label class="float-fix">{Cari Item} [F2]</label>
+					<input class="float" style="width: 90%;"  name="nama_item" type="text" id="nama_item" value="" onKeyPress="checkKey(event,this,this.form);" /> 
+	        		<span class="float" style="width: 10%;">
+	        			<input type="checkbox" id="all_item" name="all_item" value="yes" onClick="reload_page();" /> All
+	        		</span>
+				</div>
+			</fieldset>
+			<fieldset class="hlf">
+				<div>
+					<label>{RACIKAN} [F4]</label>
+					<text style="float: left;">{CMBTIPERACIKAN}</text>
+					<input style="float: left; width: 60%; margin-left:5px;" name="nama_racikan" type="text" id="nama_racikan" value="{vnama_racikan}" onKeyPress="racikan(event,this.value,this.form);" />
+				</div>
+			</fieldset>
+		</div>
+		<table width="100%" style="display: none;">
+		  <tr style="{DISP}">
+			<td width="20%" class="label">Nama Pasien</td>
+			<td width="30%"><b>[{VNORM}]</b>&nbsp;&nbsp;{VNAMA}</td>
+			<td width="20%" class="label">No. Registrasi</td>
+			<td width="30%">{VNNO_REG}</td>
+		  </tr>
+		  <tr style="{DISP}">
+			<td class="label">Berat Badan</td>
+			<td>{VBB}</td>
+			<td class="red" >Keterangan Alergi</td>
+			<td>{VALERGI}</td>
+		  </tr>
+		</table>
+	</form>
+
+	<table class="dhtmlxGrid" gridHeight="auto" id="tblToGrid" imgpath="assets/dhtmlx/codebase/imgs/" style="width:100%;" lightnavigation="true">
+	<thead>
+		<tr>
+			<th type="ro" width="300px">{Nama Item} </th>
+			<th type="ro" width="200px">{{Zat Aktif}}</th>
+			<th type="ro" width="100px">{Stok Available}</th>
+		    <th type="ro" width="100px">{Satuan}</th>
+		    <th type="ro" width="100px">{{Harga}}</th>
+		    <th type="ro">{{Harga Standar}}</th>
+	        <th type="ed"></th>
+		    <!--th type="ro">{Stok Akhir}</th-->
+	    </tr>
+	</thead>
+	<tbody>
+		<!-- BEGIN DYNAMIC BLOCK: row -->
+		<tr id="{vno}" {selected}>
+		  <td>{vitem}
+		  <input type="hidden" name="kode_brg[{vno}]" id="kode_brg[{vno}]" value="{kode_brg}">
+		  <input type="hidden" name="nama_brg[{vno}]" id="nama_brg[{vno}]" value="{vitem}">
+		  <input type="hidden" name="stok[{vno}]" id="stok[{vno}]" value="{vstok}">
+		  <input type="hidden" name="satuan[{vno}]" id="satuan[{vno}]" value="{sat}">
+		  <input type="hidden" name="harga[{vno}]" id="harga[{vno}]" value="{harga}">
+		  <input type="hidden" name="harga2[{vno}]" id="harga2[{vno}]" value="{harga_prsh}">
+		  <input type="hidden" name="reff_date[{vno}]" id="reff_date[{vno}]" value="{reff_date}" />
+		  <input type="hidden" name="kode_satuan[{vno}]" id="kode_satuan[{vno}]" value='{kode_satuan}' />
+		  </td>
+		  <td>{zat_aktif}</td>
+		  <td>{vstok}&nbsp;</td>
+		  <td>{sat}</td>
+		  <td>{harga}</td>
+		  <td>{harga_std}</td>
+      <td type="ed" style="display: none;">{list_satuan}</td>
+		  <!--td>{stok_akhir}</td-->
+	    </tr>
+		<!-- END DYNAMIC BLOCK: row -->
+	</tbody>
+	</table>
+	<table width="100%" class="typ1">
+		<tr>
+			<td class="paging">{PREVNEXT}</td>
+		</tr>
+	</table>
+
+</div>
+<script>
+function domo(){
+	jQuery(document).bind('keydown', 'f2',function (evt){
+		document.getElementById('nama_item').focus();
+	});
+	jQuery(document).bind('keydown', 'f4',function (evt){
+		document.getElementById('nama_racikan').focus();
+	});
+	jQuery(document).bind('keydown', 'f8',function (evt){
+		document.getElementById('kode_otoritas_d').focus();
+	});
+
+}
+
+//jQuery(document).ready(domo);
+$(document).ready(function(){
+	domo();
+    
+    rCount = mygrid.getRowsNum();
+	for(var i=0;i<rCount;i++)
+	{	
+		var rowId=mygrid.getRowId(i);
+		
+		var combo=mygrid.getCustomCombo(rowId,2);
+		var text = mygrid.cells2(i,5).getValue();
+	
+		var jsonobj = eval("(" + text + ")");			
+		$.each(jsonobj,function(j,k){				
+		   combo.put(j,j);
+		});
+	}
+});
+
+function doOnEnter(rowId, cellInd) {
+	var kode_brg = document.getElementById('kode_brg['+rowId+']').value;
+	var firmid = document.getElementById('firm_id').value;
+	//var hcid = (document.getElementById('hcid').value==0)?'':document.getElementById('hcid').value;
+	hcid = document.getElementById('hcid').value;
+	var asal = document.getElementById('asal').value;
+	var args = getArgs();	
+	var jamin = 'f';
+  var regpid = document.getElementById('regpid').value;
+	
+
+	$.post("?mod=resep_pasien&cmd=getCaption&{SID}", { kode_brg:kode_brg,firm_id:firmid,hcid:hcid, regpid:regpid,asal:asal  },function(data) {		
+
+		/* myTask : alergi obat pasien */
+		if ( data.alergi != '' ) {
+			var msg = "Pasien mempunyai alergi terhadap zat aktif " + data.alergi + ", lanjutkan penginputan obat ?";
+            if ( !confirm(msg) ) {
+              return false;
+            }
+		}
+
+		if ( (asal=='{rawat inap}' || asal=='{rawat jalan}' || asal=='{otc}') && (hcid!='') )
+		{
+			if(data.from==='harga_standar')
+			{
+				msg = "Obat "+document.getElementById('kode_brg['+rowId+']').value+" belum memiliki harga sesuai group dan kelasnya, apakah transaksi akan dilanjutkan dgn memakai harga standar ?";
+                if(confirm(msg))
+				{
+					hrg = document.getElementById('harga['+rowId+']').value;
+					var args = getArgs();
+					if (args.racik) racik = parseFloat(args.racik);
+					if(racik>0)
+					{
+						jamin = 't';
+					}
+					else
+					{
+						jamin = 'f';
+					}					
+				}
+				else 
+				{
+					return false;
+				}
+			}
+			else if(data.from==='harga_perusahaan')
+			{
+			    if((firmid==0) || (firmid==''))
+                    jamin = 'f';
+                else 
+				    jamin = 't';
+                    
+				hrg = data.harga;
+			}
+			else if(data.harga==0 && document.getElementById('harga['+rowId+']').value==0)
+			{
+				msg = "Obat "+document.getElementById('kode_brg['+rowId+']').value+" belum memiliki harga sesuai group dan kelasnya dan belum memiliki harga standar";
+				alert(msg);
+				return false;
+			}
+			else
+			{		
+				jamin = 'f';				
+				hrg = document.getElementById('harga['+rowId+']').value;
+			}
+		}
+		else
+		{		
+			if(document.getElementById('harga['+rowId+']').value==0)
+			{
+				msg = "Obat "+document.getElementById('kode_brg['+rowId+']').value+" belum memiliki harga standar";
+				alert(msg);
+				return false;				
+			}
+			else
+			{				
+				//alert('else kondisi kadieu harga standar');
+				jamin = 'f';
+				hrg = document.getElementById('harga['+rowId+']').value;
+			}
+		}
+		//alert(jamin+" :: "+hrg);
+		//return false;
+		var kode_brg = document.getElementById('kode_brg['+rowId+']').value;
+		var nama_brg = document.getElementById('nama_brg['+rowId+']').value;
+		var stok = document.getElementById('stok['+rowId+']').value;
+		var satuan = document.getElementById('satuan['+rowId+']').value;
+		var kode_satuan = document.getElementById('kode_satuan['+rowId+']').value;
+		var harga = hrg;
+		var harga_std = document.getElementById('harga['+rowId+']').value; // harga standar
+		var harga_prsh = document.getElementById('harga2['+rowId+']').value; // harga perusahaan
+		var reff_date = document.getElementById('reff_date['+rowId+']').value;
+		var rid = document.getElementById('rid').value;
+		var racik = document.getElementById('racik').value;
+		var parentId = document.getElementById('parentid').value;
+
+
+  		// cek dulu tuslahnya
+		var tuslah = document.getElementById('tuslah').value;
+
+        if(asal=='rawat inap') jenis_perawatan = 2;
+        else jenis_perawatan = 1;
+
+		$.post("?mod=resep_pasien&cmd=getTuslah&{SID}", { tipe:1, nama: nama_brg, jenis_perawatan: jenis_perawatan, jumlah :1},function(data){
+			document.getElementById('tuslah').value = data;
+		});
+		var tuslah = document.getElementById('tuslah').value;
+
+		var kode_gk = document.getElementById('dept').value;
+		var mode = document.getElementById('mode').value;
+		var kode = document.getElementById('kode').value;
+		var gltid = document.getElementById('gltid').value;
+		var realid = document.getElementById('realid').value;
+		var signa = (data.signa==''||data.signa==null)?'':data.signa;
+		var signaplus = (data.signa_tambahan==''||data.signa_tambahan==null)?'':data.signa_tambahan;
+		var dosis = (data.dosis==''||data.dosis==null)?'':data.dosis;
+		var warning = (data.peringatan==''||data.peringatan==null)?'':data.peringatan;
+		var qty = 1;
+		var firm_id = document.getElementById('firm_id').value;
+		var args = getArgs(); 
+		var kode_trans_daily = document.getElementById('kode_trans_daily').value;
+		var gudang = document.getElementById('gudang').value;
+		window.opener.document.getElementById('flag_obt').value= 't';
+		window.opener.getItemInsertToKeranjang(kode_brg,rid,racik,parentId,nama_brg,stok,satuan,harga,reff_date,tuslah,kode_gk,signa,signaplus,dosis,warning,mode,qty,kode,gltid,firm_id,jamin,kode_trans_daily,stok,harga_std,kode_satuan,harga_prsh,realid,gudang);
+		window.close();
+	},'json');
+}
+
+mygrid = new dhtmlXGridFromTable('tblToGrid');
+mygrid.attachEvent("onEnter", doOnEnter);
+</script>
+<!-- end transaksi_farmasi_medicine_list -->

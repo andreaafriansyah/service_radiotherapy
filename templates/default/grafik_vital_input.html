@@ -1,0 +1,187 @@
+<!-- start grafik_vital_input.html -->
+<script language="JavaScript">
+<!--
+// {{{ changeSubmited()
+
+/**
+ * Change appearence of submit button on ed.
+ *
+ * @param object btn Button object.
+ *
+ * @todo fix this functions.
+ */
+/*
+function submit_form(frm)
+{
+    frm.submit.bgcolor = '#ABB4CC';
+    frm.submit.value =  'PLEASE WAIT...';
+    frm.submit.disabled = true;
+    return true;
+}
+*/
+
+// }}}
+// {{{ disable_formSOAP()
+
+/**
+ * Disable SOAP form.
+ *
+ * @param object frm Form object.
+ *
+ * @throw alert
+ */
+function disable_formSOAP(frm)
+{
+    frm.tanggal.disabled = true;
+    frm.catatan.disabled = true;
+    //frm.submit.disabled = true;
+    alert('{Anda Tidak Bisa Input Data Untuk Registrasi Pasien yang Lalu} !');
+}
+
+// }}}
+// {{{ check_form()
+
+/**
+ * Validate form.
+ *
+ * @param object form From object
+ *
+ * @return bool TRUE if form fields are valid, otherwise FALSE.
+ */
+function check_formAddSOAP(frm)
+{
+  var ret;
+  var rets;
+  
+  if (!checkBlank(frm.jam)) return false;
+  
+  if ((frm.bp.value=='') && (frm.temp.value=='')) 
+  {
+    alert('Please Fill  Blood pressure Or Temperature');
+    return false;
+  }
+
+  with (Math)
+  {
+    rets = ret = '';
+    rets = parseFloat(frm.temp.value);
+    if (rets == 'NaN') ret = 0;
+    else ret = rets;
+    if (ret > 50)
+    {
+      alert('Please Fix Temperature (must lower than 50C)');
+      return false;
+    }
+  }
+
+  return true;
+}
+
+// }}}
+// {{{ swap_applet()
+
+/**
+ * Show/Hide applet object.
+ */
+
+var applet_visible = false;
+function swap_applet()
+{
+  if (!applet_visible) {
+    applet_visible = true;
+    document.all('applet_div',0).style.display='';
+  } else {
+    applet_visible = false;
+    document.all('applet_div',0).style.display='none';
+  }
+}
+function isi_formula(isi)
+{
+	frm = MWJ_findObj('frm_soap');
+	obj = frm.resep;
+	var a = new String(isi);
+//	var b = a.replace('<','\n');	
+	obj.value = a;
+}
+function put_o_mata(isi)
+{
+	frm = MWJ_findObj('frm_soap');
+	obj = frm.diagnosa_o;
+	obj.value = isi;
+}
+// }}}
+-->
+</script>
+
+<body {DISABLE}>
+<table width="100%"  align="center">
+  <tr>
+    <td>
+      <form name="frm_soap" id="frm_soap" action="?mod=grafik_vital&cmd=add_daily_check&regpid={REGPID}&pid={PID}" method="post" onSubmit="return check_formAddSOAP(this);">
+        <table width="100%"    >
+          <tr> 
+            <td height="22" colspan="3" >{Data_Dasar_Medis}</td>
+          </tr>
+          <tr> 
+            <td align="center" >{Tanggal}</td>
+            <td width="728" align="center" >{Catatan}</td>
+            <td width="329" align="center" >Nurse</td>
+          </tr>
+          <!-- BEGIN DYNAMIC BLOCK: row -->
+          <tr> <!--bgcolor="#DEE0E0"-->
+            <td align="center" nowrap> {DATE}<br />
+              {TIME}<br /> 
+              </td>
+            <td align="left"><b> Blood pressure: &nbsp;{BP} &nbsp; mm/Hg <br>
+             Temperature: &nbsp;&nbsp;&nbsp;&nbsp;{TEMP} &nbsp; C
+              <br>
+            </td>
+            <td align="center">{vnurse}</td>
+          </tr>
+          <!-- END DYNAMIC BLOCK: row -->
+          <tr> 
+            <td colspan="3" align="center">&nbsp;</td>
+          </tr>
+          <tr> 
+            <td width="90" align="center" >{Tanggal}</td>
+            <td align="center" >{Catatan}</td>
+            <td align="center" >Nurse</td>
+          </tr>
+          <tr> 
+            <td colspan="3" align="center">&nbsp; </td>
+          </tr>
+          <tr> 
+            <td align="center">
+            <!--
+            <input name="tanggal" value="{DATENOW}" type="text"  size="10" />
+            -->
+{DY}-{MO}-{YR}
+            <input name="jam" type="text"  id="jam" value="{TIMENOW}" size="5" />
+            <input name="mo" value="{MO}" type="hidden"/>
+            <input name="yr" value="{YR}" type="hidden"/>
+            <input name="dy" value="{DY}" type="hidden"/>
+            </td>
+            <td align="left">
+            <b>
+            Blood pressure: &nbsp;
+            <input name="bp" type="text"  id="bp" size="5" />
+            mm/Hg <br>
+            Temperature: &nbsp;&nbsp;&nbsp;&nbsp;
+            <input name="temp" type="text"  id="temp" size="5" /> C
+            
+            </td>
+            <td align="center">{nurse}</td>
+          </tr>
+          <tr> 
+            <td colspan="3" align="center"> <br /> <!--input type="hidden" name="doctor_id" value="{DOC_ID}"--> 
+              <input type="submit" name="submit"  value="{Simpan}" />
+              <input type="submit" name="button"  value="CLOSE" /onClick="window.close();">
+              </td>
+          </tr>
+        </table>
+      </form>
+    </td>
+  </tr>
+</table>
+{REFRESH}
+<!-- end grafik_vital_input.html -->

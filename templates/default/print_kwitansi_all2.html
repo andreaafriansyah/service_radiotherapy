@@ -1,0 +1,156 @@
+<!--start print_kwitansi_all.html -->
+<script language="javascript">
+function printPage() 
+{ 
+  jsPrint(window, true);
+  
+/*
+  window.location.replace('?mod=kasir_preview_kwitansi&regpid={vregpid}&pid={vpid}&bpid={vbpid}&pay_date={vpay_date}&prin=no&{SID}'); 
+  */
+  
+} 
+</script>
+
+<style media="print">
+  @page {
+    padding:0;
+  margin : 0;
+  }
+</style>
+
+
+<style>
+  .print_function { margin: 0; }
+
+  .print .billnum { border: 1px solid #000000; float: right; padding: 5px 10px; margin-top: 10px; font-size: 12px; }
+
+  .print .kop { overflow: hidden; line-height: 1em; }
+  .print .kop .hif {font-family: Arial; padding: 0;}
+  .print .kop .lbr { float: right; font-family: Arial; font-size: .8em; margin: 5px 0; }
+  .print .kop img { max-width: 100px; float: left; margin-right: 10px;}
+  .print .kop span { display: block; }
+  .print .kop span.tit { font-size: .7em; letter-spacing: 1px; }
+  .print .kop span.hnm { font-family: Cambria;font-size: 1.3em; letter-spacing: 1.5px; margin-bottom: 2px;font-weight:bold;}
+  .print .kop span.addr { font-size: .6em; line-height: 1.3em; }
+  .print .kop .hif2 { float:right; border:1px solid #ccc;width:170px; padding:3px;}
+  .print .kop .hif2 table.cleared td { padding:0; }
+
+  .print h1 { font-family: Arial; font-size: 1.2em; border-bottom: 3px double #000; margin-top: 0; padding: 5px 0; }
+  .print h1 span { font-size: .5em; }
+  .print h1 div { color: #000; font-size: .6em; font-weight: bold; border: 1px solid #000; padding: 0 0 0 5px; margin: 8px 0; background: #eee; }
+  .print h1 div span { font-size: 1em; font-weight: normal; border-left: 1px solid #000; display: inline-block; background: #fff; padding: 5px; margin-left: 5px; }
+
+  .print .pat { font-family: Arial, sans-serif; font-size: 1em; }
+  .print .pat span { display: block; font-size: .6em; padding-bottom: 10px; margin-bottom: 5px; border-bottom: 1px solid #ccc; text-transform: uppercase; }
+  .print .pat span.kls { font-size: .6em; border-bottom: none; padding: 5px 0; color: #666; }
+  .print .pat .mrn { font-size: .6em; float: right; text-align: right; text-transform: uppercase; }
+  .print .pat .mrn span { font-size: 1.8em; border-bottom: none; padding-top: 15px; }
+
+  .print .cleared td { padding: 2px; }
+
+  .print #list table { font-family: 'Tahoma'; font-size: 10px; margin-top: 5px;  }
+  .print #list thead { border-top: 3px double #000!important; border-bottom: 3px double #000!important; }
+  .print #list tr { }
+  .print #list th { font-size: 10px; padding: 4px 0; background: #ffffff; color: #000000; text-align: left; }
+  .print #list td { padding: 2px 0; text-transform: capitalize; background: #fff!important; }
+  .print #list td span { font-size: 1em; }
+
+</style>
+
+<body onLoad="printPage();">
+<div class="print" style="margin-top: 100px">
+<center>
+  <div class="kop">
+      <img src="{RS_LOGO_PRINT}" style="height: 45px;" />
+      <div class="hif" style="float:center;margin-bottom:25px;">
+        <span class="hnm">{RS NAME}</span>
+        <span class="addr">{RS ADDRESS}</span>
+        <span class="addr">Phone. {RS PHONE} | Fax. {RS_FAX} | WEBSITE : {RS_WEBSITE}</span>
+    <span class="addr">{RS CITY} {RS_ZIP} - {RS PROVINSI}</span>
+      </div>
+    <div style="margin-left: -10%; font-size: 11px;" class="hif2">
+            <table width="100%" class="cleared" style="margin-top:0;">
+                <tr>
+                    <td width="45%">{{No Registrasi}}</td>
+                    <td>: {COUNTER}</td>
+                </tr>
+                <!-- <tr>
+                    <td >{{No Bill}}</td>
+                    <td>: {BILLNO}</td>
+                </tr> -->
+                <tr>
+                    <td>{{Cetak}}</td>
+                    <td>: <input name="vprint" id="vprint" type="text" value="{COUNTER_PRINT}" style="border:none;font-size:.95em" readonly="" size="10px" />
+            <input name="vprint_ori" id="vprint_ori" type="hidden" value="{COUNTER_PRINT}" /></td>
+                </tr>
+            </table>  
+    </div>
+  </div>  
+  
+  <table width="90%" class="cleared" style="padding: 0; margin: 0; margin-top: -15px;">
+      <tr>
+            <td style="padding: 0; margin: 0;">
+            </td>
+        </tr>
+      <tr>
+          <td class="group label" align="center">KWITANSI</td>
+        </tr>
+      <tr>
+          <td style="padding: 2px;">
+              <!-- B: Content -->
+                <table width="80%" style="font-size: .8em;">
+                  <tr>
+                        <td width="25%" class="label">{{Sudah terima dari}}</td>
+                        <td>: {VPEMBAYAR}</td>
+                    </tr>
+                  <tr>
+                    <td class="label">{{Pasien}}</td>
+                    <td>: <strong>{NAMA}</strong></td>
+                  </tr>
+                  <tr>
+                    <td class="label">{{No Billing}}</td>
+                    <td><strong>{BILLNO}</strong></td>
+                  </tr>
+                  <tr {VIEWPENANGGUNG}>
+                    <td class="label">{DitanggungOleh}</td>
+                    <td>: {VDITANGGUNG}</td>
+                  </tr>
+      <tr>
+                        <td class="label">{{Jumlah}} *</td>
+                        <td>: <strong>Rp. {BAYAR}.00</strong></td>
+                    </tr>
+                  <tr>
+                        <td class="label">{{Banyaknya uang}}</td>
+                        <td>: {VTERBILANG}</td>
+                    </tr>
+                    <tr>
+                        <td class="label">{{Untuk pembayaran}}</td>
+                        <td>: {TEXT_BAYAR}</td>
+                    </tr>
+                </table>
+              <!-- E: Content -->
+            </td>
+        </tr>
+    </table>
+<br>
+    <div style="font-family: Arial; white-space: nowrap!important; margin-top: 20px;">
+        <div style="text-align: center; margin: 0 50px; margin-bottom: 10px; font-size: .7em; float:right; width:200px;">
+            <span style="white-space: nowrap!important">
+        {VCITY}, {DATE} <br><br>
+        {{Petugas Kasir}}
+      </span>
+            <span style="display: block; height: 100px;"></span>
+            <span style="white-space: nowrap!important">({VLOGIN})</span>
+        </div>
+        <div style="{DISP_TTD_TERIMA} text-align: center; margin: 0 80px; margin-bottom: 10px; font-size: .7em; float:right; width:200px;">
+            <span style="white-space: nowrap!important"><br>Penerima</span>
+            <span style="display: block; height: 100px;"></span>
+            <span style="white-space: nowrap!important">({VLOGIN})</span>
+        </div>
+        <span style="display: block; font-size: .6em; clear: both;">{{Tanggal Cetak}} : {VNOW}</span>      
+    </div>
+
+</div>
+
+</body>
+<!-- End:print_kwitansi_all.html -->

@@ -1,0 +1,83 @@
+<!-- start pharmacy_depot_stock_opname_detail.html --> 
+<div class="general-container">
+
+    <form action="" class="forms">
+        <header>{LIST}</header>
+        <footer>
+            <div class="left">
+                <input class="btn btn-default" type="button" name="button" id="button" value="{Kembali}" onclick="window.location.replace('?mod=farmasi_revaluation&cmd=stock_opname_report&{SID}');" />
+            </div>
+            <input class="btn btn-primary" type="button" name="button" id="button" value="Ekspor Ke Excel" onclick="window.location.replace('?mod=farmasi_revaluation_popup&cmd=stock_opname_report_detail&stid={STID}&xls=yes&{SID}');" />
+        </footer>
+    </form>
+    <div style="box-shadow: 0 0 2px rgba(0,0,0,.5);">
+    <table width="1500" id="mainTable" class="typ1 strp">
+        <div class="header">
+            <div class="right">{STARTENDDATE}</div>
+            {VGUDANG}
+        </div>
+        <thead align="center">
+          <tr>
+            <th width="5%">{KODE}</th>
+            <th>{NM_ITEM}</th>
+            <th width="8%">{PRC}</th>
+            <th width="5%">{UNIT}</th>
+            <th width="10%">{EXP}</thi>
+						<th width="10%">Gudang</th>
+            <th width="10%">{NOBATCH}</th>
+            <th width="5%">{TERSEDIA}</th>
+           
+            <th width="5%">{STOKTAKE}</th>
+            <th width="5%">{REAL}</th>
+            <th width="5%">{SELISIH}</th>
+            <th width="5%">{MOVEMENT}</th>
+            <th width="5%">{ADJ}</th>
+            <th width="8%">{AKHIR}</th>
+            <th width="8%">{ADJPRC}</th>
+            <th width="8%">{AKHIRPRC}</th>
+            <th width="8%">{USER}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <!-- BEGIN DYNAMIC BLOCK: row -->
+          <tr class="{CLASSFINISH}">
+            <td>{CODES}</td>
+            <td align="left"><NOBR>{NAME}</td>
+            <td align="right">{VPRC}</td>
+            <td>{VUNIT}</td>
+            <td>{VEXP}</td>
+						<td>{VGUDANG}</td>
+            <td>{VNOBATCH}</td>
+            <td align="right">{ONHAND}</td>
+           
+            <td align="right">{VSTOKTAKE}</td>
+            <td align="right">{VREAL}</td>
+            <td align="right">{VSELISIH}</td>
+            <td align="right">{VMOVEMENT}</td>
+            <td align="right">{VADJ}</td>
+            <td align="right">{VAKHIR}</td>
+            <td align="right">{VADJPRC}</td>
+            <td align="right">{VAKHIRPRC}</td>
+            <td>{VUSER}</td>
+          </tr>
+          <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+    </table>
+    </div>
+    <table width="100%" class="typ1">
+        <tfoot>
+            <tr>
+                <td class="paging">{PREVNEXT}</td>
+            </tr>
+        </tfoot>
+    </table>
+
+     
+
+
+</div>
+<script>
+if(typeof tableScroll == 'function'){tableScroll('mainTable');}
+</script>
+
+<!-- end pharmacy_depot_stock_opname_detail.html -->

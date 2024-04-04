@@ -1,0 +1,54 @@
+<!-- start payroll_employee_transaction_detail.html -->
+<h1>{TITLE}</h1>
+
+<!-- BEGIN DYNAMIC BLOCK: frmexcel -->
+<form name="frm" method="post" action="">  
+<table width="100%"   >
+  
+  <tr>
+    <td width="25%" class="label">{PERIODE}</td>
+    <td>: {VMM} - {VYY}</td>
+  </tr>
+  <tr>
+    <td class="label">{DEPT} </td>
+    <td>: {VDEPT}</td>
+  </tr>
+  <tr> 
+     <td class="label">{TIPE}</td>
+     <td>: {VTIPE}</td>
+  </tr>
+</table>
+<input name="submit" type="submit" value="&nbsp;&nbsp;{cari}&nbsp;&nbsp;" onclick="frm.action = '?mod=payroll_ytd&cmd=emp_trans&cari=ok&{SID}';"  /> 
+&nbsp;&nbsp;
+<input name="xls" type="submit" value="XLS" onclick="frm.action = '?mod=payroll_ytd_popup&cmd=emp_trans&cari=ok&{SID}';" />
+</form>
+<!-- END DYNAMIC BLOCK: frmexcel -->
+
+<div class="listing">
+<table width="100%">
+  <thead> 
+  <tr>
+    <th width="25">{no}</th>
+    <th>{pegawai}</th>
+    <th>{DEPT}</th>
+    <th>{TIPE}</th>
+    {SIDECOL}
+  </tr>
+  </thead>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr> 
+    <td align="right">{VNO}</td>
+    <td>{VPEGAWAI}</td>
+    <td>{vdepartment}</td>
+    <td>{vtipepp}</td>
+    {VSIDECOL}
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  <tr> 
+    <td colspan=4 class="green"><strong>{TOTAL}</strong></td>
+    {VTOTSIDECOL}
+  </tr>
+</table>
+</div>
+<!-- end payroll_employee_transaction_detail.html>
+>

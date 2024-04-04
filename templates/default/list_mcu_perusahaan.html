@@ -1,0 +1,78 @@
+<!-- start list_mcu_perusahaan -->
+<div class="general-container">
+
+    <form action="?mod=mcu_perusahaan&cmd=list_registrasi_perusahaan&{SID}" method="post" name="frm" class="forms">
+        <header>{Lis_ MCU_Perusahaan}</header>
+        <div class="padding-10 form-bg">
+            <fieldset class="hlf">
+                <div>
+                    <label>{FIRM}</label>
+                    <input name="cari" type="text" value="{VCARI}"/>
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label>{STATUS}</label>
+                    <span>
+                        <input name="status" type="radio" value="buka" {VBUKA} /> {BUKA} 
+                        <input name="status" type="radio" value="tutup" {VTUTUP} /> {TUTUP}
+                    </span>
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <input class="btn btn-default" name="Button" type="button" value="{Daftar_baru}"  onClick="document.location='?mod=mcu_perusahaan&cmd=registrasi_perusahaan&{SID}';">
+            <input class="btn btn-primary" name="submit" type="submit" value="{CARI}" />
+        </footer>
+        
+    </form>
+
+    <table width="100%" class="typ1 strp">
+      <thead align="center"> 
+        	<tr>
+                <th style="text-align:center;" rowspan="2" width="1%">No. </th>
+                <th style="text-align:center;" rowspan="2" width="35%">{Nama_Perusahaan}</th>
+                <th style="text-align:center;" rowspan="2" width="15%">{Tanggal_Registrasi} </th>
+                <th style="text-align:center;" rowspan="2" width="10%">{Jumlah_Pasien} </th>
+                <th style="text-align:center;" colspan="2" width="20%">Status Konfirmasi</th>
+                <th style="text-align:center;" rowspan="2" width="15%">{Fungsi}</th>   
+            </tr>
+            <tr>
+                <th style="text-align:center;">Belum</th>
+                <th style="text-align:center;">Sudah</th>
+            </tr>
+      </thead>
+      <tbody>
+      <!-- BEGIN DYNAMIC BLOCK: row -->
+      <tr align="center" {VCLASS}> 
+        <td align="center">{VNO}</td>
+        <td align="left">{VPRSHN}</td>
+        <td align="center">{VREG_DATE}</td>
+        <td align="center" >{VJUML_PASIEN}</td>
+        <td align="center" >{VBELUM}</td>
+        <td align="center" >{VSUDAH}</td>
+        <td align="center">
+            <input class="btn btn-small btn-default" name="submit2" type="button" value="lihat"  onClick="window.location.replace('?mod=patient_mcu_firm&mcfid={VMCFID}&ifirm_id={VIFIRM_ID}&{VDATE}');">
+            <input class="btn btn-small btn-default" name="submit2" type="button" value="{Tutup}"  onClick="if(window.confirm('{Tutup_proses_MCU} ?\n{Perusahaan} : {VPRSHN}')){window.location.replace('?mod=mcu_perusahaan&cmd=close_mcu_perusahaan&mcfid={VMCFID}&aksi={VAKSI}');}">
+        </td>
+      </tr>
+      <!-- END DYNAMIC BLOCK: row -->
+      </tbody>
+    	<tfoot>
+	<tr>
+		<td colspan="3" style="text-align:right"><b>Total Pasien MCU Massal :</b></td>		
+		<td align="center"><b>{total_all}</b></td>
+        <td align="center"><b>{total_belum}</b></td>
+        <td align="center"><b>{total_sudah}</b></td>
+        <td></td>
+      </tr>
+      <tr>
+          <td colspan="7" align="right" class="paging">&nbsp;{PREVNEXT}&nbsp;</td>
+      </tr>
+    	
+    	</tfoot>
+    </table>
+
+
+</div>
+<!-- end list_mcu_perusahaan -->

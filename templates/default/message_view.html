@@ -1,0 +1,28 @@
+<!-- START: message_view.html -->
+
+<div class="general-container">
+    <h1>{VNO_MESSAGE}{MESSAGEVIEW}</h1>
+
+    <!-- BEGIN DYNAMIC BLOCK: table_message -->
+    <div class="minfo">
+        <div class="header">
+            <h2>{VSUBJECT}</h2>
+            <span><span>{FROM}</span> : {VFROM}</span>
+            <span><span>{TO}</span> : {VTO}</span>
+            <span><span>{ATTACHMENTS}</span> : {VATTACHMENTS}</span>
+        </div>
+
+        <div class="body">
+            {VBODY}
+        </div>
+    </div>
+
+    <div class="listing">
+        <input class="btn btn-primary" type="submit" name="Submit2" value="{Balas}" onClick="javascript: window.location = '?mod=messages_reply&isNew=1&meid={VMEID}&{SID}';" />
+        <input class="btn btn-primary" type="submit" name="Submit22" value="{Hapus}" onClick="javascript: if (confirm('{Anda yakin akan menghapus pesan ini} ?')){window.location = '?mod=messages&cmd=deleteMessage&meid={VMEID}&{SID}';}" />
+        <input class="btn btn-primary" type="submit" name="Submit3" value="{Selesai}" onClick="javascript: window.location = '?mod=messages&{SID}';" />
+    </div>
+    <!-- END DYNAMIC BLOCK: table_message -->
+</div>
+
+<!-- END: message_view.html -->

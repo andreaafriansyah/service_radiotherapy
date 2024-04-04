@@ -1,0 +1,116 @@
+<!-- start transaksi_farmasi_daftar_resep_pasien.html -->
+<!-- BEGIN DYNAMIC BLOCK: search -->
+<script src="images/calendar2.js" type='text/javascript'></script>
+<script src="images/calendar2-en.js" type='text/javascript'></script>
+<script src="images/calendar2-start.js" type='text/javascript'></script>
+<h1>{header}</h1>
+<form action="" method="get" id="frm" name="frm" style="width: 500px;" class="centered">
+	<input type="hidden" name="mod" value="{mod}">
+	<input type="hidden" name="cmd" value="{cmd}">
+	<input type="hidden" name="xls" value="t">
+	<table width="100%">
+	<tr>
+		<td width='20%' class="label">
+			{Tgl. Trans}		</td>
+		<td colspan="3" nowrap>
+			<input type='text' name="tgl1" id="tgl1" size='11' maxlength='10' value="{tgl1}"><img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl1', 'dd-mm-y')"> - <input type='text' name="tgl2" id="tgl2" size='11' maxlength='10' value="{tgl2}"><img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl2', 'dd-mm-y')">&nbsp;&nbsp;&nbsp;		</td>
+	  </tr>
+	<tr>
+		<td class="label">
+			{No. RM}		</td>
+		<td>
+			<input name='norm' type='text' id="norm" value="{norm}">		</td>
+		<td class="label" nowrap="nowrap" width="20%"> {Nama Pasien} </td>
+		<td><input name='nama' type='text' id="nama" value="{nama}" /></td>
+	</tr>
+	<tr>
+		<td nowrap class="label">
+			{No. Resep}</td>
+		<td>
+			<input name="noresep" type='text' id="noresep" value="{noresep}">		</td>
+		<td class="label"> {Nama Dokter} </td>
+		<td><input name='dok' type='text' id="dok" value="{dok}" />        </td>
+	</tr>
+	</table>
+    <input type='submit' name="search" value=" search "> &nbsp; <input type='button' value=" &nbsp; x l s &nbsp; " onclick="frm.xls.value='yes';frm.submit();"> &nbsp; <input type='button' value=" &nbsp; n e w &nbsp; " onclick="frm.cmd.value='transaksi_apotek';frm.submit();">
+</form>
+<!-- END DYNAMIC BLOCK: search -->
+<div class="tableTitle">{title}</div>
+<div class="listing">
+	<table width="100%">
+	<thead>
+	<tr>
+	  <th>No</th>
+	  <th>
+		{Department}	</th>
+	<th>
+		{No. Resep}</th>
+	<th>
+		 {Nama Pasien}	</th>
+	<th>
+		 {No. RM}	</th>
+	<th>
+		 {No. Reg}	</th>
+	<th>
+		 {Tgl. Trans}	</th>
+	<th>
+		 {Total}	</th>
+	<th>
+		 {Asal Pasien}	</th>
+	<th>
+		 {User Insert}</th>
+	<th>
+		{Nama Dokter}	</th>
+	<th>&nbsp;	</th>
+	</thead>
+	<tbody>
+	<!-- BEGIN DYNAMIC BLOCK: row -->
+	<tr id="detailTransaksi" onclick="detailClick({kode_trans});" style="cursor: pointer;">
+	  <td>{vno}</td>
+		<td>
+			{vdept}		</td>
+		<td>
+			{vnoresep}		</td>
+		<td>
+			{vnama}		</td>
+		<td align="center">
+			{vnorm}		</td>
+		<td align="center">
+			{vnoreg}		</td>
+		<td>
+			{vtgltrans}		</td>
+		<td align="right">
+			{vtotal}		</td>
+		<td>
+			{vasal}		</td>
+		<td>
+			{vuser}		</td>
+		<td>
+			{vdok}		</td>
+		<td>
+			<a href="#"><img src="images/icons/legends/{edit}" /></a>&nbsp;<a href="#"><img src="images/icons/legends/{del}" />	</a>	</td>
+	</tr>
+	<!-- END DYNAMIC BLOCK: row -->
+	</tbody>
+    <tfoot>
+    	<tr>
+        	<td colspan="12">{PREVNEXT}</td>
+        </tr>
+    </tfoot>
+	</table>
+	<input type="button" name="bPrintEtiket" value="Print Etiket" />
+	<input type="button" name="bPrintLabel" value="Print Label" />
+	<input type="button" name="bPrintPenjualan" value="Print Penjualan" />
+	<input type="button" name="bPrintSalinan" value="Print Salinan Resep" />
+	<input type="button" name="bFreeResep" value="Free Resep" />
+</div>
+<div id="detailResepPasien"></div>
+
+<script type="text/javascript">
+function detailClick(id) {
+	$("#detailResepPasien").append('<br><br><br><br><center><img src="images/ajax-loader.gif" alt="Loading..." id="loading" /></center><br><br><br><br>');
+	$("#detailResepPasien").load("?mod=transaksi_farmasi_noheader&cmd=resep_pasien_detail&kode_trans="+id+"&{SID}");
+	//$("#detailResepPasien").fadeOut();
+}
+</script>
+<!-- end transaksi_farmasi_daftar_resep_pasien.html -->

@@ -1,0 +1,39 @@
+<!-- start asset_it_maintenance --> 
+<table width="100%"   ><tr>
+    <td ><img src="images/icon/i07_1.gif" width="16" align="absmiddle"> 
+      {TITLE} </td>
+     </tr>
+</table><br>
+ <table width="100%"   >
+  <tr align="center"> 
+  	<td width="5%" >No</td>
+    <td width="10%" >Tanggal Input</td>
+    <td width="10%" >Tanggal Dilakukan</td>
+    <td width="15%" >Location</td>
+    <td width="10%" >Type</td>
+    <td width="15%" >Item</td>
+    <td width="20%" >Treatment</td>
+    <td width="20%" >User Treatment</td>
+   </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr align="center"> 
+  	<td align="center">{VNO}</td>
+    <td align="center">{VDATEINPUT}</td>
+    <td align="left">{VDATEDO}</a></td>
+    <td align="center">{VLOCATION}</td>
+    <td align="center">{VTYPE}</td>
+    <td align="center">{VITEM}</a></td>
+    <td align="center">{VTREATMENT}</td>
+    <td align="center">{VUSERTREATMENT}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  <tfoot>
+    <td colspan="8" align="right" valign="middle">{PREVNEXT}</td>
+   </tfoot>
+</table>
+<div align="center">
+&nbsp;&nbsp;
+<input type="button"  name="addb" onClick="window.location.replace('?mod=masterdata_admin&cmd=add_asset_it_maintenance&{SID}');" value="{TAMBAH}">
+&nbsp;&nbsp;
+</div>
+<!-- end asset_it_maintenance -->

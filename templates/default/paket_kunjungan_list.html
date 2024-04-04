@@ -1,0 +1,96 @@
+<!-- START: paket_kunjungan_list.html -->
+
+<script type="text/javascript">
+    function change_disp (mystatus)
+    {
+        if (mystatus == 0) // kalau status aktif, ngga usah pilih periode
+            document.getElementById('periode').style.display = 'none';
+        else // kalau status bukan aktif, harus pilih periode
+            document.getElementById('periode').style.display = '';
+    }
+</script>
+
+<div class="general-container">
+    <form name="frm" method="POST" action="?mod=kasir_paket&cmd=paket_kunjungan_list&{SID}" class="forms">
+        <header>
+            <div class="search-toggle"></div>
+
+            {TITLE}
+        </header>
+
+        <div class="form-bg padding-10">
+            <fieldset class="thd">
+                <div>
+                    <label>{{Status}}</label>
+                    {CMBSTATUS}
+                </div>
+            </fieldset>
+
+            <fieldset class="thd">
+                <div>
+                    <label>{{Paket}}</label>
+                    {CMBPAKET}
+                </div>
+            </fieldset>
+
+            <fieldset class="thd" id="periode" {DISPPERIOD}>
+                <div>
+                    <label class="float-fix">{{Periode}}</label>
+                    <input class="float" style="width: 32%; text-align: center;" type="text" name="mydate1" id="mydate1" value="{MYDATE1}" readonly="" />
+                    <span class="float append fas fa-calendar-alt" onclick="return showCalendar('mydate1', 'dd-mm-y')"></span>
+                    <span class="float" style="margin: 0 5px;">S/D</span>
+                    <input class="float" style="width: 32%; text-align: center;" type="text" name="mydate2" id="mydate2" value="{MYDATE2}" readonly="" />
+                    <span class="float append fas fa-calendar-alt" onclick="return showCalendar('mydate2', 'dd-mm-y')"></span>
+                </div>
+            </fieldset>
+
+            <fieldset class="thd">
+                <div>
+                    <label>{{Pasien}}</label>
+                    <input type="text" name="pasien" id="pasien" value="{VCPASIEN}" />
+                </div>
+            </fieldset>
+        </div>
+
+        <footer>
+            <input class="btn btn-primary" type="submit" name="cari" id="cari" value="{{Cari}}" />
+        </footer>
+    </form>
+
+    <table width="100%" class="typ1 strp">
+        <thead>
+            <tr>
+                <th>NO</th>
+                <th>{{TGL}}</th>
+                <th>{{RM}}</th>
+                <th>{{PASIEN}}</th>
+                <th>{{PAKET}}</th>
+                <th>{{JML. KUNJUNGAN}}</th>
+                <th>{{JML. REG}}</th>
+                <th>{{STATUS}}</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr class="{VCLASS}">
+                <td align="center">{VNO}</td>
+                <td align="center">{VTGL}</td>
+                <td align="center">{VRM}</td>
+                <td>{VPASIEN}</td>
+                <td>{VPAKET}</td>
+                <td align="right">{VJMLKUNJ}</td>
+                <td align="right">{VJMLREG}</td>
+                <td align="center">{VSTATUS}</td>
+                <td>
+                    <a href="?mod=kasir_paket_detail&cmd=edit_status_paket_kunjungan&ppkid={VPPKID}" onClick="NewWindow(this.href, 'tutup_paket', 600, 300, 'yes');return false;">
+                        <img src="images/icon/{VFIMG}" width="16" align="absmiddle" />
+                    </a>
+                </td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row --> 
+        </tbody>
+    </table>
+</div>    
+
+<!-- END: paket_kunjungan_list -->

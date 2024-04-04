@@ -1,0 +1,56 @@
+<!-- start laboratory_comfirm.html -->
+<form name="frm" method="post" action="">
+<table width="100%" colspan="0" cellspacing="0" >
+  <tr> 
+    <td bgcolor="677E88" colspan="2"> <b><font color="#FFFFFF"><img src="images/documents.gif" width="16" height="17" align="absmiddle"> 
+      {TITLE}</font></b> </td>
+  </tr>
+  <!-- <tr> 
+    <td colspan="2" align="center"><font color="red">&nbsp;{ERRORMSG}</font></td>
+  </tr> -->
+  <tr> 
+    <td width="21%">{NO_PID}</td>
+    <td width="79%">:&nbsp;{VNO_PID}</td>
+  </tr>
+  <tr> 
+    <td width="21%">{NO_REGPID}</td>
+    <td width="79%">:&nbsp;{VNO_REGPID}</td>
+  </tr>
+  <tr> 
+    <td width="21%">{NO_LOCID}</td>
+    <td width="79%">:&nbsp;{VNO_LOCID}</td>
+  </tr>
+  <tr> 
+    <td width="21%">{NAMA}</td>
+    <td width="79%">:&nbsp;{VNAMA}</td>
+  </tr>
+  <tr> 
+    <td width="21%">{TGL_REGISTRASI}</td>
+    <td width="79%">:&nbsp;{VTGL_REGISTRASI}</td>
+  </tr>
+  <tr>
+    <td>{RUJUKAN}</td>
+    <td>:&nbsp;{VRUJUKAN}</td>
+  </tr>
+  <tr> 
+    <td width="21%">{PEMERIKSA}</td>
+    <td width="79%">: {VPEMERIKSA}</td>
+  </tr>
+  <tr> 
+    <td>{CITO}</td>
+      <td>: 
+        
+          <input type="radio" name="is_cito" value="t" {VCITO1}>
+          Cito&nbsp;
+          <input type="radio" name="is_cito" value="f" {VCITO2}>
+          Tidak Cito</td>
+  </tr>
+  <tr align="center"> 
+    <td colspan="2"> &nbsp; <input type="button" value="Confirm" > 
+      &nbsp;
+      <input type="button" value="Batal" onClick="window.close();"> 
+    </td>
+  </tr>
+</table>
+</form>
+<!-- end laboratory_comfirm.html -->

@@ -1,0 +1,40 @@
+<!-- start pharmacy_report_popup_adjust.html -->
+<table width="100%"    >
+  <tr >
+    <td colspan="9" align="center">{PREVNEXT}</td>
+  </tr>
+  <tr bgcolor="#adc2b3">
+    <td colspan="9" bgcolor="#000000"></td>
+  </tr>
+  <tr bgcolor="677e88" >
+    <td ><div align="center"><font color="#ffffff">Kode</font></div></td>
+    <td ><div align="center"><font color="#ffffff">Nama Barang</font></div></td>
+    <td ><div align="center"><font color="#ffffff">Satuan</font></div></td>
+    <td ><div align="center"><font color="#ffffff">Ruangan</font></div></td>
+    <td ><div align="center"><font color="#ffffff">Tgl Stok</font></div></td>
+    <td ><div align="center"><font color="#ffffff">Tgl Adjusment</font></div></td>
+    <td ><div align="center"><font color="#ffffff">jumlah</font></div></td>
+    <td ><div align="center"><font color="#ffffff">Petugas</font></div></td>
+    <td ><div align="center"><font color="#ffffff">Keterangan</font></div></td>
+  </tr>
+  <tr bgcolor="#adc2b3">
+    <td colspan="9" bgcolor="#000000"></td>
+  </tr>
+<!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr onmouseout="this.style.backgroundColor='#F5F5F5'" onmouseover="this.style.backgroundColor='#E0E4E4'" style="BACKGROUND-COLOR:#F5F5F5">
+    <td>{VKB}</td>
+    <td>{VNB}</td>
+    <td>{VSA}</td>
+    <td>{VRG}</td>
+    <td align="center">{VST}</td>
+    <td align="center">{VAD}</td>
+    <td>{VJM}</td>
+    <td>{VPE}</td>
+    <td>{VKE}</td>
+  </tr>
+<!-- END DYNAMIC BLOCK: row -->
+</table>
+<br />
+<br />
+<center><input type="button" value=" Tutup "  onClick="window.close();"></center>
+<!-- end pharmacy_report_popup_adjust.html -->

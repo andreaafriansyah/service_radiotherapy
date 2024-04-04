@@ -1,0 +1,190 @@
+<!-- START report_pendapatan_new.html -->
+<script src="assets/jquery_select2/select2.full.min.js"></script>
+<script src="assets/jquery_select2/select2-dropdownPosition.js"></script>
+<link rel="stylesheet" href="assets/jquery_select2/select2.css">
+<style type="text/css">
+	.select2-container {
+		width: 100% !important;
+	}
+	form fieldset div span {
+		padding: 0px 0;
+		margin:0px 0;
+	}
+
+	.select2-results__option:not([id]) {
+		min-height: 12.8px;
+	}
+	.select2-container--default .select2-selection--single {
+		padding-left: 5px !important;
+	}
+	.select2-results {
+		font-size: 80%;
+	}
+</style>
+<script type="text/javascript">
+	$(document).ready(function () {
+		$('#ifirm_id').select2({
+			dropdownPosition: 'below',
+		});
+	});
+</script>
+<script type="text/javascript">
+	function submitHandler(type) {
+		$('#mode').val(type);
+		let mod = $('#mod').val();
+		$('#mod').val('accounting_report_print');
+		let form = $('#frm').serialize();
+
+		if (type == 'is_excel') window.open('cetak.php?'+form);
+		else if (type == 'is_print') popFullScreen('cetak.php?'+form);
+		$('#mod').val(mod);
+	}
+</script>
+
+<div class="general-container">
+	<form name="frm" id="frm" method="GET" class="forms">
+		<input type="hidden" name="mod" id="mod" value="accounting_report" />
+		<input type="hidden" name="cmd" value="report_pendapatan_new" />
+		<input type="hidden" id="mode" name="mode" value="" />
+		<header>{TITLE}</header>
+		<div class="padding-10 form-bg">
+			<fieldset class="thd">
+				<div>
+					<label class="float-fix">{{Periode}}</label>
+					<input class="float" style="width: 30%;" type="text" name="tgl1" id="tgl1" size="20" maxlength="10" readonly="" value="{tgl1}" />
+					<span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+					<span class="float" style="margin: 5px 10px;">s/d</span>
+					<input class="float" style="width: 30%;" type="text" name="tgl2" id="tgl2" size="20" maxlength="10" readonly="" value="{tgl2}" />
+					<span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl2', 'dd-mm-y')"></span>
+				</div>
+			</fieldset>
+			<fieldset class="egt">
+				<div>
+					<label>{{RM}}</label>
+					<input type="text" name="norm" placeholder="00-00-00-00" value="{norm}" />
+				</div>
+			</fieldset>
+			<fieldset class="sxt">
+				<div>
+					<label>{{Nama Pasien}}</label>
+					<input type="text" name="nama" placeholder="John Doe" value="{nama}" />
+				</div>
+			</fieldset>
+			<fieldset class="egt">
+				<div>
+					<label>{{No. Registrasi}}</label>
+					<input type="text" name="noreg" placeholder="0000000000" value="{noreg}" />
+				</div>
+			</fieldset>
+			<fieldset class="thd">
+				<div>
+					<label>{{Penjamin}}</label>
+					{CBFIRM}
+				</div>
+			</fieldset>
+		</div>
+		<footer>
+			<div class="left">
+				<input class="btn btn-default" type="button" name="xls" id="xls" value="Export ke Excel" onclick="submitHandler('is_excel');" >
+				<input class="btn btn-default" type="button" name="print" id="print" value="Cetak" onclick="submitHandler('is_print');" />
+			</div>
+			<input class="btn btn-primary" type="submit" name="tampil_button" value="{{Tampil}}" onclick="$('#mode').val('');" />
+		</footer>
+	</form>
+
+	<table width="100%" id="list_data" class="typ1 strp">
+		<thead>
+			<tr align="center">
+				<th>Journal ID</th>
+				<th>Document Number</th>
+				<th>Journal Date</th>
+				<th>Item ID</th>
+				<th>Item Name</th>
+				<th>Qty</th>
+				<th>Item Group Name</th>
+				<th>Item Type</th>
+				<th>Service Unit Name</th>
+				<th>Dokter DPJP</th>
+				<th>Title DPJP</th>
+				<th>Main Paramedic</th>
+				<th>Title Main Paramedic</th>
+				<th>Dokter Pelaksana</th>
+				<th>Guarantor Name</th>
+				<th>Guarantor Group</th>
+				<th>Debet</th>
+				<th>Credit</th>
+				<th>Registration No</th>
+				<th>Reg Induk</th>
+				<th>Reg Child</th>
+				<th>Medical No</th>
+				<th>patient Name</th>
+				<th>Description Header</th>
+				<th>Chart of Account Code</th>
+				<th>Chart of Account Name</th>
+				<th>SR Registration Type</th>
+				<th>Type Layanan</th>
+				<th>Grup SU</th>
+				<th>Guarantor Type</th>
+				<th>Service Unit Regis</th>
+				<!-- <th>Title Dokter</th> -->
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr>
+				<td>{journal_id}</td>
+				<td>{document_number}</td>
+				<td>{journal_date}</td>
+				<td>{item_id}</td>
+				<td>{item_name}</td>
+				<td>{qty}</td>
+				<td>{item_group_name}</td>
+				<td>{item_type}</td>
+				<td>{service_unit_name}</td>
+				<td>{dokter_dpjp}</td>
+				<td>{title_dpjp}</td>
+				<td>{main_paramedic}</td>
+				<td>{title_main_paramedic}</td>
+				<td>{dokter_pelaksana}</td>
+				<td>{guarantor_name}</td>
+				<td>{guarantor_group}</td>
+				<td align="right">{debet}</td>
+				<td align="right">{credit}</td>
+				<td>{registration_no}</td>
+				<td>{reg_induk}</td>
+				<td>{reg_child}</td>
+				<td>{medical_no}</td>
+				<td>{patientname}</td>
+				<td>{description_header}</td>
+				<td>{chart_of_account_code}</td>
+				<td>{chart_of_account_name}</td>
+				<td>{registration_type}</td>
+				<td>{type_layanan}</td>
+				<td>{grup_su}</td>
+				<td>{guarantor_type}</td>
+				<td>{service_unit_regis}</td>
+				<!-- <td>{title_dokter}</td> -->
+			</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+			<tr>
+				<td class="label" colspan="16" align="right"><b>Sub Total</b></td>
+				<td class="label" align="right"><b>{subtot_debet}</b></td>
+				<td class="label" align="right"><b>{subtot_credit}</b></td>
+				<td class="label" colspan="14"><b>{{Credit - Debet}} = {credit_debet}</b></td>
+			</tr>
+			<tr>
+				<td class="label" colspan="16" align="right"><b>Total All Page</b></td>
+				<td class="label" align="right"><b>{alltot_debet}</b></td>
+				<td class="label" align="right"><b>{alltot_credit}</b></td>
+				<td class="label" colspan="14"><b>{{Credit - Debet}} = {alltot_credit_debet}</b></td>
+			</tr>
+		</tbody>
+		<tfoot>
+			<tr>
+				<td class="paging" colspan="40">{PREVNEXT}</td>
+			</tr>
+		</tfoot>
+	</table>
+
+</div>
+<!-- END report_pendapatan_new.html -->

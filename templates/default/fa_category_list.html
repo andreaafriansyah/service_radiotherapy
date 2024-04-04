@@ -1,0 +1,57 @@
+<!-- start fa_category_list.html -->
+<div class="general-container">
+<form action="" method="post" id="frm" name="frm" action="?mod=fixed_asset&cmd=fa_category_list" class="forms">
+    <header>{TITLE}</header>
+    <div class="padding-10 form-bg">
+        <fieldset>
+            <div><label for="">Kategori</label><input type="text" name="kategori" value="{VKAT}"/></div>
+        </fieldset>
+    </div>
+    <footer>
+        <input class="btn btn-default" type="button" value=" Tambah " onclick="window.location.replace('?mod=fixed_asset&cmd=fa_category_add');" />
+        <input class="btn btn-primary" type='submit' value=" Cari " />
+    </footer>
+</form>
+
+
+<table width="100%" class="typ1 strp">
+<thead class="multi-header">
+<tr> 
+    <th rowspan="2">Kategori</th> 
+    <th rowspan="2">COA ID Fixed Asset</th>
+    <th rowspan="2">COA ID Depresiasi FA</th>
+    <th rowspan="2">COA ID Beban DFA</th>
+    <th rowspan="2">Cost Center</th>
+    <th rowspan="2">Tipe Fixed Asset</th>
+    <th rowspan="2">Periode</th>
+    <th colspan="2">Taksiran Umur</th>
+</tr>
+<tr>
+    <th>Tahun</th>
+    <th>Bulan</th>
+</tr>
+</thead>
+<tbody>
+
+<!-- BEGIN DYNAMIC BLOCK: row -->
+<tr>
+    <td><a href="?mod=fixed_asset&cmd=fa_category_add&facid={FACID}&{MYSID}">{VKATEGORI}</a></td>
+    <td>{VCOA_FA}</td>
+    <td>{VCOA_DEPRESIASI}</td>
+    <td>{VCOA_BEBAN}</td>
+    <td>{VCOST_CENTER}</td>
+    <td>{VTYPE}</td>
+    <td>{VPERIODE}</td>
+    <td align="right">{VTAHUN}</td>
+    <td align="right">{VBULAN}</td>
+</tr>
+<!-- END DYNAMIC BLOCK: row -->
+
+</tbody>
+
+</table>
+
+</div>
+
+
+<!-- end fa_category_list.html -->

@@ -1,0 +1,46 @@
+<!-- start keuangan_company_bill_list_detail -->
+<h1>Detail Komponen Biaya</h1> 
+<form>
+<table width="100%">
+    <tr> 
+        <td width="24%" class="label">{NAMA_PASIEN}</td>
+        <td width="76%"> {VNAMA}</td>
+    </tr>
+    <tr>
+      	<td class="label">{NO_REG}</td>
+      	<td> {VREG}</td>
+    </tr>
+    <tr> 
+        <td class="label">{FIRM}</td>
+        <td> {VFIRM}</td>
+    </tr>
+			<table width="100%">
+                <tr bgcolor="#ADB496"> 
+                    <td width="5%" align="center" >{NO}</td>
+                    <td width="12%" align="center" >{TANGGAL}</td>
+                    <td width="40%" align="center" >{KOMPONEN_BIAYA}</td>
+                    <td width="17%" align="center" >{HARGA}</td>
+                    <td width="8%" align="center" >{UNIT}</td>
+                    <td width="20%" align="center" >{JUMLAH}</td>
+                </tr>
+                <!-- BEGIN DYNAMIC BLOCK: row -->
+                <tr > 
+                    <td align="right">{VNUM}</td>
+                    <td align="center">{VDATE}</td>
+                    <td>&nbsp;{VDESC}</td>
+                    <td align="right">{VAMOUNT}</td>
+                    <td align="center">{VCOUNT}</td>
+                    <td align="right">{VSUBTOTAL}</td>
+                </tr>
+                <!-- END DYNAMIC BLOCK: row -->
+                <tr > 
+                    <td align="right" colspan="6">&nbsp;</td>
+                </tr>
+                <tr > 
+                    <td colspan="5" align="right">{TOTAL} : </td>
+                    <td align="right">{VTOTAL}</td>
+                </tr>
+            </table>
+</table>
+</form>
+<!-- end keuangan_company_bill_list_detail -->

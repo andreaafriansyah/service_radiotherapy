@@ -1,0 +1,442 @@
+body {
+	margin: 0;
+	padding: 0;
+	background: #fff;
+}
+
+/* Page Properties */
+
+.subsectiontitle {
+	font: 14px bold "Arial";
+	font-weight: bold;
+	color: #B15DAB;
+} 
+.subsectiontitle1 {
+	font: 14px bold "Arial";
+	font-weight: bold;
+	color: #FF8484;
+}
+
+.subsectiontitle2 {
+	font: 14px bold "Arial";
+	font-weight: bold;
+	color: #FF8484;
+	padding: 2px 0;
+}
+
+/* Table List */
+/*
+#table_list {
+	font: 10px "Arial";
+	margin: 5px auto;
+	padding: 2px 2px;
+	overflow-x: auto;
+	overflow-y: hidden;
+	overflow: auto;
+	_padding-bottom: 15px;
+}
+
+#table_list a:hover {
+	color: #fff;
+}
+
+#table_list table {
+	border-left: 1px solid #F0E1F0;
+}
+
+#table_list thead th {
+	background: #B15DAB;
+	padding: 4px;
+	text-transform: uppercase;
+	font: 12px "Arial";
+	font-weight: bold;
+	color: #fff;
+	text-align: center;
+}
+
+#table_list thead th.alt1 {
+	background: #512652;
+}
+
+#table_list thead th.alt2 {
+	background: #BF704F;
+}
+
+#table_list thead th.alt3 {
+	background: #FF9898;
+}
+
+#table_list tr:hover {
+	background: #eee;
+	font-weight: normal;
+}
+
+#table_list .treeitem {
+	width: 300px;
+}
+
+#table_list td {
+	border-bottom: 1px solid #F0E1F0;
+	border-right: 1px solid #F0E1F0;
+	padding:4px;
+	text-transform: capitalize;
+	font: 11px "Arial";
+	color: #666;
+}
+
+#table_list td a {
+	color: #222;
+}
+
+#table_list td a:hover {
+	color: #B15DAB;
+}
+
+#table_list .odd {
+	background: #FAFAFA;
+}
+
+#table_list .even {
+	background: #F0E1F0;
+}
+
+#table_list .red {
+	background: #FF6868;
+}
+
+#table_list tr:hover .red {
+	background: #eee;
+}
+
+#table_list .yellow {
+	background: #FFFFCF;
+}
+
+#table_list tr:hover .yellow {
+	background: #eee;
+}
+
+#table_list .blue {
+	background: #81C1FF;
+}
+
+#table_list tr:hover .blue {
+	background: #eee;
+}
+
+#table_list .darkblue {
+	background: #0066CB;
+}
+
+#table_list tr:hover .darkblue {
+	background: #eee;
+}
+
+#table_list .lightblue {
+	background: #F7FBFF;
+}
+
+#table_list tr:hover .lightblue {
+	background: #eee;
+}
+
+#table_list .pink {
+	background: #FFE9E9;
+}
+
+#table_list tr:hover .pink {
+	background: #eee;
+}
+
+#table_list .green {
+	background: #EDFFE9;
+}
+
+#table_list tr:hover .green{
+	background: #eee;
+}
+
+#table_list .spec1 {
+	background: #f5f5f5;
+}
+
+#table_list tr:hover .spec1{
+	background: #eee;
+}
+
+#table_list .constant {
+	background: #fff;
+}
+
+#table_list tr:hover .constant{
+	background: #fff;
+}
+
+#table_list .grayed {
+	background: #eaeaea;
+	padding: 2px;
+}
+
+#table_list tr:hover .grayed {
+	background: #eaeaea;
+}
+
+#table_list tr.sum {
+	background: #E1D0E1;
+}
+
+#table_list tr:hover .sum{
+	background: #E1D0E1;
+}
+
+#table_list tr.head {
+	background: #B15DAB;
+	color: #fff;
+}
+
+#table_list tr:hover .head{
+	background: #B15DAB;
+}
+
+/* Color For Status */
+/*
+#table_list .status1 {
+	background: #FFCC66;
+}
+
+#table_list tr:hover .status1 {
+	background: #eee;
+}
+
+#table_list .status2 {
+	background: #FFFFCC;
+}
+
+#table_list tr:hover .status2 {
+	background: #eee;
+}
+
+#table_list .status3 {
+	background: #CCFFCC;
+}
+
+#table_list tr:hover .status3 {
+	background: #eee;
+}
+
+#table_list .status4 {
+	background: #99CCFF;
+}
+
+#table_list tr:hover .status4 {
+	background: #eee;
+}
+
+#table_list .status5 {
+	background: #FFCCCC;
+}
+
+#table_list tr:hover .status5 {
+	background: #eee;
+}
+
+#table_list .status6 {
+	background: #FF6868;
+}
+
+#table_list tr:hover .status6 {
+	background: #eee;
+}
+#table_list .status7 {
+	background: #fff;
+}
+
+#table_list tr:hover .status7 {
+	background: #eee;
+}
+
+/* 
+#table_list tr:hover a {
+	color: #fff;
+	text-decoration: none;
+}
+
+#table_list tr:hover a:hover {
+	color: #222;
+	text-decoration: none;
+}
+
+
+#table_list td.topborder {
+	border: 1px solid #F0E1F0;
+}
+
+#table_list td.topborder1 {
+	border: 1px solid #FF8484;
+}
+
+#table_list td.outborder {
+	border: 1px solid #F0E1F0;
+	background: #fff;
+}
+
+#table_list td.outborder:hover {
+	background: #fff;
+}
+*/
+/* Table Inside */
+
+#tbl_inside {
+	border: none;
+	background: #fff;	
+}
+
+#tbl_inside table{
+	border: none;
+}
+
+#tbl_inside td {
+	border: none;
+}
+
+/* Button Links */
+
+#buttlink {
+	padding: 1px; 
+	text-align: center; 
+	border: solid 1px #E8D0E7;
+	width: 60px;
+}
+
+#buttlink .buttlink_in {
+	background: #E8D0E7; 
+	padding: 2px 4px; 
+	text-transform: uppercase; 
+	font: 10px normal Helvetica, Arial;
+	color: #fff;
+}
+
+#buttlink .buttlink_in a {
+	text-decoration: none;
+	color: #B15DAB;
+}
+
+#buttlink .buttlink_in a:hover {
+	text-decoration: none;
+	color: #fff;
+}
+
+/* Notes */
+
+#note {
+	border: 1px solid #eee;
+	padding: 2px;
+	margin: 2px auto;
+} 
+
+#note .type1 {
+	background : #E8D0E7 url(../images/tag_purple.gif) left top no-repeat;
+	padding: 4px;
+	padding-left: 30px;
+} 
+
+#note .type2 {
+	background : #FFCCCC url(../images/tag_red.gif) left top no-repeat;
+	padding: 4px;
+	padding-left: 30px;
+} 
+
+#note .type3 {
+	background : #FFFDC6 url(../images/tag_yellow.gif) left top no-repeat;
+	padding: 4px;
+	padding-left: 30px;
+} 
+
+#note .type4 {
+	background : #A9E0A0 url(../images/tag_green.gif) left top no-repeat;
+	padding: 4px;
+	padding-left: 30px;
+} 
+
+/* Header Menu */
+
+.headmenu ul{
+	margin: 0;
+	padding: 0;
+	list-style-type: none;
+}
+
+/*Top level list items*/
+.headmenu ul li{
+	position: relative;
+	display: inline;
+	float: left;
+	background-color: #E8D0E7; /*overall menu background color*/
+	font: 11px normal "Arial";
+}
+		
+/*Top level menu link items style*/
+.headmenu ul li a{
+	display: block;
+	width: 100px; /* Width of top level menu link items*/
+	padding: 4px 10px;
+	border: 1px solid #FCEAF1;
+	border-left-width: 0;
+	text-decoration: none;
+	color: #B27BB4;
+}
+			
+/*1st sub level menu*/
+.headmenu ul li ul{
+	left: 0;
+	position: absolute;
+	top: 1em; /* no need to change, as true value set by script */
+	display: block;
+	visibility: hidden;
+}
+		
+/*Sub level menu list items (undo style from Top level List Items)*/
+.headmenu ul li ul li{
+	display: list-item;
+	float: none;
+}
+		
+/*All subsequent sub menu levels offset after 1st level sub menu */
+.headmenu ul li ul li ul{ 
+	left: 159px; /* no need to change, as true value set by script */
+	top: 0;
+}
+		
+/* Sub level menu links style */
+.headmenu ul li ul li a{
+	display: block;
+	width: 160px; /*width of sub menu levels*/
+	color: #B15DAB;
+	text-decoration: none;
+	padding: 5px 8px;
+	border: 1px solid #FCEAF1;
+}
+		
+.headmenu ul li a:hover{
+	background-color: #B15DAB;
+	color: white;
+}
+		
+/*Background image for top level menu list links */
+.headmenu .mainfoldericon{
+	background: #E8D0E7 url(media/arrow-down.gif) no-repeat center right;
+}
+		
+/*Background image for subsequent level menu list links */
+.headmenu .subfoldericon{
+	background: #E8D0E7 url(media/arrow-right.gif) no-repeat center right;
+}
+		
+* html p#iepara{ /*For a paragraph (if any) that immediately follows suckertree menu, add 1em top spacing between the two in IE*/
+	padding-top: 1em;
+}
+			
+/* Holly Hack for IE \*/
+* html .headmenu ul li { float: left; height: 1%; }
+* html .headmenu ul li a { height: 1%; }
+/* End */

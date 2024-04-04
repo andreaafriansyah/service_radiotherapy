@@ -1,0 +1,104 @@
+<!-- start kasir_list_transaksi_poli -->
+<script language="javascript">
+function gogogo()
+{
+	document.all.button.style.visibility = 'hidden';
+	window.print();
+	document.all.button.style.visibility = 'visible';
+}
+</script>
+<table width="100%"   >
+  <tr>
+    <td width="40%"><img src="images/{IMG_BANNER}" width="112" height="95"></td> 
+    <td align="left"><h5>{RS NAME} {RS CITY}<br>
+    &nbsp;&nbsp;&nbsp;{PENDAPATAN POLIKLINIK}</h5></td>
+  </tr>
+  <tr>
+    <td height="5" colspan="2"><hr></td>
+  </tr>
+  <tr>
+    <td colspan="2">{Kasir} : {VKASIR}<br>
+{Berkas} : {VDATE}<br>
+{Modal} : {VMODAL}</td>
+  </tr>
+  <tr align="right">
+    <td colspan="2">
+	<div id="button">
+	<input name="doRekap" type="button" id="doRekap" value="Print"  onClick="gogogo();">
+	<input name="Close" type="button" id="Close" value="Close"  onClick="window.close();">
+    </div>
+	</td> 
+  </tr>
+  <tr>
+    <!-- td width="95%" align="left">&nbsp;</td --> 
+    <td colspan="2" align="left"><table width="100%"  align="left"   bgcolor="#000000">
+      <tr valign="middle" >
+        <td width="5%" rowspan="2" align="center" >No. </td>
+        <td rowspan="2" align="center" >{Nama Pelayanan}</td>
+        <td width="10%" rowspan="2" align="center" >{Jml Pasien}</td>
+        <td colspan="2" align="center" >{JenisPembayaran}</td>
+        <td width="20%" rowspan="2" align="center" >Total</td>
+      </tr>
+      <tr align="center" valign="middle">
+        <td width="15%"  >{Tunai}</td>
+        <td width="15%"  >{Kredit Card}</td>
+      </tr>
+      <!-- BEGIN DYNAMIC BLOCK: row -->
+      <tr valign="middle" style="BACKGROUND-COLOR:#F5F5F5" onmouseover="this.style.backgroundColor='#B8C0C0'" onmouseout="this.style.backgroundColor='#F5F5F5'">
+        <td align="center">{NO}</td>
+        <td>&nbsp;<a>{NP}</a></td>
+        <td align="right">{JP}</td>
+        <td align="right">{T}</td>
+        <td align="right">{KC}</td>
+        <td align="right">{TOT}</td>
+      </tr>
+      <!-- END DYNAMIC BLOCK: row -->
+      <tr valign="middle" style="BACKGROUND-COLOR:#F5F5F5" onmouseover="this.style.backgroundColor='#B8C0C0'" onmouseout="this.style.backgroundColor='#F5F5F5'">
+        <td colspan="2" align="right">SUB TOTAL : </td>
+        <td align="right">{VJP}</td>
+        <td align="right">{VT}</td>
+        <td align="right">{VKC}</td>
+        <td align="right">{VTOT}</td>
+      </tr>
+    </table> 
+    </td>
+  </tr>
+  <tr>
+  	<td>
+	<table width="100%"    >
+  	  <tr>
+  	    <td colspan="3">CASH</td>
+  	    </tr>
+  	  <tr>
+  	    <td width="5%"><h5>&nbsp;</h5></td>
+  	    <td>{MODAL} :</td>
+  	    <td width="30%" align="right">{VM}</td>
+	    </tr>
+  	  <tr>
+  	    <td>&nbsp;</td>
+  	    <td>{Pendapatan Tunai}</td>
+  	    <td align="right">{VPT}</td>
+	    </tr>
+  	  <tr>
+  	    <td>&nbsp;</td>
+  	    <td>Total Cash</td>
+  	    <td align="right">{VTC}</td>
+	    </tr>
+  	  <tr>
+  	    <td colspan="3">Non CASH</td>
+  	    </tr>
+  	  <tr>
+  	    <td>&nbsp;</td>
+  	    <td>Credit Card</td>
+  	    <td align="right">{VCC}</td>
+	    </tr>
+  	  <tr>
+  	    <td>&nbsp;</td>
+  	    <td>Total</td>
+  	    <td align="right">{VTCC}</td>
+	    </tr>
+    </table></td>
+    <td align="right">TOTAL {PENDAPATAN} : &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{VTOT_P}</td>
+  </tr>
+</table>
+<!-- end kasir_list_transaksi_poli -->

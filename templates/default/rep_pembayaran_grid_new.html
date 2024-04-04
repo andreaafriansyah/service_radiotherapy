@@ -1,0 +1,30 @@
+<!-- B:rep_pembayaran_grid_new -->
+<table width="100%" class="typ1 strp" id="listinz">
+<thead>
+<tr>
+    <th>Nama Pasien</th>
+    <th style="width: 120px;">Tgl. Bill</th>
+    <th style="width: 200px;">No. Bill</th>
+    <th style="width: 120px;">Tgl. Pembayaran</th>
+    <th style="width: 120px;">No. Invoice</th>
+    <th style="width: 120px;">Jumlah Pembayaran</th>
+</tr>
+</thead>
+<tbody>
+<!-- BEGIN DYNAMIC BLOCK: row -->
+{VPERUSAHAAN}
+<tr class="grid">
+	<td>{VNAMA_PASIEN}</td>
+    <td>{VTGL_TRANS}</td>
+    <td>{VNOINV}</td>
+	<td>{VTGL_BYR}</td>
+	<td>{VNOTRANS}</td>
+	<td style="text-align: right;">{VJML_BYR}</td>
+</tr>
+<!-- END DYNAMIC BLOCK: row -->
+</tbody>
+<tfoot>
+    <tr><td colspan="8" class="paging">{PREVNEXT}</td></tr>
+</tfoot>
+</table>
+<!-- E:rep_pembayaran_grid_new -->

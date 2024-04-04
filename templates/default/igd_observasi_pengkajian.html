@@ -1,0 +1,103 @@
+<!--start igd_observasi_pengkajian.html-->
+<link rel="stylesheet" media="all" type="text/css" href="assets/styles/timepicker.css" />
+<link rel="stylesheet" media="all" type="text/css" href="assets/styles/jquery-ui-timepicker-addon.css" />
+<script type="text/javascript" src="assets/scripts/jquery-1.10.1.min.js"></script>
+<script type="text/javascript" src="assets/scripts/jquery-ui.min.js"></script>
+<script type="text/javascript" src="assets/scripts/jquery-ui-timepicker-addon.js"></script>
+<script type="text/javascript" src="assets/scripts/jquery-ui-sliderAccess.js"></script>
+<script>
+$(function()
+{
+	$('#upil').timepicker();
+});
+
+function chk_form()
+{
+	if (!checkBlank(MWJ_findObj('gcs'))) return false;
+	if (!checkBlank(MWJ_findObj('gds'))) return false;
+	if (!checkBlank(MWJ_findObj('note'))) return false;
+	if (!checkBlank(MWJ_findObj('nurse_id'))) return false;
+}
+</script>
+<h1>Observasi</h1>
+
+<form action="?mod=igd_pengkajian&cmd=act_observasi_pengkajian&regpid={VREGPID}&pid={VPID}&{SID}" method="post" name="frm" onsubmit="return chk_form();">
+	<table width="100%">
+		<tr>
+			<td class="label" width="20%">Tanggal / Jam</td>
+			<td><input type="text" name="tgl" readonly="readonly" onclick="return showCalendar('tgl', 'dd-mm-y')" value="{VNOW}" size="10" /> / <input type="text" placeholder="00:00" style="width: 40px; text-align: center;" name="jam" value="{jam}" id="upil" /></td>
+			<td class="label" width="10%" rowspan="5" valign="middle" style="vertical-align:middle;">Vital Sign</td>
+			<td class="label" width="5%">BP</td>
+			<td><input type="text" name="bp" /></td>
+		</tr>
+		<tr>
+			<td class="label">GCS</td>
+			<td><input type="text" name="gcs" /></td>
+			<td class="label">Suhu</td>
+			<td><input type="text" name="suhu" /></td>
+		</tr>
+		<tr>
+			<td class="label">GDS</td>
+			<td><input type="text" name="gds" /></td>
+			<td class="label">Nadi</td>
+			<td><input type="text" name="nadi" /></td>
+		</tr>
+		<tr>
+			<td class="label">Catatan</td>
+			<td><input type="text" name="note" style="width:100%" /></td>
+			<td class="label">RR</td>
+			<td><input type="text" name="rr" /></td>
+		</tr>			
+		<tr>
+			<td class="label">Petugas</td>
+			<td>{CB_NURSE}&nbsp;<input type="submit" value="Simpan" style="display:{DISP_BTN}" /></td>
+			<td class="label">SPO2</td>
+			<td><input type="text" name="spo" /></td>
+		</tr>
+	</table>
+</form>
+
+<div class="listing">
+	<table width="100%">
+		<thead>
+			<tr>
+				<th rowspan="2" width="10%">Tanggal / Jam</th>
+				<th colspan="5">Vital Sign</th>
+				<th rowspan="2" width="5%">GCS</th>
+				<th rowspan="2" width="5%">GDS</th>
+				<th rowspan="2">Catatan</th>
+				<th rowspan="2" width="10%">Petugas</th>
+			</tr>
+			<tr>
+				<th width="8%">BP</th>
+				<th width="8%">Suhu</th>
+				<th width="8%">Nadi</th>
+				<th width="8%">RR</th>
+				<th width="8%">SPO2</th>
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr>
+				<td align="center">{VTANGGAL}</td>
+				<td align="center">{VBP}</td>
+				<td align="center">{VSUHU}</td>
+				<td align="center">{VNADI}</td>
+				<td align="center">{VRR}</td>
+				<td align="center">{VSPO}</td>
+				<td align="center">{VGCS}</td>
+				<td align="center">{VGDS}</td>
+				<td>{VNOTE}</td>
+				<td>{VUSER}</td>
+			</tr>	
+			<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+		<tfoot>
+			<tr>
+				<td colspan="11">&nbsp;</td>
+			</tr>	
+		</tfoot>
+	</table>
+</div>
+
+<!--end igd_observasi_pengkajian.html-->

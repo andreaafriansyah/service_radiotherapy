@@ -1,0 +1,586 @@
+<!-- START: doctor_payment_new.html --> 
+
+<script language="javascript">
+	function chkfrm (myform)
+	{
+		if ((!checkBlank(myform.bpid))) return false;
+		if ((!checkBlank(myform.apdate))) return false;
+		if ((!checkBlank(myform.apdate_due))) return false;
+
+		$(document).ready(function() {
+			// event combo click on jenis jaspel
+			$('.jenis_jaspel').each(function(index, value) {
+				var jenis_jaspel = $("#jenis_jaspel_"+(index)+" option:selected");
+
+				if (jenis_jaspel.val() == '') {
+					jenis_jaspel.focus();
+					jenis_jaspel.style.backgroundColor = "wheat";
+					alert('Please fill with data first');
+					return false;
+				}
+			});
+		});
+
+		document.getElementById('preload').style.display='';
+		document.getElementById('btnPop_ok').style.display='';
+		var tgl_ap = document.getElementById('apdate').value;
+		var duedate = document.getElementById('apdate_due').value;
+		document.getElementById('vnm_dr').innerHTML = '{vnm_dr}';
+		document.getElementById('vapdate').innerHTML = tgl_ap;
+		document.getElementById('vduedate').innerHTML = duedate;
+
+
+		// return false;
+	}
+
+	function btnforAction(tipe,frm){
+	  if(tipe == '1'){
+	    document.getElementById('preload').style.display='none';
+	    frm.submit();
+	  }else{
+	    document.getElementById('divbtnPop').style.cssFloat='none';
+	    document.getElementById('btnPop_ok').style.display='none';
+	    document.getElementById('preload').style.display='none';
+	  	document.getElementById('btnSave').value = 'Bayar';
+		document.getElementById('btnSave').disabled = false;
+		return false;
+	  }
+	}
+
+	function cek_all (o)
+	{
+		var ket = '';
+		var checkBpid = document.getElementById("bpidChecklist");
+		checkBpid.value = '';
+
+		if (o.checked) var new_cek = true;
+		else var new_cek = false;
+
+		for (i = 1; i <= '{JUM_BPID}'; i++)
+		{
+			obj = MWJ_findObj("bpid"+i);
+			var no = MWJ_findObj("cekBPID"+obj.value).value;
+			var regpid = MWJ_findObj("regpid["+no+"]");
+
+			if (obj.disabled == false) {
+				obj.checked = new_cek;
+
+				ket += obj.value + ',';
+
+				if (o.checked)
+					checkBpid.value = ket.substr(0, --ket.length);
+			}
+		}
+	}
+
+	function checkBpid ()
+	{
+		var ket = '';
+		var countData = document.getElementById("countData").value;
+		var checkBpid = document.getElementById("bpidChecklist");
+		checkBpid.value = '';
+		var ok = false;
+
+		for (var i = 1; i < countData; i++) {
+			var bpid = document.getElementById("bpid"+i);
+			var regpid = document.getElementById("regpiid["+i+"]");
+
+			if (bpid.checked) {
+				ket += bpid.value + ',';
+				ok = true;
+			}
+		}
+
+		if (ok == true)
+			checkBpid.value = ket.substr(0, --ket.length);
+		else
+			checkBpid.value = ket;
+	}
+
+	function popLinkCetakDetail ()
+	{
+		var checkBpid = document.getElementById("bpidChecklist");
+
+		if (checkBpid.value == '')
+			alert('Pilih pasien terlebih dahulu');
+		else
+			popFullScreen('cetak.php?mod=keuangan_doctor_payment_print&st={ST}&doctor_id={DOC_ID}&d={D}&m={M}&y={Y}&d2={D2}&m2={M2}&y2={Y2}&st={ST}&checkBpid='+checkBpid.value+'&{SID}');
+
+		return false;
+	}
+
+	/* dokumen ready */
+	$(document).ready(function() {
+		// event combo click on jenis jaspel
+		$('.jenis_jaspel').each(function(index, value) {
+			var jenis_jaspel = $("#jenis_jaspel_"+(index)+" option:selected").val();
+			var amsid = $("#jenis_jaspel_"+(index)).attr("data-amsid");
+			var no = $("#jenis_jaspel_"+(index)).attr("data-no");
+
+			if (amsid)
+				showJaspel(jenis_jaspel, index, no, amsid);
+
+			$("#jenis_jaspel_"+(index)).change(function() {
+				var jenis_jaspel = $("#jenis_jaspel_"+(index)+" option:selected").val();
+				showJaspel(jenis_jaspel, index, no, amsid);
+			});
+		});
+
+		document.getElementById('preload').style.display='none';
+		document.getElementById('divbtnPop').style.cssFloat='none';
+		document.getElementById('btnPop_ok').style.display='none';
+	});
+
+	function refresh_jaspel (jenis_jaspel, index, no) {
+		$('#tipe_fee_doctor_'+(index)).html('');
+		$('#real_fee_doctor_'+(index)).html(0);
+		$("#diskon_"+no).val(0);
+		$("#real_fee_"+no).val(0);
+		$("#sisa_"+no).val(0);
+	}
+
+	function showJaspel (jenis_jaspel, index, no, amsid) {
+		if (amsid == '')
+			refresh_jaspel(jenis_jaspel, index, no);
+
+		var cost_dr = $("#jenis_jaspel_"+(index)).attr("data-cost_dr");
+		var inacbg = $("#jenis_jaspel_"+(index)).attr("data-inacbg");
+		var real_fee_dokter = $("#jenis_jaspel_"+(index)).attr("data-real-fee");
+		var sisa_fee_dokter = $("#jenis_jaspel_"+(index)).attr("data-sisa");
+		var bpid = $("#jenis_jaspel_"+(index)).attr("data-bpid");
+		var persen = $("#jenis_jaspel_"+(index)).attr("data-persen");
+		var persen_visit = $("#jenis_jaspel_"+(index)).attr("data-persen_visit");
+		var persen_normal = $("#jenis_jaspel_"+(index)).attr("data-persen_normal");
+		var visit = $("#jenis_jaspel_"+(index)).attr("data-visit");
+		var hari_rawat = $("#jenis_jaspel_"+(index)).attr("data-hari_rawat");
+
+		if (jenis_jaspel) {
+			$.post('?mod=keuangan_dpay_popup&cmd=get_combo_potongan_jaspel', { amsid: amsid, bjgid: jenis_jaspel, persen: persen, persen_visit: persen_visit, persen_normal: persen_normal, idx: index, cost_dr: cost_dr, inacbg: inacbg, real_fee_dokter: real_fee_dokter, sisa_fee_dokter: sisa_fee_dokter, bpid: bpid, no: no, visit: visit, hari_rawat: hari_rawat },
+				function(data) {
+					$('#tipe_fee_doctor_'+index).html(data[0].combo);
+				}, 'json'
+			);
+
+			if (amsid == '') {
+				if (jenis_jaspel == 3)
+					hitung_jaspel2(index);
+				else
+					hitung_jaspel(index, jenis_jaspel);
+			}
+		}
+	}
+
+	function hitung_jaspel (index, jenis_jaspel) {
+		if (jenis_jaspel == 4) {
+			var persen = $("#jenis_jaspel_"+(index)).attr("data-persen_normal");
+			var obj_name = 'jenis_jaspel_';
+
+			var cost_dr = amount = $("#jenis_jaspel_"+(index)).attr("data-cost_dr");
+		} else {
+			var persen = $("#tipe_diskon_"+(index)+" option:selected").val();
+			var obj_name = 'tipe_diskon_';
+
+			var amount = $("#tipe_diskon_"+(index)).attr("data-inacbg");
+			var cost_dr = $("#tipe_diskon_"+(index)).attr("data-cost_dr");
+		}
+
+		var no = $("#"+obj_name+(index)).attr("data-no");
+
+		var real_fee = parseFloat((amount * persen) / 100);
+		var real_fee_new = Math.round(real_fee);
+		var real_fee2 = float2FormatMoney(real_fee_new);
+		var sisa = cost_dr - real_fee;
+
+		$("#"+obj_name+(index)).attr("data-real-fee", real_fee);
+		$("#"+obj_name+(index)).attr("data-sisa", sisa);
+		$("#jenis_jaspel_"+(index)).attr("data-real-fee", real_fee);
+		$("#jenis_jaspel_"+(index)).attr("data-sisa", sisa);
+
+		$('#real_fee_doctor_'+(index)).html(real_fee2);
+		$("#diskon_"+no).val(persen);
+		$("#real_fee_"+no).val(real_fee);
+		$("#sisa_"+no).val(sisa);
+	}
+
+	function hitung_jaspel2 (index) {
+		var persen = $("#jenis_jaspel_"+(index)).attr("data-persen_visit");
+		var inacbg = $("#jenis_jaspel_"+(index)).attr("data-inacbg");
+		var cost_dr = $("#jenis_jaspel_"+(index)).attr("data-cost_dr");
+		var visit = $("#jenis_jaspel_"+(index)).attr("data-visit");
+		var hari_rawat = $("#jenis_jaspel_"+(index)).attr("data-hari_rawat");
+		var no = $("#jenis_jaspel_"+(index)).attr("data-no");
+
+		var real_fee = parseFloat(((visit / hari_rawat) * inacbg * persen) / 100);
+		var real_fee_new = Math.round(real_fee);
+		var real_fee2 = float2FormatMoney(real_fee_new);
+		var sisa = cost_dr - real_fee;
+
+		$("#jenis_jaspel_"+(index)).attr("data-real-fee", real_fee);
+		$("#jenis_jaspel_"+(index)).attr("data-sisa", sisa);
+
+		$('#real_fee_doctor_'+(index)).html(real_fee2);
+		$("#diskon_"+no).val(persen);
+		$("#real_fee_"+no).val(real_fee);
+		$("#sisa_"+no).val(sisa);
+	}
+    $(document).ready(function(){
+        $(".search-toggle a").click(function(){
+            $("#legend").slideToggle();
+        });
+
+        $(".toggle1 a").click(function(){
+            $("#legend1").slideToggle();
+        });
+
+        $(".toggle2 a").click(function(){
+            $("#legend2").slideToggle();
+        });
+    });
+</script>
+<style type="text/css">
+	.alert-warning {
+	    border-color: #dfb56c;
+	    color: #826430;
+	    background-color: #efe1b3;
+	}
+
+	.alert {
+	    margin-bottom: 20px;
+	    margin-top: 0;
+	    color: #675100;
+	    border-width: 0;
+	    border-left-width: 5px;
+	    padding: 10px;
+	    border-radius: 0;
+	    -webkit-border-radius: 0;
+	    -moz-border-radius: 0;
+	}
+
+	#legend1 {
+	    display: none;
+	    position: fixed;
+	    bottom: 0;
+	    left: 0;
+	    right: 0;
+	    width: 100%;
+	    z-index: 100000;
+	}
+
+	#legend2 {
+	    display: none;
+	    position: fixed;
+	    bottom: 0;
+	    left: 0;
+	    right: 0;
+	    width: 100%;
+	    z-index: 100000;
+	}
+</style>
+
+<style type="text/css">
+#preload{
+  background: rgba(0,0,0,0.2);
+  height: 50%;
+  width: 100%;
+  position: fixed;
+  margin-top: -200px;
+  overflow: none !important;
+  z-index: 999999;
+  padding:30px;
+  font-family: 'Microsoft Sans Serif';
+}
+
+#wrapper_preload{
+  border-radius: 15px;
+  width: 540px;
+  margin:auto;
+
+}
+#box_preload{
+  border-radius: 15px;
+  width: 100%;
+  border:1px solid black;
+  background: white;
+}
+#title_preload{
+  border-top-left-radius: 15px;
+  border-top-right-radius:15px;
+  padding:3px;
+  border-bottom:1px solid black;
+  font-weight: bold;
+  background: #3276B1;
+}
+#fill_title_preload{
+  text-align: center;
+  color:white;
+  margin-top: 5px;
+}
+#content_preload{
+  padding:5px;
+}
+
+#fill_content_preload p{
+  margin-left:10px;
+  font-size:12pt;
+  margin-top:5px;
+}
+
+#footer_preload{
+  text-align: center;
+  margin-top:10px;
+  padding:10px;
+}
+
+#content_footer_preload{
+  width: 33%;
+  margin:auto;
+  
+}
+</style>
+<div class="general-container">
+
+
+<div id="legend1" style="display: none;">
+	<div class="legend-container">
+		<table width="100%" class="typ2">
+			<tbody>
+				<tr>
+					<td>
+						<div class="alert alert-warning" style="text-align: justify;">
+						  <strong><i class="fa fa-info-circle"></i> Penjelasan Fitur : </strong>
+						  <br>
+						  <b>AP Date</b> : Tanggal ini adalah tanggal jurnal terjadinya jurnal pengakuan hutang dokter (detail dapat di cek di Overview Ledger)
+						</div>
+					</td>
+				</tr>
+			</tbody>
+		</table>
+	</div>
+</div>
+
+<div id="legend2" style="display: none;">
+	<div class="legend-container">
+		<table width="100%" class="typ2">
+			<tbody>
+				<tr>
+					<td>
+						<div class="alert alert-warning" style="text-align: justify;">
+						  <strong><i class="fa fa-info-circle"></i> Penjelasan Fitur : </strong>
+						  <br>
+						  <b>Due Date</b> : Tanggal ini adalah tanggal yang menjadi acuan pengelompokan data berdasarkan tgl jatuh tempo pada halaman pembayaran hutang dokter
+						</div>
+					</td>
+				</tr>
+			</tbody>
+		</table>
+	</div>
+</div>
+
+<div id='preload'>
+  <div id='wrapper_preload'>
+      <div id='box_preload'>
+        <div id='title_preload'>
+          <div id='fill_title_preload'>
+            Konfirmasi Pembuatan Akun Pembayaran
+          </div>
+        </div>
+        <div id='content_preload'>
+           <div id='fill_content_preload'>
+             <br>
+             <p>Dokter : <b><font id='vnm_dr'></font></b> </p>
+             <p>AP Date : <b><font id='vapdate'></font></b> </p>
+             <p>Due Date : <b><font id='vduedate'></font></b> </p>
+             <br>
+             <p style="font-size:8pt;font-weight: bold" id='titleConf'></p>
+           </div>
+        </div>
+        <div id='footer_preload'>
+          <div id='content_footer_preload'>
+              <div style='float:left' id='divbtnPop'>
+              	<input type='button' class="btn btn-primary" id='btnPop_batal' value='Batal' onclick="btnforAction('0',document.forms['myform']);"/>
+              	<input type='button' class="btn btn-primary" id='btnPop_ok' value='OK' onclick="btnforAction('1',document.forms['myform']);"/>
+              </div>
+              <br style="clear: both">
+          </div>
+        </div>
+      </div>
+  </div>
+</div>
+
+<form name="myform" id="myform" method="POST" action="?mod=create_ap_doctor_fee&doc_id={DOC_ID}&doctor_id={DOC_ID}&pid={PID}&regpid={REGPID}&d={D}&m={M}&y={Y}&d2={D2}&m2={M2}&y2={Y2}&{SID}" onsubmit="return chkfrm(this);" class="forms" />
+	<header>
+		<div class="search-toggle">
+			{TGL2} {VDOKTER}
+			<!-- <a class="fas fa-question-circle"></a> -->
+		</div>
+		{DATA_BIAYA_PEMERIKSAAN_DOKTER}
+	</header>
+	<div class="padding-10 form-bg">
+		<fieldset class="sxt">
+			<div>
+				<label class="float-fix">{APDATE} <div style="margin-top: -9px; margin-left: 50px;" class="toggle1"><a style="font-size: 8pt;" class="fas fa-question-circle"></a></div></label>
+				<!-- <input class="float" style="width: 80%; text-align: center;" name="apdate" type="text" id="apdate" value="{dnow1}" size="20" maxlength="10" readonly="readonly" />  -->
+				<input class="float" style="width: 80%; text-align: center;" name="apdate" type="text" id="apdate" value="" size="20" maxlength="10" readonly="readonly" /> 
+				<span class="float fas fa-calendar-alt append" onclick="return showCalendar('apdate', 'dd-mm-y')"></span>
+			</div>
+		</fieldset>
+		<fieldset class="sxt">
+			<div>
+				<label class="float-fix">{DUEDATE} <div style="margin-top: -9px; margin-left: 60px;" class="toggle2"><a style="font-size: 8pt;" class="fas fa-question-circle"></a></div></label>
+				<!-- <input class="float" style="width: 80%; text-align: center;" name="apdate_due" type="text" id="apdate_due" value="{dnow2}" size="20" maxlength="10" readonly="readonly"/>  -->
+				<input class="float" style="width: 80%; text-align: center;" name="apdate_due" type="text" id="apdate_due" value="" size="20" maxlength="10" readonly="readonly"/> 
+				<span class="float fas fa-calendar-alt append" onclick="return showCalendar('apdate_due', 'dd-mm-y')"></span>
+			</div>
+		</fieldset>
+	</div>
+
+	<table width="100%" class="typ1">
+    	<thead>
+    		<tr>
+    			<th colspan="13">
+    				<img src='images/icon/warn.gif' alt='{Belum dibuat AP}' /> : {BELUM_DIBUAT_AP}
+    				&nbsp;&nbsp;&nbsp;
+					<img src='images/ceklist.gif' alt='{Sudah dibuat AP}' /> : {SUDAH_DIBUAT_AP}
+					&nbsp;&nbsp;&nbsp;
+					<img src='images/icon/tindakan.gif' title="Detail Tindakan" /> : Detail Tindakan
+					&nbsp;&nbsp;&nbsp;
+					<!--
+					<img src='images/patient_report.gif' title="Edit Dokter" /> : Edit Dokter 
+					&nbsp;&nbsp;&nbsp;
+					-->
+					<img src='images/documents.gif' title="Kwitansi" /> : Kwitansi
+					&nbsp;&nbsp;&nbsp;
+					<div style="background: #c6ebc9;width: 10px;height: 10px;display: inline-block;"></div> Sudah Dibuat Akun Pembayaran
+					&nbsp;&nbsp;&nbsp;
+					<img src='images/verif.png' title="Kwitansi" width="16" /> : Sudah Diverifikasi
+    			</th>
+    		</tr>
+    		<tr>
+    	  		<th width="2%" rowspan="2" align="center" valign="middle">No.</th>
+	      		<th width="3%"  rowspan="2" align="center" valign="middle">
+	      			<input type="checkbox" name="checkbox" value="checkbox" onClick="cek_all(this);" />
+	      		</th>
+		      	<!-- <th rowspan="2" align="center" valign="middle">{No. RM}</th> -->
+		      	<th width="25%"  rowspan="2" align="center" valign="middle">{Nama_Pasien}</th>
+		      	<!-- <th rowspan="2" align="center" valign="middle">Reg. Type</th> -->
+		      	<!-- <th rowspan="2" align="center" valign="middle">Dokter DPJP / Utama</th> -->
+		      	<th width="20%"  rowspan="2" align="center" valign="middle">Info Registrasi</th>
+		      	<!-- <th width="100" rowspan="2" align="center" valign="middle">{{Kelas Perawatan}}</th>
+				<th width="100" rowspan="2" align="center" valign="middle">{{Kelas BPJS}}</th>   -->
+		    	<th width="10%" rowspan="2" align="center" valign="middle">Date Info</th>
+	          	<!-- <th width="250" rowspan="2" align="center" valign="middle">{Penjamin}</th> -->
+		      	<th width="5%" rowspan="2" align="center" valign="middle">{Total_Biaya_Dokter}</th>
+		      	<th width="5%" rowspan="2" align="center" valign="middle">{Biaya_Dokter_Dan_Rs}</th>
+		      	<!-- <th width="80" rowspan="2" align="center" valign="middle">{TipeDiskon}</th>
+		      	<th width="80" rowspan="2" align="center" valign="middle">{JenisDiskon}</th>
+		      	<th width="80" rowspan="2" align="center" valign="middle">{RealFeeDoctor}</th> -->
+		      	<th align="center" valign="middle" colspan="5">{Status_Pembayaran}</th>
+		      	<th width="5%" rowspan="2" align="center" valign="middle">{Fungsi}</th>
+			</tr>
+			<tr>
+				<th width="5%">{Bill_Total}</th>
+				<th width="5%">{Total_INACBG}</th>
+				<th width="5%">{Total_Payment}</th>
+				<th width="5%">{{Tgl AR Payment}}</th>
+				<th width="5%">%</th>
+			</tr>
+    	</thead>
+    	<tbody>
+	    	<!-- BEGIN DYNAMIC BLOCK: row -->
+	    	<tr {STYLE_DIAKUI}>
+				<td align="center">{VNO}</td>
+				<td align="center">
+					<input name="bpid[{BPID}]" id="bpid{VNO}" type="checkbox" class="small_checkbox" value="{BPID}" onclick="checkBpid();" {DISABLE_TRANS} />
+					<input name="pid[{BPID}]" id="pid_{VNO}" type="hidden"  value="{DOC_ID}" />
+					<input name="amount[{BPID}]" id="amount_{VNO}" type="hidden"  value="{VSUB_DOC2}" />
+					<input name="amount_gross[{BPID}]" id="amount_gross_{VNO}" type="hidden"  value="{VDRRS2}" />
+					<input name="inacbg[{BPID}]" id="inacbg_{VNO}" type="hidden" value="{VINACBG}" />
+					<!-- <input name="diskon[{BPID}]" id="diskon_{VNO}" type="hidden" value="{v_diskon}" />
+					<input name="real_fee[{BPID}]" id="real_fee_{VNO}" type="hidden" value="{VRealFeeDoctor}" />
+					<input name="sisa[{BPID}]" id="sisa_{VNO}" type="hidden" value="{VSisaFee}" /> -->
+					<input name="regpid[{VNO}]" id="regpiid[{VNO}]" type="hidden"  value="{REGPID}" />
+					<input name="cekBPID[{BPID}]" id="cekBPID{BPID}" type="hidden"  value="{VNO}" />
+					<input name="noreg[{BPID}]" id="noreg{BPID}" type="hidden"  value="{VREG}" />
+
+					<input name="amount_real[{BPID}]" id="amount_real_{VNO}" type="hidden"  value="{VSUB_DOC2_REAL}" />
+					<input name="amount_gross_real[{BPID}]" id="amount_gross_real_{VNO}" type="hidden"  value="{VDRRS2_REAL}" />
+				</td>
+				<!-- <td align="center">{VRM}</td> -->
+				<td>
+					<strong>
+					{VNAME}
+					<span class="text-danger">{VRM}</span>
+					</strong>
+				</td>
+				<!-- <td align="center">{VRT}</td> -->
+				<!-- <td>{VDPJP}</td> -->
+				<td>
+					<strong>
+					{VRT} - {VREG}
+					<span class="text-danger">{VDPJP}</span>
+					<span class="text-danger">{VPENJAMIN}</span>
+					<span class="text-danger">{VBILL}</span>
+					<!-- <span class="text-danger">{VKELAS_TANGGUNGAN}</span> -->
+					</strong>
+				</td>
+				<!-- <td>{VBILL}</td>
+				<td>{VKELAS_TANGGUNGAN}</td> -->
+				<td align="left">
+					<span class="text-danger">Bill Date : {VBILL_DATE}
+					<span class="text-danger">AP : {VAPDATE}</span>
+					<span class="text-danger">Due : {VAPDUEDATE}</span>
+				</td>
+				<!-- <td>{VPENJAMIN}</td> -->
+				<td align="right">{VSUB_DOC}</td>
+				<td align="right">{VDRRS}</td>
+				<!-- <td align="center">{VJenisDiskon}</td>
+				<td align="center" id="tipe_fee_doctor_{IDX}"></td>
+				<td align="right"><span id="real_fee_doctor_{IDX}">{VRealFeeDoctor2}</span></td> -->
+				<td align="right">{VSUB}</td>
+				<td align="right">{VTOT_INACBG}</td>
+				<td align="right">{VPAYMENT}</td>
+				<td align="center">{VTGLPAYAR}</td>
+				<td align="center">{VPERCENT}</td>
+				<td align="center">
+					{IMG} {IMG_VERIF}
+					<a href="?mod=keuangan_dpay_popup&cmd={CMD_DETAIL}&doctor_id={DOC_ID}&pid={PID}&billid={BPID}&regpid={REGPID}&d={D}&m={M}&y={Y}&d2={D2}&m2={M2}&y2={Y2}&{SID}" onClick="NewWindow(this.href,'Detail',750,500,'yes');return false;"><img src="images/icon/tindakan.gif" alt="Lihat Detail Komponen Biaya" width="27" height="17"  align="absmiddle"></a>
+					<a href="{VLINK}" onClick="popFullScreen(this.href);return false;"><img src="images/documents.gif" alt="Lihat Semua Tagihan" align="absmiddle"></a>
+					<!-- {VEDIT_DOKTER} -->
+				</td>
+	    	</tr>
+	    	<!-- END DYNAMIC BLOCK: row -->
+	    	</tbody>
+	    	<tfoot>
+	    	<tr>
+				<td align="right" colspan="6"><strong>{VDOC_TOTAL}</strong></td>
+				<td align="right"><strong>{VDOCRS_TOTAL}</strong></td>
+				<!-- <td align="right" colspan="3"><strong>{VTOTAL_FEE_DOKTER}</strong></td> -->
+				<td align="right"><strong>{VSUBTOTAL}</strong></td>
+				<td align="right"><strong>{VSUBTOTAL_INACBG}</strong></td>
+				<td align="right"><strong>{VSUBPAYMENT}</strong></td>
+				<td align="center" colspan="3">&nbsp;</td>
+	    	</tr>
+	    </tfoot>
+	</table>
+	<table width="100%" class="typ1 noborder noshadow">
+		<tfoot>
+			<tr>
+				<td class="paging">{PREVNEXT}</td>
+			</tr>
+		</tfoot>
+	</table>
+	<footer>
+		<input type="hidden" name="countData" id="countData" value="{VCOUNTDATA}" />
+		<input type="hidden" name="bpidChecklist" id="bpidChecklist" />
+		<div class="left">
+			<input class="btn btn-default" type="button" value="{CANCEL_AP}" name="btn_cancel_ap" onclick="myform.action='?mod=cancel_ap_doctor_fee&doc_id={DOC_ID}&doctor_id={DOC_ID}&pid={PID}&regpid={REGPID}&d={D}&m={M}&y={Y}&d2={D2}&m2={M2}&y2={Y2}&{SID}'; myform.submit();" />
+			<input class="btn btn-default" name="button" type="button" onClick="popLinkCetakDetail();" value="{Cetak_Detail}" />
+		</div>
+			<input class="btn btn-primary" type="submit" value="{CREATE_AP}" name="btn_create_ap" id="btn_create_ap" />
+	</footer>
+</form>
+<script type="text/javascript">
+	if(typeof tableScroll == 'function'){tableScroll('scrolled');}
+</script>
+</div>
+<!-- END: doctor_payment_new.html --> 

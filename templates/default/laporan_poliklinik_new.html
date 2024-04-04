@@ -1,0 +1,184 @@
+<!-- START: laporan_poliklinik_new.html -->
+
+<script language="javascript">
+	function print ()
+	{
+		$link = 'cetak.php?mod=laporan_poliklinik';
+		$link += '&mydate='+frm.mydate.value;
+		$link += '&mydate2='+frm.mydate2.value;
+		$link += '&did='+frm.did.value;
+		$link += '&doc_id='+frm.doc_id.value;
+		$link += '&jamin='+frm.jamin.value;
+		$link += '&status_pasien='+frm.status_pasien.value;
+    $link += '&jenis_pasien='+frm.jenis_pasien.value;
+		$link += '&print=1&{MYSID}';
+
+		popFullScreen($link);
+	}
+
+	function print_doc ()
+	{
+		$link = 'cetak.php?mod=laporan_poliklinik';
+		$link += '&mydate='+frm.mydate.value;
+		$link += '&mydate2='+frm.mydate2.value;
+		$link += '&did='+frm.did.value;
+		$link += '&doc_id='+frm.doc_id.value;
+		$link += '&jamin='+frm.jamin.value;
+		$link += '&print=2&{MYSID}';
+
+		popFullScreen($link);
+	}
+
+	function print_doc_bpjs ()
+	{
+		$link = 'cetak.php?mod=laporan_poliklinik';
+		$link += '&mydate='+frm.mydate.value;
+		$link += '&mydate2='+frm.mydate2.value;
+		$link += '&did='+frm.did.value;
+		$link += '&doc_id='+frm.doc_id.value;
+		$link += '&jamin='+frm.jamin.value;
+		$link +=  '&bpjs=t'
+		$link += '&print=2&{MYSID}';
+
+		popFullScreen($link);
+	}
+
+	function printRecap ()
+	{
+		$link = 'cetak.php?mod=report_pop&cmd=laporan_poliklinik_per_dokter';
+		$link += '&tgl1='+frm.mydate.value;
+		$link += '&tgl2='+frm.mydate2.value;
+		$link += '&did='+frm.did.value;
+		$link += '&doc_id='+frm.doc_id.value;
+		$link += '&jamin='+frm.jamin.value;
+		$link += '&print=3&{MYSID}';
+
+		popFullScreen($link);
+	}
+
+	function printRecapNew ()
+  {
+    $link = 'cetak.php?mod=report_pop&cmd=laporan_poliklinik_per_dokter_new';
+    $link += '&tgl1='+frm.mydate.value;
+    $link += '&tgl2='+frm.mydate2.value;
+    $link += '&did='+frm.did.value;
+    $link += '&doc_id='+frm.doc_id.value;
+    $link += '&jamin='+frm.jamin.value;
+    $link += '&print=3&{MYSID}';
+
+    popFullScreen($link);
+  }
+
+
+	function changeDokter () {
+		var did = frm.did.value;
+
+		$.post('?mod=report_pop&cmd=get_combo_doctor', { did: did},
+			function(data) {
+				$('#td_dokter').html(data[0].combo);
+			}, 'json'
+		);
+	}
+</script>
+
+<div class="general-container">
+
+
+	<form name="frm" id="frm" action="index.php?mod={VMOD}&{MYSID}" method="post" class="forms">
+		<header>Filter</header>
+		<div class="padding-10 form-bg">
+			<fieldset class="fth">
+				<div>
+					<label class="float-fix">Periode</label>
+					<input class="float" style="width: 30%;" type="text" id="mydate" name="mydate" value="{TGL}" maxlength="10" size="10" />
+					<span class="float fas fa-calendar-alt append" onclick="return showCalendar('mydate', 'dd-mm-y')"></span>
+					<span class="float" style="margin: 5px;">S/D</span>
+					<input class="float" style="width: 30%;" type="text" id="mydate2" name="mydate2" value="{TGL2}" maxlength="10" size="10" />
+					<span class="float fas fa-calendar-alt append" onclick="return showCalendar('mydate2', 'dd-mm-y')"></span>
+				</div>
+			</fieldset>
+			<fieldset class="fth">
+				<div>
+					<label>Poliklinik</label>
+					{VDEPT}
+				</div>
+			</fieldset>
+			<fieldset class="fth">
+				<div>
+					<label>Dokter</label>
+					<i id="td_dokter">{VDOK}</i>
+				</div>
+			</fieldset>
+			<fieldset class="fth">
+				<div>
+					<label>Status Keluar</label>
+					{CBSTATUS}
+				</div>
+			</fieldset>
+			<div class="clear-fix"></div>
+			<fieldset class="hlf">
+				<div>
+					<label>Jenis Penjamin</label>
+					{CBPENJAMIN}
+				</div>
+			</fieldset>
+			<fieldset class="fth">
+				<div>
+					<label>Status Pasien</label>
+					{CBSP}
+				</div>
+			</fieldset>
+      <fieldset class="fth">
+        <div>
+          <label>Jenis Pasien</label>
+          {CBJP}
+        </div>
+      </fieldset>
+		</div>
+		<footer>
+	    	<input type="hidden" name="is_excel" id="is_excel" value="" />
+			<div class="left">
+			    <input class="btn btn-default" type="button" name="tutup" value="Tutup" onclick="window.close();" />
+			    <input class="btn btn-default" type="button" name="button" value="Print" onclick="print();" />
+			    <input class="btn btn-default" type="button" name="button" value="Print Ke Dokter" onclick="print_doc();" />
+			    <input class="btn btn-default" type="button" name="button" value="Print Jasmed BPJS" onclick="print_doc_bpjs();" style='display:{SHOW_BPJS}'/>
+			    <input class="btn btn-default" type="button" name="button" value="Print Rekap" onclick="printRecap();" />
+					<input class="btn btn-default" type="button" name="button" value="Print Rekap New" onclick="printRecapNew();" />
+			</div>
+
+		    <input class="btn btn-default" type="submit" value="Excel" onclick="$('#is_excel').val('t');" />
+   		  <input class="btn btn-primary" type="submit" name="submit" value="Tampil" onclick="$('#is_excel').val('f');" />
+	    </footer>
+	</form>
+
+	<table width="100%" class="typ1 strp">
+		<div class="header">Laporan Harian Poliklinik Per Dokter</div>
+	  	<thead>
+	    	{TR_HEAD}
+	    </thead>
+	  	<tbody>
+	  		<!-- BEGIN DYNAMIC BLOCK: row -->
+	  		{TR_SUB_DOKTER}
+	  		{TR_SUB_POLI}
+	  		{TR_POLI}
+	  		{TR_DOKTER}
+	  		{TR_ISI}
+	  		<!-- END DYNAMIC BLOCK: row -->
+	    </tbody>
+	</table>
+
+	<table width="100%" class="typ1">
+	  	<tr>
+	    	<td class="label">Total Semua pasien Poly : {JMLSMUA}</td>
+	  	</tr>
+	  	<tr>
+	    	<td class="label">Total Semua pasien Baru Poly : {JMLBSMUA}</td>
+	  	</tr>
+	  	<tr>
+	    	<td class="label">Total Semua pasien Lama Poly : {JMLLSMUA}</td>
+	  	</tr>
+	</table>
+
+</div>
+
+<!-- END: laporan_poliklinik_new.html -->

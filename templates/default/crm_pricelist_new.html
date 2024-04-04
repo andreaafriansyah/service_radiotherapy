@@ -1,0 +1,78 @@
+<!-- start crm_pricelist -->
+<h1>{TITLE}</h1>
+<form action="?" method="get" style="width:600px" id="frm" class="centered">
+<input type="hidden" name="mod" id="mod" value="{mod}"/>
+<input type="hidden" name="cmd" id="cmd" value="pricelist"/>
+<input type="hidden" name="from" id="from" value="{from}"/>
+  <input type="hidden" name="is_excel" id="is_excel" value="f">
+<table width="100%">
+<tr>
+	<td width="18%" class="label">{ND}</td>
+    <td width="35%">
+        {LND}
+    </td>
+	<td width="18%" class="label">{FIRM}</td>
+    <td>
+        {VFIRM}
+    </td>
+</tr>
+<tr>
+	<td width="18%" class="label">{TDK}</td>
+    <td>
+        <input type="text" name="vtdk" value="{VTDK}" id="vtdk" size="20" />
+    </td>
+	<td width="18%" class="label">{TTYPE}</td>
+    <td>
+        {VTTYPE}
+    </td>
+</tr>
+</table>
+<input type="submit" value="{CARI}" id="cari_tdk" />
+ <input type="button" name="excel"  value="Ekspor To Excel" onclick="document.getElementById('is_excel').value='t';document.getElementById('mod').value='kasir_price_list_nh';document.getElementById('frm').submit();document.getElementById('is_excel').value='f';document.getElementById('mod').value='kasir_price_list';">
+</form>
+
+<div class="listing">
+<table width="100%">
+	<thead>
+	<tr> 
+      <th width="10%" rowspan="2" align="center">{NO}</th>
+   	  <th width="8%" rowspan="2" align="center">{KODE}</th>
+   	  <th rowspan="2" align="center">{NAMA}</th>
+      <th rowspan="2" align="center">{KLINIK}</th>	    	
+   	  <th colspan="{COLS}" align="center">{TYPE}</th>
+	   <th rowspan="2" align="center">{FUNGSI}</th>	
+	</tr>
+    <tr> 
+    	<!-- BEGIN DYNAMIC BLOCK: subtype -->
+    		<th align="center" width="8%">{SUBTYPE}</th>    	
+    	<!-- END DYNAMIC BLOCK: subtype -->
+	</tr>
+    </thead>
+    <tbody>
+	
+	
+	<!-- BEGIN DYNAMIC BLOCK: poly -->
+	<tr>	
+		<td colspan="{COLS2}">{POLY_NAME}</td>
+	</tr>
+	<!-- BEGIN DYNAMIC BLOCK: subpoly -->
+	<tr>	
+		<td>{VNO}</td>
+		<td>{VKODE}</td>
+		<td>{VNAMATDK}</td>
+        <td>{VKLINIK}</td>
+		<td align="right">{VTOTAL}&nbsp;</td>
+		<td align="right">{VFUNGSI}</td>
+	</tr>
+	<!-- END DYNAMIC BLOCK: subpoly -->	
+	<!-- END DYNAMIC BLOCK: poly -->
+    </tbody>
+    <tfoot>
+    	<tr>
+        	<td colspan="7"></td>
+        </tr>
+    </tfoot>
+</table>
+	<input style="display:{vnone};" type="button" name="add"  value="{ADD}" onClick="NewWindow('?mod=tambah_tindakan&did={DID}&{SID}&act=tamlist','Tindakan','1000','400','yes');return false;">
+</div>
+<!-- end crm_pricelist -->

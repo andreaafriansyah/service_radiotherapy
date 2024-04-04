@@ -1,0 +1,70 @@
+<!-- start morning_briefing_farmasi_xls.html -->
+
+<div id="previews">
+	<div id="lhd">
+		<!-- <div class="lgo"><img src="{RS_LOGO_PRINT}" height="45px"></div> -->
+		<div class="ttl">
+			<span class="nme">{RS NAME}</span><br>
+			<span>{RS ADDRESS}</span><br>
+			<span>Phone : {RS PHONE}, Fax : {RS_FAX}</span><br>
+			<span>{RS CITY} - {RS PROVINSI}</span>
+		</div>
+	</div>
+	
+	<h3 class="ctr">{TITLE}</h3>
+	
+	<div class="hlf" id="hhr">
+		<ul>
+			<li>
+				<span>Ruang</span>: FARMASI 
+			</li>
+			<li>
+				<span>Hari,Tanggal</span>: {VHARI}, {VTGL} {VSHIFT}
+			</li>
+			<li>
+				<span>Petugas</span>:  {VUSER}
+			</li>
+		</ul>
+	</div>
+
+	<table  width="100%" class="bdr1 pad" border="1" >
+		<thead align="center" style="text-transform:uppercase;"> 
+			<tr>
+				<th width="3%" rowspan="2">NO</th>
+				<th rowspan="2">Departement</th>
+				<th width="30%" align="center" colspan="3">Resep Masuk</th>
+				<th width="10%" rowspan="2">Subtotal</th>
+				<th width="27%" rowspan="2">Keterangan</th>
+			</tr>
+			<tr>
+				<th width="10%">UMUM</th>
+				<th width="10%">KONTRAKTOR</th>
+				<th width="10%">JKN</th>
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr>
+				<td>{VNO}</td>
+				<td nowrap="nowrap">{VDEPARTEMENT}</td>
+				<td align="right">{VUMUM}</td>
+				<td align="right">{VKONTRAKTOR}</td>
+				<td align="right">{JKN}</td>
+				<td align="right">{SUBTOTAL}</td>
+				<td>&nbsp;</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+		<tfoot>
+			<tr style="font-weight:bold">
+				<td align="center" colspan="2" >TOTAL</td>
+				<td align="right">{TOTAL_UMUM}</td>
+				<td align="right">{TOTAL_KONTRAKTOR}</td>
+				<td align="right">{TOTAL_JKN}</td>
+				<td align="right">{TOTAL}</td>
+				<td>&nbsp;</td>
+			</tr>
+		</tfoot>
+	</table>
+</div>
+<!-- end  morning_briefing_farmasi_xls.html-->

@@ -1,0 +1,94 @@
+<!-- start rekap_tindakan_medis_xls.html -->
+<div class="print" style="display: {btampil};">
+<table style="border: none;width: 100%;text-align: center;">
+<thead style="border: none;"></thead>
+<tbody style="border: none;">
+<tr style="border: none;">
+    <td style="border:none;padding:0" colspan="12">REKAPITULASI LAYANAN DAN TINDAKAN MEDIS</td>
+    </tr>
+<tr style="border: none;padding-top:0;">
+    <td style="border:none;padding:0;" colspan="12">POLIKLINIK : {VPOLI}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;BULAN : {VTGL}</td>
+    </tr>
+<tr style="border: none;padding-top:0;"><td style="border:none;padding:0;" colspan="12">&nbsp;</td></tr>
+</tbody>
+</table>
+
+<table style="width:100%;" border="1">
+<thead>
+<tr>
+    <th rowspan="2" colspan="3">VOLUME PASIEN</th>
+    <th colspan="{COLS}">TANGGAL</th>
+    <th rowspan="2" style="width:50px">JUMLAH<br />TINDAKAN</th>
+</tr>
+<tr>
+    <!-- BEGIN DYNAMIC BLOCK: zztgl -->
+	<th>{ZZVTANGGAL}</th>
+	<!-- END DYNAMIC BLOCK: zztgl -->
+</tr>
+</thead>
+<tbody>
+<tr><td colspan="3">In Patient</td>
+    <!-- BEGIN DYNAMIC BLOCK: zzcrow_a -->
+    <td style="text-align: right;background-color:{VCOLOR};">{VCOUNT}</td>
+    <!-- END DYNAMIC BLOCK: zzcrow_a -->
+    <td style="text-align: right;background-color:#FFCCFF;">{VJML_TDK_A}</td>
+    </tr>
+<tr><td colspan="3">Out Patient</td>
+    <!-- BEGIN DYNAMIC BLOCK: zzcrow_b -->
+    <td style="text-align: right;background-color:{VCOLOR};">{VCOUNT}</td>
+    <!-- END DYNAMIC BLOCK: zzcrow_b -->
+    <td style="text-align: right;background-color:#FFCCFF;">{VJML_TDK_B}</td>
+    </tr>
+<tr><td colspan="3">OTC</td>
+    <!-- BEGIN DYNAMIC BLOCK: zzcrow_c -->
+    <td style="text-align: right;background-color:{VCOLOR};">{VCOUNT}</td>
+    <!-- END DYNAMIC BLOCK: zzcrow_c -->
+    <td style="text-align: right;background-color:#FFCCFF;">{VJML_TDK_C}</td>
+    </tr>
+</tbody>
+<tr>
+	<td style="text-align:right">TOTAL :</td>
+    <!-- BEGIN DYNAMIC BLOCK: zztglx -->
+	<td style="text-align:right">{ZZVTG_TOT}</td>
+	<!-- END DYNAMIC BLOCK: zztglx -->
+	<td style="text-align:right">{zztotall}</td>
+</tr>
+</table>
+<br/>
+<table style="width:100%;" border="1">
+<thead>
+<tr>
+    <th rowspan="2" style="width:10px">NO</th>
+    <th rowspan="2">NAMA TINDAKAN</th>
+    <th rowspan="2" style="width:50px;">DEPARTEMEN</th>
+    <th colspan="{COLS}">TANGGAL</th>
+    <th rowspan="2" style="width:50px">JUMLAH<br />TINDAKAN</th>
+</tr>
+<tr>
+    <!-- BEGIN DYNAMIC BLOCK: tgl -->
+	<th>{VTANGGAL}</th>
+	<!-- END DYNAMIC BLOCK: tgl -->
+</tr>
+</thead>
+<tbody>
+<!-- BEGIN DYNAMIC BLOCK: row -->
+<tr><td>{VNO}</td>
+    <td>{VNM_TDK}</td>
+    <td>{VJNS_TDK}</td>
+    <!-- BEGIN DYNAMIC BLOCK: crow -->
+    <td style="text-align: right;background-color:{VCOLOR};">{VCOUNT}</td>
+    <!-- END DYNAMIC BLOCK: crow -->
+    <td style="text-align: right;background-color:#FFCCFF;">{VJML_TDK}</td>
+    </tr>
+<!-- END DYNAMIC BLOCK: row -->
+</tbody>
+<tr>
+	<td colspan="3" style="text-align:right">TOTAL :</td>
+    <!-- BEGIN DYNAMIC BLOCK: tglx -->
+	<td style="text-align:right">{VTG_TOT}</td>
+	<!-- END DYNAMIC BLOCK: tglx -->
+	<td style="text-align:right">{totall}</td>
+</tr>
+</table>
+</div>
+<!-- end rekap_tindakan_medis_xls.html -->

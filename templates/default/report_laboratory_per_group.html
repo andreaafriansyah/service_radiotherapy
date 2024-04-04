@@ -1,0 +1,60 @@
+<!-- start report_laboratory_per_group.html -->
+<div class="general-container">
+
+
+<FORM class="forms" method="POST" action="?mod=laboratory_report&cmd=report_lab_per_groupdeses&{SID}" name="form_report_lab_group">
+    <header>LAB REPORT PER GROUP DISEASES</header>
+    <div class="padding-10 form-bg">
+        <fieldset>
+            <div>
+                <label>{PERIODE}</label>
+                <input class="float" style="width: 10%; text-align: center;" type="text" size="25" name="sdate"  value="{sdate}" readonly>
+                <span class="float fas fa-calendar-alt append" onclick="return showCalendar('sdate', 'dd-mm-y')"></span>
+                <span class="float" style="width: 5%; text-align: center;">{s/d}</span> 
+                <input class="float" style="width: 10%; text-align: center;" type="text" size="25" name="edate"  value="{edate}" readonly>
+                <span class="float fas fa-calendar-alt append" onclick="return showCalendar('edate', 'dd-mm-y')"></span>
+            </div>
+        </fieldset>
+    </div>
+    <footer>
+        <input class="btn btn-default" name="to_xls" type="button"  value="simpan ke excel" onclick="window.open('?mod=laboratory_report_noheader&cmd=report_lab_per_groupdeses&{SID}&sdate={sdate}&edate={edate}&is_excel=1');">
+        <input class="btn btn-primary" name="cari" type="submit"  value=" {Tampil} ">
+    </footer>
+</FORM>
+
+
+<table width="100%" class="typ1 strp">
+    <thead>
+  <tr>
+    <th width="3%" >{NO}</th>
+    <th width="3%" >{MRN}</th>
+    <th width="10%" >{NAMA}</th>
+    <th width="5%" >{NOREG}</th>
+	<th width="5%" >{NOORDER}</th>
+	<th width="8%" >{DOKTER}</th>
+    <th width="15%" >{PAKET}</th>
+    <th width="5%" >{ORDER_USER}</th>
+  </tr>
+  </thead>
+  <tbody>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+    <td>{VNO}</td>
+    <td>{VMRN}</td>
+    <td>{VNAMA}</td>
+    <td>{VREG}</td>
+	<td>{VORDER}</td>
+    <td>{VDOKTER}</td>
+    <td>{VGROUP_D}</td>
+    <td>{VORDER_USER}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  </tbody>
+  <tfoot>
+  <td colspan="10" align="right" valign="middle" class="paging">&nbsp;{PREVNEXT}&nbsp;</td>
+    </tfoot>
+</table>
+
+
+</div>
+<!-- end report_laboratory_per_group.html -->

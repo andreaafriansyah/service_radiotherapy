@@ -1,0 +1,47 @@
+<!-- start list_kontributor_sub2 -->
+
+<h1>List Sub Komponen {keterangan_head}</h1>
+<form method="post" id="myForm" action="?mod=mutu&cmd=list_kontributor_sub2&lkid={lkid}&lksid={lksid}" style="width:600px;" class="centered">
+  <span class="centered" style="width:600px;">
+  <input type="hidden" name="xls" value="" />
+  </span>
+  <table width="100%"   >
+    <tr> 
+    <td width="20%" class="label">Sub Komponen</td>
+    <td>
+        <input type="text" size="80" name="key_name" value="{VKEY}" />
+    </td>
+  </tr>
+</table>
+<input  type="submit" style="text-transform:none;"  id="btn_search" name="btn_search" value="CARI" onclick="myForm.xls.value='';this.form.action='?mod=mutu&cmd=list_kontributor_sub2&lkid={lkid}';myForm.submit();"/>
+<!-- <input type="button" value="Ekspor Ke Excel" style="text-transform:none;"  onclick="myForm.xls.value='yes';this.form.action='?mod=masterdata_ruprak&cmd=list_kontributor_sub2';myForm.submit();" /> -->
+<input type="button" value="Tambah" onclick="NewWindow('?mod=mutu_nh&cmd=list_kontributor_sub2_add&lkid={lkid}&lksid={lksid}&act=1&{SID}','editkios',600,150,'yes');">
+<input type="button" value="Kembali" onclick="window.location.replace('?mod=mutu&cmd=list_kontributor_sub1&lkid={lkid}&{SID}','editkios',600,150,'yes');">
+</form>
+<div class="tableTitle">Daftar Sub Komponen {keterangan_head}</div>
+<div class="listing">
+<table width="100%" id="mainTable">
+  <thead>
+   <tr>
+     <th width="3%">No</th>
+     <th width="70%">Sub Komponen</th>
+     <th>Fungsi</th>
+   </tr> 
+  </thead>
+  <tbody>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr style="background-color: {del}">
+      <td>{VNO}</td>
+      <td>{VNAMA}</td>
+      <td align="center">
+        <input type="button" value="Edit" onclick="NewWindow('?mod=mutu_nh&cmd=list_kontributor_sub2_add&lksid={lksid}&lkid={lkid}&lksdid={lksdid}&act=2&{SID}','editkios',600,150,'yes');">
+        <input type="button" value="Hapus" onclick="NewWindow('?mod=mutu_nh&cmd=list_kontributor_sub2_add&aksi=yes&lksid={lksid}&lkid={lkid}&lksdid={lksdid}&act=3&{SID}','editkios',600,150,'yes');">
+      </td>
+    </tr>  
+    <!-- END DYNAMIC BLOCK: row -->
+  </tbody>
+  </table>
+</div>
+<!-- end list_kontributor_sub2 -->
+
+

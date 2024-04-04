@@ -1,0 +1,143 @@
+<!-- start list_finance_ap_payment_detail.html -->
+<script>
+  $(document).ready(function(){
+        $(".search-toggle a").click(function(){
+            $("#legend").slideToggle();
+        });
+    });
+  </script>
+<div class="general-container">
+<FORM METHOD=POST action="{ACTION}" name="login_form" style="width: 100%;" class="forms">
+  <header>
+     <div class="search-toggle">
+                <a href="#" class="fas fa-info-circle"></a>
+     </div>
+    {TITLE}
+  </header>
+  <table width="100%">
+    <tr>
+      <td width="12%" class="label">{SUPPLIER}</td>
+      <td width="21%" ><input type="text" name="supplier" id="textfield" value="{SUPVALUE}" /></td>
+      <td width="12%" class="label">{PAYMENT#}</td>
+      <td width="30%"><input type="text" name="pay" id="textfield3" value="{PAYVVALUE}" /></td>
+    </tr>
+    <tr>
+      <td class="label">{AP}</td>
+      <td ><input type="text" name="kode" id="textfield2" value="{APVALUE}" /></td>
+      <td class="label">{STATUS}</td>
+      <td><span class="label">
+        <select name="filter">
+          <option value="-1">ALL</option>
+          <option value="4">Approved</option>
+          <option value="2">Not Processed</option>
+          <option value="1">Rejected</option>
+        </select>
+      </span></td>
+    </tr>
+    <tr>
+      <td class="label">{SUPPLIER INVOICE}</td>
+      <td colspan="3" ><input type="text" name="suppinv" id="textfield4" value="{SUPPINV}" /></td>
+    </tr>
+    <tr>
+      <td class="label">{PERIODA}</td>
+      <td >
+      <input type="text"  readonly="readonly" class="textbox float" name="startdate" value="{TGLS}" size="11" maxlength="10" style="width: 80%" />
+      <span class="float fas fa-calendar-alt append" onclick="return showCalendar('startdate', 'dd-mm-y')"></span></td>
+      <td class="label">s/d</td>
+      <td>
+      <input type="text"  readonly="readonly" class="textbox float" name="enddate" value="{TGLE}" size="11" maxlength="10" style="width: 80%" />
+      <span class="float fas fa-calendar-alt append" onclick="return showCalendar('enddate', 'dd-mm-y')"></span>
+      </td>
+    </tr>
+  </table>
+  <footer>
+  <input class="btn btn-primary" name="login_button" type="submit"  value=" {Tampil} " onClick="document.login_form.login_button.disabled=true;document.login_form.login_button.bgcolor='#ABB4CC';document.login_form.login_button.value='PLEASE WAIT ....';document.login_form.submit();">
+  <!-- end list_finance_ap_payment_detail.html -->
+</footer>
+</FORM>
+
+
+
+<div class="listing">
+
+<form id=x name=x>
+<input type=button class="buttons btn btn-default" onClick="location.replace('?mod=finance_ap&cmd=list_payment')" value="View Summary">&nbsp;&nbsp;&nbsp;
+<input class="buttons btn btn-primary" onclick="location.replace('?mod=finance_ap&cmd=input_payment')" value="Buat Pembayaran Hutang" type="button">
+<div style="margin-bottom:10px; clear:both"></div>
+
+  <table class="typ1 strp" style="width: 99.8%" border="0" cellspacing="1" cellpadding="5">
+
+  <tr>
+    <th>{NO}</th>
+    <th>{SUPPLIER}</th>
+    <th>{PAYCODE}</th>
+    <th>{DATE}</th>
+    <th>{PAYTYPE}</th>
+    <th>{KODE GIRO}</th>
+    <th>{AP}</th>
+    <th>{SUPPLIER INVOICE}</th>
+    <th>{AMOUNT}</th>
+    <th>{STATUS}</th>
+    </tr>
+
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+    <td>{VNO}</td>
+    <td>{VSUPP}</td>
+    <td>{VPAY}</td>
+    <td>{VDATE}</td>
+    <td>{VPAYT}</td>
+    <td>{VKODE}</td>
+    <td>{VAPC}</td>
+    <td align="center">{VSUPPINV}</td>
+    <td>{VAM}</td>
+    <td align="center">{VSTAT}</td>
+    </tr>
+
+  <!-- END DYNAMIC BLOCK: row -->
+<tfoot>
+<tr class="paging">
+<td colspan="13">{PREVNEXT}</td>
+</tr>
+</tfoot>
+</table>
+
+
+<div id="legend">
+        <div class="legend-container">
+            <table width="100%" class="typ2">
+                <thead>
+                    <tr>
+                        <th colspan="2">Legend:</th>
+                    </tr>
+                    <tr>
+                      <th>Icon</th>
+                      <th>Keterangan</th>
+                    </tr>
+                </thead>
+                <tbody>
+                  <tr>
+    <td style="width: 1%;"><img src="images/mark2.gif" width="16" height="16" align="absmiddle"></td>
+    <td>Not Processed</td>
+  </tr>
+  <tr>
+    <td><img src="images/mark1.gif" width="16" height="16" align="absmiddle"></td>
+    <td>Rejected</td>
+  </tr>
+  <tr>
+    <td><img src="images/mark4.gif" width="16" height="16" align="absmiddle"></td>
+    <td>Approved</td>
+  </tr>
+</tbody>
+            </table>
+        </div>
+    </div>
+
+<!-- <table border="0" cellpadding="0" cellspacing="0" width="100%"><tr>
+        <td width="100%" align="left" valign="middle" style="border: none;" ><div style="padding: 5px; border: 1px solid #ccc;">Legend :
+        <img src="images/mark2.gif" width="16" height="16" align="absmiddle"> Not Processed&nbsp;&nbsp;&nbsp;
+        <img src="images/mark1.gif" width="16" height="16" align="absmiddle"> &nbsp;&nbsp;Rejected&nbsp;&nbsp;
+        <img src="images/mark4.gif" width="16" height="16" align="absmiddle"> &nbsp;&nbsp;Approved&nbsp;&nbsp;        </td>
+</tr></table> -->
+</div>
+

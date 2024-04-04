@@ -1,0 +1,30 @@
+<!-- start mcu_radiologi_group -->
+
+<body {DISABLE}>
+<table width="100%"  align="left"  cellspacing="0">
+  <tr>
+    <td align="left" class="garis"><br>KETERANGAN !
+      :<br><span class="is_reserve">
+      &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span> Untuk Pemesanan item yang berwarna 
+      merah memerlukan perjanjian terlebih dahulu, silahkan hubungi unit radiologi 
+      bersangkutan<br>
+      <br>
+    </td>
+  </tr>
+  <tr> 
+    <td align="left" bgcolor="#E5E5F5" class="garis">&nbsp;{GROUP}</td>
+  </tr>
+  <tr> 
+    <td height="5" align="left" ></td>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  {GROUP_NAME}
+  <tr> 
+    <td height="15" align="left" bgcolor="{BGCOLOR}" class="label" id="k{RSID}"> 
+      <input type="checkbox" name="p[{RSID}]" id="p{RSID}" onClick="add_item(this.checked,{RSID},'{RADIO}',{VHRG},{VHRG_DOC},{VHRG_RS},{VHRG_JP});">
+      &nbsp; {RADIO}</td>
+  </tr>
+  {DATA2}
+  <!-- END DYNAMIC BLOCK: row -->
+</table>
+<!-- end mcu_radiologi_group -->

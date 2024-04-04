@@ -1,0 +1,92 @@
+<!-- start real_order_rb.html --> 
+<link href="images/print.css" rel="stylesheet" type="text/css">
+<style type="text/css">
+<!--
+.curimg {
+	cursor: hand;
+}
+-->
+</style>
+
+<script language="JavaScript">
+
+function chkform_addform(frm)
+{
+	return true;
+}
+
+
+</script>
+<div align="center">
+<table width="100%"  cellspacing="0" >
+	<tr > 
+    <td colspan="2"></td>
+  </tr>
+	<tr>
+		<td width="2.5%"></td>
+    <td align="left" bgcolor="#F3F3F8">&nbsp;<b><font size="2" color="#000000"><img src="images/icon/i07_1.gif" width="16" align="absmiddle"> 
+      {TITLE}</font></b></td>
+	</tr>
+	<tr > 
+    <td colspan="2"></td>
+  </tr>
+</table>
+<form action="?mod=rehab_medik1&cmd=act_add&pid={PID}&regpid={REGPID}&{SID}" name="addform" method="post" onSubmit="return chkform_addform(this);">
+    <br>
+    <table width="100%"    >
+      <tr align="left" bgcolor="#000000"> 
+        <td height="1" colspan="2"></td>
+      </tr>
+      <tr align="left"> 
+        <td colspan="2" > &nbsp;&nbsp;{TITLE_P}</td>
+      </tr>
+      <tr align="left" bgcolor="#000000"> 
+        <td height="1" colspan="2"></td>
+      </tr>
+      <tr align="left"> 
+        <td width="2%" align="right" bgcolor="F3F3F8"></td>
+        <td width="98%" bgcolor="F3F3F8"> <table width="100%" align="left"  cellspacing="0" >
+            <tr> 
+              <td><table width="300" align="left"  cellspacing="0"  >
+                  <tr> 
+                    <td  class="TDBorder"><div align="right">{No.Rekam Medis} : </div></td>
+                    <td width="150" class="TDBorder">&nbsp;{VNORM}</td>
+                  </tr>
+                  <tr> 
+                    <td  class="TDBorder"><div align="right">{Nama} 
+                        : </div></td>
+                    <td class="TDBorder">&nbsp;{VNM}</td>
+                  </tr>
+                  <tr> 
+                    <td  class="TDBorder"><div align="right">{No.Registrasi} : </div></td>
+                    <td class="TDBorder">&nbsp;{VREGPID}</td>
+                  </tr>
+                  <tr>
+                    <td  class="TDBorder"><div align="right">{Tanggal} 
+                        :</div></td>
+                    <td class="TDBorder">: {VTGL}</td>
+                  </tr>
+                </table> 
+            <tr></tr>
+            <tr> 
+              <td><table width="100%" align="right"  cellspacing="0">
+                  <tr> 
+                    <td>{Diagnosa Klinik}: </td>
+                  </tr>
+                  <tr> 
+                    <td height="87" align="top"><textarea name="cat" cols="40" rows="4"></textarea></td>
+                  </tr>
+                </table></td>
+            </tr>
+          </table></td>
+      </tr>
+      <tr bgcolor="#000000"> 
+        <td height="1" colspan="2" align="right"></td>
+      </tr>
+    </table>
+    <br>
+    <input  name="submit" type="submit" id="submit" value="Save">
+    <input  type="button" name="Button" value="{Tutup}" onClick="window.close();">
+  </form>
+<!-- end real_order_rb.html -->
+</div>

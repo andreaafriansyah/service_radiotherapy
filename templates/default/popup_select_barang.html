@@ -1,0 +1,59 @@
+<!-- start popup_select_barang.html -->
+<script language="javascript">
+
+function input_kode(kode, stok)
+{
+    window.close();
+    window.opener.addBrg(kode, stok);
+}
+
+$(document).ready(function()
+{
+   $("input#keyw").focus(); 
+});
+</script>
+<h1>Select Item</h1>
+<div class="listing">
+<form name="frm" action="?mod=farmasi_list_transfer_gudang&cmd=popup_select_gudang&from={VFROM}&{SID}" method="GET">
+<table width="100%">
+  <tr>
+    <td width="30%" class="label">Search</td>
+    <td>
+    <input type="hidden" name="mod" value="farmasi_list_transfer_gudang" />
+    <input type="hidden" name="cmd" value="popup_select_barang" />
+      <input type="text" name="keyw" id="keyw" />
+	   <input type="hidden" name="keyw_sta" id="keyw_sta" value="{VKEYSTA}" />
+      <input name="button" type="submit"   value=" ... " />
+      <input type="hidden" name="kode_gk" value="{VKODEGK}" />
+    </td>
+  </tr>
+</table>
+</form>
+
+<table width="100%">
+  <thead align="center">
+    <th>Kode Item</th>
+    <th>Nama Item</th>
+    <th>Satuan</th>
+    <th>Stok</th>
+    <th>&nbsp;</th>
+  </thead>
+    <tbody>
+<!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr align="left">
+    <td>{VKODE}</td>
+    <td>{VNAMA}</td>
+    <td>{VSAT}</td>
+    <td>{VSTOK}</td>
+    <td align="center">
+        <input type=button class=buttons value="Select" onClick="input_kode('{VKODE}','{VSTOK}');">        
+    </td>
+  </tr>
+<!-- END DYNAMIC BLOCK: row -->
+</tbody>
+	<tfoot>
+  <td colspan="5" align="center">&nbsp;{PREVNEXT}&nbsp;
+	      </tfoot></td>
+</table>
+</td>
+<!-- end popup_select_barang.html -->

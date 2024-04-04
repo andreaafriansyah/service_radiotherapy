@@ -1,0 +1,66 @@
+<!-- start add_ruang-->
+{PESAN}
+<script language="JavaScript">
+
+function chkform_addform(frm)
+{
+	if ((!checkBlank(frm.nm_ruang))||(!checkBlank(frm.no_ruang))||(!checkBlank(frm.desc))) return false;
+	return true;
+}
+</script>
+<div class="general-container">
+
+    <form action="?mod=hotelservice_act_add_ruang" method="post" enctype="multipart/form-data" onSubmit="return chkform_addform(this)" class="forms">
+        <header>{RUBAH_RUANG}</header>
+        <div class="padding-10 form-bg">
+            <fieldset class="sxt">
+                <div>
+                    <label>{KELAS}</label>
+                    <select  name="hcid">
+                        <!-- BEGIN DYNAMIC BLOCK: row1 -->
+                        <option value="{VHCID}"{PILIH}>{NMKELAS}</option>
+                        <!-- END DYNAMIC BLOCK: row1 -->
+                    </select>
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{NM_RUANG}</label>
+                    <input type="text" name="nm_ruang"  value="{VNM_RUANG}">
+                </div>
+            </fieldset>
+            <fieldset class="egt">
+                <div>
+                    <label>{NO_RUANG}</label>
+                    <input type="text" name="no_ruang"  value="{VNO_RUANG}">
+                </div>
+            </fieldset>
+            <fieldset class="egt">
+                <div>
+                    <label>{JML_BED}</label>
+                    <span>{VJML_BED}</span>
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>{KET}</label>
+                    <input type="text" name="desc"  value="{VDESC}">
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>Cost Center</label>
+                    {CBCC}
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <div class="left">
+                <input class="btn btn-default" type="button"  name="batal" value="{BATAL}" onClick="window.location='?mod=hotelservice_ruang_info&hcid={IDCLASS}&SID={SID}'">
+            </div>
+            <input class="btn btn-primary" type="submit"  name="submit" value="{SIMPAN}">
+        </footer>
+    </form>
+
+</div>
+<!-- end add ruang-->

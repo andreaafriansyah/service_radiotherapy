@@ -1,0 +1,56 @@
+<!-- start crm.event_calendar -->
+<script src="images/calendar2.js" type=text/javascript></script>
+<script src="images/calendar2-en.js" type=text/javascript></script>
+<script src="images/calendar2-start.js" type=text/javascript></script>
+
+<div class="general-container">
+<h1>Event Calendar</h1>
+<form action="" method="GET" name="frm" id="frm" class="centered forms">
+  <header><img src="img/system/icons/analyze.png" alt="Title Icon">Search Filter</header>
+<input name="mod" type="hidden" value="crm">
+<input name="cmd" type="hidden" value="event_calendaR">
+<input name="search" type="hidden" value="yes">
+<div class="padding-10 form-bg cls-insurance">
+  <fieldset class="fth"> 
+    <div>
+      <label>{{Perioda}}</label>
+      <input class="float" style="width: 32%; text-align: center;" type="text" name="start_date" value="{VMULAI}" readonly id='start_date' />
+      <span class="float append fas fa-calendar-alt" onclick="return showCalendar('start_date', 'dd-mm-y')"></span>
+      <span class="float" style="margin: 0 5px;">S/D</span>
+      <input class="float" style="width: 32%; text-align: center;" type="text" name="finish_date" value="{VAKHIR}" readonly id='finish_date' />
+      <span class="float append fas fa-calendar-alt" onclick="return showCalendar('finish_date', 'dd-mm-y')"></span>
+    </div>
+  </fieldset>
+</div>
+<footer>
+  <div>
+    <input type="submit" name="Submit"  value="Search" class="btn btn-primary">
+  </div>
+</footer>
+</form>
+<div class="listing">
+<table width="100%" class="typ1 strp">
+	<thead>
+  		<tr>
+  			<th >{DATE}</td>
+  			<th >{EVENT_NAME}
+  			<th >{EVEN_DESC}</td>  			
+  		</tr>
+	</thead>  		
+  		<!-- BEGIN DYNAMIC BLOCK: row3 -->
+  		<tr class="{CLASS}" >
+  			<td>{DATE}</td>
+  			<td>{TITLE}</td>
+  			<td>{DESC}</td>  			
+  		</tr>
+  		<!-- END DYNAMIC BLOCK: row3 -->  		
+	<tfoot>
+		<tr>
+			<td colspan="3" align="right" valign="middle"></td>
+		</tr>
+	</tfoot> 	
+</td></tr>
+</table>
+</th>
+</div>
+<!-- crm.event_calendar -->

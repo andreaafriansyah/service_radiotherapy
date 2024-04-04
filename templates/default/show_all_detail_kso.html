@@ -1,0 +1,142 @@
+<!-- START: show_all_detail_kso.html -->
+
+<style type="text/css">
+        .inpo_pasien {
+                background-color: #d9534f;
+                color: #FFFFFF;
+                padding: 5px 10px 5px 10px;
+                border-radius: 10px;
+                font-size: 9pt;
+                font-weight: bold;
+                max-width: 120px !important;
+                text-align: center;
+    }
+</style>
+
+<script type="text/javascript">
+        function export_xls (frm)
+        {
+                $link = '?mod=report_top&cmd=show_all_detail_kso';
+                $link += '&mydate=' + frm.mydate.value;
+                $link += '&mydate2=' + frm.mydate2.value;
+                $link += '&status=' + frm.status.value;
+                $link += '&jamin=' + frm.jamin.value;
+                $link += '&is_excel=t';
+                $link += '&{SID}';
+
+                window.location.replace($link);
+        }
+
+        function show_rekap (frm)
+        {
+                $link  = 'cetak.php?mod=report_top&cmd=show_all_rekap_kso';
+        $link += '&mydate=' + frm.mydate.value;
+        $link += '&mydate2=' + frm.mydate2.value;
+        $link += '&is_print=t';
+        $link += '&{SID}';
+
+                popFullScreen($link);
+        }
+
+        function printInvoice ()
+        {
+                $link  = 'print.php?mod=report_top&cmd=print_invoice_kso';
+        $link += '&tgl1=' + frm.mydate.value;
+        $link += '&tgl2=' + frm.mydate2.value;
+        $link += '&{SID}';
+
+                NewWindow($link, 'print_detail', '800', '600', 'yes');
+                return false;
+        }
+</script>
+
+<div class="general-container">
+        <form name="frm" id="frm" method="POST" action="?mod=report_top_keuangan&cmd=show_all_detail_kso&{SID}" class="forms">
+                <header>{{Laporan Pasien (KSO)}}</header>
+
+                <!-- BEGIN DYNAMIC BLOCK: XLSHIDE -->
+                <div class="padding-10 form-bg">
+                <fieldset class="fth">
+                    <div>
+                        <label class="float-fix">{{Periode}}</label>
+                        <input class="float" style="width: 32%;" type="text" id="mydate" name="mydate" value="{tgl1}" />
+                        <span class="float fas fa-calendar-alt append" onclick="return showCalendar('mydate', 'dd-mm-y');"></span>
+                        <span class="float" style="margin: 5px 5px;">S/D</span>
+                        <input class="float" style="width: 32%;" type="text" id="mydate2" name="mydate2" value="{tgl2}" />
+                        <span class="float fas fa-calendar-alt append" onclick="return showCalendar('mydate2', 'dd-mm-y');"></span>
+                    </div>
+                </fieldset>
+
+                <fieldset class="fth">
+                    <div>
+                        <label class="float-fix">{{Status Pasien}}</label>
+                        {cmb_status}
+                    </div>
+                </fieldset>
+
+                        <fieldset class="sxt">
+                                <div>
+                                        <label>{{Penjamin}}</label>
+                                        {cmb_penjamin}
+                                </div>
+                        </fieldset>
+
+                <fieldset class="fth">
+                    <div>
+                        <label class="float-fix">Total Pasien</label>
+                        <label class="inpo_pasien">{tot_pasien} Pasien</label>
+                    </div>
+                </fieldset>
+                </div>
+
+                <footer>
+                        <div class="left">
+                        <input type="button" name="xls" value="{{Export Excel}}" class="btn btn-default" onclick="export_xls(this.form);" />
+                        <input type="button" name="rekap" value="{{Print Rekap}}" class="btn btn-default" onclick="show_rekap(this.form);" />
+                        <input type="button" name="invoice" value="{{Print Invoice}}" class="btn btn-default" onclick="printInvoice();" />
+                        </div>
+
+                    <input type="submit" name="submit" value="{{Tampil}}" class="btn btn-primary" />
+                </footer>
+        </form>
+        <!-- END DYNAMIC BLOCK: XLSHIDE -->
+
+        <div class="listing">
+                <table width="100%" class="typ1 strp1">
+                        <thead>
+                        <tr>
+                                <th>No</th>
+                                <th>{{Status Pasien}}</th>
+                                <th>{{Rekam Medis}}</th>
+                                <th>{{Nama Pasien}}</th>
+																<th>{{Nama Dokter}}</th>
+                                <th>{{No. Registrasi}}</th>
+                                <th>{{Tanggal Registrasi}}</th>
+                                <th>{{Tanggal Tutup Kunjungan}}</th>
+                                {th_status}
+                                <th>{{Penjamin}}</th>
+																<th>{{Tipe Penjamin}}</th>
+                                </tr>
+                </thead>
+                        <tbody>
+                                <!-- BEGIN DYNAMIC BLOCK: row -->
+                                <tr>
+                                        <td>{no}</td>
+                                <td align="center">{status_pasien}</td>
+                                <td align="center">{mrn}</td>
+                                <td>{nama_pasien}</td>
+																<td>{nama_dokter}</td>
+                                <td align="center">{no_reg}</td>
+                                <td align="center">{reg_date}</td>
+                                <td align="center">{discharge_date}</td>
+                                {td_status}
+                                <td>{penjamin}</td>
+																<td>{tipe_penjamin}</td>
+                                </tr>
+                                <!-- END DYNAMIC BLOCK: row -->
+                </tbody>
+                </table>
+        </div>
+</div>
+
+<!-- END: show_all_detail_kso.html -->

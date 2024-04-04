@@ -1,0 +1,70 @@
+<!-- start cp_template -->
+
+<style>
+.harga {
+  display:none
+}
+</style>
+
+<table border="1" cellspacing="0" cellpadding="0" class="ta1 table table-striped table-hover">
+<tbody>
+<tr class="ro1"><td style="text-align:left;width:134.31pt; " class="ce1"> </td>
+<td colspan="5" style="text-align:left;width:77.95pt; " class="ce3"><p>Clinical Pathway<!-- dan Sistem DRGs CASEMIX --></p><p><b>{cpname}</b></p></td>
+</tr>
+<tr class="ro2">
+<td colspan="2" style="text-align:left;width:134.31pt; " class="ce2"><p>Nama Pasien:<br><b style="color:blue">{name_real}</b></p></td>
+<td style="text-align:left;width:64.29pt; " class="ce1"><p>Umur:<br><b style="color:blue">{age}</b></p></td>
+<td style="text-align:left;width:86.46pt; " class="ce1"><p>Jenis Kelamin: <br><b style="color:blue">{gender}</b></p></td>
+<td style="text-align:left;width:109.59pt; " class="ce1"><p>Berat Badan: <b style="color:blue">{weight}</b><br>Tinggi Badan: <b style="color:blue">{height}</b></p></td>
+<td style="text-align:left;width:118.09pt; " class="ce1"><p>Nomor Rekam Medis:<br><b style="color:blue">{norm}</b><br><br>Nomor Registrasi:<br><b style="color:blue">{no_reg}</b></p></td>
+</tr>
+<tr class="ro2">
+<td colspan="2" style="text-align:left;width:134.31pt; " class="ce1"><p>Diagnosis Clinical Pathway<br><b>{icd10_master_nama}</b></p></td>
+<td colspan="2" style="text-align:left;width:77.95pt; " class="ce2"><p>Kode ICD 10<br><b>{icd10_master_kode}</b></p></td>
+<td style="text-align:left;width:86.46pt; " class="ce6"><p>Tanggal Masuk: <br><b style="color:blue">{reg_date}</b></p></td>
+<td style="text-align:left;width:86.46pt; " class="ce6"><p>Rencana Rawat: <br><b>{los}</b></p></td>
+</tr>
+
+<tr class="ro2">
+<td colspan="6" style="text-align:left;width:134.31pt; " class="ce3">
+<p valign="top">
+{table}
+</p>
+</td>
+</tr>
+<!--
+<tr class="ro2">
+<td style="text-align:left;width:134.31pt; " class="ce3"><p>Aktivitas Pelayanan</p></td>
+<td style="text-align:left;width:77.95pt; " class="ce1"><p>Hari 1</p></td>
+<td style="text-align:left;width:64.29pt; " class="ce1"><p>Hari 2</p></td>
+<td style="text-align:left;width:86.46pt; " class="ce1"><p>Hari 3</p></td>
+<td style="text-align:left;width:109.59pt; " class="ce1"><p>Hari 4</p></td>
+<td style="text-align:left;width:118.09pt; " class="ce1"><p>Hari 5</p></td>
+</tr>
+<tr class="ro2"><td colspan="5" style="text-align:left;width:134.31pt; " class="ce4"><p>Jumlah Biaya : </p></td><td style="text-align:left;width:118.09pt; " class="ce1"> </td></tr>
+-->
+
+<tr class="ro2">
+<td rowspan="2" style="text-align:left;width:134.31pt; " class="ce2"><p>Ringkasan:<br><br>Tanggal Pulang: <br><b style="color:blue">{tgl_pulang}</b><br><br>Lama Rawat: <br><b style="color:blue">{los_real}</b></p></td>
+<td colspan="2" style="text-align:left;width:277.95pt; " class="ce2"><p>Diagnosis Akhir</p></td>
+<td style="text-align:left;width:56.46pt; " class="ce1"><p>Kode ICD 10</p></td>
+<td style="text-align:left;width:109.59pt; " class="ce1"><p> </p></td>
+<td style="text-align:left;width:118.09pt; " class="ce1"><p> </p></td>
+</tr>
+<tr class="ro2"><td style="text-align:left;width:57.95pt; " class="ce1"><p>Utama</p></td>
+<td style="text-align:left;width:64.29pt; " class="ce1"><b style="color:blue">{icd10_nama}</b> </td>
+<td style="text-align:left;width:86.46pt; " class="ce1"><b style="color:blue">{icd10_kode}</b> </td><td style="text-align:left;width:109.59pt; " class="ce1"> </td><td style="text-align:left;width:118.09pt; " class="ce1"> </td></tr>
+
+<tr class="ro2"><td rowspan="2" style="text-align:left;width:134.31pt; " class="ce2"><p>Nama Dokter</p><b style="color:blue">{doctor}</b></td>
+<td style="text-align:left;width:57.95pt; " class="ce1"><p>Penyerta</p></td>
+<td style="text-align:left;width:64.29pt; " class="ce1"><b style="color:blue">{penyerta_nama}</b></td>
+<td style="text-align:left;width:56.46pt; " class="ce1"><b style="color:blue">{penyerta_kode}</b></td>
+<td style="text-align:left;width:109.59pt; " class="ce1"> </td>
+<td style="text-align:left;width:118.09pt; " class="ce1"> </td>
+</tr>
+<tr class="ro2"><td style="text-align:left;width:77.95pt; " class="ce1"> </td><td style="text-align:left;width:64.29pt; " class="ce1"> </td><td style="text-align:left;width:86.46pt; " class="ce1"> </td><td style="text-align:left;width:109.59pt; " class="ce1"> </td><td style="text-align:left;width:118.09pt; " class="ce1"> </td></tr>
+<tr class="ro2"><td style="text-align:left;width:134.31pt; " class="ce1"> </td><td style="text-align:left;width:77.95pt; " class="ce1"> </td><td style="text-align:left;width:64.29pt; " class="ce1"> </td><td style="text-align:left;width:86.46pt; " class="ce1"> </td><td style="text-align:left;width:109.59pt; " class="ce1"> </td><td style="text-align:left;width:118.09pt; " class="ce1"> </td></tr>
+</tbody>
+</table>
+
+<!-- end cp_template -->

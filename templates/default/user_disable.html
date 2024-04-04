@@ -1,0 +1,55 @@
+ <!-- start user_disable.html -->
+<link href="images/print.css" rel="stylesheet" type="text/css">
+<script language="JavaScript">
+
+function chkform_addform(frm)
+{
+	if (!checkBlank(frm.pass_admin)) return false;	
+	return true;
+}
+</script>
+<div class="popwrap">
+	<div class="popheader clear">
+		
+<form class="forms clear" name="hapus_user" method="post" action="?mod=disable_user_act&login_id={VLOGID}&{SID}" onsubmit="return chkform_addform(this)">
+	<header>{TITLE}</header>
+	<div class="note type4">{MSG}</div>
+	<div class="padding-10 form-bg">
+		<fieldset class="hlf">
+			<div>
+				<label>{NAMA_ASLI}</label>
+				<span>{VNAMA_ASLI}</span>
+			</div>
+		</fieldset>
+		<fieldset class="hlf">
+			<div>
+				<label>{LOG_NAME}</label>
+				<span>{VLOGIN_NAME}</span>
+			</div>
+		</fieldset>
+		<fieldset class="hlf">
+			<div>
+				<label>{IS_LOCK} </label>
+				<span>
+					<input type="radio" name="is_lock" value="t" {check1}> {YA} 
+					<input type="radio" name="is_lock" value="f" {check2}> {TIDAK}
+				</span>
+			</div>
+		</fieldset>
+		<fieldset class="hlf">
+			<div>
+				<label>{PASS_ADMIN}</label>
+				<input name="pass_admin" type="password" id="pass_admin" size="15" maxlength="255">
+			</div>
+		</fieldset>
+	</div>
+	<footer>
+		<div class="left"><input class="btn btn-default" type="button" name="cancel" value="{Batal}" onclick="window.close();"></div>
+		<input class="btn btn-primary" type="submit" name="add" value="{SUBMIT}">
+	</footer>
+</form>
+
+	</div>
+</div>
+
+<!-- end user_disable.html -->

@@ -1,0 +1,196 @@
+
+<!-- start print_invoice_company_bill.html -->
+
+<style media="print">
+    @page {
+        margin-top: 1.5cm; 
+        margin-bottom: 2.5cm; 
+        padding: 0;
+    }
+    body {
+        margin: 0;
+        margin-top: -2cm; 
+    }
+
+
+</style>
+<script language="javascript">
+	function printd () {
+		document.getElementById('print').style.display = "none";
+		document.getElementById('xls').style.display = "none";
+
+		$(".info_firm").hide();
+		$(".info_firm_print").show();
+
+		window.print();
+
+		document.getElementById('print').style.display = "";
+		document.getElementById('xls').style.display = "";
+
+		$(".info_firm").show();
+		$(".info_firm_print").hide();
+	}
+		
+		
+	function gantibank(){
+
+	var bank		= document.getElementById('bank').value;	
+		if(bank=='BANK MANDIRI'){
+			$("#cabang").html("{MANBRANC}")			
+			$("#rek").html("{MANACCNUM}")			
+			$("#per").html("{MANARCOM}")			
+		
+		}else if (bank=='CIMB NIAGA'){
+
+			$("#cabang").html("{NIABRANC}")			
+			$("#rek").html("{NIAACCNUM}")			
+			$("#per").html("{NIAARCOM}")			
+		
+		}
+
+	}
+
+	function changeFirm (info, font_id) {
+	  	$("#"+font_id).html(info);
+	}
+</script>
+
+<div id="functions" style="display:{DISPLAY};">
+
+
+	<form method="post" name="xls" id="xls" style=" display:{TAMPIL}">
+	<input type="hidden" name="xls" value="t" />
+
+	<input type="button" name="" OnCLick="printd();" id="print" value="Print Invoice"  style="border-width: 3px; border-style: double;">
+	{EXP}
+	</form>
+</div>
+<style>
+	.header_tbl > th { padding: 4px; }
+	.list_item {
+		font-size: 12px;
+	}
+	.list_item > td {
+		padding: 4px;
+	}
+</style>
+<div id="previews">
+<table width="100%" id="headers">
+            <thead>
+                <tr>
+                    <td colspan="7">
+                         <!-- <span style='float:left;'>
+                          </span> -->
+                           <img src="{RS_LOGO_PRINT}" style="height: 70px;" />
+                           <span style="margin-left: 10px; margin-top: -10px;">
+                              {RS ADDRESS}<br>
+                              Telp. {RS PHONE} Fax. {RS_FAX}
+                              {RS CITY} - {RS PROVINSI}
+                          </span>
+                    </td>
+                </tr>
+            <tr>
+            	<td colspan="7">
+<style>
+.fs11 {
+	font-size: 11px !important;
+}
+</style>
+    <h2 class="bdr">
+        <span class="rgt fs11"><span class="til">{Reference} #</span><span>{VREFERENCE}</span></span>
+	Invoice <br><br>
+        <span style="text-transform: uppercase;"><strong>{Date} :</strong> {VDATE}</span>
+	<span style="font-size: 13px;text-transform: uppercase;text-align: right;display: inline-block;width: 100%;"><strong>Jatuh Tempo:</strong> {VDUEDATE}</span>
+    </h2>
+
+	<table width="100%" class="pad">
+			<tr>
+				<td align="left" width="20%">{Perusahaan}</td>
+				<td align="left" width="1%">:</td>
+				<td align="left">
+					<!-- <input type="text" name="nama_penjamin" id="nama_penjamin" value="{VBILL_TO}" onkeypress="changeFirm(this.value, 'firm_name');" onchange="changeFirm(this.value, 'firm_name');" /> -->
+					{VBILL_TO} {VFIRM_MEMBER}
+				</td>
+			</tr>		
+			<tr>
+				<td align="left">{Address}</td>
+				<td align="left">:</td>
+				<td colspan="4"  align="left">
+					<!-- <input type="text" name="addr_penjamin" id="addr_penjamin" value="{VADDRESSIFIRM}" onkeypress="changeFirm(this.value, 'firm_addr');" onchange="changeFirm(this.value, 'firm_addr');" /> -->
+					{VADDRESSIFIRM}
+				</td>
+			</tr>
+	</table>
+</td>
+</tr>
+			<tr class="header_tbl" style="border-top: 2px solid #000; border-bottom: 3px double #000;font-size:12px;">
+				<th align="center">No.</th>
+				<th align="center">No. Reg</th>
+				<th align="center">Nama Pasien</th>
+				<th align="center">{Poliklinik}</th>
+				<th align="center">No. Billing</th>
+				<th align="center">Tanggal</th>
+				<th align="center">Jumlah</th>
+			</tr>
+		</thead>
+	    <tbody class="list table1-item">
+	        <!-- BEGIN DYNAMIC BLOCK: row -->	
+	        <tr class="list_item">
+	        	<td align="center" >{VNO}</td>
+	        	<td>{VNOREG}</td>
+	            <td>{VNAMA}</td>
+	            <td>{VRUANG}</td>
+	            <td>{VNOBILLING}</td>
+	            <td>{VTANGGAL}</td>
+	        	<td align="right">{VAMOUNT}</td>        	
+	        </tr>
+			{BREAK}
+	        <!-- END DYNAMIC BLOCK: row -->                    
+	        <tr class="subtotal subtotal1" style="border-bottom: 1px solid #000; border-top: 3px double #000;">
+	        	<td colspan="6" align="right"><b>{Total_Amount}</b></td>
+	        	<td align="right"><b>{VTOTAL}</b></td>
+	        </tr>
+        </tbody>
+	</table>
+	
+	<br>
+	<table width="100%" class="pad">
+		<tbody>
+			<tr><td colspan="2" >{kindly_transfer_your_payment_to_:} {COMPANY}</td>
+			</tr>
+			<tr>
+			<td colspan='2'>Atau dapat dibayarkan melalui Rekening : </td>
+			</tr>
+			<tr>
+			<td width="20%">{Bank_Name}</td>
+			<td colspan="2" >: {VBank_Account}</td>
+			</tr>
+			<tr><td>{Branch}</td>
+			<td colspan="2" ><div style="float:left">:&nbsp;</div> <div id="cabang">{DEFCABANG}</div></td>
+			</tr>
+			<tr><td>{Account_Number}</td>
+			<td colspan="2" ><div style="float:left">:&nbsp;</div> <div id="rek">{DEFREK}</div></td>
+			</tr>
+			<tr><td>{On_behalf_of}</td>
+			<td colspan="2" ><div style="float:left">:&nbsp;</div> <div id="per">{DEFPER}</div></td>
+			</tr>
+		</tbody>
+	</table>	
+	<br><br>
+	<table width="100%" class="pad">
+		<tbody>
+			<tr>
+				<td width="70%"></td>
+				<td width="30%" style="text-align: center;padding-bottom: 1.5cm;">Dengan Hormat,</td>
+			</tr>
+			<tr>
+				<td width="70%"></td>
+				<td style="padding-top: 1cm; text-align: center;">( <u>{VPRINT}</u> )</td>
+			</tr>
+		</tbody>
+	</table>
+
+</div>
+
+<!-- END print_invoice_company_bill.html -->
+

@@ -1,0 +1,51 @@
+<!-- start wirstband_rm -->
+<script type="text/javascript">
+$(document).ready(function(){
+	
+	$(".toggle_container").show();
+
+	$(".trigger").click(function(){
+		$(this).toggleClass("active").next().fadeOut("fast");
+		$(this).fadeOut("fast");
+	});
+
+});
+</script>
+<style type="text/css">
+    #wrist {
+        font-family: Candara;
+        font-size: 1.2em;
+        margin-top: -5px;
+        margin-left: -20px;
+    }
+    #wrist .info span { display: block; margin:  5px 0; }
+</style>
+<div class="print_function">
+    <input type="button" value ="Print"  onClick="window.print();">
+    <input type="button" value ="{Tutup}"  onClick="window.close();">
+    <input type="button" value ="Refresh"  onClick="window.location.reload();">
+</div>
+
+<div class="print">
+
+    <div class="wristband3rm" id="wrist">
+        <div class="wristband_container3rm">
+        	<div class="info">
+                <span class="patient">{NAMA}</span>
+                <span>Nomor RM : {VNO_RM}</span>
+                <span>{JENISTGL} : {TGL} JAM : {JAM}</span>
+                <span>Dokter : {DOK}</span>
+                <!--<span>{ASURANSI}</span>-->
+            </div>
+            <!--
+            <div class="barcode3rm">
+                <img src="?mod=gen_barcode&RND={RND}&pid={PID}&{SID}&png.png" width="110" height="40" />
+            </div>
+            <div class="infobarcode"><img src="?mod=gen_barcode&RND={RND}&pid={PID}&{SID}&png.png" width="118" height="35"></div>
+            -->
+        </div>
+    </div>
+      
+</div>
+<!-- end wirstband_rm -->
+

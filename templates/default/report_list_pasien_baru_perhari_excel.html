@@ -1,0 +1,42 @@
+<!-- B: report_list_pasien_baru_perhari -->
+<h1>{JUDUL}</h1>
+  <table width="100%">
+    <tr>
+      <td class="label" width="20%">{PERIODA}</td>
+      <td>
+        {tgl1}" 
+        &nbsp; - &nbsp; 
+        {tgl2}
+      </td>
+    </tr>
+  </table>
+
+<div class="listing">
+<div class="listwrap">
+<table width="100%">
+  <tr>
+    <th>NO</th>
+    <th>{NO_RM}</th>
+    <th>{NAMA}</th>
+	<th>{NAMA KELUARGA}</th>
+    <th>{TGL_LAHIR}</th>
+    <th>{ALAMAT}</th>
+    <th>{NO_TELP}</th>
+    <th>{JENIS_KELAMIN}</th>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+    <td>{VNO}</td>
+    <td>{VNO_RM}</td>
+    <td>{VNAMA}</td>
+	<td>{VNAMA_KELUARGA}</td>
+    <td>{VTGL_LAHIR}</td>
+    <td>{VALAMAT}</td>
+    <td>{VNO_TELP}</td>
+    <td>{VJENIS_KELAMIN}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+</table>
+</div>
+</div>
+<!-- E: report_list_pasien_baru_perhari -->

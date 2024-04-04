@@ -1,0 +1,270 @@
+<!--start mcu_kar_print.html-->
+<script language="JavaScript">
+function lihat()
+{
+	{VSRPT}
+	return;
+}
+</script>
+<body onLoad="lihat();">
+<table width="660"  align="center"  cellspacing="0">
+  <tr>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+    <td align="right" valign="middle">No. RM : {VNOREKMED}</td>
+  </tr>
+  <tr> 
+    <td width="105" class="leftCorner"><img src="images/{IMG_BANNER}" width="105" height="79"></td>
+    <td width="21" >&nbsp;</td>
+    <td width="589" valign="middle" class="rightCorner2"><h2><span class="garis_bwh">Pemeriksaan 
+        Kardiologi</span><br>
+        <em><font color="#999999">Cardiology Examination</font></em></h2></td>
+  </tr>
+  <tr> 
+    <td  >&nbsp;</td>
+    <td >&nbsp;</td>
+    <td >&nbsp;</td>
+  </tr>
+</table>
+<table width="660"  align="center" cellpadding="6" cellspacing="0" >
+  <tr> 
+    <td class="leftCorner2">Jenis Kelamin Pasien :  {VSEX}<br>
+      Umur Pasien : {VUMR} thn</td>
+  </tr>
+  <tr> 
+    <td class="leftCorner2"><table width="26%"  align="center"  >
+        <tr> 
+          <td width="65%"  class="linebuttom">&nbsp;&nbsp;Age</td>
+          <td width="35%" align="center" class="linebuttom">Point</td>
+        </tr>
+        <!-- BEGIN DYNAMIC BLOCK: umur -->
+        <tr bgcolor="{VBG}"> 
+          <td>&nbsp;&nbsp;{VUMUR}</td>
+          <td align="center">{VPOUM}</td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: umur -->
+      </table></td>
+  </tr>
+  <tr> 
+    <td class="leftCorner2">Total Cholesterol : {VCOL[0]} (mg/dl) 
+      <table width="400"  align="center"  >
+        <tr align="center"> 
+          <td  class="linebuttom">&nbsp;</td>
+          <td  colspan="6" class="linebuttom">Point</td>
+        </tr>
+        <tr align="center"> 
+          <td width="145"  class="linebuttom">Total Cholesterol 
+            (mg/dl)</td>
+          <td width="34" align="right" class="linebuttom">Age : </td>
+          <td width="41" class="linebuttom">20-39</td>
+          <td width="39" class="linebuttom">40-49</td>
+          <td width="37" class="linebuttom">50-59</td>
+          <td width="39" class="linebuttom">60-69</td>
+          <td width="37" class="linebuttom">70-79 </td>
+        </tr>
+        <!-- BEGIN DYNAMIC BLOCK: choles -->
+        <tr align="center"> 
+          <td colspan="2" bgcolor="{VBG}">{VPARAM}</td>
+          <td bgcolor="{VBG1}">{V1}</td>
+          <td bgcolor="{VBG2}">{V2}</td>
+          <td bgcolor="{VBG3}">{V3}</td>
+          <td bgcolor="{VBG4}">{V4}</td>
+          <td bgcolor="{VBG5}">{V5}</td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: choles -->
+      </table></td>
+  </tr>
+  <tr> 
+    <td class="leftCorner2">Merokok : {VCOL[1]} 
+      <table width="339"  align="center"  >
+        <tr align="center"> 
+          <td  class="linebuttom">&nbsp;</td>
+          <td  colspan="6" class="linebuttom">Point</td>
+        </tr>
+        <tr align="center"> 
+          <td width="80" class="linebuttom">&nbsp;</td>
+          <td width="31" align="right" class="linebuttom">Age :</td>
+          <td width="40" class="linebuttom">20-39</td>
+          <td width="35" class="linebuttom">40-49</td>
+          <td width="40" class="linebuttom">50-59</td>
+          <td width="40" class="linebuttom">60-69</td>
+          <td width="37" class="linebuttom">70-79</td>
+        </tr>
+        <!-- BEGIN DYNAMIC BLOCK: smoke -->
+        <tr align="center"> 
+          <td align="right">{VPARAM}</td>
+          <td height="19">&nbsp;</td>
+          <td bgcolor="{VBG1}">{V1}</td>
+          <td bgcolor="{VBG2}">{V2}</td>
+          <td bgcolor="{VBG3}">{V3}</td>
+          <td bgcolor="{VBG4}">{V4}</td>
+          <td bgcolor="{VBG5}">{V5}</td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: smoke -->
+      </table></td>
+  </tr>
+  <tr> 
+    <td class="leftCorner2">HDL : {VCOL[2]} (mg/dl) 
+      <table width="23%"  align="center"  >
+        <tr> 
+          <td width="64%" class="linebuttom">HDL (mg/dl) </td>
+          <td width="36%" class="linebuttom">Point</td>
+        </tr>
+        <!-- BEGIN DYNAMIC BLOCK: hdl -->
+        <tr bgcolor="{VBG}"> 
+          <td>{VPARAM}</td>
+          <td align="center">{V1}</td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: hdl -->
+      </table></td>
+  </tr>
+  <tr> 
+    <td class="leftCorner2">Systolic BP <br>
+      Untreated : {VCOL[3]} (mm Hg)<br>
+      Treated : {VCOL[4]} (mm Hg) 
+      <table width="46%"  align="center"  >
+        <tr> 
+          <td width="46%" class="linebuttom">Systolic BP (mm Hg) </td>
+          <td width="31%" class="linebuttom">If untreated </td>
+          <td width="23%" class="linebuttom">If treated</td>
+        </tr>
+        <!-- BEGIN DYNAMIC BLOCK: sys -->
+        <tr> 
+          <td>{VPARAM}</td>
+          <td align="center" bgcolor="{VBG1}">{V1}</td>
+          <td align="center" bgcolor="{VBG2}">{V2}</td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: sys -->
+      </table></td>
+  </tr>
+  </table>
+  <br class="pbreak">
+  <table width="660"  align="center"  cellspacing="0">
+  <tr>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+    <td align="right" valign="middle">No. RM : {VNOREKMED}</td>
+  </tr>
+  <tr> 
+    <td width="105" class="leftCorner"><img src="images/logo_brawijaya.jpg" width="105" height="79"></td>
+    <td width="21" >&nbsp;</td>
+    <td width="589" valign="middle" class="rightCorner2"><h2><span class="garis_bwh">Pemeriksaan 
+        Kardiologi</span><br>
+        <em><font color="#999999">Cardiology Examination</font></em></h2></td>
+  </tr>
+  <tr> 
+    <td  >&nbsp;</td>
+    <td >&nbsp;</td>
+    <td >&nbsp;</td>
+  </tr>
+</table>
+  <table width="660"  align="center" cellpadding="6" cellspacing="0" >
+  <tr> 
+    <td class="leftCorner2">Total Point : {VPOINT} 
+      <table width="32%"  align="center"  >
+        <tr> 
+          <td width="43%" class="linebuttom">Total Point</td>
+          <td width="57%" class="linebuttom">10 year risk %</td>
+        </tr>
+        <!-- BEGIN DYNAMIC BLOCK: risk -->
+        <tr align="center" bgcolor="{VBG}"> 
+          <td>{VPARAM}</td>
+          <td>{V1}</td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: risk -->
+      </table></td>
+  </tr>
+</table>
+ <table width="660" align="center"  cellpadding="6" cellspacing="0">
+  <tr> 
+    <td><table width="100%"  cellpadding="6" cellspacing="0">
+        <tr> 
+          <td colspan="4">Kuesioner Estimasi Risiko Penyakit Jantung Koroner 
+            (Framingham)</td>
+        </tr>
+        <tr> 
+          <td colspan="4"></td>
+        </tr>
+        <tr> 
+          <td colspan="4">I . Hipertensi</td>
+        </tr>
+        <tr> 
+          <td width="4%">a.</td>
+          <td colspan="2">Apakah anda pernah menderita tekanan darah tinggi ? 
+          </td>
+          <td width="41%"><em><font size="2">: {VCOL[5][0]}</font></em></td>
+        </tr>
+        <tr align="center"> 
+          <td colspan="4"><div id="darting"> 
+              <table width="586"  cellpadding="3" >
+                <tr> 
+                  <td width="142" align="left">Sejak Tahun Berapa &nbsp;&nbsp; 
+                  </td>
+                  <td width="443"><em> : <font size="2">{VCOL[5][1]}</font></em></td>
+                </tr>
+                <tr> 
+                  <td align="left">Sudah Berapa Lama &nbsp; </td>
+                  <td><em>:&nbsp;<font size="2">{VCOL[5][2]} {VCOL[5][3]}</font></em></td>
+                </tr>
+              </table>
+            </div></td>
+        </tr>
+        <tr> 
+          <td>b.</td>
+          <td colspan="2">Apakah saat ini anda makan obat penurun tekanan darah 
+            ? </td>
+          <td><em><font size="2">: {VCOL[6][0]}</font></em></td>
+        </tr>
+        <tr> 
+          <td colspan="4" align="center"><div id="obat"> 
+              <table width="589"  cellpadding="3" >
+                <tr> 
+                  <td width="145" align="left">Sudah berapa lama ? </td>
+                  <td width="441"><font size="2"><em>: {VCOL[6][1]} {VCOL[6][2]}</em></font></td>
+                </tr>
+              </table>
+            </div></td>
+        </tr>
+        <tr> 
+          <td colspan="4">II . Diabetes Mellitus</td>
+        </tr>
+        <tr> 
+          <td>a.</td>
+          <td colspan="2">Apakah Anda menderita Diabetes Mellitus (Kencing Manis) 
+            ? </td>
+          <td><em><font size="2">: {VCOL[7]}</font></em></td>
+        </tr>
+        <tr> 
+          <td colspan="4">III . Aktifitas Fisik</td>
+        </tr>
+        <tr> 
+          <td>a.</td>
+          <td colspan="2">Apakah Anda melakukan olahraga (aktifitas fisik) ?</td>
+          <td><font size="2"><em>: {VCOL[8][0]}</em></font></td>
+        </tr>
+        <tr align="center"> 
+          <td colspan="4"><div id="fisik"> 
+              <table width="100%"  cellpadding="3" >
+                <tr> 
+                  <td width="59%" align="center">Apakah dilakukan secara teratur 
+                    (minimal 3X seminggu)?</td>
+                  <td width="41%"><em><font size="2">: {VCOL[8][1]}</font></em></td>
+                </tr>
+              </table>
+            </div></td>
+        </tr>
+        <tr> 
+          <td colspan="4">IV . Riwayat Keluarga dengan penyakit jantung 
+            koroner prematur</td>
+        </tr>
+        <tr> 
+          <td>a.</td>
+          <td colspan="2">Apakah ada orang tua/ saudara kandung yang 
+            pernah terkena serangan jantung ?<br>
+            (untuk wanita &lt;55 tahun dan pria &lt;45 tahun)<br></td>
+          <td><em><font size="2">: {VCOL[9]}</font></em></td>
+        </tr>
+      </table></td>
+  </tr>
+</table>
+<!--end mcu_kar_print.html-->

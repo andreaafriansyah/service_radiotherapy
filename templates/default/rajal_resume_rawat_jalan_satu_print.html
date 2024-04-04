@@ -1,0 +1,127 @@
+<!-- start rajal_resume_rawat_jalan_print -->
+<style type="text/css">
+    textarea{
+        width: 100%
+    }
+</style>
+<div class="print_function" id="divButtons">
+  <input type="button" id="print" name="print" value="Print" onclick="printPage();" />
+ <!-- <input type="button" id="show" value="Reload" onclick="window.location.reload();" />-->
+  <input type="button" value="Close" onclick="window.close();" />
+</div>   
+<!-- BEGIN DYNAMIC BLOCK: row -->
+<!-- END DYNAMIC BLOCK: row -->
+<div class="print">
+<div class="subwrap">
+    <table width="100%" border="1" style="border-bottom: 1px solid black;">
+        <tr>
+            <td rowspan="4" align="center" width="15%"><img src="images/logo.png" width="50px;"><br><br><p style="font-size: 14px;"><b>RS ROEMANI MUHAMMADIYAH SEMARANG</b></p></td>
+            <td colspan="2" rowspan="3" align="center"><p style="font-size: 14px;"><b>RESUME RAWAT JALAN</b></p></td>
+            <td colspan="2" width="40%">Nama : {NAMA_PASIEN}</td>
+        </tr>
+        <tr>
+            <td colspan="2">NO RM : {NORM}</td>
+        </tr>
+        <tr>
+            <td colspan="2">Tgl Lahir / Umur : {TGL_LAHIR} / {UMUR}</td>
+        </tr>
+        <tr>
+            <td colspan="4" align="center">Tempelkan barcot / stiker identaitas pasien bila tersedia</td>
+        </tr>
+    </table>
+    <table width="100%" border="1" style="border-bottom: 1px solid black;">
+        <tr>
+            <td class="label" width="15%">Riwayat Alergi</td>
+            <td>{riwayat_alergi}</td>
+        </tr>
+        <tr>
+            <td class="label">Tanggal & Jam</td>
+            <td>{tgl} {jam}</td>
+        </tr>
+        <tr>
+            <td class="label">Klinik</td>
+            <td>{klinik}</td>
+        </tr>
+        <tr>
+            <td class="label">Riwayat Rawat Jalan</td>
+            <td>{riwayat_rj}</td>
+        </tr>
+        <tr>
+            <td class="label">Riwayat Rawat Inap</td>
+            <td>{riwayat_ri}</td>
+        </tr>
+        <tr>
+            <td class="label">Diagnosa</td>
+            <td>{diagnosa}</td>
+        </tr>
+        <tr>
+            <td class="label">Medika Mentosa</td>
+            <td>{medika_mentosa}</td>
+        </tr>
+        <tr>
+            <td class="label">Tindakan / Operasi</td>
+            <td>{tindakan_operasi}</td>
+        </tr>
+    </table>
+    <table width="100%">
+        <tr>
+            <td></td>
+            <td align="center">Paraf</td>
+        </tr>
+        <tr>
+            <td></td>
+            <td align="center" width="30%"><img width="200px" height="100px" id="image_ttd" src="{SRC_IMAGE_TTD}" style="display:{DISTTD};"></img><br>{dokter}</td>
+        </tr>
+    </table>
+    <!-- <table width="100%" border="1" style="border-bottom: 1px solid #222;">
+        <thead>
+            <tr>
+                <th>Riwayat Alergi</th>
+                <td colspan="7">{riwayat_alergi}</td>
+            </tr>
+            <tr>
+                <th rowspan="2">Tanggal & Jam</th>
+                <th rowspan="2">Klinik</th>
+                <th colspan="2">Riwayat</th>
+                <th rowspan="2">Diagnosa</th>
+                <th rowspan="2">Medika Mentosa</th>
+                <th rowspan="2">Tindakan / Operasi</th>
+                <th rowspan="2">TTD & Nama Terang</th>
+            </tr>
+            <tr>
+                <th>RJ*</th>
+                <th>RI*</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td width="18%">
+                    {tgl} {jam}
+                </td>
+                <td>
+                    {klinik}
+                </td>
+                <td>
+                    {riwayat_rj}
+                </td>
+                <td>
+                    {riwayat_ri}
+                </td>
+                <td>
+                    {diagnosa}
+                </td>
+                <td>
+                    {medika_mentosa}
+                </td>
+                <td>
+                    {tindakan_operasi}
+                </td>
+                <td>
+                    {dokter}
+                </td>
+            </tr>
+        </tbody>
+    </table> -->
+</div>
+</div>
+<!-- end rajal_resume_rawat_jalan_print -->

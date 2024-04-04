@@ -1,0 +1,42 @@
+<!-- start patient_radiologi_edit -->
+<script language="JavaScript1.2">
+
+function Toggle(e,obj,cl)
+{
+ 	//obj.;	
+	if (e.checked) {
+		//warna.value=
+		obj.bgColor=cl;
+		//obj.;
+	}
+	else {
+		obj.bgColor="";
+	}
+}	
+
+
+
+
+</script>  
+<!-- <body onLoad="Toggle('frm','frm');"> -->
+<form action="?mod=act_radiologi_detail_edit&pid={PID}&regpid={REGPID}&roid={ROID}" method="post" name='frm'>
+     
+  <table width="100%"  align="center"  >
+    <tr>
+      <td height="30" align="center" ><img src="images/icon/write1a%5B1%5D.gif" width="32" height="32" align="absmiddle"> 
+        <font size="3">EDIT {RADIOLOGI} TEST REQUEST</font></td>
+    </tr>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr> 
+      <td  align="left" >{P}</td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+    <tr> 
+      <td align="center" colspan="4"> <input name="romid" type="hidden" value="{ROMID}">
+	  <input type="submit" name="submitBtn" value="{Simpan}" > 
+        &nbsp;&nbsp;&nbsp; <input type="button" name="submitBtn2" value=" {Tutup}"  onClick="window.close();"></td>
+    </tr>
+  </table>
+</form>
+<!-- </body> -->
+<!-- end patient_radiologi_edit -->

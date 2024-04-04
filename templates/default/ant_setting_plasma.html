@@ -1,0 +1,218 @@
+<!-- start ant_plasma_x.html -->
+<script type="text/javascript" src="assets/scripts/jquery.sound.js"></script>
+<script type="text/javascript" src="assets/farmasi_plasma/scripts/jquery.blockUI.js"></script>
+<script type="text/javascript" src="assets/antrian/script/soundmanager2-nodebug-jsmin.js"></script>
+<script type="text/javascript" src="assets/antrian/script/terbilang.js"></script>
+<script type="text/javascript">
+soundManager.url='assets/antrian/swf/'; //harus ada
+soundManager.onready(function(){
+	var tmb_pasien = document.getElementById('call_pasien');
+	tmb_pasien.onclick = function(){
+		var kode = $('#kode_antrian').val();
+		var nilai = $('#nilai_antrian').val();
+		var loket = $('#loket').val();
+		playthemusic(kode, nilai,loket);
+	};
+})
+
+function setAutoRefreshCall()
+{
+	cek_call_pasien();
+	refpage();
+	setTimeout("setAutoRefreshCall()",3000);
+}
+
+function refpage() {
+	var akktid = $('#akktid').val();
+	var clicked = $('#clicked').val();
+	//alert(akktid+"::"+clicked)
+	if (akktid != '' && clicked =='t') {
+		$('#call_pasien').click();
+		$.post('?mod=ant_awal&cmd=reset_clicked',{akktid:akktid}, 
+			function(data) {
+				$('#akktid').val('');
+				$('#clicked').val('');
+			}
+		);
+	}
+}
+
+function BlinkHeader()
+{
+	<!-- BEGIN DYNAMIC BLOCK: row_blink -->
+	$("#no_{no}").fadeIn(100).fadeOut(100).fadeIn(100).fadeOut(100).fadeIn(100);
+	$("#nama_{no}").fadeIn(100).fadeOut(100).fadeIn(100).fadeOut(100).fadeIn(100);
+	<!-- END DYNAMIC BLOCK: row_blink -->
+	setTimeout("BlinkHeader()",3000);
+}
+
+$(document).ready(function () {
+	setAutoRefreshCall();
+	//BlinkHeader();
+});
+
+function playthemusic(kode,nilai,loket){
+	obj = new Array();
+	nilaiString = terbilang(nilai).trim(); //hapus spasi
+	nilaiString=nilaiString.replace(/(\s+)/g,"-");
+	loketString = terbilang(loket).trim(); //hapus spasi
+	loketString=loketString.replace(/(\s+)/g,"-");
+	//prefix = 'nomorurut-';
+	//postfix = '-loket-';
+	prefix = 'antrian-';
+	postfix = '-diloket-';
+	nilaiString = prefix+kode+'-'+nilaiString+postfix+loketString;
+	daftarSuara = nilaiString.split("-");
+	obj = buatSuara(daftarSuara);
+	obj[0].play()
+}
+
+function buatSuara(daftarSuara){
+	i = 0;	j = 0;
+	while( i < daftarSuara.length ){
+		j =i.toString();
+		if( i != daftarSuara.length - 1) {
+			obj[i]=soundManager.createSound({
+				id:j,
+				volume:100,
+				//url:'assets/antrian/audio/'+daftarSuara[i]+'.mp3',
+				url:'assets/antrian/sounds/'+daftarSuara[i]+'.wav',
+				onfinish:function(){
+					//alert(this.sID);
+					var next = parseInt(this.sID) + 1;
+					obj[next].play();
+					this.destruct();
+				}
+			})
+		} 
+		else
+		{
+			obj[i]=soundManager.createSound({
+				id:i.toString(),
+				volume:100,
+				//url:'assets/antrian/audio/'+daftarSuara[i]+'.mp3',
+				url:'assets/antrian/sounds/'+daftarSuara[i]+'.wav',
+				onfinish: function(){this.destruct();}
+			})	
+		}
+		i++;		
+	}
+	return obj;
+}
+
+</script>
+<script type="text/javascript">
+	$(document).ready(function () {
+								
+		pageLayout = $('#container').layout({
+			  center__paneSelector:		"#content" 
+			, east__paneSelector:		"#sidebar" 
+			, east__size:				400
+			, east__spacing_open:		0
+			, south__paneSelector:		"#footer" 
+			, south__size:				50
+			, south__spacing_open:		0
+		});
+		
+		contentLayout = $('#content').layout({
+			  center__paneSelector:		"#vid" 
+			, south__paneSelector:		"#ads"
+			, south__size:				200
+			, south__spacing_open:		10
+		});
+					
+	});
+</script>
+<style>
+    @font-face {
+    	font-family: cool_font;
+    	src: url('file_antrian/font/Freshman.ttf');
+    }
+
+	#container				{ position: absolute; top: 0; bottom: 0; left: 0; right: 0; padding: 0 0; }
+	#content				{ padding: 20px 0; padding-left: 20px; border-top: none; }
+	#sidebar			{ padding: 5px 0; border-top: none; }
+	#vid					{ background: #000000; border: 4px solid #0093DD; border-radius: 10px; }
+	#ads					{ border: 4px solid #0093DD; border-radius: 10px; background: url({VADS}) top right no-repeat; }
+	#footer 				{ background: #030044; color: #fff; }
+	#footer marquee 		{ font-family: Arial; display: block; margin: 8px; font-size: 2em; }
+	.quelist				{ margin: 0; padding: 0; list-style: none; font-family: cool_font; }
+	.quelist li				{ background: #ffffff; border: 4px solid #fb6504; border-radius: 10px; margin: 15px; text-align: center; padding: 25px 0; font-size: 6em; }
+</style>
+<input type="hidden" name="akid" id="akid" value="{akid}" />
+<input type="button" value="Panggil" name="call_pasien" id="call_pasien" style="display:none;"  />
+<input type="hidden" value="" name="kode_antrian" id="kode_antrian" />
+<input type="hidden" value="" name="nilai_antrian" id="nilai_antrian" />
+<input type="hidden" value="" name="loket" id="loket" />
+<input type="hidden" value="" name="akktid" id="akktid" />
+<input type="hidden" value="" name="clicked" id="clicked" />
+
+
+<div id="container" >
+    
+	<div id="content">
+        
+        <div id="vid">
+        
+        <!-- <video width="100%" height="100%" autoplay="true" loop="loop" controls muted>
+          <source src="{VVIDEO}" />
+        </video> -->
+        <video autoplay loop>
+				    <source src="videos/video23.mp4" type='video/mp4; codecs="avc1.42E01E, mp4a.40.2"'>
+				    Video not supported.
+				</video>
+        </div>
+        <div id="ads"></div>
+        
+    </div>
+                        
+	<div id="sidebar">
+       <ul class="quelist">
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+       		<li id="no_{no}">{vno_antrian}</li>
+            <!-- END DYNAMIC BLOCK: row -->
+       </ul>
+    </div>
+    
+	<div id="footer">
+    <div style="float:left;"><img src="images/logo_print.png" height="20px" /></div>
+    <div style="margin-right:200px; position:absolute;"><marquee>{VRTEXT}</marquee></div>
+    <div style="float:right;"><img src="images/plasmarik.png" /></div>
+    </div>
+    
+</div>
+
+<script type="text/javascript">
+function cek_call_pasien() {
+	var akid = $('#akid').val();
+	<!-- BEGIN DYNAMIC BLOCK: row_call -->
+	var no_{no}   = $("#no_{no}");
+	var nama_{no} = $("#nama_{no}");
+	<!-- END DYNAMIC BLOCK: row_call -->
+	$.post('?mod=ant_awal&cmd=cek_daftarbaru',{akid:akid},
+		function(data) {
+			var hasil = $.evalJSON(data);
+			if(hasil[0].status=='1') {
+				<!-- BEGIN DYNAMIC BLOCK: row_call2 -->
+				no_{no}.html(hasil[{no}].count);
+				nama_{no}.html(hasil[{no}].konteur);
+				if(hasil[{no}].clicked == 't') {
+					var kode = hasil[{no}].kode;
+					var nilai = hasil[{no}].nilai;
+					var loket = hasil[{no}].loket;
+					var akktid = hasil[{no}].akktid;
+					var clicked = hasil[{no}].clicked;
+				}
+				<!-- END DYNAMIC BLOCK: row_call2 -->
+			}
+			$('#kode_antrian').val(kode);
+			$('#nilai_antrian').val(nilai);
+			$('#loket').val(loket);
+			$('#akktid').val(akktid);
+			$('#clicked').val(clicked);
+		}
+	);
+	
+}
+</script>
+<!-- end ant_plasma_x.html -->

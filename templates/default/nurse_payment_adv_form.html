@@ -1,0 +1,59 @@
+<!-- start nurse_payment_adv_form.html -->
+<table width="100%"   >
+  <tr align="left" valign="middle"> 
+    <td height="25" colspan="4" bgcolor="#677E88"><font color="#FFFFFF"><img src="images/icon/show-calendar.gif" width="26" height="22" align="absmiddle">LIHAT 
+      TRANSAKSI PERAWAT</font></td>
+  </tr>
+  <form method="GET" action="?" name="frm">
+  <input type="hidden" name="mod" value="keuangan_doctor_payment">
+  <input type="hidden" name="cmd" value="list_unbilled">
+  <input type="hidden" name="dolist" value="yes">
+  <input type="hidden" name="nurse" value="yes">
+  <tr> 
+    <td align="left" valign="middle" >
+      Perioda Tanggal </td>
+    <td colspan="3" align="left" valign="middle" > 
+    <select name="d" >
+{DAYS}
+      </select>
+      - 
+      <select name="m"  >
+{MONTHS}
+      </select>
+      - 
+      <select name="y"  >
+{YEARS}
+      </select>
+      Sampai 
+      <select name="d2"  >
+{DAYS2}
+      </select>
+      - 
+      <select name="m2"  >
+{MONTHS2}
+      </select>
+      - 
+      <select name="y2"  >
+{YEARS2}
+      </select></td>
+  </tr>
+  
+  <tr> 
+      <td align="left" valign="middle" >&nbsp;Nama 
+        Perawat</td>
+    <td colspan="3" align="left" valign="middle" >
+{LSTDOKTER}
+    </td>
+  </tr>
+  <tr align="center" valign="bottom"> 
+    <td height="30" colspan="4" >
+   <input type="submit" name="login_button"  value="Lihat" onClick="document.frm.login_button.disabled=true;document.frm.login_button.bgcolor='#ABB4CC';document.frm.login_button.value='PLEASE WAIT ....';document.frm.submit();">
+    &nbsp;&nbsp;&nbsp; 
+    <input name="Reset" type="reset"  value="Reset">
+    </td>
+  </tr>
+  </form>
+</table>
+<br>
+<br>
+<!-- end nurse_payment_adv_form.html -->

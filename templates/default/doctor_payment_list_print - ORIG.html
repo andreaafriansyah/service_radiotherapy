@@ -1,0 +1,309 @@
+<!--  start doctor_payment_list_print.html -->
+
+<!-- BEGIN DYNAMIC BLOCK: xls -->
+<div class="print_function">
+    <input type="button" value="Print"  onClick="window.print();">
+    <input type="button" value="XLS"  onClick="window.location.replace(window.location+'&is_excel=1&');">
+    <input type="button" value="Close" onClick="JavaScript:window.close();"><input name="id_show" id="id_show" type="hidden" value="n" />
+</div>
+<!-- END DYNAMIC BLOCK: xls -->
+
+<div class="print">
+
+    <h1>
+        Doctor Fees Detail
+        <span>{TGL1} - {TGL2}</span>
+    </h1>
+
+<table width="100%">
+    	<tr>
+        	<td>
+            	{Nama} {VEMP1} : <strong>{VDOKTER}</strong>
+          </td>
+        </tr>
+    	<tr style="display:{DISPLAY1};">
+        	<td class="label">
+            	{Payble}
+          </td>
+        </tr>
+    	<tr style="display:{DISPLAY1};">
+        	<td>
+            <!-- B: Table 01 -->
+            <table width="100%">
+            <tr>
+                <th width="20">
+                    No
+                </th>
+                <th width="60">
+                    {No.RM}
+                </th>
+                <th width="60">
+                    {No.Reg}
+                </th>
+                <th width="150">
+                    {Nama_Pasien}
+                </th>
+                <th width="100" align="left">
+                    {Reg_Type}
+                </th>
+                <th width="100"align="left">
+                    Bill Date
+                </th>
+                <th width="50" align="left">
+                    Bill No.
+                </th>
+                <th width="100"align="left">
+                    Transaction Date
+                </th>
+                <th width="338">
+                    {Komponen}
+                </th>
+                <th width="50">
+                    Qty
+                </th>
+                <th width="99">
+                    {Diskon}
+                </th>
+                <th width="130">
+                    Share Dokter
+                </th>
+                <th width="130">
+                    GROSS
+                </th>
+                <th width="10">Potongan CC</th>
+                <th width="10">&nbsp;
+                    
+                </th>
+            </tr>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr bgcolor="{VBG}">
+                <td height="19">
+                    {VNO}
+                </td>
+                <td align="center">
+                    {VRM}
+                </td>
+                <td align="center">
+                    {VREG}
+                </td>
+                <td>
+                    {VNM}
+                </td>
+                <td>
+                    {VREG_TYPE}
+                </td>
+                <td>
+                    {VBILL_DATE}
+                </td>
+                <td>
+                    {VBILL_NO}
+                </td>
+                <td>
+                    {VTR_DATE}
+                </td>
+                <td>
+                    {VKOM}
+                </td>
+                <td align="right">
+                    {VUNI}
+                </td>
+                <td align="right">
+                    {VPOT}
+                </td>
+                <td align="right">
+                    {VAMOUNT}
+                </td>
+                <td align="right">
+                    {VWHT}
+                </td>
+                <td align="right">{VPOTCC}</td>
+                <td align="right">
+                    {VTOT}
+                </td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+            <tr>
+                <td colspan="9" align="right">
+                    TOTAL :
+                </td>
+<td>
+                    
+                </td>
+<td align="right">{VTOTDISKON}
+                    
+                </td>
+                <td align="right">
+                    {VTOT_PAYBLE}
+                </td>
+                <td align="right">
+                    {VATOT_PAYBLE}
+                </td>
+                <td align="right">{VTOTPOTCC}</td>
+<td>
+                </td>
+            </tr>
+            </table>            
+            <!-- E: Table 01 -->
+          </td>
+        </tr>
+    	<tr style="display:{DISPLAY2};">
+        	<td class="label">
+            	{Not Payble}
+            </td>
+        </tr>
+    	<tr style="display:{DISPLAY2};">
+       	  <td>
+            <!-- B: Table 02 -->
+            <table width="100%" cellspacing="0">
+            <tr>
+                <th width="20">
+                    No
+                </th>
+                <th width="60">
+                    {No.RM}
+                </th>
+                <th width="60">
+                    {No.Reg}
+                </th>
+                <th width="150">
+                    {Nama_Pasien}
+                </th>
+                <th width="100"align="left">
+                    {Reg_Type}
+                </th>
+                <th width="100"align="left">
+                    Bill Date
+                </th>
+                <th width="50"align="left">
+                    Bill No.
+                </th>
+                <th width="100"align="left">
+                    Transaction Date
+                </th>
+                <th width="338">
+                    {Komponen}
+                </th>
+                <th width="50">
+                    Qty
+                </th>
+                <th width="99">
+                    {Diskon}
+                </th>
+                <th width="130">
+                    Share Dokter
+                </th>
+                <th width="130">
+                    Total Dokter + RS
+                </th>
+                <th width="10">&nbsp;
+                    
+                </th>
+            </tr>
+            <!-- BEGIN DYNAMIC BLOCK: riw -->
+            <tr bgcolor="{VBG}">
+                <td height="19">
+                    {VNO}
+                </td>
+                <td align="center">
+                    {VRM}
+                </td>
+                <td align="center">
+                    {VREG}
+                </td>
+                <td>
+                    {VNM}
+                </td>
+                <td>
+                    {VREG_TYPE}
+                </td>
+                <td>
+                    {VBILL_DATE}
+                </td>
+                <td>
+                    {VBILL_NO}
+                </td>
+                <td>
+                    {VTR_DATE}
+                </td>
+                <td>
+                    {VKOM}
+                </td>
+                <td align="right">
+                    {VUNI}
+                </td>
+                <td align="right">
+                    {VPOT}
+                </td>
+                <td align="right">
+                    {VAMOUNT}
+                </td>
+                <td align="right">
+                    {VWHT}
+                </td>
+                <td align="right">
+                    {VTOT}
+                </td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: riw -->
+            <tr>
+                <td colspan="9" align="right">
+                    TOTAL :
+                </td>
+                <td>
+                </td>
+                <td>
+                </td>
+                <td align="right">
+                    {VTOT_NOT_PAYBLE}
+                </td>
+                <td align="right">
+                    {VATOT_NOT_PAYBLE}
+                </td>
+                <td>
+                </td>
+            </tr>
+            </table>            
+            <!-- E: Table 02 -->
+          </td>
+        </tr>
+        <tr>
+        	<td>
+            <!-- B: Info -->
+            <!-- hide, not needed, to heavy
+            <table width="100%"> 
+                <tr>
+                    <td width="1%" nowrap> <b>Payable</b> Total Dokter + RS dari January sampai {TGL1}</td>
+                    <td width="2%"> : </td>
+                    <td> {TOT_DRRS}</td>        
+                </tr>	
+                <tr>
+                    <td width="1%" nowrap> <b>Not Payable</b> Total Dokter + RS dari January sampai {TGL1}</td>
+                    <td width="2%"> : </td>
+                    <td> {TOT_NODRRS}</td>        
+                <tr>	
+
+            </table>
+            -->
+            <!-- E: Info -->
+            </td>
+        </tr>
+
+        <tr>
+        	<td>
+            <!-- B: Info -->
+            <table width="100%"> 
+                <tr>
+                    <td width="2%">
+                    	<div>&nbsp;</div>
+                    </td>
+                    <td width="14%"> </td>
+                    <td width="84%">[<b>D</b>] : Both | [<b>F</b>] : FOC | [<b>S</b>] : Hospital Discount </td>        
+                </tr>	
+            </table>
+            <!-- E: Info -->
+            </td>
+        </tr>
+    </table>
+
+</div>
+<!--  end doctor_payment_list_print.html -->

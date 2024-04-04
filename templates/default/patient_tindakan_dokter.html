@@ -1,0 +1,98 @@
+<!-- start patient_tindakan_dokter -->
+<script language=javascript>
+function disable_form(frm)
+{
+		frm.tgl.disabled=true;
+		frm.bln.disabled=true;
+		frm.thn.disabled=true;
+		frm.waktu.disabled=true;
+		frm.ptiid.disabled=true;
+		frm.diagnosa.disabled=true;
+		alert('Anda Tidak Bisa Input Data Untuk Registrasi Pasien yang Lalu !');
+		frm.Submit.disabled=true;
+}
+</script>
+<body {DISABLE}>
+{ERRMSG}
+  <table width="100%"   >
+    <tr > 
+      <td width="204">{NO_REG}</td>
+      <td width="160">{NOREG}</td>
+      
+    <td colspan="2" rowspan="4" align="center">TINDAKAN MEDIS</td>
+    </tr>
+    <tr > 
+      <td>{NAME_PATIENT}</td>
+      <td>{NAME_REAL} {NAME_FAMILY}</td>
+    </tr>
+    <tr > 
+      <td>{NO_RM}</td>
+      <td>{VNOREG}</td>
+    </tr>
+    <tr > 
+      <td>{INFO}</td>
+      <td>{RUANG}</td>
+    </tr>
+	  <tr > 
+      <td>{UNIT}</td>
+      <td>{NAME_UNIT}</td>
+    </tr>
+	  <tr > 
+      <td>{DOKTER}</td>
+      <td>{NAME_DOKTER}</td>
+    </tr>
+    <tr > 
+      <td colspan="4"><hr> </td>
+    </tr>
+	<tr bgcolor="677E88"> 
+      <td align="center"><font color="#FFFFFF">{TANGGAL} </font></td>
+      <td align="center"><font color="#FFFFFF">{WAKTU}</font></td>
+      <td align="center"><font color="#FFFFFF">{TINDAKAN}</font></td>
+      <td align="center"><font color="#FFFFFF">{JUMLAH}</font></td>
+      <td width="302" align="center"><font color="#FFFFFF">{CATATAN}</font></td>
+    </tr>
+<!-- BEGIN DYNAMIC BLOCK: row --> 
+    <tr bgcolor="#DEE0E0"> 
+      <td align="center">{DATE}</td>
+      <td align="center">{TIME}</td>
+      <td align="center">{ACT}</td>
+      <td align="center">{JML}</td>
+      <td width="302">{NOTE}</td>
+    </tr>
+<!-- END DYNAMIC BLOCK: row --> 
+    <tr> 
+       <td  colspan="5" align="center">&nbsp;</td>
+    </tr>
+    <tr bgcolor="677E88"> 
+      <td align="center"><font color="#FFFFFF">{TANGGAL} </font></td>
+      <td align="center"><font color="#FFFFFF">{WAKTU}</font></td>
+      <td align="center"><font color="#FFFFFF">{TINDAKAN}</font></td>
+      <td align="center"><font color="#FFFFFF">{JUMLAH}</font></td>
+      <td width="302" align="center"><font color="#FFFFFF">{CATATAN}</font></td>
+    </tr>
+	<form method="post" name="frm" action="?mod=patient_tindakan&cmd=add_tindakan&regpid={REGPID}&pid={PID}" enctype="multipart/form-data">
+  <input type="hidden" name="doctor_id" value="{DOCTOR_ID}">
+    <tr align="center" bgcolor="#DEE0E0"> 
+      <td align="center"> 
+        <select name="tgl" >{DATENOW}</select> &nbsp;
+        <select name="bln" >{MONTHNOW} </select> &nbsp;
+        <select name="thn" >{YEARNOW}</select> 
+        </td>
+      <td align="center"> 
+        <input name="waktu" value="{TIMENOW}" type="text"  size="10">
+        </td>
+      <td align="center"> {TINDAK} </td>
+      <td align="center"> 
+        <input name="jumlah" value="1" type="text"  size="5">
+        </td>
+      <td align="center"><textarea name="diagnosa"  cols="45" rows="8"></textarea></td>
+    </tr>
+    <tr align="center"> 
+      <td colspan="4" ><br> <input type="submit" name="Submit"  value="{SAVE}"> 
+        <input type="button" name="Submit2" value="{TUTUP}"   onClick="window.close();"> </td>
+    </tr>
+</form>
+  </table>
+
+
+<!-- end patient_tindakan_dokter -->

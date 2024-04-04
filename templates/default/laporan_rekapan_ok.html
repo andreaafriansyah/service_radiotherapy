@@ -1,0 +1,208 @@
+<!-- START: laporan_rekapan_ok.html -->
+
+<script type="text/javascript">
+    function do_printxls (type) {
+		$link = "cetak.php?mod=report_pop&cmd=laporan_rekapan_ok";
+		$link += "&y="+frm.y.value;
+		$link += "&jenis_kunjungan="+frm.jenis_kunjungan.value;
+
+		if (type == 1) {
+			$link += "&is_excel=yes";
+			window.location.replace($link);
+		} else {
+			$link += "&is_print=yes";
+			popFullScreen($link);
+		};
+	}
+</script>
+
+<h1>{TITLE}</h1>
+
+<form name="frm" id="frm" method="POST" action="?mod=report_pop&cmd=laporan_rekapan_ok&{SID}" class="centered" style="width: 300px;">
+	<table width="100%">
+		<tr>
+			<td class="label" width="10%">{THN}</td>
+			<td width="20%">{CBTHN}</td>
+		</tr>
+		<tr>
+			<td class="label">{JENIS}</td>
+			<td>{CBJENIS}</td>
+		</tr>
+	</table>
+
+	<input type="submit" name="view" id="view" value="Lihat" />&nbsp;
+	<input type="button" name="xls" id="xls" value="Export Ke Excel" onclick="do_printxls(1);" />&nbsp;
+	<input type="button" name="print" id="print" value="Cetak" onclick="do_printxls(0);" />
+</form>
+
+<div class="listing">
+	<div class="tableTitle">{SUBTITLE}</div>
+	<table width="100%">
+		<thead>
+			<tr>
+				<th rowspan="2" width="15%">{DOK_OP}</th>
+				<th colspan="12">{JML}</th>
+			</tr>
+			{HEAD_BULAN}
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row_operator -->
+			<tr>
+				<td>{VDOK_OP}</td>
+				{JML_BULAN_OP}
+			</tr>
+			<!-- END DYNAMIC BLOCK: row_operator -->
+		</tbody>
+		<tfoot>
+			<tr>
+				<td align="center" colspan="13">&nbsp;</td>
+			</tr>
+		</tfoot>
+	</table>
+
+	<div class="tableTitle" style="margin-top: 20px;">{SUBTITLE2}</div>
+	<table width="100%">
+		<thead>
+			<tr>
+				<th rowspan="2" width="15%">{DOK_RES}</th>
+				<th colspan="12">{JML}</th>
+			</tr>
+			{HEAD_BULAN}
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row_resusitator -->
+			<tr>
+				<td>{VDOK_RES}</td>
+				{JML_BULAN_RES}
+			</tr>
+			<!-- END DYNAMIC BLOCK: row_resusitator -->
+		</tbody>
+		<tfoot>
+			<tr>
+				<td align="center" colspan="13">&nbsp;</td>
+			</tr>
+		</tfoot>
+	</table>
+
+	<div class="tableTitle" style="margin-top: 20px;">{SUBTITLE3}</div>
+	<table width="100%">
+		<thead>
+			<tr>
+				<th rowspan="2" width="15%">{DOK_ANAS}</th>
+				<th colspan="12">{JML}</th>
+			</tr>
+			{HEAD_BULAN}
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row_anastesi -->
+			<tr>
+				<td>{VDOK_ANAS}</td>
+				{JML_BULAN_ANAS}
+			</tr>
+			<!-- END DYNAMIC BLOCK: row_anastesi -->
+		</tbody>
+		<tfoot>
+			<tr>
+				<td align="center" colspan="13">&nbsp;</td>
+			</tr>
+		</tfoot>
+	</table>
+
+	<div class="tableTitle" style="margin-top: 20px;">{SUBTITLE4}</div>
+	<table width="100%">
+		<thead>
+			<tr>
+				<th rowspan="2" width="15%">{ASS_OP}</th>
+				<th colspan="12">{JML}</th>
+			</tr>
+			{HEAD_BULAN}
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row_ass_operator -->
+			<tr>
+				<td>{VASS_OP}</td>
+				{JML_BULAN_ASS_OP}
+			</tr>
+			<!-- END DYNAMIC BLOCK: row_ass_operator -->
+		</tbody>
+		<tfoot>
+			<tr>
+				<td align="center" colspan="13">&nbsp;</td>
+			</tr>
+		</tfoot>
+	</table>
+
+	<div class="tableTitle" style="margin-top: 20px;">{SUBTITLE5}</div>
+	<table width="100%">
+		<thead>
+			<tr>
+				<th rowspan="2" width="15%">{NURSE_INS}</th>
+				<th colspan="12">{JML}</th>
+			</tr>
+			{HEAD_BULAN}
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row_instrumen -->
+			<tr>
+				<td>{VNURSE_INS}</td>
+				{JML_BULAN_INS}
+			</tr>
+			<!-- END DYNAMIC BLOCK: row_instrumen -->
+		</tbody>
+		<tfoot>
+			<tr>
+				<td align="center" colspan="13">&nbsp;</td>
+			</tr>
+		</tfoot>
+	</table>
+
+	<div class="tableTitle" style="margin-top: 20px;">{SUBTITLE6}</div>
+	<table width="100%">
+		<thead>
+			<tr>
+				<th rowspan="2" width="15%">{NURSE_SIR}</th>
+				<th colspan="12">{JML}</th>
+			</tr>
+			{HEAD_BULAN}
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row_sirkuler -->
+			<tr>
+				<td>{VNURSE_SIR}</td>
+				{JML_BULAN_SIR}
+			</tr>
+			<!-- END DYNAMIC BLOCK: row_sirkuler -->
+		</tbody>
+		<tfoot>
+			<tr>
+				<td align="center" colspan="13">&nbsp;</td>
+			</tr>
+		</tfoot>
+	</table>
+
+	<div class="tableTitle" style="margin-top: 20px;">{SUBTITLE7}</div>
+	<table width="100%">
+		<thead>
+			<tr>
+				<th rowspan="2" width="20%">{JENIS_ANAS}</th>
+				<th colspan="12">{JML}</th>
+			</tr>
+			{HEAD_BULAN}
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row_anastesi2 -->
+			<tr>
+				<td>{VJENIS_ANAS}</td>
+				{JML_BULAN_ANAS2}
+			</tr>
+			<!-- END DYNAMIC BLOCK: row_anastesi2 -->
+		</tbody>
+		<tfoot>
+			<tr>
+				<td align="center" colspan="13">&nbsp;</td>
+			</tr>
+		</tfoot>
+	</table>
+</div>
+
+<!-- END: laporan_rekapan_ok.html -->

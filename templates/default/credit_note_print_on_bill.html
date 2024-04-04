@@ -1,0 +1,26 @@
+<!-- START credit_note_print_on_bill.html -->
+<!--<p style="page-break-before:always">&nbsp;</p>-->
+<div style="padding:4px; margin-left:9px;" align="center"><br>
+<table width="70%" border=0 cellpadding=3 cellspacing=1 bgcolor=black>
+<tr>
+  <td colspan="4" align="center" bgcolor=white>CREDIT NOTE </td>
+  </tr>
+<tr>
+  <td align="center" bgcolor=white>C.N # </td>
+  <td align="center" bgcolor=white>DATE</td>
+  <td align="center" bgcolor=white>INPUT BY </td>
+  <td align="center" bgcolor=white>AMOUNT</td></tr>
+<!-- BEGIN DYNAMIC BLOCK: row -->
+<tr>
+  <td align="center" bgcolor=white>{VCN} &nbsp;</td>
+  <td align="center" bgcolor=white>{VDATE}</td>
+  <td align="center" bgcolor=white>{VINPUTBY}</td>
+  <td bgcolor=white><div style="text-align:right; margin-right:20px;">{VAMOUNT}</div></td>
+</tr>
+<!-- END DYNAMIC BLOCK: row -->
+<tr>
+  <td colspan=3 align="right" bgcolor=white><b>TOTAL : </b></td>
+  <td bgcolor=white><b><div style="text-align:right; margin-right:20px;">{TOT}</div></b></td></tr>
+</table>
+</div>
+<!-- END credit_note_print_on_bill.html -->

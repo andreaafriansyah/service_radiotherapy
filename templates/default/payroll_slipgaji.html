@@ -1,0 +1,114 @@
+<!-- start payroll_slipgaji.html -->
+<div class="print_function">
+    <input type="button" name="Button" value="Close" onClick="window.close()">
+    <input name="button" type="button" onclick="window.print()" value = "Print">
+</div>
+
+ <!-- BEGIN DYNAMIC BLOCK: print -->
+<div class="print" style="width: 595pt; height: 420pt;">
+    <!--<span style="float: left;">
+      <h1 style="border: none; margin: 0;"><span></span></h1>
+    </span>
+    <span style="float: right;">
+      <h1 style="border: none; margin: 0;"><span>Periode : {VBULAN} {VTAHUN}</span></h1> 
+    </span>
+    <div style="clear: both;"></div>
+    <!--<h2 align="center" style="margin-bottom: 0px;">SLIP GAJI</h1>-->
+    <table width="90%" class="cleared" style="margin-top: 0px;"> 
+    <tr>
+    <td class="hinfo"><img src="{VLOGO}">
+            <div class="hinfo">
+                <h1>RSB. GRHA KEDOYA</h1>
+                <span>SLIP GAJI</span>
+                <span>Periode : {VBULAN} {VTAHUN}</span>
+            </div>
+     </td>
+  </tr> 
+      <tr>
+        <td colspan="2">
+        <!-- B: Info -->
+            <table width="100%">
+            <tr>
+            	<td style="width: 75px;">Nama / PTKP</td>
+              <td>: {VNAME} / {PTKP}</td>
+              <td style="width: 75px;">NIK</td>
+              <td>: {VNIK}</td>
+            </tr>
+            <tr>
+              <td>Departement</td>
+              <td>: {VDEPARTEMEN}</td>
+              <td>Bank-Acc</td>
+              <td>: {VBANK_ACC}</td>
+            </tr>
+            <tr>
+              <td>Jabatan</td>
+              <td>: {VJABATAN}</td>
+              <td></td>
+              <td>{VACC_NO}</td>
+            </tr>
+            
+            </table>
+        <!-- E: Info -->
+        </td>
+      </tr>
+      <tr>
+        <!-- B: Detail -->   
+        <td width="50%">        
+            <table width="100%">
+            <tr>
+              <td colspan="2" align="center" style="border-bottom: 1px solid; border-top: 1px solid; font-weight: bold;">PENGHASILAN</td>
+              </tr>
+            <!-- BEGIN DYNAMIC BLOCK: tambah -->
+            <tr>
+                <td>{VDESC}</td>
+                <td width="30%" align="right">{VVOL}</td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: tambah -->
+            <tr>
+              <td class="label">Total Penghasilan</td>
+              <td class="label" align="right">{VTOTTAMBAH}</td>
+            </tr>
+            </table>
+        </td>
+        <td>
+            <table width="100%">
+            <tr>
+              <td colspan="2" align="center" style="border-bottom: 1px solid; border-top: 1px solid; font-weight: bold;">POTONGAN</td>
+              </tr>
+            <!-- BEGIN DYNAMIC BLOCK: kurang -->
+            <tr>
+                <td>{VDESC2}</td>
+                <td width="30%" align="right">{VVOL2}</td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: kurang -->
+            <tr>
+              <td class="label">Total Potongan</td>
+              <td class="label" align="right">{VTOTKURANG}</td>
+            </tr>
+            </table>
+        </td>            
+        <!-- E: Detail -->
+      </tr>
+      <tr>
+      	<td colspan="2">
+        <!-- B: Ext -->
+        <table width="100%">
+            <tr> 
+
+                <!-- <td class="label" colspan=2>{THP} : {VTHP}</td> -->
+                <!-- <td width="15%" align="right">{VTHP}</td> -->
+
+              <td class="label" width="100px"><b>{THP} </b></td>
+              <td class="label" >: Rp. {VTHP},- &nbsp;&nbsp;<i>({VTERBILANG} RUPIAH)</i></td>
+
+            </tr>
+            
+        </table> 
+        <!-- E: Ext -->
+        </td>
+      </tr>
+    </table>
+</div>
+<!-- END DYNAMIC BLOCK: print -->
+
+<!-- end payroll_slipgaji.html -->

@@ -1,0 +1,239 @@
+<!-- start backup_form_rm.html --> 
+<script language="javascript">
+function chkForm(f)
+{
+	if(!checkBlank(f.pid, f.pid_to)) 
+		return false;
+	else 
+	{
+		//if(confirm('{CONFIRM}')) f.submit();
+		if($('#divKTP').html() != $('#divKTP').html()) return false;
+		else if($('#divNama').html() != $('#divNama_TO').html()) { alert('Nama tidak sama, silahkan perbaiki data terlebih dahulu'); return false;}
+		else if($('#divLahir').html() != $('#divLahir_TO').html()) { alert('Tempat dan tgl. lahir tidak sama, silahkan perbaiki data terlebih dahulu'); return false;}
+		else if($('#divSex').html() != $('#divSex_TO').html()) { alert('Jenis Kelamin tidak sama, silahkan perbaiki data terlebih dahulu'); return false;}
+		else if($('#divStatus').html() != $('#divStatus_TO').html()) { alert('Status tidak sama, silahkan perbaiki data terlebih dahulu'); return false;}
+		else if($('#divAgama').html() != $('#divAgama_TO').html()) { alert('Agama tidak sama, silahkan perbaiki data terlebih dahulu'); return false;}
+		else if($('#divEmail').html() != $('#divEmail_TO').html()) { alert('Email tidak sama, silahkan perbaiki data terlebih dahulu'); return false;}
+		else if($('#divAlm').html() != $('#divAlm_TO').html()) { alert('Alamat tidak sama, silahkan perbaiki data terlebih dahulu'); return false;}
+		else if($('#divTelp').html() != $('#divTelp_TO').html()) { alert('Telp. tidak sama, silahkan perbaiki data terlebih dahulu'); return false;}
+		else
+		{
+			NewWindow('?mod=backup_rm_popup&cmd=mergeFormConfirm&vpid='+f.vpid.value+'&vpid_to='+f.vpid_to.value+'&{sid}', 'backup_rm_popup', 400, 250, 'no');
+			return false;
+		}
+		
+	}
+}
+
+function set_val(id){
+        var datasplit = id.split("_");
+        var pid = datasplit[1];
+        var desc = document.getElementById('description').value;
+        //alert('pid='+pid);
+        window.location.replace('?mod=backup_rm&cmd=backup_form_rm_act&pid='+pid+'&description='+desc+'&{sid}');
+            
+    }
+    
+function otorisasi(id){
+        var pid = $('#vpid').val();
+        var desc = document.getElementById('description');
+        if(desc.value==''){
+            desc.focus();
+            desc.style.backgroundColor = "wheat";
+            alert ('Keterangan backup harap di isi !');
+            return false;
+        }else{
+            desc.style.backgroundColor = "";
+        }
+        NewWindow("?mod=authentifikasi&mode=admin&autgid=8&id="+id+"&description=backuptblperson_pid"+pid+"&{sid}", "backuptblperson", 600, 500, "no");
+        return false;
+    }
+</script>
+<body onLoad="document.getElementById('pid').focus();">
+<h1>{TITLE}</h1>
+<form name="frmSave" id="frmSave" action="?mod=backup_rm&cmd=backup_form_rm_act&{sid}" method="post" style="width: 800px;" class="centered">
+<table width="100%">
+<tr>
+    <td colspan="2">
+    <div style="color: red; font-weight: bold;"><h2 style="font-size: 15px;">Warning !!!</h2>{KETERANGAN}</div>
+    </td>
+</tr>
+<tr>
+    <th colspan="2">{Patient Information}</th>
+</tr>
+<tr>
+		  <td width="25%">{No. RM}</td>
+			<td><input name="pid" type="text" id="pid" style="width:25%;" />
+      	     <input type="hidden" name="vpid" id="vpid" value="{vpid}" />
+            <input type="hidden" name="vregpid" id="vregpid" value="{vregpid}" />
+      	     &nbsp; <input type="button" value="Detail Pasien" onClick="window.open('?mod=patient_select&pid='+$('#vpid').val()+'&regpid='+$('#vregpid').val()+'&cmd=view_detail','mywindow','toolbar=yes, location=yes,directories=yes,status=yes,menubar=yes,scrollbars=yes,copyhistory=yes,resizable=yes');" />
+          </td>
+		</tr>
+		<tr>
+		  <td>{NO_KTP}</td>
+		  <td><div id="divKTP"></div></td>
+		</tr>
+		<tr>
+		  <td>{Nama}</td>
+			<td><div id="divNama"></div></td>
+		</tr>
+		<tr>
+		  <td>{Tempat.TglLahir}</td>
+		  <td><div id="divLahir"></div></td>
+		</tr>
+		<tr>
+		  <td>{Jenis Kelamin}</td>
+		  <td><div id="divSex"></div></td>
+		</tr>
+		<tr>
+		  <td>{Status}</td>
+		  <td><div id="divStatus"></div></td>
+		</tr>
+		<tr>
+		  <td>{Agama}</td>
+		  <td><div id="divAgama"></div></td>
+		</tr>
+		<tr>
+		  <td>{Email}</td>
+		  <td><div id="divEmail"></div></td>
+        </tr>
+		<tr>
+		  <td>{Alamat}</td>
+		  <td><div id="divAlm"></div></td>
+        </tr>
+		<tr>
+		  <td>{No. Telp}</td>
+		  <td><div id="divTelp"></div></td>
+        </tr>
+        <tr style="display: none;" id="desc_tr">
+		  <td>{Ket Backup}</td>
+		  <td>
+            <div id="divDesc"></div><textarea name="description" id="description" cols="80"></textarea>
+          </td>
+        </tr>
+		</table>
+    	
+<input type="button" name="bSave" id="bSave" value="Process" onclick="if (confirm('Lanjutkan proses backup ?')) {otorisasi('backuptblperson_'+$('#vpid').val());return false;}" style="display: none;" />
+<div id="divPastVisit"></div>
+</form>
+
+<div id="last_visit" style="display: none;">
+<h1>TOP 10 LAST VISIT</h1>
+<div class="listing">
+
+<table id="table" style="display: none;" width="100%">
+    <thead>
+    <tr>
+        <th width="8%">{No.Kunjungan}</th>
+		<th width="8%">{Tgl.Masuk}</th>
+        <th width="8%">{Tgl.Keluar}</th>
+		<th width="5%">{Tipe_Kunjungan}</th>
+		<th>{Unit_Layanan}</th>
+		<th>{Dokter}</th>
+		<th width="12%">{Diagnosa Awal}</th>
+		<th width="12%">{Diagnosa Akhir}</th>
+		<th width="8%">{User}</th>
+		<th width="7%">Status</th>
+    </tr>
+    </thead>
+</table>
+</div>
+</div>
+<script>
+var options = {
+  script: "?mod=backup_rm&cmd=jsonRMList&",
+  varname: "akey",
+  json: true,
+  maxresults: 20
+};
+
+function show_combo(myid)
+{
+  options.script = "?mod=backup_rm&cmd=jsonRMList&pid="+MWJ_findObj(myid).value+"&";
+  options.addwidth = 0;
+  options.minchars = 10;
+  var as = new bsn.AutoSuggest(myid, options);
+}
+
+
+$("#pid").keyup(function(){	
+	$.post("?mod=backup_rm&cmd=json_cek_rm&act=result&{sid}", { pid:document.getElementById('pid').value }, function(data){			
+		if(data.err==1) {
+		alert(data.message);
+		} else {
+			document.getElementById('pid').value = data.no_rm;
+			document.getElementById('vpid').value = data.pid;
+			document.getElementById('vregpid').value = data.regpid;
+			document.getElementById('divNama').innerHTML = data.nama + ', '+data.title;
+			document.getElementById('divSex').innerHTML = data.sex;
+			document.getElementById('divAlm').innerHTML = data.alm;
+			document.getElementById('divTelp').innerHTML = data.telp + '/' + data.hp;
+			document.getElementById('divKTP').innerHTML = data.ktp;
+			document.getElementById('divLahir').innerHTML = data.tmp_lahir + ', ' + data.tg_lahir;
+			document.getElementById('divStatus').innerHTML = data.status;
+			document.getElementById('divAgama').innerHTML = data.agama;
+			document.getElementById('divEmail').innerHTML = data.email;
+            if(data.jml_kunj >0){
+                //alert('Sudah ada kunjungan pasien, data tidak bisa dibekukan');
+                //document.getElementById('bSave').style.display = 'none';
+                //document.getElementById('divPastVisit').innerHTML = '<input type="button" onclick="NewWindow(\'?mod=patient_list_kunjungan_2&pid='+data.pid+'&'+data.sid+'\',\'select_formula\',925,600,\'yes\');" value="Past Visit" name="btnsht">';
+                $("#bSave").css("display", "none");
+                $("#desc_tr").css("display", "none");
+                $("#last_visit").css("display","");
+                $("#divPastVisit").empty();
+                $("#divPastVisit").append('<input type="button" onclick="NewWindow(\'?mod=patient_list_kunjungan_2&pid='+data.pid+'&'+data.sid+'\',\'select_formula\',925,600,\'yes\');" value="Past Visit" name="btnsht">');
+                $("#table tbody").empty();
+                $.post("?mod=backup_rm&cmd=json_cek_rm_detail",{pid:data.pid},
+                function(data){
+                        if(data){//alert(data);
+                            var obj = $.evalJSON(data);
+                            var len = obj.length;
+                            //console.log(obj,obj[0].noreg);
+                            //console.log(obj2,obj2['results'][0]['noreg']);
+                            var txt = "";
+                            if(len > 0){
+                                for(var i=0;i<len;i++){
+                                    txt += '<tr><td>'+ obj[i].noreg +'</td><td>'+obj[i].tgl+'</td><td>'+obj[i].tglkeluar+'</td><td>'+obj[i].tipe+'</td><td>'+obj[i].dept+'</td>'+
+                                    '<td>'+obj[i].doctor+'</td><td>'+obj[i].diagawal+'</td><td>'+obj[i].diagakhir+'</td><td>'+obj[i].user+'</td><td>'+obj[i].status+'</td></tr>';
+                                }
+                                if(txt != ""){
+                                    $("#table").append("<tbody>"+txt+"</tbody>");
+                                    $("#table").css("display", "");
+                                }
+                            }
+                        }
+                    }
+                    /*,
+                    error: function(jqXHR, textStatus, errorThrown){
+                        alert('error: ' + textStatus + ': ' + errorThrown);
+                    }*/
+                );
+                
+            }else{
+                //document.getElementById('bSave').style.display = '';
+                if(data.is_backup =='t'){
+                    $("#bSave").css("display", "none");
+                    $("#divDesc").empty();
+                    $("#divDesc").append('Data pasien <strong style="color:red;">'+data.nama +', '+data.title+'</strong> sudah di backup !!!');
+                    $("#description").css("display", "none");
+                }else{
+                    $("#bSave").css("display", "");
+                    $("#divDesc").empty();
+                    $("#description").css("display", "");
+                }
+                
+                $("#desc_tr").css("display", "");
+                $("#last_visit").css("display","none");
+                //document.getElementById('divPastVisit').innerHTML = '';
+                //$("#divPastVisit").append('');
+                $("#divPastVisit").empty();
+                $("#table").append('');
+                $("#table").css("display", "none");
+            }
+		}
+	}, "json");
+	return false;
+});
+
+</script>
+<!-- end backup_form_rm.html -->

@@ -1,0 +1,61 @@
+<!-- start report_food_dokter_ok.html -->
+<h1>{REPORT_PERMINTAAN_DOKTER_OK}</h1>
+<form method="POST" action="?mod=konsul_gizi_menu3&cmd=report_food_dokter_ok" name="frm" id="frm" style="width: 500px;" class="centered">
+<table width="100%">
+		<tr> 
+      			<td align="left" valign="middle" class="label">{Perioda_Tanggal}</td>
+                <td>
+				<select name="d">
+			{DAYS}
+        		</select>
+        		- 
+		        <select name="m" >
+			{MONTHS}
+		        </select>
+		        - 
+		        <select name="y" >
+			{YEARS}
+		        </select>
+		        &nbsp;&nbsp;&nbsp;&nbsp;{Sampai}&nbsp;&nbsp;&nbsp;&nbsp;
+		        <select name="d2" >
+			{DAYS2}	
+		        </select>
+		        - 
+		        <select name="m2" >
+			{MONTHS2}
+		        </select>
+		        - 
+		        <select name="y2" >
+			{YEARS2}
+		        </select></td>
+		</tr>
+</table>
+<input type="submit"  value="{Lihat}" onClick="frm.dolist.value='yes';">	
+</form>
+<div class="listing">
+<table width="100%">
+    	<tr>
+	      	<th width="6%" align="center" valign="middle">No.</th>
+      	  <th width="26%" align="center" valign="middle">{Tanggal}</th>
+      	  <th width="30%" align="center" valign="middle">{Dokter}</th>
+      	  <th width="30%" align="center" valign="middle">{Makanan}</th>
+	      	<th width="8%" align="center" valign="middle">{Total}</th>
+  </tr>	      	
+		    
+    	<!-- BEGIN DYNAMIC BLOCK: row -->
+    	<tr > 
+      		<td align="center">{VNO}</td>
+      		<td align="left">&nbsp;{VTGL}</td>
+      		<td align="center">{VDOCTOR}&nbsp;</td>
+      		<td align="left">{VFOOD}</td>
+      		<td align="center">{VTOTAL}&nbsp;</td>
+    	</tr>
+    	<!-- END DYNAMIC BLOCK: row -->  
+        <tfoot>
+        	<tr><td colspan="8">&nbsp;{PREVNEXT}&nbsp;</td></tr>
+        </tfoot> 
+  
+</table>
+{SAVE_TO_EXCEL}
+</div>
+<!-- end report_food_dokter_ok.html --> 

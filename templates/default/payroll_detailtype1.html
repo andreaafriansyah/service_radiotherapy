@@ -1,0 +1,45 @@
+<!-- start payroll_detailtype1.html -->
+<script language="JavaScript">
+function getEdit(etid, emptype, vcode){
+	document.location = "?mod=payroll_employeetype&cmd=edit_delete_employeetype&etid=" + etid + "&name=" + emptype + "&code=" + vcode + "&Submit=E";
+}
+</script>
+
+<h1>Setup Employee Type</h1>
+<div class="tableTitle">{TITLE}</div>
+<div class="listing">
+<table width="100%">
+        <tr> 
+          <th width="10%">{CODE}</th>
+          <th width="30%"> {EMPTYPE}</th>
+          <th width="60%" colspan="2">{PARAMETER}</th>
+        </tr>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <form name="form1" method="get" action="?mod=payroll_employeetype&cmd=edit_delete_employeetype&etid={ETID}&name={VEMPTYPE}&code={VCODE}">
+          <tr> 
+            <td rowspan="{ROWSPAN}">{VCODE}</td>
+            <td rowspan="{ROWSPAN}">{VEMPTYPE}</td>
+            <td width="20%"></td>
+            <td width="40%"></td>
+          <!-- BEGIN DYNAMIC BLOCK: row_d -->
+          <tr>
+            <td>{VCOMPONENT}</td>
+            <td>{VFORMULA}</td>
+          </tr>
+          <!-- END DYNAMIC BLOCK: row_d -->
+          <tr> 
+            <td colspan="4"> <input name="Submit" type="button" id="Submit" value="Edit" onClick="getEdit('{ETID}', '{VEMPTYPE}', '{VCODE}');"> 
+            </td>
+          </tr>
+        </form>
+        <!-- END DYNAMIC BLOCK: row -->
+        <tfoot>
+        	<tr>
+                <td colspan="6">
+                <input type="button" name="Submit22" value="Add" onClick="document.location='?mod=payroll_employeetype&cmd=add_employeetype';">
+                </td>
+            </tr>
+        </tfoot>
+      </table>
+</div>
+<!-- end payroll_detailtype1.html -->

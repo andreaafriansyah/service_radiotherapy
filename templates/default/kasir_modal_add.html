@@ -1,0 +1,44 @@
+<!-- begin kasir_modal_add.html -->
+<script language="JavaScript">
+var init_sel = new Array();
+function chkform_addform(frm)
+{
+	if ((!checkBlank(frm.name))||(!checkBlank(frm.tarif))||(!checkBlank(frm.pass))) return false;
+	return true;
+}
+</script>
+<div class="general-container" style="margin: 12px 10px;">
+    <form class="forms" name="frm1" action="?mod=kasir_controller&cmd=kasir_modal_act" method="post" onSubmit="this.tarif.value=restoreMoneyValue(this.tarif);return chkform_addform(this);">
+        <header>
+            <div class="search-toggle">{vtgl}</div>
+            {ADD} {Modal_Kasir}
+        </header>
+        <input name="kmid" type="hidden" id="kmid" value="{kmid}">
+        <div class="padding-10 form-bg">
+            <fieldset class="thd">
+                <div>
+                    <label>{Modal}</label>
+                    <input name="tarif" type="text"  onKeyUp="entryFormatMoneyFloat(this);" value="{amount}" style="text-align: right;">
+                </div>
+            </fieldset>
+            <fieldset class="thd">
+                <div>
+                    <label>{Kasir}</label>
+                    <input name="name" type="text"  id="name" value="{kasir}" readonly> 
+                    <input name="pid" type="hidden" id="pid" value="{pid}">
+                </div>
+            </fieldset>
+            <fieldset class="thd">
+                <div>
+                    <label>{Password}</label>
+                    <input name="pass" type="password"  id="pass">
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <div class="left"><input class="btn btn-default" type="button" name="close" value="{Batal}"  onClick="window.close();"></div>
+            <input class="btn btn-primary" type="Submit" name="submit" value="{Simpan}" > 
+        </footer>
+    </form>
+</div>
+<!-- begin kasir_modal_add.html -->

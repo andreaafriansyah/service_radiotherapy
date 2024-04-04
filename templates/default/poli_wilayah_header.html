@@ -1,0 +1,137 @@
+<!-- start poli_wilayah_header.html --> 
+<script type="text/javascript">
+$(document).ready(function() {
+	$('#loadingDiv').hide()  // hide it initially
+	.ajaxStart(function() {
+		$(this).show();
+	})
+	.ajaxStop(function() {
+		$(this).hide();
+	});
+    
+    $('input#tampil_button').click(function() {
+        var rep = $('#rep_dy').val();
+        var mm1 = $('#m1').val();
+	    var yy1 = $('#y1').val();
+	    var yy2 = $('#y2').val();
+        var wil = $('#wil_ch').val();
+        var cmd = '';
+        var yy  = '';
+        
+        if(rep=='yearly') {
+            mm1 = '';
+            yy  = yy2;
+            cmd = 'poli_wilayah_tablist_thn';
+        }else{
+            mm1 = mm1;
+            yy  = yy1;
+            cmd = 'poli_wilayah_tablist_bln';
+        }
+        
+        //return false;
+
+		$.ajax({
+			type: "POST",
+			url: "{FURL}&cmd="+cmd+"&{SID}",
+			data: { rep:rep,mm:mm1,yy:yy,wil:wil},
+			dataType: "html",
+			success: function(data) {
+			        $('#content').css("display", "none").fadeIn('5000');
+					$('#content').empty().html(data); 				
+			}
+		});
+    });
+});
+</script>
+<style>
+    #trtgl select { float: left; width: 50%; }
+</style>
+<!-- start report_header.html -->
+<div class="general-container">
+
+    <form method="post" name="frm" id="frm" action="return false;" class="forms">
+        <header>{JUDUL}</header>
+        <input type="hidden" name="rep_dy" id="rep_dy" value="monthly" />
+        <input type="hidden" name="wil_ch" id="wil_ch" value="all" />
+        <div class="padding-10 form-bg">
+            <fieldset class="fth">
+                <div>
+                    <label>{{Tipe Report}}</label>
+                    <span>
+                        <input type='radio' name='rep' value="monthly" id="rep" {CHK1} />{{Bulanan}}
+                        <input type="radio" name='rep' value="yearly" id="rep" {CHK2}/> {{Tahunan}}
+                    </span>
+                </div>
+            </fieldset>
+            <fieldset class="sxt" id="trtgl">
+                <div>
+                    <label class="float-fix">{{Periode}}</label>
+                    {MM1} {YY1}
+                </div>
+            </fieldset>
+            <fieldset class="sxt" id="trtahun" style='display:none'>
+                <div>
+                    <label>{{Periode}}</label>
+                    {YY2}
+                </div>
+            </fieldset>
+            <fieldset class="fth" style="display: none;">
+                <div>
+                    <label>{{Wilayah}}</label>
+                    <span>
+                        <input type='radio' name='wil' value="all" id="wil" {CHKW1} />{{All}} 
+                        <input type='radio' name='wil' value="jayapura" id="wil" {CHKW2} />{{Jayapura}}
+                        <input type="radio" name='wil' value="luar" id="wil" {CHKW3}/> {{Luar Jayapura}}
+                    </span>
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <div class="left">
+                <input class="btn btn-default" name="button" type="button" onclick="JavaScript:window.close();" value = "{{Tutup}}" />
+            </div>
+            <input class="btn btn-primary" name="tampil_button" type="button" id="tampil_button"  value="{{Tampil}}" />
+        </footer>
+    </form>
+
+    <div id="content">
+    </div>
+
+</div>
+
+{EXTRAJS}
+
+
+<script>
+$(function()
+{
+	$('input#rep').click(function()
+    {
+		var valnya = $(this).val();
+        if(valnya=='yearly'){
+			$('#trtgl').css("display", "none");
+			$('#trtahun').css("display", "");
+            $('#rep_dy').val('yearly');
+		}else{
+			$('#trtgl').css("display", "");
+			$('#trtahun').css("display", "none");
+            $('#rep_dy').val('monthly');
+            
+		}
+    });   
+    
+    $('input#wil').click(function()
+    {
+		var valnya = $(this).val();
+        if(valnya=='all'){
+            $('#wil_ch').val('all');
+		}else if(valnya=='jayapura'){
+            $('#wil_ch').val('jayapura');
+        }else{
+            $('#wil_ch').val('luar');
+            
+		}
+    });   
+});
+</script>
+<!-- end poli_wilayah_header.html --> 

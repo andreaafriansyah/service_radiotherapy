@@ -1,0 +1,50 @@
+<!-- start manual_journal_list -->
+{MTITLE}
+
+	{search_by_date}
+<center>
+<!-- BEGIN DYNAMIC BLOCK: add1 -->
+<br>
+	<input type=button class=buttons value="Tambah Admin Journal" onClick="window.location.replace('?mod=accounting&cmd=manual_journal&{SID}&__submenu=1');"><br>
+<!-- END DYNAMIC BLOCK: add1 -->
+	{PREVNEXT}&nbsp;<br /><br />
+  <div id=tableIn>
+	<table class=table_boxed width=100%>
+	<tr><td width=58 align="center" valign="middle" class="title"><strong>No. </strong></td>
+  <td width=104 align="center" valign="middle" class="title"><strong><u>Posting Date</u><br>
+    Date Created</strong></td>
+  <!--td class="td_header" align="left" width=1%> Transaction Date</td-->
+  <td width=99 align="center" valign="middle" class="title"><strong><u>Doc. ID#</u></strong><br>
+    Cost Allocation WIP</td>
+    <!--
+  <td width=194 align="center" valign="middle" class="title"><strong><u>JO#</u><Br>
+    Cost Allocation WIP</strong></td>-->
+  <td colspan=2 align="center" valign="middle" class="title"><strong>Description</strong></td>
+  <!--
+  <td align=center valign="middle" class="title"><strong>Debit</strong></td><td width="108" align=center valign="middle" class="title"><strong>Credit</strong></td>
+  -->
+  </tr>
+	<!-- BEGIN DYNAMIC BLOCK: row -->	
+	<tr bgcolor="#{ROWC}">
+		<td align="center" valign="middle" class="{VRC}">{VNO} &nbsp;</td>
+    <td class="{VRC}" align="center" width="104" NOWRAP valign=top> <u><b>{VDATE}</b></u> <br>
+      {VIDATE}</td>
+    <!--td class="{VRC}" align="left" width="1%" NOWRAP valign=top> {VDATE} </td-->
+		<td class="{VRC}" NOWRAP><u><b>{VID}</b></u>{VCAW}<!-- {VCC} --></td>
+		<!--<td class="{VRC}">{VJO}</td>-->
+		<td width="218" class="{VRC}" {VSPAN}> {VDET}</td>{VTDET}
+    <!--
+		<td class="{VRC}" align=right width="148" NOWRAP> {VDEB} &nbsp; </td><td class="{VRC}" align=right  width="138" NOWRAP> &nbsp; {VCRE} </td>
+    -->
+	</tr>
+	<!-- END DYNAMIC BLOCK: row -->	
+	<tr><td colspan=6>&nbsp;</td></tr>
+  </table>
+  </div>
+
+	<br />{PREVNEXT}&nbsp;<br>
+<!-- BEGIN DYNAMIC BLOCK: add2 -->
+<input type=button class=buttons value="Tambah Admin Journal" onClick="window.location.replace('?mod=accounting&cmd=manual_journal&{SID}&__submenu=1');">
+<!-- END DYNAMIC BLOCK: add2 -->
+</center>
+<!-- end manual_journal_list -->

@@ -1,0 +1,28 @@
+<!-- start kasir_auth.html -->
+<form action="?mod=popup_confirm_auth_kasir&print=yes&{SID}" method="POST" name="frmcancel">  
+<table width="100%"   >  
+  <tr align="center">
+    <th colspan="2" align="left" >{HEADER}</th>
+  </tr>      
+    <tr align="center">
+      <td align="left" class="label">{TGL}</td>
+      <td align="left">{VTGL}</td>
+    </tr>
+    
+    <tr align="center">
+      <td align="left" class="label">{PETUGAS}</td>
+      <td align="left">{VPETUGAS}</td>
+    </tr>
+    <tr align="center">
+      <td align="left" class="label">{PASSWORD}</td>
+      <td align="left"><input type="password" name="pass" ></td>
+    </tr>
+</table>
+<footer style="float: left;">
+    <input name="submit" class="btn btn-primary" type="submit"  id="submit" value="{SUBMIT}"> 
+    <input name="kembali" class="btn btn-primary" type="button"  onClick="window.opener.document.addform.is_finished[1].checked='checked';window.close();" value="{TUTUP}">
+</footer>
+  </form>
+<!-- end kasir_auth.html -->
+
+

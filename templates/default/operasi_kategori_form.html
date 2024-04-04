@@ -1,0 +1,26 @@
+<!-- start operasi_kategori_form --> 
+<table width="70%"    >
+  <tr>
+    <td id="subhead">
+		<img src="images/documents.gif" width="16" height="17" align="absmiddle"> {TITLE}
+	</td>
+  </tr>
+</table>
+<form  action="?mod=operasi_setup&cmd={MOD_CMD}&{SID}" method="post">
+<table width="70%"    >
+  <tr> 
+    <td colspan="2" >{KAT_OPR}</td>
+  </tr>
+  <tr> 
+    <td>{NAMA_KAT}</td>
+    <td><input name="kategori" type="text"  id="kategori" value="{KATEGORI}" size="50" ></td>
+  </tr>
+</table>
+<p>
+<input name="orkid" type="hidden" value="{ORKID}">
+<input name="submit" type="submit" id="submit"  value="{Simpan}">
+<input name="cancel" type="button" id="cancel"  value="{Batal}" onClick="history.go(-1);">
+</p>
+</form>
+<!--  end operasi_kategori_form -->
+

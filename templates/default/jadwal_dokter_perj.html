@@ -1,0 +1,248 @@
+<!-- start jadwal_dokter_perj -->
+<script language="javascript">
+function pilih_jadwal(did,dsid,doctor_id)
+{
+	var frm = window.opener.document.frm;
+	selectCombo(frm.did,did);
+	selectCombo(frm.dsid,dsid);
+	selectCombo(frm.doctor_id,doctor_id);
+	window.close();
+	return false;
+}
+function show_schedule(doc_id,did,dsid,isperj)
+{
+	frm.action += "doc_id=" + doc_id;
+	frm.action += "&did=" + did;
+	frm.action += "&dsid=" + dsid;
+	frm.action += "&is_perj=" + isperj;
+	frm.submit();
+}
+
+function pindah_url(day,month,year,did,dsid,pid,doc_id,over,sid)
+{
+	alert(day.value + ' : ' + month.value);
+	return false;
+	window.opener.location.replace('?mod=patient_admit&tipe=1&is_perj=t&d=' + day + '&m=' + month + '&y=' + year + '&did=' + did + '&dsid=' + dsid = + '&pid=' + pid + '&doctor_id=' + doc_id + '&overload=' + over + '&' + sid);
+	window.close();
+}
+
+function check_the_blank()
+{
+	/*
+	if(frm.did.value=='' && frm.keyword.value=='')
+	{
+		window.alert('Harap pilih departemen');
+		return false;
+	}
+	*/
+	return true;
+}
+</script>
+<table cellspacing=0 cellpadding=0 width=95% >
+  <tr> 
+    <td bgcolor="677E88"> <img src="images/show-calendar.gif" align="absmiddle"><b><font color="#FFFFFF">Jadwal 
+      Dokter Harian</font></b> </td>
+  </tr>
+  <tr> 
+    <td>&nbsp;</td>
+  </tr>
+</table>
+
+  
+<table width="100%"  cellspacing="0" >
+  <tr> 
+    <td width="46%"><table width="100%"  cellspacing="0"  class="tblLined">
+        <tr> 
+          <td bgcolor="#F2F8EF">&nbsp;&nbsp;{Pilih_Tanggal}</td>
+          <td bgcolor="#F2F8EF"><table  cellspacing="0" >
+              <tr> 
+                <td>{KALENDER} </td>
+              </tr>
+            </table></td>
+        </tr>
+        <tr> 
+          <td width="34%" bgcolor="#F2F8EF"><table width="100%"  cellspacing="0" >
+              <tr> 
+                <td>&nbsp;</td>
+              </tr>
+              <tr> 
+                <td width="24%">&nbsp;&nbsp;{Departemen}</td>
+              </tr>
+              <tr> 
+                <td>&nbsp;</td>
+              </tr>
+              <tr> 
+                <td> &nbsp;&nbsp;{Dokter}</td>
+              </tr>
+              <tr> 
+                <td colspan="2">&nbsp;</td>
+              </tr>
+            </table></td>
+          <td width="66%" bgcolor="#F2F8EF"> 
+		  <form name="frm" id="frm" method="POST" enctype="multipart/form-data" action="?mod={VMOD}&numday={VNUMDAY}&currYear={YEAR}&currMonth={MONTH}&currDay={DAY}&pid={PID}" onSubmit="return check_the_blank();">
+             <input type="hidden" name="is_perj" value="{IS_PERJ}" />
+			  <table width="100%"  cellspacing="0" >
+                <tr> 
+                  <td>&nbsp;</td>
+                </tr>
+                <tr> 
+                  <td>  {VDEPT} </td>
+                </tr>
+                <tr> 
+                  <td>&nbsp;</td>
+                </tr>
+                <tr> 
+                  <td> <input name="keyword" type="text"  id="keyword" value="{VKEYWORD}"> 
+                    <input name="do_submit" type="submit" id="do_submit" value="{Cari}" ></td>
+                </tr>
+                <tr> 
+                  <td>&nbsp;</td>
+                </tr>
+              </table>
+            </form></td>
+        </tr>
+        <tr align="center" bgcolor="#F2F8EF"> 
+          <td colspan="2"><font size="3">{VTGL}</font> 
+          </td>
+        </tr>
+      </table>
+      <table width="100%"  cellspacing="0" >
+        <tr align="center"> 
+          <td colspan="3"><font size="3">&nbsp;</font></td>
+        </tr>
+        <tr> 
+          <td height="25" colspan="3" bgcolor="677E88"><font color="#FFFFFF">{Daftar_Dokter}</font></td>
+        </tr>
+        <!-- BEGIN DYNAMIC BLOCK: row_dok -->
+        <tr bgcolor="{VBGCOLOR}">
+          <td>{VRES_DOK}</td>
+          <td>{VDEPTNAME}</td>
+          <td>{VWHOUR} </td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: row_dok -->
+      </table></td>
+    <td width="54%" align="center">
+	<table width="100%"  cellspacing="0"  style="display : {VDISP_DET_DOK}" class="tblLined">
+        <tr> 
+          <td width="3%">&nbsp;</td>
+          <td width="33%">&nbsp;</td>
+          <td width="4%" align="center">&nbsp;</td>
+          <td width="60%">&nbsp;</td>
+        </tr>
+        <tr> 
+          <td>&nbsp;</td>
+          <td>{Nama_Dokter}</td>
+          <td align="center">:</td>
+          <td>{VNAMA_DOKTER}</td>
+        </tr>
+        <tr> 
+          <td>&nbsp;</td>
+          <td>{Tgl_Praktek}</td>
+          <td align="center">:</td>
+          <td>{VTGL_PRAKTEK}</td>
+        </tr>
+        <tr> 
+          <td>&nbsp;</td>
+          <td>{Jam_Praktek}</td>
+          <td align="center">:</td>
+          <td>{VJAM_PRAKTEK}</td>
+        </tr>
+        <tr> 
+          <td>&nbsp;</td>
+          <td>{Lama_Periksa/Pasien}</td>
+          <td align="center">:</td>
+          <td>{VLAMA_PER_PASIEN}</td>
+        </tr>
+        <tr> 
+          <td>&nbsp;</td>
+          <td>&nbsp;</td>
+          <td align="center">&nbsp;</td>
+          <td>&nbsp;</td>
+        </tr>
+      </table>
+      <table width="100%"   cellspacing="0" style="display : {VDISP_DET_DOK}">
+        <tr >
+          <td align="center">&nbsp;</td>
+          <td align="center">&nbsp;</td>
+          <td>&nbsp;</td>
+          <td align="right">&nbsp;</td>
+        </tr>
+        <tr >
+          <td width="18%" align="center">{No.Urut}</td>
+          <td width="22%" align="center">{Waktu}</td>
+          <td width="63%">{Nama_Pasien}</td>
+          <td width="22%" align="right">{Aksi}</td>
+        </tr>
+        <!-- BEGIN DYNAMIC BLOCK: row_schedule -->
+        <tr bgcolor="#999999"> 
+          <td height="3" colspan="4"></td>
+        </tr>
+        <tr bgcolor="{VBGCLOR}" onMouseOver="this.style.backgroundColor='#E1F5FF'" onMouseOut="this.style.backgroundColor='{VBGCLOR}'">
+          <td align="center">{VNO}</td>
+          <td align="center">{VJAM}</td>
+          <td>{VPASIEN}</td>
+          <td align="right">{VFUNC}</td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: row_schedule -->
+      </table></td>
+  </tr>
+  <tr> 
+    <td colspan="2" align="center">{BUTTON}</td>
+  </tr>
+  <tr> 
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+  </tr>
+</table>
+<br>
+<br>
+<form>
+<table width="100%"    bgcolor="666666" style="display:none; visibility:hidden;">
+  <tr align="center"> 
+    <td rowspan="2" valign="middle" bgcolor="677E88"><font color="#FFFFFF">Nama 
+      Dokter</font></td>
+    <td colspan="24" bgcolor="677E88"><font color="#FFFFFF">Jam</font></td>
+  </tr>
+  <tr > 
+    <td  align="center" bgcolor="#E4E4E4">00</td>
+    <td  align="center" bgcolor="#E4E4E4">01</td>
+    <td  align="center" bgcolor="#E4E4E4">02</td>
+    <td  align="center" bgcolor="#E4E4E4">03</td>
+    <td  align="center" bgcolor="#E4E4E4">04</td>
+    <td  align="center" bgcolor="#E4E4E4">05</td>
+    <td  align="center" bgcolor="#E4E4E4">06</td>
+    <td  align="center" bgcolor="#E4E4E4">07</td>
+    <td  align="center" bgcolor="#E4E4E4">08</td>
+    <td  align="center" bgcolor="#E4E4E4">09</td>
+    <td  align="center" bgcolor="#E4E4E4">10</td>
+    <td  align="center" bgcolor="#E4E4E4">11</td>
+    <td  align="center" bgcolor="#E4E4E4">12</td>
+    <td  align="center" bgcolor="#E4E4E4">13</td>
+    <td  align="center" bgcolor="#E4E4E4">14</td>
+    <td  align="center" bgcolor="#E4E4E4">15</td>
+    <td  align="center" bgcolor="#E4E4E4">16</td>
+    <td  align="center" bgcolor="#E4E4E4">17</td>
+    <td  align="center" bgcolor="#E4E4E4">18</td>
+    <td  align="center" bgcolor="#E4E4E4">19</td>
+    <td  align="center" bgcolor="#E4E4E4">20</td>
+    <td  align="center" bgcolor="#E4E4E4">21</td>
+    <td  align="center" bgcolor="#E4E4E4">22</td>
+    <td  align="center" bgcolor="#E4E4E4">23</td>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row1 -->
+  <tr onmouseout="this.style.backgroundColor='#F7F7F7'" onmouseover="this.style.backgroundColor='#C1C1C1'" style="BACKGROUND-COLOR: #F7F7F7"> 
+    <td align="left">&nbsp;<a href="" title="Lihat Jadwal Praktek Dr. {VNM_DOKTER}">Dr. 
+      {VNM_DOKTER}</a></td>
+    <!-- BEGIN DYNAMIC BLOCK: row2 -->
+    <td {VBGCOLOR} onClick="{}" ll="window.parent.location.replace('?mod=ambil_jadwal_dokter&pid={PID}&d={DAY}&m={MONTH}&y={YEAR}&doctor_id={DOC_ID}&did={DID}&dsid={DSID}&{SID}');">&nbsp;</td>
+    <!-- END DYNAMIC BLOCK: row2 -->
+  </tr>
+  <!-- END DYNAMIC BLOCK: row1 -->
+  <tr align="center"> 
+    <td colspan="25" ><br>
+      {KOSONG}&nbsp;</td>
+  </tr>
+</table>
+</form>
+<br>
+<!-- end jadwal_dokter_perj -->

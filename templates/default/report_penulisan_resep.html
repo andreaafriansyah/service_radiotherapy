@@ -1,0 +1,106 @@
+<!-- B:report_penulisan_resep.html -->
+
+<script type="text/javascript">
+	function do_preview() {
+		var url = "printnew.php?mod=farmasi_report_apotek_nh&cmd=report_penulisan_resep&is_print=t&{SID}";
+		url += "&y="+frm_src.y.value;
+		url += "&jns_pasien="+frm_src.jns_pasien.value;
+		popFullScreen2(url);
+	}
+</script>
+
+
+<div class="general-container">
+
+	<form name="frm_src" method="POST" action="?mod=farmasi_report_apotek&cmd=report_penulisan_resep&{SID}" class="forms">
+		<header>{TITLE}</header>
+		<div class="padding-10 form-bg">
+			<fieldset class="sxt">
+				<div>
+					<label>Tahun</label>
+					{CB_TAHUN}
+				</div>
+			</fieldset>
+			<fieldset class="sxt">
+				<div>
+					<label>Jenis Pasien</label>
+					{CB_JP}
+				</div>
+			</fieldset>
+		</div>
+		<footer>
+			<div class="left">
+				<input class="btn btn-default" type="button" name="btn_preview" id="btn_preview" value="Print Preview" onClick="do_preview();">
+			</div>
+			<input class="btn btn-primary" type="submit" name="btn_submit" id="btn_submit" value="Lihat">
+		</footer>
+	</form>
+
+	<table width="100%" class="typ1 strp">
+		<thead>
+			<tr>
+				<th rowspan="3" class="split" width="100px">
+					<span style="float:right;padding-bottom:30%;">{Ruangan}</span>
+					<span style="float:left;padding-top:30%;">Periode</span>
+				</th>
+				{B_CMNT_1}<th colspan="{CSP_TH1}">Rawat Inap</th>{E_CMNT_1}
+				{B_CMNT_2}<th colspan="{CSP_TH1}">Rawat Jalan</th>{E_CMNT_2}
+				{B_CMNT_3}<th colspan="{CSP_TH1}">Rawat Darurat</th>{E_CMNT_3}
+				{B_CMNT_4}<th colspan="{CSP_TH1}">Penjualan Bebas</th>{E_CMNT_4}
+				<th rowspan="3">Total R/</th>
+			</tr>
+			<tr>
+				{B_CMNT_1}<th rowspan="2">Jml Resep</th>{E_CMNT_1}
+				{B_CMNT_1}<th rowspan="2">Obat Genrik</th>{E_CMNT_1}
+				{B_CMNT_1}<th colspan="2">Non Genrik</th>{E_CMNT_1}
+				{B_CMNT_2}<th rowspan="2">Jml Resep</th>{E_CMNT_2}
+				{B_CMNT_2}<th rowspan="2">Obat Genrik</th>{E_CMNT_2}
+				{B_CMNT_2}<th colspan="2">Non Genrik</th>{E_CMNT_2}
+				{B_CMNT_3}<th rowspan="2">Jml Resep</th>{E_CMNT_3}
+				{B_CMNT_3}<th rowspan="2">Obat Genrik</th>{E_CMNT_3}
+				{B_CMNT_3}<th colspan="2">Non Genrik</th>{E_CMNT_3}
+				{B_CMNT_4}<th rowspan="2">Jml Resep</th>{E_CMNT_4}
+				{B_CMNT_4}<th rowspan="2">Obat Genrik</th>{E_CMNT_4}
+				{B_CMNT_4}<th colspan="2">Non Genrik</th>{E_CMNT_4}
+			</tr>
+			<tr>
+				{B_CMNT_1}<th>Formularium</th>{E_CMNT_1}
+				{B_CMNT_1}<th>Non Formularium</th>{E_CMNT_1}
+				{B_CMNT_2}<th>Formularium</th>{E_CMNT_2}
+				{B_CMNT_2}<th>Non Formularium</th>{E_CMNT_2}
+				{B_CMNT_3}<th>Formularium</th>{E_CMNT_3}
+				{B_CMNT_3}<th>Non Formularium</th>{E_CMNT_3}
+				{B_CMNT_4}<th>Formularium</th>{E_CMNT_4}
+				{B_CMNT_4}<th>Non Formularium</th>{E_CMNT_4}
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr>
+				<td>{VMONTH}</td>
+				{B_CMNT_1}<td align="right">{VRESEP_RI}</td>{E_CMNT_1}
+				{B_CMNT_1}<td align="right">{VGENERIK_RI}</td>{E_CMNT_1}
+				{B_CMNT_1}<td align="right">{VFORNAS_RI}</td>{E_CMNT_1}
+				{B_CMNT_1}<td align="right">{VNON_FORNAS_RI}</td>{E_CMNT_1}
+				{B_CMNT_2}<td align="right">{VRESEP_RJ}</td>{E_CMNT_2}
+				{B_CMNT_2}<td align="right">{VGENERIK_RJ}</td>{E_CMNT_2}
+				{B_CMNT_2}<td align="right">{VFORNAS_RJ}</td>{E_CMNT_2}
+				{B_CMNT_2}<td align="right">{VNON_FORNAS_RJ}</td>{E_CMNT_2}
+				{B_CMNT_3}<td align="right">{VRESEP_UGD}</td>{E_CMNT_3}
+				{B_CMNT_3}<td align="right">{VGENERIK_UGD}</td>{E_CMNT_3}
+				{B_CMNT_3}<td align="right">{VFORNAS_UGD}</td>{E_CMNT_3}
+				{B_CMNT_3}<td align="right">{VNON_FORNAS_UGD}</td>{E_CMNT_3}
+				{B_CMNT_4}<td align="right">{VRESEP_OTC}</td>{E_CMNT_4}
+				{B_CMNT_4}<td align="right">{VGENERIK_OTC}</td>{E_CMNT_4}
+				{B_CMNT_4}<td align="right">{VFORNAS_OTC}</td>{E_CMNT_4}
+				{B_CMNT_4}<td align="right">{VNON_FORNAS_OTC}</td>{E_CMNT_4}
+				<td align="right">{VTOTAL_R}</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+	</table>
+
+	{GRAPH_RESEP}
+
+</div>
+<!-- E:report_penulisan_resep.html -->

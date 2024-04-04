@@ -1,0 +1,57 @@
+<!-- start payback_dp_pasien.html -->
+
+<h1>{TITLE}</h1>
+<form name="search" method="get" action="?" class="centered" style="width: 500px;">
+<table width="100%">
+  <tr> 
+    <td width="20%" class="label">{TANGGAL}</td>
+    <td>
+          <input type="text" size="12" name="tgl_awal" id="tgl_awal"  value="{VTGL_AWAL}" readonly> <img width="16" src="images/date_picker.gif" onclick="return showCalendar('tgl_awal', 'dd-mm-y')">
+			&nbsp;s.d.&nbsp;
+          <input type="text" size="12" name="tgl_akhir" id="tgl_akhir"  value="{VTGL_AKHIR}" readonly> <img width="16" src="images/date_picker.gif" onclick="return showCalendar('tgl_akhir', 'dd-mm-y')">
+	</td>
+  </tr>
+  <tr> 
+    <td class="label">{NAMA}</td>
+    <td><input type="text" id="name" name="name" value="{VNAME}" /></td>
+  </tr>
+  <tr> 
+    <td class="label">{NORM}</td>
+    <td><input type="text" id="pid" name="pid" value="{VNORM}" /></td>
+  </tr>
+</table>
+<input type="submit" value="Tampil" name="btn_tampil"/>
+<input type="hidden" name="mod" value="kasir_laporan"/>
+<input type="hidden" name="cmd" value="dp_payback"/>
+</form>
+
+<div class="listing">	
+<table width="100%">
+  <tr align="center"> 
+    <th width="3%"  align="center" >No.</th>
+    <th width="6%"  align="center" >No. RM</th>
+    <th width="15%"  align="center" >Nama</th>
+    <th width="11%"  align="center" >{No Kwitansi}</th>
+    <th width="13%" align="center" >{Tgl Pembayaran}</th>
+    <th width="14%" align="center" >{Jml Uang}</th>
+    <th align="center" >{Tipe}</th>
+  </tr>
+  <form action="" method="POST" name="bill">
+<!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr align="center"> 
+      <td align="right" bgcolor="{BGCOL}">{VNO}.</td>
+      <td align="center" bgcolor="{BGCOL}">{VRM}</td>
+      <td align="left" bgcolor="{BGCOL}">{VNAME}</td>
+      <td align="center" bgcolor="{BGCOL}">{VNKWI}</td>
+      <td align="center" bgcolor="{BGCOL}">{VTGLK} </td>
+      <td align="right" bgcolor="{BGCOL}">{VJUMLAH}</td>
+      <td align="left" bgcolor="{BGCOL}">{VTIPE}</td>
+    </tr>
+<!-- END DYNAMIC BLOCK: row -->
+  </form>
+   <tfoot>
+  	<td colspan="8">&nbsp;{PREVNEXT}&nbsp;</td>
+  </tfoot>
+</table>
+</div>
+<!-- end payback_dp_pasien.html -->

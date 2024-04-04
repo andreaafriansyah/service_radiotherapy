@@ -1,0 +1,267 @@
+<!-- START: ward_room_information.html -->
+<script type="text/javascript">
+    var theObj = "";
+
+    function toolTip (text, photo, ktp, me) {
+        theObj = me;
+        theObj.onmousemove = updatePos;
+    if(photo == ''){
+    
+      photo = 'default.jpg';
+    
+    }
+    
+    if(ktp == ''){
+    
+      ktp = 'default.jpg';
+    
+    }
+
+      var mytext = '<table style="width:300px;" id="pinfo">' + 
+                     ' <tbody>' + 
+                     '   <tr><td>'+text+'</td></tr>' + 
+                     ' </tbody>' + 
+                     '</table>';
+
+        document.getElementById('toolTipBox').innerHTML = mytext;
+        document.getElementById('toolTipBox').style.display = "block";
+        window.onscroll = updatePos;
+    }
+
+    function updatePos () {
+
+        theObj.onmouseout = hideMe;
+        return false;
+
+        var ev = arguments[0] ? arguments[0] : event;
+        var x = ev.clientX;
+        var y = ev.clientY;
+        diffX = -250;
+        diffY = -50;
+
+        if(x >= 1300)
+        {            
+            diffX = Math.round(x/2.5) * -1;
+            //diffY = Math.round(y/2) * -1;
+            document.getElementById('toolTipBox').style.top = y - 2 + diffY + document.body.scrollTop + "px";            
+            //document.getElementById('toolTipBox').style.top = diffY + "px";
+            document.getElementById('toolTipBox').style.left = x - 2 + diffX + document.body.scrollLeft + "px";
+        }
+        else
+        {
+            document.getElementById('toolTipBox').style.top = y - 2 + diffY + document.body.scrollTop + "px";
+            document.getElementById('toolTipBox').style.left = x -2 + diffX + document.body.scrollLeft + "px";
+        }
+
+        theObj.onmouseout = hideMe;
+
+        //result_mouse.innerHTML = ' X Position: ' + x + ' Y Position: ' + y + '<br> Top: ' + document.getElementById('toolTipBox').style.top + ' (' + y + ' - 2 + ' + diffY + ' + ' + document.body.scrollTop + ' px)<br> Left: ' + document.getElementById('toolTipBox').style.left + ' (' + x + ' -2 + ' + diffX + ' + ' + document.body.scrollLeft + ' px) ==> ' + (x / 4);
+
+    }
+
+    function hideMe () {
+        document.getElementById('toolTipBox').style.display = "none";
+    }
+
+    function viewDetail (pid, regpid,regnum) {
+        //window.top.location.replace("index5.php#m/patient/registration_detail/?pid="+pid+"&regnum="+regnum+"&regpid="+regpid+"&{SID}");
+				window.open("index5.php#m/patient/registration_detail/?pid="+pid+"&regnum="+regnum+"&regpid="+regpid+"&{SID}");
+    } 
+</script>
+<style>
+    #toolTipBox { position: absolute; margin-left: 37%;  top: 500px; background: #fff; border: 1px solid #ccc; }
+    #beds { overflow: hidden; background: #fff; }
+    #beds span { background: #fff; display: block; clear: both; border: 1px solid #FAFAFA; padding: 10px; font-size: 12px; font-weight: bold; letter-spacing: 12px; }
+    #beds li { float: left; width: 20%; }
+    #beds li div.cbed {  border: 1px solid #FAFAFA; background: #fff; padding: 10px; }
+    #beds li:hover div.cbed { background: #FAFAFA; }
+</style>
+<style type="text/css">
+    #tooltip_test {
+      position: relative;
+      display: inline-block;
+      border-bottom: 1px dotted black;
+    }
+
+    .tooltiptext_test {
+      visibility: hidden;
+      width: 300px;
+      background-color: white;
+      color: black;
+      text-align: center;
+      border-radius: 6px;
+      padding: 5px 0;
+
+      /* Position the tooltip */
+      position: absolute;
+      top: -100;
+      z-index: 1;
+    }
+
+    #tooltip_test:hover .tooltiptext_test {
+      visibility: visible;
+    }
+
+    .grid-containerx {
+      display: grid;
+      grid-template-columns: 25% 25% 25% 25%;
+      padding: 10px;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 2px;
+      display: inline-block;
+      padding: 10px;
+      position: relative;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.12), 0 1px 2px rgba(0,0,0,0.24);
+      transition: all 0.3s cubic-bezier(.25,.8,.25,1);
+    }
+    .info {
+      background: #E8F6EF;
+    }
+    .card:hover {
+      box-shadow: 0 14px 28px rgba(0,0,0,0.25), 0 10px 10px rgba(0,0,0,0.22);
+    }
+    .label2{
+        color: #3276B1;
+        font-family: "Helvetica Neue Md";
+        font-size: 14px;
+        letter-spacing: 1px;
+        text-transform: capitalize;
+    }
+
+    .popover-content{
+      display:none;
+      position: absolute;
+      left: 105%;
+      display: none;
+      font-size: 9pt;
+      background-color: rgba(230, 230, 230, 1);
+      padding: 10px 20px;
+      border-radius: 16px;
+      font-family: Tahoma, Verdana, Segoe, sans-serif;
+      font-weight: normal;
+      z-index:111;
+      width:300px;
+    }
+
+    .popover-content:hover{
+    display:none!important;
+    }
+    .card:hover .popover-content{
+    display: block;
+    }
+</style>
+<form name="frm" id="frm" class="forms" style="margin-bottom: 50px;">
+    <!-- <div class="tooltip_test">Hover over me
+      <span class="tooltiptext_test">
+          <table>
+              <tr>
+                  <td>cxxxx</td>
+                  <td>cxxxx</td>
+              </tr>
+              <tr>
+                  <td>cxxxx</td>
+                  <td>cxxxx</td>
+              </tr>
+          </table>
+      </span>
+    </div> -->
+    <!-- <header>{Info Ruang Inap}</header> -->
+    <header style="display : {VDISP};">{VROOM}</header>
+    <div class="padding-10 form-bg">
+        <!-- <ul id="beds"> -->
+        <div class="grid-containerx">
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <!-- {VCLASS}
+        {VBED} -->
+            <!-- <label class="label2">{VCLASS}</label>
+            <hr> -->
+            <!-- <a style="color: black!important" href="#" onclick="NewWindow('?mod=hotelservice_ajax&cmd=info_patient_bed&regpid={regpid}', 'p_info', 525, 450, 'no'); return false;"> -->
+            <div class="card {info}" {onc}>
+                <!-- <span style="float: right;margin-top: -9px;margin-right: -5px; font-size: 7pt;">{VCLASS2}</span> -->
+                <img src="images/{bed_img}" style="width: 50px;float: left;">
+                <label style="float: left;margin-left: 10px !important;font-weight: bold; font-size:8pt;line-height: 15px;">
+                    <span style="color: #d54848;">
+                        {pid}
+                        <br>
+                        {name_real}
+                    </span>
+                    <br>
+                    {VROOM}
+                </label>
+                <div style="display:{disp} !important;" class="popover-content">
+                  <p style="font-weight: bold; line-height: 20px;">
+                      {nomrn}
+                      {nama}
+                      {reg_date}
+                      {jam_masuk}
+                      {diag}
+                      {doctor}
+                  </p>
+                </div>
+            </div>
+            <!-- </a> -->
+        <!-- END DYNAMIC BLOCK: row -->
+        </div>
+        <div style="margin-bottom: 3%;">&nbsp;</div>
+        <!-- </ul> -->
+    </div>
+
+</form>
+<script type="text/javascript">
+
+        var myAjaxSetting = {
+            context: { index: -1 },
+            success: myCallback,
+            responseType: "xml"
+        };
+
+        function myCallback(response, context) {
+            var x = response.documentElement.getElementsByTagName("cd")[context.index];
+            var title = x.getElementsByTagName("title")[0].childNodes[0].nodeValue;
+            var artist = x.getElementsByTagName("artist")[0].childNodes[0].nodeValue;
+            var price = x.getElementsByTagName("price")[0].childNodes[0].nodeValue;
+            var image = "<img src='src/tooltips-cd" + context.index + ".jpg' style='float:right;margin-left:12px;width:75px;height:75px;' />";
+            return "<div style='width:220px;'>" + image + "<b>" + title + "</b><br /><i>" + artist + "</i><br /><br />Price: <span class='red'>$" + price + "</span></div>";
+        }   
+
+        /* Script for popover positioning */ 
+        (function(selector, horizontalOffset, verticalOffset) {
+              var items;
+              
+              selector = selector || '.card';
+              horizontalOffset = horizontalOffset || 5;
+              verticalOffset = verticalOffset || 1;
+              
+              items = document.querySelectorAll(selector);
+              items = Array.prototype.slice.call(items);
+              
+              items.forEach(function(item) {
+                // Every time the pointer moves over the element the 
+                //  CSS-rule in overwritten with new values for 
+                //  top and left.
+                item.addEventListener('mousemove', function(e) {
+                  let countCssRules = document.styleSheets[0].cssRules.length;
+                  var rightSpace = document.body.clientWidth - e.pageX;
+                  if( rightSpace > 300 ){
+                    var newRule = selector +
+                    ':hover .popover-content {  ' + 
+                                   'right:auto; left: ' + (horizontalOffset + e.offsetX) + 'px; ' +
+                                   'top: ' +  (e.offsetY + verticalOffset) + 'px; }';
+                  }else{
+                     var newRule = selector +
+                    ':hover .popover-content {  ' + 
+                                   'left:auto; right: ' + (item.offsetWidth - e.offsetX) + 'px; ' +
+                                   'top: ' +  (e.offsetY + verticalOffset) + 'px; }';
+                  }
+                 
+                  
+                  document.styleSheets[0].insertRule(newRule, countCssRules);
+                });
+              });
+            })('.card', 10, 5);
+
+    </script>
+<!-- END: ward_room_information.html -->

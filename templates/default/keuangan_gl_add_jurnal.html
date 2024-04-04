@@ -1,0 +1,110 @@
+<!-- start keuangan_gl_add_jurnal -->
+<script language="javascript">
+function tesbal(frm)
+{
+  var n1,n2;
+  with (Math)
+  {
+    n1 = parseFloat(frm.credit.value);
+    n2 = parseFloat(frm.debit.value);
+  }
+  if (n1 == n2)
+  {
+    alert('fill only one of CR or DR');
+    return false;
+  }
+  if ((n1 != 0) && (n2 != 0))
+  {
+    alert('fill only one of CR or DR');
+    return false;
+  }
+  return true;
+}
+function cek_tam(){
+	if (confirm('{POST} ?'))
+	{ 
+		if (!checkBlank(frmi.description))return false;
+		if (frmi.bal.value != '0'){alert('{NOTBAL}'+frmi.bal.value);return false;}
+		else return true;
+	}
+	else return false;
+}
+</script>
+<form action="?mod=keuangan_gl&cmd=add_jurnal&{SID}" method="POST" enctype="multipart/form-data" name="frmi">
+<font color="#ff0000">{MSG}</font>
+  <table    width="95%">
+    <tr>
+      <td bgcolor="#677E88" colspan="4"><img src="images/icon/tindakan.gif" width="27" height="17" align="absmiddle">
+      <font color="#FFFFFF" size="2">{ADDJURNAL}</font>
+      </td>
+    </tr>
+    <tr>
+      <td  colspan="4">
+        {TGL}: &nbsp;&nbsp;
+        <select name="d" >{D}</select>/
+        <select name="m" >{M}</select>/
+        <select name="y" >{Y}</select>
+      </td>
+    </tr>
+    <tr>
+      <td  colspan="4">
+        {DESC}&nbsp;&nbsp;
+        <input type="text"  name="description" size="40" value="{VDESC}">
+      </td>
+    </tr>
+     <tr>
+      <td  colspan="4">
+        &nbsp;&nbsp;
+      </td>
+    </tr>
+   
+    <tr bgcolor="#BEC4AF">
+      <td width="20%">{ACC}</td>
+      <td align="center">{DEBET}</td>
+      <td align="center">{KREDIT}</td>
+      <td align="center">&nbsp;</td>
+    </tr>
+
+<!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr>
+      <td >{VACCNAME}</td>
+      <td  align="right">{VDEBET}</td>
+      <td  align="right">{VKREDIT}</td>
+      <td ><input type="submit"  name="del[{KK}]" value="remove"></td>
+    </tr>
+<!-- END DYNAMIC BLOCK: row -->
+
+    <tr>
+      <td  align="center">TOTAL</td>
+      <td  align="right"><a name="tdebit">{VTDEBIT}</a></td>
+      <td  align="right"><a name="tkredit">{VTKREDIT}</a></td>
+      <td >&nbsp;</td>
+    </tr>
+
+    <tr>
+      <td  colspan="4" align="center">
+        <input type="hidden" name="bal" value="{BAL}">
+        <input type="submit"  name="doadd" value="{POST}" onClick="return cek_tam();">
+        &nbsp;&nbsp;&nbsp;
+        <input type="button"  value="{BACK}" onClick="window.location.replace('?mod=keuangan_gl&cmd=jurnal&{SID}');">
+      </td>
+    </tr>
+
+    <tr><td colspan="4">&nbsp;</td></tr>
+
+    <tr >
+      <td width="20%">{ACC}</td>
+      <td align="center">{DEBET}</td>
+      <td align="center">{KREDIT}</td>
+      <td align="center">&nbsp;</td>
+    </tr>
+    <tr>
+    <input type="hidden" name="accname" value="{RACCNAME}">
+      <td >{VACC}</td>
+      <td  align="center"><input type="text"  name="debit" size="15" value="0"></td>
+      <td  align="center"><input type="text"  name="credit" size="15" value="0"></td>
+      <td ><input type="submit"  name="doinsert" value="insert" onClick="return tesbal(frmi);"></td>
+    </tr>
+  </table>
+</form>
+<!-- end keuangan_gl_add_jurnal -->

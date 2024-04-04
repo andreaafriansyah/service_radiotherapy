@@ -1,0 +1,70 @@
+<!-- start form_auth --> 
+<script language="JavaScript">
+function go_enter(frm)
+{
+	check_valid();
+	//window.alert('test...aaaaaa');
+	//frm.submit();
+}
+
+//by icep untuk mengecek validasi user n pass
+function check_valid(){
+    var autid = $('#autid').val();
+    var pass  = $('#pass').val();    
+			
+    if(autid==''){
+        alert('{autid_isi}');
+        $('#autid').focus();
+        return false;
+    }
+    if(pass==''){
+        alert('{pass_isi}');
+        $('#pass').focus();
+        return false;
+    }
+    // melempar data ke file penata_rekening.inc.php --> sub_ganti_status_cekpwd
+    $.post('?mod=penata_rekening_frame&cmd=ganti_status_cekpwd',{autid:autid,pass:pass},
+        function(data){		
+            if(data==1){
+                run_submit();
+            }else{
+                alert('{pass_salah}');
+                return false;
+            }
+        }
+    );
+}
+
+function run_submit(){
+    //alert('mau di submit nih coy {id}');
+    window.opener.set_val('{id}','{ROID}');
+    //document.frm.submit();
+    window.close();
+    return false;
+}
+</script>
+<body onLoad="frm.pass.focus();">
+<form name="frm" id="frm" action="{ACTION}" method="post" enctype="multipart/form-data" style="width: 280px;">
+	<table width="100%"    bgcolor="#FFCC66">
+		<tr>
+			<td align="center" style="background-color: {BGCOLOR};"><font color="#FF0000">{ALERTMSG}</font></td>
+		</tr>
+	</table>
+<!--	<p>{ERRMSG}</p>		-->
+	<!-- BEGIN DYNAMIC BLOCK: out -->
+  <table width="100%">
+    <thead> 
+      <th colspan="2" align="center" >{TITLE}</th>
+    </thead>
+    <tr><td width="100px" class="Label">{USER}</td><td>{VUSER}</td></tr>
+    <tr> 
+      <td class="Label">{PASSWD}</td>
+	  <td><input type="password"  name="pass" id="pass" onKeyPress="if(event.keyCode == 13){go_enter(this.form);}" /></td>
+    </tr>
+  </table>
+  <input name="doAuth" type="button"  id="doAuth" value="{LOGIN}" onClick="check_valid();" />&nbsp;
+  <input type="button"  name="doclose" value="{CLOSE}" onClick="window.close();return false;">
+  <!-- END DYNAMIC BLOCK: out -->
+</form>
+</body>
+<!-- end form_auth -->

@@ -1,0 +1,61 @@
+<!-- START setup_cash_book.html -->
+<script language="javascript">
+function check_one_field(f)
+{
+	return true;
+}
+</script>
+
+<div class="general-container">
+
+<form method="POST" action="?mod=petty_cash&cmd=setup_book" class="forms">
+	<header>{TITLE}</header>
+	<div class="padding-10 form-bg">
+		<fieldset class="hlf">
+			<div>
+				<label>{COA}</label>
+				{VSRC_COA}
+			</div>
+		</fieldset>
+		<fieldset class="hlf">
+			<div>
+				<label>{DESCRIPTION}</label>
+				<input type="text"  id="src_des" name="src_des" value="{VSRC_DES}" size="55" />
+			</div>
+		</fieldset>
+	</div>
+	<footer>
+		<div class="left">
+			<input type="button" class="btn btn-default" onclick="location.replace('?mod=petty_cash&cmd=new_book&{MYSDI}')" value="{{Pengajuan Buku Kas}}" />
+		</div>
+	    <input type="submit" class="btn btn-primary" name="Submit" value="{SRC}" onclick="check_one_field(this.form);">
+    </footer>
+</form>  
+
+
+<table width="100%" class="typ1 strp">
+	<thead> 
+	<tr>
+		<th align="center" width="10%">{NO}</th>
+		<th align="center" width="30%">{DESCRIPTION}</th>
+	    <th align="center" width="40%">{COA}</th>
+		<th align="center" width="20%">{FUNGSI}</th>
+	</tr>
+	</thead>
+	<tbody>
+	<!-- BEGIN DYNAMIC BLOCK: row -->
+	<tr valign="top">
+		<td align="center"> &nbsp; {VNO} </td>
+		<td align="left">{VDESCRIPTION}</td>
+	    <td align="left">{VCOA}</td>
+		<td align="center">{VFUNGSI}</td>
+	</tr>
+	<!-- END DYNAMIC BLOCK: row -->
+	</tbody>
+	<tfoot>
+	  	<td colspan="4" class="paging">{PREVNEXT}</td>
+	</tfoot>
+</table>
+
+</div>
+<!-- END setup_cash_book.html -->

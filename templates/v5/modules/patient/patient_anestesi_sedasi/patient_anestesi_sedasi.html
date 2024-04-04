@@ -1,0 +1,916 @@
+<div class="row">
+	<section id="widget-grid">
+    <div class="col-sm-12 margin-bottom-10">
+
+    	<div class="col-xs-12 col-sm-2 no-padding">
+        <div class="side-nav no-padding">
+        	{NAV}
+        </div>
+      </div>
+
+			<div class="col-xs-12 col-sm-10 no-padding" id="contentSOAP">
+
+				{PROFILE_HEADER}
+				
+				{ALERT}
+
+				<div class="row">
+					<div class="col-xs-12 col-sm-12 col-lg12">
+						<div class="well well-clr no-padding txt-color-red">
+
+							<!--<a class="btn btn-lg btn-default pull-right" id="addDocument" rel="tooltip" title="{{Tambah Assesment}}" data-placement="left" data-regpid="{REGPID}">
+								<i class="fa fa-edit"></i>
+							</a>-->
+
+							<div class="hidden" id="DivAddTransferPatients">
+								<a id="ADDTRANSFERPATIENTS" class="btn btn-lg btn-default" data-placement="top" data-original-title="Entry ???" data-toggle="modal" data-target="#entryModal">
+									<i class="fa fa-edit"></i>
+								</a>
+							</div>
+
+							<a class="btn btn-lg btn-default pull-right" style="display: none;" id="addCatper" rel="tooltip" title="{{Tambah Catatan Perawat}}" data-placement="left" data-regpid="{REGPID}">
+								<i class="fa fa-edit"></i>
+							</a>
+
+							<b class="font-lg">{{PRA ANESTESI}}</b><br><small class="text-muted"></small>
+						</div>
+					</div>
+				</div>
+				<div id="LoadingNya" style="display: none;" align="center">
+					<span class="loading-stat-data">
+						<i class="fa fa-refresh fa-spin fa-lg"></i> Loading data...</span>
+				</div>
+				<div class="row" id="listPraAnestesiSedasi">
+					<div class="col-xs-12 col-sm-12 col-lg-12">
+						<div class="well well-clr no-padding">
+							<!-- <ul class="neutral-list font-xs" id="outputPatientNotes"></ul> -->
+							<div class="jarviswidget" id="soap-content">
+								<div class="widget-body">
+									<div class="tab-content no-padding">
+
+										<!-- start pra-anastesi-sedasi.html -->
+										<div class="subwrap">
+											<form class="smart-form" action="" method="GET" name="fpra_anestesi" id="fpra_anestesi">
+												<input class="form-control" type="hidden" myid="check_cara" name="alid" value="{ALID}">
+												<input class="form-control" type="hidden" myid="check_cara" name="pid" value="{PID}">
+												<input class="form-control" type="hidden" myid="check_cara" name="regpid" value="{REGPID}">
+												
+												<section>
+												  <table id="scrolled" class="table table-stripped table-bordered">
+														<tr>
+															<td width="20%">{{Dokter yang merawat}} : </td>
+															<td width="30%">{cbDok}</td>
+															<td width="15%">{{Alergi}}</td>
+															<td width="20%">: 
+																<input type="radio" name="is_alergy" id="is_alergy_t" value="t" myid="check_cara"> {{Ya}}
+																<input type="radio" name="is_alergy" id="is_alergy_f" value="f" myid="check_cara"> {{Tidak}}
+															</td>
+															<td width="15%">{{Jika YA, tempelkan label alergi disini}}</td>
+														</tr>
+													</table>
+												</section>
+												
+												<section>
+													<table id="scrolled" class="table table-stripped table-bordered">
+														<thead>
+														<tr>				
+															<th colspan="4" class="text-center">{{DATA PASIEN}}</th>				
+														</tr>
+														</thead>
+														<tbody>
+														<tr>
+															<td width="20%">Diagnosa</td>
+															<td width="30%">
+																<div class="col col-10">
+																	<label class="input">
+																		<input type="text" name="diagnosa" id="diagnosa" myid="check_cara"></td>					
+																	</label>
+																</div>
+															<td width="25%">
+																<div class="row">
+
+																	<div class="col col-6">
+																		Berat Badan	
+																	</div>
+
+																	<div class="col col-4">
+																		<label class="input">
+																			<input type="text" name="berat_badan" id="berat_badan" myid="check_cara"> 
+																		</label>
+																	</div>
+																	<i></i>kg
+																</div>
+															</td>
+															<td width="25%">Anamnesa dari :</td>
+														</tr>
+														<tr>
+															<td>Jenis Operasi</td>
+															<td>
+																<div class="col col-10">
+																	<label class="input">
+																		<input type="text" name="jenis_operasi" id="jenis_operasi" myid="check_cara">
+																	</label>
+																</div>
+															</td>
+															<td width="25%">
+																<div class="row">
+
+																	<div class="col col-6">
+																		Tinggi Badan	
+																	</div>
+
+																	<div class="col col-4">
+																		<label class="input">
+																			<input type="text" name="tinggi_badan" id="tinggi_badan" myid="check_cara"> 
+																		</label>
+																	</div>
+																	<i></i>cm
+																</div>
+															</td>
+															<td width="25%">
+																<div class="row">
+																	<div class="col col-3">
+																		<label class="radio">
+																			<input type="radio" name="anamnesa_dari" id="anamnesa_dari_pasien" value="Pasien" myid="check_cara">
+																			<i></i>{{Pasien}}
+																		</label>
+																	</div>							
+
+																	<div class="col col-3">
+																		<label class="radio">
+																			<input type="radio" name="anamnesa_dari" id="anamnesa_dari_keluarga" value="Keluarga" myid="check_cara">
+																			<i></i>{{Keluarga}}
+																		</label>
+																	</div>							
+																</div>
+															</td>
+														</tr>
+														<tr>
+															<td colspan="2">
+																<div class="row">
+																	<div class="col col-5">
+																		{{Rawat}}
+																	</div>
+
+																	<div class="col col-3">
+																		<label class="radio">
+																			<input type="radio" name="rawat" id="rawat_f" value="f" myid="check_cara">
+																			<i></i>{{Tidak}}
+																		</label>
+																	</div>
+
+																	<div class="col col-3">
+																		<label class="radio">
+																			<input type="radio" name="rawat" id="rawat_t" value="t" myid="check_cara">
+																			<i></i>{{Ya}}
+																		</label>
+																	</div>
+																</div>
+															</td>
+															<td>
+																<div class="row">
+																	<div class="col col-6">
+																		{{BSA}}
+																	</div>
+
+																	<div class="col col-4">
+																		<label class="input">
+																			<input type="text" name="bsa" id="bsa" myid="check_cara">
+																		</label>								
+																	</div>							
+																	<i></i>m<sup>2</sup>
+																</div>
+															</td>
+															<td>
+																<div class="row">
+																	<div class="col col-6">
+																		<label class="radio">
+																			<input type="radio" name="anamnesa_dari" id="anamnesa_dari_lain" value="Lain-lain" myid="check_cara"> 		
+																			<i></i>{{Lain-lain}}							
+																		</label>
+																	</div>
+																</div>
+															</td>
+														</tr>
+														</tbody>				
+													</table>
+												</section>
+												
+												<section>
+													<table id="scrolled" class="table table-stripped table-bordered">
+														<thead>
+														<tr>				
+															<th colspan="4" class="text-center">{{KEADAAN UMUM}}</th>				
+														</tr>
+														</thead>
+														<tbody>
+														<tr>
+															<td colspan="2" width="50%">{{Riwayat Penyakit yang pernah diderita}} :</td>
+															<td colspan="2" width="50%">{{Kebiasaan merokok}} :</td>
+														</tr>
+														<tr>
+															<td><input type="radio" name="riwayat_penyakit" id="riwayat_penyakit_tidak" value="Tidak" myid="check_cara"> Tidak</td>
+															<td><input type="radio" name="riwayat_penyakit" id="riwayat_penyakit_ada" value="Ada" myid="check_cara"> Ada</td>
+															<td width="20%"><input type="radio" name="kebiasaan_merokok" id="kebiasaan_merokok_tidak" value="Tidak" myid="check_cara"> Tidak</td>
+															<td><input type="radio" name="kebiasaan_merokok" id="kebiasaan_merokok_ya" value="Ya"> Ya, sebanyak : <input type="text" name="keterangan_kebiasaan_merokok" id="keterangan_kebiasaan_merokok" myid="check_cara"></td>
+														</tr>
+														<tr>
+															<td colspan="2">{{Obat-obatan yang sedang dikonsumsi}} :</td>
+															<td colspan="2">{{Kebiasaan minum alkohol}} :</td>
+														</tr>
+														<tr>
+															<td><input type="radio" name="obat_yang_dikonsumsi" id="obat_yang_dikonsumsi_tidak" value="Tidak" myid="check_cara"> Tidak</td>
+															<td><input type="radio" name="obat_yang_dikonsumsi" id="obat_yang_dikonsumsi_ada" value="Ada" myid="check_cara"> Ada</td>
+															<td><input type="radio" name="kebiasaan_minum_alkohol" id="kebiasaan_minum_alkohol_tidak" value="Tidak" myid="check_cara"> Tidak</td>
+															<td><input type="radio" name="kebiasaan_minum_alkohol" id="kebiasaan_minum_alkohol_ya" value="Ya" myid="check_cara"> Ya, sebanyak : <input type="text" name="keterangan_kebiasaan_minum_alkohol" id="keterangan_kebiasaan_minum_alkohol" myid="check_cara"></td>
+														</tr>
+														</tbody>				
+													</table>
+												</section>
+
+												<section>
+													<table id="scrolled" class="table table-stripped table-bordered">
+													<tr>
+														<td width="50%">
+															<table id="scrolled" class="table table-stripped table-bordered">
+																<thead>
+																	<tr>
+																		<th class="text-center">{{PEMERIKSAAN FISIK}}</th>
+																	</tr>
+																</thead>
+																<tbody>
+																	<tr>
+																		<td>
+																			<section>
+																				<div class="row">
+																					<div class="col col-3">
+																						{{Jalan nafas}}
+																					</div>																						
+																					<div class="col col-3">							
+																						<label class="radio">
+																							<input type="radio" name="jalan_nafas" id="jalan_nafas_normal" value="Normal" myid="check_cara"> 		
+																							<i></i>Normal
+																						</label>
+																					</div>
+																					<div class="col col-3">							
+																						<label class="radio">
+																							<input type="radio" name="jalan_nafas" id="jalan_nafas_buka_mulut" value="Buka Mulut" myid="check_cara"> 		
+																							<i></i>Buka mulut > 2 jam<br>
+																							Jarak Thyromental > 3 jari<br>
+																							Pergerakan leher maksimal<br>
+																							Mallampati I, II, III, IV
+																						</label>
+																					</div>
+																					<div class="col col-3">							
+																						<label class="radio">
+																							<input type="radio" name="jalan_nafas" id="jalan_nafas_abnormal" value="Abnormal" myid="check_cara"> 		
+																							<i></i>Abnormal
+																						</label>
+																					</div>
+																				</div>					
+																			</section>
+
+																			<section>
+																				<div class="row">
+																					<div class="col col-3">
+																						{{Paru-paru}}
+																					</div>																						
+																					<div class="col col-6">							
+																						<label class="input">
+																							<input type="text" name="paru_paru" id="paru_paru" myid="check_cara"> 		
+																						</label>
+																					</div>
+																				</div>					
+																			</section>
+
+																			<section>
+																				<div class="row">
+																					<div class="col col-3">
+																						{{CVS}}
+																					</div>																						
+																					<div class="col col-6">							
+																						<label class="input">
+																							<input type="text" name="cvs" id="cvs" myid="check_cara"> 		
+																						</label>
+																					</div>
+																				</div>					
+																			</section>
+
+																			<section>
+																				<div class="row">
+																					<div class="col col-3">
+																						{{neuro}}
+																					</div>																						
+																					<div class="col col-6">							
+																						<label class="input">
+																							<input type="text" name="neuro" id="neuro" myid="check_cara"> 		
+																						</label>
+																					</div>
+																				</div>					
+																			</section>
+
+																			<section>
+																				<div class="row">
+																					<div class="col col-3">
+																						{{Lain-lain}}
+																					</div>																						
+																					<div class="col col-6">							
+																						<label class="input">
+																							<input type="text" name="fisik_lain_lain" id="fisik_lain_lain" myid="check_cara"> 		
+																						</label>
+																					</div>
+																				</div>					
+																			</section>
+
+																			<section>
+																				<div class="row">
+																					<div class="col col-3">
+																						{{Pernafasan}}
+																					</div>																						
+																					<div class="col col-2">							
+																						<label class="input">													
+																							<input type="text" name="pernafasan" id="pernafasan" myid="check_cara"> 															
+																						</label>
+																						<div class="note">X / menit</div>
+																					</div>
+
+																					<div class="col col-1">
+																						{{TD}}
+																					</div>																						
+																					<div class="col col-2">							
+																						<label class="input">													
+																							<input type="text" name="td_1" id="td_1" myid="check_cara"> 
+																						</label>
+																					</div>
+																					<i></i>mm Hg
+																					<div class="col col-1">
+																						/
+																					</div>	
+																					<div class="col col-2">
+																						<label class="input">													
+																							<input type="text" name="td_2" id="td_2" myid="check_cara"> 															
+																						</label>												
+																					</div>
+																				</div>					
+																			</section>
+
+																			<section>
+																				<div class="row">
+																					<div class="col col-3">
+																						{{Nadi}}
+																					</div>																						
+																					<div class="col col-2">							
+																						<label class="input">													
+																							<input type="text" name="nadi" id="nadi" myid="check_cara"> 															
+																						</label>
+																						<div class="note">X / menit</div>
+																					</div>
+
+																					<div class="col col-1">
+																						{{Suhu}}
+																					</div>																						
+																					<div class="col col-2">							
+																						<label class="input">													
+																							<input type="text" name="suhu" id="suhu" myid="check_cara"> 
+																						</label>
+																					</div>
+																					<i></i><span>&#8451;</span>
+																				</div>					
+																			</section>
+
+																		</td>
+																	</tr>
+																</tbody>
+															</table>
+														</td>
+														<td>
+															<section>
+																<div class="row">
+																	<div class="col col-3">
+																		{{Puasa}}
+																	</div>
+																	<div class="col col-1">:</div>
+																	<div class="col col-2">
+																		{{mulai jam}}
+																	</div>						
+																	<div class="col col-6">							
+																		<label class="input">
+																			<input type="text" name="puasa_mulai_jam" id="puasa_mulai_jam" myid="check_cara"> 		
+																		</label>
+																	</div>
+																</div>					
+															</section>
+
+															<section>
+																<div class="row">
+																	<div class="col col-3">
+																		{{Premedikasi}}
+																	</div>
+																	<div class="col col-1">:</div>
+																	<div class="col col-8">							
+																		<label class="input">
+																			<input type="text" name="premedikasi" id="premedikasi" myid="check_cara"> 		
+																		</label>
+																	</div>
+																</div>					
+															</section>
+
+															<section>
+																<div class="row">
+																	<div class="col col-3">
+																		{{X-ray}}
+																	</div>
+																	<div class="col col-1">:</div>
+																	<div class="col col-8">							
+																		<label class="input">
+																			<input type="text" name="xray" id="xray" myid="check_cara"> 		
+																		</label>
+																	</div>
+																</div>					
+															</section>
+
+															<section>
+																<div class="row">
+																	<div class="col col-3">
+																		{{Lab Khusus}}
+																	</div>
+																	<div class="col col-1">:</div>
+																	<div class="col col-8">							
+																		<label class="input">
+																			<input type="text" name="lab_khusus" id="lab_khusus" myid="check_cara"> 		
+																		</label>
+																	</div>
+																</div>					
+															</section>
+
+															<section>
+																<div class="row">
+																	<div class="col col-3">
+																		{{EKG}}
+																	</div>
+																	<div class="col col-1">:</div>
+																	<div class="col col-8">							
+																		<label class="input">
+																			<input type="text" name="ekg" id="ekg" myid="check_cara"> 		
+																		</label>
+																	</div>
+																</div>					
+															</section>
+
+															<section>
+																<div class="row">
+																	<div class="col col-3">
+																		{{Lain-lain}}
+																	</div>
+																	<div class="col col-1">:</div>
+																	<div class="col col-8">							
+																		<label class="input">
+																			<input type="text" name="lain_lain" id="lain_lain" myid="check_cara"> 		
+																		</label>
+																	</div>
+																</div>					
+															</section>
+														</td>
+													</tr>			
+													</table>
+												</section>
+
+												<section>
+													<table id="scrolled" class="table table-stripped table-bordered">
+													<tr>
+														<td width="50%">
+															<section>
+																<div class="row">
+																	<div class="col col-8">
+																		<strong>{{Kesimpulan Assesment Pra Anestesi & Sedasi}}</strong>
+																	</div>
+																</div>
+															</section>
+															<section>
+																<div class="row">
+																	<div class="col col-4">
+																		{{Status ASA}}
+																	</div>
+																	<div class="col col-1">
+																		1
+																	</div>
+																	<div class="col col-1">
+																		2
+																	</div>
+																	<div class="col col-1">
+																		3
+																	</div>
+																	<div class="col col-1">
+																		4
+																	</div>
+																	<div class="col col-1">
+																		5
+																	</div>
+																	<div class="col col-1">
+																		6
+																	</div>
+																	<div class="col col-1">
+																		E
+																	</div>
+																</div>
+															</section>
+															<section>
+																<div class="row">
+																	<div class="col col-4">
+																		{{Penyulit}}
+																	</div>
+																	<div class="col col-6">
+																		<label class="textarea">
+																			<textarea name="penyulit" id="penyulit" myid="check_cara"></textarea>
+																		</label>
+																	</div>							
+																</div>
+															</section>
+														</td>
+														<td>
+															<section>
+																<div class="row">
+																	<div class="col col-10">
+																		<strong>{{ASA CLASSIFICATION}}</strong>
+																	</div>
+																</div>
+															</section>
+															<section>
+																<div class="row">
+																	<div class="col col-10">							
+																		<label class="checkbox">
+																			<input type="checkbox" name="asa[]" id="asa1" value="asa1" myid="check_cara"> 		
+																			<i></i>ASA 1 {{Pasien normal yang sehat}}
+																		</label>
+																	</div>
+																</div>
+															</section>
+															<section>
+																<div class="row">
+																	<div class="col col-10">							
+																		<label class="checkbox">
+																			<input type="checkbox" name="asa[]" id="asa2" value="asa2" myid="check_cara"> 		
+																			<i></i>ASA 2 {{Pasien dengan penyakit sistemik ringan}}
+																		</label>
+																	</div>
+																</div>
+															</section>
+															<section>
+																<div class="row">
+																	<div class="col col-10">							
+																		<label class="checkbox">
+																			<input type="checkbox" name="asa[]" id="asa3" value="asa3" myid="check_cara"> 		
+																			<i></i>ASA 3 {{Pasien dengan penyakit sistemik berat}}
+																		</label>
+																	</div>
+																</div>
+															</section>
+															<section>
+																<div class="row">
+																	<div class="col col-10">							
+																		<label class="checkbox">
+																			<input type="checkbox" name="asa[]" id="asa4" value="asa4" myid="check_cara"> 		
+																			<i></i>ASA 4 {{Pasien dengan penyakit sistemik berat yang mengancam nyawa}}
+																		</label>
+																	</div>
+																</div>
+															</section>
+															<section>
+																<div class="row">
+																	<div class="col col-12">							
+																		<label class="checkbox">
+																			<input type="checkbox" name="asa[]" id="asa5" value="asa5" myid="check_cara"> 		
+																			<i></i>ASA 5 {{Pasien yang tidak diharapkan dapat hidup/bertahan dalam 24 jam dengan/tanpa operasi}}
+																		</label>
+																	</div>
+																</div>
+															</section>
+															<section>
+																<div class="row">
+																	<div class="col col-10">							
+																		<label class="checkbox">
+																			<input type="checkbox" name="asa[]" id="asa6" value="asa6" myid="check_cara"> 		
+																			<i></i>ASA 6 {{Pasien mati otak yang organ tubuhnya dapat diambil untuk donor}}
+																		</label>
+																	</div>
+																</div>
+															</section>
+															<section>
+																<div class="row">
+																	<div class="col col-10">							
+																		<label class="checkbox">
+																			<input type="checkbox" name="asa[]" id="asae" value="asae" myid="check_cara"> 		
+																			<i></i>ASA E {{Tindakan operasi emergency}}
+																		</label>
+																	</div>
+																</div>
+															</section>
+														</td>
+													</tr>
+												</table>
+												</section>
+
+												<section>
+													<table id="scrolled" class="table table-stripped table-bordered">
+														<tr>
+															<td>
+																<section>
+																	<div class="row">
+																		<div class="col col-10">
+																			<strong>{{Rencana teknik anestesi & sedasi}}</strong>
+																		</div>
+																	</div>
+																</section>
+																<section>
+																	<div class="row">
+																		<div class="col col-10">
+																			<label class="checkbox">
+																				<input type="checkbox" name="teknis_anestesi[]" id="teknis_anestesi_sedasi" value="Sedasi" myid="check_cara"> 		
+																				<i></i>{{Sedasi}}
+																			</label>
+																		</div>
+																	</div>
+																</section>
+																<section>
+																	<div class="row">
+																		<div class="col col-2">
+																			<label class="checkbox">
+																				<input type="checkbox" name="teknis_anestesi[]" id="teknis_anestesi_ga" value="GA" myid="check_cara"> 		
+																				<i></i>{{GA}} :
+																			</label>
+																		</div>
+																		<div class="col col-2">
+																			<label class="checkbox">
+																				<input type="checkbox" name="teknis_anestesi_ga[]" id="teknis_anestesi_ga_tiva" value="TIVA" myid="check_cara"> 		
+																				<i></i>{{TIVA}}
+																			</label>
+																		</div>
+																		<div class="col col-2">
+																			<label class="checkbox">
+																				<input type="checkbox" name="teknis_anestesi_ga[]" id="teknis_anestesi_ga_lma" value="LMA" myid="check_cara"> 		
+																				<i></i>{{LMA}}
+																			</label>
+																		</div>
+																		<div class="col col-2">
+																			<label class="checkbox">
+																				<input type="checkbox" name="teknis_anestesi_ga[]" id="teknis_anestesi_ga_otk" value="OTK" myid="check_cara"> 		
+																				<i></i>{{OTK}}
+																			</label>
+																		</div>
+																		<div class="col col-2">
+																			<label class="checkbox">
+																				<input type="checkbox" name="teknis_anestesi_ga[]" id="teknis_anestesi_ga_otk_dl" value="OTK DL" myid="check_cara"> 		
+																				<i></i>{{OTK DL}}
+																			</label>
+																		</div>
+																	</div>
+																</section>
+																<section>
+																	<div class="row">
+																		<div class="col col-2">
+																			<label class="checkbox">
+																				<input type="checkbox" name="teknis_anestesi[]" id="teknis_anestesi_regional" value="Regional" myid="check_cara"> 		
+																				<i></i>{{Regional}} :
+																			</label>
+																		</div>
+																		<div class="col col-2">
+																			<label class="checkbox">
+																				<input type="checkbox" name="teknis_anestesi_regional[]" id="teknis_anestesi_regional_spinal" value="Spinal" myid="check_cara"> 		
+																				<i></i>{{Spinal}}
+																			</label>
+																		</div>
+																		<div class="col col-2">
+																			<label class="checkbox">
+																				<input type="checkbox" name="teknis_anestesi_regional[]" id="teknis_anestesi_regional_epidural" value="Epidural" myid="check_cara"> 		
+																				<i></i>{{Epidural}}
+																			</label>
+																		</div>
+																		<div class="col col-2">
+																			<label class="checkbox">
+																				<input type="checkbox" name="teknis_anestesi_regional[]" id="teknis_anestesi_regional_lain" value="Lain-lain" myid="check_cara"> 		
+																				<i></i>{{Lain-lain}}
+																			</label>
+																		</div>
+																	</div>
+																</section>
+																<section>
+																	<div class="row">
+																		<div class="col col-2">
+																			<label class="checkbox">
+																				<input type="checkbox" name="teknis_anestesi[]" id="teknis_anestesi_blok_peripher" value="Blok Peripher" myid="check_cara"> 		
+																				<i></i>{{Blok Peripher}} :
+																			</label>
+																		</div>
+																		<div class="col col-2">
+																			<label class="checkbox">
+																				<input type="checkbox" name="teknis_anestesi_blok_peripher[]" id="teknis_anestesi_blok_peripher_kaudal" value="Kaudal" myid="check_cara"> 		
+																				<i></i>{{Kaudal}}
+																			</label>
+																		</div>
+																		<div class="col col-2">
+																			<label class="checkbox">
+																				<input type="checkbox" name="teknis_anestesi_blok_peripher[]" id="teknis_anestesi_blok_peripher_brachial" value="Brachial" myid="check_cara"> 		
+																				<i></i>{{Brachial}}
+																			</label>
+																		</div>
+																		<div class="col col-2">
+																			<label class="checkbox">
+																				<input type="checkbox" name="teknis_anestesi_blok_peripher[]" id="teknis_anestesi_blok_peripher_supra_clavicula" value="Clavicula" myid="check_cara"> 		
+																				<i></i>{{Clavicula}}
+																			</label>
+																		</div>
+																		<div class="col col-2">
+																			<label class="checkbox">
+																				<input type="checkbox" name="teknis_anestesi_blok_peripher[]" id="teknis_anestesi_blok_peripher_supra_lain" value="Lain-lain" myid="check_cara"> 		
+																				<i></i>{{Lain-lain}}
+																			</label>
+																		</div>
+																	</div>
+																</section>
+															</td>
+														</tr>
+													</table>
+												</section>
+
+												<section>
+													<table id="scrolled" class="table table-stripped table-bordered">
+														<thead>
+															<tr>
+																<th width="50%" class="text-center">{{ASSESMEN PRA INDUKSI}}</th>
+																<th class="text-center">{{INDUKSI}}</th>
+															</tr>
+														</thead>
+														<tbody>
+															<tr>
+																<td>
+
+																	<table id="scrolled" class="table table-stripped table-bordered">
+																		<tr>
+																			<td width="10%">{{TD}}</td>
+																			<td>
+																				<input style="width: 25%;" type="text" name="td1" id="td1" myid="check_cara"> 
+																				/		
+																				<input style="width: 25%;" type="text" name="td2" id="td2" myid="check_cara"> 		
+																				<i></i>mmHg
+																			</td>
+																			<td width="10%">{{Pernafasan}}</td>
+																			<td>
+																				<input style="width: 40%;" type="text" name="pernafasan" id="pernafasan" myid="check_cara">
+																				<i></i>{{X / menit}}
+																			</td>
+																		</tr>
+																		<tr>
+																			<td>{{Nadi}}</td>
+																			<td>
+																				<div class="row">
+																					<div class="col col-4">
+																						<label class="input">
+																							<input type="text" name="nadi" id="nadi" myid="check_cara">
+																						</label>
+																					</div>													
+																					<i></i>{{X / menit}}
+																				</div>
+																			</td>
+																			<td>SpO2</td>
+																			<td>
+																				<div class="row">
+																					<div class="col col-6">
+																						<label class="input">
+																							<input type="text" name="spo2" id="spo2" myid="check_cara">
+																						</label>
+																					</div>													
+																					<i></i>%
+																				</div>
+																			</td>
+																		</tr>
+																		<tr>
+																			<td colspan="2">{{Masalah saat evaluasi pra induksi}}</td>
+																		</tr>
+																		<tr>
+																			<td colspan="2">							
+																				<div class="col col-4">			
+																					<input type="radio" name="evaluasi_pra_induksi" id="evaluasi_pra_induksi_tidak" value="Tidak" myid="check_cara"> {{Tidak}}
+																				</div>
+																				<div class="col col-4">
+																					<input type="radio" name="evaluasi_pra_induksi" id="evaluasi_pra_induksi_ada" value="Ada" myid="check_cara"> {{Ada}}										
+																				</div>
+																			</td>										
+																		</tr>
+																		<tr>
+																			<td colspan="2">{{Perubahan rencana teknik anestesi}}</td>
+																		</tr>
+																		<tr>
+																			<td colspan="2">							
+																				<div class="col col-4">			
+																					<input type="radio" name="perubahan_rencana_teknis_induksi" id="perubahan_rencana_teknis_induksi_tidak" value="Tidak" myid="check_cara"> {{Tidak}}
+																				</div>
+																				<div class="col col-4">
+																					<input type="radio" name="perubahan_rencana_teknis_induksi" id="perubahan_rencana_teknis_induksi_ada" value="Ada" myid="check_cara"> {{Ada}}
+																				</div>
+																			</td>										
+																		</tr>
+																	</table>
+																</td>
+																<td>
+																	<section>
+																		<div class="row">
+																			<div class="col col-12">
+																				<strong>{{Keadaan saat tiba di kamar operasi}}</strong>
+																			</div>
+																		</div>
+																	</section>
+																	<section>
+																		<div class="row">
+																			<div class="col col-12">
+																				<label class="checkbox">
+																					<input type="checkbox" name="keadaan_dikamar_operasi" id="keadaan_dikamar_operasi_tidur" value="Tidur" myid="check_cara"> 
+																					<i></i>{{Tidur}}
+																				</label>										
+																			</div>
+																		</div>
+																	</section>
+																	<section>
+																		<div class="row">
+																			<div class="col col-12">
+																				<label class="checkbox">
+																					<input type="checkbox" name="keadaan_dikamar_operasi" id="keadaan_dikamar_operasi_menangis" value="Menangis" myid="check_cara"> 
+																					<i></i>{{Menangis}}
+																				</label>										
+																			</div>
+																		</div>
+																	</section>
+																	<section>
+																		<div class="row">
+																			<div class="col col-12">
+																				<label class="checkbox">
+																					<input type="checkbox" name="keadaan_dikamar_operasi" id="keadaan_dikamar_operasi_sadar" value="Sadar" myid="check_cara"> 
+																					<i></i>{{Sadar}}
+																				</label>
+																			</div>
+																		</div>
+																	</section>
+																	<section>
+																		<div class="row">
+																			<div class="col col-12">
+																				<label class="checkbox">
+																					<input type="checkbox" name="keadaan_dikamar_operasi" id="keadaan_dikamar_operasi_tidak_sadar" value="Tidak Sadar" myid="check_cara"> 
+																					<i></i>{{Tidak Sadar}}
+																				</label>
+																			</div>
+																		</div>
+																	</section>
+																	<section>
+																		<div class="row">
+																			<div class="col col-12">
+																				<label class="checkbox">
+																					<input type="checkbox" name="keadaan_dikamar_operasi" id="keadaan_dikamar_operasi_intubasi" value="Intubasi" myid="check_cara"> 
+																					<i></i>{{Intubasi}}
+																				</label>
+																			</div>
+																		</div>
+																	</section>
+																	<section>
+																		<div class="row">
+																			<div class="col col-12">
+																				<label class="checkbox">
+																					<input type="checkbox" name="keadaan_dikamar_operasi" id="keadaan_dikamar_operasi_tracheostomy" value="Tracheostomy" myid="check_cara"> 
+																					<i></i>{{Sudah terpasang tracheostomy}}
+																				</label>
+																			</div>
+																		</div>	
+																	</section>
+																</td>
+															</tr>																	
+														</tbody>
+													</table>
+												</section>
+										  </form>
+										</div>
+										<footer>
+		                	<a href="javascript:void(0);" class="btn btn-primary" id="btnSimpan">{{Simpan}}</a>
+		                	<a href="javascript:void(0);" class="btn btn-default" id="btnBack">{{Kembali}}</a>
+		                </footer>
+										<!-- end pra-anastesi-sedasi.html -->
+
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+
+		</div>
+	</section>
+</div>
+
+<div class="modal fade" id="myModal" tabindex="-1" role="dialog" aria-labelledby="myModal" aria-hidden="true">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content padding-15">
+            <div class="modal-body"></div>
+        </div>
+    </div>
+</div>
+
+<!-- LOAD JS FILE -->
+<script src="{RELPATH}/modules/patient/patient_anestesi_sedasi/patient_anestesi_sedasi.js"></script>

@@ -1,0 +1,129 @@
+<!-- B:laporan_sep.html -->
+<script type="text/javascript">
+	function do_preview () {
+		var VURL = "printnew.php?mod=report_traffic_patient_ctrl&cmd=laporan_sep&is_print=t";
+		VURL += "&tgl1="+frm_src.tgl1.value;
+		VURL += "&tgl2="+frm_src.tgl2.value;
+		VURL += "&no_sep="+frm_src.no_sep.value;
+		VURL += "&no_reg="+frm_src.no_reg.value;
+		VURL += "&pid="+frm_src.pid.value;
+		VURL += "&pasien="+frm_src.pasien.value;
+		VURL += "&status_sep="+frm_src.status_sep.value;
+		VURL += "&tipe_sep="+frm_src.tipe_sep.value;
+		VURL += "&{SID}";
+		
+		popFullScreen2(VURL);
+	}
+</script>
+
+
+<div class="general-container">
+		
+	<form name="frm_src" id="frm_src" action="?" method="GET" class="forms">
+		<header>{TITLE}</header>
+		<input type="hidden" name="mod" id="mod" value="verifikasi_bpjs_new">
+		<input type="hidden" name="cmd" id="cmd" value="laporan_sep">
+		<div class="padding-10 form-bg">
+			<fieldset class="fth">
+				<div>
+					<label class="float-fix">Tgl. SEP</label>
+					<input type="text" class="float" style="width: 30%" name="tgl1" id="tgl1" value="{TGL1}" readonly="readonly" maxlength="10" size="13">
+					<span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+					<span class="float text append" style="border-right: none;"> - </span>
+					<input type="text" class="float" style="width: 30%" name="tgl2" id="tgl2" value="{TGL2}" readonly="readonly" maxlength="10" size="13">
+					<span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl2', 'dd-mm-y')"></span>
+				</div>
+			</fieldset>
+			<fieldset class="fth">
+				<div>
+					<label>Nama Pasien</label>
+					<input type="text" name="pasien" id="pasien" value="{PASIEN}" size="30">
+				</div>
+			</fieldset>
+			<fieldset class="fth">
+				<div>
+					<label>No. Reg</label>
+					<input type="text" name="no_reg" id="no_reg" value="{NO_REG}" size="10">
+				</div>
+			</fieldset>
+			<fieldset class="fth">
+				<div>
+					<label>No. RM</label>
+					<input type="text" name="pid" id="pid" value="{PID}" size="10">
+				</div>
+			</fieldset>
+<div style= "clear:both"> </div>			
+			<fieldset class="fth">
+				<div>
+				&nbsp;
+				</div>
+			</fieldset>
+			<fieldset class="fth">
+				<div>
+					<label>Tipe SEP</label>
+					{CB_TIPE}
+				</div>
+			</fieldset>
+			<fieldset class="fth">
+				<div>
+					<label>Status SEP</label>
+					{CB_STATUS}
+				</div>
+			</fieldset>
+			<fieldset class="fth">
+				<div>
+					<label>No. SEP</label>
+					<input type="text" name="no_sep" id="no_sep" value="{NO_SEP}" >
+				</div>
+			</fieldset>
+		</div>
+		<footer>
+			<div class="left">
+			</div>
+				<input type="submit" class="btn btn-primary" name="btn_submit" id="btn_submit" value="Tampil">
+				<input type="button" class="btn btn-default" name="btn_preview" id="btn_preview" value="Print Preview" onClick="do_preview();" style="display:none;">
+		</footer>
+	</form>
+
+	<table width="100%" class="typ1 strp">
+		<thead>
+			<tr>
+				<th width="3%">No.</th>
+				<th width="6%">No.RM</th>
+				<th>Nama Pasien</th>
+				<th width="8%">No. Kartu</th>
+				<th width="7%">No. Registrasi</th>
+				<th width="7%">Tgl. SEP</th>
+				<th width="13%">Status SEP</th>
+				<th width="13%">No. SEP</th>
+				<th width="8%">Tipe SEP</th>
+				<th>Petugas</th>
+				<th>Fungsi</th>
+			</tr>
+		</thead>
+		<tbody>
+		<!-- BEGIN DYNAMIC BLOCK: row -->
+		<tr>
+			<td>{VNO}</td>
+			<td align="center">{VRM}</td>
+			<td>{VPASIEN}</td>
+			<td align="center">{VNO_KARTU}</td>
+			<td align="center">{VNOREG}</td>
+			<td align="center">{VTGL_SEP}</td>
+			<td>{VSTATUS_SEP}</td>
+			<td align="center">{VNO_SEP}</td>
+			<td align="center">{VTIPE_SEP}</td>
+			<td>{VUSER}</td>
+			<td>{VFUNGSI}</td>
+		</tr>
+		<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+		<tfoot>
+			<tr>
+				<td colspan="11" class="paging">{PREVNEXT}</td>
+			</tr>
+		</tfoot>
+	</table>
+</div>
+
+<!-- E:laporan_sep.html -->

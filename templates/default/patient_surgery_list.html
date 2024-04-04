@@ -1,0 +1,56 @@
+<!-- start patient_surgery_list.html -->
+<h1>{TITLE}</h1>
+<form>
+<table width="100%">
+  <tr> 
+    <td width="11%" class="label">
+        {NO_RM}
+    </td>
+    <td width="89%" class="label">
+        {NAME_PATIENT}
+    </td>
+  </tr>
+  <tr> 
+    <td width="11%">
+        <div class="dname">{VNO_RM}</div>
+    </td>
+    <td width="89%">
+        <div class="dname">{VNAME_PATIENT}</div>
+    </td>
+  </tr>
+</table>
+</form>
+
+<div class="listing">
+<table width="100%">
+  <tr> 
+    <th align="center" width="144" >{NO_REG}</th>
+    <th align="center" width="180" >{ORDER_DATE}</th>
+    <th align="center" width="22%" >{DR_OPERATOR}</th>
+    <th align="center" >{DIAGNOSA}</th>
+    <th align="center" colspan="2" width="22%" >{HASIL}</th>
+  </tr>
+  <tr> 
+    <td height="1" colspan="6" align="left"></td>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr bgcolor="{VCOL}"> 
+    <td align="center">{VNO_REG}</td>
+    <td align="center">{VORDER_DATE}</td>
+    <td align="center">{VDR_OPERATOR}</td>
+    <td>{VDIAGNOSA}</td>
+    <td colspan="2">{VFUNGSI}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  <tr> 
+    <td align="center" colspan="6">{KET}</td>
+  </tr>
+  <tfoot>
+  <tr valign="middle"> 
+    <td colspan="6" align="center">{PREVNEXT}</td>
+  </tr>
+  </tfoot>
+</table>
+<input type="button" name="close" value="{TUTUP}"  onClick="window.close();">
+</div>
+<!-- end patient_surgery_list.html -->

@@ -1,0 +1,108 @@
+<!-- begin panel_resep_kacamata.html -->
+<style>
+
+
+#wrapper{positon:relative;}
+#bk,#canvas_soap{position:absolute;cursor:pointer;}
+input[type=text] { text-align: center; width: 100%; }
+</style>
+<script type="text/javascript">
+$(document).ready(function(){
+  $('#btn_cari').click(function(){
+      var tgl1 = $('#tgl1').val();
+      var tgl2 = $('#tgl2').val();
+      var doctor_id = $('#doctor_id').val();
+			window.location.replace('?mod=optik&cmd=optik_controllpanel&tgl1='+tgl1+'&tgl2='+tgl2+'&doctor_id='+doctor_id);
+			//$("#content",window.parent.document).attr("src",'index.php?mod=optik&cmd=optik_controllpanel&tgl1='+tgl1+'&tgl2='+tgl2);
+  });
+
+  $('.list_resep').each(function(index,value){
+      console.log(index);
+      $('#resep_'+index).click(function(){
+          var  no_resep = $('#resep_'+index).attr('data-resep_no');
+          var  resep = $('#resep_'+index).attr('data-resep');
+          console.log(no_resep+''+resep);
+             $.ajax({
+                 url : "index.php?mod=optik&cmd=receipt_taken",
+                 type: "POST",
+                 async:false,
+                 data : {
+                   no_resep:no_resep,
+                   rkid:resep,
+                 },
+                 dataType: "json",
+                 success: function(data)
+                 {
+										//data - response from server
+										console.log(data);
+                    alert(data.message);
+                    var tgl1 = $('#tgl1').val();
+                    var tgl2 = $('#tgl2').val();
+										window.location.replace('?mod=optik&cmd=optik_controllpanel&tgl1='+tgl1+'&tgl2='+tgl2+'&doctor_id='+doctor_id);
+                    <!-- $("#content",window.parent.document).attr("src",'index.php?mod=optik&cmd=optik_controllpanel&tgl1='+tgl1+'&tgl2='+tgl2); -->
+                 },
+                 error: function (jqXHR, textStatus, errorThrown)
+                 {
+                    alert('please contact your administrator!');
+                 }
+             });
+      });
+  });
+});
+</script>
+
+<div class="subwrap">
+	<h1>Resep Kacamata</h1>
+	<form>
+  <table width="65%">
+    <tr>
+      <td class="label">Tanggal</td>
+      <td>
+				<input type="text" id="tgl1" name="tgl1" style="align:left;width:80px;" value="{tgl1}"/>
+				<img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl1', 'dd-mm-y')" alt="Tanggal 1"/> 
+				s.d. 
+				<input type="text" id="tgl2" name="tgl2" style="width:80px;" value="{tgl2}"/>
+				<img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl2', 'dd-mm-y')" alt="Tanggal 2"/> 
+			</td>
+    </tr>
+    <tr>
+      <td class="label">Dokter</td>
+      <td>{CBDOKTER}</td>
+    </tr>
+    <tr>
+      <td class="label">&nbsp;</td>
+      <td><input type="button" id="btn_cari" name="btn_cari" value="Cari" /></td>
+    </tr>
+  </table>
+	<table width="100%">
+        <thead>
+          <tr>
+            <th width="5%">No</th>
+            <th width="10%">Tanggal</th>
+            <th width="10%">Pasien</th>
+            <th width="10%">RM</th>
+            <th width="10%">Nomor Resep</th>
+            <th width="15%">Dokter</th>
+            <th>Detail Resep Kacamata</th>
+            <th width="7%">Fungsi</th>
+          </tr>
+        </thead>
+        <tbody>
+          <!-- BEGIN DYNAMIC BLOCK: row -->
+          <tr>
+            <td align="center" >{VNo}</td>
+            <td align="center" >{VTanggal}</td>
+            <td >{VPasien}</td>
+            <td align="center" >{VRM}</td>
+            <td align="center" >{VNomor_Resep}</td>
+            <td >{VDokter}</td>
+            <td>{VDetail_Resep}</td>
+            <td align="center">{VFUNGSI}</td>
+          </tr>
+          <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+      </table>
+     </form>
+</div>
+
+<!-- end panel_resep_kacamata.html -->

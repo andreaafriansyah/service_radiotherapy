@@ -1,0 +1,80 @@
+<!-- start register_penamaan.html --> 
+<script language="JavaScript">
+function download_data()
+{
+    var offset = $('#offset').val();
+    //alert(offset+' '+tipe);return false;
+    var mod = 'print_no_style.php?mod=patient_noheader&cmd=register_penamaan&offset='+offset+'&is_excel=1&dosearch=download&{SID}';
+    window.location.replace(mod);
+}
+</script>
+<div class="general-container">
+
+    <form action="{URL}" name="frm" id="frm" method="GET" class="forms">
+        <header>Filter</header>
+        <input type=hidden name="mod" value="{VMOD}">
+        <div class="padding-10 form-bg">
+            <fieldset class="hlf">
+                <div>
+                    <label class="float-fix">Tanggal</label>
+                    <input class="float" style="width: 15%;" id="tgl1" type="text" value="{VTGL1}" readonly="readonly" maxlength="10" size="20" name="tgl1"/>
+                    <span class="float fas fa-calendar-alt append"  onclick="return showCalendar('tgl1', 'dd-mm-y')" style="margin-right: 10px;"></span>
+                    <input class="float" style="width: 15%;" id="tgl2" type="text" value="{VTGL2}" readonly="readonly" maxlength="10" size="20" name="tgl2"/>
+                    <span class="float fas fa-calendar-alt append"  onclick="return showCalendar('tgl2', 'dd-mm-y')"></span>
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label>Range Data Pasien</label>
+                    {VRANGE}
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+    
+                <input class="btn btn-default" type="button" name="btndl"  id="btndl"  value="Unduh Data Pasien" onclick="download_data();" /> 
+            
+            {EXCEL}
+            <input class="btn btn-primary" type=submit name="dosearch" value="{SEARCH}"/>
+        </footer>
+    </form>
+
+    <table width="100%" class="typ1 strp">
+        <div class="header">{TITLE}</div>
+        <thead>
+            <tr>
+                <th>{NO}</th>
+                <th>{NAMA}</th>
+                <th>{SEX}</th>
+                <th>{TGL_LHR}</th>
+                <th>{ALAMAT}</th>
+                <th>{RM}</th>
+                <th>{TGL_CREATE}</th>
+                <th>{TGL_KUNJUNG}</th>
+                <th>{DOKTER}</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row --> 
+            <tr>
+                <td>{VNO}</td>
+                <td>{VNAMA}</td>
+                <td>{VSEX}</td>
+                <td>{VTGL_LHR}</td>
+                <td>{VALAMAT}</td>
+                <td>{VRM}</td>
+                <td>{VTGL_CREATE}</td>
+                <td>{VTGL_KUNJUNG}</td>
+                <td>{VDOKTER}</td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+        <tfoot>
+            <tr>
+                <td colspan="9" class="paging">{PREVNEXT}</td>
+            </tr>
+        </tfoot>
+    </table>
+
+</div>
+<!-- end register_penamaan.html -->

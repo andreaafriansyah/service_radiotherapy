@@ -1,0 +1,22 @@
+<!-- start firm_model_report_fields --> 
+<h1>{title}</h1>
+<div class="listing">
+<table width="100%">
+<thead>
+<tr>
+	<th width="35%">{nama_fields}</th>
+    <th>{script_sql}</th>
+</tr>
+</thead>
+<tbody>
+<!-- BEGIN DYNAMIC BLOCK: row -->
+<tr>
+<td>{nama_fields}</td>
+<td>{script_sql}</td>
+</tr>
+<!-- END DYNAMIC BLOCK: row -->
+</tbody>
+</table>
+<input type="button" name="bAdd" value="{tambah}" onclick="NewWindow('?mod=penjamin_popup&cmd=model_report_fieldsAdd&{sid}', 'addFieldRekapPiutang', 800, 600, 'yes');return false;">
+</div>
+<!-- end firm_model_report_fields -->

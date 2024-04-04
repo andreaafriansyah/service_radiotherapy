@@ -1,0 +1,85 @@
+<!-- START: doctor_payment_new_xls.html --> 
+
+<h1>{DATA_BIAYA_PEMERIKSAAN_DOKTER}<span>{TGL2}{VDOKTER}</span></h1>
+
+<form name="myform" id="myform" action="?mod=create_ap_doctor_fee&doc_id={DOC_ID}&doctor_id={DOC_ID}&pid={PID}&regpid={REGPID}&d={D}&m={M}&y={Y}&d2={D2}&m2={M2}&y2={Y2}&{SID}" method="POST" onsubmit="return chkfrm(this);" style="border: none; outline: none; padding: 0; margin: 0; background: none;" />
+	<div class="listing">
+		<table width="100%">
+	    	<thead> 
+				<tr>
+	    	  		<th rowspan="2" align="center" valign="middle">No.</th>
+		      		<th rowspan="2" align="center" valign="middle">{No. RM}</th>
+			      	<th rowspan="2" align="center" valign="middle">{Nama_Pasien}</th>
+			      	<th rowspan="2" align="center" valign="middle">{No.REG}</th>
+			      	<th rowspan="2" align="center" valign="middle">{{Kelas Perawatan}}</th>
+			      	<th rowspan="2" align="center" valign="middle">{{Kelas BPJS}}</th>
+					<th rowspan="2" align="center" valign="middle">{Bill_Date}</th>
+		          	<th rowspan="2" align="center" valign="middle">{Penjamin}</th>
+			      	<th rowspan="2" align="center" valign="middle">{Total_Biaya_Dokter}</th>
+			      	<th rowspan="2" align="center" valign="middle">{Biaya_Dokter_Dan_Rs}</th>
+			      	<!-- <th rowspan="2" align="center" valign="middle">{TipeDiskon}</th>
+			      	<th rowspan="2" align="center" valign="middle">{JenisDiskon}</th>
+			      	<th rowspan="2" align="center" valign="middle">{RealFeeDoctor}</th> -->
+			      	<th align="center" valign="middle" colspan="5">{Status_Pembayaran}</th>
+		      	</tr>
+				<tr>
+					<th>{Bill_Total}</th>
+					<th>{Total_INACBG}</th>
+					<th>{Total_Payment}</th>
+					<th>{{Tgl AR Payment}}</th>
+					<th>%</th>
+				</tr>
+	    	</thead>
+	    	<tbody>
+		    	<!-- BEGIN DYNAMIC BLOCK: row -->
+		    	<tr>
+					<td align="center">{VNO}</td>
+					<td align="center">{VRM}</td>
+					<td>{VNAME}</td>
+					<!-- <td align="center">{VRT}</td> -->
+					<!--td align="center">{VPT}</td-->
+					<!-- <td>{VDPJP}</td> -->
+					<td align="center">{VREG}</td>
+					<td align="center">{VBILL}</td>
+					<td align='center'>{VKELAS_TANGGUNGAN}</td>
+					<td align="center">{VBILL_DATE}</td>
+					<td align="center">{VPENJAMIN}</td>
+					<td align="right">{VSUB_DOC}</td>
+					<td align="right">{VDRRS}</td>
+					<!-- <td align="right">{VJenisDiskon}</td>
+					<td align="right">{VTipeDiskon}</td>
+					<td align="right"><span id="real_fee_doctor_{IDX}">{VRealFeeDoctor}</span></td> -->
+					<td align="right">{VSUB}</td>
+					<td align="right">{VTOT_INACBG}</td>
+					<td align="right">{VPAYMENT}</td>
+					<td align="center">{VTGLPAYAR}</td>
+					<td align="center">{VPERCENT}</td>
+				</tr>
+		    	<!-- END DYNAMIC BLOCK: row -->
+		    	<tr style="border:1px;">
+					<td align="right" colspan="9">{VDOC_TOTAL}</td>
+					<td align="right">{VDOCRS_TOTAL}</td>
+					<!-- <td align="right" colspan="2">&nbsp;</td> -->
+					<td align="right"><span>{VSUBTOTAL}</span></td>
+					<td align="right">{VSUBTOTAL_INACBG}</td>
+					<td align="right">{VSUBPAYMENT}</td>
+					<td align="center" colspan="3">&nbsp;</td>
+		    	</tr>
+		    	<tr>
+					<td colspan="20">&nbsp;</td>
+		    	</tr>
+		    	<tr> 
+		      		<td align="center" colspan="20">{PREVNEXT}</td>
+		    	</tr>
+		    </tbody>
+		</table>
+
+<!--input type="hidden" name="countData" id="countData" value="{VCOUNTDATA}" />
+		<input type="hidden" name="bpidChecklist" id="bpidChecklist" />
+		<input type="submit" value="{CREATE_AP}" name="btn_create_ap" id="btn_create_ap" />
+		<input type="button" value="{CANCEL_AP}" name="btn_cancel_ap" onclick="myform.action='?mod=cancel_ap_doctor_fee&doc_id={DOC_ID}&doctor_id={DOC_ID}&pid={PID}&regpid={REGPID}&d={D}&m={M}&y={Y}&d2={D2}&m2={M2}&y2={Y2}&{SID}'; myform.submit();" />
+		<input name="button" type="button" onClick="popLinkCetakDetail();" value="{Cetak_Detail}" /-->
+	</div>
+</form>
+
+<!-- END: doctor_payment_new_xls.html --> 

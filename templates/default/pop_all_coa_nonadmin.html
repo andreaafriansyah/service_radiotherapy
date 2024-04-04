@@ -1,0 +1,96 @@
+<!-- start: pop_all_coa_nonadmin.html -->
+<script type="text/javascript">
+    function cek_manual(x,y)
+    {
+        $.post('?mod=accounting_noheader&cmd=get_manual',{coacode:x},
+            function(data)
+            {
+                var hasil = data;
+                if (hasil!='"t"') {
+                    alert('COA INI TIDAK UNTUK JURNAL MANUAL !');
+                    return false;
+                }else{
+                    if('{VFROM}'=='manual_ap' || '{VFROM}'=='manual_ar' || '{VFROM}'=='manual_journal')
+                    {
+                        window.opener.restore_moneyval();
+                    }
+                    window.opener.MWJ_findObj('coacode_detail['+y+']').value=x;
+                    window.opener.document.frm.submit();
+                    window.close();
+                }
+            }
+        );
+    }
+</script>
+<script type="text/javascript" src="assets/base/scripts/system/jquery.layout.min.js"></script>
+<script type="text/javascript" src="assets/base/scripts/layout/search.popup.layout.js"></script>
+<div class="popwrap">
+    <div class="popheader clear">
+        
+        <form method="get" name="frm" action="" class="forms clear">
+        <input type="hidden" name="mod" value="accounting_noheader" />
+        <input type="hidden" name="cmd" value="pop_all_coa_nonAdmin" />
+        <input type="hidden" name="gltdid" value="{vgltdid}" />
+        <input type="hidden" name="from" value="{VFROM}" />
+            <header>{TITILE}</header>
+            <div class="padding-10 form-bg">
+                <fieldset class="hlf">
+                    <div>
+                        <label>{Kode COA}</label>
+                        <input type="text" name="coacode" id="coacode" value="{fcoacode}" placeholder="Contoh : 000000" />
+                    </div>
+                </fieldset>
+                <fieldset class="hlf">
+                    <div>
+                        <label>{Deskripsi}</label>
+                        <input type="text" name="coaname" id="coaname" value="{fcoaname}" placeholder="Contoh : Hutang Dagang Umum" />
+                    </div>
+                </fieldset>
+            </div>
+            <footer>
+                <input class="btn btn-primary" type="submit" value="Search" />
+            </footer>
+        </form>      
+          
+    </div>
+    <div class="popcontent">
+
+        <table width="100%" class="typ1 strp noborder">
+	    <tr>
+        <td colspan="4">
+            <input type="text" readonly="" style="border: none; background-color: #ff847c; width:2%"> <b>: BUKAN COA MANUAL JURNAL</b>
+        </td>
+    </tr>
+            <thead>
+                <tr>
+                    <th>No</th>
+                    <th><span class="label">{Kode COA}</span></th>
+                    <th><span class="label">{Deskripsi}</span></th>
+                    <th>&nbsp;</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- BEGIN DYNAMIC BLOCK: row -->
+                <tr style="background-color: {color}">
+                    <td style="text-align: center;">{no}</td>
+                    <td style="text-align: center;">{vcoacode}</td>
+                    <td>{vcoaname}</td>
+		    <!--           <td style="text-align: center;"><input class="btn btn-small btn-default" type="button" onclick="window.opener.MWJ_findObj('coacode_detail[{vgltdid}]').value='{vcoacode}';window.opener.document.frm.submit();window.close();" value="SELECT" class="box"></td>-->
+		    <td style="text-align: center;"><input type="button" class="btn btn-default" onclick="cek_manual('{vcoacode}','{vgltdid}');" value="SELECT" class="box"></td>
+                </tr>
+                <!-- END DYNAMIC BLOCK: row -->
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td colspan="4" class="paging">{PREVNEXT}</td>
+                </tr>
+            </tfoot>
+        </table>
+
+    </div>
+    <div class="popfooter">
+        <input class="btn btn-primary" type="button" value="{Tutup}" onclick="window.close();" />
+    </div>
+</div>
+
+<!-- end: pop_all_coa_nonadmin.html -->

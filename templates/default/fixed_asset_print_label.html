@@ -1,0 +1,63 @@
+<!-- START: fixed_asset_print_label.html -->
+
+<script type="text/javascript" src="assets/scripts/jquery-barcode.js"></script>
+<script type="text/javascript" src="assets/scripts/jsBarcode/CODE128.js"></script>
+<script type="text/javascript" src="assets/scripts/jsBarcode/JsBarcode.js"></script>
+<script type="text/javascript">
+    $(document).ready(function ()
+    {
+        $(".barc").JsBarcode("{FACODE}",
+        {
+            width: 3,
+            quite: 10,
+            format: "CODE128",
+            displayValue: false,
+            font: "monospace",
+            textAlign: "center",
+            fontSize: 11,
+            backgroundColor: "",
+            lineColor: "#000"
+        });
+    });
+</script>
+
+<style type="text/css">
+    .barcode2 { padding: 0px; overflow: auto; }
+    .barcode2 img { width: 4.7cm; height: 1.1cm; }
+</style>
+
+
+<style media="print">
+    @page {
+        margin: 0;
+        padding: 0;
+    }
+    body {
+        margin-left: -.5cm !important;
+        margin-top: -1.9cm !important;
+    }
+</style>
+
+<div id="functions">
+    <ul>
+        <li><a href="#" onClick="window.print();">Print</a></li>
+        <li><a href="#" onClick="window.close();">Close</a></li>
+    </ul>
+</div>
+
+<div id="previews" >
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <div style="padding: 0 !important;page-break-after: always;margin:20px;width: 5cm !important;">
+        <div class="patient-label" >
+        <img src="{IMG_BANNER}" style="width: 190px;margin-left: 0px">
+            <div class="name" style="font-size: 1em;margin-left:15px;margin-top: -5px;margin-bottom:2px;">{FANAME}</div>
+            <div class="barcode2" style="line-height: 0 !important;margin-left: 10px"><img class="barc" /></div>
+            <div class="name" style="font-size: 1em;margin-left:10px;margin-top: 5px;width: 4.5cm !important;font-weight: bold;"><font style="float: left;">Serial</font><font style="float: right;">{FACODE}</font></div>
+            <div class="name" style="font-size: 1em;margin-left:10px;margin-top: 18px;width: 4.5cm !important;"><font style="float: left;font-weight: bold;">Tipe Model</font><font style="float: right;">Alias</font></div>
+            <div style="rotate:270deg;width: 2cm;margin-top: -60px;margin-left: -33px;font-weight: bold">20/2023</div>
+        </div>
+    </div>
+    <!-- END DYNAMIC BLOCK: row -->
+</div>
+
+<!-- END: fixed_asset_print_label.html -->

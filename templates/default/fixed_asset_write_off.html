@@ -1,0 +1,111 @@
+<!-- start fixed_asset_write_off.html -->
+<div class="general-container">
+	<form id="frm" name="frm" action="?mod=fixed_asset&{SID}" method="post" class="forms">
+		<input type=hidden name="mod" value="fixed_asset">
+		<input type=hidden name="cmd" value="act_write_off">
+		<input type=hidden name="gfaid" value="{GFAID}">
+		<header>Write Off Asset </header>
+		<div class="padding-10 form-bg">
+			<fieldset class="fth">
+                <div>
+                    <label>Asset Name</label>
+                    {NAME}
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>Asset Code</label>
+                    {CODE}
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>Original Asset Value</label>
+                    {ORIAMOUNT}
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>Current Asset Value</label>
+                    {SISA}
+                </div>
+            </fieldset>
+            <fieldset class="fixed">&nbsp;</fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>Current Asset C.O.A</label>
+                    {CURCOA}
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>Perlakuan Write Off</label>
+                    <select name="tipe" onChange="if (this.value=='jual') {MWJ_findObj('hehe').style.display=''; MWJ_findObj('hehehe').style.display='';return true;} else {MWJ_findObj('hehe').style.display='none';MWJ_findObj('hehehe').style.display='none';return true;} ">
+					<option value='hapus'>Penghapusan</option>
+					<option value='jual'>Penjualan Asset</option>
+					</select>
+                </div>
+            </fieldset>
+            <fieldset class="fth" id="hehehe" name="hehehe" style="display:none">
+                <div>
+                    <label>Nilai Jual (Rp.) (bila Penjualan Asset)</label>
+                    <input type="text" name="nilai_jual" value="{REALSISA}">
+                </div>
+            </fieldset>
+            <fieldset class="fth" id="hehe" name="hehe" style="display:none">
+                <div>
+                    <label>Akun Kas/Bank  (bila Penjualan Asset)</label>
+                    {SCOA}
+                </div>
+            </fieldset>
+            <fieldset class="fixed">&nbsp;</fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label>Write Off To C.O.A</label>
+                    {WCOA}
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label>Note</label>
+                    <input type=text name="wnote" size=60>
+                </div>
+            </fieldset>
+		</div>
+		<footer>
+			<input class="btn btn-primary" type="button" value="WRITE OFF" onClick="if ((MWJ_findObj('tipe').value=='jual') && (MWJ_findObj('scoaid').value=='')) {alert('Harap isi COA Kas/Bank bila ada penjualan asset');return false;};if ((confirm('Delete Asset ?')) && (confirm('Anda Yakin akan melakukan Write Off Asset ?'))) frm.submit();">
+		</footer>
+	</form>
+</div>
+
+
+<!-- <div id="Content" class="chocoBG">
+
+<form id="frm" name="frm" action="?mod=fixed_asset&{SID}" method="post">
+
+
+<table >
+<tr><td>Asset Name </td><td>:</td><td> {NAME}</td></tr>
+<tr><td>Asset Code </td><td>:</td><td> {CODE}</td></tr>
+<tr><td>Original Asset Value </td><td>:</td><td> {ORIAMOUNT}</td></tr>
+<tr><td>Current Asset Value </td><td>:</td><td> {SISA}</td></tr>
+<tr><td>Current Asset C.O.A </td><td>:</td><td> {CURCOA}</td></tr>
+<tr><td>Perlakuan Write Off </td><td>:</td><td> 
+<select name="tipe" onChange="if (this.value=='jual') {MWJ_findObj('hehe').style.display=''; MWJ_findObj('hehehe').style.display='';return true;} else {MWJ_findObj('hehe').style.display='none';MWJ_findObj('hehehe').style.display='none';return true;} ">
+<option value='hapus'>Penghapusan</option>
+<option value='jual'>Penjualan Asset</option>
+</select>
+</td></tr>
+<tr id="hehehe" name="hehehe" style="display:none"><td>Nilai Jual (Rp.) <br>(bila Penjualan Asset)</td><td>:</td><td> <input type="text" name="nilai_jual" value="{REALSISA}"></td></tr>
+<tr id="hehe" name="hehe" style="display:none"><td>Akun Kas/Bank 
+<br>(bila Penjualan Asset) </td><td>:</td><td> {SCOA}</td></tr>
+<tr><td>Write Off To C.O.A </td><td>:</td><td> {WCOA}</td></tr>
+<tr><td>Note </td><td>:</td><td><input type=text name="wnote" size=60></td></tr>
+<tr><td colspan=3 align=center><input class="btn btn-default" type="button" value="WRITE OFF" onClick="if ((MWJ_findObj('tipe').value=='jual') && (MWJ_findObj('scoaid').value=='')) {alert('Harap isi COA Kas/Bank bila ada penjualan asset');return false;};if ((confirm('Delete Asset ?')) && (confirm('Anda Yakin akan melakukan Write Off Asset ?'))) frm.submit();"> </td></tr>
+</table>
+
+</form>
+
+</div> -->
+
+<!-- end fixed_asset_write_off.html -->

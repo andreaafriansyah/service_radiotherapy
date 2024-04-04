@@ -1,0 +1,110 @@
+<!-- start purchase_approval_item_info -->
+<script type="text/javascript" src="assets/base/scripts/system/jquery.layout.min.js"></script>
+<script type="text/javascript">
+    var barLayout; 
+    $(document).ready(function () {
+
+        $('body').layout({ 
+            
+                applyDefaultStyles:     false
+            ,   center__paneSelector:   ".popwrap" 
+            ,   center__onresize:       "middleLayout.resizeAll" 
+
+        });
+
+        $('.popwrap').layout({ 
+            
+                applyDefaultStyles:     false
+            ,   center__paneSelector:   ".popcontent" 
+            ,   center__onresize:       "middleLayout.resizeAll" 
+            ,   north__paneSelector:    ".popheader" 
+            ,   north__size:            112
+            ,   north__resizable:       false
+            ,   north__closable:        false
+            ,   north__spacing_open:    0
+            ,   south__paneSelector:    ".popfooter" 
+            ,   south__size:            45
+            ,   south__resizable:       false
+            ,   south__closable:        false
+            ,   south__spacing_open:    0
+        });
+
+    });
+</script>
+<div class="popwrap">
+    
+    <div class="popheader clear">
+        
+        <form class="forms clear">
+            <header>
+                <div class="search-toggle">CODE : {ITEM_CODE}</div>
+                Stock Info : 
+            </header>
+            <div class="padding-10 form-bg">
+                <fieldset class="sxh">
+                    <div>
+                        <label>Name</label>
+                        <span>
+                            {ITEM}
+                        </span>
+                    </div>
+                </fieldset>
+                <fieldset class="sxt">
+                    <div>
+                        <label>UOM</label>
+                        <span>
+                            {VUOM}
+                        </span>
+                    </div>
+                </fieldset>
+            </div>
+        </form>
+    
+    </div>
+
+    <div class="popcontent">
+
+        <table width="100%" class="typ1 strp"> 
+            <thead>
+                <tr>
+                    <th >{Gudang} </th>
+                    <th>{Minimum Stock}</th>
+                    <th >{Available Stock}</th>
+                    <th >{Expired} </th> 
+                    <th > {Total Stock}</th>
+                </tr>  
+            </thead>
+            <tbody>
+                <!-- BEGIN DYNAMIC BLOCK: row -->
+                <tr>
+                    <td align="left">{VGUDANG}</td>
+                    <td align="right">{VMIN}</td>
+                    <td align="right">{VSISA}</td>
+                    <td align="right">{VEXPIRED}</td>
+                    <td align="right">{VSTOCK}</td>
+                </tr>
+                <!-- END DYNAMIC BLOCK: row -->
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td>&nbsp;</td>
+                    <td align="right"><b>Total</b></td>
+                    <td align="right"><b>{VTOT3}</b></td>
+                    <td align="right"><b>{VTOT2}</b></td>
+                    <td align="right"><b>{VTOT1}</b></td>
+                </tr>
+            </tfoot>
+        </table>
+
+        
+    </div>
+
+    <div class="popfooter">
+        <input class="btn btn-default" type="button" value="{Tutup}" onclick="window.close();" />
+    </div>
+
+</div>
+<script type="text/javascript">
+	if(typeof tableScroll == 'function'){tableScroll('scrolled');}
+</script>
+<!-- end purchase_approval_item_info -->

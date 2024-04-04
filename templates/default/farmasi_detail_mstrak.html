@@ -1,0 +1,79 @@
+<!--BEGIN farmasi_detail_mstrak.html -->
+<script src="assets/jquery_select2/select2.full.min.js"></script>
+<script src="assets/jquery_select2/select2-dropdownPosition.js"></script>
+<link rel="stylesheet" href="assets/jquery_select2/select2.css">
+<style type="text/css">
+	.select2-container {
+		width: 100% !important;
+	}
+	form fieldset div span {
+		padding: 0px 0;
+		margin:0px 0;
+	}
+
+	.select2-results__option:not([id]) {
+		min-height: 12.8px;
+	}
+	.select2-container--default .select2-selection--single {
+		padding-left: 5px !important;
+	}
+	.select2-results {
+		font-size: 80%;
+	}
+</style>
+<script type="text/javascript">
+	$(document).ready(function () {
+		$('#kode_gk').select2({
+			dropdownPosition: 'below',
+		});
+	});
+</script>
+<script type="text/javascript">
+
+function cekInput() {
+    
+    if(document.getElementById('nama_rak').value=='') {
+        alert('Nama Rak Belum diisi !');
+        document.getElementById('nama_rak').focus();
+        return false;
+    }
+    
+    if(document.getElementById('kode_gk').value=='') {
+        alert('Gudang Belum dipilih !');
+        return false;
+    }
+    
+    if(confirm('Pastikan data-data telah diisi dengan benar. Lanjutkan Proses ?'))
+        document.getElementById('frm').submit();
+}
+</script>
+
+<div class="general-container">
+
+    <form method="post" action="?mod=farmasi_mst_rak&cmd={VCMD}" class="forms" name="frm" id="frm">
+        <header>{TITLE}</header>
+        <input type="hidden" name="mrpid" id="mrpid" value="{VMRPID}" />
+        <div class="padding-10 form-bg">
+            <fieldset class="hlf">
+                <div>
+                    <label>Gudang</label>
+                    {VGUDANG}
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label>Nama Rak</label>
+                    <input type="text" name="nama_rak" id="nama_rak" value="{VNAMA_RAK}"/>
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <div class="left">
+                <input class="btn btn-default" type="button" value="Back" onclick="window.location.replace('?mod=farmasi_mst_rak&cmd=list_master_rak');" />
+            </div>
+            <input class="btn btn-primary" type="button" value="Simpan" onclick="cekInput();" />
+        </footer>
+    </form>
+
+</div>
+<!--END farmasi_detail_mstrak.html -->

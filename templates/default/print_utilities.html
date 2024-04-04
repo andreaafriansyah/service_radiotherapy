@@ -1,0 +1,61 @@
+<!-- start print_utilities.html -->
+<div class="general-container">
+	<form action="" method="POST" id="frm1" name="frm1" class="forms">
+		<header>Cetak Resep</header>
+		<table width="100%" class="typ1 strp">
+		  	<tr>
+		  		<td width="10%" align="center"><i class="fas fa-print fa-lg"></i></td>
+		  		<td width="90%">
+		  			<a onclick="NewWindow('cetak.php?mod=resep_pasien_noheader&cmd=print_copy_resep_baru&from=copy&kode_trans={kode_trans_daily}&from=telaah&MYSID', 'penjualan_resep', 600, 600, 'yes');">
+		  				Print Resep
+		  			</a>
+		  		</td>
+		  	</tr>
+		  	<tr>
+		  		<td width="10%" align="center"><i class="fas fa-print fa-lg"></i></td>
+		  		<td width="90%">
+		  			<a onclick="NewWindow('cetak.php?mod=resep_pasien_noheader&cmd=print_penjualan_resep&from=copy&kode_trans={kode_trans}&MYSID', 'penjualan_resep', 600, 600, 'yes');">
+		  				Print Copy Resep
+		  			</a>
+		  		</td>
+		  	</tr>
+		  	<tr>
+		  		<td width="10%" align="center"><i class="fas fa-print fa-lg"></i></td>
+		  		<td width="90%">
+		  			<a onclick="NewWindow('cetak.php?mod=resep_pasien_noheader&cmd=print_penjualan_resep&from=copy&kode_trans={kode_trans}&from=telaah&MYSID', 'penjualan_resep', 600, 600, 'yes');">
+		  				Print Telaah Resep
+		  			</a>
+		  		</td>
+		  	</tr>
+		  	<tr>
+		  		<td width="10%" align="center"><i class="fas fa-print fa-lg"></i></td>
+		  		<td width="90%">
+		  			<a onclick="NewWindow('?mod=resep_pasien_noheader&cmd=freeTextResep&tgl={tgl}&kode={kode_trans}&mode=printElektronik&gltid={gltid}&kode_gk={kode_gk}&kode_trans_daily={kode_trans_daily}&asl={asl}', 'penjualan_resep', 600, 600, 'yes');">
+		  				Free Text Resep
+		  			</a>
+		  		</td>
+		  	</tr>
+		  	<tr>
+		  		<td width="10%" align="center"><i class="fas fa-print fa-lg"></i></td>
+		  		<td width="90%">
+		  			<a onclick="NewWindow('cetak.php?mod=resep_pasien_noheader&cmd=printSerahterima&tgl={tgl}&kode={kode_trans}&kode_gk={kode_gk}&mode=printSerah&MYSID', 'penjualan_resep', 1000, 600, 'yes');">
+		  				Print Lembar Serah Terima Resep
+		  			</a>
+		  		</td>
+		  	</tr>
+		  	<tr>
+		  		<td width="10%" align="center"><i class="fas fa-print fa-lg"></i></td>
+		  		<td width="90%">
+		  			<a onclick="NewWindow('?mod=resep_pasien_noheader&cmd=printBlankKwitansi&kode={kode_trans}&MYSID', 'penjualan_resep', 600, 600, 'yes');">
+		  				Print Lembar Serah Terima Resep OTC
+		  			</a>
+		  		</td>
+		  	</tr>
+		</table>
+		<footer>
+			<button class="btn btn-primary" onclick="window.close();">TUTUP</button>
+		</footer>
+	</form>
+</div>
+<!-- end print_utilities.html -->
+

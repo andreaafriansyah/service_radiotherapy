@@ -1,0 +1,66 @@
+<!-- start patient_mcu_data.html -->
+<script language="javascript">
+	function dataEdit()
+	{
+		var max_i=document.getElementById('jum_i').value;
+		for(i=0;i<=(max_i-1);i++)
+		{
+			document.getElementById('act_edit'+i).style.display = '';
+			document.getElementById('no_edit'+i).style.display = 'none';
+		}
+		
+		document.getElementById('act_edit_button').style.display = ''; 
+		document.getElementById('no_edit_button').style.display = 'none';
+	}
+	
+	function batalEdit()
+	{
+		var max_i=document.getElementById('jum_i').value;
+		for(var i=0;i<=(max_i-1);i++)
+		{
+			document.getElementById('act_edit'+i).style.display = 'none'; 
+			document.getElementById('no_edit'+i).style.display = '';
+		}
+		document.getElementById('act_edit_button').style.display = 'none'; 
+		document.getElementById('no_edit_button').style.display = '';
+	}
+</script>
+<div class="general-container">
+<!--h1>{TITLE}</h1-->
+<body onload="batalEdit();">
+<form name="frm" id="frm" action="?mod=mcu_noheader&cmd=act_hasil_person&{SID}" method="post">
+<header>{TITLE}</header>
+<input type="hidden" name="pid" value="{pid}" />
+<input type="hidden" name="jum_i" id="jum_i" value="{max_i}" />
+<input type="hidden" name="mpapid" id="mpapid" value="{mpapid}" />
+<table width="100%" class="typ1 strp1">
+	<thead>
+    <tr align="center"> 
+        <th width="20%">&nbsp;</th>
+        <th width="40%">{DATA_DB}</th>
+        <th width="40%">{DATA_CSV}</th>
+        </tr>
+	</thead>
+	<tbody>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr valign="middle"> 
+        <th align="center">{VKET}</th>
+        <td align="center">{VDATA_DB}</td>
+        <td align="center"><div id="no_edit{I}" style="">{VDATA_CSV}</div><div id="act_edit{I}" style="display:"><input type="text" name="csv[{I}]" value="{VDATA_CSV}"></div></td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+	</tbody>
+</table><br>
+<div id="no_edit_button" style="display:">
+	<input type="button" class="btn btn-primary" name="edit" value="{EDIT}" onclick="dataEdit();">
+	<input type="button" class="btn btn-primary" name="batal" value="{Batal}" onclick="window.close();">
+</div>
+<div id="act_edit_button" style="display:">
+	<input type="submit" class="btn btn-primary" name="simpan" value="{SIMPAN}">
+	<input type="button" class="btn btn-primary" name="batal" value="{Batal2}" onclick="batalEdit();">
+</div>
+
+</form>
+</body>
+</div>
+<!-- end patient_mcu_data.html -->

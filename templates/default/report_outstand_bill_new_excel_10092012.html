@@ -1,0 +1,43 @@
+<!-- start report_outstand_bill_new_excel.html -->
+<br>
+<table width="100%"  align="center"  cellspacing="0"  >
+  <tr>
+    <td colspan="8" align="center" >{RS NAME}<br />
+        {RS ADDRESS}, {RS CITY}<br />
+        {RS PHONE}<br />
+<br />
+OUTSTANDING BILL  REPORT </td>
+  </tr>
+  <tr>
+    <td width="7%" align="center" >{NO}</td>
+    <td width="7%" align="center" >{MRN}</td>
+    <td width="30%" align="center" >{NAME}</td>
+    <td width="15%" align="center" >{NOREG}</td>
+    <td width="15%" align="center" >{ADM DATE}</td>
+    <td align="center" >{WARD}</td>
+    <th  >{TOTAL_AMOUNT} </th>
+	<th  >{TOTAL_PAYMENT} </th>
+    <th >{TOTAL}</th>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+  	<td align="center">{VNO}</td>
+    <td align="center">{VPID}</td>
+    <td>{VNAME}</td>
+    <td align="center"><span >{VNOREG}</span></td>
+    <td align="center">{VADM DATE}</td>
+    <td>{VWARD}</td>
+    <td align="right">{VTOTAL_AMOUNT} </td>
+	<td align="right">{VTOTAL_PAYMENT} </td>
+    <td align="right">{TOTAL}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  <tr>
+    <td colspan="8" align="right">{TOTAL} &nbsp;&nbsp;&nbsp;</td>
+    <td align="right">{VTOTAL}</td>
+  </tr>
+</table>
+<br><br>
+<input type="button" value = "{Tutup}" onClick="JavaScript:window.close();"  >
+&nbsp;{SAVE_TO_EXCEL}
+<!-- end report_outstand_bill_new_excel.html -->

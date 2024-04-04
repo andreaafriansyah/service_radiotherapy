@@ -1,0 +1,82 @@
+<!-- B:report_tindakan_pasien_prn.html -->
+<style type="text/css">
+	table.bdr1.pad th {border:1px solid #000 !important; padding:4px;}
+	table.bdr1.pad td {border:1px solid #000 !important; padding:3px;}
+</style>
+
+<script type="text/javascript">
+	function do_preview() {
+		var url = 'mod='+frm_srch.mod.value+'&cmd='+frm_srch.cmd.value+'&is_print=t';
+		url += "&tgl1="+frm_srch.tgl1.value;
+		url += "&tgl2="+frm_srch.tgl2.value;
+		url += "&did="+frm_srch.did.value;
+		url += "&norm="+frm_srch.norm.value;
+		url += "&tdkname="+frm_srch.tdkname.value;
+		url += "&noreg="+frm_srch.noreg.value;
+		url += "&jenis="+frm_srch.jenis.value;
+		url += "&nama_pasien="+frm_srch.nama_pasien.value;
+		url += "&statusbill="+frm_srch.statusbill.value;
+		url += "&place="+frm_srch.place.value;
+    url += "&hcid="+frm_srch.hcid.value;
+    url += "&bphid="+frm_srch.bphid.value;
+
+		popFullScreen2('printnew.php?'+url+'&{SID}');
+	}
+</script>
+
+<!-- BEGIN DYNAMIC BLOCK: print -->
+<div id="functions">
+	<ul>
+		<li><a href="#" onClick="window.print();" >Print</a></li>
+		<li><a href="#" onClick="window.location.replace('print_no_style.php?{URL_XLS}');" >Export to Excel</a></li>
+		<li><a href="#" onClick="window.close();" >Close</a></li>
+	</ul>
+</div>
+<!-- END DYNAMIC BLOCK: print -->
+
+<div id="previews">
+	<H2>{TITLE}</H2>
+	<table class="bdr1 pad" width="100%" border="1">
+		<thead>
+			<tr>
+				<th width="20">No</th>
+				<th width="80">Tgl Input</th>
+				<th width="70">Tgl Bill</th>
+				<th width="70">No Reg</th>
+				<th width="70">No RM</th>
+				<th align="left">Nama Pasien</th>
+				<th>Penjamin</th>
+				<th>Nama Tindakan</th>
+				<th>Jenis Komponen</th>
+				<th width="70">Jml Item</th>
+				<th width="100">Harga</th>
+        <th width="100">Diskon</th>
+        <th width="100">Harga Stlh Diskon</th>
+				<!--th width="100">Harga</th>
+				<th width="100">Status Bill</th-->
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr>
+				<td>{NO}</td>
+				<td align="center">{VTGLINPUT}</td>
+  			<td align="center">{VTGLBILL}</td>
+				<td align="center">{Vnoreg}</td>
+				<td align="center">{VRM}</td>
+				<td>{VPASIEN}</td>
+				<td>{VPENJAMIN}</td>
+				<td>{VTDKNAME}</td>
+				<td>{VHDRNAME}</td>
+				<td align="center">{VJML}</td>
+				<td align="right">{VHARGA_AWAL}</td>
+        <td align="right">{VDISKON}</td>
+        <td align="right">{VHARGA}</td>
+				<!--td align="right">{VHARGA}</td>
+				<td align="center">{VSTATUS}</td-->
+			</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+	</table>
+</div>
+<!-- E:report_tindakan_pasien_prn.html -->

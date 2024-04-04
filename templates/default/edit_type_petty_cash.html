@@ -1,0 +1,39 @@
+<div class="general-container">
+    <form name="auto_frm" id="auto_frm" method="POST" action="?mod=petty_cash&cmd=act_edit_type&pccid={pccid}" class="forms" enctype="multipart/form-data">
+    <header>Edit Transaction Type</header>
+    <div class="padding-10 form-bg">
+        <fieldset>
+            <div>
+                <label>Keterangan</label>
+                <input type="text" name="description" id="description" value="{description}">
+            </div>
+        </fieldset>
+        <fieldset class="hlf">
+            <div>
+                <label>Tipe</label>
+                {cb_tipe}
+
+            </div>
+        </fieldset>
+        <fieldset class="hlf">
+            <div>
+                <label>C.O.A</label>
+                {cb_coa}
+            </div>
+        </fieldset>
+    </div>
+    <footer>
+        <input class="btn btn-primary" type="button" name="btn_simpan" id="btn_simpan" value="Simpan" onclick="do_submit_form(auto_frm);">
+        <input class="btn btn-default" type="button" name="btn_batal" id="btn_batal" value="Batal" onclick="window.location.replace('?mod=petty_cash&cmd=setup_type');">
+    </footer>
+    </form>
+</div>
+<script type="text/javascript">
+    function do_submit_form (frm)
+    {
+        if (!checkBlankText(frm.description)) return false;
+        if (!checkBlankText(frm.is_out)) return false;
+
+        if (confirm('Save Data ?')) frm.submit();
+    }
+</script>

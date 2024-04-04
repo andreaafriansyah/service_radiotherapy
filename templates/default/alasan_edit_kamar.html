@@ -1,0 +1,46 @@
+<!-- start alasan_edit_kamar -->
+<script language="javascript">
+function checkFrom(frm)
+{
+  if (!checkBlank(frm.cancel_reason,frm.pass)) return false;
+  return true;
+}
+</script>
+<div class="popwrap">
+
+    <form action="{URLSUBMIT}" method="POST" name="frmSave" onsubmit="return checkFrom(this);" class="forms clear">
+        <header>{INFORMASI_BATAL}</header>
+        <input type="hidden" name="pid" value="{PID}">
+        <input type="hidden" name="regpid" value="{REGPID}">
+        <div class="padding-10 form-bg">
+            <fieldset class="thd">
+                <div>
+                    <label>{TGL_BATAL}</label>
+                    <span>{VTGL_BATAL}</span>
+                </div>
+                <div>
+                    <label>{PETUGAS}</label>
+                    <span>{VPETUGAS}</span>
+                </div>
+                <div>
+                    <label>{PASSWORD}</label>
+                    <input type="password" name="pass" class="textbox">
+                </div>
+            </fieldset>
+            <fieldset class="tsx">
+                <div>
+                    <label>{ALASAN}</label>
+                    <textarea name="cancel_reason" style="height: 137px;"></textarea>
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <div class="left">
+                <input class="btn btn-default" name="kembali" type="button" class="buttons" onclick="window.close();" value="{KEMBALI}">
+            </div>
+            <input class="btn btn-primary" name="docancel" type="submit" class="buttons" value="{DOBATAL}">
+        </footer>
+    </form>
+
+</div>
+<!-- end alasan_edit_kamar -->

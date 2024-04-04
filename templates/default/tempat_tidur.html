@@ -1,0 +1,68 @@
+<!-- start tempat_tidur-->
+<div class="general-container">
+
+    <form name="search" method="POST" action="?mod=report_rl_list&cmd=tempattidur&{SID}" class="forms">
+        <header>RL 1.3 Fasilitas Tempat Tidur Rawat Inap</header>
+        <div class="padding-10 form-bg">
+            <fieldset class="egt">
+                <div>
+                    <label>{TAHUN}</label>
+                    {VCB_YEAR}
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <div class="left">
+                <input type="submit" class="btn btn-default" name="Submit"  value="Export to Excel" />
+            </div>
+            <input type="submit" class="btn btn-primary" name="Submit"  value="{CARI}">
+        </footer>
+    </form>
+
+    <table width="100%" class="typ1 strp">
+    <thead>
+      <tr>
+        <th rowspan="2" width="24">NO</th>
+        <th rowspan="2" width="137">JENIS PELAYANAN /</th>
+        <th rowspan="2" width="72">JUMLAH TT</th>
+        <th colspan="6">PERINCIAN TEMPAT TIDUR PER-KELAS</th>
+      </tr>
+      <tr>
+        <th width="145">VVIP</th>
+        <th width="36">VIP</th>
+        <th width="23">I</th>
+        <th width="25">II</th>
+        <th width="30">III</th>
+        <th>Kelas Khusus</th>
+      </tr>
+      <tr align="center">
+        <th>1</th>
+        <th>2</th>
+        <th width="72">3</th>
+        <th width="145">4</th>
+        <th width="36">5</th>
+        <th width="23">6</th>
+        <th width="25">7</th>
+        <th width="30">8</th>
+        <th>9</th>
+      </tr>
+    </thead>
+    <tbody>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+      <tr>
+        <td width="24" align="center">{VNO}</td>
+        <td width="137">{VJNS_LAYANAN}</td>
+        <td width="72" align="right">{VJUMLAH_TT}</td>
+        <td width="145" align="right">{VJUMLAH_TT_VVIP}</td>
+        <td width="36" align="right">{VJUMLAH_TT_VIP}</td>
+        <td width="23" align="right">{VJUMLAH_TT_KELAS_1}</td>
+        <td width="25" align="right">{VJUMLAH_TT_KELAS_2}</td>
+        <td width="30" align="right">{VJUMLAH_TT_KELAS_3}</td>
+        <td width="65" align="right">{VJUMLAH_TT_KELAS_KHUSUS}</td>
+      </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+      </tbody>
+    </table>
+
+</div>
+<!-- end tempat_tidur -->

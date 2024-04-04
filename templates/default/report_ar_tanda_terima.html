@@ -1,0 +1,148 @@
+<!-- start report_ar_tanda_terima.html -->
+<style type="text/css">
+  #lhd {margin-top:0;}
+  #lhd .ttl {padding: 5px 0 4px;}
+  #lhd .ttl span.nme {font-family: Cambria;}
+  #lhd .lgo {height: auto;width: auto;margin: 5px 10px 5px 5px;}
+  
+  @media print {
+    #previews {
+      margin: 1.2cm;
+    }
+
+    body {
+      margin: 0;
+      margin-top: -1.2cm;
+    }
+  }
+</style>
+
+<script language="javascript">
+  function do_print() {
+    var freetext = document.getElementsByName('freetext');
+    var isi_freetext = document.getElementsByName('isi_freetext');
+    
+    for (var i=0 ; i<freetext.length ; i++) {
+      if(i==3 || i==4)
+        isi_freetext[i].innerHTML = freetext[i].value;
+      else
+        isi_freetext[i].innerHTML = freetext[i].value;
+      freetext[i].style.display = 'none';
+    }
+    
+    window.print();
+    
+    for (var i=0 ; i<freetext.length ; i++) {
+      isi_freetext[i].innerHTML = '';
+      freetext[i].style.display = '';
+    }
+  }
+</script>
+
+<div id="functions">
+  <ul>
+    <li><a href="#" onClick="do_print();">Print</a></li>
+    <li><a href="#" onClick="window.close();">Close</a></li>
+  </ul>
+</div>
+
+<div id="previews">
+  <div id="lhd">
+    <div class="lgo"><img src="{VLOGO}" height="60px"></div>
+    <div class="ttl">
+      <span class="nme">{VCOMPANY}</span>
+      <span>{VADDRESS}</span>
+      <span>Phone : {COMPANY_PHONE}, Fax : {COMPANY_FAX}</span>
+      <span>{VCITY} - {VPROV}</span>
+    </div>
+  </div>
+  <h3 class="ctr">TANDA TERIMA</h3>
+  <div id="hhr" class="hlf">
+    <ul>
+      <li>
+        <span>Nomor</span>
+        : <div style="display:inline;" name="isi_freetext" id="no_trima_txt"></div><input type="text" name="freetext"  id="no_trima" value="{NOK}" size="30px">
+      </li>
+      <li>
+        <span>Kepada</span>
+        : {KPD}
+      </li>
+      <li>
+        <span>No. Invoice</span>
+        : <div style="display:inline;" name="isi_freetext" id="no_invoice_txt"></div><input type="text" name="freetext"  id="no_invoice" value="{NI}" size="30px">
+      </li>
+      <li>
+        <span>Perusahaan</span>
+        : {PERUSAHAAN}
+      </li>
+    </ul>
+  </div>
+  <div id="hhr" class="hlf">
+    <ul>
+      <li>
+        <span>Perihal</span>
+        : {HAL}
+      </li>
+      <li>
+        <span>Nominal</span>
+        : {NML}
+      </li>
+      <li>
+        <span>Pasien</span>
+        : Terlampir
+      </li>
+      <li>
+        <span>Alamat</span>
+        : <div style="display:inline;" name="isi_freetext" id="alamat_txt"></div><input type="text" name="freetext"id="alamat" value="{ALM}" size="30px">
+      </li>
+    </ul>
+  </div>
+  <div id="ftr" class="tp2">
+    <div class="wpr">
+      <div align="center"><b>PENGIRIM</b></div>
+      <div style="height: 70px; margin-top: -20px;">
+        <p>Dengan ini pengirim menyatakan telah mengirimkan berkas seperti yang tertera di halaman pengantar berkas ini.</p>
+      </div>
+      <div align="center">
+        <p>
+          <div name="isi_freetext" id="pengirim_txt" style="display:inline;padding:0;margin:0;"></div>
+          <input name="freetext" type="text"  id="pengirim" size="30" style="text-align:center;"/><br />
+          <hr width="180px" style="margin:1px;">
+          <b>Nama jelas &amp; TTD</b><br />
+          Tanggal : {VNOW}
+        </p>
+      </div>
+    </div>
+    <div class="wpr">
+      <div align="center"><b>PENERIMA</b></div>
+      <div style="height: 70px; margin-top: -20px;">
+        <p>Berkas ini telah diterima dalam keadaan baik dan benar.</p>
+      </div>
+      <div align="center">
+        <p>
+          <div name="isi_freetext" id="pengirim_txt" style="display:inline;padding:0;margin:0;"></div>
+          <input name="freetext" type="text"  id="pengirim" size="30" style="text-align:center;"/><br />
+          <hr width="180px" style="margin:1px;">
+          <b>Nama jelas &amp; TTD</b><br />
+          Tanggal : &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+        </p>
+      </div>
+    </div>
+  </div>
+  <div id="ftr" class="tp1" style="margin-top: -30px;">
+    <div class="wpr">
+      <div>
+        <p>
+          Comment : Komplain hanya kami terima dalam waktu 3 x 24 jam setelah penerimaan berkas.<br />
+          Hubungi : Tlp. {VPHONE} / Hp. 081237098155 (Bag. Keuangan) setiap hari kerja (jam 08:00 s.d. 15:00 WIB)
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="button" align="center" style="display:none;">
+  <input name="tombol" type="button"  id="tombol" onClick="document.getElementById('alamat').style.overflow = 'hidden';document.getElementById('alamat').style.border = 0;document.getElementById('tombol').style.visibility='hidden';document.getElementById('tombol2').style.visibility='hidden';print_and_close();" value="Print" />
+<input type="button" name="button" value="Close"  id="tombol2" onClick="window.close();" />
+</div>
+<!-- end report_ar_tanda_terima.html -->

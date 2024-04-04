@@ -1,0 +1,31 @@
+<!-- start access_deny -->
+<script language="javascript">
+function bek()
+{
+  if (window.opener)
+  {
+    window.close();
+  }
+  else
+  {
+    history.go(-1);
+  }
+}
+</script>
+<br />
+<br />
+<div class="listing" style="width:500;">
+  <table width="100%"  cellspacing="2" >
+    <tr> 
+      <td><h1><img src="images/warn2-old.gif" width="13" height="13" align="middle" /> 
+        <font size="5"><b>{Akses_Anda_ditolak}</b></font></h1>
+        {Anda_Tidak_Memiliki_Otoritas_Untuk_Memasuki_Area_Ini}.<br />
+        {Silahkan_Menghubungi} System Administrator. <br />
+        <br />
+          <input type="button" name="Button" value=" Cancel " onclick="bek()" />
+      </td>
+    </tr>
+  </table>
+</div>
+
+<!-- end access_deny -->

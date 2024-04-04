@@ -1,0 +1,41 @@
+<!-- start detail_pembatalan_appoinment.html -->
+
+<H1>{title}</H1>
+
+<!--<div class="tableTitle"></div>-->
+<div class="tableTitle">{tgl}</div>
+<div class="listing">
+  <table width="100%" id="mainTable">
+		<tr>
+			<th>{no}</th>
+			<th>{pasien}</th>
+            <th>{rm}</th>
+            <th>{tgl_janji}</th>
+            <th>{sex}</th>
+            <th>{alamat}</th>
+			<th>{usia}</th>			
+			<!--th>{tgl_delete}</th-->
+			<th>{user}</th>
+			<!--<th>{ket}</th>
+			<th>{paraf}</th>-->
+	    </tr>
+ <!-- BEGIN DYNAMIC BLOCK: row -->
+
+ 		<tr>
+			<td align="center">{vno}</td>
+			<td>{vpasien}</td>
+            <td align="center">{vrm}</td>
+            <td align="center">{vtgl_janji}</td>
+            <td align="center">{vsex}</td>
+            <td align="center">{valamat}</td>
+			<td align="right">{vusia}</td>			
+			<!--td align="center">{vtgl_delete}</td-->
+			<td>{vuser}</td>
+			<!--<td>{vket}</td>
+			<td>&nbsp;</td>-->
+		</tr>
+  <!-- END DYNAMIC BLOCK: row -->
+	</table>
+    <input type="submit" name="button"  value="{Tutup}" onclick="window.close();" />
+</div>
+<!-- end of detail_pembatalan_appoinment.html -->

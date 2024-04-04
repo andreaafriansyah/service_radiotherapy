@@ -1,0 +1,37 @@
+<!-- start order_left -->
+<table width="100%"   cellspacing="0" bgcolor="677E88">
+  <tr>
+    <td align="left"><b><font size="2" color="#FFFFFF"> <img src="images/icon/warn2.gif" width="16" align="absmiddle"> {LIST}</font></b></td>
+	</tr>	
+</table>
+<p>
+<table width="100%" height="44"  >
+  <tr> 
+    <td colspan="4" bgcolor="#000000"></td>
+  </tr>
+  <tr> 
+    <td bgcolor="677E88"><div align="center"><font color="#FFFFFF">{NO_ORDER}</font></div></td>
+    <td bgcolor="677E88"><div align="center"><font color="#FFFFFF">{TGL_ORDER}</font></div></td>
+    <td bgcolor="677E88"><div align="center"><font color="#FFFFFF">{WKT_ORDER}</font></div></td>
+    <td bgcolor="677E88"><div align="center"><font color="#FFFFFF">{CREATED_BY}</font></div></td>
+  </tr>
+  <tr> 
+    <td colspan="4" bgcolor="#000000"></td>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr> 
+    <td bgcolor="F3F3F8"><div align="center">{VNO_OP}</div></td>
+    <td onmouseout="this.style.backgroundColor='#F5F5F5'" onmouseover="this.style.backgroundColor='#E0E4E4'" style="BACKGROUND-COLOR:#F5F5F5"><a href="?mod=pharmacy_order&ipoid={VIPOID}&{SID}" target="rf">{VTGL_ORDER}</a></td>
+    <td ><div align="center"><img src="images/icon/icon_mail_reply%5B1%5D.gif" width="15" height="17" align="absmiddle">&nbsp;<font color="#0000FF">{VWKT_ORDER}</font></div></td>
+    <td >{VCREATED_BY}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  <tr> 
+    <td colspan="4" class="linebuttom">&nbsp;</td>
+  </tr>
+</table>
+
+{IF_EMPTY} <br>
+<input type="button" name="new"  value="{ORDER_LIST_BARU}" onClick="parent.locationClick='?mod=pharmacy_order&new=TRUE'">
+<!-- end order_left -->
+

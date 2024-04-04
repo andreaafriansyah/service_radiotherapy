@@ -1,0 +1,49 @@
+<!-- START: select_petugas.html -->
+
+<form name="frm_search" method="POST" action="?mod=radiologi_no_header&cmd=popup_tambah_petugas&{SID}" class="forms">
+    <header>
+        <div class="search-toggle"></div>
+
+        {{Select Item}}
+    </header>
+
+    <div class="form-bg padding-10">
+        <fieldset>
+            <div>
+                <label>{{Nama Petugas}}</label>
+                <input type="text" name="keyw" id="keyw" value="{KEYW}" />
+            </div>
+        </fieldset>
+    </div>
+
+    <footer>
+        <input class="btn btn-primary" type="submit" name="submit" id="submit" value="{{Cari}}" />
+        <input class="btn btn-default" type="button" value="{{Tutup}}" onclick="window.close();" />
+    </footer>
+</form>
+
+<table width="100%" class="typ1 strp">
+    <thead>
+        <tr align="center">
+          	<th width="1%">No</th>
+          	<th>{{Nama Petugas}}</th>
+            <th width="10%" >&nbsp;</th>
+        </tr>
+    </thead>
+    <tbody>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <tr align="center">
+          	<td align="left">{VNO}</td>
+            <td align="left">{VTDKNAME}</td>
+            <td align="center"><input class="btn btn-default" type="button" value="{{Select}}" onClick="window.opener.tambahItemnya('{VTDKNAME}', '{VPID}');" /></td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+    </tbody>
+    <tfoot>
+    	<tr>
+        	<td colspan="5" class="paging">{PREVNEXT}</td>
+        </tr>
+    </tfoot>
+</table>
+
+<!-- END: select_petugas.html -->

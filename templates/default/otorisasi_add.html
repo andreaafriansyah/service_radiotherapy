@@ -1,0 +1,84 @@
+<!-- start otorisasi_add -->
+<script src="assets/jquery_select2/select2.full.min.js"></script>
+<script src="assets/jquery_select2/select2-dropdownPosition.js"></script>
+<link rel="stylesheet" href="assets/jquery_select2/select2.css">
+<style type="text/css">
+	.select2-container {
+		width: 100% !important;
+	}
+	form fieldset div span {
+		padding: 0px 0;
+		margin:0px 0;
+	}
+
+	.select2-results__option:not([id]) {
+		min-height: 12.8px;
+	}
+	.select2-container--default .select2-selection--single {
+		padding-left: 5px !important;
+	}
+	.select2-results {
+		font-size: 80%;
+	}
+</style>
+<script type="text/javascript">
+	$(document).ready(function () {
+		$('#autgid, #pid').select2({
+			dropdownPosition: 'below',
+		});
+	});
+</script>
+<script>
+function check_form(){
+	var group = $('#autgid').val();
+	if(group==''){
+		alert('{group_kosong}');
+		$('#autgid').focus();
+		return false;
+	}
+	var pid = $('#pid').val();
+	if(pid==''){
+		alert('{pid_kosong}');
+		$('#pid').focus();
+		return false;
+	}
+}
+</script>
+<div class="popwrap">
+	<div class="popheader clear">
+		<form method="POST" action="?mod=otorisasi&cmd=tambah_otorisasi_act" name="fadd" class="forms clear" onsubmit="return check_form();">
+			<header>{JUDUL}</header>
+			<div class="padding-10 form-bg">
+				<fieldset class="hlf">
+					<div>
+						<label>{GROUP}</label>
+						{IGROUP}
+					</div>
+				</fieldset>
+				<fieldset class="hlf">
+					<div>
+						<label>{USER}</label>
+						{IUSER}
+					</div>
+				</fieldset>
+			</div>
+			<footer>
+				<div class="left">
+					<input class="btn btn-default" name="tambah" type="button" value="{Tutup}" onclick="window.close();"/>
+				</div>
+				<input class="btn btn-primary" name="simpan" type="submit" value="{Simpan}"/>
+			</footer>
+		</form>
+	</div>
+</div>
+<script>
+$(function()
+{   
+    $('#autgid').change(function()
+    {
+		var autgid = $(this).val();
+        window.location.replace('?mod=otorisasi_nh&cmd=tambah_otorisasi&autgid='+autgid);
+    });   
+});
+</script>
+<!-- end otorisasi_add -->

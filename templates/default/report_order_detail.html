@@ -1,0 +1,130 @@
+<!-- START: report_order_detail.html -->
+
+<script type="text/javascript">
+	function do_printxls (type) {
+		$link = "cetak.php?mod=laboratory_report_noheader&cmd=report_order_detail";
+		$link += "&tgl1="+frm.tgl1.value;
+		//$link += "&h="+frm.h.value;
+		//$link += "&i="+frm.i.value;
+		$link += "&tgl2="+frm.tgl2.value;
+		//$link += "&h2="+frm.h2.value;
+		//$link += "&i2="+frm.i2.value;
+		$link += "&no_order="+frm.no_order.value;
+		$link += "&no_rm="+frm.no_rm.value;
+		$link += "&nama_pasien="+frm.nama_pasien.value;
+		$link += "&no_reg="+frm.no_reg.value;
+		$link += "&jenis_pasien="+frm.jenis_pasien.value;
+		$link += "&room_id="+frm.room_id.value;
+
+		if (type == 1) {
+			$link += "&is_excel=yes";
+			window.location.replace($link);
+		} else {
+			$link += "&is_print=yes";
+			popFullScreen($link);
+		};
+	}
+</script>
+<div class="general-container">
+
+	<form name="frm" id="frm" method="POST" action="?mod=laboratory_report&cmd=report_order_detail&{SID}" class="forms">
+		<header>{TITLE}</header>
+		<div class="padding-10 form-bg">
+			<fieldset class="fth">
+				<div>
+					<label class="float-fix">{PERIODE}</label>
+					<input type="text" class="float" style="width: 30%;" name="tgl1" id="tgl1" value="{VTGL1}" readonly="" />
+					<span class="float fas fa-calendar-alt append"  onclick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+					<span class="float" style="width: 12%; text-align: center;">S/D</span>
+					<input type="text" class="float" style="width: 30%;" name="tgl2" id="tgl2" value="{VTGL2}" readonly="" />
+					<span class="float fas fa-calendar-alt append"  onclick="return showCalendar('tgl2', 'dd-mm-y')"></span>
+				</div>
+			</fieldset>
+			<fieldset class="egt">
+				<div>
+					<label>{NO_ORDER}</label>
+					<input type="text" name="no_order" id="no_order" value="{VNO_ORDER}" />
+				</div>
+			</fieldset>
+			<fieldset class="egt">
+				<div>
+					<label>{NO_REG}</label>
+					<input type="text" name="no_reg" id="no_reg" value="{VNO_REG}" />
+				</div>
+			</fieldset>
+			<fieldset class="sxt">
+				<div>
+					<label>{NAMA_PASIEN}</label>
+					<input type="text" name="nama_pasien" id="nama_pasien" value="{VNAMA_PASIEN}" />
+				</div>
+			</fieldset>
+			<fieldset class="egt">
+				<div>
+					<label>{NO_RM}</label>
+					<input type="text" name="no_rm" id="no_rm" value="{VNO_RM}" />
+				</div>
+			</fieldset>
+			<fieldset class="sxt">
+				<div>
+					<label>{JENIS_PASIEN}</label>
+					{CBJP}
+				</div>
+			</fieldset>
+			<fieldset class="sxt">
+				<div>
+					<label>{ROOM}</label>
+					{CBROOM}
+				</div>
+			</fieldset>
+		</div>
+		<footer>
+			<input class="btn btn-default" type="button" name="xls" id="xls" value="SIMPAN KE EXCEL" onclick="do_printxls(1);" />
+			<input class="btn btn-default" type="button" name="print" id="print" value="CETAK" onclick="do_printxls();" />
+			<input class="btn btn-primary" type="submit" name="view" id="view" value="{VIEW}" />
+		</footer>
+	</form>
+
+	<table width="100%" class="typ1 strp">
+		<thead>
+			<tr>
+				<th width="3%">No</th>
+				<th width="9%">{TGL_ORDER}</th>
+				<th width="3%">{NO_RM}</th>
+				<th width="10%">{NAMA_PASIEN}</th>
+				<th width="3%">{NO_REG}</th>
+				<th width="5%">{NO_ORDER}</th>
+				<th width="7%">{TYPE_REG}</th>
+				<th width="7%">{FIRM}</th>
+				<th width="8%">{USER_ORDER}</th>
+				<th width="10%">{DOK_SEND}</th>
+				<th width="10%">{PARAM}</th>
+				<th width="10%">{CAT}</th>
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr>
+				<td align="center">{VNO}</td>
+				<td align="center">{VTGL_ORDER}</td>
+				<td align="center">{VNO_RMD}</td>
+				<td>{VNAMA_PASIEND}</td>
+				<td align="center">{VNO_REGD}</td>
+				<td align="center">{VNO_ORDERD}</td>
+				<td align="center">{VTYPE_REG}</td>
+				<td align="center">{VFIRM}</td>
+				<td>{VUSER_ORDER}</td>
+				<td>{VDOK_SEND}</td>
+				<td>{VPARAM}</td>
+				<td>{VCAT}</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+		<tfoot>
+			<tr>
+				<td colspan="12" class="paging">{PREVNEXT}</td>
+			</tr>
+		</tfoot>
+	</table>
+
+</div>
+<!-- END: report_order_detail.html -->

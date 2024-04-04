@@ -1,0 +1,369 @@
+<!-- start surat_keterangan_lahir_new.html -->
+<script language="JavaScript">
+function disableCtrlKeyCombination(e)
+{
+        //list all CTRL + key combinations you want to disable
+       var key;
+        var isCtrl;
+
+        if(window.event)
+        {
+                key = window.event.keyCode;     //IE
+                if(window.event.ctrlKey)
+                {
+                        alert('Gunakan tombol print di pojok kiri atas!!');
+                        return false;//isCtrl = true;
+                }
+        }
+        else
+        {
+                key = e.which;     //firefox
+                if(e.ctrlKey)
+                {
+                        alert('Gunakan tombol print di pojok kiri atas!!');
+                        return false;
+                }
+        }
+
+        return true;
+}
+function printPage() { 
+    var vnomor = $('#vnomor').val();
+    var vdokter = $('#vdokter').val();
+    var vdokter2 = $('#vdokter2').val();
+    var vdiberikan_tgl = $('#vdiberikan_tgl').val();
+    //var vkb = $('#vkb').val();
+    //var vkembar = $('#vkembar').val();
+    if(vnomor==''){ vnomor = '&nbsp;&nbsp;&nbsp;'; }
+    if(vdokter==''){ vdokter = '&nbsp;&nbsp;&nbsp;'; }
+    if(vdokter2==''){ vdokter2 = '&nbsp;&nbsp;&nbsp;'; }
+    if(vdiberikan_tgl==''){ vdiberikan_tgl = '&nbsp;&nbsp;&nbsp;'; }
+    //if(vkb==''){ vkb = '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'; }
+    //if(vkembar==''){ vkembar = '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'; }
+      
+  //$('#vpj_text').html('('+vpj+')');
+  //$('#vpetugas_text').html('('+vpetugas+')');
+  
+    document.getElementById('divButtons').style.display='none'; 
+    $('#vnomor_text').html('{NOMOR} : '+vnomor);
+    $('#vdokter_text').html('('+vdokter+')');
+     $('#vdokter_text2').html('('+vdokter2+')');
+    $('#vdiberikan_tgl_text').html('Diberikan Tanggal : '+vdiberikan_tgl+'');
+    //$('#vkb_text').html(''+vkb+'');
+    //$('#vkembar_text').html(''+vkembar+'');
+    window.print();
+    document.getElementById('divButtons').style.display='';
+    $('#vnomor_text').html('{NOMOR} : <input type="text" name="nomor" id="vnomor" value="'+vnomor+'" />');
+    $('#vdokter_text').html('(<input type="text" id="vdokter" name="vdokter" value="'+vdokter+'" style="text-align: center;" />)');
+    $('#vdokter_text2').html('(<input type="text" id="vdokter2" name="vdokter2" value="'+vdokter2+'" style="text-align: center;" />)');
+    $('#vdiberikan_tgl_text').html('Diberikan Tanggal : <input type="text" name="vdiberikan_tgl" id="vdiberikan_tgl" value="'+vdiberikan_tgl+'" />');
+    //$('#vkb_text').html('<input type="text" name="vkb" id="vkb" value="'+vkb+'" />');
+    //$('#vkembar_text').html('<input type="text" name="vkembar" id="vkembar" value="'+vkembar+'" />');
+    return false;
+
+} 
+
+function show_depan(){
+    document.getElementById('show_depan').style.display = '';
+    document.getElementById('show_belakang').style.display = 'none';
+}
+
+function show_belakang(){
+    document.getElementById('show_depan').style.display = 'none';
+    document.getElementById('show_belakang').style.display = '';
+}
+</script>
+
+<body onKeyPress="return disableCtrlKeyCombination(event);">
+<div class="print_function" id="divButtons">
+  <input name="button2" type="button"  onClick="printPage();" value = "Print"  />
+  <input type="button" value = "Tutup" onClick="JavaScript:window.close();"  />&nbsp;&nbsp;
+  <span style="font-size:0.75em;">
+  <input type="radio" name="pilih_print" id="print_depan"  value="depan" onclick="show_depan();" {CHK_PRINT1}> Print depan &nbsp;
+  <input type="radio" name="pilih_print" id="print_belakang" value="belakang" onclick="show_belakang();" {CHK_PRINT2}> Print belakang
+  </span>
+</div>
+
+<div  class="print_spasi_1">
+<div style="margin-top: 1.5cm;"></div>
+<div style="width: 18.5cm; margin: 0 auto 5px auto;">
+
+<div id="show_depan" style="display: ">
+
+<div style=" display:block; margin-bottom:5px;"><img style="width:200px;" src="{VLOGO}"></div>
+<div style="text-align:center; margin-bottom:10px; font-size:0.8em;">
+    <span>{VRS_ADDR}, {VRS_CITY} - {VRS_ZIP} Telp. : {VRS_PHONE} (Hunting) Fax : {VRS_FAX}</span>
+</div>
+<div style="border-width:2px; border-style:solid;border-color:#000000;">
+<div style="border-width:4px; border-style:double;border-color:#000000; margin: 0px;">
+<div style="width: 17cm; margin: 0 auto 5px auto; font-size:1.2em;">
+<table width="100%" style="vertical-align: top;" class="cleared">
+<tr>
+    <td colspan="9" align="center" height="60px">
+    <p style="font-size: 1.5em;font-weight: bold;"><u>{SURAT_KETERANGAN_LAHIR}</u></p>
+    <h4>(Birth Certificate)</h4>
+    <div id="vnomor_text" style="float: none;font-size: 1.2em;font-weight: bold;">{NOMOR} : <input type="text" name="nomor" id="vnomor" value="{VNOMOR}" /></div>
+    </td>
+</tr>
+<tr><td colspan="9"><br/></td></tr>
+<tr>
+    <td colspan="9" style="margin-top:15Spx;">
+    <div>{TANDATANGAN} : {VDOKTER}</div>
+    <div style="border-bottom:1px dotted #000; display:block; font-style:normal;font-size:1em; display:inline;">{MENERANGKAN} {VSEX}</div>
+    <span><em>The undersigned obstetrician herewith certify the birth of {VSEX2} infant </em></span>
+    <br/>
+    </td>
+</tr>
+<tr>
+    <td>
+    <div style="border-bottom:1px dotted #000; display:block; font-style:normal;font-size:1em; display:inline;">{NAMA_BAYI}</div> <span><em>Name</em></span>
+    </td>
+    <td width="5px"> : </td>
+    <td colspan="6"><b>{VBAYI}</b></td>
+</tr>
+<tr>
+    <td>
+    <div style="border-bottom:1px dotted #000; display:block; font-style:normal;font-size:1em; display:inline;">{NAMA_IBU}&nbsp;&nbsp;&nbsp;</div><span><em>Mother's Name</em></span>
+    </td>
+    <td> : </td>
+    <td colspan="6">{VIBU}</td>
+</tr>
+<tr>
+    <td>
+    <div style="border-bottom:1px dotted #000; display:block; font-style:normal;font-size:1em; display:inline;">{ID}</div><span><em>Id no / Pasport no</em></span>
+    </td>
+    <td> : </td>
+    <td colspan="6">{VID_IBU}</td>
+</tr>
+<tr>
+    <td>
+    <div style="border-bottom:1px dotted #000; display:block; font-style:normal;font-size:1em; display:inline;">{JOB}&nbsp;&nbsp;&nbsp;</div><span><em>Occupation</em></span>
+    </td>
+    <td> : </td>
+    <td colspan="6">{VJOB_IBU}</td>
+</tr>
+<tr>
+    <td>
+    <div style="border-bottom:1px dotted #000; display:block; font-style:normal;font-size:1em; display:inline;">{ADDR}</div><span><em>Home Address</em></span>
+    </td>
+    <td> : </td>
+    <td colspan="6">{VADDR_IBU}</td>
+</tr>
+<tr>
+    <td>
+    <div style="border-bottom:1px dotted #000; display:block; font-style:normal;font-size:1em; display:inline;">{NAMA_AYAH}&nbsp;&nbsp;&nbsp;</div><span><em>Father's Name</em></span>
+    </td>
+    <td> : </td>
+    <td colspan="6">{VAYAH}</td>
+</tr>
+<tr>
+    <td>
+    <div style="border-bottom:1px dotted #000; display:block; font-style:normal;font-size:1em; display:inline;">{ID}</div><span><em>Id no / Pasport no</em></span>
+    </td>
+    <td> : </td>
+    <td colspan="6">{VID_AYAH}</td>
+</tr>
+<tr>
+    <td>
+    <div style="border-bottom:1px dotted #000; display:block; font-style:normal;font-size:1em; display:inline;">{JOB}&nbsp;&nbsp;&nbsp;</div><span><em>Occupation</em></span>
+    </td>
+    <td> : </td>
+    <td colspan="6">{VJOB_AYAH}</td>
+</tr>
+<tr>
+    <td>
+    <div style="border-bottom:1px dotted #000; display:block; font-style:normal;font-size:1em; display:inline;">{ADDR}</div><span><em>Home Address</em></span>
+    </td>
+    <td> : </td>
+    <td colspan="6">{VADDR_AYAH}</td>
+</tr>
+<tr>
+    <td>
+    <div style="border-bottom:1px dotted #000; display:block; font-style:normal;font-size:1em; display:inline;">{Hari}</div><span><em>On Day</em></span>
+    </td>
+    <td> : </td>
+    <td>{VHARI} </td>
+    <td>
+    <div style="border-bottom:1px dotted #000; display:block; font-style:normal;font-size:1em; display:inline;">{TGL}</div><span><em>Date</em></span>
+    </td>
+    <td>: {VTGL}</td>
+    <td>
+    <div style="border-bottom:1px dotted #000; display:block; font-style:normal;font-size:1em; display:inline;">{JAM}</div><span><em>Time</em></span> 
+    </td>
+    <td>:{VJAM}</td>
+</tr>
+<tr>
+    <td colspan="9">
+    <table width="100%" style="margin-top: 10px;">
+      <tr>
+        <td rowspan="5" width="10%">{BIODATA}</td>
+        <td width="35%">
+        1. <div style="border-bottom:1px dotted #000; display:block; font-style:normal;font-size:1em; display:inline;">{WEIGHT}&nbsp;&nbsp;&nbsp;</div>
+        <span><em>&nbsp;&nbsp;&nbsp;&nbsp;Weight</em></span> 
+        </td>
+        <td>:</td>
+        <td>{VWEIGHT}</td>
+        <td>
+        <div style="border-bottom:1px dotted #000; display:block; font-style:normal;font-size:1em; display:inline;">{LENGTH}&nbsp;&nbsp;&nbsp;</div>
+        <span><em>Length</em></span> 
+        </td>
+        </td>
+        <td>:</td>
+        <td>{VLENGTH}</td>
+      </tr>
+      <tr>
+        <td>
+        2. <div style="border-bottom:1px dotted #000; display:block; font-style:normal;font-size:1em; display:inline;">{KEL_TUNGGAL}</div>
+        <span><em>&nbsp;&nbsp;&nbsp;&nbsp;Single/ Multiple labor</em></span> 
+        </td>
+        <td>:</td>
+        <td>{VKEL_TUNGGAL}</td>
+        <td colspan="3" align="center" width="28%">(Kode ICD)</td>
+      </tr>
+      <tr>
+        <td>
+        3. <div style="border-bottom:1px dotted #000; display:block; font-style:normal;font-size:1em; display:inline;">{KEL_NORMAL}</div>
+        <span><em>&nbsp;&nbsp;&nbsp;&nbsp;Spontan labor</em></span> 
+        </td>
+        <td>:</td>
+        <td>{VKEL_NORMAL}</td>
+        <td colspan="3" align="center">
+          <div style="height: 30px; margin: 0 auto 5px auto; border-top-width:1px; border-bottom-width:1px; border-left-width:2px; border-right-width:2px; border-style:solid;border-color:#000000;">
+          <div style="height: 22px; border-top-width:4px; border-top-style:double; border-bottom-width:4px; border-bottom-style:double; border-color:#000000;">
+          
+          </div></div>
+        </td>
+      </tr>
+      <tr>
+        <td>
+        4. <div style="border-bottom:1px dotted #000; display:block; font-style:normal;font-size:1em; display:inline;">{KEL_TDK}</div>
+        <span><em>&nbsp;&nbsp;&nbsp;&nbsp;Pathological labor</em></span> 
+        </td>
+        <td>:</td>
+        <td>{VKEL_TDK}</td>
+        <td colspan="3" align="center">
+          <div style="height: 30px; margin: 0 auto 5px auto; border-top-width:1px; border-bottom-width:1px; border-left-width:2px; border-right-width:2px; border-style:solid;border-color:#000000;">
+          <div style="height: 22px; border-top-width:4px; border-top-style:double; border-bottom-width:4px; border-bottom-style:double; border-color:#000000;">
+          
+          </div></div>
+        </td>
+      </tr>
+      <tr>
+        <td>
+        5. <div style="border-bottom:1px dotted #000; display:block; font-style:normal;font-size:1em; display:inline;">{KELAINAN}</div>
+        <span><em>&nbsp;&nbsp;&nbsp;&nbsp;Hereditary defect</em></span> 
+        </td>
+        </td>
+        <td>:</td>
+        <td>{VKELAINAN}</td>
+        <td colspan="3" align="center">
+          <div style="height: 30px; margin: 0 auto 5px auto; border-top-width:1px; border-bottom-width:1px; border-left-width:2px; border-right-width:2px; border-style:solid;border-color:#000000;">
+          <div style="height: 22px; border-top-width:4px; border-top-style:double; border-bottom-width:4px; border-bottom-style:double; border-color:#000000;">
+          
+          </div></div>
+        </td>
+      </tr>
+    </table>
+    </td>
+</tr>
+<tr>
+    <td colspan="9" align="right">
+    <table width="100%" style="margin-top: 20px;">
+        <tr>
+            <td width="65%"></td>
+            <td align="center">{VKOTA}, {VTGLNOW}</td>
+        </tr>
+        <tr>
+            <td colspan="2" height="40px"></td>
+        </tr>
+        <tr>
+            <td></td>
+            <td align="center">
+            <div id="vdokter_text">(<input type="text" width="200px" name="vdokter" id="vdokter" value="{VDOKTER}" style="text-align: center;" />)</div>
+            <br/>
+            </td>
+        </tr>
+    </table>
+    </td>
+</tr>
+<tr>
+    <td colspan="9" align="center">
+        <div id="vdiberikan_tgl_text">Diberikan Tanggal : <input type="text" width="200px" name="vdiberikan_tgl" id="vdiberikan_tgl" value="{VTGLNOW}" style="text-align: left;" /></div>
+        <br/>
+    </td>
+</tr>
+</table>
+</div>
+
+</div><!-- end border 2 -->
+</div><!-- end border 1 -->
+</div><!-- end show_depan -->
+
+<div id="show_belakang" style="display:none">
+<br/>
+<table width="100%" style="vertical-align: top;" class="cleared">
+    <tr>
+        <td colspan="2" align="center">
+            <p style="font-size: 1.8em;font-weight: bold; text-decoration:underline;">Sidik Telapak Kaki Bayi</p>
+            <p style="font-size: 1.8em;font-weight: bold; font-style:italic;">Baby's Foot Print</p>
+        </td>
+    </tr>
+    <tr>
+        <td width="50%" align="center">
+            <p style="font-size: 1.5em;font-weight: normal; text-decoration:underline;">Sidik Telapak Kaki Kiri</p>
+            <p style="font-size: 1.5em;font-weight: normal; font-style:italic;">Left Foot Print</p>
+
+            <div style="height: 450px; margin: 5px 15px 10px auto; border: 2px solid #000;">
+            <div style="height: 442px;border: 4px double #000;">
+            </div></div>
+        </td>
+        <td width="50%" align="center">
+            <p style="font-size: 1.5em;font-weight: normal; text-decoration:underline;">Sidik Telapak Kaki Kanan</p>
+            <p style="font-size: 1.5em;font-weight: normal; font-style:italic;">Right Foot Print</p>
+
+            <div style="height: 450px; margin: 5px auto 10px 15px; border: 2px solid #000;">
+            <div style="height: 442px;border: 4px double #000;">
+            </div></div>
+        </td>
+    </tr>
+    <tr>
+        <td colspan="2" align="center">
+            <br/>
+            <p style="font-size: 1.8em;font-weight: bold; text-decoration:underline;">Sidik Ibu Jari Tangan Ibu</p>
+            <p style="font-size: 1.8em;font-weight: bold; font-style:italic;">Mother's Thumb Print</p>
+        </td>
+    </tr>
+    <tr>
+        <td width="50%" align="center">
+            <p style="font-size: 1.5em;font-weight: normal; text-decoration:underline;">Sidik Ibu Jari Tangan Kiri</p>
+            <p style="font-size: 1.5em;font-weight: normal; font-style:italic;">Left Thumb Print</p>
+
+            <div style="height: 200px; margin: 5px 15px 10px auto; border: 2px solid #000;">
+            <div style="height: 192px;border: 4px double #000;">
+            </div></div>
+        </td>
+        <td width="50%" align="center">
+            <p style="font-size: 1.5em;font-weight: normal; text-decoration:underline;">Sidik Ibu Jari Tangan Kanan</p>
+            <p style="font-size: 1.5em;font-weight: normal; font-style:italic;">Right Thumb Print</p>
+
+            <div style="height: 200px; margin: 5px auto 10px 15px; border: 2px solid #000;">
+            <div style="height: 192px;border: 4px double #000;">
+            </div></div>
+        </td>
+    </tr>
+    <tr>
+        <td colspan="2" align="center">
+            <br/>
+            {VKOTA}, {VTGLNOW}
+            <br/><br/><br/><br/><br/>
+            <div id="vdokter_text2">(<input type="text" width="400px" name="vdokter2" id="vdokter2" value="{VDOKTER}" style="text-align: center;" />)</div>
+        </td>
+    </tr>
+</table>
+</div><!-- end show_belakang -->
+
+</div> 
+</div><!-- print_spasi_1 -->
+
+</body>
+<!-- end surat_keterangan_lahir_new.html -->

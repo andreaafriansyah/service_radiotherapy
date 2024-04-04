@@ -1,0 +1,120 @@
+<!-- start ar_settlement_report -->
+<div class="general-container">
+
+{PARAM}
+
+	<form name="frm_cancel" method="POST" action="?mod=report_company_bill&cmd=cancel_ar_receive_payment" class="forms">
+		<table width="100%" class="typ1 strp">
+			<thead>
+				<tr> 
+				<th width="1%">NO</th>
+				<th>No. Reg </th>
+				<th>NAMA PASIEN </th>
+				<th>BILL NO</th>
+				<th width="1%">TGL</th>
+				<th>NO. INVOICE</th>
+                                <th>NO. PEMBAYARAN</th>
+				<th>JUMLAH UANG</th>
+				<th>SALDO</th>
+				<th>PERUSAHAAN</th>
+				<th>TYPE</th>
+				<th>CHECK OUT</th>
+				<th>USER</th>
+				<th>CREATE TIME</th>
+				<th>
+					  CANCEL ?<br />
+					  <input type="checkbox" name="chk_all" id="chk_all" onchange="cek_all(this);" />
+				</th>
+				</tr>
+			</thead>
+			<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+
+				<!-- BEGIN DYNAMIC BLOCK: anak -->
+
+					<tr> 
+						<td>{no}</td>
+						<td nowrap="nowrap">{no_reg}</td>
+						<td nowrap="nowrap">{coname}</td>
+						<td nowrap="nowrap">{ref_text}</td>
+						<td nowrap>{mydate}</td>
+						<td align="center" nowrap>{vno_inv}</td>
+                                                <td align="center" nowrap>{vno_pay}</td>
+						<td align="right" nowrap>{myamount}</td>
+						<td align="right" nowrap>{saldo}</td>
+						<td align="right" nowrap>{corporate}</td>
+						<td align="right" nowrap>{type}</td>
+						<td align="right" nowrap>{checkout}</td>
+						<td align="right" nowrap>{user}</td>
+						<td align="right" nowrap>{create_time}</td>
+						<td align="center" nowrap>{cancel}</td>
+					</tr>		
+
+				<!-- END DYNAMIC BLOCK: anak -->
+				<tr> 
+					<td align="right" class="label" colspan="7">{total_coname}</td>
+					<td align="right" class="label" nowrap><font color="#DFE8F6" style="text-shadow: none" testah="#15428B">{jml_myamount}</font></td>
+					<td align="right" class="label" nowrap>{jml_up0}</td>
+					<td class="label"></td>
+					<td class="label"></td>
+					<td class="label"></td>
+					<td class="label"></td>
+					<td class="label"></td>
+					<td class="label"></td>
+				</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+			</tbody>
+		</table>	
+		<!-- BEGIN DYNAMIC BLOCK: cancel -->
+		<footer>
+			<input class="btn btn-primary" type="button" value="Batal Penerimaan Pembayaran" onclick="if(confirm('Cancel A/R Receive Payment ?')) frm_cancel.submit();" />
+		</footer>
+		<!-- END DYNAMIC BLOCK: cancel -->
+	</form>
+
+</div>
+
+<script type="text/javascript">
+	$(document).ready(function() {
+		$('.cancel_ar').each(function (index, value) {
+			$("#cancel_ar_"+(index)).change(function() {
+				var bpid  = $("#cancel_ar_"+(index)).attr("data-bpid");
+				var noreg  = $("#cancel_ar_"+(index)).attr("data-noreg");
+			});
+		});
+	});
+
+	function cek_all (obj) {
+		var idx = '{VIDX}';
+		var sel = (obj.checked) ? true : false;
+
+		for (var i = 0; i < idx; i++)
+			$("#cancel_ar_"+(i)).attr('checked', sel);
+	}
+
+	function cek_ap (bpid, index) {
+		$.ajax({
+			url: "index.php?mod=report_company_bill_noheader&cmd=ajax_ap_payment_new",
+			dataType:'JSON',
+			type: 'POST',
+			data : {
+				bpid 	: bpid,
+			},
+
+			success: function (data) {
+				var x = JSON.parse(data);
+
+				if (x.success) {
+					alert('Cancel A/R Tidak Bisa Dilakukan, Karena A/P Dokter Nya Belum Dicancel Untuk No Billing '+x.bill_no);
+					$("#cancel_ar_"+(index)).attr('checked', false);
+				} else
+					$("#cancel_ar_"+(index)).attr('checked', true);
+			},
+
+			error: function () {
+
+			}
+		});
+	}
+</script>
+<!-- end ar_settlement_report -->

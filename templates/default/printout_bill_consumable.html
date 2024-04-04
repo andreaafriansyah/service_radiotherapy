@@ -1,0 +1,142 @@
+<!-- start : printout_bill_consumable.html --><head>
+<link href="images/tprint_2.css" rel="stylesheet" type="text/css">
+</head>
+
+<div id="printprev">
+	<div style="border:1px solid #723B71; padding: 2px;">
+		<!-- header -->
+		<div style="border:1px solid #723B71; border-bottom: none;">
+		<table width="100%"  align="center"  cellspacing="2" class="invhdr">
+		<tr>
+			<td width="9%" align="center" valign="middle"><img src="images/{IMG_BANNER}" width="75" height="63"></td>
+			<td width="91%">
+				<div class="queue">
+					<table width="100%"  cellspacing="0" >
+					<tr>
+						<td width="40%">Date </td>
+						<td>:&nbsp;{TANGGAL}</td>
+					</tr>
+					<tr>
+						<td>Queue No </td>
+						<td>:&nbsp;{NOURUT}</td>
+					</tr>
+					<tr>
+						<td>Queue Time  </td>
+						<td>:&nbsp;{JAM}</td>
+					</tr>
+					</table>				
+				</div>
+				<div class="invcomptitle">{RS NAME}</div>				
+				<div class="invcompaddress">
+					{RS ADDRESS} &nbsp;Phone/Fax : {RS PHONE}<br>
+					{RS CITY} - {RS PROVINSI}				
+				</div>			
+			</td>
+		</tr>
+		</table>	
+		</div>
+		<!-- header -->
+		<div id="printlistnb">
+			<div class="innerWrap">
+				<div align="center" style="background: #B877B7; border-bottom: 1px solid #fff; padding: 8px 0px; color: #fff;">
+					<h2 style="text-decoration: underline;">{INVOICE PEMBAYARAN}<br />
+						<span >{NOREG}</span></h2> 				
+				</div>
+					
+				<!-- identity patient -->
+				<div align="center" style="background: #F0E1F0; padding: 5px; font: normal 12pt Arial, Helvetica, sans-serif;">
+				<table width="100%"  align="center"    class="invhdr">
+				<tr>
+					<td width="747" align="left" valign="middle"><div style="color: #666; margin: 2px; padding: 2px;">M.R.N </div></td>
+					<td width="490" align="left" valign="middle"><div style="margin: 2px; padding: 2px;">:&nbsp;{NOPID}</div></td>
+					<td width="122" align="left" valign="middle"><div style="color: #666; margin: 2px; padding: 2px;">Reg. Date </div></td>
+					<td width="422" align="left" valign="middle"><div style="margin: 2px; padding: 2px;">:&nbsp;{REGDATE}</div></td>
+				</tr>
+				<tr>
+					<td align="left" valign="middle"><div style="color: #666; margin: 2px; padding: 2px;">Name </div></td>
+					<td align="left" valign="middle"><div style="margin: 2px; padding: 2px;">:&nbsp;<span class="upwords">{NAMA}</span></div></td>
+					<td align="left" valign="middle"><div style="color: #666; margin: 2px; padding: 2px;">Age</div></td>
+					<td align="left" valign="middle"><div style="margin: 2px; padding: 2px;">:&nbsp;<span class="upwords">{VUMUR}</span></div></td>
+				</tr>
+				<tr>
+					<td width="747" align="left" valign="middle"><div style="color: #666; margin: 2px; padding: 2px;">Insurer</div></td>
+					<td align="left" valign="middle"><div style="margin: 2px; padding: 2px;">:&nbsp;
+					<!-- BEGIN DYNAMIC BLOCK: rowPasienFirm --> 
+					{P_FIRMNAME}
+					<!-- END DYNAMIC BLOCK: rowPasienFirm -->
+					</div>		
+					</td>
+					<td align="left" valign="middle"><div style="color: #666; margin: 2px; padding: 2px;">Doctor</div></td>
+					<td align="left" valign="middle"><div style="margin: 2px; padding: 2px;">:&nbsp;{DOKTER}</div></td>
+				</tr>
+				<tr>
+					<td align="left"><div style="color: #666; margin: 2px; padding: 2px;">Address</div></td>
+					<td colspan="3" align="left" valign="middle"><div style="margin: 2px; padding: 2px; height: 50px;">:&nbsp;<font color="#000000">{ADDR}</font></div>
+					</td>
+				</tr>
+				</table>
+				</div>
+				<!-- identity patient -->
+			</div>
+		</div>
+		
+		<!-- detail -->
+		<div id="printlistnb">
+			<div class="innerWrap">
+				<div id="invitem">
+				<table width="100%"  align="center"    class="invhdr">
+				<tr>
+				  <td colspan="3" bgcolor="#B877B7" style="color: #fff; border: 1px solid #723B71;">{DESC}</td>
+				  <td bgcolor="#B877B7" style="color: #fff; border: 1px solid #723B71;">{UNIT}</td>
+				  <td bgcolor="#B877B7" style="color: #fff; border: 1px solid #723B71;" width="5%">&nbsp;</td>
+				  <td align="right" bgcolor="#B877B7" style="color: #fff; border: 1px solid #723B71;" width="25%">{TOTAL}</td>
+				  </tr>
+				<tr> 
+					<td colspan="6"  style="color: #666; border: 1px solid #ccc;">Biaya Obat dan Alkes Perawatan</td>
+				</tr>
+				<!--tr> 
+					<td colspan="6"-->
+						<!-- BEGIN DYNAMIC BLOCK: row_obt -->
+						<!--table width="100%"  cellspacing="0" -->
+						<tr>
+							<td colspan="3">&nbsp;&nbsp;&nbsp;{DESC}</td>
+							<td>{UNIT}</td>
+							
+              <td width="5%">&nbsp;</td>
+							<td width="25%" align="right">{AMOUNT}</td>
+						</tr>
+						<!--/table-->
+						<!-- END DYNAMIC BLOCK: row_obt -->					<!--/td>
+				</tr-->  				
+				<tr>
+					<td colspan="4" bgcolor="#B877B7" style="color: #fff; border: 1px solid #723B71;">Total</td>
+					
+              <td width="5%" bgcolor="#B877B7" style="color: #fff; border: 1px solid #723B71;">&nbsp;</td>
+					<td width="25%" align="right" bgcolor="#B877B7" style="color: #fff; border: 1px solid #723B71;">{VTOTAL}</td>
+				</tr>
+				<tr>
+					<td colspan="6" align="right">{vterbilang}</td>
+				</tr>
+				<tr> 
+					<td colspan="6">
+						<div style="text-align: right; padding-right: 50px; margin-bottom: 5px; color: #ccc;">
+								<br>
+								<br>
+								{ROW_PETUGAS}
+								<br>
+								<br>
+								<br>
+								<br>								
+								<br>								
+								<br>								
+								<br>
+							</div>					</td>
+				</tr>
+				</table>
+				</div>
+			</div>
+		</div>
+		<!-- detail -->
+	</div>
+</div>
+<!-- end : printout_bill_consumable.html -->

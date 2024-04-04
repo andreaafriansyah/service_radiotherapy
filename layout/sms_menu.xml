@@ -1,0 +1,12 @@
+<?xml version="1.0"?>
+<layout>
+<top>
+<part type="graphical" name="user" sub="auth" />
+<part type="graphical" name="crm" sub="menu_crm" />
+<part type="graphical" name="crm" sub="sms_menu" />
+</top>
+<mid>
+<part type="graphical" name="crm" sub="view_flow" />
+</mid>
+<low><part type="graphical" name="blank" sub="blank" /></low>
+</layout>

@@ -1,0 +1,996 @@
+<!-- start popup_bill_rawat_jalan --> 
+<a href="?mod=patient_list_notes&regpid={REGPID}&pid={PID}&{SID}" onClick="NewWindow(this.href,'Notes','800','400','yes');return false;">{JAVA}</a> 
+
+<script language="javascript">
+
+var jml_line = {JML_LINE};
+var loaded_rows = 0;
+var pageLoaded = false;
+// Variable form field obj name.
+var varSHarga = 'sharga';
+var varTax = 'tax';
+var varHarga = 'harga';
+var varJumlah = 'jumlah';
+var varPotongan = 'potongan';
+var varAmount = 'amount';
+var varUnit = 'unit';
+var varPercent = 'percent';
+var varTotal = 'total';
+var varTotalRound = 'total_round';
+var varBillForm = 'bill';
+var varBprid = 'bprid';
+var varTPotongan = 'tPotongan';
+var varOldshare = 'oldshare';
+
+//NewWindow('print_no_style.php?mod=popup_kasir&cmd=please_wait&command=go_plwait','please wait',500,120,'no');
+
+function use_katastrofik()
+{
+	vkatastrofik = MWJ_findObj('katastrofik').checked;
+	
+	vstot2 = MWJ_findObj('stot2');
+	vtotal = MWJ_findObj('total');
+
+	totpot = 0;
+	totjml = 0;
+
+	for (var i = 1; i < jml_line + 1; i++)
+	{
+		varSuffix = '[' + i + ']';
+		oJml      = MWJ_findObj(varJumlah + varSuffix, 0);
+		oPotongan = MWJ_findObj(varPotongan + varSuffix, 0);
+		oAmount   = MWJ_findObj(varAmount + varSuffix, 0);
+		
+		if(vkatastrofik==true)
+		{
+			oPotongan.value = parseInt(oPotongan.value) + parseInt(oJml.value);
+			oJml.value = 0;
+		}
+		else
+		{
+			oPotongan.value = parseInt(oPotongan.value) - parseInt(oAmount.value);
+			oJml.value = parseInt(oAmount.value);
+		}	
+		
+		totpot = parseInt(totpot) + parseInt(oPotongan.value);
+		totjml = parseInt(totjml) + parseInt(oJml.value);		
+	}
+	
+	vstot2.value = totpot;
+	vtotal.value = totjml;
+}
+
+function rounding(input)
+{
+	a = Math.round(input/100) * 100;
+	b = 0;
+/*	b = input%100 ;
+	if(b < 50) b = 0;
+	if(b >= 50) b = 0;
+*/	result = (a+b);
+	return result;
+}
+
+function kenaikan()
+{
+  with (Math) 
+	{
+	  var oHarga, oJml, oPotongan, oAmount, oUnit, oPercent;
+		
+		for (var i = 1; i < jml_line; i++)
+		{
+		  	varSuffix = '[' + i + ']';
+      		oHarga    = MWJ_findObj(varHarga + varSuffix, 0);
+		  	oJml      = MWJ_findObj(varJumlah + varSuffix, 0);
+		  	oPotongan = MWJ_findObj(varPotongan + varSuffix, 0);
+			oAmount   = MWJ_findObj(varAmount + varSuffix, 0);
+			oUnit     = MWJ_findObj(varUnit + varSuffix, 0);
+			oPercent  = MWJ_findObj(varPercent,0);
+			oldJml    = oJml.value;
+			
+			// ((Harga * Unit) - Potongan) * ((100 + Percent) / 100)
+			oJml.value = round((((parseInt(oHarga.value) * parseInt(oUnit.value)) - parseInt(oPotongan.value))) * ((100 + parseInt(oPercent.value)) /100)); 
+  	  		oAmount.value = oJml.value;
+			document.bill.TOTAL.value= parseInt(document.bill.TOTAL.value)-parseInt(oldJml)+parseInt(oJml.value);
+		}
+	}
+}
+
+/**
+ * Calculate bill.
+ *
+ * @param int i Index.
+ */
+function calcBill(i)
+{
+//alert('potongan['+i+']');
+//alert(MWJ_findObj('potongan['+i+']').value);
+  with (Math) {
+	  var oHarga, oJml, oPotongan, oAmount, oUnit, oPercent;
+		var total = parseInt(document.forms[varBillForm].elements[varTotal].value);
+		var varSuffix = '[' + i + ']';
+		
+    	oHarga    = MWJ_findObj(varHarga + varSuffix);
+		oSHarga   = MWJ_findObj(varSHarga + varSuffix);
+		oJumlah   = MWJ_findObj(varJumlah + varSuffix);
+		oPotongan = MWJ_findObj(varPotongan + varSuffix);
+		oAmount   = MWJ_findObj(varAmount + varSuffix);
+		oUnit     = MWJ_findObj(varUnit + varSuffix);
+		oTotal    = MWJ_findObj(varTotal);
+		oTPotongan = MWJ_findObj(varTPotongan + varSuffix);
+		oldJumlah = oJumlah.value;
+		if (parseInt(oPotongan.value) > parseInt(oSHarga.value)) {
+		  alert('{Potongan melebihi harga}');
+		  oPotongan.value = oTPotongan.value;
+		  return;
+		}
+		
+		oJumlah.value = (parseInt(oSHarga.value)) - parseInt(oPotongan.value);
+		oAmount.value = oJumlah.value;
+		oTotal.value = parseInt(oTotal.value) - parseInt(oldJumlah) + parseInt(oJumlah.value);
+	
+    //alert('start ..., oJumlah.value:' + oJumlah.value + ' oAmount.value:' + oAmount.value + ' oTotal.value:' + oTotal.value);
+
+    var oldSHarga = parseInt(oSHarga.value) + parseInt(oldJumlah) - parseInt(oJumlah.value);
+
+		refresh_stot2();
+	}
+}
+
+
+function hitungPotongan(i)
+{
+
+  with (Math) {
+  		var valType = document.forms['bill'].elements['bill_type[' + i + ']'].value;
+		var objcost_dr = document.forms['bill'].elements['cost_dr[' + i + ']'].value;
+		var objsales_rs = document.forms['bill'].elements['sales_rs[' + i + ']'].value;
+		var ocompany_disc = document.forms['bill'].elements['company_disc[' + i + ']'].value;
+		var ooldcompany_disc = document.forms['bill'].elements['oldcompany_disc[' + i + ']'];
+		
+	  	var oHarga, oJml, oPotongan, oAmount, oUnit, oPercent;
+		var total = parseInt(document.forms[varBillForm].elements[varTotal].value);
+		var totalround = parseInt(document.forms[varBillForm].elements[varTotalRound].value);
+		var varSuffix = '[' + i + ']';
+		
+		oExcept    = MWJ_findObj('is_except' + varSuffix);
+		
+    	oHarga    = MWJ_findObj(varHarga + varSuffix);
+		oSHarga   = MWJ_findObj(varSHarga + varSuffix);
+		oTax   	  = MWJ_findObj(varTax + varSuffix);
+		oJumlah   = MWJ_findObj(varJumlah + varSuffix);
+		oPotongan = MWJ_findObj(varPotongan + varSuffix);
+		oAmount   = MWJ_findObj(varAmount + varSuffix);
+		oUnit     = MWJ_findObj(varUnit + varSuffix);
+		oTotal    = MWJ_findObj(varTotal);
+		oTotalRound    = MWJ_findObj(varTotalRound);
+		oTPotongan = MWJ_findObj(varTPotongan + varSuffix);
+		oldJumlah = oJumlah.value;
+		oldshare = MWJ_findObj(varOldshare + varSuffix);
+		ifirm = MWJ_findObj('ifirm_id');
+		
+		/* --- Dadan --- */
+		// normal condition can't make discount
+		if(valType == 'n' && ifirm.value=='' && parseInt(oPotongan.value)>0) 
+		{
+		  alert('Please select discount type first');
+		  oPotongan.value = oTPotongan.value;
+		  return;
+		}
+/*
+		else if(valType == 'n' && ifirm.value!='' && parseInt(oPotongan.value)>oSHarga.value)
+		{
+		  alert('Guaranteed to large');
+			//alert(oPotongan.value +'='+ oSHarga.value +'-'+ oldJumlah);
+		  oPotongan.value = parseInt(oSHarga.value) - parseInt(oldJumlah);
+		  return;
+		}
+*/
+		// ******************************* LIMIT discount ********************************
+		if(ifirm.value=='')
+		{
+			if(valType == 'd' && (parseInt(oPotongan.value) > parseInt(oSHarga.value))) {
+				alert('{Potongan melebihi harga}');
+				oPotongan.value = oSHarga.value;
+				return;
+			}
+			// LIMIT FOC
+			if (valType == 'f' && (parseInt(oPotongan.value) > parseInt(objcost_dr))) {
+				alert('{FOC melebihi cost_dr}');
+				//oPotongan.value = (parseInt(objcost_dr)==0)?oSHarga.value:objcost_dr;
+				oPotongan.value = objcost_dr;
+				return;
+			}
+			// LIMIT Sales Rs
+			if (valType == 's' && (parseInt(oPotongan.value) > parseInt(objsales_rs))) {
+				alert('{SALES_RS melebihi sales_rs}');
+				//oPotongan.value = (parseInt(objsales_rs)==0) ? oSHarga.value : objsales_rs;
+				oPotongan.value = objsales_rs;
+				return;
+			}
+		}
+		else if(ifirm.value!='' && (parseInt(oPotongan.value) > (parseInt(oSHarga.value)+parseInt(oTax.value) - parseInt(ocompany_disc))))
+		{
+			//alert('Guaranteed to large');
+			oPotongan.value = parseInt(oSHarga.value)+parseInt(oTax.value) - parseInt(ocompany_disc);// - parseInt(oldJumlah);
+			oJumlah.value = 0;
+			
+			if(oExcept.value==1)
+			{
+				oJumlah.value = oPotongan.value;
+				oPotongan.value = 0;
+			}
+		}
+		
+		if(ifirm.value!='')
+			oJumlah.value = (parseInt(oSHarga.value) + parseInt(oTax.value)) - parseInt(oPotongan.value) - parseInt(ocompany_disc);
+		else
+			oJumlah.value = (parseInt(oSHarga.value) + parseInt(oTax.value)) - parseInt(oPotongan.value);
+			
+		oAmount.value = oJumlah.value;	
+		//alert(oSHarga.value +' : '+ parseInt(oTax.value) +' : '+ parseInt(oPotongan.value) +' : '+ parseInt(ocompany_disc) +' = '+parseInt(oJumlah.value));
+		//alert(oTotal.value +'='+ parseInt(oTotal.value) +'-'+ parseInt(oldJumlah) +'+'+ parseInt(oJumlah.value));
+		oTotal.value = parseInt(oTotal.value) - parseInt(oldJumlah) + parseInt(oJumlah.value);
+		oTotalRound.value = rounding(oTotal.value);
+		//alert(oTotal.value + ' = ' + parseInt(oTotal.value) + ' - ' + parseInt(oldJumlah) + ' + ' + parseInt(oJumlah.value));
+	    
+	    var oldPotongan = parseInt(oPotongan.value) - parseInt(oldJumlah) + parseInt(oJumlah.value) + parseInt(oldshare.value) - parseInt(ooldcompany_disc.value) + parseInt(ocompany_disc);
+		//alert(ooldcompany_disc.value +' = '+ ocompany_disc);
+		ooldcompany_disc.value = parseInt(ocompany_disc);
+    //alert(oldPotongan + ' = ' + parseInt(oPotongan.value) + ' - ' + parseInt(oldJumlah) + ' + ' + parseInt(oJumlah.value) + ' + ' + parseInt(oldshare.value));
+    var objSubtot = MWJ_findObj('stot2'); //potongan
+    objSubtot.value = parseInt(objSubtot.value) - parseInt(oldPotongan) + parseInt(oPotongan.value);
+
+	if(objSubtot.value == 0) {
+	   oldshare.value = 0;
+	}
+	
+	//alert(objSubtot.value + ' = ' + parseInt(objSubtot.value) + ' - ' + parseInt(oldPotongan) + ' + ' + parseInt(oPotongan.value));
+	}
+}
+
+
+function hitungHarga(i)
+{
+//alert('potongan['+i+']');
+//alert(MWJ_findObj('potongan['+i+']').value);
+  with (Math) {
+	  var oHarga, oJml, oPotongan, oAmount, oUnit, oPercent;
+		var total = parseInt(document.forms[varBillForm].elements[varTotal].value);
+		var varSuffix = '[' + i + ']';
+		
+    	oHarga    = MWJ_findObj(varHarga + varSuffix);
+		oSHarga   = MWJ_findObj(varSHarga + varSuffix);
+		oJumlah   = MWJ_findObj(varJumlah + varSuffix);
+		oPotongan = MWJ_findObj(varPotongan + varSuffix);
+		oAmount   = MWJ_findObj(varAmount + varSuffix);
+		oUnit     = MWJ_findObj(varUnit + varSuffix);
+		oTotal    = MWJ_findObj(varTotal);
+		oTotalRound    = MWJ_findObj(varTotalRound);
+		oTPotongan = MWJ_findObj(varTPotongan + varSuffix);
+		oldJumlah = oJumlah.value;
+		
+		if (parseInt(oPotongan.value) > parseInt(oSHarga.value)) {
+		  alert('{Potongan melebihi harga}');
+		  oPotongan.value = oTPotongan.value;
+		  return;
+		}
+		
+		oJumlah.value = (parseInt(oSHarga.value)) - parseInt(oPotongan.value);
+		oAmount.value = oJumlah.value;
+		oTotal.value = parseInt(oTotal.value) - parseInt(oldJumlah) + parseInt(oJumlah.value);
+		oTotalRound.value = rounding(oTotal.value);
+		
+    var oldSHarga = parseInt(oSHarga.value) + parseInt(oldJumlah) - parseInt(oJumlah.value);
+
+    var objTot = MWJ_findObj('stot1'); //harga
+    objTot.value = parseInt(objTot.value) - parseInt(oldSHarga) + parseInt(oSHarga.value);
+	}
+
+}
+
+function hitung(i)
+{
+  with (Math) {
+	  	var k;
+		var obj,obj2,obj3,obj4,obj5,obj6,oldvalue,myval;
+		var hrg = "harga";
+		var jml = "jml";
+		var potongan = "potongan";
+    	var oldtot = parseInt(document.bill.TOTAL.value);
+		
+    	obj  = MWJ_findObj(hrg+changed,0);
+    	obj6 = MWJ_findObj('hrg'+changed,0);
+		obj2 = MWJ_findObj('jml'+changed,0);
+		obj3 = MWJ_findObj('potongan'+changed,0);
+		obj4 = MWJ_findObj('amount['+changed+']',0);
+		obj5 = MWJ_findObj('unit'+changed,0);
+		oldvalue=obj2.value;
+      	//alert('here ... harga:'+obj.value+' hrg:'+obj6.value+' oldvalue:'+oldvalue);
+      	obj2.value = parseInt(obj6.value) - parseInt(obj3.value); 
+        //obj2.value = ((parseInt(obj.value)*parseInt(obj5.value)) - parseInt(obj3.value)); 
+        obj4.value = obj2.value;
+	  	document.bill.TOTAL.value=parseInt(document.bill.TOTAL.value)-parseInt(oldvalue)+parseInt(obj2.value);
+      	//alert('oldtot:'+oldtot+' TOTAL:'+document.bill.TOTAL.value);
+      	//alert('here ... harga:'+obj.value+' hrg:'+obj6.value+' oldvalue:'+oldvalue);
+      	refresh_stot2();
+	  }
+	}
+
+function checkBill(frm, button)
+{
+	var obj;
+	var obj3,isdiscount;
+	var changed = 1;
+	
+	if(frm.is_check_paket.value=='f')
+	{			
+		NewWindow('?mod=penata_rekening_frame&cmd=detail_bill_patient_rajal&pid={PID}&regpid={REGPID}&{SID}','choose_paket',800,600,'yes');
+		return false;
+	}	
+	
+	if(button.value == "  SAVE DRAFT  " || button.value == "  SAVE DRAFT DEBUG  ")
+	{
+	}
+	else
+	{
+		{RINAP}
+		{NOTE_CONFIRM}
+	}
+	
+	//obj  = MWJ_findObj('harga');
+	//if (!obj)
+	if (loaded_rows<1)
+	{
+		alert('No Bill.');
+		return false;
+	}
+	else
+	{
+		//kalo ada discount maka harus ada penjamin discount ...
+		isdiscount = 0;
+		var objSubtot = MWJ_findObj('stot2'); //total potongan
+		isdiscount = parseInt(objSubtot.value);
+		/*
+  	for (var i = 1; i < jml_line; i++)
+		{
+	  	obj3 = MWJ_findObj('potongan[' + i + ']',0);
+      if (obj3.value != '0') { isdiscount=1;break; }
+    }
+		
+		if (isdiscount > 0)
+		{
+			var obj3 = MWJ_findObj('ifirm_id');
+			if ((obj3.value == '')  || (obj3.selectedIndex.value == '0')||(obj3.selectedIndex.value == ''))
+			{
+				alert('Harap memilih perusahaan penjamin.');
+				return false;
+			}
+			//alert('TEST LUKI:' + isdiscount + ' obj3.selectedIndex.value:' + obj3.selectedIndex.value + ' name=' + obj3.name + ' value=' + obj3.value);
+			//return false;
+		}
+    */
+		if(button.name=='savedraft')
+		{
+			frm.action += '&savedraft=t';
+		}
+		else if(button.name=='savedebug')
+		{
+			frm.action += '&is_debug=t';
+		}
+		else if(button.name=='savedraftdebug')
+		{
+			frm.action += '&savedraft=t&is_debug=t';
+		}
+		
+		for(i=1; i<=jml_line; i++)
+		{
+			document.forms['bill'].elements['bill_type[' + i + ']'].disabled = false;
+		}
+	  button.disabled='disabled';button.value='Please Wait';
+    {CONFIRMPOPUP}
+	  /*
+		if (confirm('{CONFIRMMSG}'))
+		{
+			frm.submit();
+		}
+	  */
+		
+    return true;
+	}
+}
+
+function check_line(chk, i)
+{
+  /*---dadan : langsung disabled ajah, fungsi balikin tax nya belom bener---*/
+	chk.disabled = true;  
+	
+	
+  /* var obj,obj2,obj3,obj4,bprids,bprmin,obj5,obj6; */
+  ifirm = MWJ_findObj('ifirm_id');
+  
+  var oHarga, oJml, oPotongan, oAmount, oUnit, oBprid;
+	var varSuffix = '[' + i + ']';
+		
+	oSHarga   = MWJ_findObj(varSHarga + varSuffix);
+ 	oHarga    = MWJ_findObj(varHarga + varSuffix);
+	oTax    = MWJ_findObj(varTax + varSuffix);
+	oJumlah   = MWJ_findObj(varJumlah + varSuffix);
+	oPotongan = MWJ_findObj(varPotongan + varSuffix);
+	oTPotongan = MWJ_findObj(varTPotongan + varSuffix);
+	oAmount   = MWJ_findObj(varAmount + varSuffix);
+	oUnit     = MWJ_findObj(varUnit + varSuffix);
+	oTotal    = MWJ_findObj(varTotal);
+	oTotalRound    = MWJ_findObj(varTotalRound);
+	oBprid    = MWJ_findObj(varBprid + varSuffix);
+	
+  var objSubtot = MWJ_findObj('stot2'); //potongan
+  var objTot = MWJ_findObj('stot1');    //harga
+  var objTotTax = MWJ_findObj('totax');    //harga
+
+  var oldHarga = oSHarga.value;
+  var oldTax = oTax.value;
+		
+  with (Math) {
+    bprmin = parseInt(oBprid.value);
+
+  if (!chk.checked) {
+    oSHarga.value = '0';
+  	oTPotongan.value = oPotongan.value;	
+	  oPotongan.value ='0';
+	  oTax.value=0;
+	//	oHarga.value = '0';
+  	oPotongan.disabled = oAmount.disabled = true;
+    if (bprmin > 0) {
+      oBprid.value = bprmin * -1;
+    }
+
+    objSubtot.value = parseInt(objSubtot.value) - parseInt(oTPotongan.value);
+    objTot.value = parseInt(objTot.value) - parseInt(oldHarga);
+	objTotTax.value = parseInt(objTotTax.value) - parseInt(oldTax);
+    //objTot.value = parseInt(objTot.value) - (parseInt(oHarga.value) * parseInt(oUnit.value));
+  } else {
+    //oSHarga.value = (parseInt(oHarga.value) * parseInt(oUnit.value));
+	oSHarga.value = parseInt(oHarga.value);
+	oPotongan.value = oTPotongan.value;
+	
+/*	
+	var radioTax = MWJ_findObj('is_tax');
+	if(radioTax[0].checked)
+		oTax.value = round(parseInt(oSHarga.value) * 0.10);
+*/
+
+    oPotongan.disabled = oAmount.disabled = false;
+    if (bprmin < 0) {
+      oBprid.value = bprmin * -1;
+    }
+   
+
+	if(ifirm.value!='')
+    	objSubtot.value = parseInt(objSubtot.value)+parseInt(objTotTax.value) + parseInt(oTPotongan.value);
+
+		
+    //objTot.value = parseInt(objTot.value) + parseInt(oldHarga);
+    objTot.value = parseInt(objTot.value) + parseInt(oSHarga.value);
+	objTotTax.value = parseInt(objTotTax.value) + parseInt(oTax.value);
+  }
+
+  }
+
+
+		oldJumlah = oJumlah.value;
+
+		oJumlah.value = parseInt(oSHarga.value) + parseInt(oTax.value) - parseInt(oPotongan.value);
+		oAmount.value = oJumlah.value;
+		oTotal.value = parseInt(oTotal.value) - parseInt(oldJumlah) + parseInt(oJumlah.value);
+		oTotalRound.value = rounding(oTotal.value);
+    
+	
+	NewWindow('?mod=popup_uncheck_bill&cmd=note_uncheck&bprid=' + parseInt(oBprid.value) + '&{SID}','uncheck',400,200,'yes');
+  //calcBill(i);
+  return true;
+}
+
+  function addnewcost(frm)
+  {
+    var numcnt,obj;
+	if(!checkBlank(frm.newk_id)) return false;
+    //if (!confirm('Tambah Komponen Biaya Baru ?')) return false;
+    with (Math)
+    {
+      numcnt = parseFloat(frm.newk_value.value);
+    }
+    if (numcnt <= 0)
+    {
+      alert('{Jumlah unit harus lebih besar dari} 1');
+      return false;
+    }
+    frm.jkid.value = document.bill.jkid.value;
+    if (frm.newk_id != null)
+      frm.newk_desc.value = frm.newk_id.options[frm.newk_id.selectedIndex].text;
+    else
+      frm.newk_desc.value = frm.tambahan.value;
+	  
+	return true;
+    //frm.submit();
+	
+  }
+
+  function refresh_stot2()
+  {
+    var changed,objPotongan,objHarga,subtot,tot;
+
+    subtot = 0;
+    tot = 0;
+		
+    with (Math)
+    {
+  		for (changed=1;changed <= jml_line;changed++)
+	  	{	
+        	objPotongan = MWJ_findObj(varPotongan + '[' + changed + ']');
+        	objHarga = MWJ_findObj(varSHarga + '[' + changed + ']');
+        	subtot = subtot + parseInt(objPotongan.value);
+        	tot = tot + parseInt(objHarga.value);
+      	}
+    }
+
+    objSubtot = MWJ_findObj('stot2');
+    objTot = MWJ_findObj('stot1');
+    objSubtot.value=subtot;
+    objTot.value=tot;
+    //alert('objSubtot.value: ' + objSubtot.value + ' objTot.value:' + objTot.value);
+  }
+  
+  	function showBillType(no)
+	{
+		var valType = document.forms['bill'].elements['bill_type[' + no + ']'].value;
+		
+		if (valType=='n' && !pageLoaded) return false;
+		//alert('test error');
+		var objPotongan = document.forms['bill'].elements['potongan[' + no + ']'];
+		var objTypetext = MWJ_findObj('billtypetext_' + no);
+		var objsharga = document.forms['bill'].elements['sharga[' + no + ']'].value;
+		var objunit = document.forms['bill'].elements['unit[' + no + ']'].value;
+		var objjumlah = document.forms['bill'].elements['jumlah[' + no + ']'].value;
+		var objcost_dr = document.forms['bill'].elements['cost_dr[' + no + ']'].value;
+		var objsales_rs = document.forms['bill'].elements['sales_rs[' + no + ']'].value;
+		var objstot2 = MWJ_findObj('stot2'); // subtotal discount 
+		ototal = GetObjectByName("total");
+		ototalround = GetObjectByName("total_round");
+		
+		if (valType == 'f')
+		{			
+		  objPotongan.value = 0;
+		  hitungPotongan(no);
+		  objPotongan.readOnly = false;
+		  objTypetext.innerHTML = '<font color="#ff0000"><b>[FOC]</b></font>';
+		  //document.forms['bill'].elements[objBillTypeName].value = '[FOC]';
+		  document.forms['bill'].elements['potongan[' + no + ']'].value = objcost_dr;
+		  objstot2.value = parseInt(objstot2.value) + parseInt(objcost_dr);
+		  document.forms['bill'].elements['jumlah[' + no + ']'].value = parseInt(objsharga) - parseInt(objcost_dr);	  
+		  ototal.value = parseInt(ototal.value) - parseInt(objcost_dr);
+		  ototalround.value = ototal.value;
+		  hitungPotongan(no);
+		}
+		else if (valType == 's') // sales rumah sakit
+	    {
+		  objPotongan.value = 0; 
+		  hitungPotongan(no);
+		  objPotongan.readOnly = false;
+		  objTypetext.innerHTML = '<font color="#ff0000"><b>[SALES RS]</b></font>';
+		  document.forms['bill'].elements['potongan[' + no + ']'].value = objsales_rs;
+		  objstot2.value = parseInt(objstot2.value) + parseInt(objsales_rs);
+		  document.forms['bill'].elements['jumlah[' + no + ']'].value = (objsharga) - objsales_rs;
+		  ototal.value = parseInt(ototal.value) - parseInt(objsales_rs);
+		  ototalround.value = ototal.value;
+		  hitungPotongan(no);
+		}
+		else if (valType == 'd')
+	    {
+		  objPotongan.value = 0;
+		  hitungPotongan(no);
+		  objPotongan.readOnly = false;
+		  objTypetext.innerHTML = '<font color="#ff0000"><b>[Discount]</b></font>';
+		  
+		  document.forms['bill'].elements['potongan[' + no + ']'].value = (parseInt(objcost_dr) + parseInt(objsales_rs));
+		  objstot2.value = parseInt(objstot2.value) + (parseInt(objcost_dr) + parseInt(objsales_rs));
+			document.forms['bill'].elements['jumlah[' + no + ']'].value = (objsharga) - (parseInt(objcost_dr) + parseInt(objsales_rs));
+		  ototal.value = parseInt(ototal.value) - (parseInt(objcost_dr) + parseInt(objsales_rs));
+		  ototalround.value = ototal.value;
+		  hitungPotongan(no);
+		}
+		else
+	    {
+			//var pot = objPotongan.value;			
+		  if (document.forms['bill'].elements['isPatientFirm'].value == 0)
+		  { 
+			 objPotongan.value = 0;
+       		 
+			 objPotongan.readOnly = true;
+			 hitungPotongan(no);
+		  }
+		  objTypetext.innerHTML = '';
+		  //alert(objstot2.value + ' - ' + pot);
+		  //objstot2.value = parseInt(objstot2.value) - parseInt(pot);
+		}
+		
+		//calcBill(no);
+	}
+
+var editMode = {EDITMODE};
+var billSaved = {BILLSAVED};
+function checkMode(href)
+{
+  if (editMode && !billSaved) {
+  	if (confirm('{Anda belum menyimpan tagihan, teruskan}?')) {
+  		window.location.replace(href);
+	}
+	return false
+  }
+  return true;
+}
+function set_pot(obj,no)
+{
+	var valType = document.forms['bill'].elements['bill_type[' + no + ']'].value;
+	var objsharga = document.forms['bill'].elements['sharga[' + no + ']'].value;
+	var objcompany_disc = document.forms['bill'].elements['company_disc[' + no + ']'].value;
+	var objcost_dr = document.forms['bill'].elements['cost_dr[' + no + ']'].value;
+	var objsales_rs = document.forms['bill'].elements['sales_rs[' + no + ']'].value;
+	var objtax = document.forms['bill'].elements['tax[' + no + ']'].value;
+	obj2 = GetObjectByName("potongan["+no+"]");
+	
+	if(obj.value == '') return false;
+	
+	var ifirm = MWJ_findObj('ifirm_id');
+	var baseVal;
+	if(ifirm.value!='')
+	{
+		baseVal = parseInt(objsharga)+parseInt(objtax) - parseInt(objcompany_disc);
+	}
+	else
+	{
+		if(valType=='n') baseVal = objsharga;
+		if(valType=='d') baseVal = objsharga;
+		if(valType=='f') baseVal = objcost_dr;
+		if(valType=='s') baseVal = objsales_rs;
+	}
+	pot = (baseVal/100) * obj.value;
+	obj2.value = pot;
+	obj2.value = Math.round(obj2.value);
+	
+	//obj2.value = (Math.ceil(obj2.value/100) * 100);
+	hitungPotongan(no);
+
+}
+function set_all_pot()
+{
+	var total_all = 0;
+	for (var i = 1; i <= jml_line; i++)
+	{
+		varSuffix = '[' + i + ']';
+		oAmount   = MWJ_findObj(varAmount + varSuffix, 0);
+		total_all += parseInt(oAmount.value);
+	}
+	ototal = GetObjectByName("total");
+	ototalround = GetObjectByName("total_round");
+	oall_disc = GetObjectByName("all_disc");
+	if(oall_disc.value == '') return false;
+	
+	result = (total_all - oall_disc.value);
+
+	ototal.value = result;
+	ototal.value = Math.round(ototal.value);
+	if(ototal.value<0)
+		ototal.value = 0;
+	if(oall_disc.value > total_all)
+		oall_disc.value = total_all;
+	ototalround.value = ototal.value;
+}
+
+function sub_tax(is_tax)
+{	
+	document.getElementById('vis_tax').value = is_tax.value;
+}
+
+</script> 
+<h1>{TITLE}</h1>
+{MSG} 
+<form action="?mod={MOD}&is_rawin={VISRAWIN}&is_firm={VISFIRM}&{SID}" method="POST" name="bill" id="bill" enctype="multipart/form-data">
+<input type="hidden" name="isPatientFirm" value="{VISPATIENTFIRM}">
+<input type="hidden" name="bill_status" value="0">
+<input type="hidden" name="is_check_paket" value="{is_check_paket}">
+<table width="100%">
+<tr>
+	<td width="50%" colspan="2" style="padding:0;">
+		<!-- B: Info -->
+		<table width="100%">
+		<tr>
+			<td width="30%" class="label">
+				 {TANGGAL}			</td>
+			<td>
+				 {VTANGGAL}			</td>
+		</tr>
+		<tr>
+			<td class="label">
+				 {NOREG}			</td>
+			<td>
+				 {VNOREG}			</td>
+		</tr>
+		<tr>
+			<td class="label">
+				 {NAMA}			</td>
+			<td>
+				 {VNAMA}			</td>
+		</tr>
+		<tr>
+			<td class="label">
+				 {ALMT}			</td>
+			<td>
+				 {VALMT}			</td>
+		</tr>
+		<tr>
+			<td class="label">
+				 {NORM}			</td>
+			<td>
+				 {VNORM}			</td>
+		</tr>
+		<tr>
+			<td class="label">
+				 {VISIT}			</td>
+			<td>
+				 {VVISIT}			</td>
+		</tr>
+		<tr>
+			<td class="label">
+				 Package			</td>
+			<td style="color: #ff000;">
+				<blink><strong>{VPAKET}</strong></blink>	{PAKETRAWAT}		</td>
+		</tr>
+		<tr>
+			<td class="label">
+				 {VALIDATOR}&nbsp;			</td>
+			<td>
+				 {VVALIDATOR}			</td>
+		</tr>
+		</table>
+		<!-- E: Info -->	</td>
+	<td style="padding:0;" width="50%">
+		<!-- B: Penjamin -->
+		<table width="100%">
+		<tr>
+			<td width="30%" class="label">
+				 {PENJAMIN}			</td>
+			<td>
+				 {VPENJAMIN} <input type="hidden" name="ifirm_id" id="ifirm_id" value="{VIFIRM_ID}">
+				<input type="hidden" name="firm_member" id="firm_member" value="{VFIRM_MEMBER}">
+				<input type="hidden" name="nama_pegawai" maxlength="63" size="30" value="{VPEGAWAI}">
+				<input type="hidden" name="nopeg" maxlength="63" value="{VNOPEG}">
+				<input type="hidden" name="bagian" maxlength="63" size="30" value="{VBAGIAN}">
+				<input type="hidden" name="subgroup" maxlength="63" size="30" value="{VSUBGROUP}">
+				<input type="hidden" name="hub_pegawai" maxlength="63" size="30" value="{VHUBUNG}">
+				<input type="hidden" name="ins_pay_type" maxlength="63" size="30" value="{VINS_PAY_TYPE}">			</td>
+		</tr>
+		<!-- BEGIN DYNAMIC BLOCK: pdetail -->
+		<tr>
+			<td class="label">
+				 {PERUSAHAAN}			</td>
+			<td>
+				 {VPERUSAHAAN}			</td>
+		</tr>
+		<tr>
+			<td class="label">
+				 {PEGAWAI}			</td>
+			<td>
+				 {VPEGAWAI}			</td>
+		</tr>
+		<tr>
+			<td class="label">
+				 {NOPEG}			</td>
+			<td>
+				 {VNOPEG}			</td>
+		</tr>
+		<tr>
+			<td class="label">
+				 {BAGIAN}			</td>
+			<td>
+				 {VBAGIAN}			</td>
+		</tr>
+		<tr>
+			<td class="label">
+				 {SUBGROUP}			</td>
+			<td>
+				 {VSUBGROUP}			</td>
+		</tr>
+		<tr>
+			<td class="label">
+				 {HUBUNG}			</td>
+			<td>
+				 {VHUBUNG}			</td>
+		</tr>
+		<tr>
+			<td class="label">
+				 {TIPE_JAMIN}			</td>
+			<td>
+				 {VTIPE_JAMIN}			</td>
+		</tr>
+		<!-- END DYNAMIC BLOCK: pdetail -->
+		</table>
+		<!-- E: Penjamin -->	</td>
+</tr>
+<tr align="center">
+	<td colspan="3">
+		 {BABY_TO_MOM}	</td>
+</tr>
+<tr>
+	<td class="label">
+		 {SELECT_BPHID}</td>
+	<td class="label"><!--
+		<input name="is_tax" type="radio" value="t" onclick="sub_tax(this);" {checked_t} />
+		Tax <input name="is_tax" type="radio" value="f" onclick="sub_tax(this);" {checked_f} />
+		Non Tax <input name="vis_tax" type="hidden" id="vis_tax" value="{vis_tax}" />
+		&nbsp;
+      <input type="button" name="tax_butt" id="tax_butt" value="{PILIH PAJAK}" onclick="window.location.replace('?mod=kasir_lihat_bill&pid={PID}&regpid={REGPID}&is_tax='+ MWJ_findObj('vis_tax').value +'&{SID}');" />
+			-->
+{ASKESKATASTROFIK}
+  </td>
+	<td align="right" class="label">	
+	<!-- BEGIN DYNAMIC BLOCK: pdetail -->
+	{DISCHRG}
+	<!-- END DYNAMIC BLOCK: pdetail -->
+	{BILL_PATIENT}&nbsp;{EDIT_TANGGAL}{EDIT_PENJAMIN}	</td>
+</tr>
+</table>
+<!-- BEGIN DYNAMIC BLOCK: block_tabmenu -->
+<ul class="tabs">
+	<li><a href="?mod=kasir_lihat_bill{NOMENU}&from={FROM}&pid={PID}&regpid={REGPID}&{SID}">{TAGIHAN}</a></li>
+	<li><a href="?mod=kasir_payment{NOMENU}&from={FROM}&regpid={REGPID}&pid={PID}&{SID}">{PEMBAYARAN}</a></li>
+	<li><a href="?mod=kasir_down_payment{NOMENU}&from={FROM}&pid={PID}&regpid={REGPID}&{SID}">{DPAYMENT} </a></li>
+	<li>{PAYCHILD}</li>
+	<li><a href="?mod=patient_list_notes_nomenu&from={FROM}&regpid={REGPID}&pid={PID}&{SID}" onclick="NewWindow(this.href,'Notes','800','400','yes');return false;">{NOTES} &nbsp; {VIMGNOTES}</a></li>
+</ul>
+<!-- END DYNAMIC BLOCK: block_tabmenu -->
+
+<!-- BEGIN DYNAMIC BLOCK: block_keuangannote -->
+  <table>
+    <tr>
+      <td><a href="?mod=patient_list_notes&regpid={REGPID}&pid={PID}&{SID}" onClick="NewWindow(this.href,'Notes','800','400','yes');return false;">{NOTES}{VIMGNOTES}</a></td>
+      <td></td>
+    </tr>
+  </table>
+<!-- END DYNAMIC BLOCK: block_keuangannote -->
+
+<table width="100%">
+  <tr>
+    <th></th>
+    <th>No</th>
+    <th>{KET}</th>
+    <th>{UNIT}</th>
+    <th>{THARGA}</th>
+    <th style="display:none;">{TAX}</th>
+    <th>Discount Type </th>
+    <th>{TPOTONGAN}%</th>
+    <th>{TPOTONGAN}</th>
+    <th>{TJUMLAH}</th>
+  </tr>
+  <input type="hidden" name="regpid" value="{REGPID}" />
+  <input type="hidden" name="pid" value="{PID}" />
+  <input type="hidden" name="editmode" value="{PID}" />
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  {TRTITLE}
+  <tr>
+    <td>{CHECK}</td>
+    <td>{VNO}.</td>
+    <td> <input name="ket[{VNO}]" type="hidden" id="ket[{VNO}]" value="{VKET2}" />
+      {VKET} <a id="billtypetext_{VNO}" name="billtypetext_{VNO}">{VDISCTYPE}</a>
+      <input name="note[{VNO}]" type="hidden" id="note[{VNO}]" value="{VNOTE}" /></td>
+    <td>{VUNIT}<input type="hidden" name="unit[{VNO}]" value="{VUNIT}" style="text-align:right;" /></td>
+    <td>
+		<input name="sharga[{VNO}]" type="{TIPEISI}" id="sharga[{VNO}]" onchange="if (!checkBlankAndNumber(this))return false;hitungHarga({VNO});" value="{VSHARGA}" style="text-align:right;" readonly="" />
+        <input type="hidden" name="harga[{VNO}]" value="{VHARGA}" />
+        <input type="hidden" name="amount_normal[{VNO}]" value="{VHARGANORMAL}" /></td>
+    <td style="display:none;"><input name="tax[{VNO}]" type="text" id="tax[{VNO}]" onchange="if (!checkBlankAndNumber(this))return false;" value="{VTAX}" style="text-align:right;" readonly /></td>
+    <td nowrap="nowrap"><input name="company_disc[{VNO}]" type="text" id="company_disc[{VNO}]" value="{VAL_DISKON}" style="text-align:right;display: {COMP_DISC_DISP};" readonly="readonly" />
+      <input name="oldcompany_disc[{VNO}]" type="hidden" id="oldcompany_disc[{VNO}]" value="{VAL_DISKON}" />
+      <select name="bill_type[{VNO}]" id="bill_type[{VNO}]" onchange="showBillType({VNO})" {v_billtype_dsb} >
+      	<option value="n" {bill_type_n}>Normal</option>
+      	<option value="f" {bill_type_f}>Disc. Dr.</option>
+      	<option value="s" {bill_type_s}>Sales RS</option>
+      	<option value="d" {bill_type_d}>Disc. All</option>
+    	</select>
+      <input type="button" name="button_disc[{VNO}]" id="button_disc[{VNO}]" value="Set"  onclick="NewWindow('?mod=popup_kasir_company_disc&cmd=discount_page&regpid={REGPID}&row={VNO}&{SID}','company_disc',1024,300,'yes');" style="display: {COMP_DISC_DISP}"/>
+      <input name="company_cost_dr[{VNO}]" type="hidden" id="company_cost_dr[{VNO}]" value="0" style="display: {COMP_DISC_DISP};" readonly="readonly" />
+      <input name="company_sales_rs[{VNO}]" type="hidden" id="company_sales_rs[{VNO}]" value="0" style="display: {COMP_DISC_DISP};" readonly="readonly" />
+      <input type="hidden" name="oldbill_type[{VNO}]" value="{OLDBILLTYPE}" />
+        <input type="hidden" name="oldbill_type2[{VNO}]" /></td>
+    <td ><input name="per_pot[{VNO}]" type="text" class="textboxbill3" id="per_pot[{VNO}]2" onblur="set_pot(this,{VNO});" size="4" style="text-align:right;" {VPOT_READONLY} /></td>
+    <td>
+		<input type="text" name="potongan[{VNO}]" value="{VPOT}" onchange="if (!checkBlankAndNumber(this))return false;hitungPotongan({VNO});" style="text-align:right;" {VPOT_READONLY} />
+      	<input name="tPotongan[{VNO}]" type="hidden" id="tPotongan[{VNO}]" value="{VPOT}"/></td>
+    <td>
+		<input type="text" name="jumlah[{VNO}]" value="{VHARGATOT}" style="text-align:right;" readonly="" />
+      	<input type="hidden" name="amount[{VNO}]" id="amount[{VNO}]" value="{VHARGATOT}" />
+      	<input type="hidden" name="oldamount[{VNO}]" id="oldamount[{VNO}]" value="{VHARGATOT}" />
+      	<input type="hidden" name="cost_dr[{VNO}]" value="{VCOSTDR}" />
+      	<input type="hidden" name="sales_rs[{VNO}]" value="{VSALES_RS}" />
+      	<input type="hidden" name="oldshare[{VNO}]" value="0" /></td>
+  </tr>
+  <script language="javascript">loaded_rows+=1</script>
+  <!-- END DYNAMIC BLOCK: row -->
+  {MCU}
+  <tr >
+    <td  colspan="3">SUB TOTAL</td>
+    <td></td>
+    <td><input type="text" name="stot1" value="{STOT1}" style="text-align:right;" readonly="" /></td>
+    <td style="display:none;"><input name="totax" type="text" id="totax" value="{TOTAX}" style="text-align:right;" readonly="" /></td>
+    <td></td>
+    <td></td>
+    <td><input type="text" name="stot2" value="{STOT2}" style="text-align:right;" readonly="" /></td>
+    <td>
+      <input name="total" type="text" id="total" value="{TOTHRG}" style="text-align:right;" readonly="" />
+    </td>
+  </tr>
+  <!--tr >
+    <td colspan="8">{TOTAL}</td>
+    <td></td>
+  </tr-->
+  <tr align="center" style="display:none;">
+    <td colspan="8" align="right" class="sum"><strong>{TOTAL BULAT}</strong>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td>
+    <!--td align="right" class="sum">&nbsp;</td-->
+    <td align="right" class="sum"><strong>
+      <input name="total_round" type="button" class="textbox3" id="total_round" style="text-align:right; width:80px;" value="{TOTROUND}" />
+    </strong></td>
+  </tr>
+  <tr  style="display: {SHOWJK}">
+    <td colspan="10" align="left"> {V_STEPS}
+</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: block_edit_step -->
+  <!-- BEGIN DYNAMIC BLOCK: block_jaminan_kelas -->
+  <tr  style="display: {SHOWJK}">
+    <td colspan="3" >{Jaminan Kelas Perawatan}</td>
+    <td colspan="2" >{JKELAS}</td>
+    <td colspan="5" ></td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: block_jaminan_kelas -->
+  <tr >
+    <td colspan="10">
+	<input name="button" type="button"  onclick="window.location.replace('?mod=kasir_pembayaran&{SID}');" value="{BACK}" />
+	
+    <input name="save" type="button"  value="{SAVE}" onclick="checkBill(bill,this);"/>
+      
+      <input name="savedraft" type="button"  value="  SAVE DRAFT  " onclick="checkBill(bill,this);" style="display:{DISP_DRAFT};" />    
+	  
+      <input name="savedebug" type="button"  value="  SAVE DEBUG  " onclick="checkBill(bill,this);" style="display:{DISP_ADMIN};" />
+	  
+      <input name="savedraftdebug" type="button"  value="  SAVE DRAFT DEBUG  " onclick="checkBill(bill,this);" style="display:{DISP_DRAFT_ADMIN};" />	  </td>
+  </tr>
+  <tr>
+    <td colspan="10">{Komponen tidak dijamin oleh perusahaan/asuransi}</td>
+  </tr>
+</table>
+
+</form>
+<script language="javascript">
+
+function disable_pot(i)
+{
+	ifirm = MWJ_findObj('ifirm_id');
+	inspaytype = MWJ_findObj('ins_pay_type');
+	if(ifirm.value!='' && inspaytype.value==1)
+	{
+		oPotongan = MWJ_findObj(varPotongan+'['+i+']', 0);
+		oPotongan.readOnly = true;
+	}
+}
+
+for(i=1; i<=jml_line; i++)
+{
+	//showBillType(i);
+	disable_pot(i);
+}
+pageLoaded = true;
+	//if(parseInt(jml_line)==0)
+		//NewWindow('print_no_style.php?mod=popup_kasir&cmd=please_wait&command=stop_plwait','please wait',500,120,'no');
+{MSG2}
+</script>
+<!-- end popup_bill_rawat_jalan -->

@@ -1,0 +1,30 @@
+<!-- start edit_subtindakan -->
+<script language="JavaScript">
+
+function chkform_addform(frm)
+{
+	if (!checkBlank(frm.nmsub)) return false;
+	return true;
+}
+</script>
+<table width="400"  cellspacing="0" cellpadding="4">
+	<tr> 
+		<td bgcolor="#677E88"><font color="#FFFFFF">{TITLE}</font></td>
+	</tr>
+</table>
+<br>
+<form action="?mod=act_edit_subtindakan&act=polist&did={DID}&ptsid={PTSID}" method="post" onSubmit="return chkform_addform(this)">
+<table width="400"    >	
+		<input type="hidden" name ="ptsid" value="{PTSID}">
+		<tr> 
+			<td bgcolor="#EAF6EC">{Nama_Sub_Tindakan}</td>
+			<td >: 
+				<input name="nmsub" value="{NMSUB}" type="text" ></td>
+		</tr>
+	
+</table>
+<p></p>
+<input type="Submit" name="submit" value="Update" >
+<input type="button" name="close" value="{Batal}"  onClick="window.close();">
+</form>
+<!-- end edit_subtindakan -->

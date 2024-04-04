@@ -1,0 +1,61 @@
+<!-- start calendar.html -->
+<script language="JavaScript">
+function updateList(){
+	var bulan = document.CalOptions.bulan.value;
+	var tahun = document.CalOptions.tahun.value;
+	
+	document.location="?mod=payroll_calendar&cmd=list_calendar&bulan=" + bulan + "&tahun=" + tahun;
+}
+</script>
+<table width="75%">
+  <tr>
+    <td width="2%"></td>
+    <td width="100%">
+		<form name="CalOptions">
+        <table width="30%">
+          
+          <tr> 
+            <td width="50%">{BULAN}</td>
+            <td width="65%"> <select name="bulan">
+                <option value="">All</option>
+	  	{BULAN_MENUITEM}
+              </select> </td>
+          </tr>
+          <tr> 
+            <td width="50%">{TAHUN}</td>
+            <td> <select name="tahun">
+			{TAHUN_MENUITEM}
+              </select> </td>
+          </tr>
+          
+        </table>
+        asdasd
+        <input type="button" name="Submit" value="Submit" onClick="updateList()">
+        
+      </form>
+	</td>
+  </tr>
+</table>
+
+<div class="listing">
+<table width="100%">
+<tr> 
+<td colspan="2"><a href="?mod=payroll_calendar&cmd=add_calendar&currMonth={VBULAN}&currYear={VTAHUN}"><img src="images/add_holiday.gif" width="118" height="14"></a></td>
+</tr>
+<tr> 
+<td width="90%">{TITLE}</td>
+<td width="10%"></td>
+</tr>
+<!-- BEGIN DYNAMIC BLOCK: row -->
+<form action="">
+<tr> 
+<td>{VTANGGAL}</td>
+<td> <input type="button" name="Submit22" value="D" onClick="if(window.confirm('Delete {VTANGGAL} from holiday?')){document.location='?mod=payroll_calendar&cmd=delete_calendar&tanggal={VTANGGAL2}';}; return false;" title="Delete {VTANGGAL} from Holiday"></td>
+</tr>
+</form>
+<!-- END DYNAMIC BLOCK: row -->
+</table>
+</div>
+
+
+<!-- end calendar.html -->

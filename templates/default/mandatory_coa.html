@@ -1,0 +1,30 @@
+<!--start mandatory_coa.html -->
+<div class="general-container">
+
+	<div class="messages danger"><span>PERHATIAN :</span>{DESCRIPTION}</div>
+
+	<table width="100%" class="typ1 strp">
+
+		<div class="header">{TITLE}</div>
+
+		  <thead> 
+		  <tr>
+			<th align="center" width="5%">{NO}</th>
+			<th align="center" width="50%">{DESKRIPSI}</th>
+			<th align="center" width="45%">{COA}</th>
+		  </tr>
+		  </thead>
+		  <tbody>
+		  <!-- BEGIN DYNAMIC BLOCK: row -->
+		  <tr>
+				<td>{VNO}</td>
+				<td>{VDESKRIPSI}</td>
+				<td>{VCOA}</td>
+		  </tr>
+		  <!-- END DYNAMIC BLOCK: row -->
+		  </tbody>
+		  <tfoot><tr><td colspan="3" class="paging">{PREVNEXT}</td></tr></tfoot>
+	</table>
+
+</div>
+<!-- end mandatory_coa.html -->

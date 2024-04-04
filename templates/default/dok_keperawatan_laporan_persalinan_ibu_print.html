@@ -1,0 +1,229 @@
+ <!--start dok_keperawatan_laporan_persalinan_ibu_print.html-->
+<script>
+ function printPage() 
+{   
+  document.getElementById('divButtons').style.display='none'; 
+  window.print();
+    document.getElementById('divButtons').style.display='';
+  return false;
+} 
+
+function hideMe(id) {
+    document.getElementById(id).style.display = 'none';  
+}
+
+</script>
+<style type="text/css">
+table {
+    border-collapse:inherit;
+    border-spacing: 0;
+}
+.label{
+
+}
+</style>
+<body {ERRALERT}>
+<div class="print_function" id="divButtons">
+  <input type="button" id="print" name="print" value="Print" onclick="printPage();" />
+ <!-- <input type="button" id="show" value="Reload" onclick="window.location.reload();" />-->
+  <input type="button" value="Close" onclick="window.close();" />  
+  <div style="float: right; font-family: arial verdana; font-size: 9pt; display:none"></div>
+</div>   
+<div class="print" >
+<table width="100%" border="1" style="border-bottom: 1px solid black;border-right: 1px solid black;">
+		<tr>
+			<td rowspan="2" width="15%" align="center"><img src="images/logo.png" width="40px"><br><br>RS ROEMANI <br>MUHAMMADIYAH <br>SEMARANG
+			</td>
+			<td align="center" style="font-size:15px; font-weight:bold" ><br>BAGIAN KEBIDANAN<br> LAPORAN PERSALINAN IBU 1</td>
+			<td>Nama : {VNAMA}<br><br> No RM : {VNORM}<br><br> Tanggal Lahir : {VTGLLHR}</td>
+		</tr>
+		<tr>
+			<td colspan="2" height="5%">Tempelkan barcot bila tersedia</td>
+		</tr>
+	</table>
+	<table width="100%">
+		<tbody>
+			<tr>
+			<td colspan="2">
+				<table width="100%" style="border:none;">
+					<tr>
+						<td class="group tits" style="font-size:12px;padding:10px">MASUK KAMAR BERSALIN : {VMASUKKB}</td>
+						<td class="group tits" align="right" style="font-size:12px;padding:10px">Tgl :{VTGL} 
+						&nbsp;&nbsp;&nbsp;Jam : {VJAM}</td>
+					</tr>
+				</table>
+			</td>
+			</tr>
+			<tr>
+				<td colspan="2">
+					<table width="100%" style="border: 2px solid #5A5A5A; font-size:10px" id="kamar_bersalin">
+						<thead>
+							<tr>
+								<th width="20%">Tanggal Jam</th>
+								<th width="10%">Nadi Tensi Suhu</th>
+								<th width="10%"> His</th>
+								<th width="8%">D J A</th>
+								<th width="47%">Pengamatan Proses Persalinan</th>
+							</tr>
+						</thead>
+						<tbody>
+						 <!-- BEGIN DYNAMIC BLOCK: row -->
+							<tr>
+								 <td align="center" id="no_kamar_bersalin">{VTGL KB} 
+								&nbsp;&nbsp;&nbsp;{VJAM KB}</td>
+								<td align="center">{VNTS}</td>
+								<td align="center">{VHIS}</td>
+								<td align="center">{VDJA}</td>
+								<td align="center">{VPENGAMATAN}</td>
+							</tr>
+						  <!-- END DYNAMIC BLOCK: row -->
+						</table>
+				</td>
+			</tr>
+			<tr>
+				<td class="label" width="20%" >Keadaan Ibu Pasca Persalinan </td>
+				<td>{VKEADAAN IBU}</td>
+			</tr>
+			<tr>
+				<td class="label" width="20%">Keadaan Umum </td>
+				<td>{VKEADAAN UMUM}</td>
+			</tr>
+			<tr>
+				<td colspan="2">
+					<table width="100%" style="margin-top:-5px;border:none;margin-left:-8px;margin-bottom:-5px;">
+						<tr>
+							<td class="label">Nadi</td>
+							<td align="center">{VNADI} &nbsp;/menit</td>
+							<td class="label">Tensi</td>
+							<td align="center">{VTENSI} &nbsp;mmhg</td>
+							<td class="label">Suhu</td>
+							<td align="center">{VSUHU} &nbsp;C</td>
+							<td class="label">HB</td>
+							<td align="center">{VHB} &nbsp;gr%</td>
+						</tr>
+					</table>
+				</td>
+			</tr>
+			<tr>
+				<td class="label">Uterus</td>
+				<td >{VUTERUS}</td>
+			</tr>
+			<tr>
+				<td colspan="2">
+					<table width="100%" style="margin-top:-5px;border:none;margin-left:-8px;margin-bottom:-5px;">
+						<tr>
+							<td class="label" width="20%">Pendarahan</td>
+							<td>{VPENDARAHAN}</td>
+							<td>Kala III</td>
+							<td >{VKALA3} &nbsp;CC</td>
+							<td>Kala IV</td>
+							<td >{VKALA4} &nbsp;CC</td>
+						</tr>
+					</table>
+				</td>
+			</tr>
+			<tr>
+				<td class="label">Placenta</td>
+				<td >{VPLACENTA}</td>
+			</tr>
+			<tr>
+				<td colspan="2">
+					<table width="100%" style="margin-top:-5px;border:none;margin-left:-8px;margin-bottom:-5px;">
+						<tr>
+							<td class="label" width="20%">Ikhtiar Persalinan</td>
+							<td >{VIKHTIAR}</td>
+							<td >KK Pecah</td>
+							<!--td >{VKK PECAH}</td>
+							<td >Tanggal</td>
+							<td >{VTGL KK} </td>
+							<td >Jam</td>
+							<td >{VJAM KK}</td-->
+							<td colspan="5">{VTGL KK}&nbsp;Jam : {VJAM KK}</td>
+						</tr>
+						<tr>
+							<td width="20%"></td>
+							<td ></td>
+							<td >Lahir</td>
+							<!--td >{VLAHIR}</td>
+							<td >Tanggal</td>
+							<td >{VTGL LHR} </td>
+							<td >Jam</td>
+							<td >{VJAM LHR}</td-->
+							<td colspan="5">{VTGL LHR}&nbsp;Jam : {VJAM LHR}</td>
+						</tr>
+						<tr>
+							<td width="20%"></td>
+							<td ></td>
+							<td >Macam Persalinan</td>
+							<td >{VMACAM PERSALINAN}</td>
+						</tr>
+						<tr>
+							<td width="20%"></td>
+							<td ></td>
+							<td>Indikasi</td>
+							<td >{VINDIKASI}</td>
+						</tr>
+						<tr>
+							<td width="20%"></td>
+							<td ></td>
+							<td>Lama Persalinan</td>
+							<td >{VLAMA PERSALINAN}</td>
+						</tr>
+					</table>
+				</td>
+			</tr>
+			<tr>
+				<td class="label">Lain lain</td>
+				<td >{VLAIN LAIN}</td>
+			</tr>
+			<tr>
+			<td colspan="2">
+				<table width="100%" style="border:none;margin-left:-8px">
+					<tr>
+						<td colspan="2" class="group tits" width="20%" style="font-size:12px">Keadaan Sebelum Pulang</td>
+					</tr>
+					<tr>
+						<td class="label" width="20%">Keadaan Umum</td>
+						<td >{VKEADAAN SP}</td>
+					</tr>
+					<tr>
+						<td class="label" width="20%">Mamae/Laktasi</td>
+						<td >{VMAMAE}</td>
+					</tr>
+					<tr>
+						<td class="label" width="20%">Uterus</td>
+						<td >{VUTERUS SP}</td>
+					</tr>
+					<tr>
+						<td class="label" width="20%">Vulva</td>
+						<td >{VVULVA}</td>
+					</tr>
+					<tr>
+						<td class="label" width="20%">Lochea</td>
+						<td >{VLOCHEA}</td>
+					</tr>
+					<tr>
+						<td class="label" width="20%">Diagnosa</td>
+						<td >{VDIAGNOSA}</td>
+					</tr>
+					<tr>
+						<td class="label" width="20%">Terapi</td>
+						<td >{VTERAPI}</td>
+					</tr>
+				</table>
+			</td>
+			</tr>
+			<tr>
+				<td colspan="2">
+					<table width="100%" style="border:none">
+						<td align="center">
+							Dokter / Bidan<br><br><br><br><br><br>
+							({NAMA DOKTER})
+						</td>
+					</table>
+				</td>
+			</tr>
+		</tbody>
+	</table>
+  </div>
+<!-- end dok_keperawatan_laporan_persalinan_ibu_print.html>

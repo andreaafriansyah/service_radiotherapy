@@ -1,0 +1,48 @@
+<!-- START: edit_notif.html --> 
+
+<div class="general-container">
+	<form name="frm" method="POST" action="?mod=masterdata_user&cmd=save_notif_user&{SID}" class="forms">
+		<input type="hidden" name="login_id" value="{login_id}" />
+		<input type="hidden" name="act" value="{act}" />
+	    <input type="hidden" name="row" value="{vrow}" />
+
+		<header>{title} User Notif</header>
+
+	    <div class="padding-10 form-bg">
+	    	<fieldset class="hlf">
+	    		<div>
+	    			<label>{{Nama Login}}</label>
+	    			<span>{nama_login}</span>
+	    		</div>
+	    	</fieldset>
+
+	    	<fieldset class="hlf">
+	    		<div>
+	    			<label>{{Nama Asli}}</label>
+	    			<span>{nama_asli}</span>
+	    		</div>
+	    	</fieldset>
+	    </div>
+
+		<header>{{Notif Access permission}}</header>
+		<div class="padding-10 form-bg">
+			<ul class="list-compact float-3">
+				<!-- BEGIN DYNAMIC BLOCK: row -->
+				<li>
+					<div><input type="checkbox" name="notif_access[{notif_code}]" value="{notif_code}" {check} /> {notif_name}</div>
+				</li>
+				<!-- END DYNAMIC BLOCK: row -->
+			</ul>
+		</div>
+
+		<footer>
+			<div class="left">
+				<input class="btn btn-default" type="button" name="btn_back" id="btn_back" value="{{kembali}}" onclick="window.history.back(-1);" />
+			</div>
+
+			<input class="btn btn-primary" type="submit" name="btn_simpan" id="btn_simpan" value="{{Simpan}}" />
+		</footer>
+	</form>
+</div>
+
+<!-- END: edit_notif.html -->

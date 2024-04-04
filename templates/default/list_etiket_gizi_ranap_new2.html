@@ -1,0 +1,400 @@
+<!-- START: list_etiket_gizi_ranap.html -->
+<script src="assets/jquery_select2/select2.full.min.js"></script>
+<script src="assets/jquery_select2/select2-dropdownPosition.js"></script>
+<link rel="stylesheet" href="assets/jquery_select2/select2.css">
+<style type="text/css">
+	.select2-container {
+		width: 100% !important;
+	}
+	form fieldset div span {
+		padding: 0px 0;
+		margin:0px 0;
+	}
+
+	.select2-results__option:not([id]) {
+		min-height: 12.8px;
+	}
+	.select2-container--default .select2-selection--single {
+		padding-left: 5px !important;
+	}
+	.select2-results {
+		font-size: 80%;
+	}
+</style>
+<script type="text/javascript">
+	$(document).ready(function () {
+		$('#menu, #kelas, #ruangan, #hnsid, #waktu, #diet, #bentuk_makanan, #penjamin').select2({
+			dropdownPosition: 'below',
+		});
+	});
+</script>
+
+<script type="text/javascript">
+  function do_print_etiket (id_print, regpid)
+  {
+    if (id_print == 0)
+      var url = "cetak.php?mod=konsul_gizi_noheader&cmd=printout_etiket_gizi&waktu={waktu}&regpasien="+regpid+"&{SID}";
+    else
+    {
+      if (cek_blank() == false) return false;
+
+      var addUrl = '';
+      addUrl += '&regpasien=';
+
+      var koma = '';
+      started = false;
+      arr = new Array();
+      for (i = 1; i <= '{VJML}'; i++)
+      {
+        obj = MWJ_findObj("gizi" + i);
+
+        if (obj.checked)
+        {
+          if (started) koma = ",";
+
+          addUrl += koma + obj.value;
+          started = true;
+        }
+      }
+
+      var url = "cetak.php?mod=konsul_gizi_noheader&cmd=printout_etiket_gizi&"+addUrl+"&waktu={waktu}&{SID}";
+    }
+
+    NewWindow(url, 'print_etiket_gizi', 810, 1024, 'yes');
+  }
+
+  function do_edit_menu ()
+  {
+    if (cek_blank() == false) return false;
+
+    var addUrl = '';
+    addUrl += '&regpid=';
+
+    var koma = '';
+    started = false;
+    arr = new Array();
+    for (i = 1; i <= '{VJML}'; i++)
+    {
+      obj = MWJ_findObj("gizi" + i);
+
+      if (obj.checked)
+      {
+        if (started) koma = ",";
+
+        addUrl += koma + obj.value;
+        started = true;
+      }
+    }
+    var url = "?mod=konsul_gizi_noheader&cmd=edit_menu_pasien_all&"+addUrl+"&{SID}";
+
+    NewWindow(url, 'edit_menu_pasien_all', 810, 1024, 'yes');
+  }
+
+  function PrintPage (x)
+  {
+    // if (cek_blank() == false) return false;
+    if (x==2) {
+      $link = "?mod=konsul_gizi_noheader&cmd=list_etiket_gizi_ranap";
+    }else{
+      $link = "cetak.php?mod=konsul_gizi_noheader&cmd=list_etiket_gizi_ranap";
+    }
+    $link += "&pid="+form1.pid.value;
+    $link += "&nama="+form1.nama.value;
+    $link += "&kelas="+form1.kelas.value;
+    $link += "&ruangan="+form1.ruangan.value;
+
+    // alert(form1.ruangan.value);
+    // die();
+
+    // var koma = '';
+    // started = false;
+    // arr = new Array();
+    // for (i = 1; i <= '{VJML}'; i++)
+    // {
+    //   obj = MWJ_findObj("gizi" + i);
+
+    //   if (obj.checked)
+    //   {
+    //     if (started) koma = ",";
+
+    //     $link += koma + obj.value;
+    //     started = true;
+    //   }
+    // }
+
+    $link += "&Submit=yes";
+    if (x==2) {
+      $link += "&is_excel=yes";
+    }else{
+      $link += "&is_print=yes";
+    }
+    $link += "&{SID}";
+
+    if (x==2) {
+      window.location.replace($link);
+    }else{
+      popFullScreen($link);
+    }
+  }
+
+  function cek_all (o)
+  {
+    var new_cek = o.checked ? true : false;
+
+    for (i = 1; i <= '{VJML}'; i++)
+    {
+      obj = MWJ_findObj("gizi" + i);
+      obj.checked = new_cek;
+    }
+  }
+
+  function cek_blank ()
+  {
+    cek = 0;
+
+    for (i = 1; i <= '{VJML}'; i++)
+    {
+      obj = MWJ_findObj("gizi" + i);
+
+      if (obj.checked) cek++;
+    }
+
+    if (cek == 0)
+    {
+      window.alert("Harap Memilih Pasien Terlebih Dahulu");
+      return false;
+    }
+  }
+
+  function editDiet (regpid)
+  {
+    NewWindow("?mod=konsul_gizi_noheader&cmd=edit_diagnosa_diet&regpid="+regpid+"&{SID}", "edit_diagnosa_diet", 600, 450, "yes");
+  }
+
+  function editMenu (regpid,idmak)
+  {
+    NewWindow("?mod=konsul_gizi_noheader&cmd=edit_menu&regpid="+regpid+"&idmak="+idmak+"&{SID}", "edit_diagnosa_diet", 900, 300, "yes");
+  }
+
+  function history_diet (regpid)
+  {
+    NewWindow("?mod=konsul_gizi_noheader&cmd=history_diet&regpid="+regpid+"&{SID}", "history_diet", 600, 450, "yes");
+  }
+
+  $(document).ready(function ()
+  {
+        $(".search-toggle").click(function ()
+        {
+            $("#legend").slideToggle();
+        });
+    });
+</script>
+
+<div class="general-container">
+  <form name="form1" id="form1" method="GET" action="?mod=konsul_gizi" class="forms">
+    <input type="hidden" name="mod" value="konsul_gizi" />
+    <input type="hidden" name="cmd" value="list_etiket_gizi_ranap" />
+
+    <header>
+      <div class="search-toggle">
+              <a href="#" class="far fa-question-circle"></a>
+          </div>
+
+      {TITLE}
+    </header>
+
+    <div class="form-bg padding-10">
+          <fieldset class="thd">
+              <div>
+                <label>{{Medical Record ID}}</label>
+                <input type="text" name="pid" id="pid" value="{VPID}" />
+              </div>
+          </fieldset>
+
+          <fieldset class="thd">
+              <div>
+                <label>{NAMA_PASIEN}</label>
+                <input type="text" name="nama" id="nama" value="{VNAMA}" />
+              </div>
+          </fieldset>
+
+          <fieldset class="thd">
+              <div>
+                <label>MENU</label>
+                {CBMENU}
+              </div>
+          </fieldset>
+
+					<div class="clear clear-fix"></div>
+
+          <fieldset class="thd">
+              <div>
+                <label>{KELAS}</label>
+                {VKELAS}
+              </div>
+          </fieldset>
+
+          <fieldset class="thd">
+              <div>
+                <label>{RUANGAN}</label>
+                {COMBORUANGAN}
+              </div>
+          </fieldset>
+
+          <fieldset class="thd">
+              <div>
+                <label>{{Lantai}}</label>
+                {CBLANTAI}
+              </div>
+          </fieldset>
+
+          <fieldset class="thd">
+              <div>
+                <label>WAKTU</label>
+                {CBWAKTU}
+              </div>
+          </fieldset>
+
+					<fieldset class="thd">
+              <div>
+                <label>DIET</label>
+                {CB_DIET}
+              </div>
+          </fieldset>
+
+					<fieldset class="thd">
+              <div>
+                <label>Bentuk Makanan</label>
+                {CB_BENTUK_MAKANAN}
+              </div>
+          </fieldset>
+
+					<fieldset class="thd" {DISP_ADMIN}>
+              <div>
+                <label>Penjamin</label>
+                {CB_FIRM}
+              </div>
+          </fieldset>
+          
+      </div>
+
+      <footer>
+      <input class="btn btn-primary" type="submit" name="Submit" value="{{Tampil}}" />
+      <input class="btn btn-default" type="button" name="print" id="print" value="{{CETAK}}" onClick="PrintPage(1);" />
+      <input class="btn btn-default" type="button" name="excel" id="print" value="{{SIMPAN KE EXCEL}}" onClick="PrintPage(2);" />
+        <input class="btn btn-default" type="button" name="btn_etiket" id="btn_etiket" value="{{cetak Etiket Semua Pasien}}" onClick="do_print_etiket(1, 0);" />
+        <input class="btn btn-default" type="button" name="btn_menu" id="btn_menu" value="{{Ubah Menu Semua Pasien}}" onClick="do_edit_menu();" />
+      </footer>
+  </form>
+
+  <div id="legend">
+      <div class="legend-container">
+          <table width="100%" class="typ2">
+              <tbody>
+                  <tr>
+                      <td colspan="4"><strong>Legenda</strong></td>
+                  </tr>
+                  <tr>
+                      <td width="25%">
+                        <input type="text" readonly="" style="background-color:#ffafb0; border:none; width: 25px;"> Belum Pesan Diit</li>
+                      </td>
+                      <td width="25%"></td>
+                      <td width="25%"></td>
+                      <td width="25%"></td>
+                  </tr>
+              </tbody>
+          </table>
+      </div>
+  </div>
+
+  <table width="100%" class="typ1 strp">
+    <thead align="center">
+      <tr>
+        <th rowspan="2"><input type="checkbox" name="cekall" id="cekall" onclick="cek_all(this);" /></th>
+        <th rowspan="2" width="3%" >No.</th>
+        <th rowspan="2">{KELAS}</th>
+        <th rowspan="2">{RUANG_/_KAMAR}</th>
+        <th rowspan="2">{NO._TEMPAT_TIDUR}</th>
+        <!-- <th rowspan="2">{KAMAR_MIN}</th> -->
+        <th rowspan="2">{NAMA_PASIEN}</th>
+				<th rowspan="2">Tgl Lahir</th>
+        <th rowspan="2">Umur</th>
+        <th rowspan="2">Penjamin</th>
+        <th rowspan="2">{DOKTER}</th>
+        <th rowspan="2">{DIAGNOSA_AWAL}</th>
+        <th rowspan="2">Jenis Diet</th>
+        <th rowspan="2">Bentuk Makanan</th>
+        <th rowspan="2">Status</th>
+        <th rowspan="2">{{Keterangan}}</th>
+        <th colspan="{COL}">Menu</th>
+        <th rowspan="2">{TANGGAL_REG} </th>
+        <th rowspan="2">Rencana Pasien Pulang </th>
+        <th rowspan="2">Status Pasien Pulang </th>
+        <!-- <th>{PENJAMIN} </th> -->
+        <th rowspan="2" width="10%">{FUNGSI}</th>
+      </tr>
+      <tr>
+        <th style="display: {pagi}">Pagi</th>
+        <th style="display: {siang}">Siang</th>
+        <th style="display: {malam}">Malam</th>
+
+        <th style="display: {snack_pagi}">S. Pagi</th>
+        <th style="display: {snack_siang}">S. Siang</th>
+        <th style="display: {snack_malam}">S. Malam</th>
+      </tr>
+    </thead>
+    <tbody>
+      <!-- BEGIN DYNAMIC BLOCK: row -->
+      <tr style="background-color: {bg}" {VCLASS}>
+        <td align="center"><input type="checkbox" name="gizi{VNO}" id="gizi{VNO}" value="{REGPID}" /></td>
+        <td align="center">{VNO}</td>
+        <td align="center">{VKELAS}</td>
+        <td align="center">{ROOMNO}</td>
+        <td align="center" bgcolor="{CBEDTYPE}">{BEDNO}{BEDTYPE}</td>
+        <!-- <td align="center" >{VKAMAR_MIN}</td> -->
+        <td>
+          <a href='?mod=patient_select&pid={IDPASIEN}&cmd=view_detail&'>{SEXIMG}{NAMA}</a><br />
+          [{NOREG}]
+        </td>
+				<td>{BIRTHDATE}</td>
+        <td>{AGE}</td>
+        <td>{VPENJAMIN}</td>
+        <td>{VDOK}</td>
+        <td>{VDIAG}</td>
+        <td>{VDIET}</td>
+        <td>{VBENTUK}</td>
+        <td>{VSTATUS}</td>
+        <td>{VKET}</td>
+	<td style="display: {pagi}"><a href="#" onclick="NewWindow('cetak.php?mod=konsul_gizi_noheader&cmd=printout_etiket_gizi&waktu=3&regpasien={REGPID}')">{VPAGI}</a></td>
+	<td style="display: {siang}"><a href="#" onclick="NewWindow('cetak.php?mod=konsul_gizi_noheader&cmd=printout_etiket_gizi&waktu=1&regpasien={REGPID}')">{VSIANG}</a></td>
+        <td style="display: {malam}"><a href="#" onclick="NewWindow('cetak.php?mod=konsul_gizi_noheader&cmd=printout_etiket_gizi&waktu=2&regpasien={REGPID}')">{VMALAM}</td>
+
+        <td style="display: {snack_pagi}"><a href="#" onclick="NewWindow('cetak.php?mod=konsul_gizi_noheader&cmd=printout_etiket_gizi&waktu=4&regpasien={REGPID}')">{VSPAGI}</td>
+        <td style="display: {snack_siang}"><a href="#" onclick="NewWindow('cetak.php?mod=konsul_gizi_noheader&cmd=printout_etiket_gizi&waktu=5&regpasien={REGPID}')">{VSSIANG}</td>
+        <td style="display: {snack_malam}"><a href="#" onclick="NewWindow('cetak.php?mod=konsul_gizi_noheader&cmd=printout_etiket_gizi&waktu=6&regpasien={REGPID}')">{VSMALAM}</td>
+        
+        <td align="center">{VTANGGAL_REG}</td>
+        <td align="center">{VDISCHARCE_PLAN}</td>
+        <td align="center">{VDISCHARCE_STAT}</td>
+        <!-- <td align="center">{VPENJAMIN}</td> -->
+        <td style="text-align: center;">
+          <!-- <input class="btn btn-default" type="button" id="print_etiket" name="print_etiket" value="PRINT ETIKET" onClick="do_print_etiket(0, {REGPID});" />
+          <input class="btn btn-default" type="button" id="edit_diet" name="edit_diet" value="Edit Diagnosa Diet" onClick="editDiet({REGPID});" /> -->
+          <a onclick="do_print_etiket(0, {REGPID});"><img src="images/printer.png" alt="Print Etiket" title="Print Etiket"></a>
+          <a onclick="editDiet({REGPID});"><img src="images/edit.png" alt="Edit" title="Edit"></a>
+          <a onclick="editMenu({REGPID},{idmak});"><img src="images/menu.png"  alt="Menu" title="Menu"></a>
+          <a onclick="history_diet({REGPID});"><img src="images/time.png" alt="History" title="History"></a>
+        </td>
+      </tr>
+      <!-- END DYNAMIC BLOCK: row -->
+    </tbody>
+    <tfoot>
+      <tr>
+        <td colspan="18" class="paging">{PREVNEXT}</td>
+      </tr>
+    </tfoot>
+  </table>
+</div>
+
+<!-- END: list_etiket_gizi_ranap.html -->
+

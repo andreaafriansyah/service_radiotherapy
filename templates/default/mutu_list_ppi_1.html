@@ -1,0 +1,94 @@
+<!-- START: mutu_list_ppi_1.html -->
+
+<script type="text/javascript">
+	function viewData (room_id, tgl, mlpid) {
+		popFullScreen("?mod=mutu_nh&cmd=mutu_list_ppi_1_add&room_id="+room_id+"&tgl="+tgl+"&mlpid="+mlpid+"&{SID}");
+	}
+
+	function do_printxls (type) {
+		$link = "printnew.php?mod=mutu_nh&cmd=mutu_list_ppi_1";
+		$link += "&m="+frm.m.value;
+		$link += "&y="+frm.y.value;
+		$link += "&room_id="+frm.room_id.value;
+
+		if (type == 1) {
+			$link += "&is_excel=yes";
+			window.location.replace($link);
+		} else {
+			$link += "&is_print=yes";
+			popFullScreen($link);
+		};
+	}
+</script>
+
+<style type="text/css">
+	.listing thead th { white-space: nowrap; }
+  	.listing tbody td { white-space: nowrap; min-width: 100px; }
+</style>
+
+<h1>{TITLE}</h1>
+
+<form name="frm" id="frm" method="POST" action="?mod=mutu&cmd=mutu_list_ppi_1&{SID}" class="centered" style="width: 500px;">
+	<table width="100%">
+		<tr>
+			<td class="label" width="20%">{PERIODE}</td>
+			<td width="30%">{CBBLN}&nbsp;{CBTHN}</td>
+		</tr>
+		<tr>
+			<td class="label">{ROOM}</td>
+			<td>{CBROOM}</td>
+		</tr>
+	</table>
+
+	<input type="submit" name="view" id="view" value="{VIEW}" />&nbsp;
+	<input type="button" name="xls" id="xls" value="XLS" onclick="do_printxls(1);" />&nbsp;
+	<input type="button" name="print" id="print" value="Print" onclick="do_printxls();" />
+</form>
+
+<div class="listing" style="overflow: auto;">
+	<table width="100%">
+		<thead>
+			<tr>
+				<th rowspan="2" width="5%">No</th>
+				<th rowspan="2" width="5%">{RM}</th>
+				<th rowspan="2" width="10%">{NAMA}</th>
+				<th rowspan="2" width="10%">{ADDR}</th>
+				<th rowspan="2" width="10%">{ROOM}</th>
+				<th rowspan="2" width="10%">{DOC}</th>
+				<th rowspan="2" width="5%">{TGL_OP}</th>
+				<th colspan="4">{TGL}</th>
+				<th rowspan="2" width="10%">{JEN_OP}</th>
+				<th rowspan="2" width="5%">&nbsp;</th>
+			</tr>
+			<tr>
+				<th width="5%">{KON1}</th>
+				<th width="5%">{KON2}</th>
+				<th width="5%">{KON3}</th>
+				<th width="5%">{KON4}</th>
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr>
+				<td align="center">{VNO}</td>
+				<td align="center">{VRM}</td>
+				<td>{VNAMA}</td>
+				<td>{VADDR}</td>
+				<td align="center">{VROOM}</td>
+				<td>{VDOC}</td>
+				<td align="center">{VTGL_OP}</td>
+				<td align="center">{VKON1}</td>
+				<td align="center">{VKON2}</td>
+				<td align="center">{VKON3}</td>
+				<td align="center">{VKON4}</td>
+				<td>{VJEN_OP}</td>
+				<td align="center"><input type="button" name="edit[]" id="edit[]" value="{EDIT}" onclick="viewData('{VROOM_ID}', '{VTG}', '{VMLPID}');" /></td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+	</table>
+
+	<input type="button" name="tambah" id="tambah" value="{TAMBAH}" onclick="viewData('{VROOMID}', '{VTGL}', '0');" />
+</div>
+
+<!-- END: mutu_list_ppi_1.html -->

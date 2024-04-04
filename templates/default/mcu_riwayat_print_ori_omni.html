@@ -1,0 +1,405 @@
+<!--start mcu_riwayat_print.html-->
+
+<style type="text/css">
+	ul.double li {
+		display: inline;
+		float: left;
+		font-size:1.2em;
+		padding: 2px 3px;
+    width: 49%;
+	}
+	
+	ul.double li span {
+		background: #f1f1f1;
+    color: #333;
+		font-size:.9em;
+		font-style:normal;
+    font-weight: bold;
+		padding:4px;
+	}
+</style>
+
+<div class="print_function">
+	<input type="button" value="PRINT" onclick="window.print();" />
+</div>
+<!-- B: Print Render -->
+<div class="print">
+	<h1>
+		<div>
+			Medical Record Number <span>{VNOREKMED}</span>
+		</div>
+			Riwayat Penyakit Pasien <span>Patient Disease History</span>
+	</h1>
+	
+	<table width="100%" class="twin">
+	<tr>
+		<td colspan="2" class="label" style="font-size:1.1em;">
+			Keluhan Sekarang <em> ( Chief Complaint ) </em>
+		</td>
+	</tr>
+	<tr>
+		<td colspan="2" style="font-size:1.2em;" >
+			{VCOL[0]}
+		</td>
+	</tr>
+	<tr>
+		<td colspan="2" class="group">
+			 I. Penyakit Yang Pernah Diderita <em>( Past Disease History )</em>
+		</td>
+	</tr>
+	<tr>
+		<td colspan="2" style="padding:0;">
+			<ul class="double">
+				<li style="{VDISP[1]}">
+					<span>Penyakit Kencing Manis <em> ( Diabetes )</em></span>
+					&nbsp;{VCOL[1]}
+				</li>
+				<li style="{VDISP[2]}">
+					<span>Penyakit Darah Tinggi <em> ( Hypertension ) </em></span>
+					&nbsp;{VCOL[2]}
+				</li>
+				<li style="{VDISP[3]}">
+					<span>Penyakit Jantung <em> ( Hearth Disease ) </em></span>
+					&nbsp;{VCOL[3]}
+				</li>
+				<li style="{VDISP[4]}">
+					<span>Penyakit Paru-Paru <em> ( Tuberculosis ) </em></span>
+					&nbsp;{VCOL[4]}
+				</li>
+				<li style="{VDISP[5]}">
+					<span>Penyakit Ginjal <em> ( Kidney ) </em></span>
+					&nbsp;{VCOL[5]}
+				</li>
+				<li style="{VDISP[7]}">
+					<span>Penyakit Ayan <em> ( Epilepsy ) </em></span>
+					&nbsp;{VCOL[7]}
+				</li>
+				<li style="{VDISP[25]}">
+					<span>Kecelakaan <em> ( Injuries ) </em></span>
+					&nbsp;{VCOL[25]}
+				</li>
+				<li style="{VDISP[22]}">
+					<span>Perawatan <em> ( Hospitalizations ) </em></span>
+					&nbsp;{VCOL[22]}
+				</li>
+				<li style="{VDISP[23]}">
+					<span>Prosedur Bedah <em> ( Surgical Procedures ) </em></span>
+					&nbsp;{VCOL[23]}
+				</li>
+				<li style="{VDISP[24]}">
+					<span>Pengobatan <em> ( Medication Patient ) </em></span>
+					&nbsp;{VCOL[24]}
+				</li>
+				<li style="{VDISP[8]}">
+					<span>Penyakit Alergi <em> ( Allergy ) </em></span>
+					&nbsp;{VCOL[8]}
+				</li>
+				<li style="{VDISP[9]}">
+					<span>Lain-Lain <em> ( Others ) </em></span>
+					&nbsp;{VCOL[9]}
+				</li>
+			</ul>
+		</td>
+	</tr>
+	<!--
+	<tr>
+		<td class="label" width="50%">
+			Penyakit Kencing Manis <em> ( Diabetes )</em>
+		</td>
+		<td class="label" width="50%">
+			Penyakit Darah Tinggi <em> ( Hypertension ) </em>
+		</td>
+	</tr>
+	<tr>
+		<td>
+			{VCOL[1]}
+		</td>
+		<td>
+			{VCOL[2]}
+		</td>
+	</tr>
+	<tr>
+		<td class="label">
+			Penyakit Jantung <em> ( Hearth Disease ) </em>
+		</td>
+		<td class="label">
+			Penyakit Paru-Paru <em> ( Tuberculosis ) </em>
+		</td>
+	</tr>
+	<tr>
+		<td>
+			{VCOL[3]}
+		</td>
+		<td>
+			{VCOL[4]}
+		</td>
+	</tr>
+	<tr>
+		<td class="label">
+			Penyakit Ginjal <em> ( Kidney ) </em>
+		</td>
+		<td class="label">
+			Penyakit Ayan <em> ( Epilepsy ) </em>
+		</td>
+	</tr>
+	<tr>
+		<td>
+			{VCOL[5]}
+		</td>
+		<td>
+			{VCOL[7]}
+		</td>
+	</tr>
+	<tr>
+		<td class="label">
+			Kecelakaan <em> ( Injuries ) </em>
+		</td>
+		<td class="label">
+			Perawatan <em> ( Hospitalizations ) </em>
+		</td>
+	</tr>
+	<tr>
+		<td>
+			{VCOL[25]}
+		</td>
+		<td>
+			{VCOL[22]}
+		</td>
+	</tr>
+	<tr>
+		<td class="label">
+			Prosedur Bedah <em> ( Surgical Procedures ) </em>
+		</td>
+		<td class="label">
+			Pengobatan <em> ( Medication Patient ) </em>
+		</td>
+	</tr>
+	<tr>
+		<td>
+			{VCOL[23]}
+		</td>
+		<td>
+			{VCOL[24]}
+		</td>
+	</tr>
+	<tr>
+		<td class="label">
+			Penyakit Alergi <em> ( Allergy ) </em>
+		</td>
+		<td class="label">
+			Lain-Lain <em> ( Others ) </em>
+		</td>
+	</tr>
+	<tr>
+		<td>
+			{VCOL[8]}
+		</td>
+		<td>
+			{VCOL[9]}
+		</td>
+	</tr>
+	<tr>
+		<td colspan="2" class="group">
+			 II. Kebiasaan <em>( Habit )</em>
+		</td>
+	</tr>
+	<tr>
+		<td class="label">
+			Nafsu Makan <em> ( Eat )</em>
+		</td>
+		<td class="label">
+			Minum Alkohol <em> ( Alcoholic )</em>
+		</td>
+	</tr>
+	<tr>
+		<td>
+			{VCOL[11]}
+		</td>
+		<td>
+			{VCOL[12]}
+		</td>
+	</tr>
+	<tr>
+		<td class="label">
+			Merokok <em> ( Smoker )</em>
+		</td>
+		<td class="label">
+			Olahraga <em> ( Sport )</em>
+		</td>
+	</tr>
+	<tr>
+		<td>
+			{VCOL[13]}
+		</td>
+		<td>
+			{VCOL[14]}
+		</td>
+	</tr>
+	<tr>
+		<td class="label">
+			Obat-obatan Diabetes 
+		</td>
+		<td class="label">
+			
+		</td>
+	</tr>
+	<tr>
+		<td>
+			{VCOL[15]}
+		</td>
+		<td>
+			
+		</td>
+	</tr>
+	-->
+	<tr>
+		<td colspan="2" class="group">
+			 II. Penyakit Keluarga <em>( Family Sickness )</em>
+		</td>
+	</tr>
+	<tr>
+		<td colspan="2" style="padding:0;">
+			<ul class="double">
+				<li style="{VDISP[6]}">
+					<span>Hipertensi <em> ( Hypertension )</em></span>
+					&nbsp;{VCOL[6]}
+				</li>
+				<li style="{VDISP[16]}">
+					<span>Diabetes Mellitus <em> ( Diabetes Mellitus )</em></span>
+					&nbsp;{VCOL[16]}
+				</li>
+				<li style="{VDISP[17]}">
+					<span>Penyakit Jantung <em> ( Hearts Diseases )</em></span>
+					&nbsp;{VCOL[17]}
+				</li>
+				<li style="{VDISP[18]}">
+					<span>Ginjal <em> ( Kidney )</em></span>
+					&nbsp;{VCOL[18]}
+				</li>
+				<li style="{VDISP[19]}">
+					<span>Gangguan Jiwa <em> ( Mental Disorder )</em></span>
+					&nbsp;{VCOL[19]}
+				</li>
+				<li style="{VDISP[20]}">
+					<span>Lainnya <em> ( Others )</em></span>
+					&nbsp;{VCOL[20]}
+				</li>
+			</ul>
+		</td>
+	</tr>
+	<!--
+	<tr>
+		<td class="label">
+			Hipertensi <em> ( Hypertension )</em>
+		</td>
+		<td class="label">
+			Diabetes Mellitus <em> ( Diabetes Mellitus )</em>
+		</td>
+	</tr>
+	<tr>
+		<td>
+			{VCOL[21]}		</td>
+		<td>
+			{VCOL[16]}
+		</td>
+	</tr>
+	<tr>
+		<td class="label">
+			Penyakit Jantung <em> ( Hearts Diseases )</em>
+		</td>
+		<td class="label">
+			Ginjal <em> ( Kidney )</em>
+		</td>
+	</tr>
+	<tr>
+		<td>
+			{VCOL[17]}
+		</td>
+		<td>
+			{VCOL[18]}
+		</td>
+	</tr>
+	<tr>
+		<td class="label">
+			Gangguan Jiwa <em> ( Mental Disorder )</em>
+		</td>
+		<td class="label">
+			Lainnya <em> ( Others )</em>
+		</td>
+	</tr>
+	<tr>
+		<td>
+			{VCOL[19]}
+		</td>
+		<td>
+			{VCOL[20]}
+		</td>
+	</tr>
+	-->
+	<tr>
+		<td colspan="2" class="group">
+			 III. {{Kebiasaan}} <em>( Habit )</em>
+		</td>
+	</tr>
+	<tr>
+		<td colspan="2" style="padding:0;">
+			<ul class="double">
+				<li style="{VDISP[11]}">
+					<span>Nafsu Makan <em> ( Eat )</em></span>
+					&nbsp;{VCOL[11]}
+				</li>
+				<li style="{VDISP[12]}">
+					<span>Minum Alkohol <em> ( Alcoholic )</em></span>
+					&nbsp;{VCOL[12]}
+				</li>
+				<li style="{VDISP[13]}">
+					<span>Merokok <em> ( Smoker )</em></span>
+					&nbsp;{VCOL[13]}
+				</li>
+				<li style="{VDISP[14]}">
+					<span>Olahraga <em> ( Sport )</em></span>
+					&nbsp;{VCOL[14]}
+				</li>
+				<li style="{VDISP[15]}">
+					<span>Obat-obatan <em> ( Drugs )</em></span>
+					&nbsp;{VCOL[15]}
+				</li>
+			</ul>
+		</td>
+	</tr>
+	<!--
+  <tr>
+    <td height="40px" class="border_1"><img src="images/icon/point.gif" width="16" height="10" align="middle"><span class="garis_bwh"> Nafsu Makan </span><br>
+    <em>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Eat</em> </td>
+    <td>:</td>
+    <td>{VCOL[11]}</td>
+  </tr>
+  <tr> 
+    <td height="40px" class="border_1"><img src="images/icon/point.gif" width="16" height="10" align="middle"><span class="garis_bwh"> Minum Alkohol </span><br>
+    <em>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Alcoholic</em> </td>
+    <td>:</td>
+    <td>{VCOL[12]}</td>
+  </tr>
+  <tr> 
+    <td height="40px" class="border_1"><img src="images/icon/point.gif" width="16" height="10" align="middle"><span class="garis_bwh"> Merokok</span><br>
+    <em>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Smoker</em> </td>
+    <td>:</td>
+    <td>{VCOL[13]} </td>
+  </tr>
+  <tr> 
+    <td height="40px" class="border_1"><img src="images/icon/point.gif" width="16" height="10" align="middle"><span class="garis_bwh"> Olahraga</span><br>
+    <em>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Sport</em> </td>
+    <td>:</td>
+    <td>{VCOL[14]}</td>
+  </tr>
+  <tr> 
+    <td height="40px" class="border_1"><img src="images/icon/point.gif" width="16" height="10" align="middle"><span class="garis_bwh"> Obat-obatan </span><br>
+    <em>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Sport</em> </td>
+    <td>:</td>
+    <td>{VCOL[15]}</td>
+  </tr>
+	-->
+	</table>
+</div>
+<!-- E: Print Render -->
+<!--end mcu_riwayat_print.html-->

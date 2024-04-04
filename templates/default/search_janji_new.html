@@ -1,0 +1,47 @@
+<!-- start search_janji_new.html -->
+<table width="70%"  cellspacing="0" >
+  <tr>
+    <td bgcolor="#677E88">  <font color="#FFFFFF">{TITLE} </font></td>
+  </tr>
+</table>
+<form name="formc" method="POST" action="{AHREF}">
+<input type="hidden" name="is_inpatient" value="{INP}">
+{HIDDEN}
+  <table width="70%"   >
+    <tr> 
+      <td width="38%" bgcolor="EAF6EC">{Tanggal} </td>
+      <td width="62%" valign="middle" ><select name="d" id="d">
+	  	{DD}
+        </select> <select name="m" id="m">
+			{MM}
+        </select> <select name="y" id="y">
+			{YY}
+        </select> 
+        s/d 
+        <select name="d2" id="d2">
+          
+	  	{D2}
+        
+        </select>
+        <select name="m2" id="m2">
+          
+			{M2}
+        
+        
+        </select>
+        <select name="y2" id="y2">
+          
+			{Y2}
+        
+        </select>
+        </td>
+    </tr>
+  </table>
+  <br>
+  <!--
+  <input type="submit" name="Submit"  value="{FIND}" onClick="if((document.forms['formc'].elements['pid'].value=='')&&(document.forms['formc'].elements['key1'].value=='')&&(document.forms['formc'].elements['key2'].value=='')){checkBlank(document.forms['formc'].elements['pid']);return false;}">
+  -->
+  <input type="submit" name="Submit"  value="{FIND}">
+  <br>
+</form>
+<!-- end search_janji_new.html -->

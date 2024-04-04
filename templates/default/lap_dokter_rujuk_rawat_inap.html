@@ -1,0 +1,24 @@
+<!-- start lap_dokter_rujuk_rawat_inap.html -->
+<h1>{Laporan_Dokter_Perujuk_Rawat_Inap}</h1>
+<div class="listing">
+  <table width="100%">
+  <tr align="center"> 
+    <th  width="5%" height="24" widtd="12%" >No</th>
+    <th  width="8%" widtd="50%">{Dokter_ID}</th>
+    <th  width="87%" widtd="50%">{Nama_Dokter}</th>
+    </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr > 
+    <td align="center">{VNO}&nbsp;</td>
+    <td align="center">{VDoc_Id}&nbsp;</td>
+    <td><img src="images/{VIMG}" alt="{VALT}" border=0 align="absmiddle" />&nbsp;{VNama_Dokter}&nbsp;</td>
+    </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  <tfoot>
+  	<tr><td colspan="3">{PREVNEXT}</td></tr>
+  </tfoot>
+</table>
+<input type="button" name="button"  value="{Tutup}" onclick="window.close();" /> 
+{SAVE_TO_EXCEL}
+</div>
+<!-- End lap_dokter_rujuk_rawat_inap.html -->

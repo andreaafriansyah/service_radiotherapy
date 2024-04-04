@@ -1,0 +1,76 @@
+<!-- start plafon_transaksi --> 
+<div class="general-container">
+
+
+    <form action="?mod=plafon_popup&cmd=plafon_transaksi&empid={EMPID}&{SID}" name="frm" method="post" class="forms">
+        
+        <header>{TITLE}</header>
+   	    
+        <div class="padding-10 form-bg">
+            <fieldset class="hlf">
+                <div>
+                    <label>{Pegawai}</label>
+                    <span>{VPEGAWAI}</span>
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label>{Status}</label>
+                    <span>{VSTATUS}</span>
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label>{Plafon}</label>
+                    <span>{VPLAFON}</span>
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label>{Periode} Reg.</label>
+                    {CMBTAHUN}
+                </div>
+            </fieldset>
+        </div>
+
+    </form>
+
+    <table width="100%" class="typ1 strp">
+        <thead>
+            <tr>
+        		<th>No</th> 
+                <th>{TGL}</th>
+                <th>{RM}</th>
+                <th>{NamaPasien}</th>
+                <th>{BILL}</th>
+                <th>{TAGIHAN}</th>
+                <th>{SISA}</th>
+            </tr>   
+            <tr class="green">
+        		<td align="right" colspan="6"><strong>{Plafon}</strong></td>
+                <td align="right">{VPLAFON}</td>
+            </tr>
+        </thead>
+        <tbody>
+        <!-- BEGIN DYNAMIC BLOCK: row -->    
+            <tr>
+        		<td align="right">{VNO}</td> 
+                <td>{VTGL}</td>
+                <td>{VRM}</td>
+                <td>{VPASIEN}</td>
+                <td>{VBILL}</td>
+                <td align="right">{VTAGIHAN}</td>
+                <td align="right">{VSISA}</td>
+            </tr>
+        <!-- END DYNAMIC BLOCK: row --> 
+        </tbody>
+        <tfoot>
+            <tr>
+        		<td align="right" colspan="6"><strong>{SISA} {Plafon}</strong></td>
+                <td align="right">{VSISAAKHIR}</td>
+            </tr>  
+        </tfoot>
+    </table>
+
+</div>
+<!-- end plafon_transaksi -->

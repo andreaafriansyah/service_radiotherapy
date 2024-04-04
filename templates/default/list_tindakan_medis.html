@@ -1,0 +1,56 @@
+<!-- start list_tindakan_medis --> 
+<table width="100%"    >
+  <tr> 
+    <td align="left" valign="bottom" ><img src="images/icon/pack_go.gif" width="16" height="14" align="absmiddle">{TITLE} 
+       </td>
+  </tr>
+</table>
+<br>
+<table width="100%"    >
+    <tr>
+        <td >
+				  <form action="?" method="get">
+            <input type="hidden" name="mod" value="setup_tm">
+            {ND}&nbsp;&nbsp;{LND} 
+          </form>
+	  </td>
+    </tr>
+</table>
+<table width="100%"    >
+  <tr> 
+    <td rowspan="1" align="center" >{KODE}</td>
+    <td width="50%" rowspan="1" align="center" >{NAMA}</td>
+    <!--
+    <td colspan="2" align="center" >{Tarif_RJ}</td>
+    <td width="6%" rowspan="2" align="center" >{Tarif_Ra-In}</td>
+    -->
+  </tr>
+  <!--
+  <tr> 
+    <td width="15%" align="center" >{Umum}</td>
+    <td width="15%" align="center" >{Perusahaan}</td>
+  </tr>
+  -->
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  {PARENT} 
+  <tr> 
+    <td width="14%" align="center"> <table width="100%"  cellspacing="0" >
+        <tr> 
+          <td width="50%">{VKODE}</td>
+          <td align="right" width="50%">{CHECK}&nbsp;&nbsp;</td>
+        </tr>
+      </table></td>
+    <td align="center"> <div align="left">{VNAMA}</div></td>
+    <!--
+    <td align="right"> <div align="right">{VTARIF}</div></td>
+    <td align="right">{VTARIF_P}</td>
+    <td align="center">{VTARIF_KHUSUS}</td>
+    -->
+  </tr>
+  {PARENT} 
+  <!-- END DYNAMIC BLOCK: row -->
+  {KOSONG} 
+</table>
+<br />
+<input type="button" name="add"  value="{ADD}" onClick="NewWindow('?mod=tambah_tindakan&did={DID}&{SID}&act=tamlist','Tindakan','1000','400','yes');return false;">
+<!-- end list_tindakan_medis -->

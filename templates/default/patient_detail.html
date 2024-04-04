@@ -1,0 +1,168 @@
+<!-- start patient_detail.html -->
+<script type="text/javascript" src="assets/scripts/tabs.js" language="javascript"></script>
+<script type="text/javascript" language="javascript">
+$(document).ready(function() {
+  $("#container").tinytabs({
+     effect: "default",
+     speed: "fast",
+     selected: "#tab-1"
+  });
+});
+</script>
+<div style="float: left; width: 75%;">
+    <h1>Patient Personal Data</h1>
+    <div id="container">
+    
+		<ul class="tabs">
+          <li><a href="#tab-1">{KET_PASIEN}</a></li>
+          <li><a href="#tab-2">{KET_KANTOR}</a></li>
+          <li><a href="#tab-3">{KETERANGAN KELUARGA}</a></li>
+		</ul>
+	
+    <div id="tab-1">
+    <form style="padding-left: 140px;">
+    <div class="tableInfo" style="margin:0;">{KET_PASIEN}</div>
+    <div class="photodetail" style="position: absolute; left: 10px; top: 125px;">{PHOTO}</div>
+    <table width="100%">
+		<tr>
+        	<td colspan="2" class="label">{NAMA_PASIEN}</td>
+          <td colspan="2" class="label">{NOREKMED} </td>
+          </tr>
+		<tr>
+        	<td colspan="2">
+                <div class="dname">{VNAMA_PASIEN}{NAMA_MARGA} {NICK_NAME}</div>            </td>
+          <td colspan="2"><div class="dname">{VNOREKMED}</div> </td>
+          </tr>
+		
+		<tr>
+        	<td class="label" width="18%">{KTP}</td>
+        	<td width="32%">{VKTP} </td>
+        	<td class="label" width="18%">{MEMBER_ID} </td>
+        	<td width="32%">{VMEMBER_ID}</td>
+        </tr>
+		<tr>
+        	<td class="label" width="18%">{JK}</td>
+        	<td width="32%">{VJK}</td>
+        	<td class="label" width="18%">{TP_LAHIR} </td>
+        	<td width="32%">{VTP_LAHIR},{VTGL_LAHIR}{AGE}</td>
+        </tr>
+		<tr>
+        	<td class="label" width="18%">{KEBANGSAAN}        </td>
+        	<td width="32%"><span class="label">{VKEBANGSAAN}</span></td>
+        	<td class="label" width="18%">{STATUS} </td>
+        	<td width="32%"><span class="label">{VSTATUS} </span></td>
+        </tr>
+		<tr>
+        	<td class="label" width="18%">{PENDIDIKAN}</td>
+        	<td width="32%">{VPENDIDIKAN} </td>
+        	<td class="label" width="18%">{AGAMA}</td>
+        	<td width="32%">{VAGAMA}</td>
+        </tr>
+		<tr>
+        	<td class="label" width="18%">{Kunjungan}</td>
+        	<td width="32%"><b>{VVISIT}</b></td>
+        	<td class="label" width="18%">{EMAIL}</td>
+        	<td width="32%">{VEMAIL}</td>
+        </tr>
+		<tr>
+        	<td class="label">{JLN_RUMAH}</td>
+        	<td>{VJLN_RUMAH}</td>
+       	  <td class="label">{KAB_RUMAH}</td>
+       	  <td>{VKAB_RUMAH}</td>
+		</tr>
+		<tr>
+        	<td class="label" width="18%">{KPOS_RUMAH}</td>
+        	<td width="32%">{VKPOS_RUMAH} </td>
+        	<td class="label" width="18%">{PROP_RUMAH}</td>
+        	<td width="32%">{VPROP_RUMAH} </td>
+        </tr>
+		<tr>
+        	<td class="label" width="18%">{TLP_RUMAH}</td>
+        	<td width="32%">{VTLP_RUMAH_CODE}{VTLP_RUMAH_NUM} </td>
+        	<td class="label" width="18%">{HP_RUMAH}</td>
+        	<td width="32%">{VHP_RUMAH}</td>
+        </tr>
+    </table>
+    </form>
+    </div>
+    
+    <div id="tab-2">
+    <form>
+    <div class="tableInfo" style="margin:0;">{KET_KANTOR}</div>
+    <table width="100%">
+		<tr>
+        	<td class="label" width="18%">{PEKERJAAN}</td>
+        	<td width="32%">{VPEKERJAAN}</td>
+        	<td class="label" width="18%">{NM_KANTOR}</td>
+        	<td width="32%">{VNM_KANTOR}</td>
+        </tr>
+		<tr>
+        	<td class="label" width="18%">{ALMT_KANTOR}</td>
+        	<td width="32%">{VALMT_KANTOR} </td>
+        	<td class="label" width="18%">&nbsp;</td>
+        	<td width="32%">&nbsp;</td>
+        </tr>
+		<tr>
+        	<td class="label" width="18%">{TLP_RUMAH} </td>
+        	<td width="32%">{VTLP_KANTOR_CODE} {VTLP_KANTOR_NUM} </td>
+        	<td class="label" width="18%">&nbsp;</td>
+        	<td width="32%">&nbsp;</td>
+        </tr>
+	</table>
+    </form>
+    </div>
+    
+    <div id="tab-3">
+    <form>
+    <div class="tableInfo" style="margin:0;">{KETERANGAN KELUARGA}</div>
+    <table width="100%">
+		<tr>
+        	<td class="label" width="18%">{DPT_HUB}</td>
+        	<td width="32%">{VDPT_HUB}</td>
+        	<td class="label" width="18%">{HUB_KELUARGA}</td>
+        	<td width="32%">{VHUB_KELUARGA} </td>
+        </tr>
+		<tr>
+        	<td class="label" width="18%">{JLN_RUMAH}</td>
+        	<td colspan="3"><span class="label">{VJLN_HUB}</span></td>
+       	  </tr>
+		<tr>
+        	<td class="label" width="18%">{KAB_RUMAH}</td>
+        	<td width="32%">{VKAB_HUB}</td>
+        	<td class="label" width="18%">{PROP_RUMAH}</td>
+        	<td width="32%">{VPROP_HUB}</td>
+        </tr>
+		<tr>
+        	<td class="label" width="18%">{HP_RUMAH}</td>
+        	<td width="32%">{VHP_HUB} </td>
+        	<td class="label" width="18%">{TLP_RUMAH}</td>
+        	<td width="32%">{VTLP_HUB_CODE} {VTLP_HUB_NUM}</td>
+        </tr>
+		<tr>
+		  <td class="label">{KPOS_RUMAH}</td>
+		  <td><span class="label">{VPOS_HUB}</span></td>
+		  <td class="label">&nbsp;</td>
+		  <td>&nbsp;</td>
+		  </tr>
+    </table>
+    </form>
+	</div>
+    </div>
+		
+    <form action="?mod=patient_act_detail&amp;{SID}" method="post" enctype="multipart/form-data" name="frmdetail" id="frmdetail">
+        <input name="pid" type="hidden" value="{VPID}" />
+        <input name="edit" type="submit" value="{EDIT}" />
+        <input name="cetak" type="button" value="{CETAK}" onclick="NewWindow('?mod=print_pcard&amp;pid={VPID}&amp;{SID}', 'myname', 320, 210, false);" />
+        <input name="editname" type="button" value="UBAH NAMA" onclick="NewWindow('?mod=edit_name&amp;cmd=person_edit_name&amp;pid={VPID}&amp;{SID}', 'myname', 500, 210, false);" />
+        {CETAK2}
+	</form>
+</div>    
+    
+<div style="float: left; width: 25%;">
+	 {MED_MENU} {TOADMIT} 
+	<!-- BEGIN DYNAMIC BLOCK: row -->
+	 {ADMIT} 
+	<!-- END DYNAMIC BLOCK: row -->
+	 {OPS_MENU}
+</div>
+<!-- end patient_detail.html -->

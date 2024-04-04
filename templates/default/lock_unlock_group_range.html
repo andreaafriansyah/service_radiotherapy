@@ -1,0 +1,89 @@
+<!-- start lock_unlock_group_range.html -->
+<script language="JavaScript" type="text/JavaScript">
+function checkAll(frm)
+{
+	//alert(frm.lockall.checked);	
+	var obj = frm['lock'];
+	if (obj && obj.name) obj.checked=frm.lockall.checked;
+	else if (obj) for (var i=0; i<obj.length; i++)
+	{
+		obj[i].checked=frm.lockall.checked;
+	}
+}
+
+function checkOne()
+{
+	var frm = document.forms['frm1'];
+	var obj = frm['lock'];
+	var allchecks = true;
+
+	if (obj && obj.name) allchecks = obj.checked;
+	else if (obj) for (var i=0; i<obj.length; i++)
+	{
+		if (allchecks)
+			allchecks = obj[i].checked;
+	}
+	frm.lockall.checked = allchecks ;
+}
+
+function checkAuth()
+{
+	if(confirm('Save Changes (Un)Lock??'))
+		NewWindow('?mod=authentifikasi&mode=admin&autgid=31&description=lock_unlock_coa&{SID}', 'lock_unlock_coa', 600, 500, 'no');
+
+	return false;
+}
+
+function bukaLapHistory()
+{
+	NewWindow('?mod=accounting_noheader&cmd=laporan_history_lock_coa&{SID}', 'laporan_history_lock_coa', 1000, 600, 'no');
+}
+</script>
+<div class="general-container">
+
+	<!-- BEGIN DYNAMIC BLOCK: tohide -->
+	<form action="?mod={MOD}&cmd={CMD}&__submenu={SUB}&{SID}" name="frm1" method="post" class="forms" onsubmit="return checkAuth();">
+		<input type="hidden" name="authid" id="authid" value="">
+		<input type="hidden" name="keterangan" id="keterangan" value="">
+		<header style="padding-top: 15px; padding-bottom: 15px;">
+			Lock Unlock Group COA
+			<div class="search-toggle" style="margin-top: -7px;">
+				<input class="btn btn-primary" type="button" name="Lockx" value="History (Un)Lock" onclick="bukaLapHistory()"/>
+			</div>
+		</header>
+		<style>input[type=text] { float: left!important; width: 25%!important; }</style>
+		<TABLE width="100%" class="typ1 noborder">
+			<thead>
+		<TR>
+		<th width="1%">No</th>
+		<th>GROUP</th>
+		<th>START OPEN PERIOD</th>
+		<th>END OPEN PERIOD</th>
+		</TR>
+		</thead>
+		<tbody>
+		<!-- BEGIN DYNAMIC BLOCK: row -->
+		<TR>
+		<TD align='right' nowrap>{VNO}</TD>	
+		<TD align="center">{VCODE}</TD>
+		<TD>{VOPEN}</TD>
+		<TD>{VEND}</TD>
+		</TR>
+		<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+		</TABLE>
+		<footer>
+			<input class="btn btn-primary" type="submit" name="Lockx" value="(Un)Lock"/>
+		</footer>
+	</form>
+
+</div>
+<script language="JavaScript">
+	this.onload= function()
+	{		
+		checkOne();
+	}
+</script>
+
+<!-- END DYNAMIC BLOCK: tohide -->
+<!-- end lock_unlock_group_range.html -->

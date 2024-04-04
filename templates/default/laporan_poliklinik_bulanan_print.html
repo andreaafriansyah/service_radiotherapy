@@ -1,0 +1,67 @@
+<!-- START laporan_poliklinik_bulanan.html -->
+
+<script language="javascript">
+
+function printPageFirst() 
+{ 	
+	document.getElementById('divButtons').style.display='none';
+	window.print();
+	window.close();
+} 
+
+</script>
+
+<div class="print_function" id="divButtons">
+  <input type="button" value="Print"  onclick="printPageFirst();" />
+  <input type="button" value="Close" onclick="JavaScript:window.close();" />
+</div>
+
+
+<h1 style="text-transform: uppercase;">
+  Laporan Bulanan Poliklinik
+  <span>Penjamin : {VADDTIT}</span>
+  <span>PERIODA : {TGL} - {TGL2}</span>
+</h1>
+
+<div class="print">
+  <table width="100%" border="1">
+    <thead>
+      <tr>
+        <th width="2%">No</th>
+        <th width="25%">Poliklinik</th>
+        <th>Lama</th>
+        <th>Baru</th>
+        <th>Total</th>
+        <th>LK</th>
+        <th>PR</th>
+        <th>Pegawai</th>
+      </tr>
+    </thead>
+    <tbody>
+  <!-- BEGIN DYNAMIC BLOCK: row --> 
+      <tr>
+        <td  style="padding:2" align="center">{VNO}</td>
+        <td  style="padding:2">{POLY}</td>
+        <td  style="padding:2"align="center">{JMLLAMA}</td>
+        <td  style="padding:2"align="center">{JMLBARU}</td>
+        <td  style="padding:2"align="center">{TOTALP}</td>
+        <td  style="padding:2"align="center">{LK}</td>
+        <td  style="padding:2"align="center">{PR}</td>
+        <td  style="padding:2"align="center">{PEG}</td>
+      </tr>
+  <!-- END DYNAMIC BLOCK: row --> 
+      <tr  style="font-weight:bold">
+        <td colspan="2"  class="label" align="right">TOTAL</td>
+        <td align="center" class="label">{ALL_JMLLM}</td>
+        <td align="center" class="label">{ALL_JMLBR}</td>
+        <td align="center" class="label">{ALL_JMLTT}</td>
+        <td align="center" class="label">{ALL_JMLLK}</td>
+        <td align="center" class="label">{ALL_JMLPR}</td>
+        <td align="center" class="label">{ALL_JMLPEG}</td>
+      </tr>
+    </tbody>
+  </table>
+
+</div>
+
+<!-- END laporan_poliklinik_bulanan.html -->

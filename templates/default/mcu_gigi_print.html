@@ -1,0 +1,74 @@
+<!--start mcu_gigi_print.html-->
+
+<style type="text/css" media="print">
+  @page { margin: .5cm; margin-top: 3.5cm; padding: 0; }
+  body { margin: 0; padding: 0;  }
+  body #previews { margin: 0; padding: 0; }
+</style>
+
+<div id="functions">
+  <ul>
+    <li><a href="#" onclick="window.print();">Print</a></li>
+    <li><a href="#" onclick="window.close();">Close</a></li>
+  </ul>
+</div>
+
+<div id='previews'>
+
+<h2 class="bdr">
+          <span class="rgt"><span class="til">{{Nomor RM}}</span><span>{VNOREKMED}</span></span>
+          {{Pemeriksaan Gigi}}
+            <span>{{Dentistry Examination}}</span>
+</h2>
+<table width="100%" class='pad' >
+  <tr> 
+    <td width="3%" class="border_1">O</td>
+    <td width="23%">Pro Tambal
+      <span>Konversi</span> </td>
+    <td width="74%">: {VCOL[0]}</td>
+  </tr>
+  <tr> 
+    <td rowspan="2" class="border_1">V</td>
+    <td>Pro Cabut<br>
+      <span>Extrasi</span> </td>
+    <td>: {VCOL[1]}</td>
+  </tr>
+  <tr> 
+    <td height="25">Pro Scaling Calculus </td>
+    <td>: {VCOL[2]}</td>
+  </tr>
+  <tr> 
+    <td rowspan="3" class="border_1">X</td>
+    <td height="25">Pro Prostodonti </td>
+    <td>: {VCOL[3]}</td>
+  </tr>
+  <tr> 
+    <td>Pro Orthodonti </td>
+    <td>: {VCOL[4]}</td>
+  </tr>
+  <tr> 
+    <td>Pro Ro&#8217; Dental
+      <span>Panoramic Photo</span> </td>
+    <td>: {VCOL[5]}</td>
+  </tr>
+  <tr> 
+    <td colspan="2" class="border_1">Keadaan mulut &amp; lidah </td>
+    <td>: {VCOL[6]}</td>
+  </tr>
+  <tr> 
+    <td colspan="2" class="border_1">Anomali gigi </td>
+    <td> : {VCOL[7]}</td>
+  </tr>
+  <tr> 
+    <td colspan="3" class="leftCorner2">&nbsp;</td>
+  </tr>
+  <tr> 
+    <td colspan="3" class="border_1"><font size="2">Kesan </font><em>/ 
+      Impression :</em></td>
+  </tr>
+  <tr> 
+    <td colspan="3" class="leftCorner2">{VCOL[8]}&nbsp;</td>
+  </tr>
+</table>
+</div>
+<!--end mcu_gigi_print.html-->

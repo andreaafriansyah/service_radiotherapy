@@ -1,0 +1,50 @@
+<!-- START: wirstband_out_gelang.html -->
+
+<script type="text/javascript">
+    $(document).ready(function() {
+    	$(".toggle_container").show();
+
+    	$(".trigger").click(function() {
+    		$(this).toggleClass("active").next().fadeOut("fast");
+    		$(this).fadeOut("fast");
+    	});
+    });
+</script>
+
+<style type="text/css">
+    body { margin: 0; padding: 0; }
+    .wristband4 { font-size: .8em; margin-top: 20px; }
+    .patient { display: block; padding: 0px; font-weight: bold; }
+    .medrec { display: block; padding: 0px; font-weight: bold; }
+    .date { padding: 0px; font-weight: bold; }
+		
+	@media print {
+		.wristband_container4 { margin-left: 10cm; }
+	}
+</style>
+
+<div class="print_function">
+    <input type="button" value="Print" onClick="window.print();" />
+    <input type="button" value="{Tutup}" onClick="window.close();" />
+    <input type="button" value="Refresh" onClick="window.location.reload();" />
+</div>
+
+<div class="print" style="padding: 0;">
+    <div class="wristband4">
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <div class="trigger"><a href="#"><img src="images/icons/close.png" /></a></div>
+        <div class="wristband_container4">
+            <div class="info">
+                <span class="patient">{VNAMA} ({JKELAMIN}, {UMUR2})</span>
+                <span class="medrec">({VNO_RM})</span>
+                <span class="date">Tgl Lahir : {TGL_LHR2}</span>
+                <span class="medrec">-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; #&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ---</span>
+                <span class="medrec">&nbsp;</span>
+                <!--span class="medrec">OMNI HOSPITAL</span-->
+            </div>
+        </div>
+        <!-- END DYNAMIC BLOCK: row -->
+    </div>
+</div>
+
+<!-- END: wirstband_out_gelang.html -->

@@ -1,0 +1,272 @@
+<!-- start patient_lab_group_v2.html -->
+
+<style type="text/css">
+<!--
+#toolTipBox {
+	display: none;
+	padding: 5;
+	font-size: 12px;
+	border: none;
+	font-family: verdana;
+	position: absolute;
+  background-color: #FFFFCC;
+  color: 000000;
+}
+-->
+</style>
+
+<script language="JavaScript">
+function update_item(obj,nm,vl,k,hrg,except)
+{
+		if (obj.checked)
+		{
+			//document.lab.total.value=(parseInt(document.lab.total.value)+parseInt(hrg))+',00';
+			k.bgColor="#BEBEBE";
+			if(except!='')
+			{
+				window.alert('Test Laboratorium "'+except+'" tidak dijamin oleh perusahaan/asuransi');
+			}
+		}
+		else
+		{
+			document.lab.total.value=(parseInt(document.lab.total.value)-parseInt(hrg))+',00';
+			k.bgColor="";
+		}
+}
+
+/*function cek_toogle()
+{
+	var obj;
+	var k = "k";
+	var f = window.opener.document.frm;
+	var maxnum = f.ltpid.options.length;
+	document.frm.total.value=f.total.value;
+	for(i=0;i<maxnum;i++)
+	{
+		for (j=0;j<={MAXELEMENT};j++)
+		{
+			if (f.ltpid.options[i].value==document.frm.elements[j].value)
+			{
+		 		document.frm.elements[j].checked = true;
+				ltpid = f.ltpid.options[i].value;
+				obj = document.all('k'+ltpid);
+				obj.bgColor="#BEBEBE";	
+			}
+		}
+	}
+}*/
+function checkFields(ref,id)
+{
+	var valueid = ref.split(';');
+	var idgroup = 'g['+id+']';
+	for (x in valueid)
+	{	
+		if(valueid[x] != '')
+		{
+			var idoption = 'p['+valueid[x]+']';
+			var idvalue = 'gr'+valueid[x];
+			if(document.getElementById(idgroup).checked == true)
+			{
+				document.getElementById(idoption).checked = true;
+				document.getElementById(idvalue).value = id;
+			}
+			else
+			{
+				document.getElementById(idoption).checked = false;
+				document.getElementById(idvalue).value = id;
+			}
+			//alert(document.getElementById(idvalue).value);
+		}
+	
+	}
+
+}
+function toolTip(text,me) {
+  theObj=me;
+  theObj.onmousemove=updatePos;
+  document.getElementById('toolTipBox').innerHTML=text;
+  document.getElementById('toolTipBox').style.display="block";
+  window.onscroll=updatePos;
+}
+function updatePos() {
+  var ev=arguments[0]?arguments[0]:event;
+  var x=ev.clientX;
+  var y=ev.clientY;
+  diffX=24;
+  diffY=0;
+  document.getElementById('toolTipBox').style.top  = y-2+diffY+document.body.scrollTop+ "px";
+  document.getElementById('toolTipBox').style.left = x-2+diffX+document.body.scrollLeft+"px";
+  theObj.onmouseout=hideMe;
+}
+function hideMe() {
+  document.getElementById('toolTipBox').style.display="none";
+}
+</script>
+<table  align="left"  cellspacing="0">
+<tr>
+	<td>
+<table  align="left"  cellspacing="0">
+  <tr id="trd" style="display:">
+  	<td>
+	<table width="200"   >
+	<!-- BEGIN DYNAMIC BLOCK: row_1g -->
+    {DEPT}
+	  <tr>
+		<td class="label"><span class="linebuttom_grey" style="font-size:9px;">
+			<input type="checkbox" name="g[{lgdid}]" id="g[{lgdid}]" value="{LPID}" class="small_checkbox"  onclick="checkFields('{valuegroup}','{lgdid}');" onmouseover="toolTip('{text}', this);"/>
+			{GROUP_TEXT}<span id='toolTipBox' width='200'></span>
+			<input name="harga_arr[{LPID}]" type="hidden" id="harga_arr[{LPID}]" value="{VHRG}" />
+		</span></td>
+		</tr>
+	<!-- END DYNAMIC BLOCK: row_1g -->
+	</table>
+	</td>
+	<td>
+	<table width="200"   >
+	<!-- BEGIN DYNAMIC BLOCK: row_2g -->
+     {DEPT}
+	  <tr>
+		<td colspan="2" class="label"><span class="linebuttom_grey" style="font-size:9px;">
+			<input type="checkbox" name="g[{lgdid}]" id="g[{lgdid}]" value="{LPID}" class="small_checkbox"  onclick="checkFields('{valuegroup}','{lgdid}');" onmouseover="toolTip('{text}', this);" />
+			{GROUP_TEXT}<span id='toolTipBox' width='200'></span>
+			<input name="harga_arr[{LPID}]" type="hidden" id="harga_arr[{LPID}]" value="{VHRG}" />
+		</span></td>
+		</tr>
+	<!-- END DYNAMIC BLOCK: row_2g -->
+	</table>
+	</td>
+	<td>
+	<table width="200"   >
+	<!-- BEGIN DYNAMIC BLOCK: row_3g -->
+     {DEPT}
+	  <tr>
+		<td colspan="2" class="label"><span class="linebuttom_grey" style="font-size:9px;">
+			<input type="checkbox" name="g[{lgdid}]" id="g[{lgdid}]" value="{LPID}" class="small_checkbox"  onclick="checkFields('{valuegroup}','{lgdid}');"  onmouseover="toolTip('{text}', this);"/>
+			{GROUP_TEXT}<span id='toolTipBox' width='200'></span>
+			<input name="harga_arr[{LPID}]" type="hidden" id="harga_arr[{LPID}]" value="{VHRG}" />
+		</span></td>
+		</tr>
+	<!-- END DYNAMIC BLOCK: row_3g -->
+	</table>
+	</td>
+	<td>
+	<table width="200"   >
+	<!-- BEGIN DYNAMIC BLOCK: row_4g -->
+     {DEPT}
+	  <tr>
+		<td colspan="2" class="label"><span class="linebuttom_grey" style="font-size:9px;">
+			<input type="checkbox" name="g[{lgdid}]" id="g[{lgdid}]" value="{LPID}" class="small_checkbox"  onclick="checkFields('{valuegroup}','{lgdid}');" onmouseover="toolTip('{text}', this);"/>
+			{GROUP_TEXT}<span id='toolTipBox' width='200'></span>
+			<input name="harga_arr[{LPID}]" type="hidden" id="harga_arr[{LPID}]" value="{VHRG}" />
+		</span></td>
+		</tr>
+	<!-- END DYNAMIC BLOCK: row_4g -->
+	</table>
+	</td>
+	<td>
+	<table width="200"   >
+	<!-- BEGIN DYNAMIC BLOCK: row_5g -->
+     {DEPT}
+	  <tr>
+		<td colspan="2" class="label"><span class="linebuttom_grey" style="font-size:9px;">
+			<input type="checkbox" name="g[{lgdid}]" id="g[{lgdid}]" value="{LPID}" class="small_checkbox"  onclick="checkFields('{valuegroup}','{lgdid}');" onmouseover="toolTip('{text}', this);" />
+			{GROUP_TEXT}<span id='toolTipBox' width='200'></span>
+			<input name="harga_arr[{LPID}]" type="hidden" id="harga_arr[{LPID}]" value="{VHRG}" />
+		</span></td>
+		</tr>
+	<!-- END DYNAMIC BLOCK: row_5g -->
+	</table>
+	</td>
+</tr>
+</table>
+</td>
+</tr>
+ <tr > 
+      <td colspan="2" align="left" class="label" >&nbsp;&nbsp;<!--{LIST_TEST_LAB}--></td>
+ </tr>
+<tr>
+<td>
+<table  align="left"  cellspacing="0">
+  <tr id="trd" style="display:">
+  	<td>
+	<table width="200"   >
+	<!-- BEGIN DYNAMIC BLOCK: row_1 -->
+	  {GROUP}
+	  <tr>
+		<td class="label" id="k{LPID}"><span class="linebuttom_grey" style="font-size:9px;">
+			<input type="checkbox" name="p[{LPID}]" id="p[{LPID}]" value="{LPID}" class="small_checkbox"  onclick="{ALERT_DOUBLE}update_item(this,'{PARAM}','{LPID}',k{LPID},{VHRG},'{EXCEPT}');" />
+			{PARAM_TEXT}
+			<input name="harga_arr[{LPID}]" type="hidden" id="harga_arr[{LPID}]" value="{VHRG}" />
+            <input name="gr{LPID}" type="hidden" id="gr{LPID}"  />
+		</span></td>
+		</tr>
+	<!-- END DYNAMIC BLOCK: row_1 -->
+	</table>
+	</td>
+	<td>
+	<table width="200"   >
+	<!-- BEGIN DYNAMIC BLOCK: row_2 -->
+	  {GROUP}
+	  <tr>
+		<td colspan="2" class="label" id="k{LPID}"><span class="linebuttom_grey" style="font-size:9px;">
+			<input type="checkbox" name="p[{LPID}]" id="p[{LPID}]" value="{LPID}" class="small_checkbox"  onclick="{ALERT_DOUBLE}update_item(this,'{PARAM}','{LPID}',k{LPID},{VHRG},'{EXCEPT}');" />
+			{PARAM_TEXT}
+			<input name="harga_arr[{LPID}]" type="hidden" id="harga_arr[{LPID}]" value="{VHRG}" />
+            <input name="gr{LPID}"type="hidden" id="gr{LPID}"   />
+		</span></td>
+		</tr>
+	<!-- END DYNAMIC BLOCK: row_2 -->
+	</table>
+	</td>
+	<td>
+	<table width="200"   >
+	<!-- BEGIN DYNAMIC BLOCK: row_3 -->
+	  {GROUP}
+	  <tr>
+		<td colspan="2" class="label" id="k{LPID}"><span class="linebuttom_grey" style="font-size:9px;">
+			<input type="checkbox" name="p[{LPID}]" id="p[{LPID}]" value="{LPID}" class="small_checkbox"  onclick="{ALERT_DOUBLE}update_item(this,'{PARAM}','{LPID}',k{LPID},{VHRG},'{EXCEPT}');" />
+			{PARAM_TEXT}
+			<input name="harga_arr[{LPID}]" type="hidden" id="harga_arr[{LPID}]" value="{VHRG}" />
+            <input name="gr{LPID}" type="hidden" id="gr{LPID}"  />
+            
+		</span></td>
+		</tr>
+	<!-- END DYNAMIC BLOCK: row_3 -->
+	</table>
+	</td>
+	<td>
+	<table width="200"   >
+	<!-- BEGIN DYNAMIC BLOCK: row_4 -->
+	  {GROUP}
+	  <tr>
+		<td colspan="2" class="label" id="k{LPID}"><span class="linebuttom_grey" style="font-size:9px;">
+			<input type="checkbox" name="p[{LPID}]" id="p[{LPID}]" value="{LPID}" class="small_checkbox"  onclick="{ALERT_DOUBLE}update_item(this,'{PARAM}','{LPID}',k{LPID},{VHRG},'{EXCEPT}');" />
+			{PARAM_TEXT}
+			<input name="harga_arr[{LPID}]" type="hidden" id="harga_arr[{LPID}]" value="{VHRG}" />
+            <input name="gr{LPID}" type="hidden" id="gr{LPID}"   />
+		</span></td>
+		</tr>
+	<!-- END DYNAMIC BLOCK: row_4 -->
+	</table>
+	</td>
+	<td>
+	<table width="200"   >
+	<!-- BEGIN DYNAMIC BLOCK: row_5 -->
+	  {GROUP}
+	  <tr>
+		<td colspan="2" class="label" id="k{LPID}"><span class="linebuttom_grey" style="font-size:9px;">
+			<input type="checkbox" name="p[{LPID}]" id="p[{LPID}]" value="{LPID}" class="small_checkbox"  onclick="{ALERT_DOUBLE}update_item(this,'{PARAM}','{LPID}',k{LPID},{VHRG},'{EXCEPT}');" />
+			{PARAM_TEXT}
+			<input name="harga_arr[{LPID}]" type="hidden" id="harga_arr[{LPID}]" value="{VHRG}" />
+            <input name="gr{LPID}" type="hidden" id="gr{LPID}"   />
+		</span></td>
+		</tr>
+	<!-- END DYNAMIC BLOCK: row_5 -->
+	</table>
+	</td>
+</tr>
+</table>
+</td>
+</tr>
+</table>
+<!-- end patient_lab_group_v2.html -->

@@ -1,0 +1,163 @@
+<!-- start print_invoice_firm.html -->
+<script language="JavaScript">
+function printPage()
+{
+	obj = document.getElementById('divbutt');
+	obj.style.display = 'none';
+	window.print();
+	//obj.style.display = '';
+	window.close();
+}
+</script>
+<link href="images/print.css" rel="stylesheet" type="text/css">
+<link href="images/tprint_2.css" rel="stylesheet" type="text/css">
+<!-- print page wrapper start --><div id="printprev">
+  <div style="padding: 2px;">
+<!-- print header start -->
+  	<div>
+	  <table width="100%"  align="center"  cellspacing="2">
+		<tr>
+		  <td width="9%" align="center" valign="middle">
+			  <img src="images/{IMG_BANNER}" width="75" height="63">
+		  </td>
+		  <td width="91%">
+		  	  <div>
+			  		<table width="100%"  cellspacing="0" >
+  <tr>
+    <td width="70%"><div class="invcomptitle">{RS NAME}</div></td>
+    <td rowspan="2"><table width="100%"  cellspacing="0" >
+      <tr>
+        <td width="40%">Date </td>
+        <td>:&nbsp;{TANGGAL}</td>
+      </tr>
+      <tr>
+        <td>Queue No </td>
+        <td>:&nbsp;{NOURUT}</td>
+      </tr>
+      <tr>
+        <td>Queue Time </td>
+        <td>:&nbsp;{JAM}</td>
+      </tr>
+    </table></td>
+  </tr>
+  <tr>
+    <td><div class="invcompaddress">
+					{RS ADDRESS} &nbsp;Phone/Fax : {RS PHONE}<br>
+		    		{RS CITY} - {RS PROVINSI}</div></td>
+    </tr>
+</table>
+
+					</div>
+		  	  				
+				
+		  </td>
+		</tr>
+	  </table>
+	</div>
+<!-- print header end -->
+<!-- print content start -->
+	<div id="contentprt">
+	  <table width="100%"  align="center"  cellspacing="0">
+		<tr align="center">
+			<td>
+				<div align="center" style="padding: 8px 0px;">
+				<h2 style="text-decoration: underline;">Patient Bill</h2>
+				&nbsp;
+				</div>
+			</td>
+		</tr>
+		<tr>
+		  <td>
+				<div align="center" style="padding: 5px; font: normal 12pt Arial, Helvetica, sans-serif;">
+					<table width="100%"   >
+					<tr>
+							<td width="18%">M.R.N </td>
+							<td width="38%">: {NOPID} </td>
+							<td width="18%">Reg. Date </td>
+							<td width="27%">: {REGDATE} </td>
+					  </tr>
+						<tr>
+						  <td>Name  </td>
+						  <td>: {NAMA}</td>
+						  <td> Date Out  </td>
+						  <td>: {DISCDATE}</td>
+					  </tr>
+						<tr>
+							<td>Age </td>
+							<td>: {VUMUR}</td>
+							<td>Doctor  </td>
+							<td>: {DOKTER}</td>
+						</tr>
+						<tr>
+						  <td>Address  </td>
+						  <td>: {ADDR}</td>
+						  <td align="right">&nbsp;</td>
+						  <td>&nbsp;</td>
+					  </tr>
+						<tr style="display:{gnone};">
+							<td>Guarantor </td>
+							<td>: {IFIRM_NAME}</td>
+							<td align="right">&nbsp;</td>
+							<td>&nbsp;</td>
+						</tr>
+				  </table>
+				</div>
+		  </td>
+		</tr>
+		<tr align="center">
+		  <td>
+			<div>
+				<table width="100%"   >
+				  <tr>
+					  <th width="46%" align="center" style="border: 1px solid #fff;">Description</th>
+					  <th width="8%" align="center" style="border: 1px solid #fff;">Qty</th>
+						<th width="17%" align="center" style="border: 1px solid #fff;">Amount</th>
+						<th width="17%" align="center" style="border: 1px solid #fff;">Total</th>
+				  </tr>
+				  <!-- BEGIN DYNAMIC BLOCK: row -->
+					<tr style="display:{nhead};">
+						<td align="left" colspan="4">{HEAD}</td>						
+					</tr>
+					<tr>
+						<td align="left">{DESC}</td>
+						<td align="center">{QTY}</td>
+						<td align="right">{AMOUNT}</td>
+						<td align="right">{TOTAL}</td>
+					</tr>
+					<!-- END DYNAMIC BLOCK: row -->	
+					<tr>
+					  <th colspan="3" align="right" style="border: 1px solid #fff;">Total Bill&nbsp;&nbsp;</th>
+					  <th width="17%" align="right" style="border: 1px solid #fff;">{Total}</th>
+				  </tr>				
+				  <tr>
+						<td align="right" colspan="4">{NOMINAL}</td>						
+				  </tr>
+				  <tr>
+					  <th colspan="3" align="right" style="border: 1px solid #fff;">Bill Left&nbsp;&nbsp;</th>
+					  <th width="17%" align="right" style="border: 1px solid #fff;">{SISA}</th>
+				  </tr>	
+				  <tr>
+						<td align="right" colspan="4">
+						<div style="text-align: right; padding-right: 50px; margin-bottom: 5px;">						
+						<br>
+						{ROW_PETUGAS}
+						<br>
+						<br>
+						<br>
+						<br>
+						<br>
+						<br>
+						<br>
+						</div>
+						</td>						
+				  </tr>
+			  </table>
+			</div>
+		  </td>
+		</tr>
+	  </table>
+	</div>
+<!-- print content end -->
+</div>
+<!-- print page wrapper end -->
+<!-- start print_invoice_firm.html -->

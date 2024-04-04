@@ -1,0 +1,528 @@
+<!-- start pharmacy_depot_list.html -->
+
+<style type="text/css">
+    .ttl_span {
+        color: #1C3F80;
+        background: #E2EAF7;
+        padding: 10px 0;
+        display: block;
+        font-weight: bold;
+        font-size: 9pt;
+        text-transform: uppercase;
+        border-bottom: 1px solid #E6E6E6;
+    }
+    .num_span{
+        display: block; 
+        padding: 20px 0; 
+        background-color: #fffeee; 
+        color:#216295fa; 
+        font-weight: bold;
+        font-size: 28px; 
+        font-family: Circular Std Black;
+    }
+    .det_span{
+        color: #1C3F80; 
+        background: #F6F8FD; 
+        padding: 10px 0; 
+        display: block; 
+        font-weight: normal; 
+        font-size: 10px; 
+        text-transform: uppercase; 
+        border-top: 1px solid #E6E6E6;
+    }
+    .btnx {
+      background-color: #d54848;
+      border: none;
+      color: white;
+      padding: 8px 8px;
+      font-size: 11px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-right: 10px;
+      float: right;
+      margin-right: -10px;
+      margin-top: -6px;
+      border-top-left-radius: 10px;
+      border-bottom-left-radius: 10px;
+    }
+
+    /* Darker background on mouse-over */
+    .btnx:hover {
+      background-color: #8e3535;
+      color: white;
+    }
+
+    .dropdown {
+      display: inline-block;
+      position: relative;
+    }
+
+    .dd-button {
+      display: inline-block;
+      border: 1px solid gray;
+      border-radius: 4px;
+      padding: 5px 50px 5px 10px;
+      background-color: #2F70A8;
+      color: white;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .dd-button:after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      right: 15px;
+      transform: translateY(-50%);
+      width: 0; 
+      height: 0; 
+      border-left: 5px solid transparent;
+      border-right: 5px solid transparent;
+      border-top: 5px solid white;
+    }
+
+    .dd-button:hover {
+      background-color: #3276B1;
+    }
+
+
+    .dd-input {
+      display: none;
+    }
+
+    .dd-menu {
+      position: inherit;
+      top: 100%;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      padding: 0;
+      margin: 2px 0 0 0;
+      box-shadow: 0 0 6px 0 rgba(0,0,0,0.1);
+      background-color: #ffffff;
+      list-style-type: none;
+    }
+
+    .dd-input + .dd-menu {
+      display: none;
+    } 
+
+    .dd-input:checked + .dd-menu {
+      display: block;
+    } 
+
+    .dd-menu li {
+      padding: 10px 7px;
+      cursor: pointer;
+      white-space: nowrap;
+      text-align: left;
+    }
+
+    .dd-menu li:hover {
+      background-color: #f6f6f6;
+    }
+
+    .dd-menu li a {
+      display: block;
+      margin: -10px -20px;
+      padding: 10px 50px 10px 20px;
+    }
+
+    .dd-menu li.divider{
+      padding: 0;
+      border-bottom: 1px solid #cccccc;
+    }
+</style>
+
+<script language="javascript">
+    $(document).ready(function(){
+        $("#legend-toggle").click(function(){
+            $("#legend").slideToggle();
+        });
+    });
+  function printPreview () {
+    $link = '?mod=room_depot_noheader&cmd=list';
+    $link += '&from={VFROM}';
+    $link += '&print=yes';
+    $link += '&tgl1='+frm1.tgl1.value;
+    $link += '&tgl2='+frm1.tgl2.value;
+    $link += '&pemesan='+frm1.pemesan.value;
+    $link += '&brg='+frm1.brg.value;
+    $link += '&kode_gk='+frm1.kode_gk.value;
+    $link += '&status='+frm1.status.value;
+    $link += '&kel='+frm1.kel.value;
+    
+    popFullScreen($link);
+  }
+
+function check_order()
+{
+  obj1=MWJ_findObj('amprah');
+  obj2=MWJ_findObj('pr');
+  if(obj1.checked && obj2.checked)
+   {window.location.replace('?mod=pharmacy_depot&cmd=list&amprah=amprah&is_pr=pr&{SID}');}
+  else if (obj1.checked)
+   {window.location.replace('?mod=pharmacy_depot&cmd=list&amprah=amprah&is_pr=&{SID}');}   
+  else if (obj2.checked)  
+  {window.location.replace('?mod=pharmacy_depot&cmd=list&amprah=&is_pr=pr&{SID}');}   
+  else
+  { obj1.checked;
+    window.location.replace('?mod=pharmacy_depot&cmd=list&amprah=amprah&is_pr=&{SID}');
+  }
+   
+}
+
+function stopItem(kode_brg,nama,kode_po) {
+
+        var tgl1 = document.frm1.tgl1.value;
+        var tgl2 = document.frm1.tgl2.value;
+        var pemesan = document.frm1.pemesan.value;
+        var brg = document.frm1.brg.value;
+        var kode_gk = document.frm1.kode_gk.value;
+        var status = document.frm1.status.value;
+        var halaman = document.frm1.halaman.value;
+        var kel = '';
+        if(document.getElementsByName('kel')[0].checked==true)
+        {
+            kel = 'log';    
+        }
+        else(document.getElementsByName('kel')[1].checked==true)
+        {
+            kel = 'obt';
+        }
+
+        url = "&tgl1="+tgl1;
+        url += "&tgl2="+tgl2;
+        url += "&pemesan="+pemesan;
+        url += "&brg="+brg;
+        url += "&kode_gk="+kode_gk;
+        url += "&status="+status;
+        url += "&halaman="+halaman;
+        url += "&kel="+kel;
+
+    if(confirm('Item '+nama+' akan distop ?')){
+
+	    window.location.replace('?mod={VMOD}&cmd=act_stop_item&kode_brg='+kode_brg+url+'&kode_po='+kode_po+'&from={VFROM}');
+    }
+}
+
+function cek_angka (e) {
+  var ank = e.charCode ? e.charCode : e.keyCode;
+
+  if ((ank != 8) && (ank != 46) && (!(ank >= 37) || !(ank <= 40))) {
+    if (ank < 48 || ank > 57)
+      return false;
+  }
+}
+
+function cek_kelompok()
+{
+    if(document.getElementsByName('kel')[0].checked==false && document.getElementsByName('kel')[1].checked==false)
+    {
+        alert('Harap Memilih Kelompok Barang');
+        return false;
+    }
+}
+
+
+function prosesAppNew (kode_po) {
+    return window.location.replace("?mod=room_depot&cmd=proses_approval_amprah_new&kode_po="+kode_po);
+}
+
+function prosesApp (kode_po,kode_po_d) {
+    var id = kode_po+'^'+kode_po_d;
+    prosesAppReal(id);
+    // NewWindow("?mod=authentifikasi&mode=admin&autgid=89&id="+id+"&description=approval_amprah_"+kode_po+"&{SID}", "approval_amprah", 600, 500, "no");
+    // return false;
+}
+
+function set_val(id) {
+    prosesAppReal(id);
+}
+
+function prosesAppReal(id) {
+    id = id.split('^');
+    kode_po = id[0];
+    kode_po_d = id[1];
+    NewWindow("?mod=pharmacy_depot_nh&cmd=proses_approval_amprah&kode_po="+kode_po+'&kode_po_d='+kode_po_d,"","700","500","yes");
+}
+</script>
+<script src="images/adm.js" type="text/javascript"></script>
+<script src="images/calendar2.js" type="text/javascript"></script>
+
+<script src="images/calendar2-en.js" type="text/javascript"></script>
+<script src="images/calendar2-start.js" type="text/javascript"></script>
+
+<style>
+.btnx {
+  background-color: #d54848;
+  border: none;
+  color: white;
+  padding: 8px 8px;
+  font-size: 11px;
+  font-weight: bold;
+  cursor: pointer;
+  margin-right: 10px;
+  float: right;
+  margin-right: -10px;
+  margin-top: -6px;
+  border-top-left-radius: 10px;
+  border-bottom-left-radius: 10px;
+}
+
+/* Darker background on mouse-over */
+.btnx:hover {
+  background-color: #8e3535;
+  color: white;
+}
+
+.w-badge {
+        border-radius: 10%;
+    }
+
+    .w-badge-primary {
+        background-color: #1a75ff;
+        color: #fff;
+        display: inline-block;
+        padding: 2px;
+        padding-right: 10px;
+        padding-left: 10px;
+        text-align: center;
+    }
+
+    .w-badge-success {
+        background-color: #00cc66;
+        color: #000;
+        display: inline-block;
+        padding: 2px;
+        padding-right: 10px;
+        padding-left: 10px;
+        text-align: center;
+    }
+
+    .w-badge-warning {
+        background-color: #ffcc00;
+        color: #000;
+        display: inline-block;
+        padding: 2px;
+        padding-right: 10px;
+        padding-left: 10px;
+        text-align: center;
+    }
+
+    .w-badge-danger {
+        background-color: #ff4d4d;
+        color: #000;
+        display: inline-block;
+        padding: 2px;
+        padding-right: 10px;
+        padding-left: 10px;
+        text-align: center;
+    }
+
+    .w-badge-info {
+        background-color: #cc0099;
+        color: #000;
+        display: inline-block;
+        padding: 2px;
+        padding-right: 10px;
+        padding-left: 10px;
+        text-align: center;
+    }
+
+    .w-badge-pink {
+        background-color: #ff0080;
+        color: #000;
+        display: inline-block;
+        padding: 2px;
+        padding-right: 10px;
+        padding-left: 10px;
+        text-align: center;
+    }
+</style>
+
+<div id="legend">
+    <div class="legend-container">
+        <table width="100%" class="typ2">
+            <tr>
+                <td colspan="3">Legenda</td>
+            </tr>
+            <tr>
+                <td width="33.33%"><span class="block-legend glyp bg-color-green"></span> Sudah dilakukan pengiriman</td>
+                <td width="33.33%"><span class="block-legend glyp bg-color-yellow"></span> Masih ada item outstanding</td>
+                <td width="33.33%"><span class="block-legend glyp bg-color-red"></span> Belum dilakukan pengiriman</td>
+            </tr>
+        </table>
+        
+    </div>
+</div>
+
+<div class="general-container">
+
+    <!-- BEGIN DYNAMIC BLOCK: xlshide -->
+    <form action="" method="GET" id="frm1" name="frm1" class="forms">
+        <input type="hidden" name="mod" value="{VMOD}" />
+        <input type="hidden" name="from" value="{VFROM}" />
+        <input type="hidden" name="cmd" value="list" />
+        <input type="hidden" name="xls" value="" />
+
+        <header>
+            <a class="btnx" id="legend-toggle"><i class="fas fa-info-circle"></i> Keterangan Icon</a>
+            <!-- <div class="legend-toggle
+            </div> -->
+            {TITLE}
+        </header>
+        
+        <div class="padding-10 form-bg">
+            
+            <fieldset class="hlf">
+                <div>
+                    <label class="float-fix">Periode</label>
+                    <input type="text" name="tgl1" id="tgl1" size="20" maxlength="10" readonly="readonly" value="{VTGL1}" class="float" style="width: 40%;" /> 
+                    <span class="float fas fa-calendar append" onclick="return showCalendar('tgl1', 'dd-mm-y')" ></span>
+                    <span class="float" style="width: 10%; text-align: center;">S/D</span>
+                    <input type="text" name="tgl2" id="tgl2" size="14" maxlength="10" readonly="readonly" value="{VTGL2}" class="float" style="width: 40%;"/> 
+                    <span class="float fas fa-calendar append" onclick="return showCalendar('tgl2', 'dd-mm-y')"></span>
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label>{Ruang Amprah}</label>
+                    {CB_RUANG}
+                </div>
+            </fieldset>
+            <fieldset class="clear"></fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label>{barang}</label>
+                    <input type="text" name="brg" value="{brg}" />
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label>Nama Pemesan</label>
+                    <input type="text" name="pemesan" value="{pemesan}" />
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{HAL}</label>
+                    <input type="text" name="halaman" id="halaman" value="{VHAL}" onkeypress="return cek_angka(event);" />
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>Status</label>
+                        <select name="status">
+                        <option value="all" {SEL1}>ALL</option>
+                        <option value="pesan" {SEL2}>{Dipesan}</option>
+                        <option value="partial" {SEL3}>{Partial}</option>
+                        <option value="terima" {SEL4}>{Terkirim}</option>
+                        <option value="stop" {SEL5}>{Distop}</option>
+                        </select>
+                </div>
+            </fieldset>
+
+            <fieldset class="nin">
+                <div>
+                    <label>{Kelompok Barang}</label>
+                    <span>
+                        <input name="kel" type="radio" value="obt" {cobt} />
+                        {Obat/Alkes} 
+                        <input name="kel" type="radio" value="log" {clog} />
+                        {Logistik} 
+                    </span>
+                </div>
+            </fieldset>
+            <fieldset class="nin">
+                <div>
+                    <label>Status Approval</label>
+                    {CB_STAT_APP}
+                </div>
+            </fieldset>
+
+            <fieldset class="fth">
+                <div>
+                    <label>{{Jenis Permintaan}}</label>
+                    <select name="is_cost" id="is_cost">
+                        <option value=""></option>
+                        <option value="t" {vis_cost_t}>{{Issued}}</option>
+                        <option value="f" {vis_cost_f}>{{Stock}}</option>
+                    </select>
+                </div>
+            </fieldset>
+
+        </div>
+        
+        <footer>
+            <input type="button" value="SImpan Ke Excel" class="btn btn-default" onclick="frm1.xls.value='yes';frm1.submit();" /> &nbsp; 
+            <input type="button" value="cetak" class="btn btn-default"  onclick="printPreview();" /> &nbsp; 
+            <input type="button" value="Baru" class="btn btn-default"  style="text-transform: none;"  {ONCLICK} />
+            <input type="submit" value="Cari" class="btn btn-primary"  name="search" onclick="return cek_kelompok();frm1.xls.value='';" /> &nbsp;
+        </footer>
+
+    </form>
+    <!-- END DYNAMIC BLOCK: xlshide -->
+
+    <table width="100%" class="typ1 strp">
+
+    <thead align="center"> 
+    <tr>
+    <th>Kode Aanvraag</th>
+    <th width="10%">{Tanggal}</th>
+    <th width="20%">{Nama_Ruangan}</th>
+    <th width="20%">{{Jenis Permintaan}}</th>
+    <th width="10%">{{Petugas Pemesan}}</th>
+    <th width="10%">{{Petugas Pengirim}}</th>
+    <th>{ITEM}</th>
+    <th>{{Status Approval}}</th>
+    <th width="8%">Jumlah Pesanan</th>
+    <th width="8%">Jumlah Yg Dikirim</th>
+    <th width="8%">Jumlah Yg Dibiayakan</th>
+    <th width="5%">Status Pesanan</th>
+    <th width="5%">Fungsi</th>
+    </tr>
+    </thead>
+    <tbody>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr> 
+        <td align="center">{VKODE_SPBGK}</td>
+        <td align="center">{VTGL}</td>
+        <td>{VRUANG}</td>
+        <td>{VIS_COST}</td>
+        <td>{VPETUGAS}</td>
+        <td>{VPETUGAS_SEND}</td>
+        <td nowrap='nowrap'>&nbsp;{VSPB}</td>
+        <td nowrap='nowrap'>{VSTAT_APP}</td>
+        <td align="right">{VQTY_PESAN}</td>
+        <td align="right">{VQTY_KIRIM}</td>
+        <td align="right">{VJUM_CIU}</td>
+        <td style="{color_status}">{VSTATUS}</td>
+        <td align="center">
+            <label class="dropdown">
+              <div class="dd-button">
+                Fungsi
+              </div>
+              <input type="checkbox" class="dd-input" id="test">
+              <ul class="dd-menu">
+                <li style="display:{vgo_tb_disp}">{GO_TB}</li>
+                <li style="display:{vcr_pr_disp}">{CR_PR}</li>
+                <li>{VPRINT}</li>
+                <li style="display:{vstop_disp}">{VSTOP}</li>
+                <!-- <li style="display:{vapp_disp}">{VPROSES_APP}</li> -->
+                <li style="display:{vapp_disp_new}">{VPROSES_APP_NEW}</li>
+              </ul>
+            </label> 
+        </td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+    </tbody>
+    <tfoot>
+        <tr>
+            <td colspan="13" class="paging">{PREVNEXT}</td>
+        </tr>
+    </tfoot>
+    </table>
+
+</div>
+<!-- end pharmacy_depot_list.html -->
+

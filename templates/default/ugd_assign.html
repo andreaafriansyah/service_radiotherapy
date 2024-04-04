@@ -1,0 +1,85 @@
+<!-- start ugd_assign.html --> 
+<h1>{TITLE}</h1>
+<div align="center"> 
+  <p>{ERRORMSG}
+  <script language="JavaScript">
+
+function chkform_addform(frm)
+{
+	if (!checkBlank(frm.nama_tindakan)) return false;
+	if (!checkBlankAndNumber(frm.harga)) return false;
+	if (!checkBlankAndNumber(frm.harga_p)) return false;
+	
+	return true;
+}
+function angka(ascii)
+{
+	//ascii -> angka0-9 || enter || backspace || titik || tab || keyleft || keyright
+	if((ascii >= 48 && ascii <= 57) || ascii==13 || ascii==8 || ascii==190 || ascii==9 || ascii==37 || ascii==39)
+	{
+		return true;
+	}
+	return false;
+}
+function oppositVal(obj1,obj2)
+{
+	if(obj1.value>100)
+	{
+		obj1.value = 100;
+	}
+	obj2.value = 100.00 - obj1.value;
+}
+</script>
+  </p>
+  <form action="?mod={URL}&gctid=4" name="addform" method="post" ENCTYPE="multipart/form-data" onSubmit="return chkform_addform(this)">
+    <br>
+    <table width="100%"    >
+      <tr align="left"> 
+        <td colspan="3" >{TITLE_P}</td>
+      </tr>
+      <tr align="left"> 
+        <td width="3%" align="right">1.</td>
+        <td width="38%">{NAMA_TINDAKAN}</td>
+        <td width="59%" ><font size="1"> 
+          <input name="nama_tindakan" type="text"  value="{VNAMA_TINDAKAN}" size="40" maxlength="40">
+          </font> </td>
+      </tr>
+      <tr align="left">
+        <td align="right">2.</td>
+        <td>{HARGA}(Rp)</td>
+        <td ><input name="harga" type="text"  value="{VHARGA}" size="40" maxlength="40"> 
+          &nbsp;&nbsp;{VHARGA_KHUSUS}</td>
+      </tr>
+      <tr align="left"> 
+        <td align="right">3.</td>
+        <td>{HARGA_P}(Rp)</td>
+        <td ><input name="harga_p" type="text"  value="{VHARGA_P}" size="40" maxlength="40">
+          &nbsp;&nbsp;{VHARGA_KHUSUS}</td>
+      </tr>
+      <tr> 
+        <td align="right">4.</td>
+        <td> {CURCOA}</td>
+        <td >{SCURCOA} </td>
+      </tr>
+      <tr> 
+        <td align="right">5.</td>
+        <td> {DSHARE}</td>
+        <td ><input name="doctor_share" type="text"  onKeyDown="return angka(event.keyCode);" onKeyUp="oppositVal(this,addform.hospital_share);" value="{VDSHARE}" size="5" maxlength="5">
+          %</td>
+      </tr>
+      <tr> 
+        <td align="right">6.</td>
+        <td> {HSHARE}</td>
+        <td ><input name="hospital_share" type="text"  onKeyDown="return angka(event.keyCode);" onKeyUp="oppositVal(this,addform.doctor_share);" value="{VHSHARE}" size="5" maxlength="5">
+          %</td>
+      </tr>
+    </table>
+    <div align="center"><br>{EDIT}
+			<input name="kirim" type="submit" id="kirim"  value="{SUBMIT}">
+      <input name="batal" type="button" id="batal" value="{CANCEL}"  onClick="window.locationClick='?mod={URL_2}&{SID}'">
+      <br>
+    </div>
+<p>&nbsp;</p>
+ </form>
+<!-- end ugd_assign.html -->
+</div>

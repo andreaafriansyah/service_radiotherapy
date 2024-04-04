@@ -1,0 +1,97 @@
+<!-- start finish_complain.html --> 
+<div align="center"> 
+  <table width="100%"    >    
+    <tr> 
+      <td align="left" ><img src="images/icon/nurse.gif" align="absmiddle"> {TITLE} 
+      </td>
+    </tr>
+  </table>
+   {ERRORMSG}
+<body onLoad="">
+  <form action="?mod=masterdata_admin&cmd=complain_finish_act&caiid={VCAIID}&{SID}" name="addform" method="post" >
+    <br>
+    <table width="100%"    >
+     
+      <tr align="left"> 
+        <td width="3%" align="right">1.</td>
+        <td colspan="2">{DATETIMECOMPLAIN}</td>
+        <td width="54%" >{VDATETIMECOMPLAIN}</td>
+      </tr>
+      <tr align="left"> 
+        <td align="right" width="3%">2.</td>
+        <td colspan="2">{USERCOMPLAIN}</td>
+        <td  width="54%">{VUSERCOMPLAIN}</td>
+      </tr>
+      </tr>
+      <tr align="left"> 
+        <td align="right" width="3%">3.</td>
+        <td colspan="2">{ITEM}</td>
+        <td  width="54%">{VITEM}</td>
+      </td>
+      </tr>
+      <tr align="left"> 
+        <td align="right" width="3%">4.</td>
+        <td colspan="2">{LOCATION}</td>
+        <td  width="54%">{VLOCATION}</td>
+      </tr>
+      <tr align="left"> 
+        <td align="right" width="3%">5.</td>
+        <td colspan="2">{TYPE}</td>
+        <td  width="54%">{VTYPE}</td>
+      </tr>
+      <tr align="left"> 
+        <td align="right" width="3%">6.</td>
+        <td colspan="2">{COMPLAIN}</td>
+        <td  width="54%">{VCOMPLAIN}</td>
+     </td>
+      <tr align="left" > 
+        <td align="right" width="3%">7.</td>
+        <td colspan="2">{CITO}</td>
+        <td  width="54%" >{VCITO} </td>
+      </tr>
+     <tr align="left" > 
+        <td width="3%" height="64" align="right">8.</td>
+        <td colspan="2">{FINISH_NOTE}</td>
+        <td  width="54%">
+        <textarea name="FINISHNOTE" cols="60" rows="5"  id="FINISHNOTE">{VFINISHNOTE}</textarea></td>
+      </tr>
+       </tr>
+        <tr align="left" > 
+        <td align="right" width="3%">9.</td>
+        <td colspan="2">{COMPLAINTYPE}</td>
+        <td  width="54%" >{VCOMPLAINTYPE} </td>
+      </tr>
+      <tr align="left"> 
+        <td align="right" width="3%">10.</td>
+        <td colspan="2">{FINISH}</td>
+        <td  width="54%"><input name="finish" type="radio" value="true"  {yes_checkedfinish} />
+{YA}
+  <input name="finish" type="radio" value="false"  {no_checkedfinish} />
+{TIDAK}</td>
+ <tr align="left"> 
+        <td align="right" width="3%">11.</td>
+        <td colspan="2">{ISPARTREPLACE}</td>
+        <td  width="54%"><input name="needsparepart" type="radio" value="true"  {yes_checkedsparepart} />
+{YA}
+  <input name="needsparepart" type="radio" value="false"  {no_checkedsparepart} />
+{TIDAK}</td>
+ 	<tr align="left" > 
+        <td width="3%" height="64" align="right">12.</td>
+        <td colspan="2">{PARTREPLACE}</td>
+        <td  width="54%">
+        <textarea name="SPAREPART" cols="60" rows="5"  id="SPAREPART">{VPARTREPLACE}</textarea></td>
+      </tr>
+      </table>
+    </td>
+      </tr>
+    </table>
+<div align="center"><br>
+	 <input name="kirim" type="submit" id="kirim"  value="{SUBMIT}">
+     <input name="batal" type="button" id="batal" value="{CANCEL}"  onClick="window.close();">
+     <input name="caiid" type="hidden" id="caiid" value="{VCAIID}">
+      <br>
+    </div>
+<p>&nbsp;</p>
+ </form>
+<!-- end finish_complain.html -->
+</div>

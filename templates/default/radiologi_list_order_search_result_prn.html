@@ -1,0 +1,57 @@
+<!-- START: radiologi_list_order_search_result_prn.html -->
+
+<style type="text/css">
+	table tr th { vertical-align: middle; }
+	h2 span { text-transform: uppercase; font-weight: bold; }	
+</style>
+
+<!-- BEGIN DYNAMIC BLOCK: XLSHIDE -->
+<div id="functions">
+    <ul>
+        <li><a href="#" onClick="window.print();">Print</a></li>
+        <li><a href="#" onClick="window.close();">Close</a></li>
+    </ul>
+</div>
+<!-- END DYNAMIC BLOCK: XLSHIDE -->
+
+<div id="previews">
+    <h2 class="bdr">{TITLE_RESULT}</h2>
+
+    <table width="100%" class="bdr1 pad">
+		<thead>
+    		<tr>
+    			<th align="center" width="20">{NO}</th>
+    			<th align="center" width="100">{NO_RM}</th>
+    			<th align="center" width="80">{NO_REGISTRASI}</th>
+	  			<th align="center" width="80">{RM}</th>
+	  			<th align="center" width="200">{NAMA_PASIEN}</th>
+					<th align="center" width="200">Pemeriksaan</th>
+				<th align="center" width="100">{TGL_ORDER}</th>
+				<th align="center" width="120">{ORDER}</th>
+				<th align="center" width="120">{CONF}</th>
+  				<th align="center" width="120">{STATUS}</th>
+				<th align="center" width="120">{STATUS_BILL}</th>
+    		</tr>
+  		</thead>
+  		<tbody>
+  			{KOSONG} 
+  			<!-- BEGIN DYNAMIC BLOCK: row -->
+  			<tr> 
+				<td align="center">{VNO}</td>
+				<td align="center">&nbsp;{VNO_RM}</td>
+				<td align="center">&nbsp;{VNO_REGISTRASI}</td>
+				<td align="center">{VRM}</td>
+				<td align="left">{VNAMA_PASIEN}</td>
+				<td align="left">{VPEMERIKSAAN}</td>
+				<td align="center">{VTGL_ORDER}</td>
+				<td align="center">{VORDER}</td>
+				<td align="center">{VCONF}</td>
+				<td align="center">{VSTATUS}</td>
+				<td align="center">{VSTATUS_BILL}</td>
+  			</tr>
+  			<!-- END DYNAMIC BLOCK: row -->
+  		</tbody>
+	</table>
+</div>
+
+<!-- END: radiologi_list_order_search_result_prn.html -->

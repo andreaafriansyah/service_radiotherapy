@@ -1,0 +1,194 @@
+<!-- start report_ok_excel-->
+<table width="100%"  align="center"  >
+    <tr> 
+      <td colspan="23">{RS NAME}<br />
+        {RS ADDRESS}, {RS CITY}<br />
+        {RS PHONE}<br />
+        <br />
+        LAPORAN KUNJUNGAN OK  </td>
+    </tr>
+</table>
+<br>
+<table width="100%"  align="center"  cellspacing="0"  border="1">
+  <tr style="font-weight:bold;">
+    <th width="3%" align="center">
+        NO
+      </th>
+      <th width="4%" align="center">
+        {MRN}
+      </th>
+      <th width="10%" align="center">
+        {NAME}
+      </th>
+      <th width="3%" align="center">
+        Jenis Kelamin
+      </th>
+      <th width="10%" align="center">
+        Umur
+      </th>
+      <th width="10%" align="center">
+        {DOCTOR}
+      </th>
+      <th width="7%" align="center">
+        {ADM DATE}
+      </th>
+      <th width="7%" align="center">
+        PENJAMIN
+      </th>
+      <th width="7%" align="center">
+        MULAI OPERASI
+      </th>
+      <th width="7%" align="center">
+        SELESAI OPERASI
+      </th>
+      <th width="7%" align="center">
+        TANGGAL KELUAR
+      </th>
+      <th width="25%" align="center">
+        DIAGNOSA
+      </th>
+      <th width="5%" align="center">
+        ODC
+      </th>
+      <th width="10%" align="center">
+        PAKET OPERASI
+      </th>
+      <!--th width="10%" align="center">
+        JENIS OPERASI 
+      </th-->
+      <!--th width="10%" align="center">
+        TIPE ANASTESI 
+      </th-->
+      <th width="10%" align="center">
+        {TIPE_OK}
+      </th>
+      <th width="10%" align="center">
+        TIPE ASA 
+      </th>
+      <th width="10%" align="center">
+        TIPE OK
+      </th>
+      <th width="10%" align="center">
+        DETAIL TINDAKAN
+      </th>
+      <th width="10%" align="center">
+        DOKTER OPERATOR
+      </th>
+      <th width="10%" align="center">
+        ASS. DOKTER OPERATOR
+      </th>
+      <th width="10%" align="center">
+        DOKTER ANESTESI
+      </th>
+      <th width="10%" align="center">
+        ASS. DOKTER ANESTESI
+      </th>
+      <th width="10%" align="center">
+        DOKTER RESUSITATOR
+      </th>
+      <th width="10%" align="center">
+        DOKTER LAINNYA
+      </th>
+      <th width="10%" align="center">
+        TIM ASISTEN INTERNAL OPERATOR
+      </th>
+      <th width="10%" align="center">
+        PERAWAT INSTRUMENT
+      </th>
+      <th width="10%" align="center">
+        PERAWAT SIRKULER
+      </th>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+    <td align="center">
+        {VNO}
+      </td>
+      <td align="center">
+        {VMRN}
+      </td>
+      <td>
+        {VNAMA}
+      </td>
+      <td align="center">{VSEX}</td>
+      <td align="center">{VAGE}</td>
+      <td align="center">
+        {VDOCTOR}
+      </td>
+      <td align="center">
+        {VTANGGAL_DAFTAR}
+      </td>
+      <td align="center">
+        {VPENJAMIN}
+      </td>
+      <td align="center">
+        {VTANGGAL_OPERASI}
+      </td>
+      <td align="left">
+        {VTANGGALSELESAIOP}
+      </td>
+      <td align="left">
+        {VTANGGALKELUAR}
+      </td>
+      <td align="left">
+        {VLOGOPERASI}
+      </td>
+      <td align="center">
+        {VODC}
+      </td>
+      <td align="center">
+        {VTOP}
+      </td>
+      <!--td align="center">
+        {VJOP}
+      </td-->
+      <!--td align="center">
+        {VTPANAS}
+      </td-->
+      <td align="center">
+        {VTIPE_OK}
+      </td>
+      <td align="center">
+        {VTPASA}
+      </td>
+      <td align="left">
+        {VTREATMENT}
+      </td>
+      <td align="left">
+        {VDET_TDK}
+      </td>
+      <td align="left">
+        {VDR_OP}
+      </td>
+      <td align="left">
+        {VASS_DR_OP}
+      </td>
+      <td align="left">
+        {VDR_ANAS}
+      </td>
+      <td align="left">
+        {VASS_DR_ANAS}
+      </td>
+      <td align="left">
+        {VDR_RES}
+      </td>
+      <td align="left">
+        {VDR_OTHER}
+      </td>
+      <td align="left">
+        {VTIM_ASISTEN}
+      </td>
+      <td align="left">
+        {VPER_INS}
+      </td>
+      <td align="left">
+        {VPER_SIR}
+      </td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+</table>
+<br><br>
+<input type="button" value = "{Tutup}" onClick="JavaScript:window.close();"  >
+&nbsp;{SAVE_TO_EXCEL}
+<!-- end report_ok_excel -->
+

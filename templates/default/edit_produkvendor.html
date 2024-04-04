@@ -1,0 +1,41 @@
+<!-- start edit_produkvendor.html -->
+<script language="JavaScript">
+
+function chkform_addform(frm)
+{
+	if (!checkBlank(frm.nm_icid)) return false;
+	return true;
+}
+</script>
+<table width="100%"  cellspacing="0" >
+	<tr > 
+    <td colspan="2"></td>
+  </tr>
+	<tr>
+		<td width="2.5%"></td>
+    <td align="left" bgcolor="#F3F3F8">&nbsp;<b><font size="2" color="#000000"><img src="images/icon/waiting.gif" width="16" align="absmiddle"> 
+      {TITLE}</font></b></td>
+	</tr>
+	<tr > 
+    <td colspan="2"></td>
+  </tr>
+</table><br>
+<table  cellspacing="0" >  
+	<form action="?mod=produkvendor_act&aksi={AKSI}" method="post" onSubmit="return chkform_addform(this)">
+  <tr> 
+    <td>Nama Produk Vendor&nbsp;</td>
+		<td>&nbsp;:&nbsp;</td>
+		<td><input name="nm_mfpid" type="text"  size="25" maxlength="64" value="{NM_MFPID}"></td>
+  </tr>
+  <tr> 
+    <td>Vendor</td>
+		<td>&nbsp;: </td>
+		<td>{NM_MFID}</td>
+	</tr>	
+	<tr> 
+		<td colspan="2"><br><br><input type="Submit" name="submit" value="{BUTTON}" > <input type="button" name="close" value="Batal"  onClick="window.close();"></td>
+	</tr>
+	</form>
+</table>
+
+<!-- end edit_produkvendor.html -->

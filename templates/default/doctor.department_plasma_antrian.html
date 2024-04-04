@@ -1,0 +1,44 @@
+<!-- start doctor.department_plasma_antrian.html -->
+
+<div class="general-container">
+<form action="?mod=dept_plasma_antrian&cmd=plasma_pren&{MYSID}" name="addform" method="post" class="forms">
+  <header>{Plasma Antrian Pasien}</header>
+<input type="hidden" name="show" id="show" value="t" />
+  <table width="100%"  cellspacing="0"   class="typ1 strp">
+    <tr>
+      <td height="25">{Lokasi Plasma} :</td>
+      <td >{VDEPTPLASMA}</td>
+    </tr>
+    <tr>
+      <td colspan="2" height="25">
+        <input name="popupPlasma" class="btn btn-primary" type="submit" id="popupPlasma"  value="{SUBMIT}" /> 
+        <input class="btn btn-primary" type="button" value="{{MANAGE VIDEO}}" onclick="popFullScreen2('?mod=ant_farmasi&cmd=customVideo&{SID}');" /> 
+        <!-- <a class="btn btn-primary" type="button" href="?mod=ant_farmasi&cmd=customVideo&{SID}" onclick="popFullScreen2(this.href);return false;">{{MANAGE VIDEO}}</a> -->
+      </td>
+    </tr>
+  </table>
+</form>
+</div>
+
+<!-- <form action="?mod=dept_plasma_antrian&cmd=plasma_pren&new=t&{MYSID}" name="addform" method="post" class="forms">
+<input type="hidden" name="show" id="show" value="t" />
+  <table width="100%"  cellspacing="0" >
+    <tr> 
+      <th colspan="2" align="left" class="pageheader"><img src="images/icon/tindakan.gif" align="absmiddle">Plasma Antrian Khusus</th>
+    </tr>
+    <tr>
+      <td colspan="2" height="25">
+        <input name="popupPlasma" class="btn btn-primarry" type="submit" id="popupPlasma"  value="{SUBMIT}" /> 
+        <a class="btn btn-primarry" type="button" href="?mod=ant_farmasi&cmd=customVideo&{SID}" onclick="popFullScreen2(this.href);return false;">MANAGE VIDEO</a>
+        <a class="btn btn-primarry" type="button" href="?mod=plasma_nh&cmd=set_jadwal&{SID}" onclick="popFullScreen2(this.href);return false;">SET JADWAL</a>
+      </td>
+    </tr>
+    <tr>
+      <td colspan="3">
+        {jadwal}
+      </td>
+    </tr>
+  </table>
+</form> -->
+{ONE}
+<!-- end doctor.department_plasma_antrian.html -->

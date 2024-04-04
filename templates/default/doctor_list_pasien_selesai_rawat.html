@@ -1,0 +1,64 @@
+<!-- start doctor_list_pasien_perjanjian -->
+<h1>{DAFTAR_PASIEN_PERJANJIAN}</h1>
+<form action="" method="GET" name="frm" style="width: 400px; margin: 0 auto;">
+  <input type="hidden" name="mod" value="doctor_list_pasien">
+	<input type="hidden" name="tipe" value="{PATIENT_TYPE}">
+    <table width="100%">
+    	<tr>
+        	<td width="40%" class="label">{Pilih_Dokter} :</td>
+        	<td>{DOK}</td>
+        </tr>
+    </table>
+</form>
+<br />
+<ul class="tab">
+    <li><a href="?mod=doctor_list_pasien&amp;tipe=all_pasien&amp;doctor_id={DOCTOR_ID}&amp;d={d}&amp;m={m}&amp;y={y}&amp;{SID}"><span>{All Pasien}</span></a></li>
+    <li><a href="?mod=doctor_list_pasien&amp;tipe=jalan&amp;doctor_id={DOCTOR_ID}&amp;d={d}&amp;m={m}&amp;y={y}&amp;{SID}"><span >{Pasien_Rawat_Jalan}</span></a></li>
+    <li><a href="?mod=doctor_list_pasien&amp;tipe=inap&amp;doctor_id={DOCTOR_ID}&amp;d={d}&amp;m={m}&amp;y={y}&amp;{SID}"><span>{Pasien_Rawat_Inap}</span></a></li>
+    <li><a href="?mod=doctor_list_pasien&amp;tipe=perjanjian&amp;doctor_id={DOCTOR_ID}&amp;d={d}&amp;m={m}&amp;y={y}&amp;{SID}" class="current"><span>{Pasien_Perjanjian}</span></a></li>
+    <li><a href="?mod=doctor_list_pasien&amp;tipe=mcu&amp;doctor_id={DOCTOR_ID}&amp;d={d}&amp;m={m}&amp;y={y}&amp;{SID}"><span>{Pasien_MCU}</span></a></li>
+    <li><a href="?mod=doctor_list_pasien&amp;tipe=on_call&amp;doctor_id={DOCTOR_ID}&amp;d={d}&amp;m={m}&amp;y={y}&amp;{SID}"><span>{Pasien_Telepon}</span></a></li>
+    <li><a href="?mod=doctor_list_pasien&amp;tipe=icd&amp;doctor_id={DOCTOR_ID}&amp;d={d}&amp;m={m}&amp;y={y}&amp;{SID}"><span>{Pasien_ICD}</span></a></li>
+</ul>
+
+<div class="listing">
+<table width="100%">
+	<thead>
+        <tr > 
+          <th width="6%" align="center">{No}</th>
+          <th width="11%" align="center">{Tanggal}</th>
+          <th width="6%" align="center">{Jam}</th>
+          <th width="16%" align="center">{No.RM}</th>
+          <th width="34%" align="center">{Nama_Pasien}</th>
+          <th width="27%" align="center">{Departemen}</th>
+        </tr>
+        </thead>
+        <tbody>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <tr> 
+          <td align="center">{VNO}&nbsp;</td>
+          <td align="center">{VTGL}&nbsp;</td>
+          <td align="center">{VJAM}&nbsp;</td>
+          <td align="center">{VRM}&nbsp;</td>
+          <td> 
+            <!-- a href="?mod=patient_select&cmd=view_detail&pid={PID}&{SID}" -->
+            <img src="images/{VIMG}" alt="{VALT}" border=0 align="absmiddle">{VPASIEN}&nbsp; 
+            <!-- /a -->
+          </td>
+          <td>{VDEPT}&nbsp;</td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+        <!-- BEGIN DYNAMIC BLOCK: rowEmpty -->
+        <tr > 
+          <td colspan="6" align="center"><em><font color='#FF0000'>&nbsp;{MSG}</font></em></td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: rowEmpty -->
+        </tbody>
+        <tfoot>
+        <tr>
+        	<td colspan="6">{PREVNEXT}&nbsp;</td>
+        </tr>
+        </tfoot>
+      </table>
+</div>
+<!-- end doctor_list_pasien_perjanjian -->

@@ -1,0 +1,240 @@
+<!-- start rekanan_assign.html --> 
+<script language="JavaScript">
+
+function chkform_addform(frm)
+{
+	if (!checkBlank(frm.name_rek,frm.npwp)) return false;
+	//cek alamat bila diisi
+	if (frm.addr_zip.value!='')
+	{
+		if (!checkBlank(frm.addr_prov)) return false;
+		else 
+		{
+			if (!checkBlank(frm.addr_kabupaten)) return false;
+			else
+			{
+				if (!checkBlank(frm.addr_str)) return false;
+			}
+		}
+	}
+	if (frm.addr_prov.value!='')
+	{
+		if (!checkBlank(frm.addr_kabupaten)) return false;
+		else
+		{
+			if (!checkBlank(frm.addr_str)) return false;
+		}
+	}
+	if (frm.addr_kabupaten.value!='')
+	{
+		if (!checkBlank(frm.addr_str)) return false;
+	}
+	//cek no telp,fex bila diisi
+	if (frm.phone_aux.value!='')
+	{
+		if (!checkBlank(frm.phone_main)) return false;
+	}
+	if (frm.phone_main.value!='')
+	{
+		if (!checkBlank(frm.phone_aux)) return false;
+	}
+	if (frm.fax_aux.value!='')
+	{
+		if (!checkBlank(frm.fax_main)) return false;
+	}
+	if (frm.fax_main.value!='')
+	{
+		if (!checkBlank(frm.fax_aux)) return false;
+	}
+
+	if (frm.contact_phone_aux.value!='')
+	{
+		if ((!checkBlank(frm.contact_phone_main))&&(!checkBlank(frm.contact_person))) return false;
+	}
+	if (frm.contact_phone_main.value!='')
+	{
+		if ((!checkBlank(frm.contact_phone_aux))&&(!checkBlank(frm.contact_person))) return false;
+	}
+	if (frm.contact_fax_aux.value!='')
+	{
+		if ((!checkBlank(frm.contact_fax_main))&&(!checkBlank(frm.contact_person))) return false;
+	}
+	if (frm.contact_fax_main.value!='')
+	{
+		if ((!checkBlank(frm.contact_fax_aux))&&(!checkBlank(frm.contact_person))) return false;
+	}
+	//cek email contact bila diisi
+	if (frm.contact_addr_email.value!='')
+	{
+		if (!checkBlank(frm.contact_person)) return false;
+	}
+
+	return true;
+}
+</script>
+<div align="center">
+<table width="100%"  cellspacing="0" >
+	<tr > 
+    <td colspan="2"></td>
+  </tr>
+	<tr>
+		<td width="2.5%"></td>
+    <td align="left" bgcolor="#F3F3F8">&nbsp;<b><font size="2" color="#000000"><img src="images/icon/i07_1.gif" width="16" align="absmiddle"> 
+      {TITLE}</font></b></td>
+	</tr>
+	<tr > 
+    <td colspan="2"></td>
+  </tr>
+</table>
+<form action="?mod=rekanan_act&aksi={AKSI}" name="addform" method="post" onSubmit="return chkform_addform(this)">
+    <br>
+    <table width="100%"    >
+      <tr align="left" bgcolor="#000000"> 
+        <td height="1" colspan="4"></td>
+      </tr>
+      <tr align="left" bgcolor="#677E88"> 
+        <td colspan="4"> &nbsp;&nbsp;<font color="#FFFFFF">{TITLE_P}</font></td>
+      </tr>
+      <tr align="left" bgcolor="#000000"> 
+        <td height="1" colspan="4"></td>
+      </tr>      
+      <tr align="left"> 
+        <td align="right" bgcolor="F3F3F8" width="3%">1.</td>
+        <td bgcolor="F3F3F8" colspan="2">{NAME_REK}</td>
+        <td  width="54%"> 
+          <input name="name_rek" type="text"  value="{VNAME_REK}" size="44" maxlength="64">
+        </td>
+      </tr>
+      <tr align="left"> 
+        <td align="right" bgcolor="F3F3F8" width="3%">2.</td>
+        <td bgcolor="F3F3F8" colspan="2">{NPWP}</td>
+        <td  width="54%"> 
+          <input name="npwp" type="text"  value="{VNPWP}" maxlength="64">
+        </td>
+      </tr>         
+      <tr align="left"> 
+        <td align="right" bgcolor="F3F3F8" width="3%">3.</td>
+        <td bgcolor="F3F3F8" colspan="2">{ADDR_MAIL}</td>
+        <td  width="54%"> 
+          <input name="addr_mail" type="text"  value="{VADDR_MAIL}" maxlength="255">
+        </td>
+      </tr>
+      <tr align="left"> 
+        <td align="right" bgcolor="F3F3F8" width="3%">4.</td>
+        <td bgcolor="F3F3F8" colspan="2">{ADDR_BILLING}</td>
+        <td  width="54%"> 
+          <input name="addr_billing" type="text"  value="{VADDR_BILLING}" maxlength="255">
+        </td>
+      </tr>
+      <tr align="left"> 
+        <td align="right" bgcolor="F3F3F8" width="3%">5.</td>
+        <td bgcolor="F3F3F8" colspan="2">{ADDR_EMAIL}</td>
+        <td  width="54%"> 
+          <input name="addr_email" type="text"  value="{VADDR_EMAIL}" size="44" maxlength="64">
+        </td>
+      </tr>      
+      <tr bgcolor="#000000"> 
+        <td height="1" colspan="4" align="right"></td>
+      </tr>
+      <tr bgcolor="#ACBABF"> 
+        <td align="right" width="3%">6.</td>
+        <td colspan="3" align="left" bgcolor="#ACBABF">{ADDR_DESC}</td>
+      </tr>
+      <tr> 
+        <td height="1" colspan="4" align="right" bgcolor="#000000"></td>
+      </tr>
+      <tr align="left"> 
+        <td align="right" bgcolor="F3F3F8" width="3%">&nbsp;</td>
+        <td bgcolor="F3F3F8" colspan="2">{ADDR_STR}</td>
+        <td  width="54%"> 
+          <input name="addr_str" type="text"  value="{VADDR_STR}" size="50" maxlength="63">
+        </td>
+      </tr> 
+	  <tr align="left"> 
+        <td align="right" bgcolor="F3F3F8" width="3%">&nbsp;</td>
+        <td bgcolor="F3F3F8" colspan="2">{ADDR_KABUPATEN}</td>
+        <td  width="54%"> 
+          <input name="addr_kabupaten" type="text"  value="{VADDR_KABUPATEN}" maxlength="63">
+        </td>
+      </tr>
+      <tr align="left"> 
+        <td align="right" bgcolor="F3F3F8" width="3%">&nbsp;</td>
+        <td bgcolor="F3F3F8" colspan="2">{ADDR_PROV}</td>
+        <td  width="54%"> 
+          <input name="addr_prov" type="text"  value="{VADDR_PROV}" maxlength="63">
+        </td>
+      </tr>
+      <tr align="left"> 
+        <td align="right" bgcolor="F3F3F8" width="3%">&nbsp;</td>
+        <td bgcolor="F3F3F8" colspan="2">{ADDR_ZIP}</td>
+        <td  width="54%"> 
+          <input name="addr_zip" type="text"  id="addr_zip" value="{VADDR_ZIP}" maxlength="7">
+        </td>
+      </tr>
+      <tr align="left"> 
+        <td align="right" bgcolor="F3F3F8" width="3%">&nbsp;</td>
+        <td bgcolor="F3F3F8" colspan="2">{PH_NR}</td>
+        <td  width="54%"> 
+          <input name="phone_main" type="text"  value="{VPHONE_MAIN}" size="6" maxlength="4">
+          <input name="phone_aux" type="text"  value="{VPHONE_AUX}" maxlength="27">
+        </td>
+      </tr>
+      <tr align="left"> 
+        <td align="right" bgcolor="F3F3F8" width="3%">&nbsp;</td>
+        <td bgcolor="F3F3F8" colspan="2">{FAX_NR}</td>
+        <td  width="54%"> 
+          <input name="fax_main" type="text"  value="{VFAX_MAIN}" size="6" maxlength="4">
+          <input name="fax_aux" type="text"  value="{VFAX_AUX}" maxlength="27">
+        </td>
+      </tr>
+      <tr bgcolor="#ACBABF"> 
+        <td height="1" colspan="4" align="right" bgcolor="#000000"></td>
+      </tr>
+      <tr bgcolor="#ACBABF"> 
+        <td align="right" width="3%">7.</td>
+        <td colspan="3" align="left" bgcolor="#ACBABF">{CONTACT}</td>
+      </tr>
+      <tr bgcolor="#000000"> 
+        <td height="1" colspan="4" align="right"></td>
+      </tr>
+      <tr align="left"> 
+        <td height="22" align="right" bgcolor="F3F3F8" width="3%">&nbsp;</td>
+        <td bgcolor="F3F3F8" colspan="2">{CONTACT_PERSON}</td>
+        <td  width="54%"> 
+          <input name="contact_person" type="text"  value="{VCONTACT_PERSON}" size="50" maxlength="64">
+        </td>
+      </tr>
+      <tr align="left"> 
+        <td align="right" bgcolor="F3F3F8" width="3%">&nbsp;</td>
+        <td bgcolor="F3F3F8" colspan="2">{CONTACT_PH_NR}</td>
+        <td  width="54%"> 
+          <input name="contact_phone_main" type="text"  value="{VCONTACT_PHONE_MAIN}" size="6" maxlength="4">
+          <input name="contact_phone_aux" type="text"  value="{VCONTACT_PHONE_AUX}" maxlength="30">
+        </td>
+      </tr>
+      <tr align="left"> 
+        <td align="right" bgcolor="F3F3F8" width="3%">&nbsp;</td>
+        <td bgcolor="F3F3F8" colspan="2">{CONTACT_FAX_NR}</td>
+        <td  width="54%"> 
+          <input name="contact_fax_main" type="text"  value="{VCONTACT_FAX_MAIN}" size="6" maxlength="4">
+          <input name="contact_fax_aux" type="text"  value="{VCONTACT_FAX_AUX}" maxlength="27">
+        </td>
+      </tr>
+	  <tr align="left"> 
+        <td align="right" bgcolor="F3F3F8" width="3%">&nbsp;</td>
+        <td bgcolor="F3F3F8" colspan="2">{CONTACT_ADDR_EMAIL}</td>
+        <td  width="54%"> 
+          <input name="contact_addr_email" type="text"  value="{VCONTACT_ADDR_EMAIL}" size="44" maxlength="64">
+        </td>
+      </tr> 
+    </table>
+    <div align="center"><br>
+			<input name="kirim" type="submit" id="kirim"  value="{SUBMIT}">
+      <input name="batal" type="button" id="batal" value="{CANCEL}"  onClick="window.locationClick='?mod=setup_rekanan'">
+      <input name="pid" type="hidden" id="pid" value="{VPID}">
+      <br>
+    </div>
+<p>&nbsp;</p>
+ </form>
+<!-- end rekanan_assign.html -->
+</div>

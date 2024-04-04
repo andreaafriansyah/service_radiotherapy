@@ -1,0 +1,128 @@
+<!-- start dashboard_farmasi.html -->
+<style type="text/css">
+#mainTable th,td {text-align: center;} 
+</style>
+<div class="general-container">
+
+    <form name="frm" id="frm" method="post" class="forms" action="?mod=dash_farmasi&cmd=dashboard_farmasi&{sid}" >
+        <header>Dashboard Farmasi</header>
+        <div class="padding-10 form-bg">
+            <fieldset class="nin">
+                <div>
+                    <label>Scan Barcode Resep</label>
+                    <input class="float" type="text" name="barcode_resep" id="barcode_resep" />
+                </div>
+            </fieldset>
+            <div class="clear-fix clear"></div>  
+            <fieldset class="egt">
+                <div>
+                    <label>No RM</label>
+                    <input class="float" type="text" name="norm" id="norm" readonly="" />
+                </div>
+            </fieldset>         
+            <fieldset class="sxt">
+                <div>
+                    <label>Nama Pasien</label>
+                    <input class="float" type="text" name="nama_pasien" id="nama_pasien" readonly="" />
+                </div>
+            </fieldset>
+            <fieldset class="nin">
+                <div>
+                    <label>No Resep</label>
+                    <input class="float" type="text" name="no_resep" id="no_resep" readonly="" />
+                </div>
+            </fieldset>
+            <fieldset class="egt">
+                <div>
+                    <label>Tgl Resep</label>
+                    <input class="float" type="text" name="tgl_resep" id="tgl_resep" readonly="" />
+                </div>
+            </fieldset>              
+            <fieldset class="sxt">
+                <div>
+                    <label>Dokter</label>
+                    <input type="text" name="docname" id="docname">
+                </div>
+            </fieldset>          
+            <fieldset class="fth">
+                <div>
+                    <label>Penjamin</label>
+                    <input type="text" name="ifirm_name" id="ifirm_name">
+                </div>
+            </fieldset>
+            <div class="clear-fix clear"></div>
+        </div>
+        <div class="padding-10 form-bg">
+            <fieldset class="nin">
+                <div>
+                    <label>Scan Barcode User</label>
+                    <input class="float" type="text" name="barcode_emp" id="barcode_emp" />
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>Username</label>
+                    <input class="float" type="text" name="usernamereal" id="usernamereal" />
+                </div>
+            </fieldset>
+            <div class="clear-fix clear"></div>
+            <fieldset class="thd">
+                <div>
+                    <table id="mainTable" class="typ1 strp" width="100%">
+                        <thead>
+                            <tr>
+                                <th>1</th>
+                                <th>2</th>
+                                <th>3</th>
+                                <th>4</th>
+                            </tr>                        
+                            <tr>
+                                <td>INPUT</td>
+                                <td>TELAAH</td>
+                                <td>CHECK</td>
+                                <td>SERAH</td>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>{1}</td>
+                                <td>{2}</td>
+                                <td>{3}</td>
+                                <td>{4}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </fieldset>
+        </div>        
+    </form>
+</div>
+<script language="javascript">
+function cek_angka(e,id){
+    var ank=e.charCode? e.charCode : e.keyCode;
+    if (ank!=8){
+        if ((ank<48||ank>57)&&(ank!=46)&&(ank!=44)){
+            (id == 'jumlah') ? $("#errmsg").html("Harus berupa angka positif").show().fadeOut("slow") :
+            $("#errmsg2").html("Harus berupa angka positif").show().fadeOut("slow"); 
+            return false;
+        }
+    }
+}
+
+$(document).ready(function() {
+    $('#barcode_resep').on('keyup', function() {
+        $.ajax({
+            url : "index.php?mod=dash_farmasi_nh&cmd=cek_rm&{sid}",
+            type: "POST",
+            data: { no_resep    : $(this).val() },
+            dataType: 'json',
+            success: function(data){
+                $.each(data, function (k,v) {                  
+                    $("#"+k).val(v);
+                });
+            }
+        });
+    });
+});
+</script>
+<!-- end dashboard_farmasi.html -->

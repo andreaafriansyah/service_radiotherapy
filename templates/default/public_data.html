@@ -1,0 +1,130 @@
+<!-- START PUBLIC DATA -->
+<table width="100%"  cellspacing="0" >
+  <tr>
+    <td width="1%" background="../images/img_public/bg_main.gif"><img src="../images/img_public/main_corner_left.gif" width="8" height="11"></td>
+    <td width="51%" background="../images/img_public/bg_main.gif"><img src="../images/img_public/bg_main.gif" width="1" height="11"></td>
+    <td width="1%" background="../images/img_public/bg_main.gif"><img src="../images/img_public/main_corner_right.gif" width="8" height="11"></td>
+    <td width="46%" background="../images/img_public/bg_main.gif"><img src="../images/img_public/bg_main.gif" width="1" height="11"></td>
+    <td width="1%" background="../images/img_public/bg_main.gif"><img src="../images/img_public/main_main_corner.gif" width="8" height="11"></td>
+  </tr>
+  <tr>
+    <td background="../images/img_public/bg_main_left.gif">&nbsp;</td>
+    <td bgcolor="6A0000"><table width="100%"  cellspacing="0" >
+        <tr> 
+          <td background="../images/img_public/bg_menu.gif"><img src="../images/img_public/menu.gif" width="124" height="24"></td>
+          <td background="../images/img_public/bg_menu.gif">&nbsp;</td>
+          <td align="right" background="../images/img_public/bg_menu.gif"><img src="../images/img_public/menu_corner.gif" width="8" height="24"></td>
+        </tr>
+      </table>
+      <table width="100%"    class="border2">
+        <tr align="left" > 
+          <td colspan="3"><font color="#FFFFFF" size="5">{VNAME} </font></td>
+        </tr>
+        <tr> 
+          <td width="45%" align="left"><font size="2"> {NO_MEDICAL_RECORD} 
+            </font></td>
+          <td width="2%" valign="bottom"><font size="2">:</font></td>
+          <td width="53%"> <font color="#FF0000" size="2">{VNO_MEDICAL_RECORD}</font></td>
+        </tr>
+        <!-- <tr> 
+          <td align="left"><font size="2">{NAME_FAMILY} </font></td>
+          <td><font size="2"><font size="2">:</font></font></td>
+          <td><font size="2">{VNAME_FAMILY}</font></td>
+        </tr> -->
+        <tr> 
+          <td align="left"><font size="2">{NO_KTP} </font></td>
+          <td><font size="2"><font size="2">:</font></font></td>
+          <td><font size="2">{VNO_KTP}</font></td>
+        </tr>
+        <tr> 
+          <td align="left"><font size="2">{TTL} </font></td>
+          <td><font size="2"><font size="2">:</font></font></td>
+          <td><font size="2">{PLACE_BIRTH}, {DATE_BIRTH}</font></td>
+        </tr>
+        <tr> 
+          <td align="left"><font size="2">{SEX} </font></td>
+          <td><font size="2"><font size="2">:</font></font></td>
+          <td><font size="2">{VSEX}</font></td>
+        </tr>
+        <tr> 
+          <td align="left"><font size="2">{NATION} </font></td>
+          <td><font size="2"><font size="2">:</font></font></td>
+          <td><font size="2">{VNATION}</font></td>
+        </tr>
+        <!-- <tr> 
+          <td align="left"><font size="2">{RELIGION} </font></td>
+          <td><font size="2"><font size="2">:</font></font></td>
+          <td><font size="2">{VRELIGION}</font></td>
+        </tr>
+        <tr> 
+          <td align="left"><font size="2">{EDUCATION} </font></td>
+          <td><font size="2"><font size="2">:</font></font></td>
+          <td><font size="2">{VEDUCATION}</font></td>
+        </tr>
+        <tr> 
+          <td align="left"><font size="2">{JOB}</font></td>
+          <td><font size="2"><font size="2">:</font></font></td>
+          <td><font size="2">{VJOB}</font></td>
+        </tr> -->
+        <tr> 
+          <td align="left"><font size="2">{ADDRESS} </font></td>
+          <td><font size="2"><font size="2">:</font></font></td>
+          <td><font size="2">{VADDRESS}<br>{KELURAHAN} {VKELURAHAN}<br>{KECAMATAN} {VKECAMATAN}<br>{VKOTA} {VZIP}</font></td>
+        </tr>
+      </table>
+      
+      <br>
+      <br>
+      <br>
+<!-- <form action="?mod=public_logout" method="post">
+        <input name="submit" type="submit" value="Logout" >
+      </form> -->
+    </td>
+    <td background="../images/img_public/bg_spacer.gif"><img src="../images/img_public/blank.gif" width="8" height="1"></td>
+    <td align="center" bgcolor="6A0000"><table width="79%"  cellspacing="0" >
+        <tr> 
+          <td><img src="../images/img_public/pl.gif" width="462" height="28"></td>
+        </tr>
+      </table>
+      <table width="100%"  cellspacing="0" >
+        <tr> 
+          <td><table width="230"  cellspacing="0" >
+			<!-- BEGIN DYNAMIC BLOCK: row -->              
+			  <tr> 
+                <td><img src="../images/img_public/spacer_up.gif" width="230" height="6"></td>
+              </tr>
+              <tr> 
+                <td align="center" valign="middle" background="../images/img_public/bg_ver.gif"><a href="?mod=public_service&did={DID}&pid={VPID}&numday={VNUMDAY}&currYear={YEAR}&currMonth={MONTH}&currDay={DAY}&currTime={TIME}"> 
+            <font color="#FFFFFF" size="4">{DEPT}</font></a></td>
+              </tr>
+              <tr> 
+                <td><img src="../images/img_public/spacer_down.gif" width="230" height="6"></td>
+              </tr>
+			<!-- END DYNAMIC BLOCK: row -->			  
+            </table></td>
+          <td><table width="230"  cellspacing="0" >
+              <tr> 
+                <td><img src="../images/img_public/spacer_up.gif" width="230" height="6"></td>
+              </tr>
+              <tr> 
+                <td align="center" valign="middle" background="../images/img_public/bg_ver.gif"><a href="?mod=public_logout"><font color="#FFFFFF" size="4"> 
+                  BATAL </font></a></td>
+              </tr>
+              <tr> 
+                <td><img src="../images/img_public/spacer_down.gif" width="230" height="6"></td>
+              </tr>
+            </table></td>
+        </tr>
+      </table> </td>
+    <td background="../images/img_public/bg_main_right.gif"><img src="../images/img_public/blank.gif" width="8" height="1"></td>
+  </tr>
+  <tr>
+    <td><img src="../images/img_public/corner_down.gif" width="10" height="10"></td>
+    <td background="../images/img_public/bg_down.gif"><img src="../images/img_public/bg_down.gif" width="1" height="10"></td>
+    <td bgcolor="740505"><img src="../images/img_public/bg_down.gif" width="1" height="10"></td>
+    <td background="../images/img_public/bg_down.gif"><img src="../images/img_public/bg_down.gif" width="1" height="10"></td>
+    <td bgcolor="740505"><img src="../images/img_public/bg_down_right.gif" width="8" height="10"></td>
+  </tr>
+</table>
+<br>
+<!-- END PUBLIC DATA -->

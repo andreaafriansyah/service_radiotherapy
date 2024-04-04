@@ -1,0 +1,102 @@
+<!-- START: upload_download_user.html -->
+
+<script type="text/javascript">
+  function cek_upload (obj)
+  {
+    var file = $('#file').val();
+
+    if (file == '')
+    {
+      document.fupload.file.focus();
+      document.fupload.file.style.backgroundColor = "#f5deb3";
+      alert('File belum dipilih!');
+
+      return false;
+    }
+    else
+    {
+      obj.value = 'Please wait...';
+      obj.disabled = true;
+      fupload.submit();
+    }
+  }
+</script>
+
+<div class="general-container">
+  <div class="header">{{Upload Download User}}</div>
+  <table width="100%" style="margin: 0 auto;" class="typ1">
+    <tr>
+      <td width="50%" valign="top">
+          <form name="frm" id="frm" method="POST" action="?mod=migrasi_panel&cmd=upload_download_user&{SID}" class="forms">
+            <input type="hidden" name="mode" id="mode" />
+
+            <header>{{Download User Data}}</header>
+
+            <table width="100%" class="typ1 strp">
+              <tr>
+                <td>{{Download Template}}</td>
+              </tr>
+            </table>
+
+            <footer>
+              <input class="btn btn-primary" type="button" value="{{Download CSV}}" onclick="frm.mode.value = 'download';frm.submit();" />
+              <input class="btn btn-primary" type="button" value="{{Download CSV Hanya Akses}}" onclick="frm.mode.value = 'download_akses';frm.submit();" />
+            </footer>
+          </form>
+      </td>
+      <td valign="top">
+        <form name="fupload" id="fupload" method="POST" action="?mod=migrasi_panel&cmd=upload_download_user&mode=upload&{SID}" enctype="multipart/form-data" class="forms">
+          <header>{{Upload User Data}}</header>
+
+          <table width="100%" class="typ1 strp">
+            <tr>
+              <td class="label" width="150px">{{CSV}}</td>
+              <td><input type="file" id="file" name="file"></td>
+            </tr>
+          </table>
+
+          <footer>
+              <input class="btn btn-default" type="button" value="{{Upload CSV}}" onclick="cek_upload(this);" />
+            </footer>
+          </form>
+        </td>
+    </tr>
+  </table>
+
+  <br />
+  <table class="typ2 strp" style="float: left; width: 50%;">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>{{Group Name}}</th>
+      </tr>
+    </thead>
+    <tbody>
+      <!-- BEGIN DYNAMIC BLOCK: row2 -->
+      <tr>
+        <td align="center">{VIDG}</td>
+        <td>{VGROUP}</td>
+      </tr>
+      <!-- END DYNAMIC BLOCK: row2 -->
+    </tbody>
+  </table>
+
+  <table class="typ2 strp" style="float: left; width: 50%;">
+    <thead>
+      <tr>
+        <th>{{Kode Gudang}}</th>
+        <th>{{Gudang}}</th>
+      </tr>
+    </thead>
+    <tbody>
+      <!-- BEGIN DYNAMIC BLOCK: row -->
+      <tr>
+        <td align="center">{VKODE}</td>
+        <td>{VGUDANG}</td>
+      </tr>
+      <!-- END DYNAMIC BLOCK: row -->
+    </tbody>
+  </table>
+</div>
+
+<!-- END: upload_download_user.html -->

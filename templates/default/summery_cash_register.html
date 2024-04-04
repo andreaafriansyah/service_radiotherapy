@@ -1,0 +1,34 @@
+<!-- start report_all_department.html -->
+<!-- body onload="window.resizeTo(500,240);window.moveTo((screen.width - 500)/2,(screen.height - 240)/2);" !-->
+<body>
+<table width="100%"  cellspacing="0" >
+	<tr><td align="center" >{TITLE1}</td></tr>
+	<tr><td align="center" >{TITLE2}</td></tr>
+	<td align="center" >{TITLE3}</td></tr>
+</table>
+<br>
+<form action="?mod=report_per_day" method="post" name="tampil">
+<table width="100%"  align="center"    >
+<tr><td colspan="3" ><img src="images/icon/tindakan.gif" width="27" height="17" align="absmiddle" />{SENSUS_HARIAN_PASIEN_RAWAT_INAP_PER_BULAN}</td></tr>
+<tr> 
+      <td width="15%">&nbsp;{BULAN} : &nbsp; </td>
+      <td width="60%">{BLN}&nbsp;&nbsp;&nbsp;&nbsp;</td>
+      <td width="25%"><input type="submit" name="login_button"  value="{Tampil}" onClick="document.tampil.login_button.disabled=true;document.tampil.login_button.bgcolor='#ABB4CC';document.tampil.login_button.value='PLEASE WAIT ....';document.tampil.submit();" /></td>
+</tr>
+<tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+</tr>
+</table>
+
+<table>
+	<tr>
+		<td>No</td>
+		<td>Bagian</td>
+		<td>No</td>
+	</tr>
+</table>
+</form>
+</body>
+<!-- end act_report_morbiditas.html -->

@@ -1,0 +1,35 @@
+<div style="padding: 20px;" class="general-container">
+    <form name="frm" id="frm" class="forms" method="post" action="index.php?mod=patient_no_auth&cmd=verifikasi_bpjs_pdf&pid={VPID}&regpid={VREGPID}&userid={VUSERID}&{SID}" >
+        <table id="tbl-data" class="typ1 strp" width="100%">
+        
+            <tr>
+                <td><input type="checkbox" name="antrianx" value="antrianx" id="antrianx">
+                    <input type="button" class="btn btn-secondary" name="antrian" value="Print Antrian" onclick="popFullScreen(this.href='?mod=patient_no_auth&cmd=slip_antrian&pid={VPID}&regpid={VREGPID}&antrianx=antrianx&{SID}','antrian','600','700','yes');return false;"/></td>
+                    <td rowspan="5">
+                        <!-- <input type="button" name="merge" value="Save To PDF" onclick="popup()"  style="width: 130px;margin-left: 120px;height: 40px"> -->
+                        <button type="submit" class="btn btn-primary" name="merge" value="Save To PDF"> Save To PDF</button>
+                    </td>
+            </tr>
+
+            <tr>
+                <td><input type="checkbox" name="sepx" value="sepx" id="sedx">
+                    <input type="button" class="btn btn-secondary" name="sep" value="Print SEP" onclick="popFullScreen(this.href='?mod=verifikasi_bpjs&cmd=print_bpjs&pid={VPID}&regpid={VREGPID}&sepx=sepx&{SID}','sep','600','700','yes');return false;"/></td>
+            </tr>
+            <tr>
+                <td><input type="checkbox" name="billingx" value="billingx" id="billingx">
+                    <input type="button" class="btn btn-secondary" name="billing" value="Billing" 
+                    onclick="popFullScreen(this.href='print.php?mod=kasir_preview_bill_printable_new&regpid={VREGPID}&pid={VPID}&bpid={VBPID}&printable=yes&detail=yes&tipe=b&dijamin=true&{SID}','lab_list_order_detail','600','700','yes');return false;"
+                     /></td>
+            </tr>
+            <tr>
+                <td><input type="checkbox" name="hasil_labx" value="hasil_labx" id="hasil_labx">
+                    <input type="button" class="btn btn-secondary" name="hasil_lab" value="Hasil Lab" onclick="popFullScreen(this.href='?mod=patient_no_auth&cmd=verifikasi_bpjs_pdf&pid={VPID}&regpid={VREGPID}&hasil_labx=hasil_labx&{SID}','lab_list_order_detail','600','700','yes');return false;"/></td>
+            </tr>
+            <tr>
+                <td><input type="checkbox" name="bacaan_radiologix" value="bacaan_radiologix" id="bacaan_radiologix">
+                    <input type="button" class="btn btn-secondary" name="bacaan_radiologi" value="Bacaan Radiologi" onclick="popFullScreen(this.href='?mod=patient_no_auth&cmd=verifikasi_bpjs_pdf&pid={VPID}&regpid={VREGPID}&bacaan_radiologix=bacaan_radiologix&{SID}','rad_list_order_detail','600','700','yes');return false;" /></td>
+            </tr>    
+        </table>
+    </form>
+</div>
+<!-- end verifikasi_bpjs.html -->

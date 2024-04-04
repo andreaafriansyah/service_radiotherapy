@@ -1,0 +1,51 @@
+<!-- start doctor_payment_list_all -->
+<script language="">
+function view_detail_payment(pid)
+{
+  selectCombo(document.frm.doctor_id,pid);
+  document.frm.submit();
+  return false;
+}
+</script>
+<table width="75%"   >
+  <tr> 
+    <td align="center"><font size="2"><u>DATA BIAYA PEMERIKSAAN PERAWAT</u><br>
+      </font>{TGL1} - {TGL2}<br>
+      &nbsp;<br>
+    </td>
+  </tr>
+  <tr> 
+    <td width="75%" align="left" > <table width="100%"  align="left"  >
+          <tr align="center"> 
+            <td width="3%" bgcolor="677E88"><font color="#FFFFFF">No</font></td>
+            
+          <td width="52%" bgcolor="677E88"><font color="#FFFFFF">Nama 
+            Perawat</font></td>
+            <td width="20%" bgcolor="677E88"><font color="#FFFFFF">Jumlah 
+              Pasien </font></td>
+            
+          <td width="25%" bgcolor="677E88"><font color="#FFFFFF">Total 
+            Biaya Perawat</font></td>
+          </tr>
+
+<!-- BEGIN DYNAMIC BLOCK: row -->          
+          <tr style="BACKGROUND-COLOR:#F5F5F5" onmouseover="this.style.backgroundColor='#B8C0C0'" onmouseout="this.style.backgroundColor='#F5F5F5'"> 
+            <td align="right">{VNO}</td>
+            <td align="left">&nbsp;<a href="" onClick="return view_detail_payment({DOCTOR_ID})">{VDOKTER}</a></td>
+            <td align="center">{VJML}</td>
+            <td align="right">{VSUBTOT}</td>
+          </tr>
+<!-- END DYNAMIC BLOCK: row -->          
+          
+          <tr style="BACKGROUND-COLOR:#F5F5F5" onmouseover="this.style.backgroundColor='#B8C0C0'" onmouseout="this.style.backgroundColor='#F5F5F5'"> 
+            <td align="right" colspan="4">&nbsp;</td>
+          </tr>
+          
+          <tr > 
+            <td colspan="3" align="right">TOTAL : </td>
+            <td align="right">{VTOTAL}</td>
+          </tr>
+      </table></td>
+  </tr>
+</table>
+<!-- end doctor_payment_list_all -->

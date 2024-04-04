@@ -1,0 +1,58 @@
+<!-- s: top_konten_mortality.html -->
+<script type="text/javascript">
+function _print() {
+  document.getElementById('idprint').style.display = 'none';
+  window.print();
+  document.getElementById('idprint').style.display = '';
+}
+</script>
+
+<div class="general-container">
+  <table width="100%" class="typ1 strp">
+    <thead>
+    <tr> 
+      <th rowspan="2">{{No}}</th>
+      <th rowspan="2">{{Deskripsi}}</th>
+      <th colspan="{colspan}">{{Tanggal}}</th>
+      <th rowspan="2">{Total}</th>
+      <th colspan="{colspan_weekly}" style="display: {display_daily};">{{Weekly}}</th>
+    </tr>
+    <tr>
+      <!-- BEGIN DYNAMIC BLOCK: head_d -->
+      <th>{d}</th>
+      <!-- END DYNAMIC BLOCK: head_d -->
+
+      <!-- BEGIN DYNAMIC BLOCK: head_w -->
+      <th style="display: {display_daily};">{w}</th>
+      <!-- END DYNAMIC BLOCK: head_w -->
+    </tr>      
+    </thead>
+    <tbody>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr>
+      <td>{vno}</td>
+      <td>{vpelayanan}</td>
+      <!-- BEGIN DYNAMIC BLOCK: row_d -->
+      <td>{vd}</td>
+      <!-- END DYNAMIC BLOCK: row_d -->
+      <td>{vd_subtotal}</td>
+      <!-- BEGIN DYNAMIC BLOCK: row_w -->
+      <td style="display: {display_daily};">{vw}</td>
+      <!-- END DYNAMIC BLOCK: row_w -->
+    </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+    </tbody>
+    <tfoot>
+      <tr>
+        <td colspan="2" align="right">{{T O T A L}}</td>
+        <!-- BEGIN DYNAMIC BLOCK: foot_d -->
+        <td>{fd}</td>
+        <!-- END DYNAMIC BLOCK: foot_d -->
+        <td>{fd_total}</td>
+        <!-- BEGIN DYNAMIC BLOCK: foot_w -->
+        <td style="display: {display_daily};">{fw}</td>
+        <!-- END DYNAMIC BLOCK: foot_w -->
+      </tr>
+    </tfoot>
+  </table>
+</div>

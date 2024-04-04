@@ -1,0 +1,299 @@
+<!-- start patient_form_admit_laboratory -->
+<script language='javascript'>
+	
+	var alm_lr;
+
+function tambah_param(nm,vl)
+{
+  var i,sel,f,o;
+  sel = document.frm.lpid;
+
+  i = sel.length+1;
+  sel = sel.length;
+
+  document.frm.lpid.length = i;
+  o = new Option(nm,vl);
+  document.frm.lpid.options[sel]= o;
+  document.frm.lpid.options[i-1].selected = true;
+  return true;
+}
+
+	
+	function cek_data(frm)
+	{	
+		// Pasien bebas.
+		if(frm.pid.value=="0")
+		{
+			if (!checkBlank(frm.nama_bebas)) return false;
+			if (!checkBlank(frm.lahir_bebas_dd)) return false;
+			if (!checkBlank(frm.lahir_bebas_mm)) return false;
+			if (!checkBlank(frm.lahir_bebas_yy)) return false;
+			if (!checkBlank(frm.alamat_bebas)) return false;
+		}
+		//=========================
+		
+		if(frm.doc_id.disabled == false && frm.rujukan[0].checked == true)
+		{
+			if (!checkBlank(frm.doc_id)) return false;
+		}
+
+		if(frm.id_luar.disabled == false && frm.rujukan[1].checked == true)
+		{	
+			if (!checkBlank(frm.nama_luar)) return false;
+			if (!checkBlank(frm.alm_luar)) return false;
+		}	
+
+		if(frm.rujukan[0].checked == false && frm.rujukan[1].checked == false && frm.rujukan[2].checked == false)
+		{
+			alert ('Harap memilih perujuk !');
+			//frm.save.value = "Simpan";
+			//frm.save.disabled = false;
+			return false;
+		}
+		
+		/*if (frm.ltpid.length == 0)
+		{			
+			frm.ltpid.focus();
+			frm.ltpid.style.backgroundColor = "wheat";
+			alert('{Parameter_Test_Kosong}!');
+			return false;
+		}*/
+
+    frm.submit();
+	}
+
+	function disable1()
+	{
+    var o;
+    o = document.frm;
+    if (!o) return;
+    o = document.frm.rujukan;
+		
+    if (!o) return;
+	  	document.getElementById('jamin').style.display='{VDISJAMIN}';
+			document.getElementById('jamin1').style.display='{VDISJAMIN}';
+			document.getElementById('jamin2').style.display='{VDISJAMIN}';
+			document.getElementById('jamin3').style.display='{VDISJAMIN}';
+			document.getElementById('jamin4').style.display='{VDISJAMIN}';
+			document.getElementById('jamin5').style.display='{VDISJAMIN}';
+		if(document.frm.rujukan[0].checked == true)
+		{
+			document.frm.doc_id.disabled = false;
+			document.frm.id_luar.disabled =true;
+			//document.getElementById('alm_luar').innerHTML = "";
+			document.getElementById('tbl_alm_luar').style.display = "none";
+		}
+		if(document.frm.rujukan[1].checked == true)
+		{
+			document.frm.doc_id.disabled = true;
+			document.frm.id_luar.disabled =false;
+			//document.getElementById('alm_luar').innerHTML = alm_lr;
+			document.getElementById('tbl_alm_luar').style.display = "";
+		}
+		if(document.frm.rujukan[2].checked == true)
+		{
+			document.frm.doc_id.disabled = true;
+			document.frm.id_luar.disabled =true;
+			//document.getElementById('alm_luar').innerHTML = "";
+			document.getElementById('tbl_alm_luar').style.display = "none";
+		}
+	}
+function opjamin()
+{
+	var str;	
+	f = MWJ_findObj("frm");
+	str='?mod=patient_laboratory_select_param&pid={PID}&tipe={TIPE}&{SID}';
+	/*if(document.frm.ifirm_id.options[document.frm.ifirm_id.selectedIndex].value!='')
+	{
+		str+='&ifirm_id='+document.frm.ifirm_id.options[document.frm.ifirm_id.selectedIndex].value;
+		str+='&firm_member='+document.frm.firm_member.options[document.frm.firm_member.selectedIndex].value;
+		str+='&bagian='+document.frm.bagian.value+'&subgroup='+document.frm.subgroup.value+'&nopeg='+document.frm.nopeg.value;
+		str+='&nama_pegawai='+document.frm.nama_pegawai.value+'&hub_pegawai='+document.frm.hub_pegawai.value;
+		str+='&pasien_tipe='+document.frm.pasien_tipe.value;
+		str+='&ltpid='+document.frm.ltpid.value;
+	}*/
+	NewWindow(str,'Select Test Lab',900,600,'yes');
+	//f.action = "?mod=patient_admit_laboratory&tipe=3&cmd=admit_lab&pid=" + f.pid.value + "&ifirm_id=" + f.ifirm_id.value + "&pop_win=yes";
+	//f.submit();
+}
+
+disable1();
+function set_pasien_tipe(tipe_val)
+{
+	//window.alert("{VURL_PASIEN_TIPE}&pasien_tipe=" + tipe_val);
+	document.location="{VURL_PASIEN_TIPE}&pasien_tipe=" + tipe_val;
+}
+</script>
+<body onLoad="{JAVA}">
+<div align="center">{ERR_MSG}</div>
+
+<div style="float: left; width: 75%;">
+
+<form  method="POST" action="?mod=patient_admit_laboratory&cmd=act_admit_lab&{SID}" name="frm" id="frm">
+    <input type="hidden" name="tipe" value="3">
+    <input type="hidden" name="pid" value="{PID}">
+    <input type="hidden" name="regpid" value="{REGPID}">
+	<input type="hidden" name="is_perj" value="{IS_PERJ}">
+		<div class="tableInfo" style="margin:0;">{REGISTRASI}</div>
+<table width="100%" border="0" cellpadding="0" cellspacing="1" id="tbl_normal">
+          <tr> 
+            <td class="label" width="20%">{NOREG}</td>
+            <td colspan="3"> {NOTYET}</td>
+          </tr>
+          <tr valign="top"> 
+            <td height="16" colspan="4" align="left" class="white">&nbsp;</td>
+          </tr>
+          <tr valign="top"> 
+            <td height="16" align="left" class="label">{NORM}</td>
+            <td align="left" class="white">{NOREKMED}</td>
+            <td align="left" class="label">{BIRTH} </td>
+            <td align="left" class="white">
+			
+				{VBIRTH}            </td>
+          </tr>
+          <tr valign="top"> 
+            <td height="16" align="left" class="label">{NAMA_PASIEN}</td>
+            <td align="left" class="white">{VNAMA_PASIEN}<!--  {VNAMA_KELUARGA} --></td>
+            <td height="17" align="left" class="label">{JK} </td>
+            <td align="left" class="white">{VJK} </td>
+          </tr>
+          <tr valign="top"> 
+            <td height="17" align="left" class="label">{ALAMAT_RUMAH} </td>
+            <td colspan="3" align="left" class="white">{VALAMAT_RUMAH} </td>
+          </tr>
+		  {VIP_POSITION}
+		  <tr valign="top">
+            <td colspan="4" align="left" class="white">&nbsp;</td>
+          </tr>
+		  <tr style="display : {VDISP}">
+            <td class="label">{PATIENT_TYPE}</td>
+            <td colspan="3" valign="middle"><input type="radio" name="pasien_tipe" id="pasien_tipe" value="umum" onClick="set_pasien_tipe(this.value)" {VCHECK_PT_UMUM}>
+              {Umum} 
+            &nbsp;&nbsp;
+                      <input type="radio" name="pasien_tipe" id="pasien_tipe" value="perusahaan" onClick="set_pasien_tipe(this.value);" {VCHECK_PT_PERUSAHAAN} />
+            {Perusahaan}
+			  &nbsp;&nbsp; <!--<input type="radio" name="pasien_tipe" id="pasien_tipe" value="karyawan" onClick="set_pasien_tipe(this.value);" {VCHECK_PT_KARYAWAN}>
+              {Karyawan}			--></td>
+      </tr>
+			<tr style="display : {VDISP}"> 
+            <td class="label">{PENJAMIN}</td>
+            <td colspan="3">{VPENJAMIN}</td>
+      </tr>
+		   <tr id="jamin" style="display : {VDISP}"> 
+            <td class="label">{PENJAMIN_A}</td>
+            <td colspan="3">{VPENJAMIN_A}</td>
+      </tr>
+          <tr id="jamin1" style="display : {VDISP}"> 
+            <td class="label">{NOPEG} / No. Polis</td>
+            <td colspan="3"><input name="nopeg" type="text" class="textbox" id="nopeg2" value="{VNOPEG}"></td>
+          </tr>
+          <tr id="jamin2" style="display : {VDISP}"> 
+            <td class="label">{NAMAPEG}</td>
+            <td colspan="3"> 
+            <input name="nama_pegawai" type="text" class="textbox" id="nama_pegawai2" value="{VNAMAPEG}"></td>
+          </tr>
+          <tr id="jamin3" style="display : {VDISP}">
+            <td class="label">{BAGIAN}</td>
+            <td colspan="3"> 
+            <input name="bagian" type="text" class="textbox" id="bagian" value="{VBAGIAN}"></td>
+          </tr>
+          <tr id="jamin4" style="display : {VDISP}"> 
+            <td class="label">{GROUP}</td>
+            <td colspan="3"><input name="subgroup" type="text" class="textbox" id="subgroup2" value="{VGROUP}"></td>
+          </tr>
+          <tr id="jamin5" style="display : {VDISP}"> 
+            <td class="label">{HUBPEG}</td>
+            <td colspan="3">{VHUBPEG}</td>
+          </tr>
+          <tr style="display : {VDISP}"> 
+            <td class="label">{TGLREG}</td>
+            <td>{VTGLREG}</td>
+            <td width="20%" class="label">{SESI_PERIKSA}</td>
+            <td> {SESI} </td>
+          </tr>
+          <tr  style="display : none">
+            <td class="label">{Keterangan} </td>
+            <td colspan="3">
+{JUMLAH_ANTRI} <a name="antrian" id="antrian">{VANTRI}</a> &nbsp;&nbsp; {No.Panggil} &nbsp; <a name="nourut" id="nourut">{NOURUT}</a>
+<input type=hidden name="nomer_urut"  value="{NOURUT}" >            </td>
+          </tr>
+            <td class="label"> {DIRUJUK_OLEH}</td>
+            <td colspan="3">
+                <div style="float:left;width: 100%;">
+                    <div style="float: left;width: 110px;">
+                        <input type="radio" name="rujukan" value="1" {VRUJUK_DALAM} onClick="return disable1();">
+                        &nbsp;{Dalam_Brawijaya}&nbsp;
+                    </div>
+                    <div style="float: left;">{DOC}</div>
+                </div><br>
+                <div style="float:left;width: 100%;margin-top: 5px;">
+                    <div style="float: left;width: 110px;">
+                        <input type="radio" name="rujukan" value="2" {VRUJUK_LUAR} onClick="return disable1();">
+                        &nbsp;{Luar_Brawijaya}&nbsp;&nbsp;&nbsp;
+                    </div>
+                    
+                    <div style="float: left;">{VRJK_LUAR}</div>
+                </div>     
+                <br>
+                <table border="0" cellpadding="2" cellspacing="1" bgcolor="#CCCCCC" id="tbl_alm_luar" style="display:none;">
+                  <tr> 
+                    <td width="80" bgcolor="#EAF6EC">{Nama}</td>
+                    <td bgcolor="#F5F5F5"><input name="nama_luar" type="text" class="textbox" size="40" value="{VNAMA_LUAR}" style="width: 300px;"></td>
+                  </tr>
+                  <tr> 
+                    <td valign="top" bgcolor="#EAF6EC">{Alamat}</td>
+                    <td bgcolor="#F5F5F5"><textarea name="alm_luar" id="textarea" cols="40" rows="4" class="textbox" style="width: 300px;">{VALM_LUAR}</textarea></td>
+                  </tr>
+                </table>
+                
+                <div style="float:left;width: 100%;margin-top:5px">
+                  <input type="radio" name="rujukan" value="3" {VRUJUK_SENDIRI} onClick="return disable1();">
+                  &nbsp;{Keinginan_Sendiri}            
+                </div>
+            </td>
+          </tr>
+          <tr> 
+            <td class="label">{CATATAN_RUJUKAN}<br>
+            ( {Ringkasan Klinis} )</td>
+            <td colspan="3"><textarea name="catatan" cols="40" rows="4" class="textbox">{VNOTE}</textarea></td>
+          </tr>
+          <tr> 
+            <td class="label">			</td>
+            <td colspan="3">
+              <select name="lpid[]" id="lpid" size="10" multiple style="width: 203px;height: 80px">
+              <!-- BEGIN DYNAMIC BLOCK: param -->
+              <option value="{VALUE_PARAM_ID}" SELECTED>{VALUE_PARAM}</option>
+              <!-- END DYNAMIC BLOCK: param -->
+              </select>
+              &nbsp;&nbsp;&nbsp;&nbsp;
+              <a href="" onClick="opjamin();return false;">
+                <input type="button" value="{Set_Parameter_Test}" />
+              </a> 
+              <!-- BEGIN DYNAMIC BLOCK: hrg -->
+              {VALUE_PARAM_HRG} 
+              <!-- END DYNAMIC BLOCK: hrg -->            </td>
+          </tr>
+          <tr> 
+            <td valign="middle" class="label">{Permintaan_Test_Cito} ?</td>
+            <td colspan="3"><input type="radio" name="cito" value="on">
+            {Ya} 
+              <input name="cito" type="radio" value="" checked>
+            {Tidak} </td>
+          </tr>
+    </table>
+        <input name="save" type="hidden" class="buttons" value="{SAVE}"> 
+        <input name="btnsave" type="button" class="buttons" value="{SAVE}" onClick="cek_data(frm);"> 
+        <input name="batal" type="button" class="buttons" value="{BATAL}" onClick="document.locationClick='?mod=patient_admit_lab&cmd=abort_admit_lab';">      
+  </form>
+</div>
+
+<div style="float: left; width: 25%;">
+    {ADMIT}</div>
+
+</body>
+<script language="JavaScript" type="text/javascript">
+	//alm_lr = document.getElementById('alm_luar').innerHTML;
+	//document.getElementById('alm_luar').innerHTML = "";
+	disable1();
+</script>
+<!-- end patient_form_admit_laboratory -->

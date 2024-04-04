@@ -1,0 +1,493 @@
+<!-- Start: transaksi_farmasi_preview.html -->
+<head>
+<link rel="STYLESHEET" type="text/css" href="assets/dhtmlx/codebase/dhtmlxgrid.css">
+<link rel="stylesheet" type="text/css" href="assets/dhtmlx/codebase/skins/dhtmlxgrid_dhx_skyblue.css">
+<link rel="STYLESHEET" type="text/css" href="assets/dhtmlx/dhtmlxCombo/codebase/dhtmlxcombo.css">
+
+<script src="assets/dhtmlx/codebase/dhtmlxcommon.js"></script>
+<script src="assets/dhtmlx/dhtmlxCombo/codebase/dhtmlxcombo.js" type="text/javascript"></script>
+<script src="assets/dhtmlx/codebase/dhtmlxgrid.js"></script>
+<script src="assets/dhtmlx/codebase/dhtmlxgridcell.js"></script>
+<script src="assets/dhtmlx/codebase/excells/dhtmlxgrid_excell_combo.js" type="text/javascript"></script>
+<script src="assets/dhtmlx/codebase/ext/dhtmlxgrid_math.js" type="text/javascript"></script>
+<script src="assets/dhtmlx/dhtmlxDataProcessor/codebase/dhtmlxdataprocessor.js" type="text/javascript"></script>
+<script src="assets/dhtmlx/codebase/ext/dhtmlxgrid_validation.js"></script>
+<script src="assets/dhtmlx/codebase/ext/dhtmlxgrid_start.js"></script>
+<script src="assets/dhtmlx/codebase/ext/dhtmlxgrid_keymap_access.js"></script>
+<script src="assets/dhtmlx/codebase/ext/dhtmlxgrid_deprecated.js"></script>
+<script src="images/popup2.js"></script>
+<script>
+	dhtmlx.skin = "dhx_skyblue";
+	window.dhx_globalImgPath = "assets/dhtmlx/codebase/imgs/";
+</script>
+<script>
+function getDataEmp(rm,reg,nama,hp,asal,tipe,dept,penjamin,dr_luar,dr_id) {
+	document.getElementById('innerNoReg').innerHTML = reg;
+	document.getElementById('no_reg').value = reg;
+	document.getElementById('nama_pasien').value = nama;
+	document.getElementById('no_telp').value = hp;
+	document.getElementById('norm').value = rm;
+	document.getElementById('innerAsal').innerHTML = asal;
+	document.getElementById('asal_pasien').value = asal;
+	document.getElementById('innerTipe').innerHTML = tipe;
+	document.getElementById('tipe_pasien').value = tipe;
+	document.getElementById('innerDept').innerHTML = dept;
+	document.getElementById('dept').value = dept;	
+	document.getElementById('innerFirm').innerHTML = penjamin;
+	document.getElementById('penjamin').value = penjamin;
+	document.getElementById('innerDoc').innerHTML = dr_luar;
+	document.getElementById('dr_id').value = dr_id;
+	document.getElementById('dr_luar').value = dr_luar;
+	//alert(" RM \rn"+rm+" reg\r\n"+reg+" nama\r\n"+nama+" hp\r\n"+hp+" asal\r\n"+asal+" tipe\r\n"+tipe+" dept\r\n"+dept+" penjamin\r\n"+penjamin+" dr_luar\r\n"+dr_luar+" dr_id\r\n"+dr_id+" resep\r\n"+resep);
+	//mygrid.selectRow(mygrid.getRowIndex(1),false,false,true);
+	//alert(mygrid.getRowsNum());
+}
+
+function getDataReg(rm,reg,nama,hp,asal,tipe,dept,penjamin,dr_luar,dr_id,resep,jml_lbr_resep) {
+	document.getElementById('innerNoReg').innerHTML = reg;
+	document.getElementById('no_reg').value = reg;
+	document.getElementById('nama_pasien').value = nama;
+	document.getElementById('no_telp').value = hp;
+	document.getElementById('norm').value = rm;
+	document.getElementById('innerAsal').innerHTML = asal;
+	document.getElementById('asal_pasien').value = asal;
+	document.getElementById('innerTipe').innerHTML = tipe;
+	document.getElementById('tipe_pasien').value = tipe;
+	document.getElementById('innerDept').innerHTML = dept;
+	document.getElementById('dept').value = dept;	
+	document.getElementById('innerFirm').innerHTML = penjamin;
+	document.getElementById('penjamin').value = penjamin;
+	document.getElementById('innerDoc').innerHTML = dr_luar;
+	document.getElementById('dr_id').value = dr_id;
+	document.getElementById('dr_luar').value = dr_luar;
+	document.getElementById('jml_lbr_resep').value = jml_lbr_resep;	
+	document.getElementById('resep').innerHTML = resep;
+/*	document.getElementById('regpid').value = regpid;
+	document.getElementById('resep').value = resep;
+	document.getElementById('firm_id').value = firmid;
+	document.getElementById('hcid').value = hcid;*/
+	//alert(+" RM \r\n"+rm+" reg\r\n"+reg+" nama\r\n"+nama+" hp\r\n"+hp+" asal\r\n"+asal+" tipe\r\n"+tipe+" dept\r\n"+dept+" penjamin\r\n"+penjamin+" dr_luar\r\n"+dr_luar+" dr_id\r\n"+dr_id+" resep\r\n"+resep);
+	//mygrid.selectRow(mygrid.getRowIndex(1),false,false,true);
+	//alert(mygrid.getRowsNum());
+}
+
+function calc()
+{	
+	rCount = mygrid.getRowsNum();
+	document.getElementById('totr').value = rCount;
+	var tuslah = 0;
+	var total_net = 0;
+	var total_jamin = 0;
+	var subtotal = 0;
+	for(var i=0;i<rCount;i++)
+	{
+		var jml = mygrid.cells2(i,4).getValue();
+		var harga = mygrid.cells2(i,6).getValue();
+		var tuslah2 = mygrid.cells2(i,7).getValue();
+		subtotal = (jml*harga)+parseFloat(tuslah2);
+		var rowId=mygrid.getRowId(i);
+		mygrid.cellById(rowId, 8).setValue(subtotal);
+		
+		if(mygrid.cells2(i,2).getValue()==1 && mygrid.cells2(i,13).getValue()!='') // checked true
+		{
+			total_jamin += parseFloat(mygrid.cells2(i,8).getValue());
+		}
+		
+		if(mygrid.cells2(i,2).getValue()==0 && mygrid.cells2(i,13).getValue()!='') // checked true
+		{
+			total_net += parseFloat(mygrid.cells2(i,8).getValue());
+		}
+
+		
+		tuslah += parseFloat(mygrid.cells2(i,7).getValue());
+	}
+	document.getElementById('embalase').value = tuslah;
+	document.getElementById('total_dijamin').value = float2FormatMoney(total_jamin);
+	document.getElementById('total_nett').value =float2FormatMoney(total_net);
+}
+</script>
+</head>
+<body onload="calculateFooterValues();">
+<div class="general-container">
+<form method="post" id="frm_main" action="?mod={mod}&cmd={cmd}&{sid}" class="forms">
+<input type="hidden" name="act" id="act" value="{act}" />
+<input type="hidden" name="tipe_rawat" id="tipe_rawat" value="{vtipe_rawat}" />
+<input type="hidden" name="kode_trans" id="kode_trans" value="{vkode_trans}" />
+<input type="hidden" name="gltid" id="gltid" value="{vgltid}" />
+<input type="hidden" name="kode_gk" id="kode_gk" value="{vkode_gk}" />
+<input type="hidden" name="regpid" id="regpid" value="" />
+<input type="hidden" name="md" id="md" value="{vmd}" />
+<input type="hidden" name="firm_id" id="firm_id" value="{vfirmid}" />
+<input type="hidden" name="hcid" id="hcid" value="{vhcid}" />
+<input type="hidden" name="jamin" id="jamin" value="" />
+<input type="hidden" name="odid" id="odid" value="{vodid}" />
+<table width="100%">
+  <tr>
+	<td valign="top" class="label" width="13%">{Departemen}</td>
+	<td valign="top">{CDEPT}</td>
+	</tr>
+</table>
+<table width="100%">
+  <tr>
+    <td valign="top" class="label" width="13%">{Tgl Trans}</td>
+    <td valign="top"><input type=text name="tanggal" id="tanggal" size="10" maxlength="10" value="{vtanggal}" readonly="" tabindex="1" />
+      <!--img src="images/date_picker.gif" width="16"  align="top" onClick="return showCalendar('tanggal', 'dd-mm-y')" /--></td>
+    <td valign="top" class="label" width="13%"><span class="label">{Tgl Resep}</span></td>
+    <td valign="top"><input type="text" name="tgl_resep" id="tgl_resep" size="10" maxlength="10" value="{vtgl_resep}" tabindex="2"/>
+      <!--img src="images/date_picker.gif" width="16"  align="top" onClick="return showCalendar('tgl_resep', 'dd-mm-y')" /--></td>
+    <td valign="top" class="label" width="13%">{Asal Pasien}</td>
+    <td valign="top"><div id="innerAsal">{vasal}</div><input type="hidden" name="asal_pasien" id="asal_pasien" value="{vasal}" /></td>
+  </tr>
+  <tr> 
+    <td valign="top" class="label">{Nomor Resep}</td>
+    <td valign="top">{vno_resep}</td>
+    <td valign="top" class="label">{Jml Lembar Resep}</td>
+    <td valign="top"><input name="jml_lbr_resep" type="text" readonly id="jml_lbr_resep" value="{vjml_lbr_resep}" size="3" maxlength="3" onKeyPress="return cek_angka(event,this.id);" tabindex="3"/><!--input type="text" name="autos" id="autos" onkeyup="showKodeSatuan('autos');"/--></td>
+    <td valign="top" class="label">{Tipe Pasien}</td>
+    <td valign="top"><div id="innerTipe">{vtipepasien}</div><input type="hidden" name="tipe_pasien" id="tipe_pasien" value="{vtipepasien}"></td>
+  </tr> 
+  <tr> 
+    <td valign="top" class="label">{No. Reg}<span class="norm">/{No. RM}</span></td>
+    <td colspan="" valign="top"><span id="innerNoReg">{vno_reg}</span><input type="hidden" name="no_reg" id="no_reg" value="{vno_reg}" /><span class="norm2">&nbsp;/</span>&nbsp;&nbsp;<input  name="norm" type="text" id="norm" value="{vnorm}" size="8" maxlength="8" readonly="" onKeyPress="checkKey(event);" onDblClick="if(frm_main.tipe_rawat.value == 'ipop') chooseRegPatient();" tabindex="4"/></td>
+    <td colspan="2" rowspan="3" valign="top">
+	  <textarea name="resep" rows="4" id="resep" style="width:100%;" readonly="readonly" tabindex="5">{vresep}</textarea>
+	</td>
+    <td valign="top" class="label">{Departemen}</td>
+    <td valign="top"><div id="innerDept">{vdept}</div><input type="hidden" name="dept" id="dept" value="{vdept}"></td>
+  </tr> 
+  <tr> 
+    <td valign="top" class="label">{Nama Pasien}</td>
+    <td valign="top"><span id="errmsgJML" style="color: red;"></span><input type="text" name="nama_pasien" id="nama_pasien" value="{vnama_pasien}" readonly class="variable" style="width:100%;" {readNamaPasien} tabindex="5"/></td>
+    <td valign="top" class="label">{Penjamin}</td>
+    <td valign="top"><div id="innerFirm">{vpenjamin}</div><input type="hidden" name="penjamin" id="penjamin" value="{vpenjamin}"></td>
+  </tr> 
+  <tr> 
+    <td valign="top" class="label">{No. Telp}</td>
+    <td valign="top"><input type="text" name="no_telp" id="no_telp" value="{vno_telp}" style="width:100px;" tabindex="6"/>
+      <input name="bListKaryawan" type="button" id="bListKaryawan" value="{Daftar Karyawan}" onClick="chooseKaryawan();" style="display:{noneKaryawan};" /></td>
+    <td valign="top" class="label" id="nm_dokter">{Nama Dokter}</td>
+    <td valign="top" id="drluar"><div id="innerDoc">{vdr_luar}</div><input type="hidden" name="dr_luar" id="dr_luar" value="{vdr_luar}"><input type="hidden" id="dr_id" name="dr_id" value="{vdr_id}" /></td>
+  </tr>
+</table>
+<div id="updateStatusSession">
+<div id="message"></div>
+<table class="dhtmlxGrid" height="160px" id="gridTransaksi" imgpath="assets/dhtmlx/codebase/imgs/" style="width:100%;" lightnavigation="true">
+<thead>
+	<tr>		
+		<th>No</th>
+		<th>&nbsp;</th>
+		<th>{dijamin}</th>
+		<th width="300px">{Nama Obat}</th>
+		<th>{Jml}</th>
+		<th width="50px">{Satuan}</th>
+		<th width="100px">{Harga Jual}</th>
+		<th width="100px">{Tuslah}</th>
+		<th width="100px">{Sub Total}</th>	    
+		<th width="175px">{Signa}</th>
+		<th width="425px">{Signa Tambahan}</th>
+		<th width="175px">{Dosis}</th>
+		<th width="250px">{Peringatan}</th>
+		<th>&nbsp;</th>
+		<th>&nbsp;</th>
+		<th>&nbsp;</th>
+		<!--th width="125px">{Jaminan}</th>
+		<th width="100px">{Asal Items}</th>
+		<th>{Stok Available}</th-->
+	</tr>
+</thead>
+<tbody>
+<!-- BEGIN DYNAMIC BLOCK: row -->
+	{VROW}
+	<!-- BEGIN DYNAMIC BLOCK: racikan -->
+	{VRACIKAN}
+	<!-- END DYNAMIC BLOCK: racikan -->
+<!-- END DYNAMIC BLOCK: row -->
+</tbody>
+</table>
+<!--table width="100%" id="totaling">
+	<tr>
+	  <td width="10%" class="label">{Total Embalase}</td>
+	  <td width="30%"><input type="text" readonly name="embalase" id="embalase" value="{vembalase}" style="width:42%;text-align:right;" />
+    R/ :
+
+ <input type="text" name="totr" readonly id="totr" value='{vtotr}' style="width:42%;text-align:right;" /></td>
+	  <td width="15%" class="label">{Total Jaminan}</td>
+	  <td width="15%"><input type="text" name="total_dijamin" readonly id="total_dijamin" value="{vtotal_dijamin}" style="width:100%;text-align:right;" /></td>
+	  <td class="label"><b>{T O T A L B A Y A R}</b></td>
+	  <td><input type="text" name="total_nett" id="total_nett" readonly value="{vtotal_nett}" style="width:100%;text-align:right;" /></td>
+	  </tr>
+</table-->
+</div>
+<footer>
+	<input type="button" name="close" id="close" value="{close}" onclick="window.close();" class="btn btn-primary" />
+</footer>
+</form>
+</div>
+<script>
+mygrid = new dhtmlXGridFromTable('gridTransaksi');
+mygrid.imgURL = "assets/dhtmlx/codebase/imgs/icons_greenfolders/";
+
+function calcJaminan(cellInd,rowId)
+{
+	var satuan = mygrid.cells(rowId,5).getValue();		
+	var kode_brg = mygrid.cells(rowId,13).getValue();
+	var asal = document.getElementById('asal_pasien').value;
+	var nValue = mygrid.cells(rowId,cellInd).getValue();
+	var harga_prsh = mygrid.cells(rowId,19).getValue();
+	var harga_std = mygrid.cells(rowId,17).getValue();
+	
+	//--
+	//var embalase = document.getElementById('embalase');
+	//var totr = document.getElementById('totr');		
+	//var total_nett = document.getElementById('total_nett');
+	//var biaya_lain = document.getElementById('biaya_lain');
+	//var total_potongan = document.getElementById('total_potongan'); // discount
+	//var total_dijamin = document.getElementById('total_dijamin');
+	//var total = document.getElementById('total');
+	//var total_setelah_potongan = document.getElementById('total_setelah_potongan');
+
+	var idAttr = mygrid.getRowAttribute(rowId,"id");
+	var parentId = mygrid.getRowAttribute(rowId,"title");
+	
+	if(mygrid.cells(rowId,2).getValue()==1 && mygrid.cells(rowId,13).getValue()!='') // checked true
+	{		
+		var hcid = document.getElementById('hcid').value;
+		var firm_id = document.getElementById('firm_id').value;		
+		
+		
+		if(harga_prsh!=0 || harga_prsh=='')
+		{
+			mygrid.cellById(rowId, 6).setValue(harga_prsh); // harga perusahaan
+			mygrid.editCell();
+		}
+		else
+		{
+			msg = "Obat "+kode_brg+" belum memiliki harga sesuai group dan kelasnya, apakah transaksi akan dilanjutkan dgn memakai harga standar ?";
+			
+			if(confirm(msg))
+			{
+				mygrid.cellById(rowId, 6).setValue(harga_std); // subtotal
+				mygrid.cellById(rowId, 15).setValue('t');
+				mygrid.editCell();
+			}
+		}
+		
+
+		//total_dijamin.value = float2FormatMoney(totaldjamin);						
+		//E:hitung footer
+			
+		//	$.get("?mod=resep_pasien&cmd=updateSession&{SID}", { rowId:rowId,cellId:cellInd,newValue:nValue,subtot:subtotal}, function(data){			
+				//alert(data);
+		//	}, "html");
+
+		return true;
+	}
+
+	if(mygrid.cells(rowId,2).getValue()==0 && mygrid.cells(rowId,13).getValue()!='') // checked false
+	{
+		var hcid = document.getElementById('hcid').value;
+		var firm_id = document.getElementById('firm_id').value;
+					
+		mygrid.cellById(rowId, 6).setValue(harga_std); // harga standar		
+		mygrid.cellById(rowId, 15).setValue('f');
+		mygrid.editCell();
+		//$.get("?mod=resep_pasien&cmd=updateSession&{SID}", { rowId:rowId,cellId:cellInd,newValue:nValue,subtot:subtotal}, function(data){			
+			//alert(data);
+		//}, "html");
+
+		return true;
+	}
+}
+
+function calculateFooterValues(stage,rowId,cellId,newValue,oldValue)
+{
+	
+	if(stage && stage!=2)
+		return true;
+	if(cellId==4 && newValue>0)
+		sumRacikanPrice();
+	var nr = document.getElementById("t_r"); // R/
+		nr.innerHTML = countR()
+	var srQ = document.getElementById("t_j"); // DIJAMIN
+		srQ.innerHTML = 'Rp.&nbsp;'+float2FormatMoney(sumIncome2(4,6,7))
+	var nrS = document.getElementById("nr_s"); // EMBALASE
+		nrS.innerHTML = sumColumn2(7)
+	var srS = document.getElementById("sr_s"); // TOTAL
+		srS.innerHTML = 'Rp.&nbsp;'+float2FormatMoney(sumIncome(4,6,7))
+		// kolom jml
+	return true;
+}
+	
+function countR()
+{
+	var out = 0;
+	for(var i=0;i<mygrid.getRowsNum();i++)
+	{
+		var rowID=mygrid.getRowId(i);
+		id = rowID.split("-");		
+		if(id.length==2)
+		{
+			out++;
+		}
+	}
+	return out;
+}
+	
+function sumColumn2(ind){
+	var out = 0;
+	for(var i=0;i<mygrid.getRowsNum();i++)
+	{
+		if(mygrid.cells2(i,ind).getValue()!='')
+		{
+			out+= parseFloat(mygrid.cells2(i,ind).getValue())
+		}
+	}
+	return out;
+}
+
+function sumIncome(indPrice,indQuant,indTuslah){
+	var out = 0;
+	for(var i=0;i<mygrid.getRowsNum();i++)
+	{	
+		var rowID=mygrid.getRowId(i);
+		id = rowID.split("-");
+			
+		if(mygrid.cells2(i,2).getValue()==0 && id.length==2) // checked false
+		{
+			//out+= parseFloat(mygrid.cells2(i,8).getValue());
+			out+= parseFloat(mygrid.cells2(i,indPrice).getValue())*parseFloat(mygrid.cells2(i,indQuant).getValue())+parseFloat(mygrid.cells2(i,indTuslah).getValue());
+		}
+	}	
+	return out;
+}
+
+function sumIncome2(indPrice,indQuant,indTuslah){
+	var out = 0;
+	for(var i=0;i<mygrid.getRowsNum();i++)
+	{
+		var rowID=mygrid.getRowId(i);
+		id = rowID.split("-");
+		
+		if(mygrid.cells2(i,2).getValue()==1 && id.length==2) // checked false
+		{
+			out+= parseFloat(mygrid.cells2(i,indPrice).getValue())*parseFloat(mygrid.cells2(i,indQuant).getValue())+parseFloat(mygrid.cells2(i,indTuslah).getValue());
+		}
+	}
+	return out;
+}
+
+function sumRacikanPrice()
+{
+	var parTot = 0;
+	var parTotal = 0;
+	var tuslah = 0;
+	var pqty = 0;					
+	var total = 0;
+	var parentId;
+	// harus ada kondisi lagi nih, gimana yah,..?????	
+	for(var i=0;i<mygrid.getRowsNum();i++)
+	{	
+		// set harga satuan untuk racikan
+		if(mygrid.cells2(i,3).getValue()!='')
+		{
+			if(mygrid.cells2(i,13).getValue()=='')
+			{
+				var rID=mygrid.getRowId(i);
+				var idAttr = mygrid.getRowAttribute(rID,"id");
+				parentId = mygrid.getRowAttribute(rID,"title");					
+				pqty = parseFloat(mygrid.cells2(i,4).getValue());
+				tuslah = parseFloat(mygrid.cellById(parentId,7).getValue());
+			}
+				
+			var rid=mygrid.getRowId(i);
+			var childId = mygrid.getRowId(i).split('-');
+			var compareId;
+			if(childId[1].length==2)
+			{
+				compareId = rid.substring(0,7);
+			}
+			else if(childId[1].length==3) // jaga2 kalau2 sampai 100
+			{
+				compareId = rid.substring(0,8);
+			}
+			else
+			{
+				compareId = rid.substring(0,6);
+			}
+			
+			if(childId.length==3 && parentId==compareId)
+			{
+				parTot += parseFloat(mygrid.cells2(i,8).getValue());
+				harga = parseFloat(mygrid.cells2(i,6).getValue());											
+			}
+			else
+			{
+				parTot=0;				
+			}
+
+			if(parentId==undefined && parentId==null && parTot==0)
+			{
+				
+			}
+			else if(parentId==compareId)
+			{
+				parTotal = (parTot+tuslah);
+				mygrid.cellById(parentId,8).setValue(parTotal);
+				
+				if(!isNaN(pqty))
+				{												
+					pharga = (parTotal-tuslah)/pqty;
+					if(isNaN(pharga))pharga=0;									
+					mygrid.cellById(parentId,6).setValue(pharga);
+					var load = dhtmlxAjax.postSync("?mod=resep_pasien&cmd=updateSessOnce&{SID}", "rowId="+parentId+"&cellname=harga&newValue="+pharga);
+				}			
+			}
+		}
+	}
+}
+
+function abc()
+{
+	var srQ = document.getElementById("t_j");
+		srQ.innerHTML = 'Rp.&nbsp;'+float2FormatMoney(sumIncome2(4,6,7))
+	var srS = document.getElementById("sr_s");
+		srS.innerHTML = 'Rp.&nbsp;'+float2FormatMoney(sumIncome(4,6,7))
+}
+
+//mygrid.attachEvent("onEditCell",calculateFooterValues);
+mygrid.attachFooter(",#cspan,,,Total R/ : <div id='t_r'>0</div>,#cspan,Total Jaminan : <div id='t_j'>0</div>,Total Embalase : <div id='nr_s'>0</div>,Total Bayar: <div id='sr_s'>0</div>,,#cspan,#cspan,#cspan,#cspan",["","width:600px;","width:200px;","width:600px;"]);
+mygrid.setSizes();
+<!-- BEGIN DYNAMIC BLOCK: dynSigna -->
+{cSigna}
+<!-- END DYNAMIC BLOCK: dynSigna -->
+
+<!-- BEGIN DYNAMIC BLOCK: dynSignaPlus -->
+{cSignaplus}
+<!-- END DYNAMIC BLOCK: dynSignaPlus -->
+
+<!-- BEGIN DYNAMIC BLOCK: dynDosis -->
+{cDosis}
+<!-- END DYNAMIC BLOCK: dynDosis -->
+
+<!-- BEGIN DYNAMIC BLOCK: dynWarning -->
+{cWarning}
+<!-- END DYNAMIC BLOCK: dynWarning -->
+
+{getDataReg}
+{getDataEmp}
+
+
+var asal_pasien = document.getElementById('asal_pasien').value;
+var dd = document.getElementById('md').value;
+//alert(asal_pasien.toLowerCase());
+if(asal_pasien.toLowerCase()=='rawat inap')
+{
+	mygrid.setColumnHidden(6,true);
+	mygrid.setColumnHidden(7,true);
+	mygrid.setColumnHidden(8,true);
+	document.getElementById('totaling').style.display = 'none';
+}
+</script>
+</body>
+
+<!-- End: transaksi_farmasi_preview.html -->

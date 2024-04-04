@@ -1,0 +1,11 @@
+<?xml version="1.0"?>
+<layout>
+<top>
+	<part type="graphical" name="user" sub="auth" />
+<part type="graphical" name="frontoffice" sub="public_header" />
+</top>
+<mid>
+<part type="graphical" name="frontoffice" sub="public_view_detail_dua" />      
+</mid>
+<low><part type="graphical" name="frontoffice" sub="public_footer" /></low>
+</layout>

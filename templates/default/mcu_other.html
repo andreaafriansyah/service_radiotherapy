@@ -1,0 +1,87 @@
+<!--start mcu_other -->
+<div class="general-container">
+  <!--form class="forms"-->
+  <form name="frm" action="?mod=mcu1&cmd=act_mcu_patient_other" method="post">
+  <input name="mpaid" type="hidden" value="{VMPAID}">
+    <header>
+      Lainnya
+    </header>
+    <div class="padding-10 form-bg">
+      <fieldset class="hlf">
+          <div>
+            <label>Inputan 1</label>
+            <input name="ekg_h" type="text" id="ekg_h"  value="{EKG_H}" />
+            <textarea name="data_ekg" id="data_ekg" rows="5"  style="height:200px;">{EKG}</textarea>
+          </div>
+      </fieldset>
+      <fieldset class="hlf">
+          <div>
+            <label>Inputan 2</label>
+            <input name="treadmill_h" type="text" id="treadmill_h"  value="{TREAD_H}" />
+           <textarea name="treadmill_test" id="treadmill_test"  rows="5" style="height:200px;">{TREAD}</textarea>
+          </div>
+      </fieldset>
+      <fieldset class="hlf">
+          <div>
+            <label>Inputan 3</label>
+            <input name="other_h" type="text" id="other_h"  value="{OTHER_H}" />
+            <textarea name="other_d" id="other_d" rows="5"  style="height:200px;">{OTHER_D}</textarea>
+          </div>
+      </fieldset>
+      <fieldset class="hlf">
+          <div>
+            <label>Inputan 4</label>
+           <input name="other_h2" type="text" id="other_h2"  value="{OTHER_H2}" />
+           <textarea name="other_d2" id="other_d2" rows="5"  style="height:200px;">{OTHER_D2}</textarea>
+          </div>
+      </fieldset>
+       <fieldset>
+          <div>
+            <label>Inputan 5</label>
+            <input name="other_h3" type="text" id="other_h3"  value="{OTHER_H3}" />
+            <textarea name="other_d3" id="other_d3" rows="5"  style="height:200px;">{OTHER_D3}</textarea>
+          </div>
+      </fieldset>
+    </div>
+    <footer>
+      <input name="Button" type="button"  class="btn btn-default" value=" Tutup " onclick="window.close();" />
+      <input name="submit" type="submit"  class="btn btn-primary" value="submit" />&nbsp;&nbsp;
+    </footer>
+  </form>
+</div>
+<!-- <form name="frm" action="?mod=mcu1&cmd=act_mcu_patient_other" method="post">
+<input name="mpaid" type="hidden" value="{VMPAID}">
+<table width="100%"    >
+  <tr>
+    <td width="30%" height="120"><input name="ekg_h" type="text" id="ekg_h"  value="{EKG_H}" /></td>
+    <td width="1%">:</td>
+    <td>
+	<textarea name="data_ekg" id="data_ekg" rows="5"  style="height:200px; width:90%">{EKG}</textarea>
+</td>
+  </tr>
+  <tr>
+    <td height="120"><input name="treadmill_h" type="text" id="treadmill_h"  value="{TREAD_H}" /></td>
+    <td>:</td>
+    <td><textarea name="treadmill_test" id="treadmill_test"  rows="5" style="height:200px; width:90%">{TREAD}</textarea></td>
+  </tr>
+  <tr>
+    <td height="120"><input name="other_h" type="text" id="other_h"  value="{OTHER_H}" /></td>
+    <td>:</td>
+    <td><textarea name="other_d" id="other_d" rows="5"  style="height:200px; width:90%">{OTHER_D}</textarea></td>
+  </tr>
+  <tr>
+    <td height="120"><input name="other_h2" type="text" id="other_h2"  value="{OTHER_H2}" /></td>
+    <td>:</td>
+    <td><textarea name="other_d2" id="other_d2" rows="5"  style="height:200px; width:90%">{OTHER_D2}</textarea></td>
+  </tr>
+  <tr>
+    <td height="120"><input name="other_h3" type="text" id="other_h3"  value="{OTHER_H3}" /></td>
+    <td>:</td>
+    <td><textarea name="other_d3" id="other_d3" rows="5"  style="height:200px; width:90%">{OTHER_D3}</textarea></td>
+  </tr>
+</table>
+<br>
+<center><input name="submit" type="submit"  value="submit" />&nbsp;&nbsp;<input name="Button" type="button"  value=" Close " onclick="window.close();" />
+</center>
+</form> -->
+<!--end mcu_other -->

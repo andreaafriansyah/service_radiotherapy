@@ -1,0 +1,57 @@
+<!-- start upload_form_subnormal.html -->
+<script language="JavaScript">
+var count = 0;
+function plwait()
+{
+	if(MWJ_findObj('file').value == '')
+	{
+		alert('File upload masih kosong');
+		return false;
+	}
+	obj1 = document.getElementById('frm');
+	obj2 = document.getElementById('msg');
+
+	obj1.style.visibility = "hidden";
+	obj1.style.display = "none";
+	obj2.style.visibility = "";
+	obj2.style.display = "";
+	
+	updating(obj2); // disini terjadi sebuah looping
+	obj1.submit();
+}
+function updating(obj2)
+{
+	count++;
+	obj2.innerHTML = obj2.innerHTML + ".";
+	if(count < 60)
+	{
+		setTimeout("updating(obj2);", 200);
+	}
+}
+
+function reset_val()
+{
+	MWJ_findObj('file').value = '';
+}
+</script>
+<div class="general-container">
+	<form name="frm" id="frm" method="post" action="?mod=upload_labnormal&cmd=act_upload&{SID}" enctype="multipart/form-data" class="forms">
+		<header>{Upload_File_untuk_Nilai_Normal}</header>
+		<div class="padding-10 form-bg">
+			<fieldset>
+				<div>
+					<label>{File}</label>
+					<input name="file" type="file">
+					<small>(*.CSV)</small>
+				</div>
+			</fieldset>
+		</div>
+		<footer>
+			<input class="btn btn-default" type="button" name="Reset" value="Reset" onclick="reset_val();">
+			<input class="btn btn-primary" type="button" name="Button" value="{Simpan}" onClick="plwait();"> 
+		</footer>
+	</form>
+</div>
+
+<div id="msg" class="messages warning" style="display:none;"><span>PERHATIAN :</span>Harap ditunggu</div>
+<!-- end upload_form_subnormal.html -->

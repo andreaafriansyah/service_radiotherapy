@@ -1,0 +1,158 @@
+<!-- START: laporan_belum_tutup_kunjugan.html -->
+
+<script type="text/javascript">
+	function viewTagihan (regpid) {
+		NewWindow('?mod=report_unbill_noheader&cmd=detail_user_input&regpid='+regpid+'&{SID}', 'detail_tagihan', 1024, 768, 'yes');
+		return false;
+	}
+
+	function closeKunjugan (tipe, pid, regpid) {
+		if (tipe == 1)
+			window.location.replace('?mod=view_bill_controller&pid='+pid+'&regpid='+regpid+'&{SID}');
+		else
+			NewWindow('?mod=kasir_nh&cmd=discharged_patient_kasir&pid='+pid+'&regpid='+regpid+'&{SID}', 'tutup_kunjugan', 700, 450, 'yes');
+
+		return false;
+	}
+
+	function printXLS (type) {
+		$link = "cetak.php?mod=kasir_nh&cmd=laporan_belum_tutup_kunjugan";
+		$link += "&tipe_laporan="+frm.tipe_laporan.value;
+		$link += "&tgl="+frm.tgl.value;
+		$link += "&did="+frm.did.value;
+		$link += "&norm="+frm.norm.value;
+		$link += "&nama_pasien="+frm.nama_pasien.value;
+		$link += "&ifirm_id="+frm.ifirm_id.value;
+		$link += "&lihat=yes";
+
+		if (type == 1) {
+			$link += "&is_excel=yes";
+			window.location.replace($link);
+		} else {
+			$link += "&is_print=yes";
+			popFullScreen($link);
+		};
+	}
+
+	function cek_all (o) {
+		if (o.checked) new_cek = true;
+		else new_cek = false;
+
+		for (i = 1; i <= '{VJML}'; i++) {
+			obj = document.getElementById('cek_regpid['+i+']');
+			obj.checked = new_cek;
+		}
+	}
+
+	function doCloseAll () {
+		var arrayregpid = [];
+		$('.cek_regpid:checked').each(function() {
+			arrayregpid.push($(this).val());
+		});
+
+		NewWindow('?mod=kasir_nh&cmd=discharged_patient_kasir&act=yes&status=all&arrayregpid='+arrayregpid+'&{SID}', 'tutup_kunjugan', 700, 450, 'yes');
+	}
+</script>
+<div class="general-container">
+
+	<form name="frm" id="frm" method="POST" action="?mod=kasir_controller&cmd=laporan_belum_tutup_kunjugan&{SID}" class="forms">
+		<header>{TITLE}</header>
+		<div class="padding-10 form-bg">
+			<fieldset class="fth">
+				<div>
+					<label>{TIPE}</label>
+					<span>
+						<input type="radio" name="tipe_laporan" id="tipe_laporan1" value="1" {CHKTAG} /> {TAG}
+						<input type="radio" name="tipe_laporan" id="tipe_laporan2" value="2" {CHKNOTAG} /> {NO_TAG}
+					</span>
+				</div>
+			</fieldset>
+			<fieldset class="fot">
+				<div>
+					<label class="float-fix">{TGL}</label>
+					<input class="float" style="width: 80%" type="text" name="tgl" id="tgl" value="{VTGL}" readonly="" />
+					<span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl', 'dd-mm-y')"></span>
+				</div>
+			</fieldset>
+			<fieldset class="fot">
+				<div>
+					<label>{RM}</label>
+					<input type="text" name="norm" id="norm" value="{VRM}"/>
+				</div>
+			</fieldset>
+			<fieldset class="thd">
+				<div>
+					<label>{NAMA}</label>
+					<input type="text" name="nama_pasien" id="nama_pasien" value="{VNAMA_PASIEN}" />
+				</div>
+			</fieldset>
+			<fieldset class="hlf">
+				<div>
+					<label>{FIRM}</label>
+					{CBFIRM}
+				</div>
+			</fieldset>
+			<fieldset class="hlf">
+				<div>
+					<label>{DID}</label>
+					{CBDID}
+				</div>
+			</fieldset>
+		</div>
+		<footer>
+			<input class="btn btn-default" type="button" name="print" id="print" value="cetak" onclick="printXLS()" /> 
+			<input class="btn btn-default" type="button" name="xls" id="xls" value="simpan Ke Excel" onclick="printXLS(1)" />
+			<input class="btn btn-primary" type="submit" name="lihat" id="lihat" value="LIHAT" /> &nbsp;
+		</footer>
+	</form>
+
+
+	<table width="100%" class="typ1 strp">
+		<thead>
+			<tr>
+				<th width="5%">No</th>
+				<th width="5%">{RM}</th>
+				<th width="5%">{REG}</th>
+				<th width="10%">{REG_DATE}</th>
+				<th width="10%">{NAMA}</th>
+				<th width="10%">{FIRM}</th>
+				<th width="10%">{DID}</th>
+				<th width="10%">Dokter</th>
+				<th width="10%">{TAGIHAN}</th>
+				<th width="5%"><input type="checkbox" name="chkall" id="chkall" onchange="cek_all(this);" style="display: {VDISP};" /></th>
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr>
+				<td align="center">{VNO}</td>
+				<td align="center">{VRM}</td>
+				<td align="center">{VREG}</td>
+				<td align="center">{VREG_DATE}</td>
+				<td>{VNAMA}</td>
+				<td>{VFIRM}</td>
+				<td>{VDID}</td>
+				<td>{VDOC}</td>
+				<td align="right">{VTAGIHAN}</td>
+				<td align="center">
+				<a href="#" onclick="closeKunjugan('{VTIPE}', '{VPID}', '{VREGPID}');" title="Tutup Kunjungan"><img src="images/icon/rp.gif"></a>&nbsp;
+				<a href="#" onclick="viewTagihan('{VREGPID}');" title="Lihat Detail Tagihan"><img src="images/data_medis.gif"></a>
+				<input type="checkbox" name="cek_regpid[]" id="cek_regpid[{VNO}]" class="cek_regpid" value="{VREGPID}" style="display: {VDISP};" />
+				</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+		<tfoot>
+			<tr>
+				<td colspan="8" align="right"><b>{TOTAL}</b></td>
+				<td align="right"><b>{VTOTAL}</b></td>
+				<td align="center">
+				<input class="btn btn-default" type="button" name="close_reg" id="close_reg" value="Tutup Kunjungan" onclick="doCloseAll();" style="display: {VDISP};" />
+			</td>
+		</tr>
+		</tfoot>
+	</table>
+
+</div>
+
+<!-- END: laporan_belum_tutup_kunjugan.html -->

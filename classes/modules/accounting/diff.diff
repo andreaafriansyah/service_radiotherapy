@@ -1,0 +1,325 @@
+--- ../../citramas/classes/modules/accounting/accounting.inc.php	2007-09-17 22:33:59.000000000 +0700
++++ classes/modules/accounting/accounting.inc.php	2007-09-15 20:39:39.000000000 +0700
+@@ -94,7 +94,7 @@
+     );
+     $submenus[1] = array(
+       $base->getLang('G/L') => '?mod=accounting&cmd=list_manual_journal&' . MYSID,
+-      //$base->getLang('Posting') => '?mod=accounting&cmd=search_to_post&' . MYSID,
++      $base->getLang('Posting') => '?mod=accounting&cmd=search_to_post&' . MYSID,
+       $base->getLang('List Transaksi') => '?mod=accounting&cmd=account_inquiries&' . MYSID,
+       //$base->getLang('Cash Receipt') => '?mod=autogen&realmod=accounting_task&cmd=list&tblname=acc_cash_receipt&' . MYSID,
+       $base->getLang('Upload Excel File') => '?mod=excelupload&cmd=upload&' . MYSID,
+@@ -2194,16 +2194,8 @@
+         $rs->fields['debet_curr'] = $rs->fields['credit_curr'];
+         $rs->fields['credit_curr'] = 0;
+       }
+-
+-      $joid = $rs->fields['joid'] == '' ? 'NULL' : $rs->fields['joid'];
+-      $reff_id = $rs->fields['reff_id'] == '' ? 'NULL' : $rs->fields['reff_id'];
+-      $dccid = $rs->fields['dccid'] == '' ? 'NULL' : $rs->fields['dccid'];
+-      $subid = $rs->fields['subid'] == '' ? 'NULL' : $rs->fields['subid'];
+-      $curr_rate = $rs->fields['curr_rate'] == '' ? 'NULL' : $rs->fields['curr_rate'];
+-      $cc_rdid = $rs->fields['cc_rdid'] == '' ? 'NULL' : $rs->fields['cc_rdid'];
+-
+-      $sqli[] = "INSERT INTO gl_transdetail (gltid,create_id,modify_id,debet,credit,coaid,detailnote,debet_curr,credit_curr,joid,reff_id,dccid,subid,curr_rate,cc_rdid) 
+-      VALUES (CURRVAL('gl_trans_gltid_seq'),{$rs->fields['create_id']},{$rs->fields['create_id']},{$rs->fields['debet']},{$rs->fields['credit']},{$rs->fields['coaid']},'{$rs->fields['detailnote']}',{$rs->fields['debet_curr']},{$rs->fields['credit_curr']},$joid,$reff_id,$dccid,$subid,$curr_rate,$cc_rdid);";
++      $sqli[] = "INSERT INTO gl_transdetail (gltid,create_id,modify_id,debet,credit,coaid,detailnote,debet_curr,credit_curr) 
++      VALUES (CURRVAL('gl_trans_gltid_seq'),{$rs->fields['create_id']},{$rs->fields['create_id']},{$rs->fields['debet']},{$rs->fields['credit']},{$rs->fields['coaid']},'{$rs->fields['detailnote']}',{$rs->fields['debet_curr']},{$rs->fields['credit_curr']});";
+       
+       $rs->moveNext();
+     }
+@@ -3875,7 +3867,7 @@
+ 
+   }/*}}}*/
+ 
+-  function sub_manual_journal ($base,$nonAdmin=false)/*{{{*/
++  function sub_manual_journal($base,$nonAdmin=false)/*{{{*/
+   {
+     $tpl = $base->_get_tpl('edit_journal.html');
+     $tpl->defineDynamicBlock(array('row','approval'));
+@@ -3938,9 +3930,9 @@
+     $val['ACC'] = $rscc->getMenu2('dccid',$val['dccid'],true,0,true);
+     
+     //caw
+-    $sql = "SELECT cawname,cawid FROM cost_allocation_wip ORDER BY cawname";
+-    $rst = $base->dbquery($sql);
+-    $val['ACAW'] = $rst->getMenu2('cawid',$val['cawid'],true,0,true);
++    //$sql = "SELECT cawname,cawid FROM cost_allocation_wip ORDER BY cawname";
++    //$rst = $base->dbquery($sql);
++    //$val['ACAW'] = $rst->getMenu2('cawid',$val['cawid'],true,0,true);
+ 
+     //bila save
+     loadclass('dateparse');
+@@ -3948,8 +3940,8 @@
+     $trans_date = dateparse::iddate2isodate($val['trans_date']);
+     $tmpval = $val['cawid'] == 0 ? 'NULL' : $val['cawid'];
+     //cari glstatus
+-    $sql = "SELECT setup_value FROM global_setup WHERE setup_name='amount_must_approved' AND setup_group='accounting'";
+-    $min_amount = floatval($base->dbGetOne($sql));
++    //$sql = "SELECT setup_value FROM global_setup WHERE setup_name='amount_must_approved' AND setup_group='accounting'";
++    //$min_amount = floatval($base->dbGetOne($sql));
+     $sqlinput_trans = "INSERT INTO gl_trans (gttid,create_id,modify_id,glstatus,trans_date,description,cawid,gcid,curr_rate) 
+       VALUES (1,".$this->S['userdata']->pid.",".$this->S['userdata']->pid.",4,'$trans_date','{$val['DESC']}',{$tmpval},{$val['gcid']},$curr_rate)";
+     
+@@ -4130,12 +4122,14 @@
+       }
+       else
+       {
++        /*
+         //check apakah perlu ada approval
+         if ($totdeb >= $min_amount)
+         {
+           $sqltmp = str_replace("VALUES (1,".$this->S['userdata']->pid.",".$this->S['userdata']->pid.",4,","VALUES (1,".$this->S['userdata']->pid.",".$this->S['userdata']->pid.",2,",$sqlinput[0]);
+           $sqlinput[0] = $sqltmp;
+         }
++        */
+         
+         // add by UQ 4 autoposted GL
+         $sqqq     = "select a.setup_value from global_setup a
+@@ -4172,7 +4166,7 @@
+ 
+     
+     $tpl->Assign(array(
+-      'OPS'     =>  "Tambah",
++      'OPS'     =>  "Add",
+       'CMD'     =>  ($nonAdmin?"manual_journal_nonadmin":"manual_journal"),
+       'SID'     =>  MYSID,
+       'MAP'     =>  $jsmap,
+@@ -4645,7 +4639,6 @@
+ 
+   function sub_overview_pl ($base)/*{{{*/
+   {
+-    //$base->db->debug = true;
+     set_time_limit(0);
+     $tpl = $base->_get_tpl('one_var.html');
+     loadClass('list_pager');
+@@ -4674,9 +4667,6 @@
+       if ($rs->EOF) $coacode2 = $coacode;
+       else $coacode2 = $rs->fields['coacode'];
+       
+-      $addwhere = "  AND a.is_posted='t'";
+-      $addwhere2 = "  AND is_posted='t'";
+-
+       $sql = "SELECT a.trans_date,a.gltid,b.debet,b.credit,b.detailnote,
+               f.typename,
+               e.coaid,e.coaname,e.coacode,c.jocode,d.dcccode,dccname,
+@@ -4690,10 +4680,9 @@
+               WHERE DATE(a.trans_date) BETWEEN DATE('$startdate') AND  DATE('$enddate')
+               AND coacode BETWEEN '$coacode' AND '$coacode2'
+               AND e.allow_post='t' AND e.period_reset='t'
+-              $addwhere 
+               ORDER BY DATE(trans_date),gltid
+               ";
+-//echo $sql;
++echo $sql;
+       $rs = $base->dbquery($sql);
+ 
+       $totd = $totc = 0;
+@@ -4823,21 +4812,18 @@
+       if ($rs->EOF) $coacode2 = $coacode;
+       else $coacode2 = $rs->fields['coacode'];
+ 
+-      $addwhere = "  AND a.is_posted='t'";
+-      $addwhere2 = "  AND is_posted='t'";
+ 
+       $sql_header = "SELECT e.coaid,e.coacode,e.default_debet
+               FROM gl_trans a 
+               JOIN gl_transdetail b ON (a.gltid=b.gltid)
+               JOIN gl_coa e ON (b.coaid=e.coaid)
+-              --JOIN gl_transtype f ON (a.gttid=f.gttid)
+-              --LEFT JOIN v_list_jo c ON (b.joid=c.joid)
+-              --LEFT JOIN dept_cost_center d ON (b.dccid=d.dccid)
++              JOIN gl_transtype f ON (a.gttid=f.gttid)
++              LEFT JOIN v_list_jo c ON (b.joid=c.joid)
++              LEFT JOIN dept_cost_center d ON (b.dccid=d.dccid)
+               WHERE DATE(a.trans_date) < DATE('$enddate')
+               AND coacode BETWEEN '$coacode' AND '$coacode2'
+               AND e.allow_post='t' AND e.period_reset='f' AND e.is_valid='t'
+               AND b.detailnote LIKE '%$description%'
+-              $addwhere
+               GROUP BY e.coacode,e.coaid,e.default_debet
+               ORDER BY e.coacode
+               ";
+@@ -4865,7 +4851,6 @@
+               AND e.coaid={$rs->fields['coaid']}
+               AND e.allow_post='t' AND e.period_reset='f' AND e.is_valid='t'
+               AND b.detailnote LIKE '%$description%'
+-              $addwhere
+               GROUP BY e.coacode,e.coaid
+               ";
+         $rst = $base->dbquery($sql_begin);
+@@ -4924,7 +4909,6 @@
+         $sql_detail = "SELECT * FROM v_overview_bs 
+           WHERE coaid={$rs->fields['coaid']} AND DATE(trans_date) BETWEEN '$startdate' AND '$enddate'
+               AND detailnote LIKE '%$description%'
+-              $addwhere2
+           ";
+         $rst = $base->dbquery($sql_detail);
+         $totd = $totc = $totv = $dval = 0;
+@@ -5962,13 +5946,6 @@
+       $tpl->assign('TIPE','Piutang Karyawan');
+       $tpl->defineDynamicBlock(array('row'));
+ 
+-      $pid = $this->get_var('pid');
+-      $addwhere = "";
+-      if ($pid != '')
+-      {
+-        $addwhere = " AND b.reff_id=$pid";
+-      }
+-
+       /*
+       //cari coacode
+       $sql = "SELECT coacode FROM gl_coa WHERE coaid IN (".intval($coaid).",".intval($coaid2).") ORDER BY coacode";
+@@ -5990,7 +5967,6 @@
+               WHERE DATE(a.trans_date) < DATE('$enddate')
+               AND e.default_account='MY_PIUTANG_KARYAWAN'
+               AND e.allow_post='t' AND e.period_reset='f' AND e.is_valid='t'
+-              $addwhere
+               --GROUP BY e.coacode,e.coaid,e.default_debet,b.reff_id
+               GROUP BY e.coaid,e.coacode,e.default_debet,b.reff_id,g.code,g.name_real
+               ORDER BY e.coacode,b.reff_id
+@@ -6018,7 +5994,7 @@
+         {
+           $sqlref = 'b.reff_id='.$reff_id;;
+         }
+-
++        /*
+         $sql_begin = "SELECT SUM(credit) AS credit,SUM(debet) AS debet
+           ,g.code,g.name_real
+               FROM gl_trans a 
+@@ -6032,7 +6008,8 @@
+               GROUP BY e.coaid,b.reff_id,g.code,g.name_real
+               ";
+               $rst = $base->dbquery($sql_begin);
+-        //$rst = $rs;
++         */
++        $rst = $rs;
+ 
+         /*
+         if ($rs->fields['default_debet']=='t')
+@@ -6207,18 +6184,9 @@
+     //search form
+     $tpls = $base->_get_tpl('search_by_date_xls.html');
+     $tpls->defineDynamicBlock(array('addtr','addh'));
+-    //$tpls->assign('addtr','');
++    $tpls->assign('addtr','');
+     $tpls->assignDynamic('addh',array('ADDHIDDEN'=>'<input type="hidden" name="__submenu" value="'.$this->get_var('__submenu').'">'));
+     $tpls->parseConcatDynamic('addh');
+-
+-    $sql_pegawai = "SELECT UPPER(name_real)||' . '||code,pid FROM person ORDER BY UPPER(name_real)";
+-    $rs = $base->dbquery($sql_pegawai);
+-    $trad = "<tr><td>Nama Pegawai : </td><td colspan=3>". $rs->getMenu2('pid',$this->get_var('pid'),true) .
+-      "</td></tr>";
+-    $tpls->assignDynamic('addtr',array('VADDTR'=>$trad));
+-    $tpls->parseConcatDynamic('addtr');
+-
+-
+     /*
+     $trad = "<tr><td>C.O.A : </td><td colspan=3>Dari ".
+       $this->get_htmlselect_coaid($base,'coaid',$this->get_var('coaid'),true,'',' AND allow_post=\'t\' AND is_valid=\'t\' AND period_reset=\'f\'').
+@@ -6253,7 +6221,7 @@
+         $mode = 'html';
+         //$tpl->assign('ONE',"<script language=\"javascript\">NewWindow('?mod=accounting_noheader&cmd=overview_pl&real=y&coaid=$coaid&coaid2=$coaid2&startdate=$startdate&enddate=$enddate&mode=$mode&".MYSID."');</script>");
+       }
+-      $tpl->assign('ONE',"<script language=\"javascript\">NewWindow('?mod=accounting_noheader&cmd=overview_pk&real=y&coaid=$coaid&coaid2=$coaid2&startdate=$startdate&enddate=$enddate&mode=$mode&pid=".$this->get_var('pid')."&".MYSID."','print_overview_pk',800,600,'yes');</script>");
++      $tpl->assign('ONE',"<script language=\"javascript\">NewWindow('?mod=accounting_noheader&cmd=overview_pk&real=y&coaid=$coaid&coaid2=$coaid2&startdate=$startdate&enddate=$enddate&mode=$mode&".MYSID."','print_overview_pk',800,600,'yes');</script>");
+       $tpl->parseConcat();
+     }
+ 
+@@ -6271,9 +6239,6 @@
+     $coaid = $this->get_var('coaid');
+     $coaid2 = $this->get_var('coaid2',$coaid);
+ 
+-      $addwhere = "  AND a.is_posted='t'";
+-      $addwhere2 = "  AND is_posted='t'";
+-
+         //$base->db->debug = true;
+     if (($this->get_var('real') != ''))
+     {
+@@ -6304,13 +6269,12 @@
+               JOIN gl_coa e ON (b.coaid=e.coaid)
+               JOIN gl_transtype f ON (a.gttid=f.gttid)
+               LEFT JOIN company k ON (b.reff_id=k.coid AND k.is_bank='t')
+-              --LEFT JOIN v_list_jo c ON (b.joid=c.joid)
++              LEFT JOIN v_list_jo c ON (b.joid=c.joid)
+               --LEFT JOIN dept_cost_center d ON (b.dccid=d.dccid)
+               WHERE DATE(a.trans_date) < DATE('$startdate')
+               AND b.coaid IN (SELECT z.coaid FROM gl_coa z WHERE z.default_account='B_ASSET_ACCT')
+               --AND coacode BETWEEN '$coacode' AND '$coacode2'
+               AND e.allow_post='t' AND e.is_valid='t'
+-              $addwhere
+               GROUP BY e.coacode,e.coaid,e.default_debet,b.reff_id
+               ORDER BY e.coacode,b.reff_id
+               ";
+@@ -6340,7 +6304,6 @@
+               AND e.coaid={$rs->fields['coaid']} 
+               --AND b.reff_id={$reff_id}
+               AND e.allow_post='t' AND e.period_reset='f' AND e.is_valid='t'
+-              $addwhere
+               GROUP BY e.coacode,e.coaid,b.reff_id
+               ";
+         $rst = $base->dbquery($sql_begin);
+@@ -6395,7 +6358,6 @@
+               AND b.coaid={$rs->fields['coaid']}
+               --AND b.reff_id=".intval($rs->fields['reff_id'])."
+               AND e.allow_post='t' AND e.period_reset='f' AND e.is_valid='t'
+-              $addwhere
+               ORDER BY b.reff_id,DATE(trans_date),gltid
+               ";
+         $rst = $base->dbquery($sql_detail);
+@@ -6559,13 +6521,6 @@
+       $tpl->defineDynamicBlock(array('row'));
+       $tpl->assign('TIPE','Uang Muka Karyawan');
+ 
+-      $pid = $this->get_var('pid');
+-      $addwhere = "";
+-      if ($pid != '')
+-      {
+-        $addwhere = " AND b.reff_id=$pid";
+-      }
+-
+       $sql_header = "SELECT e.coaid,e.coacode,e.default_debet,b.reff_id
+               FROM gl_trans a 
+               JOIN gl_transdetail b ON (a.gltid=b.gltid)
+@@ -6574,7 +6529,6 @@
+               WHERE DATE(a.trans_date) <= DATE('$enddate')
+               AND e.default_account='MY_UM_KARYAWAN'
+               AND e.allow_post='t' AND e.period_reset='f' AND e.is_valid='t'
+-              $addwhere
+               GROUP BY e.coacode,e.coaid,e.default_debet,b.reff_id
+               ORDER BY e.coacode,b.reff_id
+               ";
+@@ -6788,17 +6742,18 @@
+     //search form
+     $tpls = $base->_get_tpl('search_by_date_xls.html');
+     $tpls->defineDynamicBlock(array('addtr','addh'));
+-    //$tpls->assign('addtr','');
++    $tpls->assign('addtr','');
+     $tpls->assignDynamic('addh',array('ADDHIDDEN'=>'<input type="hidden" name="__submenu" value="'.$this->get_var('__submenu').'">'));
+     $tpls->parseConcatDynamic('addh');
+-    ///*
+-    $sql_pegawai = "SELECT UPPER(name_real)||' . '||code,pid FROM person ORDER BY UPPER(name_real)";
+-    $rs = $base->dbquery($sql_pegawai);
+-    $trad = "<tr><td>Nama Pegawai : </td><td colspan=3>". $rs->getMenu2('pid',$this->get_var('pid'),true) .
++    /*
++    $trad = "<tr><td>C.O.A : </td><td colspan=3>Dari ".
++      $this->get_htmlselect_coaid($base,'coaid',$this->get_var('coaid'),true,'',' AND allow_post=\'t\' AND is_valid=\'t\' AND period_reset=\'f\'').
++      " Hingga ".
++      $this->get_htmlselect_coaid($base,'coaid2',$this->get_var('coaid2'),true,'',' AND allow_post=\'t\' AND is_valid=\'t\' AND period_reset=\'f\'').
+       "</td></tr>";
+     $tpls->assignDynamic('addtr',array('VADDTR'=>$trad));
+     $tpls->parseConcatDynamic('addtr');
+-    //*/
++     */
+     $tpls->assign(array(
+       'VSTGL'    => $this->get_var('startdate',date('d-m-Y')),
+       'VETGL'    => $this->get_var('enddate',date('d-m-Y')),
+@@ -6822,7 +6777,7 @@
+       {
+         $mode = 'html';
+       }
+-      $tpl->assign('ONE',"<script language=\"javascript\">NewWindow('?mod=accounting_noheader&cmd=overview_umk&real=y&coaid=$coaid&coaid2=$coaid2&startdate=$startdate&enddate=$enddate&mode=$mode&pid=".$this->get_var('pid')."&".MYSID."','print_overview_umk',800,600,'yes');</script>");
++      $tpl->assign('ONE',"<script language=\"javascript\">NewWindow('?mod=accounting_noheader&cmd=overview_umk&real=y&coaid=$coaid&coaid2=$coaid2&startdate=$startdate&enddate=$enddate&mode=$mode&".MYSID."','print_overview_umk',800,600,'yes');</script>");
+       $tpl->parseConcat();
+     }
+ 

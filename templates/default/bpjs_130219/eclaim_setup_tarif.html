@@ -1,0 +1,39 @@
+<div class="general-container">
+    <form class="forms">
+        <header>Setup Jenis Tarif</header>
+        <div class="messages info">
+            <span>Nb :</span> 
+            Untuk Bridging dengan Eklaim, Jaminan Harus sama dengan yang ada di E-Klaim (Payplan ID / payor_id,payor_code) <strong>( Setup->Jaminan-> add/edit)</strong>
+    </div>
+    <table width="100%" class="typ1 strp">
+    <thead>
+      <tr>
+        <th>No</th>
+        <th>Kode Tarif</th>
+        <th>Nama Tarif</th>
+        <th>Status</th>
+        <th>Fungsi</th>
+        </tr>
+    </thead>
+    <tbody>
+    		<!-- BEGIN DYNAMIC BLOCK: row -->
+      <tr>
+        <td>{VNO}</td>
+        <td>{KODE}</td>
+        <td>{NAMA}</td>
+        <td>{STATUS}</td>
+        <td>&nbsp;
+        <a href="?mod=verifikasi_bpjs_new&cmd=add_edit_tarif&jtecid={JTECID}">
+          <img src="images/edit.gif"  height="17px" style="cursor:pointer;" />
+          </a>
+        </td>
+        </tr>
+    		<!-- END DYNAMIC BLOCK: row -->
+    </tbody>
+    </table>
+    <footer>
+        <input class="btn btn-primary" type="button" value="Tambah Jenis Tarif" onclick="window.location.replace('index.php?mod=verifikasi_bpjs_new&cmd=add_edit_tarif&epid=')" />
+    </footer>
+
+    </form>
+</div>

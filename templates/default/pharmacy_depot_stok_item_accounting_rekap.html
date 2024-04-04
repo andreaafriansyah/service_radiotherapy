@@ -1,0 +1,276 @@
+<!-- start pharmacy_depot_stok_item_accounting.html --> 
+<div class="general-container">
+
+    <!-- BEGIN DYNAMIC BLOCK: xlshide -->
+    <form id="frm" name="frm" action="" method="GET" class="forms">
+        <input type="hidden" name="mod" value="{VMOD}" />
+        <input type="hidden" name="from" value="{VFROM}" />
+        <input type="hidden" name="cmd" value="list_stok_rekap" />
+        <input type="hidden" name="mode" value="{MODE}" />
+        <input type="hidden" name="is_excel" value="" />
+        <input type="hidden" name="tampil" />
+        <header>{LIST}</header>
+
+        <div class="padding-10 form-bg">
+
+            <fieldset class="thd">
+                <div>
+                    <label class="float-fix">{Tgl Trans}</label>
+                    <input class="float" style="width: 22%;" type="text" name="tgl_trans" id="tgl_trans" size="20" maxlength="10" readonly="readonly" value="{tgl_trans}" />
+                    <span class="float fas fa-calendar-alt append" style="margin-right: 5px;" onclick="return showCalendar('tgl_trans', 'dd-mm-y')"></span>
+                    <span class="float prepend text" style="padding: 3px 5px 4px 5px;"><input type="checkbox" id="jam" value="1" name="jam" {VCHECKEDJAM}/> Filter Jam</span> 
+                    <select name="h" id="h" class="float" style="width: 14%;">
+                        {HOURS}
+                    </select>
+                    <select name="i" id="i" class="float" style="width: 14%;">
+                        {MINUTES}
+                    </select>
+                    <select name="i2" id="i2" class="float" style="width: 14%;">
+                        {SECOND}
+                    </select>
+                </div>
+            </fieldset>
+            <fieldset class="thd">
+                <div>
+                    <label>{Coa Inven}</label>
+                    {CBCOAID}
+                </div>
+            </fieldset>
+            <fieldset class="thd">
+                <div>
+                    <label>{GUDANG}</label>
+                    {SGUDANG}
+                </div>
+            </fieldset>
+
+            <fieldset class="fixed"></fieldset>
+            <fieldset class="thd" style="display: none">
+                <div>
+                    <label>{Golongan}</label>
+                    {KEL_BRG}
+                </div>
+            </fieldset>
+            
+            <fieldset class="hlf">
+                <div>
+                    <label>Kategori Barang</label>
+                    {CB_KATBRG}
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label>Status</label>
+                    {CMBSTATUSBARANG}
+                </div>
+            </fieldset>
+            <fieldset class="fixed"></fieldset>
+            <fieldset class="thd" style="display: none">
+                <div>
+                    <label>{Kode Barang}</label>
+                    <input type="text" value="{VKODE_BRG}" id="kode_brg" name="kode_brg" size="40" />
+                </div>
+            </fieldset>
+            <fieldset class="thd" style="display: none">
+                <div>
+                    <label>{Nama Barang}</label>
+                    <input type="text" value="{VNAMA_BRG}" id="nama_brg" name="nama_brg" size="43" />
+                </div>
+            </fieldset>
+            <fieldset class="thd" style="display: none">
+                <div>
+                    <label>{Material Group}</label>
+                    {CB_MATERIAL}
+                </div>
+            </fieldset>
+            <fieldset class="fixed"></fieldset>
+            <fieldset class="fot" style="display: none">
+                                        <div>
+                                                <label>Is Generik</label>
+                                                <select name="paten_generik" id="paten_generik">
+                            <option value="0" {CHKGENERIK0}></option>
+                                                        <option value="1" {CHKGENERIK1}>Generik</option>
+                                                        <option value="2" {CHKGENERIK2}>Generik Bermerk</option>
+                                                        <option value="3" {CHKGENERIK3}>Original atau Paten</option>
+                                                        <option value="4" {CHKGENERIK4}>Tidak Didefinisikan</option>
+                                                </select>
+                                        </div>
+                                </fieldset>
+            <fieldset class="fot" style="display: none">
+                <div>
+                    <label>{GOL2}</label>
+                    {CB_GOL2}
+                </div>
+            </fieldset>
+            <fieldset class="thd">
+                <div>
+                    <label>Tampilkan Total Amount</label>
+                    {SUBT}
+                </div>
+            </fieldset>
+            <!-- <fieldset class="thd">
+                <div>
+                    <label>PNA</label>
+                    <span><input type="checkbox" id="pna" value="1" name="pna" {VCHECKEDPNA}/> Ya</span>
+                </div>
+            </fieldset> -->
+            <fieldset class="thd">
+                <div>
+                    <label>Tampilkan Nilai WACC dan Amount</label>
+                    {VWACC} 
+                    <div style="display:none;">
+                        <select name="is_asset">
+                            <option value='f'>Non Asset</option>
+                            <option value='t'>Asset</option>
+                        </select>
+                    </div>
+                </div>
+            </fieldset>
+            <fieldset class="thd">
+                <div>
+                    <label>Gunakan data H-1</label>
+                    {SUBT2}
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <div class="left">
+                <input type="button" name="Button" value="Simpan ke excel" class="btn btn-default"onClick="frm.mod.value='accounting_report_pharmacy_nh';frm.is_excel.value=1;frm.tampil.value='yes';frm.submit();">
+            </div>
+            <input class="btn btn-primary" type="submit"  value="{View}" onclick="frm.is_excel.value='';frm.tampil.value='yes'"/>
+            <input type="button" name="jurnal_balik" id="jurnal_balik" onclick="NewWindow('?mod=pharmacy_depot_nh&cmd=jurnal_balik_persediaan&nilai={T_VAMOUNT_ORI}','jurnal_bal','1500','1500','true')" value="Buat Jurnal Balik"  class="btn btn-success">
+        </footer> 
+    </form>
+
+    <!-- END DYNAMIC BLOCK: xlshide -->
+
+    <table width="100%" class="typ1 strp">
+      <thead align="center" class="multi-header"> 
+        <tr>
+						<th width="8%" rowspan="2">GUDANG</th>
+            <th width="8%" rowspan="2">{KODE}</th>
+            <th rowspan="2">{NM_ITEM}</th>
+            <th width="8%" rowspan="2">{UNIT}</th>
+            <th rowspan="2">{Golongan}</th>
+            <th rowspan="2">{Material Group}</th>
+            <th rowspan="2">{Komoditi}</th>
+            <th width="8%" rowspan="2">WACC</th>
+            <th width="8%" rowspan="2">{AMOUNT}</th>
+            <th width="6%" rowspan="2">{STOK}</th>
+            <!--th width="6%" colspan="4">{STOK RUANGAN}</th-->
+            <th width="6%" rowspan="2">{EXP}</th>
+            <th width="6%" rowspan="2">{SISA STOK}</th>
+            <th width="5%" rowspan="2">{MIN}</th>
+            <th width="5%" rowspan="2">Aktif</th>
+            <th width="5%" rowspan="2">{ACTION}</th>
+        </tr>
+        <!--tr>
+            <th width="6%" >{STOK_1}</th>
+            <th width="6%" >{STOK_77}</th>
+            <th width="6%" >{STOK_78}</th>
+            <th width="6%" >{STOK_OTHER}</th>
+        </tr-->
+      </thead>
+
+    <tbody>
+      <!-- BEGIN DYNAMIC BLOCK: row -->
+        <tr style="{COLORPNA}"> 
+						<td>{VGUDANG}</td>
+            <td>{CODES}</td>
+            <td>{NAME}</td>
+            <td align="center">{UNIT}</td>
+            <td>{VGOL}</td>
+            <td>{VMATERIAL}</td>
+            <td>{VKOMODITI}</td>
+            <td align="right">{VAVG}</td>
+            <td align="right">{VAMOUNT}</td>
+            <td align="right">{VSTOK}</td>
+            <!--td align="right">{VSTOK_1}</td>
+            <td align="right">{VSTOK_77}</td>
+            <td align="right">{VSTOK_78}</td>
+            <td align="right">{VSTOK_OTHER}</td-->
+            <td align="right">{VEXPIRED}</td>
+            <td align="right">{VSISA}</td>
+            <td align="right">{MIN_UNIT}</td>
+            <td align="center">{VAKTIF}</td>
+            <td align="center">{DETAIL}</td>
+        </tr>
+      <!-- END DYNAMIC BLOCK: row -->
+      <tr style="display:{SH_TALL}"><td colspan="22"><hr /></td></tr>
+      <tr style="display:{SH_TALL}"><td colspan="7"><strong>Total All</strong></td>
+      	  <td align="right">&nbsp;<!--strong>{T_VAVG}</strong--></td>
+          <td align="right"><strong>{T_VAMOUNT}</strong><input type="hidden" name="totalnya" id="totalnya" value="{T_VAMOUNT_ORI}"></td>
+          <td align="right">&nbsp;<!--strong>{T_VSTOK}</strong--></td>
+          <td align="right">&nbsp;<!--strong>{T_VEXPIRED}</strong--></td>
+          <td align="right">&nbsp;<!--strong>{T_VSISA}</strong--></td>
+          <td colspan="12">&nbsp;</td>
+          </tr>
+    </tbody>
+    <tfoot>
+        <tr>
+            <td colspan="19" class="paging">{PREVNEXT}</td>
+        </tr>
+    </tfoot>
+    </table>
+
+</div>
+
+<script language="javascript">
+//if(typeof tableScroll == 'function'){tableScroll('mainTable');}
+
+
+$(document).ready(function() {
+    //$("#nama_brg").autocomplete("?mod=patient_outpatient_resep_noheader&cmd=searchLim&test=sasas", {
+	// $("#nama_brg").autocomplete("?mod=pencarian_obat&cmd=searchLimNew&test=sasas", {
+ //        minChars: 2,
+ //      width: 350,
+ //      mustMatch: true
+ //    });
+
+ // $('#wacc_show, #kode_gk, #tot_show').on('change',function(){
+
+ //    if(($('#wacc_show').val()=='t' || $('#tot_show').val()=='t') && $('#kode_gk').val() !='0')
+ //    {
+ //        $('#wacc_show').val('f');
+ //        $('#tot_show').val('f');
+ //        alert('Filter WAC & Nominal, Total Page hanya digunakan untuk Ruangan ALL gudang !');
+ //    }
+ // });
+});
+
+$("#nama_brg").result(function(event, data, formatted) {
+    if (data) {
+        var mykode_brg = data[1];    
+        //$.post('?mod=patient_outpatient_resep_noheader&cmd=getItem',{kode_brg:mykode_brg},
+		$.post('?mod=pencarian_obat&cmd=getItem',{kode_brg:mykode_brg},
+                    function(data) {
+                        var hasil = $.evalJSON(data);
+                        
+                        if(hasil[0].status=='1'){
+                            
+                        var kodeBrgList = MWJ_findObj('kode_brg');
+                        var mynama = MWJ_findObj('nama_brg');
+                        //var kodeBrgList = document.getElementsById('kode_brg');
+                        //kodeBrgList.value=hasil[1].kode_brg;
+                        kodeBrgList.value = mykode_brg;
+                        mynama.value = hasil[1].nama_brg;
+                    
+
+                        } else {
+                            alert('Obat yang dimaksud tidak tersedia di sistem !');
+                        }
+                    }
+            );   
+    }
+    else
+    {
+    }
+
+
+          
+});
+
+
+
+</script>
+
+<!-- end pharmacy_depot_stok_item_accounting.html -->

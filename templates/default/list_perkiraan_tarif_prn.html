@@ -1,0 +1,78 @@
+<!-- START: list_perkiraan_tarif_prn.html -->
+
+<style type="text/css">
+	table tr th { vertical-align: middle; text-transform: uppercase}
+	h2 span { text-transform: uppercase; font-weight: bold; }	
+</style>
+
+<!-- BEGIN DYNAMIC BLOCK: XLSHIDE -->
+<div id="functions">
+    <ul>
+        <li><a href="#" onClick="window.print();">Print</a></li>
+        <li><a href="#" onClick="window.close();">Close</a></li>
+    </ul>
+</div>
+<!-- END DYNAMIC BLOCK: XLSHIDE -->
+
+<div id="previews">
+    <div id="lhd">
+        <div style="margin-bottom: 60px;" class="lgo"><img style="width: 110px; height: 110px;" src="{RSLOGO}"></div>
+        <div style="margin-left: 10px; margin-top: 10px" class="ttl">
+            <span class="nme">{RSNAME}</span>
+            <span>{RSADDR}</span>
+            <span>Phone : {RSPHONE}, Fax : {RSFAX}</span>
+            <span>{RSCITY} - {RSPROV}</span>
+        </div>
+    </div>
+
+    <h2 class="bdr">
+        {TITLE}
+        <span>{PERIODE} : {VTG1} S/D {VTG2}</span>
+    </h2>
+
+    <table width="100%" class="bdr1 pad">
+		<thead>
+			<tr>
+				<th width="3%" rowspan="2">No</th>
+				<th width="5%" rowspan="2">{RM}</th>
+				<th width="10%" rowspan="2">{NAMA}</th>
+				<th width="10%" rowspan="2">{PERIODE}</th>
+				<th width="8%" rowspan="2">{REG}</th>
+				<th width="10%" rowspan="2">{DOC}</th>
+				<th width="10%" rowspan="2">{DEPT}</th>
+				<th width="10%" rowspan="2">{DIAG}</th>
+				<th width="10%" rowspan="2">{KODE_G}</th>
+				<th width="10%" rowspan="2">{DESC_G}</th>
+				<th width="5%" rowspan="2">{CLASS}</th>
+				<th width="10%" rowspan="2">{TYPE}</th>
+				<th width="5%" colspan="2">{TAGIHAN}</th>
+			</tr>
+			<tr>
+				<th>{BILL}</th>
+				<th>{INACBG}</th>
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr>
+				<td align="center">{VNO}</td>
+				<td align="center">{VRML}</td>
+				<td>{VNAMAL}</td>
+				<td align="center">{VPERIODE}</td>
+				<td align="center">{VREGL}</td>
+				<td>{VDOC}</td>
+				<td align="center">{VDEPT}</td>
+				<td>{VDIAG}</td>
+				<td>{VKODE_G}</td>
+				<td>{VDESC_G}</td>
+				<td>{VCLASS}</td>
+				<td align="center">{VTYPE}</td>
+				<td align="right">{VTAGBILL}</td>
+				<td align="right">{VINACBG}</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+	</table>
+</div>
+
+<!-- END: list_perkiraan_tarif_prn.html -->

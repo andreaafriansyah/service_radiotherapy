@@ -1,0 +1,199 @@
+
+<!-- module_flow.html -->
+<style>body{background:url('img/system/backgrounds/flowbg.png');background-repeat:no-repeat;background-size: cover;}</style>
+<div class="general-container" style="padding: 20px 20px;">
+	<div class="module_flow">
+		<span class="modtitle txt-color-orangeDark">Modul Aplikasi</span>
+		<span class="modname">{IMG}</span>
+		<span class="hospital">{RS_NAME_LONG}</span>
+		<span class="address">{RS ADDRESS}</span>
+		<span class="address">{RS CITY} - {RS PROVINSI}</span>
+		<span class="address">Phone : {RS PHONE}</span>
+	</div>
+	<div style="float: right; width: 40%; margin-top: -220px;">
+        <div class="card">
+            <div class="card-header">Konfigurasi Database</div>
+            <div class="card-content">
+                <ul class="noti">                            
+                    <li>
+                        <div>
+                            <b>BASE URL : </b> {url}
+														<br>
+														<b>BASE DIRECTORY : </b> {basedir}
+														<br>
+														<b>DBHOST : </b> {dbhost}
+														<br>
+														<b>DBNAME : </b> {dbname}
+														<br>
+														<b>DBPORT : </b> {dbport}
+                        </div>
+                    </li>                    
+                </ul>
+            </div>
+            <div class="card-footer">&nbsp;</div>
+        </div>
+    </div>
+</div>
+<!-- module_flow.html -->
+
+<!-- BEGIN DYNAMIC BLOCK: css_ui -->
+<!-- END DYNAMIC BLOCK: css_ui -->
+
+<style type="text/css">
+.uk-modal-dialog {
+	padding : 8px !important;
+}
+</style>
+<script src="assets/uikit/jquery.js"></script>
+<script src="assets/uikit/js/uikit.min.js"></script>
+
+<script type="text/javascript"> 
+	var j = $.noConflict(true);
+	$(document).ready(function() {
+		
+		if ( '{notif_ok_vk}' == 'true' ) {
+	  	setInterval('refreshPage()', 30000);
+		}
+	    
+	  $('#btn_cancel').click(function(){
+	    j.UIkit.modal("#frm-modal").hide();
+	    window.location.reload();
+	  });
+
+	  $('#btn_save').click(function(){
+	    var allThic = [];
+
+	    $('.thickmark').each(function(index,obj){
+	        var chks = $('#'+obj.id).attr('checked')?true:false;
+	        if(chks==true){
+	          var str_ooid           = $('#'+obj.id).attr('data-ooid') ;
+	          var str_data_usr ={};
+	          str_data_usr['str_ooid']     = str_ooid ;
+	          allThic.push(str_data_usr);
+	          
+	        } 
+	    });
+
+	    if(allThic.length > 0)
+	    {
+	      $.ajax({
+	        type : "POST",
+	        url : "index.php?mod=list_pasien_operas_noheader&cmd=ajax_update_isknown",
+	        async :false,
+	        data: { 
+	          raws: JSON.stringify(allThic),
+	        },
+	        dataType: 'json',
+	        success: function(data){
+	            console.log(data);
+	            if(data.success==true)
+	            {
+	              document.getElementById('alarm-sound').pause();
+	              j.UIkit.modal("#frm-modal").hide();
+	            }
+	            else
+	            {
+	              document.getElementById('alarm-sound').pause();
+	              j.UIkit.modal("#frm-modal").hide();
+	            }
+	        },
+	        error:function(data){
+	          alert("Proses Gagal!");
+	        }
+	           
+	      });
+	      // END SEND AJAX
+	    }
+	    else
+	    {
+	      document.getElementById('alarm-sound').pause();
+	      j.UIkit.modal("#frm-modal").hide();
+	    }
+	    window.location.reload();
+	  });
+
+	});
+
+	function refreshPage() { 
+		var today = new Date();
+		var dd = today.getDate();
+		var mm = today.getMonth()+1; //January is 0!
+
+		var yyyy = today.getFullYear();
+		if(dd<10){
+		    dd='0'+dd;
+		} 
+		if(mm<10){
+		    mm='0'+mm;
+		} 
+		var today = dd+'-'+mm+'-'+yyyy;
+
+	  list_is_known(today,today);
+	}
+
+	var list_is_known = function(s_start,s_end){
+	  // BEGIN SEND AJAX
+	  $.ajax({
+	      type : "POST",
+	      url : "?mod=list_pasien_operas_noheader&cmd=ajax_list_is_known_operasi",
+	      async :false,
+	      data: { 
+	        start: s_start,
+	        end: s_end,
+	      },
+	      dataType: 'json',
+	      success: function(data){
+	          if(data.success==true)
+	          {
+	            j.UIkit.modal("#frm-modal").show();
+	            document.getElementById('alarm-sound').play();
+	            $('#tknown > tbody').remove();
+	            var trHTML = '';
+	            $.each(data.data, function (key,value) {
+	              var canFlag = (value.is_already_order == 't') ? '<input class="thickmark" id="rows_'+key+'" type="checkbox" data-ooid="'+value.ooid+'"/>' : '<strong>Belum Order OK</strong>';
+	               trHTML += 
+	                  '<tr><td>' + value.name_real + 
+	                  '</td><td align="center">' + canFlag + 
+	                  '</td></tr>';     
+	            });
+
+	            $('#tknown').append(trHTML);
+	          }
+	          else
+	          {
+	            console.log('no order ok!');
+	          }
+	      },
+	      error:function(){
+	          alert("fail connection: please contact your administrator\nlist is_known failed!");
+	      }
+	  });
+	}
+</script>
+
+<div class="uk-modal" id="frm-modal" style="display: none;">
+    <div class="uk-modal-dialog" width="100%">
+      <a class="uk-modal-close uk-close" href=""></a>
+        <div class="uk-modal-header"><h1>New Order OK</h1>   </div>
+        <div class="listing">
+          <table id="tknown" width="100%">
+            <thead>
+            <tr>
+              <th>Nama Pasien</th>
+              <th>Status</th>
+            </tr>
+            </thead>
+            <tbody>
+            </tbody> 
+          </table>
+        </div>
+        <div class="uk-modal-footer uk-text-right">
+          <button type="button" class="uk-button" id="btn_cancel">Cancel</button>
+          <button type="button" class="uk-button uk-button-primary" id="btn_save" data-pid="" data-flag="">Save</button>
+        </div>
+    </div>
+</div>
+<!-- END FORM -->
+<audio id="alarm-sound" loop>
+  <source src="assets/alert_re.mp3" type="audio/mpeg" />
+</audio>

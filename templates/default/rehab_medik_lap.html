@@ -1,0 +1,57 @@
+<!-- start rehab_medik_lap.html -->
+<script language='javascript'>
+function cek(f)
+{	
+	window.alert('test');
+	if(!checkBlank(f.key)) return false;
+}
+</script>
+
+<h1>{Pemeriksaan}</h1>
+<form method="POST" action="" name="frm" onSubmit="" style="width: 650px;" class="centered">
+<input type="hidden" name="inp" value="{vinp}" />
+  <table width="100%">
+    <tr> 
+      <td align="left" valign="middle" class="label" width="20%">
+         {TAHUN}
+         </td>
+         <td>
+         {VCB_YEAR}</td>
+    </tr>
+  </table>
+  <input name="doSearch" type="submit"  value="{Lihat}" onClick="">&nbsp;
+  <input type="button" name="excel" value="XLS" onClick="window.location.replace('?mod=report_rl3_list&cmd=rehab_medik_new&is_excel=1&ryear={VYNOW}');">
+  <!--{EXCEL}-->
+</form>
+
+<div class="listing">
+<table width="100%" id="table_title">
+	<tr><td width="10%">{KODE_RS}</td><td>{VKODE_RS}</td></tr>
+	<tr><td width="10%">{NAMA_RS}</td><td>{VNAMA_RS}</td></tr>
+	<tr><td width="10%">{TAHUN}</td><td>{VTAHUN}</td></tr>
+</table>
+<table width="100%">
+  <thead> 
+    <th width="2%">No</th>
+    <th width="70%">{NAMA2}</th>
+    <th width="22%">{Jumlah}</th>
+  </thead>
+    <tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  {DID}
+  {ISI}
+  <!-- END DYNAMIC BLOCK: row -->
+    </tr>
+	<tr style='font-size:12px;'>
+		<td style="background: none repeat scroll 0 0 #dfe8f6"></td>
+		<td style="padding:4px;background: none repeat scroll 0 0 #dfe8f6" width=2 align=center>Total</td>
+		<td style="padding:4px;background: none repeat scroll 0 0 #dfe8f6" width=2 align=center>{VTotal}</td>
+	</tr>
+  <tfoot>
+  <tr> 
+    <td colspan="3"></td>
+    </tr>
+  </tfoot>
+</table>
+</div>
+<!-- end rehab_medik_lap.html -->

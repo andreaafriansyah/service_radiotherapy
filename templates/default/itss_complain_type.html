@@ -1,0 +1,57 @@
+<!--start - itss_complain_type.html-->
+
+<h1>{TITLE}</h1>
+
+<form name="frm" method="post" action="?mod=input_extra_app_setup&cmd=complain_type&{SID}" style="width:600" >
+
+<table width="100%">
+    <tr>
+        <td class="label">{Tipe}</td>
+        <td><input type="text" name="nama" value="{VCARINAMA}" style="width:100%"></td>
+    </tr>    
+    <tr>
+        <td class="label">For</td>
+        <td>{CMBFOR}</td>
+    </tr>
+    <tr>
+        <td class="label">{Aktif}</td>
+        <td>{CMBAKTIF}</td>
+    </tr>
+  </table>
+<input type="submit" name="{cari}" value="{cari}" />
+<input type="button" name="add" value="Add Complain Type" onclick="NewWindow('?mod=input_extra_app_noheader&cmd=complain_type_add&{SID}','SS_Complain','500','300','yes');" />
+</form>
+
+<div class="tableLegend">
+<table>
+    <tr>
+        <td class="green" width="25"></td>
+        <td width="125">&nbsp;&nbsp;&nbsp; IT</td>
+        <td class="pink" width="25"></td>
+        <td width="125">&nbsp;&nbsp;&nbsp; SS</td>
+        <td class="red" width="25"></td>
+        <td>&nbsp;&nbsp;&nbsp; Not Active</td>
+	</tr>
+</table>
+</div>
+
+<div class="listing">
+<table width="100%">
+    <tr>
+        <th width="50">{No}</th>
+        <th>Complain Type</th>
+        <th>For</th>
+        <th width="50">{Function}</th>
+    </tr>
+    <!-- BEGIN DYNAMIC BLOCK: row -->  
+  <tr class="{VCLASS}">
+        <td>{VNo}</td>
+        <td>{VCTYPE}</td>
+        <td align="center">{VFOR}</td>
+        <td align="center"><img align="absmiddle" width="16" alt="Edit Data" src="images/icon/note.gif" onclick="NewWindow('?mod=input_extra_app_noheader&cmd=complain_type_add&type_id={TYPEID}&{SID}','SS_Complain','500','300','yes');"></td>
+    </tr>  
+    <!-- END DYNAMIC BLOCK: row -->    
+</table>
+</div>
+
+<!--end - itss_complain_type.html-->

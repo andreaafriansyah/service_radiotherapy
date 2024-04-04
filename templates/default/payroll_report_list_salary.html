@@ -1,0 +1,39 @@
+
+<script type="text/javascript">
+
+function prosesTampil() {
+    var data ='';
+    
+    data +='&bulan='+document.getElementById('bulan').value;
+    data +='&tahun='+document.getElementById('tahun').value; 
+    data +='&did='+document.getElementById('did').value;
+    window.open('print.php?mod=print_report_salary'+data+'&{SID}','Print salary','scrollbars=yes');
+}
+</script>
+<h1>{TITLE}</h1>
+<form method="post" action="" style="width: 550px;" class="centered">
+<table width="100%">
+    <tr>
+        <td class="label">{Periode}</td>
+        <td> 
+            <select name="bulan" id="bulan">
+				 {BULAN_MENUITEM}
+			</select>
+            
+            <select name="tahun" id="tahun">
+				 {TAHUN_MENUITEM}
+			</select>
+        </td>
+    </tr>
+    <tr>
+        <td class="label">{Department}</td>
+        <td>{DEPARTMENT_MENUITEM}</td>
+    </tr>
+    <!--
+    <tr>
+        <td class="label">{Jabatan}</td>
+        <td>{JABATAN_MENUITEM}</td>
+    </tr> -->
+</table>
+<input type="button" value="{Tampilkan}" onclick="prosesTampil();" />
+</form>

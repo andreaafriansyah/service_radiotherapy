@@ -1,0 +1,204 @@
+<!-- START: list_transaksi_kasir_new.html -->
+
+<style type="text/css">
+    table tr th { vertical-align: middle; text-transform: uppercase; }
+    td { font-size: .75em;}
+</style>
+
+<script type="text/javascript">
+    function otorisasi (id)
+    {
+        NewWindow("index.php?mod=authentifikasi&mode=admin&autgid=15&id="+id+"&description=export_excel_laporan_kasir&{SID}", "ganti_status", 600, 500, "no");
+        return false;
+    }
+
+    function set_val (id)
+    {
+        window.location.replace('{XLSLINK}');
+    }
+</script>
+
+<!-- BEGIN DYNAMIC BLOCK: XLSHIDE -->
+<div id="functions">
+    <ul>
+        <li><a href="#" onClick="window.print();">Print This Page</a></li>
+        <li><a href="#" onClick="window.close();">Close</a></li>
+        <li><a href="#" onClick="otorisasi('excel_laporan_kasir');">Export XLS</a></li>
+    </ul>
+</div>
+<!-- END DYNAMIC BLOCK: XLSHIDE -->
+
+<div id="previews">
+    <h2 class="bdr" style="text-transform: uppercase;">
+        <span class="rgt" ><span class="cas">{RSCITY}, {MYDATE}</span><span class="slp">{SUBTITLE}</span></span>
+        {TITLE}
+        <span>{PERIODE} : {VTGL1} S/D {VTGL2}</span>
+        <span>{SHIFT} : {VSHIFT}</span>
+    </h2>
+
+    <h1>
+        <span style="font-weight: bold; color: #333;">{PETUGAS_KASIR} : {VPETUGAS_KASIR}</span>
+    </h1>
+
+    <table class="bdr2 pad" width="100%">
+    	<thead>
+    		<tr>
+    			<th rowspan="3" width="3%">No</th>
+    			<th rowspan="3" width="3%">{NO_KWI}</th>
+    			<th rowspan="3" width="3%">{NO_RM}</th>
+    			<th rowspan="3" width="5%">{NO_REG}</th>
+    			<th rowspan="3" width="15%">{NAMA_PASIEN}</th>
+                 <th rowspan="3" width="15%">PENJAMIN</th> 
+				  <th rowspan="3" width="15%">Petugas Kasir</th> 
+    			<th rowspan="3" width="15%">{KET}</th>
+    			<th rowspan="3" width="15%">{KET_PAY}</th>
+    			<th colspan="9">{PAY}</th> <!-- type_diskon -->
+    		</tr>
+    		<tr>
+    			<th rowspan="2" width="5%">{CASH}</th>
+    			<th colspan="3">{CARD}</th>
+    			<th rowspan="2" width="5%">{PIUTANG_FIRM}</th>
+    			<th rowspan="2" width="5%">{TRANSFER}</th>
+    			<th rowspan="2" width="5%">{DP}</th>
+    			<th rowspan="2" width="5%">{PIUTANG_KARYAWAN}</th>
+                <th rowspan="2" width="5%">{{DISKON KASIR}}</th> <!-- type_diskon -->
+    		</tr>
+    		<tr>
+    			<th width="5%">{CREDIT}</th>
+    			<th width="5%">{DEBET}</th>
+                <th width="5%">{{MULTIPAYMENT}}</th>
+    		</tr>
+    	</thead>
+    	<tbody>
+    		<!-- BEGIN DYNAMIC BLOCK: row -->
+    		{PBREAK}
+    		{SUM_JENIS_PASIEN}
+    		{JENIS_PASIEN}
+    		<tr>
+    			<td align="center">{VNO}</td>
+    			<td align="center">{VNO_KWI}</td>
+    			<td align="center">{VNO_RM}</td>
+    			<td align="center">{VNO_REG}</td>
+    			<td>{VNAMA_PASIEN}</td>
+                <td>{VPENJAMIN}</td>
+					<td>{VNAME}</td>
+    			<td>{VKET}</td>
+    			<td>{VKET_PAY}</td>
+    			<td align="right">{VCASH}</td>
+    			<td align="right">{VCREDIT}</td>
+    			<td align="right">{VDEBET}</td>
+                <td align="right">{VBCA}</td>
+    			<td align="right">{VPIUTANG_FIRM}</td>
+    			<td align="right">{VTRANSFER}</td>
+    			<td align="right">{VDP}</td>
+    			<td align="right">{VPIUTANG_KARYAWAN}</td>
+                <td align="right">{VDISKON_KU_KASIR}</td> <!-- type_diskon -->
+    		<!-- END DYNAMIC BLOCK: row -->
+    		<tr>
+    			<td align="right" colspan="9"><b>{SUB_JP}</b></td>
+    			<td align="right"><b>{VSUB_JP_CASH}</b></td>
+    			<td align="right"><b>{VSUB_JP_CREDIT}</b></td>
+    			<td align="right"><b>{VSUB_JP_DEBET}</b></td>
+                <td align="right"><b>{VSUB_JP_BCA}</b></td>
+    			<td align="right"><b>{VSUB_JP_PIUTANG_FIRM}</b></td>
+    			<td align="right"><b>{VSUB_JP_TRANSFER}</b></td>
+    			<td align="right"><b>{VSUB_JP_DP}</b></td>
+    			<td align="right"><b>{VSUB_JP_PIUTANG_KARYAWAN}</b></td>
+                <td align="right"><b>{VSUB_JP_DISKON_KU_KASIR}</b></td> <!-- type_diskon -->
+    		</tr>
+    		<tr>
+    			<td colspan="18">&nbsp;</td> <!-- type_diskon : tambah colspan -->
+    		</tr>
+    		<tr>
+    			<td align="right" colspan="9">{SUM_ALL}</td>
+    			<td align="right">{VTOT_CASH_ALL}</td>
+    			<td align="right">{VTOT_CREDIT_ALL}</td>
+    			<td align="right">{VTOT_DEBET_ALL}</td>
+                <td align="right">{VTOT_BCA_ALL}</td>
+    			<td align="right">{VTOT_PIUTANG_FIRM_ALL}</td>
+    			<td align="right">{VTOT_TRANSFER_ALL}</td>
+    			<td align="right">{VTOT_DP_ALL}</td>
+    			<td align="right">{VTOT_PIUTANG_KARYAWAN_ALL}</td>
+                <td align="right">{VTOT_DISKON_KU_KASIR_ALL}</td> <!-- type_diskon -->
+    		</tr>
+    		<tr>
+    			<td align="right" colspan="9">{TOT_ALL}</td>
+    			<td align="right" colspan="9">{VTOT_ALL}</td>
+    		</tr>
+    		<tr>
+    			<td colspan="18"><b>{KASIR} :</b></td> <!-- type_diskon : tambah colspan -->
+    		</tr>
+    		<!-- BEGIN DYNAMIC BLOCK: modal -->
+			<tr>
+          		<td colspan="17">{VUSER}</td>
+          		<td align="right">{VMODAL}</td>
+        	</tr>
+			<!-- END DYNAMIC BLOCK: modal -->
+			<tr>
+    			<td align="right" colspan="9">{TOT_CASH_MODAL_ALL}</td>
+    			<td align="right" colspan="9">{VTOT_CASH_MODAL_ALL}</td>
+    		</tr>
+    	</tbody>
+    	<!--tfoot>
+    		<tr>
+    			<td align="right" colspan="7">{SUM_HALINI}</td>
+    			<td align="right">{VTOT_CASH_HALINI}</td>
+    			<td align="right">{VTOT_CREDIT_HALINI}</td>
+    			<td align="right">{VTOT_DEBET_HALINI}</td>
+    			<td align="right">{VTOT_PIUTANG_FIRM_HALINI}</td>
+    			<td align="right">{VTOT_TRANSFER_HALINI}</td>
+    			<td align="right">{VTOT_DP_HALINI}</td>
+    			<td align="right">{VTOT_PIUTANG_KARYAWAN_HALINI}</td>
+    		</tr>
+    		<tr>
+    			<td align="right" colspan="7">{TOT_HALINI}</td>
+    			<td align="right" colspan="7">{VTOT_HALINI}</td>
+    		</tr>
+    	</tfoot-->
+    </table>
+
+    <div id="ftr" class="tp2">
+        <!--div class="wpr">
+            <div class="npm">
+                <p align="center">
+                    {PET_KASIR}<br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    ({VPET_KASIR})
+                </p>
+            </div>
+        </div>
+
+        <div class="wpr">
+            <div class="npm">
+                <p align="center">
+                    {PJ_KASIR}<br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    ({VPJ_KASIR})
+                </p>
+            </div>
+        </div-->
+
+	<!-- BEGIN DYNAMIC BLOCK: user_kasir -->
+        <div class="wpr">
+            <div class="npm">
+                <p align="center">
+                    {USER_KASIR}<br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    {VUSER_KASIR}
+                </p>
+            </div>
+        </div>
+        <!-- END DYNAMIC BLOCK: user_kasir -->
+    </div>
+</div>
+
+<!-- END: list_transaksi_kasir_new.html -->

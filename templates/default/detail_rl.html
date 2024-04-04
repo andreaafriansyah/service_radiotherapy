@@ -1,0 +1,39 @@
+<div class="print_function">
+
+	<input type="button" value="Export To Excel" onclick="window.location.replace('print_no_style.php?mod=accounting_report_print&cmd=detail_rl&ryear={RYEAR}&rmonth={RMONTH}&gpid={GPID}&pplid={PPLID}&xls=yes&{SID}')" />
+
+    <input type="button" value="Print" onclick="window.print('')" />
+    <input type="button" value="Close Window" onclick="window.close()" />
+</div>
+
+<div class="print">
+<h1 style="text-align:center;">
+	{RS NAME} <BR>
+	LAPORAN RUGI / LABA DETAIL COA <br>
+	Per {tgl_awal} DAN {tgl_akhir}
+	<span>Tgl cetak : {tgl_print}</span>
+</h1>
+
+<table width="100%">
+  <tr>
+    <th>COA</th>
+    <th>{VBLN}</th>
+    <th style="display:{disp_hari}">{VBLN_PREV}</th>
+    <th>Until {VBLN}</th>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+    <td>{pos_rugi_laba}</td>
+    <td align="right">{SBLN}</td>
+    <td align="right" style="display:{disp_hari}">{SBLN_PREV}</td>
+    <td align="right">{STHN}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  <tr>
+	  <td style="text-align:right;"><b>Total</td>
+	  <td style="text-align:right;"><b><u>{TOT_SBLN}</td>
+	  <td style="text-align:right;display:{disp_hari}"><b><u>{TOT_SBLN_PREV}</td>
+	  <td style="text-align:right;"><b><u>{TOT_STHN}</td>
+</table>
+</div>
+

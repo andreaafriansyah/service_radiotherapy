@@ -1,0 +1,65 @@
+<!-- start crm_pricelist -->
+<h1>{TITLE}</h1>
+<form action="?" method="get" style="width:700px" class="centered">
+<input type="hidden" name="mod" value="{mod}"><input type="hidden" name="cmd" value="pricelist">
+<table width="100%">
+<tr>
+	<td width="15%" class="label">{ND}</td>
+    <td>
+        {LND}
+    </td>
+	<td width="15%" class="label">{FIRM}</td>
+    <td>
+        {VFIRM}
+    </td>
+	<td width="15%" class="label">{TTYPE}</td>
+    <td>
+        {VTTYPE}
+    </td>
+</tr>
+</table>
+</form>
+
+<div class="listing">
+<table width="100%">
+	<thead>
+	<tr> 
+      <th width="10%" rowspan="2" align="center">{NO}</th>
+   	  <th width="8%" rowspan="2" align="center">{KODE}</th>
+   	  <th rowspan="2" align="center">{NAMA}</th>	    	
+   	  <th colspan="{COLS}" align="center">{TYPE}</th>
+	   <th rowspan="2" align="center">{FUNGSI}</th>	
+	</tr>
+    <tr> 
+    	<!-- BEGIN DYNAMIC BLOCK: subtype -->
+    		<th align="center" width="8%">{SUBTYPE}</th>    	
+    	<!-- END DYNAMIC BLOCK: subtype -->
+	</tr>
+    </thead>
+    <tbody>
+	
+	
+	<!-- BEGIN DYNAMIC BLOCK: poly -->
+	<tr>	
+		<td colspan="{COLS2}">{POLY_NAME}</td>
+	</tr>
+	<!-- BEGIN DYNAMIC BLOCK: subpoly -->
+	<tr>	
+		<td>{VNO}</td>
+		<td>{VKODE}</td>
+		<td>{VNAMATDK}</td>
+		<td align="right">{VTOTAL}</td>
+		<td align="right">{VFUNGSI}</td>
+	</tr>
+	<!-- END DYNAMIC BLOCK: subpoly -->	
+	<!-- END DYNAMIC BLOCK: poly -->
+    </tbody>
+    <tfoot>
+    	<tr>
+        	<td colspan="5"></td>
+        </tr>
+    </tfoot>
+</table>
+	<input style="display:{vnone};" type="button" name="add"  value="{ADD}" onClick="NewWindow('?mod=tambah_tindakan&did={DID}&{SID}&act=tamlist','Tindakan','1000','400','yes');return false;">
+</div>
+<!-- end crm_pricelist -->

@@ -1,0 +1,69 @@
+<!-- START: list_data_kelahiran_bayi_prn.html -->
+
+<style type="text/css">
+    table tr th { vertical-align: middle; text-transform: uppercase; }
+</style>
+
+<style type="text/css" media="print">
+    @page {
+        margin-top: -1.5cm;
+        padding: 0;
+    }
+</style>
+
+<!-- BEGIN DYNAMIC BLOCK: XLSHIDE -->
+<div id="functions">
+    <ul>
+        <li><a href="#" onClick="window.print();">Print This Page</a></li>
+        <li><a href="#" onClick="window.close();">Close</a></li>
+    </ul>
+</div>
+<!-- END DYNAMIC BLOCK: XLSHIDE -->
+
+<div id="previews">
+    <div id="lhd" style="margin-top: -5px;">
+        <div class="lgo" style="margin-bottom: 25px;"><img src="{RSLOGO}" style="height: 95px;"></div>
+        <div class="ttl" style="margin-left: 10px ; margin-top: 10px">
+            <span class="nme">{RSNAME}</span>
+            <span>{RSADDR}</span>
+            <span>Phone : {RSPHONE}, Fax : {RSFAX}</span>
+            <span>{RSCITY} - {RSPROV}</span>
+        </div>
+    </div>
+
+    <h2 class="bdr">
+        {TITLE}
+        <span>{PERIODE} : {VTG1} S/D {VTG2}</span>
+    </h2>
+
+    <table width="100%" class="bdr1 pad">
+        <thead>
+            <tr>
+                <th width="5%">No</th>
+                <th width="5%">{RM_CHILD}</th>
+                <th width="10%">{NAMA_CHILD}</th>
+                <th width="5%">{TGL_LHR}</th>
+                <th width="5%">{TGL_REG}</th>
+                <th width="5%">{NO_LBL}</th>
+                <th width="5%">{RM_MOM}</th>
+                <th width="10%">{NAMA_MOM}</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr>
+                <td align="center">{VNO}</td>
+                <td align="center">{VRM_CHILD}</td>
+                <td>{VNAMA_CHILD}</td>
+                <td align="center">{VTGL_LHR}</td>
+                <td align="center">{VTGL_REG}</td>
+                <td align="center">{VNO_LBL}</td>
+                <td align="center">{VRM_MOM}</td>
+                <td>{VNAMA_MOM}</td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+    </table>
+</div>
+
+<!-- END: list_data_kelahiran_bayi_prn.html -->

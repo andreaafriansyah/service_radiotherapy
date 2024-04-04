@@ -1,0 +1,218 @@
+<!-- start report_discharge -->
+<link rel="stylesheet" href="templates/v5/js/plugin/select2/css/select2.min.css">
+<script src="templates/v5/js/plugin/select2/js/select2.min.js"></script>
+<script language="javascript">
+ $( document ).ready(function() {
+    $("select").select2();
+ });
+</script>
+<style type="text/css">
+  form fieldset div span { 
+    padding: 0px 0; 
+    margin:0px 0; 
+  }
+  .select2-container {
+    width: 100% !important;
+  }
+  .select2-container--default .select2-selection--single{
+    padding-left: 5px !important;
+  }
+  .select2-results{
+    font-size: 70%;
+  }
+</style>
+<div class="general-container">
+
+<form method="POST" action="?mod=report_discharge&{SID}" name="login_form" class="forms">
+  <header>{JUDUL} - {TIPEC}</header>
+  <div class="padding-10 form-bg">
+    <fieldset class="fth">
+      <div>
+        <label class="float-fix">{PERIODA}</label>
+        <input type="text" class="float" style="width: 30%;" name="tgl1" id="tgl1" size="20" maxlength="10" readonly="readonly" value="{tgl1}" />
+        <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span> 
+        <span class="float text append" style="border-right: none;">-</span>
+        <input type="text" class="float" style="width: 30%;" name="tgl2" id="tgl2" size="20" maxlength="10" readonly="readonly" value="{tgl2}" />
+        <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl2', 'dd-mm-y')"></span> 
+      </div>
+    </fieldset>
+    <fieldset class="sxt">
+      <div>
+        <label>Tipe</label>
+        <select name="is_inp">
+          <option value="f" {OUT}="1">
+            {OUTPATIENT}
+          </option>
+          <option value="t" {IN}="1">
+            {INPATIENT}
+          </option>
+        </select>
+      </div>
+    </fieldset>
+    <fieldset class="sxt">
+      <div>
+        <label>{ROOM}</label>
+        {CBROOM}
+      </div>
+    </fieldset>
+    <fieldset class="sxt">
+      <div>
+        <label>{{Dokter}}</label>
+        {CBDOC}
+      </div>
+    </fieldset>
+    <fieldset class="sxt">
+      <div>
+        <label>{{Penjamin}}</label>
+        {CBFIRM}
+      </div>
+    </fieldset>
+  </div>
+  <footer>
+    <div class="left">
+        <input type="button" class="btn btn-default" value="{Tutup}" onclick="JavaScript:window.close();" />
+        <!--{SAVE_TO_EXCEL}-->
+    </div>
+      <input name="login_button" class="btn btn-primary" type="submit" value=" {Tampil} " onclick="document.login_form.login_button.disabled=true;document.login_form.login_button.bgcolor='#ABB4CC';document.login_form.login_button.value='PLEASE WAIT ....';document.login_form.submit();" />
+
+  </footer>
+</form>
+
+  <table width="1400" id="scrolled" class="typ1 strp">
+  <thead>
+    <tr>
+      <th width="5%" align="center">
+        NO
+      </th>
+      <th width="6%" align="center">
+        {MRN}
+      </th>
+      <th width="15%" align="center">
+        {NAME}
+      </th>
+      <th width="10%" align="center">
+        {SEX}
+      </th>
+      <th width="10%" align="center">
+        {UMUR}
+      </th>
+      <th width="10%" align="center">
+        {ALAMAT}
+      </th>
+      <th width="10%" align="center">
+        {ADM DATE} / {TIME}
+      </th>
+      <th width="10%" align="center">
+        {{Penjamin}}
+      </th>
+      <th width="10%" align="center">
+        REG USER
+      </th>
+      <th width="10%" align="center">
+        {ASAL PERUJUK}
+      </th>
+      <th width="10%" align="center">
+        {REF DOCTOR}
+      </th>
+      <th width="10%" align="center">
+        {LAMA RAWAT} ({DAY} ) 
+      </th>
+      <th width="13%" align="center">
+        {WARD}/ DEPARTMENT 
+      </th>
+      <th width="10%" align="center">
+        DOCTOR
+      </th>
+      <th width="10%" align="center">
+        {DISCHARGE KET}
+      </th>
+      <th width="10%" align="center">
+        {DISCHARGE DIAGNOSA}
+      </th>
+      <th width="10%" align="center">
+        {RS RUJUK}
+      </th>
+      <th width="10%" align="center">Konfirmasi Oleh</th>
+      <th width="10%" align="center">
+        DISCHARGE DATE / {TIME2}
+      </th>
+      <th width="10%" align="center">
+        DIS USER
+      </th>
+    </tr>
+    </thead>
+    <tbody>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr>
+      <td align="center">
+        {NO}
+      </td>
+      <td align="center">
+        {MRN}
+      </td>
+      <td>
+        {NAME}
+      </td>
+      <td align="center">
+        {SEX}
+      </td>
+      <td align="center">
+        {UMUR}
+      </td>
+      <td align="center">
+        {ALAMAT}
+      </td>
+      <td align="center">
+        {ADM DATE}
+      </td>
+      <td align="center">
+        {IFIRM}
+      </td>
+      <td align="left">
+        {RUSER}
+      </td>
+      <td align="center">
+        {ASAL PERUJUK}
+      </td>
+      <td align="center">
+        {REF DOCTOR}
+      </td>
+      <td align="center">
+        {LAMA RAWAT}
+      </td>
+      <td>
+        {WARD}
+      </td>
+      <td align="left">
+        {DOCTOR}
+      </td>
+      <td align="center">
+        {DISCHARGE KET}
+      </td>
+      <td align="center">
+        {DISCHARGE DIAGNOSA}
+      </td>
+      <td align="center">
+        {RS RUJUK}
+      </td>
+      <td align="center">{CUSER}</td>
+      <td align="center">
+        {CANCEL DATE}
+      </td>
+      <td align="left">
+        {DUSER}
+      </td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+    <tr><td colspan="19"></td></tr>
+    </tbody>
+  </table>
+
+
+</div>
+<script type="text/javascript">
+	if(typeof tableScroll == 'function'){tableScroll('scrolled');}
+</script>
+
+<!-- end report_discharge -->
+

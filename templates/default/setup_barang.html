@@ -1,0 +1,47 @@
+<!-- START: setup_barang.html -->
+
+<div class="popwrap">
+    <form name="frm" id="frm" method="POST" action="?mod=nurse_pop&cmd=setup_barang_act&pid={VPID}&{SID}" class="forms">
+        <header>{TITLE}</header>
+
+        <div class="form-bg padding-10">
+            <fieldset class="hlf">
+                <div>
+                    <label>{NAMA}</label>
+                    <span>{VNAMA}</span>
+                </div>
+            </fieldset>
+
+            <fieldset class="hlf">
+                <div>
+                    <label>{JABATAN}</label>
+                    <span>{VJABATAN}</span>
+                </div>
+            </fieldset>
+        </div>
+
+        <!-- BEGIN DYNAMIC BLOCK: row2 -->
+        <div class="form-bg padding-10">
+            <ul class="list-compact float-3">
+                <!-- BEGIN DYNAMIC BLOCK: row -->
+                <li>
+                    <div>
+                        <span class="right">
+                            <input type="checkbox" name="jenis_barang[]" id="jenis_barang[]" value="{VJEN_BRG}" {CHECKED} />
+                        </span>
+                        <span>{VBRG}</span>
+                    </div>
+                </li>
+                <!-- END DYNAMIC BLOCK: row -->
+            </ul>
+        </div>
+        <!-- END DYNAMIC BLOCK: row2 -->
+
+        <footer>
+            <input class="btn btn-default" type="button" name="bt_cancel" value="Tutup" onclick="window.close();" />
+            <input class="btn btn-primary" type="submit" name="bt_simpan" value="Simpan" />
+        </footer>
+    </form>
+</div>
+
+<!-- END: setup_barang.html -->

@@ -1,0 +1,246 @@
+<!-- start patient_laboratory_form_simple -->
+<style type="text/css">
+<!--
+#toolTipBox {
+	display: none;
+	padding: 5;
+	font-size: 12px;
+	border: none;
+	font-family: verdana;
+	position: absolute;
+  background-color: #FFEDFF;
+  color: #000000;
+}
+-->
+</style>
+<script language='javascript'>
+function toolTip(text,me) {
+    theObj=me;
+    theObj.onmousemove=updatePos;
+    document.getElementById('toolTipBox').innerHTML=text;
+    document.getElementById('toolTipBox').style.display="block";
+    window.onscroll=updatePos;
+}
+
+function updatePos() {
+    var ev=arguments[0]?arguments[0]:event;
+    var x=ev.clientX;
+    var y=ev.clientY;
+    diffX=24;
+    diffY=0;
+    document.getElementById('toolTipBox').style.top  = y-2+diffY+document.body.scrollTop+ "px";
+    document.getElementById('toolTipBox').style.left = x-2+diffX+document.body.scrollLeft+"px";
+    theObj.onmouseout=hideMe;
+}
+
+function hideMe() {
+  document.getElementById('toolTipBox').style.display="none";
+}
+
+function update_item(obj,nm,vl,k,hrg,except)
+{
+	if (obj.checked)
+	{
+		if((hrg == 0) || (hrg=='')  || (hrg==null))
+		{
+			alert('Pemeriksaan lab '+nm+ 'masih belum mempunyai tarif!!');
+			obj.checked=false;
+			return false;
+		}
+			window.opener.addItem(vl,nm);
+			obj.disabled = true;
+			if(except!="")
+			{
+				window.alert('Test Laboratorium "'+except+'" tidak dijamin perusahaan/asuransi');
+			}
+	}
+}
+
+function selPar()
+{
+	var tblList = window.opener.document.getElementById("list_parlab");
+    var tblBody = tblList.tBodies[0];
+	var lastRow = tblBody.rows.length;
+	
+	if(lastRow>0)
+	{
+		for (var i = 0; i <= lastRow; i++) {
+			var par = window.opener.document.getElementsByName('lpid[]');
+			for (var j=0; j<=par.length; j++)
+			{
+				document.getElementById('p['+par[j].value+']').checked = true;
+				document.getElementById('p['+par[j].value+']').disabled = true;
+				if(window.opener.document.getElementById('lgdid['+par[j].value+']').value != '')
+				{
+					document.getElementById('g['+window.opener.document.getElementById('lgdid['+par[j].value+']').value+']').checked = true;
+					document.getElementById('g['+window.opener.document.getElementById('lgdid['+par[j].value+']').value+']').disabled = true;
+				}
+			}
+		}
+	}
+}
+
+function update_itemgr(vgroup,lgdid,nm,gt, obj)
+{
+	var vlpid = new String(vgroup);
+	nlpid = vlpid.split(';');
+	var nama = new String(nm);
+	v_par = nama.split(';');
+	
+		if(obj.checked)
+		{
+			for (var i = 0; i < nlpid.length; i++)
+			{
+				if((nlpid[i]!='') && (v_par[i]))
+				{
+					obj.disabled = true;
+					window.opener.addItemGroup(nlpid[i],v_par[i],lgdid,gt);
+					document.getElementById('p['+nlpid[i]+']').checked = true;
+					document.getElementById('p['+nlpid[i]+']').disabled = true;
+				}
+			}
+		}
+		else
+		{
+			for (var i = 0; i < nlpid.length; i++)
+			{
+				if(nlpid[i]!='')
+				{
+					document.getElementById('p['+nlpid[i]+']').checked = false;
+				}
+			}
+		}
+}
+
+</script>
+<!--body onLoad="return cek_toogle();"-->
+<body onLoad="selPar();">
+<div class="general-container">
+<form action="?mod=act_set_param&pid={PID}&tipe={TIPE}&cmd=admit_lab&{JAMIN}&{BEBAS}&{SID}" method="post" name="frm" class="forms">
+<header>{{SET PARAMETER ORDER}}</header>
+
+<table width="85%" border="0" align="center" cellpadding="1" cellspacing="1" class="typ1 strp">
+  <tr>
+    <td width="14%" class="label">{Nama Pasien}</td>
+    <td width="86%">: [ {VNORM} ] - {VNPASIEN}</td>
+  </tr>
+	<tr style="display:none"> 
+		<td height="21" class="label">Total Rp.</td>
+        <td>: <input type="button" class="textbox2" name="total" value="0,00" size="10" style="text-align:right;"></td>
+  </tr>
+</table>
+<br>
+<table  align="left"  cellspacing="0"  class="typ1 strp">
+  <tr id="trd" style="display:">
+  	<td>
+	<table width="200"  class="typ1 strp" >
+	<!-- BEGIN DYNAMIC BLOCK: row_1g -->
+    {DEPT}
+	  <tr>
+		<td class="label"><span class="linebuttom_grey" style="font-size:9px;">
+			<input type="checkbox" name="g[{lgdid}]" id="g[{lgdid}]" value="{valuegroup}" class="small_checkbox"  onclick="update_itemgr('{valuegroup}','{lgdid}','{LP_PARAM}','{GROUP_TEXT}', this);" onmouseover="toolTip('{LP_PARAM}', this)" />
+            {GROUP_TEXT}<span id='toolTipBox'></span>
+		</span></td>
+		</tr>
+	<!-- END DYNAMIC BLOCK: row_1g -->
+	</table>
+	</td>
+	<td>
+    
+	<table width="200" class="typ1 strp"  >
+	<!-- BEGIN DYNAMIC BLOCK: row_2g -->
+     {DEPT}
+	  <tr>
+		<td colspan="2" class="label"><span class="linebuttom_grey" style="font-size:9px;">
+			<input type="checkbox" name="g[{lgdid}]" id="g[{lgdid}]" value="{valuegroup}" class="small_checkbox"  onclick="update_itemgr('{valuegroup}','{lgdid}','{LP_PARAM}','{GROUP_TEXT}', this);" onmouseover="toolTip('{LP_PARAM}', this)" />
+           {GROUP_TEXT}<span id='toolTipBox'></span>
+		</span></td>
+		</tr>
+	<!-- END DYNAMIC BLOCK: row_2g -->
+	</table>
+	</td>
+	<td>
+	<table width="200" class="typ1 strp"  >
+	<!-- BEGIN DYNAMIC BLOCK: row_3g -->
+     {DEPT}
+	  <tr>
+		<td colspan="2" class="label"><span class="linebuttom_grey" style="font-size:9px;">
+			<input type="checkbox" name="g[{lgdid}]" id="g[{lgdid}]" value="{valuegroup}" class="small_checkbox"  onclick="update_itemgr('{valuegroup}','{lgdid}','{LP_PARAM}','{GROUP_TEXT}', this);" onmouseover="toolTip('{LP_PARAM}', this)" />
+            {GROUP_TEXT}<span id='toolTipBox'></span>
+		</span></td>
+		</tr>
+	<!-- END DYNAMIC BLOCK: row_3g -->
+	</table>
+	</td>
+	<td>
+	<table width="200" class="typ1 strp"  >
+	<!-- BEGIN DYNAMIC BLOCK: row_4g -->
+     {DEPT}
+	  <tr>
+		<td colspan="2" class="label"><span class="linebuttom_grey" style="font-size:9px;">
+			<input type="checkbox" name="g[{lgdid}]" id="g[{lgdid}]" value="{valuegroup}" class="small_checkbox"  onclick="update_itemgr('{valuegroup}','{lgdid}','{LP_PARAM}','{GROUP_TEXT}', this);" onmouseover="toolTip('{LP_PARAM}', this)" />
+            {GROUP_TEXT}<span id='toolTipBox'></span>
+		</span></td>
+		</tr>
+	<!-- END DYNAMIC BLOCK: row_4g -->
+	</table>
+	</td>
+	<td>
+	<table width="200"  class="typ1 strp" >
+	<!-- BEGIN DYNAMIC BLOCK: row_5g -->
+     {DEPT}
+	  <tr>
+		<td colspan="2" class="label"><span class="linebuttom_grey" style="font-size:9px;">
+			<input type="checkbox" name="g[{lgdid}]" id="g[{lgdid}]" value="{valuegroup}" class="small_checkbox"  onclick="update_itemgr('{valuegroup}','{lgdid}','{LP_PARAM}','{GROUP_TEXT}', this);" onmouseover="toolTip('{LP_PARAM}', this)" />
+            {GROUP_TEXT}<span id='toolTipBox'></span>
+		</span></td>
+		</tr>
+	<!-- END DYNAMIC BLOCK: row_5g -->
+	</table>
+	</td>
+</tr>
+</table>
+<br \>
+<table border="0" align="center" cellpadding="2" cellspacing="1" id="tbl_normal" class="typ1 strp" >
+
+  <tr valign="top" id="trd" style="display:"> 
+
+<!-- BEGIN DYNAMIC BLOCK: row -->
+<td align="left" bgcolor="#F5F5F5">
+
+  <table width="200" border="0" align="left" cellpadding="0" cellspacing="0" id="tbl_normal">
+          <!-- BEGIN DYNAMIC BLOCK: rew -->
+          <tr valign="top"> 
+            <td height="18" colspan="2" align="left" valign="middle" class="subhead"><strong>&nbsp;&nbsp;{GROUP}</strong></td>
+          </tr>
+          <tr valign="top"> 
+            <td height="5" colspan="2" align="left" bgcolor="#F5F5F5"></td>
+          </tr>
+          
+          <!-- BEGIN DYNAMIC BLOCK: riw -->
+          <tr valign="top" style="display:{VNONE}"> 
+            <td align="left" id="k{LPID}" class="linebuttom_grey"> &nbsp; <input type="checkbox" name="p[{LPID}]" id="p[{LPID}]" value="{LPID}" class="small_checkbox"  onchange="update_item(this,'{PARAM}','{LPID}',k{LPID},{VHRG},{EXCEPT});">{PARAM}</td>
+		  </tr>
+					<!-- END DYNAMIC BLOCK: riw -->
+        
+          <!-- END DYNAMIC BLOCK: rew -->
+
+        </table>
+
+</td>
+
+<!-- END DYNAMIC BLOCK: row -->
+	
+    </tr>     
+
+          <tr valign="top"><td colspan="{NUMTD}" align="center"> <p>&nbsp;</p>    
+			<input type="hidden" name="tot" >
+        <input type="button" name="Tutup" value="{TUTUP}" onClick="window.close();" class="btn btn-primary">
+        &nbsp; 
+        <!--<input type="button" name="submitBtn2" value=" {Tutup} " class="buttons" onClick="window.close();">--></td>
+          </tr>
+  </table>
+</form>
+</div>
+</body>
+<!-- end patient_laboratory_form_simple -->

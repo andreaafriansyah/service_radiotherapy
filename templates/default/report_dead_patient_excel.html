@@ -1,0 +1,59 @@
+<!-- start report_dead_patient_excel -->
+
+<table width="100%"  align="center"  >
+    <tr> 
+      <td width="65%" align="center"><p>&nbsp;</p>
+        <p>{RS NAME}<br />
+        {RS ADDRESS}, {RS CITY}<br />
+        {RS PHONE}<br />
+        </p></td>
+    </tr>
+</table>
+<br>
+<table width="100%"  align="center"   >
+  <tr>
+    <td width="5%" rowspan="2" align="center" valign="middle" >NO</td>
+    <td width="11%" rowspan="2" align="center" valign="middle" >{REG DATE}</td>
+    <td width="8%" rowspan="2" align="center" valign="middle" >{NO REG}</td>
+    <td width="8%" rowspan="2" align="center" valign="middle" >{MRN}</td>
+    <td width="17%" rowspan="2" align="center" valign="middle" >{NAME}</td>
+    <th width="8%" rowspan="2" align="center" valign="middle" >{SEX}</th>
+    <th width="8%" rowspan="2" align="center" valign="middle" >{UMUR}</th>
+    <td width="12%" rowspan="2" align="center" valign="middle" >{DOCTOR}</td>
+    <td rowspan="2">{DEAD_TIME}</td>
+    <td rowspan="2">TMP MENINGGAL</th>
+    <td colspan="2" align="center" >{PASIEN MENINGGAL}</td>
+    <td rowspan="2">{ICD}</th>
+    <td rowspan="2">{DIAGNOSA_DEAD}</th>
+    <td colspan="2">{JS_DEAD}</th>
+  </tr>
+  <tr>
+    <td align="center" >&lt; 48 {JAM} </td>
+    <td align="center" >&gt; 48 {JAM}</td>
+    <th align="center" >{DOA}</th>
+    <th align="center" >{DNR}</th>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row --> 
+  <tr>
+    <td align="center">{NO}</td>
+    <td align="center"><span >{REG DATE}</span></td>
+    <td align="center"><span >{NO REG}</span></td>
+    <td align="center">{MRN}</td>
+    <td>{NAME}&nbsp;{VTITLE}</td>
+    <td>{VSEX}</td>
+    <td>{VUMUR}</td>
+    <td align="left"><span >{DOCTOR}</span></td>
+	  <td align="center">{VDEAD_TIME}</td>
+    <td align="center">{VPLACE}</td>
+	  <td width="9%" align="center">{VK_48}</td>
+	  <td width="9%" align="center">{VL_48}</td>
+    <td align="center">{VICD}</td>    
+    <td align="center">{VDIAGNOSA_DEAD}</td>
+    <td width="9%" align="center">{VDOA}</td>
+    <td width="9%" align="center">{VDNR}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+</table>
+{PREVNEXT}<br>
+<br>
+<!-- end report_dead_patient_excel -->

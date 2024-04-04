@@ -1,0 +1,85 @@
+<!-- START: mutu_master_skp_add.html -->
+
+<script type="text/javascript">
+	function cek_angka (e) {
+	    var ank = e.charCode ? e.charCode : e.keyCode;
+
+	    if (ank != 8 && ank != 46 && (!ank >= 37 || !ank <= 40)) {        
+	        if (ank < 48 || ank > 57) 
+	            return false;
+	    }
+	}
+
+	function doAdmit () {
+		if (!checkBlank(frm.nama_skp)) return false;
+
+		var no_urut = frm.no_urut;
+		if (no_urut.value == '' || no_urut.value == 0) {
+			no_urut.focus();
+			no_urut.style.backgroundColor = "wheat";
+			alert('No urut Tidak Boleh Kosong Atau Nol');
+
+			return false;
+		}
+
+		var is_jml = frm.is_jumlah.value;
+		if (is_jml == 't')
+			if (!checkBlank(frm.parent_mmsid)) return false;
+
+		if (confirm('Proses Data ? '))
+            frm.submit();
+
+        return false;
+	}
+
+	function showParent (status) {
+		if (status == 't')
+			$("#tr_parvar").show();
+		else
+			$("#tr_parvar").hide();
+	}
+</script>
+
+<h1>{TITLE}</h1>
+
+<form name="frm" id="frm" method="POST" action="?mod=mutu_nh&cmd=master_skp_add&act={VACT}&{SID}" class="centered" style="width: 500px;">
+	<input type="hidden" name="mmsid" id="mmsid" value="{VMMSID}" />
+
+	<table width="100%">
+		<tr>
+			<td class="label" width="15%">{NAMA}</td>
+			<td width="30%"><input type="text" name="nama_skp" id="nama_skp" value="{VNAMA}" style="width: 75%;" /></td>
+		</tr>
+		<tr>
+			<td class="label">{NO_URUT}</td>
+			<td><input type="text" name="no_urut" id="no_urut" value="{VNO_URUT}" onkeypress="return cek_angka(event);" /></td>
+		</tr>
+		<tr>
+			<td class="label">{STATUS}</td>
+			<td>
+				<input type="radio" name="is_aktif" id="aktif" value="t" {CHKAKTIF} />&nbsp;{AKTIF}&nbsp;
+				<input type="radio" name="is_aktif" id="unaktif" value="f" {CHKUNAKTIF} />&nbsp;{UNAKTIF}
+			</td>
+		</tr>
+		<tr>
+			<td class="label">{IS_JML}</td>
+			<td>
+				<input type="radio" name="is_jumlah" id="ya" value="t" {CHKYA} onchange="showParent('t');" />&nbsp;{YA}&nbsp;
+				<input type="radio" name="is_jumlah" id="tidak" value="f" {CHKTDK} onchange="showParent('f');" />&nbsp;{TDK}
+			</td>
+		</tr>
+		<tr id="tr_parvar">
+			<td class="label">{PARVAR}</td>
+			<td>{CBPARVAR}</td>
+		</tr>
+	</table>
+
+	<input type="button" name="save" id="save" value="{SAVE}" onclick="doAdmit();" />&nbsp;
+	<input type="button" name="close" id="close" value="{CLOSE}" onclick="window.close();" />
+</form>
+
+<script type="text/javascript">
+	this.onload = showParent('{VISJML}');
+</script>
+
+<!-- END: mutu_master_skp_add.html -->

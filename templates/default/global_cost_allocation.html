@@ -1,0 +1,118 @@
+<!-- start global_cost_allocation -->
+
+<script src="images/calendar2.js" type=text/javascript></script>
+
+<script src="images/calendar2-en.js" type=text/javascript></script>
+<script src="images/calendar2-start.js" type=text/javascript></script>
+
+
+<script language="javascript">
+{MSG}
+
+function checkfirst()
+{
+  var frm = MWJ_findObj('frm');
+  if (!checkBlankText(frm.tgl)) return;
+  if (!checkBlankAndNumber(frm.coaid,frm.dccid,frm.amount)) return;
+  if (confirm('Do Allocation Now?'))
+  {
+	frm.realpost.value = 'yes';
+	var dccids = $("#frm2").serialize();
+	alert(dccids);
+  	frm.action += "&"+dccids;
+  	frm.submit();
+  }
+}
+
+function refreshme()
+{
+	var frm = MWJ_findObj('frm');
+	frm.submit();
+}
+
+function updateval()
+{
+	var unall = MWJ_findObj('unall');
+	var unallocated = 100 - ({CALC});
+	
+	if (unallocated == 0) 
+	{
+		unall.disabled = false;
+		unall.value = 'Lanjutkan';
+	}
+	else
+	{
+		unall.disabled = true;
+		unall.value = 'Belum Teralokasikan: ' + unallocated + ' %';
+	}
+	
+}
+
+function mystdfloat(obj)
+{
+	var j = obj.value;
+	var k = obj.value;
+	//var myreg		= /\.$/;
+	//var adakoma = myreg.test(j);
+	
+	//if (adakoma) j = j + '0';
+	var n = parseFloat(j);
+	n = isNaN(n) ? 0 : k;
+	obj.value = n;
+}
+</script>
+<div class="general-container">
+
+	<form name="frm" id="frm" action="?mod=accounting&cmd=global_cost_allocation&{SID}" method="POST" class="forms">
+		<header>Alokasi Biaya Berdasarkan Cost Center</header>
+		<input type=hidden name=mod value="accounting">
+		<input type=hidden name=cmd value="global_cost_allocation">
+		<input type=hidden name=realpost value="">
+		<div class="padding-10 form-bg">
+			<fieldset class="sxt">
+				<div>
+					<label class="float-fix">Tanggal</label>
+					<input class="float" style="width: 50%;" type=text name="tgl" value="{TGLTRANS}" onChange="refreshme();">
+					<span class="float fas fa-calendar-alt append" onClick="return showCalendar('tgl', 'd-mm-y')"></span>
+				</div>
+			</fieldset>
+			<fieldset class="fth">
+				<div>
+					<label>Chart Of Account</label>
+					{LST}
+				</div>
+			</fieldset>
+			<fieldset class="fth">
+				<div>
+					<label>Sumber Cost Center</label>
+					{CC}
+				</div>
+			</fieldset>
+			<fieldset class="sxt">
+				<div>
+					<label>Saldo Nominal (Rp)</label>
+					<input type=text name=bal2 value="{bal2}" readonly><input type=hidden name=bal value="{bal}">
+				</div>
+			</fieldset>
+			<fieldset class="sxt">
+				<div>
+					<label>Nominal untuk dibagi (Rp)</label>
+					<input type=text name=amount value="{amount}">
+				</div>
+			</fieldset>
+		</div>
+		<footer>
+			<input class="btn btn-primary" type="button" id="unall" value="Belum Teralokasikan: 100 %" onClick="checkfirst()" disabled>
+		</footer>
+	</form>
+
+	<form name="frm2" id="frm2" method="POST" class="forms">
+		<style>#alloc input[type=text] { width: 50%; }</style>
+		<table width="100%" class="typ2" id="alloc">
+			{DCC}
+		</table>
+	</form>
+
+</div>
+<Script>updateval();</Script>
+<!-- end global_cost_allocation -->

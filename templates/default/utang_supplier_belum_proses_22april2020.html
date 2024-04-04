@@ -1,0 +1,83 @@
+<!-- START: utang_supplier_belum_proses.html -->
+
+<!-- BEGIN DYNAMIC BLOCK: search -->
+<form name="myform" id="myform" method="POST" action="?mod=accounting_report&cmd=utang_supplier_belum_proses" class="forms">
+    <input type="hidden" name="xls" id="xls" value="" />
+    <input type="hidden" name="show" id="show" value="" />
+
+    <header>{{Utang Belum Proses AP Purchasing}}</header>
+
+    <div class="form-bg padding-10">
+        <fieldset class="fth">
+            <div>
+                <label class="float-fix">Sampai Dengan Tanggal</label>
+                <input class="float" style="width: 32%; text-align: center;" type="text" name="tgl1" id="tgl1" value="{VTGL1}" readonly="" />
+                <span class="float append fas fa-calendar-alt" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+            </div>
+        </fieldset>
+
+        <fieldset class="hlf">
+            <div>
+                <label>{{Supplier}}</label>
+                {cb_dokter}
+            </div>
+        </fieldset>
+    </div>
+
+    <footer>
+        <input class="btn btn-primary" type="button" value="{{Lihat}}" onclick="show_data('');" />
+        <input class="btn btn-default" type="button" value="{{Export To Excel}}" onclick="show_data('yes');" />
+    </footer>
+</form>
+<!-- END DYNAMIC BLOCK: search -->
+
+<table width="100%" class="typ1 strp">
+    <thead>
+        <tr>
+        <th width="2%">No</th>
+            <th>{{Tgl Penerimaan}}</th>
+            <th>{{Nama Supplier}}</th>
+            <th>{{NO PO}}</th>
+            <th width="20%">{{Nominal Sisa}}</th>
+      </tr>
+    </thead>
+  <tbody>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <tr>
+            <td align="center">{vno}</td>
+            <td align="center">{tgl_penerimaan}</td>
+            <td>{nama_supp}</td>
+            <td align="center">{no_po}</td>
+            <td align="right">{nominal}</td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+    </tbody>
+    <tfoot>
+        <tr>
+            <td colspan="4" align="right"><b>{{TOTAL}}</b></td>
+            <td align="right"><b>{total}</b></td>
+        </tr>
+    </tfoot>
+</table>
+
+<script type="text/javascript">
+    function show_data (myxls)
+    {
+        document.getElementById('show').value = 'yes';
+
+        if (myxls == 'yes')
+        {
+            document.getElementById('xls').value = 'yes';
+            $('#myform').attr('action', '?mod=accounting_report_noheader&cmd=utang_supplier_belum_proses');
+        }
+        else
+        {
+            document.getElementById('xls').value = '';
+            $('#myform').attr('action', '?mod=accounting_report&cmd=utang_supplier_belum_proses');
+        }
+
+        $('#myform').submit();
+    }
+</script>
+
+<!-- END: utang_supplier_belum_proses.html -->

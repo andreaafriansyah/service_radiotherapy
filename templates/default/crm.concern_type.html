@@ -1,0 +1,56 @@
+<!-- start crm.concern_type.html -->
+<div class="general-container">
+<h1>{TITLE}</h1>
+<form method="POST" action="{HREF}" class="forms">
+    <div class="padding-10 form-bg cls-insurance">
+        <fieldset>
+            <fieldset>
+                <div>
+                    <label>{NAME}</label>
+                    <input type="text"  id="src_name" name="src_name" value="{VSRCNAME}"/>
+                     </div>
+            </fieldset>
+        </fieldset>
+    </div>
+        <footer>
+            <input type="hidden" class="btn btn-primary" name="show" value="" />    
+            <input type="submit" class="btn btn-primary" name="Submit" value="{SRC}" onclick="document.form.login_button.disabled=true;document.form.login_button.bgcolor='#ABB4CC';document.form.show.value='t';document.form.login_button.value='PLEASE WAIT ....';document.form.submit();">
+        </footer>
+</form>  
+
+<div class="listing"> 
+<div style="margin: 0 auto 5px auto;">
+<input type="button" class="buttons btn btn-primary" onclick="location.replace('{HREFADD}')" value="{ADD}" />
+</div>
+<table width="100%" class="typ1 strp">
+<thead> 
+<tr>
+	<th align="center" width="5%">{NO}</th>
+    <th align="center">{NAME}</th>
+    <th align="center">{CREATED_BY}</th>
+    <th align="center">{CREATED_DATE}</th>
+    <th align="center">{MODIFIED_BY}</th>
+    <th align="center">{MODIFIED_DATE}</th>
+	<th align="center" width="10%">{FUNGSI}</th>
+</tr>
+</thead>
+<!-- BEGIN DYNAMIC BLOCK: row -->
+<tr valign="top" bgcolor="#ffffff">
+	<td align="center"> &nbsp; {VNO} </td>
+    <td align="left">{VNAME}</td>
+    <td align="left">{VCREATED_BY}</td>
+    <td align="left">{VCREATED_DATE}</td>
+    <td align="left">{VMODIFIED_BY}</td>
+    <td align="left">{VMODIFIED_DATE}</td>
+	<td align="center">{VFUNGSI}</td>
+</tr>
+<!-- END DYNAMIC BLOCK: row -->
+<tfoot>
+  	<td colspan="9" align="right" valign="middle">&nbsp;{PREVNEXT}</td>
+</tfoot>
+</table>
+</div> 
+
+<!-- end crm.concern_type.html -->
+
+

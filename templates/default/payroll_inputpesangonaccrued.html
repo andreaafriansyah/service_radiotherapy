@@ -1,0 +1,32 @@
+<!-- start inputpesangonaccrued.html -->
+<script language="JavaScript">
+function checkForm(frm){
+	if(frm.prosentase.value == "" || isNaN(frm.prosentase.value) || frm.prosentase.value < 1){
+		window.alert('You Must Fill The Prosentase For Pesangon With a Valid Number and Greater Than 1');
+		frm.prosentase.focus();
+		return false;
+	}
+	
+	return true;
+}
+</script>
+<form name="form1" method="post" action="?mod=payroll_pesangon&cmd=act_add_pesangon" onSubmit="return checkForm(this);">
+	<table width="100%">
+		<tr> 
+			<td colspan="2">{TITLE}</td>
+		</tr>
+		<tr> 
+			<td width="53%">{NILAI}</td>
+			<td width="47%"><input type="text" name="prosentase" value="{VNILAI}"></td>
+		</tr>
+		<tr> 
+			<td colspan="2">
+				
+					<input type="submit" name="Submit" value="Save">
+					<input type="button" name="Button" value="Cancel" onclick="window.close();">
+				
+			</td>
+		</tr>
+	</table>
+</form>
+<!-- end inputpesangonaccrued.html -->

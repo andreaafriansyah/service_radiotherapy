@@ -1,0 +1,62 @@
+<!-- start formula_laboratory_list.html --> 
+
+<div class="general-container">
+
+<form action="" method="GET" id="frm" class="forms">
+
+<header>{Nilai_Normal_Radiologi}</header>
+
+<input type="hidden" value="reff_laboratory" name="mod" />
+<input type="hidden" value="formula_list" name="cmd" />
+<input type="hidden" value="{TYPE}" name="tipe" />
+
+  <div class="padding-10 form-bg">
+
+        <fieldset>
+            <div>
+                <label>{Cari Template}</label>
+                <input name="cari" type="text" id="cari" value="{VCARI}" size="55" >
+            </div>
+        </fieldset>
+  </div>
+
+<footer>
+<input type="button" name="Button" class="btn btn-default" value="{{Tambah}}"  onClick="window.location.replace('?mod=reff_laboratory&cmd=formula_add&tipe={TYPE}&{SID}');">
+<input type="submit" name="Submit" class="btn btn-primary" value="{{Cari}}" >
+</footer>
+</form>
+
+
+<table width="100%" class="typ1 strp">
+  <thead>
+  <tr align="center"> 
+    <th width="20%" >{Test/Tindakan}</th>
+    <th width="42%" >{Nilai_Normal}</th>
+    <th width="18%" >{Deskripsi}</th>
+    <!--- td width="19%" style="display:none;">{Dokter}</td --->	
+    <th width="20%" >{Fungsi}</th>
+  </tr>
+  </thead>
+  <tbody>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr> 
+    <td  height="23">{VTITLE}</td>
+    <td >{VISI}</td>
+    <td >{VDESC}</td>
+    <!--- td align="center" style="display:none;">{VDOK}</td --->
+    <td align="center">
+			<input name="pilihan{FOBID}" type="hidden" id="pilihan{FOBID}" value="{VISI_PILIH}">
+      <input type="button" class="btn btn-primary" name="Button" value="{Ubah}"  onClick="window.location.replace('?mod={VMOD}&cmd=formula_ubah&tipe={VTIPE}&fobid={FOBID}&doc_id={DOC_ID}&{SID}');"> &nbsp;&nbsp;
+      <input type="button" class="btn btn-primary" name="Button2" value="{Hapus}"  onClick="if(window.confirm('{Hapus formula} ?')){window.location.replace('?mod={VMOD}&cmd=formula_hapus&tipe={VTIPE}&fobid={FOBID}&{SID}');}else{return false;}" />
+    </td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  </tbody>
+  <tfoot>
+  	<tr>
+    	<td colspan="4" class="paging">{PREVNEXT}&nbsp;</td>
+    </tr>
+  </tfoot>
+</table>
+</div>
+<!-- end formula_laboratory_list.html -->

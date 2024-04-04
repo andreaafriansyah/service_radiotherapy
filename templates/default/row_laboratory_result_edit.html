@@ -1,0 +1,35 @@
+<!-- start row_lab_result_edit -->
+<!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr class={LIST}>      
+      <td align="center">&nbsp;</td>
+      <td align="center">{SUBNO} </td>
+      <td align="left">
+        {VNAMA_PARAM}&nbsp;&nbsp;{FORMULA} <br />
+		  <br />{VCB_SUPP}
+        <input type="hidden" id="id_lab" name="id_radio[{LPID}]" value="{LPID}" />
+        <input type="hidden" id="nm_lab" name="nm_radio[{LPID}]" value="{VNAMA_PARAM}" />
+        <input type="hidden" id="nj_lab" name="nj_radio[{LPID}]" value="{VNJ_LAB}" />
+        <input type="hidden" id="is_rujukan" name="is_rujukan[]" value="{VIS_RUJUK}" />
+        <input type="hidden" id="kode_rujukan" name="kode_rujukan[]" />
+      </td>
+      <td>{METHOD}</td>
+      <td align="left">{INP}<!--&nbsp;&nbsp;{VUNIT}--></td>
+      <!--<td>
+          <center>{VIS_RUJUKAN}</center>
+      </td>
+      <td align="left">{VCB_SUPP}</td>-->
+    <td align="center">{VN_NORMAL}</td>
+	  <td>
+			{VINFO_NREF}
+	 </td>
+	<td>
+		{VKETERANGAN}
+	</td>
+      <td align="left">{VUNIT} </td>
+	  <td align="center"><input type="checkbox" name="deplo[{VCHLODID}]" id="deplo[{VCHLODID}]" value="t" {VCHKCHDEPLO} /></td>
+	  <td>&nbsp;</td>
+    </tr>
+    {VSUB_ROW}
+<!-- END DYNAMIC BLOCK: row -->
+
+<!-- end row_lab_result_edit -->

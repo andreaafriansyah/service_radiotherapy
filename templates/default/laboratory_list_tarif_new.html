@@ -1,0 +1,126 @@
+<!-- start laboratory_list_tarif_new.html -->  
+<form class="forms clear" action="?mod=laboratory_noheader&cmd=list_tarif_act&lpid={LPID}&periode_id={PERIODE_ID}&fgid={FGID}&mode=edit&tdkname={VTDK_NAME}&{SID}" name="frm" method="post">
+    <header>
+        <div class="search-toggle">
+            {VTDK_NAME}
+        </div>
+        {TITLE}
+    </header>
+    <div class="padding-10 form-bg">
+        
+        <fieldset class="hlf">
+            <div>
+                <label>{Periode}</label>
+                {CMBPERIODE}
+            </div>
+        </fieldset>
+        <fieldset class="hlf">
+            <div>
+                <label>{FIRMGRUP}</label>
+                {CBFGID}
+            </div>
+        </fieldset>
+
+    </div>
+
+<table width="100%" class="typ2 strp">
+  <thead>
+    <tr>
+    <th>{KLASNAME}</th>
+    <th {DISPCRM}>{COSTDR}</th>
+    <th {DISPCRM}>{SALESRS}</th>
+    <th {DISPCRM}>{COSTJP}</th>
+    <th {DISPCRM}>{BAHP}</th>
+    <th {DISPCRM}>{COSTOTH}</th>
+    <th>{THARGA}</th>
+    <th style="display:{VIEWASKES}">{SKB}</th>    
+    <th style="display:{VIEWASKES}">{IURBAYAR}</th> 
+    <th>KSO</th>
+  </thead>
+  <tbody>
+      <!-- BEGIN DYNAMIC BLOCK: row -->
+      <tr> 
+        <td>{VKLASNAME}</td>
+        <td align="right" {DISPCRM}>{VCOSTDR}</td>
+        <td align="right" {DISPCRM}>{VSALESRS}</td>
+        <td align="right" {DISPCRM}>{VCOSTJP}</td>
+        <td align="right" {DISPCRM}>{VBAHP}</td>
+        <td align="right" {DISPCRM}>{VCOSTOTH}</td>
+        <td align="right" class="pink">{VTHARGA}</td>
+        <td align="right" style="display:{VIEWASKES}" class="yellow">{VSKB}</td>
+        <td align="right" style="display:{VIEWASKES}" class="green">{VIURBAYAR}</td>
+        <td align="right">{KSO}</td>
+      </tr>
+      <!-- END DYNAMIC BLOCK: row -->
+  </tbody>  
+</table>
+    <footer>
+        <!--input class="btn btn-default" type="button" name="submitBtn3" value="{AddEdit}" id="addedit" {DISPCRM} />
+        <input class="btn btn-default" type="button" name="submitBtn2" value="{Tutup}"  onclick="window.close();" /-->
+
+        {SUBMIT}
+        {BATAL}
+    </footer>
+
+</form>
+
+<script language="javascript">
+    $("input#addedit").click(function()
+    {
+        window.location.replace("?{PARAM}");
+    });
+    
+    $("select#periode_id").change(function()
+    {
+        var periode_id = $(this).val();
+    	var fgid		= document.getElementById('fgid').value;
+        window.location.replace("?{PARAMF}&periode_id=" + periode_id+'&fgid=' + fgid);
+    });
+	
+    $("select#fgid").change(function()
+    {
+        var fgid = $(this).val();
+    	var periode_id		= document.getElementById('periode_id').value;
+        window.location.replace("?{PARAMF}&fgid=" + fgid+'&periode_id=' + periode_id);
+    });
+        
+    $("input#batal").click(function()
+    {
+        var param = "{PARAM}";
+        param = param.replace("&mode=edit", "");
+        window.location.replace("?" + param);
+    });
+    
+    function cek_angka(e,id){
+        var ank=e.charCode? e.charCode : e.keyCode;
+        
+        if (ank!=8){
+            if (ank<46||ank==47||ank>57){
+                return false;
+            }
+        }
+    }
+    
+    function re_cal(id)
+    {
+    	dr		= document.getElementById('cost_dr'+id).value;
+    	rs		= document.getElementById('sales_rs'+id).value;
+    	other	= document.getElementById('cost_other'+id).value;
+    	jp		= document.getElementById('cost_jp'+id).value;
+    	sales_bahp	= document.getElementById('sales_bahp'+id).value;
+    	
+    	skb		= document.getElementById('skb'+id).value;
+    	
+    	if(dr=="") dr = 0;
+    	if(rs=="") rs = 0;
+    	if(other=="") other = 0;
+    	if(jp=="") jp = 0;
+		if(sales_bahp=="") sales_bahp = 0;
+    	if(skb=="") skb = 0;
+		    	
+    	document.getElementById('total'+id).value = parseFloat(dr) + parseFloat(rs) + parseFloat(other) + parseFloat(jp) + parseFloat(sales_bahp);
+    	document.getElementById('iurbayar'+id).value = parseFloat(document.getElementById('total'+id).value) - parseFloat(skb);
+    }
+
+</script>	
+<!-- end laboratory_list_tarif_new.html -->

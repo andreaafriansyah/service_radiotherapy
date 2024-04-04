@@ -1,0 +1,79 @@
+<!-- start nurse_list.html -->
+<h1>{LIST}</h1> 
+
+<script>
+$(document).ready(function(){
+     $(".childshow").click(function (e) {
+         e.stopPropagation();
+         if ($(this).children('.childshow').is(':visible')) {
+             $(this).children('.childshow').hide();
+
+         } else {
+
+             $(this).children('.childshow').show();
+         }
+     });
+});
+</script>
+<table width="100%" class="typ1 strp">
+  <thead> 
+      <th align="center">{Titel}</th>
+        <th align="center">{Nama}</th>
+        <th align="center">{Jabatan}</th>
+        <th align="center">{Telepon}</th>
+        <th align="center">Handphone</th>
+        <th align="center">{Tanggal_Masuk}</th>
+        <th align="center">{Perawat} ?</th>
+        <th width="20%"><!-- {FUNGSI} --></th>
+  </thead>
+  {KOSONG} 
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr> 
+    <td align="center">{TITEL}</td>
+    <td class="lightblue"><!--<img src="images/icon/{VSEX}" alt="{SEX}" />-->
+      {NAMA}</td>
+    <td align="center">{JABATAN}</td>
+    <td >{TELEPON}</td>
+    <td >{MOBILE}</td>
+    <td align="center">{JOIN}</td>
+    <td align="center">{STATUS}</td>
+    <td align="center">
+<!--
+        <div class="childshow" style="float: right;">
+
+            <img src="img/system/icons/Cross.png" style="width: 14px; height: 14px; cursor: pointer; background: #ccc;">
+
+            <div class="childshow" style="display: none; position: absolute; background: #fff; min-width: 100px; border: 1px solid #ccc; border-radius: 2px; padding: 1px; margin-top: -21px; margin-left: -110px; white-space: nowrap;">
+                
+                <div style="background: #fff; border-right: 1px solid #ccc; border-top: 1px solid #ccc; transform: rotate(45deg); width: 8px; height: 8px; float: right; margin-right: -6px; margin-top: 8px;"></div>
+                <div style="padding: 4px; overflow: hidden;">
+                    <a href="#" style="float: right; width: 16px; height: 16px; background: red"></a>
+                    <a href="#" style="float: right; width: 16px; height: 16px; background: blue"></a>
+                    <a href="#" style="float: right; width: 16px; height: 16px; background: green"></a>
+                    <a href="#" style="float: right; width: 16px; height: 16px; background: yellow"></a>
+                </div>
+
+            </div>
+
+        </div>
+
+
+      </a>
+      -->
+    	<input type="button" name="bt_dept" value="{Plafon}" onclick="NewWindow('?mod=nurse_pop&cmd=setup_plafon&empid={VEMPID}&{SID}', 'setup_departemen', 600,600, 'yes'); return false;" class="btn btn-primary" class="btn btn-primary"/>
+      <input type="button" name="bt_dept" value="{DEPARTEMENT}" onclick="popFullScreen('?mod=nurse_pop&cmd=setup_departemen&empid={VEMPID}&{SID}'); return false;" class="btn btn-primary" />
+      <input type="button" name="bt_gudang" value="{GUDANG}" onclick="NewWindow('?mod=nurse_pop&cmd=setup_gudang&pid={VPID}&{SID}', 'setup_gudang', 500,600, 'yes'); return false;" class="btn btn-primary" />
+      <input type="button" name="bt_brg" value="{BRG}" onclick="NewWindow('?mod=nurse_pop&cmd=setup_barang&pid={VPID}&{SID}', 'setup_brg', 500,300, 'yes'); return false;" class="btn btn-primary" />
+      <input type="button" name="bt_aktiv" value="{AKTIVASI}" onClick="NewWindow('?mod=nurse_discharged&empid={VEMPID}&{SID}','nurse_activasi','450','170','auto');return false;" class="btn btn-primary"/>
+      
+
+    </td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  <tfoot>
+  	<td colspan="8" align="right" class="paging">{PREVNEXT}</td>
+  </tfoot>
+</table>
+
+</div>
+<!-- end nurse_list.html -->

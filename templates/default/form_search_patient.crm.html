@@ -1,0 +1,38 @@
+<!-- start patient_search_admit --> 
+<script language="JavaScript">
+function chkfrm()
+{
+	if((form1.pid.value=='')&&(form1.keyword1.value=='')&&(form1.keyword2.value=='')
+		&&(form1.keyword3.value=='')&&(form1.date_birth.value==''))
+	{
+		checkBlank(form1.pid); 
+		return false;	
+	}
+}
+</script>
+<table width="100%"    >
+  <tr>
+    <td >{TITLE}</td>
+  </tr>
+</table>
+<form name="form1" method="GET" action="{AHREF}" onSubmit="return chkfrm(this);">
+<input type="hidden" name="goto_poli" value="yes">
+  <table width="100%"   >
+    <tr> 
+      <td width="40%">Medical Record ID: {HIDDEN}</td>
+      <td width="60%" ><input name="pid" type="text"  value="{NO_RM}"></td>
+    </tr>
+    <tr> 
+      <td>{NAMA} :</td>
+      <td ><input name="keyword1" type="text"  value="{VNAMA}"></td>
+    </tr>	
+    <tr> 
+      <td>{ALAMAT}:</td>
+      <td ><input name="keyword2" type="text"  value="{VALM}"></td>
+    </tr>        
+  </table>
+  <br>
+  <input type="submit" name="Submit"  value="{FIND}">
+  <br>
+</form>
+<!-- end patient_search_admit -->

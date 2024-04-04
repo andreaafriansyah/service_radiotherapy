@@ -1,0 +1,15 @@
+<!-- start edit_diagnosa_awal.html -->
+<h1>{EDIT DIAGNOSA}</h1>
+<form action="?mod=patient_popup&cmd=edit_diagnosa_awal&act=simpan&regpid={REGPID}" method="post" name="frm" id="frm" onsubmit="return chkform_addform(this);">
+	<input name="alasan" type="hidden" value="{ALASAN}" />
+  <table width="100%"   >
+    <thead align="center"> 
+      <th height="30" colspan="3" class="label">{EDIT DIAGNOSA}</th>
+    </thead>
+    <tr> 
+      <td colspan="3" align="left" ><textarea name="diagnosa_awal" id="textarea2" cols="40" rows="4"  style="width: 100%;">{DIAGAWAL}</textarea></td>
+    </tr>
+  </table>
+<input type="submit" name="Submit" value="{Simpan}" >
+</form>
+<!-- end edit_diagnosa_awal.html -->

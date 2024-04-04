@@ -1,0 +1,60 @@
+<!-- START: mutu_list_unit_kecelkaan.html -->
+<script type="text/javascript">
+function open_new() {
+    window.open("?mod=mutu_nh&cmd=mutu_list_unit_kecelakaan_add&{SID}", "Edit Operasi Room", "width=500,height=400");
+}
+</script>
+<!-- <h1 style="text-transform: uppercase;">{TITLE}</h1> -->
+<div class="general-container">
+    <form name="frm" id="frm" method="POST" action="?mod=mutu&cmd=list_unit&{SID}" class="forms" style="width: ;">
+    	<header>{TITLE}</header>
+        <!-- <table width="100%">
+            <tr>
+                <td class="Label">Nama Unit</td>
+                <td>
+                    <input type="text" id="name" name="name" value="{VNAME}" size="75%" />
+                </td>
+            </tr>
+        </table> -->
+        <div class="padding-10 form-bg">
+            <fieldset class="sxt">
+                <div>
+                    <label for="">Nama Unit</label>
+                    <input type="text" id="name" name="name" value="{VNAME}" size="75%" />
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <input class="btn btn-secondary" type="submit" name="view" id="view" value="{{Lihat}}" />&nbsp;
+            <input class="btn btn-primary" type="button" name="new" id="new" value="{{New}}" onclick="open_new();" />&nbsp;
+        </footer>
+    </form>
+    <table width="100%" class="strp typ1">
+        <thead>
+            <tr>
+                <th align="center">No</th>
+                <th align="center">Nama</th>
+                <th align="center">Kepala Unit</th>
+                <th>FUNGSI</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr>
+                <td align="center">{VNO}</td>
+                <td align="left">{VNAMA}</td>
+                <td align="left">{KEPALA}</td>
+                <td align="center">
+                    <a href="#" onClick='window.open("?mod=mutu_nh&cmd=mutu_list_unit_kecelakaan_add&mmukid={VMMUKID}&action=edit&{SID}" ,"Edit Unit","width=600,height=400")'>
+                        <img src='images/icon/note.gif' alt='Edit' border='0'>
+                    </a>
+                    <a href="#" onClick='window.open("?mod=mutu&cmd=mutu_act_list_unit_kecelakaan_add&mmukid={VMMUKID}&action=del&{SID}" ,"Hapus Unit","width=600,height=400")'>
+                        <img src='images/cancel_admission.gif' alt='Hapus' border='0'>
+                    </a>
+                </td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+    </table>
+</div>
+<!-- END: mutu_list_unit_kecelkaan.html -->

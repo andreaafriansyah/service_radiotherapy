@@ -1,0 +1,256 @@
+<!--start mcu_gigi_form.html-->
+<script language="JavaScript">
+var br,lam;
+	function lihat()
+	{
+		if(document.all('gmbr',0).checked) baru.innerHTML=br;
+		else baru.innerHTML="";
+		
+		if(document.all('gmbr',1).checked) lama.innerHTML=lam;
+		else lama.innerHTML="";
+	}
+function status()
+{
+	 if ((!frm.finish[0].checked) && (!frm.finish[1].checked))
+  	{
+    	msgFilterErr('Harap memilih status pemeriksaan.',frm.finish[0]);
+    	return false;
+  	}
+	return true;
+}
+</script>
+<div class="general-container">
+  <form action="?mod=mcu&cmd=act_mcu_patient" method="post" enctype="multipart/form-data" name="frm" id="frm" class='forms'>
+    <input name="jenis" type="hidden" value="{VJNS}">
+    <input name="mpaid" type="hidden" value="{VMPAID}">
+    <input name="mpdid" type="hidden" value="{VMPDID}">
+
+    <header>{{Pemeriksaan Gigi}}</header>
+    <div class="padding-10 form-bg">
+      <fieldset class="thd">
+          <div>
+              <label>
+                {{Pro Tambal}}
+              </label>
+              <textarea name="col[0]" cols="50" rows="5" id="col[0]" class="textmcu">{VCOL[0]}</textarea>
+          </div>
+      </fieldset>
+      <fieldset class="thd">
+          <div>
+              <label>
+                {{Pro Cabut}}
+              </label>
+              <textarea name="col[1]" cols="50" rows="5" id="col[1]" class="textmcu">{VCOL[1]}</textarea>
+          </div>
+      </fieldset>
+      <fieldset class="thd">
+          <div>
+              <label>
+                {{Pro Scaling Calculus}}
+              </label>
+              <textarea name="col[2]" cols="50" rows="5" id="col[2]" class="textmcu">{VCOL[2]}</textarea>
+          </div>
+      </fieldset>
+
+      <fieldset class="thd">
+          <div>
+              <label>
+                {{Pro Prostodonti}}
+              </label>
+              <textarea name="col[3]" cols="50" rows="5" id="col[3]" class="textmcu">{VCOL[3]}</textarea>
+          </div>
+      </fieldset>
+      <fieldset class="thd">
+          <div>
+              <label>
+                {{Pro Orthodonti}}
+              </label>
+              <textarea name="col[4]" cols="50" rows="5" id="col[4]" class="textmcu">{VCOL[4]}</textarea>
+          </div>
+      </fieldset>
+      <fieldset class="thd">
+          <div>
+              <label>
+                {{Pro Ro&#8217; Dental}}
+              </label>
+              <textarea name="col[5]" cols="50" rows="5" id="col[5]" class="textmcu">{VCOL[5]}</textarea>
+          </div>
+      </fieldset>
+
+       <fieldset class="hlf">
+          <div>
+              <label>
+                {{Keadaan mulut &amp; lidah}}
+              </label>
+              <textarea name="col[6]" cols="50" rows="5" id="col[6]" class="textmcu">{VCOL[6]}</textarea>
+          </div>
+      </fieldset>
+      <fieldset class="hlf">
+          <div>
+              <label>
+                {{Anomali gigi}}
+              </label>
+              <textarea name="col[7]" cols="50" rows="5" id="col[7]" class="textmcu">{VCOL[7]}</textarea>
+          </div>
+      </fieldset>
+
+       <fieldset class='trd'>
+          <div>
+              <label>
+                {{Kesan}}
+              </label>
+              <textarea name="col[8]" cols="50" rows="5" id="col[8]" class="textmcu">{VCOL[7]}</textarea>
+          </div>
+      </fieldset>
+       <fieldset class='fth'>
+          <div>
+              <label>
+                {{Status}}
+              </label>
+              <span>
+                <input type="radio" name="finish" value="true" {VCHECKED1}> Selesai &nbsp; 
+                <input type="radio" name="finish" value="false" {VCHECKED2}> Belum Selesai 
+              </span>
+          </div>
+      </fieldset>
+    </div>
+    <footer>
+      <input name="button3" type="button"  onClick="window.close();" value="Tutup" class="btn btn-default">
+      <input name="button" type="submit"  class="btn btn-primary" value="Simpan" {VDISABLED}>
+    </footer>
+  </form>
+</div>
+<!-- <body onLoad="lihat();">
+<form action="?{SID}" method="post" enctype="multipart/form-data" name="frm" onSubmit="return status();frm.data.value=document.drew.getData();">
+<input name="mod" type="hidden" value="mcu">
+<input name="cmd" type="hidden" value="act_mcu_patient">
+<input name="jenis" type="hidden" value="{VJNS}">
+<input name="mpaid" type="hidden" value="{VMPAID}">
+<input name="mpdid" type="hidden" value="{VMPDID}">
+  <table width="100%"    >
+    <tr bgcolor="#000000"> 
+      <td colspan="3"></td>
+    </tr>
+    <tr bgcolor="677E88"> 
+      <td colspan="3"><font color="#FFFFFF">Pemeriksaan Gigi</font></td>
+    </tr>
+    <tr bgcolor="#000000"> 
+      <td colspan="3"></td>
+    </tr>
+    <tr > 
+      <td colspan="3"></td>
+    </tr>
+    <tr bgcolor="#000000"> 
+      <td colspan="3"></td>
+    </tr>
+    <tr align="center" bgcolor="#ACBABF"> 
+      <td height="24" colspan="3">Pemerikasan </td>
+    </tr>
+    <tr bgcolor="#000000"> 
+      <td colspan="3"></td>
+    </tr>
+    <tr> 
+      <td width="3%" bgcolor="F3F3F8">&nbsp;O</td>
+      <td width="26%" bgcolor="F3F3F8">Pro Tambal</td>
+      <td width="71%" ><textarea name="col[0]" cols="50" rows="5" id="col[0]" class="textmcu">{VCOL[0]}</textarea></td>
+    </tr>
+    <tr> 
+      <td rowspan="2" bgcolor="F3F3F8">&nbsp;V</td>
+      <td bgcolor="F3F3F8">Pro Cabut </td>
+      <td ><textarea name="col[1]" cols="50" rows="5" id="col[1]" class="textmcu">{VCOL[1]}</textarea></td>
+    </tr>
+    <tr> 
+      <td bgcolor="F3F3F8">Pro Scaling Calculus </td>
+      <td ><textarea name="col[2]" cols="50" rows="5" id="col[2]" class="textmcu">{VCOL[2]}</textarea></td>
+    </tr>
+    <tr> 
+      <td rowspan="3" bgcolor="F3F3F8">&nbsp;X</td>
+      <td bgcolor="F3F3F8">Pro Prostodonti </td>
+      <td ><textarea name="col[3]" cols="50" rows="5" id="col[3]" class="textmcu">{VCOL[3]}</textarea></td>
+    </tr>
+    <tr> 
+      <td bgcolor="F3F3F8">Pro Orthodonti </td>
+      <td ><textarea name="col[4]" cols="50" rows="5" id="col[4]" class="textmcu">{VCOL[4]}</textarea></td>
+    </tr>
+    <tr> 
+      <td bgcolor="F3F3F8">Pro Ro&#8217; Dental </td>
+      <td ><textarea name="col[5]" cols="50" rows="5" id="col[5]" class="textmcu">{VCOL[5]}</textarea></td>
+    </tr>
+    <tr> 
+      <td colspan="2" bgcolor="F3F3F8">Keadaan mulut &amp; lidah </td>
+      <td ><textarea name="col[6]" cols="50" rows="5" id="col[6]" class="textmcu">{VCOL[6]}</textarea></td>
+    </tr>
+    <tr> 
+      <td colspan="2" bgcolor="F3F3F8">Anomali gigi </td>
+      <td ><textarea name="col[7]" cols="50" rows="5" id="col[7]" class="textmcu">{VCOL[7]}</textarea></td>
+    </tr>
+	<tr> 
+      <td colspan="2" bgcolor="F3F3F8">Gambar</td>
+	  <td ><input type="radio" name="gmbr" value="t" onClick="lihat();">
+        Baru 
+        <input type="radio" name="gmbr" value="f" onClick="lihat();" {VISIMG}>Lama</td>
+    </tr>
+	<tr>
+	  <td colspan="3" >
+	  <div id="lama">
+	  <table width="100%">
+	  	<tr>
+			<td><img border='0' src='?mod=mcu1&cmd=show_image_gigi&mpaid={VMPAID}&{SID}'></td>
+		</tr>
+	  </table>
+	  </div>
+	  </td>
+	</tr>
+    <tr> 
+      <td colspan="3" > 
+	  <div id="baru">
+	  <table width="100%">
+	  <tr><td>
+	  Skema Gigi : {SIMG}
+      <applet codebase="classes/modules/draw_applet/" code="DrawTest.class" width="600" height="350" name="drew" id="drew" >
+            <param name="img" value="index.php?mod=poly_image_show&cmd=real_show_image&dimgid={DIMGID}&{SID}&tipe=png.png" />
+            alt="Your browser understands the &lt;APPLET&gt; tag but isn't running 
+            the applet, for some reason." Your browser is completely ignoring 
+            the &lt;APPLET&gt; tag! 
+          </applet>
+		  <input type="hidden" name="data" />
+            <input type="hidden" name="w" value="610" />
+            <input type="hidden" name="h" value="360" />
+        
+		   </td>
+		   </tr>
+		   </table>
+		</div>
+		   </td>
+    </tr>
+	<tr bgcolor="#000000"> 
+      <td colspan="3"></td>
+    </tr>
+    <tr align="center" bgcolor="#ACBABF"> 
+      <td colspan="3">Kesan</td>
+    </tr>
+    <tr bgcolor="#000000"> 
+      <td colspan="3"></td>
+    </tr>
+    <tr> 
+      <td colspan="2" bgcolor="F3F3F8">Kesan</td>
+      <td ><textarea name="col[8]" cols="50" rows="5" id="col[8]" class="textmcu">{VCOL[8]}</textarea></td>
+    </tr>
+    <tr>
+      <td colspan="2" bgcolor="F3F3F8"> <input type="radio" name="finish" value="true" {VCHECKED1}>
+        Selesai &nbsp; <input type="radio" name="finish" value="false" {VCHECKED2}>
+        Belum Selesai </td>
+      <td >&nbsp;</td>
+    </tr>
+  </table>
+  <br>
+  <input name="button" type="submit"  value="Simpan" {VDISABLED}>
+  <input name="button3" type="button"  onClick="window.close();" value="Tutup">
+</form> -->
+<script language="javascript">
+  br = baru.innerHTML;
+  baru.innerHTML = "";
+  lam = lama.innerHTML;
+  lama.innerHTML = "";
+</script>
+<!--end mcu_gigi_form.html-->

@@ -1,0 +1,61 @@
+<!-- START: crm_mcu_list.html -->
+
+<div class="general-container">
+
+<form name="myform" method="POST" action="?mod=crm_harga_mcu&cmd=list_paket_mcu&from=crm&{SID}" class="forms">
+<header>{Daftar_Paket_MedicalCheckUp}</header>
+    <div class="padding-10 form-bg">
+        <fieldset class="hlf">
+            <div>
+                <label>{{Nama Paket}}</label>
+                <input type="text" name="cari_nama" value="{VCARINAMA}">
+            </div>
+        </fieldset>
+        <fieldset class="hlf">
+            <div>
+                <label>{STATUS}</label>
+                {VSTATUS}
+            </div>
+        </fieldset>
+    </div>
+    <footer>
+        <input class="btn btn-primary" name="" type="submit" value="{{CARI}}" >
+    </footer>
+</form>
+
+<div class="listing">
+    <table width="100%" class="typ1 strp">
+        <thead>
+            <tr>
+                <th width="5%">No</th>
+                <th>{Nama_Paket}</th>    
+                <th width="2%">{Tarif}</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr {LISTCLASS}>
+            	<td align="center">{VNO}</td>
+            	<td>{VNMP}</td>
+            	<td align="center">
+                    <a href="?mod=mcu1&cmd=mcu_tarif&mpid={VMPID}&from={VFROM}&{SID}" onclick="NewWindow(this.href,'paket','600','500','yes'); return false;">
+                        <img src="images/icon/rp.gif" width="16" height="16" border="0" align="absmiddle">
+                    </a>
+                </td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+    </table>
+</div>
+
+<div class="listing">
+    <table width="100%">
+        <tr>
+  		    <td class="red" width="20"></td>
+  		    <td> NOT ACTIVE </td>
+        </tr>  
+    </table>
+</div>	
+</div>
+<!-- END: crm_mcu_list.html -->
+

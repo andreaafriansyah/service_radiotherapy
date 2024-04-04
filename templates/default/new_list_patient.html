@@ -1,0 +1,23 @@
+<!-- START new_list_patient.html -->
+<h1>DAFTAR PASIEN</h1>
+<form>
+	<table width='100%'>
+		<tr>
+			<Th>NO</th>
+			<th>No RM</th>
+			<th>Nama</th>
+			<Th>Tanggal Registrasi</th>
+			<Th>No Registrasi</th>
+		</tr>
+		<!-- BEGIN DYNAMIC BLOCK: row -->
+		<tr>
+			<Td>{VNO}</td>
+			<td>{VRM}</td>
+			<Td>{VNAMA}</td>
+			<td>{TGL_REG}</td>
+			<td>{NO_REG}</td>
+		</tr>
+		<!-- END DYNAMIC BLOCK: row -->
+	</table>
+</form>
+<!-- END new_list_patient.html -->

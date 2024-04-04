@@ -1,0 +1,28 @@
+<!-- start upload_employee.html -->
+<script language="JavaScript">
+function checkForm(frm){
+	if(frm.file.value==""){
+		window.alert("You have not choose the file to upload");
+	}else
+		frm.submit();
+}
+</script>
+<h1>Upload Employee Data</h1>
+<form action="?mod=payroll_upload_person_popup&cmd=act_upload" method="post" enctype="multipart/form-data" name="form1">
+    {MESSAGE}
+    <table width="100%">
+    <tr> 
+        <td class="label"> 
+        	Select CSV File
+        </td>
+    </tr>
+    <tr> 
+        <td> 
+        <input name="file" type="file" size="32">
+        </td>
+    </tr>
+    </table>
+    <input type="button" name="Submit" id="Submit" value="Upload" onClick="checkForm(this.form);return false">
+    <input type="button" name="Submit2" value="Cancel" onClick="window.close();">
+</form>
+<!-- end upload_employee.html -->

@@ -1,0 +1,11 @@
+<?xml version="1.0"?>
+<layout>
+<top>
+	<part type="graphical" name="user" sub="auth" />
+  <part type="graphical" name="keuangan.general_ledger" sub="view_module_name" />
+</top>
+<mid>
+	<part type="graphical" name="keuangan.keuangan_setup_system" sub="controller" />
+</mid>
+<low><part type="graphical" name="blank" sub="blank" /></low>
+</layout>

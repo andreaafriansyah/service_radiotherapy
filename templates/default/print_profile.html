@@ -1,0 +1,152 @@
+<!--start print_profile.html -->
+<script type="text/javascript">
+var pid = '{pid}';
+
+	$.ajax( {
+      type: "GET",
+      url: 'templates/v5/modules/patient/patient_profile/index.php?cmd=apiGetProfile&from=popup&pid='+pid,
+      dataType: "json",
+      error   : function(req, stat, err){
+                  alert('Something wrong while retrieving data');
+                  return false;
+      },
+      success: function( data ) {
+
+       	  $.each(data, function (k,v) {
+              // if (k == 'alergy') {
+              //   $("#alergy").css({ 'background-color': 'green' });
+              // }
+              $("#"+k).html(v);
+          });
+        
+      }
+    });
+
+</script>
+<style type="text/css">
+    #hhr ul li span {
+        display: inline-block;
+        width: 22% !important;
+        vertical-align: text-top;
+    }
+</style>
+<div id="functions">
+	<ul>
+		<li><a href="#" onclick="window.print();">Print</a></li>
+		<li><a href="#" onclick="window.close();">Close</a></li>
+	</ul>
+</div>	
+<div id="previews">
+
+        <h2 class="bdr">
+        	<span class="rgt"><span class="til">RM#</span><span id='pidnum'></span></span>
+        	IDENTITAS PASIEN
+            <span>DATA PASIEN</span>
+        </h2>
+        
+        <h3 class="bdr">Informasi Utama</h3>
+        
+        <h3>
+            <span style="font-weight: normal; color: #333;">NAMA LENGKAP</span>
+        	<labe id='nama_pasien'></labe>	
+        </h3>
+        
+        
+        <div id="hhr" class="hlf">
+        	<ul>
+            	<li><span>NAMA DI KARTU PASIEN</span>: <label id='name_nick'></label></li>
+            	<li><span>NO RM LAMA #</span>: <label id='old_rm'></label></li>
+            	<li><span>NO IDENTITAS #</span>: <label id='nat_id_nr'></label></li>
+            	<li><span>TEMPAT, TANGGAL LAHIR</span>: <label id='place_birth'></label></li>
+            	<li><span>UMUR</span>: <label id='myage'></label></li>
+            	<li><span>JENIS KELAMIN</span>: <label id='mysex'></label></li>
+            	<li><span>ALAMAT PENGENAL</span>: <label id='addr_ktp'></label></li>
+            	<li><span>KODE POS</span>: <label id='zip_code_ktp'></label></li>
+            	<li><span>KELURAHAN</span>: <label id='kelurahan_ktp'></label></li>
+            </ul>
+        </div>
+        
+        <div id="hhr" class="hlf">
+        	<ul>
+            	<li><span>KECAMATAN</span>: <label id='kecamatan_ktp'></label></li>
+            	<li><span>KABUPATEN/KOTA</span>: <label id='kabupaten_ktp'></label></li>
+            	<li><span>PROVINSI</span>: <label id='province_ktp'></label></li>
+            	<li><span>TELEPON RUMAH</span>: <label id='ph_dom'></label></li>
+            	<li><span>NO HP</span>: <label id='mobile_nr1'></label></li>
+            	<li><span>NO TELP. KANTOR</span>: <label id='ph_kantor'></label></li>
+            	<li><span>EMAIL</span>: <label id='email'></label></li>
+                <li><span>STATUS PASIEN</span>: <label id='bsname'></label></li>
+                <li><span>STATUS BLACKLIST</span>: <label id='blacklist_status'></label></li>
+            </ul>
+        </div>
+        
+        <h3 class="bdr">Informasi Lainya</h3>
+        
+        <div id="hhr" class="hlf">
+        	<ul>
+            	<li><span>ALERGI</span>: <label id='alergy'></label></li>
+            	<li><span>GOLONGAN DARAH</span>: <label id='blood_group'></label></li>
+            	<li><span>AGAMA</span>: <label id='religion'></label></li>
+            	<li><span>ALAMAT KANTOR</span>: <label id='office_addr'></label></li>
+            	<li><span>PEKERJAAN</span>: <label id='job'></label></li>
+            	<li><span>NAMA KANTOR</span>: <label id='workplace'></label></li>
+            	<li><span>NO TELP. KANTOR</span>: <label id='ph_kantor2'></label></li>
+            </ul>
+        </div>
+        
+        <div id="hhr" class="hlf">
+            <ul>
+                <li><span>ALAMAT DOMISILI</span>: <label id='addr_str1'></label></li>
+                <li><span>KODE POS</span>: <label id='addr_zip'></label></li>
+                <li><span>KELURAHAN</span>: <label id='kelurahan'></label></li>
+                <li><span>KECAMATAN</span>: <label id='kecamatan'></label></li>
+                <li><span>KABUPATEN/KOTA</span>: <label id='kabupaten'></label></li>
+                <li><span>PROVINSI</span>: <label id='addr_province'></label></li>
+                <li><span>TELEPON RUMAH</span>: <label id='notelp'></label></li>
+            </ul>
+        </div>
+
+        <h3 class="bdr">Kontak Darurat/Keluarga</h3>
+        
+        <div id="hhr" class="hlf">
+            <ul>
+                <li><span>KELUARGA TERDEKAT</span>: <label id='contact_person'></label></li>
+                <li><span>HUBUNGAN</span>: <label id='contact_relation'></label></li>
+                <li><span>KARYAWAN RS</span>: <label id='orang_rs'></label></li>
+                <li><span>TELEPON RUMAH</span>: <label id='contact_notelp'></label></li>
+                <li><span>NO. HP</span>: <label id='contact_mobile_nr'></label></li>
+                <li><span>NAMA AYAH</span>: <label id='ayah'></label></li>
+                <li><span>PEKERJAAN AYAH</span>: <label id='kerja_ayah'></label></li>
+                <li><span>NAMA IBU</span>: <label id='ibu'></label></li>
+                <li><span>PEKERJAAN IBU</span>: <label id='kerja_ibu'></label></li>
+            </ul>
+        </div>
+
+        <div id="hhr" class="hlf">
+            <ul>
+                <li><span>NAMA SUTRI</span>: <label id='sutri'></label></li>
+                <li><span>PEKERJAAN SUTRI</span>: <label id='kerja_sutri'></label></li>
+                <li><span>NO IDENTITAS</span>: <label id='sutri_nat_id_nr'></label></li>
+                <li><span>EMAIL</span>: <label id='contact_email'></label></li>
+                <li><span>ALAMAT</span>: <label id='contact_addr'></label></li>
+                <li><span>KODE POS</span>: <label id='contact_zip'></label></li>
+                <li><span>KELURAHAN</span>: <label id='contact_kelurahan'></label></li>
+                <li><span>KECAMATAN</span>: <label id='contact_kecamatan'></label></li>
+                <li><span>KABUPATEN/KOTA</span>: <label id='contact_kabupaten'></label></li>
+                <li><span>PROVINSI</span>: <label id='contact_province'></label></li>
+            </ul>
+        </div>
+        
+        <!-- <div id="hhr" class="hrt">
+        	<ul>
+            	<li><span>Hubungan</span>: xxxxxx</li>
+            	<li><span>No. Handphone</span>: xxxxxx</li>
+            	<li><span>Kode Pos</span>: xxxxxx</li>
+            	<li><span>Propinsi</span>: xxxxxx</li>
+            </ul>
+        </div> -->
+     
+        
+        
+    </div>
+<!-- end print_profile.html

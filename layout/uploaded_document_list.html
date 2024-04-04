@@ -1,0 +1,43 @@
+<!-- start uploaded_document_list.html-->
+ 
+  <table width="95%" border="0" align="center" cellpadding="0" cellspacing="1" id="tbl_normal">
+    <tr> 
+      <td colspan="2" class="subhead"><img src="images/icon/tindakan.gif" width="27" height="17" align="absmiddle"> 
+        DOCUMENT LIST</td>
+    </tr>
+  
+  </table>
+ <br>
+<table width="95%" border="0" align="center" cellpadding="2" cellspacing="1" id="tbl_normal">
+<tr>
+	<td colspan="6" align="right">        <div id="buttlink" style="width:100px;">
+              <div class="buttlink_in"><a href="?mod=pustaka_upload_form&act=add&{MYSID}" onClick="NewWindow(this.href,'adddocument','1000','500','yes');return false;">ADD DOCUMENT</a></div>
+			  
+          </div></td> 
+    
+</tr>
+  <tr>
+    <td width="5%" align="center" valign="top" class="subhead">NO</td>
+    <td width="6%" align="center" valign="top" class="subhead">{DOCUMENT_NAME}</td>
+    <td width="6%" align="center" valign="top" class="subhead">{TYPE}</td>
+    <td width="20%" align="center" valign="top" class="subhead">{DESCRIPTION}</td>
+    <td width="5%" align="center" valign="top" class="subhead">{UPLOAD DATE}</td>
+    <td width="10%" align="center" valign="top" class="subhead">{FUNGSI}</td>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+    <td align="center" valign="top">{VID}</td>
+    <td align="center" valign="top"><span class="subhead">{VDOCNAME}</span></td>
+    <td align="center" valign="top">{VTYPE}</td>
+    <td valign="top">{VDESC}</td>
+    <td valign="top">{VDATE}</td>
+    <td align="center" valign="top">{UVIEW}</td>
+	 
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+</table>
+{PREVNEXT}<br>
+<br>
+<input type="button" value = "{Tutup}" onClick="JavaScript:window.close();"  class="buttons">
+ 
+<!-- end uploaded_document_list.html -->

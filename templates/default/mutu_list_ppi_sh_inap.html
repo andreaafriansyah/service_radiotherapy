@@ -1,0 +1,93 @@
+<!-- START: mutu_list_ppi_sh_inap.html -->
+<script type="text/javascript">
+function viewData(mmpid, room_id, tgl) {
+    NewWindow("?mod=mutu_nh&cmd=mutu_list_ppi_sh_inap_add&mmpid=" + mmpid + "&room_id=" + room_id + "&tgl=" + tgl + "&{SID}", "tambah_data", 600, 500, "yes");
+}
+
+function do_printxls(type) {
+    $link = "printnew.php?mod=mutu_nh&cmd=mutu_list_ppi_sh_inap";
+    $link += "&m=" + frm.m.value;
+    $link += "&y=" + frm.y.value;
+    $link += "&room_id=" + frm.room_id.value;
+
+    if (type == 1) {
+        $link += "&is_excel=yes";
+        window.location.replace($link);
+    } else {
+        $link += "&is_print=yes";
+        popFullScreen($link);
+    };
+}
+</script>
+<style type="text/css">
+.listing thead th {
+    white-space: nowrap;
+}
+
+.listing tbody td {
+    white-space: nowrap;
+    min-width: 0px;
+}
+</style>
+<div class="general-container">
+    <form name="frm" id="frm" method="POST" action="?mod=mutu&cmd=mutu_list_ppi_sh_inap&{SID}" class="forms">
+        <header>
+            {TITLE}
+        </header>
+        <!-- <table width="100%">
+            <tr>
+                <td class="label" width="20%">{PERIODE}</td>
+                <td width="30%">{CBBLN}&nbsp;{CBTHN}</td>
+            </tr>
+            <tr>
+                <td class="label">{ROOM}</td>
+                <td>{CBROOM}</td>
+            </tr>
+        </table> -->
+        <div class="padding-10 form-bg">
+            <fieldset class="fth">
+                <div>
+                    <label class="float-fix">{PERIODE}</label>
+                    {CBBLN}&nbsp;{CBTHN}
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>{ROOM}</label>
+                    {CBROOM}
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <input class="btn btn-primary" type="submit" name="view" id="view" value="{{Lihat}}" />&nbsp;
+            <input class="btn btn-secondary" type="button" name="xls" id="xls" value="{{Ekspor Ke Excel}}" onclick="do_printxls(1);" />&nbsp;
+            <input class="btn btn-secondary" type="button" name="print" id="print" value="{{Cetak}}" onclick="do_printxls();" />&nbsp;
+        </footer>
+    </form>
+    <table width="100%" class="typ1 strp">
+        <thead>
+            <tr>
+                <th width="5%" rowspan="2">{NO}</th>
+                <th width="10%" rowspan="2">{VAR}</th>
+                <th width="5%" colspan="{VCOLS}">{TGL}</th>
+                <th width="5%" rowspan="2">{TOT}</th>
+            </tr>
+            <tr>
+                <!-- BEGIN DYNAMIC BLOCK: tgl -->
+                <th>{VTGL}</th>
+                <!-- END DYNAMIC BLOCK: tgl -->
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr>
+                <td align="center">{VNO}</td>
+                <td>{VVAR}</td>
+                {VJML}
+                <td align="center">{VTOT}</td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+    </table>
+</div>
+<!-- END: mutu_list_ppi_sh_inap.html -->

@@ -1,0 +1,154 @@
+<!-- START: data_janji_fisio.html -->
+
+<script type="text/javascript">
+    $(document).ready(function ()
+    {
+        $("#legend-toggle").click(function ()
+        {
+            $("#legend").slideToggle();
+        });
+    });
+
+    function cari_registrasi (pid, poid)
+    {
+		NewWindow('?mod=janji_operasi_nh&cmd=regpatient_ok_list&poid='+poid+'&pid='+pid+'&{SID}', 'cari registrasi pasien janji', 800, 500, 'yes');
+	}
+</script>
+
+<div id="legend">
+    <div class="legend-container">
+        <table width="100%" class="pad sml">
+            <tbody>
+                <tr>
+                    <td colspan="4"><strong>Legenda</strong></td>
+                </tr>
+                <tr>
+                    <td width="33.33%"><img src="images/icon/admit.gif" /> Link Registrasi</td>
+                    <td width="33.33%"><img src="images/edit.gif" /> Edit</td>
+                    <td width="33.33%"><img src="images/mark1.gif" /> Hapus</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="general-container">
+    <form name="formcari" method="POST" action="?mod={mod}&cp={from_ok}&cmd=data_janji_fisio&from={VFROM}&{SID}" class="forms">
+        <input type="hidden" name="mod" id="mod" value="{mod}" />
+        <input type="hidden" name="cmd" id="cmd" value="data_janji_fisio" />
+
+        <header>
+            <div class="search-toggle">
+                <img src="img/info-symbol.png" id="legend-toggle">
+            </div>
+
+            <img src="img/icons/analyze.png" alt="">&nbsp;{{Perjanjian Fisioterapi}}
+        </header>
+
+        <div class="padding-10 form-bg">
+            <fieldset class="fth">
+                <div>
+                    <label class="float-fix">{{Tanggal}}</label>
+                    <input type="text" name="tgl1" id="tgl1" maxlength="10" readonly="" value="{tgl1}" class="float" style="width: 30%;" />
+                    <a href="#" class="float" style="width: 5%;" onclick="return showCalendar('tgl1', 'dd-mm-y')" ><i class="fas fa-calendar append"></i></a>
+                    <span class="float" style="width: 20%;text-align: center;">S/D</span>
+                    <input type="text" name="tgl2" id="tgl2" maxlength="10" readonly="" value="{tgl2}" class="float" style="width: 30%;"/>
+                    <a href="#" class="float" style="width: 5%;" onclick="return showCalendar('tgl2', 'dd-mm-y')" ><i class="fas fa-calendar append"></i></a>
+                </div>
+            </fieldset>
+
+            <fieldset class="fth">
+                <div>
+                    <label>{{Nomor RM}}</label>
+                    <input type="text" name="norm" value="{NORM}" placeholder="Contoh : 00-00-01-23 atau 00000123" />
+                </div>
+            </fieldset>
+
+            <fieldset class="fth">
+                <div>
+                    <label>{{Nama Pasien}}</label>
+                    <input type="text" name="nama" id="nama" value="{NAMA}" placeholder="Contoh : Adam Hussein" />
+                </div>
+            </fieldset>
+
+            <fieldset class="fth">
+                <div>
+                    <label>{{Dokter}}</label>
+                    {DOCTOR}
+                </div>
+            </fieldset>
+
+            <!-- <div class="clear-fix"></div>
+
+            <fieldset class="fth">
+                <div>
+                    <label>{{Status Registrasi}}</label>
+                    {CMBSTAT}
+                </div>
+            </fieldset> -->
+
+        </div>
+
+        <footer>
+            <input type="button" name="btnExcel" value="Cetak" onclick="popFullScreen('{urlprint}');" class="btn btn-default" />
+            <input type="submit" name="btnCari" value="{{Cari}}" class="btn btn-primary" />
+        </footer>
+    </form>
+
+    <!-- BEGIN DYNAMIC BLOCK: rowlegend -->
+    <!-- END DYNAMIC BLOCK: rowlegend -->
+
+    <table width="100%" class="typ1 strp">
+        <thead>
+            <tr>
+                <th colspan="10">
+                    <i style="font-size:17px; color:#00cc66;" class='fas fa-calendar-check'></i><label style="margin-right: 10px; font-weight: bold;"> : Registrasi</label>
+                    <i style="font-size:17px; color:#ff9900" class='fas fa-calendar-times'></i><label style="margin-right: 10px; font-weight: bold;"> : Perjanjian terlewat / Belum Sesuai Tanggal</label>
+                    <i style="font-size:17px; color:#ff4d4d" class='fas fa-times'></i><label style="margin-right: 10px; font-weight: bold;"> : Batal Perjanjian</label>
+                </th>
+            </tr>
+            <tr>
+            	<th width='10px'>No.</th>
+            	<!--th>{{No Registrasi}}</th-->
+            	<th width="75px">{{Tanggal Perjanjian}}</th>
+            	<th>{{Pasien}}</th>
+                <th width="54px">{{No HP}}</th>
+                <!--<th width="24px">Umur</th>-->
+                <th width="24px">{{Sex}}</th>
+                <th>{{Diagnosa}}</th>
+            	<th>{{Tindakan}}</th>
+                <th>{{Keterangan}}</th>
+                <th>{{USER INPUT}}</th>
+            	<th width="54px">{{Fungsi}}</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr style="background-color: {warna}">
+            	<td align="center">{VNO}</td>
+                <!--td align="center">{VNOREG}</td-->
+            	<td align="center">{VTGL_JANJI}</td>
+            	<td>{VLINK}</td>
+            	<td align="center">{VNOHP}</td>
+                <!--<td align="center">{VUMUR}</td>-->
+                <td align="center">{VSEX}</td>
+                <td>{VDIAGNOSA}</td>
+            	<td>{VTDK}</td>
+                <td>{VCATATAN}</td>
+                <td align="center">{VUSER}</td>
+                <td align="center">
+                    {VFUNGSI}
+                    <i style="margin-left: 10px;font-size:17px; color:#ff4d4d" class='fas fa-times' title="Batal Perjanjian" {ON_CANCEL}></i>
+                </td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+        <!--tfoot>
+            <tr><td colspan="17" class="paging">{PREVNEXT}</td></tr>
+        </tfoot-->
+    </table>
+    </div>
+
+</div>
+
+<!-- END: data_janji_fisio.html -->

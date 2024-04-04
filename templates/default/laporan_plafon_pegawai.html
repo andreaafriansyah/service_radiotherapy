@@ -1,0 +1,114 @@
+<!-- start laporan_plafon_pegawai --> 
+
+
+<script language="javascript">
+function print_priview() {
+	var link  ='mod=plafonxl&cmd=laporan_plafon_pegawai&empid={EMPID}&{SID}';
+	link +='&mydate1='+frm.mydate1.value;
+	link +='&mydate2='+frm.mydate2.value;
+	link += '&caripegawai='+frm.caripegawai.value;
+	link += '&carirm='+frm.carirm.value;
+	link += '&caripasien='+frm.caripasien.value;
+	link += '&is_print=t';
+	//alert(link); return false;
+	popFullScreen('print.php?'+link);
+}
+
+//B:cv 061114
+function to_excel() {
+	var link  ='?mod=plafonxl&cmd=laporan_plafon_pegawai&empid={EMPID}&{SID}';
+	link +='&mydate1='+frm.mydate1.value;
+	link +='&mydate2='+frm.mydate2.value;
+	link += '&caripegawai='+frm.caripegawai.value;
+	link += '&carirm='+frm.carirm.value;
+	link += '&caripasien='+frm.caripasien.value;
+	link += '&is_excel=t';
+	//alert(link); return false;
+	window.location.replace(link);
+}
+//E:cv
+
+</script>
+<div class="general-container">
+
+    <form class="forms" action="?mod={MOD}&cmd=laporan_plafon_pegawai&empid={EMPID}&{SID}" name="frm" method="post">
+    	<header>{TITLE}</header>
+        <div class="padding-10 form-bg">
+            <fieldset class="fth">
+                <div>
+                    <label class="float-fix">{Periode}</label>
+                    <input class="float" style="width: 30%;" type="text" id="mydate1" name="mydate1" value="{MYDATE1}" maxlength="10">
+                    <span class="float fa fa-calendar-alt append" onclick="return showCalendar('mydate1', 'dd-mm-y')"></span>
+                    <span class="float" style="width: 15%; text-align: center;">S/D</span>
+                    <input class="float" style="width: 30%;" type="text" id="mydate2" name="mydate2" value="{MYDATE2}" maxlength="10">
+                    <span class="float fa fa-calendar-alt append" onclick="return showCalendar('mydate2', 'dd-mm-y')"></span>
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{NamaPegawai}</label>
+                    <input name="caripegawai" type="text" value="{VCARIPEGAWAI}" />
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{RM}</label>
+                    <input name="carirm" type="text" value="{VCARIRM}" />
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{NamaPasien}</label>
+                    <input name="caripasien" type="text" value="{VCARIPASIEN}" />
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <input class="btn btn-default" type="button" name="priview" id="priview" value="PRINT PRIVIEW" onClick="print_priview();"/>
+            <input class="btn btn-default" type="button" name="priview" id="priview" value="EXPORT TO EXCEL" onClick="to_excel();"/>
+            <input class="btn btn-primary" name="cari" type="submit" value="Cari" />
+        </footer>
+    </form>
+
+    <table width="100%" class="typ1 strp">
+        <thead>
+        <tr>
+			<th>No</th> 
+            <th>{TGL}</th>
+            <th>{RM}</th>
+            <th>{NamaPasien}</th>
+            <th>{Hubungan}</th>
+            <th>{Pegawai}</th>
+            <th>{BILL}</th>
+            <th>{TAGIHAN}</th>
+            <th></th>
+        </tr>   
+        </thead>
+        <tbody>
+    <!-- BEGIN DYNAMIC BLOCK: row -->    
+        <tr>
+			<td align="right">{VNO}</td> 
+            <td>{VTGL}</td>
+            <td align="center">{VRM}</td>
+            <td>{VPASIEN}</td>
+            <td align="center">{VHUBUNGAN}</td>
+            <td>{VPEGAWAI}</td>
+            <td align="center">{VBILL}</td>
+            <td align="right">{VTAGIHAN}</td>
+            <td align="center" width="10">{HAPUS}</td>
+        </tr>
+    <!-- END DYNAMIC BLOCK: row --> 
+        </tbody>
+        <tfoot>
+            <tr>
+    			<td align="right" colspan="7"><strong>Total Penggunaan {Plafon}</strong></td>
+                <td align="right"><strong>{VTOTAL}</strong></td>
+                <td></td>
+            </tr>  
+        </tfoot>
+    </table>
+
+</div>
+
+<!-- end laporan_plafon_pegawai -->
+

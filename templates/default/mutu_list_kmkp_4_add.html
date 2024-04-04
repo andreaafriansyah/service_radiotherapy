@@ -1,0 +1,113 @@
+<!-- START: mutu_list_kmkp_4_add.html -->
+
+<script type="text/javascript">
+	function cek_angka (e) {
+	    var ank = e.charCode ? e.charCode : e.keyCode;
+
+	    if (ank != 8 && ank != 46 && (!ank >= 37 || !ank <= 40)) {        
+	        if (ank < 48 || ank > 57) 
+	            return false;
+	    }
+	}
+
+	function doAdmit () {
+		if (!checkBlank(frm.mandiri, frm.parsial, frm.total, frm.intensive)) return false;
+
+		if (confirm('Proses Data ? '))
+            frm.submit();
+
+        return false;
+	}
+</script>
+
+<h1>{TITLE}</h1>
+
+<form name="frm" id="frm" method="POST" action="?mod=mutu_nh&cmd=mutu_list_kmkp_4_add&act=yes&{SID}" class="centered" style="width: 800px;">
+	<table width="100%">
+		<tr>
+			<td class="label" width="20%">{VAR}</td>
+			<td width="30%">
+				{VVAR}
+				<input type="hidden" name="mmkid" id="mmkid" value="{VMMKID}" />
+				<input type="hidden" name="mlkid" id="mlkid" value="{VMLKID}" />
+			</td>
+		</tr>
+		<tr>
+			<td class="label">{ROOM}</td>
+			<td>
+				{VROOM}
+				<input type="hidden" name="room_id" id="room_id" value="{VROOMID}" />
+			</td>
+		</tr>
+		<tr>
+			<td class="label">{TGL}</td>
+			<td>
+				{VTG}
+				<input type="hidden" name="tgl" id="tgl" value="{VTGL}" />
+			</td>
+		</tr>
+		<tr>
+			<td class="label">{MAN}</td>
+			<td><input type="text" name="mandiri" id="mandiri" value="{VMAN}" onkeypress="return cek_angka(event);" style="text-align: right;" /></td>
+		</tr>
+		<tr>
+			<td class="label">{PAR}</td>
+			<td><input type="text" name="parsial" id="parsial" value="{VPAR}" onkeypress="return cek_angka(event);" style="text-align: right;" /></td>
+		</tr>
+		<tr>
+			<td class="label">{TOT}</td>
+			<td><input type="text" name="total" id="total" value="{VTOT}" onkeypress="return cek_angka(event);" style="text-align: right;" /></td>
+		</tr>
+		<tr>
+			<td class="label">{INT}</td>
+			<td><input type="text" name="intensive" id="intensive" value="{VINT}" onkeypress="return cek_angka(event);" style="text-align: right;" /></td>
+		</tr>
+		<tr>
+			<td colspan="2">
+				<div class="tableTitle" style="margin: 0;">{SUBTITLE}</div>
+				<table width="100%">
+					<thead>
+						<tr>
+							<th>{NO}</th>
+							<th>{TGLE}</th>
+							<th>{USERE}</th>
+							<th>{TGL}</th>
+							<th>{ROOM}</th>
+							<th>{MAN}</th>
+							<th>{PAR}</th>
+							<th>{TOT}</th>
+							<th>{INT}</th>
+						</tr>
+					</thead>
+					<tbody>
+						<!-- BEGIN DYNAMIC BLOCK: row -->
+						<tr>
+							<td align="center">{VNO}</td>
+							<td align="center">{VTGLE}</td>
+							<td align="center">{VUSERE}</td>
+							<td align="center">{VTGL}</td>
+							<td align="center">{VROOM}</td>
+							<td align="center">{VMANE}</td>
+							<td align="center">{VPARE}</td>
+							<td align="center">{VTOTE}</td>
+							<td align="center">{VINTE}</td>
+						</tr>
+						<!-- END DYNAMIC BLOCK: row -->
+					</tbody>
+					<tfoot>
+						<td colspan="5" align="right"><b>{JUM}</b></td>
+						<td align="center"><b>{VTOTMAN}</b></td>
+						<td align="center"><b>{VTOTPAR}</b></td>
+						<td align="center"><b>{VTOTOT}</b></td>
+						<td align="center"><b>{VTOTINT}</b></td>
+					</tfoot>
+				</table>
+			</td>
+		</tr>
+	</table>
+
+	<input type="button" name="save" id="save" value="{SAVE}" onclick="doAdmit();" />&nbsp;
+	<input type="button" name="close" id="close" value="{CLOSE}" onclick="window.close();" />
+</form>
+
+<!-- END: mutu_list_kmkp_4_add.html -->

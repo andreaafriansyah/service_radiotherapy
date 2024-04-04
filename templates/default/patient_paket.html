@@ -1,0 +1,73 @@
+<!-- start patient_paket -->
+<script language="JavaScript1.2">
+function update_item(objChk, text, value)
+{	
+	if (objChk.checked) {
+		window.opener.addPaket(text, value);
+	} else {
+		kurang(value);
+	}
+}
+
+function kurang(vl)
+{
+	var f = window.opener.document.frm;
+	var maxnum = f.prid.options.length;
+	for(i=0;i<maxnum;i++)
+	{
+		if (f.prid.options[i].value==vl)
+		{
+	 		f.prid.options[i] = null;
+		}
+	}
+	return true;
+}
+
+function cek_toogle()
+{	
+	var obj;
+	var f = window.opener.document.frm;
+	var maxnum = f.prid.options.length;	
+
+	//alert(maxnum);
+	for(i=0;i<maxnum;i++)
+	{
+		obj = document.getElementById('ptiid_'+f.prid.options[i].value);
+		obj.checked = true;
+	}
+}
+
+
+</script>  
+<body onLoad="return cek_toogle();">
+
+<div class="general-container">
+<form name="pfrm" id="pfrm" method="post" class="forms">
+    <header>{Paket}</header>
+    <table width="100%" class="typ1 strp">
+    <thead>
+    <tr>
+        <th width="25%">{Cari Paket}</th>
+        <td>
+            <input type="text" name="key" id="key" value="{vkey}" style="width:75%" />
+            <input type="submit" name="bSearch" id="bSearch" value="{Cari}" class="btn btn-small btn-primary" />
+        </td>
+    </tr>
+    </thead>
+    </table>
+    <table width="100%"  class="typ1 strp" >
+      <!-- BEGIN DYNAMIC BLOCK: row -->
+      <tr>
+        <td width="5%"><input name="ptiid[{ptiid}]" type="checkbox" id="ptiid_{ptiid}" value="{ptiid}" class="small_checkbox"  onClick="update_item(this,'{VPaket}',{ptiid});" {VCHECKED}></td>
+        <td>{VPaket}</td>
+      </tr>
+      <!-- END DYNAMIC BLOCK: row -->
+    </table>
+  <footer>
+  <input type="button" name="Button"  value="{TUTUP}" onClick="window.close();" class="btn btn-default">
+  </footer>
+</form>
+</div>
+
+</body>		
+<!-- end patient_paket -->

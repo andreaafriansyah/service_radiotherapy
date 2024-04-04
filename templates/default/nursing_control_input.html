@@ -1,0 +1,109 @@
+<!-- start nursing_control_input.html  -->
+<script src="images/calendar2.js" type=text/javascript></script>
+<script src="images/calendar2-en.js" type=text/javascript></script>
+<script src="images/calendar2-start.js" type=text/javascript></script>
+<script lang="javascript">
+function printPreview(){
+    var data ='';
+    data = data+'&pid={VPID}';
+    data = data+'&regpid={VREGPID}';
+    data = data+'&is_print=t';
+    //alert(data);
+    popFullScreen('?mod=print_grafik_vital&cmd=daftar_kontrol_istimewa'+data,'Window1','menubar=no,,,toolbar=no');
+}
+</script>
+<!--h1>{Daftar_Kontrol__Rekap}</h1-->
+<form name="frm_soap" method="post" action="?mod=grafik_vital&cmd=act_kontrol_istimewa&regpid={VREGPID}">
+<input type="hidden" name="regpid" value="{VREGPID}"/>
+<input type="hidden" name="status" value="{VSTATUS}"/>
+<input type="hidden" name="kiid" value="{VKIID}"/>
+<input type="hidden" name="pid" value="{VPID}"/>
+    <table width="100%">
+        <tr> 
+            <th>{Tanggal}</th>
+            <th>{Jam}</th>
+            <th>{Suhu}</th>
+            <th>{Nadi}</th>
+            <th>{Tekanan_Darah}</th>
+            <th>{Pernapasan}</th>
+            <th>{Pemberian_Per_OS}</th>
+            <th>{Cairan_Intra_Vena}</th>
+            <th>{Diurisis}</th>
+            <th>{Muntah}</th>
+            <th>{Keterangan}</th>
+            <th>{Fungsi}</th>
+      </tr>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <tr>
+            <td align="center"> {VDATE} </td>
+            <td align="center"> {VTIME} </td>
+            <td align="center">{VSUHU}</td>
+            <td align="center">{VNADI}</td>
+            <td align="center">{VTEKDARAH}</td>
+            <td align="center">{VPERNAPASAN}</td>
+            <td align="center">{VPEMPEROS}</td>
+            <td align="center">{VINTRAVENA}</td>
+            <td align="center">{VDIUROSIS}</td>
+            <td align="center">{VMUNTAH}</td>
+            <td align="center">{VNOTE}</td>
+            <td align="center">{VEDIT}&nbsp;{VDEL}</td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+        <tr> 
+            <td colspan="11" align="center"></td>
+        </tr>
+    </table>
+  <div class="tableTitle" style="margin: 0;">{Input} {Form_Input_Kontrol__Istimewa}</div>
+    <table width="100%">
+        <tr>
+            <td width="15%" class="label">{Tanggal}</td>
+            <td>
+            <input type="text" name="tanggal" value="{vtanggal}" >
+            <img width="16"  align="top" onclick="return showCalendar('tanggal', 'dd-mm-y')" src="images/date_picker.gif"/> <em>Format: dd-m-yyyy</em> </td>
+        </tr>
+        <tr>
+            <td class="label">{Jam}</td>
+            <td >
+            <input type="text" name="time" value="{vtime}"  > 
+            <em>Format : HH:MM</em> </td>
+        </tr>
+        <tr>
+            <td class="label">{Suhu}</td>
+            <td ><input type="text" name="suhu" value="{vsuhu}" ></td>
+        </tr>
+        <tr>
+            <td class="label">{Nadi}</td>
+            <td ><input type="text" name="nadi" value="{vnadi}" ></td>
+        </tr>
+        <tr>
+            <td class="label">{Tekanan_Darah}</td>
+            <td ><input type="text" name="tekanan" value="{vtekanandarah}" ></td>
+        </tr>
+        <tr>
+            <td class="label">{Pernapasan}</td>
+            <td ><input type="text" name="pernapasan" value="{vpernapasan}" ></td>
+        </tr>
+        <tr>
+            <td class="label">{Pemberian_Per_OS}</td>
+            <td ><input type="text" name="per_os"  value="{vper_os}"></td>
+        </tr>
+        <tr>
+            <td class="label">{Cairan_Intra_Vena}</td>
+            <td ><input type="text" name="intra_vena" cols="60" rows="5"   value="{vintra_vena}"/></td>
+        </tr>
+        <tr>
+            <td class="label">{Diurosis}</td>
+            <td ><input type="text" name="diurosis" cols="60" rows="5"   value="{vdiurosis}"/></td>
+        </tr>
+        <tr>
+            <td class="label">{Muntah}</td>
+            <td ><input type="text" name="muntah" cols="60" rows="5"   value="{vmuntah}"/></td>
+        </tr>
+        <tr>
+            <td class="label">{Keterangan}</td>
+            <td ><textarea name="note" cols="60" rows="5" style="width:100%">{vnote}</textarea></td>
+        </tr>
+    </table>
+  <input type="submit"  value="{Simpan}"/> &nbsp;<input type="button" value=" &nbsp; Print Preview &nbsp; " onclick="printPreview();" />
+</form>
+<!-- end nursing_control_input.html -->

@@ -1,0 +1,436 @@
+<!--start catatan_kep_hemodialisa_print.html-->
+
+<body onload="window.print();">
+
+<div class="print">
+<table width="100%">
+  <tr>
+    <td colspan="4" rowspan="3" class="group" valign="middle">{CATATAN KEPERAWATAN HEMODIALISIS}</td>
+    <td width="15%" class="label">{NamaPasien}</td>
+    <td width="15%">{VNAMAPASIEN}</td>
+  </tr>
+  <tr>
+    <td class="label">{NORM}</td>
+    <td>{VNORM}</td>
+  </tr>
+  <tr>
+    <td class="label">{UMUR}</td>
+    <td>{VUMUR}</td>
+  </tr>
+  <tr>
+    <td colspan="4" class="group"><strong>Dr. Nephrolog : </strong>{VDRNEPHROLOG}</td>
+    <td class="label">{ALERGI} </td>
+    <td>{valergi}</td>
+  </tr>
+</table>
+<table width="100%">
+  <tr>
+    <td colspan="4" rowspan="4" class="group">Surat Persetujuan Tindakan </td>
+    <td width="15%" class="label">HBSA 6</td>
+    <td width="15%">{vhbsa6}</td>
+  </tr>
+  <tr>
+    <td class="label">Anti HBS </td>
+    <td>{vantihbs}</td>
+  </tr>
+  <tr>
+    <td class="label">Anti HCP </td>
+    <td>{vantihcp}</td>
+  </tr>
+  <tr>
+    <td class="label">Anti HIV </td>
+    <td>{vantihiv}</td>
+  </tr>
+</table>
+<table width="100%">
+  <tr>
+    <td class="group" colspan="6">Pemeriksaan Fisik</td>
+  </tr>
+  <tr>
+    <td class="label">Kesadaran</td>
+    <td width="18%">{kesadaran1}
+      Compos Mentis </td>
+    <td width="18%">{kesadaran2}
+      Somnolent </td>
+    <td width="18%">{kesadaran3}
+      Apatis </td>
+    <td width="18%">{kesadaran4}
+      Soporocoma </td>
+    <td width="18%">{kesadaran5}
+      coma </td>
+  </tr>
+  <tr>
+    <td class="label">Kulit</td>
+    <td>{kulit1}
+      Pucat  </td
+    ><td>{kulit2}
+      Icteric</td>
+    <td>{kulit3}
+      Bintik-Bintik </td>
+    <td>{kulit4}
+      Haematome </td>
+    <td>{kulit5}
+      Normal </td>
+  </tr>
+  <tr>
+    <td class="label">Sklera Mata </td>
+    <td>{skleramata1}
+      Anemi</td>
+    <td>{skleramata2}
+      Merah </td>
+    <td>{skleramata3}
+      Normal </td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+  </tr>
+  <tr>
+    <td class="label">Konjuctiva</td>
+    <td>{konjuctiva1}
+      Icteric </td>
+    <td>{konjuctiva2}
+      Merah </td>
+    <td>{konjuctiva3}
+      Normal </td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+  </tr>
+  <tr>
+    <td class="label">Ederma</td>
+    <td>{ederma1}
+      Wajah </td>
+    <td>{ederma2}
+      Tangan </td>
+    <td>{ederma3}
+      Asites </td>
+    <td>{ederma4}
+      Kaki </td>
+    <td>{ederma5}
+      Tidak	Ada </td>
+  </tr>
+  <tr>
+    <td class="label">Kedatangan</td>
+    <td> {kedatangan1}
+      Jalan Kaki </td>
+    <td>{kedatangan2}
+      Kursi Roda </td>
+    <td>{kedatangan3}
+      Tempat Tidur </td>
+    <td>{kedatangan4}
+      Strecher/Brandcard </td>
+    <td>&nbsp;</td>
+  </tr>
+  <tr>
+    <td class="label">SHS</td>
+    <td>{shs1}
+      Cimino</td>
+    <td>{shs2}
+      Graft </td>
+    <td>{shs3}
+      Catheter </td>
+    <td>{shs4}
+      Femoral </td>
+    <td>{shs5} {vshstxt}</td>
+  </tr>
+</table>
+<table width="100%">
+  <tr>
+    <td colspan="8" class="group">Keistimewaan Pasien </td>
+  </tr>
+  <tr>
+    <td class="label">Penyebab GGK </td>
+    <td colspan="3">{vggk}</td>
+  </tr>
+  <tr>
+    <td class="label"> Post Operasi </td>
+    <td colspan="3">{vpostoperasi}</td>
+  </tr>
+  <tr>
+    <td class="label"> HD Lalu </td>
+    <td colspan="3">{vhdlalu}    </td>
+  </tr>
+  <tr>
+    <td class="label"> Heparinisasi</td>
+    <td> Dosis Awal :
+      {vdosisawal}
+      Unit </td>
+    <td class="label"> Dosis Lanjutan :</td>
+    <td>{vdosislanjut}
+      Unit/Jam </td>
+    <td class="label"> Protamin :</td>
+    <td>{vprotamin}
+      Mg</td>
+  </tr>
+  <tr>
+    <td class="label"> Dializer</td>
+    <td> Type :
+      {type1}
+      Lops 15
+      {type2}
+      Diacap CE-13</td>
+    <td class="label"> Reuse</td>
+    <td colspan="2">
+      {reuse1}
+      R1
+      {reuse2}
+      R2
+      {reuse3}
+      R3
+      {reuse4}
+      R4
+      {reuse5}
+      R5</td>
+  </tr>
+  <tr>
+    <td class="label">&nbsp;</td>
+    <td> Total Volume :
+      {vtotalvolum}
+      CC</td>
+    <td class="label"> Priming Volume :</td>
+    <td>{vprimingvolum}
+      CC </td>
+    <td class="label"> Sisa Priming :</td>
+    <td>{vsisapriming}
+      CC</td>
+  </tr>
+</table>
+<table width ="100%">
+  <tr>
+    <td colspan="2" class="group" width="50%">Intake </td>
+    <td colspan="2" class="group" width="50%">Output </td>
+  </tr>
+  <tr>
+    <td class="label" width="25%"> Priming : </td>
+    <td>{vpriming}
+      CC</td>
+    <td class="label" width="25%"> Ultra Filtrasi: </td>
+    <td>{vultra}
+      CC</td>
+  </tr>
+  <tr>
+    <td class="label"> Minum : </td>
+    <td>{vminum}
+      CC</td>
+    <td class="label"> Urine : </td>
+    <td>{vurine}
+      CC</td>
+  </tr>
+  <tr>
+    <td class="label"> NGT : </td>
+    <td>{vngt}
+      CC</td>
+    <td class="label"> CMS/Muntah : </td>
+    <td>{vcms}
+      CC</td>
+  </tr>
+  <tr>
+    <td class="label"> Infus : </td>
+    <td>{vinfus}
+      CC</td>
+    <td class="label"> Cairan Drain: </td>
+    <td>{vdrain}
+      CC</td>
+  </tr>
+  <tr>
+    <td class="label"> Tranfusi : </td>
+    <td>{vtranfusi}
+      CC</td>
+    <td class="label"></td>
+    <td></td>
+  </tr>
+  <tr>
+    <td class="label"> Wash Out : </td>
+    <td>{vwash} CC</td>
+    <td class="label"></td>
+    <td></td>
+  </tr>
+  <tr>
+    <td class="group"><strong> Total Intake : </strong></td>
+    <td class="group"><strong>
+      {vtotintake}      CC</strong></td>
+    <td class="group"><strong> Total Output : </strong></td>
+    <td class="group"><strong>
+      {vtotoutput}      CC</strong></td>
+  </tr>
+  <tr>
+    <td class="group"><strong>TOTAL BALANCE : </strong></td>
+    <td colspan="3"  class="group"><strong>
+      {vtotbalance}      CC</strong></td>
+  </tr>
+  <tr>
+    <td class="label"> Berat Badan Kering : </td>
+    <td>{vbbkering} Kg </td>
+    <td class="label"> Berat Badan HD Lalu : </td>
+    <td>{vbbhdlalu} Kg </td>
+  </tr>
+  <tr>
+    <td class="label"> Berat Badan Datang : </td>
+    <td>{vbbdatang} Kg </td>
+    <td class="label"> Berat Badan HD Pulang : </td>
+    <td>{vbbhdpulang} Kg </td>
+  </tr>
+</table>
+<table width="100%">
+  <tr>
+    <td colspan="4" class="group">Dialisi Pertama  : </td>
+  </tr>
+  <tr>
+    <td class="label" width="25%"> Dialisis Ke : </td>
+    <td width="25%">{vdialisis}</td>
+    <td width="25%"></td>
+    <td width="25%"></td>
+  </tr>
+  <tr>
+    <td class="label" width="25%"> Mesin	Nomor	:  </td>
+    <td width="25%">{vmesin}</td>
+    <td width="25%"></td>
+    <td width="25%"></td>
+  </tr>
+  <tr align="center">
+    <td colspan="2" valign="bottom"><br><br><br><br><br><br><br><br><br>________________<br />{vtanggal}/{VHH}:{VMM}<br></td>
+    <td colspan="2" valign="bottom"><br><br><br><br><br><br><br><br><br>________________<br />{VPERAWAT}<br></td>
+  </tr>
+</table>
+</div>
+
+<div class="print">
+<table width="100%">
+	<tr>
+   	  <td class="label">{JAM}</td>
+    	<td class="label">{INSTRUKSI DOKTER}</td>
+    	<td class="label">{PARAFDOK}</td>
+    	<td class="label">{PARAFNURSE}</td>
+    </tr>
+    
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+	<tr>
+    	<td width="100">{VJAM}:{VMENIT}</td>
+    	<td>{VINSTRUKSIDOKTER}</td>
+    	<td width="75"></td>
+    	<td width="75"></td>
+    </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+</table>    
+       
+<table width="100%">
+	<tr>
+   	  <td class="group" colspan="6">PRE HD</td>
+    </tr>
+	<tr>
+    	<td width="100" class="label">{JAM}</td>
+    	<td width="100" class="label">{TENSI}</td>
+    	<td width="100" class="label">{NADI}</td>
+    	<td width="100" class="label">{SUHU}</td>
+    	<td width="100" class="label">{RESP}</td>
+    	<td class="label">{KET}</td>
+    </tr>
+    
+  <!-- BEGIN DYNAMIC BLOCK: riw -->
+	<tr>
+    	<td>{VJAM}:{VMENIT}</td>
+    	<td>{VTENSI}</td>
+    	<td>{VNADI}</td>
+    	<td>{VSUHU}</td>
+    	<td>{VRESP}</td>
+    	<td>{VKET}</td>
+    </tr>
+  <!-- END DYNAMIC BLOCK: riw -->
+</table>      
+
+<table width="100%">
+	<tr>
+	  <td colspan="8" rowspan="3" class="group" valign="bottom">ON HD</td>
+	  <td class="label">{Mulai Jam}</td>
+	  <td>{VMULAIJAM}:{VMULAIMENIT}</td>
+	  <td class="label">{Profil UF}</td>
+	  <td>{VPROFILUF}</td>
+    </tr>
+	<tr>
+	  <td class="label">{Selesai Jam}</td>
+	  <td>{VSELESAIJAM}:{VSELESAIMENIT}</td>
+	  <td class="label">{Profil Na}</td>
+	  <td>{VPROFILNA}</td>
+    </tr>
+	<tr>
+    	<td class="label">Consentarte</td>
+    	<td>{VCONSENTARTE}</td>
+    	<td>&nbsp;</td>
+    	<td>&nbsp;</td>
+    </tr>
+	<tr>
+    	<td width="100" class="label">{JAM}</td>
+    	<td width="100" class="label">{TENSI}</td>
+    	<td width="100" class="label">{NADI}</td>
+    	<td width="100" class="label">{SUHU}</td>
+    	<td width="100" class="label">{RESP}</td>
+    	<td width="100" class="label">{Qb}</td>
+    	<td width="100" class="label">{UFG}</td>
+    	<td width="100" class="label">{UFR}</td>
+    	<td width="100" class="label">{UF}</td>
+    	<td width="100" class="label">{Cum.BV}</td>
+    	<td width="100" class="label">{Hep}</td>
+    	<td class="label">{KET}</td>
+    </tr>
+    
+  <!-- BEGIN DYNAMIC BLOCK: raw -->
+	<tr>
+    	<td>{VJAM}:{VMENIT}</td>
+    	<td>{VTENSI}</td>
+    	<td>{VNADI}</td>
+    	<td>{VSUHU}</td>
+    	<td>{VRESP}</td>
+    	<td>{VQB}</td>
+    	<td>{VUFG}</td>
+    	<td>{VUFR}</td>
+    	<td>{VUF}</td>
+    	<td>{VCUMBV}</td>
+    	<td>{VHEP}</td>
+    	<td>{VKET}</td>
+    </tr>
+  <!-- END DYNAMIC BLOCK: raw -->
+</table>        
+<table width="100%">
+	<tr>
+   	  <td class="group" colspan="6">POST HD</td>
+    </tr>
+	<tr>
+    	<td width="100" class="label">{JAM}</td>
+    	<td width="100" class="label">{TENSI}</td>
+    	<td width="100" class="label">{NADI}</td>
+    	<td width="100" class="label">{SUHU}</td>
+    	<td width="100" class="label">{RESP}</td>
+    	<td class="label">{KET}</td>
+    </tr>
+    
+  <!-- BEGIN DYNAMIC BLOCK: rew -->
+	<tr>
+    	<td>{VJAM}:{VMENIT}</td>
+    	<td>{VTENSI}</td>
+    	<td>{VNADI}</td>
+    	<td>{VSUHU}</td>
+    	<td>{VRESP}</td>
+    	<td>{VKET}</td>
+    </tr>
+  <!-- END DYNAMIC BLOCK: rew -->
+</table>
+
+<table width="100%">
+	<tr>
+    	<td class="label" width="20%">{KEISTIMEWAAN PASIEN}</td>
+    	<td>{VKEISTIMEWAANPASIEN}</td>
+    </tr>    
+	<tr>
+    	<td class="label" width="20%">{PERENCANAAN HD SELANJUTNYA}</td>
+    	<td>{VPERENCANAANHDSELANJUTNYA}</td>
+    </tr>
+</table>
+<table width="100%">
+  <tr align="center">
+    <td colspan="2" valign="bottom"><br><br><br><br><br><br><br><br><br>________________<br />{vtanggal}/{VHH}:{VMM}<br></td>
+    <td colspan="2" valign="bottom"><br><br><br><br><br><br><br><br><br>________________<br />{VPERAWAT}<br></td>
+  </tr>
+</table>
+</div>
+
+</body>
+
+<!--end catatan_kep_hemodialisa_print.html-->

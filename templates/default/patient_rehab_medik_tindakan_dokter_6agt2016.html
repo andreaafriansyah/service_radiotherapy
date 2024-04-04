@@ -1,0 +1,371 @@
+<!-- start patient_rehab_medik_tindakan_dokter.html -->
+<script language="JavaScript">
+
+function kosong(){
+	var kosong = document.getElementById('kelas').value;
+	
+	if(kosong==''){
+			alert('Kelas Tidak Boleh Kosong');
+			window.location.reload();
+		}
+
+	}
+
+$(document).ready(function()
+{
+    $("input#confirmed").click(function()
+    {
+		$(this).attr("disabled","disabled");
+	    $(this).val('Please Wait.');
+        var location = $(this).parent().find("input#location").val();
+        window.location.replace(location);
+    }); 
+	
+    $("input#del").click(function(event)
+    {   
+        var is_confirm = $(this).parent().find("input#is_confirmed").val();
+        if ((is_confirm == "yes") && ($(this).attr("checked") == true))
+        {
+            //$(this).attr("checked", false);
+            $(this).attr("checked", true);
+            //var id = $(this).val();        
+            //NewWindow("?mod=penata_rekening_frame&cmd=ganti_status&id=del_" + id, "ganti_status", 300, 200, "no");
+            //event.preventDefault();
+            //NewWindow("?mod=authentifikasi&mode=admin&autgid=9&id="+id+"&description=hapustdkfisio_ptid"+id+"&{SID}", "hapus_fisio", 600, 500, "no");
+            
+            //return false;
+        }
+    });
+     
+});
+
+function chkform_addform(frm)
+{
+	//alert('masuk');
+    if ((!checkBlank(frm.did)||(!checkBlank(frm.ptiid))) || (!checkBlank(frm.pttid))) return false;
+	if (frm.ptiid.value == -1)
+	{
+		alert ('Anda Belum Memilih Nama Tindakan Medis ');
+		frm.ptiid.focus();
+		return false;
+	}
+    //B:cp 06-10-14
+    var doc_dpjp = document.getElementById('doc_dpjp');
+    if(doc_dpjp.value==''){
+        alert ('Dokter Penanggung Jawab Belum di Pilih !');
+        doc_dpjp.focus();
+        doc_dpjp.style.color="wheat";
+        return false;
+    }else{
+        doc_dpjp.style.color="";
+    }
+    return false;
+    //E:cp
+	return true;
+	
+}
+
+function disable_form(frm)
+{		
+	alert('{Anda_Tidak_Bisa_Input_Data_Untuk_Registrasi_Pasien_yang_Lalu} !');
+	frm.Submit.disabled=true;
+	frm.Hapus.disabled=true;
+}
+function disable_form_confirm(frm)
+{		
+	alert('{ANDA_TIDAK_BISA_MENAMBAHKAN_TINDAKAN_MEDIS},\n {TAGIHAN_SUDAH_DIKONFIRMASI_OLEH_BAGIAN_KEUANGAN} \n {SILAHKAN_HUBUNGI_BAGIAN_KEUANGAN} !');
+	frm.Submit.disabled=true;
+	frm.Hapus.disabled=true;
+}
+
+function istub(f,r,p)
+{
+	f.vis_tub.value = 't';
+	alert('[FOC] & NON [FOC] ?');
+	f.submit();
+}
+
+</script>
+<body {DISABLE}>
+
+<!--h1>{TITLE}</h1-->
+ {ERRMSG}
+
+<div class="listing">
+
+<table width="100%">
+<tr>
+	<td class="label">Patient</td>
+    <td>{NAME_REAL}</td>
+	<td class="label">DEPT</td>
+    <td>{NAME_UNIT}</td>
+</tr>
+<tr>
+	<td class="label">M.R.</td>
+    <td>{NRM}</td>
+	<td class="label">REG</td>
+    <td>{NOREG}</td>
+</tr>
+<tr>
+	<td class="label" colspan="2">Lihat Histori Catatan Perkembangan&nbsp; <a href="?mod=tindakan_rehab_medik&cmd=rehab_medik_catper_his&pid={PID}&regpid={REGPID}" onClick="NewWindow(this.href,'cat_perawat',870,400,'yes');return false;"><img src="images/data_medis.gif" title="Lihat Histori" width="16" height="16" border="0" align="absmiddle"></a></td>
+    
+	
+</tr>
+</table>
+</div>
+   
+<form method="post" name="frm" id="frm" action="?mod=tindakan_rehab_medik&cmd=del_tindakan&jmid={JMID}&regpid={REGPID}&pid={PID}&{SID}" enctype="multipart/form-data" onSubmit="if(confirm('{Apakah_Anda_Yakin}'))return true;return false;">
+<input type="hidden" name="from" value="hemodialisa">
+<input type="hidden" value="{diagnosa_s}" name="diagnosa_s" />
+<input type="hidden" value="{diagnosa_o}" name="diagnosa_o" />
+<input type="hidden" value="{diagnosa_a}" name="diagnosa_a" />
+<input type="hidden" value="{diagnosa_p}" name="diagnosa_p" />
+<input type="hidden" value="{height_2}" name="height_2" />
+<input type="hidden" value="{weight}" name="weight" />
+<input type="hidden" value="{bmi}" name="bmi" />
+<input type="hidden" value="{bp}" name="bp" />
+<input type="hidden" value="{pr}" name="pr" />
+<input type="hidden" value="{c_vr}" name="c_vr" />
+<input type="hidden" value="{textarea_2}" name="textarea_2" />
+<input type="hidden" name="vis_tub">
+
+<table width="100%">
+<tr>
+	<th rowspan="2" align="center">
+		{TANGGAL}	</th>
+	<th rowspan="2" align="center">
+		{WAKTU}	</th>
+	<th rowspan="2" align="center">
+		{TINDAKAN}	</th>
+	<th rowspan="2" align="center" style="display:none">
+		{Tarif}	</th>
+	<th colspan="2" align="center" style="display:none">
+		{Jasa_Medik}	</th>
+	<th rowspan="2" align="center">
+		{Dokter_/_Perawat}	</th>
+	<!--th rowspan="2" align="center">
+		{NURSE}	</th-->
+	<th rowspan="2" align="center">
+		{CLASS}	</th>
+	<th rowspan="2" align="center">
+		{CATATAN}	</th>
+    <th rowspan="2" align="center">
+		{CATATAN_MEDIS}	</th>
+    <!--<th rowspan="2" align="center">{MESIN}</th>
+    <th rowspan="2" align="center">{CATPER}</th>-->
+    <th rowspan="2" align="center">
+		{STATUS}	</th>
+	<th rowspan="2" align="center">	</th>
+</tr>
+<tr>
+	<th width="58" align="center" style="display:none">
+		{Dokter}	</th>
+	<th width="58" align="center" style="display:none">
+		{Rumah_Sakit}	</th>
+</tr>
+	<!-- BEGIN DYNAMIC BLOCK: row -->
+	<tr>
+		<td align="center">
+			{DATE}		</td>
+		<td align="center">
+			{TIME}		</td>
+		<td align="center">
+			{ACT}		</td>
+		<td align="center" style="display:none">
+			{VT}		</td>
+		<td align="center" style="display:none">
+			{JDK}		</td>
+		<td align="center" style="display:none">
+			{JRS}		</td>
+		<td align="center">
+			{VDOKTER}		</td>
+		<!--td align="center">
+			{DOK_K}		</td-->
+		<td align="center">
+			{VKELAS}		</td>
+		<td width="246">
+			{NOTE}{TUB}		</td>
+        <td align="center"> {VCATATAN_MEDIS}		</td>
+        <!--<td align="center">{IMG_MESIN} </td>
+        <td align="center">{VCATPER}</td>-->
+      <td align="center">
+            {CONFM}		</td>
+		<td align="center">
+			<input id="del" name="del[]" type="checkbox" value="{VDEL}" class="del_{VDEL}" {VDISPLAY1} {DIS_DEL}>
+            <input type="hidden" value="{ISCONFM}" name="is_confirmed" id="is_confirmed" />		</td>
+	</tr>
+	<!-- END DYNAMIC BLOCK: row -->
+	<tr {VDISPLAY1}>
+		<td colspan="13" align="right">
+			 {HAPUS}		</td>
+	</tr>
+    <tr>
+        <td align="left" colspan="13" class="label">
+        <font color="red">
+            Untuk Paket : <br>
+            *) PAKET bukan TINDAKAN, karena memungkinkan pembelian paket tetapi tindakan dilakukan pada kunjungan berikutnya <br>
+            *) lanjutkan tindakan ke 1 dan seterusnya, jika memang dilakukan tindakan
+        </font>
+        </td>
+	</tr>
+</table>
+</form>
+
+{TAMBAHAN1}
+
+{TAMBAHAN2}
+
+{TAMBAHAN3}
+
+{TAMBAHAN4}
+
+<form action="?mod=tindakan_rehab_medik&cmd=rehab_medik_act_lanjut_paket&jmid={JMID}&regpid={REGPID}&pid={PID}&{SID}" method="post" name="frmlanjut" {DISPLANJUTPAKET} {VDISPLAY1}>
+<table width="100%">
+    <tr>
+      <td colspan="4" class="pink"><strong>{DAFTARPAKET}</strong></td>
+    </tr>
+    <tr>
+      <th width="200">{TANGGAL}</th>
+      <th>{NAMAPAKET}</th>
+      <th>{LANJUTAN}</th>
+    <th>{AKSI}</td>    
+    </tr>
+     <!-- BEGIN DYNAMIC BLOCK: rowlanjut -->
+    <tr>
+      <td align="center">
+      <input type="text" id="mydate_{PTID}" name="mydate" value="{tgllanjut}" maxlength="10" size="10">
+      <img width="16"  onclick="return showCalendar('mydate_{PTID}', 'dd-mm-y')" src="images/date_picker.gif"/>
+      <input name="lljam" id="lljam_{PTID}"  type="text" value="{VHH}" size="2" maxlength="2">:<input name="llmenit" id="llmenit_{PTID}"  type="text" value="{VMM}" size="2" maxlength="2">
+      </td>
+        <td>{VPAKETHEMO}</td>
+        <td><label><input name="lanjutpaket" type="checkbox" value="{PTID}" checked /> {LANJUT} : {VJML}</label></td>
+        <td align="center">{VFUNGSILANJUT}</td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: rowlanjut -->
+</table>   
+</form>
+
+<form method="post" name="frm" action="?mod=tindakan_rehab_medik&cmd=add_tindakan&jmid={JMID}&regpid={REGPID}&pid={PID}" enctype="multipart/form-data" onSubmit="return chkform_addform(this);" {VDISPLAY1}>
+
+	<input type="hidden" name="doctor_id" value="{DOCTOR_ID}">
+	<input type="hidden" name="from" value="{FROM}">
+	<input type="hidden" value="{diagnosa_s}" name="diagnosa_s" />
+	<input type="hidden" value="{diagnosa_o}" name="diagnosa_o" />
+	<input type="hidden" value="{diagnosa_a}" name="diagnosa_a" />
+	<input type="hidden" value="{diagnosa_p}" name="diagnosa_p" />
+	<input type="hidden" value="{height_2}" name="height_2" />
+	<input type="hidden" value="{weight}" name="weight" />
+	<input type="hidden" value="{bmi}" name="bmi" />
+	<input type="hidden" value="{bp}" name="bp" />
+	<input type="hidden" value="{pr}" name="pr" />
+	<input type="hidden" value="{c_vr}" name="c_vr" />
+	<input type="hidden" value="{textarea_2}" name="textarea_2" />
+<table width="100%">
+<tr>
+  <td colspan="8" class="pink"><strong>{TAMBAHTINDAKANBARU}</strong></td>
+</tr>
+<tr>
+	<th height="23" align="center">{TANGGAL}</th>
+	<th colspan="2" align="center">{TINDAKAN}</th>
+	<th colspan="2" align="center">{Dokter_/_Perawat}</th>
+	<th colspan="3" width="246" align="center">{CATATAN}</th>
+</tr>
+<tr>
+	<td align="center" nowrap>
+		<select name="tgl">{DATENOW}</select>
+		 ,
+		<select name="bln">{MONTHNOW}</select>
+		 ,
+		<select name="thn">{YEARNOW}</select>		
+    </td>
+	<td colspan="2" rowspan="3">
+		<p>
+			 &nbsp;{DEPT}<br>
+			 &nbsp;{VDEPT}<br>
+			 &nbsp;{TINDAK}<br>
+			 {VTINDAK}<br>
+			 {CLASS}<br>
+             {VCLASS}&nbsp;	  
+        </p>
+    </td>
+	<td colspan="2" rowspan="3" align="center">
+			<table width="100%" cellspacing="0">
+            <tr>
+				<td>{Penanggung Jawab} * : <br />{CB_DPJP}</td>
+			</tr>
+			<tr>
+				<td>{Pemeriksa} * :  <br />{PIL_DOK}</td>
+			</tr>
+			<tr>
+				<td>{Terapis} * :  <br />{PIL_TERAPIS}</td>
+			</tr>
+			 <!--<tr>
+				<td>{PIL_DOK2}</td>
+			</tr>-->
+			<tr>
+				<td style="display:none">{IS_SUB} {SPLC}</td>
+			</tr>
+			<tr>
+				<td style="display:none">{TUB} {VTUB}</td>
+			</tr>
+			<tr {DISPADDPAKET}>
+				<td>
+					 <strong>{PKT}</strong> <br>
+					 {JUMLAHTINDAKAN}					
+                </td>
+			</tr>
+			</table>			
+    </td>
+	<td colspan="3" rowspan="3" align="center">
+			<textarea name="diagnosa" cols="35" rows="6"></textarea>			
+    </td>
+</tr>
+<tr>
+	<td align="center" valign="middle">{WAKTU}</td>
+</tr>
+<tr>
+	<td align="center">
+			<input name="waktu" value="{TIMENOW}" type="text" size="10">			
+    </td>
+</tr>
+</table>
+  {OBAT} <input type="submit" name="Submit" value="{SAVE}"> &nbsp;&nbsp; <input type="button" name="submit2" value="{TUTUP}" onClick="{VAR_G}">
+</form>
+
+<div class="listing" {VDISPLAY2}>
+<table width="100%">
+<tr>
+	<td>{VMSG}</td>
+</tr>
+</table>
+</div>
+
+<script language="JavaScript">
+//B : cv 19 Dec 2014
+// entah kenapa kalo di simpen di atas gak jalan, hmmm jalannya ya di simpen di sini cuy, naha nya ?????
+
+function set_val(id){
+    var datasplit = id.split("_");
+    var jmid    = datasplit[0];
+    var regpid  = datasplit[1];
+    var pid     = datasplit[2];
+    //alert('undercontruction '+id);
+    //return false;
+    $('#frm').submit();
+}
+
+function otorisasi(id){
+    //alert('test masuk');return false;
+    var datasplit = id.split("_");
+    var jmid    = datasplit[0];
+    var regpid  = datasplit[1];
+    var pid     = datasplit[2];
+    //alert('aya');
+    //$("#frm").submit();
+    NewWindow("?mod=authentifikasi&mode=admin&autgid=9&id="+id+"&description=hapusorderdetailfisioterapi_pid"+pid+"_regpid"+regpid+"_jmid"+jmid+"&{SID}", "hapus_ap", 600, 500, "no");
+    return false;
+}
+
+//E : cv 19 Dec 2014
+</script>
+<!-- end patient_rehab_medik_tindakan_dokter.html -->

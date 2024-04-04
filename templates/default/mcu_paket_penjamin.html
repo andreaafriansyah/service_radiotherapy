@@ -1,0 +1,88 @@
+<!-- start mcu_paket_penjamin.html -->
+<!-- <script type="text/javascript" src="assets/scripts/jquery.chainedSelects.js"></script>
+<link rel="stylesheet" type="text/css" media="screen, projection" href="{RELPATH}v5/js/plugin/select2/css/select2.min.css">
+<script src="{RELPATH}v5/js/plugin/select2/js/select2.min.js"></script>
+        <script>
+                $(document).ready(function() {
+                        $('#ifirm_id').select2();
+                });
+        </script> -->
+<script type="text/javascript" src="assets/scripts/jquery.chainedSelects.js"></script>
+<link rel="stylesheet" type="text/css" media="screen, projection" href="{RELPATH}v5/js/plugin/select2/css/select2.min.css">
+<script src="{RELPATH}v5/js/plugin/select2/js/select2.min.js"></script>
+        <script>
+                $(document).ready(function() {
+                        $('[name="ifirm_id"]').select2();
+                });
+        </script>
+<style type="text/css">
+    .alert-warning {
+        border-color: #dfb56c;
+        color: #826430;
+        background-color: #efe1b3;
+    }
+
+    .alert {
+        margin-bottom: 20px;
+        margin-top: 0;
+        color: #675100;
+        border-width: 0;
+        border-left-width: 5px;
+        padding: 10px;
+        border-radius: 0;
+        -webkit-border-radius: 0;
+        -moz-border-radius: 0;
+    }
+</style>
+<style type="text/css">
+    .select2-container { width: 100% !important; }
+
+    form fieldset div span { padding: 0px 0; margin:0px 0; }
+
+    .select2-container--default .select2-selection--single { padding-left: 5px !important; }
+
+    .select2-results { font-size: 80%; }
+</style>
+<div class="general-container">
+    <form name="myfrm" action="?mod=mcu1&cmd=mcu_paket_penjamin_act&mpid={mpid}&{SID}" method="post" class="forms">
+        <header>{TITLE}</header>
+        <div class="padding-10 form-bg">
+            <fieldset>
+                <div>
+                    <label>{{Tambah Penjamin}}</label>
+                    {CMBPENJAMIN}
+                </div>
+            </fieldset>
+		</div>
+        <footer>
+        <input type="submit" name="tampil" value="{{Simpan}}" class="btn btn-primary">
+        </footer>
+        <div class="alert alert-warning" style="text-align: justify;">
+          <strong><i class="fa fa-info-circle"></i> Penjelasan Fitur : </strong> Fitur mapping PENJAMIN ini berpengaruh pada list paket MCU yang tampil pada halaman upload masal pasien MCU sesuai dengan penjamin yang dipilih. Pilih All Penjamin bila paket digunakan untuk semua Penjamin. Fitur ini tidak berpengaruh pada halaman pendaftaran MCU selain di upload masal pasien MCU.
+        </div>
+    </form>
+</div>
+
+<div class="general-container">
+<table width="100%" class="typ1 strp"> 
+	<thead> 
+      <tr>
+        <th width="10">No</th>
+        <th>{{Penjamin}}</th>
+        <th width="10"></th>
+      </tr>
+	</thead>
+      
+      <!-- BEGIN DYNAMIC BLOCK: row -->
+      <tr class="{CLASS}">
+        <td>{VNO}</td>
+        <td>{VFIRMNAME}</td>
+        <td align="center">
+        <input type="button" name="add_new" value="{{Hapus}}" onClick="window.location.replace('?mod=mcu&cmd=mcu_paket_penjamin_del&mpid={mpid}&mplfid={mplfid}&{SID}');" class="btn btn-small btn-default">
+        </td>
+      </tr>
+      <!-- END DYNAMIC BLOCK: row --> 
+</table>
+</div>
+
+<!-- END mcu_paket_penjamin.html -->

@@ -1,0 +1,334 @@
+<!-- start patient_form_admit_inap -->
+<script>
+var alm_lr;
+
+
+function addRecipient(text, value, type)
+{
+
+  var newRecipient = new Option(text, value);
+  var obj;
+  //var exists = false;
+
+  if (type == 'did') {
+    obj = MWJ_findObj('vToDid').options;
+  } else {
+    obj = MWJ_findObj('vToPid').options;
+  }
+
+  var count = (typeof(obj.length) != 'undefined') ? obj.length : 0;
+  for (var i = 0; i < count; i++)
+  {
+    if (typeof(obj[i].value) != 'undefined' && obj[i].value == value) {
+      return true;
+    }
+  }
+
+	i = obj.length + 1;
+	last = obj.length;
+	obj[last] = newRecipient;
+  selectAllRecipients();
+  return true;
+}
+
+
+
+	function disable1()
+	{
+		document.getElementById('jamin').style.display='{VDISJAMIN}';
+		document.getElementById('jamin1').style.display='{VDISJAMIN}';
+		document.getElementById('jamin2').style.display='{VDISJAMIN}';
+		document.getElementById('jamin3').style.display='{VDISJAMIN}';
+		document.getElementById('jamin4').style.display='{VDISJAMIN}';
+		document.getElementById('jamin5').style.display='{VDISJAMIN}';
+		//document.getElementById('jamin6').style.display='{VDISJAMIN}';
+		document.frm.clname.disabled=true;
+		document.frm.bed_nr.disabled=true;
+		document.frm.room_nr.disabled=true;
+		
+		if(document.frm.rujukan[0].checked == true)
+		{
+			document.frm.rujuk_id.disabled = false;
+			document.frm.id_luar.disabled =true;
+  		document.getElementById('alm_luar').innerHTML = "";
+		}
+		if(document.frm.rujukan[1].checked == true)
+		{
+			document.frm.rujuk_id.disabled = true;
+			document.frm.id_luar.disabled =false;
+			document.getElementById('alm_luar').innerHTML = alm_lr;
+		}
+		if(document.frm.rujukan[2].checked == true)
+		{
+			document.frm.rujuk_id.disabled = true;
+			document.frm.id_luar.disabled =true;
+			document.getElementById('alm_luar').innerHTML = "";
+		}
+	}
+	
+	function chkform_addform(frm)
+	{	
+		// pilih dalam bmc
+		//alert(document.frm.rujuk_id.disabled+'he ..he..'+frm.rujukan[0].checked);
+
+		if(frm.rujuk_id.disabled == false && frm.rujukan[0].checked == true)
+		{
+			if (!checkBlank(frm.rujuk_id)) return false;
+		}
+
+		if(frm.id_luar.disabled == false && frm.rujukan[1].checked == true)
+		{	
+			if (!checkBlank(frm.nama_luar)) return false;
+			if (!checkBlank(frm.alm_luar)) return false;
+		}
+
+		if (!checkBlank(frm.doctor_id)) return false;
+		if (frm.to_vk[0].checked==false && frm.to_vk[1].checked == false) 
+		{
+			window.alert('Please Select Aimed Room');
+			return false;
+		}
+		
+		//konfirmasi paket
+		if (confirm("Jika Patient Memilih PAKET tindakan \n Harap Periksa kembali apakah sudah memilih paket yg benar")==0)
+		{
+			return false;
+		}
+		
+		
+		return true;
+	}
+
+function select_rad()
+	{
+		NewWindow('?mod=patient_admit_isinpatient&pid={PID}&tipe={TIPE}&ifirm_id=' + document.frm.ifirm_id.value + '&{SID}','Set','550','550','yes');		
+	}
+
+function set_pasien_tipe(tipe_val)
+{
+	//window.alert("{VURL_PASIEN_TIPE}&pasien_tipe=" + tipe_val);
+	document.location="{VURL_PASIEN_TIPE}&pasien_tipe=" + tipe_val;
+}
+
+function select_paket()
+{
+	NewWindow('?mod=patient_paket&cmd=paket&is_jalan=t&fgid='+document.getElementById('fgid').value+'&{SID}','Set_Paket','550','550','yes');		
+}
+
+function addPaket(nm, vl)
+{
+  var i,sel,f,o;
+  sel = document.frm.prid;
+
+  i = sel.length+1;
+  sel = sel.length;
+
+  document.frm.prid.length = i;
+  o = new Option(nm,vl);
+  document.frm.prid.options[sel]= o;
+  document.frm.prid.options[i-1].selected = true;
+  return true;
+}
+
+
+</script>
+<!--h1>{REGISTRASI}</h1-->
+{ERR_MSG}
+<div style="float: left; width: 75%;">
+<form method="POST" enctype="multipart/form-data" action="?mod=patient_do_admit&{SID}" name="frm" id="frm" onsubmit="return chkform_addform(this);">
+      <input type="hidden" name="tipe" value="0">
+      <input type="hidden" name="pid" value="{PID}">
+      <input type="hidden" name="regpid" value="{REGPID}">
+      <input name="hrid" id="hrid" type="hidden" value="{HRID}">
+      <input name="hcid" id="hcid" type="hidden" value="{HCID}">
+      <input name="hbid" id="hbid" type="hidden" value="{HBID}">
+		  <input type="hidden" name="is_perj" value="{IS_PERJ}">
+		  <input type="hidden" name="peid" value="{PEID}">
+			<div class="tableInfo" style="margin:0;">{REGISTRASI}</div>
+<table width="100%"    >
+          <tr> 
+            <td class="label" width="20%">{NOREG}</td>
+            <td colspan="3">{NOTYET}</td>
+          </tr>
+          <tr> 
+            <td class="label">{TGLREG}</td>
+            <td colspan="3">{VTGLREG}</td>
+          </tr>
+          <!--tr> 
+            <td class="label">{NORM}</td>
+            <td colspan="3">{NOREKMED}</td>
+          </tr>
+          <tr> 
+            <td class="label">{NAMA_PASIEN}            </td>
+            <td colspan="3">{VNAMA_PASIEN}</td>
+          </tr>
+          <tr> 
+            <td class="label">{NAMA_KELUARGA} </td>
+            <td colspan="3">{VNAMA_KELUARGA}</td>
+          </tr>
+          <tr> 
+            <td class="label">{BIRTH} </td>
+            <td colspan="3">{VBIRTH}</td>
+          </tr>
+          <tr> 
+            <td class="label">{JK} </td>
+            <td colspan="3">{VJK} </td>
+          </tr>
+          <tr> 
+            <td class="label">{ALAMAT_RUMAH} </td>
+            <td colspan="3">{VALAMAT_RUMAH}</td>
+          </tr-->
+		  <tr>
+            <td class="label">{PATIENT_TYPE}</td>
+            <td colspan="3"valign="middle" ><input type="radio" name="pasien_tipe" id="pasien_tipe" value="umum" onClick="set_pasien_tipe(this.value)" {VCHECK_PT_UMUM} />
+{Umum}
+
+<input type="radio" name="pasien_tipe" id="pasien_tipe" value="perusahaan" onClick="set_pasien_tipe(this.value);" {VCHECK_PT_PERUSAHAAN} />
+
+{Perusahaan}
+			 <!--
+              <input type="radio" name="pasien_tipe" id="pasien_tipe" value="karyawan" onClick="set_pasien_tipe(this.value);" {VCHECK_PT_KARYAWAN} />-->
+		</td>
+          </tr>
+          <tr> 
+            <td class="label">{PENJAMIN} </td>
+            <td colspan="3">{VPENJAMIN}
+            <input type="hidden" name="fgid" id="fgid" value="{VFGID}" /></td>
+      </tr>
+          
+          <tr id="jamin"> 
+            <td class="label">{PENJAMIN_A}</td>
+            <td colspan="3">{VPENJAMIN_A}</td>
+          </tr>
+          <tr id="jamin1"> 
+            <td class="label">{NOPEG}</td>
+            <td colspan="3"><input name="nopeg" type="text"  id="nopeg2" value="{VNOPEG}"></td>
+          </tr>
+          <tr id="jamin2"> 
+            <td class="label">{NAMAPEG}</td>
+            <td colspan="3"><input name="nama_pegawai" type="text"  id="nama_pegawai2" value="{VNAMAPEG}"></td>
+          </tr>
+          <tr id="jamin3"> 
+            <td class="label">{BAGIAN}</td>
+            <td colspan="3"> <input name="bagian" type="text"  id="bagian" value="{VBAGIAN}"></td>
+          </tr>
+          <tr id="jamin4"> 
+            <td class="label">{GROUP}</td>
+            <td colspan="3"> <input name="subgroup" type="text"  id="subgroup2" value="{VGROUP}"></td>
+          </tr>
+          <tr id="jamin5">
+            <td class="label">{HUBPEG}</td>
+            <td colspan="3">{VHUBPEG}</td>
+          </tr>
+          
+          <tr id="jamin5">
+            <td class="label">{PILIH PAKET} </td>
+            <td><!-- {CBO_PAKET}-->
+            <select name="prid[]" id="prid" multiple size="10" style="width: 153px;height: 80px"></select>
+			<a href="" onClick="select_paket();return false;"><img src="images/icon/abstract.gif"  alt="{PAKET}" 
+			       border=0 align="bottom">
+            Set {Paket}</a>			</td>
+          </tr>
+          <tr> 
+            <td class="label">{DOCTOR}</td>
+            <td colspan="3"> {SELECT_DOCTOR} </td>
+          </tr>
+          <tr> 
+            <td class="label">{KELAS}</td>
+            <td colspan="3"> <input name="clname" id="clname" type="text" size="30" value="{CLNAME}">
+              {SELECT_KELAS}<img src="images/icon/ward.gif" width="16" align="absmiddle"> 
+              <a href="" onClick="NewWindow('?mod=hotelservice_view&pid=' + frm.pid.value + '&{SID}','kamar','800','350','yes');return false;"> 
+            {LIHAT_KETERSEDIAAN_KAMAR_RAWAT}</a></td>
+          </tr>
+          <tr> 
+            <td class="label">{KAMAR_/_RUANG}</td>
+            <td colspan="3"><input name="room_nr" id="room_nr" type="text" size="30" value="{VROOM_NR}"></td>
+          </tr>		  
+          <tr style="display:none;"> 
+            <td class="label">{NO._TEMPAT_TIDUR}</td>
+            <td colspan="3">
+                <input name="bed_nr" id="bed_nr" type="text" size="30" value="{VBED_NR}">
+            </td>
+          </tr>
+          <tr id="kls_min"> 
+            <td class="label">{KLS_MIN}</td>
+            <td colspan="3">{VKLS_MIN}({Kelas_berbeda_bila_pasien_titipan})</td>
+          </tr>
+          <tr> 
+            <td class="label">{PROSEDURE_MSK}</td>
+            <td colspan="3"><input name="pros_msk" type="radio" value="Langsung Rawat Inap" checked>
+              {Langsung_Rawat_Inap} 
+                <input type="radio" name="pros_msk" value="Unit darurat">
+              {Unit_Darurat} 
+              <input type="radio" name="pros_msk" value="Unit Rawat Jalan">
+            {Unit_Rawat_Jalan}</td>
+          </tr>
+          <tr> 
+            <td class="label"> {DIRUJUK_OLEH}</td>
+            <td colspan="3"> 
+            <div style="float:left;width: 100%;">
+                <div style="float: left;width: 110px;">
+                     <input type="radio" name="rujukan" value="1" {VRUJUK_DALAM} onClick="return disable1();"> 
+                     {Dalam_Brawijaya}
+                </div>
+                
+                <div style="float: left;">{DLIST}</div>
+            </div>    
+            <br> 
+            <div style="float:left;width: 100%;margin-top: 5px;">
+                    <div style="float: left;width: 110px;">
+                         <input type="radio" name="rujukan" value="2" {VRUJUK_LUAR} onClick="return disable1();"> 
+                        {Luar_Brawijaya} 
+                    </div>
+                    <div style="float: left;">{VRJK_LUAR}</div>
+                    
+            </div>
+            <br> 
+            <div style="float: left;" id="alm_luar" name="alm_luar"> 
+                <table>
+                  <tr> 
+                    <td width="30%" class="label">{Nama}</td>
+                    <td ><input name="nama_luar" type="text"  size="40" value="{VNAMA_LUAR}" style="width: 300px;"></td>
+                  </tr>
+                  <tr> 
+                    <td class="label">{Alamat}</td>
+                    <td ><textarea name="alm_luar" id="textarea" cols="40" rows="4"  style="width: 300px;">{VALM_LUAR}</textarea></td>
+                  </tr>
+                </table>
+              </div>
+               <div style="float:left;width: 100%;margin-top: 5px;">
+                  <input type="radio" name="rujukan" value="3" {VRUJUK_SENDIRI} onClick="return disable1();"> 
+                 {Inisiatif_Sendiri}
+              </div>
+               </td>
+          </tr>
+          <tr>
+            <td class="label">{CATATAN_RUJUKAN}</td>
+            <td colspan="3"><textarea name="catatan" id="catatan" cols="40" rows="4" >{VNOTE}</textarea></td>
+          </tr>
+          <tr> 
+            <td class="label">{KAMAR_TUJUAN}</td>
+            <td colspan="3">              
+              <div style="float:left;">
+              <input name="to_vk" type="radio" value="f" {OBCHECK} />
+              {Ke_Kamar_Inap}
+              </div>
+              <div style="float:left;display:{OBNONE};">
+              	<input name="to_vk" type="radio" value="t" />
+            		{Ke_Kamar_Observasi}
+              </div></td>
+          </tr>
+    </table>
+    <input name="save" type="submit"  value="{SAVE}"> 
+            <input name="batal" type="button"  value="{BATAL}" onClick="history.go(-1)"> 
+</form>    
+</div>
+<div style="float: left; width: 25%;">
+{ADMIT}   
+</div>
+<script language="JavaScript" type="text/javascript">
+	alm_lr = document.getElementById('alm_luar').innerHTML;
+	document.getElementById('alm_luar').innerHTML = "";
+	disable1();
+</script>
+<!-- end patient_form_admit_inap -->

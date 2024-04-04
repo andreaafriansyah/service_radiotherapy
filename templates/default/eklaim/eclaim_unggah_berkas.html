@@ -1,0 +1,86 @@
+<!-- B:eclaim_unggah_berkas.html -->
+<style type="text/css">
+	.drop_file {border: 1px solid #8A98AF;height:25px;}
+	.drop_file .inp_file{display:none;}
+</style>
+
+<script type="text/javascript">
+	var fileobj;
+	function upload_file(e) {
+    e.preventDefault();
+    ajax_file_upload(e.dataTransfer.files);
+	}
+	
+	function ajax_file_upload(file_obj) {
+		if(file_obj != undefined) {
+			var form_data = new FormData();
+			for(i=0; i<file_obj.length; i++) {  
+				form_data.append('file[]', file_obj[i]);				
+			}
+			$.ajax({
+				type: 'POST',
+				url: '?mod=eklaim_nh&cmd=eclaim_upload_file&{SID}&regpid={REGPID}&sep={SEP}',
+				contentType: false,
+				processData: false,
+				data: form_data,
+				success:function(response) {
+					console.log(response);
+						//alert(response);
+						//$('#selectfile').val('');
+				}
+			});
+		}
+	}
+</script>
+
+<form name="frm_berkas" method="POST" action="?mod=eklaim_nh&cmd=eclaim_upload_file&{SID}&regpid={REGPID}&sep={SEP}" style="margin:0;" enctype="multipart/form-data">
+	<table width="100%" style="margin-bottom:5px;">
+		<colgroup>
+			<col width="25%">
+			<col width="75%">
+		</colgroup>
+		<tr>
+			<td class="label" colspan="2" align="center">Unggah Berkas Pendukung Klaim</td>
+		</tr>
+		<tr>
+			<td class="label">Resume Medis</td>
+			<td><input type="file" name="resume_medis[]" id="file_resume_medis" size="40" multiple>
+			</td>
+		</tr>
+		<tr>
+			<td class="label">Ruang Perawatan</td>
+			<td><input type="file" name="ruang_rawat[]" id="file_ruang_rawat" size="40" multiple></td>
+		</tr>
+		<tr>
+			<td class="label">Hasil Laboratorium</td>
+			<td><input type="file" name="laboratorium[]" id="file_laboratorium" size="40" multiple></td>
+		</tr>
+		<tr>
+			<td class="label">Hasil Radiologi</td>
+			<td><input type="file" name="radiologi[]" id="file_radiologi" size="40" multiple></td>
+		</tr>
+		<tr>
+			<td class="label">Hasil Penunjang Lainnya</td>
+			<td><input type="file" name="penunjang_lain[]" id="file_penunjang_lain" size="40" multiple></td>
+		</tr>
+		<tr>
+			<td class="label">Resep Obat / Alkes</td>
+			<td><input type="file" name="resep_obat[]" id="file_resep_obat" size="40" multiple></td>
+		</tr>
+		<tr>
+			<td class="label">Tagihan (<i>Billing</i>)</td>
+			<td><input type="file" name="tagihan[]" id="file_tagihan" size="40" multiple></td>
+		</tr>
+		<tr>
+			<td class="label">Kartu Identitas</td>
+			<td><input type="file" name="kartu_identitas[]" id="file_kartu_identitas" size="40" multiple></td>
+		</tr>
+		<tr>
+			<td class="label">Lain-lain</td>
+			<td><input type="file" name="lain_lain[]" id="file_lain_lain" size="40" multiple></td>
+		</tr>
+	</table>
+	<input type="submit" name="btn_submit" id="btn_submit" value="Simpan Berkas">
+	<input type="reset" name="btn_reset" id="btn_reset" value="Reset">
+</form>
+<!-- E:eclaim_unggah_berkas.html -->

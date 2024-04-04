@@ -1,0 +1,68 @@
+<!-- start add_bed.html-->
+<script>
+function cek_angka(e){ 
+    var ank=e.charCode? e.charCode : e.keyCode; 
+    if ((ank!=8) && (ank!=46) && (!(ank>=37)||!(ank<=40))){ 
+        if (ank<48||ank>57){ return false; } 
+    } 
+} 
+</script>
+
+<div class="general-container">
+<form action="?mod=hotelservice_act_add_bed&hrid={IDROOM}&hcid={IDCLASS}" method="post" enctype="multipart/form-data" onSubmit="return chkform_addform(this)" class="forms">
+<header>{RUBAH_BED}</header>
+
+        <div class="padding-10 form-bg">
+            <fieldset class="fth">
+                <div>
+                    <label>{KAMAR}</label>
+                    <select  name="idroom">
+                        <!-- BEGIN DYNAMIC BLOCK: row1 -->
+                        <option value="{VHRID}"{PILIH}>{NMROOM}</option>
+                        <!-- END DYNAMIC BLOCK: row1 -->
+                    </select>
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>{NO_BED}</label>
+                    <input type="text" name="no_bed"  value="{VNO_BED}" onkeypress="return cek_angka(event);"  />
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>{POSISI}</label>
+                    <select  name="posisi">
+                        <option value="left"{PILIH[0]}>{KIRI}</option>
+                        <option value="center"{PILIH[1]}>{TENGAH}</option>
+                        <option value="right"{PILIH[2]}>{KANAN}</option>
+                    </select>
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>{STATUS}</label>
+                    <span>
+                        <input type="radio" name="status"  value="1" checked="true"  />{Reguler} 
+                        <input type="radio" name="status"  value="2" />{Tambahan}
+                    </span>
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{KET}</label>
+                    <input type="text" name="desc"  value="{VDESC}" />
+                </div>
+            </fieldset>
+        </div>
+
+  <footer>
+    <input type="hidden" name="hcid"  value="{IDCLASS}" />
+    <div class="left">
+      <input type="button" class="btn btn-default" name="batal"  value="{BATAL}" onclick="window.location.replace('?mod=hotelservice_bed_info&hrid={IDROOM}&hcid={IDCLASS}&{SID}')" />
+    </div>
+    <input class="btn btn-primary" type="submit" name="submit"  value="{SIMPAN}" />
+  </footer>
+</form>
+</div>
+<!-- end add_bed-->

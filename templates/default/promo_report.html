@@ -1,0 +1,154 @@
+<!-- start promo_tarif_add.html -->
+
+<script src="assets/scripts/jquery.maskedinput.js" type="text/javascript"></script>
+<script language="javascript">
+
+    function exportExcel(is_excel){
+		
+		if(is_excel==1)
+        	document.myfrm.action = "?mod=accounting_report_noheader&cmd=promo_report&is_excel="+is_excel;
+		else
+        	document.myfrm.action = "?mod=accounting_report&cmd=promo_report&is_excel="+is_excel;
+			
+		document.myfrm.submit();
+    }
+
+</script>
+<div class="general-container">
+
+
+    <!-- BEGIN DYNAMIC BLOCK: myform -->  
+    <form name="myfrm" action="?mod=accounting_report&cmd=promo_report&{SID}" method="post" class="forms">
+        <header>{TITLE}</header>
+        <div class="padding-10 form-bg">
+            <fieldset class="fth">
+                <div>
+                    <label class="float-fix">{{Periode Registrasi}}</label>
+                    <input class="float" style="width: 30%;" type="text" id="mydate1" name="mydate1" value="{MYDATE1}" maxlength="10" size="10">
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('mydate1', 'dd-mm-y')"></span>
+                    <span class="float" style="margin: 5px 10px;">s/d</span>
+                    <input class="float" style="width: 30%;" type="text" id="mydate2" name="mydate2" value="{MYDATE2}" maxlength="10" size="10">
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('mydate2', 'dd-mm-y')"></span>
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{{Nama Promo}}</label>
+                    <input type="text" name="plname" id="plname" value="{CPLNAME}"  />
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{{Card/Voucher}}</label>
+                    <input type="text" name="pmcode" id="pmcode" value="{CPMCODE}"  />
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{{Kategori Promo}}</label>
+                    {CMBGROUP}
+                </div>
+            </fieldset>
+            <div class="clear-fix"></div>
+            <fieldset class="sxt">
+                <div>
+                    <label>{{Tipe Promo}}</label>
+                    {CMBTIPE}
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>{{RM}}</label>
+                    <input type="text" name="pid" id="pid" value="{CPID}"  />
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>{{No. Reg.}}</label>
+                    <input type="text" name="no_reg" id="no_reg" value="{CNO_REG}" />
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>{{Nama Pasien}}</label>
+                    <input type="text" name="name_real" id="name_real" value="{CNAME_REAL}" />
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>{{Jenis Rawat}}</label>
+                    {CMBJENISRAWAT}
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>{{Jenis Laporan}}</label>
+                    {CMBJENISLAP}
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <div class="left"><input class="btn btn-default" type="button" name="excel" value="{{Export To Excel}}" onclick="exportExcel(1);"></div>
+            <input class="btn btn-primary" type="button" name="tampil" value="{{Tampil}}" onclick="exportExcel(0);">
+        </footer>
+    </form>
+    <!-- END DYNAMIC BLOCK: myform -->  
+
+<table  width="100%" class="typ1 strp">
+    <thead> 
+        <tr>
+        	<th width="10">{{No}}</th>
+        	<th>{{Nama Promo}}</th>
+        	<th>{{Card/Voucher}}</th>
+        	<th>{{RM}}</th>
+        	<th>{{No. Reg.}}</th>
+        	<th>{{Tanggal Reg.}}</th>
+        	<th>{{Nama Pasien}}</th>
+        	<th>{{Total Tagihan}}</th>
+        	<th>{{Discount Promo}}</th>
+        	<th>{{Wajib Bayar}}</th>
+        </tr>
+    </thead>
+    <tbody>
+    <!-- BEGIN DYNAMIC BLOCK: rowgroup -->  
+    <tr>
+        <td>{VNo}</td>
+        <td>{VNamaPromo}</td>
+        <td>{VCard}</td>
+        <td>{VRM}</td>
+        <td>{VNoReg}</td>
+        <td>{VTanggalReg}</td>
+        <td>{VNamaPasien}</td>
+        <td width="120" align="right">{VTotalTagihan}</td>
+        <td width="120" align="right">{VDiscountPromo}</td>
+        <td width="120" align="right">{VWajibBayar}</td>
+    </tr>  
+    <tr style="display:{DISPDET}">
+    	<td colspan="10">
+            <table width="75%" align="right">
+            <!-- BEGIN DYNAMIC BLOCK: rowdetail -->
+                <tr>
+                    <td align="right" colspan="6">{VNOD}</td>
+                    <td>{VDETAIL}</td>
+                    <td width="120" align="right">{VHARGA}</td>
+                    <td width="120" align="right">{VDISCOUNT}</td>
+                    <td width="120" align="right">{VSISA}</td>
+                </tr>
+            <!-- END DYNAMIC BLOCK: rowdetail --> 
+            </table> 
+        </td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: rowgroup -->  
+    <tfoot>
+        <tr>
+            <td colspan="7" align="right">Sub Total </td>
+            <td align="right">{VTOTHARGA}</td>
+            <td align="right">{VTOTDISCOUNT}</td>
+            <td align="right">{VTOTSISA}</td>
+        </tr>
+    </tfoot>
+    </tbody>
+</table>
+
+</div>
+<!-- END promo_tarif.html -->

@@ -1,0 +1,273 @@
+<!-- start kasir_tambah_transaksi.html --> 
+<script>
+	function cek_form(obj)
+	{
+		var amount = obj.amount;
+		var coaid = obj.coaid;
+		var kasir_id = obj.kasir_id;
+		var description = obj.description;
+		
+		if(!(document.getElementById('inout1').checked) && !(document.getElementById('inout2').checked))
+		{
+			alert("Pilih Transaksi!!");
+			return false;
+		}
+		if(!checkBlank(coaid)) return false;
+		if(!checkBlank(kasir_id)) return false;
+		if(!checkBlank(amount)) return false;
+		if(!checkBlank(description)) return false;
+		
+		obj.submit();
+		
+	}
+	
+	function cek_amount(nil)
+	{
+		var in_amount =document.getElementById('inout1');
+		var out_amount =document.getElementById('inout2');
+		var kasir_id=document.getElementById('kasir_id').value;
+		if(kasir_id==''){
+			alert("pilih kasir terlebih dahulu");
+			nil.value='';
+			return false;
+		}
+			
+	   $.post('?mod=kasir_inout_setoran&cmd=cek_uang_kasir',{kasir_id:kasir_id},
+            function(data) {
+				if(out_amount.checked == true)
+				{
+					if(parseFloat(nil.value) > parseFloat(data)){
+						alert("Jumlah uang tidak cukup!!");
+						nil.value = 0;
+						return false;
+					}
+				}
+			}
+		);
+	}
+
+	function setDisplay(objId, value)
+{
+  var obj = document.getElementById(objId);
+	if (obj == null) return;
+		
+	if (objId == 'cc' && value == 'none') {
+    obj.style.display = value;
+		var objTransfer = document.getElementById('transfer');
+		objTransfer.style.display = value;
+	} else if(objId == 'cc' && value == '') {
+		obj.style.display = value;
+		var objTransfer = document.getElementById('transfer');
+		objTransfer.style.display = 'none';
+	} else {
+		var objTransfer = document.getElementById('transfer');
+		objTransfer.style.display = '';
+		var objCC = document.getElementById('cc');
+		objCC.style.display = 'none';		
+	}
+}
+
+function cekInout(x){
+	if(x=='out'){
+		setDisplay('cc', 'none');
+		$("#tipe1").attr("checked","checked");
+		$("#pilihan").css("display","none");
+	}else{
+		$("#pilihan").css("display","");
+	}
+}
+
+function set_display_tipe(){
+	if(document.getElementById('inout1').checked){
+		document.getElementById('pilihan').style.visibility = 'visible';
+	}
+	else{
+		document.getElementById('pilihan').style.visibility = 'hidden';	
+	}
+}
+
+function show_tgl(){
+		document.getElementById('tgl2').style.display='contents';
+	}
+</script>
+<div class="general-container">
+<form name="frm" id="frm" action="?mod=kasir_inout_setoran&cmd=act_transaksi_kasir&{SID}" method="post" class="forms">
+<input type="hidden" name="gltid" value="{VGLTID}" id="gltid">
+<input type="hidden" name="mode" value="{VMODE}" id="mode">
+<header>Transaksi Kasir {VGL}</header>
+
+<div class="padding-10 form-bg">
+	<fieldset class="thd">
+		<div>
+			<label>Back Date</label>
+			<input type="radio" name="bdate" value="t" onclick="NewWindow('?mod=popup_confirm_auth_kasir&{SID}','popup_auth_kasir',350,200,'yes');return false;" /> Ya
+			<input type="radio" name="bdate" value="f" checked="true" /> Tidak	
+		</div>
+	</fieldset>
+	<fieldset class="thd">
+		<div>
+			<label>Transaksi *</label>
+			<input id="inout1" type="radio" value="t" name="inout" onClick="javascript: set_display_tipe();" {CHECKED1} {DISABLED_FORM}/>
+			Pemasukan
+			<input id="inout2" type="radio" value="f" name="inout" onClick="javascript: set_display_tipe();" {CHECKED2} {DISABLED_FORM}/>
+			Pengeluaran
+		</div>
+	</fieldset>
+	<fieldset class="thd">
+		<div>
+			<label>{Tipe Pembayaran}</label>
+			<input type="radio" name="tipe" id="tipe1" value="cash" onClick="javascript: setDisplay('cc', 'none');" {CHKTYPE1} {DISABLED_FORM}>
+    	Cash &nbsp;&nbsp;&nbsp;&nbsp; 
+    	<!-- <a id="pilihan"	> -->
+	    <input type="radio" name="tipe" id="tipe2" value="cc" onClick="javascript: setDisplay('cc', '');" {CHKTYPE2} {DISABLED_FORM}>
+	    Credit card &nbsp;&nbsp;&nbsp;&nbsp; <input type="radio" name="tipe" id="tipe3" value="transfer" onClick="javascript: setDisplay('transfer', '');" {CHKTYPE3} >
+	    Transfer
+		</div>
+	</fieldset>
+	<fieldset class="fix"></fieldset>
+	<fieldset>
+		<br>
+		<div style="display:none ;margin-left: 1px;" id="tgl2" name="tgl2">
+				<table width="100%" class="typ1 strp">
+					<tr >
+						<td class="label" width="20%">Tanggal</td>
+						<td colspan="1">
+							<input type="text" name="tgl" id="tgl" size="20" maxlength="10" readonly="readonly" value="{tgl}" class="float" style="width: 96%;"> 
+              <span class="float fas fa-calendar append" onclick="return showCalendar('tgl', 'dd-mm-y')"></span>
+						</td>
+					</tr>
+				</table>
+			</div>
+	</fieldset>
+	<fieldset class="fix"></fieldset>
+	<fieldset>
+		<br>
+		<div style="display: ;margin-left: 1px;" id="tgl2" name="tgl2">
+				<table width="100%" class="typ1 strp">
+					<tr align="center" id="cc" style="display:none;"> 
+					  <td align="left" class="label" width="20%">{Kartu Kredit}</td>
+					  <td align="left" colspan="4"> 
+					  	<table width="100%">
+							<tr> 
+					        	<td>{Tipe Kartu}</td>
+					        	<td>            
+					        		<input name="cc_status" type="radio" value="1" {CHKTYPE11} />
+					        		Credit 
+					        		<input name="cc_status" type="radio" value="2" {CHKTYPE12} />
+									Debet 
+									<!-- <input name="cc_status" type="radio" value="3" {CHKTYPE13} />
+										BCA CARD  -->
+									</td>
+					      	</tr>
+					      	<tr> 
+					        	<td>{Nomor Kartu}</td>
+					        	<td> 
+					          		<input type="text" name="cc_number" class="textbox2" value="{nokartu}" style="width:150px"></td>
+					      	</tr>
+					      	<tr> 
+					        	<td>{Origin}</td>
+					        	<td> {CC}</td>
+					      	</tr>
+					      	<tr>
+					        	<td>{AUTH_NUM}</td>
+					        	<td> 
+					          		<input name="auth_num" type="text" id="auth_num" class="textbox2" value="{authnum}" style="width:150px"></td>
+					      	</tr>
+					      	<tr> 
+					        	<td>{BATCH_NUM}</td>
+					        	<td>
+					          	<input name="batch_num" type="text" id="batch_num" value="{batch_num}" class="textbox2" style="width:150px"></td>
+					      	</tr>
+					    </table>
+					  </td>
+					</tr>
+					<tr align="center" id="transfer" style="display:none;"> 
+					  <td align="left" class="label" width="20%">{Transfer}</td>
+					  <td align="left" colspan="4"> 
+					  	<table width="100%">
+							<tr> 
+					        	<td>{Transfer To}</td>
+					        	<td>{cbTransfer} </td>
+					      	</tr>
+					      	<tr> 
+					        	<td>{Transfer From}</td>
+					        	<td><input name="transfer_from" type="text" class="textbox2" id="transfer_from" value="{vvtransfer_from}" style="width:150px"></td>
+					      	</tr>
+					      	<tr> 
+					        	<td>{Account No}</td>
+					        	<td><input name="account_no" type="text" class="textbox2" id="account_no" value="{vvaccount_no}" style="width:150px" /></td>
+					      	</tr>
+					      	<tr>
+					        	<td>{an}</td>
+					        	<td><input name="an" type="text" id="an" class="textbox2" value="{vvan}" style="width:150px"></td>
+					      	</tr>
+					    </table>
+					  </td>
+					</tr>
+				</table>
+			</div>
+	</fieldset>
+
+	<fieldset class="thd">
+		<div>
+			<label>Kode Transaksi *</label>
+			{VCOAID}
+		</div>
+	</fieldset>
+	<fieldset class="thd">
+		<div>
+			<label>Kasir *</label>
+			{VKasir}
+		</div>
+	</fieldset>
+	<fieldset class="thd">
+		<div>
+			<label>Jumlah *</label>
+			<input type="text" name="amount" id="amount" value="{VAmount}" onchange="cek_amount(this);" {DISABLED_FORM}> 
+		</div>
+	</fieldset>
+	<fieldset>
+		<div>
+			<label>Keterangan *</label>
+			<b><textarea cols="50" rows="3" class="textbox" name="description" id="description" {DISABLED_FORM}>{DESC}</textarea></b>
+		</div>
+	</fieldset>
+</div>
+<footer>
+  <input type="button" name="savenow" class="btn btn-primary" style="display:{VDIS}" value=" {SAVE_TRANS} " onclick="cek_form(frm);" />
+  <input type="{TYPE_B}" name="cancel" class="btn btn-primary" value="Cancel" onclick="if(confirm('Cancel Transaksi??')){window.location.replace('?mod=kasir_inout_setoran&cmd=act_transaksi_kasir&mode=cancel&gltid={VGLTID}');}" style="display:{VDIS3}"  />
+  <input type="button" name="back"  class="btn btn-primary" value="back" onclick="window.location.replace('?mod=kasir_inout_setoran&{SID}');" />
+  <!-- <input type="button" name="print" value="Print" onclick="NewWindow('printnew.php?mod=kasir_inout_setoran_noheader&cmd=print_transaksi_kasir&gltid={VGLTID}&{SID}', 'transaksi_print', '600', '500', 'yes');" style="display: {VDIS2};" /> -->
+</footer>
+</center>
+</form>
+		  
+</div></div>
+<script language="javascript">
+$(document).ready(
+	function() {
+		$('#inout1').click(function() {
+			var $radios = $(this);
+			if($radios.is(':checked') === true) {
+				$("select#coaid")[0].selectedIndex = 0;
+				$("select#kasir_id")[0].selectedIndex = 0;
+				$('#amount').val('');
+				$('#description').val('');
+			}
+		});
+		
+		$('#inout2').click(function() {
+			var $radios = $(this);
+			if($radios.is(':checked') === true) {
+				$("select#coaid")[0].selectedIndex = 0;
+				$("select#kasir_id")[0].selectedIndex = 0;
+				$('#amount').val('');
+				$('#description').val('');
+			}
+		});
+	}
+);
+</script>
+<!-- end kasir_tambah_transaksi.html -->
+
+

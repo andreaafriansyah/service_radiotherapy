@@ -1,0 +1,149 @@
+<!-- start list_fixed_asset_new.html -->
+
+<script type="text/javascript">
+  function doKodeFA (gfaid) {
+    NewWindow('?mod=fixed_asset_noheader&cmd=edit_kode_manual_fa&gfaid='+gfaid+'&{SID}', '', 600, 350, 'no');
+  }
+  function check_all(obj){
+    var isi = $('#isi_gfaid').val();
+    if($(obj).is(":checked")){
+        $('.cek_detail').each(function()
+        {
+            $(this).prop('checked', true);
+            isi += ','+$(this).val();
+
+        });
+        $('#isi_gfaid').val(isi);
+    }else{
+        $('.cek_detail').each(function()
+        {
+            $(this).prop('checked', false);
+            isi +- ','+$(this).val();
+        });
+        $('#isi_gfaid').val(0);
+    }
+  }
+
+  function set_value(obj) {
+    var isi = $('#isi_gfaid').val();
+    if($(obj).is(":checked")){
+      isi = isi+','+$(obj).val();
+    }else{
+      var gfaid = $(obj).val();
+      isi = isi.replace(','+gfaid,'');
+    }
+    $('#isi_gfaid').val(isi);
+  }
+
+</script>
+<div class="general-container">
+
+    <FORM METHOD=POST action="{ACTION}" name="login_form" class="forms">
+        <header>{TITLE}</header>
+        <div class="padding-10 form-bg">
+            <fieldset class="fth">
+                <div>
+                    <label>{kode} / {kode} Manual</label>
+                    <input type="text" name="kode" id="textfield" value="{VKODE}" />
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{Tipe_Fixed_Asset}</label>
+                    {DR_KATEGORI}
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{nama fixed asset}</label>
+                    <input type="text" name="nfa" id="textfield2" value="{VFA}" />
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{deskripsi}</label>
+                    <input type="text" name="deskripsi" id="textfield4" value="{VDES}" />
+                </div>
+            </fieldset>
+            <fieldset class="thd">
+                <div>
+                    <label class="float-fix">{perioda}</label>
+                    <input type="text"  readonly="readonly" class="float" style="width: 30%; text-align: center;" name="startdate" value="{TGLS}" size="11" maxlength="10" />
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('startdate', 'dd-mm-y')"></span>
+                    <span class="float" style="width: 20%; text-align: center;">S/D</span>
+                    <input type="text"  readonly="readonly" class="float" style="width: 30%; text-align: center;" name="enddate" value="{TGLE}" size="11" maxlength="10" />
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('enddate', 'dd-mm-y')"></span>
+                </div>
+            </fieldset>
+            <fieldset class="thd">
+                <div>
+                    <label>{Lokasi}</label>
+                    {vcombo_lok}
+                </div>
+            </fieldset>
+            <fieldset class="thd">
+                <div>
+                    <label>{status}</label>
+                    {DR_STATUS}
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+	    <input type="hidden" name="is_excel" value="" />
+	    <input class="btn btn-primary" name="login_button" type="submit"  value=" {Tampil} " onClick="document.login_form.login_button.disabled=true;document.login_form.login_button.bgcolor='#ABB4CC';document.login_form.is_excel.value='';document.login_form.login_button.value='PLEASE WAIT ....';document.login_form.action='{ACTION}';document.login_form.submit();">
+	    <input class="btn btn-default" name="excel_button" type="button"  value=" {{Ekspor Ke Excel}} " onClick="document.login_form.login_button.bgcolor='#ABB4CC';document.login_form.is_excel.value='t';document.login_form.action='{ACTIONEXCEL}';document.login_form.submit();">
+        <input type="button" name="cetak_label" id="cetak_label" value="Print Label" class="btn btn-primary" onclick="NewWindow('cetak.php?mod=fixed_asset_noheader&cmd=print_label_fa&gfaid='+document.getElementById('isi_gfaid').value)">
+            <!--input class="btn btn-primary" name="login_button" type="submit"  value=" {Tampil} " onClick="document.login_form.login_button.disabled=true;document.login_form.login_button.bgcolor='#ABB4CC';document.login_form.is_excel.value='';document.login_form.login_button.value='PLEASE WAIT ....';document.login_form.submit();"-->
+        </footer>
+    </FORM>
+
+    <table width="100%" class="typ1 strp">
+        <thead>
+            <tr>
+                <th>{no}</th>
+                <th>{Tipe_Fixed_Asset}</th>
+                <th>{{Relasi Asset}}</th>
+                <th>{kode}</th>
+                <th>{kode} Manual</th>
+                <th>{nama fixed asset}</th>
+                <th>{taksiran umur (thn)}</th>
+                <th>{nilai awal}</th>
+                <th>{efektif mulai}</th>
+                <th>Sudah Revaluate</th>
+                <th>{deskripsi}</th>
+                <th>Lokasi</th>
+                <th>{status}</th>
+                <th><input type="checkbox" name="cek_all" onclick="check_all(this)"></th>
+            </tr>
+            <tr>
+                <td colspan="14"><input type="hidden" name="isi_gfaid" id="isi_gfaid" value="0"></td>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr>
+                <td>{VNO}</td>
+                <td>{VKAT}</td>
+                <td>{VKODE_SPBGB}</td>
+                <td><a onclick="doKodeFA('{VGFAID}');">{VKOD}</a></td>
+                <td>{VKODMANUAL}</td>
+                <td>{VNFA}</td>
+                <td>{VTAKSIR}</td>
+                <td>{VNILAIAWAL}</td>
+                <td>{VEFEKTIF}</td>
+                <td>{VREVALUATE}</td>
+                <td>{VDESK}</td>
+                <td>{VLOK}</td>
+                <td>{VSTAT}</td>
+                <td><input type="checkbox" name="ceklis_{VGFAID}" class="cek_detail" value="{VGFAID}" onclick="set_value(this)"></td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+        <tfoot>
+            <tr>
+                <td colspan="12" class="paging">{PREVNEXT}</td>
+            </tr>
+        </tfoot>
+    </table> 
+
+</div>

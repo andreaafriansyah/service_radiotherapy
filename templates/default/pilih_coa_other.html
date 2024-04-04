@@ -1,0 +1,29 @@
+<!-- start pilih_coa_other.html -->
+<div class='general-container'>
+	<form class='forms'>
+		<header>COA Biaya Lainnya</header>
+		<div class='padding-10 form-bg'>
+			<table width='100%' class='str typ1'>
+				<thead>
+					<th>Nama Coa</th>
+					<th width='5%'>&nbsp;</th>
+				</thead>
+				<tbody>
+					<!-- BEGIN DYNAMIC BLOCK: row -->
+					<tr>
+						<td>{VCOANAME}</td>
+						<td align='center'>
+							<input type='button' value='Pilih' class='btn btn-primary' onclick="window.opener.setcoaOther('{VKODE_PO}','{VCOAID}','{VCOANAME}');window.close();"/>
+						</td>
+					</tr>
+					<!-- END DYNAMIC BLOCK: row -->
+				</tbody>
+			</table>
+		</div>
+
+		<footer>
+			<input type='button' value='Tutup' class='btn btn-default'/>
+		</footer>
+	</form>
+</div>
+<!-- end pilih_coa_other.html -->

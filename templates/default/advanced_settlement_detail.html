@@ -1,0 +1,60 @@
+<!-- start advanced_settlement_detail.html -->
+<script language="javascript">
+function printPage() { 
+	if(document.all) { 
+		document.all.divButtons.style.visibility = 'hidden'; 
+		/*document.all.prev_next.style.visibility = 'hidden'; */
+		window.print(); 
+		document.all.divButtons.style.visibility = 'visible'; 
+		/*document.all.prev_next.style.visibility = 'visible'; */
+	} else { 
+		document.getElementById('divButtons').style.visibility = 'hidden'; 
+		/*document.getElementById('prevnext').style.visibility = 'hidden'; */
+		window.print(); 
+		document.getElementById('divButtons').style.visibility = 'visible'; 
+		/*document.getElementById('prevnext').style.visibility = 'visible'; */
+	} 
+} 
+
+</script>
+<div class="print_function" id="divButtons">
+<input type="button" onclick="javascript: window.close();" value="tutup" id="doClose" name="doClose">
+<input type="button" onclick="printPage();" value="Print" name="Button">
+</div>
+<div class="print">
+
+<h1>Detail Settlement<span>{kodesettle}</span></h1>
+<table width="100%">
+<tr><td width="120px" class="label">Tanggal Settlement</td><td>{tglsettle}</td></tr>
+<tr><td class="label">Keterangan</td><td>{ketsettle}</td></tr>
+<tr><td class="label">Oleh Petugas</td><td>{bysettle}</td></tr>
+</table>
+<br />
+<table width="100%" cellspacing="0" id="tblTindakan">
+<thead>
+<tr>
+<th width="125px">Kode Pencairan</th>
+<th>Nama Pengaju</th>
+<th width="70px">Jumlah Pencairan</th>
+<th width="155px">Detail Keterangan</th>
+<th width="90px">Jumlah Settlement</th>
+<th width="155px">COA</th>
+<th width="155px">Cost Center</th>
+</tr>
+</thead>
+<tbody>
+<!-- BEGIN DYNAMIC BLOCK: row -->
+<tr><td align="center">{vkodecair}</td> 
+    <td align="left">{vnm_pengaju}</td>
+    <td align="right">{vjmlcair}</td>
+    <td align="center">{vket}</td>
+    <td align="right">{vjumlah}</td>
+    <td align="left">{vcoa}</td>
+    <td align="left">{vcostc}</td>
+</tr>
+<!-- END DYNAMIC BLOCK: row -->
+</tbody>
+</table>
+
+</div>
+<!-- end advanced_settlement_detail.html -->

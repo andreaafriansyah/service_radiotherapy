@@ -1,0 +1,112 @@
+<!--start penjamin_setup_coa.html -->
+<script type="text/javascript">
+	function confirm_fungtion(url,type)
+        {
+            //alert(url);
+            if (type=='3')
+            {
+                if(confirm('Apakah Anda Yakin Akan Merubah status data ini?'))
+                {
+                    //window.location.replace('index.php'+url);
+                    var post = $('#myForm').serialize();
+                    var dataString = post;
+                    $.ajax({
+                        type: "POST",
+                        url: 'index.php'+url,
+                        data: dataString,
+                        dataType: "json",
+                        success: function(res) {
+                            alert(res.message);
+                            if(res.status=='ok') window.location.reload();
+                            else return false;
+                        }
+                    });
+                return false;
+                }
+            }
+            else
+            {
+                NewWindow(url, 'p_setup_coa_penjamin', 800, 400, 'yes'); return false;
+            }
+        }
+</script>
+<style type="text/css">
+    .alert-warning {
+        border-color: #dfb56c;
+        color: #826430;
+        background-color: #efe1b3;
+    }
+
+    .alert {
+        margin-bottom: 20px;
+        margin-top: 0;
+        color: #675100;
+        border-width: 0;
+        border-left-width: 5px;
+        padding: 10px;
+        border-radius: 0;
+        -webkit-border-radius: 0;
+        -moz-border-radius: 0;
+    }
+</style>
+<div class="general-container">
+
+    <form id="myForm" name="myform" method="post" style="width: 100%;" class="forms">
+        <header>{{Setup COA Master Penjamin}}</header>    	
+
+        <div class="padding-10 form-bg">
+            <fieldset class="hlf">
+                <div>
+                    <label>COA</label>
+                    <input type="text"   name="name" id="name" value="{VNAMA}" style="width: 100%" />
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label>{{Status}}</label>
+                    {CBSTAT}
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <div class="left">
+                <input class="btn btn-primary" type="submit" id="btn_search" name="btn_search" value="search"/>             	 
+                <input class="btn btn-primary" onclick="NewWindow('?mod=penjamin_noheader&cmd=penjamin_add_setup_coa&act=1&{SID}', 'p_setup_coa_penjamin', 800, 600, 'yes'); return false;"  type="button" name="btn_add" value="{{Tambah}}" />
+            </div>
+        </footer>
+        <div class="alert alert-warning" style="text-align: justify;">
+          <strong><i class="fa fa-info-circle"></i> {{Penjelasan Fitur}} : </strong> 
+          {{Untuk menghapus list COA permanent harus melalui database}}
+        </div>
+    </form>
+
+    <div class="padding-2 form-bg">
+        <table width="100%" class="typ1 strp">
+            <thead>
+                <tr>
+                    <th width="5%">No</th>
+                    <th width="35%">{{COA}}</th>
+                    <th width="15%">{{Status}} </th>
+                    <th width="20%">{{Fungsi}}</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- BEGIN DYNAMIC BLOCK: row -->
+                <tr style="background-color: {bg}"> 
+                    <td align="center">{VNO}</td>
+                    <td>{VCOA_NAME}</td>
+                    <td align="center">{VSTATUS}</td>
+                    <td align="center">{FUNGSI}</td>
+                </tr>            
+                <!-- END DYNAMIC BLOCK: row -->
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td colspan="4" class="paging">{PREVNEXT}</td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+
+</div>
+<!-- end penjamin_setup_coa.html-->

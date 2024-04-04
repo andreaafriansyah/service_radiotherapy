@@ -1,0 +1,62 @@
+<!-- start list_master_lokasi.html -->
+<div class="general-container">
+
+    <form method="post" id="myForm" action="?mod=farmasi_mst_rak&cmd=list_master_rak" class="forms">
+
+        <header>{TITLE}</header>
+        <input type="hidden" name="xls" value="" />
+        <div class="padding-10 form-bg">
+            <fieldset class="hlf">
+                <div>
+                    <label>Nama</label>
+                    <input type="text" size="67" name="nama_rak" id="nama_rak" value="{VNAMA_RAK}" />
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label>Gudang</label>
+                    {VGUDANG}
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <div class="left">
+                <input class="btn btn-default" type="button" value=" &nbsp; x l s &nbsp; " onclick="myForm.xls.value='yes';myForm.submit();" />
+                <input class="btn btn-default" onclick="window.location.replace('?mod=farmasi_mst_rak&cmd=detail_rak');"  type="button" name="btn_add" value="{Tambah Rak}" />
+            </div>
+            <input class="btn btn-primary" type="submit" id="btn_search" name="btn_search" value="{Cari}" onclick="myForm.xls.value='';"/>
+        </footer>
+    
+    </form>
+
+    <table width="100%" class="typ1 strp">
+    <thead>
+    <tr>
+    <th width="5%">No</th>
+    <th>Gudang</th>
+    <th>Rak Penyimpanan</th>
+    <th width="10%" align="center">Fungsi</th>
+    </tr>
+    </thead>
+    <tbody>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr>
+    <td align="center">{VNO}</td>
+    <td align="center">{VNAMA_GUDANG}</td>
+    <td>{VNAMA_RAK}</td>
+    <td align="center">
+    <img style="border: 0; cursor: pointer;" src='images/icns/edit.gif' title="Edit" onclick="window.location.replace('?mod=farmasi_mst_rak&cmd=detail_rak&mrpid={VMRPID}&kode_gk={VKODE_GK}');" /> &nbsp;
+    <img style="border: 0; cursor: pointer;" src='images/icns/delete.gif' title="Delete" onclick="if(confirm('Data {VNAMA_RAK} akan dihapus ?')) window.location.replace('?mod=farmasi_mst_rak&cmd=act_delete_rak&mrpid={VMRPID}&kode_gk={VKODE_GK}');" />
+    </td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+    </tbody>
+    <tfoot>
+        <tr>
+            <td colspan="4" class="paging">{PREVNEXT}</td>
+        </tr>
+    </tfoot>
+    </table>
+
+</div>
+<!-- end list_master_lokasi.html -->

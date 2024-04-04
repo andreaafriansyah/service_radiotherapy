@@ -1,0 +1,189 @@
+<style type="text/css">
+table {
+	font-family: Verdana, Arial, Helvetica, sans-serif;
+	font-size: 11px;
+	color: #000000;
+}
+.button1 {
+    FONT-FAMILY: Geneva, Tahoma, Verdana, Helvetica, sans-serif;
+    FONT-SIZE: 10px;
+	BORDER-WIDTH: 1; 
+	BORDER-COLOR: #64B6F9; 
+	BORDER-STYLE: solid; 
+	BACKGROUND: #0B4583; 
+	COLOR: #000000;
+	FONT-WEIGHT: BOLD;
+}
+.input2 {
+    FONT-FAMILY: Geneva, Tahoma, Verdana, Helvetica, sans-serif;
+    FONT-SIZE: 11px;
+	BORDER-WIDTH: 1; 
+	BORDER-COLOR: #4B3B36; 
+	BORDER-STYLE: solid; 
+	BACKGROUND: #000000; 
+	COLOR: #6B6B6B;
+	FONT-WEIGHT: BOLD;
+	MARGIN-LEFT: 1px;
+}html {
+	font-family: Verdana, Arial, Helvetica, sans-serif;
+	font-size: 10px;
+	color: #000000;
+}
+a:link {
+	font-family: Verdana, Arial, Helvetica, sans-serif;
+	font-size: 10px;
+	color: #CCCCCC;
+	text-decoration: none;
+	font-weight: bold;
+
+}
+a:visited {
+	color: #FFCC00;
+	text-decoration: none;
+}
+a:hover {
+	color: #FFFF00;
+}
+.box {
+	border: 1px solid #000000;
+}
+.boxWhite {
+
+	border: 1px outset #000000;
+}
+.links {
+	font-family: Verdana, Arial, Helvetica, sans-serif;
+	font-size: 10px;
+}
+.bgborder {
+	border-top-width: 1px;
+	border-right-width: 1px;
+	border-left-width: 1px;
+	border-top-style: solid;
+	border-right-style: solid;
+	border-left-style: solid;
+	border-top-color: #000000;
+	border-right-color: #000000;
+	border-left-color: #000000;
+}
+.bgborder1 {
+	border-top-width: 1px;
+	border-top-style: solid;
+	border-top-color: #000000;
+	border-right-color: #000000;
+}
+.bgborder2 {
+	border-top-width: 1px;
+	border-right-width: 1px;
+	border-top-style: solid;
+	border-right-style: solid;
+	border-top-color: #000000;
+	border-right-color: #000000;
+}
+
+</style>
+<TABLE width="1217"   cellspacing="0">
+  <tr align="center"> 
+    <td colspan="12"><font size="2"><u>DATA BIAYA {VEMP}</u> <br>
+      </font>{TGL1} - {TGL2}</td>
+  </tr>
+  <tr align="left"> 
+    <td colspan="12">{RS NAME}, {NOW}</td>
+  </tr>
+  <tr align="left"> 
+    <td colspan="12">&nbsp;</td>
+  </tr>
+  <tr align="left"> 
+    <td colspan="12">Nama {VEMP1} : {VDOKTER}</td>
+  </tr>
+  <tr align="left"> 
+    <td colspan="12">&nbsp;</td>
+  </tr>
+  <tr align="left"> 
+    <td colspan="12">Rawat Inap</td>
+  </tr>
+  <TR> 
+    <td bgcolor="#C0C0C0" width="20" class="bgborder" >No</td>
+    <td bgcolor="#C0C0C0" width="60" class="bgborder1">No.RM</td>
+    <td bgcolor="#C0C0C0" width="60" class="bgborder">No.Reg</td>
+    <td bgcolor="#C0C0C0" width="200" class="bgborder1">Nama Pasien</td>
+    <td bgcolor="#C0C0C0" width="90" class="bgborder">Tgl Masuk</td>
+    <td bgcolor="#C0C0C0" width="90" class="bgborder1">Tgl Keluar</td>
+    <td bgcolor="#C0C0C0" width="338" class="bgborder">Komponen</td>
+    <td bgcolor="#C0C0C0" width="130" class="bgborder1">Harga</td>
+    <td bgcolor="#C0C0C0" width="50" class="bgborder">Unit</td>
+    <td bgcolor="#C0C0C0" width="99" class="bgborder1">Diskon</td>
+    <td bgcolor="#C0C0C0" width="10" class="bgborder">&nbsp;Ket&nbsp;</td>
+    <td bgcolor="#C0C0C0" width="130" class="bgborder2">Jumlah</td>
+  </TR>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <TR> 
+    <TD bgcolor="{VBG}" class="bgborder" height="19">&nbsp;{VNO}</TD>
+    <TD bgcolor="{VBG}" align="center" class="bgborder1">&nbsp;{VRM}</TD>
+    <TD bgcolor="{VBG}" align="center" class="bgborder">&nbsp;{VREG}</TD>
+    <TD bgcolor="{VBG}" class="bgborder1">&nbsp;{VNM}</TD>
+    <TD bgcolor="{VBG}" align="center" class="bgborder">&nbsp;{VMSK}</TD>
+    <TD bgcolor="{VBG}" align="center" class="bgborder1">&nbsp;{VKRL}</TD>
+    <TD bgcolor="{VBG}" class="bgborder">&nbsp;{VKOM}</TD>
+    <TD bgcolor="{VBG}" align="right" class="bgborder1">{VHAR}&nbsp;</TD>
+    <TD bgcolor="{VBG}" align="center" class="bgborder">&nbsp;{VUNI}</TD>
+    <TD bgcolor="{VBG}" align="right" class="bgborder1">{VPOT}&nbsp;</TD>
+    <TD bgcolor="{VBG}" align="center" class="bgborder">{VKET}</TD>
+    <TD bgcolor="{VBG}" align="right" class="bgborder2">{VJUM}&nbsp;</TD>
+  </TR>
+  <!-- END DYNAMIC BLOCK: row -->
+  <TR> 
+    <TD colspan="9" align="right" class="bgborder">TOTAL :&nbsp;&nbsp;</TD>
+    <TD colspan="3" align="right" class="bgborder2">&nbsp;{VTOT_INAP}</TD>
+  </TR>
+  <tr align="left"> 
+    <td colspan="12" class="bgborder1">&nbsp;</td>
+  </tr>
+  <tr align="left"> 
+    <td colspan="12">Rawat Jalan</td>
+  </tr>
+  <TR> 
+    <td bgcolor="#C0C0C0" width="20" class="bgborder" >No</td>
+    <td bgcolor="#C0C0C0" width="60" class="bgborder1">No.RM</td>
+    <td bgcolor="#C0C0C0" width="60" class="bgborder">No.Reg</td>
+    <td bgcolor="#C0C0C0" width="200" class="bgborder1">Nama Pasien</td>
+    <td bgcolor="#C0C0C0" width="90" class="bgborder">Tgl Masuk</td>
+    <td bgcolor="#C0C0C0" width="90" class="bgborder1">Tgl Keluar</td>
+    <td bgcolor="#C0C0C0" width="338" class="bgborder">Komponen</td>
+    <td bgcolor="#C0C0C0" width="130" class="bgborder1">Harga</td>
+    <td bgcolor="#C0C0C0" width="50" class="bgborder">Unit</td>
+    <td bgcolor="#C0C0C0" width="99" class="bgborder1">Diskon</td>
+    <td bgcolor="#C0C0C0" width="10" class="bgborder">&nbsp;Ket&nbsp;</td>
+    <td bgcolor="#C0C0C0" width="130" class="bgborder2">Jumlah</td>
+  </TR>
+  <!-- BEGIN DYNAMIC BLOCK: riw -->
+  <TR> 
+    <TD bgcolor="{VBG}" class="bgborder" height="19">&nbsp;{VNO}</TD>
+    <TD bgcolor="{VBG}" align="center" class="bgborder1">&nbsp;{VRM}</TD>
+    <TD bgcolor="{VBG}" align="center" class="bgborder">&nbsp;{VREG}</TD>
+    <TD bgcolor="{VBG}" class="bgborder1">&nbsp;{VNM}</TD>
+    <TD bgcolor="{VBG}" align="center" class="bgborder">&nbsp;{VMSK}</TD>
+    <TD bgcolor="{VBG}" align="center" class="bgborder1">&nbsp;{VKRL}</TD>
+    <TD bgcolor="{VBG}" class="bgborder">&nbsp;{VKOM}</TD>
+    <TD bgcolor="{VBG}" align="right" class="bgborder1">{VHAR}&nbsp;</TD>
+    <TD bgcolor="{VBG}" align="center" class="bgborder">&nbsp;{VUNI}</TD>
+    <TD bgcolor="{VBG}" align="right" class="bgborder1">{VPOT}&nbsp;</TD>
+    <TD bgcolor="{VBG}" align="center" class="bgborder">{VKET}</TD>
+    <TD bgcolor="{VBG}" align="right" class="bgborder2">{VJUM}&nbsp;</TD>
+  </TR>
+  <!-- END DYNAMIC BLOCK: riw -->
+  <TR> 
+    <TD colspan="9" align="right" class="bgborder">TOTAL :&nbsp;&nbsp;</TD>
+    <TD colspan="3" align="right" class="bgborder2">&nbsp;{VTOT_JALAN}</TD>
+  </TR>
+  <TR> 
+    <TD colspan="12" align="right" class="bgborder1">&nbsp;</TD>
+  </TR>
+  <TR> 
+    <TD colspan="12" align="right" class="bgborder1">[<b>N</b>] : Normal | [<b>F</b>] 
+      : FOC | [<b>D</b>] : Discount </TD>
+  </TR>
+  <TR> 
+    <TD colspan="12" align="right" class="bgborder1">Print by {VPRINT}</TD>
+  </TR>
+</TABLE>

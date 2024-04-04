@@ -1,0 +1,1327 @@
+<script>
+	$(document).ready(function() {
+		if('{SHOW_SOAP}' == "1") {
+		   $('#soap-tab').click();
+		}
+	});
+</script>
+
+<div class="row padding-10">
+
+  <!-- Sections Start -->
+  <section id="widget-grid">
+  
+    <!-- Left Block -->
+    <div class="col-xs-12 col-md-2">
+      
+      {NAV}
+
+    </div>
+    
+    <!-- Right Block -->
+    <div class="col-xs-12 col-md-10 no-padding">
+      
+      <article class="col-lg-12 col-xs-12 col-sm-12" id="contentSOAP">
+
+        {PROFILE_HEADER}
+        
+        {ALERT}
+
+        <div class="row">
+          <div class="col-xs-12 col-sm-12 col-lg12">
+            <div class="well well-clr no-padding txt-color-red">
+
+              <a class="btn btn-lg btn-default pull-right" id="addDocument" rel="tooltip" title="{{Tambah Assesment}}" data-placement="left" data-regpid="{REGPID}">
+                <i class="fa fa-edit"></i>
+              </a>
+
+              <a class="btn btn-lg btn-default pull-right" style="display: none;" id="addCatper" rel="tooltip" title="{{Tambah Catatan Perawat}}" data-placement="left" data-regpid="{REGPID}">
+                <i class="fa fa-edit"></i>
+              </a>
+
+              <b class="font-lg">Medical Notes</b><br><small class="text-muted"></small>
+            </div>
+          </div>
+        </div>
+
+        <div id="listSOAP">
+          
+          <section id="widget-grid">
+            
+            <div class="row">
+
+              <div class="col-xs-12 col-sm-12 col-lg-12">
+                
+              <!-- Start Content -->
+              <div class="jarviswidget" id="soap-content">
+
+
+                <div class="widget-body">
+                  <ul id="patient_notes_tab" class="nav nav-tabs tabs-pull-left font-xs">
+                    <li class="active">
+                      <a href="#tabAssesment" data-toggle="tab" id="assesment-tab">{{Assesment}}</a>
+                    </li>
+                    <li>
+                      <a href="#tabSOAP" data-toggle="tab" id="soap-tab">{{SOAP}}</a>
+                    </li>
+                    <li>
+                      <a href="#tabCater" data-toggle="tab" id="cater-tab">{{Catatan Terintegrasi}}</a>
+                    </li>
+                    <li>
+                      <a href="#tabCatper" data-toggle="tab" id="catper-tab">{{Catatan Perawat}}</a>
+                    </li>
+                    <div style="float: right; display: {disp_next}">
+                      <a href="index5.php#m/doctor/doctor_worklist/" class="btn btn-primary btn-md" rel="tooltip" data-placement="top" data-original-title="Next Patient" id="callPatient"><i class="fa fa-location-arrow"></i> Next Patient</a>
+                    </div>
+                  </ul>
+
+
+                  <div class="tab-content no-padding">
+
+                    <div class="tab-pane active" id="tabAssesment">
+                      <div class="margin-10v" id="content-assesment">
+                        <table id="tblAssesment" class="table table-striped table-hover font-xs" width="100%">
+                          <thead>
+                            <tr>
+                              <th></th>
+                              <th align="center">{{Tanggal}}</th>
+                              <th align="center">{{Dokumen}}</th>
+                              <th align="center">{{User Input}}</th>
+                              <th align="center"></th>
+                            </tr>
+                          </thead>
+                        </table>
+                      </div>
+                    </div>
+
+
+
+
+                    <div class="tab-pane" id="tabSOAP">
+
+                      <div id="blockedSOAP" class="hidden margin-10">
+                        <h1 class='text-danger'>
+                          <center>
+                            Tidak bisa input SOAP karena pasien sudah dipulangkan 
+                          </center>
+                        </h1>
+                      </div>
+
+                      <div id="undeptDoctor" class="hidden margin-10">
+                        <h2 class='text-danger'>
+                          <center>
+                            Dokter belum mempunyai data departemen. <br />
+                            silakan menghubungi bagian IT untuk menambahkan data departemen.
+                          </center>
+                        </h2>
+                      </div>
+
+                      <form id="formSOAP" class="smart-form">
+                        <input type="hidden" name="tot_resep_nonracikan" id="tot_resep_nonracikan">
+                        <input type="hidden" name="tot_resep_racikan" id="tot_resep_racikan">
+                        <div class="margin-10v" id="comboDokSOAP">
+                          <!-- block untuk tipe SOAP, block ini hanya muncul untuk user is_admin -->
+                          <fieldset class="padding-5 content-tipe-soap pull-left col col-xs-8">
+                            <section class="col col-xs-6 {admin_konten}">
+                              <label class="font-xs txt-color-blueLight"> <b> {{Tipe SOAP}} </b> </label>
+                              <label class="select" class="input-sm font-xs tipe-soap">
+                                <select id="tipe-soap" class="input-sm" name="tipe_soap">
+                                  <option></option>
+                                  <option value="dokter">{{Dokter}}</option>
+                                  <option value="perawat">{{Perawat}}</option>
+                                </select> <i></i>
+                                <label class="text-muted font-xs"> ** {{Pilihan ini muncul untuk user admin}} </label>
+                              </label>
+                            </section>
+
+                            <section class="col col-xs-6 {admin_konten}">
+                              <label class="font-xs txt-color-blueLight"> <b> {{Dokter}} </b> </label>
+                              <label class="select" class="input-sm font-xs tipe-soap">
+                                {CBDOK} <i></i>
+                                <label class="text-muted font-xs"> ** {{Pilihan ini muncul untuk user admin}} </label>
+                              </label>
+                            </section>
+                          </fieldset>
+
+                          <fieldset class="padding-5 pull-left col col-xs-8 perawat-konten nurse_dept_disp">
+                            <section class="col col-xs-6 {ranap_konten} perawat-konten">
+                              <label class="font-xs txt-color-blueLight"> <b> {{Department}} </b> </label>
+                              <label class="select" class="input-sm font-xs tipe-soap">
+                                {NURSE_DEPT} <i></i>
+                                <!-- <label class="text-muted font-xs"> ** {{Pilihan ini muncul karena perawat memiliki beberapa departemen}} </label> -->
+                              </label>
+                            </section>
+                          </fieldset>
+
+                          <!-- readback -->
+                          <fieldset class="padding-5 pull-left col col-xs-8 block_need_verif {on_off_verif}">
+                            <section class="col col-xs-6">
+                              <label class="font-xs txt-color-blueLight">  </label>
+                              <label>
+                                <input type="checkbox" id="need_verif" class="checkbox style-3">
+                                <span style="white-space: nowrap;"> <b> {{Centang jika S O A P membutuhkan verifikasi}} </b> </span>
+                              </label>
+                            </section>
+
+                            <section class="col col-xs-6 margin-left-10 hidden section_list_dokter_verif">
+                              <label class="font-xs txt-color-blueLight"> <b> {{Dokter Verifikator}} </b> </label>
+                              <span class="loading-stat-data hidden getting_dok_verif"><br><i class="fa fa-refresh fa-spin fa-lg"></i> Loading data...</span>
+                              <label class="select" class="input-sm font-xs label_list_dokter_verif">
+                                <div id="combo_verifikator"></div>
+                              </label>
+                            </section>
+                          </fieldset>
+
+                          <div class="onoffswitch-container pull-right dokter-konten hidden">
+                            <span class="onoffswitch-title"><b>{{Gunakan isian tanpa template}}</b></span> 
+                            <span class="onoffswitch">
+                              <input type="checkbox" class="onoffswitch-checkbox" id="use_plain" data-regpid="{REGPID}">
+                              <label class="onoffswitch-label" for="use_plain"> 
+                                <span class="onoffswitch-inner" data-swchon-text="Yes" data-swchoff-text="No"></span> 
+                                <span class="onoffswitch-switch"></span>
+                              </label>
+                            </span>
+                            &nbsp;&nbsp;
+                          </div>
+                        </div>
+
+                        <!-- myTask_template_soap -->
+                        <fieldset class="padding-5 pull-left col col-xs-12">
+                          <section class="col col-xs-6">
+                            <input type="button" class="btn btn-xs btn-primary" id="template_soap" value="{{Template SOAP}}" />
+                          </section>
+                        </fieldset>
+
+                        <div class="clearfix"></div>
+
+                        <div class="catatan-konsul padding-5 {block_konsul}">
+                          <div class="col col-xs-12">
+                            <table class="table">
+                              <tr>
+                                <td width="15%" class="label-danger" style="color:white;"> {{Dokter Pengirim}} </td>
+                                <td> {dokter_ref} </td>
+                              </tr>
+                              <tr>
+                                <td width="15%" class="label-danger" style="color:white;"> {{Catatan Konsul}} </td>
+                                <td> {konsul_notes} </td>
+                              </tr>
+                            </table>
+                          </div>
+                        </div>
+
+                        <!-- block untuk konten form SOAP nya -->
+                        <fieldset id="outputSOAPContent" class="padding-5"></fieldset>
+
+                        <!-- block untuk action button -->
+                        <footer id="footerSOAP">
+                          <button type="button" class="btn btn-primary font-xs" id="saveSOAP">{{Simpan}}</button>
+                        </footer>
+                      </form>
+                    </div>
+
+                    <div class="tab-pane" id="tabCater">
+
+                      <input type="button" name="all_soap" id="all_soap" value="{{Tampilkan semua data SOAP}}" class="btn btn-primary margin-top-10 pull-right">
+
+                      <!-- B: icare_jkn -->
+                      <input type="button" name="icare_jkn" id="icare_jkn" value="{{Tampilkan data icare JKN}}" class="btn btn-success margin-top-10 pull-right" style="margin-right:10px !important;display:{VDIS_ICARE};" data-kode_dokter="{VKODE_DOKTER}">
+                      <!-- E: icare_jkn -->
+
+                      <div class="col-xs-12 col-sm-12 col-lg-12 no-padding">
+                        <ul class="neutral-list font-xs" id="outputPatientNotes"></ul>
+                      </div>
+                    </div>
+
+                    <div class="tab-pane" id="tabCatper">
+                      <div class="margin-10v">
+                        <table id="tblCatper" class="table table-striped table-hover font-xs" width="100%">
+                          <thead>
+                            <tr>
+                              <th align="center">{{Tanggal Input}}</th>
+                              <th align="center">{{Tanggal Catatan}}</th>
+                              <th align="center">{{Notes}}</th>
+                              <th align="center">{{Perawat}}</th>
+                              <th align="center">{{Shift}}</th>
+                              <th align="center">Action</th>
+                            </tr>
+                          </thead>
+                          <tfoot></tfoot>
+                        </table>
+                      </div>
+                    </div>
+
+                  </div>
+                </div>
+
+              </div>
+              <!-- End Content -->
+
+
+              </div>
+
+            </div>
+
+          </section>
+
+        </div>
+
+
+      </article>
+
+    </div>
+  
+  </section>
+
+</div>
+
+<style type="text/css">
+  .col-lg-offset-1 { margin-left: 0 !important; }
+  #head-soap {
+    margin-top: 10px;
+    padding: 10px;
+    background: #FFF;
+  }
+</style>
+<template id="tplModalLoading">
+  <center>
+    <div class="ajax-loading-animation"><i class="fa fa-refresh fa-spin fa-5x fa-white-large-transparent80""></i></div>
+  </center>
+</template>
+<template id="tplPatientNotes">
+  <div id="head-soap">
+    <form class="smart-form">
+      <label class="input">
+        <div class="row">
+          <div class="col col-3">
+            <label class="font-xs txt-color-blueLight"><strong>Tanggal Mulai</strong></label>
+            <label class="input">
+              <i class="icon-append fa fa-calendar"></i>
+              <input name="start_date" id="start-date" class="datepicker input-sm" data-dateformat="dd-mm-yy" placeholder="Tanggal Mulai" type="text">
+            </label>
+          </div>
+          <div class="col col-3">
+            <label class="font-xs txt-color-blueLight"><strong>Tanggal Akhir</strong></label>
+            <label class="input">
+              <i class="icon-append fa fa-calendar"></i>
+              <input name="end_date" id="end-date" class="datepicker input-sm" data-dateformat="dd-mm-yy" placeholder="Tanggal Akhir" type="text">
+            </label>
+          </div>
+          <div class="col col-6">
+            <label class="font-xs txt-color-blueLight"><strong></strong></label>
+            <label class="input pull-left" style="margin:15px 10px 0px 0px;">
+              <button id="cari-soap-modal" class="btn btn-sm btn-default" rel="tooltip" title="Cari"><i class="fa fa-search"></i>&nbsp;Cari</button>
+            </label>
+            <label class="input pull-left" style="margin:15px 10px 0px 0px;">
+              <button id="print-soap" class="btn btn-sm btn-default" rel="tooltip" title="Print Preview SOAP">Print Preview</button>
+            </label>
+          </div>
+        </div>
+      </label>
+    </form>
+  </div>
+  {|#DataSOAP|}
+  <li class="well well-light margin-10v" data-tanggal="{|diag_date_format|}">
+    <div class="pull-right">
+      <!-- <button class="btn btn-sm btn-default" data-id={|id|} rel="tooltip" title="Print"><i class="fa fa-print"></i></button>
+      <button class="btn btn-sm btn-default" data-id={|id|} rel="tooltip" title="Edit"><i class="fa fa-edit"></i></button> -->
+      <!--button class="btn btn-sm btn-default" id="revisi-note-{|id|}" data-id={|id|} data-source={|source|} rel="tooltip" title="{{Revisi SOAP}}" data-placement="left">
+        <i class="fa fa-edit"></i>
+      </button-->
+      &nbsp;
+      <button class="btn btn-sm btn-default" id="toggle-note-{|id|}" data-id={|id|} rel="tooltip" title="{{Show / Hide Detail}}" data-placement="left">
+        <i class="fa fa-angle-double-down"></i>
+      </button>
+    </div>
+    <strong class="txt-color-red font-md">{{SOAP}} {|source|}</strong> <br>
+    <span id="regis_info" class="text-success hidden">{|tipe|}</span> <br />
+    <span class="text-muted">{{Added on}} <span class="text-primary">{|diag_date|}</span> at <span class="text-primary">{|diag_time|}</span>
+    <strong>{{by}}</strong> <span class="text-primary">{|doctor|}</span></span>
+
+    {|#BlockVerifPerawat|}
+      {|#ctn_verif_true|}
+        <br />
+        <span class="text-muted" id="verifSoap">
+          {{verified on}} <span class="text-primary">{|verif_date|}</span> at <span class="text-primary">{|verif_time|}</span>
+          <strong>{{by}}</strong> <span class="text-primary">{|verif_by|}</span>
+        </span>
+      {|/ctn_verif_true|}
+
+      {|#ctn_verif_false|}
+        <br />
+        <a class="btn btn-primary btn-xs" id="VerifSOAP" data-id={|id|} data-source={|source|}>
+          <i class="fa fa-certificate"></i>
+          {{Verif SOAP}}
+        </a>
+      {|/ctn_verif_false|}
+    {|/BlockVerifPerawat|}
+
+    <div class="soap-wrapper" id="med-note-{|id|}">
+      <div class="row">
+
+        <div class="col-xs-12 col-sm-12 col-lg-{|nomor_class|} col-lg-offset-1">
+	<!--<h5 class="text-success no-margin font-md"><strong>{{SUBJECTIVE}}</strong></h5>-->	
+          {|#DataSubjective|}
+		<h5 class="text-success no-margin font-md"><strong>{|sub_text|}</strong></h5>            
+            {|data_subjective|}
+		
+            {|#cc_hpi|}
+              <strong class="font-sm text-primary">Keluhan Utama :</strong>
+              <div class="more">{|data_cc_hpi|}</div>
+            {|/cc_hpi|}
+
+            {|#pmh|}
+              <strong class="font-sm text-primary">{{Riwayat Penyakit Dahulu}} :</strong>
+              <div class="more">{|data_pmh|}</div>
+            {|/pmh|}
+
+            {|#psh|}
+              <strong class="font-sm text-primary">{{Riwayat Operasi Sebelumnya}} :</strong>
+              <div class="more">{|data_psh|}</div>
+            {|/psh|}
+
+            {|#alergi|}
+              <strong class="font-sm text-primary">{{Riwayat Alergi}} :</strong>
+              <div class="more">{|data_alergi|}</div>
+            {|/alergi|}
+
+            {|#other|}
+              <strong class="font-sm text-primary">{{Lainnya}} :</strong>
+              <div class="more"> {|data_other|} </div>
+            {|/other|}
+          {|/DataSubjective|}
+        </div>
+
+        <div class="col-xs-12 col-sm-12 col-lg-{|nomor_class|}">
+          <!--<h5 class="text-success no-margin font-md"><strong>{{OBJECTIVE}}</strong></h5>--> 
+          {|#DataObjective|}
+		<h5 class="text-success no-margin font-md"><strong>{|obj_text|}</strong></h5>
+            {|data_objective|}
+
+            {|#vital|}
+              <strong class="font-sm text-primary">{{Tanda Vital}} :</strong>
+              <div class="more">{|data_vital|}</div>
+            {|/vital|}
+
+            {|#pexam|}
+              <strong class="font-sm text-primary">{{Keadaan Umum}} :</strong>
+              <div class="more">{|data_pexam|}</div>
+            {|/pexam|}
+
+            {|#data_gambar|}
+              <a style='text-decoration: italic;cursor: pointer;color:red' href="index.php?mod=patient_noheader&cmd=show_gambar&odid={|odids|}" onclick="NewWindow(this.href,'','width=500,height=400,menubar=yes,resizable=yes,scrollbars=no');return false;">{|img|}</a>
+            {|/data_gambar|}
+
+            {|#sexam|}            
+              <strong class="font-sm text-primary">{{Kesadaran}} :</strong>
+              <div class="more">{|data_sexam|}</div>
+            {|/sexam|}
+
+            {|#obser|}
+              <strong class="font-sm text-primary">{{Status Generalis}} :</strong>
+              <div class="more">{|data_obser|}</div>
+            {|/obser|}
+
+            {|#other|}
+              <strong class="font-sm text-primary">{{Status Lokalis}} :</strong>
+              <div class="more"> {|data_other|} </div>
+            {|/other|}
+          {|/DataObjective|}
+        </div>
+
+        <div class="col-xs-12 col-sm-12 col-lg-{|nomor_class|}">
+		<!--<h5 class="text-success no-margin font-md"><strong>{{ASSESMENT}}</strong></h5>-->
+          {|#DataAssesment|}
+		<h5 class="text-success no-margin font-md"><strong>{|ass_text|}</strong></h5>
+            {|data_assesment|}
+
+            {|#diagnosis|}
+              <strong class="font-sm text-primary">{{DIAGNOSIS}} :</strong>
+              <div class="more">{|data_diagnosis|}</div>
+            {|/diagnosis|}
+
+            <!-- {|#problem|}
+              <strong class="font-sm text-primary">{{PROBLEMS}} :</strong>
+              <div class="more">{|data_problem|}</div>
+            {|/problem|}
+
+            {|#pnote|}
+              <strong class="font-sm text-primary">{{PROGRESS NOTE}} :</strong>
+              <div class="more">{|data_pnote|}</div>
+            {|/pnote|} -->
+
+            {|#other|}
+              <strong class="font-sm text-primary">{{Diagnosis Banding}} :</strong>
+              <div class="more"> {|data_other|} </div>
+            {|/other|}
+          {|/DataAssesment|}
+        </div>
+
+        <div class="col-xs-12 col-sm-12 col-lg-{|nomor_class|}">
+		<!--<h5 class="text-success no-margin font-md"><strong>{{PLANNING}}</strong></h5>-->
+          {|#DataPlanning|}
+		<h5 class="text-success no-margin font-md"><strong>{|pla_text|}</strong></h5>
+            {|data_planning|}
+
+            {|#order|}
+              <strong class="font-sm text-primary">{{Instruksi}} :</strong>
+              <div class="more">{|data_order|}</div>
+            {|/order|}
+
+            {|#advice|}
+              <strong class="font-sm text-primary">{{Rencana Terapi}} :</strong>
+              <div class="more">{|data_advice|}</div>
+            {|/advice|}
+
+            {|#prescrip|}
+              <strong class="font-sm text-primary">{{Peresepan Obat}} :</strong>
+              <div class="more"> {|data_prescrip|} </div>
+            {|/prescrip|}
+
+            {|#konsul|}
+              <strong class="font-sm text-primary">{{KONSUL INTERNAL}} :</strong>
+              <div class="more"> {|data_konsul|} </div>
+            {|/konsul|}
+
+            {|#orderokvk|}
+              <strong class="font-sm text-primary">{{ORDER OK, VK, Penunjang}} :</strong>
+              <div class="more"> {|data_orderokvk|} </div>
+            {|/orderokvk|}
+
+            {|#other|}
+              <strong class="font-sm text-primary">{{Lainnya}} :</strong>
+              <div class="more"> {|data_other|} </div>
+            {|/other|}
+
+            {|#prescrip_tmp|}
+              <strong class="font-sm text-primary">{{Peresepan Obat}} :</strong>
+              <div>
+                <ul class="prescription-list">
+                  {|#data_prescrip|}
+                  <li>
+                    <div class="pull-right">{|jml|} {|satuan|}</div>
+                    <strong>{|nama_obat|}</strong>
+                    <div class="text-success">{|signa|}</div>
+                  </li>
+                  {|/data_prescrip|}
+                </ul>
+              </div>  
+            {|/prescrip_tmp|}
+          {|/DataPlanning|}
+        </div>
+
+        <!--
+        {|#BlockVerifPerawat|}
+          <div class="col-xs-12 col-sm-12 col-lg-2">
+            <h5 class="text-success no-margin font-md"><strong>{{INTRUKSI}}</strong></h5>
+            {|#DataIntruksi|}
+              {|data_intruksi|}
+            {|/DataIntruksi|}
+          </div>
+        {|/BlockVerifPerawat|}
+      -->
+      </div>
+    </div>
+  </li>
+  {|/DataSOAP|}
+</template>
+
+<template id="tplData">
+  {TPL_DATA}
+</template>
+
+<template id="tplFormSOAP">
+  <div class="jarviswidget" id="divFormSOAP">
+    <div class="widget-body" style="margin-top: 10px;">
+      <ul id="internal-tab-1" class="nav nav-tabs tabs-pull-left font-xs">
+        <li id="soap-tab">
+          <a href="#tabSOAP" data-toggle="tab">{{SOAP}}</a>
+        </li>
+      </ul>
+
+      <div class="tab-content no-padding">
+
+        <div class="tab-pane" id="tabSOAP">
+          <div class="row" style="margin-top: 10px;">   
+            <article class="col-lg-12 col-xs-12 col-sm-12">
+              <div class="jarviswidget clear" id="wid-id-0" 
+                  data-widget-colorbutton="false" 
+                  data-widget-deletebutton="false" 
+                  data-widget-fullscreenbutton="false" 
+                  data-widget-editbutton="false" 
+                  data-widget-togglebutton="true" >
+
+                <header>
+                  <span class="widget-icon"> <i class="fa fa-user"></i> </span>
+                  <h2>{{Tambah data SOAP}}</h2>
+                  
+                  <div class="onoffswitch-container pull-right doctor-content">
+                    <span class="onoffswitch-title"><b>{{Gunakan isian tanpa template}}</b></span> 
+                    <span class="onoffswitch">
+                      <input type="checkbox" class="onoffswitch-checkbox" id="use_plain" data-regpid="{REGPID}">
+                      <label class="onoffswitch-label" for="use_plain"> 
+                        <span class="onoffswitch-inner" data-swchon-text="Yes" data-swchoff-text="No"></span> 
+                        <span class="onoffswitch-switch"></span>
+                      </label>
+                    </span>
+                    &nbsp;&nbsp;
+                  </div>
+                </header>
+
+                <div>
+                  <div class="widget-body">
+                    <form id="formSOAP" class="smart-form">
+                      <fieldset id="outputSOAPContent" class="padding-5"></fieldset>
+                      <footer>
+                        <button type="button" class="btn btn-primary font-xs" id="saveSOAP">{{Simpan}}</button>
+                        <button type="button" class="btn btn-default font-xs" id="cancelSOAP">{{Batal}}</button>
+                      </footer>
+                    </form>
+                  </div>
+                </div>
+
+              </div>
+            </article>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</template>
+
+<template id="tplPlainSOAP">
+  <textarea id="checksum" class="hidden"></textarea> <!-- myTask : Fitur Save Temporary SOAP Perawat -->
+  <div class="col col-xs-6 font-sm no-margin smart-form">
+    <div class="col-xs-12 margin-10v">
+      <h5 class="text-success no-margin font-sm"><strong id="subjective_text">{{SUBJECTIVE}}</strong></h5>
+      <label class="textarea textarea-resizable">
+        <textarea name="subjective" id="subjective" class="comp_soap" rows="7"></textarea>
+      </label>
+    </div>
+    <div class="col-xs-12 margin-10v">
+      <h5 class="text-warning no-margin font-sm"><strong id="objective_text">{{OBJECTIVE}}</strong></h5>
+      <label class="textarea textarea-resizable">
+        <textarea name="objective" id="objective" class="comp_soap" rows="7"></textarea>
+      </label>
+    </div>
+    <div class="col-xs-12 margin-10v">
+      <h5 class="text-primary no-margin font-sm"><strong id="assesment_text">{{ASSESMENT}}</strong></h5>
+      <label class="textarea textarea-resizable">
+        <textarea name="assesment" id="assesment" class="comp_soap" rows="7"></textarea>
+      </label>
+    </div>
+    <div class="col-xs-12 margin-10v">
+      <h5 class="text-danger no-margin font-sm"><strong id="planing_text">{{PLANNING}}</strong></h5>
+      <label class="textarea textarea-resizable">
+        <textarea name="planning" id="planning" class="comp_soap" rows="7"></textarea>
+      </label>
+    </div>
+    <!-- sfii : display none -->
+    <div class="col-xs-12 margin-10v" style="display: none;">
+      <h5 class="text-info no-margin font-sm"><strong>{{INTRUKSI}}</strong></h5>
+      <label class="textarea textarea-resizable">
+        <textarea name="intruksi" id="intruksi" class="comp_soap" rows="7"></textarea>
+      </label>
+    </div>
+  </div>
+
+  <div class="col col-xs-6 font-sm no-margin">
+
+    <div class="jarviswidget"
+      data-widget-colorbutton="false"
+      data-widget-deletebutton="false"
+      data-widget-fullscreenbutton="false"
+      data-widget-editbutton="false"
+      data-widget-togglebutton="true"
+    >
+      <div class="widget-body no-padding" style="margin-top: 25px;">
+        <ul id="internal-tab-1" class="nav nav-tabs tabs-pull-left font-xs">
+          <li id="actTab" class="active">
+            <a href="#ctnAct" data-toggle="tab">{{Actions}}</a>
+          </li>
+          <li id="soapTab">
+            <a href="#ctnSoap" data-toggle="tab" id="soap-history">{{SOAP History}}</a>
+          </li>
+        </ul>
+
+        <div class="tab-content">
+
+          <div class="tab-pane active padding-10h" id="ctnAct">
+            <div class="col-xs-12 {dokter_konten}">
+              <div class="inline-group">
+                <div class="margin-10v">
+                  <a class="pointer r-addAlergi padding-5">
+                    <div class="sq-success pull-left"></div> {{Alergi}}
+                  </a>
+                </div>
+                <div class="margin-10v">
+                  <a class="pointer r-annotations padding-5">
+                    <div class="sq-warning pull-left"></div> {{Annotations (Bodymap)}}
+                  </a>
+                </div>
+                <div class="margin-10v">
+                  <a class="pointer r-vitalSigns padding-5">
+                    <div class="sq-warning pull-left"></div> {{Status Generalis Tanda - Tanda Vital}}
+                  </a>
+                </div>
+                <div class="margin-10v">
+                  <a class="pointer r-addDiagnosis padding-5">
+                    <div class="sq-primary pull-left"></div> {{Diagnosis}}
+                  </a>
+                </div>
+                <div class="margin-10v">
+                  <a class="pointer r-addMedicalOrder padding-5">
+                    <div class="sq-danger pull-left"></div> {{Medical Order}}
+                  </a>
+                </div>
+                <div class="margin-10v">
+                  <a class="pointer r-addOrderOKVK padding-5">
+                    <div class="sq-danger pull-left"></div> {{Order OK VK}}
+                  </a>
+                </div>
+                <div class="margin-10v">
+                  <a class="pointer r-addPrescription padding-5">
+                    <div class="sq-danger pull-left"></div> <span id="prescrip_text">{{Peresepan Pbat}}</span>
+                  </a>
+                </div>
+                
+                <!--<div class="margin-10v">
+                  <a class="pointer r-questionnaires padding-5">
+                    <div class="sq-danger pull-left"></div> {{Questionnaires}}
+                  </a>
+                </div>-->
+                <div class="margin-10v">
+                  <a class="pointer r-konsul padding-5">
+                    <div class="sq-danger pull-left"></div> {{Konsul Internal}}
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="tab-pane fade" id="ctnSoap">
+            <div class="col-xs-12">
+              <div class="pull-left margin-10">
+                <span class="loading-stat-data hidden"><i class="fa fa-refresh fa-spin fa-lg"></i> Loading data...</span>
+                <h2 class="doc-name"></h2>
+                <span class="text-muted font-xs tgl-diag"></span>
+              </div>
+
+              <div class="btn-group margin-10 pull-right">
+                <button class="btn btn-default dropdown-toggle btn-xs font-sm" data-toggle="dropdown">
+                  <i class="fa fa-refresh fa-spin loading-stat-tgl hidden"></i> {{Pilih Tanggal}} <i class="caret"></i>
+                </button>
+                <div class="dropdown-menu list-tanggal"></div>
+              </div>
+            </div>
+
+            <div class="clearfix"></div>
+
+            <div class="margin-10 content-soap-history"></div>
+          </div>
+
+        </div>
+
+        </div>
+
+      </div>
+    </div>
+  </div>
+</template>
+
+<template id="tplCategorizeSOAP">
+  <textarea id="checksum" class="hidden"></textarea>
+  <div class="row">
+    <div class="col col-xs-6">
+      <div class="col col-xs-12 font-xs margin-bottom-10">
+        <div class="col-xs-12"><h5 class="text-success no-margin font-md"><strong>{{SUBJECTIVE}}</strong></h5></div>
+        <div class="col-xs-12 div-border padding-right-1">
+          <table class="table-bordered" width="100%">
+            <tr>
+              <td class="padding-5" width="30%" valign="top" bgcolor="#B1D6F9"><b> {{Keluhan Utama}} </b></td>
+              <td class="padding-5" valign="middle">
+                <a class="pointer inputSOAP" data-group="subjective" data-regpid="{REGPID}" id="CCHPI" data-ifirm="{VIFIRM}"></a>
+                <textarea name="CCHPI" data-group="subjective" class="hidden" data-ifirm="{VIFIRM}"></textarea>
+              </td>
+            </tr>
+            <tr>
+              <td class="padding-5" valign="top" bgcolor="#B1D6F9"><b> {{Riwayat Penyakit Dahulu}} </b></td>
+              <td class="padding-5" valign="middle">
+                <a class="pointer inputSOAP" data-group="subjective" data-regpid="{REGPID}" id="PMH" data-ifirm="{VIFIRM}"></a>
+                <textarea name="PMH" data-group="subjective" class="hidden" data-ifirm="{VIFIRM}"></textarea>
+              </td>
+            </tr>
+            <tr>
+              <td class="padding-5" valign="top" bgcolor="#B1D6F9"><b> {{Riwayat Operasi Sebelumnya}} </b></td>
+              <td class="padding-5" valign="middle">
+                <a class="pointer inputSOAP" data-group="subjective" data-regpid="{REGPID}" id="PSH" data-ifirm="{VIFIRM}"></a>
+                <textarea name="PSH" data-group="subjective" class="hidden" data-ifirm="{VIFIRM}"></textarea>
+              </td>
+            </tr>
+            <tr>
+              <td class="padding-5" valign="top" bgcolor="#B1D6F9"><b> {{Riwayat Alergi}} </b></td>
+              <td class="padding-5" valign="middle">
+                <a class="pointer inputSOAP" data-group="subjective" data-regpid="{REGPID}" id="ALERGI" data-ifirm="{VIFIRM}"></a>
+                <textarea name="ALERGI" data-group="subjective" class="hidden" data-ifirm="{VIFIRM}"></textarea>
+              </td>
+            </tr>
+            <tr>
+              <td class="padding-5" valign="top" bgcolor="#B1D6F9"><b> Lainnya </b></td>
+              <td class="padding-5" valign="middle">
+                <a class="pointer inputSOAP" data-group="subjective" data-regpid="{REGPID}" id="OTHER" data-ifirm="{VIFIRM}"></a>
+                <textarea name="OTHER" data-group="subjective" class="hidden" data-ifirm="{VIFIRM}"></textarea>
+              </td>
+            </tr>
+          </table>
+        </div>
+      </div>
+
+      <div class="col col-xs-12 font-xs margin-bottom-10">
+        <div class="col-xs-12"><h5 class="text-warning no-margin font-md"><strong>OBJECTIVE</strong></h5></div>
+        <div class="col-xs-12 div-border padding-right-1">
+          <table class="table-bordered" width="100%">
+            <tr>
+              <td class="padding-5" width="30%" valign="top" bgcolor="#B1D6F9"><b> {{Tanda Vital}} </b></td>
+              <td class="padding-5" valign="top">
+                <a class="pointer inputSOAP" data-group="objective" data-regpid="{REGPID}" id="VITAL" data-ifirm="{VIFIRM}"></a>
+                <textarea name="VITAL" data-group="objective" class="hidden" data-ifirm="{VIFIRM}"></textarea>
+              </td>
+            </tr>
+            <tr>
+              <td class="padding-5" valign="top" bgcolor="#B1D6F9"><b> {{Keadaan Umum}} </b></td>
+              <td class="padding-5" valign="top">
+                <a class="pointer inputSOAP" data-group="objective" data-regpid="{REGPID}" id="PEXAM" data-ifirm="{VIFIRM}"></a>
+                <textarea name="PEXAM" data-group="objective" class="hidden" data-ifirm="{VIFIRM}"></textarea>
+              </td>
+            </tr>
+            <tr>
+              <td class="padding-5" valign="top" bgcolor="#B1D6F9"><b> {{Kesadaran}} </b></td>
+              <td class="padding-5" valign="top">
+                <a class="pointer inputSOAP" data-group="objective" data-regpid="{REGPID}" id="SEXAM" data-ifirm="{VIFIRM}"></a>
+                <textarea name="SEXAM" data-group="objective" class="hidden" data-ifirm="{VIFIRM}"></textarea>
+              </td>
+            </tr>
+            <tr>
+              <td class="padding-5" valign="top" bgcolor="#B1D6F9"><b> {{Status Generalis}} </b></td>
+              <td class="padding-5" valign="top">
+                <a class="pointer inputSOAP" data-group="objective" data-regpid="{REGPID}" id="OBSER" data-ifirm="{VIFIRM}"></a>
+                <textarea name="OBSER" data-group="objective" class="hidden" data-ifirm="{VIFIRM}"></textarea>
+              </td>
+            </tr>
+            <tr>
+              <td class="padding-5" valign="top" bgcolor="#B1D6F9"><b> {{Status Lokalis}} </b></td>
+              <td class="padding-5" valign="top">
+                <a class="pointer inputSOAP" data-group="objective" data-regpid="{REGPID}" id="OTHER" data-ifirm="{VIFIRM}"></a>
+                <textarea name="OTHER" data-group="objective" class="hidden" data-ifirm="{VIFIRM}"></textarea>
+              </td>
+            </tr>
+          </table>
+        </div>
+      </div>
+
+      <div class="col col-xs-12 font-xs margin-bottom-10">
+        <div class="col-xs-12"><h5 class="text-primary no-margin font-md"><strong>{{ASSESMENT}}</strong></h5></div>
+        <div class="col-xs-12 div-border padding-right-1">
+          <table class="table-bordered" width="100%">
+            <tr>
+              <td class="padding-5" width="30%" valign="top" bgcolor="#B1D6F9"><b> {{Diagnosis}} </b></td>
+              <td class="padding-5" valign="top">
+                <a class="pointer inputSOAP" data-group="assesment" data-regpid="{REGPID}" id="DIAGNOSIS" data-ifirm="{VIFIRM}"></a>
+                <textarea name="DIAGNOSIS" data-group="assesment" class="hidden" data-ifirm="{VIFIRM}"></textarea>
+              </td>
+            </tr>
+           <!--  <tr>
+              <td class="padding-5" valign="top" bgcolor="#B1D6F9"><b> {{Problems}} </b></td>
+              <td class="padding-5" valign="top">
+                <a class="pointer inputSOAP" data-group="assesment" data-regpid="{REGPID}" id="PROBLEM" data-ifirm="{VIFIRM}"></a>
+                <textarea name="PROBLEM" data-group="assesment" class="hidden" data-ifirm="{VIFIRM}"></textarea>
+              </td>
+            </tr>
+            <tr>
+              <td class="padding-5" valign="top" bgcolor="#B1D6F9"><b> {{Progress Note}} </b></td>
+              <td class="padding-5" valign="top">
+                <a class="pointer inputSOAP" data-group="assesment" data-regpid="{REGPID}" id="PNOTE" data-ifirm="{VIFIRM}"></a>
+                <textarea name="PNOTE" data-group="assesment" class="hidden" data-ifirm="{VIFIRM}"></textarea>
+              </td>
+            </tr> -->
+            <tr>
+              <td class="padding-5" valign="top" bgcolor="#B1D6F9"><b> {{Diagnosis Banding}} </b></td>
+              <td class="padding-5" valign="top">
+                <a class="pointer inputSOAP" data-group="assesment" data-regpid="{REGPID}" id="OTHER" data-ifirm="{VIFIRM}"></a>
+                <textarea name="OTHER" data-group="assesment" class="hidden" data-ifirm="{VIFIRM}"></textarea>
+              </td>
+            </tr>
+          </table>
+        </div>
+      </div>
+
+      <div class="col col-xs-12 font-xs margin-bottom-10">
+        <div class="col-xs-12"><h5 class="text-danger no-margin font-md"><strong>{{PLANNING}}</strong></h5></div>
+        <div class="col-xs-12 div-border padding-right-1">
+          <table class="table-bordered" width="100%" id="table-planning-soap">
+            <tr>
+              <td class="padding-5" width="30%" valign="top" bgcolor="#B1D6F9"><b> {{Instruksi}} </b></td>
+              <td class="padding-5" valign="top">
+                <a class="pointer inputSOAP" data-group="planning" data-regpid="{REGPID}" id="ORDER" data-ifirm="{VIFIRM}"></a>
+                <font id='dis_order'></font>
+                <textarea name="ORDER" data-group="planning" class="hidden" data-ifirm="{VIFIRM}"></textarea>
+              </td>
+            </tr>
+            <tr>
+              <td class="padding-5" valign="top" bgcolor="#B1D6F9"><b> {{Rencana Terapi}} </b></td>
+              <td class="padding-5" valign="top">
+                <a class="pointer inputSOAP" data-group="planning" data-regpid="{REGPID}" id="ADVICE" data-ifirm="{VIFIRM}"></a>
+                <textarea name="ADVICE" data-group="planning" class="hidden" data-ifirm="{VIFIRM}"></textarea>
+              </td>
+            </tr>
+            <tr>
+              <td class="padding-5" valign="top" bgcolor="#B1D6F9">
+                <b> {{Konsul Internal}} </b>
+                <span class="pull-right hidden" id="deleteKonsulTemp"><i class="fa fa-times fa-lg text-danger pointer" title="{{Delete Konsul Internal}}"></i></span>
+              </td>
+              <td class="padding-5" valign="top">
+                <a class="pointer inputSOAP" data-group="planning" data-regpid="{REGPID}" id="KONSUL" data-ifirm="{VIFIRM}"></a>
+                <font id='only_konsul'></font>
+                <textarea name="KONSUL" data-group="planning" class="hidden" data-ifirm="{VIFIRM}"></textarea>
+              </td>
+            </tr>
+            <tr>
+              <td class="padding-5" valign="top" bgcolor="#B1D6F9">
+                <b> {{Order OK / VK}} </b>
+                <span class="pull-right hidden" id="deleteOKVKTemp"><i class="fa fa-times fa-lg text-danger pointer" title="{{Delete Order OK / VK}}"></i></span>
+              </td>
+              <td class="padding-5" valign="top">
+                <a class="pointer inputSOAP" data-group="planning" data-regpid="{REGPID}" id="ORDEROKVK" data-ifirm="{VIFIRM}"></a>
+                <textarea name="ORDEROKVK" data-group="planning" class="hidden" data-ifirm="{VIFIRM}"></textarea>
+                <font id='dis_orderokvk'></font>
+                <input type="hidden" name="order_idTemp" id="order_idTemp" />
+                <input type="hidden" name="order_typeTemp" id="order_typeTemp" />
+              </td>
+            </tr>
+            <tr>
+              <td class="padding-5" valign="top" bgcolor="#B1D6F9">
+                <b> {{Peresepan Obat}} </b>
+                <span class="pull-right hidden" id="deletePrescripTemp"><i class="fa fa-times fa-lg text-danger pointer" title="{{Delete Prescription}}"></i></span>
+              </td>
+              <td class="padding-5" valign="top">
+                <a class="pointer inputSOAP" data-group="planning" data-regpid="{REGPID}" id="PRESCRIP" data-ifirm="{VIFIRM}"></a>
+                <textarea name="PRESCRIP" data-group="planning" class="hidden" data-ifirm="{VIFIRM}"></textarea>
+                <font id='dis_prescrip'></font>
+                <input type="hidden" name="kode_trans" id="kode_trans" />
+                <input type="hidden" name="kode_trans_homeMed" id="kode_trans_homeMed" />
+              </td>
+            </tr>
+            <tr>
+              <td class="padding-5" valign="top" bgcolor="#B1D6F9"><b> {{Lainnya}} </b></td>
+              <td class="padding-5" valign="top">
+                <a class="pointer inputSOAP" data-group="planning" data-regpid="{REGPID}" id="OTHER" data-ifirm="{VIFIRM}"></a>
+                <textarea name="OTHER" data-group="planning" class="hidden" data-ifirm="{VIFIRM}"></textarea>
+              </td>
+            </tr>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="col col-xs-6">
+
+        <div class="jarviswidget"
+          data-widget-colorbutton="false"
+          data-widget-deletebutton="false"
+          data-widget-fullscreenbutton="false"
+          data-widget-editbutton="false"
+          data-widget-togglebutton="true">
+          <div class="widget-body no-padding" style="margin-top: 18px;">
+            <ul id="r-soap-tab" class="nav nav-tabs tabs-pull-left font-xs scrolling-tabs">
+              <li id="actTab" class="active">
+                <a href="#ctnAct" data-toggle="tab" id="action">{{Actions}}</a>
+              </li>
+              <li id="soapTab">
+                <a href="#ctnSoap" data-toggle="tab" id="soap-history">{{SOAP History}}</a>
+              </li>
+            </ul>
+
+            <div class="tab-content">
+
+              <div class="tab-pane active padding-10h" id="ctnAct">
+                <div class="col-xs-12">
+                  <div class="inline-group">
+                    <div class="margin-10v">
+                      <a class="pointer r-addAlergi padding-5">
+                        <div class="sq-success pull-left"></div> {{Alergi}}
+                      </a>
+                    </div>
+                    <div class="margin-10v">
+                      <a class="pointer r-annotations padding-5">
+                        <div class="sq-warning pull-left"></div> {{Annotations (Bodymap)}}
+                      </a>
+                    </div>
+                    <div class="margin-10v">
+                      <a class="pointer r-vitalSigns padding-5">
+                        <div class="sq-warning pull-left"></div> {{Status Generalis Tanda - Tanda Vital}}
+                      </a>
+                    </div>
+                    <div class="margin-10v">
+                      <a class="pointer r-addDiagnosis padding-5">
+                        <div class="sq-primary pull-left"></div> {{Diagnosis}}
+                      </a>
+                    </div>
+                    <div class="margin-10v">
+                      <a class="pointer r-addMedicalOrder padding-5">
+                        <div class="sq-danger pull-left"></div> {{Medical Order}}
+                      </a>
+                    </div>
+                    <div class="margin-10v">
+                      <a class="pointer padding-5" data-toggle="dropdown">
+                        <div class="sq-danger pull-left"></div> {{Order OK VK, Penunjang Lainnya}}
+                      </a>
+                      <div class="dropdown-menu list_ok_vk_penunjang col-xs-8" style="margin: -63px 0 0 -3px;">
+                        <div class="btn btn-default col-xs-6 font-xs padding-5 r-addOrderOKVK" data-type="AddOperation">OK</div>
+                        <div class="btn btn-default col-xs-6 font-xs padding-5 r-addOrderOKVK" data-type="AddLabor">VK</div>
+                        <div class="btn btn-default col-xs-6 font-xs padding-5 r-addOrderOKVK" data-type="AddCL">Cathlab</div>
+                        <div class="btn btn-default col-xs-6 font-xs padding-5 r-addOrderOKVK" data-type="AddED">Electromedical Diagnostic</div>
+                        <div class="btn btn-default col-xs-6 font-xs padding-5 r-addOrderOKVK" data-type="AddEndoscopy">Endoscopy</div>
+                        <div class="btn btn-default col-xs-6 font-xs padding-5 r-addOrderOKVK" data-type="AddESWL">ESWL</div>
+                      </div>
+                    </div>
+                    <div class="margin-10v">
+                      <a class="pointer r-addPrescription padding-5" id="udd">
+                        <div class="sq-danger pull-left"></div> <span id="prescrip_text">{{Peresepan Obat}}</span>
+                      </a>
+                    </div>
+                    <div class="margin-10v hidden" id="div-homeMed">
+                      <a class="pointer r-addPrescription padding-5" id="homeMed">
+                        <div class="sq-danger pull-left"></div> <span id="prescrip_text_homeMed">{{Peresepan Obat (Home Medication)}}</span>
+                      </a>
+                    </div>
+                    <!--<div class="margin-10v">
+                      <a class="pointer r-questionnaires padding-5">
+                        <div class="sq-danger pull-left"></div> {{Questionnaires}}
+                      </a>
+                    </div>-->
+                  </div>
+                </div>
+              </div>
+
+              <div class="tab-pane fade" id="ctnSoap">
+                <div class="col-xs-12">
+                  <div class="pull-left margin-10">
+                    <span class="loading-stat-data hidden"><i class="fa fa-refresh fa-spin fa-lg"></i> Loading data...</span>
+                    <h2 class="doc-name"></h2>
+                    <span class="text-muted font-xs tgl-diag"></span>
+                  </div>
+
+                  <div class="btn-group margin-10 pull-right">
+                    <button class="btn btn-default dropdown-toggle btn-xs font-sm" data-toggle="dropdown">
+                      <i class="fa fa-refresh fa-spin loading-stat-tgl hidden"></i> {{Pilih Tanggal}} <i class="caret"></i>
+                    </button>
+                    <div class="dropdown-menu list-tanggal"></div>
+                  </div>
+                </div>
+
+                <div class="clearfix"></div>
+
+                <div class="margin-10 content-soap-history"></div>
+              </div>
+
+            </div>
+
+          </div>
+          
+        </div>
+    </div>
+    <div class="col col-xs-6" >
+      <!-- UNTUK GAMBAR BODY MAP -->
+          <div id='gambar_body_map'>
+            
+          </div>
+          <!-- END UNTUK GAMBAR BODY MAP -->
+    </div>
+  </div>
+
+</template>
+
+<div class="modal fade" id="myModal" tabindex="-1" role="dialog" aria-labelledby="myModal" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content"></div>
+  </div>
+</div>
+
+<div class="modal fade" id="myModal2" tabindex="-1" role="dialog" aria-labelledby="myModal2" aria-hidden="true">
+  <div class="modal-dialog modal-xl">
+    <div class="modal-content padding-15">
+      <div class="modal-body"></div>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="myModalLoading" tabindex="-1" role="dialog" aria-labelledby="myModalLoading" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content"></div>
+  </div>
+</div>
+
+<template id="tplModalDiagnosis">
+  <div class="modal-body">
+    <div class="smart-form">
+      <header class="form-header">{{Pencarian ICD 10}}</header>
+      <div class="font-sm margin-bottom-10" id="icdForm">
+        <b> {{Ketikan kode atau nama ICD 10}} </b>
+        <label class="input margin-bottom-10">
+          <input type="text" id="search_icd10">
+        </label>
+      </div>
+      <div class="clearfix margin-10v"></div>
+      <div class="row">
+        <section class="col col-lg-12 col-xs-12">
+          <label class="font-xs txt-color-blueLight"><b>{{Diagnosa yang sudah dipilih}}</b></label>
+          <label class="table">
+            <table width="100%" class="table" id="selectedIcd">
+              <thead>
+                <tr>
+                  <td width="70%" class="padding-5v">{{Kode / Nama}}</td>
+                  <td width="10%">{{Utama}}</td>
+                  <td>{{Fungsi}}</td>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </label>
+        </section>
+      </div>
+
+      <footer>
+        <button class="btn btn-primary font-xs" id="inputICD"> {{Save}} </button>
+        <button class="btn btn-default font-xs" data-dismiss="modal" id="cancelICD"> {{Cancel}} </button>
+      </footer>
+    </div>
+  </div>
+</template>
+
+<template id="tplModalAlergi">
+  <div class="modal-body smart-form">
+    <header class="form-header mp3">{{Isian Alergi}}</header>
+    <div class="row padding-10" id="alergiForm">
+      <section class="col col-lg-12 col-xs-12">
+        <label class="font-xs txt-color-blueLight"><b>{{Tipe Alergi}}</b></label>
+        <div class="inline-group">
+          <label class="radio">
+            <input type="radio" name="alergi_type" id="alergi_type" value="za"> <i></i> {{Medication}}
+          </label>
+          <label class="radio">
+            <input type="radio" name="alergi_type" id="alergi_type" value="ma"> <i></i> {{Lainnya}}
+          </label>
+        </div>
+      </section>
+
+      <section class="col col-lg-12 col-xs-12">
+        <section class="al-za hidden">
+          <label class="font-xs txt-color-blueLight"><strong>{{Zat Aktif}}</strong></label>
+          <label class="input">
+            <input type="text" id="paramZatAktifSearch">
+            <b class="tooltip tooltip-top-left">
+              <i class="fa fa-warning txt-color-teal"></i> &nbsp; {{Masukan nama zat aktif obat}}
+            </b>
+          </label>
+        </section>
+
+        <section class="al-ma hidden">
+          <label class="font-xs txt-color-blueLight"><strong>{{Makanan}}</strong></label>
+          <label class="input">
+            <input type="text" id="paramMakanan">
+            <b class="tooltip tooltip-top-left">
+              <i class="fa fa-warning txt-color-teal"></i> &nbsp; {{Tekan enter untuk memasukan, jika lebih dari 1 bisa dipisahkan dengan koma}}
+            </b>
+          </label>
+        </section>
+      </section>
+    </div>
+    <div class="row padding-10h">
+      <section class="col col-lg-12 col-xs-12">
+        <label class="font-xs txt-color-blueLight"><b>{{List Alergi}}</b></label>
+        <label class="table">
+          <table width="100%" class="table" id="selectedAlergi">
+            <thead>
+              <tr>
+                <td width="50%" class="padding-5v">{{Nama}}</td>
+                <td width="35%">{{Nature Of Reaction}}</td>
+                <td width="10%">{{Severity}}</td>
+                <td>{{Action}}</td>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </label>
+      </section>
+    </div>
+
+    <footer>
+      <button class="btn btn-primary font-xs" id="inputAlergi"> {{Save}} </button>
+      <button class="btn btn-default font-xs" data-dismiss="modal" id="cancelAlergi"> {{Cancel}} </button>
+    </footer>
+  </div>
+</template>
+
+<template id="tplRightBlockLab">
+  <ul class="list-group">
+  {|#GroupDisease|}
+    <li class="list-group-item" ><b>{|dept|}</b></li>
+    {|#detail|}
+      <li class="list-group-item pointer" data-ids="{|ids|}" data-names="{|names|}" data-lgdid="{|lgdid|}" title="{{Click to add from template}}" id="lab-item-tpl"> &nbsp;&nbsp;&nbsp; {|name|}</li>
+    {|/detail|}
+  {|/GroupDisease|}
+  </ul>
+</template>
+
+<template id="tplLocalize">
+  var _tambahan = '{{Tambahan}}',
+      _utama = '{{Utama}}';
+</template>
+
+<template id="tplAddDocument">
+  <div class="modal-body">
+    <div id="listDoc">
+      <div class="row">
+        <article class="col-lg-12 col-xs-12 col-sm-12">
+          <div class="jarviswidget clear" id="wid-id-B1" data-widget-colorbutton="false" data-widget-deletebutton="false" data-widget-fullscreenbutton="false" data-widget-editbutton="false" data-widget-togglebutton="false">
+            <header>
+              <button type="button" class="close margin-10" data-dismiss="modal" aria-hidden="true">
+                &times;
+              </button>
+
+              <span class="widget-icon"><img src="{RELPATH}/img/icons/history.png" alt="Dokumen Pasien"></span>
+              <h2 class="color-red">{{List Dokumen}}</h2>
+            </header>
+
+            <div>
+              <div class="widget-body no-padding">
+                <table id="tblDocs" class="table table-striped table-hover font-xs" width="100%">
+                  <thead>
+                    <tr>
+                      <th align="center"></th>
+                      <th align="center">{{Kode}}</th>
+                      <th align="center">{{Nama Dokumen}}</th>
+                      <th align="center">{{Unit}}</th>
+                      <th align="center">{{Kategori}}</th>
+                      <th align="center">{{Tipe}}</th>
+                      <th align="center">{{Care Provider}}</th>
+                      <th align="center">&nbsp;</th>
+                    </tr>
+                  </thead>
+                </table>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </div>
+</template>
+
+<template id="tplBtnChooseDoc">
+  <a class="btn btn-default btn-xs" class="btn btn-default btn-xs" id="choseDoc">
+    <i class="fa fa-file-text"></i>
+  </a>
+</template>
+
+<template id="tplBtnViewDoc">
+  <a class="btn btn-default btn-xs" class="btn btn-default btn-xs" id="btnViewDoc">
+    <i class="fa fa-file-text"></i>
+  </a>
+</template>
+
+<template id="tplBtnPrnDoc">
+  <a class="btn btn-default btn-xs" class="btn btn-default btn-xs" id="btnPrnDoc">
+    <i class="fa fa-folder-open"></i>
+  </a>
+</template>
+
+<template id="tplBtnDelDoc">
+  <a class="btn btn-default btn-xs" class="btn btn-default btn-xs" id="btnDelDoc">
+    <i class="fa fa-times"></i>
+  </a>
+</template>
+
+<template id="tplAllDataSoap">
+  <div class="modal-body">
+    <button class="btn btn-default font-xs pull-right" data-dismiss="modal"> <i class="fa fa-times"></i> {{Tutup}} </button>
+    <div class="col-xs-12 col-sm-12 col-lg-12 no-padding">
+      <ul class="neutral-list font-xs" id="allDataNotes"></ul>
+    </div>
+  </div>
+</template>
+
+<template id="tplWarningTempData">
+  <div class="modal-header">
+    <h5 class="modal-title pull-left">Peringatan !!</h5>
+  </div>
+  <div class="modal-body">
+    <center>
+      <h3>Anda mempunyai data S O A P yang belum disimpan</h3>
+      <h5>Klik <b>"Lanjutkan"</b> untuk menggunakan data draft, <br/> klik <b>"Hapus"</b> untuk menghapus data draft</h5>
+    </center>
+  </div>
+  <div class="modal-footer">
+    <button type="button" class="btn btn-danger pull-left" id="hapusDataTemp">{{Hapus}}</button>
+    <button type="button" class="btn btn-success" id="lanjutkanDataTemp">{{Lanjutkan}}</button>
+  </div>
+</template>
+
+<template id="tplDeletedTempData">
+  <div class="modal-header">
+    <h5 class="modal-title pull-left">Peringatan !!</h5>
+  </div>
+  <div class="modal-body">
+    <center>
+      <h3>Data SOAP Anda sudah tidak valid, Disebabkan karena :</h3>
+      <h5>
+        1. Ada orang lain menggunakan login Anda dan dalam waktu yang bersamaan merubah konten SOAP <br />
+        2. Ada orang lain menggunakan login Anda dan menghapus konten SOAP. <br /> <br />
+        Silakan klik tombol dibawah untuk memuat ulang halaman
+      </h5>
+    </center>
+  </div>
+  <div class="modal-footer">
+    <button type="button" class="btn btn-success" id="refreshPage">{{Refresh}}</button>
+  </div>
+</template>
+
+<template id="tplMissmatchPidRegpid"> <!-- cegah_salah -->
+  <div class="modal-header">
+    <h5 class="modal-title pull-left">Peringatan !!</h5>
+  </div>
+  <div class="modal-body">
+    <center>
+      <h3>Terdapat kesalahan pada cache browser.</h3>
+      <h5>
+        Silakan klik tombol dibawah untuk memuat ulang halaman
+      </h5>
+    </center>
+  </div>
+  <div class="modal-footer">
+    <button type="button" class="btn btn-success" id="refreshPage">{{Refresh}}</button>
+  </div>
+</template>
+
+<template id="tplPermissionDenied">
+  <div class="modal-header">
+    <h5 class="modal-title pull-left">Peringatan !!</h5>
+  </div>
+  <div class="modal-body">
+    <center>
+      <h3>Akses Ditolak !</h3>
+      <h5>
+        Proses tidak bisa dilanjutkan, data registrasi pasien sudah ditutup atau akses dibatasi.
+      </h5>
+    </center>
+  </div>
+  <div class="modal-footer">
+    <button type="button" class="btn btn-success" id="refreshPageDoctorWorklist">{{Muat Ulang}}</button>
+  </div>
+</template>
+
+<!-- LOAD JS FILE -->
+<script src="{RELPATH}/js/plugin/x-editable/x-editable.min.js"></script>
+<script src="{RELPATH}/modules/patient/patient_notes/patient_notes.js?v={randomId}"></script>
+<script src="{RELPATH}/modules/patient/patient_notes/validation.js?v={randomId}"></script>

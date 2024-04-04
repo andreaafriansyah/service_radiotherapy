@@ -1,0 +1,38 @@
+<!-- start add_icopim.html -->
+<script language="JavaScript">
+
+function chkform_addform(frm)
+{
+	if (!checkBlank(frm.kode)) return false;
+	if (!checkBlank(frm.nama)) return false;
+	return true;
+}
+</script>
+<table width="100%"    >
+	<tr>
+    <td align="left" >&nbsp;<b><font size="2" color="#000000"><img src="images/icon/waiting.gif" width="16" align="absmiddle"> 
+      {TITLE}</font></b></td>
+	</tr>
+	<tr> 
+    <td align="center"><font color="maroon">{ERROR}</font></td>
+  </tr>
+</table>
+<br />
+  <form action="?mod=rekam_medis_pop&cmd=add_icopim_act&icoid={ICOID}" method="post" onSubmit="return chkform_addform(this)">
+    <table width="100%"    >
+      <input name="row" type="hidden" value="{ROW}">
+        <tr> 
+          <td width="204" class="label">{KODE_ICOPIM}&nbsp;</td>
+          <td width="10">:</td>
+          <td width="410"><input name="kode" type="text"  size="25" maxlength="64" value="{KODE}"></td>
+        </tr>
+        <tr> 
+          <td class="label">{NAMA_ICOPIM}&nbsp;</td>
+          <td>:</td>
+          <td><input name="nama" type="text"  size="60" value="{NAMA}"></td>
+        </tr>
+    </table>
+	<input type="Submit" name="submit" value="{BUTTON}" > 
+    <input type="button" name="close" value="{Batal}"  onClick="window.close();">
+  </form>
+<!-- end add_icopim.html -->

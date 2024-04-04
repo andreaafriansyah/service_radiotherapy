@@ -1,0 +1,81 @@
+<!-- start log_tbh_tindakan -->
+<script language="JavaScript">
+$(document).ready(function() {
+	$('#loadingDiv').hide()  // hide it initially
+	.ajaxStart(function() {
+		$(this).show();
+	})
+	.ajaxStop(function() {
+		$(this).hide();
+	});
+    
+    $('input#btnsubmit').click(function() {
+        
+        var jns_tdk = $('select#jns_tdk').val();
+		var jml     = $('input#jml').val();
+        var ttid    = $('input#ttid').val();
+        var fgid    = $('input#fgid').val();
+
+        if(!checkBlank(document.frm.jml)){ return false; }
+
+        /*$.ajax({
+			type: "POST",
+			url: "?mod=new_tindakan&did={DID}&act=tamlist",
+			data: { jns_tdk:jns_tdk,jml:jml,ttid:ttid,fgid:fgid},
+			dataType: "html",
+			success: function(data) {
+			        $('#content').css("display", "none").fadeIn('5000');
+					$('#content').empty().html(data); 				
+			}
+		});*/
+        window.location.replace("?mod=new_tindakan&did={DID}&act=tamlist&jns_tdk="+jns_tdk+"&jml="+jml+"&ttid="+ttid+"&fgid="+fgid);
+    });
+});
+/*
+function chkform_addform(frm)
+{
+	if (!checkBlank(frm.jml)) return false;
+	return true;
+}
+*/
+function cek_angka(e){
+    var ank=e.charCode? e.charCode : e.keyCode;
+    
+    if ((ank!=8) && (ank!=46) && (!(ank>=37)||!(ank<=40))){        
+        if (ank<48||ank>57){ 
+            return false;
+        }
+    }
+}
+
+</script>
+<!-- body leftmargin="0" topmargin="10" -->
+<h1>{TITLE}</h1>
+<center>
+<form action="?mod=new_tindakan&did={DID}&act=tamlist" name="frm" method="post" onsubmit="return chkform_addform(this)" style="width: 400px;">
+<table width="100%" align="center">	
+		<tr> 
+			<td>{Tambah_Baru}</td>
+			<td >: 
+				<select name="jns_tdk" id="jns_tdk">
+					<option value="1">{Kategori_Tindakan}</option>
+					<option value="2">{Jenis_Tindakan}</option>
+				</select></td>
+		</tr>
+		<tr> 
+			<td>{Jumlah_Data}</td>
+			<td >: 
+				<input id="jml" name="jml" type="text"  size="5" maxlength="5" onkeypress="return cek_angka(event);"/>
+				<input id="ttid" name="ttid" type="hidden" value="{TTID}" />
+				<input id="fgid" name="fgid" type="hidden" value="{FGID}" />
+        </td>
+		</tr>
+</table>
+<input type="button" id="btnsubmit" name="submit" value="{Simpan}" />
+<input type="button" name="close" value="{Batal}"  onclick="window.close();" />
+</form>
+</center>
+<div id="content">
+</div>
+<!-- /body -->
+<!-- end log_tbh_tindakan -->

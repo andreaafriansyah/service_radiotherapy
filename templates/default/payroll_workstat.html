@@ -1,0 +1,184 @@
+<!-- start workstat.html --> 
+<script language="JavaScript" src="images/popUp.js">
+</script>
+<script language="JavaScript">
+function getSpecificEmp(){
+	var did = document.form1.did.value;
+	var etid = document.form1.etid.value;
+	var lid = document.form1.lid.value;
+	var bulan = document.form1.bulan.value;
+	var tahun = document.form1.tahun.value;
+	
+	document.location="?mod=payroll_workstat&cmd=list_workstat_person&prevdid=" + did + "&prevetid=" + etid + "&prevlid=" + lid + "&bulan=" + bulan + "&tahun=" + tahun;
+}
+
+function getTimeSheet(pid, bulan, tahun, edit){
+	var did = document.form1.did.value;
+	var etid = document.form1.etid.value;
+	var lid = document.form1.lid.value;
+	//window.alert("?mod=payroll_transaksi&cmd=time_sheet&pid=" + pid + "&bln=" + bulan + "&thn=" + tahun + "&halamanmana={HALAMANMANA}&did=" + did + "&etid=" + etid + "&lid=" + lid);
+	NewWindow("?mod=payroll_transaksi_popup&cmd=time_sheet&pid=" + pid + "&periode=" + bulan + "&bln=" + bulan + "&periodetahun=" + tahun + "&thn=" + tahun + "&ins=" + edit + "&halamanmana={HALAMANMANA}&prevdid=" + did + "&prevetid=" + etid + "&prevlid=" + lid,'time_sheet', 800, 500, 'yes');
+//document.location="?mod=payroll_transaksi_popup&cmd=time_sheet&pid=" + pid + "&periode=" + bulan + "&bln=" + bulan + "&periodetahun=" + tahun + "&thn=" + tahun + "&halamanmana={HALAMANMANA}&prevdid=" + did + "&prevetid=" + etid + "&prevlid=" + lid;
+}
+function getOvertime(pid, bulan, tahun, edit){
+	var did = document.form1.did.value;
+	var etid = document.form1.etid.value;
+	var lid = document.form1.lid.value;
+	//window.alert("?mod=payroll_transaksi&cmd=time_sheet&pid=" + pid + "&bln=" + bulan + "&thn=" + tahun + "&halamanmana={HALAMANMANA}&did=" + did + "&etid=" + etid + "&lid=" + lid);
+	NewWindow("?mod=payroll_timesheet_popup&cmd=add_timesheet_overtime&pid=" + pid + "&periode=" + bulan + "&bln=" + bulan + "&periodetahun=" + tahun + "&thn=" + tahun + "&ins=" + edit + "&halamanmana={HALAMANMANA}&prevdid=" + did + "&prevetid=" + etid + "&prevlid=" + lid,'time_sheet', 800, 500, 'yes');
+//document.location="?mod=payroll_transaksi_popup&cmd=time_sheet&pid=" + pid + "&periode=" + bulan + "&bln=" + bulan + "&periodetahun=" + tahun + "&thn=" + tahun + "&halamanmana={HALAMANMANA}&prevdid=" + did + "&prevetid=" + etid + "&prevlid=" + lid;
+}
+function checkIt(obj,pid){
+		for(var i = 0; i < frm.ok.length; i++){
+			
+		}
+
+	if(obj.c.checked){
+		window.alert(obj.checkbox296.checked);
+	}else{
+		NewWindow("?mod=payroll_efwork_popup&cmd=act_approve_present&pid=" + pid + "",'',400,400);
+	}
+}
+function checkAll(frm){
+	//window.alert(frm.ok.length);
+	if(frm.checkbox.length > 0){
+		for(var i = 0; i < frm.ok.length; i++){
+			if(frm.ok[i].disabled != true)
+				frm.ok[i].checked=frm.okall.checked;
+		}
+	}else{
+		if(frm.ok.disabled != true){
+			frm.ok.checked=frm.okall.checked;
+		}
+	}
+}
+function saveAll(frm){
+	frm.action="?mod=payroll_efwork&cmd=approve_present&tahun={VTAHUN}&bulan={VBULAN}";
+	frm.submit();
+}
+function add(frm){
+	NewWindow("?mod=payroll_workstat_popup&cmd=tambah_workstat&tahun={VTAHUN}&bulan={VBULAN}",'',400,400);
+//	frm.action="?mod=payroll_workstat&cmd=tambah_workstat&tahun={VTAHUN}&bulan={VBULAN}";
+//	frm.submit();
+}
+</script>
+<table width="100%">
+  <tr>
+    <td>
+	<form name="form1">
+<!--
+        <input name="button" type="button" onClick="getTimeSheet({PID}, {VBULAN}, {VTAHUN}, '{VEDIT}');" value="Time Sheet" {disabled}>
+        <input type="button" name="Button" value="Overtime" onClick="getOvertime({PID}, {VBULAN}, {VTAHUN}, '')" {OVERTIME_DISABLED}>
+-->	
+                <table width="40%">
+                    <tr> 
+            <td rowspan="8" width="35"></td>
+            <td colspan="5"><img src="images/sort_by.jpg" width="171"></td>
+            <td rowspan="8" width="13"><img src="images/blank.gif" width="1" height="1"></td>
+          </tr>
+          <tr> 
+            <td width="119"><img src="images/departement3.gif" width="120"></td>
+            <td width="14">:</td>
+            <td width="182">{DEPARTMENT_MENUITEM} 
+            </td>
+            <td colspan="2" > </td>
+          </tr>
+          <tr> 
+            <td width="119"><img src="images/type.gif" width="120"></td>
+            <td width="14">:</td>
+            <td>{TYPE_MENUITEM} 
+            </td>
+            <td colspan="2" > </td>
+          </tr>
+          <tr> 
+            <td><img src="images/location.gif" width="120"></td>
+            <td>:</td>
+            <td>{LOCATION_MENUITEM}</td>
+            <td colspan="2"></td>
+          </tr>
+          <tr>
+            <td><img src="images/periode.gif" width="120"></td>
+            <td>:</td>
+            <td><select name="bulan">
+	  		{BULAN_MENUITEM}
+			  </select></td>
+            <td colspan="2"></td>
+          </tr>
+          <tr> 
+            <td width="119"><img src="images/year.gif" width="120"></td>
+            <td width="14">:</td>
+            <td> 
+              <select name="tahun">
+			{TAHUN_MENUITEM}
+		      </select></td>
+            <td colspan="2"></td>
+          </tr>
+          <tr> 
+            <td width="119"></td>
+            <td width="14"></td>
+            <td colspan="2"> 
+              <!--input type="submit" name="Submit2" value="Submit"-->
+              <input type="button" name="Submit2" value="Submit" onClick="getSpecificEmp()"> 
+            </td>
+            <td width="12"></td>
+          </tr>
+          <tr> 
+            <td colspan="5"></td>
+          </tr>
+        </table>
+                
+      </form>
+	          </td>
+  </tr>
+  <tr><td><table>
+        <tr>
+          <td><img src="images/show-calendar.gif" width="26"> 
+                            List Of Work Status
+            </td>
+  </tr>
+</table>
+      
+            <form name="form2" method="post" action="">
+                
+                    <input type="button" name="Button2" value="View" onClick="NewWindow('?mod=payroll_workstat_popup&cmd=list_active','','600','300');">
+                
+            </form>
+             </td>
+  </tr>
+  <tr>
+        <td><form action="act_approve_present" method="post">
+                <table width="100%">
+                    <tr> 
+                        <td width="16%">NIK</td>
+                        <td width="18%">NAME</td>
+                        <td colspan="2"></td>
+                        {BLN} 
+                        <td width="16%">Current 
+                            Status </td>
+                        <td width="10%">Action</td>
+                        <td width="10%"></td>
+                    </tr>
+                    <!-- BEGIN DYNAMIC BLOCK: row -->
+                    <tr> 
+                        <td rowspan="2" {warna}>{VNIK}</td>
+                        <td rowspan="2" {warna}>{VNAMA}</td>
+                        <td colspan="2" >Date</td>
+                        {TGL}{VCURSTAT}{VSETWORKSTAT}{DETAIL}</tr>
+                    <tr> 
+                        <td width="15%" >Active</td>
+                        <td width="15%" >{VTOT}</td>
+                    </tr>
+                    <!-- END DYNAMIC BLOCK: row -->
+                </table>
+                {PREVNEXT} 
+                 
+                    <input type="button" name="Button" value="Save" onClick="" disabled {DISABLED_SV}>
+                     
+            </form>
+            
+        </td>
+  </tr>
+</table>
+
+
+<!-- end workstat.html -->

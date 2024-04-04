@@ -1,0 +1,71 @@
+<!-- START: item_pr_bayangan.html -->
+
+<script type="text/javascript">
+	function pilih (kode_brg, nama_barang, kode_satuan, satuan, kode_sat, hiji, tru, baru, hrg_bli, kode_spbgk, kel_brg)
+	{
+		window.opener.document.getElementById('kd_brg').value = kode_brg;
+		window.opener.document.getElementById('kate_brg').value = kel_brg;
+		window.opener.document.getElementById('nm_brg').value = nama_barang;
+		window.opener.document.getElementById('hrg_bli').value = hrg_bli;
+		window.opener.document.getElementById('is_bayangan').value = 't';
+		window.opener.document.getElementById('harga_bayangan').value = hrg_bli;
+		window.opener.document.getElementById('kode_spbgk').value = kode_spbgk;
+		window.opener.hrgStandar();
+		window.opener.addItem(satuan, kode_sat, hiji, tru, baru);
+		window.close();
+	}	
+</script>
+
+<div class="general-container">
+	<form name="frm" id="frm" method="POST" action="?mod=item_pr_bayangan" class="forms">
+		<input type="hidden" name="is_log" id="is_log" value="{is_log}" />
+
+		<header>{{ITEM PR BAYANGAN}}</header>
+
+		<div class="padding-10 form-bg">
+            <fieldset class="hlf">
+                <div>
+                    <label>{{Kode Barang}}</label>
+                    <input type="text" name="kode_brg" id="kode_brg" value="{kode_brg}" />
+                </div>
+            </fieldset>
+
+            <fieldset class="hlf">
+                <div>
+                    <label>{{Nama Barang}}</label>
+                    <input type="text" name="nama_barang" id="nama_barang" value="{nama_barang}" />
+                </div>
+            </fieldset>
+        </div>
+
+		<footer>
+			<input class="btn btn-primary" type="submit" name="btn_cari" id="btn_cari" value="{{Search}}" />
+			<input class="btn btn-default" type="button" name="btn_close" id="btn_close" value="{{Close}}" />
+		</footer>
+	</form>
+
+	<table width="100%" class="typ1 strp">
+		<thead>
+			<tr>
+				<th>{{Kode Barang}}</th>
+				<th>{{Nama Barang}}</th>
+				<th>{{Kode Satuan}}</th>
+				<th>{{Action}}</th>
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr>
+				<td align="center">{VKODEBRG}</td>
+				<td>{VNAMABRG}</td>
+				<td align="center">{VKODESAT}</td>
+				<td align="center">
+					<input class="btn btn-default" type="button" name="{VKODEBRG}" value="{{PILIH}}" onclick="pilih('{VKODEBRG}', '{VNAMABRG}', '{VKODESAT}', '{VSAT}', '{KODESAT}', '1', 't', 'newadd', '{VHARGA}', '{VSPBGK}', '{VKEL_BRG}')" />
+				</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: row --> 
+		</tbody>
+	</table>
+</div>
+
+<!-- END: item_pr_bayangan.html -->

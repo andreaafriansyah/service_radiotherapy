@@ -1,0 +1,169 @@
+<!-- start farmasi_setup_embalase -->
+<div class="general-container">
+
+	<table width="100%" class="typ1 strp">
+		<div class="header">{TITLE}</div>
+		<thead class="multi-header">
+		<tr>
+	    	<th rowspan="2">{Jenis}</th>
+	    	<th rowspan="2">{TIPE}</th>
+	    	<th rowspan="2">{TipeRawat}</th>
+	    	<th colspan="2">{Rentang Jumlah}</th>
+	    	<th rowspan="2" width="10%">{Per Jumlah Item}</th>
+	    	<th rowspan="2">{Tarif}</th>
+	    	<th rowspan="2">{Default}</th>
+	    	<th rowspan="2"> Fungsi</th>
+	    </tr>
+		<tr>
+		  <th>{Dari}</th>
+		  <th>{Sampai}</th>
+	    </tr>
+	    </thead>
+	    <tbody>
+	    <!-- BEGIN DYNAMIC BLOCK: row -->
+		<tr>
+	    	<td>{VJenis}</td>
+	    	<td>{VTipe}</td>
+	    	<td>{VTipeRawat}</td>
+	    	<td align="center">{VDari}</td>
+	    	<td align="center">{VSampai}</td>
+	    	<td align="center">{VJml_Item}</td>
+	    	<td align="right">{VTarif}</td>
+	   	  <td align="center">{VDefault}</td>
+	    	<td align="center">
+	        	<img width="16" align="absmiddle" onclick="window.location.replace('?mod=farmasi_setup_embalase&id_tuslah={VIDTUSLAH}&{SID}');" title="Edit Data" style="cursor:pointer;" src="images/icon/note.gif">
+	        <img width="16" align="absmiddle" onclick="if(confirm('Apakah anda yakin ?'))window.location.replace('?mod=farmasi_setup_embalase_act&act=delete&id_tuslah={VIDTUSLAH}&{SID}');" title="Hapus Data" style="cursor:pointer;" src="images/icon/cancel_admission.gif">
+	        </td>
+	    </tr>
+		<!-- END DYNAMIC BLOCK: row -->
+		</tbody>    
+	</table>
+
+<script>
+
+function checkform()
+{
+	if(document.getElementById('rentang').checked == true)
+	{
+		if (!checkBlank(MWJ_findObj('dari'))) return false;
+		if (!checkBlank(MWJ_findObj('sampai'))) return false;
+	}
+	
+	if (!checkBlank(MWJ_findObj('tarif'))) return false;
+		
+	return true;
+}
+
+function disp_tipe_racikan(disp)
+{
+	if(disp == 1)
+		document.getElementById('disptipe_racikan').style.display = 'none';
+	else
+		document.getElementById('disptipe_racikan').style.display = '';
+}
+
+function cara_hitung(cara)
+{
+	if(cara=='per_jml_item')
+	{
+		document.getElementById('dispdari').style.display = 'none';
+		document.getElementById('dispsampai').style.display = '';
+	}
+	else if(cara=='persatuan')
+	{
+		document.getElementById('dispdari').style.display = 'none';
+		document.getElementById('dispsampai').style.display = 'none';
+	}
+	else
+	{
+		document.getElementById('dispdari').style.display = '';
+		document.getElementById('dispsampai').style.display = 'none';
+	}
+}
+
+$(document).ready(function(){
+	if ( '{CHKROUND}' != '' ) {
+		$('#per_jml_item').trigger('click');
+	}
+});
+
+</script>
+
+	<form action="?mod=farmasi_setup_embalase_act&act={VACT}&id_tuslah={IDTUSLAH}&{SID}" method="post" onsubmit="return checkform();" class="forms">
+		<header>{TAMBAH/EDIT}</header>
+		<div class="padding-10 form-bg">
+
+			<fieldset class="sxt">
+				<div>
+					<label>{Jenis}</label>
+					{CMBJENIS}
+				</div>
+			</fieldset>
+			<fieldset class="sxt" id='disptipe_racikan' {DISPTIPERACIKAN}>
+				<div>
+					<label>{Tipe Racikan}</label>
+					{CMBTIPERACIKAN}
+				</div>
+			</fieldset>
+			<fieldset class="sxt">
+				<div>
+					<label>{TipeRawat}</label>
+					{CMBTIPERAWAT}
+				</div>
+			</fieldset>
+			<fieldset class="thd">
+				<div>
+					<label>{Perhitungan Tuslah}</label>
+					<span>
+						<input type="radio" name="carahitung" id="persatuan" value="persatuan" onclick="cara_hitung(this.value);" {CHKPERSATUAN} />{per-satuan}
+						<input type="radio" name="carahitung" id="rentang" value="rentang" onclick="cara_hitung(this.value);" {CHKRENTANG} />{Rentang Jumlah}
+						<input type="radio" name="carahitung" id="per_jml_item" value="per_jml_item" onclick="cara_hitung(this.value);" {CHKROUND} />{Per Jumlah Item}
+					</span>
+				</div>
+			</fieldset>
+			<fieldset class="thd" id='dispdari' {DISPDARI}>
+				<div>
+					<label class="float-fix">{Rentang}</label>
+					<span>
+						<span class="float prepend text">{Dari}</span>
+						<input class="float" style="width: 35%;" type="text" name="dari" id="dari" value="{VEDARI}" size="5" /> 
+						<span class="float prepend text">{Sampai}</span>
+						<input class="float" style="width: 35%;" type="text" name="sampai" id="sampai" value="{VESAMPAI}" size="5" />
+					</span>
+				</div>
+			</fieldset>
+
+			<fieldset id='dispsampai' {DISPSAMPAI}>
+				<div>
+					<label>{Jumlah Item}</label>
+					<input type="text" name="jml_item" id="jml_item" value="{VJML_ITEM}" size="5" />
+					{CMBPEMBULATAN}
+				</div>
+			</fieldset>
+
+			<fieldset class="sxt">
+				<div>
+					<label>{Tarif}</label>
+					<input type="text" name="tarif" id="tarif" value="{VETARIF}" />
+					<span id="spn_kali_qty">
+						<input type="checkbox" name="chk_kali_qty" id="chk_kali_qty" value="t" {CHK_KALI_QTY}>
+						mengikuti jumlah item
+					</span>
+				</div>
+			</fieldset>
+			<fieldset class="sxt">
+				<div>
+					<label>Default</label>
+					<span>
+						<input type="checkbox" name="is_default" id="is_default" value="t" {CHKDEFAULT} /> {YA}
+					</span>
+				</div>
+			</fieldset>
+		</div>
+		<footer>
+			<input class="btn btn-primary" type="submit" name="simpan" value="{Simpan}" />
+		</footer>
+	</form>
+
+</div>
+<!-- end farmasi_setup_embalase -->

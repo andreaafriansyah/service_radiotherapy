@@ -1,0 +1,87 @@
+<!-- start report_fixed_asset_xls -->
+<h1>{FIXED_ASSET_REPORT}</h1>
+<br \>
+<br \>
+<table width="100%"  align="center">
+  <tr>
+    <th width="3%" align="center" >{NO}</th>
+    <th width="20%" align="center" >{ASSET_NO}</th>
+    <th width="15%" align="center" >{OR_CODE}</th>
+    <th width="10%" align="center" >{OR_AC_DATE}</th>
+	<th width="10%" align="center" >{AC_DATE}</th>
+    <th width="5%" align="center" >{ASSET_NAME}</th>
+	<th width="10%" align="center" >{Tipe_Fixed_Asset}</th>
+	<th width="15%" align="center" >{AGE}</th>
+    <th width="10%" align="center" >{DPR_COUNT}</th>
+    <th width="10%" align="center" >{PUR_VAL}</th>
+    <th width="11%" align="center" >{ACC_DEP}</th>
+    <th width="11%" align="center" >{DEP_YEAR}</th>
+	<th width="11%" align="center" >{DEP_MOUNT}</th>
+	<th width="11%" align="center" >{BOOK_VAL}</th>
+    <th align="center" >Accumulasi Ledger</th>
+    <th align="center" >Selisih Ledger</th>
+    <th align="center" >Alasan Revaluate</th>
+    <th align="center" >Sudah Revaluate</th>
+	<th width="11%" align="center" >{COA_ASSET}</th>
+	<th width="11%" align="center" >{COA_ACCU}</th>
+	<th width="11%" align="center" >{COA_DEPRE}</th>
+	<th width="11%" align="center" >{LOCATION}</th>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+	<th width="3%" align="center" >{VNO}</th>
+    <th width="20%" align="center" >{VASSET_NO}</th>
+    <th width="15%" align="center" >{VOR_CODE}</th>
+    <th width="10%" align="center" >{VOR_AC_DATE}</th>
+	<th width="10%" align="center" >{VAC_DATE}</th>
+    <th width="5%" align="center" >{VASSET_NAME}</th>
+	<td width="10%" align="center" >{VTipe_Fixed_Asset}</td>
+	<th width="15%" align="center" >{VAGE}</th>
+    <th width="10%" align="center" >{VDPR_COUNT}</th>
+    <th width="10%" align="center" >{VPUR_VAL}</th>
+    <th width="11%" align="center" >{VACC_DEP}</th>
+    <th width="11%" align="center" >{VDEP_YEAR}</th>
+	<th width="11%" align="center" >{VDEP_MOUNT}</th>
+	<th width="11%" align="center" >{VBOOK_VAL}</th>
+    <th width="11%" align="center" >{VGL_ACCUM}</th>
+    <th width="11%" align="center" >{VGL_ACCUM_SELISIH}</th>
+    <td align="center" >{VREASON}</td>
+    <td align="center" >{VREVALUATE}</td>
+	<th width="11%" align="center" >{VCOA_ASSET}</th>
+	<th width="11%" align="center" >{VCOA_ACCU}</th>
+	<th width="11%" align="center" >{VCOA_DEPRE}</th>
+	<th width="11%" align="center" >{VLOCATION}</th>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  <tr style="display:{ASKATNO}">
+		<td colspan="8" align="right"> {TOTAL}<td>
+		<td bgcolor=blue>{VTOT1}</td>
+		<td>{VTOT2}</td>
+		<td>{VTOT3}</td>
+		<td>{VTOT4}</td>
+		<td>{VTOT5}</td>
+		<td>&nbsp;  </td>
+        <td>&nbsp;  </td>
+        <td>&nbsp;  </td>
+		<td>&nbsp;  </td>
+		<td>&nbsp;  </td>
+		<td>&nbsp;  </td>
+    <td>&nbsp;  </td>
+  </tr>
+  <tr style="display:{ASKATNO}">
+                <td colspan="9" align="right" class="label"> <strong><i>Total All Page</i></strong></td>
+                <td class="label"><strong><i>{VTOTALL1}</i></strong></td>
+                <td class="label"><strong><i>{VTOTALL2}</i></strong></td>
+                <td class="label"><strong><i>{VTOTALL3}</i></strong></td>
+                <td class="label"><strong><i>{VTOTALL4}</i></strong></td>
+                <td class="label"><strong><i>{VTOTALL5}</i></strong></td>
+                <td class="label">&nbsp;  </td>
+                <td class="label">&nbsp;  </td>
+                <td class="label">&nbsp;  </td>
+                <td class="label">&nbsp;  </td>
+                <td class="label">&nbsp;  </td>
+                <td class="label">&nbsp;  </td>
+  </tr>
+</table>
+<br><br>
+<!-- end report_fixed_asset_xls -->

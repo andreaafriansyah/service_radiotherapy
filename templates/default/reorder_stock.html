@@ -1,0 +1,44 @@
+<!-- start reorder_stock -->
+<h1>{TITLE}</h1>
+<div class="listing">
+<input type="button" name="print" value="Print All" onclick="window.open('print.php?mod=print_reorder_stok&print=yes','Window1','menubar=no,scrollbars=yes,,toolbar=no');" {HIDE} />
+<input type="button" name="print" value="Export To Excell" onclick="location.replace('?mod=pharmacy_depot&cmd=reorder_stock&xls=yes');" {HIDE} />
+<table width="100%">
+    <thead>
+    <tr>
+        <th>{KODE ITEM}</th>
+        <th>{NAMA ITEM}</th>
+        <th>{SATUAN}</th>
+        <th>MIN STOCK</th>
+        <th>{PEMAKAIAN}</th>
+        <th>{SISA STOCK}</th>
+        <th>MAX STOCK</th>
+        <th>{REORDER LEVEL}</th>
+        <th>WACC</th>
+        <th>NOMINAL</th>
+        <th>SUPPLIER</th>
+    </tr>
+    </thead>
+    <tbody>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr>
+        <td>{VKODE}</td>
+        <td>{VNAMA_BRG}</td>
+        <td>{VSATUAN}</td>
+        <td align="right">{VMIN_STOCK}</td>
+        <td align="right">{VPEMAKAIAN}</td>
+        <td align="right">{VSISA}</td>
+        <td align="right">{VMAX_STOCK}</td>
+        <td align="right">{VREORDER}</td>
+        <td align="right">{VWACC}</td>
+        <td align="right">{VNOMINAL}</td>
+        <td>{VSUPP}</td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+    </tbody>
+    <tfoot>
+    <tr><td colspan="11">{PREVNEXT}</td></tr>
+    </tfoot>
+</table>
+</div>
+<!-- end reorder_stock -->

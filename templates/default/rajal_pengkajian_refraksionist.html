@@ -1,0 +1,258 @@
+<!-- START rajal_pengkajian_refraksionist.html -->
+<script type="text/javascript" src="assets/scripts/tabs.js" language="javascript"></script>
+<script type="text/javascript" src="assets/scripts/ui.layout.js"></script>
+
+<script type="text/javascript" language="javascript">
+$(document).ready(function() {
+
+	var mode = '{VMODE}';
+	
+	if(mode!='add'){
+	
+		$(":input").each(function(){
+			var alt = $(this);
+			if(alt.attr("type")!= "button")
+				alt.attr("disabled","true");
+			if(alt.attr("type")=="button" && alt.attr("value")=="Simpan")	
+				alt.attr("disabled","true");
+		});
+		// $("#btn_submit").hide();
+	
+	}else{
+      $("#edit").hide();
+  }
+	
+	
+
+});
+</script>
+<style>
+  .tits { background: #99BBE8; color: #353B76; }
+  td table thead { border: 2px solid #99BBE8!important; }
+  td table tbody { border: 2px solid #99BBE8!important; }
+  input[type=text] { text-align: center; width: 100%; }
+</style>
+<h1>Refraksionis</h1>
+<form name="frm_soap" method="post" action="?mod=rajal_optik&cmd=act_rajal_refraksionist&page=refraksionist&pid={VPID}&regpid={VREGPID}&{SID}" id="frm" class="frm">
+<input type="hidden" name="regpid" value="{VREGPID}">
+<input name="save_soap" type="hidden" id="save_soap" value="" />
+<input type="hidden" value="{vtambah}" name="tambah">
+<input type="hidden" value="{vodrid}" name="odrid">
+
+<table width="100%">
+  <tr>
+    <td class="group tits">HASIL AUTOREFRAKTOMETER</td>
+  </tr>
+  <tr>
+    <td width="100%" style="padding: 1px">
+      
+      <table width="100%" style="margin-bottom: 0;">
+        <thead>
+           <tr>
+              <th width="15%" rowspan="2">&nbsp;</th>
+              <th width="14.16%" align="center" rowspan="2">Spher</th>
+              <th width="14.16%" align="center" rowspan="2">Cyl</th>
+              <th width="14.16%" align="center" rowspan="2">Axis</th>
+              <th align="center" colspan="2">Keratometri</th>
+              <th width="14.16%" align="center" rowspan="2">NCT</th>
+           </tr>
+           <tr>
+              <th width="14.16%">K1</th>
+              <th width="14.16%">K2</th>
+           </tr>
+        </thead>
+        <tbody>
+           <tr>
+               <td class="label" align="center">Mata Kanan / OD</td>
+               <td align="center">
+                 <input type="text" name="od_ar_spher" id="od_ar_spher"  value="{vod_ar_spher}" placeholder="0.00"/>
+               </td>
+               <td align="center">
+                 <input type="text" name="od_ar_cyl" id="od_ar_cyl"  value="{vod_ar_cyl}" placeholder="0.00"/>
+               </td>
+               <td align="center">
+                 <input type="text" name="od_ar_axis" id="od_ar_axis"  value="{vod_ar_axis}" placeholder="000"/>
+               </td>
+               <td><input type="text" name="od_k1" id="od_k1"  value="{vod_k1}" placeholder="" /></td>
+               <td><input type="text" name="od_k2" id="od_k2"  value="{vod_k2}" placeholder="" /></td>
+               <td><input type="text" name="od_nct" id="od_nct"  value="{vod_nct}" placeholder="" /></td>
+         </tr>
+           <tr>
+               <td class="label" align="center">Mata Kiri / OS</td>
+               <td align="center">
+                 <input type="text" name="os_ar_spher" id="os_ar_spher"  value="{vos_ar_spher}" placeholder="0.00"/>
+               </td>
+               <td align="center">
+                 <input type="text" name="os_ar_cyl" id="os_ar_cyl"  value="{vos_ar_cyl}" placeholder="0.00"/>
+               </td>
+               <td align="center">
+                 <input type="text" name="os_ar_axis" id="os_ar_axis"  value="{vos_ar_axis}" placeholder="000"/>
+               </td>
+               <td><input type="text" name="os_k1" id="os_k1"  value="{vos_k1}" placeholder="" /></td>
+               <td><input type="text" name="os_k2" id="os_k2"  value="{vos_k2}" placeholder="" /></td>
+               <td><input type="text" name="os_nct" id="os_nct"  value="{vos_nct}" placeholder="" /></td>
+           </tr>
+        </tbody>
+      </table>
+
+    </td>
+  </tr>
+  <tr>
+    <td class="group tits">KACAMATA LAMA</td>
+  </tr>
+  <tr>
+    <td style="padding: 1px">
+
+      <table width="100%" style="margin-bottom: 0;">
+         <thead>
+         <tr>
+            <th width="15%" class="label">&nbsp;</th>
+            <th width="21.25%" class="label" align="center">Spher</th>
+            <th width="21.25%" class="label" align="center">Cyl</th>
+            <th width="21.25%" class="label" align="center">Axis</th>
+            <th width="21.25%" class="label" align="center">BCVA</th>
+         </tr>
+         </thead>
+         <tbody>
+         <tr>
+             <td class="label" align="center">Mata Kanan / OD</td>
+             <td align="center" class="label">
+               <input type="text" name="old_od_spher" placeholder="0.00"  value="{vold_od_spher}" />
+             </td>
+             <td align="center" class="label">
+               <input type="text" name="old_od_cyl" placeholder="0.00" value="{vold_od_cyl}" />
+             </td>
+             <td align="center" class="label">
+               <input type="text" name="old_od_axis" placeholder="000" value="{vold_od_axis}" />
+             </td>
+             <td align="center">
+               <input type="text" name="old_od_bcva" placeholder="000" value="{vold_od_bcva}" />
+             </td>
+       </tr>
+         <tr>
+             <td class="label" align="center">Mata Kiri / OS</td>
+             <td align="center" class="label">
+               <input type="text" name="old_os_spher" placeholder="0.00"  value="{vold_os_spher}" />
+             </td>
+             <td align="center" class="label">
+               <input type="text" name="old_os_cyl" placeholder="0.00" value="{vold_os_cyl}" />
+             </td>
+             <td align="center" class="label">
+               <input type="text" name="old_os_axis" placeholder="000" value="{vold_os_axis}" />
+             </td>
+             <td align="center">
+               <input type="text" name="old_os_bcva" placeholder="000" value="{vold_os_bcva}" />
+             </td>
+         </tr>
+        </tbody>
+    </table>
+
+    </td>
+  </tr>
+  <tr>
+    <td class="group tits">HASIL REFRAKSI</td>
+  </tr>
+  <tr>
+    <td style="padding: 1px">
+
+      <table width="100%" style="margin-bottom: 0;">
+         <thead>
+         <tr>
+            <th width="15%" class="label">&nbsp;</th>
+            <th width="12%" class="label" align="center">UCVA</th>
+            <th width="12%" class="label" align="center">Spher</th>
+            <th width="12%" class="label" align="center">Cyl</th>
+            <th width="12%" class="label" align="center">Axis</th>
+            <th width="12%" class="label" align="center">BCVA</th>
+            <th width="12%" align="center" rowspan="2">ADD </td>
+            <th width="12%" align="center" rowspan="2">PD </td>
+         </tr>
+         </thead>
+         <tbody>
+         <tr>
+             <td class="label" align="center">Mata Kanan / OD</td>
+             <td align="center">
+               <input type="text" size="5" name="od_dv_ucva" id="od_dv_ucva"  value="{vod_dv_ucva}" placeholder="" />
+             </td>
+             <td align="center" class="label">
+               <input type="text" size="5" name="od_dv_spher" id="od_dv_spher"  value="{vod_dv_spher}" placeholder="0.00" />
+             </td>
+             <td align="center" class="label">
+               <input type="text" size="5" name="od_dv_cyl" id="od_dv_cyl"  value="{vod_dv_cyl}" placeholder="0.00"/>
+             </td>
+             <td align="center" class="label">
+               <input type="text" size="5" name="od_dv_axis" id="od_dv_axis"  value="{vod_dv_axis}" placeholder="000"/>
+             </td>
+             <td align="center">
+               <input type="text" size="5" name="od_dv_bcva" id="od_dv_bcva"  value="{vod_dv_bcva}"/>
+             </td>
+             <td align="center"><input type="text" size="5" name="add" id="add" value="{vadd}" placeholder="00"/></td>
+             <td align="center"><input type="text" size="5" name="od_dv_pd" id="od_dv_pd" value="{vod_dv_pd}" placeholder="0.00"/></td>
+       </tr>
+         <tr>
+             <td class="label" align="center">Mata Kiri / OS</td>
+             <td align="center">
+               <input type="text" size="5" name="os_dv_ucva" id="os_dv_ucva"  value="{vos_dv_ucva}" placeholder="" />
+             </td>
+             <td align="center" class="label">
+               <input type="text" size="5" name="os_dv_spher" id="os_dv_spher"  value="{vos_dv_spher}" placeholder="0.00" />
+             </td>
+             <td align="center" class="label">
+               <input type="text" size="5" name="os_dv_cyl" id="os_dv_cyl"  value="{vos_dv_cyl}" placeholder="0.00"/>
+             </td>
+             <td align="center" class="label">
+               <input type="text" size="5" name="os_dv_axis" id="os_dv_axis"  value="{vos_dv_axis}" placeholder="000"/>
+             </td>
+             <td align="center">
+               <input type="text" size="5" name="os_dv_bcva" id="os_dv_bcva" value="{vos_dv_bcva}"  placeholder="" />
+             </td>
+             <td align="center"><input type="text" size="5" name="add_os" id="add_os" value="{vadd_os}" placeholder="00"/></td>
+             <td align="center"><input type="text" size="5" name="os_dv_pd" id="os_dv_pd" value="{vos_dv_pd}" placeholder="0.00"/></td>
+         </tr>
+        </tbody>
+    </table>
+
+    </td>
+  </tr>
+  <tr>
+    <td class="group tits">Catatan</td>
+  </tr>
+  <tr>
+    <td>
+
+      <textarea name="catatan" id="catatan" style="width: 100%;height: 100px;" class="soap">
+      {vcatatan}
+      </textarea>
+
+    </td>
+  </tr>
+</table> 
+
+  <input type="submit"  id="btn_submit" name="btn_submit" value="{Simpan}">
+  <input type="hidden" id="edit_form" name="edit_form" value="0" />
+  <input type="button" value="Edit" {DISP_BTN} id="edit" onclick="open_edit(); if(document.frm_soap.edit_form.value==1) { document.frm_soap.edit_form.value=0; $(this).val('Edit'); } else { document.frm_soap.edit_form.value=1; $(this).val('Batal Edit'); }">
+
+</form>
+<script type="text/javascript">
+  function open_edit()
+    {
+        var edit = $('#edit_form').val();
+        if(edit == 1)
+        {
+            $(":input").each(function(){
+                var alt = $(this);
+                if(alt.attr("type")!= "button")
+                    alt.attr("disabled","true");
+            }); 
+        }
+        else
+        {
+            $(":input").each(function(){
+                var alt = $(this);
+                if(alt.attr("type")!= "button")
+                    alt.removeAttr("disabled");
+            });
+        }
+    }
+</script>
+<!-- END rajal_pengkajian_refraksionist.html>>>>>>>>

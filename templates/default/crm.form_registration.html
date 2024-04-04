@@ -1,0 +1,56 @@
+<!-- start crm.form_registration.html -->
+<!-- modify by icep 14-05-12 -->
+<script language="JavaScript">
+function chkform_addform(frm)
+{
+	if (!checkBlank(frm.name)) return false;
+	return true;
+}
+</script>
+<h1>{TITLE}</h1>
+<form name="frm" method="post" onSubmit="return chkform_addform(this)" action="?mod=crm&cmd=event_registration_add&SID={SID}" style="width: 800px; margin: 0 auto 10px auto;" >
+<table width="100%">
+    <tr>
+        <td class="label" width="20%">{NAME}</td>
+        <td width="80%">
+        <input type="text" name="name" id="name" size="50" /> 
+		<!--a href="#" onClick="NewWindow('?mod=popup_patient&mod=popup_patient','popup',700,400,'yes')" />
+		<img src="images/find.gif"  alt="Search Users">
+		</a-->
+		<input type="button" name="lookup" value="Lookup patient's database" onclick="NewWindow('?mod=popup_patient&mod=popup_patient','popup',700,400,'yes')" />
+        </td>
+    </tr>
+    <tr>
+        <td class="label">{GENDER}</td>
+        <td>
+        <select name="gender" id="gender">
+		<!-- option value=""></option !-->
+		<option value="m">Male</option>
+		<option value="f">Female</option>
+		</select>
+        </td>
+    </tr>
+    <tr>
+        <td class="label">{ADDRESS}</td>
+        <td><input type="text" name="addr" id="addr" size="50" /></td>
+    </tr>
+    <tr>
+        <td class="label">{PHONE}</td>
+        <td><input type="text" name="phone" id="phone" size="50" /></td>
+    </tr>
+    <tr>
+        <td class="label">{MOBILE}</td>
+        <td><input type="text" name="mobile" id="mobile" size="50" /></td>
+    </tr>
+    <tr>
+        <td class="label">{REMARK}</td>
+        <td><textarea name="remarks" id="remarks" rows="10" cols="70" size="50"></textarea></td>
+    </tr>
+</table>
+<input type="hidden" name="eid" value="{EID}" id="eid" /><input type="hidden" name="mrn" id="mrn" />
+<input type="button" value="{CANCEL}" onclick="window.location.replace('?mod=event_detail&cmd=even_detail&eid={EID}&sid={SID}')" />
+&nbsp;&nbsp;&nbsp;<input type="submit" value="{SUBMIT}" />
+</form>
+<div style="clear: both;"></div>
+
+<!-- end crm.form_registration.html --> 

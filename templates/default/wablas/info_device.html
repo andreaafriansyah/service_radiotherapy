@@ -1,0 +1,37 @@
+<!-- START: info_device.html -->
+
+<div class='general-container'>
+	<div class="header">{{Info Device}}</div>
+
+	<table width='100%' class="typ1 strp">
+		<thead>
+			<tr>
+				<th rowspan="2">{{No}}</th>
+				<th rowspan="2">{{User Id}}</th>
+				<th rowspan="2">{{Project Id}}</th>
+				<th rowspan="2">{{Sender}}</th>
+				<th colspan="3">{{Info WhatsApp}}</th>
+			</tr>
+			<tr>
+				<th>{{Quota}}</th>
+				<th>{{Expired}}</th>
+				<th>{{Status}}</th>
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr>
+				<td align='center'>{VNO}</td>
+				<td align='center'>{VUSER_ID}</td>
+				<td align='center'>{VPROJECT_ID}</td>
+				<td align='center'>{VSENDER}</td>
+				<td align='center'>{VQUOTAWA}</td>
+				<td align='center'>{VEXPIREDWA}</td>
+				<td align='center'>{VSTATUSWA}</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+	</table>
+</div>
+
+<!-- END: info_device.html -->

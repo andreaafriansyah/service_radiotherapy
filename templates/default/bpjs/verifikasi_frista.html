@@ -1,0 +1,130 @@
+<style>
+    .box {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        height: 100vh;
+    }
+    table {
+        padding: 20px 10px;
+        min-width: 350px;
+        border: none;
+    }
+    td {
+        align-items: center;
+        padding: 8px;
+    }
+    input[type="text"] {
+        width: 50px;
+    }
+</style>
+<div class="general-container box">
+    <form id="">
+    <table>
+        <tr>
+            <td align="center">
+                <div id="webcam"></div>
+            </td>
+        </tr>
+        <tr>
+            <td align="center">
+                <input type="text" name="nik" id="nik" placeholder="Input Nomor NIK">
+                <input type="hidden" name="file" id="file">
+            </td>
+        </tr>
+        <tr>
+            <td align="center">
+                <input type="submit" class="btn btn-primary" value="Verifikasi Wajah" id="verifikasi">
+            </td>
+        </tr>
+    </table>
+    </form>
+</div>
+<script src="assets/webcam.js"></script>
+<script src="assets/scripts/frista.js"></script>
+<script type="text/javascript" language="JavaScript">
+    $(() => {
+        const $buttonVerifikasi = $('#verifikasi');
+        const $inputFile = $('#file');
+        const $inputNik = $('#nik');
+
+        showCamera();
+
+        let frista = new FristaBPJS();
+        frista.init({
+            username: '1002R004',
+            password: 'fWF-iysY_ofFSQ'
+        });
+
+        $buttonVerifikasi.click(async (event) => {
+            event.preventDefault();
+            
+            let image = take_snapshot();
+            let nik = $inputNik.val();
+
+            let result = await frista.uploadMatchWajah({
+                file: image,
+                nik: nik
+            });
+
+            let resultMessage = result.message;
+
+            if (result.responseData !== undefined) {
+                resultMessage = result.responseData.message;
+            }
+
+            if (result.responseData !== undefined && (!result.responseData.status && (result.responseData.message.toLowerCase()).match(/wajah tidak/))) {
+                resultMessage = `${resultMessage}\n
+                - Pastikan Jarak foto tidak lebih dari 1 Meter\n
+                - Masker dan Penutup Wajah harap dibuka saat foto\n
+                - Pencahayaan yang baik dan foto tidak Blur`;
+            }
+
+            alert(resultMessage);
+
+            if (!result.success) {
+                return false;
+            }
+
+            window.opener.verified(result);
+
+            let res = await updateStatusVerifikasi(result);
+            $('body').append(res);
+            
+            return close();
+        });
+        
+        function take_snapshot() {
+            let image;
+            Webcam.snap((data_uri) => {
+                image = data_uri;
+            });
+
+            return image;
+        }
+
+        function showCamera()
+        {
+            Webcam.set({
+                width: 320,
+                height: 240,
+                image_format: 'jpeg',
+                force_flash: false,
+                jpeg_quality: 90
+            });
+            Webcam.attach('#webcam');
+        }
+
+        async function updateStatusVerifikasi(frista)
+        {
+            return $.ajax({
+                type: 'POST',
+                url: '?mod=verifikasi_bpjs&cmd=store_verifikasi_frista',
+                data: {
+                    pid: '{PID}',
+                    nik_frista: frista.responseData.data.id
+                }
+            });
+        }
+    });
+</script>

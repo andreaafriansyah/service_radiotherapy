@@ -1,0 +1,40 @@
+ <!-- start poly_harga_khusus.html -->
+<table width="100%"    >
+  <tr>
+    <td >{TITLE}</td>
+  </tr>
+	<tr>
+		<td>&nbsp;</td>
+	</tr>
+	<tr>
+		<td>{Nama_Tindakan} : {NM_TDK}</td>
+	</tr>
+</table>
+<br>
+<table width="100%"    >
+  <tr> 
+    <td align="center" width="200" >{NAMA_CLASS}</td>
+    <td align="center" width="200" >{HARGA}</td>
+    <td align="center" width="200" >{HARGA_P}</td>
+    <td align="center" >&nbsp;</td>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr> 
+    <td align="center">{VNAMA_CLASS}</td>
+    <td align="center">{VHARGA}</td>
+    <td align="center">{VHARGA_P}</td>
+    <td align="center">
+		<div id="buttlink">
+			<div class="buttlink_in">
+			{VDELETE}</div>
+		</div>
+	</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+</table> <BR>
+  <form name="addform" method="post" action="?mod=poly_harga_khusus_add&ptiid={VPTIID}&action={VACTION}&{SID}">
+ &nbsp;&nbsp;{ADD_BUTTON}&nbsp;&nbsp;<input type="button"  name="cancel" value="{Tutup} Window" onClick="window.close();" >
+ &nbsp;&nbsp;
+</form>
+
+<!-- end poly_harga_khusus.html -->

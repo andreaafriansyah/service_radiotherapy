@@ -1,0 +1,49 @@
+ <!-- start batal_verifikasi_pasien_baru.html -->
+<link href="images/print.css" rel="stylesheet" type="text/css">
+
+<div class="general-container">
+  <form name="login_pass" method="post" action="?mod=verifikasi_pasien_baru_nh&cmd=batal_verifikasi_pasien_act&peid={VPEID}&{SID}">
+    <header>{TITLE}</header>
+    <div class="padding-10 form-bg">
+     <table width="100%" class="typ1 strp">
+                <thead>
+                        <tr>
+                                <th width="100%" style="text-align: center;">Alasan di hapus</th>
+                        </tr>
+                </thead>
+                <tbody>
+                        <!-- BEGIN DYNAMIC BLOCK: row -->
+                        <tr>
+                                <td align="left">
+                                  
+                                  <input type="radio" name="alasan_tidak_diverifikasi" value="1"> Data tidak sesuai dengan ktp <br>
+          <input type="radio" name="alasan_tidak_diverifikasi" value="2"> Foto KTP tidak ada <br>
+          <input type="radio" name="alasan_tidak_diverifikasi" value="3"> Foto KTP tidak jelas <br>
+          <input type="radio" name="alasan_tidak_diverifikasi" value="4"> Foto diri beserta KTP tidak ada <br>
+          <input type="radio" name="alasan_tidak_diverifikasi" value="5"> Foto diri beserta ktp tidak jelas <br>
+          <input type="radio" name="alasan_tidak_diverifikasi" value="6"> Data tidak lengkap
+
+                                </td>
+                                
+                        </tr>
+                        <!-- END DYNAMIC BLOCK: row -->
+                </tbody>
+            <tfoot>
+                <tr>
+                        <td colspan="10" style="text-align: right;"> <input type="submit" class="btn btn-primary font-xs"  name="add" value="{SUBMIT}">
+  <input type="button" name="cancel" class="btn font-xs" value="Tutup" onclick="window.close();"></td>
+                </tr>
+            </tfoot>
+        </table>
+         
+    </div>
+    <footer>
+     
+    </footer>
+  </form>
+</div>
+
+
+ 
+</form>
+<!-- end batal_verifikasi_pasien_baru.html -->

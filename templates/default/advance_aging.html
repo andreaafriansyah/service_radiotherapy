@@ -1,0 +1,119 @@
+<!-- START: advance_aging.html -->
+
+<script type="text/javascript">
+	function just_reload ()
+	{
+		frm.action = frm.action + '&reload=t';
+		frm.submit();
+	}
+</script>
+<div class="general-container">
+<form name="frm" id="frm" method="POST" action="?mod=advanced&cmd=advance_aging" class="forms">
+	<header>
+		<div class="search-toggle"></div>
+
+		{{Aging Advance}}
+		<span>As Per {PERTGL}</span>
+	</header>
+
+	<div class="form-bg padding-10">
+        <fieldset class="thd">
+            <div>
+                <label class="float-fix">{{Periode}}</label>
+                <input class="float" style="width: 32%; text-align: center;" type="text" name="sdate" id="sdate" value="{sdate}" readonly="" />
+                <span class="float append fas fa-calendar-alt" onclick="return showCalendar('sdate', 'dd-mm-y')"></span>
+            </div>
+        </fieldset>
+
+        <fieldset class="thd">
+            <div>
+                <label>{{Pengaju}}</label>
+                {pengaju}
+            </div>
+        </fieldset>
+
+        <fieldset class="thd">
+            <div>
+                <label>{{Departemen}}</label>
+                {dept}
+            </div>
+        </fieldset>
+
+        <fieldset class="thd" style="display: none;">
+            <div>
+                <label>{{Tampilkan Hanya Outstanding}}</label>
+                <span><input type="checkbox" name='os' value='checked' {OS} /></span>
+            </div>
+        </fieldset>
+    </div>
+
+    <footer>
+    	<input class="btn btn-primary" type="submit" name="submit" value="Cari" />
+    	<input class="btn btn-default" type="button" name="xls" value="{{Simpan Ke Excel}}" onclick="window.location.href = 'print_no_style.php?mod=advanced_noheader&xls=t&print_plain=y&cmd=advance_aging&sdate='+frm.sdate.value+'&pengaju='+frm.pengaju.value+'&dept='+frm.dept.value+'&{SID}'" />
+    </footer>
+</form>
+
+<table width="100%" class="typ1 strp">
+	<thead>
+		<tr>
+			<th width="1%" rowspan="2">NO</th>
+			<th rowspan="2">{{NAMA PENGAJU}}</th>
+			<th rowspan="2">{{KETERANGAN PENGAJUAN}}</th>
+			<th rowspan="2">{{DEPARTEMEN}}</th>
+			<th rowspan="2">{{KODE PENCAIRAN}}</th>
+			<th width="1%" rowspan="2">{{TGL PENCAIRAN}}</th>
+			<th rowspan="2">{{JUMLAH UANG}}</th>
+			<th colspan="5">{{UMUR PEMBAYARAN}}</th>
+	 	</tr>
+		<tr>
+			<th>&lt;=0</th>
+			<th>0-15</th>
+			<th>16-30</th>
+			<th>31-60</th>
+			<th>&gt;60</th>
+		</tr>
+	</thead>
+	<tbody>
+		<!-- BEGIN DYNAMIC BLOCK: row -->
+		<!-- BEGIN DYNAMIC BLOCK: row_d -->
+		<tr>
+			<td>{no}</td>
+			<td nowrap="nowrap">{vpengaju}</td>
+		    <td nowrap="nowrap">{vketaju}</td>
+		    <td nowrap="nowrap">{vdept}</td>
+			<td nowrap="nowrap">{penc_code}</td>
+			<td nowrap>{penc_date}</td>
+			<td nowrap>{myamount}</td>
+			<td align="right" valign="middle" nowrap>{up0}</td>
+			<td nowrap>{up1}</td>
+			<td nowrap>{up2}</td>
+			<td nowrap>{up3}</td>
+			<td nowrap>{up4}</td>
+		</tr>
+		<!-- END DYNAMIC BLOCK: row_d -->
+
+		<tr>
+			<td colspan="6">Total &nbsp;{vpengaju}</td>
+			<td nowrap>{jml_myamount}</td>
+			<td align="right" valign="middle" nowrap>{jml_up0}</td>
+			<td nowrap>{jml_up1}</td>
+			<td nowrap>{jml_up2}</td>
+			<td nowrap>{jml_up3}</td>
+			<td nowrap>{jml_up4}</td>
+		</tr>
+		<!-- END DYNAMIC BLOCK: row -->
+	</tbody>
+	<tfoot>
+		<tr>
+			<td colspan="6">{{TOTAL}}</td>
+			<td nowrap>{ttl_myamount}</td>
+			<td align="right" valign="middle" nowrap>{ttl_up0}</td>
+			<td nowrap>{ttl_up1}</td>
+			<td nowrap>{ttl_up2}</td>
+			<td nowrap>{ttl_up3}</td>
+			<td nowrap>{ttl_up4}</td>
+		</tr>
+    </tfoot>
+</table>
+</div>
+<!-- END: advance_aging.html -->

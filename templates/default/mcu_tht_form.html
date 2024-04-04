@@ -1,0 +1,136 @@
+<!--start mcu_tht_form.html-->
+<script language="JavaScript">
+function status()
+{
+	 if ((!frm.finish[0].checked) && (!frm.finish[1].checked))
+  	{
+    	msgFilterErr('Harap memilih status pemeriksaan.',frm.finish[0]);
+    	return false;
+  	}
+	return true;
+}
+</script>
+<div class="general-container">
+  <form class="forms" action="?{SID}" method="post" enctype="multipart/form-data" name="frm" onSubmit="return status();">
+    <input name="mod" type="hidden" value="mcu">
+    <input name="cmd" type="hidden" value="act_mcu_patient">
+    <input name="jenis" type="hidden" value="{VJNS}">
+    <input name="mpaid" type="hidden" value="{VMPAID}">
+    <input name="mpdid" type="hidden" value="{VMPDID}">
+    <header>{{Pemeriksaan THT}}</header>
+    <div class="padding-10 form-bg">
+      <fieldset class="hlf">
+        <div>
+          <label>{{Telinga}}</label>
+          <textarea name="col[0]" cols="70" rows="5" id="col[0]" class="textmcu">{VCOL[0]}</textarea>
+        </div>
+      </fieldset>
+      <fieldset class="hlf">
+        <div>
+          <label>{{Hidung}}</label>
+          <textarea name="col[1]" cols="70" rows="5" id="col[1]" class="textmcu">{VCOL[1]}</textarea>
+        </div>
+      </fieldset>
+      <fieldset class="hlf">
+        <div>
+          <label>{{Tenggorokan}}</label>
+          <textarea name="col[2]" cols="70" rows="5" id="col[2]" class="textmcu">{VCOL[2]}</textarea>
+        </div>
+      </fieldset>
+      <fieldset class="hlf">
+        <div>
+          <label>{{Audiogram}}</label>
+          <textarea name="col[3]" cols="70" rows="5" id="col[3]" class="textmcu">{VCOL[3]}</textarea>
+        </div>
+      </fieldset>
+       <fieldset class="trd">
+        <div>
+          <label>{{Kesan}}</label>
+          <textarea name="col[4]" cols="70" rows="5" id="col[4]" class="textmcu">{VCOL[4]}</textarea>
+        </div>
+      </fieldset>
+      <fieldset class="fth">
+        <div>
+          <label>{{Status}}</label>
+          <span>
+             <input type="radio" name="finish" value="true" {VCHECKED1}> Selesai &nbsp; 
+             <input type="radio" name="finish" value="false" {VCHECKED2}> Belum Selesai 
+          </span>
+        </div>
+      </fieldset>
+    </div>
+    <footer>
+      <input name="button3" type="button"  class="btn btn-default" onClick="window.close();" value="Tutup">
+      <input name="button" type="submit"  class="btn btn-primary" value="Simpan" {VDISABLED}>
+    </footer>
+  </form>
+</div>
+<!-- <form action="?{SID}" method="post" enctype="multipart/form-data" name="frm" onSubmit="return status();">
+<input name="mod" type="hidden" value="mcu">
+<input name="cmd" type="hidden" value="act_mcu_patient">
+<input name="jenis" type="hidden" value="{VJNS}">
+<input name="mpaid" type="hidden" value="{VMPAID}">
+<input name="mpdid" type="hidden" value="{VMPDID}">
+  <table width="100%"    >
+    <tr bgcolor="#000000"> 
+      <td colspan="4"></td>
+    </tr>
+    <tr bgcolor="677E88"> 
+      <td colspan="2"><font color="#FFFFFF">Pemerikasan THT</font></td>
+    </tr>
+    <tr bgcolor="#000000"> 
+      <td colspan="4"></td>
+    </tr>
+    <tr > 
+      <td colspan="4"></td>
+    </tr>
+    <tr bgcolor="#000000"> 
+      <td colspan="4"></td>
+    </tr>
+    <tr align="center" bgcolor="#ACBABF"> 
+      <td colspan="2">Pemerikasan </td>
+    </tr>
+    <tr bgcolor="#000000"> 
+      <td colspan="4"></td>
+    </tr>
+    <tr> 
+      <td width="31%" bgcolor="F3F3F8">Telinga</td>
+      <td width="69%" ><textarea name="col[0]" cols="70" rows="5" id="col[0]" class="textmcu">{VCOL[0]}</textarea></td>
+    </tr>
+    <tr> 
+      <td bgcolor="F3F3F8">Hidung</td>
+      <td ><textarea name="col[1]" cols="70" rows="5" id="col[1]" class="textmcu">{VCOL[1]}</textarea></td>
+    </tr>
+    <tr> 
+      <td bgcolor="F3F3F8">Tenggorokan</td>
+      <td ><textarea name="col[2]" cols="70" rows="5" id="col[2]" class="textmcu">{VCOL[2]}</textarea></td>
+    </tr>
+    <tr> 
+      <td bgcolor="F3F3F8">Audiogram</td>
+      <td ><textarea name="col[3]" cols="70" rows="5" id="col[3]" class="textmcu">{VCOL[3]}</textarea></td>
+    </tr>
+    <tr bgcolor="#000000"> 
+      <td colspan="4"></td>
+    </tr>
+    <tr bgcolor="#ACBABF"> 
+      <td colspan="2" align="center">Kesan</td>
+    </tr>
+    <tr bgcolor="#000000"> 
+      <td colspan="4"></td>
+    </tr>
+    <tr> 
+      <td bgcolor="F3F3F8">Kesan</td>
+      <td ><textarea name="col[4]" cols="70" rows="5" id="col[4]" class="textmcu">{VCOL[4]}</textarea></td>
+    </tr>
+    <tr>
+      <td bgcolor="F3F3F8"> <input type="radio" name="finish" value="true" {VCHECKED1}>
+        Selesai &nbsp; <input type="radio" name="finish" value="false" {VCHECKED2}>
+        Belum Selesai </td>
+      <td >&nbsp;</td>
+    </tr>
+  </table>
+  <br>
+  <input name="button" type="submit"  value="Simpan" {VDISABLED}>
+  <input name="button3" type="button"  onClick="window.close();" value="Tutup">
+</form> -->
+<!--end mcu_tht_form.html-->

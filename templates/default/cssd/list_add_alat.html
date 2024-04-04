@@ -1,0 +1,20 @@
+<!-- start add_ruangan_cssd.html -->
+<div class="general-container">
+	<form method="post" id="myForms" action="index.php?mod=cssd&cmd=add_alat&act={ACT}&cssdstid={VCSSDSTID}&is_edit={IS_EDIT}" enctype="multipart/form-data" class="forms">
+		<input type="hidden" name="cssdstid" value="{VCSSDSTID}">
+		<header>Tambah Alat Steril</header>
+		<div class="padding-10 form-bg">
+			<fieldset class="fth">
+				<div>
+					<label>Nama Alat Steril</label>
+					<input type="text" name="nama" id="nama" value="{VNAMA}" required>
+				</div>
+			</fieldset>
+		</div>
+		<footer>
+			<input class="btn btn-primary" type="submit" name="simpan" value="Simpan" style="float: left;"> 
+			<input class="btn btn-default" type="button" name="kembali" value="Kembali" onclick="window.location.replace('index.php?mod=cssd&cmd=list_barang_cssd')">  
+		</footer>
+	</form>
+</div>
+<!-- end add_ruangan_cssd.html -->

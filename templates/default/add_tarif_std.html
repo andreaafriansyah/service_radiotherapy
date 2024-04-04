@@ -1,0 +1,83 @@
+<!-- start add_tarif_std -->
+<script language="JavaScript">
+
+function chkform_addform(frm)
+{
+	//if ((!checkBlank(frm.nm_tarif))||(!checkBlank(frm.tarif))||(!checkBlank(frm.coaid))||(!checkBlank(frm.coaid_inpatient))) return false;
+	if ((!checkBlank(frm.nm_tarif))||(!checkBlank(frm.coaid))||(!checkBlank(frm.coaid_inpatient))) return false;
+	return true;
+}
+</script>
+<body leftmargin="0" topmargin="10">
+<div class="general-container">
+  <form action="?mod=act_addtarif_std&tsid={TSID}" method="post" onSubmit="return chkform_addform(this)" class="forms"> 
+    <header>{TITLE}</header>
+    <div class="padding-10 form-bg">
+      <fieldset class="fth">
+        <div>
+          <label>{NM_TARIF}</label>
+          <input name="nm_tarif" type="text" value="{VNM_TARIF}">
+        </div>
+      </fieldset>
+      <fieldset class="fth">
+        <div>
+          <label>{TIPE_TARIF}</label>
+          <select name="tipe"  style="width:100%">
+            <option value="1">{Pasien Baru/Lama}</option>
+            <option value="2">{Pasien Baru}</option>
+            <option value="3">{Pasien Lama}</option>
+            <option value="4">Pasien OTC</option>
+          </select>
+        </div>
+      </fieldset>
+      <fieldset class="fth">
+        <div>
+          <label>{STATUS}</label>
+          <select name="status"  style="width:100%">
+            <option value="a">{Inap/Jalan}</option>
+            <option value="b">{Inap}</option>
+            <option value="c">{Jalan}</option>
+          </select>
+        </div>
+      </fieldset>
+      <fieldset class="fth">
+        <div>
+          <label>{CHARGE_TO}</label>
+          {CMBCHARGETO}
+          </select>
+        </div>
+      </fieldset>
+      <fieldset class="fixed">&nbsp;</fieldset>
+      <fieldset class="thd" style="display: none;">
+        <div>
+          <label>{TARIF}</label>
+          <input name="tarif" type="text"  size="20" maxlength="20" value="{tarif}">
+        </div>
+      </fieldset>
+      <fieldset class="thd">
+        <div>
+          <label>{CURCOA}</label>
+          {SCURCOA}
+        </div>
+      </fieldset>
+      <fieldset class="thd">
+        <div>
+          <label>{CURCOAINAP}</label>
+          {SCURCOAINAP}
+        </div>
+      </fieldset>
+      <fieldset class="thd">
+        <div>
+          <label>Tarif Prioritas</label>
+          <span><input type="checkbox" name="is_prioritas" id="is_prioritas" value="t" {chk_prioritas}> Ya</span>
+        </div>
+      </fieldset>
+    </div>
+    <footer>
+      <input type="Submit" name="submit" value="{SIMPAN}" class="btn btn-primary"> 
+      <input type="button" name="close" value="{BATAL}"  onClick="window.close();" class="btn btn-default">
+    </footer>
+  </form>  
+</div>
+</body>
+<!-- end add_tarif_std -->

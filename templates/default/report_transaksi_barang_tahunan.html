@@ -1,0 +1,493 @@
+<script>
+	function excelin ()
+	{
+			$link  = 'print.php?mod=report_pop&cmd=report_transaksi_barang';
+			$link += '&tahun='+frm.tahun.value;
+			$link += '&pengirim='+frm.pengirim.value;
+			$link += '&tujuan='+frm.tujuan.value;
+			$link += '&jenis='+frm.jenis.value;
+			$link += '&is_excel=t&{SID}';
+			
+			window.location.replace($link);
+	
+	}
+	function print(){
+	
+	$link  = 'print.php?mod=report_pop&cmd=report_transaksi_barang';
+	$link += '&tahun='+frm.tahun.value;
+	$link += '&pengirim='+frm.pengirim.value;
+	$link += '&tujuan='+frm.tujuan.value;
+	$link += '&jenis='+frm.jenis.value;
+	$link += '&print=1&{SID}';
+	
+	popFullScreen($link);
+}
+</script>
+<H1>Laporan Transaksi Barang Tahunan</H1>
+
+
+<form name="frm" id="frm" style="width:70%; margin:auto" action="?mod=report_pop&cmd=report_transaksi_barang&{MYSID}" method="post">
+<table width="100%" border="0">
+  <tr>
+    <td class="label" style="width:20%">Periode</td>
+    <td>{CBTAHUN}</td>
+    </tr>
+  <tr>
+    <td class="label"  style="width:30%">Ruang Pengirim </td>
+    <td>{CBPENGIRIM}</td>
+    </tr>
+  <tr>
+    <td class="label"  style="width:30%">Ruang Tujuan </td>
+    <td>{CBTUJUAN}</td>
+    </tr>
+  <tr>
+    <td class="label"  style="width:30%">Jenis Transaksi </td>
+    <td>{CBJENIS}</td>
+    </tr>
+  <tr>
+    <td colspan="2">
+    <input type="submit" name="submit" value="Cari">
+  <input type="button" value="Export To Excel"  onclick="excelin();" />    
+  <input type="button" name="button" value="Print" onclick="print(); "/> </td>
+    </tr>
+</table>
+</form>
+
+<br>
+<div class="listing">
+<table width="100%" border="0">
+<thead>
+  <tr>
+    <th width="255" rowspan="2">Kategori Barang</th>
+    <th colspan="12">Bulan</th>
+	<th width="50" rowspan="2">Total</th>
+    </tr>
+  <tr>
+    <th width="50">Januari</th>
+    <th width="70">Februari</th>
+    <th width="70">Maret</th>
+    <th width="40" align="left">April</th>
+    <th width="34">Mei</th>
+    <th width="34">Juni</th>
+    <th width="30">Juli</th>
+    <th width="66">Agustus</th>
+    <th width="88">September</th>
+    <th width="68">Oktober</th>
+    <th width="85">November</th>
+    <th width="84">Desember</th>
+    </tr>
+  <tr>
+    <td>Alat Kesehatan </td>
+    <td><div align="right">{JAN1}</div></td>
+    <td><div align="right">{FEB1}</div></td>
+    <td><div align="right">{MAR1}</div></td>
+    <td align="left"><div align="right">{APR1}</div></td>
+    <td><div align="right">{MEI1}</div></td>
+    <td><div align="right">{JUN1}</div></td>
+    <td><div align="right">{JUL1}</div></td>
+    <td><div align="right">{AGU1}</div></td>
+    <td><div align="right">{SEP1}</div></td>
+    <td><div align="right">{OKT1}</div></td>
+    <td><div align="right">{NOV1}</div></td>
+    <td><div align="right">{DES1}</div></td>
+    <td><div align="right">{T1}</div></td>
+  </tr>
+  <tr>
+    <td><p>Asuransi Gedung  </p>      </td>
+    <td><div align="right">{JAN2}</div></td>
+    <td><div align="right">{FEB2}</div></td>
+    <td><div align="right">{MAR2}</div></td>
+    <td align="left"><div align="right">{APR2}</div></td>
+    <td><div align="right">{MEI2}</div></td>
+    <td><div align="right">{JUN2}</div></td>
+    <td><div align="right">{JUL2}</div></td>
+    <td><div align="right">{AGU2}</div></td>
+    <td><div align="right">{SEP2}</div></td>
+    <td><div align="right">{OKT2}</div></td>
+    <td><div align="right">{NOV2}</div></td>
+    <td><div align="right">{DES2}</div></td>
+    <td><div align="right">{T2}</div></td>
+  </tr>
+  <tr>
+    <td>ATK</td>
+    <td><div align="right">{JAN3}</div></td>
+    <td><div align="right">{FEB3}</div></td>
+    <td><div align="right">{MAR3}</div></td>
+    <td align="left"><div align="right">{APR3}</div></td>
+    <td><div align="right">{MEI3}</div></td>
+    <td><div align="right">{JUN3}</div></td>
+    <td><div align="right">{JUL3}</div></td>
+    <td><div align="right">{AGU3}</div></td>
+    <td><div align="right">{SEP3}</div></td>
+    <td><div align="right">{OKT3}</div></td>
+    <td><div align="right">{NOV3}</div></td>
+    <td><div align="right">{DES3}</div></td>
+    <td><div align="right">{T3}</div></td>
+  </tr>
+  <tr>
+    <td>Bahan Baku </td>
+    <td><div align="right">{JAN4}</div></td>
+    <td><div align="right">{FEB4}</div></td>
+    <td><div align="right">{MAR4}</div></td>
+    <td align="left"><div align="right">{APR4}</div></td>
+    <td><div align="right">{MEI4}</div></td>
+    <td><div align="right">{JUN4}</div></td>
+    <td><div align="right">{JUL4}</div></td>
+    <td><div align="right">{AGU4}</div></td>
+    <td><div align="right">{SEP4}</div></td>
+    <td><div align="right">{OKT4}</div></td>
+    <td><div align="right">{NOV4}</div></td>
+    <td><div align="right">{DES4}</div></td>
+    <td><div align="right">{T4}</div></td>
+  </tr>
+  <tr>
+    <td>Bahan Dapur </td>
+    <td><div align="right">{JAN5}</div></td>
+    <td><div align="right">{FEB5}</div></td>
+    <td><div align="right">{MAR5}</div></td>
+    <td align="left"><div align="right">{APR5}</div></td>
+    <td><div align="right">{MEI5}</div></td>
+    <td><div align="right">{JUN5}</div></td>
+    <td><div align="right">{JUL5}</div></td>
+    <td><div align="right">{AGU5}</div></td>
+    <td><div align="right">{SEP5}</div></td>
+    <td><div align="right">{OKT5}</div></td>
+    <td><div align="right">{NOV5}</div></td>
+    <td><div align="right">{DES5}</div></td>
+    <td><div align="right">{T5}</div></td>
+  </tr>
+  <tr>
+    <td>Bahan Laboratorium </td>
+    <td><div align="right">{JAN6}</div></td>
+    <td><div align="right">{FEB6}</div></td>
+    <td><div align="right">{MAR6}</div></td>
+    <td align="left"><div align="right">{APR6}</div></td>
+    <td><div align="right">{MEI6}</div></td>
+    <td><div align="right">{JUN6}</div></td>
+    <td><div align="right">{JUL6}</div></td>
+    <td><div align="right">{AGU6}</div></td>
+    <td><div align="right">{SEP6}</div></td>
+    <td><div align="right">{OKT6}</div></td>
+    <td><div align="right">{NOV6}</div></td>
+    <td><div align="right">{DES6}</div></td>
+    <td><div align="right">{T6}</div></td>
+  </tr>
+    <tr>
+    <td>Bahan Radiologi </td>
+    <td><div align="right">{JAN7}</div></td>
+    <td><div align="right">{FEB7}</div></td>
+    <td><div align="right">{MAR7}</div></td>
+    <td align="left"><div align="right">{APR7}</div></td>
+    <td><div align="right">{MEI7}</div></td>
+    <td><div align="right">{JUN7}</div></td>
+    <td><div align="right">{JUL7}</div></td>
+    <td><div align="right">{AGU7}</div></td>
+    <td><div align="right">{SEP7}</div></td>
+    <td><div align="right">{OKT7}</div></td>
+    <td><div align="right">{NOV7}</div></td>
+    <td><div align="right">{DES7}</div></td>
+    <td><div align="right">{T7}</div></td>
+  </tr>
+    <tr>
+    <td>Barang Habis Pakai </td>
+    <td><div align="right">{JAN8}</div></td>
+    <td><div align="right">{FEB8}</div></td>
+    <td><div align="right">{MAR8}</div></td>
+    <td align="left"><div align="right">{APR8}</div></td>
+    <td><div align="right">{MEI8}</div></td>
+    <td><div align="right">{JUN8}</div></td>
+    <td><div align="right">{JUL8}</div></td>
+    <td><div align="right">{AGU8}</div></td>
+    <td><div align="right">{SEP8}</div></td>
+    <td><div align="right">{OKT8}</div></td>
+    <td><div align="right">{NOV8}</div></td>
+    <td><div align="right">{DES8}</div></td>
+    <td><div align="right">{T8}</div></td>
+  </tr>
+    <tr>
+    <td>Barang Habis Pakai Konsinyasi </td>
+    <td><div align="right">{JAN9}</div></td>
+    <td><div align="right">{FEB9}</div></td>
+    <td><div align="right">{MAR9}</div></td>
+    <td align="left"><div align="right">{APR9}</div></td>
+    <td><div align="right">{MEI9}</div></td>
+    <td><div align="right">{JUN9}</div></td>
+    <td><div align="right">{JUL9}</div></td>
+    <td><div align="right">{AGU9}</div></td>
+    <td><div align="right">{SEP9}</div></td>
+    <td><div align="right">{OKT9}</div></td>
+    <td><div align="right">{NOV9}</div></td>
+    <td><div align="right">{DES9}</div></td>
+    <td><div align="right">{T9}</div></td>
+  </tr>
+    <tr>
+    <td>Barang Umum </td>
+    <td><div align="right">{JAN10}</div></td>
+    <td><div align="right">{FEB10}</div></td>
+    <td><div align="right">{MAR10}</div></td>
+    <td align="left"><div align="right">{APR10}</div></td>
+    <td><div align="right">{MEI10}</div></td>
+    <td><div align="right">{JUN10}</div></td>
+    <td><div align="right">{JUL10}</div></td>
+    <td><div align="right">{AGU10}</div></td>
+    <td><div align="right">{SEP10}</div></td>
+    <td><div align="right">{OKT10}</div></td>
+    <td><div align="right">{NOV10}</div></td>
+    <td><div align="right">{DES10}</div></td>
+    <td><div align="right">{T10}</div></td>
+  </tr>
+    <tr>
+    <td>Beban Seragam </td>
+    <td><div align="right">{JAN11}</div></td>
+    <td><div align="right">{FEB11}</div></td>
+    <td><div align="right">{MAR11}</div></td>
+    <td align="left"><div align="right">{APR11}</div></td>
+    <td><div align="right">{MEI11}</div></td>
+    <td><div align="right">{JUN11}</div></td>
+    <td><div align="right">{JUL11}</div></td>
+    <td><div align="right">{AGU11}</div></td>
+    <td><div align="right">{SEP11}</div></td>
+    <td><div align="right">{OKT11}</div></td>
+    <td><div align="right">{NOV11}</div></td>
+    <td><div align="right">{DES11}</div></td>
+    <td><div align="right">{T11}</div></td>
+  </tr>
+    <tr>
+    <td>Bahan Sewa Peralatan </td>
+    <td><div align="right">{JAN12}</div></td>
+    <td><div align="right">{FEB12}</div></td>
+    <td><div align="right">{MAR12}</div></td>
+    <td align="left"><div align="right">{APR12}</div></td>
+    <td><div align="right">{MEI12}</div></td>
+    <td><div align="right">{JUN12}</div></td>
+    <td><div align="right">{JUL12}</div></td>
+    <td><div align="right">{AGU12}</div></td>
+    <td><div align="right">{SEP12}</div></td>
+    <td><div align="right">{OKT12}</div></td>
+    <td><div align="right">{NOV12}</div></td>
+    <td><div align="right">{DES12}</div></td>
+    <td><div align="right">{T12}</div></td>
+  </tr>
+    <tr>
+    <td>Bahan Cetakan </td>
+    <td><div align="right">{JAN13}</div></td>
+    <td><div align="right">{FEB13}</div></td>
+    <td><div align="right">{MAR13}</div></td>
+    <td align="left"><div align="right">{APR13}</div></td>
+    <td><div align="right">{MEI13}</div></td>
+    <td><div align="right">{JUN13}</div></td>
+    <td><div align="right">{JUL13}</div></td>
+    <td><div align="right">{AGU13}</div></td>
+    <td><div align="right">{SEP13}</div></td>
+    <td><div align="right">{OKT13}</div></td>
+    <td><div align="right">{NOV13}</div></td>
+    <td><div align="right">{DES13}</div></td>
+    <td><div align="right">{T13}</div></td>
+  </tr>
+    <tr>
+    <td>Bahan COS FOOD &amp; BEVERAGES </td>
+    <td><div align="right">{JAN14}</div></td>
+    <td><div align="right">{FEB14}</div></td>
+    <td><div align="right">{MAR14}</div></td>
+    <td align="left"><div align="right">{APR14}</div></td>
+    <td><div align="right">{MEI14}</div></td>
+    <td><div align="right">{JUN14}</div></td>
+    <td><div align="right">{JUL14}</div></td>
+    <td><div align="right">{AGU14}</div></td>
+    <td><div align="right">{SEP14}</div></td>
+    <td><div align="right">{OKT14}</div></td>
+    <td><div align="right">{NOV14}</div></td>
+    <td><div align="right">{DES14}</div></td>
+    <td><div align="right">{T14}</div></td>
+  </tr>
+  
+    <tr>
+    <td>Housekipping Equiptment </td>
+    <td><div align="right">{JAN15}</div></td>
+    <td><div align="right">{FEB15}</div></td>
+    <td><div align="right">{MAR15}</div></td>
+    <td align="left"><div align="right">{APR15}</div></td>
+    <td><div align="right">{MEI15}</div></td>
+    <td><div align="right">{JUN15}</div></td>
+    <td><div align="right">{JUL15}</div></td>
+    <td><div align="right">{AGU15}</div></td>
+    <td><div align="right">{SEP15}</div></td>
+    <td><div align="right">{OKT15}</div></td>
+    <td><div align="right">{NOV15}</div></td>
+    <td><div align="right">{DES15}</div></td>
+    <td><div align="right">{T15}</div></td>
+  </tr>
+  
+    <tr>
+    <td>Jasa Iklan </td>
+    <td><div align="right">{JAN16}</div></td>
+    <td><div align="right">{FEB16}</div></td>
+    <td><div align="right">{MAR16}</div></td>
+    <td align="left"><div align="right">{APR16}</div></td>
+    <td><div align="right">{MEI16}</div></td>
+    <td><div align="right">{JUN16}</div></td>
+    <td><div align="right">{JUL16}</div></td>
+    <td><div align="right">{AGU16}</div></td>
+    <td><div align="right">{SEP16}</div></td>
+    <td><div align="right">{OKT16}</div></td>
+    <td><div align="right">{NOV16}</div></td>
+    <td><div align="right">{DES16}</div></td>
+    <td><div align="right">{T16}</div></td>
+  </tr>
+  
+    <tr>
+    <td>Jasa Pembuangan Limbah Medis  </td>
+    <td><div align="right">{JAN17}</div></td>
+    <td><div align="right">{FEB17}</div></td>
+    <td><div align="right">{MAR17}</div></td>
+    <td align="left"><div align="right">{APR17}</div></td>
+    <td><div align="right">{MEI17}</div></td>
+    <td><div align="right">{JUN17}</div></td>
+    <td><div align="right">{JUL17}</div></td>
+    <td><div align="right">{AGU17}</div></td>
+    <td><div align="right">{SEP17}</div></td>
+    <td><div align="right">{OKT17}</div></td>
+    <td><div align="right">{NOV17}</div></td>
+    <td><div align="right">{DES17}</div></td>
+    <td><div align="right">{T17}</div></td>
+  </tr>
+  
+    <tr>
+    <td>Jasa Pengendalian Hama </td>
+    <td><div align="right">{JAN18}</div></td>
+    <td><div align="right">{FEB18}</div></td>
+    <td><div align="right">{MAR18}</div></td>
+    <td align="left"><div align="right">{APR18}</div></td>
+    <td><div align="right">{MEI18}</div></td>
+    <td><div align="right">{JUN18}</div></td>
+    <td><div align="right">{JUL18}</div></td>
+    <td><div align="right">{AGU18}</div></td>
+    <td><div align="right">{SEP18}</div></td>
+    <td><div align="right">{OKT18}</div></td>
+    <td><div align="right">{NOV18}</div></td>
+    <td><div align="right">{DES18}</div></td>
+    <td><div align="right">{T18}</div></td>
+  </tr>
+  
+    <tr>
+    <td>Kitchen Equiptment  </td>
+    <td><div align="right">{JAN19}</div></td>
+    <td><div align="right">{FEB19}</div></td>
+    <td><div align="right">{MAR19}</div></td>
+    <td align="left"><div align="right">{APR19}</div></td>
+    <td><div align="right">{MEI19}</div></td>
+    <td><div align="right">{JUN19}</div></td>
+    <td><div align="right">{JUL19}</div></td>
+    <td><div align="right">{AGU19}</div></td>
+    <td><div align="right">{SEP19}</div></td>
+    <td><div align="right">{OKT19}</div></td>
+    <td><div align="right">{NOV19}</div></td>
+    <td><div align="right">{DES19}</div></td>
+    <td><div align="right">{T19}</div></td>
+  </tr>
+  
+    <tr>
+    <td>Materai </td>
+    <td><div align="right">{JAN20}</div></td>
+    <td><div align="right">{FEB20}</div></td>
+    <td><div align="right">{MAR20}</div></td>
+    <td align="left"><div align="right">{APR20}</div></td>
+    <td><div align="right">{MEI20}</div></td>
+    <td><div align="right">{JUN20}</div></td>
+    <td><div align="right">{JUL20}</div></td>
+    <td><div align="right">{AGU20}</div></td>
+    <td><div align="right">{SEP20}</div></td>
+    <td><div align="right">{OKT20}</div></td>
+    <td><div align="right">{NOV20}</div></td>
+    <td><div align="right">{DES20}</div></td>
+    <td><div align="right">{T20}</div></td>
+  </tr>
+  
+    <tr>
+    <td>Obat </td>
+    <td><div align="right">{JAN21}</div></td>
+    <td><div align="right">{FEB21}</div></td>
+    <td><div align="right">{MAR21}</div></td>
+    <td align="left"><div align="right">{APR21}</div></td>
+    <td><div align="right">{MEI21}</div></td>
+    <td><div align="right">{JUN21}</div></td>
+    <td><div align="right">{JUL21}</div></td>
+    <td><div align="right">{AGU21}</div></td>
+    <td><div align="right">{SEP21}</div></td>
+    <td><div align="right">{OKT21}</div></td>
+    <td><div align="right">{NOV21}</div></td>
+    <td><div align="right">{DES21}</div></td>
+    <td><div align="right">{T21}</div></td>
+  </tr>
+  
+    <tr>
+    <td>Obat Konsinyasi  </td>
+    <td><div align="right">{JAN22}</div></td>
+    <td><div align="right">{FEB22}</div></td>
+    <td><div align="right">{MAR22}</div></td>
+    <td align="left"><div align="right">{APR22}</div></td>
+    <td><div align="right">{MEI22}</div></td>
+    <td><div align="right">{JUN22}</div></td>
+    <td><div align="right">{JUL22}</div></td>
+    <td><div align="right">{AGU22}</div></td>
+    <td><div align="right">{SEP22}</div></td>
+    <td><div align="right">{OKT22}</div></td>
+    <td><div align="right">{NOV22}</div></td>
+    <td><div align="right">{DES22}</div></td>
+    <td><div align="right">{T22}</div></td>
+  </tr>
+  
+    <tr>
+    <td>Pembangunan Dalam Proses  </td>
+    <td><div align="right">{JAN23}</div></td>
+    <td><div align="right">{FEB23}</div></td>
+    <td><div align="right">{MAR23}</div></td>
+    <td align="left"><div align="right">{APR23}</div></td>
+    <td><div align="right">{MEI23}</div></td>
+    <td><div align="right">{JUN23}</div></td>
+    <td><div align="right">{JUL23}</div></td>
+    <td><div align="right">{AGU23}</div></td>
+    <td><div align="right">{SEP23}</div></td>
+    <td><div align="right">{OKT23}</div></td>
+    <td><div align="right">{NOV23}</div></td>
+    <td><div align="right">{DES23}</div></td>
+    <td><div align="right">{T23}</div></td>
+  </tr>
+  
+    <tr>
+    <td>Pemeriksaan Lab Ke Luar  </td>
+    <td><div align="right">{JAN24}</div></td>
+    <td><div align="right">{FEB24}</div></td>
+    <td><div align="right">{MAR24}</div></td>
+    <td align="left"><div align="right">{APR24}</div></td>
+    <td><div align="right">{MEI24}</div></td>
+    <td><div align="right">{JUN24}</div></td>
+    <td><div align="right">{JUL24}</div></td>
+    <td><div align="right">{AGU24}</div></td>
+    <td><div align="right">{SEP24}</div></td>
+    <td><div align="right">{OKT24}</div></td>
+    <td><div align="right">{NOV24}</div></td>
+    <td><div align="right">{DES24}</div></td>
+    <td><div align="right">{T24}</div></td>
+  </tr>
+  <tr>
+  	<th>Total</th>
+	<th>{VTJAN}</th>
+	<th>{VTFEB}</th>
+	<th>{VTMAR}</th>
+	<th>{VTAPR}</th>
+	<th>{VTMEI}</th>
+	<th>{VTJUN}</th>
+	<th>{VTJUL}</th>
+	<th>{VTAGU}</th>
+	<th>{VTSEP}</th>
+	<th>{VTOKT}</th>
+	<th>{VTNOV}</th>
+	<th>{VTDES}</th>
+	<th>{VTT}</th>
+  </tr>
+</thead>
+<tbody>
+</tbody>  
+</table>
+</div>

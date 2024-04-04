@@ -1,0 +1,38 @@
+<!-- start assign_icdgroup_list.html --> 
+<h1>{LIST}</h1>
+<form action="?mod=icdgroup_assign" method="get" name="frm" style="width:150px;" class="centered"><input type="hidden" name="mod" value="icdgroup_assign" >
+<table width="100%">
+	<tr>
+		<td class="label">ICD Group</td>
+        <td>
+        {ICDGROUP}
+        </td>
+	</tr>
+</table>
+</form>
+
+<div class="listing">
+  <table width="100%"  >
+		<thead align="center"> 
+	  <th width="60" height="23" align="center">{KODE}</th>
+			<th width="80%" align="center">{NM}</th>
+			<th>{FUNGSI}</th>
+		</thead>
+		<!-- BEGIN DYNAMIC BLOCK: row -->
+		{PARENT} 
+		<tr> 
+			<td align="center">{VKODE}</td>
+			<td align="left">{VNM}</td>
+			<td align="center">{VFUNGSI}</td>
+		</tr>
+		<!-- END DYNAMIC BLOCK: row -->
+		<tr> 
+			<td colspan="3" align="center">&nbsp;<i>{KET}</i>&nbsp;</td>
+		</tr>
+		<tfoot>
+			<td colspan="3" align="right">&nbsp;{PREVNEXT}&nbsp;</td>
+		</tfoot>
+  </table>
+  <input type="button"  name="addnew" value="{ADDNEW}" onClick="NewWindow('?mod=aksi_icdgroupassign&aksi=add&igid={IGID}&{SID}','assign_icd','1010','600','yes');return false;">
+ </div>
+<!-- end assign_icdgroup_list.html -->

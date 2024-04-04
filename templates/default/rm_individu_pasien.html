@@ -1,0 +1,152 @@
+<!-- start rm_individu_pasien.html -->
+<script>
+$(document).ready(function(){
+        var a = lifetimer();
+        $('#show_age').html(': '+a);
+});
+
+function lifetimer(){
+         today = new Date();
+         BirthDay = new Date('{DATE_BIRTH}');
+         msPerDay = 24 * 60 * 60 * 1000 ;
+         timeold = (today.getTime() - BirthDay.getTime());
+         e_daysold = timeold / msPerDay;
+         daysold = Math.floor(e_daysold);
+         return daysold;
+ }
+
+function printPageFirst()
+{
+        /*
+        document.getElementById('print').value = 'yes';
+        documen.frmprint.submit();
+        */
+        document.getElementById('divButtons').style.display='none';
+        window.print();
+        document.getElementById('divButtons').style.display='';
+}
+</script>
+<style>
+.sm td, .sm th, .sm tr { padding:  1px 1px!important; border: none;}
+</style>
+
+<body>
+<div class="print_function" id="divButtons" style="{VIEW_ONLY}">
+    <input type="button" value="Print"  onclick="printPageFirst();" />
+    <input type="button" value="Close" onClick="JavaScript:window.close();" />
+        <input name="id_show" id="id_show" type="hidden" value="n" />
+
+ </div>
+<div class="print" style="border: none;font-size: 14pt;">
+
+        <div style="width:auto; margin:auto; text-align:center">
+                <img src="images/menkes.jpg" style="float:left; height:80px; margin-top:-9px;">
+                <h1 style="font-size:1.3em; float:left; border:none; margin-top:-5px; text-align:left; margin-left:10px;">KEMENTERIAN KESEHATAN REPUBLIK INDONESIA<br>{TITLE}</h1>
+        </div>
+        <div style="clear:both"></div>
+<hr>
+<table width="100%" border="1" style="font-size:.7em;" class="cleared">
+
+  <tr>
+    <td width="20%">Nomor Kode RS </td>
+    <td width="30%">: {VKODERS} </td>
+    <td width="20%">KELAS RS</td>
+    <td width="30%">: {VKELASRS}</td>
+  </tr>
+  <tr>
+    <td>Nama RS </td>
+    <td>: {VNAMARS}</td>
+    <td>Tanggal Keluar </td>
+    <td>: {DATE_KELUAR}</td>
+  </tr>
+  <tr style="border-bottom:#000 solid 2px;">
+        <td colspan="4">&nbsp;</td>
+  </tr>
+  <tr>
+    <td>Nomor Rekam Medis </td>
+    <td>: {VRM}</td>
+    <td>Nomor SEP </td>
+    <td>: {VSEP}</td>
+  </tr>
+  <tr>
+    <td>Umur (tahun) </td>
+    <td>: {VAGE_THN} </td>
+    <td>Tgl Masuk </td>
+    <td>: {VREG}</td>
+  </tr>
+  <tr>
+    <td>Umur (hari) </td>
+    <td>: {VUMURHARI}</td>
+    <td>Jenis Perawatan </td>
+    <td>: {PERAWAT}</td>
+  </tr>
+  <tr>
+    <td>Tgl Lahir </td>
+    <td>: {VAGE}</td>
+    <td>Cara Pulang</td>
+    <td>: {VKELUAR} </td>
+  </tr>
+  <tr>
+    <td>Jenis Kelamin </td>
+    <td>: {VSEX}</td>
+        <td>LOS</td>
+        <td>: {LOS}</td>
+  </tr>
+  <tr>
+    <td valign="top">Kelas Perawatan </td>
+    <td valign="top">: {VKELAS}</td>
+        <td>Berat Lahir</td>
+        <td>: {VBERAT_LAHIR} </td>
+  </tr>
+  <tr style="border-bottom:#000 solid 2px;">
+        <td colspan="4">&nbsp;</td>
+  </tr>
+  <tr valign="top">
+    <td  valign="top">Diagnosa Utama</td>
+    <td  valign="top" colspan="3" style="font-weight:bold">: {DUTAMA}</td>
+  </tr>
+    <tr valign="top">
+    <td  valign="top">Diagnosa Sekunder</td>
+    <td  valign="top" colspan="3">{DTAM}</td>
+  </tr>
+  <tr>
+        <td colspan="4">&nbsp;</td>
+  </tr>
+  <tr>
+        <td>Prosedur</td>
+        <td colspan="3">{DICD9}</td>
+  </tr>
+  <tr>
+        <td colspan="4">&nbsp;</td>
+  </tr>
+  <tr>
+        <td>ADL</td>
+        <td colspan="3">: </td>
+  </tr>
+  <tr>
+        <td colspan="4" style="font-size:.7em; font-weight:bold"><h1>HASIL GROUPING</h1></td>
+        </tr>
+  <tr style="font-weight:bold">
+        <td>INA-CBG</td>
+        <td>: {VKODECBG}</td>
+        <td>Deskripsi</td>
+        <td>: {VDESC}</td>
+  </tr>
+  <tr style="font-weight:bold">
+        <td>Special CMG</td>
+        <td>: {VSPECIALCMG}</td>
+        <td>Tarif Top Up</td>
+        <td>: {TARIFTOP}</td>
+  </tr>
+<tr style="font-weight:bold">
+        <td>Tarif RS</td>
+        <td>: {TARIFRS}</td>
+        <td>Total Tarif</td>
+        <td>: {VTOTALTARIF}</td>
+  </tr>
+
+</table>
+</div>
+</body>
+<!-- start rm_individu_pasien.html -->
+                                                     

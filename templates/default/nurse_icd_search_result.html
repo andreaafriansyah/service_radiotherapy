@@ -1,0 +1,62 @@
+<!-- start nurse_icd_search_result.html -->
+<div class="general-container">
+    <table width="100%" class="typ1 strp">
+    <thead>
+        <tr>
+            <th rowspan="2">No</th>
+            <th rowspan="2">Identitas</th>
+            <th rowspan="2">{Umur}</th>
+            <th rowspan="2">Info Registrasi</th>
+            <th rowspan="2">{Departemen}</th>
+            <th rowspan="2">{Penjamin}</th>
+            <th colspan="3">Monitoring</th>
+            <th rowspan="2">{Fungsi}</th>
+        </tr>
+        <tr>
+            <th style="text-align: center;">SOAP</th>
+            <th style="text-align: center;">ICD</th>
+            <th style="text-align: center;">KELUAR</th>
+        </tr>
+    </thead>
+    {KOSONG} 
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr>
+    <td width="1%">{VNO}</td> 
+    <td width="20%">
+        <a href="?mod=patient_select&cmd=view_detail&pid={VPID}&ref=nurse_icd&regpid={VREGPID2}&{SID}"><img src="img/icons/{VSEX}" alt="{SEX}" style="width:32px;height: 32px;">{NAMA}</a>
+        <span>{VRM}</span>
+    </td>
+    <td width="12%">{VUMUR}</td> 
+    <td width="10%">
+        {VREGPID}
+        <span>{VTGL_REG}</span>
+    </td>
+    <td width="15%">
+            {VDEPT}
+            <span>{VCLASS}</span>
+        </td>
+    <td width="15%">{VPEN}</td>
+    <td width="5%" align="center">{VMON_SOAP}</td>
+    <td width="5%" align="center">{VMON_ICD}</td>
+    <td width="5%" align="center">{VMON_KELUAR}</td>
+    <td width="10%" align="center" nowrap="nowrap">
+    <!-- <a href="?mod=patient_view_admit&pid={VPID}&ref=nurse_icd&regpid={VREGPID2}&{SID}"><img src="images/icon/data_medis.gif" alt="Detail Data Pasien" width="16"  align="absmiddle"></a> -->
+    <a href="" onclick="popFullScreen(this.href='?mod=patient_icd&pid={VPID}&regpid={VREGPID2}&did={VDID}&{SID}');return false;">
+        <button class="btn btn-default">{{Coding}}</button>
+    </a>
+    <a href="" onclick="alert('Proses ini akan merubah informasi tanggal keluar/discharge ke waktu anda melakukan ubah status keluar per-tanggal fitur ini digunakan, apabila anda ingin merubah kembali tanggal keluar/discharge ke tanggal awal, silahkan gunakan fitur edit tanggal pulang yang ada pada riwayat kunjungan pasien.'); NewWindow('?mod=patient_discharge&act_ref=patient&pid={VPID}&dricd=t&regpid={VREGPID2}&act_ref=rekam_medis','discharge patient','700','700','no'); return false;">
+        <button class="btn btn-default">{{DISCHARGE}}</button>
+    </a>
+    <!--img src="images/icon/discharge.gif" title="DISCHARGE PATIENT" alt="{Alasan Pulang}" width="16"  align="absmiddle" style="cursor:pointer;display:{DISCHAR}" onclick="NewWindow('?mod=patient_discharge&act_ref=patient&pid={VPID}&dricd=t&regpid={VREGPID2}&act_ref=rekam_medis','discharge patient','700','700','no'); return false" /-->
+    </td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+    <tfoot>
+	<tr>
+		<td colspan="8" class="paging">&nbsp;{PREVNEXT}&nbsp;</td>
+	</tr>
+    </tfoot>
+    </table>
+
+</div>
+<!-- end nurse_icd_search_result.html -->

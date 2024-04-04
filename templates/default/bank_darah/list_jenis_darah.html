@@ -1,0 +1,69 @@
+<!-- start list_jenis_darah.html -->
+<div class="general-container">
+
+    <form method="post" name="myForm" id="myForm" action="?mod=bank_darah&cmd=list_jenis_darah&" class="forms">
+        <input type="hidden" name="xls" value="">
+        <header>{{Master Data Jenis Darah}}</header>
+        <div class="padding-10 form-bg">
+            <fieldset class="fth">
+                <div>
+                    <label>{{Kode / Nama Jenis}}</label>
+                    <input type="text" size="67" name="key_name" value="{VKEY}" />
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <div class="left">
+        <!--
+                <input class="btn btn-default" type="button" value="Ekspor Ke Excel" style="text-transform:none;"  onclick="myForm.xls.value='yes';this.form.action='?mod=bank_darah_noheader&cmd=list_barang_darah';myForm.submit();" />
+                <input class="btn btn-default" onclick="window.location.replace('?mod=bank_darah&cmd=add_barang_darah&');" style="text-transform:none;"  type="button" name="btn_add" value="{TAMBAH}" />
+    -->
+        </div>
+    <!-- <input class="btn btn-default" type="button" value="Ekspor Ke Excel"   onclick="myForm.xls.value='yes';this.form.action='?mod=bank_darah_noheader&cmd=list_barang_darah';myForm.submit();" /> -->
+                <input class="btn btn-default" onclick="window.location.replace('?mod=bank_darah&cmd=add_jenis_darah&');"   type="button" name="btn_add" value="{TAMBAH}" />
+            <input class="btn btn-primary"  type="submit" style="text-transform:none;"  id="btn_search" name="btn_search" value="{CARI}" onclick="myForm.xls.value='';this.form.action='?mod=bank_darah&cmd=list_jenis_darah&';myForm.submit();"/>
+        </footer>
+    </form>
+
+    <!-- <table width="100%" id="scrolled" class="typ1 strp"> -->
+    <table width="100%" class="typ1 strp">
+        <div class="header">Data Jenis Darah</div>
+      <thead>
+        <tr>
+      <th width="2%" style="text-align: center;">No</th>
+      <th width="10%" style="text-align: center;">Kode Jenis</th>
+      <th style="text-align: center;" width="20%">Nama Jenis</th>
+      <th style="text-align: center;" width="20%" align="center">{USERINPUT}</th>
+      <th style="text-align: center;" width="20%" align="center">{USERUPDATE}</th>
+        <th style="text-align: center;" width="5%" align="center">Fungsi</th>
+      </tr>
+        </thead>
+      <tbody>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <tr {VLEGEND}>
+            <td align="center">{VNO}</td>
+            <td align="center">{VKODE}</td>
+            <td>{VNAME}</td>
+            <td align="center">{VUSERINPUT}</td>
+            <td align="center">{VUSERUPDATE}</td>
+            <td align="center"><img border='0' src='images/icns/edit.gif' style='cursor: pointer;' onclick="window.location.replace('index.php?mod=bank_darah&cmd=add_jenis_darah&kode_jenis={VKODE}&nama_jenis={VNAME}&act=2')"></td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+    </table>
+    <table width="100%" class="typ1">
+        <tfoot>
+            <tr>
+                <td class="paging">{PREVNEXT}</td>
+            </tr>
+        </tfoot>
+    </table>
+
+</div>
+<script language="javascript">
+    //Freeze Table
+    if(typeof tableScroll == 'function'){tableScroll('scrolled');}
+</script>
+
+
+<!-- end list_jenis_darah.html -->

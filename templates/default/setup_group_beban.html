@@ -1,0 +1,55 @@
+<!-- START: setup_group_beban.html -->
+
+<script type="text/javascript">
+    function viewData (gbplid) {
+        NewWindow("?mod=accounting_noheader&cmd=setup_group_beban_add&gbplid="+gbplid+"&{SID}", "tambah_group_beban", 700, 300, "yes");
+    }
+
+    function hapusData (gbplid) {
+        if (confirm('Hapus Group Beban ? '))
+            window.location.replace("?mod=accounting_noheader&cmd=setup_group_beban_delete&gbplid="+gbplid+"&{SID}");
+
+        return false;
+    }
+</script>
+<div class="general-container">
+
+    <form name="frm" id="frm" method="POST" action="?mod=accounting&cmd=setup_group_beban&{SID}" class="forms">
+        <header>{TITLE}</header>
+        <div class="padding-10 form-bg">
+            <fieldset>
+                <div><label>{KEY}</label><input type="text" name="key" id="key" value="{VKEY}"></div>
+            </fieldset>
+        </div>
+        <footer>
+            <div class="left"><input class="btn btn-default" type="button" name="add" id="add" value="{ADD}" onclick="viewData(0);" /></div>
+            <input class="btn btn-primary" type="submit" name="lihat" id="lihat" value="{LIHAT}" />
+        </footer>
+    </form>
+
+    <table width="100%" class="typ1 strp">
+        <thead>
+            <tr>
+                <th width="5%">{URUT}</th>
+                <th>{NAMA}</th>
+                <th width="15%">&nbsp;</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr>
+                <td align="center"><b>{VURUT}</b></td>
+                <td><b>{VNAMA}</b></td>
+                <td align="center">
+                    <input type="button" name="edit" id="edit" value="{EDIT}" onclick="viewData('{VGBPLID}');" />&nbsp;
+                    <input type="button" name="delete" id="delete" value="{DEL}" onclick="hapusData('{VGBPLID}');" />
+                </td>
+            </tr>
+            {TR_DETAIL}
+            <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+    </table>
+
+</div>
+
+<!-- END: setup_group_beban.html -->

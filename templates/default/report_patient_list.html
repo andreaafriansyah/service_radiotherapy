@@ -1,0 +1,73 @@
+<!-- start report_patient_list.html -->
+<h1>{REPORT_FOOD_ORDER_LIST}</h1>
+<form method="POST" action="?mod=konsul_gizi_menu3&cmd=report_patient_list" name="frm" id="frm" style="width: 800px;" class="centered">
+<table width="100%">
+		<tr> 
+      			<td class="label" width="20%">{Perioda_Tanggal} </td>
+      			<td colspan="3"> 
+				<select name="d">
+			{DAYS}
+        		</select>
+        		- 
+		        <select name="m" >
+			{MONTHS}
+		        </select>
+		        - 
+		        <select name="y" >
+			{YEARS}
+		        </select>
+		        &nbsp;&nbsp;&nbsp;&nbsp;{Sampai}&nbsp;&nbsp;&nbsp;&nbsp;
+		        <select name="d2" >
+			{DAYS2}	
+		        </select>
+		        - 
+		        <select name="m2" >
+			{MONTHS2}
+		        </select>
+		        - 
+		        <select name="y2" >
+			{YEARS2}
+		        </select></td>
+		  <td class="label" width="20%">{Pilihan}</td>
+		  <td colspan="3">{VPILIHAN}</td>
+  		</tr>
+ </table>
+       	<input type="submit"  value="{Lihat}" onClick="frm.dolist.value='yes';">
+</form>
+
+<div class="listing">	
+<table width="100%">
+    	<tr>
+	      	<th width="3%">No.</th>
+	      	<th width="14%">{Info Ruang Inap}</th>
+	      	<th width="10%">{No.Rm}</th>
+	      	<th width="14%">{Nama Pasien}</th>
+	      	<th width="8%">{Umur}</th>
+	      	<th width="11%">{Doktor}</th>
+	      	<th width="15%">{Diagnosa}</th>
+	      	<th width="10%">{Diet}</th>
+	      	<th width="15%">Desc.</th>
+  </tr>	      	
+		    
+    	<!-- BEGIN DYNAMIC BLOCK: row -->
+    	<tr > 
+      		<td>{VNO}</td>
+      		<td>{VROOM}</td>
+      		<td>{VRM}</td>
+      		<td>{VNAMA}</td>
+      		<td>{VUMUR}</td>
+      		<td>{VDOCTOR}&nbsp;</td>                 		
+      		<td>{VDIAGNOSA}&nbsp;</td>                 		
+      		<td>{VDIET}&nbsp;</td>                 		
+      		<td>{VMENU}&nbsp;</td>                 		
+    	</tr>
+    	<!-- END DYNAMIC BLOCK: row --> 
+        <tfoot>
+        <tr>
+        <Td colspan="8">{PREVNEXT}</Td>
+        <td align="center">{SAVE_TO_EXCEL}</td>
+        </tr>
+        </tfoot>   
+</table>
+</div>
+<!-- end report_patient_list.html --> 

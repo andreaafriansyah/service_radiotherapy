@@ -1,0 +1,311 @@
+<!-- start ant_setting_reslist_socket.html -->
+
+<style type="text/css">
+  .bg-color-beureum { background-color: #ff7676; color: black; }
+  .bg-color-kuningnyala { background-color: #E4E870; color: black; }
+  .bg-color-greenDark { color: black !important; }
+</style>
+
+<script type="text/javascript" src="assets/farmasi_plasma/scripts/jquery.blockUI.js"></script>
+<script>
+
+function block(){
+  $.blockUI({ css: { 
+          border: 'none', 
+          padding: '15px', 
+          backgroundColor: '#000', 
+          '-webkit-border-radius': '10px', 
+          '-moz-border-radius': '10px', 
+          opacity: .5, 
+          color: '#fff' 
+      } }); 
+}
+
+function unblock(){
+  setTimeout($.unblockUI, 1500);
+}
+
+function addItem(no_antrian,create_time,plasma,plasmocur,xwarna,data_loket,checked_array,akktid,is_done,is_finish, atid, clicked, durasi)
+{
+  //cek current di plasma
+  var tblList     = document.getElementById("tbl-list-antrian");
+    var tblBody     = tblList.tBodies[0];
+  var lastRow     = tblBody.rows.length;
+  var row         = tblBody.insertRow(lastRow);
+  var x       = 4;
+
+  if (is_finish=='t') {
+    var warna = '#fc9d9d';
+  }else{
+    if(plasmocur=='t'){
+      var warna = xwarna;
+    }else{
+      var warna = '';
+    }
+  }
+
+	if (parseInt(durasi.replace(/\D/, '')) > 10) row.setAttribute('class', 'bg-color-beureum');
+
+  if (is_done == 1) row.setAttribute('class', 'bg-color-greenDark');
+
+  if ( clicked == 't' ) row.setAttribute('class', 'bg-color-kuningnyala');
+
+  var id_loket = checked_array.split('_');
+
+  var newCell0  = row.insertCell(0);
+    newCell0.align  = "center";
+  newCell0.style.border = "1px solid #333333";
+  newCell0.style.background = warna;
+  newCell0.innerHTML = "<div id='"+no_antrian+"_noantrian'>"+no_antrian+"</div>";
+  
+  var newCell1  = row.insertCell(1);
+    newCell1.align  = "center";
+  newCell1.style.border   = "1px solid #333333";
+  newCell1.style.background = warna;
+  newCell1.innerHTML = "<div id='"+no_antrian+"_create'>"+create_time+"</div>";
+  
+  var newCell2  = row.insertCell(2);
+    newCell2.align  = "center";
+  newCell2.style.border   = "1px solid #333333";
+  newCell2.style.background = warna;
+  newCell2.innerHTML = "<div id='"+no_antrian+"_durasi'>"+durasi+"</div>";
+  
+  var newCell3  = row.insertCell(3);
+    newCell3.align  = "left";
+  newCell3.style.border   = "1px solid #333333";
+  newCell3.style.background = warna;
+  newCell3.innerHTML = "<div id='"+no_antrian+"_plasma'>&nbsp;&nbsp;"+plasma+"</div>";
+
+
+  for (var key in data_loket) {
+      if (data_loket.hasOwnProperty(key)) {
+        var checked_radio = "";
+
+        if(key == id_loket[1])
+        {
+          checked_radio = "checked='checked'";
+        }
+
+        var loop_id         = parseInt(x);
+          var newCell35         = row.insertCell(loop_id);
+        newCell35.align       = "center";
+      newCell35.style.border    = "1px solid #333333";
+      newCell35.style.background  = warna;
+
+      if ( atid == data_loket[key] )
+      {
+        newCell35.innerHTML     = `<div id='${no_antrian}_plasma'>&nbsp;&nbsp;
+                                      <input name='a_ktid[${akktid}]' id='idrad_${akktid}_${key}' value='{{Panggil di loket ini}}' data-noantri="${no_antrian}" data-atid="${data_loket[key]}" data-id="${akktid}" data-loket="${key}" type='button' class="btn btn-small btn-primary panggil_antri" />
+                                    </div>`;
+
+        if(key == id_loket[1] && is_done == 1)
+        {
+          newCell35.innerHTML     += `<div id='${no_antrian}_plasma'>&nbsp;&nbsp;
+                                        <input name='a_ktid[${akktid}]' id='idrad_${akktid}_${key}' value='{{Selesai Antri}}' data-noantri="${no_antrian}" data-atid="${data_loket[key]}" data-id="${akktid}" data-loket="${key}" type='button' class="btn btn-small btn-primary selesai_antri" />
+                                      </div>`;
+        }
+
+      }
+
+        if (is_finish == 't') $('#idrad_' + akktid + '_' + key).attr('disabled', true);
+      }
+      x++;
+  }   
+}
+
+$(document).off('click', '.selesai_antri').on('click', '.selesai_antri', function(){
+  const akktid  = $(this).data('id')
+  const noantri = $(this).data('noantri')
+
+  if ( confirm('Antrian ' +noantri+ ' sudah selesai ?') )
+  {
+    $.ajax({
+      url : "index.php?mod=ant_awal&cmd=finish_antrian",
+      type: "POST",
+      data: { akktid: akktid},
+      success: function(rs){
+          show_list_resep(0);
+      }
+    });
+  }
+
+})
+
+$(document).off('click', '.panggil_antri').on('click', '.panggil_antri', function(){
+  const atid    = $(this).data('atid')
+  const aktid   = $(this).data('loket')
+  const akktid  = $(this).data('id')
+  const noantri = $(this).data('noantri')
+  const kode    = noantri.charAt(0)
+  const loket   = $('td#td_loket_'+aktid).html()
+
+  if ( confirm('Panggil Antrian ' +noantri+ ' di ' +loket+ '?') )
+  {
+    $.ajax({
+      url : "index.php?mod=ant_awal&cmd=uppanggil",
+      type: "POST",
+      data: { 
+          curr    : '', 
+          kode    : kode, 
+          atid    : atid, 
+          plasma  : atid,
+          akktid  : akktid,
+          aktid   : aktid,
+          noantri : noantri,
+          },
+      success: function(rs){
+        show_list_resep(0);
+      }
+    });
+  }
+
+})
+
+function clearListPengganti() {
+	var tblList     = document.getElementById("tbl-list-antrian");
+    var tblBody     = tblList.tBodies[0];
+	var lastRow     = tblBody.rows.length;
+    for(var i=lastRow-1;i>=0;i--) {
+		tblBody.deleteRow(i);
+	}
+}
+
+function show_list_resep(awal) {
+  //var z = $('#is_finish').val();
+
+  const clicked = $('#clicked').val()
+
+  $.ajax({
+    url : '?mod=ant_awal&cmd=listantri&atid={atid}&from={VFROM}&clicked='+clicked+'&',
+    data: {atid:'{atid}',awal:awal,plasmoid:{plasmoid}},
+    type: 'POST',
+    beforeSend: function(){
+      block()
+    },
+    success: function(data){
+      var hasil = $.evalJSON(data);
+      if(hasil[0].status=='1') {
+        clearListPengganti();
+
+        /* clear jumlah total data antri */
+        $('td[id^=jml_]').html('');
+
+        for(i=1;i<hasil[0].no;i++) {
+          
+          addItem(hasil[i].vnoantrian,hasil[i].create_time,hasil[i].plasmoid,hasil[i].plasmocur,hasil[i].warna,hasil[i].count_array,hasil[i].checked_array,hasil[i].akktid,hasil[i].is_done,hasil[i].is_finish,hasil[i].atid,hasil[i].clicked, hasil[i].durasi);
+
+          const curData = $('#jml_'+hasil[i].atid).html();
+
+          if ( !curData ){
+            $('#jml_'+hasil[i].atid).html(1)
+          }
+          else {
+            $('#jml_'+hasil[i].atid).html(parseInt(curData)+1)
+          }
+          
+        }
+      }
+
+      unblock()
+    }
+  })
+}
+
+function ref(x) {
+  show_list_resep(0);
+}
+
+$(document).ready(function () {
+	show_list_resep(0);
+
+  const NODE_URL = "{ipnodejs}";
+  const initSocket = () => {
+    const socket = io(NODE_URL)
+
+    socket.on('connect_error', err => {
+      alert('Gagal menghubungkan ke socket.')
+    })
+
+    return socket
+  }
+
+  const socket = initSocket();
+
+  <!-- BEGIN DYNAMIC BLOCK: sockets -->
+    socket.on(`kios.new_queue.{atid}`, function(data) {
+        show_list_resep(0)
+    });
+  <!-- END DYNAMIC BLOCK: sockets -->
+
+});
+
+$(document).on('keyup', '#search-no-antri', function() {
+  // Declare variables
+  var filter, table, tr, td, i, txtValue;
+  filter = $(this).val().toUpperCase();
+  table = document.getElementById("tbl-list-antrian");
+  tr = table.getElementsByTagName("tr");
+
+  // Loop through all table rows, and hide those who don't match the search query
+  for (i = 1; i < tr.length; i++) {
+    td = tr[i].getElementsByTagName("td")[0];
+    if (td) {
+      txtValue = td.textContent || td.innerText;
+      if (txtValue.toUpperCase().indexOf(filter) > -1) {
+        tr[i].style.display = "";
+        continue;
+      } else {
+        tr[i].style.display = "none";
+      }
+    }
+    
+  }
+});
+
+</script>
+<table width="100%">
+  <tr>
+    <td width="10%">
+      <input type="text" id="search-no-antri" placeholder="{{Ketikan No Antrian}}">
+    </td>
+    <td width="25%">
+      <input type="text" style="width: 30px;height: 5px; background-color: #ff7676;" readonly="" disabled="">
+      <b>Durasi > 10 menit</b>
+    </td>
+    <td width="25%">
+      <input type="text" style="width: 30px;height: 5px; background-color: #6BD172;" readonly="" disabled="">
+      <b>Telah Dipanggil</b>
+    </td>
+    <td width="25%">
+      <input type="text" style="width: 30px;height: 5px; background-color: #E4E870;" readonly="" disabled="">
+      <b>Antrian Yang muncul di plasma</b>
+    </td>
+    <td width="25%">
+      <select name="clicked" id="clicked" onchange="ref(this.value)">
+        <option value=""></option>
+        <option value="f">Belum Dipanggil</option>
+        <option value="t">Telah Dipanggil</option>
+      </select>
+    </td>
+  </tr>
+</table>
+<table id="tbl-list-antrian" style="background:#FFFFFF;border: 1px solid #333333; width:100%;font: 0.7em bold Arial, Helvetica, sans-serif; text-align:center;">
+<thead>
+  <tr style="color:#FFFFFF; background:#333333;">
+    <td style="border-right:1px solid #FFFFFF" width='5%'>NO ANTRIAN</td>
+    <td style="border-left:1px solid #FFFFFF" width='15%'>TANGGAL</td>
+    <td style="border-left:1px solid #FFFFFF" width='5%'>Durasi</td>
+    <td style="border-left:1px solid #FFFFFF" width='10%'>TIPE PASIEN</td>
+    {header_loket}
+  </tr>
+</thead>
+<tbody>
+</tbody>
+<tfoot>
+<!-- BEGIN DYNAMIC BLOCK: row -->
+<tr><td colspan="2" style="text-align:right;font-weight:bold;">TOTAL {NMTOMBOL}</td><td id="jml_{atid}">{JML}</td></tr>
+<!-- END DYNAMIC BLOCK: row -->
+</tfoot>
+</table>
+
+<!-- end ant_setting_reslist_socket.html -->

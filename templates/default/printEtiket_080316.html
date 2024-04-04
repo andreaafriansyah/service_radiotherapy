@@ -1,0 +1,29 @@
+<!-- start printEtiket.html -->
+<style>
+    .etiket { margin-top: 20px!important; }
+    .etiket:first-child { margin-top: 0!important; }
+	.etiket .medicine {font-size: 0.56em;}
+	.etiket .usage {font-size: 0.58em;}
+	.etiket .medicine span {float: none;}
+</style>
+<div class="print_function">        
+    <input type="button" value="Print" onclick="window.print();" />
+    <input type="button" value="Close" onclick="JavaScript:window.close();" /> 
+</div>
+<div class="print" style="margin: 0;">
+<!-- BEGIN DYNAMIC BLOCK: row -->
+    <div class="etiket" style="width: 5cm; margin-left: 0px;">
+    	<div class="patient">{VNAMAPASIEN} / {VUMUR}</div>	
+    	<div class="number"><strong>MRN #</strong> : {VNORM}<span><strong>Reg #</strong> : {VNOREG}</span></div>	
+    	<!-- <div class="status">{VWARD} {tgl} : {VTGL}</div> -->	
+   		<div class="prescriptionnum">{resep} : <span>{VRESEP}</span></div>
+        <!-- <div class="medicine">{VNMOBAT} | <span>{qty} : {VQTY}</span></div> -->
+        <div class="medicine">{VNMOBAT} | <span>{qty} : {VQTY}</span></div>
+		<div class="usage">{VSIGNA} | {VSIGNAPLUS}</div>
+		<!-- <div class="usage">{VSIGNAPLUS}</div> -->
+		<!-- <div class="usage">{VWARNING}</div> -->
+        <div class="usage">{VKETERANGAN}</div>
+    </div>
+<!-- END DYNAMIC BLOCK: row -->
+</div>
+<!-- start printEtiket.html -->

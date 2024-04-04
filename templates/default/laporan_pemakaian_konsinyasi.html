@@ -1,0 +1,163 @@
+<!-- START: laporan_pemakaian_konsinyasi.html -->
+<script src="assets/jquery_select2/select2.full.min.js"></script>
+<script src="assets/jquery_select2/select2-dropdownPosition.js"></script>
+<link rel="stylesheet" href="assets/jquery_select2/select2.css">
+<style type="text/css">
+	.select2-container {
+		width: 100% !important;
+	}
+	form fieldset div span {
+		padding: 0px 0;
+		margin:0px 0;
+	}
+
+	.select2-results__option:not([id]) {
+		min-height: 12.8px;
+	}
+	.select2-container--default .select2-selection--single {
+		padding-left: 5px !important;
+	}
+	.select2-results {
+		font-size: 80%;
+	}
+</style>
+<script type="text/javascript">
+	$(document).ready(function () {
+		$('#kel_brg, #dok_or_op, #kode_supp').select2({
+			dropdownPosition: 'below',
+		});
+	});
+</script>
+
+<script type="text/javascript">
+	function print_excel (is_xls)
+	{
+		var url = "cetak.php?mod=pharmacy_depot_nh&cmd=list_konsinyasi";
+		url += "&tgl1="+$("#tgl1").val();
+		url += "&tgl2="+$("#tgl2").val();
+		url += "&pid="+$("#pid").val();
+		url += "&nama="+$("#nama").val();
+		url += "&itemname="+$("#itemname").val();
+		url += "&dok_or_op="+$("#dok_or_op").val();
+		url += "&kel_brg="+$("#kel_brg").val();
+		url += "&kode_supp="+$("#kode_supp").val();
+
+		if (is_xls == 't')
+			window.location.replace(url+'&is_excel=t&{SID}');
+
+		if (is_xls == 'f')
+			NewWindow(url+'&is_print=t&{SID}', 'print_konsinyasi', '1000', '600', 'yes');
+	}
+</script>
+<div class="general-container">
+
+    <form name="frm_btal_ok" method="GET" action="?" class="forms">
+    	<input type="hidden" name="mod" id="mod" value="pharmacy_depot" />
+    	<input type="hidden" name="cmd" id="cmd" value="list_konsinyasi" />
+
+    	<header>
+    	    <div class="search-toggle"></div>
+
+    	    {{Laporan Konsinyasi}}
+    	</header>
+
+    	<div class="form-bg padding-10">
+            <fieldset class="fth" style="height: 53px;">
+                <div>
+                    <label class="float-fix">{{Tgl. Operasi}}</label>
+                    <input class="float" style="width: 32%; text-align: center;" type="text" name="tgl1" id="tgl1" value="{TGL1}" readonly="" />
+                    <span class="float append fas fa-calendar-alt" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+                    <span class="float" style="margin: 0 5px;">S/D</span>
+                    <input class="float" style="width: 32%; text-align: center;" type="text" name="tgl2" id="tgl2" value="{TGL2}" readonly="" />
+                    <span class="float append fas fa-calendar-alt" onclick="return showCalendar('tgl2', 'dd-mm-y')"></span>
+                </div>
+            </fieldset>
+
+            <fieldset class="fth">
+                <div>
+                    <label class="float-fix">{{No. RM}}</label>
+                    <input type="text" name="pid" id="pid" value="{PID}" />
+                </div>
+            </fieldset>
+
+            <fieldset class="fth">
+                <div>
+                    <label class="float-fix">{{Nama Pasien}}</label>
+                    <input type="text" name="nama" id="nama" value="{NAMA}" />
+                </div>
+            </fieldset>
+
+            <fieldset class="fth">
+                <div>
+                    <label class="float-fix">{{Nama Lensa}}</label>
+                    <input type="text" name="itemname" id="itemname" value="{ITEMNAME}" />
+                </div>
+            </fieldset>
+
+            <fieldset class="thd">
+                <div>
+                    <label class="float-fix">{{Kategori}}</label>
+                    {CBKAT}
+                </div>
+            </fieldset>
+
+            <fieldset class="thd">
+                <div>
+                    <label class="float-fix">{{Dokter}}</label>
+                    {CB_DOK}
+                </div>
+            </fieldset>
+
+            <fieldset class="thd">
+                <div>
+                    <label class="float-fix">{{Supplier}}</label>
+                    {CBSUPP}
+                </div>
+            </fieldset>
+        </div>
+
+        <footer>
+    		<input class="btn btn-primary" type="submit" name="btn_cari" id="btn_cari" value="TAMPIL" />
+    		<input class="btn btn-default" type="button" name="btn_preview" id="btn_preview" value="PRINT PREVIEW" onClick="print_excel('f');" />
+    		<input class="btn btn-default" type="button" name="btn_preview" id="btn_preview" value="EXCEL" onClick="print_excel('t');" />
+    	</footer>
+    </form>
+
+    <table width="100%" class="typ1 strp">
+    	<thead>
+    		<tr>
+    			<th width="40">NO</th>
+    			<th>NAMA BARANG</th>
+    			<th>SUPPLIER</th>
+    			<th width="100">JUMLAH</th>
+    			<th>SATUAN</th>
+    			<th>KODE PO</th>
+    			<th>KETERANGAN</th>
+    		</tr>
+    	</thead>
+    	<tbody>
+    		<!-- BEGIN DYNAMIC BLOCK: row -->
+    		<tr>
+                <td>{VNO}</td>
+                <td>{VNAMABARANG} {VPOWER} {VSERIAL}
+                </td>
+                <td>{VSUPPLIER}</td>
+                <td align="center">{VJUMLAH}</td>
+                <td align="center">{VSATUAN}</td>
+                <td align="center">{VKODE_PO}</td>
+                <td>{VPASIEN} <strong>[{VRM}]</strong><br />
+                {VDOKTER}<br />
+                {VNO_REG}<br />
+                {VTANGGAL}</td>
+    		</tr>
+    		<!-- END DYNAMIC BLOCK: row -->
+    	</tbody>
+    	<tfoot>
+    		<tr>
+    			<td colspan="6">{PREVNEXT}</td>
+    		</tr>
+    	</tfoot>
+    </table>
+
+</div>
+<!-- END: laporan_pemakaian_konsinyasi.html -->

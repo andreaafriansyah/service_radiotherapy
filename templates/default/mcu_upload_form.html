@@ -1,0 +1,397 @@
+<!-- start mcu_upload_form -->
+<script language="javascript">
+/**
+ * Refreshing form input for mcu.
+ */
+  function refresh_by_mpid(mcfid,mpid)
+  {
+    document.frm.action = '?mod=mcu_upload&cmd=form_upload&{SID}';
+        document.frm.action += '&mcfid='+mcfid;
+        document.frm.action += '&mpid='+mpid;
+        document.frm.action += '&nama_penjamin='+nama_penjamin;
+        document.frm.action += '&harga_paket='+harga_paket;
+        document.frm.action += '&nama_paket='+nama_paket;
+        document.frm.action += '&format_error={VFORMAT_ERROR}';
+    document.frm.submit();
+    return true;
+  }
+
+  function refresh_by_mcfid(mpid,mcfid)
+  {
+    document.frm.action = '?mod=mcu_upload&cmd=form_upload&{SID}';
+        document.frm.action += '&mcfid='+mcfid;
+        document.frm.action += '&mpid='+mpid;
+        document.frm.action += '&nama_penjamin='+nama_penjamin;
+        document.frm.action += '&harga_paket='+harga_paket;
+        document.frm.action += '&nama_paket='+nama_paket;
+        document.frm.action += '&format_error={VFORMAT_ERROR}';
+    document.frm.submit();
+    return true;
+  }
+    
+    function download_csv(f, ext) {
+        f.action = '?mod=mcu_upload&cmd=form_upload&mode=download&ext='+ext+'&{SID}';
+        f.submit();
+        return true;
+    }
+    
+    function CheckFormInput(myfrm_upload)
+    {
+        <!-- BEGIN DYNAMIC BLOCK: mcu_row_check -->
+        {MYCHECKDOCTOR}
+        <!-- END DYNAMIC BLOCK: mcu_row_check -->   
+        
+        if(!checkBlank(MWJ_findObj('mcfid'))) return false;
+        if(!checkBlank(MWJ_findObj('mpid'))) return false;
+        if(!checkBlank(MWJ_findObj('koor_dok'))) return false;
+        if(!checkBlank(MWJ_findObj('file'))) return false;
+
+        var nama_paket = document.getElementById("nama_paket").value;
+        var harga_paket = document.getElementById("harga_paket").value;
+        var nama_penjamin = document.getElementById("nama_penjamin").value;
+        // return false;
+        if(harga_paket==0){
+            alert('Tarif Paket Tidak Boleh 0!');
+            return false;
+        }
+
+
+        $('#error-alert').hide();
+        document.getElementById('preload').style.display='';
+        document.getElementById('btnPop_ok').style.display='';
+        document.getElementById('vnm_perusahaan').innerHTML = nama_penjamin;
+        document.getElementById('vnm_paket').innerHTML = nama_paket;
+        document.getElementById('vhrg').innerHTML = 'Rp. '+harga_paket;
+        return false;
+
+        // var r = confirm("Apakah anda yakin akan mendaftarkan seluruh pasien dalam file ini?\n\nNama Perusahaan : "+nama_penjamin+"\nNama Paket yang dipilih : "+nama_paket+"\nHarga Paket : Rp. "+harga_paket+"\n\nYAKIN INGIN MELANJUTKAN PROSES? KLIK OK UNTUK MELANJUTKAN PROSES!");
+        var r = false;
+        if (r == true) {
+          return true;
+        } else {
+          return false;
+        } 
+
+        // if(confirm("Apakah anda yakin akan mendaftarkan seluruh pasien dalam file ini?\nNama Perusahaan : "+$nama_penjamin+"\nNama Paket yang dipilih : "+$nama_paket+"\nHarga Paket : "+$tarif_paket+"\n\nPROSES TIDAK DAPAT DIBATALKAN, KLIK OK UNTUK MELANJUTKAN PROSES") == true){return true;}else{window.location.replace("?mod=mcu_upload&cmd=form_upload&'.MYSID.'");}
+
+        //return true;  
+    }
+</script>
+<script type="text/javascript">
+    $(document).ready(function ()
+      {
+            document.getElementById('preload').style.display='none';
+            document.getElementById('divbtnPop').style.cssFloat='none';
+            document.getElementById('btnPop_ok').style.display='none';
+
+            if ('{VFORMAT_ERROR}' != '') parseError();
+      });
+
+function btnforAction(tipe,frm){
+  if(tipe == '1'){
+    document.getElementById('preload').style.display='none';
+    $('#error-alert').show();
+    frm.submit();
+  }else{
+    document.getElementById('divbtnPop').style.cssFloat='none';
+    document.getElementById('btnPop_ok').style.display='none';
+    document.getElementById('preload').style.display='none';
+    // document.getElementById('btnSave').value = 'Bayar';
+    $('#error-alert').show();
+    // document.getElementById('btnSave').disabled = false;
+    return false;
+  }
+}
+
+function show_tooltip(tipe)
+{
+    $("#legend1").slideToggle();
+    if (tipe==1) {
+        document.getElementById('notif').innerHTML = 'Daftar penjamin di List ini berasal dari Penjamin yang sudah di set di menu Daftar MCU Masal';
+    }else if (tipe==2) {
+        document.getElementById('notif').innerHTML = 'Apabila list paket tidak muncul/tidak sesuai, silahkan hubungi IT untuk cek pengaturan mapping paket MCU berdasarkan penjamin di master data';
+    }else if (tipe==3) {
+        document.getElementById('notif').innerHTML = 'Pastikan format file adalah CSV/XLS dan pastikan semua isian dalam file sudah mengikuti format yang terlampir dalam template';
+    }
+}
+
+function parseError() {
+  $('#error-alert').show();
+  let format_error = JSON.parse(atob('{VFORMAT_ERROR}'));
+  console.log(format_error);
+  Object.keys(format_error).forEach(function (rowId) {
+    const { row, col } = format_error?.[rowId];
+    let colArr = [];
+    Object.keys(col).forEach(function (colId) {
+      colArr.push(col?.[colId]);
+    });
+    let msg = colArr.join(', ') + ' belum diisi!';
+    let html = `
+    <div class="error-msg">
+      <div class="error-row">- Row ${row}</div>
+      <div class="error-separator">:</div>
+      <div class="error-cols">${msg}</div>
+    </div>`;
+    $('#error-alert #error-content').append(html);
+  });
+}
+
+</script>
+<style type="text/css">
+#preload{
+  background: rgba(0,0,0,0.2);
+  height: 2500px;
+  width: 100%;
+  position: fixed;
+  margin-top: -50px;
+  overflow: none !important;
+  z-index: 999999;
+  padding:30px;
+  font-family: 'Microsoft Sans Serif';
+}
+
+#wrapper_preload{
+  border-radius: 15px;
+  width: 540px;
+  margin:auto;
+
+}
+#box_preload{
+  border-radius: 15px;
+  width: 100%;
+  border:1px solid black;
+  background: white;
+}
+#title_preload{
+  border-top-left-radius: 15px;
+  border-top-right-radius:15px;
+  padding:3px;
+  border-bottom:1px solid black;
+  font-weight: bold;
+  background: #3276B1;
+}
+#fill_title_preload{
+  text-align: center;
+  color:white;
+  margin-top: 5px;
+}
+#content_preload{
+  padding:5px;
+}
+
+#fill_content_preload p{
+  margin-left:10px;
+  font-size:12pt;
+  margin-top:5px;
+}
+
+#footer_preload{
+  text-align: center;
+  margin-top:10px;
+  padding:10px;
+}
+
+#content_footer_preload{
+  width: 33%;
+  margin:auto;
+  
+}
+
+#error-alert {
+  display: none;
+}
+.error-msg {
+  padding: 10px;
+  display: flex;
+  line-height: 1.5em;
+}
+.error-row {
+  width: 10%;
+}
+.error-separator {
+  width: 1%;
+}
+.error-cols {
+  width: 89%;
+}
+</style>
+
+<style type="text/css">
+    .alert-warning {
+        border-color: #dfb56c;
+        color: #826430;
+        background-color: #efe1b3;
+    }
+
+    .alert-danger {
+        border-color: #f5c6cb;
+        color: #721c24;
+        background-color: #f8d7da;
+    }
+
+    .alert {
+        margin-bottom: 20px;
+        margin-top: 0;
+        color: #675100;
+        border-width: 0;
+        border-left-width: 5px;
+        padding: 10px;
+        border-radius: 0;
+        -webkit-border-radius: 0;
+        -moz-border-radius: 0;
+    }
+
+    #legend1 {
+        display: none;
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        width: 100%;
+        z-index: 100000;
+    }
+</style>
+<div id="legend1" style="display: none;">
+    <div class="legend-container">
+        <table width="100%" class="typ2">
+            <tbody>
+                <tr>
+                    <td>
+                        <div class="alert alert-warning" style="text-align: justify;">
+                          <strong><i class="fa fa-info-circle"></i> Penjelasan Fitur : </strong>
+                          <br>
+                          <br>
+                          <p id="notif"></p>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="general-container">
+<div class="padding-10" id="error-alert">
+  <div class="alert alert-danger" id="error-content" style="text-align: justify;">
+    <span class="text-bold"><i class="fa fa-info-circle"></i> Error Upload Info : </span>
+  </div>
+</div>
+
+<div id='preload'>
+  <div id='wrapper_preload'>
+      <div id='box_preload'>
+        <div id='title_preload'>
+          <div id='fill_title_preload'>
+            Konfirmasi Upload
+          </div>
+        </div>
+        <div id='content_preload'>
+           <div id='fill_content_preload'>
+            <table width="100%">
+                <tr>
+                    <td colspan="2">Anda akan melakukan proses upload dengan detail berikut :</td>
+                </tr>
+                <tr>
+                    <td width="30%">Nama Perusahaan</td>
+                    <td width="70%">: <font id="vnm_perusahaan"></font></td>
+                </tr>
+                <tr>
+                    <td width="30%">Nama Paket</td>
+                    <td width="70%">: <font id="vnm_paket"></font></td>
+                </tr>
+                <tr>
+                    <td width="30%">Tarif Paket</td>
+                    <td width="70%">: <font id="vhrg"></font></td>
+                </tr>
+            </table>
+           </div>
+        </div>
+        <div id='footer_preload'>
+          <div id='content_footer_preload'>
+              <div style='float:left' id='divbtnPop'>
+                <input type='button' class="btn btn-primary" id='btnPop_batal' value='Batal' onclick="btnforAction('0',document.forms['frm_upload']);"/>
+                <input type='button' class="btn btn-primary" id='btnPop_ok' value='OK' onclick="btnforAction('1',document.forms['frm_upload']);"/>
+              </div>
+              <br style="clear: both">
+          </div>
+        </div>
+      </div>
+  </div>
+</div>
+    <form name="frm" id="frm" method="post" enctype="multipart/form-data" action="?mod=mcu_upload&cmd=act_upload&{SID}" onSubmit="return checkBlank(frm.ifirm_id,frm.mpid,frm.koor_dok,frm.doctor_id_,frm.file);" class="forms">
+        <header>{Registrasi_MCU_Pasien_Perusahaan_via_Upload_File}</header>
+        <div class="padding-10 form-bg">
+          <fieldset class="thd">
+            <div class="left">
+              <label>Format File Download</label>
+              <select name="ext_download" id="ext_download">
+                <option value="csv">CSV</option>
+                <option value="xls" selected>Excel</option>
+              </select>
+          </fieldset>
+          <fieldset class="thd">
+            <div class="left">
+              <label>Download Template</label>
+              <input
+                class="btn btn-default"
+                name="bXLSMCUPerusahaan"
+                type="button" id="bXLSMCUPerusahaan"
+                onclick="download_csv(this.form, $('#ext_download').val());"
+                value="Unduh Template Pasien Perusahaan"
+              />
+            </div>
+          </fieldset>
+            <div class="clear-fix"></div>
+        </div>
+    </form>
+
+    <form name="frm_upload" id="frm_upload" method="post" enctype="multipart/form-data" action="?mod=mcu_upload&cmd=act_upload&{SID}" class="forms" onsubmit="return CheckFormInput(frm_upload);">
+        <input type="hidden" name="nama_penjamin" id="nama_penjamin" value="{VNAMA_PENJAMIN}">
+        <input type="hidden" name="harga_paket" id="harga_paket" value="{VHARGA_PAKET}">
+        <input type="hidden" name="nama_paket" id="nama_paket" value="{VNAMA_PAKET}">
+        <div class="padding-10 form-bg">
+            <fieldset class="thd">
+                <div>
+                    <label>{Penjamin/Perusahaan} <a style="font-size: 8pt;" class="fas fa-question-circle" onclick="show_tooltip(1);"></a></label>
+                    {VMCFID}
+                </div>
+            </fieldset>
+            <fieldset class="thd">
+                <div>
+                    <label>{Paket_MCU} <a style="font-size: 8pt;" class="fas fa-question-circle" onclick="show_tooltip(2);"></a></label>
+                    {PAKETLIST}
+                </div>
+            </fieldset>
+            <fieldset class="thd">
+                <div>
+                    <label>{Koordinator_Team}</label>
+                    {MCU_KOOR_DOC}
+                </div>
+            </fieldset>
+            <div class="clear clear-fix"></div>
+            <fieldset class="thd">
+                <div>
+                    <label>Upload File <a style="font-size: 8pt;" class="fas fa-question-circle" onclick="show_tooltip(3);"></a></label>
+                    <span style="float: left; width: 50%;" id="lbl_file">
+                        <input type="file" name="file" id="file" value=""/>
+                    </span>
+                </div>
+            </fieldset>
+            <!-- BEGIN DYNAMIC BLOCK: mcu_row_mod -->
+            <fieldset>
+                <div>
+                    <label>{MCU_MODULE_NAME}</label>
+                    {MCU_MODULE_DOC}
+                </div>
+            </fieldset>
+            <!-- END DYNAMIC BLOCK: mcu_row_mod -->
+        </div>
+        <footer>
+            <input style="float: left;" class="btn btn-default" name="Button" type="button" value="Daftar Baru Perusahaan"  onClick="document.location='?mod=mcu_perusahaan&cmd=registrasi_perusahaan&{SID}';">
+            <input class="btn btn-default" name="login_button" type="button"  value="{Batal}" onClick="history.go(-1);">
+            <input class="btn btn-primary" type="button" name="Submit" value="Unggah" onclick="CheckFormInput(document.forms['frm_upload']);" >
+        </footer>
+    </form>
+
+</div>
+<!-- end mcu_upload_form -->

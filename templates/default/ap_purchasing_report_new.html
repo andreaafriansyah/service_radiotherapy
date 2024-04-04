@@ -1,0 +1,97 @@
+<!-- start advance_settlement_report -->
+<script src="images/calendar2.js" type=text/javascript></script>
+<script src="images/calendar2-en.js" type=text/javascript></script>
+<script src="images/calendar2-start.js" type=text/javascript></script>
+<script type="text/javascript">
+   function print(form)
+ {
+    var sdate = document.getElementById('sdate').value;
+    var edate = document.getElementById('edate').value;
+    var nopo = document.getElementById('nopo').value;
+    var nogr = document.getElementById('nogr').value;
+    var nama_supp = document.getElementById('nama_supp').value;
+   
+
+
+    NewWindow('?mod=finance_ap_noheader&cmd=ap_purchasing_report_new&cari=1&excel=yes2&sdate='+sdate+'&edate='+edate+'&nogr='+nogr+'&nopo='+nopo+'&nama_supp='+nama_supp,'tes','1350','800','yes');
+ } 
+</script>
+
+<h1>Report Ap Purchasing New</h1>
+<form name="frm" id="frm" action="?mod=finance_ap&cmd=ap_purchasing_report_new" method="post" style="width:500px;" class="centered">
+<table width="100%"   >
+    <tr> 
+      <td width="40%" class="label">Periode Pencairan </td>
+      <td>
+      <input type="text" id="sdate" name="sdate" value="{sdate}" maxlength="10" size="10"><img width="16"  onclick="return showCalendar('sdate', 'dd-mm-y')" src="images/date_picker.gif"/> 
+<b>s/d</b> <input type="text" id="edate" name="edate" value="{edate}" maxlength="10" size="10"><img width="16"  onclick="return showCalendar('edate', 'dd-mm-y')" src="images/date_picker.gif"/></td>
+    </tr>
+    <tr>
+    <td class='label'>PBF</td>
+    <td>{VPBF}</td>
+    </tr>
+     <td class='label'>NO GRN</td>
+    <td><input type='text' name='nogr' id='nogr' value='{vnogr}'/></td>
+    </tr>
+    <tr>
+    <td class='label'>NO PO</td>
+    <Td><input type='text' name='nopo' id='nopo' value='{vnopo}'/></Td>
+    </tr>
+  
+  </table>
+        <input type="submit" name="submit" value="Cari" onclick="frm.action='?mod=finance_ap&cmd=ap_purchasing_report_new&cari=1';frm.submit();"  />
+        <input type="submit" name="Excel" value="Ekspor Ke Excel" onclick="frm.action='?mod=finance_ap_noheader&cmd=ap_purchasing_report_new&cari=1&excel=yes';frm.submit();" />
+         <input name="login_button" type="button"  value=" PRINT " onClick="print(this);">
+</form>
+
+
+<div class="listing">
+  <table width="100%" >
+  <tr>
+  <Th colspan='2' style='background-color: #FF7266;'> MASIH ADA SISA HUTANG </Th>
+  <th colspan="8"></th>
+  </tr>
+  <!--  <tr> 
+      <th width="4%" >NO</th>
+       <th>PBF</th>
+      <th>NO PO</th>
+      <th>NO GRN</th>
+      <th>TOTAL HUTANG</th>
+      <th>DP</th>
+      <th>CICILAN</th>
+      <th>DIBAYAR</th>
+      <th>TGL BAYAR</th>
+      <th>BANK</th>
+      <th>SISA HUTANG</th>
+     
+    </tr>-->
+
+<!-- BEGIN DYNAMIC BLOCK: row -->
+
+    
+  <!--  <tr> 
+      <td align="center">{VNO}</td>
+      <td>{VPBF}</td>
+      <td align="center" nowrap="nowrap">{VPO}</td>
+      <td align="center" nowrap="nowrap">{VGRN}</td>
+      <td align="right" nowrap="nowrap">{VTOTALHUTANG}</td>
+      <td align="right" nowrap>{VDP}</td>
+      <td align="right" nowrap>{VCICILAN}</td>
+      <td align="right" nowrap >{VDIBAYAR}</td>
+      <td align="center" nowrap >{VTGL_BAYAR}</td>
+      <td align="center" nowrap >{VBANK}</td>
+      <td align="right" nowrap >{VSISAHUTANG}</td>
+    </tr>  -->
+    {ADD_SUPP}
+    {TABLE_DP}
+    {TABLE_CICILAN}
+    {TAMBAHAN} 
+
+
+<!-- END DYNAMIC BLOCK: row -->
+   
+   
+  </table>  
+</div>
+<!-- end advance_settlement_report -->
+

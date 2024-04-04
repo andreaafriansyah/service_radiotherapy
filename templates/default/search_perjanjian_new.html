@@ -1,0 +1,36 @@
+<!-- start search_perjanjian_new.html --> 
+<table width="100%"  cellspacing="0" >
+  <tr>
+    <td bgcolor="#677E88">  <font color="#FFFFFF">{TITLE}</font></td>
+  </tr>
+</table>
+<form action="?mod=patient_search&{SID}" method="GET" name="form1">
+<input type="hidden" name="is_janji"  value="t">
+  <table width="100%"   >
+    <tr> 
+      <td width="40%" bgcolor="EAF6EC">Medical Record ID: {HIDDEN} </td>
+      <td width="60%" ><input type="text" name="pid" ></td>
+    </tr>
+    <tr> 
+      <td bgcolor="EAF6EC">{NAMA}:</td>
+      <td ><input type="text" name="keyword1" ></td>
+    </tr>
+    <tr> 
+      <td bgcolor="EAF6EC">{ALAMAT}:</td>
+      <td ><input type="text" name="keyword2" ></td>
+    </tr>
+    <tr>
+      <td bgcolor="EAF6EC">{No.HP}:</td>
+      <td ><input name="keyword3" type="text"  id="keyword3"></td>
+    </tr>
+    <tr> 
+      <td bgcolor="EAF6EC">{Tgl.Lahir}:</td>
+      <td ><input name="date_birth" type="text" id="date_birth" >
+      <font size="1">{(Contoh:21-12-1998)}</font></td>
+    </tr>
+  </table>
+  <br><!-- input type="button" value="{PASIEN_BEBAS}"  onClick="document.location.replace('?mod=patient_select&pid=0&cmd=view_detail&{SID}');" -->&nbsp;
+  <input type="submit" name="Submit"  value="{FIND}" onClick="if((form1.pid.value=='')&&(form1.keyword1.value=='')&&(form1.keyword2.value=='')&&(form1.keyword3.value=='')&&(form1.date_birth.value=='')){checkBlank(form1.pid);return false;}">
+  <br>
+</form>
+<!-- end search_perjanjian_new.html -->

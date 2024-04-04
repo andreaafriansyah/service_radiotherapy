@@ -1,0 +1,82 @@
+<!-- start lap_poli_versi_orang_lembang.html -->
+<h1>{REKAPITULASI_DATA_KUNJUNGAN_POLIKILNIK_PER_DOKTER}</h1>
+<form method="post" action="?mod=report_noheader&cmd=poli_dok_versi_orang_lembang&var_be=1&{SID}" name="login_form" style="width: 650px;" class="centered">
+  <table width="100%">
+    <tr> 
+      <td class="label" width="20%">
+      {PERIODA} 
+      </td>
+      <td>
+        <input type="text" name="tgl1" id="tgl1" size="20" maxlength="10" readonly="readonly" value="{tgl1}" /> 
+   	    <img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl1', 'dd-mm-y')" />
+        &nbsp; - &nbsp; 
+        <input type="text" name="tgl2" id="tgl2" size="20" maxlength="10" readonly="readonly" value="{tgl2}" /> 
+        <img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl2', 'dd-mm-y')" />
+        &nbsp;&nbsp; 
+	  <select name="is_malam" id="is_malam"  style="display:none">  
+	    <option value=""></option>      
+        <option value="f" {S_Pagi}>{Pagi}</option>
+		<option value="t" {S_Sore}>{Sore}</option>
+      </select>&nbsp;&nbsp; 
+	  <select name="tipe_pasien" id="tipe_pasien" > 
+	    <option value=""></option>       
+        <option value="b" {S_Baru}>{Baru}</option>
+		<option value="l" {S_Lama}>{Lama}</option>
+      </select>&nbsp; 
+	  	</td>
+    </tr>
+  </table>
+    <input name="login_button" type="submit"  value=" {Tampil} " />
+    <input type="button" value = "{Tutup}" onClick="JavaScript:window.close();"  />
+</form>
+
+<div class="tableTitle" style="display: {DTABEL};">{DATE}</div>
+<div class="listing" style="display: {DTABEL};">
+<table>
+  <thead>
+  <tr>
+    <th align="center" width="330px">{POLI / DOK}</th>
+    <th align="center" >{ST}</th>
+    <th align="center" >{P} (%) </th>
+    <th align="center" >&nbsp;</th>
+  </tr>
+  </thead>
+  <tbody>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+    <td colspan="4" style="padding:0;"><span>{VPOLI}</span></td>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row1 -->
+  <tr>
+    <td>&nbsp;&nbsp;{VDOK}</td>
+    <td align="right">{VST}</td>
+    <td align="right">{VP}</td>
+    <td align="center">{VDE}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row1 -->
+  <tr style="display:{VNONE};">
+    <td style="padding: 0;"><span>Total</span></td>
+    <td align="right" style="padding: 0;"><span>{VT}</span></td>
+    <td style="padding: 0;"><span>&nbsp;</span></td>
+    <td style="padding: 0;"><span>&nbsp;</span></td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  <tr><td style="padding: 0;"><span>Total Seluruhnya</span></td>
+    <td align="right" style="padding: 0;"><span>{VTot}</span></td>
+    <td style="padding: 0;"><span>&nbsp;</span></td>
+	<td style="padding: 0;"><span>&nbsp;</span></td>
+  </tr>
+  </tbody>
+<tfoot>
+    <tr> 
+      <td colspan="4">
+      NB:<br />
+      1. This Report Exclude GIZI, OTC (Lab,Rad)<br />
+      2. This Report Base On Registration Date
+    </tr>
+ </tfoot>
+</table>
+<input type="button" name="Button" value=" Save To Excel " class="buttons" 
+onclick="window.location.replace('?mod=report_noheader&cmd=poli_dok_versi_orang_lembang&is_excel=1&tgl1={tgl1}&tgl2={tgl2}&is_malam={is_malam}&tipe_pasien={tipe_pasien}&Submit=+Tampil+');" />
+</div>
+<!-- end lap_poli_versi_orang_lembang.html -->

@@ -1,0 +1,7 @@
+<?xml version="1.0"?>
+<layout>
+<mid>
+<part type="graphical" name="user" sub="auth" /> 
+<part type="graphical" name="masterdata.farmasi.farmasi_obat_pbf" sub="farmasi_list_obat" />
+</mid>
+</layout>

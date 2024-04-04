@@ -1,0 +1,141 @@
+<!-- START laporan_visite_dokter.html -->
+<script type="text/javascript">
+function toExcel(){
+        if(document.getElementById('is_doc_rep').checked == true) var dok_rep = 't';
+        else var dok_rep = '';
+
+        if(document.getElementById('is_unuse_operasi').checked == true) var uop = 't';
+        else var uop = '';
+
+        window.location.replace("?mod=rekap_ap_dokter_nomenu&cmd=visite_dokter&tgl1="+$("#tgl1").val()+"&tgl2="+$("#tgl2").val()+"&doc_id="+$("#doc_id").val()+"&nama_pasien="+$("#nama_pasien").val()+"&no_rm="+$("#no_rm").val()+"&no_regis="+$("#no_regis").val()+"&ifirm_id="+$("#ifirm_id").val()+"&is_unuse_operasi="+uop+"&is_doc_rep="+dok_rep+"&is_excel=1");
+}
+function toPrint(){
+        if(document.getElementById('is_doc_rep').checked == true) var dok_rep = 't';
+        else var dok_rep = '';
+
+        if(document.getElementById('is_unuse_operasi').checked == true) var uop = 't';
+        else var uop = '';
+
+        popFullScreen("?mod=rekap_ap_dokter_nomenu&cmd=visite_dokter&tgl1="+$("#tgl1").val()+"&tgl2="+$("#tgl2").val()+"&doc_id="+$("#doc_id").val()+"&nama_pasien="+$("#nama_pasien").val()+"&no_rm="+$("#no_rm").val()+"&no_regis="+$("#no_regis").val()+"&ifirm_id="+$("#ifirm_id").val()+"&is_unuse_operasi="+uop+"&is_doc_rep="+dok_rep+"&is_print=1");
+}
+</script>
+<div class="general-container">
+
+    <form method="GET" action="?mod=rekap_ap_dokter&cmd=visite_dokter" id="frm" name="frm" class="forms">
+        <header>Laporan Visite Dokter</header>
+        <input type="hidden" name="mod" value="rekap_ap_dokter" />
+        <input type="hidden" name="cmd" value="visite_dokter" />
+        <div class="padding-10 form-bg">
+            <fieldset class="thd">
+                <div>
+                    <label class="float-fix">Tanggal</label>
+                    <input class="float" style="width: 30%;" type="text" name="tgl1" id="tgl1" value="{tgl1}" readonly />
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+                    <span class="float" style="margin: 5px 10px;">S/D</span>
+                    <input class="float" style="width: 30%;" type="text" name="tgl2" id="tgl2" value="{tgl2}" readonly />
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl2', 'dd-mm-y')"></span>
+                </div>
+            </fieldset>
+            <fieldset class="thd">
+                <div>
+                    <label>Dokter</label>
+                    {VDOC}
+                </div>
+            </fieldset>
+            <fieldset class="thd">
+                <div>
+                    <label>Penjamin</label>
+                    {CBPENJAMIN}
+                </div>
+            </fieldset>
+            <div class="clear-fix"></div>
+            <fieldset class="fot">
+                <div>
+                    <label>Nama Pasien</label>
+                    <input type="text" name="nama_pasien" id="nama_pasien" value="{nama_pasien}"/>
+                </div>
+            </fieldset>
+            <fieldset class="fot">
+                <div>
+                    <label>No. Rekam Medis</label>
+                    <input type="text" name="no_rm" id="no_rm" value="{no_rm}"/>
+                </div>
+            </fieldset>
+            <fieldset class="fot">
+                <div>
+                    <label>No. Registrasi</label>
+                    <input type="text" name="no_regis" id="no_regis" value="{no_regis}"/>
+                </div>
+            </fieldset>
+            <fieldset class="fot">
+                <div>
+                    <label>Tanpa Dokter Pengganti</label>
+                    <span><input type="checkbox" name="is_doc_rep" id="is_doc_rep" value="t" {CHKDOKREP} /></span>
+                </div>
+            </fieldset>
+            <fieldset class="fot">
+                <div>
+                    <label>Tanpa Operasi ?</label>
+                    <span><input type="checkbox" name="is_unuse_operasi" id="is_unuse_operasi" value="t" {CHKUNUSE} /></span>
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <div class="left">
+                <input class="btn btn-default" type="button" value="Ekspor Ke Excel" onclick="toExcel();" />
+                <input class="btn btn-default" type="button" value="Cetak" onclick="toPrint();" />
+            </div>
+            <input class="btn btn-primary" type="submit" value="Cari" />
+        </footer>
+    </form>
+
+    <table width="100%" class="typ1 strp">
+    <thead>
+    <tr>
+    <th width="10%">Tanggal</th>
+    <th width="5%">Jam</th>
+    <th width="7%">No Rekam Medis</th>
+    <th width="10%">Nama Pasien</th>
+    <th width="8%">No Registrasi</th>
+    <th width="15%">Penjamin</th>
+    <th width="15%">Dokter Pemeriksa</th>
+    <th width="15%">Dokter Visite</th>
+    <th width="10%">Kelas</th>
+    <th width="10%">Tarif RS</th>
+    <th width="10%">Claim Inacbgs</th>
+    <!--th width="10%">User Input</th>
+    <th width="15%">Keterangan</th-->
+    <th width="10%">Tanggl Masuk</th>
+    <th width="10%">Tanggl Keluar</th>
+    </tr>
+    </thead>
+    <tbody>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr >
+    <td align="center">{DATE}</td>
+    <td align="center">{TIME}</td>
+    <td align="center">{VRM}</td>
+    <td align="center">{VPAS}</td>
+    <td align="center">{VNOREG}</td>
+    <td>{VPENJAMIN}</td>
+    <td>{VDOKTER_PEMERIKSA}</td>
+    <td>{VDOKTER}</td>
+    <td align="center">{VCLASS}</td>
+    <td align="right">{VTARIFRS}</td>
+    <td align="right">{VCLAIM}</td>
+    <!--td align="center">{VINPUT}</td>
+    <td align="center">{VFUNC}</td-->
+    <td align="right">{VTGL_MSK}</td>
+    <td align="right">{VTGL_KLR}</td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+    </tbody>
+    <tfoot>
+    <tr>
+    <td colspan="20" class="paging">{PREVNEXT}</td>
+    </tr>
+    </tfoot>
+    </table>
+
+</div>
+<!-- END laporan_visite_dokter.html -->

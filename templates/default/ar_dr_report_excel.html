@@ -1,0 +1,36 @@
+<!-- B: ar_dr_report_excel.html -->
+<h1>{LIST_OF_AR}</h1>
+<table width="100%">
+  <tr>
+    <th width="7%" >{NO}</th>
+    <!--<th  >{GL Acccount}</th>
+    <th  >{Doc. ID#}</th>-->
+    <th  > {No.Registrasi}</th>
+    <th  > {Trans. Date}</th>
+    <th  >{NAMA PEGAWAI} </th>
+    <th >{Description}</th>
+    <th  >{Amount Local}</th>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+ 	<tr>
+  			<td align="center">{VNO}</td>
+        <!--<td NOWRAP>{VCOA} {VDESC} &nbsp;&nbsp;</td>
+        <td align="center">{GLTID}</td>-->
+        <td align="center">{VNOREGISTRASI}</td>
+        <td align="center">{TDATE}</td>
+        <td align="left">{PEGAWAI}</td>
+        <td>{DESC}</td>
+        <td align="right">{DEB}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  <tfoot>
+  <tr>
+    <td colspan="5" align="right">{TOTAL}</td>
+    <td align="right">{VTOTAL}</td>
+  </tr>
+  </tfoot>
+</table>
+
+
+<!-- B: ar_dr_report_excel.html -->
+

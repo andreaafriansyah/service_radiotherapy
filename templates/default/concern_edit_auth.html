@@ -1,0 +1,38 @@
+<!-- start concern_edit_auth.html -->
+<form action="?mod=popup_confirm_auth_concern&cid={CONCERN_ID}&print=yes&{SID}" method="POST" name="frmcancel">  
+<table width="100%"   >  
+  <tr align="center">
+    <td  colspan="2" align="left" >{HEADER}</td>
+  </tr>      
+    <tr align="center">
+      <td align="left">{TGL}</td>
+      <td align="left">{VTGL}</td>
+    </tr>
+    
+    <tr align="center">
+      <td align="left">{PETUGAS}</td>
+      <td align="left">{VPETUGAS}
+      <input name="user" type="hidden"  id="user" value="{user}" /></td>
+    </tr>
+    <tr align="center">
+      <td align="left">{PASSWORD}</td>
+      <td align="left"><input type="password" name="pass" ></td>
+    </tr>
+    <tr align="center">
+      <td align="left">APPROVE</td>
+      <td align="left"><input type="radio" name="approve" value="t" {yes_cheked}>
+      Yes      &nbsp;&nbsp;&nbsp;
+      <input type="radio" name="approve" value="f" {no_cheked}> 
+      No</td>
+    </tr>
+   <tr align="center">
+      <td colspan="2"></td>
+    </tr>
+    <tr align="center">
+      <td colspan="2" ><br> <input name="submit" type="submit"  id="submit" value="{SUBMIT}"> 
+      &nbsp;&nbsp; <input name="kembali" type="button"  onClick="window.opener.document.addform.status[1].checked='checked';window.close();" value="{TUTUP}">
+        &nbsp;&nbsp;&nbsp; </td>
+    </tr>
+</table>
+  </form>
+<!-- end concern_edit_auth.html -->

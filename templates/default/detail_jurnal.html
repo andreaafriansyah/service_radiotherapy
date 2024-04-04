@@ -1,0 +1,232 @@
+<!-- start detail_jurnal --> 
+
+<div class="general-container">
+
+	<form class="forms" style="margin-bottom: 0;">
+		<header>Detail Jurnal</header>
+		<div class="padding-10 form-bg">
+
+			<fieldset class="egt">
+				<div>
+					<label>No. Doc</label>
+					<span>{DOCID}</span>
+					<!-- BEGIN DYNAMIC BLOCK: showjp -->
+					<span style="display:{none}">[<a onclick="if (confirm('Buat Jurnal Pembalik?')) location.replace('?mod=accounting&cmd=make_reverse_journal&gltid={GLTID}&{SID}');" title="Buat Jurnal Pembalik"><img src="images/icon/cancel_admission.gif" title="Reverse This Journal"> &nbsp; <strong>Buat Jurnal Pembalik</strong></a>]</span>
+					<!-- END DYNAMIC BLOCK: showjp -->					
+				</div>
+			</fieldset>
+			<fieldset class="sxt">
+				<div>
+					<label>Mata Uang</label>
+					<span>{CURR} &nbsp; Rate: &nbsp;{CRATE}</span>
+				</div>
+			</fieldset>
+			<fieldset class="egt">
+				<div>
+					<label>Tgl. Doc</label>
+					<span>{DDATE}</span>
+				</div>
+			</fieldset>
+			<fieldset class="egt">
+				<div>
+					<label>Status</label>
+					<span>{ISPOSTED}</span>
+				</div>
+			</fieldset>
+			<fieldset class="sxt">
+				<div>
+					<label>Tipe Doc</label>
+					<span>{DTYPE}</span>
+				</div>
+			</fieldset>
+			<fieldset class="sxt">
+				<div>
+					<label>Petugas</label>
+					<span>{POSTBY}</span>
+				</div>
+			</fieldset>
+			<fieldset class="fth"  style="display:{none3}">
+				<div>
+					<label>Kode Voucher</label>
+					<span>{NOTE} / Supplier Name. {SUPPLIER}</span>
+				</div>
+			</fieldset>
+			<fieldset>
+				<div>
+					<label>Keterangan</label>
+					<span>{DESC}</span>
+				</div>
+			</fieldset>
+
+		</div>
+
+
+	<table width="100%" class="typ2	strp noborder neutral">
+		<thead>
+		<tr>
+			<th width="20%" rowspan="2">
+				GL Account
+			</th>
+			<th width="37%" rowspan="2">
+				Description
+			</th>
+			<th colspan="2">
+				Amount Local
+			</th>
+			<!--th colspan="2">
+				Amount Original
+			</th-->
+			<th width="7%" rowspan="2">
+				Reg. Num#
+			</th>
+			<th width="4%" rowspan="2">
+				CostCenter
+			</th>
+		</tr>
+		<tr>
+			<th width="12%">
+				Debet
+			</th>
+			<th width="12%">
+				Credit
+			</th>
+			<!--th width="12%">
+				Debet
+			</th>
+			<th width="12%">
+				Credit
+			</th-->
+		</tr>
+		</thead>
+		<!-- BEGIN DYNAMIC BLOCK: row -->
+		<tr>
+			<td width="15%">
+				{GL}
+			</td>
+			<td>
+				&nbsp;{DESC}
+			</td>
+			<td width="12%" align="right">
+				&nbsp;{DEB}		</td>
+			<td width="12%" align="right">
+				&nbsp;{CRE}		</td>
+			<!--td width="12%" align="right">
+				&nbsp;{DEBO}		</td>
+			<td width="12%" align="right">
+				&nbsp;{CREO}		</td-->
+			<td width="7%">
+				&nbsp;{NO_REG}
+			</td>
+			<td width="4%">
+				&nbsp;{CC}
+			</td>
+		</tr>
+		<!-- END DYNAMIC BLOCK: row -->
+		<tr>
+			<td width="15%">&nbsp;
+				
+		  </td>
+			<td>&nbsp;
+				
+		  </td>
+			<td width="12%">&nbsp;
+				
+		  </td>
+			<td width="7%">&nbsp;
+				
+		  </td>
+			<!--td width="4%">&nbsp;
+				
+		  </td>
+			<td width="12%">&nbsp;
+				
+		  </td-->
+			<td width="12%">&nbsp;
+				
+		  </td>
+			<td width="12%">&nbsp;
+				
+		  </td>
+		</tr>
+	    <tfoot>
+		<tr>
+			<td colspan="2">
+				T O T A L
+			</td>
+			<td width="12%" align="right">
+				{TDEB}		</td>
+			<td width="12%" align="right">
+				{TCRE}		</td>
+			<!--td width="12%" align="right">
+				{CTDEB}		</td>
+			<td width="12%" align="right">
+				{CTCRE}		</td-->
+			<td width="7%">&nbsp;
+				
+		  </td>
+			<td width="4%">&nbsp;
+				
+		  </td>
+		</tr>
+	    </tfoot>
+	</table>
+
+	<div style="display:{none2};">
+	  <header>Approval History </header>
+	  <table width="100%" style="typ2">
+	  	<thead>
+			<tr>
+				<th width="18%">
+					Date
+				</th>
+				<th width="64%">
+					Notes
+				</th>
+				<th width="18%">
+					By
+				</th>
+				<th>
+					Approval
+				</th>
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: riw -->
+			<tr>
+				<td>
+					{TGL}
+				</td>
+				<td>
+					{NOTE}
+				</td>
+				<td>
+					{BY}
+				</td>
+				<td>
+					{STATUS}
+				</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: riw -->
+		</tbody>
+	  </table>
+
+  	</form>
+
+</div>
+
+<form class="forms neutral" style="margin-top: 0;">
+	<footer style="display:{none}" >
+		<div style="margin-right: 24px; display: {DISP_APPROVAL};">
+			<input class="btn btn-primary" type="button"  value="{{Approve}}" onClick="window.location.replace('index.php?mod=accounting_noheader&cmd=approval_jurnal_manual_act&gltid[]={GLTID}&from=detail');return false;">
+			<input class="btn btn-danger" type="button"  value="{{Reject}}" onClick="window.location.replace('index.php?mod=accounting_noheader&cmd=approval_jurnal_manual_act&gltid[]={GLTID}&is_reject=t&from=detail');return false;">
+		</div>
+		<input class="btn btn-default" type="button"  value="P R I N T" onClick="NewWindow('print.php?mod=accounting_noheader&__submenu={__SUBMENU}&cmd=detail_jurnal_print&jurnal_tipe={JURNALTIPE}&from={PRINT_FROM}&print=yes&bpbid={bpbid}&gltid={GLTID}&drid={DRID}&duedate={DUEDATE}&{SID}','print_detail','800','600','yes');return false;">
+		<input class="btn btn-default" type="button"  value="{detail_title}" onClick="location.replace('?mod=accounting&cmd=detail_jurnal&from={PRINT_FROM}&detail={detail_mode}&bpbid={bpbid}&gltid={GLTID}&drid={DRID}&duedate={DUEDATE}&jurnal_tipe={JURNALTIPE}&lihat_jurnal={YES}&{SID}');return false;">
+		<input class="btn btn-default" type="button"  value="{cancel_settlement_credit_card}" onClick="location.replace('?mod=cc_process&cmd=cancel_settlement_credit_card&detail={detail_mode}&bpbid={bpbid}&gltid={GLTID}&drid={DRID}&duedate={DUEDATE}&{SID}');return false;" style="display:{nonecancelcc};">
+		<input class="btn btn-default" type="button"  value="{cancel_settlement_pegawai}" onClick="if(confirm('*************** Cancel Settlement ? ***************'))location.replace('?mod=cc_process&cmd=cancel_settlement_pegawai&detail={detail_mode}&bpbid={bpbid}&gltid={GLTID}&debet={DEBB}&gltdid={VGLTDID}&bpayid={VBPAYID}&{SID}');" style="display:{nonecancelpegawai};">
+ </footer>
+</form>
+
+
+</div>
+<!-- end detail_jurnal -->		  

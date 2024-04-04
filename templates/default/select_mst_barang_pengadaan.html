@@ -1,0 +1,34 @@
+<!-- start select_mst_barang_pengadaan -->
+<script language="javascript1.2">
+
+function input_kode(hrg)
+{
+  window.close();
+}
+</script>
+<center>Select Item</center>
+<br>
+{PREVNEXT}
+<br>
+<table width="100%"   >
+
+  <tr align="center" bgcolor="#ADC2B3">
+    <td width="11%"><font color="#000000">Kode Item</font></td>
+    <td><font color="#000000">Nama Item</font></td>
+    <td width="12%"><font color="#000000">Satuan</font></td>
+    <td width="10%"><font color="#000000">&nbsp;</font></td>
+  </tr>
+
+<!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr align="center" onmouseout="this.style.backgroundColor='#F5F5F5'" onmouseover="this.style.backgroundColor='#E0E4E4'" style="BACKGROUND-COLOR:#F5F5F5">
+    <td align="left">{VKODE}</td>
+    <td align="left">{VITEM}</td>
+    <td align="center">{VSAT}</td>
+    <td align="center"><input type=button class=buttons value="Select" onClick="window.opener.list_cbsatuan({VKODES});input_kode();"></td>
+  </tr>
+<!-- END DYNAMIC BLOCK: row -->
+
+</table>
+<br>
+{PREVNEXT}
+<!-- end select_mst_barang_pengadaan -->

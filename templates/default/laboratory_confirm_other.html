@@ -1,0 +1,99 @@
+<!-- start laboratory_confirm_other.html -->
+<script language="javascript">
+function checkAllFields(ref)
+{
+var chkAll = document.getElementById('checkAll');
+var checks = document.getElementsByName('pilih[]');
+var boxLength = checks.length;
+//var allChecked = false;
+var totalChecked = 0;
+	if (ref == 1 )
+	{
+		if ( chkAll.checked == true )
+		{
+			for ( i=0; i < boxLength; i++ )
+			checks[i].checked = true;
+		}
+		else
+		{
+			for ( i=0; i < boxLength; i++ )
+			checks[i].checked = false;
+		}
+	}
+	else
+	{
+		for ( i=0; i < boxLength; i++ )
+		{
+			if ( checks[i].checked == true )
+			{
+			allChecked = true;
+			continue;
+			}
+			else
+			{
+			allChecked = false;
+			break;
+			}
+		}
+		if ( allChecked == true )
+		chkAll.checked = true;
+		else
+		chkAll.checked = false;
+	}
+	
+}
+
+function checkVal(frm)
+{
+   frm.submit();
+}
+</script>
+<div class="listing">
+<table width="100%"   >
+    <tr> 
+    	<th colspan="3" >{TITLE_DETAIL}</th>
+    </tr>
+    <tr> 
+      	<td align="right">1.</td>
+      	<td align="left">{CONFIRM_STATUS}</td>
+      	<td width="58%" align="left"  >: {VCSTAT}</td>
+    </tr>
+    <tr> 
+      	<td align="right">2.</td>
+      	<td align="left">{CONFIRM_BY}</td>
+      	<td align="left" >: {VCBY}</td>
+    </tr>
+     <tr> 
+      	<td align="right">2.</td>
+      	<td align="left">{CONFIRM_DATE}</td>
+      	<td align="left" >: {VCDATE}</td>
+    </tr>
+</table>
+</div>
+ <form name="confirm_lab" method="post"  action="?mod=act_lab_confirm_kasir&locid={locid}&{SID}" >	
+
+<table width="100%"    >
+ 	    <tr>
+                <th width="5%" align="center"><input type="checkbox" onclick="checkAllFields(1);" id="checkAll" checked {vdisable}/> </th>
+  				<th width="50%">{ITEM}</th>
+  				<th width="15%">{PRICE}</th>
+		</tr>
+ 	<!-- BEGIN DYNAMIC BLOCK: row -->
+  		<tr  />
+  			<td align="center">{VOPT}</td>
+			<td>{VITEM}</td>
+  			<td align="right">{VPRICE}</td>
+		</tr>
+  	<!-- END DYNAMIC BLOCK: row --> 
+</table>
+  
+  <table width="100%"   >
+  	<tr> 
+      <td  align="center" >
+       <input type="button"  value="Submit" name="submitbtn" id="removeChecked" onClick="checkVal(confirm_lab);"/>
+		<input type="button"  value="Close" name="closebtn" id="close" onClick="window.close();"/>
+   </tr>
+</table>
+</form>
+ 
+<!-- laboratory_confirm_other.html -->

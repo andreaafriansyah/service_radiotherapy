@@ -1,0 +1,286 @@
+<!-- start report_company_berkas_tagihan.html -->
+<script language="javascript">
+function printPage() 
+{ 	
+	document.getElementById('divButtons').style.display='none'; 
+	window.print();
+    document.getElementById('divButtons').style.display='';
+	return false;
+} 
+
+function print_and_close()
+{
+	document.all.pengirim.style.border = 0;
+	document.all.penerima.style.border = 0;
+	document.all.d.style.border = 0;
+	document.all.m.style.border = 0;
+	document.all.y.style.border = 0;
+	document.all.h.style.border = 0;
+	document.all.i.style.border = 0;
+	document.all.tgl.style.border = 0;
+	document.all.jam.style.border = 0;
+	document.all.lain.style.border = 0;
+	document.all.lain.style.overflow = 'hidden';
+	//document.all.button.style.display = 'none';
+  MWJ_findObj('button').style.display = 'none';
+	if(window.print())
+  {
+    document.all.pengirim.style.border = 1;
+	document.all.penerima.style.border = 1;
+	document.all.d.style.border = 1;
+	document.all.m.style.border = 1;
+	document.all.y.style.border = 1;
+	document.all.h.style.border = 1;
+	document.all.i.style.border = 1;
+	document.all.tgl.style.border = 1;
+	document.all.jam.style.border = 1;
+	document.all.lain.style.border = 1;
+	document.all.button.style.display = '';
+  //MWJ_findObj('button').style.display = '';
+  
+  }
+  window.location.reload();
+  
+	//alert('test');
+  
+	
+  
+}
+</script>
+<script type="text/javascript">
+$(function(){
+        // Check the initial Poistion of the Sticky Header
+        var stickyHeaderTop = $('.print_function').offset().top;
+
+        $(window).scroll(function(){
+                if( $(window).scrollTop() > stickyHeaderTop ) {
+                        $('.print_function').css({position: 'fixed', top: '1px', width: '100%'});
+                } else {
+                        $('.print_function').css({position: 'static', top: '1px', width: '100%'});
+                }
+        });
+  });
+  </script>
+<style>
+  .print { margin-top: 4cm; }
+  .print td { font-family: Calibri!important; font-size: 1.2em; line-height: 1em; }
+  .print input[type="text"], .print textarea { font-family: Calibri!important; font-size: 1em; line-height: 1em; padding: 0; margin: 2px 0; border: 1px dotted #ccc; }
+  .print input[type="text"].temp { font-family: Calibri!important; font-size: 1em; line-height: 1em; padding:  0; margin: 0; }
+</style> 
+<style media="print">
+  .print input[type="text"], .print textarea { border: none; }
+</style> 
+<div class="print_function" id="divButtons" style="margin: 0;">        
+    <input type="button" value="Print" onclick="printPage();" />
+    <input type="button" value="Close" onclick="JavaScript:window.close();" /> 
+</div>
+<div class="print">
+
+<H1 style="text-align: center;">TANDA TERIMA TAGIHAN</H1>
+
+<!--table width="95%">
+  <tr>
+    <td class="hinfo"><img src="{VLOGO}">
+            <div class="hinfo">
+                <h1>{VCOMPANY}</h1>
+                <span>{VADDRESS}</span>
+                <span>Phone/Fax : {VPHONE} / {VFAX}</span>
+                <span>{VCITY} - {VPROV}</span>
+            </div>
+     </td>
+  </tr>
+</table-->
+
+<table width="100%">
+  <tr>
+    <td width="15%"><strong>Nomor</strong></td>
+    <td>: <input type="text" value="{NOK}" class="temp"></td>
+  </tr>
+  <tr>
+    <td><strong>Kepada</strong></td>
+    <td>: {KPD}</td>
+  </tr>
+  <tr>
+    <td width="15%"><strong>Alamat</strong></td>
+    <td colspan="3">: {ALM}</td>
+  </tr>
+  <tr>
+    <td width="15%"><strong>Pasien</strong></td>
+    <td>: {NP}</td>
+  </tr>
+  <!--
+  <tr>
+    <td width="15%"><strong>Nomor RM</strong></td>
+    <td>: {RM}</td>
+  </tr>
+  -->
+  <tr>
+    <td><strong>Perihal</strong></td>
+    <td>: {HAL}</td>
+  </tr>
+  <tr>
+    <td><strong>Isi Paket</strong></td>
+    <td>: Tagihan {IP}</td>
+  </tr>
+  <tr>
+    <td><strong>Nominal</strong></td>
+    <td>: Rp. {NML} (<i style="text-transform: Capitalize;">{TERB}</i>)</td>
+  </tr>
+  <tr>
+    <td><strong>Tgl. rawat</strong></td>
+    <td>: {TGLR}</td>
+  </tr>
+</table>
+<hr style="border: none; margin: 10px 0;">
+<table width="100%" style="border-top: 1px solid #eee;">
+  <tr>
+    <td>
+      <div style="text-align: center; width: 300px;">
+        <strong style="font-size: 1.1em; margin-bottom: 50px; display: block;">PENERIMA</strong><br>
+        <span style="display: block; width: 150px; border-bottom: 1px solid #000; margin: 5px auto;"></span>
+        <!--
+        <input name="penerima" type="text"  id="penerima" size="25" style="font-weight: bold; text-decoration: underline; text-align: center;"  value="Edit Nama Penerima"/><br>
+        <input name="d" type="text"  id="d" style="width: 22px; text-align: center;" value="00">/<input name="m" type="text"  id="m" style="width: 22px; text-align: center; text-align: center;" value="00"/>/<input name="y" type="text"  id="y" style="width: 40px; text-align: center;" value="0000"/>-<input name="h" type="text"  id="h" style="width: 22px; text-align: center;" value="00"/>:<input name="i" type="text"  id="i" style="width: 22px; text-align: center;" value="00"/>WIB
+        <br />
+        Tanggal 
+        <input name="tgl" type="text"  id="tgl" size="20" />
+        Jam
+        <input name="jam" type="text"  id="jam" size="5" />
+        -->
+      </div>
+    </td>
+  </tr>
+</table>
+
+<table width="100%" style="font-size: .55em;">
+  <tr>
+    <td colspan="6">Comment : Komplain hanya kami terima dalam waktu 3 x 24 jam setelah penerimaan berkas.<br />
+      Hubungi : telp. {TELP}  ( Jam 08.00 s.d. 14.00 WIB ) setiap hari kerja.</td>
+  </tr>
+</table>
+<table width="100%">
+  <tr>
+    <td colspan="6">Lain - lain :
+      <hr style="border: none; border-top: 1px solid #ccc; margin-bottom: 5px;">
+      <textarea name="lain" style="width:100%;" rows="3"  id="lain"></textarea></td>
+  </tr>
+</table>
+<!--
+<table width="90%"  align="center" cellpadding="4" cellspacing="0"  class="table_berkas_tagihan">
+  <tr>
+    <td width="20%">Nomor</td>
+    <td width="1%">:</td>
+    <td width="30%">{NO}</td>
+    <td colspan="3" class="group label" align="center">URAIAN</td>
+    </tr>
+  <tr>
+    <td>No. KWT</td>
+    <td>:</td>
+    <td>{NOK}</td>
+    <td width="20%">No. Invoice</td>
+    <td width="1%">:</td>
+    <td>{NI}</td>
+  </tr>
+  <tr>
+    <td>Kepada</td>
+    <td>:</td>
+    <td>{KPD}</td>
+    <td>No. RM </td>
+    <td>:</td>
+    <td>{RM}</td>
+  </tr>
+  <tr>
+    <td rowspan="2">Alamat</td>
+    <td rowspan="2">:</td>
+    <td rowspan="2">{ALM}</td>
+    <td>No. Jaminan</td>
+    <td rowspan="2">:</td>
+    <td>{NJ}</td>
+  </tr>
+  <tr>
+    <td>Pasien </td>
+    <td>{NP}</td>
+  </tr>
+  <tr>
+    <td>Perihal</td>
+    <td>:</td>
+    <td>{HAL}</td>
+    <td>Pegawai </td>
+    <td>:</td>
+    <td>{NPEG}</td>
+  </tr>
+  <tr>
+    <td>Isi Paket</td>
+    <td>:</td>
+    <td>{IP}</td>
+    <td>No. Karpeg </td>
+    <td>:</td>
+    <td>{NK}</td>
+  </tr>
+  <tr>
+    <td>Nominal</td>
+    <td>:</td>
+    <td>{NML}</td>
+    <td>Tgl. rawat </td>
+    <td>:</td>
+    <td>{TGLR}</td>
+  </tr>
+  <tr>
+    <td colspan="3" align="center">PENGIRIM</td>
+    <td colspan="3" align="center">PENERIMA</td>
+    </tr>
+  <tr>
+    <td colspan="3"><p>Dengan ini pengirim menyatakan telah mengirimkan berkas seperti yang tertera di halaman pengantar berkas ini.<br />
+    </p>
+      <p><br />
+      </p>
+      <p><br />
+        <br />
+        
+        X 
+        <input name="pengirim" type="text"  id="pengirim" size="50" />
+        Nama jelas &amp; TTD <br />
+      Tanggal : {VNOW}</p></td>
+    <td colspan="3"><div align="center">Berkas ini telah diterima dalam keadaan baik dan benar.<br />
+      <br />
+      <br />
+      <br />
+      X
+      <input name="penerima" type="text"  id="penerima" size="20" />
+      Nama jelas &amp; TTD <br />
+      <input name="d" type="text"  id="d" size="3" />
+      /
+      <input name="m" type="text"  id="m" size="3" />
+      /
+      <input name="y" type="text"  id="y" size="5" /> 
+      - 
+      <input name="h" type="text"  id="h" size="3" /> 
+      : 
+      <input name="i" type="text"  id="i" size="3" /> 
+      WIB<br />
+      Tanggal 
+      
+      
+      <input name="tgl" type="text"  id="tgl" size="20" />
+      Jam
+      
+      
+      <input name="jam" type="text"  id="jam" size="5" />
+    </div></td>
+    </tr>
+  <tr>
+    <td colspan="6">Comment : Komplain hanya kami terima dalam waktu 3 x 24 jam setelah penerimaan berkas.<br />
+      Hubungi : telp. {TELP}  (jam 08.00 s.d. 14.00 WIB) setiap hari kerja </td>
+  </tr>
+  <tr>
+    <td colspan="6">Lain - lain :<br />
+      <textarea name="lain" style="width:90%;" rows="5"  id="lain"></textarea></td>
+  </tr>
+</table>
+-->
+</div>
+<!--<div class="print_function" id="divButtons">        
+    <input type="button" value="Print" onclick="printPage();" />
+    <input type="button" value="Close" onclick="JavaScript:window.close();" /> 
+</div>-->
+<!-- end report_company_berkas_tagihan.html -->

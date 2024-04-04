@@ -1,0 +1,85 @@
+<!-- start monitoring_claim.html -->
+<style type="text/css">
+    .txt-center {
+        text-align: center;
+    }
+    #form {
+        width: 50%;
+        margin: auto;
+    }
+    #form #tglmasuk {
+        width: 70%;
+        text-align: center;
+    }
+    #tbl-monitoring {
+        margin-top: 20px;
+    }
+</style>
+<div class="general-container">
+    <form id="form" class="forms" name="form" action="?mod=verifikasi_bpjs_new&cmd=monitoring_verifikasi_claim" method="POST">
+        <header>Monitoring Verifikasi Klaim Pelayanan</header>
+        <div class="form-bg padding-10">
+            <fieldset class="thd">
+                <div>
+	                <label class="float-fix">Tanggal</label>
+	                <input id="tglmasuk" class="float" name="tglmasuk" type="text" value="{TGLMASUK}" readonly>
+	                <span class="float append fas fa-calendar-alt" onclick="return showCalendar('tglmasuk', 'y-mm-dd')"></span>
+	            </div>
+            </fieldset>
+            <fieldset class="thd">
+                <div>
+	                <label class="float-fix">Jenis Pelayanan</label>
+	                <select id="jp" name="jp">
+                        <option value=""> -- Pilih --</option>
+                        <option value="1" {DRANAP}>Rawat Inap</option>
+                        <option value="2" {DRAJAL}>Rawat Jalan</option>
+                    </select>
+	            </div>
+            </fieldset>
+            <fieldset class="thd">
+                <div>
+	                <label class="float-fix">Status</label>
+	                <select name="status">
+                        <option value="">-- Pilih --</option>
+                        <option value="1" {CHS1}>Proses Verifikasi</option>
+                        <option value="2" {CHS2}>Pending Verifikasi</option>
+                        <option value="3" {CHS3}>Klaim</option>
+                    </select>
+	            </div>
+            </fieldset>
+        </div>
+        <footer>
+            <input class="btn btn-primary" type="submit" name="bsep" value="Cari"/>
+        </footer>
+    </form>
+
+    <table id="tbl-monitoring" width="100%" class="typ1 strp">
+        <thead>
+            <tr>
+                <th rowspan="2">No</th>
+                <th rowspan="2">No SEP</th>
+                <th rowspan="2">No Kartu</th>
+                <th rowspan="2">Nama Peserta</th>
+                <th rowspan="2">No RM</th>
+                <th rowspan="2">Status SEP</th>
+                <th rowspan="2">Tgl SEP</th>
+                <th rowspan="2">Tgl Pulang</th>
+                <th rowspan="2">Jenis</th>
+                <th colspan="7" class="txt-center">Inacbg</th>
+            </tr>
+            <tr>
+                <th>Kode INA-CBGs</th>
+                <th>Kd Severity</th>
+                <th>Nama INA-CBGs</th>
+                <th>By Tagihan</th>
+                <th>By Tariff Grouper</th>
+                <th>By Tarif RS</th>
+                <th>By TopUp</th>
+            </tr>
+        </thead>
+        <tbody>
+            {DATA}
+        </tbody>
+    </table>
+</div>
+<!-- end monitoring_claim.html -->

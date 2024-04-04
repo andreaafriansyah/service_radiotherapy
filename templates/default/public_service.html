@@ -1,0 +1,64 @@
+<!-- start public_service -->
+<script language="JavaScript">
+
+function chkform_addform(frm)
+{
+	if ((!checkBlank(frm.choice))) return false;
+	return true;
+}
+</script>
+		
+<table align="Center"  width="70%">
+  <tr> 
+    <td align=left colspan="3">{VHARI_VTGL}</td>
+    <form  method="POST" enctype="multipart/form-data" action="?mod=lihat_jadwal_dokter&numday={VNUMDAY}&currYear={YEAR}&currMonth={MONTH}&currDay={DAY}&pid={PID}" name="frm" id="frm">
+      <td colspan="2" align="right">  
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <font color="#FFFFFF" size="4">{VNM_DEPARTMENT}</font> 
+        <!-- END DYNAMIC BLOCK: row -->
+        </font></td>
+    </form>
+  </tr>
+  <tr align="right"> 
+    <td colspan="5"></td>
+  </tr>
+<form action="?mod=public_view_detail&did={DID}&pid={PID}&id={VID_DOKTER}&numday={VNUMDAY}" method="post" name="frm">
+  <tr> 
+    <td height="19" width="113">{LOKASI}</td>
+    <td height="19" width="5">:</td>
+    <td height="19" width="174">{VLOKASI}</td>
+    <td height="19" width="45">&nbsp;</td>
+    <td height="19" width="279">&nbsp;</td>
+  </tr>
+<!-- BEGIN DYNAMIC BLOCK: row1 -->
+  <tr> 
+    <td height="19" width="113">{JAM_PRAKTEK}</td>
+    <td height="19" width="5">:</td>
+    <td height="19" width="174">{VSTART}:00 - {VEND}:00</td>
+    <td height="19" width="45">&nbsp;</td>
+    <td height="19" width="279">&nbsp;</td>
+  </tr>
+  <tr> 
+    <td height="19" width="113">{NAMA_DOKTER}</td>
+    <td height="19" width="5">:</td>
+    <td height="19" width="174">Dr. {VNAMA_DOKTER}</td>
+    <td height="19" width="45">&nbsp;</td>
+    <td height="19" width="279">&nbsp;</td>
+  </tr>
+  <tr> 
+    <td height="19" width="113">{WAITING_LIST}</td>
+    <td height="19" width="5">:</td>
+    <td height="19" width="174">{VWAITING_LIST}</td>
+    <td height="19" width="45">&nbsp;</td>
+    <td height="19" width="279">&nbsp;</td>
+  </tr>
+<!-- END DYNAMIC BLOCK: row1 -->
+  <tr align="center"> 
+    <td height="126" colspan="7"> 
+      <br>
+	  {KOSONG}<br><br>
+      {BUTTON2}  {BUTTON} {LIHAT}</td>
+  </tr>
+</form>
+		<br><br>
+<!-- end public service view-->

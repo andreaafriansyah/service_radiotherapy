@@ -1,0 +1,42 @@
+<!-- start lap_bill_mcu_excel.html -->
+<div class="listing">
+
+<table width="100%"  align="center"  >
+    <tr> 
+      <td width="65%" align="center">{RS NAME}<br />
+        {RS ADDRESS}, {RS CITY}<br />
+        {RS PHONE}<br />
+        <br />
+        {Laporan Tagihan Medical Check Up (MCU)} </td>
+    </tr>
+</table>
+<br>
+<table  width="98%"    >
+  <thead>
+  <tr align="center" > 
+    <th width="6%" height="24" >No</th>
+    <th width="8%">MRN </th>
+    <th width="24%">{NAMA}. </th>
+	  <th width="11%">{REGDATE}</th>
+    <th width="23%" align="center">{NAMA_PAKET}</th>
+    <th width="14%">{TARIF PAKET}</th>
+    <th width="14%">{GUARANTOR}</th>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr > 
+    <td><div align="center">{VNO}</div></td>
+    <td><div align="left">{VMRN}&nbsp;</div></td>
+    <td><div align="left">{VNAMA}&nbsp;</div></td>
+		<td><div align="center">{VREGDATE}&nbsp;</div></td>
+    <td align="left">{VNAMA_PAKET}&nbsp;</td>
+    <td><div align="right">{VTARIF_PAKET}&nbsp;</div></td>
+    <td><div align="left">{VGUARANTOR}&nbsp;</div></td>
+  </tr>
+  
+  <!-- END DYNAMIC BLOCK: row -->
+  </thead>
+</table>
+</div>
+<p>{PREVNEXT}</p>
+<!-- End lap_bill_mcu_excel.html -->
+

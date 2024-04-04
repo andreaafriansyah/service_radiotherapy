@@ -1,0 +1,527 @@
+<!-- B:rencana_kontrol_add.html -->
+<link rel="stylesheet" href="templates/v5/js/plugin/select2/css/select2.min.css">
+<script src="templates/v5/js/plugin/select2/js/select2.min.js"></script>
+<script type="text/javascript">
+  $(document).ready(function() {
+    if($('#jns_kontrol').val() == '1'){
+        if($('#noka').val() != '') {
+              get_cb_poli();
+              $('#sel_dpjp').hide();
+              //get_cb_dokter('{VKODE_POLI}');
+        console.log("SPRI");
+        }
+    }else if($('#jns_kontrol').val() == '2'){
+      if($('#sep').val() != '') {
+        get_cb_poli();
+        $('#sel_dpjp').hide();
+        //get_cb_dokter('{VKODE_POLI}');
+        console.log("Rencana Kontrol");
+      }
+    } else {
+      $('#sep').focus();
+    }
+    
+    $(window).keydown(function(event){
+      if(event.keyCode == 13) {
+        if($('#sep').val() == '' || '{VNOKA}' != '') {
+          event.preventDefault();
+        } else {
+          cari_sep();
+        }
+        return false;
+      }
+    });
+
+    $('#sel_poli').select2({
+      width: 'resolve'
+    });
+    
+    $('#sel_dpjp').select2({
+      width: 'resolve'
+    });
+
+    //B: mobilejkn_rk
+    $('#sel_jadwal').select2({
+      width: 'resolve'
+    });
+    //E: mobilejkn_rk
+
+    //B: mobilejkn_aspel
+    $('#sel_aspel').select2({
+      width: 'resolve'
+    });
+    //E: mobilejkn_aspel
+
+		get_cb_cari();
+
+  });
+  
+  function do_reset() {
+    window.location.replace('?mod=vclaim_spri_nh&cmd=rencana_kontrol_add&{SID}');
+  }
+  
+  function cari_sep() {
+    var sep = document.getElementById('sep_cari');
+    var kartu = document.getElementById('kartu_cari');
+   
+    if($("#jns_kontrol_cari").val() == '1'){
+      if(kartu.value == '') {
+    kartu.focus();
+          kartu.style.background = 'wheat';
+          alert('No. Kartu wajib diisi!');
+    return false;
+  }
+    }else{
+      if(sep.value == '') {
+          sep.focus();
+          sep.style.background = 'wheat';
+          alert('No. SEP wajib diisi!');
+    return false;
+      }
+    }
+
+    frm_rk_add.action = "?mod=vclaim_spri_nh&cmd=rencana_kontrol_add&{SID}";
+    frm_rk_add.submit();
+  }
+  
+  function cari_poli() {
+    var jns_kontrol = frm_rk.jns_kontrol.value;
+    var noka_sep = (jns_kontrol == '1') ? frm_rk.noka.value : frm_rk.sep.value;
+    var tgl_kontrol = frm_rk.tgl_kontrol.value
+    
+    popFullScreen2('?mod=vclaim_spri_nh&cmd=rencana_kontrol_cari_poli&{SID}&jns_kontrol='+jns_kontrol+'&noka_sep='+noka_sep+'&tgl_kontrol='+tgl_kontrol);
+  }
+</script>
+<style type="text/css">
+  .select2-container{
+    width: 100% !important;
+  }
+  
+  form fieldset {padding : 5px 0;}
+  
+  form fieldset div span{
+    padding: 0px 0 ;
+    margin:0px 0 ;
+  }
+  
+  form fieldset div span.txt {
+    padding: 5.1px 0;
+    margin: 3px 0;
+  }
+
+  .select2-container--default .select2-selection--single{
+    padding-left: 5px !important;
+  }
+  .select2-results{
+    font-size: 80%;
+  }
+
+</style>
+
+<div class="general-container">
+  <form name="frm_rk_add" class="forms" id="frm_rk_add" method="POST" action="?mod=vclaim_spri_nh&cmd=rencana_kontrol_add&{SID}" style="{DISP_CARI_SEP2}">
+    <header>{{Tambah Rencana Kontrol / SPRI}}</header>
+    <div class="form-bg padding-10">
+    <fieldset class="thd">
+                  <div>
+                          <label class="float-fix">Pelayanan</label>
+                                {CB_PELAYANAN_CARI}
+                        </div>
+                </fieldset>
+    <fieldset class="hlf">
+      <div id="div_kartu">
+                                <label class="float-fix">No. Kartu</label>
+                                <input type="text" name="kartu_cari" id="kartu_cari" value="{VNOKA}" style="display:inline;" placeholder="Masukan Nomor Kartu" >
+      </div>
+      <div id="div_sep">
+                          <label class="float-fix">No. SEP</label>
+        <input type="text" name="sep_cari" id="sep_cari" value="{VSEP}" style="display:inline;" placeholder="Masukan Nomor SEP" >
+            </div>
+    </fieldset>
+  </div>
+  <footer>
+    <input type="button" name="btn_cari_sep" id="btn_cari_sep" value="Cari" onClick="cari_sep();" class="btn btn-primary" style="{DISP_CARI_SEP2}">
+  </footer>
+  </form>
+  <div class="header" style="{DISP_CARI_SEP}">{TITLE}</div>
+  <table width="100%" class="typ1 strp" style="{DISP_CARI_SEP}">
+  <tbody>
+    <tr>
+      <td>
+        <table width="100%">
+          <tr>
+            <td>
+							Nama Peserta<br>
+              <b>{VNAMA_PESERTA}</b>
+						</td>
+          </tr>
+          <tr>
+            <td>
+							No. Kartu<br>
+							<b>{VNOKA}</b>
+            </td>
+					</tr>
+					<tr>
+            <td>
+							No. SEP<br>
+							<b>{VSEP}</b>
+            </td>
+					</tr>
+					<tr>
+            <td>
+							No. Surat Kontrol<br>
+							<b>{VNO_SURAT}</b>
+            </td>
+					</tr>
+          <!-- B: mobilejkn_rk -->
+          <tr style="{VDISRKJANJI}">
+            <td>No. RM Pasien<br><b>{VNORM}</b></td>
+          </tr>
+          <!-- E: mobilejkn_rk -->
+        </table>
+      </td>
+      <td width="70%">
+          <form name="frm_rk" class="forms" id="frm_rk" method="POST" action="?mod=vclaim_spri_nh&cmd=rencana_kontrol_act&{SID}" style="margin:0px;">
+          <input type="hidden" name="act" id="act" value="{ACT}">
+          <input type="hidden" name="is_inpatient" id="is_inpatient" value="{IS_INP}"> <!-- mobilejkn_aspel -->
+          <div class="form-bg padding-10">
+              <fieldset class="thd" style="display:none;">
+                <div>
+                    <label class="float-fix">No. SEP</label>
+                    <input type="text" name="sep" id="sep" value="{VSEP}" style="display:inline;width:65%;" {READ_SEP}>
+                    <input type="button" name="btn_cari_sep" id="btn_cari_sep" value="Cari" onClick="cari_sep();" class="btn btn-primary" style="{DISP_CARI_SEP2}">
+                    <input type="hidden" name="response_sep" id="response_sep" value='{RESPONSE_SEP}'>
+                </div>
+              </fieldset>
+
+              <!--fieldset class="thd" style="{DISP_CARI_SEP}"-->
+              <fieldset class="thd" style="display:none;">
+                <div>
+                    <label class="float-fix">Nama Peserta [No. Kartu]</label>
+                    <span class="txt">{VNAMA_PESERTA} [{VNOKA}]</span>
+                    <input type="hidden" name="noka" id="noka" value="{VNOKA}">
+                    <input type="hidden" name="nama" id="nama" value="{VNAMA}">
+                </div>
+              </fieldset>
+
+              <!--fieldset class="thd" style="{DISP_CARI_SEP}"-->
+              <fieldset class="thd" style="display:none;">
+                <div>
+                    <label class="float-fix">No. Surat Kontrol</label>
+                    <input name="no_kontrol" id="no_kontrol" type="text" value="{VNO_SURAT}" readonly="readonly" style="padding: 5px;" />
+                </div>
+              </fieldset>
+
+              <fieldset style="{DISP_CARI_SEP}">
+                  <div>
+                      <label class="float-fix">Tgl. Rencana Kontrol</label>
+                      <input type="text" name="tgl_kontrol" id="tgl_kontrol" class="float" value="{VTGL_KONTROL}" readonly="readonly" onChange="get_cb_poli();" style="padding: 5px;width:100px;" maxlength="10" size="10" />
+                      <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl_kontrol', 'dd-mm-y')" style="padding:6.5px 10px;"></span>
+                  </div>
+              </fieldset>
+
+              <!--fieldset class="hlf" style="{DISP_CARI_SEP}"-->
+              <fieldset style="display:none;">
+                <div>
+                    <label class="float-fix">Pelayanan</label>
+                    {CB_PELAYANAN}
+                </div>
+              </fieldset>
+
+              <fieldset style="{DISP_CARI_SEP}">
+                <div>
+                    <label class="float-fix">Spesialis/Subspesialis</label>
+                    <img id="img_load" src="images/loading16x16.gif">
+                    <select id="sel_poli" name="sel_poli" style="width:80%;">
+                      <option value=""> -- Pilih Spesialis/Subspesialis  --</option>
+                    </select>
+                    <input type="hidden" name="poli" id="poli" value="">
+                    <input type="hidden" name="nama_poli" id="nama_poli" value="">
+                    <span id="ket_poli" style="display:block; color:red; font-weight:bold;"></span><br>
+										<span id="tampilmessage" style="display:block; color:red; font-weight:bold;"></span>
+                </div>
+              </fieldset>
+
+              <fieldset style="{DISP_CARI_SEP}">
+                <div>
+                    <label class="float-fix">Nama DPJP [Nama Dokter | Jam Praktek | Kapasitas]</label>
+                    <img id="loading_dpjp" src="images/loading16x16.gif">
+                    <select id="sel_dpjp" name="sel_dpjp" style="width:80%;" onChange="chJadwal();">  <!-- mobilejkn_rk (tambah chJadwal) -->
+                      <option value=""> -- Pilih DPJP pemberi Surat Kontrol  --</option>
+                    </select>
+                    <span id="ket_dpjp" style="display:block; color:red; font-weight:bold;"></span>
+                    <input type="hidden" name="kode_dokter" id="kode_dokter" value="">
+                    <input type="hidden" name="nama_dokter" id="nama_dokter" value="">
+                </div>
+              </fieldset>
+
+              <!-- B: mobilejkn_rk -->
+              <fieldset style="{VDISRKJANJI}">
+                <div style="display:;">
+                    <label class="float-fix">Jadwal Dokter (TeraMedik) | Total Antrean</label>
+                    <select id="sel_jadwal" name="sel_jadwal"style="width:80%;">
+                      <option value=""> -- Pilih Jadwal Dokter  --</option>
+                    </select>
+                    <input type="hidden" name="nik_pasien" id="nik_pasien" value="{VNIK}">
+                    <input type="hidden" name="pid_pasien" id="pid_pasien" value="{VPID}">
+                </div>
+              </fieldset>
+              <!-- E: mobilejkn_rk -->
+              <!-- B: mobilejkn_aspel -->
+              <fieldset style="{VDISP_ASPEL}">
+                <div style="display:;">
+                    <label class="float-fix">Assesment Pelayanan</label>
+                    <select id="sel_aspel" name="sel_aspel"style="width:80%;">
+                      <option value=""> -- Pilih Assesment Pelayanan  --</option>
+                      <option value="1">Poli spesialis tidak tersedia pada hari sebelumnya</option>
+                      <option value="2">Jam Poli telah berakhir pada hari sebelumnya</option>
+                      <option value="3">Dokter Spesialis yang dimaksud tidak praktek pada hari sebelumnya</option>
+                      <option value="4">Atas Instruksi RS</option>
+                      <option value="5">Tujuan Kontrol</option>
+                    </select>
+                </div>
+              </fieldset>
+              <!-- E: mobilejkn_aspel -->
+          </div>
+          <footer>
+              <div id="list_poli" style="display:none;"></div>
+              <input type="button" class="btn btn-default" name="btn_cancel" id="btn_cancel" value="{Batal}" onClick="window.close();">
+              <input type="button" class="btn btn-warning" name="btn_reset" id="btn_reset" value="Reset" onClick="do_reset();" style="{DISP_RESET}">
+              <input type="submit" class="btn btn-primary" name="btn_submit" id="btn_submit" value="{Simpan}" style="{DISP_CARI_SEP}">
+          </footer>
+        </form> 
+      </td>
+    </tr>
+  <tbody>
+  </table>
+</div>
+
+
+
+
+<script type="text/javascript">
+  function get_cb_poli() {
+    var jns_kontrol = frm_rk.jns_kontrol.value;
+    var tgl_kontrol = frm_rk.tgl_kontrol.value;
+
+    const d = new Date();
+    // var ToDate = new Date(d.getFullYear(),d.getMonth(),d.getDate(),0,0);
+    var ToDate = new Date(d.getFullYear(), d.getMonth(), (d.getDate() - 3), 0, 0);
+    var arr_tgl = tgl_kontrol.split("-");
+    if (new Date(arr_tgl[2],parseInt(arr_tgl[1])-1,arr_tgl[0],0,0).getTime() < ToDate.getTime() && $("#no_kontrol").val() == '') { // info kang eko, ketika insert pengen ada bloking
+          alert("Tanggal Rujukan Tidak Boleh Lebih Kecil Dari Hari Ini (toleransi 3 hari untuk ranap)");
+    $("#tgl_kontrol").val(d.getDate()+"-"+(d.getMonth()+1)+"-"+d.getFullYear());
+    get_cb_poli();
+          return false;
+    }
+
+    var noka_sep = (jns_kontrol == '1') ? frm_rk.noka.value : frm_rk.sep.value;
+    var data  = {
+                  jns_kontrol : jns_kontrol,
+                  tgl_kontrol : tgl_kontrol,
+                  noka_sep    : noka_sep,
+                };
+                
+    $('#sel_poli').hide();
+    $('#img_load').show();
+    $('#list_poli').html('');
+    $('#ket_poli').html('');
+    
+    $('#sel_dpjp').hide();
+    $('#ket_dpjp').hide();
+    $('#loading_dpjp').show();
+
+		$('#tampilmessage').html('');
+    
+    $.ajax({
+      type: "POST",
+      url: "?mod=vclaim_spri_nh&cmd=get_cb_poli&{SID}",
+      data: data,
+      success: function (result) {
+        var hasil = $.evalJSON(result);
+				var tammes= hasil[1];
+				var hasil = hasil[0];
+        var myoption = "";
+        var mylist_poli = "";
+        var vkode_poli = "{VKODE_POLI}";
+        
+        myoption += "<option value=''> -- Pilih Spesialis/Subspesialis -- </option>";
+        
+        if (hasil != null) {
+          var myData = [];
+          var selected_poli = "";
+          for (var i = 0, len = hasil.length; i < len; i++) {
+            myData = hasil[i];
+            selected_poli = (myData['kodePoli'] == vkode_poli) ? 'selected="selected"' : '' ;
+            
+            if(myData['kodePoli'] == vkode_poli) {
+              selected_poli = 'selected="selected"';              
+              $('#poli').val(myData['kodePoli']);
+              $('#nama_poli').val(myData['namaPoli']);
+            } else {
+              selected_poli = '' ;
+            }
+            
+            myoption += '<option value="' + myData['kodePoli'] + '" '+selected_poli+'>' + myData['namaPoli'] + '</option>';
+            
+            mylist_poli += "<input id='"+myData['kodePoli']+"' value='"+myData['namaPoli']+"' data-kapasitas="+myData['kapasitas']+" data-jmlRcnKontrol="+myData['jmlRencanaKontroldanRujukan']+" data-prosentase="+myData['persentase']+"><br>";
+            
+          }
+        }
+        
+        $('#sel_poli').html(myoption);
+        $('#sel_poli').show();
+        $('#img_load').hide();
+        $('#list_poli').html(mylist_poli);
+				$('#tampilmessage').html(tammes);
+        
+        get_cb_dokter(vkode_poli);
+        return false;
+      },
+      error: function (error) {
+        console.log(error);
+      }
+    });
+
+    chJadwal(); // mobilejkn_rk
+  }
+  
+  function get_cb_dokter(kodePoli) {
+    var ket_poli = '';
+    var jns_kontrol = frm_rk.jns_kontrol.value;
+    var tgl_kontrol = frm_rk.tgl_kontrol.value;
+    var data  = {
+                  jns_kontrol : jns_kontrol,
+                  tgl_kontrol : tgl_kontrol,
+                  kode_poli    : kodePoli,
+                };
+    
+    $('#sel_dpjp').hide();
+    $('#ket_dpjp').hide();
+    $('#loading_dpjp').show();
+    
+    if(kodePoli != '') {
+      ket_poli = "Kapasitas : " + $('#'+kodePoli).attr("data-kapasitas");
+      ket_poli += " | Jml. Rencana Kontrol : " + $('#'+kodePoli).attr("data-jmlRcnKontrol");
+      ket_poli += " | Prosentase : " + $('#'+kodePoli).attr("data-prosentase");
+    } else {
+      ket_poli = '';
+    }
+    
+    $.ajax({
+      type: "POST",
+      url: "?mod=vclaim_spri_nh&cmd=get_cb_dokter&{SID}",
+      data: data,
+      success: function (result) {
+        var hasil = $.evalJSON(result);
+        var myoption = "";
+        var mylist_dpjp = "";
+        var kode_dpjp = "{VKODE_DPJP}";
+        //console.log(hasil.length);
+        
+        myoption += "<option value=''> -- Pilih DPJP Pemberi Surat Kontrol -- </option>";
+        
+        if (hasil != null) {
+          if(hasil.length === undefined) {
+            $('#ket_dpjp').html("Response WS Vclaim BPJS : ["+hasil.code+"] "+hasil.message);
+            $('#ket_dpjp').show();
+          } else {
+            var myData = [];
+            var selected_dpjp = '';
+            for (var i = 0, len = hasil.length; i < len; i++) {
+              myData = hasil[i];
+              
+              if(myData['kodeDokter'] == kode_dpjp){
+                selected_dpjp = 'selected="selected"';
+                $('#kode_dokter').val(myData['kodeDokter']);
+                $('#nama_dokter').val(myData['namaDokter']);
+              } else {
+                selected_dpjp = '' ;
+              }              
+              
+              var text_option = myData['namaDokter']+' | '+myData['jadwalPraktek']+' | '+myData['kapasitas'];
+              myoption += '<option value="' + myData['kodeDokter'] + '" '+selected_dpjp+'>' + text_option + '</option>';
+            }
+          }
+        }
+        
+        $('#sel_dpjp').html(myoption);
+        $('#sel_dpjp').show();
+        $('#loading_dpjp').hide();
+
+        chJadwal(); // mobilejkn_rk
+      },
+      error: function (error) {
+        console.log(error);
+      }
+    });
+    
+    $('#ket_poli').html(ket_poli);
+  }
+  
+  $(function () {
+    $('#sel_poli').change(function () {
+      var value = $(this).val();
+      var nma_poli = $( "#sel_poli option:selected" ).text();
+      $('#poli').val(value);
+      $('#nama_poli').val(nma_poli);
+      get_cb_dokter(value);
+    });
+    
+    $('#sel_dpjp').change(function () {
+      var value = $(this).val();
+      var nma_dokter = $( "#sel_dpjp option:selected" ).text();
+      $('#kode_dokter').val(value);
+      $('#nama_dokter').val(nma_dokter);
+    });
+  });
+
+  function get_cb_cari(){
+		if($("#jns_kontrol_cari").val() == '1'){
+			$("#div_kartu").css("display","");
+			$("#div_sep").css("display","none");
+		}else{
+			$("#div_kartu").css("display","none");
+									$("#div_sep").css("display","");
+		}
+  }
+
+  //B: mobilejkn_rk
+  function chJadwal(){
+    //if('{VUSENEW}' == 't')
+    if('{VISRKJANJI}' == 't')
+    {
+      $("#sel_jadwal").html('<option value=""> -- Pilih Jadwal Dokter  --</option>');
+      //alert($("#sel_dpjp").val());
+      //alert($("#sel_poli").val());
+      //alert($("#tgl_kontrol").val());
+
+      var sel_dpjp = $("#sel_dpjp").val();
+      var sel_poli = $("#sel_poli").val();
+      var tgl_kontrol = $("#tgl_kontrol").val();
+
+      if(sel_dpjp != '' && sel_poli != '' && tgl_kontrol != ''){
+        var data  = {
+                  sel_dpjp : sel_dpjp,
+                  sel_poli : sel_poli,
+                  tgl_kontrol    : tgl_kontrol,
+                };
+
+        $.ajax({
+          type: "POST",
+          url: "?mod=vclaim_spri_nh&cmd=get_jadwal_dokter&{SID}",
+          data: data,
+          success: function (result) {
+            $("#sel_jadwal").html(result);
+          },
+          error: function (error) {
+            console.log(error);
+          }
+        });
+      }
+    }
+  }
+  //E: mobilejkn_rk
+</script>
+
+<!-- E:rencana_kontrol_add.html -->

@@ -1,0 +1,57 @@
+<!-- start assign_icd_dept_list.html -->
+<div class="general-container">
+
+	<form action="?mod=icd_assign_dept" method="get" class="forms">
+		<header>{TITLE}</header>
+		<input type="hidden" name="mod" value="icd_assign_dept">
+		<div class="padding-10 form-bg">
+			<fieldset class="hlf">
+				<div>
+					<label>{Departemen}</label>
+					{DEPT}
+				</div>
+			</fieldset>
+			<fieldset class="hlf">
+				<div>
+					<label>{Diagnosa}</label>
+					<input type="text" name="key"  value="{KEY}">
+				</div>
+			</fieldset>
+		</div>
+		<footer>
+			<input class="btn btn-default" type="button" name="submit"  value="Tambah {Diagnosa_Departemen}" onClick="NewWindow('?mod=log_icd_dept','assign_icd_dept','800','600','yes');return false;">
+			<input class="btn btn-primary" type="submit" name="submit"  value="{Cari}">
+		</footer>
+	</form>
+
+	<table width="100%" class="typ1 strp">
+	<input type="hidden" name="mod" value="add_icdgroup_assign">
+	<input type="hidden" name="igid" value="{IGID}">
+	<input type="hidden" name="min" value="{MIN}">
+	<input type="hidden" name="max" value="{MAX}">
+	<thead> 
+	<th align="center">{Diagnosa}</th>
+	<th width="20%" align="center">No. DTD </th>
+	<th width="20%" align="center">{No.Daftar_Terperinci} </th>
+	<th width="5%"></th>
+	</thead>
+	<tbody>
+	<!-- BEGIN DYNAMIC BLOCK: row1 -->
+	{PARENT} 
+	<tr> 
+	<td>&nbsp;{VDIAG}</td>
+	<td>{VDTD}</td>
+	<td>{VNDT}</td>
+	<td width="12%" align="center"><a href="?mod=icd_dept_assign_act&idid={VIDID}&{SID}" onClick="return confirm('{Anda_Yakin_akan_menghapus_Data_ICD-Department_yang_dimaksud} ?');"><img src="images/icon/cancel_admission.gif" width="16"  align="absmiddle"></a></td>
+	</tr>
+	<!-- END DYNAMIC BLOCK: row1 -->
+	</tbody>
+	<tfoot> 
+		<tr><td colspan="4" align="center">{KET}</td></tr>
+		<tr><td colspan="4" align="center" class="paging">&nbsp;{PREVNEXT}&nbsp;</td></tr>
+	</tfoot>
+	</table>
+	
+
+</div>
+<!-- end assign_icd_dept_list.html -->

@@ -1,0 +1,41 @@
+<!-- B:setup_form_mutu_list_ppi_sh_inap.html -->
+<script type="text/javascript">
+</script>
+
+<h1>Setup Variabel Sensus Harian Ruangan Rawat Inap</h1>
+
+<form name="frm_srch" method="POST" action="?mod=mutu_nh&cmd=mutu_list_ppi_sh_inap_setup_frm&proses_act=t&act={ACT}&{SID}" class="centered" style="width:500px;">
+	<input type="hidden" name="mmpid" id="mmpid" value="{MMPID}">
+	<table width="100%">
+		<tr>
+			<td class="label" width="25%">Variabel</td>
+			<td colspan="3"><input type="text" name="variable" id="variable" value="{VAR}" size="50px"></td>
+		</tr>
+		<tr>
+			<td class="label">Status</td>
+			<td>
+				<input type="radio" name="is_aktif" id="is_aktif_t" value="t" {CHK_STATUS_T}> Aktif &nbsp;&nbsp;
+				<input type="radio" name="is_aktif" id="is_aktif_f" value="f" {CHK_STATUS_F}> Non-aktif
+			</td>
+			<td class="label">Header</td>
+			<td>
+				<input type="radio" name="is_header" id="is_header_t" value="t" {CHK_HEAD_T}> Ya &nbsp;&nbsp;
+				<input type="radio" name="is_header" id="is_header_f" value="f" {CHK_HEAD_F}> Tidak
+			</td>
+		</tr>
+		<tr>
+			<td class="label">Manual</td>
+			<td>
+				<input type="radio" name="is_manual" id="is_manual_t" value="t" {CHK_MANUAL_T}> Ya &nbsp;&nbsp;
+				<input type="radio" name="is_manual" id="is_manual_f" value="f" {CHK_MANUAL_F}> Tidak
+			</td>
+			<td class="label">No Urut</td>
+			<td>
+				<input type="text" name="no_urut" id="no_urut" value="{VNO_URURT}" size="8px">
+			</td>
+		</tr>
+	</table>
+	<input type="submit" name="btn_save" id="btn_save" value="Simpan">
+	<input type="button" name="btn_cancel" id="btn_cancel" value="Batal" onClick="window.close();">
+</form>
+<!-- E:setup_form_mutu_list_ppi_sh_inap.html -->

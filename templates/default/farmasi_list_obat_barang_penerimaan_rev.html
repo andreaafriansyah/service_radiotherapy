@@ -1,0 +1,284 @@
+<!-- START: farmasi_list_obat_barang_penerimaan_rev.html -->
+
+<script type="text/javascript">
+    function checkAll ()
+    {
+        if (document.getElementById('asal_barang').value == '2' || document.getElementById('asal_barang').value == '4')
+        {
+            var kode_brg = document.getElementsByName('kode_brg_nonpo[]');
+            var all      = document.getElementById('all2').checked;
+            var cekList  = document.getElementsByName('cek_nonpo[]');
+        }
+        else
+        {
+            var kode_brg = document.getElementsByName('kode_brg[]');
+            var all      = document.getElementById('all1').checked;
+            var cekList  = document.getElementsByName('cek[]');
+        }
+
+        for (var i = 0; i < kode_brg.length; i++)
+            cekList[i].checked = all ? true : false;
+    }
+
+    function prosesInput ()
+    {
+        /*
+        var currentTime = new Date();
+        var tgl = currentTime.getDate();
+        var bln = currentTime.getMonth() + 1;
+
+        if (tgl < 10) tgl = '0' + tgl;
+
+        if (bln < 10) bln = '0' + bln;
+
+        var expired = tgl + " - " + bln + " - " + currentTime.getFullYear();
+        */
+
+        if (document.getElementById('asal_barang').value == '2' || document.getElementById('asal_barang').value == '4' || document.getElementById('asal_barang').value == '5')
+        {
+            var is_konsinyasi   = document.getElementsByName('konsinyasi_nonpo[]');
+            var is_fixed_asset  = document.getElementsByName('is_fixed_asset_nonpo[]');
+            var is_service      = document.getElementsByName('is_service_nonpo[]');
+            var kel_brg         = document.getElementsByName('kel_brg_nonpo[]');
+            var coa_inv         = document.getElementsByName('coa_inv_nonpo[]');
+            var kode_brg        = document.getElementsByName('kode_brg_nonpo[]');
+            var nama_brg        = document.getElementsByName('nama_brg_nonpo[]');
+            var kode_satuan     = document.getElementsByName('kode_satuan_nonpo[]');
+            var harga           = document.getElementsByName('harga_nonpo[]');
+            var cek             = document.getElementsByName('cek_nonpo[]');
+        }
+        else
+        {
+            var is_konsinyasi   = document.getElementsByName('is_konsinyasi[]');
+            var is_fixed_asset  = document.getElementsByName('is_fixed_asset[]');
+            var is_service      = document.getElementsByName('is_service[]');
+            var kel_brg         = document.getElementsByName('kel_brg[]');
+            var coa_inv         = document.getElementsByName('coa_inv[]');
+            var nama_brg        = document.getElementsByName('nama_brg[]');
+            var kode_brg        = document.getElementsByName('kode_brg[]');
+            var kode_satuan     = document.getElementsByName('kode_satuan[]');
+            var jum_po          = document.getElementsByName('jum_po[]');
+            var jum_telah       = document.getElementsByName('jum_telah[]');
+            var jum_belum       = document.getElementsByName('jum_belum[]');
+            var harga           = document.getElementsByName('harga[]');
+            var harga_curr      = document.getElementsByName('harga_curr[]');
+            var disc            = document.getElementsByName('disc[]');
+            var diskon_curr     = document.getElementsByName('diskon_curr[]');
+            var diskon_rp       = document.getElementsByName('diskon_rp[]');
+            var cek             = document.getElementsByName('cek[]');
+        }
+
+        for (var i = 0; i < nama_brg.length; i++)
+        {
+            if (cek[i].checked)
+            {
+                if (document.getElementById('asal_barang').value == '2' || document.getElementById('asal_barang').value == '4' || document.getElementById('asal_barang').value == '5')
+                {
+                    window.opener.addItem(is_konsinyasi[i].value, '', coa_inv[i].value, kode_brg[i].value, nama_brg[i].value, '', '0', '0', '0', '0', kode_satuan[i].value, harga[i].value, harga[i].value, harga[i].value, harga[i].value, '0', '0', '0', '', '0', '0', is_fixed_asset[i].value, kel_brg[i].value, '', is_service[i].value, null, null, null, true,null,'0');
+
+                    cek[i].checked = false;
+                }
+                else
+                {
+                    window.opener.addItem(is_konsinyasi[i].value, '', coa_inv[i].value, kode_brg[i].value, nama_brg[i].value, '', jum_po[i].value, jum_telah[i].value, jum_belum[i].value, '0', kode_satuan[i].value, harga[i].value, harga_curr[i].value, harga[i].value, harga_curr[i].value, disc[i].value, diskon_rp[i].value, diskon_curr[i].value, '', '0', '0', is_fixed_asset[i].value, kel_brg[i].value, '', is_service[i].value,  null, null, null, true,null,'0');
+
+                    cek[i].checked = false;
+                }
+            }
+        }
+
+        if (document.getElementById('asal_barang').value == '1' || document.getElementById('asal_barang').value == '3')
+            window.close();
+    }
+</script>
+
+<form name="frm" id="frm" method="POST" action="?mod=farmasi_list_obat_barang_penerimaan_rev" class="forms" {HIDE2}>
+    <input type="hidden" name="asal_barang" id="asal_barang" value="{VASAL_BRG}" />
+    <input type="hidden" name="is_log" id="is_log" value="{VIS_LOG}" />
+
+    <header>
+        <div class="search-toggle"></div>
+
+        {Title}
+    </header>
+
+    <div class="form-bg padding-10">
+        <fieldset>
+            <div>
+                <label>{Cari Item}</label>
+                <input type="text" name="key_search" id="key_search" value="{VKEY}" />
+            </div>
+        </fieldset>
+    </div>
+
+    <footer>
+        <input class="btn btn-primary" type="submit" name="btn_search" id="btn_search" value="{CARI}" />
+    </footer>
+</form> 
+
+<table width="100%" class="typ2 strp">
+    <tfoot>
+        <tr>
+            <td class="paging">
+                <div style="float: left;">{PREVNEXT}</div>
+                <div style="float: right;">
+                    <input class="btn btn-default" type="button" name="close" id="close" value="{Tutup}" onclick="window.close();" />
+                    <input class="btn btn-default" type="button" name="proses" id="proses" value="Input" onclick="prosesInput();" />
+                </div>
+            </td>
+        </tr>
+    </tfoot>
+</table>
+
+<table width="100%" class="typ2 strp" {HIDE1}>
+    <thead>
+    	<tr>
+    		<th width="30%">{Nama Item}</th>
+    		<th>{Satuan}</th>
+    		<th>{Di Pesan}</th>
+            <th>{Sudah diterima}</th>
+            <th>{Belum Diterima}</th>
+            <th><input type="checkbox" name="all1" id="all1" onclick="checkAll();" /></th>
+        </tr>
+    </thead>
+    <tbody>
+    	<!-- BEGIN DYNAMIC BLOCK: row -->
+        <tr>
+    		<td>{VITEM}</td>
+    		<td>{VSATUAN}</td>
+    		<td align="right">{VJUM_PO}</td>
+            <td align="right">{VJUM_TELAH}</td>
+            <td align="right">{VJUM_BELUM}</td>
+            <td align="center">
+                <input type="hidden" name="is_konsinyasi[]" value="{VKONSINYASI}" />
+                <input type="hidden" name="is_fixed_asset[]" value="{VIS_FIXED_ASSET}" />
+                <input type="hidden" name="is_service[]" value="{VIS_SERVICE}" />
+                <input type="hidden" name="kel_brg[]" value="{VKEL_BRG}" />
+                <input type="hidden" name="coa_inv[]" value="{VCOA_INV}" />
+                <input type="hidden" name="kode_brg[]" value="{VKODE_BRG}" />
+                <input type="hidden" name="nama_brg[]" value="{VITEM}" />
+                <input type="hidden" name="kode_satuan[]" value="{VSATUAN}" />
+                <input type="hidden" name="jum_po[]" value="{VJUM_PO}" />
+                <input type="hidden" name="jum_belum[]" value="{VJUM_BELUM}" />
+                <input type="hidden" name="jum_telah[]" value="{VJUM_TELAH}" />
+                <input type="hidden" name="harga[]" value="{VHARGA}" />
+                <input type="hidden" name="harga_curr[]" value="{VHARGA_CURR}" />
+                <input type="hidden" name="disc[]" value="{VDISC}" />
+                <input type="hidden" name="diskon_curr[]" value="{VDISKON_CURR}" />
+                <input type="hidden" name="diskon_rp[]" value="{VDISKON_RP}" />
+                <input type="checkbox" class="buttons" name="cek[]" id="cek[]" />
+            </td>
+        </tr>
+    	<!-- END DYNAMIC BLOCK: row -->
+    </tbody>
+    <tfoot>
+        <tr>
+            <td colspan="6" class="paging">
+                <div style="float: left;">{PREVNEXT}</div>
+                <div style="float: right;">
+                    <input class="btn btn-default" type="button" name="close" id="close" value="{Tutup}" onclick="window.close();" />
+                    <input class="btn btn-default" type="button" name="proses" id="proses" value="Input" onclick="prosesInput();" />
+                </div>
+            </td>
+        </tr>  
+    </tfoot>
+</table>
+
+<table width="100%" class="typ2 strp" {HIDE2}>
+    <thead>
+    	<tr>
+            <th width="8%">No</th>
+            <th>{Kode Item}</th>
+    		<th width="30%">{Nama Item}</th>
+    		<th>{Satuan}</th>
+            <th>{Harga Beli}</th>
+            <th><input type="checkbox" name="all2" id="all2" onclick="checkAll();" /></th>
+        </tr>
+    </thead>
+    <tbody>
+    	<!-- BEGIN DYNAMIC BLOCK: listTanpaPO -->
+        <tr>
+                <td>{VNO}</td>
+            <td>{VKODE_BRG}</td>
+            <td>{VITEM}</td>
+                <td>{VSATUAN}
+                        <input type="hidden" name="konsinyasi_nonpo[]" value="{VKONSINYASI}" />
+                <input type="hidden" name="is_fixed_asset_nonpo[]" value="{VIS_FIXED_ASSET}" />
+                <input type="hidden" name="is_service_nonpo[]" value="{VIS_SERVICE}" />
+                <input type="hidden" name="kel_brg_nonpo[]" value="{VKEL_BRG}" />
+                <input type="hidden" name="coa_inv_nonpo[]" value="{VCOA_INV}" />
+                <input type="hidden" name="kode_brg_nonpo[]" id="kode_brg_nonpo[{VID}]" value="{VKODE_BRG}" />
+                <input type="hidden" name="kode_brg_non" id="kode_brg_non" value="{VKODE_BRG}" />
+                <input type="hidden" name="nama_brg_nonpo[]" value="{VITEM}" />
+                <input type="hidden" name="harga_nonpo[]" id="harga_nonpo[{VID}]" value="{VHARGA}" />
+                <input type="hidden" name="kode_satuan_nonpo[]" id="kode_satuan_nonpo[{VID}]" value="{VKODE_SATUAN}" />
+                <input type="hidden" name="vid" id="vid" value="{VID}" />
+                        </td>
+                <td align="right">{VHARGA}</td>
+            <td align="center">
+                <!--<input type="hidden" name="konsinyasi_nonpo[]" value="{VKONSINYASI}" />
+                <input type="hidden" name="is_fixed_asset_nonpo[]" value="{VIS_FIXED_ASSET}" />
+                <input type="hidden" name="is_service_nonpo[]" value="{VIS_SERVICE}" />
+                <input type="hidden" name="kel_brg_nonpo[]" value="{VKEL_BRG}" />
+                <input type="hidden" name="coa_inv_nonpo[]" value="{VCOA_INV}" />
+                <input type="hidden" name="kode_brg_nonpo[]" id="kode_brg_nonpo[{VID}]" value="{VKODE_BRG}" />
+                <input type="hidden" name="kode_brg_non" id="kode_brg_non" value="{VKODE_BRG}" />
+                <input type="hidden" name="nama_brg_nonpo[]" value="{VITEM}" />
+                <input type="hidden" name="harga_nonpo[]" id="harga_nonpo[{VID}]" value="{VHARGA}" />
+                <input type="hidden" name="kode_satuan_nonpo[]" id="kode_satuan_nonpo[{VID}]" value="{VKODE_SATUAN}" />
+                <input type="hidden" name="vid" id="vid" value="{VID}" />-->
+                <input type="checkbox" class="buttons" name="cek_nonpo[]" id="cek_nonpo[]" />
+            </td>
+        </tr>
+    	<!-- END DYNAMIC BLOCK: listTanpaPO -->
+    </tbody>
+    <tfoot>
+        <tr>
+            <td colspan="6" class="paging">
+            <div style="float: left;">{PREVNEXT}</div>
+            <div style="float: right;">
+                <input class="btn btn-default" type="button" name="close" id="close" value="{Tutup}" onclick="window.close();" />
+                <input class="btn btn-default" type="button" name="proses" id="proses" value="Input" onclick="prosesInput();" />
+            </div>
+            </td>
+        </tr>  
+    </tfoot>
+</table>
+
+<script type="text/javascript">
+    $(document).ready(function ()
+    {
+        $("select#kode_satuan_non").change(function ()
+        {
+
+
+            var vid         = $(this).siblings("#vid").val();
+            var kode_brg    = $(this).siblings("#kode_brg_non").val();
+            var kode_satuan = $(this).val();
+            var vharga_baru = $(this).parent().next();
+            $('[name="proses"]').attr('disabled', true);
+
+        ///     alert(vid);
+            document.getElementById('kode_satuan_nonpo['+vid+']').value = kode_satuan;
+
+            $.post('?mod=farmasi_penerimaan_obat_alkes&cmd=get_harga', { kode_brg: kode_brg, kode_satuan: kode_satuan },
+                function (data)
+                {
+        //              alert('tes');
+                    var hasil = $.evalJSON(data);
+
+                    if (hasil[0].status == '1')
+                    {
+                        document.getElementById('harga_nonpo['+vid+']').value = hasil[1].harga_beli;
+                        vharga_baru.html(hasil[1].harga_beli);
+                        $('[name="proses"]').attr('disabled', false);
+                    }
+                    else
+                        alert('error');
+                }
+            );
+        });
+    });
+</script>
+
+<!-- END: farmasi_list_obat_barang_penerimaan_rev.html -->

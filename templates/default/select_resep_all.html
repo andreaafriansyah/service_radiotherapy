@@ -1,0 +1,193 @@
+<!-- start insurance_exception_drugs.html -->
+<script language="javascript">
+
+/*function checkAll() {
+    var all      = document.getElementById('all2').checked;
+    var cekList  = document.getElementsByName('cek[]');  
+    for(var i=0;i<cekList.length;i++) {
+        if(all)
+            cekList[i].checked = true;
+        else
+            cekList[i].checked = false;
+    }
+}*/
+
+function prosesInput() {
+    var cekList     = document.getElementsByName('cek[]');
+    var mbid        = document.getElementsByName('mbid[]');
+    var nama_brg    = document.getElementsByName('nama_brg[]');
+    var kode_brg    = document.getElementsByName('kode_brg[]');
+    for(var i=0;i<cekList.length;i++) {
+        if(cekList[i].checked){
+            window.opener.addItem(kode_brg[i].value,nama_brg[i].value,mbid[i].value);
+            cekList[i].checked=false;
+        }
+    }   
+    
+}
+
+function isNumberKey(evt)
+{
+    var charCode = (evt.which) ? evt.which : event.keyCode
+    if (charCode > 31 && (charCode < 48 || charCode > 57))
+        return false;
+    return true;
+}
+
+function total_jml(obj){
+    var frek = $(obj).parent().parent().find("#frek").attr("selectedIndex") || 0;
+    var qty  = $(obj).parent().parent().find("input#qty").val() || 0;
+    var hari = $(obj).parent().parent().find("input#hari").val() || 0;
+    var tdtotjml;
+    tdtotjml = frek * qty * hari;
+    $(obj).parent().parent().find("td#tdtotjml").empty().append(tdtotjml);
+}
+
+function check_input(kode) {
+    var this_obj = $("#kode_"+kode);
+    this_obj.parent().parent().find("input#cek").attr("checked",true);
+    
+    var tdfrek = "<select id='frek' name='frek' onchange='total_jml(this)'><option value='' selected></option><option value='1'>1</option><option value='2'>2</option><option value='3'>3</option><option value='4'>4</option></select>&nbsp;Kali";
+    this_obj.parent().parent().find("td#tdfrek").empty().append(tdfrek);
+    
+    var tdqty = "<input type='text' size=1 id='qty' name='qty' onkeypress='return isNumberKey(event)' onkeyup='total_jml(this)'/>";
+    this_obj.parent().parent().find("td#tdqty").empty().append(tdqty);
+    
+    var imgload = "<img src=\"images/loading16x16.gif\">";
+    this_obj.parent().parent().find("td#tdsatuan").empty().append(imgload);
+    $.ajax({
+        url : "index.php?mod=patient_obat_daily_v2&cmd=load_satuan",
+        type: "POST",
+        data: { kode_brg: $(this_obj).parent().parent().find("input#kode_brg").val() },
+        success: function(html){
+            this_obj.parent().parent().find("td#tdsatuan").empty().append(html);
+        }
+    });
+    
+    var tdhari = "<input type='text' size=1 id='hari' name='hari' onkeypress='return isNumberKey(event)' onkeyup='total_jml(this)'/>";
+    this_obj.parent().parent().find("td#tdhari").empty().append(tdhari);
+}
+
+$(document).ready(function()
+{
+    if(typeof tableScroll == 'function'){tableScroll('mainTable');}
+
+    $("input#cek").click(function()
+    {
+        var obj = $(this);
+        if ($(this).attr("checked"))
+        {
+            //cek dijamin atau tidaknya
+            obj.attr("checked",false);
+            var regpid  = $("#regpid").val();
+            var bphid   = 16;   
+        	var kode    = $(this).parent().parent().find("input#kode_brg").val();
+            var nama    = $(this).parent().parent().find("input#nama_brg").val();
+            $.post('?mod=cek_tidak_dijamin&cmd=cek_tidak_dijamin',{regpid:regpid,bphid:bphid,kode:kode},
+                function(data) {
+                    if(data>0){ //data terdeteksi tdk dijamin
+                        if(confirm(nama+" {NOJAMIN}")){
+                            NewWindow("?mod=cek_tidak_dijamin&cmd=auth_tidak_dijamin&stat=auth&kode="+kode, "ganti_status", 300, 200, "no");
+                        }else{
+                            return false;   
+                        }                       
+                    }else{ //data tidak terdeteksi tdk dijamin
+                        check_input(kode);    
+                    }
+                }
+            );
+        }else{
+            $(this).parent().parent().find("td#tdfrek").empty();
+            $(this).parent().parent().find("td#tdqty").empty();
+            $(this).parent().parent().find("td#tdsatuan").empty();
+            $(this).parent().parent().find("td#tdhari").empty();
+            $(this).parent().parent().find("td#tdtotjml").empty();
+            $(this).attr("checked",false);
+        }      
+    });
+    
+});
+     
+</script>
+<h1>{Data Obat dan Barang}</h1>
+<form method="post" id="myForm" action="?mod=patient_obat_daily_v2&cmd=popup_barang_all" style="width:456px;" class="centered">
+<table width="100%">
+<input type="hidden" name="cmd" value="exception_drugs" />
+<input type="hidden" id="regpid" name="regpid" value="{regpid}" />
+<input type="hidden" id="kode_gk" name="kode_gk" value="{kode_gk}" />
+  <tr> 
+    <td width="20%" class="label">{Nama}</td>
+    <td>
+        <input type="text" size="68" name="key_name" value="{VKEY}" />
+    </td>
+  </tr>
+  <tr>  
+    <td width="20%" class="label">{Golongan Barang}</td>
+    <td>{VGOL}</td>
+  </tr>
+</table>                                            
+<input  type="submit"  name="submit" value="{CARI}" />  
+</form>
+
+<div class="listing" style="display: {VDISPLAY_LIST};">
+
+    <table width="100%">
+    <tfoot>
+    <tr><td colspan="3">
+        <div style="float: left;">{PREVNEXT}</div>
+        <div style="float: right;">
+            <input type="button" value="{Tutup}" onclick="window.close();" /> &nbsp; 
+            <input type="button" name="proses" value="Input" onclick="prosesInput();" />
+        </div>
+    </td></tr>
+    </tfoot>
+    </table>
+
+    <table width="100%">
+	<thead>
+    <tr><th width="5%" rowspan="2" align="center">
+        <!--
+        <input type="checkbox" onclick="checkAll();" id="all2" name="all2">
+        -->
+        </th>
+	    <th width="45%" rowspan="2" align="center">{Nama Obat/Alkes}</th>
+		<th width="9%" rowspan="2">{Stok}</th>
+        <th width="8%" colspan="3">{Pemakaian_Obat}</th>
+		<th width="9%" rowspan="2">{Jumlah_Hari}</th>
+        <th width="9%" rowspan="2">{Tot_Jml}</th>
+        </tr>
+	<tr><th width="11%">{Frekuensi}</th>
+	    <th width="11%">{Qty}</th>
+		<th width="11%">{Satuan}</th>
+		</tr>
+	<tr>
+    </thead>
+	<tbody>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr><td align="center" id="tdcek">
+            <input type="hidden" id="kode_{VKODE}">{VCEK}</td>
+        <td id="tdname"><input type="hidden" value="{VMBID}" id="mbid" name="mbid[]">
+            <input type="hidden" value="{VKODE}" id="kode_brg" name="kode_brg[]">
+            <input type="hidden" value="{VNAME}" id="nama_brg" name="nama_brg[]">{VNAME}</td>
+        <td><input type="hidden" value="{VSTOK}" id="stok_brg" name="stok_brg[]">{VSTOK}</td>    
+        <td align="center" id="tdfrek"></td>
+        <td align="center" id="tdqty"></td>
+        <td align="center" id="tdsatuan"></td>
+        <td align="center" id="tdhari"></td>
+        <td align="center" id="tdtotjml"></td>            
+    </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+    </tbody>
+    <tfoot>
+    <tr><td colspan="8">
+        <div style="float: left;">{PREVNEXT}</div>
+        <div style="float: right;">
+            <input type="button" value="{Tutup}" onclick="window.close();" /> &nbsp; 
+            <input type="button" name="proses" value="Input" onclick="prosesInput();" />
+        </div>
+    </td></tr>
+    </tfoot>
+    </table>
+
+</div>
+<!-- end insurance_exception_drugs.html -->

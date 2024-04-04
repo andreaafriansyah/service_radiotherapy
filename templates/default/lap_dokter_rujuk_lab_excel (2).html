@@ -1,0 +1,83 @@
+<!-- start lap_dokter_rujuk2.html -->
+<script language="JavaScript">
+function test(locid)
+{
+	popFullScreen("?mod=laboratorium_list_order_search_detail&locid="+locid+"&{SID}");
+}
+</script>
+<body onLoad="{ONLOAD}">
+<h1>{Laporan_Dokter_Rujukan}</h1>
+  <form method="GET" action="{VMOD}" name="frm" style="width:650px;" class="centered">
+  <input type="hidden" name="mod" value="{mod}">
+  <input type="hidden" name="dolist" value="yes">
+<table width="100%">
+  <tr> 
+    <td class="label" width="20%">{Perioda_Tanggal}</td>
+    <td>
+    <select name="d">{D}
+      </select>
+      - 
+      <select name="m" >{M}
+      </select>
+      - 
+      <select name="y" >{Y}
+      </select>
+      {Sampai} 
+      <select name="d2" >{D2}
+      </select>
+      - 
+      <select name="m2" >{M2}
+      </select>
+      - 
+      <select name="y2" >{Y2}
+      </select></td>
+  </tr>
+  <tr>
+    <td class="label">Dokter Pengirim</td><td>{CB_VDOK}</td>
+  </tr>
+</table>
+    <input type="submit" name="login_button"  value="{Lihat}" onClick="if(!checkBlank(frm.lpgid)) return false;document.frm.login_button.disabled=true;document.frm.login_button.bgcolor='#ABB4CC';document.frm.login_button.value='PLEASE WAIT ....';document.frm.submit();">
+    <!--input name="Reset" type="reset"  value="Reset"-->&nbsp;{SAVE_TO_EXCEL}
+ </form>
+<div class="listing">
+<table width="100%" class="mainTable">
+  <thead> 
+  <tr>
+    <th width="5%">{NO}</th>
+    <th width="10%">NO ORDER</th>
+    <th>NAMA DOKTER PENGIRIM</th>
+    <th>NAMA PASIEN</th>
+    <th>Treatment</th>
+    <th width="10%">{JUMLAH_RP}</th>
+    <th width="10%">Komisi Dokter</th>
+    <th> Status </th>
+  </tr> 
+  </thead>
+  <tbody>
+   <!--tr style="background: #eee;"><td colspan="3" style="text-align: center; color: #F00; border-bottom: 1px solid #99BBE8; padding: 10px;">{KOSONG}</td></tr0-->
+  	<!-- BEGIN DYNAMIC BLOCK: row -->
+  	<tr> 
+   	    <td align="center">{VNO}</td>
+        <td>{VNO_ORDER}</td>
+		<td>{VNAMA_DOKTER}</td>
+        <td>{VPASIEN}</td>
+	<td>{vtretament}</td>
+        <td align="right">{VJUMLAH_RP}</td>
+        <td align="right">{VKOMISI}</td>
+	<td>{VSTATUS}</td>
+    </tr>
+	<!-- END DYNAMIC BLOCK: row -->
+  	
+  	<tr style="font-weight: bold;">
+  	  <td align="right" colspan="6">TOTAL </td>
+  	  <td align="right">{VTOTAL_ORDER}</td>
+      <td align="right">{VTOTAL_KOMISI}</td>
+    </tr>
+	</tbody>
+    <tfoot>
+        <tr><td colspan="6">&nbsp;&nbsp;{PREVNEXT}</td></tr>
+    </tfoot> 
+</table>
+</div>
+
+<!-- end lap_dokter_rujuk2.html -->

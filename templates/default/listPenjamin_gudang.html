@@ -1,0 +1,69 @@
+<!-- START listPenjamin_gudang.html -->
+<script type="text/javascript">
+function chkAll(val){
+	if(val == true){
+		$(".chk_ifirm").attr("checked","checked");
+	}else{
+		$(".chk_ifirm").removeAttr("checked");
+	}
+}
+
+function setThis(){
+	var ifirm_id = document.getElementsByName('ifirm_id[]');
+	var ifirm_name = document.getElementsByName('ifirm_name[]');
+	var list_chk = '';
+	var list_nama = '';
+	ifirm_id.forEach(function(element){
+		if(element.checked == true){
+			list_chk += element.value+",";
+			list_nama += " - "+(document.getElementById("ifirm_name["+element.value+"]").value)+"<br>";
+		}
+	});
+	
+	window.opener.setPenjamin(list_chk,list_nama);
+	window.close();
+	console.log(ifirm_id);
+}
+</script>
+<div class="popwrap">
+    <div class="popheader" style="padding: 0;">
+    <form name="frm" action="?mod=gudang_nh&cmd=listPenjamin_gudang&act=insert&kode_otoritas_d={vkode_otoritas_d}&{SID}" method="POST" id="frm" class="forms clear">
+    <header>{{List Penjamin}}</header> 
+    <input type="hidden" id="list_chk" name="list_chk" />
+    <div class="popfooter">
+        <input type="button" class="btn btn-primary" value="{{Set}}" onclick="setThis();" />
+    </div>
+    <div class="popcontent">
+
+    <table width="100%" class="typ1 strp">
+      <thead align="center">
+      <tr><th width="2%">{{No}}</th> 
+          <th>{{Nama Penjamin}}</th>  
+          <th>{{Gudang}}</th>
+          <th width="10%">
+          	<input type="checkbox" name="chk_all" id="chk_all" value="t" onclick="chkAll(this.checked);" />
+          </th>
+      </tr>
+      </thead>
+      <tbody style="font-size: 7.5pt;">
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+      <tr>
+        <td align="center">{VNO}</td>
+        <td>{VPENJAMIN}
+        	<input type="hidden" name="ifirm_name[]" id="ifirm_name[{VIFIRM_ID}]" value="{VPENJAMIN}" />
+        </td>
+        <td>{VGUDANG}</td>
+        <td align="center">{VCHK}</td>
+      </tr>
+    <!-- END DYNAMIC BLOCK: row --> 
+      </tbody>
+    </table>
+
+    </div>
+
+    <div class="popfooter">
+        <input type="button" class="btn btn-primary" value="{{Set}}" onclick="setThis();" />
+    </div>
+
+</div>
+<!-- END listPenjamin_gudang.html -->

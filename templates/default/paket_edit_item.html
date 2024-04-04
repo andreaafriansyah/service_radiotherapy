@@ -1,0 +1,281 @@
+<!-- START paket_edit_item.html -->
+<script language="javascript">
+var bprid = {BPRID};
+var lmod;
+var nmod = {NEWMODE};
+var nskb;
+var niur;
+//var ppid = {PPID};
+
+function get_def_val()
+{
+
+	lmod = window.opener.document.getElementById('lastmode['+bprid+']');
+	//nmod = window.opener.document.getElementById('newmode['+bprid+']');
+	nskb = window.opener.document.getElementById('newtxtskb['+bprid+']');
+	niur = window.opener.document.getElementById('newtxtiur['+bprid+']');
+	//ppid = window.opener.document.getElementById('ppid['+bprid+']');
+	
+	f = document.getElementById('frme');
+	
+	f.discount.value = nskb.value;
+	f.amount.value = niur.value;
+	
+	total_item();
+}
+function change_type()
+{
+	f = document.getElementById('frme');
+	if(getCheckedValue(f.rdo) == 1)
+	{
+		f.new_ppid.disabled = false;
+		f.discount.value = 0;
+		f.amount.value = 0;
+	}
+	else if(getCheckedValue(f.rdo) == 2)
+	{
+		f.new_ppid.disabled = true;
+		f.discount.value = window.opener.document.getElementById('txtskb['+bprid+']').value;
+		f.amount.value = window.opener.document.getElementById('txtiur['+bprid+']').value;
+	}
+	else if(getCheckedValue(f.rdo) == 3)
+	{
+		f.new_ppid.disabled = true;
+		f.discount.value = 0;
+		f.amount.value = parseInt(nskb.value) + parseInt(niur.value);
+	}
+	else if(getCheckedValue(f.rdo) == 4)
+	{
+		f.new_ppid.disabled = true;
+		f.discount.value = 0;
+		f.amount.value = 0;
+	}
+		
+}
+// return the value of the radio button that is checked
+// return an empty string if none are checked, or
+// there are no radio buttons
+function getCheckedValue(radioObj) {
+	if(!radioObj)
+		return "";
+	var radioLength = radioObj.length;
+	if(radioLength == undefined)
+		if(radioObj.checked)
+			return radioObj.value;
+		else
+			return "";
+	for(var i = 0; i < radioLength; i++) {
+		if(radioObj[i].checked) {
+			return radioObj[i].value;
+		}
+	}
+	return "";
+}
+
+// set the radio button with the given value as being checked
+// do nothing if there are no radio buttons
+// if the given value does not exist, all the radio buttons
+// are reset to unchecked
+function setCheckedValue(radioObj, newValue) {
+	if(!radioObj)
+		return;
+	var radioLength = radioObj.length;
+	if(radioLength == undefined) {
+		radioObj.checked = (radioObj.value == newValue.toString());
+		return;
+	}
+	for(var i = 0; i < radioLength; i++) {
+		radioObj[i].checked = false;
+		if(radioObj[i].value == newValue.toString()) {
+			radioObj[i].checked = true;
+		}
+	}
+}
+
+function total_item()
+{
+	f = document.getElementById('frme');
+	divtott = document.getElementById('divtot');
+	tot_item = parseInt(f.discount.value) + parseInt(f.amount.value);
+	divtott.innerHTML = tot_item;
+}
+function cek_minus()
+{
+	f = document.getElementById('frme');
+	if(parseInt(f.discount.value<0) || parseInt(f.amount.value<0))
+	{
+		alert('Angka tidak boleh minus');
+		return false;
+	}
+}
+function send_data()
+{
+	f = document.getElementById('frme');
+	if(getCheckedValue(f.rdo) == 1)
+	{
+		nppid = f.new_ppid.options[f.new_ppid.selectedIndex].value;
+		if(checkBlank(f.new_ppid)==false) return false;
+	}
+	else if(getCheckedValue(f.rdo) == 2 || getCheckedValue(f.rdo) == 3 || getCheckedValue(f.rdo) == 4)
+	{
+		nppid = '';
+	}
+	
+	nmod = window.opener.document.getElementById('newmode['+bprid+']');
+	currppid = window.opener.document.getElementById('currppid['+bprid+']');
+	ppid = window.opener.document.getElementById('ppid['+bprid+']');
+	updstat = window.opener.document.getElementById('updstat['+bprid+']');
+	txtskb = window.opener.document.getElementById('txtskb['+bprid+']');
+	txtiur = window.opener.document.getElementById('txtiur['+bprid+']');
+	
+	newtxtskb = window.opener.document.getElementById('newtxtskb['+bprid+']');
+	newtxtiur = window.opener.document.getElementById('newtxtiur['+bprid+']');
+	
+	use_std = window.opener.document.getElementById('use_std['+bprid+']');
+	
+	if(nmod.value = 4 && (getCheckedValue(f.rdo) == 3 || getCheckedValue(f.rdo) == 2))
+		updstat.innerHTML = '<font color="red">Keluar Paket</font>';
+	else if(currppid.value!='' && currppid.value == nppid)
+		updstat.innerHTML = '';
+	else if(currppid.value!='' && currppid.value != nppid && nppid != '')
+		updstat.innerHTML = '<font color="red">Ganti Paket</font>';
+	else if(currppid.value!='' && nppid == '')
+		updstat.innerHTML = '<font color="red">Keluar Paket</font>';
+	else if(currppid.value=='' && nppid != '')
+		updstat.innerHTML = '<font color="red">Masuk Paket</font>';
+	else if( getCheckedValue(f.rdo) == 4)
+		updstat.innerHTML = '<font color="red">Masuk Paket MCU</font>';
+	else if(currppid.value=='' && nppid == '')
+		updstat.innerHTML = '';		
+		
+	nmod.value = getCheckedValue(f.rdo);	
+	nskb.value = f.discount.value;
+	niur.value = f.amount.value;
+	tarif.value = f.tarif.value;
+	cost_dr.value = f.cost_dr.value;	
+	ppid.value = nppid;
+		
+	txtskb.innerHTML = float2FormatMoney(nskb.value);
+	txtiur.innerHTML = float2FormatMoney(niur.value);
+	
+	if(getCheckedValue(f.rdo) == 1)
+	{
+		newtxtskb.readOnly = true;
+		newtxtiur.readOnly = true;
+		use_std.disabled = true;		
+	}
+	else if(getCheckedValue(f.rdo) == 2 || getCheckedValue(f.rdo) == 3)
+	{
+		newtxtskb.readOnly = false;
+		newtxtiur.readOnly = false;
+		use_std.disabled = "";
+	}
+	else if(getCheckedValue(f.rdo) == 4)
+	{
+		newtxtskb.readOnly = true;
+		newtxtiur.readOnly = true;
+		use_std.disabled = true;		
+	}
+	
+	if(getCheckedValue(f.rdo) == 3)
+	{
+		use_std.checked = "checked";
+		window.opener.cek_std_price(bprid);
+	}
+	else
+	{
+		use_std.checked = "";
+		window.opener.cek_std_price(bprid);
+		
+		if(getCheckedValue(f.rdo) == 1 || getCheckedValue(f.rdo) == 4)
+		{
+			window.opener.document.getElementById('newtxtskb['+bprid+']').value = 0;
+			window.opener.document.getElementById('newtxtiur['+bprid+']').value = 0;		
+		}
+		else
+		{
+			window.opener.document.getElementById('newtxtskb['+bprid+']').value = parseInt(f.dijamin.value);
+			window.opener.document.getElementById('newtxtiur['+bprid+']').value = parseInt(f.dibayar.value);
+			window.opener.document.getElementById('newshare_dr['+bprid+']').value = parseInt(f.cost_dr.value);
+		}
+	}
+		
+	if(getCheckedValue(f.rdo) == 4)
+		window.opener.document.getElementById('is_mcu['+bprid+']').value = 't';
+	else
+		window.opener.document.getElementById('is_mcu['+bprid+']').value = 'f';
+
+	window.close();
+}
+</script>
+
+<form name="frme" id="frme" method="post" action="?mod=kasir_paket_detail" onsubmit="send_data();return false;">
+<table width="95%" border="0" cellspacing="1" cellpadding="2">
+  <tr>
+    <th colspan="3">Edit</td>
+    </tr>
+  <tr>
+    <td width="35%" valign="top" class="label">Item</td>
+    <td colspan="2">: {ITEM}</td>
+  </tr>
+  <tr>
+    <td valign="top" class="label">Tanggal</td>
+    <td colspan="2">: {INP_DATE}</td>
+  </tr>
+  <tr>
+    <td valign="top" class="label">Jumlah(Qty)</td>
+    <td colspan="2">: {QTY}</td>
+  </tr>
+  <tr>
+    <td valign="top">&nbsp;</td>
+    <td colspan="2">&nbsp;</td>
+  </tr>
+  <tr>
+    <td valign="top" class="label">Jenis Tagihan</td>
+    <td colspan="2">
+    		<label><input type="radio" name="rdo" id="rdo" value="1" {CHECK_MODE_1} onchange="change_type();"/> 
+    		Item Masuk Paket</label><br>
+    		<label><input type="radio" name="rdo" id="rdo" value="2" {CHECK_MODE_2} onchange="change_type();" />
+   		    Item Luar Paket</label><br>
+        <label><input type="radio" name="rdo" id="rdo" value="3" {CHECK_MODE_3} onchange="change_type();" /> Tarif Standard</label><br>
+        <label><input type="radio" name="rdo" id="rdo" value="4" {CHECK_MODE_4} onchange="change_type();" /> Paket MCU</label></td>
+  </tr>
+  <tr>
+    <td valign="top" class="label">Paket</td>
+    <td colspan="2">{CB_PKT}</td>
+  </tr>
+  <tr style="display:none">
+    <td valign="top" class="label"><strong>DIJAMIN</strong></td>
+    <td width="5%" align="right"><input name="discount" id="discount" class="textbox" style="text-align:right" type="text" value="0" onchange="total_item();" /></td>
+    <td width="60%">&nbsp;</td>
+  </tr>
+  <tr style="display:none">
+    <td valign="top" class="label"><strong>WAJIB BAYAR</strong></td>
+    <td align="right"><input name="amount" id="amount" type="text" class="textbox" style="text-align:right" value="0" onchange="total_item();" /></td>
+    <td>&nbsp;</td>
+  </tr>
+  <tr style="display:none">
+    <td valign="top" class="label"><strong>Harga</strong></td>
+    <td><div id="divtot" style="text-align:left">0</div></td>
+    <td>&nbsp;</td>
+  </tr>
+  <tr>
+    <td valign="top" class="label">Harga Master</td>
+    <td colspan="2">{VMASTERPRICE} 
+    				<input name="tarif" id="tarif" type="hidden" value="{VMASTERPRICE}" /> 
+    				<input name="dijamin" id="dijamin" type="hidden" value="{VDIJAMIN}" /> 
+    				<input name="dibayar" id="dibayar" type="hidden" value="{VDIBAYAR}" /> 
+                    <input name="cost_dr" id="cost_dr" type="hidden" value="{VCOST_DR}" />
+	</td>
+  </tr>
+</table>
+<input class="buttons" type="button" name="Simpan" id="Simpan" value="Save to Draft" onclick="send_data();window.close();">
+<input class="buttons" type="button" name="Batal" id="Batal" value="Cancel" onclick="window.close();" />
+</form>
+
+<script language="javascript">
+// **************************
+		get_def_val();
+// **************************
+</script>
+<!-- END paket_edit_item.html -->

@@ -1,0 +1,581 @@
+<!-- start finance_input_ap.html -->
+<script language="javascript">
+
+function mycheck_input(frm,msg,docheck)
+{
+  if (docheck)
+  {
+  //validasi input nomor faktur pajak
+  if ((frm.faktur_pajak.value == '' || frm.faktur_date.value == '') && parseFloat(frm.ppn.value) != 0 && parseFloat(frm.ppn_amount.value) != 0)
+  {
+    alert('Tentukan faktur pajak dan tanggal faktur pajak');
+    return false;
+  }
+  
+  if (!checkBlank(frm.tid_tpo,frm.duedate,frm.sjln,frm.ref_text)) return false;
+  
+  if((frm.due_day.value=='') && (document.getElementById('free_due').value==''))
+  {
+     alert('Due date belum diisi !');
+     document.getElementById('free_due').focus();
+     return false;
+  }
+  //konfirmasi due days kalo gak 30 hari
+  if (frm.due_day.value < 30)
+  {
+  	konfirmasi = confirm('Pilihan due days KURANG DARI 30 HARI, apakah proses akan dilanjutkan ?');
+  	
+  	if (konfirmasi =='0') return false;
+  }
+
+  }
+ 
+	if (!restoreMoney()) return false;
+
+  /*
+  if ((docheck) && (document.frm1.odpamount) && (document.frm1.oodp.value) && (parseFloat(document.frm1.odpamount.value) > parseFloat(document.frm1.oodp.value)))
+  {
+    alert('Error: Nilai Pembalik DP ('+document.frm1.odpamount.value+') lebih besar dari Outstandingnya ('+document.frm1.oodp.value+').');
+    return false;
+  }
+  */
+
+  if (confirm(msg)) 
+  {
+	  frm.action="?mod=finance_ap&cmd=input_ap_act&__submenu=5&{SID}"
+	  frm.submit();
+  }
+}
+
+function restoreMoneyNoCheck()
+{
+  restoreMoneyValueFloat_Multi(document.frm1.biaya_transport);
+	restoreMoneyValueFloat_Multi(document.frm1.materai);
+	restoreMoneyValueFloat_Multi(document.frm1.dpamount);
+    restoreMoneyValueFloat_Multi(document.frm1.discount);
+  restoreMoneyValueFloat_Multi(document.frm1.discount_total);
+  //restoreMoneyValueFloat_Multi(document.frm1.ppn);
+  restoreMoneyValueFloat_Multi(document.frm1.ppn_amount);
+	if (document.frm1.odpamount) restoreMoneyValueFloat_Multi(document.frm1.odpamount);
+	restoreMoneyValueFloat_Multi(document.frm1["idpricem2"]);
+  return true;
+}
+
+
+function restoreMoney()
+{
+	restoreMoneyValueFloat_Multi(document.frm1.discount_total);
+  restoreMoneyValueFloat_Multi(document.frm1.biaya_transport);
+	restoreMoneyValueFloat_Multi(document.frm1.materai);
+	restoreMoneyValueFloat_Multi(document.frm1.dpamount);
+    	restoreMoneyValueFloat_Multi(document.frm1.discount);
+  	//restoreMoneyValueFloat_Multi(document.frm1.discount_total);
+  //restoreMoneyValueFloat_Multi(document.frm1.ppn);
+  restoreMoneyValueFloat_Multi(document.frm1.ppn_amount);
+	if (document.frm1.odpamount) restoreMoneyValueFloat_Multi(document.frm1.odpamount);
+	restoreMoneyValueFloat_Multi(document.frm1["idpricem2"]);
+
+  if (document.frm1.oodp.value == '') document.frm1.oodp.value=0;
+
+
+  if (document.frm1.odpamount)
+  
+/*  if ((restoreMoneyValueFloat(document.frm1.odpamount) > restoreMoneyValueFloat(document.frm1.oodp)))
+  {
+    alert('Error: Nilai Pembalik DP ('+document.frm1.odpamount.value+') lebih besar dari Outstandingnya ('+document.frm1.oodp.value+').');
+    onload_function();
+    return false;
+  }
+  */	
+  return true;
+}
+
+function add_sj(tid_tpo){
+	//restoreMoney();
+	var frm= GetObjectByName('frm1');
+	frm.tid_tpo.value=tid_tpo;
+	frm.action="?mod=finance_ap&cmd=input_ap&__submenu=5&{SID}"
+	frm.submit();
+}
+
+function changesCurr()
+{
+	var frm= GetObjectByName('frm1');
+	//frm.tid_tpo.value=tid_tpo;
+	frm.action="?mod=finance_ap&cmd=input_ap&__submenu=5&{SID}"
+	restoreMoney();
+	frm.submit();
+}
+
+function calculate(maxjo,maxpo,obj)
+{
+	var ppn = '{PPN}'/100;
+	var frm=document.frm1;
+	var tot=0;
+	if (restoreMoneyValue(obj) <= maxjo) 
+	{		
+		if (frm.invjo && frm.invjo.name) 
+		{
+			tot = restoreMoneyValue(frm.invjo); 			
+		}
+		else if (frm.invjo) for (var i=0; i<frm.invjo.length; i++)
+		{			
+			tot += restoreMoneyValue(frm.invjo[i]);			
+		}
+		
+		if (tot > maxpo)
+		alert("Nilai yang akan di Invoice lebih besar dari pada nilai PO nya"); 
+		frm.myamount.value = parseFloat(tot) + parseFloat(tot * ppn);
+		entryFormatMoney(frm.myamount);
+		frm.TOT.value = tot;
+		entryFormatMoney(frm.TOT);
+	}
+	else 
+	{
+		obj.value=0;
+		alert("Nilai yang akan di Invoice lebih besar dari pada nilai JO nya"); 
+	}
+}
+  
+function actPoItem(woid)
+{
+    f.action = '?mod=finance_ar&cmd=input_ar&__submenu=4&'+'{SID}';   
+	restoreMoney();
+    f.submit();
+}
+
+function onchangeprice_m2(obj,maxs)
+{
+	//alert (restoreMoneyValue(obj));
+	if (restoreMoneyValueFloat(obj) > maxs)
+	{
+		alert("Nilai Melebihi nilai di PO");
+		obj.value = maxs;
+		float2FormatMoney_Multi(obj);
+	}
+}
+
+function add_po(poid)
+{
+  window.location.replace('?mod=finance_ap&cmd=input_ap&pocode='+poid+'&__submenu=5&{SID}');
+}
+
+function updateValue()
+{
+  var obj;
+	var count;
+	var hrg;
+	
+	var i = 1;
+	
+	obj = document.getElementById('satuan'+i);
+	while (obj)
+	{
+		count = parseInt(obj.innerHTML);
+		obj = document.getElementById();
+	
+	  obj = document.frm[''];
+	}
+	
+}
+
+
+function onchange_pph23_persen(value, id)
+{
+	var str = new String(value);
+	str = str.replace(/[\,]/g, '.');
+	var price_m2 = $('.classpricem2_'+id).val();
+	
+	var price_m2_v = new String(price_m2);
+	price_m2_v = price_m2_v.replace(/[\.]/g, '');
+	price_m2_v = price_m2_v.replace(/[\,]/g, '.');
+	price_m2_v = parseFloat(price_m2_v) / 100;
+	
+	pph23_value = price_m2_v * parseFloat(str);
+	pph23_format = new Number(pph23_value);
+	pph23_format = pph23_format.toLocaleString();
+	pph23_format = pph23_format.replace(/[\.,]00$/, '');
+	
+	$('#pph_23_total_'+id).html(pph23_format);
+	$('#pph_23_total_val_'+id).html(pph23_value);
+	
+}
+
+function cek_angka(e){
+    var ank=e.charCode? e.charCode : e.keyCode;
+    
+    if ((ank!=8) && (ank!=46) && (!(ank>=37)||!(ank<=40))){        
+        if (ank<48||ank>57){
+            return false;
+        }
+    }
+}
+
+function cekDueDate() {
+    if(frm1.due_day.options[frm1.due_day.selectedIndex].text !='Lain-lain') {
+        frm1.free_due.style.display ='none';
+        document.getElementById('manual').style.display = 'none';
+    } else {
+        frm1.free_due.style.display ='';
+        document.getElementById('manual').style.display='';
+        frm1.free_due.focus();
+    }
+}
+
+$(document).ready(function(){
+  //calculate pph23
+  //alert($('#pph23_id').val());
+  $('#pph23_id').each(function(idx,val){
+    onchange_pph23_persen($(this).val(), $(this).attr('title')); 
+  });
+});
+
+</script>
+<div class="general-container">
+
+    <form class="forms" name="frm1" id="frm1" method="post" onsubmit="frm.fromweb.value='t';return true;">
+        <header>A/P Purchasing Invoice ---- {VGL}</header>         
+        <input type="hidden" name="fromweb" value="f" />
+        <div class="padding-10 form-bg">
+            
+            <fieldset class="fth">
+                <div>
+                    <label class="float-fix">P.O Number</label>
+                    <input type="hidden" name="poid" value="{poid}" />
+                    <input size="35" type="text" name="pocode" value="{pocode}" class="float bo" style="width: 75%;" {READO} {readapp}>
+                    <span class="float fas fa-search append"
+                    onclick="if ('{readapp}' == '') NewWindow('?mod=finance_ap_noheader&cmd=popup_select_po&key=' + frm1.pocode.value + '&{SID}','searchSJ', 800, 600,'yes'); return false;"></span>
+
+                    {podetail}
+                </div>
+                <fieldset class="hlf">
+                    <div>
+                        <label>P.O Date</label>
+                        <span>{podate}</span>
+                    </div>
+                </fieldset>
+                <fieldset class="hlf">
+                    <div>
+                        <label>P.O Amount (Rp)</label>
+                        <span>Rp. {final_amount}</span>
+                    </div>
+                </fieldset>
+                <div>
+                    <label>Discount</label>
+                    <span>{discount} %</span>
+                </div>
+                <div>
+                    <label class="float-fix">Discount</label>
+                    <input class="float" style="width: 20%; text-align:right" type="text" name="discount" id="discount" value="{discount}" {readapp} onKeyUp="MWJ_findObj('discount_total').value=''">
+                    <span class="float append text" style="width: 5%">%</span>
+                    <span class="float prepend text" style="width: 10%">Total</span>
+                    <input class="float" style="width: 48%; text-align:right;" type="text" name="discount_total" id="discount_total" value="{discount_total}" {readapp} onKeyUp="MWJ_findObj('discount').value='';entryFormatMoneyFloat(this)">
+                </div>
+                <div>
+                    <label class="float-fix">PPN</label>
+                    <input class="float" style="width: 20%; text-align:right;" type="text" name="ppn" id="ppn" value="{ppn}" onkeyup="ppn_amount.value='';" {readapp}/>
+                    <span class="float append text" style="width: 5%">%</span>
+                    <span class="float prepend text" style="width: 10%">total</span>
+                    <input class="float" style="width: 48%; text-align:right" type="text" name="ppn_amount" value="{ppn_val}" onkeyup="ppn.value=''; entryFormatMoneyFloat(this)" {readapp}>
+                    <input type="hidden" name="mystatus" value="{mystatus}" />
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label class="float-fix">Invoice Date</label>
+                    <input class="float" style="width: 30%;" type="text" name="mydate" id="mydate" value="{mydate}" readonly="readonly"/>
+                    <span class="float fas fa-calendar-alt append" onclick="if ('{read_shortcut}'=='') return showCalendar('mydate', 'dd-mm-y')"></span> 
+                </div>
+                <div>
+                    <label>Payment Term</label>
+                    <span>{term_payment}&nbsp;</span>
+                </div>
+                <div>
+                    <label>Supplier</label>
+                    <span>{SUPP}</span>
+                </div>
+                <div>
+                    <label>Down Payment/Termin</label>
+                    <input style="text-align:right" type="text" name="dpamount" {readapp} value="{dp}" onkeyup="entryFormatMoneyFloat(this);document.frm1.odpamount.value=0;">
+                </div>
+                <fieldset class="hlf">
+                    <div>
+                        <label>Ongkos Kirim</label>
+                        <input type="text" name="biaya_transport" id="biaya_transport" value="{biaya_transport}" onkeyup="entryFormatMoneyFloat(this)" style="text-align:right" {readapp} />
+                    </div>
+                </fieldset>
+                <fieldset class="hlf">
+                    <div>
+                        <label>Materai</label>
+                        <input type="text" name="materai" id="materai" value="{materai}" onkeyup="entryFormatMoneyFloat(this)" style="text-align:right" {readapp} />
+                    </div>
+                </fieldset>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label class="float-fix">Supplier's Invoice</label>
+                    <span>{ref_text}</span>
+                    <input type="hidden" id="id_supp_inv" name="id_supp_inv" value="{id_supp_inv}" />
+                </div>
+                <style>#selectdue select{float:left;width: 80%;}</style>
+                <div id="selectdue">
+                    <label>Due Date (days)</label>
+                    {due_day} 
+                    <input class="float" type="text" name="free_due" id="free_due" value="{free_due}" {read_shortcut} size="3" style="width: 20%; text-align:right; {HIDE}" onkeypress="return cek_angka(event);" /> 
+                    <small id="manual" class="text-danger" style="{HIDE}">* Manual input isi dengan angka</small>
+                </div>
+                <fieldset class="hlf">
+                    <div>
+                        <label>Nomor Faktur Pajak</label>
+                        <input type="text" name="faktur_pajak" value="{faktur_pajak}" {readapp} />
+                    </div>
+                </fieldset>
+                <fieldset class="hlf">
+                    <div>
+                        <label class="float-fix">Tanggal Faktur</label>
+                        <input class="float" style="width: 70%;" type="text" name="faktur_date" id="faktur_date" value="{faktur_date}" {readapp}> 
+                        <span class="float fas fa-calendar-alt append" onClick="if ('{readapp}'=='') return showCalendar('faktur_date', 'dd-mm-y')"></span>
+                    </div>
+                </fieldset> 
+                <fieldset class="hlf">
+                    <div>
+                        <label>Currency P.O</label>
+                        <span>{gcid}</span>
+                    </div>
+                </fieldset>
+                <fieldset class="hlf">
+                    <div>
+                        <label>Currency Rate P.O</label>
+                        <span>{gcrid}</span>
+                    </div>
+                </fieldset> 
+                <div>
+                    <label style="margin: 0; padding: 4px 0;"></label>
+                    <input class="btn btn-default" align="left" type=submit value="Calculate!" onclick="if(restoreMoneyNoCheck()) document.frm1.submit();" />
+                </div>                              
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>Description</label>
+                    <textarea name="mynote" id="textarea" {readapp}>{mynote}</textarea>
+                </div>
+                <div style="min-height: 150px;">
+                    <label>Order Received </label>
+                    <input type="hidden" name="coid" value="{coid}" />
+                    <input type="hidden" name="gaaid" value="{gaaid}" >
+                    <!-- BEGIN DYNAMIC BLOCK: tpo -->
+                    <span {vis0}>
+                        <input type="checkbox" name="tpo[{tpo}]" value="{tpo}" align="absbottom" {checked} {vis} onchange="if(restoreMoneyNoCheck()) document.frm1.submit();"/>
+                        {tpo_code}
+                    </span>
+                    <!-- END DYNAMIC BLOCK: tpo -->
+                </div>
+            </fieldset>
+        </div>
+
+        <table width="100%" class="typ1">
+            <div class="header">Received Order Details</div>
+            <thead>
+                <tr> 
+                    <th align="center">No</th>
+                    <th width="10%" align="center">Item Code</th>
+                    <th align="center">Item Name</th>
+                    <th align="center" >QTY</th>
+                    <th width="12%" align="center">UOM</th>
+                    <th width="12%" align="center">Orig. Price @ {curr}</th>
+                    <th width="8%" align="center">Tax Type</th>
+                    <th width="8%" align="center">PPh 23 (%)</th>
+                    <th width="12%" align="center">Price @ {curr}</th>
+                    <th width="10%" align="center">PPh 23</th>
+                    <th width="25%" align="center">Amount {curr}</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- BEGIN DYNAMIC BLOCK: row -->
+                <tr> 
+                    <td align="center" >{no} </td>
+                    <td>{icode}</td>
+                    <td align="left" nowrap>{iname} <a href="#"></a> </td>
+                    <td align="left" nowrap>{pcs_count} <a href="#"></a> </td>
+                    <td id="satuan{no}">{satuan}</td>
+                    <td align="right">{orig_price_m2}</td>
+                    <td align="center">{tax_type}</td>
+                    <td align="center">{pph23_persen}</td>
+                    <td align="right">{price_m2}</td>
+                    <td align="right"><div id="pph_23_total_{tid_tpo}">{pph_23_total}</div><input type="hidden" name="pph_23_total[{tid_tpo}]" id="pph_23_total_val_{tid_tpo}" value="{pph_23_total}" /></td>
+                    <td align="right" id="idsaleprice{no}">{sale_price}</td>
+                </tr>
+                <!-- END DYNAMIC BLOCK: row -->
+            </tbody>
+            <tfoot>
+                <tr> 
+                    <td colspan="10" align=right>Sub Total</td>
+                    <td align=right nowrap>{SUBTOT_mon}<input type="hidden" name="myamount" value="{myamount}"></td>
+                </tr>
+                <tr> 
+                    <td colspan="10" align=right>Discount (-)</td>
+                    <td align=right>{sum_disc_amount}</td>
+                </tr>
+                <tr> 
+                    <td colspan="10" align=right>{detail_retur} {cbretur} Retur (-)</td>
+                    <td align=right>{retur}</td>
+                </tr>
+                <tr style="display:none"> 
+                    <td colspan="10" align=right>PPH</td>
+                    <td align=right><input type="hidden" name="pph_amount" value="{pph_val}" />{pph_val_mon}</td>
+                </tr>
+                <!-- BEGIN DYNAMIC BLOCK: outdp -->              
+                <tr name="trdp" id="trdp" style="display:">
+                    <td colspan="10" align=right>Outstanding D.P (-)</td>
+                    <td align=right nowrap>{oodpval} <input type="hidden" name="oodp" value="{oodp}"><input style="text-align:right" type="text" name="odpamount" {readapp} value="{odp}" onkeyup="entryFormatMoneyFloat(this);document.frm1.dpamount.value=0;"></td>
+                </tr>              
+                <!-- END DYNAMIC BLOCK: outdp -->                            
+                <tr> 
+                    <td colspan="10" align=right>PPN </td>
+                    <td align=right><input type="hidden" name="hppn" value="{ppn_val_mon_h}">{ppn_val_mon}</td>
+                </tr>
+                <tr>
+                    <td colspan="10" colspan="10" align=right>Ongkos Kirim</td>
+                    <td align=right>{biaya_lain}</td>
+                </tr>
+                <tr>
+                    <td colspan="10" align=right>Materai</td>
+                    <td align=right>{materai_val}</td>
+                </tr>
+                <tr>
+                    <td colspan="10" align=right>Total</td>
+                    <td align=right>{TOT}</td>
+                </tr>
+            </tfoot>
+        </table>
+
+        <footer>
+            <input type="hidden" name="is_shorcut" id="is_shorcut" value="{is_shorcut}" >
+            <!-- BEGIN DYNAMIC BLOCK: showhide_save -->
+            <input class="btn btn-default" type="button" name="button1" value=" Save Draft" class="button" onClick="frm1.mystatus.value='2';mycheck_input(frm1,'Save Draft ?',true);"> 
+            <input class="btn btn-default" type="button" name="button12" value=" Save Final " class="button" onclick="frm1.mystatus.value='3';mycheck_input(frm1,'Save Final ?',true);" > 
+            <!-- END DYNAMIC BLOCK: showhide_save -->   
+            <!-- BEGIN DYNAMIC BLOCK: showhide_batal -->      
+            <input class="btn btn-default" type="button" name="cancel" value=" Cancel Invoice " class="button" onclick="frm1.mystatus.value='0';mycheck_input(frm1,' ***************\nCancel Invoice ?\n***************',false);" >     
+            <!-- END DYNAMIC BLOCK: showhide_batal -->                
+        </footer>
+
+    </form>
+
+    <!-- BEGIN DYNAMIC BLOCK: approval -->
+
+
+    <!-- BEGIN DYNAMIC BLOCK: approval_form -->
+    <form class="forms" name="frm3" id="frm3" action="?mod=finance_ap&__submenu=5&cmd=approve_input_ap_act&gaaid={gaaid}&is_shorcut={is_shorcut}&{SID}" method="post">
+        <header>Approval Note</header>
+        <div class="padding-10 form-bg">
+            <fieldset>
+                <div>
+                    <label>Approval Note</label>
+                    <textarea name="alnote"></textarea>
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <input type="hidden" name="alstatus">
+            <div class="left">
+                <input class="btn btn-default" name="Input" type="button" class="button" value="Reject" onClick="if (confirm('Reject ?')) {frm3.alstatus.value=0;frm3.submit();}">
+            </div>
+            <input class="btn btn-primary" name="button3" type="button" class="button" onClick="if (confirm('Approve Now?')) {frm3.alstatus.value=1;frm3.submit();}" value="Approve">
+        </footer>
+    </form>
+    <!-- END DYNAMIC BLOCK: approval_form -->
+
+    <table width="100%" class="typ2">
+        <div class="header">Approval History</div>
+        <thead>
+            <tr> 
+                <th width="10%" align="center">Date</th>
+                <th align="center">Notes</th>
+                <th width="20%" align="center">By</th>
+                <th width="10%" align="center">Approval</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: log -->
+            <tr> 
+                <td align="center">{log_date}</td>
+                <td align="left">{log_note}</td>
+                <td align="left">{log_by}</td>
+                <td align="left">{log_app}</td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: log -->
+        </tbody>
+    </table>
+    <!-- END DYNAMIC BLOCK: approval -->
+
+</div>
+
+<script language="JavaScript">
+	function onload_function()
+	{
+		//var ppn = {PPN}/100;		
+		var obj;
+		//entryFormatMoney(GetObjectByName('transport'));		
+		float2FormatMoney_Multi(document.frm1.idpricem2);
+		
+		var i = 1;
+		obj = document.getElementById('idsaleprice'+i);
+		
+		while (obj)
+		{
+			obj.innerHTML = float2FormatMoney(obj.innerHTML);
+			i++;
+			obj = document.getElementById('idsaleprice'+i);
+		}
+    document.frm1.biaya_transport.value = float2FormatMoney(document.frm1.biaya_transport.value);
+		document.frm1.materai.value = float2FormatMoney(document.frm1.materai.value);
+		document.frm1.dpamount.value = float2FormatMoney(document.frm1.dpamount.value);
+		document.frm1.odpamount.value = float2FormatMoney(document.frm1.odpamount.value);
+    if (parseFloat(document.frm1.ppn.value) != 0 || document.frm1.ppn.value != '') document.frm1.ppn_amount.value = 0;
+		document.frm1.discount_total.value = float2FormatMoney(document.frm1.discount_total.value);
+
+	}
+	this.onload = onload_function();
+
+	//add cv, getFaktur
+    function getFaktur(data){
+        var myid = $('select[name=ref_text] option:selected').text();
+        
+        if(myid==''){
+            
+            document.getElementById('id_supp_inv').value = '';
+            
+            $('#faktur_pajak').val('');
+        }
+        else
+        {
+            myid = myid.split('ID:');
+        
+            document.getElementById('id_supp_inv').value = myid[1];
+            
+            $.post('?mod=finance_ap_noheader&cmd=get_nofaktur&inv='+data.value+'&gaaid='+myid[1],function(result){
+							var hasil = $.evalJSON(result);
+							console.log(hasil);
+							//$('#faktur_pajak').val(result);
+							$('#faktur_pajak').val(hasil.faktur_pajak);
+							$('#mydate').val(hasil.tgl_faktur);
+							
+							if (hasil.hide_free_due == 'f') {
+								$('#free_due').show();
+								$('#free_due').val(hasil.due_day);
+								$('#free_due').attr('readonly', true);
+								$('#due_day').val('');
+								$('#due_day').attr('disabled', 'disabled');
+							} else {
+								$('#free_due').hide();
+								$('#due_day').val(hasil.due_day);
+								$('#due_day').attr('disabled', 'disabled');
+							}
+							
+            });    
+        }
+        
+    }
+</script>
+<!-- end finance_input_ap.html -->

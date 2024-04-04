@@ -1,0 +1,337 @@
+<!-- start transaksi_farmasi_regpatient_list -->
+<link rel="STYLESHEET" type="text/css" href="assets/dhtmlx/codebase/dhtmlxgrid.css">
+<link rel="stylesheet" type="text/css" href="assets/dhtmlx/codebase/skins/dhtmlxgrid_dhx_skyblue.css">
+<script  src="assets/dhtmlx/codebase/dhtmlxcommon.js"></script>
+<script  src="assets/dhtmlx/codebase/dhtmlxgrid.js"></script>		
+<script  src="assets/dhtmlx/codebase/dhtmlxgridcell.js"></script>	
+<script  src="assets/dhtmlx/codebase/ext/dhtmlxgrid_start.js"></script>
+<script>
+	dhtmlx.skin = "dhx_skyblue";
+</script>
+	
+<script type="text/javascript">
+function getArgs() {
+	var args = new Object();
+	var query = location.search.substring(1);
+	var pairs = query.split("&");
+	for(var i = 0; i < pairs.length; i++) 
+	{
+		var pos = pairs[i].indexOf('=');
+		if (pos == -1) continue;
+		var argname = pairs[i].substring(0,pos);
+		var value = pairs[i].substring(pos+1);
+		args[argname] = unescape(value);
+	}
+	return args;
+} 
+
+function checkKey(e,val,st,f) {
+	var ank=e.charCode? e.charCode : e.keyCode;
+	if(ank==13) {
+		if((val.value.length<3 && st=='t') || (document.getElementById('norm').value=='' && document.getElementById('name_real').value=='' && document.getElementById('no_reg').value=='' && document.getElementById('tgl_reg').value=='')) {
+			alert('{Karakter minimal 3 huruf} !');
+			return false;
+		}
+		f.submit();
+	}	
+}
+
+function changeTipeRawat(tipe,f)
+{
+	if(tipe=='ip')
+	{
+		f.submit();
+	}
+	else if(tipe=='op')
+	{
+		f.submit();
+	}
+	/*else if(tipe=='otc')
+	{
+		f.submit();
+	}*/
+	else if(tipe=='all')
+	{
+		f.submit();
+	}
+    
+    else if(tipe=='odc')
+	{
+		f.submit();
+	}
+
+	 else if(tipe=='all_today')
+	{
+		f.submit();
+	}
+}
+
+function whatOSthisMachine()
+{
+	var keyName="CTRL";
+	if (navigator.appVersion.indexOf("Win")!=-1) keyName="ALT";
+	if (navigator.appVersion.indexOf("Mac")!=-1) keyName="CTRL";
+	if (navigator.appVersion.indexOf("X11")!=-1) keyName="CTRL";
+	if (navigator.appVersion.indexOf("Linux")!=-1) keyName="CTRL";
+	return keyName;		
+}
+</script>
+<body style="background: #F5F7FA;" onLoad="if(frm_main.ada.value=='') frm_main.norm.focus();">
+
+<div id="content" class="general-container" style="margin: 2px;">
+
+	<form method="get" id="frm_main" name="frm_main" action="?{sid}" class="forms clear">
+		<header>{title}</header>
+		<input type="hidden" name="mod" value="{mod}" />
+		<input type="hidden" name="cmd" value="{cmd}" />
+		<input type="hidden" name="dolist" value="t" />
+		<input type="hidden" name="ada" value="{ada}" />
+		<input type="hidden" name="tr_asal" value="{tr_asal}" />
+		<div class="padding-10 form-bg">
+			<fieldset>
+				<div>
+					<label>{Tipe Rawat}</label>
+					<span>
+						<input name="tipe_rawat" id="tipe_rawat1" type="radio" value="ip" {c1} onClick="changeTipeRawat(this.value,this.form);" tabindex=1/> IP [Alt+J]
+						<input name="tipe_rawat" id="tipe_rawat2" type="radio" value="op" {c2} onClick="changeTipeRawat(this.value,this.form);" tabindex=2/> OP [Alt+O]
+						<input name="tipe_rawat" id="tipe_rawat4" type="radio" value="all" {c4} onClick="changeTipeRawat(this.value,this.form);" tabindex=4/> ALL [Alt+L]  
+						<input name="tipe_rawat" id="tipe_rawat5" type="radio" value="odc" {c5} onClick="changeTipeRawat(this.value,this.form);" tabindex=5/> ODC [Alt+D] 
+						<input name="tipe_rawat" id="tipe_rawat6" type="radio" value="all_today" {c6} onClick="changeTipeRawat(this.value,this.form);" tabindex=6/> Registrasi Hari Ini [Alt+R] 
+					</span>
+				</div>
+			</fieldset>
+			<fieldset class="sxt">
+				<div>
+					<label>{No. RM} [F2]</label>
+					<input type="text" name="norm" id="norm" tabindex=3 value="{vnorm}" onKeyPress="checkKey(event,document.getElementById('norm'),'f',this.form);" /> 
+				</div>
+			</fieldset>
+			<fieldset class="sxt">
+				<div>
+					<label>{No. Reg} [F8]</label>
+					<input type="text" name="no_reg" id="no_reg" size="20" maxlength="10" value="{vno_reg}" onKeyPress="checkKey(event,document.getElementById('no_reg'),'f',this.form);" />
+				</div>
+			</fieldset>
+			<fieldset class="sxt">
+				<div>
+					<label class="float-fix">{Tgl Lahir} [F9]</label>
+					<input class="float" style="width: 72%;" type="text" name="tgl_reg" readonly id="tgl_reg" size="10" maxlength="10" value="{vtgl_reg}" onKeyPress="checkKey(event,document.getElementById('tgl_reg'),'f',this.form);" />
+					<span class="float fas fa-calendar-alt append" onClick="return showCalendar('tgl_reg', 'dd-mm-y')"></span>
+				</div>
+			</fieldset>
+			<fieldset class="hlf">
+				<div>
+					<label>{Nama Pasien} [F4]</label>
+					<input  name="name_real" type="text" tabindex=4 id="name_real" value="{vname_real}" size="35" onKeyPress="checkKey(event,document.getElementById('name_real'),'t',this.form);"/>
+				</div>
+			</fieldset>
+		</div>
+	</form>
+
+	<table class="dhtmlxGrid typ1 strp" gridHeight="auto" id="tblToGrid" imgpath="assets/dhtmlx/codebase/imgs/" style="width:100%;" lightnavigation="true">
+	<thead>
+	<tr>
+		<th type="ro">{No. RM}</th>
+		<th type="ro">{Nama Pasien}</th>
+		<th type="ro">{No. Reg}</th>
+		<th type="ro">{Tgl Lahir}</th>
+		<th type="ro">{Dept}</th>
+		<th type="ro">{Nama Dokter}</th>
+		<th type="ro">{Nama Penjamin}</th>
+	</tr>
+	</thead>
+	<tbody>
+	<!-- BEGIN DYNAMIC BLOCK: row -->
+	<tr id="{vno}" {selected}>
+	  <td>
+	  	{vnorm}
+		<input type="hidden" name="norm[{vno}]" id="norm[{vno}]" value="{vnorm}">
+		<input type="hidden" name="no_reg[{vno}]" id="no_reg[{vno}]" value="{vno_reg}">
+		<input type="hidden" name="nama[{vno}]" id="nama[{vno}]" value="{vnamapasien}">
+		<input type="hidden" name="no_telp[{vno}]" id="no_telp[{vno}]" value="{vno_telp}">
+		<input type="hidden" name="asal[{vno}]" id="asal[{vno}]" value="{vasal}">
+		<input type="hidden" name="tipe[{vno}]" id="tipe[{vno}]" value="{vtipe}">
+		<input type="hidden" name="dept[{vno}]" id="dept[{vno}]" value="{vdept}">
+		<input type="hidden" name="hcid[{vno}]" id="hcid[{vno}]" value="{vhcid}">
+		<input type="hidden" name="penjamin[{vno}]" id="penjamin[{vno}]" value="{vpenjamin}">
+		<input type="hidden" name="penjamin_cob[{vno}]" id="penjamin_cob[{vno}]" value="{vpenjamin_cob}"> <!-- TID 130555 penjamin_cob -->
+		<input type="hidden" name="dr_id[{vno}]" id="dr_id[{vno}]" value="{vdr_id}">
+		<input type="hidden" name="dr_luar[{vno}]" id="dr_luar[{vno}]" value="{vdr_luar}"> 
+		<input type="hidden" name="regpid[{vno}]" id="regpid[{vno}]" value="{vregpid}"> 
+		<input type="hidden" name="firm_id[{vno}]" id="firm_id[{vno}]" value="{vifirmid}" />
+		<input type="hidden" name="pid[{vno}]" id="pid[{vno}]" value="{vpid}" />
+		<input type="hidden" name="gudang[{vno}]" id="gudang[{vno}]" value="{vgudang}" />
+	    <input type="hidden" name="jk[{vno}]" id="jk[{vno}]" value="{vjk}" />
+	    <input type="hidden" name="datebirth[{vno}]" id="datebirth[{vno}]" value="{vdatebirth}" />
+	    <input type="hidden" name="usia[{vno}]" id="usia[{vno}]" value="{vusia}" />
+		</td>  
+	  <td><img src="images/icon/{vsex}.gif" />&nbsp;{vnamapasien}</td>
+	  <td>{vno_reg}</td>
+	  <td>{vtgllahir}</td>
+	  <td>{vdept}</td>
+	  <td>{vdokter}</td>
+	  <td>{vpenjamin}</td>
+	</tr>
+	<!-- END DYNAMIC BLOCK: row -->
+	</tbody>
+	</table>
+	<table width="100%" class="typ1">
+	<tfoot>
+		<tr>
+			<td colspan="7" class="paging">{PREVNEXT}</td>
+		</tr>
+	</tfoot>
+	</table>
+</div>
+</body>
+<script>
+function domo(){
+	var tipe_rawat = document.getElementById('tipe_rawat');
+	var args = getArgs();
+	if (args.tipe_rawat) var tr = (args.tipe_rawat!='')?args.tipe_rawat:'';
+	
+	
+	jQuery(document).bind('keydown', 'f2',function (evt){
+		document.getElementById('norm').focus();
+	});
+	jQuery(document).bind('keydown', 'f4',function (evt){
+		document.getElementById('name_real').focus();
+	});
+	jQuery(document).bind('keydown', 'f8',function (evt){
+		document.getElementById('no_reg').focus();
+	});
+	jQuery(document).bind('keydown', 'f9',function (evt){
+		document.getElementById('tgl_reg').focus();
+		return showCalendar('tgl_reg', 'dd-mm-y');
+	});
+	jQuery(document).bind('keydown', 'esc',function (evt){
+		window.close();
+	});
+    
+    /*
+	jQuery(document).bind('keydown', 'alt+j',function (evt){
+		if(tr=="ip")
+		{
+			document.forms['frm_main'].elements['tipe_rawat'][0].checked = true;
+			changeTipeRawat('ip',frm_main);
+		}
+	});
+	jQuery(document).bind('keydown', 'alt+o',function (evt){
+		if(tr=="op")
+		{
+			document.forms['frm_main'].elements['tipe_rawat'][1].checked = true;
+			changeTipeRawat('op',frm_main);
+		}
+	});
+    */
+	/*jQuery(document).bind('keydown', 'alt+i',function (evt){
+		document.forms['frm_main'].elements['tipe_rawat'][2].checked = true;
+		changeTipeRawat('otc',frm_main);
+	});*/
+    /*
+	jQuery(document).bind('keydown', 'alt+l',function (evt){
+		document.forms['frm_main'].elements['tipe_rawat'][3].checked = true;
+		changeTipeRawat('all',frm_main);
+	});	
+    */
+    
+    //B:cv, 3-11-14
+    jQuery(document).bind('keydown', 'alt+j',function (evt){
+		document.getElementById('tipe_rawat1').checked = true;
+        changeTipeRawat('ip',frm_main);
+	});
+    jQuery(document).bind('keydown', 'alt+o',function (evt){
+		document.getElementById('tipe_rawat2').checked = true;
+        changeTipeRawat('op',frm_main);
+	});
+    jQuery(document).bind('keydown', 'alt+l',function (evt){
+		document.getElementById('tipe_rawat4').checked = true;
+        changeTipeRawat('all',frm_main);
+	});
+    jQuery(document).bind('keydown', 'alt+d',function (evt){
+		document.getElementById('tipe_rawat5').checked = true;
+        changeTipeRawat('odc',frm_main);
+	});
+	jQuery(document).bind('keydown', 'alt+r',function (evt){
+		document.getElementById('tipe_rawat6').checked = true;
+        changeTipeRawat('all_today',frm_main);
+	});
+    //E:cv
+}
+
+//jQuery(document).ready(domo);
+$(document).ready(function(){
+	domo();
+});
+
+$("#norm").keypress(function (e)
+{
+	//if the letter is not digit then display error and don't type anything
+	if( e.which!=8 && e.which!=0 && e.which!=45 && (e.which<48 || e.which>57))
+	{
+		//display error message
+		//$("#errmsg").html("Digits Only").show().fadeOut("slow");
+		 return false;
+	}
+});
+
+
+function doOnEnter(rowId, cellInd) {
+	var keyStroke = whatOSthisMachine();
+	var rm = document.getElementById('norm['+rowId+']').value;
+	var reg = document.getElementById('no_reg['+rowId+']').value;
+	var nama = document.getElementById('nama['+rowId+']').value;
+	var hp = document.getElementById('no_telp['+rowId+']').value;
+	var asal = document.getElementById('asal['+rowId+']').value;
+	var tipe = document.getElementById('tipe['+rowId+']').value;
+	var dept = document.getElementById('dept['+rowId+']').value;
+	var penjamin = document.getElementById('penjamin['+rowId+']').value;
+	var penjamin_cob = document.getElementById('penjamin_cob['+rowId+']').value; // TID 130555 penjamin_cob
+	var dr_id = document.getElementById('dr_id['+rowId+']').value;
+	var dr_luar = document.getElementById('dr_luar['+rowId+']').value;
+	var regpid = document.getElementById('regpid['+rowId+']').value;
+	var hcid = document.getElementById('hcid['+rowId+']').value;
+	var firmid = (document.getElementById('firm_id['+rowId+']').value=='')?0:document.getElementById('firm_id['+rowId+']').value;
+	
+	var resep = '';
+	
+	var pid = document.getElementById('pid['+rowId+']').value;
+	var gudang = document.getElementById('gudang['+rowId+']').value;
+    
+    //add icep
+    var jk = document.getElementById('jk['+rowId+']').value;
+    var datebirth = document.getElementById('datebirth['+rowId+']').value;
+    var usia = document.getElementById('usia['+rowId+']').value;
+	
+	window.opener.refreshFormId()
+	window.opener.document.getElementById('regpid').value = regpid;
+	window.opener.document.getElementById('resep').value = resep;
+	window.opener.document.getElementById('firm_id').value = firmid;
+	window.opener.document.getElementById('hcid').value = hcid;
+	//window.opener.getDataReg(rm,reg,nama,hp,asal,tipe,dept,penjamin,dr_luar,dr_id,resep,regpid,resep,firmid,hcid);
+	//kode_otoritas = gudang; // gudang di simpan di global_setup
+    
+    //add icep
+    //window.opener.document.getElementById('jk').value = jk;
+    //window.opener.document.getElementById('datebirth').value = datebirth;
+    //window.opener.document.getElementById('usia').value = usia;
+    //alert(jk+' '+datebirth+' '+usia);
+	//alert(pid+regpid); return false;
+	
+	if(asal=='Rawat Jalan')
+	{
+		//window.opener.getDataReg2(rm,reg,nama,hp,asal,tipe,dept,penjamin,dr_luar,dr_id,resep,1,pid,gudang);
+		window.opener.getDataReg2(rm,reg,nama,hp,asal,tipe,dept,penjamin,dr_luar,dr_id,resep,1,pid,regpid,gudang,jk,datebirth,usia, penjamin_cob); // TID 130555 penjamin_cob
+	}
+	else
+	{
+		//window.opener.getDataReg(rm,reg,nama,hp,asal,tipe,dept,penjamin,dr_luar,dr_id,resep,1,pid,gudang);
+		window.opener.getDataReg(rm,reg,nama,hp,asal,tipe,dept,penjamin,dr_luar,dr_id,resep,1,pid,regpid,gudang,jk,datebirth,usia, penjamin_cob); // TID 130555 penjamin_cob
+	}
+	window.close();
+}
+
+mygrid = new dhtmlXGridFromTable('tblToGrid');
+mygrid.attachEvent("onEnter", doOnEnter);
+</script>
+<!-- end transaksi_farmasi_regpatient_list -->

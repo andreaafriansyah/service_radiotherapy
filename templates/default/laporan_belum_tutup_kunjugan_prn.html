@@ -1,0 +1,70 @@
+<!-- START: laporan_belum_tutup_kunjugan_prn.html -->
+
+<style type="text/css">
+	table tr th { vertical-align: middle; }
+	h2 span { text-transform: uppercase; font-weight: bold; }	
+</style>
+
+<!-- BEGIN DYNAMIC BLOCK: XLSHIDE -->
+<div id="functions">
+    <ul>
+        <li><a href="#" onClick="window.print();">Print</a></li>
+        <li><a href="#" onClick="window.close();">Close</a></li>
+    </ul>
+</div>
+
+
+<div id="previews">
+    <div id="lhd" style="margin-top: -5px;">
+        <div class="lgo" style="margin-bottom: 25px;"><img src="{RSLOGO}" style="height: 95px;"></div>
+<!-- END DYNAMIC BLOCK: XLSHIDE -->
+        <div class="ttl" style="margin-left: 10px ; margin-top: 10px">
+            <span class="nme">{RSNAME}</span>
+            <span>{RSADDR}</span>
+            <span>Phone : {RSPHONE}, Fax : {RSFAX}</span>
+            <span>{RSCITY} - {RSPROV}</span>
+        </div>
+    </div>
+
+    <h2 class="bdr">
+        {TITLE}
+        <span>{TGL} : {VTG}</span>
+    </h2>
+
+    <table width="100%" class="bdr1 pad">
+		<thead>
+			<th width="5%">No</th>
+			<th width="5%">{RM}</th>
+			<th width="10%">{NAMA}</th>
+			<th width="5%">{REG}</th>
+			<th width="10%">{REG_DATE}</th>
+			<th width="10%">{FIRM}</th>
+			<th width="10%">{DID}</th>
+			<th width="10%">Dokter</th>
+			<th width="10%">{TAGIHAN}</th>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr>
+				<td align="center">{VNO}</td>
+				<td align="center">{VRM}</td>
+				<td>{VNAMA}</td>
+				<td align="center">{VREG}</td>
+				<td align="center">{VREG_DATE}</td>
+				<td>{VFIRM}</td>
+				<td>{VDID}</td>
+				<td>{VDOC}</td>
+				<td align="right">{VTAGIHAN}</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+		<tfoot>
+			<tr>
+				<td colspan="8" align="right"><b>{TOTAL}</b></td>
+				<td align="right"><b>{VTOTAL}</b></td>
+			</tr>
+		</tfoot>
+	</table>
+</div>
+
+<!-- END: laporan_belum_tutup_kunjugan_prn.html -->

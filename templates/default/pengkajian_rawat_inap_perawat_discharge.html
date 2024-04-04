@@ -1,0 +1,732 @@
+<!--Start pengkajian_rawat_inap_perawat_discharge.html-->
+<link rel="stylesheet" type="text/css" href="assets/styles/canvas_style.css">
+<!--<script type="text/javascript" src="assets/scripts/signature_pad.js"></script>-->
+<script type="text/javascript" src="assets/scripts/signature_pad_1_5_0.js"></script>
+<script type="text/javascript" src="assets/scripts/tabs.js" language="javascript"></script>
+<script type="text/javascript" src="assets/scripts/elastic.js"></script>
+<script type="text/javascript">
+  function cek_cara()
+  {
+     $('#btn_simpan').css('display','');
+     $('#btn_edit').css('display','none');
+    var z = document.querySelectorAll('#check_cara');
+    var y = document.querySelectorAll('.kamar1');
+    var a = document.querySelectorAll('.kamar_mandi');
+    var b = document.querySelectorAll('.perlu_dibantu');
+    var c = document.querySelectorAll('.peralatan_medis');
+    var d = document.querySelectorAll('.alat_bantu');
+    var e = document.querySelectorAll('.perawatan_khusus');
+//alert(z[47].value);
+
+    for(i=0;i<=(z.length-1);i++)
+      {
+        z[i].disabled=false;
+        if(y[0].checked || y[1].checked)
+        {
+            y[3].disabled = true;
+        }
+
+        if(a[0].checked || a[1].checked)
+        {
+            a[3].disabled = true;
+        }
+
+        if(b[5].checked)
+        {
+            b[6].disabled = false;
+        }
+
+        if(c[0].checked)
+        {
+            c[2].disabled = true;
+        }
+
+        if(d[0].checked)
+        {
+            d[2].disabled = true;
+        }
+
+        if(e[0].checked)
+        {
+            e[2].disabled = true;
+        }
+      }
+
+  }
+
+  function kamarnya() {
+    var y = document.querySelectorAll('.kamar1');
+
+    if (y[0].checked || y[1].checked) {
+        y[3].disabled = true;
+    }else{
+        y[3].disabled = false;
+    }
+  }
+
+  function kamarnya2() {
+    var a = document.querySelectorAll('.kamar_mandi');
+    if (a[0].checked || a[1].checked) {
+        a[3].disabled = true;
+    }else{
+        a[3].disabled = false;
+    }
+  }
+
+  function perlu_dibantu() {
+    var a = document.querySelectorAll('.perlu_dibantu');
+    if (a[5].checked) {
+        a[6].disabled = false;
+    }else{
+        a[6].disabled = true;
+    }
+  }
+
+  function peralatan_mediss() {
+    var a = document.querySelectorAll('.peralatan_medis');
+    if (a[0].checked) {
+        a[2].disabled = true;
+    }else{
+        a[2].disabled = false;
+    }
+  }
+
+  function alat_bantuu() {
+    var a = document.querySelectorAll('.alat_bantu');
+    if (a[0].checked) {
+        a[2].disabled = true;
+    }else{
+        a[2].disabled = false;
+    }
+  }
+
+  function perawatan_khususs() {
+    var a = document.querySelectorAll('.perawatan_khusus');
+    if (a[0].checked) {
+        a[2].disabled = true;
+    }else{
+        a[2].disabled = false;
+    }
+  }
+
+    $(document).ready(function() { 
+
+    //console.log('READY');
+    var wrapper = document.getElementById("signature-pad"),
+        clearButton = wrapper.querySelector("[data-action=clear]"),
+        eraserButton = wrapper.querySelector("[data-action=eraser]"),
+        writeButton = wrapper.querySelector("[data-action=write]"),
+        saveButton = wrapper.querySelector("[data-action=save]"),
+        canvas = wrapper.querySelector("#canvas-doc"),
+        signaturePad , signaturePad_SOAP ;
+    var wrap = document.getElementById("signature-pad-nurse"),
+        nurse_clearButton = wrap.querySelector("[data-action=clear_catper]"),
+        nurse_eraserButton = wrap.querySelector("[data-action=eraser_catper]"),
+        nurse_writeButton = wrap.querySelector("[data-action=write_catper]"),
+        nurse_saveButton = wrap.querySelector("[data-action=save_catper]"),
+        nurse_canvas = wrap.querySelector("#canvas-nurse"),
+        nurse_signaturePad , nurse_signaturePad_SOAP ;
+   
+   
+    
+  // init
+  $('#btn_eraser').show();
+  $('#btn_write').hide();
+  $('#btn_eraser_per').show();
+  $('#btn_write_per').hide();
+
+  var signatureSOAPImage= function(canvas,signaturePad,saveButton,clearButton,eraserButton,writeButton){
+
+      function resizeCanvas() {
+
+          var ratio =  Math.max(window.devicePixelRatio || 1, 1);
+          canvas.width = canvas.offsetWidth * ratio;
+          canvas.height = canvas.offsetHeight * ratio;
+          canvas.getContext("2d").scale(ratio, ratio);
+      }
+
+      window.onresize = resizeCanvas;
+      resizeCanvas();
+      signaturePad = new SignaturePad(canvas);
+      signaturePad_SOAP = new SignaturePad(canvas);
+
+      clearButton.addEventListener("click", function (event) {
+        event.preventDefault();
+          signaturePad.clear();
+     
+      });
+    
+      eraserButton.addEventListener("click", function (event) {
+        event.preventDefault();
+        signaturePad.erase();
+        $('#btn_eraser').hide();
+        $('#btn_write').show();
+        //console.log('eventErase');;
+      });
+    
+      writeButton.addEventListener("click", function (event) {
+        event.preventDefault();
+    
+        signaturePad.minWidth = 0.5;
+        signaturePad.maxWidth = 2.5;
+    
+        signaturePad._ctx.globalCompositeOperation = "source-over";
+        signaturePad._ctx.strokeStyle = "rgb(66, 133, 244)";
+        signaturePad._ctx.fillStyle = "rgb(66, 133, 244)";
+      
+        $('#btn_eraser').show();
+        $('#btn_write').hide();
+      });
+
+      return signaturePad_SOAP;
+    };
+
+    var nurse_signatureSOAPImage= function(nurse_canvas,nurse_signaturePad,nurse_saveButton,nurse_clearButton,nurse_eraserButton,nurse_writeButton){
+
+      function resizeCanvas() {
+
+          var ratio =  Math.max(window.devicePixelRatio || 1, 1);
+          nurse_canvas.width = nurse_canvas.offsetWidth * ratio;
+          nurse_canvas.height = nurse_canvas.offsetHeight * ratio;
+          nurse_canvas.getContext("2d").scale(ratio, ratio);
+      }
+
+      window.onresize = resizeCanvas;
+      resizeCanvas();
+      nurse_signaturePad = new SignaturePad(nurse_canvas);
+      nurse_signaturePad_SOAP = new SignaturePad(nurse_canvas);
+
+      nurse_clearButton.addEventListener("click", function (event) {
+        event.preventDefault();
+          nurse_signaturePad.clear();
+     
+      });
+    
+      nurse_eraserButton.addEventListener("click", function (event) {
+        event.preventDefault();
+        nurse_signaturePad.erase();
+        $('#btn_eraser_per').hide();
+        $('#btn_write_per').show();
+        //console.log('eventErase');;
+      });
+    
+      nurse_writeButton.addEventListener("click", function (event) {
+        event.preventDefault();
+    
+        nurse_signaturePad.minWidth = 0.5;
+        nurse_signaturePad.maxWidth = 2.5;
+    
+        nurse_signaturePad._ctx.globalCompositeOperation = "source-over";
+        nurse_signaturePad._ctx.strokeStyle = "rgb(66, 133, 244)";
+        nurse_signaturePad._ctx.fillStyle = "rgb(66, 133, 244)";
+      
+        $('#btn_eraser_per').show();
+        $('#btn_write_per').hide();
+      });
+
+      return nurse_signaturePad_SOAP;
+    };
+
+  
+    
+    signatureSOAPImage(canvas,signaturePad,saveButton,clearButton,eraserButton,writeButton);
+    nurse_signatureSOAPImage(nurse_canvas,nurse_signaturePad,nurse_saveButton,nurse_clearButton,nurse_eraserButton,nurse_writeButton);
+   
+    $('textarea').elastic();
+
+    // evnt submit
+    // $('#frm_soap').submit(function(event) {
+    $('#btn_simpan').click(function(event) {
+      //event.preventDefault();
+          var diagnosa_soap = signaturePad_SOAP.toDataURL();
+          var nurse_diagnosa_soap = nurse_signaturePad_SOAP.toDataURL();
+          if($('#diagnosa_pentablet').val() == ""){
+            $('#diagnosa_pentablet').val(diagnosa_soap);
+          }
+          if($('#nurse_diagnosa_pentablet').val() == ""){
+             $('#nurse_diagnosa_pentablet').val(nurse_diagnosa_soap);
+          }
+          
+         
+      
+    });
+  
+    var vis_pentablet = $('#is_pentablet').val();
+    var pentablet_def = '{pentablet_def}';
+    if(vis_pentablet=='t'){
+      $("#lbl_pentablet").html('With PenTablet');
+      //$('#pentablet').attr('checked',true);
+      if (pentablet_def=='2') {
+        $('#pentablet').attr('checked',true);
+        var wrapper = document.getElementById("signature-pad"),
+        clearButton = wrapper.querySelector("[data-action=clear]"),
+        eraserButton = wrapper.querySelector("[data-action=eraser]"),
+        saveButton = wrapper.querySelector("[data-action=save]"),
+        canvas = wrapper.querySelector("#canvas-doc"),
+        signaturePad , signaturePad_SOAP ;
+        var wrap = document.getElementById("signature-pad-nurse"),
+        nurse_clearButton = wrap.querySelector("[data-action=clear_catper]"),
+        nurse_eraserButton = wrap.querySelector("[data-action=eraser_catper]"),
+        nurse_writeButton = wrap.querySelector("[data-action=write_catper]"),
+        nurse_saveButton = wrap.querySelector("[data-action=save_catper]"),
+        nurse_canvas = wrap.querySelector("#canvas-nurse"),
+        nurse_signaturePad , nurse_signaturePad_SOAP;       
+
+        $('#default_soap').css("display", "none");
+        $('.def_soap').css("display", "none");
+        $('#tablet_soap_dok').css('display','');
+        $('#tablet_soap_nur').css('display','');
+        signatureSOAPImage(canvas,signaturePad,saveButton,clearButton,eraserButton,writeButton);
+        nurse_signatureSOAPImage(nurse_canvas,nurse_signaturePad,nurse_saveButton,nurse_clearButton,nurse_eraserButton,nurse_writeButton);
+        $('#is_pentablet').val('t');
+      } else {
+        $('#pentablet').attr('checked',false);
+        $('#default_soap').css('display','');
+        $('.def_soap').css('display','');
+        $('#tablet_soap_dok').css("display", "none");
+        $('#tablet_soap_nur').css("display", "none");
+        $('#is_pentablet').val('f');
+      }
+    }else{
+      $("#lbl_pentablet").html('With PenTablet');
+      $('#pentablet').attr('checked',false);
+    }
+
+    $('#pentablet').change(function(){
+      var x = $('#pentablet').attr('checked')?true:false;
+      //console.log(x);
+      // if(x== true){
+      if($(this).attr("checked")){
+         console.log('pentablet true');
+        var wrapper = document.getElementById("signature-pad"),
+          clearButton = wrapper.querySelector("[data-action=clear]"),
+          eraserButton = wrapper.querySelector("[data-action=eraser]"),
+          saveButton = wrapper.querySelector("[data-action=save]"),
+          canvas = wrapper.querySelector("#canvas-doc"),
+          signaturePad , signaturePad_SOAP ;
+        var wrap = document.getElementById("signature-pad-nurse"),
+        nurse_clearButton = wrap.querySelector("[data-action=clear_catper]"),
+        nurse_eraserButton = wrap.querySelector("[data-action=eraser_catper]"),
+        nurse_writeButton = wrap.querySelector("[data-action=write_catper]"),
+        nurse_saveButton = wrap.querySelector("[data-action=save_catper]"),
+        nurse_canvas = wrap.querySelector("#canvas-nurse"),
+        nurse_signaturePad , nurse_signaturePad_SOAP ;
+       
+        
+        $('#default_soap').css("display", "none");
+        $('.def_soap').css("display", "none");
+        $('#tablet_soap_dok').css('display','');
+        $('#tablet_soap_nur').css('display','');
+        signatureSOAPImage(canvas,signaturePad,saveButton,clearButton,eraserButton,writeButton);
+        nurse_signatureSOAPImage(nurse_canvas,nurse_signaturePad,nurse_saveButton,nurse_clearButton,nurse_eraserButton,nurse_writeButton);
+        $('#is_pentablet').val('t');
+      
+      }else {
+      
+        //console.log('petablet false');
+        $('#default_soap').css('display','');
+        $('.def_soap').css('display','');
+        $('#tablet_soap_dok').css("display", "none");
+        $('#tablet_soap_nur').css("display", "none");
+        $('#is_pentablet').val('f');
+      
+      }
+    });
+    
+  }); 
+</script> 
+<div class="subwrap">
+	<h1>Rencana Pulang</h1>
+        <form action="?mod=ranap_pengkajian_perawat_discharge_add&regpid={REGPID}&pid={PID}&{SID}" method="post" name="frm" id="frm">
+            <table width="100%">
+                <tbody>
+                	<tr>
+            			<td class="label" width="25%">
+                			Tanggal Masuk RS :
+            			</td>
+                        <td width="25%">
+                			{TGL_MASUK}
+            			</td>
+                        <td class="label" width="25%">
+                        	Tanggal Keluar RS :
+                        </td>
+                        <td width="25%">
+                			{TGL_KELUAR}
+            			</td>
+            		</tr>
+                    <tr>
+                    	<td class="label">
+                        	Nama Dokter / Instansi Pengirim :
+                        </td>
+                        <td colspan="3">
+                        	<input type="text" name="dokter_pengirim" style="width: 100%" {DISABLED} id="check_cara" value="{DOKTER_PENGIRIM}">
+                        </td>
+                    </tr>
+                    <tr>
+                    	<td class="label">
+                        	Nama Utama/ DPJP :
+                        </td>
+                        <td colspan="3">
+                        	{DOKTER}
+                        </td>
+                    </tr>
+                    <tr>
+                    	<td colspan="4" class="group tits">
+                        	A. SAAT MASUK RUMAH SAKIT
+                        </td>
+                    </tr>
+                    <tr>
+                    	<td class="label">
+                        	&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Alasan masuk rumah sakit :
+                        </td>
+                    	<td colspan="3">
+                        	<input type="text" style="width: 100%;" name="alasan_masuk" value="{VALASAN_MASUK_RS}" {DISABLED} id='check_cara'>
+                        </td>
+                    </tr>
+                    <tr>
+                    	<td class="label">
+                        	&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Diagnosa Medis :
+                        </td>
+                    	<td colspan="3">
+                        	<input type="text" style="width: 100%;" name="diagnosa_medis" value="{VDIAGNOSA_MEDIS}" {DISABLED} id='check_cara'>
+                        </td>
+                    </tr>
+                    <tr>
+                    	<td colspan="4" class="group tits">
+                        	B. KRITERIA DISCHARGE PLANNING
+                        </td>
+                    </tr>
+                    <tr>
+                    	<td colspan="4">
+                            <table width="100%" style="border: 2px solid #99BBE8;">
+                                <thead>
+                                    <tr>
+                                        <th >NO</th>
+                                        <th width="40%">KRITERIA</th>
+                                        <th colspan="2">PILIHAN</th>
+                                    </tr>
+                                 </thead>
+                                 <tbody>
+                                 	<tr>
+                                    	<td align="center">
+                                        	1
+                                        </td>
+                                        <td align="left">
+                                        	Usia lebih dari 65 tahun
+                                        </td>
+                                        <td align="center">
+                                        	<input type='radio' name='NO1' value='y' {VNO11} {DISABLED} id='check_cara'> YA
+                                        </td>
+                                        <td align="center">
+                                        	<input type='radio' name='NO1' value='t' {VNO12} {DISABLED} id='check_cara'> TIDAK
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                    	<td align="center">
+                                        	2
+                                        </td>
+                                        <td align="left">
+                                        	Percobaan bunuh diri
+                                        </td>
+                                        <td align="center">
+                                        	<input type='radio' name='NO2' value='y' {VNO21} {DISABLED} id='check_cara'> YA
+                                        </td>
+                                        <td align="center">
+                                        	<input type='radio' name='NO2' value='t' {VNO22} {DISABLED} id='check_cara'> TIDAK
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                    	<td align="center">
+                                        	3
+                                        </td>
+                                        <td align="left">
+                                        	Korban dan kasus kriminal
+                                        </td>
+                                        <td align="center">
+                                        	<input type='radio' name='NO3' value='y' {VNO31} {DISABLED} id='check_cara'> YA
+                                        </td>
+                                        <td align="center">
+                                        	<input type='radio' name='NO3' value='t' {VNO32} {DISABLED} id='check_cara'> TIDAK
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                    	<td align="center">
+                                        	4
+                                        </td>
+                                        <td align="left">
+                                        	Keterbatasan Mobilitas
+                                        </td>
+                                        <td align="center">
+                                        	<input type='radio' name='NO4' value='y' {VNO41} {DISABLED} id='check_cara'> YA
+                                        </td>
+                                        <td align="center">
+                                        	<input type='radio' name='NO4' value='t' {VNO42} {DISABLED} id='check_cara'> TIDAK
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                    	<td align="center">
+                                        	5
+                                        </td>
+                                        <td align="left">
+                                        	Perawatan dan pengobatan lanjutan
+                                        </td>
+                                        <td align="center">
+                                        	<input type='radio' name='NO5' value='y' {VNO51} {DISABLED} id='check_cara'> YA
+                                        </td>
+                                        <td align="center">
+                                        	<input type='radio' name='NO5' value='t' {VNO52} {DISABLED} id='check_cara'> TIDAK
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                    	<td align="center">
+                                        	6
+                                        </td>
+                                        <td align="left">
+                                        	Bantuan untuk melakukan aktifitas sehari-hari
+                                        </td>
+                                        <td align="center">
+                                        	<input type='radio' name='NO6' value='y' {VNO61} {DISABLED} id='check_cara'> YA
+                                        </td>
+                                        <td align="center">
+                                        	<input type='radio' name='NO6' value='t' {VNO62} {DISABLED} id='check_cara'> TIDAK
+                                        </td>
+                                    </tr>
+                                 </tbody>
+                             </table>
+                          </td>
+                    </tr>
+                    <tr>
+                    	<td colspan="4">
+                        	Bila  salah satu  jawaban di atas "YA" maka dilanjutkan dengan mengisi perencanaan pulang di bawah ini
+                        </td>
+                    </tr>
+                    <tr>
+                    	<td colspan="4" class="group tits">
+                        	C. PERENCANAAN PULANG
+                        </td>
+                    </tr>
+                    <tr>
+                    	<td colspan="2">
+                        	&nbsp;&nbsp;&nbsp; 1.	Alat transportasi yang digunakan untuk pulang
+                        </td>
+                        <td colspan="2">
+                        	<input type="text" style="width: 100%;" name="alat_transportasi_pulang" value="{VALAT_TRANSPORTASI_PULANG}" {DISABLED} id='check_cara'>
+                        </td>
+                    </tr>
+                    <tr>
+                    	<td colspan="2">
+                        	&nbsp;&nbsp;&nbsp; 2.	Apakah pasien tinggal sendiri setelah keluar dari rumah sakit?
+                        </td>
+                        <td colspan="2">
+                       	  <input type='radio' name='pasien_tinggal_sendiri' value='y' {VPASIEN_TINGGAL_SENDIRI1} {DISABLED} id='check_cara'> YA
+                          &nbsp; &nbsp; &nbsp; &nbsp;
+                          <input type='radio' name='pasien_tinggal_sendiri' value='t' {VPASIEN_TINGGAL_SENDIRI2} {DISABLED} id='check_cara'> TIDAK
+                        </td>
+                    </tr>
+                    <tr>
+                    	<td colspan="2">
+                        	&nbsp;&nbsp;&nbsp; 3.	Siapakah orang yang bertanggung jawab  merawat pasien ?jelaskan
+                        </td>
+                        <td colspan="2">
+                        	<textarea cols="100%" rows="5" name="tanggung_jawab" {DISABLED} id='check_cara'>{VTANGGUNG_JAWAB}</textarea>
+                        </td>
+                    </tr>
+                    <tr>
+                    	<td colspan="2">
+                        	&nbsp;&nbsp;&nbsp; 4.	Dimanakah  letak kamar pasien di rumah?
+                        </td>
+                        <td>
+                        	<input type="radio" value="Lantai 1" name="letak_kamar" {VLETAK_KAMAR1} {DISABLED} id='check_cara' onclick='kamarnya();' class="kamar1"> Lantai 1
+                            &nbsp; &nbsp; &nbsp; &nbsp;
+                            <input type="radio" value="Lantai 2" name="letak_kamar" {VLETAK_KAMAR2} {DISABLED} id='check_cara' onclick='kamarnya();' class="kamar1"> Lantai 2
+                            &nbsp; &nbsp; &nbsp; &nbsp;
+                            <input type="radio" value="Lainnya" name="letak_kamar" {VLETAK_KAMAR3} {DISABLED} id='check_cara' onclick='kamarnya();' class="kamar1"> Lainnya
+                        </td>
+                        <td>
+                        	<input type="text" style="width:100%" name="ket_letak_kamar" value="{VKET_LETAK_KAMAR}" {DISABLED} onclick='kamarnya();' id='check_cara' class="kamar1">
+                        </td>
+                    </tr>
+                    <tr>
+                    	<td colspan="2">
+                        	&nbsp;&nbsp;&nbsp; 5.	Bagaimana kondisi penerangan di rumah?
+                        </td>
+                        <td colspan="2">
+                        	<input type="radio" value="cukup" name="kondisi_penerangan" {VKONDISI_PENERANGAN1} {DISABLED} id='check_cara'> Cukup
+                            &nbsp; &nbsp; &nbsp; &nbsp;
+                            <input type="radio" value="kurang" name="kondisi_penerangan" {VKONDISI_PENERANGAN2} {DISABLED} id='check_cara'> Kurang
+                            &nbsp; &nbsp; &nbsp; &nbsp;
+                        </td>
+                    </tr>
+                    <tr>
+                    	<td colspan="2">
+                        	&nbsp;&nbsp;&nbsp; 6.	Lokasi kamar pasien dengan kamar mandi?
+                        </td>
+                        <td>
+                        	<input type="radio" value="< 5 Meter" name="lokasi_kamar_mandi" {VLOKASI_KAMAR_MANDI1} {DISABLED} id='check_cara' class="kamar_mandi" onclick="kamarnya2();"> < 5 Meter
+                            &nbsp;&nbsp;&nbsp;&nbsp;
+                            <input type="radio" value="> 5 Meter" name="lokasi_kamar_mandi" {VLOKASI_KAMAR_MANDI2} {DISABLED} id='check_cara' class="kamar_mandi" onclick="kamarnya2();"> > 5 Meter
+                            &nbsp;&nbsp;&nbsp;&nbsp;
+                            <input type="radio" value="Lainnya" name="lokasi_kamar_mandi" {VLOKASI_KAMAR_MANDI3} {DISABLED} id='check_cara' class="kamar_mandi" onclick="kamarnya2();"> Lainnya
+                        </td>
+                        <td>
+                        	<input type="text" style="width:100%" name="ket_lokasi_kamar_mandi" value="{VKET_LOKASI_KAMAR_MANDI}" {DISABLED} id='check_cara' class="kamar_mandi" onclick="kamarnya2();">
+                        </td>
+                    </tr>
+                    <tr>
+                    	<td colspan="2">
+                        	&nbsp;&nbsp;&nbsp; 7.	Penggunaan WC di rumah?
+                        </td>
+                        <td colspan="2">
+                        	<input type="checkbox" name="wc_duduk" value="t" {VWCDUDUK} {DISABLED} id='check_cara'> WC Duduk
+                            &nbsp;&nbsp;&nbsp;
+                            <input type="checkbox" name="wc_jongkok" value="t" {VWCJONGKOK} {DISABLED} id='check_cara'> WC Jongkok
+                        </td>
+                    </tr>
+                    <tr>
+                    	<td colspan="2">
+                        	&nbsp;&nbsp;&nbsp; 8.	Apa saja perawatan kebutuhan dasar yang perlu dibantu?
+                        </td>
+                        <td colspan="2">
+                        	<input type="checkbox" name="makan" value="t" {VMAKAN} {DISABLED} id='check_cara' class="perlu_dibantu" onclick="perlu_dibantu();"> Makan/Minum
+                            <input type="checkbox" name="minum_obat" value="t" {VMINUM_OBAT} {DISABLED} id='check_cara' class="perlu_dibantu" onclick="perlu_dibantu();"> Minum Obat
+                            <input type="checkbox" name="mandi" value="t" {VMANDI} {DISABLED} id='check_cara' class="perlu_dibantu" onclick="perlu_dibantu();"> Mandi
+                            <input type="checkbox" name="berpakaian" value="t" {VBERPAKAIAN} {DISABLED} id='check_cara' class="perlu_dibantu" onclick="perlu_dibantu();"> Berpakaian
+                            <input type="checkbox" name="bab_bak" value="t" {VBAB_BAK} {DISABLED} id='check_cara' class="perlu_dibantu" onclick="perlu_dibantu();"> BAB / BAK
+                            <input type="checkbox" name="lainnya" value="t" {VLAINNYA} {DISABLED} id='check_cara' class="perlu_dibantu" onclick="perlu_dibantu();"> Lainnya
+                            <input type="text" name="ket_perawatan_dasar" value="{VKET_PERAWATAN_DASAR}" {DISABLED} id='check_cara' class="perlu_dibantu" onclick="perlu_dibantu();">
+                        </td>
+                    </tr>
+                    <tr>
+                    	<td colspan="2">
+                        	&nbsp;&nbsp;&nbsp; 9.	Apakah pasien menggunakan peralatan medis di rumah setelah keluar rumah sakit? (kateter, NGT,oksigen dll)
+                        </td>
+                        <td>
+                        	<input type='radio' name='peralatan_medis' value='t' {VPERALATAN_MEDIS2} {DISABLED} id='check_cara' class="peralatan_medis" onclick="peralatan_mediss();"> TIDAK
+                          &nbsp; &nbsp; &nbsp; &nbsp;
+                          <input type='radio' name='peralatan_medis' value='y' {VPERALATAN_MEDIS1} {DISABLED} id='check_cara' class="peralatan_medis" onclick="peralatan_mediss();"> YA, Jelaskan
+                        </td>
+                        <td>
+                        	<input type="text" name="ket_peralatan_medis" style="width:100%" value="{VKET_PERALATAN_MEDIS}" {DISABLED} id='check_cara' class="peralatan_medis" onclick="peralatan_mediss();">
+                        </td>
+                    </tr>
+                    <tr>
+                    	<td colspan="2">
+                        	&nbsp;&nbsp;&nbsp; 10.	Apakah pasien memerlukan alat bantu setelah keluar dari rumah sakit? ( tongkat, kursi roda, walker dll )
+                        </td>
+                        <td>
+                        	<input type='radio' name='alat_bantu' value='t' {VALAT_BANTU2} {DISABLED} id='check_cara' class="alat_bantu" onclick="alat_bantuu();"> TIDAK
+                          &nbsp; &nbsp; &nbsp; &nbsp;
+                          <input type='radio' name='alat_bantu' value='y' {VALAT_BANTU1} {DISABLED} id='check_cara' class="alat_bantu" onclick="alat_bantuu();"> YA, Jelaskan
+                        </td>
+                        <td>
+                        	<input type="text" name="ket_alat_bantu" style="width:100%" value="{VKET_ALAT_BANTU}" {DISABLED} id='check_cara' class="alat_bantu" onclick="alat_bantuu();">
+                        </td>
+                    </tr>
+                    <tr>
+                    	<td colspan="2" >
+                        	&nbsp;&nbsp;&nbsp; 11.	Apakah memerlukan bantuan / perawatan khusus di rumah ?( home care, home visit tertentu  dll )
+                        </td>
+                        <td>
+                        	<input type='radio' name='perawatan_khusus' value='t' {VPERAWATAN_KHUSUS2} {DISABLED} id='check_cara' class="perawatan_khusus" onclick="perawatan_khususs();"> TIDAK
+                          &nbsp; &nbsp; &nbsp; &nbsp;
+                          <input type='radio' name='perawatan_khusus' value='y'{VPERAWATAN_KHUSUS1} {DISABLED} id='check_cara' class="perawatan_khusus" onclick="perawatan_khususs();"> YA, Jelaskan
+                        </td>
+                        <td>
+                        	<input type="text" name="ket_perawatan_khusus" style="width:100%" value="{VKET_PERAWATAN_KHUSUS}" {DISABLED} id='check_cara' class="perawatan_khusus" onclick="perawatan_khususs();">
+                        </td>
+                    </tr>
+                    <tr>
+                    	<td colspan="4" class="group tits" style="width:100%">
+                        	D. CATATAN LAIN
+                        </td>
+                    </tr>
+                    <tr>
+                    	<td colspan="4">
+                        	<textarea style="width:100%;" rows="5" name="catatan_lain" {DISABLED} id='check_cara'>{VCATATAN_LAIN}</textarea>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td align="center">Semarang, tanggal {TGL}</td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                    </tr>
+                    <tr>
+                        <td align="center">Perawat</td>
+                        <td align="center"></td>
+                        <td align="center"></td>
+                        <td align="center">Pasien / Keluarga</td>
+                    </tr>
+                    <tr>
+                        <td align="center">
+                            <div id="back_img_1" style="width:200;height:100;display:{DISTTDPENNURSE}" ></div>
+                              <input name="nurse_diagnosa_pentablet" type="hidden" id="nurse_diagnosa_pentablet" value="{nurse_diagnosa_pentablet}"  />
+                                <img width="200px" height="100px" id="image_ttd_1" src="{SRC_IMAGE_TTD_NURSE}" style="display:{DISTTDNURSE};"></img><br>
+                              <input type="button" value="ttd pentablet" onclick="ttd_pentablet(1)"></input>
+                            
+                        </td>
+                        <td><br><br></td>
+                        <td><br><br></td>
+                        <td align="center">
+                              <div id="back_img_2" style="width:200;height:100;display:{DISTTDPEN}" ></div>
+                              <input name="diagnosa_pentablet" type="hidden" id="diagnosa_pentablet" value="{diagnosa_pentablet}" />
+                                <img width="200px" height="100px" id="image_ttd_2" src="{SRC_IMAGE_TTD}" style="display:{DISTTD};"></img><br>
+                              <input type="button" value="ttd pentablet" onclick="ttd_pentablet(2)"></input>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td align="center">{PERAWAT}</td>
+                        <td></td>
+                        <td></td>
+                        <td align="center">{NAMA_PASIEN}</td>
+                    </tr>
+                </tbody>
+            </table>
+            <input type="hidden" name="mode" value="{vmode}">
+            <input type="hidden" name="doctor_id" value="{DOCTOR_ID}">
+            <input type="submit" value="{VSUBMIT}" id="btn_simpan" style="display: {display}">
+            <input type="button" name="edit" value="Edit Data" onclick="cek_cara();" id="btn_edit" style="display: {display_edit}"/>
+            <input type="button" name="print" value="PRINT" onclick="popFullScreen('print.php?mod=print_pengkajian_perawat_discharge_planning&cmd=pengkajian_rawat_inap_perawat_discharge&is_print=t&regpid={REGPID}&pid={PID}');return false;" style="display: {display_print}" />
+            <a href="?mod=print_pengkajian_perawat_discharge_planning&cmd=pengkajian_rawat_inap_perawat_discharge&is_excel=t&regpid={REGPID}&pid={PID}"><input type="button" name="excel" value="Export To Excel" style="display: {display_print}"></a>
+        </form>
+</div>
+
+<script type="text/javascript">
+    function tampil_ttd(x,y){
+        if(x == 2){
+            $("#diagnosa_pentablet").val(y);
+        }
+        else{
+            $("#nurse_diagnosa_pentablet").val(y);
+        }
+        $("#image_ttd_"+x).css("display","");
+        $("#image_ttd_"+x).attr("src",""+y+"");
+        $("#back_img_"+x).css("display","none");
+    }
+    function click_perawat(){
+        $("#back_img_1").css("display","");
+        $("#image_ttd_1").css("display","none");
+    }
+
+    function PopupCenter(url, title, w, h) {
+        var dualScreenLeft = window.screenLeft != undefined ? window.screenLeft : screen.left;
+        var dualScreenTop = window.screenTop != undefined ? window.screenTop : screen.top;
+
+        var width = window.innerWidth ? window.innerWidth : document.documentElement.clientWidth ? document.documentElement.clientWidth : screen.width;
+        var height = window.innerHeight ? window.innerHeight : document.documentElement.clientHeight ? document.documentElement.clientHeight : screen.height;
+
+        var left = ((width / 2) - (w / 2)) + dualScreenLeft + 100;
+        var top = ((height / 2) - (h / 2)) + dualScreenTop + 100;
+        var newWindow = window.open(url, title, 'scrollbars=yes, width=' + w + ', height=' + h + ', top=' + top + ', left=' + left);
+
+        if (window.focus) {
+            newWindow.focus();
+        }
+    }
+
+    function ttd_pentablet(x){
+      PopupCenter('?mod=ranap_pengkajian_noheader&cmd=ttd_pentablet&jenis='+x+'','pop',800,400)
+        //window.open("?mod=ranap_pengkajian_noheader&cmd=ttd_pentablet&jenis="+x+"","popTTD","width='400px',height=");
+    }
+</script>
+<!--End pengkajian_rawat_inap_perawat_discharge.html -->

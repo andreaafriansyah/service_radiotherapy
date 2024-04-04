@@ -1,0 +1,86 @@
+<!-- start data_janji_jkn.html -->
+<div class="general-container">
+<form name="formcari" id="formcari" method="POST" class="forms">
+        <header>
+                Laporan Pasien Booking JKN Mobile
+        </header>
+        <div class="padding-10 form-bg">
+            <fieldset class="fth">
+                <div>
+                        <label class="float-fix">{{periode}}</label>
+                    <input class="float" style="width: 30%;" type="text" name="tgl1" id="tgl1" size="20" maxlength="10" readonly="readonly" value="{tgl1}" />
+                    <span class="float fas fa-calendar-alt append" style="margin-right: 5px;" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+                    <input class="float" style="width: 30%;" type="text" name="tgl2" id="tgl2" size="20" maxlength="10" readonly="readonly" value="{tgl2}" />
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl2', 'dd-mm-y')"></span>
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>{{No. Kartu}}</label>
+                    <input name="noka" id="noka" type="text" value="{NOKA}" style="width: 100%">
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>{{Nama Pasien}}</label>
+                    <input name="nama" id="nama" type="text" value="{NAMA}" style="width: 100%">
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>{{Alamat}}</label>
+                    <input name="alamat" id="alamat" type="text" value="{ALAMAT}" style="width: 100%">
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>{{No Booking}}</label>
+                    <input name="nobooking" id="nobooking" type="text" value="{NOBOOKING}" style="width: 100%">
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <input class="btn btn-primary" name="btnCari" type="submit" value=" CARI " />
+        </footer>
+</form>
+<table width="100%" class="typ1 strp">
+<thead>
+<tr>
+    <th width='10px;'>No.</th>
+    <th>RM</th>
+                     <!--<th width="15px">No Urut</th>-->
+    <th>Nama</th>
+    <th>No. Peserta</th>
+    <th>No. Telepon</th>
+    <th>Keterangan Pasien Baru/Lama</th>
+    <th>Kode Booking</th>
+    <th>No. Antrian</th>
+    <th>Departmen / Poliklinik</th>
+    <th>Status Kehadiran</th>
+    <th>Fungsi</th>
+</tr>
+</thead>
+<tbody>
+<!-- BEGIN DYNAMIC BLOCK: row -->
+<tr style="background-color:{vis_checkin}">
+    <td align="center">{VNO}</td>
+    <td align="center">{VRM}</td>
+    <td align="center">{VNAMA}</td>
+    <td align="center">{VNO_PESERTA}</td>
+    <td>{VNO_TELEPON}</td>
+    <td>{VKETERANGAN_PASIEN_LAMA_BARI}</td>
+    <td align="center">{VKODEBOOK}</td>
+    <td align="center">{VNOANTRIAN}</td>
+    <td>{VPOLI}</td>
+    <td align="center">{VSTATUS_KEHADIRAN}</td>
+    <td>
+        &nbsp;<img src="images/icon/cancel_admission.gif" alt="{Batal Perjanjian}"  style="cursor:pointer;" {ON_CANCEL}>
+</td>
+</tr>
+<!-- END DYNAMIC BLOCK: row -->
+</tbody>
+<tfoot>
+<tr><td colspan="16" class="paging">{PREVNEXT}</td></tr>
+</tfoot>
+</table>
+</div>

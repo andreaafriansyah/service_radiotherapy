@@ -1,0 +1,13 @@
+<?xml version="1.0"?>
+<layout>
+ <top>
+    <part type="graphical" name="user" sub="auth" />
+    <!--part type="graphical" name="keuangan" sub="view_module_name" /-->
+  </top>
+<mid>
+	<part type="graphical" name="person.patient.patient_member" sub="controller" />
+</mid>
+<low>
+	<part type="graphical" name="blank" sub="blank" />
+</low>
+</layout>

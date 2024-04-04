@@ -1,0 +1,31 @@
+<!-- start add_tanggal_merah_form.html -->
+
+<div id="div_add" name="div_add" style="margin:20px;border: 1px solid #CCCCCC; box-shadow: 0 0 2px rgb(0 0 0 / 20%); ">
+    <form method="POST" action="?mod=perjanjian_nh&cmd=form_add_tanggal_merah_act" name="frm" id="frm" style="width: 100%;" class="centered">
+      {inputHidden}
+            <header>{STambahTanggalMerah}</header>
+        <input type="hidden" name="act" value="f">
+                <div class="padding-10 form-bg">
+                        <fieldset class="hlf">
+                                <label style="padding:5px;">{Periode_Tanggal}</label>
+                                <div>
+                                  <input type="text" class="float" name="tanggal" id="tanggal" style="width: 80%;" readonly="readonly" value="{tgl}">
+                                  <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tanggal', 'dd-mm-y');"></span>
+                                </div>
+                        </fieldset>
+                        <fieldset class="hlf">
+                                <label style="padding:5px;">{event}</label>
+                                <div>
+                                        <input type = "text" name = "event" size = "50" value = "{VEVENT}">
+                                </div>
+                        </fieldset>
+                </div>
+        <footer>
+                        <input name="simpan" type="submit" class="btn btn-primary "  value="{simpan}" >
+<input type="button"  value="{tutup}" class="btn btn-warning " onclick="window.close()">   
+        </footer>
+    </form>
+</div>
+
+
+<!-- end add_tanggal_merah_form.html -->

@@ -1,0 +1,204 @@
+<!-- start print_kwitansi_inap.html -->
+<script language="javascript">
+function show_setting() 
+{
+  if(document.getElementById('id_show').value == 'n')
+  {
+    document.getElementById('id_show').value = 'y';
+    document.getElementById('dsetting').style.display = '';
+  }
+  else
+  {
+    document.getElementById('id_show').value = 'n';
+    document.getElementById('dsetting').style.display = 'none';
+  }
+}
+
+//add cv
+function select_kuitansi(bpayid){
+    console.log('bpayid='+bpayid.value);
+    location.replace("?mod=kasir_preview_kwitansi&regpid={vregpid}&pid={vpid}&bpid={vbpid}&print=no&bpayid="+bpayid.value+"&{SID}");
+}
+
+function cek_jamin(v){
+  if ( v ) {
+    $('span[class=terbilang_asuransi]').show();
+    $('span[class=terbilang_pasien]').hide();
+  } else {
+    $('span[class=terbilang_asuransi]').hide();
+    $('span[class=terbilang_pasien]').show();
+  }
+}
+
+function PrintData ()
+{
+  $('#sudah_terima_dari').hide();
+  $('#sudah_terima_dari_txt').show();
+  window.print();
+  $('#sudah_terima_dari').show();
+  $('#sudah_terima_dari_txt').hide();
+}
+</script>
+
+<style media="print">
+  @page {
+    margin-top: 1.8cm !important;
+    padding: 0;
+  }
+  .print_function { display: none; }
+</style>
+
+
+<style>
+  body { font-family: arial !important; font-size: 8.5pt !important; padding: 1px !important; }
+  .print_function { margin: 0 !important; padding: !important; }
+  table td { padding: 1px !important; font-size: 8.5pt !important; }
+</style>
+
+<div class="print_function">
+  <form action="?mod=kasir_preview_kwitansi&regpid={vregpid}&pid={vpid}&bpid={vbpid}&old={vold}&prin=yes&language={VLANG}&{SID}" name="frm_print" method="post">
+    <input name="pembayar" id="pembayar" type="hidden" value="{NAMA}" />
+    <input name="ket" id="ket" type="hidden" value="{TEXT_BAYAR}" />
+    <input name="jumlah" id="jumlah" type="hidden" value="{VJUMLAHBAYAR}" />
+    <input name="bill_no" id="bill_no" type="hidden" value="{BILLNO}" />
+    <input name="bprid_toprint" id="bprid_toprint" type="hidden" value="{BPRID_TOPRINT}" />
+    <input name="otorisasi_id" id="otorisasi_id" type="hidden" value="" />    
+    <!--input name="submit" type="button" value="{Cetak}" onclick="window.print();"-->
+    <input name="submit" type="button" value="{Cetak}" onclick="PrintData();">
+    &nbsp;
+    <input type="button" value=" {Tutup} "  onClick="window.close();">
+    &nbsp;&nbsp;&nbsp;
+    <input name="id_show" id="id_show" type="hidden" value="n" />
+    <input id="bsetting" name="bsetting" type="button" value = "Show/Hide Settings" onclick="show_setting();" style="display: {DSP_PAY};"/> 
+    <!--{PILIHPAY} {CBPAY}-->
+    <div style="float:right;#FF6633;{DISPLAY}">
+      <input name="vasli" id="vasli" type="radio" value="t" onclick="NewWindow('?mod=kasir_controller_popup&cmd=print_kwitansi_authentifikasi&act=akses&autgid=8&regpid={vregpid}&pid={vpid}&bpid={vbpid}&prin=yes&CIPDEV=b49909f4da950d51aec771359172a9c0','popup_auth_laboratory',600,300,'yes');return false;" /> Asli
+  &nbsp;&nbsp;&nbsp;
+      <input name="vasli" id="vasli" type="radio" value="f" onclick="document.getElementById('vprint').value = document.getElementById('vprint_ori').value" checked="checked" /> Copy
+    </div>  
+  </form>
+
+  <span style="display: {disp_check_jamin}; right: 0; top: 5; position: absolute;">
+    <input type="checkbox" name="cek_jamin" onclick="cek_jamin(this.checked);"> {{Centang jika akan menampilkan terbilang dengan nilai yang dijamin}}
+  </span>
+
+</div>
+
+ <div class="setfloat" id="dsetting" style="display: none;"> 
+    <form id="frm" name="frm" action="?mod=kasir_preview_kwitansi&regpid={vregpid}&pid={vpid}&bpid={vbpid}&prin=no&reload=1&{SID}&inap=1" method="post">
+      <div class="tableTitle frm">Print Settings</div>
+      <table width="100%">
+        <tbody>
+          <tr>
+            <th>ITEM TO PRINT : </th>
+          </tr>
+          <tr>
+            <td class="label" style="vertical-align: middle;">Bahasa</td>
+            <td>
+              <input type="radio" name="language" value="id" {CHKLANGIN} /> Indonesia
+              <input type="radio" name="language" value="en" {CHKLANGEN} /> English
+            </td>
+          </tr>
+          <tr>
+            <td colspan="2">
+              <div class="setscroll">
+                <table width="100%">
+                  <tbody>
+                    <!-- BEGIN DYNAMIC BLOCK: row_setting --> 
+                    {GROUPSETTING}
+                    <tr>
+                      <td align="center" width="5%" style="vertical-align: middle">
+                        <input name="toprint[{BPRID}]" id="toprint[{BPRID}]" type="checkbox" value="t" {checked} />
+                      </td>
+                      <td style="vertical-align: middle">{NAMAITEM}</td>
+                    </tr>
+                    <!-- END DYNAMIC BLOCK: row_setting -->
+                  </tbody>
+                </table>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <input name="submit" type="submit" value="{reload}" />
+   </form>
+</div>  
+
+<div class="table_print">
+  <table width="100%">
+    <tr>
+      <td class="group label" colspan="2" align="center" style="text-transform: uppercase; font-weight: bold;">{{KWITANSI RAWAT INAP}}</td>
+    </tr>
+    <tr style="border-top: 3px double #000;">
+      <td width="40%">{{No. Kwitansi}}</td>
+      <td>: {BILLNO}</td>
+    </tr>
+    <tr>
+      <td>
+        {{No. Registrasi}}
+        /
+        {{No. RM}}</td>
+      <td>: {COUNTER} / {NO_RM}</td>
+    </tr>
+    <tr>
+      <td>{{Nama Pasien}}</td>
+      <td>: {NAMA}</td>
+    </tr>
+    <tr>
+      <td>{{Penjamin Bayar}}</td>
+      <td>: {NAMA_PENJAMIN}</td>
+    </tr>
+    <tr>
+      <td>{{Instansi}}</td>
+      <td>: {NAMA_INSTANSI}</td>
+    </tr>
+  </table>
+
+  <br />
+
+  <table width="100%">
+    <tr style="border-bottom: 3px double #000;border-top: 3px double #000;">
+      <th width="88%">{{Keterangan}}</th>
+      <th style="text-align: right;">{{Total}}</th>
+    </tr>
+
+    <!-- BEGIN DYNAMIC BLOCK: data -->
+    <tr>
+      <td align="left">{vket}</td>
+      <td align="right">{vtotal}</td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: data -->
+
+    <tr style="border-bottom: 3px double #000;border-top: 3px double #000;">
+      <td align="right"> <b>{{Total Pembayaran}}</b> </td>
+      <td align="right">{VSUBTOT}</td>
+    </tr>
+
+    <tr>
+      <td colspan="2">
+        <u>
+          {{Sudah Terima Dari}} : <label id="sudah_terima_dari_txt" style="display: none;" >{NAMA}</label>
+          <input type="text" name="sudah_terima_dari" id="sudah_terima_dari" value="{NAMA}" style="width: 30% !important;" onchange="$('#sudah_terima_dari_txt').html(this.value);" />
+        </u>
+        <br />
+        <span class="terbilang_pasien">{{Terbilang}} : # {VTERBILANG_INAP} #</span>
+        <span class="terbilang_asuransi" style="display: none;">{{Terbilang}} : # {VTERBILANG_JAMIN} #</span>
+      </td>
+    </tr>
+  </table>
+
+  <span style="float: right; text-align: center; ">
+    <pre>
+      {VCITY}, {DATE}
+
+
+
+
+
+
+
+
+      {VLOGIN}
+    </pre>
+  </span>
+</div>

@@ -1,0 +1,151 @@
+<!-- start add_data_change.html --> 
+<div align="center"> 
+  <table width="100%"    >    
+    <tr> 
+      <td align="left" ><img src="images/icon/nurse.gif" align="absmiddle"> {TITLE} 
+      </td>
+    </tr>
+  </table>
+  {ERRORMSG}
+  <script language="JavaScript">
+
+function chkform_addform(frm)
+{
+	<!--	if (!checkBlank(frm.bdate)) return false; -->
+	return true;
+}
+
+function changeText(form) {
+	addform.finish.style.visibility = 'hidden';
+	return false;
+} 
+</script>
+<body  >
+  <form action="?mod=masterdata_admin&cmd=software_change_act_add" name="addform" method="post" onSubmit="return chkform_addform(this)">
+    <br>
+    <table width="100%"    >
+     
+      <tr align="left"> 
+        <td width="3%" align="right">1.</td>
+        <td colspan="2">{DATETIMEINPUT}</td>
+        <td width="54%" >&nbsp;{VDATEINPUT}</td>
+      </tr>
+      <tr align="left"> 
+        <td align="right" width="3%">2.</td>
+        <td colspan="2">{USERINPUT}</td>
+        <td  width="54%">&nbsp;{VUSERINPUT}</td>
+      </tr>
+      <tr align="left"> 
+        <td align="right" width="3%">3.</td>
+        <td colspan="2">{DATECOMPLAIN}</td>
+        <td  width="54%"> 
+       <input name="datecomplain" type="text" id="datecomplain" value="{cdatecomplain}" size="10" >
+       <img src="images/calendar_icon.gif"  id="datecomplain_btn" />
+							<script type="text/javascript">
+							    Calendar.setup({
+							        inputField     :    "datecomplain",
+							        button         :    "datecomplain_btn"
+							    });
+							</script>      </td>
+      </tr>
+      <tr align="left"> 
+        <td align="right" width="3%">4.</td>
+        <td colspan="2">{TIMECOMPLAIN}</td>
+        <td  width="54%"> 
+       <input name="timecomplain" type="text" id="timecomplain" value="{ctimecomplain}" size="5" >
+      </td>
+      </tr>
+        <tr align="left"> 
+        <td align="right" width="3%">5.</td>
+        <td colspan="2">{DOCUMENT}</td>
+        <td  width="54%">{udoc}</td>
+      </tr>
+      <tr align="left"> 
+        <td align="right" width="3%">6.</td>
+        <td colspan="2">{USERCOMPLAIN}</td>
+        <td  width="54%">&nbsp;{VUSERCOMPLAIN}</td>
+      </tr>
+      <tr align="left"> 
+        <td width="3%" height="64" align="right">7.</td>
+        <td colspan="2">{COMPLAIN}</td>
+        <td  width="54%">
+        <textarea name="COMPLAINNOTE" cols="60" rows="5"  id="COMPLAINNOTE">{VCOMPLAINNOTE}</textarea></td>
+      </tr>
+      <tr align="left"> 
+        <td align="right" width="3%">8.</td>
+        <td colspan="2">{CITO}</td>
+        <td  width="54%"><input name="cito" type="radio" value="true"  {yes_checked} />
+{YA}
+  <input name="cito" type="radio" value="false" {no_checked} />
+{TIDAK}</td>
+      </tr>
+       <tr align="left"> 
+        <td align="right" width="3%">9.</td>
+        <td colspan="2">{NEED_APPROVAL}</td>
+        <td  width="54%"><input name="needapproval" type="radio" value="true" onClick="changeText(this.form);"  {yes_checkedneedapprove} />
+{YA}
+  <input name="needapproval" type="radio" value="false"   {no_checkedneedapprove} />
+{TIDAK}</td>
+      </tr>
+       <tr align="left"  > 
+        <td width="3%" height="64" align="right">10.</td>
+        <td colspan="2">{ADDITIONAL_NOTE}</td>
+        <td  width="54%">
+        <textarea name="additionalnote" cols="60" rows="5"  id="additionalnote">{VADDITIONALNOTE}</textarea></td>
+      </tr>
+        <tr align="left"  > 
+        <td align="right" width="3%">11.</td>
+        <td colspan="2">{ESTIMATED_FINISH}</td>
+        <td  width="54%" > <input name="estimatedvalue" type="text" id="estimatedvalue" value="{vestimatedvalue}" size="5" >&nbsp;&nbsp;
+        	<select id="estimatedtype" name="estimatedtype">
+            	<option value="0">Select</option>
+                <option value="Days">DAYS</option>
+                <option value="Weeks">WEEKS</option>
+                <option value="Months">MONTHS</option>
+             </select>
+        </td>
+        <tr align="left"  > 
+        <td align="right" width="3%">12.</td>
+        <td colspan="2">{COMPLAINTYPE}</td>
+        <td  width="54%" >
+        	<select id="typecomplain" name="typecomplain">
+            	<option value="0">Select</option>
+                <option value="1">Data Modification</option>
+                <option value="2">System Modification</option>
+                <option value="3">Web Modification</option>
+             </select>
+        </td>
+      </tr>
+      
+       <tr align="left" style="display:none" > 
+        <td align="right" width="3%">13.</td>
+        <td colspan="2">{FINISH}</td>
+        <td  width="54%"><input name="finish" type="radio" value="true"   {yes_checkedfinish} />
+{YA}
+  <input name="finish" type="radio" value="false"   {no_checkedfinish} />
+{TIDAK}</td>
+      </tr>
+            
+       <tr align="left" style="display:none"   > 
+        <td width="3%" height="64" align="right">14.</td>
+        <td colspan="2">{FINISH_NOTE}</td>
+        <td  width="54%">
+        <textarea name="FINISHNOTE" cols="60" rows="5"  id="FINISHNOTE">{VFINISHNOTE}</textarea></td>
+      </tr>
+     <tr> 
+        <td width="3%"   align="right">13.</td>
+        <td   colspan="2">Additional File </td>
+        <td><input type="file" name="upload_file"></td>
+      </tr>
+          </table>
+<div align="center"><br>
+	 <input name="kirim" type="submit" id="kirim"  value="{SUBMIT}">
+      <input name="batal" type="button" id="batal" value="{CANCEL}"  onClick="window.history.back();">
+      <input name="pid" type="hidden" id="pid" value="{VPID}">
+      <input name="tiid" type="hidden" id="tiid" value="{VTIID}">
+      <br>
+    </div>
+<p>&nbsp;</p>
+ </form>
+<!-- end add_data_change.html -->
+</div>

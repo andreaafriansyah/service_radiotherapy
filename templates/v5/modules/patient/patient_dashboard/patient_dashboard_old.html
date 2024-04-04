@@ -1,0 +1,449 @@
+<div class="row">
+
+  <section id="widget-grid">
+  
+    <div class="col-sm-12" style="margin: 10px 0;">
+
+      {NAV}
+
+      <div class="col-xs-12 col-sm-10 no-padding">
+
+        <div class="row">
+          <div class="col-xs-12 col-sm-12 col-lg12">
+            <div class="well well-clr no-padding">
+              <div class="pull-right">
+                <a href="#" class="btn btn-sm btn-default"><i class="fa fa-chevron-left"></i></a> 
+                <a href="#" class="btn btn-sm btn-default"><i class="fa fa-edit"></i></a> 
+                <a href="#" class="btn btn-sm btn-default"><i class="fa fa-chevron-right"></i></a>
+              </div>
+              <div class="pull-left">
+                <img src="{RELPATH}/img/icons/medrec.png" alt="">
+                <b class="font-lg">Summary</b>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="well well-light padding-10">
+          <div class="row">
+            
+            <!-- <div class="col-lg-1">{PHOTO}</div> -->
+            <div class="col-lg-4">
+              <div class="font-sm font-overflow"><strong id="name_real"></strong></div>
+              <small id="pidnum"></small>
+              <br><small class="font-xs">BLOOD TYPE:</small>
+              <strong id="blood_group"></strong>
+            </div>
+            <div class="col-lg-1 font-xs">
+              <small class="font-xs">AGE</small>
+              <br><strong id="myage"></strong>
+            </div>
+            <!-- Sementara dicomment heula 
+            <div class="col-lg-2 font-xs">
+              <small class="font-xs">DOB</small>
+              <br><strong id="birth_date"></strong>
+            </div>
+            <div class="col-lg-2 font-xs">
+              <small class="font-xs">BLOOD TYPE</small>
+              <br><strong id="blood_group"></strong>
+            </div>
+            -->
+            <div class="col-lg-3 font-xs">
+              <small class="font-xs">REGISTRATION</small>
+              <br><strong><span id="no_reg"></span> - <span id="myregdate"></span></strong>
+            </div>
+            <div class="col-lg-3 font-xs">
+              <small class="font-xs" id="dept">-</small>
+              <br><strong><span id="dokter"></span></strong>
+            </div>
+
+          </div>
+        </div>
+
+        <div class="row">
+
+          <article class="col-xs-12 col-sm-12 col-lg12">
+
+            <div class="jarviswidget clear" id="wid-id-ip1"
+              data-widget-colorbutton="false"
+              data-widget-deletebutton="false"
+              data-widget-fullscreenbutton="false"
+              data-widget-editbutton="false"
+              data-widget-togglebutton="true"
+            >
+
+              <header>
+
+                <span class="widget-icon"> <i class="fa fa-stethoscope"></i> </span>
+                <h2><font>Treatment Stream Timelines</font> (InPatient Only)</h2>
+
+              </header>
+              <div>
+                <div id="mytext"></div>
+                <div class="widget-body" id="tl" style="height: 200px;">
+
+                </div>
+
+              </div>
+
+            </div>
+
+          </article>
+
+        </div>
+
+        <div class="row">
+
+          <article class="col-xs-12 col-sm-6">
+            <div class="jarviswidget clear" id="wid-id-B1-0"
+              data-widget-colorbutton="false"
+              data-widget-deletebutton="false"
+              data-widget-fullscreenbutton="false"
+              data-widget-editbutton="false"
+              data-widget-togglebutton="false"
+            >
+
+              <header>
+
+                <span class="widget-icon"> <i class="fa fa-stethoscope"></i> </span>
+                <h2 class="color-red"><font id="icdstat">Current</font> Diagnosis</h2>
+
+                <div class="widget-toolbar no-border">
+                  
+                  <div class="btn-group">
+                    <button class="btn dropdown-toggle btn-xs btn-clear" data-toggle="dropdown">
+                      <i class="fa fa-fw10 fa-ellipsis-v"></i>
+                    </button>
+                    <ul class="dropdown-menu pull-right">
+                      <li>
+                        <a href="javascript:PatientDashboard.showIcd(false);">View Current</a>
+                      </li>
+                      <li>
+                        <a href="javascript:PatientDashboard.showIcd(true);">View All</a>
+                      </li>
+                    </ul>
+                  </div>
+
+                </div>
+
+              </header>
+              
+              <div style="height: 250px; overflow: auto;">
+
+                <div class="widget-body no-padding">
+                    <ul class="data-list font-xs" id="icd"></ul>
+                </div>
+
+              </div>
+
+            </div>
+          </article>
+
+          <article class="col-xs-12 col-sm-6">
+            <div class="jarviswidget clear" id="wid-id-B1-1"
+              data-widget-colorbutton="false"
+              data-widget-deletebutton="false"
+              data-widget-fullscreenbutton="false"
+              data-widget-editbutton="false"
+              data-widget-togglebutton="false"
+            >
+
+              <header>
+
+                <span class="widget-icon"> <i class="fa fa-medkit"></i> </span>
+                <h2 class="color-blue"><font id="obatstat">Current</font> Medication(s)</h2>
+
+                <div class="widget-toolbar no-border">
+
+                  <div class="btn-group">
+                    <button class="btn dropdown-toggle btn-xs btn-clear" data-toggle="dropdown">
+                      <i class="fa fa-fw10 fa-ellipsis-v"></i>
+                    </button>
+                    <ul class="dropdown-menu pull-right">
+                      <li>
+                        <a href="javascript:PatientDashboard.showMedicine(false);">View Current</a>
+                      </li>
+                      <li>
+                        <a href="javascript:PatientDashboard.showMedicine(true);">View All</a>
+                      </li>
+                    </ul>
+                  </div>
+
+                </div>
+
+              </header>
+              
+              <div style="height: 250px; overflow: auto;">
+
+                <div class="widget-body no-padding">
+                  <ul class="data-list font-xs" id="obat"></ul>
+                </div>
+
+              </div>
+
+            </div>
+          </article>
+        </div>
+        <div class="row">
+          <article class="col-xs-12 col-sm-3">
+            <div class="jarviswidget clear" id="wid-id-B1-2"
+              data-widget-colorbutton="false"
+              data-widget-deletebutton="false"
+              data-widget-fullscreenbutton="false"
+              data-widget-editbutton="false"
+              data-widget-togglebutton="false"
+            >
+
+              <header>
+
+                <span class="widget-icon"> <i class="fa fa-cut"></i> </span>
+                <h2 class="color-red">Surgery</h2>
+
+                <div class="widget-toolbar no-border">
+
+                  <div class="btn-group">
+                    <button class="btn dropdown-toggle btn-xs btn-clear" data-toggle="dropdown">
+                      <i class="fa fa-fw10 fa-ellipsis-v"></i>
+                    </button>
+                    <ul class="dropdown-menu pull-right">
+                      <li>
+                        <a href="javascript:void(0);">View Current</a>
+                      </li>
+                      <li>
+                        <a href="javascript:void(0);">View All</a>
+                      </li>
+                    </ul>
+                  </div>
+
+                </div>
+
+              </header>
+              
+              <div style="height: 220px; overflow: auto;">
+
+                <div class="widget-body no-padding">
+
+
+                  <ul class="data-list font-xs" id="operation"></ul>
+
+                </div>
+
+              </div>
+
+            </div>
+          </article>
+          <article class="col-xs-12 col-sm-3">
+            <div class="jarviswidget clear" id="wid-id-B2-3"
+              data-widget-colorbutton="false"
+              data-widget-deletebutton="false"
+              data-widget-fullscreenbutton="false"
+              data-widget-editbutton="false"
+              data-widget-togglebutton="false"
+            >
+
+              <header>
+
+                <span class="widget-icon"> <i class="fa fa-empire"></i> </span>
+                <h2 class="color-blue">Allergies</h2>
+        
+              </header>
+              
+              <div style="height: 210px; overflow: auto;">
+
+                <div class="widget-body no-padding">
+
+                  <ul class="data-list font-xs" id="allergies"></ul>
+                                    
+                </div>
+
+              </div>
+
+            </div>
+          </article>
+          <article class="col-xs-12 col-sm-3">
+            <div class="jarviswidget clear" id="wid-id-B3-4"
+              data-widget-colorbutton="false"
+              data-widget-deletebutton="false"
+              data-widget-fullscreenbutton="false"
+              data-widget-editbutton="false"
+              data-widget-togglebutton="false"
+            >
+
+              <header>
+
+                <span class="widget-icon"> <i class="fa fa-file-text-o"></i> </span>
+                <h2 class="color-green">Results</h2>
+
+                <div class="widget-toolbar no-border">
+
+                  <div class="btn-group">
+                    <button class="btn dropdown-toggle btn-xs btn-clear" data-toggle="dropdown">
+                      <i class="fa fa-fw10 fa-ellipsis-v"></i>
+                    </button>
+                    <ul class="dropdown-menu pull-right">
+                      <li>
+                        <a href="javascript:void(0);">View Current</a>
+                      </li>
+                      <li>
+                        <a href="javascript:void(0);">View All</a>
+                      </li>
+                    </ul>
+                  </div>
+
+                </div>
+
+              </header>
+              
+              <div style="height: 220px; overflow: auto;">
+
+                <div class="widget-body no-padding">
+                  <ul class="data-list font-xs" id="labrad">
+
+                  </ul>
+
+                </div>
+
+              </div>
+
+            </div>
+          </article>
+          <article class="col-xs-12 col-sm-3">
+            <div class="jarviswidget clear" id="wid-id-B4-5"
+              data-widget-colorbutton="false"
+              data-widget-deletebutton="false"
+              data-widget-fullscreenbutton="false"
+              data-widget-editbutton="false"
+              data-widget-togglebutton="false"
+            >
+
+              <header>
+
+                <span class="widget-icon"> <i class="fa fa-tachometer"></i> </span>
+                <h2 class="color-orange">Vitals</h2>
+
+                <div class="widget-toolbar no-border">
+
+                  <div class="btn-group">
+                    <button class="btn dropdown-toggle btn-xs btn-clear" data-toggle="dropdown">
+                      <i class="fa fa-fw10 fa-ellipsis-v"></i>
+                    </button>
+                    <ul class="dropdown-menu pull-right">
+                      <li>
+                        <a href="javascript:void(0);">View Current</a>
+                      </li>
+                      <li>
+                        <a href="javascript:void(0);">View All</a>
+                      </li>
+                    </ul>
+                  </div>
+
+                </div>
+
+              </header>
+              
+              <div style="height: 220px; overflow: auto;">
+
+                <div class="widget-body no-padding">
+
+                  <ul class="data-list font-xs">
+                    <!-- List Start -->
+                    <li>
+                      <span class="data-name"><span class="pull-right" id="bp"></span>Blood Pressure</span>
+                      <div>
+                        <span class="pull-left"><i class="fa fa-calendar-o"></i> <span id="check_date1"></span></span>
+                      </div>
+                    </li>
+                    <li>
+                      <span class="data-name"><span class="pull-right"><strong id="pr"></strong> bpm</span>Heart Rate</span>
+                      <div>
+                        <span class="pull-left"><i class="fa fa-calendar-o"></i> <span id="check_date2"></span></span>
+                      </div>
+                    </li>
+                    <li>
+                      <span class="data-name"><span class="pull-right"><strong id="rr"></strong> bpm </span>Respiratory Rate</span>
+                      <div>
+                        <span class="pull-left"><i class="fa fa-calendar-o"></i> <span id="check_date3"></span></span>
+                      </div>
+                    </li>
+                    <li>
+                      <span class="data-name"><span class="pull-right"><strong id="temperatur"></strong> <sup>o</sup>c</span>Temperature</span>
+                      <div>
+                        <span class="pull-left"><i class="fa fa-calendar-o"></i> <span id="check_date4"></span></span>
+                      </div>
+                    </li>
+                    <!-- List Start -->
+                  </ul>
+                </div>
+
+              </div>
+
+            </div>
+          </article>
+        </div>
+
+
+      </div>
+
+    </div>
+
+  </section>    
+
+</div>
+
+<!-- MODAL TEMPLATE -->
+<div class="modal fade" id="myModalorig" tabindex="-1" role="dialog" aria-labelledby="myModalorig" aria-hidden="true">
+  <div class="modal-dialog">
+      <div class="modal-header">
+        <button type="button" class="close" data-dismiss="modal">&times;</button>
+      </div>
+    <div class="modal-content">
+    </div>
+  </div>
+</div>
+
+<div class="modal" tabindex="-1" role="dialog" id="myModal">
+  <div class="modal-dialog" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Modal title</h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p>Modal body text goes here.</p>
+      </div>
+      <div class="modal-footer">
+<!--
+        <button type="button" class="btn btn-primary">Save changes</button>
+-->
+        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script type="text/javascript">
+
+//pageSetUp();
+
+//change this!!
+var regnum = "{REGNUM}";
+var pid = "{PID}";
+var token = "{JWT}";
+var _PATH = "{RELPATH}";
+
+</script>
+
+<!-- timeline -->
+<!-- alt1
+<script src="{RELPATH}/js/timeline3/js/timeline.js" type="text/javascript" language="javascript"></script>
+<link rel="stylesheet" href="{RELPATH}/js/timeline3/css/timeline.css?rnd={JWT}"/>
+-->
+
+<script src="{RELPATH}/js/vis/vis.min.js" type="text/javascript" language="javascript"></script>
+<link rel="stylesheet" href="{RELPATH}/js/vis/vis.css"/>
+
+
+<script src="{RELPATH}/modules/patient/patient_dashboard/patient_dashboard.js?rand="+token></script>
+

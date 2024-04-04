@@ -1,0 +1,44 @@
+<!-- start control_panel -->
+<div class="general-container">
+  <h1>Konfigurasi Bridging RS Online - Laporan Covid-19</h1>
+  <form name="form1" method="POST" action="index.php?mod=rs_online&cmd=config" class="forms" style="width:750px; margin: auto;">
+    <table width="100%">
+      <tr>
+        <td width="20%" class="label">{DATA}</td>
+        <td>
+        <input type="text" name="data" id="data" value="{vdata}" size="50" />
+        </td>
+      </tr>
+      <tr>
+        <td width="20%" class="label">{DESC}</td>
+        <td>
+        <input type="text" name="deskripsi" id="deskripsi" value="{VDESKRIPSI}" size="50" />
+        </td>
+      </tr>
+    </table>
+    <input type="submit" name="Submit" value="Cari" class="btn btn-primary" />
+  </form>
+</div>
+
+<div class="general-container">
+<table width="100%" class="typ1 strp">
+  <thead>
+    <tr> 
+      <th width="60%" >{DESC}</th>
+      <th width="15%" >{DATA}</th>
+      <th width="25%" >{TYPE}</th>
+    </tr>
+  </thead>
+  <tbody>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    {CONFIGSUB}
+    <tr> 
+      <td width="60%"> {VDESC}</td>
+      <td width="15%">{VDATA}</td>
+      <td width="25%">{VTYPE}</td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+  </tbody>
+</table>
+</div>
+<!-- end control_panel -->

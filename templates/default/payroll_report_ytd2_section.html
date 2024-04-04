@@ -1,0 +1,112 @@
+<!-- start report_ytd_section.html -->
+<script language="JavaScript"> 
+function printPage() { 
+	if(document.all) { 
+		document.all.divButtons.style.visibility = 'hidden'; 
+		window.print(); 
+		document.all.divButtons.style.visibility = 'visible'; 
+	} else { 
+		document.getElementById('divButtons').style.visibility = 'hidden'; 
+		window.print(); 
+		document.getElementById('divButtons').style.visibility = 'visible'; 
+	} 
+} 
+</script> 
+<table width="200%">
+	<tr> 
+		<td> 
+			<h2>REPORT MONTH TO DATE PER SECTION FOR {VMONTH}</h2>
+			</td>
+	</tr>
+	<tr>
+		<td>
+		<table width="100%">
+				<tr> 
+					<td><hr></td>
+				</tr>
+				<tr> 
+					<td> 
+					<input type="button" name="Button" value="Close" onClick="window.close()">
+					 
+					<input name="button" type="button" onclick="printPage()" value = "Print">
+					</td>
+				</tr>
+				<tr>
+					<td><hr></td>
+				</tr>
+			</table>
+						
+			 	
+		</td>
+	</tr>
+	<tr> 
+		<td>
+			<table>
+				<!-- BEGIN DYNAMIC BLOCK: location -->
+				<tr> 
+					<td>{VLOCATION}</td>
+				</tr>
+				<tr> 
+					<td><table>
+              <tr> 
+                <!--td width="200">NIK</td-->
+                <td width="300">Month</td>
+                <!--td width="200">Basic</td-->
+                <!--td width="200">Days Work</td-->
+                <!--td width="200">Days Bonus</td-->
+                <td width="200">Basic Income</td>
+                <td width="200">Field Allowance</td>
+                <td width="200">Field Allowance Base Leave 
+                  Payment</td>
+                <td width="200">Overtime</td>
+                <td width="200">Allowance PPh 21</td>
+                <td width="200">Total Received</td>
+                <td width="200">PPh21</td>
+                <td width="200">PPh 21 pemerintah</td>
+                <td width="200">Advance</td>
+                <td width="200">Astek 2%</td>
+                <td width="200">Net Salary</td>
+                <td width="200">Prov Lebaran</td>
+                <td width="200">Prov Pesangon</td>
+                <td width="200">Astek 5,7</td>
+                <td width="200">Gross Salary</td>
+              </tr>
+              {VEMPLOYEE} 
+              <!-- BEGIN DYNAMIC BLOCK: employee >
+							<tr> 
+								<td>{VNIK}</td>
+								<td>{VNAME}</td>
+								<td>{VBASIC}</td>
+								<td>{VDW}</td>
+								<td>{VDB}</td>
+								<td>{VBINCOME}</td>
+								<td>{VFALL}</td>
+								<td>{VFALLLEAVE}</td>
+								<td>{VOVERTIME}</td>
+								<td>{VALLPPH21}</td>
+								<td>{VTOTALRECEIVE}</td>
+								<td>{VPPH21}</td>
+								<td>{VADVANCE}</td>
+								<td>{VASTEK2}</td>
+								<td>{VNET}</td>
+								<td>{VAPPRLEBARAN}</td>
+								<td>{VAPPRPESANGON}</td>
+								<td>{VASTEK57}</td>
+								<td>{VGROSS}</td>
+							</tr>
+							< END DYNAMIC BLOCK: employee -->
+            </table>
+					</td>
+				</tr>
+				<tr> 
+					<td></td>
+				</tr>
+				<tr>
+					<td></td>
+				</tr>
+				<!-- END DYNAMIC BLOCK: location -->
+			</table>
+		</td>
+	</tr>
+</table>
+<!-- end report_ytd_section.html -->

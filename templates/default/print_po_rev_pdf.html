@@ -1,0 +1,687 @@
+<!-- start print_po_rev_pdf.html KP.01.03.1.3.1715-->
+<style type="text/css">
+	.print .kop { overflow: hidden; line-height: 1em; }
+	.print .kop .hif {font-family: Arial; padding: 0;}
+	.print .kop .lbr { float: right; font-family: Arial; font-size: .5em; margin: 5px 0; }
+	.print .kop img { max-width: 100px; float: left; margin-right: 10px;}
+	.print .kop span { display: block; }
+	.print .kop span.tit { font-size: .4em; letter-spacing: 1px; }
+	.print .kop span.hnm { font-family: Cambria;font-size: 0.8em; letter-spacing: 1.5px; margin-bottom: 2px;}
+	.print .kop span.addr { font-size: .3em; line-height: 1.5em; }
+	
+	.print table.info td {padding:3px;}
+	.print table th { padding : 5px 8px; }	
+	.print table.list td { font-size: 1em; }
+    .print table.list thead { border-top: 2px solid black; }
+    .print table.list tbody { border-top: 2px solid black; }
+	
+	.note_po {float:right; color: #333; font: 0.45em Arial,Helvetica,sans-serif; padding:5px;}
+</style>
+<style>
+    body {
+        margin: 0;
+        padding: 0;
+    }
+    td {
+        padding: 2px!important;
+    }
+</style>
+<style media="print">
+    @page {
+        /*size: 11.5cm 21.5cm;
+        size: A5;*/
+        margin: 0;
+        margin-top: 0.2cm; 
+        padding: 0;
+    }
+</style>
+<script type="text/javascript">
+function printPage() 
+{ 	
+	document.getElementById('divButtons').style.display='none'; 
+	window.print();
+    document.getElementById('divButtons').style.display='';
+	return false;
+} 
+
+function viewHarga() {
+    var harga = document.getElementById('harga').value;
+	var jum = {VJUM};
+    if(harga=='Hide Prices') {
+        document.getElementById('harga').value='Show Prices';
+        if(document.getElementById('is_log').value == 't')
+        { 
+            document.getElementById('ttd0').style.display = '';
+            document.getElementById('ttd1').style.display = 'none';
+        }
+        else
+        {
+            document.getElementById('ttd0').style.display = 'none';
+            document.getElementById('ttd1').style.display = '';
+        }
+
+        //if(document.getElementById('is_log').value == 't'){ 
+					$(".showTot").css("display","none");$(".cls_ongkir").css("display","none");
+				//}
+				
+        for(var i=1;i<=jum;i++) {
+            document.getElementById('showme'+i).style.display = 'none';
+        }
+        
+    } else {
+        document.getElementById('harga').value='Hide Prices';
+        if(document.getElementById('is_log').value == 't')
+        { 
+            document.getElementById('ttd0').style.display = '';
+            document.getElementById('ttd1').style.display = 'none';
+        }
+        else
+        {
+            document.getElementById('ttd0').style.display = 'none';
+            document.getElementById('ttd1').style.display = '';
+        }
+        //if(document.getElementById('is_log').value == 't'){ 
+					$(".showTot").css("display","");$(".cls_ongkir").css("display","");
+				//}
+        for(var i=1;i<=jum;i++) {
+            document.getElementById('showme'+i).style.display = '';
+        }
+        
+    }
+	
+	if(document.getElementById('is_log').value != 't')
+		document.getElementsByClassName('cls_ongkir')[0].style.display = 'none';
+}
+
+function show_setting() 
+{
+	if(document.getElementById('id_show').value == 'n')
+	{
+		document.getElementById('id_show').value = 'y';
+		document.getElementById('dsetting').style.display = '';
+	}
+	else
+	{
+		document.getElementById('id_show').value = 'n';
+		document.getElementById('dsetting').style.display = 'none';
+	}
+}
+
+function ganti_cp(nilai){
+    $("#td_cp").html(nilai);
+}
+
+
+$( document ).ready(function() {
+    // document.getElementById('def').checked = true;
+    // ganti_print ();
+});
+
+function ganti_print(){
+    var jenis_print = 'def';
+
+    if (document.getElementById('cat').checked == true) {
+        var jenis_print = 'cat';
+
+        print_def.style.display = "none";
+        print_cat.style.display = "";
+        print_pre.style.display = "none";
+        print_psi.style.display = "none";
+    }else if (document.getElementById('pre').checked == true){
+        var jenis_print = 'pre';
+
+        print_def.style.display = "none";
+        print_cat.style.display = "none";
+        print_pre.style.display = "";
+        print_psi.style.display = "none";
+    }else if (document.getElementById('psi').checked == true){
+        var jenis_print = 'psi';
+
+        print_def.style.display = "none";
+        print_cat.style.display = "none";
+        print_pre.style.display = "none";
+        print_psi.style.display = "";
+    }else{
+        print_def.style.display = "";
+        print_cat.style.display = "none";
+        print_pre.style.display = "none";
+        print_psi.style.display = "none";
+    }
+
+    $link = 'print.php?mod=print_po_rev&cmd=print_po';
+    $link += '&kode_spbgb={VKODE_SPGB}';
+    $link += '&revno={VREVNO}';
+    $link += '&is_log={IS_LOG}';
+    $link += '&jenis_print='+jenis_print;
+
+    window.location.replace($link);
+}
+
+function makePDF(){
+    link  = 'makepdf.php?url='+encodeURIComponent(location.href);
+    link += '&pdf=1';
+
+    window.location.replace(link);
+}
+</script>
+
+<!-- <div class="print_function" id="divButtons">        
+    <input type="button" value="Print" onclick="printPage();" />
+    <input type="button" value="PDF" onclick="makePDF();" />
+    <input type="button" value="Close" onclick="JavaScript:window.close();" /> 
+    <input type="button" value="Hide Prices" onclick="viewHarga();" name="harga" id="harga" />
+    <input name="id_show" id="id_show" type="hidden" value="n" />
+    <input id="bsetting" name="bsetting" type="button" value = "Show/Hide Settings" onclick="show_setting();">
+    <span style="display: {DISPFARM};">
+        <input type="radio" name="jenis_print" id="def" onchange="ganti_print();" {CHKDEF} /> Default &nbsp;
+        <input type="radio" name="jenis_print" id="cat" onchange="ganti_print();" {CHKCAT} /> E-Catalogue &nbsp;
+        <input type="radio" name="jenis_print" id="pre" onchange="ganti_print();" {CHKPRE} /> Prekursor &nbsp;
+        <input type="radio" name="jenis_print" id="psi" onchange="ganti_print();" {CHKPSI} /> Psikotropika &nbsp;
+    </span>
+</div> -->
+<div class="setfloat" id="dsetting" style="display: none;">
+<form id="frm" name="frm">
+<div class="tableTitle frm">Print Settings</div>
+<table width="100%">
+<tbody>
+<tr><td class="label" style="vertical-align: middle;" width="20%">Contact Person</td>
+    <td><input type="text" name="ps_cp" id="ps_cp" value="{VPERSON}" style="width: 100%;" onkeyup="ganti_cp(this.value);" /><input name="is_log" id="is_log" type="hidden" value="{IS_LOG}" /></td>
+    </tr>
+</tbody>
+</table>
+</form>
+</div>
+
+<div class="print" id="print_def" style="display: {VDISPDEF}">
+    
+	<div class="kop">
+      <img src="{RS_LOGO_PRINT}" style="height: 60px;" />
+      <div class="hif" style="float:left;margin-top:5px;">
+        <span class="hnm">{PT NAME}</span>
+        <span class="addr">{RS ADDRESS}</span>
+        <span class="addr">Phone. {RS PHONE} , Fax. {RS_FAX} </span>
+        <span class="addr">{RS CITY} - {RS PROVINSI}.</span>
+      </div> 
+      
+    </div>
+
+    <h1 style="font-size:0.8em;">
+        <div class="docnum">
+            Nomor PO :
+            <span class="num" style="font-size:0.9em;">{VKODE_PO}{VREV}</span>
+        </div>
+        PURCHASE ORDER
+        <span style="font-size:1em;">Tanggal : {VTGL_PO}</span>
+    </h1>
+
+     <table width="100%" class="info">
+        <tbody>
+            <tr>
+                <td width="15%">{Nama Supplier}</td>
+                <td>: {VNAMA_SUPP}</td>
+                <td width="15%">Term Of Payment</td>
+                <td>: {VTERM}</td>
+            </tr>
+            <tr>
+                <td>Contact Person</td>
+                <td id="td_cp">: {VPERSON}</td>
+                <td>No. Telp / No. Fax</td>
+                <td>: {VNO_TELP} / {VFAX}</td>
+            </tr>
+            <tr>
+                <td>{Alamat Supplier}</td>
+                <td>: {VALAMAT}</td>
+                <td>Tgl. Pengiriman</td>
+                <td>: {VTGL_KIRIM}</td>
+            </tr>
+        </tbody>
+    </table>
+
+
+    <table width="100%" class="list">
+        <thead>
+            <tr>
+                <th width="4%" rowspan="2">NO</th>
+                <th width="12%" rowspan="2">KODE ITEM</th>
+                <th rowspan="2">{NAMA ITEM}</th>
+				<th rowspan="2">Tipe Barang</th>
+                <th width="10%" rowspan="2">JUMLAH</th>
+                <th width="10%" rowspan="2">SATUAN</th>
+                <th colspan="2">{{Satuan Kecil}}</th>
+                <th colspan="2">{{Satuan Besar}}</th>
+                <th id="showme1" width="15%" rowspan="2">@HARGA ({CURR})</th>
+                <th id="showme2" width="8%" rowspan="2">DISC (%)</th>
+                <th id="showme3" width="10%" rowspan="2">{DISKON} ({CURR})</th>
+                <th id="showme4" width="15%" rowspan="2">SUB TOTAL ({CURR})</th>
+            </tr>
+            <tr>
+        <th>{{Sat}}</th>
+        <th>{{Jml}}</th>
+        <th>{{Sat}}</th>
+        <th>{{Jml}}</th>
+    </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: list -->
+            <tr>
+                <td align="center">{VNO}</td>
+                <td align="center">{VKODE_BRG}</td>
+                <td>{VNAMA_ITEM}</td>
+				<td>{VTIPE_BARANG}</td>
+                <td align="center">{VJML}</td>
+                <td align="center">{VSATUAN}</td>
+                <td>{VSATKECIL}</td>
+                <td align="center">{VSATKECIL_JML}</td>
+                <td>{VSATBESAR}</td>
+                <td align="center">{VSATBESAR_JML}</td>
+                <td id="{SHOW_HRG}" align="right">{VHARGA}</td>
+                <td id="{SHOW_DISC}" align="center">{VDISKON}</td>
+                <td id="{SHOW_AFT}" align="center">{VAFTER_DISC}</td>
+                <td id="{SHOW_SUBTOT}" align="right">{VSUB_TOTAL}</td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: list -->
+        </tbody>
+        <tfoot>
+            <tr id="{SHOW_TOT}" class="showTot" align="right">
+                <td colspan="13"><b>TOTAL</b></td>
+                <td>{VTOTAL}</td>
+            </tr>
+            <tr id="{SHOW_DISC_FINAL}" class="showTot" align="right">
+                <td colspan="13"><b>DISKON FINAL</b></td>
+                <td>{VDISKON_FINAL}</td>
+            </tr>
+            <tr id="{SHOW_PPN}" class="showTot" align="right">
+                <td colspan="13"><b>PPn</b></td>
+                <td>{VPPN}</td>
+            </tr>
+            <tr id="{SHOW_ONGKIR}" class="cls_ongkir" style="{DISP_ONGKIR}" align="right">
+                <td colspan="13"><b>ONGKOS KIRIM</b></td>
+                <td>{VONGKIR}</td>
+            </tr>
+            <tr id="{SHOW_GRAND}" class="showTot" align="right">
+                <td colspan="13"><b>GRAND TOTAL</b></td>
+                <td>{VGRAND_TOTAL}</td>
+            </tr>
+            <tr style="border-top: 2px solid #000;">
+                <td colspan="14">Keterangan</td>
+            </tr>
+            <tr>
+                <td colspan="14">{VKET}</td>
+            </tr>
+        </tfoot>
+    </table>
+    
+	<div class="note_po" style="display:{DISPLOG}">
+		DO/Faktur/Kwitansi a.n. :<br>
+		{RS_PENYELENGGARA} ({RS NAME})<br>
+		{RS ADDRESS}<br>
+		NPWP : {RS_NPWP}
+	</div>
+	<div class="note_po" style="float:left;width:450px;display:{DISPLOG}">
+		<div style="width:100%">
+			<b>Catatan :</b><br>
+			<ol style="list-style:decimal;margin-left: 15px;">
+				<li>Barang pesanan yang diterima terlebih dahulu akan dicek/dites oleh bagian quality control (QC) agar pembayaran dapat diproses.</li>
+				<li>Untuk semua alat-alat/mesin-mesin apabila belum dilakukan commisioning maka proses pembayaran belum dapat diselesaikan.</li>
+			</ol>
+		</div>
+		<div style="margin-top:15px;">
+			Barang segera dikirim ke :<br>
+			{RS NAME}<br>
+			{RS ADDRESS}<br>
+		</div>
+	</div>
+    <br>
+    <table width="100%">
+        <tr id="ttd0" style="display:{DISPLOG}">
+            <!-- <td width="25%" align="center">
+                Staff<br /><br /><br /><br /><br /><NOBR>
+                (<u> {TTD_NAME1} </u>) </td>
+            <td width="25%" align="center">
+                Purchasing<br /><br /><br /><br /><br /><NOBR>
+                (<u> {TTD_NAME2} </u>) 
+            </td> -->
+            <td width="50%" align="center">
+                Hormat Kami,<br />
+								Kabid Pembelian<br /><br /><br /><NOBR>
+                (<u> {TTD_NAME3} </u>)
+            </td>
+            <td width="50%" align="center">
+                <br />Pemesan<br /><br /><br /><NOBR>
+                (<u> {TTD_NAME2} </u>) 
+            </td>
+        </tr>
+        
+        <tr id="ttd1" style="display:{DISPFARM}">
+            <!-- <td width="25%" align="center">
+                Staff<br /><br /><br /><br /><br /><NOBR>
+                (<u> {TTD_NAME1} </u>) </td> -->
+            <td width="35%" align="center">
+                Wadir Medis<br /><br /><br /><br /><br /><NOBR>
+                (<u> {TTD_NAME4} </u>)
+                <br> 
+            </td>
+            <td width="30%" align="center">
+                Pharmacist<br /><br /><br /><br /><br /><NOBR>
+                (<u> {TTD_NAME4} </u>)
+            </td>
+            <td width="35%" align="center">
+                {TTD_JAB1}<br /><br /><br /><br /><br /><NOBR>
+                (<u> {TTD_NAME1} </u>)
+            </td>
+        </tr>
+    </table>
+
+</div>
+
+<div class="print" id="print_cat" style="display: {VDISPCAT};">
+    <div class="kop">
+      <img src="{RS_LOGO_PRINT}" style="height: 100px;" />
+      <div class="hif" style="float:left;margin-top:20px;">
+        <span class="hnm">{RS NAME}</span>
+        <span class="addr">{RS ADDRESS}</span>
+        <span class="addr">Phone. {RS PHONE} , Fax. {RS_FAX} </span>
+        <span class="addr">{RS CITY} - {RS PROVINSI}.</span>
+      </div> 
+    </div>
+    <br>
+    <!--h2>NO SP: <input type="text" name="no_po" style="border: none;" value="{VKODE_PO}{VREV}"></h2><br-->
+    <h2>NO SP: {VKODE_PO}{VREV}</h2><br>
+    <p style="text-align: center; font-weight: bold;">DAFTAR PENGADAAN OBAT BERDASARKAN <i>E CATALOGUE</i> OBAT</p>
+    <br><br>
+    <table width="100%" class="list">
+        <thead>
+            <tr>
+                <th rowspan="3">NO</th>
+                <th rowspan="3">NAMA OBAT, BENTUK SEDIAAN, KEKUATAN</th>
+                <th rowspan="3">KEMASAN</th>
+                <th rowspan="3">SATUAN</th>
+                <th rowspan="3">VOLUME KEBUTUHAN (SATUAN)</th>
+                <th colspan="3">E-CATALOGUE OBAT</th>
+                <th rowspan="3">JUMLAH HARGA (Rupiah)</th>
+            </tr>
+            <tr>
+                <th rowspan="2">HARGA SATUAN (Rupiah)</th>
+                <th rowspan="2">PENYEDIA</th>
+                <th rowspan="2">DISTRIBUTOR</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: list_cat -->
+            <tr border="1">
+                <td align="center">{VNO}</td>
+                <td>{VNAMA_ITEM}</td>
+                <td align="center" style="vertical-align: middle;"><input type="text" name="kemasan" style="text-align: center; border: none; width: 100%;"></td>
+                <td align="center">{VSATUAN}</td>
+                <td align="center">{VJML}</td>
+                <td id="{SHOW_HRG}" align="right">{VHARGA}</td>
+                <td align="center"><input type="text" name="penyedia" style="text-align: center; border: none; width: 100%;"></td>
+                <td align="center">{VNAMA_SUPPL}</td>
+                <td id="{SHOW_SUBTOT}" align="right">{VSUB_TOTAL}</td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: list_cat -->
+        </tbody>
+    </table>
+    <br><br>
+    <table width="100%">
+        <tr>
+            <td width="50%" align="center">
+                    Menyetujui, <br> Petugas BPJS
+                    <br><br><br><br><br><br><br>
+                    (___________________________)
+            </td>
+            <td width="50%" align="center">
+                Tanggal {VTGL}<br>
+                Pejabat Pembuat Komitmen<br>
+                Pada satuan Kerja<br>
+                <br><br><br><br>
+                <p style="font-weight: bold;"><u>{VAPOTEKER}</u></p>
+                <p style="font-weight: bold;">{VAPOTEKER_SIPA}</p>
+            </td>
+        </tr>
+    </table>
+</div>
+
+<div class="print" id="print_pre" style="display: {VDISPPRE};">
+    <div class="kop">
+      <img src="{RS_LOGO_PRINT}" style="height: 100px;" />
+      <div class="hif" style="float:left;margin-top:20px;">
+        <span class="hnm">{RS NAME}</span>
+        <span class="addr">{RS ADDRESS}</span>
+        <span class="addr">Phone. {RS PHONE} , Fax. {RS_FAX} </span>
+        <span class="addr">{RS CITY} - {RS PROVINSI}.</span>
+      </div> 
+    </div>
+    <br>
+    <p style="text-align: center; font-weight: bold;">Surat Pesanan Mengandung Prekursor Farmasi</p>
+    <!--p style="text-align: center">NO SP: <input type="text" name="no_po" style="border: none;" value="{VKODE_PO}{VREV}"></p-->
+    <p style="text-align: center">NO SP: {VKODE_PO}{VREV}</p>
+    <br><br>
+    <table width="100%" class="info">
+        <tr>
+            <td colspan="2">Yang bertanda tangan di bawah ini </td>
+        </tr>
+        <tr>
+            <td width="20%" >Nama</td>
+            <td>: {VAPOTEKER}</td>
+        </tr>
+        <tr>
+            <td>Jabatan</td>
+            <td>: Kabag Instalasi Farmasi</td>
+        </tr>
+        <tr>
+            <td>Nomor SIPA / SIKA / SIKTTK</td>
+            <td>: {VAPOTEKER_SIPA}</td>
+        </tr>
+        <tr>
+            <td colspan="2"></td>
+        </tr>
+        <tr>
+            <td colspan="2">Mengajukan pemesanan obat mengandung Prekursor Farmasi kepada: </td>
+        </tr>
+        <tr>
+            <td>Nama PBF</td>
+            <td>: {VNAMA_SUPPLIER}</td>
+        </tr>
+        <tr>
+            <td>Alamat Supplier</td>
+            <td>: {VALAMAT_SUPP}</td>
+        </tr>
+        <tr>
+            <td>Telepon</td>
+            <td>: {VTELP_SUPP}</td>
+        </tr>
+        <tr>
+            <td colspan="2"></td>
+        </tr>
+        <tr>
+            <td colspan="2"></td>
+        </tr>
+        <tr>
+            <td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Jenis obat yang mengandung Prekursor Farmasi yang dipesan adalah: </td>
+        </tr>
+    </table>
+    <br>
+    <table width="100%" class="list">
+        <thead>
+            <tr>
+                <th>NO</th>
+                <th>Nama Obat Mengandung Prekursor Farmasi</th>
+                <th>Zat Aktif Prekursor Farmasi</th>
+                <th>Bentuk dan Kekuatan Sediaan</th>
+                <th>Satuan</th>
+                <th>Jumlah</th>
+                <th>Ket</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: list_pre -->
+            <tr border="1">
+                <td align="center">{VNO}</td>
+                <td>{VNAMA_ITEM}</td>
+                <td>{VKOMPOSISI}</td>
+                <td>{VBENTUK_KEKU}</td>
+                <td align="center">{VSATUAN}</td>
+                <td align="center">{VJML}</td>
+                <td>{VJML_TXT}</td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: list_pre -->
+        </tbody>
+    </table>
+
+    <br>
+
+    <table class="info" width="100%">
+        <tr>
+            <td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Obat mengandung Prekursor Farmasi tersebut akan digunakan untuk memenuhi kebutuhan</td>
+        </tr>
+        <tr>
+            <td width="20%">Nama PBF / Apotek / FRS / Toko Obat</td>
+            <td>: {RS NAME}</td>
+        </tr>
+        <tr>
+            <td>Alamat Lengkap</td>
+            <td>: {RS ADDRESS}</td>
+        </tr>
+        <tr>
+            <td>No Izin</td>
+            <td>: 885 RS 445 BPPTSP 2009</td>
+        </tr>
+    </table>
+    <br><br>
+
+    <table width="100%">
+        <tr>
+            <td width="60%"></td>
+            <td width="40%">
+                Jayapura, {VTGL}<br>
+                Hormat Kami,<br><br><br><br><br>
+                <p style="font-weight: bold;"><u>{VAPOTEKER}</u></p>
+                <p style="font-weight: bold;">{VAPOTEKER_SIPA}</p>
+            </td>
+        </tr>
+    </table>
+</div>
+
+<div class="print" id="print_psi" style="display: {VDISPPSI};">
+    <div class="kop">
+      <img src="{RS_LOGO_PRINT}" style="height: 100px;" />
+      <div class="hif" style="float:left;margin-top:20px;">
+        <span class="hnm">{RS NAME}</span>
+        <span class="addr">{RS ADDRESS}</span>
+        <span class="addr">Phone. {RS PHONE} , Fax. {RS_FAX} </span>
+        <span class="addr">{RS CITY} - {RS PROVINSI}.</span>
+      </div> 
+    </div>
+    <br>
+    <!--h2>NO SP: <input type="text" name="no_po" style="border: none;" value="{VKODE_PO}{VREV}"></h2><br-->
+    <h2>NO SP: {VKODE_PO}{VREV}</h2><br>
+    <p style="text-align: center; font-weight: bold;">SURAT PESANAN PSIKOTROPIKA</p>
+    <br><br>
+
+    <table width="100%" class="info">
+        <tr>
+            <td colspan="2">Yang bertanda tangan di bawah ini </td>
+        </tr>
+        <tr>
+            <td width="20%" >Nama</td>
+            <td>: {VAPOTEKER}</td>
+        </tr>
+        <tr>
+            <td>Jabatan</td>
+            <td>: Kabag Instalasi Farmasi</td>
+        </tr>
+        <tr>
+            <td>Nomor SIPA / SIKA / SIKTTK</td>
+            <td>: {VAPOTEKER_SIPA}</td>
+        </tr>
+        <tr>
+            <td colspan="2"></td>
+        </tr>
+        <tr>
+            <td colspan="2">Mengajukan permohonan kepada: </td>
+        </tr>
+        <tr>
+            <td>Nama PBF</td>
+            <td>: {VNAMA_SUPPLIER}</td>
+        </tr>
+        <tr>
+            <td>Alamat Supplier</td>
+            <td>: {VALAMAT_SUPP}</td>
+        </tr>
+        <tr>
+            <td>Telepon</td>
+            <td>: {VTELP_SUPP}</td>
+        </tr>
+        <tr>
+            <td colspan="2"></td>
+        </tr>
+        <tr>
+            <td colspan="2"></td>
+        </tr>
+        <tr>
+            <td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Jenis Psikotropika sebagai berikut : </td>
+        </tr>
+    </table>
+    <table width="100%" class="list">
+        <thead>
+            <tr>
+                <th>NO</th>
+                <th>Nama Obat Mengandung Prekursor Farmasi</th>
+                <th>Zat Aktif Prekursor Farmasi</th>
+                <th>Bentuk dan Kekuatan Sediaan</th>
+                <th>Satuan</th>
+                <th>Jumlah</th>
+                <th>Ket</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: list_psi -->
+            <tr border="1">
+                <td align="center">{VNO}</td>
+                <td>{VNAMA_ITEM}</td>
+                <td>{VKOMPOSISI}</td>
+                <td>{VBENTUK_KEKU}</td>
+                <td align="center">{VSATUAN}</td>
+                <td>{VJML} {VSATUAN}</td>
+                <td>{VJML_TXT}</td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: list_psi -->
+        </tbody>
+    </table>
+
+    <br />
+    <table width="100%" class="info">
+        <tr>
+            <td colspan="2">Unutk keperluan <s>Pedagang Besar Farmasi / Apotik </s><b>/ Rumah Sakit / </b><s>Sarana penyimpanan sediaan farmasi pemerintah / Lembaga penelitian atas Lembaga Pendidikan</s> *)</td>
+        </tr>
+        <tr>
+            <td colspan="2"></td>
+        </tr>
+        <tr>
+            <td colspan="2"></td>
+        </tr>
+        <tr>
+            <td width="20%">Nama PBF / Apotek / FRS / Toko Obat</td>
+            <td>: {RS NAME}</td>
+        </tr>
+        <tr>
+            <td>Alamat Lengkap</td>
+            <td>: {RS ADDRESS}</td>
+        </tr>
+        <tr>
+            <td>No Izin</td>
+            <td>: 885 RS 445 BPPTSP 2009</td>
+        </tr>
+        <tr>
+            <td colspan="4" align="center">
+                Jayapura, {VTGL}<br>
+                Penanggung Jawab<br><br><br><br><br>
+                <p style="font-weight: bold;"><u>{VAPOTEKER}</u></p>
+                <p style="font-weight: bold;">{VAPOTEKER_SIPA}</p>
+            </td>
+        </tr>
+    </table>
+</div>
+<!-- end print_po_rev_pdf.html -->
+

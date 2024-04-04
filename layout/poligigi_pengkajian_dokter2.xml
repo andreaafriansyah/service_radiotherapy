@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<layout>
+<top>
+<part type="graphical" name="user" sub="auth" />
+</top>
+<mid>
+	<part type="graphical" name="poligigi_pengkajian" sub="poligigi_pengkajian_menu" />
+	<part type="graphical" name="rajal_pengkajian" sub="rajal_menu_dokter" />
+	<part type="graphical" name="rajal_pengkajian" sub="controller" />
+</mid>
+<low>
+	<part type="graphical" name="blank" sub="blank" />
+</low>
+</layout>

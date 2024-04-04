@@ -1,0 +1,75 @@
+<!-- START: chart.chart_list_lap_igd.html -->
+
+<script type='text/javascript' src='//code.jquery.com/jquery-1.9.1.js'></script>
+<script src="assets/scripts/highcharts.js"></script>
+<script src="assets/scripts/exporting.js"></script>
+<div class="general-container">
+
+    <form name="fs" id="fs" method="POST" class="forms">
+        <header>{TITLE}</header>
+        <div class="padding-10 form-bg">
+            <fieldset class="thd">
+                <div>
+                    <label class="float-fix">{PERIODE}</label>
+                    <select name="m" id="m" class="float" style="width: 100px;">{M}</select> 
+                    <span class="float text append" style="border-right: none;">Sampai Dengan</span>
+                    <select name="m2" id="m2" class="float" style="width: 100px;">{M2}</select> 
+                    <select name="y" id="y" class="float" style="width: 70px;">{Y}</select> 
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{DEPT}</label>
+                    {CBDEPT}
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <input type="submit" class="btn btn-primary" name="areyouready" id="areyouready" value="Lihat" />
+        </footer>
+    </form>
+
+    <div id="container" style="border: 1px solid #CCCCCC; box-shadow: 0 0 2px rgba(0,0,0,.2); display: {HIDE};"></div>
+
+</div>
+<script type="text/javascript">
+    $(function () {
+        $('#container').highcharts({
+            chart: {
+                type: 'column'
+            },
+            title: {
+                text: '{TITLE}'
+            },
+            subtitle: {
+                text: '{SUBTITLE}'
+            },
+            xAxis: {
+                categories: [{VCAT}]
+            },
+            yAxis: {
+                min: 0,
+                title: {
+                    text: '{JUMLAH}'
+                }
+            },
+            tooltip: {
+                headerFormat: '<span style="font-size:10px">{point.key}</span><table>',
+                pointFormat: '<tr><td style="color:{series.color};padding:0">{series.name}: </td>' +
+                    '<td style="padding:0"><b>{point.y:.1f}</b></td></tr>',
+                footerFormat: '</table>',
+                shared: true,
+                useHTML: true
+            },
+            plotOptions: {
+                column: {
+                    pointPadding: 0.2,
+                    borderWidth: 0
+                }
+            },
+            series: [{VSERIES}]
+        });
+    });
+</script>
+
+<!-- END: chart.chart_list_lap_igd.html -->

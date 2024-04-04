@@ -1,0 +1,1062 @@
+<!--start catatan_kep_hemodialisa.html-->
+<script src="assets/scripts/jquery.maskedinput.js" type="text/javascript"></script>
+<script type="text/javascript">
+
+   var list_pre_hd   = [];
+   var list_intra_hd = [];
+   var list_post_hd  = [];
+
+   var resiko_count   = [];
+
+   var total_nacl    = ("{jumlah_nacl}" == '') ? 0 : parseInt("{jumlah_nacl}");
+   var total_dext    = ("{jumlah_dext}" == '') ? 0 : parseInt("{jumlah_dext}");
+   var total_makan   = ("{jumlah_makan_minum}" == '') ? 0 : parseInt("{jumlah_makan_minum}");
+   var total_lain    = ("{jumlah_lain}" == '') ? 0 : parseInt("{jumlah_lain}");
+
+   var total_all     = ("{total}" == '') ? 0 : parseInt("{total}");
+
+   function sh_ctn(status, content) {
+      if(typeof status == 'object'){
+         if(status.checked){
+            $("#ctn_"+content).show();
+         } else {
+            $("#ctn_"+content).hide();
+            $("#ctn_"+content).find("input[type=text]").val('');
+         }
+      } else if(typeof status == 'boolean'){
+         if (status){
+            $("#ctn_"+content).show();  
+         } else {
+            $("#ctn_"+content).hide();
+            $("#ctn_"+content).find("input[type=text]").val('');
+         }
+      }
+   }
+
+   $(document).ready(function() {
+      {pre_hd}
+      {intra_hd}
+      {post_hd}
+
+      active_lock();
+
+      $.mask.definitions['H']=/[0-2]/;
+      $.mask.definitions['I']=/[0-5]/;
+      $.mask.definitions['i']=/[0-9]/;
+      $("#jam_bebas").mask("Hi:Ii");
+      $("#jam_bebas2").mask("Hi:Ii");
+
+      sh_ctn((("{riwayat_alergi_obat_true}" != "") ? true : false), "alergi_obat");
+      sh_ctn((("{nyeri_true}" != "") ? true : false), "skala_nyeri");
+      sh_ctn((("{resiko_jatuh_getup_go}" != "") ? true : false), "resiko");
+      sh_ctn((("{info_dari_alloanamnesa}" != "") ? true : false), "informasi");
+      sh_ctn((("{tempat_tinggal_lain}" != "") ? true : false), "rumah");
+      sh_ctn((("{keadaan_umum_lain}" != "") ? true : false), "keadaan");
+      sh_ctn((("{hd_katetter_lain}" != "") ? true : false), "katetter");
+      sh_ctn((("{o2}" != "") ? true : false), "o2");
+      sh_ctn((("{penkes}" != "") ? true : false), "penkes");
+      sh_ctn((("{instruksi_sled}" != "") ? true : false), "sled");
+      sh_ctn((("{td}" != "") ? true : false), "td");
+      sh_ctn((("{qb}" != "") ? true : false), "qb");
+      sh_ctn((("{qd}" != "") ? true : false), "qd");
+      sh_ctn((("{uf_goal}" != "") ? true : false), "uf_goal");
+      sh_ctn((("{na_concetrate}" != "") ? true : false), "na");
+      sh_ctn((("{start_na}" != "") ? true : false), "start_na");
+      sh_ctn((("{uf}" != "") ? true : false), "uf");
+      sh_ctn((("{condactivity}" != "") ? true : false), "condactivity");
+      sh_ctn((("{temperature}" != "") ? true : false), "temperature");
+      sh_ctn((("{dosis_sirkulasi}" != "") ? true : false), "sirkulasi");
+      sh_ctn((("{dosis_awal}" != "") ? true : false), "awal");
+      sh_ctn((("{dosis_maintenance}" != "") ? true : false), "maintenance");
+      sh_ctn((("{intermitten}" != "") ? true : false), "intermitten");
+      sh_ctn((("{tanpa_heparin}" != "") ? true : false), "heparin");
+	calculate_total('uyeah');
+   });
+
+   $("#jam_bebas").live("change", function(){
+      var regex = /^(?:[0-1]?[0-9]|2[0-3])(?::[0-5][0-9])?$/;
+      if($(this).val().match(regex) === null){
+         alert('Jam yang dimasukan tidak valid, silahkan masukan jam antara 00:00 s/d 23:59');
+         $(this).focus();
+         return false;
+      } else {
+         return true;
+      }
+   });
+
+   $("#jam_bebas2").live("change", function(){
+      var regex = /^(?:[0-1]?[0-9]|2[0-3])(?::[0-5][0-9])?$/;
+      if($(this).val().match(regex) === null){
+         alert('Jam yang dimasukan tidak valid, silahkan masukan jam antara 00:00 s/d 23:59');
+         $(this).focus();
+         return false;
+      } else {
+         return true;
+      }
+   });
+
+	function calculate_total(tipe){
+                var total_local_nacl = 0;
+                $("input[class^=nacl]").each(function(){
+                        if(parseFloat($(this).val()) >= 0){
+                                total_local_nacl += parseFloat($(this).val());
+                        } else {
+                                total_local_nacl += 0;
+                        }
+                });
+
+                var total_local_dext = 0;
+                $("input[class^=dext]").each(function(){
+                        if(parseFloat($(this).val()) >= 0){
+                                total_local_dext += parseFloat($(this).val());
+                        } else {
+                                total_local_dext += 0;
+                        }
+                });
+
+                var total_local_makan = 0;
+                $("input[class^=makan]").each(function(){
+                        if(parseFloat($(this).val()) >= 0){
+                                total_local_makan += parseFloat($(this).val());
+                        } else {
+                                total_local_makan += 0;
+                        }
+                });
+
+                var total_local_lain = 0;
+                $("input[class^=lain]").each(function(){
+                        if(parseFloat($(this).val()) >= 0){
+                                total_local_lain += parseFloat($(this).val());
+                        } else {
+                                total_local_lain += 0;
+                        }
+                });
+
+                total_all = 0;
+                total_all += total_local_nacl;
+                total_all += total_local_dext;
+                total_all += total_local_makan;
+                total_all += total_local_lain;
+	}
+
+   function open_lock(){
+      if('{is_doctor}' == 't'){
+         $("#diisi_dokter input").attr("disabled", false);
+         $("#dokter_pertama").attr("disabled", false);
+      } else if('{is_nurse}' == 't') {
+         $("#diisi_perawat input").attr("disabled", false);
+         $("#perawat_pertama").attr("disabled", false);
+      } else {
+         $("#diisi_dokter input").attr("disabled", false);
+         $("#dokter_pertama").attr("disabled", false);
+         $("#diisi_perawat input").attr("disabled", false);
+         $("#perawat_pertama").attr("disabled", false);
+      }
+   }
+
+   function active_lock(){
+      $("#diisi_perawat input").attr("disabled", "disabled");
+      $("#perawat_pertama").attr("disabled", "disabled");
+      $("#diisi_dokter input").attr("disabled", "disabled");
+      $("#dokter_pertama").attr("disabled", "disabled");
+   }
+
+   function enable_input(){
+      $("#btn_edit").hide();
+      $("#btn_isian").show();
+      open_lock();
+   }
+
+   function disable_input(){
+      $("#btn_edit").show();
+      $("#btn_isian").hide();
+      active_lock();
+   }
+
+	function addRow(jam,menit,qb,uf,td,hr,rr,suhu,nacl,dext,makan,lain,uf_goal,keterangan,nama,tipe) {
+
+		var table = document.getElementById("table_status_harian");
+      var rowCount = table.querySelectorAll('*[id^="row_data_'+tipe+'"]').length;
+
+		var target = document.getElementById("btn_row_"+tipe);
+      var row = document.createElement('tr'); row.setAttribute('id', 'row_data_'+tipe+'_'+rowCount);
+      
+      target.parentNode.insertBefore(row, target);
+
+		var cell1 = row.insertCell(0); cell1.setAttribute('align', 'center');
+		var element1 = document.createElement("input");
+      element1.setAttribute("onClick", "checkbox_click(this,'list_"+tipe+"', 'row_data_"+tipe+"_"+rowCount+"')");
+		element1.type = "checkbox";
+		element1.name="chkbox[]";
+		cell1.appendChild(element1);
+
+		var cell1 = row.insertCell(1);
+      cell1.setAttribute('align', 'center');
+		cell1.innerHTML = "<select name='"+tipe+"_jam["+rowCount+"]' style='width:40%'>"+jam+"</select> : <select name='"+tipe+"_menit["+rowCount+"]' style='width:40%'>"+menit+"</select>";
+
+		var cell2 = row.insertCell(2);
+		cell2.innerHTML = "<input type='text' name='"+tipe+"_qb["+rowCount+"]' value='"+qb+"' style='width:100%; text-align:center;'>";
+
+		var cell3 = row.insertCell(3);
+		cell3.innerHTML = "<input type='text' name='"+tipe+"_uf["+rowCount+"]' value='"+uf+"' style='width:100%; text-align:center;'>";
+
+		var cell4 = row.insertCell(4);
+		cell4.innerHTML = "<input type='text' name='"+tipe+"_td["+rowCount+"]' value='"+td+"' style='width:100%; text-align:center;'>";
+
+		var cell5 = row.insertCell(5);
+		cell5.innerHTML = "<input type='text' name='"+tipe+"_hr["+rowCount+"]' value='"+hr+"' style='width:100%; text-align:center;'>";
+
+		var cell6 = row.insertCell(6);
+		cell6.innerHTML = "<input type='text' name='"+tipe+"_rr["+rowCount+"]' value='"+rr+"' style='width:100%; text-align:center;'>"; 
+
+		var cell7 = row.insertCell(7);
+		cell7.innerHTML = "<input type='text' name='"+tipe+"_suhu["+rowCount+"]' value='"+suhu+"' style='width:100%; text-align:center;'>";
+
+		var cell8 = row.insertCell(8);
+		cell8.innerHTML = "<input type='text' class='nacl["+rowCount+"]' onkeypress='return isNumber(event)' name='"+tipe+"_nacl["+rowCount+"]' value='"+nacl+"' style='width:100%; text-align:right;'>";
+
+		var cell9 = row.insertCell(9);
+		cell9.innerHTML = "<input type='text' class='dext["+rowCount+"]' onkeypress='return isNumber(event)' name='"+tipe+"_dext["+rowCount+"]' value='"+dext+"' style='width:100%; text-align:right;'>";
+
+		var cell10 = row.insertCell(10);
+		cell10.innerHTML = "<input type='text' class='makan["+rowCount+"]' onkeypress='return isNumber(event)' name='"+tipe+"_makan["+rowCount+"]' value='"+makan+"' style='width:100%; text-align:right;'>";
+
+		var cell11 = row.insertCell(11);
+		cell11.innerHTML = "<input type='text' class='lain["+rowCount+"]' onkeypress='return isNumber(event)' name='"+tipe+"_lain["+rowCount+"]' value='"+lain+"' style='width:100%; text-align:right;'>";
+
+      var cell12 = row.insertCell(12);
+      cell12.innerHTML = "<input type='text' name='"+tipe+"_uf_goal["+rowCount+"]' value='"+uf_goal+"' style='width:100%; text-align:right;'>";
+
+      var cell13 = row.insertCell(13);
+      cell13.innerHTML = "<input type='text' name='"+tipe+"_keterangan["+rowCount+"]' value='"+keterangan+"' style='width:100%; text-align:left;'>";
+
+      var cell14 = row.insertCell(14);
+      cell14.innerHTML = "<input type='text' name='"+tipe+"_nama["+rowCount+"]' value='"+nama+"' style='width:100%; text-align:center;'>";
+
+	}
+
+   $("input[class^=nacl]").live("change", function(){
+      var total_local = 0;
+      $("input[class^=nacl]").each(function(){
+        if(parseFloat($(this).val()) >= 0){
+                total_local += parseFloat($(this).val());
+        } else {
+                total_local += 0;;
+        }
+      });
+
+      total_nacl = total_local;
+
+      if (total_nacl >= 0){
+         $("#jml_nacl").val(total_nacl);
+      } else {
+         $("#jml_nacl").val('0');
+      }
+
+        calculate_total('nacl');
+   });
+
+   $("input[class^=dext]").live("change", function(){
+      var total_local = 0;
+      $("input[class^=dext]").each(function(){
+        if(parseFloat($(this).val()) >= 0){
+                total_local += parseFloat($(this).val());
+        } else {
+                total_local += 0;;
+        }
+      });
+
+      total_dext = total_local;
+
+      if (total_dext >= 0){
+         $("#jml_dext").val(total_dext);
+      } else {
+         $("#jml_dext").val('0');
+      }
+
+        calculate_total('dext');
+   });
+
+   $("input[class^=makan]").live("change", function(){
+      var total_local = 0;
+      $("input[class^=makan]").each(function(){
+        if(parseFloat($(this).val()) >= 0){
+                total_local += parseFloat($(this).val());
+        } else {
+                total_local += 0;;
+        }
+      });
+
+      total_makan = total_local;
+
+      if (total_makan >= 0){
+         $("#jml_makan").val(total_makan);
+      } else {
+         $("#jml_makan").val('0');
+      }
+
+        calculate_total('makan');
+   });
+
+   $("input[class^=lain]").live("change", function(){
+      var total_local = 0;
+      $("input[class^=lain]").each(function(){
+        if(parseFloat($(this).val()) >= 0){
+                total_local += parseFloat($(this).val());
+        } else {
+                total_local += 0;;
+        }
+      });
+
+      total_lain = total_local;
+
+      if (total_lain >= 0){
+         $("#jml_lain").val(total_lain);
+      } else {
+         $("#jml_lain").val('0');
+      }
+
+        calculate_total('lain');
+   });
+
+   function isNumber(evt) {
+      evt = (evt) ? evt : window.event;
+      var charCode = (evt.which) ? evt.which : evt.keyCode;
+      if (charCode > 31 && (charCode < 48 || charCode > 57)) {
+         return false;
+      }
+      return true;
+   }
+
+   function tampilpage1()
+   {
+      $("#page1").show();
+   	$("#page2").hide();
+   }
+
+   function tampilpage2()
+   {
+   	$("#page1").hide();
+      $("#page2").show();
+   }
+
+   function add_row(tipe){
+      addRow('{jam_option_def}','{menit_option_def}','','','','','','','','','','','','','',tipe);
+   }
+
+   function checkbox_click(el, tipe, tr_id){
+      if(el.checked){
+         eval(tipe).push(tr_id);
+      } else {
+         var index = eval(tipe).indexOf(tr_id);
+         eval(tipe).splice(index, 1);
+      }
+   }
+
+   function delete_row(tipe){
+      var arr = 'list_'+tipe;
+      var table = document.getElementById("table_status_harian");
+      for (var i = 0; i < eval(arr).length; i++) {
+         var tr_index = document.getElementById(eval(arr)[i]);
+         var nacl = tr_index.querySelectorAll('[class^=nacl]')[0].value;
+         var dext = tr_index.querySelectorAll('[class^=dext]')[0].value;
+         var makan = tr_index.querySelectorAll('[class^=makan]')[0].value;
+         var lain = tr_index.querySelectorAll('[class^=lain]')[0].value;
+         if(nacl != '') { if(total_nacl > 0)   { total_nacl  -= parseFloat(nacl);  } $("#jml_nacl").val(total_nacl); }
+         if(dext != '') { if(total_dext > 0) { total_dext  -= parseFloat(dext);  } $("#jml_dext").val(total_dext); }
+         if(makan != '') { if(total_makan > 0) { total_makan -= parseFloat(makan); } $("#jml_makan").val(total_makan); }
+         if(lain != '') { if(total_lain > 0) { total_lain  -= parseFloat(lain);  } $("#jml_lain").val(total_lain); }
+         table.deleteRow(tr_index.rowIndex);
+      }
+      eval(arr).splice(0, eval(arr).length);
+	calculate_total('uyeah');
+   }
+
+   function setPrint(){
+	window.location.replace('?mod=ranap_pengkajian_hemodialisa_nomenu&cmd=pengkajian_rawat_inap_hemodialisa&btnprint=Print&jmid={vjmid}&pid={vpid}&regpid={vregpid}&ptid={vptid}');
+   }
+
+   function show_hide_wong_baker(el){
+      if(el.checked){
+         $("#wong_baker").show();
+      } else {
+         $("#wong_baker").hide();
+      }
+   }
+
+   function resiko_skor(skor, trigger){
+      if (skor) {
+         resiko_count.push(trigger);
+      } else if (resiko_count.length > 0) {
+         var index = resiko_count.indexOf(trigger);
+         console.log(index);
+         if( index >= 0 )
+            resiko_count.splice(index, 1);
+      }
+
+      if (resiko_count.length == 0) {
+         $("#resiko_none").attr("checked", "checked");
+         $("#resiko_jatuh_value").val("tidak");
+      } else if (resiko_count.length == 1){
+         $("#resiko_rendah").attr("checked", "checked");
+         $("#resiko_jatuh_value").val("rendah");
+      } else if (resiko_count.length == 2) {
+         $("#resiko_tinggi").attr("checked", "checked");
+         $("#resiko_jatuh_value").val("tinggi");
+      }
+   }
+
+</script>
+
+<form name="frm" method="post" action="?mod=ranap_pengkajian_hemodialisa&cmd=hemodialisa_actnew_ranap&{MYSID}">
+
+<input name="hemoid" type="hidden" id="hemoid" value="{vhemoid}"> 
+<input name="pid" type="hidden" id="pid" value="{vpid}">
+<input name="regpid" type="hidden" id="regpid" value="{vregpid}">
+<input name="jmid" type="hidden" id="jmid" value="{vjmid}">
+<input name="ptid" type="hidden" id="ptid" value="{vptid}" />
+<input name="btnprint" type="hidden" id="btnprint" value="" />
+
+<input name="resiko_jatuh_value" type="hidden" id="resiko_jatuh_value" value="" />
+
+<br />
+<input name="page1" type="button" value="&nbsp;&nbsp;&nbsp;ASESMEN AWAL&nbsp;&nbsp;&nbsp;" onclick="tampilpage1()" />
+<input name="page2" type="button" value="&nbsp;&nbsp;&nbsp;STATUS HARIAN&nbsp;&nbsp;&nbsp;" onclick="tampilpage2()" />
+<br />
+
+<div id="page1">
+
+   <div align="right" style="text-align:left; width:100%;">
+      <h1><center>REKAM MEDIS HEMODIALISA</center></h1>
+      <div id="btn_edit">
+         <input type="button" name="button_edit" onclick="enable_input()" value="&nbsp;&nbsp;&nbsp;Isi / Ubah Data&nbsp;&nbsp;&nbsp;" />
+      </div><br />
+      <table width="100%" border="0" cellspacing="3" cellpadding="3">
+         <tr>
+            <td rowspan="4" align="center" width="15%">
+               <img src="images/logo_roemani.png" width="80" /> <br /><br />
+               <b>RS ROEMANI</b> <br />
+               <b>MUHAMMADIYAH</b> <br />
+               <b>SEMARANG</b>
+            </td>
+            <td rowspan="3" align="center" valign="top" width="50%">
+               <br />
+               <b><h1>ASESMEN AWAL PASIEN</h1></b> <br />
+               <b><h1>HEMODIALISA</h1></b>
+            </td>
+            <td align="left" width="30%">
+               <br />
+               Nama &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; : &nbsp;&nbsp;&nbsp; {VNAMAPASIEN}
+            </td>
+         </tr>
+         <tr>
+            <td align="left">
+               <br />
+               No. RM &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; : &nbsp;&nbsp;&nbsp; {VNORM}
+            </td>
+         </tr>
+         <tr>
+            <td align="left">
+               <br />
+               Tgl. Lahir &nbsp;&nbsp; : &nbsp;&nbsp;&nbsp; {VDATE_BIRTH}
+            </td>
+         </tr>
+         <tr>
+            <td align="center" style="background:yellow;" colspan="2">
+               Tampilkan barcot bila tersedia
+            </td>
+         </tr>
+      </table>
+   </div>
+
+   <div id="diisi_perawat">
+   <table width="100%" border="0">
+         <div style="width:99.8%; margin-bottom:8px; height: 18px; background: #fff; color: #15428B; text-shadow: 1px 1px 0 #ccc; ">
+            <span style="float:left; width:50%;"><b style="background: #DFE8F6; padding:3px 8px;">Tanggal :</b><input readonly="readonly" name="tgl_tdk" value="{TGL}" style="border:none;" /> </span>
+            <span style="float:right; width:50%;"><b style="background: #DFE8F6; padding:3px 8px;">Jam :</b><input readonly="readonly" name="jam_tdk" value="{JAM}" style="border:none;" /></span>
+         </div>
+         <tr>
+            <td class="label" width="15%">Riwayat Alergi Obat dan Makanan</td>
+            <td>
+               <input type="radio" name="riwayat_alergi_obat" onClick="sh_ctn(false, 'alergi_obat')" value="f" {riwayat_alergi_obat_false} /> Tidak
+               <input type="radio" name="riwayat_alergi_obat" onClick="sh_ctn(true, 'alergi_obat')" value="t" {riwayat_alergi_obat_true} /> Ada <span id="ctn_alergi_obat" style="display:none;">, Jelaskan &nbsp;
+               <input type="text" name="riwayat_alergi_obat_value" style="border:none; border-bottom:1px dotted #000; width:80%;" value="{riwayat_alergi_obat_value}" /></span>
+            </td>
+         </tr>
+         <tr>
+            <td class="label" width="15%">Skrening Nyeri</td>
+            <td>
+               <input type="radio" name="nyeri" onClick="sh_ctn(false, 'skala_nyeri')" value="f" {nyeri_false} /> Tidak
+               <input type="radio" name="nyeri" onClick="sh_ctn(true, 'skala_nyeri')" value="t" {nyeri_true} /> Ya &nbsp;
+               <span id="ctn_skala_nyeri" style="display:;">Skor Skala Nyeri VAS / Wong Baker &nbsp; <input type="text" name="nyeri_wong_baker" style="border:none; border-bottom:1px dotted #000; width:10%; text-align:center;" value="{nyeri_wong_baker}" /> &nbsp; <input type="checkbox" id="show_wong_baker" onclick="show_hide_wong_baker(this)" /> <span style="{div_edit}">Tampilkan gambar bantuan</span> </span>
+               <span style="width:100%; display:none;" id="wong_baker"><img src="images/wongbaker" id="wongbaker" style="width: 70%;"></span>
+            </td>
+         </tr>
+         <tr>
+            <td class="label" width="15%">Pengkajian Resiko Jatuh</td>
+            <td>
+               Metode : <input type="checkbox" name="resiko_jatuh_getup_go" onClick="sh_ctn(this, 'resiko')" value="t" {resiko_jatuh_getup_go} /> Get Up & Go <br />
+               <span id="ctn_resiko" style="display:none;">
+                  <div style="{div_edit}">
+                     <br />
+                     <table width="80%">
+                        <thead>
+                           <tr>
+                              <th>NO</th>
+                              <th>PENGKAJIAN</th>
+                              <th>TIDAK</th>
+                              <th>YA</th>
+                           </tr>
+                        </thead>
+                        <tbody>
+                           <tr>
+                              <td align="center">1</td>
+                              <td>
+                                 Cara berjalan pasien ( salah satu atau lebih )<br>
+                                 a. Tidak seimbang / sempoyongan / limbung<br>
+                                 b. Jalan dengan menggunakan alat bantu ( kruk, tripot, kursi roda, orang lain)<br>
+                              </td>
+                              <td align="center"><input type="radio" name="get_up1" value="f" onclick="resiko_skor(false, 'satu')" {get_up1_false} /></td>
+                              <td align="center"><input type="radio" name="get_up1" value="t" onclick="resiko_skor(true, 'satu')" {get_up1_true} /></td>
+                           </tr>
+                           <tr>
+                              <td align="center">2</td>
+                              <td>
+                                 Menopang saat akan duduk : tampak memegang pinggiran kursi atau meja / benda lain sebagai penopang saat akan duduk
+                              </td>
+                              <td align="center"><input type="radio" name="get_up2" value="f" onclick="resiko_skor(false, 'dua')" {get_up2_false} /></td>
+                              <td align="center"><input type="radio" name="get_up2" value="t" onclick="resiko_skor(true, 'dua')" {get_up2_true} /></td>
+                           </tr>
+                        </tbody>
+                     </table>
+                     <br />
+                     <table width="80%" id="hasil">
+                        <tr>
+                           <th>Hasil</td><th>Tindakan</td>
+                        </tr>
+                        <tr>
+                           <td>
+                              <input type="radio" disabled="disabled" id="resiko_none" name="resiko_jatuh_resiko" value="tidak" {resiko_jatuh_tidak} /> Tidak Beresiko <b>( Tidak ditemukan no 1 dan 2 )</b>
+                           </td>
+                           <td>Tidak ada tindakan</td>
+                        </tr>
+                        <tr>
+                           <td>
+                              <input type="radio" disabled="disabled" id="resiko_rendah" name="resiko_jatuh_resiko" value="rendah" {resiko_jatuh_rendah} /> Resiko Rendah <b>( Ditemukan salah satu dari no 1 atau 2 )</b>
+                           </td>
+                           <td>Edukasi</td>
+                        </tr>
+                        <tr>
+                           <td>
+                              <input type="radio" disabled="disabled" id="resiko_tinggi" name="resiko_jatuh_resiko" value="tinggi" {resiko_jatuh_tinggi} /> Resiko Tinggi <b>( Ditemukan 1 dan 2 )</b>
+                           </td>
+                           <td>Pasang pita / gelang kuning & diberi Edukasi</td>
+                        </tr>
+                     </table> <br />
+                  </div>
+                  <div style="{div_print}">
+                     <input type="radio" class="resiko_none" {resiko_jatuh_tidak} /> &nbsp;
+                     <input type="radio" class="resiko_rendah" {resiko_jatuh_rendah} /> &nbsp;
+                     <input type="radio" class="resiko_tinggi" {resiko_jatuh_tinggi} />
+                  </div>
+               </span>
+            </td>
+         </tr>
+         <tr>
+            <td colspan="2">
+               <div style="margin-left:0.5cm;">
+               <b>BB</b> <input type="text" name="bb" value="{bb}" style="border:none; border-bottom:1px dotted #000; width:8%; text-align:center;" /> Kg &nbsp;&nbsp;
+               <b>TB</b> <input type="text" name="tb" value="{tb}" style="border:none; border-bottom:1px dotted #000; width:8%; text-align:center;" /> cm &nbsp;&nbsp;
+               <b>TD</b> <input type="text" name="td" value="{td}" style="border:none; border-bottom:1px dotted #000; width:8%; text-align:center;" /> mmHg &nbsp;&nbsp;
+               <b>Nadi</b> <input type="text" name="nadi" value="{nadi}" style="border:none; border-bottom:1px dotted #000; width:8%; text-align:center;" /> x / menit &nbsp;&nbsp;
+               <b>Suhu</b> <input type="text" name="suhu" value="{suhu}" style="border:none; border-bottom:1px dotted #000; width:8%; text-align:center;" /> &deg;C &nbsp;&nbsp;
+               <b>RR</b> <input type="text" name="rr" value="{rr}" style="border:none; border-bottom:1px dotted #000; width:8%; text-align:center;" /> x / menit &nbsp;&nbsp;
+               <b>GCS</b> : 
+                  <b>E</b> <input type="text" name="gcs_e" value="{gcs_e}" style="border:none; border-bottom:1px dotted #000; width:1.5%; text-align:center;" /> &nbsp;
+                  <b>M</b> <input type="text" name="gcs_m" value="{gcs_m}" style="border:none; border-bottom:1px dotted #000; width:1.5%; text-align:center;" /> &nbsp;
+                  <b>V</b> <input type="text" name="gcs_v" value="{gcs_v}" style="border:none; border-bottom:1px dotted #000; width:1.5%; text-align:center;" /> &nbsp;
+               </div>
+            </td>
+         </tr>
+   </table>
+   </div>
+
+   <H3><center>DIISI OLEH DOKTER</center></H3>
+   <div id="diisi_dokter">
+      <table width="100%">
+         <tr>
+            <td class="label" width="15%">Informasi didapat dari</td>
+            <td>
+               <input type="radio" name="info_dari" onClick="sh_ctn(false, 'informasi')" value="pasien" {info_dari_pasien} /> Pasien
+               <input type="radio" name="info_dari" onClick="sh_ctn(true, 'informasi')" value="alloanamnesa" {info_dari_alloanamnesa} /> Alloanamnesa <span id="ctn_informasi" style="display:none;">,
+               Nama <input type="text" value="{info_dari_nama}" style="border:none; border-bottom:1px dotted #000; width:32%;" /> &nbsp;
+               Hubungan dengan pasien <input type="text" value="{info_dari_nama}" style="border:none; border-bottom:1px dotted #000; width:30%;" /></span>
+            </td>
+         </tr>
+         <tr>
+            <td class="label" width="15%">Keluhan Utama</td>
+            <td><input type="text" name="keluhan_utama" value="{keluhan_utama}" style="border:none; border-bottom:1px dotted #000; width:97%;" /></td>
+         </tr>
+         <tr>
+            <td class="label" width="15%">Riwayat Penyakit</td>
+            <td><input type="text" name="riwayat_penyakit" value="{riwayat_penyakit}" style="border:none; border-bottom:1px dotted #000; width:97%;" /></td>
+         </tr>
+         <tr>
+            <td class="label" width="15%">Obat yang dikonsumsi saat ini / dibawa saat ini </td>
+            <td><input type="text" name="obat_dikonsumsi" value="{obat_dikonsumsi}" style="border:none; border-bottom:1px dotted #000; width:97%;" /></td>
+         </tr>
+         <tr>
+            <td class="label" width="15%">Psikologi</td>
+            <td>
+               <input type="radio" name="psikologi" value="{psikologi_tenang}" /> Tenang &nbsp;&nbsp;&nbsp;
+               <input type="radio" name="psikologi" value="{psikologi_cemas}" /> Cemas &nbsp;&nbsp;&nbsp;
+               <input type="radio" name="psikologi" value="{psikologi_marah}" /> Marah &nbsp;&nbsp;&nbsp;
+               <input type="radio" name="psikologi" value="{psikologi_takut}" /> Takut &nbsp;&nbsp;&nbsp;
+               <input type="radio" name="psikologi" value="{psikologi_cenderung}" /> Kecenderungan Bunuh Diri
+            </td>
+         </tr>
+
+         <tr><td colspan="2" class="label" style="clear:both;"><b>Sosial Ekonomi</b></td></tr>
+         <tr>
+            <td class="label" width="15%">Status Pernikahan</td>
+            <td>
+               <input type="radio" name="status_pernikahan" value="menikah" {status_pernikahan_menikah} /> Menikah &nbsp;&nbsp;&nbsp;
+               <input type="radio" name="status_pernikahan" value="belum" {status_pernikahan_belum} /> Belum Menikah &nbsp;&nbsp;&nbsp;
+               <input type="radio" name="status_pernikahan" value="cerai" {status_pernikahan_cerai} /> Cerai &nbsp;&nbsp;&nbsp;
+            </td>
+         </tr>
+         <tr>
+            <td class="label" width="15%">Hubungan pasien dengan anggota keluarga</td>
+            <td>
+               <input type="radio" name="hubungan_keluarga" value="baik" {hubungan_keluarga_baik} /> Baik &nbsp;&nbsp;&nbsp;
+               <input type="radio" name="hubungan_keluarga" value="tidak" {hubungan_keluarga_tidak} /> Tidak Baik &nbsp;&nbsp;&nbsp;
+            </td>
+         </tr>
+         <tr>
+            <td class="label" width="15%">Tempat tinggal</td>
+            <td>
+               <input type="radio" name="tempat_tinggal" onClick="sh_ctn(false, 'rumah')" value="sendiri" {tempat_tinggal_sendiri} /> Rumah Sendiri &nbsp;&nbsp;&nbsp;
+               <input type="radio" name="tempat_tinggal" onClick="sh_ctn(false, 'rumah')" value="keluarga" {tempat_tinggal_keluarga} /> Rumah Keluarga &nbsp;&nbsp;&nbsp;
+               <input type="radio" name="tempat_tinggal" onClick="sh_ctn(true, 'rumah')" value="lain" {tempat_tinggal_lain} /> Lainnya &nbsp;
+               <span id="ctn_rumah" style="display:none;"><input type="text" name="tempat_tinggal_value" value="{tempat_tinggal_value}" style="border:none; border-bottom:1px dotted #000; width:64%;" /></span>
+            </td>
+         </tr>
+         <tr>
+            <td class="label" width="15%">Pekerjaan</td>
+            <td><input type="text" name="pekerjaan" value="{pekerjaan}" style="border:none; border-bottom:1px dotted #000; width:97%;" /></td>
+         </tr>
+         <tr>
+            <td class="label" width="15%">Hasil pemeriksaan penunjang yang sudah ada</td>
+            <td><input type="text" name="hasil_penunjang" value="{hasil_penunjang}" style="border:none; border-bottom:1px dotted #000; width:97%;" /></td>
+         </tr>
+
+         <tr>
+            <td colspan="2" align="center" class="label" style="clear:both;"><b>PEMERIKSAAN FISIK</b></td>
+         </tr>
+         <tr>
+            <td width="15%" class="label">Keadaan Umum</td>
+            <td>
+               <input type="radio" name="keadaan_umum" onClick="sh_ctn(false, 'keadaan')" value="baik" {keadaan_umum_baik} /> Baik &nbsp;&nbsp;&nbsp;
+               <input type="radio" name="keadaan_umum" onClick="sh_ctn(false, 'keadaan')" value="lemah" {keadaan_umum_lemah} /> Lemah &nbsp;&nbsp;&nbsp;
+               <input type="radio" name="keadaan_umum" onClick="sh_ctn(false, 'keadaan')" value="kesakitan" {keadaan_umum_kesakitan} /> Kesakitan &nbsp;&nbsp;&nbsp;
+               <input type="radio" name="keadaan_umum" onClick="sh_ctn(false, 'keadaan')" value="pucat" {keadaan_umum_pucat} /> Pucat &nbsp;&nbsp;&nbsp;
+               <input type="radio" name="keadaan_umum" onClick="sh_ctn(true, 'keadaan')" value="lain" {keadaan_umum_lain} /> Lainnya &nbsp;
+               <span id="ctn_keadaan" style="display:none;"><input type="text" name="keadaan_umum_value" value="{keadaan_umum_value}" style="border:none; border-bottom:1px dotted #000; width:57%;" /></span>
+            </td>
+         </tr>
+         <tr>
+            <td class="label">Pemeriksaan</td>
+            <td><input type="text" name="pemeriksaan" value="{pemeriksaan}" style="border:none; border-bottom:1px dotted #000; width:97%;" /></td>
+         </tr>
+         <tr>
+            <td class="label">Akses Vaskular</td>
+            <td>
+               <input type="radio" name="akses_vaskular" value="av" {akses_vaskular_av} /> AV-Fistula
+               <input type="radio" name="akses_vaskular" value="femoral" {akses_vaskular_femoral} /> Femoral &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+               <span style="background: #DFE8F6; color: #15428B; text-shadow: 1px 1px 0 #ccc; border: 1px solid #fff; padding: 3px 8px 3px 8px;">HD Katetter : </span> &nbsp;
+               <input type="radio" name="hd_katetter" onClick="sh_ctn(false, 'katetter')" value="subclavia" {hd_katetter_subclavia} /> Subclavia
+               <input type="radio" name="hd_katetter" onClick="sh_ctn(false, 'katetter')" value="femoral" {hd_katetter_femoral} /> Femoral
+               <input type="radio" name="hd_katetter" onClick="sh_ctn(true, 'katetter')" value="lain" {hd_katetter_lain} /> Lainnya &nbsp;
+               <span id="ctn_katetter" style="display:none;"><input type="text" name="hd_katetter_value" value="{hd_katetter_value}" style="border:none; border-bottom:1px dotted #000; width:46.5%;" /></span>
+            </td>
+         </tr>
+
+         <tr>
+            <td colspan="2" class="label"><b>Daftar Masalah Keperawatan</b></td>
+         </tr>
+         <tr>
+            <td colspan="2">
+               <div style="margin-left:0.5cm;">
+                  <div style="width:30%;float:left;height:30px;"><input type="checkbox" name="kelebihan_volume_cairan" {kelebihan_volume_cairan} /> Kelebihan Volume Cairan</div>
+                  <div style="width:30%;float:left;height:30px;"><input type="checkbox" name="pola_nafas_tidak_efektif" {pola_nafas_tidak_efektif} /> Pola nafas tidak efektif</div>
+                  <div style="width:30%;float:left;height:30px;"><input type="checkbox" name="tidak_patuh_diet" {tidak_patuh_diet} /> Ketidakpatuhan terhadap diet</div>
+                  <div style="width:30%;float:left;height:30px;"><input type="checkbox" name="gangguan_keseimbangan_elektrolit" {gangguan_keseimbangan_elektrolit} />Gangguan Keseimbangan Elektrolit</div>
+                  <div style="width:30%;float:left;height:30px;"><input type="checkbox" name="penurunan_curah_jantung" {penurunan_curah_jantung} />Penurunan curah jantung</div>
+                  <div style="width:30%;float:left;height:30px;"><input type="checkbox" name="nutrisi_kurang" {nutrisi_kurang} />Nutrisi kurang dari kebutuhan</div>
+                  <div style="width:30%;float:left;height:30px;"><input type="checkbox" name="gangguan_pertukaran_gas" {gangguan_pertukaran_gas} />Gangguan Pertukaran Gas</div>
+               </div>
+            </td>
+         </tr>
+
+         <tr>
+            <td colspan="2" class="label"><b>Tindakan Keperawatan</b> Monitor tanda-gejala infeksi</td>
+         </tr>
+         <tr>
+            <td colspan="2">
+               <div style="margin-left:0.5cm;">
+                  <div style="width:30%;float:left;height:30px;"><input type="checkbox" name="monitor_bb" {monitor_bb} />Monitor Berat Badan</div>
+                  <div style="width:30%;float:left;height:30px;"><input type="checkbox" name="monitor_vital_sign" {monitor_vital_sign} />Monitor Tanda Vital</div>
+                  <div style="width:30%;float:left;height:30px;"><input type="checkbox" name="beri_cairan_sesuai_indikasi" {beri_cairan_sesuai_indikasi} />Berikan cairan sesuai IV sesuai indikasi</div>
+                  <div style="width:30%;float:left;height:30px;"><input type="checkbox" name="monitor_intake_output" {monitor_intake_output} />Monitor Intake & Output</div>
+                  <div style="width:30%;float:left;height:30px;">
+                     <input type="checkbox" onClick="sh_ctn(this, 'o2')" name="o2" {o2} />O2 
+                     <span id="ctn_o2" style="display:none;"><input type="text" name="o2_value" value="{o2_value}" style="border:none; border-bottom:1px dotted #000; width:15%; text-align:center;" /> l / m</span>
+                  </div>
+                  <div style="width:30%;float:left;height:30px;"><input type="checkbox" name="kaji_kemampuan_pasien" {kaji_kemampuan_pasien} />Kaji kemampuan pasien mendapatkan nutrisi yang dibutuhkan </div>
+                  <div style="width:30%;float:left;height:30px;"><input type="checkbox" name="atur_posisi_pasien" {atur_posisi_pasien} />Atur Posisi Pasien</div>
+                  <div style="width:30%;float:left;height:30px;"><input type="checkbox" name="hentikan_hd" {hentikan_hd} />Hentikan HD</div>
+                  <div style="width:30%;float:left;height:30px;">
+                     <input type="checkbox" onClick="sh_ctn(this, 'penkes')" name="penkes" {penkes} />Penkes
+                     <span id="ctn_penkes" style="display:none;"><input type="text" name="penkes_value" value="{penkes_value}" style="border:none; border-bottom:1px dotted #000; width:40%; text-align:center;" /></span>
+                  </div>
+               </div>
+            </td>
+         </tr>
+
+         <tr>
+            <td colspan="2" class="label"><b>Instruksi Medik</b></td>
+         </tr>
+         <tr>
+            <td colspan="2">
+               <div style="margin-left:0.5cm;">
+                  <div style="width:15%;float:left;height:30px;"><input type="checkbox" name="instruksi_inisiasi" {instruksi_inisiasi} />Inisiasi</div>
+                  <div style="width:15%;float:left;height:30px;"><input type="checkbox" name="instruksi_akut" {instruksi_akut} />Akut</div>
+                  <div style="width:15%;float:left;height:30px;"><input type="checkbox" name="instruksi_rutin" {instruksi_rutin} />Rutin</div>
+                  <div style="width:15%;float:left;height:30px;"><input type="checkbox" name="instruksi_pre_op" {instruksi_pre_op} />Pre op</div>
+                  <div style="width:15%;float:left;height:30px;">
+                     <input type="checkbox" onClick="sh_ctn(this, 'sled')" name="instruksi_sled" {instruksi_sled} /> SLED
+                     <span id="ctn_sled" style="display:none;"><input type="text" name="instruksi_sled_value" value="{instruksi_sled_value}" style="border:none; border-bottom:1px dotted #000; width:40%; text-align:center;" /></span>
+                  </div>
+                  <div style="width:15%;float:left;height:30px;">
+                     <input type="checkbox" onClick="sh_ctn(this, 'td')" name="instruksi_td" {instruksi_td} /> TD
+                     <span id="ctn_td" style="display:none;"><input type="text" name="instruksi_td_value" value="{instruksi_td_value}" style="border:none; border-bottom:1px dotted #000; width:40%; text-align:center;" /> Jam</span>
+                  </div>
+                  <div style="width:15%;float:left;height:30px;">
+                     <input type="checkbox" onClick="sh_ctn(this, 'qb')" name="qb" {qb} /> QB
+                     <span id="ctn_qb" style="display:none;"><input type="text" name="qb_value" value="{qb_value}" style="border:none; border-bottom:1px dotted #000; width:40%; text-align:center;" /> ml / m</span>
+                  </div>
+                  <div style="width:15%;float:left;height:30px;">
+                     <input type="checkbox" onClick="sh_ctn(this, 'qd')" name="qd" {qd} /> QD
+                     <span id="ctn_qd" style="display:none;"><input type="text" name="qd_value" value="{qd_value}" style="border:none; border-bottom:1px dotted #000; width:40%; text-align:center;" /> ml / m</span>
+                  </div>
+                  <div style="width:15%;float:left;height:30px;">
+                     <input type="checkbox" onClick="sh_ctn(this, 'uf_goal')" name="uf_goal" {uf_goal} /> UF Goal
+                     <span id="ctn_uf_goal" style="display:none;"><input type="text" name="uf_goal_value" value="{uf_goal_value}" style="border:none; border-bottom:1px dotted #000; width:40%; text-align:center;" /> ml</span>
+                  </div>
+               </div>
+            </td>
+         </tr>
+         <tr>
+            <td class="label">Prog. Profilling</td>
+            <td>
+               <input type="checkbox" onClick="sh_ctn(this, 'na')" name="na_concetrate" {na_concetrate} /> Na (Na Concetrate)
+               <span id="ctn_na" style="display:none;"><input type="text" name="na_concetrate_value" value="{na_concetrate_value}" style="border:none; border-bottom:1px dotted #000; width:10%; text-align:center;" /> mmol / lt</span>
+               &nbsp;&nbsp;&nbsp;
+               <input type="checkbox" onClick="sh_ctn(this, 'start_na')" name="start_na" {start_na} /> Start Na
+               <span id="ctn_start_na" style="display:none;"><input type="text" name="start_na_value" value="{start_na_value}" style="border:none; border-bottom:1px dotted #000; width:10%; text-align:center;" /> mmol / lt</span>
+               &nbsp;&nbsp;&nbsp;
+               <input type="checkbox" onClick="sh_ctn(this, 'uf')" name="uf" {uf} /> UF
+               <span id="ctn_uf" style="display:none;"><input type="text" name="uf_value" value="{uf_value}" style="border:none; border-bottom:1px dotted #000; width:10%; text-align:center;" /></span>
+            </td>
+         </tr>
+         <tr>
+            <td class="label">Dialisat</td>
+            <td>
+               <input type="checkbox" name="asetat" {asetat} /> Asetat
+               &nbsp;&nbsp;&nbsp;
+               <input type="checkbox" name="bicarbonat" {bicarbonat} /> Bicarbonat
+               &nbsp;&nbsp;&nbsp;
+               <input type="checkbox" onClick="sh_ctn(this, 'condactivity')" name="condactivity" {condactivity} /> Condactivity
+               <span id="ctn_condactivity" style="display:none;"><input type="text" name="condactivity_value" value="{condactivity_value}" style="border:none; border-bottom:1px dotted #000; width:10%; text-align:center;" /></span>
+               &nbsp;&nbsp;&nbsp;
+               <input type="checkbox" onClick="sh_ctn(this, 'temperature')" name="temperature" {temperature} /> Temperature
+               <span id="ctn_temperature" style="display:none;"><input type="text" name="temperature_value" value="{temperature_value}" style="border:none; border-bottom:1px dotted #000; width:10%; text-align:center;" /></span>
+            </td>
+         </tr>
+
+         <tr>
+            <td colspan="2" class="label"><b>Heparinasi</b></td>
+         </tr>
+         <tr>
+            <td colspan="2">
+               <div style="margin-left:0.5cm;">
+                  <div style="width:40%;float:left;height:30px;">
+                     <input type="checkbox" onClick="sh_ctn(this, 'sirkulasi')" name="dosis_sirkulasi" {dosis_sirkulasi} /> Dosis Sirkulasi
+                     <span id="ctn_sirkulasi" style="display:none;"><input type="text" name="dosis_sirkulasi_value" value="{dosis_sirkulasi_value}" style="border:none; border-bottom:1px dotted #000; width:30%; text-align:center;" /> iu</span>
+                  </div>
+                  <div style="width:40%;float:left;height:30px;">
+                     <input type="checkbox" onClick="sh_ctn(this, 'awal')" name="dosis_awal" {dosis_awal} /> Dosis Awal
+                     <span id="ctn_awal" style="display:none;"><input type="text" name="dosis_awal_value" value="{dosis_awal_value}" style="border:none; border-bottom:1px dotted #000; width:30%; text-align:center;" /> iu</span>
+                  </div>
+                  <div style="width:40%;float:left;height:30px;">
+                     <input type="checkbox" onClick="sh_ctn(this, 'maintenance')" name="dosis_maintenance" {dosis_maintenance} /> Dosis Maintenance : 
+                     <span id="ctn_maintenance" style="display:none;"><input type="checkbox" name="dosis_maintenance_continue" value="t" {dosis_maintenance_continue} /> continue
+                     <input type="text" name="dosis_maintenance_value" value="{dosis_maintenance_value}" style="border:none; border-bottom:1px dotted #000; width:20.97%; text-align:center;" /> iu / jam</span>
+                  </div>
+                  <div style="width:40%;float:left;height:30px;">
+                     <input type="checkbox" onClick="sh_ctn(this, 'intermitten')" name="intermitten" {intermitten} /> Intermitten
+                     <span id="ctn_intermitten" style="display:none;"><input type="text" name="intermitten_value" value="{intermitten_value}" style="border:none; border-bottom:1px dotted #000; width:30.5%; text-align:center;" /> iu / jam</span>
+                  </div>
+                  <div style="width:40%;float:left;height:30px;">
+                     <input type="checkbox" onClick="sh_ctn(this, 'heparin')" name="tanpa_heparin" {tanpa_heparin} /> Tanpa Heparin<span id="ctn_heparin" style="display:none;">, penyebab
+                     <input type="text" name="tanpa_heparin_value" value="{tanpa_heparin_value}" style="border:none; border-bottom:1px dotted #000; width:26.8%; text-align:center;" /></span>
+                  </div>
+                  <div style="width:40%;float:left;height:30px;">
+                     <input type="checkbox" name="dosis_awal" {dosis_awal} /> Program bilas NaCl 0,9 % 100 cc / jam, atau &frac12; jam
+                  </div>
+               </div>
+            </td>
+         </tr>
+
+         <tr>
+            <td colspan="2" class="label"><b>Pengkajian Nutrisi</b></td>
+         </tr>
+         <tr>
+            <td colspan="2">
+               <table width="100%" border="1">
+                  <thead>
+                     <tr>
+                        <th width="7%" align="center">NO</th>
+                        <th width="53%" align="center">INDIKATOR</th>
+                        <th width="20%" align="center">TIDAK</th>
+                        <th width="20%" align="center">YA</th>
+                     </tr>
+                  </thead>
+                  <tbody>
+                     <tr>
+                        <td align="center">1</td>
+                        <td>Apakah pasien kurus ?</td>
+                        <td align="center"><input type="radio" name="apakah_pasien_kurus" value="f" {apakah_pasien_kurus_false} /></td>
+                        <td align="center"><input type="radio" name="apakah_pasien_kurus" value="t" {apakah_pasien_kurus_true} /></td>
+                     </tr>
+                     <tr>
+                        <td align="center">2</td>
+                        <td>
+                           Apakah ada penurunan BB selama satu bulan terakhir ? <br />
+                           Untuk bayi &lt; 1 tahun : BB tidak naik selama 3 bulan terakhir
+                        </td>
+                        <td align="center"><input type="radio" name="apakah_ada_penurunan_bb" value="f" {apakah_ada_penurunan_bb_false} /></td>
+                        <td align="center"><input type="radio" name="apakah_ada_penurunan_bb" value="t" {apakah_ada_penurunan_bb_true} /></td>
+                     </tr>
+                     <tr>
+                        <td align="center">3</td>
+                        <td>
+                           Apakah terdapat salah satu dari kondisi berikut ? <br />
+                           &nbsp;&nbsp;&nbsp;a. Diare &gt; 5 x / muntah &gt; 3 x dalam seminggu terakhir ? <br />
+                           &nbsp;&nbsp;&nbsp;b. Asupan makan berkurang selama 1 minggu ?
+                        </td>
+                        <td align="center"><input type="radio" name="terdapat_salah_satu_kondisi" value="f" {terdapat_salah_satu_kondisi_false} /></td>
+                        <td align="center"><input type="radio" name="terdapat_salah_satu_kondisi" value="t" {terdapat_salah_satu_kondisi_true} /></td>
+                     </tr>
+                     <tr>
+                        <td align="center">4</td>
+                        <td>Apakah ada penyakit atau keadaan yang mengakibatkan pasien beresiko  malnutrisi ?</td>
+                        <td align="center"><input type="radio" name="apakah_malnutrisi" value="f" {apakah_malnutrisi_false} /></td>
+                        <td align="center"><input type="radio" name="apakah_malnutrisi" value="t" {apakah_malnutrisi_true} /></td>
+                     </tr>
+                     <tr>
+                        <td colspan="4"><i>* Jika ada salah satu jawaban &ldquo;ya&rdquo; dilakukan pengkajian lanjut oleh ahli gizi.</i></td>
+                     </tr>
+                     <tr>
+                        <td class="label" colspan="1"><b>Kesimpulan</b></td>
+                        <td colspan="3">
+                           <b>Beresiko malnutrisi</b> &nbsp;&nbsp;&nbsp;
+                           <input type="radio" name="beresiko_malnutrisi" value="f" {beresiko_malnutrisi_false} /> Tidak
+                           &nbsp;&nbsp;&nbsp;
+                           <input type="radio" name="beresiko_malnutrisi" value="t" {beresiko_malnutrisi_true} /> Ya
+                        </td>
+                     </tr>
+                  </tbody>
+               </table>
+            </td>
+         </tr>
+         
+         <tr>
+            <td colspan="2" align="left">
+               <div style="margin-left:10px;">
+                  <b>Semarang, </b>
+                  <input type="text" name="tgl_bebas" value="{tgl_bebas}" style="text-align:center; border:none; border-bottom:1px dotted #000; width:1.5%;" /> / 
+                  <input type="text" name="bln_bebas" value="{bln_bebas}" style="text-align:center; border:none; border-bottom:1px dotted #000; width:1.5%;" /> / 
+                  <input type="text" name="thn_bebas" value="{thn_bebas}" style="text-align:center; border:none; border-bottom:1px dotted #000; width:3%;" />
+                  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                  <b>Jam</b>
+                  <input type="text" id="jam_bebas" name="jam_bebas" value="{jam_bebas}" style="text-align:center; border:none; border-bottom:1px dotted #000; width:3%;" /> <b>WIB</b>
+               </div>
+            </td>
+         </tr>
+
+         <tr>
+            <td colspan="2">
+               <div style="width:100%;">
+                  <div style="width:50%; float:left;">
+                     <center>
+                        <b>DPJP</b>
+                        <br />
+                        <br />
+                        <br />
+                        <br />
+                        <br />
+                        {dokter_pertama}
+                     </center>
+                  </div>
+                  <div style="width:50%; float:right;">
+                     <center>
+                        <b>Perawat</b>
+                        <br />
+                        <br />
+                        <br />
+                        <br />
+                        <br />
+                        {perawat_pertama}
+                     </center>
+                  </div>
+               </div>
+            </td>
+         </tr>
+      </table>
+   </div>
+</div>
+
+<div id="page2" style="display:none;">
+   <h1><center>STATUS HARIAN HEMODIALISA</center></h1>
+   <table width="100%" id="table_status_harian">
+      <thead>
+         <tr>
+            <th rowspan="2" width="50">Ceklis<br />Hapus</th>
+            <th rowspan="2" width="100">JAM</th>
+            <th rowspan="2">QB<br />ml / m</th>
+            <th rowspan="2">UF<br />RATE<br />ml</th>
+            <th rowspan="2">TD</th>
+            <th rowspan="2">HR</th>
+            <th rowspan="2">RR</th>
+            <th rowspan="2">SUHU</th>
+            <th colspan="4">INTAKE</th>
+            <th colspan="1">OUTPUT</th>
+            <th rowspan="2">KETERANGAN<BR />LAIN</th>
+            <th rowspan="2">NAMA<BR />TTD</th>
+         </tr>
+         <tr>
+            <th align="center">Nacl<br />0,9%</th>
+            <th align="center">DEXT<br />40%</th>
+            <th align="center">MAKAN<br />MINUM</th>
+            <th align="center">LAIN2</th>
+            <th align="center">UF<br />GOAL</th>
+         </tr>
+      </thead>
+      <tbody>
+         <tr id="pre_hd"><td class="label" colspan="15"><b><h1>PRE HD</h1></b></td></tr>
+         <tr id="btn_row_pre_hd">
+            <td colspan="15">
+               <input type="button" onclick="add_row('pre_hd')" id="btn_pre_hd" name="btn_pre_hd" value="&nbsp;&nbsp;Tambah Pre HD&nbsp;&nbsp;" />
+               &nbsp;
+               <input type="button" onclick="delete_row('pre_hd')" id="btn_del_pre_hd" name="btn_del_pre_hd" value="&nbsp;&nbsp;Hapus Pre HD&nbsp;&nbsp;" />
+            </td>
+         </tr>
+
+         <tr id="intra_hd"><td class="label" colspan="15"><b><h1>INTRA HD</h1></b></td></tr>
+         <tr id="btn_row_intra_hd">
+            <td colspan="15">
+               <input type="button" onclick="add_row('intra_hd')" id="btn_intra_hd" name="btn_intra_hd" value="&nbsp;&nbsp;Tambah Intra HD&nbsp;&nbsp;" />
+               &nbsp;
+               <input type="button" onclick="delete_row('intra_hd')" id="btn_del_intra_hd" name="btn_del_intra_hd" value="&nbsp;&nbsp;Hapus Intra HD&nbsp;&nbsp;" />
+            </td>
+         </tr>
+
+         <tr id="post_hd"><td class="label" colspan="15"><b><h1>POST HD</h1></b></td></tr>
+         <tr id="btn_row_post_hd">
+            <td colspan="15">
+               <input type="button" onclick="add_row('post_hd')" id="btn_post_hd" name="btn_post_hd" value="&nbsp;&nbsp;Tambah Post HD&nbsp;&nbsp;" />
+               &nbsp;
+               <input type="button" onclick="delete_row('post_hd')" id="btn_del_post_hd" name="btn_del_post_hd" value="&nbsp;&nbsp;Hapus Post HD&nbsp;&nbsp;" />
+            </td>
+         </tr>
+
+         <tr>
+            <td colspan="8" align="center"><b>JUMLAH</b></td>
+            <td><input id="jml_nacl" name="jumlah_nacl" readonly="readonly" style="border:none; text-align:right;" value="{jumlah_nacl}" /></td>
+            <td><input id="jml_dext" name="jumlah_dext" readonly="readonly" style="border:none; text-align:right;" value="{jumlah_dext}" /></td>
+            <td><input id="jml_makan" name="jumlah_makan_minum" readonly="readonly" style="border:none; text-align:right;" value="{jumlah_makan_minum}" /></td>
+            <td><input id="jml_lain" name="jumlah_lain" readonly="readonly" style="border:none; text-align:right;" value="{jumlah_lain}" /></td>
+            <td rowspan="2">&nbsp;</td>
+            <td rowspan="2" colspan="2" valign="top">
+               <b>Balance : </b>
+               <br />
+               <textarea rows="1" cols="16" name="balance" style="border:none; border-bottom:1px dotted #000;">{balance}</textarea>
+            </td>
+         </tr>
+         <tr>
+            <td colspan="8" align="center"><b>TOTAL</b></td>
+            <td colspan="4"><input type="text" value="{total}" id="total_all" readonly="readonly" name="total" style="text-align:center; border:none; border-bottom:1px dotted #000; width:100%;" /></td>
+         </tr>
+
+         <tr>
+            <td class="label" colspan="2">CATATAN TAMBAHAN</td>
+            <td colspan="14"><input type="text" name="catatan_tambahan" value="{catatan_tambahan}" style="border:none; border-bottom:1px dotted #000; width:100%;" /></td>
+         </tr>
+
+         <tr>
+            <td colspan="16" align="left">
+               <div style="margin-left:10px;">
+                  <b>Semarang, </b>
+                  <input type="text" name="tgl_bebas" value="{tgl_bebas_kedua}" style="text-align:center; border:none; border-bottom:1px dotted #000; width:1.5%;" /> / 
+                  <input type="text" name="bln_bebas" value="{bln_bebas_kedua}" style="text-align:center; border:none; border-bottom:1px dotted #000; width:1.5%;" /> / 
+                  <input type="text" name="thn_bebas" value="{thn_bebas_kedua}" style="text-align:center; border:none; border-bottom:1px dotted #000; width:3%;" />
+                  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                  <b>Jam</b>
+                  <input type="text" id="jam_bebas2" name="jam_bebas" value="{jam_bebas_kedua}" style="text-align:center; border:none; border-bottom:1px dotted #000; width:3%;" /> <b>WIB</b>
+               </div>
+            </td>
+         </tr>
+
+         <tr>
+            <td colspan="16">
+               <div style="width:100%;">
+                  <div style="width:50%; float:left;">
+                     <center>
+                        <b>DPJP</b>
+                        <br />
+                        <br />
+                        <br />
+                        <br />
+                        <br />
+                        {dokter_kedua}
+                     </center>
+                  </div>
+                  <div style="width:50%; float:right;">
+                     <center>
+                        <b>Perawat</b>
+                        <br />
+                        <br />
+                        <br />
+                        <br />
+                        <br />
+                        {perawat_kedua}
+                     </center>
+                  </div>
+               </div>
+            </td>
+         </tr>
+      </tbody>
+   </table>
+</div>
+
+<span id="btn_isian" style="display:none;">
+   <input type="submit" name="submit" value="&nbsp;&nbsp;&nbsp;{SUBMIT}&nbsp;&nbsp;&nbsp;" />
+   &nbsp;&nbsp;
+   <input name="button_cancel" type="button" onclick="disable_input()" value="&nbsp;&nbsp;&nbsp;Cancel&nbsp;&nbsp;&nbsp;" />
+</span>
+&nbsp;&nbsp;
+<input name="btn_print" type="button" onclick="setPrint()" style="display:{print_btn};" value="&nbsp;&nbsp;&nbsp;Print&nbsp;&nbsp;&nbsp;" />
+
+</form>
+<!--end catatan_kep_hemodialisa.html-->

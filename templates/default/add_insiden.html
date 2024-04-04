@@ -1,0 +1,30 @@
+<!-- start add_insiden -->
+<form method="post" id="myForm" action="?mod=mutu_nh&cmd=insiden_act&kecelakaan={kecelakaan}" style="width:;" class="forms">
+<input type="hidden" name="mmiid" id="mmiid" value="{mmiid}" />
+<input type="hidden" name="kecelakaan" id="kecelakaan" value="{kecelakaan}" />
+<input type="hidden" name="act" id="act" value="{act}" />
+<header>Tambah/Edit Insiden</header>
+    <span class="centered" style="width:550px;">
+    </span>
+    <div class="padding-10 form-bg">
+        <fieldset class="sxt">
+            <div>
+                <label for="">Nama</label>
+                <input type="text" name="nama_ikp" id="nama_ikp" value="{nama_ikp}" size="75%" />
+            </div>
+        </fieldset>
+    </div>
+    <!-- <table width="100%"   >
+    <tr> 
+      <td width="20%" class="label">Nama Unit</td>
+      <td>
+          <input type="text" size="67" name="nama" value="{nama}" />
+      </td>
+    </tr>
+</table> -->
+    <footer>
+        <input type="submit" class="btn btn-primary" value="Simpan" name="btnSimpan"/>
+		<input type="button" class="btn btn-default" value="Batal" name="btnBatal" onclick="window.close();"/>
+    </footer>
+</form>
+<!-- end add_insiden -->

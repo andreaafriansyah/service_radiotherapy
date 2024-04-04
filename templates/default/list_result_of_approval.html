@@ -1,0 +1,65 @@
+<!-- start list_result_of_approval -->
+  <table width="2000" id="scrolled" class="typ1 strp">
+    <div class="header">{VjudulList}<span> {VjudulTanggal}</span></div>
+    <thead>
+      <tr>
+        <!--<th rowspan="2">NO</th> -->
+        <th rowspan="2">NO PR</th>
+        <th rowspan="2">Ruangan</th>
+        <th rowspan="2">Nama Item</th>
+        <th colspan="6">Barang Yang Diminta</th>
+        <th colspan="6">Approved Items</th>
+        <th rowspan="2">Keterangan</th>
+      </tr>  
+      <tr>
+        <th>Tgl PR</th>
+        <th>Jumlah</th>
+        <th>Satuan</th>
+        <th>Harga</th>
+        <th>Sub Total</th>
+        <th>Suplier</th>
+        <th>Tgl Disetujui</th>
+        <th>Jumlah</th>
+        <th>Satuan</th>
+        <th>Harga</th>
+        <th>Sub Total</th>
+        <th>Suplier</th>
+      </tr>
+    </thead>
+    <tbody>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr align="center">
+      <!--<td align="left">{VNO}</td> -->  
+      <td align="center">{VNOPR}</td>
+      <td align="left">{VRUANGAN}</td>
+      <td align="left">{VITEM}</td>
+      <td align="center">{VTGLPR}</td>
+      <td align="right">{VJML}</td>
+      <td align="center">{VSATUAN}</td>
+      <td align="right">{VHARGA}</td>
+      <td align="right">{VSUBTOT}</td>
+      <td align="left">{VSUPPLIER}</td>
+      <td align="center">{VTGL_APP}</td>
+      <td align="right">{VJML_APP}</td>
+      <td align="center">{VSATUAN_APP}</td>
+      <td align="right">{VHARGA_APP}</td>
+      <td align="right">{VSUBTOT_APP}</td>
+      <td align="left">{VSUPP_APP}</td>
+      <td>{VKET}</td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+    </tbody>
+  </table>
+  <table class="typ1" width="100%">
+    <tfoot>
+      <tr>
+        <td colspan="16">{PREVNEXT}</td>
+      </tr>
+    </tfoot>
+  </table>
+
+<script type="text/javascript">
+	if(typeof tableScroll == 'function'){tableScroll('scrolled');}
+</script>
+
+<!-- end list_result_of_approval -->

@@ -1,0 +1,49 @@
+<!-- start statistik_search.html -->
+<script language='javascript'>
+function cek(f)
+{	
+	window.alert('test');
+	if(!checkBlank(f.key)) return false;
+}
+</script>
+<div class="general-container">
+
+    <form method="POST" action="?mod={mod_result}&{SID}" name="frm" onSubmit="" class="forms">
+        <header>{Pemeriksaan}</header>
+        <div class="padding-10 form-bg">
+            <fieldset class="hlf">
+                <div>
+                    <label class="float-fix">{Perioda_Tanggal}</label>
+                    <select class="float" style="width: 10%" name="dd" id="dd">{DD}</select>
+                    <select class="float" style="width: 20%" name="mm" id="mm">{MM}</select>
+                    <select class="float" style="width: 12%" name="yy" id="yy">{YY}</select>
+                    <span class="float" style="width: 10%; text-align:center;">{Sampai}</span>
+                    <select class="float" style="width: 10%" name="dd2" id="dd2">{DD2}</select>
+                    <select class="float" style="width: 20%" name="mm2" id="mm2">{MM2}</select>
+                    <select class="float" style="width: 12%" name="yy2" id="yy2">{YY2}</select>
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{Pilihan}</label>
+                    <span>
+                        <input name="ket" type="radio" value="patient" {checked_p}/> {Per Patient} 
+                        <input name="ket" type="radio" value="date_"  {checked_d} />{Per Date}
+                    </span>
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{Tindakan}</label>
+                    {VCOMBO}
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            {EXCEL}
+            <input class="btn btn-primary" name="doSearch" type="submit"  value="{Lihat}" onClick=""> 
+        </footer>
+    </form>
+
+</div>
+<!-- end statistik_search.html -->

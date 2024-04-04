@@ -1,0 +1,153 @@
+<!-- start rekap_rain_new.html -->
+
+<script type="text/javascript">
+  function printPreview (type) {
+    $link = "cetak.php?mod=rekap_rain_new&cmd=act";
+    $link += "&tgl1="+tampil.tgl1.value;
+    $link += "&tgl2="+tampil.tgl2.value;
+    $link += "&hcid="+tampil.hcid.value;
+    $link += "&wing="+tampil.wing.value;
+    $link += "&cara_pulang="+tampil.cara_pulang.value;
+    $link += "&doctor_id="+tampil.doctor_id.value;
+
+    if (type == 1) {
+      $link += "&is_excel=1";
+      window.location.replace($link);
+    } else if (type == 2) {
+      $link += "&is_rekap=1";
+      popFullScreen($link);
+    } else {
+      $link += "&is_print=1";
+      popFullScreen($link);
+    };
+  }
+</script>
+<div class="popwrap">
+    <div class="general-container">
+
+        <form action="?mod=rekap_rain_new&cmd=act" method="post" name="tampil" enctype="multipart/form-data" class="forms">
+            <header>{JUDUL}</header>
+            <div class="padding-10 form-bg">
+                <fieldset class="fot">
+                    <div>
+                        <label class="float-fix">Periode Tgl. Masuk</label>
+                        <input type="text" class="float" style="width: 32%;" name="tgl1" id="tgl1" size="20" maxlength="10" readonly="readonly" value="{tgl1}" /> 
+                        <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+                        <span class="float append text" style="border-right: none;"> - </span>
+                        <input type="text" class="float" style="width: 32%;" name="tgl2" id="tgl2" size="20" maxlength="10" readonly="readonly" value="{tgl2}" /> 
+                        <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl2', 'dd-mm-y')"></span>
+                    </div>
+                </fieldset>
+                <fieldset class="fot">
+                    <div>
+                        <label>Dokter</label>
+                        {COMBO_DOC}
+                    </div>
+                </fieldset>
+                <fieldset class="fot">
+                    <div>
+                        <label>Kelas</label>
+                        {CLASS}
+                    </div>
+                </fieldset>
+                <fieldset class="fot">
+                    <div>
+                        <label>Per Ruangan</label>
+                        {WING}
+                    </div>
+                </fieldset>
+                <fieldset class="fot">
+                    <div>
+                        <label>Cara Pulang</label>
+                        {COMBO_CARA}
+                    </div>
+                </fieldset>
+                <fieldset class="fot" style="display:none;">
+                    <div>
+                        <label><input type="checkbox" name="perpasien" value="t" {VPERPASIEN}> Per Pasien</label>
+                    </div>
+                </fieldset>
+            </div>
+            <footer>
+                <div class="left">
+                    <input type="button" class="btn btn-default" name="print" value="Cetak" onclick="printPreview(0);" />&nbsp;
+                    <!-- <input type="button" class="btn btn-default" name="print_recap" value="Cetak Rekap" onclick="printPreview(2);" />&nbsp; -->
+                    <input type="button" class="btn btn-default" name="xls" value="Ekspor ke Excel" onclick="printPreview(1);" /></p>
+                </div>
+                <input type="submit" class="btn btn-primary" name="login_button" class="buttons" value="Tampil" onClick="document.tampil.login_button.disabled=true;document.tampil.login_button.bgcolor='#ABB4CC';document.tampil.login_button.value='PLEASE WAIT ....';document.tampil.submit();">
+            </footer>
+        </form>  
+
+        <table width="100%" id="mainTable" class="typ1">
+            <thead>
+            <tr> 
+              <th rowspan="2">No</th>
+              <th rowspan="2">No RM </th>
+              <th rowspan="2">Nama</th>
+              <th rowspan="2">Alamat</th>
+              <th rowspan="2">Email</th>
+              <th rowspan="2">No. Hp</th>
+              <th rowspan="2">Penjamin</th>
+              <th rowspan="2">Kelas-Ruang</th>
+              <th rowspan="2">Tanggal Masuk</th>
+              <th rowspan="2">Tanggal Keluar</th>
+              <th colspan="3">Masuk Melalui</th>
+              <th colspan="2">Kedatangan</th>
+              <th rowspan="2">Dokter Yang Merawat</th>
+              <th colspan="2">Diagnosa</th>
+              <th rowspan="2">Keterangan Pulang</th>
+            </tr>
+            <tr> 
+              <th>IGD</th>
+              <th>Poli</th>
+              <th>Langsung</th>
+              <th>Datang<br />Sendiri</th>
+              <th>Rujukan</th>
+              <th>Awal</th>
+              <th>Akhir</th>
+            </tr>
+            </thead>
+            <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr> 
+              <td height="18" align="right" class="TDBorder">{VNO}&nbsp;</td>
+              <td align="center" class="TDBorder" style="display : {DISPLAY0}">&nbsp;{VNORM}</td>
+              <td class="TDBorder" style="display : {DISPLAY1}">&nbsp;{VNAMA}</td>
+              <td class="TDBorder" style="display : {DISPLAY0}">&nbsp;{VALM}</td>
+              <td class="TDBorder" style="display : {DISPLAY0}">&nbsp;{VEMAIL}</td>
+              <td class="TDBorder" style="display : {DISPLAY0}">&nbsp;{VHP}</td>
+              <td class="TDBorder" style="display : {DISPLAY0}">&nbsp;{VFIRM}</td>
+              <td class="TDBorder" style="display : {DISPLAY0}">&nbsp;{VRK}</td>
+              <td align="center" class="TDBorder" style="display : {DISPLAY0}">{VTGL_M}</td>
+              <td align="center" class="TDBorder" style="display : {DISPLAY0}">{VTGL_K}</td>
+              <td class="TDBorder" align="center" style="display : {DISPLAY0}">&nbsp;{VIGD}</td>
+              <td class="TDBorder" align="center" style="display : {DISPLAY0}">&nbsp;{VPOLY}</td>
+              <td class="TDBorder" align="center" style="display : {DISPLAY0}">&nbsp;{VLSG}</td>
+              <td class="TDBorder" align="center" style="display : {DISPLAY0}">&nbsp;{VSENDIRI}</td>
+              <td class="TDBorder" style="display : {DISPLAY0}">&nbsp;{VRUJUK}</td>
+              <td class="TDBorder" style="display : {DISPLAY0}">&nbsp;{VDOKTER}</td>
+              <td valign="top" class="TDBorder" style="display : {DISPLAY0}">&nbsp;{VDIAG_A}</td>
+              <!-- <td class="TDBorder" align="right">&nbsp;{VLMRWT}</td> -->
+              <td valign="top" class="TDBorder" style="display : {DISPLAY0}">&nbsp;{VDIAG}&nbsp;</td>
+              <td class="TDBorder" align="center" style="display : {DISPLAY0}">&nbsp;{VPLG}</td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+            </tbody>
+        </table>
+        <table width="100%" class="typ1">
+        <tfoot>
+          <tr>
+            <td colspan="16" align="left" class="paging">{PREVNEXT}</td>
+            <td colspan="2" align="right" style="font-size:12pt;padding-right:20px;"><b>Jumlah pasien : {VJML_PASIEN}</b></td>
+          </tr>
+        </tfoot>
+        </table>
+        <!-- end rekap_rain_new.html -->
+
+    </div>
+</div>
+
+<script type="text/javascript">
+  //if(typeof tableScroll == 'function'){tableScroll('mainTable');}
+</script>
+

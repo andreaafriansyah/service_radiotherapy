@@ -1,0 +1,73 @@
+<!-- start Laporan_penggajian.html -->
+
+
+
+
+LAPORAN TRANSFER BANK GAJI KARYAWAN PT ALICO BULAN {VBULAN} 
+  TAHUN {VTAHUN}
+  
+
+
+
+
+
+
+
+<table width="949" >
+  <tr> 
+    <td width="40">NIK</td>
+    <td width="181">NAME</td>
+    <td width="84">AMOUNT</td>
+    <td width="169">BENEFICIARY</td>
+    <td width="135">ACCOUNT NO</td>
+    <td width="99">BANK</td>
+    <td width="240">ADDRESS</td>
+  </tr>
+  
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr> 
+    <td>{VNIK}</td>
+    <td>{VNAME}</td>
+    <td>{VAMOUNT}</td>
+    <td>{VACCOUNTNAME}</td>
+    <td>{VACCOUNTNO}</td>
+    <td>{VBANKNAME}</td>
+    <td>{VBANKCABANG}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+</table>
+
+<table width="900" >
+  <tr> 
+    <td width="33"></td>
+    <td width="168">TOTAL HALAMAN</td>
+    <td>{VTOTAL}</td>
+    <td>Received by,</td>
+  </tr>
+  <tr> 
+    <td></td>
+    <td>GRAND TOTAL</td>
+    <td>{VGTOTAL}</td>
+    <td></td>
+  </tr>
+  <tr>
+    <td colspan="2"></td>
+    <td></td>
+    <td></td>
+  </tr>
+  <tr> 
+    <td colspan="2"></td>
+    <td></td>
+    <td><hr noshade></td>
+  </tr>
+  <tr> 
+    <td colspan="2"></td>
+    <td width="424"></td>
+    <td width="260">Name &amp; Signature
+      Bank Mandiri Cab. Thamrin Jakarta</td>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <!-- END DYNAMIC BLOCK: row -->
+</table>
+
+<!-- end Laporan_penggajian.html -->

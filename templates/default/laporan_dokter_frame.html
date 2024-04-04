@@ -1,0 +1,24 @@
+<!-- start laporan_dokter_frame.html -->
+
+<script type="text/javascript" src="assets/base/scripts/system/jquery.layout.min.js"></script>
+<script type="text/javascript" src="assets/base/scripts/layout/patient.layout.js"></script>
+<script>
+	$(document).ready(function () {
+		
+		$('.patient-header').load('{V_TOPFRAME}');	
+		$('.patient-menu').load('{V_LEFTMENU}');	
+		$('.patient-menu').perfectScrollbar();
+
+	})
+</script>
+
+
+<div class="patient-wrapper">
+	<div class="patient-headbar">Home / Records / {NORM}</div>
+	<div class="patient-menu">Please wait ...</div>
+	<div class="patient-view">
+		<div class="patient-header"></div>
+		<iframe id="maincontent" name="maincontent" class="patient-content" src="{V_MAINFRAME}"> Please wait ... </iframe>
+	</div>
+</div>
+<!-- end laporan_dokter_frame.html -->

@@ -1,0 +1,141 @@
+<!-- START: list_mst_grouping_incbgs.html -->
+
+<script type="text/javascript">
+	function viewData (mbid)
+	{
+		popFullScreen("?mod=inacbg_nh&cmd=list_perkiraan_tarif_add&mbid=" + mbid + "&{SID}");
+
+		return false;
+	}
+
+	function do_printxls (type)
+	{
+		$link = "cetak.php?mod={VMOD}_nh&cmd=list_perkiraan_tarif";
+		$link += "&tgl1=" + frm.tgl1.value;
+		$link += "&tgl2=" + frm.tgl2.value;
+		$link += "&norm=" + frm.norm.value;
+		$link += "&nama=" + frm.nama.value;
+		$link += "&noreg=" + frm.noreg.value;
+		$link += "&is_inp=" + frm.is_inp.value;
+
+		if (type == 1)
+		{
+			$link += "&is_excel=yes";
+			window.location.replace($link);
+		}
+		else
+		{
+			$link += "&is_print=yes";
+			popFullScreen($link);
+		};
+	}
+</script>
+
+<div class="general-container">
+	<form name="frm" id="frm" method="GET" action="#" class="forms">
+		<input type="hidden" name="mod" value="{VMOD}">
+		<input type="hidden" name="cmd" value="list_perkiraan_tarif">
+		<header>{TITLE}</header>
+
+		<div class="padding-10 form-bg">
+			<fieldset class="fth">
+				<div>
+					<label class="float-fix">{PERIODE}</label>
+					<input class="float" style="width: 30%;" type='text' name="tgl1" id="tgl1" value="{VTGL1}" readonly="" />
+					<span class="float fas fa-calendar-alt append mr-10" onclick="return showCalendar('tgl1', 'dd-mm-y');"></span>
+					<span class="float" style="margin: 5px;">S/D</span>
+					<input class="float" style="width: 30%;" type='text' name="tgl2" id="tgl2" value="{VTGL2}" readonly="" />
+					<span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl2', 'dd-mm-y');"></span>
+				</div>
+			</fieldset>
+
+			<fieldset class="fth">
+				<div>
+					<label>{RM}</label>
+					<input type="text" name="norm" id="norm" value="{VRM}" />
+				</div>
+			</fieldset>
+
+			<fieldset class="fth">
+				<div>
+					<label>{NAMA}</label>
+					<input type="text" name="nama" id="nama" value="{VNAMA}" />
+				</div>
+			</fieldset>
+
+			<fieldset class="fth">
+				<div>
+					<label>{REG}</label>
+					<input type="text" name="noreg" id="noreg" value="{VREG}" />
+				</div>
+			</fieldset>
+
+			<fieldset class="fth" style="display: none;">
+				<div>
+					<label>{TYPE}</label>
+					{CBTYPE}
+				</div>
+			</fieldset>
+		</div>
+
+	  	<footer>
+	  		<div class="left">
+		  		<input class="btn btn-primary" type="submit" name="view" id="view" value="{VIEW}" />
+				<input class="btn btn-default" type="button" name="xls" id="xls" value="Export Excel" onclick="do_printxls(1);" />
+				<input class="btn btn-default" type="button" name="print" id="print" value="Print" onclick="do_printxls();" />
+	  		</div>
+
+		  	<input class="btn btn-default" type="button" name="add" id="add" value="{ADD}" onclick="viewData('');" {VDISP} />
+	  	</footer>
+	</form>
+
+	<table class="typ1 strp" width="100%">
+		<thead>
+			<tr>
+				<th width="3%" rowspan="2">No</th>
+				<th width="5%" rowspan="2">{RM}</th>
+				<th width="10%" rowspan="2">{NAMA}</th>
+				<th width="10%" rowspan="2">{PERIODE}</th>
+				<th width="8%" rowspan="2">{REG}</th>
+				<th width="10%" rowspan="2">{DOC}</th>
+				<th width="10%" rowspan="2">{DEPT}</th>
+				<th width="10%" rowspan="2">{DIAG}</th>
+				<th width="5%" rowspan="2">{KODE_G}</th>
+				<th width="10%" rowspan="2">{DESC_G}</th>
+				<th width="10%" rowspan="2">{CLASS}</th>
+				<th width="10%" rowspan="2">{TYPE}</th>
+				<th width="5%" colspan="2">{TAGIHAN}</th>
+				<th width="5%" rowspan="2" {VDISP}>&nbsp;</th>
+			</tr>
+			<tr>
+				<th>{BILL}</th>
+				<th>{INACBG}</th>
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr>
+				<td align="center">{VNO}</td>
+				<td align="center">{VRML}</td>
+				<td>{VNAMAL}</td>
+				<td align="center">{VPERIODE}</td>
+				<td align="center">{VREGL}</td>
+				<td>{VDOC}</td>
+				<td align="center">{VDEPT}</td>
+				<td>{VDIAG}</td>
+				<td>{VKODE_G}</td>
+				<td>{VDESC_G}</td>
+				<td>{VCLASS}</td>
+				<td align="center">{VTYPE}</td>
+				<td align="right">{VTAGBILL}</td>
+				<td align="right">{VINACBG}</td>
+				<td align="center" {VDISP}>
+					<input class="btn btn-default" type="button" name="edit" id="edit" value="{EDIT}" onclick="viewData('{VMBID}');" />
+				</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+	</table>
+</div>
+
+<!-- END: list_mst_grouping_incbgs.html -->

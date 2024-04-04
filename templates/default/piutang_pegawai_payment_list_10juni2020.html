@@ -1,0 +1,445 @@
+<!-- start piutang_pegawai_payment_list.html --> 
+<script type="text/JavaScript">
+var index=0;
+var act = new Array();
+
+
+function checkAction(NO,ID){
+	var element = document.getElementById("cek"+ID);
+	var data = document.getElementById("data");
+	var check = element.checked;
+	if (check){
+	 	//alert("Set Edit :"+NO);
+		setEdit(NO,ID);
+		//data.style.display="";
+		
+	}else{
+	    	//alert("Set Cancel :"+NO);
+		setCancel(NO,ID);
+		//if(!checkBlank(element))
+			//data.style.display="none";
+	}
+}
+
+function setEdit(NO,ID){
+	var tbl = document.getElementById("table");
+	var brs = tbl.rows[NO];
+  //subtotal
+  var subtotal_html = document.getElementById("xmytotal");
+  var subtotal = parseFloat(restoreMoneyValueFloat(subtotal_html));
+  //alert(subtotal);
+	//alert("Baris ke : "+brs);
+	var cel=brs.cells[6];
+	var data=cel.innerHTML;
+	cel.innerHTML = "<input type='text' value='"+data+"' id='text"+ID+"' onKeyUp='entryFormatMoneyFloat(this);do_settle(this,hidden"+ID+")' style='text-align:right'><input type='hidden' value='"+data+"' id='hidden"+ID+"'>";
+	
+    subtotal += parseFloat(restoreMoneyValueFloat(document.getElementById("text"+ID)));
+  	//window.alert(parseFloat(restoreMoneyValueFloat(document.getElementById("text"+ID))));
+	//alert(subtotal);
+	
+  //adjustment
+  //var adj = parseFloat(restoreMoneyValueFloat(document.getElementById("mydisc")));
+  //subtotal -= adj;
+
+  //update subtotal
+  subtotal_html.value = subtotal;
+  //document.getElementById("mytotal").value = subtotal;
+  entryFormatMoneyFloat(subtotal_html);
+
+
+  
+   	//alert("Data :"+data);
+	this.act.push(ID);
+	//alert("Data :"+ID);
+	this.act.sort();
+	this.index++;	
+	//document.getElementById("save").disabled=false;
+	document.getElementById("save1").disabled=false;						
+}
+
+function setCancel(NO,ID){
+  //subtotal
+  var subtotal_html = document.getElementById("xmytotal");
+  var subtotal = parseFloat(restoreMoneyValueFloat(subtotal_html));
+  //alert(subtotal);
+	var hidden = document.getElementById("orig"+ID);
+  subtotal -= parseFloat(restoreMoneyValueFloat(document.getElementById("text"+ID)));
+  //alert(subtotal);
+
+	var tbl = document.getElementById("table");
+	var row = tbl.rows[NO];
+	var cel = row.cells[6];
+	var data=cel.innerHTML;
+	cel.innerHTML=hidden.value;
+
+  //adjustment
+  //var adj = parseFloat(restoreMoneyValueFloat(document.getElementById("mydisc")));
+  //subtotal -= adj;
+
+  //update subtotal
+  subtotal_html.value = subtotal;
+  entryFormatMoneyFloat(subtotal_html);
+
+  if (subtotal<=0)
+  {
+    subtotal_html.value = 0;
+    //alert('yes : '+ subtotal);
+    document.getElementById("mydisc").value = 0;
+    document.getElementById("orig_disc").value = 0;
+    //alert('yes'+document.getElementById("mydisc").value);
+  }
+  
+	this.index--;
+	if(this.index==0){
+		//document.getElementById("save").disabled=true;
+		document.getElementById("save1").disabled=true;
+	}						
+
+}
+
+function do_adjust()
+{
+  var subtotal_html = document.getElementById("xmytotal");
+  var subtotal = parseFloat(restoreMoneyValueFloat(subtotal_html));
+  
+  var subtotal_disc_html = document.getElementById("mydisc");
+  var subtotal_disc = parseFloat(restoreMoneyValueFloat(subtotal_disc_html));
+  
+  var orig_disc_html = document.getElementById("orig_disc");
+  var orig_disc = parseFloat(restoreMoneyValueFloat(orig_disc_html));
+  
+  subtotal = subtotal + orig_disc - subtotal_disc;
+  //alert(subtotal);
+  
+  subtotal_html.value = subtotal;
+  entryFormatMoneyFloat(subtotal_html);
+
+  orig_disc_html.value = subtotal_disc;
+  entryFormatMoneyFloat(orig_disc_html);
+
+}
+
+function do_settle(obj,hobj)
+{
+  var subtotal_html = document.getElementById("xmytotal");
+  var subtotal = parseFloat(restoreMoneyValueFloat(subtotal_html));
+  //alert('1:'+subtotal);
+  var myval = parseFloat(restoreMoneyValueFloat(obj));
+  //alert('2:'+myval);
+  var oldval = parseFloat(restoreMoneyValueFloat(hobj));
+
+  //hitung
+  subtotal = subtotal - oldval + myval;
+  //samakan
+  hobj.value = obj.value;
+  //alert(subtotal);
+  
+  subtotal_html.value = subtotal;
+  entryFormatMoneyFloat(subtotal_html);
+}
+
+
+
+function saveAction(){
+	var str="";
+	var i=0,k=0;
+	var now=-1;
+    //cek, discount tdk boleh > pay
+  var tot_val = parseFloat(restoreMoneyValueFloat(document.getElementById("xmytotal")));
+  if ( tot_val+'' == 'NaN')
+  {
+    tot_val = -1;
+  }
+
+  var tot_disc = parseFloat(restoreMoneyValueFloat(document.getElementById("mydisc")));
+  if ( tot_disc+'' == 'NaN')
+  {
+    tot_disc = -1;
+  }
+  
+    if (tot_val < tot_disc)
+    {
+      alert('Discount cat not bigger then total settlement');
+      return false;
+    }
+
+    var id_akui = '{VID_AKUI}';
+
+    if(id_akui == 0)
+    {
+    	alert('Tidak Bisa Proses Settlement jika belum di akui');
+
+    	return false;
+    }
+
+	var name=confirm("Are you sure want to update this payment ")
+    	if (name==true)
+      	{					
+		//alert(this.act.length);
+		//alert(this.act[i]); 
+		/// mulai error
+		var ref=document.getElementById("reference");
+		var ac=document.getElementById("ac");
+		var coa_beban=document.getElementById("coa_beban");
+		var mytgl=document.getElementById("tgl").value;
+        var is_telah_potong_jasa_medis ='';
+        
+        if($("#is_telah_potong_jasa_medis").is(':checked'))
+        is_telah_potong_jasa_medis = 'yes';
+        
+		if(!checkBlank(ref) || !checkBlank(coa_beban) || !checkBlank(ac)) return false;										
+
+    
+		for(;i<this.act.length;i++){
+			var check=document.getElementById("cek"+this.act[i]).checked;
+			//alert("CHECK : "+check);
+			if(check && now!=this.act[i]){
+				var data=document.getElementById("text"+act[i]).value;
+
+				var coaid_tanggungan = document.getElementById('coaid_tanggungan'+act[i]).value;
+				//alert("Data save :"+data);
+				if(k==0)
+				{
+					str="value"+this.act[i]+"="+data;
+					str+="&coaid_tanggungan"+this.act[i]+"="+coaid_tanggungan;
+				}
+				else 
+				{
+					str+="&value"+this.act[i]+"="+data;
+					str+="&coaid_tanggungan"+this.act[i]+"="+coaid_tanggungan;
+				}
+				now=this.act[i];
+				k++;
+			}
+		}
+    str += '&mydisc=' + document.getElementById("mydisc").value;
+    str += '&mytotal=' + document.getElementById("xmytotal").value;
+    str+= '&'
+    str += '&tgl=' + mytgl;
+    str += '&is_telah_potong_jasa_medis=' + is_telah_potong_jasa_medis;
+		
+		// close error
+		//alert("STR :"+str);
+		location.assign("?mod=cc_process&cmd=piutang_pegawai_payment_list&act=edit&cc_type={CC_TYPE}&coa_beban="+coa_beban.value+"&ac={AC}&reference={REFERENCE}&description="+document.getElementById('description').value+"&btch={BTCH}&chsr={CHSR}&d={D}&m={M}&y={Y}&d2={D2}&m2={M2}&y2={Y2}&{SID}&"+str);
+	}else{
+			location.assign("?mod=cc_process&cmd=piutang_pegawai_payment_list&cc_type={CC_TYPE}&coa_beban="+coa_beban.value+"&ac={AC}&reference={REFERENCE}&description={DESCRIPTION}&btch={BTCH}&chsr={CHSR}&d={D}&m={M}&y={Y}&d2={D2}&m2={M2}&y2={Y2}&{SID}");
+	}
+}
+
+function cancelAction(){
+	location.assign("?mod=cc_process&cmd=piutang_pegawai_payment_list&cc_type={CC_TYPE}&coa_beban="+coa_beban.value+"&ac={AC}&reference={REFERENCE}&description={DESCRIPTION}&btch={BTCH}&chsr={CHSR}&d={D}&m={M}&y={Y}&d2={D2}&m2={M2}&y2={Y2}&{SID}");
+}
+
+function PrintInv (karyawan_id, tgl1, tgl2) {
+	var msg = 'Harap Pilih Doctor / Pegawai Terlebih Dahulu Untuk Print Invoice !!!';
+
+	if (karyawan_id == '') {
+		alert(msg);
+		return false;
+	}
+
+ 	var bpayid = [];
+	$('.cek_bpayid:checked').each(function() {
+		bpayid.push($(this).val());
+	});
+
+	if (bpayid == '') {
+		alert(msg);
+		return false;
+	}
+
+
+	$.post('?mod=cc_process_nomenu&cmd=update_pengakuan_settle&bpayid='+bpayid,{bpayids:bpayid},function(data){
+
+		//alert(data);
+		window.location.reload();
+
+	});
+
+
+
+	$link = 'cetak.php?mod=cc_process_nomenu&cmd=print_invoice_piutang_pegawai';
+	$link += '&pegawai_id='+karyawan_id;
+	$link += '&bpayid='+bpayid;
+	$link += '&{SID}';
+
+	popFullScreen($link);
+}
+
+function cancel_inv(karyawan_id)
+{
+	var msg = 'Harap Pilih Doctor / Pegawai Terlebih Dahulu Untuk Print Invoice !!!';
+
+	if (karyawan_id == '') {
+		alert(msg);
+		return false;
+	}
+
+	var bpayid = [];
+	$('.cek_bpayid:checked').each(function() {
+		bpayid.push($(this).val());
+	});
+
+	if (bpayid == '') {
+		alert(msg);
+		return false;
+	}
+
+	$.post('?mod=cc_process_nomenu&cmd=update_pengakuan_settle&bpayid='+bpayid+'&is_cancel=1',{bpayids:bpayid},function(data){
+
+		window.location.reload();
+
+	});
+}
+
+</script>
+
+<div class="general-container">
+
+	<form method="POST" action="?mod=cc_process&cmd=piutang_pegawai_payment_list&{SID}" name="frm" id="frm" class="forms" />
+		<header>{TITLE}</header>
+		<div class="padding-10 form-bg">
+			<fieldset class="trd">
+				<div>
+					<label class="float-fix">{Perioda_Tanggal}</label>
+					<span class="float fas fa-calendar-alt prepend"></span>
+					<select name="d" class="float" style="width: 7%;">
+						{DAYS}
+					</select>
+					<select name="m" class="float" style="width: 12%;">
+						{MONTHS}
+					</select>
+					<select name="y" class="float" style="width: 8%;">
+						{YEARS}
+					</select>
+					<span class="float fas fa-clock prepend" style="margin-left: 2px;"></span>
+					<select name="h" class="float" style="width: 7%;">
+						{HOURS}
+					</select>
+					<select name="mn" class="float" style="width: 7%;">
+						{MINUTE}
+					</select>
+					<span class="float fas fa-calendar-alt prepend" style="margin-left: 8px;"></span>	
+					<select name="d2" class="float" style="width: 7%;">
+						{DAYS2}	
+					</select>
+					<select name="m2" class="float" style="width: 12%;">
+						{MONTHS2}
+					</select>
+					<select name="y2" class="float" style="width: 8%;">
+						{YEARS2}
+					</select>
+					<span class="float fas fa-clock prepend" style="margin-left: 2px;"></span>
+					<select name="h2" class="float" style="width: 7%;">
+						{HOURS2}
+					</select>
+					<select name="mn2" class="float" style="width: 7%;">
+						{MINUTE2}
+					</select>
+				</div>
+				<div>
+					<label>{DOCTOR}</label>
+					{DOCTORLIST}
+				</div>
+			</fieldset>
+			<fieldset class="fth">
+				<div>
+					<label>Status Tagihan</label>
+					{COMBO_PENGAKUAN}
+				</div>
+			</fieldset>
+			<fieldset class="fth">
+				<div>
+					<label>{STAT_PAY}</label>
+					{CBSTAT_PAY}
+				</div>
+			</fieldset>
+		</div>	
+		<footer>
+			<input class="btn btn-primary" type="submit"  value="Cari" onClick="frm.dolist.value='yes';">
+		</footer>
+	</form>
+
+	<table width="100%" id="table" class="typ1 strp">
+		<thead align="center"> 
+			<tr>
+				<th align="center" valign="middle" width="2%">{Paid}</th>
+				<th align="center" valign="middle" width="15%">{Payment_Date}</th>
+				<th align="center" valign="middle" width="10%">{Receipt_No}</th>
+				<th align="center" valign="middle">{Nama_Pegawai}</th>
+				<th align="center" valign="middle" width="15%">{Card_Amount}</th>	
+				<th align="center" valign="middle" width="15%">{Amt_Paid}</th>
+				<th align="center" valign="middle" width="15%"> {Outstanding Amount}</th>	      	
+			</tr>	      	
+		</thead>
+		<tbody>  
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr> 
+			<td align="center">
+			<input type="checkbox" name="" id="cek{ID}" value="{ID}" class="cek_bpayid" onclick="checkAction({NO}, {ID})" {DISABLE} />
+			</td>
+			<td align="center">{VPAYMENT_DATE}</td>
+			<td align="right">{VRECEIPT_NO}&nbsp;</td>      
+			<td align="LEFT">{VNAMA}</td>
+			<td align="right">{VCARD_AMOUNT}</td>
+			<td align="right">{VAMT_PAID}</td>
+			<td align="right" >{VAMOUNT}</td>
+			<input type="hidden" name="orig{ID}" id="orig{ID}" value="{VAMOUNT}">            		
+			<input type="hidden" name="idi{NO}" id="idi{NO}" value="{ID}">           
+			<input type='hidden' name='coaid_tanggungan{ID}' id='coaid_tanggungan{ID}' value='{VCOAID_TANGGUNG}'/> 		
+			</tr>
+			<!-- END DYNAMIC BLOCK: row -->    
+
+			<tr > 
+			<td align="center" colspan="2">
+				<input type="button" name="print_invoice" id="print_invoice" style='display:{vdisp2}' value="SIMPAN PENGAKUAN DAN CETAK TAGIHAN" onclick="PrintInv('{KARYAWAN_ID}', '{VTGL1}', '{VTGL2}');" />
+				<input class="btn btn-primary" type='button' name='cancel_akui' id='cancel_akui' value='Cancel Pengakuan' onclick="cancel_inv('{KARYAWAN_ID}');" style='display:{vdisp1}'/>
+			</td>
+			<td align="center" colspan="3"><b>TOTAL PILIHAN</b></td>
+			<td align="right" ><b><input  type="hidden" name="mydisc" id="mydisc" value="0" onKeyUp="entryFormatMoneyFloat(this);do_adjust()" style="text-align: right;" /></b>
+			<input type="hidden" name="orig_disc" id="orig_disc" value="0">
+			</td>
+			<td align="right" ><b><input  type="text" readonly="readonly" name="xmytotal" id="xmytotal" value="0" style="text-align: right;" /></b>&nbsp;</td>
+			</tr>
+		</tbody>	  
+	</table>
+
+	<form id="data" class="forms">
+		<header>Data Input</header>
+		<div class="padding-10 form-bg">
+			<fieldset class="sxt">
+				<div>
+					<label>Tanggal</label>
+					<input class="float" style="width: 80%;" type="text" id="tgl" name="tgl"  value="{TGL}" readonly>
+					<span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl', 'dd-mm-y')"></span>
+				</div>
+			</fieldset>
+			<fieldset class="thd">
+				<div>
+					<label>{CC_Type_REAL}</label>
+					{VCC_TYPE_REAL}
+				</div>
+			</fieldset>
+			<fieldset class="fth">
+				<div>
+					<label>{Description}</label>
+					<input size="100" type="text" id="description" name="description"  value="{VDESCRIPTION}" />
+				</div>
+			</fieldset>
+			<fieldset class="fth">
+				<div>
+					<label>Sudah memotong Jasa Medis Dokter ?</label>
+					<span>
+						<input type="checkbox" name="is_telah_potong_jasa_medis" id="is_telah_potong_jasa_medis" value="yes" /><i>* Khusus untuk piutang dokter
+					</span>
+				</div>
+			</fieldset>
+		</div>
+		<footer>
+			<input class="btn btn-primary" type="button"  disabled id="save1" name="save1" value="{Proses}" onclick="javascript:saveAction()" />
+		</footer>
+	</form>
+
+</div>
+<!-- end piutang_pegawai_payment_list.html --> 
+

@@ -1,0 +1,64 @@
+<!-- start medical_depot_stock_detail.html -->
+<style>.tableBoxOuter{ height: 384px; }</style>
+<!-- BEGIN DYNAMIC BLOCK: html -->
+
+<div class="popwrap">     
+<!-- END DYNAMIC BLOCK: html -->
+
+        <div class="popheader" style="padding: 0; border: none;">
+            <form class="forms clear">
+            {TITLE}
+            </form>
+        </div>
+
+        <div class="popcontent">
+
+            <table id="mainTable" width="1024" class="typ1 strp">
+              <thead align="center"> 
+                    <th nowrap="">{TYPETRANS}</th>
+                    <th nowrap="">{EXPIRE}</th>
+                    <th>{AWAL}</th>
+                    <th>{IN}</th>
+                    <th>{OUT}</th>
+                    <th>{ADJ}</th>
+                    <th>{AKHIR}</th>
+              </thead>
+              <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+              <tr align="right"> 
+                <td align="left" title="{VTYPETRANS}">{VTYPETRANS}</td>
+                <td align="center">{VEXPIRE}</td>
+                <td>{VAWAL}</td>
+                <td>{VIN}</td>
+                <td>{VOUT}</td>
+                <td>{VADJ}</td>
+                <td>{VAKHIR}</td>
+              </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+            </tbody>
+            </table>
+
+        </div>
+
+        <div class="popfooter">
+            <form action="" method="GET" id="frm1" name="frm1">
+            <input type="hidden" name="mod" value="medical_depot_stock_detil_trans" />
+                <input type="hidden" name="cmd" value="stock_detail_trans" />
+                <input type="hidden" name="xls" value="" />
+                <input type="hidden" name="kode_brg" value="{KDBRG}" />
+                <input type="hidden" name="tgl1" id="tgl1" value="{tgl1}" /> 
+                <input type="hidden" name="tgl2"  value="{tgl2}" /> 
+                <input type="hidden" name="kode_gk"  value="{KODEGK}" />
+                <input type="hidden" name="kel_brg"  value="{KELBRG}" />
+                <input type="hidden" name="brg" value="{brg}"/>
+                <input type="hidden" name="nm_brg" value="{NMBRG}"/>
+                <input class="btn btn-default" type="button" value=" &nbsp; x l s &nbsp; " onclick="frm1.xls.value='yes';frm1.submit();"/> 
+                <input class="btn btn-default" type="button" onclick="window.close();" value="{TUTUP}" />
+            </form>
+        </div>
+
+ </div> 
+ <script>
+if(typeof tableScroll == 'function'){tableScroll('mainTable');}
+</script>
+<!-- end medical_depot_stock_detail.html -->

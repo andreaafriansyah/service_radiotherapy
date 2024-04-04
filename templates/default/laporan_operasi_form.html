@@ -1,0 +1,159 @@
+<!-- B:laporan_operasi_form.html -->
+
+<style type="text/css">
+	form table td {
+		border: 1px solid #eee;
+	}
+	form table td span.label {
+		background: #dfe8f6 none repeat scroll 0 0;
+    border: 1px solid #fff;
+    color: #15428b;
+		display: inline-block;
+		font-size: 1.1em;
+		font-weight:bold;
+		margin: -4px 2px -4px -4px;
+		padding: 7px;
+    text-shadow: 1px 1px 0 #ccc;
+		width: 120px;
+	}
+	form table td span.up {
+		margin-bottom: 5px;
+		padding-left:3;
+		padding-right:3;
+		width: 100%;
+	}
+	form table td span.ctr {
+		text-align: center;
+	}
+</style>
+
+<script type="text/javascript">
+	function change_tdk_ok(ootid) {
+		window.location.replace("?mod=dok_keperawatan_frame&cmd=form_operation_report&pid={PID}&regpid={REGPID}&ooid={OOID}&ootid="+ootid+"&viewonly=no&{SID}");
+	}
+	
+	function cek_cara(){
+		$('#btn_submit').css('display','');
+		$('#btn_edit').css('display','none');
+		var z = document.querySelectorAll('.disabled_frm');
+		
+		for(i=0;i<z.length;i++){
+			z[i].disabled=false;
+		}
+	}
+</script>
+
+<form action="?mod=dok_keperawatan&cmd=form_operation_report_act&regpid={REGPID}&pid={PID}&ooid={OOID}&{SID}" method="post" name="frm">
+	<input type="hidden" name="dkcoid" id="dkcoid" value="{DKCOID}">
+	<div class="tableInfo" style="margin:0;">
+		Laporan Operasi : 
+		{CB_TDK_OK}
+	</div>
+	<table width="100%">
+		<tr>
+			<td colspan="3">
+				<span class="label">Nama Pasien</span>: {VNAMA} <b>({VRM})</b>
+			</td>
+			<td colspan="3" rowspan="2">
+				<span class="label up">Ruangan</span><br>
+				{VROOM}
+			</td>
+		</tr>
+		<tr>
+			<td colspan="3">
+				<span class="label" class="label">Usia</span>: {VUSIA}
+			</td>
+		</tr>
+		<tr>
+			<td colspan="2">
+				<span class="label up ctr">Nama Ahli Bedah</span><br>
+				{VDOK_OP}
+			</td>
+			<td colspan="2">
+				<span class="label up ctr">Nama Asisten</span><br>
+				{VASIST_DOK_OP}
+			</td>
+			<td colspan="2" rowspan="2">
+				<span class="label up ctr">Nama Perawat</span><br>
+				{CB_PERAWAT}
+			</td>
+		</tr>
+		<tr>
+			<td colspan="2">
+				<span class="label up ctr">Nama Ahli Anestesi</span><br>
+				{VDOK_ANES}
+			</td>
+			<td colspan="2">
+				<span class="label up ctr">Jenis Anestesi</span><br>
+				{VJENIS_ANES}
+			</td>
+		</tr>
+		<tr>
+			<td colspan="6">
+				<span class="label up">Diagnosis Pre-Operatif</span><br>
+				{VDIAGNOSIS_AWAL}
+			</td>
+		</tr>
+		<tr>
+			<td colspan="6">
+				<span class="label up">Diagnosis Post-Operatif</span><br>
+				<textarea name="pasca_bedah" id="pasca_bedah" style="width: 1300px; height: 85px;" class="disabled_frm" {DISABLED}>{VDIAGNOSIS_AKHIR}</textarea>
+			</td>
+		</tr>
+		<tr>
+			<td colspan="5">
+				<span class="label up">Nama Tindakan Operatif</span><br>
+				{VNAMA_TDK_OP} : &nbsp;
+				<input type="text" name="det_tdk" id="det_tdk" size="85px" value="{VDET_TDK_OP}" class="disabled_frm" {DISABLED}>
+			</td>
+			<td>
+				<span class="label up">Tipe Penggunaan</span><br>
+				<span style="font-size:1.5em;font-weight:bold;margin-right:2px;">{VIS_ELEKTIF}</span>
+				Elektif <br>
+				<span style="font-size:1.5em;font-weight:bold;margin-right:2px;">{VIS_CITO}</span>
+				Cito <br>
+			</td>
+		</tr>
+		<tr>
+			<td colspan="5">
+				<span class="label up">Jaringan yang dieksisi/insisi</span><br>
+				<textarea name="jenis_jaringan" id="jenis_jaringan" style="width: 1020px; height: 60px;" class="disabled_frm" {DISABLED}>{VJENIS_JARINGAN}</textarea>
+			</td>
+			<td>
+				<span class="label up">Dikirim untuk pemeriksaan PA</span><br>
+				<input id="pa_kultur" type="radio" name="pa_kultur" {PA_KULTUR1} value="ya" class="disabled_frm" {DISABLED}>
+				Ya <br>
+				<input id="pa_kultur" type="radio" name="pa_kultur" {PA_KULTUR2} value="tidak" class="disabled_frm" {DISABLED}>
+				Tidak <br>
+			</td>
+		</tr>
+		<tr>
+			<td width="25%" align="center">
+				<span class="label up ctr">Tanggal Operasi</span><br>
+				{VTGL_OPERASI}
+			</td>
+			<td width="25%" align="center" colspan="2">
+				<span class="label up ctr">Jam Mulai Operasi</span><br>
+				{VJAM_OPERASI_MULAI}
+			</td>
+			<td width="25%" align="center" colspan="2">
+				<span class="label up ctr">Jam Selesai Operasi</span><br>
+				{VJAM_OPERASI_SELESAI}
+			</td>
+			<td width="25%" align="center">
+				<span class="label up ctr">Durasi Operasi</span><br>
+				{VDURASI_OPERASI}
+			</td>
+		</tr>
+		<tr>
+			<td colspan="6">
+				<span class="label up">Laporan Operasi (jika perlu dapat dilanjutkan di halaman sebaliknya)</span><br>
+				<textarea name="catatan_operasi" id="catatan_operasi" style="width: 1320px; height: 260px;" {DISABLED} class="disabled_frm">{VLAPORAN_OP}</textarea>
+			</td>
+		</tr>
+	</table>
+	<input type="submit" name="btn_submit" id="btn_submit" value="Simpan" style="{display_simpan}">
+	<input type="button" name="btn_edit" id="btn_edit" value="Edit" style="{display_edit}" onclick="cek_cara();">
+	<input type="button" name="btn_print" id="btn_print" value="Print" onclick="NewWindow('printnew.php?mod=dok_keperawatan_frame&cmd=form_operation_report&is_print=t&regpid={REGPID}&pid={PID}&ooid={OOID}&ootid={OOTID}&{SID}','print laporan operasi',800,600,'yes');return false;" style="{display_print}" />
+</form>
+<!-- E:laporan_operasi_form.html -->

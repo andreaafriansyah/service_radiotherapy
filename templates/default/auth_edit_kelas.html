@@ -1,0 +1,37 @@
+<!-- start auth_edit_kelas -->
+<script language="JavaScript">
+function go_enter(frm)
+{
+  //window.alert('test...aaaaaa');
+  //frm.submit();
+}
+
+function disable_form(frm)
+{
+    frm.doAuth.disabled=true;
+    alert('{ANDA_TIDAK_BISA_EDIT_PENJAMIN} \n {TAGIHAN_SUDAH_DIKONFIRMASI_OLEH_BAGIAN_KEUANGAN} \n {SILAHKAN_HUBUNGI_BAGIAN_KEUANGAN} !');
+}
+</script>
+<body {DISABLE}>
+<div class="popwrap" style="padding: 20px;">
+    <form name="frm" id="frm" action="?mod=act_auth_edit_kelas&regpid={REGPID}" method="post" enctype="multipart/form-data" class="forms">
+        <div class="popcontent">
+            <header>{TITLE}</header>
+            <div class="padding-10 form-bg">
+                <fieldset>
+                    <div>
+                        <label>{PASSWD}</label>
+                        <input type="password"  name="pass" id="pass" onKeyPress="if(event.keyCode == 13){go_enter(this.form);}">
+                    </div>
+                </fieldset>
+                <font color="#FF0000">{ALERTMSG}</font>
+            </div>
+        </div>
+        <div class="popfooter">
+            <div class="left"><input class="btn btn-primary" type="button"  name="doclose" value="Cancel" onClick="window.close();return false;"></div>
+            <input class="btn btn-primary" name="doAuth" type="submit"  id="doAuth" value="OK" onClick="go_enter(this.form);">
+        </div>
+    </form>
+</div>
+</body>
+<!-- end form_auth_edit_kelas -->

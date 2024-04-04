@@ -1,0 +1,95 @@
+
+<!-- start budget_cost_center.html -->
+<div class="general-container">
+<!-- BEGIN DYNAMIC BLOCK: search -->
+
+    <form  action="" method="get" id="frm" name="frm" class="forms">
+        <header>{TITLES}</header>
+        <input type="hidden" name="mod" value="report_company_bill" />
+        <input type="hidden" name="cmd" value="budget_cost_center" />
+        <div class="padding-10 form-bg">
+            <fieldset class="sxt">
+                <div>
+                    <label class="float-fix">{tgl_awal}</label>
+                    <input class="float" style="width: 78%" type="text" name="tgl1" id="tgl1" maxlength="10" value="{vtgl1}" readonly="readonly" /> 
+                    <span class="float fas fa-calendar-alt append" onClick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label class="float-fix">{tgl_akhir}</label>
+                    <input class="float" style="width: 78%" type='text' name="tgl2" id="tgl2" maxlength="10" value="{vtgl2}" readonly="readonly" /> 
+                    <span class="float fas fa-calendar-alt append" onClick="return showCalendar('tgl2', 'dd-mm-y')"></span>
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>Cost Center</label>
+                    <input type="text" name="costcenter" value="{VCOSTCENTER}" />
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>COA Code</label>
+                    <input type="text" name="coacode" value="{VCOACODE}" />
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>COA Name</label>
+                    <input type="text" name="coaname" value="{VCOANAME}" />
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>YEARS</label>
+                    <input type="text" name="year" value="{VYEAR}" />
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <div class="left"><input class="btn btn-default" type="button" name="addnew" value="Add New Budget" onclick="location.replace('?mod=report_company_bill&cmd=add_budget_cost_center&__submenu=2&TMV3=7b9354457933f7507e382110f790ee17')" /></div>
+            <input type='submit' value=" Search " onClick="frm.xls.value='';" class="btn btn-primary"/>
+        </footer>
+    </form>
+
+    <!-- END DYNAMIC BLOCK: search -->
+    <table width="100%" class="typ1 strp">
+    <thead>
+    <tr> 
+    <th class="label" width="7%" align="center"> No </th>
+    <th class="label" width="11%" align="center"> Tanggal Pembuatan </th>
+    <th class="label" width="12%" align="center"> Cost Center </th>
+    <th class="label" width="12%" align="center"> Years </th>
+    <th class="label" width="9%" align="center"> Month </th>
+    <th class="label" width="27%" align="center"> COA </th>
+    <th width="10%" align="center" class="label"> Budget </th>
+
+    <th class="label" width="12%" align="center"> Action</th>
+    </tr>
+    </thead>
+    <tbody>
+
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr {VCLASS}>
+    <!--<td>{no}</td> -->
+    <td align="center">{VNO}</td>
+    <td align="center">{VTANGGAL}</td>
+    <td align="center">{VCOSTCENTER}</td>
+    <td align="center">{VYEARS}</td>
+    <td align="center">{VMONTH}</td>
+    <td>{VCOA} </td>
+    <td align="right">{VBUDGET}</td>
+
+    <td align="center"><a href="?mod=report_company_bill&cmd=add_budget_cost_center&__submenu=2&bccid={BCCID}&dccid={DCCID}&coaid={COAID}&year={VYEARS}&mymonth={VMONTH}&mybudget={VBUDGET}"><img border="0" title="EDIT" src="images/edit_modify.gif"></a></td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+
+    </tbody>
+    <tfoot>
+    <tr><td colspan="8" class="paging">{PREVNEXT}</td></tr>
+    </tfoot>
+    </table>
+
+</div>
+<!-- end budget_cost_center.html -->

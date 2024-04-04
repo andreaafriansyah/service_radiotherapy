@@ -1,0 +1,234 @@
+<!-- start operasi_tarif.html --> 
+
+<script language="javascript">
+
+function cek_angka(e,id){
+    var ank=e.charCode? e.charCode : e.keyCode;
+    
+    if (ank!=8){
+        if (ank<46||ank==47||ank>57){
+            return false;
+        }
+    }
+}
+
+function recal(inid,vhcid)
+{	
+	if(document.getElementById('dr'+inid+vhcid).value =='')
+		valdr = 0;
+	else
+		valdr = parseFloat(document.getElementById('dr'+inid+vhcid).value);
+	
+	if(document.getElementById('rs'+inid+vhcid).value =='')
+		valrs = 0;
+	else
+		valrs = parseFloat(document.getElementById('rs'+inid+vhcid).value);
+		
+	if(inid == 'op')
+	{
+		var valjp 		= document.getElementById('jp'+inid+vhcid).value;
+		var valbahp 	= document.getElementById('bahp'+inid+vhcid).value;
+		var valother 	= document.getElementById('other'+inid+vhcid).value;
+		
+		if(valjp=='') 		valjp = 0;
+		if(valbahp=='') 	valbahp = 0;
+		if(valother=='') 	valother = 0;
+		
+		valrs = valrs + parseFloat(valjp) + parseFloat(valbahp) + parseFloat(valother);
+	}
+
+    if(inid == 'anas')
+    {
+        var valjp       = document.getElementById('jp'+inid+vhcid).value;
+        
+        if(valjp=='')       valjp = 0;
+        
+        valrs = valrs + parseFloat(valjp);
+    }
+	
+	document.getElementById('tot'+inid+vhcid).value = Math.round((valdr + valrs) * 100) / 100; // rounding 2 desimal
+}
+
+</script>
+
+<div class="general-container">
+    
+<form action="?mod=operasi_jenis&cmd=operasi_tarif_act&otdkid={OTDKID}" name="addform" method="post" ENCTYPE="multipart/form-data" onSubmit="return chkform_addform(this)" class="forms">
+<header>{TITLE}</header>
+	
+	<table width="100%" class="typ1 strp">
+	<tr>
+    	<td class="label" width="120">{Periode}</td>
+        <td colspan="3">{CMBPERIODE}</td>
+	</tr> 
+    <tr>
+        <td class="label" width="19%">{JENIS_OPERASI}</td>
+       	<td><strong>{VJENIS_OPERASI}</strong></td>
+        <td class="label" width="19%">{TIPE_TARIF}</td>
+        <td><strong>{VTIPE_TARIF}</strong></td>
+    </tr>
+    <tr>
+        <td class="label">{NAMA_TINDAKAN}</td>
+       	<td><strong>{VNAMA_TINDAKAN}</strong></td>
+	      <td class="label">{FIRM_GROUP}</td>
+	      <td><strong>{VFIRM_GROUP}</strong></td>
+    </tr>
+    </table>
+    <header>{DOKTER}</header>
+    <table width="100%" class="typ1 strp">
+        <thead>
+    	<tr>
+    	  <th rowspan="2">{Nama Kelas}</th>
+    	  <th colspan="6">{DR OPERATOR}</th>
+    	  <th colspan="3">{DR ASS OPERATOR}</th>
+    	  <th colspan="4">{DR ANASTESI}</th>
+    	  <th colspan="3">{DR ASS ANASTESI}</th>
+   	  </tr>
+    	<tr>
+        	<th>{COSTDR}</th>
+        	<th>{SALESRS}</th>
+        	<th>JP</th>
+        	<th>BAHP</th>
+        	<th>OTHER</th>
+        	<th class="bg-color-greenLight">{TOTAL}</th>
+        	<th>{COSTDR}</th>
+        	<th>{SALESRS}</th>
+        	<th class="bg-color-greenLight">{TOTAL}</th>
+        	<th>{COSTDR}</th>
+        	<th>{SALESRS}</th>
+            <th>JP</th>
+        	<th class="bg-color-greenLight">{TOTAL}</th>
+        	<th>{COSTDR}</th>
+        	<th>{SALESRS}</th>
+        	<th class="bg-color-greenLight">{TOTAL}</th>
+     	</tr>
+        </thead>
+  <!-- BEGIN DYNAMIC BLOCK: rowdr -->
+    	<tr>
+        	<td class="label">{VKELAS}</td>
+            
+        	<td><input size="7" name="drop[{HCID}]" id="drop{HCID}" type="text" value="{VDROP}" onchange="recal('op',{HCID})" onkeypress="return cek_angka(event);" /></td>
+        	<td><input size="7" name="rsop[{HCID}]" id="rsop{HCID}" type="text" value="{VRSOP}" onchange="recal('op',{HCID})" onkeypress="return cek_angka(event);" /></td>
+        	<td><input size="7" name="jpop[{HCID}]" id="jpop{HCID}" type="text" value="{VJPOP}" onchange="recal('op',{HCID})" onkeypress="return cek_angka(event);" /></td>
+        	<td><input size="7" name="bahpop[{HCID}]" id="bahpop{HCID}" type="text" value="{VBAHPOP}" onchange="recal('op',{HCID})" onkeypress="return cek_angka(event);" /></td>
+        	<td><input size="7" name="otherop[{HCID}]" id="otherop{HCID}" type="text" value="{VOTHEROP}" onchange="recal('op',{HCID})" onkeypress="return cek_angka(event);" /></td>
+        	<td class="bg-color-greenLight"><input size="7" readonly="readonly" name="totop[{HCID}]" id="totop{HCID}" type="text" value="{VTOTOP}" /></td>
+            
+        	<td><input size="7" name="drasop[{HCID}]" id="drasop{HCID}" type="text" value="{VDRASOP}" onchange="recal('asop',{HCID})" onkeypress="return cek_angka(event);" /></td>
+        	<td><input size="7" name="rsasop[{HCID}]" id="rsasop{HCID}" type="text" value="{VRSASOP}" onchange="recal('asop',{HCID})" onkeypress="return cek_angka(event);" /></td>
+        	<td class="bg-color-greenLight"><input size="7" readonly="readonly" name="totasop[{HCID}]" id="totasop{HCID}" type="text" value="{VTOTASOP}" /></td>
+            
+        	<td><input size="7" name="dranas[{HCID}]" id="dranas{HCID}" type="text" value="{VDRANAS}" onchange="recal('anas',{HCID})" onkeypress="return cek_angka(event);" /></td>
+        	<td><input size="7" name="rsanas[{HCID}]" id="rsanas{HCID}" type="text" value="{VRSANAS}" onchange="recal('anas',{HCID})" onkeypress="return cek_angka(event);" /></td>
+            <td><input size="7" name="jpanas[{HCID}]" id="jpanas{HCID}" type="text" value="{VJPANAS}" onchange="recal('anas',{HCID})" onkeypress="return cek_angka(event);" /></td>
+        	<td  class="bg-color-greenLight"><input size="7" readonly="readonly" name="totanas[{HCID}]" id="totanas{HCID}" type="text" value="{VTOTANAS}" /></td>
+            
+        	<td><input size="7" name="drasanas[{HCID}]" id="drasanas{HCID}" type="text" value="{VDRASANAS}" onchange="recal('asanas',{HCID})" onkeypress="return cek_angka(event);" /></td>
+        	<td><input size="7" name="rsasanas[{HCID}]" id="rsasanas{HCID}" type="text" value="{VRSASANAS}" onchange="recal('asanas',{HCID})" onkeypress="return cek_angka(event);" /></td>
+        	<td class="bg-color-greenLight"><input size="7" readonly="readonly" name="totasanas[{HCID}]" id="totasanas{HCID}" type="text" value="{VTOTASANAS}" /></td>
+            
+     	</tr>
+  <!-- END DYNAMIC BLOCK: rowdr -->
+  
+    </table>
+    <header>{DR RESUSITASI} & {RUANG OPERASI} & {PEMAKAIAN ALAT}</header>
+    <table class="typ1 strp">
+        <thead>
+    	<tr>
+    	  <th rowspan="2" width="200">{Nama Kelas}</th>
+    	  <th colspan="3">{DR RESUSITASI}</th>
+    	  <th colspan="3">{PEMAKAIAN ALAT}</th>
+    	  <th colspan="2">{RUANG OPERASI}</th>
+	  </tr>
+    	<tr>
+        	<th>{COSTDR}</th>
+        	<th>{SALESRS}</th>
+        	<th class="bg-color-greenLight">{TOTAL}</th>
+        	<th>{COSTDR}</th>
+        	<th>{SALESRS}</th>
+        	<th class="bg-color-greenLight">{TOTAL}</th>
+        	<th>KAMAR</th>
+        	<th>KSO</th>
+  		</tr>
+        </thead>
+  <!-- BEGIN DYNAMIC BLOCK: rowruang -->
+    	<tr>
+        	<td class="label">{VKELAS}</td>
+        	<td><input size="7" name="drres[{HCID}]" id="drres{HCID}" type="text" value="{VDRRES}" onchange="recal('res',{HCID})" onkeypress="return cek_angka(event);" /></td>
+        	<td><input size="7" name="rsres[{HCID}]" id="rsres{HCID}" type="text" value="{VRSRES}" onchange="recal('res',{HCID})" onkeypress="return cek_angka(event);" /></td>
+        	<td  class="bg-color-greenLight"><input size="7" readonly="readonly" name="totres[{HCID}]" id="totres{HCID}" type="text" value="{VTOTRES}" /></td>            
+        	<td><input size="7" name="dralat[{HCID}]" id="dralat{HCID}" type="text" value="{VDRALAT}" onchange="recal('alat',{HCID})" onkeypress="return cek_angka(event);" /></td>
+        	<td><input size="7" name="rsalat[{HCID}]" id="rsalat{HCID}" type="text" value="{VRSALAT}" onchange="recal('alat',{HCID})" onkeypress="return cek_angka(event);" /></td>
+        	<td  class="bg-color-greenLight"><input size="7" readonly="readonly" name="totalat[{HCID}]" id="totalat{HCID}" type="text" value="{VTOTALAT}" /></td>
+        	<td ><input size="7" name="totrop[{HCID}]" id="totrop{HCID}" type="text" value="{VTOTROP}" onkeypress="return cek_angka(event);" /></td>
+		    <td ><input size="7" name="totkso[{HCID}]" id="totkso{HCID}" type="text" value="{VTOTKSO}" onkeypress="return cek_angka(event);" /></td>
+  		</tr>
+  <!-- END DYNAMIC BLOCK: rowruang -->
+  
+  </table>
+
+    <header>{DOKTER TAMBAHAN}</header>
+    <table width="100%" class="typ1 strp">
+        <thead>
+    	<tr>
+    	  <th rowspan="2">{Nama Kelas}</th>
+    	  <th colspan="3">{VNM_DR1_TAGIH}</th>
+    	  <th colspan="3">{VNM_DR2_TAGIH}</th>
+    	  <th colspan="3">{VNM_DR3_TAGIH}</th>
+    	  <th colspan="3" hidden>{VNM_DR4_TAGIH}</th>
+    	  <th colspan="3" hidden>{VNM_DR5_TAGIH}</th>
+   	  </tr>
+    	<tr>
+        	<th>{COSTDR}</th>
+        	<th>{SALESRS}</th>
+        	<th class="bg-color-greenLight">{TOTAL}</th>
+        	<th>{COSTDR}</th>
+        	<th>{SALESRS}</th>
+        	<th class="bg-color-greenLight">{TOTAL}</th>
+        	<th>{COSTDR}</th>
+        	<th>{SALESRS}</th>
+        	<th class="bg-color-greenLight">{TOTAL}</th>
+        	<th hidden>{COSTDR}</th>
+        	<th hidden>{SALESRS}</th>
+        	<th hidden class="bg-color-greenLight">{TOTAL}</th>
+        	<th hidden>{COSTDR}</th>
+        	<th hidden>{SALESRS}</th>
+        	<th hidden class="bg-color-greenLight">{TOTAL}</th>
+  		</tr>
+        </thead>
+  <!-- BEGIN DYNAMIC BLOCK: rowdrtambah -->
+    	<tr>
+        	<td class="label">{VKELAS}</td>
+        	<td><input size="7" name="dr1[{HCID}]" id="dr1{HCID}" type="text" value="{VDR1}" onchange="recal('1',{HCID})" onkeypress="return cek_angka(event);" /></td>
+        	<td><input size="7" name="rs1[{HCID}]" id="rs1{HCID}" type="text" value="{VRS1}" onchange="recal('1',{HCID})" onkeypress="return cek_angka(event);" /></td>
+        	<td class="bg-color-greenLight"><input size="7" readonly="readonly" name="tot1[{HCID}]" id="tot1{HCID}" type="text" value="{VTOT1}" /></td>
+            
+        	<td><input size="7" name="dr2[{HCID}]" id="dr2{HCID}" type="text" value="{VDR2}" onchange="recal('2',{HCID})" onkeypress="return cek_angka(event);" /></td>
+        	<td><input size="7" name="rs2[{HCID}]" id="rs2{HCID}" type="text" value="{VRS2}" onchange="recal('2',{HCID})" onkeypress="return cek_angka(event);" /></td>
+        	<td class="bg-color-greenLight"><input size="7" readonly="readonly" name="tot2[{HCID}]" id="tot2{HCID}" type="text" value="{VTOT2}" /></td>
+            
+        	<td><input size="7" name="dr3[{HCID}]" id="dr3{HCID}" type="text" value="{VDR3}" onchange="recal('3',{HCID})" onkeypress="return cek_angka(event);" /></td>
+        	<td><input size="7" name="rs3[{HCID}]" id="rs3{HCID}" type="text" value="{VRS3}" onchange="recal('3',{HCID})" onkeypress="return cek_angka(event);" /></td>
+        	<td class="bg-color-greenLight"><input size="7" readonly="readonly" name="tot3[{HCID}]" id="tot3{HCID}" type="text" value="{VTOT3}" /></td>
+            
+        	<td hidden><input size="7" name="dr4[{HCID}]" id="dr4{HCID}" type="text" value="{VDR4}" onchange="recal('4',{HCID})" onkeypress="return cek_angka(event);" /></td>
+        	<td hidden><input size="7" name="rs4[{HCID}]" id="rs4{HCID}" type="text" value="{VRS4}" onchange="recal('4',{HCID})" onkeypress="return cek_angka(event);" /></td>
+        	<td hidden class="bg-color-greenLight"><input size="7" readonly="readonly" name="tot4[{HCID}]" id="tot4{HCID}" type="text" value="{VTOT4}" /></td>
+            
+        	<td hidden><input size="7" name="dr5[{HCID}]" id="dr5{HCID}" type="text" value="{VDR5}" onchange="recal('5',{HCID})" onkeypress="return cek_angka(event);" /></td>
+        	<td hidden><input size="7" name="rs5[{HCID}]" id="rs5{HCID}" type="text" value="{VRS5}" onchange="recal('5',{HCID})" onkeypress="return cek_angka(event);" /></td>
+        	<td hidden class="bg-color-greenLight"><input size="7" readonly="readonly" name="tot5[{HCID}]" id="tot5{HCID}" type="text" value="{VTOT5}" /></td>
+  		</tr>
+  <!-- END DYNAMIC BLOCK: rowdrtambah -->
+  
+    </table>
+    <footer>
+  	<input name="kirim" type="submit" id="kirim"  value="{SUBMIT}" style="display:{from_crm}" class="btn btn-primary" >
+  	<input name="batal" type="button" id="batal" value="{CANCEL}"  onClick="window.location.replace('?mod=operasi_jenis&cmd=operasi_list_tindakan');" style="display:{from_crm}" class="btn btn-default" >
+    {TUTUP}
+    </footer>
+</form>
+
+</div>
+<!-- end operasi_tarif.html -->
+

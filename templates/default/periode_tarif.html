@@ -1,0 +1,38 @@
+<!-- start periode_tarif.html -->
+<div class="general-container">
+
+    <table width="100%" class="typ1 strp">
+        <div class="header">
+            <div style="float: right;">
+                <span class="fas fa-plus-circle" name="add_new" onClick="NewWindow('?mod=periode_tarif_popup&cmd=periode_tarif_add&{SID}','periode_tarif','500','224','yes');return false;"></span>
+            </div>
+            {TITLE}
+        </div>
+        <thead>
+        <tr>
+            <th width="10">No</th>
+            <th>{Periode_start}</th>
+            <th>{Periode_Name}</th>
+            <th width="5%">Status</th>
+            <th width="1%"></th>
+        </tr>
+        </thead>  
+        <tbody>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <tr style="background-color: {BGCOLOR}">
+            <td>{VNO}</td>
+            <td>{VPeriode_start}</td>
+            <td>{VPeriode_Name}</td>
+            <td align="center">{VSTAT}</td>
+            <td>
+                <i class="fas fa-edit" name="add_new" onClick="NewWindow('?mod=periode_tarif_popup&cmd=periode_tarif_add&periode_id={VPeriode_id}&{SID}','periode_tarif','500','224','yes');return false;"></i>
+            </td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: row --> 
+        </tbody>      
+    </table>
+
+    
+
+</div>
+<!-- END periode_tarif.html -->

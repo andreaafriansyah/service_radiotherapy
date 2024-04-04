@@ -1,0 +1,523 @@
+<!-- start api_tes.html -->
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="utf-8" />
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+
+        <title>Rumah Sakit Edelweiss</title>
+        <!-- start jquery -->
+        <script src="assets/js/jquery-3.3.1.min.js"></script>
+        <!-- end jquery -->
+
+        <!-- start bootstrap -->
+        <link rel="stylesheet" href="assets/bootstrap/css/bootstrap.min.css">
+        <script src="assets/bootstrap/js/bootstrap.min.js"></script>
+        <!-- end bootstrap -->
+
+        <!-- start moment -->
+        <script src="assets/js/moment-with-locales.js"></script>
+        <!-- end moment -->
+
+        <style>
+            body {
+                background: #b3c6ff;
+                overflow-x: hidden;
+            }
+
+            #header {
+                background: #002699;
+                padding: 10px;
+            }
+
+            #header #judul {
+                color: #FFF;
+            }
+
+            #content {
+                margin-top: 10px;
+                padding: 10px;
+            }
+
+            #modal-message #modal-title {
+                text-transform: uppercase;
+            }
+
+            button:disabled {
+                opacity: 0.7;
+            }
+            .no-border {
+                border: none;
+            }
+            input.red {
+                border: 1px solid red;
+            }
+            span.red {
+                color: red;
+                background: none;
+            }
+            input[type="submit"].disabled {
+                opacity: 0.7;
+                cursor: not-allowed;
+            }
+            
+            .btn {
+                margin: 2px;
+            }
+        </style>
+    </head>
+    <body>
+        <div class="modal fade" id="modal-message" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+            <div class="modal-dialog" role="document">
+                <div class="modal-content">
+                <div class="modal-header">
+                    <h5 id="modal-title"></h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-danger" data-dismiss="modal">Close</button>
+                </div>
+                </div>
+            </div>
+        </div>
+        <!-- BEGIN DYNAMIC BLOCK: middb -->
+        <!-- END DYNAMIC BLOCK: middb -->
+        <div id="header">
+            <div class="row">
+                <div class="col-md-12">
+                    <h1 id="judul" class="text-center">API (WEBSERVICE)</h1>
+                </div>
+            </div>
+        </div>
+        <div id="content">
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="row">
+                        <div class="col-md-12">
+<!--                            <div class="panel panel-default">
+                                <div class="panel-body">
+                                    Basic panel example
+                                </div> 
+                            </div>-->
+                            <!-- <button id="button_xml" class="btn btn-warning set_type" value="xml">SET XML FORMAT</button>  -->
+                            <button id="button_json" class="btn btn-warning set_type" value="json" disabled>SET JSON FORMAT</button>
+                        </div>
+                    </div>
+                    <br>
+                    <div id="wrapper_api">
+                        <button id="close" class="btn btn-danger" value="close">CLEAR</button><br><br>
+                        <label>API RUMAH SAKIT EDELWEISS</label><br>
+                        <!-- <button id="get_pasien_transaction" class="btn btn-success" value="get_pasien_transaction">GET PATIENT TRANSACTION</button> -->
+                        <!-- <button id="payment_done" class="btn btn-success" value="payment_done">PAYMENT DONE</button> -->
+                        <button id="get_schedule_doctor" class="btn btn-success" value="get_schedule_doctor">GET SCHEDULE DOCTOR</button>
+                        <!-- <button id="get_payment_provider" class="btn btn-success" value="get_payment_provider">GET DATA DEBITUR</button> -->
+			<!-- <button id="get_order_blood_bank" class="btn btn-success" value="get_order_blood_bank">GET ORDER BANK DARAH</button> -->
+                        <button id="get_list_doctor" class="btn btn-success" value="get_list_doctor">GET LIST DOKTER</button>
+			<button id="get_perusahaan" class="btn btn-success" value="get_perusahaan">GET LIST PERUSAHAAN</button> 
+            <button id="get_department" class="btn btn-success" value="get_department">GET LIST DEPARTMENT</button> 
+            <!-- <button id="get_class" class="btn btn-success" value="get_class">GET LIST KELAS</button>  -->
+            <!-- <button id="get_room" class="btn btn-success" value="get_room">GET LIST RUANG</button>  -->
+            <!-- <button id="get_tindakan_bankdarah" class="btn btn-success" value="get_tindakan_bankdarah">GET TINDAKAN BANK DARAH</button>  -->
+                        <!--<button id="get_asuransi" class="btn btn-secondary" value="get_asuransi">GET DATA ASURANSI UTAMA</button>
+                        <button id="check_jam_schedule_doctor" class="btn btn-secondary" value="check_jam_schedule_doctor">CHECK LEWAT JADWAL DOCTOR</button>
+                        <button id="check_slot_schedule_doctor" class="btn btn-secondary" value="check_slot_schedule_doctor">CHECK SLOT JADWAL DOCTOR</button>
+                        <button id="confirm_reservation" class="btn btn-secondary" value="confirm_reservation">KONFIRMASI RESERVASI</button>
+                        <button id="act_confirm_reservation" class="btn btn-secondary" value="act_confirm_reservation">ACT KONFIRMASI RESERVASI</button>
+                        <button id="print_confirm_reservation" class="btn btn-secondary" value="print_confirm_reservation">PRINT KONFIRMASI RESERVASI</button><br><br>
+                        <label>API Pendaftaran Online</label><br>
+                        <button id="get_penjamin" class="btn btn-secondary" value="get_penjamin">GET PENJAMIN</button>
+                        <button id="get_country" class="btn btn-secondary" value="get_country">GET NEGARA</button>
+                        <button id="get_province" class="btn btn-secondary" value="get_province">GET PROVINSI</button>
+                        <button id="get_city" class="btn btn-secondary" value="get_city">GET KOTA/KABUPATEN</button>
+                        <button id="get_kecamatan" class="btn btn-secondary" value="get_kecamatan">GET KECAMATAN</button>
+                        <button id="get_kelurahan" class="btn btn-secondary" value="get_kelurahan">GET KELURAHAN</button>
+                        <button id="get_suku_bangsa" class="btn btn-secondary" value="get_suku_bangsa">GET SUKU BANGSA</button>
+                        <button id="get_pekerjaan" class="btn btn-secondary" value="get_pekerjaan">GET PEkERJAAN</button>
+                        <button id="get_pendidikan" class="btn btn-secondary" value="get_pendidikan">GET PENDIDIKAN</button>
+                        <button id="get_schedule_doctor_v2" class="btn btn-secondary" value="get_schedule_doctor_v2">GET SCHEDULE DOCTOR (V2)</button>
+                        <button id="act_pendaftaran" class="btn btn-secondary" value="act_pendaftaran">PENDAFTARAN ONLINE</button>
+                        <button id="act_pendaftaran_v2" class="btn btn-secondary" value="act_pendaftaran_v2">PENDAFTARAN ONLINE (V2)</button>
+                        <button id="check_slot_schedule_doctor_v2" class="btn btn-secondary" value="check_slot_schedule_doctor_v2">CHECK SLOT JADWAL DOCTOR (V2)</button>
+                        <button id="check_patient_bpjs_registration_v2" class="btn btn-secondary" value="check_patient_bpjs_registration_v2">CHECK PATIENT BPJS REGISTRATION (V2)</button>
+                        <br>
+                        <label>API Pasien</label><br>
+                        <button id="get_history_patient" class="btn btn-secondary" value="get_history_patient">GET HISTORY PATIENT</button>-->
+                    </div>
+                    <div id="history_patient_wrapper_form" class="field_wrapper" hidden>
+                            <fieldset>
+                                <form id="form_history_patient">
+                                    <label>No RM</label> : <input type="text" name="no_rm"> <span class="message">*</span>
+                                    <input class="btn btn-success" type="submit" value="SUBMIT"> 
+                                </form>
+                            </fieldset>
+                        </div>
+                    <div id="patient_wrapper_form" class="field_wrapper" hidden>
+                        <fieldset>
+                            <form id="form_pasien_transaction">
+                                <label>No RM</label> : <input type="text" class="form-control" name="no_rm"><br>
+                                <input class="btn btn-success" type="submit" value="SUBMIT"> 
+                            </form>
+                        </fieldset>
+                    </div>
+                     <div id="patient_wrapper_form" class="field_wrapper" hidden>
+                        <fieldset>
+                            <form id="form_paymnet_done">
+                                <label>No RM</label> : <input type="text" class="form-control" name="no_rm"><br>
+                                <input class="btn btn-success" type="submit" value="SUBMIT"> 
+                            </form>
+                        </fieldset>
+                    </div>
+                    <div id="bill_patient_wrapper_form" class="field_wrapper" hidden>
+                        <fieldset>
+                            <form id="form_bill_patient">
+                                <label>No Kwitansi</label> : <input type="text" name="no_rm"> <span class="message">*</span>
+                                <input class="btn btn-success" type="submit" value="SUBMIT"> 
+                            </form>
+                        </fieldset>
+                    </div>
+                    <div id="debitur_wrapper_form" class="field_wrapper" hidden>
+                        <fieldset>
+                            <form id="form_debitur">
+                                <label>Provider ID</label> : <input type="text" name="debitur">
+                                <input class="btn btn-success" type="submit" value="SUBMIT">
+                            </form>
+                        </fieldset>
+                    </div>
+                    <div id="get_list_doctor_wrapper_form" class="field_wrapper" hidden>
+                        <fieldset>
+                            <form id="form_get_list_doctor">
+                                <label>Doctor ID</label> : <input type="text" name="id"> <span class="message">*</span>
+                                <input class="btn btn-success" type="submit" value="SUBMIT">
+                            </form>
+                        </fieldset>
+                    </div>
+                    <div id="asuransi_wrapper_form" class="field_wrapper" hidden>
+                        <fieldset>
+                            <form id="form_asuransi">
+                                <label>Asuransi ID</label> : <input type="text" name="asuransi"><br>
+                                <label>GPERID</label> : <input type="text" name="gperid"><br>
+                                <input class="btn btn-success" type="submit" value="SUBMIT">
+                            </form>
+                        </fieldset>
+                    </div>
+                    <div id="bpjs_patient_wrapper_form" class="field_wrapper" hidden>
+                        <fieldset>
+                            <form id="form_bpjs_patient">
+                                <label>No RM</label> : <input type="text" name="no_rm"> <span class="message">*</span><br>
+                                <label>Debitur ID</label> : <input type="text" name="debitur"><br>
+                                <input class="btn btn-success" type="submit" value="SUBMIT"> 
+                            </form>
+                        </fieldset>
+                    </div>
+                    <div id="bpjs_patient_wrapper_form_v2" class="field_wrapper" hidden>
+                        <fieldset>
+                            <form id="form_bpjs_patient_v2">
+                                <label>No RM</label> : <input type="text" name="no_rm"> <span class="message">*</span><br>
+                                <label>Asuransi ID</label> : <input type="text" name="asuransi"><br>
+                                <input class="btn btn-success" type="submit" value="SUBMIT"> 
+                            </form>
+                        </fieldset>
+                    </div>
+                    <div id="get_schedule_doctor_wrapper_form" class="field_wrapper" hidden>
+                        <fieldset>
+                            <form id="form_get_schedule_doctor">
+                                <label>ID Jadwal Dokter</label> : <input type="text" class="form-control" name="dsid"><br>
+                                <label>Dokter :</label>{cbdokter}<br>
+                                <label>Poliklinik :</label>{cbpoli}<br>
+                                <label>Hari :</label>{cbhari}<br>
+                                <!-- <label>Klinik / Dokter</label> : <input type="text" class="form-control" name="klinik"> -->
+                                <input class="btn btn-success" type="submit" value="SUBMIT"> 
+                            </form>
+                        </fieldset>
+                    </div>
+                    <div id="get_schedule_doctor_v2_wrapper_form" class="field_wrapper" hidden>
+                        <fieldset>
+                            <form id="form_get_schedule_doctor_v2">
+                                <label>Tanggal</label> : <input type="date" name="tgl"><br>
+                                <label>DSID</label> : <input type="text" name="jadwal_doctor_id"><br>
+                                <input class="btn btn-success" type="submit" value="SUBMIT"> 
+                            </form>
+                        </fieldset>
+                    </div>
+                    <div id="check_jam_schedule_doctor_wrapper_form" class="field_wrapper" hidden>
+                        <fieldset>
+                            <form id="form_check_jam_schedule_doctor">
+                                <label>DSID</label> : <input type="text" name="dsid"> <span class="message">*</span><br>
+                                <input class="btn btn-success" type="submit" value="SUBMIT"> 
+                            </form>
+                        </fieldset>
+                    </div>
+                    <div id="check_slot_schedule_doctor_wrapper_form" class="field_wrapper" hidden>
+                        <fieldset>
+                            <form id="form_check_slot_schedule_doctor">
+                                <label>DSID</label> : <input type="text" name="dsid"> <span class="message">*</span><br>
+                                <input class="btn btn-success" type="submit" value="SUBMIT"> 
+                            </form>
+                        </fieldset>
+                    </div>
+                    <div id="check_slot_schedule_doctor_v2_wrapper_form" class="field_wrapper" hidden>
+                        <fieldset>
+                            <form id="form_check_slot_schedule_doctor_v2">
+                                <label>DSID</label> : <input type="text" name="dsid"> <span class="message">*</span><br>
+                                <label>Tanggal</label> : <input type="date" name="tgl"><br>
+                                <input class="btn btn-success" type="submit" value="SUBMIT"> 
+                            </form>
+                        </fieldset>
+                    </div>
+                    <div id="confirm_reservation_wrapper_form" class="field_wrapper" hidden>
+                        <fieldset>
+                            <form id="form_confirm_reservation">
+                                <label>NO RM</label> : <input type="text" name="no_rm"> <span class="message">*</span><br>
+                                <label>DSID</label> : <input type="text" name="dsid"> <span class="message">*</span><br>
+                                <label>DEBITUR ID</label> : <input type="text" name="debitur"> <span class="message">*</span><br>
+                                <input class="btn btn-success" type="submit" value="SUBMIT"> 
+                            </form>
+                        </fieldset>
+                    </div>
+                    <div id="act_confirm_reservation_wrapper_form" class="field_wrapper" hidden>
+                        <fieldset>
+                            <form id="form_act_confirm_reservation">
+                                <label>NO RM</label> : <input type="text" name="no_rm"> <span class="message">*</span><br>
+                                <label>DSID</label> : <input type="text" name="dsid"> <span class="message">*</span><br>
+                                <label>DEBITUR ID</label> : <input type="text" name="debitur"> <span class="message">*</span><br>
+                                <input class="btn btn-success" type="submit" value="SUBMIT"> 
+                            </form>
+                        </fieldset>
+                    </div>
+                    <div id="print_confirm_reservation_wrapper_form" class="field_wrapper" hidden>
+                        <fieldset>
+                            <form id="form_print_confirm_reservation">
+                                <label>REGPID</label> : <input type="text" name="regpid"> <span class="message">*</span><br>
+                                <input class="btn btn-success" type="submit" value="SUBMIT"> 
+                            </form>
+                        </fieldset>
+                    </div>
+                    <div id="get_penjamin_wrapper_form" class="field_wrapper" hidden>
+                        <fieldset>
+                            <form id="form_get_penjamin">
+                                <label>PENJAMIN ID</label> : <input type="text" name="penjamin_id"><br>
+                                <input class="btn btn-success" type="submit" value="SUBMIT"> 
+                            </form>
+                        </fieldset>
+                    </div>
+                    <div id="get_country_wrapper_form" class="field_wrapper" hidden>
+                        <fieldset>
+                            <form id="form_get_country">
+                                <label>COUNTRY ID</label> : <input type="text" name="country_id"><br>
+                                <input class="btn btn-success" type="submit" value="SUBMIT"> 
+                            </form>
+                        </fieldset>
+                    </div>
+                    <div id="get_province_wrapper_form" class="field_wrapper" hidden>
+                        <fieldset>
+                            <form id="form_get_province">
+                                <label>PROVINSI ID</label> : <input type="text" name="province_id"><br>
+                                <input class="btn btn-success" type="submit" value="SUBMIT"> 
+                            </form>
+                        </fieldset>
+                    </div>
+                    <div id="get_city_wrapper_form" class="field_wrapper" hidden>
+                        <fieldset>
+                            <form id="form_get_city">
+                                <label>KOTA/KABUPATEN ID</label> : <input type="text" name="city_id"><br>
+                                <label>PROVINSI ID</label> : <input type="text" name="province_id"><br>
+                                <input class="btn btn-success" type="submit" value="SUBMIT"> 
+                            </form>
+                        </fieldset>
+                    </div>
+                    <div id="get_kecamatan_wrapper_form" class="field_wrapper" hidden>
+                        <fieldset>
+                            <form id="form_get_kecamatan">
+                                <label>KECAMATAN ID</label> : <input type="text" name="kecamatan_id"><br>
+                                <label>KOTA/KABUPATEN ID</label> : <input type="text" name="city_id"><br>
+                                <label>PROVINSI ID</label> : <input type="text" name="province_id"><br>
+                                <input class="btn btn-success" type="submit" value="SUBMIT"> 
+                            </form>
+                        </fieldset>
+                    </div>
+                    <div id="get_kelurahan_wrapper_form" class="field_wrapper" hidden>
+                        <fieldset>
+                            <form id="form_get_kelurahan">
+                                <label>KELURAHAN ID</label> : <input type="text" name="kelurahan_id"><br>
+                                <label>KECAMATAN ID</label> : <input type="text" name="kecamatan_id"><br>
+                                <label>KOTA/KABUPATEN ID</label> : <input type="text" name="city_id"><br>
+                                <label>PROVINSI ID</label> : <input type="text" name="province_id"><br>
+                                <input class="btn btn-success" type="submit" value="SUBMIT"> 
+                            </form>
+                        </fieldset>
+                    </div>
+		    <div id="get_order_blood_bank_wrapper_form" class="field_wrapper" hidden>
+                        <fieldset>
+                            <form id="form_get_order_blood_bank">
+                                <label>ORDER ID</label> : <input type="text" name="order_id"><br>
+                                <input class="btn btn-success" type="submit" value="SUBMIT"> 
+                            </form>
+                        </fieldset>
+                    </div>
+		    <div id="get_department_wrapper_form" class="field_wrapper" hidden>
+                        <fieldset>
+                            <form id="form_get_department">
+                                <label>ID</label> : <input type="text" name="id"><br>
+                                <input class="btn btn-success" type="submit" value="SUBMIT">
+                            </form>
+                        </fieldset>
+                    </div>
+                    <div id="get_class_wrapper_form" class="field_wrapper" hidden>
+                        <fieldset>
+                            <form id="form_get_class">
+                                <label>ID</label> : <input type="text" name="id"><br>
+                                <input class="btn btn-success" type="submit" value="SUBMIT">
+                            </form>
+                        </fieldset>
+                    </div>
+                    <div id="get_room_wrapper_form" class="field_wrapper" hidden>
+                        <fieldset>
+                            <form id="form_get_room">
+                                <label>ID</label> : <input type="text" name="id"><br>
+                                <input class="btn btn-success" type="submit" value="SUBMIT">
+                            </form>
+                        </fieldset>
+                    </div>
+                    <div id="get_tindakan_bankdarah_wrapper_form" class="field_wrapper" hidden>
+                        <fieldset>
+                            <form id="form_get_tindakan_bankdarah">
+                                <label>ID</label> : <input type="text" name="id"><br>
+                                <input class="btn btn-success" type="submit" value="SUBMIT">
+                            </form>
+                        </fieldset>
+                    </div>
+                    <div id="get_perusahaan_wrapper_form" class="field_wrapper" hidden>
+                        <fieldset>
+                            <form id="form_get_perusahaan">
+                                <label>ID</label> : <input type="text" name="id"><br>
+                                <input class="btn btn-success" type="submit" value="SUBMIT">
+                            </form>
+                        </fieldset>
+                    </div>
+                    <div id="get_suku_bangsa_wrapper_form" class="field_wrapper" hidden>
+                        <fieldset>
+                            <form id="form_get_suku_bangsa">
+                                <label>SUKU BANGSA ID</label> : <input type="text" name="suku_bangsa_id"><br>
+                                <input class="btn btn-success" type="submit" value="SUBMIT"> 
+                            </form>
+                        </fieldset>
+                    </div>
+                    <div id="get_pekerjaan_wrapper_form" class="field_wrapper" hidden>
+                        <fieldset>
+                            <form id="form_get_pekerjaan">
+                                <label>PEKERJAAN ID</label> : <input type="text" name="pekerjaan_id"><br>
+                                <input class="btn btn-success" type="submit" value="SUBMIT"> 
+                            </form>
+                        </fieldset>
+                    </div>
+                    <div id="get_pendidikan_wrapper_form" class="field_wrapper" hidden>
+                        <fieldset>
+                            <form id="form_get_pendidikan">
+                                <label>PENDIDIKAN ID</label> : <input type="text" name="pendidikan_id"><br>
+                                <input class="btn btn-success" type="submit" value="SUBMIT"> 
+                            </form>
+                        </fieldset>
+                    </div>
+                    <div id="act_pendaftaran_wrapper_form" class="field_wrapper" hidden>
+                        <fieldset>
+                            <form id="form_act_pendaftaran">
+                                <label>No. RM</label> : <input type="text" name="pid"><span class="message_pid">*</span><br>
+                                <label>DSID</label> : <input type="text" name="dsid"><span class="message_dsid">*</span><br>
+                                <label>Tanggal Datang</label> : <input type="date" name="tgl"><span class="message_tgl">*<br>
+                                <label>Notes</label> : <input type="text" name="notes"><br>
+                                <input class="btn btn-success" type="submit" value="SUBMIT"> 
+                            </form>
+                        </fieldset>
+                    </div>
+                    <div id="act_pendaftaran_v2_wrapper_form" class="field_wrapper" hidden>
+                        <fieldset>
+                            <form id="form_act_pendaftaran_v2">
+                                <label>No. RM</label> : <input type="text" name="no_rm"><span class="message_pid">*</span><br>
+                                <label>DSID</label> : <input type="text" name="dsid"><span class="message_dsid">*</span><br>
+                                <label>Tanggal Datang</label> : <input type="date" name="tgl"><span class="message_tgl">*</span><br>
+                                <label>Waktu Datang</label> : <input type="time" name="time"><span class="message_time">*</span><br>
+                                <label>Debitur ID</label> : <input type="text" name="debitur_id"><span class="message_debitur_id">*</span><br>
+                                <input class="btn btn-success" type="submit" value="SUBMIT"> 
+                            </form>
+                        </fieldset>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div>
+                        <h2>Parameter Body</h2>
+                        <div id="parameter_body"></div>
+                    </div>
+                    <div>
+                        <h2>Parameter Header</h2>
+                        <div id="parameter_header"></div>
+                    </div>
+                    <div>
+                        <h2>Url</h2>
+                        <div id="url"></div>
+                    </div>
+                    <div>
+                        <h2>Return Type</h2>
+                        <div id="return_type"></div>
+                    </div>
+                    <div>
+                        <h2>Result</h2>
+                        <div id="hasil"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </body>
+
+    <script src="assets/js/api/global.js"></script>
+    <!-- START API PENDAFTARAN MANDIRI ONLINE -->
+    <script src="assets/js/api/start_pm.js"></script>
+    <script src="assets/js/api/get_pasien_transaction.js"></script>
+    <script src="assets/js/api/payment_done.js"></script>
+    <script src="assets/js/api/check_bill_patient.js"></script>
+    <script src="assets/js/api/get_payment_provider.js"></script>
+    <script src="assets/js/api/get_list_doctor.js"></script>
+    <script src="assets/js/api/get_asuransi.js"></script>
+    <script src="assets/js/api/check_patient_bpjs_registration.js"></script>
+    <script src="assets/js/api/get_schedule_doctor.js"></script>
+    <script src="assets/js/api/check_jam_schedule_doctor.js"></script>
+    <script src="assets/js/api/check_slot_schedule_doctor.js"></script>
+    <script src="assets/js/api/confirm_reservation.js"></script>
+    <script src="assets/js/api/act_confirm_reservation.js"></script>
+    <script src="assets/js/api/print_confirm_reservation.js"></script>
+    <!-- END API PENDAFTARAN MANDIRI ONLINE -->
+
+    <!-- START API PENDAFTARAN ONLINE -->
+    <script src="assets/js/api/get_penjamin.js"></script>
+    <script src="assets/js/api/get_country.js"></script>
+    <script src="assets/js/api/get_province.js"></script>
+    <script src="assets/js/api/get_city.js"></script>
+    <script src="assets/js/api/get_kecamatan.js"></script>
+    <script src="assets/js/api/get_kelurahan.js"></script>
+    <script src="assets/js/api/get_order_blood_bank.js"></script>
+    <script src="assets/js/api/get_perusahaan.js"></script>
+    <script src="assets/js/api/get_department.js"></script>
+    <script src="assets/js/api/get_room.js"></script>
+    <script src="assets/js/api/get_tindakan_bankdarah.js"></script>
+    <script src="assets/js/api/get_class.js"></script>
+    <script src="assets/js/api/get_suku_bangsa.js"></script>
+    <script src="assets/js/api/get_pekerjaan.js"></script>
+    <script src="assets/js/api/get_pendidikan.js"></script>
+    <script src="assets/js/api/get_schedule_doctor_v2.js"></script>
+    <script src="assets/js/api/perjanjian.js"></script>
+    <script src="assets/js/api/pendaftaran_online.js"></script>
+    <script src="assets/js/api/check_slot_schedule_doctor_v2.js"></script>
+    <script src="assets/js/api/check_patient_bpjs_registration_v2.js"></script>
+    <!-- END API PENDAFTARAN ONLINE -->
+
+    <!-- START API PATIENT -->
+    <script src="assets/js/api/get_history_patient.js"></script>
+    <!-- END API PATIENT -->
+</html>
+<!-- end api_tes.html -->
+
+

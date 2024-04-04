@@ -1,0 +1,779 @@
+<!-- START finance_input_ap_spk.html -->
+
+<link rel="stylesheet" href="assets/autocomplete_cp/css/jquery.ui.all_cp.css">
+<script src="assets/autocomplete_cp/js/jquery.ui.core_cp.js"></script>
+<script src="assets/autocomplete_cp/js/jquery.ui.widget_cp.js"></script>
+<script src="assets/autocomplete_cp/js/jquery.ui.button_cp.js"></script>
+<script src="assets/autocomplete_cp/js/jquery.ui.position_cp.js"></script>
+<script src="assets/autocomplete_cp/js/jquery.ui.autocomplete_cp.js"></script>
+<style>
+.listing table td span.ui-combobox {
+    position: relative;
+    display: inline-block;
+		padding :0px;
+}
+.ui-combobox-toggle {
+    position: relative !important;
+    top: 4.5 !important;
+    bottom: 0;
+    margin-left: -1px;
+    padding: 0;
+    /* adjust styles for IE 6/7 */
+    height: 14 !important;
+    
+}
+.ui-combobox-input {
+    margin: 0;
+    padding: 0.3em;
+}
+
+.listing table td span.ui-combobox a span.ui-icon{
+	height: 8px;
+	width: 8px;
+}	
+</style>
+
+<script language="javascript">
+    function mycheck_input(frm,msg,docheck){
+        if (docheck){
+            //validasi input nomor faktur pajak
+            //if (!checkBlank(frm.ref_text, frm.duedate)) return false;
+            if (!checkBlank(frm.duedate)) return false;
+
+            if (frm.faktur_pajak.value!='')
+                if (!checkBlank(frm.faktur_date)) return false;
+
+            if(frm.total_all.value != 0)
+
+            if(frm.due_day.value == '' && document.getElementById('free_due').value == '') {
+                alert('Due date belum diisi !');
+                document.getElementById('free_due').focus();
+                return false;
+            }
+
+            //konfirmasi due days kalo gak 30 hari
+            if (frm.due_day.value < 30){
+                konfirmasi = confirm('Pilihan due days KURANG DARI 30 HARI, apakah proses akan dilanjutkan ?');
+                if (konfirmasi == '0') return false;
+            }
+
+            for (var i=1; i<={VJML}; i++) {
+                var price = document.getElementById('price['+i+']');
+                //var coaid_item = document.getElementById('coaid_item['+i+']');
+                var coaid_item = document.getElementById('coaid_item_'+i);
+
+                if (!checkBlank(coaid_item)) return false;
+
+                /*if (price.value==0 && frm.dpamount.value==0) {
+                    alert('Harap isi DP atau nominal item');
+                    return false;
+                };*/
+            };
+        }
+
+        if (!restoreMoney()) return false;
+
+        if (confirm(msg)) {
+	    restore_money_pph();
+	
+            frm.action = "?mod=finance_ap&cmd=input_ap_spk_act&__submenu=5&{SID}";
+            frm.submit();
+        }
+    }
+
+    function restore_money_pph(){
+	var data_sjsdid = document.getElementsByName('data_sjsdid[]');
+        for (var i =0;i<data_sjsdid.length;i++){
+                var sjsdid = data_sjsdid[i].value;
+
+                //B: Restore ke nominal biasa
+                inp_pph = document.getElementById('pph_23_total['+sjsdid+']');console.log('tets'+sjsdid);
+                inp_pph.value = restoreMoneyValueFloat(inp_pph);
+        	//E: Restore ke nominal biasa
+        }
+    }
+
+    function restoreMoneyNoCheck(){
+    	restoreMoneyValueFloat_Multi(document.frm1.biaya_transport);
+    	restoreMoneyValueFloat_Multi(document.frm1.dpamount);
+    	//restoreMoneyValueFloat_Multi(document.frm1.cicilanamount);
+        restoreMoneyValueFloat_Multi(document.frm1.discount);
+        restoreMoneyValueFloat_Multi(document.frm1.discount_total);
+        restoreMoneyValueFloat_Multi(document.frm1.ppn_amount);
+
+        if (document.frm1.odpamount) restoreMoneyValueFloat_Multi(document.frm1.odpamount);
+        //if (document.frm1.ocicilanamount)  restoreMoneyValueFloat_Multi(document.frm1.ocicilanamount);
+
+        if (frm1.gaaid.value==0) {
+            for (var i=1; i<={VJML}; i++) {
+                restoreMoneyValueFloat_Multi(document.getElementById('price['+i+']'));
+            };
+        };
+
+        return true;
+    }
+
+    function restoreMoney(){
+    	restoreMoneyValueFloat_Multi(document.frm1.discount_total);
+    	restoreMoneyValueFloat_Multi(document.frm1.biaya_transport);
+    	restoreMoneyValueFloat_Multi(document.frm1.dpamount);
+        restoreMoneyValueFloat_Multi(document.frm1.discount);
+        restoreMoneyValueFloat_Multi(document.frm1.discount_total);
+        restoreMoneyValueFloat_Multi(document.frm1.ppn_amount);
+
+        if (document.frm1.odpamount) restoreMoneyValueFloat_Multi(document.frm1.odpamount);
+        //if (document.frm1.ocicilanamount) restoreMoneyValueFloat_Multi(document.frm1.ocicilanamount);
+
+        if (document.frm1.oodp.value == '') document.frm1.oodp.value = 0;
+        if (document.frm1.odpamount)
+
+        if (frm1.gaaid.value==0) {
+            for (var i=1; i<={VJML}; i++) {
+                restoreMoneyValueFloat_Multi(document.getElementById('price['+i+']'));
+				restoreMoneyValueFloat_Multi(document.getElementById('pph_23_total['+i+']'));
+            };
+        };
+
+        return true;
+    }
+
+    function calculate(maxjo,maxpo,obj){
+    	var ppn = '{PPN}'/100;
+    	var frm = document.frm1;
+    	var tot = 0;
+
+    	if (restoreMoneyValue(obj) <= maxjo){
+    		if (frm.invjo && frm.invjo.name) {
+    			tot = restoreMoneyValue(frm.invjo);
+    		}else if (frm.invjo) for (var i=0; i<frm.invjo.length; i++){
+    			tot += restoreMoneyValue(frm.invjo[i]);
+    		}
+
+    		if (tot > maxpo)
+                alert("Nilai yang akan di Invoice lebih besar dari pada nilai PO nya");
+
+    		frm.myamount.value = parseFloat(tot) + parseFloat(tot * ppn);
+    		entryFormatMoney(frm.myamount);
+    		frm.TOT.value = tot;
+    		entryFormatMoney(frm.TOT);
+    	} else {
+    		obj.value = 0;
+    		alert("Nilai yang akan di Invoice lebih besar dari pada nilai JO nya");
+    	}
+    }
+
+    function onchangeprice_m2(obj, maxs, id, pph){
+    	if (restoreMoneyValueFloat(obj) > maxs){
+    		alert("Nilai Melebihi nilai di PO");
+    		obj.value = maxs;
+    		float2FormatMoney_Multi(obj);
+    	}
+
+        onchange_pph23_persen(pph, id);
+    }
+
+    function add_po(poid){
+        window.location.replace('?mod=finance_ap&cmd=input_ap_spk&pocode='+poid+'&__submenu=5&{SID}');
+    }
+
+    function onchange_pph23_persen(value, id){
+	//B: Restore ke nominal biasa
+        inp_pph = document.getElementById('pph_23_total['+id+']');
+        inp_pph.value = restoreMoneyValueFloat(inp_pph);
+	//E: Restore ke nominal biasa
+
+    	var str = new String(value);
+    	str = str.replace(/[\,]/g, '.');
+
+    	var price_m2 = $('.price_'+id).val();
+    	var price_m2_v = new String(price_m2);
+
+    	price_m2_v = price_m2_v.replace(/[\.]/g, '');
+    	price_m2_v = price_m2_v.replace(/[\,]/g, '.');
+    	price_m2_v = parseFloat(price_m2_v) / 100;
+    	pph23_value = price_m2_v * parseFloat(str);
+    	pph23_format = new Number(pph23_value);
+    	pph23_format = pph23_format.toLocaleString();
+    	pph23_format = pph23_format.replace(/[\.,]00$/, '');
+		//alert(pph23_value);
+    	//$('#pph_23_total_'+id).html(pph23_format);
+    	//$('.pph_23_total_val_'+id).val(pph23_value);
+        document.getElementById('pph_23_total['+id+']').value = pph23_value;
+
+	//B: Munculkan separator
+	inp_pph = document.getElementById('pph_23_total['+id+']');
+	inp_pph.value = float2FormatMoney(inp_pph.value);
+	//E: Munculkan separator
+    }
+	
+	function onchange_pph23_value(value, id){
+		//B: Restore ke nominal biasa
+                inp_pph = document.getElementById('pph_23_total['+id+']');
+                inp_pph.value = restoreMoneyValueFloat(inp_pph);
+
+		value = inp_pph.value;
+		//E: Restore ke nominal biasa
+
+		var price_m2 = $('.price_'+id).val();
+    	var price_m2_v = new String(price_m2);
+
+    	price_m2_v = price_m2_v.replace(/[\.]/g, '');
+    	price_m2_v = price_m2_v.replace(/[\,]/g, '.');
+
+		pph23_val = Math.round(parseFloat(value*100)/price_m2_v);
+		
+		$('#pph23_id_'+id).val(pph23_val);
+
+		//B: Munculkan separator
+		inp_pph = document.getElementById('pph_23_total['+id+']');
+		inp_pph.value = float2FormatMoney(inp_pph.value);
+		//E: Munculkan separator
+    	
+    }
+
+    function cek_angka(e){
+        var ank = e.charCode ? e.charCode : e.keyCode;
+
+        if ((ank!=8) && (ank!=46) && (!(ank>=37)||!(ank<=40))){
+            if (ank<48||ank>57){
+                return false;
+            }
+        }
+    }
+
+    function cekDueDate() {
+        if(frm1.due_day.options[frm1.due_day.selectedIndex].text !='Lain-lain') {
+            frm1.free_due.style.display = 'none';
+            document.getElementById('manual').style.display = 'none';
+        } else {
+            frm1.free_due.style.display = '';
+            document.getElementById('manual').style.display = '';
+            frm1.free_due.focus();
+        }
+    }
+
+    $(document).ready(function(){
+        $('#pph23_id').each(function(idx,val){
+            onchange_pph23_persen($(this).val(), $(this).attr('title')); 
+        });
+
+        $('#popupBoxClose').click( function() {           
+            unloadPopupBox();
+        });
+    });
+
+    function unloadPopupBox() { // TO Unload the Popupbox
+        $('a').css("display","");
+        $('#popup_box').fadeOut("slow");
+    }
+
+    function loadPopupBox() { // To Load the Popupbox
+        $('a').css("display","none");
+        $('a#popupBoxClose').css("display","");
+        $('#popup_box').fadeIn("slow");
+    }
+
+    function edit_no_faktur () {
+        var faktur_pajak_new = document.getElementById('faktur_pajak_new').value;
+        var gaaid = frm1.gaaid.value;
+        var faktur_pajak = frm1.faktur_pajak.value;
+
+        $.post('?mod=finance_ap&cmd=edit_no_faktur',{gltid:gaaid, other_text:faktur_pajak_new, faktur_pajak:faktur_pajak},
+            function(data) {
+                if(data[0].alert_msg==1){
+                    unloadPopupBox();
+                    window.location.reload();
+                }else{
+                    alert('Data Gagal Disimpan ! Terdapat kesalahan system');
+                }
+
+                return false;
+            }, 'json'
+        )
+    }
+
+    function get_po () {
+        if ('{readapp}' == '') 
+            NewWindow('?mod=finance_ap_noheader&cmd=popup_select_po_spk&pocode='+frm1.pocode.value+'&{SID}','searchSJ', 800, 600,'yes');
+    }
+
+    function cek_po () {
+        var centang_po = frm1.centang_po;
+
+        if (centang_po.checked==true) {
+            document.frm1.items.value = 'yes';
+        }else{
+            document.frm1.items.value = 'no';
+        };
+
+        if(restoreMoneyNoCheck())
+            document.frm1.submit();
+    }
+
+    function chPPh23(value, id){
+        $("#pph23_id_"+id).val(value);
+        onchange_pph23_persen(value, id);
+    }
+
+    function chTax(id){
+        console.log($("select[name='coaid_pph["+id+"]']").val());
+        
+        if($("select[name='coaid_pph["+id+"]']").val() != '{coaid_pph23}'){
+            $("select[name='persen_tax["+id+"]']").css('display','none');
+            $("#pph23_id_"+id).css('display','');
+            $("input[name='pph_23_total["+id+"]']").removeAttr('readonly');
+        }
+        else{
+            $("select[name='persen_tax["+id+"]']").css('display','');
+            $("#pph23_id_"+id).css('display','none');
+            $("input[name='pph_23_total["+id+"]']").attr('readonly','readonly');
+            chPPh23($("select[name='persen_tax["+id+"]']").val(),id);
+        }
+    }
+</script>
+
+<div class="general-container">
+
+    <form class="forms" name="frm1" id="frm1" method="post" onsubmit="frm.fromweb.value='t';return true;">
+        <header>A/P Purchasing Invoice SPK &nbsp;{VGL}</header>
+        <input type="hidden" name="fromweb" value="f" />
+        <input type="hidden" name="gaaid" value="{gaaid}" >
+        <div class="padding-10 form-bg">
+            <fieldset class="fth">
+                <div>
+                    <label>P.O Date</label>
+                    <span>{podate}&nbsp;</span>
+                </div>
+                <div>
+                    <label>P.O Amount (Rp)</label>
+                    <input type="hidden" name="coid" value="{coid}" />
+                    <span>Rp. {final_amount}</span>
+                </div>
+                <div>
+                    <label>Discount</label>
+                    <span>{discount}&nbsp;%</span>
+                </div>
+                <div>
+                    <label>Supplier</label>
+                    <span>{SUPP}&nbsp;</span>
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label class="float-fix">P.O Number</label>
+                    <input type="hidden" name="poid" value="{poid}" />
+                    <input class="float" style="width: 86%;" size="35" type="text" name="pocode" value="{pocode}" class="bo" disabled="" {readapp}>
+                    <span class="float fas fa-search append" onclick="get_po(); return false;"></span>
+                </div>
+                <div style='display:none'>
+                    <label>Down Payment</label>
+                    <input style="text-align:right" type="text" name="dpamount" {readapp} value="{dp}" onkeyup="entryFormatMoneyFloat(this);document.frm1.odpamount.value=0;">
+                </div>
+                <div>
+                    <label class="float-fix">Discount</label>
+                    <input class="float" type="text" name="discount" id="discount" value="{discount}" style="width: 20%;text-align:right" {readapp} onKeyUp="MWJ_findObj('discount_total').value=''">
+                    <span class="float append text" style="margin-right: 4px;"> %</span>
+                    <span class="float prepend text">total</span>
+                    <input class="float" type="text" name="discount_total" id="discount_total" value="{discount_total}" style="width: 48%;text-align:right" {readapp} onKeyUp="MWJ_findObj('discount').value='';entryFormatMoneyFloat(this)"> 
+                </div>
+                <div>
+                    <label class="float-fix">PPN</label>
+                    <input class="float" type="text" name="ppn" id="ppn" value="{ppn}" size="3" style="width: 20%;text-align:right" onkeyup="ppn_amount.value='';" {readapp}/>
+                    <span class="float append text" style="margin-right: 4px;"> %</span>
+                    <span class="float prepend text">total</span>
+                    <input class="float" type="text" name="ppn_amount" value="{ppn_val}" onkeyup="ppn.value=''; entryFormatMoneyFloat(this)" size="10" style="width: 48%; text-align:right" {readapp}>
+                    <input type="hidden" name="mystatus" value="{mystatus}" />
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+               <!--  <div>
+                    <label>Supplier's Invoice</label>
+                    {ref_text}<input type="hidden" id="id_supp_inv" name="id_supp_inv" value="{id_supp_inv}" />
+                </div> -->
+                <div>
+                    <label> No. Invoice </label>
+                    <input type='text' name='ref_text' id='ref_text' value="{ref_text}" />
+                    <input type="hidden" id="id_supp_inv" name="id_supp_inv" value="{id_supp_inv}" />
+                </div>
+                <fieldset class="hlf">
+                    <div>
+                        <label class="float-fix">Invoice Date</label>
+                        <input class="float" style="width: 70%; text-align: center;" type="text" name="mydate" id="mydate" value="{mydate}" readonly="readonly" {readapp} />
+                        <span class="float fas fa-calendar-alt append" onclick="if ('{readapp}'=='') return showCalendar('mydate', 'dd-mm-y')"></span> 
+                    </div>
+                </fieldset>
+                <fieldset class="hlf">
+                    <div>
+                        <label class="float-fix">Tanggal Faktur</label>
+                        <input class="float" style="width: 70%; text-align: center;" type="text" name="faktur_date" id="faktur_date" value="{faktur_date}" {readapp} readonly="" /> 
+                        <span class="float fas fa-calendar-alt append" onClick="if ('{readapp}'=='') return showCalendar('faktur_date', 'dd-mm-y')"></span>
+                    </div>
+                </fieldset>
+                <style>#dueselect select { float: left;width: 80%; }</style>
+                <div id="dueselect">
+                    <label class="float-fix">Due Date (days)</label>
+                    {due_day} 
+                    <input type="text" name="free_due" id="free_due" value="{free_due}" style="width: 20%;text-align:right; {HIDE}" onkeypress="return cek_angka(event);" /> 
+                </div>
+                <div class="messages info" id="manual" style="{HIDE}">Isikan jumlah hari dengan angka</div>
+                <fieldset class="hlf">
+                    <div>
+                        <label>Currency P.O</label>
+                        <span>{gcid}</span>
+                    </div>
+                </fieldset>
+                <fieldset class="hlf">
+                    <div>
+                        <label>Currency Rate P.O</label>
+                        <span>
+                            <input class="btn btn-small btn-default" style="float: right;" align="left" type=submit value="Calculate!" onclick="restore_money_pph();if(restoreMoneyNoCheck()){document.frm1.submit();}" style="display:{VDISP};" />
+                            {gcrid}
+                        </span>
+                    </div>
+                </fieldset>
+            </fieldset>
+           <fieldset class="fth">
+                <div>
+                    <label class="float-fix">Nomor Faktur Pajak</label>
+                    <input class="float" style="width: 86%;" type="text" name="faktur_pajak" value="{faktur_pajak}" {readapp} />
+                    <span class="float fas fa-edit append" onclick="if (confirm('Edit Nomor Faktur Pajak ?')) loadPopupBox();" title="Edit Nomor Faktur Pajak"></span>
+                    <!-- <a onclick="if (confirm('Edit Nomor Faktur Pajak ?')) loadPopupBox();" title="Edit Nomor Faktur Pajak" style="display:{VNONE};"><strong>[Edit Nomor Faktur Pajak]</strong></a> -->
+                </div>
+                <div>
+                    <label>Other Cost</label>
+                    <input type="text" name="biaya_transport" id="biaya_transport" value="{biaya_transport}" onkeyup="entryFormatMoneyFloat(this)" style="text-align:right" {readapp} />
+                </div>
+                <div>
+                    <label>Description</label>
+                    <textarea name="mynote" id="textarea" {readapp}>{mynote}</textarea>
+                </div>
+            </fieldset>
+        </div>
+
+        <table width="100%" id="list_item" class="typ1 strp">
+            <div class="header">Received Order Details</div>
+            <thead>
+                <tr> 
+                    <th width="3%" align="center">No</th>
+                    <th width="33%" align="center">Coaname</th>
+                    <th width="14%" align="center">Uraian Pekerjaan</th>
+                    <th width="10%" align="center">Satuan</th>
+                    <th width="10%" align="center">Tax Type</th>
+                    <th width="10%" align="center">PPh 23 (%)</th>
+                    <th width="10%" align="center">PPh 23</th>
+                    <th width="10%" align="center">Amount {curr}</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- BEGIN DYNAMIC BLOCK: row -->
+                <tr> 
+                    <td align="center">{no} </td>
+                    <td align="center" >{vcoaid}</td>
+                    <td align="left">
+                        {iname} <br>
+                        <font color="red">Total PO [ {amountpo} ]</font>
+                    </td>
+                    <td align="center">{vsat}</td>
+                    <td align="center">{tax_type}</td>
+                    <td align="center">{pph23_persen}</td>
+                    <td align="right">
+                        <!--<div id="pph_23_total_{VSJSDID}">{pph_23_total}</div>-->
+                        <!--input type="text" name="pph_23_total[{VSJSDID}]" id="pph_23_total[{VSJSDID}]" class="pph_23_total_val_{VSJSDID}" style="text-align:right;" value="{pph_23_total_val}"  onblur="onchange_pph23_value(this.value,{VSJSDID});"/-->
+                        {pph23_rp}
+			<input type="hidden" name="data_sjsdid[]" value="{VSJSDID}" />
+                    </td>
+                    <td align="right">{sale_price}</td>
+                </tr>
+                <!-- END DYNAMIC BLOCK: row -->
+            </tbody>
+            <tfoot>
+                <tr> 
+                    <td align=right>&nbsp;</td>
+                    <td align=right>&nbsp;</td>
+                    <td align=right>&nbsp;</td>
+                    <td align=right>&nbsp;</td>
+                    <td align=right>&nbsp;</td>
+                    <td align=right>&nbsp;</td>
+                    <td align=right>Sub Total</td>
+                    <td align=right nowrap>{SUBTOT_mon}<input type="hidden" name="myamount" value="{myamount}"></td>
+                </tr>
+                <tr> 
+                    <td align=right>&nbsp;</td>
+                    <td align=right>&nbsp;</td>
+                    <td align=right>&nbsp;</td>
+                    <td align=right>&nbsp;</td>
+                    <td align=right>&nbsp;</td>
+                    <td align=right>&nbsp;</td>
+                    <td align=right>Discount (-)</td>
+                    <td align=right>{sum_disc_amount}</td>
+                </tr>
+                <tr style="display:none"> 
+                    <td align=right>&nbsp;</td>
+                    <td align=right>&nbsp;</td>
+                    <td align=right>&nbsp;</td>
+                    <td align=right>&nbsp;</td>
+                    <td align=right>&nbsp;</td>
+                    <td align=right>&nbsp;</td>
+                    <td align=right>PPH</td>
+                    <td align=right><input type="hidden" name="pph_amount" value="{pph_val}" />{pph_val_mon}</td>
+                </tr>
+                <!-- BEGIN DYNAMIC BLOCK: outdp -->              
+                <tr name="trdp" id="trdp" style="display:">
+                    <td align=right>&nbsp;</td>
+                    <td align=right>&nbsp;</td>
+                    <td align=right>&nbsp;</td>
+                    <td align=right>&nbsp;</td>
+                    <td align=right>&nbsp;</td>
+                    <td align=right>&nbsp;</td>
+                    <td align=right>Outstanding D.P (-)</td>
+                    <td align=right nowrap>
+                        <!--{oodpval} -->
+                        <input type="hidden" name="oodp" value="{oodp}">
+                        <input style="text-align:right" type="text" name="odpamount" {readapp} value="{oodp}" onkeyup="entryFormatMoneyFloat(this);document.frm1.dpamount.value=0;" size="12">
+                    </td>
+                </tr>
+                <!-- END DYNAMIC BLOCK: outdp --> 
+                <tr> 
+                    <td align=right>&nbsp;</td>
+                    <td align=right>&nbsp;</td>
+                    <td align=right>&nbsp;</td>
+                    <td align=right>&nbsp;</td>
+                    <td align=right>&nbsp;</td>
+                    <td align=right>&nbsp;</td>
+                    <td align=right>PPN </td>
+                    <td align=right><input type="hidden" name="hppn" value="{ppn_val_mon_h}">{ppn_val_mon}</td>
+                </tr>
+                <tr>
+                    <td align=right>&nbsp;</td>
+                    <td align=right>&nbsp;</td>
+                    <td align=right>&nbsp;</td>
+                    <td align=right>&nbsp;</td>
+                    <td align=right>&nbsp;</td>
+                    <td align=right>&nbsp;</td>
+                    <td align=right>Other Cost</td>
+                    <td align=right>{biaya_lain}</td>
+                </tr>
+                <tr>
+                    <td align=right>&nbsp;</td>
+                    <td align=right>&nbsp;</td>
+                    <td align=right>&nbsp;</td>
+                    <td align=right>&nbsp;</td>
+                    <td align=right>&nbsp;</td>
+                    <td align=right>&nbsp;</td>
+                    <td align=right>Total</td>
+                    <td align=right><input type="hidden" name="total_all" value="{TOTALL}"> {TOT}</td>
+                </tr>
+            </tfoot>
+        </table>
+        
+        <footer>
+            <div class="left">
+            <!-- BEGIN DYNAMIC BLOCK: showhide_batal -->
+            <input class="btn btn-default" type="button" name="cancel" value=" Cancel Invoice " class="button" onclick="frm1.mystatus.value='0';mycheck_input(frm1,' ***************\nCancel Invoice ?\n***************',false);" >
+            <!-- END DYNAMIC BLOCK: showhide_batal -->
+            </div>
+            <!-- BEGIN DYNAMIC BLOCK: showhide_save -->
+            <input class="btn btn-default" type="button" name="button1" value=" Save Draft" class="button" onClick="frm1.mystatus.value='2';mycheck_input(frm1,'Save Draft ?',true);"> 
+            <input class="btn btn-primary" type="button" name="button12" value=" Save Final " class="button" onclick="frm1.mystatus.value='4';mycheck_input(frm1,'Save Final ?',true);" > 
+            <!-- END DYNAMIC BLOCK: showhide_save -->
+         </footer>
+
+    </form>
+
+</div>
+
+<style type="text/css">
+    #popup_box { display:none; position:fixed; _position:absolute; width:300px; background:#fff; left: 50%; z-index:100; border:2px solid #3498db; -moz-box-shadow: 0 0 5px #3498db; -webkit-box-shadow: 0 0 5px #3498db; box-shadow: 0 0 5px #3498db; }
+</style>
+
+<div id="popup_box">
+    
+    <form class="forms" name="myForm" id="myForm" style="margin: 2px;">
+        <header>Ubah Nomor Faktur Pajak</header>
+        <div class="padding-10 form-bg">
+            <fieldset>
+                <div>
+                    <label>>No Faktur Pajak Baru</label>
+                    <input type="text" size="20" value="{faktur_pajak}" name="faktur_pajak_new" id="faktur_pajak_new"/>
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <div class="left">
+                <button class="btn btn-small btn-default" id="popupBoxClose">Close</button>
+            </div>
+            <input class="btn btn-small btn-default" name="save" type="button" id="save" value="Save" onClick="edit_no_faktur();" />
+        </footer>
+    </form>
+    
+</div>
+
+<script language="JavaScript">
+	function onload_function(){		
+        document.frm1.ppn_amount.value = float2FormatMoney(document.frm1.ppn_amount.value);
+		document.frm1.biaya_transport.value = float2FormatMoney(document.frm1.biaya_transport.value);
+		document.frm1.dpamount.value = float2FormatMoney(document.frm1.dpamount.value);
+		document.frm1.odpamount.value = float2FormatMoney(document.frm1.odpamount.value);
+
+        /*if (parseFloat(document.frm1.ppn.value) != 0 || document.frm1.ppn.value != '') 
+            document.frm1.ppn_amount.value = 0;*/
+
+        if (parseFloat(document.frm1.ppn_amount.value) != '0' && document.frm1.ppn_amount.value != '') {
+            document.frm1.ppn.value = 0;
+        }
+
+		document.frm1.discount_total.value = float2FormatMoney(document.frm1.discount_total.value);
+
+        if (frm1.gaaid.value==0) {
+            for (var i=1; i<={VJML}; i++) {
+                float2FormatMoney_Multi(document.getElementById('price['+i+']'));
+            };
+        };
+    }
+
+	this.onload = onload_function();
+
+	function getFaktur(data){
+        var myid = $('select[name=ref_text] option:selected').text();
+        myid = myid.split(':');
+
+
+        if (data.value=='')
+            document.getElementById('id_supp_inv').value = '';
+        else{
+            document.getElementById('id_supp_inv').value = myid[1];
+            $.post('?mod=finance_ap_noheader&cmd=get_nofaktur&inv='+data.value+'&gaaid='+myid[1],function(result){
+                $('#faktur_pajak').val(result);
+            });
+        };
+    }
+</script>
+
+<script>
+(function( $ ) {
+    $.widget( "ui.combobox", {
+        _create: function() {
+            var input,
+                self = this,
+                select = this.element.hide(),
+                selected = select.children( ":selected" ),
+                value = selected.val() ? selected.text() : "",
+                wrapper = this.wrapper = $( "<span>" )
+                    .addClass( "ui-combobox" )
+                    .insertAfter( select );
+
+            input = $( "<input size='50'>" ) 
+                .attr( "title", "Silakan ketik nama coa yang dicari !" )
+                .appendTo( wrapper )
+                .val( value )
+                .addClass( "ui-state-default ui-combobox-input" )
+                .autocomplete({
+                    delay: 0,
+                    minLength: 0,
+                    source: function( request, response ) {
+                        var matcher = new RegExp( $.ui.autocomplete.escapeRegex(request.term), "i" );
+                        response( select.children( "option" ).map(function() {
+                            var text = $( this ).text();
+                            if ( this.value && ( !request.term || matcher.test(text) ) )
+                                return {
+                                    label: text.replace(
+                                        new RegExp(
+                                            "(?![^&;]+;)(?!<[^<>]*)(" +
+                                            $.ui.autocomplete.escapeRegex(request.term) +
+                                            ")(?![^<>]*>)(?![^&;]+;)", "gi"
+                                        ), "<font style='font-size: 1em; font-weight:bold;'>$1</font>" ),
+                                    value: text,
+                                    option: this
+                                };
+                        }) );
+                    },
+                    select: function( event, ui ) {
+                        ui.item.option.selected = true;
+                        self._trigger( "selected", event, {
+                            item: ui.item.option
+                        });
+                        //alert('cek');
+                       // ganti_invoice(this.value); // apabila pilihan sudah di pilih maka panggil fungsi _reload();
+                    },
+                    change: function( event, ui ) {
+                        if ( !ui.item ) {
+                            var matcher = new RegExp( "^" + $.ui.autocomplete.escapeRegex( $(this).val() ) + "$", "i" ),
+                                valid = false;
+                            select.children( "option" ).each(function() {
+                                if ( $( this ).text().match( matcher ) ) {
+                                    this.selected = valid = true;
+                                   // ganti_invoice(this.value);//ketika change, dia reload
+                                    return false;
+                                }
+                            });
+                            if ( !valid ) {
+                                // remove invalid value, as it didn't match anything
+                                $( this ).val( "" );
+                                select.val( "" );
+                                input.data( "autocomplete" ).term = "";
+                                //_reload();
+                                return false;
+                            }
+                        }
+                    }
+                })
+                .addClass( "ui-widget ui-widget-content ui-corner-left" );
+
+            input.data( "autocomplete" )._renderItem = function( ul, item ) {
+                return $( "<li></li>" )
+                    .data( "item.autocomplete", item )
+                    .append( "<a>" + item.label + "</a>" )
+                    .appendTo( ul );
+            };
+
+            $( "<a>" )
+                .attr( "tabIndex", -1 )
+                .attr( "title", "Show All Items" )
+                .appendTo( wrapper )
+                .button({
+                    icons: {
+                        primary: "ui-icon-triangle-1-s"
+                    },
+                    text: false
+                })
+                .removeClass( "ui-corner-all" )
+                .addClass( "ui-corner-right ui-combobox-toggle" )
+                .click(function() {
+                    // close if already visible
+                    if ( input.autocomplete( "widget" ).is( ":visible" ) ) {
+                        input.autocomplete( "close" );
+                        //_reload();//tes
+                        return;
+                    }
+
+                    // work around a bug (likely same cause as #5265)
+                    $( this ).blur();
+
+                    // pass empty string as value to search for, displaying all results
+                    input.autocomplete( "search", "" );
+                    input.focus();
+                    //_reload();//tes
+                });
+        },
+
+        destroy: function() {
+            this.wrapper.remove();
+            this.element.show();
+            $.Widget.prototype.destroy.call( this );
+            //ganti_invoice(this.value);//tes
+        }
+    });
+    
+})( jQuery );
+
+$(function() {
+    for (var i=1; i<={VJML}; i++) {
+        $('#coaid_item_'+i).combobox();
+        $("#toggle").click(function() {
+            $('#coaid_item_'+i).toggle();
+        });
+    };
+});
+</script>
+
+<!-- END finance_input_ap_spk.html

@@ -1,0 +1,310 @@
+<script src="images/adm.js"></script>
+<script src="charts/Highcharts/js/highcharts.js"></script>
+<script src="charts/Highcharts/js/highcharts-more.js"></script>
+<script src="charts/Highcharts/js/modules/exporting.js"></script>
+<script type="text/javascript">
+function printPage() 
+{   
+  document.getElementById('divButtons').style.display='none'; 
+  window.print();
+    document.getElementById('divButtons').style.display='';
+  return false;
+} 
+
+function hideMe(id) {
+    document.getElementById(id).style.display = 'none';  
+}
+
+    $(function () {
+
+        var tensi = [{tensinya}],
+            rr = [{rrnya}],
+            nadi = [{nadinya}];
+        
+        var maxArray = [];
+        var minArray = [];
+        var dataArrayLength = tensi.length;
+        for (var i = 0; i < dataArrayLength; i++) {
+            minArray[i] = [tensi[i][0], tensi[i][1]];
+            maxArray[i] = [tensi[i][0], tensi[i][2]];
+        }
+
+        $('#container').highcharts({
+
+            title: {
+                text: 'Catatan Pasien'
+            },
+
+            xAxis: {
+                categories: [{jamnya}]
+            },
+
+            yAxis: {
+                title: {
+                    text: null
+                }
+            },
+
+            tooltip: {
+                crosshairs: true,
+                shared: true
+            },
+
+            legend: {
+            },
+                    
+            colors: ['#f15c80', '#90ed7d', '#263249'],
+
+            series: [{
+                name: 'Sistolik',
+                data: minArray,
+                zIndex: 1,
+                color: Highcharts.getOptions().colors[3],
+                marker: {
+                    fillColor: 'white',
+                    lineWidth: 2,
+                    lineColor: Highcharts.getOptions().colors[3],
+                }
+            }, {
+                name: 'Diastolik',
+                showInLegend: true, 
+                data: maxArray,
+                zIndex: 1,
+                color: Highcharts.getOptions().colors[1],
+                marker: {
+                    fillColor: 'white',
+                    lineWidth: 2,
+                    lineColor: Highcharts.getOptions().colors[1],
+                }
+            }, {
+                name: 'Nadi',
+                data: nadi,
+                zIndex: 1,
+                marker: {
+                    fillColor: 'white',
+                    lineWidth: 2,
+                    lineColor: Highcharts.getOptions().colors[5]
+                }
+            }, {
+                name: 'RR',
+                data: rr,
+                zIndex: 1,
+                marker: {
+                    fillColor: 'white',
+                    lineWidth: 2,
+                    lineColor: Highcharts.getOptions().colors[2]
+                }
+            },{
+                name: 'Tensi',
+                data: tensi,
+                type: 'arearange',
+                lineWidth: 0,
+                color: Highcharts.getOptions().colors[0],
+                fillOpacity: 0.3,
+                zIndex: 0
+            }]
+        });
+    });
+</script>
+<style type="text/css">
+table {
+    border-collapse:inherit;
+    border-spacing: 0;
+    border-right: 1px solid black;
+    border-bottom: 1px solid black;
+}
+</style>
+
+<!-- B: Page Print -->
+<div class="print_function" id="divButtons">
+  <input type="button" id="print" name="print" value="Print" onclick="printPage();" />
+ <!-- <input type="button" id="show" value="Reload" onclick="window.location.reload();" />-->
+  <input type="button" value="Close" onclick="window.close();" />  
+  <div style="float: right; font-family: arial verdana; font-size: 9pt; display:none"></div>
+</div>   
+<div class="print">
+    <table width="100%" border="1" style="border-bottom: 1px solid black;">
+        <tr>
+            <td rowspan="4" align="center" width="15%"><img src="images/logo.png" width="50px;"><br><br><p style="font-size: 14px;"><b>RS ROEMANI MUHAMMADIYAH SEMARANG</b></p></td>
+            <td colspan="2" rowspan="3" align="center"><p style="font-size: 14px;"><b>CATATAN STATUS FISIOLOGIS</b></p></td>
+            <td colspan="2" width="40%">Nama : {VNAMA}</td>
+        </tr>
+        <tr>
+            <td colspan="2">NO RM : {VNORM}</td>
+        </tr>
+        <tr>
+            <td colspan="2">Tgl Lahir : {VTGLLHR}</td>
+        </tr>
+        <tr>
+            <td colspan="4" align="center">Tempelkan barcot / stiker identaitas pasien bila tersedia</td>
+        </tr>
+    </table>
+    <table width="100%" border="1">
+        <tr>
+            <td class="label">Dokter Bedah</td>
+            <td colspan="2">{DOK_BEDAH}</td>
+            <td class="label">Asisten</td>
+            <td>{DOK_ASIS}</td>
+            <td class="label">Perawat</td>
+            <td  colspan="2">{PERAWATNYA}</td>
+        </tr>
+        <tr>
+            <td class="label" colspan="2">Diagnosa Pre Op</td>
+            <td colspan="6">{diag_pre_op}</td>
+        </tr> 
+        <tr>
+            <td class="label" colspan="2">Diagnosa Post Op</td>
+            <td colspan="6">{diag_post_op}</td>
+        </tr>
+        <tr>
+            <td class="label" rowspan="2">Tanggal Operasi</td>
+            <td rowspan="2">{tgl_operasi}</td>
+            <td class="label">Mulai Operasi Jam</td>
+            <td>{mulai_operasi_jam}</td>
+            <td class="label">Selesai Operasi Jam</td>
+            <td>{selesai_operasi_jam}</td>
+            <td class="label">Lama Operasi</td>
+            <td>{lama_operasi}</td>
+        </tr>
+        <tr>
+            <td class="label">Spesimen</td>
+            <td>{spesimen}</td>
+            <td class="label">PA</td>
+            <td>{vpa}</td>
+        </tr>
+    </table>
+    <table width="100%" border="1">
+        <tr>
+            <td width="70%">
+                <table width="100%" id="table_catatan">
+                    <thead>
+                        <tr>
+                            <th rowspan="2">Jam</th>
+                            <th colspan="2">Tensi</th>
+                            <th rowspan="2">Nadi</th>
+                            <th rowspan="2">RR</th>
+                        </tr>
+                        <tr>
+                            <th>Siatolik</th>
+                            <th>Diastolik</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- BEGIN DYNAMIC BLOCK: row -->
+                        <tr>
+                            <td>
+                                {jamm}
+                                <!-- <input type="hidden" name="add[]" value="{dkcpid}">
+                                <input type="hidden" name="jamm[]" value="{jamm}" id="jamm{VNO}"> -->
+                            </td>
+                            <td><!-- <input type="hidden" id="siastolik{VNO}" name="siastolik[]" value="{siastolik}"> -->{siastolik}</td>
+                            <td><!-- <input type="hidden" id="diastolik{VNO}" name="diastolik[]" value="{diastolik}"> -->{diastolik}</td>
+                            <td><!-- <input type="hidden" id="nadi{VNO}" name="nadi[]" value="{nadi}"> -->{nadi}</td>
+                            <td><!-- <input type="hidden" id="rr{VNO}" name="rr[]" value="{rr}"> -->{rr}</td>
+                        </tr>
+                        <!-- END DYNAMIC BLOCK: row -->
+                    </tbody>
+                </table>
+                <div id="container" style="min-width: 310px; height: 300px; margin: 0 auto;" ></div>  
+            </td>
+            <td width="30%">
+                <table width="100%" border="1">
+                    <tr>
+                        <td class="label" colspan="2">Obat yang digunakan</td>
+                    </tr>
+                    <tr>
+                        <td colspan="2">{vobat_yg_digunakan}</td>
+                    </tr>
+                    <tr>
+                        <td class="label" colspan="2">Posisi operasi</td>
+                    </tr>
+                    <tr>
+                        <td colspan="2">{vposisi_operasi}</td>
+                    </tr>
+                    <tr>
+                        <td class="label">Perdarahan</td>
+                        <td>{perdarahan} cc</td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+    </table>
+    <table width="100%" border="1">
+        <tr>
+            <td>
+                <table width="100%" border="1">
+                    <tr>
+                        <td class="label">Cairan</td>
+                        <td>{cairan}</td>
+                    </tr>
+                    <tr>
+                        <td class="label">Koloid</td>
+                        <td>{koloid} ml</td>
+                    </tr>
+                    <tr>
+                        <td class="label">Kristaloid</td>
+                        <td>{kristaloid} ml <br><br></td>
+                    </tr>
+                    <tr>
+                        <td class="label">Golonagn Darah</td>
+                        <td>{goldar}</td>
+                    </tr>
+                    <tr>
+                        <td class="label">Transfusi sebelumnya</td>
+                        <td>{transfusi_sebelumnya}</td>
+                    </tr>
+                </table>
+            </td>
+            <td>
+                <table width="100%" border="1">
+                    <tr>
+                        <td class="label">HB</td>
+                        <td>{hb} mg%</td>
+                        <td class="label">BP</td>
+                        <td>{bp} mmHg</td>
+                    </tr>
+                    <tr>
+                        <td class="label">BB</td>
+                        <td>{bb} kg</td>
+                        <td class="label">HR</td>
+                        <td>{hr} x/mnt</td>
+                    </tr>
+                    <tr>
+                        <td class="label">TB</td>
+                        <td>{tb} cm</td>
+                        <td class="label">Temp</td>
+                        <td>{temp} 'C</td>
+                    </tr>
+                    <tr>
+                        <td class="label">Keadaan Pernafasan</td>
+                        <td colspan="3">{keadaan_pernafasan}</td>
+                    </tr>
+                    <tr>
+                        <td class="label">Status Gizi</td>
+                        <td>{status_gizi}</td>
+                        <td class="label">ASA</td>
+                        <td>{asa}</td>
+                    </tr>
+                </table>
+            </td>
+            <td width="20%">
+                <table width="100%">
+                    <tr>
+                        <td align="center">Dokter Anestesi<br><br><br><br><br><br></td>
+                    </tr>
+                    <tr>
+                        <td align="center">{DOK_ANAS}</td>
+                    </tr>
+                    <tr>
+                        <td align="center">Tanda tangan dan nama lengkap</td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+    </table>
+</div>
+
+  
+
+
+

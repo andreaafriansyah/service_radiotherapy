@@ -1,0 +1,174 @@
+<!-- start print_invoice_cover_letter_new.html -->
+<style type="text/css">
+	#lhd {margin-top:0;}
+	#lhd .ttl {padding: 5px 0 4px;}
+	#lhd .ttl span.nme {font-family: Cambria;}
+	#lhd .lgo {height: auto;width: auto;}
+	.info_firm_print { display: none; }
+	
+	@media print {
+		#previews {
+			margin: 1.2cm;
+		}
+	}
+</style>
+
+<script type="text/javascript">
+	function do_print() {
+		var no_surat = document.getElementById('no_surat').value;
+		
+		document.getElementById('no_surat_li').innerHTML = "<span>No</span>: " + no_surat;
+		var penjamin = $("#nama_penjamin").val();
+		
+		$(".info_firm").hide();
+		$("#firm_name").html(penjamin);
+		$(".info_firm_print").show();
+
+		window.print();
+
+		document.getElementById('no_surat_li').innerHTML = "<span>No</span>: <input type='text' name='no_surat' id='no_surat' value='"+no_surat+"' size='35px'>";
+
+		$(".info_firm").show();
+		$(".info_firm_print").hide();
+	}
+
+	function changeFirm (info, font_id) {
+	  	$("#"+font_id).html(info);
+	}
+</script>
+
+<div id="functions">
+	<ul>
+		<li><a href="#" onClick="do_print();">Print</a></li>
+		<li><a href="#" onClick="window.close();">Close</a></li>
+	</ul>
+</div>
+<div id="previews">
+	<div id="lhd" style="display:none;">
+		<div class="lgo"><img src="{VLOGO}" height="60px"></div>
+		<div class="ttl">
+			<span class="nme">{VCOMPANY}</span>
+			<span>{VADDRESS}</span>
+			<span>Phone : {COMPANY_PHONE}, Fax : {COMPANY_FAX}</span>
+			<span>{VCITY} - {VPROV}</span>
+		</div>
+	</div>
+	<table width="100%">
+    <thead>
+      <tr>
+        <td align="left">
+          <!-- <span style='float:left;'></span> -->
+          <div style="display: flex; justify-content: left; height: 80px;">
+          </div>
+        </td>
+      </tr>
+    </thead>
+  </table>	
+	<div id="hhr" class="ful" style="margin-top: 30px;">
+		<ul>
+			<li id="no_surat_li"><span>No</span>: <input type="text" name="no_surat" id="no_surat" value="{VREFERENCE}" size="35px"></li>
+			<li><span>Lampiran</span>: 1 (satu) berkas</li>
+			<li><span>Perihal</span>: Tagihan Pasien Jaminan</li>
+		</ul>
+	</div>	
+	<div id="ftr" class="tp1">
+		<div class="wpr">
+			<div class="npm">
+				<p>
+		
+					<br>
+					Yth.
+					<br>
+					<strong>						
+						<input class="info_firm" type="text" name="nama_penjamin" id="nama_penjamin" value="Pimpinan {VBILL_TO}" style="border: none; width: 80%;" onkeypress="changeFirm(this.value, 'firm_name');" onchange="changeFirm(this.value, 'firm_name');" />
+						<font class="info_firm_print" id="firm_name">{VBILL_TO}</font>
+					</strong>
+					
+					<!--<br>
+					<strong>{VDIVISION}</strong>-->
+					<br>
+					<!--strong>{VCONTACT_NAME}</strong-->
+					di - Tempat.
+					<br>
+					
+				</p>
+			</div>
+		</div>
+	</div>
+	<div id="ftr" class="tp1">
+		<div class="wpr">
+			<div class="npm">
+				<p>Dengan Hormat,</p>
+				<p>
+					Bersama ini kami lampirkan tagihan <font style="display:{DISPMANAR}">pasien rawat jalan maupun rawat inap</font> sebesar {VTOTAL} 
+					<br>
+					Terbilang :#{VTERBILANG} rupiah 
+					<br>
+					<!--b>
+						<input class="info_firm" type="text" name="nama_penjamin2" id="nama_penjamin2" value="{VBILL_TO}" style="border: none; width: 75%;" onkeypress="changeFirm(this.value, 'firm_name2');" onchange="changeFirm(this.value, 'firm_name2');" />
+        				<font class="info_firm_print" id="firm_name2">{VBILL_TO}</font>
+					</b-->
+
+					<br>untuk periode <INPUT TYPE='text' style='text-align:center;border-top:none;border-left:none;border-right:none;border-bottom: 1px dotted black'> s/d <INPUT TYPE='text' style='text-align:center;border-top:none;border-left:none;border-right:none;border-bottom: 1px dotted black'> <br>
+					Adapun perincian biaya pelayanan kesehatan terlampir
+				</p>
+				<!--p>
+					Dengan surat ini kami bermaksud untuk mengajukan biaya pengobatan<br>
+					Sebesar <b>{VTOTAL} ( {VTERBILANG} RUPIAH )</b> sesuai rincian terlampir.
+				</p-->
+				<p>Kami menganggap surat tagihan ini sudah DINYATAKAN BENAR dan DITERIMA, jika dalam waktu 2 minggu<br>
+				   sejak surat tagihan diterima TIDAK ADA TANGGAPAN/KONFIRMASI/REVISI dari pihak bapak/ibu.</p>
+				<p>Pembayaran mohon ditransfer melalui rekening:</p>
+			</div>
+		</div>
+	</div>
+	<div id="ftr" class="tp1">
+		<div class="wpr">
+			<div class="npm">
+				<left>
+				<strong>
+				{VBank_Account}
+				<br>
+				{VBranch}
+				
+				<br>
+				A/C : {VAccount_Number}
+				</strong>
+				</left>
+			</div>
+		</div>
+	</div>
+	<div id="ftr" class="tp1">
+		<div class="wpr">
+			<div class="npm">
+				<!--p>Kami berharap agar pembayaran dapat kami terima <b>paling lambat {SELISIHDATE} ({SELISIHKATA}) hari </b>setelah tagihan ini diterima.</p>
+				<p>Atas perhatian Bapak/Ibu kami ucapkan terima kasih.</p!-->
+				<p>Demikian penyampaian kami, atas perhatian dan kerjasamanya kami sampaikan banyak terima kasih.</p>
+			</div>
+		</div>
+	</div>
+	<div id="ftr" class="tp4">
+		<div class="wpr">
+			<div class="npm" style='width:200px;'>
+				<p align="center">
+        {VCITY}, {VDATE}<br>
+        Hormat kami,
+        <br>
+        <br>
+        <br>
+        <br>
+        <u>{NEW_JABFIN2}</u><br>
+        <!-- <u>{STAF}</u> -->
+        {VPRINT2}
+        </p>	
+			</div>
+		</div>
+	</div>
+	<br><br>
+	Tembusan : - Arsip
+</div>
+<div style="display:none; border: 1px dashed #fff; padding: 5px; margin: 5px; text-align: left; background: #FAF5FA;">
+	<input type="button" name="" OnCLick="window.location.replace('?mod=print_invoice_company_bill&cmd=print_invoice_cover_letter&is_excel=1&gaaid={VGAAID}&inv_num={VINV_NUM}&firm_id={VFIRM_ID}&is_inpatient={IS_INPATIENT}');window.print;" value="Print Cover Letter"  style="border-width: 3px; border-style: double;">
+	<!-- input type="button" name="" OnCLick="window.print();" value="Print Invoice"  style="border-width: 3px; border-style: double;"  !-->
+</div>
+<!-- END print_invoice_cover_letter.html -->

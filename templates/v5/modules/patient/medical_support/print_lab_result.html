@@ -1,0 +1,207 @@
+<link rel="stylesheet" type="text/css" media="screen" href="{RELPATH}/css/invoice.min.css">
+
+<!-- widget grid -->
+<section id="widget-grid" class="">
+
+	<!-- row -->
+	<div class="row">
+
+		<!-- NEW WIDGET START -->
+		<article class="col-xs-12 col-sm-12 col-md-12 col-lg-12">
+
+			<!-- Widget ID (each widget will need unique ID)-->
+			<div class="jarviswidget well jarviswidget-color-darken" id="wid-id-0" data-widget-sortable="false" data-widget-deletebutton="false" data-widget-editbutton="false" data-widget-colorbutton="false">
+				<!-- widget options:
+				usage: <div class="jarviswidget" id="wid-id-0" data-widget-editbutton="false">
+
+				data-widget-colorbutton="false"
+				data-widget-editbutton="false"
+				data-widget-togglebutton="false"
+				data-widget-deletebutton="false"
+				data-widget-fullscreenbutton="false"
+				data-widget-custombutton="false"
+				data-widget-collapsed="true"
+				data-widget-sortable="false"
+
+				-->
+				<header>
+					<span class="widget-icon"> <i class="fa fa-barcode"></i> </span>
+					<h2>Item #44761 </h2>
+
+				</header>
+
+				<!-- widget div-->
+				<div>
+
+					<!-- widget edit box -->
+					<div class="jarviswidget-editbox">
+						<!-- This area used as dropdown edit box -->
+
+					</div>
+					<!-- end widget edit box -->
+
+					<!-- widget content -->
+					<div class="widget-body no-padding">
+
+						<div class="widget-body-toolbar">
+
+							<div class="row">								
+
+								<div class="col-sm-12 text-align-right">
+
+									<!-- BEGIN DYNAMIC BLOCK: rprint -->
+									<div class="btn-group" id="bprint">
+										<a href="javascript:void(0)" class="btn btn-sm btn-primary" data-btn="print"> <i class="fa fa-edit"></i> {{Cetak}} </a>
+									</div>
+									<!-- END DYNAMIC BLOCK: rprint -->
+
+									<div class="btn-group" id="bclose">
+										<a href="javascript:void(0)" class="btn btn-default" data-dismiss="modal"> <i class="fa fa-plus"></i> {{Tutup}} </a>
+									</div>
+
+								</div>
+
+							</div>
+
+						</div>
+
+						<div class="padding-10">
+							<br>
+							<div class="pull-left">
+								<img src="{OLDPATH}/{vimg}" width="150" height="32" alt="hospital icon">
+
+								<address>
+									<br>
+									<strong>{company_name}</strong>
+									<br>
+									{company_address}
+									<br>
+									{city} - {provinsi}
+									<br>
+									<abbr title="Phone">P:</abbr> {company_phone}
+								</address>
+							</div>
+							<div class="pull-right">
+								<h1 class="font-400">Laboratory Result</h1>
+							</div>
+							<div class="clearfix"></div>
+							<br>
+							<div class="row">
+								<div class="col-sm-9">
+									
+									<table style="width:100%;" class="hinfo2">
+										<tr>
+											<td width="14%">Nama</td>
+											<td width="39%" class="isi_left">: {name_real} {gender}</td>
+											<td width="14%">No.RM</td>
+											<td width="33%" class="isi">: <em>{norm}</em></td>
+										</tr>
+										<tr>
+											<td>No.Registrasi</td>
+											<td class="isi_left">: {no_reg}</td>
+											<td>Poli/Ruangan</td>
+											<td class="isi">: {name_formal}, {class_name}</td>
+										</tr>
+										<tr>
+											<td>Umur</td>
+											<td class="isi_left">: {umur}</td>
+											<td>Penjamin</td>
+											<td class="isi">: {ifirm_name}</td>
+										</tr>
+										<tr>
+											<td>Dokter Pengirim</td>
+											<td class="isi_left">: {rujukan_dari}</td>
+											<td>Tgl. Sampling</td>
+											<td class="isi">: {tgl_sampling}</td>
+										</tr>
+										<tr>
+											<td>Alamat</td>
+											<td class="isi_left">: {address}<br></td>
+											<td>Tgl. Selesai</td>
+											<td class="isi">: {tgl_selesai}</td>
+										</tr>
+									</table>
+									<br>									
+								</div>								
+							</div>							
+
+							<table class="table table-hover">
+							<thead>
+								<tr align="center" style="border: ;">
+									<th style="border: ;">PEMERIKSAAN</th>
+									<th width="5%" style="display:none;border: ;">{FLAG}</th>
+									<th width="10%" style="border: ;">HASIL</th>
+									<th width="20%" style="border: ;">NILAI RUJUKAN</th>
+									<th width="10%" style="border: ;">SATUAN</th>
+									<th width="5%" style="display:none;border: ;">{METODE_PEMERIKSAAN}</th>
+								</tr>
+							</thead>
+							<tbody style="border:1px solid #ccc;">
+								<!-- BEGIN DYNAMIC BLOCK: row -->
+								<!--{VGROUP}-->
+								<tr>
+									<td style="white-space: normal;border: ;">&nbsp;&nbsp;{VNAMA_PARAM}</td>
+									<td align="center" style="white-space: normal;display:none;border: ;">{VFLAG}</td>
+									<td align="center" style="border: ;">&nbsp;{VRESULT}</td>
+									<td align="center" style="white-space: normal;border: ;">&nbsp;{VNORMAL}&nbsp;</td>
+									<td align="center" style="white-space: normal;border: ;">&nbsp;{VSATUAN}&nbsp;</td>
+			            <td style="white-space: normal;display:none;border: ;">{VMETODE_PEMERIKSAAN}</td>
+								</tr>
+								<!--{VSUB_PARAM}-->
+								<!-- END DYNAMIC BLOCK: row -->
+						  </tbody>
+			        </table>
+
+							<div class="invoice-footer">
+								<div class="row">
+
+									<table class="table table-hover">
+										<tbody style="border: ;">
+											<tr style="border: ;">
+												<td style="vertical-align: top;padding-bottom:20px;" colspan="2">
+													<div class="pnote normal" style="padding:0 10px;width:70%;">
+														<span><strong>Catatan :</strong></span>
+														<span>{VNOTE2}</span>
+														<!--<span><strong>Verify, by :</strong> {VVERIFY}</span>
+														<span><strong>Verify, at :</strong> {VVERIFYDATE}</span>
+														<span><strong>{Printed} {by} :</strong> {VPRINTED}</span>-->
+													</div>
+												</td>
+											</tr>
+											<tr>
+												<td width="50%" align="center" style="border: ;">
+												  <div style="height: 70px;">Dr. Penanggung Jawab</div>
+													<strong><u>{VDOK_TESTER}</u></strong>
+												</td>
+												<td width="50%" align="center" style="border: ;">
+												  <div style="height: 70px;">Analis</div>
+													<strong><u>{VANALIS}</u></strong>
+												</td>
+											</tr>
+										</tbody>
+									</table>
+
+							</div>
+						</div>
+
+					</div>
+					<!-- end widget content -->
+
+				</div>
+				<!-- end widget div -->
+
+			</div>
+			<!-- end widget -->
+
+		</article>
+		<!-- WIDGET END -->
+
+	</div>
+
+	<!-- end row -->
+
+</section>
+<!-- end widget grid -->
+
+<!-- LOAD JS FILE -->
+<script src="{RELPATH}/modules/patient/medical_support/medical_support.js"></script>

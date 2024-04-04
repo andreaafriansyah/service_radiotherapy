@@ -1,0 +1,45 @@
+<!-- START: bpjs_poly_search.html -->
+
+<script type="text/javascript">
+	function pilih (kode, nama)
+    {
+		window.opener.document.getElementById('poly').value = kode;
+		window.opener.document.getElementById('polyx').innerHTML = nama;
+
+		window.close();
+    }
+</script>
+
+<form name="form1" id="form1" method="POST" action="?mod=verifikasi_bpjs&cmd=bpjs_poly_search" class="forms">
+    <input type="hidden" name="pid" id="pid" value="{PID}" />
+
+    <header>{{Pencarian Poliklinik}}</header>
+
+    <div class="form-bg padding-10">
+        <fieldset>
+            <div>
+                <label>{{Nama Poliklinik / Kode Poliklinik}}</label>
+                <input type="text" name="cari" id="cari" value="{CARI}" />
+            </div>
+        </fieldset>
+    </div>
+
+    <footer>
+        <input class="btn btn-primary" type="submit" name="submit" value="{{CARI}}" />
+    </footer>
+</form>
+
+<table width="100%" border="1" class="typ2 strp">
+    <thead>
+        <tr>
+            <th>{{Kode Poliklinik}}</th>
+            <th>{{Nama Poliklinik}}</th>
+            <th>{{Pilih}}</th>
+        </tr>
+    </thead>
+    <tbody>
+        {DATA}
+    </tbody>
+</table>
+
+<!-- END: bpjs_poly_search.html -->

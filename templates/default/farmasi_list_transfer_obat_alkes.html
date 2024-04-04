@@ -1,0 +1,214 @@
+<!-- farmasi_list_transfer_obat_alkes.html -->
+<script type="text/javascript">
+
+function printPreview() {
+    
+    var dt ='';
+    
+    dt = dt +'&tgl1='+document.getElementById('tgl1').value;
+    dt = dt +'&tgl2='+document.getElementById('tgl2').value;
+    dt = dt +'&brg='+document.getElementById('brg').value;
+    dt = dt +'&pemesan='+document.getElementById('pemesan').value;
+    dt = dt +'&kode_gk_kirim='+document.getElementById('kode_gk_kirim').value;
+    dt = dt +'&kode_gk_terima='+document.getElementById('kode_gk_terima').value;
+    dt = dt +'&from='+document.getElementById('from').value;
+    dt = dt +'&is_cost={VIS_COST}';
+	dt = dt +'&kat='+document.getElementById('kat').value;
+	dt = dt +'&mat_group='+document.getElementById('mat_group').value;
+    popFullScreen('print.php?mod=print_cost_item_usage'+dt,'Window1','menubar=no,,,toolbar=no');
+}
+
+function set_val(id){
+    var datasplit   = id.split("_");
+    var gltid       = datasplit[0];
+    var kodebrg     = datasplit[1];
+    var kode_gk     = datasplit[2];
+    var brg         = datasplit[3];
+    var tgl1        = datasplit[4];
+    var tgl2        = datasplit[5];
+    var pemesan     = datasplit[6];
+
+    window.location.replace("?mod=farmasi_transfer_obat_alkes&cmd=farmasi_list_transfer_obat_alkes&delete=delete&gltid="+gltid+"&kodebrg="+kodebrg+"&kode_gk="+kode_gk+"&brg="+brg+"&tgl1="+tgl1+"&tgl2="+tgl2+"&pemesan="+pemesan+"&");
+}
+
+function otorisasi (id) {
+    var datasplit   = id.split("_");
+    var gltid       = datasplit[0];
+    var kodebrg     = datasplit[1];
+    var kode_gk     = datasplit[2];
+    var brg         = datasplit[3];
+    var tgl1        = datasplit[4];
+    var tgl2        = datasplit[5];
+    var pemesan     = datasplit[6];
+
+    NewWindow("?mod=authentifikasi&mode=admin&autgid=12&id="+id+"&description=delet_tb_gltid"+gltid+"_kodebrg"+kodebrg+"_kode_gk"+kode_gk+"_brg"+brg+"_tgl1"+tgl1+"_tgl2"+tgl2+"_pemesan"+pemesan+"&{SID}", "ganti_status", 600, 500, "no");
+    return false;
+}
+</script>
+<div class="general-container">
+
+    <!-- BEGIN DYNAMIC BLOCK: xlshide -->
+    <form action="" method="GET" id="frm1" name="frm1" class="forms">
+        <input type="hidden" name="mod" value="{VMOD}" />
+        <input type="hidden" name="from" id="from" value="{VFROM}" />
+        <input type="hidden" name="version" value="{VERSION}" />
+        <input type="hidden" name="cmd" value="{VCMD}" />
+        <input type="hidden" name="xls" value="" />
+        <input type="hidden" name="t_konfirm" value="{t_konfirm}" />
+        <header>{TITLE}</header>
+        <div class="padding-10 form-bg">
+            
+            <fieldset class="thd">
+                <div>
+                    <label class="float-fix">Periode</label>
+                    <input class="float" style="width: 38%" type="text" name="tgl1" id="tgl1" size="11" maxlength="10" value="{tgl1}" readonly="readonly" /> 
+                    <span class="float fas fa-calendar append" style="margin-right: 10px;" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+                    <input class="float" style="width: 38%" type="text" name="tgl2" id="tgl2" size="11" maxlength="10" value="{tgl2}" readonly="readonly"/> 
+                    <span class="float fas fa-calendar append" onclick="return showCalendar('tgl2', 'dd-mm-y')"></span>
+                </div>
+            </fieldset>
+            <fieldset class="thd">
+                <div>
+                    <label>{Barang}</label>
+                    <input type="text" name="brg" id="brg" value="{brg}" placeholder="Contoh : Nama Barang" />
+                </div>
+            </fieldset>
+            <fieldset class="thd">
+                <div>
+                    <label>{{Petugas}}</label>
+                    <input type="text" name="pemesan" id="pemesan" value="{pemesan}" placeholder="Contoh : Adam Hussein" />
+                </div>
+            </fieldset>
+            <fieldset class="fix"></fieldset>
+	     <fieldset class="thd">
+                <div>
+                    <label>Kategori Barang</label>
+                    {CKATBARANG}
+                </div>
+            </fieldset>
+
+            <fieldset class="thd">
+                <div>
+                    <label>{Gudang Pengirim}</label>
+                    {CB_PENGIRIM}
+                </div>
+            </fieldset>
+            <fieldset class="thd">
+                <div>
+                    <label>{Gudang Penerima}</label>
+                    {CB_PENERIMA}
+                </div>
+            </fieldset>
+            <fieldset class="fix"></fieldset>
+            <!--fieldset class="fth">
+                <div>
+                    <label>Kategori Barang</label>
+                    {CKATBARANG}
+                </div>
+            </fieldset-->
+            <fieldset class="fth">
+                <div>
+                    <label>Material Group</label>
+                    {COMB_MATERIAL_GROUP}
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{{Konfirmasi Transfer}}</label>                    
+                    <span><input name="chkb" id="chkb" type="checkbox" value="1" {VCHKB}/> Belum Verifikasi Barcode</span> &nbsp;&nbsp;&nbsp;
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>Tampilkan Transaksi Verifikasi</label>                                        
+                    <span><input name="chk_trx_verif" id="chk_trx_verif" type="checkbox" value="1" {VCHKB_TRX_VERIF}/> *Ceklis bila akan menggunakan filter ini</span>
+                </div>
+            </fieldset>
+	    <fieldset class="fth">
+                <div>
+                    <label>{{Jumlah yang belum di verifikasi}}</label>
+                    <span>{VCOUNT_UNCONFIRM}</span>
+                </div>
+            </fieldset>
+            <!--fieldset class="fth">
+                <div>
+                    <label>{{Jumlah yang belum di verifikasi}}</label>
+                    {VCOUNT_UNCONFIRM}
+                </div>
+            </fieldset-->
+
+        </div>
+        <footer>
+            <input type="button" class="btn btn-default" value="Simpan Ke Excel" onclick="frm1.xls.value='yes';frm1.submit();" /> 
+            <input type="button" class="btn btn-default" value="cetak" onclick="printPreview();" />
+        	<input type="button" class="btn btn-default" value="Baru " {ONCLICK} {hide_btn_baru} /></td>
+            <input type="submit" class="btn btn-primary" value="Cari" name="search" onclick="frm1.xls.value='';" />
+        </footer>
+    </form>
+    <!-- END DYNAMIC BLOCK: xlshide -->
+
+
+    <table width="100%" class="typ1 strp">
+    <!--table width="2000" id="mainTable"-->
+    <thead align="center"> 
+        <tr>
+            <th>{{Fungsi}}</th>
+            <th >KODE</th>   
+            <th width="120">{TANGGAL}</th>
+            <th width="225">{ITEM}</th>
+            <th width="25">{JMLREQ}</th>
+            <th width="35">{JUMLAH}</th>
+            <th width="85">NOMINAL</th>
+            <th width="125">{{Description}}</th>
+            <th width="205">Gudang {PENGIRIM}</th>
+            <th width="205">Gudang {PENERIMA}</th>
+            <th>SPBGK</th>
+            <th>{PETUGAS}</th>
+            <!--th>{{Delete}}</th-->
+        </tr>
+    </thead>
+    <tbody>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+      <tr> 
+        <td>{VFUNGSI} {VDELETE}</td>
+        <td >{VKODE}</td>       
+        <td align="center">{VTANGGAL}</td>
+        <td>{VSPB}</td>
+        <td>{VJMLREQ}</td>
+        <td>{VJUMLAH}</td>
+        <td align="right">{VNOMINAL}</td>
+        <td>{VDESC}</td>
+        <td>{VPENGIRIM}</td>
+        <td>{VPENERIMA}</td>
+        <td>{VSPBGK}</td> 
+        <td>{VPETUGAS}</td>
+        <!--td>{VDELETE}</td-->
+      </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+    </tbody>
+    <tfoot>
+        <tr>
+            <td colspan="12" class="paging">{PREVNEXT}</td>
+        </tr>
+    </tfoot>
+    </table>
+
+
+</div>
+
+
+<script type="text/javascript">
+	if(typeof tableScroll == 'function'){tableScroll('mainTable');}
+    
+    {ALERTS}
+    
+    $("a#del").click(function(event)
+    {
+        if (!confirm("Data akan dihapus ?"))
+        {
+            event.preventDefault();
+        }        
+    });
+</script>    
+
+<!-- end farmasi_list_transfer_obat_alkes.html -->

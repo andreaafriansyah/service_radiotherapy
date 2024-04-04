@@ -1,0 +1,42 @@
+<!-- B:eclaim_list_patient_xls.html -->
+<style type="text/css">
+	table tr td {border:solid .6px #000; vertical-align:top;}
+	table tr.head td {text-align:center;font-weight:bold;}
+</style>
+<table width="100%">
+	<tr>
+		<th colspan="11" align="center">
+			LAPORAN REKAP KLAIM - {RSNAME} {KELURAHAN}<br>
+			Pasien {REG_TYPE}, Periode {PERIODENYA} {VTGL1} s.d. {VTGL2}
+		</th>
+	</tr>
+	<tr class="head">
+		<td>No</td>
+		<td>Tgl. Masuk</td>
+		<td>Tgl. Pulang</td>
+		<td>No. RM</td>
+		<td>Nama Pasien</td>
+		<td>No. Klaim / SEP</td>
+		<td>INACBG</td>
+		<td>Top Up</td>
+		<td>Total Tarif</td>
+		<td>Tarif RS</td>
+		<td>Jenis</td>
+	</tr>
+	<!-- BEGIN DYNAMIC BLOCK: row -->
+	<tr>
+		<td>{VNO}</td>
+		<td align="center" style='mso-number-format:"d mmm yyyy"'>{VTGL_MASUK}</td>
+		<td align="center" style='mso-number-format:"d mmm yyyy"'>{VTGL_PULANG}</td>
+		<td align="center" style='mso-number-format:"@"'>{RM}</td>
+		<td>{VPASIEN}</td>
+		<td align="center">{VSEP}{VNO_COVID}</td>
+		<td align="center">{VCBG_CODE}</td>
+		<td style='mso-number-format:"#,##0"'>{TOPUPRS}</td>
+		<td style='mso-number-format:"#,##0"'>{VCBG_TOTAL}</td>
+		<td style='mso-number-format:"#,##0"'>{TARIFRS}</td>
+		<td align="center">{VREG_TYPE}</td>
+	</tr>
+	<!-- END DYNAMIC BLOCK: row -->
+</table>
+<!-- B:eclaim_list_patient_xls.html -->

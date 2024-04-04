@@ -1,0 +1,105 @@
+<!-- BEGIN DYNAMIC BLOCK: PRINT_HIDE -->
+<style media="print">
+  #previews {
+    margin-top: -10px;
+  }
+</style>
+
+<div id="functions">
+    <ul>
+        <li><a href="#" onclick="JavaScript:window.print();">Print</a></li>
+        <li><a href="#" onclick="JavaScript:makePDF();">PDF</a></li>
+        <li><a href="#" onclick="JavaScript:window.close();">Close</a></li>
+    </ul>
+</div>
+<!-- END DYNAMIC BLOCK: PRINT_HIDE -->
+<div id="previews">
+
+    <div id="lhd" style="border:none !important">
+        <div class="lgo"><img src="{RS_LOGO_PRINT_NOTXT}" class="omni" style="width: auto;height: 90px;"></div><br>
+        <div class="ttl">
+            <span style="font-family: Arial;" class="nme">{RS NAME}</span>
+            <!-- <span><b>{VNAMA_PENYELENGGARA}</b></span> -->
+            <span>{RS ADDRESS}</span>
+            <span>Phone : (022) 860 23 000, Fax : (022) 860 23 000</span>
+            <span>{RS CITY} - {RS PROVINSI}</span>
+        </div>
+    </div>
+
+    <h2 class="bdr">
+      <div style="text-align:center">
+           BUKTI PRODUKSI BARANG
+        </div>
+    </h2>
+
+    <table width="100%" class="pad" style="font-weight:bold">
+        <tr>
+            <td width="20%" class="label">Tgl. Produksi</td>
+            <td>: {TGL_TRANS}</td>
+				</tr>
+				<tr>
+            <td class="label">Formula / Item</td>
+            <td>: {NAMA}</td>
+        </tr>
+				<tr>
+            <td class="label">QTY / Satuan</td>
+            <td>: {JUMLAH} / {SATUAN}</td>
+        </tr>
+				<tr>
+            <td class="label">Unit / Lokasi</td>
+            <td>: {GUDANG}</td>
+        </tr>
+    </table>
+    <table border="1" width="100%" class="bdr1 pad sml">
+        <thead>
+            <tr>
+                <th width="1%" >NO</th>
+								<th>Kode</th>
+								<th>Nama Bahan Baku</th>
+								<th>Jumlah</th>
+								<th>Satuan</th>
+								<th>Harga</th>
+						</tr>
+				</thead>
+				<tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr>
+                <td>{VNO}</td>
+								<td>{VKODE}</td>
+								<td>{VNAMA_BRG}</td>
+								<td>{VJUMLAH}</td>
+								<td>{VSATUAN}</td>
+								<td>{VHARGA}</td>
+						</tr>
+						<!-- END DYNAMIC BLOCK: row -->
+				</tbody>
+				<tfoot>
+						<tr>
+							<td colspan="5" align="right"><b>Total Harga : </b></td>
+							<td><b>{VTOTAL}<b></td>
+						</tr>
+						<tr>
+              <td colspan="5" align="right"><b>Fixed Cost : </b></td>
+              <td><b>{VCOST}<b></td>
+            </tr>
+						<tr>
+              <td colspan="5" align="right"><b>Grand Total : </b></td>
+              <td><b>{VGRAND}<b></td>
+            </tr>
+				</tfoot>
+			</table>
+			<table width="100%" class="pad">
+				<tr>
+					<td align="center" width="50%">
+						Dibuat Oleh,
+						<br><br><br><br><br>
+						( {VUSER} )
+					</td>
+					<td align="center" width="50%">
+            Diketahui Oleh,
+            <br><br><br><br><br>
+            (<input type="text" style="border:1px solid white;pointer-events:none"> )
+          </td>
+				</tr>
+			</table>
+</div>

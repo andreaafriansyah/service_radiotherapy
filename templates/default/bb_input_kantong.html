@@ -1,0 +1,118 @@
+<!-- start bb_input_kantong.html -->
+<script language="javascript">
+function chkform_addform(frm)
+{
+	<!-- BEGIN DYNAMIC BLOCK: rowjs -->
+	if (!checkBlank(GetObjectByName("gol[{VPARAMID}]"))) return false;
+	if (!checkBlank(GetObjectByName("rh[{VPARAMID}]"))) return false;
+	if (!checkBlankAndNumber(GetObjectByName("cc[{VPARAMID}]"))) return false;
+	if (!checkBlank(GetObjectByName("ktg[{VPARAMID}]"))) return false;
+	<!-- END DYNAMIC BLOCK: rowjs -->
+	return true;
+}
+</script>
+<form id="form1" name="form1" method="post" action="?mod=bloodbank_inventory&cmd=bb_input_kantong_act&{SID}" onsubmit="return chkform_addform(this);">
+<input type="hidden" name="bboid" value="{VBBOID}" />
+<table width="100%"  cellspacing="0" >  
+  <tr> 
+    <td align="left"><img src="images/icon/pack_go.gif" width="16" height="14" align="absmiddle">{TITLE} 
+    </td>
+  </tr>
+</table>
+  <table width="100%"   >
+  <tr>
+    <td class="garis">
+      <table width="100%"    >
+      <tr>
+        <td colspan="6" bgcolor="#ADC2B3">I. PENERIMAAN DARAH  </td>
+        </tr>
+      
+      <tr>
+        <td bgcolor="EAF6EC">No Penerimaan </td>
+        <td colspan="5" bgcolor="EAF6EC">{V_NT}</td>
+      </tr>
+      <tr>
+        <td bgcolor="EAF6EC">Nama Penerima </td>
+        <td colspan="5" bgcolor="EAF6EC">{V_NP}</td>
+        </tr>
+      <tr>
+        <td bgcolor="EAF6EC">Asal Darah </td>
+        <td colspan="5" bgcolor="EAF6EC">{V_NAMA}</td>
+        </tr>
+      <tr>
+        <td bgcolor="EAF6EC">Tanggal Masuk </td>
+        <td colspan="5" bgcolor="EAF6EC">{V_TGL} / {V_BLN} / {V_THN} </td>
+        </tr>
+      <tr>
+        <td bgcolor="EAF6EC">Keterangan</td>
+        <td colspan="5" bgcolor="EAF6EC">{V_KET}</td>
+        </tr>
+      
+      <tr>
+        <td colspan="6" bgcolor="#ADC2B3">II. DAFTAR DARAH YANG DITERIMA </td>
+        </tr>
+		 <tr>
+          <th bgcolor="EAF6EC">JENIS DARAH </th>
+          <th bgcolor="EAF6EC">ABO</th>
+          <th bgcolor="EAF6EC">RHESUS</th>
+          <th bgcolor="EAF6EC">VOLUME</th>
+          <th bgcolor="EAF6EC">NO KANTONG </th>
+          <th width="13%" bgcolor="EAF6EC">TGL EXPIRED </th>
+          </tr>
+		<!-- BEGIN DYNAMIC BLOCK: row -->
+       
+        <tr>
+        <td colspan="6" bgcolor="EAF6EC">&nbsp;<u>{VGROUP}</u></td>
+        </tr>
+	  <!-- BEGIN DYNAMIC BLOCK: row1 -->
+      <tr>
+        <td width="25%" bgcolor="EAF6EC">{VPARAM}</td>
+        <td width="10%" align="center" bgcolor="EAF6EC"><input type="hidden" name="bbodid[{VPARAMID}]" value="{VPARAMID}" />
+		  <select name="gol[{VPARAMID}]" >
+		  <option></option>
+          <option value="A">A</option>
+          <option value="B">B</option>
+          <option value="AB">AB</option>
+          <option value="O">O</option>
+        </select></td>
+        <td width="10%" align="center" bgcolor="EAF6EC"><select name="rh[{VPARAMID}]" >
+		  <option></option>
+          <option value="+">+</option>
+          <option value="-">-</option>
+        </select></td>
+        <td width="10%" align="center" bgcolor="EAF6EC"><input type="text" name="cc[{VPARAMID}]" size="7" />
+          cc</td>
+        <td width="20%" align="center" bgcolor="EAF6EC"><input type="text" name="ktg[{VPARAMID}]" /></td>
+        <td width="25%" bgcolor="EAF6EC">
+		<select name="dx[{VPARAMID}]" id="dx[{VPARAMID}]" >
+		{dx}
+        
+		</select> / 
+		<select name="mx[{VPARAMID}]" id="mx[{VPARAMID}]" >
+		{mx}
+        
+		</select> /
+		<select name="yx[{VPARAMID}]" id="yx[{VPARAMID}]" >
+		{yx}
+        
+		</select>        </td>
+        </tr>
+		
+		<!-- END DYNAMIC BLOCK: row1 -->
+		 <!-- END DYNAMIC BLOCK: row -->
+    </table>      </td>
+  </tr>
+  <tr>
+    <td>&nbsp;</td>
+    </tr>
+  
+  <tr>
+    <td align="center">
+	<input type="submit" name="Submit" value=" Simpan "  />
+	&nbsp;&nbsp;
+    <input name="Button" type="button" id="Submit" value=" Tutup "  onClick="history.go(-1);" />	</td>
+    </tr>
+</table>
+    <!-- end bb_input_kantong.html -->
+</form>
+ 

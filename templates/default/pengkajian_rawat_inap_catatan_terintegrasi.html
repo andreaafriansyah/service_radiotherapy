@@ -1,0 +1,149 @@
+<!--Start pengkajian_rawat_inap_catatan_terintegrasi.html-->
+
+<style>
+	
+	.listing { padding: 10px; box-shadow: 0 0 2px rgba(0,0,0,.2); }
+	.listing table { font-family: 'Open Sans'; clear: both; }
+	.listing table tbody { border: 2px solid #99BBE8; }
+	.listing form { background: #DFE8F6; margin: 2px; padding: 15px; outline: none; border: 1px solid #AFC4D7; box-shadow: 0 0 1px rgba(0,0,0,.2); }
+	.listing form table { width: 100%!important; }
+	.listing td { padding: 0; background: #FEFEF9; }
+	.listing td tbody { border: 1px solid #99BBE8; }
+	.listing td td { border: none; padding: 10px; border-bottom: 1px dotted #EEEEEE; }
+	.listing td td:first-child { font-weight: bold; }
+
+	.listing td:last-child form 	{ background: #DFF6DF; border: 1px solid #B9D8B0; }
+	.listing td:last-child tbody 	{ border: 1px solid #B9D8B0; }
+
+	i 								{ display: inline-block; color: #1A7E5A; padding: 0 2px; }
+
+	.notes-date 					{ background: #8FABE0!important; color: #FFFFFF; font-family: 'Open Sans'; font-size: 16px; font-weight: bold; border: none!important; text-transform: uppercase; }
+
+	.notes-title 					{ padding-bottom: 5px; border-bottom: 1px dotted #99BBE8; text-shadow: 0 0 2px rgba(0,0,0,.2); }
+	.notes-title .function			{ float: right; padding: 0; margin-left: 10px; }
+	.notes-title strong				{ color: #1A7E5A; font-family: 'Open Sans'; font-size: 14px; font-weight: bold; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+	.notes-title .user-title		{ color: #DB453F; text-transform: uppercase; font-family: 'Arial'; font-size: 10px; font-weight: bold; letter-spacing: 2px; display: block; clear: both; margin-top: 5px;  }
+	.notes-title .user-title .time	{ float: right; }
+
+	td:last-child .notes-title 		{ border-bottom: 1px dotted #B9D8B0; }
+	td:last-child .notes-title strong { color: #1A227E; }
+	td:last-child .notes-title .user-title { color: #5A9D64; }
+
+	.shows							{ border-bottom: 1px dotted #99BBE8; cursor: pointer; display: block; text-align: right; padding: 5px 0; }
+	.soap							{ /*display: none;*/ }
+	td table						{ /*display: none;*/ box-shadow: 0 0 2px rgba(0,0,0,.2) inset; }
+	td:last-child .shows 			{ border-bottom: 1px dotted #B9D8B0; }
+
+	.notes-info 					{ overflow: hidden; margin-top: 5px; text-shadow: 0 0 2px rgba(0,0,0,.2); }
+	.notes-info .floats				{ float: left; width: 50%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+	.notes-info .floats.full 		{ width: 100%; }
+	.notes-info .floats label 		{ color: #5A719D; text-transform: uppercase; font-family: 'Arial'; font-size: 8px; letter-spacing: 1px; display: block; }
+	.notes-info .floats strong 		{ font-size: 12px; color: #1A237E; }
+	.notes-info .floats div 		{ color: #DB453F; float: right; margin-top: 12px; }
+
+</style>
+
+<script>
+	$(document).ready(function() {
+		$('.shows').click(function(){ 
+			$(this).next('table').toggle();
+		});	
+	});
+function save_soap_session()
+{
+  var diagnosa_s = $("#cat_s").val();
+  var diagnosa_o = $("#cat_o").val();
+  var diagnosa_a = $("#cat_a").val();
+  var diagnosa_p = $("#cat_p").val();
+  var url = "?mod=ranap_pengkajian&cmd=save_session_soap_ct";
+  var data = {regpid:{REGPID}, diagnosa_s:diagnosa_s, diagnosa_o:diagnosa_o, diagnosa_a:diagnosa_a, diagnosa_p:diagnosa_p};
+  
+	$.post(url, data, function(res){
+		//console(res);
+		console.log("masuk");
+		// console.log(data);
+	});
+}
+</script>
+
+<ul class="tab" style="">
+    <li style="width:50%"><a href="#" class="current" style="border-right: 1px solid #BDBDBD;">Catatan Terintegrasi</a></li>
+</ul>
+<div class="subwrap">
+<!--
+	<h1>SOAP {SOAP_TITLE}</h1>
+	<form method="post" name="frm" id="frm" action="?mod={MOD}&regpid={REGPID}&from=ct&pid={PID}&{SID}" style="display: {DISPSOAP}">
+		<input type="hidden" name="jenis_soap" value="{jenis_soap}">
+		<table width="100%">
+			<tr>
+				<td width="50%" class="group tits">Subjective</td>
+				<td width="50%" class="group tits">Objective</td>
+			</tr>
+			<tr>
+				<td><textarea name="{cat_s}" id="cat_s" onblur="save_soap_session();" class="soap" style="width: 100%; height: 100px;" {dis}>{cat_s}</textarea></td>
+				<td><textarea name="{cat_o}" id="cat_o" onblur="save_soap_session();" class="soap" style="width: 100%; height: 100px;" {dis}>{cat_o}</textarea></td>
+			</tr>
+			<tr>
+				<td class="group tits">Assesment</td>
+				<td class="group tits">Planning</td>
+			</tr>
+			<tr>
+				<td><textarea name="{cat_a}" id="cat_a" onblur="save_soap_session();" class="soap" style="width: 100%; height: 100px;" {dis}>{cat_a}</textarea></td>
+				<td><textarea name="{cat_p}" id="cat_p" onblur="save_soap_session();" class="soap" style="width: 100%; height: 100px;" {dis}>{cat_p}</textarea></td>
+			</tr>
+		</table>
+		
+		<input type="submit" value="SUBMIT" id="submit">
+
+	</form>
+	-->
+	<h1>Catatan Terintegrasi</h1>
+	
+	<div class="listing">
+
+		<table width="100%">
+			<tbody>
+				<tr>
+					<th width="50%">{CATATAN_DOKTER}</th>
+					<th width="50%"><!--{CATATAN_PERAWAT}-->Catatan Perawat, Farmasi Klinis, Ahli Gizi & Fisioterapis</th>
+				</tr>
+				<!-- BEGIN DYNAMIC BLOCK: row -->
+				<tr>
+				  <td colspan="2" class="notes-date"><!-- {TANGGAL} -->{DATE}</td>
+				</tr>
+				<tr style="background: #fff;">
+					<td style="padding: 0; border: none!important;">
+
+						{VDOKTER}
+						{VCATATAN_DOKTER}
+						{ENTRY} {VENTRY}
+
+			        </td>
+					<td style="padding: 0; border: none!important;">
+
+						{VPERAWAT}
+						{VCATATAN_PERAWAT}
+						
+			        </td>
+				</tr>
+				<!-- END DYNAMIC BLOCK: row -->
+			</tbody>
+			<tfoot>
+				<tr>
+					<td colspan="2">
+						<input name="bAllDiagnosa" type="button" id="bAllDiagnosa" onclick="NewWindow('?mod=patient_soap&cmd=list_soap_all&pid={PID}&{SID}', 'popAllCatDiag',800,600,'yes');return false;" value="Semua Catatan Diagnosa"/>
+					</td>
+				</tr>
+			</tfoot>
+		</table>
+	    
+		<!-- <input name="tracer" type="button" value="Print" onclick="NewWindow('?mod=print_catper&regpid={REGPID}&pid={PID}&{SID}','select_formula',850,600,'yes');">
+		<input type="button" name="bDiagnosa" value="Catatan Diagnosa" onclick="NewWindow('?mod=pasien_catatan_siboy&cmd=catatan_soap&regpid={REGPID}&pid={PID}&{SID}', 'popCatDiag',800,600,'yes');return false;" /> -->
+
+
+	</div>
+
+
+</div>
+
+<!--End pengkajian_rawat_inap_catatan_terintegrasi.html

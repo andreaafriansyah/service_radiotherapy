@@ -1,0 +1,164 @@
+<!-- start report_ok_bulanan.html -->
+<script language="javascript">
+function export_to_excel()
+{
+	//document.tampil.action = '?mod=report_ok&cmd=report_ok_bulanan&{SID}&is_excel=1';
+	//document.tampil.submit();
+    var m = $('#m').val();
+    var y = $('#y').val();
+    var mod = 'print_no_style.php?mod=report_ok&cmd=report_ok_bulanan&m='+m+'&y='+y+'&{SID}&is_excel=1';
+    window.location.replace(mod);
+}
+function tampil()
+{
+	document.tampil.action = '?mod=report_ok&cmd=report_ok_bulanan&{SID}';
+	document.tampil.submit();
+}
+function get_tdk(id)
+{
+    var orjid = id.value;
+
+    //var otdkid = document.tampil.tindakan_ok.value;
+
+    $.post('?mod=report_ok&cmd=get_tdk',{orjid:orjid},function(data){
+
+    document.getElementById('tdk_ok').innerHTML = data;
+
+    });
+}
+</script>
+<h1>{TITLE}</h1>
+<form action="?mod=report_ok&cmd=report_ok_bulanan&{SID}" method="post" name="tampil" style="width: 500px;" class="centered">
+<input type="hidden" name="rep_id" id="rep_id" value="{vrep_id}">
+<table width="100%" cellpadding="0" cellspacing="0">
+<tr style="display: {SHOWTIPE};">
+    <td width="25%" class="label">{Tipe_Report}</td><td >
+    <input type='radio' name='rep' value="daily" id="rep" {CHK1} />
+	{Harian} &nbsp;&nbsp; 
+	<input type="radio" name='rep' value="yearly" id="rep" {CHK2}/> 
+    {Tahunan} 
+    
+	</td>
+</tr>
+<tr id="trtgl" style="display:{VBULAN}">
+    <td width="15%" class="label" >&nbsp;{PERIODA} : &nbsp; </td>
+    <td>{CB_BLN} </td>
+</tr>
+<tr id="trtahun" style="display: {VTAHUN};"><td width="15%" class="label">{PERIODE}</td>
+      <td>{YY}</td>
+  </tr>
+  <Tr>
+      <td class='label'>Tipe Rawat</td>
+      <td>{COMBO_RAWAT}</td>
+  </Tr>
+  <Tr>
+      <td class='label'>Jenis Operasi</td>
+      <td>{COMBO_JENIS} <font id='tdk_ok'>{COMBO_TINDAKAN}</font></td>
+  </Tr>
+</table>
+<input type="submit" name="login_button" class="buttons" value="{TAMPIL}" onclick="document.tampil.login_button.disabled=true;document.tampil.login_button.bgcolor='#ABB4CC';document.tampil.login_button.value='PLEASE WAIT ....';tampil();" />&nbsp;
+<input type="button" name="excel_button" class="buttons" value="Export to Excel" onclick="window.location.replace('?mod=report_ok&cmd=report_ok_bulanan&is_excel=1&rep='+document.getElementById('rep_id').value+'&m='+document.getElementById('m').value+'&y='+document.getElementById('y').value+'&yy='+document.getElementById('yy').value)" />&nbsp;
+<input type="button" onclick="JavaScript:window.close();" value="Tutup"/>
+</form>
+	
+<div class="listing">
+<table width="100%" cellpadding="0" cellspacing="1" >
+    <thead>
+    <tr>
+        <th rowspan="3">{tanggal}</th>
+        <th colspan="9">{jml_kasus}</th>
+        <th colspan="2" rowspan="2">{jml_pelayanan}</th>
+        <th rowspan="3">{total}</th>
+    </tr>
+    <tr>
+        <th colspan="4">ODC</th>
+        <th colspan="5">{ranap}</th>
+    </tr>
+    <tr>
+        <th>{besar}</th>
+        <th>{sedang}</th>
+        <th>{kecil}</th>
+        <th>{other}</th>
+        <th>{khusus}</th>
+        <th>{besar}</th>
+        <th>{sedang}</th>
+        <th>{kecil}</th>
+        <th>{other}</th>
+        <th>ODC</th>
+        <th>{ranap}</th>
+    </tr>
+    </thead>
+    <tbody>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr>
+        <td align="center">{VTGL}</td>
+        <td align="center">{VODCBESAR}</td>
+        <td align="center">{VODCSEDANG}</td>
+        <td align="center">{VODCKECIL}</td>
+        <td align="center">{VODCOTHER}</td>
+        <td align="center">{VRIKHUSUS}</td>
+        <td align="center">{VRIBESAR}</td>
+        <td align="center">{VRISEDANG}</td>
+        <td align="center">{VRIKECIL}</td>
+        <td align="center">{VRIOTHER}</td>
+        <td align="center">{VJPODC}</td>
+        <td align="center">{VJPRI}</td>
+        <td align="center">{VTOT}</td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+    </tbody>
+    <tfoot>
+    <tr>
+        <td>{total}</td>
+        <td align="center">{VT_ODCBESAR}</td>
+        <td align="center">{VT_ODCSEDANG}</td>
+        <td align="center">{VT_ODCKECIL}</td>
+        <td align="center">{VT_ODCOTHER}</td>
+        <td align="center">{VT_RIKHUSUS}</td>
+        <td align="center">{VT_RIBESAR}</td>
+        <td align="center">{VT_RISEDANG}</td>
+        <td align="center">{VT_RIKECIL}</td>
+        <td align="center">{VT_RIOTHER}</td>
+        <td align="center">{VT_JPODC}</td>
+        <td align="center">{VT_JPRI}</td>
+        <td align="center">{VT_TOT}</td>
+    </tr>
+    <tr>
+        <td>{rata-rata}</td>
+        <td align="center">{VR_ODCBESAR}</td>
+        <td align="center">{VR_ODCSEDANG}</td>
+        <td align="center">{VR_ODCKECIL}</td>
+        <td align="center">{VR_ODCOTHER}</td>
+        <td align="center">{VR_RIKHUSUS}</td>
+        <td align="center">{VR_RIBESAR}</td>
+        <td align="center">{VR_RISEDANG}</td>
+        <td align="center">{VR_RIKECIL}</td>
+        <td align="center">{VR_RIOTHER}</td>
+        <td align="center">{VR_JPODC}</td>
+        <td align="center">{VR_JPRI}</td>
+        <td align="center">{VR_TOT}</td>
+    </tr>
+    </tfoot>
+</table>
+</div>
+<!-- end report_ok_bulanan.html -->
+<script>
+$(function()
+{
+	$('input#rep').click(function()
+    {
+		var valnya = $(this).val();
+        if(valnya=='yearly'){
+			$('tr#trtgl').css("display", "none");
+			$('tr#trtahun').css("display", "");
+            $('#rep_dy').val('yearly');
+			$('#rep_id').val('yearly');
+		}else{
+			$('tr#trtgl').css("display", "");
+			$('tr#trtahun').css("display", "none");
+            $('#rep_dy').val('daily');
+            $('#rep_id').val('daily');
+		}
+    });   
+});
+</script>

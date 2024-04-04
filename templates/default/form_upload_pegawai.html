@@ -1,0 +1,109 @@
+<!-- start form_upload_pegawai.html -->
+<script language="JavaScript">
+var count = 0;
+function plwait()
+{
+	obj1 = document.getElementById('frm');
+	obj2 = document.getElementById('msg');
+
+	obj1.style.visibility = "hidden";
+	obj1.style.display = "none";
+	obj2.style.visibility = "";
+	obj2.style.display = "";
+	
+	updating(obj2); // disini terjadi sebuah looping
+	obj1.submit();
+}
+function updating(obj2)
+{
+	count++;
+	obj2.innerHTML = obj2.innerHTML + ".";
+	if(count < 60)
+	{
+		setTimeout("updating(obj2);", 200);
+	}
+}
+
+function donlod_peg() {
+	// var offset = $('select[name=offset]').val()
+	// window.location.replace('?mod=upload_patient&cmd=act_download_pegawai&offset='+offset+'&{SID}');
+	window.location.replace('?mod=upload_patient&cmd=act_download_pegawai&{SID}');
+}
+
+function donlod_temp_peg() {
+	window.location.replace('?mod=upload_patient&cmd=act_download_temp_pegawai&{SID}');
+}
+</script>
+
+<div class="general-container">
+
+	<form name="frm" id="frm" method="post" action="?mod=upload_patient&cmd=act_upload_pegawai&{SID}" enctype="multipart/form-data" class="forms">
+		<header>Upload File {untuk} {Update_Pegawai}</header>
+		<div class="padding-10 form-bg">
+			<fieldset class="">
+				<div>
+					<label>Select File (*.xls)</label>
+					<input name="file" type="file" size="40" >
+				</div>
+			</fieldset>
+			<!-- <fieldset class="hlf">
+				<div>
+					<label>Range Data Pegawai</label>
+					{VRANGE}
+				</div>
+			</fieldset> -->
+		</div>
+		<footer>
+			<div class="left">
+				<input class="btn btn-default" type="reset" name="Reset" value="Reset" >
+				<input class="btn btn-default" type="button" name="Button" value="Download Template" onclick="donlod_temp_peg()">
+				<input class="btn btn-default" type="button" name="Button" value="{Simpan}"  onClick="plwait();"> 
+			</div>
+			<input class="btn btn-default" type="button" name="btndl"  id="btndl"  value="Download Data Pegawai" style="float:right" onclick="donlod_peg();" />
+		</footer>
+	</form>
+
+	<div id="msg" style="display:none; visibility:hidden;">Please Wait</div>
+
+	<div style="width:49%;float:left; overflow: hidden;">
+	<table width="100%" class="typ1 strp">
+		<div class="header">DEPARTEMEN</div>
+		<thead>
+			<tr>
+				<th width="10%" style="text-align: center;">ID#</th>
+				<th>Departemen</th>
+			</tr>
+		</thead>
+		<tbody style="height: 200px; overflow: auto;">
+			<!-- BEGIN DYNAMIC BLOCK: dept -->
+			<tr>
+				<td align="center">{VDID}</td>
+				<td>{VNAME_DEPT}</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: dept -->
+		</tbody>
+	</table>
+	</div>
+
+	<div style="width:49%;float:right; overflow: hidden;">
+	<table width="100%" class="typ1 strp">
+		<div class="header">TIPE TARIF</div>
+		<thead>
+			<tr>
+				<th width="10%" style="text-align: center;">ID#</th>
+				<th>Tipe Tarif</th>
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: tipe_tarif -->
+			<tr>
+				<td align="center">{VTTID}</td>
+				<td>{VTTNAME}</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: tipe_tarif -->
+		</tbody>
+	</table>
+	</div>
+
+</div>
+<!-- end form_upload_pegawai.html -->

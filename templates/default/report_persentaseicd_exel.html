@@ -1,0 +1,80 @@
+<!-- start report_persentaseicd_exel -->
+<table width="100%"  align="center"  >
+    <tr> 
+      <td width="65%" align="center">{RS NAME}<br />
+        {RS ADDRESS}, {RS CITY}<br />
+        {RS PHONE}<br />
+        <br />
+        ICD PERCENTAGE REPORT </td>
+    </tr>
+</table>
+<br>
+<table width="100%"  align="center"   >
+  <tr>
+    <td width="5%" align="center"  rowspan="3">NO</td>
+    <td width="6%" align="center"  rowspan="3">{DATE}</td>
+    <td width="6%" align="center"  rowspan="3">{DAYS}</td>
+    <td width="6%" align="center"  rowspan="3">{#ALL PATIENT}</td>
+    <td width="15%" align="center"  colspan="4">{INPATIENT}</td>
+   <td width="10%" align="center"  colspan="4">{OUTPATIENT}</td>
+  </tr>
+    <tr>
+     <td width="15%" align="center"  rowspan="2">{#ALL}</td>
+     <td width="10%" align="center"  colspan="2">{#ICD}</td>
+     <td width="15%" align="center"  rowspan="2">{PERCENTAGE}</td>
+      <td width="10%" align="center"  rowspan="2">{#ALL}</td>
+    <td width="10%" align="center"  colspan="2">{#ICD}</td>
+    <td width="15%" align="center"  rowspan="2">{PERCENTAGE}</td>
+  </tr>
+    <tr>
+     <td width="10%" align="center" >{WICD}</td>
+     <td width="10%" align="center" >{WOICD}</td>
+    <td width="10%" align="center" >{WICD}</td>
+	  <td width="10%" align="center" >{WOICD}</td>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+    <td align="center">{NO}</td>
+    <td align="center">{VDATE}</td>
+    <td align="center">{VDAYS}</td>
+    <td  align="center">{VALL}</td>
+    <td  align="center">{VALLIP}</td>
+    <td align="center"><span >{VICDIP}</span></td>
+    <td align="center"><span >{VNOIP}</span></td>
+    <td align="center"><span >{PERSENIP}</span></td>
+    <td align="center"><span >{VALLOP}</span></td>
+    <td align="center"><span >{VICDOP}</span></td>
+	<td align="center"><span >{VNOOP}</span></td>
+    <td align="center"><span >{PERSENOP}</span></td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+   <tr>
+    <td align="center" colspan="3">TOTAL</td>
+>
+    <td  align="center">{VTALL}</td>
+    <td  align="center">{VTALLIP}</td>
+    <td align="center"><span >{VTICDIP}</span></td>
+    <td align="center"><span >{VTNOIP}</span></td>
+    <td align="center">{VTPERICDIP}</td>
+    <td align="center"><span >{VTALLOP}</span></td>
+    <td align="center"><span >{VTICDOP}</span></td>
+	<td align="center"><span >{VTNOOP}</span></td>
+    <td align="center">{VTPERICDOP}</td>
+  </tr>
+</table>
+<br>
+<table width="100%"  align="center"  >
+    <tr> 
+      <td width="65%" align="left">NB :</td>
+    </tr>
+    <tr> 
+      <td width="65%" align="left">1. This Statistik is base on discharge date</td>
+    </tr>
+    <tr> 
+      <td width="65%" align="left">2. This Statistik is exclude OTC (Lab, Radiology, Pharmacy)</td>
+    </tr>
+</table>
+<br>
+<input type="button" value = "{Tutup}" onClick="JavaScript:window.close();"  >
+&nbsp;{SAVE_TO_EXCEL}
+<!-- end report_persentaseicd_exel -->

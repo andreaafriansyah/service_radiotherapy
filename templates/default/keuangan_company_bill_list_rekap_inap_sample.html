@@ -1,0 +1,112 @@
+<!--  start keuangan_company_bill_list_rekap_inap_sample.html --> 
+<TABLE  width="{TBLWIDTH}" align="center"   bgcolor="#000000">
+  <TR align="center" bgcolor="#C0C0C0"> 
+    <td width="3%" class="prints">No</td>
+    <td width="6%" class="prints" style="display:{DISPKOL0};">0 {Tanggal}</td>
+    <td width="6%" class="prints" style="display:{DISPKOL1};">1 {No.RM}</td>
+    <td width="8%" class="prints" style="display:{DISPKOL2};">2 {Nama Pasien}</td>
+    <td width="4%" class="prints" style="display:{DISPKOL3};">3 {Hub}/Status</td>
+    <td width="7%" class="prints" style="display:{DISPKOL4};">4 {Nama Perusahaan}</td>
+    <td width="5%" class="prints" style="display:{DISPKOL5};">5 {Nama Pegawai/Penanggung Jawab}</td>
+    <td width="4%" class="prints" style="display:{DISPKOL6};">6 {No.Polis/Pegawai}</td>
+    <td width="4%" class="prints" style="display:{DISPKOL7};">7 Group</td>
+    <td width="3%" class="prints" style="display:{DISPKOL8};">8 {Bagian}</td>
+    <td width="5%" class="prints" style="display:{DISPKOL9};">9 {Kelas Rawat}</td>
+    <td width="5%" class="prints" style="display:{DISPKOL10};">10 {Rawat Dari}</td>
+    <td width="4%" class="prints" style="display:{DISPKOL11};">11 {Rawat Sampai}</td>
+    <td width="6%" class="prints" style="display:{DISPKOL12};">12 {Jml.Hari Rawat}</td>
+    <td width="5%" class="prints" style="display:{DISPKOL13};">13 {Tarif Kmr Per Hari} (Rp.)</td>
+    <td width="5%" class="prints" style="display:{DISPKOL14};">14 {Rumah Sakit}</td>
+    <td width="5%" class="prints" style="display:{DISPKOL15};">15 {Jasa Dokter}</td>
+    <td width="5%" class="prints" style="display:{DISPKOL16};">16 {Obat}</td>
+    <td width="5%" class="prints" style="display:{DISPKOL17};">17 Lab</td>
+    <td width="5%" class="prints" style="display:{DISPKOL18};">18 Rad</td>
+    <td width="5%" class="prints" style="display:{DISPKOL19};">19 {Fisio}</td>
+    <td width="5%" class="prints" style="display:{DISPKOL20};">20 {Jumlah Kuitansi} (Rp.)</td>
+    <td width="5%" class="prints" style="display:{DISPKOL21};">21 Disc 
+      2,5% (Rp.)</td>
+    <td width="8%" class="prints" style="display:{DISPKOL22};">22 {Yang Dibayar Pasien} (Rp.)</td>
+    <td width="7%" class="prints" style="display:{DISPKOL23};">23 {Sisa Tagihan} (Rp.)</td>
+    <td width="4%" class="prints" style="display:{DISPKOL24};">24 {Diagnosa}</td>
+    <td width="5%" class="prints" style="display:{DISPKOL25};">25 {Nomor Kuitansi}</td>
+  </TR>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <TR > 
+    <TD height="19" align="right" class="prints">-</TD>
+    <TD align="center" class="prints" style="display:{DISPKOL0};">&nbsp;</TD>
+    <TD align="center" class="prints" style="display:{DISPKOL1};">-</TD>
+    <TD align="center" class="prints" style="display:{DISPKOL2};">-</TD>
+    <TD align="center" class="prints" style="display:{DISPKOL3};">-</TD>
+    <TD align="center" class="prints" style="display:{DISPKOL4};">-</TD>
+    <TD align="center" class="prints" style="display:{DISPKOL5};">-</TD>
+    <TD align="center" class="prints" style="display:{DISPKOL6};">-</TD>
+    <TD align="center" class="prints" style="display:{DISPKOL7};">-</TD>
+    <TD align="center" class="prints" style="display:{DISPKOL8};">-</TD>
+    <TD align="center" class="prints" style="display:{DISPKOL9};">-</TD>
+    <TD align="center" class="prints" style="display:{DISPKOL10};">&nbsp;-</TD>
+    <TD align="center" class="prints" style="display:{DISPKOL11};">-</TD>
+    <TD align="center" class="prints" style="display:{DISPKOL12};">-</TD>
+    <TD align="right" class="prints" style="display:{DISPKOL13};">-</TD>
+    <TD align="right" class="prints" style="display:{DISPKOL14};">&nbsp;</TD>
+    <TD align="right" class="prints" style="display:{DISPKOL15};">&nbsp;</TD>
+    <TD align="right" class="prints" style="display:{DISPKOL16};">&nbsp;</TD>
+    <TD align="right" class="prints" style="display:{DISPKOL17};">&nbsp;</TD>
+    <TD align="right" class="prints" style="display:{DISPKOL18};">&nbsp;</TD>
+    <TD align="right" class="prints" style="display:{DISPKOL19};">&nbsp;</TD>
+    <TD align="right" class="prints" style="display:{DISPKOL20};">-</TD>
+    <TD align="right" class="bgborder1" style="display:{DISPKOL21};">-</TD>
+    <TD align="right" class="prints" style="display:{DISPKOL22};">-</TD>
+    <TD align="right" class="prints" style="display:{DISPKOL23};">-</TD>
+    <TD align="right" class="prints" style="display:{DISPKOL24};">-</TD>
+    <TD align="right" class="prints" style="display:{DISPKOL25};">-</TD>
+  </TR>
+  <!-- END DYNAMIC BLOCK: row -->
+  <TR > 
+    <TD height="19" colspan="{JUMCOLSPAN}" align="right" class="prints">{JUMLAH}&nbsp;&nbsp; 
+      </TD>
+    <TD align="right" class="prints" style="display:{DISPKOL14};"></TD>
+    <TD align="right" class="prints" style="display:{DISPKOL15};"></TD>
+    <TD align="right" class="prints" style="display:{DISPKOL16};"></TD>
+    <TD align="right" class="prints" style="display:{DISPKOL17};"></TD>
+    <TD align="right" class="prints" style="display:{DISPKOL18};"></TD>
+    <TD align="right" class="prints" style="display:{DISPKOL19};"></TD>
+    <TD align="right" class="prints" style="display:{DISPKOL20};">-</TD>
+    <TD align="right" class="prints" style="display:{DISPKOL21};">-</TD>
+    <TD align="right" class="prints" style="display:{DISPKOL22};">-</TD>
+    <TD align="right" class="prints" style="display:{DISPKOL23};">-</TD>
+    <TD align="right" class="prints" style="display:{DISPKOL24};">&nbsp;</TD>
+    <TD align="right" class="prints" style="display:{DISPKOL25};">&nbsp;</TD>
+  </TR>
+  <TR > 
+    <TD height="19" colspan="{JUMCOLSPAN}" align="right" class="prints">DISCOUNT({VD})&nbsp;&nbsp; 
+      </TD>
+    <TD align="right" class="prints" style="display:{DISPKOL14};"></TD>
+    <TD align="right" class="prints" style="display:{DISPKOL15};"></TD>
+    <TD align="right" class="prints" style="display:{DISPKOL16};"></TD>
+    <TD align="right" class="prints" style="display:{DISPKOL17};"></TD>
+    <TD align="right" class="prints" style="display:{DISPKOL18};"></TD>
+    <TD align="right" class="prints" style="display:{DISPKOL19};"></TD>
+    <TD align="right" class="prints" style="display:{DISPKOL20};">&nbsp;</TD>
+    <TD align="right" class="prints" style="display:{DISPKOL21};">&nbsp;</TD>
+    <TD align="right" class="prints" style="display:{DISPKOL22};">&nbsp;</TD>
+    <TD align="right" class="prints" style="display:{DISPKOL23};">-</TD>
+    <TD align="right" class="prints" style="display:{DISPKOL24};">&nbsp;</TD>
+    <TD align="right" class="prints" style="display:{DISPKOL25};">&nbsp;</TD>
+  </TR>
+  <TR > 
+    <TD height="19" colspan="{JUMCOLSPAN}" align="right" class="prints">{SISA TAGIHAN} &nbsp;&nbsp; </TD>
+    <TD align="right" class="prints" style="display:{DISPKOL14};"></TD>
+    <TD align="right" class="prints" style="display:{DISPKOL15};"></TD>
+    <TD align="right" class="prints" style="display:{DISPKOL16};"></TD>
+    <TD align="right" class="prints" style="display:{DISPKOL17};"></TD>
+    <TD align="right" class="prints" style="display:{DISPKOL18};"></TD>
+    <TD align="right" class="prints" style="display:{DISPKOL19};"></TD>
+    <TD align="right" class="prints" style="display:{DISPKOL20};">&nbsp;</TD>
+    <TD align="right" class="prints" style="display:{DISPKOL21};">&nbsp;</TD>
+    <TD align="right" class="prints" style="display:{DISPKOL22};">&nbsp;</TD>
+    <TD align="right" class="prints" style="display:{DISPKOL23};">-</TD>
+    <TD align="right" class="prints" style="display:{DISPKOL24};">&nbsp;</TD>
+    <TD align="right" class="prints" style="display:{DISPKOL25};">&nbsp;</TD>
+  </TR>
+</TABLE>
+<!--  end keuangan_company_bill_list_rekap_inap -->

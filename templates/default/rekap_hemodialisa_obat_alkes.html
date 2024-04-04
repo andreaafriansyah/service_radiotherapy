@@ -1,0 +1,31 @@
+<!-- Start rekap_hemodialisa_obat_alkes -->
+<div class="general-container">
+
+	<table width="100%" class="typ1 strp">
+		<header class="header">{TITLE}</header> 
+		<thead>
+	  <tr>
+	    <th width="3%"><div align="center">No</div></th>
+	    <th width="8%"><div align="center">{Kode Barang}</div></th>
+	    <th width="10%"><div align="center">{Nama Barang}</div></th>
+	    <th width="12%"><div align="center">{Kode Satuan}</div></th>
+	    <th width="8%"><div align="center">{Qty}</div></th>
+	  </tr>
+	  </thead>
+	  <tbody>
+	  <!-- BEGIN DYNAMIC BLOCK: row -->
+	  <tr> 
+	    <td>{VNO}</td>
+	    <td>{VKODE}</td>
+	    <td>{VNAMA}</td>
+	    <td align="center">{VSATUAN}</td>
+	    <td align="right">{VQTY}</td>
+	  </tr>
+	  <!-- END DYNAMIC BLOCK: row -->
+	  </tbody>
+	</table>
+	<br>
+	<input class="btn btn-small btn-primary" type="button" name="button" value="  {Tutup}  " onClick="window.close();">
+
+</div>
+<!-- End rekap_hemodialisa_obat_alkes -->

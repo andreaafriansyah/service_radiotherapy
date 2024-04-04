@@ -1,0 +1,146 @@
+<!-- clinical_pathway.html -->
+<div class="row padding-10">
+
+    <!-- Sections Start -->
+    <section id="widget-grid">
+    
+        <!-- Left Block --->
+        <div class="col-xs-12 col-md-2">
+            
+            {NAV}
+
+        </div>
+        
+        <!-- Right Block --->
+        <div class="col-xs-12 col-md-10 no-padding">
+            
+            <article class="col-lg-12 col-xs-12 col-sm-12">
+
+                {PROFILE_HEADER}
+
+
+                <div class="row">
+                  <div class="col-xs-12 col-sm-12 col-lg12">
+                    <div class="well well-clr no-padding txt-color-red">
+                      <div class="pull-right">
+                        <a href="index5.php#m/patient/clinical_pathway/?cmd=list_cp" class="btn btn-lg btn-default"><i class="fa fa-edit"></i></a>
+                      </div>
+                      <img src="{RELPATH}/img/icons/timeline.png" alt="Patient Summary" class="header-image">
+                      <b class="font-lg">Clinical Pathway</b><br><small class="text-muted"></small>
+                    </div>
+                  </div>
+                </div>        
+
+                <div class="row" id="cp_row">
+                  
+                  <article class="col-xs-12 col-sm-12 col-lg12">
+
+                    <div class="jarviswidget clear" id="wid-id-ip1"
+                      data-widget-colorbutton="false"
+                      data-widget-deletebutton="false"
+                      data-widget-fullscreenbutton="false"
+                      data-widget-editbutton="false"
+                      data-widget-togglebutton="true"
+                    >
+
+                      <header>
+                      </header>
+
+                      <div class="myrow row">
+
+                        <div id="mytext"></div>
+
+                        <div class="row" id="cp_content">
+
+                            {CP_CONTENT}
+
+                            {CP_OPTION}
+
+                        </div>
+
+                      </div>
+
+                    </div>
+
+                  </article>
+
+                </div>
+
+            </article>
+
+        </div>
+    
+    </section>
+
+</div>
+
+<!-- MODAL TEMPLATE -->
+<div class="modal" tabindex="-1" role="dialog" id="myModal">
+  <div class="modal-dialog" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Fill Data</h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div id="myModalBody" class="modal-body">
+        <p>Modal body text goes here.</p>
+      </div>
+      <div class="modal-footer">
+        <button id="modalSave" type="button" class="btn btn-primary">Save changes</button>
+        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<script type="text/javascript">
+
+//pageSetUp();
+
+//change this!!
+var regnum = "{REGNUM}";
+var pid = "{PID}";
+var token = "{JWT}";
+var _PATH = "{RELPATH}";
+var is_inpatient = "{IS_INPATIENT}";
+
+function set_checkbox(cppid, cbid, cbstatus) {
+  var cb = "Input Value: <input type='checkbox' name='cppvalue["+cppid+"]["+cbid+"]' id='cppvalue"+cppid+"' value='t' "+cbstatus+" />";
+  $('#myModalBody').html(cb);
+
+  $('#modalSave').off("click").on("click", function () {
+      if (confirm('Save ?')) {
+        var myvalue = 'f';
+        if ($('#cppvalue'+cppid).is(':checked')) {
+          myvalue = 't';
+        }
+        //alert('index5.php#m/patient/clinical_pathway/?cmd=fill_cp&cppid='+cppid+'&cppvalue='+ myvalue  +'&time='+cbid);
+        $('#myModal').modal('hide');
+        $(location).attr('href','modules/patient/clinical_pathway/?cmd=fill_cp&cppid='+cppid+'&cppvalue='+ myvalue  +'&time='+cbid);
+      }
+  });
+
+  $('#myModal').modal();
+}
+
+
+//drawBreadCrumb(["Records","{MRNUMBER}","Summary"]);
+/**
+if (is_inpatient != 't')
+{
+    $("is_inpatient").style.display="none";
+    alert('outpatient');
+}
+else
+{
+  //alert('inpatient...');
+}
+**/
+</script>
+
+<!--
+<script src="{RELPATH}/modules/patient/clinical_pathway/clinical_pathway.js?rand="+token></script>
+-->

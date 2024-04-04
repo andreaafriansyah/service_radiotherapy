@@ -1,0 +1,47 @@
+<!-- start list_Setup_bloodbank -->
+<h1>{TITLE}</h1>
+<p>
+  {IMG1}:&nbsp;{ALT1}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{IMG2}:&nbsp;{ALT2}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+  {IMG3}:&nbsp;{ALT3}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+  <br>
+  {PREVNEXT}
+</p>
+  
+<div class="listing">  
+<table width="100%">
+  <tr align="center"> 
+    <th>{NO}</th>
+    <th>{GROUP}</th>
+    <th>{SHORTNAME}</th>
+    <th>{Nama}</th>
+    <th>{Satuan} </th>
+    <th>Harga(Rp.)</th>
+    <th>{Harga_Perusahaan} (Rp.) </th>
+    <th>{FUNGSI}</th>
+  </tr>
+  <tr> 
+    <!-- BEGIN DYNAMIC BLOCK: row1 -->
+    <tr> 
+      <td width="64" align="center">{VNO}</td>
+      <td width="164" align="center">{VGROUP}</td>
+      <td width="127" align="center">{VSHORT}</td>
+      <td width="213" align="center">{VNAMA}</td>
+      <td width="94"><div align="center">{VJNS}</td>
+      <td width="138" align="center">{VBHN_KON}</td>
+      <td width="127" align="center">{VB_HRP}</td>
+      <td width="115" align="center"><a href=""><img src="images/icon/rp.gif" onClick="NewWindow('?mod=tarif_khusus_bloodbank&bbpid={BBPID}&{SID}','TarifKhusus','550','650','yes');return false;" alt="{TRF_KHS}!" border=0></a> 
+        <a href=""><img src="images/icon/waiting.gif" onClick="NewWindow('?mod=edit_setup_bloodbank&bbpid={BBPID}&{SID}','edit_bloodbank','800','350','no');return false;" alt="{EDIT}!" border=0></a> 
+        <a href="?mod=hapus_setup_bloodbank&bbpid={BBPID}&{SID}" onClick="return confirm('Anda yakin akan menghapus Data Setup Bloodbank ini?');window.location.replace(this.href);"><img src="images/icon/cancel_admission.gif" alt="{DELETE}!" border=0></a></td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: row1 -->
+    <tfoot>
+  <tr> 
+    <td colspan="8">{KET} </td>
+  </tr>
+  </tfoot>
+</table>
+      <input type="button" name="add2"  value="{ADD}" onClick="NewWindow('?mod=tambah_setup_bloodbank&{SID}','Bloodbank','800','350','no');return false;"></td>
+
+{PREVNEXT}
+</div>
+<!-- end list_Setup_bloodbank -->

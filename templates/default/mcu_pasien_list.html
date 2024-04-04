@@ -1,0 +1,189 @@
+<!-- start mcu_pasien_list -->
+<link rel="stylesheet" href="templates/v5/js/plugin/select2/css/select2.min.css">
+<script src="templates/v5/js/plugin/select2/js/select2.min.js"></script>
+<script language="javascript">
+
+ $( document ).ready(function() {
+                $("select[name='ifirm_id']").select2();
+                $("select[name='mpid']").select2();
+ });
+</script>
+<style type="text/css">
+        
+        form fieldset div span{
+                padding: 0px 0 ;
+                margin:0px 0 ;
+        }
+
+        .select2-container--default .select2-selection--single{
+                padding-left: 5px !important;
+        }
+        .select2-results{
+                font-size: 70%;
+        }
+
+        .select2-container{
+            width: 100% !important;
+        }
+
+</style>
+<div class="general-container">
+
+    <form name="frm" id="frm" action="?mod=mcu&cmd=list_pasien_mcu&{sid}" method="post" class="forms">
+        <input type="hidden" name="xls" id="xls" value="">
+        <input type="hidden" name="mod" id="mod" value="">
+        <header>{TITLE}</header>
+        <div class="padding-10 form-bg">
+            
+            <fieldset class="fth">
+                <div>
+                    <label class="float-fix">Periode</label>
+                    <input class="float" style="width: 38%" type="text" name="tgl1" id="tgl1" size="20" maxlength="10"  value="{tgl1}" />
+                    <span class="float fas fa-calendar append" style="margin-right: 10px;" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+                    <input class="float" style="width: 38%" type="text" name="tgl2" id="tgl2" size="20" maxlength="10"  value="{tgl2}" /> 
+                    <span class="float fas fa-calendar append" onclick="return showCalendar('tgl2', 'dd-mm-y')"></span>
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>No. RM</label>
+                    <input name="pid" type="text" id="pid" value="{vpid}" style="width: 100%">
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>No. Registrasi</label>
+                    <input name="no_reg" type="text" id="no_reg" value="{vnoreg}" style="width: 100%"/>
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{Nama}</label>
+                    <input name="name_real" type="text"  style="width: 100%" value="{vname_real}" />
+                </div>
+            </fieldset>
+            <fieldset class="fixed">&nbsp;</fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>Dokter</label>
+                    {DLIST}
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{{Status Tagihan}}</label>
+                    {COMBO_TAGIHAN}
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>Penjamin</label>
+                    {CBPENJAMIN}
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>Paket</label>
+                    {CBPAKET}
+                </div>
+            </fieldset>
+        </div>
+
+        <footer>
+            <input class="btn btn-primary" type="submit" name="Submit" value="Cari" onclick="document.getElementById('xls').value='';document.getElementById('mod').value='mcu';" />
+            <input class="btn btn-default" type="submit" name="excel" value="Simpan Ke Excel" onclick="document.getElementById('xls').value='t';document.getElementById('mod').value='mcu_noheader';" />
+        </footer>
+
+    </form>
+
+    <table width="100%" class="typ1 strp">
+        <thead>
+            <tr>
+                <th>No.</th>
+                <th>No. Registrasi</th>
+                <th>Identitas</th>
+                <th>Alamat</th>
+                <th>Dokter Tim Koordinator</th>
+                <th>Tgl Masuk</th>
+                <th>Penjamin</th>
+                <th>Detail Paket</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr>
+                <td>{VNOS}</td>
+								<td>{VNOREG}</td>
+                <td>
+                    <img src="img/icons/{VSEX}" alt="{VSEXX}" style="width:32px;height: 32px;"> 
+                    <a href="?mod=mcu1&cmd=paket_patient&regpid={VREG}&pid={VPID}&{SID}" onClick="popFullScreen(this.href);return false;">{VNAMA}</a>
+                    <span>{VNORM}</span>
+                </td>
+                <td>{VALAMAT}</td>
+                <td>{NMDOK}</td>
+                <td>{VTGL}</td>
+                <td>
+                    {VPRSHN}
+                    <span>{is_perusahaan}</span>
+                </td>
+                <td>
+                    {VPAKET}
+                    <span>{VTARIF_PAKET}</span>
+                </td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+        <tfoot>
+          <tr>
+            <td colspan="8" class="paging">{PREVNEXT}</td>
+          </tr>
+        </tfoot>
+    </table>    
+
+    <!-- <table width="100%" class="typ1 strp">
+    <thead>
+      <tr align="center"> 
+        <th rowspan="2" >{No.Urut} </th>
+        <th width="5%" rowspan="2" >{No.RM}</th>
+        <th width="20%"  rowspan="2" >Dokter</th>
+        <th width="20%"  rowspan="2" > 
+          <a href="{ACT_BYNAMA}" onClick="document.locationClick=this.href;return false;">{Nama}</a>    </th>
+        <th width="10%" rowspan="2" ><a href="{ACT_BYTGL}" onClick="document.locationClick=this.href;return false;" >{Tgl.Masuk}</a></th>
+        <th colspan="2"  >{Perusahaan}</th>
+        <th rowspan="2">{{Status Tagihan}}</th>
+        <th rowspan="2">{{Tarif Paket}}</th>
+        <th rowspan="2" >{Paket}</th>
+      </tr>
+      <tr align="center"> 
+        <th >{Nama}</th>
+        <th >{Surat_Jaminan}</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr align="center" onMouseOut="this.style.backgroundColor='#F5F5F5'" onMouseOver="this.style.backgroundColor='#E0E4E4'" style="BACKGROUND-COLOR:#F5F5F5"> 
+        <td align="center" valign="middle">{VNOS}</td>
+        <td align="center">{VNORM}</td>
+        <td align="left">{NMDOK}</td>
+        <td align="left">
+            <img src="img/icons/{VSEX}" alt="{VSEXX}" class="large"> 
+            <a href="?mod=mcu1&cmd=paket_patient&regpid={VREG}&pid={VPID}&{SID}" onClick="popFullScreen(this.href);return false;">
+          {VNAMA} </a>
+            <span>{VALAMAT}</span>
+        </td>
+        <td align="center">{VTGL}</td>
+        <td width="21%" align="center">{VPRSHN}</td>
+        <td width="11%" align="center">{VSRT_JAMIN}</td>
+        <td width="6%" align="center">{VSTATUS_BAYAR}</td>
+        <td width="6%" align="right">{VTARIF_PAKET}</td>
+        <td>{VPAKET}</td>
+      </tr>
+      </tbody>
+      <tfoot>
+      <tr>
+        <td colspan="10" class="paging">{PREVNEXT}</td>
+      </tr>
+      </tfoot>
+    </table> -->
+
+</div>
+<!-- end mcu_pasien_list -->

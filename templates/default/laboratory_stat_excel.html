@@ -1,0 +1,34 @@
+<!-- start laboratory_stat.html -->
+<h1>{Statistik_Pesanan_Laboratorium}</h1>
+<!-- BEGIN DYNAMIC BLOCK: list -->
+<h3>{TITLE_LIST_ORDER}</h3>
+<table width="100%" id="maintable">
+  <thead>  
+  <tr> 
+    <th align="center">{Jenis_Pemeriksaan}</th>
+	{TD_CLASS}
+    <th align="center">{RaJal}</th>
+    <th align="center" width="50">{Jumlah}</th>
+  </tr>
+  </thead>
+  <tbody>  
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr onmouseout="this.style.backgroundColor='{WARNA_INAP}'" onmouseover="this.style.backgroundColor='#E0E4E4'" style="BACKGROUND-COLOR:{WARNA_INAP}"> 
+
+    <td align="center">{VJ}</td>
+	{TD_DYNAMIC}
+    <td align="center">{VRJ}</td>
+    <td align="center">{VJML}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  <tr style="font-weight: bold;"> 
+    <td align="center">TOTAL</td>
+	{TD_TOTAL}
+    <td align="center">{TRJ}</td>
+    <td align="center">{TJML}</td>
+  </tr>
+  </tbody>
+</table>
+<!-- END DYNAMIC BLOCK: list -->
+
+<!-- end laboratory_stat.html -->

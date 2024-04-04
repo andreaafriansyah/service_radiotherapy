@@ -1,0 +1,148 @@
+<!-- start Laporan_penggajian.html -->
+<script language="JavaScript"> 
+function printPage() { 
+if(document.all) { 
+document.all.divButtons.style.visibility = 'hidden'; 
+window.print(); 
+document.all.divButtons.style.visibility = 'visible'; 
+} else { 
+document.getElementById('divButtons').style.visibility = 'hidden'; 
+window.print(); 
+document.getElementById('divButtons').style.visibility = 'visible'; 
+} 
+} 
+</script> 
+
+
+LAPORAN PENGGAJIAN KARYAWAN PT ALICO BULAN TAHUN {VTAHUN}
+  
+<table width="1436" >
+  <tr> 
+    <td colspan="20">
+      Departemen : {VDEPARTMENT}</td>
+  </tr>
+  <tr> 
+    <td width="34" >NIK</td>
+    <td width="46">NAME 
+         </td>
+    <td width="85">Base 
+        Salary</td>
+    <td width="53" >Leave 
+        Payment </td>
+    <td width="72" >Over 
+        Time</td>
+    <td width="42">THR</td>
+    <td width="58">Geographical 
+        Bonus</td>
+    <td width="103">Tax 
+        Allowance </td>
+    <td width="74">Pesangon 
+        </td>
+    <td width="47">Advance</td>
+    <td width="78">JHT 
+        employee</td>
+    <td width="107">PPH21 
+        Ditanggung </td>
+    <td width="39">PPH 
+        21</td>
+    <td width="135">Total 
+        Gaji Karyawan </td>
+    <td width="40">JHT 
+        Company</td>
+    <td width="41">JKK 
+        Company</td>
+    <td width="42">JKM 
+        Company</td>
+    <td width="95">Pesangon 
+        Accrued</td>
+    <td width="63">THR 
+        accrued</td>
+    <td width="119">Total 
+        beban perusahaan</td>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr> 
+    <td width="34">{VNIK}</td>
+    <td width="46">{VNAME}</td>
+    <td>{VBASESALARY}</td>
+    <td>{VLEAVE}</td>
+    <td>{VOVERTIME}</td>
+    <td>{VTHR}</td>
+    <td>{VGEO}</td>
+    <td>{VTAXALLOWANCE}</td>
+    <td>{VPESANGON}</td>
+    <td>{VADVANCE}</td>
+    <td>{VJAMSOSTEK}</td>
+    <td>{VPPHDITANGGUNG}</td>
+    <td>{VPPH}</td>
+    <td>{VTOTALGAJIKARYAWAN}</td>
+    <td>{VJHT}</td>
+    <td>{VJKK}</td>
+    <td>{VJKM}</td>
+    <td>{VPESANGONACC}</td>
+    <td>{VTHRACC}</td>
+    <td>{VTOTALBEBAN}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  <tr> 
+    <td colspan="20" ></td>
+  </tr>
+  <tr> 
+    <td colspan="2">Total This Page </td>
+    <td>{VGBASESALARY}</td>
+    <td>{VGLEAVE}</td>
+    <td>{VGOVERTIME}</td>
+    <td>{VGTHR}</td>
+    <td>{VGGEO}</td>
+    <td>{VGTAXALLOWANCE}</td>
+    <td>{VGPESANGON}</td>
+    <td>{VGADVANCE}</td>
+    <td>{VGJAMSOSTEK}</td>
+    <td>{VGPPHDITANGGUNG}</td>
+    <td>{VGPPH}</td>
+    <td>{VGTOTALGAJIKARYAWAN}</td>
+    <td>{VGJHT}</td>
+    <td>{VGJKK}</td>
+    <td>{VGJKM}</td>
+    <td>{VGPESANGONACC}</td>
+    <td>{VGTHRACC}</td>
+    <td>{VGTOTALBEBAN}</td>
+  </tr>
+  <tr> 
+    <td colspan="2">Grand 
+      TOTAL</td>
+    <td>{VTBASESALARY}</td>
+    <td>{VTLEAVE}</td>
+    <td>{VTOVERTIME}</td>
+    <td>{VTTHR}</td>
+    <td>{VTGEO}</td>
+    <td>{VTTAXALLOWANCE}</td>
+    <td>{VTPESANGON}</td>
+    <td>{VTADVANCE}</td>
+    <td>{VTJAMSOSTEK}</td>
+    <td>{VTPPHDITANGGUNG}</td>
+    <td>{VTPPH}</td>
+    <td>{VTTOTALGAJIKARYAWAN}</td>
+    <td>{VTJHT}</td>
+    <td>{VTJKK}</td>
+    <td>{VTJKM}</td>
+    <td>{VTPESANGONACC}</td>
+    <td>{VTTHRACC}</td>
+    <td>{VTTOTALBEBAN}</td>
+  </tr>
+</table>
+
+
+{PREVNEXT}
+
+ 
+
+ <!-- <input type="button" name="Button" value="Close" onClick="window.close();">
+  <input type="button" name="Submit2" value="Print" onClick="parent['printable'].focus();parent['printable'].print();"> -->
+
+<input type="button" value = "Print" onclick="printPage()">
+         
+        <input type="button" value = "Close" onclick="JavaScript:window.close();">
+      
+<!--<iframe name="printable" src="?row={ROW}&mod=report_popup&cmd=generate_report&did={DID}&bulan={BULAN}&tahun={TAHUN}&print=yes" height="1" width="1">-->
+<!-- end Laporan_penggajian.html -->

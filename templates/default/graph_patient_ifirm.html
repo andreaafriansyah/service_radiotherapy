@@ -1,0 +1,42 @@
+<!-- start graph_patient_ifirm.html -->
+<center>{TITLE}</center>
+<br><br>
+<form action="?mod=graph_report&cmd={MOD}&{SID}" method="POST" name="tampil" id="tampil">
+  <p>
+    <input type="hidden" name="do_report" value="yes">
+  </p>
+  <table width="56%" >
+  <tr > 
+    <td colspan="3" ><img src="images/icon/tindakan.gif" width="27" height="17" align="absmiddle"> 
+      {TITLE}</td>
+  </tr>
+  <tr> 
+    <td width="23%" >{Keterangan}</td>
+    <td width="61%" >{SPOLY}&nbsp;&nbsp;&nbsp;&nbsp;{Tahun} : 
+      <select name="y" >
+        
+    
+{OY}
+
+  
+      </select>      </td>
+    <td width="16%"  >&nbsp;
+      <input type="submit" name="login_button"  value="{Tampil}" onClick="document.tampil.login_button.disabled=true;document.tampil.login_button.bgcolor='#ABB4CC';document.tampil.login_button.value='PLEASE WAIT ....';document.tampil.submit();" /></td>
+  </tr>
+  
+</table> 
+  </p>
+</form>
+
+<br><br>
+
+<!-- BEGIN DYNAMIC BLOCK: img -->
+<div id="mywait" name="mywait">{Data_Sedang_Diproses} </div>
+
+{IMGURL}
+<!-- END DYNAMIC BLOCK: img -->
+<br>
+<br>
+<br>
+<center><input type=button class=buttons onClick="window.close()" value="{Tutup}"></center>
+<!-- end graph_patient_ifirm.html -->

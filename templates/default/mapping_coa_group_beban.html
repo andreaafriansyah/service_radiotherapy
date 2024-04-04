@@ -1,0 +1,28 @@
+<!-- START: mapping_coa_group_beban.html -->
+<div class="general-container">
+	<form class="forms" method="POST" action="?mod=accounting_noheader&cmd=save_mapping_coa_group_beban&{SID}">
+		<div class="header">Mapping COA Income Statement</div>
+		<table width="100%" class="typ1 strp">
+			<thead>
+				<tr>
+					<th width="10%">COA CODE</th>
+					<th width="20%">COA NAME</th>
+					<th width="20%">GROUP</th>
+				</tr>
+			</thead>
+			<tbody>
+				<!-- BEGIN DYNAMIC BLOCK: row -->
+				<tr>
+					<td align="center">{vcoa}</td>
+					<td>{vcoaname}</td>
+					<td align="center">{vgroup}</td>
+				</tr>
+				<!-- END DYNAMIC BLOCK: row -->
+			</tbody>
+		</table>
+		<footer>
+			<input class="btn btn-primary" type="submit" name="simpan" id="simpan" value="Simpan" />
+		</footer>
+	</form>
+</div>
+<!-- END: mapping_coa_group_beban.html -->

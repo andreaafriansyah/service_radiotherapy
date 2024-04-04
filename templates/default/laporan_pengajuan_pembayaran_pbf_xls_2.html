@@ -1,0 +1,74 @@
+<!-- START: laporan_pengajuan_pembayaran_pbf_xls_2.html -->
+
+<style type="text/css">
+    .th_border {
+        border-right: 1px solid #000;
+        border-bottom: 1px solid #000;
+}
+</style>
+
+<center><h1>Laporan Pengeluaran Bank Mandiri <br> No.Rek : 154.0004978502 </h1></center>
+
+<span>Tgl. Jatuh Tempo : {SUB_TITLE}</span>
+
+<table width="100%" style="border:1px solid #000;">
+    <tr>
+        <th class="subhead">{NO}</th>
+        <th class='subhead' width='10%'>No Tukar Faktur</th>
+        <th class="subhead" width='50%'>{NAMA_PBF}</th>
+        <th class="subhead" width='10%'>{JUMLAH}</th>
+        <th class='subhead' width='10%'>By Transfer</th>
+        <th class='subhead' width='10%'>Total Proses</th>
+        <!--th class="subhead">{TGL_JATUH_TEMP}</th-->
+    </tr>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr>
+        <td align='center' width="3%">{VNO}</td>
+        <td align='center'>#{VNO_INVOICE}</td>
+        <td>{VNAMA_PBF} / {VNO_REKENING}</td>
+        <td align="right">{VJUMLAH}</td>
+        <td></td>
+        <td ALIGN='right'>{VJUMLAH}</td>
+        <!--td width="10%" align="center">{VTGL_JATUH_TEMP}</td-->
+    </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+    <tfoot>
+        <tr>
+            <td align="center" valign="top" colspan="5" class="th_border">{TITLETOT_ALL}</td>
+        	<td align="right" valign="top" class="th_border">{VTOTALALL}</td>
+        	<td align="center" valign="top" class="th_border"></td>
+        </tr>
+    </tfoot>
+</table>
+
+<table width='100%' align='right'>
+    <tr>
+        <td colspan='4'>Jayapura, 15 November 2016</td>
+    </tr>
+    <Tr>
+        <td align='center'>Menyetujui,</td>
+        <td align='center'>Mengetahui,</td>
+        <td align='center'>Mengetahui,</td>
+        <td align='center'>Mengetahui,</td>
+    </Tr>
+    <tr>
+        <Td>&nbsp;</Td>
+        <Td>&nbsp;</Td>
+        <Td>&nbsp;</Td>
+        <Td>&nbsp;</Td>
+    </tr>
+    <tr>
+        <Td>&nbsp;</Td>
+        <Td>&nbsp;</Td>
+        <Td>&nbsp;</Td>
+        <Td>&nbsp;</Td>
+    </tr>
+    <tr>
+        <Td align='center'>dr. Ance Situmorang<br>PJS. Direktur</Td>
+        <Td align='center'>Darmi La"Biran,Amd.Kom,SE<br>Wadir Keuangan</Td>
+        <Td align='center'>Trisa David,SE<br>Kabid.Akutansi</Td>
+        <Td align='center'>Mariatin Seno,SE<br>Kabag,Akutans</Td>
+    </tr>
+</table>
+
+<!-- END: laporan_pengajuan_pembayaran_pbf_xls_2.html -->

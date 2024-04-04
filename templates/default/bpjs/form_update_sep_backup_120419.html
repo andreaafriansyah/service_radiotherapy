@@ -1,0 +1,616 @@
+<link rel="stylesheet" type="text/css" href="assets/bpjs/css/default2.css"/>
+<style>
+html,body{
+	background: #FFF;	
+}
+
+.ui-combobox {
+	position: relative;
+	display: inline-block;
+}
+.ui-combobox-toggle {
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	margin-left: -1px;
+	padding: 0;
+	/* adjust styles for IE 6/7 */
+	*height: 1.7em;
+	*top: 0.1em;
+}
+.ui-combobox-input {
+	margin: 0;
+	padding: 0.3em;
+}
+
+.bpjst tr td {
+	padding:7px;
+	font-size:1em	
+}
+</style>
+<script language="javascript">
+
+	function update_data_sep(){
+		var nokartu   = '';
+		var diagnosa  = document.getElementById('diagnosa').value;
+		var catatan   = document.getElementById('catatan').value;
+		var poly    = document.getElementById('poly').value;
+		var no_rujukan  = document.getElementById('no_rujukan').value;
+		var jp      = document.getElementById('jp').value;
+		var pid     = '{MR}';
+		var namapeserta = '';
+		var tgl_rujukan = document.getElementById('tgl_rujukan').value;
+		var perujuk_rs  = document.getElementById('perujuk_rs').value;
+		var nmkelas     = document.getElementById('kelasrawat').value;
+		var nmkelas_kartu     = '';
+		var tgl_sep   = document.getElementById('tgl_sep').value;
+		var lakalantas1   = document.getElementById('lakalantas1').checked;
+		var lakalantas2   = document.getElementById('lakalantas2').checked;
+		//var lokasilaka   = document.getElementById('lokasilaka').value;
+
+    var tgl_kejadian  = document.getElementById('tgl_kejadian').value;
+
+    var provinsi   = document.getElementById('provinsi').value;
+    var kabupaten   = document.getElementById('kabupaten').value;
+    var kecamatan   = document.getElementById('kecamatan').value;    
+		
+		var nmjnspeserta  	= '';
+		//var kdProvider 		= document.getElementById('kdProvider').value;
+		var nmProvider 		= document.getElementById('nmProvider').value;
+		var alamat_provider   = '';
+    var tlahir = '{TLAHIR}';
+    var asalrujukan = document.getElementById('asalrujukan').value;
+    var eksekutif   = document.getElementById('eksekutif').value;
+    var cob         = document.getElementById('cob').value;
+    var telppasien  = document.getElementById('telppasien').value;
+    var penjamin    = document.getElementById('penjamin');
+    var jaminanlaka = '0';	  
+		$.each(penjamin, function (k,v) {
+      // $("."+k).html(v);
+			if (v.selected) {
+				jaminanlaka += ','+v.value;
+        // alert(v.value);
+			}
+		});
+
+    var keterangan = document.getElementById('keterangan').value;
+
+    var katarak			= document.getElementById('katarak').value;
+    var suplesi			= document.getElementById('suplesi').value;
+    var no_suplesi	= document.getElementById('no_suplesi').value;
+
+    var noskdp			= document.getElementById('noskdp').value;
+    var kodeDPJP		= document.getElementById('kodeDPJP').value;
+  	
+		if(no_rujukan==""){ 
+			alert("No Rujukan Belum Di Isi");   
+			
+			return false; 
+		}
+		
+		if(perujuk_rs==""){ 
+			alert("RS Perujuk Belum Di Isi") ;      
+		  return false;
+		}		
+		
+		if(tgl_rujukan==""){ 
+			alert("Tanggal Rujukan Belum Di Isi") ;
+			return false;
+		}
+		
+		if(jp == ""){ 
+			alert("Jenis Pelayanan Belum Di Isi") ;
+			return false;
+		}
+		
+		//if(catatan==""){ alert("Catatan Belum Di Isi") ;  return false;}
+		
+		if(poly=="" && jp ==2){
+			alert("Poly Tujuan Belum Di Isi") ;
+			return false;
+		}		  
+
+		if(nmkelas=="" && jp ==1)
+    { 
+      alert("Kelas Belum Di Isi") ;   		  
+		  return false;
+    }
+		  
+		  
+		if(diagnosa==""){
+			alert("Diagnosa Belum Di Isi") ;
+			return false;
+		}
+		
+    if(katarak==""){
+			alert("Katarak Belum Di Pilih") ;
+			return false;
+		}
+		
+		if ((lakalantas1==false) && (lakalantas2==false)){
+			alert('Pilih Penyebab kecelakaan Belum Di pilih!!');
+			return false;
+		}
+
+		if (lakalantas1==true)
+    {
+			lakalantas = 1;
+
+			if(tgl_kejadian=='')
+			{
+				alert('Tanggal Kejadian Kecelakaan Belum Di Isi!!');
+				document.getElementById('tgl_kejadian').focus();
+				return false;
+			}
+
+			if(provinsi=='')
+			{
+				alert('Lokasi Kecelakaan (Provinsi) Belum Di Isi!!');
+				document.getElementById('provinsi').focus();
+				return false;
+			}
+
+			if(kabupaten=='')
+			{
+				alert('Lokasi Kecelakaan (Kabupaten) Belum Di Isi!!');
+				document.getElementById('kabupaten').focus();
+				return false;
+			}
+			
+			if(kecamatan=='')
+			{
+				alert('Lokasi Kecelakaan (Kecamatan) Belum Di Isi!!');
+				document.getElementById('kecamatan').focus();
+				return false;
+			}
+
+			/*if (lokasilaka==''){
+				alert('Lokasi Kecelakaan Belum Di Isi!!');					
+				document.getElementById('lokasilaka').focus();
+				return false;
+			}*/
+		}
+
+    if(suplesi=="")
+    { 
+      alert("Suplesi Belum Di Pilih") ;    
+      return false;
+    }
+    
+    if(suplesi=="1")
+    {
+      if(no_suplesi=="")
+      { 
+        alert("Nomor Suplesi Belum Diisi") ;    
+        return false;
+      }            
+    }
+
+		if (lakalantas2==true){lakalantas = 0}
+
+		if(asalrujukan==""){
+			alert("Asal Rujukan Belum Di Pilih");
+			return false; 
+		}
+
+		if(eksekutif==""){ 
+			alert("Poli Eksekutif Belum Di Pilih");
+			return false; 
+		}
+
+		if(cob==""){ 
+			alert("COB Belum Di Pilih");
+			return false; 
+		}
+
+		if(telppasien==""){ 
+			alert("Telp Pasien Belum Di Isi");
+			return false; 
+		}
+
+		if (lakalantas2==true){lakalantas = 0}
+		
+		$.ajax({
+			url: "?mod=verifikasi_bpjs&cmd=act_update_data_sep&nokartu="+nokartu+"&diagnosa="+diagnosa+"&catatan="+catatan+"&poly="+poly+"&no_rujukan="+no_rujukan
+				+"&jp="+jp+"&pid="+pid+"&namapeserta="+namapeserta+"&tgl_rujukan="+tgl_rujukan+'&perujuk_rs='+perujuk_rs+'&nmProvider='+nmProvider
+				+'&nmkelas='+nmkelas+'&tgl_sep='+tgl_sep
+				+'&katarak='+katarak+'&lakalantas='+lakalantas+'&tgl_kejadian='+tgl_kejadian+'&kelas_kartu='+nmkelas_kartu+'&asalrujukan='+asalrujukan
+				+'&provinsi='+provinsi+'&kabupaten='+kabupaten+'&kecamatan='+kecamatan+'&keterangan='+keterangan
+				+'&suplesi='+suplesi+'&no_suplesi='+no_suplesi
+				+'&noskdp='+noskdp+'&kodeDPJP='+kodeDPJP
+				+'&eksekutif='+eksekutif
+				+'&cob='+cob
+				+'&penjamin='+jaminanlaka
+				+'&notelp='+telppasien
+				+'&sep={SEP}',
+			type: "Json",
+			success:function(data) {
+				var hasilx = $.evalJSON(data);
+				var hasil     = hasilx[0];
+				var codestatus    = hasilx[1];
+				var message     = hasilx[2];
+				var sep       = hasilx[3];
+
+				//return false;
+
+				if (hasil == 200){
+					alert('Data Sudah di update.');
+					window.location.replace('index.php?mod=verifikasi_bpjs_new&cmd=cari_detail_sep&cari={VNOSEP}');
+				}else{
+					alert(codestatus);	
+				}			
+			}
+		});
+	}
+	
+	function open_diag(){
+		popFullScreen('?mod=verifikasi_bpjs&cmd=bpjs_diagnosa_search');
+	}
+	
+	
+	function open_perujuk(){
+		popFullScreen('?mod=verifikasi_bpjs&cmd=faskes_bpjs');
+	}
+	  
+	function update_tglplg() {
+		popFullScreen('?mod=verifikasi_bpjs&cmd=update_tgl_pulang&sep={VNOSEP}');
+	}
+
+	function hapus_sep(sep){
+		var r = confirm("Yakin Akan Hapus SEP Ini?");
+		if (r == true) {
+			popFullScreen('?mod=verifikasi_bpjs&cmd=hapus_sep_bpjs&sep={VNOSEP}');
+		} else {
+			return false;
+		}		
+	}
+
+
+	function mapping_trans(sep,noreg){
+		if (noreg==''){
+			alert("Belum Ada Registrasi, Untuk SEP Ini!!!");
+			return false;
+		}
+
+		popFullScreen('?mod=verifikasi_bpjs&cmd=mapping_transaksi&sep={VNOSEP}&noreg={VNOREG}');				
+	}
+
+
+	function print_sep(sep,noreg){
+		if (noreg==''){
+			alert("Belum Ada Registrasi, Untuk SEP Ini!!!");
+			return false;
+		}
+
+		popFullScreen('index.php?mod=kasir_controller_popup&cmd=print_bpjs&regpid={REGPID}');
+	}
+
+
+	function update_sep(sep){
+		popFullScreen('index.php?mod=verifikasi_bpjs&cmd=update_data_sep&sep='+sep);
+	}
+
+
+	function get_lokasi_laka(mytipe, myval,myid='')
+	{  
+		if(mytipe=='kabupaten' && myval=='') {
+			$("#kabupaten").html('<option value=""> -- Pilih Propinsi -- </option>');
+			$("#kecamatan").html('<option value=""> -- Pilih Kabupaten -- </option>');
+		} else if (mytipe=='kecamatan' && myval==''){
+			$("#kecamatan").html('<option value=""> -- Pilih Kabupaten -- </option>');
+		} else {
+			if(mytipe=='kabupaten')
+			{
+				$("#kecamatan").html('<option value=""> -- Pilih Kabupaten -- </option>');
+			}
+
+			$.post('?mod=verifikasi_bpjs&cmd=lokasi_laka_search',{tipe:mytipe,val:myval},
+				function(data) 
+				{
+					var hasil = $.evalJSON(data);
+					var myoption = '';
+					var selected = '';
+
+					myoption +='<option value=""> -- Pilih -- </option>';
+
+					for (var i = 0, len = hasil.length; i < len; i++) 
+					{
+						selected = (myid == hasil[i]['kode']) ? "selected='selected'" : "";
+						myoption +='<option value="'+hasil[i]['kode']+'" '+selected+'>'+hasil[i]['nama']+'</option>';
+					}
+
+					$("#"+mytipe).html(myoption);
+				}
+			); 
+		}
+	}
+
+
+  $(document).ready(function(){    
+		get_lokasi_laka('provinsi',0,'{kdPropinsi}');
+		get_lokasi_laka('kabupaten','{kdPropinsi}','{kdKabupaten}');
+		get_lokasi_laka('kecamatan','{kdKabupaten}','{kdKecamatan}');
+		
+		var mylaka = ('{lakalantas1}' == '') ? 0 : 1;
+		click_lakalantas(mylaka);
+		//get_lokasi_laka('provinsi',0);
+  });
+
+	function click_lakalantas(mylaka)
+	{
+		if(mylaka==1) // ya
+		{
+			document.getElementById("penjamin").disabled = false;
+			document.getElementById("suplesi").value = '{VSUPLESI}';
+
+			document.getElementById("provinsi").disabled = false;
+			document.getElementById("kabupaten").disabled = false;
+			document.getElementById("kecamatan").disabled = false;
+
+			document.getElementById("keterangan").disabled = false;
+			document.getElementById("tgl_kejadian").disabled = false;
+			document.getElementById("kalender_kejadian").style.display = '';
+
+		}
+		else if(mylaka==0) // tidak
+		{
+			var penjamin = document.getElementById("penjamin").options;
+
+			for(var i = 0; i < penjamin.length; i++){
+				penjamin[i].selected = false;
+			}
+
+			document.getElementById("penjamin").disabled = true;
+
+			document.getElementById("suplesi").value = '0';
+
+			document.getElementById("provinsi").value = '';
+			get_lokasi_laka('kabupaten', '');
+
+			document.getElementById("provinsi").disabled = true;
+			document.getElementById("kabupaten").disabled = true;
+			document.getElementById("kecamatan").disabled = true;
+
+			document.getElementById("keterangan").value = '';
+			document.getElementById("keterangan").disabled = true;
+
+			document.getElementById("tgl_kejadian").value = '';
+			document.getElementById("tgl_kejadian").disabled = true;
+			document.getElementById("kalender_kejadian").style.display = 'none';
+		}
+	}
+</script>
+
+<h1>Update Surat Elegabilitas Peserta BPJS</h1>
+<div style="display:{DISP}; margin-top:2%">
+	<div style="text-align:right; margin:1%"></div>
+
+	<div class="listing" style="display:{DISP}">
+		<table width="100%" border="0" style="font-size:.9em; " class="bpjst">
+			<tr>
+				<td colspan="4" class="label"  style="width:15%; font-weight:bold; background:#0E925C; color:#FFF; text-shadow:none; text-align:center">
+					FORM PEMBUATAN SEP
+				</td>
+			</tr>
+			<tr>
+				<td class="label"  style="font-weight:bold" >Asal Rujukan</td>
+				<td>
+					<select id="asalrujukan" name="asalrujukan">
+						<option value=""> -- Pilih --</option>
+						<option value="1" {CHKFASKES1}>Faskes 1</option>
+						<option value="2" {CHKFASKES2}>Faskes 2 (Rumah Sakit)</option>
+					</select>
+				</td>
+				<td class="label"  style="font-weight:bold" >Poli Eksekutif</td>
+				<td>
+					<select id="eksekutif" name="eksekutif">
+						<option value=""> -- Pilih --</option>
+						<option value="1" {cheks1}>Ya</option>
+						<option value="0" {cheks2}>Tidak</option>
+					</select>
+				</td>
+			</tr>
+			<tr>
+				<td class="label"  style="font-weight:bold" >No. Rujukan</td>
+				<td><input type="text" id="no_rujukan" name="no_rujukan" value="{NORUJUK}"  {VREADRUJ} style="width:50%;" maxlength="19"  onKeyUp='Hitung();'/></td>
+				<td class="label"  style="font-weight:bold">Diagnosa Awal</td>
+				<td>
+					<input type="hidden" name="diagnosa" id="diagnosa" value="{VDIAG}" style="width:80%" readonly="readonly" />
+					<div id="diagnosax" style="clear:both; font-weight:bold; color:red; margin-left:10px;">{VDIAG2}</div>
+					<input type="button" name="diagnose" value="..." onclick="open_diag();" style="color:#FFF; width:50px" />
+				</td>
+			</tr>
+			<tr>
+				<td class="label"  style="font-weight:bold">Faskes Perujuk</td>
+				<td>
+					<div style="float:left; width:70%">
+						<div style="float:right; margin-left:3%">
+							<input type="button" name="prjk" id="prjk" value="..." onclick="open_perujuk();" style="color:#FFF; width:50px; float:left" />
+						</div>
+						<div style="float:left">
+							<input type="hidden" value="{KDPROV}" id="perujuk_rs" name="perujuk_rs" />
+							<input type="hidden" value="{NMPROV}" id="nmProvider" name="nmProvider" />
+							<input type="hidden" value="{NMPROV}" id="nmProvider" name="nmProvider" />
+							<div id="perujuk_rsname" style="clear:both; font-weight:bold; color:red; margin-left:10px;">{KDPROV} | {NMPROV}</div>
+							<div id="perujuk_rsalamat" style="clear:both; font-weight:bold; color:green; margin-left:10px;"></div>
+							<input type="hidden" value="" id="alamat_provider" name="alamat_provider" />            
+						</div>
+					</div>
+				</td>
+				<td class="label"  style="font-weight:bold">Jenis Pelayanan</td>
+				<td>
+					<select name="jp" id="jp">
+						<option value="1" {chri}>Rawat Inap</option>
+						<option value="2" {chrj}>Rawat Jalan</option>
+					</select>
+
+					<select name="kelasrawat" id="kelasrawat">
+						<option value=""> -- Pilih --</option>
+						<option value="1" {kl1}>Kelas I</option>
+						<option value="2" {kl2}>Kelas II</option>
+						<option value="3" {kl3}>Kelas III</option>
+					</select>
+				</td>
+			</tr>
+			<tr>
+				<td class="label"  style="font-weight:bold">Tanggal Rujukan</td>
+				<td>
+					<input type="text" id="tgl_rujukan" readonly="readonly" value="{TGLRUJUK}"/> 
+					<img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl_rujukan', 'y-mm-dd')" />
+				</td>
+				<td class="label"  style="font-weight:bold">Poli Tujuan</td>
+				<td>
+					<!-- {VPOLY} -->
+					<input type="hidden" name="poly" id="poly" value="{poly}" style="width:80%" readonly="readonly" />
+					<div id="polyx" style="clear:both; font-weight:bold; color:red; margin-left:10px;">{poly2}</div>
+					<input type="button" name="polybutton" value="..." onclick="open_poly();" style="color:#FFF; width:50px" />
+
+					<span style="color:#F00; font-size:1em; display:inline;">&nbsp;&nbsp;* Khusus Rajal</span>            
+				</td>
+			</tr>
+			<tr>
+				<td class="label"  style="font-weight:bold">Nomor Surat Kontrol/SKDP</td>
+				<td><input type="text" id="noskdp" value="{NOSKDP}"/> </td>
+				<td class="label"  style="font-weight:bold">Dokter DPJP</td>
+				<td>
+					<input type="hidden" id="kodeDPJP" readonly="readonly" value="{KODEDPJP}" size="7" />
+					<div style="float:left" id="namaDPJP"></div>
+					<input type="button" name="dpjpbutton" value="..." onclick="open_dpjp();" style="color:#FFF; width:50px" />
+				</td>
+			</tr>
+			<tr>
+				<td class="label"  style="font-weight:bold">Tanggal SEP</td>
+				<td>
+					<input type="text" name="tgl_sep" id="tgl_sep" size="20" maxlength="10" readonly="readonly" value="{VTGLSEP}" /> 
+					<img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl_sep', 'y-mm-dd')" />
+				</td>
+				<td rowspan="2" class="label"  style="font-weight:bold">Catatan</td>
+				<td rowspan="2" style="color:#F00">
+					<textarea name="catatan" id="catatan" style="width:100%; height:80px;">{CATATAN}</textarea>
+				</td>
+			</tr>
+			<tr>
+				<td class="label"  style="font-weight:bold">Telepon Pasien</td>
+				<td><input type="text" name="telppasien" id="telppasien" value="{telppasien}"></td>
+			</tr>
+			<tr>
+				<td class="label"  style="font-weight:bold">COB</td>
+				<td>
+					<select id="cob" name="cob">
+						<option value=""> -- Pilih --</option>
+						<option value="1">Ya</option>
+						<option value="0" selected="">Tidak</option>
+					</select>
+				</td>
+				<td class="label"  style="font-weight:bold">Katarak</td>
+				<td>
+					<select id="katarak" name="katarak">
+						<option value="" selected> -- Pilih --</option>
+						<option value="1" {CHKKATARAK1}>Ya</option>
+						<option value="0" {CHKKATARAK0}>Tidak</option>
+					</select>
+				</td>
+			</tr>
+			<tr>
+				<td class="label"  style="font-weight:bold">Kecelakaan Lalu Lintas</td>
+				<td>
+					<div style="margin-left:2%; float:left">
+						<input type="radio" value="1" name="lakalantas" id="lakalantas1" {lakalantas1} onclick="click_lakalantas(1);" /> Ya
+					</div>
+					<div style="margin-left:3%; float:left">
+						<input type="radio" value="0" name="lakalantas" id="lakalantas2" {lakalantas2} onclick="click_lakalantas(0);" /> Tidak
+					</div>
+				</td>
+				<td class="label"  style="font-weight:bold">Tanggal Kejadian</td>
+				<td>
+					<input type="text" name="tgl_kejadian" id="tgl_kejadian" size="20" maxlength="10" readonly="readonly" value="{VTGLKECELAKAAN}" /> 
+					<img id="kalender_kejadian" src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl_kejadian', 'y-mm-dd')" />
+				</td>
+			</tr>
+			<tr>
+				<td class="label"  style="font-weight:bold">Penjamin Lakalantas</td>
+				<td>{PENJAMINLAKALANTAS}</td>
+				<td class="label"  style="font-weight:bold">Keterangan Kecelakaan</td>
+				<td style="color:#F00">
+					<textarea name="keterangan" id="keterangan" style="width:100%; height:80px;">{VKETERANGAN}</textarea>
+				</td>
+			</tr>
+			<tr>
+				<td rowspan="2" class="label"  style="font-weight:bold">Lokasi Kecelakaan</td>
+				<td rowspan="2"> 
+					<table width="100%">
+						<tr>
+							<td class="label" width="80"> Propinsi </td>
+							<td>
+								<select id="provinsi" name="provinsi" style="width:100%" onchange="get_lokasi_laka('kabupaten', this.value);">
+									<option value=""> -- Pilih --</option>
+								</select>
+								<input type="hidden" name="kdPropinsi" id="kdPropinsi" value="{kdPropinsi}">
+							</td>   
+						</tr>
+						<tr>
+							<td class="label"> Kabupaten </td>
+							<td>
+								<select id="kabupaten" name="kabupaten" style="width:100%" onchange="get_lokasi_laka('kecamatan', this.value);">
+									<option value=""> -- Pilih Propinsi --</option>
+								</select>
+								<input type="hidden" name="kdKabupaten" id="kdKabupaten" value="{kdKabupaten}">
+							</td>   
+						</tr>
+						<tr>
+							<td class="label"> Kecamatan </td>
+							<td>
+								<select id="kecamatan" name="kecamatan" style="width:100%">
+									<option value=""> -- Pilih Kabupaten --</option>
+								<input type="hidden" name="kdKecamatan" id="kdKecamatan" value="{kdKecamatan}">
+								</select>
+							</td>   
+						</tr>
+					</table>
+				</td>     
+				<td class="label"  style="font-weight:bold">Suplesi</td>
+				<td>
+					<select id="suplesi" name="suplesi">
+						<option value="" > -- Pilih --</option>
+						<option value="1" {CHKSUPLESI1} >Ya</option>
+						<option value="0" {CHKSUPLESI0} >Tidak</option>
+					</select>
+				</td>   
+			</tr>
+			<tr>       
+				<td class="label"  style="font-weight:bold">Nomor Suplesi</td>
+				<td> <input type="text" value="{NOSEPSUPLESI}" id="no_suplesi" name="no_suplesi" /> </td>
+			</tr>
+			<tr>
+				<td colspan="4" class="label"  style="font-weight:bold; color:#FFF; text-shadow:none; text-align:center">
+					<span id="sepnya" style="font-size:1.5em; color:#F00; font-weight:bold"></span> 
+					<input type="hidden" name="sep" id="sep" value="{SEP}" />
+				</td>
+				</tr>
+			<tr>
+				<td colspan="4" class="label"  style="font-weight:bold; background:#0E925C; color:#FFF; text-shadow:none; text-align:right;">
+					<input type="button" name="btn_back" id="btn_back" value="BATAL UPDATE" onClick="location.replace('?mod=verifikasi_bpjs_new&cmd=cari_detail_sep&cari={SEP}')" style="background:#F60;font-weight:bold;">
+					&nbsp;&nbsp;&nbsp;<input type="button" name="bsep" value="UPDATE DATA SEP" onclick="update_data_sep();" id="bsep" style="background:red;font-weight:bold;" />
+				</td>
+			</tr>
+		</table>
+	</div>
+</div>
+
+<script type="text/javascript">
+	function open_diag(){
+		popFullScreen('?mod=verifikasi_bpjs&cmd=bpjs_diagnosa_search');
+	}
+  
+	function open_poly(){
+		popFullScreen('?mod=verifikasi_bpjs&cmd=bpjs_poly_search');
+	}
+	
+  function open_dpjp(){
+		popFullScreen('?mod=verifikasi_bpjs&cmd=bpjs_dpjp_search');
+	}
+	
+	function open_perujuk(){
+		popFullScreen('?mod=verifikasi_bpjs&cmd=faskes_bpjs');
+	}
+</script>

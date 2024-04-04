@@ -1,0 +1,95 @@
+<!-- start laporan_pemesanan_rop.html-->
+<script type="text/javascript">
+	function print_preview(frm)
+	{
+		var tgl1 = frm.tgl1.value;	
+		var tgl2 = frm.tgl2.value;	
+		var kode_brg = frm.kd_brg.value;	
+		var nama_brg = frm.nm_brg.value;	
+		var tipe     = frm.tipe.value;
+
+		NewWindow("cetak.php?mod=farmasi_report_apotek_nh&cmd=laporan_pemesanan_rop&is_print=1&tgl1="+tgl1+"&tgl2="+tgl2+"&kd_brg="+kode_brg+"&nm_brg="+nama_brg+"&tipe="+tipe,'','1800','1800','yes');
+	}
+</script>
+
+<div class="general-container">
+
+	<form class="forms" method='post' action='?mod=farmasi_report&cmd=laporan_pemesanan_rop' name='frm' id='frm'>
+		<header> Laporan Pemesanan ROP</header>
+		<input type='hidden' name='is_excel' id='is_excel'/>
+		<div class="padding-10 form-bg">
+			<fieldset class="fth">
+				<div>
+					<label class="float-fix">Periode</label>
+					<input class="float" style="width: 30%" type="text" name="tgl1" id="tgl1" size="20" maxlength="10" readonly="readonly" value="{tgl1}" />
+					<span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span> 
+					<span class="float" style="margin: 5px 10px">S/D</span>
+					<input class="float" style="width: 30%" type="text" name="tgl2" id="tgl2" size="20" maxlength="10" readonly="readonly" value="{tgl2}" />
+					<span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl2', 'dd-mm-y')"></span> 
+				</div>
+			</fieldset>
+			<fieldset class="sxt">
+				<div>
+					<label>Kode Barang</label>
+					<input type='text' name='kd_brg' value='{kd_brg}'/>
+				</div>
+			</fieldset>
+			<fieldset class="fth">
+				<div>
+					<label>Nama Barang</label>
+					<input type='text' style='width:100%' name='nm_brg' value='{nm_brg}'/>
+				</div>
+			</fieldset>
+			<fieldset class="sxt">
+				<div>
+					<label>Jenis Barang</label>
+					{COMBO_TIPE}
+				</div>
+			</fieldset>
+			<fieldset class="sxt">
+				<div>
+					<label>Keterangan Barang</label>
+					{COMBO_STAT}
+				</div>
+			</fieldset>
+		</div>
+		<footer>
+			<div class="left">
+				<input class="btn btn-default" type='submit' value='EXPOR TO EXCEL' onclick="document.frm.action='?mod=farmasi_report_apotek_nh&cmd=laporan_pemesanan_rop';document.getElementById('is_excel').value=1;
+				document.frm.submit();"/>
+				<input class="btn btn-default" type='button' value='CETAK' onclick="print_preview(this.form);"/>
+			</div>
+			<input class="btn btn-primary" type='submit' value='Cari' onclick="document.frm.action='?mod=farmasi_report&cmd=laporan_pemesanan_rop';document.frm.submit();"/>
+		</footer>
+	</form>
+
+	<table width="100%" class="typ1 strp"> 
+		<thead>
+			<tr>
+				<th>No</th>
+				<th>TANGGAL AKSI</th>
+				<th>KODE BARANG</th>
+				<th>NAMA BARANG</th>
+				<th>ROP</th>
+				<th>USER AKSI</th>
+				<th>KETERANGAN</th>
+			</tr>
+		</thead>
+		<tbody>
+		<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr>
+				<td>{VNO}</td>
+				<td>{VTGL}</td>
+				<td>{VKODE_BRG}</td>
+				<td>{VNAMA_BRG}</td>
+				<td>{VROP}</td>
+				<td>{VUSER}</td>
+				<td>{VKETERANGAN}</td>
+			</tr>
+		<!-- END DYNAMIC BLOCK: row -->
+
+		</tbody>
+	</table>
+
+</div>
+<!-- end laporan_pemesanan_rop.html-->

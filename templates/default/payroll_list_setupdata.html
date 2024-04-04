@@ -1,0 +1,16 @@
+<!-- start list_setupdata.html --> 
+<h1>Setup Data</h1>
+<form>
+<div style="margin: 0;" class="tableTitle">Choose Option You Want To Do</div>
+<table width="100%">
+	<tr> 
+		<td width="30%" class="label">Press Here To Download Backup Data Of Database, </td>
+		<td><input name="download" type="button" id="download" value="Download Backup" onClick="document.location='?mod=payroll_setupdata&cmd=dump_db'"></td>
+	</tr>
+	<tr> 
+		<td class="label">Press Here To Upload Previous Data Of Database, </td>
+		<td><input name="upload" type="button" id="upload2" value="Upload Backup" onClick="NewWindow('?mod=payroll_setupdata_popup&cmd=upload_db', '', '300', '170', 'yes');"></td>
+	</tr>
+</table>
+</form>
+<!-- end list_setupdata.html -->

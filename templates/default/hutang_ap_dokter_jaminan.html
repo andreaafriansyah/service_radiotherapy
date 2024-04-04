@@ -1,0 +1,131 @@
+<!-- start hutang_ap_dokter_jaminan.html-->
+<h1>{TITLE}
+<span>{SUBTITLE}<span>
+</h1>
+
+<form name="frm" action="?mod=rekap_jasa_medis&cmd=hutang_ap_dokter_jaminan&{SID}" method="post" class="centered" style="width:600">
+<table width="100%">
+    <tr>
+        <td class="label">Periode Trans</td>
+        <td>
+            <input type="text" id="mydate1" name="mydate1" value="{MYDATE1}" maxlength="10" size="10"><img width="16"  onclick="return showCalendar('mydate1', 'dd-mm-y')" src="images/date_picker.gif"/> 
+                s/d
+            <input type="text" id="mydate2" name="mydate2" value="{MYDATE2}" maxlength="10" size="10"><img width="16"  onclick="return showCalendar('mydate2', 'dd-mm-y')" src="images/date_picker.gif"/>
+        </td>
+    </tr>
+    <tr>
+      <td class="label">{Perawatan}</td>
+      <td>{CMBPerawatan}</td>
+    </tr>
+    <tr>
+      <td class="label">{Penjamin}</td>
+      <td>{CMBPenjamin}</td>
+    </tr>
+    <tr>
+      <td class="label">{Dokter}</td>
+      <td>{CMBDokter}</td>
+    </tr>
+</table>
+<input type="button" name="btncari" value="{CARI}" onclick="frm.action = '?mod=rekap_jasa_medis&cmd=hutang_ap_dokter_jaminan&{SID}'; frm.submit();" />
+<input type="button" name="btnxls" value="Excel" onclick="frm.action = '?mod=rekap_jasa_medis_popup&cmd=hutang_ap_dokter_jaminan&xls=1&{SID}'; frm.submit();" />
+</form>
+
+
+<div class="listing">
+<table width="100%">
+<tr>
+  <th rowspan="2">NO</th>
+  <th rowspan="2">NAMA PASIEN</th>
+  <th rowspan="2">TIPE PASIEN</th>
+  <th rowspan="2">JAMINAN / ASURANSI</th>
+  <th rowspan="2">DOKTER</th>
+  <th rowspan="2">TGL TRANS.</th>
+  <th rowspan="2">TINDAKAN</th>
+  <th colspan="3">JASA MEDIS ( LALU )</th>
+  <th colspan="3">JASA MEDIS ( TAMBAH )</th>
+  <th rowspan="2">BAYAR</th>
+  <th rowspan="2">SHARE DR<br />
+    BELUM <br />
+    TERBAYAR</th>
+  <th rowspan="2">KET</th>
+</tr>
+<tr>
+    <th>JASMED</th>
+    <th>SHARE DR</th>
+    <th>SHARE RS</th>
+    <th>JASMED</th>
+    <th>SHARE DR</th>
+    <th>SHARE RS</th>
+</tr>
+
+<!-- BEGIN DYNAMIC BLOCK: sub -->    
+
+<tr>
+	<td colspan="16" class="pink">
+    	<strong>{PERIODE}</strong>
+    </td>
+</tr>
+
+    <!-- BEGIN DYNAMIC BLOCK: detail -->    
+    <tr>
+        <td>{VNO}</td>
+        <td>{VNAMA PASIEN}</td>
+	<td>{VTIPE_PASIEN}</td>
+        <td>{VJAMINAN / ASURANSI}</td>
+        <td>{VDOKTER}</td>
+        <td>{VTGL TRANS.}</td>
+        <td>{VTINDAKAN}</td>
+        
+        <td align="right">{VJASMED_L}</td>
+        <td align="right">{VSHARE DR_L}</td>
+        <td align="right">{VSHARE RS_L}</td>
+        
+        <td align="right">{VJASMED_T}</td>
+        <td align="right">{VSHARE DR_T}</td>
+        <td align="right">{VSHARE RS_T}</td>
+        
+        <td align="right">{VBAYAR}</td>
+        <td align="right">{VBELUM TERBAYAR}</td>
+        <td>{VKET}</td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: detail -->
+
+<tr class="green">
+	<td colspan="7" align="right">
+    	<strong>TOTAL {PERIODE} : </strong>
+    </td>
+    <td align="right"><strong>{VTJASMED_L}</strong></td>
+    <td align="right"><strong>{VTSHARE DR_L}</strong></td>
+    <td align="right"><strong>{VTSHARE RS_L}</strong></td>
+    
+    <td align="right"><strong>{VTJASMED_T}</strong></td>
+    <td align="right"><strong>{VTSHARE DR_T}</strong></td>
+    <td align="right"><strong>{VTSHARE RS_T}</strong></td>
+    
+    <td align="right"><strong>{VTBAYAR}</strong></td>
+    <td align="right"><strong>{VTBELUM}</strong></td>
+    <td></td>
+</tr>
+
+<!-- END DYNAMIC BLOCK: sub -->
+
+<tr class="blue">
+	<td colspan="7" align="right">
+    	<strong>TOTAL ALL : </strong>
+    </td>
+    <td align="right"><strong>{VTAJASMED_L}</strong></td>
+    <td align="right"><strong>{VTASHARE DR_L}</strong></td>
+    <td align="right"><strong>{VTASHARE RS_L}</strong></td>
+    
+    <td align="right"><strong>{VTAJASMED_T}</strong></td>
+    <td align="right"><strong>{VTASHARE DR_T}</strong></td>
+    <td align="right"><strong>{VTASHARE RS_T}</strong></td>
+    
+    <td align="right"><strong>{VTABAYAR}</strong></td>
+    <td align="right"><strong>{VTABELUM}</strong></td>
+    <td></td>
+</tr>
+
+</table>
+</div>
+<!-- end hutang_ap_dokter_jaminan.html-->

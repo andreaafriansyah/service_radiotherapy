@@ -1,0 +1,82 @@
+<!-- START: laporan_perubahan_tarif.html -->
+
+<div id="functions" id="divButtons">
+	<input name="submit" type="submit" value="{{Cetak}}" onclick="window.print();">
+	<input type="button" value="{{Tutup}}" onClick="window.close();">
+</div>
+
+<div id="previews">
+
+	<table width="100%">
+		<thead>
+			<tr>
+				<td align="center">
+					<!-- <span style='float:left;'></span> -->
+					<div style="display: flex; justify-content: center;">
+						<img src="{RS_LOGO_PRINT_NOTXT}" style="height: 70px;" />
+						<span style="margin-left: 20px;">
+						<h3 style="margin: 0px;">{RS_NAME_LONG}</h3>
+							{RS ADDRESS} {RS CITY}<br>
+							Telp. {RS PHONE} Fax. {RS_FAX}<br>
+							NPWP: {RS_NPWP}<br>
+						</span>
+					</div>
+				</td>
+			</tr>
+		</thead>
+	</table>
+
+	<h2 class="bdr">
+		{{Laporan Perubahan Tarif}}
+	</h2>
+
+  <table width="100%" class="pad sml">
+    <thead>
+      <tr>
+        <th rowspan="2">{{No}}</th>
+        <th rowspan="2">{{Kode Barang}}</th>        
+        <th rowspan="2">{{Nama Barang}}</th>
+        <th rowspan="2">{{Periode Tarif}}</th>
+        <th rowspan="2">{{Group Tarif}}</th>
+        <th rowspan="2">{{Kelas}}</th>        
+        <th colspan="4">{{Data Harga Lama}}</th>
+        <th colspan="4">{{Data Harga Baru}}</th>
+        <th rowspan="2">{{User}}</th>
+        <th rowspan="2">{{Tanggal Edit}}</th>                
+      </tr>
+      <tr>
+        <th>{{HNA}}</th>
+        <th>{{Margin (%)}}</th>
+        <th>{{Margin (Rp)}}</th>
+        <th>{{Harga Jual}}</th>
+        <th>{{HNA}}</th>
+        <th>{{Margin (%)}}</th>
+        <th>{{Margin (Rp)}}</th>
+        <th>{{harga Jual}}</th>
+      </tr>
+    </thead>
+    <tbody>
+      <!-- BEGIN DYNAMIC BLOCK: row -->
+      <tr>
+        <td>{no}</td>
+        <td>{kode_brg}</td>
+        <td>{nama_brg}</td>
+        <td>{periode_name}</td>
+        <td>{fgname}</td>
+        <td>{class_name}</td>
+        <td>{hna}</td>
+        <td>{margin_persen}</td>
+        <td>{margin_rp}</td>
+        <td>{selling}</td>
+        <td>{hna_new}</td>
+        <td>{margin_persen_new}</td>
+        <td>{margin_rp_new}</td>
+        <td>{selling_new}</td>
+        <td>{userby}</td>
+        <td>{createtime}</td>
+      </tr>
+      <!-- END DYNAMIC BLOCK: row -->
+    </tbody>    
+  </table>
+</div>
+<!-- END: laporan_perubahan_tarif.html -->

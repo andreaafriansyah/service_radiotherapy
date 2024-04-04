@@ -1,0 +1,53 @@
+<!-- START: summary_penggunaan_obat_alkes.html -->
+
+<script type="text/javascript">
+	function do_printxls (type) {
+		$link = "cetak.php?mod=patient_obat&cmd=summary_penggunaan_obat_alkes";
+		$link += "&regpid={VREGPID}";
+
+		if (type == 1) {
+			$link += "&is_excel=yes";
+			window.location.replace($link);
+		} else {
+			$link += "&is_print=yes";
+			popFullScreen($link);
+		};
+	}
+</script>
+
+<div class="listing">
+	<div style="margin: 0;" class="tableTitle">{TITLE}</div>
+
+	<table width="100%">
+		<thead>
+			<tr>
+				<th width="5%">No</th>
+				<th width="5%">{KODE_BRG}</th>
+				<th width="10%">{NAMA_BRG}</th>
+				<th width="5%">{SAT}</th>
+				<th width="5%">{QTY}</th>
+				<th width="5%">{RETUR}</th>
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr>
+				<td align="center">{VNO}</td>
+				<td align="center">{VKODE_BRG}</td>
+				<td>{VNAMA_BRG}</td>
+				<td align="center">{VSAT}</td>
+				<td align="center">{VQTY}</td>
+				<td align="center">{VRETUR}</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+	</table>
+
+	<center>
+		<input type="button" name="refresh" id="refresh" value="Muat Ulang" onclick="window.location.reload();" />
+		<input type="button" name="xls" id="xls" value="Ekspor Ke Excel" onclick="do_printxls (1);" />
+		<input type="button" name="print" id="print" value="Print" onclick="do_printxls (0);" />
+	</center>
+</div>
+
+<!-- END: summary_penggunaan_obat_alkes.html -->

@@ -1,0 +1,141 @@
+<!-- start bloodbank_retur.html -->
+<script language="javascript">
+function chkform_addform(frm)
+{
+	if (!checkBlank(GetObjectByName("no_terima"))) return false;
+	<!-- BEGIN DYNAMIC BLOCK: rowjs -->
+	if((GetObjectByName("retur[{VPARAMID}]").checked))
+	{	
+		if (!checkBlank(GetObjectByName("alasan[{VPARAMID}]"))) return false;
+	}
+	<!-- END DYNAMIC BLOCK: rowjs -->
+	return true;
+}
+
+function check_retur(id)
+{
+	var alasan = MWJ_findObj('alasan[' + id.value + ']');
+	if(id.checked == true) alasan.disabled = false;
+	else alasan.disabled = true;
+}
+</script>
+<h1>{TITLE}</h1>
+<form id="form1" name="form1" method="post" action="?mod=bloodbank_inventory&cmd=retur_act&{SID}" onsubmit="return chkform_addform(this);">
+	<table width="100%">
+	<tr>
+		<td colspan="7" class="group label">
+			I. {RETUR_DARAH}
+		</td>
+	</tr>
+	<tr>
+		<td class="label">
+			{No_Retur}
+		</td>
+		<td colspan="7">
+			<input type="text" name="no_terima"/>
+		</td>
+	</tr>
+	<tr>
+		<td class="label">
+			{Tanggal_Retur}
+		</td>
+		<td colspan="6">
+			<select name="dd">
+				{VDD}
+			</select>
+			 /
+			<select name="mm">
+				{VMM}
+			</select>
+			 /
+			<select name="yy">
+				{VYY}
+			</select>
+		</td>
+	</tr>
+	<tr>
+		<td class="label">
+			{Keterangan}
+		</td>
+		<td colspan="6">
+			<textarea name="ket"></textarea>
+		</td>
+	</tr>
+	<tr>
+		<td colspan="7" class="group label">
+			II. {DAFTAR_DARAH_YANG_TERSEDIA}
+		</td>
+	</tr>
+	<tr>
+		<th>
+			{JENIS_DARAH}
+		</th>
+		<th>
+			ABO
+		</th>
+		<th>
+			RHESUS
+		</th>
+		<th>
+			VOLUME
+		</th>
+		<th>
+			{NO_KANTONG}
+		</th>
+		<th width="8%">
+			{RETUR}
+		</th>
+		<th width="21%">
+			{ALASAN}
+		</th>
+	</tr>
+	<!-- BEGIN DYNAMIC BLOCK: row -->
+	<tr style="display:{NONE};">
+		<td colspan="7">
+			&nbsp;<u>{VGROUP}</u>
+		</td>
+	</tr>
+	<!-- BEGIN DYNAMIC BLOCK: row1 -->
+	<tr onmouseout="this.style.backgroundColor='#EAF6EC'" onmouseover="this.style.backgroundColor='#ADC2B3'" style="BACKGROUND-COLOR:'#EAF6EC'">
+		<td width="20%" style="display:{NONE};">
+			{VPARAM}
+		</td>
+		<td width="10%" align="center" style="display:{NONE};">
+			<input type="hidden" name="bbodid[{VPARAMID}]" value="{VPARAMID}"/>
+			{VGOL}
+		</td>
+		<td width="7%" align="center" style="display:{NONE};">
+			{VRH}
+		</td>
+		<td width="18%" align="center" style="display:{NONE};">
+			{VCC} cc
+		</td>
+		<td width="16%" align="center" style="display:{NONE};">
+			{VK}
+		</td>
+		<td align="center" style="display:{NONE};">
+			<input type="checkbox" name="retur[{VPARAMID}]" value="{VPARAMID}" onclick="check_retur(this);"/>
+		</td>
+		<td align="center" style="display:{NONE};">
+			{VALASAN}
+		</td>
+	</tr>
+	<!-- END DYNAMIC BLOCK: row1 -->
+	<!-- END DYNAMIC BLOCK: row -->
+	<tr>
+		<td colspan="7">
+			&nbsp;
+		</td>
+	</tr>
+	<tr>
+		<td colspan="5">
+			&nbsp;
+		</td>
+		<td colspan="2" align="center">
+			<input type="submit" name="Submit" value=" retur "/>
+		</td>
+	</tr>
+	</table>
+</form>
+<!-- end bloodbank_retur.html -->
+ 

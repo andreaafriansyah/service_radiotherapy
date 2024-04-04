@@ -1,0 +1,90 @@
+<script language="javascript">
+function excel_page()
+{
+	var kasir  = document.getElementById('kasir_id').value; 
+	var status = document.getElementById('status').value; 
+	var scari_tgl = document.getElementById('stanggal_order').value; 
+	var ecari_tgl = document.getElementById('etanggal_order').value; 
+    var tipe = document.getElementById('tipe').value; 
+	location.replace('?mod=kasir_inout_setoran_noheader&cmd=list_inout_kasir_excel&stanggal='+scari_tgl+'&etanggal='+ecari_tgl+'&kasir_id='+kasir+'&status='+status+'&tipe='+tipe+'','Jasa Dokter',800,600,'yes');
+}
+</script>
+
+<!-- start list_pengeluaran_kasir -->
+<div class="general-container">
+
+    <form name="frm_search" action="" method="get" class="forms">
+        <header>{TITLE}</header>
+        <input name="mod" type="hidden" value="kasir_inout_setoran" />
+        <div class="padding-10 form-bg">
+            <fieldset class="fth">
+                <div>
+                    <label class="float-fix">{Tanggal}</label>
+                    <input class="float" style="width: 30%;" type="text" size="12" name="stanggal_order" id="stanggal_order"  value="{VSCARI_TANGGAL}" readonly> 
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('stanggal_order', 'dd-mm-y')"></span>
+                    <span class="float" style="width: 10%; text-align: center;">{SD}</span>
+                    <input class="float" style="width: 30%;" type="text" size="12" name="etanggal_order" id="etanggal_order"  value="{VECARI_TANGGAL}" readonly> 
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('etanggal_order', 'dd-mm-y')"></span>
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{Status}</label>
+                    {VListStatus}
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{Kasir}</label>
+                    {VListKasir}
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>Tipe Transaksi</label>
+                    {CBTIPE}
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+           
+                <input class="btn btn-default" type="button" name="add2"  value="{ADD}" onClick="window.location.replace('?mod=kasir_inout_setoran&cmd=tambah_transaksi&{SID}');return false;">
+            
+            <input class="btn btn-default" type="button" name="Excel" value="SImpan Ke Excel" onClick="excel_page();">
+            <input class="btn btn-primary" type="submit" name="cari" id="cari" value="Cari">
+        </footer>
+    </form>
+
+
+    <table width="100%" class="typ1 strp">
+        <thead align="center">
+            <tr> 
+                <th width="50" >{No}</th>
+                <th width="120">{Tanggal}</th>
+                <th width="80">Tipe Transaksi</th>
+                <th width="103">{Petugas}</th>
+                <th width="143">{Tarif}(Rp.)</th>
+                <th width="90">{Status}</th>
+                <th width="150">{Fungsi}</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr> 
+                <td width="50" align="center">{VNO}</td>
+                <td width="120">{VTanggal_trans}</td>
+                <td width="80">{VTIPE}</td>
+                <td width="103" align="center">{VPetugas}</td>
+                <td width="143" align="right">{VTarif}</td>
+                <td width="90">{VStatus}</td>
+		<td width="90" align="center">{VFungsi} {VPrint} {VKwintansi}</td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+        <tfoot>
+            <tr><td colspan="6" class="paging">{PREVNEXT}</td></tr>
+        </tfoot>
+    </table>
+
+</div>
+<!-- end list_pengeluaran_kasir -->

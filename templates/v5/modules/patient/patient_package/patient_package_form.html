@@ -1,0 +1,78 @@
+<!-- START: patient_package_form.html -->
+
+<div class="row">
+    <div class="col-xs-12 col-sm-12 col-lg12">
+        <div class="well well-clr no-padding txt-color-red">
+            <img src="{RELPATH}/img/icons/clipboard-checklist.png" alt="{{Package}}" class="header-image">
+            <b class="font-lg">{{PACKAGE}}</b><br>
+            <small class="text-muted">&nbsp;</small>
+        </div>
+    </div>
+</div>		
+
+
+<section id="widget-grid" class="">
+
+    <!-- BEGIN DYNAMIC BLOCK: rowgroup -->  
+    <div class="row">
+
+        <article class="col-lg-12 col-xs-12 col-sm-12">
+                
+            <div class="jarviswidget clear" id="wid-id-B1"
+                data-widget-colorbutton="false"
+                data-widget-deletebutton="false"
+                data-widget-fullscreenbutton="false"
+                data-widget-editbutton="false"
+                data-widget-togglebutton="false"
+            >
+
+                <header>
+                    <span class="widget-icon"><img src="{RELPATH}/img/icons/clipboard-checklist.png" alt="{{Package}}"></span>
+                    <h2 class="color-red">{{PACKAGE}}</h2>
+                </header>
+                
+                <div>
+                    <div class="widget-body no-padding">
+
+                        <table id="tblPatientPackage" class="table table-striped table-hover font-xs" width="100%">
+                            <thead>
+                                <tr>
+                                    <th>{{CHK}}</th>
+                                    <th>{{Deskripsi}}</th>
+                                    <th>{{QTY}}</th>
+                                    <th>{{Tanggal}}</th>
+                                    <th>{{Dokter}}</th>
+                                </tr>
+                            </thead>       
+                            <tbody>       
+                            <!-- BEGIN DYNAMIC BLOCK: rowsubgroup -->  
+                                <tr>
+                                    <th><input name="chkallbphid[]" id="chkallbphid[]" type="checkbox" value="t" onclick="check_all_bphid({BPHID},this);" /></th>
+                                    <th colspan="6" align="left">{VHDRNAME}</th>
+                                </tr>
+                                <!-- BEGIN DYNAMIC BLOCK: rowdetail --> 
+                                <tr>
+                                    <td align="center"><input name="chkitem[{VNO}]" id="chkitem[{VNO}]" type="checkbox" value="{ITEMID}" {CHKCHECKED} onclick="check_item({VNO},this);" /></td>
+                                    <td>{ITEMNAME} 
+                                        <input name="bphid[{VNO}]" id="bphid[{VNO}]" type="hidden" value="{BPHID}" />
+                                        <input name="bprid[{VNO}]" id="bprid[{VNO}]" type="hidden" value="{BPRID}" /></td>
+                                    <td><input name="sisa[{VNO}]" id="bprid[{VNO}]" type="text" size="2" value="{SISA}" style="text-align:right" readonly="readonly" /></td>
+                                    <td><input type="text" id="mydate[{VNO}]" name="mydate[{VNO}]" value="{VTGL}" maxlength="10" size="10" {DISINPUT} onchange="check_tanggal({VNO},this.value)" >
+                                        <img width="16"  onclick="return showCalendar('mydate[{VNO}]', 'dd-mm-y')" src="images/date_picker.gif" {HIDEINPUT} /></td>
+                                    <td>{DOKTER}</td>
+                                </tr>
+                                <!-- END DYNAMIC BLOCK: rowdetail --> 
+                            <!-- END DYNAMIC BLOCK: rowsubgroup -->                
+                            </tbody>
+                        </table>
+                    
+                    </div>
+                </div>
+			</div>
+		</article>
+	</div>
+    <!-- END DYNAMIC BLOCK: rowgroup -->  
+        
+</section>
+
+<!-- END: patient_package_form.html -->

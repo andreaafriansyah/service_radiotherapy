@@ -1,0 +1,82 @@
+<!-- start report_rl1 -->
+<FORM METHOD="POST" action="?mod=report_pop&cmd=report_rl1" name="frm">
+  <table width="100%"  align="center"   >
+    <tr> 
+      <td colspan="2" ><img src="images/icon/tindakan.gif" width="27" height="17" align="absmiddle">REPORT RL. 1 </td>
+    </tr>
+    <tr> 
+      <td width="10%">{PERIODA} : </td>
+      <td width="65%">{DATE1} - {DATE2}</td>
+    </tr>
+  </table>
+</FORM>
+<br /><br />
+<table width="100%"  align="center"  >
+    <tr> 
+      <td width="65%" align="center" colspan="15">{RS NAME}<br />
+        {RS ADDRESS}, {RS CITY}<br />
+        {RS PHONE}<br />
+        <br />
+        REPORT RL. 1 </td>
+    </tr>
+</table>
+<br>
+<table width="100%"  align="center"   >
+  <tr>
+    <td width="5%" rowspan="2" align="center" valign="middle" >NO</td>
+    <td width="6%" rowspan="2" align="center" valign="middle" >JENIS PELAYANAN</td>
+    <td width="15%" rowspan="2" align="center" valign="middle" >PASIEN AWAL TRIWULAN</td>
+    <td width="10%" rowspan="2" align="center" valign="middle" >PASIEN MASUK</td>
+    <td width="10%" rowspan="2" align="center" valign="middle" >PASIEN KELUAR HIDUP</td>
+    <td colspan="3" align="center" valign="middle" >PASIEN KELUAR MATI</td>
+    <td width="11%" rowspan="2" align="center" valign="middle" >JUMLAH LAMA DIRAWAT</td>
+    <td width="11%" rowspan="2" align="center" valign="middle" >PASIEN AKHIR TRIWULAN</td>
+    <td width="11%" rowspan="2" align="center" valign="middle" >JUMLAH HARI PERAWATAN</td>
+    <td align="center" valign="middle"  colspan="{VSPAN_CLASS}">RINCIAN HARI PERAWATAN PER KELAS</td>
+  </tr>
+  <tr>
+    <td width="10%" align="center" valign="middle"  nowrap>&lt; 48 JAM </td>
+	  <td width="10%" align="center" valign="middle"  nowrap>&lt; 48 JAM</td>
+    
+	<td width="10%" align="center" valign="middle" >JUMLAH</td>
+   <!-- BEGIN DYNAMIC BLOCK: class_name -->
+	 {VCLASS_NAME}
+	 <!-- END DYNAMIC BLOCK: class_name -->
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+    <td align="center">{NO}</td>
+    <td align="left" nowrap>{VJENIS}</td>
+    <td align="center">{VAWAL}</td>
+    <td align="center"><span >{VMASUK}</span></td>
+	  <td align="center">{VKELUAR}</td>
+	  <td align="center">{VK48}</td>
+	  <td align="center">{VL48}</td>
+    
+	<td align="center">{VJUMLAH}</td>
+    <td align="center">{VDIRAWAT}</td>
+    <td align="center">{VAKHIR}</td>
+    <td align="center">{VINAP}</td>
+    {VCLASS}
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+	<tr style="font-weight:bold">
+    <td align="center">&nbsp;</td>
+    <td align="center" style="font-weight:bold">TOTAL</td>
+    <td align="center" style="font-weight:bold">{VSUM_AWAL}</td>
+    <td align="center" style="font-weight:bold">{VSUM_MASUK}</td>
+    <td align="center" style="font-weight:bold">{VSUM_KELUAR}</td>
+    <td align="center" style="font-weight:bold">{VSUM_K48}</td>
+    <td align="center" style="font-weight:bold">{VSUM_L48}</td>
+    <td align="center" style="font-weight:bold">{VSUM_JUMLAH}</td>
+    <td align="center" style="font-weight:bold">{VSUM_DIRAWAT}</td>
+    <td align="center" style="font-weight:bold">{VSUM_AKHIR}</td>
+    <td align="center" style="font-weight:bold">{VSUM_INAP}</td>
+     <!-- BEGIN DYNAMIC BLOCK: sum_class -->
+		{VSUM_CLASS}
+		 <!-- END DYNAMIC BLOCK: sum_class -->
+  </tr>
+</table>
+<br>
+<br>
+<!-- end report_rl1 -->

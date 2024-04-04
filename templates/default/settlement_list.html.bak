@@ -1,0 +1,60 @@
+<!-- start list_finance_ap_payment_detail.html -->
+<h1>{TITLE}</h1>
+<FORM METHOD=POST action="{ACTION}" name="login_form" style="width: 700px;" class="centered">
+  <table width="100%">
+    <tr>
+      <td width="12%" class="label">{BANK}</td>
+      <td width="21%" ><input type="text" name="bank" id="textfield" value="{BANKVALUE}" /> 
+      {VBANK}</td>
+      <td width="12%" class="label">{TRANS}</td>
+      <td width="30%"><input type="text" name="trans" id="textfield3" value="{TRANSVALUE}" /></td>
+    </tr>
+    <tr>
+      <td class="label">{PERIODA}</td>
+      <td >
+      <input type="text"  readonly="readonly" class="textbox" name="startdate" value="{TGLS}" size="11" maxlength="10" />
+        <img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('startdate', 'dd-mm-y')" /> </td>
+      <td class="label">s/d</td>
+      <td>
+      <input type="text"  readonly="readonly" class="textbox" name="enddate" value="{TGLE}" size="11" maxlength="10" />
+        <img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('enddate', 'dd-mm-y')" /> </td>
+    </tr>
+  </table>
+  <input type="hidden" name="show" value="" />
+  <input name="login_button" type="submit"  value=" {Tampil} " onClick="document.login_form.login_button.disabled=true;document.login_form.login_button.bgcolor='#ABB4CC';document.login_form.show.value='t';document.login_form.login_button.value='PLEASE WAIT ....';document.login_form.submit();">
+  <!-- end list_finance_ap_payment_detail.html -->
+</FORM>
+
+
+
+<div class="listing">
+
+  <table width="100%"  align="center" border="0" cellspacing="1" cellpadding="5">
+
+  <tr>
+    <th>{NO}</th>
+    <th>{DATE}</th>
+    <th>{TRANS}</th>
+    <th>{BANK}</th>
+    <th>{BANK#}</th>
+    <th>{STATUS}</th>
+    </tr>
+
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+    <td>{VNO}</td>
+    <td>{VDATE}</td>
+    <td><div align="center">{VTRANS}</div></td>
+    <td><div align="center">{VBANK}</div></td>
+    <td align="center">{VBANK#}</td>
+    <td align="center">{VSTAT}</td>
+    </tr>
+
+  <!-- END DYNAMIC BLOCK: row -->
+<tfoot>
+<tr class="odd">
+<td colspan="14">{PREVNEXT}</td>
+</tr>
+</tfoot>
+</table>
+</div>

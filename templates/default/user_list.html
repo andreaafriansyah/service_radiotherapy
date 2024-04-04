@@ -1,0 +1,106 @@
+<!-- start user_list --> 
+<script type="text/javascript">
+	function show_print(x) {
+		var xx = document.getElementById("btn_print");
+		if (x) {
+			xx.style.display = "";
+		}else{
+			xx.style.display = "none";
+		}
+	}
+</script>
+<div class="general-container">
+<form action="?mod=masterdata_user&cmd=list_user&{SID}" method="GET" name="frm_user_search"  class="forms" >
+	<input type="hidden" name="mod" value="masterdata_user">
+	<input type="hidden" name="cmd" value="list_user">
+	<header>{TITLE}</header>
+	<div class="padding-10 form-bg">
+		<fieldset class="hlf">
+			<div>
+				<label class="float-fix">{{Nama Login}}</label>
+				<input name="nama_login" type="text" id="nama_login" value="{VNAMA_LOGIN}" style="width: 100%;">		
+			</div>
+		</fieldset>
+		<fieldset class="hlf">
+			<div>
+				<label class="float-fix">{{Nama Asli}}</label>
+				<input name="nama_asli" type="text" id="nama_asli" value="{VNAMA_ASLI}" style="width: 100%;">
+			</div>
+		</fieldset>
+		<fieldset class="hlf">
+			<div>
+				<label class="float-fix">Group Akses</label>
+				{CBGROUP}	
+			</div>
+		</fieldset>
+		<fieldset class="hlf">
+			<div>
+				<label class="float-fix">{{Status}}</label>
+				<input name="status" type="radio" id="status1" value="t" {CHK_STATUS1}> Aktif &nbsp;
+      			<input name="status" type="radio" id="status2" value="f" {CHK_STATUS2}> Non Aktif &nbsp;		
+			</div>
+		</fieldset>
+	</div>
+	<footer>
+		<input style="display: {disp_grp}; background: #d54848; border: 1px solid #d54848; box-shadow: 0 -3px 1px #d54848 inset, 0 0 2px rgb(255 255 255 / 8%);" id="btn_print" type="button" class="btn btn-primary" name="addb" onClick="NewWindow('cetak.php?mod=masterdata_user_nh&amp;cmd={CMD}&amp;status={VSTATUS}&amp;nama_login={VNAMA_LOGIN}&amp;nama_asli={VNAMA_ASLI}&amp;nama_group={VNAMA_GROUP}&amp;wgid={VWGID}&amp;pattern={PATTERN}&amp;is_replace={IS_REPLACE}&amp;is_print=yes&amp;%7BSID%7D','searchuser','1000','1000','yes');return false;" value="CETAK LIST USER AKSES">
+		<input type="button" class="btn btn-primary" name="addb" onClick="NewWindow('?mod=masterdata_useradd&cmd=assign_user&login_id={LOGIN_ID}&{SID}','assignuser','1000','470','yes');return false;" value="{TAMBAH}">	<!-- <input name="submit" type="button"  id="submit" value="&nbsp;Cari&nbsp;" onclick="window.location.replace('?mod=masterdata_user&cmd=list_user&nama_login='+document.getElementById('nama_login').value+'&nama_asli='+document.getElementById('nama_asli').value+'&status='+document.getElementByName('status').value+'&nama_group='+document.getElementById('nama_group').value);" /> -->
+		<input name="submit" type="submit"  id="submit" class="btn btn-primary" value="&nbsp;Cari&nbsp;" />
+		<input type="button" class="btn btn-primary" name="addb" onClick="window.location.replace('?mod=masterdata_user_nh&amp;cmd={CMD}&amp;status={VSTATUS}&amp;nama_login={VNAMA_LOGIN}&amp;nama_asli={VNAMA_ASLI}&amp;nama_group={VNAMA_GROUP}&amp;wgid={VWGID}&amp;pattern={PATTERN}&amp;is_replace={IS_REPLACE}&amp;is_excel=yes&amp;%7BSID%7D','searchuser','400','130','yes');return false;" value="XLS">
+		  <!--<input name="submit" type="submit"  id="submit" value="&nbsp;{Cari}&nbsp;" onclick="submit_search_user(); return false;" />-->		
+	</footer>
+</form>
+<div class="listing">    <br>
+<table width="100%" class="typ1 strp">
+	<thead>
+		<tr>
+			<th width="15%">
+				Login ID
+			</th>
+			<th width="20%">
+				{Nama_Asli}
+			</th>
+			<th width="40%">
+				Group
+			</th>
+			<th>
+				{Fungsi}
+			</th>
+		</tr>
+	</thead>
+		<!-- BEGIN DYNAMIC BLOCK: row -->
+	<tbody>
+		<tr>
+			<td style="text-transform: none !important;">
+				{VNORM}
+			</td>
+			<td align="left">
+				<a href="{HREF}" title="Lihat Data Lengkap">{NAMA} {NAMA2}</a>
+			</td>
+			<td align="left">
+				{VGROUP}
+			</td>
+			<td>
+		        {UEDIT}
+		        {UAKSES}
+		        {UGROUP}
+				{UNOTIF}
+		        {UHAPUS}
+		        {UDISABLE}
+			</td>
+		</tr>
+	</tbody>
+<!-- END DYNAMIC BLOCK: row -->
+<tfoot>
+			<tr>
+				<td colspan="4" class="paging">
+					{PREVNEXT}
+				</td>
+			</tr>
+		</tfoot>
+</table>
+<!-- <input type="button" class="buttons" name="addb" onClick="NewWindow('?mod=masterdata_useradd&cmd=assign_user&login_id={LOGIN_ID}&{SID}','assignuser','630','470','yes');return false;" value="{TAMBAH}">
+<input type="button" class="buttons" name="addb" onClick="NewWindow('?mod=masterdata_usersearch&amp;cmd=search_user&amp;%7BSID%7D','searchuser','400','130','yes');return false;" value="{CARI}">
+<input type="button" class="buttons" name="addb" onClick="NewWindow('?mod=masterdata_user_nh&amp;cmd={CMD}&amp;pattern={PATTERN}&amp;is_replace={IS_REPLACE}&amp;is_excel=yes&amp;%7BSID%7D','searchuser','400','130','yes');return false;" value="XLS"> -->
+</div>
+<!-- end user_list -->
+

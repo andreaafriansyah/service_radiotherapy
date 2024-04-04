@@ -1,0 +1,108 @@
+<!-- start laporan_piutang_perusahaan.html -->
+<div class="general-container">
+
+    <form action="?mod=accounting&cmd=laporan_piutang_perusahaan&{SID}" method="post" name="frmcari" class="forms">
+        <header>{TITLE}</header>
+        <div class="padding-10 form-bg">
+            <div class="messages warning">
+                <span>PERHATIAN</span>
+                Untuk billing yang belum maupun yang sudah dibuat tagihan
+            </div>     
+            <fieldset class="sxt">
+                   <div>
+                        <label class="float-fix">{Periode}</label>
+                        <input class="float" style="width: 70%; text-align: center;" type="text" id="mydate2" name="mydate2" value="{VMYDATE2}" maxlength="10" size="10">
+                        <span class="float fas fa-calendar-alt append" onclick="return showCalendar('mydate2', 'dd-mm-y')"></span>
+                   </div>
+               </fieldset>
+               <!--
+               <fieldset class="hlf">
+                   <div>
+                        <label>{Perusahaan}</label>
+                        {CMBPERUSHAAN}
+                   </div>
+               </fieldset>
+               <fieldset class="thd">
+                   <div>
+                        <label>Tipe Perusahaan</label>
+                        {TIPE}
+                   </div>
+               </fieldset>   
+                -->
+                <fieldset class="hlf">
+                   <div>
+                        <label>{{COA Piutang Perawatan}}</label>
+                        {combo_coa_piutang}
+                   </div>
+               </fieldset>
+        </div>
+        <footer>
+            <input class="btn btn-primary" type="submit" value="{CARI}" name="btncari">
+        </footer>
+    </form>
+
+    <table width="100%" class="typ1 strp">
+        <thead class="multi-header">
+            <tr>
+                <th width="10" rowspan="2">No</th>
+                <th rowspan="2">{TGL_BILL}</th>
+                <th rowspan="2">{AGEPIUTANG}</th>
+                <th rowspan="2">{NOBILL}</th>
+                <th rowspan="2">{RM}</th>
+                <th rowspan="2">{NAMA_PASIEN}</th>
+                <th rowspan="2">{JUMLAH_TAGIHAN}</th>
+                <th colspan="2">{SISA_PIUTANG}</th>
+                <th rowspan="2">{SALDO}</th>
+                <th colspan="5" align="center"  >Umur Piutang (hari)</th>
+                </tr>
+            <tr>
+                <th >{SISA_PASIEN}</th>
+                <th>{SISA_PERUSAHAAN}</th>
+                <th align="center" >&lt;=0</th>
+                <th align="center" >0-15</th>
+                <th align="center" >16-30</th>
+                <th align="center" >31-60</th>
+                <th align="center" >&gt;60</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            {VPERUSAHAAN}
+            <tr >
+                <td>{VNO}</td>
+                <td>{VTGL_BILL}</td>
+                <td align="center" >{VAGE}</td>
+                <td>{VNOBILL}</td>
+                <td>{VRM}</td>
+                <td>{VNAMA_PASIEN}</td>
+                <td align="right">{VJUMLAH_TAGIHAN}</td>
+                <td align="right">{VSISA_PASIEN}</td>
+                <td align="right">{VSISA_PERUSAHAAN}</td>
+                <td align="right">{VSALDO}</td>
+                <td align="right" nowrap>{up0}</td>
+                <td height="25" align="right" nowrap>{up1}</td>
+                <td height="25" align="right" nowrap>{up2}</td>
+                <td height="25" align="right" nowrap>{up3}</td>
+                <td height="25" align="right" nowrap>{up4}</td>
+                </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+        <tfoot>
+            <tr >
+                <td colspan="10" align="right">Total</td>
+                <td align="right" nowrap>{jml_up0}</td>
+                <td align="right" nowrap>{jml_up1}</td>
+                <td align="right" nowrap>{jml_up2}</td>
+                <td align="right" nowrap>{jml_up3}</td>
+                <td align="right" nowrap>{jml_up4}</td>
+            </tr >
+            <tr >
+                <td colspan="9"><b>{SALDO_AKHIR}</b></td>
+                <td align="right"><b>{VSALDO_AKHIR}</b></td>
+                <td colspan="6">&nbsp;</td>
+            </tr>
+        </tfoot>
+    </table>
+
+</div>
+<!-- end laporan_piutang_perusahaan.html -->

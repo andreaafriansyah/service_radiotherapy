@@ -1,0 +1,71 @@
+<!-- START: laporan_data_pasien_baru_arv.html -->
+
+<script type="text/javascript">
+	function do_printxls (type) {
+		$link = "cetak.php?mod=report_noheader&cmd=laporan_data_pasien_baru_arv";
+		$link += "&y="+frm.y.value;
+		$link += "&did="+frm.did.value;
+
+		if (type == 1) {
+			$link += "&is_excel=yes";
+			window.location.replace($link);
+		} else {
+			$link += "&is_print=yes";
+			$link += "&{SID}";
+
+			popFullScreen($link);
+		};
+	}
+</script>
+
+<h1>{TITLE}</h1>
+
+<form name="frm" id="frm" method="POST" action="?mod=report_noheader&cmd=laporan_data_pasien_baru_arv&{SID}" class="centered" style="width: 300px;">
+	<table width="100%">
+		<tr>
+			<td class="label" width="20%">{PERIODE}</td>
+			<td width="30%">{CBTHN}</td>
+		</tr>
+		<tr>
+			<td class="label">{DEPT}</td>
+			<td>{CBDEPT}</td>
+		</tr>
+	</table>
+
+	<input type="submit" name="lihat" id="lihat" value="{LIHAT}" />&nbsp;
+	<input type="button" name="xls" id="xls" value="Ekspor Ke Excel" onclick="do_printxls(1);" />&nbsp;
+	<input type="button" name="print" id="print" value="Print" onclick="do_printxls();" />
+</form>
+
+<div class="listing">
+	<table width="100%">
+		<thead>
+			<tr>
+				<th width="5%">{BLN}</th>
+				<th width="5%">{M}</th>
+				<th width="5%">{F}</th>
+				<th width="5%">{JML}</th>
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr>
+				<td>{VBLN}</td>
+				<td align="center">{VM}</td>
+				<td align="center">{VF}</td>
+				<td align="center">{VJML}</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+		<tfoot>
+			<tr>
+				<td align="right"><b>{TOTAL}</b></td>
+				<td align="center"><b>{VTOT_M}</b></td>
+				<td align="center"><b>{VTOT_F}</b></td>
+				<td align="center"><b>{VTOT_JML}</b></td>
+			</tr>
+		</tfoot>
+	</table>
+</div>
+
+<!-- END: laporan_data_pasien_baru_arv.html -->

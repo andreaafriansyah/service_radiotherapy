@@ -1,0 +1,48 @@
+<!-- start diagnosa_list -->
+<div class="general-container">
+
+    <form action="?mod=diagnosa_assign&cmd=diagnosa_list&{SID}" class="forms" method="get">
+        <header>Assign {Diagnosa}</header>
+        <input type="hidden" name="mod" value="diagnosa_assign" />
+        <input type="hidden" name="cmd" value="diagnosa_list" />
+        <div class="padding-10 form-bg">
+            <fieldset>
+                <div>
+                    <label>Keyword</label>
+                    <input name="key" type="text" id="key"  value="{KEY}">
+                </div>
+            </fieldset>
+        </div>
+    </table>
+        <footer><input class="btn btn-primary" name="btnsubmit" type="submit"  id="btnsubmit" value="Search"></footer>
+    </form>
+
+    <table width="100%" class="typ1 strp">
+    <thead align="center">
+    <th width="4%" align="center">No</th>
+    <th width="8%" align="center">No. DTD </th>
+    <th width="16%" align="center">{No.Daftar_Terperinci} </th>
+    <th width="60%" align="center">{Diagnosa}</th>
+    <th width="11%" align="center">&nbsp;</th>
+    </thead>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr>
+    <td>{NO}</td>
+    <td> {DTD} </td>
+    <td align="left">{NDT} </td>
+    <td align="left">{DIAG}</td>
+    <td align="center">
+    <img src="images/edit_modify.gif" width="15" height="15" onClick="NewWindow('?mod=diagnosa_popup&cmd=diagnosa_edit&icddid={ICDDID}','Diagnosa_Edit',500,250,'yes');return false;"> 
+    &nbsp;
+    <img src="images/cancel_admission.gif" width="16" onClick="if(confirm('{Hapus_Data} {DTD} ? ')) { window.location.replace('?mod=diagnosa_assign&cmd=diagnosa_delete&row={ROW}&icddid={ICDDID}'); return true; } else { return false; }">	</td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+    <tfoot>
+        <td colspan="2"><input class="btn btn-small btn-primary" type="button" name="Button"  value="Add {Diagnosa}" onClick="NewWindow('?mod=diagnosa_popup&cmd=diagnosa_edit','Diagnosa_Edit',500,250,'yes');return false;"></td>
+        <td align="right" colspan="5" class="paging">&nbsp;{PREVNEXT}&nbsp;</td>
+    </table>
+
+    
+
+  </div>
+<!-- end diagnosa_list -->

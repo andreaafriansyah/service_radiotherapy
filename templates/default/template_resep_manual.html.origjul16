@@ -1,0 +1,46 @@
+<!-- start template_resep_manual -->
+
+<script>
+
+function pilih_template(myfobid)
+{
+	if(window.opener.document.getElementById('resep_manual').value == '')
+		window.opener.document.getElementById('resep_manual').value = '* '+ document.getElementById('mytitle['+myfobid+']').value+'\n'+ document.getElementById('myresep['+myfobid+']').value+'\n';
+	else
+		window.opener.document.getElementById('resep_manual').value = window.opener.document.getElementById('resep_manual').value +'\n * '+ document.getElementById('mytitle['+myfobid+']').value+'\n'+ document.getElementById('myresep['+myfobid+']').value+'\n';
+}
+
+</script>
+
+<h1>Template resep Manual / Racikan</h1>
+<form action="?mod=patient_outpatient_resep_noheader&cmd=template_resep_manual" name="frmcari" method="post">
+<table width="100%">
+    <tr>
+        <td class="label" width="100">Cari template</td>
+        <td><input name="cari" type="text" value="{VCARI}" style="width:100%" /></td>
+    </tr>
+</table>
+<input name="btncari" type="submit" value="cari" />
+</form>
+<div class="listing" >
+  <table width="100%">
+    <!-- BEGIN DYNAMIC BLOCK: row -->    
+    <tr> 
+      <td colspan="2" class="label"><strong>{TITLE}</strong></td>
+      <td rowspan="2" width="10"><input name="btncari" type="button" value="Pilih" onclick="pilih_template({FOBID});"/></td>
+    </tr>
+    <tr> 
+      <td width="20"><input type="hidden" name="mytitle[{FOBID}]" id="mytitle[{FOBID}]" value="{TITLE}" /></td>
+      <td>{RESEP} <textarea name="myresep[{FOBID}]" id="myresep[{FOBID}]" style="display:none">{VORIRESEP}</textarea></td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: row -->    
+  </table>
+  <br />
+<br />
+<font style="font-size:12px; font-family:Arial, Helvetica, sans-serif"> * Hanya Dokter yang bersangkutan yang dapat melakukan pencarian<br />
+* Template dapat di isi di menu : <strong>Dokter -> Template -> Resep</strong> </font>
+</div>
+
+
+
+<!-- end template_resep_manual -->

@@ -1,0 +1,613 @@
+<style type="text/css">
+	.grid-containerx {
+	  display: grid;
+	  grid-template-columns: 50% 50%;
+	  padding: 10px;
+	}
+	.card {
+	  background: #fff;
+	  border-radius: 2px;
+	  display: inline-block;
+	  /*margin: 1rem;*/
+	  padding: 10px;
+	  position: relative;
+	  box-shadow: 0 1px 3px rgba(0,0,0,0.12), 0 1px 2px rgba(0,0,0,0.24);
+  	  transition: all 0.3s cubic-bezier(.25,.8,.25,1);
+	}
+	/*.card:hover {
+	  box-shadow: 0 14px 28px rgba(0,0,0,0.25), 0 10px 10px rgba(0,0,0,0.22);
+	}*/
+
+	.card-1 {
+	  background: transparent;
+	  border-radius: 2px;
+	  border-bottom: 2px solid #0A81AB;
+	  display: inline-block;
+	  height: 20px;
+	  margin-top: 10px;
+	  margin-left: 10px;
+	  position: relative;
+	  padding: 3px;
+	  width: 95%;
+  	  transition: all 0.3s cubic-bezier(.25,.8,.25,1);
+  	  color: #0A81AB;
+  	  font-weight: bold;
+	}
+
+	.card-1-2 {
+	  background: transparent;
+	  border-radius: 2px;
+	  border-bottom: 2px solid #EDF6E5;
+	  display: inline-block;
+	  height: 20px;
+	  margin-top: 10px;
+	  margin-left: 17px;
+	  position: relative;
+	  padding: 2px;
+	  width: 94%;
+  	  transition: all 0.3s cubic-bezier(.25,.8,.25,1);
+  	  color: #d54848;
+  	  font-weight: bold;
+  	  font-size: 10pt;
+	}
+
+	.card-1-2-no-border {
+	  background: transparent;
+	  float: left;
+	  display: inline-block;
+	  margin-top: 5px;
+	  margin-left: 17px;
+	  width: 94%;
+  	  font-weight: bold;
+	}
+	.card-1-2-no-border label{
+	  margin-top: 10px!important;
+  	  color: black;
+  	  font-size: 10pt;
+  	  vertical-align: middle;
+	}
+	.card-1-2-no-border label:hover{
+  	  color: #0A81AB;
+	}
+
+	.card-1-2-no-border  i{
+	  float: left;
+	  margin-right: 8px;
+	}
+	.card-2 {
+	  background: transparent;
+	  display: inline-block;
+	  height: 15px;
+	  margin-top: 7px;
+	  margin-left: 30px;
+	  position: relative;
+	  padding: 7px;
+	  width: 90%;
+  	  transition: all 0.3s cubic-bezier(.25,.8,.25,1);
+	}
+	.card-2:hover {
+		background-color: #F6F5F5;
+	  /*box-shadow: 0 8px 8px rgba(0,0,0,0.10), 0 8px 8px rgba(0,0,0,0.10);*/
+	}
+	.card-2 label{
+	  font-size: 10pt;
+  	  vertical-align: middle;
+  	  color: black;
+	}
+	.card-2 label a{
+	  font-size: 10pt;
+  	  vertical-align: middle;
+  	  color: black;
+  	  text-decoration: none;
+	}
+	.card-2 img{
+  	  vertical-align: middle;
+  	  float: left;
+	}
+	.card-2 i{
+	  margin-right: 8px;
+	  color: #0A81AB;
+	  font-size: 10.5pt;
+	}
+</style>
+<script type="text/javascript">
+	$(document).ready(function(){
+	    $("#legend-toggle").click(function(){
+	        $("#legend").slideToggle();
+	    });  
+	});
+</script>
+<style>
+.btnx {
+  background-color: #d54848;
+  border: none;
+  color: white;
+  padding: 8px 8px;
+  font-size: 11px;
+  font-weight: bold;
+  cursor: pointer;
+  margin-right: 10px;
+  float: right;
+  margin-right: -10px;
+  margin-top: -6px;
+  border-top-left-radius: 10px;
+  border-bottom-left-radius: 10px;
+}
+
+/* Darker background on mouse-over */
+.btnx:hover {
+  background-color: #8e3535;
+  color: white;
+}
+
+.popover-content{
+  display:none;
+  position: absolute;
+  left: 105%;
+  display: none;
+  font-size: 9pt;
+  background-color: rgba(230, 230, 230, 1);
+  padding: 10px 20px;
+  border-radius: 16px;
+  font-family: Tahoma, Verdana, Segoe, sans-serif;
+  font-weight: normal;
+  z-index:111;
+  width:300px;
+}
+
+.popover-content:hover{
+display:none!important;
+}
+.card-2:hover .popover-content{
+display: block;
+}
+</style>
+<div class="general-container">
+	<form class="forms" action="#">
+		<header>
+			List Setting Tarif Tera<span style="color: #d54848; font-weight: bold;">Medik</span>
+			<!-- <a class="btnx" id="legend-toggle"><i class="fas fa-info-circle"></i> Keterangan Icon</a> -->
+		</header>
+		<div class="padding-10 form-bg">
+			<table width="100%" style="border:none">
+				<tr>
+					<td width="90%"><input name="param" type="text" id="param" value="" placeholder="Ketik kata kunci dari nama menu/judul/konten lalu tekan ENTER atau klik tombol CARI ..."></td>
+					<td width="10%"><input id="filter" type="button" style="width:100%" class="btn btn-primary" value="Cari"></td>
+				</tr>
+			</table>
+		</div>
+		<div class="grid-containerx">
+			<div class="card">
+				<div class="card-1">Pengaturan Pola Tarif</div>
+				<div class="card-1-2">Periode, Group dan Tipe Tarif</div>
+				<div class="card-2" data-report="periode tarif" id="dis">
+					<i class="fas fa-clock"></i>
+					<label><a href="?mod=periode_tarif&">Periode Tarif</a></label>
+					<!-- <div class="popover-content">
+			            <p style="font-weight: bold; line-height: 20px;">
+			                Ini teks nantinya penjelasan dari menu ini, [soon].
+			            </p>
+			        </div> -->
+				</div>
+				<div class="card-2" data-report="daftar group tarif" id="dis">
+					<i class="fas fa-users"></i>
+					<label><a href="?mod=pricelist&cmd=list&">Daftar Group Tarif</a></label>
+					<!-- <div class="popover-content">
+			            <p style="font-weight: bold; line-height: 20px;">
+			                Ini teks nantinya penjelasan dari menu ini, [soon].
+			            </p>
+			        </div> -->
+				</div>
+				<div class="card-2" data-report="tipe tarif dokter" id="dis">
+					<i class="fas fa-tags"></i>
+					<label><a href="?mod=masterdata_ruprak&cmd=tipe_dokter&">Tipe Tarif Dokter</a></label>
+					<!-- <div class="popover-content">
+			            <p style="font-weight: bold; line-height: 20px;">
+			                Ini teks nantinya penjelasan dari menu ini, [soon].
+			            </p>
+			        </div> -->
+				</div>
+				<div class="card-2" data-report="penyamaan komponen tarif kelas" id="dis">
+					<i class="fas fa-copy"></i>
+					<label><a href="?mod=kelas_tarif_clone&">Penyamaan Komponen Tarif Kelas</a></label>
+					<!-- <div class="popover-content">
+			            <p style="font-weight: bold; line-height: 20px;">
+			                Ini teks nantinya penjelasan dari menu ini, [soon].
+			            </p>
+			        </div> -->
+				</div>
+				<div class="card-2" data-report="riwayat penyamaan komponen tarif kelas" id="dis">
+					<i class="fas fa-history"></i>
+					<label><a href="?mod=kelas_tarif_clone&cmd=laporan_penyamaan&">Riwayat Penyamaan Komponen Tarif Kelas</a></label>
+					<!-- <div class="popover-content">
+			            <p style="font-weight: bold; line-height: 20px;">
+			                Ini teks nantinya penjelasan dari menu ini, [soon].
+			            </p>
+			        </div> -->
+				</div>
+				<div class="card-2" data-report="buat group tarif dari template" id="dis">
+					<i class="fas fa-edit"></i>
+					<label><a href="?mod=pricelist&cmd=create_copy&">Buat Group Tarif dari Template</a></label>
+					<!-- <div class="popover-content">
+			            <p style="font-weight: bold; line-height: 20px;">
+			                Ini teks nantinya penjelasan dari menu ini, [soon].
+			            </p>
+			        </div> -->
+				</div>
+				<div class="card-1">Administrasi Pelayan</div>
+				<div class="card-1-2">Biaya Administrasi</div>
+				<div class="card-2" data-report="administrasi pendaftaran" id="dis">
+					<i class="fas fa-dollar-sign"></i>
+					<label><a href="?mod=adm_rawat_jalan&">Administrasi Pendaftaran</a></label>
+					<!-- <div class="popover-content">
+			            <p style="font-weight: bold; line-height: 20px;">
+			                Ini teks nantinya penjelasan dari menu ini, [soon].
+			            </p>
+			        </div> -->
+				</div>
+				<div class="card-2" data-report="administrasi rawat inap" id="dis">
+					<i class="fas fa-dollar-sign"></i>
+					<label><a href="?mod=adm_rawat_inap&cmd=view_adm_rawat_inap&">Administrasi Rawat  Inap</a></label>
+					<!-- <div class="popover-content">
+			            <p style="font-weight: bold; line-height: 20px;">
+			                Ini teks nantinya penjelasan dari menu ini, [soon].
+			            </p>
+			        </div> -->
+				</div>
+				<div class="card-1-2">Biaya Lainnya</div>
+				<div class="card-2" data-report="persentase jasa keperawatan" id="dis">
+					<i class="fas fa-percent"></i>
+					<label><a href="?mod=masterdata_ruprak&cmd=jasa_keperawatan&">Persentase Jasa Keperawatan</a></label>
+					<!-- <div class="popover-content">
+			            <p style="font-weight: bold; line-height: 20px;">
+			                Ini teks nantinya penjelasan dari menu ini, [soon].
+			            </p>
+			        </div> -->
+				</div>
+				<div class="card-2" data-report="materai" id="dis">
+					<i class="fas fa-ticket-alt"></i>
+					<label><a href="?mod=masterdata_materai&cmd=view_masterdata_materai&">Materai</a></label>
+					<!-- <div class="popover-content">
+			            <p style="font-weight: bold; line-height: 20px;">
+			                Ini teks nantinya penjelasan dari menu ini, [soon].
+			            </p>
+			        </div> -->
+				</div>
+				<div class="card-1">Operasi dan Persalinan</div>
+				<div class="card-1-2">Operasi</div>
+				<div class="card-2" data-report="list tindakan operasi" id="dis">
+					<i class="fas fa-list"></i>
+					<label><a href="?mod=operasi_jenis&cmd=operasi_list_tindakan&">List Tindakan Operasi</a></label>
+					<!-- <div class="popover-content">
+			            <p style="font-weight: bold; line-height: 20px;">
+			                Ini teks nantinya penjelasan dari menu ini, [soon].
+			            </p>
+			        </div> -->
+				</div>
+				<div class="card-2" data-report="tipe penggunaan operasi" id="dis">
+					<i class="fas fa-tags"></i>
+					<label><a href="?mod=operasi_jenis&cmd=operasi_type_penggunaan&">Tipe Penggunaan Operasi</a></label>
+					<!-- <div class="popover-content">
+			            <p style="font-weight: bold; line-height: 20px;">
+			                Ini teks nantinya penjelasan dari menu ini, [soon].
+			            </p>
+			        </div> -->
+				</div>
+				<div class="card-2" data-report="jenis operasi" id="dis">
+					<i class="fas fa-adjust"></i>
+					<label><a href="?mod=operasi_jenis&cmd=setup_jenis_operasi&">Jenis Operasi</a></label>
+					<!-- <div class="popover-content">
+			            <p style="font-weight: bold; line-height: 20px;">
+			                Ini teks nantinya penjelasan dari menu ini, [soon].
+			            </p>
+			        </div> -->
+				</div>
+				<!-- <div class="card-2" data-report="tipe operasi" id="dis">
+					<i class="fas fa-tags"></i>
+					<label><a href="?mod=operasi_jenis&cmd=operasi_type&">Tipe Operasi</a></label>
+					<div class="popover-content">
+	            <p style="font-weight: bold; line-height: 20px;">
+	                Ini teks nantinya penjelasan dari menu ini, [soon].
+	            </p>
+	        </div>
+				</div> -->
+				<div class="card-1-2">Persalinan</div>
+				<div class="card-2" data-report="list tindakan persalinan" id="dis">
+					<i class="fas fa-list"></i>
+					<label><a href="?mod=persalinan_jenis&">List Tindakan Persalinan</a></label>
+					<!-- <div class="popover-content">
+			            <p style="font-weight: bold; line-height: 20px;">
+			                Ini teks nantinya penjelasan dari menu ini, [soon].
+			            </p>
+			        </div> -->
+				</div>
+				<div class="card-2" data-report="tipe persalinan" id="dis">
+					<i class="fas fa-tags"></i>
+					<label><a href="?mod=persalinan_tipe&cmd=persalinan_tipe&">Tipe Persalinan</a></label>
+					<!-- <div class="popover-content">
+			            <p style="font-weight: bold; line-height: 20px;">
+			                Ini teks nantinya penjelasan dari menu ini, [soon].
+			            </p>
+			        </div> -->
+				</div>
+			</div>
+			<div class="card">
+				<div class="card-1">Pelayanan</div>
+				<div class="card-1-2">Poliklinik</div>
+				<div class="card-2" data-report="list tindakan poliklinik" id="dis">
+					<i class="fas fa-list"></i>
+					<label><a href="?mod=poly_tindakan&">List Tindakan Poliklinik</a></label>
+					<!-- <div class="popover-content">
+			            <p style="font-weight: bold; line-height: 20px;">
+			                Ini teks nantinya penjelasan dari menu ini, [soon].
+			            </p>
+			        </div> -->
+				</div>
+				<div class="card-1-2">Penunjang Medis</div>
+				<div class="card-2" data-report="list pemeriksaan laboratorium" id="dis">
+					<i class="fas fa-list"></i>
+					<label><a href="?mod=setup_lab&">List Pemeriksaan Laboratorium</a></label>
+					<!-- <div class="popover-content">
+			            <p style="font-weight: bold; line-height: 20px;">
+			                Ini teks nantinya penjelasan dari menu ini, [soon].
+			            </p>
+			        </div> -->
+				</div>
+				<div class="card-2" data-report="list pemeriksaan radiologi" id="dis">
+					<i class="fas fa-list"></i>
+					<label><a href="?mod=setup_jns_periksa&">List Pemeriksaan Radiologi</a></label>
+					<!-- <div class="popover-content">
+			            <p style="font-weight: bold; line-height: 20px;">
+			                Ini teks nantinya penjelasan dari menu ini, [soon].
+			            </p>
+			        </div> -->
+				</div>
+				<div class="card-2" data-report="list pemeriksaan laboratorium" id="dis">
+					<i class="fas fa-list"></i>
+					<label><a href="?mod=poly_tindakan&did=81&">List Pemeriksaan Hemodialisa</a></label>
+					<!-- <div class="popover-content">
+			            <p style="font-weight: bold; line-height: 20px;">
+			                Ini teks nantinya penjelasan dari menu ini, [soon].
+			            </p>
+			        </div> -->
+				</div>
+				<div class="card-2" data-report="list pemeriksaan laboratorium" id="dis">
+					<i class="fas fa-list"></i>
+					<label><a href="?mod=poly_tindakan&did={DID_GIZI}&">List Pemeriksaan Gizi</a></label>
+					<!-- <div class="popover-content">
+			            <p style="font-weight: bold; line-height: 20px;">
+			                Ini teks nantinya penjelasan dari menu ini, [soon].
+			            </p>
+			        </div> -->
+				</div>
+				<div class="card-2" data-report="list pemeriksaan laboratorium" id="dis">
+					<i class="fas fa-list"></i>
+					<label><a href="?mod=poly_tindakan&did={DID_REHAB}&">List Pemeriksaan Rehabilitasi Medik</a></label>
+					<!-- <div class="popover-content">
+			            <p style="font-weight: bold; line-height: 20px;">
+			                Ini teks nantinya penjelasan dari menu ini, [soon].
+			            </p>
+			        </div> -->
+				</div>
+				<div class="card-1-2">Peralatan</div>
+				<div class="card-2" data-report="list peralatan medis" id="dis">
+					<i class="fas fa-list"></i>
+					<label><a href="?mod=masterdata_equipment&cmd=list&">List Peralatan Medis</a></label>
+					<!-- <div class="popover-content">
+			            <p style="font-weight: bold; line-height: 20px;">
+			                Ini teks nantinya penjelasan dari menu ini, [soon].
+			            </p>
+			        </div> -->
+				</div>
+				<div class="card-2" data-report="default coa master peralatan" id="dis">
+					<i class="fas fa-asterisk"></i>
+					<label><a href="?mod=masterdata_equipment&cmd=default_coa_equipment&">Default COA Master Peralatan</a></label>
+					<!-- <div class="popover-content">
+			            <p style="font-weight: bold; line-height: 20px;">
+			                Ini teks nantinya penjelasan dari menu ini, [soon].
+			            </p>
+			        </div> -->
+				</div>
+				<div class="card-1-2">Medical Checkup</div>
+				<div class="card-2" data-report="list paket mcu" id="dis">
+					<i class="fas fa-list"></i>
+					<label><a href="?mod=mcu_sub_setup&cmd=list_paket_mcu&">List Paket MCU</a></label>
+					<!-- <div class="popover-content">
+			            <p style="font-weight: bold; line-height: 20px;">
+			                Ini teks nantinya penjelasan dari menu ini, [soon].
+			            </p>
+			        </div> -->
+				</div>
+				<div class="card-2" data-report="setup modul" id="dis">
+					<i class="fas fa-cogs"></i>
+					<label><a href="?mod=mcu_sub_setup&cmd=mcu_setup_module&">Setup Modul</a></label>
+					<!-- <div class="popover-content">
+			            <p style="font-weight: bold; line-height: 20px;">
+			                Ini teks nantinya penjelasan dari menu ini, [soon].
+			            </p>
+			        </div> -->
+				</div>
+				<div class="card-2" data-report="setup report template" id="dis">
+					<i class="fas fa-cogs"></i>
+					<label><a href="?mod=mcu_sub_setup&cmd=mcu_setup_report_template&">Setup Report Template</a></label>
+					<!-- <div class="popover-content">
+			            <p style="font-weight: bold; line-height: 20px;">
+			                Ini teks nantinya penjelasan dari menu ini, [soon].
+			            </p>
+			        </div> -->
+				</div>
+				<div class="card-1-2">Obat/Alkes</div>
+				<div class="card-2" data-report="setup margin jual" id="dis">
+					<i class="fas fa-balance-scale"></i>
+					<label><a href="?mod=tarif_perusahaan_masterdata&cmd=list_margin_jual&">Setup Margin Jual (Berdasarkan Kelas)</a></label>
+					<!-- <div class="popover-content">
+			            <p style="font-weight: bold; line-height: 20px;">
+			                Ini teks nantinya penjelasan dari menu ini, [soon].
+			            </p>
+			        </div> -->
+				</div>
+				<div class="card-2" data-report="setup harga jual" id="dis">
+					<i class="fas fa-dollar-sign"></i>
+					<label><a href="?mod=tarif_perusahaan_masterdata&cmd=tarif_perusahaan_list&">Setup Harga Jual (Satuan Barang)</a></label>
+					<!-- <div class="popover-content">
+			            <p style="font-weight: bold; line-height: 20px;">
+			                Ini teks nantinya penjelasan dari menu ini, [soon].
+			            </p>
+			        </div> -->
+				</div>
+				<div class="card-1">Kamar dan Ruangan</div>
+				<div class="card-2" data-report="kamar dan ruangan" id="dis">
+					<i class="fas fa-chart-bar"></i>
+					<label><a href="?mod=masterdata_kamar&cmd=view_masterdata_materai&">Manajemen Kamar Rawat Inap</a></label>
+					<!-- <div class="popover-content">
+			            <p style="font-weight: bold; line-height: 20px;">
+			                Ini teks nantinya penjelasan dari menu ini, [soon].
+			            </p>
+			        </div> -->
+				</div>
+				<div class="card-2" data-report="kamar persalinan" id="dis">
+					<i class="fas fa-bed"></i>
+					<label><a href="?mod=persalinan_kamar&">Kamar Persalinan</a></label>
+					<!-- <div class="popover-content">
+			            <p style="font-weight: bold; line-height: 20px;">
+			                Ini teks nantinya penjelasan dari menu ini, [soon].
+			            </p>
+			        </div> -->
+				</div>
+				<div class="card-2" data-report="kamar recovery" id="dis">
+					<i class="fas fa-bed"></i>
+					<label><a href="?mod=persalinan_kamar&from_operasi=yes&">Kamar Recovery</a></label>
+					<!-- <div class="popover-content">
+			            <p style="font-weight: bold; line-height: 20px;">
+			                Ini teks nantinya penjelasan dari menu ini, [soon].
+			            </p>
+			        </div> -->
+				</div>
+				<div class="card-2" data-report="ruang operasi" id="dis">
+					<i class="fas fa-hospital"></i>
+					<label><a href="?mod=operasi_jenis&cmd=operasi_list_ruangan&">Ruang Operasi</a></label>
+					<!-- <div class="popover-content">
+			            <p style="font-weight: bold; line-height: 20px;">
+			                Ini teks nantinya penjelasan dari menu ini, [soon].
+			            </p>
+			        </div> -->
+				</div>
+				<div class="card-1">Paket, Promosi dan Diskon</div>
+				<div class="card-2" data-report="paket perawatan" id="dis">
+					<i class="fas fa-archive"></i>
+					<label><a href="?mod=paket_rawat_no_menu&cmd=daftar_paket_rawat&umum=t&sub_paket=t&">Paket Perawatan</a></label>
+					<!-- <div class="popover-content">
+			            <p style="font-weight: bold; line-height: 20px;">
+			                Ini teks nantinya penjelasan dari menu ini, [soon].
+			            </p>
+			        </div> -->
+				</div>
+				<div class="card-2" data-report="promosi dan diskon" id="dis">
+					<i class="fas fa-percent"></i>
+					<label><a href="?mod=promo_tarif&">Promosi dan Diskon</a></label>
+					<!-- <div class="popover-content">
+			            <p style="font-weight: bold; line-height: 20px;">
+			                Ini teks nantinya penjelasan dari menu ini, [soon].
+			            </p>
+			        </div> -->
+				</div>
+			</div>
+		</div>
+	</form>
+</div>
+<script type="text/javascript">
+$(function() {
+	$('#param').keypress(function (e) {
+	  if (e.which == 13) {
+	    var param2 = $('#param').val();
+			var param = param2.toLowerCase();
+
+			var elem_report = $('.card-2');
+			var elem_dis = document.getElementById("dis");
+			
+			for (var i = 0; i < elem_report.length; i++) {
+				elem_report[i].classList.remove('hidden');
+				$('#dis_hide'+i).show();
+				var rep = elem_report[i].getAttribute('data-report');
+				if (param!='') {
+					// if(param != rep) {
+					if(!rep.includes(param)) {
+						elem_report[i].id = "dis_hide"+i;
+						var row = document.getElementById('dis_hide'+i);
+						$('#dis_hide'+i).hide(200);
+		    // 			row.parentNode.removeChild(row);
+						// for (let el of document.querySelectorAll('#dis_hide')) el.style.visibility = 'hidden';
+						elem_report[i].classList.add('hidden');
+					}
+				}else{
+					elem_report[i].classList.remove('hidden');	
+				}
+			}
+	    return false; 
+	  }
+	});
+
+	$('#filter').click(function(){
+		var param2 = $('#param').val();
+		var param = param2.toLowerCase();
+
+		var elem_report = $('.card-2');
+		var elem_dis = document.getElementById("dis");
+		
+		for (var i = 0; i < elem_report.length; i++) {
+			elem_report[i].classList.remove('hidden');
+			$('#dis_hide'+i).show();
+			var rep = elem_report[i].getAttribute('data-report');
+			if (param!='') {
+				// if(param != rep) {
+				if(!rep.includes(param)) {
+					elem_report[i].id = "dis_hide"+i;
+					var row = document.getElementById('dis_hide'+i);
+					$('#dis_hide'+i).hide(200);
+	    // 			row.parentNode.removeChild(row);
+					// for (let el of document.querySelectorAll('#dis_hide')) el.style.visibility = 'hidden';
+					elem_report[i].classList.add('hidden');
+				}
+			}else{
+				elem_report[i].classList.remove('hidden');	
+			}
+		}
+	});	
+});
+</script>
+<script type="text/javascript">
+	(function(selector, horizontalOffset, verticalOffset) {
+              var items;
+              
+              selector = selector || '.card-2';
+              horizontalOffset = horizontalOffset || 5;
+              verticalOffset = verticalOffset || 1;
+              
+              items = document.querySelectorAll(selector);
+              items = Array.prototype.slice.call(items);
+              
+              items.forEach(function(item) {
+                // Every time the pointer moves over the element the 
+                //  CSS-rule in overwritten with new values for 
+                //  top and left.
+                item.addEventListener('mousemove', function(e) {
+                  let countCssRules = document.styleSheets[0].cssRules.length;
+                  var rightSpace = document.body.clientWidth - e.pageX;
+                  if( rightSpace > 300 ){
+                    var newRule = selector +
+                    ':hover .popover-content {  ' + 
+                                   'right:auto; left: ' + (horizontalOffset + e.offsetX) + 'px; ' +
+                                   'top: ' +  (e.offsetY + verticalOffset) + 'px; }';
+                  }else{
+                     var newRule = selector +
+                    ':hover .popover-content {  ' + 
+                                   'left:auto; right: ' + (item.offsetWidth - e.offsetX) + 'px; ' +
+                                   'top: ' +  (e.offsetY + verticalOffset) + 'px; }';
+                  }
+                 
+                  
+                  document.styleSheets[0].insertRule(newRule, countCssRules);
+                });
+              });
+            })('.card-2', 50, 15);
+</script>

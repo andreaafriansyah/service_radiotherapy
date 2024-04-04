@@ -1,0 +1,182 @@
+<!-- start add_asset_it -->
+
+<script language="JavaScript">
+function _reloadfacode()
+{
+	addform.action = "?mod=asset_it_reload&cmd=reload_data&reload=yes&act={VACT}&{MYSID}&#row_fa_code";
+	addform.submit();
+}
+function _reloadpc()
+{
+	addform.action = "?mod=asset_it_reload&cmd=reload_data&reload=yes&act={VACT}&{MYSID}";
+	addform.submit();
+}
+function _reloadloc()
+{
+	addform.action = "?mod=asset_it_reload&cmd=reload_data&reload=yes&act={VACT}&{MYSID}";
+	addform.submit();
+}
+</script>
+<form action="?mod=masterdata_admin&cmd=act_asset_save&{MYSID}" name="addform" method="post" ENCTYPE="multipart/form-data">
+  <table width="100%"  cellspacing="0" >
+    <tr> 
+      <th align="left" class="pageheader"><img src="images/icon/tindakan.gif" align="absmiddle"> 
+        Asset IT Registration</th>
+    </tr>
+    <tr>
+      <td height="25"><font color=#ff0000></td>
+    </tr>
+  </table>
+  <table width="100%"    >
+    <tr align="left"> 
+      <td colspan="5" >I. {TITLE_P}</td>
+    </tr>
+  <tr align="left"> 
+      <td width="24" align="right">1.</td>
+      <td colspan="2">{NAME} * </td>
+      <td colspan="2"><input name="name" type="text"  size="70" id="name" value="{VNAME}" maxlength="128" /></td>
+  </tr>
+    <tr align="left"> 
+      <td align="right">2.</td>
+      <td colspan="2">{DESCRIPTION} * </td>
+      <td colspan="2"><textarea name="description" type="text"   id="description" >{VDESCRIPTION} </textarea></td>
+    </tr>
+    <tr align="left"> 
+      <td align="right">3.</td>
+      <td colspan="2">{ITEM_CODE}</td>
+      <td colspan="2"><input name="item_code" type="text"  size="70" id="item_code" value="{VITEM_CODE}" maxlength="128"></td>
+    </tr>
+     <tr align="left"> 
+      <td align="right">3.</td>
+      <td colspan="2">{MERK}</td>
+      <td colspan="2"><input name="merk" type="text"  id="merk" size="70"  value="{VMERK}" maxlength="63"></td>
+    </tr>
+     <tr align="left"> 
+      <td align="right">4.</td>
+      <td colspan="2">{MAC_ADDRESS}</td>
+      <td colspan="2"><input name="mac_adress" cols="40" rows="3"  size="70" id="mac_adress" value="{VMAC_ADDRESS}"></td>
+    </tr>
+     <tr align="left"> 
+      <td align="right">5.</td>
+      <td colspan="2">{SERIAL_NUMBER}</td>
+      <td colspan="2"><input name="serial_number" type="text"   size="70" id="serial_number" value="{VSERIAL_NUMBER}" maxlength="63"></td>
+    </tr>
+    <tr align="left"> 
+      <td align="right">6.</td>
+      <td colspan="2">{RECEIVED_DATE} * </td>
+      <td colspan="2">
+        {Tanggal} 
+        <input name="vdate" type="text" id="vdate"  value="{VDATE}" size="3" >
+        /{Bulan} 
+        <input name="vmonth" type="text" id="vmonth" value="{VMONTH}" size="3" >
+        /{Tahun} 
+        <input name="vyear" type="text" id="vyear"  value="{VYEAR}" size="6" maxlength="4"> 
+        <br>
+        Note: {Isi_tgl/bln/thn_dengan_angka} </td>
+    </tr>
+     <tr align="left"> 
+      <td align="right">7.</td>
+      <td colspan="2">{LOCATION}</td>
+      <td colspan="2">{VLOCATION}&nbsp;&nbsp;&nbsp;{VFLOOR}</td>
+    </tr>
+     <tr align="left"> 
+      <td align="right">8.</td>
+      <td colspan="2">{TYPE}</td>
+      <td colspan="2">{VTYPE}</td>
+    </tr>
+     <tr align="left"> 
+      <td align="right">9.</td>
+      <td colspan="2">{COST_CENTER}</td>
+      <td colspan="2">{VCOSTCENTER}</td>
+    </tr>
+     <tr align="left"  id="row_fa_code"> 
+      <td align="right">10.</td>
+      <td colspan="2">{FIXED ASSET}</td>
+      <td colspan="2">{VSTATUSFA}</td>
+    </tr>
+    <tr align="left" style="display :{DISP}"> 
+      <td align="right">11.</td>
+      <td colspan="2">{FIXED_ASSET_CODE}</td>
+      <td colspan="2"><input name="facode" type="text"  id="facode" value="{VFACODE}"  size="25" readonly="readonly" maxlength="40"></td>
+    </tr>
+      <tr align="left"> 
+      <td colspan="5" >II. {TITLE_P2}</td>
+    </tr>
+    <tr align="left"> 
+      <td align="right">1.</td>
+      <td colspan="2">{PC}</td>
+      <td colspan="2">{VISPC}</td>
+    </tr>
+    <tr align="left" style="display :{DISP2}"> 
+      <td align="right">2.</td>
+      <td colspan="2">{MOTHERBOARD}</td>
+      <td colspan="2"> 
+       <input name="motherboard" type="text"  size="70" id="motherboard" value="{VMOTHERBOARD}" maxlength="30"></td>
+    </tr>
+  
+    <tr align="left" style="display :{DISP2}"> 
+      <td height="22" align="right">3.</td>
+      <td colspan="2">{RAM}</td>
+      <td colspan="2"><input name="ram" type="text"  id="ram" value="{VRAM}" size="10"  maxlength="4"></td>
+    </tr>
+ 	<tr align="left" style="display :{DISP2}">
+      <td align="right">4.</td>
+      <td colspan="2">{HD}</td>
+      <td colspan="2"><input name="hd" id="hd" type="text"  value="{VHD}" size="10" maxlength="4"></td>
+    </tr>
+    <tr align="left" style="display :{DISP2}"> 
+      <td align="right">5.</td>
+      <td colspan="2" >{PROCESSOR} </td>
+      <td colspan="2" ><input name="processor" type="text"  id="processor" value="{VPROCESSOR}" size="35" ></td>
+    </tr>
+    </tr>
+    <tr align="left" style="display :{DISP2}"> 
+      <td align="right">7.</td>
+      <td colspan="2">{MONITOR}</td>
+      <td colspan="2"><input name="monitor" type="text"  size="70"  id="monitor" value="{VMONITOR}"></td>
+    </tr>
+    <tr align="left" style="display :{DISP2}"> 
+      <td align="right">8.</td>
+      <td colspan="2">{KEYBOARD}</td>
+      <td colspan="2"><input name="keyboard" type="text" size="70"  id="keyboard" value="{VKEYBOARD}" maxlength="63"></td>
+    </tr>
+    <tr align="left" style="display :{DISP2}"> 
+      <td height="22" align="right">9.</td>
+      <td colspan="2">{MOUSE}</td>
+      <td colspan="2"><input name="mouse" type="text"  id="mouse" value="{VMOUSE}" size="50" maxlength="64"></td>
+    </tr>
+    <tr align="left" style="display :{DISP2}"> 
+      <td height="22" align="right">10.</td>
+          <td colspan="2">{OPTICAL_DRIVE}</td>
+      <td colspan="2"><input name="optical_drive" type="text"  id="optical_drive" value="{VOPTICAL_DRIVE}" size="50" maxlength="63"></td>
+    </tr>
+    <tr align="left" style="display :{DISP2}"> 
+      <td align="right">11.</td>
+      <td colspan="2">{DISK_DRIVE}</td>
+      <td colspan="2"><input name="disk_drive" type="text"  id="disk_drive" value="{VDISK_DRIVE}" size="5" maxlength="4">       </td>
+    </tr>
+   <tr align="left" style="display :{DISP2}"> 
+      <td align="right">12.</td>
+      <td colspan="2">{IP}</td>
+      <td colspan="2"><input name="ip" type="text"  id="ip" value="{VIP}" size="70" maxlength="36"></td>
+    </tr>
+     </tr>
+      <tr align="left"> 
+      <td colspan="5" >{NOTE}</td>
+    </tr>
+    <tr align="left"> 
+      <td align="right">1.</td>
+      <td colspan="2">{NOTE}</td>
+      <td colspan="2"><textarea name="note" type="text"  id="note" >{VNOTE}</textarea></td>
+    </tr>
+  </table>
+ 
+  <p align="center"> 
+    <input name="kirim" type="submit" id="kirim2"  value="{SUBMIT}">
+    <input name="pid" type="hidden" id="pid"  value="{VPID}">
+	<input name="edit" type="hidden" id="edit" value="{VACT}">
+    <input name="aid" type="hidden" id="aid" value="{VAID}">
+    <input name="batal" type="button" id="batal2"  value="{CANCEL}" onClick="window.close();">
+  </p>
+</form>
+<!-- end add_asset_it -->

@@ -1,0 +1,59 @@
+<!-- diagnosa_gizi-->
+<div class="general-container">
+
+
+    <form name="frm" id="frm" action="?mod=masterdata_ruprak&cmd=diagnosa_gizi" method="post" class="forms">
+        <header>Diagnosa Gizi</header>
+        <div class="padding-10 form-bg">
+            <fieldset class="hlf">
+                <div>
+                    <label>Keyword</label>
+                    <input type="text" value="{CARI}" name="cari" />
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label>Tipe</label>
+                    {CARI2}
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <div class="left">
+                <input class="btn btn-default" type="button" value="Tambah" name="tambah" id="tambah" onclick="window.location.replace('?mod=masterdata_ruprak&cmd=edit_diagnosa_gizi')" />
+            </div>
+            <input class="btn btn-primary" type="submit" value="Search" name="search" />
+        </footer>
+    </form>
+
+    <table width="100%" class="typ1 strp">
+        <thead>
+        <tr>
+        <th>Tipe</th>
+        <th>Domain</th>
+        <th>Kode Perkiraan Diagnosa</th>
+        <th>Parameter</th>
+        <th>Hasil</th>
+        <th>Pilih</th>
+        </tr>
+        </thead>
+        <tbody>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <tr>
+        <td>{TIPE}</td>
+        <td>{DOMAIN}</td>
+        <td align="center">{KODE}<input type="hidden" id="kode_{GMID}" value="{KODE}"></td>
+        <td>{DIAGNOSA}<input type="hidden" id="diagnosa_{GMID}" value="{DIAGNOSA}"></td>
+        <td>{HASIL}<input type="hidden" id="hasil_{GMID}" value="{DIAGNOSA}"></td>
+        <td align="center">
+          <input class="btn btn-default btn-small" type="button" value="Edit" onClick="window.location.replace('?mod=masterdata_ruprak&cmd=edit_diagnosa_gizi&gmid={GMID}')">
+        </td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+    </table>
+
+</div>
+
+<!-- diagnosa_gizi-->
+

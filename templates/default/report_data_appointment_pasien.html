@@ -1,0 +1,91 @@
+<!-- start report_data_appointment_pasien.html -->
+
+<H1>{TITLE}</H1>
+
+<!-- BEGIN DYNAMIC BLOCK: xlshide -->
+<div style="display: {DISXLS};">
+	<form action="?mod=report_noheader&cmd=report_data_appointment_pasien&{SID}" name="frm" method="post" style="width: 640px;" class="centered" enctype="multipart/form-data" >
+      
+      <table width="100%">
+        <tr>
+          <td class="label" width="20%">
+          {TANGGAL}
+          </td>
+          <td>
+		  <input type="text" name="tgl1" id="tgl1" size="20" maxlength="10" readonly value="{tgl1}" /> 
+   	      <img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl1', 'dd-mm-y')" />
+        	
+          &nbsp;&nbsp;-&nbsp;&nbsp; 
+		  <input type="text" name="tgl2" id="tgl2" size="20" maxlength="10" readonly value="{tgl2}" /> 
+          <img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl2', 'dd-mm-y')" />
+        	
+		  &nbsp;&nbsp;
+          <select name="is_malam" id="is_malam" style="display:none" >
+            <option value=""></option>
+            <option value="f" {p}>Pagi</option>
+            <option value="t" {s}>Sore</option>
+          </select>
+		  	
+          </td>
+        </tr>
+<tr>
+<!--<td class="label">{BRANCH}</td>
+<td>{cbbranch}</td>-->
+</tr>
+        </table>
+        <input type="submit" name="Submit" value=" {Tampil} " style="display: {DISXLS};" />
+		<input type="submit" name="button"  value="{Tutup}" onclick="window.close();"  style="display: {DISXLS};"/>
+        <input type="submit" name="print" value="Print" onclick="popFullScreen('{PRINT_URL}');">
+        
+      <span class="centered" style="width: 640px;">
+        <input type="submit" value=" &nbsp; x l s &nbsp; " onclick="frm.xls.value='t';" />
+      </span>
+      	<input type="hidden" name="xls" value="" />
+    	<input type="hidden" name="tampil" id="tampil" />
+      	<input name="mod" type="hidden" value="report_hasil_questionaire"> 
+	</form>
+</div>
+<!-- END DYNAMIC BLOCK: xlshide -->
+<!--<div class="tableTitle"></div>-->
+<div class="tableTitle">{BULAN} : {vtgl1} s/d {vtgl2}</div>
+<div class="listing">
+  <table width="100%" id="mainTable">
+		<tr>
+			<th colspan="2">{Tgl}</th>
+			<th>{Appt}</th>
+			<th>{Cancel}</th>
+			<th>{TA}</th>
+			<th>{AH}</th>
+			<th>{Total_Akhir}</th>
+			<!--th>{Jam_terakhir}</th>
+			<!--<th>{ket}</th>
+			<th>{paraf}</th>-->
+	    </tr>
+ <!-- BEGIN DYNAMIC BLOCK: row -->
+        <tr style="{display1}">
+        	<td colspan="14" align="center">Tidak ada data</td>
+        </tr>
+ 		<tr style="{display2}">
+			<td align="justify">{vtgl1}</td>
+			<td align="justify">{vtgl2}</td>
+			<td align="center">{vappt}</td>
+			<td align="center">{vcancel}</td>
+			<td align="center">{vta}</td>
+			<td align="center">{vah}</td>
+			<td align="center">{vtot}</td>
+			<!--td align="center">{vjam}</td>
+			<!--<td>{vket}</td>
+			<td>&nbsp;</td>-->
+		</tr>
+  <!-- END DYNAMIC BLOCK: row -->
+	</table>
+</div>
+<script>
+	$(document).ready(function(){
+		$("#replace_me").click(function(){
+			//var tgl = $(this).attr('data-val');
+			//window.location.replace('?mod=report_noheader&cmd=detail_cancel_appoinment&tgl='+tgl);
+		});
+	});
+</script>
+<!-- end of report_data_appointment_pasien.html -->

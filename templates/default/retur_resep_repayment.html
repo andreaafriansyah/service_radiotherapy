@@ -1,0 +1,104 @@
+<!-- start retur_resep_add_new.html -->
+
+<h1>{TITLE}</h1>
+
+<form action="?mod=kasir_controller&cmd=act_repay_retur&{SID}" id="frm" name="frm" method="post" onsubmit="return cek_sebelum_submit();">
+<table width="100%">
+	<tr>
+        <td class="label" width="20%">{noretur}</td>
+        <td><font color="red">{vnoretur}</font></td>
+        <td class="label">{gudang}</td>
+        <td>{vgudang}</td>
+	</tr>
+	<tr>
+	  <td class="label">{tglretur}</td>
+	  <td><!--<input type=text name="vtglretur" id="vtglretur" size=11 maxlength=10 value="{vtglretur}" />
+        <img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('vtglretur', 'dd-mm-y')" /> {VHH} : {VII}-->
+        <font color="red"> {vtglretur}</font></td>
+	  <td class="label">&nbsp;</td>
+	  <td>&nbsp;</td>
+    </tr>
+	<tr>
+        <td class="label" width="20%">{noreg}<input type="hidden" name="regpid" id="regpid" value="{vregpid}" /></td>
+        <td width="30%">{vnoreg}<input type="hidden" name="noreg" id="noreg" value="{vnoreg}" /></td>
+        <td class="label" width="20%">&nbsp;</td>
+        <td width="30%">&nbsp;</td>
+    </tr>
+	<tr>
+	  <td class="label">{tglreg}</td>
+	  <td>{vtglreg}</td>
+	  <td class="label">{dept}</td>
+	  <td>{vdept}</td>
+    </tr>
+	<tr>
+        <td class="label">{norm}</td>
+        <td><strong>{vnorm}<input type="hidden" name="pid" id="pid" value="{vpid}" /><input type="hidden" name="norm" id="norm" value="{vnorm}" /></strong></td>
+        <td class="label">{dok}</td>
+        <td>{vdok}</td>
+    </tr>
+	<tr>
+        <td class="label">{namapasien}</td>
+        <td><strong>{vnamapasien}</strong><input type="hidden" name="nama_pasien" id="nama_pasien" value="{vnamapasien}" /></td>
+        <td class="label">{penjamin}</td>
+        <td>{vpenjamin}
+        <input type="hidden" name="ifirm_id" id="ifirm_id" value="{vifirm_id}" /></td>
+    </tr>
+</table>
+
+<table width="100%"  id="list_barang" >
+    <thead>
+        <tr>
+          <th rowspan="2">{nobill}</th>
+          <th rowspan="2">{kodebrg}</th>
+          <th rowspan="2">{namabrg}</th>
+          <th colspan="2">{retur}</th>
+          <th colspan="2">{subtotal}</th>
+        </tr>
+        <tr>
+            <th>{jumlahretur}</th>
+            <th>{satuanretur}</th>
+            <th>{cash}</th>
+            <th>{dijamin}</th>
+        </tr>
+    </thead>
+    <tbody>
+<!-- BEGIN DYNAMIC BLOCK: row -->        
+        <tr align="center">
+            <td>{vnobill}</td>
+            <td>{vkodebrg}</td>
+            <td align="left">{vnamabrg}</td>
+            <td align="right">{vjumlahretur}</td>
+            <td>{vsatuanretur}</td>
+            <td align="right">{vcash}</td>
+            <td align="right">{vdijamin}</td>
+        </tr>
+<!-- END DYNAMIC BLOCK: row -->
+    </tbody>
+    <tfoot>
+    	<tr align="right">
+    		<td colspan="5" class="green"><strong> Total </strong></td>
+    		<td class="green"><strong>{VTOTCASH}</strong></td>
+    		<td class="green"><strong>{VTOTJAMIN}</strong></td>
+   		</tr>
+    </tfoot>
+</table>
+
+<table width="100%">
+	<tr>
+    	<td width="20%" class="label"><strong>{BAYAR DENGAN}</strong> </td>
+    	<td>: {CMBCOA} </td>
+    </tr>
+	<tr>
+    	<td width="20%" class="label"><strong> Total CASH Return</strong> </td>
+    	<td>: <strong>Rp. {VTOTCASH}</strong> </td>
+    </tr>
+	<tr>
+    	<td width="20%" class="label"><strong> Total GUARANTED Return</strong> </td>
+    	<td>: <strong>Rp. {VTOTJAMIN}</strong> </td>
+    </tr>
+</table>
+
+<input name="submit" type="submit" value="Simpan" />
+</form>
+
+<!-- end retur_resep_add_new.html -->

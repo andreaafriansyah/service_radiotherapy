@@ -1,0 +1,38 @@
+<!-- start lap_cancel_resep_xls.html -->
+<h1>{CANCEL RESEP}</h1>
+
+
+<div class="listing">
+<table width="100%">
+  <tr>
+    <th width="5%" align="center" >NO</th>
+    <th width="6%" align="center" >{MRN}</th>
+    <th width="15%" align="center" >{NAME}</th>
+    <th width="10%" align="center" >{RESEP}</th>
+	<th width="10%" align="center" >{Tanggal_delete}</th>
+    <th width="13%" align="center" >{status_pasien} </th>
+	<th width="10%" align="center" >DOKTER</th>
+    <th width="20%" align="center" >Asal Pasien</th>
+    <th width="11%" align="center" >User Delete</th>
+    <th width="11%" align="center" >{ket}</th>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+    <td align="center">{NO}</td>
+    <td align="center">{MRN}&nbsp;</td>
+    <td>{NAME}</td>
+    <td align="center">{vresep}</td>
+	<td align="center">{vtanggal_delete}&nbsp;</td>
+    <td>{vstatus_pasien}</td>
+	<td align="left">{DOCTOR}</td>
+    <td align="left">{vasal_pasien}</td>
+    <td align="left">{vuser_delete}</td>
+    <td align="left">{vket}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  <tfoot><tr><td colspan="10"></td></tr></tfoot>
+</table>
+
+</div>
+
+<!-- end lap_cancel_resep_xls.html -->

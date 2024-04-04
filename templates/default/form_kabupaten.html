@@ -1,0 +1,35 @@
+<!-- B: form_kabupaten.html -->
+<div class="general-container">
+    <form name="frm" id="frm" method="POST" action="" onsubmit="return cf(this);" class="forms">
+        <input type="hidden" name="id" id="id" value="{id}" />
+        <header>{{Form Kabupaten}}</header>
+        <div class="padding-10 form-bg">
+            <fieldset class="hlf">
+                <div>
+                    <label>{{Propinsi}}</label>
+                    {combo_propinsi}
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label>{{Kota/Kabupaten}}</label>
+                    <input type="text" name="kabupaten" id="kabupaten" value="{kabupaten}" />
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <div class="left">
+                <input class="btn btn-default" type="button" name="batal"  value="Batal" onclick="window.close()" />
+            </div>
+            <input class="btn btn-primary" type="submit" name="Submit" value="Simpan"  />
+        </footer>  
+    </form>
+</div>
+<script type="text/javascript">
+function cf(f)
+{
+    if(!checkBlank(document.getElementById('prov_id'),document.getElementById('kabupaten'))) return false;
+    return true;
+}
+</script>
+<!-- E: form_kabupaten.html -->

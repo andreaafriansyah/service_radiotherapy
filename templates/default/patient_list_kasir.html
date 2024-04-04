@@ -1,0 +1,87 @@
+<!-- start patient_list_kasir -->
+<script language="javascript">
+var dataCheckMerge = '';
+var countCheckMerge = 0;
+
+function updateCheckMerge(cek) {		
+	dataCheckMerge = '';
+	countCheckMerge = 0;
+	for(var i=0;i<{tester};i++) {
+		if(MWJ_findObj('merge['+i+']').checked) {
+			dataCheckMerge += MWJ_findObj('merge['+i+']').value + ',';
+			countCheckMerge++;
+		}
+	}	
+}
+
+function SaveMerge()
+{	
+	if(countCheckMerge<2) {
+		alert('{ALERTMERGE}');
+		return false;
+	}
+	
+	NewWindow('?mod=merge_bill&cmd=mergeDepartmentBillConfirm&idMerge='+dataCheckMerge+'&{sid}', 'mergeConfirm', 400,400,'yes');
+	return false;
+}
+
+function set_val(id){
+	var datasplit = id.split("_");
+	var pid = datasplit[1];
+	var regpid = datasplit[0];
+	window.location.replace('?mod=kasir_lihat_bill&pid='+pid+'&regpid='+regpid+'&{sid}');
+}
+
+function otorisasi(id){
+	var datasplit = id.split("_");
+	var pid    = datasplit[1];
+	var regpid = datasplit[0];
+	NewWindow("?mod=authentifikasi&mode=admin&autgid=1&id="+id+"&description=lihattagihan_regpid"+regpid+"_pid"+pid+"&{sid}", "ganti_status", 400, 350, "no");
+	return false;
+}
+
+</script>
+<div class="general-container">
+
+
+<!-- <h1>{TITLE}</h1> -->
+  <table width="100%" class="typ1 strp">
+    <thead align="center">
+        <tr>
+          <th width="2%" style="display:{noneMerge};">{Bergabung}</th>
+	  <th width="2%">{{Episode}}</th>
+          <th width="10%" ><a href={SORT_TGL}>{Tgl. REG}</a></th>
+          <th width="8%">{No.Reg}</th>
+        <th>{Nama}</th>
+      	<th width="15%" >{Tipe_Kunjungan} </th>
+      	<th width="10%">{{Info Tagihan}}</th>
+      	<th width="15%">{Penjamin}</th>
+      	<th width="5%">&nbsp;</th>
+    </thead>
+    <tbody>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr align="center">
+      <td align="center" style="display:{noneMerge};"><input name="merge[{NOC}]" id="merge[{NOC}]" type="checkbox" value="{VNOREG}" style="display:{noneMergeCheck};" onclick="updateCheckMerge(this);" /></td>
+      <td align="center">{VEPS}</td>
+      <td align="center">{VTGLREG}</td>
+      <td>{VNOREG}</td>
+      <td align="left"><a href="{HREF}" title="Lihat Data Lengkap"><img class="large" src="img/system/icons/{VSEX}" alt="{SEX}"  />
+        {NAMA} {NAMA2} <span>{VNORM}</span></a></td>
+      <td align="center">{VDEPT}</td>
+      <td align="center">{BILL_INFO}</td>
+      <td align="center">{VFIRM}&nbsp;</td>
+      <td align="center">{VFUNGSI}</td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: row -->  
+    </tbody>
+    <tfoot>
+	{Simpan Gabungan}
+    <td colspan="8" align="right" class="paging">&nbsp;{PREVNEXT}&nbsp;</td>
+    </tfoot>
+  </table>
+  <style>
+    .paging span, .paging a { display: inline-block; margin: 0 10px; }
+  </style>
+
+</div>
+<!-- end patient_list_kasir -->

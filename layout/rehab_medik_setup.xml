@@ -1,0 +1,13 @@
+<?xml version="1.0"?>
+<layout>
+<top>
+<part type="graphical" name="user" sub="auth" />
+<!--part type="graphical" name="rehab_medik" sub="view_module_name" />
+<part type="graphical" name="rehab_medik" sub="menu_rehab_medik" /-->
+<part type="graphical" name="masterdata" sub="view_module_name" />
+<part type="graphical" name="masterdata" sub="masterdata_menu" />
+
+</top>
+<mid><part type="graphical" name="rehab_medik" sub="setup_rehab_medik" /></mid>
+<low><part type="graphical" name="blank" sub="blank" /></low>
+</layout>

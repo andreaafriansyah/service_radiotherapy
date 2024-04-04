@@ -1,0 +1,239 @@
+<!--Start pengkajian_rawat_inap_dokter_kajian_pasien.html-->
+<script src="images/adm.js"></script>
+<script type="text/javascript">
+function printPage() 
+{   
+  document.getElementById('divButtons').style.display='none'; 
+  window.print();
+    document.getElementById('divButtons').style.display='';
+  return false;
+} 
+
+function hideMe(id) {
+    document.getElementById(id).style.display = 'none';  
+}
+
+</script>
+<style type="text/css">
+table {
+    border-collapse:inherit;
+    border-spacing: 0;
+    border-right: 1px solid black;
+    border-bottom: 1px solid black;
+}
+</style>
+
+<!-- B: Page Print -->
+<div class="print_function" id="divButtons">
+  <input type="button" id="print" name="print" value="Print" onclick="printPage();" />
+ <!-- <input type="button" id="show" value="Reload" onclick="window.location.reload();" />-->
+  <input type="button" value="Close" onclick="window.close();" />  
+</div>   
+<div class="print">
+        <table width="100%" border="1">
+            <tr>
+                <td rowspan="4" align="center" width="15%"><img src="images/logo.png" width="50px;"><p style="font-size: 14px;"><b>RS ROEMANI MUHAMMADIYAH SEMARANG</b></p></td>
+                <td colspan="2" rowspan="3" align="center"><p style="font-size: 14px;"><b>ASESMEN PASIEN RAWAT INAP</b></p></td>
+                <td colspan="2" width="40%">Nama : {NAMA_PASIEN}</td>
+            </tr>
+            <tr>
+                <td colspan="2">NO RM : {NORM}</td>
+            </tr>
+            <tr>
+                <td colspan="2">Tgl Lahir / Umur : {TGL_LAHIR} / {UMUR}</td>
+            </tr>
+            <tr>
+                <td colspan="4" align="center">Tempelkan barcot / stiker identaitas pasien bila tersedia</td>
+            </tr>
+        </table>
+        <table width="100%" border="1">
+            <tbody>
+                <tr>
+                    <td colspan="5" class="group tits">PENGKAJIAN AWAL</td>
+                </tr>
+                <tr>
+                    <td colspan="5" class="label">Keluhan Utama</td>
+                </tr>
+                <tr>
+                    <td colspan="5">{KELUHAN_UTAMA}</td>
+                </tr>
+                <tr>
+                    <td colspan="5" class="label">Riwayat Penyakit Sekarang</td>
+                </tr>
+                <tr>
+                    <td colspan="5">{RIWAYAT_PENYAKIT_SEKARANG}</td>
+                </tr>
+                <tr>
+                    <td colspan="5" class="label">Riwayat Penyakit Dahulu</td>
+                </tr>
+                <tr>
+                    <td colspan="5">{RIWAYAT_PENYAKIT_DAHULU}</td>
+                </tr>
+                <tr>
+                    <td colspan="5" class="label">Riwayat Penyakit Keluarga</td>
+                </tr>
+                <tr>
+                    <td colspan="5">{RIWAYAT_PENYAKIT_KELUARGA}</td>
+                </tr>
+                <tr>
+                    <td colspan="5" class="label">Obat yang Dikonsumsi Saat Ini</td>
+                </tr>
+                <tr>
+                    <td colspan="5">{OBAT_YG_DIKONSUMSI}</td>
+                </tr>
+                <tr>
+                    <td colspan="5" class="group tits">PEMERIKSAAN FISIK</td>
+                </tr>
+                <tr>
+                    <td colspan="5" class="label">Keadaan Umum</td>
+                </tr>
+                <tr>
+                    <td colspan="5">{KEADAAN_UMUM}</td>
+                </tr>
+                <tr>
+                    <td colspan="5" class="label">Tanda Vital</td>
+                </tr>
+                <tr>
+                    <td>BB : {BB} kg TB : {TB}cm</td>
+                    <td>TD : {TD} mmHg</td>
+                    <td>Nadi : {NADI} x/m</td>
+                    <td>Suhu : {SUHU} 'C</td>
+                    <td>RR : {RR} x/m</td>
+                </tr>
+                <tr>
+                    <td>GCS : E {GCSE}</td>
+                    <td>GCS : M {GCSM}</td>
+                    <td>GCS : V {GCSV}</td>
+                    <td></td>
+                    <td></td>
+                    
+                </tr>
+                <tr>
+                    <td colspan="5" class="label">Kulit</td>
+                </tr>
+                <tr>
+                    <td colspan="5">{KULIT}</td>
+                </tr>
+                <tr>
+                    <td colspan="5" class="label">Kepala - Leher</td>
+                </tr>
+                <tr>
+                    <td colspan="5">{KEPALA_LEHER}</td>
+                </tr>
+                <tr>
+                    <td colspan="5" class="label">Dada</td>
+                </tr>
+                <tr>
+                    <td colspan="5">{DADA}</td>
+                </tr>
+                <tr>
+                    <td colspan="5" class="label">Jantung</td>
+                </tr>
+                <tr>
+                    <td colspan="5">{JANTUNG}</td>
+                </tr>
+                <tr>
+                    <td colspan="5" class="label">Paru</td>
+                </tr>
+                <tr>
+                    <td colspan="5">{PARU}</td>
+                </tr>
+                <tr>
+                    <td colspan="5" class="label">Abdomen</td>
+                </tr>
+                <tr>
+                    <td colspan="5">{ABDOMEN}</td>
+                </tr>
+                <tr>
+                    <td colspan="5" class="label">Genitalia</td>
+                </tr>
+                <tr>
+                    <td colspan="5">{GENITALIA}</td>
+                </tr>
+                <tr>
+                    <td colspan="5" class="label">Anggota Gerak</td>
+                </tr>
+                <tr>
+                    <td colspan="5">{ANGGOTA_GERAK}</td>
+                </tr>
+                <tr>
+                    <td colspan="5" class="label">Lainnya</td>
+                </tr>
+                <tr>
+                    <td colspan="5">{LAINNYA}</td>
+                </tr>
+                <tr>
+                    <td colspan="5" class="label">Status Lokalis</td>
+                </tr>
+                <tr>
+                    <td colspan="5">{STATUS_LOKALIS}</td>
+                </tr>
+                <tr>
+                    <td colspan="5" class="label">Pemeriksaan Penunjang</td>
+                </tr>
+                <tr>
+                    <td colspan="5">{PEMERIKSAAN_PENUNJANG}</td>
+                </tr>
+                <tr>
+                    <td colspan="5" class="label">Diagnosa Utama</td>
+                </tr>
+                <tr>
+                    <td colspan="5">{DIAGNOSA_UTAMA}</td>
+                </tr>
+                <tr>
+                    <td colspan="5" class="label">Diagnosa Banding</td>
+                </tr>
+                <tr>
+                    <td colspan="5">{DIAGNOSA_BANDING}</td>
+                </tr>
+                <tr>
+                    <td colspan="5" class="label">Daftar Masalah</td>
+                </tr>
+                <tr>
+                    <td colspan="5">{DAFTAR_MASALAH}</td>
+                </tr>
+                <tr>
+                    <td colspan="5" class="group tits">RENCANA PEMECAHAN MASALAH</td>
+                </tr>
+                <tr>
+                    <td colspan="5" class="label">Program</td>
+                </tr>
+                <tr>
+                    <td colspan="5">{PROGRAM}</td>
+                </tr>
+                <tr>
+                    <td colspan="5" class="label">Terapi</td>
+                </tr>
+                <tr>
+                    <td colspan="5">{TERAPI}</td>
+                </tr>
+                <tr>
+                    <td colspan="5" class="label">Edukasi awal</td>
+                </tr>
+                <tr>
+                    <td colspan="5">Tentang daignosa, rencana & tujuan terapi / tindakan, diberikan kepada:</td>
+                </tr>
+                <tr>
+                    <td colspan="3">{EDUKASINYA1} {EDUKASINYA2} {KET_KELUARGA}</td>
+                    <td colspan="2">({TTD})</td>
+                </tr>
+                <tr>
+                    <td colspan="5">{EDUKASINYAA1} {KET_TIDAK_DAPAT_DIBERI_EDUKASI}</td>
+                </tr>
+                <tr>
+                    <td colspan="5"> </td>
+                </tr>
+                <tr align="center">
+                    <td colspan="2">Semarang, {TGL}</td>
+                    <td>Jam {JAM} WIB</td>
+                    <td colspan="2"></td>
+                </tr>
+                <tr align="center">
+                    <td colspan="2">Dokter <br><br><br> {NAMA_DOKTER}</td>
+                    <td></td>
+                    <td colspan="2">Perawat <br><br><br> {NM_PERAWAT}</td>
+                </tr>
+            </tbody>
+        </table>
+</div>
+    <!--End pengkajian_rawat_inap_dokter_kajian_pasien.html

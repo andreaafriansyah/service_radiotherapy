@@ -1,0 +1,261 @@
+<!-- start view_brg_sedia -->
+<script type="text/javascript">
+    $(document).ready(function(){
+        $(".search-toggle a").click(function(){
+            $("#legend").slideToggle();
+        });
+        $("#detail_hunian").click(function(){
+            $("#wing-panel").slideToggle();
+        });
+    });
+function dopilih_kamar(kelas,kamar,bed,hrid,hbid)
+{
+	var f = window.opener.document.forms(0);
+	f.room_nr.value = kamar;
+	f.hrid.value = hrid;
+	f.hbid.value = hbid;
+	f.bed_nr.value = bed;
+	return true;
+}
+
+function do_preview() {
+	var addUrl = '';
+	addUrl += '&hcid='+frm_search.hcid.value;
+    addUrl += '&stat='+frm_search.stat.value;
+	addUrl += '&room_id='+frm_search.room_id.value;
+	popFullScreen2('printnew.php?mod=hotelservice_popup&cmd=brg_sedia&is_print=t'+addUrl+'&{SID}');
+}
+
+function doExcel(frm) {
+        window.location.replace('printnew.php?mod=hotelservice_popup&cmd=brg_sedia&is_print=t&stat='+document.getElementById('stat').value+'&hcid='+document.getElementById('hcid').value+'&hnsid=&room_id='+document.getElementById('room_id').value+'&is_excel=t');
+    }
+</script>
+<style type="text/css">
+    .ttl_span {
+        color: #1C3F80;
+        background: #E2EAF7;
+        padding: 10px 0;
+        display: block;
+        font-weight: bold;
+        font-size: 12pt;
+        text-transform: uppercase;
+        border-bottom: 1px solid #E6E6E6;
+    }
+    .num_span{
+        display: block; 
+        padding: 20px 0; 
+        background-color: #fffeee; 
+        color:#216295fa; 
+        font-weight: bold;
+        font-size: 28px; 
+        font-family: Circular Std Black;
+    }
+    .det_span{
+        color: #1C3F80; 
+        background: #F6F8FD; 
+        padding: 10px 0; 
+        display: block; 
+        font-weight: normal; 
+        font-size: 10px; 
+        text-transform: uppercase; 
+        border-top: 1px solid #E6E6E6;
+    }
+    #wing-panel { margin: 2px; font-family: 'Montserrat'; }
+    #wing-panel .wing { float: left; width: 25%; }  
+    #wing-panel .wing .wing-wrap { margin: 2px; background: #DFE8F6; border: 1px solid #99BBE8; box-shadow: 0 0 2px rgba(0,0,0,.2); }  
+    #wing-panel .wing .wing-wrap .wing-content { border-top: 1px solid rgba(255,255,255,.5); color: #0D213C; padding: 10px 15px; line-height: 1.2em; font-size: 12px; }
+</style>
+<div class="general-container">
+    <form action="index.php" method="get" enctype="multipart/form-data" class="forms" name="frm_search" id='frm_search'>
+				<input type="hidden" name="mod" value="{VMOD}" />
+        <header>
+            <style>
+            .btnx {
+              background-color: #d54848;
+              border: none;
+              color: white;
+              padding: 8px 7px;
+              font-size: 11px;
+              font-weight: bold;
+              cursor: pointer;
+              margin-left: -10px;
+              border-top-right-radius: 10px;
+              border-bottom-right-radius: 10px;
+            }
+
+            /* Darker background on mouse-over */
+            .btnx:hover {
+              background-color: #8e3535;
+              color: white;
+            }
+            </style>
+            <a class="btnx" id="detail_hunian"><i class="fas fa-info-circle"></i> LIHAT / SEMBUNYIKAN DETAIL HUNIAN</a>
+            <!-- Cari Pasien -->
+        </header>
+        <div id="det_huni" style="display:;">
+            <div style="float: left; width: 40%;">
+                <div class="card-content">
+                    <div style="overflow: hidden;margin-top: -3px; box-shadow: 0 0 2px rgba(0,0,0,.08); font-family: 'Montserrat'; font-weight: normal;">
+                        <div style="float: left; width: 50%; text-align: center;">
+                            <div style="border: 1px solid #E6E6E6; border-right: none;">
+                                <span class="ttl_span">Total Ruangan</span>
+                                <span class="num_span">{TOT_RUANG}</span>
+                                <span class="det_span">&nbsp;</span>
+                            </div>
+                        </div>
+
+                        <div style="float: left; width: 50%; text-align: center;">
+                            <div style="border: 1px solid #E6E6E6; border-right: none;">
+                                <span class="ttl_span">Total Bed</span>
+                                <span class="num_span">{TOT_BED}</span>
+                                <span class="det_span">&nbsp;</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div style="float: left; width: 60%;">
+                <div class="card-content">
+                    <div style="overflow: hidden;margin-top: -3px; box-shadow: 0 0 2px rgba(0,0,0,.08); font-family: 'Montserrat'; font-weight: normal;">
+                        <div style="float: left; width: 25%; text-align: center;">
+                            <div style="border: 1px solid #E6E6E6; border-right: none;">
+                                <span class="ttl_span">Kosong</span>
+                                <span class="num_span">{TOT_KOSONG}</span>
+                                <span class="det_span">BED Dapat langsung digunakan</span>
+                            </div>
+                        </div>
+                        <div style="float: left; width: 25%; text-align: center;">
+                            <div style="border: 1px solid #E6E6E6; border-right: none;">
+                                <span class="ttl_span">Terisi</span>
+                                <span class="num_span">{TOT_ISI}</span>
+                                <span class="det_span">BED Sedang digunakan</span>
+                            </div>
+                        </div>
+                        <div style="float: left; width: 25%; text-align: center;">
+                            <div style="border: 1px solid #E6E6E6; border-right: none;">
+                                <span class="ttl_span">Kosong</span>
+                                <span class="num_span">{TOT_KOSONG_BLM}</span>
+                                <span class="det_span">Tapi Belum siap digunakan</span>
+                            </div>
+                        </div>
+                        <div style="float: left; width: 25%; text-align: center;">
+                            <div style="border: 1px solid #E6E6E6; border-right: none;">
+                                <span class="ttl_span">Kosong</span>
+                                <span class="num_span">{TOT_SIAP}</span>
+                                <span class="det_span">masih ada pasien di kamar</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div id="wing-panel" style="display: none;">
+            <!-- BEGIN DYNAMIC BLOCK: jumlah_pasien -->
+            <div class="wing">
+                <div class="wing-wrap">
+                    <div class="wing-content">{VRUANGAN}</div>
+                </div>
+            </div>
+            <!-- END DYNAMIC BLOCK: jumlah_pasien -->
+        </div>
+        <div class="padding-10 form-bg">
+            <fieldset class="thd">
+                <div>
+                    <label>{ROOM}</label>
+                    {CBROOM}
+                </div>
+            </fieldset>
+            <fieldset class="thd">
+                <div>
+                    <label>{Kelas}</label>
+                    {ROOM_CLASS}
+                </div>
+            </fieldset>
+            <fieldset class="thd">
+                <div>
+                    <label>Status Hunian</label>
+                    {CBSTATUS}
+                </div>
+            </fieldset>
+            <!--<fieldset class="thd">
+                <div>
+                    <label>{ROOM}</label>
+                    {CBROOM}
+                </div>
+            </fieldset>-->
+        </div>
+        <footer>
+            <input class="btn btn-default" name="bDash" type="button" value="{INFORMASI RUANGAN}" onClick="popFullScreen('?mod=hotelservice_popup&cmd=ward_information&{SID}');" style='display:none'>&nbsp;
+            {EXCEL}
+            <input class="btn btn-default" type='button' value='simpan Ke Excel' onclick="doExcel(this.form);"/>
+            <input class="btn btn-default" type="button" name="preview" id="preview" value="cetak" onClick="do_preview();">
+            <input class="btn btn-primary" type="submit" name="Submit" value="lihat" >
+        </footer>
+    </form>
+
+    <table width="100%" class="typ1 strp">
+        <div class="header">{STATUS_HUNIAN_KAMAR}</div>
+        <thead align="center"> 
+            <tr>
+                <th>No</th>
+                <th width="12%">Ruang</th>
+                <th width="12%">Kelas Diminta</th>
+                <th>Identitas</th>
+                <th>Dokter</th>
+                <th>Tanggal Registrasi</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr bgcolor="{CBEDTYPE}"> 
+                <td>{VNO}</td>
+                <td>
+                    {ROOMNO}
+                    <span>{BEDNO} {BEDTYPE}</span>
+                </td>
+                <td align="center" >{VKELAS_MIN}</td>
+                <td align="left">
+                    {SEXIMG}
+                    <a href='?mod=patient_select&pid={IDPASIEN}&cmd=view_detail&'>{NAMA}</a>
+                    <span>{NOREG}</span>
+                    <!-- <span>{VSTAR}</span> -->
+                </td>
+                <td>{VDOK}</td>
+                <td align="center">{VTANGGAL_REG}&nbsp;</td>
+                <td align="center">{STATUS}&nbsp;</td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+    </table>
+    
+    <div id="legend">
+        <div class="legend-container">
+            <table width="100%" class="typ2">
+                <thead>
+                    <tr>
+                        <th colspan="3">Legend</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td width="33.33%"><span class="block-legend" style="background: #FFCCE7;"></span> {Kamar_tidak_bisa_ditempati}</td>
+                        <td width="33.33%"><span class="block-legend" style="background: #FF7266;"></span> {Pasien_titipan}</td>
+                        <td width="33.33%"><span class="block-legend" style="background: #FCF2E2;"></span> {extra_bed}</td>
+                    </tr>
+                    <tr>
+                        <td colspan="3">
+                            <ul class="list-compact column-3">
+                                <!-- BEGIN DYNAMIC BLOCK: legend_entry -->
+                                <li>{LEGEND_IMG} {LEGEND_DESC}</li>
+                                <!-- END DYNAMIC BLOCK: legend_entry -->
+                            </ul>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>  
+        </div>
+    </div>
+
+</div>
+<!-- end view_brg_sedia -->

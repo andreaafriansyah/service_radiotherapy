@@ -1,0 +1,45 @@
+<!-- start daftar_makan_dokper_xls.html -->
+<script type="text/javascript">
+function printPreview(){
+    var data ='';
+    
+    data = data+'&d='+document.getElementById('d').value;
+    data = data+'&m='+document.getElementById('m').value;
+    data = data+'&y='+document.getElementById('y').value;
+    data = data+'&is_excel=2';
+    //alert(data);
+    popFullScreen('print.php?mod=konsul_gizi_print&cmd=daftar_makan_dokper'+data,'Window1','menubar=no,,,toolbar=no');
+}
+</script>
+<h1>{Daftar Pesan Makanan Dokter / Perawat}</h1>
+<h3>{DATE}</h3>
+
+<div class="listing">
+<table width="100%">
+  <thead>
+
+    <tr><th width="5%">{NO}</th>
+    <th width="10%">{Tanggal}</th>
+    <th width="25%">{Dokter}</th>
+    <th>{Makanan}</th>
+    <th width="10%">{Jumlah}</th>
+    <th width="10%">{Harga Satuan}</th>
+    <th width="10%">{Sub Total}</th>
+    <th width="10%">{Keterangan}</th>
+  </thead>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+    <td align="center">{VNO}</td>
+    <td align="center">{VTANGGAL}</td>
+    <td>{VDOK}</td>
+    <td>{VITEMS}</td>
+    <td align="center">{VJUM}</td>
+    <td align="center">{VHRG}</td>
+    <td align="center">{VSUB}</td>
+    <td align="center">{VKET1} {VKET2}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+</table>
+
+</div>
+<!-- end daftar_makan_dokper_xls.html -->

@@ -1,0 +1,100 @@
+<!-- start konsul_gizi_list_menu.html -->
+<script language="JavaScript">
+<!--
+function refresh()
+{
+  window.location.replace(window.location);
+  return true;
+}
+
+function toggleLayer(layer_id)
+{
+	if (document.getElementById(layer_id).style.display != "none") {
+		document.getElementById(layer_id).style.display = "none";
+	} else {
+		document.getElementById(layer_id).style.display = "";
+	}
+}
+function toggleExpand(base_url, layer_id, img_id) {
+	var img_obj = document.getElementById(img_id);
+	var layer_obj = document.getElementById(layer_id);
+
+	if (layer_obj.style.display == "") {
+		//img_obj.src = base_url + "images/collapse.gif";
+		img_obj.src = "images/collapse.gif";
+		layer_obj.style.display = "none";
+	} else {
+		//img_obj.src = base_url + "images/expand.gif";
+		img_obj.src =  "images/expand.gif";
+		layer_obj.style.display = "";
+	}
+}
+
+
+//-->
+</script>
+
+
+<table width="100%"  cellspacing="0" ><tr>
+    <td class="pagetitle"><img src="images/documents.gif" width="16" height="17" align="absmiddle"> 
+      {MENU_TITLE_LIST}</td>
+  </tr>
+</table>
+<!-- BEGIN DYNAMIC BLOCK: legend_entry -->
+<!-- {LEGEND_IMG} {LEGEND_DESC} -->
+<!-- END DYNAMIC BLOCK: legend_entry -->
+<br />
+{PREVNEXT}
+<br />
+<div class="listing">
+<table width="100%"   cellspacing="0" >
+	<!-- BEGIN DYNAMIC BLOCK: grp -->
+	<tr class="table_list">
+		
+		<td>
+			<a href="#"><img id="img_{MENU_CAT_ID}" src="images/collapse.gif"  onclick="javascript:toggleExpand('{CONFIG_BASEDIR}','layer_{MENU_CAT_ID}','img_{MENU_CAT_ID}')" /></a>
+			<!-- a href="?id={MENU_CAT_ID}" !-->{MENU_CAT_NAME}<!-- /a !-->	
+		</td>
+	</tr>
+	<tr style="display: none" id="layer_{MENU_CAT_ID}">		
+		<td colspan="4">
+			<table class="table_list">
+				<tr>
+					<thead> 		    		
+			    		<th width="164" align="center">{MENU_NAMA}</th>
+			    		<th width="123" align="center">{TIME}</th>
+			    		<th width="300" align="center">{MENU_PAKET_ITEM}</th>
+			    		<th width="121" align="center">{MENU_STATUS}</th>
+			    		<th colspan="2" align="center">&nbsp;</th>
+			  		</thead>
+			  	</tr>
+				<!-- BEGIN DYNAMIC BLOCK: row -->
+				<tr> 				    	
+				    	<td align="center">{VMENU_NAMA}</td>
+				    	<th width="123" align="center">{VTIME}</th>
+				    	<td align="center">{VMENU_KET}</td>
+				    	<td align="center">{VMENU_STATUS}</td>
+				    	<td align="center"><input type="button"  value="{Pilih}" onClick="window.opener.document.frm.tmp_mid.value='{VMID}';window.opener.document.frm.keyword.value='{VMENU_NAMA}';window.close();" style="display:{none}"></td>
+				</tr>
+				<!-- END DYNAMIC BLOCK: row -->
+			</table>
+		</td>
+	</tr>
+  	<!-- END DYNAMIC BLOCK: grp -->
+</table>
+</div>
+<br /> 
+<table width="100%"  cellspacing="0" >
+    <tr>
+        <td>{KETERANGAN} :<br /> 
+        &nbsp;&nbsp;<span class="cito">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span> 
+            : {Tidak_Tersedia}</td>
+    </tr>
+</table>
+
+<br />
+{PREVNEXT}<br />
+<br /><br />
+<input name="refresh" type="button" value="REFRESH"  onClick="refresh();"> <input type="button" value=" {Tutup} "  onClick="window.close();">
+<br />
+<!-- end konsul_gizi_list_menu.html -->

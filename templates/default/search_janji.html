@@ -1,0 +1,153 @@
+<!-- start search_janji -->
+<script type="text/javascript">
+function buat_janji()
+{
+    window.location.replace("?mod=perjanjian&{SID}");
+}
+</script>
+<div class="general-container">
+
+<form name="formc" method="POST" action="{AHREF}" class="forms">
+    <header>{TITLE}</header>
+    <input name="is_inpatient" type="hidden" value="{INPATIENT}">
+
+    <div class="padding-10 form-bg">
+
+        <fieldset class="fth">
+            <div>
+                <label class="float-fix">Tgl. Perjanjian</label>
+                <input type="text" name="tgl1" id="tgl1" maxlength="10" readonly="" value="{tgl1}" class="float" style="width: 33%;" />
+                <span class="float fas fa-calendar-alt append" style="margin-right: 5px;" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+                <span class="float" style="width: 10%;text-align: center;">S/D</span>
+                <input type="text" name="tgl2" id="tgl2" maxlength="10" readonly="" value="{tgl2}" class="float" style="width: 33%;"/>
+                <span class="float fas fa-calendar-alt append" style="margin-right: 5px;" onclick="return showCalendar('tgl2', 'dd-mm-y')"></span>
+            </div>
+        </fieldset>
+        <fieldset class="fth">
+            <div>
+                <label>{Departemen}</label>
+                {VDEPT}
+            </div>
+        </fieldset>
+        <fieldset class="fth">
+            <div>
+                <label>{Pilih_Nama_Dokter}</label>
+                {VDOCTOR}
+            </div>
+        </fieldset>
+        <fieldset class="fth">
+            <div>
+                <label>&nbsp;</label>
+                <button style="float:right;width: 100%;color: #3276B1;" type="button" id="btn_adv" class="btn btn-default" onclick="advance();">Advance Search <i class="fa fa-plus-circle"></i></button>
+            </div>
+        </fieldset>
+        <div class="advanced-search">
+            <fieldset class="fth">
+                <div>
+                    <label>{{Asal Booking}}</label>
+                    <!--<select name="is_mobile" id="is_mobile">
+                        <option value="0" {CHK_MOBILE0}></option>
+                        <option value="t" {CHK_MOBILE1}>Iya</option>
+                        <option value="f" {CHK_MOBILE2}>Tidak</option>
+                    </select>-->
+                    <select name="asal_booking" id="asal_booking">
+                        <option value="">- {{Semua}} -</option>
+                        <option value="0">{{Pendaftaran}}</option>
+                        <option value="1">{{Teramobile}}</option>
+                        <option value="2">{{KiosK}}</option>
+                    </select>
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>Medical Record</label>
+                    <input type="text" name="pid" value="{pid}" >
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{NAMA}</label>
+                    <input name="nama" type="text"  id="nama" value="{nama}">
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{ALAMAT}</label>
+                    <input name="alamat" type="text"  id="alamat" value="{alamat}">
+                </div>
+            </fieldset>
+            <fieldset class="fth" style="display: {DSP_KLS};">
+                <div>
+                    <label>{{Kelas}}</label>
+                    {CB_KELAS}
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>NIK</label>
+                    <input name="nik" type="text"  id="nik" value="{nik}">
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>Kode Booking</label>
+                    <input name="kode_booking" type="text"  id="kode_booking" value="{kode_booking}">
+                </div>
+            </fieldset>
+            <!-- B: mobile_jknv2_new -->
+            <fieldset class="fth">
+                <div>
+                    <label>{{Munculkan hanya pasien JKN Mobile ?}}</label>
+                    <input type="checkbox" name="is_just_jkn" id="is_just_jkn" value="t" {CHKJUSTJKN} /> <font style="font-size:12px;">[Checklist Jika Ya]</font>
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{{No. Referensi JKN}}</label>
+                    <input name="no_reff_mobile" type="text"  id="no_reff_mobile" value="{VREFF}" />
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{{No. Kartu JKN}}</label>
+                    <input name="no_kartu_jkn" type="text"  id="no_kartu_jkn" value="{VKARTU_JKN}" />
+                </div>
+            </fieldset>
+            <!-- E: mobile_jknv2_new -->
+            <fieldset class="fth">
+                <div>
+                    <label>Status Verifikasi Penjamin</label>
+                    {CBVERIF_PENJAMIN}
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>Status Konfirmasi Pasien</label>
+                    {CBVERIF_PASIEN}
+                </div>
+            </fieldset>
+        </div>
+    </div>
+
+    <footer>
+        <input type="button" name="janji_button" value="Janji Baru" onclick='buat_janji();' class="btn btn-primary">
+        <input type="submit" name="Submit" value="{FIND}" class="btn btn-primary">
+    </footer>
+
+    </form>
+
+    <script language="JavaScript">
+    document.forms['formc'].elements['pid'].focus();
+
+    $(document).ready(function(){
+        $('#asal_booking').val('{chk_asal_booking}')
+    })
+
+    function advance(){
+        $(".advanced-search").slideToggle();
+    }
+
+    </script>
+
+</div>
+<!-- end search_janji -->

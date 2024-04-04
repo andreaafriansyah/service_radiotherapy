@@ -1,0 +1,296 @@
+<!-- start daftar_piutang_pegawai_settled_dokter -->
+<script type="text/javascript">
+    function go_bukti(id) {
+        NewWindow("print.php?mod=cc_process_nomenu&cmd=bukti_pembayaran_dokter&id=" + id + "&{SID}", '', 1400, 900, 'yes');
+    }
+
+    function do_printxls(type) {
+        $link = "?mod=cc_process_nomenu&cmd=list_piutang_pegawai_settled_dokter";
+        $link += "&tgl1=" + frm_main.tgl1.value;
+        $link += "&tgl2=" + frm_main.tgl2.value;
+        $link += "&rekap=" + frm_main.rekap.value;
+        $link += "&doctor=" + frm_main.doctor.value;
+
+        if (type == 1) {
+            $link += "&exc=t";
+            window.location.replace($link);
+        } else {
+            $link += "&prn=t";
+            popFullScreen($link);
+        };
+    }
+
+    function cancel_pengakuan(id,bpayid) {
+        if(confirm("Apakah anda yakin ingin cancel pengakuan ?")){
+            NewWindow("index.php?mod=cc_process_nomenu&cmd=cancel_pengakuan&id=" +id+ "&bpayid=" +bpayid+ "&{SID}", '', 1400, 900, 'yes');
+        }
+        else{
+            window.close();
+        }
+
+    }
+</script>
+
+<div class="general-container">
+    <form name="frm_main" id="frm_main" action="" method="get" enctype="multipart/form-data" style="width: 50%;"
+        class="centered">
+    <header style="text-transform:uppercase">DAFTAR PENYELESAIAN PIUTANG DOKTER</header>
+        <input type="hidden" name="mod" value="cc_process" />
+        <input type="hidden" name="cmd" value="list_piutang_pegawai_settled_dokter" />
+        <input type="hidden" name="xls" value="" />
+        <input type="hidden" name="aksi" id="aksi" value="" />
+        <div class="padding-10 form-bg">
+	        <table width="100%" class="str typ1">
+	            <tr>
+	                <td  class="label">Tanggal </td>
+	                <td><input type="text" name="tgl1" id="tgl1" maxlength="10" value="{tgl1}" readonly="readonly" />
+	                    <a href="#"><img src="images/date_picker.gif" width="16" align="top"
+	                            onClick="return showCalendar('tgl1', 'dd-mm-y')" border="0" /></a> s/d
+	                    <input type='text' name="tgl2" id="tgl2" maxlength="10" value="{tgl2}" readonly="readonly" />
+	                    <a href="#"><img src="images/date_picker.gif" width="16" align="top"
+	                            onClick="return showCalendar('tgl2', 'dd-mm-y')" /></a> </td>
+	            </tr>
+		    <tr>
+		        <td align="left" valign="middle" class="label">{{Dokter}}</td>
+		        <td>{DOCTORLIST}</td>
+		    </tr>
+	        <tr>
+	         <td class="label">Rekap Per Nama Pegawai</td>
+	         <td>
+	            <input type="radio" name="rekap" value="t" {CHK_REKAP1}> Iya &nbsp;
+	            <input type="radio" name="rekap" value="f" {CHK_REKAP2}> Tidak &nbsp;
+	         </td>
+	       </tr>
+	        </table><br>
+	        <input type='submit' class="btn btn-primary" value=" Cari " onClick="frm.xls.value='';" /> &nbsp;
+        	<input type='button' class="btn btn-primary" value=" &nbsp; Ekspor Ke Excel &nbsp; " onClick="do_printxls(1)" style="display:" /> &nbsp;
+        	<input type="button" class="btn btn-primary" name="print" id="print" value="Print" onclick="do_printxls();" />
+	     </div>
+    </form><br>
+
+    <form class="v3" name="flist" id="flist" action="" method="get">
+        <input type="hidden" name="mod" value="cc_process" />
+        <input type="hidden" name="cmd" value="list_piutang_pegawai_settled" />
+        <input type="hidden" name="tgl1" id="tgl1" maxlength="10" value="{tgl1}" />
+        <input type="hidden" name="tgl2" id="tgl2" maxlength="10" value="{tgl2}" />
+        <input type="hidden" name="pasien" id="pasien" value="{nmpasien}" />
+        <input type="hidden" name="norm" id="norm1" maxlength="10" value="{rm}" />
+        <input type="hidden" name="per" id="per" value="{per}" maxlength="10" />
+        <table width="100%" class="str typ1">
+
+            <thead>
+                <tr>
+                    <!--<th>No.</th>-->
+
+                    <th width="3%" align="center"> NO </th>
+                    <th width="5%" align="center" style="display: {DISP_REKAP}"> TANGGAL</th>
+                    <th width="10%" align="center" style="display: {DISP_REKAP}">NO. REGISTRASI</th>
+                    <th width="25%">Nama Dokter</th>
+                    <th width="20%" align="center" style="display: {DISP_REKAP}">KAS / BANK</th>
+                    <th width="15%" align="center" style="display: {DISP_REKAP}"> Keterangan </th>
+                    <th width="10%" align="center"> Jumlah Pembayaran </th>
+                    <th align="center" style="display: {DISP_REKAP}"> Fungsi </th>
+
+                    <!-- BEGIN DYNAMIC BLOCK: row_fungsi_atas -->
+                    <!-- <th align="center" colspan="2"> Status</th> -->
+                    <!-- END DYNAMIC BLOCK: row_fungsi_atas -->
+                </tr>
+            </thead>
+            <tbody>
+
+                <!-- BEGIN DYNAMIC BLOCK: row -->
+                <!--<tr title="{DESC_DET}" onmouseout="this.style.backgroundColor='#FFFFFF'" onmouseover="this.style.backgroundColor='#e4ebf5'" style="BACKGROUND-COLOR:{HEADER}"> -->
+                <tr>
+                    <!--<td>{no}</td>-->
+                    <td align="center"> {vno} </td>
+                    <td align="center" style="display: {DISP_REKAP}"> {vtransdate} </td>
+                    <td align="center" style="display: {DISP_REKAP}"> {noreg} </td>
+                    <td align='center'> {vnama_peg} </td>
+                    <td align="center" style="display: {DISP_REKAP}"> {vcoaname} </td>
+                    <td align="center" style="display: {DISP_REKAP}"> {vketerangan} </td>
+                    <td align="right"> {vamount} </td>
+                    <td align="center" style="display: {DISP_REKAP}"> 
+                        <!-- <input type='button' value=" &nbsp; Cancel Pengakuan &nbsp; " onClick="cancel_pengakuan('{vid}','{vbpayid}');"  />  -->
+                        <a href='#' onclick="cancel_pengakuan('{vid}','{vbpayid}');return false;"><img title="Cancel Pengakuan" src="images/icon/cancel_admission.gif" align="absmiddle" width="16"></a>
+                        <a href='#' style="padding-left: 20px;" onclick="go_bukti({vid});return false;"><img title="Bukti Pembayaran Piutang Dokter" src="images/icon/bubble-jet-printer-icon.png" align="absmiddle" width="16"></a>
+                    </td>
+                </tr>
+                <!-- END DYNAMIC BLOCK: row -->
+            </tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row_nextprev -->
+            <tfoot>
+                <!-- <tr>
+                    <td colspan="4" class="label"></td>
+                    <td align="right" class="label"><b>Total Per Halaman : </b></td>
+                    <td align="right" class="label"><b>{VTOTAL}</b></td>
+                    <td class="label"></td>
+                </tr>-->
+                <tr>
+                    <td colspan="{DISP_COLS}" class="label"></td>
+                    <td align="right" class="label"><b>Total Semua : </b></td>
+                    <td align="right" class="label"><b>{VTOTAL_ALL}</b></td>
+                    <td class="label" colspan="2" style="display: {DISP_REKAP}"></td>
+                </tr>
+                <!--<tr>
+                    <td colspan="6">{PREVNEXT}</td>
+
+                </tr> -->
+            </tfoot>
+            <!-- END DYNAMIC BLOCK: row_nextprev -->
+        </table>
+    </form>
+
+
+
+
+</div>
+<link rel="stylesheet" href="assets/autocomplete_cp/css/jquery.ui.all_cp.css">
+<!--<script src="assets/autocomplete_cp/js/jquery-1.8.0.js"></script> -->
+<script type="text/javascript" src="assets/scripts/jquery.json-2.2.js"></script>
+<script src="assets/autocomplete_cp/js/jquery.ui.core_cp.js"></script>
+<script src="assets/autocomplete_cp/js/jquery.ui.widget_cp.js"></script>
+<script src="assets/autocomplete_cp/js/jquery.ui.button_cp.js"></script>
+<script src="assets/autocomplete_cp/js/jquery.ui.position_cp.js"></script>
+<script src="assets/autocomplete_cp/js/jquery.ui.autocomplete_cp.js"></script>
+<style>
+    .ui-combobox {
+        position: relative;
+        display: inline-block;
+    }
+
+    .ui-combobox-toggle {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        margin-left: -1px;
+        padding: 0;
+        /* adjust styles for IE 6/7 */
+        *height: 1.7em;
+        *top: 0.1em;
+    }
+
+    .ui-combobox-input {
+        margin: 0;
+        padding: 0.3em;
+    }
+</style>
+<script>
+    (function ($) {
+        $.widget("ui.combobox", {
+            _create: function () {
+                var input,
+                    self = this,
+                    select = this.element.hide(),
+                    selected = select.children(":selected"),
+                    value = selected.val() ? selected.text() : "",
+                    wrapper = this.wrapper = $("<span>")
+                        .addClass("ui-combobox")
+                        .insertAfter(select);
+
+                input = $("<input size='50' style='font-size:11px;'>")
+                    .attr("title", "Silakan ketik nama penjamin yang dicari !")
+                    .appendTo(wrapper)
+                    .val(value)
+                    .addClass("ui-state-default ui-combobox-input")
+                    .autocomplete({
+                        delay: 0,
+                        minLength: 0,
+                        source: function (request, response) {
+                            var matcher = new RegExp($.ui.autocomplete.escapeRegex(request.term), "i");
+                            response(select.children("option").map(function () {
+                                var text = $(this).text();
+                                if (this.value && (!request.term || matcher.test(text)))
+                                    return {
+                                        label: text.replace(
+                                            new RegExp(
+                                                "(?![^&;]+;)(?!<[^<>]*)(" +
+                                                $.ui.autocomplete.escapeRegex(request.term) +
+                                                ")(?![^<>]*>)(?![^&;]+;)", "gi"
+                                            ), "<font style='font-size: 1em; font-weight:bold;'>$1</font>"),
+                                        value: text,
+                                        option: this
+                                    };
+                            }));
+                        },
+                        select: function (event, ui) {
+                            ui.item.option.selected = true;
+                            self._trigger("selected", event, {
+                                item: ui.item.option
+                            });
+
+                        },
+                        change: function (event, ui) {
+                            if (!ui.item) {
+                                var matcher = new RegExp("^" + $.ui.autocomplete.escapeRegex($(this).val()) + "$", "i"),
+                                    valid = false;
+                                select.children("option").each(function () {
+                                    if ($(this).text().match(matcher)) {
+                                        this.selected = valid = true;
+
+                                        return false;
+                                    }
+                                });
+                                if (!valid) {
+                                    // remove invalid value, as it didn't match anything
+                                    $(this).val("");
+                                    select.val("");
+                                    input.data("autocomplete").term = "";
+                                    return false;
+                                }
+                            }
+                        }
+                    })
+                    .addClass("ui-widget ui-widget-content ui-corner-left");
+
+                input.data("autocomplete")._renderItem = function (ul, item) {
+                    return $("<li></li>")
+                        .data("item.autocomplete", item)
+                        .append("<a>" + item.label + "</a>")
+                        .appendTo(ul);
+                };
+
+                $("<a>")
+                    .attr("tabIndex", -1)
+                    .attr("title", "Show All Items")
+                    .appendTo(wrapper)
+                    .button({
+                        icons: {
+                            primary: "ui-icon-triangle-1-s"
+                        },
+                        text: false
+                    })
+                    .removeClass("ui-corner-all")
+                    .addClass("ui-corner-right ui-combobox-toggle")
+                    .click(function () {
+                        // close if already visible
+                        if (input.autocomplete("widget").is(":visible")) {
+                            input.autocomplete("close");
+                            return;
+                        }
+
+                        // work around a bug (likely same cause as #5265)
+                        $(this).blur();
+
+                        // pass empty string as value to search for, displaying all results
+                        input.autocomplete("search", "");
+                        input.focus();
+                    });
+            },
+
+            destroy: function () {
+                this.wrapper.remove();
+                this.element.show();
+                $.Widget.prototype.destroy.call(this);
+
+            }
+        });
+
+    })(jQuery);
+
+    $(function () {
+        $("#doctor").combobox();
+    });
+
+</script>
+<!-- end daftar_piutang_pegawai_settled_dokter -->
+

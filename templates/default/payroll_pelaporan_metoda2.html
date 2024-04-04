@@ -1,0 +1,50 @@
+<!-- start pelaporan_metoda.html -->
+<script language="JavaScript" src="images/popUp.js">
+</script>
+<script language="JavaScript">
+function updateForm(frm,jenis){
+	var bulan = frm.bulan.value;
+	var tahun = frm.tahun.value;
+    var bank  = frm.bank.options[frm.bank.selectedIndex].value;   
+    var xls   = (jenis=='xls')?'yes':'';  
+	document.location="?mod=payroll_pembayaran_popup2&bank=" + bank + "&bulan=" + bulan + "&tahun=" + tahun+'&xls='+xls;
+	//NewWindow("?mod=payroll_pembayaran_popup&cmd=generate_pembayaran&metode=" + metode + "&bulan=" + bulan + "&tahun=" + tahun, '', 1010, 600, 'yes');
+	//document.location = "?mod=payroll_report_popup&cmd=list_report&did=" + did + "&bulan=" + bulan + "&tahun=" + tahun;
+}
+</script>
+<div class="payrollfm">
+<h1>Employee Salary Payment</h1>
+<form name="form1" method="post" action="">
+	<table width="100%">
+	<tr>
+		<td width="15%" class="label">
+			{Periode}
+		</td>
+		<td>
+			<select name="bulan">
+			{BULAN_MENUITEM}
+			</select>
+		</td>
+		<td width="15%" class="label">
+			{Year}
+		</td>
+		<td>
+			<select name="tahun">
+		    {TAHUN_MENUITEM}
+			</select>
+		</td>
+		<td width="15%" class="label">
+			{BANK}
+		</td>
+		<td>
+			{VBANK}
+		</td>
+	</tr>
+	</table>
+    <input type="button" name="Submit2" value="Submit" onclick="updateForm(this.form);" />
+    <input type="button" name="Button" value="Print" onclick="window.print();" />
+    <input type="button" name="Button" value="XLS" onclick="updateForm(this.form,'xls');" />
+    <input type="button" name="Button" value="Close" onclick="window.close();" />
+</form>
+</div>
+<!-- end pelaporan_metoda.html -->

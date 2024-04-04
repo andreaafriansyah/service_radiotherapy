@@ -1,0 +1,34 @@
+<!-- start dept_coaid_list.html -->
+<table width="100%"    >
+	<tr>
+    <td > <b><img src="images/documents.gif" width="16" height="17" align="absmiddle"> 
+      {TITLE}</b></td>
+  </tr>
+	<tr>
+    <td align ="center"><font color="maroon">{MSG}</font></td>
+  </tr>
+</table>
+<br>
+<table width="100%"   >
+    <tr> 
+	   <td width="2%" align="center" >{NO}</td>
+      <td width="35%" align="center" >{DEPT_NAME}</td>
+      <td align="center" >{COAID_NAME}</td>
+    </tr>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr nowrap> 
+			<td align="center" >{VNO}</td>
+      <td align="left" >&nbsp;&nbsp;&nbsp;<a href="?mod=dept_coaid_add&gmtid={VCOAID}&did={VDID}&act=edit&{SID}">{VDEPT_NAME}</a></td>
+      <td align="left" >&nbsp;&nbsp;&nbsp;{VCOAID_NAME}</td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+    <tr> 
+      <td colspan="3" align="center">&nbsp;</td>
+    </tr>
+    <tr> 
+      <td colspan="3" align="center"><br> 
+			<INPUT type="button"  value="{ADD_BUTTON}" onClick="window.locationClick='?mod=dept_coaid_add&act=add&{SID}'"></td>
+    </tr>
+  </form>
+</table>
+<!-- end dept_coaid_list.html -->

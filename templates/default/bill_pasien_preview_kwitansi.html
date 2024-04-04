@@ -1,0 +1,313 @@
+<!-- start bill_pasien_preview_kwitansi -->
+<script language="JavaScript">
+function cetak()
+{
+	obj = document.getElementById("but");
+	obj.style.visibility = 'hidden';
+	//window.alert('test');
+	window.print();
+	obj.style.visibility = 'visible';
+}
+function cetakRekap()
+{
+	/*obj = parent['printable_rekap'].document.getElementById("but");
+	obj.style.visibility = 'hidden';
+	//window.alert('test');
+	parent['printable_rekap'].focus();
+	parent['printable_rekap'].print();
+	obj.style.visibility = 'visible';*/
+	NewWindow('print.php?mod=kasir_lihat_tagihan&regpid={REGPID}&pid={PID}&isRekap=1&{SID}','edit_tanggal',800,600,'yes');
+}
+function cetakRekapDetail()
+{
+	NewWindow('print.php?mod=kasir_lihat_tagihan&regpid={REGPID}&pid={PID}&{SID}','edit_tanggal',800,600,'yes');
+}
+function cetakExcel()
+{
+	NewWindow('print.php?mod=kasir_lihat_tagihan&regpid={REGPID}&pid={PID}&is_excel=1&isRekap={REKAP}&{SID}','edit_tanggal',800,600,'yes');
+}
+function show_setting() 
+{
+	if(document.getElementById('id_show').value == 'n')
+	{
+		document.getElementById('id_show').value = 'y';
+		document.getElementById('dsetting').style.display = '';
+	}
+	else
+	{
+		document.getElementById('id_show').value = 'n';
+		document.getElementById('dsetting').style.display = 'none';
+	}
+}
+
+function printPage () {
+	var regpid = '{REGPID}';
+
+    $.ajax({
+        type: "POST",
+        url: '?mod=kasir_nh&cmd=konfirmasi_pulang',
+        async: false,
+        data: {regpid:regpid},
+        success: function (hasil) {
+            if (hasil == '0') {
+            	alert('Silahkan Konfirmasi Tagihan Terlebih Dahulu Sebelum Pengantar Pulang Dicetak');
+                return false;
+            } else
+                window.print();
+        }
+    });
+}
+</script>
+
+<div class="print_function">
+<input type="button" name="Button" value="Print"  onClick="window.print();" />
+<!--input type="button" name="Button" value="Print"  onClick="printPage();" /-->
+<input type="button" name="Excel" value="Save To Excel"  onclick="window.location.replace('print.php?mod={VMOD}&regpid={REGPID}&pid={PID}&is_rekap={REKAP}&merge_vo={GABUNG_OPR}&is_excel=1&{SID}');" />
+<input type="button" name="Button" value="Close"  onClick="window.close();"><input name="id_show" id="id_show" type="hidden" value="n" />
+<input id="bsetting" name="bsetting" type="button" value = "Show/Hide Settings" onClick="show_setting();">
+</div>
+
+ <div class="setfloat" id="dsetting" style="display: none;">
+   <form id="frm" name="frm" action="print.php" method="get">
+			<input type="hidden" name="mod" value="{VMOD}" />
+			<input type="hidden" name="regpid" value="{REGPID}" />
+			<input type="hidden" name="pid" value="{PID}" />
+			<input type="hidden" name="reload" value="1" />
+      <input name="print" id="print" type="hidden" value="" />
+      <div class="tableTitle frm">Print Settings</div>
+      <table width="100%">
+        <tr>
+          <td class="label" style="vertical-align: middle;">Rekap</td>
+          <td> <input name="is_rekap" type="radio" value="1" {CHKVRYES} /> Ya
+          		 <input name="is_rekap" type="radio" value="" {CHKVRNO} /> Tidak
+          </td>
+        </tr>
+        <tr>
+          <td class="label" style="vertical-align: middle;">{Tampilkan obat hanya Resep}</td>
+          <td> <input name="vresep" type="radio" value="yes" {CHKORALL} /> {Yes}
+          		 <input name="vresep" type="radio" value="no" {CHKORNOT} /> {No}
+          </td>
+        </tr>
+        <tr>
+          <td class="label" style="vertical-align: middle;">{{Hide Harga}}</td>
+          <td> <input name="vharga" type="radio" value="yes" {CHKHRGY} /> {Yes}
+          		 <input name="vharga" type="radio" value="no" {CHKHRGN} /> {No}
+          </td>
+        </tr>
+        <tr>
+          <td class="label" style="vertical-align: middle;">{{Hide Jumlah}}</td>
+          <td> <input name="vqty" type="radio" value="yes" {CHKQTYY} /> {Yes}
+          		 <input name="vqty" type="radio" value="no" {CHKQTYN} /> {No}
+          </td>
+        </tr>
+      </table>
+      <input name="submit" type="submit" value="Reload" />
+   </form>
+</div>
+<div class="print">
+
+<!-- {COMNAME} {COMADDR} {COMPHONE} -->
+<h1>
+    <div>
+        Medical Record Number
+        <span>{NOPID}</span>
+    </div>
+    Tagihan Pasien (Sementara)
+    <span>Patient Bill </span>
+		{RS}
+</h1>
+
+
+<table width="100%">
+<tr align="center">
+	<td>
+		<table width="100%">
+		<tr>
+			<td colspan="4" class="label">
+				{{Nama_Pasien}}</td>
+		<tr>
+        </tr>
+			<td colspan="4" class="name">
+				{NAMA}			</td>
+		</tr>
+		<tr>
+			<td class="label" width="20%">
+				{No.Registrasi}			</td>
+			<td width="30%">
+				{NOREG}			</td>
+			<td class="label" width="20%">
+				{Tgl.Reg/Masuk}			</td>
+			<td width="30%">
+				{REGDATE}			</td>
+		</tr>
+		<tr>
+			<td class="label">
+				{Umur}			</td>
+			<td>{UMUR}</td>
+			<td class="label">{ROOM}</td>
+			<td>{VROOM}</td>
+		<tr>
+		</tr>
+			<td class="label">
+				{Alamat}			</td>
+			<td colspan="3">
+				{ADDR}			</td>
+		</tr>
+		<tr>
+			<td class="label">
+				{Penanggungjawab}			</td>
+			<td>
+				{P_JAWAB}			</td>
+			<td class="label">
+				{Penjamin}			</td>
+			<td>
+				{VPENJAMIN}			</td>
+		</tr>
+		</table>
+	</td>
+</tr>
+<tr align="center">
+	<td>
+		<table width="100%">
+        <thead>
+		<tr>
+			<th width="5%" align="center">
+				No			</th>
+            <th width="20%" align="center">
+				Tanggal </th>
+			<th width="55%">
+				&nbsp;&nbsp;&nbsp;{JENIS_PELAYANAN}			</th>
+			<th width="5%" align="right" style="display:{DISPLAY_HRG}" >{QTY}		</th>
+			<th width="5%" align="right" style="display:{DISPLAY_HRG}">{{DISKON}}</th>
+			<th width="5%" align="right" style="display:{DISPLAY_HRG}">&nbsp;			</th>
+			<th width="15%" align="right" style="display:{DISPLAY_HRG}">
+				{HARGA}			</th>
+		</tr>
+        </thead>
+		<!-- BEGIN DYNAMIC BLOCK: row -->
+		 {BSUBTITLE}
+		<tr style="display:{rekap_hide}">
+			<td align="right">
+				{BNUM}.			</td>
+            <td align="center">
+				{BTGL}			</td>
+			<td>
+				&nbsp;{BTITLE}			</td>
+			<td align="right" nowrap style="display:{DISPLAY_HRG}">
+				{VQTY}			</td>
+			<td align="right" nowrap style="display:{DISPLAY_HRG}">{VDISCOUNT}</td>
+			<td align="right" nowrap style="display:{DISPLAY_HRG}">
+				Rp.			</td>
+			<td align="right" nowrap style="display:{DISPLAY_HRG}">{BAMOUNT}</td>
+		</tr>
+		<!-- END DYNAMIC BLOCK: row -->
+
+		<!-- BEGIN DYNAMIC BLOCK: row_rinapJasa -->
+		<tr style="display:{DISP_JASA}{DISPLAY_HRG} ">
+			<td align="right">&nbsp;			</td>
+			<td colspan="3" >
+				&nbsp;&nbsp;&nbsp;{BIAYA_ADMINISTRASI}			</td>
+			<td align="right" nowrap>{VDISCOUNTADM}</td>
+
+			<td align="right" nowrap>
+				Rp.			</td>
+			<td align="right" nowrap>{RINAPADMIN}</td>
+		</tr>
+		<!-- END DYNAMIC BLOCK: row_rinapJasa -->
+        
+		<!-- BEGIN DYNAMIC BLOCK: row_rinapAdministrasi -->
+		<tr style="display:{DISPLAY_HRG}">
+			<td align="right">&nbsp;			</td>
+			<td colspan="3" >
+				&nbsp;&nbsp;&nbsp;{BIAYA_ADMINISTRASI}			</td>
+			<td align="right" nowrap>{VDISCOUNTADM}</td>
+			
+			<td align="right" nowrap>
+				Rp.			</td>
+			<td align="right" nowrap>{RINAPADMIN}</td>
+		</tr>
+		<!-- END DYNAMIC BLOCK: row_rinapAdministrasi -->
+        
+		<!-- BEGIN DYNAMIC BLOCK: row_materai -->
+		<tr style="display:{DISPLAY_HRG}">
+		  <td align="right">&nbsp;</td>
+		  <td colspan="3">&nbsp;&nbsp;&nbsp;{BIAYA_MATERAI} </td>
+		  <td align="right" nowrap>{VDISCOUNTMAT}</td>
+		  <td align="right" nowrap>Rp.</td>
+		  <td align="right" nowrap>{RINAPMATERAI}</td>
+		</tr>
+		<!-- END DYNAMIC BLOCK: row_materai -->
+        
+		<tr style="display:{DISPLAY_HRG}">
+			<td align="right">&nbsp;			</td>
+			<td colspan="2">
+				&nbsp;&nbsp;&nbsp;{TOTAL_TAGIHAN}			</td>
+			<td align="right" nowrap>&nbsp;
+							</td>
+			<td align="right" nowrap>&nbsp;</td>
+			<td align="right" nowrap>
+				Rp.			</td>
+			<td align="right" nowrap>{TOTBAYAR}</td>
+		</tr>
+        
+		<!-- BEGIN DYNAMIC BLOCK: pay -->
+		<tr style="display:{DISPLAY_HRG}">
+			<td align="right">
+				**			</td>
+			<td height="25" colspan="2">
+				 &nbsp;&nbsp;&nbsp;{Pembayaran} {NUM} [{TGLBAYAR}]			</td>
+			<td align="right" nowrap>&nbsp;
+							</td>
+			<td align="right" nowrap>&nbsp;</td>
+			<td align="right" nowrap>
+				Rp.			</td>
+			<td align="right" nowrap >{SUBBAYAR}</td>
+		</tr>
+		<!-- END DYNAMIC BLOCK: pay -->
+		<tr style="display:{DISPLAY_HRG}">
+			<td align="right">&nbsp;			</td>
+			<td colspan="2">
+				&nbsp;&nbsp;&nbsp;{UANG_MUKA}			</td>
+			<td align="right" nowrap>&nbsp;
+							</td>
+			<td align="right" nowrap>&nbsp;</td>
+			<td align="right" nowrap>
+				Rp.			</td>
+			<td align="right" nowrap>{UM}</td>
+		</tr>
+		<tr style="display:{DISPLAY_HRG}">
+			<td align="right">&nbsp;			</td>
+			<td colspan="2">
+				&nbsp;&nbsp;&nbsp;{SISA_TAGIHAN}			</td>
+			<td align="right" nowrap>&nbsp;
+							</td>
+			<td align="right" nowrap>&nbsp;</td>
+			<td align="right" nowrap>
+				Rp.			</td>
+			<td align="right" nowrap>{SISA}</td>
+		</tr>
+		</table>
+	</td>
+</tr>
+</table>    
+<table width="100%" class="cleared">
+    <tr>
+        <td width="70%" style="vertical-align: bottom;">
+            <div class="pnote">
+                <span>&bull;&nbsp;{{Perkiraan Tagihan Sementara}}</span>
+                <span>&bull;&nbsp;({{Harap meminta bill asli/kuitansi bila telah melakukan pembayaran}})</span>
+                <span>&bull;&nbsp;{{Rincian_ini_bukanlah_bukti_pembayaran_yang_sah,Status_Pasien_masih_status_rawat/belum_pulang}}.</span> 		
+                <span>&bull;&nbsp;{{Apabila_ada_tagihan_yang_belum_tercantum,akan_ditagihkan_kemudian,antara_lain:Biaya_Rawat_jalan(poli/lab/radiologi/apotik)}}</span></div>
+        </td>
+        <td align="center">
+            {TANGGAL}<br>
+            <br>
+            <br>
+            <br>
+            <u>&nbsp;<strong>{KA_SIE_KEUANGAN}</strong>&nbsp;</u><br>
+             <!--Keuangan-->
+        </td>
+    </tr>
+</table>
+</div>
+<!-- end bill_pasien_preview_kwitansi -->

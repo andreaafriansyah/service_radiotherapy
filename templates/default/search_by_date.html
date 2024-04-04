@@ -1,0 +1,102 @@
+<!-- start search_by_date -->
+<link rel="stylesheet" href="templates/v5/js/plugin/select2/css/select2.min.css">
+<script src="templates/v5/js/plugin/select2/js/select2.min.js"></script>
+<script language="javascript">
+
+ $( document ).ready(function() {
+                $("select[name='gttid']").select2();
+ });
+</script>
+<style>
+.select2-container{
+    width: 100% !important;
+}
+form fieldset div span{
+    padding: 0px 0 ;
+    margin:0px 0 ;
+}
+
+.select2-container--default .select2-selection--single{
+    padding-left: 5px !important;
+}
+.select2-results{
+    font-size: 80%;
+}
+</style>
+<script>
+function toogle_child(obj,id,m)
+{	
+	if (obj.checked==true)
+	{
+		for (i=1;i<=m;i++)		
+		{
+			child = MWJ_findObj('t['+i+']');
+			child.checked = true;
+		}
+	}else
+	{
+		for (i=1;i<=m;i++)		
+		{
+			child = MWJ_findObj('t['+i+']');
+			child.checked = false;
+		}
+	}
+	return true;
+}
+</script>
+
+<style type="text/css">
+  .alert-warning {
+      border-color: #dfb56c;
+      color: #826430;
+      background-color: #efe1b3;
+  }
+
+  .alert {
+      margin-bottom: 20px;
+      margin-top: 0;
+      color: #675100;
+      border-width: 0;
+      border-left-width: 5px;
+      padding: 10px;
+      border-radius: 0;
+      -webkit-border-radius: 0;
+      -moz-border-radius: 0;
+  }
+</style>
+
+	<form name="frm" id="frm" action="?mod={CTRL}&cmd={CMD}&{SESSNAME}={RSID}" method="GET" class="forms" style="margin-bottom: 0;">
+		<header>Cari Jurnal Transaksi</header>
+		<input type="hidden" name="mod" value="{CTRL}">
+		<input type="hidden" name="cmd" value="{CMD}">
+        <input type="hidden" name="from" value="{CTRL}" id="from">
+		<input type='hidden' name="{SESSNAME}" value="{RSID}">
+		<!-- BEGIN DYNAMIC BLOCK: addh -->
+		 {ADDHIDDEN}
+		<!-- END DYNAMIC BLOCK: addh -->
+		<div class="padding-10 form-bg">
+			
+			<!-- BEGIN DYNAMIC BLOCK: addtgl -->
+			<fieldset class="fth">
+          <div>
+              <label class="float-fix">Periode</label>
+              <input type="text" name="startdate" id="startdate" value="{VSTGL}" readonly="readonly" class="float" style="width: 36%;">
+              <span onclick="return showCalendar('startdate', 'dd-mm-y')" class="float fas fa-calendar append" style="margin-right: 10px;"></span>
+              <input type="text" name="enddate" id="enddate" value="{VETGL}" readonly="readonly" class="float" style="width: 36%;">
+              <span onclick="return showCalendar('enddate', 'dd-mm-y')" class="float fas fa-calendar append"></span>
+          </div>
+      </fieldset>
+			<!-- END DYNAMIC BLOCK: addtgl -->
+			<!-- BEGIN DYNAMIC BLOCK: addtr -->
+			 {VADDTR} 
+			<!-- END DYNAMIC BLOCK: addtr -->
+
+		</div>
+		<footer>
+			<div class="left">	
+				<input class="btn btn-default" type='button' class='buttons' value="Buat Jurnal Manual" onclick="window.location.replace('?mod=accounting&cmd=manual_journal&{SID}&__submenu=1');">
+			</div>
+		    <input class="btn btn-primary" type="submit" value=" cari ">
+	    </footer>
+	</form>
+<!-- end search_by_date -->

@@ -1,0 +1,76 @@
+<!-- start beda_tgl_sep.html -->
+<script type="text/javascript">
+function print_sep(regpid){
+		popFullScreen2('index.php?mod=webservice&cmd=print_bpjs&regpid='+regpid);
+		return false;
+	}
+</script>
+
+<h1>List Pasien BPJS beda Tanggal SEP</h1>
+
+<center>
+<form method="post" name='frm' id='frm' action='?mod=verifikasi_bpjs_new&cmd=beda_tgl_sep' style='width: 500px'>
+	<table width="100%">
+		<Tr>
+			<td class='label'>No. RM</td>
+			<td><input type='text' name='norm' id='norm' value='{VNORM_VAL}'/></td>
+		</Tr>
+		<Tr>
+			<td class='label'>No. Reg</td>
+			<td><input type='text' name='noreg' id='noreg' value='{VNOREG_VAL}'/></td>
+		</Tr>
+		<Tr>
+			<td class='label'>No. Sep</td>
+			<td><input type='text' name='nosep' id='nosep' value='{VSEP_VAL}'/></td>
+		</Tr>
+		<Tr>
+			<td class='label'>Status</td>
+			<td>{VCOMBO_STATUS}</td>
+		</Tr>
+		<Tr>
+			<td class='label'>Tipe Pasien</td>
+			<td>{VCOMBO_JENIS}</td>
+		</Tr>
+	</table>
+	<input type='submit' value='Cari' name='btn_cari' id='btn_cari'/>
+</form>
+</center>
+
+<div class='listing'>
+	<table width="100%">
+		<thead>
+			<tr>
+				<th>No</th>
+				<th>No RM</th>
+				<th>No Registrasi</th>
+				<th>No Sep</th>
+				<th>Nama Pasien</th>
+				<th>Tgl Registrasi</th>
+				<th>Tgl Sep</th>
+				<th>Jenis Pelayanan</th>
+				<th>Status</th>
+				<th>&nbsp;</th>
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<Tr style='background: {BGCOLOR}'>
+				<td>{VNO}</td>
+				<td>{VRM}</td>
+				<td>{VNOREG}</td>
+				<tD>{VNOSEP}</tD>
+				<td>{VNAMA}</td>
+				<td>{VREGDATE}</td>
+				<td>{VTGLSEP}</td>
+				<td>{VTIPEPEL}</td>
+				<td><b>{VSTATUS}</b></td>
+				<Td>
+					 <img src="images/data_medis.gif" onclick="print_sep('{VREGPID}');" title="Cetak SEP" alt="Cetak SEP" height="17px" style="cursor:pointer" />
+				</Td>
+			</Tr>
+			<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+	</table>
+	
+</div>
+<!-- end beda_tgl_sep.html -->

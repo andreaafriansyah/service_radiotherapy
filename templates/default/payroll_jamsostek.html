@@ -1,0 +1,153 @@
+<!-- start jamsostek.html --> 
+<h1>
+    Jamsostek
+    <a href="?mod=payroll_jamsostek&cmd=add_jamsostek&status=add" style="text-align: right;" class="srch"><span>Add Record</span></a>
+</h1>
+<h3>{TITLE1}</h3>
+<div class="listing">
+<table width="100%">
+<tr>
+	<th width="7%">
+		{CODE}
+	</th>
+	<th width="23%">
+		{NAME}
+	</th>
+	<th width="20%">
+		{DESC}
+	</th>
+	<th width="12%">
+		{PROSENTASE}
+	</th>
+	<th width="18%">
+		{IS_COMPONENTPPH21}
+	</th>
+	<th width="12%">
+		{TAMPILKAN}
+	</th>
+	<th width="8%">
+	</th>
+</tr>
+<!-- BEGIN DYNAMIC BLOCK: row1 -->
+<form action="?mod=payroll_jamsostek&cmd=edit_delete_jamsostek&jamsostekid={VJAMSOSTEKID}&status=edit" method="post">
+	<tr>
+		<td align="center">
+			{VCODE}
+		</td>
+		<td>
+			{VNAME}
+		</td>
+		<td>
+			{VDESC}
+		</td>
+		<td align="center">
+			{VPROSENTASE}
+		</td>
+		<td align="center">
+			 {VIS_COMPONENTPPH21}
+		</td>
+		<td align="center">
+			{VTAMPILKAN}
+		</td>
+		<td>
+			<input type="button" name="Submit" value="Edit Record" title="Edit Record {VCODE}" onclick="document.location='?mod=payroll_jamsostek&cmd=edit_delete_jamsostek&jamsostekid={VJAMSOSTEKID}&status=edit&Submit=E';">
+		</td>
+	</tr>
+</form>
+<!-- END DYNAMIC BLOCK: row1 -->
+<tfoot>
+<tr>
+	<td>
+	</td>
+	<td>
+		{VSTATUSDATA1}
+	</td>
+	<td>
+	</td>
+	<td>
+	</td>
+	<td>
+	</td>
+	<td>
+	</td>
+	<td>
+	</td>
+</tr>
+</tfoot>
+</table>
+</div>
+
+<h3>{TITLE2}</h3>
+<div class="listing">
+<table width="100%">
+<tr>
+	<th width="7%">
+		{CODE}
+	</th>
+	<th width="23%">
+		{NAME}
+	</th>
+	<th width="21%">
+		{DESC}
+	</th>
+	<th width="12%">
+		{PROSENTASE}
+	</th>
+	<th width="18%">
+		{IS_COMPONENTPPH21}
+	</th>
+	<th width="11%">
+		{TAMPILKAN}
+	</th>
+	<th width="8%">
+	</th>
+</tr>
+<!-- BEGIN DYNAMIC BLOCK: row2 -->
+<form action="?mod=payroll_jamsostek&cmd=edit_delete_jamsostek&jamsostekid={VJAMSOSTEKID}&status=edit" method="post">
+	<tr>
+		<td align="center">
+			{VCODE}
+		</td>
+		<td>
+			{VNAME}
+		</td>
+		<td>
+			{VDESC}
+		</td>
+		<td align="center">
+			{VPROSENTASE}
+		</td>
+		<td align="center">
+			 {VIS_COMPONENTPPH21}
+		</td>
+		<td align="center">
+			{VTAMPILKAN}
+		</td>
+		<td>
+			<input type="button" name="Submit" value="Edit Record" title="Edit Record {VCODE}" onclick="document.location='?mod=payroll_jamsostek&cmd=edit_delete_jamsostek&jamsostekid={VJAMSOSTEKID}&status=edit&Submit=E';">
+		</td>
+	</tr>
+</form>
+<!-- END DYNAMIC BLOCK: row2 -->
+<tfoot>
+<tr>
+	<td>
+	</td>
+	<td>
+		{VSTATUSDATA2}
+	</td>
+	<td>
+	</td>
+	<td>
+	</td>
+	<td>
+	</td>
+	<td>
+	</td>
+	<td>
+	</td>
+</tr>
+</tfoot>
+</table>
+</div>
+<!-- end jamsostek.html -->

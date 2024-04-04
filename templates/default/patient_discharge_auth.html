@@ -1,0 +1,72 @@
+<!-- start patient_discharge_auth --> 
+<script language="javascript">
+function is_entering(obj)
+{
+  if (obj.checked)
+  {
+    selectCombo(document.frmq.reg_status,'inpatient');
+  }
+  return true;
+}
+
+function checkform(frm)
+{
+  if (frm.reg_status.value == '')
+  {
+	alert('Pilih Salah Satu Alasan Keluar Pasien');
+	return false;
+  }
+  else
+  {
+	frm.submit();
+  }
+}
+
+
+function select_ubah()
+{
+  if (document.frmq.reg_status.value == 'inpatient')
+  {
+    document.frmq.is_enter.checked = true;
+  }
+  else
+  {
+    document.frmq.is_enter.checked = false;
+  }
+  return true;
+}
+
+</script>
+<div class="popwrap">
+
+    <div class="popheader clear">
+        <form action="?mod={HREF}&pid={PID}&regpid={REGPID}" method="post" enctype="multipart/form-data" name="frmq" id="frmq" onsubmit="checkform(this.frmq);return false;" class="forms clear">
+        <header>{TITLE}</header>
+        <div class="mesages warning">{ALERTMSG}</div>
+        <p>{ERRMSG}</p>
+        <div class="padding-10 form-bg">
+            
+        </div>
+        <table width="100%">
+        <tr> 
+        <td class="label" width="50%">{REASON}</td>
+
+        <td > {VREASON} </td>
+        </tr>
+        <tr> 
+        <td class="label">{Langsung Masuk Rawat Inap} ? </td>
+        <td > <input type="checkbox" name="is_enter" value="inpatient" onClick="return is_entering(this);"> 
+        {YA}
+        </td>
+        </tr>
+        </table>
+        <input type="hidden"  name="act_ref" value="{VACT_REF}"> 
+        <input type="hidden"  name="romid" value="{V_ROMID}"> 
+        <input type="hidden" name="special_id" value="{VSPECIAL_ID}">
+        <input type="submit"  name="dologin" value="{LOGIN}">&nbsp;&nbsp;
+        <input type="button"  name="doclose" value="{CLOSE}" onClick="window.close();return false;"><br>
+        </form>
+    </div>
+
+</div>
+<!-- end patient_discharge_auth -->

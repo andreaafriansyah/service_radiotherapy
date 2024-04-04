@@ -1,0 +1,573 @@
+<!-- start kelahiran_assign.html --> 
+<script type="text/javascript">
+  // validasi untuk inputan hanya berupa angka saja
+  
+  
+function cek(){
+	var mydate=new Date()
+	var year=mydate.getYear()
+	if (year < 1000)
+	year+=1900
+	var day=mydate.getDay()
+	var month=mydate.getMonth()+1
+	if (month<10)
+	month="0"+month
+	var daym=mydate.getDate()
+	if (daym<10)
+	daym="0"+daym
+	
+	var now 	= daym+"-"+month+"-"+year;
+	var now2 	= daym+"-"+month+"-"+year;
+	var tglreg	= document.getElementById('tgl_masuk').value;
+	var arrDt = now.split('-')
+	var arrDt2 = tglreg.split('-')
+	now   = arrDt[2] + "-" + arrDt[1] + "-" + arrDt[0];
+	tgl_reg   = arrDt2[2] + "-" + arrDt2[1] + "-" + arrDt2[0];
+	
+	//buat validasi jam
+	var jam	= document.getElementById('jam[0]').value;
+	var jam1	= document.getElementById('jam[1]').value;
+
+	//add icep, cek tgl dan jam registrasi ibu
+    	var tgl_mom = document.getElementById('tgl_reg_mom').value;
+	var jam_mom = document.getElementById('jam_reg_mom').value;
+	var arrJMom = jam_mom.split(':');
+    	var jMom = arrJMom[0];
+    	var mMom = arrJMom[1];
+	mMom = 1 + parseFloat(mMom);
+
+	var d = new Date();
+	var curr_hour = d.getHours();
+	var curr_min = d.getMinutes();
+	curr_min = curr_min + "";
+	
+	if (curr_min.length == 1) {
+		curr_min = "0" + curr_min;
+	}
+	if (curr_hour.length == 1) {
+		curr_hour = "0" + curr_hour;
+	}
+	curr_now  = curr_hour+':'+curr_min +':'+'00';
+	jamreg	  = jam+':'+jam1+':'+'00';
+	
+	
+	/*
+	if(tgl_reg > now){
+			alert('Tanggal registrasi tidak boleh lebih dari tanggal sekarang');
+			document.getElementById('tgl_masuk').value = now2;
+	}else if(tgl_reg = now){
+		if(jamreg > curr_now){
+			alert('Jam dan Menit tidak boleh melebihi jam menit sekarang');
+			document.getElementById('jam[0]').value = curr_hour;
+			document.getElementById('jam[1]').value = curr_min;
+		}
+
+	}*/
+	
+	//add icep, validasi tgl reg bayi tidak boleh kurang dari tgl reg ibu
+    //alert('tgl_mom='+tgl_mom+' jam_mom='+jam_mom+' tgl_reg='+tgl_reg+' jamreg='+jamreg+' now='+now+' curr_now='+curr_now);
+	//new by icep
+    	if(tgl_reg > now){
+        	alert('Tanggal registrasi tidak boleh lebih dari tanggal sekarang');
+        	document.getElementById('tgl_masuk').value = now2;
+        	return false;
+	}
+    	if(tgl_reg == now && jamreg > curr_now){
+        	alert('Jam dan Menit tidak boleh melebihi jam menit sekarang');
+        	document.getElementById('jam[0]').value = curr_hour;
+        	document.getElementById('jam[1]').value = curr_min;
+        	return false;
+	}
+    	if(tgl_reg < tgl_mom){
+		alert('Tanggal registrasi tidak boleh kurang dari tanggal registrasi ibu');
+		document.getElementById('tgl_masuk').value = now2;
+        	return false;
+	}
+    	if(tgl_reg == tgl_mom && jamreg < jam_mom){
+		alert('Jam dan Menit tidak boleh kurang dari jam menit registrasi ibu');
+		document.getElementById('jam[0]').value = jMom;
+		document.getElementById('jam[1]').value = mMom;
+        	return false;
+	}
+    	//end icep	
+
+
+
+
+
+}  
+	
+	
+	
+	
+  function checkInput(obj){
+      var pola = "^[0-9,.]+$";
+      rx = new RegExp(pola);
+      if (!obj.value.match(rx))
+        {
+            if (obj.lastMatched)
+            {
+                //obj.value = obj.lastMatched;
+                  obj.value = "";
+            }
+            else
+            {
+                obj.value = "";
+            }
+        }
+        else
+        {
+            obj.lastMatched = obj.value;
+        }
+  }
+</script>
+<script src="images/calendar2.js" type=text/javascript></script>
+<script src="images/calendar2-en.js" type=text/javascript></script>
+<script src="images/calendar2-start.js" type=text/javascript></script>
+
+<script language="JavaScript">
+
+function addOption(theSel, numOpt)
+{
+	for(i=0; i<numOpt; i++)
+	{  
+		theSel.options[i] = new Option(i+1,i+1);
+	}
+}
+
+function chkform_addform(frm)
+{	
+    //add icep
+    // mendapatkan tanggal sekarang
+    /*
+    var date    = new Date();
+    var d       = date.getDate();
+    var day     = (d < 10)? '0' + d : d;
+    var m       = date.getMonth() + 1;
+    var month   = (m < 10) ? '0' + m : m;
+    var yy      = date.getYear();
+    var year    = (yy < 1000) ? yy + 1900 : yy;
+    var h       = date.getHours();
+    var hours   = (h < 10)? '0' + h : h;
+    var i       = date.getMinutes();
+    var minutes   = (i < 10)? '0' + i : i;
+    */
+    //waktu ngambil ke waktu server, karena kalau yg atas itu waktunya ngambil ke waktu komputer yg digunakan (client)
+    var date    = '{TGL_NOW}'; 
+    var data    = date.split("-");
+    var day     = data[0];
+    var month   = data[1];
+    var year    = data[2];
+    var h       = {JAM_NOW};
+    var hours   = (h < 10)? '0' + h : h;
+    var i       = {MENIT_NOW};
+    var minutes = (i < 10)? '0' + i : i;
+    
+
+    //alert(date);
+    //alert('date:'+date+' tgl:'+day+'-'+month+'-'+year+' jam:'+hours+' menit:'+minutes);return false;
+    
+    //var tgl_masuk = frm.tgl_masuk.value;
+    var tgl_masuk = $("#tgl_masuk").val();
+    var datasplit = tgl_masuk.split("-");
+    var d2 = datasplit[0];
+    var m2 = datasplit[1];
+    var y2 = datasplit[2];
+    //var h2 = MWJ_findObj('jam[0]').value;
+    //var i2 = MWJ_findObj('jam[1]').value;
+    var h2 =  $("#jam[0]").val();
+    var i2 =  $("#jam[1]").val();
+    
+    if(y2 > year){
+        alert('Tahun registrasi tidak boleh lebih besar dari tahun sekarang !');
+        return false;
+    }
+    if(y2 == year && m2 > month){
+        alert('Bulan registrasi tidak boleh lebih besar dari bulan sekarang !');
+        return false;
+    }
+    if(y2 == year && m2 == month && d2 > day){
+        alert('Tanggal registrasi tidak boleh lebih besar dari tanggal sekarang !');
+        return false;
+    }
+    if(y2 <= year){
+        if(y2 == year && m2 <= month){
+            if(y2 == year && m2 == month && d2 <= day){
+                if(h2 > hours){
+                    alert('Waktu registrasi tidak boleh lebih besar dari waktu sekarang !');
+                    return false;
+                }
+                if(h2 == hours && i2 > minutes){
+                    alert('Waktu registrasi tidak boleh lebih besar dari Waktu sekarang !');
+                    return false;
+                }
+            }
+        }
+    }
+    //end icep
+    /*
+	if(frm.sex[0].checked == false && frm.sex[1].checked == false){
+			alert('{jenis kelamin belum dipilih} !');
+			return false;
+	}
+	
+	if ((!checkBlank(frm.tgl_masuk))||(!checkBlank(frm.panjang))||(!checkBlank(frm.berat))||(!checkBlank(frm.kel_fisik))) return false;
+	if(frm.room_nr.value=="")
+	{ 
+		window.alert("{Harap memilih kamar rawat}");
+		return false;
+	}
+    
+    if(frm.bayi_ke.value=="")
+	{ 
+		window.alert("Bayi ke # harap diisi untuk kepentingan no label !");
+        frm.bayi_ke.focus();
+		return false;
+	}
+    */
+
+
+    //B:cv 11-11-14 cek dokter penolong tidak noleh kosong
+    if($('#doctor_id_p').val()=='' || $('#doctor_id_p').val()=='-431'){
+        alert('Dokter penolong harap di isi'); 
+        $("#doctor_id_p").css("background-color","wheat");
+        $("#doctor_id_p").focus();
+        return false;   
+    }else{
+        $("#doctor_id_p").css("background-color","");
+    }
+    //E:cv
+    
+    //cek jenis kelamin
+    if(document.getElementById('sex1').checked == false && document.getElementById('sex2').checked == false){
+        alert('{jenis kelamin belum dipilih} !');
+	    return false;
+    }
+    
+    if($('#tgl_masuk').val()==''){
+        alert('Tanggal registrasi harap di isi'); 
+        $("#tgl_masuk").css("background-color","wheat");
+        $("#tgl_masuk").focus();
+        return false;   
+    }else{
+        $("#tgl_masuk").css("background-color","");
+    }
+    
+    if($('#room_nr').val()==''){
+        alert('Kamar harap di isi'); 
+        $("#room_nr").css("background-color","wheat");
+        $("#room_nr").focus();
+        return false;   
+    }else{
+        $("#room_nr").css("background-color","");
+    }
+    
+    if($('#panjang').val()==''){
+        alert('Panjang bayi harap di isi'); 
+        $("#panjang").css("background-color","wheat");
+        $("#panjang").focus();
+        return false;   
+    }else{
+        $("#panjang").css("background-color","");
+    }
+    
+    if($('#berat').val()==''){
+        alert('Berat bayi harap di isi'); 
+        $("#berat").css("background-color","wheat");
+        $("#berat").focus();
+        return false;   
+    }else{
+        $("#berat").css("background-color","");
+    }
+    
+    if($('#kel_fisik').val()==''){
+        alert('Keterangan kelainan fisik harap di isi'); 
+        $("#kel_fisik").css("background-color","wheat");
+        $("#kel_fisik").focus();
+        return false;   
+    }else{
+        $("#kel_fisik").css("background-color","");
+    }
+    
+    
+    //kelahiran normal
+    if(document.getElementById('spontan_labor1').checked == false && document.getElementById('spontan_labor2').checked == false){
+        window.alert("Harap memilih kelahiran normal !");
+		return false;
+    }
+    
+    //B:cv,cek bayi tunggal tidak boleh di inputkan lagi
+    
+    $.post('?mod=kelahiran&cmd=json_cek_kelahiran', {pid:$('#pid').val(),regpid:$('#regpid').val()}, 
+		function(data) {
+            if(data[0].err==1) {
+                alert(data[0].message);
+                $("#addform").submit();
+    		} else {
+    		    if(data[0].sm_labor=='tunggal'){
+                    alert('Kelahiran bayi '+data[0].sm_labor+' sudah di inputkan dengan nama '+data[0].nama_bayi+', silahkan cek kembali list kelahiran bayinya !');
+                    return false;
+                }else{
+                    if(data[0].input_ke > data[0].jml_kembar){
+                        alert('Kelahiran bayi '+data[0].sm_labor+' '+data[0].jml_kembar+' sudah di inputkan sebanyak '+data[0].jml_input+' data, silahkan cek kembali list kelahiran bayinya !');
+                        return false;
+                    }else{
+                        if(confirm('Anda yakin akan menambahkan data inputan kelahiran bayi '+data[0].sm_labor+' '+data[0].jml_kembar+' , data ke-'+data[0].input_ke)){
+                            //document.getElementById('addform').submit();
+                            $("#addform").submit();
+                        }else{
+                            return false;
+                        }
+                    }
+                }
+            }
+		},'json'
+        );
+    //E:cv
+    
+	//return true;
+}
+
+
+function disable1()
+{
+	//document.addform.bed_nr.disabled=true;
+	//document.addform.room_nr.disabled=true;
+}
+
+window.onload = function()
+{
+	disable1();
+	/*addOption(document.getElementById('jam[0]'), 24);
+	addOption(document.getElementById('jam[1]'), 60);
+	addOption(document.getElementById('jam[2]'), 60);*/
+	
+}
+
+function changeStatusKeadaan(val)
+{
+	if(val == 'f') {
+		MWJ_findObj('span_reason').style.display = '';		
+	} else {
+		MWJ_findObj('span_reason').style.display = 'none';
+		MWJ_findObj('reason_die').value = '';
+	}
+}
+
+function show_jml_kembar(id){
+    //alert(id);
+    if(id==2){
+        document.getElementById('jml_kembar').style.display='';    
+    }else{
+        document.getElementById('jml_kembar').style.display='none';
+    }
+    
+}
+</script>
+<style>
+.text_disable {
+	background-color: #FFFFFF;
+	border: 1px solid #CCCCCC;
+	font-family: Verdana, Arial, Helvetica, sans-serif;
+	font-size: 10px;
+	font-weight: bold;
+	color: #000000; 
+}	
+
+</style>
+<FONT COLOR="red"><I>{MSG}</I></FONT>
+<form action="?mod=kelahiran_act&aksi={AKSI}&regpid={REGPID}&pid={PID}&oboid={OBOID}&{SID}" name="addform" id="addform" method="post" >
+<input name="tgl_reg_mom" id="tgl_reg_mom" type="hidden" value="{TGL_REG_MOM}"/>
+<input name="jam_reg_mom" id="jam_reg_mom" type="hidden" value="{JAM_REG_MOM}"/>
+<input name="hrid" id="hrid" type="hidden" value="">
+<input name="hbid" id="hbid" type="hidden" value="">
+<input name="pid" id="pid" type="hidden" value="{PID}">
+<input name="regpid" id="regpid" type="hidden" value="{REGPID}">
+    <div class="tableInfo" style="margin:0;">{TITLE}</div>
+    <table width="100%"    >
+      <tr align="left"> 
+        <td colspan="2" class="label">{NAME_BAYI}</td>
+        <td width="70%" > <input name="nm_bayi" type="text"  value="{VNAME_BAYI}" size="44" maxlength="64">        </td>
+      </tr>
+      <tr align="left"> 
+        <td colspan="2" class="label">{NM_KELUARGA}</td>
+        <td  width="70%" > <input name="nm_kel" type="text"  value="{VNM_KELUARGA}" maxlength="64">        </td>
+      </tr>
+
+      <tr align="left"> 
+        <td colspan="2" class="label">{NM_DOKTER}</td>
+        <td   width="70%"> {VDOKTER}        </td>
+      </tr>
+      <tr align="left">
+        <td class="label" colspan="2">{NM_DOKTER_PL}</td>
+        <td   width="70%"> {CBD_DRPL} </td>
+      </tr>
+      <tr align="left"> 
+        <td colspan="2" class="label">{TTL}</td>
+        <td  width="70%"> <input name="ttl" type="text"  value="{VTLAHIR}" maxlength="255">
+        , {TGLLAHIR}</td>
+      </tr>
+	        <tr align="left"> 
+        <td colspan="2" class="label">{JAM_LAHIR} * </td>
+        <td  width="70%">{VJL} : {VML} {KET_JAMLAHIR}</td>
+      </tr>
+      <tr align="left"> 
+        <td colspan="2" class="label">{JNS_KELAMIN} *</td>
+        <td   width="70%"><input type="radio" name="sex" id="sex1" value="m" align="absmidle" {CHKM} >
+          {KEL1}<br>
+          <input type="radio" name="sex" id="sex2" value="f" align="absmiddle" {CHKF} >
+        {KEL2} </td>
+      </tr>
+      <tr align="left"> 
+        <td colspan="2" class="label">{KEADAAN}</td>
+        <td   width="70%"> 
+            <input type="radio" name="keadaan" value="t" {KEAD_T} onclick="changeStatusKeadaan('t');">
+          {KEADAAN1} 
+          <input type="radio" name="keadaan" value="f" {KEAD_F} onclick="changeStatusKeadaan('f');">
+        {KEADAAN2} 
+				&nbsp;&nbsp; <span id="span_reason" style="display:{rDieNone};"><br>
+				{TGLKELUAR}&nbsp;<select name="h2" id="h2">{HOURS2}</select>:<select name="mnt2" id="mnt2">{MINUTE2}</select>, {Deskripsi} Meninggal : &nbsp;
+				<input name="reason_die" type="text" id="reason_die" value="{REASON_DIE}" maxlength="32" style="width:100%;" /></span>				</td>
+      </tr>
+      <tr > 
+        <td colspan="3" align="left" class="group"><strong>{KELAS}</strong></td>
+      </tr>
+			<tr align="left">
+			  <td colspan="2" class="label">{TGL} / {JAM} {REGISTRASI} * </td>
+			  <td colspan="2"  >
+					<input type="text" value="{TGLREG}" class="text_disable" name="tgl_masuk" id="tgl_masuk" style="width:75px;" readonly onChange="cek();" />
+					<img src="images/date_picker.gif" width="16" onClick="if (''=='') return showCalendar('tgl_masuk', 'dd-mm-y')" />&nbsp;
+          Jam : {VHH} : {VII}
+					<!--<select name="jam[0]" id="jam[0]" class="text_disable" ></select> :
+					<select name="jam[1]" id="jam[1]" class="text_disable" ></select> :
+					<select name="jam[2]" id="jam[2]" class="text_disable" ></select>-->
+					<!--<input type="text" name="jam[0]" maxlength="2" size="2" class="text_disable" style="text-align:center" /> :
+					<input type="text" name="jam[1]" maxlength="2" size="2" class="text_disable" style="text-align:center" /> :
+					<input type="text" name="jam[2]" maxlength="2" size="2" class="text_disable" style="text-align:center" />-->			  </td>
+		  </tr>
+			<tr align="left"> 
+        <td colspan="2" class="label">{KAMAR_RUANG} *</td>
+        <td colspan="2"  > <input name="room_nr" readonly="" value="{VROOMNR}" id="room_nr" type="text" class="text_disable" size="30">&nbsp;&nbsp;<img src="images/icon/ward.gif" width="16" align="absmiddle"> <a href="" onClick="NewWindow('?mod=viewroombayi&{SID}','kamar','800','400','yes');return false;">{LIHAT_KETERSEDIAAN_KAMAR_RAWAT}</a></td> 
+        </tr>
+			<tr align="left" style="display:none"> 
+        <td colspan="2" class="label">Description</td>
+        <td colspan="2"  > <input name="description" id="description" type="text" class="text_disable" size="30" value="{VDESC}"></td> 
+        </tr>
+
+			<tr align="left"> 
+        <td colspan="2" class="label">{NO_TEMPAT_TIDUR}</td>
+        <td colspan="2"  > <input name="bed_nr" readonly="" id="bed_nr" type="text" class="text_disable" size="30" value="{VBEDNR}"></td> 
+        </tr>
+      <tr> 
+        <td colspan="3" align="left" class="group"  >{BAYI_DETAIL}</td>
+      </tr>
+      <tr align="left"> 
+        <td colspan="2" class="label">{GOL_DARAH}</td>
+        <td   width="70%"> <input name="gol_darah" type="text"  value="{VGOL_DARAH}" size="3" maxlength="3">        </td>
+      </tr>
+      <tr align="left"> 
+        <td colspan="2" class="label">{PANJANG} *</td>
+        <td   width="70%"> <input name="panjang" id="panjang" type="text"  value="{VPANJANG}" size="5" maxlength="5" onKeyUp="return checkInput(this);"> cm        </td>
+      </tr>
+      <tr align="left"> 
+        <td colspan="2" class="label">{BERAT} *</td>
+        <td   width="70%"> <input name="berat" id="berat" type="text"  value="{VBERAT}" size="5" maxlength="5" onKeyUp="return checkInput(this);"> gram        </td>
+      </tr>
+      <tr align="left"> 
+        <td colspan="2" class="label">{NO_P}</td>
+        <td   width="70%"> <input name="no_p" type="text"  id="addr_zip" value="{VNO_P}" maxlength="63" readonly="readonly" /> <i>Bayi Ke #</i> <input type="text" name="bayi_ke" id="bayi_ke" value="{vbayi_ke}" size="2" /></td>
+      </tr>
+      <tr align="left"> 
+        <td colspan="2" class="label">{LKPL}</td>
+        <td   width="70%"> 
+        <input name="lkpl" type="text"  value="{VLKPL}" size="5" maxlength="5" onKeyUp="return checkInput(this);"> cm        </td>
+      </tr>
+      <tr align="left">
+        <td colspan="2" class="label">Lingkar Dada </td>
+        <td  ><input name="ldada" type="text"  id="ldada" value="{VDADA}" size="5" maxlength="5" onKeyUp="return checkInput(this);">
+cm </td>
+      </tr>
+      <tr align="left"> 
+        <td colspan="2" class="label">{KEL_FISIK} *</td>
+        <td   width="70%"> 
+        <textarea name="kel_fisik" id="kel_fisik" cols="40" rows="4" >{VKEL_FISIK}</textarea>        </td>
+      </tr>
+	  <tr align="left">
+	    <td colspan="2" class="label">{APGAR_SKOR} 1 Minutes </td>
+	    <td  ><textarea name="apgar_skor" cols="40" rows="2" >{VAPGAR_SKOR}</textarea></td>
+      </tr>
+	  <tr align="left"> 
+        <td colspan="2" class="label">{APGAR_SKOR} 5 Minutes </td>
+      <td   width="70%"><textarea name="apgar_skor_5" cols="40" rows="2"  id="apgar_skor_5">{VAPGAR_SKOR_5}</textarea></td>
+      </tr>
+    <tr align="left"> 
+        <td colspan="2" class="label">Kelahiran tunggal/ kembar</td>
+        <td   width="70%">
+        <label><input type="radio" name="tunggal_kembar" value="tunggal" id="kel_tunggal" onclick="show_jml_kembar(1);" {CHK1}> Tunggal</label> &nbsp;&nbsp;
+        <label><input type="radio" name="tunggal_kembar" value="kembar" id="kel_kembar" onclick="show_jml_kembar(2);" {CHK2}> Kembar</label> &nbsp;&nbsp;
+        {CB_KEMBAR}
+        </td>
+    </tr>
+    <tr align="left"> 
+        <td colspan="2" class="label">Kelahiran tunggal/ kembar ke</td>
+        <td   width="70%"> <input name="kelahiran_ke" type="text"  id="kelahiran_ke" value="{VKELAHIRAN_KE}" maxlength="64" onKeyUp="return checkInput(this);"></td>
+    </tr>
+    <tr align="left"> 
+        <td colspan="2" class="label">Kelahiran Normal</td>
+        <td   width="70%"> <!--input name="kelahiran_normal" type="text"  id="kelahiran_normal" value="{VKELAHIRAN_NORMAL}" -->
+        <label><input type="radio" name="kelahiran_normal" value="spontan" id="spontan_labor1"  {SPONTN1}> Ya</label> &nbsp;&nbsp;
+        <label><input type="radio" name="kelahiran_normal" value="-" id="spontan_labor2" {SPONTN2}> Tidak</label>
+        </td>
+    </tr>
+    <tr align="left"> 
+        <td colspan="2" class="label">Kelahiran Dengan Tindakan</td>
+        <td   width="70%"> <input name="kelahiran_tdk" type="text"  id="kelahiran_tdk" value="{VKELAHIRAN_TDK}" ></td>
+    </tr>
+	  <tr> 
+        <td colspan="3" align="left" class="group" >Pregnant History</td>
+      </tr>
+	  <tr align="left"> 
+        <td colspan="2" class="label">Gestasi</td>
+        <td   width="70%"> <input name="gestasi" type="text"  id="addr_zip" value="{VGESTASI}" maxlength="64" onKeyUp="return checkInput(this);"> 
+      week         </td>
+      </tr>
+	   <tr align="left"> 
+        <td colspan="2" class="label">Pregnant G / P / A </td>
+        <td   width="70%"> <input name="pregnant_g" type="text"  id="addr_zip" value="{VPREG_G}" maxlength="64"> 
+        / 
+          <input name="pregnant_p" type="text"  id="preg_g" value="{VPREG_P}" maxlength="64"> 
+          / 
+       <input name="pregnant_a" type="text"  id="preg_g2" value="{VPREG_A}" maxlength="64"></td>
+      </tr>
+	   <tr align="left"> 
+        <td colspan="2" class="label">Pregnant Complication</td>
+       <td   width="70%"> <input name="pregnant_complication" type="text"  id="addr_zip" value="{preg_complication}" maxlength="64">        </td>
+      </tr>
+	   <tr align="left"> 
+        <td colspan="2" class="label">Precentace</td>
+       <td   width="70%"> <input name="precentace" type="text"  id="addr_zip" value="{vprecentace}" maxlength="64">        </td>
+      </tr>
+	   <tr align="left"> 
+        <td colspan="2" class="label">Partus</td>
+       <td   width="70%"> <input name="partus" type="text"  id="addr_zip" value="{VPARTUS}" maxlength="64">        </td>
+      </tr>
+	  <tr align="left"> 
+        <td colspan="2" class="label">Partus Complication</td>
+      <td   width="70%"> <input name="partus_complication" type="text"  id="addr_zip" value="{VPRATUS_COMPLICATION}" maxlength="64">        </td>
+      </tr>
+	  <tr align="left"> 
+        <td colspan="2" class="label">Placenta (weight/measure/anomaly) </td>
+      <td   width="70%"> <input name="placenta_weight" type="text"  id="addr_zip" value="{VPLACENTAWEIGHT}" maxlength="64">
+        / 
+          <input name="placenta_measure" type="text"  id="placenta" value="{VPLACENTAMEASURE}" maxlength="64"> 
+        / 
+        <input name="placenta_anomaly" type="text"  id="placenta2" value="{VPLACENTAANOMALY}" maxlength="64" /></td>
+	  </tr>
+    </table>
+
+			<input name="kirim" type="button" id="kirim"  value="{SUBMIT}" onclick="chkform_addform(this);" />
+      <input name="batal" type="button" id="batal" value="{CANCEL}"  onClick="window.location.replace('?mod=patient_kelahiran&regpid={REGPID}&pid={PID}&{SID}');">
+
+</form>
+
+<!-- end kelahiran_assign.html -->

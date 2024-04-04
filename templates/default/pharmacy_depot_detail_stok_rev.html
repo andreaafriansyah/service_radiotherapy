@@ -1,0 +1,45 @@
+<!-- START: pharmacy_depot_detail_stok_rev -->
+
+<div class="popwrap">
+    <div class="popcontent">
+        <div class="header">{DETAIL_STOK_OBAT} {VNMBRG}</div>
+
+        <table width="100%" class="typ2">
+            <thead>
+                <tr>
+                    <th width="5%">No</th>
+                    <th>{{Nama Ruangan}}</th>
+                    <th>{Stok}</th>
+                    <th>{Expired}</th>
+                    <th>{Sisa Stok}</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- BEGIN DYNAMIC BLOCK: row -->
+                <tr>
+                    <td align="center">{VNO}</td>
+                    <td>{VRUANGAN}</td>
+                    <td align="center">{VSTOK}</td>
+                    <td align="center">{VEXPIRED}</td>
+                    <td align="center">{VSISA}</td>
+                </tr>
+                <!-- END DYNAMIC BLOCK: row -->
+                <tr>
+                    <td align="right" colspan="2"><b>{Total} :</b></td>
+                    <td align="center">{VSUM_STOK}</td>
+                    <td align="center">{VSUM_EXP}</td>
+                    <td align="center">{VSUM_SISA}</td>
+                </tr>
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td colspan="5" class="paging">{PREVNEXT}</td>
+                </tr>
+            </tfoot>
+        </table>
+
+        <input class="btn btn-default" type="button" name="close" value="{Tutup}" onclick="window.close();" />
+    </div>
+</div>
+
+<!-- END: pharmacy_depot_detail_stok_rev -->

@@ -1,0 +1,495 @@
+<!-- start select_mst_barang_po_rev -->
+<!-- sfii -->
+
+<script src="assets/autocomplete_cp/js/jquery-1.8.0.js"></script>
+<script src="assets/scripts/jquery.json-2.2.min.js"></script>
+<link rel="stylesheet" href="templates/v5/js/plugin/select2/css/select2.min.css">
+<script src="templates/v5/js/plugin/select2/js/select2.min.js"></script>
+<script type="text/javascript">
+
+
+    
+</script>
+<style>
+    .select2-container{
+        width: 500px !important;
+    }
+    form fieldset div span{
+        padding: 0px 0 !important;
+    }
+    form fieldset div span{
+        margin:0px 0 !important;
+    }
+    .select2-container--default .select2-selection--single{
+        padding-left: 5px !important;
+    }
+    .select2-results{
+        font-size: 80%;
+    }
+</style>
+<!-- sfii end -->
+
+
+
+
+
+
+
+
+
+
+<script language="javascript" type="text/javascript">
+
+$(document).ready(function() {
+
+   $('#keyw').focus(); 
+   
+   //sfii
+   $('#newk_id').select2();
+});
+
+Number.prototype.formatMoney = function(c, d, t){
+	var n = this, c = isNaN(c = Math.abs(c)) ? 2 : c, d = d == undefined ? "," : d, t = t == undefined ? "." : t, s = n < 0 ? "-" : "", i = parseInt(n = Math.abs(+n || 0).toFixed(c)) + "", j = (j = i.length) > 3 ? j % 3 : 0;
+	return s + (j ? i.substr(0, j) + t : "") + i.substr(j).replace(/(\d{3})(?=\d)/g, "$1" + t) + (c ? d + Math.abs(n - i).toFixed(c).slice(2) : "");
+};
+
+function cek_angka(e){
+    var ank=e.charCode? e.charCode : e.keyCode;
+    
+    if ((ank!=8) && (ank!=46) && (!(ank>=37)||!(ank<=40))){        
+        if (ank<48||ank>57){ 
+            return false;
+        }
+    }
+}
+
+function checkAll() {
+    
+    if(document.getElementById('asal_barang').value=='tanpa_pr') { 
+        var kode_brg = document.getElementsByName('kode_brg_nonpr[]');
+        var all      = document.getElementById('all2').checked;
+        var cekList  = document.getElementsByName('cek_nonpr[]');
+        var jumOrder = document.getElementsByName('jum_order_nonpr[]');
+        var jum_sisa = jumOrder;
+    }
+    else {
+        var kode_brg = document.getElementsByName('kode_brg[]');
+        var all      = document.getElementById('all1').checked;
+        var cekList  = document.getElementsByName('cek[]');
+        var jumOrder = document.getElementsByName('jum_order[]');
+        var jum_sisa = document.getElementsByName('jum_sisa[]');
+        var pr_type = document.getElementsByName('pr_type[]');
+    }
+
+        
+    for(var i=0;i<kode_brg.length;i++) {
+        if(all) {
+            if (document.getElementById('asal_barang').value == 'pr' && pr_type[i].value == 'bayangan')
+            {
+                alert('Barang belum ada di master data');
+
+                jumOrder[i].disabled = true;
+                jumOrder[i].value = '';
+                cekList[i].checked = false;
+            }
+            else
+            {
+                jumOrder[i].disabled = false;
+                jumOrder[i].value = jum_sisa[i].value;
+                cekList[i].checked = true;
+            }
+        }
+        else {
+            jumOrder[i].disabled = true;
+            jumOrder[i].value = '';
+            cekList[i].checked = false;
+        }
+            
+    }
+
+}
+
+function cekInput(cek,id, type = '') {
+    if (type == 'bayangan')
+    {
+        alert('Barang belum ada di master data');
+        $(cek).attr('checked', false);
+
+        return false;
+    }
+    
+    if(document.getElementById('asal_barang').value=='pr') {
+        var jum_order = document.getElementsByName('jum_order[]');
+        var jum_sisa = document.getElementsByName('jum_sisa[]');
+    } else {
+        var jum_order = document.getElementsByName('jum_order_nonpr[]');
+        var jum_sisa = jum_order;
+    }
+        
+    if(cek.checked) {
+        jum_order[id].disabled = false;
+        jum_order[id].value = jum_sisa[id].value;
+        jum_order[id].focus();
+    } else {
+        jum_order[id].disabled = true;
+        jum_order[id].value = '';
+    }
+}
+
+function cekJumlah(jum, id) {
+    
+    var jumOrder = parseInt(jum.value);
+    var jumSisa  = parseInt(document.getElementsByName('jum_sisa[]')[id].value);
+    
+    if(jumOrder>jumSisa){
+        alert('Jumlah item yang diorder tidak boleh lebih dari jumlah approval & jumlah belum diorder !!!');
+        jum.value='';
+        jum.focus();
+        return false;
+    }
+}
+
+function prosesInput() {
+   
+    if(document.getElementById('asal_barang').value=='pr') { 
+        var jum_order   = document.getElementsByName('jum_order[]');
+        var cek         = document.getElementsByName('cek[]');
+        var apidd       = document.getElementsByName('apidd[]');
+        var nomorpr_d   = document.getElementsByName('nomorpr_d[]');
+        var konsinyasi  = document.getElementsByName('konsinyasi[]');
+        var nama_brg    = document.getElementsByName('nama_brg[]');
+        var kode_brg    = document.getElementsByName('kode_brg[]');
+				var konversi    = document.getElementsByName('konversi[]');
+        var kode_satuan = document.getElementsByName('kode_satuan[]');
+        var jum_sisa    = document.getElementsByName('jum_sisa[]');
+        var harga       = document.getElementsByName('harga[]');
+        var harga_curr  = document.getElementsByName('harga_curr[]');
+        var disc        = document.getElementsByName('disc[]');
+        var diskon_curr = document.getElementsByName('diskon_curr[]');
+        var diskon_rp   = document.getElementsByName('diskon_rp[]');
+        var kode_supp2   = document.getElementsByName('kode_supp2[]');
+		//var tipe_barang2 = document.getElementsByName('tipe_barang2[]');
+        var nonform = document.getElementsByName('nonform[]');
+        var is_askes = document.getElementsByName('is_askes[]');
+        var is_fixed_asset = document.getElementsByName('is_fixed_asset[]');
+    } else {
+        var jum_order   = document.getElementsByName('jum_order_nonpr[]');
+        var cek         = document.getElementsByName('cek_nonpr[]');
+        var konsinyasi  = document.getElementsByName('konsinyasi_nonpr[]');
+        var kode_brg    = document.getElementsByName('kode_brg_nonpr[]');
+        var nama_brg    = document.getElementsByName('nama_brg_nonpr[]');
+        var kode_satuan = document.getElementsByName('kode_satuan_nonpr[]');
+        var harga       = document.getElementsByName('harga_nonpr[]');
+        var harga_curr  = document.getElementsByName('harga_curr_nonpr[]');
+		var disc        = document.getElementsByName('disc_nonpr[]');
+		var tipe_barang = document.getElementsByName('tipe_barang[]');
+		var kode_supp        = frm.kode_supp.value;
+        var nonform = document.getElementsByName('nonform[]');
+        var is_askes = document.getElementsByName('is_askes[]');
+        var is_fixed_asset = document.getElementsByName('is_fixed_asset[]');
+    }
+    
+    var kodeBrgList = window.opener.document.getElementsByName('kode_brg[]');
+    var isFixedAssetList = window.opener.document.getElementsByName('is_fixed_asset[]');
+    for(var i=0; i<jum_order.length;i++) {
+        if((cek[i].checked) && ((jum_order[i].value=='') || parseFloat(jum_order[i].value)==0)) {
+            alert('Jumlah item '+nama_brg[i].value+' belum diisi !');
+            jum_order[i].focus();
+            return false;
+        }
+        for(var j=0;j<kodeBrgList.length;j++) {
+            if((cek[i].checked) && (kode_brg[i].value==kodeBrgList[j].value)) {
+                alert('Item '+nama_brg[i].value+' telah berada dalam list!');
+                jum_order[i].disabled = true;
+                jum_order[i].value = '';
+                cek[i].checked=false;
+            }
+        }
+    }
+    
+    for(var i=0; i<jum_order.length;i++) {
+        if((cek[i].checked) && (jum_order[i].value!='')){
+            if(document.getElementById('asal_barang').value=='pr') {
+                
+                var subtotalRp   = (parseFloat(jum_order[i].value) * parseFloat(harga[i].value))-(parseFloat(jum_order[i].value)*parseFloat(diskon_rp[i].value));
+                var subtotalCurr = (parseFloat(jum_order[i].value) * parseFloat(harga_curr[i].value))-(parseFloat(jum_order[i].value)*parseFloat(diskon_curr[i].value));
+                var discount     = parseFloat(disc[i].value);     
+                subtotalCurr     = parseFloat(subtotalCurr.formatMoney(5,'.',''));
+                subtotalRp       = parseFloat(subtotalRp.formatMoney(2,'.',''));
+                
+                //window.opener.addItem('',apidd[i].value,nomorpr_d[i].value,konsinyasi[i].value,kode_brg[i].value,nama_brg[i].value,kode_satuan[i].value,jum_order[i].value,jum_sisa[i].value,'',harga_curr[i].value,harga_curr[i].value,harga[i].value,harga[i].value,discount,diskon_curr[i].value,diskon_curr[i].value,subtotalRp,subtotalCurr,'','',kode_supp2[i].value,'',tipe_barang2[i].value,nonform[i].value,is_askes[i].value);
+                for(var j=0;j<isFixedAssetList.length;j++) {
+                    if((cek[i].checked) && (is_fixed_asset[i].value!=isFixedAssetList[j].value)) {
+                        alert('Item Non Asset Tidak Bisa Digabung Dengan Item Asset Dalam 1 PO');
+                        jum_order[i].disabled = true;
+                        jum_order[i].value = '';
+                        cek[i].checked=false;
+                        return false;
+                    }
+                }
+
+								// NEW
+								for(var j=0;j<kodeBrgList.length;j++) {
+										if((cek[i].checked) && (kode_brg[i].value==kodeBrgList[j].value)) {
+												alert('Item '+nama_brg[i].value+' telah berada dalam list!');
+												jum_order[i].disabled = true;
+												jum_order[i].value = '';
+												cek[i].checked=false;
+                        return false;
+										}
+								}
+								// NEW
+
+                window.opener.addItem('',apidd[i].value,nomorpr_d[i].value,konsinyasi[i].value,kode_brg[i].value,nama_brg[i].value,kode_satuan[i].value,jum_order[i].value,jum_sisa[i].value,'',harga_curr[i].value,harga_curr[i].value,harga[i].value,harga[i].value,discount,diskon_curr[i].value,diskon_curr[i].value,subtotalRp,subtotalCurr,'','',kode_supp2[i].value,'','',nonform[i].value,is_askes[i].value,is_fixed_asset[i].value,konversi[i].value);
+                
+                jum_order[i].disabled = true;
+                jum_order[i].value = '';
+                cek[i].checked=false;   
+            }        
+            else {
+                var diskonnya= parseFloat(harga[i].value)*(parseFloat(disc[i].value)/100);
+				var subtotalRp   = (parseFloat(jum_order[i].value) * parseFloat(harga[i].value))-(parseFloat(jum_order[i].value) * parseFloat(diskonnya));
+	            var subtotalCurr = (parseFloat(jum_order[i].value) * parseFloat(harga_curr[i].value))-(parseFloat(jum_order[i].value)*parseFloat(diskonnya));
+				
+				var discount     = parseFloat(disc[i].value);     
+                subtotalCurr     = parseFloat(subtotalCurr.formatMoney(5,'.',''));
+                subtotalRp       = parseFloat(subtotalRp.formatMoney(2,'.',''));
+				
+				/*var discount     = parseFloat(disc[i].value);     
+                subtotalCurr     = parseFloat(subtotalCurr.formatMoney(5,'.',''));
+                subtotalRp       = parseFloat(subtotalRp.formatMoney(2,'.',''));
+				*/
+                
+                window.opener.addItem('','-1','',konsinyasi[i].value,kode_brg[i].value,nama_brg[i].value,kode_satuan[i].value,jum_order[i].value,'-','',harga_curr[i].value,harga_curr[i].value,harga[i].value,harga[i].value,discount,diskonnya,diskonnya,subtotalRp,subtotalCurr,'','',kode_supp,'',tipe_barang[i].value,nonform[i].value,is_askes[i].value,is_fixed_asset[i].value,konversi[i].value);
+                
+                jum_order[i].disabled = true;
+                jum_order[i].value = '';
+                cek[i].checked=false;
+            }
+                
+        }
+    }
+    
+    if(document.getElementById('asal_barang').value=='pr') {
+        window.close();
+    }
+}
+
+
+</script>
+<div class="general-container" style="margin: 2px;">
+
+    <form name="frm" action="?mod=farmasi_get_barang&cmd=popup_select_item_po_rev&{SID}" method="GET" id="frm" class="forms">
+        <header>Select Item</header>
+        <input type="hidden" name="curr_rate" id="curr_rate" value="{VCURR_RATE}" />
+        <input type="hidden" name="is_log" value="{IS_LOG}" />
+        <input type="hidden" name="is_inpatient" value="{VIS_INPATIENT}" />
+        <div class="padding-10 form-bg">
+            <fieldset class="sxt">
+                <div>
+                    <label>{Asal Barang}</label>
+                    <select name="asal_barang" id="asal_barang"  onchange="document.getElementById('frm').submit();">
+                        <option value="pr" {VSEL1}>PR</option>
+                        <!-- <option value="tanpa_pr" {VSEL2}>{Tanpa PR}</option> -->
+                    </select>                
+                </div>
+                <div style="display:{NONESTATUS}">
+                    <label>{No PR}</label>
+                    <input type="text" name="nopr" size="55" id="nopr" value="{VNOPR}" placeholder="{No PR}" />
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{Golongan}</label>
+                    {VCB_GOL}
+                </div>
+            </fieldset>
+            <fieldset class="thd">
+                <div>
+                    <label>Supplier</label>
+                    {VCB_SUPP}
+                </div>
+            </fieldset>
+            <fieldset class="sxt" style="display: {DISP_LOG}">
+                <div>
+                    <label>Tipe Logistik</label>
+                    {VCB_TIPE}
+                </div>
+            </fieldset>
+            <fieldset class="sxh">
+                <div>
+                    <label>{Nama Item}</label>
+                    <input type="hidden" name="mod" value="farmasi_get_barang" />
+                    <input type="hidden" name="cmd" value="popup_select_item_po_rev" />
+                    <input type="text" name="keyw" size="55" id="keyw" value="{VKEYW}" />
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <input class="btn btn-small btn-primary" name="button" type="submit" value="Search" />
+        </footer>
+    </form>
+    {VKETNON}
+    <table width="100%">
+    <tfoot>
+      <tr>
+        <td colspan="9" class="paging">
+            <div style="float: left;">{PREVNEXT}</div>
+            <div style="float: right;" {DISP_NO_ACTION}>
+                <input class="btn btn-small btn-default" type="button" value="{Tutup}" onclick="window.close();" /> &nbsp; 
+                <input class="btn btn-small btn-default" type="button" name="proses" value="Input" onclick="prosesInput();" />
+            </div>
+        </td>
+      </tr>  
+      </tfoot>
+    </table>
+
+    <table width="100%" {HIDE1} class="typ1 strp">
+      <thead align="center">
+      <tr><th width="12%">Supplier</th>
+      <th width="10%">No PR </th>
+          <th>Tgl App</th>  
+          <th>Asal Item</th> <!-- is_bayangan -->
+          <th>Nama Item</th>
+          <th>Keterangan</th>
+          <th>{{Purchase Unit}}</th>
+          <th>Jml APP</th>
+          <th>Jml telah di order</th>
+          <th>Jml belum di order</th>
+          <th {DISP_NO_ACTION}>Jml Order</th>
+		  <!--th>Tipe Barang</th-->
+          <th width="10%" {DISP_NO_ACTION}><input type="checkbox" name="all1" id="all1" onclick="checkAll();" /></th>
+      </tr>
+      </thead>
+
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+      <tr align="center" {VSTYLE}>
+    	    <input type="hidden" name="kode_supp2[]" value="{KDSUPP}" />
+            <input type="hidden" name="apidd[]" value="{VAPIDD}" />
+        <input type="hidden" name="nomorpr_d[]" value="{VNOPR}" />
+        <input type="hidden" name="konsinyasi[]" value="{VKONSINYASI}" />
+        <input type="hidden" name="kode_brg[]" value="{VKODE_BRG}" />
+        <input type="hidden" name="nama_brg[]" value="{VITEM}" />
+        <input type="hidden" name="kode_satuan[]" value="{VKODE_SAT}" />
+				<input type="hidden" name="konversi[]" value="{VKONVERS}" />
+        <input type="hidden" name="jum_sisa[]" value="{JML_BELUM_ORDER}" />
+        <input type="hidden" name="harga[]" value="{VHARGA}" />
+        <input type="hidden" name="harga_curr[]" value="{VHARGA_CURR}" />
+        <input type="hidden" name="disc[]" value="{VDISC}" />
+        <input type="hidden" name="diskon_curr[]" value="{VDISKON_CURR}" />
+        <input type="hidden" name="diskon_rp[]" value="{VDISKON_RP}" />
+        <input type="hidden" id="nonform[{VID}]" name="nonform[]" value="{VNONFORM}" />
+        <input type="hidden" id="is_askes[{VID}]" name="is_askes[]" value="{VIS_ASKES}" />
+        <input type="hidden" name="pr_type[]" id="pr_type[{VID}]" value="{VTYPE}" />
+        <input type="hidden" name="is_fixed_asset[]" id="is_fixed_asset[{VID}]" value="{VIS_FIXED_ASSET}" />
+        <td align="left">{VSUPP}</td>
+        <td align="left">{VNOPR}</td>
+        <td align="center">{VTGL}</td>
+        <td align="center">{VPRTYPE}</td> <!-- is_bayangan -->
+
+        <!-- sfii : tambah style_statusitem -->
+        <td align="left" {style_statusitem} >{VITEM} {ASSET_TEXT}</td>
+        <td align="left">{VKETERANGAN}</td>
+        <td align="left">{VKODE_SAT}</td>
+        <td align="right">{VJML_APP}</td>
+        <td align="right">{VJML_TELAH_ORDER}</td>
+        <td align="right">{JML_BELUM_ORDER}</td>
+        <td {DISP_NO_ACTION}><input type="text" name="jum_order[]" id="jum_order[]" size="8" style="text-align: right;" disabled="disabled" onkeypress="return cek_angka(event);" onkeyup="cekJumlah(this,{VID})"/></td>
+		<!--td>{VCMB_KET_BARANG2}</td-->
+        <td align="center" {DISP_NO_ACTION}><input type="checkbox" class="buttons" name="cek[]" id="cek[]" onchange="cekInput(this,'{VID}','{VTYPE}');" /></td>
+      </tr>
+    <!-- END DYNAMIC BLOCK: row --> 
+      <tfoot>
+      <tr>
+        <td colspan="11" class="paging">
+            <div style="float: left;">{PREVNEXT}</div>
+            <div style="float: right;" {DISP_NO_ACTION}>
+                <input class="btn btn-small btn-default" type="button" value="{Tutup}" onclick="window.close();" /> &nbsp; 
+                <input class="btn btn-small btn-default" type="button" name="proses" value="Input" onclick="prosesInput();" />
+            </div>
+        </td>
+      </tr>  
+      </tfoot>
+    </table>
+
+    <!-- List Tanpa PR -->
+    <table width="100%" {HIDE2} class="typ1 strp">
+      <thead align="center">
+      <tr><th width="6%">No</th>
+      		<th>Kode Item</th> 
+          <th>Nama Item</th>
+          <th>Satuan</th>
+          <th>Jml Order</th>
+		  <th>Tipe Barang</th>
+          <th width="7%"><input type="checkbox" name="all2" id="all2" onclick="checkAll();" /></th>
+      </tr>
+      </thead>
+      <tbody>
+    <!-- BEGIN DYNAMIC BLOCK: listTanpaPR -->
+      <tr align="center">
+        <td align="left">{VNO}</td>
+        <td align="left">{VKODE_BRG}</td>
+        <td align="left">{VITEM}</td>
+        <td align="left">
+            <input type="hidden" name="konsinyasi_nonpr[]" value="{VKONSINYASI}" />
+            <input type="hidden" name="kode_brg_nonpr[]" value="{VKODE_BRG}" />
+            <input type="hidden" name="kode_brg_non" id="kode_brg_non" value="{VKODE_BRG}" />
+            <input type="hidden" name="nama_brg_nonpr[]" value="{VITEM}" />
+            <input type="hidden" name="harga_nonpr[]" id="harga_nonpr[{VID}]" value="{VHARGA}" />
+            <input type="hidden" name="harga_curr_nonpr[]" id="harga_curr_nonpr[{VID}]" value="{VHARGA_CURR}" />
+            <input type="hidden" name="kode_satuan_nonpr[]" id="kode_satuan_nonpr[{VID}]" value="{VKODE_SATUAN}" />
+            <input type="hidden" name="disc_nonpr[]" id="disc_nonpr[]" value="{VDISCNPR}" />
+            <input type="hidden" name="vid" id="vid" value="{VID}" />
+            <input type="hidden" id="nonform[{VID}]" name="nonform[]" value="{VNONFORM}" />
+               <input type="hidden" id="is_askes[{VID}]" name="is_askes[]" value="{VIS_ASKES}" />
+            {VSAT}
+        </td>
+        <td><input type="text" name="jum_order_nonpr[]" id="jum_order_nonpr[]" size="6" style="text-align: right;" disabled="disabled" onkeypress="return cek_angka(event);" /></td>
+        <td>{VCMB_KET_BARANG}</td>
+		<td align="center"><input type="checkbox" class="buttons" name="cek_nonpr[]" id="cek_nonpr[]" onchange="cekInput(this,'{VID}');" /></td>
+      </tr>
+    <!-- END DYNAMIC BLOCK: listTanpaPR -->
+      </tbody>
+      <tfoot>
+      <tr>
+        <td colspan="11" class="paging">
+            <div style="float: left;">{PREVNEXT}</div>
+            <div style="float: right;">
+                <input class="btn btn-small btn-default" type="button" value="{Tutup}" onclick="window.close();" /> &nbsp; 
+                <input class="btn btn-small btn-default" type="button" name="proses" value="Input" onclick="prosesInput();" />
+            </div>
+        </td>
+      </tr>  
+      </tfoot>
+    </table>
+
+</div>
+<script type="text/javascript">
+
+$(document).ready(function() {
+    $("select#kode_satuan_non").change(function() {
+        var vid         = $(this).siblings("#vid").val();
+        var kode_brg    = $(this).siblings("#kode_brg_non").val();
+        var kode_satuan = $(this).val();
+        var curr_rate   = $('#curr_rate').val();
+        
+        document.getElementById('kode_satuan_nonpr['+vid+']').value = kode_satuan;
+        
+        $.post('?mod=farmasi_purchasing&cmd=get_harga',{kode_brg:kode_brg,kode_satuan:kode_satuan, curr_rate:curr_rate},
+                function(data) {
+                    var hasil = $.evalJSON(data);
+                    
+                    if(hasil[0].status=='1'){
+                        document.getElementById('harga_nonpr['+vid+']').value = hasil[1].harga_beli; 
+                        document.getElementById('harga_curr_nonpr['+vid+']').value = hasil[2].harga_beli_curr; 
+                        
+                    } else {
+                        alert('error');
+                    }
+                }
+        );
+    });
+});
+</script>
+<!-- end select_mst_barang_po -->
+

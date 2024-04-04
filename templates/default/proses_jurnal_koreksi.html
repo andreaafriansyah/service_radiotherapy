@@ -1,0 +1,189 @@
+<style type="text/css">
+.numeric{text-align: right;}
+</style>
+
+<div class="general-container">
+<form name="myform" id="myform" method="post" action="?mod=accounting&cmd=save_jurnal_koreksi" autocomplete="off" class="forms">
+	<header>Jurnal Koreksi</header>
+	<input type="hidden" name="gltid" id="gltid" value="{gltid}">
+
+	<div class="padding-10 form-bg">
+	    <fieldset class="thd">
+	      <div> 
+	          <label>{{Periode}}</label>
+	          {cb_tahun}
+	      </div>
+	    </fieldset>
+
+	    <fieldset class="thd">
+	      <div> 
+	          <label>{{Bulan Ke}}</label>
+				<select name="gttid" id="gttid">
+					<option value=""></option>
+					<option value="-13">Bulan Ke-13</option>
+					<option value="-14">Bulan Ke-14</option>
+					<option value="-15">Bulan Ke-15</option>
+				</select>
+	      </div>
+	    </fieldset>
+
+	    <fieldset class="thd">
+	      <div> 
+	          <label>{{Keterangan}}</label>
+	         <input type="text" name="keterangan" id="keterangan" value="" >
+	      </div>
+	    </fieldset>
+	</div>
+
+	<table style="width: 100%" class="typ1 strp noborder">
+		<thead>
+		<tr>
+			<th width="25%">Akun</th>
+			<th>Keterangan</th>
+			<th width="10%">Debet</th>
+			<th width="10%">Credit</th>
+			<th width="5%">Action</th>	
+		</tr>
+		</thead>
+		<tbody id="list_data">
+		<!-- BEGIN DYNAMIC BLOCK: row -->
+		<tr id="{row_number}">
+			<td>{cb_coa}</td>
+			<td><input type="text" name="detailnote[]" style="width: 98%" value="{detailnote}"></td>
+			<td><input type="text" name="debet[]" value="{debet}" onkeypress="return cek_angka(event);" class="numeric"></td>
+			<td><input type="text" name="credit[]" value="{credit}" onkeypress="return cek_angka(event);" class="numeric"></td>
+			<td style="text-align: center;"><img src="images/mark1.gif" style="cursor: pointer;" class="del_row"></td>
+		</tr>
+		<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+		<tfoot>
+			<tr>
+				<th colspan="2">&nbsp;
+					<input type="hidden" name="total_debet" id="total_debet">
+					<input type="hidden" name="total_credit" id="total_credit">
+					<input type="hidden" name="balance" id="balance">
+				</th>
+				<th id="vtotal_debet" style="text-align: right;"></th>
+				<th id="vtotal_credit" style="text-align: right;"></th>
+				<th id="vbalance" style="text-align: center;"></th>
+			</tr>
+		</tfoot>
+	</table>
+
+	<footer>
+	<div style="float: left">
+	<button name="back" id="back" class="btn btn-default">Kembali</button>
+	</div>
+	<button name="tambah" id="tambah" class="btn btn-default">Tambah Baris</button>
+	<button name="save" id="save" class="btn btn-primary">Simpan</button>
+	</footer>
+</form>
+</div>
+
+<script type="text/javascript">
+
+function cek_angka(e){
+    var ank=e.charCode? e.charCode : e.keyCode;
+    
+    if ((ank!=8) && (ank!=46) && (!(ank>=37)||!(ank<=40))){        
+        if (ank<48||ank>57){
+            return false;
+        }
+    }
+}
+
+$(document).ready(function(){
+
+	function hitung_balance(){
+    
+        var debet = document.getElementsByName('debet[]'),
+        credit = document.getElementsByName('credit[]'),
+        total_debet = total_credit = 0;
+        
+        for(var i=0;i<debet.length;i++){
+            
+            total_debet += parseFloat(debet[i].value);
+	    	total_credit += parseFloat(credit[i].value);
+        }
+        
+        document.getElementById('total_debet').value = total_debet;
+        document.getElementById('total_credit').value = total_credit;
+        document.getElementById('balance').value = total_debet-total_credit;
+
+        document.getElementById('vtotal_debet').innerHTML = (total_debet).toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,');
+        document.getElementById('vtotal_credit').innerHTML = (total_credit).toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,');
+        document.getElementById('vbalance').innerHTML = (total_debet-total_credit).toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,');
+    }
+
+    $('#back').on('click',function(e){
+    	e.preventDefault();
+    	window.location.replace('?mod=accounting&cmd=jurnal_koreksi');
+    });
+
+	$('#tambah').click(function(e){
+        e.preventDefault();
+        var cb_akun = "{cb_akun}";
+        var row_number = document.getElementById("list_data").rows.length+1;
+        $('#list_data').append('<tr id="'+row_number+'">'
+                              +'<td>'+cb_akun+'</td>'
+                              +'<td><input type="text" name="detailnote[]"  value="" style="width: 98%;" /></td>'
+                              +'<td><input type="text" name="debet[]" value="0" class="numeric" /></td>'
+                              +'<td><input type="text" name="credit[]" value="0" class="numeric"/></td>'
+                              +'<td style="text-align: center;"><img src="images/mark1.gif" style="cursor: pointer;" class="del_row"/></td></tr>');
+    });
+
+    $( ".del_row" ).live( "click", function() {
+	  $(this).closest("tr").remove();
+	  hitung_balance();
+	});
+
+	$('.numeric').live('change',function(){
+		hitung_balance();
+	});
+
+	$('#save').click(function(){
+		var debet = document.getElementsByName('debet[]'),
+        credit = document.getElementsByName('credit[]'),
+        coaid = document.getElementsByName('coaid[]'),
+        balance = document.getElementById('balance').value;
+
+        if(document.getElementById('tahun').value ==''){
+        	alert('Tahun belum dipilih !');
+        	return false;
+        }
+
+        if(document.getElementById('gttid').value ==''){
+        	alert('Bulan belum dipilih !');
+        	return false;
+        }
+
+        if(balance != 0){
+        	alert('Jurnal tidak balance !');
+        	return false;
+        }
+
+        if(coaid.length<1){
+        	alert('Data jurnal kosong !');
+        	return false;
+        }
+
+        for(var i=0;i<coaid.length;i++){
+            if(coaid[i].value==''){
+            	alert('Coa Belum dipilih !');
+            	return false;
+            }
+
+            if((debet[i].value=='0' || debet[i].value=='') && (credit[i].value=='0' || credit[i].value=='' )){
+            	alert('debet credit belum diisi !');
+            	return false;
+            }
+        }
+
+        if(confirm('Pastikan data-data telah diinput dengan benar. Lanjutkan proses ?')){
+        	$('#myform').submit();
+        }
+	});
+});
+
+
+</script>

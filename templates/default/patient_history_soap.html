@@ -1,0 +1,194 @@
+<!-- start patient_history_soap.html -->
+<h1>{INFORMASI_TAGIHAN_PASIEN}</h1>
+<table width="100%">
+	<tr>
+    	<td width="50%">
+        <form>
+        <table width="100%">
+            	<tr>
+                	<td width="30%" class="label">{TANGGAL}</td>
+                	<td>{VTANGGAL}</td>
+                </tr>
+            	<tr>
+                	<td class="label">{NOREG}</td>
+                	<td>{VNOREG}</td>
+                </tr>
+            	<tr>
+                	<td class="label">{NAMA}</td>
+                	<td>{VNAMA}</td>
+                </tr>
+            	<tr>
+                	<td class="label">{ALMT}</td>
+                	<td>{VALMT}</td>
+                </tr>
+            	<tr>
+                	<td class="label">{NORM}</td>
+                	<td>{VNORM}</td>
+                </tr>
+            	<tr>
+                	<td class="label">{VALIDATOR}</td>
+                	<td>{VVALIDATOR}</td>
+                </tr>
+            </table>
+        </form>
+        </td>
+    	<td width="50%">
+        <form>
+            <table width="100%" cellspacing="0">
+                <tr>
+                    <td width="30%" class="label">
+                        {PENJAMIN}
+                    </td>
+                    <td>
+                        {VPENJAMIN} <input type="hidden" name="ifirm_id" id="ifirm_id" value="{VIFIRM_ID}">
+                        <input type="hidden" name="firm_member" id="firm_member" value="{VFIRM_MEMBER}">
+                        <input type="hidden" name="nama_pegawai" maxlength="63" size="30" value="{VPEGAWAI}">
+                        <input type="hidden" name="nopeg" maxlength="63" value="{VNOPEG}">
+                        <input type="hidden" name="bagian" maxlength="63" size="30" value="{VBAGIAN}">
+                        <input type="hidden" name="subgroup" maxlength="63" size="30" value="{VSUBGROUP}">
+                        <input type="hidden" name="hub_pegawai" maxlength="63" size="30" value="{VHUBUNG}">
+                    </td>
+                </tr>
+                <!-- BEGIN DYNAMIC BLOCK: pdetail -->
+                <tr>
+                    <td class="label">
+                        {PERUSAHAAN}
+                    </td>
+                    <td>
+                        {VPERUSAHAAN}
+                    </td>
+                </tr>
+                <tr>
+                    <td class="label">
+                        {PEGAWAI}
+                    </td>
+                    <td>
+                        {VPEGAWAI}
+                    </td>
+                </tr>
+                <tr>
+                    <td class="label">
+                        {NOPEG}
+                    </td>
+                    <td>
+                        {VNOPEG}
+                    </td>
+                </tr>
+                <tr>
+                    <td class="label">
+                        {BAGIAN}
+                    </td>
+                    <td>
+                        {VBAGIAN}
+                    </td>
+                </tr>
+                <tr>
+                    <td class="label">
+                        {SUBGROUP}
+                    </td>
+                    <td>
+                        VSUBGROUP}
+                    </td>
+                </tr>
+                <tr>
+                    <td class="label">
+                        {HUBUNG}
+                    </td>
+                    <td>
+                        {VHUBUNG}
+                    </td>
+                </tr>
+                <tr>
+                    <td class="label">
+                        {TIPE_JAMIN}
+                    </td>
+                    <td>
+                        {VTIPE_JAMIN}
+                    </td>
+                </tr>
+                <!-- END DYNAMIC BLOCK: pdetail -->
+            </table>        
+        </form>
+        </td>
+    </tr>
+	<tr>
+	  <td colspan="2" align="center">{BABY_TO_MOM}</td>
+  </tr>
+</table>
+
+        
+        <table width="100%">
+<tr>
+	<td width="75%" align="left">
+		<!-- mulai : history -->
+		
+		<div class="listing">
+		  <table width="100%" align="center">
+			<thead>
+			<th width="4%" height="25" align="center">
+				No
+			</th>
+			<th width="52%" align="center">
+				{KET}
+			</th>
+			<th width="4%" align="center">
+				{UNIT}
+			</th>
+			<th width="12%" align="center">
+				{THARGA}
+			</th>
+			</thead>
+			<input type="hidden" name="regpid" value="{REGPID}">
+			<input type="hidden" name="pid" value="{PID}">
+			<input type="hidden" name="editmode" value="{PID}">
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			 {TRTITLE}
+			<tr align="center">
+				<td align="right">
+					{VNO}.
+				</td>
+				<td align="left">
+					 {VKET}
+  </td>
+				<td align="center">
+					{VUNIT}
+				</td>
+				<td align="right">
+					{VSHARGA}
+				</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+			 {MCU}
+			<tr align="center">
+				<td colspan="2" class="sum">
+					TOTAL
+				</td>
+				<td class="sum">&nbsp;
+					
+				</td>
+				<td align="right" class="sum">
+					<input type="button" name="stot1" class='textbox3' value="{STOT1}" style="text-align:right;">
+				</td>
+			</tr>
+			<!-- BEGIN DYNAMIC BLOCK: block_edit_step -->
+			<!-- END DYNAMIC BLOCK: block_edit_step -->
+			<!-- BEGIN DYNAMIC BLOCK: block_jaminan_kelas -->
+			<!-- END DYNAMIC BLOCK: block_jaminan_kelas -->
+                <tfoot>
+                <tr>
+                    <td colspan="4"></td>
+                </tr>
+                </tfoot>
+			</table>
+		</div>
+		<!-- end : history -->
+	</td>
+</tr>
+</table>
+<script language="JavaScript">
+	this.onload= function()
+	{
+		entryFormatMoney(GetObjectByName('stot1'));		
+	}
+</script>
+<!-- end patient_history_soap.html -->

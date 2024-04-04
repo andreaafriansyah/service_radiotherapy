@@ -1,0 +1,54 @@
+<!-- start finance_aging_ar_prn -->
+<h2>Aging A/R As Per {PERTGL}</h2>
+<!-- BEGIN DYNAMIC BLOCK: show -->
+<div id="tableIn">
+<table width="1450" >
+ <tr>
+  <td width=35 rowspan=3 align="center" valign="middle" class="title">No</td>
+  <td width=120 rowspan=3 align="center" valign="middle" class="title">Inv. Date</td>
+  <td width=200 rowspan=3 align="center" valign="middle" class="title">Inv. No.</td>
+  <td colspan=2 align="center" valign="middle" class="title">Due Date</td>
+  <td width=135 rowspan=3 align="center" valign="middle" class="title">PO No.</td>
+  <!--td rowspan=3 align="center" valign="middle" class="title">JO No.</td>
+  <td width=200 rowspan=3 align="center" valign="middle" class="title">Description</td-->
+  <td width=200 rowspan=2 align="center" valign="middle" class="title">Invoice amount <br />( Incl. PPN )</td>
+  <td colspan=6 align="center" valign="middle" class="title">Due Date Period (in days)</td>
+ </tr>
+ <tr>
+  <td width=80 rowspan="2" align="center" valign="middle" class="title">Days</td>
+  <td width=120 rowspan="2" align="center" valign="middle" class="title">Date</td>
+  <td width=80 rowspan="2" align="center" valign="middle" class="title">&lt; 1</td>
+  <td width=80 rowspan="2" align="center" valign="middle" class="title">1-7</td>
+  <td width=80 rowspan="2" align="center" valign="middle" class="title">8-14</td>
+  <td width=80 rowspan="2" align="center" valign="middle" class="title">15-44</td>
+  <td width=80 rowspan="2" align="center" valign="middle" class="title">45-74</td>
+  <td width=80 rowspan="2" align="center" valign="middle" class="title">&gt; 74</td>
+  </tr>
+ <tr height=21>
+  <td height="21" align="center" class="title">&nbsp;</td>
+ </tr>
+ 
+<!-- BEGIN DYNAMIC BLOCK: row -->
+{ROWCONAME}
+ <tr>
+  <td align="center" valign="middle">{NO}</td>
+  <td align=center valign="middle">{TGLINV}</td>
+  <td align="center" valign="middle">{INVNO}</td>
+  <td align="center" valign="middle">{DUEDAYS}</td>
+  <td align="center" valign="middle">{DUEDATE}</td>
+  <td align="center" valign="middle">{POCODE}</td>
+  <!--td NOWRAP>{JOCODE}</td>
+  <td>{JODESC}</td-->
+  <td align="right" valign="middle">{AMOUNT}</td>
+  {WAMOUNT} </tr>
+ {ROWTOT}
+<!-- END DYNAMIC BLOCK: row -->
+ <tr class="rowSum">
+  <td colspan=6 >TOTAL A/R PER {TGL}</td>
+  <td align="right" valign="middle">{TOT}</td>
+  {TOTW} </tr>
+</table>
+</div>
+<!-- END DYNAMIC BLOCK: show -->
+
+<!-- end finance_aging_ar_prn -->

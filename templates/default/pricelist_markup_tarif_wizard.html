@@ -1,0 +1,316 @@
+<!-- start pricelist_markup_tarif.html -->
+
+<link rel="stylesheet" href="assets/steps/main.css">
+<link rel="stylesheet" href="assets/steps/steps.css">
+
+<style type="text/css">
+	.wizard .steps li:not(:first-child):before {
+		width: 0;
+		height: 0;
+		border-top: 30px inset transparent;
+		border-bottom: 30px inset transparent;
+		border-left: 30px solid #FFFFFF;
+		position: absolute;
+		content: "";
+		margin-left: 0;
+		top: 7.5px;
+	}
+
+	.wizard .steps li:not(:last-child):after {
+		width: 0;
+		height: 0;
+		border-top: 30px solid #fff;
+		border-bottom: 30px solid #fff;
+		border-left: 30px solid transparent;
+		position: absolute;
+		content: "";
+		top: 7.5px;
+		margin-left: 183px;
+		z-index: 2;
+	}
+
+	.wizard .steps li { width: 16.66% !important; margin-top: 13px !important; }
+	.wizard .steps li a { padding: .5em !important; -webkit-border-radius: 0 !important; border-radius: 0 !important; text-align: center; }
+	.wizard .content { min-height: 25.5em !important; }
+	.wizard .actions a { padding: .2em 1em !important; border-radius: 3 !important; -webkit-border-radius: 3 !important; }
+	.wizard { padding: 8px 0; }
+
+	.ctn_wizard { padding: 5px;	}
+	.radio_all_group input[type=radio], .radio_all_group label { float: left; }
+	.radio_all_group label { line-height: 21px; margin-right: 10px }
+	.red { color: red; }
+	.komp_tarif_left { width: 50%; float: left; }
+	.komp_tarif_right { width: 50%; float: right; }
+</style>
+
+<script>
+	function ubah(myindex)
+	{
+		fgid = $('#fgid').val();
+
+		if ( fgid == '1' ) {
+			$('#tr_update_all').css('display','');
+		} else {
+			$('#tr_update_all').css('display','none');
+			$('input[name=update_all_group]').prop('checked',false);
+			$('#tr_opsi_tarif').css('display','none');
+			$('input[name=opsi_tarif]').prop('checked',false);
+		}
+	}
+
+	function sh_opsi_tarif(v)
+	{
+		if ( v == '1' ) {
+			$('#tr_opsi_tarif').css('display','');
+		} else {
+			$('#tr_opsi_tarif').css('display','none');
+			$('input[name=opsi_tarif]').prop('checked',false);
+		}
+	}
+
+	$(document).ready(function(){
+		$.getScript("assets/steps/jquery.steps.min.js", function( data, textStatus, jqxhr ) {
+            $("#wizard").steps({
+                headerTag: "h2",
+                bodyTag: "section",
+                transitionEffect: "slideLeft",
+                onStepChanging: function (event, currentIndex, newIndex) { 
+
+                	/* periode tarif */
+                	if ( currentIndex == 0 ) {
+                		if( $('#periode_id').val() == '' ) {
+                			alert('Silakan memilih Periode Tarif');
+                			return false;
+                		}
+                	}
+
+                	/* group tarif */
+                	if ( currentIndex == 1 ) {
+                		if( $('#fgid').val() == '' ) {
+                			alert('Silakan memilih Group Tarif');
+                			return false;
+                		} else if ( $('#fgid').val() == '1' ) {
+                			if ( !$('input[name=update_all_group]').is(':checked') ) {
+                				alert('Silakan memilih opsi update group tarif');
+                				return false;
+                			} else if ( $('input[name=update_all_group]:checked').val() == '1' ) {
+                				if ( !$('input[name=opsi_tarif]').is(':checked') ) {
+                					alert('Silakan memilih pilihan tarif dasar');
+                					return false;
+                				}
+                			}
+                		}
+                	}
+
+                	/* komponen tarif */
+                	if ( currentIndex == 2 ) {
+                		arr_val = [];
+                		
+                		$('input[name^=tariff]').each(function(){
+                			if ( $(this).val() ) {
+                				arr_val.push($(this).val());
+                			}
+                		});
+
+                		if ( arr_val.length == 0 ) {
+                			alert('Perubahan tarif belum diinput');
+        					return false;
+                		}
+                	}
+
+                	return true;
+                },
+                onStepChanged: function (event, currentIndex, prevIndex) {
+
+                	/* konklusi */
+                	if ( currentIndex == 3 ) {
+                		var s_periode_tarif = $('#periode_id option:selected').text(),
+                			s_group_tarif 	= $('#fgid option:selected').text(),
+                			update_all 		= $('input[name=update_all_group]:checked').val(),
+                			opsi_tarif 		= update_all == '1' ? $('input[name=opsi_tarif]:checked').val() : '',
+                			el_tarif 		= $('input[name^=tariff]');
+
+                		/* set text untuk konklusi */
+                		$('.s_periode_tarif').text(s_periode_tarif);
+                		$('.s_group_tarif').text(s_group_tarif);
+
+                		if ( update_all == '1' ) {
+                			$('.std_all').css('display','');
+                			$('.std_non_all').css('display','none');
+
+                			if ( opsi_tarif == '1' ) {
+                				$('.s_opsi_tarif').text('Harga Standard');
+                			} else {
+                				$('.s_opsi_tarif').text('Harga terakhir masing - masing group tarif');
+                			}
+
+                		} else {
+                			$('.std_all').css('display','none');
+                			$('.std_non_all').css('display','');
+                		}
+
+                		/* loop komponen tarif & tambahkan ke konklusi */
+                		$('.komp_tarif_left').html('');
+                		$('.komp_tarif_right').html('');
+                		inc = 1;
+                		$.each(el_tarif, function(){
+                			nama = $(this).attr('data-text-tarif');
+                			isi	 = $(this).val();
+
+							if ( isi != '' ) {
+								if ( inc <= 6 ) {
+									$('.komp_tarif_left').append('- ' + nama + ', sebesar ' + isi + '% <br>');
+								} else {
+									$('.komp_tarif_right').append('- ' + nama + ', sebesar ' + isi + '% <br>');
+								}
+								inc++;
+							}
+                		});
+                	}
+                },
+                onFinished: function (event, currentIndex) {
+                	document.wizard_form.submit();
+                },
+                labels: {
+                	finish: "Process",
+                	next: "Selanjutnya",
+                	previous: "Sebelumnya",
+                }
+            });
+		});
+	});
+</script>
+
+<div class="general-container">
+
+	<form name="wizard_form" method="post" action="?mod=pricelist&cmd=markup_tarif_wizard&action=save&{SID}" class="forms">
+
+		<header>{TITLE}</header>
+
+		<div id="wizard">
+			<h2>Periode Tarif</h2>
+			<section>
+				<div class="messages info">
+					<span>
+						Silakan memilih periode tarif sesuai dengan masa berlaku tarif
+					</span>
+				</div>
+
+				<div class="ctn_wizard">
+					<table class="typ1 strp" width="100%">
+						<tr>
+							<td class="label" width="35%" align="center">Periode Tarif</td>
+							<td>{CMBPERIODETARIF}</td>
+						</tr>
+					</table>
+				</div>
+			</section>
+
+			<h2>Group Tarif</h2>
+			<section>
+				<div class="messages info">
+					<span>
+						Silakan memilih group tarif yang akan diubah
+					</span>
+				</div>
+
+				<div class="ctn_wizard">
+					<table class="typ1 strp" width="100%">
+						<tr>
+							<td class="label" width="35%" align="center">Group Tarif</td>
+							<td>{CGCOMBO}</td>
+						</tr>
+
+						<tr id="tr_update_all" style="display: none;">
+							<td class="label" width="35%" align="center">
+								Update seluruh group tarif ? <br>
+								<text class="red">( Opsi ini muncul hanya ketika memilih group tarif "Standard" )</text>
+							</td>
+							<td>
+								<span class="radio_all_group">
+									<input type="radio" name="update_all_group" value="1" onclick="sh_opsi_tarif(this.value);"> <label>Ya</label>
+								</span>
+								<span class="radio_all_group">
+									<input type="radio" name="update_all_group" value="0" onclick="sh_opsi_tarif(this.value);"> <label>Tidak</label>
+								</span>
+							</td>
+						</tr>
+
+						<tr id="tr_opsi_tarif" style="display: none;">
+							<td class="label" width="35%" align="center">
+								Pilih acuan tarif dasar<br>
+							</td>
+							<td>
+								<span class="radio_all_group">
+									<input type="radio" name="opsi_tarif" value="1"> <label>Dari harga Standard</label>
+								</span>
+								<span class="radio_all_group">
+									<input type="radio" name="opsi_tarif" value="0"> <label>Dari harga terakhir masing - masing group tarif</label>
+								</span>
+							</td>
+						</tr>
+					</table>
+				</div>
+			</section>
+
+			<h2>Komponen Tarif</h2>
+			<section>
+				<div class="messages info">
+					<span>
+						Silakan sesuaikan persentase perubahan tarif
+					</span>
+				</div>
+				<div class="padding-10 form-bg">
+					<fieldset>
+					<!-- BEGIN DYNAMIC BLOCK: row -->
+						<fieldset class="hlf">
+							<div>
+								<span class="float prepend" style="width: 55%;"><strong>{TYPE}</strong></span>
+								<span class="float prepend text-muted"><strong>{Perubahan Tarif} = </strong></span>
+								<input class="float" style="width: 10%; text-align: center; padding: 8.5px 7px;" type="text" name="{NAME}" size='5' data-text-tarif="{TYPE}">
+								<span class="float append"><strong>%</strong></span>
+							</div>
+						</fieldset>
+					<!-- END DYNAMIC BLOCK: row -->
+					</fieldset>
+				</div>
+			</section>
+
+			<h2>Konklusi</h2>
+			<section>
+				<div class="messages info" style="overflow: hidden;">
+					<span>
+						Pastikan konklusi dibawah ini sudah sesuai :
+					</span>
+
+					<ul>
+						<li>
+							Anda akan melakukan perubahan pada periode tarif <span class="s_periode_tarif red"></span>
+						</li>
+						
+						<li>
+							Group tarif yang diubah adalah <span class="s_group_tarif red"></span>
+						</li>
+
+						<li style="display: none;" class="std_non_all">
+							Perubahan tarif ini hanya berlaku untuk group tarif yg dipilih dan tidak mempengaruhi group tarif lain
+						</li>
+						
+						<li style="display: none;" class="std_all">
+							Perubahan tarif ini <span class="red">akan mengubah group tarif yang lain</span>
+							dengan acuan harga dasar dari <span class="s_opsi_tarif red"></span>
+						</li>
+
+						<li>
+							Komponen tarif yang diubah adalah :<br>
+							<span class="komp_tarif_left red"></span>
+							<span class="komp_tarif_right red"></span>
+						</li>
+					</ul>
+				</div>
+			</section>
+		</div>
+	</form>
+
+</div>
+<!-- end pricelist_markup_tarif.html -->

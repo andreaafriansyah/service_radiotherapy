@@ -1,0 +1,77 @@
+<!-- BEGIN: list_data_operasi.html -->
+<div class="general-container">
+  <table width="100%" class="typ1 strp">
+    <thead>
+      <tr>
+        <th width="1%">No</th>
+				<th width="8%">Tgl Operasi</th>
+        <th width="7%">Jam Operasi</th>
+        <th width="15%">Nama Pasien</th>
+        <th width="7%">Jenis Kelamin</th>
+        <th width="8%">Umur</th>
+        <th width="15%">Diagnosa</th>
+        <th width="15%">Tindakan</th>
+        <th width="10%">Dokter Operator</th>
+        <th width="10%">Dokter Anestesi</th>
+				<th width="10%">Penjamin</th>
+      </tr>
+    </thead>
+    <tbody>
+      <!-- BEGIN DYNAMIC BLOCK: row -->
+      <tr>
+        <td align="center">{VNO}</td>
+				<td align="center">{VTGL_OPERASI}</td>
+        <td align="center">{VJAM_OPERASI}</td>
+        <td>{VNAMA}</td>
+        <td align="center">{VJENIS_KELAMIN}</td>
+        <td align="center">{VUMUR}</td>
+        <td align="center">{VDIAGNOSA}</td>
+        <td align="center">{VTINDAKAN}</td>
+        <td>{VDOKTER_OPERATOR}</td>
+				<td>{VDOKTER_ANESTESI}</td>
+				<td align="center">{VPENJAMIN}</td>
+      </tr>
+      <!-- END DYNAMIC BLOCK: row -->
+    </tbody>
+  </table>
+
+	<h1 style="margin:10px">Rencana Operasi</h1>
+
+	<table width="100%" class="typ1 strp">
+    <thead>
+      <tr>
+        <th width="1%">No</th>
+			  <th width="8%">Tgl Operasi</th>
+        <th width="7%">Jam Operasi</th>
+        <th width="15%">Nama Pasien</th>
+        <th width="7%">Jenis Kelamin</th>
+        <th width="8%">Umur</th>
+        <th width="15%">Diagnosa</th>
+        <th width="15%">Tindakan</th>
+        <th width="10%">Dokter Operator</th>
+        <th width="10%">Dokter Anestesi</th>
+        <th width="10%">Penjamin</th>
+      </tr>
+    </thead>
+    <tbody>
+      <!-- BEGIN DYNAMIC BLOCK: row2 -->
+      <tr>
+        <td align="center">{VNO}</td>
+        <td align="center">{VTGL_OPERASI}</td>
+				<td align="center">{VJAM_OPERASI}</td>
+        <td>{VNAMA}</td>
+        <td align="center">{VJENIS_KELAMIN}</td>
+        <td align="center">{VUMUR}</td>
+        <td align="center">{VDIAGNOSA}</td>
+        <td align="center">{VTINDAKAN}</td>
+        <td>{VDOKTER_OPERATOR}</td>
+        <td>{VDOKTER_ANESTESI}</td>
+        <td align="center">{VPENJAMIN}</td>
+      </tr>
+      <!-- END DYNAMIC BLOCK: row2 -->
+    </tbody>
+  </table>
+
+
+</div>
+<!-- END: list_data_operasi.html -->

@@ -1,0 +1,119 @@
+<!-- start morbiditas_to_print.html -->
+<script type="text/javascript">
+function printPage() 
+{ 	
+	document.getElementById('divButtons').style.display='none'; 
+	window.print();
+    document.getElementById('divButtons').style.display='';
+	return false;
+} 
+
+</script>
+
+<div class="print_function" id="divButtons">        
+    <input type="button" value="Print" onclick="printPage();" />
+    <input type="button" value="Close" onclick="JavaScript:window.close();" /> 
+</div>	
+<body>
+<div class="print">
+<table width="100%"  align="center"  cellspacing="0">
+  <h1>{VCOMPANY}<br>
+     <span> {VADDRESS} &nbsp;{PHONEFAX} : {VPHONE}<br>
+      {VCITY} - {VPROV}</font><br>
+      <br> 
+      <font size="2">MORBIDITAS {JNSPASIEN}</font> 
+      <br> <font size="1">Periode {VPERIODE}</font> </span>
+   </h1>
+</table>
+<table width="100%" cellspacing="0">
+  <tr> 
+    <td><table width="100%">
+<tr > 
+<td width="42" rowspan="2" align="center" style="background: #5A5A5A;color: #f1f1f1;font-weight: bold;"><font size="1">&nbsp; </font>ICD 
+X</td>
+<td width="248" rowspan="2" align="center" style="background: #5A5A5A;color: #f1f1f1;font-weight: bold;">GOLONGAN SEBAB-SEBAB SAKIT 
+</td>
+<td colspan="12" align="center" style="background: #5A5A5A;color: #f1f1f1;font-weight: bold;">KASUS BARU MENURUT GOLONGAN&nbsp;&nbsp; 
+U M U R</td>
+<td colspan="2" align="center" style="background: #5A5A5A;color: #f1f1f1;font-weight: bold;">KASUS BARU <br>
+MENURUT SEX </td>
+<td width="114" align="center" style="background: #5A5A5A;color: #f1f1f1;font-weight: bold;">JUMLAH <br>
+KASUS BARU</td>
+<td style="background: #5A5A5A;color: #f1f1f1;font-weight: bold;">{PERCENTASE}</td>
+</tr>
+<tr> 
+<!--td width="65" align="center" style="background: #5A5A5A;color: #f1f1f1;font-weight: bold;">0 &lt; 28 hr</td>
+<td width="65" align="center" style="background: #5A5A5A;color: #f1f1f1;font-weight: bold;">28hr - &lt;1</td>
+<td width="54" align="center" style="background: #5A5A5A;color: #f1f1f1;font-weight: bold;">1 - 4</td>
+<td width="57" align="center" style="background: #5A5A5A;color: #f1f1f1;font-weight: bold;">5 -14</td>
+<td width="55" align="center" style="background: #5A5A5A;color: #f1f1f1;font-weight: bold;">15-24</td>
+<td width="61" align="center" style="background: #5A5A5A;color: #f1f1f1;font-weight: bold;">25-44</td>
+<td width="53" align="center" style="background: #5A5A5A;color: #f1f1f1;font-weight: bold;">45-65</td>
+<td width="57" align="center" style="background: #5A5A5A;color: #f1f1f1;font-weight: bold;">&gt;65</td-->
+<td width="55" align="center" style="background: #5A5A5A;color: #f1f1f1;font-weight: bold;">0-7hr</td>
+<td width="55" align="center" style="background: #5A5A5A;color: #f1f1f1;font-weight: bold;">8-28hr</td>
+<td width="55" align="center" style="background: #5A5A5A;color: #f1f1f1;font-weight: bold;">&lt;1th</td>
+<td width="55" align="center" style="background: #5A5A5A;color: #f1f1f1;font-weight: bold;">1-4th</td>
+<td width="55" align="center" style="background: #5A5A5A;color: #f1f1f1;font-weight: bold;">5-9th</td>
+<td width="55" align="center" style="background: #5A5A5A;color: #f1f1f1;font-weight: bold;">10-14th</td>
+<td width="55" align="center" style="background: #5A5A5A;color: #f1f1f1;font-weight: bold;">15-19th</td>
+<td width="55" align="center" style="background: #5A5A5A;color: #f1f1f1;font-weight: bold;">20-44th</td>
+<td width="55" align="center" style="background: #5A5A5A;color: #f1f1f1;font-weight: bold;">45-54th</td>
+<td width="55" align="center" style="background: #5A5A5A;color: #f1f1f1;font-weight: bold;">55-59th</td>
+<td width="55" align="center" style="background: #5A5A5A;color: #f1f1f1;font-weight: bold;">60-69th</td>
+<td width="55" align="center" style="background: #5A5A5A;color: #f1f1f1;font-weight: bold;">&gt;70th</td>
+<td width="79" height="12" align="center" style="background: #5A5A5A;color: #f1f1f1;font-weight: bold;">L</td>
+<td width="56" align="center" style="background: #5A5A5A;color: #f1f1f1;font-weight: bold;">P</td>
+<td align="center" style="background: #5A5A5A;color: #f1f1f1;font-weight: bold;">L+P</td>
+<td align="center" style="background: #5A5A5A;color: #f1f1f1;font-weight: bold;"></td>
+</tr>
+<!--tr > 
+<td height="12" align="center">1</td>
+<td align="center">2</td>
+<td align="center">3</td>
+<td align="center">4</td>
+<td align="center">5</td>
+<td align="center">6</td>
+<td align="center">7</td>
+<td align="center">8</td>
+<td align="center">9</td>
+<td align="center">10</td>
+<td align="center">11</td>
+<td align="center">12</td>
+<td align="center">13</td>
+</tr-->
+<!-- BEGIN DYNAMIC BLOCK: row -->
+<!--{PARENT}-->
+<!--{PARENT}{CHILD}{JUMLAH} -->
+<!--{JUMLAH} -->
+<tr>
+	<td height="18" align="center">{kode}</td>
+	<td>{nama}</td>
+	<td align="center">{3}</td>
+	<td align="center">{4}</td>
+	<td align="center">{5}</td>
+	<td align="center">{6}</td>
+	<td align="center">{7}</td>
+	<td align="center">{8}</td>
+	<td align="center">{9}</td>
+	<td align="center">{10}</td>
+	<td align="center">{15}</td>
+	<td align="center">{16}</td>
+	<td align="center">{17}</td>
+	<td align="center">{18}</td>
+	<td align="center">{11}</td>
+	<td align="center">{12}</td>
+	<td align="center">{13}</td>
+	<td align="center">{14} %</td>
+</tr>
+<!-- END DYNAMIC BLOCK: row -->
+<tr>
+	<td colspan="17" align="right"><b>Total Keseluruhan Pasien</b></td>
+	<td align="center"><b>{VTOTAL_AKHIR}</b></td>
+</tr>
+</table></td>
+  </tr>
+</table>
+</div>
+<!-- end morbiditas_to_print.html -->
+

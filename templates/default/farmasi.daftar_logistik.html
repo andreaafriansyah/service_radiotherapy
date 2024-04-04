@@ -1,0 +1,54 @@
+<!-- start farmasi.daftar_logistik -->
+<div id="content" align="center">
+<script language="javascript">
+</script>
+<form method="post">
+<input type="hidden" name="act" value="search" />
+<table width="100%"   >
+  <tr> 
+    <td  colspan="2">{Data Logistik}</td>
+  </tr>  
+  <tr> 
+    <td>&nbsp;{Golongan Barang}</td>
+	    <td class="">{cgol}</td>
+  </tr>
+  <tr> 
+    <td>&nbsp;{Keyword}</td>
+	    <td class=""><input  name="keyword" type="text"  id="keyword" value="{key}"></td>
+  </tr>
+  <tr> 
+     <td align="center" colspan="2"> <input  type="submit" name="submit" value="{CARI}"> &nbsp;
+     <input onclick="window.location.replace('?mod=farmasi_logistik&cmd=logistik_add&{MYSID}');"  type="button" name="btn_add" value="{TAMBAH}"></td>
+  </tr>
+</table>
+</form>
+<br />
+{PREVNEXT}
+<table width="100%"  style="display:{none}">
+	<tr>
+		<td width="5%" align="center" >No</td>
+		<td align="center" >{Kode}</td>
+		<td align="center" >{Nama Obat/Alkes}</td>
+		<td align="center" >{Golongan Obat/Alkes}</td>
+		<td align="center" >{Satuan}</td>
+		<td align="center" >{Harga Standar}</td>
+		<td align="center" >{Principal}</td>
+		<td width="10%" align="center" >Fungsi</td>
+  <tr> 
+	<!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr bgcolor="{CLR}"> 
+		<td align="center">{no}</td>
+		<td align="">{kode}</td>
+		<td align="">{nama}</td>
+		<td align="">{gol}</td>
+		<td align="">{sat}</td>
+		<td align="">{hrgs}</td>
+		<td align="">{principal}</td>
+		<td align="center">{FUNGSI}</td>
+  </tr>
+	<!-- END DYNAMIC BLOCK: row -->
+</table>
+</div>
+
+<div id="dataObject"></div>
+<!-- end farmasi.daftar_logistik -->

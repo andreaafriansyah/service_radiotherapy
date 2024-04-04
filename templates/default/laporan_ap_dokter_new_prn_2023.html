@@ -1,0 +1,115 @@
+<!-- START: laporan_ap_dokter_new_prn.html -->
+<style type="text/css" media="print">
+    @page {
+        margin-top: -1.5cm;
+        padding: 0;
+    }
+</style>
+
+<!-- BEGIN DYNAMIC BLOCK: XLSHIDE -->
+<div id="functions">
+    <ul>
+        <li><a href="#" onClick="window.print();">Print This Page</a></li>
+        <li><a href="#" onClick="window.close();">Close</a></li>
+    </ul>
+</div>
+<!-- END DYNAMIC BLOCK: XLSHIDE -->
+
+<div id="previews">
+    <div id="lhd">
+        <div class="lgo"><img src="{RSLOGO}" class="omni"></div>
+        <div class="ttl">
+            <span class="nme">{RSNAME}</span>
+            <span>{RSADDR}</span>
+            <span>Phone : {RSPHONE}, Fax : {RSFAX}</span>
+            <span>{RSCITY} - {RSPROV}</span>
+        </div>
+    </div>
+
+    <h2 class="ctr bdr">{TITLE}</h2>
+
+    <div id="hhr" class="hlf">
+        <ul>
+            <li><span>Nama</span>: {VNAMA_DOKTER}</li>
+            <li><span>NPWP </span>: {VNPWP}</li>
+            <li><span>Alamat</span>: {VADDR}</li>
+        </ul>
+    </div>
+
+    <table width="100%" class="bdr1 pad">
+        <thead>
+            <tr>
+                <th rowspan="2">BULAN</th>
+                <th {VDISP} rowspan="2">PENGHASILAN TETAP</th>
+                <th {VDISP} rowspan="2">JASA DOKTER</th>
+                <th {VDISP} rowspan="2">JASA DOKTER KENA PAJAK</th>
+                <th {VDISP} colspan="2">ADD LESS BEFORE TAX</th>
+                <th rowspan="2">TOTAL JASA DOKTER</th>
+                <th rowspan="2">TOTAL JASA DOKTER SETAHUN</th>
+                <th rowspan="2">DPP SETELAH DIPOTONG 50%</th>
+                <th rowspan="2">DPP PPh 21 Kumulatif</th>
+                <th colspan="{VJUMTARIF}">Tarif Pasal 17 ayat (1) huruf a UU PPh (%)</th>
+                <th rowspan="2">Pajak Dokter</th>
+                <th {VDISP} colspan="2">ADD LESS AFTER TAX</th>
+                <th {VDISP} rowspan="2">AP DOKTER SETELAH PAJAK</th>
+                
+            </tr>
+            <tr>
+                <Th {VDISP}>D</Th>
+                <Th {VDISP}>C</Th>
+                <Th>5</Th>
+                <Th>15</Th>
+                <Th>25</Th>
+                <Th>30</Th>
+        {VHTARIF35}
+                <Th {VDISP}>D</Th>
+                <Th {VDISP}>C</Th>
+            </tr>
+        </thead>
+        <tbody>
+            {ISIAN}
+        {VKET_TARIF}
+            <!-- <tr>
+                <th colspan="18">KETENTUAN TARIF PASAL AYAT (1) HURUF A UU PPH</th>
+            </tr>
+            <tr>
+                <td colspan="4" class="label">DPP PPh 21 Kumulatif <= Rp. 50.000.000,-</td>
+                <td colspan="14">5%</td>
+            </tr>
+            <tr>
+                <td colspan="4" class="label">DPP PPh 21 Kumulatif > Rp. 50.000.000,- <= Rp. 250.000.000,- </td>
+                <td colspan="14">15%</td>
+            </tr>
+            <tr>
+                <td colspan="4" class="label">DPP PPh 21 Kumulatif > Rp. 250.000.000,- <= Rp. 500.000.000</td>
+                <td colspan="14">25%</td>
+            </tr>
+            <tr>
+                <td colspan="4" class="label">DPP PPh 21 Kumulatif > Rp. 500.000.000,-</td>
+                <td colspan="14">30%</td>
+            </tr> -->
+        </tbody>
+    </table>
+
+    <div id="ftr" class="tp4">
+        <div class="wpr rt">
+            <div class="npm">
+                <p align="center">
+                    {RSCITY}, {NOW}<br>
+                    Pemotong Pajak,<br>
+                    Nama {RSNAME_SHORT}<br>
+                    NPWP {RSNPWP}<br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    ( {VNAME} )<br>
+                    Direktur,<br>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- END: laporan_ap_dokter_new_prn.html -->

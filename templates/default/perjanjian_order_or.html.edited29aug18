@@ -1,0 +1,198 @@
+<!-- start perjanjian_order_or.html --> 
+
+<script>
+$(document).ready(function (){
+	
+	  var her=document.getElementById('is_her').checked;
+   if (her==true)
+   {
+     document.getElementById('kether').style.display='';
+   }
+   else
+   {
+	    document.getElementById('kether').style.display='none';
+   }
+	
+	});
+function shketerangan()
+{
+  var her=document.getElementById('is_her').checked;
+   if (her==true)
+   {
+     document.getElementById('kether').style.display='';
+   }
+   else
+   {
+	    document.getElementById('kether').style.display='none';
+   }
+}
+function check_input()
+{
+   var her=document.getElementById('is_her').checked;
+	var tgl_ok = $('select[name=d]').val();
+	var bln_ok = $('select[name=m]').val();
+	var thn_ok = $('select[name=y]').val();
+    var jam=$("#h").val();
+	var tgl_registrasi = new Date('{REG_DATE}');
+	var tgl_operasi = new Date(thn_ok, bln_ok - 1, tgl_ok,jam);
+	var tgl_now = new Date();
+	
+	if (tgl_operasi.getDate() > tgl_now.getDate()) {
+		alert('Tanggal operasi tidak boleh lebih dari tanggal hari ini!.');
+		return false;
+	}
+	
+	if (tgl_operasi < tgl_registrasi) {
+		alert('Tanggal operasi tidak boleh sebelum tanggal registrasi!.');
+		return false;
+	}
+	
+	if ((!checkBlank(frm.orrid))) return false;
+	if ((!checkBlank(frm.otid))) return false;
+	if ((!checkBlank(frm.oaid))) return false;
+	if ((!checkBlank(frm.utid))) return false;
+	if ((!checkBlank(frm.or_tdk))) return false;
+	if(her==true)
+	{
+		if ((!checkBlank(frm.keteranganher))) return false;
+	}
+	if ((!checkBlank(frm.dok_or_op))) return false;
+	
+
+	return true;
+}
+
+  function addjadwal (orrid_pilih,tgl1_pilih,jam,menit,estimasi_waktu,nmor) {
+    var tgl = tgl1_pilih.split('-');
+    var thn = tgl[2];
+    var bln = tgl[1];
+    var day = tgl[0];
+
+    $('#d').val(day);
+    $('#m').val(bln);
+    $('#y').val(thn);
+    $('#h').val(jam);
+    $('#i').val(menit);
+    $('#orrid').val(orrid_pilih);
+    $('#lama_ok').val(estimasi_waktu);
+  }
+
+</script>
+
+<h1>{TITLE}</h1>
+
+{MSG}
+
+<form name="frm" action="?mod=order_or&cmd=addnew_or_dari_perjanjian&pid={PID}&regpid={REGPID}&{SID}" method="post" onsubmit="return check_input();">
+	<table width="100%">
+    	<tr>
+    		<td class="label" width="150">Tanggal Operasi</td>
+    		<td>
+          {VTanggal}
+          <input type="hidden" name="lama_ok" id="lama_ok" value="{VLAMA_OK}" />
+          <input type="button" onclick="NewWindow('?mod=janji_operasi_nh&cmd=cari_jadwal&real=yes&id=', 'cari_pasien', 900, 600, 'yes');" value="Pilih Jadwal OK" id="btnpilih" name="btnpilih">
+        </td>
+        </tr>
+    	<tr>
+    	  <td class="label">{Ruangan}</td>
+    	  <td>{VRuangan}  </td>
+  	  </tr>
+    	<tr>
+    	  <td class="green">{Tipe Operasi} *</td>
+    	  <td>{VTipe}</td>
+  	  </tr>
+    	<tr>
+    	  <td class="green">{Tipe Penggunaan} *</td>
+    	  <td>{VPenggunaan}</td>
+  	  </tr>
+    	<tr>
+    	  <td class="green">Type Anastesi *</td>
+    	  <td>{CMBTPANS}</td>
+  	  </tr>
+      <tr style="display:"> 
+        <td class="label">{KELAS}</td>
+        <td >{VKELAS} <font color="red">{KET_KELAS}</font></td>
+      </tr>
+    	<tr>
+    		<td class="label">{Tindakan}</td>
+    		<td>{VTindakan}</td>
+        </tr>
+    	<tr>
+    	  <td class="label">HER operasi</td>
+    	  <td> <input name="is_her" type="checkbox" value="t"  id="is_her" onclick="shketerangan();"/> HER</td>
+  	  </tr>
+      <tr id="kether">
+          <td class="label">&nbsp;</td>
+          <td>
+          <table>
+          <tr>
+           <td>Keterangan :</td>
+           <td><textarea name="keteranganher" cols="40" rows="4" style="width: 300px;" id="keteranganher"  value="{KTHER}"></textarea></td>
+           </tr>
+           </table>
+          </td>
+         
+        </tr>   
+    	<tr>
+    		<td class="label">{Dokter OP}</td>
+    		<td>{VDokter OP}</td>
+        </tr>
+        <tr>
+    		<td class="label">{Dokter OP1}</td>
+    		<td>{VDokter OP1}</td>
+      </tr>
+      <tr>
+        <td class="label">Assiten Operator</td>
+        <td>{VNURSES}</td>
+      </tr>
+    	<tr>
+    		<td class="label">{Dokter Anastesi}</td>
+    		<td>{VDokter Anastesi}</td>
+      </tr>
+      <tr>
+        <td class="label">Assiten Anastesi</td>
+        <td>{VANASTESI}</td>
+      </tr>
+      <tr>
+        <td class="label">{Dokter Resusitasi}</td>
+        <td>{VDokter Resusitasi}</td>
+      </tr>
+      <tr style="display: none;">
+        <td class="label">Omloop</td>
+        <td>{VOMLOOP}</td>
+      </tr>
+    	<tr>
+    	  <td class="label">{Diagnosa}</td>
+    	  <td><textarea class="textarea" name="otdiagnosa" style="width:100%">{VDiagnosa}</textarea></td>
+  	  </tr>
+    	<tr>
+    		<td class="label" width="150">Tanggal / Jam Selesai Operasi</td>
+    		<td>{VTanggal_selesai}</td>
+        </tr>
+      <tr> 
+        <td class="label">Berat Badan</td>
+        <td ><input name="berat_badan" type="text"  id="berat_badan" value="{vberat_badan}" size="" maxlength=""></td></td>
+      </tr>
+      <tr> 
+        <td class="label">Tensi / Suhu</td>
+        <td ><input name="tensi_suhu" type="text"  id="tensi_suhu" value="{vtensi_suhu}" size="" maxlength=""></td></td>
+      </tr>
+      <tr style="display:"> 
+        <td class="label">Program Operasi</td>
+        <td > <input name="program_ok" type="text"  id="program_ok" value="{vprogram_ok}" size="" maxlength=""></td></td>
+      </tr>
+       <tr style="display:"> 
+          <td class="label">Riwayat Penyakit</td>
+          <td ><input name="riwayat_penyakit" type="text"  id="riwayat_penyakit" value="{vriwayat_penyakit}" size="" maxlength=""></td></td>
+        </tr> 
+      <tr style="display:"> 
+        <td class="label">Surat Persetujuan Operasi</td>
+        <td ><label><input name="spo" type="radio" value="1" {ada_spo} >
+        Sudah Ada</label>
+     <label><input type="radio" name="spo" value="0" {blm_ada_spo} >Belum Ada</label></td></td>
+      </tr>   
+    </table>
+<input name="submit" type="submit" value="{Simpan}" /> <input name="Tutup" type="button" value="{Tutup}" onclick="window.close();" />
+</form>
+
+<!-- end perjanjian_order_or.html -->

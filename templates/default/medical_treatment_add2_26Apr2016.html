@@ -1,0 +1,325 @@
+<!-- start medical_treatment_add2.html -->
+<script language="javascript">
+// validasi untuk inputan hanya berupa angka saja by icep 2-5-12
+function checkInput(obj){
+    var pola = "^[0-9]+$";
+    rx = new RegExp(pola);
+    if (!obj.value.match(rx))
+	    {
+	        if (obj.lastMatched)
+	        {
+	            //obj.value = obj.lastMatched;
+                obj.value = "";
+	        }
+	        else
+	        {
+	            obj.value = "";
+	        }
+	    }
+	    else
+	    {
+	        obj.lastMatched = obj.value;
+	    }
+}
+
+function check_form(frm)
+{
+    if(frm.ptiid_sum.value < 1) {
+		alert('{NTINDAKAN}');
+		return false;
+    }
+	//parent.topFrame.finish();
+    frm.submit();
+}
+
+function check_input(kode){
+    id_sum = MWJ_findObj('ptiid_sum');
+    document.getElementById("ptiid["+kode+"]").checked = true;
+    id_sum.value = parseInt(id_sum.value) + 1;
+}
+
+function count_ptiid(obj,kode)
+{
+    id_sum = MWJ_findObj('ptiid_sum');
+	//cek dulu tdk dijamin
+    if(obj.checked == true){
+        obj.checked = false;
+        var cek_tdk_jamin = $(obj).parent().find("#nj_ptiid").val();
+        var nama = $(obj).parent().find("#nm_ptiid").val();
+        if(cek_tdk_jamin==1){
+            if(confirm(nama+" {NOJAMIN}")){
+                NewWindow("?mod=cek_tidak_dijamin&cmd=auth_tidak_dijamin&stat=auth&kode="+kode, "ganti_status", 300, 200, "no");
+            }else{
+                obj.checked = false;
+                return false;
+            }  
+        }else{
+            obj.checked = true;
+            id_sum.value = parseInt(id_sum.value) + 1;
+        }
+    }else{
+        obj.checked = false;
+        id_sum.value = parseInt(id_sum.value) - 1;
+    }
+}
+
+function tesregtgl(tglinput){
+    var element = document.getElementById('tgl1');
+    $.ajax({
+        url: "index.php?mod=cek_regdate",
+        type: "POST",
+        data: {
+        regpid: {regpid}, 
+        tgl1: tglinput,
+		//tgl1: {date},
+        },
+        success: function(hasil){
+            if(hasil=="minus"){
+                alert('{alerttgl}({tglreg})');
+                element.value = '{tgl1}';
+            }else if (hasil=="plus"){
+                alert('{alerttgll}');
+                element.value = '{tgl1}';
+			}
+        }
+    });
+}    
+
+$(document).ready(function()
+{
+    $("input#ptiid").click(function(event)
+    {
+        if(this.checked){
+            var regpid   = $("#regpid").val();
+            var hcid     = $("#vhcid").val();
+            var doc_id   = $("#vdoc_id").val();
+            var ifirm    = $("#ifirm").val();
+						var did    	 = $("#did").val();
+            var ptiid    = $(this).val();
+			
+			
+            var nama     = $(this).parent().find("#nm_ptiid").val();
+            var obj      = $(this);
+            var errorexp = "error";
+            var errormsg;
+			
+			//show jumlah
+			$(this).parent().parent().find("#jumlah").css("display","");
+			 
+            if(ifirm==""){
+                //jika ga dijamin
+                $.post('?mod=tindakan_pasien_inap_noheader&cmd=cek_tarif_treatment',{regpid:regpid,ptiid:ptiid,hcid:hcid,doc_id:doc_id,fgid:1},
+                    function(data) {
+                        if(data.match(errorexp)){
+                            obj.attr("checked", false);
+							obj.parent().parent().find("#jumlah").css("display","none");
+                            errormsg = data.split(".");
+                            alert(errormsg[1]);
+                        }else{													
+							/*if(did == 177) { 177 teh karyawan khusus kedoya
+                            	if(data==''){ //data terdeteksi tdk ada harga digrup dan kelasnya
+									obj.attr("checked", false);
+									obj.parent().parent().find("#jumlah").css("display","none");
+									alert(nama+" {NOSTANDAR}");
+                            	}
+							} else {*/
+								if(data<1){ //data terdeteksi tdk ada harga digrup dan kelasnya
+									obj.attr("checked", false);
+									obj.parent().parent().find("#jumlah").css("display","none");
+									alert(nama+" {NOSTANDAR}");
+                            	}
+							//}
+                        }
+                    }
+                );
+            
+            }else{
+                
+                //jika dijamin
+                $.post('?mod=tindakan_pasien_inap_noheader&cmd=cek_tarif_treatment',{regpid:regpid,ptiid:ptiid,hcid:hcid,doc_id:doc_id},
+                    function(data) {
+                        if(data.match(errorexp)){
+                            obj.attr("checked", false);
+							obj.parent().parent().find("#jumlah").css("display","none");
+                            errormsg = data.split(".");
+                            alert(errormsg[1]);
+                        }else{
+
+                            if(data<1){ //data terdeteksi tdk ada harga digrup dan kelasnya
+                                //cek settingan config
+                                $.post('?mod=tindakan_pasien_inap_noheader&cmd=cek_config_treatment',{regpid:regpid,ptiid:ptiid},
+                                    function(config) {
+                                        if(config.match(errorexp)){
+                                            obj.attr("checked", false);
+											obj.parent().parent().find("#jumlah").css("display","none");
+                                            errormsg = config.split(".");
+                                            alert(errormsg[1]);
+                                        }else{
+                                            
+                                            if(config=="t"){ //data terdeteksi tdk ada harga digrup dan kelasnya
+                                                obj.attr("checked", false);
+												obj.parent().parent().find("#jumlah").css("display","none");
+                                                alert(nama+" {NOHARGA_ALERT}");                      
+                                            }else{
+                                                if(confirm(nama+" {NOHARGA}")){
+                                                    
+                                                    //cek harga standar
+                                                    $.post('?mod=tindakan_pasien_inap_noheader&cmd=cek_tarif_treatment',{regpid:regpid,ptiid:ptiid,hcid:hcid,doc_id:doc_id,fgid:1},
+                                                        function(data) {
+                                                            if(data.match(errorexp)){
+                                                                obj.attr("checked", false);
+																obj.parent().parent().find("#jumlah").css("display","none");
+                                                                errormsg = data.split(".");
+                                                                alert(errormsg[1]);
+                                                            }else{
+                                                                if(data<1){ //data terdeteksi tdk ada harga digrup dan kelasnya
+                                                                    obj.attr("checked", false);
+																	obj.parent().parent().find("#jumlah").css("display","none");
+                                                                    alert(nama+" {NOSTANDAR}");
+                                                                }
+                                                            }
+                                                        }
+                                                    );                    
+                                                    
+                                                }else{
+                                                    obj.attr("checked", false);
+													obj.parent().parent().find("#jumlah").css("display","none");
+                                                }
+                                            }
+                                        
+                                        }
+                                    }
+                                );
+                                
+                            }
+                            
+                        }
+                    }
+                );
+                
+            }
+            
+        }else{
+			$(this).parent().parent().find("#jumlah").css("display","none");
+		}
+    });
+    
+    $("input#tambah_param").click(function(event)
+    {
+        if (confirm('{Tambah baru} ?')){
+            //cek di check ato ngga nya
+            var count = 0;
+            $("input#ptiid").each(function() {
+                if (this.checked){
+                    count++;    
+                }
+            })
+            if(count==0){
+                alert('{NOCHECK}');
+                return false;
+            }
+            $("#frm_input").submit();                        
+        }
+        return false;
+    });   
+    
+    //reset ceklist begitu change kelas
+    $("select#vhcid").change(function(event)
+    {
+        $("input#ptiid").each(function() {
+            if (this.checked){
+                $(this).attr("checked", false);
+            }
+        })
+    });
+    
+    //reset ceklist begitu change dokter
+    $("select#vdoc_id").change(function(event)
+    {
+        $("input#ptiid").each(function() {
+            if (this.checked){
+                $(this).attr("checked", false);
+            }
+        })
+    });
+    
+});
+                    
+</script>
+<form action="?mod=tindakan_pasien_inap&cmd=medical_treatment_act&pid={pid}&regpid={regpid}&{sid}" method="post" enctype="multipart/form-data" name="frm_input" id="frm_input">
+<input type="hidden" id="regpid" name="regpid" value="{regpid}" />
+<input type="hidden" id="ifirm" name="ifirm" value="{ifirm}" />
+<table width="100%">
+  <!--tr>
+    <td colspan="2" >{TIndakan Rehab Medik} </td>
+    </tr>
+	<tr-->
+  <tr>
+	    <td valign="top" class="label" width="170">{DEPT}</td>
+		<td valign="top">{VDEPT}</td>
+	
+      <td valign="top" class="label">{TANGGAL}</td>
+      <td colspan="3" valign="middle">
+      
+        <input type="text" name="tgl1" id="tgl1" size="20" maxlength="10" readonly="readonly" value="{tgl1}" onchange="tesregtgl(this.value)" /> 
+        <img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl1', 'dd-mm-y')" alt="Tanggal 1"/>
+        
+        <input name="waktu" value="{TIMENOW}" type="text"  size="6" /></td>
+	  </tr>
+	
+	<tr>
+      <td valign="top" class="label">{DOKTER}&nbsp;</td>
+      <td valign="top">{VDOKTER}</td>
+      <td valign="top" class="label" >{CLASS}</td>
+      <td valign="top">{VKELAS}</td>
+	    <td valign="top" class="label">Free Doctor Fee</td>
+	    <td valign="top">
+      <input name="foc" type="radio" value="f" />{Ya} &nbsp;
+			<input name="foc" type="radio" value="n" checked="checked" />{Tidak}</td>
+	</tr>
+	<tr>
+      <td valign="top" class="label">{CATATAN}&nbsp;</td>
+      <td valign="top"><textarea name="diagnosa" cols="55" rows="2"  id="diagnosa">{diagnosa}</textarea></td>
+  	  <td valign="top" class="label" style="display:{VNONENURSE};">{NURSE}</td>
+	  <td valign="top" style="display:{VNONENURSE};">{VNURSE}</td>
+  </tr>
+</table>
+<table width="100%">
+  <tr>
+    <td colspan="2" align="center" valign="middle">
+    <table width="100%"   cellspacing="0">
+	<!-- BEGIN DYNAMIC BLOCK: row -->
+      <tr>
+        <td width="5%">
+        <input name="ptiid[{ptiid}]" type="checkbox" id="ptiid" value="{ptiid}"/>
+        <input name="nj_ptiid[{ptiid}]" type="hidden" id="nj_ptiid" value="{nj_ptiid}" />
+        <input id="nm_ptiid" name="nm_ptiid[{ptiid}]" type="hidden" value="{VNAMA}" />
+        </td>
+        <td width="40px"><input name="jumlah[{ptiid}]" type="text" id="jumlah" value="1" size="1" style="display:none;" onkeyup="return checkInput(this);" /></td>
+        <td {consulstyle}>{VNAMA}<input name="pttid[{ptiid}]" type="hidden" id="pttid" value="0" /></td>
+      </tr>
+	<!-- END DYNAMIC BLOCK: row -->
+    </table></td>
+	<td width="51%" colspan="2" align="center" valign="middle">
+	<table width="100%"   cellspacing="0">
+	<!-- BEGIN DYNAMIC BLOCK: row2 -->
+      <tr>
+        <td width="5%">
+        <input name="ptiid[{ptiid}]" type="checkbox" id="ptiid" value="{ptiid}" style="display:{DISPLAY}" /> <!-- parent.topFrame.start(); -->
+        <input name="nj_ptiid[{ptiid}]" type="hidden" id="nj_ptiid" value="{nj_ptiid}" />
+        <input id="nm_ptiid" name="nm_ptiid[{ptiid}]" type="hidden" value="{VNAMA}" />
+        </td>
+        <td width="40px"><input name="jumlah[{ptiid}]" type="text" id="jumlah" value="1" size="1" style="display:none;"/></td>
+        <td {consulstyle}>{VNAMA}<input name="pttid[{ptiid}]" type="hidden" id="pttid" value="0"/></td>
+      </tr>
+	  <!-- END DYNAMIC BLOCK: row2 -->
+    </table></td>
+  </tr>
+</table>
+<td colspan="2" align="center" valign="middle">
+      <input type="button" name="Submit" value=" {SAVE} " id="tambah_param"/>&nbsp;
+      <input type="button" name="button"  value=" {TUTUP} "  onClick="top.window.close();" style="display:{none_none}" />
+      <input type="button" name="button"  value=" {NEXT} " onClick="window.location.replace('?mod=next_patient_queue&regpid={regpid}&doctor_id={doc_id}&tutup=1&dsid={VDSID}&{SID}');" style="display:{SHOWNEXT}" />
+	  </td>
+</form>
+<!-- end medical_treatment_add2.html -->

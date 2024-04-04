@@ -1,0 +1,28 @@
+<!-- start doctor_schedule_detail_kel.html -->
+<table width="100%" cellspacing="0"  >
+  <tr  > 
+    <td width="90" align="left" >{NAMA_DOKTER} 
+    <td width="603">: {VNAMA_DOKTER}</td>
+  <tr> 
+    <td align="left">{NAMA_DEPT}</td>
+    <td>: {VNAMA_DEPT}</td>
+  </tr>
+</table>
+<br>
+<table width="30%"    bgcolor="#000000">
+  
+  <tr>
+    <td bgcolor="#677E88"><font color="#FFFFFF">{HARI}</font></td>
+	<td align="center" bgcolor="#677E88"><font color="#FFFFFF">{JAM}</font></td>
+  </tr>
+ <!-- BEGIN DYNAMIC BLOCK: row -->
+          <tr onmouseout="this.style.backgroundColor='#F7F7F7'" onmouseover="this.style.backgroundColor='#C1C1C1'" style="BACKGROUND-COLOR: #F7F7F7"> 
+            <td width="155" align="left"> &nbsp;{HARI}</td>
+            <td align="center" {BG0}>{JAM}</td>
+          </tr>
+<!-- END DYNAMIC BLOCK: row -->
+  </table>
+  <BR>
+</body>
+</html>
+<!-- end doctor_schedule_detail_kel.html -->

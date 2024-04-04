@@ -1,0 +1,487 @@
+<script src="images/adm.js"></script>
+<script src="charts/Highcharts/js/highcharts.js"></script>
+<script src="charts/Highcharts/js/highcharts-more.js"></script>
+<script src="charts/Highcharts/js/modules/exporting.js"></script>
+<script type="text/javascript">
+function printPage() 
+{   
+  document.getElementById('divButtons').style.display='none'; 
+  window.print();
+    document.getElementById('divButtons').style.display='';
+  return false;
+} 
+
+function hideMe(id) {
+    document.getElementById(id).style.display = 'none';  
+}
+
+    $(function () {
+
+        var tensi = [{tensinya}],
+            rr = [{rrnya}],
+            nadi = [{nadinya}];
+        
+        var maxArray = [];
+        var minArray = [];
+        var dataArrayLength = tensi.length;
+        for (var i = 0; i < dataArrayLength; i++) {
+            minArray[i] = [tensi[i][0], tensi[i][1]];
+            maxArray[i] = [tensi[i][0], tensi[i][2]];
+        }
+
+        $('#container').highcharts({
+
+            title: {
+                text: 'Catatan Pasien'
+            },
+
+            xAxis: {
+                categories: [{jamnya}]
+            },
+
+            yAxis: {
+                title: {
+                    text: null
+                }
+            },
+
+            tooltip: {
+                crosshairs: true,
+                shared: true
+            },
+
+            legend: {
+            },
+                    
+            colors: ['#f15c80', '#90ed7d', '#263249'],
+
+            series: [{
+                name: 'Sistolik',
+                data: minArray,
+                zIndex: 1,
+                color: Highcharts.getOptions().colors[3],
+                marker: {
+                    fillColor: 'white',
+                    lineWidth: 2,
+                    lineColor: Highcharts.getOptions().colors[3],
+                }
+            }, {
+                name: 'Diastolik',
+                showInLegend: true, 
+                data: maxArray,
+                zIndex: 1,
+                color: Highcharts.getOptions().colors[1],
+                marker: {
+                    fillColor: 'white',
+                    lineWidth: 2,
+                    lineColor: Highcharts.getOptions().colors[1],
+                }
+            }, {
+                name: 'Nadi',
+                data: nadi,
+                zIndex: 1,
+                marker: {
+                    fillColor: 'white',
+                    lineWidth: 2,
+                    lineColor: Highcharts.getOptions().colors[5]
+                }
+            }, {
+                name: 'RR',
+                data: rr,
+                zIndex: 1,
+                marker: {
+                    fillColor: 'white',
+                    lineWidth: 2,
+                    lineColor: Highcharts.getOptions().colors[2]
+                }
+            },{
+                name: 'Tensi',
+                data: tensi,
+                type: 'arearange',
+                lineWidth: 0,
+                color: Highcharts.getOptions().colors[0],
+                fillOpacity: 0.3,
+                zIndex: 0
+            }]
+        });
+    });
+</script>
+<style type="text/css">
+table {
+    border-collapse:inherit;
+    border-spacing: 0;
+    border-right: 1px solid black;
+    border-bottom: 1px solid black;
+}
+</style>
+
+<!-- B: Page Print -->
+<div class="print_function" id="divButtons">
+  <input type="button" id="print" name="print" value="Print" onclick="printPage();" />
+ <!-- <input type="button" id="show" value="Reload" onclick="window.location.reload();" />-->
+  <input type="button" value="Close" onclick="window.close();" />  
+  <div style="float: right; font-family: arial verdana; font-size: 9pt; display:none"></div>
+</div>   
+<div class="print">
+    <table width="100%" border="1" style="border-bottom: 1px solid black;">
+        <tr>
+            <td rowspan="4" align="center" width="15%"><img src="images/logo.png" width="50px;"><br><br><p style="font-size: 14px;"><b>RS ROEMANI MUHAMMADIYAH SEMARANG</b></p></td>
+            <td colspan="2" rowspan="3" align="center"><p style="font-size: 14px;"><b>CATATAN RUANG PEMULIHAN</b></p></td>
+            <td colspan="2" width="40%">Nama : {VNAMA}</td>
+        </tr>
+        <tr>
+            <td colspan="2">NO RM : {VNORM}</td>
+        </tr>
+        <tr>
+            <td colspan="2">Tgl Lahir: {VTGLLHR}</td>
+        </tr>
+        <tr>
+            <td colspan="4" align="center">Tempelkan barcot / stiker identaitas pasien bila tersedia</td>
+        </tr>
+    </table>
+    <table width="100%">
+        <tr>
+            <td class="label">Jam masuk</td>
+            <td class="3">{jam_masuk} WIB</td>
+        </tr>
+        <tr>
+            <td class="label">Jalan Nafas</td>
+            <td colspan="3">{vjalan_nafas1}</td>
+        </tr>
+        <tr>
+            <td class="label">Pernafasan</td>
+            <td colspan="3">{vpernafasan1}</td>
+        </tr>
+        <tr>
+            <td class="label">Bila Spontan</td>
+            <td colspan="3">{vbila_spontan1}{vbila_spontan2}{vbila_spontan3}</td>
+        </tr>
+        <tr>
+            <td class="label">Kesadaran</td>
+            <td colspan="3">{vkesadaran1} {vkesadaran2} {vkesadaran3}</td>
+        </tr>
+        <tr>
+            <td colspan="4">
+                <table width="100%" id="table_catatan">
+                    <thead>
+                        <tr>
+                            <th rowspan="2">Jam</th>
+                            <th colspan="2">Tensi</th>
+                            <th rowspan="2">Nadi</th>
+                            <th rowspan="2">RR</th>
+                        </tr>
+                        <tr>
+                            <th>Siatolik</th>
+                            <th>Diastolik</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- BEGIN DYNAMIC BLOCK: row -->
+                        <tr>
+                            <td>
+                                {jamm}
+                                <!-- <input type="hidden" name="add[]" value="{dkcpid}">
+                                <input type="hidden" name="jamm[]" value="{jamm}" id="jamm{VNO}"> -->
+                            </td>
+                            <td><!-- <input type="hidden" id="siastolik{VNO}" name="siastolik[]" value="{siastolik}"> -->{siastolik}</td>
+                            <td><!-- <input type="hidden" id="diastolik{VNO}" name="diastolik[]" value="{diastolik}"> -->{diastolik}</td>
+                            <td><!-- <input type="hidden" id="nadi{VNO}" name="nadi[]" value="{nadi}"> -->{nadi}</td>
+                            <td><!-- <input type="hidden" id="rr{VNO}" name="rr[]" value="{rr}"> -->{rr}</td>
+                        </tr>
+                        <!-- END DYNAMIC BLOCK: row -->
+                    </tbody>
+                </table>
+                <div id="container" style="min-width: 310px; height: 300px; margin: 0 auto;" ></div>  
+            </td>
+        </tr>
+        <tr>
+            <td class="group tits" colspan="4">Catatan Pasca Operasi / Anastesi</td>
+        </tr>
+        <tr>
+            <td class="label">Jumlah urine</td>
+            <td colspan="3">{jumlah_urine} cc</td>
+        </tr>
+        <tr>
+            <td class="label">Komplikasi</td>
+            <td colspan="3">{komplikasi}</td>
+        </tr>
+        <tr>
+            <td class="label">Penatalaksanaan</td>
+            <td colspan="3">{penatalaksanaan}</td>
+        </tr>
+        <tr>
+            <td colspan="2" class="group tits">Instruksi Padca Sedasi / Anestesi</td>
+            <td colspan="2" class="group tits">Instruksi Khusus</td>
+        </tr>
+        <tr>
+            <td class="label">1. Infus</td>
+            <td>{infus}</td>
+            <td class="label">1. Posisi Pasien</td>
+            <td>{posisi_pasien}</td>
+        </tr>
+        <tr>
+            <td class="label">2. Antibiotika</td>
+            <td>{antibiotika}</td>
+            <td class="label">2. Awasi Tekanan Darah Post Operasi</td>
+            <td>{tekanan_darah_post_operasi}</td>
+        </tr>
+        <tr>
+            <td class="label">3. Analgetik</td>
+            <td>{analgetik}</td>
+            <td colspan="2">- Tiap {tiap_menit} menit, selama {selama} jam</td>
+        </tr>
+        <tr>
+            <td class="label">4. Anti Muntah</td>
+            <td>{anti_muntah}</td>
+            <td colspan="2">- Bila TD Sistole: {td_sistole}</td>
+        </tr>
+        <tr>
+            <td class="label">5. Minum</td>
+            <td>{minum}</td>
+            <td colspan="2">- Terapi {terapi}</td>
+        </tr>
+        <tr>
+            <td class="label">6. Lain - lain</td>
+            <td>{lain_lain}</td>
+            <td class="label">3. Lain-lain</td>
+            <td>{lain_lain_2}</td>
+        </tr>
+    </table>
+    <table width="100%">
+        <tr>
+            <td align="center" class="group tits">KRITERIA PASIEN KELUAR RUANG PEMULIHAN</td>
+        </tr>
+        <tr>
+            <td align="center" class="group tits">Aldrete Score Pasca General Anestesi (Dewasa)</td>
+        </tr>
+        <tr>
+            <td>
+                <table width="100%">
+                    <tr>
+                        <th>No</th>
+                        <th>Tanda</th>
+                        <th>Kriteria</th>
+                        <th>Score</th>
+                        <th>Nilai</th>
+                        <th>Ket</th>
+                    </tr>
+                    <tr>
+                        <td align="center">1</td>
+                        <td align="center">Motorik</td>
+                        <td>
+                            1.  Mampu menggerakkan 4 ektrimitas spontan <br>
+                            2.  Mampu menggerakkan 2 ektrimitas spontan<br>
+                            3.  Tidak mampu menggerakkan ekstrimitas
+
+                        </td>
+                        <td align="center">
+                            2<br>1<br>0
+                        </td>
+                        <td style="vertical-align: middle; text-align: center;">{nilai_1}</td>
+                        <td rowspan="6" align="center" style="vertical-align: middle; text-align: center;">Pasien bisa dipindah keruangan dengan nilai >= 8</td>
+                    </tr>
+                    <tr>
+                        <td align="center">2</td>
+                        <td align="center">Respirasi</td>
+                        <td>
+                            1.  Nafas adekuat, mampu nafas dalam & batuk<br>
+                            2.  Dyspneu, nafas terbatas<br>
+                            3.  Apneu/tidak bernafas
+
+                        </td>
+                        <td align="center">
+                            2<br>1<br>0
+                        </td>
+                        <td style="vertical-align: middle; text-align: center;">{nilai_2}</td>
+                    </tr>
+                    <tr>
+                        <td align="center">3</td>
+                        <td align="center">Sirkuasi</td>
+                        <td>
+                            1.  TD +- 20 mmHg nilai pra anestesi<br>
+                            2.  TD +- 20 - 50 mmHg dari anestesi<br>
+                            3.  TD +- 50 mm Hg dari pra anestesi
+
+                        </td>
+                        <td align="center">
+                            2<br>1<br>0
+                        </td>
+                        <td style="vertical-align: middle; text-align: center;">{nilai_3}</td>
+                    </tr>
+                    <tr>
+                        <td align="center">4</td>
+                        <td align="center">Kesadaran</td>
+                        <td>
+                            1.  Sadar penuh<br>
+                            2.  Bangun jika dipanggil<br>
+                            3.  Tidak ada respon<br>
+                        </td>
+                        <td align="center">
+                            2<br>1<br>0
+                        </td>
+                        <td style="vertical-align: middle; text-align: center;">{nilai_4}</td>
+                    </tr>
+                    <tr>
+                        <td align="center">5</td>
+                        <td align="center">Warna Kullit</td>
+                        <td>
+                            1.  Kemerahan<br>
+                            2.  Pucat<br>
+                            3.  Sianosis<br>
+                        </td>
+                        <td align="center">
+                            2<br>1<br>0
+                        </td>
+                        <td style="vertical-align: middle; text-align: center;">{nilai_5}</td>
+                    </tr>
+                    <tr>
+                        <td colspan="4" align="center">Jumlah</td>
+                        <td style="vertical-align: middle; text-align: center;">{jumlah_1}</td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+        <tr>
+            <td colspan="6" align="center" class="group tits">Steward Score Pasca General Anestesi (Anak)</td>
+        </tr>
+        <tr>
+            <td>
+                <table width="100%">
+                    <tr>
+                        <th>No</th>
+                        <th>Tanda</th>
+                        <th>Kriteria</th>
+                        <th>Score</th>
+                        <th>Nilai</th>
+                        <th>Ket</th>
+                    </tr>
+                    <tr>
+                        <td align="center">1</td>
+                        <td align="center">Kesadaran</td>
+                        <td>
+                            1.  Bangun<br>
+                            2.  Respon terhadap rangsang<br>
+                            3.  Tidak ada respon
+                        </td>
+                        <td align="center">
+                            2<br>1<br>0
+                        </td>
+                        <td style="vertical-align: middle; text-align: center;">{nilai_2_1}</td>
+                        <td rowspan="4" align="center" style="vertical-align: middle; text-align: center;">Pasien bisa dipindah keruangan dengan nilai >= 5</td>
+                    </tr>
+                    <tr>
+                        <td align="center">2</td>
+                        <td align="center">Respirasi</td>
+                        <td>
+                            1.  Batuk/menangis<br>
+                            2.  Pertahankan jalan nafas<br>
+                            3.  Perlu bantuan nafas
+                        </td>
+                        <td align="center">
+                            2<br>1<br>0
+                        </td>
+                        <td style="vertical-align: middle; text-align: center;">{nilai_2_2}</td>
+                    </tr>
+                    <tr>
+                        <td align="center">3</td>
+                        <td align="center">Motorik</td>
+                        <td>
+                            1.  Gerak bertujuan<br>
+                            2.  Gerak tanpa tujuan<br>
+                            3.  Tidak ada gerak
+                        </td>
+                        <td align="center">
+                            2<br>1<br>0
+                        </td>
+                        <td style="vertical-align: middle; text-align: center;">{nilai_2_3}</td>
+                    </tr>
+                    <tr>
+                        <td colspan="4" align="center">Jumlah</td>
+                        <td style="vertical-align: middle; text-align: center;">{jumlah_2}</td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+        <tr>
+            <td colspan="6" class="group tits">Bromage Score Pasca Regional Anestesi</td>
+        </tr>
+        <tr>
+            <td>
+                <table width="100%">
+                    <tr>
+                        <th>No</th>
+                        <th>Kriteria</th>
+                        <th>Score</th>
+                        <th>Nilai</th>
+                        <th>Ket</th>
+                    </tr>
+                    <tr>
+                        <td align="center">1</td>
+                        <td>Gerakan penuh di tungkai</td>
+                        <td align="center">
+                            0
+                        </td>
+                        <td rowspan="4" style="vertical-align: middle; text-align: center;">{nilai_3_1}</td>
+                        <td rowspan="4" align="center" style="vertical-align: middle; text-align: center;">Pasien bisa dipindah keruangan dengan nilai <= 2</td>
+                    </tr>
+                    <tr>
+                        <td align="center">2</td>
+                        <td>Tidak mampu ekstensi tungkai</td>
+                        <td align="center">
+                            1
+                        </td>
+                    </tr>
+                    <tr>
+                        <td align="center">3</td>
+                        <td>Tidak mampu fleksi lutut</td>
+                        <td align="center">
+                            2
+                        </td>
+                    </tr>
+                    <tr>
+                        <td align="center">4</td>
+                        <td>Tidak mampu fleksi pergelangan kaki</td>
+                        <td align="center">
+                            3
+                        </td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+    </table>
+    <table width="100%">
+        <tr>
+            <td class="label">Tanda Vital</td>
+            <td>TD: {td}</td>
+            <td>N: {n}</td>
+            <td>R: {r}</td>
+            <td colspan="2">SpO2: {spo2}</td>
+        </tr>
+        <tr>
+            <td class="label">Jam Keluar</td>
+            <td>{jam_keluar} WIB</td>
+            <td class="label">Dipindahkan ke</td>
+            <td colspan="3">{vdipindahkanke1}{vdipindahkanke2}{vdipindahkanke3}</td>
+        </tr>
+        <tr>
+            <td colspan="6"> </td>
+        </tr>
+        <tr>
+            <td colspan="3" align="center">
+                Dokter Anestesi<br><br><br>
+                {DOK_ANAS}<br>
+                Tanda tangan dan nama lengkap
+            </td>
+            <td colspan="3" align="center">
+                Perawat<br><br><br>
+                {PERAWATNYA}<br>
+                Tanda tangan dan nama lengkap
+            </td>
+        </tr>
+    </table>
+</div>
+
+  
+
+
+

@@ -1,0 +1,84 @@
+<!-- start obgyn_popup.html -->
+<script language="JavaScript1.2">
+	
+function tambah(nm,vl)
+{
+	var newE = window.opener.document.createElement("OPTION");
+	newE.text = nm;
+	newE.value = vl;
+	newE.selected = true;
+	window.opener.document.frm.ptiid.options.add(newE);
+	return true;
+}
+function kurang(vl)
+{
+	var f = window.opener.document.frm;
+	var maxnum = f.ptiid.options.length;
+	for(i=0;i<maxnum;i++)
+	{
+		if (f.ptiid.options[i].value==vl)
+		{
+	 		f.ptiid.options[i] = null;
+		}
+	}
+	return true;
+}
+function update_item(obj,nm,vl,k,hrg,hrg_doc,hrg_rs)
+{	
+	//var f = window.opener.document.frm;
+	if (obj.checked)
+	{		
+		k.bgColor="#BEBEBE";
+		window.opener.tam_obgyn_popup(nm,hrg,vl,'add',hrg_doc,hrg_rs);	}
+	else
+	{		
+		k.bgColor="";	
+		window.opener.tam_obgyn_popup(nm,hrg,vl,'del',hrg_doc,hrg_rs);		
+	}
+}
+function cek_toogle()
+{
+	var obj;
+	var k = "k";
+	var f = window.opener.document.frm;
+	var maxnum = f.ptiid.options.length;
+	document.frm.total.value=f.total.value;
+	for(i=0;i<maxnum;i++)
+	{
+		for (j=0;j<={MAXELEMENT};j++)
+		{
+			if (f.ptiid.options[i].value==document.frm.elements[j].value)
+			{
+				document.frm.elements[j].checked = true;
+				ptiid = f.ptiid.options[i].value;
+				obj = document.all('k'+ptiid);
+				obj.bgColor="#BEBEBE";
+			}
+		}
+	}
+}
+</script>  
+<body> 
+<!--<img src="images/icon/write1a[1].gif" width="32" height="32" align="absmiddle">--> 
+<h1>OBGYN</h1>
+<form action="?mod=act_set_radio&pid={PID}&tipe={TIPE}&cmd=admit_radiologi" name="frm" method="post">
+<div class="listing">
+<table width="100%"  align="left"  >
+	<tr> 
+		<th>&nbsp;</th>
+    	<th>&nbsp;OBGYN NAME</th>
+  	</tr>
+  	<!-- BEGIN DYNAMIC BLOCK: row -->
+  	<tr> 
+    		<td height="15" align="left" id="k{PTIID}"><input type="checkbox" name="p[{PTIID}]" value="{PTIID}" {DISABLE} class="small_checkbox"  onClick="update_item(this,'{OBGYN}','{PTIID}',k{PTIID},{VHRG},{VHRG_DOC},{VHRG_RS});"></td>
+      		<td>&nbsp; {OBGYN}</td>
+  	</tr>
+	{DATA2}
+  	<!-- END DYNAMIC BLOCK: row -->
+</table>
+
+<input type="button" name="submitBtn2" value=" Tutup "  onClick="window.close();">
+</div>
+</form>
+</body>		
+<!-- end obgyn_popup.html -->

@@ -1,0 +1,286 @@
+<!-- start rekapitulasi_harian.html -->
+<p align="center">{LAPORAN REKAPITULASI HARIAN PERBANDINGAN DATA KINERJA PROFESIONAL}. {RS NAME} - {RS PROVINSI}<br>
+(Comparative Data Of Profesional Performance)</p>
+<form action="?mod=perb_kinerja_prof" method="post" name="tampil"><table width="900"  cellspacing="0"><tr><td align="left"><p>&nbsp;</p>
+        
+        <table width="100%"  align="center"    >
+          
+          <tr>
+            <td width="15%">&nbsp;{PERIODA} : &nbsp; </td>
+            <td width="60%">{TGL1}-&nbsp;{BLN1} s/d {TGL2}-&nbsp;{BLN2},&nbsp;{TGL}           </td>
+            <td width="25%"><b>
+              <input type="submit" name="login_button"  value="{TAMPIL}" onClick="document.tampil.login_button.disabled=true;document.tampil.login_button.bgcolor='#ABB4CC';document.tampil.login_button.value='PLEASE WAIT ....';document.tampil.submit();" />
+            </b></td>
+          </tr>
+          <tr  >
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+        </table>        
+        <p>&nbsp;</p></td></tr></table></form>
+
+<div class="listing">
+<table width="900"   >
+<thead>
+  <tr> 
+    <th width="19" rowspan="3" > <p align="center"><font size="1">{NO}</font></p></th>
+    <th width="141" rowspan="3" ><div align="center"> 
+        <p><font size="1">{RAWAT INAP} ({RUANGAN})</font></p>
+      </div></th>
+    <th colspan="2"   ><div align="center"> 
+        <p><font size="1">{JML TT}</font></p>
+      </div></th>
+    <th width="43" rowspan="3"   ><div align="center"> 
+        <p><font size="1">{JML PASIEN SEBELUM}</font></p>
+      </div></th>
+    <th colspan="3"  ><div align="center"> 
+        <p><font size="1">{PASIEN MASUK RAWAT}</font></p>
+      </div></th>
+    <th colspan="5" ><div align="center"> 
+        <p><font size="1">{PASIEN KELUAR}</font></p>
+      </div></th>
+    <!-- <td width="64" rowspan="3" class="TDBorder"><div align="center"> 
+        <p><font size="1">LAMA DI RAWAT (JAM)</font></p>
+      </div></td> -->
+    <th width="32" rowspan="3"   ><div align="center"> 
+        <p><font size="1">HP<br>
+          ({Pasien Sisa})</font></p>
+      </div></th>
+    <th width="34" rowspan="3"   ><div align="center"> 
+        <p><font size="1">LOS<br>
+          {Lama Rawat}<br>
+          ({Hari}) </font></p>
+      </div></th>
+    <th width="19" rowspan="3" align="center" valign="middle" ><div align="center"> 
+        <p><font size="1">ALOS<br>
+          ({Hari}) </font></p>
+      </div></th>
+    <th  width="34" rowspan="3"><div align="center"> 
+        <p><font size="1">BOR<br>
+          (%) </font></p>
+      </div></th>
+    <th width="32" rowspan="3"><div align="center"> 
+        <p><font size="1">TOI<br>
+          ({Hari}) </font></p>
+      </div></th>
+    <th width="34" rowspan="3" ><div align="center"> 
+        <p><font size="1">BTO<br>
+          ({Kali}) </font></p>
+      </div></th>
+    <th  width="34" rowspan="3"><div align="center"> 
+        <p><font size="1">NDR<br>
+          (%)</font></p>
+      </div></th>
+    <th width="67" rowspan="3" ><div align="center"> 
+        <p><font size="1">GDR<br>
+          (%)</font></p>
+      </div></th>
+  </tr>
+  <tr> 
+		<th width="21" rowspan="2" align="center"   ><font size="1">{Kapasitas}</font></th>
+    <th width="22" rowspan="2" align="center"   ><font size="1">{Tersedia}</font></th>
+    <th width="48" rowspan="2"  ><div align="center"> 
+        <p><font size="1">{MSK}</font></p>
+      </div></th>
+    <th width="43" rowspan="2" ><div align="center"> 
+        <p><font size="1">{PND}</font></p>
+      </div></th>
+    <th width="43" rowspan="2"  ><div align="center"> 
+        <p><font size="1">{JML}</font></p>
+      </div></th>
+    <th width="39" rowspan="2"  ><div align="center"> 
+        <p><font size="1">{HIDUP}</font></p>
+      </div></th>
+    <th width="43" rowspan="2"  ><div align="center"> 
+        <p><font size="1">{DI PND}</font></p>
+      </div></th>
+    <th colspan="2" ><div align="center"> 
+        <p><font size="1">{MENINGGAL}</font></p>
+      </div></th>
+    <th width="33" rowspan="2"  ><div align="center"> 
+        <p><font size="1">{JML}</font></p>
+      </div></th>
+  </tr>
+  <tr> 
+    
+    <th width="59" height="12"  ><div align="center"> 
+        <p><font size="1">&lt;48 {JAM}</font></p>
+      </div></th>
+    <th width="51"  ><div align="center"> 
+        <p><font size="1">&gt;48 {JAM}</font></p>
+      </div></th>
+  </tr>
+  <tr > 
+    <th ><div align="center" > 
+        <p ><font size="1">1</font></p>
+      </div></th>
+    <th ><div align="center"> 
+        <p><font size="1">2</font></p>
+      </div></th>
+    <th  ><div align="center"> 
+        <p ><font size="1">3</font></p>
+      </div></th>
+    <th align="center"  ><font size="1">4</font></th>
+    <th  ><div align="center"> 
+        <p><font size="1">5</font></p>
+      </div></th>
+    <th  ><div align="center"> 
+        <p><font size="1">6</font></p>
+      </div></th>
+    <th ><div align="center"> 
+        <p><font size="1">7</font></p>
+      </div></th>
+    <th  ><div align="center"> 
+        <p><font size="1">8</font></p>
+      </div></th>
+    <th ><div align="center"> 
+        <p ><font size="1">9</font></p>
+      </div></th>
+    <th  ><div align="center"> 
+        <p><font size="1">10</font></p>
+      </div></th>
+    <th  ><div align="center"> 
+        <p><font size="1">11</font></p>
+      </div></th>
+    <th  ><div align="center"> 
+        <p><font size="1">12</font></p>
+      </div></th>
+    <th  ><div align="center"> 
+        <p><font size="1">13</font></p>
+      </div></th>
+    <th  ><div align="center"> 
+        <p><font size="1">14</font></p>
+      </div></th>
+    <th   ><div align="center"> 
+        <p><font size="1">15</font></p>
+      </div></th>
+    <th ><div align="center"> 
+        <p><font size="1">16</font></p>
+      </div></th>
+    <th ><div align="center"><font size="1">17</font></div></th>
+    <th ><div align="center"> 
+        <p><font size="1">18</font></p>
+      </div></th>
+    <th ><div align="center"> 
+        <p><font size="1">19</font></p>
+      </div></th>
+    <th ><div align="center"> 
+        <p><font size="1">20</font></p>
+      </div></th>
+    <th ><div align="center"> 
+        <p><font size="1">21</font></p>
+      </div></th>
+    <!-- <td class="TDBorder"><div align="center"> 
+        <p><font size="1">21</font></p>
+      </div></td> -->
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr> 
+    <td >&nbsp;{VNO}</td>
+    <td >&nbsp;{VRUANG}</td>
+    <td align="right"  >&nbsp;{VKAP}&nbsp;</td>
+    <td align="right"  >&nbsp;{VJMLTT}&nbsp;</td>
+    <td align="right"  >&nbsp;{VJMLPSBLM}&nbsp;</td>
+    <td  align="right" >&nbsp;{VPMSK}&nbsp;</td>
+    <td  align="right" >&nbsp;{VPND}&nbsp;</td>
+    <td  align="right" >&nbsp;{VJMLMSK}&nbsp;</td>
+    <td  align="right" >&nbsp;{VHDP}&nbsp;</td>
+    <td  align="right" >&nbsp;{VDIPND}&nbsp;</td>
+    <td  align="right" >&nbsp;{VMENK48}&nbsp;</td>
+    <td  align="right" >&nbsp;{VMENL48}&nbsp;</td>
+    <td  align="right" >&nbsp;{VJMLKLR}&nbsp;</td>
+    <!--  <td class="TDBorder" align="right">&nbsp;{VLMRWT}&nbsp;</td> -->
+    <td align="right"  >&nbsp;{VHP}&nbsp;</td>
+    <td align="right"  >&nbsp;{VLOS}&nbsp;</td>
+    <td  align="right">&nbsp;{VALOS}&nbsp;</td>
+    <td  align="right">&nbsp;{VBOR}&nbsp;</td>
+    <td  align="right">&nbsp;{VTOI}&nbsp;</td>
+    <td  align="right">&nbsp;{VBTO}&nbsp;</td>
+    <td  align="right">&nbsp;{VNDR}&nbsp;</td>
+    <td  align="right">&nbsp;{VGDR}&nbsp;</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  <tr > 
+    <td >&nbsp;</td>
+    <td >&nbsp;JUMLAH</td>
+    <td align="right"  >&nbsp;{TVKAP}&nbsp;</td>
+    <td align="right"  >&nbsp;{TVJMLTT}&nbsp;</td>
+    <td align="right"  >&nbsp;{TVJMLPSBLM}&nbsp;</td>
+    <td align="right"  >&nbsp;{TVPMSK}&nbsp;</td>
+    <td align="right"  >&nbsp;{TVPND}&nbsp;</td>
+    <td align="right"  >&nbsp;{TVJMLMSK}&nbsp;</td>
+    <td align="right"  >&nbsp;{TVHDP}&nbsp;</td>
+    <td align="right"  >&nbsp;{TVDIPND}&nbsp;</td>
+    <td align="right"  >&nbsp;{TVMENK48}&nbsp;</td>
+    <td align="right"  >&nbsp;{TVMENL48}&nbsp;</td>
+    <td align="right"  >&nbsp;{TVJMLKLR}&nbsp;</td>
+    <!--  <td class="TDBorder" align="right">&nbsp;{TVLMRWT}&nbsp;</td> -->
+    <td align="right"  >&nbsp;{TVHP}&nbsp;</td>
+    <td align="right"  >&nbsp;{TVLOS}&nbsp;</td>
+    <td  align="right">{TVALOS}</td>
+    <td  align="right">&nbsp;{TVBOR}&nbsp;</td>
+    <td  align="right">&nbsp;{TVTOI}&nbsp;</td>
+    <td  align="right">&nbsp;{TVBTO}&nbsp;</td>
+    <td  align="right">&nbsp;{TVNDR}&nbsp;</td>
+    <td  align="right">&nbsp;{TVGDR}&nbsp;</td>
+  </tr>
+</thead>  
+</table>
+</div>
+<br>
+<br>
+<br>
+<table width="100%"  align="left"  >
+  <tr> 
+    <td width="6%">&nbsp;</td>
+    <td width="24%">{Keterangan} :</td>
+    <td width="42%">&nbsp;</td>
+    <td width="28%">&nbsp;</td>
+  </tr>
+  <tr> 
+    <td>&nbsp;</td>
+    <td>ALOS ( Average Length of Stay )</td>
+    <td> : 6 - 9 {Hari}</td>
+    <td>&nbsp;</td>
+  </tr>
+  <tr> 
+    <td>&nbsp;</td>
+    <td>BOR ( Bed Occupation Rates )</td>
+    <td> : 60 % - 85 %</td>
+    <td>&nbsp;</td>
+  </tr>
+  <tr> 
+    <td>&nbsp;</td>
+    <td>TOI ( Turn Over Interval )</td>
+    <td> : 1 - 3 {Hari}</td>
+    <td>&nbsp;</td>
+  </tr>
+  <tr> 
+    <td>&nbsp;</td>
+    <td>BTO ( Bed Turn Over )</td>
+    <td> : 40 - 50 {Kali}</td>
+    <td>&nbsp;</td>
+  </tr>
+  <tr> 
+    <td>&nbsp;</td>
+    <td>NDR ( Net Death Rate )</td>
+    <td> : &lt; 25 %</td>
+    <td>&nbsp;</td>
+  </tr>
+  <tr> 
+    <td>&nbsp;</td>
+    <td>GDR ( Gross Death Rate )</td>
+    <td> : &lt;= 45 %</td>
+    <td>&nbsp;</td>
+  </tr>
+  <tr> 
+    <td colspan="4" align="center">&nbsp;</td>
+  </tr>
+  <tr>
+    <td colspan="4" align="center"><input name="Input"  type="button" value="{Kembali}" onClick="window.location.href('?mod=perb_kinerja_prof_bln&{SID}')"> 
+      &nbsp; <input name="Input"  type="button" value="{Tutup}" onClick="window.close();"></td>
+  </tr>
+</table>
+<br>
+<!-- end rekapitulasi_harian.html -->

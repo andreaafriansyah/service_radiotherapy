@@ -1,0 +1,228 @@
+<!-- start patient_persalinan_add.html --> 
+<font color="red">{MSG}</font>
+<link href="images/print.css" rel="stylesheet" type="text/css">
+<style type="text/css">
+<!--
+.curimg {
+	cursor: hand;
+}
+-->
+</style>
+<script language="JavaScript">
+
+function chkform_addform(frm)
+{
+  if (frm.pjid.options[frm.pjid.selectedIndex].value=='') return msgFilterErr('{Harap isi dengan lengkap}',frm.pjid);
+  //if (!status()) return msgFilterErr('{Harap isi dengan lengkap}',addform.is_doc[0]);
+  if (frm.doc_id.options[frm.doc_id.selectedIndex].value=='') return msgFilterErr('{Harap isi dengan lengkap}',frm.doc_id); 
+  if (frm.hcid.options[frm.hcid.selectedIndex].value=='') return msgFilterErr('{Harap isi dengan lengkap}',frm.hcid);
+  if (frm.treatment_anastesi.options[frm.treatment_anastesi.selectedIndex].value!='')
+	{
+	 if (frm.doc_anastesi.options[frm.doc_anastesi.selectedIndex].value=='') return msgFilterErr('Harap isi dengan lengkap',frm.doc_anastesi);
+	}
+	if (frm.treatment_anak.options[frm.treatment_anak.selectedIndex].value!='')
+	{
+	 if (frm.doc_res.options[frm.doc_res.selectedIndex].value=='') return msgFilterErr('Harap isi dengan lengkap',frm.doc_res);
+	}
+  //if (frm.obrid.options[frm.obrid.selectedIndex].value=='') return msgFilterErr('{Harap isi dengan lengkap}',frm.obrid);
+  if (!cek_lahir()) return msgFilterErr('{Harap isi dengan lengkap}',addform.lahir[0]);
+	return true;
+	
+}
+
+function status()
+{
+	 if ((!addform.is_doc[0].checked) && (!addform.is_doc[1].checked))
+  	{
+    	return false;
+  	}
+	return true;
+}
+function cek_lahir()
+{
+	 if ((!addform.lahir[0].checked) && (!addform.lahir[1].checked))
+  	{
+    	return false;
+  	}
+	return true;
+}
+
+function ganti_detail()
+{
+	var d = document.addform.d.options[document.addform.d.selectedIndex].value;	
+	var m = document.addform.m.options[document.addform.m.selectedIndex].value;
+	var y = document.addform.y.options[document.addform.y.selectedIndex].value;
+	var doc1 = document.addform.doc1.options[document.addform.doc1.selectedIndex].value;
+	var eqid = document.addform.eqid.options[document.addform.eqid.selectedIndex].value;
+	var etid = document.addform.etid.options[document.addform.etid.selectedIndex].value;
+	var prstid = document.addform.prstid.options[document.addform.prstid.selectedIndex].value;
+	var obrid = document.addform.obrid.options[document.addform.obrid.selectedIndex].value;
+	var pjid = document.addform.pjid.options[document.addform.pjid.selectedIndex].value;
+	var lahir_y = document.addform.lahir[0].checked;
+	var lahir_t = document.addform.lahir[1].checked;
+	
+	location.href='?mod=patient_persalinan&act=ganti_pilihan&pid={PID}&regpid={REGPID}&d='+d+'&m='+m+'&pjid='+pjid+'&y='+y+'&doc1='+doc1+'&eqid='+eqid+'&obrid='+obrid+'&prstid='+prstid+'&lahir_y='+lahir_y+'&lahir_t='+lahir_t+'&etid='+etid+'&{SID}';
+	return true;
+}
+
+function ganti_alat()
+{
+
+	var d = document.addform.d.options[document.addform.d.selectedIndex].value;	
+	var m = document.addform.m.options[document.addform.m.selectedIndex].value;
+	var y = document.addform.y.options[document.addform.y.selectedIndex].value;
+	var doc1 = document.addform.doc1.options[document.addform.doc1.selectedIndex].value;
+	var eqid = document.addform.eqid.options[document.addform.eqid.selectedIndex].value;
+	var prstid = document.addform.prstid.options[document.addform.prstid.selectedIndex].value;
+	var obrid = document.addform.obrid.options[document.addform.obrid.selectedIndex].value;
+	var pjid = document.addform.pjid.options[document.addform.pjid.selectedIndex].value;
+	//var jam = document.addform.jam.value;
+	
+	location.href='?mod=patient_persalinan&pid={PID}&regpid={REGPID}&d='+d+'&m='+m+'&pjid='+pjid+'&y='+y+'&doc1='+doc1+'&eqid='+eqid+'&obrid='+obrid+'&prstid='+prstid+'&{SID}';
+	return true;
+}
+
+function tambah_alats()
+{
+	
+	if (!checkBlankAndNumber(addform.jml_alat)) return false;
+	if (!checkBlank(addform.eqid)) return false;
+
+	var d = document.addform.d.options[document.addform.d.selectedIndex].value;	
+	var m = document.addform.m.options[document.addform.m.selectedIndex].value;
+	var y = document.addform.y.options[document.addform.y.selectedIndex].value;
+	var doc1 = document.addform.doc1.options[document.addform.doc1.selectedIndex].value;
+	var eqid = document.addform.eqid.options[document.addform.eqid.selectedIndex].value;
+	var etid = document.addform.etid.options[document.addform.etid.selectedIndex].value;
+	var obrid = document.addform.obrid.options[document.addform.obrid.selectedIndex].value;
+	var prstid = document.addform.prstid.options[document.addform.prstid.selectedIndex].value;
+	var pjid = document.addform.pjid.options[document.addform.pjid.selectedIndex].value;
+	var jml_alat = document.addform.jml_alat.value;
+	var doc_id = document.addform.doc_id.options[document.addform.doc_id.selectedIndex].value;
+	var lahir_y = document.addform.lahir[0].checked;
+	var lahir_t = document.addform.lahir[1].checked;
+		
+	location.href='?mod=patient_persalinan&act=tambah_alat&pid={PID}&regpid={REGPID}&d='+d+'&m='+m+'&pjid='+pjid+'&y='+y+'&doc1='+doc1+'&eqid='+eqid+'&etid='+etid+'&jml_alat='+jml_alat+'&lahir_y='+lahir_y+'&lahir_t='+lahir_t+'&doc_id='+doc_id+'&obrid='+obrid+'&prstid='+prstid+'&{SID}';
+	return true;
+}
+
+function resett()
+{
+window.locationClick='?mod=patient_persalinan&act=reset&pid={PID}&regpid={REGPID}&{SID}';
+}
+
+function drop_alat(obaid)
+{
+
+location.href='?mod=ob_order_act&act=drop_alat&pid={PID}&regpid={REGPID}&obaid='+obaid+'&{SID}';
+return true;
+
+}
+function ubah_value(frm)
+{
+	frm.action  = "?mod=patient_persalinan&regpid={REGPID}&pid={PID}&action={MY_ACT}&{SID}";
+	frm.action += "{ADD_URL}";
+	frm.submit();
+}
+</script>
+<!-- <body onunload="resett();"> -->
+{BODY}
+<form action="" name="addform" id="addform" method="post" onSubmit="return chkform_addform(this)" {VDISPLAY1}>
+			<input type="hidden" name="act" value="{ADD}">{VOBOID}  
+          <table width="100%">
+            <tr> 
+              <td width="18%" class="label">{TGL_OR}</td>
+              <td width="47%"  >: {VTGL}</td>
+            </tr>
+            <tr> 
+              <td class="label">Treatment * </td>
+              <td  >: <font size="3">{VDETAIL_JENIS}</font></td>
+            </tr>
+            <tr style="display:none"> 
+              <td class="label">{IS_DOC}</td>
+              <td  >: {VIS_DOC}</td>
+            </tr>
+            <tr> 
+              <td class="label">{DOKTER}</td>
+              <td >: {VDOKTER1}</td>
+            </tr>
+            <tr>
+              <td class="label">{DOKTER_GANTI}</td>
+              <td  >: {VDOKTER1_GANTI}</td>
+            </tr>
+            <tr>
+              <td class="label">{ASISTEN}</td>
+              <td  >: {VDOKTER2} </td>
+            </tr>
+            <tr> 
+              <td class="label">{KELAS} * </td>
+              <td  >: {VKELAS}</td>
+            </tr>
+            <tr> 
+              <td class="label">{RUANG_BERSALIN}</td>
+              <td  >: {VRUANG}</td>
+            </tr>
+            <tr>
+              <td class="label">{RUANG_OBSERVASI}</td>
+              <td  >: {VRUANG_OBSERVATION} </td>
+            </tr>
+            <tr> 
+              <td colspan="2" align="left" class="group"  >ANESTHESY</td>
+            </tr>
+            <tr> 
+              <td class="label">Treatment</td>
+              <td valign="middle"  >: 
+                {TREATMENT_ANASTESI}</td>
+            </tr>
+            <tr>
+              <td class="label">{Nama Dokter}</td>
+              <td  >: {VDOC_ANASTESI}</td>
+            </tr>
+            <tr>
+              <td class="label">{ASISTEN}</td>
+              <td >: {VDOC_ANASTESI2}</td>
+            </tr>
+            
+            <tr> 
+              <td colspan="2" align="left" class="group" > PEDIATRIC</td>
+            </tr>
+            <tr> 
+              <td class="label">Treatment</td>
+              <td  >: {VPED_TREATMENT}</td>
+            </tr>
+            <tr> 
+              <td class="label">Doctor</td>
+              <td  >: {VDOC_RESUSITASI}</td>
+            </tr>
+
+            <tr>
+              <td class="label">{ASISTEN}</td>
+              <td  >: {VDOC_RESUSITASI2}</td>
+            </tr>
+            
+            <tr> 
+              <td class="label">{LAHIR} *</td>
+              <td  >: 
+                <input type="radio" name="lahir" value="t" {CHECK_Y}> 
+                &nbsp;{Ya}&nbsp;&nbsp; 
+                <input type="radio" name="lahir" value="f" {CHECK_T}> 
+                &nbsp;{Tidak}</td>
+            </tr>
+            <tr>
+              <td colspan="2" class="label">{TIND} </td>
+            </tr>
+          </table>
+          <!-- BEGIN DYNAMIC BLOCK: row -->
+
+          <!-- END DYNAMIC BLOCK: row -->
+    <input  name="doSubmit" type="{TYPE}" id="doSubmit" value="{SUBMIT}"{VIEWW} {VIEW}>
+    <input  type="button" name="Button" value="{CLOSE}" onClick="window.close();">
+</form>
+			<!--<div class="listing" {VDISPLAY2}>
+			<table width="100%">
+				<tr>
+					<td>{VMSG}</td>
+				</tr>
+			</table>
+			</div>-->
+<!-- end patient_persalinan_add.html -->

@@ -1,0 +1,69 @@
+<!-- start editStatusKeadaanKeluar -->
+<script type="text/javascript">
+  function cancel_dead(regpid,pid)
+  {
+
+       NewWindow("?mod=authentifikasi&mode=admin&autgid=14&id=1&description=batal_meninggal&{sid}", "uncheckedtagihan", 600, 500, "no");
+  }
+
+
+  function set_val(id)
+  {
+     window.location.replace("?mod=editStatusKeadaanKeluar&pid={VPID}&is_cancel_dead=t&regpid={VREGPID}&{SID}");
+
+  }
+  function tes_page()
+  {
+
+    alert('tes');
+     //window.opener.location.reload();
+    // window.close();
+  }
+</script>
+<h1>{TITLE}</h1>
+<div class='listing'>
+  <table width='100%'>
+    <tbody>
+      <tr>
+        <td class='label' width='50%'><b>KEADAAN KELUAR PASIEN</b></td>
+        <Td>{VKEADAAN_KELUAR}</Td>
+      </tr>
+      <tr style='display:{vnone_mati}'>
+        <td colspan="2" class='label' align='center'><input type='button' value='Batal Meninggal' onclick='cancel_dead({VREGPID},{VPID});'/></td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+<!--form name="frm" action="?mod=editStatusKeadaanKeluar&pid={VPID}&regpid={VREGPID}&{SID}" method="post">
+<table width="100%" border="0" cellspacing="0" cellpadding="0">
+<tr>
+  <td width="1"><input type="radio" name="keadaan_keluar" id="keadaan_keluar[1]" value="1" {ch1} /></td>
+  <td><strong>{Sembuh}</strong></td>
+</tr>
+<tr>
+  <td>&nbsp;</td>
+  <td><strong>{Belum Sembuh}</strong></td>
+</tr>
+<tr>
+  <td>&nbsp;</td>
+  <td><input type="radio" name="keadaan_keluar" id="keadaan_keluar[2]" value="2" {ch2} /> 
+    {Membaik}</td>
+</tr>
+<tr>
+  <td>&nbsp;</td>
+  <td><input type="radio" name="keadaan_keluar" id="keadaan_keluar[3]" value="3" {ch3} />
+{Memburuk}</td>
+</tr>
+<tr>
+  <td><input type="radio" name="keadaan_keluar" id="keadaan_keluar[4]" value="4" {ch4} /></td>
+  <td><strong>{Mati &gt; 48 jam}</strong></td>
+</tr>
+<tr>
+  <td><input type="radio" name="keadaan_keluar" id="keadaan_keluar[5]" value="5" {ch5} /></td>
+  <td><strong>{Mati &lt; 48 jam}</strong></td>
+</tr>
+</table>
+<input name="bSave" type="submit" id="bSave" value="{Simpan}" />
+<input type="button" name="bBatal" id="bBatal" value="{Batal}" onclick="window.close();" />
+</form-->
+<!-- end editStatusKeadaanKeluar -->

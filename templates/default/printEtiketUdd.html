@@ -1,0 +1,379 @@
+
+<!-- START: printEtiket.html -->
+
+<style media="print">
+    @page {
+        margin: 0;
+        padding: 0;
+    }
+    body {
+        margin-left: -.4cm !important;
+        margin-top: -1.9cm !important;
+    }
+</style>
+
+<script src="assets/scripts/jquery.maskedinput.js" type="text/javascript"></script>
+
+<script type="text/javascript" src="assets/scripts/jsBarcode/CODE128.js"></script>
+<script type="text/javascript" src="assets/scripts/jsBarcode/JsBarcode.js"></script>
+<script language="JavaScript">
+  jQuery(function($){
+//     $("#ed").mask("99-99-9999");
+      
+      
+    var ex = document.querySelectorAll(".exp_all");
+
+    for(i=0;i<ex.length;i++)
+    {
+       $(ex[i]).mask("99-99-9999");
+    }
+    
+    
+  });
+
+  $(document).ready(function(){
+
+    var resep = '{NOMOR_RESEP}';
+    $(".barc").JsBarcode(resep, {
+            quite: 10,
+            format: "CODE128",
+            displayValue: false,
+            height:17,
+            width:2,
+            font:"monospace",
+            textAlign:"center",
+            fontSize: 11,
+            backgroundColor:"",
+            lineColor:"#000"
+        });
+
+
+    showEtiket();
+
+  });
+
+
+  function showEtiket()
+  {
+    var waktu = document.getElementById('waktunya').value;
+    var tgl = document.getElementById('tglnya').value;
+
+    if(waktu=='' && tgl=='')
+    {
+
+      var c = document.querySelectorAll("#label-wrap");
+
+      for(i=0;i<c.length;i++)
+      {
+        if((c[i].getAttribute('data-id')) == 'all')
+        {
+          c[i].style.display = '';
+        }
+      }
+    }
+    else if(waktu != '' && tgl=='')
+    {
+
+      var c = document.querySelectorAll("#label-wrap");
+
+      for(i=0;i<c.length;i++)
+      {
+        if((c[i].getAttribute('data-waktu')) == waktu)
+        {
+          c[i].style.display = '';
+        }
+        else
+        {
+          c[i].style.display = 'none';
+        }
+      }
+    }
+    else if(tgl != '' && waktu=='')
+    {
+
+      var c = document.querySelectorAll("#label-wrap");
+
+      for(i=0;i<c.length;i++)
+      {
+        if((c[i].getAttribute('data-tgl')) == tgl)
+        {
+          c[i].style.display = '';
+        }
+        else
+        {
+          c[i].style.display = 'none';
+        }
+      }
+    }
+    else if(tgl != '' && waktu!='')
+    {
+
+      var c = document.querySelectorAll("#label-wrap");
+
+      for(i=0;i<c.length;i++)
+      {
+        if((c[i].getAttribute('data-tgl')) == tgl && (c[i].getAttribute('data-waktu'))==waktu)
+        {
+          c[i].style.display = '';
+        }
+        else
+        {
+          c[i].style.display = 'none';
+        }
+      }
+    }
+    
+
+    
+  }
+
+  function printAsPdf() {
+
+    String.prototype.allReplace = function(obj) {
+      var retStr = this;
+      for (var x in obj) {
+        retStr = retStr.replace(new RegExp(x, 'g'), obj[x]);
+      }
+      return retStr;
+    };
+
+    var nores_tgls          = $('div[id=nores-tgl]:visible').get().reverse(),
+        namas               = $('strong[id=nama]:visible').get().reverse(),
+        docs                = $('div[id=doc]:visible').get().reverse(),
+        dobs                = $('strong[id=dob]:visible').get().reverse(),
+        hari_tgls           = $('strong[id=hari-tgl]:visible').get().reverse(),
+        waktu_keadaans      = $('span[id=waktu-keadaan]:visible').get().reverse(),
+        jam_minums          = $('span[id=jam-minum]:visible').get().reverse(),
+        routes              = $('div[id=route]:visible').get().reverse(),
+        qtys                = $('span[id=qty]:visible').get().reverse(),
+        namaobats           = $('span[id=namaobat]:visible').get().reverse(),
+        tots                = $('span[id=qtot]:visible').get().reverse(),
+        intruksi_tambahans  = $('div[id=intruksi-tambahan]:visible').get().reverse(),
+        detail_racikans     = $('div[id=detail-racikan]:visible').get().reverse(),
+        signa_acdc          = $('div[id=signa-acdc]:visible').get().reverse();        
+
+    var datas = {};
+
+    $.each(nores_tgls, function(k,v){
+      nt = $(v).html().trim().split(' - ');
+      rep_string_detail_racikan = {
+        "&nbsp;" : "",
+        '<table width="100%">' : "",
+        '<tbody>' : "",
+        '<tr>' : "",
+        '<td width="70%">' : "",
+        '<td width="10%" align="center">' : "",
+        '</td>' : "__",
+        '</tr>' : "\n",
+        '</tbody>' : "",
+        '</table>' : ""
+      };
+
+      datas[k] = {};
+      datas[k]['NO_RES']            = nt[0];
+      datas[k]['TGL_RES']           = nt[1];
+      datas[k]['NAMA']              = $(namas)[k] ? $(namas)[k].innerHTML.trim().replace('&nbsp;','') : '';
+      datas[k]['DOC']               = $(docs)[k] ? $(docs)[k].innerHTML.trim().replace('&nbsp;','') : '';
+      datas[k]['DOB']               = $(dobs)[k] ? $(dobs)[k].innerHTML.trim().replace('&nbsp;','') : '';
+      datas[k]['HARI_TGL']          = $(hari_tgls)[k] ? $(hari_tgls)[k].innerHTML.trim().replace('&nbsp;','') : '';
+      datas[k]['WAKTU_KEADAAN']     = $(waktu_keadaans)[k] ? $(waktu_keadaans)[k].innerHTML.trim().replace('&nbsp;','') : '';
+      datas[k]['JAM_MINUM']         = $(jam_minums)[k] ? $(jam_minums)[k].innerHTML.trim().replace('&nbsp;','') : '';
+      datas[k]['ROUTE']             = $(routes)[k] ? $(routes)[k].innerHTML.trim().replace('&nbsp;','') : '';
+      datas[k]['QTY']               = $(qtys)[k] ? $(qtys)[k].innerHTML.trim().replace('&nbsp;','') : '';
+      datas[k]['NAMAOBAT']          = $(namaobats)[k] ? $(namaobats)[k].innerHTML.trim().replace('&nbsp;','') : '';
+      datas[k]['QTOT']              = $(tots)[k] ? $(tots)[k].innerHTML.trim().replace('&nbsp;','') : '';
+      datas[k]['SIGNA_ACDC']             = $(signa_acdc)[k] ? $(signa_acdc)[k].innerHTML.trim().replace('&nbsp;','') : '';
+      datas[k]['INTRUKSI_TAMBAHAN'] = $(intruksi_tambahans)[k] ? $(intruksi_tambahans)[k].innerHTML.trim().replace('&nbsp;','') : '';
+      datas[k]['DETAIL_RACIKAN']    = $(detail_racikans)[k] ? $(detail_racikans)[k].innerHTML.trim().allReplace(rep_string_detail_racikan) : '';
+    });
+
+    form = "<form name='pdfForm' id='pdfForm' method='POST' action='?mod=resep_pasien_noheader&cmd=printEtiketPdfInap'> \
+              <input type='hidden' name='input_json' value='"+JSON.stringify(datas)+"' /> \
+            </form>";
+
+    win = window.open('','pdfForm','fullscreen=yes');
+    win.document.write(form);
+    win.document.pdfForm.submit();
+  }
+
+</script>
+
+<style type="text/css">
+  body {
+    margin: 0;
+    padding: 0;
+  }
+
+  input[type=text] {
+    border: none;
+    font-family: Arial, Helvetica, sans-serif;
+    font-weight: bold;
+    width: 70%;
+    font-size: 7pt;
+  }
+
+  .main_etiket {
+    display: block;
+    width: 10cm;
+    margin-top: -10px;
+    clear: both;
+    font-family: Arial, Helvetica, sans-serif;
+    line-height: 1.5em;
+    font-size: 8pt;
+  }
+
+  .etiket_farmasi {
+    height: 5cm;
+    border: 1px solid #000;
+    padding: 5px;
+    padding-top: 0px;
+    page-break-after: always;
+    margin-bottom: 10px;
+    -moz-border-radius: 11px;
+      -webkit-border-radius: 11px;
+      border-radius: 11px;
+    font-weight: bold;
+  }
+
+  .pasien {
+    margin-top: 1.55cm;
+    /*margin-right: 30px;*/
+
+  
+  }
+  .pasien span {
+      float: left;
+        width:200px;  
+    }
+  .dob {
+    margin-top:0px;
+  }
+  .dob span {
+      float:left;
+      width: 200px;
+      
+    }
+
+  .obat {
+    text-transform: uppercase;
+    margin-top:5px;
+  }
+
+  .dosis span {
+    float: right;
+    display: inline-block;
+    margin-right: 30px;
+  }
+
+  .exps
+  {
+    text-align:center;
+    width:370px;
+    line-height: 10px;
+    float:left;
+  
+  }
+
+  .signa span {
+    float:right;
+    margin-right:7px;
+  }
+
+  .signa2 span {
+    float:right;
+    margin-right:7px;
+  }
+
+
+
+  .exps span{
+    float:left;
+  }
+
+  table td
+  {
+    font-size:10px !important;
+    padding:2px !important;
+    
+  }
+</style>
+
+
+<div id="functions">
+  <ul>
+    <li><a href="#" onclick="JavaScript:window.print();">Print</a></li>
+    <li><a href="#" onclick="JavaScript:window.close();">Close</a></li>
+    <li><a href="#" onclick="printAsPdf();">P D F</a></li>
+    <li>&nbsp;</li>
+    <li>&nbsp;</li>
+    <li>&nbsp;</li>
+    <li>&nbsp;</li>
+    <li>{COMBO_WAKTU}</li>
+    <li>{COMBO_TGL}</li>
+    <li><a href="#" onclick="JavaScript:showEtiket();">Lihat</a></li>
+
+  </ul>
+</div>
+
+<div id="previews">
+
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <div id="label-wrap" style='display:none' data-id="all" data-waktu="{WAKTU_KEADAAN}" data-tgl="{WAKTU_TGL}">
+      <div class="patient-label etiket">
+        <div style="height: .78cm;"></div>
+        <div class="def right small" style="font-size: 10px;" id="nores-tgl">{VRESEP} - {VTGL}</div>
+        <div class="def aleft small" style="font-size: 11px;"><strong id="nama">{VJK}/ {VNAMAPASIEN}</strong></div>
+        <div class="def right small" style="font-size: 10px;" id="doc">{DOC}</div>
+        <div class="def aleft small" style="font-size: 10px;"><strong id="dob">DOB : {TGL_LAHIR} &nbsp;</strong></div>
+        <div style="height: {VHEIGHT_RACIK};"></div>
+        <div class="def aleft" style='{VSTYLE_RACIK};font-size: 11px;'>
+          <strong style='float:left' id="hari-tgl">{VDAY} {VTGL_TEXT}</strong>
+          <span style='float:left;text-align:right;width:80px;' id="waktu-keadaan">{WAKTU_KEADAAN}</span>
+          <span style='float:right;width:30px;' id="jam-minum">{VJAM_MINU}</span>
+        </div>
+        <div class="def aleft" style='display:{VNONE_RACIK}'><strong>&nbsp;</strong></div>
+        <div class="def right small" style="font-size: 10px; padding-top: 0px;display:{VNONE_RACIK}" id="route">{VROUTE}</div>
+        <div class="def aleft" style='display:{VNONE_RACIK}'>
+          <span style="float: left; width: 18%; text-align: left;" id="qty">{VQTY}</span>          
+          <span style="float: left; width: 67%; text-align: center;" id="namaobat">{VNMOBAT}</span>
+          <span style="float: left; width: 15%; text-align: right;" id="qtot">{QTOT}</span>
+        </div>
+	<div class="def aleft" style='display:{VNONE_RACIK}' id="signa-acdc">{VSIGNANYA} - ({VACDCPC})</div>
+        <div class="def aleft" style='display:{VNONE_RACIK}'>&nbsp;</div>
+        <div class="def aleft" style='display:{VNONE_RACIK}; padding: 0;'>
+          <div style='position:absolute;margin-top:-10px;margin-left:3px;font-size:7pt;' id="intruksi-tambahan">Intruksi Tambahan : {VWARNING}</div>
+          <div style="float: right; font-size: 10px;">
+            <span style="float: left; white-space: nowrap;" id="expired">Expired : {EXP_DATE_ETIKET}</span> 
+          </div>
+          <img class='barc' style='width: 180px;'>
+          <div id="detail-racikan"></div>
+        </div>
+        <div style="height: {VHEIGHT_PATEN};"></div>
+      </div>
+
+      <div class="patient-label etiket" style='display:{VNONE_PATEN}'>
+        <div style="height: .78cm;"></div>
+        <div class="def right small" style="font-size: 10px;" id="nores-tgl">{VRESEP} - {VTGL}</div>
+        <div class="def aleft small" style="font-size: 11px;"><strong id="nama">{VJK}/ {VNAMAPASIEN}</strong></div>
+        <div class="def right small" style="font-size: 10px;" id="doc">{DOC}</div>
+        <div class="def aleft small" style="font-size: 10px;"><strong id="dob">DOB : {TGL_LAHIR} &nbsp;</strong></div>
+        <div style="height: {VHEIGHT_RACIK};"></div>
+        <div class="def aleft" style='{VSTYLE_RACIK};font-size: 11px;'><strong><span id="namaobat">{VNMOBAT}</span></strong></div>
+        <div class="def right small" style="font-size: 10px; padding-top: 2px;display:{VNONE_RACIK}"><span id="jam-minum">{VJAM_MINU}</span></div>
+        <div class="def aleft" style='display:{VNONE_PATEN}' id="detail-racikan">{VDETAIL_RACIKAN}</div>
+        <div style="height: {VHEIGHT_PATEN};"></div>
+        <div id="signa-acdc"></div>
+        <div id="intruksi-tambahan"></div>
+        <div id="route"></div>
+        <span id="qty"></span>
+        <span id="qtot"></span>
+        <span id="expired"></span>
+        <span id="waktu-keadaan"></span>
+        <strong id="hari-tgl"></strong>
+      </div>
+    </div>
+    <!-- END DYNAMIC BLOCK: row -->
+
+</div>
+
+<!-- END: printEtiket.html -->

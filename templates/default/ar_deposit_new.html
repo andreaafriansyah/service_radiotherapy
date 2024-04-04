@@ -1,0 +1,65 @@
+<!-- B: ar_deposit_new.html -->
+
+<h1>{LIST_OF_AR}</h1>
+<font color="#FF0000">{ERRMSG}</font>
+
+<div class="general-container">
+
+  <form method="POST" name="frm" class="centered forms">
+    <header>Form Pencarian</header>
+  <!--  <input type="hidden" name="mod" value="report_company_bill">
+    <input type="hidden" name="cmd" value="ar_pegawai_report">
+  -->    <table width="100%">
+      <tr>
+        <td width="18%" class="label">{PERIODA_TGL}</td>
+        <td colspan="3" >
+          <input type="text" name="tgl1" id="tgl1" maxlength="10" value="{tgl1}" readonly="readonly" style="width: 200px; float: left;" />
+          <a href="#">
+            <img src="images/date_picker.gif" width="16"  align="top" onClick="return showCalendar('tgl1', 'dd-mm-y')" border="0" />
+          </a>
+        </td>
+      </tr>
+    </table>
+
+    <footer>
+      <input type="submit" name="doList"  value="{Lihat}" class="btn btn-primary" />
+      <input type="button" name="excel"  value="Export To Excel" class="btn btn-default" onclick="window.location.replace('?mod=accounting_report_noheader&cmd={urlcmd}&tgl1='+document.getElementById('tgl1').value+'&is_excel=1&{SID}');"/>
+    </footer>
+  </form>
+
+  <div class="listing">
+    <table width="100%" class="typ1 strp">
+      <tr>
+        <th width="7%" >{NO}</th>
+        <th  > {No.RM}</th>
+        <th  >{NAMA PEGAWAI} </th>
+        <th >{DEPOSIT}</th>
+        <th  >{PENGEMBALIAN}</th>
+        <th  >{PEMAKAIAN}</th>
+        <th  >{SALDO}</th>
+      </tr>
+      <!-- BEGIN DYNAMIC BLOCK: row -->
+      <tr>
+       <td align="center">{VNO}</td>
+       <td align="center">{VNO_RM}</td>
+       <td align="left">{PEGAWAI}</td>
+       <td>{VDEP}</td>
+       <td align="right">{VPENG}</td>
+       <td align="right">{VPEM}</td>
+       <td align="right">{VSALDO}</td>
+       </tr>
+       <!-- END DYNAMIC BLOCK: row -->
+       <tfoot>
+        <tr>
+          <td colspan="3" align="right">{TOTAL}</td>
+          <td align="right">{VTOTAL_DEP}</td>
+          <td align="right">{VTOTAL_PENG}</td>
+          <td align="right">{VTOTAL_PEM}</td>
+          <td align="right">{VTOTAL_SALDO}</td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+</div>
+
+<!-- B: ar_deposit_new.html -->

@@ -1,0 +1,39 @@
+<!-- start report_reg_cancel_in_exc.html -->
+<table width="100%"  align="center"  >
+    <tr> 
+      <td width="65%" align="center">{RS NAME}<br />
+        {RS ADDRESS}, {RS CITY}<br />
+        {RS PHONE}<br />
+        <br />
+        REGISTRATION CANCEL {TIPE} REPORT </td>
+    </tr>
+</table>
+<br>
+<table width="100%"  align="center" border="1">
+  <tr>
+    <td width="5%" align="center" >NO</td>
+    <td width="6%" align="center" >{MRN}</td>
+    <td width="15%" align="center" >{NAME}</td>
+    <td width="10%" align="center" >{ADM DATE}</td>
+	<td width="10%" align="center" >{CANCEL DATE} / {TIME}</td>
+    <td width="13%" align="center" >{WARD} / POLIKLINIK </td>
+	<td width="10%" align="center" >DOKTER</td>
+    <td width="20%" align="center" >CATATAN</td>
+    <td width="11%" align="center" >USER</td>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+    <td align="center">{NO}</td>
+    <td align="center">{MRN}</td>
+    <td>{NAME}</td>
+    <td align="center">{ADM DATE}</td>
+	<td align="center">{CANCEL DATE}</td>
+    <td>{WARD}</td>
+	<td align="left">{DOCTOR}</td>
+    <td align="left">{DESC}</td>
+    <td align="left">{USER}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+ 
+</table>
+<!-- end report_reg_cancel_in_exc.html -->

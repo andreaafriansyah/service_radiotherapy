@@ -1,0 +1,23 @@
+<!-- start configs_pacs -->
+<div class="general-container">
+
+    <form name="form1" method="POST" action="?mod=masterdata_config_setup&cmd=configs_pacs_act&{SID}" class="forms">
+        <header>{{PACS Configs}}</header>
+        <div class="padding-10 form-bg">
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <fieldset class="thd">
+                <div>
+                    <label>{VDESC}</label>
+                    <input type="text" name="{VDESC}" id="{VDESC}" value="{VDATA}"/> 
+                    <span>{VCONTOH}</span> 
+                </div>
+            </fieldset>
+            <!-- END DYNAMIC BLOCK: row -->
+        </div>
+        <footer>
+            <input class="btn btn-primary" type="submit" name="Submit" value="{{Simpan}}" />
+        </footer>
+    </form>
+    
+</div>
+<!-- end configs_pacs -->

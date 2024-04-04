@@ -1,0 +1,448 @@
+start vplasma_socket.html -->
+<script type="text/javascript" src="assets/scripts/jquery.sound.js"></script>
+<script type="text/javascript" src="assets/farmasi_plasma/scripts/jquery.blockUI.js"></script>
+<script type="text/javascript" src="assets/antrian/script/soundmanager2-nodebug-jsmin.js"></script>
+<script src="templates/v5/js/plugin/audio/howler.js"></script>
+<script type="text/javascript" src="assets/antrian/script/terbilang.js"></script>
+<script type="text/javascript" src="assets/base/scripts/system/jquery.marquee.js"></script>
+<style type="text/css">
+	#kiosk-container{
+		background:linear-gradient(135deg, #ffffff 21px, #f0f1f2 22px, #f0f1f2 24px, transparent 24px, transparent 67px, #f0f1f2 67px, #f0f1f2 69px, transparent 69px),
+					linear-gradient(225deg, #ffffff 21px, #f0f1f2 22px, #f0f1f2 24px, transparent 24px, transparent 67px, #f0f1f2 67px, #f0f1f2 69px, transparent 69px)0 64px;
+		background-color:#ffffff;
+		background-size: 64px 128px;
+	}
+	.grid-containerx {
+		width: 96.5%;
+	  display: grid;
+	  grid-template-columns: 50% 50%;
+	  padding: 10px;
+	  background-color: #F9F9F9; 
+	  margin:20px; 
+	  padding: 5px;
+	}
+	.card {
+	  background: #fff;
+	  border-radius: 2px;
+	  display: inline-block;
+	  /*margin: 1rem;*/
+	  padding: 10px;
+	  position: relative;
+	  box-shadow: 0 1px 3px rgba(0,0,0,0.12), 0 1px 2px rgba(0,0,0,0.24);
+  	  transition: all 0.3s cubic-bezier(.25,.8,.25,1);
+	}
+
+	.kop { overflow: hidden; line-height: 1em; }
+	.kop .hif {font-family: Arial; padding: 0;}
+	.kop .lbr { float: right; font-family: Arial; font-size: .8em; margin: 5px 0; }
+	.kop img { float: left; margin-right: 10px;}
+	.kop span { display: block; }
+	.kop span.tit { font-size: .7em; letter-spacing: 1px; }
+	.kop span.hnm { font-family: Cambria;font-size: 1.3em; letter-spacing: 1.5px; margin-bottom: 2px;font-weight:bold;}
+	.kop span.addr { font-size: .6em; line-height: 1.3em; }
+</style>
+<div id="kiosk-container" class="kiosk-container">
+	<div style="margin-top: -20px;" class="kiosk-header">
+		<div style="float: left;" class="appdeveloper">
+            <font style="font-size: 28px;" color="#036ca3">tera</font><span style="font-size: 28px;">Medik</span>
+            <span style="color: black;font-size: 8px;" class="appdesc">HOSPITAL INFORMATION SYSTEM</span>
+        </div>
+        <center>
+        	<div style="text-align: center;" class="">
+            <div style="font-style: normal;color: black;font-size: 16px;margin-top: 10px; margin-bottom: -50px;margin-left: 45%;" align="left">
+                <span>SITE : </span>
+                <br>
+                <b>{RS NAME}</b>
+            </div>
+        </div>
+        </center>
+        <div style="float: right;" class="appslogan">
+            <div style="font-style: normal;color: #036ca3;font-size: 16px;font-family: 'Helvetica Neue Lt'; text-shadow: 0 0 1px rgba(0, 0, 0, 0.8);" align="right">
+                <p id="jam"></p>
+            </div>
+        </div>
+	</div>
+	<div style="border:none;" class="kiosk-content">
+		<div style="">
+			<div class="grid-containerx">
+				<div class="card">
+						<div style="background-color:#036ca3;padding: 10px;margin: 5px;border-radius: 2px;" align="center">
+							<label style="color: white;font-size: 16px;font-family: 'Helvetica Neue Lt';">{VNAMA_LOKASI}</label>
+						</div>
+						<table style="margin-top:-5px" width="100%">
+							<tr>
+								<td width="50%">
+									<div style="background-color:#036ca3;padding: 5Px;margin: 5px;" align="center">
+										<label style="color: white;font-size: 14px;font-family: 'Helvetica Neue Lt';" id="label_poli_1">-</label>
+									</div>
+									<div class="kop">
+							      <img src="photo/male.jpeg" id="img_1" style="width:15.3%; margin-left: 5px; margin-top: 0px;">
+							      <div class="hif" style="float:left;margin-top:0px;width: 83%;margin-left: -10px;">
+							        <div style="background-color:#DFF6FF;padding: 5Px;margin: 5px;margin-top: -3px;">
+												<label style="color: black;font-size: 14px;font-family: 'Helvetica Neue Lt';" id="label_dokter_1">-</label>
+											</div>
+							        <div style="background-color:#DFF6FF;padding: 5Px;margin: 5px;margin-top: -3px;">
+												<label style="color: black;font-size: 14px;font-family: 'Helvetica Neue Lt';" id="label_jam_1">-</label>
+											</div>
+							      </div> 
+							    </div>
+									<div style="background-color:white;padding: 20px;margin: 5px;margin-top: -5px;" align="center">
+										<label style="color: black;font-size: 100px;font-family: 'Helvetica Neue Lt';" id="label_nomor_1">---</label>
+									</div>
+									<div style="background-color:#036ca3;padding: 5px;padding-top: 20px;padding-bottom: 20px;margin: 5px;margin-top: -4px;" align="center">
+										<label style="color: white;font-size: 16px;font-family: 'Helvetica Neue Lt';">Total Antrian</label>
+										<label style="background-color: #DFF6FF;color: black;font-size: 17px;font-family: 'Helvetica Neue Lt';padding: 8px;padding-right: 20px;padding-left: 20px; margin: 5px;" id="label_total_1">0</label>
+										<label style="color: white;font-size: 16px;font-family: 'Helvetica Neue Lt';">Sisa Antrian</label>
+										<label style="background-color: #DFF6FF;color: black;font-size: 17px;font-family: 'Helvetica Neue Lt';padding: 8px;padding-right: 20px;padding-left: 20px;margin: 5px;" id="label_sisa_1">0</label>
+									</div>
+								</td>
+								<td width="50%">
+									<div style="background-color:#036ca3;padding: 5Px;margin: 5px;" align="center">
+										<label style="color: white;font-size: 14px;font-family: 'Helvetica Neue Lt';" id="label_poli_2">-</label>
+									</div>
+									<div class="kop">
+							      <img src="photo/male.jpeg" id="img_2" style="width:15.3%; margin-left: 5px; margin-top: 0px;">
+							      <div class="hif" style="float:left;margin-top:0px;width: 83%;margin-left: -10px;">
+							        <div style="background-color:#DFF6FF;padding: 5Px;margin: 5px;margin-top: -3px;">
+												<label style="color: black;font-size: 14px;font-family: 'Helvetica Neue Lt';" id="label_dokter_2">-</label>
+											</div>
+							        <div style="background-color:#DFF6FF;padding: 5Px;margin: 5px;margin-top: -3px;">
+												<label style="color: black;font-size: 14px;font-family: 'Helvetica Neue Lt';" id="label_jam_2">-</label>
+											</div>
+							      </div> 
+							    </div>
+									<div style="background-color:white;padding: 20px;margin: 5px;margin-top: -4px;" align="center">
+										<label style="color: black;font-size: 100px;font-family: 'Helvetica Neue Lt';" id="label_nomor_2">---</label>
+									</div>
+									<div style="background-color:#036ca3;padding: 5px;padding-top: 20px;padding-bottom: 20px;margin: 5px;margin-top: -4px;" align="center">
+										<label style="color: white;font-size: 16px;font-family: 'Helvetica Neue Lt';">Total Antrian</label>
+										<label style="background-color: #DFF6FF;color: black;font-size: 17px;font-family: 'Helvetica Neue Lt';padding: 8px;padding-right: 20px;padding-left: 20px; margin: 5px;" id="label_total_2">0</label>
+										<label style="color: white;font-size: 16px;font-family: 'Helvetica Neue Lt';">Sisa Antrian</label>
+										<label style="background-color: #DFF6FF;color: black;font-size: 17px;font-family: 'Helvetica Neue Lt';padding: 8px;padding-right: 20px;padding-left: 20px;margin: 5px;" id="label_sisa_2">0</label>
+									</div>
+								</td>
+							</tr>
+							<tr>
+								<td width="50%">
+									<div style="background-color:#036ca3;padding: 5Px;margin: 5px;" align="center">
+										<label style="color: white;font-size: 14px;font-family: 'Helvetica Neue Lt';" id="label_poli_3">-</label>
+									</div>
+									<div class="kop">
+							      <img src="photo/male.jpeg" id="img_3" style="width:15.3%; margin-left: 5px; margin-top: 0px;">
+							      <div class="hif" style="float:left;margin-top:0px;width: 83%;margin-left: -10px;">
+							        <div style="background-color:#DFF6FF;padding: 5Px;margin: 5px;margin-top: -3px;">
+												<label style="color: black;font-size: 14px;font-family: 'Helvetica Neue Lt';" id="label_dokter_3">-</label>
+											</div>
+							        <div style="background-color:#DFF6FF;padding: 5Px;margin: 5px;margin-top: -3px;">
+												<label style="color: black;font-size: 14px;font-family: 'Helvetica Neue Lt';" id="label_jam_3">-</label>
+											</div>
+							      </div> 
+							    </div>
+									<div style="background-color:white;padding: 20px;margin: 5px;margin-top: -4px;" align="center">
+										<label style="color: black;font-size: 100px;font-family: 'Helvetica Neue Lt';" id="label_nomor_3">---</label>
+									</div>
+									<div style="background-color:#036ca3;padding: 5px;padding-top: 20px;padding-bottom: 20px;margin: 5px;margin-top: -4px;" align="center">
+										<label style="color: white;font-size: 16px;font-family: 'Helvetica Neue Lt';">Total Antrian</label>
+										<label style="background-color: #DFF6FF;color: black;font-size: 17px;font-family: 'Helvetica Neue Lt';padding: 8px;padding-right: 20px;padding-left: 20px; margin: 5px;" id="label_total_3">0</label>
+										<label style="color: white;font-size: 16px;font-family: 'Helvetica Neue Lt';">Sisa Antrian</label>
+										<label style="background-color: #DFF6FF;color: black;font-size: 17px;font-family: 'Helvetica Neue Lt';padding: 8px;padding-right: 20px;padding-left: 20px;margin: 5px;" id="label_sisa_3">0</label>
+									</div>
+								</td>
+								<td width="50%">
+									<div style="background-color:#036ca3;padding: 5Px;margin: 5px;" align="center">
+										<label style="color: white;font-size: 14px;font-family: 'Helvetica Neue Lt';" id="label_poli_4">-</label>
+									</div>
+									<div class="kop">
+							      <img src="photo/male.jpeg" id="img_4" style="width:15.3%; margin-left: 5px; margin-top: 0px;">
+							      <div class="hif" style="float:left;margin-top:0px;width: 83%;margin-left: -10px;">
+							        <div style="background-color:#DFF6FF;padding: 5Px;margin: 5px;margin-top: -3px;">
+												<label style="color: black;font-size: 14px;font-family: 'Helvetica Neue Lt';" id="label_dokter_4">-</label>
+											</div>
+							        <div style="background-color:#DFF6FF;padding: 5Px;margin: 5px;margin-top: -3px;">
+												<label style="color: black;font-size: 14px;font-family: 'Helvetica Neue Lt';" id="label_jam_4">-</label>
+											</div>
+							      </div> 
+							    </div>
+									<div style="background-color:white;padding: 20px;margin: 5px;margin-top: -4px;" align="center">
+										<label style="color: black;font-size: 100px;font-family: 'Helvetica Neue Lt';" id="label_nomor_4">---</label>
+									</div>
+									<div style="background-color:#036ca3;padding: 5px;padding-top: 20px;padding-bottom: 20px;margin: 5px;margin-top: -4px;" align="center">
+										<label style="color: white;font-size: 16px;font-family: 'Helvetica Neue Lt';">Total Antrian</label>
+										<label style="background-color: #DFF6FF;color: black;font-size: 17px;font-family: 'Helvetica Neue Lt';padding: 8px;padding-right: 20px;padding-left: 20px; margin: 5px;" id="label_total_4">0</label>
+										<label style="color: white;font-size: 16px;font-family: 'Helvetica Neue Lt';">Sisa Antrian</label>
+										<label style="background-color: #DFF6FF;color: black;font-size: 17px;font-family: 'Helvetica Neue Lt';padding: 8px;padding-right: 20px;padding-left: 20px;margin: 5px;" id="label_sisa_4">0</label>
+									</div>
+								</td>
+							</tr>
+						</table>
+				</div>
+				<div class="card">
+						<div style="background-color:#036ca3;padding: 13Px;margin: 5px; width:95.7%" align="center">
+							<label style="color: white;font-size: 12px;font-family: 'Helvetica Neue Lt';">INFO PROMO AREA</label>
+						</div>
+						<div style="background-color:#036ca3;padding: 5px;margin: 5px;border-radius: 2px; width: 97.6%; height: 387px;" align="center">
+							<video width="100%" height="100%" autoplay="true" loop="loop" controls muted>
+								<!-- <source src="images/upload_videos/Earth_Zoom_In_new1.mp4" type='video/mp4; codecs="avc1.42E01E, mp4a.40.2"'/> -->
+								<source src="images/upload_videos/{VIDEO}" type='video/mp4; codecs="avc1.42E01E, mp4a.40.2"'/>
+								Video not supported.
+							</video>
+						</div>
+						<div style="background-color:#036ca3;padding: 13Px;margin: 5px; width:95.7%" align="center">
+							<label style="color: white;font-size: 12px;font-family: 'Helvetica Neue Lt';">SALAM HANGAT <br>TERIMAKASIH TELAH BERKUNJUNG, SILAHKAN MENUNGGU</label>
+						</div>
+						<div style="background-color:#036ca3;padding: 5Px;margin: 5px; width: 97.6%;height: 95px;" align="center">
+							<!-- <img src="https://dummyimage.com/685x95/000000/fff"> -->
+							<img src="images/{IMAGE}" style="width:100%;height: 100%">
+						</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+<script type="text/javascript">
+	const queue = []
+	let running = false
+	$(document).ready(function(){
+	  	const NODE_URL = "{ipnodejs}";
+		const initSocket = () => {
+		  const socket = io(NODE_URL)
+
+		  socket.on('connect_error', err => {
+		    alert('Gagal menghubungkan ke socket.')
+		  })
+
+		  return socket
+		}
+		const socket = initSocket();
+		socket.on(`antrian_poliklinik.call-patient.{plid}`, function(data) {
+			const currentQueue = [
+        "audio/bell.wav",
+        "audio/no_antrian.mp3",
+      ]
+			var urutan = data[0];
+			var regpid = data[1];
+			var poli 	 = data[2];
+			var dsid 	 = data[3];
+			var is_spesialis 	 = data[4];
+			var antrian = urutan.toString();
+
+			const no_urut = parseInt(urutan)
+      const nPisah = no_urut.toString().split('')
+      const panjang = nPisah.length
+      const nAkhir = nPisah[panjang - 1]
+
+      let panggilAkhir = false
+
+      // Set no urut.
+      if (no_urut <= 20) {
+        currentQueue.push('audio/'+no_urut+'.mp3');
+      } else {
+        // AWAL: Puluh / Ratus
+        currentQueue.push('audio/'+nPisah[0]+''+"0".repeat(panjang - 1)+'.mp3');
+
+        // TENGAH (Ratus)
+        if (panjang === 3 && nPisah[1] != 0) {
+          const tengah = parseInt(nPisah[1] + nPisah[2])
+
+          if (nAkhir != 0 && tengah >= 20) {
+            // Puluh
+            currentQueue.push('audio/'+nPisah[1]+'0.mp3');
+            panggilAkhir = true
+          } else if (tengah <= 20 || tengah % 10 == 0) {
+            currentQueue.push('audio/'+tengah+'.mp3');
+          }
+
+          if (tengah % 10 != 0 && tengah >= 20) {
+            panggilAkhir = true
+          }
+        } else {
+          panggilAkhir = true
+        }
+
+        // AKHIR
+        if (nAkhir != 0 && panggilAkhir) {
+        	currentQueue.push('audio/'+nAkhir+'.mp3');
+        }
+      }
+
+		
+			// currentQueue.push('audio/'+antrian+'.mp3');
+			currentQueue.push('audio/menuju_poliklinik.mp3');
+			if (is_spesialis==='t') {
+				currentQueue.push('audio/plasma-default/Spesialis.mp3');
+			}
+			currentQueue.push('audio/plasma-default/'+poli);
+			
+
+			var no_ant = ('000' + antrian).slice(-3);
+			$(".label_"+dsid).html(no_ant);
+
+			responsePlasma(regpid, '{plid}')
+
+			if (!running) {
+		  	callQueue(currentQueue);
+      }else{
+        queue.push(currentQueue);
+      }
+		});
+
+		socket.on(`antrian_poliklinik.count-patient.{plid}`, function(data) {
+			var total = data[0].total;
+			var sisa = data[0].sisa;
+			var dsid = data[1];
+			$(".label_total_"+dsid).html(total);			
+			$(".label_sisa_"+dsid).html(sisa);			
+		});
+
+		 $.ajax({
+	        url:"?mod=plasma_socket_noauth&cmd=get_data_poli_bylokasi",
+	        data: {
+	                plid:'{plid}',
+	                weekday:'{weekday}',
+	              },
+	        success:function(val){
+	        	var arr_jadwal = JSON.parse(val);
+	        	$.each(arr_jadwal, function( i, v ) {
+	        		console.log(v.photo);
+	        		$("#label_poli_"+i).html(v.nama_poli);
+	        		if (v.nama_dr.length > 35) {
+	        			v.nama_dr = v.nama_dr.slice(0,35)+'...'
+	        		}
+							$("#label_dokter_"+i).html(v.nama_dr);
+							$("#label_jam_"+i).html(v.jadwal);
+							if (v.photo==='' || v.photo=== null) {
+								$("#img_"+i).attr("src",'photo/male.jpeg');
+							}else{
+								$("#img_"+i).attr("src",'photo_dokter/'+v.photo);
+							}
+							$("#label_nomor_"+i).html('000');
+							$("#label_nomor_"+i).attr("class", "label_"+v.dsid);
+							$("#label_total_"+i).attr("class", "label_total_"+v.dsid);
+							$("#label_sisa_"+i).attr("class", "label_sisa_"+v.dsid);
+						});
+	        }
+	    });
+	});
+
+	function callQueue(daftarSuara){
+		running = true
+		 playAudio(daftarSuara.shift())
+        .then(() => {
+          if (daftarSuara.length) {
+            callQueue(daftarSuara)
+          } else if (queue.length) {
+            callQueue(queue.shift())
+          } else {
+            running = false
+          }
+        })
+	}
+
+	function playAudio(url) {
+      return new Promise((resolve, reject) => {
+        const audio = new Audio()
+        audio.preload = "auto"
+        audio.autoplay = true
+        audio.onerror = reject
+        audio.onended = resolve
+
+        audio.src = url
+      })
+    }
+
+  function responsePlasma(regpid, plid) {
+    const baseURL = "{ipnodejs}"
+    const url = baseURL + "/antrian-poliklinik/call-patient-response"
+
+    $.ajax({
+      url,
+      data: {
+        regpid,
+        plid,
+      },
+      type: 'POST',
+      error: function() {
+        alert('Failed to send response to sender socket')
+      }
+    })
+  }
+
+	// function play(daftarSuara){
+	// 	return new Promise((resolve, reject) => {
+	// 		// delay time for first data
+	// 		var t = 1900;
+	// 		$.each(daftarSuara, function(k,v){
+	// 			if ( k > 0 ) {
+	// 				setTimeout(function(){
+	// 					if ( k == (daftarSuara.length-1) ){
+	// 						if(v.match('.mp3')){
+	// 							execAudio('audio/plasma-default/'+v,1);
+	// 						}else if(v.match('bell')){
+	// 							execAudio('audio/'+v+'.wav',1);
+	// 						}else{
+	// 							execAudio('audio/'+v+'.mp3',1);
+	// 						}
+	// 					}
+	// 					else{
+	// 						if(v.match('.mp3')){
+	// 							execAudio('audio/plasma-default/'+v,false);
+	// 						}else if(v.match('bell')){
+	// 							execAudio('audio/'+v+'.wav',false);
+	// 						}else{
+	// 							execAudio('audio/'+v+'.mp3',false);
+	// 						}
+	// 					}
+	// 				},t);
+	// 				// add delay for next data
+	// 				if(v.match('.mp3') || v.match('menuju_poliklinik')){
+	// 					t += 1900;
+	// 				}else if(v.match('bell')){
+	// 					t += 1000;
+	// 				}else{
+	// 					t += 1200;
+	// 				}
+	// 			} else {
+	// 				//bell ke wav
+	// 				execAudio('audio/'+v+'.wav');
+	// 			}
+	// 		});
+	// 	})
+	// }
+	// function execAudio(src, regpid) {
+ //  	var sound = new Howl({
+	// 		src: [src],
+	// 	});
+	// 	// let's play
+	// 	sound.play();
+	// 	if ( regpid ) {
+	// 		sound.on('end', function(){});
+	// 	}
+ //  }
+</script>
+<script type="text/javascript">
+	window.onload = function() { jam(); }
+    function jam() {
+          var e = document.getElementById('jam'),
+          d = new Date(), h, m, s;
+          day = d.getDay();
+          h = d.getHours();
+          m = set(d.getMinutes());
+          s = set(d.getSeconds());
+          daysInWeek = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+
+          var today = new Date();
+		  var dd = String(today.getDate()).padStart(2, '0');
+		  var mm = String(today.getMonth() + 1).padStart(2, '0'); //January is 0!
+		  var yyyy = today.getFullYear();
+
+          e.innerHTML = daysInWeek[day] + ', '+dd+'-'+mm+'-'+yyyy+'<br>' + h +':'+ m +':'+ s;
+
+          setTimeout('jam()', 1000);
+    }
+
+    function set(e) {
+      e = e < 10 ? '0'+ e : e;
+      return e;
+    }
+</script>
+<!-- end vplasma_socket.html 

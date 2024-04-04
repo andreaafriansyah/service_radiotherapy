@@ -1,0 +1,120 @@
+<!-- start list_input_ss.html --> 
+<h1>{TITLE}</h1>
+<FORM METHOD="post" action="?mod=input_extra_app_ss&cmd=list_input_ss&{MYSID}" name="list_input" style="width:60%">
+<input type="hidden" name="is_excel" id="is_excel" />
+	<table width="100%">
+		<tr>
+			<td class="label" width="100">{Tanggal}</td>
+            <td>
+            	<input type=text class=textbox name="tgl1" value="{VTGL1}" size=11 maxlength=10 readonly="">
+                <img src="images/date_picker.gif" width="16" height="16" border="0" align="top" onClick="return showCalendar('tgl1', 'dd-mm-y')"> {Sampai}
+                <input type=text class=textbox name="tgl2" value="{VTGL2}" size=11 maxlength=10 readonly="">
+                <img src="images/date_picker.gif" width="16" height="16" border="0" align="top" onClick="return showCalendar('tgl2', 'dd-mm-y')"></td>
+			<td class="label" width="100">{Cito}</td>
+			<td> {CMBCITO} </td>
+            
+		</tr>
+		<tr>
+            <td class="label">{Lokasi}</td>
+            <td>{CMB_LOKASI}</td>
+            <td class="label">Status</td>
+            <td>{CBSTATUS}</td>
+		</tr>
+		<tr>
+            <td class="label">View</td>
+            <td><label>
+                <input type="radio" name="mycomplain" value="1" {chkall} />
+                ALL </label>
+                <label>
+                <input type="radio" name="mycomplain" value="2" {chkmyc} />
+                Only My Complain </label>
+			</td>
+			<td>&nbsp;</td>
+			<td>&nbsp;</td>
+		</tr>
+		<tr>
+		  <td class="label">Complain Type</td>
+		  <td colspan="3">{CMBCOMPLAINTYPE}</td>
+	  </tr>
+		<tr>
+			<td class="label">{Complain/Request}</td>
+			<td colspan="3"><input type="text" name="complain" value="{VComplain/Request}" style="width:100%"></td>
+		</tr>
+	</table>
+  <input type="submit" name="cari" value="{Search}" onclick="$('#is_excel').val(''); list_input.action='?mod=input_extra_app_ss&cmd=list_input_ss&{MYSID}'; list_input.submit();" >
+    &nbsp;&nbsp;&nbsp;&nbsp;
+    <input type="button" name="bAdd" id="bAdd" value="{Add Complain/Request}" onclick="NewWindow('?mod=input_extra_app_noheader&cmd=input_ss&{MYSID}','SS_Complain','700','550','yes');return false;" />
+    &nbsp;&nbsp;&nbsp;&nbsp;
+    <input type="button" name="to_excel" value="{Save To Excel}" onclick="$('#is_excel').val(1); list_input.action='?mod=input_extra_app_noheader&cmd=list_input_ss&{MYSID}'; list_input.submit();"> 
+</FORM>
+
+<div class="tableLegend">
+<table>
+    <tr>
+        <td class="yellow" width=25><td>
+        <td >UnRead<td>
+        <td width=25><td>
+        <td class="purple" width=25><td>
+        <td >Read<td>
+        <td width=25><td>
+        <td class="blue" width=25><td>
+        <td >Verified<td>
+        <td width=25><td>
+        <td class="pink" width=25><td>
+        <td >Disabled<td>
+        <td width=25><td>
+        <td class="green" width=25><td>
+        <td>Finish<td>
+        <td width=25><td>
+        <td style="background-color:#F00" width=25><td>
+        <td>Cito<td>
+    </tr>
+</table>
+</div>
+
+<div class="listing">
+    <table width="100%">
+    <thead>
+        <tr> 
+            <th width="25">{No}</th>
+            <th width="100">{Tanggal}</th>
+            <th width="100">User</th>
+            <th>Complain Type</th>
+            <th>{Complain/Request}</th>
+    		<th>{Respon}</th>
+            <th width="50">Cito</th> 
+            <th width="50">Status</th>
+            <th width="50" >{Fungsi}</th>
+        </tr>
+    </thead>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr {BGCOLOR}> 
+        <td align="center" >{VNO}</td>
+        <td align="center">{VDATE}</td>
+        <td><strong><u><em>User : </em></u></strong>{VUSER}<br />
+            <strong><u><em>Floor : </em></u></strong>{VFLOOR}<br />
+            <strong><u><em>Location : </em></u></strong><br />
+            {VLOC}
+        </td>
+        <td>{VCOMPLAIN}</td>
+        <td>{VKETERANGAN} </td>
+    	<td>{VRESPON}</td>
+        <td align="center" {BGCITO}>{VCITO}</td>
+        <td align="center" {BGSTATUS}>{VSTATUS}</td>
+        <td align="center">{VREAD}<br />
+          {VVERIFY}
+          <br />
+            {ARESPONSE}<br />
+      <!-- {AREMINDER} -->
+	</td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+    <tfoot>
+    	<tr>
+    		<td colspan="10" align="right" valign="middle">&nbsp;{PREVNEXT}&nbsp;</td>
+        </tr>
+    </tfoot>
+    </table>
+</div>
+<!-- end list_input_ss.html -->
+

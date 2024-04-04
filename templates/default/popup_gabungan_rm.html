@@ -1,0 +1,33 @@
+<!-- start popup_gabungan_rm.html -->
+<h1>History Penggabungan RM</h1>
+
+
+<div class="listing">
+<table width="100%" border="0">
+<thead>
+  <tr>
+    <th width="8%">No</th>
+    <th width="13%">RM Yang Di Gabung</th>
+    <th width="60%">Nama</th>
+    <th width="60%">User</th>
+    <th width="19%">&nbsp;</th>
+  </tr>
+</thead>
+<tbody>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+    <td align="center">{vno}</td>
+    <td>{PID}</td>
+    <td>{NAMA}</td>
+    <td>{VUSER}</td>
+    <td align="center"><a href="#" onclick="window.opener.location.replace('?mod=patient_ops_select_diagnosa&pid={DETAIL}&{MYSID}'); window.close();" >Detail Pasien</a></td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+</tbody>
+</table>
+</div>
+
+
+
+
+<!-- end popup_gabungan_rm.html -->

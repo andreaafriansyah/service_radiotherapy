@@ -1,0 +1,346 @@
+<!-- START: print_penjualan_resep.html -->
+<style media="print">
+	@page { margin-top: 1.5cm; margin-left:8px; margin-right: 8px; } 
+	body { margin-top: -1.5cm; }
+
+	/* GO LIVE 05082020 */
+	/*@media print {
+		#previews {
+			margin-left: 0;
+			margin-right: 0;
+		}
+	}*/
+</style>
+<script type="text/javascript" src="assets/scripts/jsBarcode/CODE128.js"></script>
+<script type="text/javascript" src="assets/scripts/jsBarcode/JsBarcode.js"></script>
+<script type="text/javascript">
+	function printPage ()
+	{
+
+	  	NewWindow('?mod=resep_pasien_noheader&cmd=printResepElektronikAuto&tgl={VTG}&kode={VKODE_TRANS}&mode=printResepElektronikAuto&gltid={VGLTID}&kode_gk={VKODE_GK}&asl={VASL}&{SID}', 'resep', 1024, 800, 'yes');
+	  	window.print();
+	}
+
+	$(document).ready(function ()
+	{
+		$(".barc").JsBarcode("{VNO_RESEP}", {
+			quite: 10,
+            format: "CODE128",
+            displayValue: false,
+            height: 17,
+            width: 2,
+            font: "monospace",
+            textAlign: "center",
+            fontSize: 11,
+            backgroundColor: "",
+            lineColor: "#000"
+        });
+	});
+</script>
+
+<div id="functions">
+	<ul>
+		<li><a href="#" onclick="window.print();">{{Print}}</a></li>
+		<li><a href="#" onclick="JavaScript:window.close();">{{Close}}</a></li>
+	</ul>
+</div>
+
+<div id="previews">
+
+	<table width="100%">
+        <thead>
+            <tr>
+                <td>
+                     <!-- <span style='float:left;'>
+                      </span> -->
+                       <img src="{RS_LOGO_PRINT}" style="height: 70px;" />
+                      <span style="margin-left: 90px; margin-top: -67px !important; color: black; font-size: 22px !important;"><b>{RS NAME}</b></span>
+                      <span style="margin-left: 90px; margin-top: 10px;">
+                          {RS ADDRESS}<br>
+                          Telp. {RS PHONE} Fax. {RS_FAX}
+                          {RS CITY} - {RS PROVINSI}
+                      </span>
+                </td>
+            </tr>
+        </thead>
+    </table>
+
+	<h4 class="bdr">
+		<img style="float: right; height: 30px; width: 90px; margin: 5px;" class='barc'>
+		<span style="font-size: 18px;">{{TELAAH RESEP}}</span>
+		<span>{POLYNAME}</span>
+	</h4>
+	<table width="100%" class="pad sml">
+		<tr>
+			<td width="30%" class="label">{{Nomor RM / Reg.}}</td>
+			<td width="1%">:</td>
+			<td width="69%">{VNORM} / {VREG}</td>
+		</tr>
+		<tr>
+			<td class="label">{Nama Pasien}</td>
+			<td>:</td>
+			<td>{VNAMA_PASIEN}</td>
+		</tr>
+		<tr>
+			<td class="label">{{Tanggal Lahir / Umur}}</td>
+			<td>:</td>
+			<td>{VUMUR}</td>
+		</tr>
+		<tr style="display: {ONLYCOPY};">
+			<td class="label">{{Ruangan}}</td>
+			<td>:</td>
+			<td>{RUANG}</td>
+		</tr>
+		<tr>
+			<td class="label">{Alamat}</td>
+			<td>:</td>
+			<td>{VALAMAT}</td>
+		</tr>
+		<tr>
+			<td class="label">{{No Telp}}</td>
+			<td>:</td>
+			<td>{VNO_TELP}</td>
+		</tr>
+		<tr>
+			<td class="label">{Tanggal}</td>
+			<td>:</td>
+			<td>{VTGL}</td>
+		</tr>
+    <tr>
+      <td class="label" style="white-space: nowrap;">{Dokter} / {{SIP}}</td>
+      <td>:</td>
+      <td>{VDOKTER} / {VSIP}</td>
+    </tr>
+		<tr>
+			<td class="label" style="white-space: nowrap;">{Nomor Resep}</td>
+			<td>:</td>
+			<td>{VNO_RESEP}</td>
+		</tr>
+		<tr>
+			<td class="label">{Penjamin}</td>
+			<td>:</td>
+			<td>{VPENJAMIN}</td>
+		</tr>
+	</table>
+	<table width="100%" id='tbl_beda' class="bdr2 pad sml" style="display: none;">
+		<thead>
+			<tr>
+				<th align='center'>{Items}</th>
+				<th align='center' style='display: {vraknone};'>{{Obat Diganti}}</th>
+				<th align='center'>{Cara}</th>
+				<th align='center'>{{Qty}}</th>
+				<th align='center' style='display: {vraknone}'>{{Rak / Locator}}</th>
+				<th align='center' style='display: none;'>{{Subtotal}}</th>
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr>
+				<td>{VNAMA_ITEM}</td>
+				<td align="left" style='display: {vraknone1};'>{obat_yg_diganti}</td>
+				<td align="center">{SIGNA}</td>
+				<td align="center" style="white-space: nowrap;">{VQTY}</td>
+				<td align="left" style='display: {vraknone1};'>{rak_locator}</td>
+				<td align="center" style='display: none;'>{VSUBTOTAL}</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+			<tr style='display: none;'>
+				<td style="display: none;">&nbsp;</td>
+				<td colspan="2" align="right">{{Total}} :</td>
+				<td align="right"><b style="">{VTOTAL}*</b></td>
+			</tr>
+			<tr style='display: none;'>
+				<td style="display: none;">&nbsp;</td>
+				<td colspan="2" align="right">{{Total Dijamin}} :</td>
+				<td align="right"><b style="">{VTOTAL_JAMIN}*</b></td>
+			</tr>
+			<tr style='display: none;'>
+				<td style="display: none;">&nbsp;</td>
+				<td colspan="2" align="right">{{Total Tunai}} :</td>
+				<td align="right"><b style="">{VTOTAL_TUNAI}*</b></td>
+			</tr>
+			<tr style='display: none;'>
+				<td style="display: none;">&nbsp;</td>
+				<td colspan="2" align="right"><b>{{TOTAL DENGAN PEMBULATAN}} :</b></td>
+				<td align="right"><b style="font-size: 1.5em;">{VTOTAL_TUNAI_BULAT}*</b></td>
+			</tr>
+		</tbody>
+	</table>
+	<h4 style='display: {ONLYCOPY};'>TELAAH RESEP</h4>
+	<table width="100%" class="bdr1 pad sml" style='display: {ONLYCOPY};'>
+		<thead>
+			<tr>
+				<th width='3%'>No</th>
+				<th>{{Persyaratan Resep}}</th>
+				<th>{{Ya}}</th>
+				<th>{{Tidak}}</th>
+				<th>{{Keterangan}}</th>
+			</tr>
+		</thead>
+		<tbody>
+			<tr>
+				<td colspan="5">{{Persyaratan Administratif}}</td>
+			</tr>
+			<tr>
+				<td style="text-align: center;">1</td>
+				<td>{{Identitas Pasien}}</td>
+				<td>&nbsp;</td>
+				<td>&nbsp;</td>
+				<td>&nbsp;</td>
+			</tr>
+			<tr>
+				<td style="text-align: center;">2</td>
+				<td>{{Identitas Dokter}}</td>
+				<td>&nbsp;</td>
+				<td>&nbsp;</td>
+				<td>&nbsp;</td>
+			</tr>
+			<tr>
+				<td style="text-align: center;">3</td>
+				<td>{{Tanggal Resep}}</td>
+				<td>&nbsp;</td>
+				<td>&nbsp;</td>
+				<td>&nbsp;</td>
+			</tr>
+			<tr>
+				<td style="text-align: center;">4</td>
+				<td>{{Asal Resep}}</td>
+				<td>&nbsp;</td>
+				<td>&nbsp;</td>
+				<td>&nbsp;</td>
+			</tr>
+			<tr>
+				<td colspan="5">{{Persyaratan Farmasetik}}</td>
+			</tr>
+			<tr>
+				<td style="text-align: center;">1</td>
+				<td>{{Nama Obat, Bentuk Dan Kekuatan Sediaan}}</td>
+				<td>&nbsp;</td>
+				<td>&nbsp;</td>
+				<td>&nbsp;</td>
+			</tr>
+			<tr>
+				<td style="text-align: center;">2</td>
+				<td>{{Dosis Dan Jumlah Obat}}</td>
+				<td>&nbsp;</td>
+				<td>&nbsp;</td>
+				<td>&nbsp;</td>
+			</tr>
+			<tr>
+				<td style="text-align: center;">3</td>
+				<td>{{Stabilitas}}</td>
+				<td>&nbsp;</td>
+				<td>&nbsp;</td>
+				<td>&nbsp;</td>
+			</tr>
+			<tr>
+				<td style="text-align: center;">4</td>
+				<td>{{Aturan Dan Cara Penggunaan}}</td>
+				<td>&nbsp;</td>
+				<td>&nbsp;</td>
+				<td>&nbsp;</td>
+			</tr>
+			<tr>
+				<td colspan="5">{{Persyaratan Klinis}}</td>
+			</tr>
+			<tr>
+				<td style="text-align: center;">1</td>
+				<td>{{Ketepatan Indikasi, Dosis & Waktu Penggunaan Obat}}</td>
+				<td>&nbsp;</td>
+				<td>&nbsp;</td>
+				<td>&nbsp;</td>
+			</tr>
+			<tr>
+				<td style="text-align: center;">2</td>
+				<td>{{Tidak Ada Duplikasi}}</td>
+				<td>&nbsp;</td>
+				<td>&nbsp;</td>
+				<td>&nbsp;</td>
+			</tr>
+			<tr>
+				<td style="text-align: center;">3</td>
+				<td>{{Tidak Ada Alergi Dan ROTD}}</td>
+				<td>&nbsp;</td>
+				<td>&nbsp;</td>
+				<td>&nbsp;</td>
+			</tr>
+			<tr>
+				<td style="text-align: center;">4</td>
+				<td>{{Tidak Ada Kontraindikasi}}</td>
+				<td>&nbsp;</td>
+				<td>&nbsp;</td>
+				<td>&nbsp;</td>
+			</tr>
+			<tr>
+				<td style="text-align: center;">5</td>
+				<td>{{Tidak Ada Interaksi Obat}}</td>
+				<td>&nbsp;</td>
+				<td>&nbsp;</td>
+				<td>&nbsp;</td>
+			</tr>
+		</tbody>
+	</table>	
+
+	<h4  style='display: {ONLYCOPY};'>TELAAH OBAT</h4>
+	<table width="100%" class="bdr1 pad sml"  style='display: {ONLYCOPY};'>
+		<thead>
+			<tr>
+				<th width="3%">{{NO}}</th>
+				<th>{{Telaah Obat}}</th>
+				<th width='15%'>{{Ya}}</th>
+				<th width='15%'>{{Tidak}}</th>
+			</tr>
+		</thead>
+		<tbody>
+			<tr>
+				<td style="text-align: center;">1</td>
+				<td>{{Benar Pasien}}</td>
+				<td></td>
+				<td></td>
+			</tr>
+			<tr>
+				<td style="text-align: center;">2</td>
+				<td>{{Benar Obat}}</td>
+				<td></td>
+				<td></td>
+			</tr>
+			<tr>
+				<td style="text-align: center;">3</td>
+				<td>{{Benar Dosis}}</td>
+				<td></td>
+				<td></td>
+			</tr>
+			<tr>
+				<td style="text-align: center;">4</td>
+				<td>{{Benar Rute}}</td>
+				<td></td>
+				<td></td>
+			</tr>
+			<tr>
+				<td style="text-align: center;">5</td>
+				<td>{{Benar Aturan Pakai}}</td>
+				<td></td>
+				<td></td>
+			</tr>
+		</tbody>
+	</table
+
+  	<br>
+	<table width='100%' style="display: {VFROM_RES};">
+		<Tr>
+			<td width="50%" rowspan="4">
+				<BR /><br /><br/>
+			</td>
+	    	<td width="50%" align='center'>{VTTD}</td>
+	    </Tr>
+		<Tr>
+	    	<td align='center'>&nbsp;</td></Tr>
+		<Tr>
+	    	<td align='center'>&nbsp;</td></Tr>
+		<Tr>
+	    	<td align='center'>({USER_FARMASI})</td>
+	    </Tr>
+	</table>
+</div>
+
+<!-- END: print_penjualan_resep.html -->

@@ -1,0 +1,234 @@
+<!-- START: mutu_laporan_rekapan_sensus_harian.html -->
+<!-- <script type="text/javascript" language="Javascript" src="assets/dash/FusionChartsSuiteEval/FusionCharts XT/Charts/jquery.min.js"></script> -->
+<script type="text/javascript" language="Javascript" src="assets/dash/FusionChartsSuiteEval/FusionCharts XT/Charts/FusionCharts.js"></script>
+<script type="text/javascript" src="assets/scripts/jquery-ui-1.8.21.custom.min.js"></script>
+<script type="text/javascript" src="assets/scripts/ui.layout.js"></script>
+<script type="text/javascript" src="assets/scripts/jquery.json-2.2.js"></script>
+<script type="text/javascript" language="Javascript" src="assets/dash/FusionChartsSuiteEval/FusionCharts XT/Code/assets/ui/js/lib.js"></script>
+<script type="text/javascript" src="assets/scripts/droppy.js" language="javascript"></script>
+<script src="assets/scripts/highcharts.js"></script>
+<script src="assets/scripts/exporting.js"></script>
+<script type="text/javascript">
+function open_new() {
+    window.location.replace("?mod=mutu&cmd=mutu_list_kecelakaan_kerja_add");
+}
+
+function do_rekap() {
+    popFullScreen("cetak.php?mod=mutu_nh&cmd=mutu_list_kecelakaan_kerja_rekap&tgl1={TGL}&tgl2={TGL2}");
+}
+
+function do_printxls(type) {
+    $link = "index.php?mod=mutu_nh&cmd=mutu_list_kecelakaan_kerja";
+    $link += "&tgl1=" + frm.tgl1.value;
+    $link += "&tgl2=" + frm.tgl2.value;
+    if (type == 1) {
+        $link += "&is_excel=yes";
+        window.location.replace($link);
+    } else {
+        $link += "&is_print=yes";
+        popFullScreen($link);
+    };
+}
+
+/*
+function change_bln(v) {
+	var url = window.location.href;
+	window.location.replace(url + '&m=' + v);
+}
+*/
+function change_var(id) {
+    var dept = id.value;
+
+    $.post("?mod=mutu_nh&cmd=get_varible", { did: dept }, function(data) {
+
+        document.getElementById('isian_var').innerHTML = data;
+    });
+}
+</script>
+<div class="general-container">
+	<form name="frm" id="frm" method="POST" action="?mod=mutu&cmd=mutu_list_kecelakaan_kerja&{SID}" class="forms" style="width: ;">
+    <header>{TITLE} - List K3</header>
+    <div class="padding-10 form-bg">
+        <fieldset class="hlf">
+            <div>
+                <label class="float-fix">Periode</label>
+                <input type="text" size="25" name="tgl1"  value="{TGL}" readonly class="float" style="width: 30%;"> 
+                <span class="float append fas fa-calendar" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+                <span class="float" style="width: 10%; text-align: center;">S/D</span>
+                <input type="text" size="25" name="tgl2"  value="{TGL2}" readonly class="float" style="width: 30%;"> 
+                <span class="float append fas fa-calendar" onclick="return showCalendar('tgl2', 'dd-mm-y')"></span>
+            </div>
+        </fieldset>
+    </div>
+    <!-- <table width="100%">
+		<tr>
+	    	<td class="Label">Periode</td>
+	    	<td>
+				<input type="text" id="tgl1" name="tgl1" value="{TGL}" maxlength="10" size="10" />
+				<img width="16"  onclick="return showCalendar('tgl1', 'dd-mm-y')" src="images/date_picker.gif" />
+	    		sampai
+				<input type="text" id="tgl2" name="tgl2" value="{TGL2}" maxlength="10" size="10" />
+				<img width="16"  onclick="return showCalendar('tgl2', 'dd-mm-y')" src="images/date_picker.gif" />
+	    	</td>
+	  	</tr>
+	</table> -->
+    <footer>
+        <input class="btn btn-primary" type="submit" name="view" id="view" value="{{Lihat}}" />&nbsp;
+        <input class="btn btn-secondary" type="button" name="xls" id="xls" value="{{Ekspor Ke Excel}}" onclick="do_printxls(1);" />&nbsp;
+        <input class="btn btn-secondary" type="button" name="new" id="new" value="{{New}}" onclick="open_new();" />&nbsp;
+        <input class="btn btn-secondary" type="button" name="print" id="print" value="{{Cetak}}" onclick="do_printxls();" />
+        <input class="btn btn-secondary" type="button" name="rekap" id="rekap" value="{{Rekap}}" onclick="do_rekap();" />
+    </footer>
+</form>
+<div class="listing">
+    <table width="100%" class="strp typ1">
+        <thead>
+            <tr>
+                <th>No</th>
+                <th width="10%">Tanggal Kejadian</th>
+                <th width="10$">Waktu Kejadian</th>
+                <!-- <th>Tempat Kejadian</th> -->
+                <!-- <th>Jenis Kejadian</th>
+				<th>Cedera </th>
+				<th>Nama</th>
+				<th>NIK</th>
+				<th>Jenis Kelamin</th>
+				<th>Usia</th>
+				<th>Jabatan</th>
+				<th>Unit Kerja</th>
+				<th>Jenis Cedera</th> -->
+                <th width="30%">DETAIL KORBAN KECELAKAAN</th>
+                <th>Kronologis Kejadian</th>
+                <th>Pelapor</th>
+                <th width="7%">Tanggal Di Laporkan</th>
+                <th>Penyebab</th>
+                <th>Tindakan</th>
+                <th>Catatan</th>
+                <th>FUNGSI</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr>
+                <td align="center">{VNO}</td>
+                <td>{VTANGGAL}</td>
+                <td>{VWAKTU}</td>
+                <!-- <td>{VTEMPAT}</td> -->
+                <td>{DETAIL_KEJADIAN}</td>
+                <!-- <td>{VJENIS}</td>
+				<td>{VCEDERA}</td>
+				<td>{VNAMA}</td>
+				<td>{VNIK}</td>
+				<td>{VJK}</td>
+				<td>{VUSIA}</td>
+				<td>{VJABATAN}</td>
+				<td>{VUNIT}</td>
+				<td>{VJCEDERA}</td> -->
+                <td>{VKRONOLOGIS}</td>
+                <td>{VPELAPOR}</td>
+                <td>{VTANGGALLAPOR}</td>
+                <td>{VPENYEBAB}</td>
+                <td>{VTINDAKAN}</td>
+                <td>{VCATATAN}</td>
+                <td>
+                    <a onClick='popFullScreen("index.php?mod=mutu_nh&cmd=mutu_list_kecelakaan_kerja_add&print=t&mkklid={VMKKLID}&action=edit&{MYSID}")'>
+                        <img src='images/icon/tb_print.png' alt='Edit' border='0'>
+                    </a>
+                    <a onClick='location.replace("?mod=mutu&cmd=mutu_list_kecelakaan_kerja_add&mkklid={VMKKLID}&action=edit&{MYSID}")'>
+                        <img src='images/icon/note.gif' alt='Edit' border='0'>
+                    </a>
+                    <a onClick='location.replace("?mod=mutu&cmd=mutu_list_kecelakaan_kerja_del&mkklid={VMKKLID}&{MYSID}")'>
+                        <img src='images/cancel_admission.gif' alt='Hapus' border='0'>
+                    </a>
+                </td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+    </table>
+</div>
+</div>
+<!-- <h1 style="text-transform: uppercase;">List K3</h1> -->
+
+<!-- 
+<div class="listing">
+
+	<h1> <center> .: Grafik Bar :. </center> </h1>
+
+	<center><div id="chart_data" class="chart_data">Chart Content Will Be Displayed Here!</div></center>
+</div>
+<script type="text/javascript">
+    $(function () {
+        $('#chart_data').highcharts({
+            chart: {
+                type: 'column'
+            },
+            title: {
+                text: 'Laporan Rekapan Sensus Harian'
+            },
+            subtitle: {
+                text: '{VTAHUN}'
+            },
+            xAxis: {
+                categories: [{VCAT}]
+            },
+            yAxis: {
+                min: 0,
+                title: {
+                    text: 'jumlah'
+                }
+            },
+            tooltip: {
+                headerFormat: '<span style="font-size:10px">{point.key}</span><table>',
+                pointFormat: '<tr><td style="color:{series.color};padding:0">{series.name}: </td>' +
+                    '<td style="padding:0"><b>{point.y:.1f}</b></td></tr>',
+                footerFormat: '</table>',
+                shared: true,
+                useHTML: true
+            },
+            plotOptions: {
+                column: {
+                    pointPadding: 0.2,
+                    borderWidth: 0
+                }
+            },
+            series: [{VSERIES}],
+        });
+    });
+</script> -->
+<!--script type="text/javascript">
+	/*FusionCharts.setCurrentRenderer('javascript');
+
+	function getChartData(m, y, d) {
+		var chart_ = new FusionCharts("assets/dash/FusionChartsSuiteEval/FusionCharts XT/Charts/Column3D.swf?ChartNoDataText=Chart Data", "chart_", "100%", "370", "0", "1");
+		
+		$.post('?mod=mutu_nh&cmd=getChartDataSensus',{m:m,y:y,d:d},
+			function(data) {
+				var hasil = $.evalJSON(data);
+				chart_.setDataXML(hasil.chart_);
+				chart_.render("chart_data");
+			}
+		);
+		
+		if( navigator.userAgent.search(/MSIE/)<0 && !isJSRenderer(chart_) ) 
+			FusionCharts.printManager.enabled(true);
+	}
+	
+	//update chartnya ============================================================
+	function change_bln(v){
+		var m = $('select[name=m]').val();
+		var y = $('select[name=y]').val();
+		var d = $('select[name=did]').val();
+		
+		var chartReference2 = FusionCharts("chart_");		
+		$.post('?mod=mutu_nh&cmd=getChartDataSensus',{m:m,y:y,d:d},
+			function(data) {
+				var hasil = $.evalJSON(data);
+				chartReference2.setDataXML(hasil.chart_);
+			}
+		);		
+	}
+
+	getChartData({VMON}, {VTHN}, {VDID});*/
+
+</script-->
+<!-- END: mutu_laporan_rekapan_sensus_harian.html -->

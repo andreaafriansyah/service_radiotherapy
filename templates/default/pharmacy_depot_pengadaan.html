@@ -1,0 +1,77 @@
+<!-- start pharmacy_depot_pengadaan -->
+<table width="100%" >
+  <tr>
+    <td colspan=2 ><img src="images/icon/discharge.gif" width="16" align="absmiddle"> 
+      {List_Pengadaan_Barang}</td>
+  </tr>
+</table>
+<form name="formlist" method="post" action="?mod=pharmacy_depot_pengadaan&cmd=list_pengadaan&{SID}" >
+<table width="100%"  cellspacing="2"   >
+  <tr>
+    <td width="34%"><div align="right">Period</div></td>
+    <td width="1%">:</td>
+    <td width="65%"><select name="d1" >
+          {D1}
+     </select>
+      /
+      <select name="m1" >
+            
+  {M1}
+   </select>
+      /
+      <select name="y1" >
+  {Y1}
+    </select>
+      -
+      <select name="d2" >
+          {D2}
+      </select>
+      /
+      <select name="m2" >
+  {M2}
+      </select>
+      /
+      <select name="y2" >
+  {Y2}
+      </select>
+    </td>
+  </tr>
+  
+  <tr>
+    <td colspan="2"><div align="left"></div></td>
+    <td><input name="view" type="submit" value="    View    "  /></td>
+  </tr>
+</table>
+</form>
+
+<div class="listing">
+<table width="100%"  >
+
+  <thead align="center"> 
+    <tr><th width="14%">{Tanggal}</th>
+    <th width="16%">No. PO </th>
+    <th>{Nama_Ruangan}</th>
+    <th>Order's Name </th>
+    <th width="11%">{Status}</th>
+    <th width="11%">&nbsp;</th>
+  </thead>
+  
+<!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr align="center"> 
+    <td align="center">{VTGL}&nbsp;</td>
+    <td align="left"><div align="center"><a href="{VACTEDIT}">{kode_spbgb}</a></div></td>
+    <td align="left">{VRUANG}&nbsp;</td>
+    <td align="left">{VPETUGAS}&nbsp;</td>
+    <td align="left"><div align="center">{VSTATUS}&nbsp;</div></td>
+    <td align="left"><div align="center"><span ><a href="#"><img src="images/print.gif" width="16"  align="absmiddle" onclick="NewWindow('?mod=pharmacy_depot_print&cmd=print_po&kode_po={po_id}&{SID}', 'select_item',1200,800,'yes')" /></a></span></div></td>
+  </tr>
+<!-- END DYNAMIC BLOCK: row -->
+
+  <tfoot> 
+    <td colspan="7" align="right">&nbsp;{PREVNEXT}&nbsp;
+      </tfoot></td>
+</table>
+</div>
+<br>
+<center><input name="button" type="button" value=" Add PO" onClick="window.location.replace('?mod=pharmacy_depot&cmd=edit_pengadaan&{SID}');"  /></center>
+<!-- end pharmacy_depot_pengadaan -->

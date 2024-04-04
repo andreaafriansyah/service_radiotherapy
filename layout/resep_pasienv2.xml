@@ -1,0 +1,16 @@
+<?xml version="1.0"?>
+<layout>
+<top>
+<!--
+<part type="graphical" name="medical_depot" sub="view_module_name" />
+
+<part type="graphical" name="apotek" sub="apotek_menu" />
+-->
+<part type="graphical" name="blank" sub="blank" />
+</top>
+<mid>
+<!--part type="graphical" name="user" sub="auth" /--> 
+<part type="graphical" name="transaksi_farmasi.resep_pasienv2" sub="controller" />
+</mid>
+<low><part type="graphical" name="blank" sub="blank" /></low>
+</layout>

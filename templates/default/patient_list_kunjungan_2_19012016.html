@@ -1,0 +1,101 @@
+<!-- start patient_list_kunjungan_2 --> 
+<script type="text/javascript">
+function validate(){
+    x=document.frm
+    input=x.nama.value
+    noreg=x.no_reg.value
+
+    if (input.length<3 && noreg==''){
+        //alert("Pencarian dengan nama minimal 3 huruf!")
+	alert("Pencarian dengan nama minimal 3 huruf atau dengan no registrasi!")
+        return false
+    }else {
+        return true
+    }
+}
+</script>
+<h1>{TITLE}</h1>
+<form name="frm" id="frm" action="?mod=patient_list_kunjungan_2&regpid={VREGPID}&pid={VPID}&{SID}" method="post" style="width:50%; margin:auto; margin-bottom:10px; display: {VIEWPASIEN};" onsubmit="return validate()">
+    <table width="100%">
+    <tr>
+        <td class="label">{NmPasien}</td>
+        <td><input type="text" name="nama" id="nama" size="40" value="{VNAMA}" /></td>
+	<td class="label">{NOREG}</td>
+        <td><input type="text" name="no_reg" id="no_reg" value="{VNOREG}" /> &nbsp;&nbsp; <input name="doAuth" type="submit"  id="doAuth" value="Search"></td>
+    </tr>
+    </table>
+</form>
+    
+<div class="listing">
+    
+	<table width="100%">
+	<thead>
+	<tr align="center">
+		<th width="8%">{No.Kunjungan}</th>
+        <th style="display: {VIEWPASIEN};" >{NmPasien}</th>
+		<th width="8%">{Tgl.Masuk}</th>
+        <th width="8%">{Tgl.Keluar}</th>
+		<th width="5%">{Tipe_Kunjungan}</th>
+		<th width="18%">{Unit_Layanan}</th>
+		<th>{Dokter}</th>
+		<th width="12%">{Diagnosa Awal}</th>
+		<th width="12%">{Diagnosa Akhir}</th>
+		<th width="8%">{User}</th>
+		<th width="7%">Status</th>
+		<th width="7%">Resume</th>
+		<!--th width="11%">
+			{Status_Bayar}
+		</th>
+		<th width="13%">
+			{Agunan}
+		</th>
+		<th width="8%">
+	      </th>
+	  </tr-->
+	</thead>
+	<!-- BEGIN DYNAMIC BLOCK: row -->
+	<tr align="center" {CLASS}>
+		<td align="center">
+			<a href="#" title="{Lihat} Data" onclick="window.opener.location.replace('?mod=patient_ops_select_diagnosa&page=admit&va={VTIPE}&pid={PID}&regpid={REGPID}&{SID}'); window.close();">{VNOREG}...</a>
+			<!--a href="?mod=patient_view_admit&pid={PID}&regpid={REGPID}&{SID}" title="{Lihat} Data">{VNOREG}</a-->		</td>
+		<td align="center" style="display: {VIEWPASIEN};" >{VNPASIEN}</td>
+        <td align="center">{VTGL}</td>
+        <td align="center">{VTGLKELUAR}</td>
+		<td align="center">{VTIPE}</td>
+		<td align="left">{VDEPT}</td>
+		<td align="left">{VDOC}</td>
+		<td align="left">{VDIAGAWAL}</td>
+	    <td align="left">{VDIAGAKHIR}</td>
+		<td align="left">{VUSER}</td>
+		<td align="center">{STATUS_KUNJ}</td>
+		<td align="center">
+        	<a onclick="NewWindow(this.href);return false;" href="?mod=soap_bar_outpatient2&pid={VPID}&regpid={REGPID}">
+			<img border="0" align="absmiddle" alt="Catatan Perkembangan" src="images/nurse_report.gif">
+		</a>
+        	</td>
+
+		<!--td align="center">
+			{SB}
+		</td>
+		<td align="left">
+			{AGAN}
+		</td>
+		<td align="center" valign="middle" style="white-space: nowrap;">
+			<a href="?mod=patient_history_soap&pid={PID}&regpid={REGPID}&cd=1&{SID}" title="{Lihat} {Data_Kunjungan}"><img src="images/data_medis.gif" width="16"></a>
+			<a href="?mod=patient_ops&cmd=select_diagnosa&pid={PID}&regpid={REGPID}&{SID}" title="{Lihat} {Data_Kunjungan}" onclick="window.opener.location.reload(this.href);window.close();">
+			<img src="images/icon/patient_report.gif" width="18" height="18" align="absmiddle"></a>
+			<a href="?mod=patient_history&pid={PID}&regpid={REGPID}&{SID}" title="{Lihat} {Data_Tindakan_Medis}"></a>
+			<a href="?mod=patient_diagnosa_history_soap&pid={PID}&regpid={REGPID}&cd=1&{SID}" title="{Lihat} Data"><img src="images/edit_modify.gif" width="17"></a>
+		</td-->
+	  </tr>
+	<!-- END DYNAMIC BLOCK: row -->
+	<tfoot>
+    	<tr>
+        	<td colspan="12">{PREVNEXT}</td>
+        </tr>
+    </tfoot>
+    </table>
+	 
+</div>
+<!-- end patient_list_kunjungan_2 -->
+

@@ -1,0 +1,111 @@
+<!-- start popup_utang_dokter.html -->
+
+<form class='forms'>
+<header style="display: {DISP_SETTLE}">Daftar Jaminan Dokter ({vnama_dokter})</header>
+<header style="display: {DISP_SETTLE2}">Belum Proses Settlement Dokter ({vnama_dokter})</header>
+
+<table style="width: 100%;" class='typ1 strp'>
+<tr>
+    <th width="10%">Tanggal</th>
+    <th width="8%">No.Reg</th>
+    <th width="8%">Bill No.</th>
+    <th width="25%">Pasien</th>
+    <th width="8%">Piutang Dokter</th>
+     <th width="8%">Jumlah Settlement</th>
+      <th width="8%">Sisa Jumlah Piutang</th>
+     <th width="8%">Nominal Potongan</th>
+     <th width="8%">Sisa Hutang</th>
+    <th width="16%">Sisa Nominal Settlement</th>
+    <th style="width: 1%;display: {DISP_SETTLE}"><input type="checkbox" id="pilih_all" onclick="checkAll();" /></th>
+</tr>
+<!-- BEGIN DYNAMIC BLOCK: row -->
+<tr style="background: {BG_SETTLE}">
+    <td align="center">{vtanggal}</td>
+    <td align="center">{vnoreg}</td>
+    <td align="center">{vbillno}</td>
+    <td>{vpasien}</td>
+    <td align='right'>{vnominal}</td>
+     <td align='right'>{vnominal_settle}</td>
+    <td align='right'>{vsisa_piutang}</td>
+    <td align='right'>{vnominal_potongan}</td>
+    <td align='right'>{vnominal_sisa2}</td>
+    <td align='right'><font id='text_nominal[{vbpayid}]'>{vnominal_sisa}</font><input type="text" name="nominal[]" id="nominal{vbpayid}" value="{nominal_sisa}" onkeypress="return event.charCode >= 48 && event.charCode <= 57" style='display:none;width:100px;' /></td>
+    <td style="display: {DISP_SETTLE}">
+        <input type="checkbox" name="bpayid[]" id="check_{vbpayid}" class='select_data' value="{vbpayid}" style="display: {DISP_CHK}" onclick="change('{vbpayid}');"/>
+        
+    </td>
+</tr>
+<!-- END DYNAMIC BLOCK: row -->
+<tfoot>
+        <tr>
+            <td colspan="9">
+                 <input type="button" value="Pilih" onclick="pilih_piutang();" class='btn btn-primary' style="display: {DISP_SETTLE}" /> <input type="button" value="Tutup" onclick="window.close();" class='btn btn-default' style="display: {DISP_SETTLE}" /> <input type="button" value="Outstanding Settlement" onclick="window.location.replace('index.php?mod=doctor_ap_popup&cmd=popup_utang_dokter&pid_dokter={pid_dokter}&is_settle=f')" class='btn btn-default' style="display: {DISP_SETTLE}" />
+    <input type="button" value="Kembali" onclick="window.location.replace('index.php?mod=doctor_ap_popup&cmd=popup_utang_dokter&pid_dokter={pid_dokter}')" class='btn btn-primary' style="display: {DISP_SETTLE2}" /> <b>Total Belum Settlement : {VTOT_BELUM_SETTLE}</b>   
+            </td>
+            <td colspan="2">
+                <div style="background: #1ba5ec96;width: 50px;height:25px;margin-bottom: 5px;display: {DISP_SETTLE}"></div>
+                <div style="background: none;margin-top:-20px;margin-left: 55px;font-family: arial;font-size: 11pt;display: {DISP_SETTLE}">Belum Settle</div>
+            </td>
+        </tr>
+    </tfoot>
+</table>
+<footer>
+    
+</footer>
+</form>
+<script type="text/javascript">
+
+function change(id){
+    if(document.getElementById('check_'+id).checked == true){
+        document.getElementById("text_nominal["+id+"]").style.display='none';
+        document.getElementById("nominal"+id+"").style.display='';
+
+    }else{
+        document.getElementById("text_nominal["+id+"]").style.display='';
+        document.getElementById("nominal"+id+"").style.display='none';
+
+       
+
+    }
+}
+
+function checkAll() {
+    $( ".select_data" ).each(function( index ) {
+            $(this).trigger('click');
+    });
+}
+
+function pilih_piutang(){
+    
+    var bpayid  = document.getElementsByName('bpayid[]');
+    var nominal = document.getElementsByName('nominal[]');
+    var all      = document.getElementById('pilih_all').checked;
+    var total_pilih = document.getElementById('total_pilih'); 
+    var total = 0;
+    var list_bpayid = '';
+    var inputan = "";
+    for(var i=0;i<bpayid.length;i++) {
+        if(bpayid[i].checked) {
+            
+            total = total + parseFloat(nominal[i].value ? nominal[i].value : 0);
+            list_bpayid += bpayid[i].value+',';
+
+            inputan += "<input type='text' name='nom_pay["+bpayid[i].value+"]' value='"+parseFloat(nominal[i].value ? nominal[i].value : 0)+"'/>";
+        }   
+    }
+    
+    window.opener.document.getElementById('tot_hutang').value = total;
+    entryFormatMoneyFloat(window.opener.document.getElementById('tot_hutang'));
+    window.opener.document.getElementById('list_bpayid').value = list_bpayid;
+    window.opener.calculate_total_all();
+
+
+    window.opener.document.getElementById('list_bpa').innerHTML = inputan;
+
+    window.close();
+}
+</script>
+
+<!-- end popup_utang_dokter.html -->
+
+

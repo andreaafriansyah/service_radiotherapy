@@ -1,0 +1,45 @@
+<!-- start patient_edit_tanggal_pulang.html -->
+<script src="assets/scripts/jquery.maskedinput.js" type="text/javascript"></script>
+<script language="JavaScript">
+jQuery(function($){
+   $("#jam").mask("99:99");
+});
+</script>
+<h1>Edit Tanggal Pulang</h1>
+<form style="width:95%" action="?mod=patient_noheader&cmd=act_edit_tanggal_pulang&pid={VPID}&regpid={VREGPID}" method="post" enctype="multipart/form-data">
+	<table width="100%">
+    	<tr>
+        	<td width="25%" class="label">No. RM</td>
+            <td width="75%">{VRMPASIEN}</td>
+      </tr>
+        <tr>
+        	<td class="label">Nama Pasien</td>
+            <td>{VNAMAPASIEN}</td>
+        </tr>
+        <tr>
+        	<td class="label">Tanggal Pulang Awal</td>
+            <td>{VTANGGALREGISTRASI}</td>
+        </tr>
+        <tr>
+        	<td class="label">Tanggal Pulang Seharusnya</td>
+            <td>
+            	<input type="text" name="tgl1" id="tgl1" size="20" maxlength="10" readonly="readonly" value="{VTGL_REGNYA}" /> 
+        		<img src="images/date_picker.gif" width="16" align="top" onclick="return showCalendar('tgl1', 'dd-mm-y')" alt="Tanggal 1" />
+        		<input type="text" name="jam" id="jam" value="{JAMREGNYA}" size="4" /> 
+            </td>
+        </tr>
+        <tr>
+        	<td class="label">Alasan Edit Tanggal</td>
+            <td><textarea style="width:100%" rows="5" name="alasan"></textarea></td>
+        </tr>
+        <tr>
+        	<td class="label">Password Anda</td>
+            <td><input type="password" name="password" /></td>
+        </tr>
+        <tr>
+            <td colspan="2" class="label"><input type="submit" name="submit" value="Simpan"  style="float:right"/></td>
+        </tr>
+    </table>
+</form>
+<!-- end patient_edit_tanggal_pulang.html --> 
+

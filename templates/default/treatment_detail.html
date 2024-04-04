@@ -1,0 +1,49 @@
+<!-- start treatment_detail.html -->
+<style type="text/css">
+	.alert-warning {
+	    border-color: #dfb56c;
+	    color: #826430;
+	    background-color: #efe1b3;
+	}
+
+	.alert {
+	    margin-bottom: 20px;
+	    margin-top: 0;
+	    color: #675100;
+	    border-width: 0;
+	    border-left-width: 5px;
+	    padding: 10px;
+	    border-radius: 0;
+	    -webkit-border-radius: 0;
+	    -moz-border-radius: 0;
+	}
+</style>
+<form class="forms">
+<header>{TDKNAME}</header>
+<table width="100%" class="typ1 strp">  
+	<tr>
+		<th colspan="2" style="font-weight: bold; background-color: #eee">
+			MATRIKS DEPARTMENT
+		</th>
+	</tr>
+	<tr>
+		<th>No</th>
+		<th>Department</th>
+	</tr>
+	<!-- BEGIN DYNAMIC BLOCK: row -->
+	<tr>
+		<td align="center">{VNO}</td>
+		<td align="left"> {DEPARTMENT}</td>
+	</tr>
+	<!-- END DYNAMIC BLOCK: row -->
+</table>
+<footer>
+	<input type="button" class="btn btn-primary" value="MATRIKS DEPT" 
+                onclick="NewWindow('?mod=poly_nh&cmd=treatment_dept&ptiid={PTIID}&{SID}','treatment_tarif',550,700,'yes');" style="{DISP_FUNGSI}"/>
+	<input type="button" class="btn btn-primary" name="close" value="Tutup" onclick="window.close();" style="float: right; margin-right: 5px;" />
+</footer>
+<div class="alert alert-warning" style="text-align: justify;">
+  <strong><i class="fa fa-info-circle"></i> Penjelasan Fitur : </strong> Gunakan fitur matrix departemen apabila tindakan digunakan pada banyak departemen agar pengelolaan update tarif lebih mudah tanpa perlu melakukan duplikasi data pada setiap departemen
+</div>
+</form>
+<!-- end treatment_detail.html -->

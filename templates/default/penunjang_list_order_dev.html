@@ -1,0 +1,187 @@
+<!-- start penunjang_list_order.html -->
+<script language="javascript">
+//add auto reload/refresh page , icep 180913 
+/*$(document).ready(function() {
+   setInterval('refreshPage()', 30000);//reload per 30 detik
+});
+
+function refreshPage() { 
+    //location.reload();
+    //alert('test reload page'); 
+}*/
+
+function check_one_field(f)
+{
+	return true;
+}
+function disp_period(disp)
+{
+	if(disp=='t')
+		document.getElementById('showperiode').style.display = "";
+	else
+		document.getElementById('showperiode').style.display = "none";
+}
+
+//B : cv 02 Dec 2014
+function set_val(id){
+    var datasplit = id.split("_");
+    var pid     = datasplit[0];
+    var regpid  = datasplit[1];
+    var ptid    = datasplit[2];
+    //alert('undercontruction '+id);
+    //return false;
+    window.location.replace('?mod=penunjang&cmd=delete_order&did={DID}&pid='+pid+'&regpid='+regpid+'&ptid='+ptid+'&{SID}');
+    return false;
+}
+
+function otorisasi(id){
+    var datasplit = id.split("_");
+    var pid     = datasplit[0];
+    var regpid  = datasplit[1];
+    var ptid    = datasplit[2];
+    
+    NewWindow("?mod=authentifikasi&mode=admin&autgid=9&id="+id+"&description=hapusorderpenunjang_pid"+pid+"_regpid"+regpid+"_ptid"+ptid+"&{SID}", "hapus_ap", 600, 500, "no");
+    return false;
+}
+
+//E : cv 02 Dec 2014
+
+</script>
+
+
+
+<script lang="javascript">
+function preview_print(is_excel)
+{
+	myaction = '?mod=penunjang0&cmd=list_order&print=1&did={DID}';
+	myaction +='&no_reg='+document.getElementById('no_reg').value;
+    myaction +='&nama='+document.getElementById('nama').value;
+    myaction +='&pid='+document.getElementById('pid').value;
+    myaction +='&startdate='+document.getElementById('startdate').value;
+    myaction +='&enddate='+document.getElementById('enddate').value;
+	
+	if(is_excel== 'excel')
+	{
+		myaction +='&is_excel=1';
+		window.location.replace(myaction);
+	}
+	else	
+	{
+		myaction +='&is_excel=0';		
+    	popFullScreen('print.php'+myaction,'Window1','menubar=no,,,toolbar=no');
+	}
+}
+</script>
+
+
+{JAVA}
+<div class="general-container">
+
+	<form class="forms" name="form1" method="GET" action="">
+  <input type="hidden" name="did" value="{DID}">
+  <input type="hidden" name="mod" value="penunjang0">
+  <input type="hidden" name="cmd" value="list_order">
+
+		<header>{TITLE_LIST_ORDER}</header>
+
+		<div class="padding-10 form-bg">
+
+			<fieldset class="fth" id="showperiode" {DISPPERIOD}>
+				<div>
+					<label class="float-fix">{PERIODE}</label>
+					<input class="float" style="width: 30%;" type='text' class='textbox' id="startdate" name="startdate" value="{VSTART}" size='11' maxlength='10'>
+					<span class="float fas fa-calendar append" style="margin-right: 10px;" onclick="return showCalendar('startdate', 'dd-mm-y')"></span>
+					<input class="float" style="width: 30%;" type='text' class='textbox' id="enddate" name="enddate" value="{VEND}" size='11' maxlength='10'>
+					<span class="float fas fa-calendar append" onclick="return showCalendar('enddate', 'dd-mm-y')"></span>
+				</div>
+			</fieldset>
+			<fieldset class="sxt">
+				<div>
+					<label>Nomor Registrasi</label>
+					<input name="no_reg" type="text" id="no_reg" value="{no_reg}">
+				</div>
+			</fieldset>
+			<fieldset class="sxt">
+				<div>
+					<label>{No.RM}</label>
+					<input name="pid" type="text" id="pid" value="{pid}">
+				</div>
+			</fieldset>
+			<fieldset class="fth">
+				<div>
+					<label>{NAMA}</label>
+					<input type="text" name="nama" id="nama" value="{nama}">
+				</div>
+			</fieldset>
+			<fieldset class="fth">
+				<div>
+					<label>{STATUSORDER}</label>
+					<span>
+						<input name="stator" type="radio" value="buka" {CHKBUKA} onchange="disp_period('f');" id="stator" /> {buka}
+						<input name="stator" type="radio" value="tutup" {CHKTUTUP} onchange="disp_period('t');" id="stator" /> {tutup}   
+						<input name="stator" type="radio" value="all" {CHKALL} onchange="disp_period('t');"id="stator"  /> {all}
+					</span>
+				</div>
+			</fieldset>
+
+		</div>
+
+		<footer>
+			<input class="btn btn-default" type="button" onclick="preview_print()"  value="Print"/>
+			<input class="btn btn-primary" type="submit" name="Submit" value="{FIND}" onClick="check_one_field(this.form);">
+		</footer>
+
+	</form>
+
+	<table width="100%" class="typ1 strp">
+		<thead> 
+			<tr>
+				<th width="15" align="center" >{NO}</th>
+				<th width="75" align="center" >{TGL_ORDER}</th>
+				<th width="45" align="center" >NO.ORDER</th>
+				<th width="45" align="center" >NO.REG.</th>
+				<th width="75" align="center" >{NO_RM}</th>
+				<th align="center">{NM_PASIEN}</th>
+				<th width="50" align="center">{JNS_PASIEN}&nbsp;</th>
+				<th width="134" align="center">{{NOTES}}</th>
+				<th width="150" align="center">{TINDAKAN PESANAN}</th>
+				<th width="150" align="center">Catatan Klinis</th>
+				<th width="150" align="center">{{RESULT}}</th>
+				<th align="center" >{{Status Pembayaran}}</th>
+				<th align="center" >{STATUS}</th>
+				<th width="85" align="center" >{FUNGSI}</th>
+			</tr>
+		</thead>
+		<tbody>
+			{KOSONG} 
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr>
+				<td align="center">{VNO}</td> 
+				<td align="center">&nbsp;{VTGL_ORDER}</td>
+				<td align="center">{VNO_ORDER}</td>
+				<td align="center">{VNOREG}</td>
+				<td align="center">&nbsp;{VNO_RM}</td>
+				<td > {VSEX}&nbsp;{VNM_PASIEN}</td>
+				<td align="left">&nbsp;{VJNS_PASIEN}</td>    
+				<td align="left" >{vtindak}&nbsp;</td>
+				<td align="left" >{VTREAT}&nbsp;</td>
+				<td align="left" >{CAT_KLINIS}&nbsp;</td>
+				<td align="left" >{VRESULT}&nbsp;</td>
+				<td align="center" >{VSTATUS_BAYAR}</td>
+				<td align="center" >{VSTATUS}</td>
+				<td align="center" >
+					{IMG}&nbsp;
+					{IMG_CONS}&nbsp;{IMG_DEL}
+				</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+		<tfoot>
+			<tr>
+				<td colspan="13" align="right" valign="middle">&nbsp;{PREVNEXT}</td>
+			</tr>
+		</tfoot>
+	</table>
+
+</div>
+<!-- end penunjang_list_order.html -->

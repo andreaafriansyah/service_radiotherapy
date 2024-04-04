@@ -1,0 +1,273 @@
+<!-- START pilih_gambar_pengkajian.html -->
+<link href="assets/literallycanvas-0.4.11/css/literallycanvas.css" rel="stylesheet">
+<script src="assets/literallycanvas-0.4.11/js/react-with-addons.js"></script>
+<script src="assets/literallycanvas-0.4.11/js/literallycanvas.js"></script>
+<script type="text/javascript">
+	var newImage = undefined, lc = undefined;
+$(document).ready(function(){
+
+ newImage = new Image();
+
+
+ var data_gam = '{VGAMBAR}';
+
+ if(data_gam){
+
+ 	$("canvas:nth-child(2)").attr("id","canvas");
+
+ 	newImage.src = data_gam;
+ }
+ else{
+ 	newImage.src = '';
+ }
+ 
+	let myshape = LC.createShape('Image', {x: 1, y: 1, image: newImage, scale: 1,});
+
+	lc = LC.init(document.getElementsByClassName('literally images-in-drawing')[0],
+		{
+			imageURLPrefix: 'assets/literallycanvas-0.4.11/img/',
+			tools: LC.defaultTools,
+			width: myshape.image.width,
+			height: myshape.image.height,
+		});
+
+		console.log({
+			width: myshape.image.width,
+			height: myshape.image.height,
+		})
+ 
+	lc.saveShape(myshape);
+
+ // onsubmit 
+
+$('#submit').click(function(){
+
+		//
+		var c   = document.getElementById("canvas");
+	    var ctx = c.getContext("2d");
+
+	    ctx.globalCompositeOperation='destination-over';
+	    ctx.globalCompositeOperation='source-over';
+	    var dataURL = c.toDataURL();
+
+	    document.getElementById("url_canvas").value = dataURL;
+
+
+
+	    simpan_data();
+
+});
+
+
+// onsubmit 
+
+});
+
+function simpan_data()
+{
+	var regpid = document.getElementById('regpid').value;
+	var pid    = document.getElementById('pid').value;
+	var data   = document.getElementById('url_canvas').value;
+	var img    = document.getElementById('url_canvas').value;
+	var tsdid  = document.getElementById('tsdid').value;
+
+	//window.location.replace("?mod=rajal_pengkajian_noheader&cmd=act_simpan_img&regpid="+regpid+"&pid="+pid+"&data="+data);
+
+	$.post("?mod=rajal_pengkajian_noheader&cmd=act_simpan_img",{regpid:regpid,pid:pid,data:data,tsdid:tsdid},function(data){
+		$.post("templates/v5/modules/patient/?cmd=getDataImgTemps",{regpid:regpid},function(rs){
+
+      if(rs.data==1){
+        window.opener.$('#gambar_body_map').html("");
+      }
+      else{
+        window.opener.$('#gambar_body_map').html(rs.data);
+      }
+
+      alert('Berhasil');
+      window.close();
+    }, 'JSON');
+
+		//alert('Berhasil');
+		//window.opener.document.getElementById('gambar_body_map').innerHTML = "<img src='"+img+"'>";
+		//window.close();
+
+		$('#submit').val('Please Wait...').attr('disabled', true);
+
+	});
+}
+
+function set_gambar(x){
+        // alert(x);
+       $("canvas:nth-child(2)").attr("id","canvas");
+
+        var canvas = document.getElementById('canvas');
+
+        //var lc = LC.init(document.getElementsByClassName('literally images-in-drawing')[0],{imageURLPrefix: 'assets/literallycanvas-0.4.11/img/',tools: LC.defaultTools});
+        //var newImage = new Image();
+
+        newImage.src ='?mod=poly_image_show&cmd=real_show_image&dimgid='+x;
+          
+				let myshape = LC.createShape('Image', {x: 1, y: 1, image: newImage, scale: 1,});
+			 
+				lc.saveShape(myshape);
+      
+        document.getElementById('url_canvas').value=canvas.toDataURL();
+}
+
+</script>
+<style type="text/css">
+.gambar_all 
+{
+	margin-left:10px;
+}
+.gambar_all:hover
+{
+	cursor:pointer;
+	opacity: 0.8;
+}
+.grid-containerx {
+  display: grid;
+  grid-template-columns: 11% 11% 11% 11% 11% 11% 11% 11% 11%;
+  padding: 5px;
+}
+.card {
+  background: #fff;
+  border-radius: 2px;
+  display: inline-block;
+  /*margin: 1rem;*/
+  padding: 10px;
+  position: relative;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.12), 0 1px 2px rgba(0,0,0,0.24);
+	  transition: all 0.3s cubic-bezier(.25,.8,.25,1);
+}
+.content {
+  position: relative;
+  margin: auto;
+  overflow: hidden;
+}
+
+.content .content-overlay {
+  background: rgba(0,0,0,0.7);
+  position: absolute;
+  height: 99%;
+  width: 100%;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  right: 0;
+  opacity: 0;
+  -webkit-transition: all 0.4s ease-in-out 0s;
+  -moz-transition: all 0.4s ease-in-out 0s;
+  transition: all 0.4s ease-in-out 0s;
+}
+
+.content:hover .content-overlay{
+  opacity: 1;
+}
+.content-image{
+  width: 100%;
+}
+
+.content-details {
+  position: absolute;
+  text-align: center;
+  padding-left: 1em;
+  padding-right: 1em;
+  width: 100%;
+  top: 50%;
+  left: 50%;
+  opacity: 0;
+  -webkit-transform: translate(-50%, -50%);
+  -moz-transform: translate(-50%, -50%);
+  transform: translate(-50%, -50%);
+  -webkit-transition: all 0.3s ease-in-out 0s;
+  -moz-transition: all 0.3s ease-in-out 0s;
+  transition: all 0.3s ease-in-out 0s;
+}
+
+.content:hover .content-details{
+  top: 50%;
+  left: 50%;
+  opacity: 1;
+}
+
+.content-details h3{
+  color: #fff;
+  font-weight: 500;
+  letter-spacing: 0.15em;
+  margin-bottom: 0.5em;
+  text-transform: uppercase;
+}
+
+.content-details p{
+  color: #fff;
+  font-size: 10pt;
+}
+
+.fadeIn-bottom{
+  top: 80%;
+}
+
+.fadeIn-top{
+  top: 20%;
+}
+
+.fadeIn-left{
+  left: 20%;
+}
+
+.fadeIn-right{
+  left: 80%;
+}
+</style>
+<div class="general-container">
+	<form class="forms">
+		<header>LIST GAMBAR</header>
+		<input type='hidden' id='regpid' name='regpid' value='{VREGPID}'/>
+		<input type='hidden' id='pid' name='pid' value='{VPID}'/>
+		<input type='hidden' id='tsdid' name='tsdid' value='{VTSDID}'/>
+		<div class="grid-containerx">
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<div class="card gambar_all" id='gambar_{VNO}' title='Gambar {VKET}' onclick='set_gambar({VDIMGID});'>
+				<div class="content">
+      				<div class="content-overlay"></div>
+							<img class="content-image" src="?mod=poly_image_show&cmd=real_show_image&dimgid={VDIMGID}" style='width:100%;height: 100px'/>
+					<div class="content-details fadeIn-bottom">
+			        	<p class="content-text">PILIH</p>
+			      	</div>
+			    </div>
+			</div>
+			<!-- END DYNAMIC BLOCK: row -->
+		</div>
+	</form>
+	<table width='100%'>
+		<tr>
+			<td>
+				<div class="literally images-in-drawing"><div></div></div>
+				<input id="url_canvas" type="hidden" name="url_canvas" readonly />
+				<input type="hidden" id="pake_gambar" name="pake_gambar" value="0" readonly />
+				<input id="img_file" type="hidden" name="img_file" readonly />
+			</td>
+		</tr>
+		<tr>
+			<td>
+				<input type='submit' class='btn btn-primary' value='Simpan' id='submit'/>
+			</td>
+		</tr>
+	</table>
+</div>
+<style type="text/css">
+    .literally > .lc-drawing > canvas{
+        width: 100% !important;
+    }
+    .literally{
+        width: 760px !important;
+        height: 400px !important;
+    }
+
+#wrapper{positon:relative;}
+#bk,#canvas{position:absolute;cursor:pointer;}
+canvas:nth-child(2){ width: 760px !important;background: #fff; }
+canvas:nth-child(1){ width: 760px !important;background: #fff; }
+</style>
+<!-- END pilih_gambar_pengkajian.html -->

@@ -1,0 +1,41 @@
+<!-- start patient_discharge_login -->
+{ERRMSG}
+<form action="?mod={HREF}&pid={PID}&regpid={REGPID}" method="post" enctype="multipart/form-data">
+	<table width="100%"    bgcolor="#FFCC66">
+		<tr>
+			<td align="center" bgcolor="#FFFFCC"><font color="#FF0000">{ALERTMSG}</font></td>
+		</tr>
+	</table>
+	<p></p>
+	<table    >
+		<tr > 
+			<td colspan="2" align="center" bgcolor="#677E88"><font color="#FFFFFF">{TITLE}</font></td>
+		</tr>
+		<tr> 
+			<td bgcolor="#EAF6EC">{ENTER}</td>
+			<td ><input type="password"  name="pass" ></td>
+		</tr>
+		<tr> 
+			<td bgcolor="#EAF6EC">{REASON}</td>
+			<td > <select  name="reg_status">
+					<option value="normal">Anjuran Dokter</option>
+					<option value="self">Kehendak Pasien</option>
+					<option value="transfer">Transfer ke RS lain</option>
+					<option value="runaway">Melarikan diri</option>
+					<option value="dead">Meninggal</option>
+				</select> </td>
+		</tr>
+		<tr > 
+			<td colspan="2" align="center">
+			  <br>
+			  <input type="hidden"  name="act_ref" value="{VACT_REF}"> 
+				<input type="hidden"  name="romid" value="{V_ROMID}"> 
+				<input type="hidden" name="special_id" value="{VSPECIAL_ID}">
+				<input type="submit"  name="dologin" value="{LOGIN}">&nbsp;&nbsp;
+				<input type="button"  name="doclose" value="{CLOSE}" onClick="window.close();return false;"><br>
+			  <br>
+			</td>
+		</tr>
+	</table>
+</form>
+<!-- end patient_discharge_login -->

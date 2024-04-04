@@ -1,0 +1,129 @@
+<!-- START: rekap_pemeriksaan.html -->
+
+<script type="text/javascript">
+    function do_printxls (type) {
+        $link = "cetak.php?mod=radiologi_no_header&cmd=rekap_pemeriksaan";
+        $link += "&jenis_laporan={VJENIS_LAP}";
+        $link += "&rmonth="+frm.rmonth.value;
+        $link += "&ryear="+frm.ryear.value;
+        $link += "&rgrid="+frm.rgrid.value;
+        $link += "&did="+frm.did.value;
+        $link += "&room_id="+frm.room_id.value;
+        $link += "&hcid="+frm.hcid.value;
+        $link += "&ifirm_id="+frm.ifirm_id.value;
+        $link += "&rujukan="+frm.rujukan.value;
+
+        if (type == 1) {
+            $link += "&is_excel=yes";
+            window.location.replace($link);
+        } else {
+            $link += "&is_print=yes";
+            popFullScreen($link);
+        };
+    }
+
+    function changeClass () {
+        var room_id = frm.room_id.value;
+
+        $.post('?mod=report_per_day&cmd=get_combo_kelas', { room_id: room_id},
+            function(data) {
+                $('#td_kelas').html(data[0].combo);
+            }, 'json'
+        );
+    }
+</script>
+<div class="general-container">
+
+    <form name="frm" id="frm" method="POST" action="?mod=radiologi_report&cmd=rekap_pemeriksaan&jenis_laporan={VJENIS_LAP}&{SID}" class="forms">
+       <header>{TITLE}</header>
+       <div class="padding-10 form-bg">
+            <style>#month select{float:left;width:60%;}#month select:nth-child(3){float:left;width:40%;}</style>
+            <fieldset class="sxt">
+                <div id="month">
+                    <label class="float-fix">{PERIODE}</label>
+                    {CBBLN}{CBTHN}
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>{KAT}</label>
+                    {CBKAT}
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{DEPT}</label>
+                    {CBDEPT}
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{FIRM}</label>
+                    {CBFIRM}
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>{ROOM}</label>
+                    {CBROOM}
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>{CLASS}</label>
+                    <i id="td_kelas">{CBCLASS}</i>
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label>{RUJUK}</label>
+                    <span>
+                        <input type="radio" name="rujukan" id="rujukan1" value="0" {CHECK_RUJUK1} /> {ALL}
+                        <input type="radio" name="rujukan" id="rujukan2" value="1" {CHECK_RUJUK2} /> {IN}
+                        <input type="radio" name="rujukan" id="rujukan3" value="2" {CHECK_RUJUK3} /> {OUT}
+                    </span>
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <input class="btn btn-default" type="button" name="xls" id="xls" value="Simpan Ke Excel" onclick="do_printxls(1);" />
+            <input class="btn btn-default" type="button" name="print" id="print" value="Cetak" onclick="do_printxls();" />
+            <input class="btn btn-primary" type="submit" name="tampil" id="tampil" value="Tampil" />
+        </footer>
+    </form>
+
+    <table width="100%" class="typ1 strp">
+        <thead>
+            <tr>
+                <th width="5%" rowspan="2">No</th>
+                <th width="20%" rowspan="2">{PARAM}</th>
+                <th width="5%" rowspan="2">{JML}</th>
+                <th colspan="{VCOLS}">{TGL}</th>
+            </tr>
+            <tr>
+                <!-- BEGIN DYNAMIC BLOCK: tgl -->
+                <th>{VTGL}</th>
+                <!-- END DYNAMIC BLOCK: tgl -->
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr>
+                <td align="center">{VNO}</td>
+                <td>{VPARAM}</td>
+                <td align="center">{VJML}</td>
+                {TR_JML}
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+        <tfoot>
+            <tr>
+                <td align="right" colspan="2"><b>{TOT}</b></td>
+                <td align="center"><b>{VTOT}</b></td>
+                {TOT_PER_DAY}
+            </tr>
+        </tfoot>
+    </table>
+
+</div>
+<!-- END: rekap_pemeriksaan.html -->

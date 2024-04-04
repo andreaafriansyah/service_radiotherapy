@@ -1,0 +1,57 @@
+<!--start mcu_lab_print2.html--> 
+<table width="660"  align="center"  cellspacing="0">
+  <tr> 
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+    <td align="right" valign="middle">&nbsp;</td>
+  </tr>
+  <tr> 
+    <td width="105" height="79">&nbsp;</td>
+    <td width="21" >&nbsp;</td>
+    <td width="589" valign="middle" ><h2></h2></td>
+  </tr>
+  <tr>
+      <td  >&nbsp;</td>
+      <td >&nbsp;</td>
+      <td >&nbsp;</td>
+  </tr>
+  <tr> 
+    <td  colspan="3" ><div align="center"></div></td>
+  </tr>
+</table>
+<table width="660"  align="center" cellpadding="3" cellspacing="0" >
+  <tr align="center"> 
+    <td colspan="4" ><h2 align="left"><span class="garis_bwh">Pemeriksaan 
+        Laboratorium</span><br>
+        <em><font color="#999999">Laboratorium Examination</font></em></h2></td>
+  </tr>
+</table>
+  <table width="660"  align="center" cellpadding="3" cellspacing="0" >
+  <tr align="center"> 
+    <td width="29%" class="leftCorner2">PEMERIKSAAN</td>
+    <td width="23%" class="leftCorner2">HASIL</td>
+    <td width="36%" class="leftCorner2">NILAI NORMAL</td>
+    <td width="12%" class="leftCorner2">SATUAN</td>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row_group -->
+  <tr> 
+    <td class="leftCorner2">{VNAMA_GROUP}</td>
+    <td align="left" class="linebuttom">&nbsp;</td>
+    <td align="left" class="linebuttom">&nbsp;</td>
+    <td align="left" class="linebuttom">&nbsp;</td>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row_kat -->
+  <tr> 
+    <td class="leftCorner2">&nbsp;&nbsp;{VNAMA_PARAM}</td>
+    <td align="center" class="leftCorner2">&nbsp;{VRESULT}</td>
+    <td align="center" class="leftCorner2">&nbsp;{VNORMAL}</td>
+    <td align="center" class="leftCorner2">&nbsp;{VSATUAN}</td>
+  </tr>
+  {ROWSUB} 
+  <!-- END DYNAMIC BLOCK: row_kat -->
+  <!-- END DYNAMIC BLOCK: row_group -->
+</table>
+<!-- BEGIN DYNAMIC BLOCK: bawah -->
+{PINHAL}
+  <!-- END DYNAMIC BLOCK: bawah -->
+<!--end mcu_lab_print2.html-->

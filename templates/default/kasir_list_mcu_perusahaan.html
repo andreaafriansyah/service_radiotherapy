@@ -1,0 +1,60 @@
+<!-- start kasir_list_mcu_perusahaan.html -->
+<div class="general-container">
+
+    <form action="?mod=kasir_mcu_controller&cmd=list_perusahaan&{SID}" method="post" name="frm" class="forms">
+        <header>{Lis_ MCU_Perusahaan}</header>
+        <div class="padding-10 form-bg">
+            <fieldset class="hlf">
+                <div>
+                    <label>{FIRM}</label>
+                    <input name="cari" type="text" value="{VCARI}"/>
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label>{STATUS}</label>
+                    <span>
+                        <input name="status" type="radio" value="buka" {VCHKBUKA} /> {BUKA} 
+                        <input name="status" type="radio" value="tutup" {VCHKTUTUP} /> {TUTUP}
+                    </span>
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <input class="btn btn-primary" name="submit" type="submit" value="{CARI}" />
+        </footer>        
+    </form>
+
+    <table width="100%" class="typ1 strp">
+      <thead align="center"> 
+        	<th width="20">No. </th>
+        	<th>{Nama_Perusahaan}</th>
+            <th>{Tanggal_Registrasi} </th>
+            <th>{{Jumlah Peserta}} </th>
+            <th>{{Sudah Registrasi}} </th>
+            <th>{{Sudah Bill}} </th>
+            <th>{{Belum Bill}} </th>
+            <th>{Fungsi}</th>
+      </thead>
+      <tbody>
+      <!-- BEGIN DYNAMIC BLOCK: row -->
+      <tr align="center" {VCLASS}> 
+        <td align="center">{VNO}</td>
+        <td align="left">{VPRSHN}</td>
+        <td align="center">{VREG_DATE}</td>
+        <td align="center" >{VJUML_PASIEN}</td>
+        <td align="center" >{VJUML_REG}</td>
+        <td align="center" >{VJUML_BILLED}</td>
+        <td align="center" >{VJUML_UNBILLED}</td>
+        <td align="center"><input class="btn btn-small btn-default" name="submit2" type="button" value="{{Daftar Pasien}}"  onClick="window.location.replace('?mod=kasir_mcu_controller&cmd=list_pasien&mcfid={VMCFID}&ifirm_id={VIFIRM_ID}&{VDATE}');"></td>
+      </tr>
+      <!-- END DYNAMIC BLOCK: row -->
+      </tbody>
+    	<tfoot>
+    	   <td colspan="8" align="right" class="paging">&nbsp;{PREVNEXT}&nbsp;</td>
+    	</tfoot>
+    </table>
+
+
+</div>
+<!-- end kasir_list_mcu_perusahaan.html -->

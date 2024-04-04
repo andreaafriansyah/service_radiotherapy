@@ -1,0 +1,25 @@
+<!-- start bloodbank_list_retur.html -->
+<h1>{List_Retur_Darah}</h1>
+<div class="listing">
+<table width="100%">
+  <tr> 
+    <th>NO</td>
+    <th nowrap>{No.Retur} </th>
+    <th nowrap>{Tgl_Retur} </th>
+	<th>{Keterangan}</th>
+    <th>{Fungsi}</th>
+  </tr>
+ 
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr> 
+    <td>{VNO}</td>
+	<td>{VNOT}</td>
+	<td>{VTGLT}</td>
+    <td>{VKET}</td>
+    <td><a href="?mod=bloodbank_inventory&cmd={VCMD}&bboid={VBBOID}&{SID}"><img src="images/icon/{IMG}.gif" alt="Input No Kantong Darah" width="16"  align="absmiddle"></a>&nbsp;<!--{CONF} -->    </td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+</table>
+{PREVNEXT} 
+</div>
+<!-- end bloodbank_list_retur.html -->

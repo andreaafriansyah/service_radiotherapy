@@ -1,0 +1,58 @@
+<!-- start laporan_jasa_dokter_xls.html -->
+
+<h1>{TITLE} {periode}</h1>
+<!-- start laporan_jasa_dokter_xls.html -->
+
+<h1>{TITLE} {periode}</h1>
+
+<table width="100%" border="1">
+	<tr>
+    	<th rowspan="2">Dokter</th>
+    	<th rowspan="2">No Reg</th>
+    	<th rowspan="2">No RM</th>
+    	<th rowspan="2">Pasien</th>
+    	<th rowspan="2">Tgl Bill</th>
+    	<th rowspan="2">No Bill</th>
+    	<th rowspan="2" width="80">Total Bill</th>
+    	<th rowspan="2" width="80">Gross</th>
+    	<th rowspan="2" width="80">Jasa DR</th>
+    	<th colspan="2">AP Dokter</th>
+    	<th colspan="2">AP Dokter Payment</th>
+   	</tr>
+	<tr>
+	  <th width="80">Invoiced</th>
+	  <th width="80">Not Invoiced</th>
+	  <th width="80">Paid</th>
+	  <th width="80">Not Paid</th>
+    </tr>
+    <!-- BEGIN DYNAMIC BLOCK: row -->   
+	<tr>
+    	<td>{Dokter}</td>
+    	<td>{No Reg}</td>
+    	<td>{No RM}</td>
+    	<td>{Pasien}</td>
+    	<td align="center">{Tgl Bill}</td>
+    	<td>{nobill}</td>
+    	<td align="right">{Biaya}</td>
+    	<td align="right">{gross}</td>
+    	<td align="right">{Jasa DR}</td>
+    	<td align="right">{invoice}</td>
+    	<td align="right">{notinvoice}</td>
+    	<td align="right">{paid}</td>
+    	<td align="right">{notpaid}</td>
+   	</tr>
+    {TOTPERDOKTER}
+    <!-- END DYNAMIC BLOCK: row -->     
+	<tr>
+	  <td colspan="6" align="right"><strong>TOTAL ALL</strong></td>
+	  <td align="right"><strong>{TBiaya}</strong></td>
+	  <td align="right"><strong>{Tgross}</strong></td>
+	  <td align="right"><strong>{Tjasa}</strong></td>
+	  <td align="right"><strong>{Tinvoice}</strong></td>
+      <td align="right"><strong>{Tnotinvoice}</strong></td>
+	  <td align="right"><strong>{Tpaid}</strong></td>
+      <td align="right"><strong>{Tnotpaid}</strong></td>
+    </tr>
+</table>
+
+<!-- end laporan_jasa_dokter_xls.html -->

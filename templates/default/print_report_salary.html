@@ -1,0 +1,102 @@
+<!-- start print_report_payroll.html-->
+<script type="text/javascript">
+function printPage() 
+{ 	
+	document.getElementById('divButtons').style.display='none'; 
+	window.print();
+    document.getElementById('divButtons').style.display='';
+	return false;
+}
+
+</script>
+
+
+<div class="print">
+<div class="print_function" id="divButtons">        
+    <input type="button" value="Print" onclick="printPage();" />
+    <input type="button" value="Close" onclick="JavaScript:window.close();" /> 
+</div>
+<h1>
+    <div>
+    	{PERIODE}
+    </div>
+	{TITLE}
+    <span>DEPARTMENT : {VDEPT}</span>
+</h1>        
+<table width="100%" class="bordered">
+	<thead>
+    <tr>
+        <th>NIK</th>
+        <th>Nama</th>
+        <th>Status</th>
+        <th>1.Base Salary</th>
+        <th>Tunjangan Kawin</th>
+        <th>2.Tunjangan PPH</th>
+        <th>3.Tunjangan Lainnya</th>
+        <th>4.Honorarium</th>
+        <th>5.Premi Asuransi</th>
+        <th>6.Bentuk Natura</th>
+        <th>7.Jumlah 1 s/d 6</th>
+        <th>8.Bonus, THR, dll </th>
+        <th>9.Jum 7 + 8</th>
+        <th>10.Biaya Jabatan(angka 7)</th>
+        <th>11.Biaya jabatan(angka 8)</th>
+        <th>12.Iuran Pesiun THT</th>
+        <th>13.Jum Pengurangan (10+11+12)</th>
+        <th>14.Jum Penghasilan Netto (9-13)</th>
+        <th>15.Penghasilan Sebelumnya</th>
+        <th>16.Penghasilan setahun/disetahunkan</th>
+        <th>17.PTKP</th>
+        <th>18.PKP setahun/disetahunkan (16-17)</th>
+        <th>19.PPh setahun/disetahunkan</th>
+        <th>20.PPh dipotong masa sebelumnya</th>
+        <th>21.PPh 21 terhutang atas non-Bonus</th>
+        <th>22.PPh 21 terhutang atas Bonus/THR</th>
+        <th>23.PPh 21 yang harus dipotong</th>
+        <th>24.PPh yang disetor</th>
+        <th>25.SSP DPT </th>
+        <th>26.SSP</th>
+        <th>27.PPh yang kurang/lebih disetor</th>
+    </tr>
+    </thead>
+    <tbody>
+    <!-- BEGIN DYNAMIC BLOCK: list -->
+    <tr>
+        <td>{VNIK}</td>
+        <td>{VNAMA}</td>
+        <td>{VSTATUS}</td>
+        <td align="right">{V1}</td>
+        <td align="right">{VTUNJ_KAWIN}</td>
+        <td align="right">{V2}</td>
+        <td align="right">{V3}</td>
+        <td align="right">{V4}</td>
+        <td align="right">{V5}</td>
+        <td align="right">{V6}</td>
+        <td align="right">{V7}</td>
+        <td align="right">{V8}</td>
+        <td align="right">{V9}</td>
+        <td align="right">{V10}</td>
+        <td align="right">{V11}</td>
+        <td align="right">{V12}</td>
+        <td align="right">{V13}</td>
+        <td align="right">{V14}</td>
+        <td align="right">{V15}</td>
+        <td align="right">{V16}</td>
+        <td align="right">{V17}</td>
+        <td align="right">{V18}</td>
+        <td align="right">{V19}</td>
+        <td align="right">{V20}</td>
+        <td align="right">{V21}</td>
+        <td align="right">{V22}</td>
+        <td align="right">{V23}</td>
+        <td align="right">{V24}</td>
+        <td align="right">{V25}</td>
+        <td align="right">{V26}</td>
+        <td align="right">{V27}</td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: list -->
+    </tbody>
+</table>
+   
+</div>
+<!-- end print_report_payroll.html -->

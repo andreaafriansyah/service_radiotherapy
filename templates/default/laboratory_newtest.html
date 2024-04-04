@@ -1,0 +1,88 @@
+<!-- start laboratory_newtest -->
+<script language="JavaScript">
+
+function chkform_addform(frm)
+{
+	if (!checkBlank(frm.lpgid)) return false;
+	if (!checkBlank(frm.lpid)) return false;
+	if (!checkBlank(frm.harga)) return false;
+	if (!checkBlank(frm.harga_p)) return false;
+	if (!checkBlank(frm.coaid)) return false;
+	return true;
+}
+</script>
+<h1>{TITLE}</h1>
+<span><font color="red">{ERRORMSG}</font></span>
+<form name="addform" method="post" action="?mod=laboratory_newtest_act&gctid=4" onSubmit="return chkform_addform(this)" class="centered" style="width: 600px;">
+  <table width="100%">
+    <tr> 
+      <td class="label" width="20%">
+      {KAT}
+      </td>
+      <td>
+      {VKAT}
+      </td>
+      <td class="label" width="20%">
+      {PARAM}
+      </td>
+      <td>
+      {VPARAM}
+      </td>
+    </tr>
+    <tr> 
+    </tr>
+    <tr> 
+      <td class="label">
+      {HARGA}
+      </td>
+      <td>
+      <input name="harga" type="text" value="{VHARGA}" style="width: 100%;">
+      </td>
+      <td class="label">
+      {HARGA_P}
+      </td>
+      <td>
+      <input name="harga_p" type="text" value="{VHARGA_P}" style="width: 100%;">
+      </td>
+    </tr>
+	<tr> 
+      <td class="label">
+      {NREF}
+      </td>
+      <td>
+      <textarea name="ref" cols="40" rows="3" wrap="virtual" style="width: 100%;">{VREF}</textarea>
+      </td>
+      <td class="label">
+      {KETERANGAN}
+      </td>
+      <td>
+      <textarea name="keterangan" cols="40" rows="3" wrap="virtual" style="width: 100%;">{VKETERANGAN}</textarea>
+	  </td>
+    </tr>
+    <tr> 
+      <td class="label">
+      {URUTAN}
+      </td>
+      <td>
+      <input name="urutan" type="text" id="urutan" value="{VURUTAN}" size="9">
+      </td>
+      <td class="label">
+      {RUJUKAN}
+      </td>
+      <td>
+       {VRUJUKAN}
+      </td>
+    </tr>
+    <tr> 
+      <td class="label">
+      {CURCOA}
+      </td>
+      <td colspan="3" class="sel">
+      {SCURCOA}
+      </td>
+    </tr>
+  </table> 
+	<input name="ltpid" type="hidden" value="{VLTPID}">
+  <input type="submit"  name="Submit" value="Submit">&nbsp;&nbsp;<input type="button"  name="cancel" value="{BATAL}" onClick="window.locationClick='?mod=laboratory_listjob&ltpid={VLTPID}&lpgid={VLPGID}'">&nbsp;&nbsp;{VDELETE_BUTTON}
+</form>
+<!-- end laboratory_newtest -->

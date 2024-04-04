@@ -1,0 +1,22 @@
+<!-- start list_login.html -->
+<div class="general-container">
+	<form name="frm" method="get" class="forms" >
+		<header>List Akses User Login</header>
+		<input type="hidden" name="mod" value="user_login" />
+	    <input type="hidden" name="cmd" value="list_login" />
+	    <div class="padding-10 form-bg">
+	    	<fieldset>
+	    		<div>
+	    			<label>Nama User</label>
+	    			<input type="text" name="key" id="key" value="{key}" />
+	    		</div>
+	    	</fieldset>
+	    </div>
+	    <footer>
+		    <input type="hidden" name="is_show" id="is_show" />
+		    <input class="btn btn-primary" type="submit" value="Tampil" onclick="$('#is_show').val('t');" />
+	    </footer>
+	</form>
+	{GRID}
+</div>
+<!-- end list_login.html -->

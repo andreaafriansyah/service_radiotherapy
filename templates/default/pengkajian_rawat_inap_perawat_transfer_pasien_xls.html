@@ -1,0 +1,298 @@
+<!--Start pengkajian_rawat_inap_perawat_transfer_pasien.html-->
+<script src="images/adm.js"></script>
+<script type="text/javascript">
+function printPage() 
+{   
+  document.getElementById('divButtons').style.display='none'; 
+  window.print();
+    document.getElementById('divButtons').style.display='';
+  return false;
+} 
+
+function hideMe(id) {
+    document.getElementById(id).style.display = 'none';  
+}
+
+</script>
+<style type="text/css">
+table {
+    border-collapse:inherit;
+    border-spacing: 0;
+    border-bottom: 1px solid black;
+    border-right: 1px solid black;
+}
+
+.label{
+    font-weight: bold;
+}
+
+</style>
+
+<div class="subwrap">
+        <table border="1">
+            <tr>
+                <td rowspan="4" align="center" width="15%"><img src="images/logo.png" width="50px;"><br><br><p style="font-size: 14px;"><b>RS ROEMANI MUHAMMADIYAH SEMARANG</b></p></td>
+                <td colspan="4" width="40%" rowspan="3" style="font-size: 16px; font-weight: bold;" align="center">LEMBAR TRANSFER PASIEN INTERNAL</td>
+                <td colspan="2" width="40%">Nama : {NAMA_PASIEN}</td>
+            </tr>
+            <tr>
+                <td colspan="2">NO RM : {NORM}</td>
+            </tr>
+            <tr>
+                <td colspan="2">Tgl Lahir / Umur : {TGL_LAHIR} / {UMUR}</td>
+            </tr>
+            <tr>
+                <td colspan="6" align="center">Tempelkan barcot / stiker identaitas pasien bila tersedia</td>
+            </tr>
+        </table>
+        <form action="?mod=ranap_pengkajian_perawat_transfer_pasien_add&regpid={REGPID}&pid={PID}&{SID}" method="post" name="frm" id="frm">
+            <table width="100%" border="1">
+                <tbody>
+                	<tr>
+                        <td class="label">Tanggal</td>
+                        <td colspan="3">{TGL_MASUK_RS}</td>
+                        <td class="label">Jam</td>
+                        <td colspan="2">{JAM_MASUK_RS} WIB</td>
+                    </tr>
+                    <tr>
+                        <td class="label">Tanggal & Jam Dipindah</td>
+                        <td colspan="3">
+                            {TGL_PINDAH} {JAM_PINDAH}
+                        </td>
+                        <td class="label">Ke Ruang / RS Tujuan:</td>
+                        <td colspan="2">{TUJUAN}</td>
+                    </tr>
+                    <tr>
+                        <td class="label">Alasan / Tujuan Transfer: </td>
+                        <td colspan="2">{VTUJUAN_TRANSFER1} {VTUJUAN_TRANSFER2}</td>
+                        <td colspan="4"></td>
+                    </tr>
+                    <tr>
+                        <td class="label">Atas Permintaan: </td>
+                        <td colspan="3">{VATAS_PERMINTAAN1} {VATAS_PERMINTAAN2} {VATAS_PERMINTAAN3}</td>
+                        <td colspan="3"></td>
+                    </tr>
+                    <tr>
+                        <td class="label">Riwayat Alergi: </td>
+                        <td colspan="3">{VRIWAYAT_ALERGI1} {VRIWAYAT_ALERGI2} {KET_RIWAYAT_ALERGI}</td>
+                        <td colspan="3"></td>
+                    </tr>
+                    <tr>
+                        <td class="label">Asesmen Pre Transfer</td>
+                        <td colspan="6">
+                            {RIWAYAT_PERJALANAN_PENYAKIT}
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="label">Keadaan Umum</td>
+                        <td colspan="3">{VKEADAAN_UMUM}</td>
+                        <td colspan="3"></td>
+                    </tr>
+                    <tr>
+                        <td>BB: {BB} Kg</td>
+                        <td>TB: {TB} cm</td>
+                        <td>TD: {TD} mmHg</td>
+                        <td>Nadi: {NADI} x/menit</td>
+                        <td>Suhu: {SUHU} 'C</td>
+                        <td colspan="2">RR: {RR} x/menit</td>
+                    </tr>
+                    <tr>
+                        <td>GCS: E: {GCSE}</td>
+                        <td>M: {GCSM}</td>
+                        <td>V: {GCSV}</td>
+                        <td>GDS: {GDS}</td>
+                        <td>SpO2: {SPO2} %</td>
+                        <td colspan="2"></td>
+                    </tr>
+                    <tr>
+                        <td class="label">Khusus Pasien Maternitas:</td>
+                        <td class="label">Perdarahan:</td>
+                        <td colspan="2">{VPERDARAHAN1}{VPERDARAHAN2}</td>
+                        <td class="label">Kontraksi Uterus</td>
+                        <td colspan="2">{KONTRAKSI_UTERUS}</td>
+                    </tr>
+                    <tr>
+                        <td class="label">Khusus Pasien Neonatus:</td>
+                        <td class="label">Cacat Bawaan:</td>
+                        <td colspan="2">{VCACAT_BAWAAN1}{VCACAT_BAWAAN2}</td>
+                        <td class="label">APGAR Score</td>
+                        <td colspan="2">{APGAR_SCORE}</td>
+                    </tr>
+                    <tr>
+                        <td class="label"></td>
+                        <td class="label">Cap kaki bayi:</td>
+                        <td colspan="2">{VCAP_KAKI_BAYI1}{VCAP_KAKI_BAYI2}</td>
+                        <td colspan="3"></td>
+                    </tr>
+                    <tr>
+                        <td class="label">Pemeriksaan Penunjang:</td>
+                        <td class="label">1. Laboratorium:</td>
+                        <td colspan="5">{LABORATORIUM}</td>
+                    </tr>
+                    <tr>
+                        <td class="label"></td>
+                        <td class="label">2. Radiologi:</td>
+                        <td colspan="5">{RADIOLOGI}</td>
+                    </tr>
+                    <tr>
+                        <td class="label"></td>
+                        <td class="label">3. EKG:</td>
+                        <td colspan="5">{EKG}</td>
+                    </tr>
+                    <tr>
+                        <td class="label"></td>
+                        <td class="label">4. Lainnya:</td>
+                        <td colspan="5">{LAINNYA}</td>
+                    </tr>
+                    <tr>
+                        <td class="label">Diagnosa Medik:</td>
+                        <td colspan="6">{DIAGNOSA_MEDIK}</td>
+                    </tr>
+                    <tr>
+                        <td class="group tits" style="font-weight: bold" colspan="7">Alat yang terpasang</td>
+                    </tr>
+                    <tr>
+                        <td colspan="7">
+                         <table width="100%" border="1">
+                            <thead>
+                                <tr>
+                                    <th colspan="2">No</th>
+                                    <th colspan="2">Alat yang terpasang</th>
+                                    <th colspan="3">Tanggal</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                             <!-- BEGIN DYNAMIC BLOCK: alat_terpasang -->
+                                <tr>
+                                    <td colspan="2" align="center" id="no_alat">{NO}</td>
+                                    <td colspan="2">{ALAT_TERPASANG}</td>
+                                    <td colspan="3" align="center">{TGL_TERPASANG}</td>
+                                </tr>
+                              <!-- END DYNAMIC BLOCK: alat_terpasang -->
+                            </table>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="group tits" style="font-weight: bold" colspan="7">Obat / Cairan</td>
+                    </tr>
+                    <tr>
+                        <td colspan="7">
+                         <table width="100%" id="table_obat" border="1">
+                            <thead>
+                                <tr>
+                                    <th colspan="2">No</th>
+                                    <th colspan="2">Obat / Cairan</th>
+                                    <th colspan="3">Jumlah</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                             <!-- BEGIN DYNAMIC BLOCK: obat -->
+                                <tr>
+                                    <td colspan="2" align="center" id="no_obat">{NO}</td>
+                                    <td colspan="2">{OBAT}</td>
+                                    <td colspan="3" align="center">{JUMLAH}</td>
+                                </tr>
+                              <!-- END DYNAMIC BLOCK: obat -->
+                            </table>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="label">Lainnya:</td>
+                        <td colspan="6">{LAINNYA_2}</td>
+                    </tr>
+                    <tr>
+                        <td class="group tits" style="font-weight: bold" colspan="7" align="center">KONDISI PROSES TRANSFER</td>
+                    </tr>
+                </tbody>
+            </table>
+            <table width="100%" border="1">
+                <thead>
+                    <tr>
+                        <th>Kondisi Pasien</th>
+                        <th colspan="3">Selama Transfer</th>
+                        <th colspan="3">Sesudah Transfer</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="label">KU</td>
+                        <td colspan="3">{VKU}</td>
+                        <td colspan="3">{VKU2}</td>
+                    </tr>
+                    <tr>
+                        <td class="label">GCS</td>
+                        <td>E : {GCSE_SEL}</td>
+                        <td>V : {GCSV_SEL}</td>
+                        <td>M : {GCSM_SEL}</td>
+                        <td>E : {GCSE_SES}</td>
+                        <td>V : {GCSV_SES}</td>
+                        <td>M : {GCSM_SES}</td>
+                    </tr>
+                    <tr>
+                        <td rowspan="2" class="label">Tanda Vital</td>
+                        <td>TD : {TD_SEL} mmHg</td>
+                        <td>HR : {HR_SEL} x/m</td>
+                        <td></td>
+                        <td>TD : {TD_SES} mmHg</td>
+                        <td>HR : {HR_SES} x/m</td>
+                        <td></td>
+                    </tr>
+                    <tr>
+                        <td>RR : {RR_SEL} x/m</td>
+                        <td>SpO2 : {SPO2_SEL} %</td>
+                        <td></td>
+                        <td>RR : {RR_SES} x/m</td>
+                        <td>SpO2 : {SPO2_SES} %</td>
+                        <td></td>
+                    </tr>
+                    <tr>
+                        <td class="label">Catatan Lainnya</td>
+                        <td colspan="3">{CATATAN_LAIN_SEL}</td>
+                        <td colspan="3">{CATATAN_LAIN_SES}</td>
+                    </tr>
+                </tbody>
+            </table>
+            <table width="100%" border="1">
+                <tbody>
+                    <tr>
+                        <td class="group tits" style="font-weight: bold" colspan="7" align="center">KLASIFIKASI PASIEN, PETUGAS TRANSFER & STANDAR PERALATAN</td>
+                    </tr>
+                    <tr>
+                        <td class="label">Level Pasien</td>
+                        <td colspan="4">{VLEVEL_PASIEN}</td>
+                        <td colspan="2"></td>
+                    </tr>
+                    <tr>
+                        <td class="label">Petugas Transfer</td>
+                        <td colspan="4">{VPETUGAS1}{VPETUGAS2}{VPETUGAS3}{VPETUGAS4}</td>
+                        <td colspan="2"></td>
+                    </tr>
+                    <tr>
+                        <td rowspan="1" class="label">Standar Peralatan</td>
+                        <td colspan="4">{VALAT1}{VALAT2}{VALAT3}{VALAT4}{VALAT5}{VALAT6}{VALAT7}{VALAT8}</td>
+                        <td colspan="2"></td>
+                    </tr>
+                    
+                    <tr>
+                        <td class="label">Lainnya</td>
+                        <td colspan="6">{LAINNYA_1}</td>
+                    </tr>
+                    <tr>
+                        <td class="group tits" style="font-weight: bold" colspan="7" align="center">SERAH TERIMA PASIEN</td>
+                    </tr>
+                    <tr>
+                        <td colspan="3" align="center">Pengirim</td>
+                        <td colspan="4" align="center">Penerima</td>
+                    </tr>
+                    <tr>
+                        <td colspan="7"><br><br><br></td>
+                    </tr>
+                    <tr>
+                        <td colspan="3" align="center">({PENGIRIM})</td>
+                        <td colspan="4" align="center">({PENERIMA})</td>
+                    </tr>
+                </tbody>
+            </table>
+        </form>
+</div>
+<!--End pengkajian_rawat_inap_perawat_transfer_pasien.html 

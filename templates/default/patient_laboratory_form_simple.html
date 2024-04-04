@@ -1,0 +1,125 @@
+<!-- start patient_laboratory_form_simple -->
+<script language="javascript">
+function tambah(nm,vl)
+{
+  return window.opener.tambah_param(nm,vl);
+}
+function kurang(vl)
+{
+	var f = window.opener.document.frm;
+	var maxnum = f.lpid.options.length;
+	for(i=0;i<maxnum;i++)
+	{
+		if (f.lpid.options[i].value==vl)
+		{
+	 		f.lpid.options[i] = null;
+		}
+	}
+	return true;
+}
+function update_item(obj,nm,vl,k,hrg,except)
+{
+	var f = window.opener.document.frm;
+	if (obj.checked)
+	{
+		document.frm.total.value=(parseInt(document.frm.total.value)+parseInt(hrg))+',00';
+		//f.total.value=(parseInt(f.total.value)+parseInt(hrg))+',00';
+		k.bgColor="#BEBEBE";
+		//tambah(nm,vl);		
+		window.opener.tambah_param(nm,vl);
+		if(except!="")
+		{
+			window.alert('Test Laboratorium "'+except+'" tidak dijamin perusahaan/asuransi');
+		}
+
+	}
+	else
+	{
+		document.frm.total.value=(parseInt(document.frm.total.value)-parseInt(hrg))+',00';
+		//f.total.value=(parseInt(f.total.value)-parseInt(hrg))+',00';
+		k.bgColor="";
+		kurang(vl);		
+	}
+}
+function cek_toogle()
+{
+	var obj;
+	var k = "k";
+	var f = window.opener.document.frm;
+	var maxnum = f.lpid.options.length;
+	//document.frm.total.value=f.total.value;
+	for(i=0;i<maxnum;i++)
+	{
+		for (j=0;j<={MAXELEMENT};j++)
+		{
+			if (f.lpid.options[i].value==document.frm.elements[j].value)
+			{
+				document.frm.elements[j].checked = true;
+				lpid = f.lpid.options[i].value;
+				obj = document.getElementById('k'+lpid);
+				obj.bgColor="#BEBEBE";
+			}
+		}
+	}
+}
+
+</script>  
+<body onLoad="return cek_toogle();">
+	
+<form action="?mod=act_set_param&pid={PID}&tipe={TIPE}&cmd=admit_lab&{JAMIN}&{BEBAS}&{SID}" method="post" name="frm">
+<table width="85%" border="0" align="center" cellpadding="1" cellspacing="1">
+  <tr>
+    <td width="14%">{Nama Pasien}</td>
+    <td width="86%">: [ {VNORM} ] - {VNPASIEN}</td>
+  </tr>
+	<tr style="display:none"> 
+		<td height="21">Total Rp.</td>
+        <td>: <input type="button" class="textbox2" name="total" value="0,00" size="10" style="text-align:right;"></td>
+  </tr>
+</table>
+<br>
+
+<table border="0" align="center" cellpadding="2" cellspacing="1" id="tbl_normal">
+
+  <tr valign="top" id="trd" style="display:"> 
+
+<!-- BEGIN DYNAMIC BLOCK: row -->
+<td align="left" bgcolor="#F5F5F5">
+
+  <table width="200" border="0" align="left" cellpadding="0" cellspacing="0" id="tbl_normal">
+          <!-- BEGIN DYNAMIC BLOCK: rew -->
+          <tr valign="top"> 
+            <td height="18" colspan="2" align="left" valign="middle" class="subhead"><strong>&nbsp;&nbsp;{GROUP}</strong></td>
+          </tr>
+          <tr valign="top"> 
+            <td height="5" colspan="2" align="left" bgcolor="#F5F5F5"></td>
+          </tr>
+          
+          <!-- BEGIN DYNAMIC BLOCK: riw -->
+          <tr valign="top" style="display:{VNONE}"> 
+            <td align="left" id="k{LPID}" class="linebuttom_grey"> &nbsp; <input type="checkbox" name="p[{LPID}]" id="p[{LPID}]" value="{LPID}" class="small_checkbox"  onClick="update_item(this,'{PARAM}','{LPID}',k{LPID},'{HARGA}',{EXCEPT});">{PARAM} </td>
+            <td align="right" class="linebuttom_grey" style="display: none">&nbsp; 
+            </td>
+          </tr>
+					<!-- END DYNAMIC BLOCK: riw -->
+        
+          <!-- END DYNAMIC BLOCK: rew -->
+
+        </table>
+
+</td>
+
+<!-- END DYNAMIC BLOCK: row -->
+	
+    </tr>     
+
+          <tr valign="top"><td colspan="{NUMTD}" align="center"> <p>&nbsp;</p>    
+			<input type="hidden" name="tot" >
+        <input type="button" name="Simpan" value="{Simpan}" onClick="window.close();">
+        &nbsp; 
+        <!--<input type="button" name="submitBtn2" value=" {Tutup} " class="buttons" onClick="window.close();">--></td>
+          </tr>
+  </table>
+</form>
+</body>
+<!-- end patient_laboratory_form_simple -->

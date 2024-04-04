@@ -1,0 +1,127 @@
+<script language="javascript">
+  <!-- BEGIN DYNAMIC BLOCK: js -->
+  function do_submit(frm)
+  {
+    link  = '&mydate1='+$("input[name=mydate1]").val();
+    link += '&mydate2='+$("input[name=mydate2]").val();
+    link += '&did='+$("[name=did] option:selected").val();
+    link += '&doc_id='+$("[name=doc_id] option:selected").val();
+    link += '&rm='+$("input[name=rm]").val();
+    link += '&status_code='+$("[name=status_code] option:selected").val();
+    link += '&nama_pasien='+$("input[name=nama_pasien]").val();
+    link += '&tampil=1&{SID}';
+
+    if($("#xls").val()=='t'){
+        //alert('{mod_excel}&is_excel=t'+link);
+        window.location.replace('{mod_excel}&is_excel=t'+link);
+    }else{
+        window.location.replace('{ACTION}'+link);
+    }
+
+    $("#xls").val('');
+  }
+  <!-- END DYNAMIC BLOCK: js -->
+</script>
+<div class="general-container">
+  <!-- BEGIN DYNAMIC BLOCK: search -->
+  <form action="?mod=report_noheader&cmd=log_satu_sehat" method="post" name="frm" class="forms">
+    <header>{TITLE}</header>
+    <div class="padding-10 form-bg">
+      <fieldset class="fth">
+        <div>
+          <label>{{Periode}}</label>
+          <input class="float" style="width: 30%;" type="text" id="mydate1" name="mydate1" value="{MYDATE1}" maxlength="10" size="10" />
+          <span class="float fas fa-calendar-alt append" onclick="return showCalendar('mydate1', 'dd-mm-y')"></span>
+          <span class="float" style="margin: 5px;">S/D</span>
+          <input class="float" style="width: 30%;" type="text" id="mydate2" name="mydate2" value="{MYDATE2}" maxlength="10" size="10" />
+          <span class="float fas fa-calendar-alt append" onclick="return showCalendar('mydate2', 'dd-mm-y')"></span>
+        </div>
+      </fieldset>
+      <fieldset class="sxt">
+        <div>
+          <label>Poli</label>
+          {CMBDEPT}
+        </div>
+      </fieldset>
+      <fieldset class="sxt">
+        <div>
+          <label>{{Dokter}}</label>
+          {CMBDOKTER}
+        </div>
+      </fieldset>
+      <fieldset class="sxt">
+        <div>
+          <label>{{No RM}}</label>
+          <input class="float" type="text" id="rm" name="rm" value="{NO_RM}"/>
+        </div>
+      </fieldset>
+      <fieldset class="sxt">
+        <div>
+          <label>{{Nama Pasien}}</label>
+          <input class="float" type="text" id="nama_pasien" name="nama_pasien" value="{NAMA_PASIEN}"/>
+        </div>
+      </fieldset>
+      <fieldset class="sxt">
+        <div>
+          <label>{{Status}}</label>
+          {CMBSTATUS}
+        </div>
+      </fieldset>
+    </div>
+    <footer>
+        <input type="hidden" name="xls" id="xls" />
+        <input name="login_button" class="btn btn-primary" type="button" value=" {{Submit}} "onclick="document.frm.login_button.disabled=true;document.frm.login_button.bgcolor='#ABB4CC';document.frm.login_button.value='PLEASE WAIT ....';do_submit(this);" /> &nbsp;
+        <input type="button" class="btn btn-default" value=" {{Save to excel}} "onclick="javascript:$('#xls').val('t');do_submit(this);" /> &nbsp;
+        <input type="button" class="btn btn-default" value=" {{Close}} "onclick="javascript:window.close();" /> &nbsp;
+    </footer>
+
+  </form>
+  <!-- END DYNAMIC BLOCK: search -->
+
+  <table width="100%" class="typ1 strp">
+      <thead>
+        <tr>
+          <th>No</th>
+          <th>No. Rekam Medis</th>
+          <th>Nama Pasien</th>
+          <th>NIK Pasien</th>
+          <th>No. Registrasi</th>
+          <th>Poli</th>
+					<th>Diagnosa</th>
+          <th>Nama Dokter</th>
+          <th>NIK Dokter</th>
+          <th>Tanggal</th>
+          <th>Status</th>
+          <th>Response (Jika Status Gagal)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <tr>
+          <td aling="center">{no}</td>
+          <td>{rm}</td>
+          <td>{nama_pasien}</td>
+          <td>{nik_pasien}</td>
+          <td>{no_reg}</td>
+          <td>{poli}</td>
+					<td>{icd}</td>
+          <td>{nama_dokter}</td>
+          <td>{nik_dokter}</td>
+          <td>{created_at}</td>
+          <td>{status_code}</td>
+          <td>{resp_error}</td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+      </tbody>
+      <tfoot>
+        <tr>
+          <td>Total Sukses</td>
+          <td colspan="10">{total_sukses}</td>
+        </tr>
+        <tr>
+          <td>Total Gagal</td>
+          <td colspan="10">{total_gagal}</td>
+        </tr>
+      </tfoot>
+  </table>
+</div>

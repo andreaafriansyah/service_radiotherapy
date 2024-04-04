@@ -1,0 +1,66 @@
+<!-- START: popup_movement.html -->
+
+<script type="text/javascript">
+    function input_kode (kode)
+    {
+        window.close();
+        window.opener.addBrg(kode, '{ITEM}');
+    }
+</script>
+
+<div class="popwrap">
+    <form name="frm" method="GET" action="?mod=farmasi_list_transfer_gudang&cmd=popup_select_gudang&{SID}" class="forms">
+        <input type="hidden" name="mod" value="farmasi_list_transfer_gudang" />
+        <input type="hidden" name="cmd" value="popup_movement" />
+        <input type="hidden" name="item" value="{ITEM}" />
+        <input type="hidden" name="tampil" id="tampil" value="yes" />
+
+        <header>
+            <div class="search-toggle"></div>
+
+            {{Pilih Item}}
+        </header>
+
+        <div class="form-bg padding-10">
+            <fieldset>
+                <div>
+                    <label>{{Cari}}</label>
+                    <input type="text" name="keyw" id="keyw" />
+                    <input type="hidden" name="keyw_sta" id="keyw_sta" value="{VKEYSTA}" />
+                </div>
+            </fieldset>
+        </div>
+
+        <footer>
+            <input class="btn btn-primary" type="submit" name="button" value="{Search}" />
+        </footer>
+    </form>
+
+    <table width="100%" class="typ1 strp">
+        <thead>
+            <tr>
+                <th>{{Kode Item}}</th>
+                <th>{{Nama Item}}</th>
+                <th>&nbsp;</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr>
+                <td align="center">{VKODE}</td>
+                <td>{VNAMA}</td>
+                <td align="center">
+                    <input class="btn btn-default" type="button" value="{{Pilih}}" onClick="input_kode('{VKODE}');" />
+                </td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+    	<tfoot>
+            <tr>
+                <td colspan="3" class="paging">{PREVNEXT}</td>
+            </tr>
+        </tfoot>
+    </table>
+</td>
+
+<!-- END: popup_movement.html -->

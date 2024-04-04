@@ -1,0 +1,267 @@
+<!-- start patient_profile_header -->
+
+<style type="text/css">
+    /* #patient-info { display: none; } */
+    .for-bpjs {
+        font-weight: bolder;
+    }
+
+    .blink {
+        animation: blinker 1s linear infinite;
+        font-size: 11px !important;
+        /*    background: #8e1717; */
+        padding: 2px 5px;
+        color: #fff;
+        display: inline-block;
+    }
+
+    @keyframes blinker {
+        50% {
+            opacity: 0;
+        }
+    }
+
+		#vip_position {
+			overflow: hidden;
+			white-space: nowrap; 
+			text-overflow: ellipsis; 
+		}
+</style>
+
+<script type="text/javascript">
+    var ifirm_plafon = '{IFIRM_PLAFON}'.split(",");
+    var current_ifirm = '{CURRENT_IFIRM}';
+
+    function refreshPlafon(regpid, updateAmount = '0') {
+        var url = '';
+        if(updateAmount == '1') {
+            url = '&update=1';
+        }
+
+	var is_bpjs = 'f';
+	if ( ifirm_plafon.includes(current_ifirm) ) {
+	   is_bpjs = 't';
+	}
+
+        $.get('templates/v5/modules/patient/patient_billing/?cmd=get_plafon_status'+url, {regpid: regpid,is_bpjs:is_bpjs}, function(res) {
+            var data = JSON.parse(res);
+            $('.plafon-status').html(data['status']);
+            $('.plafon-persentase').html(data['persentase']);
+            $('.plafon-notes').html(data['notes']);
+        });
+    }
+
+    $(document).ready(function ()
+    {
+        if ( ifirm_plafon.includes(current_ifirm) || current_ifirm > 0 ) {
+            const NODE_URL = "{ipnodejs}";
+            const initSocket = () => {
+                const socket = io(NODE_URL)
+
+                socket.on('connect_error', err => {
+		    console.log('Gagal menghubungkan ke socket.');
+                    //alert('Gagal menghubungkan ke socket.')
+                })
+
+                return socket
+            }
+
+            const socket = initSocket();
+
+            socket.on(`pasien.refresh_plafon.{REGPID}`, function() {
+                refreshPlafon('{REGPID}', '1');
+            })
+
+            refreshPlafon('{REGPID}');
+        }
+        else
+        {
+            $('.for-bpjs').hide();
+        }
+
+
+        /*$('.refresh-plafon').click(function() {
+            $('.plafon-status').html('Memuat Data Terbaru..');
+            refreshPlafon('{REGPID}', '1');
+        });*/
+
+        $("#infos").click(function ()
+        {
+            $("#patient-info").slideToggle();
+        });
+    });
+</script>
+
+<div class="well well-sm no-padding">
+
+    <div class="row no-margin">
+        
+        <div class="col-sm-12">
+            <div class="row no-padding" style="height: 28px; background: #F5F7FA; border-bottom: 1px solid #E2E2E2;">
+                
+                <div style="float: right; width: 25px; height: 25px; cursor: pointer; transform: rotate(-45deg); text-align: center; overflow: hidden;" id="infos">
+                    <span class="txt-color-red fa fa-chevron-circle-down" style="color: #A1A1A1; float: left; font-size: 14px; display: block; text-align: center; border-radius: 50%; margin: 5px; transform: rotate(45deg);"></span> 
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+    <div class="row no-margin" style="background: #fff;">
+        
+        <div class="col-sm-1 col-xs-4 padding-10">
+
+            <img src="{photo}" alt="{name_real}" style="box-shadow: 0 0 2px rgba(0,0,0,.08); width: 100%; border: 5px solid #fff; box-shadow: 0 0 2px rgba(0,0,0,.08); border-radius: 5%; margin-top: -26px;" class="_patient_photo">
+        </div>
+
+        <div class="col-sm-3 col-xs-8">
+            
+            <h1 style="font-size: 2rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                <span class="_patient_name">{name_real}</span>&nbsp;<i class="fa" id="blacklist_status" style="color:red;">{bc_blacklist_status}</i>
+                <small style="display: block; font-size: 12px; margin: 5px 0;" class="txt-color-red"><strong class="_patient_mr">{MRNUMBER}</strong></small>
+                <small style="display: block; font-size: 12px;" class="txt-color-orangeDark _patient_gender">{gender}, {date_birth} - {age}</small>
+            </h1>
+
+        </div>
+
+        <div class="col-sm-2 col-xs-12">
+           <div class="row padding-10">
+
+               <div class="col-sm-6 col-xs-6">
+                    <div class="row">
+                        <h4 class="font-sm">
+                            <strong class="txt-color-red">{weight}</strong> <sub>Kg</sub>
+                            <br>
+                            <small class="text-info">WEIGHT</small>
+                        </h4>
+                        <h4 class="font-sm">
+                            <strong class="txt-color-red">{bmi}</strong> <sub>Kg/m<sup>2</sup></sub>
+                            <br>
+                            <small class="text-info">BODY MASS</small>
+                        </h4>
+                    </div>
+                    <div class="row">
+                        <h4 class="font-sm">
+                            <strong class="txt-color-red">{map}</strong> 
+                            <br>
+                            <small class="text-info">MAP</small>
+                        </h4>
+                    </div>
+                </div>
+                <div class="col-sm-6 col-xs-6">
+                    <div class="row">
+                        <h4 class="font-sm">
+                            <strong class="txt-color-red">{height}</strong> <sub>Cm</sub>
+                            <br>
+                            <small class="text-info">HEIGHT</small>
+                        </h4>
+                        <h4 class="font-sm">
+                            <strong class="txt-color-red">{blood_group}</strong>
+                            <br>
+                            <small class="text-info">BLOODTYPE</small>
+                        </h4>
+                    </div>
+                </div>
+             
+
+           </div>
+        </div>
+
+        <div class="col-sm-5 col-xs-12">
+           <div class="row padding-10">
+
+                <span class="font-xs text-info">REGISTRATION INFO</span>
+                <p style="margin: 0; white-space: nowrap; text-overflow: ellipsis; overflow: hidden;" class="font-xs">
+                     <strong>{name_formal}</strong>
+		     <br>
+		     <i class="fa fa-user-md text-info" style="margin: 0 5px;"></i> {doctor}
+                </p>
+                <p class="font-xs txt-color-orange" style="margin: 0;">
+                    <strong class="text-danger">{no_reg}</strong> <i class="fa fa-calendar text-info" style="margin: 0 5px;"></i>  {reg_date}
+                </p>
+                <p class="font-xs text-success" style="margin: 0; text-transform: uppercase; white-space: nowrap; text-overflow: ellipsis; overflow: hidden;">
+                    <strong>{tipe_pasien}</strong> <i class='text-danger' style='float:right'>{VPAKET}</i>
+                </p>
+                <p class="font-xs for-bpjs">STATUS PLAFON: <span class="plafon-status"></span> <!--a href="javascript:void(0);" class="refresh-plafon"><i class="fa fa-refresh"></i></a--><br>
+                    PERSENTASE PLAFON: <span class="plafon-persentase"></span><br>
+                    <span class="plafon-notes"></span>
+                </p>
+           </div>
+        </div>
+
+    </div>
+
+    <div class="row no-margin" id="patient-info" style="border-top: 1px solid #E2E2E2; background: #F5F7FA;">
+
+        <div class="col-sm-3 padding-10">
+
+            <span class="font-xs text-info" style="display: block; margin-bottom: 2px; text-transform: uppercase;">{{Informasi Rujukan}}</span>
+
+            <p style="margin: 0;">
+                <strong>{referrer_dr}</strong>
+            </p>
+            <p class="font-xs txt-color-orange" style="margin: 0;display: {none_referrer_internal_dr};">
+                <strong><i class="text-danger">{referrer_internal_dr}</i></strong>
+            </p>
+
+            <p class="font-xs txt-color-orange" style="margin: 0;display: {none_referrer_internal_dr};">
+                {referrer_name}
+            </p>
+
+            <p class="font-xs" style="margin: 0;display: {none_referrer_internal_dr};">
+                {referrer_individu_perujuk}
+            </p>
+
+            <p class="font-xs" style="margin: 0;display: {none_referrer_internal_dr};">
+                {referrer_address}
+            </p>
+
+        </div>
+
+        <div class="col-sm-2 padding-10">
+
+            <span class="font-xs text-info" style="display: block; margin-bottom: 2px; text-transform: uppercase;">{{Status Pasien}}</span>
+
+            <p class="font-xs" style="margin: 0;">
+                <strong style="color: {blacklist_color};">{VBLACKLIST_STATUS}</strong>
+            </p>
+
+        </div>
+
+        <div class="col-sm-2 padding-10">
+
+            <span class="font-xs text-info" style="display: block; margin-bottom: 2px; text-transform: uppercase;">{{Registrasi}}</span>
+
+            <p class="font-xs" style="margin: 0;">
+                <strong style="color: {prioritas_color};">{VIS_PRIORITAS}</strong>
+            </p>
+
+        </div>
+
+        <div class="col-sm-3 padding-10">
+
+            <span class="font-xs text-info" style="display: block; margin-bottom: 2px; text-transform: uppercase;">CATATAN PENTING</span>
+        
+            <p id="vip_position" title="{vip_position}" style="white-space:pre;">{vip_position}</p>
+
+            <p class="text-danger" style='display:{VNONE_BPJS}'><blink class="blink">TAGIHAN SUDAH MELEBIHI TAGIHAN BPJS</blink></p>
+
+        </div>
+
+        <div class="col-sm-2 padding-10">
+
+            <span class="font-xs text-info" style="display: block; margin-bottom: 2px; text-transform: uppercase;">{{Alergi}}</span>
+
+            <p class="font-xs" style="margin: 0;">
+                <button type="button" class="btn btn-danger btn-xs" onclick="NewWindow('index.php?mod=patient_noheader&cmd=his_alergi_pasien&pid={PID}&{sid}', 'alergi', 500, 500, 'yes'); return false;"><i class="fa fa-bars"></i> &nbsp;&nbsp; Riwayat Alergi Pasien</button>
+                <!-- <strong><i class="text-danger">{VALERGI}</i></strong> -->
+            </p>
+
+        </div>
+    </div>
+
+</div>
+
+<!-- end patient_profile_header -->
+

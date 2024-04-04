@@ -1,0 +1,80 @@
+<!-- start doctor_list_pasien_rawat_jalan -->
+
+<h1>{DAFTAR_PASIEN_RAWAT_JALAN}</h1>
+<div class="content">
+<meta http-equiv="refresh" content="60;URL=index.php?mod=doctor_list_pasien&tipe=jalan&doctor_id={doc_id}&d={day}&m={month}&y={year}&Submit=Search">
+<form action="" method="GET" name="frm" style="width: 45%; margin: 0 auto;">
+  <input type="hidden" name="mod" value="doctor_list_pasien">
+	<input type="hidden" name="tipe" value="{PATIENT_TYPE}">
+	<table width="100%">
+    <tr>
+      <td width="100px" class="label">{Pilih_Dokter} :</td>
+      <td>{DOK}</td> 
+    </tr>
+    <tr>    
+      <td class="label">{Tanggal} :</td>
+      <td>{TGL} &nbsp;&nbsp;<input name="Submit" type="submit"  id="Submit" value="{Search}" /></td>      
+    </tr>
+  </table>
+</form>
+<br />
+{TAB_TIPE}
+    <div class="listing">
+	<table width="100%"   >
+	<thead>
+	<tr>
+		<th width="4%" align="center">
+			{No}
+		</th>
+		<!--th width="5%" align="center">
+			{Jam}
+		</th-->
+		<th width="10%" align="center">
+			{No.RM}
+		</th>
+		<th width="30%" align="center">
+			{Nama_Pasien}
+		</th>
+		<th width="15%" align="center">
+			{Penjamin}
+		</th>
+		<th width="15%" align="center">
+			{Departemen}
+		</th>
+	</tr>
+	</thead>
+    <tbody>
+	<!-- BEGIN DYNAMIC BLOCK: row -->
+	<tr>
+		<td align="center" class="{plasma}">
+			 {VNO}&nbsp;
+		</td>
+		<!--td align="center" class="{plasma}">
+			 {VJAM}&nbsp;
+		</td-->
+		<td align="center" class="{plasma_plus}">
+			 {VRM}&nbsp;
+		</td>
+		<td class="{plasma}">
+			<a href="{URL_P}" {konsul}><img src="images/{VIMG}" alt="{VALT}" border='0' align="absmiddle">{VPASIEN}</a>&nbsp;
+		</td>
+		<td class="{plasma}">
+			 {VPEN}&nbsp;
+		</td>
+		<td class="{plasma}">
+			 {VDEPT}&nbsp;
+		</td>
+	</tr>
+	<!-- END DYNAMIC BLOCK: row -->
+	<!-- BEGIN DYNAMIC BLOCK: rowEmpty -->
+	<tr>
+		<!--td colspan="9" align="center"><em><font color='#FF0000'>&nbsp;{MSG}</font></em></td-->
+		<td colspan="8" align="center">
+			<em>&nbsp;{MSG}</em>
+		</td>
+	</tr>
+	<!-- END DYNAMIC BLOCK: rowEmpty -->
+    </tbody>
+	</table>
+    <div class="tableFoot">{PREVNEXT}&nbsp;</div>
+<!-- end doctor_list_pasien_rawat_jalan -->

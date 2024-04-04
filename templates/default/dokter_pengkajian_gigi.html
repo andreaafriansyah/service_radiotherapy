@@ -1,0 +1,393 @@
+<!-- START dokter_pengkajian_gigi.html -->
+<script type="text/javascript" src="assets/scripts/tabs.js" language="javascript"></script>
+<script type="text/javascript" src="assets/scripts/ui.layout.js"></script>
+<script type="text/javascript" src="assets/scripts/Sketch-js.js"></script>
+<!-- <script type="text/javascript" src="assets/scripts/angular.min.js"></script> -->
+<link href="assets/literallycanvas-0.4.11/css/literallycanvas.css" rel="stylesheet">
+<script src="assets/literallycanvas-0.4.11/js/react-with-addons.js"></script>
+<script src="assets/literallycanvas-0.4.11/js/literallycanvas.js"></script>
+<script type="text/javascript" language="javascript">
+
+</script>
+<style>
+  .vwrap { overflow: hidden; margin: 20px; }
+  .vwrap .vittitle { font-family: 'Montserrat'; padding: 0 5px 10px 5px; text-transform: uppercase; }
+  .vwrap .vittitle .date { float: right; font-size: 12px; margin-top: 5px; letter-spacing: 2px; font-family: 'Open Sans'; }
+  .vwrap .vittitle i { color: #358226; }
+
+  .vwrap .halfb .blocks { margin: 3px; font-family: 'Open Sans'; font-size: 13px; line-height: 1.6em; text-shadow: 0 0 2px rgba(0,0,0,.2); }
+  .vwrap .halfb .blocks .soapblock { min-height: 80px; }
+  .vwrap .halfb .blocks label { border-bottom: 1px solid #DFE8F6; color: #EC102D; font-family: 'Montserrat'; display: block; font-size: 10px; font-weight: normal; text-transform: uppercase; letter-spacing: 2px; padding: 2px 0; margin-bottom: 2px; }
+  .vwrap .header { clear: both; color: #4A8D68; font-family: 'Montserrat'; display: block; font-size: 16px; font-weight: normal; text-transform: uppercase; letter-spacing: 2px; margin: 5px 3px; padding-top: 10px; }
+  .vwrap .header span { color: #358226; display: block; font-family: 'Open Sans'; font-size: 11px; text-transform: capitalize; }
+  .vwrap .vitals { float: left; width: 25%; }
+  .vwrap .vitals div { background: #DFE8F6; border: 1px solid #99BBE8; margin: 3px; font-family: 'Open Sans'; padding: 10px; box-shadow: 0 0 2px rgba(0,0,0,.2); }
+  .vwrap .vitals div .vtitle { font-family: 'Montserrat'; font-weight: normal; font-size: 12px; text-transform: uppercase; }
+  .vwrap .vitals div .vvalue { color: #078574; float: right; font-family: 'Open Sans'; font-weight: bold; font-size: 12px; }
+  .vwrap .vitals div .vvalue span { font-weight: normal; color: #EC102D; text-shadow: 0 0 2px rgba(0,0,0,.2); }
+  .vwrap .vitals div .vvalue sup { vertical-align: top; font-size: 7px; }
+
+    td.group.tits     { background: #99BBE8; padding: 10px; }
+  td.label        { vertical-align: middle; }
+
+  .bg-gigi{
+  }
+
+  .tf{
+    background-color: transparent;
+    width: 21px;
+    text-align: center;
+    font-size: 15px !important;
+    font-weight: bold !important;
+    border: none;
+  }
+/*
+  input[type=text]{
+    font-weight: bold !important;
+    font-size: 15px !important;
+  }*/
+
+  table{
+    /*background-color: none;
+    background-color: rgba(0, 0, 0, 0.5);*/
+  }
+</style>
+
+<script type="text/javascript">
+    function cek_rb(x){
+        document.getElementById("mantap").setAttribute("onclick", "click_caries("+x+")");
+        document.getElementById("mantap2").setAttribute("onclick", "click_tambalan("+x+")");
+        document.getElementById("mantap3").setAttribute("onclick", "click_tidakada("+x+")");
+        document.getElementById("mantap4").setAttribute("onclick", "click_belumtumbuh("+x+")");
+        document.getElementById("mantap5").setAttribute("onclick", "click_goyang("+x+")");
+        document.getElementById("mantap6").setAttribute("onclick", "click_calculus("+x+")");
+        document.getElementById("mantap7").setAttribute("onclick", "click_radic("+x+")");
+    }
+
+    function click_caries(x){
+        document.getElementById("g"+x).value="O";
+        document.getElementById("g"+x).setAttribute("value", "O");
+    }
+    function click_tambalan(x){
+        document.getElementById("g"+x).value='\u2B24';
+        document.getElementById("g"+x).setAttribute("value", '\u2B24');
+    }
+    function click_tidakada(x){
+        document.getElementById("g"+x).value="X";
+        document.getElementById("g"+x).setAttribute("value", "X");
+    }
+    function click_belumtumbuh(x){
+        document.getElementById("g"+x).value="H";
+        document.getElementById("g"+x).setAttribute("value", "H");
+    }
+    function click_goyang(x){
+        document.getElementById("g"+x).value='\u2208';
+        document.getElementById("g"+x).style.fontWeight = "bolder";
+        document.getElementById("g"+x).setAttribute("value", '\u2208');
+    }
+    function click_calculus(x){
+        document.getElementById("g"+x).value='\u2227\u2227';
+        $('#g'+x).css('tf', 'font-size: 10px !important');
+        document.getElementById("g"+x).style.letterSpacing = "-5px";
+        document.getElementById("g"+x).setAttribute("value", '\u2227\u2227');
+    }
+    function click_radic(x){
+        document.getElementById("g"+x).value='\u221A';
+        document.getElementById("g"+x).style.fontWeight = "bolder";
+        document.getElementById("g"+x).setAttribute("value", '\u221A');
+    }
+</script>
+
+
+<form name="frm_soap" method="post" action="?mod=poligigi_pengkajian&cmd=dokter_pengkajian_act&regpid={VREGPID}&pid={VPID}&page=perawat_pengkajian&{SID}" onSubmit="return chkform_addform(this)" style="background:none; border:none; outline: none; padding: 0;">
+<input type="hidden" name="regpid" value="{VREGPID}">
+<input type="hidden" name="mode" value="{vmode}" >
+<input type="hidden" name="genid" value="{VGENID}" >
+<input name="save_soap" type="hidden" id="save_soap" value="" />
+<input type="hidden" value="" name="ket_tubuh">
+    <div class="vwrap">
+		<table width="100%">
+        	<tbody>
+            	<tr>
+                	<td class="group tits">Asesmen Awal Pasien Rawat Jalan Poli Gigi</td>
+                	<td class="group tits"></td>
+                </tr>
+				<tr>
+                	<td style="margin-left:20px; padding-left:10px;" width="25%" class="label"> Informasi didapat dari :       </td>
+					<td>
+					<input type="radio" name ="info" value="t" {CHK_INFO_1}> Pasien 
+					<input type="radio" name ="info" value="f" {CHK_INFO_2}> Alloanamnesa, nama &nbsp;&nbsp;&nbsp; <input type="text" name="nama" value = "{NAMA INFO}" style="width:150px; border:none; border-bottom:1px solid black;"> Hubungan dengan pasien <input type="text" name="hubungan" value = "{HUBUNGAN INFO}" style="width:250px; border:none; border-bottom:1px solid black;">
+                  </td>
+                </tr>
+               <tr>
+				<td style="margin-left:20px; padding-left:10px;" width="25%" class="label">Keluhan Utama : </td>
+					<td>
+					<input type="text" name = "keluhan_utama" value="{KELUHAN UTAMA}" style="width:728px; border:none; border-bottom:1px solid black;margin-top:5px">
+				 </td>
+			   </tr>
+			   <tr>
+				<td style="margin-left:20px; padding-left:10px;" width="25%" class="label">Riwayat Penyakit : </td>
+					<td>
+					<textarea name="riwayat_penyakit" cols="58" value="" wrap="physical" id="riwayat_penyakit" class="soap" style="width: 100%; height: 100px;">{RIWAYAT PENYAKIT}</textarea>
+				 </td>
+			   </tr>
+			   <tr>
+				<td style="margin-left:20px; padding-left:10px;" width="25%" class="label">Obat yang dikonsumsi saat ini / dibawa saat ini :</td>
+					<td>
+					<input type="text" name="obat_konsumsi" value="{OBAT_KONSUMSI}"style="width:350px; border:none; border-bottom:1px solid black;margin-top:5px">
+				 </td>
+			   </tr>
+			   <tr>
+				<td style="margin-left:20px; padding-left:10px;" width="25%" class="label">Psikologi : </td>
+					<td>
+					<input type="checkbox" name="is_tenang" value="t" {CHK_PSIKOLOG_1}>Tenang &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+					<input type="checkbox" name="is_cemas" value="t" {CHK_PSIKOLOG_2}>Cemas &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+					<input type="checkbox" name="is_marah" value="t" {CHK_PSIKOLOG_3}>Marah &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+					<input type="checkbox" name="is_takut" value="t" {CHK_PSIKOLOG_4}>Takut &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+					<input type="checkbox" name="is_sedih" value="t" {CHK_PSIKOLOG_5}>Sedih &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+					<input type="checkbox" name="is_kbd" value="t" {CHK_PSIKOLOG_6}>Kecenderungan Bunuh Diri &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+				 </td>
+			   </tr>
+			   <tr>
+				<td style="margin-left:20px; padding-left:10px;" colspan="2" class="group tits">
+					Sosial Ekonomi
+				 </td>
+			   </tr>
+			    <tr>
+				<td style="margin-left:20px; padding-left:10px;" width="25%" class="label">Status Pernikahan :</td>
+				<td>
+					<input type="radio" name="status_pernikahan" value="m" {CHK_SP_1}>Menikah &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+					<input type="radio" name="status_pernikahan" value="b" {CHK_SP_2}>Belum Menikah &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+					<input type="radio" name="status_pernikahan" value="c" {CHK_SP_3}>Cerai &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+				 </td>
+			   </tr>
+			    <tr>
+				<td style="margin-left:20px; padding-left:10px;" width="25%" class="label">Hubungan pasien dengan anggota keluarga  :</td>
+				<td>
+					<input type="radio" name="hubungan_keluarga" value="b" {CHK_HP_1}>Baik &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+					<input type="radio" name="hubungan_keluarga" value="t"{CHK_HP_2}>Tidak Baik &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+				 </td>
+			   </tr>
+			   <tr>
+				<td style="margin-left:20px; padding-left:10px;" width="25%" class="label">Tempat Tinggal :</td>
+				<td>
+					<input type="radio" name="tempat_tinggal" value="s" {CHK_TT_1}>Rumah Sendiri &nbsp;&nbsp;
+					<input type="radio" name="tempat_tinggal" value="k" {CHK_TT_2}>Rumah Keluarga &nbsp;&nbsp;&nbsp;&nbsp;
+					<input type="radio" name="tempat_tinggal" value="l" {CHK_TT_3}>Lainnya, &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+					<input type="text" name="ket_tempattinggal" value = "{keterangan tinggal}" style="width:420px; border:none; border-bottom:1px solid black;">
+				 </td>
+			   </tr>
+			  <tr>
+				<td style="margin-left:20px; padding-left:10px;" width="25%" class="label">Pekerjaan :</td>
+				<td>
+					<input type="text" name="pekerjaan" value = "{pekerjaan}" style="width:280px; border:none; border-bottom:1px solid black;margin-top:5px">
+				</td>
+			  </tr>
+			   <tr>
+				<td style="margin-left:20px; padding-left:10px;" width="25%" class="label">Hasil Pemeriksaan Penunjang  yang sudah ada :</td>
+				<td>
+					<br> <textarea name="hasil_pemeriksaan" cols="58" wrap="physical" id="hasil_pemeriksaan" class="soap" style="width: 100%; height: 100px;">{hasil pemeriksaan}
+                    </textarea>
+				 </td>
+			   </tr>
+			   <tr>
+                    <td colspan="2" class="group tits">Fasilitas Gambar</td>
+                </tr>
+                <tr>
+                    <td colspan="2">
+                        <div class="bg-gigi" style="float: left">
+                            <img src="images/odontogram_edited.jpg" style="width: 600px; position: relative; float: left;">
+                            <table style="position: absolute; float: left; margin-top: 53px; margin-left: 53px; background-color: transparent;">
+                                <tr>
+                                    <td>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td><input type="text" name="g55" class="tf" value="{G55}" id="g55" onfocus="cek_rb(55);"></td>
+                                    <td><input type="text" name="g54" class="tf" value="{G54}" id="g54" onfocus="cek_rb(54);"></td>
+                                    <td><input type="text" name="g53" class="tf" value="{G53}" onfocus="cek_rb(53);" id="g53"></td>
+                                    <td><input type="text" name="g52" class="tf" value="{G52}" onfocus="cek_rb(52);" id="g52"></td>
+                                    <td>&nbsp;<input type="text" name="g51" class="tf" value="{G51}" onfocus="cek_rb(51);" id="g51"></td>
+                                    <td></td>
+                                    <td><input type="text" name="g61" class="tf" value="{G61}" onfocus="cek_rb(61);" id="g61"></td>
+                                    <td><input type="text" name="g62" class="tf" value="{G62}" onfocus="cek_rb(62);" id="g62"></td>
+                                    <td><input type="text" name="g63" class="tf" value="{G63}" onfocus="cek_rb(63);" id="g63"></td>
+                                    <td><input type="text" name="g64" class="tf" value="{G64}" onfocus="cek_rb(64);" id="g64"></td>
+                                    <td><input type="text" name="g65" class="tf" value="{G65}" onfocus="cek_rb(65);" onkeyup="remove_rb(65);" id="g65"></td>
+                                    <td>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                </tr>
+                                <tr>
+                                    <td style="height: 25px;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td>&nbsp;&nbsp;</td>
+                                    <td>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                </tr>
+                                <tr>
+                                    <td>&nbsp;<input type="text" name="g18" class="tf" value="{G18}" onfocus="cek_rb(18);" id="g18"></td>
+                                    <td><input type="text" name="g17" class="tf" value="{G17}" onfocus="cek_rb(17);" id="g17"></td>
+                                    <td>&nbsp;<input type="text" name="g16" class="tf" value="{G16}" onfocus="cek_rb(16);" id="g16"></td>
+                                    <td><input type="text" name="g15" class="tf" value="{G15}" onfocus="cek_rb(15);" id="g15"></td>
+                                    <td><input type="text" name="g14" class="tf" value="{G14}" onfocus="cek_rb(14);" id="g14"></td>
+                                    <td><input type="text" name="g13" class="tf" value="{G13}" onfocus="cek_rb(13);" id="g13"></td>
+                                    <td><input type="text" name="g12" class="tf" value="{G12}" onfocus="cek_rb(12);" id="g12"></td>
+                                    <td>&nbsp;<input type="text" name="g11" class="tf" value="{G11}" onfocus="cek_rb(11);" id="g11"></td>
+                                    <td>&nbsp;&nbsp;</td>
+                                    <td><input type="text" name="g21" class="tf" value="{G21}" onfocus="cek_rb(21);" id="g21"></td>
+                                    <td><input type="text" name="g22" class="tf" value="{G22}" onfocus="cek_rb(22);" id="g22"></td>
+                                    <td><input type="text" name="g23" class="tf" value="{G23}" onfocus="cek_rb(23);" id="g23"></td>
+                                    <td><input type="text" name="g24" class="tf" value="{G24}" onfocus="cek_rb(24);" id="g24"></td>
+                                    <td><input type="text" name="g25" class="tf" value="{G25}" onfocus="cek_rb(25);" id="g25"></td>
+                                    <td><input type="text" name="g26" class="tf" value="{G26}" onfocus="cek_rb(26);" id="g26"></td>
+                                    <td><input type="text" name="g27" class="tf" value="{G27}" onfocus="cek_rb(27);" id="g27"></td>
+                                    <td>&nbsp;<input type="text" name="g28" class="tf" value="{G28}" onfocus="cek_rb(28);" id="g28"></td>
+                                </tr>
+                            </table>
+                            <table style="position: absolute; float: left; margin-top: 152px; margin-left: 53px; background-color: transparent;">
+                                <tr>
+                                    <td>&nbsp;<input type="text" name="g48" class="tf" value="{G48}" onfocus="cek_rb(48);" id="g48"></td>
+                                    <td><input type="text" name="g47" class="tf" value="{G47}" onfocus="cek_rb(47);" id="g47"></td>
+                                    <td><input type="text" name="g46" class="tf" value="{G46}" onfocus="cek_rb(46);" id="g46"></td>
+                                    <td><input type="text" name="g45" class="tf" value="{G45}" onfocus="cek_rb(45);" id="g45"></td>
+                                    <td><input type="text" name="g44" class="tf" value="{G44}" onfocus="cek_rb(44);" id="g44"></td>
+                                    <td><input type="text" name="g43" class="tf" value="{G43}" onfocus="cek_rb(43);" id="g43"></td>
+                                    <td><input type="text" name="g42" class="tf" value="{G42}" onfocus="cek_rb(42);" id="g42"></td>
+                                    <td><input type="text" name="g41" class="tf" value="{G41}" onfocus="cek_rb(41);" id="g41"></td>
+                                    <td>&nbsp;&nbsp;</td>
+                                    <td><input type="text" name="g31" class="tf" value="{G31}" onfocus="cek_rb(31);" id="g31"></td>
+                                    <td><input type="text" name="g32" class="tf" value="{G32}" onfocus="cek_rb(32);" id="g32"></td>
+                                    <td>&nbsp;<input type="text" name="g33" class="tf" value="{G33}" onfocus="cek_rb(33);" id="g33"></td>
+                                    <td><input type="text" name="g34" class="tf" value="{G34}" onfocus="cek_rb(34);" id="g34"></td>
+                                    <td>&nbsp;<input type="text" name="g35" class="tf" value="{G35}" onfocus="cek_rb(35);" id="g35"></td>
+                                    <td><input type="text" name="g36" class="tf" value="{G36}" onfocus="cek_rb(36);" id="g36"></td>
+                                    <td><input type="text" name="g37" class="tf" value="{G37}" onfocus="cek_rb(37);" id="g37"></td>
+                                    <td><input type="text" name="g38" class="tf" value="{G38}" onfocus="cek_rb(38);" id="g38"></td>
+                                </tr>
+                                <tr>
+                                    <td style="height: 30px;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td>&nbsp;&nbsp;</td>
+                                    <td>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                </tr>
+                                <tr>
+                                    <td>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td>&nbsp;<input type="text" name="g85" class="tf" value="{G85}" onfocus="cek_rb(85);" id="g85"></td>
+                                    <td><input type="text" name="g84" class="tf" value="{G84}" onfocus="cek_rb(84);" id="g84"></td>
+                                    <td><input type="text" name="g83" class="tf" value="{G83}" onfocus="cek_rb(83);" id="g83"></td>
+                                    <td><input type="text" name="g82" class="tf" value="{G82}" onfocus="cek_rb(82);" id="g82"></td>
+                                    <td><input type="text" name="g81" class="tf" value="{G81}" onfocus="cek_rb(81);" id="g81"></td>
+                                    <td>&nbsp;&nbsp;</td>
+                                    <td><input type="text" name="g71" class="tf" value="{G71}" onfocus="cek_rb(71);" id="g71"></td>
+                                    <td><input type="text" name="g72" class="tf" value="{G72}" onfocus="cek_rb(72);" id="g72"></td>
+                                    <td><input type="text" name="g73" class="tf" value="{G73}" onfocus="cek_rb(73);" id="g73"></td>
+                                    <td><input type="text" name="g74" class="tf" value="{G74}" onfocus="cek_rb(74);" id="g74"></td>
+                                    <td><input type="text" name="g75" class="tf" value="{G75}" onfocus="cek_rb(75);" id="g75"></td>
+                                    <td>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                </tr>
+                            </table>
+                        </div>
+                        <div style="float: left; margin-left: 40px;">
+                            <p style="font-weight: bold; font-size: 18px;">Pilih Tanda</p>
+                            <br>
+                            <table style="font-size: 12px;">
+                                <tr>
+                                    <td>O</td>
+                                    <td><a id="mantap" onClick="click_caries();" style="cursor: pointer; cursor: hand;">Caries</a></td>
+                                </tr>
+                                <tr>
+                                    <td>&#9899;</td>
+                                    <td><a id="mantap2" onClick="click_tambalan();" style="cursor: pointer; cursor: hand;">Tambalan</a></td>
+                                </tr>
+                                <tr>
+                                    <td>X</td>
+                                    <td><a id="mantap3" onClick="click_tidakada();" style="cursor: pointer; cursor: hand;">Gigi Sudah Tidak Ada</a></td>
+                                </tr>
+                                <tr>
+                                    <td>H</td>
+                                    <td><a id="mantap4" onClick="click_belumtumbuh();" style="cursor: pointer; cursor: hand;">Gigi Belum Tumbuh</a></td>
+                                </tr>
+                                <tr>
+                                    <td>&isin;</td>
+                                    <td><a id="mantap5" onClick="click_goyang();" style="cursor: pointer; cursor: hand;">Gigi Goyang</a></td>
+                                </tr>
+                                <tr>
+                                    <td style="letter-spacing: -5px;">&and;&and;&and;&and;</td>
+                                    <td><a id="mantap6" onClick="click_calculus();" style="cursor: pointer; cursor: hand;">Calculus</a></td>
+                                </tr>
+                                <tr>
+                                    <td>&radic;</td>
+                                    <td><a id="mantap7" onClick="click_radic();" style="cursor: pointer; cursor: hand;">Radic</a></td>
+                                </tr>
+                            </table>
+                        </div>
+                    </td>
+                </tr>
+				<td style="margin-left:20px; padding-left:10px;" width="25%" class="label">Informasi Tambahan :  </td>
+				<td>
+					<input type="text" name="informasi_tambahan" value="{info tambahan}" style="width:340px; border:none; border-bottom:1px solid black;margin-top:5px">
+				</tr>
+				<tr>
+					<td style="margin-left:20px; padding-left:10px;" width="25%" class="label">Diagnosa kerja / banding :  </td>
+				<td>
+					<input type="text" name="diagnosa_kerja" value="{diagnosa kerja}" style="width:340px; border:none; border-bottom:1px solid black;margin-top:5px">
+				</tr>
+				<tr>
+					<td style="margin-left:20px; padding-left:10px;" > Daftar Masalah Medis
+					<td style="margin-left:20px; padding-left:10px;" > Intervensi Awal / Terapi
+				</tr>
+				<tr>
+					<td style="margin-left:20px; padding-left:10px;" > <textarea name="masalah_medis" cols="58" wrap="physical" id="masalah_medis" class="soap" style="width: 100%; height: 100px;">{masalah medis}
+                    </textarea>
+					<td style="margin-left:20px; padding-left:10px;" > <textarea name="intervensi_awal" cols="58" wrap="physical" id="intervensi_awal" class="soap" style="width: 35%; height: 100px;">{intervensi awal}
+                    </textarea>
+				</tr>
+				<tr>
+					<td></td>
+					<td style="margin-left:20px; padding-left:10px;" > 
+					&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Semarang, {DATENOW} &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+					Jam {HOUR} WIB<br>
+					&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;DPJP &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Pewarat<br><br><br><br><br><br>
+					({LSTDOKTER})&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+					({LSTPERAWAT})
+					</td>
+				</tr>
+            </tbody>
+        </table>
+    </div>
+    <input type="submit"  id="simpan" name="btn_submit" value="{Simpan}" style="margin-left:20px">
+	 <input type="button" name="print" value="Print" onclick="popFullScreen('?mod=poligigi_pengkajian_noheader&cmd=dokter_pengkajian&regpid={VREGPID}&pid={VPID}&{MYSID}&print=t');return false;" style="display: {diplay_print}" />
+</form>
+<script type='text/javascript'>
+   
+</script>
+<!-- END dokter_pengkajian_gigi.html>>>>>>>>

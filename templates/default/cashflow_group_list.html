@@ -1,0 +1,62 @@
+<!-- start cashflow_group -->
+<div class="general-container">
+	
+	<form name="frm" method="post" class="forms" action="?mod=accounting&cmd=cashflow_group_list&{SID}">
+		<div class="padding-10 form-bg">
+			<fieldset class="thd">
+				<div>
+					<label>Group</label>
+					<input type="text" name="cf_group" value="{CF_GROUP}"/>
+				</div>
+			</fieldset>
+			<fieldset class="thd">
+				<div>
+					<label>CashFlow Activity</label>
+					{CB_CFACTIVITY}
+				</div>
+			</fieldset>
+			<fieldset class="thd">
+				<div>
+					<label>CashFlow Type</label>
+					{CB_CFTYPE}
+				</div>
+			</fieldset>
+		</div>
+		<footer>
+			<div class="left">
+				<input class="btn btn-default" type="button" value="Tambah Baru" onclick="NewWindow('?mod=accounting_noheader&cmd=add_cashflow_group','Changes Cash Flow Group',800,230,'yes');return false;" />
+			</div>
+			<input class="btn btn-primary" type="submit" value="Cari" />
+		</footer>
+	</form>
+	
+
+	<table width="100%" class="typ1 strp">
+		<div class="header">{MTITLE}</div>
+    <thead>
+
+	<tr>
+		<th>No</th>
+	  	<th>Group</th>
+	  	<th>CashFlow Activity</th>
+	  	<th>CashFlow Type</th>
+	  	<th>&nbsp;</th>
+	</tr>
+    </thead>
+    <tbody>
+	<!-- BEGIN DYNAMIC BLOCK: row -->
+	<tr>
+		<td class="{VRC}">{VNO}</td>
+		<td class="{VRC}">{VNAMA}</td>
+		<td class="{VRC}">{VACTIVITY}</td>
+		<td class="{VRC}">{VTYPE}</td>
+		<td class="{VRC}"><a href="#" onclick="NewWindow('?mod=accounting_noheader&cmd=add_cashflow_group&cf_group_id={VCF}','Changes Cash Flow Group',800,230,'yes');return false;"><img src="images/icon/document-open.png" width="16" align="absmiddle" /></a></td>
+	</tr>
+	<!-- END DYNAMIC BLOCK: row -->
+    </tbody>
+   
+	</table>
+
+</div>
+<!-- end manual_journal_list -->
+

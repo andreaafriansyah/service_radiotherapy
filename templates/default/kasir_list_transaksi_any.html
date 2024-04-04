@@ -1,0 +1,60 @@
+<!-- start kasir_list_transaksi_any -->
+<script language="javascript">
+function view_detail_payment(pid)
+{
+  //selectCombo(document.frm.doctor_id,pid);
+  //document.frm.submit();
+  return false;
+}
+</script>
+<table width="100%"   >
+  <tr> 
+    <td align="center"><font size="2"><u>{LST_TITLE}</u> <br>
+      </font>{TGL1} - {TGL2}<br>
+      &nbsp;<br>
+    </td>
+  </tr>
+  <tr>
+    <td align="center">{PREVNEXT}</td>
+  </tr>
+  <tr>
+    <td width="95%" align="left" > <table width="100%"  align="left"  >
+          <tr align="center"> 
+						<td width="10%" bgcolor="677E88"><font color="#FFFFFF">No. Kuitansi</font></td>
+            <td width="16%"  bgcolor="#677E88"><font color="#FFFFFF">Tanggal </font></td>
+						<td width="10%"  bgcolor="#677E88"><font color="#FFFFFF">No. Registrasi </font></td>
+            <td width="18%" bgcolor="677E88"><font color="#FFFFFF">Petugas </font></td>
+            <td width="15%" bgcolor="677E88"><font color="#FFFFFF">Dari Deposit</font></td>
+            <td width="16%" bgcolor="677E88"><font color="#FFFFFF">Pembayaran</font></td>
+            <td width="25%" bgcolor="677E88"><font color="#FFFFFF">Total Jumlah</font></td>
+          </tr>
+
+<!-- BEGIN DYNAMIC BLOCK: row -->          
+          <tr style="BACKGROUND-COLOR:#F5F5F5" onmouseover="this.style.backgroundColor='#B8C0C0'" onmouseout="this.style.backgroundColor='#F5F5F5'"> 
+            <td align="center">{VNO}</td>
+            <td align="center">&nbsp;<a>{VTGL}</a></td>
+            <td align="center">{VREGPID}</td>
+            <td align="center">{VPETUGAS}</td>
+            <td align="right">{VDEPO}</td>
+            <td align="right">{VBAYAR}</td>
+            <td align="right">{VSUBTOT}</td>
+          </tr>
+<!-- END DYNAMIC BLOCK: row -->          
+          
+          <tr style="BACKGROUND-COLOR:#F5F5F5" onmouseover="this.style.backgroundColor='#B8C0C0'" onmouseout="this.style.backgroundColor='#F5F5F5'"> 
+            <td align="right" colspan="7">&nbsp;</td>
+          </tr>
+          
+           <tr > 
+            <td colspan="6" align="right">SUBTOTAL halaman ini: </td>
+            <td align="right">{VSUBTOTAL}</td>
+          </tr>
+         
+          <tr > 
+            <td colspan="6" align="right">TOTAL : </td>
+            <td align="right">{VTOTAL}</td>
+          </tr>
+      </table></td>
+  </tr>
+</table>
+<!-- end kasir_list_transaksi_any -->

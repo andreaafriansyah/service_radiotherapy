@@ -1,0 +1,15 @@
+<?xml version="1.0"?>
+<layout>
+<top>
+<part type="graphical" name="user" sub="auth" />
+</top>
+<mid>
+	<part type="graphical" name="ranap_pengkajian" sub="pengkajian_rawat_inap_menu" />
+	<part type="graphical" name="ranap_pengkajian" sub="pengkajian_rawat_inap_menu_perawat" />
+	<part type="graphical" name="ranap_pengkajian" sub="progress_notes_ip_menu" />
+	<part type="graphical" name="ranap_pengkajian" sub="patient_list_ops_select_diagnosa_perawat" />
+</mid>
+<low>
+<part type="graphical" name="blank" sub="" />
+</low>
+</layout>

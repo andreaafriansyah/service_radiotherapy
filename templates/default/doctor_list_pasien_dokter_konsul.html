@@ -1,0 +1,77 @@
+<!-- START: doctor_list_pasien_dokter_konsul.html -->
+{TAB_TIPE}
+
+<div class="general-container">
+
+<form action="" method="GET" name="frm" class="forms">
+    <input type="hidden" name="mod" value="doctor_list_pasien" />
+	<input type="hidden" name="tipe" value="{PATIENT_TYPE}" />
+    <header>{DAFTAR_PASIEN_KONSUL}</header> 
+    <div class="padding-10 form-bg">
+        <fieldset class="fth">
+            <div>
+                <label class="float-fix">{SCARI_TANGGAL} / Perioda</label>
+                <input type="text" size="12" name="stanggal_reg"  value="{VSCARI_TANGGAL}" readonly class="float" style="width: 35%; text-align: center;">
+                <a href="#" class="float" style="width: 5%;"><span class="fas fa-calendar append" onclick="return showCalendar('stanggal_reg', 'dd-mm-y')"></span></a>
+                <span style="float: left; width: 10%; text-align: center;"><!-- {ECARI_TANGGAL} --></span>
+                <input type="text" size="12" name="etanggal_reg" value="{VECARI_TANGGAL}" readonly class="float" style="width: 35%; text-align: center;">
+                <a href="#" class="float" style="width: 5%;"><span class="fas fa-calendar append" onclick="return showCalendar('etanggal_reg', 'dd-mm-y')"></span></a>
+            </div>
+        </fieldset>
+        <fieldset class="trd">
+            <div>
+                <label>{Pilih_Dokter}</label>
+                {DOK}
+            </div>
+        </fieldset>
+    </div>
+    <footer>
+        <input type="submit" name="cari" value="{CARI}" class="btn btn-primary">
+    </footer>
+</form>
+
+
+    <table width="100%" class="typ1 strp">
+    	<thead>
+            <tr>
+                <th width="6%" align="center">{No}</th>
+                <th width="17%" align="center">{Tanggal_Registrasi}</th>
+                <th width="11%" align="center">{No.RM}</th>
+                <th width="19%" align="center">{Nama_Pasien}</th>
+                <th width="19%" align="center">{DOKTER_KONSUL}</th>
+                <th width="19%" align="center">{Penjamin}</th>
+                <th width="18%" align="center">{Kelas}</th>
+                <th width="10%" align="center"></th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr>
+                <td align="center">{VNO}&nbsp;</td>
+                <td align="center">{VTGL}&nbsp;</td>
+                <td align="center">{VRM}&nbsp;</td>
+                <td><a href="?mod=patient_select&cmd=view_detail&pid={PID}&regpid={REGPID}&{SID}"><img src="images/{VIMG}" alt="{VALT}" border="0" align="absmiddle" />{VPASIEN}</a></td>
+                <td>{VDOKTER_KONSUL}</td>
+                <td>{VPEN}</td>
+                <td>{VKELAS}</td>
+                <td align="center">
+                    <a href="?mod=popup_doctor&cmd=konsul_dokter_delete&regpid={REGPID}&kdid={VKDID}&{SID}" onClick="window.location.replace(this.href);return false;"><img src="images/icns/delete.gif" alt="Delete Konsul Dokter" border="0" width="16" height="16" align="absmiddle"></a>
+                </td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+
+            <!-- BEGIN DYNAMIC BLOCK: rowEmpty -->
+            <tr> 
+                <td colspan="8" align="center">&nbsp;{MSG}</td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: rowEmpty -->
+    	</tbody>
+    	<tfoot>
+        	<tr>
+            	<td colspan="8">{PREVNEXT}&nbsp;</td>
+            </tr>
+        </tfoot>
+    </table>
+</div>
+
+<!-- END: doctor_list_pasien_dokter_konsul.html -->

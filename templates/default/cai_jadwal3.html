@@ -1,0 +1,201 @@
+<!-- START: cai_jadwal3.html -->
+
+<script src="assets/scripts/jquery.maskedinput.js" type="text/javascript"></script>
+<script language="javascript">
+	jQuery(function($)
+    {
+        $("#waktu_pilih").mask("99:99");
+    });
+
+	function cek_angka(e){
+	    var ank=e.charCode? e.charCode : e.keyCode;    
+	    if (ank!=8){
+	        if ((ank<48||ank>57) && (ank!=9)){ 
+	            return false;
+	        }
+	    }
+	}
+
+	function btn_pilih(){
+		//jika jam menit dan estimasi kosong alert
+		// var jam = $('#jam').val();
+		// var menit = $('#menit').val();
+
+		var waktu_pilih = $('#waktu_pilih').val();
+		var arr_waktu = waktu_pilih.split(":");
+		var jam = arr_waktu[0];
+		var menit = arr_waktu[1];
+		var estimasi_waktu = $('#estimasi_waktu').val();
+
+		/*
+		if(jam==''){
+			alert('Jam harus di isi');
+			$('#jam').focus();
+			return false;
+		}
+
+		if(menit==''){
+			alert('Menit harus di isi');
+			$('#menit').focus();
+			return false;
+		}
+		*/
+
+		if (jam == '' || menit == '')
+		{
+			alert('Jam & Menit harus di isi');
+			$('#waktu_pilih').focus();
+			return false;
+		}
+
+		/*if(parseInt(jam)>15){
+			alert('Jam harus lebih kecil dari 15');
+			$('#jam').focus();
+			return false;
+		}*/
+
+		if(estimasi_waktu==''){
+			alert('Estimasi waktu harus di isi');
+			$('#estimasi_waktu').focus();
+			return false;
+		}
+		var orrid_pilih = $('#orrid_pilih').val();
+		var tgl1_pilih  = $('#tgl1_pilih').val();
+		var idnya  = $('#idnya').val();
+		//cek jadwal operasi jika bentrok gagal cuy
+		$.post('?mod=janji_operasi_nh&cmd=cek_jadwal',{orrid:orrid_pilih, tgl:tgl1_pilih, jam:jam, menit:menit, estimasi_waktu:estimasi_waktu, id:idnya },
+	        function(data) {
+	            /*if(data=='1'){
+					copasopen();//alert('Submit gagal! Jam operasi sudah ada yang membooking');
+				}else if(data=='0'){*/
+				if(data=='0'){
+					copasopen();
+				}else{
+					//alert('Submit gagal!');
+					alert('Sudah Ada Jadwal');
+				}
+	        }
+	    );
+	}
+
+	function copasopen(){
+		var orrid_pilih = $('#orrid_pilih').val();
+		var tgl1_pilih  = $('#tgl1_pilih').val();
+		var nmor  = $('#nmor').val();
+		// var jam   = $('#jam').val();
+		// var menit = $('#menit').val();
+
+		var waktu_pilih = $('#waktu_pilih').val();
+		var arr_waktu = waktu_pilih.split(":");
+		var jam = arr_waktu[0];
+		var menit = arr_waktu[1];
+
+		var estimasi_waktu = $('#estimasi_waktu').val();
+		window.opener.addjadwal(orrid_pilih,tgl1_pilih,jam,menit,estimasi_waktu,nmor);
+		window.close();
+	}
+</script>
+<div class="popwrap">
+
+	<form name="frm" id="frm" method="GET" action="" class="forms clear">
+		<input type="hidden" name="mod" id="mod" value="janji_operasi_nh" />
+		<input type="hidden" name="cmd" id="cmd" value="cari_jadwal" />
+		<input type="hidden" name="id" id="idnya" value="{VID}" />
+		<input type="hidden" name="osj_name" id="osj_name" value="{OSJ_NAME}" />
+		<input type="hidden" name="osjid" id="osjid" value="{osjid}" />
+
+		<header>
+	        <div class="search-toggle"></div>
+
+	        {{List Jadwal}} {OSJ_NAME}
+	    </header>
+
+	    <div class="form-bg padding-10">
+	    	<fieldset class="hlf">
+	            <div>
+	                <label>{{Ruangan}}</label>
+	                {CBRUANGAN}
+	            </div>
+	        </fieldset>
+
+	        <fieldset class="hlf">
+	            <div>
+	                <label>{{Tanggal}}</label>
+	                <input class="float" style="width: 33%; text-align: center;" type="text" name="tgl1" id="tgl1" value="{tgl1}" readonly="" />
+	                <span class="float append fas fa-calendar-alt" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+	            </div>
+	        </fieldset>
+	    </div>
+
+		<footer>
+	        <input class="btn btn-small btn-primary" type="submit" name="button" id="submit" value="{{Cari}}" />
+	        <input class="btn btn-small btn-default" type="button" name="kembali" id="kembali" value="{{Tutup}}" onclick="window.close();" />
+	    </footer>
+	</form>
+
+	<div style="display:{VDISLIS}">
+		<table width="100%" class="typ1 strp">
+			<thead>
+				<tr align="center">
+				<!--th>Ruang</th>
+				<th>Tanggal</th>
+				<th>Jam</th-->
+					<th style="width:54px">{{Jam Mulai}}</th>
+					<th style="width:54px">{{Jam Selesai}}</th>
+					<th style="width:54px">Estimasi<br />(Menit)</th>
+					<th>{{Nama Pasien}}</th>
+					<th>{{Dokter Operator}}</th>
+					<th>{{Tindakan}}</th>
+				</tr>
+			</thead>
+			<tbody>
+				<!-- BEGIN DYNAMIC BLOCK: row -->
+				<tr align="center">
+					<!--td align="center">{VRUANG}</td>
+					<td align="center">{VTGL}</td>
+					<td align="center">{VJAM}</td-->
+				    <td align="center">{VMULAI}</td>
+				    <td align="center">{VSELESAI}</td>
+				    <td align="center">{VESTIMASI}</td>
+					<td align="left">{VPASIEN}</td>
+				    <td align="left">{VDR_OPR}</td>
+				    <td align="left">{VTDK}</td>
+				</tr>
+				<!-- END DYNAMIC BLOCK: row -->
+			</tbody>
+		</table>
+
+		<div class="header">
+		    <div class="search-toggle"></div>
+		    {{Tambah Perjanjian}} {OSJ_NAME}
+		</div>
+
+		<table width="100%" class="typ1">
+			<tr>
+				<td width="70">Ruangan</td>
+				<td width="172">{CBRUANGAN_ADD}
+					<input type="hidden" name="orrid_pilih" id="orrid_pilih" value="{orrid_pilih}" />
+					<input type="hidden" name="nmor" id="nmor" value="{CBRUANGAN_ADD}" />
+				</td>
+				<td width="107">Tanggal</td>
+				<td width="97">
+					{tgl1_add}
+					<input type="hidden" name="tgl1_pilih" id="tgl1_pilih" value="{tgl1_pilih}" />
+				</td>
+				<td width="68">Jam</td>
+				<td width="213" align="center">
+					<input type="text" name="waktu_pilih" id="waktu_pilih" value="{waktu_pilih}" style="text-align: center; width: 75px;" />
+					<!--select name="jam"  id="jam" >{HOURS}</select>{MINUTES}-->
+				</td>
+				<td width="151">Estimasi Waktu</td>
+				<td width="386">
+					{ESTIMASI}
+					&nbsp;Menit&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+					<input class="btn btn-small btn-default" type="button" name="btnpilih" id="btnpilih" onClick="btn_pilih();" value="Submit" />
+				</td>
+			</tr>
+		</table>
+	</div>
+
+</div>
+<!-- END: cai_jadwal3.html -->

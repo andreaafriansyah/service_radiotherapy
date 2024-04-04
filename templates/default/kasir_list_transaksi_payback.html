@@ -1,0 +1,49 @@
+<!-- start kasir_list_transaksi_dp -->
+<script language="javascript">
+</script>
+<table width="100%"   >
+  <tr> 
+    <td align="center"> <font size="2"><u>{LST_TITLE}</u></font><br>
+      Petugas Kasir: {V_CASHER}<br>
+      {TGL1} - {TGL2} </td>
+  </tr>
+  <tr>
+    <td align="right"><input name="doRekap" type="submit" id="doRekap" value="Cetak Rekap"  onClick="javascript: popFullScreen('?mod=kasir_list_transaksi_print&cmd=list_transaksi_payback&dolist=yes&d={V_D}&m={V_M}&y={V_Y}&d2={V_D2}&m2={V_M2}&y2={V_Y2}&tipe={V_TIPE}&create_id={V_CREATE_ID}&printable=1&{SID}'); return false;"></td>
+  </tr>
+  <tr> 
+    <td align="center">{PREVNEXT}</td>
+  </tr>
+  <tr> 
+    <td width="95%" align="left"> <table width="100%"  align="left"   >
+        <tr align="center" valign="middle"> 
+          <td width="18%" bgcolor="677E88"><font color="#FFFFFF">Tanggal 
+            </font></td>
+          <td width="17%" bgcolor="#677E88"><font color="#FFFFFF">No. 
+            RekMedis </font></td>
+          <td width="38%" bgcolor="#677E88"><font color="#FFFFFF">Pasien 
+            </font></td>
+          <td width="27%" bgcolor="677E88"><font color="#FFFFFF">Jumlah</font></td>
+        </tr>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <tr valign="middle" style="BACKGROUND-COLOR:#F5F5F5" onmouseover="this.style.backgroundColor='#B8C0C0'" onmouseout="this.style.backgroundColor='#F5F5F5'"> 
+          <td align="center">&nbsp;<a>{VTGL}</a></td>
+          <td align="center">{VPID}</td>
+          <td align="left">{VPASIEN}</td>
+          <td align="right">{V_AMT}</td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+        <tr style="BACKGROUND-COLOR:#F5F5F5" onmouseover="this.style.backgroundColor='#B8C0C0'" onmouseout="this.style.backgroundColor='#F5F5F5'"> 
+          <td align="right" colspan="4">&nbsp;</td>
+        </tr>
+        <tr > 
+          <td colspan="3" align="right">SUBTOTAL halaman ini: </td>
+          <td align="right">{VSUBTOTAL}</td>
+        </tr>
+        <tr > 
+          <td colspan="3" align="right">TOTAL : </td>
+          <td align="right">{VTOTAL}</td>
+        </tr>
+      </table></td>
+  </tr>
+</table>
+<!-- end kasir_list_transaksi_dp -->

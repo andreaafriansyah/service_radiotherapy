@@ -1,0 +1,217 @@
+<!-- start kasir_list_mcu_pasien.html -->
+
+<style type="text/css">
+    .alert-warning {
+        border-color: #dfb56c;
+        color: #826430;
+        background-color: #efe1b3;
+    }
+
+    .alert {
+        margin-bottom: 20px;
+        margin-top: 0;
+        color: #675100;
+        border-width: 0;
+        border-left-width: 5px;
+        padding: 10px;
+        border-radius: 0;
+        -webkit-border-radius: 0;
+        -moz-border-radius: 0;
+    }
+    #legend1 {
+        display: none;
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        width: 100%;
+        z-index: 100000;
+    }
+</style>
+
+<script>
+function check_all(mycheck)
+{
+	$('input[class=chkpilih]').each(function (id) {
+		if(this.disabled==false)
+		 this.checked = mycheck;
+	});
+}
+function show_tooltip(tipe)
+{
+	$("#legend1").slideToggle();
+	if (tipe==1) {
+		document.getElementById('notif').innerHTML = 'Pilih <b>status tagihan : Semua atau Buka</b>, jika ingin <b>menyelesaikan</b> tagihan. <br> Pilih <b>status tagihan : tutup</b>, jika ingin <b>membatalkan</b> tagihan.';
+	}
+}
+function check_form(myact)
+{
+	var count_reg = 0;
+
+	$('input[class=chkpilih]').each(function (id) {
+		if(this.checked==true)
+			count_reg++;
+	});
+
+	if(count_reg == 0)
+	{
+		alert('Harap memilih Pasien');
+		return false;
+	}
+
+
+	if(myact == 'cancel_bill')
+	{
+		if (confirm('Apakah Anda yakin Membatalkan Tagihan ?')) 
+		{
+			otorisasi();
+		}
+
+		return false;
+	}
+	else
+	{
+		if (confirm('Aksi ini hanya akan menutup komponen Tagihan sesuai dengan paket MCU terdaftar. Untuk komponen lain diluar Paket atau ada pengurangan Diskon, silahkan lakukan penutupan Tagihan manual melalui halaman Pembayaran Kasir.\nLanjutkan ?')) 
+			return true;
+		else
+			return false;
+	}
+}
+
+function otorisasi()
+{
+	NewWindow("?mod=authentifikasi&mode=admin&autgid=1&description=cancelbillmcuperusahaan&{SID}", "ganti_status", 600, 500, "no");
+	return false;
+}
+
+function do_submit()
+{
+	document.frmproses.submit();
+}
+
+</script>
+
+<div class="general-container">
+
+<form name="frm" action="?cmd=list_pasien&mcfid={VMCFID}&ifirm_id={VIFIRMID}&{SID}" method="post" class="forms">
+    <header>{{List Pasien MCU Perusahaan}} {VPRSHN}</header>
+	<input name="mod" type="hidden" value="kasir_mcu_controller"/>
+	<input name="excel" type="hidden" value="no"/>
+    <div class="padding-10 form-bg">
+        <fieldset class="fth">
+            <div>
+                <label>{{Nama Pasien}}</label>
+                <input name="carinama" type="text" value="{VCARI}"/>
+            </div>
+        </fieldset>
+        <fieldset class="fth">
+            <div>
+                <label>{{No RM}}</label>
+                <input name="carirm" type="text" value="{VCARIRM}"/>
+            </div>
+        </fieldset>
+        <fieldset class="fth">
+            <div>
+                <label>{{No Reg}}</label>
+                <input name="carireg" type="text" value="{VCARIREG}"/>
+            </div>
+        </fieldset>
+        <fieldset class="fth">
+            <div>
+                <label>{{Status Tagihan}} <a style="font-size: 8pt;" class="fas fa-question-circle" onclick="show_tooltip(1);"></a> </label>
+                <span>
+                    <input name="caristatus" type="radio" value="all" {VCHKALL} /> {{Semua}} 
+                    <input name="caristatus" type="radio" value="buka" {VCHKBUKA} /> {{Buka}} 
+                    <input name="caristatus" type="radio" value="tutup" {VCHKTUTUP} /> {{Tutup}}
+                </span>
+            </div>
+        </fieldset>
+    </div>
+    <footer>
+    	<input class="btn btn-default" name="btnexcel" type="button" value="Simpan Ke Excel" onclick="frm.mod.value='kasir_mcu_popup_controller';frm.excel.value='yes';frm.submit();">
+        <input class="btn btn-primary" name="btnsubmit" type="button" value="{{CARI}}"  onclick="frm.mod.value='kasir_mcu_controller';frm.excel.value='no';frm.submit();" />
+    </footer>        
+</form>
+
+<form name="frmproses" id="frmproses" action="?mod=kasir_mcu_controller&cmd={CMDACTION}&{SID}" method="post" class="forms" onsubmit="return check_form('{CMDACTION}');">
+	<header>
+		<div class="search-toggle">{VPRSHN}</div>
+		{{List Pasien MCU Perusahaan}}
+	</header>
+	<footer>
+	  <div class="left">
+	  	<input class="btn btn-default" name="kembali" type="button" id="kembali" value="{{Kembali}}" onclick="window.location.replace('?mod=kasir_mcu_controller&cmd=list_perusahaan')" /> 
+	  </div>	  	
+		<input class="btn btn-primary" name="sCek" type="submit" id="sCek" value="{BTNPROSES}" />		
+	</footer>
+	<input type="hidden" name="mcfid" value="{VMCFID}" />
+	<input type="hidden" name="ifirm_id" value="{VIFIRMID}" />
+	<input type="hidden" name="keterangan_cancel" value="" />
+	<table width="100%" class="typ1 strp noborder noshadow">
+		<thead>
+            <tr align="center">
+				<th width="35" align="center">{{Pilih}} <br> <input name="pilih_all" type="checkbox" id="pilih_all" value="all" onclick="check_all(this.checked)" /></th>
+				<th width="35">{{No}}.</th>
+				<th> {{Identitas}} </th>
+				<th width="100">{{No. Reg.}}</th>
+				<th width="150">{{Tanggal Masuk}}</th>
+				<th>{{Paket MCU}}</th>
+				<th width="100">{{Tagihan}}</th>
+				<th width="150">{{Tanggal Tagihan}}</th>
+				<th width="100">{{Status Tagihan}}</th>
+				<th width="80"></th>
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr class="{ROWBG}"> 
+				<td align="center"><input name="pilih_reg[{VNO}]" type="checkbox" class="chkpilih" id="pilih_reg[{VNO}]" value="{VREGPID}" {CHKDISABLE} /></td>
+				<td align="center">{VNO}</td>
+				<td>
+					<img src="img/icons/{VICONGENDER}" alt="Laki - Laki" style="width:32px;height: 32px;"> 
+                    <b>{VNAMA}</b>
+                    <span>{VRM}</span>
+                </td>
+				<td align="center">{VNOREG}</td>
+				<td align="center">{VTGLREG}</td>
+				<td>{VPAKETMCU}</td>
+				<td align="right">{VTAGIHAN}</td>
+				<td align="center">{VTGLBILL} <br> {VUSER}</td>
+				<td align="center">{VSTATUSBILL}</td>
+				<td>
+					<input class="btn btn-small btn-primary" onclick="popFullScreen('cetak.php?mod=kasir_preview_bill_printable_new&regpid={VREGPID}&pid={VPID}&bpid={VBPID}&printable=yes&detail=yes&tipe=b&dijamin=true&{SID}');return false;" name="button" type="button" id="buttonsRed" value="Print Detail" style="{DISPBTNPRINTBILL}" >
+				</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+	</table>
+	<footer>
+	  <div class="left">
+	  	<input class="btn btn-default" name="kembali" type="button" id="kembali" value="{{Kembali}}" onclick="window.location.replace('?mod=kasir_mcu_controller&cmd=list_perusahaan')" /> 
+	  </div>	  	
+		<input class="btn btn-primary" name="sCek" type="submit" id="sCek" value="{BTNPROSES}" />		
+	</footer>
+</form>
+
+</div>
+
+<div id="legend1" style="display: none;">
+    <div class="legend-container">
+        <table width="100%" class="typ2">
+            <tbody>
+                <tr>
+                    <td>
+                        <div class="alert alert-warning" style="text-align: justify;">
+                          <strong><i class="fa fa-info-circle"></i> Penjelasan Fitur : </strong>
+                          <br>
+                          <br>
+                          <p id="notif"></p>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- end kasir_list_mcu_pasien.html -->

@@ -1,0 +1,117 @@
+<!-- start laporan_penjualan_barang_perobat.html -->
+<script type="text/javascript">
+function show_detail(noreg, no_resep)
+{
+    //window.open("?mod=print_penjualan_obat&cmd=detail_konsinyasi&noreg="+noreg,"","1800","1800","yes");
+    window.open("cetak.php?mod=print_penjualan_obat&cmd=detail_konsinyasi&noreg="+noreg+"&no_resep="+no_resep+"&{SID}", "", "width=1800,height=1800");
+}
+</script>
+
+<style type="text/css">	
+	table.bdr1 {border: 1px solid #000 !important;}
+	table.pad th { padding: 5px 8px;}
+	table.bdr1 th {border: 1px solid #000 !important;}
+	table.bdr1 td {border: 1px solid #000 !important;}
+	
+	@media print {
+		#previews {
+			margin-top: 15px;
+		}		
+	}
+</style>
+
+<!-- BEGIN DYNAMIC BLOCK: xls -->
+<div id="functions">
+	<ul>
+		<li><a href="#" onClick="window.print();" >Print</a></li>
+		<li><a href="#" onClick="window.close();" >Close</a></li>
+	</ul>
+</div>
+<!-- END DYNAMIC BLOCK: xls -->
+
+<div id="previews">
+<h2>
+    {TITLE} <br />
+    
+    <span>{Periode Tanggal} : {VTGL1} s.d. {VTGL2}</span><span>{kategori_barang}</span>
+</h2>
+
+<table width="100%" class="bdr1 pad" border="1">
+    <thead>
+    <tr>
+	<th rowspan="2">No</th>
+        <th rowspan="2" >{Tanggal}</th>
+        <th rowspan="2" {VIEWPASIENKONSI}>{DEPT}</th>
+        <th rowspan="2" {VIEWPASIENKONSI}>{RUANG}</th>
+        <th rowspan="2" {VIEWPASIENKONSI} >{USER}</th>
+        <th rowspan="2" {VIEWPASIENKONSI}>{{Kode Item}}</th>
+        <th rowspan="2" {VIEWPASIENKONSI}>{Nama Item}</th>
+        <th rowspan="2" {VIEWPASIENKONSI}>{Satuan}</th>
+        <th rowspan="2" {VIEWPASIENKONSI} >{JML}</th>
+        <th rowspan="2" {VIEWPASIENKONSI}>{Subtotal}</th>
+        <th colspan="4">{Pasien}</th>
+        <!--<th colspan="2">{Dokter}</th>-->
+        <th colspan="2">{Dokter}</th>
+        <th rowspan="2" {VIEWPABRIK}>Pabrik</th>
+    </tr>
+    <tr>
+		<th>{NOREG}</th>
+        <th>Penjamin</th>
+        <th>{No.RM}</th>
+        <th>{Nama}</th>
+        <th>{Nama}</th>
+        <th>{No.Resep}</th>
+    </tr>
+    </thead>
+    <tbody>
+    <!-- BEGIN DYNAMIC BLOCK: list -->
+    {SUBHEADER}
+    <tr style="background:{BG_PAKET};">
+	 <td align="center">{VNO}</td>
+        <td align="center">{VTGL}</td>
+        <td {VIEWPASIENKONSI2}>{VDEPARTEMENT}</td>
+        <td {VIEWPASIENKONSI2}>{VRUANG}</td>
+        <td {VIEWPASIENKONSI2}>{VUSER}</td>
+        <td {VIEWPASIENKONSI2}>{VKODE_ITEM}</td>
+        <td {VIEWPASIENKONSI2}>{VNAMA_ITEM}</td>
+        <td {VIEWPASIENKONSI2}>{VSATUAN}</td>
+        <td {VIEWPASIENKONSI2} align="right">{VJML}</td>
+        <td {VIEWPASIENKONSI2} align="right">{VSUBTOTAL}</td>
+        <td align="center">{VNOREG}</td>
+        <td align="center">{VPENJAMIN}</td>
+        <td align="center">{VNORM}</td>
+        <td>{VNAMA_PASIEN}</td>
+        <td>{VNAMA_DOK}</td>
+        <td align="center">{VNO_RESEP}</td>
+        <td {VIEWSUPPLIER}>{VSUPPLIER}</td>
+        <td {VIEWPABRIK}>{VPABRIK}</td>
+
+    </tr>
+    <!-- END DYNAMIC BLOCK: list -->
+    <tr {VIEWPASIENKONSI}>
+        <td colspan="8" align="right"><b>Total :</b></td>
+        <td align="right">{VTOTAL_ITEM}</td>
+        <td align="right">{VTOTAL}</td>
+        <td colspan="6">&nbsp;</td>
+    </tr>
+    </tbody>
+</table>
+<br>
+<table width="100%" class="cleared">
+  <tr>
+		<td width="40%"></td>
+		<td width="30%" align="center" style="vertical-align: bottom;">
+             {KOTA}, {TANGGAL_LENGKAP}
+             <br />
+             PENANGGUNG JAWAB
+             <br />
+             {JABATAN}
+             <br /><br /><br /><br /><br />
+            <u> {NAME} </u>
+            <br />
+            {NIP}
+        </td>
+    </tr>
+</table>
+</div>
+<!-- end laporan_penjualan_barang_perobat.html -->

@@ -1,0 +1,44 @@
+<!-- start patient_discharge_auth --> 
+<script language="javascript">
+function select_ubah()
+{
+  return true;
+}
+
+</script>
+
+<form action="?mod=rehab_medik1&cmd=act_finish&pid={PID}&regpid={REGPID}&jmid={JMID}" method="post" enctype="multipart/form-data" name="frmq" id="frmq">
+	<table width="100%"    bgcolor="#FFCC66">
+		<tr>
+			<td align="center" bgcolor="#FFFFCC"><font color="#FF0000">{ALERTMSG}</font></td>
+		</tr>
+	</table>
+	<p>{ERRMSG}</p>
+	<table width="100%"    >
+		<tr > 
+			<td colspan="2" align="center"  >{TITLE}</td>
+		</tr>
+		<tr>
+			<td >{ENTER}</td>
+			<td ><input type="password"  name="pass" ></td>
+		</tr>
+		<tr style="display:{DISP_REA}">
+		  <td >{REASON}(Rehab Medic)</td>
+		  <td >{VREASON} </td>
+	  </tr>
+		<tr style="display:{DISP_REA}"> 
+			<td colspan="2" >Note: Reason only for Poly Rehab Medic discharge </td>
+		</tr>
+
+		<tr > 
+			<td colspan="2" align="center">
+			  <br>
+			  <input type="hidden"  name="act_ref" value="{VACT_REF}"> 
+				<input type="hidden" name="special_id" value="{VSPECIAL_ID}">
+				<input type="submit"  name="dologin" value="{LOGIN}">&nbsp;&nbsp;
+				<input type="button"  name="doclose" value="{CLOSE}" onClick="window.close();return false;"><br>
+			  <br>			</td>
+		</tr>
+	</table>
+</form>
+<!-- end patient_discharge_auth -->

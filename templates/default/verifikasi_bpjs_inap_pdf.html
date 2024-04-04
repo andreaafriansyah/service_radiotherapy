@@ -1,0 +1,1206 @@
+<!-- start verifikasi_bpjs_pdf.html -->
+    
+<style type="text/css">
+    .center {
+        text-align: center;
+    }
+    h1 {
+        font-size: 20px !important;
+        font-weight: bold;
+        text-transform: uppercase;
+    }
+    h2 {
+        font-size: 15px;
+        font-weight: normal;
+    }
+    p {
+        margin: 10px 0px;
+        font-size: 14px;
+    }
+    table tr td {
+        font-size: 14px;
+        font-family: Arial Narrow;
+    }
+    #header {
+        margin-bottom: 20px;
+    }
+    #footer {
+        margin-right :150px !important;
+        float: right;
+    }
+    #ttd {
+        height: 100px;
+    }
+</style>
+<style type="text/css" media="print">
+    .print_function {
+        display: none;
+    }
+</style>
+<style type="text/css">
+    input[type="radio"] {
+        cursor: pointer;
+    }
+    input:disabled {
+        cursor: not-allowed;
+    }
+</style>
+<script type="text/javascript">
+  $(function(){
+
+    $('.action').click(function(e){
+        var action = $(this).attr('data-action');
+
+        if(action == 'cancel') {
+            window.close();
+        } else {
+            var did = $("#did").val();
+            if(did == '') {
+                alert("pilih unit terlebih dahulu");
+                e.preventDefault();
+            } else {
+                $('#rujuk').submit();
+            }
+        }
+    });
+  });
+
+  function makePDF(){
+
+    link  = 'makepdf.php?url='+encodeURIComponent(location.href+obj+"&billingx={BILLING}&antrianx={ANTRIAN}&sepx={SEP}&hasil_labx={LAB}&bacaan_radiologix={RAD}&{SID}")
+
+    link += '&name_pdf=verifikasi_bpjs_pdf{VREGPID}&userid={USERID}&is_pdf=t';
+    //alert(location.href+obj+"&billingx={BILLING}&antrianx={ANTRIAN}&sepx={SEP}&hasil_labx={LAB}&bacaan_radiologix={RAD}&{SID}"); return false;
+    //alert(location.href);
+    window.location.replace(link);
+  }
+</script>
+
+<style type="text/css">
+    table tr th { vertical-align: middle; }
+    h2 span { text-transform: uppercase; font-weight: bold; }
+    input[type=text]{
+        border: none; border-bottom: 1px dotted #000; width: 50px; text-align: center;
+    }
+    #no_surat {
+        /*float: right;*/
+        margin-top: 5px;
+        font-weight: bold;
+        text-decoration: underline;
+    }
+</style>
+<style type="text/css">
+    input[type="radio"] {
+        cursor: pointer;
+    }
+    input:disabled {
+        cursor: not-allowed;
+    }
+</style>
+
+</script>
+
+<style type="text/css">
+    table tr th { vertical-align: middle; }
+    h2 span { text-transform: uppercase; font-weight: bold; }
+    input[type=text]{
+        border: none; border-bottom: 1px dotted #000; width: 50px; text-align: center;
+    }
+</style>
+
+<script type="text/javascript" src="assets/tinymce/jscripts/tiny_mce/tiny_mce.js"></script>
+<script type="text/javascript">
+    tinyMCE.init({
+        // General options
+        mode : "textareas",
+        theme : "advanced",     
+        plugins : "table",
+        width : "110",
+        height: "185",
+        
+        // use <br> on enter
+        forced_root_block : false,
+        force_br_newlines : true,
+        force_p_newlines : false,
+
+        plugins : "pagebreak,style,layer,table,save,advhr,advimage,advlink,emotions,iespell,inlinepopups,insertdatetime,preview,media,searchreplace,print,contextmenu,paste,directionality,fullscreen,noneditable,visualchars,nonbreaking,xhtmlxtras,template,wordcount,advlist,autosave",
+
+        // Theme options
+        theme_advanced_buttons1 : "bold,italic,underline,strikethrough,|,justifyleft,justifycenter,justifyright,justifyfull,|,outdent,indent,blockquote,|,formatselect,fontselect,",
+        theme_advanced_buttons2 : "fontsizeselect,|,undo,redo,|,insertdate,inserttime,|,forecolor,backcolor,|,sub,sup,|,cleanup,code,|,preview,fullscreen,|,",
+        theme_advanced_buttons3 : "tablecontrols,|,hr,removeformat,visualaid",
+        //theme_advanced_buttons4 : "",
+        //theme_advanced_toolbar_location : "top",
+        //theme_advanced_toolbar_align : "left",
+        //theme_advanced_statusbar_location : "bottom",
+        //theme_advanced_resizing : true,
+
+        // Example content CSS (should be your site CSS)
+        content_css : "css/content.css",
+        
+        // Drop lists for link/image/media/template dialogs
+        template_external_list_url : "lists/template_list.js",
+        external_link_list_url : "lists/link_list.js",
+        external_image_list_url : "lists/image_list.js",
+        media_external_list_url : "lists/media_list.js",
+
+        // Style formats
+        style_formats : [
+            {title : 'Bold text', inline : 'b'},
+            {title : 'Red text', inline : 'span', styles : {color : '#ff0000'}},
+            {title : 'Red header', block : 'h1', styles : {color : '#ff0000'}},
+            {title : 'Table styles'},
+        ],
+
+        // Replace values for the template plugin
+        template_replace_values : {
+            username : "Some User",
+            staffid : "991234"
+        }
+    });
+</script>
+<!-- /TinyMCE -->
+<script src="images/adm.js"></script>
+<script language="JavaScript"> 
+
+</script> 
+<style type="text/css">
+    .print table th.hinfo {background:none;color:#333;text-align:left;border-bottom: 1.8px solid #000; padding-bottom:4px;}
+    .print table th.hinfo h1.titlenya{float:right;font-size:1em;;font-style:italic;padding:0;margin:40px 0 0; border:none;}
+    .print table th.hinfo img {margin-right:10px;height:64px; width:auto; float:left}
+    .print table th.hinfo div.hinfo h1 {border:none; margin:0; padding:0;font-size:1em;}
+    .print table th.hinfo div.hinfo span {display: block;font-size: 0.65em;font-style: italic;font-weight: normal;}
+    
+    .print table table.bordered {font-size: 0.85em;}
+    .print table table.bordered th {padding: 6px;text-transform:uppercase;border:1px solid #ccc;}
+    .print table table.bordered td {padding: 3px 8px;border-left:1px solid #ccc;}
+    .print table table.bordered td.label {padding: 3px 8px;border:1px solid #ccc;}
+    
+    /*.print table table.hinfo2 {font-size: em;}*/
+    .print table table.hinfo2 td {padding: 1px 4px;font-size: 1em}
+    .print table table.hinfo2 td.isi {text-indent:-6px;font-size: 1em}
+    .print table table.hinfo2 td.isi_left {text-indent:-6px; padding-right:12px;font-size: 1em}
+    .print table table.hinfo2 td.label {text-indent:-6px; padding-right:12px;font-size: 1em}
+
+    .print table.hinfo2 td {padding: 1px 4px;font-size: 1.3em}
+    .print table.hinfo2 td.isi {text-indent:-6px;font-size: 1.3em}
+    .print table.hinfo2 td.isi_left {text-indent:-6px; padding-right:12px;font-size: 1.3em}
+    .print table.hinfo2 td.label {text-indent:-6px; padding-right:12px;font-size: 1.3em}
+</style>
+<style type="text/css">
+    .print .kop { overflow: hidden; line-height: 1em;border-bottom: 1.6px solid #000;padding-bottom:6px;}
+    .print .kop .hif {font-family: Arial; padding: 0;}
+    .print .kop .lbr { float: right; font-family: Arial; font-size: .8em; margin: 5px 0; }
+    .print .kop img { max-width: 100px; float: left; margin-right: 10px;}
+    .print .kop span { display: block; }
+    .print .kop span.tit { font-size: .7em; letter-spacing: 1px; }
+    .print .kop span.hnm { font-family: Cambria;font-size: 1.3em; letter-spacing: 1.5px; margin-bottom: 2px;font-weight:bold;}
+    .print .kop span.addr { font-size: .6em; line-height: 1.3em; }
+    .print .kop .hif2 { float:right; border:1px solid #ccc;width:180px; padding:3px;margin-top: 20px;}
+    .print .kop .hif2 table.cleared td { padding:0; }
+    .print table table td { padding: 1.9px 8px; font-size: 1.3em;}
+    
+    .print table.cleared td { font-size: 1.3em; }
+    
+    .print table table td.label .no_foto{margin-right:20px;font-size:1em;float:right;display:inline;}
+</style>
+
+<style type="text/css" media="print">
+    body {
+        height:60%;
+    }
+    
+    .printfooter {
+        width:100%;
+        position: absolute;
+        bottom: 70px;
+    }
+</style>
+
+<style>
+ /*table { border: none!important; }
+ table tbody { border: none!important; padding:0px;}
+ table td { border: none!important; padding:0px;}
+ table th { border: none!important; padding:0px;}
+ table thead { border: none!important; padding:0px;}*/
+</style>
+<script language="JavaScript"> 
+function disableCtrlKeyCombination(e)
+{
+        //list all CTRL + key combinations you want to disable
+       var key;
+        var isCtrl;
+
+        if(window.event)
+        {
+                key = window.event.keyCode;     //IE
+                if(window.event.ctrlKey)
+        {
+                       // alert('Gunakan tombol print di pojok kiri atas!!');
+            //return false;//isCtrl = true;
+                }
+        }
+        else
+        {
+                key = e.which;     //firefox
+                if(e.ctrlKey)
+        {
+                        //alert('Gunakan tombol print di pojok kiri atas!!');
+            //return false;
+                }
+        }
+
+        return true;
+}
+
+</script> 
+
+<style media="print">
+  @page {
+    /*margin: 1.8in 0 .8in 0;
+    margin-top: 1in;*/
+    padding: 0;
+  margin:0;
+  }
+</style>
+
+
+<style>
+  .print_function { margin: 0; }
+  .print .billnum { border: 1px solid #000000; float: right; padding: 5px 10px; margin-top: 0; font-size: 12px; }
+
+  .print .kop { overflow: hidden; line-height: 1em; }
+  .print .kop .hif {font-family: Arial; padding: 0;}
+  .print .kop .lbr { float: right; font-family: Arial; font-size: .8em; margin: 5px 0; }
+  .print .kop img { max-width: 100px; float: left; margin-right: 10px;}
+  .print .kop span { display: block; }
+  .print .kop span.tit { font-size: .7em; letter-spacing: 1px; }
+  .print .kop span.hnm { font-family: Cambria;font-size: 1.3em; letter-spacing: 1.5px; margin-bottom: 2px;font-weight:bold;}
+  .print .kop span.addr { font-size: .6em; line-height: 1.5em; }
+
+  .print h1 { font-family: Arial; font-size: 1.2em; border-bottom: 3px double #000; margin-top: 0; padding: 5px 0; }
+  .print h1 span { font-size: .5em; }
+  .print h1 div { color: #000; font-size: .6em; font-weight: bold; border: 1px solid #000; padding: 0 0 0 5px; margin: 8px 0; background: #eee; }
+  .print h1 div span { font-size: 1em; font-weight: normal; border-left: 1px solid #000; display: inline-block; background: #fff; padding: 5px; margin-left: 5px; }
+
+  .print .pat { font-family: Arial, sans-serif; font-size: 1em; }
+  .print .pat span { display: block; font-size: .6em; padding-bottom: 10px; margin-bottom: 5px; border-bottom: 1px solid #ccc; text-transform: uppercase; }
+  .print .pat span.kls { font-size: .6em; border-bottom: none; padding: 5px 0; color: #666; }
+  .print .pat .mrn { font-size: .6em; float: right; text-align: right; text-transform: uppercase; }
+  .print .pat .mrn span { font-size: 1.8em; border-bottom: none; padding-top: 15px; }
+
+  .print table td h1 { font-size: 1.6em; margin: 2px 0 5px;}
+  .print table td h1 span{font-size: 0.44em;}
+  
+  .print .cleared td { padding: 0; }
+
+  .print #list table { font-family: 'Tahoma'; font-size: 10px; margin-top: 5px;  }
+  .print #list thead { border-top: 3px double #000!important; border-bottom: 3px double #000!important; }
+  .print #list tr { }
+  .print #list th { font-size: 10px; padding: 2px 0; background: #ffffff; color: #000000; text-align: left; }
+  .print #list td { padding: 0; text-transform: capitalize; background: #fff!important; }
+  .print #list td span { font-size: 1em; }
+
+</style>
+<style type="text/css">
+    .center {
+        text-align: center;
+    }
+    h1 {
+        font-size: 20px !important;
+        font-weight: bold;
+        text-transform: uppercase;
+    }
+    h2 {
+        font-size: 15px;
+        font-weight: normal;
+    }
+    p {
+        margin: 10px 0px;
+        font-size: 14px;
+    }
+    table tr td {
+        font-size: 14px;
+        font-family: Arial Narrow;
+    }
+    #header {
+        margin-bottom: 20px;
+    }
+</style>
+<style>
+  @font-face {
+    font-family: 'Montserrat'; src: url('../fonts/montserrat.ttf');
+  }
+  @font-face {
+  font-family: 'Open Sans'; src: url('../fonts/opensans.ttf');
+}
+
+    body { font-size: 1em; }
+    table { margin:  0; padding:  0; }
+    .wrapp { overflow: hidden;}
+    .print td { padding: 5px 0!important; font-size: 1.1em; }
+    .print td div.dot { border-bottom:1px dotted #000; height:20px; }
+    .slipfoot { font-size: .7em; font-family:  Arial; padding: 10px 0; text-align:center; }
+    .slipfoot span { display: block; }
+    .sign { padding-top: 80px; font-family:  Arial; font-size: .8em; text-align: center; }
+    .noantrian { font-size: 5em; font-family:  Arial; padding: 10px 0; text-align:center; }
+
+    h2 { font-family: 'Montserrat'; font-size: 16px; text-align: center; font-weight: normal; text-transform: capitalize;  }
+    h2 span { font-family: 'Open Sans'; font-weight: normal; display: block; font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 5px 0; border-bottom: 3px double #ddd; }
+    .slipwrap { overflow: hidden; }
+    .slipwrap .cuthalf { float: left; width: 50%; }
+    .slipwrap .cuthalf img { width: 150px; float: left; }
+    .slipwrap .cuthalf .half-wrap { padding: 20px; }
+    .slipwrap .cuthalf .half-wrap .infors { overflow: hidden; font-family: "Open Sans"; }
+    .slipwrap .cuthalf .half-wrap .infors span { display: block; font-size: 11px; line-height: 1.4em; }
+    .slipwrap .cuthalf .half-wrap .infors span.rstitle { font-size: 14px; font-weight: bold; }
+    .slipwrap .cuthalf .half-wrap .seps1 { clear: both; height: 20px; }
+    .sm td, .sm th, .sm tr { padding:  1px 1px!important; border: none;}
+</style>
+
+
+
+<div class="print_function" id="divButtons">
+    <input type="button" value="PDF" onclick="makePDF();" />
+    <input type="button" value="Print" onclick="window.print();">
+    <input type="button" value="Close" onclick="window.close();">
+</div>
+
+<div style="display: {VDISPANTRIAN};page-break-after: always;">
+    <div class="print" style="margin: 0 .5cm;">
+    <div class="slipwrap">
+        <div class="cuthalf">
+            <div class="half-wrap">
+                <img src="{VLOGO}" style="width: 2.5cm;">
+                <div class="infors">
+                    <span class="rstitle">{RS_NAME} <!-- -> pdf:{PDF} m --></span>
+                    <span>{RS_ADDRESS}</span>
+                    <span>{RSCITY}</span>
+                </div>
+                <div class="seps1"></div>
+                <h2>{VNM_PEMINJAM}<span>{VDOKTER} {VDOKTER_TITLE2}</span></h2>
+
+                <table width="100%">
+                    <tr>
+                        <td width="25%" style="font-weight: bold;">No. Reg.</td>
+                        <td>: {VNO_REG}</td>
+                    </tr>
+                    <tr>
+                        <td width="25%" style="font-weight: bold;">Tanggal</td>
+                        <td>: {VTERTANGGAL}&nbsp; &nbsp; &nbsp;  </td>
+                    </tr>    
+                    <tr>
+                        <td width="25%" style="font-weight: bold;">RM#</td>
+                        <td>: {VNO_MEDICAL_REC}</td>
+                    </tr>    
+                    <tr>
+                        <td width="25%" style="font-weight: bold;">Pasien</td>
+                        <td style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">: {VNM_PASIEN}</td>
+                    </tr> 
+                    <tr style="display: {DISPMCU}">
+                        <td width="25%" style="font-weight: bold;">Paket</td>
+                        <td style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">: {VPAKET}</td>
+                    </tr>   
+                    <tr>
+                        <td width="25%" style="font-weight: bold;">Penjamin</td>
+                        <td style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">: {VNO_perusahaan}</td>
+                    </tr>   
+                </table>
+                
+                <br>
+                
+                <table width="100%">
+                    <tr>
+                    <td align="center">No Antrian</td>
+                    </tr>
+                </table>
+
+                <div class="noantrian">
+                    {VINITIAL}{VNO_URUTT}
+                </div>
+
+                <div class="slipfoot">
+                    <span style="margin-bottom:6px;">Petugas : {VPETUGAS}</span>
+                    <span style="margin-bottom:6px;">TERIMA KASIH ATAS KEDATANGANNYA</span>
+                </div>
+
+            </div>            
+        </div>
+        <div class="cuthalf">
+            <div class="half-wrap">
+                <img src="{VLOGO}">
+                <div class="infors">
+                    <span class="rstitle">{RS_NAME}</span>
+                    <span>{RS_ADDRESS}</span>
+                    <span>{RSCITY}</span>
+                </div>
+                <div class="seps1"></div>
+                <h2>{VNM_PEMINJAM}<span>{VDOKTER} {VDOKTER_TITLE2}</span></h2>
+
+                <table width="100%">
+                    <tr>
+                        <td width="25%" style="font-weight: bold;">No. Reg.</td>
+                        <td>: {VNO_REG}</td>
+                    </tr>
+                    <tr>
+                        <td width="25%" style="font-weight: bold;">Tanggal</td>
+                        <td>: {VTERTANGGAL}&nbsp; &nbsp; &nbsp;  </td>
+                    </tr>    
+                    <tr>
+                        <td width="25%" style="font-weight: bold;">RM#</td>
+                        <td>: {VNO_MEDICAL_REC}</td>
+                    </tr>    
+                    <tr>
+                        <td width="25%" style="font-weight: bold;">Pasien</td>
+                        <td style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">: {VNM_PASIEN}</td>
+                    </tr> 
+                    <tr style="display: {DISPMCU}">
+                        <td width="25%" style="font-weight: bold;">Paket</td>
+                        <td style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">: {VPAKET}</td>
+                    </tr>   
+                    <tr>
+                        <td width="25%" style="font-weight: bold;">Penjamin</td>
+                        <td style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">: {VNO_perusahaan}</td>
+                    </tr>   
+                </table>
+                
+                <br>
+                
+                <table width="100%">
+                    <tr>
+                    <td align="center">No Antrian</td>
+                    </tr>
+                </table>
+
+                <div class="noantrian">
+                    {VINITIAL}{VNO_URUTT}
+                </div>
+
+                <div class="slipfoot">
+                    <span style="margin-bottom:6px;">Petugas : {VPETUGAS}</span>
+                    <span style="margin-bottom:6px;">TERIMA KASIH ATAS KEDATANGANNYA</span>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+
+<div style="display: {VDISPSEP};page-break-after:always; ">
+    <div class="print" style="border: none;font-size: 14pt;">
+<div style="width:auto; margin:auto; text-align:center;">
+<img src="images/logobpjs.jpg" style="height:35px; float:left; margin-right:150px;margin-left:20px">
+<h2 style="font-size:.8em; float:left; border:none">SURAT ELEGIBILITAS PESERTA<br>{VRS}
+</h2>
+<br>
+  <h1 style="border: none; font-size:.8em">
+    <div style="background-color: white;border: 1px solid white">
+    <span style="border: 1px solid white">No. RM BARU<br>{VNOPID}</span>
+    <span style="border: 1px solid white">No. RM LAMA<br>{VOLDRM}</span>
+    </div>
+
+</div>
+
+<table width="100%" border="1" style="font-size:.55em" class="cleared">
+  <tr >
+    <td>No SEP</td>
+    <td>: {VNOSEP}</td>
+    <td colspan="2">{KET_PRB}</td>
+  </tr>
+  <tr>
+    <td>Tgl. SEP</td>
+    <td>: {VTGLSEP}</td>
+    <td>Peserta</td>
+    <td>: {VPESERTA}</td>
+  </tr>
+  <tr>
+    <td>No. Kartu</td>
+    <td>: {VNOKARTU}</td>
+    <td>COB</td>
+    <td>:</td>
+  </tr>
+  <tr>
+    <td>Nama Peserta</td>
+    <td>: {NMPESERTA}</td>
+    <td>Jns Rawat</td>
+    <td>: {VJNSRAWAT}</td>
+  </tr>
+    <tr>
+    <td>No. Reg</td>
+    <td>: {VNOREG}</td>
+    <td>Kelas Tanggungan</td>
+    <td>: {VKRAWAT}</td>
+  </tr>
+  <tr>
+    <td>Tgl Lahir</td>
+    <td>: {VLAHIR} ({UMUR})</td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+  </tr>
+  <tr>
+    <td>Jns Kelamin</td>
+    <td>: {VKELAMIN}</td>
+    <td colspan="2" rowspan="4">
+
+<table width="95%" border="0" style=" border:none; margin:auto" class="cleared">
+  <tr width="15%" style=" border:none;border-bottom:solid 1px;">
+    <td width="15%" valign="top" style=" border:none;">Pasien/<br>
+      Keluarga Pasien
+  <br><br><br></td>
+    <!--<td width="21%" valign="top" style=" border:none;border-bottom:solid 1px;">Petugas<br>
+      BPJS Kesehatan
+  <br><br><br>
+     </td>
+           <td width="9%" valign="top" >&nbsp;
+  <br>
+  <br><br>
+          </td>
+    <td width="19%" valign="top" style=" border:none; border-bottom:solid 1px;">Petugas<br>
+      Pendaftaran
+  <br><br><br>
+      {VLOGIN}    </td>
+      
+      <td width="9%" valign="top" >&nbsp;
+  <br>
+  <br><br>
+          </td>
+     
+           <td width="16%" valign="top" style=" border:none; border-bottom:solid 1px;">DPJP
+  <br>
+  <br><br>
+          </td>-->
+      
+    </tr>
+</table>    </td>
+    </tr>
+  <tr>
+    <td>{VTUJUAN}</td>
+    <td>: {VPOLY}</td>
+    </tr>
+  <tr>
+    <td valign="top">Asal Faskes Tk. I</td>
+    <td valign="top">: {VASAL} </td>
+    </tr>
+  <tr valign="top">
+    <td  valign="top">Diagnosa Awal</td>
+    <td  valign="top">: {VDIAG}</td>
+    </tr>
+  <tr valign="top" style="{DISP_KATARAK}">
+        <td  valign="top">Katarak</td>
+        <td  valign="top">: {VKATARAK}</td>
+        </tr>
+</table>
+<br/>
+<div style="padding-top:5px">
+<span style="font-size:.6em; font-style:italic;">
+* Saya Menyetujui BPJS Kesehatan menggunakan informasi Medis Pasien jika diperlukan.<br>
+</span>
+</div>
+<div style="padding-top:5px">
+<span style="font-size:.6em; font-style:italic;">
+* SEP bukan sebagai bukti penjaminan peserta<br>
+</span>
+</div>
+<div style="padding-top:5px">
+<span style="font-size:.6em; font-style:italic;">
+* Peserta PBI sesuai dengan hak kelas tanggungan nya (<strong>tidak boleh naik kelas</strong>)
+</span>
+</div>
+<div style="padding-top:5px">
+    <span style="font-size:.6em; font:bolder">
+        <strong>Cetakan ke {COUNTER_PRINT} - {VNOW}</strong>
+    </span> 
+</div>    
+</div>
+    
+</div>
+
+
+<div style="display: {VDISPLAB};page-break-after:always;">
+<div class="print" style="border: ;font-size:21px;padding:0;">
+<!--style="margin-left:50px; margin-right:100px;"-->
+<!-- <table width="100%" class="cleared" style="margin:0;" >
+    <tr>
+        <td class="hinfo">
+         <img src="{VLOGO}" style="height:80px; width:auto; float:left">
+         <div style="float:left;" class="hinfo">
+            <h1 style="margin:0;padding:0;">{VCOMPANY}</h1>                
+            <span>{VADDRESS}</span>
+            <span>Phone/Fax : {VPHONE} / {VFAX}</span>                
+            <span>{VCITY} - {VPROV}</span> -->
+            <!--<span>NPWP : {VNPWP} </span> -->
+         <!-- </div>
+         <div style="float:left;width:60%; text-align:center;margin-top:59px;" class="hinfo">
+            <h1 style="font-size:1.3em; font-weight:bold; margin:0;padding:0;">Hasil Pemeriksaan Laboratorium</h1>
+         </div>
+        </td>
+    </tr>
+</table> -->
+
+<table style="width:100%;font-size: 11px">
+<thead>
+    <tr>
+        <th class="hinfo">
+            <!-- <img src="{VLOGO}" style=""> -->
+            <div style="float:left;" class="hinfo">
+                <h1 style="">{VCOMPANY}</h1>
+                <span>{VADDRESS}</span>
+                <span>Phone/Fax : {VPHONE} / {VFAX}</span>                
+                <span>{VCITY} - {VPROV}</span>
+            </div>
+            <h1 class="titlenya"style="">Hasil Laboratorium {VNO_LAB} </h1>
+        </th>
+    </tr>
+    <tr>
+        <th style="background:none; padding:4px 8px 0;">
+            <table style="width:100%;" class="hinfo2">
+                <tr>
+                    <td width="14%" class="label">{Nama}</td>
+                    <td width="39%" class="isi_left">: {VNAMA} ({VSEX})</td>
+                    <td width="14%"class="label">{NO_PID}</td>
+                    <td width="33%" class="isi">: {VNO_PID}</td>
+                </tr>
+                <tr>
+                    <td class="label">{NO_REGPID}</td>
+                    <td class="isi_left">: {VNO_REGPID}</td>
+                    <td class="label">Poli/Ruangan</td>
+                    <td class="isi">: {VPOLY}, {VWARD}</td>
+                </tr>
+                <tr>
+                    <td class="label">{{Tgl. Lahir}} / {Usia}</td>
+                    <td class="isi_left">: {VUSIA}</td>
+                    <td class="label">{Penjamin}</td>
+                    <td class="isi">: {VPENJAMIN}</td>
+                </tr>
+                <tr>
+                    <td class="label">Dokter Pengirim</td>
+                    <td class="isi_left">: {VDOKTER}</td>
+                    <td class="label">Tgl. Sampling</td>
+                    <td class="isi">: {VTGLPERIKSA}</td>
+                </tr>
+                <tr>
+                    <td class="label">{Alamat}</td>
+                    <td class="isi_left">: {VALAMAT}</td>
+                    <td class="label">Tgl. Cetak</td>
+                    <td class="isi_left">: {VTGLCETAK}</td>
+                    <!-- <td class="label">Tgl. Selesai</td>
+                    <td class="isi">: {VTGLSELESAI}</td> -->
+                </tr>
+            </table>
+        </th>
+    </tr>
+</thead>
+<tbody>
+    <!-- BEGIN DYNAMIC BLOCK: atas -->
+    <!-- This Content Supposed To Be Patient Info Table Below -->
+    <!-- END DYNAMIC BLOCK: atas -->
+    <tr style="border: ;">
+        <td style="display:none;border: ;">
+            <table width="100%"  style="border: ;">
+                <tbody style="border: ;">
+                    <tr style="border: ;"><td colspan="8" class="label" style="border: ;">Specimen type Number</td></tr>
+                    <tr style="border: ;"><td width="10%" class="label" style="border: ;">Blood</td>
+                        <td width="15%" style="border: ;">{VBLOODNO}</td>
+                        <td width="10%" class="label" style="border: ;">Urine</td><td width="15%" style="border: ;">{VURINENO}</td>
+                        <td width="10%" class="label" style="border: ;">Stool</td><td width="15%" style="border: ;">{VSTOOLNO}</td>
+                        <td width="12%" class="label" style="border: ;">Body Fluid</td><td width="13%" style="border: ;">{VBODYFLUIDNO}</td>
+                    </tr>
+                </tbody>
+            </table>
+        </td>
+    </tr>
+    <tr style="border: ;">
+        <td style="border: ;">
+            <table width="100%" class="bordered" style="border: ;">
+                <thead style="border: ;">
+                    <tr align="center" style="border: ;">
+                        <th width="15%" style="border: ;">{PEMERIKSAAN}</th>
+                        <th width="5%" style="display:none;border: ;">{FLAG}</th>
+                        <th width="15%" style="border: ;">{HASIL}</th>
+                        <th width="5%" style="border: ;">{NILAI_RUJUKAN}</th>
+                        <th width="5%" style="border: ;">METODE PEMERIKSAAN</th>
+                        <th width="5%" style="border: ;">{SATUAN}</th>
+                        <th width="5%" style="display:none;border: ;">{METODE_PEMERIKSAAN}</th>
+                    </tr>
+                </thead>
+                <tbody style="border:1px solid #ccc;">
+                    <!-- BEGIN DYNAMIC BLOCK: row_detail -->
+                    {VGROUP}
+                    <tr style="border: ;">
+                        <td style="white-space: normal;border: ;">&nbsp;&nbsp;{VNAMA_PARAM}</td>
+                        <td align="center" style="white-space: normal;display:none;border: ;">{VFLAG}</td>
+                        <td align="center" style="border: ;">&nbsp;{VRESULT}</td>
+                        <td align="center" style="white-space: normal;border: ;">&nbsp;{VNORMAL}&nbsp;</td>
+                        <td align="center" style="white-space: normal;border: ;">&nbsp;{VPEMERIKSAAN}&nbsp;</td>
+                        <td align="center" style="white-space: normal;border: ;">&nbsp;{VSATUAN}&nbsp;</td>
+                        <td style="white-space: normal;display:none;border: ;">{VMETODE_PEMERIKSAAN}</td>
+                    </tr>
+                    {VSUB_PARAM}
+                    <!-- END DYNAMIC BLOCK: row_detail -->          
+                    <!-- BEGIN DYNAMIC BLOCK: bawah -->
+                    <!-- On Old One This Supposed To Be A Row --->
+                    <!-- END DYNAMIC BLOCK: bawah -->
+               </tbody>
+          </table>
+      </td>
+    </tr>
+</tbody>
+</table>
+<table width="100%" class="cleared" style="margin:0; font-size:.55em;">
+    <tbody style="border: ;">
+        <tr style="border: ;">
+            <td style="vertical-align: top;padding-bottom:20px;" colspan="2">
+                <!--div class="pnote normal" style="padding:0 10px;width:70%;"-->
+                <div class="normal" style="padding:0 10px;width:70%;">
+                    <span><strong>{CATATAN} :</strong></span>
+                    <span>{VNOTE2}</span>
+                    <!--<span><strong>Verify, by :</strong> {VVERIFY}</span>
+                    <span><strong>Verify, at :</strong> {VVERIFYDATE}</span>
+                    <span><strong>{Printed} {by} :</strong> {VPRINTED}</span>-->
+                </div>
+            </td>
+        </tr>
+        <tr>
+            <td width="50%" align="center" style="border: ;">
+              <div>Dr. Penanggung Jawab</div>
+                    <br>{TTD1}<br>
+                <strong><u>{VDOK_TESTER}</u></strong>
+            </td>
+            <td width="50%" align="center" style="border: ;">
+              <div style="height: 100px;">Petugas Laboratorium</div>
+                <strong><u>{VANALIS}</u></strong>
+            </td>
+        </tr>
+    </tbody>
+</table>        
+</div>    
+
+
+</div>
+
+
+
+
+
+
+<!-- print page wrapper start -->
+<div style="display: {VDISPRAD};page-break-after:always;">
+    
+<div class="print">
+<table style="width:100%;">
+<thead>
+    <tr>
+        <td width="70px"><img src="{VLOGO}" style="width: 60;" /></td>
+        <td style="float:left;font-size:1em;">
+                    <div style="float:left;font-size:1em;" class="hinfo">
+                        <b>{VCOMPANY}</b><br>
+                        {VADDRESS}<br>
+                        Phone/Fax : {VPHONE} / {VFAX}                <br>
+                        {VCITY} - {VPROV}
+                    </div>
+                    
+                </td>
+    </tr>
+</thead>
+</table>
+    <h3 style="margin-bottom : 0;">
+        <div style="font-size: .6em !important">
+            Medical Record Number
+            <span>{VNORM}</span>
+        </div>
+        Hasil Radiologi
+        <span style="font-size: .6em !important">X Ray Examination - {TGL}, {JAM}</span>
+    </h3>
+
+    <!-- print content start -->
+    <table width="100%">
+        <tr>
+            <td colspan="2" style="padding-bottom:0;">
+                <table width="100%" style="border: 1px solid #ccc;font-size: 10 !important">
+                    <tbody>
+                        <tr>
+                            <td width="10%"  class="label">{Nama}</td>
+                            <!-- <td class="name" colspan="4">&nbsp;{NAMA_PASIEN}</td> -->
+                            <td width="20%">: {NAMA_PASIEN}</td>
+                            <td width="15%" class="label">{No.Order}</td>
+                            <td width="30%">: {V_ROMID}</td>
+                        </tr>
+                        <tr>
+                            <td class="label">{Usia}</td>
+                            <td >: {UMUR}</td>
+                            <td class="label">{Tgl. Pemeriksaan}</td>
+                            <td>: {VTGL_PERIKSA}</td>
+                        </tr>
+                        <tr>
+                            <td class="label">{No Photo}</td>
+                            <td>: {Photo}</td>
+                            <td class="label">{Poly / Ward}</td>
+                            <td>: {VPOLY} {VWARD}</td>
+                        </tr>
+                        <tr>
+                            <td class="label">{Penjamin}</td>
+                            <td>: {VPENJAMIN}</td>
+                            <td class="label">{Dokter_Perujuk}</td>
+                            <td>: {DOKTER_PEMINTA}</td>
+                        </tr>
+                        <tr>
+                            <td class="label">Jenis Kelamin</td>
+                            <td>: {SEX}</td>
+                            <td class="label">Alamat</td>
+                            <td>: {VALAMAT}</td>
+                        </tr>
+                    </tbody>
+                </table>          
+            </td>
+        </tr>
+        <tr >
+            <td colspan="2" >
+                <table width="100%" >
+                    <!-- BEGIN DYNAMIC BLOCK: row1 -->
+                    <tr>
+                      <td class="label" colspan="2">{VNO} {VTEST} <span class="no_foto">No. Foto : <b>{VNO_FOTO}</b></span></td>
+                    </tr>
+                    <tr>
+                      <td > <div style="margin-left:30;">{VDIAGNOSE}</div></td>
+                      <td width="5%">
+                        <div id="gambar[]" style="display: {DISIMAGES};">
+                        </div>
+                      </td>
+                    </tr>
+                    <!-- END DYNAMIC BLOCK: row1 -->
+                </table>            
+            </td>
+        </tr>
+    </table>
+    <div class="printfooter" >
+    <table width="100%" class="cleared">
+        <tr>
+            <td width="60%" style="vertical-align:bottom;font-size:1em;">{printed_3}</td>
+          <td align="center" style="vertical-align:bottom;font-size:1em;">
+            Dokter Ahli Radiologi<br>
+            ({DOCTOR_RAD})
+          </td>
+        </tr>
+    </table>
+    </div>
+<!-- print content end -->
+
+</div>
+<!-- print page wrapper end -->
+
+</div>
+
+
+<body onKeyPress="return disableCtrlKeyCombination(event);" leftmargin="0" topmargin=0" rightmargin="0" bottommargin="0" marginwidth="0" marginheight=0">
+
+
+
+ <div class="setfloat" id="dsetting" style="display: none;">
+  <form id="frm" name="frm" action="?mod=kasir_preview_bill_printable_new&all={PRINT_ALL}&regpid={REGPID}&pid={PID}&bpid={BPID}&printable=notyet&tipe={TIPE}&dijamin={DIJAMIN}&reload=1&{SID}" method="post"> 
+      <input name="print" id="print" type="hidden" value="" />
+      <input name="dijamin" id="dijamin" type="hidden" value="{DIJAMIN}" />
+   </form>
+</div>  
+
+   
+<div class="print" style="padding: 0 10px;display: {VDISPBILL};page-break-after:always;">
+
+  <div class="kop">
+      <img src="{VLOGO}" style="height: 45px;" />
+      <div class="hif" style="display: ;">
+        <span class="hnm">{RS_NAME} </span>
+        <span class="addr">{RS_ADDRESS}</span>
+        <span class="addr">Phone. {RS_PHONE} | Fax. {RS_FAX} | {RSCITY}</span>
+      </div>
+  </div>  
+
+  <table width="100%">
+    <thead>
+      <tr>
+        <td style="padding: 0;">
+          
+          <div class="billnum" id="div_print" style="display:{VDISPASLICOPY};">
+      <span id="txtprint">{VPRINT}</span>
+          </div>
+  
+          <h1>
+              <!--div style="font-size: 14px;">
+                {NO_TAGIHAN}NO
+                <span style="font-size: 14px; padding-left: 5px;">{VBILL_NO}</span>
+              </div-->
+              {VTITLE} <!--{VLAMPIRAN}--> <div style="display:{VDISPASLICOPY}; border:0 solid #000;"><input name="vprint" id="vprint" type="hidden" align="right" value="{VPRINT}" style="border:none;font-size: 1em" size="4" readonly="" />
+                    <input name="vprint_ori" id="vprint_ori" type="hidden" value="{VPRINT}" /> <!-- {VPRINT}--></div>
+              <span>{TIME} : <strong>{VNOW}</strong><span style="float: right; font-size: 12px; font-style: normal; font-weight: bold; color: #000;">NO : {VBILL_NO}</span></span><br><span style="float: right; font-size: 12px; font-style: normal; font-weight: bold; color: #000;margin-top: -10px;">NO URUT : {VNO_URUT}</span>
+          </h1>
+<hr style="height:2px;color:black;">
+  <table width="100%" class="cleared" style="margin: 0px; margin-bottom: 10px;font-size: 10 !important">
+    <tr>
+      <td width="20%">{NO. REG} / {NO. MR}</td>
+      <td width="35%">: {VNOREG} / {VNOPID}</td>
+      <td width="20%">{KELAS}</td>
+      <td width="35%" id="nama_kelas">: {VKELAS}</td>
+    </tr>
+    <tr>
+      <td>{MASUK}</td>
+      <td>: {VREGDATE}</td>
+      <td>{KELUAR}</td>
+      <td>: {VDISCDATE}</td>
+    </tr>
+    <tr>
+      <td>{NAMA}</td>
+      <td>: {VNAMA}</td>
+      <td>{Instansi}</td>
+      <td>: {VPENJAMIN}</td>
+      <!-- <td>{Penjamin Bayar}</td>
+      <td>: {VPENJAMIN_BAYAR}</td> -->
+    </tr>
+    <tr>
+      <td>{Dokter Utama}</td>
+      <td>: {VDOKUTA}</td>
+      <td {DISPRUANGAN}>{Ruangan}</td>
+      <td {DISPRUANGAN}>: {VRUANGAN}</td>
+    </tr>
+    <!-- <tr>
+      <td>{Tgl. Lahir}</td>
+      <td>: {VBIRTHDAY}</td>
+      <td>{Ruang Perawatan}</td>
+      <td>: {VKAMAR2}</td>
+    </tr> -->
+    <!--tr>
+      <td>No. Antrian</td>
+      <td>: {VNOANTRI}</td>
+    </tr-->
+  </table>
+
+        </td>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td style="padding: 0;">
+          <!-- Bill Start -->
+
+          <!-- BEGIN DYNAMIC BLOCK: row_setting -->
+          <!-- END DYNAMIC BLOCK: row_setting -->
+
+
+<table width="100%" id="list" style="margin-top: 0px;font-size: 10!important">
+        <thead>
+            <tr>
+                <th colspan="6"><hr style="height:2px;color:black;"></th>
+            </tr>
+    <tr>
+        <th colspan="4">{KET_HEAD}</th>
+       <th width="10%" style="text-align: center;">{JML_HEAD}</th>
+        <!--th width="15%" align="center">{SATUAN} </th>
+       <th width="15%" align="right">DISCOUNT(RP)</th-->
+       <th width="15%" style="text-align: right;">SUBTOTAL</th>
+    </tr>
+    <tr>
+                <th colspan="6"><hr style="height:2px;color:black;"></th>
+            </tr>
+        </thead>
+        <tbody>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    {VSUB_TOTAL}
+    {VHDR_NAME}
+    <tr style="{DISP_REKAP}">
+      <td colspan="4">
+          <span style="float: left; margin-right:15px">{VTGL_HEAD}</span>
+          <span style="display: block;">{VKET_HEAD}</span>
+      </td>
+     <td align="center">{VJML_HEAD}</td>
+      <!--td align="right">{VSATUAN}</td>
+     <td align="right">{VNILAI_DIS}</td-->
+     <td align="right">{VNILAI_HEAD}</td>
+    
+    </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+    {vtot_per_bphid}
+    
+    <!-- BEGIN DYNAMIC BLOCK: row_total_tagihan -->
+    <!-- <tr style="display:none;">
+      <td colspan="4">
+        SUB TOTAL {TAGIHAN}     </td>
+      <td align="right">
+        {TOTBAYAR}      </td>
+    </tr> -->
+    <tr>
+                <th colspan="6"><hr style="height:2px;color:black;"></th>
+            </tr>
+    <!-- END DYNAMIC BLOCK: row_total_tagihan -->
+    <tr style="border-top: 3px double #000;">
+        <td colspan="7" style="padding:1px;"></td>
+    </tr>
+    <!--tr style="border-top: 3px double #000;">
+        <td colspan="6" align="right" class="label">
+            {TOTAL_SEB_DISKON}      </td>
+        <td align="right" class="label">&nbsp;</td>
+      <td align="right" class="label">
+            {VTOTAL_SEB_DISKON}   </td>
+    </tr>
+    <tr style="">
+      <td colspan="6" align="right" class="label">
+        {TOTAL_DISKON}      </td>
+      <td align="right" class="label">&nbsp;</td>
+      <td align="right" class="label">
+        {VTOTAL_DISKON}     </td>
+    </tr-->
+    <tr style="display:{DISP1}" >
+      <td colspan="5" align="right" class="label">
+        {TOTAL_TAGIHAN}     </td>
+      <td align="right" class="label">
+        {VTOTALLTAGIHAN}      </td>
+    </tr>
+    <!-- <tr style="display:{DISP4}" >
+      <td colspan="5" align="right" class="label">
+        {TOTAL_TAGIHAN_FIRM}     </td>
+      <td align="right" class="label">
+        {VTOTALLTAGIHANFIRM}      </td>
+    </tr>
+    <tr style="display:{DISP4}" >
+      <td colspan="5" align="right" class="label">
+        {TOTAL_TAGIHAN_PAS}     </td>
+      <td align="right" class="label">
+        {VTOTALLTAGIHANPAS}      </td>
+    </tr> -->
+    <tr style="display:{DISP1}">
+      <td colspan="6">
+        {VTOTALLTAGIHANTEXT}</td>
+    </tr>
+    <!-- <tr style="display:{DISP2}">
+      <td colspan="3" align="left">
+        {PEMBAYARAN} :      
+      </td>
+      <td colspan="3" align="right">&nbsp;</td>
+    </tr> -->
+    <!-- BEGIN DYNAMIC BLOCK: row_bayar -->
+    <!-- <tr style="display:{DISP2}">
+      <td class="label">{VTGL_BAYAR}</td>
+      <td colspan="4" align="right">{VCARA_BAYAR}</td>
+      <td align="right">{VNILAI_BAYAR}</td>
+    </tr> -->
+    <!-- END DYNAMIC BLOCK: row_bayar -->
+    <!-- <tr style="display:{DISP2}">
+      <td colspan="5" align="right">
+        {TOTAL_BAYAR}     </td>
+      <td align="right">
+        {VTOTALBAYAR}     </td>
+    </tr>
+    <tr style="display:{DISP3}">
+      <td colspan="5" align="right">
+        {DIJAMINOLEHASURANSI}     </td>
+      <td align="right">
+        {VTOTALASURANSI}      </td>
+    </tr>
+   
+    <tr style="display:{DISP2}">
+      <td colspan="5" align="right">
+        {SISA_BAYAR}      </td>
+      <td align="right">
+        {VSISABAYAR}      </td>
+    </tr>
+    <tr style="display:{DISP2}">
+      <td colspan="5" align="right">
+        {KEMBALIAN}     </td>
+      <td align="right">
+        {VKEMBALIAN}      </td>
+    </tr> -->
+     
+    <!--tr style="display:{DISUM}">
+      <td colspan="6" align="right">
+        {UANGMUKA}     </td>
+      <td align="right">&nbsp;</td>
+      <td align="right">
+        {VUANGMUKA}      </td>
+    </tr-->
+    <!-- <tr style="display:{DISP2}">
+      <td colspan="6" class="label">
+        {VTOTALBAYARTEXT}       </td>
+    </tr>
+
+    <tr style="display:{DISP2}">
+      <td  align="left"><br>
+        <div style="width:200px;height:15px;border:1px solid black;padding:2px;">
+          <i>Summary Disc. Doctor</i> : Rp. {VDISCDOC}
+        </div>
+             </td>
+      <td align="right">
+             </td>
+    </tr>
+
+    <tr style="display:{DISP2}">
+      <td colspan="6">
+  {KET_ADM_KARTU}
+      </td>
+    </tr> -->
+    <!--tr style="border-top: 3px double #000;">
+      <td colspan="8">{BY} : <strong>{VBY}</strong></td>
+    </tr-->
+  <!--tr>
+      <td colspan="8">
+          <table width="100%">
+                <tr>
+                    <td align="left">
+                        <{VKOTA_RS}, {VNOW2} <span style="display: block; height: 40px;"></span>
+                                <span style="white-space:   nowrap!important">
+                      <div style="margin-left:40px;">({VBY})</div></span><div style="margin-left:35px;">PETUGAS</div>
+                            
+                     
+                    </td>
+                    <td>
+                      {VKOTA_RS}, {VNOW2} <span style="display: block; height: 40px;"></span>
+                                <span style="white-space:   nowrap!important">
+            <div style="margin-left:40px;">({VNAMA})</div></span>
+                                <div style="margin-left:35px;">PENERIMA</div>
+                            
+                    </td>
+                </tr>
+            </table>
+        </td>
+    </tr-->
+    <tr><td colspan="6"></td></tr>
+    <tr><td colspan="6"></td></tr>
+    <tr><td colspan="6"></td></tr>
+    <tr><td colspan="6"></td></tr>
+    <tr>
+      <td colspan="4"></td>
+      <td colspan="2" align="center">{VCITY}, {VNOW1}</td>
+    </tr>
+    <tr>
+      <td colspan="4" height="45px"></td>
+      <td colspan="2" align="center">{Petugas}</td>
+    </tr>
+    <tr><td colspan="6"></td></tr>
+    <tr><td colspan="6"></td></tr>
+    <tr><td colspan="6"></td></tr>
+    <tr><td colspan="6"></td></tr>
+    <tr><td colspan="6"></td></tr>
+    <tr><td colspan="6"></td></tr>
+    <tr><td colspan="6"></td></tr>
+    <tr><td colspan="6"></td></tr>
+    <tr><td colspan="6"></td></tr>
+    <tr>
+      <td colspan="4"></td>
+      <td colspan="2" align="center">{VPETUGAS}</td>
+    </tr>
+
+        </tbody>
+        
+  </table>
+
+      </div>
+
+      <!-- Bill End -->
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <br />
+
+
+</body>
+
+<!-- end verifikasi_bpjs_pdf.html

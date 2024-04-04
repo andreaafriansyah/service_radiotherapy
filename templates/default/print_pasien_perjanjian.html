@@ -1,0 +1,116 @@
+<!-- start print_pasien_perjanjian.html -->
+
+<div class="print">
+
+ <table width="100%"   cellspacing="0">
+  <tr> 
+    <th colspan="{cols1}" align="center">{Daftar Pasien Perjanjian}</th>
+  </tr>
+  <tr> 
+    <td class="label">{Departemen}</td>
+    <td colspan="{cols2}">: {VDEPT}</td>
+  </tr>
+  <tr> 
+    <td class="label">{Dokter}</td>
+    <td colspan="{cols2}">: {VDOC}</td>
+  </tr>
+  <tr>
+    <td width="11%" class="label">{Tanggal}</td>
+    <td colspan="{cols2}">: {VTGL}</td>
+  </tr>
+  <tr style="display: {SHOW1};"> 
+    <td width="11%" class="label">{Jam}</td>
+    <!--td width="89%" colspan="{cols2}">: {VJAM1} S/D {VJAM2}</td-->
+    <td width="89%" colspan="{cols2}">: {VJAMNEW}</td>
+  </tr>
+
+    <!--table width="100%" style="display: {SHOW2};">
+	<thead-->
+	<tr style="display: {SHOW2};"> 
+		<td align="left" class="label">
+			{HARI}
+		</td>
+		<td align="center">
+			{SENIN}
+		</td>
+		<td align="center">
+			{SELASA}
+		</td>
+		<td align="center">
+			{RABU}
+		</td>
+		<td align="center">
+			{KAMIS}
+		</td>
+		<td align="center">
+			{JUMAT}
+		</td>
+		<td align="center">
+			{SABTU}
+		</td>
+		<td align="center">
+			{MINGGU}
+		</td>
+	</tr>
+	<!--/thead>
+    <tbody-->
+	<!-- BEGIN DYNAMIC BLOCK: row2 -->
+	<tr valign="middle" style="display: {SHOW2};">
+		<td align="left" class="label">
+			{WAKTU}
+		</td>
+		<td width="11%" align="center">
+			{VSENIN}
+		</td>
+		<td width="11%" align="center">
+			{VSELASA}
+		</td>
+		<td width="11%" align="center">
+			{VRABU}
+		</td>
+		<td width="11%" align="center">
+			{VKAMIS}
+		</td>
+		<td width="11%" align="center">
+			{VJUMAT}
+		</td>
+		<td width="11%" align="center">
+			{VSABTU}
+		</td>
+		<td width="11%" align="center">
+			{VMINGGU}
+		</td>
+	</tr>
+	<!-- END DYNAMIC BLOCK: row2 -->
+    <!--/tbody-->
+	</table>
+<br />
+<table width="100%"   bgcolor="#000000">
+  <tr align="center" > 
+    <th width="7%">{No.Urut}</th>
+    <th width="7%">{No. RM}</th>
+    <th width="10%">{Jam Masuk}</th>
+    <th width="23%" >{Nama}</th>
+    <th width="23%">{Alamat}</th>
+    <th width="15%">{Telepon}</th>
+    <th width="15%">{Dokter}</th>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr align="center" > 
+    <td align="center">{VNOURUT}</td>
+    <td align="center">{VNORM}</td>
+    <td align="center" nowrap>{VJAM_JANJI}</td>
+    <td align="left">{VNAMA}</td>
+    <td align="left">{VALAMAT}</td>
+    <td align="center">{VDOC}</td>
+    <td align="left">{VDOKTER}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  {KOSONG} 
+</table>
+<script language="JavaScript">
+	window.print();
+</script>
+</div>
+
+<!-- end print_pasien_perjanjian.html -->

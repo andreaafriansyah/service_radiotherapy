@@ -1,0 +1,260 @@
+<!--tart form_operation_notes-->
+<script type="text/javascript">
+function printPage(){
+    var vnamapasien = $('#vnamapasien').val();
+    var vrm = $('#vrm').val();
+    var vreg = $('#vreg').val();
+    var tgl_lhr = $('#tgl_lhr').val();
+    var vnott = $('#vnott').val();
+    var vkelas = $('#vkelas').val();
+    var tgl_msk = $('#tgl_msk').val();
+    var vdokter_bedah = $('#vdokter_bedah').val();
+    var vasisten = $('#vasisten').val();
+    var vdokter_anastesi = $('#vdokter_anastesi').val();
+    var vperawat_instrument = $('#vperawat_instrument').val();
+    var tgl_operasi_start = $('#tgl_operasi_start').val();
+    var vtime_start = $('#vtime_start').val();
+    var vtime_end = $('#vtime_end').val();
+    var vdiagnosa_preoperasi = $('#vdiagnosa_preoperasi').val();
+    var vtindakan = $('#vtindakan').val();
+    var vjns_bhn = $('#vjns_bhn').val();
+    var vdiagnosa_postoperasi = $('#vdiagnosa_postoperasi').val();
+    
+    if(vnamapasien==''){vnamapasien='';}
+    if(vrm==''){vrm='';}
+    if(vreg==''){vreg='';}
+    if(tgl_lhr==''){tgl_lhr='';}
+    if(vnott==''){vnott='';}
+    if(vkelas==''){vkelas='';}
+    if(tgl_msk==''){tgl_msk='';}
+    if(vdokter_bedah==''){vdokter_bedah='';}
+    if(vasisten==''){vasisten='';}
+    if(vdokter_anastesi==''){vdokter_anastesi='';}
+    if(vperawat_instrument==''){vperawat_instrument='';}
+    if(tgl_operasi_start==''){tgl_operasi_start='';}
+    if(vtime_start==''){vtime_start='';}
+    if(vtime_end==''){vtime_end='';}
+    if(vdiagnosa_preoperasi==''){vdiagnosa_preoperasi='';}
+    if(vtindakan==''){vtindakan='';}
+    if(vjns_bhn==''){vjns_bhn='';}
+    if(vdiagnosa_postoperasi==''){vdiagnosa_postoperasi='';}
+    
+    document.getElementById('divButtons').style.display = 'none';
+    $('#vnamapasien_txt').html(''+vnamapasien+'');
+    $('#vrm_txt').html(''+vrm+' / '+vreg+'');
+    $('#tgl_lahir_txt').html(''+tgl_lhr+'');
+    $('#vnott_txt').html(''+vnott+' / '+vkelas+'');
+    $('#tgl_msk_txt').html(''+tgl_msk+'');
+    $('#vdokter_bedah_txt').html(''+vdokter_bedah+'');
+    $('#vasisten_txt').html(''+vasisten+'');
+    $('#vdokter_anastesi_txt').html(''+vdokter_anastesi+'');
+    $('#vperawat_instrument_txt').html(''+vperawat_instrument+'');
+    $('#tgl_operasi_start_txt').html(''+tgl_operasi_start+'');
+    $('#vtime_start_txt').html(''+vtime_start+'');
+    $('#vtime_end_txt').html(''+vtime_end+'');
+    $('#vdiagnosa_preoperasi_txt').html(''+vdiagnosa_preoperasi+'');
+    $('#vtindakan_txt').html(''+vtindakan+'');
+    $('#vjns_bhn_txt').html(''+vjns_bhn+'');
+    $('#vdiagnosa_postoperasi_txt').html(''+vdiagnosa_postoperasi+'');
+    
+   // $('#tesprint').attt('class','print');
+   window.print(); 
+   
+    document.getElementById('divButtons').style.display = ''; 
+    $('#vnamapasien_txt').html('<input type="text" id="vnamapasien" name="nama_pasien" value="{vnamapasien}" disabled="disabled" />');
+    $('#vrm_txt').html('<input type="text" id="vrm" name="rm" value="{vrm}" disabled="disabled" /> / <input type="text" id="vreg" name="reg" value="{vreg}" disabled="disabled" />');
+    $('#tgl_lahir_txt').html('<input type="text" name="tgl_lhr" id="tgl_lhr" size="20" maxlength="10" readonly="readonly" value="{tgl_lhr}" disabled="disabled" />'+ 
+   	                '<img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('+'tgl_lhr'+', '+'dd-mm-y'+')" />');
+    $('#vnott_txt').html('<input type="text" id="vnott" name="nott" value="{vnott}" disabled="disabled" size="10" /> / <input type="text" id="vkelas" name="kelas" value="{vkelas}" disabled="disabled" size="30" />');
+    $('#tgl_msk_txt').html('<input type="text" name="tgl_msk" id="tgl_msk" size="20" maxlength="10" readonly="readonly" value="{tgl_msk}" disabled="disabled" />'+ 
+   	                '<img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('+'tgl_msk'+', '+'dd-mm-y'+')" />');
+    $('#vdokter_bedah_txt').html('<input type="text" id="vdokter_bedah" name="dokter_bedah" value="{vdokter_bedah}" {text_mode} />');
+    $('#vasisten_txt').html('<input type="text" id="vasisten" name="asisten" value="{vasisten}" {text_mode} />');
+    $('#vdokter_anastesi_txt').html('<input type="text" id="vdokter_anastesi" name="dokter_anastesi" value="{vdokter_anastesi}" {text_mode} />');
+    $('#vperawat_instrument_txt').html('<input type="text" id="vperawat_instrument" name="perawat_instrument" value="{vperawat_instrument}" {text_mode} />');
+    $('#tgl_operasi_start_txt').html('<input type="text" name="tgl_operasi_start" id="tgl_operasi_start" size="20" maxlength="10" readonly="readonly" value="{tgl_operasi_start}" disabled="disabled" />'+ 
+   	                '<img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('+'tgl_operasi_start'+', '+'dd-mm-y'+')" />');
+    $('#vtime_start_txt').html('<input type="text" id="vtime_start" name="time_start" value="{vtime_start}" size="5" {text_mode} />');
+    $('#vtime_end_txt').html('<input type="text" id="vtime_end" name="time_end" value="{vtime_end}" size="5" {text_mode} />');
+    $('#vdiagnosa_preoperasi_txt').html('<input type="text" id="vdiagnosa_preoperasi" name="diagnosa_preoperasi" value="{vdiagnosa_preoperasi}" size="50" {text_mode}  />');
+    $('#vtindakan_txt').html('<input type="text" id="vtindakan" name="tindakan" value="{vtindakan}" {text_mode} />');
+    $('#vjns_bhn_txt').html('<input type="text" id="vjns_bhn" name="jns_bhn" value="{vjns_bhn}" {text_mode} />');
+    $('#vdiagnosa_postoperasi_txt').html('<input type="text" id="vdiagnosa_postoperasi" name="diagnosa_postoperasi" value="{vdiagnosa_postoperasi}" size="50" {text_mode}  />');
+    return false;
+}
+
+function cek_enable(me, obj)
+{
+	if (me.checked)
+	{
+		eval('frm.' + obj + '.disabled=false' );	
+	}
+	else
+	{
+		eval('frm.' + obj + '.disabled=true' );	
+	}
+}
+
+function rad_enable(me, obj)
+{
+		if (me.value == '1')
+		{
+			eval('frm.' + obj + '.disabled=false' );	
+		}
+		else
+		{
+			eval('frm.' + obj + '.disabled=true' );	
+		}
+}
+function rad_disable(me, obj)
+{
+		if (me.value == '0')
+		{
+			eval('frm.' + obj + '.disabled=false' );	
+		}
+		else
+		{
+			eval('frm.' + obj + '.disabled=true' );	
+		}
+}
+
+</script>
+
+<form name="frm" method="post" action="?mod=dok_keperawatan&cmd=act_save&regpid={REGPID}&cmd_to={v_cmd_to}&ooid={vooid}&{SID}">
+
+  <div class="tableInfo" style="margin:0;">{Operation_Notes}</div>
+    <table width="100%" style="text-decoration: none;" >
+    <thead>
+    <table width="100%">
+                <tr>
+                    <td width="20%">{nama_pasien}</td>
+                    <td><div id="vnamapasien_txt"><input type="text" id="vnamapasien" name="nama_pasien" value="{vnamapasien}" size="50" disabled="disabled" /></div></td>
+                </tr>
+                <tr>
+                    <td>R.M/Reg</td>
+                    <td><div id="vrm_txt"><input type="text" id="vrm" name="rm" value="{vrm}" disabled="disabled" /> / <input type="text" id="vreg" name="reg" value="{vreg}" disabled="disabled" /></div></td>
+                </tr>
+                <tr>
+                    <td>{tgl_lahir}</td>
+                    <td><div id="tgl_lahir_txt"><input type="text" name="tgl_lhr" id="tgl_lhr" size="20" maxlength="10" readonly="readonly" value="{tgl_lhr}" disabled="disabled" /> 
+   	                <img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl_lhr', 'dd-mm-y')" /></div></td>
+                </tr>
+                <tr>
+                    <td>{sex}</td>
+                    <td><input type="radio" name="sex" value="m" disabled="disabled" {MALE_CHECKED} />{male} 
+                    <input type="radio" name="sex" value="f" disabled="disabled" {FEMALE_CHECKED} />{female}</td>
+                </tr>
+                <tr>
+                    <td>{nott_kelas}</td>
+                    <td><div id="vnott_txt"><input type="text" id="vnott" name="nott" value="{vnott}" disabled="disabled" size="10" /> / <input type="text" id="vkelas" name="kelas" value="{vkelas}" disabled="disabled" size="30" /></div></td>
+                </tr>
+                <tr>
+                    <td>{tgl_masuk}</td>
+                    <td><div id="tgl_msk_txt"></div></div><input type="text" name="tgl_msk" id="tgl_msk" size="20" maxlength="10" readonly="readonly" value="{tgl_msk}" /> 
+   	                <img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl_msk', 'dd-mm-y')" /></div></td>
+                </tr>
+    </table>
+    </thead>
+    <tbody>
+    <table width="100%">
+        <tr>
+            <td>
+                <table width="100%">
+                <tr>
+                    <td width="20%">{dokter_bedah}</td>
+                    <td width="30%"><div id="vdokter_bedah_txt"><input type="text" id="vdokter_bedah" name="dokter_bedah" value="{vdokter_bedah}" disabled="disabled" size="50" {text_mode} /> </div></td>
+                    <td  width="20%">{tgl_operasi_mulai}</td>
+                    <td width="30%"><div id="tgl_operasi_start_txt"><input type="text" name="tgl_operasi_start" id="tgl_operasi_start" size="20" maxlength="10" readonly="readonly" value="{tgl_operasi_start}" /> 
+   	                <img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl_operasi_start', 'dd-mm-y')" /></div></td>
+                </tr>
+                <tr>
+                    <td >{asisten}</td>
+                    <td><div id="vasisten_txt"><input type="text" id="vasisten" name="asisten" value="{vasisten}" disabled="disabled" size="50" {text_mode} /></div></td>
+                    <td >{operasi_mulai}</td>
+                    <td><div id="vtime_start_txt"><input type="text" id="vtime_start" name="k_mulai_operasi" value="{vk_mulai_operasi}" size="5" {text_mode} /></div></td>
+                </tr>
+                <tr>
+                    <td >{dokter_anastesi}</td>
+                    <td><div id="vdokter_anastesi_txt"><input type="text" id="vdokter_anastesi" name="dokter_anastesi" value="{vdokter_anastesi}" disabled="disabled" size="50" {text_mode} /></div></td>
+                    <td >{operasi_selesai}</td>
+                    <td><div id="vtime_end_txt"><input type="text" id="vtime_end" name="k_selesai_operasi" value="{vk_selesai_operasi}" size="5" {text_mode} /></div></td>
+                </tr>
+                <tr>
+                    <td >{perawat_instrument}</td>
+                    <td><div id="vperawat_instrument_txt"><input type="text" id="vperawat_instrument" name="k_perawat_instrument" value="{vk_perawat_instrument}" size="50" {text_mode} /></div></td>
+                </tr>
+                </table>
+            </td>
+        </tr>
+    </table>
+    <table width="100%">
+        <tr>
+            <td>
+                <table width="100%">
+                <tr>
+                    <td  width="20%">{diagnosa_preoperasi}</td>
+                    <td width="30%"><div id="vdiagnosa_preoperasi_txt"><input type="text" id="vdiagnosa_preoperasi" name="k_diagnosa_preoperasi" value="{vk_diagnosa_preoperasi}" size="50"  {text_mode}  /></div></td>
+                    <td  width="20%">{pembiusan}</td>
+                    <td width="30%">
+                    <input type="radio" name="k_type_pembiusan" value="0" {radio_mode} {rad_k_type_pembiusan0} />{pembiusan1}&nbsp;&nbsp;
+                    <input type="radio" name="k_type_pembiusan" value="1" {radio mode} {rad_k_type_pembiusan1} />{pembiusan2}&nbsp;&nbsp;
+                    <input type="radio" name="k_type_pembiusan" value="2" {radio mode} {rad_k_type_pembiusan2} />{pembiusan3}&nbsp;&nbsp;
+                    <input type="radio" name="k_type_pembiusan" value="3" {radio mode} {rad_k_type_pembiusan3} />{pembiusan4}&nbsp;&nbsp;
+                    </td>
+                </tr>
+                </table>
+            </td>
+        </tr>
+    </table>
+    <table width="100%">
+        <tr>
+            <td>
+                <table width="100%">
+                <tr>
+                    <td  width="20%">{tindakan}</td>
+                    <td width="30%"><div id="vtindakan_txt"><input type="text" id="vtindakan" name="k_tindakan" value="{vk_tindakan}" size="50" {text_mode} /></div></td>
+                    <td  width="20%">{bhn_dikirim}</td>
+                    <td width="30%"><input type="radio" name="k_bahan_dikirim" value="0" {radio mode} {rad_k_bahan_dikirim0} />{yes}&nbsp;&nbsp;<input type="radio" name="k_bahan_dikirim" value="1" {radio mode} {rad_k_bahan_dikirim0} />{no}</td>
+                </tr>
+                <tr>
+                    <td >{segera}</td>
+                    <td><input type="radio" name="k_emergency" value="0" {radio mode} {rad_k_emergency0} />{yes}&nbsp;&nbsp;<input type="radio" name="k_emergency" value="1" {radio mode} {rad_k_emergency1} />{no}</td>
+                    <td >{jns_bhn}</td>
+                    <td><div id="vjns_bhn_txt"><input type="text" id="vjns_bhn" name="k_jenis_bahan" value="{vk_jenis_bahan}" size="50" {text_mode} /></div></td>
+                </tr>
+                <tr>
+                    <td >{diagnosa_postoperasi}</td>
+                    <td><div id="vdiagnosa_postoperasi_txt"><input type="text" id="vdiagnosa_postoperasi" name="k_diagnosa_postoperasi" value="{vk_diagnosa_postoperasi}" size="50" {text_mode}  /></div></td>
+                    <td >{kultur}</td>
+                    <td><input type="radio" name="k_kultur" value="0" {radio mode} {rad_k_kultur0} />{yes}&nbsp;&nbsp;<input type="radio" name="k_kultur" value="1" {radio mode} {rad_k_kultur1} />{no}</td>
+                </tr>
+                </table>
+            </td>
+        </tr>
+    </table>
+    <table width="100%">
+        <tr>
+            <th colspan="2">{insisi}</th>
+        </tr>
+        <tr>
+            <td width="20%">{findings}</td>
+            <td><textarea name="k_findings" cols="100%" rows="3" {text_mode} >{vk_findings}</textarea></td>
+        </tr>
+        <tr>
+            <td>{procedure}</td>
+            <td><textarea name="k_procedure" cols="100%" rows="3" {text_mode} >{vk_procedure}</textarea></td>
+        </tr>
+        <tr>
+            <td>{closure}</td>
+            <td><textarea name="k_closure" cols="100%" rows="3" {text_mode} >{vk_closure}</textarea></td>
+        </tr>
+    </table>
+    </tbody>
+    </table>
+	{v_button}&nbsp; 
+    {vprint}
+    
+    
+</form>
+
+<!--end form_operation_notes-->

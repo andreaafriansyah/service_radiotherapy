@@ -1,0 +1,252 @@
+<!-- start Lap_Komponen_Darah.html -->
+<h1>{Laporan_Bulanan_Pemakaian_Komponen_Darah}</h1>
+<form id="form1" name="form1" method="post" action="">
+  <table width="100%"   >
+    <input type="hidden" name="mod" value="darah_masuk2" />
+    <input type="hidden" name="cmd" value="pakai_darah" />
+    <input type="hidden" name="dolist" value="yes" />
+    <tr>
+      <td width="20%" align="left" valign="middle" class="label"> {Perioda_Tanggal} </td>
+      <td colspan="3" align="left" valign="middle" ><select name="d" >
+        
+        
+{DAYS}
+      
+      
+      </select>
+        -
+        <select name="m"  >
+          
+          
+{MONTHS}
+      
+        
+        </select>
+        -
+        <select name="y"  >
+          
+          
+{YEARS}
+      
+        
+        </select>
+        {Sampai}
+        <select name="d2"  >
+          
+          
+{DAYS2}
+      
+        
+        </select>
+        -
+        <select name="m2"  >
+          
+          
+{MONTHS2}
+      
+        
+        </select>
+        -
+        <select name="y2"  >
+          
+          
+{YEARS2}
+      
+        
+        </select></td>
+    </tr>
+  </table>
+<input type="submit" name="login_button"  value="{Lihat}" onClick="if(!checkBlank(frm.lpgid)) return false;document.frm.login_button.disabled=true;document.frm.login_button.bgcolor='#ABB4CC';document.frm.login_button.value='PLEASE WAIT ....';document.frm.submit();" />
+<input name="Reset" type="reset"  value="Reset" />
+  
+  <h1>{TITLE_LIST_ORDER}</h1>
+  <table width="100">
+    <tr>
+      <th width="3%" rowspan="3">No                </th>
+      <th colspan="2" rowspan="3">{Jenis_Komponen}      </th>
+      <th colspan="5">{Bagian_Penyakit_Dalam} </th>
+      <th colspan="5">{Bagian_Kebidanan} </th>
+      <th colspan="5">{Bagian_Bedah} </th>
+      <th colspan="5">{Bagian_Kesehatan_Anak} </th>
+      <th colspan="5">{Bagian-bagian_lain} </th>
+      <th colspan="5">{Jumlah_Total} </th>
+    </tr>
+    <tr>
+      <th width="5%" rowspan="2">{Jumlah_Permintaan} </th>
+      <th colspan="4">{Yang_diberikan} </th>
+      <th width="5%" rowspan="2">{Jumlah_Permintaan} </th>
+      <th colspan="4">{Yang_diberikan} </th>
+      <th width="5%" rowspan="2">{Jumlah_Permintaan} </th>
+      <th colspan="4">{Yang_diberikan} </th>
+      <th width="5%" rowspan="2">{Jumlah_Permintaan} </th>
+      <th colspan="4">{Yang_diberikan} </th>
+      <th width="5%" rowspan="2">{Jumlah_Permintaan} </th>
+      <th colspan="4">{Yang_diberikan} </th>
+      <th width="5%" rowspan="2">{Jumlah_Permintaan} </th>
+      <th colspan="4">{Yang_diberikan} </th>
+    </tr>
+    <tr>
+      <th width="3%">A</th>
+      <th width="1%">B</th>
+      <th width="2%">AB</th>
+      <th width="4%">O</th>
+      <th width="1%">A</th>
+      <th width="1%">B</th>
+      <th width="2%">AB</th>
+      <th width="4%">O</th>
+      <th width="1%">A</th>
+      <th width="1%">B</th>
+      <th width="2%">AB</th>
+      <th width="4%">O</th>
+      <th width="1%">A</th>
+      <th width="1%">B</th>
+      <th width="2%">AB</th>
+      <th width="4%">O</th>
+      <th width="2%">A</th>
+      <th width="1%">B</th>
+      <th width="2%">AB</th>
+      <th width="4%">O</th>
+      <th width="4%">A</th>
+      <th width="4%">B</th>
+      <th width="4%">AB</th>
+      <th width="4%">O</th>
+    </tr>
+    <tr>
+      <td rowspan="2">{VNO}</td>
+      <td width="3%" rowspan="2">{V_K}</td>
+      <td width="5%">{Kantong}</td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td>{Jml.OS}</td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td colspan="2" rowspan="2">{Jumlah}</td>
+      <td>{Kantong}</td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td>{Jml.OS}</td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+  </table>
+<input name="Button" type="button" id="Submit" value=" {Tutup} " onClick="window.close();"/>
+</form>
+<!-- end Lap_Komponen_Darah.html -->

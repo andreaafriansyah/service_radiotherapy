@@ -1,0 +1,221 @@
+<!--start ant_farmasi_pls.html -->
+<script type="text/javascript" src="assets/antrian/script/soundmanager2-nodebug-jsmin.js"></script>
+<script type="text/javascript" src="assets/antrian/script/terbilang.js"></script>
+<script>
+<!--
+//fungsi javascript buat suara =============================================================
+soundManager.url='assets/antrian/swf/'; //harus ada
+soundManager.onready(function(){
+	var tmb_nr = document.getElementById('call_nonracikan');
+	tmb_nr.onclick = function(){
+		var nilai = $('#nilai_nrac').val();
+		playthemusic(nilai);
+	};
+	var tmb_r = document.getElementById('call_racikan');
+	tmb_r.onclick = function(){
+		var nilai = $('#nilai_rac').val();
+		playthemusic(nilai);
+	};
+})
+
+function playthemusic(nilai){
+	obj = new Array();
+	nilaiString = terbilang(nilai).trim();
+	//hapus spasi
+	nilaiString=nilaiString.replace(/(\s+)/g,"-");
+	prefix = 'nomorurut-';
+	postfix = '-loket-satu';
+	nilaiString = prefix+nilaiString+postfix;
+	daftarSuara = nilaiString.split("-");
+	obj = buatSuara(daftarSuara);
+	obj[0].play()
+}
+
+function buatSuara(daftarSuara){
+	i = 0;	j = 0;
+	while( i < daftarSuara.length ){
+		j =i.toString();
+		if( i != daftarSuara.length - 1) {
+			obj[i]=soundManager.createSound({
+				id:j,
+				volume:100,
+				url:'assets/antrian/audio/'+daftarSuara[i]+'.mp3',
+				onfinish:function(){
+					//alert(this.sID);
+					var next = parseInt(this.sID) + 1;
+					obj[next].play();
+					this.destruct();
+				}
+			})
+		} 
+		else
+		{
+			obj[i]=soundManager.createSound({
+				id:i.toString(),
+				volume:100,
+				url:'assets/antrian/audio/'+daftarSuara[i]+'.mp3',
+				onfinish: function(){this.destruct();}
+			})	
+		}
+		i++;		
+	}
+	return obj;
+}
+
+//nyari list paging ================================================================
+function listplasma(awal) {
+	var pagex = $('#page').val();
+	$.post('?mod=ant_farmasi_user&cmd=listplasma',{ batasrow:{batasrow}, lokplas:{lokplas}, kode_gk:{kode_gk}, page:pagex },
+		function(data) {
+			var hasil = $.evalJSON(data);
+			if(hasil[0].status=='1') {
+				for (var i = 1; i <= {batasrow}; i++) {
+					if(hasil[i]){
+						$("#no_antrian"+i).html(hasil[i].no_antrian);
+						$("#nama_pasien"+i).html(hasil[i].nama_pasien);
+						$("#no_rm"+i).html(hasil[i].no_rm);
+					}else{
+						$("#no_antrian"+i).html('');
+						$("#nama_pasien"+i).html('');
+						$("#no_rm"+i).html('');
+					}
+				}
+			}else if(hasil[0].status=='0') {
+				for (var i = 1; i <= {batasrow}; i++) {
+					$("#no_antrian"+i).html('');
+					$("#nama_pasien"+i).html('');
+					$("#no_rm"+i).html('');
+				}
+			}
+			$("#page").val(hasil[0].nextpage);
+		}
+	);
+	
+}
+
+//nyari current nomer di plasma dan total di fungsi ini ========================
+function refpage(awal) {
+	var td_VCNR	= $('#td_VCNR');
+	var td_VCR	= $('#td_VCR');
+	var nilai_nrac	= $('#nilai_nrac');
+	var nilai_rac	= $('#nilai_rac');
+	var vtot_nr	= $('#vtot_nr');
+	var vtot_r	= $('#vtot_r');
+	$.post('?mod=ant_farmasi_user&cmd=currentplasma',{kode_gk:{kode_gk},awal:awal, plasma:{lokplas}},
+		function(data) {
+			var hasil = $.evalJSON(data);
+			//jika hasil nrac 1 maka ubah
+			if(hasil['current_nrac'].status=='1') {
+				td_VCNR.html(hasil['current_nrac'].antrian);
+				nilai_nrac.val(hasil['current_nrac'].antrian);
+				$('#call_nonracikan').click();
+			}
+			//jika hasi rac 1 maka ubah
+			if(hasil['current_rac'].status=='1') {
+				td_VCR.html(hasil['current_rac'].antrian);
+				nilai_rac.val(hasil['current_rac'].antrian);
+				$('#call_racikan').click();
+			}
+			//jika hasil nrac 1 maka ubah
+			if(hasil['count_nrac'].status=='1') {
+				vtot_nr.html(hasil['count_nrac'].jml);
+			}
+			//jika hasi rac 1 maka ubah
+			if(hasil['count_rac'].status=='1') {
+				vtot_r.html(hasil['count_rac'].jml);
+			}
+		}
+	);
+}
+
+function setAutoRefreshList(awal)
+{
+	//per 8 detik ngerefresh data
+	refpage(awal);
+	listplasma(awal);
+	setTimeout("setAutoRefreshList(1)",18000);
+}
+
+$(document).ready(function () {
+	setAutoRefreshList(0);
+});
+-->
+</script>
+	<input type="hidden" name="nilai_nrac" id="nilai_nrac" value="{VCNR}"/>
+    <input type="hidden" name="nilai_rac" id="nilai_rac" value="{VCR}"/>
+	<input type="hidden" name="page" id="page" value="{page}"/>
+    <input type="button" value="Panggil" name="call_nonracikan" id="call_nonracikan" style="display:none"  />
+    <input type="button" value="Panggil" name="call_racikan" id="call_racikan" style="display:none"  />
+    <!-- B: Layout Wrapper -->
+    <div id="wrapper">
+    
+        <!-- B: Header Block -->
+        <div id="header">
+        	<div class="logo"><img src="images/interface/teramedik.png" /></div>
+        </div>
+        <!-- E: Header Block -->
+    
+        <!-- B: Content Wrapper Block -->
+        <div id="paper">
+            
+            <!-- B: Main Content Block -->
+            <div id="mainframe">
+            	
+                <div id="bignumtop">
+                	<div class="numtitle"><span>RESEP NON RACIKAN</span></div>
+                	<div class="bignumber" id="td_VCNR">{VCNR}</div>
+                </div>
+                
+                <div id="bignumbot">
+                	<div class="numtitle"><span>RESEP RACIKAN</span></div>
+                	<div class="bignumber" id="td_VCR">{VCR}</div>
+                </div>
+                
+            </div>
+            <!-- E: Main Content Block -->
+            
+            <!-- B: Daftar Antrian -->
+            <div id="eastframe">
+            
+                <div id="quetitle"><span>Resep Selesai</span></div>
+                
+                <div id="quelist">
+            	<!-- B: Antrian -->
+                <ul class="quetest">
+                <!-- BEGIN DYNAMIC BLOCK: rowlist_js --> 
+                <li><div class="wrap"><div class="qnum" id="no_antrian{no}"></div>
+                	<div class="pnam"><div id="nama_pasien{no}"></div>
+                                      <span id="no_rm{no}"></span>
+                    </div></div></li>
+                <!-- END DYNAMIC BLOCK: rowlist_js -->
+                </ul>
+                <!-- E: Antrian -->
+                </div>
+                
+                <div id="quesum">
+                    <!-- B: Total Antrian -->
+                	<div class="total">TOTAL ANTRIAN</div>
+                	<div class="float">
+                    	<span class="boxes">
+                        	<span class="title">NON RACIKAN</span>
+                            <span class="number" id="vtot_nr">{VTOT_NR}</span>
+                        </span>
+                    </div>
+                	<div class="float">
+                    	<span class="boxes">
+                        	<span class="title">RACIKAN</span>
+                            <span class="number" id="vtot_r">{VTOT_R}</span>
+                        </span>
+                    </div>
+                    <!-- E: Total Antrian -->
+                </div>
+
+            </div>
+            <!-- E: Daftar Antrian -->
+
+        </div>
+        <!-- E: Content Wrapper Block -->
+        
+    </div>
+	<!-- E: Layout Wrapper -->
+  <!--end ant_farmasi_pls.html -->

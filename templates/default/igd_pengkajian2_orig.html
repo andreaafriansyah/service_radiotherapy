@@ -1,0 +1,231 @@
+<!--start igd_pengkajian2.html-->
+<style>
+	td.group.tits			{ background: #99BBE8; padding: 10px; }
+	td.label				{ vertical-align: middle; }
+	input {border:none; border-bottom:1px solid black;}
+</style>
+<form id="frm" action="?mod=igd_pengkajian&cmd=act_input_pengkajian&regpid={VREGPID}&pid={VPID}&{SID}" method="post" name="frm">
+<input type="hidden" name="check" id="check" value={check}></input>
+<table width="100%">
+	<tr>
+		<td class="label" width="13%">Keluhan Utama</td>
+		<td colspan="5">
+			<textarea name="keluhan_utama" id="keluhan_utama" style="width: 100%; height: 100px;" placeholder="Keluhan Utama">{keluhan_utama}</textarea>
+		</td>
+	</tr>
+	<tr>
+		<td colspan="6" class="group tits">Pengkajian</td>
+	</tr>
+	<tr>
+		<td colspan="6">
+			<table width="100%">
+				<tr>
+					<th>Pengkajian</th>
+					<th style="background-color:red;">Merah</th>
+					<th style="background-color:yellow;">Kuning</th>
+					<th style="background-color:green;">Hijau</th>
+					<th style="background-color:black;">Hitam</th>
+				</tr>
+				<tr>
+					<td class="label">Jalan Nafas</td>
+					<td>
+						<input type="checkbox" name="obstruksi" id="obstruksi" value="t" {VCHKOBSTRUKSI}>Obstruksi total / Partial</input>
+					</td>
+					<td>
+						<input type="checkbox" name="paten_kuning" id="paten_kuning" value="t" {VCHKPATENK}>Paten</input>
+					</td>
+					<td>
+						<input type="checkbox" name="paten_hijau" id="paten_hijau" value="t" {VCHKPATENH}>Paten</input>
+					</td>
+					<td><input type="checkbox" name="doa" id="doa" value="t" {VCHKDOA}>DOA</input></td>
+				</tr>
+				<tr>
+					<td class="label">Pernafasan</td>
+					<td>
+						<input type="checkbox" name="henti_nafas" id="henti_nafas" value="t" {VCHKHNAFAS}>Henti nafas</input><br>
+						<input type="checkbox" name="nafas_lt" id="nafas_lt" value="t" {VCHKHNAFASLT}>Nafas &lt; 10 X/m </input><br>
+						<input type="checkbox" name="nafas_ge" id="nafas_ge" value="t" {VCHKHNAFASGR}> Nafas &ge; 35 x/m </input><br>
+						<input type="checkbox" name="sianosis" id="sianosis" value="t" {VCHKHSIANOSIS}> Sianosis </input>
+					</td>
+					<td>
+						<input type="checkbox" name="nafas_gt" id="nafas_gt" value="t" {VCHKNAFASGT}>Nafas &gt; 24 - 32 x/m</input><br>
+						<input type="checkbox" name="suara_mengi" id="suara_mengi" value="t" {VCHKMENGI}>Suara mengi</input>
+					</td>
+					<td>
+						<input type="checkbox" name="normal_hijau" id="normal_hijau" value="t" {VCHKNORMALH}>Normal</input>
+					</td>
+					<td></td>
+				</tr>
+				<tr>
+					<td class="label">Sirkulasi</td>
+					<td>
+						<input type="checkbox" name="henti_jantung" id="henti_jantung" value="t" {VCHKHJANTUNG}>Henti jantung</input><br>
+						<input type="checkbox" name="nadi_lemah" id="nadi_lemah" value="t" {VCHKHNADIL}>Nadi tidak teraba / lemah </input><br>
+						<input type="checkbox" name="pucat" id="pucat" value="t" {VCHKHPUCAT}> Pucat </input><br>
+						<input type="checkbox" name="akral_d" id="akral_d" value="t" {VCHKHAKRALD}> Akral dingin </input><br>
+						<input type="checkbox" name="crt_gt" id="crt_gt" value="t" {VCHKCRTGT}> CRT &gt; 2 detik </input><br>
+						<input type="checkbox" name="nadi_lt" id="nadi_lt" value="t" {VCHKNADILT}> Nadi &lt; 50 x/mnt  </input><br>
+						<input type="checkbox" name="nadi_gt" id="nadi_gt" value="t" {VCHKNADIGT}> Nadi &gt; 150 x/m  </input>
+					</td>
+					<td>
+						<input type="checkbox" name="nafas_sdk" id="nafas_sdk" value="t" {VCHKNADISDK}>Nadi 120 - 150 x/m</input><br>
+						<input type="checkbox" name="sistol_gt" id="sistol_gt" value="t" {VCHKSISTOLGT}>TD sistol &gt; 160 mmHg</input><br>
+						<input type="checkbox" name="diastol_gt" id="diastol_gt" value="t" {VCHKDIASTOLGT}>TD diastol > 100 mmHg</input><br>
+						<input type="checkbox" name="crt_lt" id="crt_lt" value="t" {VCHKCRTLT}> CRT &lt; 2 detik </input><br>
+						<input type="checkbox" name="akral_hk" id="akral_hk" value="t" {VCHKHAKRALHK}> Akral hangat </input>
+					</td>
+					<td>
+						<input type="checkbox" name="nafas_sdh" id="nafas_sdh" value="t" {VCHKNADISDH}>Nadi 100 -120 x/m</input><br>
+						<input type="checkbox" name="td_normal" id="td_normal" value="t" {VCHKTDN}>TD dalam batas normal</input><br>
+						<input type="checkbox" name="akral_hh" id="akral_hh" value="t" {VCHKHAKRALHH}> Akral hangat </input>
+					</td>
+					<td></td>
+				</tr>
+				<tr>
+					<td class="label">GCS</td>
+					<td>
+						<input type="checkbox" name="gcs_lt9" id="gcs_lt9" value="t" {VCHKLT9}>&lt; 9</input><br>
+					</td>
+					<td>
+						<input type="checkbox" name="gcs_9sd14" id="gcs_9sd14" value="t" {VCHK9SD14}>9 - 14</input><br>
+					</td>
+					<td>
+						<input type="checkbox" name="gcs_15" id="gcs_15" value="t" {VCHK15}>15</input><br>
+					</td>
+					<td></td>
+				</tr>
+				<tr>
+					<td class="label">Nyeri</td>
+					<td>
+						
+					</td>
+					<td>
+						<input type="checkbox" name="nyeri_sb" id="nyeri_sb" value="t" {VCHKNYERISB}>Sedang - Berat</input><br>
+					</td>
+					<td>
+						<input type="checkbox" name="nyeri_tr" id="nyeri_tr" value="t" {VCHKNYERITR}>Tidak nyeri - Ringan</input><br>
+					</td>
+					<td></td>
+				</tr>
+				<tr>
+					<td class="label">Kondisi Mental</td>
+					<td>
+						
+					</td>
+					<td>
+						<input type="checkbox" name="mental_tk" id="mental_tk" value="t" {VCHKMENTALTK}>Tidak Kooperatif</input><br>
+					</td>
+					<td>
+						<input type="checkbox" name="mental_k" id="mental_k" value="t" {VCHKMENTALK}>Kooperatif</input><br>
+					</td>
+					<td></td>
+				</tr>
+				<tr>
+					<td class="label">Resiko penularan infeksi</td>
+					<td colspan="4">Batuk > 2 minggu dengan demam dan sesak atau lainnya :<br>
+						<input type="checkbox" name="rujuk_suspek" id="rujuk_suspek" value="t" {VCHKRUJUK}>Rujukan dengan suspek / konfirmasi airborn disease</input><br>
+						<input type="checkbox" name="tidak_nular" id="tidak_nular" value="t" {VCHKTNULAR}>Tidak beresiko penularan airborn disease</input>
+					</td>
+				</tr>
+			</table>
+			<hr noshade>
+			<table width="100%">
+				<tr>
+					<td rowspan="2" class="label">Diteruskan Kepada</td>
+					<td><input type="radio" value="p_resusitasi" name="diteruskan_kpd_resusitasi" {VCHKPRESUSITASI}>Petugas Resusitasi</input>
+					</td>
+					<td>
+						<input type="radio" value="anak" name="diteruskan_kpd" {VCHKANAK}>Anak</input><br>
+						<input type="radio" value="kebidanan" name="diteruskan_kpd" {VCHKKEBIDANAN}>Kebidanan</input>
+					</td>
+					<td>
+						<input type="radio" value="bedah" name="diteruskan_kpd" {VCHKBEDAH}>Bedah</input><br>
+						<input type="radio" value="syraf" name="diteruskan_kpd" {VCHKSYARAF}>Syaraf</input>
+					</td>
+					<td>
+						<input type="radio" value="penyakit_dalam" name="diteruskan_kpd" {VCHKPD}>Penyakit Dalam</input><br>
+						<input type="radio" value="umum" name="diteruskan_kpd" {VCHKUMUM}>Umum</input>
+					</td>
+					<td>
+						<input type="radio" value="jantung" name="diteruskan_kpd" {VCHKJANTUNG}>Jantung</input><br>
+						<input type="radio" value="lainnya" name="diteruskan_kpd" id="lainnya" onclick="showhide_act();" {VCHKLAINNYA}>Lainnya</input>&nbsp;<input type="text" name="ket_lainnya" value="{ket_lainnya}" id="ket_lainnya"></input>
+					</td>
+				</tr>
+				<tr>
+					<td>
+						<input type="radio" name="isolasi" value="isolasi" {VCHKISOLASI}>Isolasi</input>
+					</td>
+					<td colspan="4">
+						<input type="radio" name="isolasi" value="non_isolasi" {VCHKNISOLASI}>Non Isolasi</input>
+					</td>
+				</tr>
+				<tr>
+					<td class="label">Kesimpulan</td>
+					<td colspan="4" id="simpul"><font id="simpulan"></font></td>
+				</tr>
+			</table>
+		</td>
+	</tr>
+</table>
+<button type="button" id="btns" onclick="cek_form();" {DISP_BTNS}>Simpan</button>&nbsp;&nbsp;
+<button type="button" id="btnf" onclick="open_edit();" {DISP_BTNE}>Edit</button>
+<button type="button" id="print" onclick="print_page();" {DISP_BTNE}>Print</button>
+</form>
+<script type="text/javascript">
+function print_page(){
+    popFullScreen("?mod=igd_pengkajian_noheader&cmd=input_pengkajian&print=1&pid={VPID}&regpid={VREGPID}&print=1");
+}
+$(document).ready(function(){
+	prosesSimpul();
+
+	if(document.getElementById("lainnya").checked == true){$("#ket_lainnya").css('display','');}else{$("#ket_lainnya").css('display','none');}
+	var check = document.getElementById('check').value;
+	if(check == 'edit'){$("#frm input,textarea").each(function(){MWJ_findObj($(this).attr("disabled","disabled"))});}	
+
+	$('input:checkbox').change(function () {
+        prosesSimpul();
+   	});
+});
+
+function prosesSimpul () {
+	if (document.getElementById('obstruksi').checked == true || document.getElementById('henti_nafas').checked == true || document.getElementById('nafas_lt').checked == true || document.getElementById('nafas_ge').checked == true || document.getElementById('sianosis').checked == true || document.getElementById('henti_jantung').checked == true || document.getElementById('nadi_lemah').checked == true || document.getElementById('pucat').checked == true || document.getElementById('akral_d').checked == true || document.getElementById('crt_gt').checked == true || document.getElementById('nadi_lt').checked == true || document.getElementById('nadi_gt').checked == true || document.getElementById('gcs_lt9').checked == true) {
+		$("#simpulan").html('Merah');
+		$("#simpul").attr('style', 'background-color:red;');
+	} else if (document.getElementById('paten_kuning').checked == true || document.getElementById('nafas_gt').checked == true || document.getElementById('nafas_sdk').checked == true || document.getElementById('sistol_gt').checked == true || document.getElementById('diastol_gt').checked == true || document.getElementById('crt_lt').checked == true || document.getElementById('akral_hk').checked == true || document.getElementById('gcs_9sd14').checked == true || document.getElementById('nyeri_sb').checked == true || document.getElementById('mental_tk').checked == true) {
+		$("#simpulan").html('Kuning');
+		$("#simpul").attr('style', 'background-color:yellow;');
+	} else if (document.getElementById('paten_hijau').checked == true || document.getElementById('normal_hijau').checked == true || document.getElementById('nafas_sdh').checked == true || document.getElementById('td_normal').checked == true || document.getElementById('akral_hh').checked == true || document.getElementById('gcs_15').checked == true || document.getElementById('nyeri_tr').checked == true || document.getElementById('mental_k').checked == true) {
+		$("#simpulan").html('Hijau');
+		$("#simpul").attr('style', 'background-color:green;');
+	} else if (document.getElementById('doa').checked == true) {
+		$("#simpulan").html('Hitam');
+		$("#simpul").attr('style', 'background-color:black;');
+	} else {
+		$("#simpulan").html('');
+		$("#simpul").attr('style', '');
+	}
+}
+
+function cek_form()
+{
+	$("#frm").submit();	
+}
+function open_edit()
+{
+	if (confirm('Yakin ingin merubah ?')) {
+    	var edit = $('#check').val();
+		if(edit == 'edit')
+		{
+			$("#frm input,textarea").each(function(){MWJ_findObj($(this).attr("disabled",""))});
+			$("#btns").css('display','');
+			$("#btnf").css('display','none');
+
+			$("#frm input,textarea").each(function(){MWJ_findObj($(this).attr("disabled",""))});
+		}
+	}
+}
+function showhide_act(){
+	if(document.getElementById("lainnya").checked == true){$("#ket_lainnya").fadeIn('medium');}else{$("#ket_lainnya").fadeOut('medium');}
+}
+</script>
+<!--end igd_pengkajian2.html-->

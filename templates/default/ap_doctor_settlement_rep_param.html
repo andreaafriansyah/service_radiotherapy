@@ -1,0 +1,36 @@
+<!-- start ap_doctor_settlement_rep_param.html -->
+<script src="images/calendar2.js" type=text/javascript></script>
+<script src="images/calendar2-en.js" type=text/javascript></script>
+<script src="images/calendar2-start.js" type=text/javascript></script>
+
+<script language="javascript">
+function just_reload()
+{
+	frm.action = frm.action + '&reload=t';
+	frm.submit();
+}
+</script>
+<h1>A/P Doctor Settlement Report  As Per {sdate} until {edate}</h1>
+<form name="frm" id="frm" action="?mod={MOD}&cmd={CMD}" method="post" style="width: 700px;" class="centered">
+<table width="100%"   >  
+    <tr> 
+      <td class="label" width="17%">Periode</td>
+      <td width="1%">:</td>
+      <td align="left">
+      <input type="text" id="sdate" name="sdate" value="{sdate}" maxlength="10" size="10"><img width="16"  onclick="return showCalendar('sdate', 'dd-mm-y')" src="images/date_picker.gif"/> 
+			Until <input type="text" id="edate" name="edate" value="{edate}" maxlength="10" size="10"><img width="16"  onclick="return showCalendar('edate', 'dd-mm-y')" src="images/date_picker.gif"/>
+			</td>
+    </tr>
+    
+    
+    <tr>
+      <td class="label">Doctor</td> <td>:</td>
+      <td align="left">{doc_id}</td>
+    </tr>
+    
+    </table>
+  <input type="submit" name="submit" value="Submit" class="button" >
+	  	<input type="button" name="xls" value="To xls" class="button" 
+		   onclick="window.location.href='print.php?mod={MOD}&xls=t&submit=Submit&print_plain=y&__submenu=1&cmd={CMD}&sdate='+frm.sdate.value+'&edate='+frm.edate.value+'&doc_id='+frm.doc_id.value+'&{SID}">	
+</form>
+<!-- end ap_doctor_settlement_rep_param.html -->

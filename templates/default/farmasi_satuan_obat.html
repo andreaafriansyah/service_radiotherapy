@@ -1,0 +1,107 @@
+<!-- start farmasi_satuan_obat -->
+    <script language="javascript" type="text/javascript">
+function search_d() {                           
+	    $('#content').fadeOut('5000');  
+	    var post = $('#myForm').serialize();
+	    window.location.replace('?&mod=farmasi_satuan_obat&'+post);
+    	    return false;
+    }
+
+function confirm_fungtion(url,type)
+{
+    if (type=='3')
+    {
+	    if(confirm('Apakah Anda Yakin Akan menghapus data ini?'))
+	    {
+		    //window.location.replace('index.php'+url);
+		    var post = $('#myForm').serialize();
+		    var dataString = post;
+		    $.ajax({
+		    	type: "POST",
+		    	url: 'index.php'+url,
+		    	data: dataString,
+		    	dataType: "json",
+		    	success: function(res) {
+			    	if(res.status=='ok'){
+			    		$('#content').fadeOut('5000');
+			    		alert(res.message);
+			    		window.location.replace('?mod=farmasi_satuan_obat');
+			    	}
+			    	else{ 
+			    		alert(res.message);
+			    		return false;
+			    	}
+		    	}
+		    });
+		    return false;
+	    }
+    }
+    else{
+	    //window.location.replace('index.php'+url);
+	    $('#content').fadeOut('5000');
+	    $('#content').load(url);        
+	    $('#content').fadeIn('5000');
+	    return false;
+    }
+}
+
+function hapusGol(kode_gol, nama) {
+    if(confirm('Satuan ['+nama+'] akan dihapus ?'))
+        window.location.replace('?mod=farmasi_add_satuan_obat&cmd=farmasi_add_satuan_obat&kode_gol='+kode_gol+'&act=3&main=t');
+}
+</script>
+  <div id="content" class="general-container">
+
+    <form id="myForm" method="post" name="myForm" class="forms">
+        <header>{Satuan Obat}</header>
+        <div class="padding-10 form-bg">
+            <fieldset>
+                <div>
+                    <label>{Nama}</label>
+                    <input type="text" name="name" value="{VKEY}" />
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <div class="left">
+                <input class="btn btn-default" onclick="window.location.replace('?mod=farmasi_satuan_obat&cmd=farmasi_add_satuan_obat&act=1');" type="button" name="btn_add" value="{TAMBAH}" />
+            </div>
+            <input class="btn btn-primary" type="button" onclick="search_d();" name="submit" value="{CARI}" /> 
+        </footer>
+    </form>
+
+      <table width="100%" class="typ1 strp">
+        <thead>
+          <tr>
+            <th width="5%" align="center">No</th>
+            <th width="14%" align="center">{Kode Satuan}</th>
+            <th width="30%" align="center">{Satuan}</th>
+            <th width="41%" align="center">{Decs1}</th>
+            <th width="41%" align="center">{Decs2}</th>
+            <!--<th align="center">{Type Budget}</th> -->
+            <th width="10%" align="center">Fungsi</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <!-- BEGIN DYNAMIC BLOCK: row -->
+
+          <tr>
+            <td align="center">{VNO}</td>
+            <td align="">{VKODE}</td>
+            <td align="">{VNAME}</td>
+            <td align="">{VGEN1}</td>
+            <td align="">{VGEN2}</td>
+            <!--<td align="">{VTIPE}</td> -->
+            <td align="center">{FUNGSI}</td>
+          </tr><!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+        <tfoot>
+            <tr>
+                <td colspan="6" class="paging">{PREVNEXT}</td>
+            </tr>
+        </tfoot>
+      </table>
+
+</div>
+<!-- end farmasi_satuan_obat -->

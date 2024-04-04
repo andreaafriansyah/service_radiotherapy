@@ -1,0 +1,547 @@
+<script src="images/adm.js"></script>
+<script type="text/javascript">
+function printPage() 
+{   
+  document.getElementById('divButtons').style.display='none'; 
+  window.print();
+    document.getElementById('divButtons').style.display='';
+  return false;
+} 
+
+function hideMe(id) {
+    document.getElementById(id).style.display = 'none';  
+}
+
+</script>
+<style type="text/css">
+table {
+    border-collapse:inherit;
+    border-spacing: 0;
+}
+.label{
+
+}
+</style>
+<!-- B: Page Print -->
+<div class="print_function" id="divButtons">
+  <input type="button" id="print" name="print" value="Print" onclick="printPage();" />
+ <!-- <input type="button" id="show" value="Reload" onclick="window.location.reload();" />-->
+  <input type="button" value="Close" onclick="window.close();" />  
+  <div style="float: right; font-family: arial verdana; font-size: 9pt; display:none"></div>
+</div>   
+<div class="print" style="font-size:14px;">
+<body {ERRALERT}>
+<div id="daily_dose" >
+<table width="100%" border="1" ">
+		<tr>
+			<td rowspan="2" width="15%" align="center"><img src="images/logo.png" width="40px"><br><br>RS ROEMANI <br>MUHAMMADIYAH <br>SEMARANG
+			</td>
+			<td colspan="11" align="center" style="font-size:12px; font-weight:bold" >EDUKASI PASIEN DAN KELUARGA<br> TERINTEGRASI
+</td>
+			<td>Nama : {VNAMA}<br><br> No RM : {VNORM}<br><br> Tanggal Lahir : {VTGLLHR}</td>
+		</tr>
+		<tr>
+			<td colspan="12" height="5%">Tempelkan barcot bila tersedia</td>
+		</tr>
+	</table>
+	<table width="100%" border="1" >
+		<tr>
+			<td colspan="13">ASESMEN EDUKASI</td>
+		</tr>
+		<tr>
+			<td class="label" width="15%">Bahasa :</td>
+			<td colspan="12">{CHK_BHS_1} {CHK_BHS_2} {CHK_BHS_3} {B DAERAH} {CHK_BHS_4} {B LAIN LAIN}</td>
+		</tr>
+		<tr>
+			<td class="label">Kebutuhan Penterjemah :</td>
+			<td colspan="4">{CHK_KP_1} {CHK_KP_2}</td>
+			<td colspan="5">Baca dan Tulis : {CHK_BT_1} {CHK_BT_2}</td>
+			<td colspan="3">Pilihan tipe pembelajaran : {CHK_TIPE_1} {CHK_TIPE_2}</td>
+		</tr>
+		<tr>
+			<td class="label" >Nilai dan Kepercayaan terhadap :</td>
+			<td colspan="4">{CHK_MKN} {NILAI MAKANAN}</td>
+			<td  colspan="5">{CHK_TMP} {NILAI TEMPAT}</td>
+			<td colspan="3">{CHK_WKT} {NILAI WAKTU}</td>
+		</tr>
+		<tr>
+			<td class="label">Tingkat Pendidikan :</td>
+			<td colspan="12">
+			{CHK_TP_1}
+			{CHK_TP_2}
+			{CHK_TP_3}
+			{CHK_TP_4}
+			{CHK_TP_5}
+			{CHK_TP_6}
+			{CHK_TP_7}
+			{TP LAIN}
+			</td>
+		</tr>
+		<tr>
+			<td class="label">Hambatan Edukasi :</td>
+			<td colspan="12">
+				{CHK_HE_1} {CHK_HE_2} {CHK_HE_3} {CHK_HE_4} {CHK_HE_5} {CHK_HE_6} {CHK_HE_7} {CHK_HE_8} {CHK_HE_9} {CHK_HE_10} {CHK_HE_11} {HE LAIN}
+			</td>
+		</tr>
+		<tr>
+			<td class="label">Kesediaan Menerima Edukasi :</td>
+			<td colspan="12">
+			{CHK_KSD_1}
+			{CHK_KSD_2}
+			</td>
+		</tr>
+		<tr>
+			<td class="label">Kebutuhan Edukasi :</td>
+			<td colspan="12">
+			{CHK_KE_1} {CHK_KE_2} {CHK_KE_3} {CHK_KE_4} {CHK_KE_5} {CHK_KE_6} {CHK_KE_7} {CHK_KE_8} {CHK_KE_9} {CHK_KE_10} {CHK_KE_11} {KE LAIN}
+			</td>
+		</tr>
+	</table>
+	<table width="100%" border="1" >
+		<tr >
+			<td align="center" width="20%"class="label" rowspan="2" colspan="2">KEBUTUHAN EDUKASI / TOPIK EDUKASI</td>
+			<td align="center" width="5%" class="label" rowspan="2">Tanggal Edukasi</td>
+			<td align="center" width="5%" class="label" rowspan="2" >DURASI WAKTU(Menit)</td>
+			<td align="center" width="10%"class="label" colspan="2">SASARAN (Pasien/Keluarga/Lain-lain)</td>
+			<td align="center" width="10%"class="label" rowspan="2" >TINGKAT PEMAHAMAN AWAL</td>
+			<td align="center" width="10%"class="label" rowspan="2" >METODE EDUKASI</td>
+			<td align="center" width="10%"class="label" rowspan="2" >SARANA EDUKASI</td>
+			<td align="center" width="15%"class="label" colspan="2">EDUKATOR</td>
+			<td align="center" width="10%" class="label" rowspan="2" >EVALUASI</td>
+			<td align="center" width="5%"class="label" rowspan="2" >Tanggal Evaluasi</td>
+		</tr>
+		<tr>
+			<td align="center" class="label">Nama</td>
+			<td align="center" class="label">TTD</td>
+			<td align="center" class="label">Nama</td>
+			<td align="center" class="label">TTD</td>
+		</tr>
+		<tr>
+			<td>1. Hak Pasien dan Keluarga</td>
+			<td> {CHK_HAK}</td>
+			<td align="center">{TGL EDU HAK}</td>
+			<td align="center">{DRS HAK}</td>
+			<td align="center">{NM SSRN HAK}</td>
+			<td align="center">{TTD SSRN HAK}</td>
+			<td>
+			{TPA_HAK_1} {TPA_HAK_2} {TPA_HAK_3}
+			</td>
+			<td>
+			{ME_HAK_1} {ME_HAK_2} {ME_HAK_3}
+			</td>
+			<td>
+			{SE_HAK}
+			</td>
+			<td align="center">{NM EDKTR HAK}</td>
+			<td align="center">{TTD EDKTR HAK}</td>
+			<td >
+			{EVAL_HAK_1} {EVAL_HAK_2} {EVAL_HAK_3}</td>
+			<td align="center">{TGL EVAL HAK}</td>
+		</tr>
+		<tr >
+			<td>2. Pengertian Penyakit (diagnosa)<br>
+				3. Tanda dan Gejala Suatu Penyakit<br>
+				4. Penatalaksanaan Penyakit<br>
+				5. Prosedur diagnostic tertentu (sebutkan):
+				{PDT}
+			</td>
+			<td>
+			{CHK_PP}<br>
+			{CHK_TG}<br>
+			{CHK_P}<br>
+			{CHK_PD}<br>
+			</td>
+			<td align="center">{TGL EDU PNYKT}</td>
+			<td align="center">{DRS PNYKT}</td>
+			<td align="center">{NM SSRN PNYKT}</td>
+			<td align="center">{TTD SSRN PNYKT}</td>
+			<td>
+			{TPA_PNYKT_1}
+			{TPA_PNYKT_2}
+			{TPA_PNYKT_3}
+			</td>
+			<td>
+			{ME_PNYKT_1} {ME_PNYKT_2} {ME_PNYKT_3}
+			</td>
+			<td>
+			{SE_PNYKT_1} {SE PENYAKIT} {SE_PNYKT_2}
+			</td>
+			<td align="center">{NM EDKTR PNYKT}</td>
+			<td align="center">{TTD EDKTR PNYKT}</td>
+			<td >
+			{EVAL_PNYKT_1}{EVAL_PNYKT_2}{EVAL_PNYKT_3}
+			</td>
+			<td align="center">{TGL EVAL PNYKT}</td>
+		</tr>
+		<tr >
+			<td>6. Layanan Farmasi<br></td>
+			<td>
+			{CHK_LYN}
+			</td>
+			<td align="center">{TGL EDU LYN}</td>
+			<td align="center">{DRS LYN}</td>
+			<td align="center">{NM SSR LYN}</td>
+			<td align="center">{TTD SSR LYN}</td>
+			<td>
+			{TPA_LYN_1} {TPA_LYN_2} {TPA_LYN_3}
+			</td>
+			<td>
+			{ME_LYN_1} {ME_LYN_2} {ME_LYN_3}
+			</td>
+			<td>
+			{SE_LYN_1} {SE_LYN_2}
+			</td>
+			<td align="center">{NM EDKTR LYN}</td>
+			<td align="center">{TTD EDKTR LYN}</td>
+			<td >
+			{EVAL_LYN_1} {EVAL_LYN_2} {EVAL_LYN_3}
+			</td>
+			<td align="center">{TGL EVAL LYN}</td>
+		</tr>
+		<tr >
+			<td>7. Manajemen Nyeri<br></td>
+			<td>
+			{CHK_NYERI}
+			</td>
+			<td align="center">{TGL EDU NYERI}</td>
+			<td align="center">{DRS NYERI}</td>
+			<td align="center">{NM SSR NYERI}</td>
+			<td align="center">{TTD SSR NYERI}</td>
+			<td>
+			{TPA_NYERI_1}{TPA_NYERI_2}{TPA_NYERI_3}
+			</td>
+			<td>
+			{ME_NYERI_1}{ME_NYERI_2}{ME_NYERI_3}
+			</td>
+			<td>
+			{SE_NYERI_1}{SE_NYERI_2}
+			</td>
+			<td align="center">{NM EDKTR NYERI}</td>
+			<td align="center">{TTD EDKTR NYERI}</td>
+			<td >
+			{EVAL_NYERI_1}{EVAL_NYERI_2}{EVAL_NYERI_3}
+			</td>
+			<td align="center">{TGL EVAL NYERI}</td>
+		</tr>
+		<tr >
+			<td>8. Orientasi Ruang Perawatan<br></td>
+			<td>
+			{CHK_ORNTS}
+			</td>
+			<td align="center">{TGL EDU ORNTS}</td>
+			<td align="center">{DRS ORNTS}</td>
+			<td align="center">{NM SSR ORNTS}</td>
+			<td align="center">{TTD SSR ORNTS}</td>
+			<td>
+			{TPA_ORNTS_1}{TPA_ORNTS_2}{TPA_ORNTS_3}
+			</td>
+			<td>
+			{ME_ORNTS_1}{ME_ORNTS_2}{ME_ORNTS_3}
+			</td>
+			<td>
+			{SE_ORNTS}
+			</td>
+			<td align="center">{NM EDKTR ORNTS}</td>
+			<td align="center">{TTD EDKTR ORNTS}</td>
+			<td >
+			{EVAL_ORNTS_1}{EVAL_ORNTS_2}{EVAL_ORNTS_3}
+			</td>
+			<td align="center">{TGL EVAL ORNTS}</td>
+		</tr>
+		<tr >
+			<td>9. Penggunaan peralatan medis yang efektif dan aman : (sebutkan)<br>
+			{PRLTN MDS}
+			</td>
+			<td>
+			{CHK_PRLTN}
+			</td>
+			<td align="center">{TGL EDU PERALATAN}</td>
+			<td align="center">{DRS PRLTN}</td>
+			<td align="center">{NM SSR PRLTN}</td>
+			<td align="center">{TTD SSR PRLTN}</td>
+			<td>
+			{TPA_PRLTN_1}{TPA_PRLTN_2}{TPA_PRLTN_3}
+			</td>
+			<td>
+			{ME_PRLTN_1}{ME_PRLTN_2}{ME_PRLTN_3}
+			</td>
+			<td>
+			{SE_PRLTN_1}{SE_PRLTN_2}
+			</td>
+			<td align="center">{NM EDKTR PRLTN}</td>
+			<td align="center">{TTD EDKTR PRLTN}</td>
+			<td >
+			{EVAL_PRLTN_1}{EVAL_PRLTN_2}{EVAL_PRLTN_3}
+			</td>
+			<td align="center">{TGL EVAL PERALATAN}</td>
+		</tr>
+		<tr >
+			<td>10. Keselamatan Pasien</r><br>
+				* Resiko Jatuh</r><br>
+				* Pencegahan dan Pengendalian Infeksi<br>
+				&nbsp;&nbsp;&nbsp;- APD<br>
+				&nbsp;&nbsp;&nbsp;- Etika Batuk<br>
+				&nbsp;&nbsp;&nbsp;- Cuci Tangan<br>
+			</td>
+			<td><br>
+			{CHK_RSK_JTH}<br>
+			{CHK_INFKS}<br>
+			{CHK_APD}<br>
+			{CHK_EB}<br>
+			{CHK_CT}<br>
+			</td>
+			<td align="center">{TGL EDU KSLMTN}</td>
+			<td align="center">{DRS KSLMTN}</td>
+			<td align="center">{NM SSR KSLMTN}</td>
+			<td align="center">{TTD SSR KSLMTN}</td>
+			<td>
+			{TPA_KSLMTN_1}{TPA_KSLMTN_2}{TPA_KSLMTN_3}
+			</td>
+			<td>
+			{ME_KSLMTN_1}{ME_KSLMTN_2}{ME_KSLMTN_3}
+			</td>
+			<td>
+			{SE_KSLMTN_1}{SE_KSLMTN_2}
+			</td>
+			<td align="center">{NM EDKTR KSLMTN}</td>
+			<td align="center">{TTD EDKTR KSLMTN}</td>
+			<td >
+			{EVAL_KSLMTN_1}{EVAL_KSLMTN_2}{EVAL_KSLMTN_3}
+			</td>
+			<td align="center">{TGL EVAL KSLMTN}</td>
+		</tr>
+		<tr >
+			<td><r style="display:{CHK11}">11. Teknik Rehabilitasi / Fisioterapi</r><br>
+			<r style="display:{CHK_TKN_1}">{TKN1}</r><br>
+			<r style="display:{CHK_TKN_2}">{TKN2}</r>
+			</td>
+			<td><br>
+			{CHK_TKN_1}<br>
+			{CHK_TKN_2}<br>
+			</td>
+			<td align="center">{TGL EDU TKN}</td>
+			<td align="center">{DRS TKN}</td>
+			<td align="center">{NM SSR TKN}</td>
+			<td align="center">{TTD SSR TKN}</td>
+			<td>
+			{TPA_TKN_1}{TPA_TKN_2}{TPA_TKN_3}
+			</td>
+			<td>
+			{ME_TKN_1}{ME_TKN_2}{ME_TKN_3}
+			</td>
+			<td>
+			{SE_TKN_1}{SE_TKN_2}
+			</td>
+			<td align="center">{NM EDKTR TKN}</td>
+			<td align="center">{TTD EDKTR TKN}</td>
+			<td >
+			{EVAL_TKN_1}{EVAL_TKN_2}{EVAL_TKN_3}
+			</td>
+			<td align="center">{TGL EVAL TKN}</td>
+		</tr>
+		<tr >
+			<td>12. Program diit dan nutrisi<br>
+			{DIIT}
+			</td>
+			<td>
+			{CHK_DIIT}
+			</td>
+			<td align="center">{TGL EDU DIIT}</td>
+			<td align="center">{DRS DIIT}</td>
+			<td align="center">{NM SSR DIIT}</td>
+			<td align="center">{TTD SSR DIIT}</td>
+			<td>
+			{TPA_DIIT_1}{TPA_DIIT_2} {TPA_DIIT_3}
+			</td>
+			<td>
+			{ME_DIIT_1}{ME_DIIT_2}{ME_DIIT_3}
+			</td>
+			<td>
+			{SE_DIIT_1}{SE_DIIT_2}{SE_DIIT_3}
+			</td>
+			<td align="center">{NM EDKTR DIIT}</td>
+			<td align="center">{TTD EDKTR DIIT}</td>
+			<td >
+			{EVAL_DIIT_1}{EVAL_DIIT_2}{EVAL_DIIT_3}
+			</td>
+			<td align="center">{TGL EDU DIIT}</td>
+		</tr>
+		<tr >
+			<td>13. Cara penggunaan obat-obatan yang efektif dan aman<br>
+			{OBT1}<br>
+			14. Potensi efek samping obat-obatan yang diberikan<br>
+			{OBT2}<br>
+			15.	Potensi Interaksi Obat dengan obat dan atau obat dengan makanan   <br>
+			{OBT3}
+			</td>
+			<td>
+			{CHK_OBT_1}<br><br><br>
+			{CHK_OBT_2}<br><br><br>
+			{CHK_OBT_3}<br>
+			</td>
+			<td align="center">{TGL EDU OBAT}</td>
+			<td align="center">{DRS OBT}</td>
+			<td align="center">{NM SSR OBT}</td>
+			<td align="center">{TTD SSR OBT}</td>
+			<td>
+			{TPA_OBT_1}{TPA_OBT_2}{TPA_OBT_3}
+			</td>
+			<td>
+			{ME_OBT_1}{ME_OBT_2}{ME_OBT_3}
+			</td>
+			<td>
+			{SE_OBT_1}{SE_OBT_2}{SE_OBT_3}
+			</td>
+			<td align="center">{NM EDKTR OBT}</td>
+			<td align="center">{TTD EDKTR OBT}</td>
+			<td >
+			{EVAL_OBT_1}{EVAL_OBT_2}{EVAL_OBT_3}
+			</td>
+			<td align="center">{TGL EVAL OBAT}</td>
+		</tr>
+		<tr >
+			<td>16. PONEK<br>
+			- Tanda bahaya pada ibu hamil <br>
+			- Tanda bahaya pada nifas dan perawatan nifas<br>
+			- Tanda Bahaya pada bayi<br>
+			- Merawat bayi sehari hari <br>
+			- Cara pemberian ASI
+			</td>
+			<td><br>
+			{CHK_PNK_1}<br>
+			{CHK_PNK_2}<br><br>
+			{CHK_PNK_3}<br>
+			{CHK_PNK_4}<br>
+			{CHK_PNK_5}<br>
+			</td>
+			<td align="center">{TGL EDU PONEK}</td>
+			<td align="center">{DRS PNK}</td>
+			<td align="center">{NM SSR PNK}</td>
+			<td align="center">{TTD SSR PNK}</td>
+			<td>
+			{TPA_PNK_1}{TPA_PNK_2}{TPA_PNK_3}
+			</td>
+			<td>
+			{ME_PNK_1}{ME_PNK_2}{ME_PNK_3}
+			</td>
+			<td>
+			{SE_PNK_1}{SE_PNK_2}
+			</td>
+			<td align="center">{NM EDKTR PNK}</td>
+			<td align="center">{TTD EDKTR PNK}</td>
+			<td >
+			{EVAL_PNK_1} {EVAL_PNK_2} {EVAL_PNK_3}
+			</td>
+			<td align="center">{TGL EVAL PONEK}</td>
+		</tr>
+		<tr >
+			<td>17. Bina Rohani<br>
+			</td>
+			<td>
+			{BINA}
+			</td>
+			<td align="center">{TGL EDU BINA}</td>
+			<td align="center">{DRS BN}</td>
+			<td align="center">{NM SSR BN}</td>
+			<td align="center">{TTD SSR BN}</td>
+			<td>
+			{TPA_BN_1}{TPA_BN_2}{TPA_BN_3}
+			</td>
+			<td>
+			{ME_BN_1}{ME_BN_2}{ME_BN_3}
+			</td>
+			<td>
+			{SE_BN_1}{SE_BN_2}{SE_BN_3}
+			</td>
+			<td align="center">{NM EDKTR BN}</td>
+			<td align="center">{TTD EDKTR BN}</td>
+			<td >
+			{EVAL_BN_1} {EVAL_BN_2}{EVAL_BN_3}
+			</td>
+			<td align="center">{TGL EVAL BINA}</td>
+		</tr>
+		<tr>
+			<td>18. ADL (Activity Daily Living)<br>
+			- Istirahat <br>
+			- Persoalan Hygiene<br>
+			- Vulva  Hygiene
+			</td>
+			<td>
+			{IS ADL}
+			</td>
+			<td align="center">{TGL EDU ADL}</td>
+			<td align="center">{DRS ADL}</td>
+			<td align="center">{NM SSR ADL}</td>
+			<td align="center">{TTD SSR ADL}</td>
+			<td>
+			{TPA_ADL_1}{TPA_ADL_2}{TPA_ADL_3}
+			</td>
+			<td>
+			{ME_ADL_1}{ME_ADL_2}{ME_ADL_3}
+			</td>
+			<td>
+			{SE_ADL_1}{SE_ADL_2}
+			</td>
+			<td align="center">{NM EDKTR ADL}</td>
+			<td align="center">{TTD EDKTR ADL}</td>
+			<td >
+			{EVAL_ADL_1} {EVAL_ADL_2}{EVAL_ADL_3}
+			</td>
+			<td align="center">{TGL EVAL ADL}</td>
+		</tr>
+		<tr style="display:{IS MBL}">
+			<td>19. Mobilisasi / ambulasi <br>
+			</td>
+			<td>
+			{IS MBL}
+			</td>
+			<td align="center">{TGL EDU MBL}</td>
+			<td align="center">{DRS MBL}</td>
+			<td align="center">{NM SSR MBL}</td>
+			<td align="center">{TTD SSR MBL}</td>
+			<td>
+			{TPA_MBL_1}{TPA_MBL_2}{TPA_MBL_3}
+			</td>
+			<td>
+			{ME_MBL_1}{ME_MBL_2}{ME_MBL_3}
+			</td>
+			<td>
+			 {SE_MBL_1}{SE_MBL_2}
+			</td>
+			<td align="center">{NM EDKTR MBL}</td>
+			<td align="center">{TTD EDKTR MBL}</td>
+			<td >
+			{EVAL_MBL_1}{EVAL_MBL_2}{EVAL_MBL_3}
+			</td>
+			<td align="center">{TGL EVAL MBL}</td>
+		</tr>
+		<!-- BEGIN DYNAMIC BLOCK: kebutuhanedukasi -->
+			<tr >
+				 <td  width="20%">{ANGKA}. {KEBUTUHAN EDUKASI}</td>
+				 <td>{IS_KE}</td>
+				 <td align="center" >{TGL EDU}</td>
+				<td align="center" width="7%" >{DRS}</td>
+				<td align="center" width="8%">{NM SSR}</td>
+				<td align="center" width="3%">{TTD SSR}</td>
+				<td width="10%">
+					{TPA_1}{TPA_2}{TPA_3}
+				</td>
+				<td width="10%">
+					 {ME_1} {ME_2} {ME_3}
+				</td>
+				<td width="10%">
+					{SE_1}{SE_2}
+				</td>
+				<td align="center" width="10%">{NM EDKTR}</td>
+				<td align="center" width="5%">{TTD EDKTR}</td>
+				<td width="11%" style="margin-left:20px">
+					 {EVAL_1}{EVAL_2}{EVAL_3}
+				</td>
+				 <td align="center" >{TGL EVAL}</td>
+
+		</tr>
+		  <!-- END DYNAMIC BLOCK: kebutuhanedukasi -->
+	</table>
+	
+</DIV>
+</div>

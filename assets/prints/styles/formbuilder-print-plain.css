@@ -1,0 +1,69 @@
+/*
+ * JAPAR: NEW CSS UNTUK PRINT FORM BUILDER TANPA CSS BAWAAN TERA
+ * PURPOSE: UNTUK NORMALIZE CSS SESUAI YG TELAH DIBANGUN DI LOCAL
+ */
+	body {
+		font-family: Arial;
+	}
+
+
+	.print-tools {
+		background: #f8f8f8;
+    position: fixed;
+    width: 100%;
+    top: 0;
+    left: 0;
+    z-index: 99999;
+    border-bottom: 3px solid #dadada;	
+        padding: 5px 6px;
+	font-size: 12px;
+	}
+
+	.pass-the-tools {
+		margin-top: 3.5%;
+	}
+
+	.a-button {
+		text-decoration: none;
+    border: 1px solid #dadada;
+    padding: 5px;
+    text-transform: uppercase;
+	color: black;
+	box-shadow: 0 0 2px rgb(0 0 0 / 20%);
+	    padding: 5px 10px;
+}
+
+	    .inline {
+		    display: inline-block;
+	    }
+
+	    #previews {
+		    padding: 6px 6px;
+		    position: relative;
+	    }
+
+
+	    .line {
+		    border-bottom: 1px solid #dadada;
+		    margin-bottom: 15px;
+	    }
+
+
+	    .primary {
+		    background: #1867c0;
+    		    color: white;
+	    }
+
+	    .primary[disabled] {
+		    background: #cecece !important;
+	    }
+
+	    a.no-print { display: none !important; }
+	    a#CreateTTD { display: none !important; }
+
+	    @media print {
+		    .no-print {
+			    content: '' !important;
+			    display: none !important;
+		    }
+	    }

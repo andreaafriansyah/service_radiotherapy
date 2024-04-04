@@ -1,0 +1,54 @@
+<!-- start hutang_pasien_list.html -->
+<table width="100%"   >
+  <tr align="left" valign="middle"> 
+    <td height="25" bgcolor="#677E88"><font color="#FFFFFF"><img src="images/icon/patient1.gif" width="23"  align="absmiddle">&nbsp;{LIST_HUTANG_PASIEN} {TIPE}</font></td>
+  </tr>
+  <form method="GET" action="?" name="frm">
+    <input type="hidden" name="mod" value="report_keuangan">
+    <input type="hidden" name="cmd" value="summary_list">
+  </form>
+</table>
+<a href="?mod=report_keuangan&cmd=hutang_list&tipe=0&{SID}">{Pasien_Sudah_Keluar}</a>&nbsp; | &nbsp;
+<a href="?mod=report_keuangan&cmd=hutang_list&tipe=1&{SID}">{Pasien_Masih_Dirawat}</a>&nbsp; | &nbsp;
+<a href="?mod=report_keuangan&cmd=hutang_list&tipe=2&{SID}">{Semua_Pasien}</a>
+<div align="center"><br>
+  {PREVNEXT} </div>
+<table width="100%"   cellpadding="3">
+  <tr bgcolor="#DADDD0"> 
+    <td width="8%" align="center">{NO}</td>
+    <td width="15%" align="center">{NORM}</td>
+    <td width="31%" align="center" bgcolor="#DADDD0">{NAMA}</td>
+    <td width="36%" align="center">{TOTAL}</td>
+    <td width="10%" align="center">{Data_Transaksi}</td>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr > 
+    <td align="center">{VNO}</td>
+    <td align="center">{VNORM}</td>
+    <td >{VNAMA}</td>
+    <td align="right">{VTOTAL}</td>
+    <td align="center"><a href="?mod=act_search_patient_kasir&pid={PID}&{SID}"><img src="images/icon/warn.gif" alt="Lihat Data Transaksi Pasien" align="absmiddle" ></a></td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  {KOSONG} 
+  <tr bgcolor="#DADDD0"> 
+    <td height="2" colspan="5"></td>
+  </tr>
+</table>
+<div align="center">{PREVNEXT} 
+  <!-- end summary_keu_pemb_list.html -->
+</div><br>
+<table width="100%"   >
+  <tr> 
+    <td width="28%">&nbsp;</td>
+    <td >{TOT_HAL}</td>
+    <td width="31%" align="right" >{VTOTAL_HAL}</td>
+  </tr>
+  <tr> 
+    <td>&nbsp;</td>
+    <td >{TOT}</td>
+    <td align="right" >{VTOTAL}</td>
+  </tr>
+</table>
+<!-- end hutang_pasien_list.html -->
+

@@ -1,0 +1,38 @@
+<!-- start laporan_history_lock_coa_xls.html -->
+
+        <table border="1">
+            <thead>
+                <tr align="center"> 
+                    <th rowspan="2"  width="50px">No</th>
+                    <th rowspan="2">{{GROUP COA}}</th>
+                    <th rowspan="2">{{DIUBAH OLEH}}</th>
+                    <th rowspan="2">{{DIUBAH TGL}}</th>
+                    <th colspan="2">{{PERIODE LAMA}}</th>
+                    <th colspan="2">{{PERIODE BARU}} </th>
+                    <th rowspan="2">{{KETERANGAN}}</th>
+                </tr>
+                <tr align="center"> 
+                    <th style="width: 120px;">{{START}}</th>
+                    <th style="width: 120px;">{{END}}</th>
+                    <th style="width: 120px;">{{START}}</th>
+                    <th style="width: 120px;">{{END}} </th>
+                </tr>
+            </thead>
+            <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+                <tr > 
+                    <td>{VNO}</td>
+                    <td>{VGROUP}</td>
+                    <td>{VUBAHOLEH}</td>
+                    <td>{VUBAHTGL}</td>
+                    <td>{VOSTART}</td>
+                    <td>{VOEND}</td>
+                    <td>{VNSTART}</td>
+                    <td>{VNEND}</td>
+                    <td>{VKET}</td>
+                </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+            </tbody>
+        </table>
+
+<!-- End laporan_history_lock_coa_xls.html -->

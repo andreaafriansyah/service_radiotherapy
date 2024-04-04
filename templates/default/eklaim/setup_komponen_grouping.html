@@ -1,0 +1,377 @@
+<!-- START: setup_komponen_grouping.html -->
+<script type="text/javascript">
+function addRow(x,bphid=0,no=0,id_head=0,is_all='f',list_opsi_tambahan=''){
+	var tblList     = document.getElementById("tbl_"+x);
+	var tblBody     = tblList.tBodies[0];
+	var lastRow     = tblBody.rows.length;
+	var row         = tblBody.insertRow(lastRow);
+	// alert('woke=>'+x+' ashiap'+(lastRow+1));
+	$.ajax({
+		url 		: '?mod=eklaim&cmd=get_combo_header_bill',
+		data 		: {x:x,y:lastRow,bphid:bphid},
+		success		: function(data){
+			hasil = $.evalJSON(data);
+			// console.log(hasil.combobox);
+			var newCell      = row.insertCell(0);
+			newCell.innerHTML = hasil.combobox;
+
+			if(parseInt(x)%2==0){
+				var backcolor = '';
+			}else{
+				var backcolor = '#fbfbfb';
+			}
+
+			var txt_tbl = '<table width="100%" id="tbl_ket_'+(lastRow+1)+'_'+x+'" style="background-color:'+backcolor+';"><tr><td align="center" width="50%" class="label">Keterangan</td><td align="center" width="50%" class="label">Opsi</td></tr></table>';
+
+			var newCell      = row.insertCell(1);
+			newCell.innerHTML = txt_tbl;
+			newCell.style = "display:none;width:100%;";
+			newCell.id = "td_detail_"+(lastRow+1)+"_"+x;
+
+			//Kalo dari ready alias udh ada datanya
+			if(no != 0 && id_head != 0){
+				getCondition(no,id_head,bphid,is_all,list_opsi_tambahan);
+			}
+		}
+	});
+}
+
+function getCondition(x,y,val,is_all='f',list_opsi_tambahan=''){
+	$.ajax({
+		url 			: '?mod=eklaim&cmd=getCondition_header',
+		data			: {val:val,x:x,y:y,is_all:is_all,list_opsi_tambahan:list_opsi_tambahan},
+		type			: 'POST',
+		success 		: function(data){
+
+			//B: Delete Dulu Row Yg Udah Ada Detailnya
+			var tblList_before     = document.getElementById("tbl_ket_"+x+"_"+y);
+			var tblBody_before 	= tblList_before.tBodies[0];
+			var lastRow_before     = tblBody_before.rows.length;
+			if(lastRow_before > 1){
+				for(xx=1;xx<lastRow_before;xx++){
+					tblBody_before.deleteRow(1);
+				}
+			}
+			
+			//E: Delete Dulu Row Yg Ada
+
+			if(val == ''){
+				$("#td_detail_"+x+"_"+y).css('display','none');
+			}else{
+				$("#td_detail_"+x+"_"+y).css('display','');
+			}
+
+			var hasil = $.evalJSON(data);
+			no = 0;
+			br = '';
+			
+			hasil['ket'].forEach(function(element){
+				var tblList     = document.getElementById("tbl_ket_"+x+"_"+y);
+			    var tblBody     = tblList.tBodies[0];
+				var lastRow     = tblBody.rows.length;
+				var row         = tblBody.insertRow(lastRow);
+
+				var newCell      = row.insertCell(0);
+				if(hasil['at_tr'][no] != '')
+					newCell.id = hasil['at_tr'][no]+"_0";
+				newCell.innerHTML = element;
+				newCell.style = hasil['style'][no];
+
+				var newCell      = row.insertCell(1);
+				if(hasil['at_tr'][no] != '')
+					newCell.id = hasil['at_tr'][no]+"_1";
+			    newCell.align  = "center";
+				newCell.innerHTML = hasil['opsi'][no];
+				newCell.style = hasil['style'][no];
+				// console.log(element);		
+				// <tr>
+				// 				<td class="bdr">Is Konsul</td>
+				// 				<td class="bdr" align="center"><input type="checkbox" /></td>
+				// 			</tr>
+				
+				no++;
+
+				fn_use_all(x,y,val,is_all);
+			});
+			
+		}
+	});
+}
+
+function getDetail_header(x,y,val){
+	NewWindow('?mod=eklaim_auth&cmd=getDetail_header&x='+x+'&y='+y+'&val='+val,'pop',700,600,'yes');
+}
+
+function getDetail_header_kategori(x,y,val){
+	NewWindow('?mod=eklaim_auth&cmd=getDetail_header_kategori&x='+x+'&y='+y+'&val='+val,'pop',700,600,'yes');
+}
+
+function show_hide_data_set(val,x,y,ada){
+	if(ada == 1) //Masih Ada Session
+	{
+		$("#sdatats_"+val+"_"+x+"_"+y).css('display','');
+		$("#tr_"+val+"_"+x+"_"+y+"_0").css('background-color','#cefcce');
+		$("#tr_"+val+"_"+x+"_"+y+"_1").css('background-color','#cefcce');
+	}
+	else //Udah Kagak Ada Session
+	{
+		$("#sdatats_"+val+"_"+x+"_"+y).css('display','none');
+		$("#tr_"+val+"_"+x+"_"+y+"_0").css('background-color','white');
+		$("#tr_"+val+"_"+x+"_"+y+"_1").css('background-color','white');
+	}
+}
+
+function show_hide_data_set_kategori(val,x,y,ada){
+	if(ada == 1) //Masih Ada Session
+	{
+		$("#sdatats_kategori_"+val+"_"+x+"_"+y).css('display','');
+		$("#tr_kategori_"+val+"_"+x+"_"+y+"_0").css('background-color','#cefcce');
+		$("#tr_kategori_"+val+"_"+x+"_"+y+"_1").css('background-color','#cefcce');
+	}
+	else //Udah Kagak Ada Session
+	{
+		$("#sdatats_kategori_"+val+"_"+x+"_"+y).css('display','none');
+		$("#tr_kategori_"+val+"_"+x+"_"+y+"_0").css('background-color','white');
+		$("#tr_kategori_"+val+"_"+x+"_"+y+"_1").css('background-color','white');
+	}
+}
+
+function showDataTerSet(val,x,y){
+	NewWindow('?mod=eklaim_auth&cmd=showDataTerSet&x='+x+'&y='+y+'&val='+val,'pop',700,600,'yes');
+}
+
+function showDataTerSet_kategori(val,x,y){
+	NewWindow('?mod=eklaim_auth&cmd=showDataTerSet&x='+x+'&y='+y+'&val='+val+'&tipe=kategori_obat','pop',700,600,'yes');
+}
+
+function set_data_comp(val,x,y,ada,data){
+	$("#base_id_"+x+"_"+y+"_"+val).val(data);
+}
+
+function set_data_comp_kategori(val,x,y,ada,data){
+	$("#kel_brg_"+x+"_"+y+"_"+val).val(data);
+}
+
+function fn_is_konsul(x,y,val,is_checked){
+	if(is_checked){
+		$("#btn_id_mst_"+x+"_"+y+"_"+val).css('cursor','not-allowed');
+		$("#btn_id_mst_"+x+"_"+y+"_"+val).attr('disabled','disabled');
+
+		$("#is_use_all_"+x+"_"+y+"_"+val).attr('checked',false);
+	}else{
+		$("#btn_id_mst_"+x+"_"+y+"_"+val).css('cursor','pointer');
+		$("#btn_id_mst_"+x+"_"+y+"_"+val).removeAttr('disabled');
+	}
+}
+
+function fn_use_all(x,y,val,is_checked){
+	if(is_checked == 't') is_checked = true;
+	else if(is_checked == 'f')is_checked = false;
+	// $("input,textarea").each(function(){MWJ_findObj($(this).attr("readonly","readonly"))});
+	if(is_checked){
+		$("#btn_id_mst_"+x+"_"+y+"_"+val).css('cursor','not-allowed');
+		$("#btn_id_mst_"+x+"_"+y+"_"+val).attr('disabled','disabled');
+
+		$("#btn_id_mst_kategori_"+x+"_"+y+"_"+val).css('cursor','not-allowed');
+		$("#btn_id_mst_kategori_"+x+"_"+y+"_"+val).attr('disabled','disabled');
+
+		$("#is_konsul_"+x+"_"+y+"_"+val).attr('checked',false);
+		$("#is_konsul_"+x+"_"+y+"_"+val).attr('disabled','disabled');
+
+		$("#is_bpjs_"+x+"_"+y+"_"+val).attr('checked',false);
+		$("#is_bpjs_"+x+"_"+y+"_"+val).attr('disabled','disabled');
+
+		$("#base_id_"+x+"_"+y+"_"+val).attr("disabled","disabled");
+		$("#kel_brg_"+x+"_"+y+"_"+val).attr("disabled","disabled");
+	}else{
+		$("#btn_id_mst_"+x+"_"+y+"_"+val).css('cursor','pointer');
+		$("#btn_id_mst_"+x+"_"+y+"_"+val).removeAttr('disabled');
+
+		$("#btn_id_mst_kategori_"+x+"_"+y+"_"+val).css('cursor','pointer');
+		$("#btn_id_mst_kategori_"+x+"_"+y+"_"+val).removeAttr('disabled');
+
+		$("#is_konsul_"+x+"_"+y+"_"+val).removeAttr('disabled');
+
+		$("#is_bpjs_"+x+"_"+y+"_"+val).removeAttr('disabled');
+
+		$("#base_id_"+x+"_"+y+"_"+val).removeAttr("disabled");
+		$("#kel_brg_"+x+"_"+y+"_"+val).removeAttr("disabled");
+	}
+}
+</script>
+<style>
+.bdr, .label {
+	border:1px solid grey !important;
+}
+
+#load_awal {
+	width:100%;
+	text-align:center;
+	position:fixed;
+	background-color:black;
+	height:100%;
+	top:0;
+	bottom: 0;
+	left: 0;
+	right: 0;
+	/*opacity:0.6;*/
+	padding-top:100px;
+	/*background: rgba(255,255,255,.8) url('images/loading2.gif') center center no-repeat;*/
+	background: #fff url('images/loading2.gif') center center no-repeat;
+	z-index: 100000;
+	display: none;
+}
+
+table th { text-align: center !important; }
+</style>
+<div id="load_awal" ></div>
+
+<div class="general-container">
+
+<h1>{{Setup Komponen Grouping E-Klaim}}</h1>
+<form class="forms" method="post" name="frm" id="frm" action="?mod=eklaim&cmd=setup_komponen_grouping_act">
+<header>
+	<div style="text-align:right;">
+		<input type="button" value="Simpan" class="btn btn-primary" onClick="checking();" />
+		
+	</div>
+</header>
+
+	<table width="100%" class="typ1 strp">
+	<tr>
+		<thead>
+			<th width="5%">{{No}}</th>
+			<th>{{Komponen}}</th>
+			<th>{{Header Bill}}</th>
+			<th></th>
+    	</thead>	
+	</tr>
+	<!-- BEGIN DYNAMIC BLOCK: row -->
+	<tr style="background-color:{BCKTR};">
+		<td align="center">{VNO}.</td>
+		<td class="label"><b>{VKET}</b></td>
+		<td width="70%">
+			<table width="100%" id="tbl_{VNO}"  style="background-color:{BCKTR};">
+				<tr>
+					<td width="25%">{CBBPHID}</td>
+					<td id="td_detail_1_{VNO}" style="display:none;">
+						<table width="100%" id="tbl_ket_1_{VNO}">
+							<tr>
+								<td align="center" width="70%" class="label">Keterangan</td>
+								<td align="center" width="50%" class="label">Opsi</td>
+							</tr>
+						</table>
+					</td>
+					
+				</tr>
+			</table>
+		</td>
+		<td align="center"><input type="button" value="Tambah Header Bill" class="btn btn-default" onClick="addRow({VNO});" /></td>
+	</tr>
+	<!-- END DYNAMIC BLOCK: row -->
+</table>
+<footer>
+	<input type="button" value="Simpan" class="btn btn-primary" onClick="checking();" />
+</footer>
+</form>
+</div>
+<script type="text/javascript">
+function checking()
+{
+	var obj = $(".sel_head");
+	var result = Object.keys(obj).map(function(key) {
+	  return [Number(key), obj[key]];
+	});
+	// console.log(result[0][1].id);
+	var data_sel_head = [];
+	var data_sel_double = [];
+	var hardcode_bphid = ["3","16","30","40"]; //Inpo mang amad.. jika BPHID ini.. tak perlu munculkan alert :D
+	var txt_bphid = [{TXT_BPHID}];
+	var txt_komponen = [{TXT_KOMPONEN}];
+	var txt_alert = '';
+	var txt_alert_komponen = [];
+	if(Array.isArray(result)){
+		result.forEach(function(elem){
+			if(!isNaN(elem[0]) && elem[1].value != '' && hardcode_bphid.includes(elem[1].value) === false ){
+				var id_komp = elem[1].id.split("_");
+				if(!txt_alert_komponen[txt_bphid[elem[1].value]]) txt_alert_komponen[txt_bphid[elem[1].value]] = '';
+				txt_alert_komponen[txt_bphid[elem[1].value]] += txt_komponen[id_komp[2]]+",";
+				if(data_sel_head.includes(elem[1].value)){
+					if(!data_sel_double.includes(txt_bphid[elem[1].value])) {
+						data_sel_double.push(txt_bphid[elem[1].value]);
+						// txt_alert += "- "+txt_bphid[elem[1].value]+"\n";
+					}
+				}
+				data_sel_head.push(elem[1].value);
+			}
+		});
+	}
+
+	/*
+	console.log(data_sel_head);
+	console.log(data_sel_double);
+	console.log(txt_alert);
+	*/
+	
+	data_sel_double.forEach(function(datana){
+		txt_alert += "- "+datana+"\n";
+		if(txt_alert_komponen[datana]){
+			var arr_alert_komp = txt_alert_komponen[datana].split(",");
+			if(Array.isArray(arr_alert_komp)){
+				arr_alert_komp.forEach(function(data_alert){
+					if(data_alert)
+						txt_alert += " -> "+data_alert+"\n";
+				});
+			}
+		}
+	});
+
+	if(txt_alert){
+		if(confirm("Header Bill Berikut, di Gunakan di Lebih Dari 1 Komponen :\n"+txt_alert+"\nLanjutkan Proses ?"))
+			$("#frm").submit();
+	}else{
+		$("#frm").submit();
+	}
+}
+
+$(document).ready(function(){
+	//$("form").css("display","none");
+	//$("#load_awal").fadeIn();
+	//setTimeout(function(){$("#load_awal").fadeOut();$("form").fadeIn();},2000);
+
+	<!-- BEGIN DYNAMIC BLOCK: row_data -->
+	if('{ID_HEAD}' != ''){
+		var list_bphid = '{LIST_BPHID}';
+		var list_is_all = '{LIST_IS_ALL}';
+		var list_opsi_tambahan = '{LIST_OPSI_TAMBAHAN}';
+		var id_head = '{ID_HEAD}';
+		var arr_list_bphid = list_bphid.split(",");
+		var arr_list_is_all = list_is_all.split(",");
+		// console.log(list_opsi_tambahan);
+		no=1;
+		arr_list_bphid.forEach(function(element){
+			is_all = 'f';
+			arr_list_is_all.forEach(function(e){
+
+				if(e == element) // Jika BPHID ini is_all nya true
+				{
+					is_all = 't';
+				}
+			});
+
+			if(no != 1)
+				addRow(id_head,element,no,id_head,is_all,list_opsi_tambahan);
+			else{
+				$("#header_"+no+"_"+id_head).val(element);
+				getCondition(no,id_head,element,is_all,list_opsi_tambahan);
+			}
+
+			$("#header_"+no+"_"+id_head).val(element);
+
+			no++;
+		});
+	}
+	<!-- END DYNAMIC BLOCK: row_data -->
+});
+</script>
+<!-- END: setup_komponen_grouping.html -->

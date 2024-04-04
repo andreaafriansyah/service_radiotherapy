@@ -1,0 +1,198 @@
+<!-- start ap_ar_settlement_rep_param -->
+<script src="images/calendar2.js" type=text/javascript></script>
+<script src="images/calendar2-en.js" type=text/javascript></script>
+<script src="images/calendar2-start.js" type=text/javascript></script>
+
+<h1>Settlement Report <font size=1>As Per {sdate} until {edate}</font></h1>
+
+<script language="javascript">
+function just_reload()
+{
+	frm.action = frm.action + '&reload=t';
+	frm.submit();
+}
+</script>
+<div id="tableOut">
+<form name="frm" id="frm" action="?mod={MOD}&cmd={CMD}" method="post" style="width: 400px; margin: 0 auto 10px auto;">
+<table width="100%"  align="center" >
+    <tr> 
+      <td class="label" width="17%">Periode</td>
+      <td width="1%">:</td>
+      <td align="left">
+      <input type="text" id="sdate" name="sdate" value="{sdate}" maxlength="10" size="10"><img width="16"  onclick="return showCalendar('sdate', 'dd-mm-y')" src="images/date_picker.gif"/> 
+Until <input type="text" id="edate" name="edate" value="{edate}" maxlength="10" size="10"><img width="16"  onclick="return showCalendar('edate', 'dd-mm-y')" src="images/date_picker.gif"/>
+</td>
+    </tr>
+    <tr> 
+      <td class="label" width="17%">COA</td> <td width="1%">:</td>
+      <td align="left">{coaid_ap}</td>
+    </tr>
+    <tr>
+      <td class="label">Supplier</td> <td>:</td>
+      <td align="left">{coid}</td>
+    </tr>
+<!--    
+    <tr> 
+      <td class="grayed" width="17%">Show Outstanding Only ?</td> <td width="1%">:</td>
+      <td align="left"><input name='show_all' type=checkbox value='checked' {SHOW_ALL}></td>
+    </tr>
+-->
+  </table>
+  <input type="submit" name="submit" value="Submit" class="button" >&nbsp;
+  <input type="button" name="xls" value="To xls" class="button" 
+		onclick="window.location.href='print.php?mod={MOD}&xls=t&submit=Submit&print_plain=y&__submenu=1&cmd={CMD}&sdate='+frm.sdate.value+'&edate='+frm.edate.value+'&coid='+frm.coid.value+'&{SID}&coaid_ap='+frm.coaid_ap.value">
+</form>
+</div>
+
+<!-- START : ICEP 121012 -->
+<link rel="stylesheet" href="assets/autocomplete_cp/css/jquery.ui.all_cp.css">
+<!--<script src="assets/autocomplete_cp/js/jquery-1.8.0.js"></script> -->
+<script type="text/javascript" src="assets/scripts/jquery.json-2.2.js"></script>
+<script src="assets/autocomplete_cp/js/jquery.ui.core_cp.js"></script>
+<script src="assets/autocomplete_cp/js/jquery.ui.widget_cp.js"></script>
+<script src="assets/autocomplete_cp/js/jquery.ui.button_cp.js"></script>
+<script src="assets/autocomplete_cp/js/jquery.ui.position_cp.js"></script>
+<script src="assets/autocomplete_cp/js/jquery.ui.autocomplete_cp.js"></script>
+<style>
+.ui-combobox {
+	position: relative;
+	display: inline-block;
+}
+.ui-combobox-toggle {
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	margin-left: -1px;
+	padding: 0;
+	/* adjust styles for IE 6/7 */
+	*height: 1.7em;
+	*top: 0.1em;
+}
+.ui-combobox-input {
+	margin: 0;
+	padding: 0.3em;
+}
+</style>
+<script>
+(function( $ ) {
+	$.widget( "ui.combobox", {
+		_create: function() {
+			var input,
+				self = this,
+				select = this.element.hide(),
+				selected = select.children( ":selected" ),
+				value = selected.val() ? selected.text() : "",
+				wrapper = this.wrapper = $( "<span>" )
+					.addClass( "ui-combobox" )
+					.insertAfter( select );
+
+			input = $( "<input size='50'>" )
+                .attr( "title", "Silakan ketik nama penjamin yang dicari !" )
+				.appendTo( wrapper )
+				.val( value )
+				.addClass( "ui-state-default ui-combobox-input" )
+				.autocomplete({
+					delay: 0,
+					minLength: 0,
+					source: function( request, response ) {
+						var matcher = new RegExp( $.ui.autocomplete.escapeRegex(request.term), "i" );
+						response( select.children( "option" ).map(function() {
+							var text = $( this ).text();
+							if ( this.value && ( !request.term || matcher.test(text) ) )
+								return {
+									label: text.replace(
+										new RegExp(
+											"(?![^&;]+;)(?!<[^<>]*)(" +
+											$.ui.autocomplete.escapeRegex(request.term) +
+											")(?![^<>]*>)(?![^&;]+;)", "gi"
+										), "<font style='font-size: 1em; font-weight:bold;'>$1</font>" ),
+									value: text,
+									option: this
+								};
+						}) );
+					},
+					select: function( event, ui ) {
+						ui.item.option.selected = true;
+						self._trigger( "selected", event, {
+							item: ui.item.option
+						});
+                      
+					},
+					change: function( event, ui ) {
+						if ( !ui.item ) {
+							var matcher = new RegExp( "^" + $.ui.autocomplete.escapeRegex( $(this).val() ) + "$", "i" ),
+								valid = false;
+							select.children( "option" ).each(function() {
+								if ( $( this ).text().match( matcher ) ) {
+									this.selected = valid = true;
+                                  
+									return false;
+								}
+							});
+							if ( !valid ) {
+								// remove invalid value, as it didn't match anything
+								$( this ).val( "" );
+								select.val( "" );
+								input.data( "autocomplete" ).term = "";
+								return false;
+							}
+						}
+					}
+				})
+				.addClass( "ui-widget ui-widget-content ui-corner-left" );
+
+			input.data( "autocomplete" )._renderItem = function( ul, item ) {
+				return $( "<li></li>" )
+					.data( "item.autocomplete", item )
+					.append( "<a>" + item.label + "</a>" )
+					.appendTo( ul );
+			};
+
+			$( "<a>" )
+				.attr( "tabIndex", -1 )
+				.attr( "title", "Show All Items" )
+				.appendTo( wrapper )
+				.button({
+					icons: {
+						primary: "ui-icon-triangle-1-s"
+					},
+					text: false
+				})
+				.removeClass( "ui-corner-all" )
+				.addClass( "ui-corner-right ui-combobox-toggle" )
+				.click(function() {
+					// close if already visible
+					if ( input.autocomplete( "widget" ).is( ":visible" ) ) {
+						input.autocomplete( "close" );
+						return;
+					}
+
+					// work around a bug (likely same cause as #5265)
+					$( this ).blur();
+
+					// pass empty string as value to search for, displaying all results
+					input.autocomplete( "search", "" );
+					input.focus();
+				});
+		},
+
+		destroy: function() {
+			this.wrapper.remove();
+			this.element.show();
+			$.Widget.prototype.destroy.call( this );
+           
+		}
+	});
+    
+})( jQuery );
+
+$(function() {
+	$( "#coid" ).combobox();
+});
+
+</script>
+<!-- END : ICEP -->
+<!-- end finance_ap_register_invoice --> 
+
+
+<!-- end ap_ar_settlement_rep_param -->

@@ -1,0 +1,546 @@
+<!-- start surat_keterangan_lahir_new.html -->
+<script language="JavaScript">
+function disableCtrlKeyCombination(e)
+{
+        //list all CTRL + key combinations you want to disable
+       var key;
+        var isCtrl;
+
+        if(window.event)
+        {
+                key = window.event.keyCode;     //IE
+                if(window.event.ctrlKey)
+                {
+                        alert('Gunakan tombol print di pojok kiri atas!!');
+                        return false;//isCtrl = true;
+                }
+        }
+        else
+        {
+                key = e.which;     //firefox
+                if(e.ctrlKey)
+                {
+                        alert('Gunakan tombol print di pojok kiri atas!!');
+                        return false;
+                }
+        }
+
+        return true;
+}
+
+function printPage() { 
+    var vnomor = $('#vnomor').val();
+    var vdokter = $('#vdokter').val();
+    var vdokter2 = $('#vdokter2').val();
+    var vdiberikan_tgl = $('#vdiberikan_tgl').val();
+    //var vkb = $('#vkb').val();
+    //var vkembar = $('#vkembar').val();
+    if(vnomor==''){ vnomor = '&nbsp;&nbsp;&nbsp;'; }
+    if(vdokter==''){ vdokter = '&nbsp;&nbsp;&nbsp;'; }
+    if(vdokter2==''){ vdokter2 = '&nbsp;&nbsp;&nbsp;'; }
+    if(vdiberikan_tgl==''){ vdiberikan_tgl = '&nbsp;&nbsp;&nbsp;'; }
+    //if(vkb==''){ vkb = '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'; }
+    //if(vkembar==''){ vkembar = '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'; }
+      
+  //$('#vpj_text').html('('+vpj+')');
+  //$('#vpetugas_text').html('('+vpetugas+')');
+  
+    document.getElementById('divButtons').style.display='none'; 
+    $('#vnomor_text').html('{NOMOR} : '+vnomor);
+    $('#vdokter_text').html('('+vdokter+')');
+     $('#vdokter_text2').html('('+vdokter2+')');
+    $('#vdiberikan_tgl_text').html('Diberikan Tanggal : '+vdiberikan_tgl+'');
+    //$('#vkb_text').html(''+vkb+'');
+    //$('#vkembar_text').html(''+vkembar+'');
+    window.print();
+    document.getElementById('divButtons').style.display='';
+    $('#vnomor_text').html('{NOMOR} : <input type="text" name="nomor" id="vnomor" value="'+vnomor+'" />');
+    $('#vdokter_text').html('(<input type="text" id="vdokter" name="vdokter" value="'+vdokter+'" style="text-align: center;" />)');
+    $('#vdokter_text2').html('(<input type="text" id="vdokter2" name="vdokter2" value="'+vdokter2+'" style="text-align: center;" />)');
+    $('#vdiberikan_tgl_text').html('Diberikan Tanggal : <input type="text" name="vdiberikan_tgl" id="vdiberikan_tgl" value="'+vdiberikan_tgl+'" />');
+    //$('#vkb_text').html('<input type="text" name="vkb" id="vkb" value="'+vkb+'" />');
+    //$('#vkembar_text').html('<input type="text" name="vkembar" id="vkembar" value="'+vkembar+'" />');
+    return false;
+}
+
+function show_nomor1(){
+    document.getElementById('nomor1').style.display='';
+    document.getElementById('nomor2').style.display='none';
+}
+function show_nomor2(){
+    document.getElementById('nomor1').style.display='none';
+    document.getElementById('nomor2').style.display='';
+}
+
+function show_depan(){
+    document.getElementById('show_depan').style.display = '';
+    document.getElementById('show_belakang').style.display = 'none';
+}
+
+function show_belakang(){
+    document.getElementById('show_depan').style.display = 'none';
+    document.getElementById('show_belakang').style.display = '';
+}
+
+function show_copy(){
+    var check = document.getElementById('show_copy').checked;
+    if(check == true){
+        //alert('true');
+        document.getElementById('copy_page').style.display = '';
+        document.getElementById('copy_page2').style.display = '';
+    }else{
+        //alert('false');
+        document.getElementById('copy_page').style.display = 'none';
+        document.getElementById('copy_page2').style.display = 'none';
+    }
+    //document.getElementById('copy_page').style.display = 'none';
+    //document.getElementById('copy_page').style.display = '';
+}
+</script>
+
+<style type="text/css">
+    .print_spasi_1 table td { padding: 10px; }
+</style>
+
+<body onKeyPress="return disableCtrlKeyCombination(event);">
+<div class="print_function" id="divButtons">
+  <input name="button2" type="button"  onClick="printPage();" value = "Print"  />
+  <input type="button" value = "Tutup" onClick="JavaScript:window.close();"  />&nbsp;&nbsp;
+  <span style="font-size:0.75em;">
+  <input type="radio" name="pilih_print" id="print_depan"  value="depan" onClick="show_depan();" {CHK_PRINT1}> Print depan &nbsp;
+  <input type="radio" name="pilih_print" id="print_belakang" value="belakang" onClick="show_belakang();" {CHK_PRINT2}> Print belakang &nbsp; 
+  <input type="checkbox" name="show_copy" id="show_copy" value="t" onClick="show_copy(this);" /> Copy page
+  <!--input type="radio" name="nomor_skl" id="print_depan"  value="nomor1" onClick="show_nomor1();"> Nomor SKL-N &nbsp;
+  <input type="radio" name="nomor_skl" id="print_belakang" value="nomor2" onClick="show_nomor2();"> Nomor SKL-SC &nbsp; -->
+  </span>
+</div>
+
+<div  class="print_spasi_1">
+<div style="margin-top: 1.5cm;"></div>
+<div style="width: 19.5cm; margin: 0 auto 5px auto;">
+
+<div id="show_depan" style="display: ">
+
+<!--table width="100%">
+<tr>
+    <td width="50%">
+    <div style=" display:block; margin-bottom:5px;"><img style="width:200px;" src="{VLOGO}"></div>
+    <div style="text-align:center; margin-bottom:10px; font-size:0.8em;">
+        <span>{VRS_ADDR}, {VRS_CITY} - {VRS_ZIP} Telp. : {VRS_PHONE} (Hunting) Fax : {VRS_FAX}</span>
+    </div>
+    </td>
+    <td style="text-align: center;">
+    <p style="font-size: 1.3em;font-weight: bold; margin-top: 50px;">{SURAT_KETERANGAN_LAHIR}</p>
+    <p style="font-size: 1.3em;font-weight: bold; font-style: italic;">Birth Certificate</p>
+    <u><div id="vnomor_text" style="float: none;font-size: 1.2em;font-weight: bold;">{NOMOR} : <input type="text" name="nomor" id="vnomor" value="{VNOMOR}" /></div></u>
+    </td>
+</tr>
+</table-->
+<div style="border-width:1px; border-style:solid;border-color:#000000;">
+<div style="border-width:2px; border-style:double;border-color:#000000; margin: 2px;">
+<table width="100%">
+<tr>
+    <td width="3%">
+        <div id="copy_page" style="display: none; position: absolute; font-size: 1.5em; margin-bottom: -10px; margin-left: 200px; margin-top: 13px;font-weight: bold;">copy</div>
+        <div style=" display:block; margin-bottom:0px;">
+            <img style="width:150px; height:60px; margin-left:0px;margin-top:5px; position: relative;" src="{VLOGO}">
+        </div>
+    </td>
+    <td style="text-align: left;">
+    <p style="font-size: 1.75em;font-weight: bold; margin-top: 10px;">OMNI Hospitals</p>
+    <p style="font-size: 1.1em; ">Jl.Pulo Ribung Kelurahan Pekayon Jaya, BEKASI - JAWA BARAT</p>
+    <p style="font-size: 1.1em; ">Phone : (021) 29779999</p>
+    <!--div id="copy_page2" style="display: none; position: absolute; font-size: 1.5em; margin-bottom: -10px; margin-left: 250px; margin-top: -22px;font-weight: bold;">(copy)</div-->
+    <!--div style="float: none;font-size: 1.2em;font-weight: bold;"></div-->
+    </td>
+</tr>
+</table>
+<!--div style="border-bottom:2px; margin-right:15px; margin-left:15px; border-style:solid;border-color:#000000;"></div>
+<div style="border-bottom:1px; margin-top:2px; margin-right:15px; margin-left:15px; border-style:solid;border-color:#000000;"></div-->
+
+<div style="width: 18cm;border-width:2px; margin: 0 auto 5px auto; font-size:13pt;">
+<p align="center" style="font-weight: bold; margin-top: 0px;font-family: arial;font-size:15pt;"><br>SURAT KETERANGAN KELAHIRAN</p>
+<div id="nomor1" style="display: "><p align="center" style="font-weight: normal; margin-top: 0px;font-family: arial;font-size:12pt;"><br>NOMOR {VNOMOR}</p></div>
+<!--div id="nomor2" style="display:none"><p align="center" style="font-weight: normal; margin-top: 0px;font-family: arial;font-size:12pt;"><br>NOMOR {VNOMOR2}</p></div><br><br-->
+
+<br><br>
+
+<table width="100%" style="font-size: 11pt; vertical-align: top;" class="cleared" id="skl_depan">
+<!--p align="center" style="font-style:italic">Bismillahirrohmanirrohim</p><br><br-->
+<p align="">&nbsp;&nbsp;&nbsp;<i>Diberikan kepada Bayi {VGENDER}</i><br>
+        <tr>
+            <td>Nama </td>
+            <td colspan="3">: {VBAYI}</td>
+        </tr>
+        <tr>
+            <td>Nama Ibu </td>
+            <td colspan="3">: {VIBU}</td>
+        </tr>
+        <!--tr>
+            <td>Nama Ayah </td>
+            <td colspan="3">: {VAYAH}</td>
+        </tr>
+        <tr>
+            <td>Pekerjaan</td>
+            <td colspan="3">:{VJOB_AYAH}<td>
+        </tr-->
+        <tr>
+            <td>Alamat</td>
+            <td colspan="3">: {VADDR_IBU}<td>
+        </tr>
+        <tr>
+            <td>Dilahirkan </td>
+            <!--td colspan="2" >: {VHARI}</td><td>Tanggal : {VTGL} &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 
+            Jam : {VJAM}</td-->
+            <td colspan="2">: Hari : {VHARI_NEW}</td>
+            <td>Jam : {VJAM} </r></td>
+        </tr>
+         <tr>
+            <td></td>
+            <!--td colspan="2" >: {VHARI}</td><td>Tanggal : {VTGL} &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 
+            Jam : {VJAM}</td-->
+            <td colspan="2">&nbsp;&nbsp;Tanggal : {VTGL_BARU} </td>
+            <td>Tahun : {VTAHUN} </r></td>
+        </tr>
+        <tr>
+            <td>Berat badan lahir </td>
+            <td colspan="3" >: {VWEIGHT}</td>
+        </tr>
+        <tr>
+            <td>Panjang badan </td>
+            <td colspan="3" >: {VLENGTH} </r></td>
+        </tr>
+        <tr>
+            <td>Dengan Pertolongan </td>
+            <td colspan="3" >: <input type="text" name="pertolongan" style="width: 300px;"></td>
+        </tr>
+        <tr>
+            <td>Di Rumah Sakit </td>
+            <td colspan="3" >: Omni Hospital </r></td>
+        </tr>
+        <!--tr>
+            <td colspan="4"> <br>Semoga anak tersebut kelak menjadi anak yang sholeh, Amin<br><br>
+    Surat keterangan kelahiran ini dibuat untuk dapat dipergunakan bagi yang berkepentingan sebagaimana mestinya.</td>
+        </tr-->
+</p>
+<tr>
+    <td>
+    <table style="margin-top: 30px;">
+        <tr>
+            <td >
+            </td>
+        </tr>
+    </table>
+    </td>
+    <td></td>
+    <td align="center">
+   
+    </td>
+</tr>
+</table>
+
+ <table  style="margin-top:px;margin-left:50px; padding: 10px;">
+        <tr>
+            <td align="center">Ka. Pelayanan Medis
+            <br/>OMNI Hospital,
+            </td>
+            <td align="center" style="padding-left:240px">{VKOTA}, {VTGLNOW}
+            <br/>Penolong Persalinan,
+            </td>
+        </tr>
+        <tr>
+            <td height="60px"></td>
+        </tr>
+        <tr>
+        <td align="center">
+            <div >(Ance Situmorang, dr)</div>
+            <br/>
+            </td>
+            <td align="center" style="padding-left:240px">
+            <div >({VDOKTER})</div>
+            <br/>
+            </td>
+        </tr>
+    </table>
+</div>
+
+</div><!-- end border 2 -->
+</div><!-- end border 1 -->
+</div><!-- end show_depan -->
+
+<div id="show_belakang" style="display:none">
+<div style="border-width:1px; border-style:solid;border-color:#000000;">
+<div style="border-width:2px; border-style:double;border-color:#000000; margin: 2px;">
+<table width="100%">
+<tr>
+    <td width="55px" style=" border-right:2px #000 solid;text-align:center;">
+    <div id="copy_page" style="display: none; position: absolute; font-size: 1.5em; margin-bottom: -10px; margin-left: 200px; margin-top: 13px;font-weight: bold;">copy</div>
+    <div style=" display:block; margin-bottom:0px;font-size:9pt;"><img style="width:50px;margin-left:0px;margin-top:5px; position: relative;" src="{VLOGO}"><br><br>OMNI Hospital</div>
+    </td>
+    <td width="130px" style="border-right:2px #000 solid;text-align: center;">
+    <p style="font-size: 1.75em;font-weight: bold; margin-top: 10px;">BAYI BARU LAHIR</p>
+    <!--div id="copy_page2" style="display: none; position: absolute; font-size: 1.5em; margin-bottom: -10px; margin-left: 250px; margin-top: -22px;font-weight: bold;">(copy)</div-->
+    </td>
+    <td width="180px">
+        <p style="font-size: 1.35em;font-weight: normal; margin-bottom: 20px;">Nama &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: {VBAYI}</p>
+        <p style="font-size: 1.35em;font-weight: normal; margin-top: 0px;">No RM &nbsp;&nbsp;&nbsp;&nbsp;: {VRM_BAYI}</p>
+        <p style="font-size: 1.35em;font-weight: normal; margin-top: 20px;">Tgl Lahir &nbsp;: {VTGL}</p>
+    </td>
+</tr>
+</table>
+<div style="border-bottom:2px; border-style:solid;border-color:#000000;"></div>
+<div style="border-bottom:1px; margin-top:2px; border-style:solid;border-color:#000000;"></div>
+
+<div style="width: 18.5cm;border-width:2px; margin: 0 auto 5px auto; font-size:1.1em;">
+<table width="100%" style="vertical-align: top;" class="cleared">
+        
+</table>
+<table width="100%" style="vertical-align: top;" class="cleared">
+        <tr style="font-size:12px;">
+            <td><b><u>STATUS PRAESENS</u></b></td>
+            <!--td> : &nbsp;&nbsp;Dibuat pada tgl. &nbsp;&nbsp; : {dibuat}</td><td> Jam &nbsp;&nbsp; : {jam}</td-->
+        </tr>
+        <tr style="font-size:12px;">
+            
+            <!--td> &nbsp;&nbsp;&nbsp;&nbsp;Bayi Umur  &nbsp;&nbsp; : {dibuat}</td><td> Hari &nbsp;&nbsp; : {jam}</td><td> Jam &nbsp;&nbsp; : {jam}</td-->
+            <td>Bayi Umur </td><td>: <input type="text" name="tgl" style="border-bottom:1px solid #000;border-top:0px solid #000;border-right:0px solid #000;border-left:0px solid #000;" ></td>
+        </tr>
+        <tr style="font-size:12px;">
+            <!--td> &nbsp;&nbsp;&nbsp;&nbsp;Berat Badan  &nbsp;&nbsp; : {dibuat}</td><td> Panjang Badan &nbsp;&nbsp; : {jam}</td-->
+            <td>Berat Badan </td><td>: <input type="text" name="tgl" style="border-bottom:1px solid #000;border-top:0px solid #000;border-right:0px solid #000;border-left:0px solid #000;" ></td>
+        </tr>
+        <tr style="font-size:12px;">
+            <!--td> &nbsp;&nbsp;&nbsp;&nbsp;Nadi  &nbsp;&nbsp; : {dibuat}</td><td> Suhu Badan &nbsp;&nbsp; : {jam}</td-->
+            <td>Nadi </td><td>: <input type="text" name="tgl" style="border-bottom:1px solid #000;border-top:0px solid #000;border-right:0px solid #000;border-left:0px solid #000;" ></td>
+        </tr>
+        <tr style="font-size:12px;">
+            <td><b><u>KEADAAN UMUM</u></b></td>
+        </tr>
+        <tr style="font-size:12px;">
+            <!--td><b><u>KEADAAN UMUM</u></b></td>
+            <td> &nbsp;&nbsp;&nbsp;&nbsp;Kesan  &nbsp;&nbsp; : {dibuat}</td><td> Pergerakan &nbsp;&nbsp; : {jam}</td-->
+            <td>Kesan </td><td>: <input type="text" name="tgl" style="border-bottom:1px solid #000;border-top:0px solid #000;border-right:0px solid #000;border-left:0px solid #000;" ></td>
+        </tr>
+        <tr style="font-size:12px;">
+            <!--td> &nbsp;&nbsp;&nbsp;&nbsp;Warna  &nbsp;&nbsp; : {dibuat}</td><td> Suara &nbsp;&nbsp; : {jam}</td-->
+            <td>Warna </td><td>: <input type="text" name="tgl" style="border-bottom:1px solid #000;border-top:0px solid #000;border-right:0px solid #000;border-left:0px solid #000;" ></td>
+        </tr>
+        <tr style="font-size:12px;">
+            <!--td> &nbsp;&nbsp;&nbsp;&nbsp;Pernafasan  &nbsp;&nbsp; : {dibuat}</td><td> Tonus &nbsp;&nbsp; : {jam}</td-->
+            <td>Pernafasan </td><td>: <input type="text" name="tgl" style="border-bottom:1px solid #000;border-top:0px solid #000;border-right:0px solid #000;border-left:0px solid #000;" ></td>
+        </tr>
+        <tr style="font-size:12px;">
+            <!--td> &nbsp;&nbsp;&nbsp;&nbsp;Sikap  &nbsp;&nbsp; : {dibuat}</td><td> Refleks &nbsp;&nbsp; : {jam}</td-->
+            <td>Sikap </td><td>: <input type="text" name="tgl" style="border-bottom:1px solid #000;border-top:0px solid #000;border-right:0px solid #000;border-left:0px solid #000;" ></td>
+        </tr>
+        <tr style="font-size:12px;">
+            <td>Bentuk </td><td>: <input type="text" name="tgl" style="border-bottom:1px solid #000;border-top:0px solid #000;border-right:0px solid #000;border-left:0px solid #000;" ></td>
+        </tr>
+        <tr style="font-size:12px;">
+            <!--td><b><u>KEPALA</u></b></td>
+            <td> &nbsp;&nbsp;&nbsp;&nbsp;Bentuk  &nbsp;&nbsp; : {dibuat}</td><td> Mata &nbsp;&nbsp; : {jam}</td-->
+            <td>Bentuk </td><td>: <input type="text" name="tgl" style="border-bottom:1px solid #000;border-top:0px solid #000;border-right:0px solid #000;border-left:0px solid #000;" ></td>
+        </tr>
+        <tr style="font-size:12px;">
+            <!--td> &nbsp;&nbsp;&nbsp;&nbsp;Suturae  &nbsp;&nbsp; : {dibuat}</td><td> Telinga &nbsp;&nbsp; : {jam}</td-->
+            <td>Suturae </td><td>: <input type="text" name="tgl" style="border-bottom:1px solid #000;border-top:0px solid #000;border-right:0px solid #000;border-left:0px solid #000;" ></td>
+        </tr>
+        <tr style="font-size:12px;">
+            <!--td> &nbsp;&nbsp;&nbsp;&nbsp;Fontanel  &nbsp;&nbsp; : {dibuat}</td><td> Hidung &nbsp;&nbsp; : {jam}</td-->
+            <td>Fontanel </td><td>: <input type="text" name="tgl" style="border-bottom:1px solid #000;border-top:0px solid #000;border-right:0px solid #000;border-left:0px solid #000;" ></td>
+        </tr>
+        <tr style="font-size:12px;">
+            <!--td> &nbsp;&nbsp;&nbsp;&nbsp;Caput succedaneum  &nbsp;&nbsp; : {dibuat}</td><td> Mulut &nbsp;&nbsp; : {jam}</td-->
+            <td>Caput succedaneum </td><td>: <input type="text" name="tgl" style="border-bottom:1px solid #000;border-top:0px solid #000;border-right:0px solid #000;border-left:0px solid #000;" ></td>
+        </tr>
+        <tr style="font-size:12px;">
+            <!--td> &nbsp;&nbsp;&nbsp;&nbsp;Cepalhematoma  &nbsp;&nbsp; : {dibuat}</td><td> Bibir &nbsp;&nbsp; : {jam}</td-->
+            <td>Cepalhematoma </td><td>: <input type="text" name="tgl" style="border-bottom:1px solid #000;border-top:0px solid #000;border-right:0px solid #000;border-left:0px solid #000;" ></td>
+        </tr>
+        <tr style="font-size:12px;">
+            <!--td> &nbsp;&nbsp;&nbsp;&nbsp;Lingkaran  &nbsp;&nbsp; : {dibuat}</td><td> Lidah &nbsp;&nbsp; : {jam}</td-->
+            <td>Lingkaran </td><td>: <input type="text" name="tgl" style="border-bottom:1px solid #000;border-top:0px solid #000;border-right:0px solid #000;border-left:0px solid #000;" ></td>
+        </tr>
+        <tr style="font-size:12px;">
+            <!--td> &nbsp;&nbsp;&nbsp;&nbsp;Rambut  &nbsp;&nbsp; : {dibuat}</td><td> Palatum &nbsp;&nbsp; : {jam}</td-->
+            <td>Rambut </td><td>: <input type="text" name="tgl" style="border-bottom:1px solid #000;border-top:0px solid #000;border-right:0px solid #000;border-left:0px solid #000;" ></td>
+        </tr>
+        <tr style="font-size:12px;">
+            <td><b><u>LEHER</u></b></td>
+        </tr>
+        <tr style="font-size:12px;">
+            <!--td><b><u>LEHER</u></b></td>
+            <td> &nbsp;&nbsp;&nbsp;&nbsp;Bentuk  &nbsp;&nbsp; : {dibuat}</td><td> Kelenjar &nbsp;&nbsp; : {jam}</td-->
+            <td>Bentuk </td><td>: <input type="text" name="tgl" style="border-bottom:1px solid #000;border-top:0px solid #000;border-right:0px solid #000;border-left:0px solid #000;" ></td>
+        </tr>
+        <tr style="font-size:12px;">
+            <td><b><u>DADA</u></b></td>
+        </tr>
+         <tr style="font-size:12px;">
+            <!--td><b><u>DADA</u></b></td>
+            <td> &nbsp;&nbsp;&nbsp;&nbsp;Pemeriksaan  &nbsp;&nbsp; : {dibuat}</td><td> PERUT &nbsp;&nbsp;: Pemeriksaan &nbsp;&nbsp; : {jam}</td-->
+            <td>Pemeriksaan </td><td>: <input type="text" name="tgl" style="border-bottom:1px solid #000;border-top:0px solid #000;border-right:0px solid #000;border-left:0px solid #000;" ></td>
+        </tr>
+        <tr style="font-size:12px;">
+            <!--td> &nbsp;&nbsp;&nbsp;&nbsp;Paru-paru  &nbsp;&nbsp; : {dibuat}</td><td>  Pusar &nbsp;&nbsp; : {jam}</td-->
+            <td>Paru-paru </td><td>: <input type="text" name="tgl" style="border-bottom:1px solid #000;border-top:0px solid #000;border-right:0px solid #000;border-left:0px solid #000;" ></td>
+        </tr>
+        <tr style="font-size:12px;">
+            <!--td> &nbsp;&nbsp;&nbsp;&nbsp;Jantung  &nbsp;&nbsp; : {dibuat}</td><td> Lain-lain &nbsp;&nbsp; : {jam}</td-->
+            <td>Jantung </td><td>: <input type="text" name="tgl" style="border-bottom:1px solid #000;border-top:0px solid #000;border-right:0px solid #000;border-left:0px solid #000;" ></td>
+        </tr>
+        <tr style="font-size:12px;">
+            <td><b><u>STATUS PRAESENS</u></b></td>
+            <!--td> : &nbsp;&nbsp;Dibuat pada tgl. &nbsp;&nbsp; : {dibuat}</td><td> Jam &nbsp;&nbsp; : {jam}</td-->
+        </tr>
+        <tr style="font-size:12px;">
+            <td>Persendian </td><td>: <input type="text" name="tgl" style="border-bottom:1px solid #000;border-top:0px solid #000;border-right:0px solid #000;border-left:0px solid #000;width:200px;" ></td>
+            <td>Tulang Punggung </td><td>: <input type="text" name="tgl" style="border-bottom:1px solid #000;border-top:0px solid #000;border-right:0px solid #000;border-left:0px solid #000;width:200px;" ></td>
+        </tr>
+        <tr style="font-size:12px;">
+            <td>Alat Kelamin </td><td>: <input type="text" name="tgl" style="border-bottom:1px solid #000;border-top:0px solid #000;border-right:0px solid #000;border-left:0px solid #000;width:200px;" ></td>
+            <td>Refleks tonus leher </td><td>: <input type="text" name="tgl" style="border-bottom:1px solid #000;border-top:0px solid #000;border-right:0px solid #000;border-left:0px solid #000;width:200px;" ></td>
+        </tr>
+         <tr style="font-size:12px;">
+            <td>Anus/Rektum </td><td>: <input type="text" name="tgl" style="border-bottom:1px solid #000;border-top:0px solid #000;border-right:0px solid #000;border-left:0px solid #000;width:200px;" ></td>
+        </tr>
+        <tr style="font-size:12px;">
+            <td>Kulit </td><td>: <input type="text" name="tgl" style="border-bottom:1px solid #000;border-top:0px solid #000;border-right:0px solid #000;border-left:0px solid #000;width:200px;" ></td> 
+            
+        </tr>
+         <tr style="font-size:12px;">
+            <td>Anggota Gerak </td><td>: <input type="text" name="tgl" style="border-bottom:1px solid #000;border-top:0px solid #000;border-right:0px solid #000;border-left:0px solid #000;width:200px;" ></td> 
+            
+        </tr>
+         <tr style="font-size:12px;">
+            <td>Kelainan lain-lain </td><td>: <input type="text" name="tgl" style="border-bottom:1px solid #000;border-top:0px solid #000;border-right:0px solid #000;border-left:0px solid #000;width:200px;" ></td> 
+            
+        </tr>
+        <tr>
+            <td>
+            <table style="margin-top: 20px;">
+                <tr>
+                    <td >
+                    </td>
+                </tr>
+            </table>
+            </td>
+        </tr>
+        
+       <tr style="font-size:12px;">
+            <td><b><u>Resume </u></b></td><td>: <input type="text" name="tgl" style="border-bottom:1px solid #000;border-top:0px solid #000;border-right:0px solid #000;border-left:0px solid #000;width:200px;" ></td>
+        </tr>
+        <tr style="font-size:12px;">
+            <td><b><u>Ibu </u></b></td><td>: <input type="text" name="tgl" style="border-bottom:1px solid #000;border-top:0px solid #000;border-right:0px solid #000;border-left:0px solid #000;width:200px;" ></td> 
+            
+        </tr>
+         <tr style="font-size:12px;">
+            <td><b><u>Ikhtisar persalinan</u></b> </td><td>: <input type="text" name="tgl" style="border-bottom:1px solid #000;border-top:0px solid #000;border-right:0px solid #000;border-left:0px solid #000;width:200px;" ></td> 
+            
+        </tr>
+         <tr style="font-size:12px;">
+            <td><b><u>Anak </u></b></td><td>: <input type="text" name="tgl" style="border-bottom:1px solid #000;border-top:0px solid #000;border-right:0px solid #000;border-left:0px solid #000;width:200px;" ></td> 
+            
+        </tr>
+</p>
+<tr>
+    <td>
+    <table style="margin-top: 100px;">
+        <tr>
+            <td >
+            </td>
+        </tr>
+    </table>
+    </td>
+    <td></td>
+    <td align="center">
+   
+    </td>
+</tr>
+</table>
+ <table  style="margin-top:px;margin-left:450px;">
+        <tr>
+            <td align="center">{VKOTA}, {VTGLNOW}
+            <br/>Penolong Persalinan,
+            </td>
+        </tr>
+        <tr>
+            <td height="60px"></td>
+        </tr>
+        <tr>
+            <td align="center">
+            <div >({VDOKTER})</div>
+            <br/>
+            </td>
+        </tr>
+    </table>
+</div>
+
+</div><!-- end border 2 -->
+</div><!-- end border 1 -->
+<!--table width="100%" style="vertical-align: top;" class="cleared">
+    <tr>
+        <td colspan="2" align="center">
+            <p style="font-size: 1.8em;font-weight: bold; text-decoration:underline;">Sidik Telapak Kaki Bayi</p>
+            <p style="font-size: 1.8em;font-weight: bold; font-style:italic;">Baby's Foot Print</p>
+        </td>
+    </tr>
+    <tr>
+        <td width="50%" align="center">
+            <p style="font-size: 1.5em;font-weight: normal; text-decoration:underline;">Sidik Telapak Kaki Kiri</p>
+            <p style="font-size: 1.5em;font-weight: normal; font-style:italic;">Left Foot Print</p>
+
+            <div style="height: 450px; margin: 5px 15px 10px auto; border: 2px solid #000;">
+            <div style="height: 442px;border: 4px double #000;">
+            </div></div>
+        </td>
+        <td width="50%" align="center">
+            <p style="font-size: 1.5em;font-weight: normal; text-decoration:underline;">Sidik Telapak Kaki Kanan</p>
+            <p style="font-size: 1.5em;font-weight: normal; font-style:italic;">Right Foot Print</p>
+
+            <div style="height: 450px; margin: 5px auto 10px 15px; border: 2px solid #000;">
+            <div style="height: 442px;border: 4px double #000;">
+            </div></div>
+        </td>
+    </tr>
+    <tr>
+        <td colspan="2" align="center">
+            <br/>
+            <p style="font-size: 1.8em;font-weight: bold; text-decoration:underline;">Sidik Ibu Jari Tangan Ibu</p>
+            <p style="font-size: 1.8em;font-weight: bold; font-style:italic;">Mother's Thumb Print</p>
+        </td>
+    </tr>
+    <tr>
+        <td width="50%" align="center">
+            <p style="font-size: 1.5em;font-weight: normal; text-decoration:underline;">Sidik Ibu Jari Tangan Kiri</p>
+            <p style="font-size: 1.5em;font-weight: normal; font-style:italic;">Left Thumb Print</p>
+
+            <div style="height: 200px; margin: 5px 15px 10px auto; border: 2px solid #000;">
+            <div style="height: 192px;border: 4px double #000;">
+            </div></div>
+        </td>
+        <td width="50%" align="center">
+            <p style="font-size: 1.5em;font-weight: normal; text-decoration:underline;">Sidik Ibu Jari Tangan Kanan</p>
+            <p style="font-size: 1.5em;font-weight: normal; font-style:italic;">Right Thumb Print</p>
+
+            <div style="height: 200px; margin: 5px auto 10px 15px; border: 2px solid #000;">
+            <div style="height: 192px;border: 4px double #000;">
+            </div></div>
+        </td>
+    </tr>
+    <tr>
+        <td colspan="2" align="center">
+            <br/>
+            {VKOTA}, VTGLNOW}
+            <br/><br/><br/><br/><br/>
+            <div >({VDOKTER})</div>
+        </td>
+    </tr>
+</table-->
+</div><!-- end show_belakang -->
+
+</div> 
+</div><!-- print_spasi_1 -->
+
+</body>
+<!-- end surat_keterangan_lahir_new.html -->

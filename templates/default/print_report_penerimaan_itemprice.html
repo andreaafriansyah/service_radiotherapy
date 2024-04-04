@@ -1,0 +1,62 @@
+<!-- start print_report_penerimaan_itemprice.html-->
+<script type="text/javascript">
+function printPage() 
+{ 	
+	document.getElementById('divButtons').style.display='none'; 
+	window.print();
+    document.getElementById('divButtons').style.display='';
+	return false;
+} 
+
+</script>
+
+<div class="print">
+<div class="print_function" id="divButtons">        
+    <input type="button" value="Print" onclick="printPage();" />
+    <input type="button" value="Export to Excel" onclick="window.location.replace('{XLSLINK}');" />
+    <input type="button" value="Close" onclick="JavaScript:window.close();" /> 
+</div>
+<h1>
+    <div>{VPRINCIPAL}</div>
+	{JUDUL}
+    <span>{Tanggal Laporan} : {VTGL}</span>
+</h1>
+        
+<table width="100%" class="bordered" >
+	<thead>
+    <tr>
+        <th>NO</th>
+        <th>{{NAMA ITEM}}</th>
+	<th>{{PBF}}</th>
+        <th>JML</th>
+        <th>{{SATUAN}}</th>
+	<th>Diskon (Item)</th>
+        <th style="display:">{{SUBTOTAL}} (RP)</th>
+    </tr>
+    </thead>
+    <tbody>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr>
+        <td align="right">{VNO}</td>
+        <td>{VNAMA_ITEM}</td>
+        <td>{VPBF}</td>
+	<td align="right">{VJML}</td>
+        <td>{VSATUAN}</td>
+	<td align="right" style="display:">{VAFTER_DISC}</td>
+        <td align="right" style="display:">{VSUB_TOTAL}</td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+    <tr style="display:">
+        <td colspan="5" align="right"><b>TOTAL</b></td>
+	<td align="right">{VTOTAL_DISKON}</td>
+        <td align="right">{VTOTALPRICE}</td>
+    </tr>
+    <tr>
+        <td colspan="6">&nbsp;</td>
+    </tr>
+    
+    </tbody>
+</table>
+
+</div>
+<!-- end print_report_penerimaan_itemprice.html -->

@@ -1,0 +1,32 @@
+<!-- START: kasir_mergeBillConfirmTarif.html -->
+
+<form name="frmSave" method="POST" action="?mod=merge_bill&cmd={mergeBillConfirmAct}&{sid}" class="forms">
+	<input type="hidden" name="idMerge" id="idMerge" value="{idMerge}" />
+	<input type="hidden" name="idDept" id="idDept" value="{idDept}" />
+
+    <table class="typ1 strp" width="100%">
+        <tr>
+            <td colspan="2" >{Confirm}</td>
+        </tr>
+        <tr>
+            <td>{Perusahaan}</td>
+            <td>
+                <!-- BEGIN DYNAMIC BLOCK: row -->
+                <input type="radio" name="{cek}" id="{cek}" value="{cekID}" {CHKDIS} />&nbsp;{cekName}<br>
+                <!-- END DYNAMIC BLOCK: row -->	  
+            </td>
+        </tr>
+        <tr>
+            <td colspan="2" style="display: {VIEWCLOSEREG}">
+                <input type="checkbox" name="close_other" value="yes" checked="checked" />&nbsp;{TUTUPKUNJUNGANLAIN}
+            </td>
+        </tr>
+    </table>
+
+    <footer>
+        <input class="btn btn-primary" type="submit" name="bSave" id="bSave" value="{SUBMIT}" />
+        <input class="btn btn-default" type="button" name="bClose" value="{Tutup}" onClick="window.close();" />
+    </footer>
+ </form>
+
+<!-- END: kasir_mergeBillConfirmTarif.html -->

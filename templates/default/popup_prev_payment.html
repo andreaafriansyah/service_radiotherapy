@@ -1,0 +1,60 @@
+<!-- popup_piutang_dokter.html -->
+
+<div class="general-container">
+    <form name="frm" method="post" id="myform" action="?mod=doctor_ap_popup&cmd=popup_prev_payment" class="forms">
+        <input type="hidden" name="pid_dokter" id="pid_dokter" value="{pid_dokter}">
+        <div class="padding-10 form-bg">
+            <fieldset class="hlf">
+                <div>
+                    <label class="float-fix">Tanggal Pembayaran</label>
+                    <input type="text" style="width: 32%; text-align: center;" name="tgl1" id="tgl1" value="{vtgl1}" class="float">
+                    <span class="float fas fa-calendar append" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+                    <span class="float" style="margin: 5px 8px;">-</span> 
+                    <input type="text" style="width: 32%; text-align: center;" name="tgl2" id="tgl2" value="{vtgl2}" class="float">
+                    <span class="float fas fa-calendar append" onclick="return showCalendar('tgl2', 'dd-mm-y')"></span>
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <div class="left">
+                <input type="button" name="tutup" value="Tutup" onclick="window.close();" class="btn btn-default">
+            </div>
+            <input type="submit" name="" value="Cari" class="btn btn-primary"> 
+        </footer>
+    </form>
+
+    <div class="listing">
+        <table width="100%" class="typ1 strp">
+            <div class="header">{vnama_dokter}</div>
+            <thead>
+                <tr>
+                    <th>Tanggal</th><th>Keterangan</th><th>Nominal Pembayaran</th><th style="width: 1%;"></th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- BEGIN DYNAMIC BLOCK: row -->
+                <tr>
+                    <td>{vtanggal}</td><td>{vketerangan}</td><td style="text-align: right">{vnominal}</td>
+                    <td>
+                        <input class="btn btn-small btn-primary" type="button" name="pilih[]" id="pilih_{vcbiid}" value="Pilih" onclick="pilih_pembayaran({vcbiid});">
+                        <input type="hidden" name="cbiid[]" id="cbiid_{vcbiid}" value="{vcbiid}" />
+                        <input type="hidden"  name="nominal[]" id="nominal_{vcbiid}" value="{nominal}" />
+                    </td>
+                </tr>
+                <!-- END DYNAMIC BLOCK: row -->
+            </tbody>
+        </table>
+    </div>
+</div>
+<script type="text/javascript">
+
+function pilih_pembayaran(id){
+    
+    window.opener.document.getElementById('prev_payment').value = document.getElementById('nominal_'+id).value;
+    entryFormatMoneyFloat(window.opener.document.getElementById('prev_payment'));
+    window.opener.document.getElementById('cbiid_prev').value = id;
+    window.opener.calculate_gross_income();
+    window.close();
+}
+
+</script>

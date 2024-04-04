@@ -1,0 +1,40 @@
+<!-- Start kasir_laporan_transfer_excel.html -->
+<div class="listing">
+  <table width="100%">
+    <tr>
+      <th>{NO}</th>
+      <th>{{Jenis}}</th>
+      <th>{NO_RM}</th>
+      <th>{NAMA_PASIEN}</th>
+      <th>{NOREG}</th>
+      <th>{PAY_DATE}</th>
+      <th>{TRANSFER_TO}</th>
+      <th>{TRANSFER_FROM}</th>
+      <th>{ACCOUNT_NO}</th>
+      <th>{AN}</th>
+      <th>{AMOUNT}</th>
+    </tr>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr>
+      <td align="center">{VNO}</td>
+      <td>{VTIPE}</td>
+      <td align="center">{VNO_RM}</td>
+      <td>{VNAMA_PASIEN}</td>
+      <td align="center">{VNOREG}</td>
+      <td>{VPAY_DATE}</td>
+      <td>{VTRANSFER_TO}</td>
+      <td>{VTRANSFER_FROM}</td>
+      <td>{VACCOUNT_NO}</td>
+      <td>{VAN}</td>
+      <td align="right">{VAMOUNT}</td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+    <tfoot>
+      <th colspan="9" align="right">Sub Total</th>
+      <th align="right">{VSUBTOTAL}</th>
+    </tfoot>
+  </table>
+
+</div>
+
+<!-- End kasir_laporan_transfer_excel.html -->

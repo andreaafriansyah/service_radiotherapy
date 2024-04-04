@@ -1,0 +1,108 @@
+<!-- START: patient_package.html -->
+
+
+<div class="row">
+
+	<section>
+	
+		<div class="col-sm-12" style="margin: 10px 0;">
+
+			<div class="col-xs-12 col-sm-2 no-padding">
+
+				<div class="side-nav no-padding">
+
+					{NAV}
+
+				</div>
+
+			</div>
+            
+			<div class="col-xs-12 col-sm-10">
+
+				{PROFILE_HEADER}
+                
+                <div class="row">
+                    <div class="col-xs-12 col-sm-12 col-lg12">
+                        <div class="well well-clr no-padding txt-color-red">
+							<a class="btn btn-lg btn-default pull-right" id="editPaketRawat" rel="tooltip" title="{{Paket Rawat}}" data-placement="left" data-regpid="{REGPID}">
+								<i class="fa fa-edit"></i>
+							</a>
+                            <img src="{RELPATH}/img/icons/clipboard-checklist.png" alt="{{Package}}" class="header-image">
+                            <b class="font-lg">{{PACKAGE}}</b><br>
+                            <small class="text-muted">&nbsp;</small>
+                        </div>
+                    </div>
+                </div>		
+                
+                <section id="widget-grid" class="">
+                
+                    <!-- BEGIN DYNAMIC BLOCK: rowgroup -->  
+                    <div class="row">
+                
+                        <article class="col-lg-12 col-xs-12 col-sm-12">
+                                
+                            <div class="jarviswidget clear" id="wid-id-B1"
+                                data-widget-colorbutton="false"
+                                data-widget-deletebutton="false"
+                                data-widget-fullscreenbutton="false"
+                                data-widget-editbutton="false"
+                                data-widget-togglebutton="false"
+                            >
+                
+                                <header>
+                                    <span class="widget-icon"><img src="{RELPATH}/img/icons/clipboard-checklist.png" alt="{{Package}}"></span>
+                                    <h2 class="color-red">{PACKAGENAME}</h2>
+                                </header>
+                                
+                                <div>
+                                    <div class="widget-body no-padding">
+                
+                                        <table id="tblPatientPackage" class="table table-striped table-hover font-xs" width="100%">
+                                            <thead>
+                                                <tr>
+                                                    <th>{{No}}</th>
+                                                    <th>{{Tanggal}}</th>
+                                                    <th>{{Deskripsi}}</th>
+                                                    <th>{{QTY}}</th>
+                                                    <th>{{Dokter}}</th>
+                                                </tr>
+                                            </thead>       
+                                            <tbody>       
+                                            <!-- BEGIN DYNAMIC BLOCK: rowsubgroup -->  
+                                                <tr>
+                                                    <th colspan="5" align="left">{VHDRNAME}</th>
+                                                </tr>
+                                                <!-- BEGIN DYNAMIC BLOCK: rowdetail --> 
+                                                <tr>
+                                                    <td>{VNO}</td>
+                                                    <td>{VTANGGAL}</td>
+                                                    <td>{VITEMNAME}</td>
+                                                    <td>{VQTY}</td>
+                                                    <td>{DOKTER}</td>
+                                                </tr>
+                                                <!-- END DYNAMIC BLOCK: rowdetail --> 
+                                            <!-- END DYNAMIC BLOCK: rowsubgroup -->                
+                                            </tbody>
+                                        </table>
+                                    
+                                    </div>
+                                </div>
+                            </div>
+                        </article>
+                    </div>
+                    <!-- END DYNAMIC BLOCK: rowgroup -->  
+                        
+                </section>
+
+           	</div>
+            
+       	</div>
+        
+	</section>
+    
+</div>
+
+<!-- LOAD JS FILE -->
+<script src="{RELPATH}/modules/patient/patient_package/patient_package.js"></script>
+
+<!-- END: patient_package.html -->

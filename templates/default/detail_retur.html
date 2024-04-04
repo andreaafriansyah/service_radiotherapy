@@ -1,0 +1,54 @@
+<!-- start detail_retur.html -->
+
+<!-- BEGIN DYNAMIC BLOCK: html -->
+<h1>{Detail Retur}</h1> 
+<!-- BEGIN DYNAMIC BLOCK: xlshide -->
+<form action="" method="POST" id="frm1" name="frm1" class="centered">
+
+<table width="100%">
+ <tr>
+    <td class="label">NO RETUR</td>
+    <td>{VNO_RETUR}</td>
+ </tr>
+ <tr>
+   <td class="label" width="20%">NO RM / NO REG </td>
+   <td width="30%">{VNORM} / {VNOREG}</td>
+ </tr>
+ <tr>
+   <td class="label">{Nama Pasien} </td>
+   <td>{VNAMA_PASIEN}</td>
+ </tr>
+</table>
+<input type="button" value="Close" onclick="window.close();" />
+</form>
+<!-- END DYNAMIC BLOCK: xlshide -->
+
+<!-- END DYNAMIC BLOCK: html -->
+
+<div class="listing">
+<div class="listwrap">
+<table  width="100%"  id="mainTable" >
+
+  <thead> 
+        <tr>
+            <th width="5%">No</th>
+            <th>Kode Barang</th>
+            <th>Nama Barang</th>
+            <th>Satuan</th>
+            <th>{Jumlah Retur}</th>
+  </thead>
+  <tbody>
+<!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr> 
+    <td>{VNO}</td>
+    <td>{VKODE_BRG}</td>
+    <td>{VNAMA_BRG}</td>
+    <td>{VSATUAN}</td>
+    <td align="right">{VVOL}</td>
+  </tr>
+<!-- END DYNAMIC BLOCK: row -->
+</tbody>
+</table>
+
+
+<!-- end detail_retur.html -->

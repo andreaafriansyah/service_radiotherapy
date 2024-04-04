@@ -1,0 +1,114 @@
+<!--START: lap_radiologi_peritem.html -->
+
+<style type="text/css">
+    .print table.print_radiologi td {
+      padding: 0px;
+    }
+
+    .print table td span { font-size: 1em;  }
+
+    @media print {
+              @page { margin-top: 3cm; }
+        #divButtons { display: none; }
+    }
+</style>
+
+<script language="javascript">
+    function on_print ()
+    {
+        document.all.divButtons.style.visibility = 'hidden';
+        jsPrint(window, true);
+        document.all.divButtons.style.visibility = 'visible';
+    }
+</script>
+
+<div class="print_function" id="divButtons">
+    <input type="button" name="tombol" id="tombol" value="Print" onClick="on_print();" />
+    <input type="button" name="button"  id="tombol2" value="Close" onClick="window.close();" />
+</div>
+
+<div class="print">
+    <div style="text-align: center; margin-bottom: 20px;">
+        <h1 style="font-size: 1.2em;"><u>{{HASIL PEMERIKSAAN RADIOLOGI}}</u></h1>
+    </div>
+
+    <table width="100%" class="print_radiologi" style="border: none;">
+        <tr>
+            <td width="20%">{{Tipe / No. RM}}</td>
+            <td>: {VTIPE} / {VNORM}</td>
+
+            <td width="20%">{{Dokter Pengirim}}</td>
+            <td>: {VDRPERUJUK}</td>
+        </tr>
+        <tr style="display: {DISP_OTC};">
+            <td>{POLI}</td>
+            <td>: {VPOLI}</td>
+
+            <td>{{Tanggal Lahir}}</td>
+            <td>: {VTGL_LHR}</td>
+        </tr>
+        <tr>
+            <td>{{No. Registrasi}}</td>
+            <td>: {VNOREG}</td>
+
+            <td>{{No. Foto}}</td>
+            <td>: {VNO_FOTO}</td>
+        </tr>
+        <tr>
+            <td>{{Nama Pasien}}</td>
+            <td>: {VNAMA}</td>
+
+            <td>{{Pemeriksaan}}</td>
+            <td>: {VPARAM}</td>
+        </tr>
+        <tr>
+            <td>{{Jenis Kelamin / Umur}}</td>
+            <td>: {VJK} / {VUMUR}</td>
+
+            <td>{{Tanggal Periksa}}</td>
+            <td>: {VTGL_PERIKSA}</td>
+        </tr>
+
+        <tr>
+          <td style="border-bottom: #000 solid 2px;" height="10px" colspan="4"></td>
+        </tr>
+        <tr>
+            <td colspan="4">&nbsp;</td>
+        </tr>
+        <tr>
+            <td colspan="3">{{Hasil}} :</td>
+            <td>
+                <table width="100%" class="cleared">
+                    <tr>
+                        <td width="40%" style="vertical-align: bottom;">&nbsp;</td>
+                        <td align="center">
+                            <div>{RSCITY}, {VTGL_SELESAI}</div>
+                        </td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+        <tr>
+            <td colspan="4">&nbsp;</td>
+        </tr>
+        <tr>
+            <td colspan="4">{VNOTES}</td>
+        </tr>
+        <tr>
+            <td colspan="3">&nbsp;</td>
+            <td style="padding-top: 20px;">
+                <table width="100%" class="cleared">
+                    <tr>
+                        <td width="40%" style="vertical-align: bottom;">&nbsp;</td>
+                        <td align="center">
+                            <div style="height: 100px;">Salam Sejawat<br>BTK</div>
+                            <div>( {VDOCTOR_RAD} )</div>
+                        </td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+    </table>
+</div>
+
+<!-- END: lap_radiologi_peritem.html -->

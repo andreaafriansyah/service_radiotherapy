@@ -1,0 +1,327 @@
+<!-- start bill_patient_inap.html -->
+<script language="JavaScript"> 
+
+function printPageFirst() 
+{ 	
+	//document.getElementById('divButtons').style.visibility = 'hidden'; 
+	//document.getElementById('dsetting').style.visibility = 'hidden'; 
+	//window.print(); 
+	//document.getElementById('divButtons').style.visibility = 'visible'; 
+	//document.getElementById('dsetting').style.visibility = 'visible'; 
+	document.getElementById('print').value = 'yes'; 
+	
+	var total = '{TOTALLTAGIHAN}';
+	total = total.replace(',-','');
+	total = total.replace('.','');
+	total = total.replace('.','');
+	
+	document.frm.action += '&total='+total+'&bill_no={BILL_NO}';
+	
+	document.frm.submit.click();
+} 
+
+function show_setting() 
+{
+	if(document.getElementById('id_show').value == 'n')
+	{
+		document.getElementById('id_show').value = 'y';
+		document.getElementById('dsetting').style.display = '';
+	}
+	else
+	{
+		document.getElementById('id_show').value = 'n';
+		document.getElementById('dsetting').style.display = 'none';
+	}
+}
+
+</script> 
+
+<body {VONLOAD}>
+
+<div class="print_function" id="divButtons" style="{VIEW_ONLY}">
+  <form name="frmprint" id="frmprint" method="post" action="?mod=kasir_preview_bill_printable&regpid={REGPID}&pid={PID}&bpid={BPID}&print=no&tipe={TIPE}&printable=notyet&{SID}">       
+    <input type="button" value="Print"  onClick="printPageFirst();">
+    <input type="button" value="Close" onClick="JavaScript:window.close();"><input name="id_show" id="id_show" type="hidden" value="n" />
+    <input id="bsetting" name="bsetting" type="button" value = "Show/Hide Settings" onClick="show_setting();">     
+  </form> 
+</div>
+
+ <div class="setfloat" id="dsetting" style="display: none;">
+	<form id="frm" name="frm" action="?mod=kasir_preview_bill_printable&regpid={REGPID}&pid={PID}&bpid={BPID}&printable=notyet&tipe={TIPE}&reload=1&{SID}" method="post"> 
+      <input name="print" id="print" type="hidden" value="" />
+      <div class="tableTitle frm">Print Settings</div>
+      <table width="100%">
+        <tbody>
+        <tr>
+          <td class="label" style="vertical-align: middle;">Payable</td>
+          <td> <input name="payable" type="radio" value="all" {CHKPALL} /> ALL
+          		 <input name="payable" type="radio" value="not0" {CHKPNOT} /> > 0
+          </td>
+        </tr>
+        <tr>
+          <td class="label" style="vertical-align: middle;">{Tampilkan obat hanya Resep}</td>
+          <td> <input name="vresep" type="radio" value="yes" {CHKORALL} /> {Yes}
+          		 <input name="vresep" type="radio" value="no" {CHKORNOT} /> {No}
+          </td>
+        </tr>
+        <tr>
+          <td class="label" style="vertical-align: middle;">{Tampilkan Detail Racikan}</td>
+          <td> <input name="detailra" type="radio" value="yes" {CHKDRALL} /> {Yes}
+          		 <input name="detailra" type="radio" value="no" {CHKDRNOT} /> {No}
+          </td>
+        </tr>
+        <tr>
+          <td class="label" style="vertical-align: middle;">{Group By Name}</td>
+          <td> <input name="grpname" type="radio" value="yes" {CHKGALL} /> {Yes}
+          		 <input name="grpname" type="radio" value="no" {CHKGNOT} /> {No}
+          </td>
+        </tr>
+        <tr>
+          <td class="label" style="vertical-align: middle;">{View Rekap}</td>
+          <td> <input name="is_rekap" type="radio" value="1" {CHKVRYES} /> {Yes}
+          		 <input name="is_rekap" type="radio" value="" {CHKVRNO} /> {No}
+          </td>
+        </tr>
+            <tr>
+                <td colspan="2">
+                  <div class="setscroll">
+                  <table width="100%">
+                  <tbody>
+                  <!-- BEGIN DYNAMIC BLOCK: row_setting --> 
+                  {GROUPSETTING}
+                  <tr>
+                    <td align="center" width="5%" style="vertical-align: middle">
+                    	<input name="toprint[{BPHID}]" id="toprint[{BPHID}]" type="checkbox" value="t" {checked} /></td>
+                    <td style="vertical-align: middle">{HEADER}</td>
+                  </tr>
+                  <!-- END DYNAMIC BLOCK: row_setting -->
+                  </tbody>
+                </table>
+                </div>
+              </td>
+              </tr>
+              </tbody>
+      </table>
+      <input name="submit" type="submit" value="{reload}" />
+   </form>
+</div>  
+
+
+<div class="print_bill">
+<h1>
+	<div>
+    	Medical Record Number
+        <span>{NOPID}</span>
+    </div>
+    Tagihan Pasien {LAMPIRAN}
+	<span>Patient Bill</span>
+</h1>
+
+<table width="100%">
+<tr>
+	<td>
+		<!-- B: Block Info -->
+		<table width="100%">
+          <tr>
+            <td colspan="2" class="label"> {No. Tagihan} </td>
+            <td colspan="2" class="label" align="right">Print No. {VPRINT} </td>
+          </tr>
+          <tr>
+            <td class="name" colspan="4"> {BILL_NO} </td>
+          </tr>
+          <tr>
+            <td width="20%" class="label"> {Nomor Registrasi} </td>
+            <td width="30%"> {vno_reg} </td>
+            <td width="20%" class="label">{Penjamin}</td>
+            <td width="30%">{P_FIRMNAME}</td>
+          </tr>
+          <tr>
+            <td class="label">{Tanggal Registrasi}</td>
+            <td>{REGDATE} </td>
+            <td class="label">{No Pegawai}</td>
+            <td>{NOPEG}</td>
+          </tr>
+          <tr>
+            <td class="label">{Nama}</td>
+            <td>{NAMA}</td>
+            <td class="label">{Nama Pegawai}</td>
+            <td>{NAMAPEG}</td>
+          </tr>
+          <tr>
+            <td class="label">{Umur}</td>
+            <td>{VUMUR} </td>
+            <td class="label">&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td class="label">{Alamat}</td>
+            <td>{ADDR} </td>
+            <td class="label">{KelasRawat}</td>
+            <td>{VCLASS}</td>
+          </tr>
+          <tr>
+            <td class="label">{DokKirim}</td>
+            <td>{DOKTERKIRIM}</td>
+            <td class="label">&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td class="label">{DokPerawat}</td>
+            <td> {DOKTER} </td>
+            <td class="label">&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td class="label">{Diagnosa}</td>
+            <td colspan="3">{VDIAGNOSA}</td>
+          </tr>
+        </table>
+		<!-- E: Block Info -->
+	</td>
+</tr>
+<tr>
+	<td>
+		<table width="100%">
+        <thead>
+		<tr>
+			<th width="100">
+				 ORDER DATE			</th>
+		   <th colspan="2">
+				 DESCRIPTION			</th>
+			<th width="5%">
+				QTY.			</th>
+		   <th width="5%" align="right">
+				 PRICE			</th>
+		   <th width="5%" align="right">
+				 PAYABLE			</th>
+		</tr>
+        </thead>
+        <tbody>
+		<!-- BEGIN DYNAMIC BLOCK: row_sub_detail -->
+		 {BSUBDETAIL} 
+		<!-- END DYNAMIC BLOCK: row_sub_detail -->
+		<!-- BEGIN DYNAMIC BLOCK: row_total_tagihan -->
+		<tr style="display:none;">
+			<td colspan="4">
+				SUB TOTAL {TAGIHAN}			</td>
+			<td align="right">			</td>
+			<td align="right">
+				{TOTBAYAR}			</td>
+		</tr>
+		<!-- END DYNAMIC BLOCK: row_total_tagihan -->
+		<tr style="display:none;">
+			<td colspan="4">
+				{EXTRA}			</td>
+			<td align="right">			</td>
+			<td align="right">
+				{VEXTRA}zxc			</td>
+		</tr>
+		<!-- BEGIN DYNAMIC BLOCK: row_potongan -->
+		<tr style="display : {DISP_POT}">
+			<td colspan="4">
+				Guaranted {PERSEN}			</td>
+			<td align="right">			</td>
+			<td align="right">
+				{TOTPOTONGAN}			</td>
+		</tr>
+		<tr style="display : {DISP_POT}">
+			<td colspan="4">
+				{SISA TAGIHAN}			</td>
+			<td align="right">			</td>
+			<td align="right">
+				{TT_MIN_POT}			</td>
+		</tr>
+		<!-- END DYNAMIC BLOCK: row_potongan -->
+		<!-- BEGIN DYNAMIC BLOCK: row_firm_bill -->
+		<!-- END DYNAMIC BLOCK: row_firm_bill -->
+		<!-- BEGIN DYNAMIC BLOCK: row_pembayaran -->
+		<!-- END DYNAMIC BLOCK: row_pembayaran -->
+		<!-- BEGIN DYNAMIC BLOCK: row_back_deposit -->
+		<!-- END DYNAMIC BLOCK: row_back_deposit -->
+		<!-- BEGIN DYNAMIC BLOCK: row_bawah -->
+		<!-- END DYNAMIC BLOCK: row_bawah -->
+		<tr style="display:{DISP1}">
+			<td colspan="4" align="right" class="label">
+				TOTAL BILL			</td>
+			<td align="right" class="label">&nbsp;</td>
+	    <td align="right" class="label">
+				{TOTALLTAGIHAN}			</td>
+		</tr>
+		<tr style="display:none">
+			<!-- default display:{DISP3} -->
+			<td colspan="6" align="right">
+				{NOMINAL}			</td>
+		</tr>
+		<!-- BEGIN DYNAMIC BLOCK: row_pembayaran_detail -->
+		<tr {DISPRELOAD}>
+			<td colspan="4" class="label">
+				**{NUM} {JENIS_BAYAR}			</td>
+			<td align="right" class="label">			</td>
+			<td align="right" class="label">
+				{SUBBAYAR}			</td>
+		</tr>
+		<!-- END DYNAMIC BLOCK: row_pembayaran_detail -->
+		<!-- BEGIN DYNAMIC BLOCK: row_patient_bill -->
+		<tr {DISPRELOAD}>
+			<td colspan="4" class="label">
+				PAYMENT REQUIRED			</td>
+			<td align="right" class="label">&nbsp;</td>
+	    <td align="right" class="label">
+				{SISA}			</td>
+		</tr>
+		<tr {DISPRELOAD}>
+			<td colspan="6" class="label">
+				AMOUNT : {NOMINAL_SISA}			</td>
+		</tr>
+		<!-- END DYNAMIC BLOCK: row_patient_bill -->
+    <!-- BEGIN DYNAMIC BLOCK: row_alldp -->
+    <tr>
+      <td class="label" colspan="6" >DOWNPAYMENT LIST :</td>
+    </tr>
+    <tr>
+      <td class="label" align="right">PAYMENT DATE</td>
+      <td class="label">RECEIPT NO.</td>
+      <td class="label" colspan="4">AMOUNT</td>
+    </tr>
+    <!-- BEGIN DYNAMIC BLOCK: row_dp -->
+    <tr>
+      <td class="label" align="right">{VDP_DATE}</td>
+      <td class="label">{VRECEIPT_NO}</td>
+      <td class="label" align="right" colspan="4">{VAMOUNT}</td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: row_dp -->
+    <tr>
+      <td class="label" align="right" colspan="2">TOTAL DP</td>
+      <td class="label" align="right" colspan="4">{VTOTAL_DP}</td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: row_alldp -->
+        </tbody>
+		</table>
+	</td>
+</tr>
+</table>
+<table width="100%" class="cleared">
+<tr>
+	<td width="50%" style="vertical-align: bottom; height: 100px; letter-spacing: 2px;" align="center">
+		 (<u> {NAMA} </u>)
+	</td>
+	<td width="50%" style="vertical-align: bottom; height: 100px;" align="center">
+		 {ROW_PETUGAS}
+	</td>
+</tr>
+<tr>
+	<td>
+		<div class="pnote" style="display:{DISP1}">
+			<b>Note :</b><br>
+			 This is a computer generated document and does not require any signature<br>
+			All prices are inclusive tax.
+		</div>
+	</td>
+    <td align="right">&nbsp;</td>
+</tr>
+</table>
+</div>
+{TPL_CN}
+
+</body>
+<!-- end bill_patient_inap.html -->

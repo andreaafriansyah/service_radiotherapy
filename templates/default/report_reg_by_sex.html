@@ -1,0 +1,90 @@
+<!-- start report_reg_by_sex.html-->
+<FORM METHOD=POST action="" name="login_form">
+  <table width="100%"  align="center"   >
+    <tr> 
+      <td colspan="2" ><img src="images/icon/tindakan.gif" width="27" height="17" align="absmiddle">REGISTRATION REPORT BY SEX</td>
+    </tr>
+    <tr> 
+      <td width="10%">&nbsp;{Periode} : &nbsp; </td>
+      <td width="65%"><select name="y" >{Y}
+        </select> &nbsp;&nbsp; 
+	  <input name="login_button" type="submit"  value=" {Tampil} " onClick="document.login_form.login_button.disabled=true;document.login_form.login_button.bgcolor='#ABB4CC';document.login_form.login_button.value='PLEASE WAIT ....';document.login_form.submit();"></td>
+    </tr>
+  </table>
+</FORM>
+<table width="100%"  align="center"  >
+    <tr> 
+      <td width="65%" align="center">{RS NAME}<br />
+        {RS ADDRESS}, {RS CITY}<br />
+        {RS PHONE}<br />
+        <br />
+        REGISTRATION REPORT BY SEX </td>
+    </tr>
+</table>
+<br>
+<table width="100%"  align="center"   >
+  <tr>
+    <td width="2%" align="center" >{Jkel}</td>
+    <td width="5%" align="center" >Januari</td>
+    <td width="5%" align="center" >Februari</td>
+    <td width="5%" align="center" >Maret</td>
+    <td width="5%" align="center" >April</td>
+    <td width="5%" align="center" >Mei</td>
+    <td width="5%" align="center" >Juni</td>
+    <td width="5%" align="center" >Juli</td>
+    <td width="5%" align="center" >Agustus</td>
+	<td width="5%" align="center" >September</td>
+    <td width="5%" align="center" >Oktober</td>
+    <td width="5%" align="center" >November</td>
+    <td width="5%" align="center" >Desember</td>
+    <td  width="15%" align="center" >Total</td>
+   </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+    <td align="center">{VSEX}</td>
+    <td align="center">{V1}</td>
+    <td align="center">{V2}</td>
+    <td align="center">{V3}</td>
+	<td align="center">{V4}</td>
+    <td align="center">{V5}</td>
+    <td align="center">{V6}</td>
+    <td align="center">{V7}</td>
+	<td align="center">{V8}</td>
+    <td align="center">{V9}</td>
+	<td align="center">{V10}</td>
+    <td align="center">{V11}</td>
+    <td align="center">{V12}</td>
+    <td align="center">{VTOT}</td>
+   </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+   <tr>
+    <td align="center">Total</td>
+    <td align="center">{VT1}</td>
+    <td align="center">{VT2}</td>
+    <td align="center">{VT3}</td>
+	<td align="center">{VT4}</td>
+    <td align="center">{VT5}</td>
+    <td align="center">{VT6}</td>
+    <td align="center">{VT7}</td>
+	<td align="center">{VT8}</td>
+    <td align="center">{VT9}</td>
+	<td align="center">{VT10}</td>
+    <td align="center">{VT11}</td>
+    <td align="center">{VT12}</td>
+    <td align="center">{VTTOT}</td>
+   </tr>
+</table>
+<table width="100%"  align="center"  >
+    <tr> 
+      <td colspan="2" >NB:</td>
+    </tr>
+    <tr> 
+      <td width="10%">1. This Report Base On First Time Registration for Each Patient</td>
+    </tr>
+ </table>
+
+ <br>
+<br>
+<input type="button" value = "{Tutup}" onClick="JavaScript:window.close();"  >
+&nbsp;{SAVE_TO_EXCEL}
+<!-- end report_reg_by_sex.html -->

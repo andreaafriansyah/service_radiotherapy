@@ -1,0 +1,148 @@
+<!--Start pengkajian_rawat_inap_perawat_kajian_nyeri.html-->
+<script src="images/adm.js"></script>
+<script type="text/javascript">
+function printPage() 
+{   
+  document.getElementById('divButtons').style.display='none'; 
+  window.print();
+    document.getElementById('divButtons').style.display='';
+  return false;
+} 
+
+function hideMe(id) {
+    document.getElementById(id).style.display = 'none';  
+}
+
+</script>
+<style type="text/css">
+table {
+    border-collapse:inherit;
+    border-spacing: 0;
+}
+
+    .subwrap {font-size: 1.1em;}
+</style>
+
+<!-- B: Page Print -->
+<div class="print_function" id="divButtons">
+  <input type="button" id="print" name="print" value="Print" onclick="printPage();" />
+ <!-- <input type="button" id="show" value="Reload" onclick="window.location.reload();" />-->
+  <input type="button" value="Close" onclick="window.close();" />  
+  <div style="float: right; font-family: arial verdana; font-size: 9pt; display:none">*Double-Click pada nama parameter yang akan disembunyikan (hide). Untuk balik ke tampilan awal klik Reload</div>
+</div>   
+<div class="print">
+
+<div class="subwrap">
+    <table width="100%" border="1">
+        <tr>
+            <td rowspan="4" align="center" width="15%"><img src="images/logo.png" width="50px;"><br><br><p style="font-size: 14px;"><b>RS ROEMANI MUHAMMADIYAH SEMARANG</b></p></td>
+            <td colspan="2" rowspan="3" align="center"><p style="font-size: 14px;"><b>ASSESMEN ULANG NYERI</b></p></td>
+            <td colspan="2" width="40%">Nama : {NAMA_PASIEN}</td>
+        </tr>
+        <tr>
+            <td colspan="2">NO RM : {NORM}</td>
+        </tr>
+        <tr>
+            <td colspan="2">Tgl Lahir / Umur : {TGL_LAHIR} / {UMUR}</td>
+        </tr>
+    </table>
+    <table width="100%" border="1">
+        <thead>
+            <tr align="center">
+                <th>Skor Nyeri</th>
+                <th>Paero - McCaffery Opioid - Induced Sedation Scale (POSS)</th>
+                <th>Intervensi Non - Farmakologi</th>
+                <th>Pengkajian Ulang</th>
+            </tr>
+        </thead>
+        <tr>
+            <td>0 : Tidak Nyeri<br>1 - 3 : Nyeri ringan<br>4 - 6 : Nyeri sedang<br>7 - 10 : Nyeri berat</td>
+            <td>4 : Somnolent, minimal / tidak respon terhadap rangsangan fisik<br>3 : Sering mengantuk, bisa dibangunkan, mudah tertidur saat sedang berbicara<br>2 : Agak mengantuk, mudah dibangunkan<br>1 : Bangun, mudah dibangunkan<br>S : Tidur, mudah dibangunkan<br></td>
+            <td>1. : Dingin<br>2. : Panas<br>3. : Posisi<br>4. : Pijat<br>5. : Musik<br>6. : TENS</td>
+            <td>1. 15 menit setlah intervensi obat injeksi<br>2. 1 jam setelah intervensi obat oral atau lainnya<br>3. 1x / shift bila skor nyeri 1 - 3<br>4. Setiap 3 jam bila skor nyeri 4 - 6<br>5. Setiap 1 jam bila skor nyeri 7 - 10<br>6. Dihentikan bila skor nyeri 0<br>7. : Relaksasi & Distraksi</td>
+        </tr>
+    </table>
+    <form method="post" action="?mod=ranap_pengkajian_perawat_kajian_nyeri_add&pid={VPID}&regpid={VREGPID}&mode={VMODE}&{SID}" name="frm" id="frm">
+        <table width="100%" id="table_nyeri" border="1">
+            <thead>
+                <tr>
+                    <th width="130px;" rowspan="2">Tgl / Jam</th>
+                    <!--th width="30px" rowspan="2">S</th-->
+                    <th width="30px;" rowspan="2">Skor Nyeri</th>
+                    <th width="30px;" rowspan="2">Skor Sedasi</th>
+                    <th width="30px;" rowspan="2">TD</th>
+                    <th width="30px;" rowspan="2">Nadi</th>
+                    <th width="30px;" rowspan="2">Nafas</th>
+                    <th width="30px;" rowspan="2">Suhu</th>
+                    <!--th width="30px;" rowspan="2">P</th-->
+                    <th colspan="2" width="130px">Keperawat</th>
+                    <th width="130px;" rowspan="2">Tgl / Jam</th>
+                    <th colspan="3">Intervensi Farmakologi</th>
+                    <th rowspan="2">Intervensi Non Farmakologi</th>
+                    <th colspan="2" width="130px">Keperawat</th>
+                    <th rowspan="2">Waktu Kaji Ulang</th>
+                </tr>
+                <tr>
+                    <th>Nama</th>
+                    <th>Paraf</th>
+                    <th>Nama Obat</th>
+                    <th>Dosis / Freq</th>
+                    <th>Rute</th>
+                    <th>Nama</th>
+                    <th>Paraf</th>
+                </tr>
+            </thead>
+            <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+                <tr>
+                    <td>
+                        <input type="hidden" name="add[]" value="{VKPNNID}">
+                        <input type="hidden" placeholder="12/12/2016" style="width: 60px; text-align: center;" id="tgl1_{VNO}" name="tgl1_[]" value="{VTGL1}" readonly><strong>{VTGL1}&nbsp{VJAM1}</strong>
+                        <input type="hidden" placeholder="00:00" style="width: 40px; text-align: center;" id="jam1_{VNO}" name="jam1_[]" value="{VJAM1}">
+                    </td>
+                    <!--td><input type="hidden" style="width: 30px;" id="s{VNO}" name="s[]" value="{VS}">{VS}</td-->
+                    <td><input type="hidden" style="width: 30px;" id="skor_nyeri{VNO}" name="skor_nyeri[]" value="{VSKORNYERI}">
+                    {VSKORNYERI}</td>
+                    <td><input type="hidden" style="width: 30px;" id="skor_sedasi{VNO}" name="skor_sedasi[]" value="{VSKORSEDASI}">{VSKORSEDASI}</td>
+                    <td><input type="hidden" style="width: 30px;" id="td{VNO}" name="td[]" value="{VTD}">{VTD}</td>
+                    <td><input type="hidden" style="width: 30px;" id="nadi{VNO}" name="nadi[]" value="{VNADI}">{VNADI}</td>
+                    <td><input type="hidden" style="width: 30px;" id="nafas{VNO}" name="nafas[]" value="{VNAFAS}">{VNAFAS}</td>
+                    <td><input type="hidden" style="width: 30px;" id="suhu{VNO}" name="suhu[]" value="{VSUHU}">{VSUHU}</td>
+                    <!--td><input type="hidden" style="width: 30px;" id="p{VNO}" name="p[]" value="{VP}">{VP}</td-->
+                    <td>
+                        {CBPERAWAT1}
+                        {VNAMAPERAWAT1}
+                    </td>
+                    <td><input type="hidden" style="width: 30px;" id="paraf{VNO}" name="paraf[]"></td>
+                    <td>
+                        <input type="hidden" placeholder="12/12/2016" style="width: 60px; text-align: center;" id="tgl2_{VNO}" name="tgl2_[]" value="{VTGL2}" readonly><strong>{VTGL2}&nbsp {VJAM2}</strong>
+                        <input type="hidden" placeholder="00:00" style="width: 40px; text-align: center;" id="jam2_{VNO}" name="jam2_[]" value="{VJAM2}">
+                    </td>
+                    <td><input type="hidden" id="if_nama_obat{VNO}" name="if_nama_obat[]" value="{VNAMAOBAT}">{VNAMAOBAT}</td>
+                    <td><input type="hidden" id="if_dosis_freq{VNO}" name="if_dosis_freq[]" value="{VDOSIS}">{VDOSIS}</td>
+                    <td><input type="hidden" id="if_rute{VNO}" name="if_rute[]" value="{VRUTE}">{VRUTE}</td>
+                    <td><input type="hidden" id="inf{VNO}" name="inf[]" value="{VINF}">{VINF}</td>
+                    <td>
+                        {CBPERAWAT2}
+                        {VNAMAPERAWAT2}
+                    </td>
+                    <td><input type="hidden" style="width: 30px;" id="paraf1{VNO}" name="paraf1[]"></td>
+                    <td>
+                        <!-- <table>
+                            <tr>
+                                <input type="text" placeholder="12/12/2016" style="width: 60px; text-align: center;" id="tgl2_{VNO}" name="tgl3_[]" value="{VTGL3}"><img width="16" src="images/date_picker.gif" onclick="return showCalendar('tgl3_{VNO}', 'dd-mm-y')">
+                            </tr>
+                            <tr>
+                                <input type="text" placeholder="00:00" style="width: 40px; text-align: center;" id="jam2_{VNO}" name="jam3_[]" value="{VJAM3}">
+                            </tr>
+                        </table> -->
+                        <input type="hidden" name="waktu_kaji_ulang[]" value="{VWAKTUKAJI}">
+                        {VWAKTUKAJI}
+                    </td>
+                </tr>
+                <!-- END DYNAMIC BLOCK: row -->
+            </tbody>
+        </table>
+
+</div>
+<!--End pengkajian_rawat_inap_perawat_kajian_nyeri.html-->

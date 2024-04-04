@@ -1,0 +1,133 @@
+<!-- s: registration_change_request_class.html -->
+<form class="forms clear" action="?mod=patient_noheader&cmd=patient_edit_reqclass_act" method="post" name="frm" id="frm" onsubmit="return chkform_addform(this);">
+<input type="hidden" name="regpid" id="regpid" value="{regpid}">
+  <header>{{Data Edit History Pasien Titipan}}</header>
+    <table width="100%" class="typ1 noshadow">
+      <thead>
+        <tr valign="top">
+          <th width="1%" align="center">{{No}}</th>
+          <th width="15%" align="center">{{Tgl. Input}}</th>
+          <th width="15%">{{Kelas Asal}}</th>
+          <th width="15%">{{Kelas Titipan Asal}}</th>
+          <th width="15%">{{Kelas Tujuan}}</th>
+          <th width="15%">{{Kelas Titipan Tujuan}}</th>
+          <th>{{Catatan}}</th>
+          <th width="10%">{{User Input}}</th>
+        </tr>
+      </thead>
+      <tbody>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <tr valign="top">
+          <td>{vno}</td>
+          <td>{vtgl}</td>
+          <td>{vbefore_class}</td>
+          <td>{vafter_class}</td>          
+          <td>{vbefore_req_class}</td>
+          <td>{vafter_req_class}</td>
+          <td>{vnotes}</td>
+          <td>{vuser}</td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+      </tbody>
+    </table>
+	<header>{{Form Pasien Titipan}}</header>
+  <div class="padding-10 form-bg">
+      <fieldset class="thd">
+          <div>
+              <label>
+              			{{No RM}} 
+              			/ 
+              			{{No Reg}}
+              </label>
+              <span id="rmreg">N/A</span>
+          </div>
+          <div>
+              <label>{{Pasien}}</label>
+              <span id="name_real">N/A</span>
+          </div>
+          <div>
+              <label>Tgl. Reg</label>
+              <span id="reg_date">N/A</span>
+          </div>
+          <div>
+              <label>{{Kelas}} / {{Ruang}}</label>
+              <span id="classname">N/A</span>
+          </div>
+          <div>
+              <label>{{Dokter Pemeriksa}}</label>
+              <span id="docname">N/A</span>
+          </div>
+          <div>
+              <label>{{Perusahaan/Asuransi}}</label>
+              <span id="ifirm_name">N/A</span>
+          </div>
+      </fieldset>
+      <fieldset class="tsx">      		
+          <div>
+              <label>{{Password User Login}}</label>
+              <input type="password" name="pass" class="textbox">
+          </div>
+          <div>
+						<label>{{Kelas Yang Diminta}}</label>
+						<span>
+							<input type="radio" name="titipan" id="titipan1" value="1">
+							{{Pasien Titipan}} 
+							<input type="radio" name="titipan" id="titipan2" value="2">
+							{{Bukan Titipan}} 
+						</span>
+						<small id="titip">{VKLS_MIN}({{kelas berbeda bila pasien titipan, kosongkan jika bukan pasien titipan.}})</small>
+					</div>
+          <div>
+              <label>ALasan</label>
+              <textarea name="cancel_reason" style="height: 137px;"></textarea>
+          </div>
+      </fieldset>
+  </div>
+  <footer>
+      <div class="left">
+          <input class="btn btn-default" name="kembali" type="button" class="buttons" onclick="window.close();" value="Tutup">
+      </div>
+      <input class="btn btn-primary" name="docancel" type="submit" class="buttons" value="Simpan">
+  </footer>
+</form>
+<script type="text/javascript">
+function changeReqClass(tipe, val) {
+	if(tipe == 1) { // pasien titipan
+		$('#titipan1').prop('checked',true);
+		$('#titipan2').prop('checked',false);
+
+		$('small#titip').css('display', '');
+	} else { // pasien bukan titipan
+		$('#titipan1').prop('checked',false);
+		$('#titipan2').prop('checked',true);
+
+		$('small#titip').css('display', 'none');
+	}
+
+	$("small#titip select").val(val);
+}
+
+$(document).ready(function() {
+	$(document).off('click', 'input[type="radio"]').on('click', 'input[type="radio"]', function(){
+		changeReqClass($(this).val(), '');	
+	});
+
+	$.ajax({
+		url			: '?mod=patient_noheader&cmd=getDetailRegistration&{sid}',
+		data 		: {regpid: {regpid}},
+		type 		: 'GET', // typena bisana GET uy ga bisa POST
+		dataType: 'JSON',		
+		success	: function(data, text) {
+								$.each(data, function (k,v) {				              
+							  	$("#"+k).html(v);
+							  	
+							  	if(k == 'reqhcid') {
+							  		if(v > 0) changeReqClass(1, v);
+							  		else changeReqClass(2, '');
+							  	}
+							  });								
+					  },
+		async 	: false
+	});
+});
+</script>

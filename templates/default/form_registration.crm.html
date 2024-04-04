@@ -1,0 +1,35 @@
+<!-- start form_search_patient.crm.html -->
+<table width="70%"  cellpadding="3" cellspacing="20">
+<tbody>
+	<tr>
+	<td width="100%" align="left">		
+	<span class="subsectiontitle" /><center>FORM EVENT REGISTRATION</center></span>
+	<div style="padding: 2px; border: 1px solid #F0E1F0; background: #E8D0E7;">
+		<div style="background: #fff; padding: 2px;">
+				<div class="listing">
+					<table width="100%" id="input_registration"  />
+						<form name="frm" method="post" onsubmit="validate()" action="?mod=crm&cmd=event_registration_add&SID={SID}"/>
+						<tr><td>Name<td><input type="text" name="name" id="name" size="50" /> <a href="#" onClick="NewWindow('?mod=popup_patient&mod=popup_patient','popup',700,400,'yes')" /><img src="images/find.gif"  alt="Search Users"></a></tr>
+						<tr><td>Gender<td><select name="gender" id="gender">
+							<!-- option value=""></option !-->
+							<option value="m">Male</option>
+							<option value="f">Female</option>
+						</select>
+						</td></tr>
+						<tr><td>Address<td><input type="text" name="addr" id="addr" size="50" /></tr>
+						<tr><td>Phone Number<td><input type="text" name="phone" id="phone" size="50" /></tr>
+						<tr><td>Mobile Number<td><input type="text" name="mobile" id="mobile" size="50" /></tr>
+						<tr><td>Remarks<td><textarea name="remarks" id="remarks" size="50" /></textarea></td></tr>					
+						<tr><td colspan="2" align="right"><input type="button" value="cancel" onClick="window.location.replace('?mod=event_detail&cmd=even_detail&eid={EID}&sid={SID}')"><input type="submit" value="Submit" ></td></tr>
+						
+						<input type="hidden" name="eid" value="{EID}" id="eid" /></tr>
+						<input type="hidden" name="mrn" id="mrn" /></tr>
+						</form>
+					</table>					
+				</div>			
+			</div>
+		</div>	
+</td></tr>    
+</tbody>
+</table>
+<!-- end form_search_patient.crm.html --> 

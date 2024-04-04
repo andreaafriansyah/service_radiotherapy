@@ -1,0 +1,53 @@
+<!-- B:keluarkan_pasien.html -->
+<script language="javascript">
+function kirim(){
+	
+if(!document.getElementById('keluarkan1').checked && !document.getElementById('keluarkan2').checked)
+{
+	alert("Harap pilih salah satu pilihan.");
+	return false;
+}
+	
+if(document.getElementById('keluarkan1').checked) {
+	  var a  = 1;
+}else if(document.getElementById('keluarkan2').checked) {
+	  var a  = 2;
+}else{
+	  var a  = 3;
+}
+
+window.opener.saveBill(false,a,'{rounding}');
+window.close();	
+}
+
+</script>
+<div class="popwrap">
+	<form>
+	<div class="popcontent">
+		<header>Apakah Pasien Akan Di Keluarkan ? </header>
+		<div class="padding-10 form-bg">
+			<fieldset>
+				<div>
+					<label>Discharge</label>
+					<span>
+						<input type="radio" name="keluarkan" id="keluarkan1" value="1" > Simpan Bill dan Keluarkan <br>
+					</span>
+					<span>
+						<input type="radio" name="keluarkan"  id="keluarkan2" value="2" > Simpan Bill					
+					</span>
+					<!-- <span>
+						<input type="radio" name="keluarkan" id="keluarkan1" value="1" > Simpan Bill dan Keluarkan <br>
+						<input type="radio" name="keluarkan"  id="keluarkan2" value="2" > Simpan Bill dan Tidak Keluarkan <br>
+						<input type="radio" name="keluarkan"  id="keluarkan3" value="3" checked > Batal Simpan Bill
+					</span> -->
+				</div>
+			</fieldset>
+		</div>
+	</div>
+	<div class="popfooter">
+		<div class="left"><input class="btn btn-default" type="button" name="button" value="Tutup" onClick="window.close();"></div>
+		<input class="btn btn-primary" type="button" name="button" value="Submit" onClick="kirim();">&nbsp;&nbsp;&nbsp;
+	</div>
+	</form>
+</div>
+<!-- E:keluarkan_pasien.html -->

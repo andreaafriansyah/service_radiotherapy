@@ -1,0 +1,638 @@
+<!-- start patient_profile.html -->
+<style type="text/css">
+	.smart-form footer .btn {
+		    width: 32.3% !important;
+    		float: left !important;
+	}
+
+	.label-status-integrasi {
+		display: inline !important;
+		padding: .2em .6em .3em !important;
+		font-size: 1.15em !important;
+		font-weight: 700 !important;
+		line-height: 1 !important;
+		color: #fff !important;
+		text-align: center !important;
+		white-space: nowrap !important;
+		vertical-align: baseline !important;
+		border-radius: .25em !important;
+	}
+</style>
+<div class="row padding-10">
+
+	<!-- Sections Start -->
+	<section id="widget-grid">
+	
+		<!-- Left Block --->
+		<div class="col-xs-12 col-md-2">
+			
+			{NAV}
+
+		</div>
+		
+		<!-- Right Block --->
+		<div class="col-xs-12 col-md-10 no-padding">
+			
+			<article class="col-lg-8 col-xs-12 col-sm-12">
+
+				<!-- Widget ID (each widget will need unique ID)-->
+				<div class="alert alert-warning" style="display: {disp}">
+				  <strong><i class="fa fa-warning"></i>&nbsp;&nbsp;Catatan Penting : </strong> {CATATAN}
+				</div>
+				<div class="alert alert-warning">
+				  <strong><i class="fa fa-warning"></i>&nbsp;&nbsp;Alergi Pasien : </strong> {alergi pasien} <button type="button" style="float: right;margin-top: -3px; display: {disp_alergi}" class="btn btn-danger btn-xs" onclick="NewWindow('index.php?mod=patient_noheader&cmd=his_alergi_pasien&pid={PID}&{sid}', 'alergi', 500, 500, 'yes'); return false;"><i class="fa fa-info"></i></button>
+				</div>
+				<div class="jarviswidget clear" id="wid-id-0"
+					data-widget-colorbutton="false"
+					data-widget-deletebutton="false"
+					data-widget-fullscreenbutton="false"
+					data-widget-editbutton="false"
+					data-widget-togglebutton="true"
+					>
+
+					<header>
+
+						<span class="widget-icon"> <i class="fa fa-user"></i> </span>
+						<h2>IDENTITAS PASIEN</h2>
+		
+					</header>
+
+					<!-- widget div-->
+					<div style="overflow: hidden;">
+
+						<!-- widget content -->
+						<div style="margin-top: -40px;" class="widget-body no-padding">
+						
+							<form action="" class="smart-form">
+								<fieldset class="margin-10">
+									<section id="widget-grid" class="">
+									<div class="row">
+										<div class="col-xs-12 col-sm-12 col-md-12 col-lg-12">
+											<ul id="myTab1" class="nav nav-tabs bordered">
+												<li id="tab1" class="active">
+													<a href="#tab-panel1" data-toggle="tab">Informasi Utama</a>
+												</li>
+												<li id="tab2">
+													<a href="#tab-panel2" data-toggle="tab">Informasi Lainya</a>
+												</li>	
+												<li id="tab3">
+													<a href="#tab-panel3" data-toggle="tab">Kontak Darurat/Keluarga</a>
+												</li>	
+											</ul>
+											<div id="myTabContent1" class="tab-content clear">
+												<div class="tab-pane fade in active" id="tab-panel1">
+													<div style="margin-left:-10px;  font-size: 7pt !important;" class="row font-xs">
+														<fieldset class="margin-5">
+															<section class="col col-3"> 
+																<div  id="photo"></div>
+															</section>
+															<section class="col col-9"> 
+																<section class="row">
+																	<section class="col col-6">
+																		<label class="font-xs text-muted">NAMA LENGKAP</label>											
+																		<label class="label" id="nama_pasien"><i class="text-danger">N/A</i></label>
+																	</section>
+																	<section class="col col-6">
+																		<label class="font-xs text-muted">NAMA DI KARTU PASIEN</label>											
+																		<label class="label" id="name_nick"><i class="text-danger">N/A</i></label>
+																	</section>
+																</section>
+																<section class="row">
+																	<section class="col col-6">
+																		<label class="font-xs text-muted">NO REKAM MEDIS #</label>
+																		<label class="label" id="pidnum"><i class="text-danger">N/A</i></label>
+																	</section>
+																	<section class="col col-6">
+																		<label class="font-xs text-muted">NO RM LAMA #</label>
+																		<label class="label" id="old_rm"><i class="text-danger">N/A</i></label>
+																	</section>
+																</section>
+																<section class="row">
+																	<section class="col col-6">
+																		<label class="font-xs text-muted">NO IDENTITAS #</label>
+																		<label class="label" id="nat_id_nr"><i class="text-danger">N/A</i></label>
+																	</section>
+																	<section class="col col-6">
+																		<label class="font-xs text-muted">TEMPAT, TANGGAL LAHIR</label>
+																		<label class="label" id="place_birth"><i class="text-danger">N/A</i></label>
+																	</section>
+																</section>
+																<section class="row">
+																	<section class="col col-6">
+																		<label class="font-xs text-muted">UMUR</label>
+																		<label class="label" id="myage"><i class="text-danger">N/A</i></label>
+																	</section>
+																	<section class="col col-6">
+																		<label class="font-xs text-muted">JENIS KELAMIN</label>
+																		<label class="label" id="mysex"><i class="text-danger">N/A</i></label>
+																	</section>
+																</section>
+															</section>
+														</fieldset>
+													</div>
+													<hr style="width:94.5%; margin-left: 20px;">
+													<div style="margin-left:9px; font-size: 7pt !important;" class="row font-xs">
+														<fieldset class="margin-5">
+															<section class="row">
+																<section class="col col-12">
+																	<label class="font-xs text-muted">ALAMAT PENGENAL</label>
+																	<label class="label" id="addr_ktp"><i class="text-danger">N/A</i></label>
+																</section>
+															</section>
+															<section class="row">
+																<section class="col col-4">
+																	<label class="font-xs text-muted">KODE POS</label>
+																	<label class="label" id="zip_code_ktp"><i class="text-danger">N/A</i></label>
+																</section>
+																<section class="col col-4">
+																	<label class="font-xs text-muted">KELURAHAN</label>
+																	<label class="label" id="kelurahan_ktp"><i class="text-danger">N/A</i></label>
+																</section>
+																<section class="col col-4">
+																	<label class="font-xs text-muted">KECAMATAN</label>
+																	<label class="label" id="kecamatan_ktp"><i class="text-danger">N/A</i></label>
+																</section>
+															</section>
+															<section class="row">
+																<section class="col col-4">
+																	<label class="font-xs text-muted">KABUPATEN/KOTA</label>
+																	<label class="label" id="kabupaten_ktp"><i class="text-danger">N/A</i></label>
+																</section>
+																<section class="col col-4">
+																	<label class="font-xs text-muted">PROVINSI</label>
+																	<label class="label" id="province_ktp"><i class="text-danger">N/A</i></label>
+																</section>
+																<section class="col col-4">
+																	<label class="font-xs text-muted">TELEPON RUMAH</label>
+																	<label class="label" id="ph_dom"><i class="text-danger">N/A</i></label>
+																</section>
+															</section>
+															<section class="row">
+																<section class="col col-4">
+																	<label class="font-xs text-muted">NO HP</label>
+																	<label class="label" id="mobile_nr1"><i class="text-danger">N/A</i></label>
+																</section>
+																<section class="col col-4">
+																	<label class="font-xs text-muted">NO TELP. KANTOR</label>
+																	<label class="label" id="ph_kantor"><i class="text-danger">N/A</i></label>
+																</section>
+																<section class="col col-4">
+																	<label class="font-xs text-muted">EMAIL</label>
+																	<label class="label" id="email"><i class="text-danger">N/A</i></label>
+																</section>
+															</section>
+														</fieldset>
+													</div>
+													<hr style="width:94.5%; margin-left: 20px;">
+													<div style="margin-left:9px; font-size: 7pt !important;" class="row font-xs">
+														<fieldset class="margin-5">
+															<section class="row">
+																<section class="col col-4">
+																	<label class="font-xs text-muted">STATUS PASIEN</label>											
+																	<label class="label" id="bsname"><i class="text-danger">N/A</i></label>
+																</section>
+																<section class="col col-4">
+																	<label class="font-xs text-muted">STATUS BLACKLIST</label>											
+																	<label class="label" id="blacklist_status"><i class="text-danger">N/A</i></label>
+																</section>
+																<section class="col col-4">
+																	<label class="font-xs text-muted">INTEGRASI AKUN TERAMOBILE</label><br>
+																	<div class="">
+																		<label class="label-primary label-status-integrasi" id="status_integrasi">TERHUBUNG</label>
+																		<a href="javascript:void(0)" class="text-muted font-lg" onclick="PatientProfile.openDetailIntegrasiMobile()"><i class="fa fa-edit"></i></a>
+																	</div>
+																</section>
+															</section>
+														</fieldset>
+													</div>
+												</div>
+												<div class="tab-pane fade" id="tab-panel2">
+													<div style="margin-left:9px;  font-size: 7pt !important;" class="row font-xs">
+														<fieldset class="margin-5">
+															<section class="row">
+																<section class="col col-4">
+																	<label class="font-xs text-muted">ALERGI</label>
+																	<label class="label" id="alergy"><i class="text-danger">N/A</i></label>
+																</section>
+																<section class="col col-4">
+																	<label class="font-xs text-muted">GOLONGAN DARAH</label>
+																	<label class="label" id="blood_group"><i class="text-danger">N/A</i></label>
+																</section>
+																<section class="col col-4">
+																	<label class="font-xs text-muted">AGAMA</label>
+																	<label class="label" id="religion"><i class="text-danger">N/A</i></label>
+																</section>
+															</section>
+														</fieldset>
+													</div>
+													<hr style="width:94.5%; margin-left: 20px;">
+													<div style="margin-left:9px; font-size: 7pt !important;" class="row font-xs">
+														<fieldset class="margin-5">
+															<section class="row">
+																<section class="col col-12">
+																	<label class="font-xs text-muted">ALAMAT KANTOR</label>
+																	<label class="label" id="office_addr"><i class="text-danger">N/A</i></label>
+																</section>
+															</section>
+															<section class="row">
+																<section class="col col-4">
+																	<label class="font-xs text-muted">PEKERJAAN</label>
+																	<label class="label" id="job"><i class="text-danger">N/A</i></label>
+																</section>
+																<section class="col col-4">
+																	<label class="font-xs text-muted">NAMA KANTOR</label>
+																	<label class="label" id="workplace"><i class="text-danger">N/A</i></label>
+																</section>
+																<section class="col col-4">
+																	<label class="font-xs text-muted">NO TELP. KANTOR</label>
+																	<label class="label" id="ph_kantor2"><i class="text-danger">N/A</i></label>
+																</section>
+															</section>
+														</fieldset>
+													</div>
+													<hr style="width:94.5%; margin-left: 20px;">
+													<div style="margin-left:9px;font-size: 7pt !important;" class="row font-xs">
+														<fieldset class="margin-5">
+															<section class="row">
+																<section class="col col-12">
+																	<label class="font-xs text-muted">ALAMAT DOMISILI</label>
+																	<label class="label" id="addr_str1"><i class="text-danger">N/A</i></label>
+																</section>
+															</section>
+															<section class="row">
+																<section class="col col-4">
+																	<label class="font-xs text-muted">KODE POS</label>
+																	<label class="label" id="addr_zip"><i class="text-danger">N/A</i></label>
+																</section>
+																<section class="col col-4">
+																	<label class="font-xs text-muted">KELURAHAN</label>
+																	<label class="label" id="kelurahan"><i class="text-danger">N/A</i></label>
+																</section>
+																<section class="col col-4">
+																	<label class="font-xs text-muted">KECAMATAN</label>
+																	<label class="label" id="kecamatan"><i class="text-danger">N/A</i></label>
+																</section>
+															</section>
+															<section class="row">
+																<section class="col col-4">
+																	<label class="font-xs text-muted">KABUPATEN/KOTA</label>
+																	<label class="label" id="kabupaten"><i class="text-danger">N/A</i></label>
+																</section>
+																<section class="col col-4">
+																	<label class="font-xs text-muted">PROVINSI</label>
+																	<label class="label" id="addr_province"><i class="text-danger">N/A</i></label>
+																</section>
+																<section class="col col-4">
+																	<label class="font-xs text-muted">TELEPON RUMAH</label>
+																	<label class="label" id="notelp"><i class="text-danger">N/A</i></label>
+																</section>
+															</section>
+														</fieldset>
+													</div>
+													<hr style="width:94.5%; margin-left: 20px;">
+													<div style="margin-left:9px;font-size: 7pt !important;" class="row font-xs">
+														<fieldset class="margin-5">
+															<section class="row">
+																<section class="col col-4">
+																	<label class="font-xs text-muted">FOTO IDENTITAS</label>
+																	<label class="label" id="photo2"><i class="text-danger">N/A</i></label>
+																</section>
+																<section class="col col-4">
+																	<label class="font-xs text-muted">SCAN IDENTITAS</label>
+																	<label class="label" id="file_ktp"><i class="text-danger">N/A</i></label>
+																</section>
+																<section class="col col-4">
+																	<label class="font-xs text-muted">
+																		STATUS MIGRASI PASIEN
+																		<a style="font-size: 8pt;" class="fa fa-question-circle" title="Informasi ini berasal dari status pasien ketika migrasi data pasien dari sistem lama ke sistem teraMedik, informasi ini berkaitan dgn beberapa laporan kunjungan yg ada di modul Laporan"></a>
+																	</label>
+																	<label class="label" id="pasien_lama"><i class="text-danger">N/A</i></label>
+																</section>
+															</section>
+														</fieldset>
+													</div>
+												</div>
+												<div class="tab-pane fade" id="tab-panel3">
+													<div style="margin-left:9px;  font-size: 7pt !important;" class="row font-xs">
+														<fieldset class="margin-5">
+															<section class="row">
+																<section class="col col-4">
+																	<label class="font-xs text-muted">KELUARGA TERDEKAT</label>
+																	<label class="label" id="contact_person"><i class="text-danger">N/A</i></label>
+																</section>
+																<section class="col col-4">
+																	<label class="font-xs text-muted">HUBUNGAN</label>
+																	<label class="label" id="contact_relation"><i class="text-danger">N/A</i></label>
+																</section>
+																<section class="col col-4">
+																	<label class="font-xs text-muted">KARYAWAN RS</label>
+																	<label class="label" id="orang_rs"><i class="text-danger">N/A</i></label>
+																</section>
+															</section>
+															<section class="row">
+																<section class="col col-4">
+																	<label class="font-xs text-muted">TELEPON RUMAH</label>
+																	<label class="label" id="contact_notelp"><i class="text-danger">N/A</i></label>
+																</section>
+																<section class="col col-4">
+																	<label class="font-xs text-muted">NO. HP</label>
+																	<label class="label" id="contact_mobile_nr"><i class="text-danger">N/A</i></label>
+																</section>
+																<section class="col col-4">
+																	<label class="font-xs text-muted">NAMA AYAH</label>
+																	<label class="label" id="ayah"><i class="text-danger">N/A</i></label>
+																</section>
+															</section>
+															<section class="row">
+																<section class="col col-4">
+																	<label class="font-xs text-muted">PEKERJAAN AYAH</label>
+																	<label class="label" id="kerja_ayah"><i class="text-danger">N/A</i></label>
+																</section>
+																<section class="col col-4">
+																	<label class="font-xs text-muted">NAMA IBU</label>
+																	<label class="label" id="ibu"><i class="text-danger">N/A</i></label>
+																</section>
+																<section class="col col-4">
+																	<label class="font-xs text-muted">PEKERJAAN IBU</label>
+																	<label class="label" id="kerja_ibu"><i class="text-danger">N/A</i></label>
+																</section>
+															</section>
+															<section class="row">
+																<section class="col col-4">
+																	<label class="font-xs text-muted">NAMA SUTRI</label>
+																	<label class="label" id="sutri"><i class="text-danger">N/A</i></label>
+																</section>
+																<section class="col col-4">
+																	<label class="font-xs text-muted">PEKERJAAN SUTRI</label>
+																	<label class="label" id="kerja_sutri"><i class="text-danger">N/A</i></label>
+																</section>
+																<section class="col col-4">
+																	<label class="font-xs text-muted">NO IDENTITAS</label>
+																	<label class="label" id="sutri_nat_id_nr"><i class="text-danger">N/A</i></label>
+																</section>
+															</section>
+															<section class="row">
+																<section class="col col-4">
+																	<label class="font-xs text-muted">EMAIL</label>
+																	<label class="label" id="contact_email"><i class="text-danger">N/A</i></label>
+																</section>
+															</section>
+														</fieldset>
+													</div>
+													<hr style="width:94.5%; margin-left: 20px;">
+													<div style="margin-left:9px;font-size: 7pt !important;" class="row font-xs">
+														<fieldset class="margin-5">
+															<section class="row">
+																<section class="col col-12">
+																	<label class="font-xs text-muted">ALAMAT</label>
+																	<label class="label" id="contact_addr"><i class="text-danger">N/A</i></label>
+																</section>
+															</section>
+															<section class="row">
+																<section class="col col-4">
+																	<label class="font-xs text-muted">KODE POS</label>
+																	<label class="label" id="contact_zip"><i class="text-danger">N/A</i></label>
+																</section>
+																<section class="col col-4">
+																	<label class="font-xs text-muted">KELURAHAN</label>
+																	<label class="label" id="contact_kelurahan"><i class="text-danger">N/A</i></label>
+																</section>
+																<section class="col col-4">
+																	<label class="font-xs text-muted">KECAMATAN</label>
+																	<label class="label" id="contact_kecamatan"><i class="text-danger">N/A</i></label>
+																</section>
+															</section>
+															<section class="row">
+																<section class="col col-4">
+																	<label class="font-xs text-muted">KABUPATEN/KOTA</label>
+																	<label class="label" id="contact_kabupaten"><i class="text-danger">N/A</i></label>
+																</section>
+																<section class="col col-4">
+																	<label class="font-xs text-muted">PROVINSI</label>
+																	<label class="label" id="contact_province"><i class="text-danger">N/A</i></label>
+																</section>
+															</section>
+														</fieldset>
+													</div>
+												</div>
+											</div>
+										</div>
+									</div>
+									</section>
+								</fieldset>
+
+								<footer>
+									<a href="index.php?mod=person_add&pid={PID}&{SID}" class="btn btn-primary font-xs {hide_pasien_luar}">UBAH DATA PASIEN</a>
+									<button type="button" class="btn btn-success font-xs" id="print_profile" data-pid="{PID}" >CETAK DATA IDENTITAS</button>
+									<button id="catatan_penting" class="btn btn-danger font-xs" type="button" data-toggle="modal" data-target="#catatanPenting">CATATAN PENTING</button>
+									<button type="button" class="btn btn-default font-xs {DISP_BTN_DEAD}" id="surat_kematian">{{Surat Kematian}}</button>
+									<button type="button" class="btn btn-default font-xs" id="kartu_pasien">KARTU PASIEN</button>
+				                  	<button type="button" class="btn btn-default font-xs" id="cover_rm">COVER RM</button>
+				                  	<button type="button" class="btn btn-default font-xs" id="label_rm">LABEL RM</button>
+				                  	<!-- <button type="button" class="btn btn-primary font-xs" onclick="resetRm()">RESET RM MOBILE APPS</button> -->
+				                  	<button type="button" class="btn btn-default font-xs" id="btn_waconfirm">{{PERSETUJUAN PENGIRIMAN NOTIF VIA WA}}</button>
+				                  	<button type="button" class="btn btn-warning font-xs" id="btn_family">{{RELASI KELUARGA}}</button>
+				                  	<button type="button" class="btn btn-default font-xs" id="edit_data_pasien_only">{{EDIT IDENTITAS}}</button> <!-- mobile_jknv2_new -->
+														<button type="button" class="btn btn-default font-xs {hide_pasien_luar}" id="edit_data_pasien_bl">PASIEN BLACKLIST</button>
+								</footer>
+
+							</form>
+
+						</div>
+						<!-- end widget content -->
+
+					</div>
+					<!-- end widget div -->
+
+				</div>
+				<!-- end widget -->
+			
+			</article>
+
+			<div class="col-lg-4 col-xs-12 col-sm-12">
+
+				<article>
+
+					<!-- Widget ID (each widget will need unique ID)-->
+					<div class="jarviswidget clear" id="wid-id-2"
+						data-widget-colorbutton="false"
+						data-widget-deletebutton="false"
+						data-widget-fullscreenbutton="false"
+						data-widget-editbutton="false"
+						data-widget-togglebutton="true"
+					>
+						
+						<header>
+							<span class="widget-icon"> <i class="fa fa-edit"></i> </span>
+							<h2>Registrasi Aktif Saat Ini</h2>
+						</header>
+
+						<!-- widget div-->
+						<div>
+
+							<!-- widget edit box -->
+							<div class="jarviswidget-editbox">
+								<!-- This area used as dropdown edit box -->
+
+							</div>
+							<!-- end widget edit box -->
+
+							<!-- widget content -->
+							<div class="widget-body no-padding">
+
+								<ul class="data-list" id="notif_unpaid">
+									
+								</ul>
+
+								<ul class="data-list font-xs" id="active_reg">
+									
+								</ul>
+
+							</div>
+
+						</div>
+
+					</div>
+
+				</article>
+
+
+				<article>
+
+					<!-- Widget ID (each widget will need unique ID)-->
+					<div class="jarviswidget clear" id="wid-id-2"
+						data-widget-colorbutton="false"
+						data-widget-deletebutton="false"
+						data-widget-fullscreenbutton="false"
+						data-widget-editbutton="false"
+						data-widget-togglebutton="true"
+					>
+						
+						<header>
+							<span class="widget-icon"> <i class="fa fa-edit"></i> </span>
+							<h2 class="c_select_service">{{Pilih Layanan}}</h2>
+						</header>
+
+						<!-- widget div-->
+						<div>
+
+							<!-- widget content -->
+							<div class="widget-body no-padding">
+
+								<ul class="data-list font-xs" id="select_service">
+									
+								</ul>
+
+							</div>
+
+						</div>
+
+					</div>
+
+				</article>
+
+
+			</div>
+
+		</div>
+	
+	</section>
+
+</div>
+
+<!-- end row -->
+
+<div class="modal fade" id="myModal" tabindex="-1" role="dialog" aria-labelledby="myModal" aria-hidden="true">
+	<div class="modal-dialog">
+		<div class="modal-content">
+			<div class="modal-body"></div>
+		</div>
+	</div>
+</div>
+
+<!-- start hendri 13-05-2018 -->
+<div class="modal fade" id="catatanPenting" tabindex="-1" role="dialog" aria-labelledby="catatanPentingLabel" aria-hidden="true">
+	<div class="modal-dialog" role="document">
+		<div class="modal-content">
+			<div class="modal-header">
+				<h5 class="modal-title pull-left" id="catatanPentingLabel">Isi Catatan Penting Pasien</h5>
+				<button type="button" class="close pull-right" data-dismiss="modal" aria-label="Close">
+					<span aria-hidden="true">&times;</span>
+				</button>
+			</div>
+			<div class="modal-body">
+				<form id="frmCatatanPenting">
+					<input type="hidden" name="pid" id="pid" value='{PID}'>
+					<div class="form-group">
+						<label for="catatanIsi">Catatan Penting</label>
+						<textarea name="vip_position" class="form-control" id="vip_position" rows="3"></textarea>
+					</div>
+				</form>
+			</div>
+			<div class="modal-footer">
+				<button type="button" class="btn btn-danger" data-dismiss="modal">Batal</button>
+				<button type="button" class="btn btn-default" onclick="PatientProfile.saveCatatan();">Simpan Data</button>
+			</div>
+		</div>
+	</div>
+</div>
+
+<div class="modal fade" id="confirm" tabindex="-1" role="dialog" aria-labelledby="confirmLabel" aria-hidden="true">
+	<div class="modal-dialog" role="document">
+		<div class="modal-content">
+			<div class="modal-header">
+				<h5 class="modal-title pull-left" id="confirmLabel">Konfirmasi Ubah Data</h5>
+				<button type="button" class="close pull-right" data-dismiss="modal" aria-label="Close">
+					<span aria-hidden="true">&times;</span>
+				</button>
+			</div>
+			<div class="modal-body">
+				<p>Yakin ingin mengubah data ?</p>
+			</div>
+			<div class="modal-footer">
+				<button type="button" class="btn btn-danger" data-dismiss="modal">Tidak</button>
+				<button type="button" class="btn btn-default" onclick="PatientProfile.saveCatatan();">Ya</button>
+			</div>
+		</div>
+	</div>
+</div>
+
+<div class="modal fade" id="result" tabindex="-1" role="dialog" aria-labelledby="resultLabel" aria-hidden="true">
+	<div class="modal-dialog" role="document">
+		<div class="modal-content">
+			<div class="modal-header">
+				<h5 class="modal-title" id="resultLabel">Pesan</h5>
+			</div>
+			<div class="modal-body">
+				<p id="message_result"></p>
+			</div>
+			<div class="modal-footer">
+			</div>
+		</div>
+	</div>
+</div>
+<!-- end hendri 13-05-2018 -->
+
+
+<script>
+
+//change this!!
+var regnum = "{REGNUM}";
+var pid = "{PID}";
+var token = "{JWT}";
+var _PATH = "{RELPATH}";
+var is_perj = false;
+var poid = '';
+	
+//drawBreadCrumb(["Records","Patient","{MRNUMBER}","Profile"]);
+
+//alert('before: '+token);
+//$.getSript("{RELPATH}/modules/patient/patient_profile/patient_profile_all.js?rnd="+token);
+//alert('after: '+token);
+	
+</script>
+<script src="{RELPATH}/modules/patient/patient_profile/patient_profile.js?rnd={uniq}" ></script>
+<script>
+//alert('after: '+token);
+</script>
+<!-- end patient_profile.html -->

@@ -1,0 +1,108 @@
+<!-- START : config_file.html -->
+<style type="text/css">
+    .alert-warning {
+        border-color: #dfb56c;
+        color: #826430;
+        background-color: #efe1b3;
+    }
+
+    .alert {
+        margin-bottom: 20px;
+        margin-top: 0;
+        color: #675100;
+        border-width: 0;
+        border-left-width: 5px;
+        padding: 10px;
+        border-radius: 0;
+        -webkit-border-radius: 0;
+        -moz-border-radius: 0;
+    }
+    #legend1 {
+        display: none;
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        width: 100%;
+        z-index: 100000;
+	text-transform: unset !important;
+    }
+	
+    td {
+	text-transform: unset !important;
+    }
+
+    p {
+	line-height: 14pt;
+    }
+</style>
+<div class="general-container">
+	<form class="forms">
+		<header>
+			Data Config File
+			<a style="font-size: 8pt;float:right;cursor:pointer;" class="fas fa-question-circle" onclick="show_tooltip(1);"> </a>
+		</header>
+		<div class="padding-10 form-bg">
+			{DATACONFIGFILE}
+		</div>
+		<footer>
+			<input type="button" class="btn btn-primary" name="sinkronisasi" value="sinkronisasi" onclick="sinkron();" style="float:left;">
+			<input type="button" class="btn btn-default" name="backup_config_file" value="Log Perubahan Config File" onclick="show_log();">
+		</footer>
+	</form>
+	<form class="forms" style="display:none;" id="form_log">
+		<header>Log Perubahan Data Config File</header>
+		<div class="padding-10 form-bg">
+			{LOGDATACONFIGFILE}
+		</div>
+	</form>
+</div>
+
+<div id="legend1" style="display: none;">
+    <div class="legend-container">
+        <table width="100%" class="typ2">
+            <tbody>
+                <tr>
+                    <td>
+                        <div class="alert alert-warning" style="text-align: justify;">
+                          <strong><i class="fa fa-info-circle"></i> Penjelasan Fitur : </strong>
+                          <br>
+                          <br>
+                          <b><p id="notif"></p></b>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script type="text/javascript">
+	function show_log(){
+		$("#form_log").css("display","");
+	}
+
+	function show_tooltip(tipe)
+    {
+        $("#legend1").slideToggle();
+        if (tipe==1) {
+            document.getElementById('notif').innerHTML = '- Data config file harus sama dengan data pada control panel<br>';
+            document.getElementById('notif').innerHTML += '- Data config file akan terupdate saat proses perubahan control panel maupun konfigurasi di modul BPJS<br>';
+            document.getElementById('notif').innerHTML += '- Harap tambahkan file dengan nama "<b>{filename}</b>" dan "<b>{filename_log}</b>" pada folder {filedir}<br>';
+	    document.getElementById('notif').innerHTML += '- Sesuaikan permission file "<b>{filename}</b>" dan "<b>{filename_log}</b>" dengan mode 775 dan owner www-data (bisa berkoordinasi dengan sysadmin)<br>';
+            document.getElementById('notif').innerHTML += '- Tombol Sinkronisasi dapat dilakukan untuk penyamaan data semua config file dengan control panel<br>';
+            document.getElementById('notif').innerHTML += '- Data config file hanya berisi konfigurasi yang ditentukan untuk proses bridging supaya tidak ada pemanggilan berulang ke DB<br>';
+            document.getElementById('notif').innerHTML += '- Apabila config file terdapat data kosong, maka pengambilan data akan tetap ke DB<br>';
+            document.getElementById('notif').innerHTML += '- Semua perubahan config file melalui edit control panel, perubahan konfirgurasi di modul BPJS dan sinkronisasi disimpan pada log perubahan config file';
+        }
+    }
+
+    function sinkron(){
+    	if(confirm("Lakukan proses sinkronisasi data config file ?")){
+    		location.replace('index.php?mod=webservice&cmd=sinkronisasi_config_file');
+    	}else{
+    		return false;
+    	}
+    }
+</script>
+<!-- END : config_file.html -->

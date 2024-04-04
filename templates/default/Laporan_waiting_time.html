@@ -1,0 +1,73 @@
+<!-- START: Laporan_waiting_time -->
+<div class="popwrap">
+    <div class="general-container">
+        
+        <form class="forms">
+            <header>{TITLE}</header> 
+            <input type="hidden" name="mod" value="report_pop"/>
+            <input type="hidden" name="cmd" value="laporan_waiting_time" />
+            <div class="padding-10 form-bg">
+                <fieldset class="fth">
+                    <div>
+                        <label class="float-fix">{Periode}</label>
+                        <input id="tgl1" class="float" style="width: 30%;" type="text" value="{tgl1}" readonly="readonly" maxlength="10" name="tgl1">
+                        <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl1', 'y-mm-dd')"></span>
+                        <input id="tgl2" class="float" style="width: 30%;" type="text" value="{tgl2}" readonly="readonly" maxlength="10" size="20" name="tgl2">
+                        <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl2', 'y-mm-dd')"></span>
+                    </div>
+                </fieldset>
+            </div>
+            <footer>
+                <input type="submit" class="btn btn-primary" value="Search" name="submit" class="btn btn-primary"/>
+            </footer>
+        </form>
+
+        <table width="100%" class="typ1 strp">
+            <thead>
+                <tr>
+                    <th rowspan="2">No</th>
+                    <th rowspan="2">Pasien</th>
+                    <th rowspan="2">Dokter</th>
+                    <th rowspan="2">Jaminan</th>
+                    <th rowspan="2">Registrasi</th>
+                    <th rowspan="2">Perawat</th>
+                    <th rowspan="2">Pemeriksaan Dokter</th>
+                    <th rowspan="2">Lab</th>
+                    <th rowspan="2">Rad</th>
+                    <th rowspan="2">Hemo</th>
+                    <th rowspan="2">Fisio</th>
+                    <th rowspan="2">Apotek</th>
+                    <th align="center" colspan="2">Kasir</th>
+                </tr>
+                <tr>
+                    <th>Bill</th>
+                    <th>Payment</th>
+                </tr>
+            </thead>
+
+            <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+                <tr>
+                    <td>{VNO}</td>
+                    <td>{VPASIEN}</td>
+                    <td>{VDOKTER}</td>
+                    <td>{VJAMINAN}</td>
+                    <td align="center">{VREGISTRASI}</td>
+                    <td>{VPERAWAT}</td>
+                    <td>{VPEMERIKSAANDOKTER}</td>
+                    <td>{VLAB}</td>
+                    <td>{VRAD}</td>
+                    <td>{VHEMO}</td>
+                    <td>{VFISIO}</td>
+                    <td>{VAPOTEK}</td>
+                    <td>{VBILL}</td>
+                    <td>{VPAYMENT}</td>
+                </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+            </tbody>
+        </table>
+
+    </div>
+</div>
+
+<!-- END : Laporan_waiting_time -->

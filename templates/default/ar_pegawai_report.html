@@ -1,0 +1,121 @@
+<!-- B: ar_pegawai_report.html -->
+<style type="text/css">
+    .select2-container { width: 480px !important; }
+
+    form fieldset div span { padding: 0px 0; margin:0px 0; }
+
+    .select2-container--default .select2-selection--single { padding-left: 5px !important; }
+
+    .select2-results { font-size: 80%; }
+</style>
+<script type="text/javascript" src="assets/scripts/jquery.chainedSelects.js"></script>
+<link rel="stylesheet" type="text/css" media="screen, projection" href="{RELPATH}v5/js/plugin/select2/css/select2.min.css">
+<script src="{RELPATH}v5/js/plugin/select2/js/select2.min.js"></script>
+        <script>
+                $(document).ready(function() {
+                        $('#doctor').select2();
+                });
+        </script>
+<script language="javascript">
+function save_to_excel()
+{
+	var selObj = document.getElementById("ifirm_id");
+	var doctor = document.getElementById("doctor").value;
+	s = 'index.php?mod=report_company_bill_noheader&cmd=ar_pegawai_report&is_excel=1&doctor='+doctor+'';
+	s += '&d_s={D_S}';
+	s += '&m_s={M_S}';
+	s += '&y_s={Y_S}';
+	s += '&d_e={D_E}';
+	s += '&m_e={M_E}';
+	s += '&y_e={Y_E}';
+	s += '&{SID}';
+	//alert(s);
+	//return false;
+	window.location.replace(s);
+}
+</script>
+<div class="general-container">
+
+
+
+    <form method="POST" name="frm" class="forms">
+        <header>{LIST_OF_AR}</header>
+        <font class="text-danger">{ERRMSG}</font>
+        <input type="hidden" name="mod" value="report_company_bill">
+        <input type="hidden" name="cmd" value="ar_pegawai_report">
+        <div class="padding-10 form-bg">
+            <fieldset class="thd">
+                <div>
+                    <label class="float-fix">{PERIODA_TGL}</label>
+                    <select name="d_s" class="float" style="width: 11%;">{CBO_DAYS_S}</select>
+                    <select name="m_s" class="float" style="width: 22%;">{CBO_MONTHS_S}</select>
+                    <select name="y_s" class="float" style="width: 14%;">{CBO_YEARS_S}</select>
+                    <span class="float" style="width: 5%; text-align: center;">{SAMPAI}</span>
+                    <select name="d_e" class="float" style="width: 11%;">{CBO_DAYS_E}</select>
+                    <select name="m_e" class="float" style="width: 22%;">{CBO_MONTHS_E}</select>
+                    <select name="y_e" class="float" style="width: 14%;">{CBO_YEARS_E}</select>                    
+                </div>
+            </fieldset>
+	    <fieldset class="fth">
+		<div>
+			<label>{{Pegawai / Dokter}}</label>
+					{DOCTORLIST}
+				</div>
+	    </fieldset>
+	    <fieldset class="fth">
+				<div>
+					<label>{{Penjamin}}</label>
+					{CBFIRM}
+				</div>
+	    </fieldset>
+        </div>
+        <footer>
+            <div class="left">
+                <input class="btn btn-default" type="button" name="excel"  value="{{Ekspor Ke Excel}}" onclick="save_to_excel()"/>
+            </div>
+            <input class="btn btn-default" name="Reset" type="reset"  value="Reset" onClick="window.location.replace('?mod=report_company_bill&cmd=ar_pegawai_report&{SID}');"/> 
+            <input class="btn btn-primary" type="submit" name="doList"  value="{Lihat}" />
+        </footer>
+    </form>
+
+    <table width="100%" class="typ1 strp">
+        <thead>
+            <tr>
+                <th width="7%" >{NO}</th>
+		<th>No RM</th>
+		<th>Nama Pasien</th>
+                <th  > {No.Registrasi}</th>		
+                <th>{{Penjamin}}</th>		
+                <th  > {Trans. Date}</th>
+                <th  >{NAMA PEGAWAI} </th>
+                <th >{Description}</th>
+                <th  >{Amount Local}</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr>
+                <td align="center">{VNO}</td>
+								<td align="center">{VNO_RM}</td>
+								<td align="center">{VNAMA}</td>
+                <td align="center">{VNOREGISTRASI}</td>
+                <td align="center">{VFIRM}</td>
+                <td align="center">{TDATE}</td>
+                <td align="left">{PEGAWAI}</td>
+                <td>{DESC}</td>
+                <td align="right">{DEB}</td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+        <tfoot>
+            <tr>
+                <td colspan="8" align="right">{TOTAL}</td>
+                <td align="right">{VTOTAL}</td>
+            </tr>
+        </tfoot>
+    </table>
+
+</div>
+
+<!-- B: ar_pegawai_report.html -->
+

@@ -1,0 +1,179 @@
+<!-- start farmasi_report_penerimaan_barang.html --> 
+
+<script>
+
+function tampil() {
+    var type_report = document.getElementById('type_report').value;
+    
+    if(type_report=='2') {
+        document.getElementById('tampil_supp').style.display = '';
+        document.getElementById('tampil_barang').style.display = 'none';
+        document.getElementById('tampil_principal').style.display = 'none';
+    } else if(type_report=='3') {
+        document.getElementById('tampil_supp').style.display = 'none';
+        document.getElementById('tampil_barang').style.display = 'none';
+        document.getElementById('tampil_principal').style.display = '';
+    } else if(type_report=='4') {
+        document.getElementById('tampil_supp').style.display = 'none';
+        document.getElementById('tampil_principal').style.display = 'none';
+        document.getElementById('tampil_barang').style.display = '';
+    } else {
+        document.getElementById('tampil_supp').style.display = 'none';
+        document.getElementById('tampil_barang').style.display = 'none';
+        document.getElementById('tampil_principal').style.display = 'none';
+    }
+}
+
+function popupData() {
+    var type_report = document.getElementById('type_report').value;
+    var is_log      = document.getElementById('jenis_barang').value;
+    
+    if(type_report=='2')
+        NewWindow('?mod=farmasi_get_popup_report_penerimaan&cmd=popup_supplier','Pilih_Item', 700, 600,'yes');
+    else if(type_report=='3')
+        NewWindow('?mod=farmasi_get_popup_report_penerimaan&cmd=popup_principal','Pilih_Item', 700, 600,'yes');
+    else if(type_report=='4')
+        NewWindow('?mod=farmasi_get_popup_report_penerimaan&cmd=popup_barang&is_log='+is_log,'Pilih_Item', 700, 600,'yes');
+}
+
+function changeJenisBrg() {
+    document.getElementById('kode_brg').value='';
+    document.getElementById('nama_brg').value='';
+    //B : cv 180215
+    document.getElementById('kate_brg').value='';
+    document.getElementById('kate_log').value='';
+    var is_log      = document.getElementById('jenis_barang').value;
+    if(is_log=='f'){
+        document.getElementById('tampil_kate_obt').style.display = '';
+        document.getElementById('tampil_kate_log').style.display = 'none';
+    }else if(is_log=='t'){ 
+        document.getElementById('tampil_kate_obt').style.display = 'none';
+        document.getElementById('tampil_kate_log').style.display = '';
+    }else{
+        document.getElementById('tampil_kate_obt').style.display = 'none';
+        document.getElementById('tampil_kate_log').style.display = 'none';
+    }
+    //B : cv 180215
+}
+
+function prosesReport(tipe) {
+    var dt = '';
+    
+    if((document.getElementById('type_report').value=='2') && (document.getElementById('nama_supp').value=='')) {
+        alert('Supplier belum dipilih !');
+        document.getElementById('btn_search_supp').focus();
+        return false;
+    }
+    
+    if((document.getElementById('type_report').value=='3') &&(document.getElementById('nama_principal').value=='')) {
+        alert('Nama Principal belum dipilih !');
+        document.getElementById('btn_search_principal').focus();
+        return false;
+    }
+    
+    if((document.getElementById('type_report').value=='4') &&(document.getElementById('nama_brg').value=='')) {
+        alert('Nama barang belum dipilih !');
+        document.getElementById('btn_search_brg').focus();
+        return false;
+    }
+    
+    
+    dt +='&tgl1='+document.getElementById('tgl1').value;
+    dt +='&tgl2='+document.getElementById('tgl2').value;
+    dt +='&kode_brg='+document.getElementById('kode_brg').value;
+    dt +='&nama_brg='+document.getElementById('nama_brg').value;
+    dt +='&kode_supp='+document.getElementById('kode_supp').value;
+    dt +='&coid='+document.getElementById('coid').value;
+    dt +='&kode_principal='+document.getElementById('kode_principal').value;
+    dt +='&is_log='+document.getElementById('jenis_barang').value;
+    dt +='&type_report='+document.getElementById('type_report').value;
+    //B : cv 180215
+    dt +='&kate_brg='+document.getElementById('kate_brg').value;
+    dt +='&kate_log='+document.getElementById('kate_log').value;
+    //E : cv 180215
+    dt +='&type_view='+tipe;
+    
+    if(tipe=='detail')
+        popFullScreen('print.php?mod=print_report_penerimaan&cmd=print_report_penerimaan'+dt,'print_penerimaan', 900, 800,'yes');
+    else if (tipe=='itemprice') //add cv 180215
+        popFullScreen('print.php?mod=print_report_penerimaan&cmd=print_report_penerimaan&itemprice=t'+dt,'print_penerimaan', 900, 800,'yes');
+    else
+        popFullScreen('print.php?mod=print_report_penerimaan&cmd=print_report_penerimaan_rekap'+dt,'print_penerimaan', 900, 800,'yes');
+}
+
+</script>
+
+<h1>{Judul}</h1>
+<form id="frm" name="frm" action="" method="post" style="width: 500px;" class="centered">
+<table width="100%">
+	<tr>
+    	<td class="label">{Tampil}</td>
+    	<td>
+            <select name="type_report" id="type_report" onchange="tampil();">
+                <option value="1">All</option>
+                <option value="2">Supplier</option>
+                <option value="3">Principal</option>
+                <option value="4">{Nama Barang}</option>
+            </select>
+    	</td>
+        <td class="label">{Jenis Barang}</td>
+    	<td colspan="3">
+            <select name="jenis_barang" id="jenis_barang" onchange="changeJenisBrg();">
+                <option value="1">All</option>
+                <option value="f">{Obat/Alkes}</option>
+                <option value="t">{Logistik}</option>
+            </select>
+    	</td>
+    </tr>
+	<tr>
+    	<td class="label">{TGL1}</td>
+    	<td>
+            <input type="text" name="tgl1" id="tgl1" size="12" maxlength="10" value="{VTGL1}" readonly="readonly" /> 
+        	<img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl1', 'dd-mm-y')" /> 
+    	</td>
+        <td class="label">{TGL2}</td>
+        <td>
+            <input type="text" name="tgl2" id="tgl2" size="12" maxlength="10" value="{VTGL2}" readonly="readonly" />
+            <img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl2', 'dd-mm-y')" />
+        </td>
+    </tr>
+    <tr id="tampil_kate_obt" style="display: none;">
+        <td class="label">{{Kategori Barang}}</td>
+        <td colspan="3">{CB_KATE_BRG}</td>
+    </tr>
+    <tr id="tampil_kate_log" style="display: none;">
+        <td class="label">{{Kategori Barang}}</td>
+        <td colspan="3">{CB_KATE_LOG}</td>
+    </tr> 
+    <tr id="tampil_supp" style="display: none;">
+        <td class="label">{Nama Supplier}</td>
+        <td colspan="3">
+            <input type="text" name="nama_supp" id="nama_supp" size="60" readonly="readonly" />
+            <input type="button" name="btn_search_supp" id="btn_search_supp" value=" ... " onclick="popupData();" />
+            <input type="hidden" name="kode_supp" id="kode_supp" />
+            <input type="hidden" name="coid" id="coid" />
+        </td>
+    </tr>
+    <tr id="tampil_principal" style="display: none;">
+        <td class="label">{Principal Name}</td>
+        <td colspan="3">
+            <input type="text" name="nama_principal" id="nama_principal" size="60" readonly="readonly" />
+            <input type="button" name="btn_search_supp" id="btn_search_principal" value=" ... " onclick="popupData();" />
+            <input type="hidden" name="kode_principal" id="kode_principal" />
+        </td>
+    </tr>
+    <tr id="tampil_barang" style="display: none;">
+        <td class="label">{Nama Barang}</td>
+        <td colspan="3">
+            <input type="text" name="nama_brg" id="nama_brg" size="60" readonly="readonly" />
+            <input type="button" name="btn_search_brg" id="btn_search_brg" value=" ... " onclick="popupData();" />
+            <input type="hidden" name="kode_brg" id="kode_brg" />
+        </td>
+    </tr>
+</table>
+<input type="button" value="View Recap" onclick="prosesReport('recap');"/>
+<input type="button" value="View Detail" onclick="prosesReport('detail');"/>
+<input type="button" value="View Item & Price" onclick="prosesReport('itemprice');"/>
+</form>
+
+<!-- end farmasi_report_penerimaan_barang.html -->

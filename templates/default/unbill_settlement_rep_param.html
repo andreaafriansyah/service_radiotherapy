@@ -1,0 +1,38 @@
+<!-- start unbill_settlement_rep_param -->
+<script src="images/calendar2.js" type=text/javascript></script>
+<script src="images/calendar2-en.js" type=text/javascript></script>
+<script src="images/calendar2-start.js" type=text/javascript></script>
+
+<h1>{TITLE} Settlement Report <div>As Per {sdate} until {edate}</div></h1>
+
+<script language="javascript">
+function just_reload()
+{
+	frm.action = frm.action + '&reload=t';
+	frm.submit();
+}
+</script>
+<form name="frm" id="frm" action="?mod={MOD}&cmd={CMD}" method="post" style="width: 600px;" class="centered">
+<table width="100%"   >
+    <tr> 
+      <td class="label" width="17%">Periode</td>
+      <td align="left">
+      <input type="text" id="sdate" name="sdate" value="{sdate}" maxlength="10" size="10"><img width="16"  onclick="return showCalendar('sdate', 'dd-mm-y')" src="images/date_picker.gif"/> 
+Until <input type="text" id="edate" name="edate" value="{edate}" maxlength="10" size="10"><img width="16"  onclick="return showCalendar('edate', 'dd-mm-y')" src="images/date_picker.gif"/></td>
+      <td width="17%" class="label">Patient type </td> 
+      <td align="left">
+        <select name="inpatient">
+            <option value="" {SELALL}>ALL</option>
+            <option value="t" {SELIP}>Inpatient</option>
+            <option value="f" {SELOP}>Outpatient</option>
+        </select>
+      </td>
+    </tr>
+  </table>
+  <input type="submit" name="submit" value="Submit" class="button" >
+	  	<input type="button" name="xls" value="To xls" class="button" 
+		onclick="window.location.href='print_no_style.php?mod={MOD}_noheader&xls=t&submit=Submit&print_plain=y&__submenu=1&cmd={CMD}&sdate='+frm.sdate.value+'&edate='+frm.edate.value+'&inpatient='+frm.inpatient.value+'&{SID}'">
+</form>
+
+
+<!-- end unbill_settlement_rep_param -->

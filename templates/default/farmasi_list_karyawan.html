@@ -1,0 +1,68 @@
+<!-- start farmasi_list_karyawan -->
+<script language="javascript">
+function search_d() {
+	$('#content').fadeOut('5000');
+	var post = $('#myForm').serialize();
+	window.location.replace('?mod=farmasi_list_karyawan&'+post);
+	$('#content').fadeIn('5000');	
+	return false;
+}
+function add_data() {
+	var post = $('#myForm2').serialize();
+		var dataString = post;
+		$.ajax({
+			type: "POST",
+			url: "?mod=farmasi_list_karyawan_exec&act={ACT}&main=t",
+			data: dataString,
+			dataType: "json",
+			success: function(res) {
+				if(res.status=='ok'){
+					$('#content').fadeOut('5000');
+					alert(res.message);
+					$('#content').fadeOut('5000');
+					window.location.replace('?mod=farmasi_list_karyawan');
+					$('#content').fadeIn('5000');	
+				}
+				else{
+					alert(res.message);
+					return false;
+				}
+			}
+		});
+		return false;
+}
+</script>
+<h1>List Karyawan</h1>
+<form  id="myForm" method="post" onSubmit="return search_d();" style="width: 400px;" class="centered"> 
+    <table width="100%">
+        <tr> 
+            <td width="30%" class="label">{Nama Karyawan}</td>
+            <td width="55%"><input type="text"  name="name" id="name" value="{VNAME}" style="width:100%"></td>
+            <td width="15%"><input  type="submit"  name="submit" value="{CARI}"></td>
+        </tr>
+    </table>
+</form> 
+
+<form  id="myForm2" method="post" onSubmit="return add_data();" style="width:80%" class="centered">
+
+<table width="100%" align="center">
+    <thead>
+        <tr>
+            <th width="70%" align="center">{Nama Karyawan} </th>
+            <th width="10%" align="center">{Pilih}</th>
+        <tr> 
+    </thead>
+    <tbody>
+	<!--tbody style="overflow: scroll; height: 250px;"-->
+
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <tr>
+            <td align="left">&nbsp;&nbsp;{VNAME}</td>
+            <td align="">{VCHECK}</td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+    </tbody> 
+</table> 
+<div class="tablefoot"><input  type="submit"  name="submit" value="{Simpan}"></div>
+</form> 
+<!-- end farmasi_list_karyawan -->

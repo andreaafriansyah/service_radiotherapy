@@ -1,0 +1,132 @@
+<!-- start laboratory_list_order_detail.html -->
+<div id="printprev">
+<table width="786"  align="center"  cellspacing="2">
+  <tr>
+    <td width="17%"><img src="images/tprint_logo.gif"></td>
+    <td width="83%">
+		<div class="paystat">{PAY_STAT}</div>
+		<div class="comptitle">{VCOMPANY}</div>
+      	<div class="compaddress">{VADDRESS} &nbsp;{PHONEFAX} : {VPHONE}<br>
+      		 {VCITY} - {VPROV}</div>
+	</td>
+  </tr>
+</table>
+<div id="printlist">
+	<!-- BEGIN DYNAMIC BLOCK: atas -->
+  <table width="786"  align="center"  cellspacing="0">
+    <tr> 
+      <td style="padding: 3px;">
+	  <table width="100%"   cellspacing="0">
+        <thead align="center"> 
+          <th width="18%">{No.Rekam_Medis}</th>
+          <th width="51%">{Nama}  </th>
+          <th width="17%">{Tanggal}</th>
+          <th width="12%">{Jam}</th>
+        </thead>
+        <tr> 
+          <td align="center">{VNO_PID}</td>
+          <td>{VNAMA}</td>
+          <td align="center">{VTGL_NOW}</td>
+          <td align="center">{VJAM_NOW}</td>
+        </tr>
+      </table>
+        <br>
+        <table width="100%"  cellspacing="0" >
+        <tr> 
+          <th width="18%" rowspan="3">{Alamat}</th>
+          <td width="38%" rowspan="3">{VALAMAT}</td>
+          <th width="17%" align="right">{Usia}&nbsp;:</th>
+          <td width="27%">{VUSIA}</td>
+        </tr>
+        <tr> 
+          <th align="right">{Masuk} :</th>
+          <td>&nbsp;{VTGL_IN}</td>
+        </tr>
+        <tr> 
+          <th align="right">{Keluar} :</th>
+          <td>&nbsp;{VTGL_OUT}</td>
+        </tr>
+        <tr> 
+          <th>{No.Order} :</th>
+          <td>{VLOCID}</td>
+          <th align="right">{Dokter_Perujuk} :</th>
+          <td>{VDOKTER}</td>
+        </tr>
+      </table>
+					<!-- END DYNAMIC BLOCK: atas -->
+	  </td>
+    </tr>
+    <tr align="center"> 
+      <td><h2>{HASIL_LABORATORIUM}</h2></td>
+    </tr>
+    <tr align="center">
+      <td style="padding: 3px;">
+	  <div id="itemlist">
+	  <table width="100%"  cellspacing="0" >
+        <tr align="center"> 
+          <th width="25%">{PEMERIKSAAN}</th>
+          <th width="34%">{HASIL}</th>
+          <th width="11%">{SATUAN}</th>
+          <th width="30%">{NILAI_RUJUKAN}</th>
+        </tr>
+        <!-- BEGIN DYNAMIC BLOCK: row_group -->
+        <tr> 
+          <td>{VNAMA_GROUP}</td>
+          <td align="left">&nbsp;</td>
+          <td align="left">&nbsp;</td>
+          <td align="left">&nbsp;</td>
+        </tr>
+        <!-- BEGIN DYNAMIC BLOCK: row_kat -->
+        <tr> 
+          <td>&nbsp;&nbsp;{VNAMA_PARAM}</td>
+          <td align="center">&nbsp;{VRESULT}</td>
+          <td align="center">{VSATUAN}</td>
+          <td align="center">{VNORMAL}&nbsp;</td>
+        </tr>
+        {ROWSUB} 
+        <!-- END DYNAMIC BLOCK: row_kat -->
+        <!-- END DYNAMIC BLOCK: row_group -->
+        <!-- BEGIN DYNAMIC BLOCK: bawah -->
+        <tr> 
+          <td>&nbsp;</td>
+          <td align="left">&nbsp;</td>
+          <td align="left">&nbsp;</td>
+          <td align="left">&nbsp;</td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: bawah -->
+        <tr> 
+          <td>&nbsp;</td>
+          <td align="left">&nbsp;</td>
+          <td align="right">&nbsp;</td>
+          <td align="right">&nbsp;</td>
+        </tr>
+      </table>
+	  </div>
+        <table width="100%"  align="center"  cellspacing="0">
+          <tr> 
+          <td width="71%"><font size="2">{CATATAN} : </font><br>
+            {VNOTE}</td>
+            
+          <td width="29%" ><font size="2">{Penanggung_jawab}, </font><br>
+              <br>
+              <br>
+              <br>
+              <br>
+              <br>
+            <div style="text-align: center;"><font size="3">{VSPECIALIST}</font><hr size="1" noshade></div></td>
+          </tr>
+		  <tr>
+          <td>{Printed}, by : {VPRINTED}</td>
+          <td align="center">{SPESIALIS PATOLOGI KLINIK}</td>
+        </tr>
+        </table>
+	</td>
+    </tr>
+  </table>
+	<div id="prtsubLk"> 
+		<a href="#" onClick="NewWindow('?mod=laboratory_list_order_search_detail_print&locid={LOCID}&{SID}','print_lab',350,200,'yes');return false;">Print</a>
+		<a href="#" onClick="JavaScript:window.close();">Close Window</a>
+	</div>
+</div>
+</div>
+<!-- end laboratory_list_order_detail.html -->

@@ -1,0 +1,51 @@
+<!-- START laporan_pemakaian_paket_amenitis_prn.html -->
+
+<style media="print">
+	@page {
+		margin: .3in;
+		padding: 0;
+	}
+
+	.print_function { display: none; }
+</style>
+
+<div class="print_function">
+	<input type="button" value="Print" onClick="window.print();">
+	<input type="button" value="Close" onClick="window.close();">
+</div>
+
+<h1 style="text-align:center; margin-top:20px;">
+	{TITLE2} <br />
+	<span>{TGL1} - {TGL2}</span>
+</h1>
+
+<div class="print">
+	<table width="100%">
+		<thead>
+			<tr>
+				<th width="5%">{NO}</th>
+				<th width="10%">{TGL}</th>
+				<th width="10%">{NOKMR}</th>
+				<th width="10%">{KLSKMR}</th>
+				<th width="15%">{NMPAS}</th>
+				<th width="10%">{DIAGNOSA}</th>
+				<th width="15%">{NMDOC}</th>
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr>
+				<td align="center">{VNO}</td>
+				<td align="center">{VTGL}</td>
+				<td>{VNOKMR}</td>
+				<td>{VKLSKMR}</td>
+				<td>{VNMPAS}</td>
+				<td>{VDIAGNOSA}</td>
+				<td>{VNMDOC}</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+	</table>
+</div>
+
+<!-- END laporan_pemakaian_paket_amenitis_prn.html -->

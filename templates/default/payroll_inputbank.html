@@ -1,0 +1,41 @@
+<!-- start inputbank.html -->
+<script language="JavaScript">
+function checkForm(frm){
+	if(frm.bank_name.value == ""){
+		window.alert("You Must Choose The Bank's Name To Add");
+		frm.bank_name.focus();
+		return false;
+	}
+	
+	if(frm.bank_cabang.value == ""){
+		window.alert("You Must Fill The Bank Cabang Values");
+		frm.bank_cabang.focus();
+		return false;
+	}
+	
+	return true;
+}
+</script>
+<h1>{TITLE}</h1>
+{MESSAGE}
+<form name="form1" method="post" action="?mod=payroll_bank_popup&cmd=act_add_bank&bankid={BANKID}&status={VSTATUS}" onSubmit="return checkForm(this);">
+<table width="100%">
+<!-- BEGIN DYNAMIC BLOCK: row -->
+<tr> 
+<td width="35%" class="label">{NAME}</td>
+<td> 
+<!--input type="text" name="bank_name" value="{VNAME}"-->
+{BANK_NAME_MENUITEM} </td>
+</tr>
+<tr> 
+<td class="label">{CABANG}</td>
+<td > 
+<input name="bank_cabang" type="text" id="bank_cabang" value="{VCABANG}" size="30">
+</td>
+</tr>
+<!-- END DYNAMIC BLOCK: row -->
+</table>
+<input type="submit" name="Submit" value="Save">
+<input type="button" name="Button" value="Cancel" onClick="window.close();">
+</form>
+<!-- end inputbank.html -->

@@ -1,0 +1,205 @@
+<!-- B:prb_list.html -->
+<link rel="stylesheet" type="text/css" href="assets/dataTables/datatables.min.css">
+<script language="javascript" type="text/javascript" src="assets/dataTables/datatables.min.js"></script>
+
+<style type="text/css">
+  #form {
+    width : 35%;
+    margin : 8px auto;
+  }
+  
+  .div_data_table {
+    border : 1px solid #CCC;
+    box-shadow: 0 0 2px rgba(0, 0, 0, 0.2);
+    padding:8px;
+  }
+  
+  table.dataTable thead th, table.dataTable tfoot th {
+    font-weight : normal;
+  }
+  
+  #list_srb_wrapper .dt-buttons {
+    float:right;
+  }
+  
+  #list_srb_wrapper .dataTables_filter {
+    color : #15428B;
+    float : left;
+    font : .9em Arial, Helvetica, sans-serif;
+    text-align : left;
+    text-shadow: 1px 1px 0 #ccc;
+    margin-right:10px;
+    padding-right : 15px;
+    border-right : 1px solid #aaa;
+  }
+  
+  #list_srb_wrapper .dataTables_filter input {
+    padding: 4px;
+    width : 300px;
+  }
+  
+  #list_srb_wrapper .dt-buttons button.dt-button{
+    font-weight : bold;
+    padding : .2em 2em;
+  }
+  
+  #list_srb_wrapper .dataTables_length{
+    color : #15428B;
+    font: .9em Arial, Helvetica, sans-serif;
+    text-shadow: 1px 1px 0 #ccc;
+  }
+  #list_srb_wrapper .dataTables_length select {
+    font: .8em Arial, Helvetica, sans-serif;
+  }
+  
+  
+  .dataTables_wrapper .dataTables_info {
+    font: .85em Arial, Helvetica, sans-serif;
+    text-shadow: 1px 1px 0 #ccc;
+  }
+  
+  .dataTables_wrapper .dataTables_paginate .paginate_button {
+    padding: 2px 10px;
+  }
+  
+  .dataTables_wrapper .dataTables_paginate a.paginate_button {
+    font: .85em Arial, Helvetica, sans-serif;
+    text-shadow: 1px 1px 0 #ccc;
+  }
+  
+  .dataTables_wrapper .dataTables_paginate span a.paginate_button {
+    font: .85em Arial, Helvetica, sans-serif;
+    text-shadow: 1px 1px 0 #ccc;
+  }
+</style>
+
+<script type="text/javascript">
+  $(document).ready( function () {
+    /* dom option : 
+      l - length changing input control
+      f - filtering input
+      t - The table!
+      i - Table information summary
+      p - pagination control
+      r - processing display element
+      B - Buttons
+      R - ColReorder
+      S - Scroller
+      P - SearchPanes
+      Q - SearchBuilder
+    */
+    
+    $('#list_srb').DataTable({
+      scrollY : '260px',
+      dom : 'Bflrtip',
+      buttons: [
+        'searchBuilder',
+        {
+          extend: 'excel',
+          title: '{TITLE}',
+          exportOptions: {
+            columns: ':not(.td_fungsi)'
+          }
+        },
+        {
+          extend: 'print',
+          title: '{TITLE}',
+          exportOptions: {
+            columns: ':not(.td_fungsi)'
+          }
+        }
+      ]
+    });
+  });
+  
+  function print_srb(no_srb,no_sep) {
+    NewWindow("printnew.php?mod=vclaim_prb_nh&cmd=print_prb&{SID}&no_srb="+no_srb+"&no_sep="+no_sep, "print srb", 850, 460, 'yes');
+  }
+  
+  function edit_srb(no_srb,no_sep) {
+    popFullScreen('?mod=vclaim_prb_nh&cmd=add_prb&{SID}&act=2&no_srb='+no_srb+'&no_sep='+no_sep);
+  }
+  
+  function hapus_srb(no_srb,no_sep) {
+    if(confirm('Yakin akan menghapus Surat Rujuk Balik ('+no_srb+') ini?')) {
+      $.post("?mod=vclaim_prb_nh&cmd=prb_act&{SID}",{noSrb:no_srb,sep:no_sep,act:'3'},
+        function(data){
+          var hasil = $.evalJSON(data);
+          alert(hasil.message);
+          if(hasil.code == '200') {
+            window.location.reload();
+          }
+        }
+      );
+    } else {
+      return false;
+    }
+  }
+</script>
+
+<div class="general-container" style="margin-top">
+  <form name="frm_src" action="?mod=vclaim_prb&cmd=list_prb&{SID}" method="POST" class="forms" id="form">
+    <header>{TITLE}</header>
+    
+    <div class="form-bg padding-10">
+      <fieldset>
+        <div>
+          <label class="float-fix">{{Periode}}</label>
+          <input class="float" style="width: 100px; text-align: center;" type="text" name="tgl1" id="tgl1" value="{VTGL1}" readonly="readonly" size="10" max="10"/>
+          <span class="float append fas fa-calendar-alt" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+          <span class="float" style="margin: 0 5px;">S/D</span>
+          <input class="float" style="width: 100px; text-align: center;" type="text" name="tgl2" id="tgl2" value="{VTGL2}" readonly="readonly" size="10" max="10"/>
+          <span class="float append fas fa-calendar-alt" onclick="return showCalendar('tgl2', 'dd-mm-y')"></span>
+        </div>
+      </fieldset>
+    </div>
+
+    <footer>
+      <div class="left">
+        <input class="btn btn-default" type="button" name="btn_add_prb" id="btn_add_prb" onClick="popFullScreen('?mod=vclaim_prb_nh&cmd=add_prb&{SID}');" value="{{Tambah SRB}}"/>
+        <input class="btn btn-primary" type="submit" name="btn_submit" id="btn_submit" value="{{Tampil}}" />
+      </div>
+    </footer>
+    
+  </form>
+
+  <div class="div_data_table">
+    <table width="100%" class="typ1 strp" id="list_srb">
+      <thead>
+        <tr>
+          <th>No.</th>
+          <th class='td_fungsi' width="70px;">{{Fungsi}}</th>
+          <th>{{No. SRB}}</th>
+          <th>{{Tgl. SRB}}</th>
+          <th>{{No. SEP}}</th>
+          <th>{{Nama Peserta}} [No. Kartu]</th>
+          <th>{{Alamat}}</th>
+          <th>{{E-Mail}}</th>
+          <th>{{Program PRB}}</th>
+          <th>{{DPJP}}</th>
+          <th>{{Keterangan}}</th>
+          <th>{{Saran}}</th>
+        </tr>
+      </thead>
+      <tbody>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <tr>
+          <td>{VNO}</td>
+          <td align="center" class='td_fungsi'>{VFUNGSI}</td>
+          <td>{VNO_SRB}</td>
+          <td>{VTGL_SRB}</td>
+          <td>{VNO_SEP}</td>
+          <td>{VNAMA_PESERTA} [{VNOKA}]</td>
+          <td>{VALAMAT}</td>
+          <td>{VEMAIL}</td>
+          <td>{VPROGRAM_PRB}</td>
+          <td>{VDPJP}</td>
+          <td>{VKETERANGAN}</td>
+          <td>{VSARAN}</td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+      </tbody>
+    </table>
+  </div>
+</div>
+<!-- E:prb_list.html -->

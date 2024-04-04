@@ -1,0 +1,159 @@
+<!-- start print_biaya_pelayanan -->
+<script language="JavaScript1.2">
+function FramePrint(FrameName)
+{
+	parent[FrameName].focus();
+	parent[FrameName].All.print();
+}
+</script>
+<script language="JavaScript"> 
+function printPage() { 
+	if(document.all) { 
+		document.all.divButtons.style.visibility = 'hidden'; 
+		window.print(); 
+		document.all.divButtons.style.visibility = 'visible'; 
+	} else { 
+		document.getElementById('divButtons').style.visibility = 'hidden'; 
+		window.print(); 
+		document.getElementById('divButtons').style.visibility = 'visible'; 
+	} 
+} 
+</script> 
+<body>
+<table width="760"  align="center"  cellspacing="0">
+  <tr>
+     <td width="150"><img src="images/logo2.gif" width="150" height="59"></td>
+    <td width="31" class="bg">&nbsp;</td>
+    <td width="579" valign="middle" class="bg" colspan="3"><font size="3">{VCOMPANY}</font><br>
+      <font size="2">{VADDRESS} &nbsp;{PHONEFAX} : {VPHONE}<br>
+      {VCITY} - {VPROV}</font></td>
+  </tr>
+  <tr>
+    <td class="down">&nbsp;</td>
+    <td class="down">&nbsp;</td>
+    <td class="down">&nbsp;</td>
+  </tr>
+</table>
+  
+<br>
+<table width="760"  align="center"  cellspacing="0">
+    <tr> 
+      <td><table width="100%"   cellspacing="0">
+        <tr align="center"> 
+          <td width="18%" class="bgborder">No. Rekam Medis</td>
+          <td width="51%" class="bgborder1">Nama</td>
+          <td width="2%">&nbsp;</td>
+          <td width="17%" class="bgborder">Tanggal</td>
+          <td width="12%" class="bgborder1">Jam</td>
+        </tr>
+        <tr> 
+          <td class="borderbutt" align="center">&nbsp;{NOPID}</td>
+          <td class="borderbutt1" align="center">&nbsp;{NAMA}</td>
+          <td>&nbsp;</td>
+          <td align="center" class="borderbutt">&nbsp;{TANGGAL}</td>
+          <td align="center" class="borderbutt1">&nbsp;{JAM}</td>
+        </tr>
+      </table>
+        <br>
+        <table width="100%"  cellspacing="0" >
+        <tr> 
+          <td width="18%" rowspan="2" class="bgborder">Alamat :</td>
+          <td width="38%" rowspan="2" class="up">&nbsp;{ADDR}</td>
+          <td width="14%" align="right" class="bgborder">No. Registrasi 
+            :</td>
+          <td width="30%" class="between">&nbsp;{NOREG}</td>
+        </tr>
+        <tr> 
+          <td align="right" class="bgborder">Pembayaran 
+            :</td>
+          <td class="between">&nbsp;{PEMB_TYPE}</td>
+        </tr>
+        <tr> 
+          <td class="bgborder">No. Pembayaran :</td>
+          <td class="up">&nbsp;{NKP}</td>
+          <td align="right" class="bgborder">Masuk/Keluar :</td>
+          <td class="between">&nbsp;-</td>
+        </tr>
+        <tr> 
+          <td class="bgborder2">No. Invoice :</td>
+          <td class="updown">&nbsp;{NKW}</td>
+          <td align="right" class="bgborder2">Dokter :</td>
+          <td class="borderbutt1">&nbsp;{DOKTER}</td>
+        </tr>
+      </table> </td>
+    </tr>
+    <tr align="center"> 
+      <td><font size="2">PERINCIAN</font></td>
+    </tr>
+    <tr align="center">
+      <td><table width="100%"  cellspacing="0" >
+        <tr align="center"> 
+          <td width="12%" class="bgborder"><font color="#000000">Tanggal</font></td>
+          <td colspan="2" class="bgborder1"><font color="#000000">&nbsp;</font><font color="#000000">Uraian</font></td>
+          <td width="5%" class="bgborder1"><font color="#000000">Unit</font></td>
+          <td width="11%" class="bgborder1"><font color="#000000">Harga/pcs</font></td>
+          <td width="12%" class="bgborder1"><font color="#000000">Jml(Rp.)</font></td>
+        </tr>
+        <!-- BEGIN DYNAMIC BLOCK: row_sub_detail -->
+        {BSUBDETAIL} 
+        <!-- END DYNAMIC BLOCK: row_sub_detail -->
+        <!-- BEGIN DYNAMIC BLOCK: row_pembayaran -->
+        <tr> 
+          <td class="{PB_C1}">&nbsp;</td>
+          <td colspan="5" class="{PB_C2}"><table width="100%"   cellspacing="0">
+              <tr> 
+                <td align="left">&nbsp;&nbsp;&nbsp;PEMBAYARAN :</td>
+                <td align="right">&nbsp;</td>
+              </tr>
+            </table></td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: row_pembayaran -->
+        <!-- BEGIN DYNAMIC BLOCK: row_pembayaran_detail -->
+        <tr> 
+          <td class="{PD_C1}" nowrap>{TANGGAL}</td>
+          <td colspan="5" class="{PD_C2}"><table width="100%"   cellspacing="0">
+              <tr> 
+                <td align="left">{UNTUK}</td>
+                <td align="right">&nbsp;{BAYAR}</td>
+              </tr>
+            </table></td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: row_pembayaran_detail -->
+      </table>
+      <table width="100%"   >
+        <tr>
+          <td>&nbsp;</td>
+        </tr>
+      </table>
+      <table width="100%"  align="center"  cellspacing="0">
+          <tr> 
+            <td width="71%">&nbsp;</td>
+            <td width="29%" align="center"><font size="2">KEPALA BAGIAN KEUANGAN</font></td>
+          </tr>
+          <tr> 
+            <td valign="bottom" class="pbreak"><font size="1"></font></td>
+            <td><br>
+              <br>
+              <br>
+              <br>
+              <br>
+              <br>
+            </td>
+          </tr>
+					<tr>
+          <td class="pbreak" align="center" colspan="2"><BR><BR>
+<div id="divButtons" name="divButtons"> 
+<input type="button" value=" {PRINT} "  onClick="parent['printable'].focus();parent['printable'].print();">
+        &nbsp;&nbsp;&nbsp; 
+        <input type="button" value = "Tutup" onClick="JavaScript:window.close();"  >
+      </div>					
+					</td>
+        </tr>
+        </table></td>
+    </tr>
+  </table>
+	
+<iframe name="printable" src="?mod=kasir_preview_kwitansi_dp&regpid={REGPID}&pid={PID}&bpdid={BPDID}&printable=yes&tipe={PTIPE}&{SID}" height="0" width="0"></iframe>
+<br>&nbsp;
+</body>
+<!-- end print_uangmuka -->

@@ -1,0 +1,72 @@
+<!-- start laporan_piutang_asuransi.html -->
+<div class="general-container">
+
+    <form action="?mod=accounting&cmd=laporan_piutang_asuransi&{SID}" method="post" name="frmcari" class="forms">
+        <header>{{OUTSTANDING BILL REPORT (COMPANY)}}</header>
+        <div class="padding-10 form-bg">
+            <div class="messages warning">
+                <span>PERHATIAN</span>
+                Untuk billing sudah dibuat tagihan
+            </div>     
+            <fieldset class="sxt">
+                   <div>
+                        <label class="float-fix">{Periode}</label>
+                        <input class="float" style="width: 70%; text-align: center;" type="text" id="mydate2" name="mydate2" value="{mydate2}" maxlength="10" size="10">
+                        <span class="float fas fa-calendar-alt append" onclick="return showCalendar('mydate2', 'dd-mm-y')"></span>
+                   </div>
+               </fieldset>
+               <fieldset class="hlf">
+                   <div>
+                        <label>{{COA Piutang Perawatan}}</label>
+                        {combo_coa_piutang}
+                   </div>
+               </fieldset>
+        </div>
+        <footer>
+            <input class="btn btn-primary" type="submit" value="{{Cari}}" name="btncari">
+        </footer>
+    </form>
+
+    <table width="100%" class="typ1 strp">
+        <thead class="multi-header">
+            <tr>
+                <th width="3%">No</th>
+                <th width="10%">{{Tgl. Bill}}</th>
+                <th width="7%">{{No. Tagihan}}</th>
+                <th width="10%">{{No. RM}}</th>
+                <th>{{Nama Pasien}}</th>                
+                <th width="10%">{{Tagihan}}</th>
+                <th width="10%">{{Jumlah Dijamin}}</th>
+                <th width="10%">{{Payment AR}}</th>
+                <th width="10%">{{Sisa}}</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            {VPERUSAHAAN}
+            <tr >
+                <td>{no}</td>
+                <td align="center">{bill_date}</td>
+                <td align="center">{bill_no}</td>
+                <td align="center">{norm}</td>
+                <td>{name_real}</td>
+                <td align="right">{bill_amount}</td>
+                <td align="right">{bill_insurance}</td>
+                <td align="right">{ar_payment}</td>
+                <td align="right">{sisa}</td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+        <tfoot>
+            <tr >
+                <td colspan="5" align="right"><b>Total</b></td>
+                <td align="right" nowrap>{total_amount}</td>
+                <td align="right" nowrap>{total_insurance}</td>
+                <td align="right" nowrap>{total_ar_payment}</td>
+                <td align="right" nowrap>{total_sisa}</td>
+            </tr>
+        </tfoot>
+    </table>
+
+</div>
+<!-- end laporan_piutang_asuransi.html -->

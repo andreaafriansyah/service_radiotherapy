@@ -1,0 +1,127 @@
+<!-- START: laporan_tb_dots_prn.html -->
+
+<style type="text/css">
+    table tr th { vertical-align: middle; text-transform: uppercase; }
+</style>
+
+<style type="text/css" media="print">
+    @page {
+        margin-top: -1.5cm;
+        padding: 0;
+    }
+</style>
+
+<!-- BEGIN DYNAMIC BLOCK: XLSHIDE -->
+<div id="functions">
+    <ul>
+        <li><a href="#" onClick="window.print();">Print This Page</a></li>
+        <li><a href="#" onClick="window.close();">Close</a></li>
+    </ul>
+</div>
+<!-- END DYNAMIC BLOCK: XLSHIDE -->
+
+<div id="previews">
+    <div id="lhd" style="margin-top: -5px;">
+        <div class="lgo" style="margin-bottom: 25px;"><img src="{RSLOGO}" style="height: 95px;"></div>
+        <div class="ttl" style="margin-left: 10px ; margin-top: 10px">
+            <span class="nme">{RSNAME}</span>
+            <span>{RSADDR}</span>
+            <span>Phone : {RSPHONE}, Fax : {RSFAX}</span>
+            <span>{RSCITY} - {RSPROV}</span>
+        </div>
+    </div>
+
+    <h2 class="bdr">
+        {TITLE}
+        <span>{PERIODE} : {VTHN}</span>
+        <span>{DEPT} : {VDEPT}</span>
+    </h2>
+
+    <table width="100%" class="bdr1 pad">
+        <thead>
+            <tr>
+                <th rowspan="2" width="10%">{TRI}</th>
+                <th colspan="2">{JK}</th>
+                <th rowspan="2" width="5%">{JML}</th>
+                <th rowspan="2" width="10%">{BTA_POS}</th>
+                <th rowspan="2" width="10%">{BTA_NEG}</th>
+                <th rowspan="2" width="10%">{EXT_PARU}</th>
+                <th rowspan="2" width="5%">{TB_ANK}</th>
+                <th rowspan="2" width="5%">{JML}</th>
+                <th rowspan="2" width="5%">{SMBH}</th>
+                <th rowspan="2" width="5%">{LNKP}</th>
+                <th rowspan="2" width="5%">{GGL}</th>
+                <th rowspan="2" width="5%">{DEF}</th>
+                <th rowspan="2" width="5%">{MOVE}</th>
+                <th rowspan="2" width="5%">{DEAD}</th>
+                <th rowspan="2" width="5%">{JML}</th>
+                <th rowspan="2" width="5%">{TB_HIV}</th>
+            </tr>
+            <tr>
+                <th width="10%">{M}</th>
+                <th width="5%">{F}</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr>
+                <td>{VTRI}</td>
+                <td align="center">{VM}</td>
+                <td align="center">{VF}</td>
+                <td align="center">{VJML}</td>
+                <td align="center">{VBTA_POS}</td>
+                <td align="center">{VBTA_NEG}</td>
+                <td align="center">{VEXT_PARU}</td>
+                <td align="center">{VTB_ANK}</td>
+                <td align="center">{VJMLB}</td>
+                <td align="center">{VSMBH}</td>
+                <td align="center">{VLNKP}</td>
+                <td align="center">{VGGL}</td>
+                <td align="center">{VDEF}</td>
+                <td align="center">{VMOVE}</td>
+                <td align="center">{VDEAD}</td>
+                <td align="center">{VJMLC}</td>
+                <td align="center">{VTB_HIV}</td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+        <tfoot>
+            <tr>
+                <td align="right"><b>{TOTAL}</b></td>
+                <td align="center"><b>{VTOT_M}</b></td>
+                <td align="center"><b>{VTOT_F}</b></td>
+                <td align="center"><b>{VTOT_JML}</b></td>
+                <td align="center"><b>{VTOT_BTA_POS}</b></td>
+                <td align="center"><b>{VTOT_BTA_NEG}</b></td>
+                <td align="center"><b>{VTOT_EXT_PARU}</b></td>
+                <td align="center"><b>{VTOT_TB_ANK}</b></td>
+                <td align="center"><b>{VTOT_JMLB}</b></td>
+                <td align="center"><b>{VTOT_SMBH}</b></td>
+                <td align="center"><b>{VTOT_LNKP}</b></td>
+                <td align="center"><b>{VTOT_GGL}</b></td>
+                <td align="center"><b>{VTOT_DEF}</b></td>
+                <td align="center"><b>{VTOT_MOVE}</b></td>
+                <td align="center"><b>{VTOT_DEAD}</b></td>
+                <td align="center"><b>{VTOT_JMLC}</b></td>
+                <td align="center"><b>{VTOT_TB_HIV}</b></td>
+            </tr>
+        </tfoot>
+    </table>
+
+    <div id="ftr" class="tp4">
+        <div class="wpr rt">
+            <div class="npm">
+                <p align="center">
+                    Kepala Bagian Klinik Kespro<br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    ( Br. Agustinus Adil, OFM )
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- END: laporan_tb_dots_prn.html -->

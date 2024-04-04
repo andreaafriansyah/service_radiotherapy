@@ -1,0 +1,47 @@
+<!-- start pelaporan.html -->
+<script language="JavaScript" src="images/popUp.js">
+</script>
+<script language="JavaScript">
+function updateForm(frm){
+	var bulan = frm.bulan.value;
+	var tahun = frm.tahun.value;
+	var did = frm.did.value;
+	
+	//NewWindow("?mod=payroll_report_popup&cmd=generate_report&did=" + did + "&bulan=" + bulan + "&tahun=" + tahun, '', 1010, 600, 'yes');
+	document.location="?mod=payroll_report_popup2&did=" + did + "&bulan=" + bulan + "&tahun=" + tahun;
+	//document.location = "?mod=payroll_report_popup&cmd=list_report&did=" + did + "&bulan=" + bulan + "&tahun=" + tahun;
+}
+</script>
+<h1>Cari Lapoan</h1>
+
+<form name="form1" method="post" action="">
+	<table width="100%">
+	<tr>
+		<td width="15%" class="label">
+			Periode
+		</td>
+		<td>
+			<select name="bulan">
+				 {BULAN_MENUITEM}
+			</select>
+		</td>
+		<td width="15%" class="label">
+			Year
+		</td>
+		<td>
+			<select name="tahun">
+				{TAHUN_MENUITEM}
+			</select>
+		</td>
+		<td width="15%" class="label">
+			Department
+		</td>
+		<td>
+			{DEPARTMENT_MENUITEM}
+		</td>
+	</tr>
+	</table>
+    <input type="button" name="Submit2" value="Submit" onclick="updateForm(this.form)">
+    <input type="button" name="Button" value="Close" onclick="window.close();">
+</form>
+<!-- end pelaporan.html -->

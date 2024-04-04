@@ -1,0 +1,478 @@
+<!-- print_overiew_ledger_bs_xls1 -->
+<html>
+<style>
+	
+body
+	{				
+	scrollbar-face-color: #ffffff; 
+	scrollbar-highlight-color: #65604E; 
+	scrollbar-shadow-color: #cccccc; 
+	scrollbar-3dlight-color: #ffffff; 
+	scrollbar-arrow-color: #000000; 
+	scrollbar-track-color: #E9E9E9; 
+	scrollbar-darkshadow-color: #cccccc;
+	font-family: Verdana, Arial, Helvetica, sans-serif;
+	font-size: 11px;
+	}
+
+/*
+table {
+	font-family: Verdana, Arial, Helvetica, sans-serif;
+	font-size: 11px;
+}
+*/
+
+.table_berkas_tagihan {
+	font-family: Verdana, Arial, Helvetica, sans-serif;
+	font-size: 14px;	
+}
+
+.Table2 {
+	font-family: Verdana, Arial, Helvetica, sans-serif;
+	font-size: 12px;
+	text-align:justify;
+}
+
+
+.TableBorder2 {
+	border-top-width: 1px;
+	border-right-width: 1px;
+	border-top-style: solid;
+	border-right-style: solid;
+	border-bottom-style: solid;
+	border-left-style: solid;
+	border-top-color: #333333;
+	border-right-color: #333333;
+	border-bottom-width: 1px;
+	border-left-width: 1px;
+	border-bottom-color: #333333;
+	border-left-color: #333333;
+	background-color:#CCCCCC;
+}
+
+.Table_Border {
+	border-top-width: 2px;
+	border-right-width: 2px;
+	border-top-style: solid;
+	border-right-style: solid;
+	border-bottom-style: solid;
+	border-left-style: solid;
+	border-top-color: #333333;
+	border-right-color: #333333;
+	border-bottom-width: 2px;
+	border-left-width: 2px;
+	border-bottom-color: #333333;
+	border-left-color: #333333;
+	font-family: Verdana, Arial, Helvetica, sans-serif;
+	font-weight:bold;
+	font-size:11px;
+}
+
+.border_kanan {
+	border-right-width: 2px;
+	border-right-color: #333333;
+	border-right-style: solid;
+}
+
+.border_atas_bawah {
+	border-top-width: 2px;
+	border-top-color: #333333;
+	border-top-style: solid;
+	border-bottom-width: 2px;
+	border-bottom-color: #333333;
+	border-bottom-style: solid;
+}
+
+.border_bawah {
+	font-family: Verdana, Arial, Helvetica, sans-serif;
+	border-bottom-width: 1px;
+	border-bottom-color: #333333;
+	border-bottom-style: solid;
+	font-size:12px;
+}
+
+.TextLab {
+	font-size:10px;
+}
+
+.TDBorder {
+	border-bottom-width: 1px;
+	border-left-width: 1px;
+	border-bottom-style: solid;
+	border-left-style: solid;
+	border-bottom-color: #333333;
+	border-left-color: #333333;
+}
+.TDBorderRight {
+	border-right-width: 1px;
+	border-bottom-width: 1px;
+	border-left-width: 1px;
+	border-right-style: solid;
+	border-bottom-style: solid;
+	border-left-style: solid;
+	border-bottom-color: #333333;
+	border-left-color: #333333;
+	border-right-color: #333333;
+}
+.topBorder {
+	border-top-width: 1px;
+	border-left-width: 1px;
+	border-top-style: solid;
+	border-left-style: solid;
+	border-bottom-width: 1px;
+	border-bottom-style: solid;
+	border-bottom-color: #333333;
+	border-top-color: #333333;
+	border-right-color: #333333;
+	border-left-color: #333333;
+}
+.rightCorner {
+	border-right-width: 1px;
+	border-top-width: 1px;
+	border-left-width: 1px;
+	border-top-style: solid;
+	border-left-style: solid;
+	border-right-style: solid;
+	border-bottom-width: 1px;
+	border-bottom-style: solid;
+	border-bottom-color: #333333;
+	border-top-color: #333333;
+	border-right-color: #333333;
+	border-left-color: #333333;
+}
+.linebuttom{
+	font-size:12px;
+	border-bottom: 1px solid #72376D; 
+	border: 1px outset #ccc; 
+}
+.linebuttom_grey{
+border-bottom: 1px solid #CCCCCC; 
+}
+a:link {
+	font-family: Verdana, Arial, Helvetica, sans-serif;
+	color: #000000;
+	text-decoration: none;
+}
+a:visited {
+	font-family: Verdana, Arial, Helvetica, sans-serif;
+	color: #000000;
+	text-decoration: none;
+}
+a:hover {
+	font-family: Verdana, Arial, Helvetica, sans-serif;
+	color: #88528c;
+	text-decoration: underline;
+}
+.border {
+	border: 1px solid #999999;
+}
+.garis {
+	border-top-width: 1px;
+	border-right-width: 1px;
+	border-bottom-width: 1px;
+	border-left-width: 1px;
+	border-top-style: solid;
+	border-right-style: none;
+	border-bottom-style: solid;
+	border-left-style: none;
+	border-top-color: #000000;
+	border-right-color: #000000;
+	border-bottom-color: #000000;
+	border-left-color: #000000;
+}
+.kotak {
+	border-top-width: 1px;
+	border-right-width: 1px;
+	border-bottom-width: 1px;
+	border-left-width: 1px;
+	border-top-style: solid;
+	border-right-style: solid;
+	border-bottom-style: solid;
+	border-left-style: solid;
+	border-top-color: #000000;
+	border-right-color: #000000;
+	border-bottom-color: #000000;
+	border-left-color: #000000;
+}
+
+.kotak_tanpa_kanan {
+	border-top-width: 1px;
+	
+	border-bottom-width: 1px;
+	border-left-width: 1px;
+	border-top-style: solid;
+	
+	border-bottom-style: solid;
+	border-left-style: solid;
+	border-top-color: #000000;
+	
+	border-bottom-color: #000000;
+	border-left-color: #000000;
+}
+
+.kotak_tanpa_kiri {
+	border-top-width: 1px;
+	border-right-width: 1px;
+	border-bottom-width: 1px;
+	
+	border-top-style: solid;
+	border-right-style: solid;
+	border-bottom-style: solid;
+	
+	border-top-color: #000000;
+	border-right-color: #000000;
+	border-bottom-color: #000000;
+	
+}
+
+.garis_bawah_kanan {	
+	border-right-width: 1px;
+	border-bottom-width: 1px;	
+	border-right-style: solid;
+	border-bottom-style: solid;		
+	border-right-color: #000000;
+	border-bottom-color: #000000;	
+}
+
+.garis_bawah {		
+	border-bottom-width: 1px;	
+	border-bottom-style: solid;		
+	border-bottom-color: #000000;	
+}
+
+.border_1 {
+	font-size:12px;
+	border-top-width: 0px;
+	border-left-width: 1px;
+	border-top-style: solid;
+	border-left-style: solid;
+	border-bottom-color: #333333;
+	border-left-color: #333333;
+}
+.AllTableBorder {
+	border: 1px solid #000000;
+}
+.small_checkbox {
+	height: 15px;
+	width: 15px;
+	font-size: x-small;
+}
+.Expired {
+	background-color: #939393;
+}
+.cito {
+	background-color: #F4BBB5;
+}
+.is_reserve{
+  background-color: #FE9576;
+}
+.garis_bwh {
+	border-bottom-width: 1px;
+	border-bottom-style: solid;
+	border-bottom-color: #000000;
+}
+.pbreak {
+	page-break-after: always;
+}
+.rightCorner2 {
+	font-size:12px;
+	border-top-width: 1px;
+	border-right-width: 1px;
+	border-bottom-width: 1px;
+	border-left-width: 0px;
+	border-top-style: solid;
+	border-right-style: solid;
+	border-bottom-style: solid;
+	border-left-style: none;
+	border-top-color: #333333;
+	border-right-color: #333333;
+	border-bottom-color: #333333;
+	border-left-color: #333333;
+}
+.leftCorner {
+	font-size:12px;
+	border-top-width: 1px;
+	border-bottom-width: 1px;
+	border-left-width: 1px;
+	border-top-style: solid;
+	border-bottom-style: solid;
+	border-left-style: solid;
+	border-top-color: #333333;
+	border-bottom-color: #333333;
+	border-left-color: #333333;
+}
+.leftCorner2 {
+	font-size:12px;
+	border-bottom-width: 1px;
+	border-left-width: 1px;
+	border-bottom-style: solid;
+	border-left-style: solid;
+	border-bottom-color: #333333;
+	border-left-color: #333333;
+}
+.rightCorner3 {
+	font-size:12px;
+	border-right-width: 1px;
+	border-bottom-width: 1px;
+	border-right-style: solid;
+	border-bottom-style: solid;
+	border-right-color: #333333;
+	border-bottom-color: #333333;
+}
+.imgbg {
+	background-attachment: fixed;
+	background-image: url(backgroundbmc.gif);
+	background-repeat: no-repeat;
+	background-position: center center;
+}
+.textmcu{
+	background-image: url("garis.gif");
+	border: 1px solid #000000;
+}
+.prints {
+	font-family: Verdana, Arial, Helvetica, sans-serif;
+	font-size: 9px;
+}
+.prints2 {
+	font-family: Verdana, Arial, Helvetica, sans-serif;
+	font-size: 8px;
+}title {
+	cursor: default;
+}
+.tblLined {
+	border: thin solid #666666;
+}
+.blink {
+	text-decoration: blink;
+}
+.table_boxed {
+      border: 1px solid #8CACBB;
+                            border-collapse: collapse;
+}
+.td_header {
+    border-bottom: 1px solid #8CACBB;
+      background-color: #c9d2d6;
+}
+
+.leftRightBorder {
+	border-right-width: 1px;
+	border-left-width: 1px;
+	border-right-style: solid;
+	border-left-style: solid;
+	border-right-color: #ADC2B3;
+	border-left-color: #ADC2B3;
+}
+.leftBorder {
+	border-left-width: 1px;
+	border-left-style: solid;
+	border-left-color: #ADC2B3;
+}
+.rightBorder {
+	border-right-width: 1px;
+	border-right-style: solid;
+	border-right-color: #ADC2B3;
+}
+.top {
+	border-top-width: 1px;
+	border-top-style: solid;
+	border-top-color: #ADC2B3;
+}
+.topLeftBorder {
+	border-top-width: 1px;
+	border-top-style: solid;
+	border-top-color: #ADC2B3;
+	border-left-width: 1px;
+	border-left-style: solid;
+	border-left-color: #ADC2B3;
+}
+.topBottomLeft {
+	border-top-width: 1px;
+	border-top-style: solid;
+	border-top-color: #ADC2B3;
+	border-bottom-width: 1px;
+	border-bottom-style: solid;
+	border-bottom-color: #ADC2B3;
+	border-left-width: 1px;
+	border-left-style: solid;
+	border-left-color: #ADC2B3;
+}
+.topBottomLeftRight {
+	border-top-width: 1px;
+	border-top-style: solid;
+	border-top-color: #ADC2B3;
+	border-bottom-width: 1px;
+	border-bottom-style: solid;
+	border-bottom-color: #ADC2B3;
+	border-left-width: 1px;
+	border-left-style: solid;
+	border-left-color: #ADC2B3;
+	border-right-width: 1px;
+	border-right-style: solid;
+	border-right-color: #ADC2B3;
+}
+
+
+
+</style>
+<body>
+<div class="print">
+
+	<h1>
+	 Overview Ledger <span>Periode : {STARTDATE} Until {ENDDATE} <br> COA: {COA} UNTIL {COA2}</span>
+	</h1>
+    
+    <table width="100%">
+    	<tr>
+        	<td>
+                <table width="100%" class="bordered">
+                <thead>
+                <tr>
+                    <th align="center">
+                         Tgl. Trans
+                    </th>
+                    <th align="center">
+                         GL Account
+                    </th>
+                    <th align="center">
+                         Account Short Tex
+                    </th>
+                    <th align="center">
+                         Doc Number
+                    </th>
+                    <th align="center">
+                         Voucher#
+                    </th>
+                    <th align="center">
+                         Reff Code
+                    </th>
+                    <th align="center">
+                         Cost Center
+                    </th>
+                    <th align="center">
+                         Transaction Type
+                    </th>
+                    <th align="center">
+                         Reg. Number
+                    </th>
+                    <th align="center">
+                         Links
+                    </th>
+                    <th align="center">
+                         Debet
+                    </th>
+                    <th align="center">
+                         Credit
+                    </th>
+                    <th align="center">
+                         Balance
+                    </th>
+                    <th align="center">
+                         Description
+                    </th>
+                    <th align="center">
+                         User Entry
+                    </th>
+                     {tby} {Kode Barang} {Kode Satuan} {volume} {other_info}
+                    </thead>
+                    <tbody>
+

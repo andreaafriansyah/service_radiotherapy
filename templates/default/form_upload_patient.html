@@ -1,0 +1,61 @@
+<!-- start form_upload_patient.html -->
+<script language="JavaScript">
+function plwait(tipe)
+{
+	//kalau upload maka cek file
+	if(tipe=='upload'){
+		var file = $('#file').val();
+		if(file==''){
+			$('#file').focus();
+			$('#file').css('backgroundColor', '#f5deb3');
+			alert('File belum dipilih!');
+			return false;
+		}else{
+			var lastFour = file.substr(file.length - 4);
+			var mustxls  = lastFour.toUpperCase()
+			if(mustxls!='.XLS'){
+				alert('File harus berextensi XLS');
+				return false;
+			}
+			$('#btnup').val('Please wait...');
+			$('#btnup').attr('disabled','true');
+		}		
+	}
+	$('#tipe').val(tipe); //isi tipe dengan tipe
+	$('#frm').submit();
+}
+</script>
+
+<div class="general-container">
+
+	<form name="frm" id="frm" method="post" action="?mod=upload_patient_nh&cmd=act_updol_pasien&{SID}" enctype="multipart/form-data" class="forms">
+		<header>Upload Download Pasien</header>
+		<div class="padding-10 form-bg">
+			<fieldset class="hlf">
+				<div>
+					<label>Select File</label>
+					<input name="file" id="file" type="file" size="40" />
+				</div>
+			</fieldset>
+			<fieldset class="hlf">
+				<div>
+					<label>Range Data Pasien</label>
+					{VRANGE}
+				</div>
+			</fieldset>
+		</div>
+		<footer>
+			<div class="left">
+				<input type="hidden" name="tipe" id="tipe" />
+				<input class="btn btn-default" type="button" name="btnup"  id="btnup"  value="Upload" onClick="plwait('upload');" />
+				<input class="btn btn-default" type="reset"  name="btnres" id="btnres" value="Reset" />
+				<input class="btn btn-default" type="button" onclick="window.location.href='classes/modules/masterdata/patmig/updol_pasien.xls'" value="Download Template" name="Button">
+			</div>
+			<input class="btn btn-default" type="button" name="btndl"  id="btndl"  value="Download Data Pasien" style="float:right" onclick="plwait('download');" />
+		</footer>
+	</form>
+	
+	<div id="msg" style="display:none; visibility:hidden;">Please Wait</div>
+
+</div>
+<!-- end form_upload_patient.html -->

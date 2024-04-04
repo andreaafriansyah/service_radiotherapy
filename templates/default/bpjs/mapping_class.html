@@ -1,0 +1,135 @@
+<!-- start cari_pasien_bpjs.html -->
+
+<script language="javascript">
+
+function mapping_act(hcid) {
+  var kode_kelas_mapping = document.getElementById(hcid).value;
+	
+	if(kode_kelas_mapping==''){
+		alert("Kelas Mapping Applicare Belum di Pilih!!!");
+		return false;
+	}
+  popFullScreen('?mod=verifikasi_bpjs&cmd=mapping_act&hcid='+hcid+'&kode_kelas_mapping='+kode_kelas_mapping);
+}
+
+</script>
+
+
+<div class="general-container">
+  <h1>Mapping Kelas & Applicares BPJS</h1>
+  <div class="listing" style="width:60%; float:left">
+    <table width="100%" border="1" class="typ1 strp">
+      <thead>
+      <tr>
+        <th width="50">No</th>
+        <th>Kelas RS</th>
+        <th>Kelas Applicares BPJS</th>
+        <th>Update</th>
+      </tr>
+    </thead>
+    <tbody>
+    		<!-- BEGIN DYNAMIC BLOCK: row -->
+      <tr>
+        <td>{VNO}</td>
+        <td>{VRS}</td>
+        <td>{VMAPPING}</td>
+        <td align="center">
+        <input type="button" class="buttons btn btn-primary" name="button" value="UPDATE" onclick="mapping_act({HCID})" /></td>
+      </tr>
+    		<!-- END DYNAMIC BLOCK: row -->
+      </tbody>
+    </table>
+    </div>
+
+    <div div class="listing" style="float:left; width:10%">
+      <table>
+        <tr>
+          <td> &nbsp;</td>
+        </tr>
+      </table>
+    </div>
+
+    <div class="listing" style="float:left; width:30%">
+    <table width="100%" border="1" class="typ1 strp">
+      <thead>
+      <tr>
+        <th colspan="2">Referensi Kode Mapping Applicares</th>
+      </tr>
+      </thead>
+
+      <tr>
+        <th>Nama Kelas</th>
+        <th>Kode</th>
+      </tr>
+      <tr>
+        <td>LAIN LAIN</td>
+        <td>NON</td>
+      </tr>
+      <tr>
+        <td>VVIP</td>
+        <td>VVP</td>
+      </tr>
+      <tr>
+        <td>VIP</td>
+        <td>VIP</td>
+      </tr>
+      <tr>
+        <td>UTAMA</td>
+        <td>UTM</td>
+      </tr>
+      <tr>
+        <td>KELAS 1</td>
+        <td>KL1</td>
+      </tr>
+      <tr>
+        <td>KELAS 2 </td>
+        <td>KL2</td>
+      </tr>
+      <tr>
+        <td>KELAS 3</td>
+        <td>KL3</td>
+      </tr>
+      <tr>
+        <td>ICU</td>
+        <td>ICU</td>
+      </tr>
+      <tr>
+        <td>ICCU</td>
+        <td>ICC</td>
+      </tr>
+      <tr>
+        <td>NICU</td>
+        <td>NIC</td>
+      </tr>
+      <tr>
+        <td>PICU</td>
+        <td>PIC</td>
+      </tr>
+      <tr>
+        <td>IGD</td>
+        <td>IGD</td>
+      </tr>
+      <tr>
+        <td>UGD</td>
+        <td>UGD</td>
+      </tr>
+      <tr>
+        <td>RUANG BERSALIN</td>
+        <td>SAL</td>
+      </tr>
+      <tr>
+        <td>HCU</td>
+        <td>HCU</td>
+      </tr>
+      <tr>
+        <td>RUANG ISOLASI</td>
+        <td>ISO</td>
+      </tr>
+    </table>
+  </div>
+</div>
+<p>&nbsp;</p>
+<p>&nbsp;</p>
+
+<p>&nbsp;</p>
+<!-- end cari_pasien_bpjs.html -->

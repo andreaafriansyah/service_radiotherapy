@@ -1,0 +1,66 @@
+<!-- START: setup_minmax_updol.html -->
+
+<script type="text/javascript">
+	function cek_download (obj) {
+		if (!checkBlank(frm.jenis_barang)) return false;
+
+		$('#frm').attr('action', '?mod=farmasi_setup_minimal_stok_nh&cmd=updol_minmax&mode=download&{SID}');
+		frm.submit();
+	}
+
+	function cek_upload (obj) {
+		var file = $('#file').val();
+
+		if (file == '') {
+			document.frm.file.focus();
+			document.frm.file.style.backgroundColor = "#f5deb3";
+			alert('File belum dipilih!');
+			return false;
+		} else {
+			obj.value = 'Please wait...';
+			obj.disabled = true;
+			$('#frm').attr('action', '?mod=farmasi_setup_minimal_stok_nh&cmd=updol_minmax&mode=upload&{SID}');
+			frm.submit();
+		}
+	}
+</script>
+
+<div class='general-container'>
+	<form name="frm" id="frm" method="POST" action="#" class="forms" enctype="multipart/form-data">
+		<header>
+	        {TITLE}
+		</header>
+		<div class="form-bg padding-10">
+			<fieldset>
+				<div>
+					<label>Jenis Barang</label>
+					{CBJB}
+				</div>
+			</fieldset>
+			<fieldset>
+				<div>
+					<label>Gudang Barang</label>
+					{CBGB}
+				</div>
+			</fieldset>
+			<fieldset>
+				<div>
+					<label>Kategori Barang</label>
+					{CBKB}
+				</div>
+			</fieldset>
+			<fieldset>
+				<div>
+					<label>XLS</label>
+					<input type="file" id="file" name="file"
+				</div>
+			</fieldset>
+			
+		</div>
+		<footer>
+			<input class="btn btn-primary" type="button" value="Download XLS" onclick="cek_download(this);" />&nbsp;
+			<input class="btn btn-primary" type="button" value="Upload XLS" onclick="cek_upload(this);" />
+		</footer>
+	</form>
+</div>
+<!-- END: setup_minmax_updol.html -->

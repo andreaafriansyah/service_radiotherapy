@@ -1,0 +1,40 @@
+<!-- start patient_discharge_auth --> 
+<script language="javascript">
+function select_ubah()
+{
+  return true;
+}
+
+</script>
+<div class="general-container">
+
+	<form action="?mod=hemodialisa_nomenu&cmd=hemodialisa_act_delete&pid={PID}&regpid={REGPID}&jmid={JMID}" method="post" enctype="multipart/form-data" name="frmq" id="frmq">
+		<header>{TITLE}</header>
+		<div class="padding-10 form-bg">
+			<div class="mesages">{ALERTMSG}{ERRMSG}</div>
+			<fieldset>
+				<div>
+					<label>{ENTER}</label>
+					<input type="password"  name="pass" >
+				</div>
+			</fieldset>
+		<table width="100%">
+			<tr style="display:{DISP_REA}">
+			  <td >{REASON}(Rehab Medic)</td>
+			  <td >{VREASON} </td>
+		  </tr>
+			<tr style="display:{DISP_REA}"> 
+				<td colspan="2" >Note: Reason only for Hemodialisa discharge </td>
+			</tr>
+		</table>
+		</div>
+		<footer>
+			<input type="hidden"  name="act_ref" value="{VACT_REF}"> 
+			<input type="hidden" name="special_id" value="{VSPECIAL_ID}">
+			<input class="btn btn-default" type="button"  name="doclose" value="{CLOSE}" onClick="window.close();return false;">
+			<input class="btn btn-primary" type="submit"  name="dologin" value="{LOGIN}">
+		</footer>
+	</form>
+
+</div>
+<!-- end patient_discharge_auth -->

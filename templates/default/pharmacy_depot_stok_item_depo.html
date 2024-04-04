@@ -1,0 +1,151 @@
+<!-- start pharmacy_depot_stok_item_depo --> 
+
+<script lang="javascript">
+function preview_print(is_excel)
+{
+	myaction = '?mod=room_depot_noheader&cmd=list_stok&&print=1&tampil=yes';
+	myaction +='&kode_golbrg='+document.getElementById('kode_golbrg').value;
+    myaction +='&mat_group='+document.getElementById('mat_group').value;
+    myaction +='&kode_gk='+document.getElementById('kode_gk').value;
+    myaction +='&kode_brg='+document.getElementById('kode_brg').value;
+    myaction +='&nama_brg='+document.getElementById('nama_brg').value;
+    myaction +='&from='+document.getElementById('from').value;
+    myaction +='&tampil_stok='+document.getElementById('tampil_stok').value;
+    myaction +='&is_aktif='+document.getElementById('is_aktif').value;
+	
+	if(is_excel== 'excel')
+	{
+		myaction +='&is_excel=1';
+		window.location.replace(myaction);
+	}
+	else	
+	{
+		myaction +='&is_excel=0';		
+    	popFullScreen('print.php'+myaction,'Window1','menubar=no,,,toolbar=no');
+	}
+}
+
+</script>
+
+<div class="general-container">
+
+    <!-- BEGIN DYNAMIC BLOCK: xlshide -->
+
+    <form id="frm" name="frm" action="?mod={VMOD}&cmd=list_stok&from={VFROM}&{SID}" method="GET" class="forms">
+        <input type="hidden" name="mod" value="{VMOD}" />
+        <input type="hidden" name="from" id="from" value="{VFROM}" />
+        <input type="hidden" name="cmd" value="list_stok" />
+        <input type="hidden" name="mode" value="{MODE}" />
+        <input type="hidden" name="xls" value="" />
+        <input type="hidden" name="tampil" />
+        <header>{LIST}</header>
+
+        <div class="padding-10 form-bg">
+            
+            <fieldset class="fot">
+                <div>
+                    <label>{Golongan}</label>
+                    {KEL_BRG}
+                </div>
+            </fieldset>
+            <fieldset class="fot">
+                <div>
+                    <label>{GUDANG}</label>
+                    {SGUDANG}
+                </div>
+            </fieldset>
+            <fieldset class="fot">
+                <div>
+                    <label>{Material Group}</label>
+                    {CB_MATERIAL}
+                </div>
+            </fieldset>
+            <fieldset class="fot">
+                <div>
+                    <label>{Kode Barang}</label>
+                    <input type="text" value="{VKODE_BRG}" name="kode_brg" size="40" id="kode_brg" />
+                </div>
+            </fieldset>
+            <fieldset class="fot">
+                <div>
+                    <label>{Nama Barang}</label>
+                    <input type="text" value="{VNAMA_BRG}" name="nama_brg" size="43" id="nama_brg" />
+                </div>
+            </fieldset>
+
+            <fieldset class="thd">
+                <div>
+                    <label>{kategori barang}</label>
+                    {CB_KATBRG}
+                </div>
+            </fieldset>
+            <fieldset class="thd">
+                <div>
+                    <label>Status Barang</label>
+                    {CB_STATBRG}
+                </div>
+            </fieldset>
+            <fieldset class="thd">
+                <div>
+                    <label>Tampilkan Stok</label>
+                    {CB_STOK}
+                </div>
+            </fieldset>
+
+        </div>
+        <footer>
+            <input type="button" class="btn btn-default" value="Ekspor Ke Excel" onclick="frm.xls.value='yes';frm.tampil.value='yes';frm.submit(); preview_print('excel');" />
+            <input type="button" class="btn btn-default" onclick="preview_print()"  value="Cetak"/>
+            <input type="submit" class="btn btn-primary" value="{View}" onclick="frm.xls.value='';frm.tampil.value='yes'"/>
+        </footer>
+    </form>
+
+    <!-- END DYNAMIC BLOCK: xlshide -->
+
+    <table width="100%" class="typ1 strp">
+      <thead align="center"> 
+        <tr>
+            <th width="8%">{KODE}</th>
+            <th>{NM_ITEM}</th>
+            <th width="8%">{UNIT}</th>
+            <th>{Golongan}</th>
+            <th>{Material Group}</th>
+            <th>{Komoditi}</th>
+            <th width="6%">{STOK}</th>
+            <th width="6%">{EXP}</th>
+            <th width="6%">{SISA STOK}</th>
+            <th width="5%">{MIN}</th>
+            <th width="5%">Aktif</th>
+            <th width="5%">{ACTION}</th>
+        </tr>
+      </thead>
+
+    <tbody>
+      <!-- BEGIN DYNAMIC BLOCK: row -->
+        <tr {ALERT}> 
+            <td>{CODES}</td>
+            <td>{NAME}</td>
+            <td align="center">{UNIT}</td>
+            <td>{VGOL}</td>
+            <td>{VMATERIAL}</td>
+            <td>{VKOMODITI}</td>
+            <td align="right">{VSTOK}</td>
+            <td align="right">{VEXPIRED}</td>
+            <td align="right">{VSISA}</td>
+            <td align="right">{MIN_UNIT}</td>
+            <td align="center">{VAKTIF}</td>
+            <td align="center">{DETAIL}</td>
+        </tr>
+      <!-- END DYNAMIC BLOCK: row -->
+    </tbody>
+    <tfoot>
+        <tr>
+            <td colspan="12">{PREVNEXT}</td>
+        </tr>
+    </tfoot>
+    </table>
+
+</div>
+
+
+<!-- end pharmacy_depot_stok_item_depo -->

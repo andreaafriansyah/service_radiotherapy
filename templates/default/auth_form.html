@@ -1,0 +1,22 @@
+<!-- start auth_form -->
+<font color="#FF0000">{ERRMSG}</font> 
+<form name="frmAuth" action="?mod=kasir_auth&cmd=verifyAuth&referrer={REFERRER}&{SID}" method="post">
+<input type="hidden" name="pid" value="{PID}">
+<input type="hidden" name="regpid" value="{REGPID}">
+<table width="100%"    >
+	<tr> 
+		<td colspan="2" >{TITLE}</td>
+	</tr>
+	<tr>
+	  <td>Password</td>
+	  <td ><input name="password" type="password"  size="30" maxlength="225" /></td>
+	  </tr>
+	
+	<tr align="center"> 
+		<td colspan="2">
+		  <input type="submit" name="submit" value="{BTN_OK}" >
+			<input type="button" name="submit" value="{BTN_CANCEL}"  onClick="javascript: window.close();">		</td>
+	</tr>
+</table>
+</form>
+<!-- end auth_form -->

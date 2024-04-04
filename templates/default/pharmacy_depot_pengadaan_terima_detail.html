@@ -1,0 +1,414 @@
+<!-- start pharmacy_depot_pengadaan_terima_detail -->
+<script language="javascript">
+function remove_item(kode)
+{
+  var s = '';
+  s += '&keterangan=' + document.frm_main.keterangan.value;
+  s += '&d=' + document.frm_main.d.value;
+  s += '&m=' + document.frm_main.m.value;
+  s += '&y=' + document.frm_main.y.value;
+  s += '&d1=' + document.frm_main.d1.value;
+  s += '&m1=' + document.frm_main.m1.value;
+  s += '&y1=' + document.frm_main.y1.value;
+  s += '&d2=' + document.frm_main.d2.value;
+  s += '&m2=' + document.frm_main.m2.value;
+  s += '&y2=' + document.frm_main.y2.value;
+  s += '&d3=' + document.frm_main.d3.value;
+  s += '&m3=' + document.frm_main.m3.value;
+  s += '&y3=' + document.frm_main.y3.value;
+  s += '&kode_gk=' + document.frm_main.kode_gk.options[document.frm_main.kode_gk.selectedIndex].value;
+  s += '&is_farmasi=' + document.frm_input.is_farmasi.value;
+  s += '&go=1';
+  s += '&no_faktur=' + document.frm_main.no_faktur.value;
+	s += '&cara_bayar=' + document.frm_main.cara_bayar.value;
+	s += '&asal_barang=' + document.frm_main.asal_barang.value;
+	s += '&kode_skbgb=' + document.frm_input.kode_skbgb.value;
+	s += '&kode_supp=' + document.frm_main.kode_supp.value;
+	
+   window.location.replace('?mod=pharmacy_depot&cmd=terima&inp=remove&num='+kode+s+'&{SID}');
+}
+
+function check_input(frm)
+{  
+  if ((!checkBlankAndNumber(frm.banyak)) || (!checkBlank(frm.kode_brg)))
+  {
+    return false;
+  }
+  if(frm.banyak.value < 1) 
+  {
+  	alert('Please fill with data first');
+	frm.banyak.style.backgroundColor = "wheat";
+	frm.banyak.focus();
+  	return false;
+  }
+  frm.kode_gk.value=document.frm_main.kode_gk.options[document.frm_main.kode_gk.selectedIndex].value;
+  
+  frm.submit();
+}
+
+function check_pesan(frm)
+{
+  if (frm.numitem.value == '0')
+  {
+    alert('Error: No Item.');
+    return false;
+  }
+
+  frm.action = "?mod=pharmacy_depot&cmd=act_terima_pengadaan&{SID}";  
+  frm.submit();
+}
+
+function list_cbsatuan(kode)
+{
+  var i,j,k,f,hd,hj,ha;
+  var o;  
+  hd = list_cbsatuan.arguments.length - 3;  
+  hj = list_cbsatuan.arguments.length - 2;  
+  ha = list_cbsatuan.arguments.length - 1;  
+  frm_input.kode_brg.value=list_cbsatuan.arguments[0];  
+  frm_input.harga_dasar.value=list_cbsatuan.arguments[hd];
+  frm_input.harga_jual.value=list_cbsatuan.arguments[hj];
+  frm_input.harga_askes.value=list_cbsatuan.arguments[ha];
+  frm_input.banyak.value = 0; 
+  frm_input.discount.value = 0;
+  frm_input.discount_rp.value = 0;
+  frm_input.batch.value = '-';
+  
+
+  frm_input.kode_satuan.length = 0;
+  j = 0;
+  if (list_cbsatuan.arguments.length > 0)
+  {
+		k = 1;
+    for (i=1; k<list_cbsatuan.arguments.length-4; i++)
+    {		
+      frm_input.kode_satuan.length = i;
+      o = new Option(list_cbsatuan.arguments[k+1],list_cbsatuan.arguments[k]);
+      frm_input.kode_satuan.options[i-1]= o;
+      j++;
+			k = k + 2;
+    }
+  }
+  frm_input.btninp.disabled=false;
+}
+
+var errmsg='{ERR}';
+if (errmsg != '')
+{
+  alert(errmsg);
+}
+
+function berubah(kode_gk)
+{
+	if((kode_gk == 16) || (kode_gk == 19))
+	{
+		document.all.isf.style.display = '';
+		if(frm_mainp.is_farmasi.value == 't')
+		{
+			//document.all.disp.style.display = 'none'; 
+			document.all.supp.style.display = 'none';
+		}
+		else
+		{
+			//document.all.disp.style.display = ''; 
+			document.all.supp.style.display = '';
+		}
+	}
+	else
+	{
+		//document.all.disp.style.display = 'none'; 
+		document.all.supp.style.display = 'none';
+		document.all.isf.style.display = 'none';
+	}
+}
+
+function diskon(id,vid)
+{
+	var dis;
+	if(id == 1)
+	{
+		dis = (vid/100) * (frm_input.harga_dasar.value * frm_input.banyak.value);
+		frm_input.discount_rp.value = dis;
+	}
+	else
+	{
+		dis = (vid*100)/ (frm_input.harga_dasar.value * frm_input.banyak.value);
+		frm_input.discount.value = dis;
+	}	
+}
+function cbayar(id)
+{
+	document.frm_input.cara_bayar.value=id;
+	if(id == 'CASH') {
+		document.frm_main.d3.disabled = true;
+		document.frm_main.m3.disabled = true;
+		document.frm_main.y3.disabled = true;
+	} else {
+		document.frm_main.d3.disabled = false;
+		document.frm_main.m3.disabled = false;
+		document.frm_main.y3.disabled = false;
+	}	
+}
+</script>
+
+<form name="frm_mainp" id="frm_mainp" action="?mod=pharmacy_depot&cmd=act_terima_pengadaan&{SID}" method="post" enctype="multipart/form-data">
+<input type="hidden" name="numitem" value="{NUMVAL}">
+<input type="hidden" name="go" value="1">
+<input name="kode_gk" type="hidden" value="{KODE_GK}">
+<table width="100%"    >
+	<tr> 
+    <td colspan="4"> <img src="images/icon/discharge.gif" width="16" align="absmiddle"> {LIST} </td>
+	</tr>
+  <tr> 
+    <td>&nbsp;{TGL_STB} </td>
+    <td>&nbsp;:
+      <select name="d1"  onchange="document.frm_input.d1.value=this.value;">{D1}</select> /
+      <select name="m1"  onchange="document.frm_input.m1.value=this.value;">{M1}</select> /
+      <select name="y1"  onchange="document.frm_input.y1.value=this.value;">{Y1}</select>      </td>
+    <td>{TGL_JTEMPO}</td>
+    <td>&nbsp;:
+      <select name="d3"   onchange="document.frm_input.d3.value=this.value;" {disabled}>{D3}</select> /
+      <select name="m3"  onchange="document.frm_input.m3.value=this.value;" {disabled}>{M3}</select> /
+      <select name="y3"  onchange="document.frm_input.y3.value=this.value;" {disabled}>{Y3}</select></td>
+  </tr>
+  <tr> 
+    <td>&nbsp;{NO_FAKTUR} </td>
+    <td>&nbsp;: 
+      <input name="no_faktur" type="text"  id="no_faktur" value="{VNOFAKTUR}" onkeyup="document.frm_input.no_faktur.value=this.value;" /></td>
+    <td>{ASAL_BRG}</td>
+    <td>&nbsp;: {VASAL_BRG}</td>
+  </tr>
+<!--  
+  <tr> 
+    <td>&nbsp;{GK} </td>
+    <td>&nbsp;: {VGK}</td>
+  </tr>
+-->
+  <tr id="isf">
+    <td>&nbsp;{TGL_FAKTUR}</td>
+    <td>&nbsp;:
+      <select name="d2"  onchange="document.frm_input.d2.value=this.value;">
+        
+        {D2}
+      
+      </select>
+/
+<select name="m2"  onchange="document.frm_input.m2.value=this.value;">
+  
+        {M2}
+      
+</select>
+/
+<select name="y2"  onchange="document.frm_input.y2.value=this.value;">
+  
+        {Y2}
+      
+</select></td>
+    <td>{KODE_PENG}</td>
+    <td>&nbsp;: {VKODE_PENG}</td>
+  </tr>
+  <!-- tr style="display:none;" id="disp">
+    <td>&nbsp;{KODE_PESAN}</td>
+    <td>&nbsp;:  <input name="kode_pesan" type="text"  id="kode_pesan" value="{VKODE_PESAN}" size="30"></td>
+  </tr -->
+  <tr>
+    <td>&nbsp;{CBAYAR}</td>
+    <td>&nbsp;:
+      <select name="cara_bayar"  onChange="cbayar(this.value);">
+        <option value="CASH" {CASH}>CASH</option>
+        <option value="KREDIT" {KREDIT}>KREDIT</option>
+      </select></td>
+    <td>{NAMA_PBF}</td>
+    <td>&nbsp;: {VNAMA_PBF}</td>
+  </tr>
+  <tr> 
+    <td>&nbsp;{KET} </td>
+    <td colspan="3">&nbsp;:
+      <input name="keterangan" type="text"  id="keterangan" onkeyup="document.frm_input.keterangan.value=this.value" onkeypress="if(event.keyCode==13){document.frm_mainp.btnpesan.focus();return false;}" value="{VKET}" size="90" /></td>
+    </tr>
+  <tr> 
+    <td colspan=4>&nbsp;</td>
+  </tr>
+  <tr> 
+    <td colspan=4><table width="100%"   >
+
+  <tr align="center" bgcolor="#ADC2B3">
+    <td>&nbsp;</td>
+    <td width="12%" rowspan="2"><font color="#000000">Kode Item</font></td>
+    <td width="20%" rowspan="2"><font color="#000000">Nama Item</font></td>
+    <td width="8%" rowspan="2">Exp Date </td>
+    <td width="8%" rowspan="2"><font color="#000000">Jumlah</font></td>
+    <td width="8%" rowspan="2"><font color="#000000">Satuan</font></td>
+    <td>&nbsp;</td>
+    <td colspan="2">Discount</td>
+    <td width="8%" rowspan="2">Batch</td>
+    <td width="8%" rowspan="2">Sub Total </td>
+    <td width="8%" rowspan="2"><font color="#000000">&nbsp;</font></td>
+  </tr>
+  <tr align="center" bgcolor="#ADC2B3"> 
+    <td width="5%"><font color="#000000">No.</font></td>
+    <td width="20%">Harga </td>
+    <td width="8%">%</td>
+    <td width="8%">Rp</td>
+    </tr>
+  
+<!-- BEGIN DYNAMIC BLOCK: row --> 
+  <tr align="center" onmouseout="this.style.backgroundColor='#F5F5F5'" onmouseover="this.style.backgroundColor='#E0E4E4'" style="BACKGROUND-COLOR:#F5F5F5"> 
+    <td align="center">{VNORM}</td>
+    <td align="left">{VKODE}</td>
+    <td align="left">{VITEM}</td>
+    <td align="left">{EXPDATE}</td>
+    <td align="left">{VJUMLAH}</td>
+    <td align="center">{VSAT}</td>
+    <td align="center">{VHRG}      </td>
+    <td align="center">{VDISCP}</td>
+    <td align="center">{VDISCR}</td>
+    <td align="center">{VBATCH}</td>
+    <td align="center">{VSUB}</td>
+    <td align="center"><input type="button"  value="Remove" onClick="remove_item('{VNUM}');" ></td>
+  </tr>
+<!-- END DYNAMIC BLOCK: row --> 
+  <tr align="center" onmouseout="this.style.backgroundColor='#F5F5F5'" onmouseover="this.style.backgroundColor='#E0E4E4'" style="BACKGROUND-COLOR:#F5F5F5">
+    <td align="center">&nbsp;</td>
+    <td align="left">&nbsp;</td>
+    <td align="left">&nbsp;</td>
+    <td align="left">&nbsp;</td>
+    <td colspan="2" align="right">&nbsp;</td>
+    <td colspan="6" align="right">&nbsp;</td>
+  </tr>
+  <tr align="center" onmouseout="this.style.backgroundColor='#F5F5F5'" onmouseover="this.style.backgroundColor='#E0E4E4'" style="BACKGROUND-COLOR:#F5F5F5;display:{NONE};">
+    <td align="center">&nbsp;</td>
+    <td colspan="2" align="right">Total Discount &nbsp;&nbsp;
+      <input name="tot_dics" type="text" id="tot_dics" value="{VTOT_DISC}"  style="text-align:right" readonly /></td>
+    <td align="left">&nbsp;</td>
+    <td colspan="8" align="right">Total      &nbsp;&nbsp;<input name="total" type="text" id="total" value="{VTOT}" style="text-align:right"  /></td>
+    </tr>
+  <tr align="center" onmouseout="this.style.backgroundColor='#F5F5F5'" onmouseover="this.style.backgroundColor='#E0E4E4'" style="BACKGROUND-COLOR:#F5F5F5;display:{NONE};">
+    <td align="center">&nbsp;</td>
+    <td colspan="2" align="right">Ppn % &nbsp;&nbsp;
+      <input name="tot_ppn" type="text" id="tot_ppn" value="{VTOT_PPN}" style="text-align:right"  />
+     </td>
+    <td align="left">&nbsp;</td>
+    <td colspan="8" align="right">Setelah Discount       &nbsp;&nbsp;<input name="set_disc" type="text" id="set_disc" value="{VSET_DISC}" style="text-align:right"  /></td>
+    </tr>
+  <tr align="center" onmouseout="this.style.backgroundColor='#F5F5F5'" onmouseover="this.style.backgroundColor='#E0E4E4'" style="BACKGROUND-COLOR:#F5F5F5;display:{NONE};">
+    <td align="center">&nbsp;</td>
+    <td colspan="2" align="right">Materai &nbsp;&nbsp;
+      <input name="materai" type="text" id="materai" value="{VMATERAI}"  style="text-align:right" /></td>
+    <td align="left">&nbsp;</td>
+    <td colspan="8" align="right">Ppn      &nbsp;&nbsp;<input name="ppnrp" type="text" id="ppnrp" value="{VPPNRP}"  /></td>
+    </tr>
+  <tr align="center" onmouseout="this.style.backgroundColor='#F5F5F5'" onmouseover="this.style.backgroundColor='#E0E4E4'" style="BACKGROUND-COLOR:#F5F5F5;display:{NONE};"> 
+    <td align="center">&nbsp;</td>
+    <td align="left">&nbsp;</td>
+    <td align="left">&nbsp;</td>
+    <td align="left">&nbsp;</td>
+    <td colspan="8" align="right">Total Penerimaan &nbsp;&nbsp;<input name="total_netto" type="text" id="total_netto" value="{VTOT_NETTO}" style="text-align:right"  /></td>
+    </tr>
+</table>    </td>
+  </tr>
+  <tr>
+    <td colspan="4" align="center">    </td>
+  </tr>
+  </table>
+  <br>
+    <input type=hidden name="pesan" value=" Pesan Item ">
+    <div align="center"><input type=submit name="btnpesan" value=" Pesan Item "  onSubmit="check_pesan(frm_mainp);">
+    </div>
+</form>
+  
+  <tr>
+    <td colspan="2" align="center">
+    
+      <br> 
+			<form name="frm_input" id="frm_input" action="?mod=pharmacy_depot&cmd=terima&{SID}" method="post" enctype="multipart/form-data">
+<input type="hidden" name="d">
+<input type="hidden" name="m">
+<input type="hidden" name="y">
+			
+<input name="d1" type="hidden" value="{vd1}">
+<input name="m1" type="hidden" value="{vm1}">
+<input name="y1" type="hidden" value="{vm1}">
+<input name="d2" type="hidden" value="{vd2}">
+<input name="m2" type="hidden" value="{vm2}">
+<input name="y2" type="hidden" value="{vy2}">
+<input name="d3" type="hidden" value="{vd3}">
+<input name="m3" type="hidden" value="{vm3}">
+<input name="y3" type="hidden" value="{vy3}">
+<input name="kode_gk" type="hidden" value="{KODE_GK}">
+<input type="hidden" name="go" value=1>
+<input type="hidden" name="is_farmasi" value="{ISF}">
+<input name="no_faktur" id="no_faktur" type="hidden" value="{VNOFAKTUR}"/>
+<input name="keterangan" type="hidden" id="keterangan" value="{VKET}">
+<input name="cara_bayar" type="hidden" id="cara_bayar" value="{VCASH}">
+<input name="asal_barang" type="hidden" id="asal_barang" value="{VAB}" />
+<input name="kode_supp" type="hidden" id="kode_supp" value="{VKS}">
+<input name="kode_skbgb" type="hidden" id="kode_skbgb" value="{VSKBGB}" />
+<center>
+      <table    width="50%">
+        <tr>
+        <td  colspan="2" align=center>Pilihan Item</td>
+        </tr>
+<!--        
+        <tr>
+          <td>Pasien</td>
+          <td>: {CBPAS}</td>
+        </tr>
+        <tr>
+          <td>Dokter</td>
+          <td>: {CBDOK}</td>
+        </tr>
+-->        
+        <tr>
+          <td>Kode Item</td>
+          <td>: <input name="kode_brg" type="text"  id="kode_brg" onBlur="if(frm_input.kode_brg.value!='')NewWindow('?mod=pharmacy_depot_item&cmd=popup_select_barang&{SID}&auto=t&keyw='+kode_brg.value, 'select_item', 500, 500, 'yes');frm_input.btninp.disabled=true;" onKeyUp="this.value = this.value.toUpperCase();"> 
+          &nbsp; <input type=button value=" ... " class=buttons onClick="NewWindow('?mod=pharmacy_depot_item&cmd=popup_select_barang&{SID}&keyw='+kode_brg.value, 'select_item', 500, 500, 'yes')"></td>
+        </tr>
+        <tr>
+          <td>Exp. Date </td>
+          <td>: 
+            <select name="expd"  id="expd">{DE}</select> / 
+			<select name="expm" >{ME}</select> / 
+			<select name="expy" >{YE}</select></td>
+        </tr>
+        <tr>
+          <td>Jumlah Terima </td>
+          <td>: <input type=text name=banyak > </td>
+        </tr>
+        <tr>
+          <td>Satuan</td>
+          <td>: {CBSAT} </td>
+        </tr>
+		<tr>
+		  <td>Harga </td>
+		  <td>:
+          <input name="harga_dasar" type="text"  id="harga_dasar" />
+          <input name="harga_jual" type="hidden"  id="harga_jual" />
+          <input name="harga_askes" type="hidden"  id="harga_askes" /></td>
+	    </tr>
+		<tr>
+		  <td>Discount</td>
+		  <td>: 
+	      <input name="discount" type="text"  id="discount" size="10" onblur="diskon(1,this.value);" />
+	      % &nbsp;
+	      <input name="discount_rp" type="text"  id="discount_rp" size="20" onblur="diskon(2,this.value);" />
+	      Rp.</td>
+	    </tr>
+		<tr>
+		  <td>Batch</td>
+		  <td>: 
+		    <input name="batch" type="text"  id="batch" /></td>
+	    </tr>
+		
+        <tr>
+          <td colspan=2 align=center>
+          <input type=hidden name=inp class=buttons value="{INSERT}">
+            <input type="button" name="btninp"  value="{INSERT}" onClick="check_input(frm_input);" disabled>          </td>
+        </tr>
+      </table>
+</form>
+    </td>
+  </tr>
+  
+</table>
+<!-- end pharmacy_depot_pengadaan_terima_detail -->

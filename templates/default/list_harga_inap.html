@@ -1,0 +1,46 @@
+<!-- start list_harga.html -->
+  
+<table width="100%"   bordercolor="#666666">
+  <tr bgcolor="677E88"> 
+    <td colspan="2"><font color="#FFFFFF">&nbsp;{LIST_HARGA_PELAYANAN}</font> 
+      </td>
+  </tr>
+  <tr> 
+    <td colspan="2">&nbsp;</td>
+  </tr>
+  <tr> 
+     <td width="13%" height="22">Pilih Layanan </td>
+    <td width="87%">: {PELAYANAN}</td>
+  </tr>
+   <tr> 
+     <td width="13%">&nbsp;</td>
+    <td width="87%">&nbsp;</td>
+  </tr>
+</table>
+<br>
+<table width="100%"  cellpadding="3" >
+  <tr> 
+    <td colspan="2">LIST HARGA {VDEPTNAME}</td>
+    <td colspan="2">&nbsp;</td>
+  </tr>
+  <tr> 
+    <td width="19" bgcolor="#BCCDC9">&nbsp;</td>
+    <td width="390" align="center" bgcolor="#BCCDC9">KELAS</td>
+    <td width="248" align="center" bgcolor="#BCCDC9">TARIF KAMAR (Rp)</td>
+    <td width="257" align="center" bgcolor="#BCCDC9">TARIF PELAYANAN (Rp)</td>
+  </tr>
+  {KOSONG} 
+  <!-- BEGIN DYNAMIC BLOCK: list_harga -->
+  <tr style="BACKGROUND-COLOR:{BGCOLOR}" onmouseover="this.style.backgroundColor='#E0E4E4'"onmouseout="this.style.backgroundColor='{BGCOLOR}'"> 
+    <td width="19">&nbsp;</td>
+    <td>{NM_TINDAKAN}</td>
+    <td align="right">{HARGA}</td>
+    <td align="right">{KHUSUS}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: list_harga -->
+  <tr height="1"> 
+    <td  colspan="4"></td>
+  </tr>
+</table>
+{PREVNEXT}
+<!-- end list_harga.html>

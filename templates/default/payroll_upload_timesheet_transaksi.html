@@ -1,0 +1,58 @@
+<!-- start upload_timesheet_transaksi.html -->
+<script language="JavaScript">
+function checkForm(){
+	if(document.form1.file.value==""){
+		window.alert("You have not choose the file to upload");
+	}else{
+		if(window.confirm("Uploading This Data Will Erase Any Existing Data In The Database\n\nAre You Sure Want To Upload The Data?")){
+			document.form1.submit();
+		}
+	}
+}
+
+function getTemplate(tipe_csv) {
+    var did   = form1.did.value;
+    var bulan = form1.bulan.value;
+    var tahun = form1.tahun.value;
+    var nik   = form1.nik.value;
+    
+    window.location.replace('?mod=payroll_upload_timesheet&cmd=get_csv_template&did='+did+'&bulan='+bulan+'&tahun='+tahun+'&nik='+nik+'&tipe_csv='+tipe_csv);
+}
+</script>
+<h1>{TITLE}</h1>
+
+<form action="{HEREF}" method="post" enctype="multipart/form-data" name="form1">
+    <input name="nik" type="hidden" id="nik" value="{VNIK}" />
+    <input name="nama" type="hidden" id="nama" value="{VNAME}" />
+    <input name="bulan" type="hidden" id="bulan" value="{VBULAN}" />
+    <input name="tahun" type="hidden" id="tahun" value="{VTAHUN}" />
+    <input name="did" type="hidden" id="did" value="-1" />
+    <input name="pid" type="hidden" value="{PID}">
+  <table width="100%">
+    <tr> 
+      <td width="40%" class="label">{NIK}</td>
+      <td>{VNIK}</td>
+    </tr>
+    <tr> 
+      <td class="label">{NAME}</td>
+      <td>{VNAME}</td>
+    </tr>
+    <tr> 
+      <td class="label">{PERIODE}</td>
+      <td>{VPERIODE}</td>
+    </tr>
+    <tr> 
+      <td colspan="2" class="label">Please Choose The CSV File You Want 
+					To Upload <a href="#" onclick="getTemplate('ot');">[ Create template ]</a></td>
+    </tr>
+    <tr> 
+      <td colspan="2"> 
+          <input type="file" name="file" {DISABLED}>
+        </td>
+    </tr>
+  </table>
+  <input type="button" name="Submit" value="Upload" class="buttons4" onClick="checkForm();return false" {DISABLED}>
+  <input type="button" name="Submit2" value="Close" class="buttons4" onClick="window.close();">
+</form>
+{MESSAGE}
+<!-- end upload_timesheet_transaksi.html -->

@@ -1,0 +1,293 @@
+<!--start igd_observasi_pengkajian2.html-->
+<style>
+	td.group.tits			{ background: #99BBE8; padding: 10px; }
+	td.label				{ vertical-align: middle; }
+	input {border:none; border-bottom:1px solid black;}
+</style>
+
+<script type="text/javascript">
+
+function showhide_act(){
+	if(document.getElementById('o2').checked == true){$("input#ket_o2, span#ket_o2").each(function(){MWJ_findObj($(this).fadeIn("medium"))});}else{$("input#ket_o2, span#ket_o2").each(function(){MWJ_findObj($(this).fadeOut("medium"))});
+	}
+	if(document.getElementById('sm').checked == true){$("input#ket_sm, span#ket_sm").each(function(){MWJ_findObj($(this).fadeIn("medium"))});}else{$("input#ket_sm, span#ket_sm").each(function(){MWJ_findObj($(this).fadeOut("medium"))});
+	}		
+	if(document.getElementById('nrm').checked == true){$("input#ket_nrm, span#ket_nrm").each(function(){MWJ_findObj($(this).fadeIn("medium"))});}else{$("input#ket_nrm, span#ket_nrm").each(function(){MWJ_findObj($(this).fadeOut("medium"))});
+	}	
+	if(document.getElementById('hb').checked == true){$("input#ket_hb, span#ket_hb").each(function(){MWJ_findObj($(this).fadeIn("medium"))});}else{$("input#ket_hb, span#ket_hb").each(function(){MWJ_findObj($(this).fadeOut("medium"))});
+	}	
+	if(document.getElementById('jr').checked == true){$("input#ket_jr, span#ket_jr").each(function(){MWJ_findObj($(this).fadeIn("medium"))});}else{$("input#ket_jr, span#ket_jr").each(function(){MWJ_findObj($(this).fadeOut("medium"))});
+	}	
+};
+
+$(document).ready(function(){
+	if(document.getElementById('o2').checked == true){$("input#ket_o2, span#ket_o2").each(function(){MWJ_findObj($(this).css("display",""))});}else{$("input#ket_o2, span#ket_o2").each(function(){MWJ_findObj($(this).css("display","none"))});
+	}
+	if(document.getElementById('sm').checked == true){$("input#ket_sm, span#ket_sm").each(function(){MWJ_findObj($(this).css("display",""))});}else{$("input#ket_sm, span#ket_sm").each(function(){MWJ_findObj($(this).css("display","none"))});
+	}		
+	if(document.getElementById('nrm').checked == true){$("input#ket_nrm, span#ket_nrm").each(function(){MWJ_findObj($(this).css("display",""))});}else{$("input#ket_nrm, span#ket_nrm").each(function(){MWJ_findObj($(this).css("display","none"))});
+	}	
+	if(document.getElementById('hb').checked == true){$("input#ket_hb, span#ket_hb").each(function(){MWJ_findObj($(this).css("display",""))});}else{$("input#ket_hb, span#ket_hb").each(function(){MWJ_findObj($(this).css("display","none"))});
+	}	
+	if(document.getElementById('jr').checked == true){$("input#ket_jr, span#ket_jr").each(function(){MWJ_findObj($(this).css("display",""))});}else{$("input#ket_jr, span#ket_jr").each(function(){MWJ_findObj($(this).css("display","none"))});
+	}
+
+	var check = document.getElementById('check').value;
+	if(check == 'edit'){$("#frm input,textarea,select").each(function(){MWJ_findObj($(this).attr("disabled","disabled"))});}	
+});
+
+</script>
+<form action="?mod=igd_pengkajian&cmd=act_observasi_pengkajian&regpid={VREGPID}&pid={VPID}&{SID}" method="post" name="frm" id="frm">
+<input type="hidden" name="check" id="check" value={check}></input>
+<table width="100%">
+	<tr>
+		<td colspan="6" class="group tits">CATATAN KHUSUS PASIEN RESUSITASI / OBSERVASI</td>
+	</tr>
+	<tr>
+		<td class="label"colspan="6">
+			Kondisi Pasien sebelum diobservasi & atau diresusitasi 
+		</td>
+	</tr>
+	<tr>
+			<td colspan="3" class="label">A</td>
+			<td colspan="3" class="label">B</td>
+		</tr>
+		<tr>
+			<td colspan="3">
+				<textarea name="ket_pengkajian_primer_ao" id="ket_pengkajian_primer_ao" style="width: 100%; height: 100px;" placeholder="A">{ket_pengkajian_primer_ao}</textarea>
+			</td>
+			<td colspan="3">
+				<textarea name="ket_pengkajian_primer_bo" id="ket_pengkajian_primer_bo" style="width: 100%; height: 100px;" placeholder="B">{ket_pengkajian_primer_bo}</textarea>
+			</td>
+		</tr>
+		<tr>
+			<td colspan="3" class="label">C</td>
+			<td colspan="3" class="label">D</td>
+		</tr>
+		<tr>
+			<td colspan="3">
+				<textarea name="ket_pengkajian_primer_co" id="ket_pengkajian_primer_co" style="width: 100%; height: 100px;" placeholder="C">{ket_pengkajian_primer_co}</textarea>
+			</td>
+			<td colspan="3">
+				<textarea name="ket_pengkajian_primer_do" id="ket_pengkajian_primer_do" style="width: 100%; height: 100px;" placeholder="D">{ket_pengkajian_primer_do}</textarea>
+			</td>
+		</tr>
+		<tr>
+			<td class="group tits" colspan="6">GCS</td>
+		</tr>
+		<tr>
+			<td class="label" width="13.33%">E</td>
+			<td width="20%"><input type="text" style="width: 100%;" name="gcs_eo" id="gcs_eo" value="{gcs_eo}"></input></td>
+			<td class="label" width="13.33%">M</td>
+			<td width="20%"><input type="text" style="width: 100%;" name="gcs_mo" id="gcs_mo" value="{gcs_mo}"></input></td>
+			<td class="label" width="13.33%">V</td>
+			<td width="20%"><input type="text" style="width: 100%;" name="gcs_vo" id="gcs_vo" value="{gcs_vo}"></input></td>
+		</tr>
+		<tr>
+			<td class="label" width="13.33%">
+				Alat Bantu Jalan Nafas
+			</td>
+			<td colspan="5">
+				<input type="radio" name="alat_bantu_nafas" value="opa" {VCHKOPA}>OPA</input>&nbsp;
+				<input type="radio" name="alat_bantu_nafas" value="npa" {VCHKNPA}>NPA</input>&nbsp;
+				<input type="radio" name="alat_bantu_nafas" value="ett" {VCHKETT}>ETT</input>&nbsp;
+				<input type="radio" name="alat_bantu_nafas" value="lma" {VCHKLMA}>LMA</input>&nbsp;
+				<input type="radio" name="alat_bantu_nafas" value="stoma" {VCHKSTOMA}>Stoma</input>&nbsp;
+			</td>
+		</tr>
+		<tr>
+			<td class="label" width="13.33%">
+				Alat Bantu Pernafasan - Oksigenasi
+			</td>
+			<td colspan="5">
+				<input type="radio" name="alat_bantu_pernafas" value="o2" id="o2" onclick="showhide_act();" {VCHKO2}> O2 Nasal Kanul</input>&nbsp;
+				<span id="ket_o2"> :</span>
+				<input type="text" name="ket_o2" value="{ket_o2}" id="ket_o2"></input>&nbsp;
+				<span id="ket_o2">L/m</span>
+				<input type="radio" name="alat_bantu_pernafas" value="sm" id="sm" onclick="showhide_act();" {VCHKSM}>Simple Mask</input>&nbsp;
+				<span id="ket_sm"> :</span>
+				<input type="text" name="ket_sm" value="{ket_sm}" id="ket_sm"></input>&nbsp;
+				<span id="ket_sm">L/m</span>
+				<input type="radio" name="alat_bantu_pernafas" value="nrm" id="nrm" onclick="showhide_act();" {VCHKNRM}>NRM/RM</input>&nbsp;
+				<span id="ket_nrm"> :</span>
+				<input type="text" name="ket_nrm" value="{ket_nrm}" id="ket_nrm"></input>&nbsp;
+				<span id="ket_nrm">L/m</span><br>
+				<input type="radio" name="alat_bantu_pernafas" value="hb" id="hb" onclick="showhide_act();" {VCHKHB}>Head Box</input>&nbsp;
+				<span id="ket_hb"> :</span>
+				<input type="text" name="ket_hb" value="{ket_hb}" id="ket_hb"></input>&nbsp;
+				<span id="ket_hb">L/m</span>
+				<input type="radio" name="alat_bantu_pernafas" value="jr" id="jr" onclick="showhide_act();" {VCHKJR}>JR / T Pice</input>&nbsp;
+				<span id="ket_jr"> :</span>
+				<input type="text" name="ket_jr" value="{ket_jr}" id="ket_jr"></input>&nbsp;
+				<span id="ket_jr">L/m</span>
+				<input type="radio" name="alat_bantu_pernafas" value="ambu" id="ambu" {VCHKAMBU}>Ambu Bag</input>&nbsp;
+				<input type="radio" name="alat_bantu_pernafas" value="ventilator" id="ventilator" {VCHKVENTILATOR}>Ventilator</input>&nbsp;
+			</td>
+		</tr>
+		<tr>
+			<td colspan="6">
+				<table width="100%" id="tblObservasiNotes">
+					<thead>
+						<tr>
+							<th>Tgl Jam</th>
+							<th>Obat/Dosis</th>
+							<th>Gambaran EKG</th>
+							<th>DC Shock</th>
+							<th>Tekanan Darah ( MmHg )</th>
+							<th>HR( x/m )</th>
+							<th>RR( x/m )</th>
+							<th>Suhu (&deg;C)</th>
+							<th>SPO2 (%)</th>
+							<th>Urine (cc)</th>
+							<th>Mutah (cc)</th>
+							<th>Pendarahan (cc)</th>
+						</tr>
+					</thead>
+					<tbody>
+						<!-- BEGIN DYNAMIC BLOCK: notes -->
+						<tr>
+							<td align="center">
+								<input type="hidden" name="add_notes[]" value="{VPIONID}"></input>
+								<input type="text" value="{VDO_DATE}" name="do_date[]" id="do_date_{VNO1}" onclick="return showCalendar('do_date_{VNO1}', 'dd-mm-y')" size="8" readonly="readonly" />&nbsp;
+								<input type="text" placeholder="00:00" style="width: 40px; text-align: center;" name="do_time[]" value="{VDO_TIME}" id="upil_{VNO1}" />
+							</td>
+							<td align="center">
+								<input type="text" style="width: 100%;" id="obat_{vno}" name="obat[]" value="{obat}"></input>
+							</td>
+							<td align="center">
+								<input type="text" style="width: 100%;" id="ekg_{vno}" name="ekg[]" value="{ekg}"></input>
+							</td>
+							<td align="center">
+								<input type="text" style="width: 100%;" id="dc_{vno}" name="dc[]" value="{dc}"></input>
+							</td>
+							<td align="center">
+								<input type="text" style="width: 100%;" id="td_{vno}" name="td[]" value="{td}"></input>
+							</td>
+							<td align="center">
+								<input type="text" style="width: 100%;" id="hr_{vno}" name="hr[]" value="{hr}"></input>
+							</td>
+							<td align="center">
+								<input type="text" style="width: 100%;" id="rr_{vno}" name="rr[]" value="{rr}"></input>
+							</td>
+							<td align="center">
+								<input type="text" style="width: 100%;" id="suhu_{vno}" name="suhu[]" value="{suhu}"></input>
+							</td>
+							<td align="center">
+								<input type="text" style="width: 100%;" id="spo2_{vno}" name="spo2[]" value="{spo2}"></input>
+							</td>
+							<td align="center">
+								<input type="text" style="width: 100%;" id="urine_{vno}" name="urine[]" value="{urine}"></input>
+							</td>
+							<td align="center">
+								<input type="text" style="width: 100%;" id="mutah_{vno}" name="mutah[]" value="{mutah}"></input>
+							</td>
+							<td align="center">
+								<input type="text" style="width: 100%;" id="pendarahan_{vno}" name="pendarahan[]" value="{pendarahan}"></input>
+							</td>
+						</tr>
+						<!-- END DYNAMIC BLOCK: notes -->
+					</tbody>
+				</table>
+				<input type="button" value="Tambah Baris" onclick="add_notes();"> <br><br>
+			</td>
+		</tr>
+		<tr>
+			<td class="label">
+				Tim / Petugas
+			</td>
+			<td colspan="2">Dokter :
+				{CBDOK}
+			</td>
+			<td colspan="2">Perawat :
+				{CBNUR}
+			</td>
+		</tr>
+</table>
+<button type="button" id="btns" onclick="cek_form();" {DISP_BTNS}>Simpan</button>&nbsp;&nbsp;
+<button type="button" id="btnf" onclick="open_edit();" {DISP_BTNE}>Edit</button>
+<button type="button" id="print" onclick="print_page();" {DISP_BTNE}>Print</button>
+</form>
+<script type="text/javascript">
+function print_page(){
+    popFullScreen("?mod=igd_pengkajian_noheader&cmd=print_dokter_nurse_assesment&print=1&pid={VPID}&regpid={VREGPID}");
+}
+function add_notes()
+{
+    var tblList     = document.getElementById("tblObservasiNotes");
+    var tblBody     = tblList.tBodies[0];
+	var lastRow     = tblBody.rows.length;	
+	var row         = tblBody.insertRow(lastRow);
+	var dt 			= new Date();
+	var time 		= dt.getHours() + ":" + dt.getMinutes() ;		
+	
+	
+	var newCell0 	= row.insertCell(0);	
+    newCell0.align ="center";
+	newCell0.innerHTML = '<input type="hidden" name="add_notes[]" value="add">';
+	newCell0.innerHTML += '<input type="text" size="10" name="do_date[]" id="do_date_'+ lastRow +'" onclick="return showCalendar(\'do_date_'+ lastRow +'\', \'dd-mm-y\')" value="{VNOW}" readonly="readonly">&nbsp;';
+	newCell0.innerHTML += '<input type="text" placeholder="00:00" style="width: 40px; text-align: center;" name="do_time[]" value="'+time+'" id="upil_'+lastRow+'"  />';
+
+	var newCell1 = row.insertCell(1);
+    newCell1.align ="center";
+	newCell1.innerHTML = '<input type="text" style="width: 100%;" id="obat_'+ lastRow +'" name="obat[]"></input>';    
+
+	var newCell2 = row.insertCell(2);
+    newCell2.align ="center";
+	newCell2.innerHTML = '<input type="text" style="width: 100%;" id="ekg_'+ lastRow +'" name="ekg[]"></input>';    
+
+	var newCell3 = row.insertCell(3);
+    newCell3.align ="center";
+	newCell3.innerHTML = '<input type="text" style="width: 100%;" id="dc_'+ lastRow +'" name="dc[]"></input>';    
+
+	var newCell4 = row.insertCell(4);
+    newCell4.align ="center";
+	newCell4.innerHTML = '<input type="text" style="width: 100%;" id="td_'+ lastRow +'" name="td[]"></input>';
+
+	var newCell5 = row.insertCell(5);
+    newCell5.align ="center";
+	newCell5.innerHTML = '<input type="text" style="width: 100%;" id="hr_'+ lastRow +'" name="hr[]"></input>';   
+
+	var newCell6 = row.insertCell(6);
+    newCell6.align ="center";
+	newCell6.innerHTML = '<input type="text" style="width: 100%;" id="rr_'+ lastRow +'" name="rr[]"></input>'; 
+
+	var newCell7 = row.insertCell(7);
+    newCell7.align ="center";
+	newCell7.innerHTML = '<input type="text" style="width: 100%;" id="suhu_'+ lastRow +'" name="suhu[]"></input>'; 
+
+	var newCell8 = row.insertCell(8);
+    newCell8.align ="center";
+	newCell8.innerHTML = '<input type="text" style="width: 100%;" id="spo2_'+ lastRow +'" name="spo2[]"></input>';    
+
+	var newCell9 = row.insertCell(9);
+    newCell9.align ="center";
+	newCell9.innerHTML = '<input type="text" style="width: 100%;" id="urine_'+ lastRow +'" name="urine[]"></input>';  
+
+	var newCell10 = row.insertCell(10);
+    newCell10.align ="center";
+	newCell10.innerHTML = '<input type="text" style="width: 100%;" id="mutah_'+ lastRow +'" name="mutah[]"></input>';                
+
+	var newCell11 = row.insertCell(11);
+    newCell11.align ="center";
+	newCell11.innerHTML = '<input type="text" style="width: 100%;" id="pendrahan_'+ lastRow +'" name="pendarahan[]"></input>';    
+
+}
+function cek_form()
+{
+	$("#frm").submit();	
+}
+function open_edit()
+{
+	if (confirm('Yakin ingin merubah ?')) {
+    	var edit = $('#check').val();
+		if(edit == 'edit')
+		{
+			$("#frm input,textarea,select").each(function(){MWJ_findObj($(this).attr("disabled",""))});
+			$("#btns").css('display','');
+			$("#btnf").css('display','none');
+		}
+	}
+}
+</script>
+
+<!--end igd_observasi_pengkajian2.html-->

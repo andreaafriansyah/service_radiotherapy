@@ -1,0 +1,551 @@
+<!-- start expedisi2new.html -->
+<script type="text/javascript" src="assets/antrian/script/soundmanager2-nodebug-jsmin.js"></script>
+<script type="text/javascript">
+$(document).ready(function(){
+    $(".search-toggle").click(function(){
+        $("#legend").slideToggle();
+    });
+});
+soundManager.url='assets/antrian/swf/'; //harus ada
+soundManager.onready(function(){
+    setTimeout("get_neworder()", 15000);
+})
+
+function playthemusic(res){
+	obj = new Array();
+	//nilaiString = terbilang(nilai).trim();
+	//loketnya = terbilang(loket).trim();
+	//hapus spasi
+	//nilaiString=nilaiString.replace(/(\s+)/g,"-");
+	//prefix = 'nomorurut'+kode+'-';
+	//postfix = '-loket-'+loketnya;
+	nilaiString = 'alert_resep';//prefix+nilaiString+postfix;
+	daftarSuara = nilaiString.split("-");
+	obj = buatSuara(daftarSuara,res);
+	obj[0].play();
+    alert(res);
+}
+
+function buatSuara(daftarSuara){
+	i = 0;	j = 0;
+	while( i < daftarSuara.length ){
+		j =i.toString();
+		if( i != daftarSuara.length - 1) {
+			obj[i]=soundManager.createSound({
+				id:j,
+				volume:100,
+				url:'assets/'+daftarSuara[i]+'.mp3',
+				onfinish:function(){
+					//alert(this.sID);
+					var next = parseInt(this.sID) + 1;
+					obj[next].play();
+					this.destruct();
+				}
+			})
+		} 
+		else
+		{
+			obj[i]=soundManager.createSound({
+				id:i.toString(),
+				volume:100,
+				url:'assets/'+daftarSuara[i]+'.mp3',
+				onfinish: function(){this.destruct();}
+			})	
+		}
+		i++;		
+	}
+	return obj;
+}
+
+function get_neworder()
+{
+  setTimeout("get_neworder()", 15000);
+  //alert(1);
+  var url = "?mod=expedisi2&cmd=get_update_list_order";
+  var data = "";
+  $.post(url, data, function(res){   
+    
+    if(res != '')
+    {
+      playthemusic(res);
+      window.location.reload();
+    }
+      
+  });
+}
+
+function rst()
+{
+	frm.pid.value = '';
+	frm.nama.value = '';
+}
+
+function eksekusistatus(link){
+    window.location.replace(link);
+}
+
+function band(id)
+{
+	//a=prompt('Jumlah label yang akan di cetak ?','');	
+	NewWindow('cetak.php?mod=wirstband2&regpid=' + id + '&{SID}','wirstband','800','600','yes');
+	return false;
+}
+function cekisi(link,pid,regpid,msg){
+   // alert(link+'===='+pid);
+	//return false;
+	var frm = document.getElementById('frm');
+	if (confirm(msg))
+	{
+	$.ajax({
+        url : "index.php?mod=expedisi&cmd=cek_total_regpasien&pid=" + pid + '&tgl1='+frm.tgl1.value+'&tgl2='+frm.tgl2.value+'&isall_cek='+frm.isall.checked,
+        type: "POST",
+        data: { pid: pid, regpid: regpid },
+        success: function(data){
+            if(data=='1'){
+                window.location.replace(link);
+            }else{
+                NewWindow('?mod=expedisi2&cmd=view_patient_list_personal&pid=' + pid + '&tgl1='+frm.tgl1.value+'&tgl2='+frm.tgl2.value+'&isall_cek='+frm.isall.checked+'','pasien_status','1000','400','yes');
+            }
+        }
+    });
+	}
+	else
+	{return false;}
+}
+function cekALLisi(msg)
+{
+	//alert(link+'  Kirim Juragan ?');
+	if (confirm(msg))
+	{	
+        document.forms['frmlist'].cmd.value='update_file_status_all';
+        document.frmlist.submit();
+	}
+	else
+	{return false;}
+	
+	
+}
+
+function changeTipeRawat(val)
+{
+	if(val=='f') {
+		document.getElementById('span_label_poli').style.display = '';
+		document.getElementById('span_poli').style.display = '';
+	} else {
+		document.getElementById('span_label_poli').style.display = 'none';
+		document.getElementById('span_poli').style.display = 'none';
+	}
+}
+
+// B : icep 230712
+var index = 0;
+function checkAllAction(cek){
+    var jml_baris = {jml_data};
+    //alert('cek '+jml_baris);
+    if(jml_baris>0) {
+        for (i=1;i<=jml_baris;i++){
+            //alert(i);
+            var id = document.getElementById('no_urut['+i+']').value;
+            var cek_peritem = document.getElementById('cek['+i+']');
+            if(cek.checked){
+                if(!cek_peritem.checked==true){
+                    cek_peritem.checked = true;
+                    setEdit(i,id);
+                }
+            }else{
+                if(cek_peritem.checked==true){
+                    cek_peritem.checked = false;
+                    setCancel(i,id);
+                }
+            }
+        }
+    }
+}
+
+function checkAction(NO,ID){
+	var element = document.getElementById("cek["+NO+"]");
+	//var data = document.getElementById("data");
+	var check = element.checked;
+	if (check){
+	 	//alert("Set Edit :"+NO);
+		setEdit(NO,ID);
+		//data.style.display="";
+		
+	}else{
+	    	//alert("Set Cancel :"+NO);
+		setCancel(NO,ID);
+		//if(!checkBlank(element))
+			//data.style.display="none";
+	}
+}
+
+function setEdit(NO,ID){
+    document.getElementById("ceklist").value = 1;
+    this.index++;
+}
+function setCancel(NO,ID){
+    this.index--;
+    if(this.index==0){
+        document.getElementById("ceklist").value = 0;
+    }
+}
+
+function saveActionGroup(msg){
+    var cek_ceklist = document.getElementById("ceklist").value;
+    if(cek_ceklist<1) {
+        alert ('Rekam Medis Belum Dipilih');
+        return false;
+    }
+    if (confirm(msg))
+	{	
+        document.forms['frmlist'].cmd.value='update_file_status_group';
+        document.frmlist.submit();
+	}
+	else
+	{return false;}
+}
+// E : icep 230712
+
+const confirmStyle = {
+    boxWidth: '50%',
+    useBootstrap: false,
+    title: 'Informasi',
+    type: 'blue',
+    icon: 'fa fa-exclamation',
+};
+
+$(document).ready(function () {
+    $(document).keyup(function(event) {
+        if(window.event.keyCode == 115)
+        {
+            $('#text_barcode').val('');
+            $('#text_barcode').focus();
+            event.preventDefault();  // this stops the default behavior
+        }
+    });
+
+    $('#text_barcode').focus(function () {
+        $(this).val('');
+    });
+    $('#text_barcode').keyup(setupTextBarcode);
+});
+
+
+function setupTextBarcode() {
+    let self = $(this);
+    let norm = self.val();
+
+    if (norm.length === 15) {
+        console.log(norm);
+        self.blur();
+        updateJourney(norm);
+    }
+}
+
+function updateJourney(norm) {
+    $.confirm({
+        ...confirmStyle,
+        title: '{{Harap Tunggu}}',
+        content: function(){
+            var self = this;
+            return $.ajax({
+                url: 'index.php?mod=expedisi_noheader&cmd=update_journey',
+                data: { norm, from: 'Rekam Medis' },
+                type: 'get'
+            }).done(function (res) {
+                let data = JSON.parse(res);
+                console.log(data);
+            });
+        },
+    });
+}
+</script>
+ <style>
+.jconfirm-content {
+    padding: 10px;
+}
+
+.function-container {
+    display: grid;
+    grid-template-columns: auto auto auto;
+}
+
+.function-container img {
+    padding: 4px;
+    margin-right: 0px;
+    cursor: pointer;
+}
+
+#btnx {
+  float: right;
+  background-color: #d54848;
+  border: none;
+  color: white;
+  padding: 8px 7px;
+  font-size: 11px;
+  font-weight: bold;
+  cursor: pointer;
+  margin-right: -10px;
+  margin-top: -5px;
+  border-top-left-radius: 10px;
+  border-bottom-left-radius: 10px;
+}
+
+/* Darker background on mouse-over */
+#btnx:hover {
+  background-color: #8e3535;
+  color: white;
+}
+</style>
+<body>
+
+<div class="general-container">
+    
+    <form name="frm" id="frm" method="get" class="forms">
+        <input type="hidden" name="mod" value="expedisi" />
+        <input type="hidden" name="cmd" value="view_patient_list" />
+        <header>
+            <a class="search-toggle" id="btnx"><i class="fas fa-question-circle"></i> Keteterangan Fitur</a>
+            <!-- <div class="search-toggle"><a class="fas fa-question-circle"></a></div> -->
+            {EKSPEDISI_REKAM_MEDIS(STATUS_DI_LUAR)}
+        </header>
+        <div class="padding-10 form-bg">
+            
+            <fieldset class="egt">
+                <div>
+                    <label>No. RM</label>
+                    <input name="pid" type="text" id="pid" value="{VPID}" />
+                </div>
+            </fieldset>
+            <fieldset class="egt">
+                <div>
+                    <label>{Tipe Rawat}</label>
+                    {cbTipeRawat}
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{Status Rekam Medis}</label>
+		    <!-- {cbStatusRM}-->
+		    <select name="file_status">
+                        <option value="2" {CHK_STATUS2}></option>
+                        <option value="0" {CHK_STATUS0}>Dikirim Ke Poli Bersangkutan</option>
+                        <option value="1" {CHK_STATUS1}>Diterima dari Poli Bersangkutan</option>
+                    </select>
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{Nama} Pasien</label>
+                    <input name="nama" type="text" id="nama" value="{VNAMA}"  />
+                </div>
+            </fieldset>
+            <fieldset class="thd">
+                <div>
+                    <label>Dokter</label>
+                    {CMBDOK} 
+                </div>
+            </fieldset>
+            <div class="clear-fix"></div>
+            <style>#ruang select {float:left;width:50%;}</style>
+            <fieldset class="fth">
+                <div id="ruang">
+                    <label class="float-fix"><font id="span_label_ruang">Kelas / Ruang</font></label>
+                    <i id="span_ruang">{CMBKELAS}{CMBRUANG}</i>
+                </div>
+            </fieldset>
+
+            <fieldset class="fth">
+                <div>
+                    <label class="float-fix">{Periode}</label>
+                    <input class="float" style="width: 30%;" type="text" name="tgl1" id="tgl1" size="20" maxlength="10" readonly="readonly" value="{tgl1}" />
+                    <span class="float fas fa-calendar append" onClick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+                    <span class="float" style="width: 10%; text-align: center;">-</span>
+                    <input class="float" style="width: 30%;" type="text" name="tgl2" id="tgl2" size="20" maxlength="10" readonly="readonly" value="{tgl2}" /> 
+                    <span class="float fas fa-calendar append" onClick="return showCalendar('tgl2', 'dd-mm-y')"></span>
+                    <small style="display: block; clear: both;">
+                        <input type="checkbox" name="isall" id="isall" value="isall" alt="Jika di ceklis berarti menampilkan data per-periode / per-tanggal" {VALL}/>
+          &lt;= Show All <i style="font-size: 0.9em;">(tampilkan per-periode)</i>
+                    </small>
+                </div>
+            </fieldset>
+
+            <fieldset class="fth">
+                <div>
+                    <label>&nbsp;</label>
+                    <select name="is_malam" id="is_malam" >
+                        <option value="all" {all}></option>
+                        <option value="f" {p}>Pagi (07.00 sd 14.00)</option>
+                        <option value="t" {s}>Sore (14.00 sd 24.00)</option>
+                    </select>                    
+                </div>
+            </fieldset>
+
+            <fieldset class="fth">
+                <div>
+                    <label>&nbsp;</label>
+                    <i id="span_poli">{CMBPOLI}</i>
+                </div>
+            </fieldset>
+
+        </div>
+
+        <footer>
+            <fieldset class="sxt">
+                <div>
+                    <label style="text-align: left;">Barcode [F4]</label>
+                    <input type="text" name="text_barcode" id="text_barcode">
+                </div>
+            </fieldset>
+
+            <input class="btn btn-default" name="bExcel" type="button" id="bExcel" value="simpan ke Excel" onClick="window.location.replace('?mod=expedisi_exc&cmd=view_patient_list&ruang_id='+frm.ruang_id.value+'&kelas_id='+frm.kelas_id.value+'&doc_id='+frm.doc_id.value+'&pid='+frm.pid.value+'&nama='+frm.nama.value+'&is_inpatient='+frm.is_inpatient.value+'&did='+frm.did.value+'&file_status='+frm.file_status.value+'&exc=t&tgl1='+frm.tgl1.value+'&tgl2='+frm.tgl2.value+'&isall_cek='+frm.isall.checked+'&{SID}');" />
+
+            <input class="btn btn-default" name="bPrint" type="button" id="bPrint" value="cetak" onClick="NewWindow('cetak.php?mod=expedisi_exc&cmd=view_patient_list&ruang_id='+frm.ruang_id.value+'&kelas_id='+frm.kelas_id.value+'&doc_id='+frm.doc_id.value+'&pid='+frm.pid.value+'&nama='+frm.nama.value+'&is_inpatient='+frm.is_inpatient.value+'&did='+frm.did.value+'&file_status='+frm.file_status.value+'&prn=t&tgl1='+frm.tgl1.value+'&tgl2='+frm.tgl2.value+'&isall_cek='+frm.isall.checked+'&{SID}');" />
+            <input class="btn btn-primary" type="submit" name="Submit" value="{Cari}"/>
+        </footer>
+
+    </form>
+
+    <div id="legend">
+        <div class="legend-container">
+            <table width="100%" class="typ2">
+                <tr>
+                    <td colspan="5" class="bg-color-blue"><strong>Legenda</strong></td>
+                </tr>
+                <tr>
+                    <td width="20%"><img src="images/icon/data_medis.gif"/> {Cetak_R2K} </td>
+                    <td width="20%"><img src="images/icon/i07_1.gif"/> {Di_Kirim_Ke_Poli_Bersangkutan} </td>
+                    <td width="20%"><img src="images/icon/i07_3.gif"/> {Tutup_Kunjungan}</td>
+                    <td width="20%"><img src="images/icon/discharge.gif"/> {Label_Identitas}</td>
+                    <td width="20%"><img src="images/icns/edit.gif"/> {Daftar_ICD}</td>
+                </tr>
+                <tr>
+                    <td colspan="5" class="bg-color-blue"><strong>Legend Tipe Pasien</strong></td>
+                </tr>
+                <tr>
+                    <td><span class="block-legend" style="background: #FFAA00;"></span> {Pasien_Baru}</td>
+                    <td><span class="block-legend" style="background: #A4A4A4;"></span> {Pasien_Lama}</td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                </tr>
+                <tr>
+                    <td colspan="5" class="bg-color-blue"><strong>Legenda Status Pasien</strong></td>
+                </tr>
+                <tr>
+                    <td><span class="block-legend" style="background: #FFFFFF;"></span> {Pasien_Batal_Registrasi}</td>
+                    <td><span class="block-legend" style="background: #CCFFCC;"></span> {Dikirim_Ke_Poli_Bersangkutan}</td>
+                    <td><span class="block-legend" style="background: #99CCFF;"></span> {Sudah_Diterima_oleh_Poli_Bersangkutan}</td>
+                    <td><span class="block-legend" style="background: #FFCCCC;"></span> {Belum_terima_dari_Poli_Bersangkutan}</td>
+                    <td><span class="block-legend" style="background: #FF0000;"></span> {File_Tidak_Ada_di_Rekam_Medis}</td>
+                </tr>
+                <tr>
+                    <td colspan="5" class="bg-color-blue"><strong>Legenda Lama Peminjaman</strong></td>
+                </tr>
+                <tr>
+                    <td><span class="block-legend" style="background: #fff000;"></span> {lebih_dari_24_jam}</td>
+                    <td><span class="block-legend" style="background: #fc8686;"></span> {lebih_dari_48_jam}</td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                </tr>
+            </table>
+        </div>
+    </div>
+
+    <form name="frmlist" id="frmlist" method="get" action="" style="padding: 0; margin: 0; background: none;">
+        <input type="hidden" name="mod" id="mod" value="expedisi"/>
+        <input type="hidden" name="cmd" id="cmd" value=""/>
+        <input type="hidden" name="is_kirim" id="is_kirim" value="{VKIRIM}"/>
+        <div class="header">Data Registrasi Pasien</div>
+
+        <table width="100%" id="table" class="typ1 strp" >
+        <thead>
+        <tr> 
+        <th width="3%">NO</th>
+        <th width="7%">No. RM</th>
+        <th width="15%">{Nama_Pasien}</th>
+        <th width="10%">{Tgl.Masuk}</th>
+        <th width="10%">{Poli}</th>
+        <th width="5%">{Ruang}</th>
+        <th width="5%">{Kelas}</th>
+        <th width="17%">{Dokter}</th>
+        <th width="10%">{DIPINJAM}</th>
+        <th width="10%">{JAM_KELUAR}</th>
+        <th width="10%">{JAM_DISCHARGE}</th>
+        <th width="10%">{JAM_KEMBALI}</th>
+        <th width="10%">{LAMA_STATUS}</th>
+        <th width="10%">
+            {Fungsi}
+            <!-- &nbsp;&nbsp;&nbsp;{ST} -->
+            <span style="width: 700px;"></span>
+        </th>
+        <th width="15%">
+            GROUP&nbsp;
+            <span style="width: 300px;">
+                <!-- {STG} -->
+                <input type="checkbox" name="" id="cek_all" onClick="javascript:checkAllAction(this)" style="display: {CEKDISP};" />
+                <input type="hidden" name="ceklist" id="ceklist" value="" />
+            </span>
+        </th>
+
+        </tr>
+        </thead>
+        <tbody>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <tr> 
+        <td align="center" bgcolor="{VBGCOLOR}">{VNO}</td>
+        <td align="center" bgcolor="{VBGCOLOR}"><strong>{VNORM}</strong>&nbsp;</td>
+
+        <td align="left" bgcolor="{VBG}"><a href="{HREF}" onClick=""><!-- {VSEX}  -->{VNAMA} </a>&nbsp;</td>
+
+        <td align="center" bgcolor="{VBGCOLOR}" nowrap> {VTGLM}&nbsp;</td>
+        <td align="center" bgcolor="{VBGCOLOR}">{VPOLI}&nbsp;</td>
+        <td align="center" bgcolor="{VBGCOLOR}">{VRUANG}&nbsp;</td>
+        <td align="center" bgcolor="{VBGCOLOR}">{VKELAS}&nbsp;</td>
+        <td align="center" bgcolor="{VBGCOLOR}">{VDOK}&nbsp;</td>
+        <td align="center" bgcolor="{VBGCOLOR}">{VDIPINJAM}</td>
+
+        <td align="center" bgcolor="{VBG_KELUAR}">{VJAM_KELUAR}</td>
+        <td align="center" bgcolor="{VBG_KELUAR}">{VJAM_DISCHARGE}</td>
+        <td align="center" bgcolor="{VBG_KELUAR}">{VJAM_KEMBALI}</td>
+        <td align="center" bgcolor="{VBG_KELUAR}">{VLAMA_STATUS}</td>
+
+        <td align="center" bgcolor="{VBGCOLOR}">
+            <div class="function-container">
+                <img src="images/icon/data_medis.gif" border="0" width="16" onClick="popFullScreen2(this.href='?mod=patient_icd&pid={VPID}&regpid={VREGPID}&did={VDID}&{SID}');return false;" title="{{ICD Pasien}}" />
+                <img src="images/icon/print.gif" border="0" width="16" onClick="popFullScreen2('?mod=patient_r2k&pid={VPID}&regpid={VREGPID}&{SID}');return false;" title="{{Cetak R2K}}">
+                <img src="images/icon/discharge.gif" border="0" width="16" onClick="band('{VREGPID}');" title="{{Label Identitas}}">
+            </div>
+            &nbsp;
+            <input type="hidden" name="did[{VNO}]" id="did[{VNO}]" value="{VDID}">
+            <input type="hidden" name="regpid[{VNO}]" id="regpid[{VNO}]" value="{VREGPID}">
+            <input type="hidden" name="pid[{VNO}]" id="pid[{VNO}]" value="{VPID}">
+            <input type="hidden" name="fs[{VNO}]" id="fs[{VNO}]" value="{VFS}">
+            <input type="hidden" name="fsr[{VNO}]" id="fsr[{VNO}]" value="{VFSR}">
+            <input type="hidden" name="is_inp[{VNO}]" id="is_inp[{VNO}]" value="{VISNP}">
+        </td>
+        <td align="center" bgcolor="{VBGCOLOR}">
+            <input type="checkbox" name="cek[{NO}]" id="cek[{NO}]" onClick="javascript:checkAction({NO},{ID})" style="display: {DSP};" />
+            <input type="hidden" name="no_urut[{NO}]" id="no_urut[{NO}]" value="{VREGPID}" />
+            <input type="hidden" name="gdid[{NO}]" id="gdid[{NO}]" value="{VDID}" />
+            <input type="hidden" name="gregpid[{NO}]" id="gregpid[{NO}]" value="{VREGPID}" />
+            <input type="hidden" name="gpid[{NO}]" id="gpid[{NO}]" value="{VPID}" />
+            <input type="hidden" name="gfs[{NO}]" id="gfs[{NO}]" value="{VFS}" />
+            <input type="hidden" name="gfsr[{NO}]" id="gfsr[{NO}]" value="{VFSR}" />
+            <input type="hidden" name="gis_inp[{NO}]" id="gis_inp[{NO}]" value="{VISNP}" />
+        </td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+        <tfoot>
+            <tr><td colspan="15" class="paging">{PREVNEXT}</td></tr>
+        </tfoot>
+        </table>
+
+</form>
+
+
+
+</div>
+<!-- end expedisi2new.html -->

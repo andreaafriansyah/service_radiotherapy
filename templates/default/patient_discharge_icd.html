@@ -1,0 +1,34 @@
+<!-- start patient_discharge_icd -->
+<h1>{DISCHARGE PATIENT}</h1>
+<div class="alert">{ALERTMSG}</div>
+<form action="?mod=patient_icd_discharge_act&regpid={REGPID}" method="post" enctype="multipart/form-data" name="frmq" id="frmq">
+	<table width="100%">
+		<tr> 
+			<td width="40%" class="label">{REASON}</td>
+			<td>
+				<select name="reg_status" id="reg_status" onchange="frmq.action=''; frmq.submit();">
+					<option value="normal" {sel_normal}>{PULANG}</option>
+					<option value="refusal" {sel_refusal}>{TOLAK_RAWAT}</option>
+					<option value="rujuk" {sel_rujuk}>{DIRUJUK}</option>
+					<option value="dead" {sel_dead}>{MENINGGAL}</option>
+				</select>
+			</td>
+		</tr>
+    <tr>
+      <td class="label">{KETERANGAN}</td>
+      <td><textarea name="discharge_notes" rows="3" cols="40">{VKETERANGAN}</textarea></td>
+    </tr>
+    <!-- BEGIN DYNAMIC BLOCK: dead_time -->
+    <tr>
+      <td class="label">{TGL_KELUAR}</td>
+      <td><input type='text' class='textbox' name="date_time" value="{VDISCHARGE_DATE}" size='11' maxlength='10' readonly />
+			<img src="images/date_picker.gif" width="16" align="top" onclick="return showCalendar('date_time', 'dd-mm-y')" /> / 
+      <select name="hour" id="hour">{HOURS}</select>:<select name="minute" id="minute">{MINUTE}</select>
+</td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: dead_time -->
+	</table>
+			  <input type="submit"  name="dologin" value=" OK ">&nbsp;
+				<input type="button"  name="doclose" value="CANCEL" onClick="window.close();return false;">
+</form>
+<!-- end patient_discharge_icd -->

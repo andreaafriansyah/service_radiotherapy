@@ -1,0 +1,52 @@
+<!-- START: detail_order_penunjang.html -->
+
+<style type="text/css">
+	table tr th { vertical-align: middle; }
+	h2 span { text-transform: uppercase; font-weight: bold; }	
+</style>
+
+<!-- BEGIN DYNAMIC BLOCK: XLSHIDE -->
+<div id="functions">
+    <ul>
+        <li><a href="#" onClick="window.print();">{{Print}}</a></li>
+        <li><a href="#" onClick="window.close();">{{Close}}</a></li>
+    </ul>
+</div>
+<!-- END DYNAMIC BLOCK: XLSHIDE -->
+
+<div id="previews">
+    <h2 class="bdr">{{Detail Order Penunjang}} {VPENUNJANG}</h2>
+
+    <div id="hhr" class="hlf">
+    	<ul>
+        	<li><span>{{No. RM}}</span>: {VNO_RM}</li>
+        	<li><span>{{No. Reg}}</span>: {VNO_REG}</li>
+        	<li><span>{{No. Order}}</span>: {VNO_ORDER}</li>
+        </ul>
+    </div>
+
+    <div id="hhr" class="hrt">
+    	<ul>
+        	<li><span>{{Nama Pasien}}</span>: {VNAMA_PASIEN}</li>
+        	<li><span>{{Tanggal Registrasi}}</span>: {VTGL_REG}</li>
+        	<li><span>{{Tanggal Order}}</span>: {VTGL_ORDER}</li>
+        </ul>
+    </div>
+
+    <table width="100%" class="bdr1 pad">
+		<thead>
+			<th>No</th>
+			<th>{{Parameter}}</th>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr>
+				<td align="center">{VNO}</td>
+				<td>{VPARAM}</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+	</table>
+</div>
+
+<!-- END: detail_order_penunjang.html -->

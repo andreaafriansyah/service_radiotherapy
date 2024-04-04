@@ -1,0 +1,137 @@
+<!-- start doctor_fee_a_xls.html -->
+<table width="100%"   cellspacing="0" >
+	<tr>
+    	  <td width="16%">Doctor's Fee Report </td>
+		  <td width="84%">&nbsp;</td>
+    </tr>
+	<tr>
+    	  <td>Doctor's name </td>
+		  <td>{DOC_NAME}</td>
+    </tr>
+	<tr>
+    	  <td>For period </td>
+		  <td>{PERIOD}</td>
+    </tr>
+</table>	  
+<table width="100%"   cellspacing="0" >
+    	<thead align="center"> 
+    	<tr>
+    	  <th colspan="14" align="center" valign="middle">&nbsp;</th>
+  	  </tr>
+    	<tr>
+    	  <th colspan="14" align="left" valign="middle">PAID FROM PREVIOUS MONTH </th>
+  	  </tr>
+    	<tr>
+    	  <td colspan="14" align="left" valign="middle">Outstanding fee at prior month that paid at this month </td>
+    	  </tr>
+    	<tr>
+    	  <th align="center" valign="middle">No.</th>
+    	  <th align="center" valign="middle">MRN</th>
+	      	<th align="center" valign="middle">Nama Pasien</th>
+	      	<th align="center" valign="middle">Adm. No. </th>
+	      	<th align="center" valign="middle">No.Bill</th>
+	      	<th align="center" valign="middle">Bill Date </th>
+	      	<th align="center" valign="middle">Item Date </th>
+	      	<th align="center" valign="middle">Item Code </th>
+	      	<th align="center" valign="middle">Guarantor</th>
+	      	<th align="center" valign="middle">Qty</th>
+	      	<th align="center" valign="middle">Amount</th>
+	      	<th align="center" valign="middle">Discount</th>
+	      	<th align="center" valign="middle">Net Amount Before Tax </th>
+	      	<th align="center" valign="middle">Tax</th>
+	      	<th align="center" valign="middle">Net Amount After Tax </th>
+	      	<!-- th rowspan="2" align="center" valign="middle"> {Tanggal_Masuk}</th>
+	      	<th rowspan="2" align="center" valign="middle"> {Tanggal_Keluar}</th !-->
+      	  </tr>
+    	</thead>	
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr>
+      <td>&nbsp;{VNO}</td>
+      <td align="center">&nbsp;{VRM}</td>
+      <td align="left">&nbsp;{VNAME}</td>
+      <td align="center">&nbsp;{VNO_VISIT}</td>
+      <td align="center">&nbsp;{VBILL_NO}</td>
+      <td align="center">&nbsp;{VBILL_DATE}</td>
+      <td align="center">{VITEM_DATE}</td>
+      <td align="center">&nbsp;{VITEM_CODE}</td>
+      <td align="center">&nbsp;{VGUARANTOR}</td>
+      <td align="right">{VQTY}</td>
+      <td align="right">{VCOST_DR_ORIG}</td>
+      <td align="right">{VDISC}</td>
+      <td align="right">{VCOST_DR}</td>
+      <td align="right">{VTAX}</td>
+      <td align="right">{VCOST_DR2}</td>
+      <!-- td align="center">{VTGLM}</td>
+      <td align="center">{VTGLK}</td !-->
+    </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+    <tr>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="left">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="right">{VT_QTY}</td>
+      <td align="right">{VT_COST_DR_ORIG}</td>
+      <td align="right">{VT_DISC}</td>
+      <td align="right">{VT_COST_DR}</td>
+      <td align="right">{VT_TAX}</td>
+      <td align="right">{VT_COST_DR2}</td>
+    </tr>
+    <tr>
+      <td align="left">&nbsp;</td>
+      <td align="left">&nbsp;</td>
+      <td align="left">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+    </tr>
+    <tr>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+    </tr>
+    <tr>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+    </tr>
+</table>
+<script language="javascript">
+//window.close();
+</script>
+<!-- end doctor_fee_a_xls.html -->

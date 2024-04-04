@@ -1,0 +1,97 @@
+<script src="images/adm.js"></script>
+<script type="text/javascript">
+function printPage() 
+{   
+  document.getElementById('divButtons').style.display='none'; 
+  window.print();
+    document.getElementById('divButtons').style.display='';
+  return false;
+} 
+
+function hideMe(id) {
+    document.getElementById(id).style.display = 'none';  
+}
+
+</script>
+<style type="text/css">
+table {
+    border-collapse:inherit;
+    border-spacing: 0;
+    border-right: 1px solid black;
+    border-bottom: 1px solid black;
+}
+</style>
+
+<!-- B: Page Print -->
+<div class="print_function" id="divButtons">
+  <input type="button" id="print" name="print" value="Print" onclick="printPage();" />
+ <!-- <input type="button" id="show" value="Reload" onclick="window.location.reload();" />-->
+  <input type="button" value="Close" onclick="window.close();" />  
+  <div style="float: right; font-family: arial verdana; font-size: 9pt; display:none"></div>
+</div>   
+<div class="print">
+    <table width="100%" border="1" style="border-bottom: 1px solid black;">
+        <tr>
+            <td rowspan="4" align="center" width="15%"><img src="images/logo.png" width="50px;"><br><br><p style="font-size: 14px;"><b>RS ROEMANI MUHAMMADIYAH SEMARANG</b></p></td>
+            <td colspan="2" rowspan="3" align="center"><p style="font-size: 14px;"><b>CATATAN OPERASI LOKAL</b></p></td>
+            <td colspan="2" width="40%">Nama : {VNAMA}</td>
+        </tr>
+        <tr>
+            <td colspan="2">NO RM : {VNORM}</td>
+        </tr>
+        <tr>
+            <td colspan="2">Tgl Lahir : {VTGLLHR}</td>
+        </tr>
+        <tr>
+            <td colspan="4" align="center">Tempelkan barcot / stiker identaitas pasien bila tersedia</td>
+        </tr>
+    </table>
+    <table width="100%" border="1">
+        <tr>
+            <td colspan="3" class="label">Komplikasi akut dan penanganan yang dilakukan</td>
+        </tr>
+        <tr>
+            <td colspan="3">{vkomplikasi}</td>
+        </tr>
+        <tr>
+            <td colspan="3" class="label">Deskripsi tindakan dan temuan penting</td>
+        </tr>
+        <tr>
+            <td colspan="3">{vdeskripsi_tindakan}</td>
+        </tr>
+        <tr>
+            <td class="group tits" colspan="2">Perintah Post Operasi</td>
+        </tr>
+        <tr>
+            <td class="label">Pemeriksaan PA</td>
+            <td>{vpa}</td>
+            <td class="label">Terapi</td>
+        </tr>
+        <tr>
+            <td colspan="2" class="label">Pengawasan</td>
+            <td rowspan="4">{vterapi}</td>
+        </tr>
+        <tr>
+            <td colspan="2">{vpengawasan}</td>
+        </tr>
+        <tr>
+            <td colspan="2" class="label">Kontrol</td>
+        </tr>
+        <tr>
+            <td colspan="2">{vkontrol}</td>
+        </tr>
+        <tr align="center">
+            <td colspan="4" align="center">
+                Semarang, {TGL}<br>
+                Dokter Operator<br><br><br><br>
+                {CBDOK}<br>
+                Tanda tangan dan nama terang
+            </td>
+        </tr>
+    </table>
+</div>
+
+  
+
+
+

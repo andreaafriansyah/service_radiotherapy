@@ -1,0 +1,74 @@
+<!-- START: pharmacy_depot_lis_prn.html -->
+
+<style media="print">
+    @page {
+        margin: .3in;
+        padding: 0;
+    }
+
+    .print_function { display: none; }
+</style>
+
+<div class="print_function">
+    <input type="button" value="Print" onClick="window.print();">
+    <input type="button" value="Close" onClick="window.close();">
+</div>
+
+<h1>{TITLE}</h1>
+
+<div class="print">
+    <table width="100%">
+        <thead align="center">
+            <tr>
+                <th>Kode Amprah</th>
+                <th width="10%">{Tanggal}</th>
+                <th width="20%">{Nama_Ruangan}</th>
+                <th width="10%">{{Petugas Pemesan}}</th>
+                <th width="10%">{{Petugas Pengirim}}</th>
+                <th>{ITEM}</th>
+                <th width="8%">QTY PESAN</th>
+                <th width="8%">QTY KIRIM</th>
+                <th width="5%">Status</th>
+            </tr>
+        </thead>
+        <tbody>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr> 
+                <td align="center">{VKODE_SPBGK}</td>
+                <td align="center">{VTGL}</td>
+                <td>{VRUANG}</td>
+                <td>{VPETUGAS}</td>
+                <td>{VPETUGAS_SEND}</td>
+                <td nowrap='nowrap'>&nbsp;{VSPB}</td>
+                <td align="right">{VQTY_PESAN}</td>
+                <td align="right">{VQTY_KIRIM}</td>
+                <td style="{color_status}">{VSTATUS}</td>
+            </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+    </table>
+</div>
+
+<br /> 
+<div class="print">
+    <table width="100%">
+        <tbody>
+            <tr>
+                <td colspan="9">Keterangan : </td>
+            </tr>
+            <tr>
+                <td style="width: 10%; background-color: #ccffcc; height: 10px;"></td>
+                <td style="width: 2%;"></td>
+                <td style="width: 20%;">sudah dilakukan pengiriman</td>
+                <td style="width: 10%; background-color: #FFFB40; height: 10px;"></td>
+                <td style="width: 2%;"></td>
+                <td style="width: 20%;">masih ada item outstanding</td>
+                <td style="width: 10%; background-color: #ffcce7; height: 10px;"></td>
+                <td style="width: 2%;"></td>
+                <td style="width: 20%;">belum dilakukan pengiriman</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<!-- END: pharmacy_depot_lis_prn.html -->

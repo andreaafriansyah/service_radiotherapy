@@ -1,0 +1,168 @@
+<!--start dok_keperawatan_pra1-->
+<script type="text/javascript">
+
+function cek_enable(me, obj)
+{
+
+	if (me.checked)
+	{
+		eval('frm.' + obj + '.disabled=false' );	
+	}
+	else
+	{
+		eval('frm.' + obj + '.disabled=true' );	
+	}
+}
+
+
+function rad_enable(me, obj)
+{
+		if (me.value == '1')
+		{
+			eval('frm.' + obj + '.disabled=false' );	
+		}
+		else
+		{
+			eval('frm.' + obj + '.disabled=true' );	
+		}
+}
+
+
+</script>
+<form name="frm" method="post" action="?mod=dok_keperawatan&cmd=act_save&regpid={REGPID}&cmd_to={v_cmd_to}&{SID}">
+	<div class="tableInfo" style="margin:0;">{Dokumen Keperawatan PRA OPERASI (diisi oleh Perawat Ruangan)}</div>
+	<table width="100%"    >
+     <td rowspan="5" align="right" class="label">1.</td>
+     <td width="20%" class="label"> {Tanda-tanda Vital Jam}</td>
+    <td><input name="a_vital_jam"  type="text" value="{V_A_VITAL_JAM}"  {text_mode} />    </tr>
+    <tr> 
+     <td class="label"> {Nadi}</td>
+     <td><input name="a_nadi"  type="text" value="{V_A_NADI}" {text_mode} />    
+      x/Mnt     </tr>
+    <tr> 
+     <td class="label"> {Tek. Darah}</td>
+     <td><input name="a_tek_darah"  type="text" value="{V_A_TEK_DARAH}" {text_mode}> 
+    mmHg    </tr>
+    <tr> 
+     <td class="label"> {Suhu} </td>
+     <td><input name="a_suhu"  type="text" value="{V_A_SUHU}" {text_mode}> 
+    oC    </tr>
+    <tr> 
+     <td class="label"> {RR}</td>
+     <td><input name="a_rr"  type="text" value="{V_A_RR}" {text_mode}> 
+    x/Mnt    </tr>
+		
+    <tr> 
+			<td align="right" class="label">2.</td>
+			<td class="label"> {Riwayat Penyakit}</td>
+			<td>	<table> 
+						<tr>
+							<td><input name="a_riwayat_penyakit1" type="checkbox" value="1" {che_a_riwayat_penyakit1} {check_mode}> {Jantung}  </td>
+							<td><input name="a_riwayat_penyakit2" type="checkbox" value="1" {che_a_riwayat_penyakit2} {check_mode}> {DM} </td>
+						</tr>
+						<tr>
+							<td><input name="a_riwayat_penyakit3" type="checkbox" value="1" {che_a_riwayat_penyakit3} {check_mode}> {Hipertensi}<br /> </td>
+							<td><input name="a_riwayat_penyakit4" type="checkbox" value="1" {che_a_riwayat_penyakit4} {check_mode} onclick="cek_enable(this, 'a_riwayat_penyakit_lain')" > {Lainnya} 
+									<input name="a_riwayat_penyakit_lain" type="textbox"   style="width:150px"  value="{v_a_riwayat_penyakit_lain}" {dis_a_riwayat_penyakit}{text_mode}> </td>
+						</tr>
+					</table>		  </td>
+		</tr>
+		<tr>
+			 <td align="right" class="label">3.</td>
+			 <td class="label"> {Pengobatan Sekarang}</td>
+			 <td>	<table> 
+							<tr>
+									<td width="45%" nowrap="nowrap">
+										<!--input name="a_pengobatan1" type="checkbox" value="{V_A_PENGOBATAN1}" onchange="">  -->
+										<input name="a_pengobatan1" type="textbox"  style="width:300px" value="{V_A_PENGOBATAN1}" {text_mode}></td>
+									<td width="2%">&nbsp;  </td>
+									<td> Dosis <input name="a_pengobatan1_dosis" type="textbox"  value="{V_A_PENGOBATAN1_DOSIS}" {text_mode}></td>
+							</tr>
+							<tr>
+									<td> 
+										<!--input name="a_pengobatan2" type="checkbox" value="{V_A_RR}">-->
+										<input name="a_pengobatan2" type="textbox"  value="{V_A_PENGOBATAN2}" {text_mode}  style="width:300px"></td>
+									<td>&nbsp;  </td>
+									<td> Dosis <input name="a_pengobatan2_dosis" type="textbox"  value="{V_A_PENGOBATAN2_DOSIS}" {text_mode}></td>
+							</tr>
+							<tr>
+									<td>
+										<!--input name="a_pengobatan3" type="checkbox" value="{V_A_RR}"> -->
+										<input name="a_pengobatan3" type="textbox"  style="width:300px" value="{V_A_PENGOBATAN3}" {text_mode}></td>
+									<td>&nbsp;  </td>
+									<td> Dosis <input name="a_pengobatan3_dosis" type="textbox"  value="{V_A_PENGOBATAN2_DOSIS}" {text_mode}></td>
+							</tr>
+						</table>				</td>
+		</tr>
+			
+ 		<tr>
+			 <td align="right" class="label">4.</td>
+			 <td class="label"> {Riwayat Operasi}</td>
+			 <td>	<table> 
+							<tr>
+									<td width="2%"><input name="a_riwayat_operasi" type="radio" value="1" {rad_a_riwayat_operasi1}
+													onclick="rad_enable(this, 'a_riwayat_operasi_tindakan');
+																	 rad_enable(this, 'a_riwayat_operasi_rs');
+																	 rad_enable(this, 'a_riwayat_operasi_tahun');" {radio_mode}> 
+									&nbsp;{Ya}</td>
+									<td width="2%">&nbsp;  </td>
+									<td><input name="a_riwayat_operasi" type="radio" value="0" {rad_a_riwayat_operasi0}
+													onclick="rad_enable(this, 'a_riwayat_operasi_tindakan');
+																	 rad_enable(this, 'a_riwayat_operasi_rs');
+																	 rad_enable(this, 'a_riwayat_operasi_tahun');" {radio_mode}> 
+									&nbsp;{Tidak}</td>
+							</tr>
+							<tr>
+									<td>{Tindakan} </td>
+									<td>&nbsp;  </td>
+									<td> <input name="a_riwayat_operasi_tindakan" type="textbox"  value="{V_A_RIWAYAT_OPERASI_TINDAKAN}" {dis_a_riwayat_operasi} {text_mode}></td>
+							</tr>
+							<tr>
+									<td>{RS} </td>
+									<td>&nbsp;  </td>
+									<td> <input name="a_riwayat_operasi_rs" type="textbox"  value="{V_A_RIWAYAT_OPERASI_RS}" {dis_a_riwayat_operasi} {text_mode}></td>
+							</tr>
+							<tr>
+									<td>{Tahun} </td>
+									<td>&nbsp;  </td>
+								<td><input name="a_riwayat_operasi_tahun" type="textbox"  value="{V_A_RIWAYAT_OPERASI_TAHUN}"  {dis_a_riwayat_operasi} {text_mode} /></td>
+							</tr>
+						</table>				</td>
+		</tr>
+    <tr> 
+     <td align="right" class="label">5.</td>
+     <td class="label"> {Pemeriksaaan Lab}</td>
+    <td><textarea name="a_pemeriksaan_lab" cols="40" rows="3"   {text_mode}>{V_A_PEMERIKSAAN_LAB} </textarea>    </tr>
+		
+		<tr>
+			 <td align="right" class="label">6.</td>
+			 <td class="label"> {Hasil Radiologi}</td>
+			 <td>	<table> 
+							<tr>
+									<td width="45%"><input name="a_hasil_radiologi" type="radio" value="1" {rad_a_hasil_radiologi1} onclick="rad_enable(this, 'a_hasil_radiologi_ket');" {radio_mode}>  
+										{Ya, dengan jumlah} <input name="a_hasil_radiologi_ket" type="textbox"  style="width:100px" value="{V_A_HASIL_RADIOLOGI_KET}" {dis_a_hasil_radiologi_ket}{text_mode}> {lembar}									</td>
+							</tr>
+							<tr>
+									<td><input name="a_hasil_radiologi" type="radio" value="0" {rad_a_hasil_radiologi0} onclick="rad_enable(this, 'a_hasil_radiologi_ket');" {radio_mode}> 
+									{Tidak}</td> 
+							</tr>
+						</table>				</td>
+		</tr>
+		<tr>
+			 <td align="right" class="label">7.</td>
+			 <td class="label"> {Persiapan ICU}</td>
+			 <td>	<table> 
+							<tr>
+									<td width="45%"><input name="a_persiapan_hcu" type="radio" value="1" {rad_a_persiapan_hcu1} {radio_mode}> 
+									{Ya}</td>
+							</tr>
+							<tr>
+									<td><input name="a_persiapan_hcu" type="radio" value="0" {rad_a_persiapan_hcu0} {radio_mode}> 
+									{Tidak}</td> 
+							</tr>
+						</table>			 </td>
+		</tr>
+  </table>
+ 	{v_button}
+</form>
+<!--end dok_keperawatan_pra1-->

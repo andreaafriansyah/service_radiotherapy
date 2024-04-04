@@ -1,0 +1,51 @@
+<!-- start doctor_payment_list_all -->
+<script language="javascript">
+function view_detail_payment(pid)
+{
+  selectCombo(document.frm.doctor_id,pid);
+  document.frm.submit();
+  return false;
+}
+</script>
+
+<table width="100%"   >
+  <tr> 
+    <td align="center"><u>{DATA_BIAYA_PEMERIKSAAN_DOKTER}</u>
+      {TGL1} - {TGL2}<br>
+      &nbsp;<br>
+    </td>
+  </tr>
+  <tr> 
+    <td width="75%" align="left"> 
+	<div class="listing">
+	<table width="100%"  align="left"  >
+          <thead align="center"> 
+              <th width="3%">No</th>
+                <th width="52%">{Nama_Dokter} </th>
+            <th width="20%">{Jumlah_Pasien} </th>
+            <th width="25%">{Total_Biaya_Dokter}</th>
+          </thead>
+
+<!-- BEGIN DYNAMIC BLOCK: row -->          
+          <tr> 
+            <td align="right">{VNO}</td>
+            <td align="left">&nbsp;<a href="" onClick="return view_detail_payment({DOCTOR_ID})">{VDOKTER}</a></td>
+            <td align="center">{VJML}</td>
+            <td align="right">{VSUBTOT}</td>
+          </tr>
+<!-- END DYNAMIC BLOCK: row -->          
+          
+          <tr> 
+            <td align="right" colspan="4">&nbsp;</td>
+          </tr>
+          
+          <tr> 
+            <td colspan="3" align="right">TOTAL : </td>
+            <td align="right"><b>{VTOTAL}</b></td>
+          </tr>
+      </table>
+	 </div> 
+    </td>
+  </tr>
+</table>
+<!-- end doctor_payment_list_all -->

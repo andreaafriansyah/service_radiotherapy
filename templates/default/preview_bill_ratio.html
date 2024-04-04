@@ -1,0 +1,327 @@
+<!-- start preview_bill_ratio.html -->
+<script language="JavaScript">
+function cetak()
+{
+	obj = document.getElementById("but");
+	obj.style.visibility = 'hidden';
+	//window.alert('test');
+	window.print();
+	obj.style.visibility = 'visible';
+}
+function cetakRekap()
+{
+	NewWindow('?mod=kasir_nh&cmd=preview_bill_ratio&regpid={REGPID}&pid={PID}&isRekap=1&{SID}','edit_tanggal',800,600,'yes');
+}
+function cetakRekapDetail()
+{
+	NewWindow('?mod=kasir_nh&cmd=preview_bill_ratio&regpid={REGPID}&pid={PID}&{SID}','edit_tanggal',800,600,'yes');
+}
+function cetakExcel()
+{
+	NewWindow('?mod=kasir_nh&cmd=preview_bill_ratio&regpid={REGPID}&pid={PID}&is_excel=1&isRekap={REKAP}&{SID}','edit_tanggal',800,600,'yes');
+}
+function show_setting() 
+{
+	if(document.getElementById('id_show').value == 'n')
+	{
+		document.getElementById('id_show').value = 'y';
+		document.getElementById('dsetting').style.display = '';
+	}
+	else
+	{
+		document.getElementById('id_show').value = 'n';
+		document.getElementById('dsetting').style.display = 'none';
+	}
+}
+
+function chkform_addform(frm)
+{
+    link = '&myhcid='+$("#myhcid option:selected").val();
+    link += '&is_rekap='+$("input:radio[name=is_rekap]:checked").val();
+    link += '&is_lunas='+$("input:radio[name=is_lunas]:checked").val();
+    //link += '&merge_vo='+$("input:radio[name=merge_vo]:checked").val();
+    link += '&is_show=t&{sid}';
+        
+    if($("#print").val()=='t'){
+        popFullScreen('{mod_excel}&prn=t'+link);
+    }else if($("#xls").val()=='t'){
+        window.location.replace('{mod_excel}&is_excel=1'+link);
+    }else{
+        window.location.replace('{ACTION}'+link);    
+    }
+    
+    $("#print").val('');
+    $("#xls").val('');
+}
+
+function printPage(){
+    document.getElementById('divButtons').style.display = 'none';
+    window.print();
+    document.getElementById('divButtons').style.display = '';
+}
+</script>
+<div class="general-container">
+
+	<!-- BEGIN DYNAMIC BLOCK: print -->
+	<div class="print_function" id="divButtons">
+	<input type="button" value="Print"  onclick="printPage();" />
+	<input type="button" name="Button" value="Close"  onClick="window.close();"/>
+	</div>
+	<!-- END DYNAMIC BLOCK: print -->
+	    
+	<!-- BEGIN DYNAMIC BLOCK: search -->
+	    
+	<form name="frm" method="POST" class="forms" action="{ACTION}" >
+		<header>Perbandingan Harga Kelas</header>
+		<div class="padding-10 form-bg">
+			<fieldset class="thd">
+				<div>
+					<label>Kelas</label>
+					{CB_HCID}
+				</div>
+			</fieldset>
+			<fieldset class="thd">
+				<div>
+					<label>Rekap</label>
+					<span>
+						<input name="is_rekap" type="radio" value="1" {CHKVRYES} /> Ya
+						<input name="is_rekap" type="radio" value="" {CHKVRNO} /> Tidak
+					</span>
+				</div>
+			</fieldset>
+			<fieldset class="thd">
+				<div>
+					<label>Tanpa Tagihan Yang Sudah Lunas</label>
+					<span>
+						<input type="radio" name="is_lunas" value="1" {CHKLUNASYES} /> Ya
+						<input type="radio" name="is_lunas" value="" {CHKLUNASNO} /> Tidak
+					</span>
+				</div>
+			</fieldset>
+		</div>
+		<footer>
+		    <input type="hidden" name="is_show" id="is_show" />
+		    <input type="hidden" name="print" id="print" />
+		    <input type="hidden" name="xls" id="xls" />
+		    <div class="left">
+			    <input class="btn btn-default btn-small" type="button" value=" Print Preview "onclick="javascript:$('#print').val('t');chkform_addform(this);" />
+			    <!--input class="btn btn-default btn-small" type="button" value=" Save to excel "onclick="javascript:$('#xls').val('t');chkform_addform(this);" /-->
+		    </div>
+		    <input class="btn btn-default btn-small" type="button" name="Button" value="Close"  onClick="window.close();"/>
+		    <input class="btn btn-default btn-small" name="login_button" type="button" value=" Reload "onclick="document.frm.login_button.disabled=true;document.frm.login_button.bgcolor='#ABB4CC';document.frm.login_button.value='PLEASE WAIT ....';chkform_addform(this);" />
+	    </footer>
+	<!-- END DYNAMIC BLOCK: search -->
+
+	<!-- BEGIN DYNAMIC BLOCK: search2 -->
+	<header style="border-top: 1px solid #ccc">Data pasien {INFO_DIS}</header>
+		<div class="padding-10 form-bg">
+			<fieldset class="hlf">
+				<div>
+					<label>{Nama_Pasien}</label>
+					<span>{NAMA}</span>
+				</div>
+			</fieldset>
+			<fieldset class="fth">
+				<div>
+					<label>No. Rekam Medis</label>
+					<span>{NOPID}</span>
+				</div>
+			</fieldset>
+			<fieldset class="fth">
+				<div>
+					<label>{No.Registrasi}</label>
+					<span>{NOREG}</span>
+				</div>
+			</fieldset>
+
+			<fieldset class="fth">
+				<div>
+					<label>{Tgl.Reg/Masuk}</label>
+					<span>{REGDATE}</span>
+				</div>
+			</fieldset>
+			<fieldset class="fth">
+				<div>
+					<label>{Umur}</label>
+					<span>{UMUR}</span>
+				</div>
+			</fieldset>
+			<fieldset class="fth">
+				<div>
+					<label>{Penanggungjawab}</label>
+					<span>{P_JAWAB}</span>
+				</div>
+			</fieldset>
+			<fieldset class="fth">
+				<div>
+					<label>{Penjamin}</label>
+					<span>{VPENJAMIN}</span>
+				</div>
+			</fieldset>
+
+			<fieldset>
+				<div>
+					<label>{Alamat}</label>
+					<span>{ADDR}</span>
+				</div>
+			</fieldset>
+
+		</div>
+
+	<!-- END DYNAMIC BLOCK: search2 -->
+		<header>Detail Tagihan</header>
+	<!-- BEGIN DYNAMIC BLOCK: print_priv -->
+	<h1>
+	    <div>
+	        Medical Record Number
+	        <span>{NOPID}</span>
+	    </div>
+	    Invoice Sementara
+	    <span>Proforma Invoice</span>
+			{RS}
+	</h1>
+	<!-- END DYNAMIC BLOCK: print_priv -->
+
+	<table width="100%" class="typ4">
+
+	<!-- BEGIN DYNAMIC BLOCK: print_priv2 -->
+	<tr align="center">
+		<td>
+			<table width="100%">
+			<tr>
+				<td colspan="4" class="label">{Nama_Pasien}</td>
+			<tr>
+	        </tr>
+				<td colspan="4" class="name">{NAMA}</td>
+			</tr>
+			<tr>
+				<td class="label" width="20%">{No.Registrasi}</td>
+				<td width="30%">{NOREG}</td>
+				<td class="label" width="20%">{Tgl.Reg/Masuk}</td>
+				<td width="30%">{REGDATE}</td>
+			</tr>
+			<tr>
+				<td class="label">{Umur}</td>
+				<td colspan="3">{UMUR}</td>
+			<tr>
+			</tr>
+				<td class="label">{Alamat}</td>
+				<td colspan="3">{ADDR}</td>
+			</tr>
+			<tr>
+				<td class="label">{Penanggungjawab}</td>
+				<td>{P_JAWAB}</td>
+				<td class="label">{Penjamin}</td>
+				<td>{VPENJAMIN}</td>
+			</tr>
+			</table>
+		</td>
+	</tr>
+	<!-- END DYNAMIC BLOCK: print_priv2 -->
+  
+	<table width="100%" class="typ1" {list_style}>
+	    <thead>
+		<tr {list_style2}>
+			<th width="5%" align="center">No</th>
+	        <th width="20%" align="center">	Tanggal </th>
+			<th>&nbsp;&nbsp;&nbsp;{JENIS_PELAYANAN}</th>
+			<th width="5%" align="right">&nbsp;</th>
+			<th width="10%" align="right">{HARGA}</th>
+	        <th width="10%" align="center">{HARGA} {VBRKELAS}</th>
+		</tr>
+	    </thead>
+		<!-- BEGIN DYNAMIC BLOCK: row -->
+		 {BSUBTITLE}
+		<tr style="display:{rekap_hide}" data-bprid="{BPRID_INFO}">
+			<td align="right">{BNUM}.</td>
+	        <td align="center">{BTGL}</td>
+			<td>&nbsp;{BTITLE}</td>
+			<td align="right" nowrap>Rp.</td>
+			<td align="right" nowrap>{BAMOUNT}</td>
+	        <td align="right" nowrap>{BAMOUNT_BR}</td>
+		</tr>
+		<!-- END DYNAMIC BLOCK: row -->
+		<!-- BEGIN DYNAMIC BLOCK: row_rinapAdministrasi -->
+		<tr>
+			<td align="right">&nbsp;			</td>
+			<td colspan="2">&nbsp;&nbsp;&nbsp;{BIAYA_ADMINISTRASI}</td>
+			<td align="right" nowrap>Rp.</td>
+			<td align="right" nowrap>{RINAPADMIN}</td>
+	        <td align="right" nowrap>{RINAPADMIN_BR}</td>
+		</tr>
+		<!-- END DYNAMIC BLOCK: row_rinapAdministrasi -->
+	    
+		<!-- BEGIN DYNAMIC BLOCK: row_materai -->
+		<tr>
+		  <td align="right">&nbsp;</td>
+		  <td colspan="2">&nbsp;&nbsp;&nbsp;{BIAYA_MATERAI} </td>
+		  <td align="right" nowrap>Rp.</td>
+		  <td align="right" nowrap>{RINAPMATERAI}</td>
+	      <td align="right" nowrap>{RINAPMATERAI_BR}</td>
+		</tr>
+		<!-- END DYNAMIC BLOCK: row_materai -->
+	    
+		<tr>
+			<td align="right">&nbsp;			</td>
+			<td colspan="2">&nbsp;&nbsp;&nbsp;{TOTAL_TAGIHAN}</td>
+			<td align="right" nowrap>Rp.</td>
+			<td align="right" nowrap>{TOTBAYAR}</td>
+	        <td align="right" nowrap>{TOTBAYAR_BR}</td>
+		</tr>
+		<tr>
+			<td align="right">&nbsp;			</td>
+			<td colspan="2">&nbsp;&nbsp;&nbsp;{TOTAL_DISCOUNT}</td>
+			<td align="right" nowrap>Rp.</td>
+			<td align="right" nowrap>{TOTDISC}</td>
+	        <td><div align="right">{TOTDISC_BR}</div></td>
+		</tr>
+		<!-- BEGIN DYNAMIC BLOCK: pay -->
+		<tr>
+			<td align="right">** </td>
+			<td height="25" colspan="2">&nbsp;&nbsp;&nbsp;{Pembayaran} {NUM} [{TGLBAYAR}] </td>
+			<td align="right" nowrap>Rp.</td>
+			<td align="right" nowrap>{SUBBAYAR}</td>
+	        <td></td>
+		</tr>
+		<!-- END DYNAMIC BLOCK: pay -->
+		<tr>
+			<td align="right">&nbsp;</td>
+			<td colspan="2">&nbsp;&nbsp;&nbsp;{UANG_MUKA}</td>
+			<td align="right" nowrap>Rp.</td>
+			<td align="right" nowrap>{UM}</td>
+	        <td><div align="right">{UM_BR}</div></td>
+		</tr>
+		<tr>
+			<td align="right">&nbsp;</td>
+			<td colspan="2">&nbsp;&nbsp;&nbsp;{SISA_TAGIHAN}</td>
+			<td align="right" nowrap>Rp.</td>
+			<td align="right" nowrap>{SISA}</td>
+	        <td><div align="right">{SISA_BR}</div></td>
+		</tr>
+	</table>
+
+	<!-- BEGIN DYNAMIC BLOCK: print_priv3 -->
+	<table width="100%" class="cleared">
+	    <tr>
+	        <td width="70%" style="vertical-align: bottom;">
+	            <div class="pnote">
+	                <span>&bull;&nbsp;{PERKIRAAN_TAGIHAN_SEMENTARA}</span>
+	                <span>&bull;&nbsp;({note})</span>
+	                <span>&bull;&nbsp;{Rincian_ini_bukanlah_bukti_pembayaran_yang_sah,Status_Pasien_masih_status_rawat/belum_pulang}.</span> 		
+	                <span>&bull;&nbsp;{Apabila_ada_tagihan_yang_belum_tercantum,akan_ditagihkan_kemudian,antara_lain:Biaya_Rawat_jalan(poli/lab/radiologi/apotik)}</span>
+	            </div>
+	        </td>
+	        <td align="center">
+	            {TANGGAL}<br>
+	            <br>
+	            <br>
+	            <u>&nbsp;<strong>{KA_SIE_KEUANGAN}</strong>&nbsp;</u><br>
+	             Keuangan
+	        </td>
+	    </tr>
+	</table>
+	<!-- END DYNAMIC BLOCK: print_priv3 -->
+	</form>
+
+</div>
+<!-- end preview_bill_ratio.html -->

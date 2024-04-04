@@ -1,0 +1,72 @@
+<!-- start data_janji_operasi -->
+<script language="JavaScript">
+function printPage() { 
+	window.print();
+    document.getElementById('divButtons').style.display='';
+    return false;
+} 
+</script>
+
+<div id="divButtons" class="print_function">
+<input name="doClose" type="button" id="doClose" value="Tutup"  onClick="javascript: window.close();">
+<input type="button" name="Button" value="Print" onClick="printPage();" >
+<input type="button" name="Button"  value="Export to Excel" onclick="window.location.replace('{urlexcel}');" />
+</div>
+
+<div class="print">
+<h1>Perjanjian Operasi<span>Daftar Pasien : {tgl1} s/d {tgl2}</span></h1>
+<table>
+<tr><td><strong>Keterangan : </strong>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td>
+    <!-- BEGIN DYNAMIC BLOCK: rowlegend -->
+    <td><div style="display:block; width:15px; background-color:{LWARNA};float:left">&nbsp;</div>
+    	<div style="float:left">&nbsp;{LROK}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</div></td>
+    <!-- END DYNAMIC BLOCK: rowlegend -->
+</tr>
+</table>
+<br />
+<table width="100%">
+	<thead>
+		<tr>
+			<th width="25px">OK</th>
+			<th width="15px">No Urut</th>
+			<th width="75px">Tanggal OK</th>
+			<th width="25px">Jam OK</th>
+			<th>Pasien</th>
+			<th width="54px">No IPD</th>
+			<th width="24px">Umur</th>
+			<th width="24px">L/P</th>
+			<th>Diagnosa</th>
+			<th>Tindakan</th>
+			<th>Tindakan<br>Lainnya</th>
+			<th>Pembedah/Asisten</th>
+			<th>Anest</th>
+			<th>Jaminan</th>
+			<th>Kode Booking</th>
+			<th>No. Kartu</th>
+			<th>Status Pengiriman Cloud</th>
+		</tr>
+	</thead>
+	<tbody>
+		<!-- BEGIN DYNAMIC BLOCK: row -->
+		<tr style="background-color:{warna}"><td align="center">{VOR}</td>
+			<td align="center">{VNO}</td>
+			<td align="center">{VTGL_JANJI}</td>
+			<td align="center">{VJAM_JANJI}</td>
+			<td>{VPASIEN}</td>
+			<td align="center">{VRM}</td>
+			<td align="center">{VUMUR}</td>
+			<td align="center">{VSEX}</td>
+			<td>{VDIAGNOSA}</td>
+			<td>{VTDK}</td>
+			<td>{VCATATAN}</td>
+			<td>{VDR_OPR}</td>
+			<td>{VANEST}</td>
+			<td>{VJAMINAN}</td>
+			<td align="center">{VKODE_BOOKING}</td>
+			<td align="center">{VNO_KARTU}</td>
+			<td>{VSTAT_CLOUD}</td>
+		</tr>
+		<!-- END DYNAMIC BLOCK: row -->
+	</tbody>
+</table>
+</div>

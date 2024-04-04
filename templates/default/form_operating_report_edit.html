@@ -1,0 +1,26 @@
+<!-- start form_operating_report_edit.html -->
+<div class="Listing">
+<div class="tableInfo" style="margin:0;">Operating Report Edit</div>
+<form name="frm" id="frm" action="?mod=dok_keperawatan_frame&cmd=form_operating_report_act&regpid={REGPID}&pid={PID}&mode=edit" method="post" onSubmit="if (!checkBlank(this.form.catatan)) return false; else return true;">	  
+<input type="hidden" name="daid" value="{VDAID}" /> 
+        <table width="100%"    >
+          
+          <tr> 
+            <td width="90" class="label">DATE</td>
+            <td colspan="2" ><input name="notes_date" type="text"  id="notes_date" value="{DATENOW}" size="10" {enabled} />
+              <input name="notes_hour" type="text"  id="notes_hour" value="{TIMENOW}" size="5" {enabled} /></td>
+          </tr>
+          <tr> 
+            <td class="label">NOTES</td>
+            <!--td width="728"><textarea name="notes" rows="10" class="textbox2" id="notes" style="width:90%;" {enabled}>{CATATAN}</textarea></td-->
+						<td><textarea name="notes" style="width: 100%" wrap="VIRTUAL" class="soap" id="notes">{VCATATAN}</textarea></td>
+          </tr>
+					<tr>
+						<td class="label">Doctor</td>
+						<td >{NURSE}</td>
+					</tr>
+         </table>
+				<input type="submit" name="submit"  value=" Submit " />
+</form>
+</div>
+<!-- end form_operating_report_edit.html -->

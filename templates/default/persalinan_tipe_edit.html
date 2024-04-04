@@ -1,0 +1,63 @@
+<!-- start persalinan_tipe_edit.html --> 
+<div class="general-container">
+
+	<form action="?mod=persalinan_tipe&cmd=persalinan_tipe_edit_act&act={ACT}&obtid={OBTID}&{SID}" method="post" class="forms">
+		<header>{TITLE}</header>
+		<div class="padding-10 form-bg">
+			<fieldset class="sxt">
+				<div>
+					<label>Tipe Persalinan</label>
+					<input name="ob_tipe_name" type="text" value="{VTIPE}" />
+				</div>
+			</fieldset>
+			<fieldset class="sxt">
+				<div>
+					<label class="float-fix">Operator</label>
+					<span class="float prepend" style="padding: 4px;"><input type="checkbox" name="is_operator" id="is_operator" value="t" {CHKOP} /></span>
+		      		<input class="float" style="width: 60%;" name="persen_operator" type="text" value="{VPERSENOPERATOR}" size="3" maxlength="3" />
+		      		<span class="float append text">%</span>
+				</div>
+			</fieldset>
+			<fieldset class="sxt">
+				<div>
+					<label class="float-fix">Anastesi</label>
+					<span class="float prepend" style="padding: 4px;"><input type="checkbox" name="is_anastesi" id="is_anastesi" value="t" {CHKANAS} /></span>
+		      		<input class="float" style="width: 60%;" name="persen_anastesi" type="text" value="{VPERSENANASTESI}" size="3" maxlength="3" />
+		      		<span class="float append text">%</span>
+				</div>
+			</fieldset>
+			<fieldset class="sxt">
+				<div>
+					<label class="float-fix">Pediatric</label>
+					<span class="float prepend" style="padding: 4px;"><input type="checkbox" name="is_pediatric" id="is_pediatric" value="t" {CHKPEDIATRIC} /></span>
+		      		<input class="float" style="width: 60%;" name="persen_pediatric" type="text" value="{VPERSENPEDIATRIC}" size="3" maxlength="3" />
+		      		<span class="float append text">%</span>
+				</div>
+			</fieldset>
+			<fieldset class="sxt">
+				<div>
+					<label class="float-fix">Kamar</label>
+					<span class="float prepend" style="padding: 4px;"><input type="checkbox" name="is_room" id="is_room" value="t" {CHKKAMAR} /></span>
+		      		<input class="float" style="width: 60%;" name="persen_room" type="text" value="{VPERSENROOM}" size="3" maxlength="3" />
+		      		<span class="float append text">%</span>
+				</div>
+			</fieldset>
+			<fieldset class="sxt">
+				<div>
+					<label class="float-fix">Observasi</label>
+					<span class="float prepend" style="padding: 4px;"><input type="checkbox" name="is_observasi" id="is_observasi" value="t" {CHKOBSERVASI} /></span>
+		      		<input class="float" style="width: 60%;" name="persen_observasi" type="text" value="{VPERSENOBSERVASI}" size="3" maxlength="3" />
+		      		<span class="float append text">%</span>
+				</div>
+			</fieldset>
+		</div>
+		<footer>
+			<div class="left">
+				<input class="btn btn-default" name="tutup" type="button" value="BATAL" onClick="window.location.replace('?mod=persalinan_tipe&cmd=persalinan_tipe&{SID}');" />
+			</div>
+			<input class="btn btn-primary" name="submit" type="submit" value="SIMPAN" />
+		</footer>
+	</form>
+
+</div>
+<!-- end persalinan_tipe_edit.html -->

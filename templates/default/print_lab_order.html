@@ -1,0 +1,85 @@
+<!-- start print_lab_order.html-->
+<script src="images/adm.js"></script>
+<script type="text/javascript">
+function printPage() 
+{ 	
+	document.getElementById('divButtons').style.display='none'; 
+	window.print();
+    document.getElementById('divButtons').style.display='';
+	return false;
+} 
+
+function hideMe(id) {
+    document.getElementById(id).style.display = 'none';
+    
+}
+
+</script>
+
+<!-- B: Page Print -->
+<div class="print_function" id="divButtons">
+  <input type="button" id="print" name="print" value="Print" onclick="printPage();" />
+  <input type="button" id="show" value="Reload" onclick="window.location.reload();" />
+  <input type="button" value="Close" onclick="window.close();" />  
+  <div style="float: right; font-family: arial verdana; font-size: 9pt;">*Double-Click pada nama parameter yang akan disembunyikan (hide). Untuk balik ke tampilan awal klik Reload</div>
+</div>   
+<div class="print">
+
+<center><h1 style="border-bottom: none;">Laboratory Test Order</h1></center>
+
+<table width="75%">
+	<tr>
+    	<td>
+        <table width="100%">
+                <tr>
+                    <td class="label" width="20%">MRN / NO REG</td>
+                    <td>{VNO_PID} / {VNO_REG}</td>
+                    <td class="label">Poly</td>
+                    <td>{VPOLY}</td>
+                </tr>
+                <tr>
+                    <td class="label">{Nama}/{Jenis Kelamin}</td>
+                    <td>{VNAMA} / {VSEX}</td>
+                    <td class="label">{Dokter Perujuk}</td>
+                    <td>{VDOKTER}</td>
+                    
+                <tr>
+                <tr>
+                    <td class="label">{Usia}</td>
+                    <td>{VUSIA}</td>
+                    <td class="label">{Tanggal Order}</td>
+                    <td>{VTGL_ORDER}</td>
+                <tr>
+                <tr>
+                    <td class="label">{Alamat}</td>
+                    <td colspan="3">{VALAMAT}</td>
+                </tr>
+        </table>
+        </td>
+    </tr>
+    <tr>
+    	<td>
+<table width="100%" class="bordered">
+<thead>
+    <tr align="center">
+        <!--<th width="5%">NO</th> -->
+        <th>{KATEGORI}</th>
+        <th>{PARAMETER PEMERIKSAAN}</th> 
+    </tr>
+</thead>
+<tbody>
+<!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr id="{VID}" ondblclick="hideMe(this.id);">
+        <!--<td>{VNO}</td> -->
+        <td>{VGROUP}</td>
+    	<td>{VNAMA_PARAM}</td>
+    </tr>
+    {VSUB_PARAM}
+<!-- END DYNAMIC BLOCK: row -->
+</tbody>
+</table>
+      </td>
+    </tr>
+</table>            
+
+<!-- end print_lab_order.html-->

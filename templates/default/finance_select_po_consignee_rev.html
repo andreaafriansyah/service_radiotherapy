@@ -1,0 +1,116 @@
+<!-- start finance_select_po_consignee -->
+
+<h1>Select PO</h1>
+<form name="frm" method="get">
+<input type="hidden" name="mod" value="popup_ap_po_consignee" />
+<input type="hidden" name="cmd" value="popup_select_po_consignee" />
+<input type="hidden" name="tampil" id="tampil" />
+<table width="100%">
+    <tr>
+        <td class="label">PO Number :</td>
+        <td><input type="text"  name="kode_po" id="kode_po" value="{VKODE_PO}" size="50"/></td>
+    </tr>
+    <tr>
+        <td class="label" width="30%">Supplier :</td>
+        <td><input type="text"  name="nama_supp" value="{VNAMA_SUPP}" size="50"/></td>
+    </tr>
+    <tr>
+        <td class="label">{Nama Barang} : </td>
+        <td><input type="text"  name="nama_brg" value="{VNAMA_BRG}" size="50"/></td>
+    </tr>  
+</table>
+<input type="submit"  value="{Search}" onclick="document.getElementById('tampil').value='yes';" />
+<input type="button" value="{Close}" onclick="window.close();" />
+</form>
+<div class="listing">
+<table width="100%">
+<thead>
+  <tr> 
+    <th width="6%">NO</th>
+    <th width="20%">PO Number </th>
+    <th width="10%">PO Date</th>
+    <th>Supplier</th>
+    <th width="15%">Amount</th>
+    <th width="6%">&nbsp;</th>
+  </tr>
+</thead>
+<tbody>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr> 
+    <td>{VNO}</td>
+    <td align="center">{VKODEPO}</td>
+    <td align="center">{VTGL}</td>
+    <td align="left">{VSUPP}</td>
+    <td align="right">{VTOTAL}</td>
+    <td align="center">
+        <input type="button" id="pilih" name="pilih" value="{Select}" />
+        <input type="hidden" name="kodepo" id="kodepo" value="{VKODEPO}" />
+        <input type="hidden" name="coid" id="coid" value="{VCOID}" />
+        <input type="hidden" name="supp" id="supp" value="{VSUPP}" />
+        <input type="hidden" name="ket" id="ket" value="{VKET}" />
+        <input type="hidden" name="total_po" id="total_po" value="{VTOTAL}" />
+        <input type="hidden" name="tgl_po" id="tgl_po" value="{VTGL}" />
+        <input type="hidden" name="gcid" id="gcid" value="{VGCID}" />
+        <input type="hidden" name="curr_rate" id="curr_rate" value="{VCURR_RATE}" />
+        <input type="hidden" name="curr" id="curr" value="{VCURR}" />
+        <input type="hidden" name="fmt_curr" id="fmt_curr" value="{VFMT_CURR}" />
+    </td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+</tbody>
+<tfoot>
+<tr><td colspan="6">{PREVNEXT}</td></tr>
+</tfoot>
+</table>
+</div>
+
+<script type="text/javascript">
+
+$(document).ready(function() {
+    $("input#pilih").click(function() {
+        var kodepo    = $(this).siblings("#kodepo").val();
+        var coid      = $(this).siblings("#coid").val();
+        var gcid      = $(this).siblings("#gcid").val();
+        var curr_rate = $(this).siblings("#curr_rate").val();
+        var ket_po    = $(this).siblings("#ket").val();
+        var nama_supp = $(this).siblings("#supp").val();
+        var tgl_po    = $(this).siblings("#tgl_po").val();
+        var vcurr     = $(this).siblings("#curr").val();
+        var fmt_curr  = $(this).siblings("#fmt_curr").val();
+        
+        $.post('?mod=popup_ap_po_consignee&cmd=get_items_po',{kodepo:kodepo},
+                function(data) {
+                    var hasil = $.evalJSON(data);
+        
+                    if(hasil[0].status=='1'){
+                        window.opener.clearList();
+                        window.opener.document.getElementById('kode_po').value        = kodepo;
+                        window.opener.document.getElementById('coid').value           = coid;
+                        window.opener.document.getElementById('gcid').value           = gcid;
+                        window.opener.document.getElementById('curr_rate').value      = curr_rate;
+                        window.opener.document.getElementById('ket_po').value         = ket_po;
+                        window.opener.document.getElementById('nama_supp').innerHTML  = nama_supp;
+                        window.opener.document.getElementById('tgl_po').innerHTML     = tgl_po;
+                        window.opener.document.getElementById('vcurr').innerHTML      = vcurr+' ('+fmt_curr+')';
+                        window.opener.document.getElementById('vcurr_rate').innerHTML = curr_rate;
+                        window.opener.document.getElementById('curr').value           = fmt_curr;
+                        window.opener.document.getElementById('fmt_curr1').innerHTML  = '('+fmt_curr+')';
+                        window.opener.document.getElementById('fmt_curr2').innerHTML  = '('+fmt_curr+')';
+                               
+                        for(var i=1;i<hasil.length;i++) {      
+                            var amount = Math.abs(hasil[i].jumlah) * hasil[i].harga_satuan; 
+                            window.opener.addItem('-1',hasil[i].coaid,hasil[i].kode_brg,hasil[i].nama_brg,hasil[i].kode_satuan,hasil[i].jumlah,amount,hasil[i].harga_satuan);
+                        }
+						//return false;
+                        window.close();
+                    } else {
+                        alert('List PO tidak ditemukan !');
+                    }
+                }
+        );
+        
+    });
+});
+    
+</script>
+<!-- end finance_select_po_consignee -->

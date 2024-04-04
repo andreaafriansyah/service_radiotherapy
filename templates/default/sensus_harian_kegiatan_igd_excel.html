@@ -1,0 +1,280 @@
+<!-- start sensus_harian_kegiatan_igd_excel.html -->
+<style type="text/css">
+<!--
+.tbl {
+	border:1 solid #FF0000;
+	}
+-->
+</style>
+<table width="100%"  align="center"  >
+    <tr>
+      <td>
+<table width="100%" align="center"  style="background:#F0E1F0;">
+  <tr style="padding:4px; background:#F6F4F6;font:12px normal Helvetica,Arial;">
+    <td width="730" colspan="37"><font face="Arial, Helvetica, sans-serif" size="5">{RS NAME}</font><br />
+      {RS ADDRESS}, {RS CITY} Telp. {RS PHONE}<br /></td>
+  </tr>
+</table>
+</td>
+</tr>
+</table>
+<br>
+  <table width="3000" id="scrolled">
+  <thead>
+  <tr>
+    <th rowspan="2"  >{No}</th>
+    <th rowspan="2" >{No RM} </th>
+    <th rowspan="2" >{Nama_Pasien} </th>
+		<th rowspan="2" >Doctor </th>
+	<th rowspan="2" >{Alamat}</th>
+    <th rowspan="2" >Reg Date</th>
+    <th rowspan="2" >Reg Time</th>
+    <th colspan="2" >{Kelamin}</th>
+    <th rowspan="2" >{Umur}</th>
+    <th rowspan="2" >{Diagnosa}</th>
+    <th rowspan="2" >ICD-X</th>
+    <th colspan="2" >{Pasien}</th>
+	<th colspan="2" >{Kasus}</th>
+    <th colspan="5" >Illnes Category </th>
+    <th colspan="5" >{Tindak_Lanjut} </th>
+    <th colspan="5" >{Sebab_Kasus} </th>    
+	<th colspan="2" >Emergency Type </th>
+	<th rowspan="2">Treatment </th>
+	<th colspan="3" >{Status_Bayar} </th>
+  </tr>
+  <tr>
+    <th>{L}</th>
+    <th>{P}</th>
+    <th>{Baru}</th>
+    <th>{Lama}</th>
+ <th>{Baru}</th>
+    <th>{Lama}</th>
+    <th>Bdh</th>
+    <th>Non Bdh </th>
+    <!-- <th>Obgyn</th>
+    <th>Pediatric</th> -->
+    <th>Kebidanan</th>
+    <th>Psikiatrik</th>
+    <th>Anak</th>
+    <th>{Ranap}</th>
+    <th>{Pulang}</th>
+    <th>{Mati}</th>
+    <th>Refusal</th>
+    <th>Referral</th>
+    <th>CMA</th>
+    <th>CMB</th>
+    <th>CMC</th>
+    <th>CMD</th>
+    <th>CME</th>    
+	<th>ET1</th>
+    <th>ET2</th>
+    <!-- <th>ET3</th>
+    <th>ET4</th> -->
+	<th>PS1</th>
+    <th>PS2</th>
+    <th>PS3</th>
+    </tr>
+    
+    
+  <tr><th>1</th>
+    <th>2</th>
+    <th>3</th>
+    <th>4</th>
+    <th>5</th>
+    <th>6</th>
+    <th>7</th>
+    <th>8</th>
+    <th>9</th>
+    <th>10</th>
+    <th>11</th>
+    <th>12</th>
+    <th>13</th>
+    <th>14</th>
+    <th>15</th>
+    <th>16</th>
+    <th>17</th>
+    <th>18</th>
+    <th>19</th>
+    <th>20</th>
+    <th>21</th>
+    <th>22</th>
+    <th>23</th>
+    <th>24</th>
+    <th>25</th>
+    <th>26</th>
+    <th>27</th>
+    <th>28</th>
+    <th>29</th>
+    <th>30</th>
+    <th>31</th>
+    <th>32</th>
+    <th>33</th>
+    <th>34</th>
+    <th>35</th>
+    <th>36</th>
+    <th>37</th>
+  </tr>  
+  </thead>
+ <tbody>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  {GRUPDR}
+  <tr>
+    <td bgcolor="{bgc}">{VNO}</td>
+    <td bgcolor="{bgc}">{VPID}</td>
+    <td bgcolor="{bgc}">{VNAMA}</td>
+    <td bgcolor="{bgc}">{VDOCTOR}</td>
+    <td bgcolor="{bgc}">{VALM}</td>
+    <td bgcolor="{bgc}">{VREGDATE}</td>
+    <td bgcolor="{bgc}">{VREGTIME}</td>
+	<td align="center" bgcolor="{bgc}">{VL}</td>
+    <td align="center" bgcolor="{bgc}">{VP}</td>
+    <td bgcolor="{bgc}">{VUMUR}</td>
+    <td bgcolor="{bgc}">{VDIAGNOSA}</td>
+    <td bgcolor="{bgc}">{VICDX}</td>
+    <td align="center" bgcolor="{bgc}">{VBARU}</td>
+    <td align="center" bgcolor="{bgc}">{VLAMA}</td>
+	<!-- BEGIN DYNAMIC BLOCK: row2 -->
+	<td align="center" bgcolor="{bgc}">{VKBARU}</td>
+    <td align="center" bgcolor="{bgc}">{VKLAMA}</td>
+	<!-- END DYNAMIC BLOCK: row2 -->
+    <td align="center" bgcolor="{bgc}">{VBDH}</td>
+    <td align="center" bgcolor="{bgc}">{VNBDH}</td>
+    <!-- <td align="center" bgcolor="{bgc}">{VOBG}</td>
+    <td align="center" bgcolor="{bgc}">{VPED}</td> -->
+    <td align="center" bgcolor="{bgc}">{VKEBIDANAN}</td>
+    <td align="center" bgcolor="{bgc}">{VPSIKIATRIK}</td>
+    <td align="center" bgcolor="{bgc}">{VANAK}</td>
+    <td align="center" bgcolor="{bgc}">{VTLR}</td>
+    <td align="center" bgcolor="{bgc}">{VTLP}</td>
+    <td align="center" bgcolor="{bgc}">{VTLM}</td>
+    <td align="center" bgcolor="{bgc}">{VSAL}</td>
+    <td align="center" bgcolor="{bgc}">{VRAL}</td>
+    <td align="center" bgcolor="{bgc}">{A}</td>
+    <td align="center" bgcolor="{bgc}">{B}</td>
+    <td align="center" bgcolor="{bgc}">{C}</td>
+    <td align="center" bgcolor="{bgc}">{D}</td>
+    <td align="center" bgcolor="{bgc}">{E}</td>    
+	<td align="center" bgcolor="{bgc}">{VET1}</td>
+    <td align="center" bgcolor="{bgc}">{VET2}</td>
+    <!-- <td align="center" bgcolor="{bgc}">{VET3}</td>
+    <td align="center" bgcolor="{bgc}">{VET4}</td> -->
+	<td bgcolor="{bgc}">{VTIND}</td>
+	<td align="center" bgcolor="{bgc}">{1}</td>
+    <td align="center" bgcolor="{bgc}">{2}</td>
+    <td align="center" bgcolor="{bgc}">{3}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  {TOTDR}
+  <tr>
+    <td colspan="37"></td>
+  </tr>
+  <tr>
+    <td colspan="7" style="text-align: right;"><strong>TOTAL KESELURUHAN</strong></td>
+    <td align="center">{jkl}</td>
+    <td align="center">{jkp}</td>
+    <td></td>
+    <td></td>
+    <td></td>
+    <td align="center">{jpb}</td>
+    <td align="center">{jpl}</td>
+	<td align="center">&nbsp;</td>
+    <td align="center">&nbsp;</td>
+    <td align="center">{jtb}</td>
+    <td align="center">{jtn}</td>
+    <!-- <td align="center">{obg}</td>
+    <td align="center">{ped}</td> -->
+    <td align="center">{jkebidanan}</td>
+    <td align="center">{jpsikiatrik}</td>
+    <td align="center">{janak}</td>
+    <td align="center">{jtr}</td>
+    <td align="center">{jtp}</td>
+    <td align="center">{jtm}</td>
+    <td align="center">{jsal}</td>
+    <td align="center">{jral}</td>
+    <td align="center">{jsa}</td>
+    <td align="center">{jsb}</td>
+    <td align="center">{jsc}</td>
+    <td align="center">{jsd}</td>
+    <td align="center">{jse}</td>    
+		<td align="center">{JET1}</td>
+    <td align="center">{JET2}</td>
+    <!-- <td align="center">{JET3}</td>
+    <td align="center">{JET4}</td> -->
+		<td align="center"></td>
+		<td align="center">{s1}</td>
+    <td align="center">{s2}</td>
+    <td align="center">{s3}</td>
+  </tr>
+  </tbody>
+  <tr>
+    <td colspan="29"></td>
+  </tr>
+</table>
+
+  <br />
+  <table width="100%"  align="center"  >
+    <tr>
+      <td>
+	  	<table width="983" >
+          <tr style="padding:4px; background:#B15DAB;font:12px normal Helvetica,Arial; color:#fff;">
+            <td colspan="9">{Keterangan} : </td>
+          </tr>
+          <tr style="padding:4px; background:#F6F4F6;font:12px normal Helvetica,Arial;">
+            <td width="21">CMA </td>
+            <td width="5">=</td>
+            <td width="237">{Kecelakan}</td>
+            <td width="15">PS1</td>
+            <td width="5">=</td>
+            <td width="149">{Umum} </td>
+            <td width="15">ET1</td>
+            <td width="5">=</td>
+            <td width="249">Tidak Darurat </td>
+          </tr>
+          <tr style="padding:4px; background:#F6F4F6;font:12px normal Helvetica,Arial;">
+            <td> CMB</td>
+            <td>=</td>
+            <td>{Kecelakaan_Kerja} </td>
+            <td>PS2</td>
+            <td>=</td>
+            <td>{Jaminan} </td>
+            <td>ET2</td>
+            <td>=</td>
+            <td>Daruray </td>
+          </tr>
+          <tr style="padding:4px; background:#F6F4F6;font:12px normal Helvetica,Arial;">
+            <td>CMC</td>
+            <td>=</td>
+            <td>{Perkelahian} </td>
+            <td>PS3</td>
+            <td>=</td>
+            <td>{Karyawan} </td>
+            <td></td>
+            <td></td>
+            <td></td>
+          </tr>
+          <tr style="padding:4px; background:#F6F4F6;font:12px normal Helvetica,Arial;">
+            <td>CMD</td>
+            <td>=</td>
+            <td>{Keracunan} </td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td></td>
+            <td></td>
+            <td></td>
+          </tr>
+          <tr style="padding:4px; background:#F6F4F6;font:12px normal Helvetica,Arial;">
+            <td>CME</td>
+            <td>=</td>
+            <td>{lain-lain} </td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+      </table></td>
+    </tr>
+  </table>
+<!-- end sensus_harian_kegiatan_igd_excel.html -->

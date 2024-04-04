@@ -1,0 +1,48 @@
+<!-- START: setup_jenis.html -->
+
+<script type="text/javascript">
+    function viewData (cmjid) {
+        NewWindow("?mod=cssd_nh&cmd=setup_jenis_add&cmjid="+cmjid+"&{SID}", "lihat_jenis", 700, 300, "yes");
+    }
+</script>
+
+<h1>{TITLE}</h1>
+
+<form name="frm" id="frm" method="POST" action="?mod=cssd&cmd=setup_jenis&{SID}" class="centered" style="width: 500px;">
+    <table width="100%">
+        <tr>
+            <td class="label" width="10%">{KEY}</td>
+            <td width="20%"><input type="text" name="key" id="key" value="{VKEY}" style="width: 100%;"></td>
+        </tr>
+    </table>
+
+    <input type="submit" name="lihat" id="lihat" value="Lihat" />&nbsp;
+    <input type="button" name="add" id="add" value="{ADD}" onclick="viewData(0);" />
+</form>
+
+<div class="listing">
+    <table width="100%">
+        <thead>
+            <tr>
+                <th width="5%">No</th>
+                <th width="10%">{NAMA_JENIS}</th>
+                <th width="10%">{STATUS}</th>
+                <th width="5%">&nbsp;</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr>
+                <td align="center">{VNO}</td>
+                <td>{VNAMA_JENIS}</td>
+                <td align="center">{VSTATUS}</td>
+                <td align="center">
+                    <input type="button" name="edit" id="edit" value="Edit" onclick="viewData('{VCMJID}');" />&nbsp;
+                </td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+    </table>
+</div>
+
+<!-- END: setup_jenis.html -->

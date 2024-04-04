@@ -1,0 +1,161 @@
+<!-- start Lap_Pemakaian_Darah.html -->
+<style type="text/css">
+<!--
+.style4 {font-size: 10px}
+.style5 {color: #FFFFFF}
+.style6 {font-size: 10px; color: #FFFFFF; }
+.style10 {font-size: 16px; font-weight: bold; }
+.style11 {font-size: 10}
+-->
+</style>
+
+<br><br>
+<form id="form1" name="form1" method="post" action="">
+  <table width="87%"   >
+    <tr align="left" valign="middle">
+      <td height="25" colspan="4" bgcolor="677E88"><font color="#FFFFFF"><img src="images/icon/show-calendar.gif" width="26" height="22" align="absmiddle" /> </font><span class="style5">Laporan Bulanan Pemasukan Darah Lengkap WB </span></td>
+    </tr>
+    <input type="hidden" name="mod" value="darah_masuk2" />
+    <input type="hidden" name="cmd" value="pakai_darah" />
+    <input type="hidden" name="dolist" value="yes" />
+    <tr>
+      <td width="33%" align="left" valign="middle" > Perioda Tanggal </td>
+      <td width="67%" colspan="3" align="left" valign="middle" ><select name="d" >
+        
+{DAYS}
+      
+      </select>
+        -
+        <select name="m"  >
+          
+{MONTHS}
+      
+        </select>
+        -
+        <select name="y"  >
+          
+{YEARS}
+      
+        </select>
+        Sampai
+        <select name="d2"  >
+          
+{DAYS2}
+      
+        </select>
+        -
+        <select name="m2"  >
+          
+{MONTHS2}
+      
+        </select>
+        -
+        <select name="y2"  >
+          
+{YEARS2}
+      
+        </select></td>
+    </tr>
+    <tr align="center" valign="bottom">
+      <td height="30" colspan="4" ><input type="submit" name="login_button"  value="Lihat" onClick="if(!checkBlank(frm.lpgid)) return false;document.frm.login_button.disabled=true;document.frm.login_button.bgcolor='#ABB4CC';document.frm.login_button.value='PLEASE WAIT ....';document.frm.submit();" />
+        &nbsp;&nbsp;&nbsp;
+        <input name="Reset" type="reset"  value="Reset" />
+      </td>
+    </tr>
+  </table>
+  <p>&nbsp;</p>
+  <p>&nbsp;</p>
+  <table width="376" align="center"  cellspacing="0">
+    <tr>
+      <td><div align="center" class="style10">LAPORAN BULANAN </div></td>
+    </tr>
+    <tr>
+      <td><div align="center" class="style10">PEMASUKAN DAERAH LENGKAP/WB </div></td>
+    </tr>
+    <tr>
+      <td>&nbsp;</td>
+    </tr>
+  </table>
+   <table width="100"   >
+    <tr>
+      <td width="2%" rowspan="3" bgcolor="677E88"><div align="center" class="style5"><span class="style4">TANGGAL</span></div></td>
+      <td width="3%" rowspan="3" bgcolor="677E88"><div align="center" class="style5"><span class="style4">JUMLAH PERMINTAAN</span></div></td>
+      <td width="3%" rowspan="3" bgcolor="677E88"><div align="center" class="style5"><span class="style4">YANG DIBERIKAN</span></div></td>
+      <td colspan="4" rowspan="2" bgcolor="677E88"><div align="center" class="style5"><span class="style4">GOLONGAN DARAH</span></div></td>
+      <td width="3%" rowspan="3" bgcolor="677E88"><div align="center" class="style5"><span class="style4">JUMLAH PENDERITA</span></div></td>
+      <td colspan="5" bgcolor="677E88"><div align="center" class="style5"><span class="style4">Ruangan </span></div></td>
+      <td colspan="3" bgcolor="677E88"><div align="center" class="style5"><span class="style4">Lama Penyimpanan </span></div></td>
+      <td colspan="2" bgcolor="677E88"><div align="center" class="style5"><span class="style4">Kembali ke Bank Darah </span></div></td>
+      <td colspan="8" bgcolor="677E88"><div align="center" class="style5"><span class="style4">RUSAK DAN DIKEMBALIKAN KE UTDD </span></div></td>
+      <td width="29%" rowspan="3" bgcolor="677E88"><div align="center" class="style5"><span class="style4">Polisitemi</span></div></td>
+    </tr>
+    <tr>
+      <td width="7%" rowspan="2" bgcolor="677E88"><div align="center" class="style5"><span class="style4">Kebidanan</span></div></td>
+      <td width="2%" rowspan="2" bgcolor="677E88"><div align="center" class="style5"><span class="style4">Bedah</span></div></td>
+      <td width="1%" rowspan="2" bgcolor="677E88"><div align="center" class="style5"><span class="style4">Anak</span></div></td>
+      <td width="3%" rowspan="2" bgcolor="677E88"><div align="center" class="style5"><span class="style4">Penyakit Dalam </span></div></td>
+      <td width="2%" rowspan="2" bgcolor="677E88"><div align="center" class="style5"><span class="style4">Lain-lain</span></div></td>
+      <td width="4%" rowspan="2" bgcolor="677E88"><span class="style6">Darah segar 1-2 hari </span></td>
+      <td width="2%" rowspan="2" bgcolor="677E88"><span class="style6">Darah baru 3-6 hari </span></td>
+      <td width="4%" rowspan="2" bgcolor="677E88"><span class="style6">Darah biasa &gt; 6 hari </span></td>
+      <td colspan="2" bgcolor="677E88"><span class="style6">Dipakai Kembali</span> </td>
+      <td width="4%" rowspan="2" bgcolor="677E88"><div align="center" class="style5"><span class="style4">Kadaluwarsa</span></div></td>
+      <td width="2%" rowspan="2" bgcolor="677E88"><div align="center" class="style5"><span class="style4">Bocor</span></div></td>
+      <td width="2%" rowspan="2" bgcolor="677E88"><div align="center" class="style5"><span class="style4">Kuning</span></div></td>
+      <td width="2%" rowspan="2" bgcolor="677E88"><div align="center" class="style5"><span class="style4">VDRL + </span></div></td>
+      <td width="3%" rowspan="2" bgcolor="677E88"><div align="center" class="style5"><span class="style4">HBsAg +</span></div></td>
+      <td width="2%" rowspan="2" bgcolor="677E88"><div align="center" class="style5"><span class="style4">HCV + </span></div></td>
+      <td width="1%" rowspan="2" bgcolor="677E88"><div align="center" class="style5"><span class="style4">HIV + </span></div></td>
+      <td width="4%" rowspan="2" bgcolor="677E88"><div align="center" class="style5"><span class="style4">Lain-lain</span></div></td>
+    </tr>
+    <tr>
+      <td width="2%" bgcolor="677E88"><div align="center" class="style5"><span class="style4">A</span></div></td>
+      <td width="2%" bgcolor="677E88"><div align="center" class="style5"><span class="style4">B</span></div></td>
+      <td width="2%" bgcolor="677E88"><div align="center" class="style5"><span class="style4">AB</span></div></td>
+      <td width="3%" bgcolor="677E88"><div align="center" class="style5"><span class="style4">O</span></div></td>
+      <td width="2%" bgcolor="677E88"><div align="center" class="style5"><span class="style4">Whole Blood </span></div></td>
+      <td width="4%" bgcolor="677E88"><div align="center" class="style5">
+        <p class="style4">Komponen</p>
+      </div></td>
+    </tr>
+    <tr>
+      <td ><span class="style11">{V_TGL}</span></td>
+      <td ><span class="style11">ff</span></td>
+      <td ><span class="style11"></span></td>
+      <td ><span class="style11"></span></td>
+      <td ><span class="style11"></span></td>
+      <td ><span class="style11"></span></td>
+      <td ><span class="style11"></span></td>
+      <td ><span class="style11"></span></td>
+      <td ><span class="style11"></span></td>
+      <td ><span class="style11"></span></td>
+      <td ><span class="style11"></span></td>
+      <td ><span class="style11"></span></td>
+      <td ><span class="style11"></span></td>
+      <td ><span class="style11"></span></td>
+      <td ><span class="style11"></span></td>
+      <td ><span class="style11"></span></td>
+      <td ><span class="style11"></span></td>
+      <td ><span class="style11"></span></td>
+      <td ><span class="style11"></span></td>
+      <td ><span class="style11"></span></td>
+      <td ><span class="style11"></span></td>
+      <td ><span class="style11"></span></td>
+      <td ><span class="style11"></span></td>
+      <td ><span class="style11"></span></td>
+      <td ><span class="style11"></span></td>
+      <td ><span class="style11"></span></td>
+      <td ><span class="style11"></span></td>
+    </tr>
+  </table>
+  <p>&nbsp;</p>
+  <div align="center">
+    <input name="Button" type="button" id="Submit" value=" Tutup "   onClick="window.close();"/>
+  </div>
+  <p>&nbsp;</p>
+  <p align="justify">&nbsp;</p>
+  <p>&nbsp;</p>
+  <p><BR>
+  </p>
+</form>
+<!-- end Lap_Pemakaian_Darah.html -->

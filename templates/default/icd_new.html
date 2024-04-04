@@ -1,0 +1,528 @@
+<!-- start icd -->
+<script language=javascript>
+function disable_form(frm)
+{
+		alert('{Anda Tidak Bisa Input Data Untuk Registrasi Pasien yang Lalu} !');
+		frm.submit.disabled=true;
+		
+}
+</script>	
+
+<script type="text/javascript" src="assets/scripts/tabs.js" language="javascript"></script>
+<script type="text/javascript" language="javascript">
+
+//browse all icd 9
+function browseAllICd9(obj){
+	if(document.getElementById('row_browse_all').style.display == ''){
+		document.getElementById('row_browse_all').style.display = 'none';
+	}
+	else{
+		document.getElementById('row_browse_all').style.display = '';
+		clearList('0');
+	}
+}
+
+function add_belakang(obj){
+	var auis = document.getElementsByName('aui[]');
+  var code = '0';
+  var str = '';
+	var otdkid  = document.getElementById("otdkid").value;
+	for(var i=0; i<auis.length; i++) {
+		code += ','+document.getElementById('code['+auis[i].value+']').value;
+		str += ' - '+document.getElementById('str['+auis[i].value+']').value+'<br>';
+  }
+	window.opener.set_procedure(code,str,otdkid);
+	window.close();
+}
+
+function listOfAllIcd(id){
+	var regpid = document.getElementById('regpid').value;
+	var pid = document.getElementById('pid').value;
+	var did = document.getElementById('did').value;
+	$.post('?mod=patient_icd_noheader&cmd=get_list_icd9',{id:id},
+		function(data){
+			var hasil=$.evalJSON(data);
+			if(hasil[0].status=='1'){
+				for(var i=1;i<hasil.length;i++){
+					appendList(regpid,pid,did,hasil[i].aui,hasil[i].cui,hasil[i].code,hasil[i].str,hasil[i].nextaui);
+				}
+			}
+		}
+	);
+}
+
+function appendList(regpid,pid,did,aui,cui,code,str,nextaui){
+	document.getElementById('row_browse_all').style.display = '';
+	var tblList = document.getElementById("list_browse_icd9");
+    var tblBody = tblList.tBodies[0];
+	var lastRow = tblBody.rows.length;
+	var row     = tblBody.insertRow(lastRow);	
+	row.setAttribute("class", "odd");
+	var linkAdd="";
+	var colorLink = "color:red;";
+	
+	if(nextaui==0){
+		linkAdd="[+]";
+		colorLink = "color:green;";
+		
+		var newCell = row.insertCell(0);
+		newCell.innerHTML = code;
+	
+		var newCell = row.insertCell(1);
+		newCell.innerHTML = "<div onclick=\"add_icd9_fromList('"+aui+"');\" style='cursor:pointer;"+colorLink+"'><u>"+str+"  "+linkAdd+"</u></div>";
+	}
+	else{
+		var newCell = row.insertCell(0);
+		newCell.innerHTML = code;
+		
+		var newCell = row.insertCell(1);
+		newCell.innerHTML = "<div onclick=\"clearList('"+aui+"');\" style='cursor:pointer;"+colorLink+"'><u>"+str+"  "+linkAdd+"</u></div>";
+	}
+}
+
+
+var data_aui = new Array();
+
+function clearList(aui){
+	var tblList = document.getElementById("list_browse_icd9");
+    var tblBody = tblList.tBodies[0];
+	var lastRow = tblBody.rows.length;
+	
+	if(data_aui[data_aui.length-1] != aui){
+		data_aui.push(aui);
+	}
+	
+	for(var i=0;i<lastRow;i++){
+		tblBody.deleteRow(0);
+	}
+	
+	if(aui!='0'){
+		document.getElementById("row_action_browse").style.display='';
+	}
+	
+	listOfAllIcd(aui);
+}
+
+function prev_page(){
+	data_aui.splice(data_aui.length-1,1);
+	if(data_aui.length > 0){
+		clearList(data_aui[data_aui.length-1]);
+	}
+}
+
+function backToTop(){
+	while(data_aui.length) data_aui.pop();
+	clearList('0');
+}
+
+//autocomplete for icd9
+$(document).ready(function() {
+    $("#key_icd9").autocomplete("?mod=patient_icd_noheader&cmd=serach_icd9", {
+        minChars: 3,
+    	width: 350,
+    	mustMatch: true
+    });
+});
+
+$(document).ready(function() {
+$("#key_icd9").result(function(event, data, formatted) {
+		if (data) {
+		    var aui = data[1];
+//			alert(aui);
+			var regpid = document.getElementById('regpid').value;
+			var pid = document.getElementById('pid').value;
+			var did = document.getElementById('did').value;
+		    $.post('?mod=patient_icd_noheader&cmd=get_icd9',{aui:aui},
+                    function(data) {
+                        var hasil = $.evalJSON(data);
+                        if(hasil[0].status=='1'){   
+							if(cek_diagnosa(hasil[1].aui) == true){
+								add_icd9(hasil[1].aui,hasil[1].cui,hasil[1].code,hasil[1].str,hasil[1].id);
+								insert_icd_patient(pid,regpid,did,hasil[1].aui,hasil[1].cui,hasil[1].code,hasil[1].id)
+								document.getElementById('key_icd9').value='';
+							}
+							else{
+								alert("Kode ICD 9: "+aui+" Sudah ada di list");
+								document.getElementById('key_icd9').value='';
+							}
+                        } else {
+                            alert('Parameter tersebut tidak tersedia di sistem !');
+							document.getElementById('key_icd9').value='';
+                        }
+                    }
+            );   
+		}	
+});
+});
+
+//list icd10
+function load_data_icd9(){	
+	var regpid = document.getElementById('regpid').value;
+	var pid = document.getElementById('pid').value;
+	var otdkid  = document.getElementById("otdkid").value;
+	
+	$.post("?mod=patient_icd_noheader&cmd=getListDataIcd9ByPatient",{pid:pid,regpid:regpid,otdkid:otdkid},
+		function(data){
+			var hasil=$.evalJSON(data);
+			if(hasil[0].status=='1'){
+				for(var i=1;i<hasil.length;i++){
+					add_icd9(hasil[i].aui,hasil[i].cui,hasil[i].code,hasil[i].str,hasil[i].picd9);
+				}
+			}
+		}
+	);
+}
+
+
+function insert_icd_patient(pid,regpid,did,aui,cui,code,picd9){
+	var tblList = document.getElementById("list_icd9");
+	var otdkid  = document.getElementById("otdkid").value;
+	var tblBody = tblList.tBodies[0];
+	var lastRow = tblBody.rows.length;
+	var no_urut = lastRow;
+	$.post('?mod=patient_icd_noheader&cmd=insert_dataIcd9',{pid:pid,regpid:regpid,did:did,aui:aui,cui:cui,code:code,picd9:picd9,no_urut:no_urut,otdkid:otdkid},
+			function(data) {
+				var hasil = data;
+			}
+	);  
+}
+
+
+function add_icd9_fromList(aui){
+	var regpid = document.getElementById('regpid').value;
+	var pid = document.getElementById('pid').value;
+	var did = document.getElementById('did').value;
+	$.post('?mod=patient_icd_noheader&cmd=get_icd9',{aui:aui},
+			function(data) {
+				var hasil = $.evalJSON(data);
+				if(hasil[0].status=='1'){
+					if(cek_diagnosa(aui) == true){
+						add_icd9(hasil[1].aui,hasil[1].cui,hasil[1].code,hasil[1].str,hasil[1].id);
+						insert_icd_patient(pid,regpid,did,hasil[1].aui,hasil[1].cui,hasil[1].code,hasil[1].id)
+					}
+					else{
+						alert("Kode ICD 9: "+aui+" Sudah ada di list");
+					}
+				} else {
+					alert('Parameter tersebut tidak tersedia di sistem !');
+				}
+			}
+	);  
+}
+
+function cek_diagnosa(aui){
+    var tblList    = document.getElementById("list_icd9");
+    var tblBody    = tblList.tBodies[0];
+	var rows     = tblBody.rows.length;
+
+	if(rows > 0){
+		for (var i = 0; i < rows; i++) {
+			if(document.getElementById('aui['+i+']').value == aui)
+				return false;
+		}
+	}
+	
+	return true;
+}
+
+function add_icd9(aui,cui,code,str,picd9){
+	var tblList = document.getElementById("list_icd9");
+    var tblBody = tblList.tBodies[0];
+	var lastRow = tblBody.rows.length;
+	var row     = tblBody.insertRow(lastRow);	
+	row.setAttribute("class", "odd");
+
+    
+    var newCell = row.insertCell(0);
+	newCell.innerHTML = lastRow+1;
+    			
+	var newCell = row.insertCell(1);
+	newCell.innerHTML = code;
+	newCell.innerHTML+= "<input type='hidden' name='aui[]' id='aui["+lastRow+"]' value='"+aui+"' />";
+	newCell.innerHTML+= "<input type='hidden' name='cui["+aui+"]' id='cui["+aui+"]' value='"+cui+"' />";
+	newCell.innerHTML+= "<input type='hidden' name='code["+aui+"]' id='code["+aui+"]' value='"+code+"' />";
+	newCell.innerHTML+= "<input type='hidden' name='str["+aui+"]' id='str["+aui+"]' value='"+str+"' />";
+	newCell.innerHTML+= "<input type='hidden' name='picd9["+aui+"]' id='picd9["+aui+"]' value='"+picd9+"' />";
+    
+    var newCell = row.insertCell(2);
+	newCell.align='center';
+	newCell.innerHTML = str;
+    
+    var newCell = row.insertCell(3);
+	newCell.align='center';
+	newCell.innerHTML = "<img src=\"images/mark1.gif\" onclick=\"removeRow(" + lastRow + ")\" border=\"0\" alt=\"Remove this item\" style=\"cursor:pointer;\" />";
+}
+
+function updateIndex(id,rows) {
+    var tblList         = document.getElementById("list_icd9");
+    var tblBody         = tblList.tBodies[0];	
+    
+	var j=0;
+	for (var i = 0; i < rows; i++) {
+		var aui = document.getElementById('aui['+i+']').value;
+		var cui = document.getElementById('cui['+aui+']').value;
+		var picd9 = document.getElementById('picd9['+aui+']').value;
+		var code = document.getElementById('code['+aui+']').value;
+		var str = document.getElementById('str['+aui+']').value;
+		var no_urut=j+1;
+		
+		if(i != id){
+			tblBody.rows[j].cells[0].innerHTML  =no_urut;
+			tblBody.rows[j].cells[1].innerHTML  =code;
+			tblBody.rows[j].cells[1].innerHTML  +="<input type='hidden' name='aui[]' id='aui["+j+"]' value='"+aui+"' />";
+			tblBody.rows[j].cells[1].innerHTML  +="<input type='hidden' name='cui["+aui+"]' id='cui["+aui+"]' value='"+cui+"' />";
+			tblBody.rows[j].cells[1].innerHTML  +="<input type='hidden' name='code["+aui+"]' id='code["+aui+"]' value='"+code+"' />";;
+			tblBody.rows[j].cells[1].innerHTML  +="<input type='hidden' name='str["+aui+"]' id='str["+aui+"]' value='"+str+"' />";
+			tblBody.rows[j].cells[1].innerHTML  +="<input type='hidden' name='picd9["+aui+"]' id='picd9["+aui+"]' value='"+picd9+"' />";
+			tblBody.rows[j].cells[2].innerHTML  =str;
+			tblBody.rows[j].cells[3].innerHTML ="<img src=\"images/mark1.gif\" onclick=\"removeRow(" +j+ ")\" border=\"0\" title=\"{Hapus Item}\" style=\"cursor:pointer;\" />";
+			
+			$.post('?mod=patient_icd_noheader&cmd=update_nomorUrutIcd9',{picd9:picd9,no_urut:no_urut},
+				function(data){
+					var hasil = data;
+				}
+			);
+			j++;
+		}
+		else{
+			tblBody.deleteRow(id);
+			$.post('?mod=patient_icd_noheader&cmd=delete_dataIcd9',{picd9:picd9},
+			function(data) {
+				var hasil = data;
+			}
+	);
+		}
+    }
+}
+
+function removeRow(id){
+    var tblList    = document.getElementById("list_icd9");
+    var tblBody    = tblList.tBodies[0];
+	var aui = document.getElementById('aui['+id+']').value;
+	var picd9 = document.getElementById('picd9['+aui+']').value;
+	var rows = tblBody.rows.length;
+	updateIndex(id,rows);
+}
+
+function popup_addicd(from=''){
+    var key = $('#keycari').val();
+    NewWindow('?mod=cari_icd10&pid={VPID}&regpid={VREGPID}&key='+key+'&did={VDID}&fnew={fnew}&from='+from+'&{SID}','cari_icd10',925,600,'yes');
+}
+
+
+function popup_add_icopimg(url) {
+	var key = $('#keycari').val();
+    NewWindow(url,'cari_icopim',925,600,'yes');
+}
+
+function copyIcd ()
+{
+	if (confirm('Copy ICD 10 Pasien Ke ICD 10 Casemix ? '))
+    	window.location.replace('?mod=patient_icd_noheader&cmd=patient_icd_copy_to_casemix&pid={VPID}&regpid={VREGPID}&did={VDID}&{SID}&from_eklaim={VFROM_KLAIM}');
+
+	return false;
+}
+
+function reloadKlaim()
+{
+  if('{VFROM_KLAIM}' == 't'){
+    window.opener.location.reload();
+  }
+}
+</script>
+
+<body onLoad="load_data_icd9()">
+
+	<form class="forms clear" style="border: none; box-shadow: none;">	
+		<input type="hidden" value="{darimana}"	name="darimana" id="darimana"/>
+		<input type="hidden" value="{otdkid}" name="otdkid" id="otdkid"/>
+		<header style="display:{DISPOK}">Search ICD 10 Pasien</header>
+		
+		<table width="100%" class="typ1" style="border: none; box-shadow: none;display:{DISPOK}">
+			<tr>
+				<td width="50%" style='display:{VNONE_BPJS}'>
+					<header style="border:none">ICD 10 Pasien</header>
+					<footer>
+						<div class="left"><input type="button" name="btncari" class="btn btn-small btn-default" value="{FIND}" onClick="popup_addicd()" /></div>
+						<input type="button" value="Histori Kunjungan" name="btnkunj" id="buttonsRed" class="btn btn-small btn-default" onClick="NewWindow('index.php?mod=patient_icd_noheader&cmd=icd_histori&pid={VPID}&regpidd={VREGPID}&{SID}','select_formula',1000,600,'yes');"/>
+						<input type="button" value="SOAP" name="btnsoap" id="buttonsRed" class="btn btn-small btn-default" onClick="NewWindow('index.php?mod=all_soap&pid={VPID}&regpidd={VREGPID}&{SID}','select_formula',1000,600,'yes');"/>
+					</footer>
+				</td>
+				<td width="50%">
+					<header style="border:none">ICD 10 Casemix</header>
+					<footer>
+						<div class="left">
+							<input type="button" name="btncari" class="btn btn-small btn-default" value="{FIND}" onClick="popup_addicd('eklaim')" />
+							<input type="button" name="btn_copy" class="btn btn-small btn-default" value="{{Copy ICD 10 Pasien}}" onclick="copyIcd();" />
+						</div>
+						<input type="button" value="SOAP" name="btnsoap" id="buttonsRed" class="btn btn-small btn-default" onClick="NewWindow('index.php?mod=all_soap&pid={VPID}&regpidd={VREGPID}&{SID}','select_formula',1000,600,'yes');"/>
+					</footer>
+				</td>
+			</tr>
+			<tr>
+				<td style='display:{VNONE_BPJS}'>
+					<table width="100%" class="typ1" style="border: none; box-shadow: none;">
+						<thead>
+							<tr>
+								<th width="5%" align="center"><strong>{KICD}</strong></th>
+								<th align="center" width="30%"><strong>{ICD}</strong></th>
+								<th align="center" width="5%"><strong>{KDIAG}</strong></th>
+								<th align="center" width="30%"><strong>{DIAG}</strong> </th>
+								<th align="center" width="54" style="display:none;"><strong>{KDI}</strong></th>
+								<th width="123" align="center" style="display:none;"><strong>{NDI}</strong></th>
+								<th width="10%" align="center"><strong>{ISD}</strong></th>
+								<th width="10%" align="center"><strong>{ISB}</strong></th>
+								<th style="display:none" width="10%" align="center"><strong>KASUS</strong></th>
+								<th align="center" width="5%"><strong>{KETERANGAN}</strong></th>
+								<th align="center" width="5%"><strong>{FUNGSI}</strong></th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr>
+								<td colspan="11" valign="middle"><strong>+ UTAMA</strong></td>
+							</tr>
+							<!-- BEGIN DYNAMIC BLOCK: row1 -->
+							<tr>
+								<td valign="middle">{KICD}</td>
+								<td width="30%" valign="middle">{ICD}</td>
+								<td width="5%" valign="middle">{KDIAG}</td>
+								<td width="30%" valign="middle">{DIAG}</td>
+								<td width="54" valign="middle" style="display:none;">{VKDI}&nbsp;</td>
+								<td width="123" valign="middle" style="display:none;">{VNDI}&nbsp;</td>
+								<td width="10%" align="center" valign="middle">{IS_D}</td>
+								<td width="10%" align="center" valign="middle">{IS_B}&nbsp;</td>
+								<td style="display:none" width="10%" align="center" valign="middle">{VKASUS}&nbsp;</td>
+								<td width="5%" align="center" valign="middle">{VKETERANGAN}</td>
+								<td width="5%" align="center" valign="middle">{VFUNGSI}&nbsp;</td>
+							</tr>
+							<!-- END DYNAMIC BLOCK: row1 -->
+							<tr>
+								<td colspan="11" valign="middle"><strong>+ TAMBAHAN </strong></td>
+							</tr>
+							<!-- BEGIN DYNAMIC BLOCK: row2 -->
+							<tr>
+								<td valign="middle">{KICDT}</td>
+								<td width="30%" valign="middle">{ICDT}</td>
+								<td width="5%" valign="middle">{KDIAGT}</td>
+								<td width="30%" valign="middle">{DIAGT}</td>
+								<td width="54" valign="middle" style="display:none;">{VKDIT}&nbsp;</td>
+								<td width="123" valign="middle" style="display:none;">{VNDIT}&nbsp;</td>
+								<td width="10%" align="center" valign="middle">{IS_DT}</td>
+								<td width="10%" align="center" valign="middle">{IS_BT}&nbsp;</td>
+								<td style="display:none" width="10%" align="center" valign="middle">{VKASUS}&nbsp;</td>
+								<td width="5%" align="center" valign="middle">{VKETERANGANT}</td>
+								<td width="5%" align="center" valign="middle">{VFUNGSIT}&nbsp;</td>
+							</tr>
+							<!-- END DYNAMIC BLOCK: row2 -->
+						</tbody>
+						<tr>
+						<td align="center" colspan="11">{KET}&nbsp;</td>
+						</tr>
+					</table> 
+				</td>
+				
+				<td>
+					<table width="100%" class="typ1" style="border: none; box-shadow: none;">
+						<thead>
+							<tr>
+								<th width="5%" align="center"><strong>{KICD}</strong></th>
+								<th align="center" width="30%"><strong>{ICD}</strong></th>
+								<th align="center" width="5%"><strong>{KDIAG}</strong></th>
+								<th align="center" width="30%"><strong>{DIAG}</strong> </th>
+								<th align="center" width="54" style="display:none;"><strong>{KDI}</strong></th>
+								<th width="123" align="center" style="display:none;"><strong>{NDI}</strong></th>
+								<th width="10%" align="center"><strong>{ISD}</strong></th>
+								<th width="10%" align="center"><strong>{ISB}</strong></th>
+								<th style="display:none" width="10%" align="center"><strong>KASUS</strong></th>
+								<th align="center" width="5%"><strong>{KETERANGAN}</strong></th>
+								<th align="center" width="5%"><strong>{FUNGSI}</strong></th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr>
+								<td colspan="11" valign="middle"><strong>+ UTAMA</strong></td>
+							</tr>
+							<!-- BEGIN DYNAMIC BLOCK: row1e -->
+							<tr>
+								<td valign="middle">{KICD}</td>
+								<td width="30%" valign="middle">{ICD}</td>
+								<td width="5%" valign="middle">{KDIAG}</td>
+								<td width="30%" valign="middle">{DIAG}</td>
+								<td width="54" valign="middle" style="display:none;">{VKDI}&nbsp;</td>
+								<td width="123" valign="middle" style="display:none;">{VNDI}&nbsp;</td>
+								<td width="10%" align="center" valign="middle">{IS_D}</td>
+								<td width="10%" align="center" valign="middle">{IS_B}&nbsp;</td>
+								<td style="display:none" width="10%" align="center" valign="middle">{VKASUS}&nbsp;</td>
+								<td width="5%" align="center" valign="middle">{VKETERANGAN}</td>
+								<td width="5%" align="center" valign="middle">{VFUNGSI}&nbsp;</td>
+							</tr>
+							<!-- END DYNAMIC BLOCK: row1e -->
+							<tr>
+								<td colspan="11" valign="middle"><strong>+ TAMBAHAN </strong></td>
+							</tr>
+							<!-- BEGIN DYNAMIC BLOCK: row2e -->
+							<tr>
+								<td valign="middle">{KICDT}</td>
+								<td width="30%" valign="middle">{ICDT}</td>
+								<td width="5%" valign="middle">{KDIAGT}</td>
+								<td width="30%" valign="middle">{DIAGT}</td>
+								<td width="54" valign="middle" style="display:none;">{VKDIT}&nbsp;</td>
+								<td width="123" valign="middle" style="display:none;">{VNDIT}&nbsp;</td>
+								<td width="10%" align="center" valign="middle">{IS_DT}</td>
+								<td width="10%" align="center" valign="middle">{IS_BT}&nbsp;</td>
+								<td style="display:none" width="10%" align="center" valign="middle">{VKASUS}&nbsp;</td>
+								<td width="5%" align="center" valign="middle">{VKETERANGANT}</td>
+								<td width="5%" align="center" valign="middle">{VFUNGSIT}&nbsp;</td>
+							</tr>
+							<!-- END DYNAMIC BLOCK: row2e -->
+						</tbody>
+						<tr>
+						<td align="center" colspan="11">{KET}&nbsp;</td>
+						</tr>
+					</table> 
+				</td>
+			</tr>
+		</table>
+		     	
+
+		<header style="display:{mcunone};">Search ICD 9</header>
+
+		<div class="padding-10 form-bg" style="display:{mcunone};">
+			<fieldset style="{DISP_ICD_IN}">
+				<div>
+					<input type="text" size="50" name="key_icd9" id="key_icd9" class="textbox ac_input" value="" autocomplete="off" />
+				</div>
+			</fieldset>
+		</div>
+		<footer>
+			<input class="btn btn-small btn-primary buttons" type="button" name="browse" value="Cari" onClick="browseAllICd9(this)" />
+		</footer>
+
+		<table width="100%" id="list_icd9" class="typ1" style="margin: 0; padding: 0; border: none; box-shadow: none;display:{mcunone};" >
+			<thead>
+				<tr>
+					<th>NO</th>
+					<th>Code</th>
+					<th>ICD 9 Name</th>
+					<th>Action</th>
+				</tr>
+			</thead>
+			<tbody>
+			</tbody>
+		</table>
+
+		<footer style="display:{DISPOK2}">
+      <input class="btn btn-small btn-primary buttons" type="button" name="add" value="SIMPAN" onClick="add_belakang();" />
+    </footer>
+
+		<input type="hidden" name="regpid" id="regpid" value="{VREGPID}" />
+		<input type="hidden" name="pid" id="pid" value="{VPID}" />
+		<input type="hidden" name="did" id="did" value="{VDID}" />
+		<input type="hidden" name="deftab" id="did" value="tab-3"  />
+
+	</form>  
+
+	<!-- BEGIN DYNAMIC BLOCK: row4 -->
+	<!-- END DYNAMIC BLOCK: row4 -->
+
+</body>

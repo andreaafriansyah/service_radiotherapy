@@ -1,0 +1,71 @@
+<!-- start doctor_payment_list_detail -->
+<div class="general-container"> 
+    
+    <form class="forms">
+        <header>Informasi Pasien</header>
+        <div class="padding-10 form-bg">
+            <fieldset class="hlf">
+                <div>
+                    <label>{{Nama Pasien}}</label>
+                    <span>{VNAMA}</span>
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{{No.RM}}</label>
+                    <span>{VRM}</span>
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{{No.REG}}</label>
+                    <span>{VREG}</span>
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label>{{Kelas BPJS}}</label>
+                    <span>{VKELASBPJS}</span>
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label>{{Tarif INACBG}}</label>
+                    <span>{VINACBG}</span>
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <input class="btn btn-primary" type="button" value="Tutup" onclick="window.close();">
+        </footer>
+    </form>
+    <table width="100%" class="typ1">
+        <div class="header">{{Detail Jasa Dokter}}</div>
+        <thead>
+            <tr> 
+                <th width="5%" align="center">{{No}}</td>
+                <th align="center">{{Komponen Biaya}} </td>
+                <th width="13%" align="center">{{Jumlah}}</td>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr> 
+                <td align="right">{VNO}.</td>
+                <td>{VDESC}</td>
+                <td align="right">{VSUBTOT}</td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+        <tfoot>
+            <tr> 
+                <td colspan="2" align="right"><strong>{{TOTAL}}</strong></td>
+                <td align="right"><strong>{VTOTAL}</strong></td>
+            </tr>
+        </tfoot>
+    </table>
+
+</div>
+
+<!-- end doctor_payment_list_detail -->
+

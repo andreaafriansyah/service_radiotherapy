@@ -1,0 +1,67 @@
+<!-- start list_tindakan_rehab_medik --> 
+<h1>{TITLE}</h1>
+<div class="listing">
+<table width="100%">
+<tr>
+	<th rowspan="2" align="center">
+		{NO}
+	</th>
+	<th rowspan="2" align="center">
+		{KODE}
+	</th>
+	<th width="50%" rowspan="2" align="center">
+		{NAMA}
+	</th>
+	<th colspan="{COLS}" align="center">
+		{TYPE}
+	</th>
+</tr>
+<tr>
+	<!-- BEGIN DYNAMIC BLOCK: subtype -->
+	<th align="center">
+		{SUBTYPE}
+	</th>
+	<!-- END DYNAMIC BLOCK: subtype -->
+</tr>
+<!-- BEGIN DYNAMIC BLOCK: poly -->
+<tr>
+	<td colspan="{COLS2}">
+		<strong>{POLY_NAME}</strong>
+	</td>
+</tr>
+<!-- BEGIN DYNAMIC BLOCK: subpoly -->
+<tr>
+	<td>
+		{VNO}
+	</td>
+	<td>
+		{VKODE}
+	</td>
+	<td>
+		{VNAMATDK}
+	</td>
+	<td>
+		{VDOKTER}
+	</td>
+	<td>
+		{VRS}
+	</td>
+	<td>
+		{VJP}
+	</td>
+	<td>
+		{VOTHER}
+	</td>
+	<td>
+		{VTOTAL}
+	</td>
+</tr>
+<!-- END DYNAMIC BLOCK: subpoly -->
+<!-- END DYNAMIC BLOCK: poly -->
+<tfoot>
+	<tr><td colspan="8"></td></tr>
+</tfoot>
+</table>
+<input type="button" name="add" value="{ADD}" onclick="NewWindow('?mod=tambah_tindakan&did={DID}&{SID}&act=tamlist','Tindakan','1000','400','yes');return false;">
+</div>
+<!-- end list_tindakan_rehab_medik -->

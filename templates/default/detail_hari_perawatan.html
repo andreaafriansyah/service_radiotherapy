@@ -1,0 +1,75 @@
+<!-- B:detail_hari_perawatan.html -->
+<div class="general-container">
+
+	<table width="100%" class="typ1 strp">
+		<div class="header">
+			<div class="search-toggle" style="float: right;">
+				{CLASS_ROOM} : {VCLASS_ROOM} ::: {PERIODE} : {TGL1} s.d. {TGL2}
+			</div>
+			Detail Hari Perawatan &amp; Lama Dirawat Pasien
+		</div>
+		<thead>
+			<tr>
+				<th>No.</th>
+				<th>Nama Pasien</th>
+				<th>No. Registrasi</th>
+				<th>Tgl. Masuk Kamar</th>
+				<th>Tgl. Keluar Kamar</th>
+				<th>Kamar</th>
+				<th>Hari Perawatan*</th>
+				<th>Lama Dirawat**</th>
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr>
+				<td>{VNO}</td>
+				<td>
+					{VNAMA_PASIEN}
+					<span class="medrec">{VRM}</span>
+				</td>
+				<td align="center">{VNO_REG}</td>
+				<td align="center">{VTGL_MASUK}</td>
+				<td align="center">{VTGL_KELUAR}</td>
+				<td>{VKAMAR_AWAL}</td>
+				<td align="right">{VHP}</td>
+				<td align="right">{VLD}</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+		<tfoot>
+			<tr>
+				<td align="center" colspan="3"><b>T O T A L</b></td>
+				<td align="center"><b>{VTOTAL_IN}</b></td>
+				<td align="center"><b>{VTOTAL_OUT}</b></td>
+				<td></td>
+				<td align="right"><b>{VTOTAL_HP}</b></td>
+				<td align="right"><b>{VTOTAL_LD}</b></td>
+			</tr>
+		</tfoot>
+	</table>
+		
+	<table width="100%" class="typ2">
+		<div class="header">Keterangan</div>
+		<tr>
+			<td width="50%">
+				<!--	<span>* HARI PERAWATAN</span>
+				Menghitung banyaknya beban merawat pasien dalam suatu periode. <br>
+				Rumus : ( tgl. keluar <u>atau</u> tgl. hari ini dalam suatu periode <u>atau</u> tgl. akhir dalam satu periode - tgl. masuk <u>atau</u> tgl. awal dalam satu periode) + 1 <br>
+				Satuan : hari-pasien <br>-->
+				hari perawatan ( sisa pasien di rawat pada periode tertentu ) = Jumlah pasien yang di rawat pada saat itu  + pasien masuk di tanggal itu - pasien pulang di tanggal itu
+			</td>
+			<td>
+				<span>** LAMA DIRAWAT</span>
+				Menghitung berapa hari lamanya seorang pasien dirawat inap pada satu episode perawatan. Untuk pasien yang belum keluar, belum bisa di hitung Lama Dirawat nya.<br>
+				Rumus : tgl. keluar (keluar dari RS, hidup maupun mati) - tgl. masuk<br>
+				Satuan : hari <br>
+			</td>
+		</tr>
+	</table>
+
+</div>
+<script type="text/javascript">
+	if(typeof tableScroll == 'function'){tableScroll('mainTable');}
+</script>
+<!-- B:detail_hari_perawatan.html -->

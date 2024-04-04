@@ -1,0 +1,44 @@
+<!-- START: mutu_list_unit_kecelkaan_add.html -->
+<script type="text/javascript">
+function open_new() {
+    window.open("?mod=mutu&cmd=mutu_list_unit_kecelakaan_add&{SID}", "Edit Operasi Room", "width=500,height=400");
+}
+</script>
+<!-- <h1 style="text-transform: uppercase;">{TITLE}</h1> -->
+<form name="frm" id="frm" method="POST" action="?mod=mutu&cmd=mutu_act_list_unit_kecelakaan_add&mmukid={MMUKID}&action={VACTION}&{SID}" class="forms" style="width: ;">
+	<header>{TITLE}</header>
+    <!-- <table width="100%">
+		<tr>
+	    	<td class="Label">Nama Unit</td>
+	    	<td>
+				<input type="text" id="name" name="name" value="{VNAME}"  size="75%" />
+	    	</td>
+	  	</tr>
+	  	<tr>
+	    	<td class="Label">Kepala Unit</td>
+	    	<td>
+				{VCMBHEAD}
+	    	</td>
+	  	</tr>
+
+	  	
+	</table> -->
+    <div class="padding-10 form-bg">
+        <fieldset class="sxt">
+            <div>
+                <label for="">Nama Unit</label>
+                <input type="text" id="name" name="name" value="{VNAME}" size="75%" />
+            </div>
+        </fieldset>
+        <fieldset class="sxt">
+            <div>
+                <label for="">Kepala Unit</label>
+                {VCMBHEAD}
+            </div>
+        </fieldset>
+    </div>
+    <footer>
+        <input class="btn btn-primary" type="submit" name="view" id="view" value="{{Simpan}}" />&nbsp;
+    </footer>
+</form>
+<!-- END: mutu_list_unit_kecelkaan_add.html -->

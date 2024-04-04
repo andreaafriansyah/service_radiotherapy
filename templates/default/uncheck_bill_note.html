@@ -1,0 +1,21 @@
+<!-- start uncheck_bill_note-->
+<font color="#FF0000">{ERRMSG}</font> 
+<form name="frmNote" action="?mod=popup_uncheck_bill&cmd=act_insert_uncheck&bprid={VBPRID}&{SID}" method="post">
+<input type="hidden" id="bprid" name="bprid" value="{VBPRID}">
+<table width="100%"    >
+	<tr> 
+		<td colspan="2" >{TITLE}</td>
+	</tr>
+	<tr> 
+		<td width="60">Note</td>
+		<td width="146" ><textarea name="note" type="note"  size="30" maxlength="225">{VNOTE}</textarea></td>
+	</tr>
+	<tr align="center"> 
+		<td colspan="2">
+		  <input type="submit" name="submit" value="{BTN_OK}" >
+			<input type="button" name="submit" value="{BTN_CANCEL}"  onClick="javascript: window.close();">
+		</td>
+	</tr>
+</table>
+</form>
+<!-- end uncheck_bill_note -->

@@ -1,0 +1,196 @@
+<!-- start patient_form_rrpp_window2 -->
+<style>
+    td.group.tits           { background: #99BBE8; padding: 10px; }
+    td.label                { vertical-align: middle; }
+    input {border:none; border-bottom:1px solid black;}
+</style>
+<script type="text/javascript">
+function showhide_act(){
+    if(document.getElementById("kontrol").checked == false){
+        // $("#ket_kontrol").fadeOut("medium");
+        $("#tgl_kontrol").fadeOut("medium");
+    }else{
+        // $("#ket_kontrol").fadeIn("medium"); 
+        $("#tgl_kontrol").fadeIn("medium");
+    }
+    if(document.getElementById("kondisi").checked == false){$("span#kondisi,input#ket_kondisi").fadeOut("medium");}else{$("span#kondisi,input#ket_kondisi").fadeIn("medium");}
+    if(document.getElementById("lain").checked == false){$("#ket_lain").fadeOut("medium");}else{$("#ket_lain").fadeIn("medium");}
+}
+$(document).ready(function(){
+    if(document.getElementById("kontrol").checked == false){
+        // $("#ket_kontrol").css("display","none");
+        $("#tgl_kontrol").css("display","none");
+    }else{
+        // $("#ket_kontrol").css("display","");
+        $("#tgl_kontrol").css("display","");
+    }
+    if(document.getElementById("kondisi").checked == false){$("span#kondisi,input#ket_kondisi").css("display","none");}else{$("span#kondisi,input#ket_kondisi").css("display","");}
+    if(document.getElementById("lain").checked == false){$("#ket_lain").css("display","none");}else{$("#ket_lain").css("display","");}
+
+    $("#frm input[type=radio]").each(function(){MWJ_findObj($(this).attr("disabled","disabled"))});
+    $("#frm input,textarea").each(function(){MWJ_findObj($(this).attr("readonly","readonly"))});
+    
+});
+function printPageFirst() 
+{   
+    document.getElementById('divButtons').style.display='none';
+    window.print();
+    window.close();
+} 
+</script>
+<body>
+<div class="print_function" id="divButtons" style="display: {SHOW};">
+  <input type="button" value="Print"  onclick="printPageFirst();" />
+  <input type="button" value="Close" onclick="JavaScript:window.close();" />
+</div>
+<div class="print">
+<form method="post" name="frm" id="frm" action="?mod=patient_ops_actadd_r2pp&regpid={VREGPID}&pid={VPID}">
+<input type="hidden" name="check" id="check" value={check}></input>
+<table width="100%">
+    <tr>
+        <td rowspan="3" align="center" colspan="2"><img src="images/logo_print.png" width="80px"></img><br><b>RS. ROEMANI MUHAMMADIYAH</b></td>
+        <td rowspan="3" align="center" colspan="2" style="font-size:18pt;"><b>RESUME PASIEN PULANG</b></td>
+        <td class="label" width="13%">Nama</td>
+        <td colspan="2" > : {NAMAPAS}</td>
+    </tr>
+    <tr>
+        <td class="label">No. RM</td>
+        <td colspan="2" > : {NORM}</td>
+    </tr>
+    <tr>
+        <td class="label">Tgl. Lahir</td>
+        <td colspan="2" > : {TGLLAHIR}</td>
+    </tr>
+    <tr>
+        <td class="label" width="13%">Jenis Kelamin</td>
+        <td colspan="2" width="25%">: {JENKEL}</td>
+        <td class="label" width="13%">Tanggal Masuk</td>
+        <td colspan="3" width="25%">: {TGLMASUK}</td>
+    </tr>
+    <tr>
+        <td class="label">Agama</td>
+        <td colspan="2">: {AGAMA}</td>
+        <td class="label">Tanggal Keluar</td>
+        <td colspan="2">: {TGLKELUAR}</td>
+    </tr>
+    <tr>
+        <td class="label">Pekerjaan</td>
+        <td colspan="2">: {PEKERJAAN}</td>
+        <td class="label">Dokter Merawat</td>
+        <td colspan="2">: {DOKMERAWAT}</td>
+    </tr>
+    <tr>
+        <td class="label">Alamat</td>
+        <td rowspan="2" colspan="2">: {ALAMAT}</td>
+        <td class="label">No. Telp/HP</td>
+        <td colspan="2">: {NOHP}</td>
+    </tr>
+    <tr>
+        <td></td>
+        <td class="label">Nama Jaminan</td>
+        <td colspan="2">: {JAMIN}</td>
+    </tr>
+    <tr>
+        <td class="label">Alasan masuk</td>
+        <td colspan="5" >{alasan_masuk}</td>
+    </tr>
+    <tr>
+        <td class="label">Diagnosa Masuk</td>
+        <td colspan="5">{diagnosa_masuk}</td>
+    </tr>
+    <tr>
+        <td class="label">Riwayat Penyakit</td>
+        <td colspan="5">{riwayat_penyakit}</td>
+    </tr>
+    <tr>
+        <td class="label">Anamnesa</td>
+        <td colspan="5">{anamnesa}</td>
+    </tr>
+    <tr>
+        <td class="label">Pemeriksaan Dokter</td>
+        <td colspan="5">{pemeriksaan}</td>
+    </tr>
+    <tr>
+        <td class="label">Tindakan Operasi</td>
+        <td colspan="5">{tdk_dokter}</td>
+    </tr>
+    <tr>
+        <td class="label">Laboratorium</td>
+        <td colspan="5">{laboratorium}</td>
+    </tr>
+    <tr>
+        <td class="label">Radiologi</td>
+        <td colspan="5">{radiologi}</td>
+    </tr>
+    <tr>
+        <td class="label">Diagnosa Utama</td>
+        <td colspan="5">{diagnosa_utama}</td>
+    </tr>
+    <tr>
+        <td class="label">Diagnosa Sekunder</td>
+        <td colspan="5">{diagnosa_sekunder}</td>
+    </tr>
+    <tr>
+        <td class="label"> Keadaan Pulang</td>
+        <td colspan="5">{keadaan_pulang}
+        </td>
+    </tr>
+    <tr>
+        <td class="label">Obat Yang Dibawa Pulang dan Aturan Pakai</td>
+        <td colspan="5">{obat}</td>
+    </tr>
+    <tr>
+        <td class="label" width="13.33%">Intruksi Tindak Lanjut</td>
+        <td>{tindak_lanjut}</td>
+        <td class="label" style="display: {disp_tgl}">Tanggal Kontrol</td>
+        <td colspan="3" style="display: {disp_tgl}">{vtgl_kontrol}</td>
+    </tr>
+    <tr>
+        <td colspan="4"></td>
+        <td colspan="2" align="center">
+            Tanda Tangan Dokter dan<br>
+            Nama Terang
+            <br><br><br><br>
+            {DOKMERAWAT}
+        </td>
+    </tr>
+    <tr>
+        <td colspan="5">
+            Keterangan :<br>
+            1. Lembar Pertama arsip rekam medis rawat inap<br>
+            2. Lembar kedua untuk pasien<br>
+            3. Lembar ketiga arsip/ BPJS/ Asuransi<br>
+        </td>
+        <td></td>
+    </tr>
+</table>
+</form>
+<script type="text/javascript">
+function print_page(){
+    popFullScreen("?mod=ranap_pengkajian_dokter_resume_nh&page=pengkajian_dokter_resume&pid={VPID}&regpid={VREGPID}&print=1");
+}
+function cek_form()
+{
+    $("#frm").submit(); 
+}
+function open_edit()
+{
+    if (confirm('Yakin ingin merubah ?')) {
+        var edit = $('#check').val();
+        if(edit == 'edit')
+        {
+            $("#frm input,textarea").each(function(){MWJ_findObj($(this).attr("disabled",""))});
+            $("#btns").css('display','');
+            $("#btnf").css('display','none');
+        }
+
+         $("#pemeriksaan").attr("disabled","disabled");
+            $("#tdk_dokter").attr("disabled","disabled");
+            $("#laboratorium").attr("disabled","disabled");
+            $("#radiologi").attr("disabled","disabled");
+            $("#diagnosa_utama").attr("disabled","disabled");
+            $("#diagnosa_sekunder").attr("disabled","disabled");
+    }
+}
+</script>
+<!-- end patient_form_rrpp_window2 -->

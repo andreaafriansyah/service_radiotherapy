@@ -1,0 +1,88 @@
+<!-- start alasan_po_form_select.html --> 
+
+<script src="assets/scripts/jquery-2.1.0.js"></script>
+
+<script src="assets/jquery_select2/select2.full.min.js"></script>
+<link rel="stylesheet" href="assets/jquery_select2/select2.css">
+
+<script type="text/javascript">
+	function select_alasan()
+	{
+		myalasan = $("#alasan_po option:selected").text();
+		//alert(myalasan);
+		$('#note_revisi').val(myalasan);
+
+		if(myalasan.toLowerCase()=='lainnya')
+		{
+			$('#mytxtlainnya').show();
+		}
+		else
+		{
+			$('#mytxtlainnya').hide();
+		}
+	}
+
+	function chkform()
+	{
+		myalasan = $("#alasan_po option:selected").text();
+
+		if(myalasan == '')
+		{
+			alert('Harap Pilih Alasan.');
+			return false;
+		}
+
+		if(myalasan.toLowerCase()=='lainnya')
+		{
+			txt_lainnya = $('#txt_lainnya').val();
+
+			if(txt_lainnya=='')
+			{
+				alert('Keterangan lainnya tidak boleh kosong.');
+				return false;
+			}
+
+			$('#note_revisi').val(myalasan+' : '+txt_lainnya);
+		}
+		else
+		{
+			$('#note_revisi').val(myalasan);
+		}
+
+		//alert('submit');
+		return true;
+	}
+</script>
+
+<div class="general-container">
+    <form id="form_alasan_po" action="?mod=farmasi_purchasing&cmd=act_deletePO&po_id={VPO}&spbgb={VKODE_SPBGB}&is_log={IS_LOG}&is_inpatient={VIS_INPATIENT}&is_lab={IS_LAB}&{MYSID}" method="POST" class="forms" onsubmit="return chkform()">
+        <header>{TITLE_P}</header>
+        <table id="table_alasan_po" width="100%">
+            <tr>
+                <td class="label">Keterangan Alasan</td>
+                <td>
+                    {CBALASANPO}
+                	<input type="hidden" name="note_revisi" id="note_revisi" value="" >
+                </td>
+            </tr>
+            <tr id="mytxtlainnya" style="display: none">
+                <td class="label"></td>
+                <td>
+                    <textarea name="txt_lainnya" id="txt_lainnya"></textarea>
+                </td>
+            </tr>
+        </table>
+    <footer>
+    <input id="save" type="submit" class="btn btn-primary" value="Cancel PO">
+    <input id="cancel" type="button" class="btn btn-default" value="batal" onclick="window.close();">
+    </footer>
+    </form>
+</div>
+
+<script>
+	(function(){
+		$('#alasan_po').select2();  // id combonya
+	}());
+</script>
+
+<!-- end alasan_po_form_select.html -->

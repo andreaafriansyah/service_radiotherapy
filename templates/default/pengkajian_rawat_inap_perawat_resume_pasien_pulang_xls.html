@@ -1,0 +1,220 @@
+<!--Start pengkajian_rawat_inap_perawat_resume_pasien_pulang.html-->
+<script src="images/adm.js"></script>
+<script type="text/javascript">
+function printPage() 
+{   
+  document.getElementById('divButtons').style.display='none'; 
+  window.print();
+    document.getElementById('divButtons').style.display='';
+  return false;
+} 
+
+function hideMe(id) {
+    document.getElementById(id).style.display = 'none';  
+}
+
+</script>
+<style type="text/css">
+table {
+    border-collapse:inherit;
+    border-spacing: 0;
+    border-bottom: 1px solid black;
+    border-right: 1px solid black;
+}
+
+.label{
+    font-weight: bold;
+}
+</style>
+
+<div class="subwrap">
+    <table width="100%" border="1">
+        <tr>
+            <td rowspan="4" align="center" width="15%"><img src="images/logo.png" width="50px;"><br><br><p style="font-size: 14px;"><b>RS ROEMANI MUHAMMADIYAH SEMARANG</b></p></td>
+            <td colspan="3" rowspan="3" align="center"><p style="font-size: 14px;"><b>RESUME PASIEN PULANG</b></p></td>
+            <td colspan="2" width="40%">Nama : {NAMA_PASIEN}</td>
+        </tr>
+        <tr>
+            <td colspan="2">NO RM : {NORM}</td>
+        </tr>
+        <tr>
+            <td colspan="2">Tgl Lahir / Umur : {TGL_LAHIR} / {UMUR}</td>
+        </tr>
+    </table>
+    <form action="?mod=ranap_pengkajian_perawat_resume_pasien_pulang_add&regpid={REGPID}&pid={PID}&{SID}" method="post" name="frm" id="frm">
+        <table width="100%" border="1">
+            <tbody>
+                <tr>
+                    <td class="label">Jenis Kelamin</td>
+                    <td colspan="2">{JK}</td>
+                    <td class="label">Tanggal Masuk</td>
+                    <td colspan="2">{TGL_MASUK}</td>
+                </tr>
+                <tr>
+                    <td class="label">Agama</td>
+                    <td colspan="2">{AGAMA}</td>
+                    <td class="label">Tanggal Keluar</td>
+                    <td colspan="2">{TGL_KELUAR}</td>
+                </tr>
+                <tr>
+                    <td class="label">Pekerjaan</td>
+                    <td colspan="2">{PEKERJAAN}</td>
+                    <td class="label">Dokter Merawat</td>
+                    <td colspan="2">{DOKTER}</td>
+                </tr>
+                <tr>
+                    <td class="label" rowspan="2">Alamat</td>
+                    <td rowspan="2" colspan="2">{ALAMAT}</td>
+                    <td class="label">No. Telp / HP</td>
+                    <td colspan="2">{CONTACT_TLP} / {CONTACT_HP}</td>
+                </tr>
+                <tr>
+                    <td class="label">Nama Jaminan</td>
+                    <td colspan="2">{JAMINAN}</td>
+                </tr>
+            </tbody>
+        </table>
+        <table width="100%" border="1">
+            <tbody>
+                <tr>
+                    <td class="label">Alasan Masuk</td>
+                    <td colspan="5">{ALASAN_MASUK}</td>
+                </tr>
+                <tr>
+                    <td class="label">Diagnosa Masuk</td>
+                    <td colspan="5">{DIAGNOSA_MASUK}</td>
+                </tr>
+                <tr>
+                    <td class="label">Riwayat Penyakit</td>
+                    <td colspan="5">{RIWAYAT_PENYAKIT}</td>
+                </tr>
+                <tr>
+                    <td class="label">Anamnesa</td>
+                    <td colspan="5">{ANAMNESA}</td>
+                </tr>
+                <tr>
+                    <td class="label" rowspan="2">Pemeriksaan</td>
+                    <td colspan="5">{VPEMERIKSAAN}</td>
+                </tr>
+                <tr>
+                    <td colspan="5">{KET_PEMERIKSAAN}</td>
+                </tr>
+                <tr>
+                    <td class="label">Diagnosa Utama</td>
+                    <td colspan="5">{DIAGNOSA_UTAMA}</td>
+                </tr>
+                <tr>
+                    <td colspan="6" class="group tits" style="font-weight: bold">Diagnosa Sekunder</td>
+                </tr>
+                <tr>
+                    <td colspan="6">
+                     <table width="100%" id="table_diagnosa_sekunder" border="1">
+                        <thead>
+                            <tr>
+                                <th colspan="3">No</th>
+                                <th colspan="3">Diagnosa Sekunder</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                         <!-- BEGIN DYNAMIC BLOCK: diagnosa_sekunder -->
+                            <tr>
+                                <td align="center" id="no_diagnosa_sekunder" colspan="3">{NO}</td>
+                                <td colspan="3">{DIAGNOSA_SEKUNDER}</td>
+                            </tr>
+                          <!-- END DYNAMIC BLOCK: diagnosa_sekunder -->
+                        </table>
+                    </td>
+                </tr>
+                <tr>
+                    <td colspan="6" class="group tits" style="font-weight: bold">Tindakan Dokter / Operasi</td>
+                </tr>
+                <tr>
+                    <td colspan="6">
+                     <table width="100%" id="table_tindakan_dokter" border="1">
+                        <thead>
+                            <tr>
+                                <th colspan="3">No</th>
+                                <th colspan="3">Tindakan Dokter / Operasi</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                         <!-- BEGIN DYNAMIC BLOCK: tindakan_dokter -->
+                            <tr>
+                                <td colspan="3" align="center" id="no_tindakan_dokter">{NO}</td>
+                                <td colspan="3">{TINDAKAN_DOKTER}</td>
+                            </tr>
+                          <!-- END DYNAMIC BLOCK: tindakan_dokter -->
+                        </table>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="label">Keadaan Pulang</td>
+                    <td colspan="5">{VKEADAAN_PULANG}</td>
+                </tr>
+                <tr>
+                    <td colspan="6" class="group tits" style="font-weight: bold">Obat Yang Dibawa Pulang dan Aturan Pakai</td>
+                </tr>
+                <tr>
+                    <td colspan="6">
+                     <table width="100%" id="table_obat_dipakai" border="1">
+                        <thead>
+                            <tr>
+                                <th colspan="2">No</th>
+                                <th colspan="2">Obat Yang Dipakai</th>
+                                <th colspan="2">Aturan Pakai</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                         <!-- BEGIN DYNAMIC BLOCK: obat_dipakai -->
+                            <tr>
+                                <td colspan="2" align="center" id="no_obat_dipakai">{NO}</td>
+                                <td colspan="2">{OBAT_DIPAKAI}</td>
+                                <td colspan="2" align="center">{ATURAN_PAKAI}</td>
+                            </tr>
+                          <!-- END DYNAMIC BLOCK: obat_dipakai -->
+                        </table>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="label" rowspan="5">Intruksi Tindakan Lanjut</td>
+                    <td>{VKONTROL}</td>
+                    <td colspan="4">{KET_KONTROL}</td>
+                </tr>
+                <tr>
+                    <td>{VKONDISI}</td>
+                    <td colspan="4">{KET_KONDISI_GAWAT}</td>
+                </tr>
+                <tr>
+                    <td>{VLAINNYA1}</td>
+                    <td colspan="4">{KET_LAIN_LAIN_1}</td>
+                </tr>
+                <tr>
+                    <td>{VLAINNYA2}</td>
+                    <td colspan="4">{KET_LAIN_LAIN_2}</td>
+                </tr>
+                <tr>
+                    <td>{VLAINNYA3}</td>
+                    <td colspan="4">{KET_LAIN_LAIN_3}</td>
+                </tr>
+                <tr>
+                    <td colspan="4"></td>
+                    <td colspan="2" align="center">Tanda Tangan Dokter dan Nama Terang</td>
+                </tr>
+                <tr>
+                    <td colspan="4"></td>
+                    <td colspan="2" align="center"><br><br><br></td>
+                </tr>
+                <tr>
+                    <td colspan="4"></td>
+                    <td colspan="2" align="center">{DOKTER}</td>
+                </tr>
+            </tbody>
+        </table>
+        <table width="100%" border="1">
+            <tr>
+                <td colspan="6">Keterangan<br>1. Lembar Pertama arsip rekam medis rawat inap<br>2. Lembar kedua untuk pasien<br>3. Lembar ketiga arsip/ BPJS/ Asuransi</td>
+            </tr>
+        </table>
+    </form>
+</div>
+<!--End pengkajian_rawat_inap_perawat_transfer_pasien.html 

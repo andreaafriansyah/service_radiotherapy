@@ -1,0 +1,66 @@
+<!-- B:report_morphine_print.html -->
+<style type="text/css">
+	#hhr ul li span {width: 155px;}
+	table th {text-transform:uppercase;}
+	table.pad th { padding:5px; border:1px solid #000 !important; }
+	table.pad td { padding:4px; border:1px solid #000 !important; }
+</style>
+
+<!-- BEGIN DYNAMIC BLOCK: print -->
+<div id="functions" >
+	<ul>
+		<li><a href="#" onClick="window.print();">Print</a></li>
+		<li><a href="#" onClick="window.location.replace('print_no_style.php?{URL_XLS}');">Export to Excel</a></li>
+		<li><a href="#" onClick="window.close();">Close</a></li>
+	</ul>
+</div>
+<!-- END DYNAMIC BLOCK: print -->
+
+<div id="previews">
+	<h3 class="ctr">{TITLE}</h3>
+	
+	<div id="hhr" class="hlf">
+		<ul>
+			<li><span>Nama Unit Layanan</span>: {RS NAME}</li>
+			<li><span>Provinsi, Kabupaten/Kota</span>: {RS PROVINSI}, KOTA {RS CITY}</li>
+		</ul>
+	</div>
+	<div id="hhr" class="hlf">
+		<ul>
+			<li><span>Tahun</span>: {TAHUN}</li>
+			<li><span>Bulan</span>: {BULAN}</li>
+		</ul>
+	</div>
+
+	<table width="100%" class="bdr1 pad" border="1">
+		<thead>
+			<tr>
+				<th width="2%" >No</th>
+				<th>Nama Produk</th>
+				<th>Satuan</th>
+				<th>Tanggal Diberikan</th>
+				<th>Nama Pasien</th>
+				<th>Alamat Pasien</th>
+				<th>Nama Dokter</th>
+				<th>Alamat Dokter</th>
+				<th width="5%">Jumlah</th>
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+				<tr>
+					<td align="right">{VNO}</td>
+					<td>{VNAMA_BRG}</td>
+					<td>{VSATUAN}</td>
+					<td align="center">{VTANGGAL_TRX}</td>
+					<td>{VNAMA_PASIEN}</td>
+					<td>{VALAMAT_PASIEN}</td>
+					<td>{VNAMA_DOKTER}</td>
+					<td>{VALAMAT_DOKTER}</td>
+					<td align="right">{VBANYAK}</td>
+				</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+	</table>
+</div>
+<!-- E:report_morphine_print.html -->

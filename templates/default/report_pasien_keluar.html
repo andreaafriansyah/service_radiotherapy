@@ -1,0 +1,205 @@
+<!-- start report_pasien_keluar.html -->
+<div class="general-container">
+
+<form method="POST" action="?mod=report_discharge&cmd=lap_pasien_keluar&{SID}" name="login_form" class="forms">
+  <input type="hidden" name="is_excel" id="is_excel">
+  <header>{{Laporan Pasien Keluar}} - {TIPEC}</header>
+  <div class="padding-10 form-bg">
+    <fieldset class="fth">
+      <div>
+        <label class="float-fix">{PERIODA}</label>
+        <input type="text" class="float" style="width: 30%;" name="tgl1" id="tgl1" size="20" maxlength="10" readonly="readonly" value="{tgl1}" />
+        <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span> 
+        <span class="float text append" style="border-right: none;">-</span>
+        <input type="text" class="float" style="width: 30%;" name="tgl2" id="tgl2" size="20" maxlength="10" readonly="readonly" value="{tgl2}" />
+        <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl2', 'dd-mm-y')"></span> 
+      </div>
+    </fieldset>
+    <fieldset class="sxt">
+      <div>
+        <label>Tipe</label>
+        <select name="is_inp">
+          <option value="f" {OUT}="1">
+            {OUTPATIENT}
+          </option>
+          <option value="t" {IN}="1">
+            {INPATIENT}
+          </option>
+        </select>
+      </div>
+    </fieldset>
+    <fieldset class="sxt">
+      <div>
+        <label>{ROOM}</label>
+        {CBROOM}
+      </div>
+    </fieldset>
+  </div>
+  <footer>
+    <div class="left">
+        <input type="button" class="btn btn-default" value="{Tutup}" onclick="JavaScript:window.close();" />
+        {SAVE_TO_EXCEL}
+    </div>
+      <input name="login_button" class="btn btn-primary" type="submit" value=" {Tampil} " onclick="document.login_form.login_button.disabled=true;document.login_form.login_button.bgcolor='#ABB4CC';document.login_form.login_button.value='PLEASE WAIT ....';document.getElementById('is_excel').value = '';document.login_form.submit();" />
+
+  </footer>
+</form>
+
+  <table width="1620" id="scrolled" class="typ1 strp">
+  <thead>
+    <tr>
+      <th width="2%" align="center">
+        No
+      </th>
+      <th width="5%" align="center">
+        {{No Reg}}
+      </th>
+      <th width="5%" align="center">
+        {{No MR}}
+      </th>
+      <th width="15%">
+        {{Nama Pasien}}
+      </th>
+      <th width="2%" align="center">
+        {{JK}}
+      </th>
+      <th width="5%" align="center">
+        {{Umur}}
+      </th>
+      <th>
+        {{Alamat}}
+      </th>
+			<th width="8%" align="center">
+        {{Penjamin}}
+      </th>
+      <th width="8%" align="center">
+        {{Tgl.Masuk}}
+      </th>
+      <th width="5%" align="center">
+        {{Jam Masuk}}
+      </th>
+      <th width="8%" align="center">
+        {{Tgl.Keluar}}
+      </th>
+      <th width="5%" align="center">
+        {{Jam Keluar}} 
+      </th>
+      <th width="2%" align="center">
+        {{Lama Rawat}} 
+      </th>
+      <th width="5%">
+        {{Ruang Rawat}}
+      </th>
+      <th width="5%">
+        {{Kelas}}
+      </th>
+      <th width="15%">
+        {{Dokter Yang Merawat}}
+      </th>
+      <th width="5%" align="center">
+        {{SMF}}
+      </th>
+      <th width="8%">{{Keadaan Keluar}}</th>
+      <th width="8%">
+        {{Cara Keluar}}
+      </th>
+      <th width="2%" align="center">
+        {{ICD 10}}
+      </th>
+      <th width="5%">
+        {{Diagnosa}}
+      </th>
+      <th width="2%" align="center">
+        {{ICD 9 CM}}
+      </th>
+      <th width="5%">
+        {{Tindakan}}
+      </th>
+    </tr>
+    </thead>
+    <tbody>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr>
+      <td align="center">
+        {NO}
+      </td>
+      <td align="center">
+        {NOREG}
+      </td>
+      <td align="center">
+        {MRN}
+      </td>
+      <td>
+        {NAME}
+      </td>
+      <td align="center">
+        {SEX}
+      </td>
+      <td align="center">
+        {UMUR}
+      </td>
+      <td align="center">
+        {ALAMAT}
+      </td>
+			<td align="center">
+        {TIPE_PENJAMIN}
+      </td>
+      <td align="center">
+        {REGDATE}
+      </td>
+      <td align="center">
+        {REGHOUR}
+      </td>
+      <td align="center">
+        {DISCHARGEDATE}
+      </td>
+      <td align="center">
+        {DISCHARGEHOUR}
+      </td>
+      <td align="center">
+        {LAMA RAWAT}
+      </td>
+      <td>
+        {RUANG}
+      </td>
+      <td>
+        {CLASSNAME}
+      </td>
+      <td>
+        {DOCTOR}
+      </td>
+      <td align="center">
+        {SMF}
+      </td>
+      <td>
+        {DISCHARGE KET}
+      </td>
+      <td>{DISCHMODE}</td>
+      <td>
+        {DISCHARGE DIAGNOSA}
+      </td>
+      <td>
+        {DISCHARGE KET DIAGNOSA}
+      </td>
+      <td>
+        {ICD9}
+      </td>
+      <td>
+        {ICD9NAME}
+      </td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+    <tr>
+      <td colspan="23"></td>
+    </tr>
+    </tbody>
+  </table>
+
+
+</div>
+<script type="text/javascript">
+	if(typeof tableScroll == 'function'){tableScroll('scrolled');}
+</script>
+
+<!-- end report_pasien_keluar.html -->
+

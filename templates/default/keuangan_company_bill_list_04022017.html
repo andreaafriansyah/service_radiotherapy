@@ -1,0 +1,779 @@
+<!-- START: keuangan_company_bill_list.html-->
+
+<link rel="stylesheet" href="assets/autocomplete_cp/css/jquery.ui.all_cp.css">
+<script src="assets/autocomplete_cp/js/jquery.ui.core_cp.js"></script>
+<script src="assets/autocomplete_cp/js/jquery.ui.widget_cp.js"></script>
+<script src="assets/autocomplete_cp/js/jquery.ui.button_cp.js"></script>
+<script src="assets/autocomplete_cp/js/jquery.ui.position_cp.js"></script>
+<script src="assets/autocomplete_cp/js/jquery.ui.autocomplete_cp.js"></script>
+<style>
+	.ui-combobox {
+		position: relative;
+		display: inline-block;
+	}
+	.ui-combobox-toggle {
+		position: absolute;
+		top: 0;
+		bottom: 0;
+		margin-left: -1px;
+		padding: 0;
+		/* adjust styles for IE 6/7 */
+		*height: 1.7em;
+		*top: 0.1em;
+	}
+	.ui-combobox-input {
+		margin: 0;
+		padding: 0.3em;
+	}
+</style>
+<script>
+	(function( $ ) {
+		$.widget( "ui.combobox", {
+			_create: function() {
+				var input,
+					self = this,
+					select = this.element.hide(),
+					selected = select.children( ":selected" ),
+					value = selected.val() ? selected.text() : "",
+					wrapper = this.wrapper = $( "<span>" )
+						.addClass( "ui-combobox" )
+						.insertAfter( select );
+
+				input = $( "<input size='50'>" ) 
+					.attr( "title", "Silakan ketik nama penjamin yang dicari !" )
+					.appendTo( wrapper )
+					.val( value )
+					.addClass( "ui-state-default ui-combobox-input" )
+					.autocomplete({
+						delay: 0,
+						minLength: 0,
+						source: function( request, response ) {
+							var matcher = new RegExp( $.ui.autocomplete.escapeRegex(request.term), "i" );
+							response( select.children( "option" ).map(function() {
+								var text = $( this ).text();
+								if ( this.value && ( !request.term || matcher.test(text) ) )
+									return {
+										label: text.replace(
+											new RegExp(
+												"(?![^&;]+;)(?!<[^<>]*)(" +
+												$.ui.autocomplete.escapeRegex(request.term) +
+												")(?![^<>]*>)(?![^&;]+;)", "gi"
+											), "<font style='font-size: 1em; font-weight:bold;'>$1</font>" ),
+										value: text,
+										option: this
+									};
+							}) );
+						},
+						select: function( event, ui ) {
+							ui.item.option.selected = true;
+							self._trigger( "selected", event, {
+								item: ui.item.option
+							});
+	                        //alert('cek');
+	                        ganti_invoice(this.value); // apabila pilihan sudah di pilih maka panggil fungsi _reload();
+						},
+						change: function( event, ui ) {
+							if ( !ui.item ) {
+								var matcher = new RegExp( "^" + $.ui.autocomplete.escapeRegex( $(this).val() ) + "$", "i" ),
+									valid = false;
+								select.children( "option" ).each(function() {
+									if ( $( this ).text().match( matcher ) ) {
+										this.selected = valid = true;
+	                                    ganti_invoice(this.value);//ketika change, dia reload
+										return false;
+									}
+								});
+								if ( !valid ) {
+									// remove invalid value, as it didn't match anything
+									$( this ).val( "" );
+									select.val( "" );
+									input.data( "autocomplete" ).term = "";
+	                                //_reload();
+									return false;
+								}
+							}
+						}
+					})
+					.addClass( "ui-widget ui-widget-content ui-corner-left" );
+
+				input.data( "autocomplete" )._renderItem = function( ul, item ) {
+					return $( "<li></li>" )
+						.data( "item.autocomplete", item )
+						.append( "<a>" + item.label + "</a>" )
+						.appendTo( ul );
+				};
+
+				$( "<a>" )
+					.attr( "tabIndex", -1 )
+					.attr( "title", "Show All Items" )
+					.appendTo( wrapper )
+					.button({
+						icons: {
+							primary: "ui-icon-triangle-1-s"
+						},
+						text: false
+					})
+					.removeClass( "ui-corner-all" )
+					.addClass( "ui-corner-right ui-combobox-toggle" )
+					.click(function() {
+						// close if already visible
+						if ( input.autocomplete( "widget" ).is( ":visible" ) ) {
+							input.autocomplete( "close" );
+	                        //_reload();//tes
+							return;
+						}
+
+						// work around a bug (likely same cause as #5265)
+						$( this ).blur();
+
+						// pass empty string as value to search for, displaying all results
+						input.autocomplete( "search", "" );
+						input.focus();
+	                    //_reload();//tes
+					});
+			},
+
+			destroy: function() {
+				this.wrapper.remove();
+				this.element.show();
+				$.Widget.prototype.destroy.call( this );
+	            ganti_invoice(this.value);//tes
+			}
+		});
+	    
+	})( jQuery );
+
+	$(function() {
+		$( "#combobox" ).combobox();
+		$( "#toggle" ).click(function() {
+			$( "#combobox" ).toggle();
+	        ganti_invoice(this.value);
+		});
+	});
+</script>
+
+<script language="JavaScript">
+	var ops = false;
+	var is_paid = {IS_PAID};
+	function docheck_box_copy(y,z,start,end,ops)
+	{
+	  var i;
+	  var obj;    
+	  var chk = document.getElementById("chk_all");
+	  var ifirm_id = document.getElementById("ifirm_id");
+	  
+	  if(!chk.checked) {		
+		for (i=start; i<end; i++){
+			var idi2 = document.getElementById("idi"+i);
+			var cekd = document.getElementById("cek"+idi2.value);
+			if(cekd.checked) setCancel(ifirm_id.value,i,idi2.value);
+		}
+		return false;
+	  } 
+	  
+	  if(chk.checked) {
+	  	for (i=start; i<end; i++){
+			var idi2 = document.getElementById("idi"+i);
+			var cekd = document.getElementById("cek"+idi2.value);
+			//document.getElementById("diskon_amount"+idi2.value).value = document.getElementById("tagihan_"+idi2.value).value;
+			if(!cekd.checked) {			
+				cekd.checked = true;
+				this.setEdit(ifirm_id.value,i,idi2.value);		
+			}
+		}
+		return false;
+	  }
+	  
+	  for (i=start; i<end; i++){
+	  	//alert(i);
+	  	var idi = document.getElementById("idi"+i);		
+	    obj = MWJ_findObj(y+i+z);    	
+	    var element = document.getElementById("cek"+idi.value);
+		var data = document.getElementById("data");
+		var check = element.checked;
+	    var disable = element.disabled;    
+		
+	    if (obj != null && !disable) {		
+	    	//alert(i);
+	    	//alert(idi.value);
+	      	obj.checked = ops;		
+	      	//var element = document.getElementById("cek"+idi.value);
+			//var data = document.getElementById("data");
+			//var check = element.checked;			      					      	    	
+			if (chk) {			
+			 	//alert("Set Edit :"+NO);
+				setEdit(ifirm_id.value,i,idi.value);
+				//data.style.display="";			
+			} else {
+			    //alert("Set Cancel :"+NO);
+				setCancel(ifirm_id.value,i,idi.value);
+				//if(!checkBlank(element))
+				//data.style.display="none";
+			}
+	      		//setEdit(i,idi.value);
+	    } else {
+	    	var element = document.getElementById("cek"+idi.value);
+			var data = document.getElementById("data");
+			var check = element.checked;			      	
+			if (chk) {
+			 	//alert("Set Edit :"+NO);
+				setEdit(ifirm_id.value,i,idi.value);
+				//data.style.display="";			
+			} else {
+			    //alert("Set Cancel :"+NO);
+				setCancel(ifirm_id.value,i,idi.value);
+				//if(!checkBlank(element))
+				//data.style.display="none";
+			}
+	    	//setCancel(i,idi.value);
+	    }  	
+	  }
+	}
+	function update_status(frm) {
+	  if (!verifyCheckBox('regpid[', ']', {CHK_S}, {CHK_E})) {
+	    return false;
+	  }
+
+	  if (confirm('{Anda_yakin_akan_mengubah_status_hutang?}')) {
+	    frm.submit();
+	    return true;
+	  }
+
+	  return false;
+	}
+
+	function verifyCheckBox(y,z,start,end)
+	{
+	  var i;
+	  var obj;
+
+	  for (i=start; i<end; i++)
+	  {
+	    obj = GetObjectByName(y+i+z);
+	    if (obj != null)
+	    {
+	      if (obj.checked) {
+	        return true;
+	      }
+	    }
+	  }
+	  return false;
+	}
+
+	var index=0;
+	var act = new Array();
+
+	function checkAction(FIRM_ID,NO,ID){
+
+		var element = document.getElementById("cek"+ID);
+		var data = document.getElementById("data");
+		var check = element.checked;
+		
+		if (check){
+		 	//alert("Set Edit :"+NO);
+			setEdit(FIRM_ID,NO,ID);
+			//data.style.display="";
+			
+		}else{
+		    	//alert("Set Cancel :"+NO);
+			setCancel(FIRM_ID,NO,ID);
+			//if(!checkBlank(element))
+				//data.style.display="none";
+		}
+		
+	}
+
+	function setEdit(FIRM_ID,NO,ID){
+		//alert(FIRM_ID + ', ' + NO + ', ' + ID);
+
+		var tbl = document.getElementById("table");
+		var brs = tbl.rows[NO];
+		//alert("Baris ke : "+brs);
+		var cel=brs.cells[7];
+		var data=cel.innerHTML;
+	    $('#diskon_persen'+ID).removeAttr('readonly');
+	    $('#diskon_amount'+ID).removeAttr('readonly');
+		cel.innerHTML = "<input type='text' readonly='readonly' value='"+data+"' id='text"+ID+"' name='nominal_bill["+ID+"]' style='text-align:right;'><input type='hidden' value='"+data+"' id='hidden"+ID+"'>";
+	  
+	  //alert("Data :"+data);
+		this.act.push(ID);
+		//alert("Data :"+ID);
+		this.act.sort();
+		this.index++;	
+		//document.getElementById("save").disabled=false;
+		document.getElementById("save1").disabled=false;
+		
+		checkStatusCheckedRegpid();
+	  
+	  var idguarantor = document.getElementById("vfirm_id"+NO);   
+	  if (idguarantor.value != FIRM_ID) {
+	  	alert("Guarantor untuk bill yang dipilih TIDAK SAMA dengan Guarantor Invoice");
+		setCancel(FIRM_ID,NO,ID);
+		//var checkedPatient = document.getElementById("cek"+ID);
+		//checkedPatient.checked = false;
+		//cel.innerHTML = data;
+	  }
+	}
+
+	function setCancel(FIRM_ID,NO,ID){
+		//alert(FIRM_ID + ', ' + NO + ', ' + ID);
+		//alert(NO);
+		//alert(ID);
+		var hidden = document.getElementById("hidden"+ID); //
+		var tbl = document.getElementById("table"); //
+		var row = tbl.rows[NO]; //
+		var cel = row.cells[7]; //	
+		var data=cel.innerHTML;
+		var checkedPatient = document.getElementById("cek"+ID);
+		
+		checkedPatient.checked = false;
+		cel.innerHTML = data;
+		
+	    $('#diskon_persen'+ID).attr('readonly','readonly');
+	    $('#diskon_amount'+ID).attr('readonly','readonly');
+	    //$('#diskon_persen_'+ID).val('');
+	    //$('#diskon_amount_'+ID).val('');
+	    
+		cel.innerHTML=hidden.value; //
+		this.index--; //
+		if(this.index==0){
+			//document.getElementById("save").disabled=true;
+			document.getElementById("save1").disabled=true; //
+		}						
+
+		checkStatusCheckedRegpid();
+	}
+
+	function checkStatusCheckedRegpid()
+	{
+		//checkRegpid
+		var i;
+		var ket='';
+		var start = {CHK_S};
+		var end = {CHK_E};
+		var checkRegpid = document.getElementById("checkRegpid");
+		checkRegpid.value  = '';
+		var ok = false;
+		for (i=start; i<end; i++){
+			var idi = document.getElementById("idi"+i);    	
+		    var element = document.getElementById("cek"+idi.value);
+			if(element.checked==true) {
+				ket += element.value + ',';
+			}		
+			ok = true;
+		}	
+			
+		if(ok==true) {
+			checkRegpid.value = ket.substr(0,--ket.length);
+		} else checkRegpid.value = ket;
+		
+	}
+
+	function saveAction(){
+		var str="";
+		var i=0,k=0;
+		var now=-1;
+		
+		var name=confirm("Are you sure want to update this bill ")
+	    	if (name==true)
+	      	{					
+			//alert(this.act.length);
+			//alert(this.act[i]); 
+			/// mulai error
+	        console.log(this.act[i]);
+			var ref=document.getElementById("reference");
+			var duedate=document.getElementById("date_due");		
+			var description=document.getElementById("description");
+			var doc_cek = document.getElementById('is_paid').value;
+			if(doc_cek == 'y')
+			{
+				document.getElementById('cek_document').value = 'yes';
+			}else { //kalo cek dok di skip kondisi bawah
+				if(!checkBlank(duedate) || !checkBlank(description)) return false;										
+			}
+	        /*
+			for(;i<this.act.length;i++){
+				var check=document.getElementById("cek"+this.act[i]).checked;
+				//alert("CHECK : "+check);
+				if(check && now!=this.act[i]){
+					var data=document.getElementById("text"+act[i]).value;
+	                var diskon_amount = $('#diskon_amount'+act[i]).val();
+	                var diskon_persen = $('#diskon_persen'+act[i]).val(); 
+					//alert("Data save :"+data);
+					if(k==0)str="value"+this.act[i]+"="+data+"&diskon_amount"+this.act[i]+"="+diskon_amount+"&diskon_persen"+this.act[i]+"="+diskon_persen;
+					else str+="&value"+this.act[i]+"="+data+"&diskon_amount"+this.act[i]+"="+diskon_amount+"&diskon_persen"+this.act[i]+"="+diskon_persen;
+					now=this.act[i];
+					k++;
+				}
+			}
+	        */		
+			// close error
+			//alert("STR :"+str);
+	        $('#frm_pay').submit();
+			//location.assign("?mod=report_company_bill&cmd=company_bill_list&company_bill_list&act=edit&total_inv={VTOTAL_INV}&firm_id={FIRM_ID}&duedate={VDUE_DATE}&description={VDESCRIPTION}&is_inpatient={IS_INPATIENT}&d={D}&m={M}&y={Y}&d2={D2}&m2={M2}&y2={Y2}&{SID}&"+str+"&date_due="+duedate.value+"&description="+description.value);
+		} else {
+			return false;//location.assign("?mod=report_company_bill&cmd=company_bill_list&company_bill_list&duedate={VDUE_DATE}&description={VDESCRIPTION}&is_inpatient={IS_INPATIENT}&d_s={D}&m_s={M}&y_s={Y}&d_e={D2}&m_e={M2}&y_e={Y2}&{SID}&ifirm_id={FIRM_ID}&"+str);
+		}
+	}
+
+	function cancelAction(){
+		location.assign("?mod=report_company_bill&cmd=company_bill_list&duedate={VDUE_DATE}&description={VDESCRIPTION}&d={D}&m={M}&y={Y}&d2={D2}&m2={M2}&y2={Y2}&{SID}&"+str);
+	}
+
+	function pageViewRekap(d_s,m_s,y_s,d_e,m_e,y_e,is_paid,ifirm_id,is_inpatient,detail_jd,checkRegpid)
+	{
+		popFullScreen('?mod=report_company_bill_rekap_popup&cmd=pilih_kolom&d_s='+d_s+'&m_s='+m_s+'&y_s='+y_s+'&d_e='+d_e+'&m_e='+m_e+'&y_e='+y_e+'&is_paid='+is_paid+'&ifirm_id='+ifirm_id+'&is_inpatient='+is_inpatient+'&autoselect=t&detail_jd='+detail_jd+'&checkRegpid='+checkRegpid+'&{SID}');
+		return false;
+	}
+
+	function checkForm(f)
+	{
+		if(f.ifirm_id_s.value=='') {
+			alert('Harap pilih penjamin');
+	    return;
+		}
+		
+		if(f.ifirm_id.value=='') {
+	    alert ('Harap pilih penjamin tujuan invoice');
+	    return;
+	  }
+	  f.submit();
+	}
+
+	$(document).ready(function(){
+			$('#bPrint').click(function() {
+					/*$('.topfloat').hide();
+					$('#frm').hide();
+					$('.tableLegend').hide();
+					$('.fungsi').hide();
+					$('#tblNewARINV1').hide();
+					$('#tblNewARINV2').hide();
+					$('#tblNewARINV3').hide();
+					window.print();
+					$('.topfloat').show();
+					$('#frm').show();
+					$('.tableLegend').show();
+					$('.fungsi').show();
+					$('#tblNewARINV1').show();
+					$('#tblNewARINV2').show();
+					$('#tblNewARINV3').show();*/
+					NewWindow('?mod=report_company_bill_noheader&cmd=company_bill_list&is_excel=2&ifirm_id_s={ifirm_id_s}&is_inpatient={IS_INPATIENT}&ifirm_id={IFIRM_ID}&regpid={REGPID}&d_s={D_S}&m_s={M_S}&y_s={Y_S}&d_e={D_E}&m_e={M_E}&y_e={Y_E}&is_paid={IS_PAID}&ifirm_id={IFIRM_ID}&{SID}','printDaftarHutangPerusahaan',800,600,'yes');return false;
+			});
+			$('#bExcel').click(function() {
+					/*$('.topfloat').hide();
+					$('#frm').hide();
+					$('.tableLegend').hide();
+					$('.fungsi').hide();
+					$('#tblNewARINV1').hide();
+					$('#tblNewARINV2').hide();
+					$('#tblNewARINV3').hide();
+					window.print();
+					$('.topfloat').show();
+					$('#frm').show();
+					$('.tableLegend').show();
+					$('.fungsi').show();
+					$('#tblNewARINV1').show();
+					$('#tblNewARINV2').show();
+					$('#tblNewARINV3').show();*/
+					NewWindow('?mod=report_company_bill_noheader&cmd=company_bill_list&is_excel=1&ifirm_id_s={ifirm_id_s}&is_inpatient={IS_INPATIENT}&ifirm_id={IFIRM_ID}&regpid={REGPID}&d_s={D_S}&m_s={M_S}&y_s={Y_S}&d_e={D_E}&m_e={M_E}&y_e={Y_E}&is_paid={IS_PAID}&ifirm_id={IFIRM_ID}&{SID}','printDaftarHutangPerusahaan',800,600,'yes');return false;
+			});
+	});
+	//tambahan icep 180412
+	function ganti_invoice(nilai)
+	{
+		//alert(nilai);
+	    $('#ifirm_id').val(document.getElementById('combobox').value);
+	}
+	//-->
+
+
+	function setamount(id){
+	    
+		tagihan  	 = document.getElementById('tagihan_'+id).value;
+		bpjs_amount  = document.getElementById('bpjs_amount'+id).value;
+		diskon_amount = document.getElementById('diskon_amount'+id);
+		
+		jumlah		=  parseFloat(tagihan) - parseFloat(bpjs_amount);
+		diskon_amount.value= Math.round(jumlah);
+
+	}
+
+
+
+
+	function diskon(tipe, id){
+	    
+	    var diskon_persen = $('#diskon_persen'+id).val();
+	    
+	    var diskon_amount = $('#diskon_amount'+id).val();
+	    
+	    var tagihan = $('#tagihan_'+id).val();
+	    
+	    if(tipe=='persen'){
+	        
+	        diskon_amount = Math.round(tagihan * (diskon_persen/100));
+	        
+	        $('#diskon_amount'+id).val(diskon_amount);
+	    }
+	    else{
+	        
+	        diskon_persen = (diskon_amount / tagihan) * 100; 
+	        
+	        $('#diskon_persen'+id).val(diskon_persen);
+	    }
+	    
+	}
+
+	function set_diskon(start, end){
+	    
+	    var default_diskon = $('#default_discount').val(),
+	    idi = '';
+	    for (i=start; i<end; i++){
+			idi = document.getElementById("idi"+i).value;
+			if(!$('#cek'+idi).is(':disabled')){
+			    var tagihan = document.getElementById('tagihan_'+idi).value;
+	            $('#diskon_persen'+idi).val(default_diskon);
+	            $('#diskon_amount'+idi).val(default_diskon/100*tagihan);
+	            
+	        }
+		}
+	}
+
+
+	function cek_angka_new (id,a){
+
+	    var bpjs_amount     = document.getElementsByName('bpjs_amount'+id);
+		alert("Tidak Boleh Copy Paste");
+		bpjs_amount.value=0;
+		return false;
+
+		}
+
+
+	function cek_angka(e){
+	    var ank=e.charCode? e.charCode : e.keyCode;
+	    
+	    if (ank!=8){
+	        if ((ank<48||ank>57) && (ank!=9)){ 
+	            return false;
+	        }
+	    }
+	}
+</script>
+
+<h1>{DAFTAR_HUTANG_PERUSAHAAN}</h1>
+
+<form method="post" action="?mod=report_company_bill&cmd=company_bill_list" name="frm" style="width: 1000px;" class="centered" id="frm">
+    <input type="hidden" name="mod" id="mod" value="report_company_bill" />
+    <input type="hidden" name="cmd" id="cmd" value="company_bill_list" />
+    <input type="hidden" name="is_excel" id="is_excel" value="0" />
+
+	<table width="100%">
+    	<tr>
+      		<td class="label" width="12%">Awal Periode</td>
+      		<td width="34%">
+        		<select name="d_s" >{CBO_DAYS_S}</select>
+        		-
+		        <select name="m_s"  >{CBO_MONTHS_S}</select>
+		        -
+		        <select name="y_s"  >{CBO_YEARS_S}</select>
+      		</td>
+      		<td class="label" width="12%">Akhir Periode</td>
+      		<td width="42%">
+		        <select name="d_e"  >{CBO_DAYS_E}</select>
+		        -
+		        <select name="m_e"  >{CBO_MONTHS_E}</select>
+		        -
+		        <select name="y_e"  >{CBO_YEARS_E}</select>
+      		</td>
+    	</tr>
+    	<tr>
+        	<!-- guarantor untuk nyari billing -->
+      		<td class="label">Penjamin</td>
+      		<td ><div class="ui-widget">{CBO_FIRM_S}</div></td>
+
+      		<!-- guarantor untuk to invoice -->
+	 		<td class="label">Invoiced To</td> 
+      		<td>{CBO_FIRM}<font size="2"color="#FF0000">{ERRMSG}</font></td>
+	    </tr>
+	    <tr>
+      		<td class="label">{Invoicing}</td>
+      		<td >
+		        <select name="is_paid" id="is_paid">
+			        <!-- <option value="y" {PAID_SEL3}>Cek Dokument</option> -->
+			        <option value="f" {PAID_SEL1}>{Not_Invoiced}</option>
+			        <option value="t" {PAID_SEL2}>{Invoiced}</option>
+		        </select>
+		        <!--
+		        <input name="is_paid" type="radio" value="f" {IS_PAID_CHECKED_F}>
+		        {Not_Invoiced}<br>
+		        <input type="radio" name="is_paid" value="t" {IS_PAID_CHECKED_T}>
+		        {Invoiced}
+		        -->
+      		</td>
+      		<td class="label">{PASIEN}</td>
+      		<td>
+		        <select name="is_inpatient" id="is_inpatient">
+			        <option value="x" {SEL1}>All</option>
+			        <option value="t" {SEL2}>Rawat Inap</option>
+			        <option value="f" {SEL3}>Rawat Jalan</option>
+		        </select>
+		        <!--
+		        <input name="is_inpatient" type="radio" value="t" {IS_INPATIENT_CHECKED_T}>
+		        {Rawat_Inap}<br>
+		        <input type="radio" name="is_inpatient" value="f" {IS_INPATIENT_CHECKED_F}>
+		        {Rawat_Jalan}<br>
+				<input type="radio" name="is_inpatient" value="x" {IS_INPATIENT_CHECKED_X}>
+		        {Semua}
+		        -->
+      		</td>
+    	</tr>
+    	<tr style="display:none;">
+	 		<td class="label"></td> 
+      		<td>
+      			<label>
+      				<input name="detail_jd" type="checkbox" id="detail_jd" value="yes" />
+      				{Detail_Jasa_Dokter}
+      			</label>
+      		</td>
+		</tr>
+	</table>
+
+    <input type="button" name="doList"  value="{Lihat}" onclick="$('#is_excel').val(0); $('#mod').val('report_company_bill'); checkForm(frm);">
+    <!-- <input type="submit" name="excel"  value="Export To Excel" onclick="$('#is_excel').val(1); $('#mod').val('report_company_bill_noheader');">        -->
+    <input type="button" name="bExcel" id="bExcel"  value="Export To Excel">
+	<input name="bPrint" type="button" id="bPrint" value="Print">
+	<input name="upload" type="button" value="Upload/Download Create AR (BPJS)" onClick="NewWindow('?mod=report_company_bill_noheader&cmd=upload_create_ar', 'UploadPaymentAR', '800', '500', 'yes'); return false;" style="float:right;" /> 
+</form>
+
+<!-- BEGIN DYNAMIC BLOCK: printout_buttons -->
+<!-- END DYNAMIC BLOCK: printout_buttons -->
+
+<div class="tableLegend">
+	<!-- BEGIN DYNAMIC BLOCK: legend_entry -->
+	{LEGEND_IMG} {LEGEND_DESC}
+	<!-- END DYNAMIC BLOCK: legend_entry -->
+</div>
+
+{PREVNEXT}
+
+<form name="frm_pay" id="frm_pay" method="POST" action="?mod=report_company_bill&cmd=company_bill_list&act=edit" autocomplete="off" >
+	<input type="hidden" name="mod" value="report_company_bill" />
+	<input type="hidden" name="cmd" value="company_bill_list" />
+  	<input type="hidden" name="d_s" value="{D_S}" />
+  	<input type="hidden" name="m_s" value="{M_S}" />
+  	<input type="hidden" name="y_s" value="{Y_S}" />
+  	<input type="hidden" name="d_e" value="{D_E}" />
+  	<input type="hidden" name="m_e" value="{M_E}" />
+  	<input type="hidden" name="y_e" value="{Y_E}" />
+  	<input type="hidden" name="firm_id" value="{IFIRM_ID}" />
+  	<input type="hidden" name="is_inpatient" value="{IS_INPATIENT}" />
+    <input type="hidden" name="cek_document" id="cek_document" value="" />
+
+  	<table width="100%" id="table">
+  	  	<tr>
+	  	    <th width="2%" >{NO}</th>
+	  	    <th width="5%" >MRN</th>
+	  	    <th width="25%" align="center" >{NAMA_PASIEN}</th>
+	  	    <th width="5%" >BILL</th>
+	  	    <th width="5%" >REGNO</th>
+	  	    <th width="5%" >TGL. REGISTRASI</th>
+	  	    <th width="5%" >TGL. KELUAR</th>
+	  	    <th width="10%" align="center" >{TOTAL_HUTANG}</th>
+	  	    <th  style="text-align: center;padding-right: 4px; white-space: nowrap; display:{HIDI2}">TOTAL INACBGS/INHEALTH</th>
+	        <th  style="text-align: right;padding-right: 4px; white-space: nowrap; display:{HIDING}">
+	            <input type="button" value="Set Disc(%)" onclick="set_diskon({CHK_S},{CHK_E});" /> 
+	            <select name="jenis_diskon" id="jenis_diskon">
+	                <option value="1" {DIS_SEL1}>Normal</option>
+	                <option value="2" {DIS_SEL2}>NOTA KREDIT</option>
+	            </select>
+	            <input type="text" name="default_discount" id="default_discount" size="2" value="{DEF_DISC}" onkeypress="return cek_angka(event);" style="text-align: right;" />
+	        </th>
+	        <th>SELISIH TAGIHAN</th>
+	  	    <th colspan="4" align="center" class="fungsi">{FUNGSI}</th>
+	  	    <th  align="center" class="fungsi"> <input type="checkbox" name="chk_all" id="chk_all" value="true" onclick="ops = !ops; if(!is_paid) docheck_box_copy('regpid[',']',{CHK_S},{CHK_E},ops); " />
+	  	      	<!--return false; !-->
+	  	      	<input type="hidden" name="firm_id" value="{FIRM_ID}" />
+	  	      	<input type="hidden" name="total_inv" value="{VTOTAL_INV}" />
+	        </th>
+      	</tr>
+  	  	<!-- BEGIN DYNAMIC BLOCK: row_empty -->
+  	  	<tr >
+  	    	<td colspan="14" align="center"><font color="#FF0000">{Tidak_Ada_Data}</font></td>
+      	</tr>
+  	  	<!-- END DYNAMIC BLOCK: row_empty -->
+  	  	<!-- BEGIN DYNAMIC BLOCK: row -->
+  	  	<tr >
+	  	    <td align="right">{VNO}</td>
+	  	    <td align="right">{VMRN}</td>
+	  	    <td>{VPATIENT}</td>
+	  	    <td align="right">{VBILLNO}</td>
+	  	    <td align="right">{VREGNO}</td>
+	  	    <td align="center">{VCHECKIN}</td>
+	  	    <td align="center">{VCHECKOUT}</td>
+	  	    <td align="right">{VBILL}</td>
+	  	    <td align="right" style="display:{HIDI2}">
+				<input type="text" name="bpjs_amount{ID}" id="bpjs_amount{ID}" size="10"  onkeyup="setamount({ID});" value="{TINACBG}" onkeypress="return cek_angka(event);" style="text-align: right;" {VREADB} onpaste="return cek_angka_new({ID},1);"  />
+				<input type="hidden" name="regpidx{ID}" value="{REGPID}" id="regpidx{ID}" />        
+        
+        </td>
+        <td align="right" style="display:{HIDING}"><input type="text" name="diskon_persen{ID}" id="diskon_persen{ID}" size="2" readonly="readonly" onkeyup="diskon('persen',{ID});" value="{VDISC_PERSEN}" onkeypress="return cek_angka(event);" style="text-align: right;" /></td>
+        <td><input type="text" name="diskon_amount{ID}" id="diskon_amount{ID}" size="10" readonly="readonly" onkeyup="diskon('amount',{ID});" value="{VDISC_AMOUNT}" onkeypress="return cek_angka(event);" style="text-align: right;" /><input type="hidden" name="tagihan_{ID}" id="tagihan_{ID}" value="{VTAGIHAN}" /></td>
+  	    <td align="center" class="fungsi"><a href="?mod=report_company_bill_popup&cmd=report_company_tagihan_perawatan&regpid={REGPID}&d_s={D_S}&m_s={M_S}&y_s={Y_S}&d_e={D_E}&m_e={M_E}&y_e={Y_E}&is_paid={IS_PAID}&ifirm_id={IFIRM_ID}&bill={VBILL}&patient={VPATIENT}&{SID}" onclick="NewWindow(this.href,'Detail', 900, 800,'yes');return false;"><img src="images/icon/documents.gif" title="tagihan perawatan" alt="{Lihat_Berkas_Tagihan_Perawatan}" width="16"  align="absmiddle" /></a></td>
+  	    <td align="center" class="fungsi"><a href="?mod=report_company_bill_popup&cmd=report_company_berkas_tagihan&regpid={REGPID}&d_s={D_S}&m_s={M_S}&y_s={Y_S}&d_e={D_E}&m_e={M_E}&y_e={Y_E}&is_paid={IS_PAID}&ifirm_id={IFIRM_ID}&bill={VBILL}&patient={VPATIENT}&{SID}" onclick="NewWindow(this.href,'Detail', 900, 800,'yes');return false;"><img src="images/icon/print.gif" alt="{Lihat_Berkas_Tagihan}" width="16"  align="absmiddle" title="print" /></a></td>
+  	    <td align="center" class="fungsi"><a href="?mod=report_company_bill_detail&bpid={ID}&regpid={REGPID}&d_s={D_S}&m_s={M_S}&y_s={Y_S}&d_e={D_E}&m_e={M_E}&y_e={Y_E}&is_paid={IS_PAID}&ifirm_id={IFIRM_ID}&total={VBILL}&{SID}" onclick="NewWindow(this.href,'Detail', 800, 500,'yes');return false;"><img src="images/icon/tindakan.gif" alt="{Lihat_Detail_Komponen_Biaya}" width="25"  align="absmiddle" title="detail komponen biaya" /></a></td>
+		<td><a href=""
+         onclick="NewWindow('?mod=patient_popup&cmd=patient_admit_it_edit_penjamin&act=edit&autgid=8&regpid={REGPID}&PID={PID}&ifirm_id={IFIRM_ID}&{SID}','dokter','800','350','yes');return false;" {HIDE} > <img src="images/edit.gif" alt="Edit Penjamin" width="15"  align="absmiddle" title="Edit Penjamin" /></a>
+        </td>  	
+
+    {CHK_PAID}
+  	    <input type="hidden" name="idi{NO}" id="idi{NO}" value="{ID}" />
+  	    <input type="hidden" name="vfirm_id{NO}" id="vfirm_id{NO}" value="{VFIRM_ID}" />
+      </tr>
+  	  <!-- END DYNAMIC BLOCK: row -->
+  	  <!-- BEGIN DYNAMIC BLOCK: row_pay -->
+  	  <!-- END DYNAMIC BLOCK: row_pay -->
+	  </table>
+  	<table width="100%">
+  <tr>
+    <td width="28%">&nbsp;</td>
+    <td >{TOTAL_HAL}</td>
+    <td  width="31%" align="right">{VTOTAL_HAL}</td>
+  </tr>
+  <tr>
+    <td>&nbsp;</td>
+    <td >{TOTAL}</td>
+    <td  align="right">{VTOTAL}</td>
+  </tr>
+  <tr style="display:{HIDI2}">
+    <td>&nbsp;</td>
+    <td >Total INA CBGs</td>
+    <td  align="right">{VTOTAL_CBG_HAL}</td>
+  </tr>
+</table>
+<div class="tableTitle" style=" margin: 0;" id="tblNewARINV1">New AR Invoice</div>
+    
+	<table width="100%" style="margin: 0 auto;" id="tblNewARINV2">
+    <tr>
+	  <td class="label" width="30%">Due Date</td>
+		<td>{CDUE_DATE}</td>
+	</tr>
+	<tr>
+		<td class="label">{Description}</td><td><input type="text" name="description" value="{VDESCRIPTION}"  style="width:100%;" id="description" /></td>
+	</tr>
+    </table>
+
+	<br />
+	<div id="tblNewARINV3">
+	    <input type="button" value="{PROCESS}&nbsp;{AND}&nbsp;{CREATE_INVOICE}"  onclick="javascript:saveAction();" name="save1"  id="save1" />
+	    <input name="viewDetail" id="viewDetail" type="button"  onClick="if(document.getElementById('checkRegpid').value=='') alert('{CekRegWarn} !'); else popFullScreen('?mod=report_company_bill_print&d_s={D_S}&m_s={M_S}&y_s={Y_S}&d_e={D_E}&m_e={M_E}&y_e={Y_E}&is_paid={IS_PAID}&ifirm_id={IFIRM_ID}&is_inpatient={IS_INPATIENT}&checkRegpid='+document.getElementById('checkRegpid').value+'&{SID}');return false;" value="{Cetak_Detail}" style="display:none;" />
+	    <input name="viewRekap" id="viewRekap" type="button"  onClick="if(document.getElementById('checkRegpid').value=='') alert('{CekRegWarn} !'); else pageViewRekap({D_S},{M_S},{Y_S},{D_E},{M_E},{Y_E},'{IS_PAID}',{IFIRM_ID},'{IS_INPATIENT}',GetObjectByName('detail_jd').checked, document.getElementById('checkRegpid').value);" value="{Cetak_Rekap}" style="display:none;" />
+	    <input name="viewDetail2" id="viewDetail2" type="button"  onClick="if(document.getElementById('checkRegpid').value=='') alert('{CekRegWarn} !'); else popFullScreen('?mod=report_company_bill_print&is_rekap=t&d_s={D_S}&m_s={M_S}&y_s={Y_S}&d_e={D_E}&m_e={M_E}&y_e={Y_E}&is_paid={IS_PAID}&ifirm_id={IFIRM_ID}&is_inpatient={IS_INPATIENT}&checkRegpid='+document.getElementById('checkRegpid').value+'&{SID}');return false;" value="{{Cetak Rekap}}" style="display:{none};background-color:RED;" />
+	    <input type="hidden" name="checkRegpid" id="checkRegpid" />
+	    <input type="hidden" name="checkRegpid2" id="checkRegpid2" value="{REGPID_LIST}" />
+	</div>
+</form>
+
+{PREVNEXT}
+
+<!-- END: keuangan_company_bill_list.html -->

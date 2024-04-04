@@ -1,0 +1,78 @@
+<!-- start payroll_edit_component -->
+<script language="JavaScript">
+function checkInput(frm){
+	if(($('#kom_name').val() == '')){
+		window.alert("You Must Field Component Name");
+		return false;
+	}else{
+		
+	}
+}
+
+</script>
+<h1>{TITLE}</h1>
+<form name="form1" method="post" action="?mod=payroll_setupdata&cmd={CMD}&kopid={KOPID}">
+    <table width="100%">
+
+        <tr> 
+            <td width="40%" class="label">{NAME}</td>
+            <td width="60%" > 
+            <input type="text" name="kom_name" id="kom_name" value="{VNAME}" {READONLY}>
+            </td>
+        </tr>
+        <tr> 
+            <td class="label">{DESC}</td>
+            <td > 
+            <input type="text" name="kom_description" value="{VDESC}">
+            </td>
+        </tr>
+        <tr> 
+            <td class="label">Type </td>
+            <td > 
+            {VTYPE}
+            </td>
+        </tr>        
+        <!-- 
+        <tr> 
+            <td class="label">Chart Of Account</td>
+            <td > 
+            {VCOACODE}
+            </td>
+        </tr>
+        -->        
+        <tr> 
+            <td class="label">Accrual ?</td>
+            <td > 
+            {VACC}
+            </td>
+        </tr>
+        <tr> 
+            <td class="label">Tax Column</td>
+            <td > 
+            {VTAX_COLUMN}
+            </td>
+        </tr>
+        <tr> 
+            <td class="label">Sifat</td>
+            <td > 
+            {VSIFAT}
+            </td>
+        </tr>
+        <tr>
+          <td class="label">Take home pay</td>
+          <td ><input type="checkbox" name="is_takehomepay" value="t" {CHECK_THP} /> Yes</td>
+        </tr>
+<!-- BEGIN DYNAMIC BLOCK: rew -->         
+        <tr> 
+            <td class="label">{label}</td>
+            <td > 
+            {vacc}
+            </td>
+        </tr>
+<!-- END DYNAMIC BLOCK: rew -->
+        
+    </table>
+  <input type="submit" name="Submit" value="Save" onClick="return checkInput(this.form);">
+        <input type="button" name="Button" value="Cancel" onClick="window.close();">
+</form>
+<!-- end payroll_edit_component -->

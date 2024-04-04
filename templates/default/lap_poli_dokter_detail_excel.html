@@ -1,0 +1,37 @@
+<!-- start lap_poli_dokter_detail.html --> 
+<h1>{Daftar Pasien}</h1>
+<table width="100%">
+  <tr> 
+    <td width="20%" class="label">Dokter</td>
+    <td>{VDOK}</td>
+  </tr>
+  <tr> 
+    <td class="label">Tanggal</td>
+    <td>{DATE}</td>
+  </tr>
+</table>
+<table width="100%" >
+  <tr align="center" > 
+    <th width="9%" rowspan="2" >{No. RM}</th>
+    <th width="9%" rowspan="2"  >{No. REG}</th>
+    <th width="13%" rowspan="2"  >{Tgl. Kunjungan}</th>
+    <th width="21%" rowspan="2">{Nama}</th>
+	<th colspan="2">{pasien}</th>
+	</tr>
+    <tr align="center" > 
+    <th width="4%">{baru}</th>
+	<th width="4%">{lama}</th>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr align="center"> 
+    <td align="center">{VNORM}</td>
+    <td align="center">{VNOREG}</td>
+    <td align="center">{VTGLREG}</td>
+    <td align="left">{NAMA}    </td>
+ 	<td align="center">{VBARU}</td>
+	<td align="center">{VLAMA}</td>
+  </tr>
+	<!-- END DYNAMIC BLOCK: row -->
+</table>
+<!-- end lap_poli_detail -->
+<!-- end lap_poli_dokter_detail.html --> 

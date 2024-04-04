@@ -1,0 +1,144 @@
+<!-- start finance_ap.html -->
+
+<script type="text/javascript">
+	$(document).ready(function(){
+	    $(".search-toggle a").click(function(){
+	        $("#legend").slideToggle();
+	    });
+	});
+    function do_printxls (type) {
+        $link = "cetak.php?mod=finance_ap_noheader&cmd=list_register_invoice";
+        $link += "&tgl1="+frm_main.tgl1.value;
+        $link += "&tgl2="+frm_main.tgl2.value;
+        $link += "&suplieur="+frm_main.suplieur.value;
+        $link += "&no_invoice="+frm_main.no_invoice.value;
+        $link += "&per="+frm_main.per.value;
+
+        if (type == 1) {
+            $link += "&is_excel=yes";
+            window.location.replace($link);
+        } else {
+            $link += "&is_print=yes";
+            popFullScreen($link);
+        };
+    }
+</script>
+<div class="general-container">
+
+	<form name="frm_main" id="frm_main" action="" method="get" enctype="multipart/form-data" class="forms">
+		<header>
+			<div class="search-toggle">
+				<a class="fa fa-question-circle"></a>
+			</div>
+			Filter
+		</header>
+		<input type="hidden" name="mod" value="finance_ap" />
+		<input type="hidden" name="cmd" value="list_register_invoice" />
+		<input type="hidden" name="xls" value="" />
+		<input type="hidden" name="aksi" id="aksi" value="" />
+		<div class="padding-10 form-bg">
+			<fieldset class="fth">
+				<div>
+					<label class="float-fix">Periode</label>
+					<input class="float" style="width: 30%" type="text" name="tgl1" id="tgl1" maxlength="10" value="{tgl1}" readonly="readonly" />
+					<span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+					<span class="float" style="margin: 5px 10px;">S/D</span>
+					<input class="float" style="width: 30%" type='text' name="tgl2" id="tgl2" maxlength="10" value="{tgl2}" readonly="readonly" />
+					<span class="float fas fa-calendar-alt append" onClick="return showCalendar('tgl2', 'dd-mm-y')"></span>
+				</div>
+			</fieldset>
+			<fieldset class="fth">
+				<div>
+					<label>{SUPLIER}</label>
+					<input name='suplieur' type='text' id="suplieur" value="{suplieur}" />
+				</div>
+			</fieldset>
+			<fieldset class="sxt">
+				<div>
+					<label>{NOINVOICE}</label>
+					<input name="no_invoice" type="text" id="no_invoice" value="{no_invoice}" />
+				</div>
+			</fieldset>
+			<fieldset class="sxt">
+				<div id="cmb">
+					<label>{VPERSH}</label>
+					<select name="per" id="per">
+						<option value="" >ALL</option>
+						<option value="4" >Processed</option>
+						<option value="1" >Not Processed</option>
+					</select>
+				</div>
+			</fieldset>
+			<fieldset class="sxt">
+				<div>
+					<label>{{No. Tagihan}}</label>
+					<input name="no_tagihan" type="text" id="no_tagihan" value="{no_tagihan}" />
+				</div>
+			</fieldset>
+		</div>
+		<footer>
+			<div class="left">
+			    <input class="btn btn-default" type="button" name="addsupplier" value="Buat Invoice Baru" onclick="window.location.replace('?mod=finance_ap&cmd=register_invoice');" />
+			</div>
+		    <input class="btn btn-default" type="button" name="print" id="print" value="Print" onclick="do_printxls();" /> 
+		    <input class="btn btn-primary" type='submit' value="Cari" onclick="frm.xls.value='';"/> 
+		</footer>
+	</form>
+
+
+	<table width="100%" class="typ1 strp">
+		<div class="header">{TITLE}</div>
+		<thead>
+			<tr> 
+				<th width="3%" align="center">NO</th>
+				<th width="11%" align="center">Tgl Register</th>
+				<th width="21%" align="center">Supplier</th>
+				<th width="11%" align="center">Currency</th>
+				<th width="13%" align="center">No. Tagihan</th>
+				<th width="6%" align="center">Tgl Terima Faktur</th>
+				<th width="13%" align="center">No. Invoice</th>
+				<th width="11%" align="center">Nominal Tagihan</th> 
+				<th width="6%" align="center">Tgl. Jatuh Tempo</th> 
+				<!-- BEGIN DYNAMIC BLOCK: row_fungsi_atas -->
+				<th align="center">Status</th>
+				<!-- END DYNAMIC BLOCK: row_fungsi_atas -->
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr>
+				<td align="center">{vno}</td>
+				<td align="center">{vtglreg}</td>
+				<td align="left"><b><a href="?mod=finance_ap&cmd=register_invoice&&coid={vcoid}&hiid={VHIID}">{vsupplier}</a></b></td>
+				<td align="center">{vcurrency}</td>
+				<td align="center">{vnotagihan}</td>
+				<td align="center">{vtglfaktur}</td>
+				<td align="center">{vnoinvoice}</td>
+				<td align="right">{vammountinvoice}</td>
+				<td align="center">{vduedate}</td>
+				<td width="5%" align="center"><img src="images/{VSTATUS}" width="16" height="16" align="absmiddle" /></td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+		<!-- BEGIN DYNAMIC BLOCK: row_nextprev -->
+		<tfoot>
+			<tr><td colspan="10" class="paging">{PREVNEXT}</td></tr>
+		</tfoot>
+		<!-- END DYNAMIC BLOCK: row_nextprev -->
+	</table>
+
+
+	<div id="legend">
+		<div class="legend-container">
+			<table class="typ2" width="100%">
+				<div class="header">Legenda</div>
+				<tr>
+					<td><img src="images/mark4.gif"> Sudah di proses</td>
+					<td><img src="images/warn.gif"> Belum di proses</td>
+				</tr>
+			</table>
+		</div>
+	</div>
+
+</div>
+<!-- end finance_ap.html -->

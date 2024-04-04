@@ -1,0 +1,42 @@
+<!--start mcu_edit_team.html--> 
+<h1>Edit Team</h1>
+<form action="?mod=mcu&cmd=mcu_act_edit_team&{SID}" enctype="multipart/form-data" method="post" name="frm">
+<input type="hidden" name="mpaid" value="{VMPAID}">
+<input type="hidden" name="regpid" value="{VREGPID}">
+<table width="100%">
+  <tr> 
+      <td class="label">Nama Pasien</td>
+    <td colspan="3">{VNM}</td>
+  </tr>
+  <tr> 
+      <td width="15%" class="label">No. Rekam Medis</td>
+    <td>{VRM}</td>
+      <td width="15%" class="label">No. Registrasi</td>
+    <td>{VREG}</td>
+  </tr>
+  <tr> 
+      <td class="label">Nama Paket</td>
+    <td>{VPAKET}</td>
+      <td class="label">Koordinator Team Dokter</td>
+    <td>{VKOOR}</td>
+  </tr>
+</table>
+
+  <table width="100%">
+    <tr > 
+      <th width="4%">No</th>
+      <th width="90%">Module</th>
+      <th width="6%">Dokter</th>
+    </tr>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr> 
+      <td align="center">{VNO}</td>
+      <td>{VMOD}</td>
+      <td style="white-space: nowrap;">{VDOK}</td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+  </table>
+  <input name="save"  type="submit" value="Simpan">
+  <input name="button" type="button"  onClick="window.close();" value="Tutup">
+</form>
+<!--end mcu_edit_team.html-->

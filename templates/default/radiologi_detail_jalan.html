@@ -1,0 +1,51 @@
+<!-- start radiologi_detail_jalan -->
+<table width="100%"   >
+  <tr align="left" bgcolor="#000000"> 
+    <td height="1" colspan="3"></td>
+  </tr>
+  <tr> 
+    <td bgcolor="#677E88" colspan="3"> <b><font color="#FFFFFF"><img src="images/documents.gif" width="16" height="17" align="absmiddle"> 
+      {TITLE_LIST_ORDER_DETAIL}</font></b> </td>
+  </tr>
+  <tr align="left" bgcolor="#000000"> 
+    <td height="1" colspan="3"></td>
+  </tr>
+  <tr> 
+    <td width="23%">{NO_PID}</td>
+    <td width="57%">:&nbsp;{VNO_PID}</td>
+    <td width="20%">&nbsp;</td>
+  </tr>
+  <tr> 
+    <td>{NO_REGPID}</td>
+    <td width="57%">:&nbsp;{VNO_REGPID}</td>
+    <td rowspan="5">&nbsp;</td>
+  </tr>
+  <tr> 
+    <td>{NAMA}</td>
+    <td width="57%">:&nbsp;{VNAMA}</td>
+  </tr>
+  <tr> 
+    <td>{TGL_REGISTRASI}</td>
+    <td width="57%">:&nbsp;{VTGL_REGISTRASI}</td>
+  </tr>
+</table>
+
+<table width="100%"    >
+  <tr bgcolor="#ADC2B3">
+    <td width="15%" align="center">{NO_RADIO}</td>
+    <td width="21%" align="center">{NAMA_RADIO}</td>
+		<td width="19%" align="center">{TGL_SELESAI}</td>
+		<td width="45%" align="center">{CAT_RESULT}</td>
+   </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr bgcolor="#EEEEEE">
+    <td align="center">{VNO_RADIO}</td>
+    <td align="center">{VNAMA_RADIO}</td>
+		<td align="center">{VTGLSLS}</td>
+		<td align="left">{VRESULT}</textarea></td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+	</table><br>
+	<input name="tutup" type="button" value="{TUTUP}"  onClick="window.close();">
+	<BR>
+<!-- end radiologi_detail_jalan -->

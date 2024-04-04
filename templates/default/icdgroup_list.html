@@ -1,0 +1,29 @@
+<!-- start icdgroup_list.html -->
+<h1>{LIST}</h1>
+<div class="listing">
+<table width="100%">
+    <thead> 
+    	<tr>
+        <th width="7%">{KODE}</th>
+        <th width="85%">{NM}</th>    
+        <th width="8%">{FUNGSI}</th>
+        </tr>
+    </thead>
+    <tbody>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr> 
+        <td>{VKODE}</td>
+        <td>{VNM}</td>		
+        <td style="white-space: nowrap;">{VFUNGSI}</td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+    </tbody>
+    <tfoot>
+        <tr> 
+            <td colspan="3"><i>&nbsp;{KET}&nbsp;</i></td>
+        </tr>
+    </tfoot>
+</table>
+<input type="button"  name="addnew" value="{ADDNEW}" onClick="NewWindow('?mod=setup_aksi_icdgroup&aksi=add&{SID}','setuptipe_brg','400','150','no');return false;">
+</div>
+<!-- end icdgroup_list.html -->

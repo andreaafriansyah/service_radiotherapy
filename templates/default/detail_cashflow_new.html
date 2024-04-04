@@ -1,0 +1,94 @@
+<!-- B:detail_cashflow_new.html -->
+<style type="text/css">
+  #previews {margin-top: 50px;}
+
+	table.bdr1.pad th {
+    border: 1px solid #000 !important;
+		padding: 3px 8px;
+	}
+	
+	table.bdr1.pad td {
+    border: 1px solid #000 !important;
+		padding: 3px 4px;
+	}
+	
+	@media print {
+		#previews {
+			margin-top: 20px;
+		}
+		
+	}
+</style>
+
+<script type="text/javascript">
+  function do_excel(){
+    window.location.replace('print_no_style.php?{VURL}');
+  }
+</script>
+
+<!-- BEGIN DYNAMIC BLOCK: print -->
+<div id="functions">
+	<ul>
+		<li><a href="#" onClick="window.print();">Print</a></li>
+    <li><a href="#" onClick="do_excel();">Export to Excel</a></li>
+		<li><a href="#" onClick="window.close();">Close</a></li>
+	</ul>
+</div>
+<!-- END DYNAMIC BLOCK: print -->
+
+<div id="previews">
+	<h2>
+    {TITLE}<br>
+    <span style="display:inline-block;">Periode {VTGL1} {{s.d.}} {VTGL2}</span>
+  </h2>
+	
+	<table class="bdr1 pad" width="100%" border="1">
+    <colgroup>
+      <col width="11%">
+      <col width="11%">
+      <col width="11%">
+      <col width="11%">
+      <col width="11%">
+      <col width="12%">
+      <col width="11%">
+      <col width="11%">
+      <col width="11%">
+    </colgroup>
+		<thead>
+			<tr>
+				<th>{{Tgl. Trans}}</th>
+        <th>{{GL Account}}</th>
+        <th>{{Account Short Text}}</th>
+        <th>{{Doc. Number}}</th>
+        <th>{{Transaction Type}}</th>
+        <th>{{Description}}</th>
+        <th>{{Short Text}}</th>
+        <th>{{Amount}}</th>
+        <th>{{User Entry}}</th>
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr>
+				<td align="center" style="mso-number-format:'Short Date'">{VTRANS_DATE}</td>
+        <td align="center">{VCOACODE}</td>
+        <td>{VCOANAME}</td>
+        <td align="center">{VDOCNUM}</td>
+        <td>{VTRANS_TYPE}</td>
+        <td>{VDESCRIPTION}</td>
+        <td>{VSHORT_TXT}</td>
+        <td align="right">{VAMOUNT}</td>
+        <td>{VUSER}</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+		<tfoot>
+			<tr>
+				<td align="right" colspan="7"><b>T O T A L</b>&nbsp;&nbsp;&nbsp;</td>
+        <td align="right"><b>{VTOT_AMOUNT}</b></td>
+        <td>&nbsp;</td>
+			</tr>
+		</tfoot>
+	</table>
+</div>
+<!-- E:detail_cashflow_new.html -->

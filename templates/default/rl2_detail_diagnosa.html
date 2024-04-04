@@ -1,0 +1,143 @@
+<!-- start rl2_detail_diagnosa.html -->
+<body leftmargin="0" topmargin="0" marginwidth="0" marginheight="0" onLoad="window.moveTo(0,0);window.resizeTo(1024,740);">
+<table  width="75%" >
+  <tr>
+    <td width="8%"><img src="images/{IMG_BANNER}" /></td>
+    <td width="92%"><font face="Arial, Helvetica, sans-serif" size="5">{RS NAME}</font><br />
+    {RS ADDRESS}, {RS CITY} Telp. {RS PHONE}</td>
+  </tr>
+</table>
+
+<form method="get" name="frm">
+<input name="mod" type="hidden" value="morbiditas">
+<input name="rep" type="hidden" value="daily">
+<input name="tipe" type="hidden" value="{TIPE}">
+<table width="76%"    >   
+<tr>
+    <td  colspan="3" ><img src="images/icon/tindakan.gif" width="27" height="17" align="absmiddle"> 
+      {MORBIDITAS}  </td>
+  </tr>   
+      <tr id="day" name="day">
+        <td width="19%" >{Periode} : </td>
+        <td width="62%" nowrap >{D1}- {M1}- {Y1}&nbsp;s/d&nbsp;{D2}- {M2}- {Y2}</td>
+        <td width="19%" nowrap ><div align="center">
+          <input type="submit" name="Submit" value="{Tampil}" >
+        </div></td>
+      </tr>
+      
+      
+      <tr >
+        <td colspan="3">&nbsp;</td>
+      </tr>
+</table>
+</form>
+
+{PREVNEXT}
+
+<div class="listing" >
+<table width="1020"   cellspacing="0" >
+ <thead> 
+  <tr> 
+    <td>
+	
+	
+	<table width="1221"    >
+
+<tr >
+  <th width="42" rowspan="2" align="center">{No. Urut}</th>
+  <th width="42" rowspan="2" align="center">{No. DTD}</th> 
+<th width="42" rowspan="2" align="center">
+<font size="1"></font>{No. Daftar Terperinci}</th>
+<th width="248" rowspan="2" align="center">{GOLONGAN SEBAB-SEBAB SAKIT} 
+</th>
+<th colspan="8" align="center">{KASUS BARU MENURUT GOLONGAN U M U R}</th>
+<th colspan="2" align="center">{KASUS BARU} <br>
+{MENURUT SEX} </th>
+<th width="114" align="center">{JUMLAH} <br>
+{KASUS BARU}</th>
+<th width="114" align="center">{TYPE_PASIEN}</th>
+</tr>
+<tr> 
+          <th width="65" align="center" >0 - 28 {hr}</th>
+          <th width="65" align="center" >28 {hr} - &lt;1</th>
+          <th width="54" align="center" >1 - 4</th>
+<th width="57" align="center" >5 -14</th>
+<th width="55" align="center" >15-24</th>
+<th width="61" align="center" >25-44</th>
+<th width="53" align="center" >45-65</th>
+<th width="57" align="center" >&gt;65</th>
+<th width="79" height="12" align="center" >{L}</th>
+<th width="56" align="center" >{P}</th>
+<th align="center" >{L}+{P}</th>
+<th align="center" >{L}+{P}</th>
+</tr>
+<tr >
+  <th align="center">1</th>
+  <th align="center">2</th> 
+<th height="12" align="center">3</th>
+<th align="center">4</th>
+<th align="center">5</th>
+<th align="center">6</th>
+<th align="center">7</th>
+<th align="center">8</th>
+<th align="center">9</th>
+<th align="center">10</th>
+<th align="center">11</th>
+<th align="center">12</th>
+<th align="center">13</th>
+<th align="center">14</th>
+<th align="center">15</th>
+<th align="center">16</th>
+</tr>
+<!-- BEGIN DYNAMIC BLOCK: row -->
+<tr >
+  <td align="center">{no}</td>
+  <td align="center">{dtd}</td> 
+<td height="12" >{ndt}</td>
+<td>{diag}</td>
+<td align="center">&nbsp;{hr0_28}</td>
+<td align="center">&nbsp;{hr_28_1}</td>
+<td align="center">&nbsp;{bln1_4}</td>
+<td align="center">&nbsp;{bln5_14}</td>
+<td align="center">&nbsp;{bln15_24}</td>
+<td align="center">&nbsp;{bln25_44}</td>
+<td align="center">&nbsp;{bln45_65}</td>
+<td align="center">&nbsp;{bln65}</td>
+<td align="center" >&nbsp;{kbl}</td>
+<td align="center" >&nbsp;{kbp}</td>
+<td align="center" >&nbsp;{jkb}</td>
+<td align="center" >&nbsp;{tp}</td>
+</tr>
+<!-- END DYNAMIC BLOCK: row -->
+<tr >
+  <td height="12" colspan="4" align="center">{JUMLAH}</td>
+  <td align="center">&nbsp;{hr0_28}</td>
+  <td align="center">&nbsp;{hr_28_1}</td>
+  <td align="center">&nbsp;{bln1_4}</td>
+  <td align="center">&nbsp;{bln5_14}</td>
+  <td align="center">&nbsp;{bln15_24}</td>
+  <td align="center">&nbsp;{bln25_44}</td>
+  <td align="center">&nbsp;{bln45_65}</td>
+  <td align="center">&nbsp;{bln65}</td>
+  <td align="center">&nbsp;{kbl}</td>
+  <td align="center">&nbsp;{kbp}</td>
+  <td align="center">&nbsp;{jkb}</td>
+  <td align="center">&nbsp;{tp}</td>
+</tr>
+
+</table>
+
+</td>
+  </tr>
+  </thead>
+</table>
+</div>
+{PREVNEXT}
+<br>
+<br>
+<div align="center">
+<input type="button"  name="button" value="{Tutup}" onClick="window.close();">
+&nbsp;&nbsp;{SAVE_TO_EXCEL}
+</div>
+
+<!-- end rl2_detail_diagnosa.html -->

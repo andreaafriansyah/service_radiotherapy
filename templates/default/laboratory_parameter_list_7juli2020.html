@@ -1,0 +1,83 @@
+<!-- start laboratory_parameter_list.html -->
+<script type="text/javascript">
+    $(document).ready(function(){
+        $(".search-toggle a").click(function(){
+            $("#legend").slideToggle();
+        });
+    });
+</script>
+<div class="general-container">
+
+    <form method="get" action='?' onsubmit="submit_cek()" class="forms">
+        <input type='hidden' name='mod' id='mod' value='{mod}'/>
+      <header>
+        <div class="search-toggle"><a href="#" class="fas fa-question-circle"></a></div>
+        {TITLE_LIST}
+      </header>
+        <div class="padding-10 form-bg">
+            <fieldset>
+                <div>
+                    <input class="float" style="width: 88%;" placeholder="{Cari_Parameter}" name="key" type="text" id="key" value="{key}" />
+                    <input class="float append btn" type="submit" value="Cari Parameter">
+                </div>
+            </fieldset>
+        </div>
+    </form>
+    
+    <div id="legend">
+        <div class="legend-container">
+            <table width="100%" class="typ2">
+                <tr>
+                    <td>Legenda</td>
+                </tr>
+                <tr>
+                    <td><span class="block-legend bg-color-red"></span >Non Active</td>
+                </tr>
+            </table>
+        </div>
+    </div>
+
+    <form action="?mod={MOD_ADD}&{SID}" method="post" class="forms">
+
+        <table width="100%" class="typ1 strp noborder">
+        <thead> 
+        <th width="2%">No</th>
+        <th width="5%" align="center">KODE</th>
+        <th align="center">{NAMA_PARAM}</th>
+        <th width="20%" align="center">{KETERANGAN}</th>
+        <th width="25%" colspan="2" align="center">FUNGSI</th>
+        </thead>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <tr {CLASSNONACTIVE}> 
+        <td align="center">{VNO}</td>
+        <td align="left">{VLPID}</td>
+        <td align="left">{VNAMA_PARAM}</td>
+        <td align="left">{VKETERANGAN}&nbsp;</td>
+        <td align="center">
+        	<a href="javascript:NewWindow('?mod=laboratory_noheader&cmd=list_tarif&lpid={VLPID}&fgid={FGID}&tdkname={VNAMA_PARAM}&{SID}','Set','1000','550','yes');">
+	<button class="btn btn-default">Tarif</button>
+</a>
+<a href="?mod={MOD_EDIT}&lpid={GID}&action=edit">
+	<button class="btn btn-default">Ubah</button>
+</a>
+<a href="?mod=laboratory_parameter_act&lpid={GID}&old_active={OLDACTIVE}&action=delete" onClick="return confirm('{Hapus} Parameter {VNAMA_PARAM} {ini} ?');">
+	<button class="btn btn-default">{HAPUS}</button>
+</a>
+
+	</td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+        <tfoot style="border-bottom: 1px solid #CCC;">
+        <td colspan="5" align="center" class="paging">{PREVNEXT}</td>
+        </tfoot>
+        </table>
+        <footer>
+        <input type="hidden" name="action" value="add" />
+        <input class="btn btn-small btn-primary" name="submit" type="submit" value="{TAMBAH}" />
+        </footer>
+        </form>
+  </div>
+
+</div>
+<!-- end laboratory_parameter_list.html -->
+

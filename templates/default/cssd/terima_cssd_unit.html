@@ -1,0 +1,318 @@
+<!--start terima_cssd_unit.html -->
+<script language="JavaScript">
+
+    $(document).ready(function(){
+        $(".search-toggle a").click(function(){
+            $("#legend").slideToggle();
+        });
+    });
+
+    Number.prototype.formatMoney = function(c, d, t){
+       var n = this, c = isNaN(c = Math.abs(c)) ? 2 : c, d = d == undefined ? "," : d, t = t == undefined ? "." : t, s = n < 0 ? "-" : "", i = parseInt(n = Math.abs(+n || 0).toFixed(c)) + "", j = (j = i.length) > 3 ? j % 3 : 0;
+       return s + (j ? i.substr(0, j) + t : "") + i.substr(j).replace(/(\d{3})(?=\d)/g, "$1" + t) + (c ? d + Math.abs(n - i).toFixed(c).slice(2) : "");
+    };
+
+    function popUp_permintaan() {
+        
+        NewWindow('?mod=farmasi_list_transfer_gudang&cmd=popup_select_gudang_rev&from={VFROM}','permintaan_gudang','700','600','yes');
+    }
+
+    function popUp_ruangan(asal) {
+        NewWindow('?mod=cssd_noheader&cmd=popup_select_ruangan&asal='+asal+'','permintaan_gudang','600','600','yes');
+    }
+
+    function popUp_addItem() {
+        
+        
+        NewWindow('?mod=cssd_noheader&cmd=popup_terima_unit&isload=1','select_item','950','600','yes');
+    }
+
+    function cek_angka(e){
+        var ank=e.charCode? e.charCode : e.keyCode;
+        
+        if ((ank!=8) && (!(ank>=37)||!(ank<=40))){        
+            if (ank<48||ank>57){
+                return false;    
+            }
+        }
+    }
+
+    function cekStok(id) {
+        var stok       = parseFloat(document.getElementsByName('stok[]')[id].value);
+        var permintaan = parseFloat(document.getElementsByName('jum_kirim[]')[id].value ? document.getElementsByName('jum_kirim[]')[id].value : 0);
+        var isikecil = document.getElementsByName('isikecil[]')[id].value;
+        permintaan = permintaan * isikecil;
+        if(stok < parseFloat(permintaan )) {
+            var satuan_default = document.getElementsByName('satuan_default[]')[id].value;
+            var satuan_amprah = document.getElementsByName('satuan_amprah[]')[id].value;
+
+            if(satuan_default != satuan_amprah)
+                alert('Stok tidak mencukupi. Notes: 1 '+satuan_amprah+' isi '+isikecil+' '+satuan_default);
+            else
+                alert('Stok tidak mencukupi !');
+            document.getElementsByName('jum_kirim[]')[id].value = '';
+            return false;
+        }
+    } 
+
+    function addItem(kode_asset,kode_transfer,nama_brg,stok,satuan,cssdiid,jpblid,cssdrid_from,gudang_asal)
+    {
+        var tblList = document.getElementById("list_barang");
+        var tblBody = tblList.tBodies[0];
+        var lastRow = tblBody.rows.length;
+        var row     = tblBody.insertRow(lastRow);				        
+        
+    	row.setAttribute("class", "odd");
+
+        if(jpblid=='1'){
+            var jenis_infeksi = 'Ringan';
+        }else if(jpblid=='2'){
+            var jenis_infeksi = 'Berat';
+        }else{
+            var jenis_infeksi = '';
+        }
+            
+        
+        var newCell = row.insertCell(0);
+    	newCell.innerHTML = lastRow+1;
+        			
+        var newCell = row.insertCell(1);
+    	newCell.innerHTML = kode_transfer+"<input type='hidden' name='kode_transfer[]' id='kode_transfer[]' value='"+kode_transfer+"' /><input type='hidden' name='cssdiid[]' id='cssdiid[]' value='"+cssdiid+"' />";
+
+    	var newCell = row.insertCell(2);
+        newCell.innerHTML = kode_asset+"<input type='hidden' name='kode_asset[]' id='kode_asset[]' value='"+kode_asset+"' />";      
+
+
+        var newCell = row.insertCell(3);
+    	newCell.innerHTML = nama_brg+"<input type='hidden' name='nama_brg[]' id='nama_brg[]' value='"+nama_brg+"' />";
+        
+        var newCell = row.insertCell(4);
+    	newCell.innerHTML = stok+"<input type='hidden' name='stok[]' id='stok[]' value='"+stok+"'/>";        
+        newCell.setAttribute('align','right');
+
+        var newCell = row.insertCell(5);
+        newCell.innerHTML = satuan+"<input type='hidden' name='satuan[]' id='satuan[]' value='"+satuan+"' />";  
+
+        var newCell = row.insertCell(6);
+        newCell.innerHTML = gudang_asal+"<input type='hidden' name='cssdrid_from[]' id='cssdrid_from[]' value='"+cssdrid_from+"' />";  
+
+        /*var newCell = row.insertCell(7);
+        newCell.innerHTML = jenis_infeksi+"<input type='hidden' name='jpblid[]' id='jpblid[]' value='"+jpblid+"' />";*/
+        
+        var newCell = row.insertCell(7);
+        newCell.align='center';
+    	newCell.innerHTML = "<a href=\"#bottom\"><img src=\"images/mark1.gif\" onclick=\"removeRow(" + lastRow + ")\" border=\"0\" alt=\"Remove this item\" title=\"{Hapus Item}\" /></a>";        
+        
+     
+    }
+
+    function updateIndex() {
+        var tblList      = document.getElementById("list_barang");
+        var tblBody      = tblList.tBodies[0];
+
+        for (var i = 0; i < tblBody.rows.length; i++) {
+            tblBody.rows[i].cells[0].innerHTML = i+1;
+            tblBody.rows[i].cells[7].innerHTML ="<a href=\"#\"><img src=\"images/mark1.gif\" onclick=\"removeRow(" +i+ ")\" border=\"0\" title=\"{Hapus Item}\" /></a>";            
+        }
+    }
+
+    function removeRow(id) {
+        var tblList    = document.getElementById("list_barang");
+        var tblBody    = tblList.tBodies[0];
+      
+        tblBody.deleteRow(id);
+        updateIndex();
+        
+    } 
+
+    function clearList() {
+    	var tblList     = document.getElementById("list_barang");
+        var tblBody     = tblList.tBodies[0];
+    	var lastRow     = tblBody.rows.length;
+        
+        for(var i=lastRow-1;i>=0;i--) {
+    		removeRow(i);
+    	}
+    }
+
+    function prosesPesan() {
+        var tblList     = document.getElementById("list_barang");
+        var tblBody     = tblList.tBodies[0];
+    	var lastRow     = tblBody.rows.length;
+        var kode_brg    = document.getElementsByName('kode_brg[]');
+        var nama_brg    = document.getElementsByName('nama_brg[]');
+        var stok        = document.getElementsByName('stok[]');
+        var jum_kirim   = document.getElementsByName('jum_kirim[]');
+        var jum_minta   = document.getElementsByName('jum_minta[]');
+    	// var gudang_gudang_asal =document.getElementById('asal_kirim').value;
+    	// var gudang_gudang_tujuan =document.getElementById('tujuan_kirim').value;
+    	// // var is_cost		= document.getElementById('is_cost').value;
+    	// if((gudang_gudang_asal!='')||(gudang_gudang_tujuan!=''))
+    	// {
+    	// 	// if(is_cost!='yes'){
+    	// 		if(gudang_gudang_asal==gudang_gudang_tujuan)
+    	// 		{
+    	// 			 alert('ruang asal pengirim dan tujuan pengirim tidak boleh sama');
+    	// 			   return false;
+    	// 		}
+    			
+    	// 		// }
+    	// }    
+        
+        if(tblBody.rows.length<1) {
+            alert('Item yang akan dikirim belum dipilih !!!');
+	    document.getElementById('btnpesan').value = 'Simpan';
+        document.getElementById('btnpesan').disabled = false;
+            return false;
+        }
+        
+        // if(document.getElementById('kode_gk_asal').value=='') {
+        //     alert('Ruangan asal pengirim belum dipilih !');
+        //     return false;
+        // }
+        
+        // if(document.getElementById('kode_gk_tujuan').value=='') {
+        //     alert('Ruangan tujan pengiriman belum dipilih !');
+        //     return false;
+        // }
+        
+  //       for(var i=0;i<kode_brg.length;i++) {
+    		
+  //           if((parseFloat(stok[i].value)<=0) || (parseFloat(stok[i].value)<parseFloat(jum_kirim[i].value))){
+  //               alert('Stok '+nama_brg[i].value+' tidak mencukupi !');
+		// document.getElementById('btnpesan').value = 'Simpan';
+  //       document.getElementById('btnpesan').disabled = false;                
+  //               return false;
+  //           }
+            
+  //           if((parseFloat(jum_kirim[i].value)=='0') || (jum_kirim[i].value=='')) {
+  //               alert('Jumlah kirim item '+nama_brg[i].value+' belum diisi !');
+  //               jum_kirim[i].focus();
+		// document.getElementById('btnpesan').value = 'Simpan';
+  //       document.getElementById('btnpesan').disabled = false;
+  //               return false;
+  //           }
+
+  //   	}
+        
+	if(confirm('Pastikan data-data telah diinput dengan benar. Lanjutkan proses ?')){
+            document.getElementById('frm_main').submit();
+	}
+	 else{
+        document.getElementById('btnpesan').value = 'Simpan';
+        document.getElementById('btnpesan').disabled = false;
+        return false;
+    }
+    }
+
+    	 
+</script>
+
+<div class="general-container">
+
+    <form id="frm_main" class="forms" name="frm_main" action="?mod={VMOD}&cmd={VCMD}&from={VFROM}&{SID}" method="post" enctype="multipart/form-data">
+            
+        <header>
+            <div class="search-toggle">
+                <a href="#"><img src="img/info-squared.png" alt="Legenda"></a>
+            </div>
+            {TITLE}
+        </header>
+        <div class="padding-10 form-bg">
+            <fieldset class="sxt">
+                <div>
+                    <label>{Tanggal}</label>
+                    <input type='text' name="tgl1" id="tgl1" value="{tgl1}" readonly="readonly" disabled="disabled" /> 
+                    <input type='hidden' name="tgl_transfer" id="tgl_transfer" value="{tgl1}" /> 
+                </div>
+                <div {DISPLAYCOACOST}>
+                    <label>COA Beban <font color="red">*</font></label>
+                    {CMBCOACOST}
+                    <span class="small"><font color="red">* isi hanya jika berbeda dari Chart of Account Kategori</font></span>
+                </div>
+            </fieldset>
+            <!-- <fieldset class="sxt" style="display:{VNONE}"> -->
+            <fieldset class="sxt" style="display:none;">
+                <div>
+                    <label class="float-fix">{Permintaan Ruangan}</label>
+                    <input type="text" name="kode_spbgk" class='float' style="width: 75%" size="35"  id="kode_spbgk" readonly="readonly" />
+                    <input type="button" value=" . . . " onclick="popUp_permintaan();" class="float fas fa-ellipsis-h append" />
+                </div>
+            </fieldset>
+            <!-- <fieldset class="thd">
+                <div>
+                    <label class="float-fix">{Ruang Asal Pengirim}</label>
+                    <input type="text" class="float" style="width: 85%" name="asal_kirim" size="35" id="asal_kirim" readonly="readonly"/>
+                    <input type="hidden" name="kode_gk_asal" id="kode_gk_asal" />
+                    <input type="button" class="float fas fa-ellipsis-h append" value=" . . . " onclick="popUp_ruangan('asal')"/>
+                </div>
+            </fieldset>
+             <fieldset class="thd">
+                <div>
+                    <label class="float-fix">{Tujuan Pengiriman}</label>
+                    <input type="text" class="float" style="width: 85%" name="tujuan_kirim" size="35" id="tujuan_kirim" readonly="readonly" />
+                    <input type="hidden" name="kode_gk_tujuan" id="kode_gk_tujuan" />
+                    <input type="hidden" name="dccid" id="dccid" />
+                    <input type="button" class="float fas fa-ellipsis-h append" value=" . . . " onclick="popUp_ruangan('tujuan');"/>
+                </div>
+            </fieldset> -->
+            <fieldset class="thd" hidden="hidden">
+                <div>
+                    <label>{KET}</label>
+                    <textarea id="keterangan" name="keterangan" cols="90"></textarea>
+                </div>
+            </fieldset>
+        </div>
+             
+        <table width="100%" id="list_barang" class="typ1 strp">
+          <thead align="center"> 
+            <tr>
+                <th>No.</th>
+                <th>Kode Mutasi</th>
+                <th>Kode Barang Asset</th>
+                <th>{Nama Item}</th>
+                <th>Jumlah Kirim</th>            
+                <th>Satuan</th>            
+                <th>Gudang Asal</th>            
+                <!--th>Jenis Infeksius</th-->            
+                <th>{Action}</th>
+            </tr>
+          </thead>
+          <tbody></tbody> 
+	  <table width="100%">
+	  <tr>
+              <td>
+	      	Berat CSSD : <input type="text" value="0" name="berat_bhp" id="berat_bhp" style="width:80px;margin-right:50px;">&nbsp;
+		Jenis Infeksisus : <select name="jpblid" style="width:100px;"><option value="1">Ringan</option><option value="2">Berat</option>
+	      </td>	      
+          </tr>
+	  </table>
+        </table>
+
+        <footer>
+            <input class="btn btn-default" type="button" style="text-transform: none;" name="btn_add" value="{Tambah Item}" onclick="popUp_addItem();" />
+	    <div style="float:left">
+            <input class="btn btn-default" type="button" style="text-transform: none;" name="btn_back" value="{Back}" onclick="window.location.replace('?mod={VMOD}&cmd={VCMD_BACK}&from={FROM}&{SID}')" />
+	    </div>
+            <input class="btn btn-primary" type="button" style="text-transform: none;" id="btnpesan" name="btnpesan" value="{Simpan}" onclick="this.value = 'Please wait...';this.disabled = true;prosesPesan();" />    
+        </footer>
+
+    </form>
+
+</div>
+
+<div id="legend">
+    <div class="legend-container">
+        <table width="100%" class="typ2">
+            <tr>
+                <td colspan="2">{Legend}a</td>
+            </tr>
+            <tr>
+                <td width="50%"><img src="images/stok1.gif" /> {Harap menghapus stok yang kosong}</td>
+                <td width="50%"><img src="images/stok2.gif" /> {Permintaan melebihi stok}</td>
+            </tr>
+        </table>
+    </div> 
+</div>
+
+<!-- end terima_cssd_unit.html

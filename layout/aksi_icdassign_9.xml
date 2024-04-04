@@ -1,0 +1,11 @@
+<?xml version="1.0"?>
+<layout>
+<top>
+<part type="graphical" name="user" sub="auth" />
+<part type="graphical" name="nurse" sub="view_module_name" />
+</top>
+<mid>
+<part type="graphical" name="nurse.icd" sub="aksi_icd_assign_9" />
+</mid>
+<low><part type="graphical" name="blank" sub="blank" /></low>
+</layout>

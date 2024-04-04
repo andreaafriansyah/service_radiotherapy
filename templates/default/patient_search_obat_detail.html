@@ -1,0 +1,70 @@
+<!-- start patient_search_obat_detail.html -->
+<form name="form1" action="" method="GET" onSubmit="return check_one_field();">
+<input type="hidden" name="mod" value="act_patient_search_obat">
+  <table width="100%"    >
+    <tr> 
+      <td colspan="2" > <img src="images/icon/rd_tri%5B1%5D.gif" width="20" height="10" align="absmiddle"> 
+        {TITLE}
+         </td>
+	</tr>
+    <tr> 
+    		
+             <tr> 
+            <td width="45%">{MRN}: </td>
+            <td width="55%">{VMRN}</td>
+          </tr>
+          <tr> 
+            <td width="45%">{Name}: </td>
+            <td width="55%">{VNAME}</td>
+          </tr>
+          <tr> 
+            <td width="45%">{Address}: </td>
+            <td width="55%">{VADDRESS}</td>
+          </tr>
+      </td>
+    </tr>
+  </table>
+  <br>
+  <br>
+    <table width="100%"    >
+          <tr> 
+            <td width="3%"  align="center">NO</td>
+            <td  width="10%"  align="center">Tanggal</td>
+            <td  width="10%"  align="center">Kode Barang</td>
+            <td  width="15%"  align="center">Nama Barang</td>
+            <td  width="15%"  align="center">Lokasi</td>
+            <td  width="15%"  align="center">Input</td>
+            <td  width="6%"  align="center">Jumlah</td>
+          </tr>
+           <!-- BEGIN DYNAMIC BLOCK: row --> 
+           <tr > 
+            <td align="center" colspan="7">{VINFO}</td>
+           </tr>
+          <!-- BEGIN DYNAMIC BLOCK: srow -->
+          <tr > 
+            <td>{VNO}</td>
+            <td align="center">{VTGL} </td>
+            <td align="center">{VKDBRG} </td>
+            <td align="center">{VNAMABRG} </td>
+            <td align="center">{VLOKASI} </td>
+            <td align="center">{VINPUT} </td>
+            <td align="center">{VQTY} </td>
+          </tr>
+          <!-- END DYNAMIC BLOCK: srow -->
+            <tr>		
+           		<td>&nbsp; </td>
+                <td>&nbsp; </td>
+                <td>&nbsp; </td>
+                <td>&nbsp; </td>
+                <td>&nbsp; </td>
+                 <td>&nbsp; </td>
+                <td>&nbsp; </td>
+           </tr>
+          <!-- END DYNAMIC BLOCK: row -->
+    <br>
+      
+      
+  </table>
+
+</form> 
+<!-- end patient_search_obat_detail.html -->

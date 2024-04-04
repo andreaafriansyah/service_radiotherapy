@@ -1,0 +1,101 @@
+<!-- start upload_download_user.html -->
+<script>
+function cek_upload(obj){
+	var file = $('#file').val();
+	if(file==''){
+		document.fupload.file.focus();
+		document.fupload.file.style.backgroundColor = "#f5deb3";
+		alert('File belum dipilih!');
+		return false;
+	}else{
+		obj.value = 'Please wait...';
+		obj.disabled = true;
+		fupload.submit();
+	}
+}
+
+</script>
+<form class="forms">
+	<header>Upload Download Jadwal Dokter</header>
+</form>
+<table width="100%" style="margin: 0 auto;" >
+<tr>
+	<td width="50%" valign="top">        
+    	<form method="post" action="?mod=migrasi_panel&cmd=upload_download_jadwal_dokter&mode=download&{SID}" class="forms">
+    		<header>Download Data Jadwal Dokter</header>
+			<table width="100%"><tr><td>Download Template</td></tr>
+			</table>
+    		<footer><input type=submit value="Download CSV" class="btn btn-primary"></footer>
+    	</form>
+	</td>
+	<td valign="top">
+    	<form method="post" name="fupload" id="fupload" action="?mod=migrasi_panel&cmd=upload_download_jadwal_dokter&mode=upload&{SID}" enctype="multipart/form-data" class="forms">
+    		<header>Upload Data Jadwal Dokter</header>
+    		<table width="100%">
+    			<tr>
+    				<td class="label" width="150px">CSV</td>
+        			<td><input type="file" id="file" name="file"></td>
+        		</tr>
+    		</table>
+    		<footer><input type=button value="Upload CSV" onclick="cek_upload(this);" class="btn btn-primary"></footer>
+    </form>
+    
+</td></tr>
+</table>
+<div class="listing">
+<table width="50%" class="typ1 strp">
+<tr>
+<td>
+<table width="100%">
+	<tr>
+		<th>WeekDay</th>
+		<th>Kode</th>
+	</tr>
+	<tr>
+		<td>Minggu</td>
+		<td>0</td>
+	</tr>
+	<tr>
+		<td>Senin</td>
+		<td>1</td>
+	</tr>
+	<tr>
+		<td>Selasa</td>
+		<td>2</td>
+	</tr>
+	<tr>
+		<td>Rabu</td>
+		<td>3</td>
+	</tr>
+	<tr>
+		<td>Kamis</td>
+		<td>4</td>
+	</tr>
+	<tr>
+		<td>Jum'at</td>
+		<td>5</td>
+	</tr>
+	<tr>
+		<td>Sabtu</td>
+		<td>6</td>
+	</tr>
+</table>
+<td>
+<td>
+	<table width="100%">
+	<tr>
+		<th>Department</th>
+		<th>Kode_Department</th>
+	</tr>
+	<!-- BEGIN DYNAMIC BLOCK: row -->
+	<tr>
+		<td>{VKODE}</td>
+		<td>{VDEPT}</td>
+	</tr>
+	<!-- END DYNAMIC BLOCK: row -->
+	</table>
+</td>
+</tr>
+</table>
+</div>
+<!-- end upload_download_user.html

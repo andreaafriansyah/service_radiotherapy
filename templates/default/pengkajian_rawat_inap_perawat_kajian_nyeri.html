@@ -1,0 +1,206 @@
+<!--Start pengkajian_rawat_inap_perawat_kajian_nyeri.html-->
+<script type="text/javascript">
+    function add_row(){
+        var tblList     = document.getElementById("table_nyeri");
+        var tblBody     = tblList.tBodies[0];
+        var lastRow     = tblBody.rows.length;  
+        var row         = tblBody.insertRow(lastRow);
+        var dt          = new Date();
+        var time        = dt.getHours() + ":" + dt.getMinutes() ;  
+
+        // var cb_nurse = '{CBPERAWAT}';
+        // cb_nurse = cb_nurse.replace('name="nurse_id[]"', 'name="nurse_id[]" id="nurse_id_'+lastRow+'"');
+
+
+        var newCell0 = row.insertCell(0);
+        newCell0.align ="center";
+        newCell0.innerHTML = '<input type="hidden" name="add[]" value="add"><table><tr><input type="text" placeholder="12/12/2016" style="width: 60px; text-align: center;" id="tgl1_'+(lastRow + 1)+'" name="tgl1_[]" value="{VNOW}" readonly><img width="16" src="images/date_picker.gif" onclick="return showCalendar(\'tgl1_'+(lastRow + 1)+'\', \'dd-mm-y\')"></tr><tr><input type="text" placeholder="00:00" style="width: 40px; text-align: center;" id="jam1_" name="jam1_[]" value="'+time+'"></tr></table>';
+
+        /*var newCell1 = row.insertCell(1);
+        newCell1.align ="center";
+        newCell1.innerHTML = '<input type="text" id="s" name="s[]" style="display:none;" />';*/
+
+        var newCell2 = row.insertCell(1);
+        newCell2.align ="center";
+        // newCell1.innerHTML = '<input type="text" style="width: 30px;" id="skor_nyeri" name="skor_nyeri[]">';    
+        newCell2.innerHTML = '{CB_SKOR}';    
+        
+        var newCell3 = row.insertCell(2);
+        newCell3.align ="center";
+        // newCell2.innerHTML = '<input type="text" style="width: 30px;" id="skor_sedasi" name="skor_sedasi[]">';
+        newCell3.innerHTML = '<select name="skor_sedasi[]"><option value="S">S</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option></select>';
+
+        var newCell4 = row.insertCell(3);
+        newCell4.align ="center";
+        newCell4.innerHTML = '<input type="text" style="width: 30px;" id="td" name="td[]">';
+    
+        var newCell5 = row.insertCell(4);
+        newCell5.align ="center";
+        newCell5.innerHTML = '<input type="text" style="width: 30px;" id="nadi" name="nadi[]">';
+
+        var newCell6 = row.insertCell(5);
+        newCell6.align ="center";
+        newCell6.innerHTML = '<input type="text" style="width: 30px;" id="nafas" name="nafas[]">';
+
+        var newCell7 = row.insertCell(6);
+        newCell7.align ="center";
+        newCell7.innerHTML = '<input type="text" style="width: 30px;" id="suhu" name="suhu[]">';
+    
+        /*var newCell8 = row.insertCell(8);
+        newCell8.align ="center";
+        newCell8.innerHTML = '<input type="text" style="width: 30px; display: none;" id="p" name="p[]" />';*/
+        
+        var newCell9 = row.insertCell(7);
+        newCell9.align ="center";
+        newCell9.innerHTML = '{CBPERAWAT}';
+
+        var newCell10 = row.insertCell(8);
+        newCell10.align ="center";
+        newCell10.innerHTML = '<input type="text" style="width: 30px; border: none; border-bottom: 1px solid black;" readonly id="paraf" name="paraf[]">';
+    
+        var newCell11 = row.insertCell(9);
+        newCell11.align ="center";
+        newCell11.innerHTML = '<table><tr><input type="text" placeholder="12/12/2016" style="width: 60px; text-align: center;" id="tgl2_'+(lastRow + 1)+'" name="tgl2_[]" value="{VNOW}" readonly><img width="16" src="images/date_picker.gif" onclick="return showCalendar(\'tgl2_'+(lastRow + 1)+'\', \'dd-mm-y\')"></tr><tr><input type="text" placeholder="00:00" style="width: 40px; text-align: center;" id="jam2_" name="jam2_[]" value="'+time+'"></tr></table>';
+    
+        var newCell12 = row.insertCell(10);
+        newCell12.align ="center";
+        newCell12.innerHTML = '<input type="text" id="if_nama_obat" name="if_nama_obat[]">';
+    
+        var newCell13 = row.insertCell(11);
+        newCell13.align ="center";
+        newCell13.innerHTML = '<input type="text" id="if_dosis_freq" name="if_dosis_freq[]">';
+    
+        var newCell14 = row.insertCell(12);
+        newCell14.align ="center";
+        newCell14.innerHTML = '<input type="text" id="if_rute" name="if_rute[]">';
+    
+        var newCell15 = row.insertCell(13);
+        newCell15.align ="center";
+        // newCell12.innerHTML = '<input type="text" id="inf" name="inf[]">';
+        newCell15.innerHTML = '<select name="inf[]"><option value="Dingin">Dingin</option><option value="Panas">Panas</option><option value="Posisi">Posisi</option><option value="Pijat">Pijat</option><option value="Musik">Musik</option><option value="TENS">TENS</option><option value="Relaksasi & Pernapasan">Relaksasi & Pernapasan</option></select>';
+    
+        var newCell16 = row.insertCell(14);
+        newCell16.align ="center";
+        newCell16.innerHTML = '{CBPERAWAT2}';
+
+        var newCell17 = row.insertCell(15);
+        newCell17.align ="center";
+        newCell17.innerHTML = '<input type="text" style="width: 30px; border: none; border-bottom: 1px solid black;" readonly id="paraf1" name="paraf1[]">';
+    
+        var newCell18 = row.insertCell(16);
+        newCell18.align ="center";
+        newCell18.innerHTML = '<select name="waktu_kaji_ulang[]"><option value="15 menit setelah intervensi obat injeksi">15 menit setelah intervensi obat injeksi</option><option value="1 jam setelah intervensi obat oral / lainnya">1 jam setelah intervensi obat oral / lainnya</option><option value="1x / shift bila skor nyeri 1-3">1x / shift bila skor nyeri 1-3</option><option value="Setiap 3 jam bila skor nyeri 4-6">Setiap 3 jam bila skor nyeri 4-6</option><option value="Setiap 1 jam bila skor nyeri 7-10">Setiap 1 jam bila skor nyeri 7-10</option></select>';
+        //<table><tr><input type="text" placeholder="12/12/2016" style="width: 60px; text-align: center;" id="tgl3_'+lastRow+'" name="tgl3_[]" value="{VNOW}" readonly><img width="16" src="images/date_picker.gif" onclick="return showCalendar(\'tgl3_'+lastRow+'\', \'dd-mm-y\')"></tr><tr><input type="text" placeholder="00:00" style="width: 40px; text-align: center;" id="jam3_" name="jam3_[]" value="'+time+'"></tr></table>
+    
+    }  
+    function kaji_ulang(kpnnid){
+        
+        var d = new Date();
+        var time = d.getHours() + ":" + d.getMinutes() ;  
+        var is_dokter = '{is_dokter}';
+        if (is_dokter == 't') {
+            alert("Akses ditolak!");
+        }else{
+            var c = confirm("Kaji ulang?");
+            if (c == true) {
+                if (is_dokter == 'f') {
+                    window.location.replace("?mod=ranap_pengkajian&cmd=act_kaji_ulang&regpid={VREGPID}&kpnnid="+kpnnid+"&tgl={VNOW}&jam="+time+"");
+                }else{
+                    alert("Akses ditolak!");
+                }
+            }
+        }
+    }
+</script>
+<div class="subwrap">
+	<h1>Kajian Nyeri</h1>
+    <form method="post" action="?mod=ranap_pengkajian_perawat_kajian_nyeri_add&pid={VPID}&regpid={VREGPID}&mode={VMODE}&{SID}" name="frm" id="frm">
+    
+        <table width="100%" id="table_nyeri">
+            <thead>
+                <tr>
+                    <th width="130px;" rowspan="2">Tgl / Jam</th>
+                    <th width="30px" rowspan="2" style="display:none;">S</th>
+                    <th width="30px;" rowspan="2">Skor Nyeri</th>
+                    <th width="30px;" rowspan="2">Skor Sedasi</th>
+                    <th width="30px;" rowspan="2">TD</th>
+                    <th width="30px;" rowspan="2">Nadi</th>
+                    <th width="30px;" rowspan="2">Nafas</th>
+                    <th width="30px;" rowspan="2">Suhu</th>
+                    <th width="30px;" rowspan="2" style="display:none;">P</th>
+                    <th colspan="2" width="130px">Keperawat</th>
+                    <th width="130px;" rowspan="2">Tgl / Jam</th>
+                    <th colspan="3">Intervensi Farmakologi</th>
+                    <th rowspan="2">Intervensi Non Farmakologi</th>
+                    <th colspan="2" width="130px">Keperawat</th>
+                    <th rowspan="2">Waktu Kaji Ulang</th>
+                </tr>
+                <tr>
+                    <th>Nama</th>
+                    <th>Paraf</th>
+                    <th>Nama Obat</th>
+                    <th>Dosis / Freq</th>
+                    <th>Rute</th>
+                    <th>Nama</th>
+                    <th>Paraf</th>
+                </tr>
+            </thead>
+            <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+                <tr>
+                    <td>
+                        <input type="hidden" name="add[]" value="{VKPNNID}">
+                        <input type="hidden" placeholder="12/12/2016" style="width: 60px; text-align: center;" id="tgl1_{VNO}" name="tgl1_[]" value="{VTGL1}" readonly><strong>{VTGL1}&nbsp{VJAM1}</strong>
+                        <input type="hidden" placeholder="00:00" style="width: 40px; text-align: center;" id="jam1_{VNO}" name="jam1_[]" value="{VJAM1}">
+                    </td>
+                    <td style="display:none;"><input type="hidden" style="width: 30px;" id="s{VNO}" name="s[]" value="{VS}">{VS}</td>
+                    <td><input type="hidden" style="width: 30px;" id="skor_nyeri{VNO}" name="skor_nyeri[]" value="{VSKORNYERI}">
+                    {VSKORNYERI}</td>
+                    <td><input type="hidden" style="width: 30px;" id="skor_sedasi{VNO}" name="skor_sedasi[]" value="{VSKORSEDASI}">{VSKORSEDASI}</td>
+                    <td><input type="hidden" style="width: 30px;" id="td{VNO}" name="td[]" value="{VTD}">{VTD}</td>
+                    <td><input type="hidden" style="width: 30px;" id="nadi{VNO}" name="nadi[]" value="{VNADI}">{VNADI}</td>
+                    <td><input type="hidden" style="width: 30px;" id="nafas{VNO}" name="nafas[]" value="{VNAFAS}">{VNAFAS}</td>
+                    <td><input type="hidden" style="width: 30px;" id="suhu{VNO}" name="suhu[]" value="{VSUHU}">{VSUHU}</td>
+                    <td style="display:none;"><input type="hidden" style="width: 30px;" id="p{VNO}" name="p[]" value="{VP}">{VP}</td>
+                    <td>
+                        {CBPERAWAT1}
+                        {VNAMAPERAWAT1}
+                    </td>
+                    <td><input type="hidden" style="width: 30px;" id="paraf{VNO}" name="paraf[]"></td>
+                    <td>
+                        <input type="hidden" placeholder="12/12/2016" style="width: 60px; text-align: center;" id="tgl2_{VNO}" name="tgl2_[]" value="{VTGL2}" readonly><strong>{VTGL2}&nbsp {VJAM2}</strong>
+                        <input type="hidden" placeholder="00:00" style="width: 40px; text-align: center;" id="jam2_{VNO}" name="jam2_[]" value="{VJAM2}">
+                    </td>
+                    <td><input type="hidden" id="if_nama_obat{VNO}" name="if_nama_obat[]" value="{VNAMAOBAT}">{VNAMAOBAT}</td>
+                    <td><input type="hidden" id="if_dosis_freq{VNO}" name="if_dosis_freq[]" value="{VDOSIS}">{VDOSIS}</td>
+                    <td><input type="hidden" id="if_rute{VNO}" name="if_rute[]" value="{VRUTE}">{VRUTE}</td>
+                    <td><input type="hidden" id="inf{VNO}" name="inf[]" value="{VINF}">{VINF}</td>
+                    <td>
+                        {CBPERAWAT2}
+                        {VNAMAPERAWAT2}
+                    </td>
+                    <td><input type="hidden" style="width: 30px;" id="paraf1{VNO}" name="paraf1[]"></td>
+                    <td>
+                        <!-- <table>
+                            <tr>
+                                <input type="text" placeholder="12/12/2016" style="width: 60px; text-align: center;" id="tgl2_{VNO}" name="tgl3_[]" value="{VTGL3}"><img width="16" src="images/date_picker.gif" onclick="return showCalendar('tgl3_{VNO}', 'dd-mm-y')">
+                            </tr>
+                            <tr>
+                                <input type="text" placeholder="00:00" style="width: 40px; text-align: center;" id="jam2_{VNO}" name="jam3_[]" value="{VJAM3}">
+                            </tr>
+                        </table> -->
+                        <input type="hidden" name="waktu_kaji_ulang[]" value="{VWAKTUKAJI}">
+                        {VWAKTUKAJI}
+                    </td>
+                </tr>
+                <!-- END DYNAMIC BLOCK: row -->
+            </tbody>
+        </table>
+        <input type="button" value="Tambah Baris" onclick="add_row();">
+        <input type="submit" value="Simpan">
+        <input type="button" name="print" value="PRINT" onclick="popFullScreen('print.php?mod=print_pengkajian_perawat_kajian_nyeri&cmd=pengkajian_rawat_inap_perawat_kajian_nyeri&is_print=t&regpid={VREGPID}&pid={VPID}');return false;"/>
+        <a href="?mod=print_pengkajian_perawat_kajian_nyeri&cmd=pengkajian_rawat_inap_perawat_kajian_nyeri&is_excel=t&regpid={VREGPID}&pid={VPID}"><input type="button" name="excel" value="Export To Excel"></a>
+    </form>
+
+</div>
+<!--End pengkajian_rawat_inap_perawat_kajian_nyeri.html-->

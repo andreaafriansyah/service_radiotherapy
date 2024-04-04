@@ -1,0 +1,213 @@
+<!-- start print_invoice_company_bill.html -->
+<script language="javascript">
+
+function printd(){
+document.getElementById('print').style.display="none";
+document.getElementById('xls').style.display="none";
+window.print();
+}
+	
+	
+function gantibank(){
+
+var bank		= document.getElementById('bank').value;	
+	if(bank=='BANK MANDIRI'){
+		$("#cabang").html("{MANBRANC}")			
+		$("#rek").html("{MANACCNUM}")			
+		$("#per").html("{MANARCOM}")			
+	
+	}else if (bank=='CIMB NIAGA'){
+
+		$("#cabang").html("{NIABRANC}")			
+		$("#rek").html("{NIAACCNUM}")			
+		$("#per").html("{NIAARCOM}")			
+	
+	}
+
+}
+
+</script>
+
+
+<div class="print_po">
+<table style="border:none;width: 100%;">
+<thead style="border: none;">
+<tr style="border: none;">
+	<td class="hinfo" colspan="3" style="border: none;">
+        <div class="hinfo" style="border: none;font-size: 10pt; font-family: calibri;">
+            <strong>{VCOMPANY}</strong><br />                
+            {VADDRESS}<br />
+            Phone/Fax : {VPHONE} / {VFAX}<br />            
+            {VCITY}<br />
+       </div>
+	</td>
+</tr>
+</thead>
+</table>
+<br />
+<div style="margin-top:0cm">
+<table width="100%" class="cleared">
+  	<tr>    		
+        	<td width="44%" rowspan="3" align="left"><span style="font-size: 2.2em;">Commercial Invoice</span></td>        	
+    </tr>   
+        <tr>
+        	<td height="30" >{Date} : {VDATE}		  </td>
+			    <td width="2%">&nbsp;</td>
+        </tr>
+        <tr>             	
+        	<td>{Reference} # : {VREFERENCE} </td>
+        	<td>&nbsp;</td>        	
+        </tr>
+</table>      
+</div>
+<div style="margin-bottom: 5px;">
+	<table width="100%" class="cleared">
+		<!--
+		<tr>
+		  <td width="20%" align="left">{Bill_To}</td>
+		  <td width="1%" align="left">:          
+		  <td align="left">{VCONTACT_PERSON}        
+		  <td width="20%">{Division}      
+		  <td width="1%">:      
+		  <td>{VDIVISION}
+		</tr>
+		-->
+		<tr>
+		  <td align="left">{Perusahaan}</td>
+		  <td align="left">:</td>
+		  <td colspan="4" align="left">{VBILL_TO} </td>
+		</tr>
+		
+		<tr><td align="left">{Address}</td>
+		  <td align="left">:</td>
+		  <td colspan="4"  align="left"> {VADDRESSIFIRM} </td>
+		 </tr>
+  </table>
+</div>
+<div >
+<table width="100%" style="border: 3px double #ccc; margin-top: 10px; margin-bottom:10px" class="cleared">
+	<thead>
+        <tr>
+        	<td align="center"  style="border-bottom: 3px solid #ccc;">No.				</td>
+            <td align="center"  style="border-bottom: 3px solid #ccc;">No. Reg				</td>
+        	<td align="center"  style="border-bottom: 3px solid #ccc;">Nama Pasien</td>
+        	<td align="center"  style="border-bottom: 3px solid #ccc;">{Poliklinik}</td>
+            <td align="center"  style="border-bottom: 3px solid #ccc;">No. Billing</td>
+            <td align="center"  style="border-bottom: 3px solid #ccc;">Tanggal</td>
+            <td align="center"  style="border-bottom: 3px solid #ccc;">Jumlah</td>        	        	
+        </tr>
+	</thead>
+    <tbody>
+        <!-- BEGIN DYNAMIC BLOCK: row -->	
+        <tr>
+        	<td align="center" >{VNO}</td>
+        	<td>{VNOREG}</td>
+            <td>{VNAMA}</td>
+            <td>{VRUANG}</td>
+            <td>{VNOBILLING}</td>
+            <td>{VTANGGAL}</td>
+        	<td align="right">{VAMOUNT}</td>        	
+        </tr>
+	{BREAK}
+        <!-- END DYNAMIC BLOCK: row -->
+         </tbody>
+          <tfoot>                        
+        <tr>
+          <td colspan="6" align="right"></td>
+          <td><hr /></td>
+        </tr>
+        <tr>
+        	<td colspan="6" align="right">{Total_Amount}</td>
+        	<td align="right">{VTOTAL}</td>
+        </tr>
+        </tfoot>
+</table>
+</div>
+<!--{bottom}-->
+<!--{bottom2}-->
+
+<div style="margin-top: 5px;">
+	<table width="100%" class="cleared">
+		<tr><td colspan="2" >{kindly_transfer_your_payment_to_:}</td>
+		</tr>
+		<tr>
+		  <td width="25%">{Bank_Name}</td>
+		  <td colspan="2" >: {VBank_Account}</td>
+		</tr>
+		<tr><td width="25%">{Branch}</td>
+		<td colspan="2" ><div style="float:left">:&nbsp;</div> <div id="cabang" style="width:100px">{DEFCABANG}</div></td>
+		</tr>
+		<tr><td width="25%">{Account_Number}</td>
+		<td colspan="2" ><div style="float:left">:&nbsp;</div> <div id="rek" style="width:100px">{DEFREK}</div></td>
+		</tr>
+		<tr><td width="25%">{On_behalf_of}</td>
+		<td colspan="2" ><div style="float:left">:&nbsp;</div> <div id="per">{DEFPER}</div></td>
+		</tr>
+	</table>	
+</div>
+
+<!--<div align="left" style="margin-top: 5px;">
+	<table width="100%">
+		<tr>
+		  <td>			Mohon fax bukti transfer ke :<br />
+			<span style="font-size: 1.4em; font-weight: bold;">{VCOMPANY}</span><br />{COMPANY_FAX}<br />
+			Ditujukan kepada: Finance Department
+		</td>
+		</tr>		
+	</table>	
+</div>-->
+<!--{bottom}
+{bottom2}-->
+<div style="margin-top: 5px;">	
+    <table width="100%" class="cleared">
+    <!--<tr>
+      <td>Terima kasih atas perhatian dan kerjasamanya</td>
+      <td align="center">&nbsp;</td>
+    </tr>
+    <tr>
+      <td colspan="2">Catatan : Mohon setiap pembayaran dicantumkan no. tagihan </td>
+      </tr>-->
+    <tr>
+      <td>&nbsp;</td>
+      <td align="center">&nbsp;</td>
+    </tr>
+    
+    <tr>
+      <td width="50%"><!--{Received by},-->
+        Dengan Hormat,</td>
+      <td width="50%" align="center">&nbsp;</td>
+      </tr>
+    <!--<tr>
+      <td><div style="height: 5px;">&nbsp;</div><img src="images/images/ttd_finance.jpg" width="100"   /></td>
+      <td><div style="height: 5px;">&nbsp;</div></td>
+      </tr>-->
+  </table>
+  <table width="100%" class="cleared">
+  <tr>
+  <tr>
+		<td width="50%" ><!--{Signatur}-->
+	    &nbsp;</td>
+		<td align="center">&nbsp;</td>
+	</tr>
+		<td width="50%" ><!--{Signatur}-->
+	    <u>{STAF}</u></td>
+		<td align="center">&nbsp;</td>
+	</tr>
+  <tr>
+		<td width="50%" ><!--{Date}-->
+	    {JABFIN}</td>
+		<td align="center">&nbsp;</td>
+	</tr>
+  </table>
+</div>
+<br><br>
+</div>
+<div style="display:{DISPLAY}; border: 1px dashed #fff; padding: 5px; margin: 5px; text-align: left; background: #FAF5FA;">
+<!-- 
+<input type="button" name="" OnCLick="window.location.replace('?mod=print_invoice_company_bill&cmd=print_invoice_company_bill&is_excel=1&gaaid={VGAAID}&inv_num={VINV_NUM}&firm_id={VFIRM_ID}&is_inpatient={IS_INPATIENT}');window.print;" value="Print Invoice"  style="border-width: 3px; border-style: double;">
+-->
+
+
+
+<!-- input type="button" name="" OnCLick="window.print();" value="Print Invoice"  style="border-width: 3px; border-style: double;"  !--></div>
+<!-- END print_invoice_company_bill.html -->

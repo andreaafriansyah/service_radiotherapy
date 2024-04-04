@@ -1,0 +1,47 @@
+<!-- start doctor.report_soap_xls.html -->
+<h1>{{Laporan SOAP Dokter & Perawat}}</h1>
+
+<table width="100%" class="typ1 strp">
+<tr>
+    <td>{{Periode}}</td>
+    <td>{tgl1} s.d {tgl2}</td>
+</tr>
+<tr>
+    <td>{{Jenis SOAP}}</td>
+    <td>{jenis_soap}</td>
+</tr>
+<tr>
+    <td>{{Dokter / Perawa}}</td>
+    <td>{doctor}</td>
+</tr>
+</table>
+<br>
+<table width="100%" class="typ1 strp">
+    <thead>
+        <tr>
+            <th width="1%">No</th>
+            <th width="5%">{{Tanggal SOAP}}</th>
+            <th>{{Dokter}}</th>
+            <th width="5%">{{No. Registrasi}}</th>
+            <th>{{Pasien}}</th>
+            <th>{{Ruangan}}</th>
+            <th>{{SOAP}}</th>
+            <th width="7%">{{User Input}}</th>
+        </tr>
+    </thead>
+    <tbody>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <tr>
+            <td align="right">{no}</td> 
+            <td align="center">{inputdate}</td>
+            <td>{docname}</td>
+            <td align="center">{no_reg}</td>
+            <td>{name_real}</td>
+            <td>{ruangan}</td>
+            <td>{soap}</td>
+            <td>{username}</td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+    </tbody>        
+</table>
+<!-- end doctor.report_soap_xls.html -->

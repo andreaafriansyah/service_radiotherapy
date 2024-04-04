@@ -1,0 +1,122 @@
+<!-- B:rencana_kontrol_print.html -->
+
+<style type="text/css">
+  @media print {
+    #previews {
+      margin: 20px;
+    }
+  }
+  #lhd {border : none !important;}
+  
+  #lhd .lgo {
+    margin : 0px 25px 5px 0;
+    height : auto; 
+    width : auto; 
+  }
+  #lhd .lgo img {height:35px;}
+  
+  #lhd .ttl {padding-top : 0;}
+  #lhd .ttl span.nme {
+    font-size : 12pt;
+    font-weight : bold;
+  }
+  
+  #lhd span.rgt{
+    float: right;
+    font-size : 11pt;
+    font-weight : bold;
+  }
+  
+  table.data_rk td {font-size : 11pt;}
+  
+  #ftr {font-size : 10pt;}
+</style>
+
+<div id="functions">
+  <ul>
+    <li><a href="#" onClick="window.print();">Print</a></li>
+    <li><a href="#" onClick="window.close();">Close</a></li>
+  </ul>
+</div>
+<div id="previews">
+  <div id="lhd">
+    <div class="lgo">
+      <img src="images/logobpjs.jpg">
+    </div>
+    <div class="ttl">
+      <span class="nme">Surat Rencana {KONTROL_INAP}</span>
+      <span class="nme">{VNAMA_RS}</span>
+    </div>
+    <span class="rgt">
+      No. {VNO_SURAT}
+      <!-- B: mobilejkn_aspel -->
+      <br>
+      <p1 style="text-align:center">- Kode Booking -</p1><br>
+      <p1 style="text-align:center !Important;font-size:20pt !important;">{VKODE_BOOKING}</p1>
+      <!-- E: mobilejkn_aspel -->
+    </span>
+  </div>
+  <table width="100%" class="data_rk">
+    <colgroup>
+      <col width="19%">
+      <col width="2%">
+      <col width="79%">
+    </colgroup>
+    <tr style="{DISP_DR_TUJU}">
+      <td>Kepada Yth</td>
+      <td colspan="2">{VDOKTER_TUJU}</td>
+    </tr>
+    <tr style="{DISP_DR_TUJU}">
+      <td>&nbsp;</td>
+      <td colspan="2">Sp./Sub. {VPOLITUJUAN}</td>
+    </tr>
+    <tr>
+      <td colspan="3">
+        Mohon Pemeriksaan dan Penanganan Lebih Lanjut :
+      </td>
+    </tr>
+    <tr>
+      <td>No. Kartu</td>
+      <td>:</td>
+      <td>{VNO_KARTU}</td>
+    </tr>
+    <tr>
+      <td>Nama Peserta</td>
+      <td>:</td>
+      <td>{VNAMA_PESERTA} ({VJK})</td>
+    </tr>
+    <tr>
+      <td>Tgl. Lahir</td>
+      <td>:</td>
+      <td>{VTGL_LAHIR}</td>
+    </tr>
+    <tr style="display:{VDISDIAG};">
+      <td>Diagnosa</td>
+      <td>:</td>
+      <td>{VDIAGNOSA}</td>
+    </tr>
+    <tr>
+      <td>Rencana {KONTROL_INAP}</td>
+      <td>:</td>
+      <td>{VTGL_KONTROL}
+        <b style="display:{VDISANTRIAN};">[ Antrean {VNO_ANTREAN} ]</b> <!-- mobilejkn_rk -->
+      </td>
+    </tr>
+    <tr>
+      <td colspan="3">
+        Demikian atas bantuannya, diucapkan banyak terimakasih.
+      </td>
+    </tr>
+  </table>
+  <div id="ftr" class="tp2">
+    <div class="wpr" style="width:60% !important;">
+      <div style="height:60px;"></div>
+      <div style="font-size:7pt;">Tgl. Entri : {VTGL_ENTRY} | Tgl. Cetak : {VTGL_TODAY}</div>
+    </div>
+    <div class="wpr" style="width:40% !important;">
+      <div style="height:60px;">Mengetahui DPJP,</div>
+      <div>{VDPJP}</div>
+    </div>
+  </div>
+</div>
+<!-- E:rencana_kontrol_print.html -->

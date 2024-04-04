@@ -1,0 +1,213 @@
+<!-- start kelahiran_assign.html --> 
+
+<script src="images/calendar2.js" type=text/javascript></script>
+<script src="images/calendar2-en.js" type=text/javascript></script>
+<script src="images/calendar2-start.js" type=text/javascript></script>
+
+<script language="JavaScript">
+
+function addOption(theSel, numOpt)
+{
+	for(i=0; i<numOpt; i++)
+	{  
+		theSel.options[i] = new Option(i+1,i+1);
+	}
+}
+
+function chkform_addform(frm)
+{	
+	if(frm.sex[0].checked == false && frm.sex[1].checked == false){
+			alert('{jenis kelamin belum dipilih} !');
+			return false;
+	}
+	
+	if ((!checkBlank(frm.tgl_masuk))||(!checkBlank(frm.panjang))||(!checkBlank(frm.berat))||(!checkBlank(frm.kel_fisik))) return false;
+	if(frm.room_nr.value=="")
+	{ 
+		window.alert("{Harap memilih kamar rawat}");
+		return false;
+	}
+	return true;
+}
+function disable1()
+{
+	document.addform.bed_nr.disabled=true;
+	document.addform.room_nr.disabled=true;
+}
+
+window.onload = function()
+{
+	disable1();
+	/*addOption(document.getElementById('jam[0]'), 24);
+	addOption(document.getElementById('jam[1]'), 60);
+	addOption(document.getElementById('jam[2]'), 60);*/
+	
+}
+</script>
+<style>
+.text_disable {
+	background-color: #FFFFFF;
+	border: 1px solid #CCCCCC;
+	font-family: Verdana, Arial, Helvetica, sans-serif;
+	font-size: 10px;
+	font-weight: bold;
+	color: #000000; 
+}	
+</style>
+<FONT COLOR="#CC0000"><I>{MSG}</I></FONT>
+<form action="?mod=kelahiran_act&aksi={AKSI}&regpid={REGPID}&pid={PID}&oboid={OBOID}&{SID}" name="addform" method="post" onSubmit="return chkform_addform(this)">
+<input name="hrid" id="hrid" type="hidden" value="">
+<input name="hbid" id="hbid" type="hidden" value="">
+    <div class="tableInfo" style="margin:0;">{TITLE}</div>
+    <table width="100%">
+      <tr align="left"> 
+        <td colspan="2" class="label">{NAME_BAYI}</td>
+        <td width="70%" > <input name="nm_bayi" type="text"  value="{VNAME_BAYI}" size="44" maxlength="64">        </td>
+      </tr>
+      <tr align="left"> 
+        <td colspan="2" class="label">{NM_KELUARGA}</td>
+        <td  width="70%" > <input name="nm_kel" type="text"  value="{VNM_KELUARGA}" maxlength="64">        </td>
+      </tr>
+
+      <tr align="left"> 
+        <td colspan="2" class="label">{NM_DOKTER}</td>
+        <td   width="70%"> {VDOKTER}        </td>
+      </tr>
+      <tr align="left"> 
+        <td colspan="2" class="label">{TTL}</td>
+        <td  width="70%"> <input name="ttl" type="text"  value="{VTLAHIR}" maxlength="255">
+        , {TGLLAHIR}</td>
+      </tr>
+      <tr align="left"> 
+        <td colspan="2" class="label">{JNS_KELAMIN} *</td>
+        <td   width="70%"><input type="radio" name="sex" value="m" align="absmidle" >
+          {KEL1}<br>
+          <input type="radio" name="sex" value="f" align="absmiddle" >
+        {KEL2} </td>
+      </tr>
+      <tr align="left"> 
+        <td colspan="2" class="label">{KEADAAN}</td>
+        <td   width="70%"> <input type="radio" name="keadaan" value="t" {KEAD_T}>
+          {KEADAAN1} 
+          <input type="radio" name="keadaan" value="f" {KEAD_F}>
+        {KEADAAN2} </td>
+      </tr>
+      <tr > 
+        <td colspan="3" align="left" class="group"><strong>{KELAS}</strong></td>
+      </tr>
+			<tr align="left">
+			  <td colspan="2" class="label">{TGL} / {JAM} {REGISTRASI} * </td>
+			  <td colspan="2"  >
+					<input type="text" class="text_disable" name="tgl_masuk" style="width:75px;" readonly />
+					<img src="images/date_picker.gif" width="16" onClick="if (''=='') return showCalendar('tgl_masuk', 'dd-mm-y')" />&nbsp;
+          Jam : {VHH} : {VII}
+					<!--<select name="jam[0]" id="jam[0]" class="text_disable" ></select> :
+					<select name="jam[1]" id="jam[1]" class="text_disable" ></select> :
+					<select name="jam[2]" id="jam[2]" class="text_disable" ></select>-->
+					<!--<input type="text" name="jam[0]" maxlength="2" size="2" class="text_disable" style="text-align:center" /> :
+					<input type="text" name="jam[1]" maxlength="2" size="2" class="text_disable" style="text-align:center" /> :
+					<input type="text" name="jam[2]" maxlength="2" size="2" class="text_disable" style="text-align:center" />-->			  </td>
+		  </tr>
+			<tr align="left"> 
+        <td colspan="2" class="label">{KAMAR_RUANG} *</td>
+        <td colspan="2"  > <input name="room_nr" id="room_nr" type="text" class="text_disable" size="30" value="">&nbsp;&nbsp;<img src="images/icon/ward.gif" width="16" align="absmiddle"> <a href="" onClick="NewWindow('?mod=viewroombayi&{SID}','kamar','800','400','yes');return false;">{LIHAT_KETERSEDIAAN_KAMAR_RAWAT}</a></td> 
+        </tr>
+			<tr align="left"> 
+        <td colspan="2" class="label">Description</td>
+        <td colspan="2"  > <input name="description" id="description" type="text" class="text_disable" size="30" value=""></td> 
+        </tr>
+
+			<tr align="left"> 
+        <td colspan="2" class="label">{NO_TEMPAT_TIDUR}</td>
+        <td colspan="2"  > <input name="bed_nr" id="bed_nr" type="text" class="text_disable" size="30" value=""></td> 
+        </tr>
+      <tr> 
+        <td colspan="3" align="left" class="group"  >{BAYI_DETAIL}</td>
+      </tr>
+      <tr align="left"> 
+        <td colspan="2" class="label">{GOL_DARAH}</td>
+        <td   width="70%"> <input name="gol_darah" type="text"  value="{VGOL_DARAH}" size="3" maxlength="3">        </td>
+      </tr>
+      <tr align="left"> 
+        <td colspan="2" class="label">{PANJANG} *</td>
+        <td   width="70%"> <input name="panjang" type="text"  value="{VPANJANG}" size="5" maxlength="4"> cm        </td>
+      </tr>
+      <tr align="left"> 
+        <td colspan="2" class="label">{BERAT} *</td>
+        <td   width="70%"> <input name="berat" type="text"  value="{VBERAT}" size="5" maxlength="4"> kg        </td>
+      </tr>
+      <tr align="left"> 
+        <td colspan="2" class="label">{NO_P}</td>
+        <td   width="70%"> <input name="no_p" type="text"  id="addr_zip" value="{VNO_P}" maxlength="64">        </td>
+      </tr>
+      <tr align="left"> 
+        <td colspan="2" class="label">{LKPL}</td>
+        <td   width="70%"> 
+        <input name="lkpl" type="text"  value="{VLKPL}" size="5" maxlength="4"> cm        </td>
+      </tr>
+      <tr align="left">
+        <td colspan="2" class="label">Chest Circumference </td>
+        <td  ><input name="ldada" type="text"  id="ldada" value="{VDADA}" size="5" maxlength="4">
+cm </td>
+      </tr>
+      <tr align="left"> 
+        <td colspan="2" class="label">{KEL_FISIK} *</td>
+        <td   width="70%"> 
+        <textarea name="kel_fisik" cols="40" rows="4" >{VKEL_FISIK}</textarea>        </td>
+      </tr>
+	  <tr align="left">
+	    <td colspan="2" class="label">{APGAR_SKOR} 1 Minutes </td>
+	    <td  ><textarea name="apgar_skor" cols="40" rows="2" >{VAPGAR_SKOR}</textarea></td>
+      </tr>
+	  <tr align="left"> 
+        <td colspan="2" class="label">{APGAR_SKOR} 5 Minutes </td>
+      <td   width="70%"><textarea name="apgar_skor_5" cols="40" rows="2"  id="apgar_skor_5">{VAPGAR_SKOR_5}</textarea></td>
+      </tr>
+	  <tr> 
+        <td colspan="3" align="left" class="group" >Pregnant History</td>
+      </tr>
+	  <tr align="left"> 
+        <td colspan="2" class="label">Gestasi</td>
+        <td   width="70%"> <input name="gestasi" type="text"  id="addr_zip" value="{VGESTASI}" maxlength="64"> 
+      week         </td>
+      </tr>
+	   <tr align="left"> 
+        <td colspan="2" class="label">Pregnant G / P / A </td>
+        <td   width="70%"> <input name="pregnant_g" type="text"  id="addr_zip" value="{VPREG_G}" maxlength="64"> 
+        / 
+          <input name="pregnant_p" type="text"  id="preg_g" value="{VPREG_P}" maxlength="64"> 
+          / 
+       <input name="pregnant_a" type="text"  id="preg_g2" value="{VPREG_A}" maxlength="64"></td>
+      </tr>
+	   <tr align="left"> 
+        <td colspan="2" class="label">Pregnant Complication</td>
+       <td   width="70%"> <input name="pregnant_complication" type="text"  id="addr_zip" value="{preg_complication}" maxlength="64">        </td>
+      </tr>
+	   <tr align="left"> 
+        <td colspan="2" class="label">Precentace</td>
+       <td   width="70%"> <input name="precentace" type="text"  id="addr_zip" value="{vprecentace}" maxlength="64">        </td>
+      </tr>
+	   <tr align="left"> 
+        <td colspan="2" class="label">Partus</td>
+       <td   width="70%"> <input name="partus" type="text"  id="addr_zip" value="{VPARTUS}" maxlength="64">        </td>
+      </tr>
+	  <tr align="left"> 
+        <td colspan="2" class="label">Partus Complication</td>
+      <td   width="70%"> <input name="partus_complication" type="text"  id="addr_zip" value="{VPRATUS_COMPLICATION}" maxlength="64">        </td>
+      </tr>
+	  <tr align="left"> 
+        <td colspan="2" class="label">Placenta (weight/measure/anomaly) </td>
+      <td   width="70%"> <input name="placenta_weight" type="text"  id="addr_zip" value="{VPLACENTAWEIGHT}" maxlength="64">
+        / 
+          <input name="placenta_measure" type="text"  id="placenta" value="{VPLACENTAMEASURE}" maxlength="64"> 
+        / 
+        <input name="placenta_anomaly" type="text"  id="placenta2" value="{VPLACENTAANOMALY}" maxlength="64" /></td>
+	  </tr>
+    </table>
+
+			<input name="submit" type="submit" id="kirim"  value="{SUBMIT}">
+      <input name="batal" type="button" id="batal" value="{CANCEL}"  onClick="window.location.replace('?mod=patient_kelahiran&regpid={REGPID}&pid={PID}&{SID}');">
+
+</form>
+
+<!-- end kelahiran_assign.html -->

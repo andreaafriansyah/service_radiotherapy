@@ -1,0 +1,20 @@
+<!--start - itss_type_add.html -->
+
+<h1>{TITLE}</h1>
+
+<form name="frm" action="?mod=input_extra_app_noheader&cmd=type_act&aitid={AITID}&{SID}" method="post">
+<table width="100%">
+    <tr>
+        <td class="label">Type</td>
+        <td><input type="text" name="name" value="{VTYPE}" style="width:100%;" /></td>
+    </tr>    
+    <tr>
+        <td class="label">{Description}</td>
+        <td><textarea name="description" cols="50" rows="4">{VDESCRIPTION}</textarea></td>
+    </tr>    
+</table>
+<input name="{Simpan}" type="submit" value="{Simpan}" />
+<input name="{Tutup}" type="button" value="{Tutup}" onclick="window.close();" />
+</form>
+
+<!--end - itss_type_add.html -->

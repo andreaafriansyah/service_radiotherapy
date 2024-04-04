@@ -1,0 +1,112 @@
+<!-- start updol_obat -->
+
+<script language="JavaScript">
+var count = 0;
+function plwait()
+{
+  if (document.getElementById('file').value == "")
+  {
+    alert("Please fill file to upload");
+    return false;
+  }
+  obj1 = document.getElementById('frm');
+  obj2 = document.getElementById('msg');
+
+  obj1.style.visibility = "hidden";
+  obj1.style.display = "none";
+  obj2.style.visibility = "";
+  obj2.style.display = "";
+
+  updating(obj2); // disini terjadi sebuah looping
+  obj1.submit();
+}
+
+function updating(obj2)
+{
+  count++;
+  obj2.innerHTML = obj2.innerHTML + ".";
+  if(count < 60)
+  {
+    setTimeout("updating(obj2);", 200);
+  }
+}
+function download()
+{
+  var chkwith_data  = $('input[name="with_data"]').prop('checked');
+
+  window.location.replace('?mod=migrasi_panel&cmd=import_obat&act=download&with_data='+chkwith_data+'&{SID}');
+}
+</script>
+
+<div class="general-container">
+  <div id="msg" class="header" style="width: 777; display:none; visibility:hidden;">Please Wait</div>
+
+  <form name="frm" id="frm" method="post" action="?mod=migrasi_panel&cmd=import_obat&act=upload&{SID}" enctype="multipart/form-data" style="width: 800px;" class="forms">
+    <header>Upload Download Barang</header>
+    <div class="padding-10 form-bg">
+        <fieldset>
+            <div>
+                <label>File</label>
+                  <input id="file" name="file" type="file" size="40" > (*.XLS)
+            </div>
+        </fieldset>
+    </div>
+    <footer>
+        <div class="left">
+      <input class="btn btn-primary" type="button" name="Button" value="Upload"  onClick="plwait();"> 
+    </div>
+    <input class="btn btn-default" type="button" name="Button" value="Download"  onClick="download();"> 
+    <input type="checkbox" name="with_data" value="t"> Dengan Data
+    </footer>
+    </form>
+</div>
+
+<div class="general-container">
+    <table class="typ1 strp" style="width: 800px;">
+  <div class="header" style="width: 777;">Keterangan</div>
+    <tbody>     
+          <tr>
+              <td>* Isi data mastering di sheet "DATA BARANG"</td>
+          </tr>   
+          <tr>
+              <td>* Kolom dengan background MERAH bersifat mandatory</td>
+          </tr>    
+          <tr>
+              <td>
+                * Kolom KODE BARANG : <br>
+                &nbsp;&nbsp;&nbsp; - kosong = tambah baru dengan kode otomatis<br>
+                &nbsp;&nbsp;&nbsp; - terisi = jika ditemukan data lama maka akan diedit, jika tidak akan ditambah baru <br>
+              </td>
+          </tr>  
+          <tr>
+              <td>* Untuk contoh pengisian bisa dilihat di sheet "CONTOH"</td>
+          </tr>   
+          <tr>
+              <td>* Untuk kolom Kategori bisa dilihat di sheet "KATEGORI" kolom "KATEGORI"</td>
+          </tr>    
+          <tr>
+              <td>* Untuk kolom Kode Golongan bisa dilihat di sheet "GOLONGAN" kolom "KODE GOLONGAN"</td>
+          </tr> 
+          <tr>
+              <td>* Untuk kolom Kode Pabrik bisa dilihat di sheet "PABRIK" kolom "KODE PABRIK"</td>
+          </tr>
+          <tr>
+              <td>* Untuk kolom Kode Material bisa dilihat di sheet "MATERIAL GROUP" kolom "KODE"</td>
+          </tr>
+          <tr>
+              <td>* Untuk kolom Kode Satuan Kecil dan Kode Satuan Besar bisa dilihat di sheet "SATUAN" kolom "KODE SATUAN"</td>
+          </tr>
+          <tr>
+              <td>* Untuk kolom Kode Commodity bisa dilihat di sheet "COMMODITY" kolom "KODE"</td>
+          </tr>
+          <tr>
+              <td>* Untuk kolom Is Generik bisa dilihat di sheet "GENERIK" kolom "KODE"</td>
+          </tr>
+          <tr>
+              <td>* Untuk kolom Zat Aktif bisa dilihat di sheet "ZAT AKTIF" kolom "ZAT AKTIF", pisahkan dengan tanda ";" (titik koma) jika lebih dari 1</td>
+          </tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- end updol_obat -->

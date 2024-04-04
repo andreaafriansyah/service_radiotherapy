@@ -1,0 +1,99 @@
+
+<style>
+html,body{
+	background: #FFF;	
+	}
+
+.ui-combobox {
+	position: relative;
+	display: inline-block;
+}
+.ui-combobox-toggle {
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	margin-left: -1px;
+	padding: 0;
+	/* adjust styles for IE 6/7 */
+	*height: 1.7em;
+	*top: 0.1em;
+}
+.ui-combobox-input {
+	margin: 0;
+	padding: 0.3em;
+}
+
+.bpjst tr td {
+	padding:7px;
+	font-size:.78em	
+	}
+</style>
+<h1>Integrasi SEP dengan INA-CBGs</h1>
+<div style="display:{DISP}; margin-top:2%">
+<div style="text-align:right; margin:1%"></div>
+<form action="?mod=verifikasi_bpjs_new&cmd=integrasi_inacbg" name="form1"  id="form1" method="post" style="width:60%; margin:auto">
+
+<table width="100%" border="0">
+  <tr>
+    <td class="label"  style="width:25%; font-weight:bold; font-size:1.5em">NO SEP</td>
+    <td>
+  <input type="text" name="cari" id="cari" value="{CARI}" style="width:96%; font-size:2em" />       
+      
+  <img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('cari', 'y-mm-dd')" style="display:none" id="tglnya" />
+      
+  &nbsp;&nbsp;&nbsp;</td>
+  </table>
+</form>
+
+</div>
+</div>
+<br>
+<div class="listing">
+<table width="100%" border="0" style="font-size:.9em;" class="bpjst">
+        <thead>
+          <tr>
+            <th colspan="2" style="background:#0E925C;text-shadow:none; color:#FFF">Integrasi SEP dengan INA-CBGs</th>
+          </tr>
+        </thead>
+        <tbody style="display:{VDIS}">
+        <!-- BEGIN DYNAMIC BLOCK: last_row -->
+          <tr style="padding:0px; margin:0;">
+            <td class="label">JENIS KELAMIN</td>
+            <td>{VKELASMIN}</td>
+          </tr>
+          <tr style="padding:0px; margin:0;">
+            <td class="label">KELAS RAWAT</td>
+            <td>{VKELAS}</td>
+          </tr>
+          <tr style="padding:0px; margin:0;">
+            <td class="label">NAMA</td>
+            <td>{VNAMA}</td>
+          </tr>
+          <tr style="padding:0px; margin:0;">
+            <td class="label">KARTU BPJS</td>
+            <td>{VKARTU}</td>
+          </tr>
+          <tr style="padding:0px; margin:0;">
+            <td class="label">NO RM</td>
+            <td>{VRM}</td>
+          </tr>
+          <tr style="padding:0px; margin:0;">
+            <td class="label">NO RUJUKAN</td>
+            <td>{VRUJUK}</td>
+          </tr>
+          <tr style="padding:0px; margin:0;">
+            <td class="label">TANGGAL LAHIR</td>
+            <td>{VTANGGALLAHIR}</td>
+          </tr>
+          <tr style="padding:0px; margin:0;">
+            <td class="label">TANGGAL PELAYANAN</td>
+            <td>{VPELAYANAN}</td>
+          </tr>
+          <tr style="padding:0px; margin:0;">
+            <td  class="label">TKT PELAYANAN</td>
+            <td>{TKTPELAYANAN}</td>
+          </tr>
+        <!-- END DYNAMIC BLOCK: last_row -->
+        </tbody>
+        </table>
+</div>

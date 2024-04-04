@@ -1,0 +1,120 @@
+<!-- start expedisi3.html -->
+<script language="JavaScript">
+function rst()
+{
+	frm.pid.value = '';
+	frm.nama.value = '';
+}
+
+function band(id)
+{
+	//a=prompt('Jumlah label yang akan di cetak ?','');	
+	NewWindow('?mod=wirstband2&regpid=' + id + '&{SID}','wirstband','800','600','yes');
+	return false;
+}
+
+function tes(){
+    window.close();  
+}
+
+function cekisi(link,pid,regpid){
+    $.ajax({
+        url : "index.php?mod=expedisi&cmd=cek_total_regpasien&tgl1={VTGL1}&tgl2={VTGL2}",
+        type: "POST",
+        data: { pid: pid, regpid: regpid },
+        success: function(data){
+            //if((data=='1')||(data=='2')){
+                window.opener.eksekusistatus(link);
+                window.close();         
+            /*}else{
+                alert('Fungsi RM ini baru bisa dilakukan jika\ndata RM registrasi pasien sebelumnya selesai');
+            }*/
+        }
+    });
+}
+</script>
+<h1>{EKSPEDISI_REKAM_MEDIS(STATUS_DI_LUAR)}</h1>
+<div class="tableLegend">
+<img src="images/icon/data_medis.gif" border="0" width="16" /> {Cetak_R2K} &nbsp;&nbsp;
+<img src="images/icon/i07_1.gif" border="0" width="16" /> {Di_Kirim_Ke_Poli_Bersangkutan} &nbsp;&nbsp;
+<img src="images/icon/i07_3.gif" border="0" width="16" /> {Tutup_Kunjungan} &nbsp;&nbsp;
+<img src="images/icon/discharge.gif" border="0" width="16" /> {Label_Identitas}  &nbsp;&nbsp; 
+<img src="images/icns/edit.gif" border="0" width="16" /> {Daftar_ICD} <br />
+</div>
+<div class="listing">
+<table width="100%" border="1" cellpadding="2" cellspacing="0">
+  <thead>
+  <tr> 
+    <th width="3%">NO</th>
+    <th width="7%">No. RM</th>
+    <th width="15%">{Nama_Pasien}</th>
+    <th width="10%">{Tgl.Masuk}</th>
+    <th width="16%">{Poli}</th>
+    <th width="5%">{Ruang}</th>
+    <th width="5%">{Kelas}</th>
+    <th width="17%">{Dokter}</th>
+    <th width="10%">{DIPINJAM}</th>
+    <th width="10%">{Fungsi}</th>
+  </tr>
+  </thead>
+  <tbody>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr bgcolor="{VBGCOLOR}"> 
+    <td align="center">{VNO}</td>
+    <td align="center"><strong>{VNORM}</strong>&nbsp;</td>
+    <td align="left" bgcolor="{VBG}"><a href="{HREF}" onclick="">{VSEX} {VNAMA} </a>&nbsp;</td>
+    <td align="center" nowrap> {VTGLM}&nbsp;</td>
+    <td align="center">{VPOLI}&nbsp;</td>
+    <td align="center">{VRUANG}&nbsp;</td>
+    <td align="center">{VKELAS}&nbsp;</td>
+    <td align="center">{VDOK}&nbsp;</td>
+    <td align="center">{VDIPINJAM}</td>
+    <td align="center"><img src="images/icns/edit.gif" border="0" width="16" onclick="popFullScreen2(this.href='?mod=patient_icd&pid={VPID}&regpid={VREGPID}&did={VDID}&{SID}');return false;" style="cursor: pointer;"/> {VFUNC}&nbsp;</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  </tbody>
+  <tfoot>
+  <tr><td colspan="12">{PREVNEXT}</td></tr>
+  </tfoot>
+</table>
+</div>
+
+<table width="95%" border="0" cellpadding="2" cellspacing="1" style="font-family: sans-serif; font-size: x-small;">
+<tr><td>&nbsp;</td>
+
+    <td width="15%" valign="top">
+    <table border="0" align="center" cellpadding="2" cellspacing="2">
+    <tr><td style="border: 1px solid #50274D; background: #FFAA00;" width="20px">&nbsp;</td>
+        <td>{Pasien_Baru} </td></tr>
+    <tr><td style="border: 1px solid #50274D; background: #A4A4A4;">&nbsp;</td>
+        <td>{Pasien_Lama} </td></tr>
+    </table>
+    </td>
+    
+    <td>
+    <table border="0" align="center" cellpadding="2" cellspacing="2">
+    <tr><td width="20px" style="border: 1px solid #50274D; background: #FFFFFF;">&nbsp;</td>
+        <td>{Pasien_Batal_Registrasi}  </td></tr>
+    <tr><td style="border: 1px solid #50274D; background: #CCFFCC;">&nbsp;</td>
+        <td>{Dikirim_Ke_Poli_Bersangkutan} </td></tr>
+    <tr><td style="border: 1px solid #50274D; background: #99CCFF;">&nbsp;</td>
+        <td>{Sudah_Diterima_oleh_Poli_Bersangkutan} </td></tr>
+    <tr><td style="border: 1px solid #50274D; background: #FFCCCC;">&nbsp;</td>
+        <td>{Belum_terima_dari_Poli_Bersangkutan} </td></tr>
+    <tr><td style="border: 1px solid #50274D; background: #FF0000;">&nbsp;</td>
+        <td>{File_Tidak_Ada_di_Rekam_Medis} </td></tr>
+    </table>
+    </td>
+
+    <td width="15%" valign="top">
+    <table border="0" align="center" cellpadding="2" cellspacing="2">
+    <tr><td style="border: 1px solid #50274D; background: #fff000;" width="20px">&nbsp;</td>
+        <td>{lebih_dari_24_jam} </td></tr>
+    <tr><td style="border: 1px solid #50274D; background: #fc8686;">&nbsp;</td>
+        <td>{lebih_dari_48_jam} </td></tr>
+    </table>
+    </td>
+</tr>
+</table>
+
+<!-- end expedisi3.html -->

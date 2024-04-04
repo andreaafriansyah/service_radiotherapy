@@ -1,0 +1,105 @@
+<!-- start insurance_exception_drugs.html -->
+<script language="javascript">
+function checkAll() {
+    var all      = document.getElementById('all2').checked;
+    var cekList  = document.getElementsByName('cek[]');  
+    for(var i=0;i<cekList.length;i++) {
+        if(all)
+            cekList[i].checked = true;
+        else
+            cekList[i].checked = false;
+    }
+}
+function prosesInput() {
+    var cekList     = document.getElementsByName('cek[]');
+    var mbid        = document.getElementsByName('mbid[]');
+    var nama_brg    = document.getElementsByName('nama_brg[]');
+    var kode_brg    = document.getElementsByName('kode_brg[]');
+    for(var i=0;i<cekList.length;i++) {
+        if(cekList[i].checked){
+            window.opener.addItem(kode_brg[i].value,nama_brg[i].value,mbid[i].value);
+            cekList[i].checked=false;
+        }
+    }   
+    
+}
+</script>
+<div class="popwrap">
+
+    <div class="popheader clear">
+
+        <form method="post" id="myForm" action="?mod=exception_drugs&cmd=exception_drugs" class="forms clear">
+            <header>{Data Obat dan Barang}</header>
+            <div class="padding-10 form-bg">
+                <fieldset class="hlf">
+                    <div>
+                        <label>{Nama}</label>
+                        <input type="text" size="68" name="key_name" value="{VKEY}" />
+                    </div>
+                </fieldset>
+                <fieldset class="hlf">
+                    <div>
+                        <label>{Golongan Barang}</label>
+                        {VGOL}
+                    </div>
+                </fieldset>
+            </div>
+            <input type="hidden" name="cmd" value="exception_drugs" />
+            <footer>
+                <div class="left">
+                    <input class="btn btn-default" type="button" value="{Tutup}" onclick="window.close();" />
+                </div>
+                <input class="btn btn-primary" type="submit"  name="submit" value="{CARI}" />  
+            </footer>
+        </form>
+
+    </div>
+
+    <div class="popcontent">
+
+        <table width="100%" class="typ1"  style="display: {VDISPLAY_LIST};">
+            <tfoot>
+            <tr><td colspan="3" class="paging">
+                <div style="float: left;">{PREVNEXT}</div>
+                <div style="float: right;">
+                    <input class="btn btn-default" type="button" name="proses" value="Input" onclick="prosesInput();" />
+                </div>
+            </td></tr>
+            </tfoot>
+        </table>
+
+        <table width="100%" class="typ1 strp">
+        	<thead>
+            <tr><th width="5%" align="center"><input type="checkbox" onclick="checkAll();" id="all2" name="all2"></th>
+        	    <th width="30%" align="center">{Kode}</th>
+        	    <th width="65%" align="center">{Nama Obat/Alkes}</th>
+        	<tr>
+            </thead>
+        	<tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr><td align="center">{VCEK}</td>
+                <td align="center">
+                <input type="hidden" value="{VMBID}" name="mbid[]">
+                <input type="hidden" value="{VKODE}" name="kode_brg[]">{VKODE}</td>
+                <td align=""><input type="hidden" value="{VNAME}" name="nama_brg[]">{VNAME}</td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+            </tbody>
+            <tfoot>
+            <tr><td colspan="3" class="paging">
+                <div style="float: left;">{PREVNEXT}</div>
+                <div style="float: right;">
+                    <input class="btn btn-default" type="button" name="proses" value="Input" onclick="prosesInput();" />
+                </div>
+            </td></tr>
+            </tfoot>
+        </table>
+
+    </div>
+
+</div>
+<script type="text/javascript">
+	if(typeof tableScroll == 'function'){tableScroll('mainTable');}
+</script>
+
+<!-- end insurance_exception_drugs.html -->

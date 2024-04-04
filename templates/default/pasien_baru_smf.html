@@ -1,0 +1,162 @@
+<!-- start pasien_baru_smf.html -->
+<script type="text/javascript">
+function ch_dep(nilai){
+    if(nilai=='2'){
+        $('#dept').css('display','');
+        $('#pmed').css('display','none');
+    }else if(nilai=='3'){
+        $('#dept').css('display','none');
+        $('#pmed').css('display','');
+    }else{
+        $('#dept').css('display','none');
+        $('#pmed').css('display','none');
+    }
+}
+</script>
+<div class="general-container">
+
+  	<form action="" name="frm" method="get"  style="display: {DISXLS};" class="forms" >
+        <header>{pasien_baru_smf}</header>
+        <div class="padding-10 form-bg">
+          
+          <fieldset class="egt">
+            <div>
+              <label>{TANGGAL}</label>
+              {CTAHUN}
+            </div>
+          </fieldset>
+
+        </div>
+      <footer>
+        <div class="left">
+          <!--input type="button" class="btn btn-default" name="Button" value="Ekspor Ke Excel" class="buttons" onclick="window.location.replace('?mod=pasien_baru_smf&cmd=pasien_baru_smf&is_excel=1&yy='+document.getElementById('yy').value);"-->
+      <input type="button" class="btn btn-default" name="button"  value="Tutup" onclick="window.close();"  style="display: {DISXLS};"/>
+        </div>
+          <input type="submit" class="btn btn-primary" name="Submit" value=" Tampil " style="display: {DISXLS};" />
+          <input name="mod" type="hidden" value="pasien_baru_smf"> 
+          <input name="cmd" type="hidden" value="pasien_baru_smf"> 
+      </footer>
+
+  	</form>
+   
+   <table width="100%" style="display: {DTABEL};" class="typ1 strp">
+    <thead>
+    <tr>
+      <th width="22" rowspan="3">No.</th>
+      <th colspan="1" rowspan="3">Bangsal / Ward </th>
+      <th colspan="24">{VTAHUN} </th>
+      <!--<th colspan="4" rowspan="2" style="display:none">{Dirujuk_Ke}</th>-->
+    </tr>
+    <tr>
+    	<th colspan="2">Jan</th>
+      <th colspan="2">Feb</th>
+      <th colspan="2">Mar</th>
+      <th colspan="2">Apr</th>
+      <th colspan="2">Mei</th>
+      <th colspan="2">Jun</th>
+      <th colspan="2">Jul</th>
+      <th colspan="2">Agu</th>
+      <th colspan="2">Sep</th>
+      <th colspan="2">Okt</th>
+      <th colspan="2">Nov</th>
+      <th colspan="2">Des</th>
+    </tr>
+    <tr>
+    	<th>Baru</th>
+      <th>Lama</th>
+      <th>Baru</th>
+      <th>Lama</th>
+      <th>Baru</th>
+      <th>Lama</th>
+      <th>Baru</th>
+      <th>Lama</th>
+      <th>Baru</th>
+      <th>Lama</th>
+      <th>Baru</th>
+      <th>Lama</th>
+      <th>Baru</th>
+      <th>Lama</th>
+      <th>Baru</th>
+      <th>Lama</th>
+      <th>Baru</th>
+      <th>Lama</th>
+      <th>Baru</th>
+      <th>Lama</th>
+      <th>Baru</th>
+      <th>Lama</th>
+      <th>Baru</th>
+      <th>Lama</th>
+    </tr>
+    </thead>
+    <tbody>
+  	 <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr>
+      <td align="center">{no}&nbsp;</td>
+      <td align="">{vdata}&nbsp;</td>
+      <td align="center">{vjan_baru}&nbsp;</td>
+      <td align="center">{vjan_lama}&nbsp;</td>
+      <td align="center">{vfeb_baru}&nbsp;</td>
+      <td align="center">{vfeb_lama}&nbsp;</td>
+      <td align="center">{vmar_baru}&nbsp;</td>
+      <td align="center">{vmar_lama}&nbsp;</td>
+      <td align="center">{vapr_baru}&nbsp;</td>
+      <td align="center">{vapr_lama}&nbsp;</td>
+      <td align="center">{vmei_baru}&nbsp;</td>
+      <td align="center">{vmei_lama}&nbsp;</td>
+      <td align="center">{vjun_baru}&nbsp;</td>
+      <td align="center">{vjun_lama}&nbsp;</td>
+      <td align="center">{vjul_baru}&nbsp;</td>
+      <td align="center">{vjul_lama}&nbsp;</td>
+  	<td align="center">{vagu_baru}&nbsp;</td>
+      <td align="center">{vagu_lama}&nbsp;</td>
+      <td align="center">{vsep_baru}&nbsp;</td>
+      <td align="center">{vsep_lama}&nbsp;</td>
+      <td align="center">{vokt_baru}&nbsp;</td>
+      <td align="center">{vokt_lama}&nbsp;</td>
+      <td align="center">{vnov_baru}&nbsp;</td>
+      <td align="center">{vnov_lama}&nbsp;</td>
+      <td align="center">{vdes_baru}&nbsp;</td>
+      <td align="center">{vdes_lama}&nbsp;</td>
+      
+      
+    </tr>
+  	  <!-- END DYNAMIC BLOCK: row -->
+    </tbody>
+    <tfoot>
+    <tr>
+      <td colspan="2"><b>Total</b>&nbsp;</td>
+      <td align="center">{vtot_jan_baru}&nbsp;</td>
+      <td align="center">{vtot_jan_lama}&nbsp;</td>
+      <td align="center">{vtot_feb_baru}&nbsp;</td>
+      <td align="center">{vtot_feb_lama}&nbsp;</td>
+      <td align="center">{vtot_mar_baru}&nbsp;</td>
+      <td align="center">{vtot_mar_lama}&nbsp;</td>
+      <td align="center">{vtot_apr_baru}&nbsp;</td>
+      <td align="center">{vtot_apr_lama}&nbsp;</td>
+      <td align="center">{vtot_mei_baru}&nbsp;</td>
+      <td align="center">{vtot_mei_lama}&nbsp;</td>
+      <td align="center">{vtot_jun_baru}&nbsp;</td>
+      <td align="center">{vtot_jun_lama}&nbsp;</td>
+      <td align="center">{vtot_jul_baru}&nbsp;</td>
+      <td align="center">{vtot_jul_lama}&nbsp;</td>
+  	<td align="center">{vtot_agu_baru}&nbsp;</td>
+      <td align="center">{vtot_agu_lama}&nbsp;</td>
+      <td align="center">{vtot_sep_baru}&nbsp;</td>
+      <td align="center">{vtot_sep_lama}&nbsp;</td>
+      <td align="center">{vtot_okt_baru}&nbsp;</td>
+      <td align="center">{vtot_okt_lama}&nbsp;</td>
+      <td align="center">{vtot_nov_baru}&nbsp;</td>
+      <td align="center">{vtot_nov_lama}&nbsp;</td>
+      <td align="center">{vtot_des_baru}&nbsp;</td>
+      <td align="center">{vtot_des_lama}&nbsp;</td>
+    </tr>
+    </tfoot>
+  </table>
+
+</div>
+
+<script type="text/javascript">
+	if(typeof tableScroll == 'function'){tableScroll('scrolled');}
+</script>
+
+<!-- end pasien_baru_smf.html -->

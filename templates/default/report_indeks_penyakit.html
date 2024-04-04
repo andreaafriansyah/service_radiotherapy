@@ -1,0 +1,128 @@
+<!-- B:report_tindakan_pasien.html -->
+<script type="text/javascript">
+  function do_preview() {
+    //var url = 'mod='+frm_srch.mod.value+'&cmd='+frm_srch.cmd.value+'&is_print=t';
+    var url = 'mod=report_per_day&cmd='+frm_srch.cmd.value+'&is_print=t';
+    url += "&tgl1="+frm_srch.tgl1.value;
+    url += "&tgl2="+frm_srch.tgl2.value;
+		url += "&diagnosa_txt="+frm_srch.diagnosa_txt.value;
+		url += "&icdid="+frm_srch.icdid.value;
+       
+			 popFullScreen2('printnew.php?'+url+'&{SID}');
+  }
+
+   $(document).ready(function () {
+		$("#cari_diagnosa").autocomplete("?mod=report&cmd=get_icd&", {
+            minChars: 3,
+            width: 350,
+            mustMatch: true
+        });
+		$("#cari_diagnosa").result(function(event, data, formatted) {
+    if (data) {
+      var icdid = data[1];
+      var value = data[0];
+      $('#icdid').val(icdid);
+			$('#diagnosa_txt').val(value);
+    }
+});
+
+		
+
+	});
+
+function kosongkan_icd(){
+	$("#diagnosa_txt").val('');
+	$("#icdid").val('');
+}
+
+</script>
+<div class="general-container">
+
+  <form name="frm_srch" id="frm_srch" class="forms" action="?" method="GET">
+    <header>Filter</header>
+    <input type="hidden" name="mod" id="mod" value="{VMOD}">
+    <input type="hidden" name="cmd" id="cmd" value="report_indeks_penyakit">
+    <input type="hidden" name="{SID_K}" id="{SID_K}" value="{SID_V}">
+    <input type="hidden" name="jenis" id="jenis" value="{JENIS}">
+
+    <div class="padding-10 form-bg">
+      <fieldset class="thd">
+        <div>
+          <label class="float-fix">Periode Input Tindakan</label>
+          <input class="float" style="width: 30%" id="tgl1" type="text" value="{TGL1}" readonly="readonly" maxlength="10" size="10" name="tgl1">
+          <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+          <span class="float" style="margin: 5px 10px;">s/d</span>
+          <input class="float" style="width: 30%" id="tgl2" type="text" value="{TGL2}" readonly="readonly" maxlength="10" size="10" name="tgl2">
+          <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl2', 'dd-mm-y')"></span>
+        </div>
+      </fieldset>
+      <fieldset class="hlf" >
+        <div>
+          <label>Diagnosa</label>
+					<div style="display:flex">
+          <input type="text" id="cari_diagnosa" name="cari_diganosa" style="width:50%" />
+					<input type="text" id="diagnosa_txt" name="diagnosa_txt" style="width:50%;pointer-events:none" value="{diagnosa_txt}" />
+
+					<input type="hidden" id="icdid" name="icdid" value="{icdid}">
+					</div>
+        </div>
+      </fieldset>
+			<fieldset class="sxt">
+				<div>
+				<label>&nbsp;</label>
+				<input class="btn btn-default" type="button" name="btn_kosong" id="btn_kosong" value="Kosongkan ICD" onClick="kosongkan_icd()">
+				<div>
+			</fieldset>
+    </div>
+    <footer>
+      <div class="left"><input class="btn btn-default" type="button" name="btn_preview" id="btn_preview" value="Preview" onClick="do_preview();"></div>
+      <input class="btn btn-primary" type="submit" name="btn_submit" id="btn_submit" value="Cari">
+    </footer>
+  </form>
+
+  <table width="100%" class="typ1 strp">
+    <div class="header">{TITLE}</div>
+		<thead>
+      <tr>
+        <th width="1%">No</th>
+        <th >No Registrasi</th>
+        <th >No RM</th>
+        <th >Nama Pasien</th>
+        <th >JK</th>
+        <th >Usia</th>
+        <th >Alamat</th>
+        <th >Poli</th>
+        <th >Nama Dokter</th>
+        <th >Diagnosa Utama</th>
+        <th >Diagnosa Tambahan</th>
+        <!--th width="100">Status Bill</th-->
+      </tr>
+    </thead>
+    <tbody>
+      <!-- BEGIN DYNAMIC BLOCK: row -->
+      <tr>
+        <td>{NO}</td>
+        <td>{VNOREG}</td>
+        <td>{VNORM}</td>
+        <td>{VNAMA_PASIEN}</td>
+        <td>{VJK}</td>
+        <td>{VUSIA}</td>
+        <td>{VALAMAT}</td>
+        <td>{VPOLI}</td>
+        <td>{VDOKTER}</td>
+        <td>{VDIAG_UTAMA}</td>
+        <td>{VDIAG_TAMBAHAN}</td>
+        <!--td align="center">{VSTATUS}</td-->
+      </tr>
+      <!-- END DYNAMIC BLOCK: row -->
+    </tbody>
+		<tfoot>
+      <tr>
+        <td colspan="11" class="paging">{PREVNEXT}</td>
+      </tr>
+    </tfoot>
+  </table>
+
+</div>
+<!-- E:report_tindakan_pasien.html -->
+

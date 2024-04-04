@@ -1,0 +1,72 @@
+<!-- start public_view_room -->
+<script language="javascript">
+function dopilih_kamar(kelas,kamar,bed,hrid,hbid)
+{
+	var f = window.opener.document.frm;
+	f.clname.value = kelas;
+	f.room_nr.value = kamar;
+	f.hrid.value = hrid;
+	f.hbid.value = hbid;
+	f.bed_nr.value = bed;
+	return true;
+}
+</script>
+<br><br>
+<table width="100%"    align="center">
+  <tr> 
+    <td>
+<form action="?mod=public_view_room&pid={PID}" method="post" enctype="multipart/form-data">
+    <font size="2">{KETERSEDIAAN_KAMAR_UNTUK_KELAS} : 
+{ROOM_CLASS}
+</font>
+</form>
+ <form action="?mod=public_add_rawat_inap&pid={PID}" method="post" name="form_doc">
+ <input type="hidden" name="room_nr">
+ <input type="hidden" name="tipe" value="0">
+
+ <input type="hidden" name="bed_nr">
+ <input type="hidden" name="hrid">
+ <input type="hidden" name="hbid">
+ <input type="hidden" name="regpid" value="">
+{PILIH_DOKTER}&nbsp;&nbsp;:&nbsp;&nbsp;{SELECT_DOCTOR}
+<br><br>
+</td>
+  </tr>
+  <tr> 
+    <td width="75%" align="left" > <table width="100%"  align="left"  >
+          <tr align="center"> 
+            <td width="14%" bgcolor="#677E88"><font color="#000000">{RUANG_/_KAMAR}</font></td>
+            <td width="9%" bgcolor="#677E88"><font color="#000000">{NO._TEMPAT_TIDUR}</font></td>
+            <td bgcolor="#677E88"><font color="#000000">{NAMA_PASIEN}</font></td>
+            <td bgcolor="#677E88"><font color="#000000">{NO_PASIEN}</font></td>
+            <td bgcolor="#677E88"><font color="#000000">Status</font></td>
+          </tr>
+
+<!-- BEGIN DYNAMIC BLOCK: row -->
+          <tr> 
+            <td align="left" bgcolor="{BGCOL}"><font color="#000000">{ROOMNO}</td>
+            <td align="left" bgcolor="{BGCOL}"><font color="#000000">{BEDNO}</td>
+            <td width="29%" align="left" bgcolor="{BGCOL}"><font color="#000000">{SEXIMG} &nbsp;{NAMA}</td>
+            <td width="15%" align="left" bgcolor="{BGCOL}"><font color="#000000">{NOREG}</td>
+            <td width="15%" align="left" bgcolor="{BGCOL}" style="cursor:hand"><font color="#000000">{STATUS}</td>
+          </tr>
+<!-- END DYNAMIC BLOCK: row -->
+<!--
+          <tr > 
+			<td align="left">&nbsp;</td>
+			<td align="left">&nbsp;</td>
+            <td align="left">&nbsp;</td>
+            <td align="left">&nbsp;</td>
+			<td align="left">&nbsp;</td>
+          </tr>
+//-->
+          <tr align="center"> 
+            <td colspan="7" ><br>
+              &nbsp;&nbsp;&nbsp; {DOBACK}</td>
+          </tr>
+        </form>
+      </table></td>
+  </tr>
+</table>
+<br><br>
+<!-- start public_view_room -->

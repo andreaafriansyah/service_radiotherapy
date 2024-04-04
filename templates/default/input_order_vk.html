@@ -1,0 +1,29 @@
+<!-- START: input_order_vk.html -->
+
+<form method='POST' action='?mod=persalinan_order&cmd=act_input_order_vk' class="forms">
+  <input type='hidden' name='regpid' value='{REGPID}' />
+  <input type='hidden' name='pid' value='{VPID}' />
+  <input type='hidden' name='edit' value='{VEDIT}' />
+  <input type='hidden' name='orvkid' value='{VORVKID}' />
+
+  <header>Order VK</header>
+
+  <div class="form-bg padding-10">
+        <fieldset class="thd">
+            <div>
+                <label class="float-fix">{{Tanggal / Jam Order}}</label>
+                <input class="float" style="width: 32%; text-align: center;" type="text" name="tgl1" id="tgl1" value="{VTGL1}" readonly="" />
+                <span class="float append fas fa-calendar-alt" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+                <span class="float" style="margin: 0 5px;">&nbsp;</span>
+                <input type='text' name='jam_order' value='{JNOW}' placeholder="00:00" style='text-align: center; width: 60px;' />
+            </div>
+        </fieldset>
+    </div>
+
+  <footer>
+    <input class="btn btn-primary" type='submit' value='{{Simpan}}' />
+    <input class="btn btn-default" type='button' value='{{Batal}}' onclick="window.location.replace('?mod=patient_persalinan&page=order_bersalin&orvkid={VORVKID}&regpid={REGPID}&pid={VPID}');" />
+  </footer>
+</form>
+
+<!-- END: input_order_vk.html -->

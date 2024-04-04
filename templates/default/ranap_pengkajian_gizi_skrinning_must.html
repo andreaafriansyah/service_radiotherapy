@@ -1,0 +1,101 @@
+<script type="text/javascript">
+function save_skinning_must_gizi_session()
+{  
+  var url = "?mod=rajal_pengkajian_noheader&cmd=save_session_skinning_must_gizi";
+  var data = $('#frm').serializeArray();
+  
+  $.post(url, data, function(res){
+    //console(res);
+  });
+}
+
+	function calcScore(){
+		var a = 0;
+		var b = 0;
+		var c = 0;
+		var x = document.getElementsByClassName("imt");
+		var y = document.getElementsByClassName("presentase");
+		var z = document.getElementsByClassName("penyakit_berat");
+
+		if (x[0].checked) {
+			var a = 0;
+		} 
+		else if(x[1].checked){
+			var a = 1
+		} else if (x[2].checked) {
+			var a = 2;
+		}
+
+		if (y[0].checked) {
+			var b = 0;
+		}else if (y[1].checked) {
+			var b = 1;
+		}else if (y[2].checked) {
+			var b = 2;
+		}
+
+		if (z[0].checked) {
+			var c = 2;
+		}else{
+			var c = 0;
+		}
+
+		var sum = a + b + c;
+
+		document.getElementById("total_skornya").value = sum;
+	}
+</script>
+<div class="subwrap">
+	<h1>Skrinning Must</h1>
+	<form action="?mod=ranap_skrinning_must_add&pid={VPID}&regpid={VREGPID}" method="post" name="frm" id="frm">
+	<input type="hidden" name="regpid" value="{VREGPID}">
+		<table width="100%">
+			<tr>
+				<th width="70%">Parameter</th>
+				<th>Skor</th>
+			</tr>
+			<tr>
+				<td class="label" colspan="2">IMT Pasien (kg/m2)</td>
+			</tr>
+			<tr>
+				<td><input type="radio" name="imt" value="0" id="imt" onclick="calcScore(); save_skinning_must_gizi_session();" class="imt" {IMT1}> > 20 (> 30 obese)</td>
+				<td style="text-align: center">Skor 0</td>
+			</tr>
+			<tr>
+				<td><input type="radio" name="imt" id="imt" value="1" id="imt" onclick="calcScore(); save_skinning_must_gizi_session();" class="imt" {IMT2}> 18,5 - 20</td>
+				<td style="text-align: center">Skor 1</td>
+			</tr>
+			<tr>
+				<td><input type="radio" name="imt" id="imt" value="2" id="imt" onclick="calcScore(); save_skinning_must_gizi_session();" class="imt" {IMT3}> < 18,5</td>
+				<td align="center">Skor 2</td>
+			</tr>
+			<tr>
+				<td class="label" colspan="2">Presentase penurunan berat badan secara tidak sengaja (3-6 bulan yang lalu)</td>
+			</tr>
+			<tr>
+				<td><input type="radio" name="presentase" value="0" id="presentase" onclick="calcScore(); save_skinning_must_gizi_session();" class="presentase" {PRESENTASE1}>< 5 %</td>
+				<td style="text-align: center">Skor 0</td>
+			</tr>
+			<tr>
+				<td><input type="radio" name="presentase" id="presentase" value="1" onclick="calcScore(); save_skinning_must_gizi_session();" class="presentase" {PRESENTASE2}>5 - 10 %</td>
+				<td style="text-align: center">Skor 1</td>
+			</tr>
+			<tr>
+				<td><input type="radio" name="presentase" id="presentase" value="2" onclick="calcScore(); save_skinning_must_gizi_session();" class="presentase" {PRESENTASE3}>> 10 %</td>
+				<td style="text-align: center">Skor 2</td>
+			</tr>
+			<tr>
+				<td><input type="checkbox" name="penyakit_berat" id="penyakit_berat" value="t" onclick="calcScore(); save_skinning_must_gizi_session();" class="penyakit_berat" {PENYAKIT_BERAT}>Pasien menderita penyakit berat dan atau tidak mendapatkan asupan makanan > 5 hari </td>
+				<td style="text-align: center">Skor 2</td>
+			</tr>
+			<tr>
+				<td class="label">Total Skor</td>
+				<td align="center" class="label"><input type="text" name="total" id="total_skornya" readonly="readonly" style="text-align: center" value="{TOTAL}"></td>
+			</tr>
+		</table>
+		<input type="hidden" name="mode" value="{vmode}">
+		<input type="submit" value="{VSUBMIT}" id="btn_simpan">
+        <input type="button" name="print" value="PRINT" onclick="popFullScreen('print.php?mod=print_skrinning_must_ranap&cmd=skrinning_must&is_print=t&regpid={VREGPID}&pid={VPID}');return false;" style="display: {display_print}" />
+        <a href="?mod=print_skrinning_must_ranap&cmd=skrinning_must&is_excel=t&regpid={VREGPID}&pid={VPID}"><input type="button" name="excel" value="Export To Excel" style="display: {display_print}"></a>
+	</form>
+</div>

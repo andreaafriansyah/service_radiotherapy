@@ -1,0 +1,83 @@
+<!-- start farmasi_outstanding_retur_supplier.html -->
+<script language="javascript">
+
+function input_kode(kode, stok,faktur,batch,harga)
+{
+    window.close();
+    window.opener.addBrg(kode, stok, faktur, batch,harga);
+}
+
+$(document).ready(function()
+{
+   $("input#keyw").focus(); 
+});
+</script>
+<h1>{TITLE}</h1>
+<div class="listing">
+<form name="frm" action="?mod=farmasi_retur_supplier&cmd=farmasi_outstanding_retur_supplier&{SID}" method="GET">
+<table width="100%">
+  <tr>
+    <td width="30%" class="label">{Nama Item}</td>
+    <td>
+    <input type="hidden" name="mod" value="farmasi_retur_supplier" />
+    <input type="hidden" name="cmd" value="farmasi_outstanding_retur_supplier" />
+      <input type="text" name="keyw" id="keyw" value="{KEYW}" />
+	   <input type="hidden" name="keyw_sta" id="keyw_sta" value="{VKEYSTA}" />
+	   <input type="hidden" name="kode_gk" value="{VKODEGK}" /> </td>
+  </tr>
+  <tr>
+    <td class="label">{SUPPLIER}</td>
+    <td>{COMBOSUPP}</td>
+  </tr>
+  <tr>
+    <td class="label">{No Surat Jalan / Faktur}</td>
+    <td><input type="text" name="no_faktur" id="no_faktur" value="{OFAKTUR}" /></td>
+  </tr>
+  <!--<tr>
+    <td class="label">{No Batch}</td>
+    <td><input type="text" name="no_batch" id="no_batch" value="{OBATCH}" /></td>
+  </tr>-->
+</table>
+<input name="cari" type="submit"   value="Cari" />
+</form>
+
+<table width="100%">
+  <thead align="center">
+    <tr>
+      <th rowspan="2">{Tanggal}</th>
+      <th rowspan="2">{SUPPLIER}</th>
+      <th rowspan="2">{Kode Item}</th>
+      <th rowspan="2">{Nama Item}</th>
+      <th rowspan="2">{No SJ / Faktur}</th>
+      <!--<th rowspan="2">{No Batch}</th>-->
+      <th colspan="3">{JUMLAH}</th>
+      <th rowspan="2">{Satuan}</th>
+    </tr>
+    <tr>
+      <th>{Retur}</th>
+      <th>{Terima}</th>
+      <th>{Sisa}</th>
+    </tr>
+  </thead>
+  <tbody>
+<!-- BEGIN DYNAMIC BLOCK: row -->
+  	<tr align="left">
+      <td align="center">{VTRANSDATE}</td>
+      <td>{VSUPPLIER}</td>
+      <td>{VKODE}</td>
+      <td>{VNAMA}</td>
+      <td>{VFAKTUR}</td>
+      <!--<td>{VBATCH}</td>-->
+      <td align="right">{VRETUR}</td>
+      <td align="right">{VTERIMA}</td>
+      <td align="right">{VSISA}</td>
+      <td align="center">{VSAT}</td>
+    </tr>
+<!-- END DYNAMIC BLOCK: row -->
+</tbody>
+	<tfoot>
+  <td colspan="9" align="center">&nbsp;{PREVNEXT}&nbsp;
+	      </tfoot></td>
+</table>
+</td>
+<!-- end farmasi_outstanding_retur_supplier.html -->

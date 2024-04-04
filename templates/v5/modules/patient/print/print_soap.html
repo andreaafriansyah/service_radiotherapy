@@ -1,0 +1,348 @@
+<!-- start print_soap.html -->
+<!-- #CSS Links -->
+<!-- Basic Styles -->
+<link rel="stylesheet" type="text/css" href="/templates/v5/css/bootstrap.min.css" media="print">
+<link rel="stylesheet" type="text/css" href="/templates/v5/css/font-awesome.min.css" media="print">
+<link rel="stylesheet" type="text/css" href="/templates/v5/css/line-icons.css" media="print">
+
+<!-- SmartAdmin Styles : Caution! DO NOT change the order -->
+<link rel="stylesheet" type="text/css" href="/templates/v5/css/smartadmin-production.min.css" media="print">
+<link rel="stylesheet" type="text/css" href="/templates/v5/css/smartadmin-skins.min.css" media="print">
+
+<link rel="stylesheet" type="text/css" href="/templates/v5/css/scrolling-tabs.css" media="print">
+
+<!-- SmartAdmin RTL Support -->
+<!-- <link rel="stylesheet" type="text/css" href="css/smartadmin-rtl.min.css" media="print">  -->
+
+<!-- Additional Styles -->
+<link rel="stylesheet" type="text/css" href="/templates/v5/css/teramedik-skin.css" media="print">
+
+<link rel="stylesheet" type="text/css" href="/templates/v5/css/smartadmin-production-plugins.min.css" media="print">
+<!-- <link rel="stylesheet" type="text/css" href="/templates/v5/css/jarvis-widget.css" media="print"> -->
+
+<style type="text/css">
+#data-patient {
+  margin-top: 10px;
+  display: table-header-group; /* s: myTask Print CPPT */
+}
+
+/* s: myTask Print CPPT */
+.body-print { display: table-row-group; }
+
+</style>
+<style type="text/css" media="print">
+  #print-soap, #close {
+    display: none;
+  }
+  .btn {
+    display: none;
+  }
+  .text-success {
+    color: #6AC1A3 !important;
+  }
+  .text-primary {
+    color: #49ADEC !important;
+  }
+  .txt-color-red {
+    color: #a90329 !important;
+  }
+</style>
+<button id="print-soap" class="btn btn-sm btn-default" rel="tooltip" title="Print SOAP"><i class="fa fa-print"></i></button>
+<button id="close" class="btn btn-sm btn-default" rel="tooltip" title="Close"><i class="fa fa-close"></i></button>
+<div id="data-patient" class="col-xs-12 col-sm-12 col-lg-12 no-padding">
+    <div>
+      <div class="row no-margin" style="background: #fff;">
+        <div class="col-sm-4 col-xs-8">      
+          <h1 style="font-size: 2rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+            {VNAMA_PASIEN}
+            <small style="display: block; font-size: 12px; margin: 5px 0;" class="txt-color-red"><strong class="txt-color-red">{VNORM}</strong></small>
+            <small style="display: block; font-size: 12px;" class="txt-color-orangeDark">{VSEX} , &nbsp; {VDATE_BIRTH} &nbsp; - &nbsp; {VUMUR}</small>
+          </h1>
+        </div>
+      </div>
+    </div>
+</div>
+<div class="col-xs-12 col-sm-12 col-lg-12 no-padding body-print"> <!-- s: myTask Print CPPT -->
+  <ul class="neutral-list font-xs" id="allDataNotes"></ul>
+</div>
+<template id="tplPatientNotes">
+  {|#DataSOAP|}
+  <li class="well well-light margin-10v">
+    <strong class="txt-color-red font-md">{{SOAP}} {|source|}</strong> <br>
+    <span id="regis_info" class="text-success">{|tipe|}</span> <br />
+    <span class="text-muted">{{Added on}} <span class="text-primary">{|diag_date|}</span> at <span class="text-primary">{|diag_time|}</span>
+    <strong>{{by}}</strong> <span class="text-primary">{|doctor|}</span></span>
+
+    {|#BlockVerifPerawat|}
+      {|#ctn_verif_true|}
+        <br />
+        <span class="text-muted" id="verifSoap">
+          {{verified on}} <span class="text-primary">{|verif_date|}</span> at <span class="text-primary">{|verif_time|}</span>
+          <strong>{{by}}</strong> <span class="text-primary">{|verif_by|}</span>
+        </span>
+      {|/ctn_verif_true|}
+
+      <!-- readback -->
+      {|#ctn_verif_false|}
+        <br />
+        <i class="text-info">{{SOAP belum diverifikasi}}</i>
+      {|/ctn_verif_false|}
+    {|/BlockVerifPerawat|}
+
+    <div class="soap-wrapper" id="med-note-{|id|}">
+      <div class="row">
+
+        <div class="col-xs-3 col-sm-3 col-lg-{|nomor_class|}">
+		<!--<h5 class="text-success no-margin font-md"><strong class="text-success">{{SUBJECTIVE}}</strong></h5>-->
+          {|#DataSubjective|}
+            	<h5 class="text-success no-margin font-md"><strong>{|sub_text|}</strong></h5> 
+            {|data_subjective|}
+
+            {|#cc_hpi|}
+              <strong class="font-sm text-primary">CC + HPI :</strong>
+              <div class="more">{|data_cc_hpi|}</div>
+            {|/cc_hpi|}
+
+            {|#pmh|}
+              <strong class="font-sm text-primary">{{PAST MEDICAL HISTORY}} :</strong>
+              <div class="more">{|data_pmh|}</div>
+            {|/pmh|}
+
+            {|#psh|}
+              <strong class="font-sm text-primary">{{PAST SURGICAL HISTORY}} :</strong>
+              <div class="more">{|data_psh|}</div>
+            {|/psh|}
+
+            {|#alergi|}
+              <strong class="font-sm text-primary">{{ALLERGIES}} :</strong>
+              <div class="more">{|data_alergi|}</div>
+            {|/alergi|}
+
+            {|#other|}
+              <strong class="font-sm text-primary">{{OTHER}} :</strong>
+              <div class="more"> {|data_other|} </div>
+            {|/other|}
+          {|/DataSubjective|}
+        </div>
+
+        <div class="col-xs-3 col-sm-3 col-lg-{|nomor_class|}">
+		<!--<h5 class="text-success no-margin font-md"><strong class="text-success">{{OBJECTIVE}}</strong></h5>-->
+          {|#DataObjective|}
+		<h5 class="text-success no-margin font-md"><strong>{|obj_text|}</strong></h5>
+            {|data_objective|}
+
+            {|#vital|}
+              <strong class="font-sm text-primary">{{VITALS}} :</strong>
+              <div class="more">{|data_vital|}</div>
+            {|/vital|}
+
+            {|#pexam|}
+              <strong class="font-sm text-primary">{{PHYSICAL EXAMINATION}} :</strong>
+              <div class="more">{|data_pexam|}</div>
+            {|/pexam|}
+
+            {|#data_gambar|}
+              <a style='text-decoration: italic;cursor: pointer;color:red' href="index.php?mod=patient_noheader&cmd=show_gambar&odid={|odids|}" onclick="NewWindow(this.href,'','width=500,height=400,menubar=yes,resizable=yes,scrollbars=no');return false;">{|img|}</a>
+            {|/data_gambar|}
+
+            {|#sexam|}            
+              <strong class="font-sm text-primary">{{SYSTEMIC EXAMINATION}} :</strong>
+              <div class="more">{|data_sexam|}</div>
+            {|/sexam|}
+
+            {|#obser|}
+              <strong class="font-sm text-primary">{{OBSERVATION}} :</strong>
+              <div class="more">{|data_obser|}</div>
+            {|/obser|}
+
+            {|#other|}
+              <strong class="font-sm text-primary">{{OTHER}} :</strong>
+              <div class="more"> {|data_other|} </div>
+            {|/other|}
+          {|/DataObjective|}
+        </div>
+
+        <div class="col-xs-3 col-sm-3 col-lg-{|nomor_class|}">
+		<!--<h5 class="text-success no-margin font-md"><strong class="text-success">{{ASSESMENT}}</strong></h5>-->
+          {|#DataAssesment|}
+		<h5 class="text-success no-margin font-md"><strong>{|ass_text|}</strong></h5>
+            {|data_assesment|}
+
+            {|#diagnosis|}
+              <strong class="font-sm text-primary">{{DIAGNOSIS}} :</strong>
+              <div class="more">{|data_diagnosis|}</div>
+            {|/diagnosis|}
+
+            {|#problem|}
+              <strong class="font-sm text-primary">{{PROBLEMS}} :</strong>
+              <div class="more">{|data_problem|}</div>
+            {|/problem|}
+
+            {|#pnote|}
+              <strong class="font-sm text-primary">{{PROGRESS NOTE}} :</strong>
+              <div class="more">{|data_pnote|}</div>
+            {|/pnote|}
+
+            {|#other|}
+              <strong class="font-sm text-primary">{{OTHER}} :</strong>
+              <div class="more"> {|data_other|} </div>
+            {|/other|}
+          {|/DataAssesment|}
+        </div>
+
+        <div class="col-xs-3 col-sm-3 col-lg-{|nomor_class|}">
+	<!--<h5 class="text-success no-margin font-md"><strong class="text-success">{{PLANNING}}</strong></h5>-->
+          {|#DataPlanning|}
+		<h5 class="text-success no-margin font-md"><strong>{|pla_text|}</strong></h5>
+            {|data_planning|}
+
+            {|#order|}
+              <strong class="font-sm text-primary">{{ORDER}} :</strong>
+              <div class="more">{|data_order|}</div>
+            {|/order|}
+
+            {|#advice|}
+              <strong class="font-sm text-primary">{{ADVICE}} :</strong>
+              <div class="more">{|data_advice|}</div>
+            {|/advice|}
+
+            {|#prescrip|}
+              <strong class="font-sm text-primary">{{PRESCRIPTION}} :</strong>
+              <div class="more"> {|data_prescrip|} </div>
+            {|/prescrip|}
+
+            {|#konsul|}
+              <strong class="font-sm text-primary">{{KONSUL INTERNAL}} :</strong>
+              <div class="more"> {|data_konsul|} </div>
+            {|/konsul|}
+
+            {|#orderokvk|}
+              <strong class="font-sm text-primary">{{ORDER OK VK}} :</strong>
+              <div class="more"> {|data_orderokvk|} </div>
+            {|/orderokvk|}
+
+            {|#other|}
+              <strong class="font-sm text-primary">{{OTHER}} :</strong>
+              <div class="more"> {|data_other|} </div>
+            {|/other|}
+
+            {|#prescrip_tmp|}
+              <strong class="font-sm text-primary">{{PRESCRIPTION}} :</strong>
+              <div>
+                <ul class="prescription-list">
+                  {|#data_prescrip|}
+                  <li>
+                    <div class="pull-right">{|jml|} {|satuan|}</div>
+                    <strong>{|nama_obat|}</strong>
+                    <div class="text-success">{|signa|}</div>
+                  </li>
+                  {|/data_prescrip|}
+                </ul>
+              </div>  
+            {|/prescrip_tmp|}
+          {|/DataPlanning|}
+        </div>
+
+        <div class="col-xs-12 col-sm-12 col-lg-{|nomor_class|}">
+    <!--<h5 class="text-success no-margin font-md"><strong>{{PLANNING}}</strong></h5>-->
+          {|#DataIntruksi|}
+          <h5 class="text-success no-margin font-md"><strong>{|int_text|}</strong></h5>
+            {|data_intruksi|}
+          {|/DataIntruksi|}
+        </div>
+
+        <!--
+        {|#BlockVerifPerawat|}
+          <div class="col-xs-12 col-sm-12 col-lg-2">
+            <h5 class="text-success no-margin font-md"><strong>{{INTRUKSI}}</strong></h5>
+            {|#DataIntruksi|}
+              {|data_intruksi|}
+            {|/DataIntruksi|}
+          </div>
+        {|/BlockVerifPerawat|}
+      -->
+      </div>
+    </div>
+  </li>
+  {|/DataSOAP|}
+</template>
+<script type="text/javascript">
+$(function(){
+  var start_date = '{start_date}';
+  var end_date = '{end_date}';
+  var regpid = {regpid};
+  var pid = {pid};
+
+  var data = {
+    "start_date": start_date,
+    "end_date": end_date,
+    "regpid": regpid,
+    "pid": pid,
+  };
+  
+  $.ajax({
+    url: 'templates/v5/modules/patient/patient_notes',
+    data: {cmd: 'apiPrintSoap', data},
+    dataType: 'JSON',
+    success: function(d) {
+      if ( d.success ) {
+        var fdata = d.data.replace('&quot;','``');
+        data = $.parseJSON(d.data);
+
+        /* ini cara sorting data json */
+        if ( data['DataSOAP'] )
+        {
+        data['DataSOAP'].sort(function (a, b)
+        {
+            var _a = new Date(a['diag_date'] + ' ' + a['diag_time']).getTime();
+            var _b = new Date(b['diag_date'] + ' ' + b['diag_time']).getTime();
+
+            // return (a['diag_time'] > b['diag_time']);
+            //return (_a < _b);
+            return _b - _a;
+        });
+        }
+        var tplData = tplPatientNotes.innerHTML.trim();
+        var html    = Mustache.render(tplData, data);
+
+        $('#allDataNotes').html(html);
+        $('#allDataNotes').find('.more').each(function ()
+        {
+        var v = $(this).html();
+        var x = v.replace(/\r|\n/g, '<br />');
+
+        $(this).html(x);
+        });
+      } else {
+        $.bigBox({
+          title : "Warning",
+          content : d.msg,
+          color : "#E43C3A",
+          icon : "fa fa-warning shake animated"
+        });
+      }
+    }
+  });
+
+  // remove other html
+  $('body').removeClass();
+  $('#header').remove();
+  $('#ribbon').remove();
+  $('#left-panel').remove();
+  $('#main').css('margin-left','0px');
+  $('.page-footer').remove();
+
+  $('#print-soap').click(function(){
+    $(this).addClass('hidden');
+    $('#close').addClass('hidden');
+    window.print();
+    $(this).removeClass('hidden');
+    $('#close').removeClass('hidden');
+  });
+
+  $('#close').click(function(){
+    window.close();
+  });
+});
+</script>
+<!-- end print_soap.html -->

@@ -1,0 +1,128 @@
+<!-- START: report_radiologi_detail_pemeriksaan.html -->
+
+<script type="text/javascript">
+    function do_printxls (type) {
+        $link = "cetak.php?mod=rad_report_nh&cmd=detail_pemeriksaan";        
+        $link += "&rmonth="+frm.rmonth.value;
+        $link += "&ryear="+frm.ryear.value;
+
+        if (type == 1) {
+            $link += "&is_excel=yes";
+            window.location.replace($link);
+        } else {
+            $link += "&is_print=yes";
+            popFullScreen($link);
+        };
+    }
+
+    function changeClass () {
+        var room_id = frm.room_id.value;
+
+        $.post('?mod=report_per_day&cmd=get_combo_kelas', { room_id: room_id},
+            function(data) {
+                $('#td_kelas').html(data[0].combo);
+            }, 'json'
+        );
+    }
+</script>
+
+<div class="general-container">
+
+    <form name="frm" id="frm" method="POST" action="?mod=rad_report&cmd=detail_pemeriksaan&{SID}" class="forms">
+        <header>{{Laporan Detail Pemeriksaan}}</header>
+        <div class="padding-10 form-bg">
+            <style>#month select{float:left;width:60%;}#month select:nth-child(3){float:left;width:40%;}</style>
+            <fieldset class="sxt">
+                <div id="month">
+                    <label class="float-fix">{{Periode}}</label>
+                    {CBBLN}{CBTHN}
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <input class="btn btn-default" type="button" name="xls" id="xls" value="Export Ke Excel" onclick="do_printxls(1);" />
+            <input class="btn btn-default" type="button" name="print" id="print" value="Cetak" onclick="do_printxls();" />
+            <input class="btn btn-primary" type="submit" name="tampil" id="tampil" value="Tampil" />
+        </footer>
+    </form>
+
+    <table width="100%" class="typ1 strp">
+        <thead>
+            <tr>
+                <th width="2%" rowspan="2">{{No}}</th>
+                <th rowspan="2">{{Jenis Pemeriksaan}}</th>
+                <th colspan="3">{{Rawat Jalan}}</th>
+                <th rowspan="2" width="3%">{{JLH}}</th>
+                <th colspan="3">{{Rawat Inap}}</th>
+                <th rowspan="2" width="3%">{{JLH}}</th>
+                <th colspan="3">{{Rawat Darurat}}</th>
+                <th rowspan="2" width="3%">{{JLH}}</th>
+                <th colspan="3">{{Luar}}</th>
+                <th rowspan="2" width="3%">{{JLH}}</th>
+                <th rowspan="2" width="3%">{{MCU}}</th>
+                <th colspan="4">{{Jumlah Pemeriksaan}}</th>                
+            </tr>
+            <tr>                
+                <th width="3%">{{Reguler}}</th>
+                <th width="3%">{{BPJS}}</th>
+                <th width="3%">{{IN HEALTH}}</th>
+
+                <th width="3%">{{Reguler}}</th>
+                <th width="3%">{{BPJS}}</th>
+                <th width="3%">{{IN HEALTH}}</th>
+
+                <th width="3%">{{Reguler}}</th>
+                <th width="3%">{{BPJS}}</th>
+                <th width="3%">{{IN HEALTH}}</th>
+
+                <th width="3%">{{Reguler}}</th>
+                <th width="3%">{{BPJS}}</th>
+                <th width="3%">{{IN HEALTH}}</th>
+
+                <th width="3%">{{Reguler}}</th>
+                <th width="3%">{{BPJS}}</th>
+                <th width="3%">{{IN HEALTH}}</th>
+                <th width="3%">{{Total}}</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            {rad_group_name}
+            <tr>
+                <td>&nbsp;</td>
+                <td>{jenis_periksa}</td>
+                
+                <td>{rj_reguler}</td>
+                <td>{rj_bpjs}</td>
+                <td>{rj_inhealth}</td>
+                <td>{rj_jml}</td>
+
+                <td>{ri_reguler}</td>
+                <td>{ri_bpjs}</td>
+                <td>{ri_inhealth}</td>
+                <td>{ri_jml}</td>
+
+                <td>{igd_reguler}</td>
+                <td>{igd_bpjs}</td>
+                <td>{igd_inhealth}</td>
+                <td>{igd_jml}</td>
+
+                <td>{otc_reguler}</td>
+                <td>{otc_bpjs}</td>
+                <td>{otc_inhealth}</td>
+                <td>{otc_jml}</td>
+
+                <td>{mcu_jml}</td>
+
+                <td>{stot_reguler}</td>
+                <td>{stot_bpjs}</td>
+                <td>{stot_inhealth}</td>
+                <td>{stot_jml}</td>
+
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+    </table>
+
+</div>
+<!-- END: report_radiologi_detail_pemeriksaan.html -->

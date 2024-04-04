@@ -1,0 +1,101 @@
+<link rel="stylesheet" type="text/css" href="assets/bpjs/css/default2.css"/>
+<style>
+html,body{
+	background: #FFF;	
+	}
+
+.ui-combobox {
+	position: relative;
+	display: inline-block;
+}
+.ui-combobox-toggle {
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	margin-left: -1px;
+	padding: 0;
+	/* adjust styles for IE 6/7 */
+	*height: 1.7em;
+	*top: 0.1em;
+}
+.ui-combobox-input {
+	margin: 0;
+	padding: 0.3em;
+}
+
+.bpjst tr td {
+	padding:7px;
+	font-size:.78em	
+	}
+</style>
+
+<div class="general-container">
+
+    <form class="forms" action="?mod=verifikasi_bpjs_new&cmd=monitoring_verifikasi_claim" method="post" name="frm1" id="frm1" style="display:{DISP};">
+        <header> Monitoring Verifikasi Klaim Pelayanan</header>
+        <div class="padding-10 form-bg bpjst">
+            <fieldset class="sxt">
+                <div>
+                    <label class="float-fix">TANGGAL</label>
+                    <input class="float" style="width: 70%;" type="text" id="tglmasuk" name="tglmasuk" readonly="readonly" value="{TGLMASUK}"/>
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tglmasuk', 'y-mm-dd')"></span>
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>JENIS PELAYANAN</label>
+                    <select name="jp" id="jp">
+                        <option value=""> -- Pilih --</option>
+                        <option value="1" {DRANAP}>Rawat Inap</option>
+                        <option value="2" {DRAJAL}>Rawat Jalan</option>
+                    </select>
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>STATUS</label>
+                    <select name="status">
+                        <option value="">-- Pilih --</option>
+                        <option value="1" {CHS1}>Proses Verifikasi</option>
+                        <option value="2" {CHS2}>Pending Verifikasi</option>
+                        <option value="3" {CHS3}>Klaim</option>
+                    </select>
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <input class="btn btn-primary" type="submit" name="bsep" value="Cari" />
+        </footer>
+    </form>
+
+    <table width="100%" class="typ1 strp">
+        <thead class="multi-header">
+        <tr>
+        <th rowspan="2">No</th>
+        <th rowspan="2">No SEP</th>
+        <th rowspan="2">No Kartu</th>
+        <th rowspan="2">Nama Peserta</th>
+        <th rowspan="2">No RM</th>
+        <th rowspan="2">Status SEP</th>
+        <th rowspan="2">Tgl SEP</th>
+        <th rowspan="2">Tgl Pulang</th>
+        <th rowspan="2">Jenis</th>
+        <th colspan="7">Inacbg</th>
+        </tr>
+        <tr>
+        <th>Kode INA-CBGs</th>
+        <th>Kd Severity</th>
+        <th>Nama INA-CBGs</th>
+        <th>By Tagihan</th>
+        <th>By Tariff Grouper</th>
+        <th>By Tarif RS</th>
+        <th>By TopUp</th>
+        </tr>
+
+        </thead>
+        <tbody>
+        {DATA}
+        </tbody>
+    </table>
+
+</div>

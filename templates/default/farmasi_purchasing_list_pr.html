@@ -1,0 +1,176 @@
+
+<!-- start farmasi_purchasing_list_pr.html -->
+<script type="text/javascript">
+    $(document).ready(function(){
+        $(".search-toggle a").click(function(){
+            $("#legend").slideToggle();
+        });
+    });
+</script>
+<div class="general-container">
+
+<!-- BEGIN DYNAMIC BLOCK: search -->
+
+    <form action="" method="get" id="frm" name="frm" class="forms">
+        <input type="hidden" name="from" value="{VFROM}" />
+        <input type="hidden" name="mod" value="{VMOD}" />
+        <input type="hidden" name="cmd" value="list_pr" />
+        <input type="hidden" name="xls" value="" />
+        <input type="hidden" name="is_log" value="{IS_LOG}" />
+        <input type="hidden" name="is_inpatient" value="{VIS_INPATIENT}" />
+        <input type="hidden" name="is_aset" value="{VIS_ASET}" />
+
+        <header>
+            <div class="search-toggle">
+                <a href="#"><img src="img/info-squared.png"></a>
+            </div>
+            {TITLE}
+        </header>
+        
+        <div class="padding-10 form-bg">
+
+            <fieldset class="fth">
+                <div>
+                    <label class="float-fix">Perioda</label>
+                    <input type="text" name="tgl1" id="tgl1" maxlength="10" value="{tgl1}" class="float" style="width: 30%" /> 
+                    <span class="float fas fa-calendar append" style="margin-right: 10px;" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+                    <input type='text' name="tgl2" id="tgl2" maxlength="10" value="{tgl2}" class="float" style="width: 30%" /> 
+                    <span class="float fas fa-calendar append" onclick="return showCalendar('tgl2', 'dd-mm-y')"></span>
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>PBF / Supplier</label>
+                    <input type="text" name="pbf" value="{pbf}" />
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>{{User}}</label>
+                    <input type="text" name="user" value="{user}" />
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>Kode PP</label>
+                    <input type='text' name='pr' value="{pr}" />
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>Status</label>
+                    <select name='status'>{option}</select>
+                </div>
+            </fieldset>
+
+            <fieldset class="fth">
+                <div>
+                    <label>{barang}</label>
+                    <input type="text" name="brg" value="{brg}"/>
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>Jenis Daftar</label>
+                    {CBLIST_TYPE}
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label>&nbsp;</label>
+                    <span>
+                        <input type="checkbox" value="t" name="hide_ex" id="hide_ex" {CHECKTRUE} > Tampilkan PP Lebih Dari 30 Hari
+                        <input type="checkbox" value="t" name="outstanding" id="outstanding" {CHECKOUT} /> Tampilkan PP Tertunda
+                    </span>
+                </div>
+            </fieldset>
+
+        </div>
+
+        <footer>
+            <input type='button' class="btn btn-default" value="SImpan Ke Excel" onclick="frm.xls.value='yes';frm.submit();" />
+            <input type='button' class="btn btn-default" value="Baru" onclick="location.replace('?mod={VMOD}&cmd=pesan_pr&act=act_pesan&is_log={IS_LOG}&mode=amprah&from={VFROM}&is_inpatient={VIS_INPATIENT}&is_aset={VIS_ASET}&{SID}')" />
+            <input type='submit' class="btn btn-primary" value="Cari" onclick="frm.xls.value='';"/>
+        </footer>
+
+    </form>
+
+    <!-- END DYNAMIC BLOCK: search -->
+
+    <table width="100%" class="typ1 strp">
+    <thead>
+    <tr> 
+    	{B_COMENT2}
+        <th>No.</th>
+    	{E_COMENT2}
+				<th style="display:{DISP_XLS}"> Kode Barang </th>
+				<th style="display:{DISP_XLS}"> Nama Barang </th>
+        <th> Date </th>
+        <th> Kode PP </th>
+        <th> Location </th>
+    	{B_COMENT}
+        <th> Item </th>
+        <th> QTY </th>
+        <th> {{Alasan Pembelian}} </th>
+    	{E_COMENT}
+        <th> PBF </th>
+        <th> Description</th>
+        <th> Petugas</th>
+        <th>{{Status Approval}}</th>
+        <th> Status </th>
+    </tr>
+    </thead>
+    <tbody>
+
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <!--<tr title="{DESC_DET}" onmouseout="this.style.backgroundColor='#FFFFFF'" onmouseover="this.style.backgroundColor='#e4ebf5'" style="BACKGROUND-COLOR:{HEADER}"> -->
+    <tr title="{DESC_DET}">
+    	{B_COMENT2}
+        <td align="center">{no}</td>
+    	{E_COMENT2}
+				<td align="center" style="display:{DISP_XLS}">{kode_brg}</td>
+				<td align="center" style="display:{DISP_XLS}">{nama_brg}</td>
+        <td align="center">{date}</td>
+        <td align="center">{kode} {is_bayangan}</td>
+        <td>{room}</td>
+    	{B_COMENT}
+        <td>{item}</td>
+        <td>{qty}</td>
+        <td>{alasan_pembelian}</td>
+    	{E_COMENT}
+        <td>{pbf}</td>
+        <td>{desc}</td>
+        <td>{user}</td>
+        <td>{approval_status}</td>
+        <td align="center">
+    		{status}{vprint}
+    	</td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+
+    </tbody>
+    <tfoot>
+    	<tr><td colspan="11" class="paging">{PREVNEXT}</td></tr>
+    </tfoot>
+    </table>
+
+    <div id="legend">
+        <div class="legend-container">
+            <table width="100%" class="typ2">
+                <tbody>
+                    <tr>
+                        <td colspan="4">Legenda</td>
+                    </tr>
+                    <tr>
+                        <td width="25%"><img src="images/urgent.gif" /> Urgent</td>
+                        <td width="25%"><img src="images/warn.gif" /> Draft</td>
+                        <td width="25%"><img src="images/icon/approved.gif" /> Final</td>
+                        <td width="25%"><img src="images/processed.gif" /> Processed</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+<!-- end farmasi_purchasing_list_pr.html -->

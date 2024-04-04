@@ -1,0 +1,77 @@
+<!-- start view_occupation_class.html -->
+<script type="text/javascript" src="assets/base/scripts/system/jquery.layout.min.js"></script>
+
+<script language="javascript">
+function dopilih_kelas(kelas,hcid)
+{
+	var f = window.opener.document.frm;
+	f.clname.value = kelas;
+	f.hcid.value=hcid;
+	return true;
+}
+
+$(document).ready(function () {
+
+    $('.popwrap').layout({ 
+        
+            applyDefaultStyles:     false
+        ,   north__paneSelector:    ".popheader" 
+        ,   center__paneSelector:   ".popcontent" 
+        ,   north__size:            50 
+        ,   north__showOverflowOnHover: false 
+        ,   north__spacing_open:    0
+        ,   center__onresize:       "middleLayout.resizeAll" 
+        ,   south__paneSelector:     ".popfooter" 
+        ,   south__size:             45
+        ,   south__spacing_open:     0
+
+    });
+       
+});
+
+</script>
+<div class="popwrap">
+
+    <div class="popheader">
+        <h1>{{Ketersediaan Kelas}}</h1>
+    </div>
+
+    <div class="popcontent">
+
+        <input name="exp_date" id="exp_date" type="hidden" value="{exp_date}">
+
+        <table width="100%" class="typ1 noborder">
+            <thead>
+                <tr align="center"> 
+                    <th>{{Kelas}}</th>
+                    <th>{{Keterangan}}</th>
+                    <th>{{Jml Ruang}}</th>
+                    <th>{{Jml Tempat Tidur}}</th>
+                    <th>{{Jml Terisi}}</th>
+                    <th>{{Jml Reservasi}}</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+                <tr {BGCOL}> 
+                    <td style="text-align: left;">{VKELAS}</td>
+                    <td style="text-align: left;">{VKET}</td>
+                    <td style="text-align: center;">{VJMLRUANG}</td>
+                    <td style="text-align: center;">{VJMLBED}</td>
+                    <td style="text-align: center;">{VJMLISI}</td>
+                    <td style="text-align: center;">{VJMLRVI}</td>
+                    <td style="text-align: center;">{VFUNGSI}</td>
+                </tr>
+            <!-- END DYNAMIC BLOCK: row -->   
+            </tbody>       
+        </table>
+
+    </div>
+
+    <div class="popfooter">
+        <input name="Button" type="button" class="btn btn-default" value="{{Tutup}}" onClick="window.close();">
+    </div>
+
+</div>
+<!-- start view_occupation_class.html -->

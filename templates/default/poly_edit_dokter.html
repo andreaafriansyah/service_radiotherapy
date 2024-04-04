@@ -1,0 +1,30 @@
+<!-- start poly_edit_dokter.html -->
+<form name="frm" id="frm" method="post" action="?mod=poly_edit_dokter&cmd=poly_edit_dokter_act&dsid={DSID}">
+<table width="100%" >
+  <tr> 
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+      <td>&nbsp;</td>
+  </tr>
+  <tr>
+    <td>{Dokter Sebelumnya}</td>
+    <td>&nbsp;</td>
+    <td>{OLD_DOCTOR_NAME}</td>
+  </tr>
+  <tr> 
+    <td>{Dokter Pengganti}</td>
+    <td>&nbsp;</td>
+    <td>{NEW_DOCTOR}</td>
+  </tr>
+  <tr> 
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+      <td>&nbsp;</td>
+  </tr>
+</table>
+  <input name="ymd" type="hidden" id="ymd" value="{Y-M-D}">
+  <input name="ch" type="hidden" id="ch" value="{ch}">
+  <input type="submit" name="Submit" value="Submit" >
+  <input type="button" name="Submit2" value="{Tutup}"  onClick="window.close();">
+</form>
+<!-- end poly_edit_dokter.html -->

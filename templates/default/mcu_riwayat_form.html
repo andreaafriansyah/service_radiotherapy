@@ -1,0 +1,279 @@
+<!--start mcu_riwayat_form.html-->
+<script type="text/javascript" src="assets/base/scripts/system/jquery.layout.min.js"></script>
+<script type="text/javascript">
+    var barLayout; 
+    $(document).ready(function () {
+
+        $('body').layout({ 
+            
+                applyDefaultStyles:     false
+            ,   center__paneSelector:   ".popwrap" 
+            ,   center__onresize:       "middleLayout.resizeAll" 
+
+        });
+
+        $('.popwrap').layout({ 
+            
+                applyDefaultStyles:     false
+            ,   center__paneSelector:   ".popcontent" 
+            ,   center__onresize:       "middleLayout.resizeAll" 
+            ,   north__paneSelector:    ".popheader" 
+            ,   north__size:            38
+            ,   north__resizable:       false
+            ,   north__closable:        false
+            ,   north__spacing_open:    0
+            ,   south__paneSelector:    ".popfooter" 
+            ,   south__size:            45
+            ,   south__resizable:       false
+            ,   south__closable:        false
+            ,   south__spacing_open:    0
+        });
+
+        $('.popcontent').perfectScrollbar();
+
+        $(".legend").click(function(){
+            $("#legend").slideToggle();
+        });
+
+    });
+</script>
+<script type="text/javascript">
+	var obj_chk, obj_txt;
+	$(document).ready(function(){		
+		for(var col=1;col<=30;col++){
+			obj_chk = document.getElementById('col['+col+'][0]');
+			obj_txt = document.getElementById('col['+col+'][2]');
+			if (obj_chk != null && obj_txt != null){
+				if(!obj_chk.checked) {
+					obj_txt.style.background = '#eee';
+					obj_txt.readOnly = true;
+				} else {
+					obj_txt.style.background = '#fff';
+					obj_txt.readOnly = false;
+				}						
+			}
+		}
+	});
+	
+	function setText(obj_chk,id){
+		var obj_txt = document.getElementById('col['+id+'][2]');
+		if(obj_chk.checked) {
+			obj_txt.style.background = '#fff';
+			obj_txt.readOnly = false
+			obj_txt.value = arr_vcol2[id];
+		} else {
+			obj_txt.style.background = '#eee';
+			obj_txt.readOnly = true;
+			obj_txt.value = '';
+		}
+	}
+</script>
+<div class="popwrap">
+	<div class="popheader clear">
+		<form class="forms clear"><header>{Riwayat_Penyakit}</header></form>
+	</div>
+	<form name="frm" method="post" action="?mod=mcu&cmd=act_mcu_patient&jenis=riwayat&{SID}">
+		<input name="mpaid" id="mpaid" type="hidden" value="{VMPAID}">
+		<input name="mpdid" type="hidden" value="{VMPDID}">
+		<div class="popcontent">
+
+			<header>{Keluhan_Sekarang}</header>
+			<div class="padding-10 form-bg">
+				<fieldset>
+					<div>
+						<textarea name="col[0]" id="col[0]">{VCOL[0]}</textarea>
+					</div>
+				</fieldset>
+				<div class="clear-fix"></div>
+			</div>
+
+			<header>I. {Penyakit_yang_Pernah_Diderita}</header>
+			<div class="padding-10 form-bg">
+				<fieldset class="hlf">
+					<div>
+						<label><input name="col[1][0]" type="checkbox" id="col[1][0]" value="checked" onClick="setText(this,1);" {vcol[1][0]}> {Penyakit_Kencing_Manis}</label>
+						<textarea name="col[1][2]" id="col[1][2]">{VCOL[1][2]}</textarea>
+					</div>
+				</fieldset>
+				<fieldset class="hlf">
+					<div>
+						<label><input name="col[2][0]" type="checkbox" id="col[2][0]" value="checked" onClick="setText(this,2);" {vcol[2][0]}> {Penyakit_Darah_Tinggi}</label>
+						<textarea name="col[2][2]" id="col[2][2]">{VCOL[2][2]}</textarea>
+					</div>
+				</fieldset>
+				<fieldset class="hlf">
+					<div>
+						<label><input name="col[3][0]" type="checkbox" id="col[3][0]" value="checked" onClick="setText(this,3);" {vcol[3][0]}> {Penyakit_Jantung}</label>
+						<textarea name="col[3][2]" id="col[3][2]">{VCOL[3][2]}</textarea>
+					</div>
+				</fieldset>
+				<fieldset class="hlf">
+					<div>
+						<label><input name="col[4][0]" type="checkbox" id="col[4][0]" value="checked" onClick="setText(this,4);" {vcol[4][0]}> {Penyakit_Paru}</label>
+						<textarea name="col[4][2]" id="col[4][2]">{VCOL[4][2]}</textarea>
+					</div>
+				</fieldset>
+				<fieldset class="hlf">
+					<div>
+						<label><input name="col[5][0]" type="checkbox" id="col[5][0]" value="checked" onClick="setText(this,5);" {vcol[5][0]}> {Penyakit_Ginjal}</label>
+						<textarea name="col[5][2]" id="col[5][2]">{VCOL[5][2]}</textarea>
+					</div>
+				</fieldset>
+				<!--fieldset class="hlf">
+					<div>
+						<label><input name="col[7][0]" type="checkbox" id="col[7][0]" value="checked" onClick="setText(this,7);" {vcol[7][0]}> {Penyakit_Ayan}</label>
+						<textarea name="col[7][2]" id="col[7][2]">{VCOL[7][2]}</textarea>
+					</div>
+				</fieldset-->
+				<fieldset class="hlf">
+					<div>
+						<label><input name="col[25][0]" type="checkbox" id="col[25][0]" value="checked" onClick="setText(this,25);" {vcol[25][0]}> {Penyakit_Kecelakaan}</label>
+						<textarea name="col[25][2]" id="col[25][2]">{VCOL[25][2]}</textarea>
+					</div>
+				</fieldset>
+				<fieldset class="hlf">
+					<div>
+						<label><input name="col[22][0]" type="checkbox" id="col[22][0]" value="checked" onClick="setText(this,22);" {vcol[22][0]}> {Perawatan}</label>
+						<textarea name="col[22][2]" id="col[22][2]">{VCOL[22][2]}</textarea>
+					</div>
+				</fieldset>
+				<fieldset class="hlf">
+					<div>
+						<label><input name="col[23][0]" type="checkbox" id="col[23][0]" value="checked" onClick="setText(this,23);" {vcol[23][0]}> {Prosedur_Bedah}</label>
+						<textarea name="col[23][2]" id="col[23][2]">{VCOL[23][2]}</textarea>
+					</div>
+				</fieldset>
+				<fieldset class="hlf">
+					<div>
+						<label><input name="col[24][0]" type="checkbox" id="col[24][0]" value="checked" onClick="setText(this,24);" {vcol[24][0]} /> {Pengobatan}</label>
+						<textarea name="col[24][2]" id="col[24][2]">{VCOL[24][2]}</textarea>
+					</div>
+				</fieldset>
+				<fieldset class="hlf">
+					<div>
+						<label><input name="col[8][0]" type="checkbox" id="col[8][0]" value="checked" onClick="setText(this,8);" {vcol[8][0]}> {Penyakit_Alergi}</label>
+						<textarea name="col[8][2]" id="col[8][2]">{VCOL[8][2]}</textarea>
+					</div>
+				</fieldset>
+				<fieldset class="hlf">
+					<div>
+						<label><input name="col[9][0]" type="checkbox" id="col[9][0]" value="checked" onClick="setText(this,9);" {vcol[9][0]}> {Lain-Lain}</label>
+						<textarea name="col[9][2]" id="col[9][2]">{VCOL[9][2]}</textarea>
+					</div>
+				</fieldset>
+
+				<div class="clear-fix"></div>
+
+			</div>	
+			
+			<header>II. Penyakit_Keluarga</header>
+			<div class="padding-10 form-bg">
+				<fieldset class="hlf">
+					<div>
+						<label><input name="col[6][0]" type="checkbox" id="col[6][0]" value="checked" onClick="setText(this,6);" {vcol[6][0]}> {Hipertensi}</label>
+						<textarea name="col[6][2]" cols="50" style="width: 100%" id="col[6][2]">{VCOL[6][2]}</textarea>
+					</div>
+				</fieldset>
+				<fieldset class="hlf">
+					<div>
+						<label><input name="col[16][0]" type="checkbox" id="col[16][0]" value="checked" onClick="setText(this,16);" {vcol[16][0]}> Diabetes Mellitus</label>
+						<textarea name="col[16][2]" cols="50" style="width: 100%" id="col[16][2]">{VCOL[16][2]}</textarea>
+					</div>
+				</fieldset>
+				<fieldset class="hlf">
+					<div>
+						<label><input name="col[17][0]" type="checkbox" id="col[17][0]" value="checked" onClick="setText(this,17);" {vcol[17][0]}> {Penyakit_Jantung}</label>
+						<textarea name="col[17][2]" cols="50" style="width: 100%" id="col[17][2]">{VCOL[17][2]}</textarea>
+					</div>
+				</fieldset>
+				<fieldset class="hlf">
+					<div>
+						<label><input name="col[18][0]" type="checkbox" id="col[18][0]" value="checked" onClick="setText(this,18);" {vcol[18][0]}> {Ginjal}</label>
+						<textarea name="col[18][2]" cols="50" style="width: 100%" id="col[18][2]">{VCOL[18][2]}</textarea>
+					</div>
+				</fieldset>
+				<fieldset class="hlf">
+					<div>
+						<label><input name="col[19][0]" type="checkbox" id="col[19][0]" value="checked" onClick="setText(this,19);" {vcol[19][0]}> {Gangguan_Jiwa}</label>
+						<textarea name="col[19][2]" cols="50" style="width: 100%" id="col[19][2]">{VCOL[19][2]}</textarea>
+					</div>
+				</fieldset>
+				<fieldset class="hlf">
+					<div>
+						<label><input name="col[20][0]" type="checkbox" id="col[20][0]" value="checked" onClick="setText(this,20);" {vcol[20][0]}> {Lainnya}</label>
+						<textarea name="col[20][2]" cols="50" style="width: 100%" id="col[20][2]">{VCOL[20][2]}</textarea>
+					</div>
+				</fieldset>
+
+				<div class="clear-fix"></div>
+
+			</div>
+
+			<header>III. {Kebiasaan}</header>
+			<div class="padding-10 form-bg">
+				<fieldset class="hlf">
+					<div>
+						<label><input name="col[11][0]" type="checkbox" id="col[11][0]" value="checked" onClick="setText(this,11);" {vcol[11][0]}> {Nafsu_Makan}</label>
+						<textarea name="col[11][2]" id="col[11][2]">{VCOL[11][2]}</textarea>
+					</div>
+				</fieldset>
+				<fieldset class="hlf">
+					<div>
+						<label><input name="col[12][0]" type="checkbox" id="col[12][0]" value="checked" onClick="setText(this,12);" {vcol[12][0]}> {Minum_Alkohol}</label>
+						<textarea name="col[12][2]" id="col[12][2]">{VCOL[12][2]}</textarea>
+					</div>
+				</fieldset>
+				<fieldset class="hlf">
+					<div>
+						<label><input name="col[13][0]" type="checkbox" id="col[13][0]" value="checked" onClick="setText(this,13);" {vcol[13][0]}> {Merokok}</label>
+						<textarea name="col[13][2]" id="col[13][2]">{VCOL[13][2]}</textarea>
+					</div>
+				</fieldset>
+				<fieldset class="hlf">
+					<div>
+						<label><input name="col[14][0]" type="checkbox" id="col[14][0]" value="checked" onClick="setText(this,14);" {vcol[14][0]}> {Olahraga}</label>
+						<textarea name="col[14][2]" id="col[14][2]">{VCOL[14][2]}</textarea>
+					</div>
+				</fieldset>
+				<!--fieldset class="hlf">
+					<div>
+						<label><input name="col[15][0]" type="checkbox" id="col[15][0]" value="checked" onClick="setText(this,15);" {vcol[15][0]}> {{Obat-obatan}}</label>
+						<textarea name="col[15][2]" id="col[15][2]">{VCOL[15][2]}</textarea>
+					</div>
+				</fieldset-->
+				<fieldset class="hlf">
+					<div>
+						<label><input name="col[26][0]" type="checkbox" id="col[26][0]" value="checked" onClick="setText(this,26);" {vcol[26][0]}> {{Lain-lain}}</label>
+						<textarea name="col[26][2]" id="col[26][2]">{VCOL[26][2]}</textarea>
+					</div>
+				</fieldset>
+				<fieldset style='text-align:center'>
+		        <div>
+		          <label>{{Status}}</label>
+		          <span>
+		            <input type="radio" name="finish" value="true" {VCHECKED1}> Selesai &nbsp; 
+		            <input type="radio" name="finish" value="false"{VCHECKED2} > Belum Selesai 
+		          </span>
+		        </div>
+		      </fieldset>
+			</div>
+
+		</div>
+		<div class="popfooter">
+			<div class="left">
+				<input class="btn btn-default" name="button3" type="button" onclick="window.close();" value="{Tutup}">
+			</div>
+			<input class="btn btn-primary" name="button" type="submit" value="{Simpan}">
+		</div>
+	</form>
+
+</div>
+
+<script type="text/javascript">
+	var arr_vcol2 = new Array();	
+	<!-- BEGIN DYNAMIC BLOCK: def_vcol -->
+	arr_vcol2[{vindex}] = '{VCOL_IDX}';
+	<!-- END DYNAMIC BLOCK: def_vcol -->
+</script>
+
+<!--end mcu_riwayat_form.html-->

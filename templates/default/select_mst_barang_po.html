@@ -1,0 +1,68 @@
+<!-- start select_mst_barang_po -->
+<script language="javascript" type="text/javascript">
+
+$(document).ready(function() {
+   $('#keyw').focus(); 
+});
+
+function input_kode(kode)
+{
+  window.close();
+}
+</script>
+<div class="general-container" style="margin: 2px;">
+
+    <form name="frm" action="?mod=farmasi_get_barang&cmd=popup_select_item_po&{SID}" method="GET">
+    <h1>Select Item</h1>
+    
+    <table width="100%">
+        <tr style="display:{NONESTATUS}">
+        <td class="label">Supplier</td>
+        <td>{VCB_SUPP}</td>
+        </tr>
+        <tr>
+        <td width="30%" class="label">Item Name </td>
+        <td>
+        <input type="hidden" name="mod" value="farmasi_get_barang" />
+        <input type="hidden" name="cmd" value="popup_select_item_po" />
+        <input type="hidden" name="asalbarang" value="{asalbarang}" />
+        <input type="text" name="keyw" size="65" id="keyw" value="{VKEYW}" />
+        <input type="hidden" name="keyw_sta" id="keyw_sta" value="{VKEYSTA}" />
+        <input name="button" type="submit"   value="Search" />    </td>
+        </tr>
+        </table>
+    </form>
+
+    <table width="100%">
+        <thead align="center">
+            <tr>
+                <th width="10%">No PR </th>
+                <th>Nama Item</th>
+                <th>Satuan</th>
+                <th>Jml APP</th>
+                <th>Jml telah di order</th>
+                <th>Jml belum di order</th>
+                <th width="10%">&nbsp;</th>
+            </tr>
+        </thead>
+
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <tr align="center">
+        <td align="left">{NOPR}</td>
+        <td align="left">{VKODEASLI} - {VITEM}</td>
+        <td align="center">{VSAT}</td>
+        <td align="center">{VJML_APP}</td>
+        <td align="center">{VJML_TELAH_ORDER}</td>
+        <td align="center">{JML_BELUM_ORDER}</td>
+        <td align="center"><input type="button" class="buttons" value="Select" onclick="window.opener.list_cbsatuan({VKODES});input_kode();" /></td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: row --> 
+        <tfoot>
+            <tr>
+                <td colspan="7" class="paging">{PREVNEXT}</td>
+            </tr>  
+        </tfoot>
+    </table>
+
+</div>
+<!-- end select_mst_barang_po -->

@@ -1,0 +1,114 @@
+<!-- start kasir_kwitansi -->
+<script language="javascript">
+function printPageItem()
+{
+	if(document.all) 
+	{
+		document.all.css.style.visibility = 'hidden'; 
+		document.all.header.style.visibility = 'hidden';
+		document.all.text1.style.visibility = 'hidden'; 
+		document.all.text2.style.visibility = 'hidden';
+		document.all.text3.style.visibility = 'hidden'; 
+		document.all.text4.style.visibility = 'hidden';
+		document.all.button.style.visibility = 'hidden';
+		window.print();
+		document.all.css.style.visibility = 'visible'; 
+		document.all.header.style.visibility = 'visible';
+		document.all.text1.style.visibility = 'visible'; 
+		document.all.text2.style.visibility = 'visible';
+		document.all.text3.style.visibility = 'visible'; 
+		document.all.text4.style.visibility = 'visible';
+		document.all.button.style.visibility = 'visible';
+	}
+	else
+	{
+		document.all.css.style.visibility = 'hidden'; 
+		document.all.header.style.visibility = 'hidden';
+		document.all.text1.style.visibility = 'hidden'; 
+		document.all.text2.style.visibility = 'hidden';
+		document.all.text3.style.visibility = 'hidden'; 
+		document.all.text4.style.visibility = 'hidden';
+		document.all.button.style.visibility = 'hidden';
+		jsPrint(window, true);
+		document.all.css.style.visibility = 'visible'; 
+		document.all.header.style.visibility = 'visible';
+		document.all.text1.style.visibility = 'visible'; 
+		document.all.text2.style.visibility = 'visible';
+		document.all.text3.style.visibility = 'visible'; 
+		document.all.text4.style.visibility = 'visible';
+		document.all.button.style.visibility = 'visible';
+	}
+}
+
+
+</script>
+<style type="text/css">
+<!--
+#tandatangan {
+	position:absolute;
+	left:390px;
+	top:183px;
+	width:237px;
+	height:93px;
+	z-index:1;
+	text-align:center;
+}
+-->
+</style>
+<div id="tandatangan">Jakarta, {DATE}<br />
+  <br />
+    <br />
+    <br />
+( {VLOGIN} ) </div>
+<div id="css">
+<link href="images/print.css" rel="stylesheet" type="text/css">
+</div>
+<table width="600"  align="center" cellpadding="8" cellspacing="2" class="topbykel">
+  <tr align="center"> 
+    <td colspan="4" >
+	<div id="header">
+	<table width="100%"  align="center"  cellspacing="0">
+      <tr>
+        <td align="center"><font size="+1"><u>{KWITANSI}</u></font></td>
+      </tr>
+    </table>
+	</div>
+	</td>
+  </tr>
+  
+  <tr> 
+    <td width="159" align="left" >&nbsp;<span id="text1">{Sudah terima dari}</span></td>
+    <td height="25" colspan="2" >&nbsp;</td>
+    <td width="362" >
+    <input name="nama" type="text" id="nama" value="{NAMA}" size="50" /></td>
+  </tr>
+  <tr>
+    <td align="left" >&nbsp;<span id="text2">{Banyaknya uang}</span></td>
+    <td height="25" colspan="2" >&nbsp;</td>
+    <td height="25" >{VTERBILANG}</td>
+  </tr>
+  <tr> 
+    <td align="left" >&nbsp;<span id="text3">{Untuk pembayaran}</span></td>
+    <td height="25" colspan="2" ><br />    </td>
+    <td height="25" ><input name="ket" type="text" id="ket" value="{Biaya} {RAWAT}" size="50" /></td>
+  </tr>
+  <tr>
+    <td height="25" colspan="4" align="right">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td>
+  </tr>
+  <tr>
+    <td align="right" ><span id="text4">{Jumlah}
+              Rp.</span></td>
+          <td height="25" colspan="3" align="left" >{BAYAR}          </td>
+		  
+  </tr>
+  <tr align="center"> 
+    <td colspan="4" align="right">&nbsp;</td>
+  </tr>
+</table>
+<br>
+<div id="button">
+<!-- input type="button" value=" Print "  onClick="window.location.replace('?mod=kasir_preview_kwitansi&regpid={REGPID}&pid={PID}&bpid={BPID}&pay_date={PAY_DATE}&print=yes&{SID}');">&nbsp;&nbsp;&nbsp;<input type="button" value=" Tutup "  onClick="window.close();" -->
+<input type="button" name="Button" value=" Print "  onClick="printPageItem();">
+&nbsp;&nbsp;&nbsp;<input type="button" value=" {Tutup} "  onClick="window.close();">
+</div>
+<!-- end kasir_kwitansi -->

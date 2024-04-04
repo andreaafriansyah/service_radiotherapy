@@ -1,0 +1,64 @@
+<!-- start report_labgroup_deases.html -->
+<FORM METHOD=POST action="?mod=report_labgroupdeases&{SID}" name="login_form">
+  <table width="100%"  align="center"   >
+    <tr> 
+      <td colspan="2" ><img src="images/icon/tindakan.gif" width="27" height="17" align="absmiddle"> 
+        LAB GROUP DEASES REPORT</td>
+    </tr>
+    <tr> 
+      <td width="10%">&nbsp;{PERIODA} : &nbsp; </td>
+      <td width="65%"> <select name="d" >{D}
+        </select>
+        / 
+        <select name="m" >{M}
+        </select>
+        / 
+        <select name="y" >{Y}
+        </select> &nbsp; - &nbsp; <select name="d2" >{D2}
+        </select>
+        / 
+        <select name="m2" >{M2}
+        </select>
+        / 
+      <select name="y2" >{Y2}
+        </select>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 
+	  <input name="login_button" type="submit"  value=" {Tampil} " onClick="document.login_form.login_button.disabled=true;document.login_form.login_button.bgcolor='#ABB4CC';document.login_form.login_button.value='PLEASE WAIT ....';document.login_form.submit();"></td>
+    </tr>
+  </table>
+</FORM>
+<table width="100%"  align="center"  >
+    <tr> 
+      <td width="65%" align="center">{RS NAME}<br />
+        {RS ADDRESS}, {RS CITY}<br />
+        {RS PHONE}<br />
+        <br />
+        LAB GROUP  REPORT </td>
+    </tr>
+</table>
+<br>
+<table width="100%"  align="center"   >
+  <tr>
+    <td width="3%" align="center" >NO</td>
+    <td width="10%" align="center" >{NAME}</td>
+    <td width="15%" align="center" >{DESCRIPTION}</td>
+        <td width="5%" align="center" >{ITEM}</td>
+    <td width="5%" align="center" >{TOTAL}</td>
+    <td width="5%" align="center" >{ALL_ITEM}</td>
+    <td width="5%" align="center" >{NOT_ALL_ITEM}</td>
+   </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+    <td align="center">{NO}</td>
+    <td align="center">{VNAME}</td>
+    <td>{VDESC}</td>
+    <td>{VITEM}</td>
+    <td align="center"><span >{VTOTAL}</span></td>
+    <td align="center"><span >{VALL}</span></td>
+    <td align="center"><span >{VNOTALL}</span></td>
+   </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+</table>
+<br><br>
+<input type="button" value = "{Tutup}" onClick="JavaScript:window.close();"  >
+&nbsp;{SAVE_TO_EXCEL}
+<!-- end report_labgroup_deases.html -->

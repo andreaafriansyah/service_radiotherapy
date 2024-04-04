@@ -1,0 +1,628 @@
+<!-- start farmasi_add_penerimaan_obat_alkes.html -->
+<div id="content">
+<script language="javascript">
+var rowCount=0;
+
+function PopUp_PO_SUPPLIER(tp) {
+	no_po=document.getElementById('no_po').value;
+	NewWindow('popupW.php?mod=farmasi_list_obat_supplier&tp='+tp,'Pilih_Satuan', 900, 800,'yes');
+}
+
+function PopupCariItem(id) {
+   
+    var asalBarang = document.getElementById('asal_bayar').value;
+    var noPO       = document.getElementById('no_po').value;
+    
+    if((asalBarang =='1') && (noPO=='')) {
+        alert ('Nomor PO belum dipilih !!!');
+        return false;
+    } else {
+        no_po=document.getElementById('no_po').value;
+        asalBarang = document.getElementById('asal_bayar').value;
+		NewWindow('popupW.php?mod=farmasi_list_obat_barang_penerimaan&kode='+id+'&no_po='+no_po+'&asal_barang='+asalBarang,'Pilih_Item', 800, 600,'yes');
+    }
+	
+}
+    
+    
+function add_data(){
+	
+	var post = $('#myForm').serialize();
+	var dataString = post;
+	$.ajax({
+		type: "POST",
+		url: "?mod=farmasi_add_data_pbf&cmd=farmasi_add_data_pbf&act={ACT}&main=t&{MYSID}",
+		data: dataString,
+		dataType: "json",
+		success: function(res) {
+			if(res.status=='ok'){
+				//$('#content').fadeOut('5000');
+				//$('#content').load('?mod=farmasi_add_data_pbf&cmd=farmasi_data_pbf&{MYSID}');
+				//jAlert(res.message,'info');
+				
+				alert(res.message);
+				document.location.replace('?mod=farmasi_add_data_pbf&cmd=farmasi_data_pbf&{MYSID}');
+			}
+			else{
+				//jAlert(res.message,'error');
+				alert(res.message);
+				return false;
+			}
+		}
+	});
+	return false;
+}
+    
+Number.prototype.formatMoney = function(c, d, t){
+   var n = this, c = isNaN(c = Math.abs(c)) ? 2 : c, d = d == undefined ? "," : d, t = t == undefined ? "." : t, s = n < 0 ? "-" : "", i = parseInt(n = Math.abs(+n || 0).toFixed(c)) + "", j = (j = i.length) > 3 ? j % 3 : 0;
+   return s + (j ? i.substr(0, j) + t : "") + i.substr(j).replace(/(\d{3})(?=\d)/g, "$1" + t) + (c ? d + Math.abs(n - i).toFixed(c).slice(2) : "");
+};
+    
+function hitungSubtotal(i,j)
+{
+	var hrg = document.getElementById('harga_app['+i+']');
+	var jml = document.getElementById('jumlah_app['+i+']');
+	var disc = document.getElementById('discount_app['+i+']');
+	var total = document.getElementById('subtotal_app['+i+']');
+	total.value=(parseInt(hrg.value)-parseInt(disc.value))*parseInt(jml.value);
+	
+	//alert(total.value);
+
+	//var ohrg = document.getElementById('harga['+i+']');
+	//var ojml = document.getElementById('jumlah['+i+']');
+	//var ototal = document.getElementById('subtotal['+i+']');
+	//ototal.value=parseInt(ohrg.value)*parseInt(ojml.value);
+	var ket_det = document.getElementById('app_desc['+i+']');
+	if ((j==3) || (j==2) )	
+		{
+			var result=window.prompt("description");
+			if (result!=null) {ket_det.value=result;}
+		}
+	refresh_total();
+}
+    
+function changeNilaiDiscount(kode,rp){
+    
+	var asal_bayar=document.getElementById('asal_bayar').value;
+    var i;
+    var jum;
+    var persen_curr= document.getElementById('persen_curr'+kode).value;
+	var persen     = persen_curr;
+  //PAU: salah ...
+	//var rupiah     = document.getElementById('rupiah'+kode).value;
+	var rupiah     = document.getElementById('disc_curr'+kode).value * parseFloat(document.getElementById('curr_rate').value);
+    var disc_curr  = document.getElementById('disc_curr'+kode).value;
+    var beli_curr  = parseFloat(document.getElementById('beli_curr'+kode).value);
+    var beli       = parseFloat(document.getElementById('curr_rate').value) * parseFloat(beli_curr);
+    var hrg_dasar  = document.getElementById('dasar'+kode).value;
+    var harga_curr = parseFloat(document.getElementById('harga_curr'+kode).value);
+	var jumTerima=0;
+    
+	var pesan = document.getElementById('pesan'+kode).value;
+	var sudah_terima = document.getElementById('sudah_terima'+kode).value;
+    
+	if(asal_bayar=="1"){
+        for(i=1;i<=rowCount;i++){
+            
+            if (document.getElementById('id_brg'+i)!=undefined)           
+            //if((document.getElementById('id_brg'+kode).value==document.getElementById('id_brg'+i).value) && (document.getElementById('act').value=='1')){
+              if(document.getElementById('id_brg'+kode).value==document.getElementById('id_brg'+i).value){  
+			    jum = isNaN(parseInt(document.getElementById('terima'+i).value)) ? 0 : parseInt(document.getElementById('terima'+i).value);
+                jumTerima = jumTerima + jum;
+            }
+        }
+        
+        if(document.getElementById('act').value=='1') {
+            if(jumTerima > (parseInt(pesan) - parseInt(sudah_terima))){
+    			document.getElementById('terima'+kode).value='0';
+    			alert('Penerimaan tidak boleh lebih dari pemesanan..!!');
+    		}
+        }    
+    
+         /*
+        if(parseFloat(beli)>parseFloat(hrg_dasar)){
+            alert('Harga beli tidak boleh melebihi harga PO..!!');
+			document.getElementById('beli'+kode).value=hrg_dasar;
+			
+		}
+        */
+        
+        if(beli_curr>harga_curr){
+            alert('Harga beli tidak boleh melebihi harga PO..!!');
+			document.getElementById('beli_curr'+kode).value=harga_curr;
+			
+		}
+            
+	}
+   
+    document.getElementById('beli'+kode).value = beli;
+    document.getElementById('persen'+kode).value = document.getElementById('persen_curr'+kode).value;
+    
+    terima = parseInt(document.getElementById('terima'+kode).value);
+    
+	if(rp=='t'){
+		document.getElementById('persen'+kode).value=rupiah/beli*100;
+        document.getElementById('persen_curr'+kode).value=disc_curr/beli_curr*100/terima;
+		document.getElementById('rupiah'+kode).value=document.getElementById('disc_curr'+kode).value * parseFloat(document.getElementById('curr_rate').value);
+	}
+	else {
+        disc_curr = ((persen_curr/100) * beli_curr)*terima;
+        document.getElementById('disc_curr'+kode).value= parseFloat(disc_curr.formatMoney(5,'.',''));
+    //PAU:salah
+		//document.getElementById('rupiah'+kode).value=persen/100*beli*terima;
+		document.getElementById('rupiah'+kode).value=document.getElementById('disc_curr'+kode).value * parseFloat(document.getElementById('curr_rate').value);
+	}
+    
+    
+    
+    sub_total_curr = (beli_curr * terima) - disc_curr;
+    document.getElementById('sub_total_curr'+kode).value= parseFloat(sub_total_curr.formatMoney(5,'.',''));
+
+  //PAU: salah ...
+	//document.getElementById('sub_total'+kode).value=(beli * terima) - document.getElementById('rupiah'+kode).value;
+  document.getElementById('sub_total'+kode).value=sub_total_curr*parseFloat(document.getElementById('curr_rate').value);
+    
+    //alert("harga beli = "+document.getElementById('beli'+kode).value+" diskon rp ="+document.getElementById('rupiah'+kode).value+" subtotal rp = "+document.getElementById('sub_total'+kode).value);
+}
+	
+	function addItem(coa_inv,id_brg,nama_brg,dd,mm,yyyy,pesan,sudah_terima,terima,satuan,beli,beli_curr,dasar,harga_curr,persen,rupiah,disc_curr,no_batch,sub_total,sub_total_curr)
+	{
+		var currentTime = new Date()
+		rowCount++; 
+		var tbl = document.getElementById("list_barang");
+		var lastRow = tbl.rows.length;
+		var row = tbl.insertRow(lastRow);				
+		var strRoom = "satuan[" + rowCount + "][0]";				
+				
+		row.setAttribute("id", "item" + rowCount);
+		row.setAttribute("class", "odd");
+		if ((rowCount % 2) == 1) {
+			var idx = "td_white";
+		} else {
+			var idx = "";
+		} 
+		del="<a href=\"#bottom\"><img src=\"images/mark1.gif\" {DISABLE} onclick=\"removeItem(" + rowCount + ")\" border=\"0\" alt=\"Remove this item\" /></a>";		
+					
+		var newCell = row.insertCell(0);
+		newCell.innerHTML = "<input type='hidden' name='coa_inv"+rowCount+"' id='coa_inv"+rowCount+"' value='"+coa_inv+"'><input type='hidden' name='id_brg["+rowCount+"]' id='id_brg"+rowCount+"' value='"+id_brg+"' ><input readonly type='text' name='nama_brg"+rowCount+"' id='nama_brg"+rowCount+"' value='"+nama_brg+"' > <input type='button' name='btn_up"+rowCount+"' {DISABLE} onclick=\"PopupCariItem('"+rowCount+"');\" id='btn_up"+rowCount+"' value='.....' >";
+		newCell.setAttribute("id", idx);
+
+		if(dd=="") dd=currentTime.getDate();
+		if(mm=="") mm=(currentTime.getMonth() + 1);		
+		
+		if(mm<10) mm="0"+ mm;
+		
+		if(yyyy=="") yyyy=(currentTime.getFullYear()+3);
+		var newCell = row.insertCell(1);
+		newCell.innerHTML = "<input type='text' size='8' maxlength='10' name='date"+rowCount+"' id='date"+rowCount+"' {READ_ONLY} value='"+yyyy+"-"+mm+"-"+dd+"' >";
+		newCell.setAttribute("id", idx);
+				
+		var newCell = row.insertCell(2);
+		newCell.innerHTML = "<input type='text' readonly size='5' name='pesan"+rowCount+"' id='pesan"+rowCount+"' value='"+pesan+"' >";
+		newCell.setAttribute("id", idx);
+		
+		var newCell = row.insertCell(3);
+		newCell.innerHTML = "<input type='text' readonly size='5' name='sudah_terima"+rowCount+"' id='sudah_terima"+rowCount+"' value='"+sudah_terima+"' >";
+		newCell.setAttribute("id", idx);
+		
+		var newCell = row.insertCell(4);
+		newCell.innerHTML = "<input type='text' onkeypress=\"return cek_angka(event);\" onkeyup=\"changeNilaiDiscount('"+rowCount+"','')\"  size='5'name='terima"+rowCount+"' {READ_ONLY} id='terima"+rowCount+"' value='"+terima+"' >";
+		newCell.setAttribute("id", idx);
+		
+		var newCell = row.insertCell(5);
+		newCell.innerHTML = "<input type='text' readonly='readonly' size='5' name='satuan"+rowCount+"' id='satuan"+rowCount+"' value='"+satuan+"' >";
+		newCell.setAttribute("id", idx);
+		/*
+        var newCell = row.insertCell(7);
+		newCell.innerHTML = "<input type='text' size='5' onkeypress=\"return cek_angka(event);\" onkeyup=\"changeNilaiDiscount('"+rowCount+"','f')\" name='beli"+rowCount+"' {READ_ONLY} id='beli"+rowCount+"' value='"+beli+"' />";
+		newCell.setAttribute("id", idx);
+        */
+		var newCell = row.insertCell(6);
+		newCell.innerHTML = "<input type='hidden' size='5' name='beli"+rowCount+"' {READ_ONLY} id='beli"+rowCount+"' value='"+beli+"' /><input type='text' size='5' onkeypress=\"return cek_angka(event);\" onkeyup=\"changeNilaiDiscount('"+rowCount+"','f')\" name='beli_curr"+rowCount+"' {READ_ONLY} id='beli_curr"+rowCount+"' value='"+beli_curr+"' />";
+		newCell.setAttribute("id", idx);
+		/*
+        var newCell = row.insertCell(8);
+		newCell.innerHTML = "<input type='text' readonly size='5' name='dasar"+rowCount+"' id='dasar"+rowCount+"'  value='"+dasar+"' >";
+		newCell.setAttribute("id", idx);
+        */
+		var newCell = row.insertCell(7);
+		newCell.innerHTML = "<input type='hidden' readonly='readonly' size='5' name='dasar"+rowCount+"' id='dasar"+rowCount+"'  value='"+dasar+"' /><input type='text' readonly size='5' name='harga_curr"+rowCount+"' id='harga_curr"+rowCount+"'  value='"+harga_curr+"' />";
+		newCell.setAttribute("id", idx);
+		/*
+        var newCell = row.insertCell(9);
+		newCell.innerHTML = "<input type='text' size='5' onkeyup=\"changeNilaiDiscount('"+rowCount+"','f')\" name='persen"+rowCount+"' {READ_ONLY} id='persen"+rowCount+"' value='"+persen+"' >";
+		newCell.setAttribute("id", idx);
+        */
+		var newCell = row.insertCell(8);
+		newCell.innerHTML = "<input type='hidden' size='5' name='persen"+rowCount+"' {READ_ONLY} id='persen"+rowCount+"' value='"+persen+"' /><input type='text' size='5' onkeyup=\"changeNilaiDiscount('"+rowCount+"','f')\" name='persen_curr"+rowCount+"' {READ_ONLY} id='persen_curr"+rowCount+"' value='"+persen+"' />";
+		newCell.setAttribute("id", idx);
+		/*
+        var newCell = row.insertCell(10);
+		newCell.innerHTML = "<input type='text' size='5' onkeyup=\"changeNilaiDiscount('"+rowCount+"','t')\"  name='rupiah"+rowCount+"' {READ_ONLY} id='rupiah"+rowCount+"' value='"+rupiah+"' >";
+		newCell.setAttribute("id", idx);
+        */
+		var newCell = row.insertCell(9);
+		newCell.innerHTML = "<input type='hidden' size='5' name='rupiah"+rowCount+"' {READ_ONLY} id='rupiah"+rowCount+"' value='"+rupiah+"' /><input type='text' size='5' onkeyup=\"changeNilaiDiscount('"+rowCount+"','t')\"  name='disc_curr"+rowCount+"' {READ_ONLY} id='disc_curr"+rowCount+"' value='"+disc_curr+"' />";
+		newCell.setAttribute("id", idx);
+		
+		var newCell = row.insertCell(10);
+		newCell.innerHTML = "<input type='text'  size='15' name='no_batch"+rowCount+"' id='no_batch"+rowCount+"' {READ_ONLY} value='"+no_batch+"' />";
+		newCell.setAttribute("id", idx);
+		/*
+        var newCell = row.insertCell(12);
+		newCell.innerHTML = "<input type='text' readonly size='8' class=\"required\" name='sub_total"+rowCount+"' id='sub_total"+rowCount+"' value='"+sub_total+"' >";
+		newCell.setAttribute("id", idx);        
+        */
+		var newCell = row.insertCell(11);
+		newCell.innerHTML = "<input type='hidden' readonly='readonly' size='8' class=\"required\" name='sub_total"+rowCount+"' id='sub_total"+rowCount+"' value='"+sub_total+"' /><input type='text' readonly='readonly' size='8' class=\"required\" name='sub_total_curr"+rowCount+"' id='sub_total_curr"+rowCount+"' value='"+sub_total_curr+"' />";
+		newCell.setAttribute("id", idx);
+																																																																																											
+		var newCell = row.insertCell(12);
+		newCell.innerHTML = del;
+		newCell.setAttribute("id", idx);
+	}
+	function removeItem(id) {
+		var tbl = document.getElementById("list_barang");
+		if (tbl.rows.length > 1) {
+			var row = document.getElementById('item'+id);
+			var par = row.parentNode;
+			par.removeChild(row);
+            rowCount--;
+		}
+	}
+    
+    function clearList() {
+		var jumList = rowCount;
+        for(i=1;i<=jumList;i++)
+		{		
+			removeItem(i);
+		}
+        document.getElementById('nama_supplier').value='';
+	}
+    
+	function changeAsalBayar() {
+	   
+		var asal_bayar = document.getElementById("asal_bayar").value;
+        var act        = document.getElementById('act').value;
+        
+		if((asal_bayar == '1') && (act!='2')) {
+			document.getElementById("btn_po").style.display="";
+			document.getElementById("btn_sup").style.display="none";
+		} 
+        else if((asal_bayar == '2') && (act!='2')) {
+			document.getElementById("btn_po").style.display="none";
+			document.getElementById("btn_sup").style.display="";
+			document.getElementById("no_po").value="";
+		}
+        
+        var curr      = '{VCURR}';
+        var curr_fmt  = '{VCURR_FMT}';
+        var curr_rate = '{VCURR_RATE}';
+        /*
+        if(curr=='') || (curr=='1') {
+            document.getElementById('gcid').value='1';
+            document.getElementById('curr').value='Rp';
+            document.getElementById('curr_rate').value='1';
+        }
+        else {
+            document.getElementById('gcid').value=curr;
+            document.getElementById('curr').value="("+curr_fmt+")";
+            document.getElementById('curr_rate').value=curr_rate;
+        }
+        */
+        
+        for(i=1;i<=5;i++) {
+            document.getElementById('currTitle'+i).innerHTML="("+curr_fmt+")";
+        }
+	}
+
+// Original JavaScript code by Chirp Internet: www.chirp.com.au // Please acknowledge use of this code by including this header.
+function checkArray(form, arrayName) 
+{ 
+	var retval = new Array(); 
+	for(var i=0; i < form.elements.length; i++) 
+	{ 
+		var el = form.elements[i]; 
+		if(el.type == "checkbox" && el.name == arrayName && el.checked) 
+		{ 
+			retval.push(el.value); 
+		} 
+	} 
+	return retval; 
+} 
+
+function cek_angka(e){
+    var ank=e.charCode? e.charCode : e.keyCode;
+    
+    if ((ank!=8) && (ank!=46) && (!(ank>=37)||!(ank<=40))){        
+        if (ank<48||ank>57){ 
+            return false;
+        }
+    }
+}
+
+function check_input(form)
+{
+
+	var i = 1;
+	var terima = 0;
+	var pesan = 0;
+	var kode = 0;
+	var arr = new Array();	
+    var beda = false;
+    var total = 0;
+    var maxTotal = {VMAX_TOTAL};
+
+  if (!confirm('Save ?'))
+  {
+    return false;
+  }
+	
+	if(checkBlank(document.getElementById('no_faktur'))==false)	
+		return false;		
+		
+	for(i=1;i<=rowCount;i++)
+	{
+		var id_brg = $('#id_brg'+i).val();
+		var beli = $('#beli'+i).val();
+        
+		if((document.getElementById('terima'+i).value=='0') || (document.getElementById('terima'+i).value=='')){
+			document.getElementById('terima'+i).style.backgroundColor = "wheat";
+			alert('Jumlah Item yang diterima belum terisi');
+			document.getElementById('terima'+i).focus();
+			return false;
+		}
+        
+        if (document.getElementById('dd'+i).value=='') {
+            document.getElementById('dd'+i).style.backgroundColor = "wheat";
+			alert('Tanggal Expire belum terisi');
+			document.getElementById('dd'+i).focus();
+            return false;
+        }
+        
+        if (document.getElementById('mm'+i).value=='') {
+            document.getElementById('mm'+i).style.backgroundColor = "wheat";
+			alert('Bulan Expire belum terisi');
+			document.getElementById('mm'+i).focus();
+            return false;
+        }
+        
+        if (document.getElementById('yyyy'+i).value=='') {
+            document.getElementById('yyyy'+i).style.backgroundColor = "wheat";
+			alert('Tahun Expire belum terisi');
+			document.getElementById('yyyy'+i).focus();
+            return false;
+        }
+        
+        if((document.getElementById('beli'+i).value=='0') || (document.getElementById('beli'+i).value=='')){
+			document.getElementById('beli'+i).style.backgroundColor = "wheat";
+			alert('Harga beli belum terisi !');
+			document.getElementById('beli'+i).focus();
+			return false;
+		}
+		
+		arr[$('#id_brg'+i).val()] = $('#beli'+i).val();
+        
+        if(!beda)
+        for(j=i+1;j<=rowCount;j++) {
+            if((document.getElementById('id_brg'+i).value==document.getElementById('id_brg'+j).value) && (document.getElementById('beli'+j).value!=document.getElementById('beli'+i).value)) {// bila barang yang sama harga beli tidak boleh beda
+    			 beda = true;
+    			 break;					
+    		}
+        }
+        
+        total = total + (document.getElementById('beli'+i).value * document.getElementById('terima'+i).value);
+	}
+	if(beda){
+	    document.getElementById('beli'+j).style.backgroundColor = "wheat";
+        alert('Harga tidak boleh beda dalam barang yang sama');
+        return false;
+	}   
+    
+    if((total>maxTotal) && (document.getElementById('asal_bayar').value=='2')) {
+        alert('Maksimal total pembelian tanpa PO tidak boleh lebih dari : Rp.'+maxTotal.formatMoney(2, ',', '.'));
+        return false;
+    }
+    
+	var j =1;
+	jQuery('.beli').each(function(key,value){
+		j++;
+	});
+
+	var suggest = 0;
+
+	if(rowCount < 1) {
+		alert('Tidak ada barang yang dipilih !');
+		return false;
+	}	
+		
+    if ((!checkBlank(document.getElementById('kode_penerimaan'))) || (!checkBlank(document.getElementById('no_faktur'))) || (!checkBlank(document.getElementById('ket'))))
+    {
+        return false;
+    }
+	if((document.getElementById('no_po').value=='')&&(document.getElementById('asal_bayar').value=='1')) {
+		document.getElementById('no_po').style.backgroundColor = "wheat";
+		alert('Please fill with data first');
+		document.getElementById('no_po').focus();
+		return false;
+	} 
+	if((document.getElementById('coid').value=='') && (document.getElementById('asal_bayar').value!='1')){
+		document.getElementById('nama_supplier').style.backgroundColor = "wheat";
+		alert('Please fill with data first');
+		document.getElementById('nama_supplier').focus();
+		return false;
+	} 
+	/*
+	if(document.getElementById('ppn_persen').value>0 && document.getElementById('ppn_rp').value>0){
+		document.getElementById('ppn_persen').style.backgroundColor = "wheat";	
+		document.getElementById('ppn_rp').style.backgroundColor = "wheat";
+		alert('Data PPn belum diisi');
+		document.getElementById('ppn_persen').focus();
+		return false;
+	}
+    	
+	if(document.getElementById('ppn_persen').value==0 && document.getElementById('ppn_rp').value==0){
+		document.getElementById('ppn_persen').style.backgroundColor = "wheat";	
+		document.getElementById('ppn_rp').style.backgroundColor = "wheat";
+		alert('Tolong Masukan salah satu PPN dalam Persen atau PPN dalam Rupiah');
+		document.getElementById('ppn_persen').focus();
+		return false;
+	}
+    */
+    if(confirm('Pastikan data inputan telah diisi dengan benar. Lakukan proses penyimpanan ?'))
+	    return true;
+    else
+        return false;
+    //document.getElementById('myForm').event.preventDefault();
+}
+</script>
+
+<h1>{Data Penerimaan}</h1>
+<form method="post" id="myForm" action="" onsubmit="return check_input();">
+<input type="hidden" name="id" value="{ID}" />
+<input type="hidden" name="act" id="act" value="{ACT}" />
+<table width="100%"  align="center">  
+  <tr>    
+    <td class="label">{Nomor Faktur}/{Surat Jalan}</td>
+    <td><input type="text"  size="35" id="no_faktur"  name="no_faktur" {READ_ONLY} value="{NO_FAKTUR}" /></td>
+    <td class="label">{Asal Barang}</td>
+    <td><select id="asal_bayar" name="asal_bayar" {OFF} onchange="changeAsalBayar(); clearList();">
+    	<option value="1" {ASAL_PO}>PO</option>
+    	<option value="2" {ASAL_TANPA_PO}>Tanpa PO</option>
+    	<option value="3" {ASAL_KONSINYASI}>Konsinyasi</option>
+    	</select>
+    </td>
+    <!--
+    <td style="display:none" class="label">{Cara Bayar}</td>
+    <td style="display:none"><select name="cara_bayar"><option value="Cash">Cash</option><option value="Kredit">Kredit</option></select></td>
+    -->
+  </tr>
+  <tr>
+    <td class="label">{Tanggal Penerimaan}</td>
+    <td><input type="text" name="tgl_terima" {READ_ONLY} id="tgl_terima" size="20" maxlength="10" value="{VTGL_TERIMA}" /> 
+         <img src="images/date_picker.gif" width="16" {DISABLE} align="top" onclick="return showCalendar('tgl_terima', 'dd-mm-y')" />
+    </td>
+    <td class="label">{Nomor PO}</td>
+    <td><input type="text"  id="no_po" name="no_po" readonly="readonly" size="35" value="{NO_PO}" />
+        <input type="button" name="btn_po" {DISABLE} onclick="PopUp_PO_SUPPLIER('po');" id="btn_po" value="....." />
+    </td>
+  </tr>
+  <tr> 
+    <td class="label">{Tanggal Faktur}</td>
+    <td>
+        <input type="text" name="tgl_faktur" {READ_ONLY} id="tgl_faktur" size="20" maxlength="10" value="{VTGL_FAKTUR}" /> 
+        <img src="images/date_picker.gif" width="16" {DISABLE} align="top" onclick="return showCalendar('tgl_faktur', 'dd-mm-y')" />
+    </td>
+    <td class="label">{Nama Supplier}</td>
+    <td><input type="hidden" size="35"  name="coid" id="coid" value="{COID}" />
+        <input type="hidden" name="kode_supp" id="kode_supp" />
+        <input type="text" readonly="readonly" size="35"  id="nama_supplier" name="nama_supplier" value="{NAMA_SUPPLIER}" />
+        <input type="button" name="btn_sup" {DISABLE} onclick="PopUp_PO_SUPPLIER('supplier');" id='btn_sup' value='.....' />
+    </td>
+  </tr> 
+  <tr> 
+    <td class="label">{Tgl Jatuh Tempo}</td>
+    <td>
+        <input type="text" name="tgl_jatuh_tempo" {READ_ONLY} id="tgl_jatuh_tempo" size="20" maxlength="10" value="{VTGL_JATUH_TEMPO}" /> 
+        <img src="images/date_picker.gif" width="16" {DISABLE} align="top" onclick="return showCalendar('tgl_jatuh_tempo', 'dd-mm-y')" />
+    </td>
+    <td class="label">{Petugas Penerima}</td>
+    <td><input type="text"  name="petugas" readonly="readonly" size="35" value="{VPETUGAS}" /></td>
+  </tr> 
+  <tr> 
+    <td class="label">{Keterangan}</td>
+    <td colspan="3"><input type="text" size="160" id="ket" name="ket" {READ_ONLY} value="{KET}" /></td>
+  </tr>
+</table>
+    <div class="listing">
+    <input  type="button" name="btn_add_barang" {DISABLE} value="{Tambah Barang}" onclick="javascript:PopupCariItem('');"/>
+<table width="100%"  align="center" id="list_barang">
+	<tr>
+		<th rowspan="2" style="vertical-align:middle">{Nama Barang}</th>
+		<th rowspan="2" style="vertical-align:middle">{Exp Date}<br />
+		  YYYY-MM-DD</th>
+		<th colspan="3" style="vertical-align:middle">{Jumlah}</th>
+		<th rowspan="2" style="vertical-align:middle">{Satuan}</th>
+		<th colspan="2" style="vertical-align:middle">{@ Harga}</th>
+		<th colspan="2" style="vertical-align:middle">{Discount}</th>
+		<th rowspan="2" style="vertical-align:middle">{No Batch}</th>
+		<th style="vertical-align:middle">{Total Aft. Discount}</th>
+		<th rowspan="2" style="vertical-align:middle">{Del}</th>
+	</tr>
+	<tr>
+		<th style="vertical-align:middle">{Pesan}</th>
+		<th style="vertical-align:middle">{Sudah_Terima}</th>
+		<th style="vertical-align:middle">{Terima}</th>
+		<th style="vertical-align:middle">{Beli} <span id="currTitle1">{CURR}</span></th>
+		<th style="vertical-align:middle">{Dasar} <span id="currTitle2">{CURR}</span></th>
+		<th style="vertical-align:middle">(%)</th>
+		<th style="vertical-align:middle"><span id="currTitle3">{CURR}</span></th>
+		<th style="vertical-align:middle">{Sub Total} <span id="currTitle4">{CURR}</span></th>
+	</tr>
+</table>
+</div>
+<table width="100%" align="center">
+	<tr>
+		<td class="label">Materai</td>
+		<td><input type="text" id="materai" name="materai" size="25" value='{MATERAI}' onkeypress="return cek_angka(event);" {READ_ONLY} /></td>
+		<td class="label">PPN (%)</td>
+		<td><input type="text" name="ppn_persen" id="ppn_persen" onkeypress="return cek_angka(event);" size="5" value='{PPN_PERSEN}' {READ_ONLY} onfocus="remName(this);" onblur="chkName(this);" onkeyup="document.getElementById('ppn_curr').value=0;document.getElementById('ppn_rp').value=0;" /></td>
+		<td class="label">PPN <span id="currTitle5">{CURR}</span></td>
+		<td>
+             <input type="text" name="ppn_curr" id="ppn_curr" onkeypress="return cek_angka(event);" size="25" value='{PPN_RP}' {READ_ONLY} onfocus="remName(this);" onblur="chkName(this);" onkeyup="konvert_ppn_rp();document.getElementById('ppn_persen').value=0; " />
+             <input type="hidden" name="ppn_rp" id="ppn_rp" size="25" value='{PPN_RP}' />
+        </td>
+        <td class="label">Currency</td>
+        <td><input type="text" name="curr" id="curr" size="10" value="{VCURR_FMT}" readonly="readonly" />
+            <input type="hidden" name="gcid" id="gcid" value="{VCURR}" />
+        </td>
+		<td class="label">Currency rate</td>
+		<td><input type="text" name="curr_rate" size="12" id="curr_rate" value="{VCURR_RATE}" readonly="readonly" /></td>
+	</tr>
+</table>
+<div {SHOWBTN_SAVE}>
+    <input type="submit" value="{SIMPAN}" name="btn_submit" {DISABLE} />
+    <input type="button" value="{BATAL}" name="btn_back" onclick="window.location.replace('?mod=farmasi_list_penerimaan_obat_alkes');" />
+</div>
+<div {SHOWBTN_PRINT}>
+    <input type="button" value="{PRINT_PENERIMAAN}" name="btn_print" onclick="popFullScreen('print.php?mod=print_penerimaan','print_penerimaan', 900, 800,'yes');" />
+    <input type="button" value="{CANCEL_PENERIMAAN}" name="btn_cancel" onclick="if(confirm('Data penerimaan akan dihapus ?'))window.location.replace('?mod=delete_penerimaan&gltid={ID}');" />
+</div>
+</form>
+<script>
+function remName(a){
+	if(a.value==0)
+	{
+		a.value='';
+	}else if(a.value==''){
+		a.value=0;
+	}else{
+		a.value=a.value;		
+	}
+ 
+}
+ 
+function chkName(a)
+{
+	if(a.value==''){
+		a.value=0;
+	}else{
+		a.value=a.value;
+	}       
+}
+
+function konvert_ppn_rp() {
+    
+    document.getElementById('ppn_rp').value = parseFloat(document.getElementById('ppn_curr').value) * parseFloat(document.getElementById('curr_rate').value);
+}
+
+<!-- BEGIN DYNAMIC BLOCK: row -->
+//addItem('{coa_inv}','{id_brg}','{nama_brg}','{dd}','{mm}','{yyyy}','{pesan}','{terima}','{satuan}','{beli}','{dasar}','{persen}','{rupiah}','{no_batch}','{sub_total}');
+addItem('{coa_inv}','{id_brg}','{nama_brg}','{dd}','{mm}','{yyyy}','{pesan}','{sudah_terima}','{terima}','{satuan}','{beli}','{beli_curr}','{dasar}','{harga_curr}','{persen}','{rupiah}','{diskon_curr}','{no_batch}','{sub_total}','{sub_total_curr}');
+changeNilaiDiscount(rowCount,'t');
+<!-- END DYNAMIC BLOCK: row -->
+changeAsalBayar();
+
+</script>
+</div>
+<!-- end farmasi_add_penerimaan_obat_alkes.html -->

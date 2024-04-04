@@ -1,0 +1,439 @@
+<!-- registration_detail.html -->
+<!-- [TID: 57596] Japar: Baru -->
+<style type="text/css">
+	.smart-form footer .btn {
+		width: 24% !important;
+		float: left !important;
+	}
+	.rm-buttons button {
+		text-align: center;
+		padding: 0px !important;
+	}
+</style>
+<!-- [TID: 57596] Japar: Baru -->
+<div class="row padding-10">
+
+	<!-- Sections Start -->
+	<section id="widget-grid">
+	
+		<!-- Left Block --->
+		<div class="col-xs-12 col-md-2">
+			
+			{NAV}
+
+		</div>
+		
+		<!-- Right Block --->
+		<div class="col-xs-12 col-md-10 no-padding">
+			
+			<article class="col-lg-12 col-xs-12 col-sm-12">
+
+				{PROFILE_HEADER}
+			
+			</article>
+
+			<article class="col-lg-8 col-xs-12 col-sm-12">
+
+				<!-- Widget ID (each widget will need unique ID)-->
+				<div class="jarviswidget clear" id="wid-id-0"
+					data-widget-colorbutton="false"
+					data-widget-deletebutton="false"
+					data-widget-fullscreenbutton="false"
+					data-widget-editbutton="false"
+					data-widget-togglebutton="true"
+					>
+
+					<header>
+
+						<span class="widget-icon"> <i class="fa fa-user"></i> </span>
+						<h2>{{Info Registrasi}}</h2>
+		
+					</header>
+
+					<!-- widget div-->
+					<div style="overflow: hidden;">
+
+						<!-- widget content -->
+						<div class="widget-body no-padding">
+						
+							<form action="" class="smart-form">
+								
+								<fieldset class="margin-10">
+
+									<div class="row font-xs">
+										<section class="col col-4">
+											<label class="font-xs text-muted">{{Tanggal Pulang}}</label>
+											<label class="label" id="discharge_date"><i class="fa fa-edit" title="{{Edit Tgl. Pulang}}"></i><i class="text-danger">N/A</i></label>
+										</section>
+										<section class="col col-5">
+											<label class="font-xs text-muted">{{Poliklinik / Unit Layanan / Kelas / Ruang}}</label>
+											<label class="label" id="ruang"><i class="text-danger">N/A</i></label>
+										</section>
+										<section class="col col-3">
+											<label class="font-xs text-muted">{{Kelas Yang Diminta}}</label>
+											<label class="label" id="reqclass"><i class="fa fa-edit pointer" title="{{Edit Pasien Titipan}}" id='edit_reqclass'></i><i class="text-danger" id="detail_reqclass">N/A</i></label>
+										</section>
+									</div>
+
+									<div class="row font-xs">
+										<section class="col col-4">
+											<label class="font-xs text-muted">{{Dokter Pemeriksa}}</label>
+											<label class="label"><i class="fa fa-edit pointer" title="{{Edit Dokter}}" id="edit_dpjp"></i><i class="text-danger" id="docname">N/A</i></label>
+											<template id="dpjp_id">ID DPJP</template>
+										</section>
+										<section class="col col-4">
+											<label class="font-xs text-muted">{{Ubah Ibu Bayi}}</label>
+											<label class="label" id="mom_child"><i class="fa fa-edit pointer" title="{{Ubah Ibu Bayi}}" id='edit_mom_child'></i><font color="#256597">Ubah Ibu Bayi</font><i class="text-danger" id='detail_mom_child'>N/A</i></label>
+										</section>
+										<section class="col col-4">
+											<label class="font-xs text-muted">{{ICD}}</label>
+											<label class="label" id="icd"><i class="text-danger">N/A</i></label>
+										</section>
+									</div>
+
+									<div class="row font-xs">
+										<section class="col col-3">
+											<label class="font-xs text-muted">{{Perusahaan/Asuransi}}</label>
+											<label class="label" id="ifirm_name"><i class="fa fa-edit" title="{{Edit Penjamin}}"></i><i class="text-danger">N/A</i></label>
+										</section>
+										<section class="col col-3">
+											<label class="font-xs text-muted">{{Perusahaan}}</label>
+											<label class="label" id="ifirm_member"><i class="text-danger">N/A</i></label>
+										</section>
+										<section class="col col-3">
+											<label class="font-xs text-muted">{{File MOU}}</label>
+											<label class="label pointer" id="file_mou"><i class="text-danger">N/A</i></label>
+										</section>
+										<section class="col col-3">
+											<label class="font-xs text-muted">{{Nomor Kartu}}</label>
+											<label class="label" id="nopeg"><i class="text-danger">N/A</i></label>
+										</section>
+									</div>
+
+									<div class="row font-xs">
+										<section class="col col-3">
+											<label class="font-xs text-muted">{{Nama Pegawai}}</label>
+											<label class="label" id="nama_pegawai"><i class="text-danger">N/A</i></label>
+										</section>
+										<section class="col col-3">
+											<label class="font-xs text-muted">{{Departemen}}</label>
+											<label class="label" id="bagian"><i class="text-danger">N/A</i></label>
+										</section>
+										<section class="col col-3">
+											<label class="font-xs text-muted">{{Divisi}}</label>
+											<label class="label" id="subgroup"><i class="text-danger">N/A</i></label>
+										</section>												
+										<section class="col col-3">
+											<label class="font-xs text-muted">{{Hubungan}}</label>
+											<label class="label" id="hub_pegawai"><i class="text-danger">N/A</i></label>
+										</section>
+									</div>
+
+									<div class="row font-xs">
+                    <section class="col col-3">
+                      <label class="font-xs text-muted">{{Perusahaan/Asuransi Tambahan}}</label>
+                      <label class="label" id="ifirm_tambahan"><i class="text-danger">N/A</i></label>
+                    </section>
+										<section class="col col-3">
+											<label class="font-xs text-muted">{{Dirujuk Oleh}}</label>
+											<label class="label" id="dirujuk"><i class="fa fa-edit pointer" title="{{Edit Perujuk}}" id='edit_perujuk'></i><i class="text-danger" id='detail_rujuk'>N/A</i></label>
+										</section>																							
+										<section class="col col-3">
+											<label class="font-xs text-muted">{{Diagnosa Awal}}</label>
+											<label class="label" id="diag"><i class="fa fa-edit" title="{{Edit Diagnosa Awal}}"></i><i class="text-danger">N/A</i></label>
+										</section>
+										<section class="col col-3">
+											<label class="font-xs text-muted">{{Registrasi Oleh}}</label>
+											<label class="label" id="usercreate"><i class="text-danger">N/A</i></label>
+										</section>
+									</div>
+                                    
+									<div class="row font-xs">
+										<section class="col col-3">
+											<label class="font-xs text-muted">{{Promo}}</label>
+											<label class="label" id="plname">N/A</label>
+										</section>	
+										<section class="col col-3">
+											<label class="font-xs text-muted">{{Voucher/Card}}</label>
+											<label class="label" id="pmcode">N/A</label>
+										</section>	
+										<section class="col col-3" {hiddenranap}>
+											<label class="font-xs text-muted">{{Prosedur Masuk RS}}</label>
+											<label class="label" id="prosedur_masuk">N/A</label>
+										</section>	
+										<section class="col col-3" {hiddenranap}>
+											<label class="font-xs text-muted">{{Rujukan Dari Registrasi}}</label>
+											<label class="label" id="prosedur_reg">N/A</label>
+										</section>	
+									</div>
+
+								</fieldset>										
+
+								<footer>									<!-- [TID: 57596] Japar: Baru -->
+									<table width="100%">
+										<tr>
+											<td>
+												<label style="color: #000000;font-weight: bold;font-size: 0.89em!important;">Fungsi</label>
+												<hr>
+												<button type="button" class="btn btn-default font-xs" id="edit_penjamin">EDIT PENJAMIN</button>
+												<button type="button" class="btn btn-default font-xs" id="edit_prioritas">EDIT PRIORITAS</button>
+												<button type="button" class="btn btn-default font-xs" id="btnpaket">PAKET</button>
+                  			<button type="button" class="btn btn-default font-xs" id="btnpromo">DISKON & PROMO</button>
+												<button type="button" class="btn btn-default font-xs" id="penjamin_tambahan">PENJAMIN TAMBAHAN</button>
+												<button type="button" class="btn btn-default font-xs" id="editharian_reqclass" {hiddenranap}>EDIT HARIAN KELAS TITIPAN</button>
+												{button_edit_otc}
+											</td>
+										</tr>
+										<tr>
+											<td>
+												<br>
+												<label style="color: #000000;font-weight: bold;font-size: 0.89em!important;">Pendaftaran</label>
+												<hr>
+												<button id="catatan_penting" class="btn btn-default font-xs" type="button" data-toggle="modal" data-target="#catatanPenting">CATATAN PENTING</button>
+												<button type="button" class="btn btn-default font-xs" id="antrian">PRINT ANTRIAN</button>
+												<button type="button" class="btn btn-default font-xs" id="cetak_tracer">KIRIM TRACER RM</button>
+												<button id="form_masuk_keluar" class="btn btn-default font-xs" type="button">FORM MASUK KELUAR</button>
+                  			<button type="button" class="btn btn-default font-xs" id="form_selisih_biaya">FORM SELISIH BIAYA</button>
+												<button type="button" class="btn btn-default font-xs" id="formulir_jaminan">FORM JAMINAN</button>
+												<button type="button" class="btn btn-default font-xs" id="slip_dokter">SLIP DOKTER</button>
+											</td>
+										</tr>
+										<tr>
+											<td class="rm-buttons">
+												<br>
+												<label style="color: #000000;font-weight: bold;font-size: 0.89em!important;">Rekam Medis</label>
+												<hr>
+												<!-- <button type="button" class="btn btn-default font-xs" id="newPatientLabel">LABEL RM TIPE 1</button> -->
+												<!-- <button type="button" class="btn btn-default font-xs" id="label_rm">LABEL RM TIPE 2</button> -->
+												<button type="button" class="btn btn-default font-xs" id="label_rm_pdf">LABEL STIKER</button>
+												<button type="button" class="btn btn-default font-xs" id="label_rm_pdf_2">LABEL STIKER BARCODE</button>
+												<button type="button" class="btn btn-default font-xs" id="label_tracer">LABEL TRACER</button>
+												<button type="button" class="btn btn-default font-xs" id="kartu_pasien">KARTU PASIEN</button>
+												<button type="button" class="btn btn-default font-xs" id="cover_rm">COVER RM</button>
+												<!-- <button type="button" class="btn btn-default font-xs" id="label_gelang">LABEL GELANG DEWASA</button> -->
+												<!-- <button type="button" class="btn btn-default font-xs" id="label_gelang_bayi">LABEL GELANG BAYI</button> -->
+												<button type="button" class="btn btn-default font-xs" id="label_gelang_new">LABEL GELANG</button>
+												<button type="button" class="btn btn-default font-xs" id="label_gelang_dua">LABEL GELANG IGD</button>
+												{button_cover_mcu}
+											</td>
+										</tr>
+										<tr>
+											<td>
+												<br>
+												<label style="color: #000000;font-weight: bold;font-size: 0.89em!important;">BPJS</label>
+												<hr>
+												<button type="button" class="btn btn-default font-xs" id="cetak_sep">SEP BPJS</button>
+												<button type="button" class="btn btn-default font-xs" id="verifikasi_bpjs">DOKUMEN BPJS</button>
+											</td>
+										</tr>
+									</table>
+									<!-- [TID: 57596] -->
+								</footer>
+
+							</form>
+
+						</div>
+						<!-- end widget content -->
+
+					</div>
+					<!-- end widget div -->
+
+				</div>
+				<!-- end widget -->
+
+			</article>
+			
+			<div class="col-lg-4 col-xs-12 col-sm-12">
+
+				<article>
+
+					<!-- Widget ID (each widget will need unique ID)-->
+					<div class="jarviswidget clear" id="wid-id-2"
+						data-widget-colorbutton="false"
+						data-widget-deletebutton="false"
+						data-widget-fullscreenbutton="false"
+						data-widget-editbutton="false"
+						data-widget-togglebutton="true"
+					>
+						
+						<header>
+							<span class="widget-icon"> <i class="fa fa-edit"></i> </span>
+							<h2>{{Data Perawatan}}</h2>
+						</header>
+
+						<!-- widget div-->
+						<div>
+
+							<!-- widget edit box -->
+							<div class="jarviswidget-editbox">
+								<!-- This area used as dropdown edit box -->
+
+							</div>
+							<!-- end widget edit box -->
+
+							<!-- widget content -->
+							<div class="widget-body no-padding">
+
+								<ul class="data-list font-xs" id="care_data">
+									
+								</ul>
+
+							</div>
+
+						</div>
+
+					</div>
+
+				</article>
+
+
+				<article>
+
+					<!-- Widget ID (each widget will need unique ID)-->
+					<div class="jarviswidget clear" id="wid-id-2"
+						data-widget-colorbutton="false"
+						data-widget-deletebutton="false"
+						data-widget-fullscreenbutton="false"
+						data-widget-editbutton="false"
+						data-widget-togglebutton="true"
+					>
+						
+						<header>
+							<span class="widget-icon"> <i class="fa fa-edit"></i> </span>
+							<h2 class="c_select_service">{{Pilih Layanan}}</h2>
+						</header>
+
+						<!-- widget div-->
+						<div>
+
+							<!-- widget content -->
+							<div class="widget-body no-padding">
+
+								<ul class="data-list font-xs" id="select_service">
+									
+								</ul>
+
+							</div>
+
+						</div>
+
+					</div>
+
+				</article>
+
+			</div>
+
+		</div>
+	
+	</section>
+
+</div>
+
+<div class="row">
+
+	<section>
+	
+		<div class="col-sm-12" style="margin: 10px 0;">
+
+			<div class="col-xs-12 col-sm-2 no-padding">
+
+				<div class="side-nav no-padding">
+
+					
+
+				</div>
+
+			</div>
+			
+			<div class="col-xs-12 col-sm-10 no-padding">
+
+				
+
+				<div class="row">
+					
+
+					
+				</div>
+
+			</div>
+
+		</div>
+
+	</section>		
+
+</div>
+
+<div class="modal fade" id="myModal" tabindex="-1" role="dialog" aria-labelledby="myModal" aria-hidden="true">
+	<div class="modal-dialog">
+		<div class="modal-content">
+			<div class="modal-body"></div>
+		</div>
+	</div>
+</div>
+
+<!-- start hendri 13-05-2018 -->
+<div class="modal fade" id="catatanPenting" tabindex="-1" role="dialog" aria-labelledby="catatanPentingLabel" aria-hidden="true">
+	<div class="modal-dialog" role="document">
+		<div class="modal-content">
+			<div class="modal-header">
+				<h5 class="modal-title pull-left" id="catatanPentingLabel">Isi Catatan Penting Pasien</h5>
+				<button type="button" class="close pull-right" data-dismiss="modal" aria-label="Close">
+					<span aria-hidden="true">&times;</span>
+				</button>
+			</div>
+			<div class="modal-body">
+				<form id="frmCatatanPenting">
+					<input type="hidden" name="pid" id="pid">
+					<div class="form-group">
+						<label for="catatanIsi">Catatan Penting</label>
+						<textarea name="vip_position" class="form-control" id="vip_position" rows="3" style="white-space:pre;"></textarea>
+					</div>
+				</form>
+			</div>
+			<div class="modal-footer">
+				<button type="button" class="btn btn-danger" data-dismiss="modal">Batal</button>
+				<button type="button" class="btn btn-default" onclick="RegistrationDetail.saveCatatan();">Simpan Data</button>
+			</div>
+		</div>
+	</div>
+</div>
+
+<div class="modal fade" id="confirm" tabindex="-1" role="dialog" aria-labelledby="confirmLabel" aria-hidden="true">
+	<div class="modal-dialog" role="document">
+		<div class="modal-content">
+			<div class="modal-header">
+				<h5 class="modal-title pull-left" id="confirmLabel">Konfirmasi Ubah Data</h5>
+				<button type="button" class="close pull-right" data-dismiss="modal" aria-label="Close">
+					<span aria-hidden="true">&times;</span>
+				</button>
+			</div>
+			<div class="modal-body">
+				<p>Yakin ingin merubah data ?</p>
+			</div>
+			<div class="modal-footer">
+				<button type="button" class="btn btn-danger" data-dismiss="modal">Tidak</button>
+				<button type="button" class="btn btn-default" onclick="RegistrationDetail.saveCatatan();">Ya</button>
+			</div>
+		</div>
+	</div>
+</div>
+
+<div class="modal fade" id="result" tabindex="-1" role="dialog" aria-labelledby="resultLabel" aria-hidden="true">
+	<div class="modal-dialog" role="document">
+		<div class="modal-content">
+			<div class="modal-header">
+				<h5 class="modal-title" id="resultLabel">Pesan</h5>
+			</div>
+			<div class="modal-body">
+				<p id="message_result"></p>
+			</div>
+			<div class="modal-footer">
+			</div>
+		</div>
+	</div>
+</div>
+<!-- end hendri 13-05-2018 -->
+
+<!-- LOAD JS FILE -->
+<script src="{RELPATH}/modules/patient/registration_detail/registration_detail.js?v={randomId}"></script>
+<!-- end row -->

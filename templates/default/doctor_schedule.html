@@ -1,0 +1,29 @@
+<!-- start doctor_schedule.html -->
+<form name="addform" method="GET" action="?">
+  <table width="100%"   bordercolor="#666666" >
+    <tr bgcolor="#ADC2B3"> 
+			<td colspan="2">&nbsp;</td>
+		</tr>
+		<tr > 
+			<td bgcolor="EAF6EC" width="100">{NAMA_DEPARTEMEN}</td>
+			<td width="150">
+				<select  name="did">
+						<!-- BEGIN DYNAMIC BLOCK: row -->
+						<option value="{VDEPT_ID}" {SEL} >{VNAMA_DEPT}</option>
+						<!-- END DYNAMIC BLOCK: row -->
+				</select>
+			</td>
+		</tr>
+		<input type="hidden" name="mod" value="{VMOD}">
+		<input type="hidden" name="numday" value="{NUMDAY}">
+		<input type="hidden" name="currYear" value="{YEAR}">
+		<input type="hidden" name="currMonth" value="{MONTH}">
+		<input type="hidden" name="currDay" value="{DAY}">
+		<td bgcolor="EAF6EC" width="100">&nbsp;</td>
+		<td bgcolor="EAF6EC">
+		 <input type="submit" name="Submit"  value="{SUBMIT}"></td>
+		 </form>
+    </tr>
+</table>
+
+<!-- end doctor_schedule.html-->

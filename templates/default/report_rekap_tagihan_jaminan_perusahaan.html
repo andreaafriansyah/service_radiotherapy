@@ -1,0 +1,217 @@
+<!-- start report_rekap_tagihan_jaminan_perusahaan.html -->
+<script language="JavaScript">
+function printPage() 
+{ 	
+	document.getElementById('divButtons').style.display='none'; 
+	window.print();
+	document.getElementById('divButtons').style.display='';
+	return false;
+} 
+
+function actPrint(f)
+{
+	document.getElementById('print').value = 'yes';
+	//f.submit();
+    printPage() ;
+}
+</script>
+<script type="text/javascript">
+$(function(){
+        // Check the initial Poistion of the Sticky Header
+        var stickyHeaderTop = $('.print_function').offset().top;
+
+        $(window).scroll(function(){
+                if( $(window).scrollTop() > stickyHeaderTop ) {
+                        $('.print_function').css({position: 'fixed', top: '1px', width: '100%'});
+                } else {
+                        $('.print_function').css({position: 'static', top: '1px', width: '100%'});
+                }
+        });
+  });
+  </script>
+<style>
+	.print table th {
+		border: 1px solid #000; 
+		vertical-align: middle;
+		text-transform: uppercase;
+		background: #d9d9d9 none repeat scroll 0 0;
+		color:#000;
+		padding : 5px 8px !important;
+	}
+	
+	#headnya { 
+		background:#fff;
+		border : none;
+	}
+		
+	.print .lhtemporal {padding:5px 0;border: none!important; float:left; width:40%; text-align:left; font-size:1.05em;text-transform:none;font-weight:normal;}
+	.print .lhtemporal span.haddr {font-size: 0.9em;}
+	.print .mtemporal {float:left; padding-top:10px; height:20; width:40%; display:table-cell; text-align:center; font-size:1.5em;font-family: "Times New Roman", Times, serif; font-weight:normal;}
+	.print .rtemporal { border: none!important; padding: 10px; float:right;}
+	.print { margin-top: 0.5cm; }
+	.print td { line-height:  1.1em; font-family: Calibri; font-size: 1.2em; }
+	.print td td { font-size: 1em; }
+	.print input[type="text"], .print textarea { font-family: Calibri!important; font-size: 1em; line-height: 1em; padding: 0; margin: 2px 0; border: none; font-weight:bold; }
+	.print input[type="text"].temp { font:1.13em Calibri!important; line-height: 1em; padding:  0; margin: 0; color: #333; font-weight:normal;}
+	.print table.bordered td {padding: 3px 8px; border: 1px solid #000;}
+</style>
+<style media="print">
+  .print input[type="text"], .print textarea { border: none; font-weight:bold; }
+  
+  .print table tbody tr:nth-child(25n+25) {
+		page-break-after:always;
+	}
+</style> 
+<!-- BEGIN DYNAMIC BLOCK: print_area -->
+<div class="print_function" id="divButtons" style="margin: 0;">   
+<form name="frm" id="frm" action="?mod=report_company_bill_popup&cmd=report_rekap_tagihan_jaminan&asuransi={ASURANSI}&regpid={vregpid}&d_s={d_s}&m_s={m_s}&y_s={y_s}&d_e={d_e}&m_e={m_e}&y_e={y_e}&is_paid=false&ifirm_id={vifirm_id}&inv_num={VINV}&gaaid={vgaaid}&bill={AMOUNT}&patient={NP}&staff={VFINANCE}&jab={JABFIN}&{sid}" method="post">     
+    <input type="button" value="Print" onclick="document.getElementById('xls').value='';actPrint(this.form);" />
+    <input type="hidden" name="xls" id="xls" value="" />
+    <input type="button" value="XLS" onclick="document.getElementById('xls').value='yes';document.getElementById('frm').submit();" />
+    <input type="button" value="Close" onclick="JavaScript:window.close();" /> 
+    <input type="hidden" name="print" id="print" value="" />
+    <select name="show_diskon" onchange="document.getElementById('xls').value='';frm.submit();">
+        <option value="1" {SEL1}>Sembunyikan Diskon</option>
+        <option value="2" {SEL2}>Tampilkan Diskon</option>
+    </select> &nbsp;&nbsp;
+	Tipe Pasien :&nbsp;
+	<select name="tipe_reg" onchange="document.getElementById('xls').value='';frm.submit();">
+        <option value="all" {SEL_TIPE1}>Semua</option>
+        <option value="in" {SEL_TIPE2}>Rawat Inap</option>
+        <option value="out" {SEL_TIPE3}>Rawat Jalan</option>
+    </select>
+</form>
+</div>
+<!-- END DYNAMIC BLOCK: print_area -->
+<div class="print">
+    <table width="100%" class="bordered">
+    <thead>
+      <tr>
+		<th colspan="{vjumkol2}" style="" id="headnya">			
+			<div  style="height:90px;">
+				<div class="lhtemporal">
+					<span style="font-size:1.4em; text-transform:uppercase;"><b>{RS_NAME_PT} ( {RS NAME} ) {RS_PENYELENGGARA}</b></span>
+					<span class="haddr">{RS ADDRESS}</span>
+					<span class="haddr">Telp: {RS PHONE}&nbsp;&nbsp;&nbsp; Fax: {RS_COMPANY_FAX} </span>
+					<span class="haddr">email: {RS_EMAIL}&nbsp;&nbsp;&nbsp; website: {RS_WEBSITE}</span>           
+					<span class="haddr"></span>           
+				</div>
+				<div class="mtemporal">
+					<b><u>{REKAPITULASI TAGIHAN JAMINAN}</u></b><br />
+					<!-- <span>{VTGL}</span>-->{VINV}<br />
+					<span style="font-size:.9em;">{VPENJAMIN}</span>
+				</div>
+				<div class="rtemporal">
+					<img src="images/logo_print2.png" height="55px" width="120px">
+				</div>
+			</div>
+		</th>
+      </tr>
+      <tr>
+        <th valign="middle" width="1%" rowspan="2">NO</th>
+        <th width="5%" rowspan="2">{Tanggal}</th>
+        <th width="17%" rowspan="2">{NAMA PASIEN}</th>
+        <th width="5%" rowspan="2" nowrap="nowrap">Nama Pegawai</th>
+        <!-- <th width="7%">{UMUR}</th>-->
+        <th width="5%" rowspan="2" nowrap="nowrap">{NIK}</th>
+        <!--<th width="17%">{NAMA KARYAWAN}</th>-->
+        <th width="5%" rowspan="2">{NO. BILL}</th>
+        <th width="18%" rowspan="2">DOKTER *</th>
+        <th rowspan="2">No.Surat<br /> Jaminan</th>
+        <th colspan="8">Biaya</th>
+        <th rowspan="2">Jumlah Tagihan</th>
+        <th rowspan="2" style="display: {show2};" >DISKON</th>
+        <th rowspan="2">Sisa Tagihan</th>
+      </tr>
+      <tr style="vertical-align:bottom">
+        <th>{ADMIN RJ/UGD}</th>
+        <th>{KARTU}</th>
+        <th nowrap="nowrap">{OBAT DAN ALKES}</th>
+        <th>{LAB/RAD/FIS}</th>
+        <th>ALAT KHUSUS</th>
+        <th>OPERASI</th>
+        <th>{KONSULTASI / TINDAKAN}</th>
+        <th>{LAINNYA}</th>
+      </tr>
+    </thead>
+    <tbody>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr>
+        <td>{vno}</td>
+        <td nowrap="nowrap">{vtgl}</td>
+        <td>{vpasien}</td>
+        <td nowrap="nowrap">{vkaryawan}</td>
+        <!--<td>{vumur}</td>-->
+        <td nowrap="nowrap">{vnik}</td>
+        <!--<td>{vkaryawan}</td>-->
+        <td>{vnobill}</td>
+        <td>{VDOKTER}</td>
+        <td>{vnosurat}</td>
+        <td style="text-align:right;">{vadmin}</td>
+        <td style="text-align:right;">{vkartu}</td>
+        <td style="text-align:right;">{vobat}</td>
+        <td style="text-align:right;">{vpenunjang}</td>
+        <td style="text-align:right;">{valatkhusus}</td>
+        <td style="text-align:right;">{voperasi}</td>
+        <td style="text-align:right;">{vtindakan}</td>
+        <td style="text-align:right;">{vlain}</td>
+        <td style="text-align:right;">{vntotal}</td>
+        <td style="text-align:right; display: {show2};" >{vdiskon}</td>
+        <td style="text-align:right;">{vtagihan}</td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+    </tbody>
+    <tr>
+		<td colspan="8" align="right"><b>Sub Jumlah </b> &nbsp;&nbsp;&nbsp;</td>
+		<td style="text-align:right;">{vtot_admin}</td>
+        <td style="text-align:right;">{vtot_kartu}</td>
+        <td style="text-align:right;">{vtot_obat}</td>
+        <td style="text-align:right;">{vtot_penunjang}</td>
+        <td style="text-align:right;">{vtot_alatkhusus}</td>
+        <td style="text-align:right;">{vtot_operasi}</td>
+        <td style="text-align:right;">{vtot_tindakan}</td>
+        <td style="text-align:right;">{vtot_lain}</td>
+        <td style="text-align:right;">{vtot_ntotal}</td>
+        <td style="text-align:right; display: {show2};" >{vtot_diskon}</td>
+        <td style="text-align:right;">{vtot_tagihan}</td>
+	</tr>
+    <tr>    	
+   	  <td colspan="{vjumkol}" style="text-align:right;padding-right:10px;"><b>{Sub Total}</b></td>
+    	<td style="text-align:right;"><strong>{VSUBTOTAL}</strong></td>
+    </tr>
+    <!--<tr>    	
+   	  <td colspan="{vjumkol}" style="text-align:right;padding-right:10px;"><b>{Pembulatan}</b></td>
+    	<td style="text-align:right;"><input style="text-align:right; width: 100%;" type="text" name="pembulatan" id="pembulatan" value="{VSUBTOTAL}" onkeyup="document.getElementById('total').value = this.value;" /></td>
+    </tr>-->
+    <tr style="display:none;">    	
+   	  <td colspan="{vjumkol}" style="text-align:right;padding-right:10px;"><b>{Total Tagihan}</b></td>
+    	<td style="text-align:right;"><input style="text-align:right; width: 100%;" readonly="readonly" type="text" name="total" id="total" value="{VSUBTOTAL}" /></td>
+    </tr>    
+    </table>
+    <div style="float:left; margin-top:10px;font-size:10pt">
+   <span style="font-size:8pt"> Ket. (*)</span>
+    
+    <table>
+    
+      <!-- BEGIN DYNAMIC BLOCK: rowbawah -->
+      <tr style="padding:0px;">
+      {VDOKOD}
+      </tr>
+    <!-- END DYNAMIC BLOCK: rowbawah -->
+    </table>
+  </div>
+    <div style="font-family: Arial; white-space: nowrap!important; margin-top: 10px;font-size: .75em;margin: 10px; padding:10; ">
+<div style="text-align:center; float:right;">
+			<span style="white-space: nowrap!important;">{RS CITY}, {VNOW}</span>
+			<span style="display: block; height: 45px;"></span>
+			<span style="white-space: nowrap!important;display: block;border-bottom:1px solid #000;">
+				<input type="text" name="staff" id="staff" style="text-align:center;" value="{VFINANCE}" size="20px" class="temp"/>
+			</span>
+			<span style="white-space: nowrap!important;">
+				<input type="text" name="jab" id="jab" style="text-align:center;" value="{JABFIN}" size="20px" class="temp"/>
+			</span>
+	  </div>
+  </div>
+</div>
+ 
+<!-- end report_rekap_tagihan_jaminan_perusahaan.html -->

@@ -1,0 +1,74 @@
+<!-- BEGIN: main -->
+<!-- start accrep_cash_flow -->
+<div align="center">
+	<h3>Cash Flow<br>
+	{VCOMPANY}</h3>
+    
+{APERIODE} {VPERIOD}<br>&nbsp;<br>
+{PRINTED_DATE}
+
+</div>
+<table cellspacing="0"  width="100%" >
+  <tr > 
+    <td> 
+	  <table cellspacing="0"  width="100%" >
+        <tr align="center" bgcolor="#C0C0C0"> 
+          <td  width="5" class="bgborder">No.</td>
+          <td class="bgborder1">Description</td>
+					<td class="bgborder">Amount</td>
+			<td class="bgborder2">Result</td>
+		</tr>
+        <tr > 
+					<td align="right" class="bgborder"><b>A</b></td>
+					<td class="bgborder1"><b>OPERATIONAL ACTIVITY</b></td>
+          <td class="bgborder">&nbsp;</td>
+					<td align="right" class="bgborder2">&nbsp;</td>
+        </tr>
+        <!-- BEGIN: row -->
+        <tr > 
+          <td align="right" class="bgborder">{VNO}</td>
+          <td class="bgborder1">{VCOA}</td>
+          <td class="bgborder" align="right" >{VDESC}</td>
+          <td align="right" class="bgborder2">{SBLN}</td>
+        </tr>
+        <!-- END: row -->
+        <tr align="center" bgcolor="#C0C0C0"> 
+					<td  width="5" class="bgborder">&nbsp;</td>
+					<td class="bgborder1">Cash & Bank Amount</td>
+					<td class="bgborder" align="right" >{TOT}</td>
+					<td class="bgborder2">Total {VTHN}</td>
+		</tr>
+        <tr > 
+          <td colspan="4" align="right" class="bgborder1">&nbsp;</td>
+        </tr>
+      </table></td>
+	  <td width="15">&nbsp;</td>
+  </tr>
+</table>
+<br>
+<table cellspacing="0"  width="100%" >
+  <tr > 
+    <td> 
+	  <table cellspacing="0"  width="100%" >
+        <tr align="center" bgcolor="#C0C0C0"> 
+					<td colspan="3"  class="bgborder">Cash Flow Calculation</td>
+					<td class="bgborder2" >Notes</td>
+		</tr>
+
+				<!-- BEGIN: rew -->
+        <tr > 
+					<td  width="5" align="right" class="bgborder">{VNO}</td>
+					<td class="bgborder2">{VCOA}</td>
+					<td class="bgborder2" align="right" >{VDESC}</td>
+					<td class="bgborder2">{SBLN}</td>
+				</tr>
+				<!-- END: rew -->
+
+        <tr > 
+          <td colspan="4" align="right" class="bgborder1">&nbsp;</td>
+        </tr>
+</table>
+<br>			
+<div align=right><i>{GENERAETED_DATE}</i></div>			
+<!-- end accrep_cash_flow -->
+<!-- END: main -->

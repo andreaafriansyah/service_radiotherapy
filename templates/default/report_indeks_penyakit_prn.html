@@ -1,0 +1,75 @@
+<!-- B:report_tindakan_pasien_prn.html -->
+<style type="text/css">
+  table.bdr1.pad th {border:1px solid #000 !important; padding:4px;}
+  table.bdr1.pad td {border:1px solid #000 !important; padding:3px;}
+</style>
+
+<script type="text/javascript">
+  function do_preview() {
+    var url = 'mod='+frm_srch.mod.value+'&cmd='+frm_srch.cmd.value+'&is_print=t';
+    url += "&tgl1="+frm_srch.tgl1.value;
+    url += "&tgl2="+frm_srch.tgl2.value;
+    url += "&did="+frm_srch.did.value;
+    url += "&norm="+frm_srch.norm.value;
+    url += "&tdkname="+frm_srch.tdkname.value;
+    url += "&noreg="+frm_srch.noreg.value;
+    url += "&jenis="+frm_srch.jenis.value;
+    url += "&nama_pasien="+frm_srch.nama_pasien.value;
+    url += "&statusbill="+frm_srch.statusbill.value;
+    url += "&place="+frm_srch.place.value;
+    url += "&hcid="+frm_srch.hcid.value;
+    url += "&bphid="+frm_srch.bphid.value;
+
+    popFullScreen2('printnew.php?'+url+'&{SID}');
+  }
+</script>
+
+<!-- BEGIN DYNAMIC BLOCK: print -->
+<div id="functions">
+  <ul>
+    <li><a href="#" onClick="window.print();" >Print</a></li>
+    <li><a href="#" onClick="window.location.replace('print_no_style.php?{URL_XLS}');" >Export to Excel</a></li>
+    <li><a href="#" onClick="window.close();" >Close</a></li>
+  </ul>
+</div>
+<!-- END DYNAMIC BLOCK: print -->
+
+<div id="previews">
+  <H2>{TITLE}</H2>
+  <table class="bdr1 pad" width="100%" border="1">
+    <thead>
+      <tr>
+        <th width="1%">No</th>
+        <th >No Registrasi</th>
+        <th >No RM</th>
+        <th >Nama Pasien</th>
+        <th >JK</th>
+        <th >Usia</th>
+        <th >Alamat</th>
+        <th >Poli</th>
+        <th >Nama Dokter</th>
+        <th >Diagnosa Utama</th>
+        <th >Diagnosa Tambahan</th>
+        <!--th width="100">Status Bill</th-->
+      </tr>
+    </thead>
+    <tbody>
+      <!-- BEGIN DYNAMIC BLOCK: row -->
+      <tr>
+        <td>{NO}</td>
+        <td>{VNOREG}</td>
+        <td>{VNORM}</td>
+        <td>{VNAMA_PASIEN}</td>
+        <td>{VJK}</td>
+        <td>{VUSIA}</td>
+        <td>{VALAMAT}</td>
+        <td>{VPOLI}</td>
+        <td>{VDOKTER}</td>
+        <td>{VDIAG_UTAMA}</td>
+        <td>{VDIAG_TAMBAHAN}</td>
+        <!--td align="center">{VSTATUS}</td-->
+      </tr>
+      <!-- END DYNAMIC BLOCK: row -->
+    </tbody>
+  </table>
+</div>

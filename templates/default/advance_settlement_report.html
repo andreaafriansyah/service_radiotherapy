@@ -1,0 +1,89 @@
+<!-- START: advance_settlement_report.html -->
+
+<script type="text/javascript">
+	function just_reload ()
+	{
+		frm.action = frm.action + '&reload=t';
+		frm.submit();
+	}
+</script>
+<div class="general-container">
+<form name="frm" id="frm" method="POST" action="?mod=advanced&cmd=advance_report" class="forms">
+	<header>
+		<div class="search-toggle"></div>
+
+		{{Aging Settlement Report}}
+		<!-- <span>Periode: {sdate} s/d {edate}</span> -->
+		<span>Periode s/d : {edate}</span>
+	</header>
+
+	<div class="form-bg padding-10">
+        <fieldset class="thd">
+            <div>
+                <label class="float-fix">{{Periode}}</label>
+                <input class="float" style="width: 32%; text-align: center;" type="hidden" name="sdate" id="sdate" value="{sdate}" readonly="" />
+                <!-- <span class="float append fas fa-calendar-alt" onclick="return showCalendar('sdate', 'dd-mm-y')" hidden></span> -->
+                <!-- <span class="float" style="margin: 0 5px;">S/D</span> -->
+                <input class="float" style="width: 32%; text-align: center;" type="text" name="edate" id="edate" value="{edate}" readonly="" />
+                <span class="float append fas fa-calendar-alt" onclick="return showCalendar('edate', 'dd-mm-y')"></span>
+            </div>
+        </fieldset>
+
+        <fieldset class="thd">
+            <div>
+                <label>{{Pengaju}}</label>
+                {pengaju}
+            </div>
+        </fieldset>
+
+        <fieldset class="thd">
+            <div>
+                <label>{{Tampilkan Hanya Outstanding}}</label>
+                <span><input type="checkbox" name='os' value='checked' {OS} /></span>
+            </div>
+        </fieldset>
+    </div>
+
+  	<footer>
+  		<input class="btn btn-primary" type="submit" name="submit" value="{{Cari}}" />
+	  	<input class="btn btn-default" type="button" name="xls" value="{{Simpan Ke Excel}}" 
+		onclick="window.location.href = 'print_no_style.php?mod=advanced_noheader&xls=t&submit=Submit&print_plain=y&cmd=advance_report&sdate='+frm.sdate.value+'&edate='+frm.edate.value+'&pengaju='+frm.pengaju.value+'&{SID}'" />
+  	</footer>
+</form>
+
+<table width="100%" class="typ1 strp">
+	<thead>
+		<tr>
+			<th width="4%">NO</th>
+			<th width="7%">{{TGL}}</th>
+			<th width="11%">{{Kode Pencairan}}</th>
+			<th width="22%">{{NAMA PENGAJU}}</th>
+			<th width="19%">{{KETERANGAN}}</th>
+			<th width="22%">{{JUMLAH UANG}}</th>
+			<th width="15%">{{SALDO}}</th>
+	 	</tr>
+ 	</thead>
+ 	<tbody>
+ 		<!-- BEGIN DYNAMIC BLOCK: row -->
+ 		<!-- BEGIN DYNAMIC BLOCK: row_d -->
+		<tr class="">
+			<td align="center">{no}</td>
+			<td align="center" nowrap>{mydate}</td>
+			<td align="center" nowrap="nowrap">{vkode}</td>
+			<td align="{align_pengaju}" nowrap="nowrap">{vpengaju}</td>
+			<td align="center" nowrap="nowrap">{ref_text}</td>
+			<td align="right" nowrap>{myamount}</td>
+			<td align="right" nowrap>{saldo}</td>
+	 	</tr>
+	 	<!-- END DYNAMIC BLOCK: row_d -->
+
+	 	<tr class="rowB">
+			<td align="right" colspan="5">Total {vpengaju}</td>
+			<td align="right" nowrap>{jml_myamount}</td>
+			<td align="right" nowrap>{jml_saldo}</td>
+		</tr>
+		<!-- END DYNAMIC BLOCK: row -->
+	</tbody>
+</table>
+</div>
+<!-- END: advance_settlement_report.html -->

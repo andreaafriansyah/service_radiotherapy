@@ -1,0 +1,42 @@
+<!-- start edituser.html -->
+<script language="JavaScript">
+function checkForm(frm){
+	if(frm.username.value == ""){
+		window.alert("You Must Fill The UserName Fields");
+		frm.username.focus();
+		return false;	
+	}
+	if(frm.is_admin.value == ""){
+		window.alert("You Must Choose The Authorization for this user");
+		frm.is_admin.focus();
+		return false;
+	}
+	
+	return true;
+}
+</script>
+<form name="form1" method="post" action="?mod=payroll_setupuser_popup&cmd=act_edituser&username={VUSERNAME}" onSubmit="return checkForm(this);">
+    <table width="100%">
+        <tr> 
+            <td colspan="2">Edit 
+                User Account</td>
+        </tr>
+        <tr> 
+            <td width="50%">User Name</td>
+            <td><input name="username" type="text" disabled="true" value="{VUSERNAME}"></td>
+        </tr>
+        <tr> 
+            <td>Admin</td>
+            <td><select name="is_admin">
+									{IS_ADMIN_MENUITEM}
+                </select></td>
+        </tr>
+        <tr> 
+            <td colspan="2"> 
+                    <input type="submit" name="Submit" value="OK">
+                    <input type="button" name="Submit2" value="Cancel" onClick="window.close()">
+                </td>
+        </tr>
+    </table>
+</form>
+<!-- end edituser.html -->

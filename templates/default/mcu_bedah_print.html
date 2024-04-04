@@ -1,0 +1,175 @@
+<!--start mcu_bedah_print.html-->
+
+<style type="text/css" media="print">
+  @page { margin: .5cm; margin-top: 3.5cm; padding: 0; }
+  body { margin: 0; padding: 0;  }
+  body #previews { margin: 0; padding: 0; }
+</style>
+
+<div id="functions">
+  <ul>
+    <li><a href="#" onclick="window.print();">Print</a></li>
+    <li><a href="#" onclick="window.close();">Close</a></li>
+  </ul>
+</div>
+
+<div id='previews'>
+<!-- <table width="660"  align="center"  cellspacing="0">
+  <tr>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+    <td align="right" valign="middle">No. RM : {VNOREKMED}</td>
+  </tr>
+  <tr> 
+    <td width="105" class="leftCorner"><img src="images/{IMG_BANNER}" width="105" height="79"></td>
+    <td width="21" >&nbsp;</td>
+    <td width="589" valign="middle" class="rightCorner2"><h2><span class="garis_bwh">Pemeriksaan 
+        Bedah</span><br>
+        <em><font color="#999999">Surgery Examination</font></em></h2></td>
+  </tr>
+  <tr> 
+    <td  >&nbsp;</td>
+    <td >&nbsp;</td>
+    <td >&nbsp;</td>
+  </tr>
+</table> -->
+<h2 class="bdr">
+          <span class="rgt"><span class="til">{{Nomor RM}}</span><span>{VNOREKMED}</span></span>
+          {{Pemeriksaan Bedah}}
+            <span>{{Surgery Examination}}</span>
+    </h2>
+<table width="100%" class='pad' >
+  <tr> 
+    <td colspan="3" class="border_1"><font size="2">I. Kepala &amp; leher 
+      </font></td>
+  </tr>
+  <tr> 
+    <td width="3%" class="border_1">&nbsp;</td>
+    <td>&#9632;
+      Kelenjar getah bening </td>
+    <td width="71%">: &nbsp;{VCOL[0]}</td>
+  </tr>
+  <tr> 
+    <td class="border_1">&nbsp;</td>
+    <td>&#9632;
+      Tumor </td>
+    <td>: &nbsp;{VCOL[1]}</td>
+  </tr>
+  <tr> 
+    <td class="border_1">&nbsp;</td>
+    <td>&#9632;
+      Deformitas otot </td>
+    <td>: &nbsp;{VCOL[2]}</td>
+  </tr>
+  <tr> 
+    <td class="border_1">&nbsp;</td>
+    <td>&#9632;
+      Struma </td>
+    <td>: &nbsp;{VCOL[3]}</td>
+  </tr>
+  <tr> 
+    <td colspan="3" class="border_1"> <font size="2">II. Thoraco Abdominal 
+      </font></td>
+  </tr>
+  <tr> 
+    <td class="border_1">&nbsp;</td>
+    <td>&#9632;
+      Pulmo </td>
+    <td>: &nbsp;&nbsp;{VCOL[4]}</td>
+  </tr>
+  <tr> 
+    <td class="border_1">&nbsp;</td>
+    <td>&#9632;
+      COR </td>
+    <td>: &nbsp;&nbsp;{VCOL[5]}</td>
+  </tr>
+  <tr> 
+    <td class="border_1">&nbsp;</td>
+    <td>&#9632;
+      Abdomen </td>
+    <td>&nbsp;</td>
+  </tr>
+  <tr> 
+    <td colspan="2" align="center" class="border_1">- Tumor</td>
+    <td>: &nbsp;{VCOL[6]}</td>
+  </tr>
+  <tr> 
+    <td colspan="2" align="center" class="border_1">- Hernia</td>
+    <td>: &nbsp;{VCOL[7]}</td>
+  </tr>
+  <tr> 
+    <td colspan="2" align="center" class="border_1">- Hepar </td>
+    <td>: &nbsp;{VCOL[8]}</td>
+  </tr>
+  <tr> 
+    <td colspan="2" align="center" class="border_1">- Lien</td>
+    <td>: &nbsp;{VCOL[9]}</td>
+  </tr>
+  <tr> 
+    <td colspan="2" align="center" class="border_1">- Ginjal </td>
+    <td>: &nbsp;{VCOL[10]}</td>
+  </tr>
+  <tr> 
+    <td colspan="3" class="border_1"><font size="2">III. Ano Genital </font></td>
+  </tr>
+  <tr> 
+    <td class="border_1">&nbsp;</td>
+    <td>&#9632;
+      Hemoroid </td>
+    <td>: &nbsp;{VCOL[11]}</td>
+  </tr>
+  <tr> 
+    <td class="border_1">&nbsp;</td>
+    <td>&#9632;
+      Para anal Fistulae </td>
+    <td>: &nbsp;{VCOL[12]}</td>
+  </tr>
+  <tr> 
+    <td class="border_1">&nbsp;</td>
+    <td>&#9632;
+      Pembesaran prostate </td>
+    <td>: &nbsp;{VCOL[13]}</td>
+  </tr>
+  <tr> 
+    <td class="border_1">&nbsp;</td>
+    <td>&#9632;
+      Tumor </td>
+    <td>: &nbsp;{VCOL[14]}</td>
+  </tr>
+  <tr> 
+    <td class="border_1">&nbsp;</td>
+    <td>&#9632;
+      Testis </td>
+    <td>: &nbsp;{VCOL[15]}</td>
+  </tr>
+  <tr> 
+    <td colspan="3" class="border_1"><font size="2">IV. Extremitas </font></td>
+  </tr>
+  <tr> 
+    <td class="border_1">&nbsp;</td>
+    <td>&#9632;
+      Varices tungkai </td>
+    <td>: &nbsp;{VCOL[16]}</td>
+  </tr>
+  <tr> 
+    <td class="leftCorner2">&nbsp;</td>
+    <td class="linebuttom">&#9632;
+      Callosum </td>
+    <td class="linebuttom">: &nbsp;{VCOL[17]}</td>
+  </tr>
+  <tr> 
+    <td colspan="3" class="border_1"><font size="2">Kesan</font> <em>/ 
+      Impression</em></td>
+  </tr>
+  <tr> 
+    <td class="border_1">&nbsp;</td>
+    <td colspan="2">{VCOL[18]}&nbsp;</td>
+  </tr>
+  <tr> 
+    <td class="leftCorner2">&nbsp;</td>
+    <td class="linebuttom">&nbsp;</td>
+    <td class="linebuttom">&nbsp;</td>
+  </tr>
+</table>
+</div>
+<!--end mcu_bedah_print.html-->

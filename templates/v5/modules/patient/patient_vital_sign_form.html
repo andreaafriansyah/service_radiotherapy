@@ -1,0 +1,945 @@
+<div class="smart-form">
+	<header class="form-header mp3">{{Isian Tanda - tanda Vital}}</header>
+	<div class="row padding-10" id="vital-signs-form">
+
+		<label class="table padding-10 col col-xs-12" style="width: 100%; overflow: scroll;">
+			<table class="table table-hover" id="tbl-vital">
+				<thead>
+					<tr>
+						<th nowrap="nowrap"> {{Tanda - tanda vital}} </th>
+						<th nowrap="nowrap"> {NOW} / {{Sekarang}} </th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr class="row-keluhan" style="{DISPKELUHANUTAMA}"> 
+						<td align="left">{{Keluhan Utama}}</td> 
+						<td align="left"> 
+							<label class="input"> 
+								<textarea name="keluhan_utama" id="keluhan_utama" class="input-sm no-border" style="width:100%" rows="5" ></textarea> 
+							</label>
+						</td>
+					</tr>
+					<tr class="row-weight">
+						<td align="left">{{Berat Badan}} (*Kg)</td>
+						<td align="left">
+							<label class="input">
+								<input type="text" id="weight" class="input-sm no-border" value="{weight}" />
+								<b class="tooltip tooltip-bottom-left"><i class="fa fa-warning txt-color-teal"></i> Satuan dalam Kg</b>
+							</label>
+						</td>
+					</tr>
+					<tr class="row-height">
+						<td align="left">{{Tinggi Badan}} (*Cm)</td>
+						<td align="left">
+							<label class="input">
+								<input type="text" id="height" class="input-sm no-border" value="{height}" />
+							</label>
+						</td>
+					</tr>
+					<tr class="row-bmi">
+						<td align="left">{{BMI}}
+							<i class="fa fa-info-circle" title="Otomatis dari isian Tinggi dan Berat Badan"></i>
+						</td>
+						<td align="left">
+							<label class="input">
+								<input type="text" id="bmi" class="input-sm no-border" readonly="readonly" style="background-color: #e9ecef;" />
+							</label>
+						</td>
+					</tr>
+					<tr class="row-bp">
+						<td align="left">{{Tekanan Darah Sistolik}} (*mmHg)</td>
+						<td align="left">
+							<label class="input">
+								<input type="text" id="bp" class="input-sm no-border" />
+							</label>
+						</td>
+					</tr>
+					<tr class="row-bp_diastolik">
+						<td align="left">{{Tekanan Darah Diastolik}} (*mmHg)</td>
+						<td align="left">
+							<label class="input">
+								<input type="text" id="bp_diastolik" class="input-sm no-border" />
+							</label>
+						</td>
+					</tr>
+					<!-- [TID: 57187] START -->
+					<tr class="row-map">
+						<td align="left">{{MAP}} (*mmHg)
+							<i class="fa fa-info-circle" title="Otomatis dari isian Tekanan Darah Systolic dan Tekanan Darah Diastolic"></i>
+						</td>
+						<td align="left">
+							<label class="input">
+								<input type="text" id="map" class="input-sm no-border" readonly="readonly" style="background-color: #e9ecef;" />
+							</label>
+						</td>
+					</tr>
+					<!-- [TID: 57187] END -->
+					<tr class="row-rr">
+						<td align="left">{{Frekuensi Nafas}} (*/menit)</td>
+						<td align="left">
+							<label class="input">
+								<input type="text" id="rr" class="input-sm no-border" />
+							</label>
+						</td>
+					</tr>
+					<tr class="row-pr">
+						<td align="left">{{Frekuensi nadi}} (*/menit)</td>
+						<td align="left">
+							<label class="input">
+								<input type="text" id="pr" class="input-sm no-border" />
+							</label>
+						</td>
+					</tr>
+					<tr class="row-temperature">
+						<!--<td align="left">{{Suhu}} (*'C)</td>-->
+						<td align="left">{{Suhu (*'C)}}
+							<i class="fa fa-info-circle" title="Pasien dengan umur kurang dari 10 tahun tidak wajib mengisi Tensi"></i>
+						</td>
+						<td align="left">
+							<label class="input">
+								<input type="text" id="temperature" class="input-sm no-border" />
+							</label>
+						</td>
+					</tr>
+					<!--
+					<tr class="row-t">
+						<td align="left">{{T}}</td>
+						<td align="left">
+							<label class="input">
+								<input type="text" id="t" class="input-sm no-border" />
+							</label>
+						</td>
+					</tr>
+					<tr class="row-t2">
+						<td align="left">{{T}}</td>
+						<td align="left">
+							<label class="input">
+								<input type="text" id="t2" class="input-sm no-border" />
+							</label>
+						</td>
+					</tr>
+					<tr class="row-v">
+						<td align="left">{{V}}</td>
+						<td align="left">
+							<label class="input">
+								<input type="text" id="v" class="input-sm no-border" />
+							</label>
+						</td>
+					</tr>
+					-->
+					<tr class="row-gcse">
+						<td align="left">{{E}}</td>
+						<td align="left">
+							<label class="input">
+								<input type="text" id="gcse" class="input-sm no-border" />
+							</label>
+						</td>
+					</tr>
+					<tr class="row-gcsm">
+						<td align="left">{{M}}</td>
+						<td align="left">
+							<label class="input">
+								<input type="text" id="gcsm" class="input-sm no-border" />
+							</label>
+						</td>
+					</tr>
+					<tr class="row-gcsv">
+						<td align="left">{{V}}</td>
+						<td align="left">
+							<label class="input">
+								<input type="text" id="gcsv" class="input-sm no-border" />
+							</label>
+						</td>
+					</tr>
+					<tr class="row-gcs">
+						<td align="left">{{GCS}}</td>
+						<td align="left">
+							<label class="input">
+								<input type="text" id="gcs" class="input-sm no-border" readonly="readonly" style="background-color: #e9ecef;" />
+							</label>
+						</td>
+					</tr>
+					<tr class="row-pain_level">
+						<td align="left">{{Skala Nyeri	}}</td>
+						<td align="left">
+							<label class="input">
+								<input type="text" id="pain_level" class="input-sm no-border" />
+							</label>
+						</td>
+					</tr>
+					<!-- TID 129025 -->
+					<tr class="row-spo2 more-ttv" data-field="spo2">
+						<td align="left" class="data-label">{{SPO2}}</td>
+						<td align="left">
+							<label class="input">
+								<input type="text" id="spo2" class="input-sm no-border" />
+							</label>
+						</td>
+					</tr>
+					<!-- TID 129025 -->
+					<!--
+					<tr class="row-vital_sign">
+						<td align="left">{{Vital Sign}}</td>
+						<td align="left">
+							<label class="input">
+								<input type="text" id="vital_sign" class="input-sm no-border" />
+							</label>
+						</td>
+					</tr>
+					-->
+				</tbody>
+			</table>
+		</label>
+
+	</div>
+
+	<footer>
+		<input type="hidden" id="soap_nurse" name="soap_nurse" value="{soap_nurse}">
+		<button class="btn btn-primary font-xs" id="inputTtv"> {{Save}} </button>
+		<button class="btn btn-default font-xs" id="cancelTtv"> {{Cancel}} </button>
+	</footer>
+</div>
+
+<script type="text/javascript">
+
+	/* weight & height change run fungsi_bmi */
+	fungsi_bmi();
+	$(document).off('change', '#weight, #height').on('change', '#weight, #height', function(){
+		fungsi_bmi();
+	});
+
+	/* [TID: 57187] JAPAR: UNTUK PEGHITUNGAN MAP (MEAN ARTERIAL PRESSURE) */
+	$(document).off('change keyup', '#bp, #bp_diastolik').on('change keyup', '#bp, #bp_diastolik', function(){
+		calculate_map();
+	});
+
+	/* weight & height change run fungsi_bmi */
+	$(document).off('change', '#gcse, #gcsm, #gcsv').on('change', '#gcse, #gcsm, #gcsv', function(){
+		fungsi_gcs();
+	});
+
+	$(document).off('click', '#cancelTtv').on('click', '#cancelTtv', function () {
+		if ('{from}' == 'ot_labor'){ closeModal('myModal2');}
+		else {
+			closeModal();
+			$('#myModal .modal-dialog').removeClass('modal-xl');
+		}
+
+	});
+
+	/* klik th / select tanda vital dari data terdahulu */
+	$(document).off('click','th[id=select-vital]').on('click','th[id=select-vital]', function(){
+		var id = $(this).attr('data-id');
+		var weight = $('td[data-id=weight_'+id+']').html().trim(),
+				height = $('td[data-id=height_'+id+']').html().trim(),
+				bmi = $('td[data-id=bmi_'+id+']').html().trim(),
+				bp = $('td[data-id=bp_'+id+']').html().trim(),
+				bp_diastolik = $('td[data-id=bp_diastolik_'+id+']').html().trim(),
+				map = $('td[data-id=map_'+id+']').html().trim(), //[TID: 57187]
+				rr = $('td[data-id=rr_'+id+']').html().trim(),
+				pr = $('td[data-id=pr_'+id+']').html().trim(),
+				temperature = $('td[data-id=temperature_'+id+']').html().trim();
+				if ('{gcs}' == 't') {
+					gcse = $('td[data-id=gcse_'+id+']').html().trim();
+					gcsm = $('td[data-id=gcsm_'+id+']').html().trim();
+					gcsv = $('td[data-id=gcsv_'+id+']').html().trim();
+					gcs = $('td[data-id=gcs_'+id+']').html().trim();
+					pain_level = $('td[data-id=pain_level_'+id+']').html().trim();
+
+					$('#gcse').val(gcse);
+					$('#gcsm').val(gcsm);
+					$('#gcsv').val(gcsv);
+					$('#gcs').val(gcs);
+					$('#pain_level').val(pain_level);
+
+					//B: TID 129025 biar dynamic tinggal nambah class more-ttv sama data-label, ripuh gaes atuh 1 1 mah
+					$('.more-ttv').each(function () {
+						let field = $(this).data('field');
+						let more = $(`td[data-id=${field}_${id}]`).html().trim();
+						$('#spo2').val(more);
+					});
+					//E: TID 129025
+				}
+
+		$('#weight').val(weight);
+		$('#height').val(height);
+		$('#bmi').val(bmi);
+		$('#bp').val(bp);
+		$('#bp_diastolik').val(bp_diastolik);
+		$('#rr').val(rr);
+		$('#pr').val(pr);
+		$('#temperature').val(temperature);
+		$('#map').val(map);
+
+		if ( '{from}' == 'soap' )
+		{
+			var weight 				= $('#weight').val(),
+				height 				= $('#height').val(),
+				bmi 				= $('#bmi').val(),
+				bp 					= $('#bp').val(),
+				bp_diastolik		= $('#bp_diastolik').val(),
+				rr 					= $('#rr').val(),
+				pr 					= $('#pr').val(),
+				temperature 		= $('#temperature').val();
+
+			var txt_data = '';
+			//txt_data += 'Weight = ' + (parseInt(weight) / 1000) + ', ';
+			txt_data += 'Weight = ' + parseInt(weight) + ', ';
+			txt_data += 'Height = ' + height + ', ';
+			txt_data += 'BMI = ' + bmi + ', ';
+			txt_data += 'BP Sistolik = ' + bp + ', ';
+			txt_data += 'BP Diastolik = ' + bp_diastolik + ', ';
+			txt_data += 'MAP = ' + map + ', ';
+			txt_data += 'RR = ' + rr + ', ';
+			txt_data += 'PR = ' + pr + ', ';
+
+			if ('{gcs}' == 't')
+			{
+				var gcse		= $('#gcse').val(),
+					gcsm		= $('#gcsm').val(),
+					gcsv		= $('#gcsv').val(),
+					gcs			= $('#gcs').val(),
+					pain_level 	= $('#pain_level').val();
+
+				txt_data += 'Temp = ' + temperature + ', ';
+				txt_data += 'E = ' + gcse + ', ';
+				txt_data += 'M = ' + gcsm + ', ';
+				txt_data += 'V = ' + gcsv + ', ';
+				txt_data += 'CGS = ' + gcs + ', ';
+				txt_data += 'Pain Level = ' + pain_level + ', ';
+
+				//B: TID 129025 biar dynamic tinggal nambah class more-ttv sama data-label, ripuh gaes atuh 1 1 mah
+				$('.more-ttv').each(function () {
+					let field = $(this).data('field');
+					let value = $(this).find('input#'+field).val();
+					txt_data += `${$(this).find('.data-label').html()} = ${value}, `;
+				});
+
+				txt_data = txt_data.trim().replace(/,$/, '') + ';';
+				//E: TID 129025
+			}
+			else
+				txt_data += 'Temp = ' + temperature + ';';
+
+			/* set value to el */
+     		  if ( '{soap_nurse}' == 'yes' ){
+						$('textarea[name=objective]').text(txt_data);
+						$('textarea[name=objective]').html(txt_data);
+			      $('textarea[name=objective]').val(txt_data)
+      		}else{
+						$('#VITAL').editable('setValue', txt_data);
+          	$('#VITAL').editable('hide');
+  					$('textarea[name=VITAL]').text(txt_data);
+      		}
+
+			closeModal();
+			$('#myModal .modal-dialog').removeAttr('style');
+			$('#myModal .modal-dialog').removeClass('modal-lg');
+			$('#myModal .modal-dialog').removeClass('modal-xl');
+			return false;
+		}
+		else if ( '{from}' == 'ot_labor' )
+		{
+			var weight			= $('#weight').val(),
+				bp 				= $('#bp').val(),
+				bp_diastolik	= $('#bp_diastolik').val();
+
+			bp = bp + ' / ' + bp_diastolik;
+
+			$('input[id=berat_badan]').val(weight);
+			$('input[id=tensi_suhu]').val(bp);
+
+			closeModal('myModal2');
+			return false;
+		}
+		else if ( '{from}' == 'dokumen' )
+		{
+			var bp				= $('#bp').val(),
+				bp_diastolik	= $('#bp_diastolik').val(),
+				rr				= $('#rr').val(),
+				temperature 	= $('#temperature').val();
+				pr				= $('#pr').val(),
+
+			bp = bp + ' / ' + bp_diastolik;
+
+			$('input[id=td]').val(bp);
+			$('input[id=nadi]').val(pr);
+			$('input[id=suhu]').val(temperature);
+			$('input[id=nafas]').val(rr);
+
+			closeModal();
+			return false;
+		}
+		else if ( '{from}' == 'new_dokumen' )
+		{
+			var weight 			= $('#weight').val(),
+				height 			= $('#height').val(),
+				bmi 			= $('#bmi').val(),
+				bp 				= $('#bp').val(),
+				bp_diastolik	= $('#bp_diastolik').val(),
+				rr 				= $('#rr').val(),
+				pr 				= $('#pr').val(),
+				temperature 	= $('#temperature').val();
+
+			bp = bp + ' / ' + bp_diastolik;
+
+			if ('{gcs}' == 't') {
+				var gcse = $('td[data-id=gcse_'+id+']').html().trim();
+					gcsm = $('td[data-id=gcsm_'+id+']').html().trim();
+					gcsv = $('td[data-id=gcsv_'+id+']').html().trim();
+					gcs = $('td[data-id=gcs_'+id+']').html().trim();
+					pain_level = $('td[data-id=pain_level_'+id+']').html().trim();
+
+				setTTV(bp, pr, rr, temperature, bmi, weight, height, gcse, gcsm, gcsv, gcs, pain_level);
+			}
+			else
+				setTTV(bp, pr, rr, temperature, bmi, weight, height);
+
+			closeModal();
+			return false;
+		}
+		else if ( '{from}' == 'new_dokumen2' )
+		{
+	        var weight 			= $('#weight').val(),
+				height 			= $('#height').val(),
+				bmi 			= $('#bmi').val(),
+				bp 				= $('#bp').val(),
+				bp_diastolik	= $('#bp_diastolik').val(),
+				rr 				= $('#rr').val(),
+				pr 				= $('#pr').val(),
+				temperature 	= $('#temperature').val();
+
+			bp = bp + ' / ' + bp_diastolik;
+
+			$('input[id=tekanan_darah2]').val(bp);
+	        $('input[id=nadi2]').val(pr);
+	        $('input[id=suhu2]').val(temperature);
+	        $('input[id=napas2]').val(rr);
+
+			closeModal();
+			return false;
+		}
+		else if ( '{from}' == 'dokumen_new' )
+		{
+			var weight 			= $('#weight').val(),
+				height 			= $('#height').val(),
+				bmi 			= $('#bmi').val(),
+				bp 				= $('#bp').val(),
+				bp_diastolik	= $('#bp_diastolik').val(),
+				rr 				= $('#rr').val(),
+				pr 				= $('#pr').val(),
+				temperature 	= $('#temperature').val();
+
+			bp = bp + ' / ' + bp_diastolik;
+
+			setTTV('{idx}', bp, pr, rr, temperature, bmi, weight, height);
+
+			closeModal();
+			return false;
+		}
+		else if ( '{from}' == 'new_dokumen_sistolik' )
+		{
+			var weight 			= $('#weight').val(),
+				height 			= $('#height').val(),
+				bmi 			= $('#bmi').val(),
+				bp 				= $('#bp').val(),
+				rr 				= $('#rr').val(),
+				pr 				= $('#pr').val(),
+				temperature 	= $('#temperature').val();
+
+			setTTV(bp, pr, rr, temperature, bmi, weight, height);
+
+			closeModal();
+			return false;
+		}
+		else if ( '{from}' == 'new_dokumen_sistolik_distolik' )
+		{
+			var weight 			= $('#weight').val(),
+				height 			= $('#height').val(),
+				bmi 			= $('#bmi').val(),
+				bp 				= $('#bp').val(),
+				bp_diastolik	= $('#bp_diastolik').val(),
+				rr 				= $('#rr').val(),
+				pr 				= $('#pr').val(),
+				temperature 	= $('#temperature').val();
+
+			setTTV(bp, bp_diastolik, pr, rr, temperature, bmi, weight, height);
+
+			closeModal();
+			return false;
+		}
+		else if ( '{from}' == 'new_dokumen_sistolik_distolik2' )
+		{
+			var weight 			= $('#weight').val(),
+				height 			= $('#height').val(),
+				bmi 			= $('#bmi').val(),
+				bp 				= $('#bp').val(),
+				bp_diastolik	= $('#bp_diastolik').val(),
+				rr 				= $('#rr').val(),
+				pr 				= $('#pr').val(),
+				temperature 	= $('#temperature').val();
+
+			setTTV('{idx}', bp, bp_diastolik, pr, rr, temperature, bmi, weight, height);
+
+			closeModal();
+			return false;
+		}
+	});
+
+	/* hover th header */
+	$(document).off('mouseenter','th[id=select-vital]').on({
+		mouseenter: function(){
+			$(this).addClass('text-primary');
+			var id = $(this).attr('data-id');
+			$('td[data-id=weight_'+id+']').addClass('text-primary');
+			$('td[data-id=height_'+id+']').addClass('text-primary');
+			$('td[data-id=bmi_'+id+']').addClass('text-primary');
+			$('td[data-id=bp_'+id+']').addClass('text-primary');
+			$('td[data-id=bp_diastolik_'+id+']').addClass('text-primary');
+			$('td[data-id=rr_'+id+']').addClass('text-primary');
+			$('td[data-id=pr_'+id+']').addClass('text-primary');
+			$('td[data-id=temperature_'+id+']').addClass('text-primary');
+			$('td[data-id=map_'+id+']').addClass('text-primary'); //[TID: 57187]
+
+			if ('{gcs}' == 't')
+			{
+				$('td[data-id=gcse_'+id+']').addClass('text-primary');
+				$('td[data-id=gcsm_'+id+']').addClass('text-primary');
+				$('td[data-id=gcsv_'+id+']').addClass('text-primary');
+				$('td[data-id=gcs_'+id+']').addClass('text-primary');
+				$('td[data-id=pain_level_'+id+']').addClass('text-primary');
+				$('td[data-id=spo2_'+id+']').addClass('text-primary'); // TID 129025
+			}
+		},
+		mouseleave: function(){
+			$(this).removeClass('text-primary');
+			var id = $(this).attr('data-id');
+			$('td[data-id=weight_'+id+']').removeClass('text-primary');
+			$('td[data-id=height_'+id+']').removeClass('text-primary');
+			$('td[data-id=bmi_'+id+']').removeClass('text-primary');
+			$('td[data-id=bp_'+id+']').removeClass('text-primary');
+			$('td[data-id=bp_diastolik_'+id+']').removeClass('text-primary');
+			$('td[data-id=rr_'+id+']').removeClass('text-primary');
+			$('td[data-id=pr_'+id+']').removeClass('text-primary');
+			$('td[data-id=temperature_'+id+']').removeClass('text-primary');
+
+			if ('{gcs}' == 't')
+			{
+				$('td[data-id=gcse_'+id+']').removeClass('text-primary');
+				$('td[data-id=gcsm_'+id+']').removeClass('text-primary');
+				$('td[data-id=gcsv_'+id+']').removeClass('text-primary');
+				$('td[data-id=gcs_'+id+']').removeClass('text-primary');
+				$('td[data-id=pain_level_'+id+']').removeClass('text-primary');
+				$('td[data-id=spo2_'+id+']').removeClass('text-primary'); // TID 129025
+			}
+		}
+	}, 'th[id=select-vital]');
+
+	function fungsi_bmi() {
+		A = $('#height').val();
+		B = $('#weight').val();
+
+		if( A != '' && B != '' ) {
+	    if( A == 0 && B == 0 ) {
+	      $('#bmi').val(0);
+	    } else {
+	      A = A / 100; /* dibuat ke m */
+	      //B = B / 1000; /* dibuat ke kg */
+	      
+	      C = B / ( A * A );
+
+	      /* fungsi ini untuk keterangan tubuh, tapi disin di komen dulu karena blm terpakai */
+	      /*if (C < 18) {
+	        $('#ket_tubuh').val('Kurus');
+	      } else if (C > 24) {
+	        $('#ket_tubuh').val('Gemuk');
+	      } else {
+	        $('#ket_tubuh').val('Normal');
+	      }*/
+
+	      $('#bmi').val(parseFloat(C).toFixed(2));
+	    }
+		} else {
+	    $('#bmi').val('');
+	  }
+	}
+
+	function fungsi_gcs() {
+		gcse = $('#gcse').val();
+		gcsm = $('#gcsm').val();
+		gcsv = $('#gcsv').val();
+
+		if( gcse != '' && gcsm != '' && gcsv != '' ) {
+			var gcs = parseFloat(gcse) + parseFloat(gcsm) + parseFloat(gcsv);
+			$('#gcs').val(gcs);	    
+		} else {
+	    $('#gcs').val('');
+	  }
+	}
+
+	function loadData ()
+	{
+		// hidden input gcs dan pain level
+		if( '{gcs}' != 't') {			
+			$('tr[class=row-gcse]').addClass('hidden');
+			$('tr[class=row-gcsm]').addClass('hidden');
+			$('tr[class=row-gcsv]').addClass('hidden');
+			$('tr[class=row-gcs]').addClass('hidden');
+			$('tr[class=row-pain_level]').addClass('hidden');
+
+			//B: TID 129025 biar dynamic tinggal nambah class more-ttv sama data-label, ripuh gaes atuh 1 1 mah
+			$('.more-ttv').each(function () {
+				let field = $(this).data('field');
+				$(`tr.row-${field}`).addClass('hidden');
+			});
+			//E: TID 129025
+		}
+
+		// untuk dari observasi cukup form input saja
+		if ( '{from}' == 'observation' )
+		{
+			return;
+		}
+		
+		/* load data 5 terakhir */
+		$.ajax({
+			url 		: '{RELPATH}/modules/patient/',
+			data 		: { cmd: 'getDataVitalSigns', pid: {PID}, regpid: {REGPID}, is_gabung: '{is_gabung}' },
+			dataType 	: 'JSON',
+			cache		: false,
+
+			success		: function(data)
+						{
+							if ( data.success )
+							{
+								var list = $('#tblRecentTtv tbody');
+								var rows = data.data;
+
+								$(list).html('');
+
+								var inc = 1;
+
+								$.each(rows, function (k, v)
+								{
+									//var weight = v.weight * 1000;
+									var weight = v.weight;
+
+									/*if ( inc == 1 ) {
+										$('#weight').val(weight);
+										$('#height').val(v.height);
+										$('#bmi').val(v.bmi);
+										$('#bp').val(v.bp);
+										$('#rr').val(v.rr);
+										$('#pr').val(v.pr);
+										$('#temperature').val(v.temperature);
+									}*/
+
+									/* tambah table header */
+									var _th = '<th nowrap="nowrap" class="pointer" id="select-vital" data-id='+v.id+'>'+v.tgl+'</th>';
+									$('#tbl-vital thead tr').append(_th);
+
+									/* tambah kolom data */
+									var _td_keluhan = '<td data-id="keluhan_'+v.id+'">'+v.keluhan_utama+'</td>', 
+											_td_weight = '<td data-id="weight_'+v.id+'">'+weight+'</td>',
+											_td_height = '<td data-id="height_'+v.id+'">'+v.height+'</td>',
+											_td_bmi = '<td data-id="bmi_'+v.id+'">'+v.bmi+'</td>',
+											_td_bp = '<td data-id="bp_'+v.id+'">'+v.bp+'</td>',
+											_td_bp_diastolik = '<td data-id="bp_diastolik_'+v.id+'">'+v.bp_diastolik+'</td>',
+											_td_map = '<td data-id="map_'+v.id+'">'+v.map+'</td>', //[TID: 57187]
+											_td_rr = '<td data-id="rr_'+v.id+'">'+v.rr+'</td>',
+											_td_pr = '<td data-id="pr_'+v.id+'">'+v.pr+'</td>',
+											_td_temperature = '<td data-id="temperature_'+v.id+'">'+v.temperature+'</td>';
+
+									$('tr.row-keluhan').append(_td_keluhan);
+									$('tr.row-weight').append(_td_weight);
+									$('tr.row-height').append(_td_height);
+									$('tr.row-bmi').append(_td_bmi);
+									$('tr.row-bp').append(_td_bp);
+									$('tr.row-bp_diastolik').append(_td_bp_diastolik);
+									$('tr.row-map').append(_td_map);//[TID: 57187]
+									$('tr.row-rr').append(_td_rr);
+									$('tr.row-pr').append(_td_pr);
+									$('tr.row-temperature').append(_td_temperature);
+
+									if ('{gcs}' == 't')
+									{
+										var _td_gcse = '<td data-id="gcse_'+v.id+'">'+v.gcse+'</td>',
+											_td_gcsm = '<td data-id="gcsm_'+v.id+'">'+v.gcsm+'</td>',
+											_td_gcsv = '<td data-id="gcsv_'+v.id+'">'+v.gcsv+'</td>',
+											_td_gcs = '<td data-id="gcs_'+v.id+'">'+v.gcs+'</td>',
+											_td_pain_level = '<td data-id="pain_level_'+v.id+'">'+v.pain_level+'</td>';
+
+										$('tr.row-gcse').append(_td_gcse);
+										$('tr.row-gcsm').append(_td_gcsm);
+										$('tr.row-gcsv').append(_td_gcsv);
+										$('tr.row-gcs').append(_td_gcs);
+										$('tr.row-pain_level').append(_td_pain_level);
+
+										//B: TID 129025 biar dynamic tinggal nambah class more-ttv sama data-label, ripuh gaes atuh 1 1 mah
+										$('.more-ttv').each(function () {
+											let field = $(this).data('field');
+											let _td_more = '<td data-id="spo2_'+v.id+'">'+v[field]+'</td>';
+											$(`tr.row-${field}`).append(_td_more);
+										});
+										//E: TID 129025
+									}
+
+									inc++;
+								});
+
+								/* s: set dynamic width th table */
+								var ths 	= $('#tbl-vital thead tr th').length;
+								var w_th 	= 100 / parseInt(ths);
+								$('#tbl-vital thead tr th').each(function(){ $(this).attr('width', w_th+'%') });
+								/* e: set dynamic width th table */
+							}
+						}
+		});
+	}
+
+	function insertToPatientVitalSigns(el, insert=false) {
+
+		if ( $(el).length == 0 && '{from}' != 'observation' ) {
+			alert('Element ' +el+ ' tidak ada, pastikan initialize element sudah benar');
+			return false;
+		}
+
+		/* pengecekan value kosong */
+		$('#sec-input .input-sm').each(function(){
+			if ( $(this).val().length == 0 ) {
+				$.bigBox({
+					title : "Data vital sign kosong",
+					content : "Data "+ $(this).attr('id') +" belum diisi",
+					color : "#E43C3A",
+					icon : "fa fa-warning shake animated"
+				});
+				return false;
+			}
+		});
+
+		var keluhan_utama		= $('#keluhan_utama').val(), 
+				weight 			= $('#weight').val(),
+				height 			= $('#height').val(),
+				bmi 			= $('#bmi').val(),
+				bp 				= $('#bp').val(),
+				bp_sistolik		= $('#bp').val(),
+				bp_diastolik	= $('#bp_diastolik').val(),
+				rr 				= $('#rr').val(),
+				pr 				= $('#pr').val(),
+				temperature 	= $('#temperature').val(),
+				gcse = $('#gcse').val(),
+				gcsm = $('#gcsm').val(),
+				gcsv = $('#gcsv').val(),
+				gcs = $('#gcs').val(),
+				pain_level = $('#pain_level').val();
+				map = $('#map').val();
+
+		if(keluhan_utama=='' && weight=='' && height=='' && bmi=='' && bp=='' && bp_sistolik=='' && bp_diastolik=='' && rr=='' && pr=='' && temperature=='' && gcse=='' && gcsm=='' && gcsv=='' && gcs=='' && pain_level==''){ 
+			$.bigBox({
+				title : "Data vital sign kosong",
+				content : "Belum ada data yang terisi",
+				color : "#E43C3A",
+				icon : "fa fa-warning shake animated"
+			});
+			return false;
+		}
+
+		var txt_data = '';
+
+		if ('{from}' == 'nurse_worklist')
+			txt_data += 'Keluhan Utama = ' + keluhan_utama + ', '; 
+
+		txt_data += 'Weight = ' + weight + ', ';
+		txt_data += 'Height = ' + height + ', ';
+		txt_data += 'BMI = ' + bmi + ', ';
+		txt_data += 'BP Sistolik = ' + bp + ', ';
+		txt_data += 'BP Diastolik = ' + bp_diastolik + ', ';
+		txt_data += 'RR = ' + rr + ', ';
+		txt_data += 'PR = ' + pr + ', ';
+		txt_data += 'Temp = ' + temperature + ', ';
+		txt_data += 'MAP = '+ map + ', '; //[TID: 57187]
+
+		if ('{from}' == 'soap' && '{gcs}' == 't')
+		{
+			txt_data += 'E = ' + gcse + ', ';
+			txt_data += 'M = ' + gcsm + ', ';
+			txt_data += 'V = ' + gcsv + ', ';
+			txt_data += 'GCS = ' + gcs + ', ';
+			txt_data += 'Pain Level = ' + pain_level + ', ';
+
+			//B: TID 129025 biar dynamic tinggal nambah class more-ttv sama data-label, ripuh gaes atuh 1 1 mah
+			$('.more-ttv').each(function () {
+				let field = $(this).data('field');
+				let value = $(this).find('input#'+field).val();
+				txt_data += `${$(this).find('.data-label').html()} = ${value}, `;
+			});
+
+			txt_data = txt_data.trim().replace(/,$/, '') + ';';
+			//E: TID 129025
+		}
+
+		if ( '{from}' != 'soap' ) {
+			txt_data += 'E = ' + gcse + ', ';
+			txt_data += 'M = ' + gcsm + ', ';
+			txt_data += 'V = ' + gcsv + ', ';
+			txt_data += 'GCS = ' + gcs + ', ';
+			txt_data += 'Pain Level = ' + pain_level + ', ';
+
+			//B: TID 129025 biar dynamic tinggal nambah class more-ttv sama data-label, ripuh gaes atuh 1 1 mah
+			$('.more-ttv').each(function () {
+				let field = $(this).data('field');
+				let value = $(this).find('input#'+field).val();
+				txt_data += `${$(this).find('.data-label').html()} = ${value}, `;
+			});
+
+			txt_data = txt_data.trim().replace(/,$/, '') + ';';
+			//E: TID 129025
+		}
+		
+		if ( '{from}' == 'ot_labor' )
+		{
+			bp = bp + ' / ' + bp_diastolik;
+
+			$(el).val(weight);
+			$('input[id=tensi_suhu]').val(bp);
+		}
+		else if ( '{from}' == 'dokumen' )
+		{
+			bp = bp + ' / ' + bp_diastolik;
+
+			$(el).val(bp);
+			$('input[id=nadi]').val(pr);
+			$('input[id=suhu]').val(temperature);
+			$('input[id=nafas]').val(rr);
+		}
+		else if ( '{from}' == 'new_dokumen' )
+		{
+			bp = bp + ' / ' + bp_diastolik;
+
+			if ('{gcs}' == 't')
+				setTTV(bp, pr, rr, temperature, bmi, weight, height, gcse, gcsm, gcsv, gcs, pain_level);
+			else
+				setTTV(bp, pr, rr, temperature, bmi, weight, height);
+		}
+		else if ( '{from}' == 'new_dokumen2' )
+		{
+			bp = bp + ' / ' + bp_diastolik;
+
+			$('input[id=tekanan_darah2]').val(bp);
+	        $('input[id=nadi2]').val(pr);
+	        $('input[id=suhu2]').val(temperature);
+	        $('input[id=napas2]').val(rr);
+		}
+		else if ( '{from}' == 'dokumen_new' )
+		{
+			bp = bp + ' / ' + bp_diastolik;
+
+			setTTV('{idx}', bp, pr, rr, temperature, bmi, weight, height);
+		}
+		else if ( '{from}' == 'new_dokumen_sistolik')
+		{
+			setTTV(bp, pr, rr, temperature, bmi, weight, height);
+		}
+		else if ( '{from}' == 'new_dokumen_sistolik_distolik')
+		{
+			setTTV(bp, bp_diastolik, pr, rr, temperature, bmi, weight, height);
+		}
+		else if ( '{from}' == 'new_dokumen_sistolik_distolik2')
+		{
+			setTTV('{idx}', bp, bp_diastolik, pr, rr, temperature, bmi, weight, height);
+		}
+		else if ( '{from}' == 'observation')
+		{
+			// kosong aja
+		}
+		else
+		{
+			/* set value to el */
+			$(el).html(txt_data);
+			$(el).text(txt_data);
+			$(el).val(txt_data);
+		}
+
+		//B: TID 129025 biar dynamic tinggal nambah class more-ttv sama data-label, ripuh gaes atuh 1 1 mah
+		let moreTTV = {};
+		$('.more-ttv').each(function () {
+			let field = $(this).data('field');
+			let value = $(this).find('input#'+field).val();
+			moreTTV[field] = value;
+		});
+		//E: TID 129025
+
+		// alert('1');
+		/* save ke temp table */
+		var data = {
+			cmd: 'apiSaveVitalSigns',
+			regpid: {REGPID},
+			from: '{from}',
+			bp: bp_sistolik,
+			bp_diastolik: bp_diastolik,
+			rr: rr,
+			pr: pr,
+			temperature: temperature,
+			keluhan_utama: keluhan_utama, 
+			weight: weight,
+			height: height,
+			bmi: bmi,
+			gcse: gcse,
+			gcsm: gcsm,
+			gcsv: gcsv,
+			gcs: gcs,
+			pain_level: pain_level,
+			map: $('#map').val(), //[TID: 57187]
+			...moreTTV, // TID 129025
+		};
+
+		if ( insert ){
+			$.get('{RELPATH}/modules/patient', data, function(d){
+				if ( d.success ) {
+					/* close modal & reset data */
+					if ('{from}' == 'ot_labor') closeModal('myModal2');
+					else
+					{
+						closeModal();
+						$('#myModal .modal-dialog').removeClass('modal-xl');
+					}
+				} else {
+					console.log(d.msg);
+					return false;
+				}
+			}, 'json');
+		}
+
+		if ('{from}' == 'ot_labor') closeModal('myModal2');
+		else if ('{from}' == 'observation') 
+		{
+			PatientObservation.setVitalSignTab();
+			closeModal();
+		}
+		else if ('{from}' == 'dokumen_new' || '{from}' == 'new_dokumen_sistolik' || '{from}' == 'new_dokumen_sistolik_distolik' || '{from}' == 'new_dokumen_sistolik_distolik2') closeModal();
+		else
+		{
+			$('#myModal').modal('hide');
+			/*closeModal();
+			$('#myModal .modal-dialog').removeClass('modal-xl');
+			$('#myModal .modal-dialog').removeClass('modal-lg');
+			$('#myModal .modal-dialog').removeAttr('style');*/
+			alert('Data pemeriksaan awal - tanda tanda vital telah berhasil disimpan');
+		}
+	}
+
+	/* [TID: 57187] JAPAR: UNTUK PEGHITUNGAN MAP (MEAN ARTERIAL PRESSURE) */
+	function calculate_map() {
+		var sistolik = parseFloat($('#bp').val());
+		var diastolik = parseFloat($('#bp_diastolik').val());
+		var calculate = ((2*diastolik) + sistolik)/3;
+		if(isNaN(parseFloat(calculate)) == false) {
+			$('#map').val(calculate.toFixed(2));
+		} else {
+			$('#map').attr("Placeholder","Mohon Isi Sistolik Dan Diastolik..");
+		}
+	}
+
+	loadData();
+</script>
+

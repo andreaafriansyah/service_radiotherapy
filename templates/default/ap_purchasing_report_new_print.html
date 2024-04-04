@@ -1,0 +1,43 @@
+<!-- start advance_settlement_report -->
+<style type="text/css">
+  
+  @media print {
+     #printer { border : none !important; }
+  }
+
+</style>
+ <!-- B: Functions -->
+<div class="print_function" id="divButtons">
+  <input name="button2" type="button"  onClick="window.print()" value = "Print"  />
+  <input type="button" value = "Tutup" onClick="JavaScript:window.close();"  />&nbsp;&nbsp;
+</div>
+    <!-- E: Functions -->
+
+
+
+<div class="print">
+
+<h1 class="pagetitle">
+Report Ap Purchasing New
+<span>Periode {sdate} - {edate}</span>
+</h1>
+
+  <table width="100%" id='printer' class="list">
+  <tr>
+  <Th colspan='2' style='background-color: #FF7266;'> MASIH ADA SISA HUTANG </Th>
+  <th colspan="7"></th>
+  </tr>
+
+
+<!-- BEGIN DYNAMIC BLOCK: row -->
+    {ADD_SUPP}
+    {TABLE_DP}
+    {TABLE_CICILAN}
+    {TAMBAHAN} 
+<!-- END DYNAMIC BLOCK: row -->
+   
+   
+  </table>  
+</div>
+<!-- end advance_settlement_report -->
+

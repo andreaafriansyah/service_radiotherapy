@@ -1,0 +1,47 @@
+<!-- start pharmacy_approval_downliner -->
+
+<style>
+	table td img {
+		float: none;
+	}
+</style>
+
+<table width="100%" class="typ1 strp">
+  <thead>
+    <tr>
+      <th width="3%" >No</th>
+      <th width="11%">No. PR</th>
+      <th width="19%">Ruangan</th>
+      <th width="10%">Tgl. Permintaan</th>
+      <th width="21%">Keterangan</th>	
+      <th width="3%" style="display:{DISP_H1}">{H1}</th>
+      <th width="3%" style="display:{DISP_H2}">{H2}</th>
+      <th width="3%" style="display:{DISP_H3}">{H3}</th>
+      <th width="18%" style="display:{DISP_H4}">{H4}</th>
+      <th width="3%" style="display:{DISP_HLAST}">{HLAST}</th>
+      <th width="15%" style="{STYLE_XLS}">Fungsi</th>
+    </tr>
+  </thead>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+    <td>{VNO}</td>
+    <td align="center">{VNOPR} {VIS_BAYANGAN_TXT}</td>
+    <td align="left">{VROOM}</td>
+    <td align="center">{VREQDATE}</td>
+    <td>{VDESC}</td>
+    <td align="center" style="display:{DISP_H1}">{VPM}</td>
+    <td align="center" style="display:{DISP_H2}">{VAP}</td>
+    <td align="center" style="display:{DISP_H3}">{VFM}</td>
+    <td align="center" style="display:{DISP_H4}">{VCEO}</td>
+    <td align="center" style="display:{DISP_HLAST}">{VAPPLAST}</td>
+    <td style="{STYLE_XLS}">&nbsp;{VDETAIL}&nbsp;{VCONF}&nbsp;</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  <tfoot style="{STYLE_XLS}">
+    <tr>
+      <td colspan="13" class="paging">{PREVNEXT}</td>
+    </tr>
+  </tfoot>
+</table>
+
+<!-- end pharmacy_approval_downliner -->

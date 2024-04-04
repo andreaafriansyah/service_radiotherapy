@@ -1,0 +1,33 @@
+<!-- start bloodbank_list_transfer.html -->
+<table width="100%" ><tr>
+    <td height="21" bgcolor="677E88"> <b><font color="#FFFFFF"><img src="images/documents.gif" width="16" height="17" align="absmiddle"> 
+      List Transfer Darah </font></b></td>
+  </tr>
+</table>
+
+{PREVNEXT}
+<table width="100%"    >
+  <tr bgcolor="#ADC2B3"> 
+    <td align="center" width="97">NO</td>
+    <td align="center" width="99" nowrap>No Transfer </td>
+    <td align="center" width="216" nowrap>{Tgl_Transfer} </td>
+	<td align="center" width="408">{Keterangan}</td>
+    <td align="center" width="95">{Fungsi}</td>
+  </tr>
+ 
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr  onMouseOut="this.style.backgroundColor='#F5F5F5'" onMouseOver="this.style.backgroundColor='#E0E4E4'" style="BACKGROUND-COLOR:'#F5F5F5'"> 
+    <td align="center">{VNO}</td>
+	<td align="center">{VNOT}</td>
+	<td align="center">{VTGLT}</td>
+    <td align="center">{VKET}</td>
+    <td align="center"><a href="?mod=bloodbank_transfer2&cmd={VCMD}&bboid={VBBOID}&{SID}"><img src="images/icon/{IMG}.gif" alt="Input No Kantong Darah" width="16"  align="absmiddle"></a>&nbsp;<!--{CONF} -->    </td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+</table>
+<br>
+{PREVNEXT} <br>
+<BR>
+<!--<input name="refresh" type="button" value="REFRESH"  onClick="window.location.replace('?mod=bloodbank&cmd=list_order&{SID}')"><BR> -->
+
+<!-- end bloodbank_list_transfer.html -->

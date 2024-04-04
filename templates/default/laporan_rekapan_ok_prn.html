@@ -1,0 +1,175 @@
+<!-- START: laporan_rekapan_ok_prn.html -->
+
+<style type="text/css">
+    table tr th { vertical-align: middle; text-transform: uppercase; }
+    h1, h2, h3 { text-transform: uppercase; }
+</style>
+
+<style type="text/css" media="print">
+    @page {
+        margin-top: -1.5cm;
+        padding: 0;
+    }
+</style>
+
+<!-- BEGIN DYNAMIC BLOCK: XLSHIDE -->
+<div id="functions">
+    <ul>
+        <li><a href="#" onClick="window.print();">Cetak</a></li>
+        <li><a href="#" onClick="window.close();">Tutup</a></li>
+    </ul>
+</div>
+<!-- END DYNAMIC BLOCK: XLSHIDE -->
+
+<div id="previews">
+    <div id="lhd" style="margin-top: -5px;">
+        <div class="lgo" style="margin-bottom: 25px;"><img src="{RSLOGO}" style="height: 95px;"></div>
+        <div class="ttl" style="margin-left: 10px ; margin-top: 10px">
+            <span class="nme">{RSNAME}</span>
+            <span>{RSADDR}</span>
+            <span>Phone : {RSPHONE}, Fax : {RSFAX}</span>
+            <span>{RSCITY} - {RSPROV}</span>
+        </div>
+    </div>
+
+    <h2 class="bdr">
+        {TITLE}
+        <span>{THN} : {VTHN}</span>
+        <span>{JENIS} : {VJENIS}</span>
+    </h2>
+
+    <h3>{SUBTITLE}</h3>
+    <table width="100%" class="bdr1 pad">
+        <thead>
+            <tr>
+                <th rowspan="2" width="15%">{DOK_OP}</th>
+                <th colspan="12">{JML}</th>
+            </tr>
+            {HEAD_BULAN}
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row_operator -->
+            <tr>
+                <td>{VDOK_OP}</td>
+                {JML_BULAN_OP}
+            </tr>
+            <!-- END DYNAMIC BLOCK: row_operator -->
+        </tbody>
+    </table>
+
+    <h3 style="margin-top: 20px;">{SUBTITLE2}</h3>
+    <table width="100%" class="bdr1 pad">
+        <thead>
+            <tr>
+                <th rowspan="2" width="15%">{DOK_RES}</th>
+                <th colspan="12">{JML}</th>
+            </tr>
+            {HEAD_BULAN}
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row_resusitator -->
+            <tr>
+                <td>{VDOK_RES}</td>
+                {JML_BULAN_RES}
+            </tr>
+            <!-- END DYNAMIC BLOCK: row_resusitator -->
+        </tbody>
+    </table>
+
+    <h3 style="margin-top: 20px;">{SUBTITLE3}</h3>
+    <table width="100%" class="bdr1 pad">
+        <thead>
+            <tr>
+                <th rowspan="2" width="15%">{DOK_ANAS}</th>
+                <th colspan="12">{JML}</th>
+            </tr>
+            {HEAD_BULAN}
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row_anastesi -->
+            <tr>
+                <td>{VDOK_ANAS}</td>
+                {JML_BULAN_ANAS}
+            </tr>
+            <!-- END DYNAMIC BLOCK: row_anastesi -->
+        </tbody>
+    </table>
+
+    <h3 style="margin-top: 20px;">{SUBTITLE4}</h3>
+    <table width="100%" class="bdr1 pad">
+        <thead>
+            <tr>
+                <th rowspan="2" width="15%">{ASS_OP}</th>
+                <th colspan="12">{JML}</th>
+            </tr>
+            {HEAD_BULAN}
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row_ass_operator -->
+            <tr>
+                <td>{VASS_OP}</td>
+                {JML_BULAN_ASS_OP}
+            </tr>
+            <!-- END DYNAMIC BLOCK: row_ass_operator -->
+        </tbody>
+    </table>
+
+    <h3 style="margin-top: 20px;">{SUBTITLE5}</h3>
+    <table width="100%" class="bdr1 pad">
+        <thead>
+            <tr>
+                <th rowspan="2" width="15%">{NURSE_INS}</th>
+                <th colspan="12">{JML}</th>
+            </tr>
+            {HEAD_BULAN}
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row_instrumen -->
+            <tr>
+                <td>{VNURSE_INS}</td>
+                {JML_BULAN_INS}
+            </tr>
+            <!-- END DYNAMIC BLOCK: row_instrumen -->
+        </tbody>
+    </table>
+
+    <h3 style="margin-top: 20px;">{SUBTITLE6}</h3>
+    <table width="100%" class="bdr1 pad">
+        <thead>
+            <tr>
+                <th rowspan="2" width="15%">{NURSE_SIR}</th>
+                <th colspan="12">{JML}</th>
+            </tr>
+            {HEAD_BULAN}
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row_sirkuler -->
+            <tr>
+                <td>{VNURSE_SIR}</td>
+                {JML_BULAN_SIR}
+            </tr>
+            <!-- END DYNAMIC BLOCK: row_sirkuler -->
+        </tbody>
+    </table>
+
+    <h3 style="margin-top: 20px;">{SUBTITLE7}</h3>
+    <table width="100%" class="bdr1 pad">
+        <thead>
+            <tr>
+                <th rowspan="2" width="20%">{JENIS_ANAS}</th>
+                <th colspan="12">{JML}</th>
+            </tr>
+            {HEAD_BULAN}
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row_anastesi2 -->
+            <tr>
+                <td>{VJENIS_ANAS}</td>
+                {JML_BULAN_ANAS2}
+            </tr>
+            <!-- END DYNAMIC BLOCK: row_anastesi2 -->
+        </tbody>
+    </table>
+</div>
+
+<!-- END: laporan_rekapan_ok_prn.html -->

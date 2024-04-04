@@ -1,0 +1,50 @@
+<style>
+.differ {
+  background-color: #F4BBB5;
+	border: 1px solid #000000;
+}
+.reservation {
+	border: 1px solid #000000;
+}
+</style>
+<!-- start patient_room_assign_list --><br> 
+<table width="100%" border="2"  cellspacing="0" bordercolor="#677E88" bgcolor="#677E88"><tr>
+    <td bgcolor="677E88"><font color="#FFFFFF"><img src="images/icon/admit.gif" width="14" height="14" align="absmiddle"> 
+      <font color="#FFFFFF">{TITLE}</font> </td>
+  </tr></table>
+<table width="100%" border="2"  cellspacing="0" bordercolor="#FFFFFF" ><tr>
+    <td height="2" ></td>
+  </tr></table>
+{PREVNEXT}
+<table width="100%"   >
+  <tr align="center" bgcolor="#ADC2B3"> 
+    <td width="9%"><font color="#000000">No. RM</font></td>
+    <td width="20%" ><font color="#000000">Nama</font></td>
+    <td width="13%"><font color="#000000">Alamat</font></td>
+    <td width="11%"><font color="#000000">Pemesanan Kelas</font></td>
+    <td width="13%"><font color="#000000">Tgl. Daftar</font></td>
+    <td width="16%"><font color="#000000">Tgl. Tunggu</font></td>
+    <td width="4%">&nbsp;</td>
+    <!-- <td width="10%"><font color="#000000">Pilihan</font></td> -->
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr align="center" valign="middle" style="BACKGROUND-COLOR:{BG}" onmouseover="this.style.backgroundColor='#E0E4E4'" onmouseout="this.style.backgroundColor='{BG}'"> 
+    <td align="center">{VNORM}</td>
+    <td align="left" bgcolor="#F3F3F8"><img src="images/icon/{VSEX}" alt="{VSEXX}"  > 
+      <a href="{HREF}&{SID}">{VNAMA}</a></td>
+    <td align="left">{VALAMAT}</td>
+    <td align="center">{VCLASS}</td>
+    <td align="center">{VDATE_IN}</td>
+    <td align="center">{VDATE_WAIT}</td>
+    <td align="center"><!-- <img src="images/icon/admit.gif" alt="Admit" width="15" height="15"  style="cursor:hand" {ON_ADMIT}> -->{FUNCTIONS}</td>
+    <!-- <td>&nbsp;[{PILIH}]</td> -->
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  {KOSONG} 
+</table>
+{PREVNEXT}
+<br>
+<span class="differ">&nbsp;&nbsp;&nbsp;&nbsp;</span> : Pasien Titipan
+&nbsp;&nbsp;&nbsp;
+<span class="reservation">&nbsp;&nbsp;&nbsp;&nbsp;</span> : Pasien Perjanjian 
+<!-- end patient_room_assign_list -->

@@ -1,0 +1,111 @@
+<!-- START: pengobatan_oam.html -->
+
+<script type="text/javascript">
+	function do_printxls (type) {
+		$link = "cetak.php?mod=patient_obat&cmd=summary_penggunaan_obat_alkes";
+		$link += "&regpid={VREGPID}";
+		$link += "&pid={VPID}";
+
+		if (type == 1) {
+			$link += "&is_excel=yes";
+			window.location.replace($link);
+		} else {
+			$link += "&is_print=yes";
+			popFullScreen($link);
+		};
+	}
+
+	function changeDetail () {
+		var jenis_pengobatan = frm.jenis_pengobatan.value;
+
+		if (jenis_pengobatan == 'NON_OAM')
+			$('#tr_detail_pengobatan').show();
+		else
+			$('#tr_detail_pengobatan').hide();
+	}
+
+	function doAdmit () {
+		if (!checkBlank(frm.jenis_pengobatan)) return false;
+
+		if (frm.jenis_pengobatan.value == 'NON_OAM')
+			if (!checkBlank(frm.detail_non_oam)) return false;
+
+		if (confirm('Proses Data ? '))
+            frm.submit();
+
+        return false;
+	}
+
+	function delete_oam () {
+		frm.status.value = 'delete';
+
+		if (confirm('Hapus Data ? '))
+            frm.submit();
+
+        return false;
+	}
+
+	$( document ).ready(function() {
+    	changeDetail();
+	});
+</script>
+
+<h1>{TITLE}</h1>
+
+<form name="frm" id="frm" method="POST" action="?mod={VMOD}&page={VPAGE}&act=yes&regpid={VREGPID}&pid={VPID}&{SID}">
+	<input type="hidden" name="status" id="status" />
+
+	<table width="100%">
+		<tr>
+			<td class="label" width="10%">{JEN_PENG}</td>
+			<td width="20%">{CBJEN_PENG}</td>
+		</tr>
+		<tr id="tr_detail_pengobatan">
+			<td class="label">{DET_PENG}</td>
+			<td>{CBDET_PENG}</td>
+		</tr>
+	</table>
+
+	<input type="button" name="simpan" id="simpan" value="Simpan" onclick="doAdmit();" />
+	{BTN_DEL}
+</form>
+
+<div class="listing">
+	<div class="tableTitle" style="margin: 0;">{SUBTITLE}</div>
+
+	<table width="100%">
+		<thead>
+			<tr>
+				<th width="5%">No</th>
+				<th width="10%">{TGLE}</th>
+				<th width="10%">{USERE}</th>
+				<th width="5%">{JEN_PENG}</th>
+				<th width="5%">{JEN_PENG} {OLD}</th>
+				<th width="5%">{DET_PENG}</th>
+				<th width="5%">{DET_PENG} {OLD}</th>
+				<th width="5%">{STAT}</th>
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr>
+				<td align="center">{VNO}</td>
+				<td align="center">{VTGLE}</td>
+				<td align="center">{VUSERE}</td>
+				<td align="center">{VJEN_PENG}</td>
+				<td align="center">{VJEN_PENG_OLD}</td>
+				<td align="center">{VDET_PENG}</td>
+				<td align="center">{VDET_PENG_OLD}</td>
+				<td align="center">{VSTAT}</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+		<tfoot>
+			<tr>
+				<td colspan="8">&nbsp;</td>
+			</tr>
+		</tfoot>
+	</table>
+</div>
+
+<!-- END: pengobatan_oam.html -->

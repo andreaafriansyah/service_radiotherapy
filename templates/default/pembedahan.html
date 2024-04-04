@@ -1,0 +1,58 @@
+<!-- start pembedahan.html -->
+<div class="general-container">
+
+
+<form name="search" method="POST" action="?mod=report_rl3_list&cmd=pembedahan&{SID}" class="forms">
+<header>RL. 3.6 KEGIATAN PEMBEDAHAN</header>
+<div class="padding-10 form-bg">
+    <fieldset class="egt">
+        <div><label>{TAHUN}</label>{VCB_YEAR}</div>
+    </fieldset>
+</div>
+  <footer>
+      <div class="left">
+        <input type="submit" class="btn btn-default" name="Submit"  value="Export to Excel">
+      </div>
+      <input type="submit" class="btn btn-primary" name="Submit"  value="{CARI}">
+  </footer>
+</form>
+
+<table width="100%" id="table_title" class="typ1 strp">
+<thead>
+    <tr align="center">
+      <th width="26" class="label">NO</th>
+      <th colspan="2"class="label">SPESIALISASI</th>
+      <th width="64" class="label">TOTAL</th>
+      <th width="64" class="label">KHUSUS</th>
+      <th width="64" class="label">BESAR</th>
+      <th width="64" class="label">SEDANG</th>
+      <th width="64" class="label">KECIL</th>
+    </tr>
+    <tr align="center">
+      <th width="26">1</th>
+      <th colspan="2">2</th>
+      <th width="64">3</th>
+      <th width="64">4</th>
+      <th width="64">5</th>
+      <th width="64">6</th>
+      <th width="64">7</th>
+    </tr>
+</thead>
+<tbody>
+ <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr>
+      	<td align="center" class="label">{VNO}</td
+		><td colspan="2">{VJENISOPERASI}</td>
+		<td align="right" style="{VSTYLE}">{VTOTALJENISOPERASI}</td>
+		<td align="right" style="{VSTYLE}">{VJENISOPERASIKHUSUS}</td>
+		<td align="right" style="{VSTYLE}">{VJENISOPERASIBESAR}</td>
+		<td align="right" style="{VSTYLE}">{VJENISOPERASISEDANG}</td>
+		<td align="right" style="{VSTYLE}">{VJENISOPERASIKECIL}</td>
+    </tr>
+<!-- END DYNAMIC BLOCK: row -->
+</tbody>
+  </table>
+
+</div>
+
+<!-- end report__kesehatan_jiwa -->

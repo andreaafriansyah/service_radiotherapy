@@ -1,0 +1,38 @@
+<!-- start list_harga.html -->
+<form>  
+<table width="100%"   >
+  <tr> 
+    <td colspan="2" >&nbsp;{LIST_HARGA_PELAYANAN}</td>
+  </tr>
+  <tr> 
+     <td width="13%" height="22">{Pilih_Layanan} </td>
+     <td width="87%">: {PELAYANAN}</td>
+  </tr>
+</table>
+</form>
+<div class="listing">
+<table width="100%"  cellpadding="3" >
+  <thead> 
+    <th colspan="4" align="center">{LIST_HARGA} {VDEPTNAME}</th>
+    </thead>
+  <thead> 
+    <th>&nbsp;</th>
+    <th width="64%" align="center">{JENIS_PELAYANAN}</th>
+    <th width="26%" align="center">{TARIF_STANDARD}(Rp)</th>
+    <th width="7%" align="center">{KHUSUS}</th>
+  </thead>
+  {KOSONG} 
+  <!-- BEGIN DYNAMIC BLOCK: list_harga -->
+  <tr> 
+    <td width="3%">&nbsp;</td>
+    <td>{NM_TINDAKAN}&nbsp;</td>
+    <td align="right">{HARGA}&nbsp;</td>
+    <td align="center">{KHUSUS}&nbsp;</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: list_harga -->
+  <tfoot> 
+    <td colspan="4" align="right">&nbsp;{PREVNEXT}&nbsp;</td>
+  </tfoot>
+</table>
+</div>
+<!-- end list_harga.html>

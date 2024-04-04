@@ -1,0 +1,106 @@
+<!-- start food_doctor_report.html.html --> 
+<table width="100%"  cellspacing="0" >
+	<tr><td align="center" >{TITLE1}</td></tr>
+	<tr><td align="center" >{RS NAME}</td></tr>
+	<td align="center" >{TITLE3}</td></tr>
+</table>
+<br>
+<div style="display:{DISPLAY2}" >
+<form method="POST" action="?mod=konsul_gizi_menu2&cmd=food_doctor_report&{SID}" name="frm" id="frm" />
+	<table width="100%"    >
+		<tr align="left" valign="middle"> 
+			<td height="25" colspan="4" ><img src="images/icon/show-calendar.gif" width="26" height="22" align="absmiddle">{CC_REFERENCE}</td>
+		</tr>
+		<tr> 
+      			<td align="left" valign="middle">&nbsp;{Perioda_Tanggal} </td>
+      			<td colspan="3" align="left" valign="middle" > <select name="d" >
+			{DAYS}
+        		</select>
+        		- 
+		        <select name="m"  >
+			{MONTHS}
+		        </select>
+		        - 
+		        <select name="y"  >
+			{YEARS}
+		        </select>
+		        &nbsp;&nbsp;&nbsp;&nbsp;{Sampai}&nbsp;&nbsp;&nbsp;&nbsp;
+		        <select name="d2"  >
+			{DAYS2}	
+		        </select>
+		        - 
+		        <select name="m2"  >
+			{MONTHS2}
+		        </select>
+		        - 
+		        <select name="y2"  >
+			{YEARS2}
+		        </select></td>
+		</tr>
+		<tr align="center" valign="bottom"> 
+		      	<td height="30" colspan="4"> <input type="submit"  value="{Lihat}" onClick="frm.dolist.value='yes';">
+		        &nbsp;&nbsp;&nbsp; <!-- input name="Reset" type="reset"  value="Reset" !--> 
+		      	</td>
+		</tr>		
+		</form>
+	</table>	
+
+<!-- form name="myform" method="POST"  / !-->
+<div class="listing">
+<table width="100%"    id="table" >
+    	<thead align="center"> 
+    	<tr>
+	      	<th align="center" valign="middle">{Paid}</th>
+	      	<th align="center" valign="middle">{Card_No.}</th>
+	      	<th align="center" valign="middle">{Payment_Date}</th>
+	      	<th align="center" valign="middle">{Batch_No}</th>
+	      	<th align="center" valign="middle">{Auth_No}</th>
+	      	<!-- th align="center" valign="middle">{Receipt_Type}</th !-->
+	      	<th align="center" valign="middle">{Receipt_No}</th>
+	      	<th align="center" valign="middle">{Card_Amount}</th>	
+	      	<th align="center" valign="middle">{Amt_Paid}</th>
+	      	<th align="center" valign="middle"> {Outstanding Amount}</th>	      	
+	</tr>	      	
+	</thead>	    
+    	<!-- BEGIN DYNAMIC BLOCK: row -->
+    	<tr > 
+      		<td align="center">
+      			<INPUT TYPE="checkbox" NAME="" id="cek{ID}" onclick="javascript:checkAction({NO},{ID})" {DISABLE}>
+	      	</td>
+      		<td align="left">&nbsp;{VCARDNO}</td>
+      		<td align="center">{VPAYMENT_DATE}</td>
+      		<td align="center">{VBATCH_NO}</td>
+      		<td align="center">{VAUTH_NO}</td>
+      		<!-- td align="center">{VRECEIPT_TYPE}</td !-->
+      		<td align="right">{VRECEIPT_NO}&nbsp;</td>      
+      		<td align="right">{VCARD_AMOUNT}</td>
+      		<td align="right">{VAMT_PAID}</td>
+      		<td align="right" >{VAMOUNT}</td>
+      		<input type="hidden" name="idi{NO}" id="idi{NO}" value="{ID}">            		
+    	</tr>
+    	<!-- END DYNAMIC BLOCK: row -->    
+</table>
+</div>
+<div id="data" >	<!-- style="display:none;"!-->
+	<table width="100%" >
+	<tr align="left" valign="middle"> 
+			<td height="25" colspan="4" ><img src="images/icon/show-calendar.gif" width="26" height="22" align="absmiddle">Data Input</td>
+	</tr>
+	<tr> 
+	    	<td height="30" align="left">{Reference}</td>
+	    	<td><input type="text" id="reference" name="reference"  value="{VREFERENCE}"></td>
+	</tr>
+	<tr> 
+	    	<td height="30" align="left">{Bank_Account}</td>
+	    	<td> {VBANK_ACCOUNT}</td>
+	</tr>
+	<tr> 
+	    	<td height="30" align="left">{Description}</td>
+	    	<td><input size="100" type="text" name="description"  value="{VDESCRIPTION}"></td>
+	</tr>
+	
+	<tr><td colspan="2"><input type="button"  disabled id="save1" name="save1" value="{Proses}" onclick="javascript:saveAction()" ></td></tr>
+	</table>
+</div>
+<!-- /form !-->
+<!-- end food_doctor_report.html --> 

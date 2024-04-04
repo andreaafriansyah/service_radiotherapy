@@ -1,0 +1,37 @@
+<!--START: dokumen_askep.html -->
+<div class="general-container">
+
+	<form class="forms">
+		<h2>Arsip Dokumen Askep</h2>
+		<hr>
+
+		<table width="100%" border="2" style="padding: 5px;font-family: arial">
+		<tr>
+			<th style="background: #dfe1dc;">Tanggal</th>
+			<th style="background: #dfe1dc;">No Registrasi</th>
+			<th style="background: #dfe1dc;">Departemen</th>
+			<th style="background: #dfe1dc;">Dokumen</th>
+			<!-- <th>User Input</th> -->
+			<th style="background: #dfe1dc;">Status</th>
+			<th style="background: #dfe1dc;">Fungsi</th>
+		</tr>
+
+	<!-- BEGIN DYNAMIC BLOCK: row -->
+	<tr>
+		<td style="text-align: center;padding: 5px;background: #f1f2ef;">{tanggal}</td>
+		<td style="text-align: center;padding: 5px;background: #f1f2ef;">{no_reg}</td>
+		<td style="text-align: center;padding: 5px;background: #f1f2ef;">{vdept}</td>
+		<td style="text-align: center;padding: 5px;background: #f1f2ef;">{listname}</td>
+		<!-- <td style="text-align: center;">{input_by}</td> -->
+		<td style="text-align: center;padding: 5px;background: #f1f2ef;">{status}</td>
+		<!-- <td style="text-align: center;padding: 5px;background: #f1f2ef;"><input type="button" name="cek" onclick="window.location.replace('?cmd=viewAskepForm&pid={pid}&regnum={no_reg}&regpid={regpid}&adlid={adlid}');" value="DETAIL"></td> -->
+		<td style="text-align: center;padding: 5px;background: #f1f2ef;display: {disp_real}"><input style="background: rgba(33, 98, 149, .98);color: white;padding:5px;cursor: pointer;" type="button" name="view_data" onclick="window.opener.location.replace('{URL}index5.php#m/patient/patient_medical_document/?cmd=viewAskepForm&pid={pid}&regnum={no_reg}&regpid={regpid}&adlid={adlid}');" value="View Data"></td>
+		<td style="text-align: center;padding: 5px;background: #f1f2ef;display: {disp_training}"><input style="background: rgba(33, 98, 149, .98);color: white;padding:5px;cursor: pointer;" type="button" name="view_data" onclick="window.opener.location.replace('{URL}index5.php#m/patient/patient_medical_document/?cmd=viewAskepForm&pid={pid}&regnum={no_reg}&regpid={regpid}&adlid={adlid}');" value="View Data"></td>
+	</tr>
+	<!-- END DYNAMIC BLOCK: row -->
+	</table><br>
+
+	<input type="button" onclick="window.close();" style="background: rgba(33, 98, 149, .98);color: white;padding:5px;cursor: pointer;" class="btn btn-primary" value="Tutup" />
+</div>
+
+<!-- END: dokumen_askep.html

@@ -1,0 +1,122 @@
+<!-- start hendri update_tgl_pulang.html -->
+
+<style type="text/css">
+  input[disabled] {
+		cursor: not-allowed;
+		opacity: 0.5;
+	}
+    .danger {
+        border-color: #F00 !important;
+    }
+    fieldset {
+		margin-bottom: 10px;
+	}
+	fieldset p {
+		font-size: 12px;
+	}
+  
+  #tglplg {
+    text-align: center;
+  }
+  
+  form fieldset div input[type="text"].date {
+    width: 30%;
+  }
+</style>
+<div class="general-container">
+	<form id="frm" class="forms" name="form" method="POST" action="?mod=vclaim_nm&cmd=update_tgl_pulang&act=2&{SID}">
+    <header>Edit Tanggal Pulang Pasien BPJS</header>
+    <input type="hidden" name="pid" value="{PID}" />
+    <div class="form-bg padding-10">
+			<fieldset class="hlf">
+        <div>
+          <label class="float-fix">No. SEP</label>
+          <p>{SEP}</p>
+          <input id="sep" name="sep" type="hidden" value="{SEP}" />
+        </div>
+      </fieldset>
+			<fieldset class="hlf">
+        <div>
+          <label>{{Status Pulang}}</label>
+          {VSTATUSPULANG}
+        </div>
+      </fieldset>
+			<fieldset class="hlf fld_die">
+        <div>
+          <label>{{No Surat Meninggal}}</label>
+          <input type="text" name="nosuratmeninggal" id="nosuratmeninggal"/>
+        </div>
+      </fieldset>
+			<fieldset class="hlf fld_die">
+        <div>
+          <label>{{Tgl. Meninggal}}</label>
+          <input id="tglMeninggal" class="float date" name="tglMeninggal" type="text" readonly>
+          <span class="float append fas fa-calendar-alt" data-id="tglMeninggal" data-format="dd-mm-y"></span>
+        </div>
+      </fieldset>
+      <fieldset class="hlf">
+        <div>
+          <label class="float-fix">Tgl. Pulang</label>
+          <input id="tglplg" class="float date" name="tglplg" type="text" readonly>
+          <span class="float append fas fa-calendar-alt" data-id="tglplg" data-format="dd-mm-y"></span>
+        </div>
+      </fieldset>
+			<fieldset class="hlf">
+        <div>
+          <label>
+            {{No LP Manual}}
+            <font style="color:red;margin-left:5px;text-transform:none !important;">({{Diisi jika SEPnya adalah KLL}})</font>
+          </label>
+          <input type="text" name="noLPManual" id="noLPManual"/>
+        </div>
+      </fieldset>
+		</div>
+    <footer>
+      <input id="btn-simpan" class="btn btn-primary" name="simpan" type="button" value="Simpan"/>
+    </footer>
+  </form>
+</div>
+<script type="text/javascript">
+  $(document).ready(function(){
+    $('.fld_die').hide();
+  });
+  $(function(){
+    $('.fa-calendar-alt').click(function(){
+      var id = $(this).attr('data-id');
+      var format = $(this).attr('data-format');
+      $('#btn-simpan').removeAttr('disabled');
+      $('#tglplg').removeClass('danger');
+
+      showCalendar(id, format);
+    });
+    
+    $('#statuspulang').change(function(){
+      $('#nosuratmeninggal').val('');
+      $('#tglMeninggal').val('');
+      if($(this).val() == '4') {
+        $('.fld_die').show();
+      } else {
+        $('.fld_die').hide();
+      }
+    });
+    
+    $('#btn-simpan').click(function(){
+      var sep = $('#sep').val();
+      var tglplg = $('#tglplg').val();
+
+      if (sep == '') {
+        alert('SEP belum diisi.');
+        return false;
+      }
+      if(tglplg =='') {
+        $('#tglplg').addClass('danger');
+        alert('tanggal pulang wajib diisi.');
+        $(this).attr('disabled', true);
+        return false;
+      }
+      
+      $('#frm').submit();
+    });
+  });
+</script>
+<!-- end hendri update_tgl_pulang.html -->

@@ -1,0 +1,59 @@
+<!-- START laporan_poliklinik -->
+<script language="javascript">
+
+function printPageFirst() 
+{ 	
+	document.getElementById('divButtons').style.display='none';
+	window.print();
+	window.close();
+} 
+
+</script>
+<div class="print_function" id="divButtons">
+  <input type="button" value="Print"  onclick="printPageFirst();" />
+  <input type="button" value="Close" onclick="JavaScript:window.close();" />
+</div>
+
+<h1>Laporan Harian Poliklinik
+<span>Perioda : {TGL} - {TGL2}</span>
+</h1>
+
+<div class="print">
+  
+  <table width="100%" border="0" bgcolor="#CCCCCC">
+  <thead>
+    <th width="8%">Tanggal Daftar</th>
+    <th>No. Reg</th>
+    <th>No. RM</th>
+    <th>Nama Pasien</th>
+    <th>JK</th>
+    <th width="100">Umur / Tahun</th>
+    <th width="28%">Alamat</th>
+    <th width="20%">Penjamin</th>
+    <th>Pengirim</th>
+    <th>Petugas</th>
+  </tr>
+  </thead>
+  <tbody>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  {POLY}
+  {DOKTER}
+  <tr>
+    <td>{REGDATE}</td>
+    <td>{NOREG}</td>
+    <td>{RM}</td>
+    <td>{NAMA}</td>
+    <td>{SEX}</td>
+    <td>{UMUR}</td>
+    <td>{ALAMAT}</td>
+    <td>{JAMIN}</td>
+    <td>{RUJUK}</td>
+    <td>{EMP}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  </tbody>
+</table>
+
+</div>
+
+<!-- END laporan_poliklinik -->

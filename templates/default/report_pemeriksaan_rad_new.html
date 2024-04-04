@@ -1,0 +1,176 @@
+<!-- START : report_pemeriksaan_rad_new.html -->
+
+<script type="text/javascript">
+    function do_printxls (type) {
+        $link = "cetak.php?mod=radiologi_no_header&cmd=report_pemeriksaan_rad_new";
+        $link += "&rmonth="+frm.rmonth.value;
+        $link += "&ryear="+frm.ryear.value;
+        $link += "&type_report="+frm.type_report.value;
+
+        if (type == 1) {
+            $link += "&is_excel=yes";
+            window.location.replace($link);
+        } else {
+            $link += "&is_print=yes";
+            popFullScreen($link);
+        };
+    }
+
+    function changeClass () {
+        var room_id = frm.room_id.value;
+
+        $.post('?mod=report_per_day&cmd=get_combo_kelas', { room_id: room_id},
+            function(data) {
+                $('#td_kelas').html(data[0].combo);
+            }, 'json'
+        );
+    }
+</script>
+
+<div class="general-container">
+
+    <form name="frm" id="frm" method="POST" action="?mod=radiologi_report&cmd=report_pemeriksaan_rad_new&{SID}" class="forms">
+        <header>{TITLE}</header>
+        <div class="padding-10 form-bg">
+            <style>#month select{float:left;width:60%;}#month select:nth-child(3){float:left;width:40%;}</style>
+            <fieldset class="hlf">
+                <div id="month">
+                    <label class="float-fix">{PERIODE}</label>
+                    {CBBLN}{CBTHN}
+                </div>
+            </fieldset>
+            <!-- <fieldset class="fth">
+                <div>
+                    <label>{KAT}</label>
+                    {CBKAT}
+                </div>
+            </fieldset> -->
+            <fieldset class="fth">
+                <div>
+                    <label>{{Tipe Report}}</label>
+                    {CB_TYPE_REP}
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <input class="btn btn-default" type="button" name="xls" id="xls" value="Simpan Ke Excel" onclick="do_printxls(1);" />
+            <input class="btn btn-default" type="button" name="print" id="print" value="Cetak" onclick="do_printxls();" />
+            <input class="btn btn-primary" type="submit" name="tampil" id="tampil" value="Tampil" />
+        </footer>
+    </form>
+
+    <table width="100%" class="typ1 strp">
+        <thead>
+            <tr>
+                <th>{{No}}</th>
+                <th>{{Description}}</th>
+                {VTH}
+                <th>{{Total}}</th>
+                <th>{YTD}</th>
+            </tr>
+            <tr>
+                <th>1</th>
+                <th colspan="35">SOURCE OF PATIENT (No. of Tests) :</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td></td>
+                <td> - {{Policlinic}}</td>
+                {TDPOLI}
+            </tr>
+            <tr>
+                <td></td>
+                <td> - {{Emergency}}</td>
+                {TDEMER}
+            </tr>
+            <tr>
+                <td></td>
+                <td> - {{Inpatient}}</td>
+                {TDINP}
+            </tr>
+            <tr>
+                <td></td>
+                <td> - {{Langsung}}</td>
+                {TDLANG}
+            </tr>
+            <tr>
+                <td></td>
+                <td> - {{MCU}}</td>
+                {TDMCU}
+            </tr>
+            <tr>
+                <td colspan="2"><b>{{Total}}</b></td>
+                {TDPERTGLNA1}
+            </tr>
+                <tr>
+                    <td colspan="100"></td>
+                </tr>
+            <tr>
+                <td></td>
+                <td>{{Penjamin Bayar}}</td>
+                {VTDKOSONG}
+            </tr>
+            <tr>
+                <td></td>
+                <td> - {{Reguler}}</td>
+                {TDREGULER}
+            </tr><tr>
+                <td></td>
+                <td> - {{BPJS}}</td>
+                {TDBPJS}
+            </tr><tr>
+                <td></td>
+                <td> - {{InHealth}}</td>
+                {TDINHEALTH}
+            </tr>
+            <tr>
+                <td colspan="2"><b>{{Total}}</b></td>
+                {TDPERTGLNA2}
+            </tr>
+        <tr>
+            <td colspan="100"></td>
+        </tr>
+        </tbody>
+
+        <thead>
+            <tr>
+                <th>2</th>
+                <th>NO. OF PATIENT :</th>
+                {TDNOOFPATIENT}
+            </tr>
+        </thead>
+    </table>
+    <br>
+    <table width="100%" class="typ1 strp">
+        <thead>
+            <tr>
+                <th>{{No}}</th>
+                <th>{{Description}}</th>
+                {VTH}
+                <th>{{Total}}</th>
+                <th>{YTD}</th>
+            </tr>
+            <tr>
+                <th>3</th>
+                <th colspan="35">SERVICES (No. of Orders) :</th>
+            </tr>
+        </thead>
+        <tbody>
+                        <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr>
+                <td></td>
+                <td>- {VRGNAME}</td>
+                {VTD_RG}
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+        <tr>
+                <td colspan="2"><b>{{Total}}</b></td>
+                {TDPERTGLNA3}
+            </tr>
+        </tbody>
+    </table>
+
+</div>
+
+<!-- END : report_pemeriksaan_rad_new.html -->

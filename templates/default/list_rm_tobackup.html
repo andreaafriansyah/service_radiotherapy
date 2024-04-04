@@ -1,0 +1,105 @@
+<!-- start list_rm_tobackup.html --> 
+<script language="javascript">
+
+function set_val(id){
+    var datasplit = id.split("_");
+    var pid = datasplit[1];
+    var pbid    = datasplit[2];
+    //alert('pid='+pid+' pbid='+pbid+' ket='+datasplit[0]);
+    window.location.replace('{mod_restore_form}&pid='+pid+'&pbid='+pbid+'&{sid}');
+        
+}
+
+function otorisasi(id){
+    var datasplit = id.split("_");
+    var pid     = datasplit[1];
+    var pbid    = datasplit[2];
+    //alert(datasplit[0]+' '+datasplit[1]+' '+datasplit[2]);
+    set_val(id);
+    //NewWindow("?mod=authentifikasi&mode=admin&autgid=8&id="+id+"&description=restoretblperson_pid"+pid+"_pbid"+pbid+"&{sid}", "hapus_ap", 600, 500, "no");
+    return false;
+}
+
+</script>
+
+<h1>{TITLE}</h1>
+<form method="post" action="{mod_action}&{sid}" id="frm" name="frm" style="width:500px;" class="centered">
+<input type="hidden" name="xls" value="" />
+<table width="100%">
+    <tr>
+        <td width='15%' class="label">{Periode} </td>
+        <td width='45%'>
+            <input type="text" name="tgl1" id="tgl1" maxlength="10" value="{tgl1}" readonly="readonly" /> 
+            <a href="#"><img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl1', 'dd-mm-y')" /></a>
+            &nbsp;&nbsp; - &nbsp;&nbsp;
+            <input type='text' name="tgl2" id="tgl2" maxlength="10" value="{tgl2}" readonly="readonly" /> 
+            <a href="#"><img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl2', 'dd-mm-y')" /></a>
+        </td>
+    </tr>
+    <tr>
+        <td class="label">{No. MR}</td>
+        <td><input type="text" name="k_pid" id="k_pid" value="{vk_pid}" style="width: 40%" /></td>
+    </tr>
+    <tr>
+        <td class="label">{Nama}</td>
+        <td><input type="text" name="k_nama" id="k_nama" value="{vk_nama}" style="width: 100%" /></td>
+    </tr>
+    <tr>
+        <td class="label">{Alamat}</td>
+        <td><input type="text" name="k_alamat" id="k_alamat" value="{vk_alamat}" style="width: 100%" /></td>
+    </tr>
+    <tr>
+        <td class="label">{Tgl.Lahir}</td>
+        <td>
+            <input type="text" name="datebirth" id="datebirth" maxlength="10" value="{datebirth}" /> 
+            <a href="#"><img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('datebirth', 'dd-mm-y')" /></a>
+        &nbsp;(dd-mm-yyyy, Contoh:28-08-1997)</td>
+    </tr>
+    <tr>
+        <td class="label" colspan="2"><strong style="color: red;">Note : {note}</strong></td>
+    </tr>
+</table>
+    <input type='submit' value=" Search " onclick="frm.xls.value='';"/> &nbsp; 
+</form>
+<!-- END DYNAMIC BLOCK: search -->
+<div class="listing"> 
+<table width="100%">
+<thead>
+<tr> 
+    <th rowspan="2">No.</th>
+    <th rowspan="2">{No. MR}</th>
+    <th rowspan="2">{NO_KTP}</th>
+    <th rowspan="2">{Nama}</th>
+    <!--th rowspan="2">{Jenis Kelamin}</th-->
+    <th rowspan="2">{Tempat.TglLahir}</th>
+    <th rowspan="2">{Alamat}</th>
+    <th rowspan="2">{No. Telp}</th>
+    <th rowspan="2">{Action}</th>
+</tr>
+</thead>
+<tbody>
+
+<!-- BEGIN DYNAMIC BLOCK: row -->
+<!--<tr title="{DESC_DET}" onmouseout="this.style.backgroundColor='#FFFFFF'" onmouseover="this.style.backgroundColor='#e4ebf5'" style="BACKGROUND-COLOR:{HEADER}"> -->
+<tr>
+    <td>{vno}</td>
+    <td>{vnorm}</td>
+    <td>{vno_ktp}</td>
+    <td>{vnama}</td>
+    <td>{vttl}</td>
+    <td>{valamat}</td>
+    <td>{vtelp}</td>
+    <td align="center">
+    {vfungsi}
+    </td>
+</tr>
+<!-- END DYNAMIC BLOCK: row -->
+
+</tbody>
+<tfoot>
+    <tr><td colspan="8">{PREVNEXT}</td></tr>
+</tfoot>
+</table>
+</div>
+
+<!-- end list_rm_tobackup.html -->

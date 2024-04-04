@@ -1,0 +1,19 @@
+<?xml version="1.0"?>
+<layout>
+  <top>
+    <part type="graphical" name="user" sub="auth" />
+    <!--part type="graphical" name="operasi" sub="view_module_name" />
+	<part type="graphical" name="operasi" sub="operasi_menu" />
+	<part type="graphical" name="operasi" sub="operasi_menu_detail" /-->
+	<part type="graphical" name="masterdata" sub="view_module_name" />
+	<part type="graphical" name="masterdata" sub="masterdata_menu" />
+	<part type="graphical" name="masterdata" sub="setup" />
+	<part type="graphical" name="operasi" sub="operasi_menu_detail" />
+  </top>
+  <mid>
+    <part type="graphical" name="operasi" sub="controller" />
+  </mid>
+  <low>
+    <part type="graphical" name="blank" sub="blank" />
+  </low>
+</layout>

@@ -1,0 +1,259 @@
+</center>
+<!-- start print_biaya_pelayanan_rekap_jalan.html --><head>
+<link href="images/printable.css" rel="stylesheet" type="text/css">
+<link href="images/printable_lab.css" rel="stylesheet" type="text/css">
+</head>
+
+
+
+
+
+{NEXT_BR}
+<table width="450"   cellspacing="0">
+    <tr> 
+        
+    <td width="188" height="34">&nbsp;</td>
+        <td width="10" height="34" class="bg">&nbsp;</td>
+      <td width="211" align="right" valign="middle" class="bg">&nbsp;&nbsp;{TANGGAL}<br>        
+        ({JAM})<font size="+3">{NOURUT}</font></td>
+        <td width="46" valign="middle" class="bg">&nbsp;</td>
+    </tr>
+    <tr> 
+        <td class="down">&nbsp;</td>
+        <td class="down">&nbsp;</td>
+        <td class="down">&nbsp;</td>
+        <td class="down">&nbsp;</td>
+    </tr>
+</table>
+  
+
+<table width="400" height="533"   cellspacing="0">
+    <tr> 
+      <td height="57"><table width="400"   cellspacing="0">
+        <tr align="right">
+                    <td colspan="4" class="bgborder" width="630"><span class="borderbutt"><span class="borderbutt1">{HAL}: 
+                        {PAGENUM}<font face="Arial, Helvetica, sans-serif">{dari} 
+                        {TOTPAGES}</font> </span></span></td>
+                    <td class="bgborder" width="105"></td>
+</tr>
+
+
+<tr > 
+  	                <td  align="left" class="bgborder"><font face="Arial, Helvetica, sans-serif">{No. RM}</font></td>
+  	                <td width="344" align="left" class="bgborder1">: {NOPID}</td>
+	<td width="8">&nbsp;</td>
+ 	<td height="23" width="106">{MASUK}</td>
+	<td height="23" width="105"><p align="left">:<span class="between">{REGDATE}</span></p></td>
+
+      </tr>
+        <tr> 
+          	<td  class="borderbutt" width="154">{NAMA }</td>
+          	<td align="left" valign="middle" class="borderbutt1" width="344">: {NAMA}</td>
+          	<td width="8">&nbsp;</td>
+		<td height="23" width="106">{KELUAR}</td>
+		<td height="23" width="105"><p align="left">: <span class="between">{DISCDATE}</span></p></td>          
+
+
+        </tr>
+        <tr valign="middle"> 
+          	<td  width="154">{ALAMAT}</td>
+        	<td height="23" align="left" width="344">:<span class="up"><font color="#000000"> {ADDR}</font></span></td>
+		<td height="23" align="center" width="8"></td>
+		<td height="23" width="106">{NO. INVOICE} </td>
+		<td height="23" align="left" width="105"><span class="updown"><font color="#000000">:&nbsp;{NKW}</font></span></td>
+</tr>
+<tr valign="middle">
+<td height="23" width="154">{NO. REGISTRASI} </td>
+<td height="23" align="left" width="344">: <span class="between">{NOREG}</span></td>
+<td height="23" align="center" width="8"></td>
+                    <td height="23" width="106">{NO.PEMBAYARAN}</td>
+                    <td height="23" width="105">
+  <p align="left">: <span class="between">{NKP}</span></p>
+</td>
+</tr>
+
+<tr valign="middle">
+<td height="23" width="154">{P.JAWAB}</td>
+<td height="23" align="left" width="344">: {PAID_BY}</td>
+<td height="23" align="center" width="8"></td> 
+<td height="23" width="106">{DOKTER }</td>
+<td height="23" width="200"><p align="left">: <span class="between">{DOKTER}</span></p></td>
+ <!--  <td height="23" align="center" width="106"></td>  -->
+<!--  <td height="23" align="center" width="105"></td>  -->
+</tr>
+<!-- BEGIN DYNAMIC BLOCK: rowPasienFirm -->
+<tr valign="middle">
+<td height="23" width="154">{PERUSAHAAN} </td>
+<td height="23" align="left" width="344">: {P_FIRMNAME}</td>
+<td height="23" align="center" width="8"></td>
+<td height="23" align="left" width="106">{ID/ASURANSI}</td>
+<td height="23" align="left" width="200">: {P_ASSURANCEID}</td>
+</tr>
+
+<!-- END DYNAMIC BLOCK: rowPasienFirm -->
+      </table>
+        
+    </td>
+</tr>
+    <tr align="left">
+      <td ><table width="100%"   cellspacing="0">
+        <tr> 
+          <td colspan="2" align="center" class="bgborder1"><font color="#000000" face="Arial, Helvetica, sans-serif">&nbsp;</font><font color="#000000" face="Arial, Helvetica, sans-serif">&nbsp;</font></td>
+          <td align="right" class="bgborder1"><font color="#000000" face="Arial, Helvetica, sans-serif">&nbsp;</font></td>
+        <td align="right" class="bgborder1">&nbsp;</td>
+        <td align="right" class="bgborder1"></td>
+</tr>
+        <!-- BEGIN DYNAMIC BLOCK: row_sub_detail -->
+        <td>
+          <p align="right">{BSUBDETAIL} 
+        <!-- END DYNAMIC BLOCK: row_sub_detail -->
+        <!-- BEGIN DYNAMIC BLOCK: row_total_tagihan -->
+        <tr style="display : {DISP1}"> 
+          <td  colspan="5"><table  align="right"  cellspacing="0">
+              <tr> 
+                <td align="left">&nbsp;SUB TOTAL {TAGIHAN}</td>
+                <td align="right" class="angka"><u>{TOTBAYAR}</u></td>
+                <td align="right" class="angka"></td>
+              </tr>
+            </table></td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: row_total_tagihan -->
+        <tr style="display : {DISP2}"> 
+          <td  colspan="5" class="{C_EXT1}"><table width="100%"   cellspacing="0">
+              <tr> 
+                <td width="46%">&nbsp;{EXTRA}</td>
+                <td width="54%" align="right">{VEXTRA}</td>
+                <td width="0%" align="right"></td>
+              </tr>
+            </table></td>
+        </tr>
+        <tr style="display : {DISP3}">
+          <td  colspan="5" class="{C_EXT2}"><table width="100%"   cellspacing="0">
+              <tr> 
+                <td width="48%">&nbsp;{MATERAI} </td>
+                <td width="52%" align="right">{VMATERAI}</td>
+                <td width="0%" align="right"></td>
+              </tr>
+            </table></td>
+        </tr>
+        <tr style="display : {DISP4}"> 
+          <td  colspan="5" class="{C_EXT2}"><table width="100%"   cellspacing="0">
+              <tr> 
+                <td width="47%">&nbsp;TOTAL {TAGIHAN}</td>
+                <td width="51%" align="right">{TOTALLTAGIHAN}</td>
+                <td width="2%" align="right"></td>
+              </tr>
+            </table></td>
+        </tr>
+        <tr style="display : {DISP4}"> 
+          <td  colspan="4" align="right" class="{C_EXT3}">{NOMINAL} 
+          </td>
+          <td  align="right" class="{C_EXT3}"> 
+          </td>
+        </tr>
+        <!-- BEGIN DYNAMIC BLOCK: row_firm_bill -->
+        <tr style="display : {DISP_TBF}"> 
+          <td colspan="5" class=""> <table width="100%"  align="right"  cellspacing="0">
+              <tr> 
+                <td width="57%" align="left">&nbsp;TOTAL {TAGIHAN} 
+                  {FIRM_NAME}</td>
+                <td width="41%" align="right" class="angka"><u>{TOTBAYAR_FIRM}</u></td>
+                <td width="2%" align="right" class="angka"></td>
+              </tr>
+            </table></td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: row_firm_bill -->
+        <!-- BEGIN DYNAMIC BLOCK: row_potongan -->
+        <tr style="display : none"> 
+          <td colspan="5" class="{PDI_C2}"><table width="100%"   cellspacing="0">
+              <tr> 
+                <td width="52%" align="left">&nbsp;TOTAL {POTONGAN}</td>
+                <td width="48%" align="right" class="angka"><u>{TOTPOTONGAN}</u></td>
+                <td width="0%" align="right" class="angka"></td>
+              </tr>
+            </table></td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: row_potongan -->
+        <!-- BEGIN DYNAMIC BLOCK: row_pembayaran -->
+        <tr> 
+          <td  colspan="5" class="between1"><table width="100%"   cellspacing="0">
+              <tr> 
+                <td align="left">&nbsp;{PEMBAYARAN} :</td>
+                <td align="right">&nbsp;</td>
+              </tr>
+            </table></td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: row_pembayaran -->
+        <!-- BEGIN DYNAMIC BLOCK: row_pembayaran_detail -->
+        <tr> 
+          <td  colspan="5"><table width="100%"   cellspacing="0">
+              <tr> 
+                <td width="65%" align="left">**&nbsp;{NUM} {JENIS_BAYAR}</td>
+                <td width="35%" align="right" class="angka">&nbsp;<u>{SUBBAYAR}</u></td>
+                <td width="0%" align="right" class="angka"></td>
+              </tr>
+            </table></td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: row_pembayaran_detail -->
+        <!-- BEGIN DYNAMIC BLOCK: row_patient_bill -->
+        <tr> 
+          <td  colspan="5"><table width="100%"   cellspacing="0">
+              <tr> 
+                <td width="76%" align="left">&nbsp;{SISA TAGIHAN} 
+                  {PASIEN}</td>
+                <td width="24%" align="right" class="angka">&nbsp;<u>{SISA}</u></td>
+                <td width="0%" align="right" class="angka"></td>
+              </tr>
+            </table></td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: row_patient_bill -->
+        <!-- BEGIN DYNAMIC BLOCK: row_back_deposit -->
+        <tr> 
+          <td  colspan="5"><table width="100%"   cellspacing="0">
+              <tr> 
+                <td width="72%" align="left">&nbsp;{PENGEMBALIAN UANGMUKA}</td>
+                <td width="28%" align="right" class="angka"><u>{BACKDEP}</u></td>
+                <td width="0%" align="right" class="angka"></td>
+              </tr>
+            </table></td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: row_back_deposit -->
+        <!-- BEGIN DYNAMIC BLOCK: row_bawah -->
+        <tr> 
+          <td >&nbsp;</td>
+          <td>&nbsp;</td>
+          <td align="center">&nbsp;</td>
+        <td align="center">&nbsp;</td>
+        <td align="center"></td>
+</tr>
+        <!-- END DYNAMIC BLOCK: row_bawah -->
+      </table>
+      <br>
+        <table width="100%"  align="left"  cellspacing="0">
+          <tr> 
+            <td>&nbsp;</td>
+            
+          <td align="center">&nbsp;</td>
+          </tr>
+
+
+
+
+
+	 <tr> 
+</tr> 	 <tr> 
+<br><br>          	
+<td valign="bottom"><u><B>( {PENANGGUNG_JAWAB} )</B></U> <br>
+       	  </td>
+	  </tr>
+          
+        </table></td>
+    </tr>
+
+
+
+
+</table>
+{PINHAL}
+<!-- end print_biaya_pelayanan_rekap_jalan.html -->
+<center>

@@ -1,0 +1,53 @@
+<!-- start advance_settlement_report -->
+<script src="images/calendar2.js" type=text/javascript></script>
+<script src="images/calendar2-en.js" type=text/javascript></script>
+<script src="images/calendar2-start.js" type=text/javascript></script>
+
+<!-- <h2>Advance Settlement Report <font size=1>As Per {sdate} until {edate}</font></h2> -->
+<h2>Advance Settlement Report <font size=1>As Per until {edate}</font></h2>
+
+<script language="javascript">
+function just_reload()
+{
+	frm.action = frm.action + '&reload=t';
+	frm.submit();
+}
+</script>
+<br /><br />
+<div id="tableOut"></div>
+<br /><br />
+<div id="tableIn">
+	<table width="100%" >
+		<tr> 
+			<td width="4%" align="center" valign="middle" class="title" >NO</td>
+			<td width="20%" align="center" valign="middle" class="title" >KODE PENCAIRAN </td>
+			<td width="23%" align="center" valign="middle" class="title" >NAMA PENGAJU </td>
+			<td width="14%" align="center" valign="middle" class="title" >DESKRIPSI</td>
+			<td width="7%" align="center" valign="middle" class="title" >TGL</td>
+			<td width="19%" align="center" valign="middle" class="title" >JUMLAH UANG</td>
+			<td width="13%" align="center" valign="middle" class="title" >SALDO</td>
+	 	</tr>
+
+<!-- BEGIN DYNAMIC BLOCK: row -->
+
+<!-- BEGIN DYNAMIC BLOCK: row_d -->
+		<tr class=""> 
+			<td height="25" align="center" valign="middle">{no}</td>
+			<td align="center" valign="middle" nowrap="nowrap">{vkode}</td>
+			<td height="25" align="{align_pengaju}" valign="middle" nowrap="nowrap">{vpengaju}</td>
+			<td height="25" align="center" valign="middle" nowrap="nowrap">{ref_text}</td>
+			<td height="25" align="center" valign="middle" nowrap>{mydate}</td>
+			<td height="25" align="right" valign="middle" nowrap>{myamount}</td>
+			<td align="right" valign="middle" nowrap>{saldo}</td>
+	 	</tr>		
+<!-- END DYNAMIC BLOCK: row_d -->
+		<tr class="rowB"> 
+			<td height="25" align="right" valign="middle" colspan="5">Total {vpengaju}</td>
+			<td height="25" align="right" valign="middle" nowrap>{jml_myamount}</td>
+			<td align="right" valign="middle" nowrap>{jml_saldo}</td>
+		</tr>
+
+<!-- END DYNAMIC BLOCK: row -->
+	</table>	
+</div>
+<!-- end advance_settlement_report -->

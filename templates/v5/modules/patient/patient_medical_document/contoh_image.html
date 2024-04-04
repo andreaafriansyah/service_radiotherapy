@@ -1,0 +1,50 @@
+<link href="assets/literallycanvas-0.4.11/css/literallycanvas.css" rel="stylesheet">
+<script src="assets/literallycanvas-0.4.11/js/react-with-addons.js"></script>
+<script src="assets/literallycanvas-0.4.11/js/literallycanvas.js"></script>
+
+<h2>KONDISI PASIEN TEST</h2>
+<p>Kondisi: <input type="text" myid="check_cara" name="kondisi"><br></p>
+<br>
+
+<input type="hidden" myid="check_cara" name="huhuy" id="huhuy"><br>
+
+<div id="gambar"> </div>
+
+<script type="text/javascript">
+var myshape;
+var lc;
+
+$(document).ready(function() {
+
+  var newImage = new Image();
+
+  if (typeof myjson !== 'undefined') {
+    var mydata1 = JSON.parse(myjson);
+    $('#huhuy').val(mydata1.huhuy);
+  }
+
+  if ($('#huhuy').val().length > 0) {
+    newImage.src = $('#huhuy').val();
+  } else  {           
+    newImage.src ='images/odontogram.png';
+  }
+
+  myshape =  LC.createShape('Image', {x: 1, y: 1, image: newImage, scale: 1,});         
+  lc = LC.init(document.getElementById('gambar'),{imageURLPrefix: 'assets/literallycanvas-0.4.11/img/',tools: LC.defaultTools, width: myshape.image.width, height: myshape.image.height,});     
+
+  lc.saveShape(myshape);        
+
+  var unsubscribe = lc.on('drawingChange', function() {
+    $('#huhuy').val(lc.getImage().toDataURL());
+  });
+  //unsubscribe();  // stop listening
+
+  
+});
+
+</script>
+<div id="luar">
+<p>Lokasi: <input type="text" myid="check_cara" name="lokasi"><br></p>
+
+</div>
+

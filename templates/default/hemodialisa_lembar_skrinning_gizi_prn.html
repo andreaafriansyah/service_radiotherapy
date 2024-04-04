@@ -1,0 +1,219 @@
+<!-- START: hemodialisa_lembar_skrinning_gizi_prn.html -->
+
+<style type="text/css">
+	table tr th { vertical-align: middle; }
+	table tr td { vertical-align: middle; }
+	table tfoot { font-weight: bold; }
+	h2 span { text-transform: uppercase; font-weight: bold; }
+</style>
+
+<!-- BEGIN DYNAMIC BLOCK: XLSHIDE -->
+<div id="functions">
+    <ul>
+        <li><a href="#" onClick="window.print();">Print</a></li>
+        <li><a href="#" onClick="window.close();">Close</a></li>
+    </ul>
+</div>
+<!-- END DYNAMIC BLOCK: XLSHIDE -->
+
+<div id="previews">
+    <table width="100%" class="bdr1 pad">
+        <tr>
+            <td align="center" rowspan="5">
+                <img src="{RSLOGO}" width="50px;"><br><br>
+                <p style="font-size: 14px;"><b>{RSNAME} {RSCITY}</b></p>
+            </td>
+            <td align="center" colspan="4">
+                <p style="font-size: 14px;">
+                    <b>{TITLE}</b>
+                    <span>{SUBTITLE}</span>
+                </p>
+            </td>
+        </tr>
+        <tr>
+        	<td>Nama Pasien</td>
+        	<td>: {VNAMA}</td>
+        	<td>Ruang</td>
+        	<td>: {VRUANG}</td>
+        </tr>
+        <tr>
+        	<td>RM</td>
+        	<td>: {VRM}</td>
+        	<td>Kelas</td>
+        	<td>: {VCLASS}</td>
+        </tr>
+        <tr>
+        	<td>Tgl Lahir / Umur</td>
+        	<td>: {VTGL_LHR} / {VUMUR}</td>
+        	<td>Tgl Masuk</td>
+        	<td>: {VTGL_MSK}</td>
+        </tr>
+        <tr>
+        	<td>Jenis Kelamin</td>
+        	<td>: {VJK}</td>
+        	<td>Jam</td>
+        	<td>: {VTIME}</td>
+        </tr>
+    </table>
+
+    <table width="100%" class="bdr1 pad" style="margin-top: 20px;">
+		<thead>
+			<tr>
+				<th>Resiko Ringan</th>
+				<th width="5%">&nbsp;</th>
+				<th>Resiko Sedang</th>
+				<th width="5%">&nbsp;</th>
+				<th>Resiko Berat</th>
+				<th width="5%">&nbsp;</th>
+			</tr>
+		</thead>
+		<tbody>
+			<tr>
+				<td class="label">BB Turun 2,5 - 5 Kg Dalam 6 Bulan Terakhir</td>
+				<td align="center">{ringan_bb_las2}</td>
+				<td class="label">BB Turun 5 - 7 Kg Dalam 6 Bulan Terakhir</td>
+				<td align="center">{sedang_bb_las2}</td>
+				<td class="label">BB Turun &gt;7 Kg Dalam 6 Bulan Terakhir</td>
+				<td align="center">{berat_bb_las2}</td>
+			</tr>
+			<tr>
+				<td class="label">BB (RBW) = 80 - 120 %</td>
+				<td align="center">{ringan_rbw2}</td>
+				<td class="label">BB (RBW) = 70 - 80 % Atau 120 - 130 %</td>
+				<td align="center">{sedang_rbw2}</td>
+				<td class="label">BB (RBW) = &lt;70 - &gt;130 %</td>
+				<td align="center">{berat_rbw2}</td>
+			</tr>
+			<tr>
+				<td class="label">IMT = 18,5 - 20 Kg / M2</td>
+				<td align="center">{ringan_imt2}</td>
+				<td class="label">IMT = 17 - 18 Kg / M2 Atau 30 - 35 Kg / M2</td>
+				<td align="center">{sedang_imt2}</td>
+				<td class="label">IMT = &lt;17 Kg Sampai &gt;35 Kg / M2</td>
+				<td align="center">{berat_imt2}</td>
+			</tr>
+			<tr>
+				<td class="label">Mual / Muntah Ringan, Diare</td>
+				<td align="center">{ringan_muntah2}</td>
+				<td class="label">Mual Muntah Berkepanjangan</td>
+				<td align="center">{sedang_muntah2}</td>
+				<td class="label">Malabsorpsi</td>
+				<td align="center">{berat_muntah2}</td>
+			</tr>
+			<tr>
+				<td class="label">Nafsu Makan Turun</td>
+				<td align="center">{ringan_makan2}</td>
+				<td class="label">Tidak Ada Nafsu Makan</td>
+				<td align="center">{sedang_makan2}</td>
+				<td class="label">Mendapat Makanan Parenteral Atau MLP</td>
+				<td align="center">{berat_makan2}</td>
+			</tr>
+			<tr>
+				<td class="label">Gangguan Menelan Dan Menyunyah</td>
+				<td align="center">{ringan_dekub2}</td>
+				<td class="label">Decubitus Ringan Atau Ada Luka Terbuka Lainnya</td>
+				<td align="center">{sedang_dekub2}</td>
+				<td class="label">Decubitus Berat Atau Luka Terbuka Tidak Sembuh Sembuh</td>
+				<td align="center">{berat_dekub2}</td>
+			</tr>
+			<tr>
+				<td class="label">Atherosklerosis, Peningkatam Profil Lemak</td>
+				<td align="center">{ringan_kanker2}</td>
+				<td class="label">Terapi Stadium Awal Penyakit Kanker Dan Kemo</td>
+				<td align="center">{sedang_kanker2}</td>
+				<td class="label">Kanker Lanjut Dengan Kakesia</td>
+				<td align="center">{berat_kanker2}</td>
+			</tr>
+			<tr>
+				<td class="label">Menjalani Operasi Ringan</td>
+				<td align="center">{ringan_operasi2}</td>
+				<td class="label">Menjalani Operasi Besar</td>
+				<td align="center">{sedang_operasi2}</td>
+				<td class="label">Menjalani Operasi Saluran Cerna</td>
+				<td align="center">{berat_operasi2}</td>
+			</tr>
+			<tr>
+				<td class="label">Anemia</td>
+				<td align="center">{ringan_anemia2}</td>
+				<td class="label">DM Tidak Terkontrol</td>
+				<td align="center">{sedang_anemia2}</td>
+				<td class="label">Malnutrisi</td>
+				<td align="center">{berat_anemia2}</td>
+			</tr>
+			<tr>
+				<td class="label">Ulkus</td>
+				<td align="center">{ringan_ulkus2}</td>
+				<td class="label">Gangguan Saluran Cerna, Pendarahan Saluran Cerna</td>
+				<td align="center">{sedang_ulkus2}</td>
+				<td class="label">Pasien Di ICU, Luka Bakar</td>
+				<td align="center">{berat_ulkus2}</td>
+			</tr>
+			<tr>
+				<td class="label">Istirahat Di Tempat Tidur</td>
+				<td align="center">{ringan_rest2}</td>
+				<td class="label">Menderita Penyakit Jantung</td>
+				<td align="center">{sedang_rest2}</td>
+				<td class="label">Mengalamai Sepsis</td>
+				<td align="center">{berat_rest2}</td>
+			</tr>
+			<tr>
+				<td class="label">Dehidrasi Ringan</td>
+				<td align="center">{ringan_dehid2}</td>
+				<td class="label">Stroke</td>
+				<td align="center">{sedang_dehid2}</td>
+				<td class="label">Trauma Multiple</td>
+				<td align="center">{berat_dehid2}</td>
+			</tr>
+			<tr>
+				<td class="label">Albumin 3,2 - 3,4 Mg / Dl</td>
+				<td align="center">{ringan_albumin2} </td>
+				<td class="label">Albumin 2.8 - 3.1 Mg / Dl</td>
+				<td align="center">{sedang_albumin2} </td>
+				<td class="label">Albumin < 2,8 Mg / Dl</td>
+				<td align="center">{berat_albumin2}</td>
+			</tr>
+			<tr>
+				<td class="label">Total Limfosit 1200 - 1500 sel / m3</td>
+				<td align="center">{ringan_limfosit2}</td>
+				<td class="label">Total Limfosit 900 - 1200 sel / m3</td>
+				<td align="center">{sedang_limfosit2}</td>
+				<td class="label">Total Limfosit 900 sel / m3</td>
+				<td align="center">{berat_limfosit2}</td>
+			</tr>
+			<tr>
+				<td class="label">Depresi Ringan</td>
+				<td align="center">{ringan_depresi2}</td>
+				<td class="label">Depresi Sedang</td>
+				<td align="center">{sedang_depresi2}</td>
+				<td class="label">Depresi Berat</td>
+				<td align="center">{berat_depresi2}</td>
+			</tr>
+			<tr>
+				<td class="label">Demam Ringan</td>
+				<td align="center">{ringan_demam2}</td>
+				<td class="label">Demam Ringan</td>
+				<td align="center">{sedang_demam2}</td>
+				<td class="label">Demam Tinggi</td>
+				<td align="center">{berat_demam2}</td>
+			</tr>
+		</tbody>
+		<tfoot>
+			<tr>
+				<td class="label"><b>Kesimpulan</b></td>
+				<td class="label" colspan="5"><font id="kesimpulan_font">{VKES}</font><input type="hidden" name="kesimpulan" id="kesimpulan" value="{VKES}" /></td>
+			</tr>
+	</table>
+
+	<div class="tp1" id="ftr">
+    	<div class="ful" id="hhr">
+    		<ul class="lng">
+    			<li><span style="width: 90px;"><b>Kesimpulan</b></span> :</li>
+                <li><span style="width: 90px;">Risiko Ringan</span> : Bila Terdapat 1 Risiko Ringan</li>
+                <li><span style="width: 90px;">Risiko Sedang</span> : Bila Terdapat 2 Risiko Ringan Atau 1 Risiko Sedang</li>
+                <li><span style="width: 90px;">Risiko Berat</span> : Bila Terdapat 3 Risiko Ringan Atau 2 Risiko Sedang Atau 1 Risiko Berat</li>
+    		</ul>
+        </div>
+    </div>
+</div>
+
+<!-- END: hemodialisa_lembar_skrinning_gizi_prn.html -->

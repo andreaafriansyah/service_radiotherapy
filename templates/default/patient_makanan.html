@@ -1,0 +1,64 @@
+<!-- start patient_makanan.html -->
+
+<div align="center"> <font size="3"> {MAKANAN PASIEN} </font></div>
+  
+<table width="100%"   >
+  <tr > 
+    <td width="136">{No.Registrasi}</td>
+    <td width="431">: {NOREG}tt</td>
+  </tr>
+  <tr > 
+    <td>{No.Rekam_Medis}</td>
+    <td>: {VNOREG}</td>
+  </tr>
+  <tr > 
+    <td>{Nama Pasien}</td>
+    <td>: {NAME_REAL} {NAME_FAMILY}</td>
+  </tr>
+  <tr > 
+    <td>{Alamat}</td>
+    <td>: {VALT}</td>
+  </tr>
+  <tr > 
+    <td>{Info Ruang Inap}</td>
+    <td>: {RUANG}</td>
+  </tr>
+  <tr > 
+    <td colspan="2"><hr> </td>
+  </tr>
+</table>
+<table width="100%"   >
+  <tr > 
+    <td colspan="7"  ><img src="images/icon/discharge.gif" width="16" align="absmiddle"> {List Makanan Pasien}</td>
+  </tr>
+ </table><br />
+ <table width="100%"   >
+  <tr > 
+    <td width="51" align="center" >NO</td>
+    <td width="112" align="center" >{TANGGAL}</td>
+    <td width="69" align="center" >{JAM}</td>
+    <td width="131" align="center" >{NO MENU}</td>
+    <td width="176" align="center" >{DOKTER}</td>
+    <td width="278" align="center" >{RUANGAN}</td>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr bgcolor="#DEE0E0" onClick="NewWindow('?mod=makanan&cmd=detail_menu&idmak={VIDMAK}&{SID}','detail',800,700,'yes')"> 
+    <td align="center">{VNO}</td>
+    <td align="center">{DATE}</td>
+    <td align="center">{JAM}</td>
+    <td align="center"><a href="#" onClick="NewWindow('?mod=makanan&cmd=detail_menu&idmak={VIDMAK}&{SID}','detail',800,700,'yes');return false;">{VNOMENU}</a></td>
+    <td align="center">{VDOKTER}</td>
+    <td align="center">{VRUANGAN}</td>
+      </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  {KOSONG} 
+</table>
+<BR>
+<CENTER>
+<input type="button" value=" Refresh "  onClick="window.location.reload();">
+&nbsp;&nbsp;&nbsp;
+<input type=button value="{Menu Baru}" class=buttons onClick="NewWindow('?mod=makanan&cmd=menu_baru&item=baru&regpid={VREGPID}&pid={VPID}&{SID}', 'makanan_baru', 800, 700, 'yes')">
+&nbsp;&nbsp;&nbsp;
+<input type="button" value=" {Tutup} "  onClick="window.close();"></CENTER>
+<!-- end patient_makanan-->
+<p>&nbsp;</p>

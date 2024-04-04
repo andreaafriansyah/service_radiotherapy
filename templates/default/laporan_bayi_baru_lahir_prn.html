@@ -1,0 +1,58 @@
+<!-- START: laporan_bayi_baru_lahir_prn.html -->
+
+<style type="text/css">
+	table tr th { vertical-align: middle; }
+	h2 span { text-transform: uppercase; font-weight: bold; }	
+</style>
+
+<!-- BEGIN DYNAMIC BLOCK: XLSHIDE -->
+<div id="functions">
+    <ul>
+        <li><a href="#" onClick="window.print();">Print</a></li>
+        <li><a href="#" onClick="window.close();">Close</a></li>
+    </ul>
+</div>
+<!-- END DYNAMIC BLOCK: XLSHIDE -->
+
+<div id="previews">
+    <div id="lhd" style="margin-top: -5px;">
+        <div class="lgo" style="margin-bottom: 25px;"><img src="{RSLOGO}" style="height: 95px;"></div>
+        <div class="ttl" style="margin-left: 10px ; margin-top: 10px">
+            <span class="nme">{RSNAME}</span>
+            <span>{RSADDR}</span>
+            <span>Phone : {RSPHONE}, Fax : {RSFAX}</span>
+            <span>{RSCITY} - {RSPROV}</span>
+        </div>
+    </div>
+
+    <h2 class="bdr">{TITLE}</h2>
+
+    <table width="100%" class="bdr1 pad">
+		<thead>
+			<th>No</th>
+			<th>Nama Ibu</th>
+			<th>Nama Bayi</th>
+			<th>RM Bayi</th>
+			<th>Tanggal Lahir Bayi</th>
+			<th>Berat Bayi</th>
+			<th>Panjang Bayi</th>
+			<th>Meninggal</th>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr>
+				<td align='center'>{VNO}</td>
+				<td>{VNAMA_IBU}</td>
+				<td>{VNAMA_BAYI}</td>
+				<td align='center'>{VRM_BAYI}</td>
+				<td align='center'>{VTGLLAHIR_BAYI}</td>
+				<td align='center'>{VBERAT_BAYI}</td>
+				<td align='center'>{VPANJANG}</td>
+				<td align='center'>{VDEAD}</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+	</table>
+</div>
+
+<!-- END: laporan_bayi_baru_lahir_prn.html -->

@@ -1,0 +1,34 @@
+<!-- start report_unbill_out_exc.html -->
+<table width="100%"  align="center"  >
+    <tr> 
+      <td width="65%" align="center">{RS NAME}<br />
+        {RS ADDRESS}, {RS CITY}<br />
+        {RS PHONE}<br />
+        <br />
+        UNBILL {TIPE} REPORT </td>
+    </tr>
+</table>
+<br>
+<table width="100%"  align="center"  >
+  <tr>
+    <td width="7%" align="center">{MRN}</td>
+    <td width="30%" align="center">{NAME}</td>
+    <td width="15%" align="center">{ADM DATE} / {TIME}</td>
+    <td width="30%" align="center">{CORP CODE} </td>
+    <td align="center">{TOTAL}</td>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+    <td align="center">{MRN}</td>
+    <td>{NAME}</td>
+    <td align="center">{ADM DATE}</td>
+    <td>{CORP CODE} </td>
+    <td align="right">{TOTAL}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  <tr>
+    <td colspan="4" align="right">{TOTAL} &nbsp;&nbsp;&nbsp;</td>
+    <td align="right">{VTOTAL}</td>
+  </tr>
+</table>
+<!-- end report_unbill_out_exc.html -->

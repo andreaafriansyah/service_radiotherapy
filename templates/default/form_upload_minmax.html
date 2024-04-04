@@ -1,0 +1,38 @@
+<!-- START: form_upload_minmax.html -->
+
+<div class="listing">
+	<table width="100%">
+		<thead>
+			<tr>
+				<th width="5%">No</th>
+				<th width="5%">Kode Barang</th>
+				<th width="10%">Nama Barang</th>
+				<th width="5%">Satuan</th>
+				<th width="10%">Min Stok</th>
+				<!-- <th width="10%">ROP Stok</th> -->
+				<th width="10%">Max Stok</th>
+				<th width="10%">Buffer</th>
+				<th width="10%">Kode Gudang</th>
+				<th width="10%">Kode Rak Penyimpanan</th>
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr>
+				<td align="center">{VNO}</td>
+				<td align="center">{VKODE_BRG}</td>
+				<td>{VNAMA_BRG}</td>
+				<td align="center">{VKODE_SAT}</td>
+				<td align="center">{VMIN}</td>
+				<!-- <td align="center">{VROP}</td> -->
+				<td align="center">{VMAX}</td>
+				<td align="center">{VBUFFER}</td>
+				<td align="center">{VGUDANG}</td>
+				<td align="center">{VRAK_PENYIMPANAN}</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+	</table>
+</div>
+
+<!-- END: form_upload_minmax.html -->

@@ -1,0 +1,322 @@
+<!-- start package_form.html--> 
+<script language='javascript'>
+var l= new Array();
+var r= new Array();
+var r0= new Array();
+{VAR_R}
+var LIST_ROW = new Array( {LIST_ROW} );
+var MAX_ROW = {MAX_ROW};
+
+//function tam_param_rad(nm, hrg, vid, b, ket1, keta1, ketb1, hrg1, bphid)
+function tam_param_rad(nm, hrg, vid, b, head_id,   hrg_1, hrg_2, hrg_3, hrg_4)
+{	
+  var k,u,t,v,trf_r;
+	t=new Array();	
+
+	eval("r=r"+head_id);	
+	if(b=='add')
+	{
+		//alert('		k=r.length ' + 		r.length)
+		/*was
+		k=r.length;
+		r[k]=new Array();
+		r[k][0]=vid;
+		r[k][1]=nm;
+		r[k][2]=hrg; */
+		
+		eval("k=r"+head_id+".length");
+		eval("r"+head_id+"[k]=new Array()");
+		eval("r"+head_id+"[k][0]=vid");
+		eval("r"+head_id+"[k][1]=nm");
+		eval("r"+head_id+"[k][2]=hrg");
+		eval("r"+head_id+"[k][3]=1");
+		
+		if (head_id == 5 || head_id == 3)
+		{
+			eval("r"+head_id+"[k][4]=hrg_1");
+			eval("r"+head_id+"[k][5]=hrg_2");
+			eval("r"+head_id+"[k][6]=hrg_3");
+			eval("r"+head_id+"[k][7]=hrg_4");
+		}
+		
+	}	
+	
+	if(b=='del')
+	{	
+		eval("r=r"+head_id);
+
+		u=0;
+		for(j=0;j<r.length;j++)
+		{
+			if(r[j][0]!=vid)
+			{
+				t[u]=r[j];
+				u++;
+			}
+		}
+		r=new Array();
+		r=t;
+		eval("r"+head_id+"= r");
+
+	}
+
+			/*was
+			ket.innerHTML='';
+			keta.innerHTML='';
+			ketb.innerHTML='';
+			hrg.innerHTML='';*/
+
+			//reset nilai ket, keta, ketb dan harganya
+			eval("ket"+head_id+".innerHTML=''");		
+			eval("keta"+head_id+".innerHTML=''");		
+			eval("ketb"+head_id+".innerHTML=''");		
+			eval("qty"+head_id+".innerHTML=''");		
+			eval("hrg"+head_id+".innerHTML=\"Rp. 0,00&nbsp;&nbsp;\"");		
+			bphid = 'bphid['+head_id+']';
+
+			trf_r=0;
+			for(i=0;i<r.length;i++)
+			{		
+				
+				
+				
+				if (head_id!=5 && head_id!=3)
+				{
+						
+						v="<table width='100%'><tr><td align='right' height='25'>"+r[i][1]+"</td></tr></table>";
+						v+="<input name=\"rad"+head_id+"["+i+"][0]\" type=\"hidden\" value=\""+r[i][0]+"\">";
+						v+="<input name=\"rad"+head_id+"["+i+"][1]\" type=\"hidden\" value=\""+r[i][1]+"\">";
+						v+="<input name=\"rad"+head_id+"["+i+"][2]\" type=\"hidden\" value=\""+r[i][2]+"\">";
+						v+="<input name=\"rad"+head_id+"["+i+"][3]\" type=\"hidden\" value=\""+r[i][3]+"\">";
+		
+		
+						z="<table width='100%'><tr><td height='25' align='right'>&nbsp&nbsp Rp. "+r[i][2]+",00</td></tr></table>";
+
+						y="<table width='100%'><tr><td height='25'>";
+						//y="";
+						y+="<input name=\"tar_rad"+head_id+"["+i+"]\" type=\"text\" value=\""+r[i][2]+"\" class=\"textbox\" onBlur=\"tarif("+head_id+");\"> ";
+						y+="</td></tr></table>";
+				}
+				else
+				{
+					//untuk bphid = 3 
+					//maka tampilkan kolomnya sebanyak 4 txtbox
+
+						v="<table width='100%'><tr><td align='right' height='25'>"+r[i][1]+"</td></tr></table>";
+						v+="<input name=\"rad"+head_id+"["+i+"][0]\" type=\"hidden\" value=\""+r[i][0]+"\">";
+						v+="<input name=\"rad"+head_id+"["+i+"][1]\" type=\"hidden\" value=\""+r[i][1]+"\">";
+						v+="<input name=\"rad"+head_id+"["+i+"][2]\" type=\"hidden\" value=\""+r[i][2]+"\">";
+						v+="<input name=\"rad"+head_id+"["+i+"][3]\" type=\"hidden\" value=\""+r[i][3]+"\">";
+						v+="<input name=\"rad"+head_id+"["+i+"][4]\" type=\"hidden\" value=\""+r[i][4]+"\">";
+						v+="<input name=\"rad"+head_id+"["+i+"][5]\" type=\"hidden\" value=\""+r[i][5]+"\">";
+						v+="<input name=\"rad"+head_id+"["+i+"][6]\" type=\"hidden\" value=\""+r[i][6]+"\">";
+						v+="<input name=\"rad"+head_id+"["+i+"][7]\" type=\"hidden\" value=\""+r[i][7]+"\">";
+		
+						z="<table width='100%'><tr>";	
+			//			z+="<td height='25' align='right'>&nbsp&nbsp Rp. "+r[i][2]+",00</td>";
+						z+="<td height='25' align='right'>&nbsp&nbsp Rp. "+r[i][4]+",00</td>";
+						z+="<td height='25' align='right'>&nbsp&nbsp Rp. "+r[i][5]+",00</td>";
+						z+="<td height='25' align='right'>&nbsp&nbsp Rp. "+r[i][6]+",00</td>";
+						z+="<td height='25' align='right'>&nbsp&nbsp Rp. "+r[i][7]+",00</td>";
+						z+="</tr></table>";	
+
+
+						y="<table width='25%%'><tr>";
+						//y+="<td>Cost Dr </td><td>Cost Other</td><td>Cost Jo</td><td>Sales Rs</td></tr><tr >";
+				
+					//	y+="<td height='25'><input name=\"tar_rad"+head_id+"["+i+"]\" type=\"text\" value=\""+r[i][2]+"\" width=\"25%\" class=\"textbox\" onBlur=\"tarif("+head_id+");\"></td> ";
+					//	y+="<td height='25'><input name=\"tar_rad"+head_id+"["+(i+1)+"]\" type=\"text\" value=\""+r[i][2]+"\"  width=\"25%\" class=\"textbox\" onBlur=\"tarif("+head_id+");\"></td> ";
+						
+						y+="<td height='25'><input name=\"tar_rad"+head_id+"["+((i*4)+1)+"]\" type=\"text\" style=\"width:80px\" value=\""+r[i][4]+"\"  width=\"25\" class=\"textbox\" onBlur=\"tarif("+head_id+");\"></td> ";
+						y+="<td height='25'><input name=\"tar_rad"+head_id+"["+((i*4)+2)+"]\" type=\"text\" style=\"width:80px\" value=\""+r[i][5]+"\"  width=\"25\" class=\"textbox\" onBlur=\"tarif("+head_id+");\"></td> ";
+						y+="<td height='25'><input name=\"tar_rad"+head_id+"["+((i*4)+3)+"]\" type=\"text\" style=\"width:80px\" value=\""+r[i][6]+"\"  width=\"25\" class=\"textbox\" onBlur=\"tarif("+head_id+");\"></td> ";
+						y+="<td height='25'><input name=\"tar_rad"+head_id+"["+((i*4)+4)+"]\" type=\"text\" style=\"width:80px\" value=\""+r[i][7]+"\"  width=\"25\" class=\"textbox\" onBlur=\"tarif("+head_id+");\"></td> ";
+						y+="</tr></table>";
+
+				}
+
+				//was v+=ket.innerHTML;
+				eval("v+=ket"+head_id+".innerHTML");		
+				
+				//was z+=keta.innerHTML;
+				eval("z+=keta"+head_id+".innerHTML");		
+				
+				//was y+=ketb.innerHTML;
+				eval("y+=ketb"+head_id+".innerHTML");		
+				
+				x="<table width='100%'><tr><td height='25'>";
+				x+="<input name=\"qty"+head_id+"["+i+"]\" type=\"text\" value=\""+1+"\" class=\"textbox\"  style=\"width:40px\" onBlur=\"tarif("+head_id+");\"> ";
+				x+="</td></tr></table>";
+				eval("x+=qty"+head_id+".innerHTML");		
+
+				trf_r=trf_r+r[i][2];  		
+				//was ket.innerHTML=v;
+				eval( "ket"+head_id+".innerHTML=v");		
+				//was keta.innerHTML=z;
+				eval("keta"+head_id+".innerHTML=z");		
+				//was ketb.innerHTML=y;
+				eval("ketb"+head_id+".innerHTML=y");		
+				eval("qty"+head_id+".innerHTML=x");		
+			}
+			
+			//was hrg.innerHTML="Rp. "+trf_r+",00&nbsp&nbsp";
+			eval("hrg"+head_id+".innerHTML=\"Rp. \"+trf_r+\",00&nbsp&nbsp \"");		
+			
+			if(trf_r<=0)MWJ_findObj(bphid).checked=false;
+				else MWJ_findObj(bphid).checked=true;
+				
+						
+			return tarif(head_id);
+}
+
+
+function del_param_rad(head_id)
+{	
+
+	r=new Array();
+	eval("r"+head_id+"=new Array()");
+	eval("ket"+head_id+".innerHTML=''");		
+	eval("keta"+head_id+".innerHTML=''");		
+	eval("ketb"+head_id+".innerHTML=''");		
+	eval("qty"+head_id+".innerHTML=''");		
+	eval("hrg"+head_id+".innerHTML=\"Rp. 0,00&nbsp;&nbsp;\"");		
+
+	return tarif(head_id);
+}
+
+
+function tarif(head_id)
+{	
+	var trf,hrg,st,tot;
+	frm.subtot.innerHTML="";
+	frm.total.innerHTML="";
+	trf=tot=0;
+
+	
+  
+	for(idx=0;idx<LIST_ROW.length;idx++) 
+	{ 
+
+ 		i = LIST_ROW[idx];
+		//alert(i);
+		re = /Rp. /i;
+	 // alert(re);
+		r=new Array();
+		eval("r=r"+i);	
+		eval("hrg=hrg"+i+".innerHTML");
+		
+		if(MWJ_findObj('bphid['+i+']').checked) 
+				tot=tot+parseFloat(hrg.replace(re, ""));
+		
+				
+		//if((MWJ_findObj('bphid[9]').checked)&&(i==9)){
+		
+		if (MWJ_findObj('bphid['+i+']').checked)
+ 		{
+	
+			if(r.length==0)
+				MWJ_findObj('bphid['+i+']').checked=false;
+			else
+			{
+					for(j=0;j<r.length;j++)
+					{	
+
+						if(!checkBlankAndNumber(MWJ_findObj('tar_rad'+i+'['+j+']')))
+						{
+							MWJ_findObj('tar_rad'+i+'['+j+']').value  = 0;
+							return false;
+						}
+					//	alert('nilai bphid ' + i + ', nilai j nya ' + j);
+					
+						if(i!= 5 && i!=3)
+						{
+							trf = trf+parseFloat(MWJ_findObj('tar_rad'+i+'['+j+']').value);	
+							eval("MWJ_findObj('rad"+i+"["+j+"][2]').value = MWJ_findObj('tar_rad"+i+"["+j+"]').value;")
+						}
+						else
+						{
+							trf = trf+parseFloat(MWJ_findObj('tar_rad'+i+'['+((j*4)+1)+']').value)
+										+parseFloat(MWJ_findObj('tar_rad'+i+'['+((j*4)+2)+']').value)
+										+parseFloat(MWJ_findObj('tar_rad'+i+'['+((j*4)+3)+']').value)
+										+parseFloat(MWJ_findObj('tar_rad'+i+'['+((j*4)+4)+']').value);	
+							
+							eval("MWJ_findObj('rad"+i+"["+j+"][4]').value = MWJ_findObj('tar_rad"+i+"["+((j*4)+1)+"]').value;")
+							eval("MWJ_findObj('rad"+i+"["+j+"][5]').value = MWJ_findObj('tar_rad"+i+"["+((j*4)+2)+"]').value;")
+							eval("MWJ_findObj('rad"+i+"["+j+"][6]').value = MWJ_findObj('tar_rad"+i+"["+((j*4)+3)+"]').value;")
+							eval("MWJ_findObj('rad"+i+"["+j+"][7]').value = MWJ_findObj('tar_rad"+i+"["+((j*4)+4)+"]').value;")
+						}
+
+							//masukkan data quantity
+							eval("MWJ_findObj('rad"+i+"["+j+"][3]').value = MWJ_findObj('qty"+i+"["+j+"]').value;")
+						
+					}			
+				}
+
+		 }	
+		 
+		 eval("r"+i+"= r");
+	
+	}	
+	frm.subtot.value=tot;
+	frm.total.value=trf;
+	subtot.innerHTML="Rp. "+tot+",00&nbsp;&nbsp;";
+	total.innerHTML="Rp. "+trf +",00&nbsp;&nbsp;";
+	
+}
+</script>
+<body onLoad="tarif(0);">
+<h1>{Paket}</h1>
+<form name="frm" method="post" action="?mod=package&cmd=act_paket&mpid={vmpid}&{SID}" onSubmit="if(!checkBlank(frm.tdkcode)) return false;if(!checkBlank(frm.tdkname)) return false;if(frm.subtot.value<=0){alert('Please select at least one module');return false;}">
+<input name="mpid" type="hidden" value="{vmpid}">
+<input name="subtot" type="hidden" value="{vsubtot}">
+<input name="total" type="hidden" value="{vsubtot}">
+<input name="tipe" type="hidden" value="{vtipe}">
+  <table width="100%">
+    <tr> 
+      <td width="15%" class="label">{Kode_Paket}</td>
+      <td width="20%"><input type="text" name="tdkcode"  value="{package_code}" style="width: 100%;"></td>
+      <td width="15%" class="label">{Nama_Paket}</td>
+      <td><input type="text" name="tdkname"  value="{package_name}" style="width: 100%;"></td>
+    </tr>
+  </table>
+  <div class="tableTitle" style="margin:0;">{Modul_Package}</div>
+  <table width="100%">
+    <tr> 
+      <th width="2%">&nbsp;</th>
+      <th  width="35%" colspan="2" >{Nama}</th>
+      <th width="20%" >{Tarif_Dasar}<br> (Cost dr, Cost Other, Cost Jo, Sales Rs)</th>
+      <th width="20%" >{Harga} <br> (Cost dr, Cost Other, Cost Jo, Sales Rs) </th>
+      <th width="5%" >{Jumlah}</th>
+    </tr>
+    	<!-- BEGIN DYNAMIC BLOCK: row -->
+	<tr> 
+	<!-- td><input type="checkbox" name="bphid[{VIN}]" value="{VMID}" onClick="{VON}"></td !-->
+      		<td width="5%" align="center">{CHECK}</td>
+      		<td width="35%"colspan="2">{VNM}<br> <div id="ket{VIN}"></div></td>
+      		<td width="20%" align="right"><div id="hrg{VIN}">&nbsp;&nbsp;{VTRF}</div>
+        	<div id="keta{VIN}"></div></td>
+      		<td width="20%" >{VHRG}
+		<div id="ketb{VIN}"></div></td>
+      		<td width="5%" >{VQTY}
+      		  <div id="qty{VIN}"></div></td>
+    	</tr>     	
+    	<!-- END DYNAMIC BLOCK: row -->    	
+    	<!-- BEGIN DYNAMIC BLOCK: row2 -->
+    	{DATA2}    	
+    	<!-- END DYNAMIC BLOCK: row2 -->    	
+    	<!-- BEGIN DYNAMIC BLOCK: row1 -->
+    	{DATA}    	
+    	<!-- END DYNAMIC BLOCK: row1 -->    	
+    <tr>
+      <td class="label">&nbsp;</td>
+      <td colspan="2" align="right" class="label">&nbsp;Total :&nbsp;&nbsp;&nbsp;        </td>
+      <td align="right" class="label"><div id="subtot">Rp. 0,00&nbsp;&nbsp;</div></td>
+      <td align="right" class="label"><div id="total">Rp. 0,00&nbsp;&nbsp;</div></td>
+      <td class="label">&nbsp;</td>
+    </tr>
+  </table>
+  <input type="submit" name="Submit" value="{Simpan}" >
+  <input name="button" type="button"  onClick="window.history.back();" value="Back">
+</form>
+</body>
+<!-- start package_form.html-->

@@ -1,0 +1,167 @@
+<!-- start farmasi_purchasing_list_po.html -->
+<script type="text/javascript" src="assets/scripts/jquery.chainedSelects.js"></script>
+<link rel="stylesheet" href="templates/v5/js/plugin/select2/css/select2.min.css">
+<script src="templates/v5/js/plugin/select2/js/select2.min.js"></script>
+<style type="text/css">
+    .select2-container { width: 100% !important; }
+
+    form fieldset div span { padding: 0px 0; margin:0px 0; }
+
+    .select2-container--default .select2-selection--single { padding-left: 5px !important; }
+
+    .select2-results { font-size: 80%; }
+</style>
+<script type="text/javascript">
+	$(document).ready(function ()
+	  {
+	        $( "#coid" ).select2();
+	        $( "#principal" ).select2();
+	  });
+</script>
+<style>
+	.approved {
+		color: green;
+		font-weight: bold;
+	}
+	.rejected {
+		color: red;
+		font-weight: bold;
+	}
+</style>
+<div class="general-container">
+
+	<!-- BEGIN DYNAMIC BLOCK: search -->
+	<form action="" method="get" id="frm" name="frm" class="forms">
+
+		<input type="hidden" name="mod" value="{VMOD}" />
+		<input type="hidden" name="cmd" value="list_po" />
+		<input type="hidden" name="xls" value="" />
+		<input type="hidden" name="is_log" value="{IS_LOG}" />
+		<input type="hidden" name="is_lab" value="{IS_LAB}" />
+		<input type="hidden" name="wh" value="{VWH}" />
+		<input type="hidden" name="is_inpatient" value="{VIS_INPATIENT}" />
+		<input type="hidden" name="is_aset" value="{VIS_ASET}" />
+		<header>{TITLE}</header>
+		<div class="padding-10 form-bg">
+
+			<fieldset class="thd">
+				<div>
+					<label class="float-fix">Perioda</label>
+					<input type='text' placeholder="{tgl_awal}" name="tgl1" id="tgl1" maxlength="10" value="{tgl1}" class="float" style="width: 30%;" /> 
+					<span onclick="return showCalendar('tgl1', 'dd-mm-y')" class="float fas fa-calendar append" style="margin-right: 10px;"></span>
+					<input type='text' placeholder="{tgl_akhir}" name="tgl2" id="tgl2" maxlength="10" value="{tgl2}" class="float" style="width: 30%;" /> 
+					<span onclick="return showCalendar('tgl2', 'dd-mm-y')" class="float fas fa-calendar append"></span>
+				</div>
+			</fieldset>
+			<fieldset class="fth">
+				<div>
+					<label>P.B.F</label>
+					<!--input type='text' name='pbf' value="{pbf}" /-->
+					{CB_SUPP}
+				</div>
+			</fieldset>
+			<fieldset class="fth">
+				<div>
+					<label>{Principal}</label>
+					{VCB_PRINCIPAL}
+				</div>
+			</fieldset>
+			<!--fieldset class="sxt">
+				<div>
+					<label>{barang}</label>
+					<input type='text' name='brg' value="{brg}" />
+				</div>
+			</fieldset-->
+			<fieldset class="sxt">
+				<div>
+					<label>Tipe Data</label>
+					{CBLIST_TYPE}
+				</div>
+			</fieldset>
+			<fieldset class="sxt">
+                <div>
+                    <label>{{Kode PO}}	</label>
+                    <input type="text" name="nopo" id="nopo" value="{nopo}" />
+                </div>
+            </fieldset>
+			<fieldset class="sxt">
+                                <div>
+                                        <label>{barang}</label>
+                                        <input type='text' name='brg' value="{brg}" />
+                                </div>
+                        </fieldset>
+
+
+		</div>
+		<footer>
+			<input type='button' class="btn btn-default" value="Ekspor Ke Excel" onclick="frm.xls.value='yes';frm.submit();" />
+			<input type='button' class="btn btn-default" value="SP Tertunda" onclick="location.replace('?mod=farmasi_purchasing&cmd=list_outstanding_po&is_log={IS_LOG}&is_inpatient={VIS_INPATIENT}&is_aset={VIS_ASET}&{SID}')" {WH} />
+			<input type='button' class="btn btn-default" value="Buat SP Baru" onclick="location.replace('?mod=farmasi_purchasing&cmd=pesanPO&act=act_pesanPO&is_log={IS_LOG}&is_inpatient={VIS_INPATIENT}&is_aset={VIS_ASET}&is_lab={IS_LAB}&{SID}')" {WH} />
+			<input type='button' class="btn btn-default" value="Buat Multi SP Baru" onclick="location.href='?mod=farmasi_purchasing&cmd=pesanPO_multi&act=act_pesanPO&is_log={IS_LOG}&is_inpatient={VIS_INPATIENT}&is_aset={VIS_ASET}&is_lab={IS_LAB}&{SID}'" {WH} />
+			<input type='submit' class="btn btn-primary" value="Cari" onclick="frm.xls.value='';"/>
+		</footer>
+
+	</form> 
+
+	<!--  <div class="listing" style="font-family: arial; color: #45719D; font-size: 0.7em;"> <b><img src="images/processed.gif" border="0" /> Received &nbsp; &nbsp; <img src="images/not_processed.gif" border="0" /> Orders</b> </div> -->
+	 <!-- END DYNAMIC BLOCK: search --> 
+
+	<table width="100%" class="typ1 strp">
+		<thead>
+		<tr> 
+			{B_COMENT2}
+			<th> No.</th>
+			{E_COMENT2}
+			<th> Kode PO. </th>
+			<th> Order Date</th>
+			<th> Delivery Date  </th>
+			{B_COMENT}
+			<th>Tgl PR</th>
+			<th>No PR</th>
+			<th> Item </th>
+			<th> QTY </th>
+			<th {WH}> Total </th>
+			{E_COMENT}
+			<th> PBF </th>
+			<th> Description</th>
+			<th> User</th>
+			<th> Approval Status</th>
+			<th {WH}> FUNGSI </th>
+		</tr>
+		</thead>
+		<tbody>
+
+		<!-- BEGIN DYNAMIC BLOCK: row -->
+		<tr {HEADER}>
+			{B_COMENT2}
+			<td>{no}</td>
+			{E_COMENT2}
+			<td>{kode}</td>
+			<td align="center">{date}</td>
+			<td align="center">{tgl_kirim}</td>
+			{B_COMENT}
+			<td>{tgl_pr}</td>
+			<td>{no_pr}</td>
+			<td>{item}</td>
+			<td>{qty}</td>
+			<td align="right" {WH}>{total}</td>
+			{E_COMENT}
+			<td>{pbf}</td>
+			<td>{desc}</td>
+			<td>{user}</td>
+			<td>{vapproval}</td>
+			<td align="center" {WH}>
+				{status}
+				{B_COMENT2}{print}{E_COMENT2}
+			</td>
+		</tr>
+		<!-- END DYNAMIC BLOCK: row -->
+
+		</tbody>
+		<tfoot>
+			<tr><td colspan="11" class="paging">{PREVNEXT}</td></tr>
+		</tfoot>
+	</table>
+
+</div>
+<!-- end farmasi_purchasing_list_po.html -->

@@ -1,0 +1,1029 @@
+<style type="text/css">
+	.ui-autocomplete
+	{
+		position: relative !important;
+	}
+</style>
+
+<script type="text/javascript">
+	
+
+	$('#search_diet').autocomplete({
+		autoFocus	: true,
+		minLength	: 2,
+		appendTo	: '#div_diet label[class=input]',
+
+		source		: function (req, res)
+					{
+						$.ajax({
+							url 		: _PATH + '/modules/patient',
+							data 		: { cmd: 'apiGetDiet', param: req.term, regpid:_REGPID, JWT: _JWT },
+							dataType	: 'JSON',
+
+							success 	: function (data)
+							{
+								res(data);
+							}
+						});
+					},
+
+		select 		: function (ev, ui)
+					{
+						ev.preventDefault();
+
+						 insertDiet(ui.item.id, ui.item.value);
+
+						// console.log(ui.item.id + ' == ' + ui.item.value);
+
+						$(this).val('');
+						$(this).removeClass("ui-autocomplete-loading");
+
+						return false;
+					}
+	});
+
+	function insertDiet(id,name) {
+
+		var list = $('#table_diet tbody');
+		var str = list.parent().attr('id');
+		
+		var checkExist = $(list).find('tr[id=row'+id+']').length;
+		if ( checkExist > 0 ) {
+			$.bigBox({
+				title : "Diet sudah ada!",
+				content : name + " sudah berada dalam list",
+				color : "#C46A69",
+				icon : "fa fa-warning shake animated"
+			});
+		} else {
+			var number = $('#table_diet tbody tr').length;
+			var item  = '';
+
+		
+			item += '<tr id="row'+id+'">';
+			item += '<td> '+(number+1)+' </td>';
+
+			if(name=='Lain Lain')
+			{
+				item += '<td> \
+						 	<input type="text" class="form-control" name="mdid[]" id="mdid[]"/> \
+						 </td>';
+			}
+			else
+			{
+				item += '<td> \
+							'+name+' \
+						 	<input type="hidden" class="text-center" name="mdid[]" id="mdid[]" size="2" value="'+id+'" /> \
+						 </td>';
+			}
+			
+			item += '<td><a class="btn btn-default btn-xs" id="btn_diet" data-id="'+id+'"><i class="fa fa-close"></i></a></td>';
+			item += '</tr>';
+
+			$(item).appendTo(list);
+		}
+	}
+
+	$(document).off('click',"#btn_diet").on('click',"#btn_diet",function(){
+
+		var id = $(this).attr('data-id');
+		$('tr[id=row'+id+']').remove();
+
+		$('#table_diet tbody tr').each(function () {
+		
+			var index = $(this).index();
+			var number = index + 1;
+
+			$(this).children('td').first().html(number);
+		})
+	});
+
+  function chkfrm(frm)
+  {
+    if (!checkBlank(frm.diagnosa)) return false;
+    return true;
+  }
+</script>
+
+<div class="row">
+	<section id="widget-grid">
+    <div class="col-sm-12 margin-bottom-10">
+
+    	<div class="col-xs-12 col-sm-2 no-padding">
+        <div class="side-nav no-padding">
+        	{NAV}
+        </div>
+      </div>
+
+			<div class="col-xs-12 col-sm-10 no-padding" id="contentSOAP">
+
+				{PROFILE_HEADER}
+				
+				{ALERT}
+				<div class="row">
+					<div class="col-xs-12 col-sm-12 col-lg12">
+						<div class="well well-clr no-padding txt-color-red">
+
+							<!--<a class="btn btn-lg btn-default pull-right" id="addDocument" rel="tooltip" title="{{Tambah Assesment}}" data-placement="left" data-regpid="{REGPID}">
+								<i class="fa fa-edit"></i>
+							</a>-->
+
+							<div class="hidden" id="DivAddTransferPatients">
+								<a id="ADDTRANSFERPATIENTS" class="btn btn-lg btn-default" data-placement="top" data-original-title="Entry ???" data-toggle="modal" data-target="#entryModal">
+									<i class="fa fa-edit"></i>
+								</a>
+							</div>
+
+							<div class="hidden" id="DivAddVitalSign">
+								<a id="ADDVITALSIGN" class="btn btn-lg btn-default" data-placement="top" data-original-title="Entry ???" data-toggle="modal" data-target="#entryModal">
+									<i class="fa fa-edit"></i>
+								</a>
+							</div>
+
+							<div class="hidden" id="DivAddTransfusiDarah">
+								<a id="ADDTRANSFUSIDARAH" class="btn btn-lg btn-default" data-placement="top" data-original-title="Entry ???" data-toggle="modal" data-target="#entryModal">
+									<i class="fa fa-edit"></i>
+								</a>
+							</div>
+
+							<div class="hidden" id="DivAddChkTransfusiDarah">
+								<a id="ADDCHKTRANSFUSIDARAH" class="btn btn-lg btn-default" data-placement="top" data-original-title="Entry ???" data-toggle="modal" data-target="#entryModal">
+									<i class="fa fa-edit"></i>
+								</a>
+							</div>
+
+							<a class="btn btn-lg btn-default pull-right" style="display: none;" id="addCatper" rel="tooltip" title="{{Tambah Catatan Perawat}}" data-placement="left" data-regpid="{REGPID}">
+								<i class="fa fa-edit"></i>
+							</a>
+
+							<b class="font-lg">{{Observation}}</b><br><small class="text-muted"></small>
+						</div>
+					</div>
+				</div>
+				<div id="LoadingNya" style="display: none;" align="center">
+					<span class="loading-stat-data">
+						<i class="fa fa-refresh fa-spin fa-lg"></i> Loading data...</span>
+				</div>
+				<div class="row" id="listObservation">
+					<div class="col-xs-12 col-sm-12 col-lg-12">
+						<div class="well well-clr no-padding">
+							<!-- <ul class="neutral-list font-xs" id="outputPatientNotes"></ul> -->
+							<div class="jarviswidget" id="soap-content">
+								<div class="widget-body">
+									<ul id="patient_notes_tab" class="nav nav-tabs tabs-pull-left font-xs">
+										<li class="active">
+											<a href="#TabCairan" data-toggle="tab" id="assesment-tab">{{Intake & Output Cairan}}</a>
+										</li>
+										<li>
+											<a href="#TabMonitoring" data-toggle="tab" id="monitoring-tab">{{Monitoring Nyeri}}</a>
+										</li>
+										<li>
+											<a href="#TabDiagnosaDiet" data-toggle="tab" id="diagnosadiet-tab">{{Diagnosa Diet}}</a>
+										</li>
+										<li id="TransferPastient">
+											<a href="#TabTransferPastient" data-toggle="tab" id="transferpatient-tab">{{Transfer Patient}}</a>
+										</li>
+										<li>
+											<a href="#tabVitalSign" data-toggle="tab" id="vitalsign-tab">{{Vital Sign}}</a>
+										</li>
+										<li>
+											<a href="#TabTransfusiDarah" data-toggle="tab" id="transfusidarah-tab">{{Monitoring Transfusi Darah}}</a>
+										</li>
+										<li>
+											<a href="#TabChkTransfusiDarah" data-toggle="tab" id="chktransfusidarah-tab">{{Checklist Transfusi Darah}}</a>
+										</li>
+										<!--
+										<li id="ESWL">
+											<a href="#TabESWL" data-toggle="tab" id="eswl-tab">{{ESWL}}</a>
+										</li>
+										-->
+										<li>
+											<a href="#TabOther" data-toggle="tab" id="other-tab">{{Other}}</a>
+										</li>
+									</ul>
+
+									<div class="tab-content no-padding">
+										<!-- BEGIN DIAGNOSA DIET -->
+										<div class="tab-pane" id="TabDiagnosaDiet">
+											<div class="margin-10v" id="content-diagnosadiet">
+												<div class="table-responsive">
+													<table width="100%" class="table table-stripped table-bordered">
+														<tr>
+															<th width="5%" align="center">{No.}</th>
+															<th width="10%" align="center">{Date}</th>
+															<th width="20%" align="center">{Diagnosa}</th>
+															<th width="20%" align="center">{Diet}</th>
+                              <th width="20%" align="center">{{Bentuk Makanan}}</th>
+															<th width="12%" align="center">{{Alergi}}</th>
+															<th width="12%" align="center">{Keterangan}</th>
+															<th width="12%" align="center">{Status}</th>
+															<th width="10%" align="center">{USERE}</th>
+															<th width="5%" align="center">{{Function}}</th>
+														</tr>
+														<!-- BEGIN DYNAMIC BLOCK: tblDiagnosDiet -->
+														<tr>
+															<td align="center">{VNO}</td>
+															<td align="center">{VDATE}</td>
+															<td>{VDIAG}</td>
+															<td>{VDIET}</td>
+                              <td>{VBENTUK_MAKANAN}</td>
+															<td>{VALERGI}</td>
+															<td>{VKET}</td>
+															<td>{VSTATUS}</td>
+															<td>{VUSERE}</td>
+															<td>{DELETEBTN}</td>
+														</tr>
+														<!-- END DYNAMIC BLOCK: tblDiagnosDiet -->
+														<!--tfoot>
+															<tr>
+																<td colspan="7" align="right">{lihatsemuaarsip}</td>
+															</tr>
+														</tfoot-->
+													</table>
+
+													<br/>
+													<!-- START FORM DIAGNOSA DIET -->
+													<form name="frm" id="frm" action="index.php?mod=patient_diagnosa_diet&cmd=patient_diagnosa_diet_act&idmak={IDMAK}&pid={PID}&regpid={REGPID}&regnum={VREGNUM}&{SID}&page=ranap&fnew=t"
+													 method="post" onsubmit="return chkfrm(this);" enctype="multipart/form-data">
+														<table class="table table-bordered table-stripped">
+															<tr>
+																<td width="10%">{{Diagnosa}}</td>
+																<td>
+																	<textarea name="diagnosa" rows="5" id="diagnosa" class="form-control" >{DIAGNOSA}</textarea>
+																</td>
+															</tr>
+															<tr>
+																<td>{{Diet}}</td>
+																<td>
+																	<div id="div_diet">
+																		<label class="input">
+																			<input type="text" name="search_diet" id="search_diet" class="form-control" placeholder="Cari Diet ..." />
+																		</label>
+
+																		<br/>
+																		<table width="100%" class="table table-bordered table-stripped" id="table_diet">
+																			<thead>
+																				<tr>
+																					<th colspan='3'>{{List Diet}}</th>
+																				</tr>
+																				<tr>
+																					<th width='5%'>No</th>
+																					<th>{{Jenis Diet}}</th>
+																					<th width='5%'>&nbsp;</th>
+																				</tr>
+																			</thead>
+																			<tbody></tbody>
+																		</table>
+
+																		<br/> 
+																		<textarea placeholder="Isi Jika Pilihan Lain lain" name="diet" id="DietFreeText" rows="5" class="form-control hidden">{DIET}</textarea>
+																	</div>
+																</td>
+															</tr>
+															<tr>
+																<td>{{Bentuk Makanan}}</td>
+																<td>{CBBENTUKMAKANAN}</td>
+															</tr>
+															<tr>
+																<!-- <td>{{Keterangan}}</td> -->
+																<td>{{Alergi}}</td>
+																<td>
+																	<!--<textarea name="alergi" rows="5" id="alergi" class="form-control">{DESC}</textarea>-->
+																	<select id="alergi" name="alergi" class="form-control" style="width: 100%;">
+																		<option value=""></option>
+																		<option value="Susu">Susu</option>
+																		<option value="Susu dan Olahan">Susu dan Olahan</option>
+																		<option value="Telur">Telur</option>
+																		<option value="Telur dan Olahan">Telur dan Olahan</option>
+																		<option value="Ikan">Ikan</option>
+																		<option value="Seafood">Seafood</option>
+																		<option value="Kacang-kacangan">Kacang-kacangan</option>
+																	</select>
+																</td>
+															</tr>
+															<tr>
+																<td >{{Status}}</td>
+																<td>
+																	<select id="vstatus" name="vstatus" class="form-control" style="width: 20%;">
+																		<option value="0"></option>
+																		<option value="1">{{Pasien Baru}}</option>
+																		<option value="2">{{Perubahan Diet}}</option>
+																		<option value="3">{{Pasien Puasa}}</option>
+																		<option value="4">{{Buka Puasa}}</option>
+																	</select>
+																</td>
+															</tr>
+															<tr>
+																<td>{{Keterangan}}</td>
+																<td>
+																	<textarea name="keterangan" rows="5" id="keterangan" class="form-control" {DISP_NURSE}></textarea>
+																</td>
+															</tr>
+														</table>
+														<br/>
+														<button class="btn btn-primary btn-md" id="FormDDSubmit">{{Submit}}</button>
+														<button class="btn btn-default btn-md" type="button" data-regpid="{REGPID}" data-pid="{PID}" id="print_diagnosa_diet">{{Print Preview}}</button>
+													</form>
+													<!-- END FORM DIAGNOSA DIET-->
+												</div>
+											</div>
+										</div>
+										<!-- END DIAGNOSA DIET -->
+
+										<!-- START MONITORING NYERI -->
+										<div class="tab-pane" id="TabMonitoring">
+											<div class="margin-10v" id="content-monitoring" align="center">
+												<img src="images/askep/wongbaker.png" style="width: 80%;" />
+
+												<table style="width: 80%;" class="table">
+													<tr>
+														<td align="center" width="15%" style="border-top: none !important;">Tidak</td>
+														<td align="center" width="20%" style="border-top: none !important;">Nyeri</td>
+														<td align="center" width="15%" style="border-top: none !important;">Sedang</td>
+														<td align="center" style="border-top: none !important;">Berat</td>
+													</tr>
+													<tr>
+														<td colspan="4" style="border-top: none !important;">
+															<div class="row">
+								                                <div class="col col-md-2 text-center">
+								                                    <a href="javascript:void(0);" onclick="AddValue('0')" class="btn btn-primary btn-circle btn-lg"><i></i>0</a>
+								                                </div>
+
+								                                <div class="col col-md-1" style="margin-left: -30px;">
+								                                    <a href="javascript:void(0);" onclick="AddValue('1')" class="btn btn-primary btn-circle btn-lg"><i></i>1</a>
+								                                </div>
+
+								                                <div class="col col-md-1">
+								                                    <a href="javascript:void(0);" onclick="AddValue('2')" class="btn btn-primary btn-circle btn-lg"><i></i>2</a>
+								                                </div>
+
+								                                <div class="col col-md-1">
+								                                    <a href="javascript:void(0);" onclick="AddValue('3')" class="btn btn-primary btn-circle btn-lg"><i></i>3</a>
+								                                </div>
+
+								                                <div class="col col-md-1">
+								                                    <a href="javascript:void(0);" onclick="AddValue('4')" class="btn btn-primary btn-circle btn-lg"><i></i>4</a>
+								                                </div>
+
+								                                <div class="col col-md-1">
+								                                    <a href="javascript:void(0);" onclick="AddValue('5')" class="btn btn-primary btn-circle btn-lg"><i></i>5</a>
+								                                </div>
+
+								                                <div class="col col-md-1">
+								                                    <a href="javascript:void(0);" onclick="AddValue('6')" class="btn btn-primary btn-circle btn-lg"><i></i>6</a>
+								                                </div>
+
+								                                <div class="col col-md-1">
+								                                    <a href="javascript:void(0);" onclick="AddValue('7')" class="btn btn-primary btn-circle btn-lg"><i></i>7</a>
+								                                </div>
+
+								                                <div class="col col-md-1">
+								                                    <a href="javascript:void(0);" onclick="AddValue('8')" class="btn btn-primary btn-circle btn-lg"><i></i>8</a>
+								                                </div>
+
+								                                <div class="col col-md-1">
+								                                    <a href="javascript:void(0);" onclick="AddValue('9')" class="btn btn-primary btn-circle btn-lg"><i></i>9</a>
+								                                </div>
+
+								                                <div class="col col-md-1">
+								                                    <a href="javascript:void(0);" onclick="AddValue('10')" class="btn btn-primary btn-circle btn-lg"><i></i>10</a>
+								                                </div>
+								                            </div>
+														</td>
+													</tr>
+												</table>
+
+												<span class="loading-stat-data">
+												<div class="col-sm-12 col-md-12 col-lg-12">
+													{Info}
+													<!--div class="table-responsive"-->
+														<input type="hidden" value="{VPETUGASNYERI}" id="petugas"/>
+														<input type="hidden" value="" id="TRACTIVE"/>
+														<input type="hidden" id="IDPetugas" value="{VIDPETUGAS}"/>
+														<form action="{URLACTIONNYERI}" method="POST" id="FormNyeri">
+															<table class="table table-stripped table-bordered">
+																<thead>
+																	<tr>
+																		<td colspan="5">{Title1}</td>
+																	</tr>
+																	<tr>
+																		<td align="center" width="100px;">{TglJam}</td>
+																		<td align="center">{keluhan}</td>
+																		<td align="center">{SkalaNyeri}</td>
+																		<td align="center">{Tindakan}</td>
+																		<td align="center">{Petugas}</td>
+																	</tr>
+																</thead>
+																<tbody id="BodyTable">
+																	<!-- BEGIN DYNAMIC BLOCK: tableRow -->
+																	{ISITABLESKALA}
+																	<!-- END DYNAMIC BLOCK: tableRow -->
+																</tbody>
+															</table>
+														</form>
+														<br/>
+													<!--/div-->
+												</div>
+											</div>
+											<button class="btn btn-primary btn-md" id="AddRowTable">Add Row</button>
+											<button class="btn btn-success btn-md" id="SaveTabelNyeri">Save Data</button>
+											{PRINTNYERI}
+										</div>
+
+										<!-- END MONITORING NYERI -->
+
+										<div class="tab-pane" id="TabOther">
+											<div class="margin-10v" id="content-other">
+												<div class="table-responsive">
+													Tab Other
+												</div>
+											</div>
+										</div>
+
+										<!-- START CAIRAN -->
+										<div class="tab-pane active" id="TabCairan">
+											<div class="margin-10v" id="content-assesment">
+												<div class="table-responsive">
+													<!-- START GRAPHIC TABLE -->
+														<!-- start ranap_keseimbangan_cairan.html -->
+														<div class="subwrap">
+															<form action="" method="GET" name="frm">
+																<input type="hidden" id="a" value="{CAIRANA}" />
+																<input type="hidden" id="b" value="{CAIRANB}" />
+																<input type="hidden" id="c" value="{CAIRANC}" />
+																<input type="hidden" id="dd" value="{CAIRAND}" />
+																<input type="hidden" id="e" value="{CAIRANE}" />
+																<input type="hidden" id="6" value="{CAIRAN6}" />
+																<input type="hidden" id="7" value="{CAIRAN7}" />
+																<input type="hidden" id="8" value="{CAIRAN8}" />
+																<input type="hidden" id="9" value="{CAIRAN9}" />
+																<input type="hidden" id="10" value="{CAIRAN10}" />
+																<input type="hidden" id="11" value="{CAIRAN11}" />
+																<input type="hidden" id="12" value="{CAIRAN12}" />
+																<input type="hidden" id="13" value="{CAIRAN13}" />
+																<input type="hidden" id="14" value="{CAIRAN14}" />
+																<input type="hidden" id="15" value="{CAIRAN15}" />
+																<input type="hidden" id="16" value="{CAIRAN16}" />
+																<input type="hidden" id="17" value="{CAIRAN17}" />
+																<input type="hidden" id="18" value="{CAIRAN18}" />
+																<input type="hidden" id="19" value="{CAIRAN19}" />
+																<input type="hidden" id="20" value="{CAIRAN20}" />
+																<input type="hidden" name="mod" value="ranap_pengkajian_perawat_catper" />
+																<input type="hidden" name="pid" id="pid" value="{VPID}" />
+																<input type="hidden" name="regpid" id="regpid" value="{VREGPID}" />
+																<input type="hidden" name="regnum" id="regnum" value="{VREGNUM}" />
+
+																<table width="100%">
+																	<tr>
+																		<td  width="10%">{Tanggal}</td>
+																		<td>
+																			{TGL}
+																			<input type="button" id="SearchBtn" class="btn btn-primary btn-sm" name="Submit" value="{CARI}" /> &nbsp;
+																			<input type="button" class="btn btn-default btn-sm" value=" &nbsp; Print Preview &nbsp; " id="printPreview" /> &nbsp;
+																			<input type="button" class="btn btn-primary" name="button" value="Simpan Title Cairan" id="simpan_cairan" />
+																			<input type="button" class="btn btn-info" name="button" value="Tambah Cairan" id="tambah_cairan" style="display: none;" />
+																		</td>
+																	</tr>
+																</table>
+															</form>
+
+															<br/>
+															<div class="listing">
+																<div class="listwrap">
+																	<table width="1500" id="scrolled" class="table table-stripped table-bordered">
+																		<thead>
+																			<tr>
+																				<th width="6%" rowspan="3" align="center">{JAM}</th>
+																				<th colspan="2">{INTAKE}</th>
+																				<th colspan="7">{OUTPUT}</th>
+																				<th colspan="40">PARENTERAL</th>
+																				<th width="10%" rowspan="3" align="center">{Keseimbangan Cairan}</th>
+																				<th width="10%" rowspan="3" align="center">{Keterangan dan Nama Perawat}</th>
+																			</tr>
+																			<tr>
+																				<th width="5%" rowspan="2" align="center">{M<br>I<br>N<br>U<br>M}</th>
+																				<th width="5%" rowspan="2" align="center">{S<br>O<br>N<br>D<br>E}</th>
+																				<th width="5%" rowspan="2" align="center">{U<br>R<br>I<br>N}</th>
+																				<th width="5%" rowspan="2" align="center">{D<br>R<br>A<br>I<br>N}</th>
+																				<th width="5%" rowspan="2" align="center">{M<br>U<br>N<br>T<br>A<br>H}</th>
+																				<th width="5%" rowspan="2" align="center">{I<br>W<br>L}</th>
+																				<th width="5%" rowspan="2" align="center">D<br>A<br>R<br>A<br>H</th>
+																				<th width="5%" rowspan="2" align="center">B<br>A<br>B</th>
+																				<th width="5%" rowspan="2" align="center">N<br>G<br>T</th>
+																				<th colspan="2">
+																					<input type="text" name="cairana" id="cairana" value="{CAIRANA}" style="width: 100%;" onchange="updateInput('a', this.value);" />
+																				</th>
+																				<th colspan="2">
+																					<input type="text" name="cairanb" id="cairanb" value="{CAIRANB}" style="width: 100%;" onchange="updateInput('b', this.value);" />
+																				</th>
+																				<th colspan="2">
+																					<input type="text" name="cairanc" id="cairanc" value="{CAIRANC}" style="width: 100%;" onchange="updateInput('c', this.value);" />
+																				</th>
+																				<th colspan="2">
+																					<input type="text" name="cairand" id="cairand" value="{CAIRAND}" style="width: 100%;" onchange="updateInput('dd', this.value);" />
+																				</th>
+																				<th colspan="2">
+																					<input type="text" name="cairane" id="cairane" value="{CAIRANE}" style="width: 100%;" onchange="updateInput('e', this.value);" />
+																				</th>
+																				<th colspan="2">
+																					<input type="text" name="cairan6" id="cairan6" value="{CAIRAN6}" style="width: 100%;" onchange="updateInput('6', this.value);" />
+																				</th>
+																				<th colspan="2">
+																					<input type="text" name="cairan7" id="cairan7" value="{CAIRAN7}" style="width: 100%;" onchange="updateInput('7', this.value);" />
+																				</th>
+																				<th colspan="2">
+																					<input type="text" name="cairan8" id="cairan8" value="{CAIRAN8}" style="width: 100%;" onchange="updateInput('8', this.value);" />
+																				</th>
+																				<th colspan="2">
+																					<input type="text" name="cairan9" id="cairan9" value="{CAIRAN9}" style="width: 100%;" onchange="updateInput('9', this.value);" />
+																				</th>
+																				<th colspan="2">
+																					<input type="text" name="cairan10" id="cairan10" value="{CAIRAN10}" style="width: 100%;" onchange="updateInput('10', this.value);" />
+																				</th>
+																				<th colspan="2">
+																					<input type="text" name="cairan11" id="cairan11" value="{CAIRAN11}" style="width: 100%;" onchange="updateInput('11', this.value);" />
+																				</th>
+																				<th colspan="2">
+																					<input type="text" name="cairan12" id="cairan12" value="{CAIRAN12}" style="width: 100%;" onchange="updateInput('12', this.value);" />
+																				</th>
+																				<th colspan="2">
+																					<input type="text" name="cairan13" id="cairan13" value="{CAIRAN13}" style="width: 100%;" onchange="updateInput('13', this.value);" />
+																				</th>
+																				<th colspan="2">
+																					<input type="text" name="cairan14" id="cairan14" value="{CAIRAN14}" style="width: 100%;" onchange="updateInput('14', this.value);" />
+																				</th>
+																				<th colspan="2">
+																					<input type="text" name="cairan15" id="cairan15" value="{CAIRAN15}" style="width: 100%;" onchange="updateInput('15', this.value);" />
+																				</th>
+																				<th colspan="2">
+																					<input type="text" name="cairan16" id="cairan16" value="{CAIRAN16}" style="width: 100%;" onchange="updateInput('16', this.value);" />
+																				</th>
+																				<th colspan="2">
+																					<input type="text" name="cairan17" id="cairan17" value="{CAIRAN17}" style="width: 100%;" onchange="updateInput('17', this.value);" />
+																				</th>
+																				<th colspan="2">
+																					<input type="text" name="cairan18" id="cairan18" value="{CAIRAN18}" style="width: 100%;" onchange="updateInput('18', this.value);" />
+																				</th>
+																				<th colspan="2">
+																					<input type="text" name="cairan19" id="cairan19" value="{CAIRAN19}" style="width: 100%;" onchange="updateInput('19', this.value);" />
+																				</th>
+																				<th colspan="2">
+																					<input type="text" name="cairan20" id="cairan20" value="{CAIRAN20}" style="width: 100%;" onchange="updateInput('20', this.value);" />
+																				</th>
+																			</tr>
+																			<tr>
+																				<!--th width="5%" height="79">CAIRAN AWAL</th-->
+																				<th width="5%">CAIRAN TERPASANG</th>
+																				<th width="5%">CAIRAN MASUK</th>
+																				<!--th height="79">CAIRAN AWAL</th-->
+																				<th>CAIRAN TERPASANG</th>
+																				<th>CAIRAN MASUK</th>
+																				<!--th height="79">CAIRAN AWAL</th-->
+																				<th>CAIRAN TERPASANG</th>
+																				<th>CAIRAN MASUK</th>
+																				<!--th height="79">CAIRAN AWAL</th-->
+																				<th>CAIRAN TERPASANG</th>
+																				<th>CAIRAN MASUK</th>
+																				<!--th height="79">CAIRAN AWAL</th-->
+																				<th>CAIRAN TERPASANG</th>
+																				<th>CAIRAN MASUK</th>
+																				<!--th height="79">CAIRAN AWAL</th-->
+																				<th>CAIRAN TERPASANG</th>
+																				<th>CAIRAN MASUK</th>
+																				<!--th height="79">CAIRAN AWAL</th-->
+																				<th>CAIRAN TERPASANG</th>
+																				<th>CAIRAN MASUK</th>
+																				<!--th height="79">CAIRAN AWAL</th-->
+																				<th>CAIRAN TERPASANG</th>
+																				<th>CAIRAN MASUK</th>
+																				<!--th height="79">CAIRAN AWAL</th-->
+																				<th>CAIRAN TERPASANG</th>
+																				<th>CAIRAN MASUK</th>
+																				<!--th height="79">CAIRAN AWAL</th-->
+																				<th>CAIRAN TERPASANG</th>
+																				<th>CAIRAN MASUK</th>
+																				<!--th height="79">CAIRAN AWAL</th-->
+																				<th>CAIRAN TERPASANG</th>
+																				<th>CAIRAN MASUK</th>
+																				<!--th height="79">CAIRAN AWAL</th-->
+																				<th>CAIRAN TERPASANG</th>
+																				<th>CAIRAN MASUK</th>
+																				<!--th height="79">CAIRAN AWAL</th-->
+																				<th>CAIRAN TERPASANG</th>
+																				<th>CAIRAN MASUK</th>
+																				<!--th height="79">CAIRAN AWAL</th-->
+																				<th>CAIRAN TERPASANG</th>
+																				<th>CAIRAN MASUK</th>
+																				<!--th height="79">CAIRAN AWAL</th-->
+																				<th>CAIRAN TERPASANG</th>
+																				<th>CAIRAN MASUK</th>
+																				<!--th height="79">CAIRAN AWAL</th-->
+																				<th>CAIRAN TERPASANG</th>
+																				<th>CAIRAN MASUK</th>
+																				<!--th height="79">CAIRAN AWAL</th-->
+																				<th>CAIRAN TERPASANG</th>
+																				<th>CAIRAN MASUK</th>
+																				<!--th height="79">CAIRAN AWAL</th-->
+																				<th>CAIRAN TERPASANG</th>
+																				<th>CAIRAN MASUK</th>
+																				<!--th height="79">CAIRAN AWAL</th-->
+																				<th>CAIRAN TERPASANG</th>
+																				<th>CAIRAN MASUK</th>
+																				<!--th height="79">CAIRAN AWAL</th-->
+																				<th>CAIRAN TERPASANG</th>
+																				<th>CAIRAN MASUK</th>
+																			</tr>
+																		</thead>
+																		<tbody>
+																			<!-- BEGIN DYNAMIC BLOCK: row -->
+																			<tr>
+																				<td align="center">
+																					<a href="index.php?mod=pilih_jam&regpid={VREGPID}&pid={VPID}&tgl={VTGL}&jam={JAM}" onclick="NewWindow(this.href, 'select_formula', 600, 700, 'yes');return false;">
+																						{VJAM}
+																					</a>
+																				</td>
+																				<td align="center" nowrap="nowrap">{I1}</td>
+																				<td align="center" nowrap="nowrap">{I2}</td>
+																				<td align="center" nowrap="nowrap">{O1}</td>
+																				<td align="center" nowrap="nowrap">{O2}</td>
+																				<td align="center" nowrap="nowrap">{O3}</td>
+																				<td align="center" nowrap="nowrap">{O4}</td>
+																				<td align="center" nowrap="nowrap">{O5}</td>
+																				<td align="center" nowrap="nowrap">{O6}</td>
+																				<td align="center" nowrap="nowrap">{O7}</td>
+																				<!--td align="center" nowrap="nowrap">{IC1}</td-->
+																				<td align="center" nowrap="nowrap">{IC2}</td>
+																				<td align="center" nowrap="nowrap">{IC3}</td>
+																				<!--td align="center" nowrap="nowrap">{IIC1}</td-->
+																				<td align="center" nowrap="nowrap">{IIC2}
+																				<td align="center" nowrap="nowrap">{IIC3}</td>
+																				<!--td align="center" nowrap="nowrap">{IIIC1}</td-->
+																				<td align="center" nowrap="nowrap">{IIIC2}</td>
+																				<td align="center" nowrap="nowrap">{IIIC3}</td>
+																				<!--td align="center" nowrap="nowrap">{IVC1}</td-->
+																				<td align="center" nowrap="nowrap">{IVC2}
+																				<td align="center" nowrap="nowrap">{IVC3}</td>
+																				<!--td align="center" nowrap="nowrap">{VC1}</td-->
+																				<td align="center" nowrap="nowrap">{VC2}</td>
+																				<td align="center" nowrap="nowrap">{VC3}</td>
+																				<!--td align="center" nowrap="nowrap">{VIC1}</td-->
+																				<td align="center" nowrap="nowrap">{VIC2}</td>
+																				<td align="center" nowrap="nowrap">{VIC3}</td>
+																				<!--td align="center" nowrap="nowrap">{VIIC1}</td-->
+																				<td align="center" nowrap="nowrap">{VIIC2}</td>
+																				<td align="center" nowrap="nowrap">{VIIC3}</td>
+																				<!--td align="center" nowrap="nowrap">{VIIIC1}</td-->
+																				<td align="center" nowrap="nowrap">{VIIIC2}</td>
+																				<td align="center" nowrap="nowrap">{VIIIC3}</td>
+																				<!--td align="center" nowrap="nowrap">{IXC1}</td-->
+																				<td align="center" nowrap="nowrap">{IXC2}</td>
+																				<td align="center" nowrap="nowrap">{IXC3}</td>
+																				<!--td align="center" nowrap="nowrap">{XC1}</td-->
+																				<td align="center" nowrap="nowrap">{XC2}</td>
+																				<td align="center" nowrap="nowrap">{XC3}</td>
+																				<!--td align="center" nowrap="nowrap">{XIC1}</td-->
+																				<td align="center" nowrap="nowrap">{XIC2}</td>
+																				<td align="center" nowrap="nowrap">{XIC3}</td>
+																				<!--td align="center" nowrap="nowrap">{XIIC1}</td-->
+																				<td align="center" nowrap="nowrap">{XIIC2}</td>
+																				<td align="center" nowrap="nowrap">{XIIC3}</td>
+																				<!--td align="center" nowrap="nowrap">{XIIIC1}</td-->
+																				<td align="center" nowrap="nowrap">{XIIIC2}</td>
+																				<td align="center" nowrap="nowrap">{XIIIC3}</td>
+																				<!--td align="center" nowrap="nowrap">{XIVC1}</td-->
+																				<td align="center" nowrap="nowrap">{XIVC2}</td>
+																				<td align="center" nowrap="nowrap">{XIVC3}</td>
+																				<!--td align="center" nowrap="nowrap">{XVC1}</td-->
+																				<td align="center" nowrap="nowrap">{XVC2}</td>
+																				<td align="center" nowrap="nowrap">{XVC3}</td>
+																				<!--td align="center" nowrap="nowrap">{XVIC1}</td-->
+																				<td align="center" nowrap="nowrap">{XVIC2}</td>
+																				<td align="center" nowrap="nowrap">{XVIC3}</td>
+																				<!--td align="center" nowrap="nowrap">{XVIIC1}</td-->
+																				<td align="center" nowrap="nowrap">{XVIIC2}</td>
+																				<td align="center" nowrap="nowrap">{XVIIC3}</td>
+																				<!--td align="center" nowrap="nowrap">{XVIIIC1}</td-->
+																				<td align="center" nowrap="nowrap">{XVIIIC2}</td>
+																				<td align="center" nowrap="nowrap">{XVIIIC3}</td>
+																				<!--td align="center" nowrap="nowrap">{XIXC1}</td-->
+																				<td align="center" nowrap="nowrap">{XIXC2}</td>
+																				<td align="center" nowrap="nowrap">{XIXC3}</td>
+																				<!--td align="center" nowrap="nowrap">{XXC1}</td-->
+																				<td align="center" nowrap="nowrap">{XXC2}</td>
+																				<td align="center" nowrap="nowrap">{XXC3}</td>
+																				<td align="center">{McDonald}</td>
+																				<td>{KET}</td>
+																			</tr>
+																			{RIBBON}
+																			<!-- END DYNAMIC BLOCK: row -->
+																		</tbody>
+																		<tfoot>
+																			<tr>
+																				<td colspan="50"><i>{Total}</i></td>
+																				<td align="center">{KFC}</td>
+																				<td>&nbsp;</td>
+																			</tr>
+																		</tfoot>
+																	</table>
+																</div>
+															</div>
+														</div>
+														<script type="text/javascript">
+															if (typeof tableScroll == 'function') { tableScroll('scrolled'); }
+														</script> {GRAFIK MA MEN}
+														<!-- end ranap_keseimbangan_cairan.html -->
+													<!-- END GRAPHIC TABLE -->
+												</div>
+											</div>
+										</div>
+										<!-- END CAIRAN -->
+
+										<!-- Transfer Patient -->
+										<div class="tab-pane" id="TabTransferPastient">
+											<ul class="reslist" id="idtransferpatient">
+												<table id="tblTransferPatient" class="table table-striped table-hover font-xs" width="100%">
+													<thead>
+														<tr>
+															<th>&nbsp;</th>
+															<th>{{Tanggal}}</th>
+															<th>{{Petugas Input}}</th>
+															<th>&nbsp;</th>
+														</tr>
+													</thead>
+												</table>
+											</ul>
+										</div>
+										<!-- Transfer Patient -->
+
+										<!-- Vital Sign -->
+										<div class="tab-pane" id="tabVitalSign">
+											<div class="margin-10v">
+												<table id="tblVitalSign" class="table table-striped table-hover font-xs" width="100%">
+													<thead>
+														<tr>
+															<th align="center">{{Tanggal}}</th>
+															<th align="center">{{Weight}}</th>
+															<th align="center">{{Height}}</th>
+															<th align="center">{{BMI}}</th>
+															<th align="center">{{BP Sistolik}}</th>
+															<th align="center">{{BP Diastolik}}</th>
+															<th align="center">{{RR}}</th>
+															<th align="center">{{PR}}</th>
+															<th align="center">{{Temperature}}</th>
+                              <th align="center">{{E}}</th>
+                              <th align="center">{{M}}</th>
+                              <th align="center">{{V}}</th>
+                              <th align="center">{{GCS}}</th>
+                              <th align="center">{{Pain Level}}</th>
+                              <th align="center">{{SPO2}}</th> <!-- TID 129025 -->
+															<th align="center">{{User}}</th>
+														</tr>
+													</thead>
+													<tfoot></tfoot>
+												</table>
+												<button class="btn btn-primary btn-md" id="graphVitalSingle">{{Grafik}}</button>
+											</div>
+										</div>
+										<!-- Vital Sign -->
+
+										<!-- Pra Anastesi & Sedasi -->
+										<div class="tab-pane" id="TabESWL">
+											<div class="margin-10v" id="content-eswl">
+												<div class="table-responsive">
+
+													<!-- start pra-anastesi-sedasi.html -->
+													<div class="subwrap">
+														<form class="smart-form" action="" method="GET" name="frm">
+															<input type="hidden" name="mod" value="ranap_pengkajian_perawat_catper">
+															<input type="hidden" name="pid" id="pid" value="{VPID}">
+															<input type="hidden" name="regpid" id="regpid" value="{VREGPID}">
+															<input type="hidden" name="regnum" id="regnum" value="{VREGNUM}">
+															
+															<section>
+															  <table id="scrolled" class="table table-stripped table-bordered">
+																	<tr>
+																		<td width="50%">
+																			
+																			<section>
+																				<table id="scrolled" class="table table-stripped table-bordered">	
+																					<tbody>
+																						<tr>
+																							<td>
+																								<section>
+																									<div class="row">
+																										<div class="col col-4">
+																											Tanggal :
+																										</div>
+																										<div class="col col-4">																											
+																											<label class="input">
+																												<i class="icon-append fa fa-calendar"></i>
+																												<input name="lama_ok" id="lama_ok" value="" type="hidden">
+																												<input name="tgl_op" id="tgl_op" value="26-06-2018" class="datepicker input-sm hasDatepicker" data-dateformat="dd-mm-yy" readonly="" placeholder="Tanggal Operasi" type="text">
+																											</label>
+																										</div>
+																									</div>
+																								</section>
+																								<section>
+																									<div class="row">
+																										<div class="col col-4">
+																											Daerah Pemasangan :
+																										</div>
+																										<div class="col col-8">
+																											<label class="input">
+																												<input type="text" name="regional_teknik_daerah_pemasangan" id="regional_teknik_daerah_pemasangan" value="">
+																											</label>
+																										</div>
+																									</div>
+																								</section>
+																								<section>
+																									<div class="row">
+																										<div class="col col-4">
+																											Jarum / No :
+																										</div>
+																										<div class="col col-8">
+																											<label class="input">
+																												<input type="text" name="regional_teknik_jarum" id="regional_teknik_jarum" value="">
+																											</label>
+																										</div>
+																									</div>
+																								</section>
+																								<section>
+																									<div class="row">
+																										<div class="col col-4">
+																											Kateter :
+																										</div>
+																										<div class="col col-2">
+																											<label class="checkbox">
+																												<input type="checkbox" name="regional_teknik_kateter" id="regional_teknik_kateter_tidak" value="Tidak"> 
+																												<i></i>{{Tidak}}
+																											</label>
+																										</div>
+																										<div class="col col-2">
+																											<label class="checkbox">
+																												<input type="checkbox" name="regional_teknik_kateter" id="regional_teknik_kateter_ya" value="Ya"> 
+																												<i></i>{{Ya}}
+																											</label>
+																										</div>
+																									</div>
+																								</section>
+																								<section>
+																									<div class="row">
+																										<div class="col col-4">
+																											Obat-obatan :
+																										</div>
+																										<div class="col col-8">
+																											<label class="textarea">
+																												<textarea name="regional_teknik_obat_obatan" id="regional_teknik_obat_obatan"></textarea>
+																											</label>
+																										</div>
+																									</div>
+																								</section>
+																								<section>
+																									<div class="row">
+																										<div class="col col-4">
+																											Hasil :
+																										</div>
+																										<div class="col col-3">
+																											<label class="checkbox">
+																												<input type="checkbox" name="regional_teknik_hasil" id="regional_teknik_hasil_total_blok" value="Total Blok"> 
+																												<i></i>{{Total Blok}}
+																											</label>
+																										</div>
+																										<div class="col col-2">
+																											<label class="checkbox">
+																												<input type="checkbox" name="regional_teknik_hasil" id="regional_teknik_hasil_partial" value="Partial"> 
+																												<i></i>{{Partial}}
+																											</label>
+																										</div>
+																										<div class="col col-2">
+																											<label class="checkbox">
+																												<input type="checkbox" name="regional_teknik_hasil" id="regional_teknik_hasil_gagal" value="Gagal"> 
+																												<i></i>{{Gagal}}
+																											</label>
+																										</div>
+																									</div>
+																								</section>
+																								<section>
+																									<div class="row">
+																										<div class="col col-4">
+																											Keterangan :
+																										</div>
+																										<div class="col col-8">
+																											<label class="textarea">
+																												<textarea name="regional_teknik_keterangan" id="regional_teknik_keterangan"></textarea>
+																											</label>
+																										</div>
+																									</div>
+																								</section>
+																							</td>
+																						</tr>
+																					</tbody>
+																				</table>
+																			</section>
+
+																		</td> <!-- end left -->
+																		<td width="50%">
+																			BAGIAN KANAN
+																		</td> <!-- end right -->
+																	</tr>
+																</table>
+															</section>															
+															
+													  </form>
+													</div>
+													<!-- end pra-anastesi-sedasi.html -->
+
+												</div>
+											</div>
+										</div>
+										<!-- Pra Anastesi & Sedasi -->
+
+										<!-- START MONITORING TRANSFUSI DARAH -->
+										<div class="tab-pane" id="TabTransfusiDarah">
+											<ul class="reslist" id="idtransfusidarah">
+												<table id="tblTransfusiDarah" class="table table-striped table-hover font-xs" width="100%">
+													<thead>
+														<tr>
+															<th>&nbsp;</th>
+															<th>{{Tanggal}}</th>
+															<th>{{DPJP}}</th>
+															<th>{{Petugas Input}}</th>
+															<th>{{Status}}</th>
+															<th>&nbsp;</th>
+														</tr>
+													</thead>
+												</table>
+											</ul>
+										</div>
+										<!-- END MONITORING TRANSFUSI DARAH -->
+
+										<!-- START CHECKLIST TRANSFUSI DARAH -->
+										<div class="tab-pane" id="TabChkTransfusiDarah">
+											<ul class="reslist" id="idchktransfusidarah">
+												<table id="tblChkTransfusiDarah" class="table table-striped table-hover font-xs" width="100%">
+													<thead>
+														<tr>
+															<th>&nbsp;</th>
+															<th>{{Tanggal}}</th>
+															<th>{{Petugas Input}}</th>
+															<th>{{Status}}</th>
+															<th>&nbsp;</th>
+														</tr>
+													</thead>
+												</table>
+											</ul>
+										</div>
+										<!-- END CHECKLIST TRANSFUSI DARAH -->
+
+									</div>
+								</div>
+
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+
+		</div>
+	</section>
+</div>
+
+<div class="modal fade" id="myModal" tabindex="-1" role="dialog" aria-labelledby="myModal" aria-hidden="true">
+	<div class="modal-dialog">
+		<div class="modal-content"></div>
+	</div>
+</div>
+
+<template id="tplModalLoading">
+	<center>
+		<div class="ajax-loading-animation"><i class="fa fa-refresh fa-spin fa-5x fa-white-large-transparent80"></i></div>
+	</center>
+</template>
+
+<template id="tplView">
+	<a class="btn btn-default btn-xs" class="btn btn-default btn-xs" id="ViewTP">
+		<i class="fa fa-eye"></i>
+	</a>
+</template>
+
+<template id="tplDel">
+	<a class="btn btn-default btn-xs" class="btn btn-default btn-xs" id="DelTP">
+		<i class="fa fa-times"></i>
+	</a>
+</template>
+
+<template id="tplBtnUpStat">
+	<a class="btn btn-default btn-xs" class="btn btn-default btn-xs" id="btnUpStat" rel="tooltip" data-placement="bottom" data-original-title="Batal Final">
+		<i class="fa fa-external-link"></i>
+	</a>
+</template>
+
+<!-- LOAD JS FILE -->
+<script src="{RELPATH}/js/plugin/x-editable/x-editable.min.js"></script>
+<script src="{RELPATH}/modules/patient/patient_observation/patient_observation.js?v={randomId}"></script>
+<script type="text/javascript">
+$(document).ready(function(){
+	
+	$('#patient_notes_tab a[href="#{actvive_tab}"]').tab('show');
+});
+</script>

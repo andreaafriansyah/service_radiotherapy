@@ -1,0 +1,116 @@
+<!-- START: edit_orderan_operasi.html -->
+
+<script src="assets/scripts/jquery.maskedinput.js" type="text/javascript"></script>
+<script type="text/javascript">
+    jQuery(function($) {
+        $("#jam").mask("99:99");
+        $("#jam_lahir").mask("99:99");
+    });
+
+    function lihatJadwal () {
+        NewWindow('?mod=janji_operasi_nh&cmd=cari_jadwal&{SID}', 'cari_pasien', 900, 600, 'yes');
+    }
+
+    function addjadwal (orrid_pilih, tgl1_pilih, jam, menit, estimasi_waktu, nmor) {
+        $('#tgl').val(tgl1_pilih);
+        $('#jam').val(jam+":"+menit);
+        $('#orrid').val(orrid_pilih);
+        $('#lama_ok').val(estimasi_waktu);
+    }
+
+    function doAdmit () {
+        if (window.confirm('Simpan Data ? '))
+            frm.submit();
+
+        return false;
+    }
+</script>
+
+<h1>{TITLE}</h1>
+
+<form name="frm" id="frm" method="POST" action="?mod=operasi_noheader&cmd=edit_orderan_operasi&act=yes&{SID}">
+    <input type="hidden" name="ooid" id="ooid" value="{VOOID}" />
+
+    <table width="100%">
+        <tr>
+            <td width="22%" class="label">{TGL}</td>
+            <td width="78%">: 
+                <input type="text" name="tgl" id="tgl" value="{VTGL}" size="20" readonly="" />
+                <img src="images/date_picker.gif" width="16" align="top" onclick="return showCalendar('tgl', 'dd-mm-y')" /> &nbsp;&nbsp;
+                {JAM}
+                <input name="jam" type="text" id="jam" value="{VJAM}" size="5" maxlength="5" />
+                <input type="hidden" name="lama_ok" id="lama_ok" value="{VLAMA_OK}" />
+                &nbsp; <input type="button" name="jam_ok" id="jam_ok" value="{PILIH_OK}" onclick="lihatJadwal();" />
+            </td>
+        </tr>
+        <tr>
+            <td class="label">{REQ_BAYI}</td>
+            <td>:
+                <input type="text" name="tgl_lahir" id="tgl_lahir" value="{VTGL_LHR}" size="20" readonly="" />
+                <img src="images/date_picker.gif" width="16" align="top" onclick="return showCalendar('tgl_lahir', 'dd-mm-y')" /> &nbsp;&nbsp;
+                {JAM}
+                <input name="jam_lahir" type="text" id="jam_lahir" value="{VJAM_LHR}" size="5" maxlength="5" />
+            </td>
+        </tr>
+        <tr>
+            <td class="label">{RUANG}</td>
+            <td>: {VRUANG}</td>
+        </tr>
+        <tr>
+            <td class="label">{OR_TYPE}</td>
+            <td>: {VOR_TYPE}</td>
+        </tr>
+        <tr>
+            <td class="label">{OR_USE}</td>
+            <td>: {VOR_USE}</td>
+        </tr>
+        <tr>
+            <td class="label">{KELAS}</td>
+            <td>: {VKELAS}</td>
+        </tr>
+        <tr>
+            <td class="label">{DIAG}</td>
+            <td>: <textarea rows="4" cols="40" name="cat_or">{VDIAG}</textarea></td>
+        </tr>
+        <tr>
+            <td class="label">{BERAT_BADAN}</td>
+            <td>: <input type="text" name="berat_badan" id="berat_badan" value="{VBERAT_BADAN}" /></td>
+        </tr>
+        <tr>
+            <td class="label">{TENSI}</td>
+            <td>: <input type="text" name="tensi_suhu" id="tensi_suhu" value="{VTENSI}" /></td>
+        </tr>
+        <tr>
+            <td class="label">{DOK_OP}</td>
+            <td>: {VDOK_OP}</td>
+        </tr>
+        <tr>
+            <td class="label">{PROGRAM_OK}</td>
+            <td>: <input type="text" name="program_ok" id="program_ok" value="{VPROGRAM_OK}" /></td>
+        </tr>
+        <tr>
+            <td class="label">{JEN_ANAS}</td>
+            <td>: {VJEN_ANAS}</td>
+        </tr>
+        <tr>
+            <td class="label">{RIW_PEN}</td>
+            <td>: <input type="text" name="riwayat_penyakit" id="riwayat_penyakit" value="{VRIW_PEN}" /></td>
+        </tr>
+        <tr>
+            <td class="label">{TYPE_OK}</td>
+            <td>: {CBTYPE_OK}</td>
+        </tr>
+        <tr>
+            <td class="label">{SURAT}</td>
+            <td>:
+                <label><input type="radio" value="1" name="spo" {CHKSDH} />{SUDAH}</label>
+                <label><input type="radio" value="0" name="spo" {CHKBLM} />{BELUM}</label>                
+            </td>
+        </tr>
+    </table>
+
+    <input type="button" name="save" id="save" value="{SAVE}" onclick="doAdmit();" />
+    <input type="button" name="close" id="close" value="{CLOSE}" onclick="window.close();" />
+</form>
+
+<!-- END: edit_orderan_operasi.html -->

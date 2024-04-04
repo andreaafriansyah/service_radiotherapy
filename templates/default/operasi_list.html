@@ -1,0 +1,59 @@
+<!-- start operasi_list.html -->
+
+<table width="100%"    ><tr>
+	<tr> 
+    <td ><img src="images/icon/operasi.gif"></td>
+  </tr>
+  <tr> 
+    <td><hr size="1"></td>
+  </tr>
+    <td ><b><img src="images/documents.gif" width="16" height="17" align="absmiddle"> 
+      {LIST}</b> </td>
+  </tr>
+</table>
+<br>
+  {PREVNEXT} 
+<table width="100%"    >
+  <tr> 
+    <td colspan="6"></td>
+  </tr>
+  <tr> 
+    <form action="?mod=operasi_list&" method="post">
+      <td colspan="6">{KATEGORI}&nbsp;{VORKID}</td>
+    </form>
+  </tr>
+  <tr> 
+    <td colspan="6"></td>
+  </tr>
+  <tr> 
+    <td colspan="6" bgcolor="#000000"></td>
+  </tr>
+  <tr> 
+    <!--     <td align="center" bgcolor="677E88"><font color="#FFFFFF">{KATEGORI}</font></td>
+ -->
+    <td align="center" bgcolor="677E88" width="19%"><font color="#FFFFFF">{JENIS_OPERASI}</font></td>
+    <td align="center" bgcolor="677E88" width="17%"><font color="#FFFFFF">{HCID}</font></td>
+    <td align="center" bgcolor="677E88" width="19%"><font color="#FFFFFF">{TARIF_KAMAR}(Rp)</font></td>
+    <td align="center" bgcolor="677E88" width="21%"><font color="#FFFFFF">{TARIF_DOKTER}(Rp)</font></td>
+    <td align="center" bgcolor="677E88" width="24%"><font color="#FFFFFF">{TARIF_ANAS}(Rp)</font></td>
+  </tr>
+  <tr> 
+    <td  colspan="6" bgcolor="#000000"></td>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr> 
+    <!-- <td onmouseout="this.style.backgroundColor='#F3F3F8'" onmouseover="this.style.backgroundColor='#E0E4E4'" style="BACKGROUND-COLOR:#F3F3F8"width="20%"  align="center">{VKATEGORI}</td> -->
+    <td width="19%" align="center" bgcolor="#EEEEEE"><a href="?mod=operasi_detail&ortid={VORTID}&{SID}">{VJENIS_OPERASI}</a></td>
+    <td width="17%" align="center" bgcolor="#EEEEEE"> {VKELAS}</td>
+    <td width="19%" align="center" bgcolor="#EEEEEE">{VTARIF_KAMAR}</td>
+    <td width="21%" align="center" bgcolor="#EEEEEE">{VTARIF_DOKTER}</td>
+    <td width="24%" align="center" bgcolor="#EEEEEE">{VTARIF_ANAS}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  {KOSONG} 
+  <tr> 
+    <td colspan="6" class="linebuttom">&nbsp;</td>
+  </tr>
+</table>
+{PREVNEXT} 
+<!-- end operasi_list.html -->

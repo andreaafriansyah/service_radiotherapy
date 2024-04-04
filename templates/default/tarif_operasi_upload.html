@@ -1,0 +1,77 @@
+<!-- start tarif_operasi_upload.html -->
+<script type="text/javascript">
+function cek_upload(obj){
+	var file = $('#file').val();
+	if(file==''){
+		document.fupload.file.focus();
+		document.fupload.file.style.backgroundColor = "#f5deb3";
+		alert('File belum dipilih!');
+		return false;
+	}else{
+		obj.value = 'Please wait...';
+		obj.disabled = true;
+		fupload.submit();
+	}
+}
+
+</script>
+<div class="general-container">
+
+
+<h1>{TITLE}</h1>
+<table width="800" style="margin: 0 auto;">
+	<tr>
+    	<td width="50%">
+            
+            <div class="tableTitle" style="margin: 0 4px;">{TITLE}</div>
+            <form method="post" action="?mod=tarif_operasi_upload&mode=download&{SID}">
+            <table width="100%">
+            <tr>
+                <td class="label" width="40%">
+                {Tariff Type} 
+                </td>
+                <td>
+                {TTIPE}
+                </td>
+            </tr>
+            <tr>
+                <td class="label" width="40%">
+                {Company Type} 
+                </td>
+                <td>
+                {CTIPE}
+                </td>
+            </tr>
+			<tr>
+                <td class="label" width="40%">
+                {Class Type} 
+                </td>
+                <td>
+                {CCLASS}
+                </td>
+            </tr>
+            </table>
+            <input type=submit value="Download CSV">
+            </form>
+        </td>
+    	<td>
+            <div class="tableTitle" style="margin: 0 4px;">{TITLE2}</div>
+            <form method="post" name="fupload" id="fupload" action="?mod=tarif_operasi_upload&mode=upload&{SID}" enctype="multipart/form-data">
+            <table width="100%">
+            <tr>
+                <td class="label" width="40%">
+                CSV
+                </td>
+                <td>
+                <input type="file" name="file">
+                </td>
+            </tr>
+            </table>
+            <input type=button value="Upload CSV" onclick="cek_upload(this);">
+            </form>
+        </td>
+    </tr>
+</table>
+
+</div>
+<!-- end tarif_operasi_upload.html -->

@@ -1,0 +1,82 @@
+<!-- start report_user_nursing_room_per_date_excel.html -->
+<!-- body onload="window.resizeTo(500,240);window.moveTo((screen.width - 500)/2,(screen.height - 240)/2);" !-->
+<style type="text/css">
+.tbl_normal {
+	border-top-width: 2px;
+	border-right-width: 2px;
+	border-top-style: solid;
+	border-right-style: solid;
+	border-bottom-style: solid;
+	border-left-style: solid;
+	border-top-color: #333333;
+	border-right-color: #333333;
+	border-bottom-width: 2px;
+	border-left-width: 2px;
+	border-bottom-color: #333333;
+	border-left-color: #333333;
+	font-family: Verdana, Arial, Helvetica, sans-serif;	
+	font-size:11px;
+}
+
+.tbl_normal td{
+	padding:4px; 
+	background:#F6F4F6
+}
+</style>
+<body leftmargin="0" topmargin="0" marginwidth="0" marginheight="0" onLoad="window.moveTo(0,0);window.resizeTo(1024,740);">
+<h1>{TITLE1}<span>{TITLE3}</span></h1>
+
+<table width="100%" cellspacing="0">
+	<thead>
+	<tr>		
+		<th rowspan="2" width="2%" >NO</th>
+		<th rowspan="2" width="12%" >{RUANG}</th>		
+		<th rowspan="2" width="5%" >{JUMLAH}<br>{TEMPAT TIDUR}</th>		
+		<th rowspan="2">{NOKAMAR}</th>		
+		<th rowspan="2">{NOURUT}</th>		
+		<th rowspan="2">{MRN}</th>		
+		<th rowspan="2">{NAMA}</th>		
+		<th colspan="2">{USIA}</th>
+		<th rowspan="2">{DOKTER}</th>
+		<th rowspan="2">{DIAGNOSA}</th>
+		<th rowspan="2">{KET}</th>		
+	</tr>
+	<tr>
+		<th>L</th>
+		<th>P</th>	
+	</tr>
+	</thead>
+	<tbody>
+	<!-- BEGIN DYNAMIC BLOCK: row -->
+	<tr>
+		<td colspan="12" >{VLANTAI}</td>
+	</tr>	
+    <!-- BEGIN DYNAMIC BLOCK: row1 -->
+	<tr>
+		<td {VJR2} >{VNO}</td>
+		<td {VJR2} >{VRUANG}</td>
+		<td {VJR2} >{VJML}</td>
+        <!-- BEGIN DYNAMIC BLOCK: row2 -->
+	    {TR3}
+		<td {VJR3}>{VNOKAMAR}</td>
+        <!-- BEGIN DYNAMIC BLOCK: row3 -->
+        <td>{VNOURUT}</td>
+		<td>{VMRN}</td>
+		<td>{VNAMA}</td>
+		<td>{VUSIAM}</td>
+		<td>{VUSIAP}</td>
+		<td>{VDOKTER}</td>
+		<td>{VDIAGNOSA}</td>
+		<td>{VKET}</td>
+		</tr>
+        <!-- END DYNAMIC BLOCK: row3 -->	
+	    <!-- END DYNAMIC BLOCK: row2 -->	
+	<!-- END DYNAMIC BLOCK: row1 -->
+	<!-- END DYNAMIC BLOCK: row -->	
+    </tbody>	
+    <tfoot>
+    	<tr><td colspan="12"></td></tr>
+    </tfoot>
+</table>
+</body>
+<!-- end report_user_nursing_room_per_date_excel.html -->

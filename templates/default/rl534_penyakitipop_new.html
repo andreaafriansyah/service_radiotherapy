@@ -1,0 +1,135 @@
+<!-- START: rl534_penyakitipop_new.html -->
+
+<script type="text/javascript">
+	function doXLS () {
+		$link = "print.php?mod=report_rl5_list&cmd=rl53_pennyakitranaprajal";
+		$link += "&tipe={VTIPE}";
+		// $link += "&m="+frm.m.value;
+		// $link += "&y="+frm.y.value;
+		$link += "&tgl1="+frm.tgl1.value;
+		$link += "&tgl2="+frm.tgl2.value;
+		// $link += "&room_id="+frm.room_id.value;
+		$link += "&ifirm_id="+frm.ifirm_id.value;
+		// $link += "&doc_id="+frm.doc_id.value;
+		$link += "&icd_name="+frm.icd_name.value;
+		$link += "&is_excel=yes";
+		$link += "&{SID}";
+
+		window.location.replace($link);
+	}
+
+	function printPreview () {
+		var url = "printnew.php?{URL_PRINT}";
+		// url += "&m="+frm.m.value;
+		// url += "&y="+frm.y.value;
+		url += "&tgl1="+frm.tgl1.value;
+		url += "&tgl2="+frm.tgl2.value;
+		url += "&ifirm_id="+frm.ifirm_id.value;
+		// url += "&doc_id="+frm.doc_id.value;
+		url += "&icd_name="+frm.icd_name.value;
+		
+		popFullScreen(url);
+	}
+</script>
+
+<style type="text/css">
+	#table_list tr td {vertical-align: middle;}
+</style>
+
+<h1>{{10 Penyakit Terbanyak O - Z}}</h1>
+
+<form name="frm" id="frm" method="POST" action="?mod=penyakit_terbanyak_ranap&from=sub_report&room_id={VROOM}&{SID}" class="centered" style="width:550px;">
+		<table width="100%">
+			<tr>
+				<td class="label" width="40%">{KODE_RS}</td>
+				<td>{RSCODE}</td>
+			</tr>
+			<tr>
+				<td class="label">{NAMA_RS}</td>
+				<td>{RSNAME}</td>
+			</tr>
+			<tr>
+				<td class="label">{ROOM}</td>
+				<!-- <td id="room_td">{CBROOM}</td> -->
+				<td id="room_td">{VROOM}</td>
+				<td id="periode_print" style="display: none;">{VBLN}&nbsp;{VTHN}</td>
+			</tr>
+			<tr>
+				<td class="label">{PERIODE}</td>
+				<!--td id="periode">{BLN}&nbsp;{THN}</td-->
+				<td>
+					<input type="text" name="tgl1" id="tgl1" size="20" maxlength="10" readonly="" value="{VTGL1}" />
+					<img src="images/date_picker.gif" width="16" align="top" onclick="return showCalendar('tgl1', 'dd-mm-y')" />
+					&nbsp;S/D&nbsp;
+					<input type="text" name="tgl2" id="tgl2" size="20" maxlength="10" readonly="" value="{VTGL2}" />
+					<img src="images/date_picker.gif" width="16" align="top" onclick="return showCalendar('tgl2', 'dd-mm-y')" />
+				</td>
+				<td id="room_print" style="display: none;"></td>
+			</tr>
+			<tr>
+				<td class="label">{FIRM}</td>
+				<td id="firm_td">{CBFIRM}</td>
+				<td id="firm_print" style="display: none;"></td>
+			</tr>
+			<!--tr>
+				<td class="label">{{Dokter}}</td>
+				<td id="firm_td">{CB_DOKTER}</td>
+			</tr-->
+			<tr>
+				<td class="label">{{ICD}}</td>
+				<td id="firm_td"><input type="text" name="icd_name" id="icd_name" value="{VICD_NAME}" size="60px"></td>
+			</tr>
+		</table>
+		
+		<input type="submit" name="view" id="view" value="{{Lihat}}"/>
+		<input type="button" name="print" id="print" value="{{Cetak}}" onclick="printPreview();" />
+		<input type="button" name="xls" id="xls" value="{{Export Ke Excel}}" onclick="doXLS();" />
+</form>
+
+<div class="listing">
+	<table width="100%">
+		<thead>
+			<tr align="center">
+				<th class="label" rowspan="2" width="5%">{NU}</th>
+				<th class="label" rowspan="2" width="9%">{NDP}</th>
+				<th class="label" rowspan="2" width="22%">{GPP}</th>
+				<th class="label" colspan="2">{PKHMJK}</th>
+				<th class="label" colspan="2">{PKMMJK}</th>
+				<th class="label" rowspan="2">{JPKH}</th>
+				<th class="label" rowspan="2">{JPKM}</th>
+			</tr>
+			<tr align="center">
+				<th class="label" width="10%">LK</th>
+				<th class="label" width="10%">PR</th>
+				<th class="label" width="10%">LK</th>
+				<th class="label" width="10%">PR</th>
+			</tr>
+			<tr align="center" style="background-color:#999">
+				<th>1</th>
+				<th>2</th>
+				<th>3</th>
+				<th>4</th>
+				<th>5</th>
+				<th>6</th>
+				<th>7</th>
+				<th>8</th>
+				<th>9</th>
+			</tr>
+		</thead>
+		<!-- BEGIN DYNAMIC BLOCK: row -->
+		<tr>
+			<td align="center">{VNU}</td>
+			<td align="center">{VNDP}</td>
+			<td>{VGPP}</td>
+			<td align="center">{VPKHMJKM}</td>
+			<td align="center">{VPKHMJKF}</td>
+			<td align="center">{VPKMMJKM}</td>
+			<td align="center">{VPKMMJKF}</td>
+			<td align="center">{JPKHL}</td>
+			<td align="center">{JPKHD}</td>
+		</tr>
+		<!-- END DYNAMIC BLOCK: row -->
+	</table>
+</div>
+
+<!-- END: rl534_penyakitipop_new.html -->

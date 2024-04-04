@@ -1,0 +1,52 @@
+<!-- B: report_list_pasien_baru_perhari -->
+<h1>{JUDUL}</h1>
+<form method="POST" action="" name="frm2" style="width: 600px;" class="centered">
+  <table width="100%">
+    <tr>
+      <td class="label" width="20%">{PERIODA}</td>
+      <td>
+      
+        <input type="text" name="tgl1" id="tgl1" size="20" maxlength="10" readonly="readonly" value="{tgl1}" /> 
+        <img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl1', 'dd-mm-y')" />
+        &nbsp; - &nbsp; 
+        <input type="text" name="tgl2" id="tgl2" size="20" maxlength="10" readonly="readonly" value="{tgl2}" /> 
+        <img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl2', 'dd-mm-y')" />
+
+        {INOUT}
+      </td>
+    </tr>
+  </table>
+  <input name="login_button" type="submit" value=" {Tampil} " onclick="document.login_form.login_button.disabled=true;document.login_form.login_button.bgcolor='#ABB4CC';document.login_form.login_button.value='PLEASE WAIT ....';document.login_form.submit();" />
+</form>
+
+<div class="listing">
+<div class="listwrap">
+<table width="100%">
+  <tr>
+    <th>NO</th>
+    <th>{NO_RM}</th>
+    <th>{NAMA}</th>
+    <th>{TGL_LAHIR}</th>
+    <th>{ALAMAT}</th>
+    <th>{NO_TELP}</th>
+    <th>{JENIS_KELAMIN}</th>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+    <td>{VNO}</td>
+    <td>{VNO_RM}</td>
+    <td>{VNAMA}</td>
+    <td>{VTGL_LAHIR}</td>
+    <td>{VALAMAT}</td>
+    <td>{VNO_TELP}</td>
+    <td>{VJENIS_KELAMIN}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+</table>
+<div class="tableFoot" align="right">{PREVNEXT}</div>
+<input type="hidden" name="is_excel" id="is_excel" />
+<input type="button" value="{Tutup}" onclick="JavaScript:window.close();" />
+<input type="button" value="{Excel}" onclick="$('#is_excel').val('t'); frm2.submit();" /> 
+</div>
+</div>
+<!-- E: report_list_pasien_baru_perhari -->

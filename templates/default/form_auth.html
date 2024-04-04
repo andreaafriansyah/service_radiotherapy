@@ -1,0 +1,35 @@
+<!-- start form_auth --> 
+<body onLoad="frm.pass.focus();">
+
+    <div class="general-container" style="margin: 2px;">
+        <form name="frm" id="frm" action="{ACTION}" method="post" enctype="multipart/form-data" class="forms clear">
+            <header>{TITLE}</header>
+            <div class="padding-10 form-bg">
+                <div class="messages warning">
+                    PERHATIAN, {ALERTMSG}, Mohon di cek kembali apakah data rm sumber dan tujuan sudah benar.
+                </div>
+
+        	<!-- BEGIN DYNAMIC BLOCK: out -->
+                <fieldset>
+                    <div>
+                        <label>{PASSWD}</label>
+                        <input type="password"  name="pass" id="pass" onKeyPress="if(event.keyCode == 13){go_enter(this.form);}">
+                    </div>
+                </fieldset>
+                <fieldset>
+                    <div>
+                        <label>{NOTE}</label>
+                        <textarea name="merge_note" id="merge_note"></textarea>
+                    </div>
+                </fieldset>
+            <!-- END DYNAMIC BLOCK: out -->
+            </div>
+            <footer>
+                <div class="left"><input class="btn btn-default" type="button"  name="doclose" value="{CLOSE}" onClick="window.close();return false;"></div>
+                <input class="btn btn-primary" name="doAuth" type="submit"  id="doAuth" value="{LOGIN}">
+            </footer>
+        </form>
+    </div>
+
+</body>
+<!-- end form_auth -->

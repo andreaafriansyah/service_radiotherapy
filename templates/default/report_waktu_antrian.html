@@ -1,0 +1,83 @@
+<!-- start report_waktu_antrian.html -->
+<script>
+function cek_angka(e,id){
+    var ank=e.charCode? e.charCode : e.keyCode;
+    if (ank!=8){
+        if ((ank<48||ank>57)&&(ank!=46)&&(ank!=44)){
+            (id == 'jumlah') ? $("#errmsg").html("Harus berupa angka positif").show().fadeOut("slow") :
+			$("#errmsg2").html("Harus berupa angka positif").show().fadeOut("slow"); 
+            return false;
+        }
+    }
+}
+</script>
+<div class="general-container">
+
+    <form name="frm" method="get" class="forms" >
+    	<input type="hidden" name="mod" value="ant_farmasi_user" />
+        <input type="hidden" name="cmd" value="report_waktu_antrian" />
+        <header>Laporan Selisih Waktu Plasma Antrian Apotek</header>
+        <div class="padding-10 form-bg">
+            <fieldset class="fth">
+                <div>
+                    <label class="float-fix">Periode</label>
+                    <input class="float" style="width: 30%" type="text" name="tgl1" id="tgl1" size="20" maxlength="10" readonly="readonly" value="{tgl1}" />
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span> 
+                    <span class="float" style="margin: 5px 10px;">S/D</span>
+                    <input class="float" style="width: 30%" type="text" name="tgl2" id="tgl2" size="20" maxlength="10" readonly="readonly" value="{tgl2}" />
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl2', 'dd-mm-y')"></span> 
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>Tipe Resep</label>
+                    {CBTR}
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>Status Resep</label>
+                    {CBSR}
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>Gudang</label>
+                    {CBGUDANG}
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>No. Resep</label>
+                    <input type="text" name="no_resep" id="no_resep" value="{NO_RESEP}">
+                </div>
+            </fieldset>
+            <div class="clear-fix clear"></div>
+            <fieldset class="hlf">
+                <div>
+                    <label>Nama Pasien</label>
+                    <input type="text" name="nama" id="nama" value="{NAMA}">
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>No. RM</label>
+                    <input type="text" name="pid" id="pid" value="{PID}">
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{{Penjamin}}</label>
+										{CBFIRM}
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <input type="hidden" name="is_show" id="is_show" />
+            <input class="btn btn-primary" type="submit" value="Tampil" onclick="$('#is_show').val('t');" />
+        </footer>
+    </form>
+    {GRID}
+
+</div>
+<!-- end report_waktu_antrian.html -->

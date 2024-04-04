@@ -1,0 +1,76 @@
+<!-- start crm.concern_history.html -->
+
+<table width="100%"    >
+	<tr> 
+    <td align="center" colspan="3" ><img src="images/icon/i07_1.gif" width="16" align="absmiddle"> {LIST}</td>
+	</tr>
+  	<tr> 
+        <td>&nbsp;{TGL}</td>
+        <td>:</td>
+        <td>{VDATE}</td>
+  	</tr>
+     <tr> 
+        <td>&nbsp;{VISIT}</td>
+        <td>:</td>
+        <td>{VVISIT}</td>
+  	</tr>
+     <tr> 
+        <td>&nbsp;{DOCTOR}</td>
+        <td>:</td>
+        <td>{VDOCTOR}</td>
+  	</tr>
+     <tr> 
+        <td>&nbsp;{DEPARTMENT}</td>
+        <td>:</td>
+        <td>{VDEPARTMENT}</td>
+  	</tr>
+     <tr> 
+        <td>&nbsp;{ROOM}</td>
+        <td>:</td>
+        <td>{VROOM}</td>
+  	</tr>
+    <tr> 
+        <td>&nbsp;{DETAIL_COMPLAIN}</td>
+        <td>:</td>
+        <td>{VDETAIL}</td>
+  	</tr>
+     <tr> 
+        <td colspan="3" align="center">&nbsp; </td>
+       
+  	</tr>
+     <tr> 
+        <td colspan="3" align="center">&nbsp;{COMPLAIN LIST BY CATAGORY}</td>
+       
+  	</tr>
+    <tr> 
+      	 <td colspan="3">
+         <table width="100%"    >
+            <thead>
+            <tr>
+                <th width="10%" align="center"   >{ID}</th>
+                <th width="22%" align="center"   >{DATE_RECEIVED}</th>
+                <th width="24%" align="center"   >{TYPE}</th>
+                <th width="26%" align="center"   >{CATEGORY}</th>
+                <th width="26%" align="center"   >{NOTE}</th>
+                <th width="26%" align="center"   >FUNCTION</th>
+            </tr>	
+            </thead>	
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr class="{CLASS}" /> 
+                <td>{ID}</td>
+                <td>{DATE}</td>	
+                <td>{TYPE}</td>
+                <td>{CATEGORY}</td>
+                <td>{VNOTE}</td>
+                <td align="center"><div id="buttlink" style="width: 50px;"><div class="buttlink_in">	
+                    <a href="#" onClick="NewWindow('?mod=form_edit_concern_history&chid={chid}&cid={ID}&pid={PID}&{SID}','popup',1000,1000,'no')">EDIT</a>	</div>
+            </div></td>
+            </tr>
+        	<!-- END DYNAMIC BLOCK: row -->	
+        </table>
+		</td>
+	</tr>
+</table>
+
+
+<!-- END crm.concern_history.html -->

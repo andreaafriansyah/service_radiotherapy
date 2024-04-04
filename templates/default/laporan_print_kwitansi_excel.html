@@ -1,0 +1,30 @@
+<!-- start laporan_print_kwitansi_excel.html -->
+<h1>{TITLE}</h1>
+<div class="listing">
+<table width="100%">
+	<tr>
+    	<th>{Tanggal}</th>
+    	<th>{bill}</th>
+    	<th>{print_ke}</th>
+    	<th>{terima}</th>
+    	<th>{Pasien}</th>
+    	<th>{Keterangan}</th>
+    	<th>{jumlah}</th>
+    	<th>{User}</th>
+    </tr>
+    
+	<!-- BEGIN DYNAMIC BLOCK: row -->
+	<tr class="{VCLASS}">
+    	<td>{vTanggal}</td>
+    	<td>{vbill}</td>
+    	<td>{vprint_ke}</td>
+    	<td>{vterima}</td>
+    	<td>{vPasien}</td>
+    	<td>{vKeterangan}</td>
+    	<td>{vjumlah}</td>
+    	<td>{vUser}</td>
+    </tr>
+	<!-- END DYNAMIC BLOCK: row --> 
+</table>
+</div>
+<!-- end laporan_print_kwitansi_excel.html -->

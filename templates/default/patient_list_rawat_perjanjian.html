@@ -1,0 +1,419 @@
+<!-- start patient_list_rawat_perjanjian -->
+
+<style type="text/css">
+	.dropdown {
+      display: inline-block;
+      position: relative;
+    }
+
+    .dd-button {
+      display: inline-block;
+      border: 1px solid gray;
+      border-radius: 4px;
+      padding: 5px 50px 5px 10px;
+      background-color: #2F70A8;
+      color: white;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .dd-button:after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      right: 15px;
+      transform: translateY(-50%);
+      width: 0; 
+      height: 0; 
+      border-left: 5px solid transparent;
+      border-right: 5px solid transparent;
+      border-top: 5px solid white;
+    }
+
+    .dd-button:hover {
+      background-color: #3276B1;
+    }
+
+
+    .dd-input {
+      display: none;
+    }
+
+    .dd-menu {
+      position: inherit;
+      top: 100%;
+      /*border: 1px solid #ccc;*/
+      border-radius: 4px;
+      padding: 0;
+      margin: 2px 0 0 0;
+      box-shadow: 0 0 6px 0 rgba(0,0,0,0.1);
+      background-color: #ffffff;
+      list-style-type: none;
+    }
+
+    .dd-input + .dd-menu {
+      display: none;
+    } 
+
+    .dd-input:checked + .dd-menu {
+      display: block;
+    } 
+
+    .dd-menu li {
+      padding: 10px 7px;
+      cursor: pointer;
+      white-space: nowrap;
+      text-align: left;
+    }
+
+    .dd-menu li:hover {
+      background-color: #f6f6f6;
+    }
+
+    .dd-menu li span {
+      display: block;
+      margin: -10px -20px;
+      padding: 10px 20px;
+    }
+
+    .dd-menu li.divider{
+      padding: 0;
+      border-bottom: 1px solid #cccccc;
+    }
+
+    .w-badge {
+		    border-radius: 10%;
+		}
+
+		.w-badge-primary {
+		    background-color: #1a75ff;
+		    color: #fff;
+		    display: inline-block;
+		    padding: 2px;
+		    padding-right: 10px;
+		    padding-left: 10px;
+		    text-align: center;
+		}
+
+		.w-badge-success {
+		    background-color: #00cc66;
+		    color: #fff;
+		    display: inline-block;
+		    padding: 2px;
+		    padding-right: 10px;
+		    padding-left: 10px;
+		    text-align: center;
+		}
+
+		.w-badge-warning {
+		    background-color: #ffcc00;
+		    color: #fff;
+		    display: inline-block;
+		    padding: 2px;
+		    padding-right: 10px;
+		    padding-left: 10px;
+		    text-align: center;
+		}
+
+		.w-badge-danger {
+		    background-color: #ff4d4d;
+		    color: #fff;
+		    display: inline-block;
+		    padding: 2px;
+		    padding-right: 10px;
+		    padding-left: 10px;
+		    text-align: center;
+		}
+
+		.w-badge-info {
+		    background-color: #cc0099;
+		    color: #fff;
+		    display: inline-block;
+		    padding: 2px;
+		    padding-right: 10px;
+		    padding-left: 10px;
+		    text-align: center;
+		}
+
+		.w-badge-pink {
+		    background-color: #ff0080;
+		    color: #fff;
+		    display: inline-block;
+		    padding: 2px;
+		    padding-right: 10px;
+		    padding-left: 10px;
+		    text-align: center;
+		}
+</style>
+
+<script type="text/javascript">
+	$(document).ready(function(){
+	    $("#legend-toggle").click(function(){
+	        $("#legend").slideToggle();
+	    });
+	});
+</script>
+
+<div id="legend">
+	<div class="legend-container">
+		<table width="100%" class="pad sml">
+			<tbody>
+				<tr>
+					<td><strong>Legenda</strong></td>
+				</tr>
+				<tr>
+					<td><span class="block-legend bg-color-pink"></span> {Waktu_Perjanjian_Pasien_Sudah_Lewat}</td>
+				</tr>
+			</tbody>
+		</table>
+	</div>
+</div>
+
+<div class="general-container">
+
+	<form name="send_sms" method="POST" action="?mod=sms&cmd=send_sms&type=2&{SID}" class="forms">
+		
+		<header>
+			<div class="search-toggle">
+				<i class="fa fa-question-circle" id="legend-toggle" style="font-size: 14px; color: #cc0000;"></i>
+			</div>
+			<img src="img/icons/analyze.png" alt=""> {TITLE}
+		</header>
+
+		<table width="100%" class="typ1 strp">
+			<thead>
+				<tr align="center">
+					<th rowspan="2" width="1%"><input type="checkbox" onclick="checkAllFields(1);" id="checkAll" /></th>
+					<th rowspan="2" width="3%">#</th>
+					<th rowspan="2">Kode Booking</th>
+					<th rowspan="2">Antrian / NIK</th>
+					<th rowspan="2">Identitas</th>
+					<th rowspan="2">Tgl. Perjanjian</th>
+					<th rowspan="2">Layanan</th>
+					<th rowspan="2">No.HP / Email</th>
+					<th rowspan="2">Note</th>
+					<th rowspan="2">Nama Penjamin</th>
+					<th rowspan="2">User Input</th>
+					<th style="text-align: center!important;" colspan="2">Verifikasi</th>
+					<th colspan="2">{{Data JKN Mobile}}</th> <!-- mobile_jknv2_new -->
+					<th rowspan="2">Fungsi</th>
+				</tr>
+				<tr align="center">
+					<th>Konfirmasi</th>
+					<th>Penjamin</th>
+					<!-- B: mobile_jknv2_new -->
+					<th>No. Kartu</th>
+					<th>No. Referensi</th>
+					<!-- E: mobile_jknv2_new -->
+				</tr>
+			</thead>
+			<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+				<tr style="{COLOR}">
+					<td class="{BGCOLOR}" align="center" style="vertical-align: ;">
+						{VOPT}
+						<input type="hidden" name="nohp[{VPEID}]" value="{VDOC}" />
+						<input type="hidden" name="tgl_janji[{VPEID}]" value="{VTGL_JANJI}" />
+						<input type="hidden" name="jam_janji[{VPEID}]" value="{VJAM_JANJI}" />
+						<input type="hidden" name="dok[{VPEID}]" value="{VDOKTER}" />
+					</td>
+					<td align="center" class="{BGCOLOR}" style="vertical-align: ;">
+						<i class="fa fa-plus-circle" id="show_{VPEID}" onclick="show_detail('{VPEID}')" style="font-size: 14px; color: #00cc66;"></i>
+						<i class="fa fa-minus-circle" id="hide_{VPEID}" onclick="hide_detail('{VPEID}')" style="font-size: 14px; color: #ff1a1a;display: none;"></i>
+					</td>
+					<td align="left" class="{BGCOLOR}" style="vertical-align: top;">
+						{kode_booking}
+						{asal_booking}
+					</td>
+					<td class="{BGCOLOR}">{VNOURUT}<br>{VNIK}</td>
+					<td class="{BGCOLOR}">
+						<img src="img/icons/{VSEX}" alt="{VSEX_ALT}" style="width:32px;height: 32px;"> 
+            <a href="#" {url_pasien}>{VNAMA_NEW}</a>
+						<span class="text-danger" style="display: {DISP_NAME_REAL};">[{VNAMA_REAL}]</span>
+            <span>{VNORM}</span>
+					</td>
+					<td class="{BGCOLOR}">
+						Tgl Janji Temu : {VTGL_JANJI} {VJAM_JANJI}
+						<br>
+						Tgl Booking : {VTGL_BOOK}
+					</td>
+					<td class="{BGCOLOR}">
+						<span class="text-danger" style="font-weight: bold; font-size: 1em; display: {DIS_VIP};">[Eksekutif]</span>
+						{DEPT}
+						<br>
+						{VDOKTER}
+					</td>
+					<td class="{BGCOLOR}">
+						{VTELP}
+						<br>
+						{VMAIL}
+					</td>
+					<td class="{BGCOLOR}">
+						{VNOTES}
+					</td>
+					<td class="{BGCOLOR}">
+						{VNAMA_PENJAMIN}
+					</td>
+					<td class="{BGCOLOR}">
+						{VUSER}
+					</td>
+					<td class="{BGCOLOR}" align="center" style="vertical-align: ;">{VCHECKIN}</td>
+					<td class="{BGCOLOR}" align="center" style="vertical-align: ;">{VPENJAMIN}</td>
+					<!-- B: mobile_jknv2_new -->
+					<td>{VNOKARTU_JKN}</td>
+					<td>{VNOREFF_MOBILE}</td>
+					<!-- E: mobile_jknv2_new -->
+					<td align="center">
+	        	<ul class="dd-menu">	
+		        </ul>
+		        <label class="dropdown">
+		          <div class="dd-button">
+		            Fungsi
+		          </div>
+		          <input type="checkbox" class="dd-input" id="test">
+		          <ul class="dd-menu">
+		          	<li>
+		          		<span onClick="NewWindow('?mod=patient_call&cmd=patient_call&peid={VPEID}','call_pasien',600,300,'yes');return false;" >
+		          			<i class="fa fa-clock" style="font-size: 14px; color: #1a75ff; margin-right: 5px;"></i>
+		          			<b>Konfirmasi</b>
+		          		</span>
+		          	</li>
+		          	<li style="display: {disp_edit};">
+		          		<span onClick="location.replace('{HREF}')">
+		          			<i class="fa fa-calendar" style="font-size: 14px; color: #1a75ff; margin-right: 5px;"></i>
+		          			<b>Reschedule</b>
+		          		</span>
+		          	</li>
+		          	<li>
+		          		<span {ON_CANCEL}>
+		          			<i class="fa fa-times" style="font-size: 14px; color: #1a75ff; margin-right: 5px;"></i>
+		          			<b>Batal Pejanjian</b>
+		          		</span>
+		          	</li>
+		          	{MANUAL_CHECKIN_JKN} <!-- mobile_jknv2_new -->
+		            {btn_verif_penjamin}
+		          </ul>
+		        </label>
+					</td>
+				</tr>
+				<tr id="detail_{VPEID}" style="display: none;">
+					<td colspan="2"></td>
+					<td colspan="11">
+						<table width="100%">
+							<tr>
+								<td width="20%">Alamat</td>
+								<td width="20%">Penjamin</td>
+								<td width="20%">User Input</td>
+								<!--td width="20%">Notes</td-->
+								<td width="20%">Alasan Perubahan Jadwal</td>
+							</tr>
+							<tr>
+								<td>{VALAMAT}</td>
+								<td>{penjamin}</td>
+								<td>{VUSER}</td>
+								<!--td>{VNOTES}</td-->
+								<td>{VALASAN}</td>
+							</tr>
+						</table>
+					</td>
+				</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+			</tbody>
+			<tfoot>
+		    <tr>
+		        <td colspan="18" align="left" class="paging">
+							<!-- <input type="submit" name="send" value="Send SMS"> -->
+							{PREVNEXT}
+		        </td>
+		    </tr>
+		  </tfoot>
+		  {KOSONG}  
+		</table>
+		<footer>
+			<input type="submit" class="btn btn-default" value="Kirim Pesan Untuk [0] Terpilih" name="send_sms" id="removeChecked" />
+	        <input type="button" class="btn btn-default" name="Button" value="Excel"  onClick="location.replace('{PRINT_URL}');">
+		</footer>
+
+	</form>
+
+</div>
+
+<script language="javascript">
+$(document).ready(function()
+{
+    //if(typeof tableScroll == 'function'){tableScroll('mainTable');}
+});
+
+//B: mobile_jknv2_new
+function jkn_manual_checkin(peid){
+	NewWindow("?mod=webservice_jkn_v2&cmd=manual_checkin&peid="+peid,'pop','500','500','yes');
+	return false;
+}
+//E: mobile_jknv2_new
+
+function show_detail(id)
+{
+	$("#show_"+id).hide();
+	$("#hide_"+id).show();
+	$("#detail_"+id).show();
+}
+
+function hide_detail(id)
+{
+	$("#show_"+id).show();
+	$("#hide_"+id).hide();
+	$("#detail_"+id).hide();
+}
+
+function checkAllFields(ref)
+{
+var chkAll = document.getElementById('checkAll');
+var checks = document.getElementsByName('pilih[]');
+var removeButton = document.getElementById('removeChecked');
+var boxLength = checks.length;
+var allChecked = false;
+var totalChecked = 0;
+	if ( ref == 1 )
+	{
+		if ( chkAll.checked == true )
+		{
+			for ( i=0; i < boxLength; i++ )
+			checks[i].checked = true;
+		}
+		else
+		{
+			for ( i=0; i < boxLength; i++ )
+			checks[i].checked = false;
+		}
+	}
+	else
+	{
+		for ( i=0; i < boxLength; i++ )
+		{
+			if ( checks[i].checked == true )
+			{
+			allChecked = true;
+			continue;
+			}
+			else
+			{
+			allChecked = false;
+			break;
+			}
+		}
+		if ( allChecked == true )
+		chkAll.checked = true;
+		else
+		chkAll.checked = false;
+	}
+	for ( j=0; j < boxLength; j++ )
+	{
+		if ( checks[j].checked == true )
+		totalChecked++;
+	}
+	removeButton.value = "Send SMS for ["+totalChecked+"] Selected";
+}
+
+
+</script>
+<!-- end patient_list_rawat_perjanjian -->

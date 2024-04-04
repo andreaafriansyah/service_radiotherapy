@@ -1,0 +1,71 @@
+<!-- start credit_note_print2 -->
+<html>
+<head>
+<title>Sistem Informasi Rumah Sakit</title>
+<script src="images/adm.js"></script>
+<link href="images/tprint_2.css" rel="stylesheet" type="text/css">
+<link href="images/tprint_real.css" rel="stylesheet" type="text/css" media="print">
+</head>
+<script language="javascript">
+function printPage() 
+{ 
+	jsPrint(window, true);
+	window.close();	
+} 
+</script>
+<body onLoad="printPage();">
+
+<div id="boundwrap" style="margin-top:60px">
+	<div style="float: right; border:1px solid #fff; width: 80px; text-align: left; margin-top: 8px; font-size: 15px;">{CN}</div>
+  <div id="contentprt">
+	  <table width="100%"  >
+	    <tr align="center">
+		  <td colspan="4"><div style="height: 78px;">&nbsp;</div></td>
+	    </tr>
+	    <tr>
+		  <td width="16%" height="28"><div style="width: 130px; height: 22px;">&nbsp;</div></td>
+		  <td colspan="3"><div style="font-size: 12px; padding-top: 2px; text-transform:capitalize;">{NAME}</div></td>
+	    </tr>
+	    <tr>
+		  <td height="28"><div style="width: 130px; height: 22px;">&nbsp;</div></td>
+		  <td colspan="3"><div style="font-size: 12px; text-transform:capitalize;">{VTERBILANG}</div></td>
+	    </tr>
+	    <tr>
+		  <td height="38">&nbsp;</td>
+		  <td colspan="3">
+			  <table width="100%"  >
+				  <tr>
+				    <td width="98%"><div style="width: 100%; height: 95px; text-transform:capitalize; font-size: 12px;">{ITEM}</div></td>
+				  </tr>
+			  </table>		  </td>
+	    </tr>
+	    <tr>
+		  <td height="21">&nbsp;</td>
+		  <td width="36%">&nbsp;</td>
+		  <td width="24%">&nbsp;</td>
+		  <td width="24%">&nbsp;</td>
+	    </tr>
+	    <tr>
+		  <td height="29">&nbsp;</td>
+		  <td colspan="2" rowspan="4"><div style="width: 100%; height: 140px; text-transform:capitalize; font-size: 14px;"><b>{Jumlah} Rp. {TOT}.00</b></div></td>
+		  <td align="center"><div style="padding-top:10px;">&nbsp;Jakarta, {DATE_PRINT}</div></td>
+	    </tr>
+	    <tr>
+		  <td>&nbsp;</td>
+		  <td>&nbsp;</td>
+	    </tr>
+	    <tr>
+		  <td>&nbsp;</td>
+		  <td>&nbsp;</td>
+	    </tr>
+	    <tr>
+		  <td>&nbsp;</td>
+		  <td align="center" valign="middle">&nbsp;{VLOGIN}</td>
+	    </tr>
+	  </table>
+  </div>
+</div>
+</body>
+</html>
+
+<!-- end credit_note_print2 -->

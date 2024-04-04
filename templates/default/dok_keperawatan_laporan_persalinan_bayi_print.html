@@ -1,0 +1,223 @@
+ <!--start dok_keperawatan_laporan_persalinan_bayi_print.html-->
+<script>
+ function printPage() 
+{   
+  document.getElementById('divButtons').style.display='none'; 
+  window.print();
+    document.getElementById('divButtons').style.display='';
+  return false;
+} 
+
+function hideMe(id) {
+    document.getElementById(id).style.display = 'none';  
+}
+
+</script>
+<style type="text/css">
+table {
+    border-collapse:inherit;
+    border-spacing: 0;
+}
+.label{
+
+}
+</style>
+<body {ERRALERT}>
+<div class="print_function" id="divButtons">
+  <input type="button" id="print" name="print" value="Print" onclick="printPage();" />
+ <!-- <input type="button" id="show" value="Reload" onclick="window.location.reload();" />-->
+  <input type="button" value="Close" onclick="window.close();" />  
+  <div style="float: right; font-family: arial verdana; font-size: 9pt; display:none"></div>
+</div>   
+<div class="print" >
+<table width="100%" border="1" style="border-bottom: 1px solid black;border-right: 1px solid black;">
+		<tr>
+			<td rowspan="2" width="15%" align="center"><img src="images/logo.png" width="40px"><br><br>RS ROEMANI <br>MUHAMMADIYAH <br>SEMARANG
+			</td>
+			<td align="center" style="font-size:15px; font-weight:bold" ><br>BAGIAN KEBIDANAN<br> LAPORAN PERSALINAN BAYI 2</td>
+			<td>Nama : {VNAMA}<br><br> No RM : {VNORM}<br><br> Tanggal Lahir : {VTGLLHR}</td>
+		</tr>
+		<tr>
+			<td colspan="2" height="5%">Tempelkan barcot bila tersedia</td>
+		</tr>
+	</table>
+	<table width="100%">
+		<tbody>
+			<tr>
+				<td colspan="2">
+					<table width="100%" style="border:none;font-size:11px">
+						<tr >
+							<td class="group tits" align="center" style="font-size:12px;font-weight:bold;padding:10px">0</td>
+							<td class="group tits" align="center" style="font-size:12px;font-weight:bold;padding:10px">1</td>
+							<td class="group tits" align="center" style="font-size:12px;font-weight:bold;padding:10px">2</td>
+							<td class="group tits" align="center" style="font-size:12px;font-weight:bold;padding:10px" width="40%">APGAR - SCORE</td>
+							<td class="group tits" align="center" style="font-size:12px;font-weight:bold;padding:10px">1 menit</td>
+							<td class="group tits" align="center" style="font-size:12px;font-weight:bold;padding:10px">5 menit</td>
+							<td class="group tits" align="center" style="font-size:12px;font-weight:bold;padding:10px">10 menit</td>
+						</tr>
+						<tr>
+							<td>Tak ada</td>
+							<td><100</td>
+							<td>>100</td>
+							<td>Denyut Jantung</td>
+							<td align="center">{DENYUT1}</td>
+							<td align="center">{DENYUT5}</td>
+							<td align="center">{DENYUT10}</td>
+						</tr>
+						<tr>
+							<td>Tak ada</td>
+							<td>Tidak Teratur</td>
+							<td>Baik</td>
+							<td>Pernafasan</td>
+							<td align="center">{PERNAFASAN1}</td>
+							<td align="center">{PERNAFASAN5}</td>
+							<td align="center">{PERNAFASAN10}</td>
+						</tr>
+						<tr>
+							<td>Lemah</td>
+							<td>Sedang</td>
+							<td>Baik</td>
+							<td>Tonus Otot</td>
+							<td align="center">{TONUS1}</td>
+							<td align="center">{TONUS5}</td>
+							<td align="center">{TONUS10}</td>
+						</tr>
+						<tr>
+							<td>Tak Ada</td>
+							<td>Meringis</td>
+							<td>Menangis</td>
+							<td>Peka langsung</td>
+							<td align="center">{PEKA1}</td>
+							<td align="center">{PEKA5}</td>
+							<td align="center">{PEKA10}</td>
+						</tr>
+						<tr>
+							<td>Biru / Putih</td>
+							<td>Merah jambu Ujung2 biru</td>
+							<td>Merah Jambu</td>
+							<td>Warna</td>
+							<td align="center">{WARNA1}</td>
+							<td align="center">{WARNA5}</td>
+							<td align="center">{WARNA10}</td>
+						</tr>
+						<tr>
+							<td colspan="3"></td>
+							<td>Jumlah</td>
+							<td align="center">{JUMLAH1}</td>
+							<td align="center">{JUMLAH2}</td>
+							<td align="center">{JUMLAH3}</td>
+						</tr>
+					</table>
+				</td>
+			</tr>
+			<tr>
+				<td colspan="2">
+					<table width="100%" style="margin-top:-5px;border:none;margin-left:-8px;margin-bottom:-5px;">
+						<tr>
+							<td class="label" width="20%">Resuscitasi</td>
+							<td >O2 dimuka mulut</td>
+							<td>{O2_1} s/d {O2_2} Menit sesudah lahir</td>
+						</tr>
+						<tr>
+							<td ></td>
+							<td >Pompa Udara berulang</td>
+							<td>{POMPA1} s/d {POMPA2} Menit sesudah lahir</td>
+						</tr>
+						<tr>
+							<td ></td>
+							<td >Intubati Intratracheal</td>
+							<td>{INTUBATI1} s/d {INTUBATI2} Menit sesudah lahir</td>
+						</tr>
+						<tr>
+							<td class="label" width="20%">Anak</td>
+							<td >Jenis Kelamin</td>
+							<td>{JENKEL}</td>
+						</tr>
+						<tr>
+							<td width="20%"></td>
+							<td >Berat Badan</td>
+							<td>{BB} Gr</td>
+						</tr>
+						<tr>
+							<td width="20%"></td>
+							<td >Lingkar Dada</td>
+							<td>{LD} Cm</td>
+						</tr>
+						<tr>
+							<td width="20%"></td>
+							<td >Panjang Badan</td>
+							<td>{PB} Cm</td>
+						</tr>
+						<tr>
+							<td class="label" width="20%">Kelainan</td>
+							<td >Kelainan Kongental</td>
+							<td>{KELAINAN}</td>
+						</tr>
+						<tr>
+							<td width="20%"></td>
+							<td >Lahir hidup / mati</td>
+							<td>{STATUS HIDUP}</td>
+						</tr>
+						<tr>
+							<td width="20%"></td>
+							<td colspan="2">Bayi dengan Keadaan Jelak, Lahir hidup kemudian meninggal&nbsp;&nbsp;&nbsp;{JELAK}&nbsp;&nbsp;&nbsp;menit/ jam post Partum&nbsp;&nbsp;&nbsp; {jam}</td>
+						</tr>
+						<tr>
+							<td width="20%"></td>
+							<td colspan="2">Bayi / Lahir mati : sebab kelahiran mati&nbsp;&nbsp;&nbsp;{SEBAB MATI}</td>
+						</tr>
+					</table>
+				</td>
+			</tr>
+			
+			<tr>
+			<td colspan="2">
+				<table width="100%" style="border:none">
+					<tr>
+						<td colspan="2" class="group tits" width="20%" style="font-size:12px;padding:10px">Pemeriksaan Sebelum Pulang</td>
+					</tr>
+					<tr>
+						<td class="label" width="20%">Keadaan Umum</td>
+						<td >{KEADAAN}</td>
+					</tr>
+					<tr>
+						<td class="label" width="20%">Berat Badan</td>
+						<td >{BB SP}</td>
+					</tr>
+					<tr>
+						<td class="label" width="20%">Panjang Badan</td>
+						<td >{PB SP}</td>
+					</tr>
+					<tr>
+						<td class="label" width="20%">Kelainan</td>
+						<td >{KELAINAN SP}</td>
+					</tr>
+					<tr>
+						<td class="label" width="20%">Kemampuan Minum</td>
+						<td >{KEMAMPUAN MINUM}</td>
+					</tr>
+					<tr>
+						<td class="label" width="20%">Diagnosa</td>
+						<td >{DIAGNOSA}</td>
+					</tr>
+					<tr>
+						<td class="label" width="20%">Terapi</td>
+						<td >{TERAPI}</td>
+					</tr>
+				</table>
+			</td>
+			</tr>
+			<tr>
+				<td colspan="2">
+					<table width="100%" style="border:none">
+						<td align="center">
+							Dokter / Bidan<br><br><br><br><br><br>
+							({NAMA DOKTER})
+						</td>
+					</table>
+				</td>
+			</tr>
+		</tbody>
+	</table>
+ </div>
+<!-- end dok_keperawatan_laporan_persalinan_bayi_print.html>>

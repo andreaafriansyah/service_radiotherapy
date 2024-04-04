@@ -1,0 +1,52 @@
+<!-- start income_statement_penunjang_medis.html -->
+<style type="text/css">
+
+table tbody h1 {border: none; padding: 0; margin: 20px 0 0 !important;}
+
+.mysubtot {font-weight: bold; background: #F2F2F2; border: 1px solid #ccc;}
+
+.mytot {font-weight: bold; background: #9EFFBC; border: 1px solid #ccc;}
+
+.print table tbody { border: 1px solid #ccc; }
+
+.print table th { padding: 8px; background: #5A5A5A; color: #f1f1f1; font-weight: bold; border: 1px solid #ccc; }
+
+.indirect{ padding: 8px; background: #FBDEF9 !important; color: #B8008F !important; font-weight: bold; border: 1px solid #ccc; }
+
+.print table td { padding: 8px; vertical-align: top; border-bottom: 1px solid #ccc; }
+
+.mynominal {text-align: right;}
+</style>
+<div class="print_function">
+  <input type="button" value="Print" onclick="window.print('')" />
+  <input type="button" value="Export To Excel" onclick="window.location.replace('print_no_style.php?mod=accounting_report_print&cmd=show_report&reptype=income_statement_by_penunjang_medis&ryear={RYEAR}&rmonth={RMONTH}&gpid={GPID}&coaid=&coaid2=&cctype={CCTYPE}&xls=yes&{SID}')" />
+    <input type="button" value="Close Window" onclick="window.close()" />
+</div>
+
+<div class="print">
+<h1>
+	Income Statement By Medical Support
+	<span>Per : {VPERIOD}</span>
+</h1>
+
+<table width="100%" class="bordered">
+    <thead>
+      <tr>
+        <th>&nbsp;  </th>
+        {TH}
+      </tr>
+    </thead>
+    <tbody>
+      <!-- BEGIN DYNAMIC BLOCK: row -->  
+      {VTOT_INCOME}
+      <tr>
+        <td nowrap>{VCOA}</td>
+        {TD}
+      </tr>
+      <!-- END DYNAMIC BLOCK: row -->
+      {VTOT_COST} {VPROFIT_MARGIN_RP} {VPROFIT_MARGIN_PERSEN}
+    </tbody>
+</table>
+
+</div>
+<!-- end income_statement_penunjang_medis.html -->

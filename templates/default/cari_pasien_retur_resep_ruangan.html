@@ -1,0 +1,80 @@
+<!-- START: list_retur_resep_ruangan.html -->
+
+<script type="text/javascript">
+	function PageBack () {
+		window.location.replace('?mod=room_depot&cmd=list_retur_resep_ruangan&{SID}');
+	}
+</script>
+
+<h1>{TITLE}</h1>
+
+<form name="frm" id="frm" method="POST" action="?mod=room_depot&cmd=cari_pasien_retur_resep_ruangan&{SID}" class="centered" style="width: 500px;">
+	<table width="100%">
+		<tr>
+			<td class="label" width="10%">{PERIODE}</td>
+			<td width="30%" colspan="3">
+				<input type="text" name="tgl1" id="tgl1" value="{VTGL1}" />
+            	<img width="16" align="top" onclick="return showCalendar('tgl1', 'dd-mm-y')" src="images/date_picker.gif" />
+            	&nbsp; S/D &nbsp;
+            	<input type="text" name="tgl2" id="tgl2" value="{VTGL2}" />
+            	<img width="16" align="top" onclick="return showCalendar('tgl2', 'dd-mm-y')" src="images/date_picker.gif" />
+			</td>
+		</tr>
+		<tr>
+			<td class="label">{RM}</td>
+			<td><input type="text" name="norm" id="norm" value="{VRM}" style="width: 100%;" /></td>
+			<td class="label">{NAMA}</td>
+			<td><input type="text" name="nama_pasien" id="nama_pasien" value="{VNAMA}" style="width: 100%;" /></td>
+		</tr>
+		<tr>
+			<td class="label">{REG}</td>
+			<td><input type="text" name="noreg" id="noreg" value="{VREG}" style="width: 100%;" /></td>
+			<td class="label">{RESEP}</td>
+			<td><input type="text" name="no_resep" id="no_resep" value="{VRESEP}" style="width: 100%;" /></td>
+		</tr>
+	</table>
+
+	<input type="submit" name="view" id="view" value="{VIEW}" />
+	<input type="button" name="back" id="back" value="{BACK}" onclick="PageBack();" />
+</form>
+
+<div class="listing">
+	<table width="100%">
+		<thead>
+			<tr>
+				<th>No</th>
+				<th>{RM}</th>
+				<th>{NAMA}</th>
+				<th>{REG_DATE}</th>
+				<th>{REG}</th>
+				<th>{DOK}</th>
+				<th>{POLI}</th>
+				<th>{FIRM}</th>
+				<th>{STAT_KUN}</th>
+				<!--th>{RESEP}</th-->
+				<th>&nbsp;</th>
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr>
+				<td align="center">{VNO}</td>
+				<td align="center">{VNO_RM}</td>
+				<td>{VNAMA}</td>
+				<td align="center">{VREG_DATE}</td>
+				<td align="center">{VNO_REG}</td>
+				<td>{VDOK}</td>
+				<td align="center">{VPOLI}</td>
+				<td align="center">{VFIRM}</td>
+				<td align="center">{VSTAT_KUN}</td>
+				<!--td align="center">
+					<a onclick="NewWindow(this.href, 'detil retur', '700', '600', 'yes'); return false;" href="cetak.php?mod=room_depot_noheader&cmd=print_penjualan_resep&kode_trans={VKODE_TRANS}&{SID}">{VNO_RESEP}</a>
+				</td-->
+				<td align="center">{VFUNGSI}</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+	</table>
+</div>
+
+<!-- END: list_retur_resep_ruangan.html -->

@@ -1,0 +1,90 @@
+<!-- START: mutu_setup_indikator_add.html -->
+
+<script type="text/javascript">
+	function doAdmit () {
+		if (!checkBlank(frm.indikator_name)) return false;
+
+		if (frm.parent_mmiid.value == '' && frm.did.value == '')
+			if (!checkBlank(frm.did)) return false;
+
+		if (confirm('Proses Data ? '))
+            frm.submit();
+
+        return false;
+	}
+
+	function cekType () {
+		var parent_mmiid = $('#parent_mmiid').val();
+		var type_detail = $('#type_detail').val();
+
+		if (parent_mmiid == '' && type_detail != '') {
+			alert('Jika Header Indikator Kosong (Parent), Maka Type Detail Harus Kosong');
+			$('#type_detail').val('');
+		}
+
+		cekDid();
+	}
+
+	function cekDid () {
+		var parent_mmiid = $('#parent_mmiid').val();
+		var did = $('#did').val();
+
+		if (parent_mmiid != '' && did != '') {
+			alert('Jika Header Indikator Tidak Kosong (Parent), Maka Department Harus Kosong');
+			$('#did').val('');
+		}
+	}
+</script>
+
+<h1>{TITLE}</h1>
+
+<form name="frm" id="frm" method="POST" action="?mod=mutu_nh&cmd=mutu_setup_indikator_add&act=yes&{SID}" class="centered" style="width: 650px;">
+	<input type="hidden" name="mmiid" id="mmiid" value="{VMMIID}" />
+
+	<table width="100%">
+		
+		<tr>
+			<td class="label">{HEADER}</td>
+			<td>{CBHEADER}</td>
+		</tr>
+		<tr>
+      			<td class="label" width="20%">Kelompok Indikator Mutu</td>
+      			<td width="30%">{cbkelompok}</td>
+    		</tr>
+		<tr>
+			<td class="label" width="20%">{NAMA}</td>
+			<td width="30%"><input type="text" name="indikator_name" id="indikator_name" value="{VNAMA}" style="width: 75%;" /></td>
+		</tr>
+		<tr>
+			<td class="label">{TYPE}</td>
+			<td>{CBTYPE}</td>
+		</tr>
+		<tr>
+			<td class="label">{DEPT}</td>
+			<td>{CBDID}</td>
+		</tr>
+		<tr>
+			<td class="label">{STATUS}</td>
+			<td>
+				<input type="radio" name="is_aktif" id="aktif" value="t" {CHKAKTIF} />&nbsp;{AKTIF}&nbsp;
+				<input type="radio" name="is_aktif" id="unaktif" value="f" {CHKUNAKTIF} />&nbsp;{UNAKTIF}
+			</td>
+		</tr>
+		<tr>
+			<td class="label">{MANUAL}</td>
+			<td>
+				<input type="radio" name="is_manual" id="manual" value="t" {CHKMANUAL} />&nbsp;{AKTIF}&nbsp;
+				<input type="radio" name="is_manual" id="system" value="f" {CHKSYSTEM} />&nbsp;{UNAKTIF}
+			</td>
+		</tr>
+		<tr>
+			<td class="label">{STD}</td>
+			<td><input type="text" name="standard" id="standard" value="{VSTD}" style="width: 50%;" /></td>
+		</tr>
+	</table>
+
+	<input type="button" name="save" id="save" value="{SAVE}" onclick="doAdmit();" />&nbsp;
+	<input type="button" name="close" id="close" value="{CLOSE}" onclick="window.close();" />
+</form>
+
+<!-- END: mutu_setup_indikator_add.html -->

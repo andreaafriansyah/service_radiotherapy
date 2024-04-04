@@ -1,0 +1,129 @@
+<!-- start select_from_min_stok --> 
+<link rel="stylesheet" href="templates/v5/js/plugin/select2/css/select2.min.css">
+<script src="templates/v5/js/plugin/select2/js/select2.min.js"></script>
+<style>
+.select2-container{
+    width: 340px !important;
+}
+form fieldset div span{
+    padding: 0px 0 ;
+    margin:0px 0 ;
+}
+
+.select2-container--default .select2-selection--single{
+    padding-left: 5px !important;
+}
+.select2-results{
+    font-size: 80%;
+}
+</style>
+<style type="text/css">
+        
+        form fieldset div span{
+                padding: 0px 0 ;
+                margin:0px 0 ;
+        }
+
+        .select2-container--default .select2-selection--single{
+                padding-left: 5px !important;
+        }
+
+        .select2-results{
+                font-size: 80%;
+        }
+
+        .imgBpjs{
+          margin: -4px 0;
+          margin-right:5px;
+        }
+
+        .radioChk{
+          margin-right: 5px;
+          font-size: 15px;
+          border-radius: 5px;
+          width: 31%;
+          float: left;
+          text-align: center;
+          cursor: pointer;
+        vertical-align: middle;
+        padding-top: 15px;
+        padding-bottom: 15px;
+        }
+
+        .radioChk input {
+          display: none!important;
+        }
+
+        .radioUnChk{
+          background-color: #FAFAFA;
+    border: 1px solid lightgrey;
+        }
+
+        .radioChked{
+          background-color: #3276B1;
+          border: 1px solid #2F70A8;
+          color: white;
+        }
+</style>
+
+<script language="javascript">
+
+ $( document ).ready(function() {
+                $(".combobox").select2();
+ });
+</script>
+<style type="text/css">
+        form fieldset div span{
+                padding: 0px 0 ;
+                margin:0px 0 ;
+        }
+
+        .select2-container--default .select2-selection--single{
+                padding-left: 5px !important;
+        }
+        .select2-results{
+                font-size: 80%;
+        }
+
+</style>
+<div class="general-container">
+<form id="frm" name="frm" action="?mod=pharmacy_depot_nh&cmd=act_jurnal_balik_persediaan&{SID}" method="POST"  class="centered" class="forms">
+  <header>{LIST}</header>
+<input type="hidden" name="mod" value="pharmacy_depot_nh">
+<input type="hidden" name="cmd" value="act_jurnal_balik_persediaan">
+  <div class="padding-10 form-bg">
+  <table width="100%" class="typ1">
+  	<tr>
+       <td class="label">Jurnal Akhir Bulan</td>
+       <td>{CB_BULAN}</td>
+			 <td class="label">Tahun</td>
+       <td>{CB_TAHUN}</td>
+    </tr>
+		<tr>
+       <td class="label">Jurnal Awal Bulan</td>
+       <td>{CB_BULAN2}</td>
+       <td class="label">Tahun</td>
+       <td>{CB_TAHUN2}</td>
+    </tr>
+    <tr>
+        <td width="20%" class="label">COA asal</td>
+    	  <td width="30%">{COA_ASAL}</td>
+        <td width="20%" class="label">COA tujuan</td>
+        <td>{COA_TUJUAN}</td>
+    </tr>
+    <tr>
+    	 <td class="label">Nilai</td>
+    	 <td colspan="3"><input type="text" value="{NILAI}" name="nominal" style="width:100%" readonly="" /><input type="hidden" name="nilai_real" value="{NILAI_REAL}"></td>
+    </tr>
+    <tr>
+      <td class="label"></td>
+      <td colspan="3"><textarea name="keterangan"></textarea></td>
+    </tr>
+  </table>
+  <br>
+  <input type="submit"  value="SIMPAN" onClick="frm.xls.value='';" class="btn btn-primary" />
+  <input type="button" name="close" value="TUTUP" class="btn btn-default" onclick="window.close();">
+  </div>
+</form>
+
+<!-- end select_from_min_stok -->

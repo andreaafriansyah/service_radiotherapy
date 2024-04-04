@@ -1,0 +1,41 @@
+<!-- start master_rl_frame.html -->
+<script type="text/javascript" src="assets/base/scripts/system/jquery.layout.min.js"></script>
+<script type="text/javascript">
+$(document).ready(function () {
+	$('body').layout({ 
+		
+			applyDefaultStyles: 	false
+		,	north__paneSelector:	".soapheader" 
+		,	center__paneSelector:	".soapcenter" 
+		,	north__size:			122
+		,	north__showOverflowOnHover: true 
+		,	north__spacing_open:	0
+		,	center__onresize:		"middleLayout.resizeAll" 
+	});
+	
+	$('div.soapcenter').layout({ 
+			center__paneSelector:	".content" 
+		,	west__paneSelector:		".bar" 
+		,	west__size:				250
+	}); 
+	
+	$('div.bar').layout({ 
+			center__paneSelector:	".sidebar" 
+		,	north__resizable:		false
+		,	north__closable:		false
+		,	north__spacing_open:	0
+		,	center__spacing_open:	0
+	}); 
+	
+});
+</script>
+
+<div class="soapcenter" style="position: absolute; padding: 65px 20px 20px 20px;">
+
+    <div class="bar" style=" border: 1px solid #ccc;">
+        <iframe class="sidebar" id="sidebar" src="{V_LEFTMENU}"></iframe>
+    </div>
+    <iframe style=" border: 1px solid #ccc;" class="content" id="maincontent" name="maincontent" src="{V_MAINFRAME}"></iframe>
+
+</div>
+<!-- end master_rl_frame.html -->

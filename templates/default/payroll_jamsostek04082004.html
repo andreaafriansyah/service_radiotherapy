@@ -1,0 +1,115 @@
+<!-- start jamsostek.html -->
+<table width="100%">
+  <tr> 
+    <td><table width="90%">
+        <tr>
+          <td>{TITLE1}</td>
+        </tr>
+      </table>
+     
+      <a href="?mod=payroll_jamsostek&cmd=add_jamsostek&status=add"> </a> </td>
+    <td width="5%"></td>
+  </tr>
+  <tr> 
+    <td></td>
+  </tr>
+  <tr> 
+    <td> <table width="90%">
+        <tr> 
+          <td width="10%">{CODE}</td>
+          <td width="20%">{NAME}</td>
+          <td width="20%">{DESC}</td>
+          <td width="10%">{PROSENTASE}</td>
+          <td width="11%">{MAX}</td>
+          <td width="5%">{IS_COMPONENTPPH21}</td>
+          <td width="5%">{TAMPILKAN}</td>
+          <td width="5%"></td>
+          <!-- <td width="10%">Pilihan</td> -->
+        </tr>
+        <!-- BEGIN DYNAMIC BLOCK: row1 -->
+        <form action="?mod=payroll_jamsostek&cmd=edit_delete_jamsostek&jamsostekid={VJAMSOSTEKID}&status=edit" method="post">
+          <tr> 
+            <td>{VCODE}</td>
+            <td>{VNAME}</td>
+            <td>{VDESC}</td>
+            <td>{VPROSENTASE}</td>
+            <td>{VMAX}</td>
+            <td>{VIS_COMPONENTPPH21}</td>
+            <td>{VTAMPILKAN}</td>
+            <td> 
+                <!--input type="submit" name="Submit" value="E" title="Edit Record {VCODE}"-->
+                <input type="button" name="Submit" value="E" title="Edit Record {VCODE}" onClick="document.location='?mod=payroll_jamsostek&cmd=edit_delete_jamsostek&jamsostekid={VJAMSOSTEKID}&status=edit&Submit=E';">
+                <input type="button" name="Submit2" value="D" title="Delete Record {VCODE}" onClick="if(window.confirm('Delete Record {VCODE}?'))
+							{document.location='?mod=payroll_jamsostek&cmd=edit_delete_jamsostek&Submit=D&jamsostekid={VJAMSOSTEKID}';}">
+              </td>
+          </tr>
+        </form>
+        <!-- END DYNAMIC BLOCK: row1 -->
+        <tr> 
+          <td></td>
+          <td>{VSTATUSDATA1}</td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+        </tr>
+      </table>
+      
+      
+     </td>
+  </tr>
+  <tr><td><table width="90%">
+  <tr>
+          <td> {TITLE2}</td>
+  </tr>
+</table>
+</td></tr>
+  <tr> 
+    <td><table width="90%">
+        <tr> 
+          <td width="10%">{CODE}</td>
+          <td width="20%">{NAME}</td>
+          <td width="20%">{DESC}</td>
+          <td width="10%">{PROSENTASE}</td>
+          <td width="11%">{MAX}</td>
+          <td width="5%">{IS_COMPONENTPPH21}</td>
+          <td width="5%">{TAMPILKAN}</td>
+          <td width="5%"></td>
+          <!-- <td width="10%">Pilihan</td> -->
+        </tr>
+        <!-- BEGIN DYNAMIC BLOCK: row2 -->
+        <form action="?mod=payroll_jamsostek&cmd=edit_delete_jamsostek&jamsostekid={VJAMSOSTEKID}&status=edit" method="post">
+          <tr> 
+            <td>{VCODE}</td>
+            <td>{VNAME}</td>
+            <td>{VDESC}</td>
+            <td>{VPROSENTASE}</td>
+            <td>{VMAX}</td>
+            <td>{VIS_COMPONENTPPH21}</td>
+            <td>{VTAMPILKAN}</td>
+            <td> 
+                <!--input type="submit" name="Submit" value="E" title="Edit Record {VCODE}"-->
+                <input type="button" name="Submit" value="E" title="Edit Record {VCODE}" onClick="document.location='?mod=payroll_jamsostek&cmd=edit_delete_jamsostek&jamsostekid={VJAMSOSTEKID}&status=edit&Submit=E';">
+                <input type="button" name="Submit22" value="D" title="Delete Record {VCODE}" onClick="if(window.confirm('Delete Record {VCODE}?'))
+			{document.location='?mod=payroll_jamsostek&cmd=edit_delete_jamsostek&Submit=D&jamsostekid={VJAMSOSTEKID}';}">
+              </td>
+          </tr>
+        </form>
+        <!-- END DYNAMIC BLOCK: row2 -->
+        <tr> 
+          <td></td>
+          <td>{VSTATUSDATA2}</td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+        </tr>
+      </table></td>
+  </tr>
+</table>
+<!-- end jamsostek.html -->
+<a href="?mod=payroll_jamsostek&cmd=add_jamsostek&status=add"><img src="images/add.gif" width="49" height="14"></a>

@@ -1,0 +1,25 @@
+DROP VIEW "public"."v_budget_logistik";
+
+CREATE VIEW "public"."v_budget_logistik" 
+AS
+SELECT a.tgl_skb, a.kode_ruang, b.banyak, b.hna, (b.banyak * b.hna) AS jumlah,
+    c.otoritas_d, e.golongan, d.kode_golbrg,d.kode_brg_asli,b.kode_brg,d.nama_brg
+FROM skb_gudang_kecil a, skb_gudang_kecil_d b, mst_otoritas_d c, mst_barang d,
+    mst_golongan e
+WHERE (((((a.kode_skbgk = b.kode_skbgk) AND (a.kode_ruang = c.kode_otoritas_d))
+    AND (d.kode_brg = b.kode_brg)) AND (d.kode_golbrg = e.kode_golongan)) AND
+    (e.is_log = true));
+
+
+DROP VIEW "public"."v_amprahan_budget";
+
+CREATE VIEW "public"."v_amprahan_budget" 
+AS
+SELECT a.tgl_spbgk, a.kode_gk, b.banyak, b.harga_dasar, (b.banyak *
+    b.harga_dasar) AS jumlah, c.otoritas_d, e.golongan, d.kode_golbrg,
+    d.kode_brg_asli,d.nama_brg,b.kode_brg
+FROM spb_gudang_kecil a, spb_gudang_kecil_d b, mst_otoritas_d c, mst_barang d,
+    mst_golongan e
+WHERE (((((((a.kode_spbgk)::bpchar = b.kode_spbgk) AND (a.kode_gk =
+    c.kode_otoritas_d)) AND (d.kode_brg = b.kode_brg)) AND (d.kode_golbrg =
+    e.kode_golongan)) AND (e.is_log = true)) AND (a.is_purchase = true));

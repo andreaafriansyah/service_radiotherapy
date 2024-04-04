@@ -1,0 +1,332 @@
+<!-- start crm.doctor_detail.html --> 
+<script>
+function winconfirm(){
+	question = confirm("Hapus Data Dokter ?")
+	if (question != "0"){
+		window.location.replace('?mod=doctor_register&act=delete&pid={VPID}&empid={VEMPID}');
+	}
+}
+</script>
+ 
+<table width="100%"  cellspacing="0" >
+  <tr> 
+    <td align="left"><img src="images/data_medis.gif" align="absmiddle"> 
+      {TITLE_P}  
+    </td>
+  </tr>
+</table>
+<br>
+<table width="100%"   cellspacing="0">
+  <tr> 
+    <td width="75%" align="left"> 
+		<table width="100%"  align="left"   >
+        <tr> 
+          <td colspan="5" align="left" class="subhead_double">&nbsp;I.{TITLE_DETAIL}</td>
+        </tr>
+        <tr>
+          <td align="right">0.</td>
+          <td align="left">{TIPE_TARIF}</td>
+          <td colspan="2" align="left">{VTIPE_TARIF}</td>
+          <td align="center">&nbsp;</td>
+        </tr>
+        <tr> 
+          <td width="2%" align="right">1.</td>
+          <td width="25%" align="left">{NAME}</td>
+          <td colspan="2" align="left"> {VNAME_REAL}&nbsp;{VNAME_FAMILY}</td>
+          <td align="center"><input type="button" name="active"  value="{VACTIVE}" onClick="NewWindow('?mod=doctor_discharged&empid={VEMPID}&{SID}','doctor_activasi','450','170','auto');return false;"></td>
+        </tr>
+        <tr> 
+          <td align="right">2.</td>
+          <td align="left">{NAME_MARGA}</td>
+          <td colspan="3" align="left"> {VNAME_MARGA}</td>
+        </tr>
+        <tr> 
+          <td align="right">3.</td>
+          <td align="left">{NAT_IDNR} </td>
+          <td colspan="3" align="left"> {VNAT_IDNR}</td>
+        </tr>
+        <tr> 
+          <td align="right">4.</td>
+          <td align="left">{DATE_BIRTH} </td>
+          <td colspan="3" align="left"> {VBIRTH_PLACE}, {VBIRTH_DATE}</td>
+        </tr>
+        <tr> 
+          <td height="17" align="right">5.</td>
+          <td align="left">{SEX} </td>
+          <td colspan="3" align="left"> {VSEX}</td>
+        </tr>
+        <tr> 
+          <td align="right">6.</td>
+          <td align="left">{CITIZENSHIP} </td>
+          <td colspan="3" align="left"> {VCITIZENSHIP}</td>
+        </tr>
+        <tr> 
+          <td height="18" align="right">7.</td>
+          <td align="left">{RELIGION} </td>
+          <td colspan="3" align="left"> {VRELIGION}</td>
+        </tr>
+        <tr> 
+          <td height="17" align="right">8.</td>
+          <td align="left">{LAST_EDU}</td>
+          <td colspan="3" align="left"> {VLAST_EDU}</td>
+        </tr>
+        <tr> 
+          <td align="right">9.</td>
+          <td align="left">{JOB}</td>
+          <td colspan="3" align="left"> {VJOB}</td>
+        </tr>
+        <tr> 
+          <td colspan="5" align="left" class="subhead_double">II.{ADDR_DESC}</td>
+        </tr>
+        <tr> 
+          <td align="left">&nbsp;</td>
+          <td align="left">{ADDR_STR}</td>
+          <td colspan="3" align="left"><p>{VADDR_STR}</p></td>
+        </tr>
+        <tr> 
+          <td align="left">&nbsp;</td>
+          <td align="left">{KELURAHAN}</td>
+          <td width="27%" align="left">{VKELURAHAN}</td>
+          <td width="24%" align="right">{ADDR_ZIP}&nbsp;&nbsp;          </td>
+          <td width="22%" align="left">{VADDR_ZIP}</td>
+        </tr>
+        <tr> 
+          <td align="left">&nbsp;</td>
+          <td align="left"> {KECAMATAN}</td>
+          <td align="left">{VKECAMATAN}</td>
+          <td align="right">{PH_NR}&nbsp;&nbsp;</td>
+          <td align="left">{VPH_CODE}-{VPH_NR}</td>
+        </tr>
+        <tr> 
+          <td align="left">&nbsp;</td>
+          <td align="left">{KABUPATEN}&nbsp;&nbsp;</td>
+          <td align="left">{VKABUPATEN}</td>
+          <td align="right">{MOBILE_NR}&nbsp;&nbsp; </td>
+          <td align="left">{VMOBILE_NR}</td>
+        </tr>
+        <tr> 
+          <td align="left">&nbsp;</td>
+          <td align="left">{ADDR_PROV}</td>
+          <td align="left">{VADDR_PROV}</td>
+          <td align="right">&nbsp;</td>
+          <td align="left">&nbsp;</td>
+        </tr>
+        <tr> 
+          <td colspan="5" align="left" class="subhead_double">III.{OFF_ADDRESS}</td>
+        </tr>
+        <tr> 
+          <td height="17" align="right">&nbsp;</td>
+          <td align="left">{OFF_ADDR}</td>
+          <td colspan="3" align="left"><p>{VOFF_ADDR}</p></td>
+        </tr>
+        <tr> 
+          <td align="right">&nbsp;</td>
+          <td align="left">{OPH_NR}&nbsp;&nbsp;</td>
+          <td colspan="3" align="left">{VOPH_CODE}-{VOPH_NR}          </td>
+        </tr>
+        <tr > 
+          <td colspan="5" align="left" class="subhead_double">IV.{JOB_DESC}</td>
+        </tr>
+        <tr> 
+          <td align="right">&nbsp;</td>
+          <td align="left">{DOCTOR_ID}</td>
+          <td colspan="3" align="left">{VDOCTOR_ID}</td>
+        </tr>
+        <tr> 
+          <td align="right">&nbsp;</td>
+          <td align="left">{SHORT_ID}</td>
+          <td colspan="3" align="left">{VSHORT_ID}</td>
+        </tr>
+        <tr> 
+          <td align="right">&nbsp;</td>
+          <td align="left">{IR_CODE}</td>
+          <td colspan="3" align="left">{VIR_CODE}</td>
+        </tr>
+        <tr> 
+          <td align="right">&nbsp;</td>
+          <td align="left">{CONTRACT_CLASS}</td>
+          <td colspan="3" align="left">{VCONTRACT_CLASS}</td>
+        </tr>
+        <tr> 
+          <td align="right">&nbsp;</td>
+          <td align="left">{JOB_FUNCTION_TITLE}</td>
+          <td colspan="3" align="left">{VJOB_FUNCTION_TITLE}</td>
+        </tr>
+		<tr style="display:none"> 
+          <td align="right">&nbsp;</td>
+          <td align="left">{GROUP_TARIF}</td>
+          <td colspan="3" align="left">{egname}</td>
+        </tr>
+				
+				<!-- tutup
+        <tr> 
+          <td colspan="5" class="subhead_double">{Poliklinik_Pagi}</td>
+        </tr>
+        <tr> 
+          <td align="right">&nbsp;</td>
+          <td align="left">&nbsp;</td>
+          <td align="left">{Pasien_Umum}</td>
+          <td colspan="2" align="left">{Pasien_Perusahaan}</td>
+        </tr>
+        <tr> 
+          <td align="right">&nbsp;</td>
+          <td align="left">{DOCTOR_TARIF}</td>
+          <td align="left">{VDOCTOR_TARIF}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 
+            <!--{VHARGA_DOKTER} -->        
+					<!-- tutup
+				  </td>
+          <td colspan="2" align="left">{VDOCTOR_TARIF_P}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 
+            <!--{VHARGA_DOKTER_P} -->        
+					<!-- tutup
+				  </td>
+        </tr>
+        <tr> 
+          <td align="right">&nbsp;</td>
+          <td align="left">{RS_TARIF}</td>
+          <td align="left">{VTARIF_RS}</td>
+          <td colspan="2" align="left">{VTARIF_RS_P}</td>
+        </tr>
+        <tr> 
+          <td align="right">&nbsp;</td>
+          <td align="left">{SHARE_KONSUL}(Standar)</td>
+          <td align="left">{VSHARE_KONSUL} %</td>
+          <td colspan="2" align="left">&nbsp;</td>
+        </tr>
+        <tr> 
+          <td colspan="5" class="subhead_double">{Poliklinik_Sore}</td>
+        </tr>
+        <tr> 
+          <td align="right">&nbsp;</td>
+          <td align="left">&nbsp;</td>
+          <td align="left">{Pasien_Umum}</td>
+          <td colspan="2" align="left">{Pasien_Perusahaan}</td>
+        </tr>
+        <tr> 
+          <td align="right">&nbsp;</td>
+          <td align="left">{DOCTOR_TARIF_NITE}</td>
+          <td align="left">{VDOCTOR_TARIF_NITE}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;          </td>
+          <td colspan="2" align="left">{VDOCTOR_TARIF_NITE_P}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;          </td>
+        </tr>
+        <tr>
+          <td align="right">&nbsp;</td>
+          <td align="left">{RS_NITE_TARIF}</td>
+          <td align="left">{VTARIF_RS_NITE}</td>
+          <td colspan="2" align="left">{VTARIF_RS_P_NITE}</td>
+        </tr>
+        <tr> 
+          <td align="right">&nbsp;</td>
+          <td align="left">{SHARE_KONSUL}(Khusus IGD)</td>
+          <td align="left">{VSHARE_KONSUL_M} %</td>
+          <td colspan="2" align="left">&nbsp;</td>
+        </tr> 
+				-->
+        <tr> 
+          <td colspan="5" class="subhead_double">{Askes}</td>
+        </tr>
+        <!--tr> 
+          <td align="right">&nbsp;</td>
+          <td align="left">&nbsp;</td>
+          <td align="left">{Tarif_Kesepakatan}</td>
+          <td colspan="2" align="left">{Tarif_Skb}</td>
+        </tr>
+        <tr> 
+          <td align="right">&nbsp;</td>
+          <td align="left">{DOCTOR_TARIF_ASKES}</td>
+          <td align="left">{VTARIF_KESEPAKATAN}</td>
+          <td colspan="2" align="left">{VTARIF_SKB}</td>
+        </tr>
+        <tr> 
+          <td colspan="5" align="right">&nbsp;</td>
+        </tr>
+        <tr> 
+          <td align="right">&nbsp;</td>
+          <td align="left">&nbsp;</td>
+          <td colspan="3" align="left">&nbsp;</td>
+        </tr>
+        <tr> 
+          <td align="right">&nbsp;</td>
+          <td align="left">{DOCTOR_TARIF_KHUSUS}&nbsp;</td>
+          <td colspan="3" align="left"> <table width="100%"  cellpadding="3" >
+              <tr> 
+                <td rowspan="2" align="center">{NAMA_CLASS}</td>
+                <td colspan="2" align="center">{HARGA}</td>
+              </tr>
+              <tr> 
+                <td height="25" align="center">{HARGA_UMUM}</td>
+                <td align="center" >{HARGA_PERU}</td>
+              </tr>
+              <!-- BEGIN DYNAMIC BLOCK: doc_class -->
+							<!-- tutup
+              <tr> 
+                <td height="25" align="center">{VNAMA_CLASS}</td>
+                <td align="center">{VHARGA_UMUM}</td>
+                <td align="center" >{VHARGA_PERU}</td>
+              </tr>
+              <!-- END DYNAMIC BLOCK: doc_class -->
+							<!-- tutup
+            </table></td>
+        </tr>
+        <tr> 
+          <td align="right">&nbsp;</td>
+          <td align="left">{SHARE_VISITE}</td>
+          <td colspan="3" align="left">{VSHARE_VISITE} %</td>
+        </tr>
+        <tr> 
+          <td align="right">&nbsp;</td>
+          <td align="left">{DATE_JOIN}</td>
+          <td colspan="3" align="left">{VDATE_JOIN}</td>
+        </tr>
+        <tr> 
+          <td align="right">&nbsp;</td>
+          <td align="left">{DATE_EXIT}</td>
+          <td colspan="3" align="left">{VDATE_EXIT}</td>
+        </tr>
+        <tr> 
+          <td align="right">&nbsp;</td>
+          <td align="left">{CONTRACT_START}</td>
+          <td colspan="3" align="left">{VCONTRACT_START}</td>
+        </tr>
+        <tr> 
+          <td align="right">&nbsp;</td>
+          <td align="left">{CONTRACT_END}</td>
+          <td colspan="3" align="left">{VCONTRACT_END}</td>
+        </tr>
+				-->
+        <tr>
+          <td align="right"></td>
+          <td align="left">{DOC_TAMU}</td>
+          <td colspan="3">{VDOC_TAMU}</td>
+        </tr>
+        <tr> 
+          <td align="right"></td>
+          <td align="left">{DEPT_TUJUAN}</td>
+          <td colspan="3" align="right"> <table cellspacing="2"   width="100%">
+              <!-- BEGIN DYNAMIC BLOCK: dept -->
+              <tr>{VDEPT_TARGET}</tr>
+              <!-- END DYNAMIC BLOCK: dept -->
+            </table></td>
+        </tr>
+				<tr> 
+          <td colspan="5" align="left" class="subhead_double">{IMAGE_TITLE}</td>
+        </tr>
+        <tr> 
+          <td height="17" align="right">&nbsp;</td>
+          <td align="left">{PHOTONAME}</td>
+          <td colspan="3" align="left">{VIMAGE}</p></td>
+        </tr>
+      </table>
+	</td>
+  </tr>
+  <tr>
+    <form action="?mod=doctor_act_detail&{SID}" method="post" enctype="multipart/form-data">
+      <td  align="center">
+				<input name="pid" type="hidden" value="{VPID}">
+				<input name="empid" type="hidden" value="{VEMPID}">
+   <br>
+	<!-- <input name="back" type="button"  value="{BACK}" onClick="window.location.replace('?mod=doctor_search_result&{SID}');"> -->
+	<!-- input name="edit" type="submit"  value="{EDIT}" !-->
+	<input name="back" type="button"  value="{BACK}" onClick="window.history.back();" > 	
+  </form>
+  </tr>
+</table>
+<!-- end crm.doctor_detail.html -->

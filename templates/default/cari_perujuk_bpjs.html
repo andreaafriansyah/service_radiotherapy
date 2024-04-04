@@ -1,0 +1,197 @@
+<!-- start cari_pasien_bpjs.html -->
+
+<script language="javascript">
+
+
+function generate_sep_man(){
+var nokartu		= document.getElementById('nokartu').value;
+var diagnosa	= document.getElementById('diagnosa').value;
+var catatan		= document.getElementById('catatan').value;
+var poly		= document.getElementById('poly').value;
+var no_rujukan	= document.getElementById('no_rujukan').value;
+var jp			= document.getElementById('jp').value;
+var pid			= document.getElementById('pid').value;
+var namapeserta = document.getElementById('namapeserta').value;
+var tgl_rujukan = document.getElementById('tgl_rujukan').value;
+
+
+if(no_rujukan==""){ alert("No Rujukan Belum Di Isi"); return false; }
+if(tgl_rujukan==""){ alert("Tanggal Rujukan Belum Di Isi") ;  return false;}
+if(jp==""){ alert("Jenis Pelayanan Belum Di Isi") ; return false;}
+if(catatan==""){ alert("Catatan Belum Di Isi") ;  return false;}
+if(poly==""){ alert("Poly Tujuan Belum Di Isi") ;return false;}
+if(diagnosa==""){ alert("Diagnosa Belum Di Isi") ; return false;}
+
+
+$.ajax({
+//url : "http://api.asterix.co.id/SepWebRest/peserta/nik/3671010911460005",
+        url: "?mod=verifikasi_bpjs&cmd=get_sep_manual&nokartu="+nokartu+"&diagnosa="+diagnosa+"&catatan="+catatan+"&poly="+poly+"&no_rujukan="+no_rujukan+"&jp="+jp+"&pid="+pid+"&namapeserta="+namapeserta+"&tgl_rujukan="+tgl_rujukan,
+        type: "GET",
+    success: function(data) {
+		document.getElementById('sep').value=data;
+		document.getElementById('sepnya').innerHTML=data; 
+		document.getElementById('verifikasi').style.display=''; 
+		
+		if(data !=''){
+			document.getElementById('bsep').style.display='none';
+			document.getElementById('buttonsRed').style.display='none';
+			document.getElementById('is_manual').value='t';
+			}
+     },
+     error:function(){
+        alert('ERROR!!!');
+                
+             
+     }
+     });
+	 
+	}
+
+function generate_sep(){
+	
+    
+var nokartu		= document.getElementById('nokartu').value;
+var diagnosa	= document.getElementById('diagnosa').value;
+var catatan		= document.getElementById('catatan').value;
+var poly		= document.getElementById('poly').value;
+var no_rujukan	= document.getElementById('no_rujukan').value;
+var jp			= document.getElementById('jp').value;
+var pid			= document.getElementById('pid').value;
+var namapeserta = document.getElementById('namapeserta').value;
+var tgl_rujukan = document.getElementById('tgl_rujukan').value;
+
+
+if(no_rujukan==""){ alert("No Rujukan Belum Di Isi"); return false; }
+if(tgl_rujukan==""){ alert("Tanggal Rujukan Belum Di Isi") ;  return false;}
+if(jp==""){ alert("Jenis Pelayanan Belum Di Isi") ; return false;}
+if(catatan==""){ alert("Catatan Belum Di Isi") ;  return false;}
+if(poly==""){ alert("Poly Tujuan Belum Di Isi") ;return false;}
+if(diagnosa==""){ alert("Diagnosa Belum Di Isi") ; return false;}
+
+
+
+$.ajax({
+//url : "http://api.asterix.co.id/SepWebRest/peserta/nik/3671010911460005",
+        url: "?mod=verifikasi_bpjs&cmd=get_sep&nokartu="+nokartu+"&diagnosa="+diagnosa+"&catatan="+catatan+"&poly="+poly+"&no_rujukan="+no_rujukan+"&jp="+jp+"&pid="+pid+"&namapeserta="+namapeserta+"&tgl_rujukan="+tgl_rujukan,
+        type: "GET",
+    success: function(data) {
+		document.getElementById('sep').value=data;
+		document.getElementById('sepnya').innerHTML=data; 
+		document.getElementById('verifikasi').style.display=''; 
+		
+		if(data !=''){
+			document.getElementById('bsep').style.display='none';
+			document.getElementById('buttonsRed').style.display='none';
+			}else{
+			alert("Auto Generate SEP Gagal / Koneksi Terputus Silahkan Gunakan Generate SEP Manual");	
+			document.getElementById('bsep').style.display='none';
+			}
+			
+     },
+     error:function(){
+        alert('ERROR!!!');
+                
+             
+     }
+     });
+	 
+	 
+	 	}
+		
+function send_bpjs(){
+	
+	
+	var sepnya  = document.getElementById('sep').value;
+	
+	if(sepnya ==''){
+		alert('ERROR !!! SEP Belum Dibuat');
+		return false;
+		}
+	
+	
+var diagnosa	= document.getElementById('diagnosa').value;
+var catatan		= document.getElementById('catatan').value;
+var poly		= document.getElementById('poly').value;
+var no_rujukan	= document.getElementById('no_rujukan').value;
+var jp			= document.getElementById('jp').value;
+var tgl_rujukan = document.getElementById('tgl_rujukan').value;
+var tlahir = document.getElementById('tglLahir').value;
+var kdProvider = document.getElementById('kdProvider').value;
+var nmProvider = document.getElementById('nmProvider').value;
+alert(jp);
+	window.opener.document.getElementById('kdProvider').value=kdProvider;
+	window.opener.document.getElementById('nmProvider').value=nmProvider;
+	window.opener.document.getElementById('tglLahir').value=tlahir;
+
+	window.opener.document.getElementById('diagnosa_awal').value=diagnosa;
+	window.opener.document.getElementById('catatan').value=catatan;
+	window.opener.document.getElementById('poli_tujuan').value=poly;
+	window.opener.document.getElementById('no_rujukan').value=no_rujukan;
+	window.opener.document.getElementById('jenis_pelayanan').value=jp;
+	window.opener.document.getElementById('tgl_rujukan').value=tgl_rujukan;
+
+
+	window.opener.document.getElementById('verifikasi_bpjs').value='ok';
+	window.opener.document.getElementById('namapeserta').value=document.getElementById('namapeserta').value;
+	window.opener.document.getElementById('nmjnspeserta').value=document.getElementById('nmjnspeserta').value;
+	window.opener.document.getElementById('nokartu').value=document.getElementById('nokartu').value;
+	window.opener.document.getElementById('nmkelas').value=document.getElementById('nmkelas').value;
+	window.opener.document.getElementById('nik').value=document.getElementById('nik').value;
+	window.opener.document.getElementById('no_sjp').value=document.getElementById('sep').value;
+	window.opener.document.getElementById('is_manual').value=document.getElementById('is_manual').value;
+
+	window.opener.document.getElementById('verifikasi_bpjs_show').innerHTML='Kepesertaan Telah di Verifikasi';
+	window.close();
+	}
+
+
+</script>
+
+
+
+<h1>Pencarian RS Perujuk Pasien</h1>
+<div class="listing">
+<form action="?mod=verifikasi_bpjs&cmd=cari_perujuk_rs" name="form1"  id="form1" method="post">
+<input name="pid" type="hidden" id="pid" value="{PID}" />
+
+<table width="100%" border="0">
+  <tr>
+    <td class="label">Nama RS / Puskesmas</td>
+    <td>&nbsp;&nbsp;&nbsp;
+<input type="text" name="cari" id="cari" value="{CARI}" />       
+&nbsp;&nbsp;&nbsp;
+<input type="submit" name="submit" value="CARI" />        
+    
+    </td>
+    <td>&nbsp;</td>
+  </tr>
+</table>
+</form>
+</div>
+<div class="listing">
+<table width="100%" border="1">
+  <thead>
+  <tr>
+    <th width="50">Kode KC</th>
+    <th width="100">Kode Perujuk RS</th>
+    <th>Nama RS / Puskesmas</th>
+    <th>Pilih</th>
+  </tr>
+</thead>
+<tbody>
+		<!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+    <td>{KDKC}</td>
+    <td>{VKODE}</td>
+    <td><b style="color:#000;margin:auto">{VNAMA}</b>{VALAMAT}</td>
+    <td align="center">
+    <input type="button" name="button" value="Pilih" onclick="window.opener.document.getElementById('perujuk_rs').value='{VKODE}';window.opener.document.getElementById('perujuk_rsname').innerHTML='{VNAMA}';window.opener.document.getElementById('kdProvider').value='{VKODE}';window.opener.document.getElementById('nmProvider').value='{VNAMA}'; window.close();" /></td>
+  </tr>
+		<!-- END DYNAMIC BLOCK: row -->
+<tfoot>
+<tr><td colspan="4">{PREVNEXT}</td></tr>
+</tfoot>
+  </tbody>
+</table>
+</div>
+<!-- end cari_pasien_bpjs.html -->

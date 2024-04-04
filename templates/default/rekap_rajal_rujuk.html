@@ -1,0 +1,83 @@
+<!-- start rekap_rajal_rujuk.html -->
+<div class="popwrap">
+
+    <div class="general-container">
+
+    <form action="?mod=rekap_rajal_rujuk&cmd=act" method="post" name="tampil" enctype="multipart/form-data" class="forms">
+        <header>{REKAPITULASI PASIEN RUJUKAN RAWAT JALAN}</header>
+        <div class="padding-10 form-bg">
+            <fieldset>
+                <div>
+                    <label class="float-fix">{PERIODA}</label>
+                    <input type="text" class="float" style="width: 8%; text-align: center;" name="tgl1" id="tgl1" size="20" maxlength="10" readonly="readonly" value="{tgl1}" />
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span> 
+                    <span class="float append text" style="border-right: none;"> Sampai </span>
+                    <input type="text" class="float" style="width: 8%; text-align: center;" name="tgl2" id="tgl2" size="20" maxlength="10" readonly="readonly" value="{tgl2}" />
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl2', 'dd-mm-y')"></span> 
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <div class="left">{EXCEL}</div>
+            <input type="submit" class="btn btn-primary" name="login_button"  value="{Tampil}" onClick="document.tampil.login_button.disabled=true;document.tampil.login_button.bgcolor='#ABB4CC';document.tampil.login_button.value='PLEASE WAIT ....';document.tampil.submit();" />
+        </footer>
+    </form>
+
+
+      <table width="1500" id="scrolled" class="typ1">
+      <thead>
+        <tr > 
+          <th align="center" > {No} 
+           </th>
+          <th align="center"  style="display : {DISPLAY0}">{No RM}</th>
+          <th align="center"  style="display : {DISPLAY1}">{Nama Pasien}</th>
+          <th align="center"  style="display : {DISPLAY0}">{Alamat}</th>
+          <th align="center"  style="display : {DISPLAY0}">{Penjamin}</th>
+          <th align="center"  style="display : {DISPLAY0}">{Poli/Unit}</th>
+          <th align="center"  style="display : {DISPLAY0}">{Tanggal Masuk}</th>
+          <th align="center"  style="display : {DISPLAY0}">{Tanggal Keluar}</th>
+          <th align="center"  style="display : {DISPLAY0}">{Dokter Pemeriksa}</th>
+          <th align="center"  style="display : {DISPLAY0}">{Asal Rujukan}</th>
+          <th align="center"  style="display : {DISPLAY0}">{Dokter/Nama Perujuk}</th>
+          <th width="120" 	  style="display : {DISPLAY0}">{Alamat Perujuk}</th>
+          <th align="center"  style="display : ">{No_Telp.}</th>
+          <th align="center"  style="display : none">{Jumlah Tagihan/Kwitansi}</th>
+        </tr>
+      	</thead>
+    	<tbody>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <tr bgcolor="{VBG}"> 
+          <td height="18" align="right" >{VNO}&nbsp;</td>
+          <td align="center" nowrap  style="display : {DISPLAY0}">&nbsp;{VNORM}&nbsp;</td>
+          <td  style="display : {DISPLAY1}">{VNAMA}</td>
+          <td  style="display : {DISPLAY0}">{VALM}</td>
+          <td  style="display : {DISPLAY0}">{VFIRM}</td>
+          <td  style="display : {DISPLAY0}">&nbsp;{VUNIT}</td>
+          <td align="center"  style="display : {DISPLAY0}">&nbsp;{VTGL_M}</td>
+          <td align="center"  style="display : {DISPLAY0}">&nbsp;{VTGL_K}</td>
+          <td align="center"  style="display : {DISPLAY0}">&nbsp;{VDOKTER}</td>
+          <td  align="" style="display : {DISPLAY0}">{VASAL_P} <br> {VASAL_P_D}</td>
+          <td  style="display : {DISPLAY0}">&nbsp;{VPERUJUK}</td>
+          <td  style="display : {DISPLAY0}">&nbsp;{VA_PERUJUK}</td>
+          <td align="center"  style="display : ">{VTELP_PERUJUK}</td>
+          <td align="right"  style="display : none">{VJUMLAH_KWI}</td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+      </table>
+      <table width="100%" class="typ1">
+          <tfoot>
+              <tr>
+                  <td class="paging">{PREVNEXT}</td>
+              </tr>
+          </tfoot>
+      </table>
+
+    </div>
+
+</div>
+	<script type="text/javascript">
+		if(typeof tableScroll == 'function'){tableScroll('scrolled');}
+    </script>
+    
+  <!-- end rekap_rajal_rujuk.html -->

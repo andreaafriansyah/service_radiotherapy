@@ -1,0 +1,33 @@
+<!-- START : bpjs/show_berkas_eklaim.html | new_discharge_covid -->
+<div class="general-container">
+  <form id="form" class="forms" >
+                <header>List Berkas Yang Sudah Ada di EKlaim</header>
+  </form>
+  <table id="tbl-data" class="typ1 strp" width="100%">
+      <thead>
+      <tr>
+              <th>file_id</th>
+        <th>file_class</th>
+              <th>file_name</th>
+              <th>file_size</th>
+              <th>file_type</th>
+              <th>upload_dc_bpjs</th>
+              <th>upload_dc_bpjs_response</th>
+      </tr>
+      </thead>
+      <tbody>
+      <!-- BEGIN DYNAMIC BLOCK: row -->
+      <tr>
+              <td>{file_id}</td>
+        <td>{file_class}</td>
+              <td>{file_name}</td>
+              <td>{file_size}</td>
+              <td>{file_type}</td>
+              <td>{upload_dc_bpjs}</td>
+              <td>{upload_dc_bpjs_response}</td>
+      </tr>
+      <!-- END DYNAMIC BLOCK: row -->
+      </tbody>
+  </table>
+</div>
+<!-- END : bpjs/show_berkas_eklaim.html | new_discharge_covid -->

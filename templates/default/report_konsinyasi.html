@@ -1,0 +1,122 @@
+
+<!-- START: report_konsinyasi.html -->
+
+<!-- BEGIN DYNAMIC BLOCK: search -->
+<form name="frm" id="frm" method="POST" action="?mod=finance_ap&cmd=report_konsinyasi" class="forms">
+    <input type="hidden" name="search" id="search" value="" />
+
+    <header>
+        <div class="search-toggle"></div>
+
+        {TITLE}
+    </header>
+
+    <div class="form-bg padding-10">
+        <fieldset class="thd">
+            <div>
+                <label>{{Supplier}}</label>
+                {VCB_SUPP}
+            </div>
+        </fieldset>
+
+        <fieldset class="thd">
+            <div>
+                <label>{{Nomor PO }}</label>
+                <input type='text' name='nomor_po' id="nomor_po" value="{VNOMOR_PO}" />
+            </div>
+        </fieldset>
+
+        <fieldset class="thd">
+            <div>
+                <label>{{Nama barang}}</label>
+                <input type="text" name="nama_brg" id="nama_brg" value="{VNAMA_BRG}" />
+            </div>
+        </fieldset>
+    </div>
+
+    <footer>
+        <input class="btn btn-primary" type='button' id="mybutton" value="{{Search}}" onclick="search_data();" />
+    </footer>
+</form>
+<!-- END DYNAMIC BLOCK: search -->
+
+<table width="100%" class="typ1 strp">
+    <thead>
+        <tr>
+            <!--<th>No.</th> -->
+            <th>{{Kode Barang}}</th>
+            <th>{{Nama Barang}}</th>
+            <th>{{Total Penerimaan}}</th>
+            <th>{{Total Retur Supplier}}</th>
+            <th>{{Total Penjualan}}</th>
+            <th>{{Total Retur Pasien}}</th>
+            <th>{{Telah Diproses AP}}</th>
+        </tr>
+    </thead>
+    <tbody>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <tr>
+            <!--<td>{no}</td> -->
+            <td align="center">{VKODE_BRG}</td>
+            <td>{VNAMA_BARANG}</td>
+            <td align="center">
+                <strong style="text-align: center; cursor: pointer;" onclick="popup_detail('terima', '{VKODE_BRG}');">{VTOTAL_TERIMA}</strong>
+            </td>
+            <td align="center">
+                <strong style="text-align: center; cursor: pointer;" onclick="popup_detail('retur_supp', '{VKODE_BRG}');">{VTOTAL_RETUR_SUPP}</strong>
+            </td>
+            <td align="center">
+                <strong style="text-align: center; cursor: pointer;" onclick="popup_detail('jual', '{VKODE_BRG}');">{VTOTAL_JUAL}</strong>
+            </td>
+            <td align="center">
+                <strong style="text-align: center; cursor: pointer;" onclick="popup_detail('retur_ps', '{VKODE_BRG}');">{VTOTAL_RETUR_PS}</strong>
+            </td>
+            <td align="center">
+                <strong style="text-align: center; cursor: pointer;" onclick="popup_detail('ap', '{VKODE_BRG}');">{VTOTAL_AP}</strong>
+            </td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+    </tbody>
+    <tfoot>
+    	<tr>
+            <td colspan="7" class="paging">{PREVNEXT}</td>
+        </tr>
+    </tfoot>
+</table>
+
+<script type="text/javascript">
+    function popup_detail (jenis, kode_brg)
+    {
+        if (jenis == 'terima')
+            NewWindow('?mod=finance_ap_noheader&cmd=popup_detail_konsinyasi&kode_brg='+kode_brg+'&jenis='+jenis, 'select_item_terima', 1000, 600, 'yes');
+
+        if (jenis == 'jual')
+            NewWindow('?mod=finance_ap_noheader&cmd=popup_detail_konsinyasi&kode_brg='+kode_brg+'&jenis='+jenis, 'select_item_jual', 1000, 600, 'yes');
+
+        if (jenis == 'ap')
+            NewWindow('?mod=finance_ap_noheader&cmd=popup_detail_konsinyasi&kode_brg='+kode_brg+'&jenis='+jenis, 'select_item_ap', 1000, 600, 'yes');
+
+        if (jenis == 'retur_ps')
+            NewWindow('?mod=finance_ap_noheader&cmd=popup_detail_konsinyasi&kode_brg='+kode_brg+'&jenis='+jenis, 'select_item_ap', 1000, 600, 'yes');
+
+        if (jenis == 'retur_supp')
+            NewWindow('?mod=finance_ap_noheader&cmd=popup_detail_konsinyasi&kode_brg='+kode_brg+'&jenis='+jenis, 'select_item_ap', 1000, 600, 'yes');
+    }
+
+    function search_data ()
+    {
+        document.getElementById('search').value = 'yes';
+
+        if (document.getElementById('nomor_po').value == '' && document.getElementById('coid').value == '' && document.getElementById('nama_brg').value == '')
+        {
+            alert('Salah satu parameter pencarian harus diisi !');
+            return false;
+        }
+
+        document.getElementById('mybutton').value = 'Please Wait';
+        document.getElementById('mybutton').setAttribute('disabled', 'disabled');
+        document.getElementById('frm').submit();
+    }
+</script>
+
+<!-- END: report_konsinyasi.html -->

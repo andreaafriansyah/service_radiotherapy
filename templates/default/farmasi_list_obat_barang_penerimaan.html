@@ -1,0 +1,120 @@
+<!-- start farmasi_list_obat_barang_penerimaan -->
+<script language="javascript">
+kode_row='{KODE_ROW}';
+function choseData(pesan,kode,nama,harga_beli,harga_beli_curr,harga_dasar,harga_curr,kode_satuan,nobatch,coa_inv,sudah_terima){
+    
+    var jumList = opener.rowCount;
+    var jumTerima = 0;
+    var i = 1;
+
+    if(jumList>0) 
+		{
+        for(i=1; i<=jumList; i++) {
+            if(opener.document.getElementById('id_brg'+i)!=undefined)
+            if((document.getElementById('no_po').value!='') && (kode==opener.document.getElementById('id_brg'+i).value)){
+                if((kode_row!='') && (i==parseInt(kode_row)))
+                    jumTerima = jumTerima;
+                else 
+                    jumTerima = jumTerima + parseInt(opener.document.getElementById('terima'+i).value);
+            }
+                
+        }
+    }
+    
+    if((pesan<=jumTerima) && (document.getElementById('no_po').value!=''))
+		{
+        alert('Item yang sama telah berada di list & jumlah terima telah sama dengan jumlah order');
+    }
+    else 
+		{
+				//cek apakah item sudah masuk, kalo udah ngga perlu di tambahin lg
+				for(i=1;i<=(opener.rowCount);i++)
+				{
+					if(opener.document.getElementById("id_brg"+i).value == kode)
+					{
+						return;
+					}
+				}
+				
+        if(kode_row=='') 
+				{
+					opener.addItem('','','','','','',pesan,'','','','','','','0','0','0','','','','');
+					kode_row=opener.rowCount;					
+				}				
+				
+				opener.document.getElementById('id_brg'+kode_row).value=kode;
+				opener.document.getElementById('nama_brg'+kode_row).value=nama;
+				opener.document.getElementById('pesan'+kode_row).value=pesan;
+				opener.document.getElementById('sudah_terima'+kode_row).value=sudah_terima;
+				opener.document.getElementById('terima'+kode_row).value='0';
+				opener.document.getElementById('beli'+kode_row).value=harga_beli;
+				opener.document.getElementById('beli_curr'+kode_row).value=harga_beli_curr;
+				opener.document.getElementById('dasar'+kode_row).value=harga_dasar;
+				opener.document.getElementById('harga_curr'+kode_row).value=harga_curr;
+				opener.document.getElementById('satuan'+kode_row).value=kode_satuan;
+				opener.document.getElementById('no_batch'+kode_row).value=nobatch;
+				opener.document.getElementById('coa_inv'+kode_row).value=coa_inv;
+    }
+        
+        /*
+    	opener.changeNilaiDiscount(kode_row,'f');
+    } else {
+        alert('Item yang sama telah berada di list');
+    }
+    */
+	
+}
+</script>
+<form id="myform" name="frm" method="post" >
+<input type="hidden" name="ok" id="ok" value="0" />
+<input type="hidden" name="no_po" id="no_po" value="{VNO_PO}" />
+    <table width="100%"   >
+      <tr> 
+        <td  colspan="2">{Cari Data Obat}</td>
+      </tr>
+      <tr> 
+        <td width="110">&nbsp;</td>
+            <td class=""><input type="radio" name="is_log" value="f" {LOGIS_F}>Obat dan Alkes<input {LOGIS_T} type="radio" name="is_log" value="t">Logistik</td>
+      </tr>
+      <tr> 
+        <td>&nbsp;{Cari Item}</td>
+            <td class=""><input type="text"   name="kode_penerimaan"  size="60" value="{VKODE_PENERIMAAN}"></td>
+      </tr>
+      <tr> 
+         <td align="" colspan="2"> <input  type="submit" id="btn_search" name="btn_search" value="{CARI}" onClick="frm.ok.value=1;"> &nbsp;<input  type="button" id="btn_close" name="btn_search" onClick="window.close();" value="{TUTUP}"></td>
+      </tr>
+    </table>
+    </form> 
+<div class="listing">
+<table width="100%">
+    <thead>
+	<tr>
+		<th>Action</th>
+		<th width="30%">{Nama Item}</th>
+		<th>{Satuan}</th>
+		<th>{Stok Available}</th>
+		<th>{Di Pesan}</th>
+		<th>{Sudah diterima}</th>
+		<!--th align="center" >{No Batch}</th-->
+   </tr> 
+    </thead>
+    <tbody>
+	<!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr> 
+		<td>{PILIH}</td>
+		<td>{VNAMA_ITEM}</td>
+		<td>{VSATUAN}</td>
+		<td align="right">{VSTOK_AVAILABLE}</td>
+		<td align="right">{VPESAN}</td>
+		<td align="right">{VTERIMA}</td>
+		<!--td align="right">{VNO_BATCH}</td-->		
+  </tr>
+	<!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+</table>
+    <div class="tableFoot">{PREVNEXT}</div>
+</div>
+
+{AUTO_ADD}
+
+<!-- end farmasi_list_obat_barang_penerimaan -->

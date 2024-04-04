@@ -1,0 +1,59 @@
+<!-- start lap_tipe_kunjungan.html -->
+<h1>{Laporan Tipe Kunjungan}</h1>
+<FORM METHOD="POST" action="?mod=lap_tipe_kunjungan" name="frm" id="frm" style="width: 750px;" class="centered">
+  <table width="100%">
+	<tr>
+      <td width="15%" class="label">{Periode_Tanggal}</td>
+      <td>
+
+        <input type="text" name="tgl1" id="tgl1" size="20" maxlength="10" readonly="readonly" value="{tgl1}" /> 
+        <img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl1', 'dd-mm-y')" />
+        &nbsp; - &nbsp; 
+        <input type="text" name="tgl2" id="tgl2" size="20" maxlength="10" readonly="readonly" value="{tgl2}" /> 
+        <img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl2', 'dd-mm-y')" />
+
+      </td>
+      <td width="15%" class="label">{Tipe_Kunjungan}</td>
+      <td>
+      {VTIPE}<select name="VISIT" style="display:{TIPEKUNJUNGAN}" >{VISIT}</select>
+      </td>
+    </tr>
+    <tr > 
+  </table>
+<input name="tampil_button" type="submit"  value=" {Tampil} " >
+</FORM>
+<div class="listing">
+<table width="100%">
+  <thead>
+  
+  <tr align="center"> 
+    <th width="5%" height="24" rowspan="2" >No</th>
+    <th width="8%" rowspan="2">{No Reg}</th>
+    <th width="10%" rowspan="2">{No.Rekam} </th>
+     <th colspan="2">{kunjungan} </th>
+     
+    <th width="26%" rowspan="2">{Nama_Pasien}</th>
+	<th width="14%" rowspan="2">{Nama_Dokter}</th>
+    <th width="17%" align="center" rowspan="2">{Unit_Pelayanan}</th>
+    </tr>
+    <tr>
+    <th width="10%">{IP} </th>
+     <th width="10%">{OP} </th>
+    </tr>
+    </thead>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr > 
+    <td>{VNO}</td>
+    <td>{Vnoreg}</td>
+    <td>{Vnorm}</td>
+    <td align="center">{VkunjunganIP}</td>
+    <td align="center">{VkunjunganOP}</td>
+    <td>{Vnama}</td>
+	<td>{Vnama_dok}</td>
+    <td align="center">{Vunit_pel}</td>
+    </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+</table>
+<input type="button" name="button"  value="{Tutup}" onclick="window.close();" />
+</div>
+<!-- End lap_tipe_kunjungan.html -->

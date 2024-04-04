@@ -1,0 +1,54 @@
+<!-- start crm.reminder_registration.html -->
+
+<script language="JavaScript">
+
+function check_input(frm)
+{
+	if ((!checkBlank(frm.paket_name))||(!checkBlank(frm.description))) return false;
+	return true;
+}
+</script>
+
+<form name="add_package" method=post action="?" onSubmit="return check_input(this)">
+<input type="hidden" name="mod" value="package">
+<input type="hidden" name="cmd" value="paket_add_drugs">
+<input type="hidden" name="paket_id" value={VPAKET_ID}>
+<input type="hidden" name="simpan" value="y">
+
+<table width="70%"  align="center"   >
+    <tr> 
+        <td align="center">
+        <font size="4"> ADD PACKAGE</font> 
+        </td> 
+    </tr>
+</table>	
+
+<font size="4">
+
+<table width="70%" align="center"     >
+	<tr>
+		<td width="20%">&nbsp; Package Name </td>
+		<td> : <input type="text" size="90" maxlength="100" name="paket_name"  value="{VPAKET_NAME}"> </td>
+	</tr>
+	<tr>
+		<td width="20%">&nbsp; Description </td>
+		<td> : <input type="text" size="90" maxlength="200" name="description"  value="{VDESC}"> </td>
+	</tr>	 		 	
+</table>
+
+<table width="100" align="center"   >
+	<tr>
+		<td width="50%" align="center"><INPUT TYPE="image" SRC="images/icon/ok.png" WIDTH="24"  ALT="Save Package" onclick="check_input"></td>
+		<td width="50%" align="center"><a href="?mod=package&cmd=paket_list&{SID}"> <image src="images/icon/cancel.png"  title="Add Package"></a></td>
+	</tr>
+	<tr>
+		<td width="50%" align="center">SAVE</td>
+		<td width="50%" align="center">CANCEL</td>
+	</tr>	 		 	
+</table>
+
+</font>
+
+	
+</form>
+<!-- END crm.reminder_registration.html -->

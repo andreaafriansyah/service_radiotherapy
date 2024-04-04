@@ -1,0 +1,117 @@
+<!-- START report_pendapatan_new.html -->
+<script src="assets/jquery_select2/select2.full.min.js"></script>
+<script src="assets/jquery_select2/select2-dropdownPosition.js"></script>
+<link rel="stylesheet" href="assets/jquery_select2/select2.css">
+<style type="text/css">
+	.select2-container {
+		width: 100% !important;
+	}
+	form fieldset div span {
+		padding: 0px 0;
+		margin:0px 0;
+	}
+
+	.select2-results__option:not([id]) {
+		min-height: 12.8px;
+	}
+	.select2-container--default .select2-selection--single {
+		padding-left: 5px !important;
+	}
+	.select2-results {
+		font-size: 80%;
+	}
+</style>
+<script type="text/javascript">
+	$(document).ready(function () {
+		$('#ifirm_id').select2({
+			dropdownPosition: 'below',
+		});
+	});
+</script>
+<script type="text/javascript">
+	function submitHandler(type) {
+		$('#mode').val(type);
+		let mod = $('#mod').val();
+		$('#mod').val('kasir_laporan_noheader');
+		let form = $('#frm').serialize();
+
+		if (type == 'is_excel') window.open('cetak.php?'+form);
+		else if (type == 'is_print') popFullScreen('cetak.php?'+form);
+		$('#mod').val(mod);
+	}
+</script>
+
+<div class="general-container">
+	<form name="frm" id="frm" method="GET" class="forms">
+		<input type="hidden" name="mod" id="mod" value="kasir_laporan" />
+		<input type="hidden" name="cmd" value="rekap_pendapatan_kasir" />
+		<input type="hidden" id="mode" name="mode" value="" />
+		<header>{TITLE}</header>
+		<div class="padding-10 form-bg">
+			<fieldset class="thd">
+				<div>
+					<label class="float-fix">{{Periode}}</label>
+					<input class="float" style="width: 30%;" type="text" name="tgl1" id="tgl1" size="20" maxlength="10" readonly="" value="{tgl1}" />
+					<span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+				</div>
+			</fieldset>
+		</div>
+		<footer>
+			<div class="left">
+				<input class="btn btn-default" type="button" name="xls" id="xls" value="Export ke Excel" onclick="submitHandler('is_excel');" >
+				<input class="btn btn-default" type="button" name="print" id="print" value="Cetak" onclick="submitHandler('is_print');" />
+			</div>
+			<input class="btn btn-primary" type="submit" name="tampil_button" value="{{Tampil}}" onclick="$('#mode').val('');" />
+		</footer>
+	</form>
+
+	<table width="100%" id="list_data" class="typ1 strp">
+		<thead>
+			<tr align="center">
+				<th rowspan="2">{{No.}}</th>
+				<th rowspan="2">{{Kasir}}</th>
+				<th colspan="3">{{Tagihan}}</th>
+				<th colspan="3">{{Deposit}}</th>
+				<th rowspan="2">{{Setoran}}</th>
+				<th rowspan="2">{{Tgl Setoran}}</th>
+			</tr>
+			<tr>
+				<th>{{Tunai}}</th>
+				<th>{{CC}}</th>
+				<th>{{Transfer}}</th>
+				<th>{{Tunai}}</th>
+				<th>{{CC}}</th>
+				<th>{{Transfer}}</th>
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr>
+				<td align="center">{VNO}</td>
+				<td align="left">{VNAME_REAL}</td>
+				<td align="right">{VPAY_CASH}</td>
+				<td align="right">{VPAY_CC}</td>
+				<td align="right">{VPAY_TF}</td>
+				<td align="right">{VDP_CASH}</td>
+				<td align="right">{VDP_CC}</td>
+				<td align="right">{VDP_TF}</td>
+				<td align="right">{VSETORAN}</td>
+				<td align="center">{VTGL_SETORAN}</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+			<tr>
+				<td colspan="2" class="label" align="right"><b>Sub Total</b></td>
+				<td class="label" align="right"><b>{subtot_pay_cash}</b></td>
+				<td class="label" align="right"><b>{subtot_pay_cc}</b></td>
+				<td class="label" align="right"><b>{subtot_pay_tf}</b></td>
+				<td class="label" align="right"><b>{subtot_dp_cash}</b></td>
+				<td class="label" align="right"><b>{subtot_dp_cc}</b></td>
+				<td class="label" align="right"><b>{subtot_dp_tf}</b></td>
+				<td class="label" align="right"><b>{subtot_setoran}</b></td>
+				<td class="label"></td>
+			</tr>
+		</tbody>
+	</table>
+
+</div>
+<!-- END report_pendapatan_new.html -->

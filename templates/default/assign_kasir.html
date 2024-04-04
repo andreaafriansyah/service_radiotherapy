@@ -1,0 +1,72 @@
+<!-- start assign_kasir.html --> 
+<script language="JavaScript">
+var tmp_sel = window.opener.init_sel;
+</script>
+<table width="100%"   >
+  <tr> 
+    <td bgcolor="#677E88" colspan="2"></td>
+  </tr>
+  <tr> 
+    <td width="95%" bgcolor="#677E88"><img src="images/icon/i07_1.gif" width="16" align="absmiddle"> 
+      <font color="#FFFFFF">{TITLE}</font> </td>
+	  <td align="right"><input  type="button" name="Button" value="{TUTUP}" onClick="window.close();"></td>
+  </tr>
+  <tr> 
+    <td bgcolor="#677E88" colspan="2"></td>
+  </tr>
+</Table>
+<br>
+<form name="form1" method="GET" action="?">
+  <table width="41%"     align ="center">
+    <tr> 
+      <td bgcolor="#677E88" colspan="2"><font color="#FFFFFF" >Cari Data 
+        Pegawai </font></td>
+    </tr>
+    <tr bgcolor="#677E88">
+      <td height="1" colspan="2"></td>
+    </tr>
+    <tr> 
+      <td bgcolor="F3F3F8" align="center">Nama</td>
+      <td >&nbsp; <input type="text" size="25" name="nama_nurse"  value="{name}"> 
+      </td>
+    </tr>
+  </table>
+<input type="hidden" name="mod" value="kasir_controller">
+<input type="hidden" name="cmd" value="assign_kasir"><br>
+  <input type="submit" name="Submit"  value="CARI">
+</form>
+<br>
+<table width="100%"  cellspacing="0">
+  <tr> 
+    <td align="center" valign="baseline">{PREVNEXT}</td>
+  </tr>
+</table>
+<table width="100%"   bgcolor="#999999">
+  <tr align="center" bgcolor="#ADC2B3"> 
+    <td width="28%" ><font color="#000000">Nama Asli</font></td>
+    <td width="22%"><font color="#000000">Job Title</font></td>
+    <!-- td width="20%"><font color="#000000">Bagian</font></td-->
+    <td width="33%"><font color="#000000">Alamat</font></td>
+    <td><font color="#000000">Fungsi</font></td>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr align="center" > 
+    <td align="left" valign="middle"><img src="images/icon/{VSEX}" alt="{SEX}"  align="absmiddle" > 
+      {NAMA}</td>
+    <td align="left" valign="middle">{VJOBTITLE}</td>
+    <!--td align="left">{VBAG}</td-->
+    <td align="left" valign="middle">{VALAMAT}</td>
+    <td> <table width="100%"   >
+        <tr> 
+          <td width="18%" height="18" align="center" bgcolor="#EFF3E0" class="linebuttom" style="border: outset #eeeeee 1px;">{UASSIGN}</td>
+        </tr>
+      </table></td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+</table>
+<table width="100%"  cellspacing="0">
+  <tr> 
+    <td align="center" valign="baseline">{PREVNEXT}</td>
+  </tr>
+</table>
+<!-- end assign_kasir.html -->

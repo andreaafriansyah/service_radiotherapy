@@ -1,0 +1,115 @@
+<!-- begin report_resep_kacamata.html -->
+<style>
+
+
+#wrapper{positon:relative;}
+#bk,#canvas_soap{position:absolute;cursor:pointer;}
+</style>
+<script type="text/javascript">
+$(document).ready(function(){
+  
+
+  $('#btn_cari').click(function(){
+      var doc_id = $('#doc_id').val();
+      var resep_flag = $('#sel_resep').val();
+      var no_resep = $('#no_resep').val();
+      var rmid = $('#rmid').val().replace(/\-/g,'');
+      var tgl1 = $('#tgl1').val();
+      var tgl2 = $('#tgl2').val();
+			window.location.replace('?mod=optik&cmd=report_optik&cari=t&doc_id='+doc_id+'&resep_flag='+resep_flag+'&no_resep='+no_resep+'&rmid='+rmid+'&tgl1='+tgl1+'&tgl2='+tgl2);
+			//$("#content",window.parent.document).attr("src",'index.php?mod=optik&cmd=report_optik&doc_id='+doc_id+'&resep_flag='+resep_flag+'&no_resep='+no_resep+'&rmid='+rmid+'&tgl1='+tgl1+'&tgl2='+tgl2);
+  });
+
+});
+</script>
+
+<div class="subwrap">
+	<h1>Report Resep Kacamata</h1>
+	<form>
+    <table align="center" width="65%">
+      <tr>
+        <td class="label">Tanggal</td>
+        <td>
+					<input type="text" id="tgl1" name="tgl1" style="align:left;width:80px;text-align: center;" value="{VTGL1}"/>
+					<img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl1', 'dd-mm-y')" alt="Tanggal 1"/>
+					s.d. 
+					<input type="text" id="tgl2" name="tgl2" style="width:80px;text-align: center;" value="{VTGL2}" /><img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl2', 'dd-mm-y')" alt="Tanggal 2"/> </td>
+      </tr>
+      <tr>
+        <td class="label" width="20%">Dokter :</td>
+        <td>{VDOC}</td>
+      </tr>
+      <tr>
+        <td class="label">Resep Diambil :</td>
+        <td>
+          <select id="sel_resep" name="sel_resep">
+              <option></option>
+              <option value="t">Diambil</option>
+              <option value="f">Tidak diambil</option>
+          </select>
+        </td>
+      </tr>
+      <tr>
+        <td class="label">Nomor Resep : </td>
+        <td><input type="text" name="no_resep" id="no_resep" maxlength="15" size="20" style="width: 50%;" value="{VRESEP}"/></td>
+      </tr>
+       <tr style="display:none;">
+        <td class="label">Nomor RM : </td>
+        <td><input name="rmid" id="rmid" maxlength="15" size="20" style="width: 50%;" value="{VRMID}" /></td>
+      </tr>
+      <tr>
+        <td class="label"></td>
+        <td class="label"><input type="button" value="Cari" id="btn_cari"/></td>
+      </tr>
+    </table>
+	</form> 
+  <div class="listing">
+	<table width="100%">
+        <thead>
+          <tr>
+            <th width="5%">No</th>
+            <th width="10%">Tanggal</th>
+            <th width="15%">Dokter</th>
+            <th width="15%">Pasien</th>
+            <th width="10%">Nomor Resep</th>
+            <th>Detail Resep</th>
+            <th width="7%">Resep Diambil</th>
+          </tr>
+        </thead>
+        <tbody>
+          <!-- BEGIN DYNAMIC BLOCK: row -->
+          <tr>
+            <td align="center" >{VNo}</td>
+            <td align="center" >{VTanggal}</td>
+            <td>{VDokter}</td>
+            <td>{VPasien}</td>
+						<td align="center" >{VNomor_Resep}</td>
+            <td>{VDetail_Resep}</td>
+            <td align="center">{VFUNGSI}</td>
+          </tr>
+          <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+        <tfoot>
+          <tr>
+            <td class="label" >&nbsp;</td>
+            <td class="label" colspan="2">Jumlah Resep: </td>
+            <td colspan="4"> {Vtotal} </td>
+          </tr>
+          <tr>
+            <td class="label" >&nbsp;</td>
+            <td class="label" colspan="2">Diambil : </td>
+            <td colspan="4">  {vdiambil} </td>
+          </tr>
+           <tr>
+            <td class="label" >&nbsp;</td>
+            <td class="label" colspan="2">Tidak diambil : </td>
+            <td colspan="4"> {vtidak_diambil} </td>
+          </tr>
+        </tfoot>
+      </table>
+      
+    </div>
+     
+</div>
+
+<!-- end report_resep_kacamata.html -->

@@ -1,0 +1,93 @@
+<!-- start report_temporary_movement.html -->
+<body>
+<table width="100%"  cellspacing="0" >
+	<td align="center" ><stong><b>{TITLE1}</b></stong></td></tr>
+	<tr><td align="center" >{RS NAME}</td></tr>
+	<td align="center" >{TITLE3}</td></tr>
+</table>
+<br>
+<div style="display:{DISPLAY2}" >
+<form action="" method="post" name="form_report_movement_asset">
+	<table width="100%"  align="center"    >
+	<tr><td colspan="3" ><img src="images/icon/tindakan.gif" width="27" height="17" align="absmiddle" />{LAPORAN TEMPORARY MOVEMENT ASSET IT}</td></tr>
+	<tr> 
+	      <td width="15%">&nbsp;{ASSET_IT} : &nbsp; </td>
+	      <td width="60%">&nbsp;{VASSETIT}&nbsp;&nbsp;</td>
+	      <td width="25%"><input type="submit" name="login_button"  value="{Tampil}" onClick="document.form_report_asset.login_button.disabled=true;document.form_report_asset.login_button.bgcolor='#ABB4CC';document.form_report_asset.login_button.value='PLEASE WAIT ....';document.form_report_asset.submit();" /></td>
+	</tr>
+	
+  </table>	
+</div>
+<div style="display:{DISPLAY}" align="center">
+	<input type="button" name="button"  value="{CLOSE}" onClick="window.close();" />
+	&nbsp;&nbsp;  
+	<input type="button" name="Button" value="Save To Excel"  onClick="window.location.replace('?mod=masterdata_admin_popup&cmd=report_movement_asset_it&aid={VAID}&is_excel=1&{MYSID}');">
+</div>
+<div class="listing">
+<table width="100%" cellspacing="0"  border>
+	<!-- BEGIN DYNAMIC BLOCK: itemunit -->	
+    	<thead>
+            <tr>		
+                <th colspan="2" >{NAME}</th>
+              	<th colspan="3">{VNAME}</th>		
+            </tr>
+            <tr>		
+                <th  colspan="2" >{SERIAL_NUMBER}</th>
+              	<th colspan="3">{VSERIALNUMBER}</th>		
+            </tr>
+            <tr>		
+                <th  colspan="2" >{DESCRIPTION}</th>
+              	<th colspan="3">{VDESCRIPTION}</th>		
+            </tr>
+            <tr>		
+                <th  colspan="2" >{FIXEDASSET}</th>
+              	<th colspan="3">{VFIXEDASSET}</th>		
+            </tr>
+            <tr>		
+                <th  colspan="2" >{FIXEDASSETLOCATION}</th>
+              	<th colspan="3">{VFIXEDASSETLOCATION}</th>		
+            </tr>
+             <tr>		
+                <th  colspan="2" >{COSTCENTER}</th>
+              	<th colspan="3">{VCOSTCENTER}</th>		
+            </tr>
+            <tr>		
+               <th  width="5%" >{NO}</th>
+              <th  width="20%" >{DATE}</th>
+              <th width="28%">{PRESENTLOCATION}</th>
+              <th width="17%">{NEWLOCATION}</th>
+              <th width="16%">{REASON}</th>
+           </tr>
+       </thead>
+           <!-- BEGIN DYNAMIC BLOCK: movementunit -->	
+           <tr>		
+           		<td >{VNO}</td>
+             <td   >{VDATE}</td>
+             <td>{VPRESENTLOCATION}</td>
+                <td>{VNEWLOCATION}</td>
+                <td>{VREASON}</td>
+           </tr>
+           <!-- END DYNAMIC BLOCK: movementunit -->
+        <tr>		
+           		<td ></td>
+             <td   ></td>
+             <td></td>
+                <td></td>
+                <td></td>
+           </tr>
+	<!-- END DYNAMIC BLOCK: itemunit -->
+    &nbsp;
+&nbsp;	
+</table>
+&nbsp;
+&nbsp;
+</form>
+</div>
+
+<div style="display:{DISPLAY}" align="center">
+	<input type="button" name="button"  value="{CLOSE}" onClick="window.close();" />
+	&nbsp;&nbsp;  
+	<input type="button" name="Button" value="Save To Excel"  onClick="window.location.replace('?mod=masterdata_admin_popup&cmd=report_movement_asset_it&aid={VAID}&is_excel=1&{MYSID}');">
+</div>
+</body>
+<!-- end report_temporary_movement.html -->

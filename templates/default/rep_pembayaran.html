@@ -1,0 +1,22 @@
+<!-- start rep_pembayaran.html -->
+<div class="general-container">
+    <form name="frm" method="get" class="forms" >
+        <header>Laporan Pembayaran Piutang Instansi Per periode tanggal</header>
+    	<input type="hidden" name="mod" value="report_ar" />
+        <input type="hidden" name="cmd" value="rep_pembayaran" />
+        <table style="width:100%">
+        <tr><td class="label" style="width:100px">Periode</td>
+            <td colspan="3"><input type="text" name="tgl1" id="tgl1" size="20" maxlength="10" readonly="readonly" value="{tgl1}" /> 
+                <img src="images/date_picker.gif" width="16" align="top" onclick="return showCalendar('tgl1', 'dd-mm-y')" />
+                &nbsp;&nbsp;-&nbsp;&nbsp;
+                <input type="text" name="tgl2" id="tgl2" size="20" maxlength="10" readonly="readonly" value="{tgl2}" />
+                <img src="images/date_picker.gif" width="16" align="top" onclick="return showCalendar('tgl2', 'dd-mm-y')" />
+            </td></tr>
+        <tr><td class="label">Perusahaan</td><td>{CBPR}</td></tr>
+        </table>
+        <input type="hidden" name="is_show" id="is_show" />
+        <input type="submit" value="Tampil" onclick="$('#is_show').val('t');" />
+    </form>
+    {GRID}
+</div>
+<!-- end rep_pembayaran.html -->

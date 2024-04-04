@@ -1,0 +1,64 @@
+<!-- START: select_noreg.html -->
+
+<div class="general-container">
+    <form name="frm_search" method="POST" action="?mod=accounting_noheader&cmd=popup_cari_noreg&{SID}" class="forms">
+        <header>{{Select Nomor Registrasi Pasien}}</header>
+
+        <div class="form-bg padding-10">
+            <fieldset class="thd">
+                <div>
+                    <label class="float-fix">{{Periode Registrasi}}</label>
+                    <input class="float" style="width: 32%; text-align: center;" type="text" name="startdate" id="startdate" value="{VSTGL}" readonly="" />
+                    <span class="float append fas fa-calendar-alt" onclick="return showCalendar('startdate', 'dd-mm-y');"></span>
+                    <span class="float" style="margin: 0 5px;">S/D</span>
+                    <input class="float" style="width: 32%; text-align: center;" type="text" name="enddate" id="enddate" value="{VETGL}" readonly="" />
+                    <span class="float append fas fa-calendar-alt" onclick="return showCalendar('enddate', 'dd-mm-y');"></span>
+                </div>
+            </fieldset>
+
+            <fieldset class="tsx">
+                <div>
+                    <label>{{Nama Pasien}}</label>
+                    <input type="text" name="keyw" id="keyw" value="{KEYW}" />
+                </div>
+            </fieldset>
+        </div>
+
+        <footer>
+            <input class="btn btn-primary" type="submit" name="submit" id="submit" value="{{Cari}}" />
+            <input class="btn btn-default" type="button" name="tutup" id="tutup" value="{{Tutup}}" onclick="window.close();" />
+        </footer>
+    </form>
+
+    <table width="100%" class="typ1 strp">
+        <thead>
+            <tr>
+                <th width="1%">{{No. Registrasi}}</th>
+                <th>{{Nama Pasien}}</th>
+                <th width="125px">{{Tgl Registrasi}}</th>
+                <th width="15%">{{Tujuan}}</th>
+                <th width="10px">&nbsp;</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr>
+                <td align="center">{VNOREG}</td>
+                <td>{VNAMA}</td>
+                <td align="center">{VTGL}</td>
+                <td align="center">{VTUJUAN}</td>
+                <td align="center">
+                    <input class="btn btn-default" type="button" value="{{Select}}" onClick="window.opener.tambahNoreg('{VNOREG}', '{VREGPID}');window.close();" />
+                </td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+        <tfoot>
+            <tr>
+                <td colspan="5" class="paging">{PREVNEXT}</td>
+            </tr>
+        </tfoot>
+    </table>
+</div>
+
+<!-- END: select_noreg.html -->

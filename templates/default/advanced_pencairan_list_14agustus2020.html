@@ -1,0 +1,156 @@
+<!-- start advanced_pencairan_list.html -->
+<script language="javascript">
+function show_setting() 
+{
+	if(document.getElementById('id_show').value == 'n')
+	{
+		document.getElementById('id_show').value = 'y';
+		document.getElementById('dsetting').style.display = '';
+	}
+	else
+	{
+		document.getElementById('id_show').value = 'n';
+		document.getElementById('dsetting').style.display = 'none';
+	}
+}
+
+function cek_angka(e,id){
+    var ank=e.charCode? e.charCode : e.keyCode;
+    if (ank!=8){
+        if ((ank<48||ank>57)&&(ank!=46)&&(ank!=44)){
+            (id == 'jumlah') ? $("#errmsg").html("Harus berupa angka positif").show().fadeOut("slow") :
+			$("#errmsg2").html("Harus berupa angka positif").show().fadeOut("slow"); 
+            return false;
+        }
+    }
+}
+</script>
+
+<div class="general-container">
+
+    <FORM METHOD="POST" action="?mod=advanced&cmd=pencairan&{SID}" class="forms">
+        <header>{judul}</header>
+        <input type="hidden" name="id_show" id="id_show" value="n" />
+        <div class="padding-10 form-bg">
+            <fieldset class="fot">
+                <div>
+                    <label class="float-fix">{periode}</label>
+                    <input class="float" style="width: 32%;" type="text" name="tgl1" id="tgl1" size="20" maxlength="10" readonly="readonly" value="{tgl1}" />
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span> 
+                    <input class="float" style="width: 32%; margin-left: 1px;" type="text" name="tgl2" id="tgl2" size="20" maxlength="10" readonly="readonly" value="{tgl2}" />
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl2', 'dd-mm-y')"></span> 
+                </div>
+            </fieldset>
+            <fieldset class="fot">
+                <div>
+                    <label>{pengaju}</label>
+                    <input type="text" name="pengaju" id="pengaju" value="{spengaju}" />
+                </div>
+            </fieldset>
+            <fieldset class="fot">
+                <div>
+                    <label>{kodecair}</label>
+                    <input type="text" name="kodecair" id="kodecair" value="{skodecair}" />
+                </div>
+            </fieldset>
+            <fieldset class="fot">
+                <div>
+                    <label class="float-fix">{jumlahx}</label>
+                    <select class="float" style="width: 40%" name="tcair" id="tcair">
+                        <option value=""></option>
+                        <option value="jumlah" {tcair_1} >Jumlah Diajukan</option>
+                        <option value="jumlahcair" {tcair_2} >Jumlah Dicairkan</option>
+                        <option value="sisacair" {tcair_3} >Sisa Pencairan</option>
+                    </select>
+                    <select class="float" style="width: 20%"name="jcair" id="jcair">
+                        <option value="=" {jcair_1} >= </option>
+                        <option value=">" {jcair_2} >> </option>
+                        <option value="<" {jcair_3} >< </option>
+                    </select>
+                    <input class="float" style="width: 40%" type="text" name="bcair" onkeypress="return cek_angka(event);" id="bcair" value="{sbcair}" />                 
+                </div>
+            </fieldset>
+            <fieldset class="fot">
+                <div>
+                    <label>{status}</label>
+                    <select name="status" id="status">
+                        <option value=""></option>
+                        <option value="1" {status_1} >Sudah Dicairkan</option>
+                        <option value="2" {status_2} >Memiliki sisa pencairan</option>
+                        <option value="3" {status_3} >Belum dicairkan</option>
+                    </select>
+                </div>
+            </fieldset>
+        </div>     
+        <footer>
+            <div class="left">
+                {SAVE_TO_EXCEL}
+            </div>
+            <input class="btn btn-default" name="tampil_button" type="submit"  value=" {tampil} " >
+            <input class="btn btn-primary" type="button" value="Tambah Pencairan" onclick="window.location.replace('?mod=advanced&cmd=submission_proses&{SID}');" name="btnTambah"/>   
+        </footer>
+    </FORM>
+
+    <div class="listing" style="display: {DTABEL};">
+
+    <div style="font-family:Arial, Helvetica, sans-serif; font-size:11px; font-weight:bold; color:#45719d; padding-bottom:30px">
+    <table style="border:none; font-size:9px; background:none;float:left">
+    <tr><td width="3px" style="border: 1px solid #000000; background: none repeat scroll 0% 0% #FFFFFF;"></td>
+    <td style="border:none">Sudah Dicairkan&nbsp;&nbsp;&nbsp;</td>
+    <td width="3px" style="border: 1px solid #000000; background: none repeat scroll 0% 0% #CCFF66;"></td>
+    <td style="border:none">Memiliki sisa pencairan&nbsp;&nbsp;&nbsp;</td>
+    <td width="3px" style="border: 1px solid #000000; background: none repeat scroll 0% 0% #CC0000;"></td>
+    <td style="border:none">Belum dicairkan</td>
+    <td width="3px"><img border="0" src="images/mark4.gif" title="View Detail"></td>
+    <td style="border:none">Lihat Detail</td>
+    <td width="3px"><img border="0" src="images/icons/topmenu/akuntansi.png" title="View Journal"></td>
+    <td style="border:none">Lihat Jurnal</td>
+    </tr>    
+    </table>
+
+    
+    </div>
+
+    <table width="100%" class="typ1 strp">
+        <thead>
+            <tr><th rowspan="2" width="15px">{no}</th>
+            <th colspan="4">Pengajuan</th>
+            <th colspan="7">Pencairan</th>
+            </tr>
+            <tr><th>{nm_pengaju}</th>
+            <th width="75px">{tglaju}</th>
+            <th width="125px">{jumlah_aju}</th>
+            <th width="75px">{sisa}</th>
+            <th width="145px">{kode}</th>
+            <th width="75px">{tanggal}</th>
+            <th width="125px">{jumlah}</th>
+            <th>{user}</th>
+            <th>{keterangan}</th>
+            <th width="55px">{status}</th>
+            <th width="55px">{delete}</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr style="background-color:{vwarna}"><td align="center">{vno}</td> 
+            <td align="left">{vnm_pengaju}</td>
+            <td align="center">{vtglaju}</td>
+            <td align="right">{vjumlah_aju}</td>
+            <td align="right">{vsisa}</td>
+            <td align="center">{vkode}</td>
+            <td align="center">{vtanggal}</td>
+            <td align="right">{vjumlah}</td>
+            <td align="left">{vuser}</td>
+            <td align="left">{vketerangan}</td>
+            <td align="center">{vstatus} {vjournal}</td>
+            <td align="center">{vdelete}</td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+        <tfoot>
+            <tr><td colspan="15" class="paging">{PREVNEXT}</td></tr>
+        </tfoot>
+    </table>
+
+</div>
+<!-- End advanced_pencairan_list.html -->

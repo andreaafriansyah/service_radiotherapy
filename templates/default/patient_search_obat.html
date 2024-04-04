@@ -1,0 +1,48 @@
+<!-- start patient_search_obat.html -->
+<script language="JavaScript">
+function check_one_field()
+{
+	var filled = 0;
+	if(form1.pid.value!='') filled++;
+	if(form1.regpid.value!='') filled++;
+
+	if(filled == 0)
+	{
+		window.alert('{Harap isi} keyword!');
+		return false;
+	}
+	
+	return true;
+}
+</script>
+
+<form name="form1" action="?mod=act_patient_search_obat" method="GET" onSubmit="return check_one_field();">
+<input type="hidden" name="mod" value="act_patient_search_obat">
+  <table width="100%"    >
+    <tr> 
+      <td colspan="2" > <img src="images/icon/rd_tri%5B1%5D.gif" width="20" height="10" align="absmiddle"> 
+        {TITLE}
+         </td>
+	</tr>
+    <tr> 
+          <tr> 
+            <td width="45%">{MRID}: </td>
+            <td width="55%"><input type="text" name="pid"  value="{VPID}"></td>
+          </tr>
+          <tr> 
+            <td width="45%">{REG. ID}: </td>
+            <td width="55%"><input type="text" name="regid"  value="{VREGID}"></td>
+          </tr>
+      </td>
+    </tr>
+  </table>
+  <br>
+  <br>
+  <input type="submit" name="Submit"  value="{FIND}">
+
+</form> 
+<script language="JavaScript1.2">
+form1.pid.focus();
+</script>
+
+<!-- end patient_search_obat.html -->

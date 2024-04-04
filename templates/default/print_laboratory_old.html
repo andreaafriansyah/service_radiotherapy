@@ -1,0 +1,306 @@
+<!-- start print_laboratory.html-->
+<script type="text/javascript" src="assets/tinymce/jscripts/tiny_mce/tiny_mce.js"></script>
+<script type="text/javascript">
+	tinyMCE.init({
+		// General options
+		mode : "textareas",
+		theme : "advanced",		
+		plugins : "table",
+		width : "110",
+		height: "185",
+		
+		// use <br> on enter
+		forced_root_block : false,
+		force_br_newlines : true,
+		force_p_newlines : false,
+
+		plugins : "pagebreak,style,layer,table,save,advhr,advimage,advlink,emotions,iespell,inlinepopups,insertdatetime,preview,media,searchreplace,print,contextmenu,paste,directionality,fullscreen,noneditable,visualchars,nonbreaking,xhtmlxtras,template,wordcount,advlist,autosave",
+
+		// Theme options
+		theme_advanced_buttons1 : "bold,italic,underline,strikethrough,|,justifyleft,justifycenter,justifyright,justifyfull,|,outdent,indent,blockquote,|,formatselect,fontselect,",
+		theme_advanced_buttons2 : "fontsizeselect,|,undo,redo,|,insertdate,inserttime,|,forecolor,backcolor,|,sub,sup,|,cleanup,code,|,preview,fullscreen,|,",
+		theme_advanced_buttons3 : "tablecontrols,|,hr,removeformat,visualaid",
+		//theme_advanced_buttons4 : "",
+		//theme_advanced_toolbar_location : "top",
+		//theme_advanced_toolbar_align : "left",
+		//theme_advanced_statusbar_location : "bottom",
+		//theme_advanced_resizing : true,
+
+		// Example content CSS (should be your site CSS)
+		content_css : "css/content.css",
+		
+		// Drop lists for link/image/media/template dialogs
+		template_external_list_url : "lists/template_list.js",
+		external_link_list_url : "lists/link_list.js",
+		external_image_list_url : "lists/image_list.js",
+		media_external_list_url : "lists/media_list.js",
+
+		// Style formats
+		style_formats : [
+			{title : 'Bold text', inline : 'b'},
+			{title : 'Red text', inline : 'span', styles : {color : '#ff0000'}},
+			{title : 'Red header', block : 'h1', styles : {color : '#ff0000'}},
+			{title : 'Table styles'},
+		],
+
+		// Replace values for the template plugin
+		template_replace_values : {
+			username : "Some User",
+			staffid : "991234"
+		}
+	});
+</script>
+<!-- /TinyMCE -->
+<script src="images/adm.js"></script>
+<script language="JavaScript"> 
+function printPage(row) 
+{ 	
+	window.reload();
+	{BILL_STATUS_ALERT}
+	alert(document.getElementById('NAMA').value);
+	document.getElementById('divButtons').style.visibility = 'hidden';
+	window.print(); 
+	window.location.replace('print_no_style.php?mod=laboratorium_list_order_search_detail&NAMA='+document.getElementById('NAMA').value+'&locid={LOCID}&{SID}');	
+	return false;
+}
+
+function new_print()
+{
+	document.getElementById('divButtons').style.visibility = 'hidden'; 
+	document.getElementById('dsetting').style.visibility = 'hidden';
+	window.print();
+	window.location.reload();
+	document.getElementById('divButtons').style.visibility = 'visible'; 
+	document.getElementById('dsetting').style.visibility = 'visible';
+	return false;
+}
+
+function printPageFirst()
+{ 	
+	{BILL_STATUS_ALERT}
+	document.getElementById('divButtons').style.visibility = 'hidden'; 
+	document.getElementById('dsetting').style.visibility = 'hidden'; 
+	//add by zuly untuk menginsert data print ke lab_print_history
+	NewWindow('?mod=print_lab_execute&locid={LOCID}&{SID}','print_lab_va',350,200,'yes');
+	window.print(); 
+	window.location.reload();
+	//window.location.replace('print_no_style.php?mod=laboratorium_list_order_search_detail&first=yes&locid={LOCID}&view={VIEW}&{SID}');	
+	document.getElementById('divButtons').style.visibility = 'visible'; 
+	document.getElementById('dsetting').style.visibility = 'visible';
+	return false;
+} 
+
+function konfirmasi() {
+	{BILL_STATUS_ALERT}
+	var s = '?mod=laboratorium_list_order_search_detail_print&locid={LOCID}&{SID}';
+	//var lieur = document.getElementById('lodid');		
+	NewWindow(s,'print_lab',400,300,'yes');
+	return false;
+}
+
+function show_setting() 
+{
+	if(document.getElementById('id_show').value == 'n')
+	{
+		document.getElementById('id_show').value = 'y';
+		document.getElementById('dsetting').style.display = '';
+	}
+	else
+	{
+		document.getElementById('id_show').value = 'n';
+		document.getElementById('dsetting').style.display = 'none';
+	}
+}
+
+</script> 
+
+<!-- B: Page Print -->
+<div class="print_function" id="divButtons" style="{VIEW_ONLY}">
+  <form method="post" action="?mod=laboratorium_list_order_search_detail&locid={LOCID}&{SID}"> 
+    {PRINTABLE}
+    <input type="button" value="Close" onClick="JavaScript:window.close();"><input name="id_show" id="id_show" type="hidden" value="n" />
+  <!--{VGROUP} -->
+    <input id="bsetting" name="bsetting" type="button" value = "Show/Hide Settings" onclick="show_setting();">
+  </form> 
+
+</div>
+ <div class="setfloat" id="dsetting" style="display: none;">
+		<form id="frm" name="frm" action="?mod=laboratory_list_order_search_detail&reload=1&locid={LOCID}&{SID}" method="post">
+      <div class="tableTitle frm">Print Settings</div>
+      <table width="100%">
+	  
+        <tbody>
+        <tr>
+          <td class="label" style="vertical-align: middle;" width="20%">Template</td>
+          <td> <select id="cmbtmp" name="cmbtmp" style="width: 100%">
+                    <option value="tmpnormal" {selecttmpnormal} >Template Normal</option>
+                    <option value="tmptext" {selecttmptext} >Template Text</option>
+                </select>
+          </td>
+        </tr>
+            <tr>
+                <td colspan="2">
+                  <div class="setscroll">
+                  <table width="100%">
+                  <tbody>
+                  <!-- BEGIN DYNAMIC BLOCK: row_setting --> 
+                  {GROUPSETTING}
+                  <tr>
+                    <td align="center" width="5%" style="vertical-align: middle"><input name="toprint[{LPID}]" id="toprint[{LPID}]" type="checkbox" value="t" {checked} /></td>
+                    <td style="vertical-align: middle">{VSETPEMERIKSAAN}</td>
+                  </tr>
+                  <!-- END DYNAMIC BLOCK: row_setting -->
+                  </tbody>
+                </table>
+                </div>
+              </td>
+              </tr>
+              </tbody>
+      </table>
+      <input name="submit" type="submit" value="{reload}" />
+   </form>
+</div>  
+   
+<div class="print">
+
+<h1>
+    <div>
+    	Medical Record Number
+    	<span>{VNO_PID}</span>    </div>
+	{HASIL_LABORATORIUM}
+    <span>{VTGL_NOW}, {VJAM_NOW}</span>
+    </h1>
+
+<table width="100%">
+	<tr>
+    	<td>
+        <!-- BEGIN DYNAMIC BLOCK: atas -->
+		<!-- This Content Supposed To Be Patient Info Table Below -->
+        <!-- END DYNAMIC BLOCK: atas -->
+        <table width="100%">
+                <tr>
+                    <td colspan="4" class="label">
+                        {Nama}			</td>
+                <tr>
+                </tr>
+                      <td colspan="4" class="name">
+                        {VNAMA}			({VSEX})</td>
+                </tr>
+                <tr>
+                    <td class="label" width="20%">
+                        {No.Order}			</td>
+                    <td width="30%">
+                        {VLOCID}			</td>
+                    <td class="label" width="20%">
+                        {Masuk}	-	{Keluar}</td>
+                    <td width="30%">
+                        {VTGL_IN} - {VTGL_OUT}			</td>
+                </tr>
+                <tr>
+                    <td class="label">
+                        {Usia}			</td>
+                    <td>
+                        {VUSIA}			</td>
+                    <td class="label">
+                        {Poly / Ward}			</td>
+                    <td>
+                        {VPOLY}, {VWARD}			</td>
+                <tr>
+                <tr>
+                    <td class="label">
+                        {Dokter_Perujuk}			</td>
+                    <td>
+                        {VDOKTER}			</td>
+                    <td class="label">
+                        {Penjamin}			</td>
+                    <td>
+                        {VPENJAMIN}			</td>
+                </tr>
+                <tr>
+                    <td class="label">
+                        {Alamat}			</td>
+                    <td colspan="3">
+                        {VALAMAT}			</td>
+                </tr>
+        </table>
+        </td>
+    </tr>
+    <tr>
+        <td style="display:none">
+			<table width="100%">
+    		<tr>
+      			<td colspan="8" class="label">Specimen type Number</td>
+    		</tr>
+    		<tr>
+      		<td width="10%" class="label">Blood</td><td width="15%">{VBLOODNO}</td>
+      		<td width="10%" class="label">Urine</td><td width="15%">{VURINENO}</td>
+      		<td width="10%" class="label">Stool</td><td width="15%">{VSTOOLNO}</td>
+      		<td width="12%" class="label">Body Fluid</td><td width="13%">{VBODYFLUIDNO}</td>
+    		</tr>
+    		
+  </table>
+        
+        </td>
+    </tr>
+    <tr>
+    	<td>
+
+		<table width="100%" class="bordered">
+			<thead>
+				  <tr align="center">
+						<th width="27%">{PEMERIKSAAN}</th>
+            <th width="9%" style="display:none">{FLAG}</th>
+            <th width="9%">{HASIL}</th>
+            <th width="15%">{SATUAN}</th>
+            <th width="23%">{NILAI_RUJUKAN}</th>
+            <th width="17%" style="display:none">{METODE_PEMERIKSAAN}</th>
+			  </tr>
+          </thead>
+                  <tbody>
+				  <!-- BEGIN DYNAMIC BLOCK: row_detail -->
+          {VGROUP}
+					<tr>
+						<td style="white-space: normal;">&nbsp;&nbsp;{VNAMA_PARAM}</td>
+						<td align="center" style="white-space: normal;display:none;">{VFLAG}</td>
+						<td>&nbsp;{VRESULT}</td>
+						<td align="center" style="white-space: normal;">&nbsp;{VSATUAN}&nbsp;</td>
+						<td style="white-space: normal;">&nbsp;{VNORMAL}&nbsp;</td>
+            <td style="white-space: normal;display:none;">{VMETODE_PEMERIKSAAN}</td>
+					</tr>
+					 {VSUB_PARAM}
+					<!-- END DYNAMIC BLOCK: row_detail -->
+          
+					<!-- BEGIN DYNAMIC BLOCK: bawah -->
+					<!-- On Old One This Supposed To Be A Row --->
+					<!-- END DYNAMIC BLOCK: bawah -->
+                   </tbody>
+          </table>
+      </td>
+    </tr>
+</table>
+                   <table width="100%" class="cleared">
+                   <tbody>
+					<tr>
+						<td width="70%" style="vertical-align: top;">
+                        <div class="pnote normal">
+                            <span><strong>{CATATAN} :</strong></span>
+                            <span>{VNOTE}<br><br></span>
+                            <span><strong>Verify, by :</strong> {VVERIFY}</span>
+                            <span><strong>Verify, at :</strong> {VVERIFYDATE}</span>
+                            <span><strong>{Printed} {by} :</strong> {VPRINTED}</span>
+                        </div>
+                        </td>
+						<td align="center">
+                        	<div style="height: 100px;">{SPESIALIS PATOLOGI KLINIK}</div>
+                            <strong><u>{VSPECIALIST}</u></strong>
+                        </td>
+					</tr>
+                  </tbody>
+			  </table>        
+</div>
+<!-- E: Page Print -->
+<!--
+<script language="javascript">
+{PRINT_2}
+</script>-->
+<!-- end print_laboratory.html-->

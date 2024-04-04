@@ -1,0 +1,106 @@
+<!-- START laporan_tagihan_pasien_dirawat_prn.html -->
+<style media="print">
+	#previews {
+		margin-top: 12px;
+	}
+</style>
+<style type="text/css">
+	.text-danger {
+		color: #D91A14;
+	}
+	.text-blue {
+		color: #0000B3;
+	}
+</style>
+
+<!-- BEGIN DYNAMIC BLOCK: XLSHIDE -->
+<div id="functions">
+    <ul>
+        <li><a href="#" onClick="window.print();">Cetak</a></li>
+        <li><a href="#" onClick="window.close();">Tutup</a></li>
+    </ul>
+</div>
+<!-- END DYNAMIC BLOCK: XLSHIDE -->
+
+<div id="previews">
+	<!-- BEGIN DYNAMIC BLOCK: XLSHIDE_2 -->
+	<table width="100%">
+		<thead>
+			<tr>
+				<td align="left">
+					<!-- <span style='float:left;'></span> -->
+					<div style="display: flex; justify-content: left; padding: 8px 0px;" id="lhd">
+						<img src="{RS_LOGO_PRINT_NOTXT}" style="height: 70px;" />
+						<span style="margin-left: 20px;">
+						<h3 style="margin: 0px;">{RS_NAME_LONG}</h3>
+							{RS ADDRESS} {RS CITY}<br>
+							Telp. {RS PHONE} Fax. {RS_FAX}<br>
+							NPWP: {RS_NPWP}<br>
+						</span>
+					</div>
+				</td>
+			</tr>
+		</thead>
+	</table>
+	<!-- END DYNAMIC BLOCK: XLSHIDE_2 -->
+
+	<h2 class="bdr">
+		{TITLE}
+		<br>
+		<span>Tanggal Registrasi {tgl1} s/d {tgl2}</span>
+	</h2>
+
+	<table width="100%" class="bdr1 pad">
+		<thead>
+			<tr align="center">
+				<th width="5px">No.</th>
+				<th width="50px">{{No. Registrasi}}</th> 
+				<th>{{No. RM}}</th>
+				<th>{{Nama Pasien}}</th>
+				<th>{{Dokter}}</th>
+				<th>{{No. Bed}}</th>
+				<th>{{Kelas Perawatan}}</th>
+				<th>{{Lama Rawat}} (hari)</th>
+				<th>{{Total Tagihan}}</th>
+				<th>{{Administrasi}}</th>
+				<th>{{Uang Ansuran}}</th>
+				<th>{{Diskon}}</th>
+				<th>{{Plafond}}</th>
+				<th>{{Sisa Tagihan}}</th>
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			{VTOTAL_ROOM}
+			{VTOTAL_FIRM}
+			{VFIRM}
+			{VROOM}
+			<tr>
+				<td align="center">{VNO}</td>
+				<td align="center">{VNOREG}</td> 
+				<td>{VMRN}</td>
+				<td>{VNAMA}</td>
+				<td>{VDOKTER}</td>
+				<td>{VNOBED}</td>
+				<td align="center">{VKELASRAWAT}</td>
+				<td align="center">{VLAMARAWAT}</td>
+				<td align="right">{VTOTAL_BILLING}</td>
+				<td align="right">{VADMIN}</td>
+				<td align="right">{VDP}</td>
+				<td align="right">{VDISKON}</td>
+				<td align="right">{VPLAFOND}</td>
+				<td align="right">{VSISA_TAGIHAN}</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+			{VLAST_TOTAL_ROOM}
+			{VLAST_TOTAL_FIRM}
+		</tbody>
+	</table>
+
+	<br>
+	<footer>
+		{timestamp} oleh {vuser}
+	</footer>
+
+</div>
+<!-- END laporan_tagihan_pasien_dirawat_prn.html -->

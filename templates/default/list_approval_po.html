@@ -1,0 +1,357 @@
+<!-- START: list_approval_po.html -->
+<script src="assets/jquery_select2/select2.full.min.js"></script>
+<script src="assets/jquery_select2/select2-dropdownPosition.js"></script>
+<link rel="stylesheet" href="assets/jquery_select2/select2.css">
+<style type="text/css">
+	.select2-container {
+		width: 100% !important;
+	}
+	form fieldset div span {
+		padding: 0px 0;
+		margin:0px 0;
+	}
+
+	.select2-results__option:not([id]) {
+		min-height: 12.8px;
+	}
+	.select2-container--default .select2-selection--single {
+		padding-left: 5px !important;
+	}
+	.select2-results {
+		font-size: 80%;
+	}
+</style>
+<script type="text/javascript">
+	$(document).ready(function () {
+		$('#appuser_ft').select2({
+			dropdownPosition: 'below',
+		});
+	});
+</script>
+
+<script type="text/javascript">
+	function printXLS (type) {
+		
+		$link = "print.php?mod=purchasing_det&cmd=list_approval_po";
+		$link += "&kbids="+document.getElementById('kbids').value;
+		$link += "&tgl1="+frm.tgl1.value;
+		$link += "&tgl2="+frm.tgl2.value;
+		$link += "&is_log="+frm.is_log.value;
+		$link += "&stat_id="+frm.stat_id.value;
+		$link += "&kode_po_ft="+frm.kode_po_ft.value;
+		$link += "&level="+frm.level.value;
+		$link += "&is_inpatient="+frm.is_inpatient.value;
+
+		if (type == 1) {
+			$link += "&is_excel=yes";
+			window.location.replace($link);
+		} else {
+			$link += "&is_print=yes";
+			popFullScreen($link);
+		};
+	}
+
+	function cek_all (o) {
+		if (o.checked) var new_cek = true;
+		else var new_cek = false;
+
+		for (i = 1; i <= '{JUM_POID}'; i++) {
+			obj = MWJ_findObj("poid[" + i + "]");
+			if (obj) obj.checked = new_cek;
+		}
+	}
+
+	function doApprove () {
+		poid = koma = '';
+		mulai = false;
+		kbids = MWJ_findObj("kbids").value;
+		stat_id = MWJ_findObj("stat_id").value;
+		level = MWJ_findObj("level").value;
+
+		for (i = 1; i <= '{JUM_POID}'; i++) {
+			obj = MWJ_findObj("poid[" + i + "]");
+
+			if (obj && obj.checked) {
+				if (mulai) koma = ',';
+
+				poid += koma + obj.value;
+				mulai = true;
+			}
+		}
+
+		if (poid == '') {
+			talert('Pilih PO Terlebih Dahulu');
+			return false;
+		}
+
+		id = poid + '_' + kbids + '_' + level + '_' + is_reject;
+		otorisasi(id);
+	}
+
+	function set_val (id) {
+		set_act(id);
+	}
+
+	function set_act (id) {
+		var datasplit	= id.split("_");
+		var po_id 		= datasplit[0];
+		//var kode_po = datasplit[1];
+		var kbid 		= datasplit[1];
+		var level 		= datasplit[2];
+		let is_log = $('#is_log').val();
+		let is_reject = $('#is_reject').val();
+
+		$.ajax({
+			url: '?mod=purchasing_det&cmd=approval_po_act',
+			data: { po_id, kbid, level, is_log, is_reject },
+			dataType: 'json',
+			header: { 'X-Requested-With': 'json' },
+			success: function (data) {
+				if (data[0].status == 'success') {
+					alert(data[0].result);
+					window.location.reload();
+				} else
+					alert(data[0].result);
+
+				return false;
+			},
+		});
+	}
+
+	async function otorisasi (id) {
+		let is_reject = $('#is_reject').val();
+		let msg = is_reject == 't' ? 'Reject PO ?' : 'Approve PO ?';
+		// if (window.confirm(msg)) {
+		if (await tconfirm(msg)) {
+			set_act(id);
+			// NewWindow("?mod=authentifikasi&mode=self&autgid=0&description=approve_po&id="+id+"&{SID}", "ganti_status", 900, 500, "yes");
+			// NewWindow("?mod=popup_confirm_auth_approval&description=approve_po&id="+id+"&{SID}", "ganti_status", 350, 250, "yes");
+		}
+
+		return false;
+	}
+
+	async function saveEditDesc(po_id, desc) {
+    $.confirm({
+			...confirmStyle,
+			title: '{{Harap Tunggu}}',
+			content: function(){
+				var self = this;
+				return $.ajax({
+					url: 'index.php?mod=purchasing_nh&cmd=update_keterangan',
+					data: { po_id, desc },
+					type: 'post',
+				}).done(function (res) {
+					console.log(res);
+					window.location.reload();
+				}).fail(function (res) {
+				});
+			},
+    });
+	}
+
+	async function editDescHandler() {
+		let po_id = $(this).data('id');
+		let desc = $(this).data('desc');
+		let content = $('<textarea>', {
+			class: 'textarea-full',
+			html: desc,
+			id: 'modal-textarea',
+		});
+		$.confirm({
+			...confirmStyle,
+			title: 'Edit Keterangan PO',
+			content: content,
+			buttons: {
+				confirm: {
+					text: 'Simpan',
+					btnClass: 'btn-blue',
+					action: function () {
+						let desc = this.$content.find('#modal-textarea').val();
+						console.log({ po_id, desc });
+						saveEditDesc(po_id, desc);
+						return true;
+					},
+				},
+				close: {
+					text: 'Batal',
+					btnClass: 'btn-red',
+					action: function () {
+						return true;
+					},
+				},
+			},
+		});
+	}
+
+	$(document).ready(function () {
+		$('.btn-edit-desc').off('click').on('click', editDescHandler);
+	});
+</script>
+
+<style type="text/css">
+	[hidden] {
+		display: none;
+	}
+	.approved {
+		background-color: #dcf4e7 !important;
+	}
+	.approved:nth-child(2n) {
+		background-color: #b4e8cf !important;
+	}
+	.approved:hover {
+		background-color: #8ddcb6 !important;
+	}
+	.rejected {
+		background-color: #ffd5d3 !important;
+	}
+	.rejected:nth-child(2n) {
+		background-color: #ffbdb9 !important;
+	}
+	.rejected:hover {
+		background-color: #ff8d86 !important;
+	}
+
+	.textarea-full {
+		width: 100%;
+		min-height: 40vh;
+		max-height: 80vh;
+	}
+	.btn-xs {
+		margin-top: 6px;
+		min-width: 0px;
+		padding: 5px;
+		font-size: 12px;
+		line-height: 1.5;
+		border-radius: 2px
+	}
+</style>
+
+<div class="general-container">
+<form name="frm" id="frm" method="GET" class="forms" >
+	<input type="hidden" name="mod" value="purchasing">
+	<input type="hidden" name="cmd" value="list_approval_po">
+	<input type="hidden" name="level" id="level" value="{VLEVEL}" />
+	<input type="hidden" name="is_log" id="is_log" value="{VIS_LOG}" />
+<header>{TITLE}</header>
+
+	<div class="padding-10 form-bg">
+
+    <fieldset class="fth">
+      <div>
+        <label class="float-fix">{TGL}</label>
+
+        <input class="float" style="width: 32%; text-align: center;" type="text" name="tgl1" id="tgl1" value="{VTGL1}" readonly="" />
+        <span class="float append fas fa-calendar-alt" onclick="return showCalendar('tgl1', 'dd-mm-y');"></span>
+        <span class="float" style="margin: 0 5px;">S/D</span>
+        <input class="float" style="width: 32%; text-align: center;" type="text" name="tgl2" id="tgl2" value="{VTGL2}" readonly="" />
+        <span class="float append fas fa-calendar-alt" onclick="return showCalendar('tgl2', 'dd-mm-y');"></span>
+      </div>
+    </fieldset>
+
+		<fieldset class="fot">
+		  <div> 
+		  		<label>{STATUS}</label>
+		  		{CBSTATUS}
+		  </div>
+		</fieldset>
+
+		<fieldset class="fot">
+		  <div> 
+		  		<label>{{Nomor PO}}</label>
+		  		<input type="text" name="kode_po_ft" id="kode_po_ft" value="{vkode_po_ft}" />
+		  </div>
+		</fieldset>
+
+		<fieldset class="fot">
+		  <div> 
+		  		<label>{{User Approve}}</label>
+		  		{CBAPPUSER}
+		  </div>
+		</fieldset>
+
+		<fieldset class="nin" {HIDE_LOG}>
+		  <div> 
+		  		<label>{{Tipe Permintaan}}</label>
+		  		{CB_INP}
+		  </div>
+		</fieldset>
+	</div>
+
+	<footer>
+	<input type="submit" class="btn btn-primary" name="lihat" id="lihat" value="{LIHAT}" /> &nbsp;
+  	<input type="button" class="btn btn-primary" name="print" id="print" value="Print" onclick="printXLS()" /> &nbsp;
+  	<input type="button" class="btn btn-primary" name="xls" id="xls" value="XLS" onclick="printXLS(1)" />
+  	</footer>
+</form>
+</div>
+
+
+<div class="general-container">
+<form name="myform" id="myform" method="POST" action="?mod=purchasing_det&cmd=approval_po_act&{SID}">
+		<input type="hidden" name="is_reject" id="is_reject" value="f">
+		<table width="100%" class="typ1 strp">
+			<thead>
+				<tr>
+					<th>
+						<input type="checkbox" name="cekall" id="cekall" onclick="cek_all(this);" {VDISP} />
+						<input type="hidden" name="kbids" id="kbids" value="{VKBID}" />
+					</th>
+					<th>No</th>
+					<th>{KODEPO}</th>
+					<th>{TGLPO}</th>
+					<th>{DELIVPO}</th>
+					<th>{ROOM}</th>
+					<th>{ITEM}</th>
+					<th>{{Harga Satuan}}</th>
+					<th>{QTY}</th>
+					<th>{{Diskon %}}</th>
+					<th>{{PPN}}</th>
+					<th>{TOTAL}</th>
+					<th>{PBF}</th>
+					<th>{DESC}</th>
+					<th>{{Alasan Pembelian PR}}</th>
+					<th>{PAY_TYPE}</th>
+					<th>{USER}</th>
+					<th>{{APPROVAL}}</th>
+					<th>{{REJECT}}</th>
+				</tr>
+			</thead>
+			<tbody>
+				<!-- BEGIN DYNAMIC BLOCK: row -->
+				<tr class="{VCLASS}">
+					<td align="center">
+						{VBTNAPP}
+						{VEDIT_DESC}
+					</td>
+					<td align="center">{VNO}</td>
+					<td align="center">{VKODEPO}</td>
+					<td align="center">{VTGLPO}</td>
+					<td align="center">{VDELIVPO}</td>
+					<td align="center">{VROOM}</td>
+					<td>{VITEM}</td>
+					<td align="center">{VSATUAN}</td>
+					<td align="center">{VQTY}</td>
+					<td align="center">{VDISKON}</td>
+					<td align="center">{VPPN}</td>
+					<td align="right">{VTOTAL}</td>
+					<td>{VPBF}</td>
+					<td align="left">{VDESC}</td>
+					<td align="center">{VALASAN_PR}</td>
+					<td align="center">{VPAY_TYPE}</td>
+					<td>{VUSER}</td>
+					<td>{VAPPROVAL}</td>
+					<td>{VREJECTED}</td>
+				</tr>
+				<!-- END DYNAMIC BLOCK: row -->
+			</tbody>
+		</table>
+
+		<footer>
+		<input type="button" class="btn btn-danger" name="reject" id="reject" value="{{Reject}}" onclick="$('#is_reject').val('t');doApprove();" />
+		<input type="button" class="btn btn-primary" name="approve" id="approve" value="{APP}" onclick="$('#is_reject').val('f');doApprove();" {VDISP} />
+		</footer>
+</form>
+</div>
+
+<!-- END: list_approval_po.html -->

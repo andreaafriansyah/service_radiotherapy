@@ -1,0 +1,20 @@
+<?xml version="1.0"?>
+<layout>
+<top>
+  <part type="graphical" name="user" sub="auth" />
+  <part type="graphical" name="sitelogo" sub="topmenu" />
+</top>
+<mid>
+  <part type="graphical" name="sitelogo" sub="topmid" />
+  
+  <part type="graphical" name="accounting_summary" sub="view_module_name" />
+  <part type="graphical" name="accounting_summary" sub="accounting_summary_menu" />
+  <part type="graphical" name="accounting_summary" sub="controller" />
+  <part type="graphical" name="sitelogo" sub="lowmid" />
+
+</mid>
+<low>
+  <part type="graphical" name="sitelogo" sub="footer" />
+  <part type="graphical" name="mainmenu" sub="view_menu" />    
+</low>
+</layout>

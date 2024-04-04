@@ -1,0 +1,82 @@
+<!-- start billing.html -->
+<script type="text/javascript">
+    $(document).ready(function(){
+        $(".legend-toggle a").click(function(){
+            $("#legend").slideToggle();
+        });
+    });
+</script>
+<div class="general-container">
+
+<div id="legend">
+    <div class="legend-container">
+        <table class="typ2" width="100%;">
+            <thead>
+                <tr>
+                    <th colspan="5">LEGENDA</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td width="20%"><img src="images/warn.gif" > Belum diantar</td>
+                    <td width="20%"><img src="images/icon/approved.gif" > Sudah diantar</td>
+                    <td width="20%"><img src="images/icon/warn2.gif" > Masih ada Tunggakan</td>
+                    <td width="20%"><img src="images/icon/rp.gif" > Belum dibayar</td>
+                    <td width="20%"><img src="images/icon/ceklist.gif" > Sudah dibayar</td>
+                </tr>
+            </tbody>    
+        </table>
+    </div>
+</div>
+
+<table width="100%" class="typ1 strp">
+    <div class="header">
+        <div style="float: right;" class="legend-toggle">
+            <a href="#" class="fas fa-question-circle"></a>
+        </div>
+        {Daftar Pesan Makanan Dokter / Perawat}
+    </div>
+
+  <thead>
+  <tr>
+    <th colspan="6" align="center">{Pilih_tanggal}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{VTGLREG}&nbsp;
+      <input class="btn btn-default btn-small" type="submit" name="pilih" value="{Pilih}"  onClick="window.location.replace('?mod=konsul_gizi_menu2&cmd=billing&d='+document.all('d').value+'&m='+document.all('m').value+'&y='+document.all('y').value+'&{SID}');" /></th>
+  </tr>
+    <tr>
+    <th width="5%">{NO}</th>
+    <th width="10%">{Tanggal}</th>
+    <th width="25%">{Dokter}</th>
+    <th width="10%">{Total Ammount}</th>
+    <th width="10%">{Sisa Bayar}</th>
+    <th width="10%">{Fungsi}</th>
+    </tr>
+  </thead>
+  <tbody>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+    <td align="center">{VNO}</td>
+    <td align="center">{VTANGGAL}</td>
+    <td>{VDOK}</td>
+    <td align="center">{VTOTAL}</td>    
+    <td align="center">{VSISA}</td>    
+    <td align="center">
+    	<!-- img src="images/data_medis.gif" alt="{Edit Pesan Makanan}" onClick="NewWindow('?mod=konsul_gizi&cmd=daftar_makan_dokper_edit&idmak={IDMAK}&{SID}','edit_pesan',800,600,'yes');return false;" / -->&nbsp;
+    	{SERVED}
+    	{BILLING}
+    	<!-- img src="images/cancel_admission.gif" alt="{Delete_Pesan_Makanan}" onClick="if(confirm('{Hapus_data_ini} ?')) { window.location.replace('?mod=konsul_gizi&cmd=daftar_makan_dokper_delete&idmak={IDMAK}&{SID}');} else { return false;}" / !-->    	    	
+    	</td>
+    	
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  <tr><td colspan="6">&nbsp;</td></tr>
+  </tbody>
+  <tfoot>
+  <tr>
+  	<td colspan="5" class="paging">{PREVNEXT}</td>
+    <td align="center" valign="middle"><input class="btn btn-default btn-small" type="button" name="Button"  value=" {KEMBALI} " onClick="window.history.go(-1);" /></td>
+    </tr>
+    </tfoot>
+</table>
+
+</div>
+<!-- end billing.html -->

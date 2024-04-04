@@ -1,0 +1,225 @@
+<!--start upload_file.html -->
+<script type="text/javascript">
+
+	function sleep(milliseconds) {
+				const date = Date.now();
+				let currentDate = null;
+				do {
+					currentDate = Date.now();
+				} while (currentDate - date < milliseconds);
+    }
+	
+	function upload_all(obj){
+
+		obj.value = 'Please Wait';
+		obj.disabled = true;
+		var dataArr = {};
+		var numData = 0;
+		var link = "";
+		var showRajal = '{VSHOW_RAJAL}';
+		var showRanap = '{VSHOW_RANAP}';
+		var tbl_text = 'tbl-rajal';
+		if (showRanap == ''){
+		    tbl_text = 'tbl-ranap';
+		}
+			
+		var dataObj = $("table[id='"+tbl_text+"']").find("a[data-type]");
+		$.each(dataObj,function(k,v){
+
+			if (link != v ) {
+				dataArr[v] = $(v).attr('data-type')+"-"+ $(v).attr('data-order');
+				numData++;
+			}
+		    link = v;
+		});
+		
+		var numData_ = numData;
+		$("input[id='jml_upload']").val(numData_);
+		document.getElementsByClassName('luar')[0].style.display = '';
+		var urutan = 1;
+		$.each(dataArr,function(kk,vv){
+			var splitD = vv.split('-');
+			var type = splitD[0];
+			var idOrder = (splitD[1] == 'undefined') ? null : splitD[1];
+			uploadServerAll(kk,type,idOrder,urutan);
+			urutan++;
+		});
+		/*sleep(5000)
+		
+		window.location.reload();*/
+	}
+
+	function uploadServerAll(href,type,id_order=null,urutan){
+
+		var link = href;
+
+		if ( type == 2 ) {
+			var tgl_print = $("input[name='mydate']").val();
+			link += "&tgl_print_doc="+tgl_print;
+		}
+
+		link = link.replace(/&amp;|&/g,'*');
+
+		$.post('?mod=verifikasi_bpjs_noauth&cmd=upload_file_act&',{url:link,regpid:{VREGPID},type:type,orderan:id_order},function(data){
+			var jmlUpload = $("input[id='jml_upload']").val();
+			if ( jmlUpload == urutan ) {
+				document.getElementsByClassName('luar')[0].style.display = 'none';
+				window.location.reload();		
+			}
+		});
+		
+	}
+
+	function UploadServer(id,type,id_order=null){
+
+
+		var link = id.href;
+
+		if ( type == 2 ) {
+			var tgl_print = $("input[name='mydate']").val();
+			link += "&tgl_print_doc="+tgl_print;
+		}
+
+		//link = link.replace('192.168.0.13:5600/brawijaya_permataibu','rspiv5.terakorp.com:8932');
+		//link = link.replace('{HTTP_HOST}','103.164.190.211');
+		link = link.replace(/&amp;|&/g,'*');
+//		link = link.replace('http','https');
+//			alert(link);
+		
+		document.getElementsByClassName('luar')[0].style.display = '';
+
+		
+		$.post('?mod=verifikasi_bpjs_noauth&cmd=upload_file_act&',{url:link,regpid:{VREGPID},type:type,orderan:id_order},function(data){
+		document.getElementsByClassName('luar')[0].style.display = 'none';
+//		alert('Upload Berhasil');
+		var user = '{USER_ID}';
+		//		if ( user != '1') {
+					window.location.reload();
+		//		}
+		});
+	}
+
+	function merge_file(){
+
+		document.getElementsByClassName('luar')[0].style.display = '';
+
+		$.post('?mod=verifikasi_bpjs_noauth&cmd=merge_pdf_act',{regpid:{VREGPID}},function(data){
+				document.getElementsByClassName('luar')[0].style.display = 'none';
+//				alert('Merge Berhasil');
+				/*window.opener.document.getElementById('btn_submit').click();*/
+
+				var user = '{USER_ID}';
+				if (user == '1') {
+
+				}else{
+					
+					window.location.reload();
+				}
+				//if ( user != '1') {
+				//}
+		});
+	}
+
+	$(document).ready(function(){
+		document.getElementsByClassName('luar')[0].style.display = 'none';
+
+	});
+
+
+	function hapus_file(dir,regpid){
+		if(confirm('Apakah Anda Yakin Akan Menghapus File Ini ?')){
+			$.post('?mod=verifikasi_bpjs_noauth&cmd=hapus_file',{folder:dir,regpid:regpid},function(data){
+					if(data==1){
+						//alert('Berhasil Dihapus');
+						window.location.reload();
+					}else{
+						//alert('Gagal Dihapus');
+						window.location.reload();
+					}
+			});
+		}
+	}
+
+	function copy_file(dir,regpid,dir_file){	
+	     if(confirm('Apakan anda yakin akan meng-copy file merge pdf ini ke folder baru?')){
+			 $.post('?mod=verifikasi_bpjs_noauth&cmd=copy_file',{folder:dir,regpid:regpid,dir_file:dir_file},function(data){
+                                        if(data==1){
+                          //                      alert('Berhasil DiCopy');
+                                                window.location.replace('?mod=verifikasi_bpjs_noauth&cmd=upload_file&jml_file_sebelumnya=0&jml_file_seharusnya=1&regpid='+regpid);
+                                        }else{
+                            //                    alert('Gagal DiCopy');
+                                                window.location.reload();
+                                        }
+                        });
+		}
+	}
+</script>
+<style type="text/css">
+	.loader {
+	  border: 16px solid #F8F2F8; /* Light grey */
+	  border-top: 16px solid #A063A2; /* Blue */
+	  border-radius: 50%;
+	  width: 120px;
+	  height: 120px;
+	  animation: spin 2s linear infinite;
+	  display: ;
+	  position: absolute;
+	  margin-left:660px;
+	  margin-top:270px;
+
+	}
+
+	@keyframes spin {
+	  0% { transform: rotate(0deg); }
+	  100% { transform: rotate(360deg); }
+	}
+
+	.luar{
+		width: 100%;
+		height: 100%;
+		top : 0;
+		bottom: 0;
+		
+		background: rgba(255, 255, 255, 0.8);
+		position: fixed;
+
+		
+	}
+</style>
+<div class='luar'>
+	<div class="loader"></div> 
+</div>
+<input type='hidden' id="jml_upload" value="0">
+
+
+<!--<div style='display:{DISPCUSTOM}'> Custom Dokumen BPJS, hanya terlihat oleh admin </div>-->
+
+<div  class='general-container'  style='display:;'>
+
+	<form name='frm' id='frm' action='?mod=upload_file_lab&cmd=act_upload_manual' method="post" enctype="multipart/form-data" class='forms'>
+		<input type='hidden' name='regpid' id='regpid' value='{VREGPID}'/>
+		<input type='hidden' name='from' id='from' value='{VFROM}'/>
+		<table width="100%" class='str typ1'>
+			<thead>
+			<tr>
+				<Th colspan='3' align='left'>Upload Dokumen (.PDF)</Th>
+			</tr>
+			 </thead>
+			 <tbody>	
+			<tr>
+				<td width="50%">Source File (.PDF)</td>
+				<td><input type='file' name='userfile' id='userfile'/></td>
+				<td><input type='submit' name='btn-upload' id='btn-upload' value='Upload' class='btn btn-primary btn-xs'/></td>
+
+			</tr>
+			</tbody>
+		</table>
+		
+	</form>
+
+</div>
+
+
+
+
+<!-- end upload_file.html

@@ -1,0 +1,129 @@
+<!-- start migrasi_dept_edit.html --> 
+<style type="text/css">
+<!--
+.box {
+	height: 17px;
+	width: auto;
+	border: 1px inset #666666;
+}
+-->
+</style>
+<script lang="javascript">
+function checkInput(obj){
+    var pola = "^[0-9]+$";
+    rx = new RegExp(pola);
+    if (!obj.value.match(rx))
+	    {
+	        if (obj.lastMatched)
+	        {
+	            //obj.value = obj.lastMatched;
+                obj.value = "";
+	        }
+	        else
+	        {
+	            obj.value = "";
+	        }
+	    }
+	    else
+	    {
+	        obj.lastMatched = obj.value;
+	    }
+}
+function chkform_addform(frm)
+{
+	if ((!checkBlank(frm.dept_code))||(!checkBlank(frm.deptname))||(!checkBlank(frm.deptname_long))||(!checkBlank(frm.iphone))||(!checkBlank(frm.description))||(!checkBlank(frm.work_hours))||(!checkBlank(frm.consult_hours))||(!checkBlank(frm.dept_location))||(!checkBlank(frm.sig_line))||(!checkBlank(frm.sig_stamp))) return false;
+	return true;
+}
+</script>
+<h1>{TITLE} </h1>
+
+<form method="post" action="?mod=migrasi_panel&cmd=act_add_department&did={DID}" onSubmit="return chkform_addform(this)">
+  <input type="hidden" name="edit" id="edit" value="{VEDIT}" />
+  <table width="100%"    >
+    <tr> 
+      <td width="28%" class="label">{KODE}</td>
+      <td width="72%" colspan="2"><input name="dept_code" type="text"  value="{DEPT_CODE}" size="40"/></td>
+    </tr>
+    <tr> 
+      <td class="label">{NAMA}</td>
+      <td colspan="2"><input name="deptname" type="text"  value="{DEPTNAME}" size="40"/></td>
+    </tr>
+    <tr> 
+      <td class="label">{NAMA_LONG}</td>
+      <td colspan="2"><input name="deptname_long" type="text" value="{DEPTNAME_LONG}" size="40"/></td>
+    </tr>
+    <tr> 
+      <td class="label">{TELEPON}</td>
+      <td colspan="2"><input name="iphone" type="text"  value="{IPHONE}" size="40"/></td>
+    </tr>
+    <tr> 
+      <td class="label">{DESKRIPSI}</td>
+      <td colspan="2"><input name="description" type="text"  value="{DESCRIPTION}" size="40"/></td>
+    </tr>
+    <tr> 
+      <td class="label">{JAM_KERJA}</td>
+      <td colspan="2"><input name="start_hour" type="text"  size="8" maxlength="8" value="{START}"/>
+        - 
+        <input name="end_hour" type="text"  size="8" maxlength="8" value="{END}"/> &nbsp;&nbsp;<font size="1">{SAMPLE} </font></td>
+    </tr>
+    <tr colspan="2"> 
+      <td class="label">{LOKASI}</td>
+      <td ><input name="dept_location" type="text"  value="{DEPT_LOCATION}" size="40"/></td>
+	</tr>
+	<tr colspan="2"> 
+      <td class="label">{LOKASI PLASMA}</td>
+      <td >{cbPlasma}</td>
+	</tr>
+    <tr colspan="2">
+        <td class="label">{MENU_LIST_D}</td>
+        <td>{CB_MENU_LIST_D}</td>
+    </tr>
+    <tr colspan="2">
+        <td class="label">{INACTIVE}</td>
+        <td>{CBINACTIVE}</td>
+    </tr>
+    <tr colspan="2">
+        <td class="label">{ISDEL}</td>
+        <td>{CBISDEL}</td>
+    </tr>
+    <tr colspan="2">
+        <td class="label">{DEPT_TYPE}</td>
+        <td><input type="text" name="dept_type" id="dept_type" size="2" value="{VDEPT_TYPE}" onKeyUp="return checkInput(this);" />&nbsp;&nbsp;<font size="1">0 = departemen poly & IGD </font></td>
+    </tr>
+    <tr>
+    	<td class="label">Polyklinik</td>
+        <td>
+        	<select name="is_sub_dept" id="is_sub_dept">
+            	<option value="t" {select1}>Iya</option>
+                <option value="f" {select2}>Tidak</option>
+            </select>
+        </td>
+    </tr>
+  <tr> 
+    <th>{COA}</th>
+    <th>SALES</th>
+    <th>COST OF SALES</th>
+  </tr>
+	<!-- BEGIN DYNAMIC BLOCK: row -->
+	<tr> 
+      <td class="label">{TCOA}</td>
+      <td >{VCOA}</td>
+      <td >{VCOACOGS}</td>
+	</tr>
+	<!-- END DYNAMIC BLOCK: row -->
+     <tr> 
+      <td class="label">{COSTC}</td>
+      <td colspan="2" >{VCOSTC}</td>
+    </tr>
+    <tr> 
+      <td class="label">{JDOC}</td>
+      <td colspan="2" >{VJDOC}</td>
+    </tr>
+  </table>  
+  <br>
+  <input type="submit" name="submitBtn"  value=" OK " /> &nbsp; 
+  <input type="button" name="Button"  value="{DOBACK}" onClick="window.location.replace('?mod=migrasi_panel&cmd=view_department&did={DID}&{SID}')" style="display:{DISP1};" />&nbsp;
+  <input type="button" name="Button"   value="{DOBACK}" onClick="window.location.replace('?mod=migrasi_panel&cmd=list_department&{SID}')" style="display:{DISP2};" /> &nbsp;  
+</form>
+
+<!-- end migrasi_dept_edit.html -->

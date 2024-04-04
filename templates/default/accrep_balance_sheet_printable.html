@@ -1,0 +1,65 @@
+<!-- start accrep_balance_sheet_printable -->
+<div class="print_function">
+    <input type="button" value="Print" onclick="window.print('')" />
+    <input type="button" value="Export XLS" onclick="window.location.replace(window.location+'&is_excel=1')" />
+    <input type="button" value="Close Window" onclick="window.close()" />
+</div>
+
+<div class="print">
+<h1>
+	Laporan Neraca - {BSTYPE}
+	<span>{APERIODE} {VPERIOD}</span>
+</h1>
+
+<table width="100%">
+	<tr>
+    <td>
+    
+    <table width="100%">
+    <tr> 
+        <th width="5%">No.</th>
+        <th width="10%">COA Code</th>
+        <th>COA Name</th>
+        <th width="20%">Openning Balance</th>
+        <th width="20%">Closing Balance</th>
+    </tr>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr> 
+        <td align="center" NOWRAP>{VNO}</td>
+        <td NOWRAP>{VCOA}</td>
+        <td NOWRAP>{VCOA_NAME}</td>
+        <td align="right" NOWRAP>{SBLN}</td>
+        <td align="right" NOWRAP>{STHN}</td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+    </table>
+
+	</td>
+    
+    <td>
+
+    <table width="100%">
+    <tr align="center"> 
+        <th width="5%">No.</th>
+      <th width="10%">COA Code</th>
+        <th >COA Name</th>
+        <th width="20%" >Openning Balance</th>
+      <th width="20%" >Closing Balance</th>
+    </tr>
+    <!-- BEGIN DYNAMIC BLOCK: row2 -->
+    <tr> 
+        <td align="center" NOWRAP>{VNO}</td>
+        <td NOWRAP>{VCOA}</td>
+        <td NOWRAP>{VCOA_NAME}</td>
+        <td align="right" NOWRAP>{SBLN}</td>
+        <td align="right" NOWRAP>{STHN}</td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: row2 -->
+    </table>
+    
+    </td>
+    
+    </table>
+<span class="generated">{GENERAETED_DATE}</span>
+</div>
+<!-- end accrep_balance_sheet_printable -->

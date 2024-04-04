@@ -1,0 +1,67 @@
+body {background:#DEE8D6 url(../../images/interface/body.png);}
+#login { 	
+  color: #333;
+  position:absolute;
+  height: 369px;
+  width:300px;
+  margin:-140px 0px 0px -160px;
+  top: 40%; 
+  left: 50%;
+  font-family: Arial, Helvetica, sans-serif;
+  border: 3px double #9FB06A; 
+  -moz-box-shadow: 0 0 5px #999; 
+  -moz-border-radius: 5px;
+}
+#ltop {
+	background: #fff url(../../images/interface/login.jpg) top center no-repeat;
+	padding-bottom: 20px;
+	-moz-border-radius-topleft: 5px;
+	-moz-border-radius-topright: 5px;
+}
+#ltop .fwrap {
+	padding: 0 20px;
+	padding-top: 80px;
+}
+#ltop .fwrap span {
+	display: block;
+	padding: 12px 0;
+	font-size: 1em;
+}
+#ltop input[type=text], #ltop input[type=password] {
+	padding: 5px;
+	font-size: .9em;
+	border: 1px solid #9FB06A; 
+	width: 260px;
+	-moz-box-shadow: 0 1px 1px #ccc; 
+}
+#ltop select {
+	padding: 5px;
+	font-size: .9em;
+	border: 1px solid #9FB06A; 
+	width: 260px;
+	-moz-box-shadow: 0 1px 1px #ccc; 
+}
+#lbot {
+	background: #DEE8D6 url(../../images/interface/bar.png) top center repeat-x; border-top: 1px solid #9FB06A;
+	height: 49px;
+	-moz-border-radius-bottomleft: 5px;
+	-moz-border-radius-bottomright: 5px;
+}
+#lbot .fbtn {
+	float: right;
+	padding: 12px 23px;
+}
+#lbot .fbtn input[type=submit] {
+	border: 1px solid rgb(26, 53, 110); 
+	-moz-box-shadow: 0 1px 1px rgb(217, 217, 217); 
+	background:rgb(40, 67, 10) url(../../images/interface/bar.png) top center repeat-x; 
+	color:#fff;
+	font-size:.75em;
+	padding:4px 6px;
+}
+#message {
+	text-align: center;
+	font-size: .7em;
+	padding: 8px; margin: 10px;
+}
+

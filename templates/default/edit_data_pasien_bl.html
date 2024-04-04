@@ -1,0 +1,33 @@
+<div class='general-container'>
+    <form class='forms' name='frm' id='frm' method='post' action='?mod=patient_noheader&cmd=act_edit_bl_only' onsubmit="return chk_form()">
+            <input type='hidden' name='pid' id='pid' value='{vpid}'/>
+            <input type='hidden' name='peid' id='peid' value='{vpeid}'/>
+        <header>Edit Data
+          <span style='float:right'>
+                {VRM}
+          </span>
+        </header>
+        <div class='padding-10 form-bg'>
+            <fieldset>
+                <div>
+                    <label>Apakah Pasien Blacklist</label>
+                    <input type='radio' value='t' name='is_blacklist' id='bl_ya' {vchkya}/> Ya &nbsp;
+                    <input type='radio' value='f' name='is_blacklist' id='bl_tidak' {vchktidak}/> Tidak &nbsp;
+                </div>
+             </fieldset>
+             <fieldset>
+                <div>
+                    <label>Keterangan</label>
+                    <input type='text' name='ket_blacklist' id='ket_blacklist' value='{VKET_BLACKLIST}' />
+                </div>
+             </fieldset>
+              </div>
+                <footer>
+			<span style='float:left;'>
+				<input type="submit" name="simpan" value="{{Simpan}}" class="btn btn-primary" id="kirim">
+                             <input type='button' value='Tutup' id='btn_tutup' name='btn_tutup' onclick='window.close();' class='btn btn-default'/>
+                        </span>
+                </footer>
+             </form>
+</div>
+

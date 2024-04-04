@@ -1,0 +1,120 @@
+<!-- popup_piutang_dokter.html -->
+<script type="text/javascript" src="assets/base/scripts/system/jquery.layout.min.js"></script>
+<script type="text/javascript">
+    var barLayout; 
+    $(document).ready(function () {
+
+        $('body').layout({ 
+            
+                applyDefaultStyles:     false
+            ,   center__paneSelector:   ".popwrap" 
+            ,   center__onresize:       "middleLayout.resizeAll" 
+
+        });
+
+        $('.popwrap').layout({ 
+            
+                applyDefaultStyles:     false
+            ,   center__paneSelector:   ".popcontent" 
+            ,   center__onresize:       "middleLayout.resizeAll" 
+            ,   south__paneSelector:    ".popfooter" 
+            ,   south__size:            45
+            ,   south__resizable:       false
+            ,   south__closable:        false
+            ,   south__spacing_open:    0
+        });
+
+        $('.popcontent').perfectScrollbar();
+
+    });
+</script>
+<div class="popwrap">
+    <div class="popcontent">
+        <table width="100%" class="typ1 strp">
+            <div class="header">{vnama_dokter}</div>
+            <thead>
+                <tr>
+                    <th>Tanggal</th><th>Keterangan</th><th>Nominal Piutang</th><th>Nominal Sisa</th><th style="width: 1%;"><input type="checkbox" id="pilih_all" onclick="checkAll();" /></th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- BEGIN DYNAMIC BLOCK: row -->
+                <tr>
+                    <td>{vtanggal}</td><td>{vketerangan}</td><td style="text-align: right">{vnominal}</td><td style="text-align: right"><input type="text" name="nominal[]" id="nominal{vpdid}" value="{vnominal_sisa}" class="numeric" readonly="readonly"></td>
+                    <td>
+                        <input type="checkbox" name="pdid[]" id="{vpdid}" value="{vpdid}" />
+                        <input type="hidden"  name="nominal_ori[]" id="nominal_ori{vpdid}" value="{nominal_sisa}" />
+                    </td>
+                </tr>
+                <!-- END DYNAMIC BLOCK: row -->
+            </tbody>
+        </table>
+    </div>
+    <div class="popfooter">
+        <input class="btn btn-default" type="button" value="Pilih" onclick="pilih_piutang();" />
+        <input class="btn btn-default" type="button" value="Tutup" onclick="window.close();" />
+    </div>
+</div>
+<script type="text/javascript">
+
+function checkAll() {
+    var pdid  = document.getElementsByName('pdid[]');
+    var nominal = document.getElementsByName('nominal[]');
+    var all      = document.getElementById('pilih_all').checked;
+    var total = 0;
+        
+    for(var i=0;i<pdid.length;i++) {
+        if(all) {
+            pdid[i].checked = true;
+            total = total + parseFloat(nominal[i].value ? nominal[i].value : 0);
+        }
+        else {
+            pdid[i].checked = false;
+        }
+            
+    }
+}
+
+function pilih_piutang(){
+    
+    var pdid  = document.getElementsByName('pdid[]');
+    var nominal = document.getElementsByName('nominal[]');
+    var nominal_ori = document.getElementsByName('nominal_ori[]');
+    var all      = document.getElementById('pilih_all').checked;
+    var total_pilih = document.getElementById('total_pilih'); 
+    var total = 0;
+    var list_pdid = '';
+    var list_settle = new Array();
+        
+    for(var i=0;i<pdid.length;i++) {
+        if(pdid[i].checked) {
+            nominal[i].value =  nominal[i].value.replace(/\./g,'');
+
+            if(parseFloat(nominal[i].value) > parseFloat(nominal_ori[i].value)){
+                alert('Nominal tidak boleh melebihi nominal yang telah disettle !');
+                return false;
+            }
+
+            list_settle[i] ={pdid:pdid[i].value,nominal:parseFloat(nominal[i].value ? nominal[i].value : 0)};
+            total = total + parseFloat(nominal[i].value ? nominal[i].value : 0);
+            list_pdid += pdid[i].value+',';
+        }   
+    }
+    
+    window.opener.document.getElementById('settle_ambil_cash').value = total;
+    entryFormatMoneyFloat(window.opener.document.getElementById('settle_ambil_cash'));
+    window.opener.document.getElementById('list_pdid').value = list_pdid;
+    window.opener.document.getElementById('list_settle').value =JSON.stringify(list_settle);
+    window.opener.calculate_total_all();
+    window.close();
+}
+
+(function(){
+    
+    $('.numeric').keyup(function(){
+        this.value = this.value.replace(/\./g,'');
+        this.value = float2FormatMoney(this.value);    
+    });
+    
+})();
+</script>

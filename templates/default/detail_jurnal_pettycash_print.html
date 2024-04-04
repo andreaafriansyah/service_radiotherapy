@@ -1,0 +1,156 @@
+<!-- start detail_jurnal_print --> 
+<!-- BEGIN DYNAMIC BLOCK: printlink -->
+<div class="print_function">
+	<input type="button" value="Print This Page" onclick="window.print();" />
+</div>
+<!-- END DYNAMIC BLOCK: printlink -->
+<div class="print">
+<h1>
+	Printout Jurnal
+	<span>{PT}</span>
+</h1>
+<table width="100%" >
+    <tr> 
+        <td>
+        <!-- B: Doc Info -->
+        <table width="100%">
+        <tr> 
+          <td class="label" width="20%">Doc. ID#</td>
+          <td width="30%">{DOCID}  </td>
+          <td width="20%" class="label">Currency</td>
+          <td width="30%">{CURR}  Rate: {CRATE}</td>
+        </tr>
+        <tr> 
+          <td class="label">Doc. Date </td>
+          <td>{DDATE}</td>
+          <td class="label">Posting Status</td>
+          <td>{ISPOSTED}</td>
+        </tr>
+        <tr> 
+          <td class="label">Doc. Type </td>
+          <td>{DTYPE}</td>
+          <td class="label">Posted By </td>
+          <td>{POSTBY}</td>  
+          </tr>
+        <tr> 
+          <td class="label">Print Date </td>
+          <td>{PDATE}</td>
+            <td class="label">{TNOTE}</td>
+            <td>{NOTE}</td>
+        </tr>
+        <tr> 
+            <td class="label">Short Text </td>
+            <td colspan=3>{DESC}</td>
+        </tr>
+        </table>
+        <!--E: Doc Info -->
+        </td>
+    </tr>
+    <tr>
+    	<td>
+        <table width="100%" class="bordered">
+        <thead>
+          <tr>
+            <th width="5%" rowspan="2" style="vertical-align: middle;">GL Account </th>
+            <th rowspan="2" style="vertical-align: middle;">Description</th>
+            <th width="8%" rowspan="2" style="vertical-align: middle;">Patient's Reg. Number</th>
+            <th colspan="2">Amount Local </th>
+            <th colspan="2">Amount Original </th>
+          </tr>
+          <tr>
+            <th width="10%">Debet</th>
+            <th width="10%">Credit</th>
+            <th width="10%">Debet</th>
+            <th width="10%">Credit</th>
+          </tr>
+       </thead>
+       <tbody>
+          <!-- BEGIN DYNAMIC BLOCK: row -->
+          <tr>
+            <td align="center">{GL}</td>
+            <td style="white-space: normal;">{DESC}</td>
+            <td>{NO_REG}</td>
+            <td align="right">{DEB}</td>
+            <td align="right">{CRE}</td>
+            <td align="right">{DEBO}</td>
+            <td align="right">{CREO}</td>
+          </tr>
+          <!-- END DYNAMIC BLOCK: row -->
+          </tbody>
+          <tfoot>
+          <tr>
+            <td colspan="3" class="label">T O T A L</td>
+            <td align="right" class="label">{TDEB}</td>
+            <td align="right" class="label">{TCRE}</td>
+            <td align="right" class="label">{CTDEB}</td>
+            <td align="right" class="label">{CTCRE}</td>
+          </tr>
+          </tfoot>
+        </table>        
+      </td>
+    </tr>
+    <tr>
+    	<td>
+        <table width="100%" class="bordered">
+          <tr>
+            <td width="20%" align="center">Director </td>
+            <td width="20%" align="center">Manager</td>
+            <td width="20%" align="center">Checked</td>
+            <td width="20%" align="center">Prepare</td>
+            <td width="20%" align="center">Receive</td>
+          </tr>
+          <tr>
+            <td style="height: 100px;"></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+          </tr>
+        </table>        
+      </td>
+    </tr>
+    <tr>
+    	<td style="display:{none2};">
+          <h2 align="left">Approval History </h2>
+          <table width="100%">
+            <tr>
+              <td width="18%">Date</td>
+              <td width="64%">Notes</td>
+              <td width="18%">By</td>
+              <td>Approval</td>
+            </tr>
+            <!-- BEGIN DYNAMIC BLOCK: riw -->
+            <tr>
+              <td>{TGL}</td>
+              <td align="left">{NOTE}</td>
+              <td align="left">{BY}</td>
+              <td align="left">{STATUS}</td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: riw -->
+          </table>
+        </td>
+    </tr>
+</table>
+
+
+
+
+
+
+
+<script language="javascript">
+function print_page()
+{
+	document.all('printq').style.display='none';
+	//document.all('tikdua').style.display='none';
+	//document.all('img').style.display='none';	
+	window.print();
+	document.all('printq').style.display='';
+	//document.all('tikdua').style.display='';
+	//document.all('img').style.display='';
+}
+
+{PRINT_PAGE}
+</script>
+<!-- end detail_jurnal_print -->
+		  

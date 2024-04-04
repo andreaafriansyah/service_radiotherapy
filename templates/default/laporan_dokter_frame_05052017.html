@@ -1,0 +1,45 @@
+<!-- start laporan_dokter_frame.html -->
+
+<script type="text/javascript" src="assets/scripts/ui.layout.js"></script>
+<script type="text/javascript">
+var outerLayout, middleLayout, barLayout; 
+$(document).ready(function () {
+	$('body').layout({ 
+		
+			applyDefaultStyles: 	false
+		,	north__paneSelector:	".soapheader" 
+		,	center__paneSelector:	".soapcenter" 
+		,	north__size:			122
+		,	north__showOverflowOnHover: true 
+		,	north__spacing_open:	0
+		,	center__onresize:		"middleLayout.resizeAll" 
+	});
+	
+	middleLayout = $('div.soapcenter').layout({ 
+			center__paneSelector:	".content" 
+		,	west__paneSelector:		".bar" 
+		,	west__size:				180
+	}); 
+	
+	barLayout = $('div.bar').layout({ 
+			center__paneSelector:	".sidebar" 
+		,	north__resizable:		false
+		,	north__closable:		false
+		,	north__spacing_open:	0
+		,	center__spacing_open:	0
+	}); 
+	
+	$('.soapheader').load('{V_TOPFRAME}');	
+});
+
+</script>
+<input type="hidden" id="print_antrian" value="{print_antrian}"></input>
+<div class="soapheader" id="soapheader"></div>
+<div class="soapcenter">
+
+    <div class="bar">
+        <iframe class="sidebar" id="sidebar" src="{V_LEFTMENU}"></iframe>
+    </div>
+    <iframe class="content" id="maincontent" name="maincontent" src="{V_MAINFRAME}"></iframe>
+</div>
+<!-- end laporan_dokter_frame.html -->

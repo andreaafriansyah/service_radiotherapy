@@ -1,0 +1,305 @@
+<!-- START: dash_jkp_rajal_new.html -->
+	<!-- <script type="text/javascript" language="Javascript" src="assets/dash/FusionChartsSuiteEval/FusionCharts XT/Charts/jquery.min.js"></script> -->
+	<script type="text/javascript" language="Javascript" src="assets/dash/FusionChartsSuiteEval/FusionCharts XT/Charts/FusionCharts.js"></script>
+	<script type="text/javascript" src="assets/scripts/jquery-ui-1.8.21.custom.min.js"></script>
+    <script type="text/javascript" src="assets/scripts/ui.layout.js"></script>
+    <script type="text/javascript" src="assets/scripts/jquery.json-2.2.js"></script>
+	<script type="text/javascript" language="Javascript" src="assets/dash/FusionChartsSuiteEval/FusionCharts XT/Code/assets/ui/js/lib.js"></script>
+<style>
+	body { margin-left: -100px; margin: 0; background: #F7F7F7; }
+
+	ul.tabbed { list-style: none; padding: 0; margin: 0; height: 24px; }
+	ul.tabbed li { float: left; font-family: Arial; }
+	ul.tabbed li a { display: block; padding: 8px 10px; border: 1px solid #F3F6FC; border-bottom: 1px solid #99BBE8; text-decoration: none; font-size: .9em; color: #45719D; text-shadow: 1px 1px 1px #fff; }
+	ul.tabbed li a.current { box-shadow: inset 0 1px 1px #ccc; border: 1px solid #99BBE8; border-bottom: 1px solid #fff; background: #fff; font-weight: bold; }
+</style>
+
+<body id="bodi">
+<div class="kontener" style="padding: 20px;" >
+	<div class="pagecontent" id="divButtons">
+                	<form name="ftampil" id="ftampil">
+                		Perioda :{vbulan1} - {vbulan2} {vtahun}&nbsp;
+            			<input type="button" name="btampil" id="btampil" value="Tampil" onclick="click_tampil();" />&nbsp;
+                		<input type="button" value="Print"  onclick="printPage();" />
+                		<input type="hidden" name="activetab" id="activetab" value="kunpas" />
+                    <input type="hidden" name="valm1" id="valm1" value="{m1}" />
+                    <input type="hidden" name="valm2" id="valm2" value="{m2}" />
+                    <input type="hidden" name="valthn" id="valthn" value="{y}" />
+                    <input type="hidden" name="valpoli" id="valpoli" value="{poli}" />
+                    <input type="hidden" name="valdid" id="valdid" value="{did}" />
+                  	</form>
+    	</div>
+    </div>
+
+	<div id="tbl_min" class="form_tampil">
+		<table  cellpadding="0" cellspacing="0" border="0">
+			<tr>
+				<td width="50%" align="center" valign="top">
+					<div id="div_chart1">Retrieving Data please wait...</div>
+				</td>
+			</tr>
+			<tr>
+				<td align="center" valign="top"  style="padding-top: 15;">
+    				<div id="div_chart2">Retrieving Data please wait...</div>
+    			</td>
+    		</tr>
+			<tr>
+	    		<td valign="top" style="padding-top: 15;">
+	    			<div id="div_chart3" align="center">Retrieving Data please wait...</div>
+	    		</td>
+    		</tr>
+		</table>
+	</div>
+</div>
+</body>
+<script type="text/javascript">
+	function printPage () {
+	    document.getElementById('divButtons').style.display = 'none';
+	    document.getElementById('subs').style.marginLeft = 'none';
+	    document.getElementById('tbl_min').style.marginLeft = '-100px';
+	    document.getElementById('tbl_min').style.width = '50%';
+		window.print();
+	    document.getElementById('divButtons').style.display = '';
+	    document.getElementById('subs').style.marginLeft = '';
+	    document.getElementById('tbl_min').style.marginLeft = '0';
+	    document.getElementById('tbl_min').style.width = '100%';
+	}
+
+	FusionCharts.setCurrentRenderer('javascript');
+
+	// generate create awal ===========================================================
+	function gen_chart1 (m1, m2, y, poli, kosong = 'f') {
+	  	var class_chart1 = new FusionCharts("assets/dash/FusionChartsSuiteEval/FusionCharts XT/Charts/MSColumn2D.swf", "classid_chart1", "70%", "400", "0", "1");
+
+		if (kosong == 't') {
+			class_chart1.setDataXML("<chart></chart>");
+			class_chart1.render("div_chart1");
+		} else {
+			$.post('?mod=mutu_nh&cmd=generate_chart1', { m1: m1, m2: m2, y: y },
+				function (data) {
+					var hasil = $.evalJSON(data);
+
+					if (hasil[0].status == '1') {
+						class_chart1.setDataXML(hasil[1].chart1);
+						class_chart1.render("div_chart1");
+					}
+				}
+			);
+		}
+
+		if (navigator.userAgent.search(/MSIE/) < 0 && !isJSRenderer(class_chart1))
+			FusionCharts.printManager.enabled(true);
+	}
+
+	function gen_chart2 (m1, m2, y, poli, kosong = 'f') {
+		var class_chart2 = new FusionCharts("assets/dash/FusionChartsSuiteEval/FusionCharts XT/Charts/Pie2D.swf", "classid_chart2", "70%", "400", "0", "1");
+
+		if (kosong == 't') {
+			class_chart2.setDataXML("<chart></chart>");
+			class_chart2.render("div_chart2");
+		} else {
+			$.post('?mod=mutu_nh&cmd=generate_chart2', { m1: m1, m2: m2, y: y },
+				function (data) {
+					var hasil = $.evalJSON(data);
+
+					if (hasil[0].status == '1') {
+						class_chart2.setDataXML(hasil[1].chart2);
+						class_chart2.render("div_chart2");
+					}
+				}
+			);
+		}
+
+		if (navigator.userAgent.search(/MSIE/) < 0 && !isJSRenderer(class_chart2))
+			FusionCharts.printManager.enabled(true);
+	}
+
+	function gen_chart3 (m1, m2, y, poli, kosong = 'f') {
+		var class_chart3 = new FusionCharts("assets/dash/FusionChartsSuiteEval/FusionCharts XT/Charts/Pie2D.swf", "classid_chart3", "70%", "400", "0", "1");
+
+		if (kosong == 't') {
+			class_chart3.setDataXML("<chart></chart>");
+			class_chart3.render("div_chart3");
+		} else {
+			$.post('?mod=mutu_nh&cmd=generate_chart3', { m1: m1, m2: m2, y: y },
+				function (data) {
+					var hasil = $.evalJSON(data);
+
+					if (hasil[0].status == '1') {
+						class_chart3.setDataXML(hasil[1].chart3);
+						class_chart3.render("div_chart3");
+					}
+				}
+			);
+		}
+
+		if (navigator.userAgent.search(/MSIE/) < 0 && !isJSRenderer(class_chart3))
+			FusionCharts.printManager.enabled(true);
+	}
+
+
+	// update chartnya ============================================================
+	function upgen_chart1 (m1, m2, y, poli, kosong = 'f') {
+		var chartReference1 = FusionCharts("classid_chart1");
+
+	    if (kosong == 't')
+			chartReference1.setDataXML("<chart></chart>");
+		else {
+			$.post('?mod=mutu_nh&cmd=generate_chart1', { m1: m1, m2: m2, y: y },
+				function (data) {
+					var hasil = $.evalJSON(data);
+
+					if (hasil[0].status == '1')
+						chartReference1.setDataXML(hasil[1].chart1);
+				}
+			);
+		}
+	}
+
+	function upgen_chart2 (m1, m2, y, poli, kosong = 'f') {
+		var chartReference2 = FusionCharts("classid_chart2");
+
+		if (kosong == 't')
+			chartReference2.setDataXML("<chart></chart>");
+		else {
+			$.post('?mod=mutu_nh&cmd=generate_chart2', { m1: m1, m2: m2, y: y },
+				function (data) {
+					var hasil = $.evalJSON(data);
+
+					if (hasil[0].status == '1')
+						chartReference2.setDataXML(hasil[1].chart2);
+				}
+			);
+		}
+	}
+
+	function upgen_chart3 (m1, m2, y, poli, kosong = 'f') {
+		var chartReference3 = FusionCharts("classid_chart3");
+
+		if (kosong == 't')
+			chartReference3.setDataXML("<chart></chart>");
+		else {
+			$.post('?mod=mutu_nh&cmd=generate_chart3', { m1: m1, m2: m2, y: y },
+				function (data) {
+					var hasil = $.evalJSON(data);
+
+					if (hasil[0].status == '1')
+						chartReference3.setDataXML(hasil[1].chart3);
+				}
+			);
+		}
+	}
+
+	// tombol2 klik ============================================================
+	function tampilchart (kirimval) {
+		var activetab = $('#activetab').val();
+
+		if (activetab == kirimval)
+			return false;
+		else {
+			m1 = $('#valm1').val();
+			m2 = $('#valm2').val();
+			thn = $('#valthn').val();
+
+			if (activetab == 'kunpas') {
+				$('#nitrans').attr('class', 'tabaktif');
+				$('#kunpas').attr('class', 'tabnonaktif');
+
+				upgen_chart2_nitrans (m1, m2, thn,  'f');
+				upgen_chart3_nitrans (m1, m2, thn,  'f');
+
+				$('#activetab').val('nitrans');
+			} else {
+				$('#nitrans').attr('class', 'tabnonaktif');
+				$('#kunpas').attr('class', 'tabaktif');
+
+				upgen_chart2 (m1, m2, thn, 'f');
+				upgen_chart3 (m1, m2, thn, 'f');
+
+				$('#activetab').val('kunpas');
+			}
+		}
+	}
+
+	function view_bulan (bln, thn) {
+		var activetab = $('#activetab').val();
+		var poli = $('#valpoli').val();
+		var did = $('#valdid').val();
+
+		if (activetab == 'nitrans') {
+			upgen_chart2_nitrans (bln, bln, thn, 'f');
+			upgen_chart3_nitrans (bln, bln, thn, 'f');
+		} else {
+			upgen_chart2 (bln, bln, thn, poli, 'f');
+			upgen_chart3 (bln, bln, thn, poli, 'f');
+		}
+
+		// update var buat kepentingan ganti tab di chart 2
+		$('#valm1').val(bln);
+		$('#valm2').val(bln);
+		$('#valthn').val(thn);
+	}
+
+	function view_poli (m1, m2, thn, poli, did) {
+		// inisialisasi chart 3
+		upgen_chart3 (m1, m2, thn, poli, 'f');
+
+		// inisialisasi chart 4
+		upgen_chart4 (m1, m2, thn, poli, 'f');
+	}
+
+	// fungsi ganti bulan
+	function click_tampil ()
+	{
+		var m1 = parseInt($('#m1').val());
+		var m2 = parseInt($('#m2').val());
+		var y = $('#y').val();
+		var poli = $('#poli').val();
+
+		// cek dulu kalo m1 lebih gede maka gak bisa
+		if (m1 > m2) {
+			alert('Pilihan bulan 1 tidak boleh lebih besar dari bulan 2');
+			return false;
+		}
+
+		// update var buat kepentingan ganti tab di chart 2
+		$('#valm1').val(m1);
+		$('#valm2').val(m2);
+		$('#valthn').val(y);
+		$('#valpoli').val(poli);
+		did = $('#valdid').val();
+
+		// inisialisasi chart 1
+		upgen_chart1 (m1, m2, y, poli, 'f');
+
+		// update string xml 2
+		var activetab = $('#activetab').val();
+		if (activetab == 'nitrans') {
+			upgen_chart2_nitrans (m1, m2, y, poli, 'f');
+			upgen_chart3_nitrans (m1, m2, y, poli, 'f');
+		} else {
+			upgen_chart2 (m1, m2, y, poli, 'f');
+			upgen_chart3 (m1, m2, y, poli, 'f');
+		}
+
+		// inisialisasi chart 3
+
+		// inisialisasi chart 4
+	}
+
+	// inisialisasi chart 1
+	gen_chart1 ({m1}, {m2}, {y}, 'f');
+	gen_chart2 ({m1}, {m2}, {y}, 'f');
+	gen_chart3 ({m1}, {m2}, {y}, 'f');
+
+	FusionCharts.addEventListener (
+		FusionChartsEvents.PrintReadyStateChange, function (identifier, parameter) {
+			if (parameter.ready) {
+				// alert("Chart is now ready for printing.");
+			}
+		}
+	);
+</script>
+
+<!-- END: dash_jkp_rajal_new.html -->
+

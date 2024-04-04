@@ -1,0 +1,43 @@
+<!-- START: list_order_operasi.html -->
+
+<script type="text/javascript">
+	function PushItem (idx)
+	{
+		var ooid = document.getElementsByName('ooid[]')[idx].value;
+        var tanggal_operasi = document.getElementsByName('tanggal_operasi[]')[idx].value;
+        var dokter_bedah = document.getElementsByName('dokter_bedah[]')[idx].value;
+
+        window.opener.SelectOK(ooid, tanggal_operasi, dokter_bedah);
+        window.close();
+	}
+</script>
+
+<div class="general-container">
+	<table class="typ1 strp" width="100%">
+		<thead>
+			<tr>
+				<th>No</th>
+				<th>{{Tanggal Operasi}}</th>
+				<th>{{Dokter Operator}}</th>
+				<th>&nbsp;</th>
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr>
+				<td align="center">{VNO}</td>
+				<td align="center">{VTGL_OP}</td>
+				<td>{VDOC_OP}</td>
+				<td align="center">
+					<input type="hidden" name="ooid[]" id="ooid[]" value="{VOOID}" />
+					<input type="hidden" name="tanggal_operasi[]" id="tanggal_operasi[]" value="{VTGL_OP2}" />
+					<input type="hidden" name="dokter_bedah[]" id="dokter_bedah[]" value="{VDOC_OP2}" />
+					<input class="btn btn-default" type="button" name="pilih" value="{{Pilih}}" onClick="PushItem('{VIDX}');" />
+				</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+	</table>
+</div>
+
+<!-- END: list_order_operasi.html -->

@@ -1,0 +1,620 @@
+<script type="text/javascript">
+    $(document).ready(function() {
+        $("#data7").autocomplete("?mod=mutu_nh&cmd=searchPegawai", {
+            minChars: 1,
+            width: 350,
+            mustMatch: false
+        });
+
+        $("#data7").result(function(event, data, formatted) {
+            if (data) {
+                var pid = data[1];
+                $.post('?mod=mutu_nh&cmd=getTTDPegawai',{pid:pid},
+                        function(data) {
+                            var hasil = $.evalJSON(data);
+                            if(hasil[0].status=='1'){        
+                                $("#image_ttd_2").attr("src",hasil[1].ttd);
+                                $("#data6").val(hasil[1].ttd);
+                            } else {
+                                alert('Data TTD Tidak Ada');
+                            }
+                        }
+                );   
+            }
+                
+        });
+
+        $("#data15").autocomplete("?mod=mutu_nh&cmd=searchPegawai", {
+            minChars: 1,
+            width: 350,
+            mustMatch: false
+        });
+
+        $("#data15").result(function(event, data, formatted) {
+            if (data) {
+                var pid = data[1];
+                $.post('?mod=mutu_nh&cmd=getTTDPegawai',{pid:pid},
+                        function(data) {
+                            var hasil = $.evalJSON(data);
+                            if(hasil[0].status=='1'){        
+                                $("#image_ttd_3").attr("src",hasil[1].ttd);
+                                $("#data14").val(hasil[1].ttd);
+                            } else {
+                                alert('Data TTD Tidak Ada');
+                            }
+                        }
+                );   
+            }
+                
+        });
+
+        $("#data19").autocomplete("?mod=mutu_nh&cmd=searchPegawai", {
+            minChars: 1,
+            width: 350,
+            mustMatch: false
+        });
+
+        $("#data19").result(function(event, data, formatted) {
+            if (data) {
+                var pid = data[1];
+                $.post('?mod=mutu_nh&cmd=getTTDPegawai',{pid:pid},
+                        function(data) {
+                            var hasil = $.evalJSON(data);
+                            if(hasil[0].status=='1'){        
+                                $("#image_ttd_4").attr("src",hasil[1].ttd);
+                                $("#data18").val(hasil[1].ttd);
+                            } else {
+                                alert('Data TTD Tidak Ada');
+                            }
+                        }
+                );   
+            }
+                
+        });
+
+        $("#data29").autocomplete("?mod=mutu_nh&cmd=searchPegawai", {
+            minChars: 1,
+            width: 350,
+            mustMatch: false
+        });
+
+        $("#data29").result(function(event, data, formatted) {
+            if (data) {
+                var pid = data[1];
+                $.post('?mod=mutu_nh&cmd=getTTDPegawai',{pid:pid},
+                        function(data) {
+                            var hasil = $.evalJSON(data);
+                            if(hasil[0].status=='1'){        
+                                $("#image_ttd_5").attr("src",hasil[1].ttd);
+                                $("#data28").val(hasil[1].ttd);
+                            } else {
+                                alert('Data TTD Tidak Ada');
+                            }
+                        }
+                );   
+            }
+                
+        });
+
+        $("#data31").autocomplete("?mod=mutu_nh&cmd=searchPegawai", {
+            minChars: 1,
+            width: 350,
+            mustMatch: false
+        });
+
+        $("#data31").result(function(event, data, formatted) {
+            if (data) {
+                var pid = data[1];
+                $.post('?mod=mutu_nh&cmd=getTTDPegawai',{pid:pid},
+                        function(data) {
+                            var hasil = $.evalJSON(data);
+                            if(hasil[0].status=='1'){        
+                                $("#image_ttd_6").attr("src",hasil[1].ttd);
+                                $("#data30").val(hasil[1].ttd);
+                            } else {
+                                alert('Data TTD Tidak Ada');
+                            }
+                        }
+                );   
+            }
+                
+        });
+
+        $("#data33").autocomplete("?mod=mutu_nh&cmd=searchPegawai", {
+            minChars: 1,
+            width: 350,
+            mustMatch: false
+        });
+
+        $("#data33").result(function(event, data, formatted) {
+            if (data) {
+                var pid = data[1];
+                $.post('?mod=mutu_nh&cmd=getTTDPegawai',{pid:pid},
+                        function(data) {
+                            var hasil = $.evalJSON(data);
+                            if(hasil[0].status=='1'){        
+                                $("#image_ttd_7").attr("src",hasil[1].ttd);
+                                $("#data32").val(hasil[1].ttd);
+                            } else {
+                                alert('Data TTD Tidak Ada');
+                            }
+                        }
+                );   
+            }
+                
+        });
+
+        $("#data35").autocomplete("?mod=mutu_nh&cmd=searchPegawai", {
+            minChars: 1,
+            width: 350,
+            mustMatch: false
+        });
+
+        $("#data35").result(function(event, data, formatted) {
+            if (data) {
+                var pid = data[1];
+                $.post('?mod=mutu_nh&cmd=getTTDPegawai',{pid:pid},
+                        function(data) {
+                            var hasil = $.evalJSON(data);
+                            if(hasil[0].status=='1'){        
+                                $("#image_ttd_8").attr("src",hasil[1].ttd);
+                                $("#data34").val(hasil[1].ttd);
+                            } else {
+                                alert('Data TTD Tidak Ada');
+                            }
+                        }
+                );   
+            }
+                
+        });
+
+        $("#data37").autocomplete("?mod=mutu_nh&cmd=searchPegawai", {
+            minChars: 1,
+            width: 350,
+            mustMatch: false
+        });
+
+        $("#data37").result(function(event, data, formatted) {
+            if (data) {
+                var pid = data[1];
+                $.post('?mod=mutu_nh&cmd=getTTDPegawai',{pid:pid},
+                        function(data) {
+                            var hasil = $.evalJSON(data);
+                            if(hasil[0].status=='1'){        
+                                $("#image_ttd_9").attr("src",hasil[1].ttd);
+                                $("#data36").val(hasil[1].ttd);
+                            } else {
+                                alert('Data TTD Tidak Ada');
+                            }
+                        }
+                );   
+            }
+                
+        });
+
+        $("#data39").autocomplete("?mod=mutu_nh&cmd=searchPegawai", {
+            minChars: 1,
+            width: 350,
+            mustMatch: false
+        });
+
+        $("#data39").result(function(event, data, formatted) {
+            if (data) {
+                var pid = data[1];
+                $.post('?mod=mutu_nh&cmd=getTTDPegawai',{pid:pid},
+                        function(data) {
+                            var hasil = $.evalJSON(data);
+                            if(hasil[0].status=='1'){        
+                                $("#image_ttd_10").attr("src",hasil[1].ttd);
+                                $("#data38").val(hasil[1].ttd);
+                            } else {
+                                alert('Data TTD Tidak Ada');
+                            }
+                        }
+                );   
+            }
+                
+        });
+
+        $("#data41").autocomplete("?mod=mutu_nh&cmd=searchPegawai", {
+            minChars: 1,
+            width: 350,
+            mustMatch: false
+        });
+
+        $("#data41").result(function(event, data, formatted) {
+            if (data) {
+                var pid = data[1];
+                $.post('?mod=mutu_nh&cmd=getTTDPegawai',{pid:pid},
+                        function(data) {
+                            var hasil = $.evalJSON(data);
+                            if(hasil[0].status=='1'){        
+                                $("#image_ttd_11").attr("src",hasil[1].ttd);
+                                $("#data40").val(hasil[1].ttd);
+                            } else {
+                                alert('Data TTD Tidak Ada');
+                            }
+                        }
+                );   
+            }
+                
+        });
+
+        $("#data43").autocomplete("?mod=mutu_nh&cmd=searchPegawai", {
+            minChars: 1,
+            width: 350,
+            mustMatch: false
+        });
+
+        $("#data43").result(function(event, data, formatted) {
+            if (data) {
+                var pid = data[1];
+                $.post('?mod=mutu_nh&cmd=getTTDPegawai',{pid:pid},
+                        function(data) {
+                            var hasil = $.evalJSON(data);
+                            if(hasil[0].status=='1'){        
+                                $("#image_ttd_12").attr("src",hasil[1].ttd);
+                                $("#data42").val(hasil[1].ttd);
+                            } else {
+                                alert('Data TTD Tidak Ada');
+                            }
+                        }
+                );   
+            }
+                
+        });
+
+        $("#data46").autocomplete("?mod=mutu_nh&cmd=searchPegawai", {
+            minChars: 1,
+            width: 350,
+            mustMatch: false
+        });
+
+        $("#data46").result(function(event, data, formatted) {
+            if (data) {
+                var pid = data[1];
+                $.post('?mod=mutu_nh&cmd=getTTDPegawai',{pid:pid},
+                        function(data) {
+                            var hasil = $.evalJSON(data);
+                            if(hasil[0].status=='1'){        
+                                $("#image_ttd_13").attr("src",hasil[1].ttd);
+                                $("#data42").val(hasil[1].ttd);
+                            } else {
+                                alert('Data TTD Tidak Ada');
+                            }
+                        }
+                );   
+            }
+                
+        });
+    });
+function revisi(miid)
+{
+  var result=window.prompt("Alasan Revisi :");
+  if (result==null) {
+      alert('Alasan Revisi harus diisi !');       
+      return false;
+  }
+  window.location.replace('?mod={mod}&cmd=lap_ido_add_laporan&pid={pid}&regpid={regpid}&miid='+miid);
+}
+
+function allHistory(x){
+    if(x=='1'){
+        window.location.replace('?mod={mod}&cmd=lap_ido_add_laporan&regpid={regpid}&pid={pid}&mpid={mpid}&all=2&{SID}');
+    }else{
+        window.location.replace('?mod={mod}&cmd=lap_ido_add_laporan&regpid={regpid}&pid={pid}&mpid={mpid}&all=1&{SID}');
+    }
+}
+</script>
+<style type="text/css">
+    .label {
+        text-align: ;
+    }
+
+    .txt {
+        width: 100%%
+    }
+</style>
+    <div class="listing">
+      <table width="100%">
+        <tr>
+          <th colspan="4">Histori FORM INPUT LAPORAN PENCEGAHAN INFEKSI DAERAH OPERASI</th>
+        </tr>
+        <tr>
+          <th>No</th>
+          <th>Tanggal</th>
+          <th>User</th>
+          <th width="40%">Fungsi</th>
+        </tr>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <tr>
+          <td align="center">{VNO}</td>
+          <td align="center">{VTANGGAL}</td>
+          <td align="center">{VUSER}</td>
+          <td align="center">{REVISI}<!--  {HAPUS} {PREVIEW} --></td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+        <tr>
+            <td colspan="4" class="label"><a href="#" onclick="allHistory({VALLHIS})" id="allhis">{VDESKRIPSIHIS}</a></td>
+        </tr>
+      </table>
+    </div>
+
+<form name="frm" id="frm" method="POST" action="?mod={mod}&cmd=act_lap_ido_add_laporan&regpid={regpid}&pid={pid}&miid={miid}&{SID}" class="centered">
+    <input type="hidden" name="miid" value="{miid}">
+    <head>
+        <h2>FORM INPUT LAPORAN PENCEGAHAN INFEKSI DAERAH OPERASI</h2>
+    </head>
+    <table width="100%">
+        <tr>
+            <td class="label" width="20%">Tanggal</td>
+            <td>
+                <input type="text" style="width:87%" readonly="" id="tanggal" name="tanggal" value="{tanggal}" maxlength="10" size="26" />
+                <img width="16"  onclick="return showCalendar('tanggal', 'dd-mm-y')" src="images/date_picker.gif" />
+            </td>
+        </tr>
+    </table>
+    <table width="100%">
+        <h3>Pre Operasi</h3>
+        <thead>
+            <tr>
+                <th width="5%" rowspan="2" style="vertical-align: middle;">NO</th>
+                <th width="75%" rowspan="2" style="vertical-align: middle;">KOMPONEN BUNDLES</th>
+                <th colspan="2">Ceklis</th>
+            </tr>
+            <tr>
+                <th width="10%">Ya</th>
+                <th width="10%">Tidak</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td class="label">1</td>
+                <td>Pencukuran rambut dilakukan jika mengganggu jalannya operasi dan dilakukan sesegera mungkin sebelum tindakan operasi. </td>
+                <td align="center"><input type="radio" name="data1" value="1" {data1_1}></td>
+                <td align="center"><input type="radio" name="data1" value="2" {data1_2}></td>
+            </tr>
+            <tr>
+                <td class="label">2</td>
+                <td>Mandi menggunakan sabun pagi dan sore</td>
+                <td align="center"><input type="radio" name="data2" value="1" {data2_1}></td>
+                <td align="center"><input type="radio" name="data2" value="2" {data2_2}></td>
+            </tr>
+            <tr>
+                <td class="label">3</td>
+                <td>Antibiotika profilaksis diberikan satu jam sebelum tindakan operasi </td>
+                <td align="center"><input type="radio" name="data3" value="1" {data3_1}></td>
+                <td align="center"><input type="radio" name="data3" value="2" {data3_2}></td>
+            </tr>
+            <tr>
+                <td class="label">4</td>
+                <td>Temperatur tubuh harus dalam kondisi normal</td>
+                <td align="center"><input type="radio" name="data4" value="1" {data4_1}></td>
+                <td align="center"><input type="radio" name="data4" value="2" {data4_2}></td>
+            </tr>
+            <tr>
+                <td class="label">5</td>
+                <td>Kadar gula darah pertahankan dalam batas normal</td>
+                <td align="center"><input type="radio" name="data5" value="1" {data5_1}></td>
+                <td align="center"><input type="radio" name="data5" value="2" {data5_2}></td>
+            </tr>
+        </tbody>
+        <tfoot>
+            <tr>
+                <td colspan="4" align="right">
+                    <input name="data6" type="hidden" id="data6" value="{data6}" />
+                    <img width="200px" height="100px" id="image_ttd_2" src="{data6}" style="display:{DISTTD};"></img><br>
+                    <input type="text" name="data7" id="data7" value="{data7}" style="width: 15%">
+                </td>
+            </tr>
+        </tfoot>
+    </table>
+    <table width="100%">
+        <h3>Intra Operasi (Tanggal Operasi : <input type="text" style="width:20%" readonly="" id="data8" name="data8" value="{data8}" maxlength="10" size="26" />
+                <img width="16"  onclick="return showCalendar('data8', 'dd-mm-y')" src="images/date_picker.gif" />)</h3>
+        <thead>
+            <tr>
+                <th width="5%" rowspan="2" style="vertical-align: middle;">NO</th>
+                <th width="75%" rowspan="2" style="vertical-align: middle;">KOMPONEN BUNDLES</th>
+                <th colspan="2">Ceklis</th>
+            </tr>
+            <tr>
+                <th width="10%">Ya</th>
+                <th width="10%">Tidak</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td class="label">1</td>
+                <td>Petugas yang sakit di larang masuk kamar bedah</td>
+                <td align="center"><input type="radio" name="data9" value="1" {data9_1}></td>
+                <td align="center"><input type="radio" name="data9" value="2" {data9_2}></td>
+            </tr>
+            <tr>
+                <td class="label">2</td>
+                <td>Petugas tidak memakai perhiasan tangan, kuku tidak panjang dan kuku tidak di cat.</td>
+                <td align="center"><input type="radio" name="data10" value="1" {data10_1}></td>
+                <td align="center"><input type="radio" name="data10" value="2" {data10_2}></td>
+            </tr>
+            <tr>
+                <td class="label">3</td>
+                <td>Petugas melakukan kebersihan tangan bedah sebelum tindakan</td>
+                <td align="center"><input type="radio" name="data11" value="1" {data11_1}></td>
+                <td align="center"><input type="radio" name="data11" value="2" {data11_2}></td>
+            </tr>
+            <tr>
+                <td class="label">4</td>
+                <td>Petugas menggunakan pakaian khusus dan sepatu/sandal khusus di area kamar bedah </td>
+                <td align="center"><input type="radio" name="data12" value="1" {data12_1}></td>
+                <td align="center"><input type="radio" name="data12" value="2" {data12_2}></td>
+            </tr>
+            <tr>
+                <td class="label">5</td>
+                <td>Bekerja dengan tehnik Aseptik,  Pastikan peralatan steril, tidak boleh melakukan sterilisasi cepat kecuali pada kasus emergensi, Gunakan antiseptik untuk skin preparation dan tunggu setidaknya 20 detik- 2 menit sebelum melakukan sayatan</td>
+                <td align="center"><input type="radio" name="data13" value="1" {data13_1}></td>
+                <td align="center"><input type="radio" name="data13" value="2" {data13_2}></td>
+            </tr>
+        </tbody>
+        <tfoot>
+            <tr>
+                <td colspan="4" align="right">
+                    <input name="data14" type="hidden" id="data14" value="{data14}" />
+                    <img width="200px" height="100px" id="image_ttd_3" src="{data14}" style="display:{DISTTD};"></img><br>
+                    <input type="text" name="data15" id="data15" value="{data15}" style="width: 15%">
+                </td>
+            </tr>
+        </tfoot>
+    </table>
+    <table width="100%">
+        <h3>Post Operasi</h3>
+        <thead>
+            <tr>
+                <th width="5%" rowspan="2" style="vertical-align: middle;">NO</th>
+                <th width="75%" rowspan="2" style="vertical-align: middle;">KOMPONEN BUNDLES</th>
+                <th colspan="2">Ceklis</th>
+            </tr>
+            <tr>
+                <th width="10%">Ya</th>
+                <th width="10%">Tidak</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td class="label">1</td>
+                <td>Perawatan luka dilakukan setelah 48 jam post operasi atau sesuai instruksi dokter bedah</td>
+                <td align="center"><input type="radio" name="data16" value="1" {data16_1}></td>
+                <td align="center"><input type="radio" name="data16" value="2" {data16_2}></td>
+            </tr>
+            <tr>
+                <td class="label">2</td>
+                <td>Personal hygiene dilakukan pada pasien post operasi</td>
+                <td align="center"><input type="radio" name="data17" value="1" {data17_1}></td>
+                <td align="center"><input type="radio" name="data17" value="2" {data17_2}></td>
+            </tr>
+        </tbody>
+        <tfoot>
+            <tr>
+                <td colspan="4" align="right">
+                    <input name="data18" type="hidden" id="data18" value="{data18}" />
+                    <img width="200px" height="100px" id="image_ttd_4" src="{data18}" style="display:{DISTTD};"></img><br>
+                    <input type="text" name="data19" id="data19" value="{data19}" style="width: 15%">
+                </td>
+            </tr>
+        </tfoot>
+    </table>
+    <table width="100%">
+        <thead>
+            <tr>
+                <th colspan="19">Observasi tanda infeksi luka operasi (lingkari Y bila ada tanda infeksi, T bila tidak ada tanda infeksi)</th>
+            </tr>
+            <tr>
+                <th>Post OP</th>
+                <th colspan="2">H0</th>
+                <th colspan="2">H1</th>
+                <th colspan="2">H2</th>
+                <th colspan="2">H3</th>
+                <th colspan="2">H4</th>
+                <th colspan="2">H5</th>
+                <th colspan="2">H6</th>
+                <th colspan="2">H7</th>
+                <th colspan="2">
+                    <input type="text" style="width:87%" readonly="" id="tanggal2" name="tanggal2" value="{tanggal2}" maxlength="10" size="26" />
+                    <img width="16"  onclick="return showCalendar('tanggal2', 'dd-mm-y')" src="images/date_picker.gif" />
+                </th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <th rowspan="2">Infeksi</th>
+                <th>Y</th>
+                <th>T</th>
+                <th>Y</th>
+                <th>T</th>
+                <th>Y</th>
+                <th>T</th>
+                <th>Y</th>
+                <th>T</th>
+                <th>Y</th>
+                <th>T</th>
+                <th>Y</th>
+                <th>T</th>
+                <th>Y</th>
+                <th>T</th>
+                <th>Y</th>
+                <th>T</th>
+                <th>Y</th>
+                <th>T</th>
+            </tr>
+            <tr>
+                <td align="center"><input type="radio" name="data20" value="1" {data20_1}></td>
+                <td align="center"><input type="radio" name="data20" value="2" {data20_2}></td>
+                <td align="center"><input type="radio" name="data21" value="1" {data21_1}></td>
+                <td align="center"><input type="radio" name="data21" value="2" {data21_2}></td>
+                <td align="center"><input type="radio" name="data22" value="1" {data22_1}></td>
+                <td align="center"><input type="radio" name="data22" value="2" {data22_2}></td>
+                <td align="center"><input type="radio" name="data23" value="1" {data23_1}></td>
+                <td align="center"><input type="radio" name="data23" value="2" {data23_2}></td>
+                <td align="center"><input type="radio" name="data24" value="1" {data24_1}></td>
+                <td align="center"><input type="radio" name="data24" value="2" {data24_2}></td>
+                <td align="center"><input type="radio" name="data25" value="1" {data25_1}></td>
+                <td align="center"><input type="radio" name="data25" value="2" {data25_2}></td>
+                <td align="center"><input type="radio" name="data26" value="1" {data26_1}></td>
+                <td align="center"><input type="radio" name="data26" value="2" {data26_2}></td>
+                <td align="center"><input type="radio" name="data27" value="1" {data27_1}></td>
+                <td align="center"><input type="radio" name="data27" value="2" {data27_2}></td>
+                <td align="center"><input type="radio" name="data44" value="1" {data44_1}></td>
+                <td align="center"><input type="radio" name="data44" value="2" {data44_2}></td>
+            </tr>
+            <tr>
+                <th>Nama</th>
+                <th colspan="2">
+                    <input name="data28" type="hidden" id="data28" value="{data28}" />
+                    <img width="100px" height="50px" id="image_ttd_5" src="{data28}" style="display:{DISTTD};"></img><br>
+                    <input type="text" name="data29" id="data29" value="{data29}" style="width: 100%">
+                </th>
+                <th colspan="2">
+                    <input name="data30" type="hidden" id="data30" value="{data30}" />
+                    <img width="100px" height="50px" id="image_ttd_6" src="{data30}" style="display:{DISTTD};"></img><br>
+                    <input type="text" name="data31" id="data31" value="{data31}" style="width: 100%">
+                </th>
+                <th colspan="2">
+                    <input name="data32" type="hidden" id="data32" value="{data32}" />
+                    <img width="100px" height="50px" id="image_ttd_7" src="{data32}" style="display:{DISTTD};"></img><br>
+                    <input type="text" name="data33" id="data33" value="{data33}" style="width: 100%">
+                </th>
+                <th colspan="2">
+                    <input name="data34" type="hidden" id="data34" value="{data34}" />
+                    <img width="100px" height="50px" id="image_ttd_8" src="{data34}" style="display:{DISTTD};"></img><br>
+                    <input type="text" name="data35" id="data35" value="{data35}" style="width: 100%">
+                </th>
+                <th colspan="2">
+                    <input name="data36" type="hidden" id="data36" value="{data36}" />
+                    <img width="100px" height="50px" id="image_ttd_9" src="{data36}" style="display:{DISTTD};"></img><br>
+                    <input type="text" name="data37" id="data37" value="{data37}" style="width: 100%">
+                </th>
+                <th colspan="2">
+                    <input name="data38" type="hidden" id="data38" value="{data38}" />
+                    <img width="100px" height="50px" id="image_ttd_10" src="{data38}" style="display:{DISTTD};"></img><br>
+                    <input type="text" name="data39" id="data39" value="{data39}" style="width: 100%">
+                </th>
+                <th colspan="2">
+                    <input name="data40" type="hidden" id="data40" value="{data40}" />
+                    <img width="100px" height="50px" id="image_ttd_11" src="{data40}" style="display:{DISTTD};"></img><br>
+                    <input type="text" name="data41" id="data41" value="{data41}" style="width: 100%">
+                </th>
+                <th colspan="2">
+                    <input name="data42" type="hidden" id="data42" value="{data42}" />
+                    <img width="100px" height="50px" id="image_ttd_12" src="{data42}" style="display:{DISTTD};"></img><br>
+                    <input type="text" name="data43" id="data43" value="{data43}" style="width: 100%">
+                </th>
+                <th colspan="2">
+                    <input name="data45" type="hidden" id="data45" value="{data45}" />
+                    <img width="100px" height="50px" id="image_ttd_13" src="{data45}" style="display:{DISTTD};"></img><br>
+                    <input type="text" name="data46" id="data46" value="{data46}" style="width: 100%">
+                </th>
+            </tr>
+        </tbody>
+    </table>
+    <button type="submit">SIMPAN</button>
+    <button type="button" onclick="history.back();">BATAL</button>
+</form>

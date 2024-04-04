@@ -1,0 +1,482 @@
+<!--Start pengkajian_rawat_inap_perawat_discharge.html-->
+<script type="text/javascript">
+function tampil(){
+    if (document.getElementById('transportasi').value =='Lain-lain') document.getElementById('transportasi_note').style.display ='';
+    else document.getElementById('transportasi_note').style.display ='none';
+    if (document.getElementById('alat_bantu').value =='Lain-lain') document.getElementById('alat_bantu_note').style.display ='';
+    else document.getElementById('alat_bantu_note').style.display ='none';
+}
+    function checkform(){
+    var c = confirm("Pastikan data-data telah diinput dengan benar. Lanjutkan proses ?");    
+    if (c == true) {
+        var x = 0;
+        // var is_dokter = '{uid}';
+        // if (is_dokter == 'f') {
+            if (x == 0) 
+                document.frm.submit();
+            else
+                return false;  
+        // }else{
+        //     alert("Akses Ditolak!");
+        //     // window.location.replace('?mod=ranap_pengkajian_dokter_kajian_pasien&regpid={VREGPID}&{SID}');
+        // }
+           
+    } 
+    
+}
+$(document).ready(function(){
+    var mode = '{VMODE}';
+    if (mode == 'update') {
+        $(":input").each(function(){
+            var alt = $(this);
+            if(alt.attr("type")!= "button")
+                alt.attr("disabled","true");
+        }); 
+    }else{
+        $("#edit").hide();
+    }
+});
+</script>
+
+<style>
+    .medpro select { width: 100%; }
+</style>
+
+<div class="subwrap">
+
+
+	<h1>Rencana Pulang</h1>
+        <form action="?mod=ranap_pengkajian_perawat_discharge_add&crjid={VCRJID}&regpid={VREGPID}&pid={VPID}&mode={VMODE}&{SID}" method="post" name="frm" id="frm">
+            <table width="100%">
+                <tbody>
+                	<tr>
+            			<td class="label" width="25%">
+                			Tanggal Masuk RS :
+            			</td>
+                        <td width="25%">
+                			{VTANGGALMASUK}
+            			</td>
+                        <td class="label" width="25%">
+                        	Tanggal Keluar RS :
+                        </td>
+                        <td width="25%">
+                			{VTANGGALKELUAR}
+            			</td>
+            		</tr>
+                    <tr>
+                    	<td class="label">
+                        	Nama Dokter / Instansi Pengirim :
+                        </td>
+                        <td colspan="3">
+                        	{VDOKTERPENGIRIM}
+                        </td>
+                    </tr>
+                    <tr>
+                    	<td class="label">
+                        	Nama Utama/ DPJP :
+                        </td>
+                        <td colspan="3">
+                        	{VDPJP}
+                        </td>
+                    </tr>
+                    <tr>
+                    	<td colspan="4" class="group tits">
+                        	A. SAAT MASUK RUMAH SAKIT
+                        </td>
+                    </tr>
+                    <tr>
+                    	<td class="label">
+                        	&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Alasan masuk rumah sakit :
+                        </td>
+                    	<td colspan="3">
+                        	<input type="text" style="width: 100%;" name="alasanmasuk" value="{VALASANMASUK}">
+                        </td>
+                    </tr>
+                    <tr>
+                    	<td class="label">
+                        	&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Diagnosa Medis :
+                        </td>
+                    	<td colspan="3">
+                        	<input type="text" style="width: 100%;" name="diagnosamedis" value="{VDIAGNOSAMEDIS}">
+                        </td>
+                    </tr>
+                    <tr>
+                    	<td colspan="4" class="group tits">
+                        	B. KRITERIA DISCHARGE PLANNING
+                        </td>
+                    </tr>
+                    <tr>
+                    	<td colspan="4">
+                            <table width="100%" style="border: 2px solid #99BBE8;">
+                                <thead>
+                                    <tr>
+                                        <th width="10%">NO</th>
+                                        <th width="70%">KRITERIA</th>
+                                        <th width="20%" colspan="2">PILIHAN</th>
+                                    </tr>
+                                 </thead>
+                                 <tbody>
+                                 	<tr>
+                                    	<td class="label" align="center">
+                                        	1
+                                        </td>
+                                        <td class="label" align="left">
+                                        	Usia lebih dari 65 tahun
+                                        </td>
+                                        <td class="label" align="center">
+                                        	<input type='radio' name='NO1' value='Ya'> YA
+                                        </td>
+                                        <td class="label" align="center">
+                                        	<input type='radio' name='NO1' value='Tidak'> TIDAK
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                    	<td class="label" align="center">
+                                        	2
+                                        </td>
+                                        <td class="label" align="left">
+                                        	Percobaan bunuh diri
+                                        </td>
+                                        <td class="label" align="center">
+                                        	<input type='radio' name='NO1' value='Ya'> YA
+                                        </td>
+                                        <td class="label" align="center">
+                                        	<input type='radio' name='NO1' value='Tidak'> TIDAK
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                    	<td class="label" align="center">
+                                        	3
+                                        </td>
+                                        <td class="label" align="left">
+                                        	Korban dan kasus kriminal
+                                        </td>
+                                        <td class="label" align="center">
+                                        	<input type='radio' name='NO1' value='Ya'> YA
+                                        </td>
+                                        <td class="label" align="center">
+                                        	<input type='radio' name='NO1' value='Tidak'> TIDAK
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                    	<td class="label" align="center">
+                                        	4
+                                        </td>
+                                        <td class="label" align="left">
+                                        	Keterbatasan mobilitas
+                                        </td>
+                                        <td class="label" align="center">
+                                        	<input type='radio' name='NO1' value='Ya'> YA
+                                        </td>
+                                        <td class="label" align="center">
+                                        	<input type='radio' name='NO1' value='Tidak'> TIDAK
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                    	<td class="label" align="center">
+                                        	5
+                                        </td>
+                                        <td class="label" align="left">
+                                        	Perawatan dan pengobatan lanjutan
+                                        </td>
+                                        <td class="label" align="center">
+                                        	<input type='radio' name='NO1' value='Ya'> YA
+                                        </td>
+                                        <td class="label" align="center">
+                                        	<input type='radio' name='NO1' value='Tidak'> TIDAK
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                    	<td class="label" align="center">
+                                        	6
+                                        </td>
+                                        <td class="label" align="left">
+                                        	Bantuan untuk melakukan aktifitas sehari-hari
+                                        </td>
+                                        <td class="label" align="center">
+                                        	<input type='radio' name='NO1' value='Ya'> YA
+                                        </td>
+                                        <td class="label" align="center">
+                                        	<input type='radio' name='NO1' value='Tidak'> TIDAK
+                                        </td>
+                                    </tr>
+                                 </tbody>
+                             </table>
+                          </td>
+                    </tr>
+                    <tr>
+                    	<td colspan="4">
+                        	Bila  salah satu  jawaban di atas "YA" maka dilanjutkan dengan mengisi perencanaan pulang di bawah ini
+                        </td>
+                    </tr>
+                    <tr>
+                    	<td colspan="4" class="group tits">
+                        	C. PERENCANAAN PULANG
+                        </td>
+                    </tr>
+                    <tr>
+                    	<td colspan="2">
+                        	&nbsp;&nbsp;&nbsp; 1.	Alat transportasi yang digunakan untuk pulang
+                        </td>
+                        <td colspan="2">
+                        	<input type="text" style="width: 100%;" name="NO1[]" value="{VNO1}">
+                        </td>
+                    </tr>
+                    <tr>
+                    	<td colspan="2">
+                        	&nbsp;&nbsp;&nbsp; 2.	Apakah pasien tinggal sendiri setelah keluar dari rumah sakit?
+                        </td>
+                        <td colspan="2">
+                       	  <input type='radio' name='2' value='Ya'> YA
+                          &nbsp; &nbsp; &nbsp; &nbsp;
+                          <input type='radio' name='2' value='Tidak'> TIDAK
+                        </td>
+                    </tr>
+                    <tr>
+                    	<td colspan="2">
+                        	&nbsp;&nbsp;&nbsp; 3.	Siapakah orang yang bertanggung jawab  merawat pasien ?jelaskan
+                        </td>
+                        <td colspan="2">
+                        	<textarea cols="100%" rows="5"></textarea>
+                        </td>
+                    </tr>
+                    <tr>
+                    	<td colspan="2">
+                        	&nbsp;&nbsp;&nbsp; 4.	Dimakanah  letak kamar pasien di rumah?
+                        </td>
+                        <td>
+                        	<input type="checkbox" id="check[]" value="Lantai 1" name="check[]"> Lantai 1
+                            &nbsp; &nbsp; &nbsp; &nbsp;
+                            <input type="checkbox" id="check[]" value="Lantai 2" name="check[]"> Lantai 2
+                            &nbsp; &nbsp; &nbsp; &nbsp;
+                            <input type="checkbox" id="check[]" value="Lainnya" name="check[]"> Lainnya
+                        </td>
+                        <td>
+                        	<input type="text" style="width:100%" name="NO4[]" value="{VNO4}" />
+                        </td>
+                    </tr>
+                    <tr>
+                    	<td colspan="2">
+                        	&nbsp;&nbsp;&nbsp; 5.	Bagaimana kondisi penerangan di rumah?
+                        </td>
+                        <td colspan="2">
+                        	<input type="text" style="width: 100%;" name="NO5[]" value="{VNO5}">
+                        </td>
+                    </tr>
+                    <tr>
+                    	<td colspan="2">
+                        	&nbsp;&nbsp;&nbsp; 6.	Lokasi kamar pasien dengan kamar mandi?
+                        </td>
+                        <td>
+                        	<input type="checkbox" id="check[]" value="< 5 Meter" name="check[]"> < 5 Meter
+                            &nbsp;&nbsp;&nbsp;&nbsp;
+                            <input type="checkbox" id="check[]" value="> 5 Meter" name="check[]"> > 5 Meter
+                            &nbsp;&nbsp;&nbsp;&nbsp;
+                            <input type="checkbox" id="check[]" value="Lainnya" name="check[]"> Lainnya
+                        </td>
+                        <td>
+                        	<input type="text" style="width:100%" name="NO6[]" value="{VNO6}">
+                        </td>
+                    </tr>
+                    <tr>
+                    	<td colspan="2">
+                        	&nbsp;&nbsp;&nbsp; 7.	Penggunaan WC di rumah?
+                        </td>
+                        <td colspan="2">
+                        	<input type="checkbox" id="check[]" value="Wc Duduk" name="check[]"> WC Duduk
+                            &nbsp;&nbsp;&nbsp;
+                            <input type="checkbox" id="check[]" value="Wc Jongkok" name="check[]"> WC Jongkok
+                        </td>
+                    </tr>
+                    <tr>
+                    	<td colspan="2">
+                        	&nbsp;&nbsp;&nbsp; 8.	Apa saja perawatan kebutuhan dasar yang perlu dibantu?
+                        </td>
+                        <td colspan="2">
+                        	<input type="checkbox" id="check[]" value="Makan/Minum" name="check[]"> Makan/Minum
+                            <input type="checkbox" id="check[]" value="Minum Obat" name="check[]"> Minum Obat
+                            <input type="checkbox" id="check[]" value="Minum" name="check[]"> Minum
+                            <input type="checkbox" id="check[]" value="Berpakaian" name="check[]"> Berpakaian
+                            <input type="checkbox" id="check[]" value="BAB/BAK" name="check[]"> BAB / BAK
+                            <input type="checkbox" id="check[]" value="Lainnya" name="check[]"> Lainnya
+                            <input type="text" name="NO8[]" value="{VNO8}">
+                        </td>
+                    </tr>
+                    <tr>
+                    	<td colspan="2">
+                        	&nbsp;&nbsp;&nbsp; 9.	Apakah pasien menggunakan peralatan medis di rumah setelah keluar rumah sakit? (kateter, NGT,oksigen dll)
+                        </td>
+                        <td>
+                        	<input type='radio' name='9' value='Tidak'> TIDAK
+                          &nbsp; &nbsp; &nbsp; &nbsp;
+                          <input type='radio' name='9' value='Ya'> YA, Jelaskan
+                        </td>
+                        <td>
+                        	<input type="text" name="NO9[]" style="width:100%" value="{VNO9}">
+                        </td>
+                    </tr>
+                    <tr>
+                    	<td colspan="2">
+                        	&nbsp;&nbsp;&nbsp; 10.	Apakah pasien memerlukan alat bantu setelah keluar dari rumah sakit? ( tongkat, kursi roda, walker dll )
+                        </td>
+                        <td>
+                        	<input type='radio' name='10' value='Tidak'> TIDAK
+                          &nbsp; &nbsp; &nbsp; &nbsp;
+                          <input type='radio' name='10' value='Ya'> YA, Jelaskan
+                        </td>
+                        <td>
+                        	<input type="text" name="NO10[]" style="width:100%" value="{VNO10}">
+                        </td>
+                    </tr>
+                    <tr>
+                    	<td colspan="2" >
+                        	&nbsp;&nbsp;&nbsp; 11.	Apakah memerlukan bantuan / perawatan khusus di rumah ?( home care, home visit tertentu  dll )
+                        </td>
+                        <td>
+                        	<input type='radio' name='11' value='Tidak'> TIDAK
+                          &nbsp; &nbsp; &nbsp; &nbsp;
+                          <input type='radio' name='11' value='Ya'> YA, Jelaskan
+                        </td>
+                        <td>
+                        	<input type="text" name="NO11[]" style="width:100%" value="{VNO11}">
+                        </td>
+                    </tr>
+                    <tr>
+                    	<td colspan="4" class="group tits" style="width:100%">
+                        	D. CATATAN LAIN
+                        </td>
+                    </tr>
+                    <tr>
+                    	<td colspan="4">
+                        	<textarea cols="200" rows="5"></textarea>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td colspan="2" class="group tits">Form Perencanaan Pulang (Discharge Planning)</td>
+                    </tr>
+                    <tr>
+                        <td class="label">Pasien dan keluarga diberikan informasi tentang perencanaan pulang</td>
+                        <td>
+                            <select name="is_informasi" id="is_informasi" {CHKDISABLE}>
+                                <option value="1" {CHKINFO1}>Ya</option>
+                                <option value="0" {CHKINFO2}>Tidak</option>
+                            </select>
+                        </td>
+                    </tr>
+                    <!--
+                    <tr>
+                        <td width="35%" class="label">Lama Perawatan Rata - Rata</td>
+                        <td><input type="text"> Hari</td>
+                    </tr>
+                    <tr>
+                        <td class="label">Tanggal Perencanaan Pulang</td>
+                        <td><input type="text" style="text-align: center;"></td>
+                    </tr>
+                    -->
+                    <tr>
+                        <td class="label">Transportasi yang akan digunakan saat pulang</td>
+                        <td>
+                            <select name="transportasi" id="transportasi" style="width: 20%" onclick="tampil();" {CHKDISABLE}>
+                                <option value="0" {CHKTRANSPORT1}>-</option>
+                                <option value="Ambulance" {CHKTRANSPORT2}>Ambulance</option>
+                                <option value="Kendaraan Pribadi" {CHKTRANSPORT3}>Kendaraan Pribadi</option>
+                                <option value="Lain-lain" {CHKTRANSPORT4}>Lain-lain</option>
+                            </select>
+                            <input type="text" placeholder="Isi jika dipilih lain-lain" style="width: 75%;display:{DISPTRANSPORT};" name="transportasi_note" id="transportasi_note" value="{vtransportasi_note}" {CHKDISABLE}>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="label">Alat bantu yang digunakan saat di rumah</td>
+                        <td>
+                            <select name="alat_bantu" id="alat_bantu" style="width: 20%" onclick="tampil();" {CHKDISABLE}>
+                                <option value="0" {CHKALAT1}>-</option>
+                                <option value="Tongkat" {CHKALAT2}>Tongkat</option>
+                                <option value="Kursi Roda" {CHKALAT3}>Kursi Roda</option>
+                                <option value="Walker" {CHKALAT4}>Walker</option>
+                                <option value="Lain-lain" {CHKALAT5}>Lain-lain</option>
+                            </select>
+                            <input type="text" placeholder="Isi jika dipilih lain-lain" style="width: 75%;display:{DISPALAT};" name="alat_bantu_note" id="alat_bantu_note" value="{valat_bantu_note}" {CHKDISABLE}>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="label">Perawatan lanjutan yang diberikan di rumah</td>
+                        <td>
+                            <select name="perawatan_lanjutan" id="perawatan_lanjutan" {CHKDISABLE}>
+                                <option value="0" {CHKPERAWATAN1}>-</option>
+                                <option value="Perawatan luka" {CHKPERAWATAN2}>Perawatan luka</option>
+                                <option value="Makan dan minum" {CHKPERAWATAN3}>Makan dan minum</option>
+                                <option value="Pergerakan / perubahan posisi" {CHKPERAWATAN4}>Pergerakan / perubahan posisi</option>
+                                <option value="Mandi dan Oral Hygiene" {CHKPERAWATAN5}>Mandi dan Oral Hygiene</option>
+                            </select>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <table width="100%">
+                <tbody>
+                    <tr>
+                        <td colspan="6" class="group tits">Pengkaji</td>
+                    </tr>
+                    <tr>
+                        <td class="label" width="10%">Perawat</td>
+                        <td width="23.33%" class="medpro">
+                            <!-- <select name="" style="width: 100%">
+                                <option value="">-</option>
+                                <option value="">Avinda Devi Fatmasari</option>
+                                <option value="">Eka Rosita Alfiatin</option>
+                            </select> -->
+                            {VPERAWAT}
+                        </td>
+                        <td class="label" width="10%">Bidan <span style="color: #ff0000;">*</span></td>
+                        <td width="23.33%" class="medpro">
+                            <!-- <select name="" style="width: 100%">
+                                <option value="">-</option>
+                                <option value="">Nur Azijah</option>
+                                <option value="">Endah Purnamasari</option>
+                            </select> -->
+                            {VBIDAN}
+                        </td>
+                        <td class="label" width="10%">Ahli Gizi</td>
+                        <td width="23.33%" class="medpro">
+                            <!-- <select name="" style="width: 100%">
+                                <option value="">-</option>
+                                <option value="">Gilang Kesuma, dr.</option>
+                            </select> -->
+                            {VAHLIGIZI}
+                        </td>
+                    </tr>
+                    <tr>
+                        <td colspan="6"><span class="warning">* Bila pengkajian persalinan tidak dilakukan, kolom Bidan di abaikan.</span></td>
+                    </tr>
+                </tbody>
+            </table>
+            <input type="hidden" id="edit_form" name="edit_form" value="0" />
+            <input type="submit" value="Simpan">
+            <input type="button" value="Edit" {DISP_BTN} id="edit" onclick="open_edit(); if(document.frm.edit_form.value==1) { document.frm.edit_form.value=0; $(this).val('Edit'); } else { document.frm.edit_form.value=1; $(this).val('Batal Edit'); }">
+            <!-- <input type="button" value="Cetak"> -->
+        </form>
+
+</div>
+<script type="text/javascript">
+function open_edit()
+{
+    var edit = $('#edit_form').val();
+    if(edit == 1)
+    {
+        $(":input").each(function(){
+            var alt = $(this);
+            if(alt.attr("type")!= "button")
+                alt.attr("disabled","true");
+        }); 
+    }
+    else
+    {
+        $(":input").each(function(){
+            var alt = $(this);
+            if(alt.attr("type")!= "button")
+                alt.removeAttr("disabled");
+        });
+    }
+}
+</script>
+<!--End pengkajian_rawat_inap_perawat_discharge.html -->

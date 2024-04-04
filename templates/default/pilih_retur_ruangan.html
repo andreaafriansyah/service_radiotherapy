@@ -1,0 +1,63 @@
+<!-- START: pilih_retur_ruangan.html -->
+
+<script type="text/javascript">
+    function pilih_item (bprid, bpid, bill_no, kode_brg, nama_barang, ygsudah, vol, kode_satuan, amount_sales, ratarata, coaid_credit, coaid_debet, coaid_sales_debet, isdijamin, no_resep, discount, vol_ruangan) {
+        window.opener.add_item (bprid, bpid, bill_no, kode_brg, nama_barang, ygsudah, vol, kode_satuan, amount_sales, ratarata, coaid_credit, coaid_debet, coaid_sales_debet, isdijamin,no_resep, discount, vol_ruangan);
+    }
+</script>
+
+<h1>{TITLE}</h1>
+
+<form name="frm" id="frm" method="POST" action="?mod=retur_resep_popup&cmd=pilih_retur_ruangan&regpid={VREGPID}&kode_gk={VKODE_GK}&{SID}" class="centered" style="width: 300px;">
+    <table width="100%">
+        <tr>
+            <td class="label" width="15%">{KEY}</td>
+            <td width="30%"><input type="text" name="key_search" id="key_search" value="{VKEY}" style="width: 100%;" /></td>
+        </tr>
+    </table>
+
+    <input type="submit" name="lihat" id="lihat" value="{LIHAT}" />
+</form>
+
+<div class="listing">
+    <table width="100%">
+        <thead>
+            <tr>
+                <th width="5%">{NO_BILL}</th>
+                <th width="10%">{RESEP}</th>
+                <th width="5%">{KDOE_BRG}</th>
+                <th width="10%">{NAMA_BRG}</th>
+                <th width="5%">{SDH_RET}</th>
+                <th width="5%">{JML_RES}</th>
+                <th width="5%">{JML_RET}</th>
+                <th width="5%">{SAT}</th>
+                <th width="5%">{HRG}</th>
+                <th width="5%">WACC</th>
+                <th width="5%">{DI_JAMIN}</th>
+                <th width="5%">{DISC}</th>
+                <th width="5%">&nbsp;</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr>
+                <td align="center">{VNO_BILL}</td>
+                <td align="center">{VRESEP}</td>
+                <td align="center">{VKDOE_BRG}</td>
+                <td>{VNAMA_BRG}</td>
+                <td align="center">{VSDH_RET}</td>
+                <td align="center">{VJML}</td>
+                <td align="center">{VJML_RET}</td>
+                <td align="center">{VSAT}</td>
+                <td align="right">{VHRG}</td>
+                <td align="right">{VWACC}</td>
+                <td align="center">{VDI_JAMIN}</td>
+                <td align="center">{VDISC}</td>
+                <td align="center">{VFUNGSI}</td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+    </table>
+</div>
+
+<!-- END: pilih_retur_ruangan.html -->

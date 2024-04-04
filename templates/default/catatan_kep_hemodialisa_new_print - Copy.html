@@ -1,0 +1,707 @@
+<!--start catatan_kep_hemodialisa.html-->
+
+<style type="text/css">
+
+table tr td input {
+border:none;
+	height:5px;	
+	margin:0px;
+	padding:0px;
+	margin-right:3px;
+}
+
+table tr td .group{
+	height:10px;
+	padding:0px;
+	margin:0px;
+	}
+
+.label {
+	padding:0px;
+	height:10px;
+	margin:0px;
+	}
+
+</style>
+
+<script>
+
+
+function printpage(){
+	document.getElementById('divButtons').style.display='none';
+	window.print();
+	window.close();
+	}
+
+
+$(document).ready(function() {
+{ROW}
+
+	$('#addrow').click(function() {
+		addRow('','','','','','','','','','','');
+	});
+
+
+});
+//		function addRow(tableID) {
+
+		function addRow(jam,ob,tekvena,tmp,uf,td,nadi,suhu,heparin,ptt,penyulit) {
+
+			var table = document.getElementById("tbl_hd");
+
+			var rowCount = table.rows.length;
+			var row = table.insertRow(rowCount);
+
+
+			var cell1 = row.insertCell(0);
+			cell1.innerHTML = "<input type='text' name='jam["+rowCount+"]' value='"+jam+"'  style='width:90%;font-size:9px;'>";
+
+
+			var cell2 = row.insertCell(1);
+			cell2.innerHTML = "<input type='text' name='ob["+rowCount+"]' value='"+ob+"' style='width:90%;font-size:9px;'>";
+
+			var cell3 = row.insertCell(2);
+			cell3.innerHTML = "<input type='text' name='tekvena["+rowCount+"]' value='"+tekvena+"' style='width:90%;font-size:9px;'>";
+
+			var cell4 = row.insertCell(3);
+			cell4.innerHTML = "<input type='text' name='tmp["+rowCount+"]' value='"+tmp+"' style='width:90%;font-size:9px;'>";
+
+			var cell5 = row.insertCell(4);
+			cell5.innerHTML = "<input type='text' name='uf["+rowCount+"]' value='"+uf+"' style='width:90%;font-size:9px;'>";
+
+			var cell6 = row.insertCell(5);
+			cell6.innerHTML = "<input type='text' name='td["+rowCount+"]' value='"+td+"' style='width:90%;font-size:9px;'>";
+
+			var cell7 = row.insertCell(6);
+			cell7.innerHTML = "<input type='text' name='nadi["+rowCount+"]' value='"+nadi+"' style='width:90%;font-size:9px;'>";
+
+			var cell8 = row.insertCell(7);
+			cell8.innerHTML = "<input type='text' name='suhu["+rowCount+"]' value='"+suhu+"' style='width:90%;font-size:9px;'>";
+
+			var cell9 = row.insertCell(8);
+			cell9.innerHTML = "<input type='text' name='heparin["+rowCount+"]' value='"+heparin+"' style='width:90%;font-size:9px;'>";
+
+			var cell10 = row.insertCell(9);
+			cell10.innerHTML = "<input type='text' name='ptt["+rowCount+"]' value='"+ptt+"' style='width:90%;font-size:9px;'>";
+
+			var cell11 = row.insertCell(10);
+			cell11.innerHTML = "<input type='text' name='penyulit["+rowCount+"]' value='"+penyulit+"' style='width:90%;font-size:9px;'>";
+	
+
+		}
+
+		function deleteRow(tableID) {
+			try {
+			var table = document.getElementById(tableID);
+			var rowCount = table.rows.length;
+
+				for(var i=0; i<rowCount; i++) {
+				var row = table.rows[i];
+				var chkbox = row.cells[0].childNodes[0];
+				if(null != chkbox && true == chkbox.checked) {
+					table.deleteRow(i);
+					rowCount--;
+					i--;
+				}
+
+
+			}
+			}catch(e) {
+				alert(e);
+			}
+		}
+
+
+function tampilpage1()
+{
+	document.getElementById('page1').style.display = '';
+	document.getElementById('page2').style.display = 'none';
+}
+
+function tampilpage2()
+{
+	document.getElementById('page1').style.display = 'none';
+	document.getElementById('page2').style.display = '';
+}
+
+</script>
+
+<div class="print_function" id="divButtons" style="{VIEW_ONLY}">
+  <form method="post" action="?mod=laboratorium_list_order_search_detail&locid={LOCID}&{SID}">
+    <input type="button" value="Close" onclick="JavaScript:window.close();" />
+    <!--{VGROUP} -->
+    <input id="print" name="print" type="button" value = "print" onclick="printpage();" />
+  </form> 
+</div>
+
+
+<div class="print">
+
+<div style="float:left; widows:50%; font-size:10px">
+
+<img src="{VLOGO}" style="height: 60px; float:left; margin-right:10px;" />
+<div style="clear:both"></div>
+<div class="hinfo" style="margin-top:5px; margin-left:15px; font-size:10px; font-family:Arial, Helvetica, sans-serif; font-weight:bold">
+    {VADDRESS}<br>
+    Phone/Fax : {VPHONE} / {VFAX}
+    <br><br>
+</div>
+	
+</div>
+
+
+
+<div align="right" style="text-align:left; width:50%; float:right">
+
+<h1 style="margin:auto; padding:0px;">HASIL DIALISA HARIAN</h1>
+<table width="100%" border="0" style="font-size:9px">
+  <tr>
+    <td height='10px' >Nama</td>
+    <td height='10px'>: {VNAMAPASIEN}</td>
+    <td height='10px'>No. RM</td>
+    <td height='10px'>: {VNORM}</td>
+  </tr>
+  <tr>
+    <td height='10px'>Tanggal</td>
+    <td height='10px' colspan="3">:  {VSTART}</td>
+    </tr>
+</table>
+
+</div>
+
+<div style="clear:both">
+<H3 style="margin:0; padding:0; font-size:11px"><u>PEMERIKSAAN DA	RAH PRA - DIALISA</u></H3>
+</div>
+<table width="100%" border="0" style="font-size:9px">
+  <tr>
+    <td height='10px' width="5" class="label">1</td>
+    <td height='10px' width="50" class="label" >KELUHAN</td>
+    <td height='10px' width="85%">{VKELUHAN}</td>
+  </tr>
+  <tr>
+    <td height='10px' class="label">2</td>
+    <td height='10px' class="label">PEMR FISIK</td>
+    <td height='10px'>
+<input type="checkbox" style="margin:0; padding:0; height:10px" disabled="disabled" name="pfisik"  id="pfisika" value="jvp"  {VPFISIKA}/>JVP 
+	{VPFISIKJVP} cm
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<input type="checkbox" style="margin:0; padding:0; height:10px" disabled="disabled"  name="pfisik" id="pfisik" value="dehidrasi" {VPFISIKB}/> dehidrasi
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<input type="checkbox" style="margin:0; padding:0; height:10px" disabled="disabled" name="pfisik" id="pfisik" value="overhidrasi"  {VPFISIKC}/> overdehidrasi
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<input type="checkbox" style="margin:0; padding:0; height:10px" disabled="disabled" name="pfisik" id="pfisik" value="other"  {VPFISIKD}/> 
+	&nbsp;{VPFISIKOTHER}
+
+</td>
+  </tr>
+  <tr>
+    <td height='10px' class="label">&nbsp;</td>
+    <td height='10px' class="label">Keadaan umum</td>
+    <td height='10px'>
+<input type="checkbox" style="margin:0; padding:0; height:10px" disabled="disabled" name="kumum" value="baik" {VKUMUMA} />  Baik  
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<input type="checkbox" style="margin:0; padding:0; height:10px" disabled="disabled" name="kumum" value="sedang" {VKUMUMB}/>  Sedang  
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<input type="checkbox" style="margin:0; padding:0; height:10px" disabled="disabled" name="kumum" value="buruk" {VKUMUMC}/>   Buruk 
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<input type="checkbox" style="margin:0; padding:0; height:10px" disabled="disabled" name="kumum" value="pre-koma" {VKUMUMD}/>  Pre-Koma  
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<input type="checkbox" style="margin:0; padding:0; height:10px" disabled="disabled" name="kumum" value="other" {VKUMUME}/> {VKEADAANUMUMOTHER}
+    </td>
+  </tr>
+  <tr>
+    <td height='10px' class="label">&nbsp;</td>
+    <td height='10px' class="label">Respirasi</td>
+    <td height='10px'>
+<input type="checkbox" style="margin:0; padding:0; height:10px" disabled="disabled" name="respirasi" value="normal" {VRESA} />  Normal  
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<input type="checkbox" style="margin:0; padding:0; height:10px" disabled="disabled" name="respirasi" value="asidosis" {VRESB}/>  Asidosis  
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<input type="checkbox" style="margin:0; padding:0; height:10px" disabled="disabled" name="respirasi" value="frekw" {VRESC}/>  
+Frekw : {VRESFREK}
+Sifat : {VRESSIFAT}  
+    </td>
+  </tr>
+  <tr>
+    <td height='10px' class="label">&nbsp;</td>
+    <td height='10px' class="label">Nadi</td>
+    <td height='10px'>
+	<input type="checkbox" style="margin:0; padding:0; height:10px" disabled="disabled" name="nadi" value="normal" {VNADA} />  Normal      
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;	<input type="checkbox" style="margin:0; padding:0; height:10px" disabled="disabled" name="nadi" value="ireguler" {VNADB}/>  Ireguler      
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<input type="checkbox" style="margin:0; padding:0; height:10px" disabled="disabled" name="nadi" value="frekw" {VNADC}/>  
+Frekw : {VNADIFREK}  
+Sifat : {VNADISIFAT}  
+    </td>
+  </tr>
+  <tr>
+    <td height='10px' class="label">&nbsp;</td>
+    <td height='10px' class="label">Pemr ORGAN</td>
+    <td height='10px'>{VORGAN}
+    </td>
+  </tr>
+  <tr>
+    <td height='10px' class="label">3</td>
+    <td height='10px' class="label">KESIMPULAN</td>
+    <td height='10px'>
+{VKESIMPULAN}    </td>
+  </tr>
+</table>
+
+<H3 style=" padding:0;text-decoration:underline; font-size:9px; margin:0">Prescription for HD : <br>DIALISA</H3>
+
+<table width="100%" style="font-size:9px">
+  <tr>
+    <td height='10' class="label" width="50"> Dialisis Ke : </td>
+    <td height='10' width="199">{VDIALISIS} </td>
+    <td height='10' class="label" width="127"> Mesin	Nomor	: </td>
+    <td width="55" height='10'>{VMESIN}</td>
+    <td height='10' width="64">Mulai Jam :{VHH}:{VMM}</td>
+  </tr>
+  <tr>
+    <td height='10' class="label">Tipe Ginjal</td>
+    <td height='10'>{VGINJAL} (N/R)</td>
+    <td height='10' class="label">  Selesai</td>
+    <td height='10' colspan="2">{VEND}</td>
+    </tr>
+  <tr>
+    <td colspan="2" rowspan="3" >&nbsp;</td>
+    <td height='10' class="label">(A) Lama</td>
+    <td height='10' colspan="2">{VLAMA} 
+    (jam/menit)</td>
+  </tr>
+  <tr>
+    <td height='10' class="label">(B) TMP / UF</td>
+    <td height='10' colspan="2">{VTMP}
+      &nbsp;Qb.&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: {VUF}</td>
+  </tr>
+  <tr>
+    <td height='10' class="label">(AB) BBKering</td>
+    <td height='10' colspan="2">{VBBKERING} &nbsp;Kg
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Tek. Vena 
+: {VVENA}</td>
+  </tr>
+  <tr>
+    <td height='10' class="label">Dialisa</td>
+    <td height='10' colspan="4">
+      <input type="checkbox" style="margin:0; padding:0; height:10px" disabled="disabled" name="dialisa" value="asetat" {VDIALISAA}/>  asetat
+      &nbsp;&nbsp;&nbsp;<input type="checkbox" style="margin:0; padding:0; height:10px" disabled="disabled" name="dialisa" value="bikarbonat" {VDIALISAB}/>  
+      bikarbonat 
+      &nbsp;&nbsp; {VBKARBON} meg/L BB &nbsp;&nbsp;&nbsp;&nbsp;Pasca HD y.l 
+      &nbsp;&nbsp;{VBKARBONP} Kg 
+      &nbsp;&nbsp;&nbsp;<input type="checkbox" style="margin:0; padding:0; height:10px" disabled="disabled" name="dialisa" value="asetat + bik. nat" {VDIALISAC}/>  
+      asetat + bik. nat
+      &nbsp;&nbsp;&nbsp;<input type="checkbox" style="margin:0; padding:0; height:10px" disabled="disabled" name="dialisa" value="kalsium" {VDIALISAD} />  
+      Kalsium (K)<br>
+      
+      
+    </td>
+    </tr>
+  <tr>
+    <td height='10' class="label">Jenis Dialisa</td>
+    <td height='10' colspan="4">
+      <input type="checkbox" style="margin:0; padding:0; height:10px" disabled="disabled" name="jenisdialisa" value="1" {VJDIALA}/> single needle
+      &nbsp;&nbsp;&nbsp;<input type="checkbox" style="margin:0; padding:0; height:10px" disabled="disabled" name="jenisdialisa" value="2" {VJDIALB}/> 
+      double 
+      &nbsp;&nbsp;&nbsp;<input type="checkbox" style="margin:0; padding:0; height:10px" disabled="disabled" name="jenisdialisa" value="3" {VJDIALC}/> 
+      Lain Lain : {VDIALAIN}</td>
+    </tr>
+  <tr>
+    <td height='10' class="label">Conductivity</td>
+    <td height='10'>{VCONDUCT} ms</td>
+    <td height='10' colspan="3" rowspan="4" align="center" valign="top">
+    
+    <table width="90%" style="font-size:9px" border="1">
+      <tr align="center">
+        <td height='10px'>&nbsp;</td>
+        <td height='10px' class="label">Pra HD</td>
+        <td height='10px' class="label">Pasca HD</td>
+      </tr>
+      <tr>
+        <td height='10px' class="label">Berat badan ( Kg )</td>
+        <td height='10px'>{PRA_BB}</td>
+        <td height='10px'>{PASCA_BB}</td>
+      </tr>
+      <tr>
+        <td height='10px' class="label">Tek Darah (mmHg)</td>
+        <td height='10px'>{PRA_TEKDA}</td>
+        <td height='10px'>{PASCA_TEKDA}</td>
+      </tr>
+      <tr>
+        <td height='10px' class="label">HB (gr %)</td>
+        <td height='10px'>{PRA_HB}</td>
+        <td height='10px'>{PASCA_HB}</td>
+      </tr>
+      <tr>
+        <td height='10px' class="label">Lekosit</td>
+        <td height='10px'>{PRA_LEK}</td>
+        <td height='10px'>{PASCA_LEK}</td>
+      </tr>
+      <tr>
+        <td height='10px' class="label">Urea N ( mg % )</td>
+        <td height='10px'>{PRA_UREA}</td>
+        <td height='10px'>{PASCA_UREA}</td>
+      </tr>
+      <tr>
+        <td height='10px' class="label">Kreatinin ( mg % )</td>
+        <td height='10px'>{PRA_KREA}</td>
+        <td height='10px'>{PASCA_KREA}</td>
+      </tr>
+      <tr>
+        <td height='10px' class="label">Na (Meg/1 )</td>
+        <td height='10px'>{PRA_NA}</td>
+        <td height='10px'>{PASCA_NA}</td>
+      </tr>
+      <tr>
+        <td height='10px' class="label">K (Meg/1 )</td>
+        <td height='10px'>{PRA_K}</td>
+        <td height='10px'>{PASCA_K}</td>
+      </tr>
+    </table></td>
+    </tr>
+  <tr>
+    <td height='10' colspan="2" >
+    
+<H3 style="margin:0px; font-size:9px; padding:0">HEPRARINISASI<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;INTERMITEN ( I )</H3>
+</td>
+  </tr>
+    <td height='10' colspan="2" align="center">
+    
+    <table width="100%" border="0" style="font-size:9px">
+      <tr>
+        <td height='10px' width="34%" class="label">Dosis Awal</td>
+        <td height='10px' width="21%">: {DOSISAWAL}  U.</td>
+        <td height='10px' width="18%" class="label">Jam Ke 1</td>
+        <td height='10px' width="27%">:{JAM1}  U. </td>
+      </tr>
+      <tr>
+        <td height='10px' class="label">Jam ke 2</td>
+        <td height='10px'>: {JAM2} U. </td>
+        <td height='10px' class="label">Jam ke 3</td>
+        <td height='10px'>: {JAM3} U. </td>
+      </tr>
+      <tr>
+        <td height='10px' class="label">Jam ke 4</td>
+        <td height='10px'>: {JAM4} U. </td>
+        <td height='10px' class="label">Jam Ke 5</td>
+        <td height='10px'>: {JAM5} U. </td>
+      </tr>
+      <tr>
+        <td height='10px' class="label">Jam ke 6</td>
+        <td height='10px'>: {JAM6} U. </td>
+        <td height='10px' class="label">Jam ke {JAMKE} </td>
+        <td height='10px'>: {JAMLAIN} U. </td>
+      </tr>
+      <tr>
+        <td height='10px' class="label">KONTINU (k)</td>
+        <td height='10px' colspan="3">: {KONTINU} </td>
+        </tr>
+      <tr>
+        <td height='10px' class="label">Dosis Awal</td>
+        <td height='10px'>: {DOSKON} U. </td>
+        <td height='10px' colspan="2">{KONTINU2} U. /jam</td>
+        </tr>
+      <tr>
+        <td height='10px' class="label">REGIONAL (R)</td>
+        <td height='10px' colspan="3">: {REGIONAL} U. </td>
+        </tr>
+      <tr>
+        <td height='10px' class="label">Heparin</td>
+        <td height='10px' colspan="3">: {HEPARIN} ml</td>
+        </tr>
+      <tr>
+        <td height='10px' class="label">Protamin S</td>
+        <td height='10px' colspan="3">: {PROTAMIN} </td>
+        </tr>
+      <tr>
+        <td height='10px' class="label">Free Heparin</td>
+        <td height='10px' colspan="3">: {FREEHEPARIN}</td>
+        </tr>
+      <tr>
+        <td height='10px' class="label">Blood Access</td>
+        <td height='10px' colspan="3">:{BA}</td>
+      </tr>
+    </table>
+   </td>
+  </tr>
+  </table>
+
+
+<H3 style="margin:0px; font-size:9px; padding:0; margin-bottom:10px">PENYULIT SELAMA HD: </H3>
+<div style="float:left; width:25%; font-size:10px; font-family:Arial, Helvetica, sans-serif">
+<input type="checkbox" style="margin:0; padding:0; height:10px" disabled="disabled" name="penyulithd" value="1" {PENYUL1} />
+Shunt problem
+</div>
+
+<div style="float:left; width:25%; font-size:10px; font-family:Arial, Helvetica, sans-serif">
+	<input type="checkbox" style="margin:0; padding:0; height:10px" disabled="disabled" name="penyulithd" value="2" {PENYUL2}/> Sakit kepala
+</div>
+
+<div style="float:left; width:25%; font-size:10px; font-family:Arial, Helvetica, sans-serif">
+	<input type="checkbox" style="margin:0; padding:0; height:10px" disabled="disabled" name="penyulithd" value="3" {PENYUL3}/> Sakit Dada
+</div>
+
+<div style="float:left; width:25%; font-size:10px; font-family:Arial, Helvetica, sans-serif">
+<input type="checkbox" style="margin:0; padding:0; height:10px" disabled="disabled" name="penyulithd" value="3" {PENYUL3}/> Sakit Dada
+</div>
+
+
+<div style="float:left; width:25%; font-size:10px; font-family:Arial, Helvetica, sans-serif">
+<input type="checkbox" style="margin:0; padding:0; height:10px" disabled="disabled" name="penyulithd" value="4" {PENYUL4}/>
+      Mengigil / Dingin
+</div>
+
+<div style="float:left; width:25%; font-size:10px; font-family:Arial, Helvetica, sans-serif">
+<input type="checkbox" style="margin:0; padding:0; height:10px" disabled="disabled" name="penyulithd" value="5" {PENYUL5}/> 
+    Pendarahan
+</div>
+
+<div style="float:left; width:25%; font-size:10px; font-family:Arial, Helvetica, sans-serif">
+<input type="checkbox" style="margin:0; padding:0; height:10px" disabled="disabled" name="penyulithd" value="6" {PENYUL6}/>
+      Mual &amp; Muntah
+</div>
+
+<div style="float:left; width:25%; font-size:10px; font-family:Arial, Helvetica, sans-serif">
+<input type="checkbox" style="margin:0; padding:0; height:10px" disabled="disabled" name="penyulithd" value="7" {PENYUL7}/> 
+    Aritmia
+</div>
+
+<div style="float:left; width:25%; font-size:10px; font-family:Arial, Helvetica, sans-serif">
+<input type="checkbox" style="margin:0; padding:0; height:10px" disabled="disabled" name="penyulithd" value="8" {PENYUL8}/> 
+    Panas Badan
+</div>
+
+<div style="float:left; width:25%; font-size:10px; font-family:Arial, Helvetica, sans-serif">
+<input type="checkbox" style="margin:0; padding:0; height:10px" disabled="disabled" name="penyulithd" value="9" {PENYUL9}/>
+    Pelemahan Umum 
+</div>
+
+<div style="float:left; width:25%; font-size:10px; font-family:Arial, Helvetica, sans-serif">
+<input type="checkbox" style="margin:0; padding:0; height:10px" disabled="disabled" name="penyulithd" value="10" {PENYUL10}/>
+    Penglihatan Kabur
+</div>
+
+<div style="float:left; width:25%; font-size:10px; font-family:Arial, Helvetica, sans-serif">
+<input type="checkbox" style="margin:0; padding:0; height:10px" disabled="disabled" name="penyulithd" value="11" {PENYUL11}/>
+    Hipotensi
+</div>
+
+<div style="float:left; width:25%; font-size:10px; font-family:Arial, Helvetica, sans-serif">
+<input type="checkbox" style="margin:0; padding:0; height:10px" disabled="disabled" name="penyulithd" value="12" {PENYUL12}/>
+      Kram Badan
+</div>
+
+<div style="float:left; width:25%; font-size:10px; font-family:Arial, Helvetica, sans-serif">
+<input type="checkbox" style="margin:0; padding:0; height:10px" disabled="disabled" name="penyulithd" value="13" {PENYUL13}/>
+    Dehidrasi
+</div>
+
+<div style="float:left; width:25%; font-size:10px; font-family:Arial, Helvetica, sans-serif">
+<input type="checkbox" style="margin:0; padding:0; height:10px" disabled="disabled" name="penyulithd" value="14" {PENYUL14}/>
+    Muscle Twithing
+</div>
+
+<div style="float:left; width:25%; font-size:10px; font-family:Arial, Helvetica, sans-serif">
+<input type="checkbox" style="margin:0; padding:0; height:10px" disabled="disabled" name="penyulithd" value="15" {PENYUL15}/>
+    Hipertensi
+</div>
+
+<div style="float:left; width:25%; font-size:10px; font-family:Arial, Helvetica, sans-serif">
+<input type="checkbox" style="margin:0; padding:0; height:10px" disabled="disabled" name="penyulithd" value="16" {PENYUL16}/>
+      Mialgis
+</div>
+
+<div style="float:left; width:25%; font-size:10px; font-family:Arial, Helvetica, sans-serif">
+<input type="checkbox" style="margin:0; padding:0; height:10px" disabled="disabled" name="penyulithd" value="17" {PENYUL17}/>
+    Pucat
+</div>
+
+<div style="float:left; width:25%; font-size:10px; font-family:Arial, Helvetica, sans-serif">
+<input type="checkbox" style="margin:0; padding:0; height:10px" disabled="disabled" name="penyulithd" value="18" {PENYUL18}/>
+    Kejang (seizures)
+</div>
+
+<div style="float:left; width:25%; font-size:10px; font-family:Arial, Helvetica, sans-serif">
+<input type="checkbox" style="margin:0; padding:0; height:10px" disabled="disabled" name="penyulithd" value="19" {PENYUL19}/>
+    Lekemia
+</div>
+
+<div style="float:left; width:25%; font-size:10px; font-family:Arial, Helvetica, sans-serif">
+<input type="checkbox" style="margin:0; padding:0; height:10px" disabled="disabled" name="penyulithd" value="20" {PENYUL20}/>
+      Lumbago
+</div>
+
+<div style="float:left; width:25%; font-size:10px; font-family:Arial, Helvetica, sans-serif">
+<input type="checkbox" style="margin:0; padding:0; height:10px" disabled="disabled" name="penyulithd" value="21" {PENYUL21}/>
+    Gatal-gatal
+</div>
+
+<div style="float:left; width:25%; font-size:10px; font-family:Arial, Helvetica, sans-serif">
+<input type="checkbox" style="margin:0; padding:0; height:10px" disabled="disabled" name="penyulithd" value="22" {PENYUL22}/>
+    Koma
+</div>
+
+<div style="float:left; width:25%; font-size:10px; font-family:Arial, Helvetica, sans-serif">
+<input type="checkbox" style="margin:0; padding:0; height:10px" disabled="disabled" name="penyulithd" value="23" {PENYUL23}/>
+    Perikarditis
+</div>
+
+<div style="float:left; width:25%; font-size:10px; font-family:Arial, Helvetica, sans-serif">
+<input type="checkbox" style="margin:0; padding:0; height:10px" disabled="disabled" name="penyulithd" value="24" {PENYUL24}/>
+      Nyeri Sendi
+</div>
+
+<div style="float:left; width:25%; font-size:10px; font-family:Arial, Helvetica, sans-serif">
+<input type="checkbox" style="margin:0; padding:0; height:10px" disabled="disabled" name="penyulithd" value="25" {PENYUL25}/>
+    Alergi thd. Dialyzor
+</div>
+
+<div style="float:left; width:25%; font-size:10px; font-family:Arial, Helvetica, sans-serif">
+<input type="checkbox" style="margin:0; padding:0; height:10px" disabled="disabled" name="penyulithd" value="26" {PENYUL26}/>
+    Pusing
+</div>
+
+<div style="float:left; width:25%; font-size:10px; font-family:Arial, Helvetica, sans-serif">
+<input type="checkbox" style="margin:0; padding:0; height:10px" disabled="disabled" name="penyulithd" value="27" {PENYUL27}/>
+      &nbsp;{PENYULTEXT}
+</div>
+
+<div style="clear:both"></div>
+<H3 style="margin:0px; font-size:9px; padding:0; margin-top:10px;">PENGOBATAN SELAMA HD :</H3>
+
+<table width="100%" border="0" style="font-size:9px; line-height:12px; padding:0px;">
+  <tr>
+        <td height='10px' colspan="2" style="padding:0"><strong>1. TRANSFUSI DARAH
+          &nbsp;&nbsp;&nbsp;{TRANSFUSI}&nbsp;&nbsp;
+          Labu</strong></td>
+        <td height='10px' colspan="2" style="padding:0"><strong>2. TERAPI CAIRAN</strong></td>
+ </tr>
+  <tr>
+            <td height='10px' style="padding:0"><strong>&nbsp;&nbsp;&nbsp;&nbsp;Golongan Darah </strong></td>
+            <td height='10px' style="padding:0">: 
+              <input type="checkbox" style="margin:0; padding:0; height:10px" disabled="disabled" name="goldar" value="a" {GOLDARA}/>
+        A
+         &nbsp;&nbsp;&nbsp; <input type="checkbox" style="margin:0; padding:0; height:10px" disabled="disabled" name="goldar" value="b" {GOLDARB}/>
+        B
+        &nbsp;&nbsp;&nbsp;<input type="checkbox" style="margin:0; padding:0; height:10px" disabled="disabled" name="goldar" value="ab" {GOLDARC}/>
+        AB
+        &nbsp;&nbsp;&nbsp;<input type="checkbox" style="margin:0; padding:0; height:10px" disabled="disabled" name="goldar" value="o" {GOLDARD}/>
+        O</td>
+            <td height='10px' width="23%"><strong>Na CL 0,9 %</strong></td>
+            <td height='10px' width="25%">: {TERAPI_9} cc</td>
+  </tr>
+
+  <tr>
+    <td height='10px' width="21%" style="padding:0"><strong>3. OBAT - OBATAN </strong></td>
+    <td height='10px' width="31%"style="padding:0" >: {OBATAN}</td>
+    <td height='10px' style="padding:0"><strong>&nbsp;&nbsp;&nbsp;Na CL 3 %</strong></td>
+    <td height='10px' style="padding:0">&nbsp;&nbsp;&nbsp;: {TERAPI_3} cc</td>
+  </tr>
+  <tr>
+    <td height='10px' style="padding:0">&nbsp;&nbsp;&nbsp;&nbsp;{OBATLAIN}</td>
+    <td height='10px' style="padding:0">: {OBAT_LAIN_ISI}</td>
+    <td height='10px' style="padding:0"><strong>&nbsp;&nbsp;&nbsp;Glukosa 40 %</strong></td>
+    <td height='10px' style="padding:0">&nbsp;&nbsp;&nbsp;: {TERAPI_GLU} cc</td>
+  </tr>
+  <tr>
+    <td height='10px' style="padding:0">&nbsp;&nbsp;&nbsp;&nbsp;{OBATLAIN2}</td>
+    <td height='10px' style="padding:0">: {OBAT_LAIN_ISI2}</td>
+    <td height='10px' style="padding:0"><strong>
+      &nbsp;&nbsp;&nbsp;{TERAPI_LAIN}
+       %</strong></td>
+    <td height='10px' style="padding:0">&nbsp;&nbsp;&nbsp;: {TERAPI_LAIN_ISI} cc</td>
+  </tr>
+</table>
+
+<H3 style="margin:0px; font-size:9px; padding:0">PEMERIKSAAN PASCA - DIALIS : </H3>
+
+<table width="100%" border="0" style="font-size:9px">
+  <tr>
+    <td height='10px' width="30%" style="padding:0">1. Keluhan</td>
+    <td height='10px' width="33%" style="padding:0">&nbsp;&nbsp;&nbsp;:  {PASCA_KELUHAN}</td>
+    <td height='10px' width="37%" rowspan="3" style="text-align:left; padding:0" valign="top">
+    
+<div style="width:100%; min-height:50px; padding:5px; border:#000 solid 1px">
+    Catatan Untuk HD yad :
+    <br>
+ {CATATAN}
+</div> 
+   </td>
+  </tr>
+  <tr>
+    <td height='10px'>2. PEMR. FISIK</td>
+    <td height='10px'>: {PASCA_PEMRFISIK}</td>
+    </tr>
+  <tr>
+    <td height='10px'>3. KESIMPULAN</td>
+    <td height='10px'>: {PASCA_KESIMPULAN}</td>
+    </tr>
+</table>
+
+
+<div style="page-break-after:always"></div>
+
+<H3 style="margin:0px; font-size:10px; padding:0">PENGAWASAN SELAMA HD : </H3>
+
+<table width="100%" border="0" style="font-weight:bold; font-size:9px">
+  <tr>
+    <td height='10px' width="15%"  style="padding:0">1. Vol Priming</td>
+    <td height='10px' width="20%" style="padding:0" align="right">{VOLPRIMING} cc</td>
+    <td height='10px' width="18%" style="padding:0">&nbsp;</td>
+    <td height='10px' width="23%" style="padding:0">Substitusi Bikarbonat </td>
+    <td height='10px' width="24%" style="padding:0">: {SUBSTKARBON}</td>
+  </tr>
+  <tr>
+    <td height='10px' style="padding:0">2. Cairan Masuk</td>
+    <td height='10px' align="right" style="padding:0">{CAIRANMASUK} cc</td>
+    <td height='10px' style="padding:0">&nbsp;</td>
+    <td height='10px' colspan="2" style="padding:0">(Dosis = 0.014mol &nbsp;&nbsp;&nbsp;/kg/BB/menit)</td>
+    </tr>
+  <tr>
+    <td height='10px' style="padding:0">&nbsp;&nbsp;&nbsp;&nbsp;Sisa Priming</td>
+    <td height='10px' align="right" style="padding:0">{SISAPRIMING} cc</td>
+    <td height='10px'  style="padding:0">&nbsp;</td>
+    <td height='10px'  style="padding:0">DOSIS BIKARBONAT </td>
+    <td height='10px'  style="padding:0">: {DOSISKARBON} CC/JAM tts/menit</td>
+  </tr>
+  <tr>
+    <td height='10px'  style="padding:0">&nbsp;&nbsp;&nbsp;&nbsp;Cairan Drips</td>
+    <td height='10px' align="right" style="padding:0">{CAIRANDRIPS} cc</td>
+    <td height='10px' style="padding:0">&nbsp;</td>
+    <td height='10px' style="padding:0">&nbsp;</td>
+    <td height='10px' style="padding:0">&nbsp;</td>
+  </tr>
+  <tr>
+    <td height='10px' style="padding:0">&nbsp;&nbsp;&nbsp;&nbsp;Darah</td>
+    <td height='10px' style="padding:0" align="right">{DARAH} cc</td>
+    <td height='10px' style="padding:0">&nbsp;</td>
+    <td height='10px' style="padding:0">&nbsp;</td>
+    <td height='10px' style="padding:0">&nbsp;</td>
+  </tr>
+  <tr>
+    <td height='10px' style="padding:0">&nbsp;&nbsp;&nbsp;&nbsp;Wash Out</td>
+    <td height='10px' style="padding:0" align="right"> {WASHOUT} cc</td>
+    <td height='10px' style="padding:0">&nbsp;</td>
+    <td height='10px' style="padding:0">&nbsp;</td>
+    <td height='10px' style="padding:0">&nbsp;</td>
+  </tr>
+  <tr>
+    <td height='10px' style="padding:0">JUMLAH</td>
+    <td height='10px' style="border-top:#000 solid 2px; padding:0">&nbsp;</td>
+    <td height='10px' style="padding:0">&nbsp;</td>
+    <td height='10px' style="padding:0">&nbsp;</td>
+    <td height='10px' style="padding:0">&nbsp;</td>
+  </tr>
+</table>
+
+
+    <div style="clear:both; height:10px"></div>
+
+<table width="100%" border="0" id="tbl_hd" style="font-size:9px">
+  <tr align="center">
+    <td height='10px' class="label">JAM</td>
+    <td height='10px' class="label">Ob</td>
+    <td height='10px' class="label">Tek. Vena</td>
+    <td height='10px' class="label">TMP</td>
+    <td height='10px' class="label">UF</td>
+    <td height='10px' class="label">TD</td>
+    <td height='10px' class="label">Nadi</td>
+    <td height='10px' class="label">Suhu</td>
+    <td height='10px' class="label">Heparin</td>
+    <td height='10px' class="label">PTT</td>
+    <td height='10px' class="label">Penyulit/Tindakan</td>
+  </tr>
+</table>
+</div>
+
+<!--end catatan_kep_hemodialisa.html-->

@@ -1,0 +1,33 @@
+<!-- start stok_freeze.html -->
+<div class="general-container">
+	<form method="POST" name="myForm" id="myForm" action="index.php?mod=cssd&cmd={cmd}&{SID}" class="forms" style="width:50%;margin:auto;text-align:center;">
+		<input type="hidden" name="cssdsoid" value="{vcssdsoid}">
+		<header>STOK FREEZE</header>
+		 <div class="padding-10 form-bg">
+		 <input class="btn btn-primary"  type="button" style="text-transform:none;display:{DISP_BTN1};font-size:20pt;"  id="btn_freeze" name="btn_freeze" value="Freeze" onclick="konfirmasi(1,'{vcssdsoid}');"/>
+                <input class="btn btn-primary"  type="button" style="text-transform:none;display:{DISP_BTN2};font-size:20pt;"  id="btn_freeze" name="btn_freeze" value="Unfreeze" onclick="konfirmasi(2,'{vcssdsoid}');"/>
+		 </div>
+		 <footer><p1 style="float:left;font-weight:bold;display:{DISP_BTN2}"><i>User Freeze : {user_freeze} | Tanggal Freeze : {tgl_freeze}</i></p1></footer>
+
+	</form>
+</div>
+<script>
+function konfirmasi(id,cssdsoid){
+	if(id==1){
+		var r = confirm("Apakah anda yakin akan Freeze ?");
+	}else{
+	        var r = confirm("Apakah anda yakin akan Unfreeze ?");
+	}
+	if (r == true) {
+		if(id==1){
+		        window.location.replace('index.php?mod=cssd&cmd=stok_opname_freeze&cssdsoid='+cssdsoid+'','print_penerimaan', 900, 800,'yes');
+		}else{
+			window.location.replace('print.php?mod=cssd&cmd=stok_opname_unfreeze&cssdsoid='+cssdsoid+'','print_penerimaan', 900, 800,'yes');
+		}
+  } else {
+    return false;
+  }
+}
+</script>
+<!-- end stok_freeze.html -->
+

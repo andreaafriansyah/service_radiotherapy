@@ -1,0 +1,162 @@
+<!-- start bill_doctor --> 
+<script language="javascript">
+function set_pot(obj,no)
+{
+	obj1 = GetObjectByName("sharga["+no+"]");
+	obj2 = GetObjectByName("potongan["+no+"]");
+	if(obj.value == '') return false;
+	
+	pot = (obj1.value/100) * obj.value;
+	obj2.value = pot;
+	obj2.value = Math.round(obj2.value);
+	//obj2.value = (Math.ceil(obj2.value/100) * 100);
+	hitungPotongan(no);
+	//window.alert(pot);
+}
+function set_kembalian()
+{	
+	var total = GetObjectByName("total").value;
+	var totalu = GetObjectByName("total_uang").value;
+	var kemb = GetObjectByName("total_kembali");
+	var sis = GetObjectByName("sisa_bayar");
+	var sisa = GetObjectByName("sisa").value;
+	
+	
+	//alert(sisa);
+	
+	if(sisa>0 && sisa !=""){
+		sel = totalu-sisa;
+		if(sel>=0){
+			alert("Lunas");
+			kemb.value = sel;
+			sis.value = "0";
+		}
+		else{
+			alert("Ada sisa bayar");
+			sel2=sisa-totalu;
+			kemb.value = "0";
+			sis.value = sel2;			
+		}
+	}
+	else{
+		sel = totalu - total;
+		if(sel>=0){
+			alert("Lunas");
+			kemb.value = sel;
+			sis.value = "0";
+		}
+		else{
+			alert("Ada sisa bayar");
+			sel2=total-totalu;
+			kemb.value = "0";
+			sis.value = sel2;
+		}
+	}
+}
+</script>
+<h1>{TITLE}</h1>
+<link href="../../images/style.css" rel="stylesheet" type="text/css">
+
+<form action="?mod=konsul_gizi_menu2&cmd=billed&bdid={BDID}&idmak={IDMAK}&doc_id={DOC_ID}&{SID}" method="POST" name="bill" enctype="multipart/form-data">
+<table width="100%"  cellpadding="3"  >
+    <tr><td width="14%">{TANGGAL}</td><td width="32%">: {VTANGGAL}</td></tr>      
+    <tr><td>{NAMA}</td><td>: {VNAMA}</td></tr>    
+    <tr><td>{DEPT}</td><td>: {VDEPT}</td></tr>        
+  </table>
+<br>
+ <div class="listing">
+<table width="100%"   >
+<tr align="center"> 
+	<!-- td width="4%" height="30" >&nbsp;</td !-->
+      	<td width="4%" height="30" align="center" class="label" >No</td>
+      	<td width="56%" height="30" align="center" class="label" >{PAKET_NAME}</td>
+      	<td width="10%" height="30" align="center" class="label" >{UNIT}</td>
+      	<td width="15%" height="30" align="center" class="label" >{THARGA}</td>
+      	<!-- td width="13%" height="30" align="center" >{TPOTONGAN}%</td>
+      	<td width="13%" height="30" align="center" >{TPOTONGAN}</td !-->
+      	<td width="20%" height="30" align="center" class="label" >{TJUMLAH}</td>
+      	
+      	<input type="hidden" name="pid" value="{PID}">
+	<input type="hidden" name="idmak" value="{IDMAK}">
+	<input type="hidden" name="bdid" value="{BDID}">
+</tr>
+    
+    <!-- BEGIN DYNAMIC BLOCK: row -->    
+<tr align="center"> 
+	<!-- td align="center" >{CHECK}</td !-->
+      	<td align="right" >{VNO}.</td>
+      	<td align="left" > {VKET} 
+      		<a id="billtypetext_{VNO}" name="billtypetext_{VNO}"></a>         
+      	</td>
+      	<td align="center" >{VUNIT} <input type="hidden" name="unit[{VNO}]" value="{VUNIT}" style="text-align:right;"></td>
+      	<td align="right" ><input name="sharga[{VNO}]" type="{TIPEISI}" class=textbox2 id="sharga[{VNO}]" style="text-align:right;" onChange="if (!checkBlankAndNumber(this))return false;hitungHarga({VNO});" value="{VSHARGA}"> 
+        <input type="hidden" name="harga[{VNO}]" value="{VHARGA}">
+	<input type="hidden" name="amount_normal[{VNO}]" value="{VHARGANORMAL}">
+	</td>
+      	<td align="right" >
+      		<input type="button" name="jumlah[{VNO}]" value="{VHARGATOT}" class=textbox2 size=10 style="text-align:right;"> 
+        <input type="hidden" name="amount[{VNO}]" value="{VHARGATOT}">		
+	<input type="hidden" name="sharedoc[{VNO}]" value="{VSHAREDOC}">
+	<input type="hidden" name="oldshare[{VNO}]" value="0">
+	</td>      	
+</tr>	
+    <!-- END DYNAMIC BLOCK: row -->     
+    
+<tr align="center"> 
+      	<td height="30" colspan="3" class="mandate">SUB TOTAL</td>
+      	<td class="mandate">&nbsp;</td>
+      	<td align="right" class="mandate"><input type="button" name="stot1" class=textbox3 value="{STOT1}" style="text-align:right;"></td>
+      	<td align="right" class="mandate">&nbsp;</td>      	
+</tr>
+<!-- tr align="center" style="display : {DISP_DISC}">
+      	<td colspan="4" align="right">DISCOUNT&nbsp;&nbsp;&nbsp;</td>
+      	<td align="right">
+      		<input name="all_disc" type="text" class="textbox2" id="all_disc" style="text-align:right;" onChange="if(!checkBlankAndNumber(this))return false;set_all_pot();" value="0" size="10"></td>
+      	<td align="right">&nbsp;</td>
+</tr !-->
+<tr align="center"> 
+      	<td colspan="4" align="right">{TOTAL}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td>
+      	<td align="right" > 
+      	<input name="total" type="button" class="textbox3" id="total" style="text-align:right;" value="{TOTHRG}">
+      	</td>
+      	<td align="right">&nbsp;</td>
+</tr>
+<tr align="center"> 
+      	<td colspan="4" align="right">{TOTAL UANG}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td>
+      	<td align="right" > 
+      	<input name="total_uang" type="text" class="textbox3" id="total_uang" style="text-align:right;" onChange="if(!checkBlankAndNumber(this))return false;set_kembalian();" value="">      	
+      	</td>
+      	<td align="right">&nbsp;</td>
+</tr>
+<tr style="display:{HIDDEN};">
+	<td colspan="4" align="right">{SISA_BAYAR}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td>
+	<td align="right" > <input name="sisa" type="text" class="textbox3" id="sisa" style="text-align:right;" value="{VSISA}" readonly>
+	</td>
+	<input name="sisa_bayar" type="hidden" class="textbox3" id="sisa_bayar" style="text-align:right;" >
+	
+	<td align="right">&nbsp;</td>
+</tr>
+
+<tr align="center"> 
+      	<td colspan="4" align="right">{KEMBALIAN}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td>
+      	<td align="right" >
+      	<input name="total_kembali" type="text" class="textbox3" id="total_kembali" style="text-align:right;" >      	
+      	</td>
+      	<td align="right">&nbsp;</td>
+</tr>
+	<input type="hidden" namge="tgl" value="{TGL}">
+
+
+<!-- tr> 
+      	<td colspan="9" ><img src="images/icon/rp.gif"  align="absmiddle" alt="rp" title="{Komponen tidak dijamin oleh perusahaan/asuransi}"> 
+        {Komponen tidak dijamin oleh perusahaan/asuransi}</td>
+</tr !-->
+</table>
+<div align="center">
+<input name="save" type="submit"  value="{SAVE}" > 
+        &nbsp;&nbsp;&nbsp; <input name="button" type="button"  onClick="window.location.replace('?mod=konsul_gizi_menu2&cmd=billing&tgl={TGL}&TMV2=d889766b3d7365879e90b791861e4779');" value="{BACK}">
+ </div>
+</div>
+</form>
+<br>
+<!-- end bill_doctor -->

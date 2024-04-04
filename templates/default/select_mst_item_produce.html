@@ -1,0 +1,173 @@
+<!-- start select_mst_item_produce.html -->
+<script type="text/javascript" src="assets/base/scripts/system/jquery.layout.min.js"></script>
+<script language="javascript" type="text/javascript">
+
+$(document).ready(function() {
+   $('#keyw').focus(); 
+       var barLayout; 
+
+        $('body').layout({ 
+            
+                applyDefaultStyles:     false
+            ,   center__paneSelector:   ".popwrap" 
+            ,   center__onresize:       "middleLayout.resizeAll" 
+
+        });
+
+        $('.popwrap').layout({ 
+            
+                applyDefaultStyles:     false
+            ,   center__paneSelector:   ".popcontent" 
+            ,   center__onresize:       "middleLayout.resizeAll" 
+            ,   north__paneSelector:    ".popheader" 
+            ,   north__size:            112
+            ,   north__resizable:       false
+            ,   north__closable:        false
+            ,   north__spacing_open:    0
+            ,   south__paneSelector:    ".popfooter" 
+            ,   south__size:            45
+            ,   south__resizable:       false
+            ,   south__closable:        false
+            ,   south__spacing_open:    0
+        });
+});
+
+</script>
+<div class="popwrap">
+
+    <div class="popheader clear">
+        <form name="frm" action="?mod=farmasi_get_bahan&cmd=popup_select_item_produce&{SID}" method="POST" id="frm" class="forms clear">
+            <header>{TITLE}</header>
+            <input type="hidden" name="is_log" value="{IS_LOG}" />
+            <input type="hidden" name="target" id="target" value="{VTARGET}" />
+            <input type="hidden" name="kode_gk" id="kode_gk" value="{VKODE_GK}" />
+            <div class="padding-10 form-bg">
+                <fieldset>
+                    <div>
+                        <label class="float-fix">{Nama Item}</label>
+                        <input type="hidden" name="mod" value="farmasi_get_bahan" />
+                        <input type="hidden" name="cmd" value="popup_select_item_produce" />
+                        <input class="float" style="width: 93%;" type="text" name="keyw" size="54" id="keyw" value="{VKEYW}" />
+                        <input class="float append txt" style="padding: 5px 10px 4px 10px;" name="button" type="submit" value="{Search}" />
+                    </div>
+                </fieldset>
+            </div>
+        </form>
+    </div>
+    <div class="popcontent">
+        <table width="100%" class="typ1 strp">
+          <thead align="center">
+          <tr><th width="5%">No</th> 
+              <th>{Nama Item}</th>
+              <th>{Satuan}</th>
+              <th width="7%">{Action}</th>
+          </tr>
+          </thead>
+          <tbody>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+          <tr>
+            <td>{VNO}</td>
+            <td>{VITEM}</td>
+            <td>{VSAT}</td>
+            <td align="center">
+                <input class="btn btn-small btn-default" type="button" name="pilih" id="pilih" value="{Pilih}" style="display:{VDISP}" />
+								<input class="btn btn-small btn-danger" type="button" name="nonaktif" id="nonaktif" value="Non Aktifkan" style="display:{VDISP2}"/>
+								<input class="btn btn-small btn-info" type="button" name="aktif" id="aktif" value="Aktifkan" style="display:{VDISP3}"/>
+                <input type="hidden" id="kode_brg" name="kode_brg" value="{VKODE}" />
+                <input type="hidden" id="nama_brg" name="nama_brg" value="{VITEM}" />
+                <input type="hidden" id="kode_satuan" name="kode_satuan" value="{VSAT}" />
+                <input type="hidden" id="harga" name="harga" value="{VHARGA}" />
+                <input type="hidden" id="coaid_inv" name="coaid_inv" value="{VCOA}" />
+            </td>
+          </tr>
+        <!-- END DYNAMIC BLOCK: row --> 
+          </tbody>
+          <tfoot>
+          <tr>
+            <td colspan="4" class="paging">
+                {PREVNEXT}
+            </td>
+          </tr>  
+          </tfoot>
+        </table>
+    </div>
+    <div class="popfooter">
+        <input class="btn btn-primary" type="button" value="{Tutup}" onclick="window.close();" />
+    </div>
+</div>
+<!-- end select_mst_item_prodece -->
+
+<script type="text/javascript">
+
+    $(document).ready(function() {
+        $("input#pilih").click(function() {
+            
+            var nama_brg   = $(this).siblings("#nama_brg").val();
+            var kode_brg   = $(this).siblings("#kode_brg").val();
+            var uom        = $(this).siblings("#kode_satuan").val();
+            var coaid_inv  = $(this).siblings("#coaid_inv").val();
+            var kode_gk    = document.getElementById('kode_gk').value;
+            
+            $.post('?mod=farmasi_get_bahan&cmd=get_template_item',{kode_brg:kode_brg,kode_gk:kode_gk},
+                    function(data) {
+                        var hasil = $.evalJSON(data);
+                        
+                        if(hasil[0].status=='1'){
+                            window.opener.clearList();                            
+                            for(var i=1;i<hasil.length;i++) {
+                                window.opener.addItem(hasil[i].kode_brg,hasil[i].coaid,hasil[i].nama_brg,hasil[i].kode_satuan_barang,hasil[i].kode_satuan,hasil[i].stok,hasil[i].jumlah,hasil[i].harga,hasil[i].dosis);
+				def_jum_produce = hasil[i].def_jum_produce;
+                            }
+                            window.opener.document.getElementById('item_produce').value = nama_brg;
+                            window.opener.document.getElementById('kode_produce').value = kode_brg;
+                            window.opener.document.getElementById('uom').value          = uom;
+                            window.opener.document.getElementById('coa_produce').value  = coaid_inv;
+ //                           window.opener.document.getElementById('quantity').value     = 1;
+				window.opener.document.getElementById('quantity').value     = def_jum_produce;
+                            window.opener.countStok(def_jum_produce);
+                            window.close();
+                        } else {
+                            alert('List Template tidak ditemukan !');
+                        }
+                    }
+            );
+        });
+
+				$("input#nonaktif").click(function() {
+
+            var kode_brg   = $(this).siblings("#kode_brg").val();
+            $.post('?mod=fabrikasi&cmd=set_status_fabrikasi&status=f',{kode_brg:kode_brg},
+                    function(data) {
+                        var hasil = $.evalJSON(data);
+
+                        if(hasil[0].status=='1'){
+														alert('Data Berhasil Di Non Aktifkan');
+                            window.location.reload();
+                        } else {
+                            alert('Data Gagal Di Non Aktifkan');
+														window.location.reload();
+                        }
+                    }
+            );
+        });
+
+				$("input#aktif").click(function() {
+
+            var kode_brg   = $(this).siblings("#kode_brg").val();
+            $.post('?mod=fabrikasi&cmd=set_status_fabrikasi&status=t',{kode_brg:kode_brg},
+                    function(data) {
+                        var hasil = $.evalJSON(data);
+
+                        if(hasil[0].status=='1'){
+                            alert('Data Berhasil Di Aktifkan');
+														window.location.reload();
+                        } else {
+                            alert('Data Gagal Di Aktifkan');
+														window.location.reload();
+                        }
+                    }
+            );
+        });	
+
+    });
+</script>

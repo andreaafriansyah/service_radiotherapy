@@ -1,0 +1,62 @@
+<!-- START: pemakaian_sterilisasi_mesin_geting.html -->
+
+<script type="text/javascript">
+    function viewData (cusmg) {
+        NewWindow("?mod=cssd_nh&cmd=pemakaian_sterilisasi_mesin_geting_add&cusmg="+cusmg+"&{SID}", "tambah", 700, 300, "yes");
+    }
+</script>
+
+<h1>{TITLE}</h1>
+
+<form name="frm" id="frm" method="POST" action="?mod=cssd&cmd=pemakaian_sterilisasi_mesin_geting&{SID}" class="centered" style="width: 600px;">
+    <table width="100%">
+        <tr>
+            <td class="label" width="10%">{PERIODE}</td>
+            <td width="20%">
+                <input type="text" name="tgl1" id="tgl1" value="{VTGL1}" class="textbox" readonly="" />
+                <img width="16" align="top" onclick="return showCalendar('tgl1', 'dd-mm-y');" src="images/date_picker.gif" />
+                &nbsp;S/D&nbsp;
+                <input type="text" name="tgl2" id="tgl2" value="{VTGL2}" class="textbox" readonly="" />
+                <img width="16" align="top" onclick="return showCalendar('tgl2', 'dd-mm-y');" src="images/date_picker.gif" />
+            </td>
+        </tr>
+    </table>
+
+    <input type="submit" name="lihat" id="lihat" value="Lihat" />&nbsp;
+    <input type="button" name="add" id="add" value="{ADD}" onclick="viewData(0);" />
+</form>
+
+<div class="listing">
+    <table width="100%">
+        <thead>
+            <tr>
+                <th width="5%">No</th>
+                <th width="10%">{DAY_TGL}</th>
+                <th width="10%">{JENIS}</th>
+                <th width="5%">{VOL}</th>
+                <th width="10%">{UNIT}</th>
+                <th width="5%">{WKT_TMP}</th>
+                <th width="10%">{KET}</th>
+                <th>&nbsp;</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr>
+                <td align="center">{VNO}</td>
+                <td align="center">{VDAY_TGL}</td>
+                <td>{VJENIS}</td>
+                <td align="center">{VVOL}</td>
+                <td align="center">{VUNIT}</td>
+                <td align="center">{VWKT_TMP}</td>
+                <td>{VKET}</td>
+                <td align="center">
+                    <input type="button" name="edit" id="edit" value="Edit" onclick="viewData('{VCUSMG}');" />&nbsp;
+                </td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+    </table>
+</div>
+
+<!-- END: pemakaian_sterilisasi_mesin_geting.html -->

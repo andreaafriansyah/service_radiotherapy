@@ -1,0 +1,289 @@
+<!-- start rekam_medis_mergeFormRM.html --> 
+<script language="javascript">
+function chkForm(f)
+{
+	if(!checkBlank(f.pid, f.pid_to)) 
+		return false;
+	else 
+	{
+		//if(confirm('{CONFIRM}')) f.submit();
+		// if($('#divKTP').html() != $('#divKTP').html()) return false;
+		if($('#divNama').html() != $('#divNama_TO').html()) { alert('Nama tidak sama, silahkan perbaiki data terlebih dahulu'); return false;}
+		else if($('#divLahir').html() != $('#divLahir_TO').html()) { alert('Tempat dan tgl. lahir tidak sama, silahkan perbaiki data terlebih dahulu'); return false;}
+		else if($('#divSex').html() != $('#divSex_TO').html()) { alert('Jenis Kelamin tidak sama, silahkan perbaiki data terlebih dahulu'); return false;}
+		else if($('#divStatus').html() != $('#divStatus_TO').html()) { alert('Status tidak sama, silahkan perbaiki data terlebih dahulu'); return false;}
+		else if($('#divAgama').html() != $('#divAgama_TO').html()) { alert('Agama tidak sama, silahkan perbaiki data terlebih dahulu'); return false;}
+		else if($('#divEmail').html() != $('#divEmail_TO').html()) { alert('Email tidak sama, silahkan perbaiki data terlebih dahulu'); return false;}
+		else if($('#divAlm').html() != $('#divAlm_TO').html()) { alert('Alamat tidak sama, silahkan perbaiki data terlebih dahulu'); return false;}
+		// else if($('#divTelp').html() != $('#divTelp_TO').html()) { alert('Telp. tidak sama, silahkan perbaiki data terlebih dahulu'); return false;}
+		else
+		{
+			NewWindow('?mod=merge_rmPopup&cmd=mergeFormConfirm&vpid='+f.vpid.value+'&vpid_to='+f.vpid_to.value+'&{sid}', 'mergeRMPopup', 400, 250, 'no');
+			return false;
+		}
+		
+	}
+}
+</script>
+<body onLoad="document.getElementById('pid').focus();">
+<div class="general-container">
+
+	<form class="forms" name="frmSave" id="frmSave" action="?mod=merge_rm&cmd=mergeForm_rmAct&{sid}" method="post">
+		<header>{TITLE}</header>
+		<div style="overflow: hidden;">
+			<div style="float: left; width: 50%">
+				<header>Data Pasien Dari</header>
+				<div class="padding-10 form-bg">
+				<!-- Start Original Medical Record -->
+				<fieldset>
+					<div>
+						<label class="float-fix">{No. RM}</label>
+						<input name="pid" type="text" id="pid" class="float" style="width: 15%; text-align: center;" />
+						<input type="hidden" name="vpid" id="vpid" value="{vpid}" />
+						<input type="hidden" name="vregpid" id="vregpid" value="{vregpid}" />
+						<input type="button" class="float append" value="Detail Pasien" onClick="window.open('?mod=patient_select&pid='+$('#vpid').val()+'&regpid='+$('#vregpid').val()+'&cmd=view_detail','mywindow','toolbar=yes, location=yes,directories=yes,status=yes,menubar=yes,scrollbars=yes,copyhistory=yes,resizable=yes');" />
+					</div>
+				</fieldset>
+				<fieldset class="hlf">
+					<div>
+						<label>{Nama}</label>
+						<span id="divNama">{nama}<i class="text-danger">N/A</i></span>
+					</div>
+				</fieldset>
+				<fieldset class="fth">
+					<div>
+						<label>{Jenis Kelamin}</label>
+						<span id="divSex">{sex}<i class="text-danger">N/A</i></span>
+					</div>
+				</fieldset>
+				<fieldset class="fth">
+					<div>
+						<label>{Status}</label>
+						<span id="divStatus"><i class="text-danger">N/A</i></span>
+					</div>
+				</fieldset>
+				<fieldset class="hlf">
+					<div>
+						<label>{Tempat.TglLahir}</label>
+						<span id="divLahir"><i class="text-danger">N/A</i></span>
+					</div>
+				</fieldset>
+				<fieldset class="fth">
+					<div>
+						<label>{NO_KTP}</label>
+						<span id="divKTP"><i class="text-danger">N/A</i></span>
+					</div>
+				</fieldset>
+				<fieldset class="fth">
+					<div>
+						<label>{Agama}</label>
+						<span id="divAgama"><i class="text-danger">N/A</i></span>
+					</div>
+				</fieldset>
+				<fieldset>
+					<div>
+						<label>{Alamat}</label>
+						<span id="divAlm">{alm}<i class="text-danger">N/A</i></span>
+					</div>
+				</fieldset>
+				<fieldset class="hlf">
+					<div>
+						<label>{Email}</label>
+						<span id="divEmail"><i class="text-danger">N/A</i></span>
+					</div>
+				</fieldset>
+				<fieldset class="hlf">
+					<div>
+						<label>{No. Telp}</label>
+						<span id="divTelp">{telp}<i class="text-danger">N/A</i></span>
+					</div>
+				</fieldset>
+				<fieldset class="hlf" id="disp_ubahData" style="display:none">
+					<div>
+						<a href="#" class="btn btn-primary" id="ubahData" onclick="NewWindow('index.php?mod=patient_noheader&cmd=edit_data_pasien_only_mergeRm', 'myname', 500, 300, false); return false;">Ubah Data Pasien</a>
+					</div>
+				</fieldset>
+				<!-- End Original Medical Record -->
+				</div>
+			</div>
+			<div style="float: left; width: 50%">
+				<header>Data Pasien Ke</header>
+				<div class="padding-10 form-bg" style="border-left: 1px solid #ccc">
+				<!-- Start Target Medical Record -->
+					<fieldset>
+						<div>
+							<label class="float-fix">{No. RM}</label>
+							<input name="pid_to" type="text" id="pid_to" class="float" style="width:15%; text-align: center;" />
+							<input type="hidden" name="vpid_to" id="vpid_to" value="{vpid_to}" />
+							<input type="button" class="float append" value="Detail Pasien" onClick="window.open('?mod=patient_select&pid='+$('#vpid_to').val()+'&cmd=view_detail','mywindow','toolbar=yes, location=yes,directories=yes,status=yes,menubar=yes,scrollbars=yes,copyhistory=yes,resizable=yes');" />
+						</div>
+					</fieldset>	
+					<fieldset class="hlf">
+						<div>
+							<label>{Nama}</label>
+							<span id="divNama_TO">{nama_to}<i class="text-danger">N/A</i></span>
+						</div>
+					</fieldset>
+					<fieldset class="fth">
+						<div>
+							<label>{Jenis Kelamin}</label>
+							<span id="divSex_TO">{sex_to}<i class="text-danger">N/A</i></span>
+						</div>
+					</fieldset>
+					<fieldset class="fth">
+						<div>
+							<label>{Status}</label>
+							<span id="divStatus_TO"><i class="text-danger">N/A</i></span>
+						</div>
+					</fieldset>
+					<fieldset class="hlf">
+						<div>
+							<label>{Tempat.TglLahir}</label>
+							<span id="divLahir_TO"><i class="text-danger">N/A</i></span>
+						</div>
+					</fieldset>
+					<fieldset class="fth">
+						<div>
+							<label>{NO_KTP}</label>
+							<span id="divKTP_TO"><i class="text-danger">N/A</i></span>
+						</div>
+					</fieldset>
+					<fieldset class="fth">
+						<div>
+							<label>{Agama}</label>
+							<span id="divAgama_TO"><i class="text-danger">N/A</i></span>
+						</div>
+					</fieldset>
+					<fieldset>
+						<div>
+							<label>{Alamat}</label>
+							<span id="divAlm_TO">{alm_to}<i class="text-danger">N/A</i></span>
+						</div>
+					</fieldset>
+					<fieldset class="hlf">
+						<div>
+							<label>{Email}</label>
+							<span id="divEmail_TO"><i class="text-danger">N/A</i></span>
+						</div>
+					</fieldset>
+					<fieldset class="hlf">
+						<div>
+							<label>{No. Telp}</label>
+							<span id="divTelp_TO">{telp_to}<i class="text-danger">N/A</i></span>
+						</div>
+					</fieldset>
+					<fieldset class="hlf" id="disp_ubahData_to" style="display:none">
+  	        <div>
+	            <a href="#" class="btn btn-primary" id="ubahData_to" onclick="NewWindow('index.php?mod=patient_noheader&cmd=edit_data_pasien_only_mergeRm', 'myname', 500, 300, false); return false;">Ubah Data Pasien</a>
+	          </div>
+	        </fieldset>
+				<!-- End Target Medical Record -->
+				</div>
+			</div>
+		</div>
+		<footer>
+			<input class="btn btn-primary" type="button" name="bSave" value="Simpan" onClick="chkForm(this.form);" />
+		</footer>
+	</form>
+
+</div>
+<script>
+var options = {
+  script: "?mod=merge_rm&cmd=jsonRMList&",
+  varname: "akey",
+  json: true,
+  maxresults: 20
+};
+
+function show_combo(myid)
+{
+  options.script = "?mod=merge_rm&cmd=jsonRMList&pid="+MWJ_findObj(myid).value+"&";
+  options.addwidth = 0;
+  options.minchars = 10;
+  var as = new bsn.AutoSuggest(myid, options);
+}
+/*
+$("#pid").change(function(){ 
+
+			$.post("?mod=merge_rm&cmd=jsonGetDetailRM&act=result&{sid}", { pid:document.getElementById('pid').value }, function(data){					
+				
+		if(data.err==1) {
+//			alert(data.message);
+		} else {
+			document.getElementById('pid').value = data.no_rm;
+			document.getElementById('vpid').value = data.pid;
+			document.getElementById('vregpid').value = data.regpid;
+			document.getElementById('divNama').innerHTML = data.nama;
+			document.getElementById('divSex').innerHTML = data.sex;
+			document.getElementById('divAlm').innerHTML = data.alm;
+			document.getElementById('divTelp').innerHTML = data.telp + '/' + data.hp;
+			document.getElementById('divKTP').innerHTML = data.ktp;
+			document.getElementById('divLahir').innerHTML = data.tmp_lahir + ', ' + data.tg_lahir;
+			document.getElementById('divStatus').innerHTML = data.status;
+			document.getElementById('divAgama').innerHTML = data.agama;
+			document.getElementById('divEmail').innerHTML = data.email;
+	
+			
+		}
+	}, "json");
+	return false;
+});
+
+*/
+
+
+$("#pid").keyup(function(){	
+	$.post("?mod=merge_rm&cmd=jsonGetDetailRM&act=result&{sid}", { pid:document.getElementById('pid').value }, function(data){			
+		if(data.err==1) {
+		alert(data.message);
+			document.getElementById('disp_ubahData').style.display = 'none';
+		} else {
+			document.getElementById('pid').value = data.no_rm;
+			document.getElementById('vpid').value = data.pid;
+			document.getElementById('vregpid').value = data.regpid;
+			document.getElementById('divNama').innerHTML = data.nama;
+			document.getElementById('divSex').innerHTML = data.sex;
+			document.getElementById('divAlm').innerHTML = data.alm;
+			document.getElementById('divTelp').innerHTML = data.telp + '/' + data.hp;
+			document.getElementById('divKTP').innerHTML = data.ktp;
+			document.getElementById('divLahir').innerHTML = data.tmp_lahir + ', ' + data.tg_lahir;
+			document.getElementById('divStatus').innerHTML = data.status;
+			document.getElementById('divAgama').innerHTML = data.agama;
+			document.getElementById('divEmail').innerHTML = data.email;
+
+			document.getElementById('disp_ubahData').style.display = '';
+			console.log('cikan');
+			$("#ubahData").attr("onclick", "NewWindow('index.php?mod=patient_noheader&cmd=edit_data_pasien_only_mergeRm&mrn="+data.pid+"', 'myname', 500, 300, false); return false;"); 
+		}
+	}, "json");
+	return false;
+});
+
+
+$("#pid_to").keyup(function(){	
+	$.post("?mod=merge_rm&cmd=jsonGetDetailRM&act=result&{sid}", { pid:document.getElementById('pid_to').value }, function(data){			
+		if(data.err==1) {
+			alert(data.message);
+			document.getElementById('disp_ubahData_to').style.display = 'none';
+		} else {
+			document.getElementById('pid_to').value = data.no_rm;
+			document.getElementById('vpid_to').value = data.pid;
+			document.getElementById('divNama_TO').innerHTML = data.nama;
+			document.getElementById('divSex_TO').innerHTML = data.sex;
+			document.getElementById('divAlm_TO').innerHTML = data.alm;
+			document.getElementById('divTelp_TO').innerHTML = data.telp + '/' + data.hp;
+			document.getElementById('divKTP_TO').innerHTML = data.ktp;
+			document.getElementById('divLahir_TO').innerHTML = data.tmp_lahir + ', ' + data.tg_lahir;
+			document.getElementById('divStatus_TO').innerHTML = data.status;
+			document.getElementById('divAgama_TO').innerHTML = data.agama;
+			document.getElementById('divEmail_TO').innerHTML = data.email;
+
+			document.getElementById('disp_ubahData_to').style.display = '';
+      console.log('cikan');
+      $("#ubahData_to").attr("onclick", "NewWindow('index.php?mod=patient_noheader&cmd=edit_data_pasien_only_mergeRm&mrn="+data.pid+"', 'myname', 500, 300, false); return false;");
+		}
+	}, "json");
+	return false;
+});
+</script>
+<!-- end rekam_medis_mergeFormRM.html -->

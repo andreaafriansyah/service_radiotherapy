@@ -1,0 +1,49 @@
+<!-- B:rep_aging_piutang_grid -->
+<div class="Listing">
+<table style="width: 100%;">
+<thead>
+<tr><th style="width: 10px;" rowspan="2">No</th>
+    <th style="width: 120px;" rowspan="2">Tgl. Invoice</th>
+    <th style="width: 150px;" rowspan="2">No. Faktur</th>
+    <th style="width: 120px;" rowspan="2">Tgl. Kirim</th>
+    <th style="width: 120px;" rowspan="2">Jatuh Tempo</th>
+    <th style="width: 80px;" rowspan="2">Total Tagihan</th>
+    <th style="width: 80px;" rowspan="2">Jumlah Bayar</th>
+    <th style="width: 120px;" rowspan="2">Tgl. Bayar</th>
+    <th style="width: 120px;" colspan="5">Sisa Tagihan</th>
+    </tr>
+<tr><th style="width: 80px;">s/d 30 hari</th>
+    <th style="width: 80px;">30 s/d 60 hari</th>
+    <th style="width: 80px;">60 s/d 90 hari</th>
+    <th style="width: 80px;">Diatas 90 hari</th>
+    <th style="width: 80px;">Total</th>
+</tr>
+</thead>
+<tbody>
+<!-- BEGIN DYNAMIC BLOCK: row -->
+{VSBTOTAL}
+{VPERUSAHAAN}
+<tr><td>{VNO}</td>
+    <td>{VTGL_INV}</td>
+    <td>{VNOINV}</td>
+	<td>{VTGL_KIRIM}</td>
+    <td>{VTGL_JT}</td>
+    <td style="text-align: right;">{VTOT_TAG}</td>
+	<td style="text-align: right;">{VJML_BYR}</td>
+    <td>{VTGL_BYR}</td>
+    <td style="text-align: right;">{VJML1}</td>
+    <td style="text-align: right;">{VJML2}</td>
+    <td style="text-align: right;">{VJML3}</td>
+    <td style="text-align: right;">{VJML4}</td>
+    <td style="text-align: right;">{VTOT_ROW}</td>
+</tr>
+<!-- END DYNAMIC BLOCK: row -->
+{VSBTOTAL_L}
+</tbody>
+<tfoot>
+    <tr><td colspan="13">{PREVNEXT}</td></tr>
+</tfoot>
+</table>
+<input type="button" value="Print" style="width:80px" onclick="NewWindow('{PRNLINK}', 'mt_detail', 800, 600, 'yes')" />
+</div>
+<!-- E:rep_aging_piutang_grid -->

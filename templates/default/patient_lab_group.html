@@ -1,0 +1,87 @@
+<!-- start patient_lab_group.html -->
+<script language="JavaScript">
+function update_item(obj,nm,vl,k,hrg,except)
+{
+		if (obj.checked)
+		{
+			document.lab.total.value=(parseInt(document.lab.total.value)+parseInt(hrg))+',00';
+			k.bgColor="#BEBEBE";
+			if(except!='')
+			{
+				window.alert('Test Laboratorium "'+except+'" tidak dijamin oleh perusahaan/asuransi');
+			}
+		}
+		else
+		{
+			document.lab.total.value=(parseInt(document.lab.total.value)-parseInt(hrg))+',00';
+			k.bgColor="";
+		}
+}
+
+function cek_toogle()
+{
+	var obj;
+	var k = "k";
+	var f = window.opener.document.frm;
+	var maxnum = f.ltpid.options.length;
+	document.frm.total.value=f.total.value;
+	for(i=0;i<maxnum;i++)
+	{
+		for (j=0;j<={MAXELEMENT};j++)
+		{
+			if (f.ltpid.options[i].value==document.frm.elements[j].value)
+			{
+		 		document.frm.elements[j].checked = true;
+				ltpid = f.ltpid.options[i].value;
+				obj = document.all('k'+ltpid);
+				obj.bgColor="#BEBEBE";	
+			}
+		}
+	}
+}
+</script>
+<style type="text/css">
+<!--
+.style1 {font-size: 10px}
+-->
+</style>
+
+<table  align="left"  >
+  <tr id="trd" style="display:"> 
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <td align="left" > <table width="200"  align="left"  cellspacing="0">
+        <!-- BEGIN DYNAMIC BLOCK: rew -->
+        <tr> 
+          <td height="18" colspan="2" align="left" valign="middle" >&nbsp;&nbsp;{GROUP}</td>
+        </tr>
+        <tr> 
+          <td height="5" colspan="2" align="left" ></td>
+        </tr>
+        <!-- BEGIN DYNAMIC BLOCK: riw -->
+        <tr> 
+          <td align="left" id="k{LTPID}" class="linebuttom_grey"> &nbsp; <input type="checkbox" name="p[{LTPID}]" id="p[{LTPID}]" value="{LTPID}" class="small_checkbox"  onClick="update_item(this,'{PARAM}','{LTPID}',k{LTPID},{VHRG},'{EXCEPT}');">
+            <!--					<td align="left" id="k{LTPID}" class="linebuttom_grey"> &nbsp; <input type="checkbox" name="p[{LTPID}]" id="p[{LTPID}]" value="{LTPID}" class="small_checkbox"  onClick="">
+-->
+            <span class="style1">{PARAM}</span> 
+            <input type="hidden" name="harga_arr[{LTPID}]" value="{VHRG}"></td>
+          <td align="right" class="linebuttom_grey" style="display: none">&nbsp; </td>
+        </tr>
+        <!--          <tr> 
+            <td colspan="2" align="right" id="td{LTPID}" style="display: none">&nbsp; 
+              
+            </td>
+          </tr>
+-->
+        <!-- END DYNAMIC BLOCK: riw -->
+        <!-- END DYNAMIC BLOCK: rew -->
+      </table></td>
+    <!-- END DYNAMIC BLOCK: row -->
+  </tr>
+  <tr> 
+    <td colspan="{NUMTD}" align="center"><!-- input name="total" type="hidden" id="total" value="0" --> 
+    </td>
+  </tr>
+</table>
+
+
+<!-- end patient_lab_group.html -->

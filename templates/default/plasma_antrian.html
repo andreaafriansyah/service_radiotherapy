@@ -1,0 +1,60 @@
+<!-- start plasma_antrian -->
+	<script type="text/javascript" src="assets/scripts/rawatinap.js"></script>
+<script language="JavaScript">
+
+var timerID = null;
+var timerRunning = false;
+
+function stopclock (){
+        if(timerRunning)
+                clearTimeout(timerID);
+        timerRunning = false;
+}
+
+function showtime () {
+        var now = new Date();
+        var hours = now.getHours();
+        var minutes = now.getMinutes();
+        var seconds = now.getSeconds()
+        var timeValue = hours
+        timeValue += ((minutes < 10) ? ":0" : ":") + minutes
+        timeValue += ((seconds < 10) ? ":0" : ":") + seconds
+        document.clock.face.value = timeValue;
+        timerID = setTimeout("showtime()",1000);
+        timerRunning = true;
+}
+function startclock () {
+        stopclock();
+        showtime();
+}
+
+</script>
+
+<body onLoad="startclock()">
+
+
+    <div class="header">
+    	<div class="plasmalogo">
+        	<img src="images/plasmalogo.png" />
+        </div>
+    	<div class="clockwrap" align="center">
+        	<span class="clocktitle">Current Time</span>
+            
+<form name="clock" onSubmit="0">
+  <div align="center"><center><p>
+  
+<input type="text" name="face" size="5" style="outline:none; background:none; border:none; font-size:30px; color:#000000" disabled>
+
+   </p>
+  </center></div>
+</form>
+            
+			<!-- <span class="clock"></span> -->
+        </div>
+    </div>
+    <div class="center">
+        <iframe class="content" id="content" name="content" src="plasma.php?mod=plasma_antrian&cmd=plasma_antrian_patient_list_anyar&plid={PLID}&{SID}"></iframe>
+    </div>
+    <div class="footer"></div>
+</body>
+<!-- end plasma_antrian -->

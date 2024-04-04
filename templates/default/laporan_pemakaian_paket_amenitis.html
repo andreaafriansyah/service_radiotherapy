@@ -1,0 +1,192 @@
+<!-- START laporan_pemakaian_paket_amenitis.html -->
+
+<script type="text/javascript">
+	function print_xls (id) {
+		$link = "?mod=farmasi_report_stat_noheader&cmd=laporan_pemakaian_paket_amenitis";
+		$link += "&tgl1="+frm.tgl1.value;
+		$link += "&tgl2="+frm.tgl2.value;
+		$link += "&nmitem="+frm.nmitem.value;
+		$link += "&kditem="+frm.kditem.value;
+		$link += "&hrid="+frm.hrid.value;
+		$link += "&hcid="+frm.hcid.value;
+
+		if (id==0) {
+			$link += "&is_excel=yes";
+		}else{
+			$link += "&is_print=yes";
+		};
+
+		$link += "&tampil=yes";
+		$link += "&{SID}";
+
+		if (id==0) {
+			window.location.replace($link);
+		}else{
+			popFullScreen($link);
+		};
+	}
+    
+//add cv 200815 ---------------------------------------------------------------------------
+function chkform_addform(frm)
+{
+    link = '&tgl1='+$("#tgl1").val();
+    link += '&tgl2='+$("#tgl2").val();
+    link += '&kditem='+$("#kditem").val();
+    link += '&nmitem='+$("#nmitem").val();
+    link += '&hrid='+$("#hrid option:selected").val();
+    link += '&hcid='+$("#hcid option:selected").val();
+    link += '&hnsid='+$("#hnsid").val();
+    //link += '&is_paid='+$("input:checkbox[name=is_paid]:checked").val();
+    link += '&tampil=t';
+        
+    if($("#print").val()=='t'){
+        popFullScreen('{mod_excel}&prn=t'+link);
+    }else if($("#xls").val()=='t'){
+        window.location.replace('{mod_excel}&xls=t'+link);
+    }else{
+        window.location.replace('{ACTION}'+link);    
+    }
+    
+    $("#print").val('');
+    $("#xls").val('');
+}
+
+function printPage(){
+    document.getElementById('divButtons').style.display = 'none';
+    window.print();
+    document.getElementById('divButtons').style.display = '';
+}
+ function disable1(){
+            var hcid  = document.getElementById('hcid').value;
+            var hnsid = document.getElementById('hnsid').value;
+            //alert(hcid);
+            $.post('?mod=farmasi_report_stat_noheader&cmd=show_nurse_station', {hcid:hcid,hnsid:hnsid}, 
+				function(data) {
+					$('#nstation').html(data[0].combo);
+				}, 'json'
+			);
+}
+//end add cv 200815 -----------------------------------------------------------------------
+</script>
+
+<!-- BEGIN DYNAMIC BLOCK: print -->
+<div class="print_function" id="divButtons">
+  <input type="button" value="Print"  onclick="printPage();" />
+  <input type="button" value="Close" onclick="JavaScript:window.close();" />
+</div>
+<!-- END DYNAMIC BLOCK: print -->
+<h1>{TITLE}</h1>
+
+<!-- BEGIN DYNAMIC BLOCK: search -->
+<form id="frm" name="frm" method="POST" accept="?mod=farmasi_report_stat&cmd=laporan_pemakaian_paket_amenitis&{SID}" class="centered" style="width:500px;">
+	<table width="100%">
+		<tr>
+			<td class="label" width="20%">{PERIODE}</td>
+			<td width="30%">
+				<input type="text" value="{VTGL1}" maxlength="10" size="12" id="tgl1" name="tgl1"> 
+            	<a href="#"><img width="16" align="top" onclick="return showCalendar('tgl1', 'dd-mm-y')" src="images/date_picker.gif"></a>
+            	&nbsp; {SAMPAI} &nbsp;
+            	<input type="text" value="{VTGL2}" maxlength="10" size="12" id="tgl2" name="tgl2"> 
+            	<a href="#"><img width="16" align="top" onclick="return showCalendar('tgl2', 'dd-mm-y')" src="images/date_picker.gif"></a>
+			</td>
+		</tr>
+		<tr>
+			<td class="label">{NMITEM}</td>
+			<td><input type="text" name="nmitem" id="nmitem" value="{VNMITEM}" /></td>
+		</tr>
+		<tr>
+			<td class="label">{KDITEM}</td>
+			<td><input type="text" name="kditem" id="kditem" value="{VKDITEM}" /></td>
+		</tr>
+		<tr>
+			<td class="label">{RUANG}</td>
+			<td>{CBRUANG}</td>
+		</tr>
+		<tr>
+			<td class="label">{KAMAR}</td>
+			<td>{CBKAMAR}</td>
+		</tr>
+        <tr>
+			<td class="label">{{Lantai}}</td>
+			<td>
+                <input type="hidden" name="hnsid" id="hnsid" value="{vhnsid}" />
+                <div id="nstation"></div>
+            </td>
+		</tr>
+	</table>
+    <!--
+	<input type="submit" name="tampil" id="tampil" value="{CARI}" /> &nbsp;
+	<input type="button" name="xls" id="xls" value="{XLS}" onclick="print_xls(0);" /> &nbsp;
+	<input type="button" name="print" id="print" value="{PRINT}" onclick="print_xls(1);" />
+    -->
+    <input type="hidden" name="is_show" id="is_show" />
+    <input type="hidden" name="print" id="print" />
+    <input type="hidden" name="xls" id="xls" />
+    <input name="login_button" type="button" value=" {{Cari}} "onclick="document.frm.login_button.disabled=true;document.frm.login_button.bgcolor='#ABB4CC';document.frm.login_button.value='PLEASE WAIT ....';chkform_addform(this);" /> &nbsp;
+    <input type="button" value=" {{Print Preview}} "onclick="javascript:$('#print').val('t');chkform_addform(this);" /> &nbsp; 
+    <input type="button" value=" {{Save to excel}} "onclick="javascript:$('#xls').val('t');chkform_addform(this);" /> &nbsp;
+</form>
+<!-- END DYNAMIC BLOCK: search -->
+<h2 style="text-align:center; margin-top:20px;">
+	{TITLE2} <br />
+	<span>{TGL1} - {TGL2}</span>
+</h2>
+
+<div class="{listing}">
+	<table width="100%">
+		<thead>
+			<tr>
+				<th width="5%">{NO}</th>
+				<th width="10%">{TGL}</th>
+				<th width="10%">{NOKMR}</th>
+				<th width="10%">{KLSKMR}</th>
+				<th width="15%">{NMPAS}</th>
+				<th width="10%">{DIAGNOSA}</th>
+				<th width="15%">{NMDOC}</th>
+                <th width="5%">{{Kode Item}}</th>
+                <th width="15%">{{Nama Item}}</th>
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr>
+				<td align="center">{VNO}</td>
+				<td align="center">{VTGL}</td>
+				<td>{VNOKMR}</td>
+				<td>{VKLSKMR}</td>
+				<td>{VNMPAS}</td>
+				<td>{VDIAGNOSA}</td>
+				<td>{VNMDOC}</td>
+                <td>{VKODEBRG}</td>
+                <td>{VNMBRG}</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+        <tfoot>
+            <tr><td colspan="9">{PREVNEXT}</td></tr>
+        </tfoot>
+	</table>
+</div>
+<script type="text/javascript">
+//cv 200815, get data JSON 
+nstation = document.getElementById('nstation').innerHTML;
+document.getElementById('nstation').innerHTML = "";
+disable1();
+$(document).ready(function() {
+	$('#hcid').change(function() {
+        $.post('?mod=farmasi_report_stat_noheader&cmd=show_nurse_station', {hcid:$(this).val()}, 
+			function(data) {
+				$('#nstation').html(data[0].combo);
+				
+			}, 'json'
+		);
+	});
+    
+});
+
+function get_hnsid(id){
+    $('#hnsid').val(id);
+    return false;
+}
+</script>
+<!-- END laporan_pemakaian_paket_amenitis.html -->

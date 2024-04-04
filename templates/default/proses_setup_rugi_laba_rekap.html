@@ -1,0 +1,39 @@
+<!-- start proses_setup_rugi_laba_rekap.html -->
+<script type="text/javascript">
+        function parent_rl(tipe){
+                if(tipe=='t'){
+                        document.getElementById('parent_pos').style.display = "none";
+                }
+                else{
+                        document.getElementById('parent_pos').style.display = "";
+                }
+        }
+</script>
+<form method="post" action="?mod=keuangan_cmd&cmd=save_setup_rugi_laba_rekap" style="width:750px; margin:10px auto;">
+<header>Setup POS Rugi Laba Rekap</header>
+<input type="hidden" name="pplrid" id="pplrid" value="{pplrid}">
+<table width="100%" class="typ1 strp">
+<tr>
+    <td class="label" width="20%">Urutan</td><td><input type="text" name="urutan" id="urutan" value="{urutan}" style="width:98%"></td>
+</tr>
+<tr>
+        <td class="label">Pendapatan</td><td><input type="radio" value="t" name="is_pendapatan" id="is_pendapatan_t" {vchecked1} > Ya <input type="radio" name="is_pendapatan" id="is_pendapatan_f" value="f" {vchecked2} > Tidak</td>
+</tr>
+<tr>
+    <td class="label">Nama</td><td><input type="text" name="nama" id="nama" value="{nama}" style="width:98%"></td>
+</tr>
+<tr>
+    <td class="label">Header ?</td><td><input type="radio" value="t" name="is_header" id="is_header_t" {checked1} onchange="parent_rl('t')"> Ya <input type="radio" name="is_header" id="is_header_f" value="f" {checked2} onchange="parent_rl('f')"> Tidak</td>
+</tr>
+<tr id="parent_pos" style="display: {disp_header};">
+    <td class="label">Parent Pos RL</td><td>{CB_POS}</td>
+</tr>
+<tr>
+    <td class="label">Tab Indent</td><td><input type="text" name="level" id="level" value="{level}" style="width:98%"></td>
+</tr>
+</table>
+<input type="submit" class="btn btn-primary" value="Simpan" id="simpan">
+<input type="button" class="btn btn-primary" value="Kembali" onclick="window.location.replace('?mod=keuangan_cmd&cmd=setup_pos_rugi_laba_rekap');">
+</form>
+<!-- end proses_setup_rugi_laba_rekap.html -->
+

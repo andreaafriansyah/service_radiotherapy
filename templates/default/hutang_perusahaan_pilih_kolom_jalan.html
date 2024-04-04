@@ -1,0 +1,308 @@
+<!-- start hutang_perusahaan_pilih_kolom_jalan.html -->
+<script language="JavaScript">
+function to_right()
+{
+	obj1 = frm.list_kolom;
+	obj2 = GetObjectByName("kolom[]");
+	//obj2 = frm.kolom;
+	exist = false; // exist = udah ada di kolom kanan
+	for(i=0; i<obj1.length; i++)
+	{
+		if(obj1.options[i].selected)
+		{
+			for(j=0; j<obj2.length; j++)
+			{
+				if(obj1.options[i].value==obj2.options[j].value)
+				{
+					exist = true;
+					break;
+				}
+			}
+			if(!exist)
+			{
+				o = new Option(obj1.options[i].text,obj1.options[i].value);
+				obj2.options[obj2.length]= o;
+			}
+			exist = false;
+		}
+	}
+}
+
+function removeKolom()
+{
+	//obj2 = frm.kolom;
+	obj2 = GetObjectByName("kolom[]");
+	k = obj2.length - 1;
+	for(k; k > -1; k--)
+	{
+		if(obj2.options[k].selected)
+			obj2.options[k] = null;
+	}
+}
+function ClearCBBox(CbBox)
+{
+    len = GetObjectByName(CbBox).options.length ;
+    for( i=len-1;i>=0;i--)
+      GetObjectByName(CbBox).options[i]=null ;
+}
+function SelectAllCBBox(CbBox)
+{
+    len = GetObjectByName(CbBox).options.length ;
+    for( i=len-1;i>=0;i--)
+      GetObjectByName(CbBox).options[i].selected = true ;
+}
+function UnSelectAllCBBox(CbBox)
+{
+    len = GetObjectByName(CbBox).options.length ;
+    for( i=len-1;i>=0;i--)
+      GetObjectByName(CbBox).options[i].selected = false ;
+}
+
+function view_sample(spid)
+{
+	var arrCol = new Array();
+	switch (spid) {
+	case 0 :
+	  arrCol = Array(0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21);
+	  break;
+	case 1 :
+	  arrCol = Array(0,2,4,6,9,10,12,14,15,17,20,21);
+	  break;
+	case 2 :
+	  arrCol = Array(0,2,4,5,6,9,10,12,14,15,17,20,21);
+	  break;
+	case 3 :
+	  arrCol = Array(0,2,4,6,9,10,12,14,15,17,18,19,21);
+	  break;
+	case 4 :
+	  arrCol = Array(0,2,4,6,9,10,12,13,14,16,17,18);
+	  break;
+	case 5 :
+	  arrCol = Array(0,2,4,6,9,10,12,14,15,17,21);
+	  break;
+	case 6 :
+	  arrCol = Array(0,2,5,6,9,10,13,14,15,17,21);
+	  break;
+	case 7 :
+	  arrCol = Array(0,2,3,4,6,7,8,9,10,12,14,15,17,20,21);
+	  break;
+	case 8 :
+	  arrCol = Array(0,2,3,4,6,7,8,9,10,12,14,15,17,21);
+	  break;
+	  
+	default :
+	  arrCol = Array(0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21);
+	} 
+	
+	obj1 = frm.list_kolom;
+	obj2 = GetObjectByName("kolom[]");
+	
+	UnSelectAllCBBox('list_kolom');
+	
+	for(a=0; a<arrCol.length; a++)
+	{
+		//window.alert(arrCol[a]);
+		obj1.options[arrCol[a]].selected=true;
+	}
+	ClearCBBox("kolom[]");
+	to_right();
+	SelectAllCBBox("kolom[]");
+
+	objFrame = GetObjectByName("sample_frame");
+	url = "?mod=report_company_bill_rekap_sample&is_inpatient={VIS_INP}";
+	for(b=0; b<obj2.length; b++)
+	{
+		url += "&kolom[]=" + obj2.options[b].value;
+	}
+	objFrame.location = url;
+}
+function autoselect_kolom(arrCol)
+{
+	obj1 = frm.list_kolom;
+	obj2 = GetObjectByName("kolom[]");
+	
+	UnSelectAllCBBox('list_kolom');
+	
+	for(a=0; a<arrCol.length; a++)
+	{
+		//window.alert(arrCol[a]);
+		obj1.options[arrCol[a]].selected=true;
+	}
+	ClearCBBox("kolom[]");
+	to_right();
+	SelectAllCBBox("kolom[]");
+
+	//frm.submit();
+}
+</script>
+<br>
+<form name="frm" id="frm" method="post" action="" onSubmit="SelectAllCBBox('kolom[]');">
+  <table width="400"   cellspacing="0" >
+    <tr align="center"> 
+      <td width="45%" height="30">{Kolom_Tersedia}</td>
+      <td width="10%" height="30">&nbsp;</td>
+      <td width="45%" height="30">{Kolom_Yang_Ditampilkan}</td>
+    </tr>
+    <tr> 
+      <td align="right"><select name="list_kolom" size="15" multiple  id="list_kolom" style="width:200px">
+          <option value="0">{No.RM}</option>
+          <option value="1">{Tanggal}</option>
+          <option value="2">{Nama_Pasien}</option>
+          <option value="3">{Hub/Status}</option>
+          <option value="4">{Nama_Pegawai/Nama_Penanggung_Jawab}</option>
+          <option value="5">{Nama_Perusahaan}</option>
+          <option value="6">{No.Polis/No.Peg}</option>
+          <option value="7">{Group}</option>
+          <option value="8">{Bagian}</option>
+          <option value="9">{Registrasi} (Rp.)</option>
+          <option value="10">{Jasa_Dokter} (Rp.)</option>
+          <option value="11">{Jasa} <br>
+          {Dokter_Lainnya} (Rp.)</option>
+          <option value="12">{Obat} <br>
+          (Rp.)</option>
+	  <option value="13">{Fisiotherapy}</option>
+          <option value="14">{LAB} (Rp.)</option>
+          <option value="15">Rountgen (Rp.)</option>
+          <option value="16">{Lainnya}<br>
+          (Rp.)</option>
+          <option value="17">{Jumlah} (Rp.)</option>
+		  <option value="18">{Dibayar_Pasien} (Rp.)</option>
+		  <option value="19">{Dijamin/Asuransi} (Rp.)</option>
+          <option value="20">Diagnose</option>
+          <option value="21">{Periksa_Dokter}</option>
+        </select></td>
+      <td align="center"><br> <input type="button" name="Button" value="   &gt;&gt;   "  onClick="to_right();"> 
+        <br> <br> <input type="button" name="Button" value="   &lt;&lt;   "  onClick="removeKolom();"> 
+        <br> <br> </td>
+      <td><select name="kolom[]" id="kolom[]" size="15" multiple style="width:200px" >
+        </select></td>
+    </tr>
+    <tr> 
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>{VHIDDEN}</td>
+    </tr>
+    <tr> 
+      <td>{Discount} : 
+        <input name="var_disc" type="text"  id="var_disc" value="{VDISC}" size="6">
+        %</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+    <tr align="center"> 
+      <td colspan="3">&nbsp;</td>
+    </tr>
+  </table>
+  <table width="100%" >
+    <tr>
+      <td align="center"><input type="submit" name="Submit" value="{Lihat}" > <input type="button" name="Button" value="{Batal}"  onClick="window.close();"></td>
+    </tr>
+  </table>
+  <br>
+  <table width="100%" >
+    <tr align="center"> 
+      <td colspan="5">
+	  <!--
+	  <table width="100%"    bgcolor="#999999">
+          <tr> 
+            <td width="19%"><input type="radio" name="sample" value="0" onClick="view_sample(1);">
+              Table 1</td>
+            <td width="19%" nowrap> <input type="radio" name="sample" value="0" onClick="view_sample(2);">
+              Table 2</td>
+            <td width="20%" nowrap><input type="radio" name="sample" value="0" onClick="view_sample(4);">
+              Table 4</td>
+            <td width="21%" nowrap><input type="radio" name="sample" value="0" onClick="view_sample(6);">
+              Table 6</td>
+            <td width="21%" nowrap><input type="radio" name="sample" value="0" onClick="view_sample(8);">
+              Table 8</td>
+          </tr>
+          <tr> 
+            <td rowspan="3" ><font size="-2">PT. Imperial 
+              Aryaduta Hotel &amp; Resort<br>
+              PT. Royal Doulton Company<br>
+              PT. Eternal<br>
+              PT. Industri Keramik Angsa Daya (IKAD)<br>
+              PT. Jemba Cable Compnay Tbk.<br>
+              PT. Kumatex<br>
+              PT. Mitsuboshi Belting Indonesia<br>
+              PT. Mitsuba Indonesia<br>
+              PT. Mitsuba Indonesia (Koperasi Karyawan)<br>
+              PT. Non Ferindo<br>
+              PT. PLN<br>
+              PT. Stanley<br>
+              PT. Suryan Toto<br>
+              PT. Tirta Kencana<br>
+              PT. Yuasa Battery<br>
+              PJPK SINT CAROLUS<br>
+              PT. Indonesia Nippon Seiki<br>
+              PT. PDAM<br>
+              PT. Actem</td>
+            <td nowrap ><font size="-2">PT. Beringin Life Insurance<br>
+              PT. Eka Life Insurance<br>
+              PT. Global Asistensi Manajemen Indonesia<br>
+              PT. Hardlent Medika Husada<br>
+              PT. Indrapora Insurance<br>
+              PT. Tugu Mandiri<br>
+              PT. Lippo General Insurance<br>
+              PT. CAR<br>
+              <font size="-2">&nbsp;<font size="-2">&nbsp; </td>
+            <td nowrap ><font size="-2">PT. CREDIT SUISSE(ADMEDIKA) 
+              </td>
+            <td nowrap ><font size="-2">PT. (Pesero) ASKES Indonesia 
+              - Peserta ASKES Komersial</td>
+            <td nowrap ><font size="-2">PT. Angkasa Citra Sarana 
+              Cathering Service</td>
+          </tr>
+          <tr> 
+            <td nowrap><input type="radio" name="sample" value="0" onClick="view_sample(3);">
+              Table 3</td>
+            <td nowrap><input type="radio" name="sample" value="0" onClick="view_sample(5);">
+              Table 5</td>
+            <td nowrap><input type="radio" name="sample" value="0" onClick="view_sample(7);">
+              Table 7</td>
+            <td nowrap><input type="radio" name="sample" value="0" onClick="view_sample(0);">
+              Semua Kolom </td>
+          </tr>
+          <tr > 
+            <td nowrap ><font size="-2">PT. Credit Suisse (Admedika) 
+              <br>
+              PT. Eka Life (Admedika)<br>
+              PT. ABDA Insurance (Admedika)<br>
+              PT. Manulife Insurance (Admedika)<br>
+              PT. Sinar Mas (Admedika)<br>
+              PT. Beringin Life (Admedika) <br>
+              PT. Equity Financial Solution (Admedika)<br>
+              PT. ISTEM </td>
+            <td><font size="-2">PT. Petnesia Resindo<br>
+              PT. ITS</td>
+            <td><font size="-2">PT. Surya Siam Keramik</td>
+            <td>&nbsp;</td>
+          </tr>
+        </table>
+		-->
+		</td>
+    </tr>
+    <tr> 
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp; </td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+    <tr align="center"> 
+      <td colspan="5"> <iframe id="sample_frame" name="sample_frame" src="?mod=report_company_bill_rekap_sample" width="100%" height="200" frame></iframe> </td>
+    </tr>
+    <tr> 
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </table>
+</form>
+<script language="JavaScript">
+{AUTOSELECT}
+</script>
+
+<!-- end hutang_perusahaan_pilih_kolom_jalan.html -->

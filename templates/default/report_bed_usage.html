@@ -1,0 +1,171 @@
+<!-- start report_bed_usage.html -->
+<script language="javascript">
+function export_to_excel()
+{
+	document.tampil.action = '?mod=report_noheader&cmd=report_bed_usage&{SID}&xls=t';
+	document.tampil.submit();
+}
+function tampil_data()
+{
+	document.tampil.action = '?mod=report_noheader&cmd=report_bed_usage&{SID}&xls=f';
+	document.tampil.submit();
+}
+function disable1(){
+            var hcid = document.getElementById('hcid').value;
+            var hrid = document.getElementById('hrid').value;
+            //alert(hcid);
+            $.post('?mod=report&cmd=show_room_class', {hcid:hcid,hrid:hrid}, 
+				function(data) {
+					$('#ruangan').html(data[0].combo);
+				}, 'json'
+			);
+}
+</script>
+<h1>{TITLE}</h1>
+<form action="?mod=report_noheader&cmd=report_bed_usage" method="post" name="tampil" enctype="multipart/form-data" style="width: 600px;" class="centered">
+  <table width="100%"  align="center"    >
+    <tr>
+      <td width="15%" class="label">{Tipe}</td>
+      <td>
+        <label><input type="radio" value="reg" name="tipe" id="tipe1" {CHK1} /> {Registrasi}</label>
+        <label><input type="radio" value="room" name="tipe" id="tipe2" {CHK2} /> {Room_usage}</label>
+      </td>
+    </tr>
+    <tr >
+      <td class="label">{PERIODA}</td>
+      <td>
+      <input type="text" name="tgl1" id="tgl1" size="20" maxlength="10" readonly="readonly" value="{tgl1}" /> 
+    <img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl1', 'dd-mm-y')" />
+    &nbsp; - &nbsp; 
+    <input type="text" name="tgl2" id="tgl2" size="20" maxlength="10" readonly="readonly" value="{tgl2}" /> 
+    <img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl2', 'dd-mm-y')" />
+   {masuk_keluar}
+      </td>
+    </tr>
+    <tr>
+        <td class="label">{CLASS}</td>
+        <td>{CBCLASS}&nbsp;&nbsp;{CBHNSID}</td>
+    </tr>
+    <tr>
+        <td class="label">{ROOM}</td>
+        <td>
+        <input type="hidden" name="hrid" id="hrid" value="{hrid}" />
+        <!--select id="ruangan" name="ruangan" onchange="get_hrid(this.value);">
+        </select-->
+        <div id="ruangan"></div>
+        </td>
+    </tr>
+  </table>
+  <input type="submit" name="login_button"  value="{Tampil}" onclick="document.tampil.login_button.disabled=true;document.tampil.login_button.bgcolor='#ABB4CC';document.tampil.login_button.value='PLEASE WAIT ....';tampil_data();" /> &nbsp;&nbsp;&nbsp;
+  
+  <input type="submit" name="xls"  value="Excel" onclick="export_to_excel();" />
+  
+</form>
+
+<div class="listing">
+<div class="listwrap">
+<table width="100%" >
+<thead>
+<tr> 
+  <th width="14" rowspan="2" align="center" >{No}</th>
+  <th width="74" rowspan="2" align="center" >{NoRM}</th>
+  <th width="74" rowspan="2" align="center" >{NoReg}</th>
+  <th width="160" rowspan="2" align="center" >{NamaPasien} </th>
+  <th width="5" rowspan="2" align="center" >{JenisKelamin}</th>
+  <th width="92" rowspan="2" align="center" >{Alamat}</th>
+  <th width="92" colspan="5" align="center" >{Registrasi}</th>
+  <th width="92" colspan="5" align="center" >{Room_usage}</th>
+</tr>
+<tr>
+  <th>{Tgl_reg}</th>
+  <th>{Kelas_reg}</th>
+  <th>{User_regis}</th>
+  <th>{Tgl_discharge}</th>
+  <th>{User_discharge}</th>
+  <th>{Start_date}</th>
+  <th>{Exit_date}</th>
+  <th>{Kelas_asal}</th>
+  <th>{Kelas_tujuan}</th>
+  <th>{Petugas}</th>
+</tr>
+</thead>
+<tbody>
+<!-- BEGIN DYNAMIC BLOCK: row -->
+<tr > 
+  <td height="18" align="right" >{VNO}</td>
+  <td align="center" >{VNORM}</td>
+  <td align="center" >{VNOREG}</td>
+  <td>{VNAMA}</td>
+  <td align="center" >{VJK}</td>
+  <td>{VALMT}</td>
+  <td align="center" >{VTGL_REG}</td>
+  <td>{VKELAS_REG}</td>
+  <td>{VUSER_REG}</td>
+  <td align="center" >{VTGL_DISC}</td>
+  <td>{VUSER_DISC}</td>
+  <td align="center">{VTGL_START}</td>
+  <td align="center">{VTGL_EXIT}</td>
+  <td align="left">{VKELAS_ASAL}</td>
+  <td align="left">{VKELAS_TUJUAN}</td>
+  <td align="left">{VPETUGAS}</td>
+</tr>
+<!-- END DYNAMIC BLOCK: row -->
+</tbody>
+</table>
+<div class="tableFoot">{PREVNEXT}</div>
+</div>
+</div>
+
+<script type="text/javascript">
+	if(typeof tableScroll == 'function'){tableScroll('scrolled');}
+</script>
+<script type="text/javascript">
+//icep 031013, get data JSON dari fungsi show_room_class di report.inc.php
+ruangan = document.getElementById('ruangan').innerHTML;
+document.getElementById('ruangan').innerHTML = "";
+disable1();
+$(document).ready(function() {
+	$('#hcid').change(function() {
+        /*
+        $.getJSON('?mod=report&cmd=show_room_class2',{action:'getRoom', hcid:$(this).val()}, function(json){
+            $('#list_room').html('');
+                $.each(json, function(index, data) {
+                    if(index==0){
+                        $('#ruangan').append('<option value=></option>');
+                    }else{
+                        $('#ruangan').append('<option value='+data.hrid+'>'+data.ruangan+'</option>');
+                    }
+            });
+        });
+        */
+        $.post('?mod=report&cmd=show_room_class', {hcid:$(this).val()}, 
+			function(data) {
+				$('#ruangan').html(data[0].combo);
+				
+			}, 'json'
+		);
+	});
+    
+    //untuk lantai
+    $('#hnsid').change(function() {
+        var hcid = $('#hcid').val();//alert(hcid);
+        if(hcid!=''){
+            $.post('?mod=report&cmd=show_room_class', {hcid:hcid,hnsid:$(this).val()}, 
+    			function(data) {
+    				$('#ruangan').html(data[0].combo);
+    				
+    			}, 'json'
+    		);
+        }
+	});
+    
+});
+
+function get_hrid(id){
+    $('#hrid').val(id);
+    return false;
+}
+</script>
+
+  <!-- end report_bed_usage.html -->
+

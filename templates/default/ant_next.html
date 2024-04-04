@@ -1,0 +1,111 @@
+<!-- start crm.event.html -->
+<script type="text/javascript" src="assets/antrian/script/soundmanager2-nodebug-jsmin.js"></script>
+<script type="text/javascript" src="assets/antrian/script/terbilang.js"></script>
+<script type="text/javascript">
+soundManager.url='assets/antrian/swf/'; //harus ada
+soundManager.onready(function(){
+	var tmb = document.getElementById('next');
+	tmb.onclick = function(){
+		var konteur = $('#konteur').val();
+		var atid    = $('#atid').val();
+		$.ajax({
+			url: "index.php?mod=ant_awal&cmd=act_next",
+			type: "POST",
+			data: { konteur: konteur, atid: atid },
+			success: function(data){
+				var hasil = $.evalJSON(data);
+				if(hasil[0].status==1){
+					nilai= hasil[1].next;
+					loket= hasil[1].loket;
+					kode= hasil[1].kode;
+					playthemusic(nilai,loket,kode);
+				}
+				else
+				{
+					alert(hasil[1].next);
+				}
+			}
+		});
+	};
+})
+
+function playthemusic(nilai,loket,kode){
+	obj = new Array();
+	nilaiString = terbilang(nilai).trim();
+	loketnya = terbilang(loket).trim();
+	//hapus spasi
+	nilaiString=nilaiString.replace(/(\s+)/g,"-");
+	prefix = 'nomorurut-'+kode+'-';
+	postfix = '-loket-'+loketnya;
+	nilaiString = prefix+nilaiString+postfix;
+	daftarSuara = nilaiString.split("-");
+	obj = buatSuara(daftarSuara);
+	obj[0].play()
+}
+
+function buatSuara(daftarSuara){
+	i = 0;	j = 0;
+	while( i < daftarSuara.length ){
+		j =i.toString();
+		if( i != daftarSuara.length - 1) {
+			obj[i]=soundManager.createSound({
+				id:j,
+				volume:100,
+				url:'assets/antrian/audio/'+daftarSuara[i]+'.mp3',
+				onfinish:function(){
+					//alert(this.sID);
+					var next = parseInt(this.sID) + 1;
+					obj[next].play();
+					this.destruct();
+				}
+			})
+		} 
+		else
+		{
+			obj[i]=soundManager.createSound({
+				id:i.toString(),
+				volume:100,
+				url:'assets/antrian/audio/'+daftarSuara[i]+'.mp3',
+				onfinish: function(){this.destruct();}
+			})	
+		}
+		i++;		
+	}
+	return obj;
+}
+
+function ulangipanggil(){
+	var konteur = $('#konteur').val();
+	var atid    = $('#atid').val();
+	$.ajax({
+		url: "index.php?mod=ant_awal&cmd=act_ulangi",
+		type: "POST",
+		data: { konteur: konteur, atid: atid },
+		success: function(data){
+			var hasil = $.evalJSON(data);
+			if(hasil[0].status==1){
+				nilai= hasil[1].next;
+				loket= hasil[1].loket;
+				kode= hasil[1].kode;
+				playthemusic(nilai,loket,kode);
+			}
+			else
+			{
+				alert(hasil[1].next);
+			}
+		}
+	});
+}
+</script>
+<div class="listing">
+<table>
+<tbody>
+<tr><td class="Label">Counter</td><td><input type="text" name="konteur" id="konteur" value="1" /></td>
+    <td>{CBTOMBOL}</td>
+    <td><input type="button" value="NEXT" name="next" id="next" />&nbsp;&nbsp;&nbsp;
+    	<input type="button" value="ULANGI" name="ulangi" id="ulangi" onclick="ulangipanggil();" /></td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- crm.event.html -->

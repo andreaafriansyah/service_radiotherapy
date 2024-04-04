@@ -1,0 +1,94 @@
+<!-- START: rl534_penyakitipop_xls.html -->
+
+<style type="text/css">
+  #table_list tr td {vertical-align: middle;}
+</style>
+
+<div class="print">
+  <table width="100%" border="0" style="border:none;">
+    <tr>
+        <thead>
+          <td class="hinfo" colspan="3">
+          <img src="{RSLOGO}" style="height:90px; width:auto" />
+                <div class="hinfo">
+                    <h1 style="font-family:Arial, Helvetica, sans-serif">{TITLE}</h1>
+                    <h2 style="font-size:14px">{SUBTITLE}</h2>
+          </div>
+        </td>
+      </thead>
+    </tr>
+  </table>
+
+  <br>
+  <table width="100%" border="1" cellspacing="2" cellpadding="5">
+      <tr>
+        <td>
+          <form name="frm" id="frm" method="POST" action="print.php?mod=report_rl5_list&cmd=rl53_pennyakitranaprajal&tipe={VTIPE}">
+              <table width="50%" border="0" cellspacing="2" cellpadding="5" align="left" style="font-size:11px">
+                  <tr>
+                    <td class="label" width="40%">{KODE_RS}</td>
+                    <td>{RSCODE}</td>
+                  </tr>
+                  <tr>
+                    <td class="label">{NAMA_RS}</td>
+                    <td>{RSNAME}</td>
+                  </tr>
+                  <tr>
+                    <td class="label">{PERIODE}</td>
+                    <td>{VBLN}&nbsp;{VTHN}</td>
+                  </tr>
+              </table>
+
+              <div style="clear:both"></div>
+          </form>
+        </td>
+      </tr>
+      <tr>
+        <td>
+          <table width="100%" border="1" cellspacing="2" cellpadding="5" id="table_list">
+              <tr align="center">
+								<th class="label" rowspan="2" width="5%">No</th>
+			          <th class="label" rowspan="2" width="9%">Kode ICD 10</th>
+			          <th class="label" rowspan="2" width="22%">Deskripsi</th>
+          <th style="display:{DISP_RANAP}" class="label" colspan="2">{PKHMJK}</th>
+          <th style="display:{DISP_RANAP}" class="label" colspan="2">{PKMMJK}</th>
+          <!--th style="display:{DISP_RANAP}" class="label" rowspan="2">{JPKH}</th>
+          <th style="display:{DISP_RANAP}" class="label" rowspan="2">{JPKM}</th-->
+          <th style="display:{DISP_RANAP}" class="label" rowspan="2">Jumlah Pasien Keluar</th>
+							</tr>
+              <tr align="center">
+                <td class="label" width="10%">LK</td>
+                <td class="label" width="10%">PR</td>
+                <td class="label" width="10%">LK</td>
+                <td class="label" width="10%">PR</td>
+              </tr>
+              <tr align="center" style="background-color:#999">
+                <td>1</td>
+                <td>2</td>
+                <td>3</td>
+                <td>4</td>
+                <td>5</td>
+                <td>6</td>
+                <td>7</td>
+                <td>8</td>
+							</tr>
+                <!-- BEGIN DYNAMIC BLOCK: row -->
+              <tr>
+								<td align="center">{VNU}</td>
+      <td align="center">{VNDP}</td>
+      <td>{VGPP}</td>
+      <td style="display:{DISP_RANAP}" align="center">{VPKHMJKM}</td>
+      <td style="display:{DISP_RANAP}" align="center">{VPKHMJKF}</td>
+      <td style="display:{DISP_RANAP}" align="center">{VPKMMJKM}</td>
+      <td style="display:{DISP_RANAP}" align="center">{VPKMMJKF}</td>
+     <td style="display:{DISP_RANAP}" align="center">{VJML_ALL}</td>
+
+							</tr>
+                <!-- END DYNAMIC BLOCK: row -->
+          </table>
+        </td>
+      </tr>
+  </table>
+</div>
+
+<!-- END: rl534_penyakitipop_xls.html -->

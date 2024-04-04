@@ -1,0 +1,359 @@
+<!-- START: mutu_list_ppi_form_sh_ido_add.html -->
+<script type="text/javascript">
+function cek_angka(e) {
+    var ank = e.charCode ? e.charCode : e.keyCode;
+
+    if (ank != 8 && ank != 46 && (!ank >= 37 || !ank <= 40)) {
+        if (ank < 48 || ank > 57)
+            return false;
+    }
+}
+
+function doAdmit() {
+    var tblList = document.getElementById("tbl_pasien");
+    var tblBody = tblList.tBodies[0];
+    var pid = document.getElementsByName('pid[]');
+    var diagnosa = document.getElementsByName('diagnosa[]');
+
+    if (tblBody.rows.length < 1) {
+        alert('Pasien Belum Dipilih !!!');
+        return false;
+    } else {
+        for (var i = 0; i < pid.length; i++) {
+            if (diagnosa[i].value == '') {
+                alert('Diagnosa Belum Diisi!');
+                diagnosa[i].focus();
+                return false;
+            }
+        }
+    }
+
+    if (confirm('Proses Data ? '))
+        frm.submit();
+
+    return false;
+}
+
+function addItem(mlpid, pid, no_rm, nama_pasien, diagnosa, dx_op, jo_b, jo_bt, jo_t, jo_k, asa_score, as_score, lp, lp_score, ab_prof, ab_ter) {
+    var tblList = document.getElementById("tbl_pasien");
+    var tblBody = tblList.tBodies[0];
+    var lastRow = tblBody.rows.length;
+    var row = tblBody.insertRow(lastRow);
+
+    var newCell = row.insertCell(0);
+    newCell.align = "center";
+    newCell.innerHTML = lastRow + 1;
+
+    var newCell = row.insertCell(1);
+    newCell.align = "center";
+    newCell.innerHTML = no_rm + '<input type="hidden" name="pid[]" id="pid[]" value="' + pid + '" /><input type="hidden" name="mlpid[]" id="mlpid[]" value="' + mlpid + '" />';
+
+    var newCell = row.insertCell(2);
+    newCell.innerHTML = nama_pasien + '<input type="hidden" name="nama_pasien[]" id="nama_pasien[]" value="' + nama_pasien + '" />';
+
+    var newCell = row.insertCell(3);
+    newCell.align = "center";
+    newCell.innerHTML = diagnosa + '<input type="hidden" name="diagnosa[]" id="diagnosa[]" value="' + diagnosa + '" />';
+
+    var newCell = row.insertCell(4);
+    newCell.align = "center";
+    newCell.innerHTML = '<input type="text" name="dx_op[]" id="dx_op[]"" value="' + dx_op + '" />';
+
+    if (jo_b == 'B')
+        var job = 'checked="checked"';
+    else
+        var job = '';
+
+    var newCell = row.insertCell(5);
+    newCell.align = "center";
+    newCell.innerHTML = '<input type="checkbox" name="jo_1[]" id="jo_1[]" value="B" ' + job + ' />';
+
+    if (jo_bt == 'BT')
+        var jobt = 'checked="checked"';
+    else
+        var jobt = '';
+
+    var newCell = row.insertCell(6);
+    newCell.align = "center";
+    newCell.innerHTML = '<input type="checkbox" name="jo_2[]" id="jo_2[]" value="BT" ' + jobt + ' />';
+
+    if (jo_t == 'T')
+        var jot = 'checked="checked"';
+    else
+        var jot = '';
+
+    var newCell = row.insertCell(7);
+    newCell.align = "center";
+    newCell.innerHTML = '<input type="checkbox" name="jo_3[]" id="jo_3[]" value="T" ' + jot + ' />';
+
+    if (jo_k == 'K')
+        var jok = 'checked="checked"';
+    else
+        var jok = '';
+
+    var newCell = row.insertCell(8);
+    newCell.align = "center";
+    newCell.innerHTML = '<input type="checkbox" name="jo_4[]" id="jo_4[]" value="K" ' + jok + ' />';
+
+    if (asa_score == 1) {
+        var as1 = 'checked="checked"';
+        var as2 = '';
+        var as3 = '';
+        var as4 = '';
+        var as5 = '';
+    } else if (asa_score == 2) {
+        var as1 = '';
+        var as2 = 'checked="checked"';
+        var as3 = '';
+        var as4 = '';
+        var as5 = '';
+    } else if (asa_score == 3) {
+        var as1 = '';
+        var as2 = '';
+        var as3 = 'checked="checked"';
+        var as4 = '';
+        var as5 = '';
+    } else if (asa_score == 4) {
+        var as1 = '';
+        var as2 = '';
+        var as3 = '';
+        var as4 = 'checked="checked"';
+        var as5 = '';
+    } else if (asa_score == 5) {
+        var as1 = '';
+        var as2 = '';
+        var as3 = '';
+        var as4 = '';
+        var as5 = 'checked="checked"';
+    } else
+        var as1 = as2 = as3 = as4 = as5 = '';
+
+    var newCell = row.insertCell(9);
+    newCell.align = "center";
+    newCell.innerHTML = '<input type="checkbox" name="as_1[]" id="as_1[]" value="1" onchange="hitungAsaScore(' + lastRow + ', this.value);" ' + as1 + ' />';
+
+    var newCell = row.insertCell(10);
+    newCell.align = "center";
+    newCell.innerHTML = '<input type="checkbox" name="as_2[]" id="as_2[]" value="2" onchange="hitungAsaScore(' + lastRow + ', this.value);" ' + as2 + ' />';
+
+    var newCell = row.insertCell(11);
+    newCell.align = "center";
+    newCell.innerHTML = '<input type="checkbox" name="as_3[]" id="as_3[]" value="3" onchange="hitungAsaScore(' + lastRow + ', this.value);" ' + as3 + ' />';
+
+    var newCell = row.insertCell(12);
+    newCell.align = "center";
+    newCell.innerHTML = '<input type="checkbox" name="as_4[]" id="as_4[]" value="4" onchange="hitungAsaScore(' + lastRow + ', this.value);" ' + as4 + ' />';
+
+    var newCell = row.insertCell(13);
+    newCell.align = "center";
+    newCell.innerHTML = '<input type="checkbox" name="as_5[]" id="as_5[]" value="5" onchange="hitungAsaScore(' + lastRow + ', this.value);" ' + as5 + ' />';
+
+    var newCell = row.insertCell(14);
+    newCell.align = "center";
+    newCell.innerHTML = '<input type="text" name="ascore[]" id="ascore[]" value="' + as_score + '" readonly="" />';
+
+    if (lp == 1) {
+        var sel_lk1 = 'checked="checked"';
+        var sel_lb1 = '';
+    } else if (lp == 2) {
+        var sel_lk1 = '';
+        var sel_lb1 = 'checked="checked"';
+    } else
+        var sel_lk1 = sel_lb1 = '';
+
+    var newCell = row.insertCell(15);
+    newCell.align = "center";
+    newCell.innerHTML = '<input type="checkbox" name="lp_1[]" id="lp_1[]" value="1" onchange="hitungLPScore(' + lastRow + ', this.value);" ' + sel_lk1 + ' />';
+
+    var newCell = row.insertCell(16);
+    newCell.align = "center";
+    newCell.innerHTML = '<input type="checkbox" name="lp_2[]" id="lp_2[]" value="2" onchange="hitungLPScore(' + lastRow + ', this.value);" ' + sel_lb1 + ' />';
+
+    var newCell = row.insertCell(17);
+    newCell.align = "center";
+    newCell.innerHTML = '<input type="text" name="lp_score[]" id="lp_score[]" value="' + lp_score + '" readonly="" />';
+
+    var newCell = row.insertCell(18);
+    newCell.align = "center";
+    newCell.innerHTML = '<input type="text" name="ab_prof[]" id="ab_prof[]" value="' + ab_prof + '" />';
+
+    var newCell = row.insertCell(19);
+    newCell.align = "center";
+    newCell.innerHTML = '<input type="text" name="ab_te[]" id="ab_te[]" value="' + ab_ter + '" />';
+
+    var newCell = row.insertCell(20);
+    newCell.align = "center";
+    newCell.innerHTML = '<img src="images/mark1.gif" onclick="removeItem(' + lastRow + ', this);" title="Remove item" />';
+}
+
+function removeItem(id, objek) {
+    var tblList = document.getElementById("tbl_pasien");
+    var tblBody = tblList.tBodies[0];
+
+    tblBody.deleteRow(id);
+    updateIndex();
+}
+
+function updateIndex() {
+    var tblList = document.getElementById("tbl_pasien");
+    var tblBody = tblList.tBodies[0];
+    var diagnosa = document.getElementsByName('diagnosa[]');
+
+    for (var i = 0; i < tblBody.rows.length; i++) {
+        tblBody.rows[i].cells[0].innerHTML = i + 1;
+        tblBody.rows[i].cells[3].innerHTML = '<input type="text" name="diagnosa[]" id="diagnosa[]" value="' + diagnosa[i].value + '" />';
+        tblBody.rows[i].cells[20].innerHTML = '<img src="images/mark1.gif" onclick="removeItem(' + i + ', this);" title="Remove item" />';
+    }
+}
+
+function hitungAsaScore(id, no) {
+    var ascore = document.getElementsByName('ascore[]');
+    var score = '';
+
+    for (var i = 1; i <= 5; i++) {
+        var asa = document.getElementsByName('as_' + i + '[]');
+
+        if (i == no) {
+            if (asa[id].checked == true) {
+                if (no == 1 || no == 2)
+                    score = 0;
+                else
+                    score = 1;
+            }
+        } else
+            asa[id].checked = false;
+    }
+
+    ascore[id].value = score;
+}
+
+function hitungLPScore(id, no) {
+    var lp_score = document.getElementsByName('lp_score[]');
+    var score = '';
+
+    for (var i = 1; i <= 2; i++) {
+        var lp = document.getElementsByName('lp_' + i + '[]');
+
+        if (i == no) {
+            if (lp[id].checked == true) {
+                if (no == 1)
+                    score = 0;
+                else
+                    score = 1;
+            }
+        } else
+            lp[id].checked = false;
+    }
+
+    lp_score[id].value = score;
+}
+
+function searchPasien() {
+    NewWindow("?mod=mutu_nh&cmd=searchPasien&room={VROOMID}&from=harian_ido&{SID}", "searchPasien", 600, 500, "yes");
+}
+</script>
+<div class="general-container">
+    <form name="frm" id="frm" method="POST" action="?mod=mutu_nh&cmd=mutu_list_ppi_form_sh_ido_add&act=yes&{SID}" class="forms">
+        <header>{TITLE}</header>
+        <table width="100%" class="typ1 strp">
+            <tr>
+                <td class="label" width="10%">{ROOM}</td>
+                <td width="20%">
+                    {VROOM}
+                    <input type="hidden" name="room_id" id="room_id" value="{VROOMID}" />
+                </td>
+                <td class="label" width="10%">{TGL}</td>
+                <td width="20%">
+                    <input type="text" name="tgl" id="tgl" value="{VTGL}" readonly="" />
+                    <img width="16" align="top" onclick="return showCalendar('tgl', 'dd-mm-y');" src="images/date_picker.gif" />
+                </td>
+            </tr>
+            <!--tr>
+			<td class="label">{CARPAS}</td>
+			<td colspan="3"><input type="text" name="cari_pasien" id="cari_pasien" style="width: 50%;" /></td>
+		</tr-->
+            <tr>
+                <td colspan="4">
+                    <div class="tableTitle" style="margin: 0;">{SUBTITLE}</div>
+                    <table width="100%" id="tbl_pasien" class="typ1 strp">
+                        <thead>
+                            <tr>
+                                <th rowspan="2">No</th>
+                                <th rowspan="2">{RM}</th>
+                                <th rowspan="2">{NAMA}</th>
+                                <th rowspan="2">{DIAG}</th>
+                                <th rowspan="2">{DX_OP}</th>
+                                <th colspan="4">{JEN_OP}</th>
+                                <th colspan="6">{ASA_SC}</th>
+                                <th colspan="3">{LAM_PEM}</th>
+                                <th colspan="2">{AB}</th>
+                                <th rowspan="2">&nbsp;</th>
+                            </tr>
+                            <tr>
+                                <th>B</th>
+                                <th>BT</th>
+                                <th>T</th>
+                                <th>K</th>
+                                <th>1</th>
+                                <th>2</th>
+                                <th>3</th>
+                                <th>4</th>
+                                <th>5</th>
+                                <th>{SC}</th>
+                                <th>
+                                    < 1 Jam</th> <th>> 1 Jam
+                                </th>
+                                <th>{SC}</th>
+                                <th>{PROF}</th>
+                                <th>{TER}</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </td>
+            </tr>
+        </table>
+        <input class="btn btn-primary" type="button" name="save" id="save" value="{SAVE}" onclick="doAdmit();" />&nbsp;
+        <input class="btn btn-secondary" type="button" name="close" id="close" value="{CLOSE}" onclick="window.close();" />&nbsp;
+        <input class="btn btn-secondary" type="button" name="pasien_search" id="pasien_search" value="{CARPAS}" onclick="searchPasien();" />
+    </form>
+</div>
+<script type="text/javascript">
+<!-- BEGIN DYNAMIC BLOCK: row -->
+addItem('{VMLPID}', '{VPID}', '{VRM}', '{VNAMA}', '{VDIAG}', '{VDX_OP}', '{VJO_B}', '{VJO_BT}', '{VJO_T}', '{VJO_K}', '{VASA_SCORE}', '{VAS_SCORE}', '{VLP}', '{VLP_SCORE}', '{VAB_PROF}', '{VAB_TER}');
+<!-- END DYNAMIC BLOCK: row -->
+
+$(document).ready(function() {
+    $("#cari_pasien").autocomplete("?mod=mutu_nh&cmd=searchPasien&from=ppi", {
+        minChars: 2,
+        width: 350,
+        mustMatch: true
+    });
+});
+
+$("#cari_pasien").result(function(event, data, formatted) {
+    if (data) {
+        var ooid = data[1];
+
+        $.post('?mod=mutu_nh&cmd=getPasien&from=ppi', { ooid: ooid },
+            function(data) {
+                var hasil = $.evalJSON(data);
+
+                if (hasil[0].status == '1') {
+                    var pidList = document.getElementsByName('pid[]');
+                    for (var i = 0; i < pidList.length; i++) {
+                        if (hasil[1].pid == pidList[i].value) {
+                            alert(hasil[1].nama_pasien + ' Telah Berada Dilist !');
+                            return false;
+                        }
+                    }
+
+                    addItem(0, hasil[1].pid, hasil[1].no_rm, hasil[1].nama_pasien, hasil[1].diagnosa, '', '', '', '', '', '', '', '', '', '', '');
+                } else
+                    alert('Pasien Tidak Tersedia Di Sistem !');
+            }
+        );
+    }
+});
+</script>
+<!-- END: mutu_list_ppi_form_sh_ido_add.html -->

@@ -1,0 +1,68 @@
+<!-- s: vk_monthly_report_xls.html -->
+<div class="general-container">
+	<form action="?{sid}" method="post" name="flt" id="flt" class="forms">
+		<header>{Daily Report}</header>
+		<div class="padding-10 form-bg">
+      <fieldset class="egt">
+      	<div>
+        	<label class="float-fix">{{Periode}}</label>
+          <span>{vperiode}</span> 
+        </div>
+      </fieldset>
+      <fieldset class="egt">
+      	<div>
+        	<label class="float-fix">{{Penjamin}}</label>
+          <span>{vifirm_name}</span> 
+        </div>
+      </fieldset>
+    </div>
+	</form>
+
+	<table width="100%" class="typ1 strp" border="1">
+		<thead>
+    <tr> 
+      <th rowspan="2">{{No}}</th>
+      <th rowspan="2">{{Pelayanan}}</th>
+      <th colspan="{colspan}">{{Tanggal}}</th>
+      <th rowspan="2">{{Total}}</th>      
+    </tr>
+    <tr>
+    	<!-- BEGIN DYNAMIC BLOCK: head_d -->
+    	<th>{d}</th>
+    	<!-- END DYNAMIC BLOCK: head_d -->
+
+    	<!-- BEGIN DYNAMIC BLOCK: head_w -->
+    	
+    	<!-- END DYNAMIC BLOCK: head_w -->
+    </tr>      
+		</thead>
+		<tbody>
+		<!-- BEGIN DYNAMIC BLOCK: row -->
+		<tr>
+			<td>{vno}</td>
+			<td>{vpelayanan}</td>
+			<!-- BEGIN DYNAMIC BLOCK: row_d -->
+			<td align="center">{vd}</td>
+			<!-- END DYNAMIC BLOCK: row_d -->
+			<td align="center">{vd_subtotal}</td>
+			<!-- BEGIN DYNAMIC BLOCK: row_w -->
+			
+			<!-- END DYNAMIC BLOCK: row_w -->
+		</tr>
+		<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+		<tfoot>
+			<tr>
+				<td colspan="2">{{Jumlah Kunjungan}}</td>
+				<!-- BEGIN DYNAMIC BLOCK: foot_d -->
+	    	<td align="center">{fd}</td>
+	    	<!-- END DYNAMIC BLOCK: foot_d -->
+	    	<td align="center">{fd_total}</td>
+	    	<!-- BEGIN DYNAMIC BLOCK: foot_w -->
+	    	
+	    	<!-- END DYNAMIC BLOCK: foot_w -->
+			</tr>
+		</tfoot>
+	</table>
+</div>
+<!-- e: vk_monthly_report_xls.html -->

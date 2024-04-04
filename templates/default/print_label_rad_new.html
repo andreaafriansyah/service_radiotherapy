@@ -1,0 +1,87 @@
+<!-- START: print_label_rad_new.html -->
+<style media="print">
+    @page {
+        margin: 0;
+        padding: 0;
+    }
+    body {
+        margin-left: -0.48cm !important;
+        margin-top: -1.5cm !important;
+    }
+</style>
+<script type="text/javascript">
+    $(document).ready(function() {
+	   $(".toggle_container").show();
+
+	   $(".trigger").click(function() {
+            $(this).toggleClass("active").next().fadeOut("fast");
+            $(this).fadeOut("fast");
+	   });
+    });
+</script>
+
+
+<div id="functions">
+    <ul>
+        <li><a href="#" onClick="window.print();">Print</a></li>
+        <li><a href="#" onClick="window.close();">Tutup</a></li>
+        <li><a href="#" onClick="window.location.reload();">Refresh</a></li>
+    </ul>
+</div>
+
+<div id="previews">
+    <!-- BEGIN DYNAMIC BLOCK: row -->  
+    <div id="label-wrap">     
+        <div class="trigger"><a href="#"><img src="images/icons/close.png" /></a></div>
+        <div class="rad-label">
+            <table width="100%">
+                <tr>
+                    <td width="30%" style="font-size:9px;padding:1px">No. RM / No. Foto</td>
+                    <td style="font-size:9px;padding:1px">: <b>{VNO_RM}</b> / {VNO_FOTO}</td>
+                </tr>
+                <tr>
+                    <td style="font-size:9px;padding:1px">Nama Pasien</td>
+                    <td style="font-weight: bold;font-size:9px;padding:1px">: {NAMA} </td>
+                </tr>
+								<tr>
+                    <td style="font-size:9px;padding:1px">No Registrasi</td>
+                    <td style="font-size:9px;padding:1px">: {VNOREG}</td>
+                </tr>
+                <tr>
+                    <td style="font-size:9px;padding:1px">Tgl Lahir / Umur</td>
+                    <td style="font-size:9px;padding:1px">: {VTGL_LAHIR} / {VUMUR} Th ({SEX})</td>
+                </tr>
+                <tr>
+                    <td style="font-size:9px;padding:1px">Tgl. Periksa / Penj.</td>
+                    <td style="font-size:9px;padding:1px">: {VTGL_ORDER} / {VIFIRM}</td>
+                </tr>
+               	<tr>
+                    <td style="font-size:9px;padding:1px">Jenis Pemeriksaan</td>
+                    <td style="font-size:9px;padding:1px">: {VPEMERIKSAAN}</td>
+                </tr> 
+                <!-- <tr>
+                    <td>Dokter Pengirim</td>
+                    <td>: {VDOKTER_PENGIRIM}</td>
+                </tr>
+                <tr>
+                    <td>Perusahaan</td>
+                    <td>: {VIFIRM} </td>
+                </tr> -->
+                <!-- <tr>
+                    <td style="">Jenis Pemeriksaan</td> 
+                    <td colspan="1" style="font-weight: bold;font-size: 12px;">: {VPEMERIKSAAN}</td>
+                </tr> -->
+            </table>
+            <!--div style="font:arial;font-size: 9px;padding: 1px;white-space: ;text-overflow: ellipsis;overflow: hidden;">Jenis Pemeriksaan &nbsp;&nbsp;&nbsp;&nbsp;: <b>{VPEMERIKSAAN}</b></div-->
+           <!--  <table width="100%">
+                <tr>
+                    <td style="">Jenis Pemeriksaan</td> 
+                    <td colspan="1" style="font-weight: bold;font-size: 12px;width:30px !important;background: ">: {VPEMERIKSAAN}</td>
+                </tr>
+            </table> -->
+        </div>
+    </div>
+    <!-- END DYNAMIC BLOCK: row -->
+</div>
+
+<!-- END: print_label_rad_new.html

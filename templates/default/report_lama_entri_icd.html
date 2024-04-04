@@ -1,0 +1,61 @@
+<!-- start report_lama_entri_icd.html -->
+<h1>{TITLE}</h1>
+
+<form name="search" method="post" action="?mod=report_pop&cmd=report_lama_entry_icd" style="width: 600px;" class="centered">
+<input type="hidden" name="is_excel" id="is_excel" />
+<table width="100%">
+  <tr>
+    <td align="left" class="label">{Periode}</td>
+    <td colspan="3"><input type="text" name="tgl1" id="tgl1" size="20" maxlength="10" readonly="readonly" value="{tgl1}" /> 
+        <img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl1', 'dd-mm-y')" />
+        &nbsp; - &nbsp; 
+        <input type="text" name="tgl2" id="tgl2" size="20" maxlength="10" readonly="readonly" value="{tgl2}" /> 
+      <img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl2', 'dd-mm-y')" /></td>
+  </tr>
+  <tr>
+    <td width="25%" align="left" class="label">{LAMA_ENTRY_ICD}</td>
+    <td width="40" colspan="3">
+    	{VLAMA_ENTRY}
+    </td>
+  </tr>
+  </table>
+	<input type=hidden name="mod" value="nurse_icd_search_result">
+  <input type="button" name="Submit"  value="{FIND}"  onclick="$('#is_excel').val(0); search.submit();"><br>
+</form>
+<div class="listing">
+<table width="100%">
+  <thead>
+	      <th>{NO.RM}</th>
+		  <th>{NO REGISTRASI}</th>
+        <th>{NAMA}</th>
+    	<th>{UMUR}</th>
+		<th>{NAMA POLIKLINIK}</th>
+        <th>{TGL.KELUAR}</th>
+        <th>{TGL.ENTRYICD}</th>
+        <th>{LAMA_HARI_ENTRY}</th>
+        <th>{USER_ENTRY}</th>
+        </thead>
+   
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+		<td width="8%">{VRM}</td> 
+		<td width="8%">{VNOREG}</td> 
+    <td width="16%"><a href="?mod=patient_select&cmd=view_detail&pid={VPID}&ref=nurse_icd&regpid={VREGPID2}&{SID}"><img src="images/icon/{VSEX}" alt="{SEX}" /> 
+      {VNAMA}</a></td>
+	<td width="10%">{VUMUR}</td> 
+	<td width="10%">{VPOLI}</td> 
+    <td width="10%">{VTGL_KELUAR}</td>
+    <td width="10%">{VTGL_ENTRY}</td>
+    <td width="10%">{VLAMA}</td>
+    <td width="8%">{VUSER}</td>
+    </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  <tfoot>
+  	<td colspan="9">&nbsp;{PREVNEXT}&nbsp;</td>
+  </tfoot>
+</table>
+</div>
+
+<input type="button" value="Excel" onclick="$('#is_excel').val(1); search.submit();" />
+<input type="button" value="Tutup" onclick="window.close();" />
+<!-- end report_lama_entri_icd.html -->

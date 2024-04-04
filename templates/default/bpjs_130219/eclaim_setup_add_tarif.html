@@ -1,0 +1,33 @@
+<div class="general-container">
+
+    <form action="index.php?mod=verifikasi_bpjs_new&cmd=add_edit_tarif_act" method="post" name="frm" id="frm" class="forms">
+        <input type="hidden" value="{JTECID}" name="jtecid" />
+        <header>Add Edit Jenis Tarif</header>
+        <div class="padding-10 form-bg">
+            <fieldset class="fth">
+                <div>
+                    <label>Kode</label>
+                    <input type="text" value="{KODE}" name="kode" />
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>Nama</label>
+                    <input type="text" value="{NAMA}" name="nama"/>
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>Status</label>
+                    <span>
+                        <input type="checkbox" value="1" name="status"  {CH}/> Aktif
+                    </span>
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <input type="submit" value="SIMPAN" class="btn btn-primary" />
+        </footer>
+    </form>
+
+</div>

@@ -1,0 +1,57 @@
+<!-- start ar_settlement_report -->
+
+	<table width="100%" >
+		<tr> 
+			<td width="1%" align="center" valign="middle" >NO</td>
+			<td align="center" valign="middle"  >No. Reg </td>
+			<td align="center" valign="middle"  >NAMA PASIEN </td>
+			<td align="center" valign="middle"  >BILL NO</td>
+			<td width="1%" align="center" valign="middle"  >TGL</td>
+			<td align="center" valign="middle"  >JUMLAH UANG</td>
+			<td align="center" valign="middle"  >SALDO</td>
+			<td align="center" valign="middle"  >CORPORATE</td>
+			<td align="center" valign="middle"  >TYPE</td>
+			<td align="center" valign="middle"  >CHECK OUT</td>
+	 	</tr>
+
+<!-- BEGIN DYNAMIC BLOCK: row -->
+
+<!-- BEGIN DYNAMIC BLOCK: anak -->
+
+		<tr class=""> 
+			<td height="25" align="center" valign="middle">{no}</td>
+			<td align="left" valign="middle" nowrap="nowrap">{no_reg}</td>
+			<td height="25" align="left" valign="middle" nowrap="nowrap">{coname}</td>
+			<td height="25" align="center" valign="middle" nowrap="nowrap">{ref_text}</td>
+			<td height="25" align="center" valign="middle" nowrap>{mydate}</td>
+			<td height="25" align="right" valign="middle" nowrap>{myamount}</td>
+			<td align="right" valign="middle" nowrap>{saldo}</td>
+			<td align="right" valign="middle" nowrap>{corporate}</td>
+			<td align="right" valign="middle" nowrap>{type}</td>
+			<td align="right" valign="middle" nowrap>{checkout}</td>
+	 	</tr>		
+
+<!-- END DYNAMIC BLOCK: anak -->
+
+		<tr class="rowB"> 
+			<td height="25" align="right" valign="middle" colspan="8">{total_coname}</td>
+			<td height="25" align="right" valign="middle" nowrap>{jml_myamount}</td>
+			<td align="right" valign="middle" nowrap>{jml_up0}</td>
+		</tr>
+
+<!-- END DYNAMIC BLOCK: row -->
+
+<!--
+		<tr class="rowSum"> 
+			<td height="25" align="right" valign="middle" colspan="5">TOTAL</td>
+			<td height="25" align="right" valign="middle" nowrap>{ttl_myamount}</td>
+			<td align="right" valign="middle" nowrap>{ttl_up0}</td>
+			<td height="25" align="right" valign="middle" nowrap>{ttl_up1}</td>
+			<td height="25" align="right" valign="middle" nowrap>{ttl_up2}</td>
+			<td height="25" align="right" valign="middle" nowrap>{ttl_up3}</td>
+			<td height="25" align="right" valign="middle" nowrap>{ttl_up4}</td>
+		</tr>
+-->
+	</table>	
+
+<!-- end ar_settlement_report -->

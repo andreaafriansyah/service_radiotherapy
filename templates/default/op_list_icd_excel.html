@@ -1,0 +1,45 @@
+<!-- start op_list_icd_excel.html -->
+<h1>{REKAPITULASI_PASIEN_RAWAT_JALAN_ICD}</h1>
+<table>
+<thead>
+    <tr> 
+        <th>No</th>
+        <th width="70">No RM </th>
+        <th width="180">Nama Pasien </th>
+        <th width="110">Umur</th>
+        <th width="110">Poliklinik</th>
+        <th width="110">Kunjungan </th>
+        <th width="200">Dokter </th>
+        <th width="100">Tgl. Datang</th>
+        <th width="100">Jam Datang</th>
+        <th width="50">Tgl. Pulang</th>
+        <th width="50">Jam Pulang</th>
+        <th width="50">Diagnosa</th>
+        <th width="90">ICD</th>
+        <!--<th width="90">DTD</th>-->
+    </tr>
+    </thead> 
+	<tbody> 
+<!-- BEGIN DYNAMIC BLOCK: row -->
+        <tr> 
+            <td height="18" align="right" >{VNO}</td>
+            <td >{VNORM}</td>
+            <td >{VNAMA}</td>
+            <td >{VAGE}</td>
+            <td >{VPOLI}</td>
+            <td >{VVISIT}</td>
+            <td >{VDOKTER}</td>
+            <td >{VADMIT}</td>
+            <td >{VJAMADMIT}</td>
+            <td >{VDISCHARGE}</td>
+            <td >{VJAMDISCHARGE}</td>
+            <td >{VDIAG}</td>
+            <td >{VICD}</td>
+           <!-- <td >{VDTD}</td>-->
+        </tr>
+<!-- END DYNAMIC BLOCK: row -->
+    </tbody>
+</table>
+</div>
+<!-- end op_list_icd_excel.html -->
+  

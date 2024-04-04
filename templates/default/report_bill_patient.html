@@ -1,0 +1,172 @@
+<!-- START: report_bill_patient.html -->
+
+<script language="javascript">
+    function chkform_addform (frm) {
+        link = '&tgl1='+$("#tgl1").val();
+        link += '&tgl2='+$("#tgl2").val();
+        link += '&key_norm='+$("#key_norm").val();
+        link += '&key_noreg='+$("#key_noreg").val();
+        link += '&key_nama='+$("#key_nama").val();
+        link += '&did='+$("#did option:selected").val();
+        link += '&tipe_reg='+$("#tipe_reg option:selected").val();
+        link += '&lunas='+$("#lunas option:selected").val();
+        link += '&id_penjamin='+$("#id_penjamin option:selected").val();
+        link += '&doctor_id='+$("#doctor_id option:selected").val();
+        link += '&is_show=t&{sid}';
+
+        if ($("#print").val() == 't')
+            popFullScreen('{mod_excel}&prn=t'+link);
+        else if($("#xls").val() == 't')
+            window.location.replace('{mod_excel}&xls=t'+link);
+        else
+            window.location.replace('{ACTION}'+link);
+
+        $("#print").val('');
+        $("#xls").val('');
+    }
+
+    function printPage () {
+        document.getElementById('divButtons').style.display = 'none';
+        window.print();
+        document.getElementById('divButtons').style.display = '';
+    }
+</script>
+
+<!-- BEGIN DYNAMIC BLOCK: print -->
+<div class="print_function" id="divButtons">
+    <input type="button" value="Print" onclick="printPage();" />
+    <input type="button" value="Close" onclick="JavaScript:window.close();" />
+</div>
+<!-- END DYNAMIC BLOCK: print -->
+
+<div class="general-container">
+
+
+    <!-- BEGIN DYNAMIC BLOCK: search -->
+    <form name="frm" method="POST" class="forms" action="{ACTION}">
+        <header>Report Bill Patient <span>{VKETPERIODE}</span></header>
+        <div class="padding-10 form-bg">
+            <fieldset class="fth">
+                <div>
+                    <label class="float-fix">Periode</label>
+                    <input type="text" class="float" style="width: 30%" name="tgl1" id="tgl1" maxlength="10" value="{vtgl1}" readonly="" /> 
+                    <span class="float fas fa-calendar-alt append" onClick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+                    <span class="float text append" style="border-right: none;">Sampai</span>
+                    <input type='text' class="float" style="width: 30%" name="tgl2" id="tgl2" maxlength="10" value="{vtgl2}" readonly="" /> 
+                    <span class="float fas fa-calendar-alt append" onClick="return showCalendar('tgl2', 'dd-mm-y')"></span>
+                </div>
+            </fieldset>
+            <fieldset class="egt">
+                <div>
+                    <label>{No RM}</label>
+                    <input type="text" name="key_norm" id="key_norm" value="{KEY_NORM}" />
+                </div>
+            </fieldset>
+            <fieldset class="egt">
+                <div>
+                    <label>{No Reg}</label>
+                    <input type="text" name="key_noreg" id="key_noreg" value="{KEY_NOREG}" />
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>{Tipe Reg}</label>
+                    {VCB_TIPEREG}
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{Poli}</label>
+                    {VCB_POLI}
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>{Nama}</label>
+                    <input type="text" name="key_nama" id="key_nama" value="{KEY_NAMA}" />
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>{Lunas}</label>
+                    {VCB_LUNAS}
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>{FIRM}</label>
+                    {CBFIRM}
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{DOKTER}</label>
+                    {CBDOC}
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <div class="left">
+                <input type="hidden" name="is_show" id="is_show" value="" />
+                <input type="hidden" name="print" id="print" value="" />
+                <input type="hidden" name="xls" id="xls" value="" />
+                <input type="button" class="btn btn-default" value=" Print Preview "onclick="javascript:$('#print').val('t');chkform_addform(this);" /> &nbsp; 
+                <!--input type="button" class="btn btn-default" value=" Save to excel "onclick="javascript:$('#xls').val('t');chkform_addform(this);" /> &nbsp;-->
+            </div>
+            <input name="login_button" class="btn btn-primary" type="button" value=" Submit "onclick="document.frm.login_button.disabled=true;document.frm.login_button.bgcolor='#ABB4CC';document.frm.login_button.value='PLEASE WAIT ....';chkform_addform(this);" /> &nbsp;
+        </footer>
+    </form>
+    <!-- END DYNAMIC BLOCK: search -->
+
+    <table width="100%" class="typ1 strp" style="display: {SHWGRID};">
+        <thead>
+            <tr>
+        		<th>{NO}</th>
+        		<th>{REGDATE}</th>
+        		<th>{REG}</th>
+        		<th>{RM}</th>
+        		<th>{NAMA}</th>
+        		<th>{USERREG}</th>
+        		<th>{DEPT}</th>
+        		<th>{DOKTER}</th>
+        		<th>{FIRM}</th>
+        		<th>{TREATMENT}</th>
+        		<th>{RESEP}</th>
+        		<th>{TIMEBILL}</th>
+        		<th>{USERBILL}</th>
+        		<th>{TIMEPAY}</th>
+                <th>{USERPAY}</th>
+        		<th>{TOTBILL}</th>
+        		<th>{DETAIL}</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr>
+        		<td align="center">{VNO}</td>
+        		<td align="center">{VREGDATE}</td>
+        		<td align="center">{VREG}</td>
+        		<td align="center">{VRM}</td>
+        		<td>{VNAMA}</td>
+        		<td>{VUSERREG}</td>
+        		<td align="center">{VDEPT}</td>
+        		<td>{VDOKTER}</td>
+        		<td>{VPENJAMIN}</td>
+        		<td align="center">{VTREATMENT}</td>
+        		<td align="center">{VRESEP}</td>
+        		<td align="center">{VTIMEBILL}</td>
+        		<td>{VUSERBILL}</td>
+        		<td align="center">{VTIMEPAY}</td>
+                <td>{VUSERPAY}</td>
+        		<td align="right">{VTOTBILL}</td>
+        		<td align="center">{VDETAIL}</td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+        <tfoot>
+            <tr><td colspan="17" class="paging">{PREVNEXT}</td></tr>
+        </tfoot>
+    </table>
+
+</div>
+<!-- END: report_bill_patient.html -->

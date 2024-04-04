@@ -1,0 +1,284 @@
+<!-- start pharmacy_depot_pesan_rev -->
+<script type="text/javascript">
+
+function getCheckedValue(radioObj) {
+	if(!radioObj)
+		return "";
+	var radioLength = radioObj.length;
+	if(radioLength == undefined)
+	if(radioObj.checked)
+		return radioObj.value;
+	else
+		return "";
+	for(var i = 0; i < radioLength; i++) {
+		if(radioObj[i].checked) {
+			return radioObj[i].value;
+		}
+	}
+	return "";
+}
+
+function cek_angka(e){
+    var ank=e.charCode? e.charCode : e.keyCode;
+    
+    if ((ank!=8) && (ank!=46) && (!(ank>=37)||!(ank<=40))){        
+        if (ank<48||ank>57){
+            return false;
+        }
+    }
+}
+
+function popUp_item() {
+    var order_type = getCheckedValue(document.frm_main.elements['ord_type']);
+    NewWindow('?mod=medical_depot_get_barang&cmd=popup_select_item_rev&order_type='+order_type, 'select_item', 680, 600, 'yes');
+}
+
+function popUp_min_stok() {
+    
+    if(document.getElementById('kode_gk').value=='') {
+        alert('Asal ruangan belum dipilih!');
+        return false;
+    }
+    var order_type = getCheckedValue(document.frm_main.elements['ord_type']);
+    var kode_gk    = document.getElementById('kode_gk').value;
+    NewWindow('?mod=medical_depot_get_barang&cmd=popup_select_item_min_stok_rev&order_type='+order_type+'&kode_gk='+kode_gk, 'select_min_stok', 800, 600, 'yes');
+}
+
+function addItem(kode_brg,nama_brg,kode_satuan,jumlah,status_item,ket_pr)
+{
+    var tblList = document.getElementById("list_barang");
+    var tblBody = tblList.tBodies[0];
+	var lastRow = tblBody.rows.length;
+	var row     = tblBody.insertRow(lastRow);				
+    
+	row.setAttribute("class", "odd");
+    
+    var newCell = row.insertCell(0);
+	newCell.innerHTML = lastRow+1;
+    			
+	var newCell = row.insertCell(1);
+	newCell.innerHTML = status_item+"<input type='hidden' name='status_item[]' id='status_item[]' value='"+status_item+"' />";
+    
+    var newCell = row.insertCell(2);
+	newCell.innerHTML = kode_brg+"<input type='hidden' name='kode_brg[]' id='kode_brg[]' value='"+kode_brg+"' />";
+    
+    var newCell = row.insertCell(3);
+	newCell.innerHTML = nama_brg+"<input type='hidden' name='nama_brg[]' id='nama_brg[]' value='"+nama_brg+"' />"; 
+    
+    var newCell = row.insertCell(4);
+	newCell.innerHTML = kode_satuan+"<input type='hidden' name='kode_satuan[]' id='kode_satuan[]' value='"+kode_satuan+"' />";
+     
+    var newCell = row.insertCell(5);
+    newCell.innerHTML+= "<input type='text' name='jumlah[]' id='jumlah[]' value='"+jumlah+"' size='5' style='text-align:right;' onkeypress='return cek_angka(event);'/>";
+    
+    var newCell = row.insertCell(6);
+	newCell.innerHTML = "<input type='text' name='ket_pr[]' id='ket_pr[]' value='"+ket_pr+"' size='45' />";
+  																																																																																								
+	var newCell = row.insertCell(7);
+    newCell.align='center';
+	newCell.innerHTML = "<a href=\"#bottom\"><img src=\"images/mark1.gif\" onclick=\"removeRow(" + lastRow + ")\" border=\"0\" alt=\"Remove this item\" title=\"{Hapus Item}\" /></a>";
+
+}
+
+function updateIndex() {
+    var tblList = document.getElementById("list_barang");
+    var tblBody = tblList.tBodies[0];
+    
+    for (var i = 0; i < tblBody.rows.length; i++) {
+        tblBody.rows[i].cells[0].innerHTML = i+1;
+        tblBody.rows[i].cells[7].innerHTML ="<a href=\"#\"><img src=\"images/mark1.gif\" onclick=\"removeRow(" +i+ ")\" border=\"0\" title=\"{Hapus Item}\" /></a>";
+    }
+}
+
+function removeRow(id) {
+    var tblList    = document.getElementById("list_barang");
+    var tblBody    = tblList.tBodies[0];
+    
+    tblBody.deleteRow(id);
+    updateIndex();  
+}
+
+function blockedPesan(msg) {
+    alert(msg);
+    document.getElementById('btnpesan').value = 'Pesan Item';
+    document.getElementById('btnpesan').disabled = false;
+    return false;
+}
+
+function prosesPesan() {
+    var tblList  = document.getElementById("list_barang");
+    var tblBody  = tblList.tBodies[0];
+    var kode_brg = document.getElementsByName('kode_brg[]');
+    var nama_brg = document.getElementsByName('nama_brg[]');
+    var jumlah   = document.getElementsByName('jumlah[]');
+    var ket_item = document.getElementsByName('ket_pr[]')
+    
+    if(tblBody.rows.length<1) {
+        return blockedPesan('Item yang dipesan belum dipilih!!!');
+    } else {
+        
+        for(var i=0;i<kode_brg.length;i++) {
+            if((jumlah[i].value=='') || (jumlah[i].value=='0')) {
+                jumlah[i].focus();
+                return blockedPesan('Jumlah '+nama_brg[i].value+' belum diisi!');
+            }
+            
+            if(ket_item[i].value=='') {
+                //alert('Keterangan '+nama_brg[i].value+' belum diisi!');
+                //ket_item[i].focus();
+                //return false;
+            }
+        }
+    }
+    if(document.getElementById('kode_gk').value=='') {
+        return blockedPesan('Ruangan belum dipilih!');
+    }
+        
+    if(document.getElementById('kode_gk_tujuan').value=='') {
+        return blockedPesan('Ruangan tujuan Peminta belum dipilih!');
+    }
+        
+    if(document.getElementById('keterangan').value=='') {
+        return blockedPesan('Keterangan Peminta belum diisi!');
+    }
+        
+    if($('[name="is_cost"]:checked').length === 0) {
+        return blockedPesan('Jenis Permintaan belum dipilih!');
+    }
+
+    $.confirm({
+        boxWidth: '50%',
+        useBootstrap: false,
+        title: 'Konfirmasi Pesanan',
+        content: 'Pastikan data pesanan telah diinput dengan benar. Lakukan pemesanan?',
+        type: 'blue',
+        icon: 'fa fa-question',
+        buttons: {
+            confirm: {
+                text: '{{OK}}',
+                btnClass: 'btn-blue',
+                action: function () {
+                    document.getElementById('frm_main').submit();
+                }
+            },
+            close: {
+                text: '{{Batal}}',
+                btnClass: 'btn-red',
+                action: function () {
+                    document.getElementById('btnpesan').value = 'Pesan Item';
+                    document.getElementById('btnpesan').disabled = false;
+                }
+            }
+        }
+    });
+             
+	// if(confirm('Pastikan data pesanan telah diinput dengan benar. Lakukan pemesanan?')){
+ //        document.getElementById('frm_main').submit();
+	// }
+	// else{
+ //        document.getElementById('btnpesan').value = 'Pesan Item';
+ //        document.getElementById('btnpesan').disabled = false;
+ //        return false; 
+ //    }
+}
+
+</script>
+<script src="images/calendar2.js" type="text/javascript"></script>
+<script src="images/calendar2-en.js" type="text/javascript"></script>
+<script src="images/calendar2-start.js" type="text/javascript"></script>
+
+<div class="general-container">
+
+    <form class="forms" name="frm_main" id="frm_main" action="?mod={VMOD}&cmd=act_pesan_rev&from={VFROM}&{SID}" method="post" enctype="multipart/form-data">
+        
+        <header>{LIST}</header>
+        
+        <div class="padding-10 form-bg">
+
+            <fieldset class="fth">
+                <div>
+                    <label>{TGL}</label>
+                    <input type="text" name="tgl_amprah" id="tgl_amprah" value="{VTGL_AMPRAH}" readonly="readonly" class="float" style="width: 125px;" />
+		    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl_amprah', 'dd-mm-y')"></span>
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{TIPEORDER}</label>
+                    <span>
+                        <input name="ord_type" id="ord_type" type="radio" value="amprah_obt" checked="checked"/>Obat & Alkes
+                        <input name="ord_type" id="ord_type" type="radio" value="amprah_log" />Logistik</td>
+                    </span>
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label>{ASAL}</label>
+                    {VRUANG}
+                </div>
+            </fieldset>
+            <div class="clear clear-fix"></div>
+            <fieldset class="fth">
+                <div>&nbsp;</div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>Jenis Permintaan</label>
+                    <span>
+                        <input type="radio" name="is_cost" id="is_cost_1" value="t"> {{Issued}}
+                        <input type="radio" name="is_cost" id="is_cost_2" value="f"> {{Stock}}
+                    </span>
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label>{TUJUAN}</label>
+                    {VTUJUAN}
+                </div>
+            </fieldset>
+            <fieldset>
+                <div>
+                    <label>{KET}</label>
+                    <textarea name="keterangan" id="keterangan" placeholder="Keterangan adalah mandatory."></textarea>
+                </div>
+            </fieldset>
+
+        </div>
+
+        <table width="100%" id="list_barang" class="typ1 noborder">
+            <thead align="center"> 
+                <th width="2%">No.</th>
+                <th width="5%">Status</th>
+                <th width="5%">{Kode Item}</th>
+                <th>{Nama Item}</th>
+                <th width="5%">{Satuan}</th>
+                <th width="5%">{Jumlah}</th>
+                <th width="30%">{Note}</th>
+                <th width="5%"></th>
+            </thead>
+            <tbody></tbody> 
+        </table>
+ 
+        
+        <footer>
+
+            <input type="button" name="btn_back" value="{Back}" class="btn btn-default" onclick="window.location.replace('?mod={VMOD}&cmd=list&from={VFROM}&{SID}');" />
+            <!--input type="button" name="btnpesan" value="{Pesan Item}" class="btn btn-primary" onclick="prosesPesan();" /-->
+	    <input type="button" id="btnpesan" name="btnpesan" value="{Pesan Item}" style="text-transform: none;"  onclick="this.value = 'Please wait...';this.disabled = true;prosesPesan();" class="btn btn-primary" />
+            <div style="float: left;">
+                <input type="button" value="{Pilih dari daftar minimum stok}" class="btn btn-default" onclick="popUp_min_stok();" />
+                <input type="button" name="btn_tambah" value="{Pilih Item}" class="btn btn-default" onclick="popUp_item();" />
+            </div>   
+
+        </footer>
+
+    </form>
+
+</div>
+
+<script type="text/javascript">
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    addItem('{kode_brg}','{nama_brg}','{kode_satuan}','{jumlah}','{status_item}','{keterangan}');
+    <!-- END DYNAMIC BLOCK: row -->
+</script>
+<!-- end pharmacy_depot_pesan_rev -->

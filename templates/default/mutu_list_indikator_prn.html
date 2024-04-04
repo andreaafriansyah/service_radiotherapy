@@ -1,0 +1,63 @@
+<!-- START: mutu_list_indikator_prn.html -->
+
+<style type="text/css">
+	table tr th { vertical-align: middle; }
+	h2 span { text-transform: uppercase; font-weight: bold; }	
+</style>
+
+<!-- BEGIN DYNAMIC BLOCK: XLSHIDE -->
+<div id="functions">
+    <ul>
+        <li><a href="#" onClick="window.print();">Print</a></li>
+        <li><a href="#" onClick="window.close();">Close</a></li>
+    </ul>
+</div>
+<!-- END DYNAMIC BLOCK: XLSHIDE -->
+
+<div id="previews">
+    <div id="lhd">
+        <div class="lgo" style=""><img src="{RSLOGO}" style="height: 75px;"></div>
+        <div class="ttl" style="">
+            <span class="nme">{RSNAME}</span>
+            <span>{RSADDR}</span>
+            <span>Phone : {RSPHONE}, Fax : {RSFAX}</span>
+            <span>{RSCITY} - {RSPROV}</span>
+        </div>
+    </div>
+
+    <h2 class="bdr">
+        {TITLE}
+        <span>{PERIODE} : {VBLN} {VTHN}</span>
+	<span>{DEPT} : {VDEPT}</span>
+		<span>{ROOM} : {VROOM}</span>
+    </h2>
+
+    <table width="100%" class="bdr1 pad">
+		<thead>
+			<tr>
+				<th rowspan="2">{NAMA}</th>
+				<th colspan="{VCOLS}">{TGL}</th>
+				<th rowspan="2">{JML}</th>
+			</tr>
+			<tr>
+				<!-- BEGIN DYNAMIC BLOCK: tgl -->
+				<th>{VTGL}</th>
+				<!-- END DYNAMIC BLOCK: tgl -->
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			{TOTAL_PERSEN}
+			{HEAD}
+			<tr>
+				<td>{VNAMA}</td>
+				{VJML}
+				<td align="center">{VTOT}</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+			{TOTAL_PERSEN2}
+		</tbody>
+	</table>
+</div>
+
+<!-- END: mutu_list_indikator_prn.html -->

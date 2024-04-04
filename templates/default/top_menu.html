@@ -1,0 +1,101 @@
+<!-- START: top_menu.html -->
+	<script>
+
+		$(document).ready(function() {
+			$.ajax({
+				url: '?mod=patient_noheader&cmd=check_is_training',
+				type: 'GET',
+				dataType: 'json',
+				success: function(res) {
+					if(res['is_training'] == "t") {
+						$('.top-navigation').addClass('is-training');
+						$('.partial-blue').addClass('is-training');
+						$('.partial-orange').css('background','')
+						$('.partial-orange').addClass('user-is-training');
+					}
+				}
+			});
+		});
+
+	</script>
+<style>
+.is-training {
+   
+    background: #d54848 !important;
+    transition: background 0.7s linear;
+    -webkit-transition: background 0.7s linear;
+    -moz-transition: background 0.7s linear;
+}
+
+.user-is-training {
+     background: #00df3a !important;
+      transition: background 0.7s linear;
+    -webkit-transition: background 0.7s linear;
+    -moz-transition: background 0.7s linear;
+}
+</style>
+<script type="text/javascript" src="assets/base/scripts/system/jquery.easymenu.js"></script>
+<script type="text/javascript">
+    $(function() {
+        $(".menu").easymenu();
+    });
+
+    /* jika user yg masuk adalah grup farmasi yg disetting, baru munculkan alert */
+    /*if ( parseInt('{group_alert}') > 0 ) {
+        setInterval(function(){
+            $.ajax({
+                url: '?mod=apotek_nh&cmd=cek_pasien_konfirmasi_pulang',
+                dataType: 'JSON',
+                success: function(data) {
+                    if ( parseInt(data) > 0 ) {
+                        $.getScript( "templates/v5/js/plugin/audio/howler.js" )
+                        .done(function(script, status) {*/
+                            /* setel musik */
+                            /*var sound = new Howl({
+                                src: ['sound/konfirm_pulang.mp3'],
+                                loop: true
+                            });
+                            sound.play();
+                            $('#farmasi_alert').css('visibility','visible')*/
+                            /*sound.on('end', function(){ 
+                                if ( confirm('Ada pasien yg harus dikonfirmasi pulang oleh farmasi, lanjutkan ke halaman konfirmasi ?') ) {
+                                    window.location.replace('?mod=lap_petugas_r&cmd=confirm_pasien_pulang&from=apotek');
+                                }
+                            });*/
+                        /*})
+                        .fail(function(jqxhr, settings, exception){
+                            console.log(exception)
+                        });
+                    }
+                }
+            });
+        }, 60000);
+    }*/
+
+</script>
+<style>
+    body { padding-top: 50px; }
+</style>
+<div class="top-navigation">
+
+    <!-- B: Submenus -->
+    <ul class="menu">
+        <!-- BEGIN DYNAMIC BLOCK: lst -->
+        <li {CLS}><a href='{TOP}'>{TITLE}</a>
+            {ISI}
+        </li>
+        <!-- END DYNAMIC BLOCK: lst -->
+        <li class="tools-item partial-blue">
+            <a href="#" onClick="window.location.reload()"><img src="img/system/icons/refresh.png" alt=""></a>
+        </li>
+        <li class="tools-item partial-orange" style="background: #FF8C00 !important;">
+            <a href="javascript:void(0)"><b>User | {username}</b></a>
+        </li>
+        <li class="tools-item partial-blue">
+            <img src="images/bell3.png" onclick="window.location.replace('?mod=lap_petugas_r&cmd=confirm_pasien_pulang&from=apotek');" id="farmasi_alert" style="width: 30px !important; margin: 6.5px 15px 0 0; cursor: pointer; visibility: hidden;" title="Ada Pasien pulang">
+        </li>
+    </ul>
+    <!-- E: Submenus -->
+
+</div>
+<!-- END: top_menu.html -->

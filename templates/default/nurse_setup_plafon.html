@@ -1,0 +1,98 @@
+<!-- B: nurse_setup_plafon.html -->
+<script>
+
+function check_form()
+{
+	if(MWJ_findObj('hubungan').value == '' && MWJ_findObj('disprm').value == '') return true; // kalo kosong berarti cuma update limit plafon saja
+	
+	if (!checkBlank(MWJ_findObj('hubungan'))) return false;
+	if (!checkBlank(MWJ_findObj('disprm'))) return false;
+	return true;
+}
+
+</script>
+
+<div class="general-container">
+
+    <form class="forms" name="frm" action="?mod=nurse_pop&cmd=setup_plafon_act&empid={VEMPID}&{SID}" method="post" onsubmit="return check_form();" >
+        <header>{TITLE}</header>
+        <div class="padding-10 form-bg">
+            <fieldset class="hlf">
+                <div>
+                    <label>{NAMA}</label>
+                    <span>{VNAMA}</span>
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label>{JABATAN}</label>
+                    <span>{VJABATAN}</span>
+                </div>
+            </fieldset>
+            <fieldset>
+                <div>
+                    <label>{PLAFON}</label>
+                    <input name="plafon" type="text" value="{VPLAFON}" />
+                </div>
+            </fieldset>
+            <fieldset>
+                <div>
+                    <label>{{Promo Karyawan}}</label>
+                    {CMBPROMO}
+                </div>
+            </fieldset>
+        </div>
+
+        <header>Hubungan</header>
+        <table width="100%" class="typ1 strp">
+            <thead>
+                <tr>
+                    <th>Hubungan</th>
+                    <th>RM</th>
+                    <th>Nama Pasien</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- BEGIN DYNAMIC BLOCK: row -->
+                <tr>
+                    <td>{VHUB}</td>
+                    <td align="center">{VRM}</td>
+                    <td>{VNAMAPASIEN}</td>
+                </tr>
+                <!-- END DYNAMIC BLOCK: row -->
+            </tbody>
+        </table>
+
+        <header>Tambah Member Plafon</header>
+        <div class="padding-10 form-bg">
+            <fieldset class="hlf">
+                <div>
+                    <label>Hubungan</label>
+                    {CMBHUBUNGAN}
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label class="float-fix">RM</label>
+                    <input name="rm" id="rm" type="hidden" value="" />
+                    <input class="float" style="width: 65%" name="disprm" id="disprm" type="text" value="" readonly="readonly" /> 
+                    <input class="float append button" name="pilihrm" type="button" value="Pilih Pasien" onclick="NewWindow('?mod=nurse_pop&cmd=pilih_pasien&{SID}', 'pilih_pasien', 500,500, 'yes');" />
+                </div>
+            </fieldset>
+            <fieldset>
+                <div>
+                    <label>Nama Pasien</label>
+                    <input name="dispnama" id="dispnama" type="text" value="" readonly="readonly"/>
+                </div>
+            </fieldset>
+        </div>
+
+        <footer>
+            <input class="btn btn-default" type="button" name="bt_cancel" value="Tutup" onclick="window.close();" />
+            <input class="btn btn-primary" type="submit" name="bt_simpan" value="Simpan" />
+        </footer>
+
+    </form> 
+
+</div>
+<!-- E: nurse_setup_plafon.html -->

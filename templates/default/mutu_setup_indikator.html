@@ -1,0 +1,80 @@
+<!-- START: mutu_setup_indikator.html -->
+<script type="text/javascript">
+function viewData(mmiid) {
+    NewWindow("?mod=mutu_nh&cmd=mutu_setup_indikator_add&mmiid=" + mmiid + "&{SID}", "tambah_data", 700, 350, "yes");
+}
+</script>
+<!-- <h1>{TITLE}</h1> -->
+<div class="general-container">
+    <form name="frm" id="frm" method="POST" action="?mod=mutu&cmd=mutu_setup_indikator&{SID}" class="forms" style="width: ;">
+        <header>{TITLE}</header>
+        <div class="padding-10 form-bg">
+            <fieldset class="sxt">
+                <div>
+                    <label for="">{KEY}</label>
+                    <input type="text" name="key" id="key" value="{VKEY}" style="width: 75%;" />
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label for="">{DEPT}</label>
+                    {CBDID}
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label for="">{STATUS}</label>
+                    <input type="radio" name="is_aktif" id="all" value="" {CHKALL} />&nbsp;{ALL}&nbsp;
+                    <input type="radio" name="is_aktif" id="aktif" value="t" {CHKAKTIF} />&nbsp;{AKTIF}&nbsp;
+                    <input type="radio" name="is_aktif" id="unaktif" value="f" {CHKUNAKTIF} />&nbsp;{UNAKTIF}
+                </div>
+            </fieldset>
+        </div>
+        <!-- <table width="100%">
+		<tr>
+			<td class="label" width="20%">{KEY}</td>
+			<td width="30%"><input type="text" name="key" id="key" value="{VKEY}" style="width: 75%;" /></td>
+		</tr>
+		<tr>
+			<td class="label">{DEPT}</td>
+			<td>{CBDID}</td>
+		</tr>
+		<tr>
+			<td class="label">{STATUS}</td>
+			<td>
+				<input type="radio" name="is_aktif" id="all" value="" {CHKALL} />&nbsp;{ALL}&nbsp;
+				<input type="radio" name="is_aktif" id="aktif" value="t" {CHKAKTIF} />&nbsp;{AKTIF}&nbsp;
+				<input type="radio" name="is_aktif" id="unaktif" value="f" {CHKUNAKTIF} />&nbsp;{UNAKTIF}
+			</td>
+		</tr>
+	</table> -->
+        <footer>
+            <input class="btn btn-secondary" type="submit" name="view" id="view" value="{{Lihat}}" />&nbsp;
+            <input class="btn btn-secondary" type="button" name="add" id="add" value="{ADD}" onclick="viewData(0);" />
+        </footer>
+    </form>
+    <table width="100%" class="typ1 strp">
+        <thead>
+            <tr>
+                <th width="15%">{NAMA}</th>
+                <th width="5%">{TYPE}</th>
+                <th width="15%">{IS_MAN}</th>
+                <th width="5%">{STAT}</th>
+                <th width="5%" colspan="100%">&nbsp;</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr {VCOL}>
+                <td><b>{VNAMA}</b></td>
+                <td align="center"><b>{VTYPE}</b></td>
+                <td align="center"><b>{VIS_MAN}</b></td>
+                <td align="center"><b>{VSTAT}</b></td>
+                <td align="center"><input class="btn btn-primary" type="button" name="pilih" id="pilih" value="{EDIT}" onclick="viewData('{VMMIID}');" /></td>
+            </tr>
+            {DETAIL}
+            <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+    </table>
+</div>
+<!-- END: mutu_setup_indikator.html -->

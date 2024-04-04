@@ -1,0 +1,63 @@
+<!-- START: mutu_laporan_rekapan_sensus_harian_prn.html -->
+
+<style type="text/css">
+	table tr th { vertical-align: middle; }
+	h2 span { text-transform: uppercase; font-weight: bold; }	
+</style>
+
+<!-- BEGIN DYNAMIC BLOCK: XLSHIDE -->
+<div id="functions">
+    <ul>
+        <li><a href="#" onClick="window.print();">Print</a></li>
+        <li><a href="#" onClick="window.close();">Close</a></li>
+    </ul>
+</div>
+<!-- END DYNAMIC BLOCK: XLSHIDE -->
+
+<div id="previews">
+    <div id="lhd" style="margin-top: -15px;">
+	    <div class="lgo" style="padding-top: 15px;width: 90px;"><img src="{RSLOGO}" style="width: 80px;"></div>
+	    <div class="ttl" style="margin-left: -10px; margin-top: 10px">
+	        <span class="nme">{RSNAME}</span>
+	        <span>{RSADDR}</span>
+	        <span>Phone : {RSPHONE}, Fax : {RSFAX}</span>
+	        <span>{RSCITY} - {RSPROV}</span>
+	    </div>
+	</div>
+
+    <h2 class="bdr">
+        {TITLE}<br>
+        <span>{PERIODE} : {VTHN}</span><br>
+        <span>{DEPT} : {VDEPT}</span><br>
+    </h2>
+
+    <table width="100%" class="bdr1 pad">
+		<thead>
+			<tr>
+				<th rowspan="2">No</th>
+				<th rowspan="2">{VAR}</th>
+				<th colspan="{COLS_MONTH}">{BLN}</th>
+			</tr>
+			<tr>
+				<!-- BEGIN DYNAMIC BLOCK: bln -->
+				<th>{VBLN}</th>
+				<!-- END DYNAMIC BLOCK: bln -->
+				<th>{AVG}</th>
+				<th>{STD}</th>
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr>
+				<td align="center">{VNO}</td>
+				<td>{VVAR}</td>
+				{VJML}
+				<td align="center">{VAVG}</td>
+				<td align="center">{VSTD}</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+	</table>
+</div>
+
+<!-- END: mutu_laporan_rekapan_sensus_harian_prn.html -->

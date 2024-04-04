@@ -1,0 +1,36 @@
+<!-- start keuangan_pasien_bill_status_confirm.html -->
+<script language="JavaScript" type="text/javascript">
+function doSubmit()
+{
+  if (confirm('Anda yakin akan menyimpan tagihan ini?')) {
+    var bill_status = 1;
+    if (document.forms['frmStatus'].elements['bill_status'][1].checked) {
+	  bill_status = 2;
+	}
+    window.opener.document.forms['bill'].elements['bill_status'].value = bill_status;
+    window.opener.document.forms['bill'].submit();
+  }
+  window.close(); 
+}
+</script>
+<form name="frmStatus" action="" method="post" onsubmit="javascript: doSubmit();">
+<table width="100%"    >
+  <tr>
+    <td colspan="2" bgcolor="#677E88"><font color="#FFFFFF">Simpan Tagihan</font></td>
+  </tr>
+  <tr>
+    <td bgcolor="#EAF6EC">Status</td>
+    <td >
+	  <input name="bill_status" type="radio" value="1" checked>Belum selesai<br>
+      <input name="bill_status" type="radio" value="2">Selesai
+	</td>
+  </tr>
+  <tr align="center">
+    <td colspan="2" >
+	  <input type="submit" name="doSave" value="Simpan" >
+      <input type="button" name="doCancel" value="Batal"  onClick="javascript: window.opener.document.forms['bill'].elements['save'].disabled='';window.opener.document.forms['bill'].elements['save'].value='SUBMIT';window.close();">
+	</td>
+  </tr>
+</table>
+</form>
+<!-- end keuangan_pasien_bill_status_confirm.html -->

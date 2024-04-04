@@ -1,0 +1,44 @@
+<!-- START pasien_belum_bayar.html -->
+
+<strong>{TITLE}</strong>   
+<i>{PERIODE} : {VSTART} {SAMPAI} {VEND}</i>
+<br />
+
+<table width="100%" border="1">
+	<tr>
+		<th>{NO}</th>
+		<th>{REGDATE}</th>
+		<th>{REG}</th>
+		<th>{RM}</th>
+		<th>{NAMA}</th>
+		<th>{USERREG}</th>
+		<th>{DEPT}</th>
+		<th>{DOKTER}</th>
+		<th>{TREATMENT}</th>
+		<th>{RESEP}</th>
+		<th>{TIMEBILL}</th>
+		<th>{USERBILL}</th>
+		<th>{TIMEPAY}</th>
+		<th>{USERPAY}</th>
+    </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+	<tr>
+		<td>{VNO}</td>
+		<td>{VREGDATE}</td>
+		<td>{VREG}</td>
+		<td>{VRM}</td>
+		<td>{VNAMA}</td>
+		<td>{VUSERREG}</td>
+		<td>{VDEPT}</td>
+		<td>{VDOKTER}</td>
+		<td>{VTREATMENT}</td>
+		<td>{VRESEP}</td>
+		<td>{VTIMEBILL}</td>
+		<td>{VUSERBILL}</td>
+		<td>{VTIMEPAY}</td>
+		<td>{VUSERPAY}</td>
+    </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+</table>
+
+  <!-- END pasien_belum_bayar.html -->

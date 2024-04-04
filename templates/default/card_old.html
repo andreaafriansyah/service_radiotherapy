@@ -1,0 +1,83 @@
+<!-- start card.html -->
+<!--
+Works on IE 6.0.2
+paper size : Card
+margin top,bottom,left,right : 0
+Orientation : Landscape 
+-->
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html>
+<head>
+<title>Kartu</title>
+<meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">
+<style type="text/css">
+<!--
+body {margin: 0; padding: 0;}
+#cardbox {width: 300px; height: 4.8cm; margin: 1px 0; margin-left: -20px; margin-top: 80px; padding: 5px; border: 1px solid #fff; -webkit-transform: rotate(90deg); -moz-transform: rotate(90deg); transform: rotate(90deg); }
+#cardbox .blankspot {height: 3cm;}
+#cardbox .photo {float: left; height: 2.4cm; text-align: center; width: 85px; padding: 5px; font: .6em bold Arial, Helvetica, sans-serif; color: #666; text-transform: capitalize; display: none; }
+#cardbox .photo img {width: 1.7cm; height: 2.2cm; padding: 2px; border: 1px solid #ccc;}
+#cardbox .infobarcode {text-align: left; margin-left: 10px; margin-top: 1px;}
+#cardbox .infocard {text-transform: capitalize; text-align: left; margin-left: 0.2cm; font: 1.25em bold Arial, Helvetica, sans-serif;}
+#cardbox .rm {text-transform: capitalize; text-align: left; margin-left: 0.2cm; font: 1em bold Arial, Helvetica, sans-serif;}
+-->
+</style>
+<script>
+    function PrintKartu()
+    {
+        document.getElementById('print_function').style.display='none';
+	   var myprinter = '\\\\{VIP_KOMPUTER}\\\{VNAMA_KOMPUTER}';	
+	   //alert(myprinter);
+	   
+	   jsPrintSetup.setPrinter(myprinter);
+	   
+	   // set portrait orientation
+   	   jsPrintSetup.setOption('orientation', jsPrintSetup.kPortraitOrientation);
+	   
+	 // set top margins in millimeters
+	   jsPrintSetup.setOption('marginTop', 0);
+	   jsPrintSetup.setOption('marginBottom', 0);
+	   jsPrintSetup.setOption('marginLeft', 4);
+	   jsPrintSetup.setOption('marginRight', 0);
+	   
+	   // set page header
+	   jsPrintSetup.setOption('headerStrLeft', '');
+	   jsPrintSetup.setOption('headerStrCenter', '');
+	   jsPrintSetup.setOption('headerStrRight', '');
+	   // set empty page footer
+	   jsPrintSetup.setOption('footerStrLeft', '');
+	   jsPrintSetup.setOption('footerStrCenter', '');
+	   jsPrintSetup.setOption('footerStrRight', '');
+       //Suppress print dialog
+       jsPrintSetup.setSilentPrint(true);/** Set silent printing */
+        
+       // Do Print      
+       jsPrintSetup.print();
+       jsPrintSetup.setSilentPrint(false);/** Set silent printing */
+    }
+</script>
+
+</head>
+
+<!--body onLoad="window.print();"-->
+<body >
+<div class="print_function" id="print_function" style="margin-bottom: 0;">
+    <!--input type="button" value ="Print"  onClick="PrintGelang();"-->
+    <input type="button" value ="Tutup"  onClick="window.close();">
+    <input type="button" value ="Refresh"  onClick="window.location.reload();">
+    <!--input type="button" value ="Print"  onClick="window.print()"-->
+	<input type="button" onClick="PrintKartu();" value="Print" />
+</div>
+<div class="print">
+<div id="cardbox">
+	<div class="blankspot">&nbsp;</div>
+	<div class="photo">{PHOTO}</div>
+	<div class="infocard" style="margin-top: 0;"><strong>{NAMA}</strong></div>
+	<div class="rm"><strong>{NORM}</strong></div>
+	<div class="infocard">{TGL_LAHIR}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{SEX}</div>
+	<div class="infobarcode"><img src="?mod=gen_barcode&RND={RND}&pid={PID}&{SID}&png.png" width="118" height="35"></div>
+</div>
+</div>
+</body>
+</html>
+<!-- end card.html -->

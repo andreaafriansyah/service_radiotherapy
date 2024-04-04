@@ -1,0 +1,32 @@
+<h1>Add Edit Payor
+
+
+</h1>
+<form action="index.php?mod=verifikasi_bpjs_new&cmd=add_edit_payor_act" method="post" name="frm" id="frm" style="margin:auto; width:60%">
+  <input type="hidden" value="{EPID}" name="epid" />
+<table width="100%" border="0">
+<tbody>
+  <tr>
+    <td class="label">Payor Id</td>
+    <td><input type="text" value="{PAYORID}" name="payorid" /></td>
+    </tr>
+  <tr>
+    <td class="label">Payor Code</td>
+    <td><input type="text" value="{PAYORCODE}" name="payorcode" /></td>
+    </tr>
+  <tr>
+    <td class="label">Payment Plan Name</td>
+    <td><input type="text" value="{PPN}" name="ppn" /></td>
+    </tr>
+  <tr>
+    <td class="label">Status</td>
+    <td><input type="checkbox" value="1" name="status"  {CH}/></td>
+  </tr>
+  <tr>
+    <td class="label"><input type="submit" value="SIMPAN" /></td>
+    <td>&nbsp;</td>
+  </tr>
+
+</tbody>
+</table>
+</form>

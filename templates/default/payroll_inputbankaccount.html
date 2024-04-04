@@ -1,0 +1,178 @@
+<!-- start inputbankaccount.html -->
+<script language="javascript">
+function remove_item(kode){
+	window.location.replace("?mod=payroll_bank_account&cmd=list_bank_account&ins=remove&status={status}&{VGETVAR}&num="+kode);
+}
+function check_input(frm)
+{
+  if ((!checkBlank(frm.account_no)) || (!checkBlank(frm.account_name)))
+  {
+    return false;
+  }
+   return true;
+}
+function check_ts(frm)
+{
+	 if (frm.numitem.value == '0')
+  {
+    alert('You Have Not Entered Any Value');
+    return false;
+  }
+  
+  return true;
+}
+
+function loadData(type,parentId){
+	
+	//$('#loading').text('Loading '+type.replace('_','/')+' data...');
+		$.post('?mod=payroll_bank_account&cmd=load_data', 
+	{data_type: type, parent_id: parentId},
+	function(data){
+		
+		if(data.error == undefined){ 
+		 $('#bankid').empty(); 
+		 //$('#bankid').append('<option></option>'); 
+		 
+			$(data).each(function(idx, val){ 
+				$('#bankid').append($('<option></option>').val(val.id).text(val.nama));
+			});
+		 
+		 //$('#loading').text(''); 
+		}else{
+		 alert(data.error); 
+		}
+	},'json' 
+		);      
+ }
+ 
+ $(document).ready(function(){
+	
+	 $('#bank_name').change(
+		function(){
+			 
+			if($('#bank_name option:selected').val() != '')
+				loadData('bankid',$('#bank_name option:selected').val());
+		}
+	 );	
+	
+ });
+ 
+function insert_bank()
+{
+	var bank_account_id = $('#bankid').val();
+	var bank_account = $('#bankid').text();
+	var account_no = $('#account_no').val();
+	var account_name = $('#account_name').val();
+	
+	var ada = false;
+	$("input[type='hidden'][id='coa']").each(function(){
+		if($(this).val() == bank_account_id)
+		{
+			alert('You Can\'t Entered 2 Same Value For Account Number');
+			ada = true;
+		}
+	});
+	
+	if(ada == false)
+	{
+		$('#myTable tr:last').before('<tr><td>'+bank_account+'<input type="hidden" name="bankid[]" id="coa" value="'+bank_account_id+'" /><input type="hidden" name="bank[]" value="'+bank_account+'" />	</td>'+
+						'<td>'+account_no+'<input type="hidden" name="account_no[]" value="'+account_no+'" /></td>'+
+						'<td>'+account_name+'<input type="hidden" name="account_name[]" value="'+account_name+'" /></td>'+
+						'<td align="center"><input type="button" value="Delete" onclick="$(this).parent().parent().remove();" /></td></tr>');		
+	}
+		 
+}
+ 
+ 
+</script>
+<table width="100%">
+  <tr> 
+    <td colspan="3"> <table width="31%">
+        <tr> 
+          <td></td>
+        </tr>
+      </table></td>
+  </tr>
+  <tr> 
+    <td width="93%" height="126">
+	  <form name="form1" method="post" action="?mod=payroll_bank_account&cmd=list_bank_account&status={status}&pid={PID}&{VGETVAR}&{SID}" onSubmit="return check_input(this);">
+		<table width="400">
+          <!--DWLayoutTable-->
+          <tr> 
+            <td colspan="2">{TITLE}</td>
+          </tr>
+          <tr>
+            <td>{BANK_NAME}</td>
+            <td>{BANK_NAMEITEM}</td>
+          </tr>
+          <tr> 
+            <td>{BANK}</td>
+            <td>{BANK_MENUITEM}</td>
+          </tr>
+          <tr> 
+            <td>{ACCOUNT_NO}</td>
+            <td><input type="text" id="account_no" name="account_no"></td>
+          </tr>
+          <tr> 
+            <td>{ACCOUNT_NAME}</td>
+            <td><input type="text" id="account_name" name="account_name"></td>
+          </tr>
+        </table>
+				
+        
+          <input type="button" name="ins" value="Insert To List" onClick="if((document.form1.account_no.value=='') || (document.form1.account_name.value=='')){window.alert('You Must Fill The Account Name And Account Number First');return false;} else insert_bank()">
+        
+      </form></td>	
+  </tr>
+  <tr>
+    <td>{MESSAGE}</td>
+  </tr>
+  <tr> 
+    <td> <table width="90%">
+        <tr> 
+          <td>{TITLE1}</td>
+        </tr>
+      </table></td>
+  </tr>
+  <tr> 
+    <td> <form name="form2" method="post" action="?mod=payroll_bank_account&cmd=add_bank_account&status={status}&pid={PID}&{VGETVAR}&{SID}" enctype="multipart/form-data" onSubmit="return check_ts(this);">
+		<input type="hidden" name="numitem" value="{NUMVAL}">
+        <input type="hidden" name="bln" value="{BLN}">
+        <input type="hidden" name="thn" value="{THN}">
+        <input name="periodetahun" type="hidden" id="periodetahun" value="{VPERIODETAHUN}">
+        <input name="periode" type="hidden" id="periode" value="{VPERIODE}">
+        <input type="hidden" name="empid" value="{EMPID}" />
+        <table width="90%" id="myTable">
+          <tr> 
+            <td>{BANK_LIST}</td>
+            <td>{ACCOUNT_NO}</td>
+            <td width="276">{ACCOUNT_NAME}</td>
+            <td></td>
+          </tr>
+          <!-- BEGIN DYNAMIC BLOCK: row -->
+          <tr> 
+            <td>{VBANK}<input type="hidden" name="bankid[]" id="coa" value="{BANK_ID}" />
+            	<input type="hidden" name="bank[]" value="{VBANK}" />	
+            </td>
+            <td>{VACCOUNT_NO}<input type="hidden" name="account_no[]" value="{VACCOUNT_NO}" /></td>
+            <td>{VACCOUNT_NAME}<input type="hidden" name="account_name[]" value="{VACCOUNT_NAME}" /></td>
+            <td> <input name="button" type="button" value="Delete" onClick="$(this).parent().parent().remove();"></td>
+          </tr>
+          <!-- END DYNAMIC BLOCK: row -->
+          <tr> 
+            <td width="193"></td>
+            <td width="182"></td>
+            <td></td>
+            <td width="148"></td>
+          </tr>
+        </table>
+         
+          <input type="submit" name="save" value="Save" {DISABLED_SAVE}>
+          <input type="button" name="tutup" value="Close" onClick="window.close()">
+        
+      </form></td>
+  </tr>
+</table>
+
+
+<!-- end inputbankaccount.html -->

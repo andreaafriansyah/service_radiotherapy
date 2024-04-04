@@ -1,0 +1,88 @@
+<!-- START: ward_information.html -->
+<script type="text/javascript" src="assets/base/scripts/system/jquery.layout.min.js"></script>
+<script language="javascript">
+	function boxdetail (room) {
+		
+		var ruang = room.replace(" ", "_");
+		var ruang = ruang.replace(" ", "_");
+		$('.detailbox').load('?mod=hotelservice_popup&cmd=ward_room_information&room_prefix='+ruang+'&{SID}');
+	}
+
+    $(document).ready(function () {
+
+
+        $('body').layout({ 
+            
+                applyDefaultStyles:     false
+            ,   center__paneSelector:   ".general-container" 
+            ,   center__onresize:       "middleLayout.resizeAll" 
+            ,   north__paneSelector:    ".top-nav" 
+            ,   north__size:            44
+            ,   north__resizable:       false
+            ,   north__closable:        false
+            ,   north__spacing_open:    0
+        });
+
+        $('.general-container').layout({ 
+            
+                applyDefaultStyles:     false
+            ,   center__paneSelector:   ".detailbox" 
+            ,   center__onresize:       "middleLayout.resizeAll" 
+            ,   west__paneSelector:    ".roominfo" 
+            ,   west__size:            300
+            ,   west__resizable:       false
+            ,   west__closable:        false
+            ,   west__spacing_open:    0
+        });
+
+    });
+</script>
+
+<link href="assets/tooltip/tooltip.css" rel="stylesheet" type="text/css" />
+<script type="text/javascript" src="assets/tooltip/tooltip.js"></script>
+
+<div class="general-container" style="padding: 20px; padding-top: 80px;">
+	
+
+	<div class="roominfo" style="overflow: auto;">
+
+		<style>
+			.roomlist { margin-right: 10px; }
+			.roomlist li { font-size: 9px; letter-spacing: 1px; margin: 5px; margin-top: 0; background: #fff; }
+			.roomlist li a { text-decoration: none; display: block; border: 1px solid #ccc; border-radius: 3px; overflow: hidden; box-shadow: 0 0 2px rgba(0,0,0,.08); }
+		</style>
+		<ul class="roomlist">
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<li>
+				<a href="#" onClick="boxdetail('{VRUANG}');">
+					<div style="background: #fafafa; clear: both; color:#333; padding: 10px; font-size: 12px; font-weight: bold; border-bottom: 3px solid #{SBC};">{VRUANG}</div>
+					<div style="float: left; width: 33.33%; text-align: center;">
+						<div style="padding: 10px; padding-bottom: 20px; text-transform: uppercase;">
+							<span style="display: block; padding: 10px; font-size: 18px; font-weight: bold;">{VAVALIABLE}</span>
+							<!-- {Tempat Tidur Kosong} -->Available
+						</div>
+					</div>
+					<div style="float: left; width: 33.33%; text-align: center;">
+						<div style="padding: 10px; padding-bottom: 20px; text-transform: uppercase;">
+							<span style="display: block; padding: 10px; font-size: 18px; font-weight: bold;">{VOCCUPIED}</span>
+							<!-- {Tempat Tidur Terisi} -->Occupied
+						</div>
+					</div>
+					<div style="float: left; width: 33.33%; text-align: center;">
+						<div style="padding: 10px; padding-bottom: 20px; text-transform: uppercase;">
+							<span style="display: block; padding: 10px; font-size: 18px; font-weight: bold;">{VJB}</span>
+							Total
+						</div>
+					</div>
+				</a>
+			</li>
+			<!-- END DYNAMIC BLOCK: row -->
+		</ul>
+
+		<!-- {Ward Information} -->
+
+	</div>
+	<div class="detailbox" style="padding-left: 10px; overflow: auto;"></div>
+
+</div>
+<!-- END: ward_information.html -->

@@ -1,0 +1,157 @@
+<!-- start poly_add --> 
+<script language="JavaScript">
+function chkform_addform(frm)
+{
+	if ((!checkBlank(frm.dept_code))||(!checkBlank(frm.deptname))||(!checkBlank(frm.deptname_long))||(!checkBlank(frm.iphone))||(!checkBlank(frm.description))||(!checkBlank(frm.work_hours))||(!checkBlank(frm.consult_hours))||(!checkBlank(frm.dept_location))||(!checkBlank(frm.sig_line))||(!checkBlank(frm.sig_stamp))) return false;
+	return true;
+}
+</script>
+<div class="general-container">
+
+    <form method="post" action="?mod=poly_add_submit" onSubmit="return chkform_addform(this)" class="forms">
+        <header>{TITLE}</header>
+        <div class="padding-10 form-bg">
+            <fieldset class="egt">
+                <div>
+                    <label>{KODE}</label>
+                    <input name="dept_code" type="text" size="40">
+                </div>
+            </fieldset>
+            <fieldset class="thd">
+                <div>
+                    <label>{NAMA}</label>
+                    <input name="deptname" type="text"  size="40">
+                </div>
+            </fieldset>
+            <fieldset class="thd">
+                <div>
+                    <label>{NAMA_LONG}</label>
+                    <input name="deptname_long" type="text" size="40">
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{TELEPON}</label>
+                    <input name="iphone" type="text"  size="40">
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label>{DESKRIPSI}</label>
+                    <input name="description" type="text" size="40">
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label class="float-fix">{JAM_KERJA}</label>
+                    <input class="float" style="width: 35%; text-align: center;" name="start_hour" type="text" size="5" maxlength="5" placeholder="00:00">
+                    <span class="float append text" style="border-right: none; width: 20%; text-align: center;">Sampai</span>
+                    <input class="float" style="width: 35%; text-align: center;" name="end_hour" type="text" size="5" maxlength="5" placeholder="00:00">
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{LOKASI}</label>
+                    <input name="dept_location" type="text" size="40">
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{COSTC}</label>
+                    {VCOSTC}
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{JDOC}</label>
+                    {VJDOC}
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{MENU_LIST_D}</label>
+                    {CB_MENU_LIST_D}
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{{SMF Group}}</label>
+                    <div>
+                        {CBSMFG}
+                    </div>
+                </div>
+            </fieldset> 
+            <fieldset class="hlf">
+                <div>
+                    <label>{CONSULT_IN}</label>
+                    {VCONSULT_IN}
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label>{CONSULT_OUT}</label>
+                    {VCONSULT_OUT}
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label>{OT_IN}</label>
+                    {VOT_IN}
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label>{OT_OUT}</label>
+                    {VOT_OUT}
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label>{TREATMENT_IN}</label>
+                    {VTREATMENT_IN}
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label>{TREATMENT_OUT}</label>
+                    {VTREATMENT_OUT}
+                </div>
+            </fieldset>
+            
+            <fieldset id="dkhusus" style="display:none">
+                <div>
+                    <label>{{Sub Module "UNIT PENUNJANG" ?}}</label>
+                    <span>
+                        <input type="checkbox" id="dept_type" name="dept_type" value="1" > note: akan muncul di menu pada module Unit Penunjang
+                    </span>
+		    <span>
+                        <input type="checkbox" id="need_anastesi" name="need_anastesi" value="t"> note: di module Unit Penunjang, akan muncul inputan pilihan dokter anastesi. 
+                    </span>
+                </div>
+            </fieldset>
+            
+        </div>
+ 
+        <footer>
+            <div class="left">
+                <input class="btn btn-default" type="button" name="Button"  value="{DOBACK}" onClick="window.location.replace('?mod=poly_list&{SID}')">
+            </div>
+            <input class="btn btn-primary" type="submit" name="submitBtn"  value=" OK ">
+        </footer>
+    </form>
+
+</div>
+<script>
+function cek_khusus()
+{
+  if ($('#is_dept_list').val() == 3) {
+    $('#dkhusus').css('display','');
+  }
+  else {
+    $('#dkhusus').css('display','none');
+    $('#dept_type').attr('checked',false);
+  }
+
+}
+</script>
+<!-- end poly_add -->

@@ -1,0 +1,496 @@
+<!-- start kelahiran_assign2.html --> 
+<style>
+    #timeselect select {float: left;width: 33.33%;} 
+    #dateselect select { float: left; width: 20%; }
+    #dateselect select:nth-child(3) {width: 60%; }
+    #dateselect input { float: left; width: 20%; text-align: center; }
+</style>
+<script type="text/javascript">
+  // validasi untuk inputan hanya berupa angka saja
+  
+  
+function cek(){
+	var mydate=new Date()
+	var year=mydate.getYear()
+	if (year < 1000)
+	year+=1900
+	var day=mydate.getDay()
+	var month=mydate.getMonth()+1
+	if (month<10)
+	month="0"+month
+	var daym=mydate.getDate()
+	if (daym<10)
+	daym="0"+daym
+	
+	var now 	= daym+"-"+month+"-"+year;
+	var now2 	= daym+"-"+month+"-"+year;
+	var tglreg	= document.getElementById('tgl_masuk').value;
+	var arrDt = now.split('-')
+	var arrDt2 = tglreg.split('-')
+	now   = arrDt[2] + "-" + arrDt[1] + "-" + arrDt[0];
+	tgl_reg   = arrDt2[2] + "-" + arrDt2[1] + "-" + arrDt2[0];
+	
+	//buat validasi jam
+	var jam	= document.getElementById('jam[0]').value;
+	var jam1	= document.getElementById('jam[1]').value;
+
+	//add icep, cek tgl dan jam registrasi ibu
+    	var tgl_mom = document.getElementById('tgl_reg_mom').value;
+	var jam_mom = document.getElementById('jam_reg_mom').value;
+	var arrJMom = jam_mom.split(':');
+    	var jMom = arrJMom[0];
+    	var mMom = arrJMom[1];
+	mMom = 1 + parseFloat(mMom);
+
+	var d = new Date();
+	var curr_hour = d.getHours();
+	var curr_min = d.getMinutes();
+	curr_min = curr_min + "";
+	
+	if (curr_min.length == 1) {
+		curr_min = "0" + curr_min;
+	}
+	if (curr_hour.length == 1) {
+		curr_hour = "0" + curr_hour;
+	}
+	curr_now  = curr_hour+':'+curr_min +':'+'00';
+	jamreg	  = jam+':'+jam1+':'+'00';
+
+    	if(tgl_reg > now){
+        	alert('Tanggal registrasi tidak boleh lebih dari tanggal sekarang');
+        	document.getElementById('tgl_masuk').value = now2;
+        	return false;
+	}
+    	if(tgl_reg == now && jamreg > curr_now){
+        	alert('Jam dan Menit tidak boleh melebihi jam menit sekarang');
+        	document.getElementById('jam[0]').value = curr_hour;
+        	document.getElementById('jam[1]').value = curr_min;
+        	return false;
+	}
+    	if(tgl_reg < tgl_mom){
+		alert('Tanggal registrasi tidak boleh kurang dari tanggal registrasi ibu');
+		document.getElementById('tgl_masuk').value = now2;
+        	return false;
+	}
+    	if(tgl_reg == tgl_mom && jamreg < jam_mom){
+		alert('Jam dan Menit tidak boleh kurang dari jam menit registrasi ibu');
+		document.getElementById('jam[0]').value = jMom;
+		document.getElementById('jam[1]').value = mMom;
+        	return false;
+	}
+    	//end icep	
+}  
+	
+  function checkInput(obj){
+      var pola = "^[0-9,.]+$";
+      rx = new RegExp(pola);
+      if (!obj.value.match(rx))
+        {
+            if (obj.lastMatched)
+            {
+                //obj.value = obj.lastMatched;
+                  obj.value = "";
+            }
+            else
+            {
+                obj.value = "";
+            }
+        }
+        else
+        {
+            obj.lastMatched = obj.value;
+        }
+  }
+</script>
+<script src="images/calendar2.js" type=text/javascript></script>
+<script src="images/calendar2-en.js" type=text/javascript></script>
+<script src="images/calendar2-start.js" type=text/javascript></script>
+
+<script language="JavaScript">
+
+function addOption(theSel, numOpt)
+{
+	for(i=0; i<numOpt; i++)
+	{  
+		theSel.options[i] = new Option(i+1,i+1);
+	}
+}
+
+function chkform_addform(frm)
+{	
+    //waktu ngambil ke waktu server, karena kalau yg atas itu waktunya ngambil ke waktu komputer yg digunakan (client)
+    var date    = '{TGL_NOW}'; 
+    var data    = date.split("-");
+    var day     = data[0];
+    var month   = data[1];
+    var year    = data[2];
+    var h       = {JAM_NOW};
+    var hours   = (h < 10)? '0' + h : h;
+    var i       = {MENIT_NOW};
+    var minutes = (i < 10)? '0' + i : i;
+    
+
+    //alert(date);
+    //alert('date:'+date+' tgl:'+day+'-'+month+'-'+year+' jam:'+hours+' menit:'+minutes);return false;
+    
+    //var tgl_masuk = frm.tgl_masuk.value;
+    var tgl_masuk = $("#tgl_masuk").val();
+    var datasplit = tgl_masuk.split("-");
+    var d2 = datasplit[0];
+    var m2 = datasplit[1];
+    var y2 = datasplit[2];
+    //var h2 = MWJ_findObj('jam[0]').value;
+    //var i2 = MWJ_findObj('jam[1]').value;
+    var h2 =  $("#jam[0]").val();
+    var i2 =  $("#jam[1]").val();
+    
+    if(y2 > year){
+        alert('Tahun registrasi tidak boleh lebih besar dari tahun sekarang !');
+        return false;
+    }
+    if(y2 == year && m2 > month){
+        alert('Bulan registrasi tidak boleh lebih besar dari bulan sekarang !');
+        return false;
+    }
+    if(y2 == year && m2 == month && d2 > day){
+        alert('Tanggal registrasi tidak boleh lebih besar dari tanggal sekarang !');
+        return false;
+    }
+    if(y2 <= year){
+        if(y2 == year && m2 <= month){
+            if(y2 == year && m2 == month && d2 <= day){
+                if(h2 > hours){
+                    alert('Waktu registrasi tidak boleh lebih besar dari waktu sekarang !');
+                    return false;
+                }
+                if(h2 == hours && i2 > minutes){
+                    alert('Waktu registrasi tidak boleh lebih besar dari Waktu sekarang !');
+                    return false;
+                }
+            }
+        }
+    }
+    //end icep
+    
+    //B:cv 11-11-14 cek dokter penolong tidak noleh kosong
+    if($('#doctor_id_p').val()=='' || $('#doctor_id_p').val()=='-431'){
+        alert('Dokter penolong harap di isi'); 
+        $("#doctor_id_p").css("background-color","wheat");
+        $("#doctor_id_p").focus();
+        return false;   
+    }else{
+        $("#doctor_id_p").css("background-color","");
+    }
+    //E:cv
+    
+    //cek jenis kelamin
+    if(document.getElementById('sex1').checked == false && document.getElementById('sex2').checked == false){
+        alert('{jenis kelamin belum dipilih} !');
+	    return false;
+    }
+    
+    if($('#tgl_masuk').val()==''){
+        alert('Tanggal registrasi harap di isi'); 
+        $("#tgl_masuk").css("background-color","wheat");
+        $("#tgl_masuk").focus();
+        return false;   
+    }else{
+        $("#tgl_masuk").css("background-color","");
+    }
+    
+    if($('#room_nr').val()==''){
+        alert('Kamar harap di isi'); 
+        $("#room_nr").css("background-color","wheat");
+        $("#room_nr").focus();
+        return false;   
+    }else{
+        $("#room_nr").css("background-color","");
+    }
+  
+  	/*
+    //cek bank tali pusar
+    if(document.getElementById('is_banktalipusat_t').checked == true){
+        if($('#tgl_pengambilan_tp').val()==''){
+            alert('Tanggal / jam Pengambilan Darah Tali Pusar Harap di Isi !'); 
+            $("#tgl_pengambilan_tp").css("background-color","wheat");
+            $("#tgl_pengambilan_tp").focus();
+            return false;   
+        }else{
+            $("#tgl_pengambilan_tp").css("background-color","");
+        }
+        
+        if($('#doctor_id_btp').val()=='' || $('#doctor_id_btp').val()=='-431'){
+            alert('Dokter Kandungan / Perawat Pengambil Darah Tali Pusar Harap di Isi !'); 
+            $("#doctor_id_btp").css("background-color","wheat");
+            $("#doctor_id_btp").focus();
+            return false;   
+        }else{
+            $("#doctor_id_btp").css("background-color","");
+        }
+        
+        if($('#btpid').val()==''){
+            alert('Nama Bank Tali Pusar Harap di Isi !'); 
+            $("#btpid").css("background-color","wheat");
+            $("#btpid").focus();
+            return false;   
+        }else{
+            $("#btpid").css("background-color","");
+        }
+    }
+    */
+
+    $("#addform").submit();
+    
+    //B:cv,cek bayi tunggal tidak boleh di inputkan lagi
+    
+    $.post('?mod=kelahiran&cmd=json_cek_kelahiran', {pid:$('#pid').val(),regpid:$('#regpid').val()}, 
+		function(data) {
+            if(data[0].err==1) {
+                alert(data[0].message);
+                $("#addform").submit();
+    		} else {
+    		    if(data[0].sm_labor=='tunggal'){
+                    alert('Kelahiran bayi '+data[0].sm_labor+' sudah di inputkan dengan nama '+data[0].nama_bayi+', silahkan cek kembali list kelahiran bayinya !');
+                    return false;
+                }else{
+                    if(data[0].input_ke > data[0].jml_kembar){
+                        alert('Kelahiran bayi '+data[0].sm_labor+' '+data[0].jml_kembar+' sudah di inputkan sebanyak '+data[0].jml_input+' data, silahkan cek kembali list kelahiran bayinya !');
+                        return false;
+                    }else{
+                        if(confirm('Anda yakin akan menambahkan data inputan kelahiran bayi '+data[0].sm_labor+' '+data[0].jml_kembar+' , data ke-'+data[0].input_ke)){
+                            //document.getElementById('addform').submit();
+                            $("#addform").submit();
+                        }else{
+                            return false;
+                        }
+                    }
+                }
+            }
+		},'json'
+        );
+    //E:cv
+    
+	//return true;
+}
+
+
+window.onload = function()
+{
+	disable1();
+
+}
+
+function disable1(){}
+
+function changeStatusKeadaan(val)
+{
+	if(val == 'f') {
+		MWJ_findObj('span_reason').style.display = '';		
+	} else {
+		MWJ_findObj('span_reason').style.display = 'none';
+		MWJ_findObj('reason_die').value = '';
+	}
+}
+
+function show_jml_kembar(id){
+    //alert(id);
+    if(id==2){
+        document.getElementById('jml_kembar').style.display='';    
+    }else{
+        document.getElementById('jml_kembar').style.display='none';
+    }
+    
+}
+
+//B : cv 031214
+function showhide_bank_tp(id){
+    if(id=='t'){
+        $('#show_banktalipusat1').css('display','');
+        $('#show_banktalipusat2').css('display','');
+        $('#show_banktalipusat3').css('display','');
+        $('#show_banktalipusat4').css('display','');
+    }else{
+        $('#show_banktalipusat1').css('display','none');
+        $('#show_banktalipusat2').css('display','none');
+        $('#show_banktalipusat3').css('display','none');
+        $('#show_banktalipusat4').css('display','none');
+    }
+}
+
+function showhide_tgl_akte(id){
+    if(id=='t'){
+      $('#showhide_tgl_akte1').css('display','');
+    }
+    else{
+      $('#showhide_tgl_akte1').css('display','none');
+    }
+}
+//E : cv 031214
+</script>
+<div class="general-container">
+
+    <form class="forms" action="?mod=kelahiran_act&aksi={AKSI}&regpid={REGPID}&pid={PID}&oboid={OBOID}&{SID}" name="addform" id="addform" method="post" >
+        <input name="tgl_reg_mom" id="tgl_reg_mom" type="hidden" value="{TGL_REG_MOM}"/>
+        <input name="jam_reg_mom" id="jam_reg_mom" type="hidden" value="{JAM_REG_MOM}"/>
+        <input name="hrid" id="hrid" type="hidden" value="">
+        <input name="hbid" id="hbid" type="hidden" value="">
+        <input name="pid" id="pid" type="hidden" value="{PID}">
+        <input name="regpid" id="regpid" type="hidden" value="{REGPID}">
+
+        <header>{TITLE}</header>
+        <div class="padding-10 form-bg">
+
+            <div class="messages info">
+                <span>PERHATIAN</span>
+                {MSG} Label berwarna <font color="red">merah</font> atau mempunyai tanda bintang / asterisk (<font color="red">*</font>) adalah parameter yang harus di isi.
+            </div>
+
+            <fieldset class="fth">
+                <div>
+                    <label>{NAME_BAYI}</label>
+                    <input name="nm_bayi" type="text"  value="{VNAME_BAYI}" size="44" maxlength="64">
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{NM_KELUARGA}</label>
+                    <input name="nm_kel" type="text"  value="{VNM_KELUARGA}" maxlength="64" placeholder="Contoh : Nama Keluarga / Marga">
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{NM_DOKTER}</label>
+                    {VDOKTER}  
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{NM_DOKTER_PL}</label>
+                    {CBD_DRPL}
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{TTL}</label>
+                    <input name="ttl" type="text"  value="{VTLAHIR}" maxlength="255">
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div id="dateselect">
+                    <label class="float-fix">&nbsp;</label>
+                    {TGLLAHIR}
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div id="timeselect">
+                    <label class="required float-fix">{JAM_LAHIR} *</label>
+                    <span class="float fas fa-clock prepend"></span>{VJL} {VML}
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>{JNS_KELAMIN} *</label>
+                    <span>
+                        <input type="radio" name="sex" id="sex1" value="m" align="absmidle" {CHKM} > {KEL1}
+                        <input type="radio" name="sex" id="sex2" value="f" align="absmiddle" {CHKF} > {KEL2}
+                    </span>
+                </div>
+            </fieldset>
+
+            <fieldset class="sxt">
+                <div>
+                    <label><!-- {KEADAAN} -->Keadaan lahir</label>
+                    <span>
+                        <input type="radio" name="keadaan" value="t" {KEAD_T} onclick="changeStatusKeadaan('t');"> {KEADAAN1} 
+                        <input type="radio" name="keadaan" value="f" {KEAD_F} onclick="changeStatusKeadaan('f');"> {KEADAAN2}
+                    </span>
+                </div>
+            </fieldset>
+
+            <fieldset style="display: none;">
+                <div>
+                    <label>{{Description}}</label>
+                    <input type="text" name="description" id="description" value="{VDESC}" />
+                </div>
+            </fieldset>
+
+            <div class="clear-fix"></div>
+            <div id="span_reason" style="display:{rDieNone};">
+                <fieldset class="fth">
+                    <div id="dateselect">
+                        <label class="float-fix">Tanggal Meninggal</label>
+                        {TGLKELUAR}
+
+                    </div>
+                </fieldset>
+                <fieldset class="fth">
+                    <div id="timeselect">
+                        <label class="float-fix">Jam Meninggal</label>
+                        <span class="float fas fa-clock prepend"></span>
+                        <select name="h2" id="h2">
+                            {HOURS2}
+                        </select>
+                        <select name="mnt2" id="mnt2">
+                            {MINUTE2}
+                        </select>
+                    </div>
+                </fieldset>
+                <fieldset class="hlf">
+                    <div>
+                        <label>Keterangan Meninggal</label>
+                        <input name="reason_die" type="text" id="reason_die" value="{REASON_DIE}" placeholder="{Deskripsi} Meninggal" />
+                    </div>
+                </fieldset>
+            </div>
+
+        </div>
+        <header>{KELAS}</header>
+        <div class="padding-10 form-bg">
+
+            <fieldset class="fth">
+                <div>
+                    <label>Kelas / Ruang / Bed Ibu</label>
+                    <span>{VCLASS_IBU}</span>
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label class="required float-fix">{TGL} {REGISTRASI} *</label>
+                    <input type="text" value="{TGLREG}" class="float" style="width: 70%; text-align: center;" placeholder="00-00-0000" name="tgl_masuk" id="tgl_masuk" readonly onChange="cek();" />
+                    <span class="float fas fa-calendar append" onClick="if (''=='') return showCalendar('tgl_masuk', 'dd-mm-y')"></span>
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div id="timeselect">
+                    <label class="required float-fix">{JAM} {REGISTRASI} *</label>
+                    <span class="float fa fa-clock prepend"></span>
+                    {VHH} {VII}
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label class="required float-fix">{KAMAR_RUANG} *</label>
+                    <input class="float" style="width: 80%;" name="room_nr" readonly="readonly" disabled="disabled" placeholder="{LIHAT_KETERSEDIAAN_KAMAR_RAWAT}" value="{VROOMNR}" id="room_nr" type="text">
+                    <span class="float fas fa-bed append" onClick="NewWindow('?mod=viewroombayi&{SID}','kamar','800','600','yes');return false;"></span>
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>{NO_TEMPAT_TIDUR}</label>
+                    <input name="bed_nr" readonly="" id="bed_nr" type="text" disabled="disabled" style="text-align: center;" value="{VBEDNR}">
+                </div>
+            </fieldset>
+            <input type="hidden" name="no_p" id="no_p" value="{VNO_P}">
+            <input type="hidden" name="bayi_ke" id="bayi_ke" value="{vbayi_ke}">
+        </div>
+
+        <footer>
+            <input class="btn btn-default" name="batal" type="button" id="batal" value="{CANCEL}"  onClick="window.location.replace('?mod=patient_kelahiran&regpid={REGPID}&pid={PID}&{SID}');">
+            <input class="btn btn-primary" name="kirim" type="button" id="kirim"  value="{SUBMIT}" onclick="chkform_addform(this);" />
+        </footer>
+    			
+
+    </form>
+
+</div>
+<!-- end kelahiran_assign2.html -->

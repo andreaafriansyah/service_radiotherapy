@@ -1,0 +1,137 @@
+<!-- start public_service_view -->
+<script language="JavaScript">
+
+function chkform_addform(frm)
+{
+	if ((!checkBlank(frm.choice))) return false;
+	return true;
+}
+</script>
+		
+<table align="Center"  width="70%">
+  <tr> 
+    <td align=left colspan="3">{KALENDER}</td>
+    <form  method="POST" enctype="multipart/form-data" action="?mod=lihat_jadwal_dokter&numday={VNUMDAY}&currYear={YEAR}&currMonth={MONTH}&currDay={DAY}&pid={PID}" name="frm" id="frm">
+      <td colspan="2" align="right"> <font size="4">Jadwal Harian Dokter 
+        Praktek</font><font size="2"><br>
+        Departemen : 
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <font color="#FF0000">{VNM_DEPARTMENT}</font> 
+        <!-- END DYNAMIC BLOCK: row -->
+        </font></td>
+    </form>
+    <form>
+    </form>
+  </tr>
+  <tr align="right"> 
+    <td colspan="5">{VHARI_VTGL}</td>
+  </tr>
+  <tr> 
+    <td height="19" width="113">{NAMA}</td>
+    <td height="19" width="5">:</td>
+    <td height="19" width="174">{VNAMA}</td>
+    <td height="19" width="45">&nbsp;</td>
+    <td height="19" width="279">&nbsp;</td>
+  </tr>
+  <tr> 
+    <td height="19" width="113">{TELEPON}</td>
+    <td height="19" width="5">:</td>
+    <td height="19" width="174">{VTELEPON}</td>
+    <td height="19" width="45">&nbsp;</td>
+    <td height="19" width="279">&nbsp;</td>
+  </tr>
+  <tr> 
+    <td height="19" width="113">{JAM}</td>
+    <td height="19" width="5">:</td>
+    <td height="19" width="174">{VSTART} - {VEND}</td>
+    <td height="19" width="45">&nbsp;</td>
+    <td height="19" width="279">&nbsp;</td>
+  </tr>
+  <tr> 
+    <td height="19" width="113">{LOKASI}</td>
+    <td height="19" width="5">:</td>
+    <td height="19" width="174">{VLOKASI}</td>
+    <td height="19" width="45">&nbsp;</td>
+    <td height="19" width="279">&nbsp;</td>
+  </tr>
+  <tr align="center"> 
+    <td height="126" colspan="7"> <table width="100%"  align="center"   bgcolor="#666666">
+        <tr align="center"> 
+          <td rowspan="2" valign="middle" bgcolor="#5B0000"><font color="#FFFFFF">Nama 
+            Dokter </font></td>
+          <td colspan="24" bgcolor="#5B0000"><font color="#FFFFFF">Jam</font></td>
+        </tr>
+        <tr > 
+          <td width="18" align="center" bgcolor="#CB9898">00</td>
+          <td width="18" align="center" bgcolor="#CB9898">01</td>
+          <td width="18" align="center" bgcolor="#CB9898">02</td>
+          <td width="18" align="center" bgcolor="#CB9898">03</td>
+          <td width="18" align="center" bgcolor="#CB9898">04</td>
+          <td width="18" align="center" bgcolor="#CB9898">05</td>
+          <td width="18" align="center" bgcolor="#CB9898">06</td>
+          <td width="18" align="center" bgcolor="#CB9898">07</td>
+          <td width="18" align="center" bgcolor="#CB9898">08</td>
+          <td width="18" align="center" bgcolor="#CB9898">09</td>
+          <td width="18" align="center" bgcolor="#CB9898">10</td>
+          <td width="18" align="center" bgcolor="#CB9898">11</td>
+          <td width="18" align="center" bgcolor="#CB9898">12</td>
+          <td width="18" align="center" bgcolor="#CB9898">13</td>
+          <td width="18" align="center" bgcolor="#CB9898">14</td>
+          <td width="18" align="center" bgcolor="#CB9898">15</td>
+          <td width="18" align="center" bgcolor="#CB9898">16</td>
+          <td width="18" align="center" bgcolor="#CB9898">17</td>
+          <td width="18" align="center" bgcolor="#CB9898">18</td>
+          <td width="18" align="center" bgcolor="#CB9898">19</td>
+          <td width="18" align="center" bgcolor="#CB9898">20</td>
+          <td width="18" align="center" bgcolor="#CB9898">21</td>
+          <td width="18" align="center" bgcolor="#CB9898">22</td>
+          <td width="18" align="center" bgcolor="#CB9898">23</td>
+        </tr>
+        <!-- BEGIN DYNAMIC BLOCK: row1 -->
+        <tr onmouseout="this.style.backgroundColor='#B16565'" onmouseover="this.style.backgroundColor='#000000'" style="BACKGROUND-COLOR: #B16565"> 
+          <td align="left">Dr. {VNM_DOKTER}</td>
+		  
+          <!-- BEGIN DYNAMIC BLOCK: row2 -->
+          <td {VBGCOLOR}>&nbsp;</td>
+          <!-- END DYNAMIC BLOCK: row2 -->
+        </tr>
+        <!-- END DYNAMIC BLOCK: row1 -->
+        <!-- </form> -->
+
+      </table>
+      <br>
+	  {KOSONG}<br><br>
+      {BUTTON} </td>
+  </tr>
+</table>
+<br>
+<form action="?mod=public_view_detail_dua&did={DID}&pid={PID}&id={VID_DOKTER}&numday={VNUMDAY}" method="post" onSubmit="return chkform_addform(this)" name="frm">
+  <br>
+  <table width="70%"  align="center"  cellspacing="0">
+    <tr>
+      <td align="center"><b>Registrasi Pelayanan</b>
+<table   align="center"   width="100%" bgcolor="#666666">
+          <tr align="center"> 
+            <td valign="middle" bgcolor="#5B0000" width="12%">&nbsp;</td>
+            <td valign="middle" bgcolor="#5B0000" width="38%"> <div align="center"><font color="#FFFFFF"><b>{NAMA_DOKTER}</b></font></div></td>
+            <td valign="middle" bgcolor="#5B0000" width="25%"><font color="#FFFFFF"><b>{JAM_PRAKTEK}</b></font></td>
+            <td valign="middle" bgcolor="#5B0000" width="25%"><font color="#FFFFFF"><b>{WAITING_LIST}</b></font></td>
+          </tr>
+          <!-- BEGIN DYNAMIC BLOCK: row3 -->
+          <tr bgcolor="#B16565" onmouseout="this.style.backgroundColor='#B16565'" onmouseover="this.style.backgroundColor='#000000'" style="BACKGROUND-COLOR: #B16565"> 
+            <td width="12%" align="CENTER" valign="middle"><input type="radio" name="choice" value="{VPID}"></td>
+            <td width="38%" valign="middle">Dr. {VNAMA_DOKTER}</td>
+            <td width="25%" align="CENTER" valign="middle">{VSTART}:00 - {VEND}:00</td>
+            <td width="25%" align="CENTER" valign="middle">{VWAITING_LIST}</td>
+          </tr>
+          <!-- END DYNAMIC BLOCK: row3 -->
+        </table>
+        <br>
+        <input type="hidden" name="VPID" value="{VPID}">
+		{KOSONG}<br><br>
+		{BUTTON2}</td>
+    </tr>
+  </table>
+</form>
+		<br><br>
+<!-- end public service view-->

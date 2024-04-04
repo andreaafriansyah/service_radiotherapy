@@ -1,0 +1,127 @@
+<!-- start bukti_pembayaran_instansi.html -->
+<style>
+  .print_function { margin: 0; }
+  .print .billnum { border: 1px solid #000000; float: right; padding: 5px 10px; margin-top: 0; font-size: 12px; }
+
+  .print .kop { overflow: hidden; line-height: 1em; }
+  .print .kop .hif {font-family: Arial; padding: 0;margin-top:7px;}
+  .print .kop .lbr { float: right; font-family: Arial; font-size: .8em; margin: 5px 0; }
+  .print .kop img { max-width: 100px; float: left; margin-right: 10px;}
+  .print .kop span { display: block; }
+  .print .kop span.tit { font-size: .7em; letter-spacing: 1px; }
+  .print .kop span.hnm { font-family: Cambria;font-size: 1.3em; letter-spacing: 1.5px; margin-bottom: 2px;font-weight:bold;}
+  .print .kop span.addr { font-size: .6em; line-height: 1.5em; }
+
+  .print h1 { font-family: Arial; font-size: 1.2em; border-bottom: 3px double #000; margin-top: 0; padding: 5px 0; }
+  .print h1 span { font-size: .5em; }
+  .print h1 div { color: #000; font-size: .6em; font-weight: bold; border: 1px solid #000; padding: 0 0 0 5px; margin: 8px 0; background: #eee; }
+  .print h1 div span { font-size: 1em; font-weight: normal; border-left: 1px solid #000; display: inline-block; background: #fff; padding: 5px; margin-left: 5px; }
+
+  .print .pat { font-family: Arial, sans-serif; font-size: 1em; }
+  .print .pat span { display: block; font-size: .6em; padding-bottom: 10px; margin-bottom: 5px; border-bottom: 1px solid #ccc; text-transform: uppercase; }
+  .print .pat span.kls { font-size: .6em; border-bottom: none; padding: 5px 0; color: #666; }
+  .print .pat .mrn { font-size: .6em; float: right; text-align: right; text-transform: uppercase; }
+  .print .pat .mrn span { font-size: 1.8em; border-bottom: none; padding-top: 15px; }
+
+  .print table td h1 { font-size: 1.6em; margin: 2px 0 5px;}
+  .print table td h1 span{font-size: 0.44em;}
+  
+  .print .cleared td { padding: 0; }
+
+  .print #list table { font-family: 'Tahoma'; font-size: 10px; margin-top: 5px;  }
+  .print #list thead { border-top: 3px double #000!important; border-bottom: 3px double #000!important; }
+  .print #list tr { }
+  .print #list th { font-size: 10px; padding: 2px 0; background: #ffffff; color: #000000; text-align: left; }
+  .print #list td { padding: 0; text-transform: capitalize; background: #fff!important; }
+  .print #list td span { font-size: 1em; }
+
+</style>
+<div class="print_function" id="divButtons" style="{VIEW_ONLY}">
+	<form name="frmprint" id="frmprint" method="post" action="?mod=kasir_preview_bill_printable_new&from={VFROM}&regpid={REGPID}&pid={PID}&bpid={BPID}&print=no&tipe={TIPE}&dijamin={DIJAMIN}&printable=notyet&{SID}">       
+		<input type="button" value="Print"  onClick="window.print();">
+		<input type="button" value="Close" onClick="JavaScript:window.close();"><input name="id_show" id="id_show" type="hidden" value="n" />
+	</form> 
+</div>
+<div class="print" style="padding: 0 10px; ">
+	<div class="kop">
+	      <img src="{RS_LOGO_PRINT}" style="height: 60px;" />
+	      <div class="hif" style="display: ;">
+	        <span class="hnm">{RS NAME}</span>
+	        <span class="addr">{RS ADDRESS}</span>
+	        <span class="addr">Phone. {RS PHONE} ,Fax. {RS_FAX}</span>
+	        <span class="addr">{RS CITY} {RS_ZIP} - {RS PROVINSI}.</span>
+	      </div>
+		</div>  
+		<BR><BR>
+		<center>
+			<h1 style='border-bottom:none'>BUKTI PEMBAYARAN PIUTANG INSTANSI</h1>
+		</center>
+
+		<table width='100%'>
+		<tr>
+			<td width='60%'><strong><font style='font-size:10pt;'>Instansi : &nbsp;&nbsp;{VINSTANSI}</font></strong></td>
+			<td width='20%' align='right'>No Bayar </td>
+			<td width='15%'>: {VCODE}</td>
+		</tr>
+		<tr>
+			<td rowspan="2"><strong><font style='font-size:10pt;'>Bank : &nbsp;&nbsp;{VBANK}</font></strong></td>
+			<td width='20%' align='right'>Tanggal Transaksi</td>
+			<td width='15%'>: {VTRANS_DATE}</td>
+		</tr>
+		<tr>
+			
+			<td width='15%' align='right'>Jam Cetak</td>
+			<td width='10%'>: {VJAM}</td>
+		</tr>
+		</table>
+		<hr>
+		<table width='100%' style='font-size:10pt;'>
+		<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr>
+				<Td>Invoice #{VNO} :</Td>
+				<td>{VINVOICE}</td>
+				<td>{VTGLINVOICE}</td>
+				<td ALIGN='RIGHT'>{VAMOUNTINVOICE}</td>
+			</tr>
+		<!-- END DYNAMIC BLOCK: row -->
+			<Tr>
+        <td colspan='2'>&nbsp;</td>
+        <td align='right'>{DISKON}</td>
+        <td align='right' >{VTOTDISCOUNT}</td>
+      </Tr>
+			<Tr style="display:{DISP_MANUAL}">
+        <td colspan='2'>&nbsp;</td>
+        <td align='right'>AR TAX</td>
+        <td align='right' >{VTOTARTAX}</td>
+      </Tr>
+			<Tr>
+				<td colspan='2'>&nbsp;</td>
+				<td align='right'>GRAND TOTAL</td>
+				<td align='right' style='border-top:1px solid black;'>{VTOTAMOUNTINVOICE}</td>
+			</Tr>
+		
+			<tr>
+				<td>Terbilang :</td>
+				<td colspan='3'>{VTOTALINVOICETEXT}</td>
+			</tr>
+			<Tr>
+				<td colspan='4'>&nbsp;</td>
+			</Tr>
+			<tr>
+				<td colspan='2'></td><td align='center'>Tanda Tangan</td>
+			</tr>
+			<Tr>
+				<td colspan='4'>&nbsp;</td>
+			</Tr>
+			<Tr>
+				<td align='center'>*** Terima Kasih ***</td>
+				<Td></Td>
+				<td align='center'><input type='text' style='text-align:center;border-left:none;border-top:none;border-right:none;border-bottom:1px black dotted;width:70%' readonly><br>{VUSER}</td>
+				<td></td>
+			</Tr>
+			
+
+		</table>
+</div>
+<!-- end bukti_pembayaran_instansi.html -->
+

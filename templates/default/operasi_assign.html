@@ -1,0 +1,106 @@
+<!-- start operasi_assign.html --> 
+
+<div align="center"> 
+  <table width="100%"  cellspacing="0" >
+  <tr> 
+    <td><img src="images/icon/operasi.gif"></td>
+  </tr>
+  <tr> 
+    <tr> 
+      <td><hr size="1"></td>
+    </tr>
+    <tr> 
+      <td align="left"><img src="images/icon/dj2.gif" width="25" height="25" align="absmiddle">{TITLE} 
+      </td>
+    </tr>
+  </table>
+  <p>{ERRORMSG}
+  <script language="JavaScript">
+
+function chkform_addform(frm)
+{
+	if (!checkBlank(frm.tarif_kamar)) return false;
+	if (!checkBlank(frm.tarif_dokter)) return false;
+	
+	return true;
+}
+</script>
+  </p>
+  <form action="?mod={URL}" name="addform" method="post" ENCTYPE="multipart/form-data" onSubmit="return chkform_addform(this)">
+    <br>
+    <table width="100%"   >
+      <tr align="left"> 
+        <td height="1" colspan="3" bgcolor="#000000"></td>
+      </tr>
+      <tr align="left"> 
+        <td colspan="3" bgcolor="677E88"> &nbsp;&nbsp;<font color="#FFFFFF">{TITLE_P}</font></td>
+      </tr>
+      <tr align="left"> 
+        <td height="1" colspan="3" bgcolor="#000000"></td>
+      </tr>
+      <tr align="left"> 
+        <td align="right" bgcolor="F3F3F8">1.</td>
+        <td bgcolor="F3F3F8">{KAT_OPERASI}</td>
+        <td > 
+          <select name="orkid" style="width:130" >
+            <!-- BEGIN DYNAMIC BLOCK: row2 -->
+            <option value='{VORKID}'{SEL2}>{KATEGORI}</option>
+            <!-- END DYNAMIC BLOCK: row2 -->
+          </select>
+        </td>
+      </tr>
+      <tr align="left"> 
+        <td align="right" bgcolor="F3F3F8">2.</td>
+        <td bgcolor="F3F3F8">{JENIS_OPERASI}</td>
+        <td > 
+          <select name="orjid"  style="width:130" id="bdate">
+            <!-- BEGIN DYNAMIC BLOCK: row1 -->
+            <option value='{VORJID}'{SEL1}>{ORNAME}</option>
+            <!-- END DYNAMIC BLOCK: row1 -->
+          </select>
+        </td>
+      </tr>
+      <tr align="left"> 
+        <td align="right" bgcolor="F3F3F8">3.</td>
+        <td bgcolor="F3F3F8">{HCID}</td>
+        <td > 
+          <select name="hcid"  style="width:130">
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <option value='{VHCID}'{SEL}>{HCNAME}</option>
+            <!-- END DYNAMIC BLOCK: row -->
+          </select>
+        </td>
+      </tr>
+      <tr align="left"> 
+        <td width="3%" align="right" bgcolor="F3F3F8">4.</td>
+        <td width="38%" bgcolor="F3F3F8">{TARIF_KAMAR}</td>
+        <td width="59%" ><i><font size="1"> 
+          <input name="tarif_kamar" type="text"  value="{VTARIF_KAMAR}" size="19" maxlength="15">
+          </font></i> </td>
+      </tr>
+      <tr align="left"> 
+        <td width="3%" align="right" bgcolor="F3F3F8">5.</td>
+        <td width="38%" bgcolor="F3F3F8">{TARIF_DOKTER}</td>
+        <td width="59%" ><i><font size="1"> 
+          <input name="tarif_dokter" type="text"  value="{VTARIF_DOKTER}" size="19" maxlength="15">
+          </font></i> </td>
+      </tr>
+      <tr align="left"> 
+        <td width="3%" align="right" bgcolor="F3F3F8">6.</td>
+        <td width="38%" bgcolor="F3F3F8">{TARIF_DOKTER_ANAS}</td>
+        <td width="59%" ><i><font size="1">
+          <input name="tarif_dokter_anas" type="text"  value="{VTARIF_DOKTER_ANAS}" size="19" maxlength="15">
+          </font></i></td>
+      </tr>
+      <tr align="left"> 
+        <td colspan="3" align="right" class="linebuttom">&nbsp;</td>
+      </tr>
+    </table>
+    <div align="center"><br>{EDIT}
+			<input name="kirim" type="submit" id="kirim"  value="{SUBMIT}">
+      <input name="batal" type="button" id="batal" value="{CANCEL}"  onClick="window.locationClick='?mod={URL_2}&{SID}'">
+    </div>
+<p>&nbsp;</p>
+ </form>
+<!-- end operasi_assign.html -->
+</div>

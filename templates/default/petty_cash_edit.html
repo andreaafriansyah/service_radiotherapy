@@ -1,0 +1,403 @@
+<!-- start petty_cash_edit.html --> 
+
+<link rel="stylesheet" type="text/css" media="screen, projection" href="{RELPATH}v5/js/plugin/select2/css/select2.min.css">
+<script src="{RELPATH}v5/js/plugin/select2/js/select2.min.js"></script>
+
+<style type="text/css">
+    .select2-container { width: 100% !important; }
+    .select2-selection__rendered { font-size: 12px; }
+    .select2-results { font-size: 12px; }
+</style>
+
+<Script language="javascript">
+function hitung_balance()
+{
+  restore_moneyval();
+
+  var totdeb = 0.0;
+  var totcre = 0.0;
+  var unbal = 0.0;
+  var ret;
+  var tmp = Array();
+  var deb;
+  var cre;
+  var oldval;
+
+  {MAP}
+
+  oldval = MWJ_findObj('balance').value;
+  
+  MWJ_findObj('unbal').innerHTML = '<font color=red>(COUNTING ...)</font>';
+  for (i=0; i < {numline}; i++)
+  {
+    deb = MWJ_findObj('debet['+i+']');
+    cre = MWJ_findObj('credit['+i+']');
+    if (deb.value=='') deb.value = 0;
+    if (cre.value=='') cre.value = 0;
+    if (!checkBlankAndNumber(deb)){deb.value=0; MWJ_findObj('unbal').innerHTML = oldval; return false};
+    if (!checkBlankAndNumber(cre)){cre.value=0; MWJ_findObj('unbal').innerHTML = oldval; return false};
+    totdeb += parseFloat(deb.value);
+    totcre += parseFloat(cre.value);
+  }
+  
+  //alert(oldval);
+  oldval = parseFloat(oldval);
+  //alert(oldval);
+  unbal = oldval + (totcre - totdeb);
+  //MWJ_findObj('balance').value = unbal;
+
+  ret = new Number(Math.round(unbal*100000)/100000);
+  MWJ_findObj('unbal').innerHTML = '<font color=red>' + ret.toLocaleString().replace(/[,\.]00$/, '') + '</font>';
+
+  ret = new Number(Math.round(totdeb*100000)/100000);
+  MWJ_findObj('tdeb').innerHTML = '<font color=red>' + ret.toLocaleString().replace(/[,\.]00$/, '') + '</font>';
+
+  ret = new Number(Math.round(totcre*100000)/100000);
+  MWJ_findObj('tcre').innerHTML = '<font color=red>' + ret.toLocaleString().replace(/[,\.]00$/, '') + '</font>';
+  //MWJ_findObj('unbal').innerHTML = '<font color=red>' + totdeb + '</font>';
+
+  set_moneyval();
+}
+function chek_values(mystatus)
+{
+  restore_moneyval();
+
+	var totdeb = 0.0;
+	var totcre = 0.0;
+	var unbal = 0.0;
+	var ret;
+	var tmp = Array();
+	var ada_data = false;
+
+	if (!checkBlank(MWJ_findObj('pcbid'))) return false;
+
+	{MAP}
+	
+	//document.frm.savenow.value = 'Checking ...';
+	for (i=0; i < {numline}; i++)
+	{
+
+		if (!checkBlankAndNumber(MWJ_findObj('debet['+i+']'))) return false;
+		if (!checkBlankAndNumber(MWJ_findObj('credit['+i+']'))) return false;
+		totdeb += parseFloat(MWJ_findObj('debet['+i+']').value);
+		totcre += parseFloat(MWJ_findObj('credit['+i+']').value);
+
+		// cek detail
+		if(MWJ_findObj('pccid['+i+']').value!='' && mystatus != 5)
+		{	
+			ada_data = true;
+			if (!checkBlank(MWJ_findObj('detailnote['+i+']'))) return false;
+			if (MWJ_findObj('debet['+i+']').value == 0 && MWJ_findObj('credit['+i+']').value==0)
+			{
+
+        set_moneyval();
+				alert('Nilai DEBET atau CREDIT tidak boleh 0.');
+				return false;
+			}
+      if (MWJ_findObj('dccid['+i+']').value == '')
+      {
+        set_moneyval();
+        alert('Nilai Cost / Profit Center tidak boleh kosong.');
+        return false;
+      }
+		}
+	}
+  
+	if(ada_data== false && mystatus != 5)
+	{
+    set_moneyval();
+		alert('Tidak ada detail data yang diisi.');
+		return false;
+	}  
+  
+	/*
+	unbal = totdeb - totcre;
+	if (unbal != 0)
+	{
+	ret = new Number(Math.round(unbal*100000)/100000);
+	alert('INPUT ERROR: Unbalanced amount = ' + ret.toLocaleString().replace(/[,\.]00$/, ''));
+	document.frm.savenow.value = ' SAVE TRANS ';
+	return false;
+	}
+	if (totdeb == 0)
+	{
+	if (confirm('Blank Transaction. Save ?')) 
+	{
+	  document.frm.savenow.disabled = true;
+	  document.frm.save.value = 't';
+	  document.frm.submit();
+	}
+	}
+	else
+	*/
+  if (mystatus != 5)
+  {
+    if (confirm('Save ?')) 
+    {
+      if (mystatus == 2)
+      {
+        document.frm.savenow2.disabled = true;
+      }
+      else
+      {
+        document.frm.savenow4.disabled = true;
+      }
+      document.frm.save.value = mystatus;
+      document.frm.submit();
+    }
+  }
+  else
+  {
+    if (confirm('Delete ?'))
+    {
+      document.frm.save.value = 'del';
+      document.frm.savenow5.disabled = true;
+      document.frm.submit();
+    }
+  }
+  //document.frm.savenow.value = ' SAVE TRANS ';
+  set_moneyval();
+  return false;
+}
+
+function endis_recurring_note(){
+	if(document.getElementById('recurring').checked==true)
+		document.getElementById('recurring_note').disabled=false;
+	else
+		document.getElementById('recurring_note').disabled=true;
+}
+
+window.onload = function(){
+	//endis_recurring_note();
+  hitung_balance();
+}    
+
+function update_type(idx,id)
+{
+  var ts = idx.indexOf('#');
+  if (ts >= 0)
+  {
+    MWJ_findObj('debet['+id+']').value = '0';
+    MWJ_findObj('debet['+id+']').style.display = 'none';
+    MWJ_findObj('credit['+id+']').style.display = '';
+  }
+  else
+  {
+    MWJ_findObj('debet['+id+']').style.display = '';
+    MWJ_findObj('credit['+id+']').value = '0';
+    MWJ_findObj('credit['+id+']').style.display = 'none';
+  }
+  
+  MWJ_findObj('btype['+id+']').style.display = 'none';
+  ts = idx.indexOf('999999999');
+  if (ts >= 0)
+     MWJ_findObj('btype['+id+']').style.display = '';
+  ts = idx.indexOf('-1');
+  if (ts >= 0)
+     MWJ_findObj('btype['+id+']').style.display = '';
+}
+
+function update_type_all()
+{
+  for (i=0; i < {numline}; i++)
+  {
+    update_type(MWJ_findObj('pccid['+i+']').value,i);
+  }
+
+}
+
+function cek_angka(e,id){
+  var ank=e.charCode? e.charCode : e.keyCode;
+
+  if (ank!=8){
+    if (ank<46||ank==47||ank>57){
+      return false;
+    }
+  }
+}
+
+function restore_moneyval()
+{
+  $('.moneyval').each(function() {
+    nilai = $(this).val();
+    $(this).val(restoreMoneyValueFloatFromStr(nilai));
+  });
+}
+
+function set_moneyval()
+{
+  $('.moneyval').each(function() {
+    nilai = $(this).val();
+    $(this).val(float2FormatMoney(nilai));
+  });
+}
+</script>
+<div class="general-container">
+
+
+<form name="frm" id="frm" action="?mod=petty_cash&cmd={CMD}&__submenu=1&gltid={gltid}&{SID}" method="post" class="forms">
+<header><div class="search-toggle">{DOCID}</div>Jurnal {OPS}</header>
+<input type="hidden" name="save" value="f" id="save">
+	<div class="padding-10 form-bg">
+		<fieldset class="sxt">
+			<div>
+				<label class="float-fix">Tgl. Dokumen</label>
+				<input class="float" style="width: 60%; text-align: center;" type=text class=textbox name="trans_date" value="{trans_date}" size=11 maxlength=10>
+				<span class="float fas fa-calendar-alt append" onClick="return showCalendar('trans_date', 'dd-mm-y')"></span>
+			</div>
+		</fieldset>
+		<fieldset class="sxt">
+			<div>
+				<label>Saldo</label>
+				<span id="unbal"><font color=red>{SALDO}</font></span>
+			</div>
+		</fieldset>
+		<fieldset class="thd">
+			<div>
+				<label>Buku Kas</label>
+				{CBOOK}
+				<textarea name="desc_header">{desc_header}</textarea>
+			</div>
+		</fieldset>
+		<fieldset class="sxt">
+			<div>
+				<label>Dibukukan Oleh</label>
+				<span>{DBY}&nbsp;</span>
+			</div>
+		</fieldset>
+		<fieldset class="sxt">
+			<div>
+				<label>Finalisasi Oleh</label>
+				<span>{FBY}&nbsp;</span>
+			</div>
+		</fieldset>
+	</div>
+
+{ERR}
+<input type="hidden" name="numline" value="{numline}">
+<input type="hidden" name="balance" value="{SALDO}">
+<center>
+<table width="100%" class="typ1 strp noborder">
+	<thead>
+  <tr>
+    <th width="20%" rowspan="2">Tipe Transaksi</th>
+    <th width="37%" rowspan="2">Keterangan</th>
+    <th colspan="2">Nominal </th>
+    <th width="20%" rowspan="2">Cost / Profit Center</th>
+    </tr>
+  <tr>
+    <th width="10%">Debet</th>
+    <th width="10%">Credit</th>
+  </tr>
+  </thead>
+  <tbody>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+    <td width="20%">{trtype} </td>
+    <td><input type="text" name="detailnote[{GLTDID}]" value="{DESC}">{COANAME}</td>
+    <td width="2%">
+      <input type="text" name="debet[{GLTDID}]" value="{DEB}" size="15" onkeypress="return cek_angka(event);" onBlur="hitung_balance();" onkeyup="hitung_balance();">
+      <i>{DEBO}</i>
+    </td>
+    <td width="2%"><input type="text" name="credit[{GLTDID}]"  value="{CRE}" size="15" onBlur="hitung_balance();" onkeyup="hitung_balance();"><i>{CREO}</i></td>
+    <td>{trcost}</td>
+    
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  </tbody>
+	<tfoot>
+  <tr>
+    <td colspan="2" class="label">T O T A L</td>
+    <td width="2%" class="label" id="tdeb">{TDEB}</td>
+    <td width="2%" class="label" id="tcre">{TCRE}</td>
+    <td width="4%" class="label"></td>
+  </tr>
+  </tfoot>
+</table>
+	<footer>
+		<div class="left">
+			<input class="btn btn-default" type="hidden" name="real_addline" value="" />
+			<input class="btn btn-default" type=button name="addline" value="Tambah Baris" onClick="MWJ_findObj('real_addline').value='yes';frm.submit();" style="display:{MYSAVE}">
+
+			<input class="btn btn-default" type="button" name="daftar_transaksi" value="Daftar Transaksi" onclick="window.location.replace('?mod=petty_cash&cmd=list&{SID}');" />
+		</div>
+		  <input class="btn btn-primary" type=button name="savenow2" value=" SIMPAN DRAFT " onCLick="chek_values(2);" style="display:{MYSAVE}">
+		  <input class="btn btn-primary" type=button name="savenow4" value=" SIMPAN FINAL " onCLick="chek_values(4);" style="display:{MYSAVE}">
+		  <input class="btn btn-default" type=button name="savenow5" value=" HAPUS " onCLick="chek_values(5);" style="display:{MYDEL0}">
+			<input class="btn btn-default" type="button"  value="CETAK" onClick="NewWindow('print.php?mod=petty_cash_noheader&__submenu=1&cmd=print_voucher_petty_cash&print=yes&bpbid=0&gltid={gltid}&{SID}&','print_detail','800','600','yes');return false;" style="display:{MYDEL}">
+
+	</footer>
+</form>
+
+</div>
+	<Script language="javascript">
+{ALERT}
+
+</script>
+
+
+<!-- BEGIN DYNAMIC BLOCK: approval -->
+
+<!-- BEGIN DYNAMIC BLOCK: approval_form -->
+
+                                      <br><br>
+                                      <table width="100%" >
+                                        <tr>
+                                          <td width="12%" scope="col">Approval Note : </td>
+                                          <td width="88%" scope="col">
+
+                                          <form name="frm3" id="frm3" action="?mod=accounting&__submenu=1&cmd=act_approve_gl_trans&{SID}" method="post">
+                                          <textarea name="alnote" cols="30"></textarea></td>
+                                        </tr>
+                                        <tr>
+                                          <td colspan="2"><div id="subLk">
+                                          <input type="hidden" name="gltid" value="{gltid}">
+                                          <input type="hidden" name="alstatus">
+                                            <input name="button3" type="button" class="button" onClick="if (confirm('Approve Now?')) {frm3.alstatus.value=1;frm3.submit();}" value="Approve">
+                                              <input name="Input" type="button" class="button" value="Reject" onClick="if (confirm('Reject ?')) {frm3.alstatus.value=0;frm3.submit();}">
+                                              </form>
+
+                                          </td>
+                                        </tr>
+                                      </table>
+
+<!-- END DYNAMIC BLOCK: approval_form -->
+                                      <br><h4><b>Approval History </b></h4>
+
+                                      <div id="tableIn">
+
+                                      <table width="100%"   >
+                                        <tr>
+                                          <td width="18%">Date</td>
+                                          <td width="64%">Notes</td>
+                                          <td width="18%">By</td>
+                                          <td>Approval</td>
+                                        </tr>
+
+<!-- BEGIN DYNAMIC BLOCK: riw -->
+
+                                        <tr>
+                                          <td>{TGL}</td>
+                                          <td align="left">{NOTE}</td>
+                                          <td align="left">{BY}</td>
+                                          <td align="left">{STATUS}</td>
+                                        </tr>
+
+<!-- END DYNAMIC BLOCK: riw -->
+
+                                      </table>
+                    
+
+<!-- END DYNAMIC BLOCK: approval -->
+
+
+
+<!-- end petty_cash_edit.html -->
+		  
+
+<script>
+	(function(){
+		$('.tipetrans').select2();  // ubah combonya jadi select 2
+		$('.costcenter').select2();  // ubah combonya jadi select 2
+	}());
+</script>

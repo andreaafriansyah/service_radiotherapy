@@ -1,0 +1,76 @@
+<!-- B: daftar_kecamatan.html -->
+<div class="general-container">
+
+	<form name="frm" id="frm" method="GET" action="" class="forms">
+		<input type="hidden" name="mod" value="region" />
+		<input type="hidden" name="cmd" value="daftar_kecamatan" />
+		<header>{{Daftar Kecamatan}}</header>
+		<div class="padding-10 form-bg">
+			<fieldset class="fth">
+				<div>
+					<label>{{Propinsi}}</label>
+					{combo_propinsi}
+				</div>
+			</fieldset>
+			<fieldset class="fth">
+				<div>
+					<label>{{Kota/Kabupaten}}</label>
+					{combo_kabupaten}
+				</div>
+			</fieldset>
+			<fieldset class="fth">
+				<div>
+					<label>{{Kecamatan}}</label>
+					<input type="text" name="kecamatan" id="kecamatan" value="{txt_kecamatan}" />
+				</div>
+			</fieldset>
+			<fieldset class="fth">
+				<div>
+					<label>{{Status Aktif}}</label>
+					{combo_status}
+				</div>
+			</fieldset>
+		</div>
+		<footer>
+			<div class="left">
+				<input class="btn btn-default" type="button" name="Button"  value="Tambah" onClick="NewWindow('?mod=region_nh&cmd=form_kecamatan&{SID}','p_form_kecamatan', 600, 600, 'yes'); return false;" />
+			</div>
+			<input class="btn btn-primary" type="submit" name="Submit" value="Cari"  />
+		</footer>
+	</form>
+
+	<table width="100%" class="typ1 strp">
+		<thead>
+		<tr>
+			<th width="5%">{{No}}</th>
+			<th width="25%">{{Propinsi}}</th>
+			<th width="25%">{{Kota/Kabupaten}}</th>
+			<th>{{Kecamatan}}</th>
+			<th colspan="2" width="10%">{{Fungsi}}</th>
+		</tr>
+		</thead>
+		<tbody>
+		<!-- BEGIN DYNAMIC BLOCK: row -->
+		<tr>
+			<td align="center">{vno}</td>
+			<td>{provinsi}</td>
+			<td>{kabupaten}</td>
+			<td>{kecamatan}</td>
+			<td align="center">
+				<a href="?mod=region_nh&cmd=form_kecamatan&id={id}" onClick="NewWindow(this.href,'p_form_kecamatan', 600, 600, 'yes'); return false;" style="text-decoration:none;"><input type="button" class="btn btn-secondary" value="{{Edit}}" /></a>
+			</td>
+			<td align="center">
+				<a href="?mod=region&cmd=update_status&act=kecamatan&id={id}" onClick="if(confirm('{title_del} {kecamatan}?')) { window.location.replace(this.href); } return false;" style="text-decoration:none;"><input type="button" class="btn btn-secondary" value="{title_del}" /></a>
+			</td>
+		</tr>
+		<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+		<tfoot>
+			<tr>
+				<td class="paging" colspan="6">{PREVNEXT}</td>
+			</tr>
+		</tfoot>
+	</table>
+
+</div>
+<!-- E: daftar_kecamatan.html -->

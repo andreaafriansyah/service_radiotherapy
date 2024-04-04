@@ -1,0 +1,86 @@
+<!-- start rekap_piutang.html -->
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+</head>
+
+<body>
+<h1>REKAP PIUTANG ASURANSI</h1>
+<form id="form1" name="form1" method="post" action="?mod=accounting&cmd=lis_rekap_piutang">
+  <table width="100%">
+    <tr>
+      <td class="label" width="13%">{PERIODA}</td>
+      <td width="37%"><input type="text" name="tgl1" id="tgl1" size="12" maxlength="10" readonly="readonly" value="{tgl1}" />
+          <img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl1', 'dd-mm-y')" /> &nbsp; - &nbsp;
+          <input type="text" name="tgl2" id="tgl2" size="12" maxlength="10" readonly="readonly" value="{tgl2}" />
+          <img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl2', 'dd-mm-y')" /> </td>
+    </tr>
+    <tr>
+      <td class="label" width="10%">{RAWAT}</td>
+      <td>
+      	<input type="radio" name="rawat" value="rawat_jalan" {checked} />RAWAT JALAN 
+      	<input type="radio" name="rawat" value="rawat_inap" {checked2}/>RAWAT INAP
+      </td>
+    </tr>
+    <tr>
+      <td class="label" width="10%">{PENJAMIN}</td>
+      <td>{VPENJAMIN}</td>
+    </tr>
+  </table>
+  <span class="centered" style="width: 800px;">
+  <input name="tampil" type="submit" value=" {Tampil} " />
+  </span>
+</form>
+<div class="listing" style="width:auto">
+<table height="95" border="0" cellpadding="5" cellspacing="1" width="100%">
+  <tr>
+    <th width="2%" height="48">No</th>
+    <th width="15%">Nama Pasien   </th> 
+    <th width="9%">No RM    </th>
+    <th width="4%">  Tipe  </th>
+    <th width="9%">Penjamin</th>
+    <th width="6%">Tgl Masuk</th>
+    <th width="6%">Tgl Pulang    </th>
+    <th width="6%">Tgl Tagihan    </th>
+    <th width="5%">Due Date   </th>
+    <th width="12%">Invoice No   </th> 
+    <th width="8%">Nilai    </th>
+    <th width="7%">Dibayar</th>
+    <th width="7%">Saldo    </th>
+    <th width="6%">Tanggal Kirim   </th> 
+    <th width="6%">Tgl Bayar    </th>
+   <!-- <th width="6%">Tgl Pembayaran   </th> -->
+  </tr>
+
+
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+
+  <tr>
+    <td>{no}</td>
+    <td>{nama_pasien}</td>
+    <td>{no_rm}</td>
+    <td>{jenis}</td>
+    <td>{penjamin}</td>
+    <td>{tgl_masuk}</td>
+    <td>{tgl_pulang}</td>
+    <td>{tgl_tagihan}</td>
+    <td>{due_bulan}</td>
+    <td>{no_invoice}</td>
+    <td>{nilai}</td>
+    <td>{dibayar}</td>
+    <td>{saldo}</td>
+    <td>{tgl_kirim}</td>
+    <td>{tgl_bayar}</td>
+   <!-- <td>{tgl_pembayaran}</td> -->
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+</table>
+
+{PREVNEXT}<br>
+<input type="button" name="Button" value=" Save To Excel " class="buttons" onclick="window.location.replace('?is_excel=1&mod=accounting_xls&cmd=lis_rekap_piutang&tgl1={tgl1}&tgl2={tgl2}&rawat={rawatxls}&penjamin={pers_penjaminxls}');" />
+<div style="clear:both"></div>
+<p>&nbsp;</p>
+</body>
+</html>
+<!-- end rekap_piutang.html -->

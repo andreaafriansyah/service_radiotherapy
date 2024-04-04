@@ -1,0 +1,85 @@
+<script type="text/javascript">
+$(document).ready(function() {
+
+    $("#data2").autocomplete("?mod=mutu_nh&cmd=searchPegawai", {
+        minChars: 1,
+        width: 350,
+        mustMatch: false
+    });
+});
+</script>
+<style type="text/css">
+.label {
+    text-align: ;
+}
+
+.txt {
+    width: 100%%
+}
+</style>
+<form name="frm" id="frm" method="POST" action="?mod=mutu&cmd=act_lap_cuci_tangan&{SID}" class="forms">
+    <input type="hidden" name="mctid" value="{mctid}">
+    <header>
+        <h2>LAPORAN KEPATUHAN CUCI TANGAN</h2>
+    </header>
+    <table width="100%" class="typ1 strp">
+        <tr>
+            <td class="label" width="20%">Unit</td>
+            <td width="30%">{CBUNIT}</td>
+            <td class="label" width="20%">Bulan</td>
+            <td width="30%">{data1}</td>
+        </tr>
+    </table>
+    <table width="100%" class="typ1 strp">
+        <tr>
+            <td class="label" width="20%">PROF</td>
+            <td width="30%">{CBPROF}</td>
+            <td class="label" width="20%">NAMA</td>
+            <td width="30%"><input type="text" name="data2" id="data2" value="{data2}" style="width: 100%"></td>
+        </tr>
+        <tr>
+            <td colspan="4">
+                <table width="100%" class="typ1 strp">
+                    <tr>
+                        <td class="label" width="5%" align="center">OPP</td>
+                        <td class="label" width="47%" align="center">Indikasi (salah satu)</td>
+                        <td class="label" width="47%" align="center">6 Langkah</td>
+                    </tr>
+                    <tr>
+                        <td rowspan="3" align="center" class="label">1</td>
+                        <td>
+                            <input type="radio" name="data3" value="1" {data3_1}>SEBLM kontak pasien <br>
+                            <input type="radio" name="data3" value="2" {data3_2}>SEBLM aseptic <br>
+                            <input type="radio" name="data3" value="3" {data3_3}>SESDH kontak cairan pasien <br>
+                            <input type="radio" name="data3" value="4" {data3_4}>SESDH kontak pasien <br>
+                            <input type="radio" name="data3" value="5" {data3_5}>SESDH kontak lingkungan
+                        </td>
+                        <td rowspan="3">
+                            <input type="checkbox" name="data4" value="t" {data4}> Gosok untuk ratakan ditelapak tangan <br>
+                            <input type="checkbox" name="data5" value="t" {data5}> Gosok punggung tangan <br>
+                            <input type="checkbox" name="data6" value="t" {data6}> Gosok sela jari dan telapak tangan <br>
+                            <input type="checkbox" name="data7" value="t" {data7}> Gosok buku jari dalam kuncian <br>
+                            <input type="checkbox" name="data8" value="t" {data8}> Gosok ibu jari <br>
+                            <input type="checkbox" name="data9" value="t" {data9}> Gosok ujung-ujung jari dan garis telapak tangan
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="label" align="center">HH ACTION</td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <input type="checkbox" name="data10" value="t" {data10}> HR <br>
+                            <input type="checkbox" name="data11" value="t" {data11}> HW <br>
+                            <input type="checkbox" name="data12" value="t" {data12}> Pakai aksesoris tangan <br>
+                            <input type="checkbox" name="data13" value="t" {data13}> Terlewat
+                        </td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+    </table>
+    <footer>
+        <button class="btn btn-primary" type="submit">SIMPAN</button>
+        <button class="btn btn-secondary" type="button" onclick="history.back();">BACK</button>
+    </footer>
+</form>

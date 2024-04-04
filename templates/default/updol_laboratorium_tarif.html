@@ -1,0 +1,134 @@
+<!-- start updol_laboratorium_tarif.html -->
+
+<script language="JavaScript">
+var count = 0;
+function plwait()
+{
+	if (document.getElementById('file').value == "")
+	{
+	  alert("Please fill file to upload");
+	  return false;
+	}
+	obj1 = document.getElementById('frm');
+	obj2 = document.getElementById('msg');
+	obj3 = document.getElementById('msgtext');
+
+	obj1.style.visibility = "hidden";
+	obj1.style.display = "none";
+	obj2.style.visibility = "";
+	obj2.style.display = "";
+
+	updating(obj3); // disini terjadi sebuah looping
+
+	obj1.submit();
+}
+
+function updating(obj3)
+{
+	count++;
+	obj3.innerHTML = obj3.innerHTML + ".";
+	if(count < 60)
+	{
+	  setTimeout("updating(obj3);", 200);
+	}
+}
+</script>
+
+<div class="general-container">
+
+	<div style="overflow: hidden; clear: both;">
+
+		<div style="width: 45%; float: left;">
+		<form name="frmd" id="frmd" method="post" action="?mod={VMOD}&cmd=updol_tarif_lab&act=download&{SID}" enctype="multipart/form-data" style="width: 100%;" class="forms">
+	    <header>Download Tarif Laboratorium</header>
+	    <div class="padding-10 form-bg">
+	        <fieldset>
+	            <div>
+	                <label>{{Periode Tarif}}</label>
+	                {CMBPERIODE1}
+	            </div>
+	        </fieldset>
+	        <fieldset>
+	            <div>
+	                <label>{{Group Tarif Perusahaan}}</label>
+	                {CMBFGID}
+	            </div>
+	        </fieldset>
+	    </div>
+	    <footer>
+	        <div class="left">
+				<input class="btn btn-primary" type="submit" name="Button" value="Download"> 
+			</div>
+	    </footer>
+	    </form>
+		</div>
+
+		<div id="msg" style="width: 45%; display:none; visibility:hidden; float: left; margin-left: 30px;">
+			<form name="frmwait" method="post" action="" style="width: 100%;" class="forms">
+		    	<header id="msgtext">Please Wait</header>
+			</form>
+		</div>
+
+		<div style="width: 45%; float: left; margin-left: 30px;">
+			<form name="frm" id="frm" method="post" action="?mod={VMOD}&cmd=updol_tarif_lab&act=upload&{SID}" enctype="multipart/form-data" style="width: 100%;" class="forms">
+		    <header>{{Upload Tarif Laboratorium}}</header>
+		    <div class="padding-10 form-bg">
+		        <fieldset>
+		            <div>
+		                <label>{{Periode Tarif}}</label>
+		                {CMBPERIODE2}
+		            </div>
+		        </fieldset>
+		        <fieldset>
+		            <div>
+		                <label>{{File}}</label>
+		                  <input id="file" name="file" type="file" size="40" > (*.XLS)
+		            </div>
+		        </fieldset>
+		    </div>
+		    <footer>
+		        <div class="left">
+					<input class="btn btn-primary" type="button" name="Button" value="Upload"  onClick="plwait();"> 
+				</div>
+		    </footer>
+		    </form>
+		</div>
+
+	</div>
+</div>
+
+<div class="general-container">
+    <table class="typ1 strp" style="width: 800px;">
+	<div class="header" style="width: 777;">{{Keterangan}}</div>
+		<tbody>     
+	        <tr>
+	            <td>* Isi data mastering di sheet "DATA LABORATORIUM"</td>
+	        </tr>   
+	        <tr>
+	            <td>* Kolom dengan background MERAH bersifat mandatory</td>
+	        </tr>   
+	        <tr>
+	            <td>
+	            	* Kolom ID : <br>
+	            	&nbsp;&nbsp;&nbsp; - kosong = tambah baru tindakan<br>
+	            	&nbsp;&nbsp;&nbsp; - terisi = edit data lama
+	            </td>
+	        </tr> 
+	        <tr>
+	            <td>* Untuk kolom Lab Group<br>
+	            	&nbsp;&nbsp;&nbsp; -  mandatory <br>
+	            	&nbsp;&nbsp;&nbsp; -  bisa dilihat di sheet "LAB GROUP" <br>
+	            	&nbsp;&nbsp;&nbsp; -  Jika tidak ditemukan di sheet "LAB GROUP" maka akan ditambahkan otomatis
+	            </td>
+	        </tr>    
+	        <tr>
+	            <td>* Untuk kolom Tipe Hasil bisa dilihat di sheet "TIPE HASIL"</td>
+	        </tr> 
+	        <tr>
+	            <td>* Untuk contoh pengisian bisa dilihat di sheet "CONTOH"</td>
+	        </tr>
+		</tbody>
+	</table>
+</div>
+
+<!-- end updol_laboratorium_tarif.html  -->

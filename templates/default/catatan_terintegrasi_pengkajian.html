@@ -1,0 +1,161 @@
+<!-- START catatan_terintegrasi_pengkajian.html -->
+<script>
+function HapusSoap(id,is_perawat)
+{
+	if(confirm('Yakin akan menghapus SOAP ini?'))
+	{
+		
+		$.post("?mod=poligigi_pengkajian&cmd=catatan_terintegrasi_pengkajian_delete", {id:id,soap_perawat:is_perawat,regpid:{vregpid},pid:{vpid}}, 
+		function(data){
+			hasil = explode(';', data);
+			if(hasil[0]==1)
+			{
+				alert(hasil[1]);
+				return false;
+			}
+			else
+			{
+				alert('Data Berhasil Dihapus !');
+				window.location.replace("?mod=poligigi_pengkajian&cmd=catatan_terintegrasi&regpid={vregpid}&pid={vpid}&tipe=2");
+				return true;
+			}
+		});
+		
+	}
+	return false;
+}
+
+function list_icd10(){
+	console.log('list icd');
+	$.ajax({
+		type: "POST",
+		url: "?mod=igd_pengkajian_noheader&cmd=ajax_icd10_list&{SID}",
+		data: { regpid : $('#regpid').val() },
+		dataType: "json",
+		success: function(msg) {
+			console.log(msg);
+			if(msg.success==true)
+			{
+				console.log(msg.data);
+				$('.icd').empty();
+				$.each(msg.data, function() {
+					console.log(this.icd_name);
+					console.log(this.is_utama);
+					console.log(this.kode);
+					var lbl = (this.is_utama=='t')?'Utama':'Tambahan';
+					console.log(lbl);
+					// console.log(x.is_utama);
+					$('.icd').append('<li><span class="type">'+lbl+'</span><span class="code">'+ this.kode +'</span> - '+ this.icd_name +'</li>');
+				});
+			  
+			}
+			else
+			{
+				//alert(msg.status);
+				$('.icd').empty().append('<li> - </li>');
+				console.log('not found!');
+			}
+		}
+	});
+}
+
+$(document).ready(function(){
+
+	$('#btn_cetak').click(function(){
+		// NewWindow('cetak.php?mod=igd_pengkajian_noheader&cmd=print_igd_catatan&pid='+$('#regpid').val()+'&{SID}', 'myname', 800, 600, false,'scrollbars=yes');
+		window.open('cetak.php?mod=igd_pengkajian_noheader&cmd=print_igd_catatan&regpid='+$('#regpid').val()+'&{SID}','myname','fullscreen=yes,width=800,height=600 ,scrollbars=yes',false);
+	});
+
+});
+
+
+
+
+</script>
+<h1>{Catatan Terintegrasi}</h1>
+
+<style>
+	
+	.listing { padding: 1px; }
+	.listing table { margin: 0; }
+	.listing td.pad2 { padding: 5px; }
+	.listing td.pad5 { padding: 5px; }
+	.listing td span { margin: 0!important; padding: 0!important; }
+	.listing td span.fa { color: #ED0623; display: inline-block; font-weight: normal; margin-right: 5px!important; }
+	.listing td div { line-height: 1.4em; }
+	.listing td div.soaps { padding-bottom: 5px; background: #FDFDE3; box-shadow: 0 0 2px rgba(0,0,0,.2); }
+	.listing td div label { color: #008060; display: block; font-family: "Montserrat"; font-size: 10px; padding-bottom: 5px; margin-bottom: 5px; border-bottom: 1px dashed #eee; letter-spacing: 2px; text-transform: uppercase; }
+	.listing td div.soaps .entree { padding: 15px; padding-bottom: 0; }
+	.listing td div.soaps .entree .name { color: #008063; font-family: 'Open Sans'; font-weight: normal; font-size: 18px; text-shadow: 0 0 1px rgba(0,0,0,.2); }
+	.listing td div.soaps .entree .dates { color: #1A237E; font-size: 10px; font-weight: normal; text-transform: uppercase; letter-spacing: 1px; }
+	.listing td div.soaps .blocks { padding: 5px; font-size: 12px; }
+	.listing td div.soaps .blocks .block { padding: 10px; padding-bottom: 0; }
+	.listing td div.instruction { padding: 10px; font-size: 12px; line-height: 1.4em; }
+	.listing .icd-list { padding: 0 10px; display: block; font-family: "Montserrat"; font-size: 16px; }
+	.listing ul { margin: 10px; font-family: 'Open Sans'; }
+	.listing ul li { border-bottom: 1px solid #eee; padding: 5px 0; }
+	.listing ul li span.type { float: right; }
+	.listing ul li span.code { display: inline-block; width: 50px; }
+</style>
+
+<form class="listing">
+	<input type="hidden" id="regpid" name="regpid" value="{vregpid}"/>
+	<table width="100%">
+		<thead>
+			<tr>
+				<th width="50%">Analisa</th>
+				<th width="50%">Instruksi</th>
+			</tr>
+		</thead>
+		<tbody>
+			
+			<!-- BEGIN DYNAMIC BLOCK: soap -->
+			<tr>
+				<td class="pad2">
+					<div class="soaps" style="background-color:{VWARNA}">
+						<div class="entree">
+							<span class="name">{vsoap_entry} <font style="color:#FF0000">({VLEGEND})</font></span>
+							<span class="dates"><span class="fa fa-calendar"></span>{vdate} &nbsp;<span class="fa fa-clock-o"></span> {vjam}</span>
+                            <input type="button" name="hapus_soap" value="Hapus Data SOAP" onclick="HapusSoap('{VID}','{VSOAP_PERAWAT}');" style="float:right;margin-top:-30px;display:{VDISP_HAPUS}" />
+						</div>
+						<div class="blocks">
+							<div class="block">
+								<label for="Subjective">Subjective</label>
+								{vsubjective}
+							</div>
+							<div class="block">
+								<label for="Objective">Objective</label>
+								{vobjective}
+							</div>
+							<div class="block">
+								<label for="Assesment">Assesment</label>
+								{vassesment}
+							</div>
+							<div class="block">
+								<label for="Planning">Planning</label>
+								{vplanning}
+							</div>
+						</div>
+					</div>
+				</td>
+				<td class="pad2">
+					<div class="instruction">
+						<h1>Instruksi :</h1>
+						{vinstruksi}
+					</div>
+					<div class="icd-list" style="display:none">ICD - 10</div>
+					<ul class="icd">
+					</ul>
+				</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: soap -->
+
+		</tbody>
+		<tfoot>
+			<td colspan="2" class="pad5">
+				<input type="button" value="Lihat Catatan Terdahulu" onclick="window.location.replace('?mod=rajal_pengkajian&cmd=catatan_terintegrasi_pengkajian&regpid={vregpid}&pid={vpid}&tipe=2&lihat=semua')"> <input type="button" id="btn_cetak" name="btn_cetak" value="Cetak Catatan Terintergrasi">
+			</td>
+		</tfoot>
+	</table> 	
+</form>
+<!-- END catatan_terintegrasi_pengkajian.html

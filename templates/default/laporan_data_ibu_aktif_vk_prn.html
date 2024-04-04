@@ -1,0 +1,68 @@
+<!-- START: laporan_data_ibu_aktif_vk_prn.html -->
+
+<style type="text/css">
+    table tr th { vertical-align: middle; text-transform: uppercase; }
+    h2 { text-transform: uppercase; }
+</style>
+
+<style type="text/css" media="print">
+    @page {
+        margin-top: -1.5cm;
+        padding: 0;
+    }
+</style>
+
+<!-- BEGIN DYNAMIC BLOCK: XLSHIDE -->
+<div id="functions">
+    <ul>
+        <li><a href="#" onClick="window.print();">Cetak</a></li>
+        <li><a href="#" onClick="window.close();">Tutup</a></li>
+    </ul>
+</div>
+<!-- END DYNAMIC BLOCK: XLSHIDE -->
+
+<div id="previews">
+    <div id="lhd" style="margin-top: -5px;">
+        <div class="lgo" style="margin-bottom: 25px;"><img src="{RSLOGO}" style="height: 95px;"></div>
+        <div class="ttl" style="margin-left: 10px ; margin-top: 10px">
+            <span class="nme">{RSNAME}</span>
+            <span>{RSADDR}</span>
+            <span>Phone : {RSPHONE}, Fax : {RSFAX}</span>
+            <span>{RSCITY} - {RSPROV}</span>
+        </div>
+    </div>
+
+    <h2 class="ctr bdr">
+        {TITLE}
+        <span>{UN_TGL} {VTG}</span>
+        <span>{ROOM} : {VROOM}</span>
+        <span>{CLASS} : {VCLASS}</span>
+    </h2>
+
+    <table width="100%" class="bdr1 pad">
+        <thead>
+            <tr>
+                <th width="5%">No</th>
+                <th width="10%">{TGL_VK}</th>
+                <th width="5%">{NO_RM}</th>
+                <th width="10%">{NAMA_PASIEN}</th>
+                <th width="10%">{ROOM}</th>
+                <th width="10%">{CLASS}</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr>
+                <td align="center">{VNO}</td>
+                <td align="center">{VTGL_VK}</td>
+                <td align="center">{VNO_RM}</td>
+                <td>{VNAMA_PASIEN}</td>
+                <td align="center">{VROOML}</td>
+                <td align="center">{VCLASSL}</td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+    </table>
+</div>
+
+<!-- END: laporan_data_ibu_aktif_vk_prn.html -->

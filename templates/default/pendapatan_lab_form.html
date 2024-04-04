@@ -1,0 +1,37 @@
+<!-- start pendapatan_lab_form -->
+<h1>{LIHAT_PENDAPATAN_DARI_TRANSAKSI_LABORATORIUM}</h1>
+  <form method="GET" action="?" name="frm">
+    <input type="hidden" name="mod" value="keuangan_pendapatan2" />
+    <input type="hidden" name="cmd" value="pendapatan_lab" />
+    <input type="hidden" name="dolist" value="yes" />
+<table width="100%">
+    <tr> 
+      <td width="15%" align="left" valign="middle" class="label">{Perioda_Tanggal} 
+      </td>
+      <td colspan="3" align="left" valign="middle" >
+      
+  <input type="text" name="tgl1" id="tgl1" size="20" maxlength="10" readonly="readonly" value="{tgl1}" /> 
+    <img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl1', 'dd-mm-y')" />
+    &nbsp; - &nbsp; 
+    <input type="text" name="tgl2" id="tgl2" size="20" maxlength="10" readonly="readonly" value="{tgl2}" /> 
+    <img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl2', 'dd-mm-y')" />
+    
+  
+  </td>
+      <td width="15%" align="left" valign="middle" class="label" nowrap="nowrap">{Nama_Pasien}</td>
+      <td  colspan="3" align="left" valign="middle" ><input name="nama" type="text"  id="nama" value="{NAMA}" /></td>
+    </tr>
+    <tr> 
+      <td align="left" valign="middle" class="label">{No.Rekam_Medis} </td>
+      <td colspan="3" align="left" valign="middle" ><input name="pid" type="text"  id="pid" value="{PID}" /></td>
+      <td align="left" valign="middle" class="label">{No.Registrasi}</td>
+      <td colspan="3" align="left" valign="middle" ><input name="regpid" type="text"  id="regpid" value="{REGPID}" /></td>
+    </tr>
+</table>
+<input type="submit"  value="{Lihat}" /> 
+&nbsp; <input name="Reset" type="reset"  value="Reset" onclick="window.location.replace('?mod=keuangan_pendapatan2&cmd=pendapatan_lab&{SID}');" />
+</form>
+<div align="center" style="display: {ERRORDIS};"><br />
+  <font color="maroon"><em>{ERRORMSG}</em></font><br />
+</div>
+<!-- end pendapatan_lab_form -->

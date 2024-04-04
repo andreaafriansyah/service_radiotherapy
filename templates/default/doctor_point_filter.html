@@ -1,0 +1,107 @@
+<!-- start doctor_point_filter.html -->
+<script language="javascript">
+function print2excel()
+{
+	url  = 'print_no_style.php?mod=keuangan_dpay_popup&cmd=list_unbilled_one&dolist=yes';
+	url += '&d2='+frm.d2.value+'&m2='+frm.m2.value+'&y2='+frm.y2.value;
+	url += '&doctor_id='+frm.doctor_id.value;
+	url += '&st='+frm.st.value;
+	url += '&is_excel=1';
+	//alert(url);
+	//return false;
+	popFullScreen(url);
+}
+
+function print2excel_complete()
+{
+	url  = 'print_no_style.php?mod=keuangan_dpay_popup&cmd=doctor_fee2excel_complete&dolist=yes';
+	url += '&d2='+frm.d2.value+'&m2='+frm.m2.value+'&y2='+frm.y2.value;
+	url += '&doctor_id='+frm.doctor_id.value;
+	url += '&st='+frm.st.value;
+	url += '&is_excel=1';
+	//alert(url);
+	//return false;
+	popFullScreen(url);
+}
+
+</script>
+<form method="GET" action="?" name="frm" id="frm" />
+    <input type="hidden" name="mod" value="{VMOD}">
+    <input type="hidden" name="cmd" value="view_doctor_point">
+	<input type="hidden" name="dolist" value="">
+<table width="100%"    >
+  <tr align="left" valign="middle"> 
+    <td height="25" colspan="4" ><img src="images/icon/show-calendar.gif" width="26" height="22" align="absmiddle">{LIHAT_TRANSAKSI_DOKTER}</td>
+  </tr>
+    <tr> 
+      <td align="left" valign="middle">&nbsp;{Perioda_Tanggal} </td>
+      <td colspan="3" align="left" valign="middle" > 
+<!--        
+
+	  <select name="d" >
+{DAYS}
+        </select>
+        - 
+-->        
+        <select name="m"  >
+{MONTHS}
+        </select>
+        - 
+        <select name="y"  >
+{YEARS}
+        </select>
+<!--        
+        {Sampai} 
+        <select name="d2"  >
+{DAYS2}
+        </select>
+        - 
+        <select name="m2"  >
+{MONTHS2}
+        </select>
+        - 
+        <select name="y2"  >
+{YEARS2}
+        </select>
+-->        
+		</td>
+    </tr>
+    <!-- <tr> 
+    <td height="5" colspan="4" align="left" valign="middle"><input name="imageField" type="image" src="images/blank_image.gif" width="1" height="1" ></td>
+  </tr> -->
+    <!-- tr>
+      <td align="left" valign="middle">&nbsp;{Departemen}</td>
+      <td colspan="3" align="left" valign="middle" >{DEPT}</td>
+    </tr !-->
+    <tr> 
+      <td align="left" valign="middle">&nbsp;{Nama_Dokter} </td>
+      <td colspan="3" align="left" valign="middle" > {LSTDOKTER} 
+      </td>
+    </tr>
+<!--    
+    <tr> 
+      <td align="left" valign="middle">&nbsp;{AP_Status} </td>
+      <td colspan="3" align="left" valign="middle" > 
+      	<select name="st" id="st" >
+      		<option value="0" {SELECT0} /> {ALL}</option>
+      		<option value="1" {SELECT1} /> {BELUM_DIBUAT_AP}</option>
+      		<option value="2" {SELECT2} /> {SUDAH_DIBUAT_AP}</option>
+      	</select>
+      </td>
+    </tr>
+-->    
+    <tr align="center" valign="bottom"> 
+      <td height="30" colspan="4"> <input type="submit"  value="{Lihat}" onClick="frm.dolist.value='yes';">&nbsp;&nbsp;&nbsp;
+		<input type="button" value="Export to Excel"  onClick="print2excel();"> &nbsp;&nbsp;&nbsp;
+<!--    
+        &nbsp;&nbsp;&nbsp; <input name="Reset" type="reset"  value="Reset"> &nbsp;&nbsp;&nbsp;
+		<input name="button" type="button"  onclick="print2excel_complete();" value="Export to Excel 2" />      
+-->    
+    
+    </td>
+    </tr>
+</table>
+</form>
+<br>
+<br>
+<!-- end doctor_point_filter.html -->

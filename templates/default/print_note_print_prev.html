@@ -1,0 +1,139 @@
+<!-- start print_uangmuka2.html -->
+<html>
+<head>
+<title>Sistem Informasi Rumah Sakit</title>
+<link href="images/tprint_2.css" rel="stylesheet" type="text/css">
+<script language="javascript">
+function printPageItem()
+{
+	if(document.all) 
+	{
+		document.all.css.style.visibility = 'hidden'; 
+		document.all.header.style.visibility = 'hidden';
+		document.all.text1.style.visibility = 'hidden'; 
+		document.all.text2.style.visibility = 'hidden';
+		document.all.text3.style.visibility = 'hidden'; 
+		document.all.text4.style.visibility = 'hidden';
+		document.all.button.style.visibility = 'hidden';
+		window.print();
+		document.all.css.style.visibility = 'visible'; 
+		document.all.header.style.visibility = 'visible';
+		document.all.text1.style.visibility = 'visible'; 
+		document.all.text2.style.visibility = 'visible';
+		document.all.text3.style.visibility = 'visible'; 
+		document.all.text4.style.visibility = 'visible';
+		document.all.button.style.visibility = 'visible';
+	}
+	else
+	{
+		document.all.css.style.visibility = 'hidden'; 
+		document.all.header.style.visibility = 'hidden';
+		document.all.text1.style.visibility = 'hidden'; 
+		document.all.text2.style.visibility = 'hidden';
+		document.all.text3.style.visibility = 'hidden'; 
+		document.all.text4.style.visibility = 'hidden';
+		document.all.button.style.visibility = 'hidden';
+		jsPrint(window, true);
+		document.all.css.style.visibility = 'visible'; 
+		document.all.header.style.visibility = 'visible';
+		document.all.text1.style.visibility = 'visible'; 
+		document.all.text2.style.visibility = 'visible';
+		document.all.text3.style.visibility = 'visible'; 
+		document.all.text4.style.visibility = 'visible';
+		document.all.button.style.visibility = 'visible';
+	}
+}
+
+function print_new() 
+{ 
+	document.getElementById('divButtons').style.visibility = 'hidden'; 
+	//document.getElementById('divGroup').style.visibility = 'hidden'; 
+	jsPrint(window, true);
+	//window.print(); 
+	
+	document.getElementById('divButtons').style.visibility = 'visible'; 
+	//document.getElementById('divGroup').style.visibility = 'visible'; 
+} 
+</script>
+
+
+</head>
+
+<div id="printprev">
+  <div style="border:1px solid #723B71; padding: 2px;">
+  	<div style="border:1px solid #723B71; border-bottom: none;">
+		<table width="100%"  align="center"  cellspacing="2" class="invhdr">
+		  <tr>
+			<td width="9%" height="101" align="center" valign="baseline"><img src="images/logo-brawijaya.jpg" width="85" height="75"></td>
+			<td width="91%">
+				
+				<div class="invcomptitle"> Brawijaya Women and Children Hospital </div>
+				<div class="invcompaddress">JL. TAMAN BRAWIJAYA NO. 1 CIPETE UTARA <br>Phone/Fax : 021-7211337 021-7211364<br>
+					 KEBAYORAN BARU - JAKARTA SELATAN - Jawa Barat</div>
+				<div class="numbers">
+					
+            <table width="100%"  cellspacing="0" >
+              <tr> 
+                <td width="71">CN#</td>
+                <td width="117">:&nbsp;&nbsp;{CN}</td>
+              </tr>
+            </table>				
+				</div>
+			</td>
+		  </tr>
+		</table>
+	</div>
+  <div id="printlistnb">
+		  	<div class="innerWrap">
+				<div align="center" style="background: #B877B7; border: 1px solid #723B71; padding: 8px 0px; color: #fff;">
+					<h2 style="">CREDIT NOTE  </h2>
+				</div>
+				<div align="center" style="background: #F0E1F0; padding: 5px; font: normal 12pt Arial, Helvetica, sans-serif;">
+					<table width="100%"  align="center"    class="invhdr">
+					  <tr>
+					    <td width="150"><div style="color: #666; margin: 2px; padding: 2px;">{Sudah terima dari}</div></td>
+					    <td width="594"><div style="margin: 2px; padding: 2px;">:&nbsp;<input name="NAMA" type="text" value="{NAMA}" id="NAMA"  size="40"></div></td>
+				      </tr>
+					  <tr>
+					    <td width="150"><div style="color: #666; margin: 2px; padding: 2px;">{Banyaknya uang}</div></td>
+					    <td><div style="margin: 2px; padding: 2px;">:&nbsp;{VTERBILANG}</div></td>
+				      </tr>
+					  <tr>
+                        <td><div style="color: #666; margin: 2px; padding: 2px;">{Untuk pembayaran}</div></td>
+					    <td><div style="margin: 2px; padding: 2px; height: 80px;">:&nbsp;<textarea name="TEXT_BAYAR" cols="75" rows="3"  id="TEXT_BAYAR">{TEXT_BAYAR}</textarea><br><br>
+					    </div></td>
+				      </tr>
+					  
+					  <tr>
+			
+            <td colspan="2">
+			<!-- BEGIN DYNAMIC BLOCK: row_pembayaran_detail -->		    
+			&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{Jumlah} 
+              Rp. {BAYAR}.00 
+			  <!-- END DYNAMIC BLOCK: row_pembayaran_detail -->
+              <div style="text-align: right; padding-right: 50px; margin-bottom: 5px; color: #ccc;">
+								Jakarta, {DATE} <br>
+								<br>
+								<br>
+								
+								<br>
+							({VLOGIN})							</div></td>
+				      </tr>
+					</table>
+				</div>
+			</div>
+  </div>
+</div>
+<br><br>
+											
+
+<div id="divButtons" name="divButtons" align="center">
+<!-- input type="button" value=" Print "  onClick="window.location.replace('?mod=kasir_preview_kwitansi&regpid={REGPID}&pid={PID}&bpid={BPID}&pay_date={PAY_DATE}&print=yes&{SID}');">&nbsp;&nbsp;&nbsp;<input type="button" value=" Tutup "  onClick="window.close();" -->
+<input name="button2" type="button"  onClick="NewWindow('?mod=kasir_preview_kwitansi_dp&printable=yes&regpid={REGPID}&pid={PID}&bpdid={BPDID}&bppid={BPPID}&{SID}','print dp',640,480,'yes');" value = "{Cetak}"  />
+&nbsp;&nbsp;&nbsp;<input type="button" value=" {Tutup} "  onClick="window.close();">
+</div>
+
+
+</body>
+</html>
+<!-- end print_uangmuka2.html -->

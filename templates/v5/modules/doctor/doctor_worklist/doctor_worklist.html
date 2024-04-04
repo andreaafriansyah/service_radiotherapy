@@ -1,0 +1,550 @@
+<script type="text/javascript">
+	$('[rel="tooltip"]').tooltip();
+	function open_pop()
+	{
+		var dsid = '{dsid}';
+		if (!dsid) {
+			alert('Jadwal Dokter Belum Dipilih !');
+			return false;
+		}else{
+			NewWindow('index.php?mod=masterdata_ruprak_nh&cmd=pilih_lokasi&dsid='+dsid+'&{SID}','editkios',600,300,'yes');
+		}
+	}
+
+	function open_pop2()
+	{
+		NewWindow('index.php?mod=masterdata_ruprak_nh&cmd=pilih_lokasi&dsid=&act=reset&{SID}','editkios',600,300,'yes');
+	}
+
+	function reload_stat(x){
+		alert(x);
+	}
+</script>
+<style type="text/css">
+	.nav-tabs>li.active>a, .nav-tabs>li.active>a:focus, .nav-tabs>li.active>a:hover {
+	    color: #555 !important;
+	    background-color: #e7e7e7 !important;
+	    border: 1px solid #ddd !important;
+	    border-bottom-color: transparent !important;
+	    cursor: default !important;
+	}
+	#inputTanggal {
+		display: flex;
+		justify-content: center;
+		align-items: center;
+		max-height: 35px;
+	}
+	#inputTanggal .icon-append {
+		margin-right: 4px;
+	}
+	.datepicker {
+		margin-right: 12px;
+		border: 0px;
+		font-weight: bold;
+		width: 90px;
+	}
+	.notification {
+		color: red;
+	}
+</style>
+<!-- row -->
+<div class="row" style="display: none;">
+	<!-- col -->
+	<div class="col-xs-12 col-sm-7 col-md-7 col-lg-4">
+		<h1 class="page-title">
+			<!-- PAGE HEADER -->
+			Worklist
+		</h1>
+	</div>
+	<!-- end col -->
+</div>
+<!-- end row -->
+
+<!-- Mulai isi Content -->	
+<!-- widget grid -->
+<section id="widget-grid" class="">
+
+	<!-- row -->
+	<div class="row">
+
+		<!-- NEW WIDGET START -->
+		<article class="col-xs-12 col-sm-12 col-md-12 col-lg-12">
+
+			<!-- Widget ID (each widget will need unique ID)-->
+			<div class="jarviswidget clear" id="wid-id-0" 
+				data-widget-colorbutton="false"
+				data-widget-deletebutton="false"
+				data-widget-fullscreenbutton="false"
+				data-widget-editbutton="false"
+				data-widget-togglebutton="false"
+			>
+
+				<header>
+					<span class="widget-icon"> <i class="fa fa-table"></i> </span>
+					<h2 id="title-worklist">Today's Worklist</h2>
+					
+					<div style="float: right; margin-right: 10px; display: flex;">
+						<div class="input" id="inputTanggal">
+							<span style="width: 80px;">Pilih Tanggal</span>
+							<i class="icon-append fa fa-calendar"></i>
+							<input class="datepicker input-sm" type="text" name="tanggal" id="tanggal" value='{tanggal}' data-dateformat="dd-mm-yy" readonly="" />
+						</div>
+						{CBSTAT}
+						<input type="hidden" id="ipnodejs" value="{ipnodejs}" />
+						<input type="hidden" id="user_id" value="{USER_ID}" />
+						<input type="hidden" id="id_jadwal" value="{first_dsid}" />
+						<input type="hidden" id="id_kelas" value="" />
+						<input type="hidden" id="id_ruang" value="" />
+						<!-- <input type="button" class="btn btn-primary" name="edit" value="Reset Ruang" onclick="if(confirm('Yakin akan mereset lokasi praktik ?')){ open_pop2(); }" /> 
+						<input type="button" class="btn btn-primary" name="edit" value="Ubah Ruang" onclick="if(confirm('Yakin akan merubah lokasi praktik ?')){ open_pop(); }" />  -->
+					</div>
+				</header>
+
+				<!-- widget div-->
+				<div>
+
+					<!-- widget edit box -->
+					<div class="jarviswidget-editbox">
+						<!-- This area used as dropdown edit box -->
+					</div>
+					<!-- end widget edit box -->
+
+					<!-- widget content -->
+					<div class="widget-body no-padding">
+
+						<ul id="tab_list" class="nav nav-tabs bordered">
+							<li class="active">
+								<a href="#out" data-toggle="tab" data-id='out'> Outpatient </a>
+							</li>
+							<li>
+								<a href="#inp" data-toggle="tab" data-id='inp'> Inpatient </a>
+							</li>
+							<li>
+								<a href="#igd" data-toggle="tab" data-id='igd'> Emergency </a>
+							</li>
+							<li>
+								<a href="#sur" data-toggle="tab" data-id='sur'> Surgery </a>
+							</li>
+							<li>
+								<a href="#ref" data-toggle="tab" data-id='ref'> Referral (Inpatient & ER) </a>
+							</li>
+							<li>
+								<a href="#onc" data-toggle="tab" data-id='onc'> On Call </a>
+							</li>
+              <li>
+                <a href="#odc" data-toggle="tab" data-id='odc'> ODC </a>
+              </li>
+
+              <!-- myTask : tab appointment ok -->
+              <li>
+                <a href="#rop" data-toggle="tab" data-id='rop'> Rencana Operasi </a>
+              </li>
+
+              <!-- myTask : tab MCU -->
+              <li>
+                <a href="#mcu" data-toggle="tab" data-id='mcu'> MCU </a>
+              </li>
+
+							<li id="div_ranap">
+								<a href="#inp_all" data-toggle="tab" data-id='inp_all'> All Inpatient </a>
+							</li>
+							
+							<li>
+                 <a href="#pengganti" data-toggle="tab" data-id='pengganti'> Dokter Pengganti</a>                                                        
+							</li>
+
+						</ul>
+
+						<div id="tab_content" class="tab-content">
+
+							<!-- outpatient -->
+							<div class="tab-pane fade in active" id="out">
+								<div class="row show-grid padding-10">
+									<div class="col-md-3 col-lg-3" style="padding-right: 0;">
+										<div class="well padding-20 no-margin" style="background: #D8E5F8; border-radius: 5px;">
+											<strong	 class="d-block pull-right font-xl" id="txt_total">0</strong>
+											<i class="fa fa-group pull-left padding-10 text-primary" style="border-radius: 50%; margin-right: 10px; background: #fff;"></i>  <strong>TOTAL</strong>
+											<span class="d-block font-xs">Pasien Pada Jadwal Ini</span>
+										</div>
+									</div>
+									<div class="col-md-3 col-lg-3" style="padding-right: 0;">
+										<div class="well padding-20 no-margin" style="background: #FFF8DE; border-radius: 5px;">
+											<strong	 class="d-block pull-right font-xl" id="txt_menunggu">0</strong>
+											<i class="fa fa-clock-o pull-left padding-10 text-warning" style="border-radius: 50%; margin-right: 10px; background: #fff;"></i> <strong>WAITING</strong>
+											<span class="d-block font-xs">Menunggu Diperiksa</span>
+										</div>
+									</div>
+									<div class="col-md-3 col-lg-3" style="padding-right: 0;">
+										<div class="well padding-20 no-margin" style="background: #D8F8D8; border-radius: 5px;">
+											<strong	 class="d-block pull-right font-xl" id="txt_selesai">0</strong>
+											<i class="fa fa-check-circle pull-left padding-10 text-success" style="border-radius: 50%; margin-right: 10px; background: #fff;"></i>  <strong>COMPLETED</strong>
+											<span class="d-block font-xs">Selesai Diperiksa</span>
+										</div>
+									</div>
+									<div class="col-md-3 col-lg-3">
+										<div class="well padding-20 no-margin" style="background: #FFDEDE; border-radius: 5px;">
+											<strong	 class="d-block pull-right font-xl" id="txt_janji">0</strong>
+											<i class="fa fa-calendar pull-left padding-10 text-danger" style="border-radius: 50%; margin-right: 10px; background: #fff;"></i>  <strong>APPOINTMENT</strong>
+											<span class="d-block font-xs">Belum Check-in</span>
+										</div>
+									</div>
+								</div>
+
+								{TABS}
+
+								<div class="clearfix" style="border-top: 1px solid #DDD;"></div>
+
+								<table id="table_out" class="table table-striped table-hover font-sm" width="100%">
+									<thead>
+										<tr>
+											<th colspan="14"><i class="fa fa-stop"></i><font>&nbsp;&nbsp;&nbsp;Stop Encounter&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><i class="fa fa-play"></i><font>&nbsp;&nbsp;&nbsp;Start Encounter&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><i class="fa fa-file-text-o"></i><font>&nbsp;&nbsp;&nbsp;View Profile&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</th>
+										</tr>		
+										<tr>
+											<th data-hide="phone">{{ID Plasma}}</th>
+											<th data-hide="phone">{{No Urut}}</th>
+											<th data-hide="phone">{{No}}</th>
+											<th data-hide="phone">{{Reg. Date}}</th>
+											<th data-hide="phone">Record #</th>
+											<th data-class="expand">Name</th>
+											<th data-class="expand">Gender - Age</th>
+											<th data-hide="phone,tablet">Reg. Type</th>
+											<th data-hide="phone,tablet">Guarantor</th>
+											<th data-hide="phone,tablet">Departemen</th>
+											<th data-hide="phone,tablet">Schedule</th>
+											<th data-hide="phone,tablet">Status</th>
+											
+											<th data-hide="phone,tablet">Encounter</th>
+											
+											<th data-hide="phone,tablet">Action</th>
+										</tr>
+									</thead>
+								</table>
+							</div>
+
+							<!-- inpatient -->
+							<div class="tab-pane fade" id="inp">
+
+								<div id="det_class" style="display: none;"></div>
+								<div class="clearfix" style="border-top: 1px solid #DDD;"></div>
+								<div id="det_room"></div>
+								<div class="clearfix" style="border-top: 1px solid #DDD;"></div>
+
+								<table id="table_inp" class="table table-striped table-hover font-sm" width="100%">
+									<thead>			
+										<tr>
+											<th colspan="13"><i class="fa fa-stop"></i><font>&nbsp;&nbsp;&nbsp;Stop Encounter&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><i class="fa fa-play"></i><font>&nbsp;&nbsp;&nbsp;Start Encounter&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><i class="fa fa-file-text-o"></i><font>&nbsp;&nbsp;&nbsp;View Profile&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</th>
+										</tr>	                
+										<tr>
+											<th data-hide="phone">ID</th>
+											<th data-hide="phone">Reg. Date</th>
+											<th data-hide="phone">Record #</th>
+											<th data-class="expand">Name</th>
+											<th data-class="expand">Gender - Age</th>
+											<th data-hide="phone,tablet">Insurance</th>
+											<th data-hide="phone,tablet">Ward</th>
+											<th data-hide="phone,tablet">SOAP</th>
+                      <th data-hide="phone,tablet">STOP</th>
+										</tr>
+									</thead>
+								</table>
+							</div>
+
+							<!-- inpatient All -->
+							<div class="tab-pane fade" id="inp_all">
+								<table id="table_inp_all" class="table table-striped table-hover font-sm" width="100%">
+									<thead>	
+										<tr>
+											<th colspan="13"><i class="fa fa-stop"></i><font>&nbsp;&nbsp;&nbsp;Stop Encounter&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><i class="fa fa-play"></i><font>&nbsp;&nbsp;&nbsp;Start Encounter&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><i class="fa fa-file-text-o"></i><font>&nbsp;&nbsp;&nbsp;View Profile&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</th>
+										</tr>			                
+										<tr>
+											<th data-hide="phone">ID</th>
+											<th data-hide="phone">Reg. Date</th>
+											<th data-hide="phone">Record #</th>
+											<th data-class="expand">Name</th>
+											<th data-class="expand">Gender - Age</th>
+											<th data-hide="phone,tablet">Insurance</th>
+											<th data-hide="phone,tablet">Ward</th>
+											<th data-hide="phone,tablet">SOAP</th>
+										</tr>
+									</thead>
+								</table>
+							</div>
+
+							<!-- Emergency -->
+							<div class="tab-pane fade" id="igd">
+								<table id="table_igd" class="table table-striped table-hover font-sm" width="100%">
+									<thead>
+										<tr>
+											<th colspan="13"><i class="fa fa-stop"></i><font>&nbsp;&nbsp;&nbsp;Stop Encounter&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><i class="fa fa-play"></i><font>&nbsp;&nbsp;&nbsp;Start Encounter&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><i class="fa fa-file-text-o"></i><font>&nbsp;&nbsp;&nbsp;View Profile&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</th>
+										</tr>				                
+										<tr>
+											<th data-hide="phone">ID</th>
+											<th data-hide="phone">Reg. Date</th>
+											<th data-hide="phone">Record #</th>
+											<th data-class="expand">Name</th>
+											<th data-class="expand">Gender - Age</th>
+											<th data-hide="phone,tablet">Insurance</th>
+										</tr>
+									</thead>
+								</table>
+							</div>
+
+							<!-- surgery -->
+							<div class="tab-pane fade" id="sur">
+								<table id="table_sur" class="table table-striped table-hover font-sm" width="100%">
+									<thead>
+										<tr>
+											<th colspan="13"><i class="fa fa-stop"></i><font>&nbsp;&nbsp;&nbsp;Stop Encounter&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><i class="fa fa-play"></i><font>&nbsp;&nbsp;&nbsp;Start Encounter&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><i class="fa fa-file-text-o"></i><font>&nbsp;&nbsp;&nbsp;View Profile&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</th>
+										</tr>				                
+										<tr>
+											<th data-hide="phone">ID</th>
+											<th data-hide="phone">Date</th>
+											<th data-hide="phone">Record #</th>
+											<th data-class="expand">Name</th>
+											<th data-class="expand">Gender - Age</th>
+											<th data-hide="phone,tablet">Doctor</th>
+											<th data-hide="phone,tablet">Operator Doctor</th>
+											<th>Diagnoses</th>
+											<th data-hide="phone,tablet">Treatment</th>
+											<th data-hide="phone,tablet">Ward</th>
+											<th data-hide="phone,tablet">User Room</th>
+											<th data-hide="phone,tablet">Action</th>
+										</tr>
+									</thead>
+								</table>
+							</div>
+
+							<!-- referral -->
+							<div class="tab-pane fade" id="ref">
+								<table id="table_ref" class="table table-striped table-hover font-sm" width="100%">
+									<thead>
+										<tr>
+											<th colspan="13"><i class="fa fa-stop"></i><font>&nbsp;&nbsp;&nbsp;Stop Encounter&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><i class="fa fa-play"></i><font>&nbsp;&nbsp;&nbsp;Start Encounter&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><i class="fa fa-file-text-o"></i><font>&nbsp;&nbsp;&nbsp;View Profile&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</th>
+										</tr>				                
+										<tr>
+											<th data-hide="phone">ID</th>
+											<th data-hide="phone">Reg. Date</th>
+											<th data-hide="phone">Record #</th>
+											<th data-class="expand">Name</th>
+											<th data-class="expand">Gender - Age</th>
+											<th data-hide="phone,tablet">Referrer Doctor</th>
+											<!--th data-hide="phone,tablet">Insurance</th-->
+											<th data-hide="phone,tablet">Ward</th>
+											<th data-hide="phone,tablet">Action</th>
+										</tr>
+									</thead>
+								</table>
+							</div>
+
+							<!-- on call -->
+							<div class="tab-pane fade" id="onc">
+								<table id="table_onc" class="table table-striped table-hover font-sm" width="100%">
+									<thead>
+										<tr>
+											<th colspan="13"><i class="fa fa-stop"></i><font>&nbsp;&nbsp;&nbsp;Stop Encounter&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><i class="fa fa-play"></i><font>&nbsp;&nbsp;&nbsp;Start Encounter&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><i class="fa fa-file-text-o"></i><font>&nbsp;&nbsp;&nbsp;View Profile&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</th>
+										</tr>				                
+										<tr>
+											<th data-hide="phone">Record #</th>
+											<th data-class="expand">Name</th>
+											<th data-class="expand">Gender - Age</th>
+											<th data-hide="phone,tablet">Enc. Type</th>
+											<th data-hide="phone,tablet">Action</th>
+										</tr>
+									</thead>
+								</table>
+							</div>
+
+              <!-- ODC -->
+              <div class="tab-pane fade" id="odc">
+                <table id="table_odc" class="table table-striped table-hover font-sm" width="100%">
+                  <thead>
+                  	<tr>
+						<th colspan="13"><i class="fa fa-stop"></i><font>&nbsp;&nbsp;&nbsp;Stop Encounter&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><i class="fa fa-play"></i><font>&nbsp;&nbsp;&nbsp;Start Encounter&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><i class="fa fa-file-text-o"></i><font>&nbsp;&nbsp;&nbsp;View Profile&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</th>
+					</tr>	                     
+                    <tr>
+                      <th data-hide="phone">Record #</th>
+                      <th data-class="expand">Name</th>
+                      <th data-class="expand">Gender - Age</th>
+                      <th data-hide="phone">Tipe</th>
+                    </tr>
+                  </thead>
+                </table>
+              </div>
+
+              <!-- Rencana Operasi , myTask : tab appointment ok-->
+              <div class="tab-pane fade" id="rop">
+                <table id="table_rop" class="table table-striped table-hover font-sm" width="100%">
+                  <thead>
+                  	<tr>
+						<th colspan="13"><i class="fa fa-stop"></i><font>&nbsp;&nbsp;&nbsp;Stop Encounter&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><i class="fa fa-play"></i><font>&nbsp;&nbsp;&nbsp;Start Encounter&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><i class="fa fa-file-text-o"></i><font>&nbsp;&nbsp;&nbsp;View Profile&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</th>
+					</tr>	                     
+                    <tr>
+                      <th data-hide="phone">Record #</th>
+                      <th data-class="expand">Name</th>
+                      <th data-class="expand">Gender - Age</th>
+                      <th data-hide="phone">Tgl. Operasi</th>
+                      <th data-hide="phone">Tipe Penggunaan</th>
+                      <th data-hide="phone">Rencana Tindakan</th>
+                      <th data-hide="phone">Diagnosa</th>
+                    </tr>
+                  </thead>
+                </table>
+              </div>
+
+              <!-- MCU , myTask : tab MCU-->
+              <div class="tab-pane fade" id="mcu">
+                <table id="table_mcu" class="table table-striped table-hover font-sm" width="100%">
+                  <thead>
+                    <tr>
+						<th colspan="13"><i class="fa fa-stop"></i><font>&nbsp;&nbsp;&nbsp;Stop Encounter&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><i class="fa fa-play"></i><font>&nbsp;&nbsp;&nbsp;Start Encounter&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><i class="fa fa-file-text-o"></i><font>&nbsp;&nbsp;&nbsp;View Profile&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</th>
+					</tr>	                     
+                    <tr>
+                      <th data-hide="phone">Record #</th>
+                      <th data-class="expand">Name</th>
+                      <th data-class="expand">Gender - Age</th>
+                      <th data-hide="phone">Module</th>
+                      <th data-hide="phone">pid</th>
+                      <th data-hide="phone">regpid</th>
+                      <th data-hide="phone">mpaid</th>
+                      <th data-hide="phone">mpdid</th>
+                      <th data-hide="phone">mmid</th>
+                      <th data-hide="phone">mtsid</th>
+                      <th data-hide="phone">is_old</th>
+                      <th data-hide="phone">mcudid</th>
+                      <th data-hide="phone">source</th>
+                      <th data-hide="phone">Status</th>
+                    </tr>
+                  </thead>
+                </table>
+              </div>
+							
+							<div class="tab-pane fade" id="pengganti">
+						    <table id="table_pengganti" class="table table-striped table-hover font-sm" width="100%">
+					        <thead>
+          				  <tr>
+               	 			<th data-hide="phone">Jenis Pelayanan</th>
+                			<th data-hide="phone">{{ID Plasma}}</th>
+                			<th data-hide="phone">{{No Urut}}</th>
+                			<th data-hide="phone">Record #</th>
+                			<th data-class="expand">Name</th>
+                			<th data-class="expand">Gender - Age</th>
+                			<th data-hide="phone,tablet">Reg. Type</th>
+                			<th data-hide="phone,tablet">Enc. Type</th>
+                			<th data-hide="phone,tablet">Status</th>
+                			<th data-hide="phone,tablet">Encounter</th>
+                			<th data-hide="phone,tablet">Action</th>
+            			</tr>
+        			</thead>
+    				</table>
+					</div>
+
+						</div>
+
+					</div>
+					<!-- end widget content -->
+					<p style="margin-top: 10px;"></p>
+					<code style="margin-top:10px;">	
+						<a rel="tooltip" title="Vital signs has filled"><i class="fa fa-check"></i></a>
+						Vital Signs has filled
+					</code>
+					<p style="margin-top: 10px;"></p>
+				</div>
+				<!-- end widget div -->
+
+			</div>
+			<!-- end widget -->
+
+		</article>
+
+	</div>
+
+</section>
+
+<div class="templateBtnList">	
+	<template id="tplBtnHoldPatient">
+		<a href="#" class="" rel="tooltip" data-placement="top" title="Hold Patient By Doctor" data-original-title="Hold Patient By Doctor" id="holdPatient">
+			<!-- <i class="fa fa-pause"></i> -->
+		</a>
+	</template>
+	<template id="tplBtnCallPatient">
+		{CALL}
+	</template>
+	<template id="tplBtnStopEnc">
+		<a href="#" class="btn btn-default btn-xs" rel="tooltip" data-placement="top" title="Stop Encounter" data-original-title="Stop Encounter" id="stopEnc"><i class="fa fa-stop"></i></a>
+	</template>
+	<template id="tplBtnStartEnc">
+		<a href="#" class="btn btn-default btn-xs" rel="tooltip" data-placement="top" title="Start Encounter" data-original-title="Start Encounter" id="startEnc"><i class="fa fa-play"></i></a>
+	</template>
+	<template id="tplBtnViewProfile">
+		<a href="#" class="btn btn-default btn-xs" rel="tooltip" data-placement="top" title="View Profile" data-original-title="View Profile" id="viewProfile"><i class="fa fa-file-text-o"></i></a>
+	</template>
+	<template id="tplSearchIcon">
+		<span class="input-group-addon"><i class="glyphicon glyphicon-search"></i></span>
+	</template>
+</div>
+
+<!-- MODAL TEMPLATE -->
+<div class="modal fade" id="myModal" tabindex="-1" role="dialog" aria-labelledby="myModal" aria-hidden="true">
+	<div class="modal-dialog">
+		<div class="modal-content"></div>
+	</div>
+</div>
+
+<!-- MODAL TEMPLATE CALL PATIENT -->
+<template id="tplModalCallPatient">
+	<center>
+		<div class="ajax-loading-animation"><i class="fa fa-volume-up fa-5x fa-white-large-transparent80"></i></div>
+	</center>
+</template>
+
+<!-- MODAL TEMPLATE LOADING -->
+<template id="tplModalLoading">
+	<center>
+		<div class="ajax-loading-animation"><i class="fa fa-refresh fa-spin fa-5x fa-white-large-transparent80"></i></div>
+	</center>
+</template>
+
+<!-- MODAL TEMPLATE STOP CONSULT -->
+<template id="tplStopConsul">
+  <div class="modal-header">
+    <h5 class="modal-title pull-left">Daftar Dokter Konsul</h5>
+  </div>
+  <div class="modal-body">
+    <table class="table table-bordered table-striped">
+    <thead>
+      <tr>
+        <th width="1%">{{No}}</th>
+        <th width="20%">{{Tgl. Konsul}}</th>
+        <th>{{Dokter Konsul}}</th>
+        <th width="4%">{{Check}}</th>
+      </tr>
+    </thead>
+    <tbody id="bodyStopConsultFromDPJP"></tbody>
+  </table>
+  </div>
+  <div class="modal-footer">
+    <button type="button" class="btn btn-success pull-left" id="saveStopConsult">{{Stop Consultation}}</button>
+    <button type="button" class="btn btn-danger" id="bCloseStopConsult" data-dismiss="modal">{{Close}}</button>    
+  </div>
+</template>
+
+<!-- MODAL TEMPLATE HASIL DAFTAR KONSUL -->
+<template id="tplResultMustacheStopConsult">
+  {|#ConsultResult|}      
+    <tr>
+      <td>{|no|}</td>
+      <td>{|konsul_date|}</td>
+      <td>{|docname|}</td>
+      <td>
+        <input type="checkbox" class="clstop" name="cstop[{|kdid|}]" id="cstop[{|kdid|}]" value="{|kdid|}">
+        <input type="hidden" name="regpid[{|kdid|}]" id="regpid[{|kdid|}]" value="{|regpid|}">
+        <input type="hidden" name="pid[{|kdid|}]" id="pid[{|kdid|}]" value="{|pid|}">
+      </td>
+    </tr>
+  {|/ConsultResult|}
+</template>
+
+<!-- LOAD JS FILE -->
+<script src="{RELPATH}/js/plugin/audio/howler.js"></script>
+<script src="assets/antrian/script/terbilang.js"></script>
+<script src="{RELPATH}/modules/doctor/doctor_worklist/doctor_worklist.js?v={randomId}"></script>

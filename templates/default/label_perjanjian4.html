@@ -1,0 +1,125 @@
+<!-- start print_invoice_company_bill.html -->
+<style>
+	.box 	{ border: 1px solid #333; width: 14px; height: 14px; float: left; }
+</style>
+<div class="print">
+<div style="margin-top:3cm">
+<table width="90%" >
+  	<tr>    		
+        	<td width="44%" rowspan="3" align="center"><span style="font-size: 1.5em;">DEPARTEMEN KESEHATAN <br>RSUPN DR. CIPTO MANGUNKUSUMO<br>JL. Diponegoro 71, Kotak Pos 86
+            <br>JAKARTA</span></td>        	
+    </tr>   
+        <tr>
+        	<td height="30" >{V_COMP_CITY}, {TANGGAL_LENGKAP}		  </td>
+			    <td width="2%">&nbsp;</td>
+        </tr>
+        <tr>             	
+       	  <td>K.88<br>
+        	Lampiran.1 </td>
+        	<td>&nbsp;</td>        	
+        </tr>
+</table>      
+</div>
+<div style="margin-bottom: 5px;">
+	<table width="90%">
+    <tr>
+        
+		  <td align="center" colspan="7"><span style="font-size: 1.2em;">POLIKLINIK / UNIT .................................................................................................. RSCM</span></td>
+   	  </tr>
+    
+		<tr>
+        
+		  <td align="center" colspan="7"><span style="font-size: 1.2em;">{SURATKTRL}</span></td>
+   	  </tr>
+		<tr>
+		  <td width="14%" align="left"></td>
+		  <td width="1%" align="left"></td>
+		  <td colspan="2" align="left"> </td>
+          <td colspan="2" align="left"></td>
+          <td width="27%"  align="left">{DITUJUKAN} </td>
+	  </tr>
+		
+		
+  </table>
+</div>
+<div >
+<table width="90%" style="border: 3px double #ccc; margin-top: 10px; margin-bottom:10px">
+	
+    <tbody>
+       	<tr>
+        <td colspan="5">
+        {DIRAWATT}
+        </td>
+        </tr>
+        <tr>
+        	<td width="33%" align="center" >Secara Urgent</td>
+        <td colspan="4"><div class="box"></div></td>
+      </tr>
+      <tr>
+      <td align="center" >Secepatnya ada tempat</td>
+        <td width="57%">
+      <div class="box"></div></td>
+        	<td width="5%">&nbsp;</td>
+       	  <td width="5%" align="right">&nbsp;</td>        	
+        </tr>
+	
+       
+         </tbody>
+         
+</table>
+</div>
+
+
+<div style="margin-top: 5px;">
+	<table width="90%">
+		<tr>
+		  <td colspan="4" >{datadiri}</td>
+		</tr>
+		<tr>
+		  <td width="25%">{NAMA}</td>
+		  <td colspan="2" >: {VNM_PASIEN}</td>
+	  </tr>
+		<tr><td width="25%">{UMUR}</td>
+		<td colspan="2" >: {VUMUR}</td>
+	  </tr>
+		<tr><td width="25%">{DIAGNOSA}</td>
+		<td colspan="2" >: {VDIAGNOSA}</td>
+	
+	</table>	
+</div>
+
+
+<div style="margin-top: 5px;">	
+    <table width="90%">
+    <tr>
+      <td>Atas bantuan dan perhatiannya diucapkan terima kasih</td>
+      <td align="center">&nbsp;</td>
+    </tr>
+   
+    <tr>
+      <td>&nbsp;</td>
+      <td align="center">&nbsp;</td>
+    </tr>
+    
+    <tr>
+      <td width="50%"><!--{Received by},--></td>
+      <td width="50%" align="center">&nbsp;Dokter yang Mengirim,<br><br><br><br><br>
+      <br>
+      <u>(dr./Dr./prof................................)</u><br><br>
+      Pol/Unit.........................................</td>
+      </tr>
+    <!--<tr>
+      <td><div style="height: 5px;">&nbsp;</div><img src="images/images/ttd_finance.jpg" width="90"   /></td>
+      <td><div style="height: 5px;">&nbsp;</div></td>
+      </tr>-->
+  </table>
+  
+</div>
+<br><br>
+</div>
+<div style="display:{DISPLAY}; border: 1px dashed #fff; padding: 5px; margin: 5px; text-align: left; background: #FAF5FA;">
+{PRINT}
+<!-- input type="button" name="" OnCLick="window.print();" value="Print Invoice"  style="border-width: 3px; border-style: double;"  !-->
+
+</div>
+<!-- END print_invoice_company_bill.html -->

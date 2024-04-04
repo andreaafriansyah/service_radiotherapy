@@ -1,0 +1,117 @@
+<!-- START popup_edit_misc.html -->
+<script language="javascript">
+var bprid = {BPRID};
+function check_amount_cost_dr(index)
+{
+	doc_id = document.getElementById('doctor_id');
+	cost_d = document.getElementById('cost_dr');
+	if(doc_id.value=='')
+		cost_d.value = 0;
+}
+function checkval_dr(index)
+{
+	doc_id = document.getElementById('doctor_id');
+	amon 	 = document.getElementById('amount');
+	cost_d = document.getElementById('cost_dr');
+	
+	// Handle kalo dokter belom di set maka cost dokter ga bisa diisi atau nol
+	if(doc_id.value=='')
+	{
+		alert('Set dokter terlebih dahulu');
+		cost_d.value = 0;
+		return false;
+	}
+	
+	// Handle cost dokter tak bole melebihi amount origin.
+	if(parseInt(cost_d.value) > parseInt(amon.value))
+	{
+		alert('Bagian dokter tidak boleh melebihi tarif');
+		cost_d.value = amon.value;
+	}
+}
+function add_changes()
+{
+	oamon 	 	= document.getElementById('amount');
+	odoc_id		= document.getElementById('doctor_id');
+	ocost_dr  = document.getElementById('cost_dr');
+	ocoa 			= document.getElementById('coaid');
+	ocoa_co		= document.getElementById('coaid_co');
+	ocoa_ch		= document.getElementById('coaid_ch');
+	ogross		= document.getElementById('is_gross_net');
+	
+	o2doc_id	= window.opener.document.getElementById('doctor_id['+bprid+']');
+	o2cost_dr = window.opener.document.getElementById('cost_dr['+bprid+']');
+	o2coa 		= window.opener.document.getElementById('coaid['+bprid+']');
+	o2coa_co	= window.opener.document.getElementById('coaid_co['+bprid+']');
+	o2coa_ch	= window.opener.document.getElementById('coaid_ch['+bprid+']');
+	o2gross		= window.opener.document.getElementById('gross['+bprid+']');
+	//------------------------------------------------------------------------------
+	o2dvdoc_id	= window.opener.document.getElementById('div_doctor_id['+bprid+']');
+	o2dvcost_dr = window.opener.document.getElementById('div_cost_dr['+bprid+']');
+	o2dvcoa 		= window.opener.document.getElementById('div_coaid['+bprid+']');
+	o2dvcoa_co	= window.opener.document.getElementById('div_coaid_co['+bprid+']');
+	o2dvcoa_ch	= window.opener.document.getElementById('div_coaid_ch['+bprid+']');
+	o2dvgross		= window.opener.document.getElementById('div_gross['+bprid+']');
+	
+	o2doc_id.value	= odoc_id.value;
+	o2cost_dr.value = ocost_dr.value;
+	o2coa.value 		= ocoa.value;
+	o2coa_co.value	= ocoa_co.value;
+	o2coa_ch.value	= ocoa_ch.value;
+	o2gross.value	= (ogross.checked==true) ? 't' : 'f'; 
+	
+	o2dvdoc_id.innerHTML	= odoc_id.options[odoc_id.selectedIndex].text;
+	o2dvcost_dr.innerHTML = ocost_dr.value;
+	o2dvcoa.innerHTML 		= ocoa.options[ocoa.selectedIndex].text;
+	o2dvcoa_co.innerHTML	= ocoa_co.options[ocoa_co.selectedIndex].text;
+	o2dvcoa_ch.innerHTML	= ocoa_ch.options[ocoa_ch.selectedIndex].text;
+	o2dvgross.innerHTML = (ogross.checked==true) ? 'YA' : 'TIDAK'; 
+	
+}
+</script>
+<div class="listing">
+<table width="100%"    >
+  <tr>
+    <th colspan="3" >EDIT MISCELLANEOUS </td>
+  </tr>
+  <tr>
+    <td width="19%" class="label">Doctor</td>
+    <td width="1%">&nbsp;</td>
+    <td width="80%">{VDOC_ID}</td>
+  </tr>
+  <tr>
+    <td class="label">Doctor Fee </td>
+    <td>&nbsp;</td>
+    <td><input name="cost_dr" type="text" id="cost_dr" value="{COST_DR}" onKeyUp="checkval_dr()" size="17" style="text-align:right"/>
+      <font size="1" face="Arial, Helvetica, sans-serif">
+      <input type="hidden" name="amount" id="amount" value="{V_AMOUNT2}" />
+    </font></td>
+  </tr>
+  <tr>
+    <td class="label">COA</td>
+    <td>&nbsp;</td>
+    <td>{COA}</td>
+  </tr>
+  <tr>
+    <td class="label">COA Cost </td>
+    <td>&nbsp;</td>
+    <td>{COA_CO}</td>
+  </tr>
+  <tr>
+    <td class="label">COA Charges </td>
+    <td>&nbsp;</td>
+    <td>{COA_CH}</td>
+  </tr>
+  <tr>
+    <td class="label">Hitung Gross Jasa Dokter </td>
+    <td>&nbsp;</td>
+    <td><label>
+        <input type="checkbox" name="is_gross_net" id="is_gross_net" value="true" {CHKGROSS}  />
+        Gross dihitung hanya dari jasa dokter</label></td>
+  </tr>
+</table>
+<br>
+<input type="button" name="Button" value="Add Changes" onclick="add_changes();window.close();" />
+<input type="button" name="Button" value="Cancel" onclick="window.close();" />
+</div>
+<!-- END popup_edit_misc.html -->

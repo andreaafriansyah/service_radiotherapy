@@ -1,0 +1,270 @@
+<!--  start keuangan_company_bill_list_rekap_jalan --> 
+<style>
+.texthide {
+	border: 0px;
+	font-family: Verdana, Arial, Helvetica, sans-serif;
+	font-size: 9px;
+	font-weight: bold;
+	text-align: right;
+	
+}
+</style>
+<script language="JavaScript">
+function compDiscount()
+//function compDiscount(index)
+{
+	//alert(document.all.item('jumlah', 0).value);
+	//alert(document.all.item('disc_percent', 0).value);
+	//alert(document.all.item('disc_money', 0).value);
+	//return;
+	//disc_percent = document.all.item('disc_percent', 0).value
+	//disc_money = document.all.item('disc_money', 0).value;
+
+	adisc = 0;
+	if (document.formRekapJalan.disc_percent.value != '') {
+		adisc = document.formRekapJalan.subjumlah.value * (document.formRekapJalan.disc_percent.value / 100);
+	}
+	
+	document.formRekapJalan.disc_money.value = adisc;
+	document.formRekapJalan.total.value = document.formRekapJalan.subjumlah.value - adisc;	
+  /*
+	adisc = 0;
+	if (document.all.item('disc_percent[' + index + ']', 0).value != '') {
+		adisc = document.all.item('jumlah[' + index + ']', 0).value * (document.all.item('disc_percent[' + index + ']', 0).value / 100);
+	}
+
+	document.all.item('disc_money[' + index + ']', 0).value = adisc;
+	document.all.item('sub_jumlah[' + index + ']', 0).value = document.all.item('jumlah[' + index + ']', 0).value - adisc;
+	*/
+	//document.all.item('disc_money', 0).value = adisc;
+}
+/*
+function updateTotal(n)
+{
+	var total = 0;
+	var i;
+	
+	for (i = 0; i < n; i++) {
+		total += parseFloat(document.all.item('sub_jumlah[' + i + ']', 0).value);
+	}
+	document.all.item('total', 0).value = total;
+}
+*/
+</script>
+<form name="formRekapJalan" action="{URL2EXCEL}" method="post">
+<table width="100%"   >
+	<tr> 
+		<td colspan='2' align="center"><font size="2">{COMPANY_NAME}</font><font size="2"><br>
+			<br>
+			{REKAPITULASI TAGIHAN RAWAT JALAN}<br>
+			{PENJAMIN}<br>
+			{PERIODE}<br>
+			{TGL1} - {TGL2}<br>
+			</font></td>
+	</tr>
+	<tr> 
+		<td align="left">{VPRINT_CITY}, {VNOW}</td>
+		<td align="right">Print by {VPRINT}</td>
+	</tr>
+	<tr> 
+		<td colspan='2'><hr></td>
+	</tr>
+	<tr> 
+		<td colspan='2'>
+		  <TABLE width="{TBLWIDTH}"  align="center"   bgcolor="#000000" >
+          <TR> 
+            <TH width="3%" bgcolor="#C0C0C0" class="prints">No</TH>
+            <TH width="8%" bgcolor="#C0C0C0" class="prints" style="display:{DISPKOL0};"> 
+              {Tanggal}</TH>
+            <TH width="8%" bgcolor="#C0C0C0" class="prints" style="display:{DISPKOL1};"> 
+              {No. RM}</TH>
+            <TH width="10%" bgcolor="#C0C0C0" class="prints" style="display:{DISPKOL2};">
+              {Nama Pasien}</TH>
+            <TH width="3%" bgcolor="#C0C0C0" class="prints" style="display:{DISPKOL3};">
+              {Hub/ Status}</TH>
+            <TH width="6%" bgcolor="#C0C0C0" class="prints" style="display:{DISPKOL4};">
+              {Nama Pegawai/Nama Penanggung Jawab}</TH>
+            <TH width="7%" bgcolor="#C0C0C0" class="prints" style="display:{DISPKOL5};">
+              {Nama Perusahaan}</TH>
+            <TH width="5%" bgcolor="#C0C0C0" class="prints" style="display:{DISPKOL6};">
+              {No.Polis/ No.Peg}</TH>
+            <TH width="5%" bgcolor="#C0C0C0" class="prints" style="display:{DISPKOL7};">
+              Group</TH>
+            <TH width="3%" bgcolor="#C0C0C0" class="prints" style="display:{DISPKOL8};">
+              {Bagian}</TH>
+            <TH width="6%" bgcolor="#C0C0C0" class="prints" style="display:{DISPKOL9};">
+              {Registrasi} (Rp.)</TH>
+            <TH width="6%" bgcolor="#C0C0C0" class="prints" style="display:{DISPKOL10};">
+              {Jasa Dokter} (Rp.)</TH>
+	        <td align="center" bgcolor="#C0C0C0" style="display:{VDISP_JD}">{Dokter}</td>
+            <td align="center" bgcolor="#DFDFDF" style="display:{VDISP_JD}">USG Poly </td>
+    <td align="center" bgcolor="#DFDFDF" style="display:{VDISP_JD}">USG Trans </td>
+    <td align="center" bgcolor="#DFDFDF" style="display:{VDISP_JD}">Auto</td>
+    <td align="center" bgcolor="#DFDFDF" style="display:{VDISP_JD}">{Tind.} Poly </td>
+    <td align="center" bgcolor="#DFDFDF" style="display:{VDISP_JD}">EKG</td>
+    <td align="center" bgcolor="#DFDFDF" style="display:{VDISP_JD}">S1</td>
+    <td align="center" bgcolor="#DFDFDF" style="display:{VDISP_JD}">S2</td>
+    <td align="center" bgcolor="#DFDFDF" style="display:{VDISP_JD}">S3</td>
+    <td align="center" bgcolor="#DFDFDF" style="display:{VDISP_JD}">S4</td>
+    <td align="center" bgcolor="#DFDFDF" style="display:{VDISP_JD}">M1</td>
+    <td align="center" bgcolor="#DFDFDF" style="display:{VDISP_JD}">M2</td>
+    <td align="center" bgcolor="#DFDFDF" style="display:{VDISP_JD}">M3</td>
+    <td align="center" bgcolor="#DFDFDF" style="display:{VDISP_JD}">M4</td>
+            <TH width="6%" bgcolor="#C0C0C0" class="prints" style="display:{DISPKOL11};">
+              {Jasa Dokter Lainnya} (Rp.)</TH>
+            <TH width="6%" bgcolor="#C0C0C0" class="prints" style="display:{DISPKOL12};">
+              {Obat} <br>
+              (Rp.)</TH>
+            <TH width="6%" bgcolor="#C0C0C0" class="prints" style="display:{DISPKOL13};">
+              Physiotherapy </TH>
+            <TH width="6%" bgcolor="#C0C0C0" class="prints" style="display:{DISPKOL14};">
+              LAB (Rp.)</TH>
+            <TH width="6%" bgcolor="#C0C0C0" class="prints" style="display:{DISPKOL15};">
+              Rountgen (Rp.)</TH>
+            <TH width="6%" bgcolor="#C0C0C0" class="prints" style="display:{DISPKOL16};">
+              {Lainnya}<br>
+              (Rp.) </TH>
+            <TH width="6%" bgcolor="#C0C0C0" class="prints" style="display:{DISPKOL17};">
+              {Jumlah} (Rp.)</TH>
+            <TH width="4%" bgcolor="#C0C0C0" class="prints" style="display:{DISPKOL18};">
+              {Dibayar Pasien}</TH>
+            <TH width="4%" bgcolor="#C0C0C0" class="prints" style="display:{DISPKOL19};">
+              {Dijamin Asuransi}</TH>
+            <TH width="4%" bgcolor="#C0C0C0" class="prints" style="display:{DISPKOL20};">
+              {Diagnosa}</TH>
+            <TH width="4%" bgcolor="#C0C0C0" class="prints" style="display:{DISPKOL21};">
+              {Dokter}</TH>
+          </TR>
+          <!-- BEGIN DYNAMIC BLOCK: RowData -->
+          <TR  height="{VHEIGHT}"> 
+            <TD height="{VHEIGHT}" align="right" class="prints">{VNO}</TD>
+            <TD height="{VHEIGHT}" align="center" class="prints" style="display:{DISPKOL0};">{VREGDATE}</TD>
+            <TD height="{VHEIGHT}" align="center" class="prints" style="display:{DISPKOL1};">{VRM}</TD>
+            <TD height="{VHEIGHT}" align="center" class="prints" style="display:{DISPKOL2};">{VNM}</TD>
+            <TD height="{VHEIGHT}" align="center" class="prints" style="display:{DISPKOL3};">{VHUB}</TD>
+            <TD height="{VHEIGHT}" align="center" class="prints" style="display:{DISPKOL4};">{VTJWB}</TD>
+            <TD height="{VHEIGHT}" align="center" class="prints" style="display:{DISPKOL5};">{VNAMA_PERU}</TD>
+            <TD height="{VHEIGHT}" align="center" class="prints" style="display:{DISPKOL6};">{VNOPEG}</TD>
+            <TD height="{VHEIGHT}" align="center" class="prints" style="display:{DISPKOL7};">{VGROUP}</TD>
+            <TD height="{VHEIGHT}" align="center" class="prints" style="display:{DISPKOL8};">{VBAG}</TD>
+            <TD height="{VHEIGHT}" align="right" class="prints" style="display:{DISPKOL9};">{VBREG}</TD>
+            <TD height="{VHEIGHT}" align="right" class="prints" style="display:{DISPKOL10};">{VBJDOK}</TD>
+
+    <td align="right"  style="display:{VDISP_JD}">{VDR}</td>
+    <td align="right"  style="display:{VDISP_JD}">{VUSG_POLY}</td>
+    <td align="right"  style="display:{VDISP_JD}">{VUSG_TRANS}</td>
+    <td align="right"  style="display:{VDISP_JD}">{VAUTO}</td>
+	<td align="right"  style="display:{VDISP_JD}">{VPOLY}</td>
+    <td align="right"  style="display:{VDISP_JD}">{VEKG}</td>
+    <td align="right"  style="display:{VDISP_JD}">{VS1}</td>
+    <td align="right"  style="display:{VDISP_JD}">{VS2}</td>
+    <td align="right"  style="display:{VDISP_JD}">{VS3}</td>
+    <td align="right"  style="display:{VDISP_JD}">{VS4}</td>
+    <td align="right"  style="display:{VDISP_JD}">{VM1}</td>
+    <td align="right"  style="display:{VDISP_JD}">{VM2}</td>
+    <td align="right"  style="display:{VDISP_JD}">{VM3}</td>
+    <td align="right"  style="display:{VDISP_JD}">{VM4}</td>
+
+
+            <TD height="{VHEIGHT}" align="right" class="prints" style="display:{DISPKOL11};">{VBJDOK_L}</TD>
+            <TD height="{VHEIGHT}" align="right" class="prints" style="display:{DISPKOL12};">{VBOBAT}</TD>
+            <TD align="right" class="prints" style="display:{DISPKOL13};">{VBFIS}</TD>
+            <TD height="{VHEIGHT}" align="right" class="prints" style="display:{DISPKOL14};">{VBLAB}</TD>
+            <TD height="{VHEIGHT}" align="right" class="prints" style="display:{DISPKOL15};">{VBRONT}</TD>
+            <TD height="{VHEIGHT}" align="right" class="prints" style="display:{DISPKOL16};">{VBLAIN}</TD>
+            <TD height="{VHEIGHT}" align="right" class="prints" style="display:{DISPKOL17};">{VBJML}</TD>
+            <TD align="right" class="prints" style="display:{DISPKOL18};">{VBPAT}</TD>
+            <TD align="right" class="prints" style="display:{DISPKOL19};">{VBINS}</TD>
+            <TD height="{VHEIGHT}" class="prints" style="display:{DISPKOL20};">{VDIAG}</TD>
+            <TD height="{VHEIGHT}" align="right" class="prints" style="display:{DISPKOL21};">{VDOKPRK}</TD>
+          </TR>
+          <!-- Hide by Firman 2004/10/25
+				{_ROWJUMLAH_}
+				-->
+          <!-- END DYNAMIC BLOCK: RowData -->
+          <TR > 
+            <TD height="19" colspan="{JUMCOLSPAN}" align="right" class="prints">{JUMLAH}: 
+              </TD>
+            <TD align="right" class="prints" style="display:{DISPKOL9};">{VBJREG}</TD>
+            <TD align="right" class="prints" style="display:{DISPKOL10};">{VBJJDOK}</TD>
+			
+	<td align="right"  style="display:{VDISP_JD}">{VTDR}</td>
+    <td align="right"  style="display:{VDISP_JD}">{VTUSG_POLY}</td>
+    <td align="right"  style="display:{VDISP_JD}">{VTUSG_TRANS}</td>
+    <td align="right"  style="display:{VDISP_JD}">{VTAUTO}</td>
+	<td align="right"  style="display:{VDISP_JD}">{VTPOLY}</td>
+    <td align="right"  style="display:{VDISP_JD}">{VTEKG}</td>
+    <td align="right"  style="display:{VDISP_JD}">{VTS1}</td>
+    <td align="right"  style="display:{VDISP_JD}">{VTS2}</td>
+    <td align="right"  style="display:{VDISP_JD}">{VTS3}</td>
+    <td align="right"  style="display:{VDISP_JD}">{VTS4}</td>
+    <td align="right"  style="display:{VDISP_JD}">{VTM1}</td>
+    <td align="right"  style="display:{VDISP_JD}">{VTM2}</td>
+    <td align="right"  style="display:{VDISP_JD}">{VTM3}</td>
+    <td align="right"  style="display:{VDISP_JD}">{VTM4}</td>
+			
+            <TD align="right" class="prints" style="display:{DISPKOL11};">{VBJJDOK_L}</TD>
+            <TD align="right" class="prints" style="display:{DISPKOL12};">{VBJOBAT}</TD>
+            <TD align="right" class="prints" style="display:{DISPKOL13};">{VBJFIS}</TD>
+            <TD align="right" class="prints" style="display:{DISPKOL14};">{VBJLAB}</TD>
+            <TD align="right" class="prints" style="display:{DISPKOL15};">{VBJRONT}</TD>
+            <TD align="right" class="prints" style="display:{DISPKOL16};">{VBJLAIN}</TD>
+            <TD align="right" class="prints" style="display:{DISPKOL17};"> 
+              <!-- {@VBJJML@} -->
+              &nbsp;</TD>
+            <TD class="prints" style="display:{DISPKOL18};">&nbsp;</TD>
+            <TD class="prints" style="display:{DISPKOL19};">&nbsp;</TD>
+            <TD class="prints" style="display:{DISPKOL20};">&nbsp;</TD>
+            <TD align="right" class="prints" style="display:{DISPKOL21};">&nbsp;</TD>
+          </TR>
+          <TR > 
+            <TD height="19" colspan="{JUMCOLSPAN2}" align="right" class="prints">SUB 
+              {JUMLAH}:</TD>
+            <TD align="right" class="prints" style="display:{DISPKOL17};">{VBJJML} 
+              <input name="subjumlah" type="hidden" id="subjumlah"  value="{VBJJML_U}" size="20" readonly />
+              </TD>
+            <TD align="right" class="prints" style="display:{DISPKOL18};">{VBJPAT}</TD>
+            <TD align="right" class="prints" style="display:{DISPKOL19};">{VBJINS}</TD>
+            <TD class="prints" style="display:{DISPKOL20};">&nbsp;</TD>
+            <TD align="right" class="prints" style="display:{DISPKOL21};">&nbsp;</TD>
+          </TR>
+          <TR > 
+            <TD height="19" colspan="{JUMCOLSPAN2}" align="right" class="prints"> 
+              DISCOUNT&nbsp; 
+              <input name="disc_percent" type="text"  id="disc_percent" onChange="compDiscount();" value="{VVDISC}" size="5" />
+              %: </TD>
+            <TD align="right" class="prints" style="display:{DISPKOL17};"> 
+              <input type="hidden" name="jumlah" id="jumlah" value="{VBJJML_U}" />
+              <input name="disc_money" type="text" class="texthide" id="disc_money"  value="0" size="20" readonly />
+               </TD>
+            <TD class="prints" style="display:{DISPKOL18};">&nbsp;</TD>
+            <TD class="prints" style="display:{DISPKOL19};">&nbsp;</TD>
+            <TD class="prints" style="display:{DISPKOL20};">&nbsp;</TD>
+            <TD align="right" class="prints" style="display:{DISPKOL21};">&nbsp;</TD>
+          </TR>
+          <TR > 
+            <TD height="19" colspan="{JUMCOLSPAN2}" align="right" class="prints">{JUMLAH}: 
+              </TD>
+            <TD align="right" class="prints" style="display:{DISPKOL17};"><input name="total" type="text" class="texthide" id="total"  value="{VBJJML_U}" size="20" readonly /></TD>
+            <TD class="prints" style="display:{DISPKOL18};">&nbsp;</TD>
+            <TD class="prints" style="display:{DISPKOL19};">&nbsp;</TD>
+            <TD class="prints" style="display:{DISPKOL20};">&nbsp;</TD>
+            <TD align="right" class="prints" style="display:{DISPKOL21};">&nbsp;</TD>
+          </TR>
+        </TABLE></td>
+	</tr>
+	<tr align="center">
+		<td colspan='2'>
+			<input name="button" type="button"   onClick="JavaScript:window.close();" value = "Tutup">
+			<input name="button" type="button"   onClick="NewWindow('?mod=report_company_bill_kwitansi_rekap&{VPRINT_QS}','kwitansi',800,350,'no');" value = "Print Kwitansi">
+			<!--
+				<input name="save2excel" type="submit" id="save2excel" value="Save to Excel" >
+				<input name="button" type="button"   onClick="document.locationClick='{LINK_PILIH_KOLOM}';" value = "Pilih Kolom"></td>
+			-->
+	</tr>
+</table>
+</form>
+<script language="JavaScript">
+	compDiscount();
+</script>
+<!--  end keuangan_company_bill_list_rekap_jalan -->

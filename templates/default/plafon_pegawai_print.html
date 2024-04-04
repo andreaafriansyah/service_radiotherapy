@@ -1,0 +1,60 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1" />
+<title>Untitled Document</title>
+</head>
+
+<body><!-- start plafon_pegawai --> 
+<div class="print" style="padding: 0;">
+<h1>{TITLE}</h1>
+<h2>Departemen : {VDEPTNYA}</h2>
+
+<div class="tableLegend">
+    <table   cellspacing="0" width="100%">
+        <tr>
+            <td width="20" style="background:red;">&nbsp;</td>
+            <td>: {Tidak Aktif}</td>
+        </tr>
+    </table>
+</div>
+<div class="listing">
+    <table   cellspacing="0" width="100%">
+        <tr>
+			<th rowspan="2">No</th> 
+            <th rowspan="2">{Pegawai}</th>
+            <th rowspan="2">Departemen</th>
+            <th rowspan="2">{Plafon}</th>
+            <th rowspan="2">{Sisa}</th>
+            <th colspan="3">Member {Plafon}</th>
+        </tr>
+        <tr> 
+            <th>{Hubungan}</th>
+            <th>{RM}</th>
+            <th>{NamaPasien}</th>
+        </tr>
+    <!-- BEGIN DYNAMIC BLOCK: row -->    
+        <tr {LEGEND}>
+			<td align="right">{VNO}</td> 
+            <td>{VPegawai}</td>
+            <td align="center">{VDEPT}</td>
+            <td align="right">{VPlafon}</td>
+            <td align="right">{VSisa}</td>
+            <td align="center">{VHubungan}</td>
+            <td align="center">{VRM}</td>
+            <td>{VNamaPasien}</td>
+        </tr>
+    <!-- END DYNAMIC BLOCK: row -->   
+		<tfoot>
+			<tr style="font-weight:bold;">
+				<td align="center" colspan="3">TOTAL</td>
+				<td align="right">{Vtot_plafon}</td>
+				<td align="right">{Vtot_sisaplafon}</td>
+				<td colspan="4">&nbsp;</td>
+			</tr>
+		</tfoot>
+    </table>
+</div>
+
+</body>
+</html>

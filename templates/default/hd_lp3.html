@@ -1,0 +1,88 @@
+<!-- start hd_lp3.html -->
+<h1>{JUDUL}</h1>
+<form action="?mod=rekap_rain&cmd=act" method="post" name="tampil" enctype="multipart/form-data" style="width: 420px;" class="centered">
+  <table width="100%" align="center">
+    <tr><td class="label" width="15%">{PERIODA}</td>
+      <td>
+      
+        <input type="text" name="tgl1" id="tgl1" size="20" maxlength="10" readonly="readonly" value="{tgl1}" /> 
+        <img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl1', 'dd-mm-y')" />
+        &nbsp; - &nbsp; 
+        <input type="text" name="tgl2" id="tgl2" size="20" maxlength="10" readonly="readonly" value="{tgl2}" /> 
+        <img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl2', 'dd-mm-y')" />
+
+      </td>
+    </tr>
+<tr>
+        <td class="label" width="15%">Kelas</td>
+      <td>{CLASS}</td>
+    </tr>
+    <tr>
+        <td class="label" width="15%"><NOBR>Per Ruangan</td>
+      <td>{WING}</td>
+    </tr>
+  </table>
+  <input type="submit" name="login_button" class="buttons" value="Tampil" onClick="document.tampil.login_button.disabled=true;document.tampil.login_button.bgcolor='#ABB4CC';document.tampil.login_button.value='PLEASE WAIT ....';document.tampil.submit();"></p>
+</form>  
+
+<div class="listing">
+  <table width="100%" id="mainTable">
+    <thead>
+    <tr> 
+      <th rowspan="2">No</th>
+      <th rowspan="2">No RM </th>
+      <th rowspan="2">Nama</th>
+      <th rowspan="2">Alamat</th>
+      <th rowspan="2">Penjamin</th>
+      <th rowspan="2">Kelas-Ruang</th>
+      <th rowspan="2">Tanggal Masuk</th>
+      <th rowspan="2">Tanggal Keluar</th>
+      <th colspan="3">Masuk Melalui</th>
+      <th colspan="2">Kedatangan</th>
+      <th rowspan="2">Dokter Yang Merawat</th>
+      <th colspan="2">Diagnosa</th>
+      <th rowspan="2">Keterangan Pulang</th>
+    </tr>
+    <tr> 
+      <th>IGD</th>
+      <th>Poli</th>
+      <th>Langsung</th>
+      <th>Datang<br />Sendiri</th>
+      <th>Rujukan</th>
+      <th>Awal</th>
+      <th>Akhir</th>
+    </tr>
+    </thead>
+    <tbody>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr> 
+      <td height="18" align="right" class="TDBorder">{VNO}&nbsp;</td>
+      <td align="center" class="TDBorder" style="display : {DISPLAY0}">&nbsp;{VNORM}</td>
+      <td class="TDBorder" style="display : {DISPLAY1}">&nbsp;{VNAMA}</td>
+      <td class="TDBorder" style="display : {DISPLAY0}">&nbsp;{VALM}</td>
+      <td class="TDBorder" style="display : {DISPLAY0}">&nbsp;{VFIRM}</td>
+      <td class="TDBorder" style="display : {DISPLAY0}">&nbsp;{VRK}</td>
+      <td align="center" class="TDBorder" style="display : {DISPLAY0}">{VTGL_M}</td>
+      <td align="center" class="TDBorder" style="display : {DISPLAY0}">{VTGL_K}</td>
+      <td class="TDBorder" align="center" style="display : {DISPLAY0}">&nbsp;{VIGD}</td>
+      <td class="TDBorder" align="center" style="display : {DISPLAY0}">&nbsp;{VPOLY}</td>
+      <td class="TDBorder" align="center" style="display : {DISPLAY0}">&nbsp;{VLSG}</td>
+      <td class="TDBorder" align="center" style="display : {DISPLAY0}">&nbsp;{VSENDIRI}</td>
+      <td class="TDBorder" style="display : {DISPLAY0}">&nbsp;{VRUJUK}</td>
+      <td class="TDBorder" style="display : {DISPLAY0}">&nbsp;{VDOKTER}</td>
+      <td valign="top" class="TDBorder" style="display : {DISPLAY0}">&nbsp;{VDIAG_A}</td>
+      <!-- <td class="TDBorder" align="right">&nbsp;{VLMRWT}</td> -->
+      <td valign="top" class="TDBorder" style="display : {DISPLAY0}">&nbsp;{VDIAG}&nbsp;</td>
+      <td class="TDBorder" align="center" style="display : {DISPLAY0}">&nbsp;{VPLG}</td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+  </tbody>
+</table>
+<table width="100%">
+  <tfoot>
+		<tr>
+			<td colspan="18" align="left">{PREVNEXT}</td>
+		</tr>
+  </tfoot>
+</table>
+<!-- end hd_lp3.html -->

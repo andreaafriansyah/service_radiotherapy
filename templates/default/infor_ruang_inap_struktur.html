@@ -1,0 +1,44 @@
+<!-- start info_ruang_inap -->
+<table width="100%"  cellspacing="0">
+  <tr>
+    <td bgcolor="677E88"><img src="images/icon/documents.gif" width="16" height="17" align="absmiddle"><font color="#FFFFFF">{INFO_RUANG_INAP}</font></td>
+  </tr>
+</table>
+<br>
+<table width="100%"  cellspacing="0">
+  <form name="frm" action="?mod=hotelservice_ruang_info" method="post" enctype="multipart/form-data">
+    <tr> 
+      <td> <font size="2">{KETERSEDIAAN_KAMAR_UNTUK}</font> 
+        <select name="hcid" >
+          <!-- BEGIN DYNAMIC BLOCK: row1 -->
+          <option value="{VHCID}"{PILIH}>{NMKELAS}</option>
+          <!-- END DYNAMIC BLOCK: row1 -->
+        </select>
+        <input type="submit"  value="{LIHAT}">
+        <input name="Button" type="button"  value="{LIHAT_POS}" onClick="document.locationClick='?mod=hotelservice_ruang_info_struktur&hcid='+frm.hcid.value;">
+         </td>
+    </tr>
+  </form>
+  <tr>
+    <td>&nbsp;</td>
+  </tr>
+  <tr> 
+    <td> <br>
+      <table width="100%" style="display : {VDISP}">
+	<!-- BEGIN DYNAMIC BLOCK: row -->
+        <tr>
+          <td>{VRUANG}</td>
+        </tr>
+	<!-- END DYNAMIC BLOCK: row -->
+      </table>
+      <br></td>
+  </tr>
+  <tr> 
+    <td> <input type="button" name="Button1"  value="{KEMBALI}" onClick="window.locationClick='?mod=hotelservice_manage&{SID}'"> 
+      <!--
+			<input type="button" name="Button2" value="{TAMBAH_RUANG}" onClick="window.locationClick='?mod=hotelservice_add_ruang&hcid={HCID}&{SID}'">
+-->
+    </td>
+  </tr>
+</table>
+<!-- end info_ruang_inap -->

@@ -1,0 +1,51 @@
+<!-- start: popup_recurring.html -->
+<h1>{TITILE}</h1>
+<form method="get" name="frm" action="" class="centered">
+<input type="hidden" name="mod" value="accounting_noheader" />
+<input type="hidden" name="cmd" value="popup_recurring" />
+<input type="hidden" name="gltid" value="{vgltid}" />
+    <table width="100%">
+        <tr>
+            <td class="label">{Recurring Note}</td>
+            <td><input type="text" name="recurring_note" id="recurring_note" value="{frecurring_note}" /></td>
+        </tr>
+        <tr>
+            <td class="label">{Date}</td>
+            <td>
+                <input type="text" maxlength="10" size="11" value="{ftrans_date}" name="trans_date" class="textbox">
+                <img width="16" align="top" onclick="return showCalendar('trans_date', 'dd-mm-y')" src="images/date_picker.gif">
+            </td>
+        </tr>
+        <tr>
+            <td colspan="2">
+                <input type="submit" value="Search" />
+                <input type="button" value="{Tutup}" onclick="window.close();" />
+            </td>
+        </tr>
+    </table>   
+</form>
+<div class="listing">
+<table style="width: 100%;">
+    <tr>
+        <th>No</th>
+        <th><span class="label">{Date}</span></th>
+        <th><span class="label">{Recurring Note}</span></th>
+        <th>&nbsp;</th>
+    </tr>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr>
+        <td style="text-align: center;">{no}</td>
+        <td style="text-align: center;">{vtrans_date}</td>
+        <td style="text-align: center;">{vrecurring_note}</td>
+        <td style="text-align: center;"><input type="button" onclick="window.opener.location.replace('?mod=accounting&cmd=manual_journal_nonadmin&__submenu=1&gltid_tpl={vgltid_tpl}'); window.close();" value="SELECT" class="button"></td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+    <tfoot>
+    	<tr>
+        	<td colspan="4">{PREVNEXT}</td>
+    	</tr>
+    </tfoot>
+    </tr>
+</table>
+</div>
+<!-- end: popup_recurring.html -->

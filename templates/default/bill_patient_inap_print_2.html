@@ -1,0 +1,117 @@
+<!-- start bill_patient_inap_print.html -->
+
+	<link href="images/tprint_3.css" rel="stylesheet" type="text/css">
+	<link href="images/tprint_real_bill.css" rel="stylesheet" type="text/css" media="print">
+		
+<!-- Dudun Edit -->
+<!-- BEGIN DYNAMIC BLOCK: rowPasienFirm --> 
+<!-- END DYNAMIC BLOCK: rowPasienFirm -->
+<div id="boundwrap" style="padding-top: 80px;">
+	<div id="contentprt">
+	  <div id="itemlist_nb">
+		<table width="100%" cellspacing="0" >
+                  <tr>
+                    <td width="15%" align="left"><b>ORDER DATE </b></td>
+                    <td width="60%" colspan="2" align="left"><b>DESCRIPTION</b></td>
+                    <td width="5%"><b>QTY.</b></td>
+                    
+          <td width="5%" align="right"><b> PRICE</b></td>
+                    
+          <td width="27%" align="right"><b> PAYABLE</b></td>
+                  </tr>
+                  <!-- BEGIN DYNAMIC BLOCK: row_sub_detail -->
+                  {BSUBDETAIL}
+                  <!-- END DYNAMIC BLOCK: row_sub_detail -->
+                  <!-- BEGIN DYNAMIC BLOCK: row_total_tagihan -->
+                  <tr style="display:none">
+                    <td colspan="4">SUB TOTAL {TAGIHAN}</td>
+                    <td align="right">&nbsp;</td>
+                    <td align="right">{TOTBAYAR}</td>
+                  </tr>
+                  <!-- END DYNAMIC BLOCK: row_total_tagihan -->
+                  <tr style="display:none;">
+                    <td colspan="4">{EXTRA}</td>
+                    <td align="right">&nbsp;</td>
+                    <td align="right">{VEXTRA}</td>
+                  </tr>
+                  <!-- BEGIN DYNAMIC BLOCK: row_potongan -->
+                  <tr style="display : {DISP_POT}">
+                    <td colspan="4">DISC{PERSEN}</td>
+                    <td align="right">&nbsp;</td>
+                    <td align="right">{TOTPOTONGAN}</td>
+                  </tr>
+                  <tr style="display : {DISP_POT}">
+                    <td colspan="4">{SISA TAGIHAN}</td>
+                    <td align="right">&nbsp;</td>
+                    <td align="right">{TT_MIN_POT}</td>
+                  </tr>
+                  <!-- END DYNAMIC BLOCK: row_potongan -->
+                  <!-- BEGIN DYNAMIC BLOCK: row_firm_bill -->
+                  <!-- END DYNAMIC BLOCK: row_firm_bill -->
+                  <!-- BEGIN DYNAMIC BLOCK: row_pembayaran -->
+                  <!-- END DYNAMIC BLOCK: row_pembayaran -->
+                  <!-- BEGIN DYNAMIC BLOCK: row_back_deposit -->
+                  <!-- END DYNAMIC BLOCK: row_back_deposit -->
+                  <!-- BEGIN DYNAMIC BLOCK: row_bawah -->
+                  <!-- END DYNAMIC BLOCK: row_bawah -->
+                  <tr style="display:{DISP1}">
+                    <td colspan="6" align="right"><hr size="1" style="margin: 5px auto;" /></td>
+                  </tr>
+                  <tr style="display:{DISP1}">
+                    <td colspan="4" align="right">TOTAL BILL</td>
+                    <td align="right">&nbsp;</td>
+                    <td width="27%" align="right">{TOTALLTAGIHAN}</td>
+                  </tr>
+                  <tr style="display:none">
+                    <!-- default display:{DISP3} -->
+                    <td colspan="6" align="right">{NOMINAL}</td>
+                  </tr>
+                  <!-- BEGIN DYNAMIC BLOCK: row_pembayaran_detail -->
+                  <tr>
+                    <td colspan="6" align="left">&nbsp;</td>
+                  </tr>
+                  <tr>
+                    <td colspan="4" align="left">**&nbsp;{NUM} {JENIS_BAYAR}</td>
+                    <td align="right">&nbsp;</td>
+                    <td width="27%" align="right">{SUBBAYAR}</td>
+                  </tr>
+                  <!-- END DYNAMIC BLOCK: row_pembayaran_detail -->
+                  <!-- BEGIN DYNAMIC BLOCK: row_patient_bill -->
+                  <tr>
+                    <td colspan="4" align="left">PAYMENT REQUIRED </td>
+                    <td align="right">Rp. </td>
+                    <td width="27%" align="right">{SISA}</td>
+                  </tr>
+                  <tr>
+                    <td colspan="6" align="left">AMOUNT : {NOMINAL_SISA};</td>
+                  </tr>
+                  <!-- END DYNAMIC BLOCK: row_patient_bill -->
+                </table>
+
+		<div style="text-align: right; padding-top: 30px; padding-right: 50px; margin-bottom: 5px; color: #ccc;">
+			{ROW_PETUGAS}
+		</div>
+				
+				
+		<div id="printlistnb">
+			<div class="innerWrapTwo">
+				<div align="center" style="padding: 5px; font: normal 12pt Arial, Helvetica, sans-serif;">
+					<div style="display: block; clear: both; height: 50px; margin: 15px 10px 5px 10px;">
+						<div style="float:left; text-align: left; font-size: 11px;">
+						<b>Note</b>:<br>
+						This is a computer generated document and does not require any signature<br>All prices are inclusive tax.
+						</div>
+						<div style="float: right;  font-size: 11px; margin-top: 12px;">
+						Page {PAGENUM} of {TOTPAGES}
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+					  
+	  </div>
+	</div>
+</div>
+<!-- Dudun Edit -->
+{PINHAL}
+<!-- end bill_patient_inap_print.html -->

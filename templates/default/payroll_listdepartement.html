@@ -1,0 +1,48 @@
+<!-- start payroll_listdepartement.html -->
+<script language="JavaScript">
+function addDep(){
+	NewWindow("?mod=payroll_department_popup&cmd=add_department", '', 600, 400, 'yes');
+}
+//function editDep(){
+//	NewWindow("?mod=payroll_department_popup&cmd=edit_delete_department&Submit=E&did={VFORM_ACTION}&code={VCODE}&name={VNAME}", '', 400, 250, 'yes');}
+</script>
+<h1> Setup Department</h1>
+<div class="tableTitle">{TITLE}</div>
+<div class="listing">
+<table width="100%">
+    <tr> 
+        <th width="7%">{CODE}</th>
+      <th>{NAME_OF_DEPARTMENT}</th>
+      <!--
+      <th width="25%">Chart Of Account</th>
+      -->
+      <th width="25%">Cost Center</th>      
+        <th width="9%">Function</th>
+    </tr>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <form name="form2" method="post" action="?mod=payroll_department_popup&cmd=edit_delete_department&Submit=E&did={VFORM_ACTION}&code={VCODE}&name={VNAME}">
+    <tr> 
+        <td height="27" align="center">{VCODE}</td>
+        <td>{VNAME}</td>
+        <!-- 
+        <td>{VCC}</td>
+        -->
+        <td>{VCCC}</td>        
+        <td nowrap> <input type="button" name="Button2" value="Edit" onClick="NewWindow('?mod=payroll_department_popup&cmd=edit_delete_department&Submit=E&did={VFORM_ACTION}&code={VCODE}&name={VNAME}','','600','400');"> 
+        
+        <input type="button" name="Submit2" value="Delete" onClick="if(window.confirm('Delete Record {VCODE}?'))
+        {document.location='?mod=payroll_department&cmd=edit_delete_department&Submit=D&did={VFORM_ACTION}&code={VCODE}&name={VNAME}';}"
+        > 
+        </td>
+    </tr>
+    </form>
+    <!-- END DYNAMIC BLOCK: row -->
+    <tfoot>
+    	<tr>
+        	<td colspan="4"><input type="submit" name="Submit3222" value="Add" onClick="addDep();"> </td>
+        </tr>
+    </tfoot>
+</table>
+
+</div>
+<!-- end payroll_listdepartement.html -->

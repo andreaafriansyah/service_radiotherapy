@@ -1,0 +1,51 @@
+<!--start print_rekap_kunj_pershn.html-->
+<div id="functions">
+  <ul>
+      <li><a href="#" onclick="javascript:window.print();">Print</a></li>
+  </ul>
+</div>
+
+<div id="previews">
+
+
+    <h1 class="ctr">
+        Rekap Kunjungan Perusahaan Rekanan
+        <span>Periode tanggal {VAWAL} sampai {VAKHIR}</span>
+    </h1>
+  
+
+    <table width="100%" class="bdr1 pad">
+        <tr bgcolor="#677E88">
+        <td align="center">No </td>
+        <td align="center">Nama Perusahaan </td>
+        <td align="center">Rawat Jalan </td>
+        <td align="center">Rawat Inap </td>
+        <td align="center">MCU</td>	
+        </tr>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <tr >
+        <td>{VNO}</td>
+        <td>{VPRSHN}</td>
+        <td>{VRAJAL}</td>
+        <td>{VRAIN}</td>
+        <td>{VMCU}</td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+        <tr  >
+        <td colspan="2" align="right">Jumlah : </td>
+        <td> {VJAL} </td>
+        <td>{VIN}</td>
+        <td >{VTMCU}</td>
+        </tr>
+        <tr  >
+        <td colspan="2" align="right">TOTAL (Jumlah+MCU ) : </td>
+        <td colspan="3" >{VTOT}</td>
+        </tr>
+    </table>
+
+</div>
+
+<!--end print_rekap_kunj_pershn.html-->
+<script language="javascript">
+window.print();
+</script>

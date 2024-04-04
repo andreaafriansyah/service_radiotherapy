@@ -1,0 +1,66 @@
+<!-- start upload_download_share.html -->
+<script type="text/javascript">
+function download_share(){
+	var url = location.href;
+	url = url.replace('clear','download');
+	window.location.replace(url);
+}
+
+function upload_cek ()
+{
+	myform = document.getElementById('frm');
+	
+	if (!checkBlank(MWJ_findObj('apdate'))) return false;
+	if (!checkBlank(MWJ_findObj('apdate_due'))) return false;
+	
+	if (document.getElementById('file').value == "")
+	{
+		document.getElementById('file').style.background = 'wheat';
+		alert("Please fill file to upload");
+		return false;
+	}
+	
+	myform.submit();
+}
+</script>
+
+<form method='post' class="forms" action='?mod=keuangan_dpay_popup&cmd=act_xls_share&mode=upload' enctype="multipart/form-data" name='frm' id='frm'>
+	<header>
+		<div class="search-toggle"></div>
+		Upload / Download Share Doctor
+	</header>
+	<div class="form-bg padding-10">
+		<fieldset>
+			<div>
+				<label>Download File Share Dokter</label>
+			</div>
+			<input type='button' class="btn btn-default" value='Download' name='btn_download' id='btn_download' onclick='download_share();'/>
+		</fieldset>
+	</div>
+	<div class="form-bg padding-10">
+		<fieldset class="thd">
+			<div style="">
+				<label>Upload File Share Dokter</label>
+				<span>
+					<input type='file' name='file' id='file'/>
+				</span>
+			</div>
+			<input type='button' class="btn btn-primary" value='Upload' name='btn_upload' id='btn_upload' onClick="upload_cek();"/>
+		</fieldset>
+		<fieldset class="thd">
+			<div>
+				<label class="float-fix">{APDATE}</label>
+				<input class="float" style="width: 80%; text-align: center;" name="apdate" type="text" id="apdate" value="{dnow1}" size="20" maxlength="10" /> 
+				<span class="float fas fa-calendar-alt append" onclick="return showCalendar('apdate', 'dd-mm-y')"></span>
+			</div>
+		</fieldset>
+		<fieldset class="thd">
+			<div>
+				<label class="float-fix">{DUEDATE}</label>
+				<input class="float" style="width: 80%; text-align: center;" name="apdate_due" type="text" id="apdate_due" value="{dnow2}" size="20" maxlength="10" /> 
+				<span class="float fas fa-calendar-alt append" onclick="return showCalendar('apdate_due', 'dd-mm-y')"></span>
+			</div>
+		</fieldset>
+	</div>
+</form>
+<!-- end upload_download_share.html -->

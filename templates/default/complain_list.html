@@ -1,0 +1,57 @@
+<!-- start complain_list --> 
+<table width="100%"   ><tr>
+    <td ><img src="images/icon/i07_1.gif" width="16" align="absmiddle"> 
+      {TITLE} </td>
+  </tr></table><br>
+<br>
+<table width="100%" cellpadding="5" cellspacing="0"><tr>
+      <td align="left">
+       </td>
+      <td width="18%"align="right"><table cellspacing="5" >
+        <tr>
+          <td><div id="buttlink" style="width:100px;">
+              <div class="buttlink_in"><a href="?mod=masterdata_admin&cmd=add_complain&{MYSID}" >ADD COMPLAIN</a></div>
+			  
+          </div></td>
+          <td><div id="buttlink" style="width:85px;">
+              <div class="buttlink_in"><a href="?mod=masterdata_admin_popup&cmd=search_complain&{MYSID}" onClick="NewWindow(this.href,'searchassetit','400','130','yes');return false;">SEARCH COMPLAIN</a></div>
+          </div></td>
+        </tr>
+        </table>		
+		</td>
+    </tr>
+</table>
+<table width="100%"   >
+  <tr align="center"> 
+    <td width="5%"  >NO</td>
+    <td width="20%" >ITEM NAME</td>
+    <td width="20%"  >COMPLAIN</td>
+    <td width="20%"  >COMPLAIN USER</td>
+    <td width="5%" >CITO</td>
+    <td width="10%" >COMPLAIN DATE</td>
+    <td width="10%" >FINISH</td>
+    <td width="50%" >{Fungsi}</td>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr align="center"> 
+    <td align="center">{VID}</td>
+    <td align="left" ><a href="{HREF}" onClick="{CLICK}" title="Lihat Data Lengkap">{VITEMNAME}</a></a></td>
+    <td align="left">{VCOMPLAIN}</td>
+    <td align="center">{VNAME}</td>
+    <td align="center">{VCITO}</td>
+    <td align="center">{VCOMPLAINDATE}</td>
+    <td align="center">{VFINISH}</td>
+    <td>
+	<table width="100%"  cellspacing="0" >
+	  <tr>
+    	<td width="18%" height="10" align="center"><div id="buttlink" style="width: 80px;"><div class="buttlink_in">{UFINISH}</div></div></td>
+	  </tr>
+	</table>	
+	</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  <tfoot>
+  <td colspan="7" align="right" valign="middle">&nbsp;{PREVNEXT}&nbsp;</td>
+  <td width="1%"></tfoot>
+</table>
+<!-- end complain_list -->

@@ -1,0 +1,23 @@
+<div class="general-container">
+	<form name="frm" id="frm" action="#" method="post" class="forms">
+		<header>List Otorisasi Aplikasi</header>
+		<div class="padding-10 form-bg">
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<fieldset class="thd">
+                <div>
+                    <label>
+                    	<input type="checkbox" name="otorisasi" value="{VNAMA_AUTH}" data-id="{VKODE}" onclick="pilih(this,'{VKODE}','{VNAMA_AUTH}')" {check}>
+                    	{VNAMA_AUTH}
+                    </label>
+                </div>
+            </fieldset>
+			<!-- END DYNAMIC BLOCK: row -->
+		</div>
+	</form>
+</div>
+<script type="text/javascript">
+	function pilih(val,kode,nama_auth)
+	{
+		window.opener.select_otorisasi(val.checked,kode,nama_auth);
+	}
+</script>

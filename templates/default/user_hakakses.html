@@ -1,0 +1,109 @@
+<!-- start user_hakakses.html -->
+<script language='javascript'>
+function toogle_child(obj,id,m)
+{	
+	if (obj.checked==true)
+	{
+		for (i=1;i<=m;i++)		
+		{
+			child = MWJ_findObj('t['+id+']['+i+']');
+			child.checked = true;
+		}
+	}else
+	{
+		for (i=1;i<=m;i++)		
+		{
+			child = MWJ_findObj('t['+id+']['+i+']');
+			child.checked = false;
+		}
+	}
+	return true;
+}
+function toogle_parent(idparent,m)
+{
+	var toogle;
+	toogle=true;
+	for (i=1;i<=m;i++)		
+	{
+		child = MWJ_findObj('t['+idparent+']['+i+']');
+		if (child.checked == false)
+		{
+			toogle=false;
+		}
+	}
+	if (toogle==true)
+	{
+		child = MWJ_findObj('t['+idparent+']['+0+']');
+		child.checked = true;
+	}
+	else
+	{
+		child = MWJ_findObj('t['+idparent+']['+0+']');
+		child.checked = false;
+	}
+}
+
+function showHide(num,maxnum,selfa)
+{
+  var ob,i;
+
+  for (i=1; i<= maxnum; i++)
+  {
+    ob = MWJ_findObj('trc['+num+']['+i+']',0).style.display;
+    if (ob == '')
+    {
+       MWJ_findObj('trc['+num+']['+i+']',0).style.display = 'none';
+       selfa.innerHTML = '[+]';
+    }
+    else
+    {
+       MWJ_findObj('trc['+num+']['+i+']',0).style.display = '';
+       selfa.innerHTML = '[-]';
+    }
+  }
+}
+
+</script>
+<div class="general-container">
+
+	<form class="forms" name="frm" action="?mod=masterdata_user&cmd=akses_user_act&{SID}" method="post">
+		<header>{TITLE}</header>
+		<input type="hidden" name="login_id" value="{VLOGIN_ID}">
+		<input type="hidden" name="act" value="{VACT}">
+		<div class="padding-10 form-bg">
+			<fieldset class="hlf">
+				<div>
+					<label>{NAMALOG}</label>
+					<span>{VNAMALOG}</span>
+				</div>
+			</fieldset>
+			<fieldset class="hlf">
+				<div>
+					<label>{NAMAASLI}</label>
+					<span>{VNAMAASLI}</span>
+				</div>
+			</fieldset>
+		</div>
+		<header>Access permission</header>
+
+		<table width="100%" class="typ1">
+		<!-- BEGIN DYNAMIC BLOCK: row -->
+		 {VMOD}
+		<tr style="display:none;" id="trc[{VNO}][{VMO}]">
+			<td>
+				<input type="checkbox" name="asmid[{VAMID}][{VASMID}]" id="t[{VNO}][{VMO}]" value="{VASMID}" {CHECK} onclick="toogle_parent({VNO},{VMAX});">
+				{VDESC}
+			</td>
+		</tr>
+		<!-- END DYNAMIC BLOCK: row -->
+		</table>
+		<footer>
+			<div class="left">
+				<input class="btn btn-default" type="button" name="cancel" value="{Kembali}" onclick="window.history.back(-1);">
+			</div>
+			<input class="btn btn-primary" type="submit" name="submit" value="Submit"> 
+		</footer>
+	</form>
+
+</div>
+<!-- end user_hakakses.html -->

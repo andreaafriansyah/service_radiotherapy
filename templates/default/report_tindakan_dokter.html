@@ -1,0 +1,107 @@
+<!-- START report_tindakan_dokter.html -->
+
+<script type="text/javascript">
+    function print_preview (frm) {
+        $link = "?mod=report_tindakan_dokter&cmd=report_tindakan_dokter_list";
+        $link += "&tgl1="+frm.tgl1.value;
+        $link += "&tgl2="+frm.tgl2.value;
+        $link += "&doc_id="+frm.doc_id.value;
+        $link += "&is_inp="+frm.is_inp.value;
+
+	$link += "&h1="+frm.h1.value;
+        $link += "&m1="+frm.m1.value;
+        $link += "&h2="+frm.h2.value;
+        $link += "&m2="+frm.m2.value;
+
+        $link += "&search=1";
+        $link += "&print=yes";
+
+        popFullScreen2($link);
+    }
+</script>
+
+<h1>{JUDUL}</h1>
+
+<form method="POST" action="?mod=report_tindakan_dokter&cmd=report_tindakan_dokter_list&search=1" name="login_form" style="width: 800px;" class="centered">
+    <table width="100%">
+        <tr>
+            <td class="label" width="13%">{PERIODA}</td>
+            <td width="37%">
+                <input type="text" name="tgl1" id="tgl1" size="12" maxlength="10" readonly="readonly" value="{tgl1}" /> 
+                <img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl1', 'dd-mm-y')" />
+                &nbsp; - &nbsp; 
+                <input type="text" name="tgl2" id="tgl2" size="12" maxlength="10" readonly="readonly" value="{tgl2}" /> 
+                <img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl2', 'dd-mm-y')" /> </td>
+            <!--td class="label" width="13%">{PASPUL}</td>
+            <td>{VPASPUL}</td-->
+            <td class="label" width="10%">{TYPE}</td>
+            <td>{VTYPE}</td>
+        </tr>
+        <tr>
+            <td class="label" width="10%">{DOC}</td>
+            <td>{VDOC}</td>
+	    <td class="label">Jam Praktek</td>
+            <td>
+		<select name="h1" id="h1">{HOURS1}</select> : <select name="m1" id="m1">{MINUTES1}</select>
+                &nbsp;to&nbsp;
+                <select name="h2" id="h2">{HOURS2}</select> : <select name="m2" id="m2">{MINUTES2}</select>
+	    </td>
+            <!--td class="label" width="10%">{PENJAMIN}</td>
+            <td>{VPENJAMIN}</td-->
+        </tr>
+        <!--tr>
+            <td class="label" width="10%">{DEPT}</td>
+            <td>{VDEPT}</td>
+            <td class="label">{NAME}</td>
+            <td> <input type="text" name="srcnama" id="srcnama" value="{VSRCNAMA}" /></td>
+        </tr-->
+    </table>
+
+    <input type="hidden" name="is_excel" value="0" />
+    <input name="login_button" type="submit" value=" {Tampil} " onclick="document.login_form.login_button.disabled=true;document.login_form.login_button.bgcolor='#ABB4CC';document.login_form.login_button.value='PLEASE WAIT ....';document.login_form.is_excel.value=0;document.login_form.submit();" />
+    <!--input name="login_button" type="submit" value=" SAVE TO EXCEL " onclick="document.login_form.login_button.disabled=true;document.login_form.login_button.bgcolor='#ABB4CC';document.login_form.login_button.value='PLEASE WAIT ....';document.login_form.is_excel.value=1;document.login_form.submit();" /-->
+    <input type="button" value="Print" name="print" onclick="print_preview(this.form);">
+</form>
+
+<div class="listing">
+    <table width="100%" align="center">
+        <tr>
+            <th width="2%" align="center">{NO}</th>
+            <th width="6%" align="center">{DOCTOR}</th>
+            <th width="6%" align="center">{MRN}</th>
+            <th align="center">{NAME}</th>
+            <th width="10%" align="center">{REGISTRATION NO.}</th>
+            <th width="10%" align="center">{DATE}</th>
+            <!--th width="10%" align="center">{UNIT / DEPARTMENT}</th>
+            <th align="center">{KODETREATMENT}</th-->
+            <th align="center">{TREATMENT}</th>
+            <th align="center">{DOCTOR}</th>
+            <th align="center">{JASA DOKTER}</th>
+            <!--th align="center">{JASA SARANA}</th-->
+        </tr>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <tr>
+            <td align="center">{VNO}</td>
+            <td>{VDOCTOR}</td>
+            <td align="center">{VMRN}</td>
+            <td>{VNAME}</td>
+            <td align="center">{VREGISTRATION_NO}</td>
+            <td align="center">{VDATE}</td>
+            <!--td align="center">{VDEPARTMENT}</td>
+            <td>{VKODETREATMENT}</td-->
+            <td>{VTREATMENT}</td>
+            <td>{VTREATDR}</td>
+            <td align="right">{VJASA_DOKTER}</td>
+            <!--td align="right">{VSALES_RS}</td-->
+        </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+        <tr>
+            <td colspan="8" align="right">{TOTAL}</td>
+            <td align="right">{VTOTAL_DOKTER}</td>
+            <!--td align="right">{VTOTAL_RS}</td-->
+        </tr>
+        <tfoot><tr><td colspan="9">{PREVNEXT}</td></tr></tfoot>
+    </table>
+
+    <input type="button" value="{Tutup}" onclick="JavaScript:window.close();" />
+</div>

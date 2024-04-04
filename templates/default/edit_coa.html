@@ -1,0 +1,230 @@
+<!-- start edit_coa -->
+<Script language="javascript">
+function myparse(frm)
+{
+  var lkp = frm.parent_coaid.options[frm.parent_coaid.selectedIndex].text;
+  var n = lkp.indexOf(' ');
+  var kode = lkp.substring(0,n);
+  frm.coacode.value = kode;
+}
+
+function show_hide_pos(cb)
+{
+  if (cb.options[cb.selectedIndex].value == 'f')
+  {
+    defpos.style.display = "none";
+  }
+  else
+  {
+    defpos.style.display = "";
+  }
+}
+	
+function check_valid(val,obj)
+{
+	var first_state = '{ORIGS}';
+	var has_child = {VHASCHILD};
+	if ((val != first_state) && (has_child > 0))
+	{
+		//if (confirm('Child COA exists!\ncascade this action to all child ?'))
+		//{
+			//obj.value = 't';
+			//}
+		alert('NOTICE: Child COA exists.');
+	}
+}
+
+function my_post(frm)
+{
+	if (!checkBlankText(frm.coacode)) return false;
+	if (!checkBlankText(frm.coaname)) return false;
+	if (!checkBlankText(frm.coagid)) return false;
+  if ((frm.allow_post.value=='f') && (frm.default_account.value != ''))
+  {
+    alert ('ERROR: Account yang bertipe Header (non-Postable) \nSystem Default C.O.A nya harus Kosong.');
+    return false;
+  }
+	frm.submit();
+}
+
+function refresh_temp_coa(frm)
+{
+	frm.action = "?mod=accounting_noheader&cmd=edit_coa&coaid={COAID}&coatid={COATID}&{MYSID}";
+	frm.submit();
+}
+
+</script>
+<div class="general-container" style="margin: 2px;">
+
+	<form class="forms" action="?mod=accounting_noheader&cmd={CMD}&{SID}" method="post" enctype="multipart/form-data" name="frm" style="margin: 0;">
+		<input type="hidden" name="coatid" value="{COATID}">
+		<input type="hidden" name="typecode" value="{VTYPECODE}">
+		<input type="hidden" name="coaid" value="{COAID}">
+		<header>{OPS} : {ACCTYPE}</header>
+
+		<font color="maroon">{MSG}</font>
+
+		<div class="padding-10 form-bg">
+
+			<fieldset class="hlf">
+				<div>
+					<label>Account Type</label>
+					{SACCTYPE}
+				</div>
+			</fieldset>
+			<fieldset class="hlf">
+				<div>
+					<label>Post Type</label>
+					<select name="allow_post"  onChange="show_hide_pos(this)">
+						<option value="t" {VGLTIPET}>Detail (postable)</option>
+						<option value="f" {VGLTIPEF}>Header (non-postable)</option>
+					</select>	
+				</div>
+			</fieldset>
+
+			<fieldset id="defpos" name="defpos" style="display:{DISPLAY};">
+				<div>
+					<label>Default Pos.</label>
+					<select name="default_debet" >
+						<option value="t" {VGLPOST}>Debet</option>
+						<option value="f" {VGLPOSF}>Credit</option>
+					</select>	
+				</div>
+			</fieldset>
+
+			<fieldset>
+				<div>
+					<label>Parent C.O.A</label>
+					{VPARENT}
+				</div>
+			</fieldset>
+			
+			<fieldset class="hlf">
+				<div>
+					<label>System Default COA</label>
+					{VSYSTEM}
+				</div>
+			</fieldset>
+			<fieldset class="hlf">
+				<div>
+					<label>Group COA</label>
+					{VGROUP}
+				</div>
+			</fieldset>
+
+			<!-- BEGIN DYNAMIC BLOCK: temp -->
+			<fieldset>
+				<div>
+					<label>Temporary COA</label>
+					{VTEMP}
+				</div>
+			</fieldset>
+			<!-- END DYNAMIC BLOCK: temp -->
+
+			<fieldset class="hlf">
+				<div>
+					<label>Code</label>
+					<input type="text" name="coacode"  value="{VKODE}">
+				</div>
+				<div>
+					<label>Name</label>
+					<input type="text" name="coaname"  value="{VNAMA}" size="55">
+				</div>
+				<div>
+					<label>Note</label>
+					<input type=text name=coadesc  size="55" value="{COADESC}">
+				</div>
+				<div>
+					<label>Unit</label>
+					<select name="unit" id="unit">
+						<option value="1" {UN1}>Lain-lain</option>
+						<option value="2" {UN2}>Farmasi</option>
+						<option value="3" {UN3}>Radiologi</option>
+						<option value="4" {UN4}>Laboratorium</option>
+						<option value="5" {UN5}>Fisioterapi</option>
+						<option value="6" {UN6}>VK</option>
+						<option value="7" {UN7}>OK Umum</option>
+						<option value="8" {UN8}>OK Mata</option>
+					</select>					
+				</div>
+				<div>
+					<label>POS Neraca</label>
+					{cb_ppnid}
+				</div>
+				<div>
+					<label>POS Rugi Laba</label>
+					{cb_pplid}
+				</div>
+			</fieldset>
+			<style>#costsel select { height: 295px; }</style>
+			<fieldset class="hlf">
+				<div id="costsel">
+					<label>Cost / Profit Center</label>
+					{CC}
+				</div>
+			</fieldset>
+		        <div class="clear-fix"></div>	
+			<fieldset class="thd">
+				<div>
+					<label>Profit &amp; Lost (P/L) Account ?</label>
+					<span>
+						<input type="radio" name="period_reset" value="t" {VPL1}> Yes 
+						<input type="radio" name="period_reset" value="f" {VPL2}> No
+					</span>
+				</div>
+			</fieldset>
+			<fieldset class="thd">
+				<div>
+					<label>Is Valid ?</label>
+					<span>
+						<input type=hidden name=all_child value='f'>
+						<input type="radio" name="is_valid" value="t" onClick="check_valid(this.value,all_child);" {VOKE1}> Yes
+						<input type="radio" name="is_valid" value="f" onClick="check_valid(this.value,all_child);" {VOKE2}> No	
+					</span>
+				</div>
+			</fieldset>
+			<fieldset class="thd">
+				<div>
+					<label>Use in Petty Cash</label>
+					<span>
+						<input type="radio" name="is_petty_cash" value="t" {IPC1}> Yes
+						<input type="radio" name="is_petty_cash" value="f" {IPC2}> No
+					</span>
+				</div>
+			</fieldset>
+			<fieldset class="thd">
+                                <div>
+                                        <label>Manual Jurnal ? </label>
+                                        <span>
+						<input type="radio" name="manual" class="checkbox" value="t" {manual1}> Yes
+						<input type="radio" name="manual" class="checkbox" value="f" {manual2}> No
+					</span>
+                                </div>
+                        </fieldset>
+			<fieldset class="thd">
+				<div>
+					<label>Gunakan pada settlement piutang pegawai</label>
+					<span>
+						<input type="radio" name="is_ar_emp" value="t" {IAE1}> Yes
+						<input type="radio" name="is_ar_emp" value="f" {IAE2}> No
+					</span>
+				</div>
+			</fieldset>
+			<fieldset class="thd">
+				<div>
+					<label>Is akun penunjang ?</label>
+					<span>
+						<input type="radio" name="is_akun_penunjang" value="t" {IAP1}> Yes
+						<input type="radio" name="is_akun_penunjang" value="f" {IAP2}> No
+					</span>
+				</div>
+			</fieldset>
+		</div>
+		<footer>
+			<INPUT class="btn btn-default" type="button"  value="Cancel" onClick="window.close();">
+			<INPUT class="btn btn-primary" type="button"  value="Save" onClick="my_post(frm)">
+		</footer>
+	</form>
+
+</div>
+<!-- end edit_coa -->

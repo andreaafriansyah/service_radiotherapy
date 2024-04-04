@@ -1,0 +1,79 @@
+<!--start mcu_obgyn_print.html-->
+
+<style type="text/css" media="print">
+  @page { margin: .5cm; margin-top: 3.5cm; padding: 0; }
+  body { margin: 0; padding: 0;  }
+  body #previews { margin: 0; padding: 0; }
+</style>
+
+<div id="functions">
+  <ul>
+    <li><a href="#" onclick="window.print();">Print</a></li>
+    <li><a href="#" onclick="window.close();">Close</a></li>
+  </ul>
+</div>
+
+<div id="previews">
+
+<h2 class="bdr">
+                <span class="rgt"><span class="til">{{Nomor RM}}</span><span>{VNOREKMED}</span></span>
+                {{Pemeriksaan Ginekologis}}
+                  <span>{{Gynaecological Examination}}</span>
+</h2>
+
+<table width="100%" class='pad'>
+    <tr>
+        <td>
+            <table width="100%" class='pad'>
+                <tr>
+                    <td width="50%" class="label">Liang Vagina<br />
+                    <span>Introitus Vagina </span></td>
+                    <td width="50%" class="label">Serviks<br />
+                  <span>Cervix </span></td>
+              </tr>
+                <tr>
+                    <td>{VCOL[0]}</td>
+                    <td>{VCOL[1]}</td>
+                </tr>
+                <tr>
+                    <td class="label">Uteri<br />
+                    <span>Uterus </span></td>
+                    <td class="label">Adneksa<br />
+                    <span>Adnexa </span></td>
+                </tr>
+                <tr>
+                    <td>{VCOL[2]}</td>
+                    <td>{VCOL[3]}</td>
+                </tr>
+                <tr>
+                    <td class="label">Pap Smear<br />
+                    <span>Pap Smear </span></td>
+                    <td class="label">Payudara<br />
+                    <span>Breasts </span></td>
+                </tr>
+                <tr>
+                    <td>{VCOL[4]}</td>
+                    <td>{VCOL[5]}</td>
+                </tr>
+                <tr>
+                    <td class="label">USG Ginekologi</td>
+                    <td class="label">USG Payudara<br />
+                    <span>BREAST USG</span></td>
+                </tr>
+                <tr>
+                    <td>{VCOL[8]}</td>
+                    <td>{VCOL[6]}</td>
+                </tr>
+                <tr>
+                  <td colspan="2" class="label">Impession</td>
+                </tr>
+                <tr>
+                  <td colspan="2">{VCOL[7]}</td>
+                </tr>
+            </table>
+      </td>
+    </tr>
+</table>
+</div>
+
+<!--end mcu_obgyn_print.html-->

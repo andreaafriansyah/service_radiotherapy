@@ -1,0 +1,130 @@
+<!-- laporan_tukar_faktur.html -->
+<div class="general-container">
+
+    <form method="post" class="forms" action="?mod=finance_ap_report&cmd=laporan_tukar_faktur&{SID}" >
+        <header>Filter</header>
+        <div class="padding-10 form-bg">
+            <fieldset class="fth">
+                <div>
+                    <label class="float-fix">{PERIODE_TANGGAL}</label>
+                    <input class="float" style="width: 30%" id="sdate" type="text" readonly="" size="12" value="{SDATE}" name="sdate">
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('sdate', 'dd-mm-y')"></span>
+                    <span class="float" style="margin: 5px 10px;">{SD}</span>
+                    <input class="float" style="width: 30%" id="edate" type="text" readonly="" size="12" value="{EDATE}" name="edate">
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('edate', 'dd-mm-y')"></span>
+                </div>
+            </fieldset>
+            <fieldset class="trd">
+                <div>
+                    <label>{Nama_Supp}</label>
+                    {CBNAME_SUPP}
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <div class="left">
+                <input class="btn btn-default" type="button" name="act" id="act" value="Ekspor Ke Excel" onclick="window.location.replace('?mod=finance_ap_report_noheader&cmd=laporan_tukar_faktur&sdate={SDATE}&edate={EDATE}&nama_supp={VNAME_SUPP}&exc=t&mystatus={vmystatus}&{SID}')" />
+            </div>
+            <input class="btn btn-primary" type="submit" name="act" id="act" value="Cari"/>
+        </footer>
+    </form>
+
+    <table width="100%" class="typ1 strp">
+        <div class="header"><div class="right">{VDATE}</div>{TITILE}</div>
+        <div class="header">{SUBTITLE}</div>
+        <thead>
+            <tr>
+                <th align="center" valign="top" class="subhead">{NO}</th>
+                <th align="center" valign="top" class="subhead">No. Hutang</th>
+                <th align="center" valign="top" class="subhead">NO INVOCIE</th>
+                <th align="center" valign="top" class="subhead">NAMA SUPPLIER</th>
+                <th align="center" valign="top" class="subhead">NPWP SUPPLIER</th>
+                <th align="center" valign="top" class="subhead">Tgl Faktur Pajak</th>
+                <th align="center" valign="top" class="subhead">NO FAKTUR PAJAK</th>
+                <th align="center" valign="top" class="subhead">HARGA BELI</th>
+                <th align="center" valign="top" class="subhead">Diskon</th>
+                <th align="center" valign="top" class="subhead">DPP</th>
+                <th align="center" valign="top" class="subhead">PPN</th>
+                <th align="center" valign="top" class="subhead">Total</th>
+            </tr>
+            </thead>
+            <tbody>
+                <!-- BEGIN DYNAMIC BLOCK: row1 -->
+                <tr>
+                    <td align="center" valign="top" class="subhead">{VNO}</td>
+                    <td align="center" valign="top" class="subhead">{VAP_NUMBER}</td>
+                    <td valign="top" class="subhead">{VINV_NO}</td>
+                    <td valign="top" class="subhead">{VNAMA_SUPPLIER}</td>
+                    <td valign="top" class="subhead">{VNPWP}</td>
+                    <td valign="top" class="subhead">{VTGL_FAKTUR_PAJAK}</td>
+                    <td valign="top" class="subhead">{VNO_FAKTUR_PAJAK}</td>
+                    <td align="right" valign="top" class="subhead">{VHARGA_BELI}</td>
+                    <td align="right" valign="top" class="subhead">{VDISCOUNT}</td>
+                    <td align="right" valign="top" class="subhead">{VDPP}</td>
+                    <td align="right" valign="top" class="subhead">{VPPN}</td>
+                    <td align="right" valign="top" class="subhead">{VGRAN_TOTAL}</td>
+                </tr>
+                <!-- END DYNAMIC BLOCK: row1 -->
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td align="center" valign="top" colspan="7" class="subhead">{TITLEPERIODE}{VDATE}</td>
+                    <td align="right" valign="top" class="subhead">{VTOTALALLPERIODE}</td>
+                    <td align="right" valign="top" class="subhead">{VDISCOUNTALLPERIODE}</td>
+                    <td align="right" valign="top" class="subhead">{VTOTDPP}</td>
+                    <td align="right" valign="top" class="subhead">{VPPNALLPERIODE}</td>
+                    <td align="right" valign="top" class="subhead">{VGRAN_TOTALALLPERIODE}</td>
+                </tr>
+            </tfoot>
+        </table>
+        <table width="100%" class="typ1 strp">
+            <div class="header">{SUBTITLE2}</div>
+            <thead>
+                <tr>
+                    <th align="center" valign="top" class="subhead">{NO}</th>
+                    <th align="center" valign="top" class="subhead">No. Hutang</th>
+                    <th align="center" valign="top" class="subhead">NO INVOCIE</th>
+                    <th align="center" valign="top" class="subhead">NAMA SUPPLIER</th>
+                    <th align="center" valign="top" class="subhead">NPWP SUPPLIER</th>
+                    <th align="center" valign="top" class="subhead">Tgl Faktur Pajak</th>
+                    <th align="center" valign="top" class="subhead">NO FAKTUR PAJAK</th>
+                    <th align="center" valign="top" class="subhead">HARGA BELI</th>
+                    <th align="center" valign="top" class="subhead">Diskon</th>
+                    <th align="center" valign="top" class="subhead">DPP</th>
+                    <th align="center" valign="top" class="subhead">PPN</th>
+                    <th align="center" valign="top" class="subhead">Total</th>
+                </tr>
+            </thead>
+            <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row2 -->
+                <tr>
+                    <td align="center" valign="top" class="subhead">{VNO2}</td>
+                    <td align="center" valign="top" class="subhead">{VAP_NUMBER2}</td>
+                    <td valign="top" class="subhead">{VINV_NO2}</td>
+                    <td valign="top" class="subhead">{VNAMA_SUPPLIER2}</td>
+                    <td valign="top" class="subhead">{VNPWP2}</td>
+                    <td valign="top" class="subhead">{VTGL_FAKTUR_PAJAK2}</td>
+                    <td valign="top" class="subhead">{VNO_FAKTUR_PAJAK2}</td>
+                    <td align="right" valign="top" class="subhead">{VHARGA_BELI2}</td>
+                    <td align="right" valign="top" class="subhead">{VDISCOUNT2}</td>
+                    <td align="right" valign="top" class="subhead">{VDPP2}</td>
+                    <td align="right" valign="top" class="subhead">{VPPN2}</td>
+                    <td align="right" valign="top" class="subhead">{VGRAN_TOTAL2}</td>
+                </tr>
+            <!-- END DYNAMIC BLOCK: row2 -->
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td align="center" valign="top" colspan="7" class="subhead">{TITLEPERIODE}{VDATE}</td>
+                    <td align="right" valign="top" class="subhead">{VTOTALALLPERIODE2}</td>
+                    <td align="right" valign="top" class="subhead">{VDISCOUNTALLPERIODE2}</td>
+                    <td align="right" valign="top" class="subhead">{VTOTDPP2}</td>
+                    <td align="right" valign="top" class="subhead">{VPPNALLPERIODE2}</td>
+                    <td align="right" valign="top" class="subhead">{VGRAN_TOTALALLPERIODE2}</td>
+                </tr>
+            </tfoot>
+    </table>
+
+
+</div>
+<!-- laporan_tukar_faktur.html -->

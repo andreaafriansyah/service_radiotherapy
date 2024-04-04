@@ -1,0 +1,54 @@
+<!-- start daftar_piutang_pegawai_settled_dokter_rekap_xls.html -->
+<body>
+    <h1 style="text-transform:uppercase">DAFTAR PENYELESAIAN PIUTANG DOKTER</h1>
+        <table width="100%">
+
+            <thead>
+                <tr>
+                    <!--<th>No.</th>-->
+
+                    <th width="3%" align="center"> NO </th>
+                    <th width="25%">Nama Dokter</th>
+                    <th width="10%" align="center"> Jumlah Pembayaran </th>
+
+                    <!-- BEGIN DYNAMIC BLOCK: row_fungsi_atas -->
+                    <!-- <th align="center" colspan="2"> Status</th> -->
+                    <!-- END DYNAMIC BLOCK: row_fungsi_atas -->
+                </tr>
+            </thead>
+            <tbody>
+
+                <!-- BEGIN DYNAMIC BLOCK: row -->
+                <!--<tr title="{DESC_DET}" onmouseout="this.style.backgroundColor='#FFFFFF'" onmouseover="this.style.backgroundColor='#e4ebf5'" style="BACKGROUND-COLOR:{HEADER}"> -->
+                <tr>
+                    <!--<td>{no}</td>-->
+                    <td align="center"> {vno} </td>
+                    <td align='center'> {vnama_peg} </td>
+                    <td align="right"> {vamount} </td>
+                </tr>
+                <!-- END DYNAMIC BLOCK: row -->
+            </tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row_nextprev -->
+            <tfoot>
+                <!-- <tr>
+                    <td colspan="4" class="label"></td>
+                    <td align="right" class="label"><b>Total Per Halaman : </b></td>
+                    <td align="right" class="label"><b>{VTOTAL}</b></td>
+                    <td class="label"></td>
+                </tr>-->
+                <tr>
+                    <td colspan="1" class="label"></td>
+                    <td align="right" class="label"><b>Total Semua : </b></td>
+                    <td align="right" class="label"><b>{VTOTAL_ALL}</b></td>
+                </tr>
+                <!--<tr>
+                    <td colspan="6">{PREVNEXT}</td>
+
+                </tr> -->
+            </tfoot>
+            <!-- END DYNAMIC BLOCK: row_nextprev -->
+        </table>
+    </form>
+
+</body>
+<!-- end daftar_piutang_pegawai_settled_dokter_rekap_xls.html -->

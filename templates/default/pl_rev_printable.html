@@ -1,0 +1,102 @@
+<!-- START: pl_rev_printable.html -->
+
+<style type="text/css">
+    table tbody h1 { border: none; padding: 0; margin: 20px 0 0 !important; }
+
+    .mysubtot { font-weight: bold; background: #F2F2F2; border: 1px solid #ccc; }
+
+    .mytot { font-weight: bold; background: #9EFFBC; border: 1px solid #ccc; }
+
+    .print table tbody { border: 1px solid #ccc; }
+    .print table th { padding: 8px; background: #5A5A5A; color: #f1f1f1; font-weight: bold; border: 1px solid #ccc; }
+    .print table td { padding: 8px; vertical-align: top; border-bottom: 1px solid #ccc; }
+
+    .indirect{ padding: 8px; background: #FBDEF9 !important; color: #B8008F !important; font-weight: bold; border: 1px solid #ccc; }
+
+    .indirect_data { padding: 8px; vertical-align: top; border-bottom: 1px solid #ccc; color: #23081D !important; background: #FFEEFB !important; }
+
+    h1 { font-size: 1.1em !important; text-align: center; }
+</style>
+
+<div class="print_function">
+    <input type="button" value="Print" onclick="window.print();" />
+    <input type="button" value="Export To Excel" onclick="window.location.replace('{myurl}&xls=yes');" />
+    <input type="button" value="Close Window" onclick="window.close();" />
+</div>
+
+<div class="print">
+    <h1>
+        {RS NAME}<br>
+        LAPORAN LABA RUGI<br>
+        UNTUK PERIODE {VPERIOD}
+    </h1>
+
+    <table width="100%" class="bordered">
+        <tbody>
+            <tr>
+                <th width="5%"><b>NO</b></th>
+                <th width="20%"><b>PENDAPATAN / BEBAN USAHA</b></th>
+                <th width="10%"><b>TOTAL (Rp)</b></th>
+            </tr>
+
+            <!-- BEGIN DYNAMIC BLOCK: income -->
+            <tr>
+                <td colspan="3" align="center"><b>PENDAPATAN</b></td>
+            </tr>
+            <!-- BEGIN DYNAMIC BLOCK: row_income -->
+            {SUB_INCOME}
+            {HEAD_INCOME}
+            <tr>
+                <td>&nbsp;</td>
+                <td>{VDESC_INCOME}</td>
+                <td align="right">{VAMOUNT_INCOME}</td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row_income -->
+            <tr>
+                <td colspan="2" align="right"><b>TOTAL {INCOME_HEAD}</b></td>
+                <td align="right"><b>{SUB_INCOME}</b></td>
+            </tr>
+             <tr>
+                <td colspan="2" align="right"><b>TOTAL PENDAPATAN</b></td>
+                <td align="right"><b>{TOT_INCOME}</b></td>
+            </tr>
+            <tr>
+                <td colspan="3">&nbsp;</td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: income -->
+
+            <!-- BEGIN DYNAMIC BLOCK: cost -->
+            <tr>
+                <td colspan="3" align="center"><b>BEBAN</b></td>
+            </tr>
+            <!-- BEGIN DYNAMIC BLOCK: row_cost -->
+            {SUB_COST}
+            {HEAD_COST}
+            <tr>
+                <td>&nbsp;</td>
+                <td>{VDESC_COST}</td>
+                <td align="right">{VAMOUNT_COST}</td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row_cost -->
+            <tr>
+                <td colspan="2" align="right"><b>TOTAL {COST_HEAD}</b></td>
+                <td align="right"><b>{SUB_COST}</b></td>
+            </tr>
+            <tr>
+                <td colspan="2" align="right"><b>TOTAL BEBAN</b></td>
+                <td align="right"><b>{TOT_COST}</b></td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: cost -->
+
+            <tr>
+                <td colspan="3">&nbsp;</td>
+            </tr>
+            <tr>
+                <td colspan="2" align="right"><b>LABA (RUGI) TAHUN BERJALAN</b></td>
+                <td align="right"><b>{TOT_LABA_RUGI}</b></td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<!-- END: pl_rev_printable.html -->

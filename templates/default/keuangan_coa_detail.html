@@ -1,0 +1,28 @@
+<!-- start keuangan_posting_detail1 -->
+{PREVNEXT}
+  <table width="100%"    >
+    <tr align="center" > 
+      <td colspan="6" align="absmiddle"><font color="#000000">{LISTTITLE}</font></td>
+    </tr>
+    <tr align="center" bgcolor="#ADC2B3"> 
+      <td align="absmiddle"><font color="#000000">{TGL}</font></td>
+      <td align="absmiddle"><font color="#000000">{SRC}</font></td>
+      <td align="absmiddle"><font color="#000000">{ID}</font></td>
+      <td align="absmiddle"><font color="#000000">{DESC}</font></td>
+      <td align="absmiddle" colspan="2"><font color="#000000">{OPT}</font></td>
+    </tr>
+<!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr align="left" onClick="NewWindow('?mod=keuangan_posting_detail_jurnal1&cmd=detail_jurnal&gltid={VGLTID}&{SID}','detail_post_1',600,500,'yes')"> 
+      <td width="94" align="right" bgcolor="#EAF6EC">{VTGL}</td>
+      <td bgcolor="{VBG}" width="100">{VSRC}</td>
+      <td bgcolor="{VBG}" width="100">{GLTID}</td>
+      <td bgcolor="{VBG}">{VDESC}</td>
+      <td colspan="2" bgcolor="{VBG}">{VOPT}</td>
+    </tr>
+<!-- END DYNAMIC BLOCK: row -->
+    <tr align="center" ><td colspan="6">&nbsp;</td></tr>
+</table>
+{PREVNEXT}
+<br>&nbsp;<br>
+<input type="button"  name="tutup" value="Tutup" onClick="window.close();">
+<!-- end keuangan_posting_detail1 -->

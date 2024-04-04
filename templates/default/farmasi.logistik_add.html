@@ -1,0 +1,203 @@
+<!-- start farmasi.logistik_add -->
+<script language="javascript">
+		function removeItem(id) {
+			var tbl = document.getElementById("tbl_satuan");
+			if (tbl.rows.length > 1) {
+				var row = document.getElementById('item'+id);
+				var par = row.parentNode;
+				par.removeChild(row);
+			}rowCount--;
+		}
+		function hrgStandar(){
+			var hrg_bli=document.getElementById('hrg_bli').value;
+			var hrg_stndr=document.getElementById('hrg_stndr').value;
+			var ppn_ip=document.getElementById('ppn_ri').value;
+			var ppn_op=document.getElementById('ppn_rj').value;
+			var mrgn_ip=document.getElementById('mrgn_ip').value;
+			var mrgn_op=document.getElementById('mrgn_op').value;
+			
+			hrg_stndr2=((hrg_stndr/100)*hrg_bli);
+			document.getElementById('hrg_stndr2').value=hrg_stndr2;
+			
+			hrg_dsr=((hrg_stndr/100)*hrg_bli)+(hrg_bli*1);
+			document.getElementById('hrg_dsr').value=hrg_dsr;
+			
+			hrg_ppn_ip=((ppn_ip/100)*hrg_dsr)+(hrg_dsr*1);
+			document.getElementById('ppn_ri2').value=hrg_ppn_ip;
+			hrg_ppn_op=((ppn_op/100)*hrg_dsr)+(hrg_dsr*1);
+			document.getElementById('ppn_rj2').value=hrg_ppn_op;
+			
+			hrg_mrgn_ip=((mrgn_ip/100)*hrg_ppn_ip)+(hrg_ppn_ip*1);
+			document.getElementById('mrgn_ip2').value=hrg_mrgn_ip;
+			hrg_mrgn_op=((mrgn_op/100)*hrg_ppn_op)+(hrg_ppn_op*1);
+			document.getElementById('mrgn_op2').value=hrg_mrgn_op;
+		}
+</script>
+<form id="frmSave" method="post" action="?mod=farmasi_logistik&cmd=logistik_act&{MYSID}">
+<table width="100%"   >
+  <tr> 
+    <td  colspan="2">{Data Obat/Alkes}</td>
+  </tr> 
+  <tr>
+	<td class="" width="45%">
+				<table width="100%">
+					<tr> 
+						<td width="30%">&nbsp;{kategori barang}</td>
+							<td colspan="2" width="40%">{COMB_KEL_BRG}</td>
+					
+					</tr>
+					<tr>	
+						<td>&nbsp;{kode barang}</td>
+							<td colspan="3"><input readonly="true" type="text" name="kd_brg" id="kd_brg"   value="{VKD_BRG}" /></td>
+						
+					</tr>
+					<tr>	
+						<td>&nbsp;{nama barang}</td>
+							<td colspan="3"><input   type="text" id="nm_brg" name="nm_brg" value="{VNM_BRG}" /></td>
+						
+					</tr>
+					<tr>	
+						<td>&nbsp;{golongan barang}</td>
+							<td colspan="3">{COMB_GOL_BRG}</td>
+						
+					</tr>
+					<tr>	
+						<td>&nbsp;{lokasi barang}</td>
+							<td colspan="3">{COMB_LOKASI_BRG}</td>
+						
+					</tr>
+					<tr>	
+						<td colspan="3" height="80">
+							{Input Satuan Barang Dari Yang Terkecil}
+							<table width="100%" id="tbl_satuan">
+								<tr>
+									<td ></td>
+									<td >{Satuan}</td>
+									<td >{Isi}</td>
+									<td >{kecil}</td>
+									<td ></td>
+								</tr>
+							</table><br />
+							<input type="button" onclick="NewWindow('?mod=farmasi_list_satuan','Pilih Satuan', 250, 800,'yes');return false;" name="add_satuan"  value="{TAMBAH SATUAN}" />
+						</td>
+							<td  >{Satuan Default Barang} <input   readonly="true" id="sat_brg" type="text" value="{VSAT_BRG}" name="sat_brg"></td>
+					</tr>
+			</table>
+			<table width="100%">
+		<tr> 
+			<td width="25%">&nbsp;{Dosis}</td>
+				<td colspan="2">{COMB_DOSIS}</td>
+		
+		</tr>
+		<tr>	
+			<td>&nbsp;{Signa}</td>
+				<td colspan="2">{COMB_SIGNA}</td>
+			
+		</tr>
+		<tr>	
+			<td>&nbsp;{Signa Tambahan}</td>
+				<td colspan="2">{COMB_SIGNA_ADD}</td>
+			
+		</tr>
+		<tr>	
+			<td>&nbsp;{Expire}</td>
+				<td colspan="2">{COMB_EXPIRE}</td>
+			
+		</tr>
+		<tr>	
+			<td>&nbsp;{Peringatan}</td>
+				<td colspan="2">{COMB_Peringatan}</td>
+		</tr>
+		</table>
+		
+		<table width="100%">
+		<tr>
+			<td class="" width="25%">{Aktif}</td>
+			<td class="" colspan="2"><input type="radio" id="aktif_t" name="aktif" value="t" {AKTIF_T} /> {Ya} &nbsp;&nbsp;<input id="aktif_f" type="radio" name="aktif" value="f" {AKTIF_F} /> {Tidak}</td>
+		</tr>
+		</table>
+	</td>
+	    <td class="">
+				<table width="100%">
+				<tr>
+						<td class=""  width="25%">{Harga Beli}</td>
+						<td class=""><input   type="text" onKeyUp="if(!checkNumber(this)) return false;" style="text-align:right" id="hrg_bli" name="hrg_bli" value="{VHRG_BLI}" /></td>
+				</tr>
+				<tr>
+						<td class=""  width="25%">{Harga Standar}</td>
+						<td class=""><input   type="text" onKeyUp="hrgStandar();" style="text-align:right" id="hrg_stndr" name="hrg_stndr" value="{VHRG_STNDR}" />
+						%<input id="hrg_stndr2" style="text-align:right" readonly="true"  type="text" name="hrg_stndr2" value="{VHRG_STNDR2}" /></td>
+				</tr>
+				<tr>
+						<td class=""  width="25%">{Harga Dasar}</td>
+						<td class=""><input    style="text-align:right" id="hrg_dsr" readonly="true" name="hrg_dsr" value="{VHRG_DSR}" /></td>
+				</tr>
+				<tr>		
+						<td class="">{PPN RJ}</td>
+						<td class=""><input   type="text" style="text-align:right" id="ppn_rj" name="ppn_rj" onkeyup="change_price('ppn_rj');"  value="{VPPN_RJ}" />
+						%<input id="ppn_rj2" style="text-align:right" readonly="true"  type="text" name="ppn_rj2" value="{VPPN_RJ2}" /></td>
+				</tr>
+				<tr>		
+						<td class="">{PPN RI}</td>
+						<td class=""><input   type="text" style="text-align:right" id="ppn_ri" name="ppn_ri" onkeyup="change_price('ppn_ri');"  value="{VPPN_RI}" />
+						%<input id="ppn_ri2" style="text-align:right" readonly="true"  type="text" name="ppn_ri2" value="{VPPN_RI2}" /></td>
+				</tr>
+				<tr>		
+						<td class="">{Margin RJ}</td>
+						<td class=""><input   id="mrgn_op" type="text" style="text-align:right" name="mrgn_op" value="{VMRGN_OP}" />
+						%<input style="text-align:right" readonly="true"  type="text" id="mrgn_op2" name="mrgn_op2"  value="{VMRGN_OP2}" /></td>
+				</tr>
+				<tr>		
+						<td class="">{Margin RI}</td>
+						<td class=""><input   type="text" style="text-align:right" id="mrgn_ip" name="mrgn_ip"  value="{VMRGN_IP}" />
+						%<input style="text-align:right" readonly="true"  type="text" name="mrgn_ip2" id="mrgn_ip2" value="{VMRGN_IP2}" /></td>
+				</tr>
+				<tr>
+						<td colspan="2">&nbsp;</td>
+				</tr>
+				<tr>		
+						<td class="">{Harga Rata-Rata}</td>
+						<td class=""><input   type="text" id="avg_hrg" style="text-align:right" name="avg_hrg" readonly="true" value="{VAVG_HRG}" readonly="true" /> </td>
+				</tr>
+				</table>
+				<table width="100%">
+				<tr>
+						<td class=""  width="25%">{Stok Minimal}</td>
+						<td class=""><input   type="text" id="stok_min"  name="stok_min"  value="{VSTOK_MIN}" /></td>
+				</tr>
+				<tr>		
+						<td class="">{Reorder Level}</td>
+						<td class=""><input   type="text" id="reorder_level" name="reorder_level" value="{VREORDER_LEVEL}" /></td>
+				</tr>
+				<tr>		
+						<td class="">{Keterangan}</td>
+						<td class=""><textarea name="ket" cols="50" rows="1">{VKET}</textarea></td>
+				</tr>
+				<tr>		
+						<td class="">{Komposisi}</td>
+						<td class=""><textarea name="komp" cols="50" rows="1">{VKOMP}</textarea></td>
+				</tr>
+				<tr>		
+						<td class="">{Class Type}</td>
+						<td class=""><input type="radio" name="cls_type" value="A" {TYPE_A} /> A &nbsp;&nbsp;<input type="radio" name="cls_type" value="B" {TYPE_B} /> B &nbsp;&nbsp;<input type="radio" name="cls_type" value="C" {TYPE_C} /> C</td>
+				</tr>
+				</table>
+				<table width="100%">
+				<tr>
+					<td class="" width="25%">{Kode Principal}</td>
+					<td class="" colspan="2"><input   type="text" name="kd_principal" value="{VKD_PRINCIPAL}" /></td>
+				</tr>
+				<tr>
+					<td class="">{Nama Principal}</td>
+					<td class="" colspan="2"><input   type="text" name="nm_principal" value="{VNM_PRINCIPAL}" /></td>
+				</tr>
+				</table>
+		</td>
+  </tr>
+  <tr> 
+     <td align="center" colspan="2"><input  type="submit" name="submit" value="{Simpan}"> 
+     <input  type="button" name="btn_cancel" value="{Batal}" onClick="javascript:window.history.go(-1);"></td>
+  </tr>
+</table>
+</form> 
+<!-- end farmasi.logistik_add -->

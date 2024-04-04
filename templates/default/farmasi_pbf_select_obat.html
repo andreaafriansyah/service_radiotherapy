@@ -1,0 +1,104 @@
+<!-- start farmasi_pbf_select_obat -->
+<script type="text/javascript" src="assets/base/scripts/system/jquery.layout.min.js"></script>
+<script language="javascript1.2">
+
+$(document).ready(function(){  
+   $('#keyw').focus();
+
+    $('body').layout({ 
+        
+            applyDefaultStyles:     false
+        ,   center__paneSelector:   ".popwrap" 
+        ,   center__onresize:       "middleLayout.resizeAll" 
+
+    });
+
+    $('.popwrap').layout({ 
+        
+            applyDefaultStyles:     false
+        ,   center__paneSelector:   ".popcontent" 
+        ,   center__onresize:       "middleLayout.resizeAll" 
+        ,   north__paneSelector:    ".popheader" 
+        ,   north__size:            165
+        ,   north__resizable:       false
+        ,   north__closable:        false
+        ,   north__spacing_open:    0
+        ,   south__paneSelector:    ".popfooter" 
+        ,   south__size:            45
+        ,   south__resizable:       false
+        ,   south__closable:        false
+        ,   south__spacing_open:    0
+    });
+
+});
+
+function set_obat(kode_brg,nama_brg) {
+    window.opener.document.getElementById('kode_brg').value = kode_brg;
+    window.opener.document.getElementById('nama_brg').value = nama_brg;
+    window.close();
+}
+</script>
+<div class="popwrap">
+
+    <div class="popheader clear">
+        <form method="get" id="myForm" name="myForm" action="?mod=select_obat_supplier&cmd=popup_obat" class="forms clear">
+            <header>{List Obat}</header>
+            <input type="hidden" name="kode" id="kode" value="{VKODE}" />
+            <input type="hidden" name="cmd" id="cmd" value="popup_obat" />
+            <input type="hidden" name="mod" id="mod" value="select_obat_supplier" />
+					  <input type="hidden" name="is_medis" id="is_medis" value="{IS_MEDIS}" />
+            <div class="padding-10 form-bg">
+                <fieldset class="hlf">
+                    <div>
+                        <label>{Principal}</label>
+                        {CB_PRINCIPAL}
+                    </div>
+                </fieldset>
+                <fieldset class="hlf">
+                    <div>
+                        <label>{Nama Obat / Alkes}</label>
+                        <input type="text"  name="name" id="name" value="{VNAME}"/>
+                    </div>
+                </fieldset>
+            </div>
+            <footer>
+                <input class="btn btn-primary" type="submit"  name="cari" value="{CARI}" />
+            </footer>
+        </form>
+    </div>
+    
+    <div class="popcontent">
+        <table width="100%" class="typ1 strp">
+        	<thead>
+        	<tr>
+        		<th width="4%">No.</th>
+        		<th width="10%">{Kode}</th>
+        		<th>{Nama Obat / Alkes}</th>
+                <th>{Satuan}</th>
+                
+                <th width="5%">Action</th>
+            </tr> 
+            </thead>
+        	<tbody>
+        	<!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr> 
+        		<td align="center">{VNO}</td>
+        		<td><NOBR>{VKODE_BRG}</td>
+                <td>{VNAMA_BRG}</td>
+                <td>{VSATUAN}</td>
+        		<td align="center">
+                    <input type="button" class="btn btn-default btn-small" value="{Select}" onclick="set_obat('{VKODE_BRG}','{VNAMA_BRG}');" />
+                </td>
+            </tr>
+        	<!-- END DYNAMIC BLOCK: row -->
+            </tbody>
+            <tfoot>
+            <tr><td colspan="5" class="paging">{PREVNEXT}</td></tr>
+            </tfoot>
+        </table>
+    </div>
+    <div class="popfooter">
+        <input type="button" value="close" class="btn btn-primary" onclick="window.close();">
+    </div>
+</div>
+<!-- end farmasi_pbf_select_obat -->

@@ -1,0 +1,144 @@
+<!-- start act_patient_icd -->
+<script>
+
+	function cariAuto() {
+		$("#vcari").autocomplete("?mod=patient_icd_popup&cmd=cari_icd10", {
+			minChars: 2,
+			width: 350,
+			mustMatch: false
+		});
+
+		$("#vcari").result(function(event, data, formatted) {
+			if (data) {
+				var icdid 		= data[1];
+				var kode 			= data[2];
+				var nama 			= data[3];
+				var dtd 			= data[4];
+				var diagnosa 		= data[5];
+				var singkatan 	= data[6];
+
+				add_row(icdid,kode,nama,dtd,diagnosa,singkatan);
+			}
+
+			document.getElementById('vcari').value='';
+		});
+	}
+
+	function add_row(icdid,kode,nama,dtd,diagnosa,singkatan){
+
+		var tblList     = document.getElementById('tblList');
+		var tblBody     = tblList.tBodies[0];
+		var lastRow     = tblBody.rows.length;
+		var row         = tblBody.insertRow(lastRow);	
+
+		var newCell0 	= row.insertCell(0);
+		newCell0.style = "display:none";
+		newCell0.innerHTML = '<input type="checkbox" name="icdid[]" id="icdid'+icdid+'" value="'+icdid+'" checked>';
+
+		var newCell1 	= row.insertCell(1);
+		newCell1.innerHTML = kode;
+
+		var newCell2 	= row.insertCell(2);
+		newCell2.innerHTML = singkatan;
+
+		var newCell3 	= row.insertCell(3);
+		newCell3.innerHTML = nama;
+
+		var newCell4 	= row.insertCell(4);
+		newCell4.innerHTML = dtd;
+
+		var newCell5 	= row.insertCell(5);
+		newCell5.innerHTML = dtd;
+
+		var newCell6 	= row.insertCell(6);
+		newCell6.innerHTML = '<input type="checkbox" name="is_utama'+icdid+'" id="is_utama'+icdid+'" value="t" checked>';
+
+		var newCell7 	= row.insertCell(7);
+		newCell7.innerHTML = '<input type="checkbox" name="is_bedah'+icdid+'" value="t">';
+	
+		var newCell8 	= row.insertCell(8);
+		newCell8.innerHTML = '<select name="kasus'+icdid+'"> <option value="1">Baru</option> <option value="2">Lama</option> </select>';
+		newCell8.style.display ='none';
+
+		var newCell9 	= row.insertCell(9);
+		newCell9.innerHTML = '<input name="is_dead'+icdid+'" type="checkbox" id="is_dead'+icdid+'" value="t">';
+
+		var newCell10 	= row.insertCell(10);
+		newCell10.innerHTML = '<img src="images/mark1.gif" onclick="removeRow('+lastRow+')" alt="Remove this item" style="cursor:pointer;" border="0">';
+	}
+
+	function removeRow(myrow)
+	{	
+		var tblList = document.getElementById("tblList");
+		var tblBody = tblList.tBodies[0];
+		tblBody.deleteRow(myrow);
+				
+		updateIndex();	
+	}
+
+	function updateIndex() {
+
+	    var tblList = document.getElementById("tblList");
+	    var tblBody = tblList.tBodies[0];
+
+	    for (var i = 0; i < tblBody.rows.length; i++) 
+		{		
+			tblBody.rows[i].cells[10].innerHTML = '<img src="images/mark1.gif" onclick="removeRow('+i+')" alt="Remove this item" style="cursor:pointer;" border="0">';		
+	    }
+	}
+
+	$(document).ready(function(){
+		cariAuto(); 
+	});
+
+</script>
+
+<div class="general-container">
+
+	<form action="" method="get" onsubmit="return false;" class="forms">
+		<header>{{Pencarian ICD 10}}</header>
+		<div class="padding-10 form-bg">
+			<fieldset>
+				<div>
+					<label>Ketik Kode atau Nama ICD</label>
+					<input name="vcari" type="text" id="vcari" size="10px" />
+				</div>
+			</fieldset>
+		</div>
+	</form>
+
+	<form action="?mod=add_patient_icd&regpid={VREGPID}&pid={VPID}&from={from}" method="post" class="forms">
+
+		<table width="100%" class="typ1 strp" id="tblList">
+
+			<thead>
+				<tr>
+					<th width="3%" align="center" style="display: none">&nbsp; </th>
+					<th width="5%" align="center" nowrap="nowrap"> {No. Daftar Terperinci}		</th>
+					<th width="10%" align="center" nowrap="nowrap"> {icd_singkatan}		</th>
+					<th width="20%" align="center" nowrap="nowrap"> {icd_name}		</th>
+					<th align="center" width="5%"> {KODE_ICD}		</th>
+					<th align="center"> {NM_ICD}		</th>
+					<th width="5%" align="center" nowrap="nowrap"> {ISUTAMA}		</th>
+					<th width="5%" align="center"> {ISB}		</th>
+					<th width="10%" align="center" style="display:none"> {KASUS}		</th>
+					<th width="10%">{{Meninggal}}</th>
+					<th width="3%">{{Aksi}}</th>
+				</tr>
+			</thead>
+
+			<tbody>
+				
+			</tbody>
+
+		</table>
+		<footer>
+			<div class="left">
+				<input type="button" name="tutup"  class="btn btn-default" value="{{TUTUP}}" onclick="window.close()">
+			</div>
+			<input type="submit" name="submit" class="btn btn-primary" value="{{SIMPAN}}">
+		</footer>
+	</form>
+
+</div>
+<!-- end act_patient_icd -->

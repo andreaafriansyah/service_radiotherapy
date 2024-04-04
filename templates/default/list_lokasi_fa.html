@@ -1,0 +1,102 @@
+<!-- start list_lokasi_fa.html -->
+<script language="javascript">
+function chkform_addform(frm)
+{
+    link = '&name='+$("#name").val();
+    link += '&floor='+$("#floor").val();
+    link += '&ccid='+$("#ccid option:selected").val();
+        
+    if($("#print").val()=='t'){
+        popFullScreen('{mod_excel}&prn=t'+link);
+    }else if($("#xls").val()=='t'){
+        window.location.replace('{mod_excel}&xls=t'+link);
+    }else{
+        window.location.replace('{ACTION}'+link);    
+    }
+    
+    $("#print").val('');
+    $("#xls").val('');
+}
+
+function printPage(){
+    document.getElementById('divButtons').style.display = 'none';
+    window.print();
+    document.getElementById('divButtons').style.display = '';
+}
+</script>
+<!-- BEGIN DYNAMIC BLOCK: print -->
+
+<!-- END DYNAMIC BLOCK: print -->
+<div class="general-container">
+
+    <!-- BEGIN DYNAMIC BLOCK: search -->
+    <form method="POST" action="{ACTION}" name="login_form" class="forms">
+        <header>{{Data Master Lokasi F/A}}</header>
+        <input type="hidden" name="xls" id="xls" value="" />
+        <input type="hidden" name="print" id="print" value="" />
+        <div class="padding-10 form-bg">
+            <fieldset class="thd">
+                <div>
+                    <label>{{Location Name}}</label>
+                    <input type="text" name="name" id="name" value="{KEYNAME}"/>
+                </div>
+            </fieldset>
+            <fieldset class="thd">
+                <div>
+                    <label>{{Floor}}</label>
+                    <input type="text" name="floor" id="floor" value="{KEYFLOOR}"/>
+                </div>
+            </fieldset>
+            <fieldset class="thd">
+                <div>
+                    <label>{{Cost Center}}</label>
+                    {CB_CC}
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <div class="left">
+                <input class="btn btn-default" type="button" value=" Print "onclick="javascript:document.getElementById('print').value='t';chkform_addform(this);" /> 
+                <input class="btn btn-default" type="button" value=" Save to excel "onclick="javascript:document.getElementById('xls').value='t';chkform_addform(this);" />
+                <input class="btn btn-default" type="button" value=" Add New "onclick="window.location.replace('?mod=farmasi_lokasi_fa&cmd=detail_lokasi');" />
+            </div>
+            <input class="btn btn-primary" name="login_button" type="submit"  value=" {{Show}} " onclick="document.login_form.login_button.disabled=true;document.login_form.login_button.bgcolor='#ABB4CC';document.login_form.login_button.value='PLEASE WAIT ....';document.login_form.submit();" />            
+        </footer>
+    </form>
+    <!-- END DYNAMIC BLOCK: search -->
+
+    <table width="100%" class="typ1 strp">
+        <thead>
+            <tr>
+                <th>{{No}}</th>
+                <th>{{Location Name}}</th>
+                <th>{{Description}}</th>
+                <th>{{Floor}}</th>
+                <th>{{Asset Code}}</th>
+                <th>{{Cost Center}}</th>
+                <th style="display: {DISP_PRN};">{Action}</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr>
+                <td style="text-align: center;">{VNO}</td>
+                <td>{VLOCNAME}</td>
+                <td>{VDESC}</td>
+                <td>{VFLOOR}</td>
+                <td style="text-align: center;">{VASODE}</td>
+                <td>{VCC}</td>
+                <td style="text-align: center; display: {DISP_PRN};">{VACTION}</td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+        <tfoot>
+            <tr class="odd">
+                <td colspan="7" class="paging">{PREVNEXT}</td>
+            </tr>
+        </tfoot>
+
+    </table>
+
+</div>
+<!-- end list_lokasi_fa.html -->

@@ -1,0 +1,97 @@
+<!-- start report_all_department.html -->
+<!-- body onload="window.resizeTo(500,240);window.moveTo((screen.width - 500)/2,(screen.height - 240)/2);" !-->
+<h1>{TITLE1} - ALL CASHIER</h1>
+
+<div style="display:{DISPLAY2}" >
+	<form action="?mod=kasir_list_transaksi_print&cmd=summary_cash_register&sid={SID}" method="post" name="tampil">
+	<table width="100%"  align="center"    >
+	<tr> 
+	      <td width="15%" class="label">&nbsp;{BULAN} : &nbsp; </td>
+	      <td width="60%">{BLN}&nbsp;&nbsp;&nbsp;&nbsp;</td>
+	      <!-- td width="25%"><input type="submit" name="login_button"  value="{Tampil}" onClick="document.tampil.login_button.disabled=true;document.tampil.login_button.bgcolor='#ABB4CC';document.tampil.login_button.value='PLEASE WAIT ....';document.tampil.submit();" /></td !-->
+	</tr>
+	</table>
+	</form>
+</div>
+
+<div class="listing">
+<table width="100%" cellspacing="0"  border>
+	<thead>
+	<tr>
+		<th width="7%">&nbsp;</th>
+		<th align="left" colspan="{COLS}">{TTANGGAL}</th>		
+	</tr>
+	<tr>
+		<th width="7%">&nbsp;</th>
+		<!-- BEGIN DYNAMIC BLOCK: tgl -->
+		<th align="left">{TANGGAL}</th>
+		<!-- END DYNAMIC BLOCK: tgl -->	
+		<th align="center">{TOTAL}</th>	
+	</tr>
+	</thead>
+	<tr><td colspan="{COLS}" class="label"><b>COLLECTION</b></td></tr>
+	<tr><td>Cash</td>
+		<!-- BEGIN DYNAMIC BLOCK: row1 -->
+		<td>{VCASH}</td>
+		<!-- END DYNAMIC BLOCK: row1 -->							
+		<td>{VTOTCASH}</td>
+	</tr>
+	<tr><td>Credit Card</td>
+		<!-- BEGIN DYNAMIC BLOCK: row2 -->
+		<td>{VCREDIT}</td>
+		<!-- END DYNAMIC BLOCK: row2 -->							
+		<td>{VTOTCREDIT}</td>
+	</tr>
+	<tr><td>Transfer</td>
+		<!-- BEGIN DYNAMIC BLOCK: row3 -->
+		<td>{VCHEQUE}</td>
+		<!-- END DYNAMIC BLOCK: row3 -->							
+		<td>{VTOTCHEQUE}</td>
+	</tr>
+	<tr><td class="yellow"><b>Sub Total</b></td>
+		<!-- BEGIN DYNAMIC BLOCK: row4 -->
+		<td class="yellow">{VSUBTOTAL}</td>
+		<!-- END DYNAMIC BLOCK: row4 -->							
+		<td class="yellow">{VCTOTAL}</td>
+	</tr>
+	
+	<tr><td colspan="{COLS}" class="label"><b>REFUND</b></td></tr>
+	<tr><td>Cash</td>
+		<!-- BEGIN DYNAMIC BLOCK: row5 -->
+		<td>{VCASH2}</td>
+		<!-- END DYNAMIC BLOCK: row5 -->
+		<td>{VTOTCASH2}</td>							
+	</tr>
+	<tr><td>Credit Card</td>
+		<!-- BEGIN DYNAMIC BLOCK: row6 -->
+		<td>{VCREDIT2}</td>
+		<!-- END DYNAMIC BLOCK: row6 -->							
+		<td>{VTOTCREDIT2}</td>
+	</tr>
+	<tr><td>Trasnfer</td>
+		<!-- BEGIN DYNAMIC BLOCK: row7 -->
+		<td>{VCHEQUE2}</td>
+		<!-- END DYNAMIC BLOCK: row7 -->							
+		<td>{VTOTCHEQUE2}</td>
+	</tr>
+	<tr><td class="yellow"><b>Sub Total</b></td>
+		<!-- BEGIN DYNAMIC BLOCK: row8 -->
+		<td class="yellow">{VSUBTOTAL2}</td>
+		<!-- END DYNAMIC BLOCK: row8 -->							
+		<td class="yellow">{VRTOTAL2}</td>
+	</tr>			
+	<tr><td class="green"><b>Total Net</b></td>
+		<!-- BEGIN DYNAMIC BLOCK: row9 -->
+		<td class="green">{VTOTAL}</td>
+		<!-- END DYNAMIC BLOCK: row9 -->							
+		<td class="green">{VNETTOTAL}</td>
+	</tr>			
+</table>
+</div>
+<div style="display:{DISPLAY}" align="center">
+	<input type="button" name="button"  value="{CLOSE}" onClick="window.close();" />
+	&nbsp;&nbsp;  
+	<input type="button" name="Button" value="Save To Excel"  onClick="window.location.replace('?mod=kasir_list_transaksi_print&cmd=summary_cash_register&m={m}&y={y}&is_excel=1&TMV2=b516933d804d609f0748eba8db051ac3');">
+</div>
+</body>
+<!-- end act_report_morbiditas.html -->

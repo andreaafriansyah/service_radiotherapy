@@ -1,0 +1,125 @@
+<!-- start lap_rekap_jasa_medis.html -->
+<script>
+function print_and_close(mode)
+{
+	if (mode=='view'){
+	    document.getElementById('to_excel').value='';
+		NewWindow('printnew.php?mod=rekap_jasa_medis_popup&cmd=lap_rekap_jasa_medis&prn=t&m={VM}&ryear={VYEAR}&{SID}', 'popHonorDokter', 800, 600, 'yes');
+		return false;
+	}else if(mode=='xls'){
+		form_id = document.getElementById('form1');
+		document.getElementById('to_excel').value='1';
+		form_id.action = '?mod=rekap_jasa_medis_noheader&cmd=lap_rekap_jasa_medis';		
+		form_id.submit();		
+	}else {
+	     
+		return false;	
+	}
+	//window.close();	
+}
+
+function print_voucher(){
+    
+    var tgl1 = document.getElementById('tgl1').value;
+    var tgl2 = document.getElementById('tgl2').value;
+    
+    window.open('?mod=rekap_jasa_medis_noheader&cmd=print_voucher_payment_ap_dokter&tgl1='+tgl1+'&tgl2='+tgl2,'print voucher payment ap dokter','width=1000, height=800, scrollbars=yes');
+}
+</script>
+
+<div class="print_function" id="divButtons" style="{VIEW_ONLY}">
+  <form method="post" action="?mod=rekap_jasa_medis&cmd=lap_rekap_jasa_medis" >
+  	<input type="hidden" name="m" /> 
+    <input name="button" type="button"  id="tombol" onClick="print_and_close('view');" value="Print" />
+    <input type="button" value="Close" onClick="JavaScript:window.close();"><input name="id_show" id="id_show" type="hidden" value="n" />
+    <input type="button" value="XLS" onClick="print_and_close('xls');"/>
+    <input type="button" value="Print Voucher" onclick="print_voucher();"/>
+  </form> 
+</div>
+
+<form name="search" method="GET" style="width:500px;" class="centered" id="form1" name="form1">
+<input type="hidden" name="mod" value="rekap_jasa_medis" />
+<input type="hidden" name="cmd" value="lap_rekap_jasa_medis" />
+<input type="hidden" name="to_excel" id="to_excel" value="">
+  <table width="100%" >
+     <tr>
+      <td width="40%" class="label"> Periode Pembayaran</td>
+      <td >
+      <input type="text" readonly="readonly" id="tgl1" name="tgl1" size="10" value="{VTGL1}" />
+      <img src="images/date_picker.gif" width="16" align="top" onclick="return showCalendar('tgl1', 'dd-mm-y')" /> Sampai 
+      <input type="text" readonly="readonly" id="tgl2" name="tgl2" size="10" value="{VTGL2}" />
+      <img src="images/date_picker.gif" width="16" align="top" onclick="return showCalendar('tgl2', 'dd-mm-y')" />
+    </td>
+    </tr>
+  </table>
+  <input type="submit" name="Submit"  value="{CARI}" style="margin:auto" align="center" /> 
+</form>
+<div class="print">
+<table width="100%" border="0" style="border:none;">
+<tr>
+  <thead>
+  <td class="hinfo" colspan="3">
+	
+            <div class="hinfo">
+              <h1 style="font-family:Arial, Helvetica, sans-serif" align="center"> {JUDUL}<span style="font-style:normal;">Periode : {VBLN} {VYEAR}</span></h1>                
+                                
+</div>
+	</td>
+</tr>
+</thead>
+</table>
+</div>
+<br>
+<div class="listing">
+<table width="100%">
+<thead>
+  <tr>
+    <th rowspan="2">No.</th>
+    <th rowspan="2">{Nama Dokter}</th>
+    <th colspan="2">{Tunai}</th>
+    <th rowspan="2">{Penambahan}</th>
+    <th rowspan="2">BRUTO</th>
+    <th rowspan="2">{Jasa Kena Pajak}</th>
+    <th rowspan="2">{Pengurangan}</th>
+    <!--th rowspan="2">Gross Income Opening Balance</th>
+    <th rowspan="2">Income Tax 21 Opening Balance</th-->
+    <th rowspan="2">{Pajak}</th>
+    <th rowspan="2">Credit Card</th>
+    <th rowspan="2">Keskar</th>
+    <th rowspan="2">NETTO</th>
+    <th rowspan="2">No Rek</th>
+    </tr>
+  <tr>
+    <th>RI</th>
+    <th>RJ</th>
+    </tr>
+</thead>
+<tbody>
+<!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+    <td>{vno}</td>
+    <td>{vdokter}</td>
+    <td align="right">{vtunai_ri}</td>
+    <td align="right">{vtunai_rj}</td>
+    <td align="right">{vpenambahan}</td>
+    <td align="right">{vgross}</td>
+    <td align="right">{vjasa_kena_pajak}</td>
+    <td align="right">{vpengurangan}</td>
+    <!--td align="right">{vgrossopenbalance}</td>
+    <td align="right">{vpphpenbalance}</td-->
+    <td align="right">{vpajak}</td>
+    <td align="right">{vcc}</td>
+    <td align="right">{vkeskar}</td>
+    <td align="right">{vnetto}</td>
+    <td align="left">{vnorek}</td>
+  </tr>
+<!-- END DYNAMIC BLOCK: row -->
+</tbody>
+<tfoot>
+<tr>
+	<td colspan="20">{PREVNEXT}</td>
+</tr>
+</tfoot>
+</table>
+</div>
+<!-- end lap_rekap_jasa_medis.html -->

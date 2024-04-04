@@ -1,0 +1,114 @@
+<!-- start: patient.slip_dokter_mcu -->
+<script language="javascript">
+function printSlip()
+{
+	document.all.divButtons.style.display = 'none';
+	window.print();
+	document.all.divButtons.style.display = '';
+}
+</script>
+<div class="print_function" id="divButtons">
+	<input name="bPrint" type="button" id="bPrint" value="Print" onclick="printSlip();">
+	<input type="button" value="Close" onClick="JavaScript:window.close();">
+</div>
+<br>
+<div class="print_spasi_1">
+<table width="400" class="cleared" style="float:left;margin-top: 0;">
+  <tr> 
+    <td>&nbsp;</td>
+    <td align="left">SLIP DOKTER MCU  </td>
+  </tr>
+  
+  <tr> 
+    <td>{NO.REG}</td>
+    <td>:{VNO_REG}</td>
+  </tr>
+  <tr> 
+    <td>{NO.RM}</td>
+    <td>:{VNO_MEDICAL_REC}</td>
+  </tr>
+  <tr> 
+    <td>{PRSHN}</td>
+    <td>:{VNO_perusahaan}</td>
+  </tr>
+  <tr> 
+    <td>{NAMA}</td>
+    <td>:{VNM_PASIEN}</td>
+  </tr>
+  <tr> 
+    <td>{TUJUAN}</td>
+    <td>:{VNM_PEMINJAM}</td>
+  </tr>
+  <tr> 
+    <td>{TGL}</td>
+    <td>:{VTERTANGGAL}</td>
+  </tr>
+  <tr> 
+    <td>{DKTR}</td>
+    <td>:{VDOKTER}</td>
+  </tr>
+  <tr> 
+    <td>{RUANGAN}</td>
+    <td>: {VTINDAKAN} </td>
+  </tr>
+  <tr> 
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+  </tr>
+  <tr> 
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+  </tr>
+  <tr> 
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+  </tr>
+  <tr> 
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+  </tr>
+  <tr> 
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+  </tr>
+  <tr> 
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+  </tr>
+  <tr> 
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+  </tr>
+  <tr> 
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+  </tr>
+  <tr> 
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+  </tr>
+  <tr> 
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+  </tr>
+  <tr> 
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+  </tr>
+  <tr> 
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+  </tr>
+  <tr> 
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+  </tr>
+  <tr >
+    <td></td>
+    <td align="left">ttd.
+    <br /><br />
+    ({VDOKTER})    </td>
+  </tr>
+</table>
+</div>
+<!-- end: patient.slip_dokter_mcu -->

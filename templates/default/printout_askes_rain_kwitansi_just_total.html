@@ -1,0 +1,165 @@
+<!-- START printout_askes_rain_kwitansi_just_total.html -->
+<link href="images/printable.css" rel="stylesheet" type="text/css">
+<table width="400" border="0" cellpadding="0" cellspacing="0" height="65">
+  <tr> 
+    <td width="95" height="44" valign="top">&nbsp;</td>
+    <td width="11" height="44" >&nbsp;</td>
+    <td width="294" height="44" valign="middle" > <p align="right">&nbsp;&nbsp;{TANGGAL}<br>
+        ({JAM})</p></td>
+  </tr>
+  <tr> 
+    <td height="21" colspan="3" align="center"><u>KWITANSI PEMBAYARAN</u><br>
+	  {NKW}
+	  </td>
+  </tr>
+</table>
+<table width="400" border="0" cellpadding="0" cellspacing="0">
+  <tr> 
+    <td valign="top"><table width="400" border="0" cellpadding="0" cellspacing="0">
+        <tr align="right" valign="top"> 
+          <td colspan="5" valign="top">
+          	<!--<span >&nbsp;<strong>HAL</strong>: {PAGENUM}<font face="Arial, Helvetica, sans-serif">dari {TOTPAGES}</font></span>-->
+            <span >&nbsp;<strong>HAL</strong>: 1<font face="Arial, Helvetica, sans-serif">dari 1</font></span>
+          </td>
+        </tr>
+        <tr  valign="top"> 
+          <td width="90"  align="left" valign="top" ><strong><font face="Arial, Helvetica, sans-serif">No. 
+            RM.</font></strong></td>
+          <td align="left" >:{NORM}</td>
+          <td valign="top" width="1">&nbsp;</td>
+          <td width="50"><strong>MASUK</strong></td>
+          <td width="85">:<span >{REGDATE}</span></td>
+        </tr>
+        <tr valign="top"> 
+          <td><strong>NAMA</strong></td>
+          <td align="left" valign="middle">:{NAMA}</td>
+          <td valign="top" width="1">&nbsp;</td>
+          <td width="50"><strong>KELUAR</strong></td>
+          <td width="85"><p align="left">:<span >{DISCDATE}</span></p></td>
+        </tr>
+        <tr valign="middle"> 
+          <td><strong>UMUR</strong></td>
+          <td height="12" colspan="4" align="left">:{UMUR}</td>
+        </tr>
+        <tr valign="middle"> 
+          <td><strong>ALAMAT</strong></td>
+          <td colspan="4" align="left">:<span ><font color="#000000">{ADDRESS}</font></span></td>
+        </tr>
+        <tr valign="middle"> 
+          <td><strong>P.JAWAB</strong></td>
+          <td colspan="4" align="left">:{PAID_BY}</td>
+          <!--  <td height="23" align="center" width="106"></td>  -->
+          <!--  <td height="23" align="center" width="105"></td>  -->
+        </tr>
+        <tr valign="middle" style="display:{DISP_PENJAMIN}"> 
+          <td><strong>PERUSAHAAN</strong></td>
+          <td colspan="4" align="left">:{P_FIRMNAME}</td>
+        </tr>
+        <tr valign="middle" style="display:{DISP_PENJAMIN}">
+          <td><strong>ID/ASURANSI</strong></td>
+          <td colspan="4" align="left">:{P_ASSURANCEID}</td>
+        </tr>
+      </table></td>
+  </tr>
+  <tr> 
+    <td height="2" bgcolor="#000000"></td>
+  </tr>
+  <tr> 
+    <td align="right" valign="top">
+        <table width="400" align="right" border="0" cellspacing="0" cellpadding="0">
+          <tr> 
+            <td width="1" align="center" nowrap >&nbsp;</td>
+            <td align="center" style="display:none;"><strong>Tgl.</strong></td>
+            <td colspan="2" align="center">&nbsp;</td>
+            <td width="37" align="center" >&nbsp;</td>
+            <td width="1" align="center" nowrap="nowrap" ></td>
+            <td width="1" align="center" >&nbsp;</td>
+          </tr>
+          <!-- BEGIN DYNAMIC BLOCK: row -->
+          <tr> 
+            <td align="center">{NO}.</td>
+            <td align="center" style="display:none;">{TGL}</td>
+            <td colspan="2">{ITEM}</td>
+            <td align="center">{QTY}</td>
+            <td align="right">Rp.&nbsp;&nbsp;</td>
+            <td align="right" nowrap="nowrap">{PAYABLE}</td>
+          </tr>
+          <!-- END DYNAMIC BLOCK: row -->
+          <tr>
+            <td height="1" colspan="7" bgcolor="#000000"></td>
+          </tr>
+          <tr>
+            <td>&nbsp;</td>
+            <td style="display:none;">&nbsp;</td>
+            <td colspan="2" align="right">Cost Sharing ASKES</td>
+            <td align="center">&nbsp;</td>
+            <td align="right">Rp.&nbsp;&nbsp;</td>
+            <td align="right" nowrap="nowrap">{TOTAL}</td>
+          </tr>
+          <tr>
+            <td height="1" colspan="4"></td>
+            <td height="1" colspan="3" bgcolor="#000000"></td>
+          </tr>
+          <tr>
+            <td colspan="7">Terbilang :</td>
+          </tr>
+          <tr>
+            <td colspan="7" align="center"><strong><em>{TERBILANG}</em></strong></td>
+          </tr>
+          <tr>
+            <td height="8" colspan="7"></td>
+          </tr>
+          <tr>
+            <td>&nbsp;</td>
+            <td style="display:none;">&nbsp;</td>
+            <td width="181" align="right">&nbsp;</td>
+            <td colspan="4" align="center">Tangerang, {TANGGAL}</td>
+          </tr>
+          <tr>
+            <td>&nbsp;</td>
+            <td style="display:none;">&nbsp;</td>
+            <td align="right">&nbsp;</td>
+            <td align="right">&nbsp;</td>
+            <td align="center">&nbsp;</td>
+            <td align="right">&nbsp;</td>
+            <td align="right" nowrap="nowrap">&nbsp;</td>
+          </tr>
+          <tr>
+            <td>&nbsp;</td>
+            <td style="display:none;">&nbsp;</td>
+            <td align="right">&nbsp;</td>
+            <td align="right">&nbsp;</td>
+            <td align="center">&nbsp;</td>
+            <td align="right">&nbsp;</td>
+            <td align="right" nowrap="nowrap">&nbsp;</td>
+          </tr>
+          <tr>
+            <td>&nbsp;</td>
+            <td style="display:none;">&nbsp;</td>
+            <td align="right">&nbsp;</td>
+            <td align="right">&nbsp;</td>
+            <td align="center">&nbsp;</td>
+            <td align="right">&nbsp;</td>
+            <td align="right" nowrap="nowrap">&nbsp;</td>
+          </tr>
+          <tr style="display:{DISP_KADIV_KEU}">
+            <td>&nbsp;</td>
+            <td style="display:none;">&nbsp;</td>
+            <td align="right">&nbsp;</td>
+            <td colspan="4" align="center"><u>(&nbsp;{STAFF_KETUA_KEUANGAN}&nbsp;)</u><br />
+Kadiv Keuangan</td>
+          </tr>
+          <tr>
+            <td>&nbsp;</td>
+            <td style="display:none;">&nbsp;</td>
+            <td align="right">&nbsp;</td>
+            <td align="right">&nbsp;</td>
+            <td align="center">&nbsp;</td>
+            <td align="right">&nbsp;</td>
+            <td align="right" nowrap="nowrap">&nbsp;</td>
+          </tr>
+      </table>
+  	</td>
+  </tr>
+</table>
+<!-- END printout_askes_rain_kwitansi_just_total.html -->

@@ -1,0 +1,137 @@
+<!-- START: laporan_piutang_perusahaan_new.html -->
+
+<script type="text/javascript">
+    function _print ()
+    {
+        var url = 'cetak.php?mod=report_ar_nh&cmd=laporan_piutang_perusahaan_new';
+            url += '&sdate='+$('#sdate').val();
+            url += '&sdate='+$('#sdate').val();
+            url += '&ifirm_id='+$('#ifirm_id').val();
+            url += '&no_inv='+$('#no_inv').val();
+            url += '&prn=t';
+
+        popFullScreen(url);
+    }
+</script>
+
+<div class="general-container">
+    <form name="frm" id="frm" method="POST" class="forms">
+        <input type="hidden" name="mod" id="mod" value="report_ar" />
+        <input type="hidden" name="cmd" id="cmd" value="laporan_piutang_perusahaan_new" />
+        <input type="hidden" name="xls" id="xls" value="" />
+
+        <header>{{Laporan Piutang Perusahaan}}</header>
+
+        <div class="padding-10 form-bg">
+            <fieldset class="thd">
+                <div>
+                    <label class="float-fix">{{Tanggal Invoice}}</label>
+                    <input class="float" style="width: 32%; text-align: center;" type="text" name="sdate" id="sdate" value="{sdate}" readonly="" />
+                    <span class="float append fas fa-calendar-alt" onclick="return showCalendar('sdate', 'dd-mm-y')"></span>
+                    <span class="float" style="margin: 0 5px;">S/D</span>
+                    <input class="float" style="width: 32%; text-align: center;" type="text" name="edate" id="edate" value="{edate}" readonly="" />
+                    <span class="float append fas fa-calendar-alt" onclick="return showCalendar('edate', 'dd-mm-y')"></span>
+                </div>
+            </fieldset>
+
+            <fieldset class="thd">
+                <div>
+                    <label>{{Penjamin}}</label>
+                    {cbfirm}
+                </div>
+            </fieldset>
+
+            <fieldset class="thd">
+                <div>
+                    <label>{{No Invoice}}</label>
+                    <input type="text" name="no_inv" id="no_inv" value="{no_inv}" />
+                </div>
+            </fieldset>
+        </div>
+
+        <footer>
+            <input class="btn btn-primary" type="submit" value="{{Search}}" onclick="$('#mod').val('report_ar');$('#xls').val('');" />
+            <input class="btn btn-default" type="submit" value="{{Export To Excel}}" onclick="$('#mod').val('report_ar_nh');$('#xls').val('t');" />
+            <input class="btn btn-default" type="button" value="{{Print}}" onclick="_print();" />
+        </footer>
+    </form>
+
+    <table width="100%" class="typ1 strp">
+        <thead>
+            <tr>
+                <th>{{No Invoice}}</th>
+                <th>No</th>
+                <th>{{MRN}}</th>
+                <th>{{Nama Pasien}}</th>
+                <th>{{No. Bill}}</th>
+                <th>{{Type Registrasi}}</th>
+                <th>{{No. Reg}}</th>
+                <th>{{Tgl. Registrasi}}</th>
+                <th>{{Tgl. Keluar}}</th>
+                <th>{{Tgl. Bayar}}</th>
+                <th>{{Total Piutang}}</th>
+                <th>{{Diskon}}</th>
+                <th>{{PPH}}</th>
+                <th>{{+/- Lainnya}}</th>
+                <th>{{Pembayaran}}</th>
+                <th>{{Sisa}}</th>
+                <th>{{Diskon Pembayaran}}</th>
+                <th>{{Jumlah Yang Dibayar}}</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            {tr_subtotal}
+            <tr>
+                <td align="center">{no_invl}</td>
+                <td align="center">{no}</td>
+                <td align="center">{mrn}</td>
+                <td>{nama_pasien}</td>
+                <td align="center">{no_bill}</td>
+                <td align="center">{type_reg}</td>
+                <td align="center">{no_reg}</td>
+                <td align="center">{tgl_reg}</td>
+                <td align="center">{tgl_keluar}</td>
+                <td align="center">{tgl_bayar}</td>
+                <td align="right">{total_piutang}</td>
+                <td align="right">{diskon}</td>
+                <td align="right">{pph}</td>
+                <td align="right">{other}</td>
+                <td align="right">{payment}</td>
+                <td align="right">{sisa}</td>
+                <td align="right">&nbsp;</td>
+                <td align="right">&nbsp;</td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+        <tfoot>
+            <!-- BEGIN DYNAMIC BLOCK: subtot_last -->
+            <tr>
+                <td colspan="10" align="right"><b>{{TOTAL}} {inv_number}</b></td>
+                <td align="right"><b>{subtot_piutang}</b></td>
+                <td align="right"><b>{subtot_diskon}</b></td>
+                <td align="right"><b>&nbsp;</b></td>
+                <td align="right"><b>&nbsp;</b></td>
+                <td align="right"><b>{subtot_payment}</b></td>
+                <td align="right"><b>{subtot_sisa}</b></td>
+                <td align="right"><b>{subtot_disc_payment}</b></td>
+                <td align="right"><b>{subtot_payment2}</b></td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: subtot_last -->
+
+            <tr>
+                <td colspan="10" align="right"><b>{{TOTAL ALL}}</b></td>
+                <td align="right"><b>{tot_piutang}</b></td>
+                <td align="right"><b>{tot_diskon}</b></td>
+                <td align="right"><b>&nbsp;</b></td>
+                <td align="right"><b>&nbsp;</b></td>
+                <td align="right"><b>{tot_payment}</b></td>
+                <td align="right"><b>{tot_sisa}</b></td>
+                <td align="right"><b>{tot_disc_payment}</b></td>
+                <td align="right"><b>{tot_payment2}</b></td>
+            </tr>
+        </tfoot>
+    </table>
+</div>
+
+<!-- END: laporan_piutang_perusahaan_new.html -->

@@ -1,0 +1,256 @@
+<!-- start add_user.html -->
+
+<style>
+.field-icon {
+  font-size: 18px!important;
+  filter: alpha(opacity=100);
+  color: #3276B1;
+  float: right;
+  padding: 5px;
+  margin-right: 5px;
+  margin-top: -27px;
+  position: relative;
+  z-index: 2;
+}
+</style>
+
+<script language="JavaScript">
+
+function chkform_addform(frm)
+{	
+	if (!checkBlank(frm.login_name)) return false;
+	
+	if (frm.pass.value != frm.conf_pass.value)
+			{
+				frm.conf_pass.focus();
+				frm.conf_pass.style.backgroundColor = "wheat";
+				alert('Konfirmasi Password Baru tidak sama  !');
+				return false;
+			}
+
+    if(frm.conf_pass.value.length<6)
+    {
+      alert('{{Password minimal 6 karakter}} !');
+      return false;
+    }
+
+    // untuk sementara pengecekan password dilihat dari panjang password saja minimal 6 karakter, 
+    // untuk pengecekan karakter huruf dan angka dikomen dulu, karena tidak konsisten dengan proses edit password, menunggu keputusan kedepannya, 
+    // karena ada pertimbangan config password "Aktifkan standar keamanan login extra", mengingat ada user (yg sudah berumur) yang mengeluh kesulitan menghafal password
+
+	/*
+	if (frm.pass.value.length < 1)
+			{
+				frm.pass.focus();
+				frm.pass.style.backgroundColor = "wheat";
+				alert('Minimum Password 8 Digit  !');
+				return false;
+			}
+			
+	 var sizechar = 1;//length for password
+    var upassID=document.PasswordTest.pass;
+
+    //check if passsword is filled out
+    if ((upassID.value==null)||(upassID.value=="")){
+        alert("Please enter your password");
+        upassID.focus();
+        return false;
+    }
+    //add regex alphanumeric check here
+    if (upassID.length > sizechar) {
+        alert('Your password is too long');
+        upassID.focus();
+        return false;
+    }
+    if (upassID.length < sizechar) {
+        alert('Your password is too short');
+        upassID.focus();
+        return false;
+    }
+        var upass_string = upassID.value;
+
+    var valid="123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
+
+    for (var i=0; i<sizechar; i++) {
+        if (valid.indexOf(upass_string.charAt(i)) < 0) {
+            alert('Your password contains invalid characters');
+            upassID.focus();
+            return false;
+        }
+    }
+
+    var alphaCount = 0;
+    var numCount = 0;
+    var num_valid="0123456789";
+
+    for (var i=0; i<sizechar; i++) {
+        if(num_valid.indexOf(upass_string.charAt(i)) < 0) {
+         numCount++
+        }
+    }
+    if(numCount==upass_string.length){
+        alert('Password hanya terdiri dari karakter, gabungkan antara karakter dan numerik contoh 123abc');
+        upassID.focus();
+        return false;
+    }
+
+    var alph_valid="abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"
+
+    for (var i=0; i<sizechar; i++) {
+        if (alph_valid.indexOf(upass_string.charAt(i)) < 0) {
+            alphaCount++
+        }
+    }
+   // alert("Alpha Counter: " + alphaCount);
+    if(alphaCount==upass_string.length){
+        alert('Passwor hanya terdiri dari Numerik, gabungkan antara karakter dan numerik contoh 123abc');
+        upassID.focus();
+        return false;
+    } 		*/
+			
+			
+	return true;
+}
+
+function show_hide_pass(myObj, isShow)
+{
+  if(isShow=='t')
+  {
+    $('#showPassIcon_'+myObj).hide();
+    $('#hidePassIcon_'+myObj).show();
+    $('#'+myObj).prop('type', 'text');
+  }
+  else
+  {
+    $('#showPassIcon_'+myObj).show();
+    $('#hidePassIcon_'+myObj).hide();
+    $('#'+myObj).prop('type', 'password');
+  }
+}
+
+function select_gudang(val,kode,nama_gudang)
+{
+  if(val === true){
+    var data = $("#kode_gk").val();
+      data += kode+';';
+    $("#kode_gk").val(data);
+
+    var label = '<p id="label-'+kode+'">'+nama_gudang+'</p>';
+    $("#list_gudang").append(label);
+
+  }else{
+    var data = $("#kode_gk").val();
+      data = data.replace(kode+';','');
+    $("#kode_gk").val(data);
+    $("#label-"+kode).remove();
+  }
+}
+
+function select_otorisasi(val,kode,nama_auth)
+{
+  if(val === true){
+    var data = $("#otorisasi").val();
+      data += kode+';';
+    $("#otorisasi").val(data);
+
+    var label = '<p id="label-'+kode+'">'+nama_auth+'</p>';
+    $("#list_auth").append(label);
+
+  }else{
+    var data = $("#otorisasi").val();
+      data = data.replace(kode+';','');
+    $("#otorisasi").val(data);
+    $("#label-"+kode).remove();
+  }
+}
+</script>
+
+<div class="general-container">
+<form name="PasswordTest" id="PasswordTest" action="?mod=masterdata_useradd&cmd=add_user_act&pid={PID}&login_id={login_id}&{SID}" method="post" onsubmit="return chkform_addform(this)" class="forms">
+  <header>{TITLE}</header>
+  <div class="padding-10 form-bg">
+    <table width="100%"  class="typ1 strp">
+    <tr> 
+      <td width="20%" class="label"><div align="left">{NAMA_ASLI}</div></td>
+      <td >{VNAMA_ASLI}</td>
+    </tr>
+ <!--  <tr> 
+      <td width="20%" class="label"><div align="left">{JOB_TITLE}</div></td>
+      <td width="80%" >{VJOB_TITLE}</td>
+    </tr>
+  <tr> 
+      <td width="20%" class="label"><div align="left">{ADDR}</div></td>
+      <td width="80%" >{VADDR}</td>
+    </tr> -->
+  <tr> 
+      <td width="20%" class="label"><div align="left">{LOGIN_NAME}</div></td>
+      <td width="80%" > 
+        <input name="login_name" type="text" id="login_name" value="{VLOGIN_NAME}" size="32" maxlength="32" ></td>
+    </tr>
+  <tr> 
+      <td width="20%" class="label"><div align="left">{PASS}</div></td>
+      <td width="80%" > 
+        <div style="width: 250px;">
+          <input name="pass" type="password" id="pass" maxlength="255" style="float:  left;width:250px;"  >
+          <span id="showPassIcon_pass" class="fa fa-eye field-icon" title="Tampilkan Password" onclick="show_hide_pass('pass','t')"></span>
+          <span id="hidePassIcon_pass" style="display:none;" class="fa fa-eye-slash field-icon" title="Sembunyikan Password" onclick="show_hide_pass('pass','f')"></span>
+        <div>
+      </td>
+    </tr>
+  <tr> 
+      <td width="20%" class="label"><div align="left">{CONF_PASS}</div></td>
+      <td width="80%" >
+        <div style="width: 250px;">
+          <input name="conf_pass" type="password" id="conf_pass" maxlength="255" style="float:  left;width:250px;"  >
+          <i id="showPassIcon_conf_pass" class="fa fa-eye field-icon" title="Tampilkan Password" onclick="show_hide_pass('conf_pass','t')"></i>
+          <i id="hidePassIcon_conf_pass" style="display:none;" class="fa fa-eye-slash field-icon" title="Sembunyikan Password" onclick="show_hide_pass('conf_pass','f')"></i>
+        </div>
+      </td>
+    </tr>
+    <tr> 
+      <td width="20%" class="label"></td>
+      <td width="80%" valign="middle" >Minimal harus 6 karakter dengan kombinasi Huruf (besar/kecil) dan Angka. 
+              <a href="#" target="content" onclick="NewWindow('?mod=masterdata_user_nh&cmd=info_popup_password_aman','info_popup_password_aman',600,550,'yes');return false;"> Kenapa? </a> </td>
+    </tr>
+    <tr> 
+      <td width="20%" class="label">Setup Gudang</td>
+      <td width="80%" valign="middle" >
+        <input type="button" name="bt_gudang" value="GUDANG" onclick="NewWindow('?mod=masterdata_user_nh&cmd=setup_gudang&pid={PID}&{SID}', 'setup_gudang', 1100,600, 'yes'); return false;" class="btn btn-primary" />
+        <input type="hidden" name="kode_gk" value="{txt_kode_gudang}" id="kode_gk">
+        <div id="list_gudang">{label_gudang}</div>
+      </td>
+    </tr>
+    <tr> 
+      <td width="20%" class="label">Setup Otorisasi</td>
+      <td width="80%" valign="middle" >
+        <input type="button" name="bt_gudang" value="OTORISASI" onclick="NewWindow('?mod=masterdata_user_nh&cmd=setup_otorisasi&pid={PID}&{SID}', 'setup_gudang', 1100,600, 'yes'); return false;" class="btn btn-primary" />
+        <input type="hidden" name="otorisasi" value="{txt_kode_auth}" id="otorisasi">
+        <div id="list_auth">{label_auth}</div>
+      </td>
+    </tr>
+    <tr> 
+      <td width="20%" class="label"><div align="left">{IS_ADMIN}</div></td>
+      <td width="80%" valign="middle" >
+        <input type="radio" name="is_admin" value="t">
+        {YA} 
+        <input name="is_admin" type="radio" value="f" checked>
+        {TIDAK} </td>
+    </tr>
+    <tr> 
+      <td class="label"><div align="left"><B>{WEBGROUPS}</B></div></td>
+      <td valign="middle" >
+    <!-- BEGIN DYNAMIC BLOCK: row -->    
+        <input name="webgroups[{WGID}]" type="checkbox" id="webgroups[{WGID}]" value="{WGID}" {CHECK}>
+        {WGNAME} 
+        <!-- END DYNAMIC BLOCK: row -->
+      </td>
+    </tr>
+  </table>  
+  </div>
+  <footer>
+    <input type="submit" name="submit"  value="{SUBMIT}" class="btn btn-primary">
+    <input type="button" name="kembali"  value="{BATAL}" onClick="window.location.replace('{URLBATAL}');" class="btn btn-default">
+  </footer>
+</form>
+</div>
+<!-- end add_user.html -->

@@ -1,0 +1,72 @@
+<!-- start read_user_complain_it.html --> 
+<div align="center"> 
+  <table width="100%"    >    
+    <tr> 
+      <td align="left" ><img src="images/icon/nurse.gif" align="absmiddle"> {TITLE} 
+      </td>
+    </tr>
+  </table>
+  {ERRORMSG}
+<body >
+  <form action="?mod=masterdata_admin&cmd=read_temp_save&tiid={VTIID}&{MYSID}" name="addform" method="post" >
+    <br>
+    <table width="100%"    >
+     
+      <tr align="left"> 
+        <td width="3%" align="right">1.</td>
+        <td colspan="2">{DATETIMEREAD}</td>
+        <td width="54%" >{VDATEREAD}</td>
+      </tr>
+      <tr align="left"> 
+        <td align="right" width="3%">2.</td>
+        <td colspan="2">{USERREAD}</td>
+        <td  width="54%">{VUSERREAD}</td>
+      </tr>
+      <tr align="left"> 
+        <td align="right" width="3%">3.</td>
+        <td colspan="2">{DATECOMPLAIN}</td>
+        <td  width="54%">{VDATECOMPLAIN}</td>
+      </tr>
+      <tr align="left"> 
+        <td align="right" width="3%">4.</td>
+        <td colspan="2">{TIMECOMPLAIN}</td>
+        <td  width="54%">{VTIMECOMPLAIN}</td>
+      </tr>
+      <tr align="left"> 
+        <td align="right" width="3%">5.</td>
+        <td colspan="2">{USERCOMPLAIN}</td>
+        <td  width="54%">{VUSERCOMPLAIN}</td>
+      </tr>
+      <tr align="left"> 
+        <td align="right" width="3%">6.</td>
+        <td colspan="2">{LOCATION}</td>
+        <td  width="54%">{VLOCATION}</td>
+      </tr>
+      <tr align="left"> 
+        <td align="right" width="3%">7.</td>
+        <td colspan="2">{TYPE}</td>
+        <td  width="54%">{VTYPE}</td>
+      </tr>
+      <tr align="left"> 
+        <td width="3%" height="64" align="right">8.</td>
+        <td colspan="2">{COMPLAIN}</td>
+        <td  width="54%">{VCOMPLAINNOTE}</td>
+      </tr>
+      <tr align="left"> 
+        <td align="right" width="3%">9.</td>
+        <td colspan="2">{CONFIRM}</td>
+        <td  width="54%"><input name="confirm" type="radio" value="true"  {yes_checked} />
+{YA}
+  <input name="confirm" type="radio" value="false" {no_checked} />
+{TIDAK}</td>
+      </tr>
+   </table>
+<div align="center"><br>
+	  <input name="kirim" type="submit" id="kirim"  value="{SUBMIT}">
+      <input name="batal" type="button" id="batal" value="{CANCEL}"  onClick="window.history.back();">
+       <br>
+    </div>
+<p>&nbsp;</p>
+ </form>
+<!-- end read_user_complain_it.html -->
+</div>

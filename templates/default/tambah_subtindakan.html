@@ -1,0 +1,138 @@
+<!-- start tambah_subtindakan -->
+<script type="text/javascript">
+	function edit_data(ptsid){
+		var subname =  document.getElementById('subname_'+ptsid).value;
+		var subkode =  document.getElementById('subkode_'+ptsid).value;
+		 $.ajax({
+            type: "POST",
+            url: "?mod=poly_nh&cmd=edit_data_ptsid&{MYSID}",
+            data: { subname: subname,subkode: subkode, ptsid: ptsid},
+            dataType: "json",
+            success: function(data) {
+                if(data==1){
+                    alert('Data subtindakan berhasil diubah !');
+                    location.reload();
+                }else if(data==-1){
+                    alert('Kode subtindakan tidak dapat diubah, karena sudah digunakan pada kode tindakan !');
+                    location.reload();
+                }else{
+                    alert('Data subtindakan gagal diubah !');
+                    return false;
+                }
+            },
+             async:false
+        });
+	}
+</script>
+
+<script>
+	function show_tooltip(tipe)
+	{
+	    $("#legend1").slideToggle();
+	    if (tipe==1) {
+	        document.getElementById('notif').innerHTML = 'Kode ini berpengaruh pada fitur pengkodean nomor urut otomatis ketika tambah tindakan baru';
+	    }
+	}
+
+
+</script>
+
+<style type="text/css">
+    .alert-warning {
+        border-color: #dfb56c;
+        color: #826430;
+        background-color: #efe1b3;
+    }
+
+    .alert {
+        margin-bottom: 20px;
+        margin-top: 0;
+        color: #675100;
+        border-width: 0;
+        border-left-width: 5px;
+        padding: 10px;
+        border-radius: 0;
+        -webkit-border-radius: 0;
+        -moz-border-radius: 0;
+    }
+    #legend1 {
+        display: none;
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        width: 100%;
+        z-index: 100000;
+    }
+</style>
+
+<div id="legend1" style="display: none;">
+    <div class="legend-container">
+        <table width="100%" class="typ2">
+            <tbody>
+                <tr>
+                    <td>
+                        <div class="alert alert-warning" style="text-align: justify;">
+                          <strong><i class="fa fa-info-circle"></i> Penjelasan Fitur : </strong>
+                          <br>
+                          <br>
+                          <p id="notif"></p>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="popwrap">
+
+	<form action="?mod=act_tambah_subtindakan&did={DID}&jml={JML}&act=tamlist" method="post" class="forms clear">
+		<header>{TITLE}</header>
+		<input name="fgid" type="hidden" value="{FGID}">
+		<input name="ttid" type="hidden" value="{TTID}">
+
+		<table width="100%" class="typ1">
+		<thead>
+			<tr>
+				<th width="10px">No</th>
+				<th width="50px">{{Kode}} <a style="font-size: 8pt;" class="fas fa-question-circle" onclick="show_tooltip(1);"></th>
+				<th>Nama Subtindakan</th>
+			</tr>
+		</thead>
+		<tbody>
+		<!-- BEGIN DYNAMIC BLOCK: row -->
+		<tr><td>{NO}</td>
+			<td><input name="kdsub{NO}" type="text" id="kdsub" style="width:100%"  maxlength="3"/></td>
+			<td><input name="nmsub{NO}" type="text" id="nmsub" style="width:100%" /></td>
+		</tr>
+		<!-- END DYNAMIC BLOCK: row -->	
+		</table>
+		<footer>
+			<div class="left">
+				<input class="btn btn-default" type="button" name="close" value="{Batal}"  onClick="window.close();">
+			</div>
+			<input class="btn btn-primary" type="Submit" name="submit" value="{Tambah}" >
+		</footer>
+	</form>
+
+	<table width="100%" class="typ1">
+	<div class="header">List Subtindakan</div>
+	<thead>
+		<tr>
+			<th width="50px">{{Kode}} <a style="font-size: 8pt;" class="fas fa-question-circle" onclick="show_tooltip(1);"></th>
+			<th>{{Nama Subtindakan}}</th>
+			<th width="10%">Fungsi</th>
+		</tr>
+		<!-- BEGIN DYNAMIC BLOCK: row_sub -->
+		<tr>
+			<td><input type="text" name="subkode_{ptsid}" id="subkode_{ptsid}" value="{subkode}" maxlength="3" {READONLY}></td>
+			<td><input type="text" name="subname_{ptsid}" id="subname_{ptsid}" value="{subname}"></td>
+			<td align="center"><input class="btn btn-primary" type="button" name="close" value="{{Simpan}}"  onClick="edit_data({ptsid});"></td>
+		</tr>
+		<!-- END DYNAMIC BLOCK: row_sub -->	
+	</thead>	
+	</table>
+
+</div>
+<!-- end tambah_subtindakan -->

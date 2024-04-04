@@ -1,0 +1,61 @@
+<!-- start utang_dokter_belum_proses.html -->
+<div class="general-container">
+  <!-- BEGIN DYNAMIC BLOCK: search -->
+  <form method="post" action="?mod=accounting_report&cmd=utang_dokter_belum_proses" style="margin: 10px auto; width: 550px;" id="myform" class="forms">
+  <header>Aging AP Dokter Belum Diverifikasi </header>
+  <input type="hidden" name="xls" id="xls" value="">
+  <input type="hidden" name="show" id="show" value="">
+  <div class="form-bg padding-10">
+    <table style="width: 100%" class="typ1 strp">
+            <tr>
+                    <td class="label" style="width: 30%">Sampai Dengan Tanggal</td>
+                    <td><input type="text" readonly="readonly" id="tgl1" name="tgl1" size="10" value="{VTGL1}" />
+                    <img src="images/date_picker.gif" width="16" align="top" onclick="return showCalendar('tgl1', 'dd-mm-y')" />
+            </td>
+            </tr>
+            <tr>
+                    <td class="label">Dokter</td><td>{cb_dokter}</td>
+            </tr>
+    </table>
+    <input type="button" class="btn btn-primary" value="Views" onclick="show_data();">
+    <input type="button" class="btn btn-primary" value="XLS" onclick="show_data('yes');">
+  </div>
+  </form>
+  <!-- END DYNAMIC BLOCK: search -->
+  <div class="listing">
+  <table style="width:100%" class="typ1 strp">
+          <tr>
+                  <th width="2%">No</th><th>Nama Dokter</th><th width="20%">Nominal Sisa</th>
+          </tr>
+          <tbody>
+          <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr>
+          <td>{vno}</td><td>{nama_dokter}</td><td style="text-align: right;">{nominal}</td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+    <tfoot>
+    <tr  style="text-align: right">
+          <td colspan="2">Total</td><td>{total}</td>
+    </tr>
+    </tfoot>
+  </table>
+  </div>
+</div>
+<script type="text/javascript">
+
+function show_data(myxls){
+   document.getElementById('show').value = 'yes';
+   if(myxls=='yes'){
+        document.getElementById('xls').value = 'yes';
+        $('#myform').attr('action','?mod=accounting_report_noheader&cmd=utang_dokter_belum_proses');
+   }
+   else
+   {
+        document.getElementById('xls').value = '';
+        $('#myform').attr('action','?mod=accounting_report&cmd=utang_dokter_belum_proses');
+
+   }
+   $('#myform').submit();
+}
+</script>
+<!-- end utang_dokter_belum_proses.html -->

@@ -1,0 +1,165 @@
+<!-- start form_post_anaesthesia_recovery -->
+<form name="frm" id="frm" action="?mod=dok_keperawatan_frame&cmd=form_post_anaesthesia_recovery_act&cmd_to={v_cmd_to}" method="post">
+<input name="regpid" type="hidden" value="{vregpid}" />
+<input name="pid" type="hidden" value="{vpid}" />
+<div class="tableInfo" style="margin:0;">Post Anaethesia Recovery</div>
+<table width="100%"  align="center"   >
+  <tr> 
+    <td class="label">Pre - existing Disease (s) </td>
+  </tr>
+  <tr> 
+    <td><input name="c_ihd_pre_existing_disease" type="checkbox" {text_mode} id="c_ihd_pre_existing_disease" value="1" {vc_ihd_pre_existing_disease} />
+IHD &nbsp;&nbsp;
+  <input name="c_hpt_pre_existing_disease" type="checkbox" {text_mode} id="c_hpt_pre_existing_disease" value="1" {vc_hpt_pre_existing_disease} />
+HPT &nbsp;&nbsp;
+<input name="c_dm_pre_existing_disease" type="checkbox" {text_mode} id="c_dm_pre_existing_disease" value="1" {vc_dm_pre_existing_disease} />
+DM &nbsp;&nbsp;
+<input name="c_tobacco_abuse_pre_existing_disease" type="checkbox" {text_mode} id="c_tobacco_abuse_pre_existing_disease" value="1" {vc_tobacco_abuse_pre_existing_disease} />
+Tobacco abuse &nbsp;&nbsp;
+<input name="c_coad_pre_existing_disease" type="checkbox" {text_mode} id="c_coad_pre_existing_disease" value="1" {vc_coad_pre_existing_disease} />
+COAD &nbsp;&nbsp;
+<input name="c_asthma_pre_existing_disease" type="checkbox" {text_mode} id="c_asthma_pre_existing_disease" value="1" {vc_asthma_pre_existing_disease} />
+Asthma &nbsp;&nbsp;
+<input name="c_alcohol_abuse_pre_existing_disease" type="checkbox" {text_mode} id="c_alcohol_abuse_pre_existing_disease" value="1" {vc_alcohol_abuse_pre_existing_disease} />
+Alcohol abuse &nbsp;&nbsp;
+<input name="c_obesty_pre_existing_disease" type="checkbox" {text_mode} id="c_obesty_pre_existing_disease" value="1" {vc_obesty_pre_existing_disease} />
+Obesty &nbsp;&nbsp;
+<input name="c_other_pre_existing_disease" type="checkbox" {text_mode} id="c_other_pre_existing_disease" value="1" {vc_other_pre_existing_disease} />
+Other, specify &nbsp;&nbsp;
+<input name="other_pre_existing_disease" type="text"  id="other_pre_existing_disease" value="{vother_pre_existing_disease}" {text_mode} /></td>
+  </tr>
+</table>
+
+<table width="100%"  align="center"   >
+  <tr>
+    <td colspan="6" class="label">Intra - operative Events </td>
+  </tr>
+  <tr>
+    <td width="17%"><input name="c_uneventful_intra_operative_events" type="checkbox" {text_mode} id="c_uneventful_intra_operative_events" value="1" {vc_uneventful_intra_operative_events} /> 
+      Uneventful</td>
+    <td width="17%"><input name="c_iv_acces_intra_operative_events" type="checkbox" {text_mode} id="c_iv_acces_intra_operative_events" value="1" {vc_iv_acces_intra_operative_events} />
+      IV Access </td>
+    <td width="17%"><input name="c_difficult_intubation_intra_operative_events" type="checkbox" {text_mode} id="c_difficult_intubation_intra_operative_events" value="1" {vc_difficult_intubation_intra_operative_events} />
+      Difficult Intubation </td>
+    <td width="17%"><input name="c_failed_intubation_intra_operative_events" type="checkbox" {text_mode} id="c_failed_intubation_intra_operative_events" value="1" {vc_failed_intubation_intra_operative_events} />
+      Failed Intubation </td>
+    <td width="17%"><input name="c_aspiration_intra_operative_events" type="checkbox" {text_mode} id="c_aspiration_intra_operative_events" value="1" {vc_aspiration_intra_operative_events} />
+      Aspiration </td>
+    <td><input name="c_hypoventilation_intra_operative_events" type="checkbox" {text_mode} id="c_hypoventilation_intra_operative_events" value="1" {vc_hypoventilation_intra_operative_events} />
+      Hypoventilation </td>
+  </tr>
+  <tr>
+    <td><input name="c_airway_obstruction_intra_operative_events" type="checkbox" {text_mode} id="c_airway_obstruction_intra_operative_events" value="1" {vc_airway_obstruction_intra_operative_events} /> 
+      Airway Obstruction</td>
+    <td><input name="c_laryngospasm_intra_operative_events" type="checkbox" {text_mode} id="c_laryngospasm_intra_operative_events" value="1" {vc_laryngospasm_intra_operative_events} />
+      Laryngospasm </td>
+    <td><input name="c_bronchospasm_intra_operative_events" type="checkbox" {text_mode} id="c_bronchospasm_intra_operative_events" value="1" {vc_bronchospasm_intra_operative_events} />
+      Bronchospasm </td>
+    <td><input name="c_hypotension_intra_operative_events" type="checkbox" {text_mode} id="c_hypotension_intra_operative_events" value="1" {vc_hypotension_intra_operative_events} />
+      Hypotension </td>
+    <td><input name="c_hypertension_intra_operative_events" type="checkbox" {text_mode} id="c_hypertension_intra_operative_events" value="1" {vc_hypertension_intra_operative_events} />
+      Hypertension </td>
+    <td><input name="c_arrhythmias_intra_operative_events" type="checkbox" {text_mode} id="c_arrhythmias_intra_operative_events" value="1" {vc_arrhythmias_intra_operative_events} />
+      Arrhythmias </td>
+  </tr>
+  <tr>
+    <td><input name="c_myocardial_ischaemia_intra_operative_events" type="checkbox" {text_mode} id="c_myocardial_ischaemia_intra_operative_events" value="1" {vc_myocardial_ischaemia_intra_operative_events} /> 
+      Myocardial Ischaemia</td>
+    <td><input name="c_convulsion_intra_operative_events" type="checkbox" {text_mode} id="c_convulsion_intra_operative_events" value="1" {vc_convulsion_intra_operative_events} />
+      Convulsion </td>
+    <td><input name="c_total_spinal_intra_operative_events" type="checkbox" {text_mode} id="c_total_spinal_intra_operative_events" value="1" {vc_total_spinal_intra_operative_events} />
+      Total Spinal </td>
+    <td><input name="c_shivering_intra_operative_events" type="checkbox" {text_mode} id="c_shivering_intra_operative_events" value="1" {vc_shivering_intra_operative_events} />
+      Shivering </td>
+    <td><input name="c_hypothermia_intra_operative_events" type="checkbox" {text_mode} id="c_hypothermia_intra_operative_events" value="1" {vc_hypothermia_intra_operative_events} />
+      Hypothermia </td>
+    <td><input name="c_prolonged_reversal_intra_operative_events" type="checkbox" {text_mode} id="c_prolonged_reversal_intra_operative_events" value="1" {vc_prolonged_reversal_intra_operative_events} />
+      Prolonged Reversal </td>
+  </tr>
+  <tr>
+    <td><input name="c_equipment_failure_intra_operative_events" type="checkbox" {text_mode} id="c_equipment_failure_intra_operative_events" value="1" {vc_equipment_failure_intra_operative_events} /> 
+      Equipment Failure</td>
+    <td><input name="c_drug_reaction_intra_operative_events" type="checkbox" {text_mode} id="c_drug_reaction_intra_operative_events" value="1" {vc_drug_reaction_intra_operative_events} />
+      Drug Reaction </td>
+    <td><input name="c_partial_block_intra_operative_events" type="checkbox" {text_mode} id="c_partial_block_intra_operative_events" value="1" {vc_partial_block_intra_operative_events} />
+      Partial Block </td>
+    <td><input name="c_failed_regional_intra_operative_events" type="checkbox" {text_mode} id="c_failed_regional_intra_operative_events" value="1" {vc_failed_regional_intra_operative_events} />
+      Failed Regional </td>
+    <td><input name="c_other_intra_operative_events" type="checkbox" {text_mode} id="c_other_intra_operative_events" value="1" {vc_other_intra_operative_events} />
+      Other </td>
+    <td><input name="other_intra_operative_events" type="text" id="other_intra_operative_events" value="{vother_intra_operative_events}" {text_mode} /></td>
+  </tr>
+  <tr>
+    <td>&nbsp;</td>
+	<td>&nbsp;</td>
+	<td>&nbsp;</td>
+	<td>Anaesthetist</td>
+	<td colspan="2"><input name="anaesthetist_intra_operative_events" type="text" id="anaesthetist_intra_operative_events" value="{vanaesthetist_intra_operative_events}" {text_mode} /></td>
+	</tr>
+</table>
+
+<table width="100%"  align="center"   >
+  <tr>
+    <td class="label">Blood Transfusion  </td>
+  </tr>
+  <tr>
+    <td>
+		&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+		<input name="blood_transfusion" type="radio" value="t" {vblood_transfusion_t} {radio_mode} />
+		Yes
+		<input name="blood_transfusion" type="radio" value="f" {vblood_transfusion_f} {radio_mode} />
+	  No	</td>
+  </tr>
+</table>
+
+<table width="100%"  align="center"   >
+  <tr>
+    <td colspan="7" class="label">Recovery Room Events </td>
+  </tr>
+  
+  
+  <tr>
+    <td width="15%"><input name="c_central_depression_recovery_room_events" type="checkbox" {text_mode} id="c_central_depression_recovery_room_events" value="1" {vc_central_depression_recovery_room_events} />
+      Central Depression </td>
+    <td width="15%"><input name="c_nausea_recovery_room_events" type="checkbox" {text_mode} id="c_nausea_recovery_room_events" value="1" {vc_nausea_recovery_room_events} />
+      Nausea </td>
+    <td width="15%"><input name="c_vomiting_recovery_room_events" type="checkbox" {text_mode} id="c_vomiting_recovery_room_events" value="1" {vc_vomiting_recovery_room_events} />
+      Vomiting</td>
+    <td width="15%"><input name="c_shivering_recovery_room_events" type="checkbox" {text_mode} id="c_shivering_recovery_room_events" value="1" {vc_shivering_recovery_room_events} />
+      Shivering </td>
+    <td width="15%"><input name="c_bradycardia_recovery_room_events" type="checkbox" {text_mode} id="c_bradycardia_recovery_room_events" value="1" {vc_bradycardia_recovery_room_events} />
+Bradycardia </td>
+    <td width="15%"><input name="c_hypothension_recovery_room_events" type="checkbox" {text_mode} id="c_hypothension_recovery_room_events" value="1" {vc_hypothension_recovery_room_events} />
+      Hypothension</td>
+    <td><input name="c_hypertension_recovery_room_events" type="checkbox" {text_mode} id="c_hypertension_recovery_room_events" value="1" {vc_hypertension_recovery_room_events} />
+      Hypertension </td>
+  </tr>
+  <tr>
+    <td><input name="c_resp_distress_recovery_room_events" type="checkbox" {text_mode} id="c_resp_distress_recovery_room_events" value="1" {vc_resp_distress_recovery_room_events} />
+      Resp Distress </td>
+    <td><input name="c_iv_access_recovery_room_events" type="checkbox" {text_mode} id="c_iv_access_recovery_room_events" value="1" {vc_iv_access_recovery_room_events} />
+      IV Access </td>
+    <td><input name="c_restlessness_recovery_room_events" type="checkbox" {text_mode} id="c_restlessness_recovery_room_events" value="1" {vc_restlessness_recovery_room_events} />
+      Restlessness</td>
+    <td><input name="c_inadequate_recovery_room_events" type="checkbox" {text_mode} id="c_inadequate_recovery_room_events" value="1" {vc_inadequate_recovery_room_events} />
+      Inadequate</td>
+    <td><input name="c_surgical_complication_recovery_room_events" type="checkbox" {text_mode} id="c_surgical_complication_recovery_room_events" value="1" {vc_surgical_complication_recovery_room_events} />
+Surgical Complication </td>
+    <td><input name="c_other_recovery_room_events" type="checkbox" {text_mode} id="c_other_recovery_room_events" value="1" {vc_other_recovery_room_events} />
+      Other </td>
+    <td><input name="other_recovery_room_events" type="text" id="other_recovery_room_events" value="{vother_recovery_room_events}" {text_mode} /></td>
+  </tr>
+  <tr>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+    <td>GA Nurse </td>
+    <td colspan="3"><input name="ga_nurse_recovery_room_events" type="text" id="ga_nurse_recovery_room_events" value="{vga_nurse_recovery_room_events}" {text_mode} /></td>
+  </tr>
+</table>
+
+<center>
+  {v_button}
+  </center>
+</form>
+<!-- end form_post_anaesthesia_recovery -->

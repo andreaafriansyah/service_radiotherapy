@@ -1,0 +1,225 @@
+<!-- start setup_tipe_laporan_perusahaan_inap.html -->
+<script language="JavaScript">
+function to_right()
+{
+	obj1 = frm.list_kolom;
+	obj2 = GetObjectByName("kolom[]");
+	//obj2 = frm.kolom;
+	exist = false; // exist = udah ada di kolom kanan
+	for(i=0; i<obj1.length; i++)
+	{
+		if(obj1.options[i].selected)
+		{
+			for(j=0; j<obj2.length; j++)
+			{
+				if(obj1.options[i].value==obj2.options[j].value)
+				{
+					exist = true;
+					break;
+				}
+			}
+			if(!exist)
+			{
+				o = new Option(obj1.options[i].text,obj1.options[i].value);
+				obj2.options[obj2.length]= o;
+			}
+			exist = false;
+		}
+	}
+}
+
+function removeKolom()
+{
+	//obj2 = frm.kolom;
+	obj2 = GetObjectByName("kolom[]");
+	k = obj2.length - 1;
+	for(k; k > -1; k--)
+	{
+		if(obj2.options[k].selected)
+			obj2.options[k] = null;
+	}
+}
+function ClearCBBox(CbBox)
+{
+    len = GetObjectByName(CbBox).options.length ;
+    for( i=len-1;i>=0;i--)
+      GetObjectByName(CbBox).options[i]=null ;
+}
+function SelectAllCBBox(CbBox)
+{
+    len = GetObjectByName(CbBox).options.length ;
+    for( i=len-1;i>=0;i--)
+      GetObjectByName(CbBox).options[i].selected = true ;
+}
+function UnSelectAllCBBox(CbBox)
+{
+    len = GetObjectByName(CbBox).options.length ;
+    for( i=len-1;i>=0;i--)
+      GetObjectByName(CbBox).options[i].selected = false ;
+}
+
+function view_sample(spid)
+{
+	var arrCol = new Array();
+	switch (spid) {
+	case 0 :
+	  arrCol = Array(0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21);
+	  break;
+	case 1 :
+	  arrCol = Array(0,2,4,6,9,10,12,14,15,17,20,21);
+	  break;
+	case 2 :
+	  arrCol = Array(0,2,4,5,6,9,10,12,14,15,17,20,21);
+	  break;
+	case 3 :
+	  arrCol = Array(0,2,4,6,9,10,12,14,15,17,18,19,21);
+	  break;
+	case 4 :
+	  arrCol = Array(0,2,4,6,9,10,12,13,14,16,17,18);
+	  break;
+	case 5 :
+	  arrCol = Array(0,2,4,6,9,10,12,14,15,17,21);
+	  break;
+	case 6 :
+	  arrCol = Array(0,2,5,6,9,10,13,14,15,17,21);
+	  break;
+	case 7 :
+	  arrCol = Array(0,2,3,4,6,7,8,9,10,12,14,15,17,20,21);
+	  break;
+	case 8 :
+	  arrCol = Array(0,2,3,4,6,7,8,9,10,12,14,15,17,21);
+	  break;
+	  
+	default :
+	  arrCol = Array(0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21);
+	} 
+	
+	obj1 = frm.list_kolom;
+	obj2 = GetObjectByName("kolom[]");
+	
+	UnSelectAllCBBox('list_kolom');
+	
+	for(a=0; a<arrCol.length; a++)
+	{
+		//window.alert(obj1.options[arrCol[a]].value);
+		obj1.options[arrCol[a]].selected=true;
+	}
+	ClearCBBox("kolom[]");
+	to_right();
+	SelectAllCBBox("kolom[]");
+
+	/*objFrame = GetObjectByName("sample_frame");
+	url = "?mod=report_company_bill_rekap_sample&is_inpatient={VIS_INP}";
+	for(b=0; b<obj2.length; b++)
+	{
+		url += "&kolom[]=" + obj2.options[b].value;
+	}
+	objFrame.location = url;*/
+
+}
+function view_sample2()
+{
+	obj2 = GetObjectByName("kolom[]");
+	SelectAllCBBox("kolom[]");
+	
+	objFrame = GetObjectByName("sample_frame");
+	url = "?mod=report_company_bill_rekap_sample&is_inpatient={VIS_INP}";
+	for(b=0; b<obj2.length; b++)
+	{
+		url += "&kolom[]=" + obj2.options[b].value;
+	}
+	objFrame.location = url;
+}
+function init_kolom(arrCol)
+{	
+	obj1 = frm.list_kolom;
+	obj2 = GetObjectByName("kolom[]");
+	
+	UnSelectAllCBBox('list_kolom');
+	
+	for(a=0; a<arrCol.length; a++)
+	{
+		//window.alert(arrCol[a]);
+		obj1.options[arrCol[a]].selected=true;
+	}
+	ClearCBBox("kolom[]");
+	to_right();
+	SelectAllCBBox("kolom[]");
+
+	objFrame = GetObjectByName("sample_frame");
+	url = "?mod=report_company_bill_rekap_sample&is_inpatient={VIS_INP}";
+	for(b=0; b<obj2.length; b++)
+	{
+		url += "&kolom[]=" + obj2.options[b].value;
+	}
+	objFrame.location = url;
+}
+</script>
+
+<div class="popwrap">
+
+<form name="frm" id="frm" method="post" action="?mod=penjamin_popup&cmd=act_add_tipe_laporan&is_inpatient={VIS_INP}&fptid={VFPTID}" onSubmit="SelectAllCBBox('kolom[]');" class="forms clear">
+	<header>{Setup Tipe Laporan Piutang}</header>
+	<div class="padding-10 form-bg">
+		<fieldset class="trd">
+			<div>
+				<label>{Nama Tipe} </label>
+				<input name="nama_tipe" type="text"  id="nama_tipe" value="{VNAMA_TIPE}" size="30"> 
+			</div>
+			</fieldset>
+			<fieldset class="sxt">
+			<div>
+				<label class="float-fix">Discount</label>
+				<input class="float" style="width: 40px;" name="discount" type="text"  id="discount" value="{VDISC}" size="6">
+				<span class="float append text">%</span>
+			</div>
+		</fieldset>
+		<fieldset>
+			<div>
+				<label>{Deskripsi}</label>
+				<textarea name="description" cols="30" id="description">{VDESC}</textarea>
+			</div>
+		</fieldset>
+	</div>
+	<table width="100%" class="typ2">
+		<thead>
+		    <tr align="center" > 
+		      <th width="45%">{Kolom Tersedia}</th>
+		      <th></th>
+		      <th width="45%">{Kolom Yang Ditampilkan}</th>
+		    </tr>
+		</thead>
+		<tbody>
+			<tr> 
+				<td style="padding: 1px;">
+					<select name="list_kolom" size="15" multiple  id="list_kolom">
+					{optListKolom}
+					</select>
+				</td>
+				<td style="text-align: center; vertical-align: middle;">
+					<input class="btn btn-default" type="button" name="Button" value="   &gt;&gt;   "  onClick="to_right();">
+					<br><br> 
+					<input class="btn btn-default" type="button" name="Button" value="   &lt;&lt;   "  onClick="removeKolom();"> 
+				</td>
+				<td style="padding: 1px;">
+					<select name="kolom[]" id="kolom[]" size="15" multiple ></select>
+				</td>
+			</tr>
+		</tbody>
+	</table>
+
+  	<footer>
+  		<div class="left">
+	  		<input class="btn btn-default" type="button" name="Button" value="Preview" onClick="view_sample2();" >
+			<input class="btn btn-default" type="button" name="Button" value="{Batal}"  onClick="window.close();"></td>
+        </div>
+        <input class="btn btn-primary" type="submit" name="Submit" value="{Simpan}" > 
+    </footer>
+
+</form>
+
+</div>
+<script language="JavaScript">
+	{INIT_KOLOM}
+</script>
+<!-- end setup_tipe_laporan_perusahaan_inap.html -->

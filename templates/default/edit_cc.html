@@ -1,0 +1,131 @@
+<!-- START: edit_cc.html -->
+
+<script type="text/javascript">
+	function updateThis (f)
+	{
+		var cc_number = arguments[1];
+		var origin = arguments[2];
+		var cc_tipe = arguments[3];
+		var auth_num = arguments[4];
+		var batch_num = arguments[5];
+		var bpayid = arguments[6];
+		var vis_show = MWJ_findObj('show_table').value;
+
+		if (vis_show == "f")
+		{
+			MWJ_findObj('btnSubmit').style.display = "none";
+			MWJ_findObj('show_table').style.display = "none";
+			f.value = "Ubah";
+			document.getElementById('show_table').value = "t";
+		}
+		else
+		{
+			MWJ_findObj('btnSubmit').style.display = "";
+			MWJ_findObj('show_table').style.display = "";
+			f.value = "Cancel";
+			document.getElementById('show_table').value = "f";
+		}
+
+		document.getElementById('cc_number').value = cc_number;
+		for (i = 0; i < document.getElementById('cc_id').length; i++)
+		{
+			if (document.getElementById('cc_id').options[i].value == origin)
+				document.getElementById('cc_id').selectedIndex = i;
+		}
+
+		for (i = 0; i < document.all('cc_status').length; i++)
+		{
+			if (document.all('cc_status')[i].value == cc_tipe)
+				document.all('cc_status')[i].checked = true;
+		}
+
+		document.getElementById('auth_num').value = auth_num;
+		document.getElementById('batch_num').value = batch_num;
+		document.getElementById('bpayid').value = bpayid;
+		document.getElementById('btnSubmit').disabled = false;
+	}
+</script>
+
+<div class="general-container">
+	<div class="header">{{Edit Pembayaran Dengan Debet Atau Credit}}</div>
+
+	<table width="100%" class="typ1 strp">
+		<thead>
+			<tr>
+				<th>{nocc}</th>
+				<th>{cocc}</th>
+				<th>{tipecc}</th>
+				<th>{noauth}</th>
+				<th>{nobatch}</th>
+				<th>{fungsi}</th>
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr>
+				<td align="center">{vnocc}</td>
+				<td align="center">{vcocc}</td>
+				<td align="center">{vtipecc}</td>
+				<td align="center">{vnoauth}</td>
+				<td align="center">{vnobatch}</td>
+				<td align="center">{vfungsi}</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+	</table>
+
+	<form name="frm" id="frm"  method="POST" class="forms" onSubmit="document.getElementById('aksi').value = 'yes';this.submit();">
+		<input type="hidden" name="regpid" id="regpid" value="{regpid}" />
+		<input type="hidden" name="bpid" id="bpid" value="{bpid}" />
+		<input type="hidden" name="bpayid" id="bpayid" value="" />
+		<input type="hidden" name="aksi" id="aksi" value="no" />
+
+		<div class="form-bg padding-10" id="show_table" style="display: none;">
+            <fieldset class="thd">
+                <div>
+                    <label>{NOMOR}</label>
+                    <input type="text" name="cc_number" id="cc_number" value="" />
+                </div>
+            </fieldset>
+
+            <fieldset class="thd">
+                <div>
+                    <label>{ORIGIN}</label>
+                    {VORIGIN}
+                </div>
+            </fieldset>
+
+            <fieldset class="thd">
+                <div>
+                    <label>{TYPE}</label>
+                    <span>
+                    	<input type="radio" name="cc_status" id="cc_status" value="1" checked="" /> {{Credit}}
+                    	<input type="radio" name="cc_status" id="cc_status" value="2" /> {{Debet}}
+                    	<input type="radio" name="cc_status" id="cc_status" value="3" /> {{BCA CARD}}
+                    </span>
+                </div>
+            </fieldset>
+
+            <fieldset class="hlf">
+                <div>
+                    <label>{NAUTH}</label>
+                    <input type="text" name="auth_num" id="auth_num" value="" />
+                </div>
+            </fieldset>
+
+            <fieldset class="hlf">
+                <div>
+                    <label>{BATCH}</label>
+                    <input type="text" name="batch_num" id="batch_num" value="" />
+                </div>
+            </fieldset>
+        </div>
+
+		<footer>
+			<input class="btn btn-primary" type="submit" name="btnSubmit" id="btnSubmit" value="{SIMPAN}" disabled="" style="display: none;" />
+		    <input class="btn btn-default" type="button" name="tutup" value="{{Tutup}}" onclick="window.close()" />
+		</footer>
+	</form>
+</div>
+
+<!-- END edit_cc.html -->

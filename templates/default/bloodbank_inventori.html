@@ -1,0 +1,84 @@
+<!-- start bloodbank_inventori.html -->
+<script language="javascript">
+function chkform_addform(frm)
+{
+	if (!checkBlank(GetObjectByName("no_terima"))) return false;
+	var vjml = 0;
+	for(var i=0;i<GetObjectByName("jml").value;i++)
+	{
+		<!-- BEGIN DYNAMIC BLOCK: rowjs -->
+		if (GetObjectByName("ktg[{VPARAMID}]").value!='') vjml = vjml + 1;		
+		<!-- END DYNAMIC BLOCK: rowjs -->
+	}
+	if(vjml < 1) {
+		alert('Please fill with data first');
+		return false;
+	}
+	return true;
+}
+</script>
+<h1>{TITLE}</h1>
+<form id="form1" name="form1" method="post" action="?mod=bloodbank_inventory_act&{SID}" onsubmit="return chkform_addform(this);">
+      <table width="100%"    >
+      <tr>
+        <td colspan="3"class="group label">I. {PENERIMAAN_DARAH}  </td>
+        </tr>
+      <tr>
+        <td class="label" width="20%">{No_Penerimaan} </td>
+        <td><input type="text"  name="no_terima" /></td>
+      </tr>
+      <tr>
+        <td class="label">{Nama_Penerima} </td>
+        <td>{V_NP}</td>
+        </tr>
+      <tr>
+        <td class="label">{Asal_Darah} </td>
+        <td>{V_NAMA}</td>
+      </tr>
+      <tr>
+        <td class="label">{Tanggal_Masuk} </td>
+        <td><select name="dd" >{VDD}
+        </select> 
+          / 
+          <select name="mm" >{VMM}
+          </select> 
+          / 
+          <select name="yy" >{VYY}
+          </select></td>
+        </tr>
+      <tr>
+        <td class="label">{Keterangan}</td>
+        <td><textarea name="ket" ></textarea></td>
+        </tr>
+      
+      <tr>
+        <td class="group label" colspan="3">II. {DAFTAR_DARAH_YANG_DITERIMA} </td>
+        </tr>
+      <tr>
+        <td class="label">{HARAP_DITERIMA} </td>
+        </tr>
+		
+		<!-- BEGIN DYNAMIC BLOCK: row -->
+      <tr>
+        <td class="label"><u>{VGROUP}</u></td>
+        </tr>
+      
+	  <!-- BEGIN DYNAMIC BLOCK: row1 -->
+      <tr>
+        <td  class="label">{VPARAM}          </td>
+        <td width="10%"><input type="text" name="cc[{VPARAMID}]" size="7" /> 
+          cc </td>
+        <td><input type="text" name="ktg[{VPARAMID}]" size="7" /> 
+          {kantong} </td>
+        </tr>
+		<!-- END DYNAMIC BLOCK: row1 -->
+		 <!-- END DYNAMIC BLOCK: row -->
+    </table> 
+	<input type="submit" name="Submit" value="{Simpan} " />
+	<input name="jml" type="hidden" id="jml" value="{jml}">
+	&nbsp;&nbsp;
+    <input name="Button" type="button" id="Submit" value=" {Kembali} "  onClick="history.go(-1);" />	</td>
+
+    <!-- end bloodbank_inventori.html -->
+</form>
+ 

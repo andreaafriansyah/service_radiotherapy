@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<layout>
+<top>
+<part type="graphical" name="user" sub="auth" />
+<!--part type="graphical" name="doctor" sub="view_module_name" />
+<part type="graphical" name="doctor" sub="doctor_menu" />
+<part type="graphical" name="doctor" sub="doctor_setup_submenu" /-->
+<part type="graphical" name="masterdata" sub="view_module_name" />
+<part type="graphical" name="masterdata" sub="masterdata_menu" />
+<part type="graphical" name="doctor" sub="doctor_setup_submenu" />
+</top>
+<mid><part type="graphical" name="doctor" sub="doctor_detail" /></mid>
+<low><part type="graphical" name="blank" sub="blank" /></low>
+</layout>

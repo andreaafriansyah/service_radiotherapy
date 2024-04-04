@@ -1,0 +1,26 @@
+<!-- START: top_menu.html -->
+
+<script type="text/javascript">
+    $(function() {
+        $('.subs').droppy({speed: 300});
+    });
+</script>
+<style>
+    #subs { margin-top: -50px; }
+    body { padding-top: 50px; }
+</style>
+<div id="subs">
+
+    <!-- B: Submenus -->
+    <ul class="subs">
+        <!-- BEGIN DYNAMIC BLOCK: lst -->
+        <li {CLS}><a href='{TOP}'><img src="images/icons/topmenu/{IMG}" alt="">{TITLE}</a>
+            {ISI}
+        </li>
+        <!-- END DYNAMIC BLOCK: lst -->
+    </ul>
+    <!-- E: Submenus -->
+
+</div>
+
+<!-- END: top_menu.html -->

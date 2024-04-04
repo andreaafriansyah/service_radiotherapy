@@ -1,0 +1,58 @@
+<!-- start view_detail_overtime.html -->
+<script language="JavaScript"> 
+function printPage() { 
+if(document.all) { 
+document.all.divButtons.style.visibility = 'hidden'; 
+window.print(); 
+document.all.divButtons.style.visibility = 'visible'; 
+} else { 
+document.getElementById('divButtons').style.visibility = 'hidden'; 
+window.print(); 
+document.getElementById('divButtons').style.visibility = 'visible'; 
+} 
+} 
+</script> 
+
+<div class="print">
+<h1 align="center">OVERTIME</h1>
+
+<table width="80%" class="cleared">
+  <tr>    
+    <td colspan="5" width="10%">Name</td>
+    <td colspan="3">: {VNAMA}</td>
+  </tr>
+  <tr> 
+    <td colspan="5" width="10%">Periode</td>
+    <td width="60%">: {VPERIODE} {VTAHUN}</td>
+    <td width="10%">Status</td>
+    <td width="20%">: {VAPPROVE}</td>
+  </tr>
+</table>
+<table width="80%">
+    
+    <tr> 
+        <th width="100">{TANGGAL}</th>
+        <th width="163">{LOKASI}</th>
+        <th colspan="2">{DURASI}</th>
+        <th width="100">{LIBUR}</th>
+    </tr>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr> 
+        <td>{VTANGGAL}</td>
+        <td>{VLOKASI}</td>
+        <td colspan="2">{VDURASI}</td>
+        <td>{VLIBUR}</td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+    <!--tr> 
+        <td colspan="5">{MESSAGE}</td>
+    </tr-->
+</table>
+</div>
+<div style="text-align: center;" id="divButtons">
+  <input type="button" value = "Print" onclick="printPage()">
+	<input type="button" value = "Close" onclick="JavaScript:window.close();">
+</div>
+  
+
+<!-- end view_detail_overtime.html -->

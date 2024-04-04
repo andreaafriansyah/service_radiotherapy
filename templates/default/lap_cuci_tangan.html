@@ -1,0 +1,162 @@
+<script type="text/javascript">
+function open_new() {
+    window.location.replace("?mod=mutu&cmd=lap_cuci_tangan_add");
+}
+
+function do_printxls(type) {
+    $link = "printnew.php?mod=mutu_nh&cmd=lap_cuci_tangan";
+    $link += "&tgl1=" + frm.tgl1.value;
+    $link += "&tgl2=" + frm.tgl2.value;
+    $link += "&unit=" + frm.unit.value;
+
+    if (type == 1) {
+        $link += "&is_excel=yes";
+        window.location.replace($link);
+    } else {
+        $link += "&is_print=yes";
+        popFullScreen($link);
+    };
+}
+
+function cek_all(o) {
+    var new_cek = o.checked ? true : false;
+
+    for (i = 1; i <= '{VJML}'; i++) {
+        obj = MWJ_findObj("mutu" + i);
+        obj.checked = new_cek;
+    }
+}
+
+function PrintPage(x) {
+    $link = "?mod=mutu_nh&cmd=lap_cuci_tangan";
+    $link += "&tgl1=" + frm.tgl1.value;
+    $link += "&tgl2=" + frm.tgl2.value;
+    $link += "&unit=" + frm.unit.value;
+    $link += "&mctid=";
+
+    // alert(form1.ruangan.value);
+    // die();
+
+    var koma = '';
+    started = false;
+    arr = new Array();
+    for (i = 1; i <= '{VJML}'; i++) {
+        obj = MWJ_findObj("mutu" + i);
+
+        /*if (obj.checked)
+        {
+          if (started) koma = ",";
+
+          $link += koma + obj.value;
+          started = true;
+        }*/
+
+        if ($("#mutu" + i).is(":checked")) {
+            if (started) koma = ",";
+
+            $link += koma + obj.value;
+            started = true;
+        }
+    }
+    // alert(obj.checked);
+    if (koma == '' && started == false) {
+        alert('Pilih terlebih dahulu data mana yang akan di cetak !');
+        return false;
+    }
+
+    $link += "&Submit=yes";
+    $link += "&is_print=yes";
+    $link += "&{SID}";
+
+    popFullScreen($link);
+}
+</script>
+<style type="text/css">
+.listing thead th {
+    white-space: nowrap;
+}
+
+.listing tbody td {
+    white-space: nowrap;
+    min-width: 100px;
+}
+</style>
+<!-- <h1>{TITLE}</h1> -->
+<form name="frm" id="frm" method="POST" action="?mod=mutu&cmd=lap_cuci_tangan&{SID}" class="forms" style="width: ;">
+    <header>
+        {TITLE}
+    </header>
+    <div class="padding-10 form-bg">
+        <fieldset class="fth">
+            <div>
+                <label class="float-fix">Periode</label>
+                <input type="text" size="25" name="tgl1" value="{TGL}" readonly class="float" style="width: 30%;">
+                <span class="float append fas fa-calendar" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+                <span class="float" style="width: 10%; text-align: center;">S/D</span>
+                <input type="text" size="25" name="tgl2" value="{TGL2}" readonly class="float" style="width: 30%;">
+                <span class="float append fas fa-calendar" onclick="return showCalendar('tgl2', 'dd-mm-y')"></span>
+            </div>
+        </fieldset>
+        <fieldset class="sxt">
+            <div>
+                <label for="">UNIT</label>
+                {CBUNIT}
+            </div>
+        </fieldset>
+    </div>
+    <!-- <table width="100%">
+		<tr>
+	    	<td class="Label" width="20%">Periode</td>
+	    	<td>
+				<input type="text" id="tgl1" name="tgl1" value="{TGL}" maxlength="10" size="26" />
+				<img width="16"  onclick="return showCalendar('tgl1', 'dd-mm-y')" src="images/date_picker.gif" />
+	    		sampai
+				<input type="text" id="tgl2" name="tgl2" value="{TGL2}" maxlength="10" size="26" />
+				<img width="16"  onclick="return showCalendar('tgl2', 'dd-mm-y')" src="images/date_picker.gif" />
+	    	</td>
+	  </tr>
+    <tr>
+      <td class="Label">Unit</td>
+      <td>
+        {CBUNIT}
+      </td>
+    </tr>
+	</table> -->
+    <footer>
+        <input class="btn btn-primary" type="submit" name="view" id="view" value="{{Lihat}}" />&nbsp;
+        <input class="btn btn-secondary" type="button" name="new" id="new" value="{{New}}" onclick="open_new();" />&nbsp;
+        <input class="btn btn-secondary" type="button" name="print" id="print" value="{{Cetak}}" onclick="PrintPage(1);" />
+        <input class="btn btn-secondary" type="button" name="xls" id="xls" value="{{Export ke Excel}}" onclick="do_printxls(1);" />&nbsp;
+    </footer>
+</form>
+<div class="listing" style="overflow: auto;">
+    <table width="100%" class="typ1 strp">
+        <thead>
+            <tr>
+                <th width="5%"><input type="checkbox" name="cekall" id="cekall" onclick="cek_all(this);" /></th>
+                <th width="5%">No</th>
+                <th>Nama Unit</th>
+                <th>Profesi</th>
+                <th>Nama Pegawai</th>
+                <th>Tanggal</th>
+                <th>Fungsi</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr>
+                <td align="center"><input type="checkbox" name="mutu{no}" id="mutu{no}" value="{mctid}" /></td>
+                <td align="center">{no}</td>
+                <td>{unit}</td>
+                <td>{profesi}</td>
+                <td>{nama}</td>
+                <td>{tanggal}</td>
+                <td align="center">
+                    <a href="?mod=mutu&cmd=lap_cuci_tangan_add&mctid={mctid}&{MYSID}" onclick="location.replace(this.href);"><input type="button" name="edit" value="EDIT"></a>&nbsp;&nbsp;
+                    <a href="?mod=mutu&cmd=act_delete_cuci_tangan&mctid={mctid}&{MYSID}" onclick=" if(confirm('Hapus data ?')){location.replace(this.href);} else {return false;}"><input type="button" name="Delete" value="Delete"></a>
+                </td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+    </table>
+</div>

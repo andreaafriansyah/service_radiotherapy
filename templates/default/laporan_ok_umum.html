@@ -1,0 +1,148 @@
+<!-- start laporan_ok_umum.html-->
+
+<script type="text/javascript">
+function print_data()
+{
+	var tipe_rawat = $('#tipe_rawat').val();
+	var ryear      = $('#ryear').val();
+
+	NewWindow("cetak.php?mod=report_pop&cmd=report_ok_umum&tipe_rawat="+tipe_rawat+"&ryear="+ryear+"&is_print=1","","1800","1800","yes");
+}
+</script>
+<h1>Laporan OK UMUM</h1>
+<form method="post" action='?mod=report_pop&cmd=report_ok_umum'>
+	<input type='hidden' name='is_excel' id='is_excel'/>
+	<table width='100%'>
+		<tr>
+			<td class='label'>Tipe Rawat</td>
+			<td>{COMBO_RAWAT}</td>
+		</tr>
+		<tr>
+			<td class='label' width='10%'>Tahun</td>
+			<td>{COMBO_TAHUN}</td>
+		</tr>
+	</table>
+	<input type='submit' value='Lihat'/>
+	<input type='submit' value='Expor Ke Excel' onClick="document.getElementById('is_excel').value=1;"/>
+	<input type='button' value='Cetak' onclick="print_data();"/>
+</form>
+<div class='listing'>
+	<table width='100%'>
+		<thead>
+			<Tr>
+				<th align='left' colspan=25><font style='color:red'>* Data akan muncul setelah dilakukan pembayaran</font></th>
+			</Tr>
+			<tr>
+				<th rowspan="3">Bulan</th>
+				<TH colspan='16'>JENIS OPERASI</TH>
+				<th colspan='5' rowspan="2">TAGIHAN</th>
+				<th rowspan="3">TOTAL PASIEN</th>
+				<th rowspan="2" colspan="2">
+			</tr>
+			<tr>
+				<th colspan="8">SC</th>
+				<th colspan="8">NON SC</th>
+			</tr>
+			<tr>
+				<th>BC.A</th>
+				<th>BC.U</th>
+				<th>BE.A</th>
+				<th>BE.U</th>
+				<th>KHC.A</th>
+				<th>KHC.U</th>
+				<th>KH.E.A</th>
+				<th>KH.E.U</th>
+				<th>B.C</th>
+				<th>B.E</th>
+				<th>S.C</th>
+				<th>S.E</th>
+				<th>K.C</th>
+				<th>K.E</th>
+				<th>KH.C</th>
+				<th>KH.E</th>
+				<th>Pribadi</th>
+				<th>JKN C</th>
+				<th>JKN P</th>
+				<th>KPS</th>
+				<th>Lain2</th>
+				<th>LK</th>
+				<th>PR</th>
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr>
+				<td>{VBULAN}</td>
+				<td>{VBCA}</td>
+				<td>{VBCU}  </td>
+				<td>{VBEA}  </td>
+				<td>{VBEU}  </td>
+				<td>{VBKCA} </td>
+				<td>{VBKCU} </td>
+				<td>{VBKEA} </td>
+				<td>{VBKEU} </td>
+				<td>{VBC}  </td>
+				<td>{VBE}  </td>
+				<td>{VSC}  </td>
+				<td>{VSE} </td>
+				<td>{VKC} </td>
+				<td>{VKE} </td>
+				<td>{VKHC} </td>
+				<td>{VKHE} </td>
+				<td align=right>{VUMUM} </td>
+				<td align=right>{VJKN_F}</td>
+				<td align=right>{VJKN_P}</td>
+				<td align=right>{VKPS}</td>
+				<td align=right>{VLAIN-LAIN}</td>
+				<td>{VTOTAL}</td>
+				<td>{VLAKI}</td>
+				<td>{VCEWE}</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+
+			<tr><th colspan='25'>Keterangan :</th></tr>
+			<tr><td colspan='5'><table width='100%'>															
+			<Tr><th colspan='2'>BC.A</th><th>:</th><td>Operasi  Besar Cito dengan  dr.Anak</td></tr>
+			<Tr><th colspan='2'>BC.U</th><th>:</th><td>Operasi  Besar Cito dengan  dr.Umum</td></tr>
+			<Tr><th colspan='2'>BE.A</th><th>:</th><td>Operasi  Besar Elektif dengan  dr.Anak</td></tr>
+			<Tr><th colspan='2'>BE.U</th><th>:</th><td>Operasi  Besar Elektif dengan  dr.Umum</td></tr>
+			<Tr><th colspan='2'>KHC.A</th><th>:</th><td>Operasi  Khusus Cito dengan  dr.Anak</td></tr>
+			<Tr><th colspan='2'>KHC.U</th><th>:</th><td>Operasi  Khusus Cito dengan  dr.Umum</td></tr>
+			<Tr><th colspan='2'>KHE.A</th><th>:</th><td>Operasi  Khusus Elektif dengan  dr.Anak</td></tr>
+			<Tr><th colspan='2'>KHE.U</th><th>:</th><td>Operasi  Khusus Elektif dengan  dr.Umum</td></tr>
+
+			
+
+			</Table>
+			</td>
+			<td colspan='4'>
+				<table width='100%'>
+					<tr><th>BC</th><th>:</th><td>Operasi  Besar Cito </td></tr>
+					<tr><th>BE</th><th>:</th><td>Operasi  Besar Elektif</td></tr>
+					<tr><th>SC</th><th>:</th><td>Operasi  Sedang Cito </td></tr>
+					<tr><th>SE</th><th>:</th><td>Operasi  Sedang Elektif</td></tr>
+					<tr><th>KC</th><th>:</th><td>Operasi  Kecil Cito</td></tr>
+					<tr><th>KE</th><th>:</th><td>Operasi  Kecil Elektif</td></tr>
+					<tr><th>KH.C</th><th>:</th><td>Operasi  Khusus Cito </td></tr>
+					<tr><th>KH.E</th><th>:</th><td>Operasi  Khusus Elektif </td></tr>
+			    </table>
+			</td>
+			<td colspan='5'>
+				<table width='100%'>
+					<tr><th>JKN C</th><th>:</th>  <td>tagihan operasi ditanggung oleh BPJS</td></tr>
+					<tr><th>JKN P</th><th>:</th>  <td>tagihan operasi ditanggung sebagian Oleh BPJS</td></tr>
+					<tr><th>KPS</th><th>:</th>  <td>Penjamin KPS</td></tr>
+					<tr><th>Lain2</th><th>:</th>  <td>selain penjamin KPS dan BPJS</td></tr>
+					<tr><th>Pada Kolom tagihan</th><th>:</th> <td>adalah  Harga yang dijamin</td></tr>
+
+				</table>
+			</td>
+			<td colspan='11'>
+				<font style='color:red;font-size:11pt;'>* Data diambil dari order OK dan akan muncul jika sudah dibayar tagihannya</font> <br>
+				<font style='color:red;font-size:11pt;'>* Agar nominalnya akurat, pastikan saya buat bill terpisah untuk tagihan OK nya</font> 
+			</td>
+			</Tr>
+		</tbody>
+	</table>
+</div>
+<!-- end laporan_ok_umum.html-->

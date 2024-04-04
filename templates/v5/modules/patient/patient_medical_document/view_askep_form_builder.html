@@ -1,0 +1,434 @@
+<!-- START: view_askep_form_builder -->
+<style>
+.fb-render {
+  margin: auto;
+  max-width: 1280px
+}
+</style>
+	<script>
+$(document).ready(function() {
+		if(typeof $.fn.datepicker !== 'undefined' && $.isFunction($.fn.datepicker)) {
+        $('.datepicker').each(function()
+        {
+
+            var $this = $(this),
+                dataDateFormat = $this.attr('data-dateformat') || 'dd.mm.yy';
+
+            $this.datepicker({
+                dateFormat  : dataDateFormat,
+                prevText    : '<i class="fa fa-chevron-left"></i>',
+                nextText    : '<i class="fa fa-chevron-right"></i>',
+                todayBtn    : 'linked'
+            });
+
+            // clear memory reference
+            $this = null;
+        });
+}
+});
+	</script>
+<div class="row">
+	<section id="widget-grid">
+		<div class="col-sm-12" style="margin: 10px 0;">
+			<div class="{class_nav}">
+				<div class="side-nav no-padding">
+					{NAV}
+				</div>
+			</div>
+
+			<!-- NEW COL START -->
+			<div class="col-xs-12 {class_nav_col}">
+				{PROFILE_HEADER}
+
+				<div class="row {class_hide}">
+					<div class="col-xs-12 col-sm-12 col-lg12">
+            <div class="well well-clr no-padding txt-color-red">
+              <div class="pull-right" id="divBtnCI">                
+                <a id="myhistIntergrasi" class="btn btn-lg btn-default" data-placement="top" data-original-title="Catatan Terintegrasi" data-toggle="modal" data-target="#entryModal" title="Show History SOAP"><i class="fa fa-outdent"></i></a>
+              </div>
+            </div>
+					</div>
+				</div>
+
+				<section id="widget-grid" class="">
+					<!-- row -->
+					<div class="row">
+						<div class="col-xs-12 col-sm-12 col-md-12 col-lg-12">
+
+							<div id="myTabContent1" class="tab-content clear">
+								<!-- Upload Dokumen -->
+								<div class="tab-pane fade in active" id="Upl">
+									<ul class="neutral-list" id="idUpl">
+										<div class="jarviswidget clear" id="wid-id-0">
+											<header>
+												<span class="widget-icon"><i class="fa fa-user"></i></span>
+												<h2>{{Fill Askep Form}}</h2>
+											</header>
+
+<div id="fb" class="fb-render">
+
+{DATA}
+
+</div>
+
+											<input class="form-control" type="hidden" myid="check_cara" name="alid" value="{ALID}">
+											<input class="form-control" type="hidden" myid="check_cara" name="adlid" value="{ADLID}">
+											<input class="form-control" type="hidden" myid="check_cara" name="pid" value="{PID}">
+											<input class="form-control" type="hidden" myid="check_cara" name="regpid" value="{REGPID}">
+											<input class="form-control" type="hidden" myid="check_cara" name="regnum" value="{regnum}">
+											<input id="save_draft" class="btn btn-primary" type="button"
+												onClick="AskepForm.saveAskep('draft', '{caller}');" 
+												style="display: none;" value=" Save Draft "> </input>
+											<input id="save_final" name="save_final" class="btn btn-primary" type="button" 
+												onClick="AskepForm.saveAskep('final', '{caller}');" 
+												value=" Save "> </input>
+											<input class="btn btn-default" type="button" 
+												onClick="showHistory('templates/v5/modules/patient/patient_medical_document/?cmd=historyAskepForm&pid=' + $('[name=\'pid\']').attr('value') + '&regpid='+ $('[name=\'regpid\']').attr('value') +'&adlid='+ $('[name=\'adlid\']').attr('value'))" 
+												value=" History "> </input>
+											<!-- <input style="display:{VSHOWPRINT}" class="btn" type="button" onClick="printDoc('templates/v5/modules/patient/patient_medical_document/?cmd=printAskepForm&pid=' + $('[name=\'pid\']').attr('value') + '&regpid='+ $('[name=\'regpid\']').attr('value') +'&adlid='+ $('[name=\'adlid\']').attr('value'))" value=" Print "> </input>-->
+											<input style="" class="btn" type="button" 
+												onClick="printDoc('templates/v5/modules/patient/patient_medical_document/?cmd=printAskepForm&pid=' + $('[name=\'pid\']').attr('value') + '&regpid='+ $('[name=\'regpid\']').attr('value') +'&adlid='+ $('[name=\'adlid\']').attr('value'))" 
+												value=" Print "> </input>
+											<input id="butuh_verif" name="butuh_verif" type="checkbox" 
+												value="t" {chk_butuh_verif} {disable_verif}
+											>
+												Butuh Verifikasi DPJP
+											</input>
+
+
+										</div>
+									</ul>
+								</div>
+
+
+							</div>
+						</div>
+					</div>
+				</section>
+			</div>
+		</div>
+	</section>
+</div>
+
+<div class="ajax-loading-animation" id="loading" style="display:none">please wait ...</div>
+
+<template id="tplPatientNotesFromDocument">
+  {|#DataSOAP|}
+  <li class="well well-light margin-10v">
+    <div class="pull-right">
+      <!-- <button class="btn btn-sm btn-default" data-id={|id|} rel="tooltip" title="Print"><i class="fa fa-print"></i></button>
+      <button class="btn btn-sm btn-default" data-id={|id|} rel="tooltip" title="Edit"><i class="fa fa-edit"></i></button> -->
+      <!--button class="btn btn-sm btn-default" id="revisi-note-{|id|}" data-id={|id|} data-source={|source|} rel="tooltip" title="{{Revisi SOAP}}" data-placement="left">
+        <i class="fa fa-edit"></i>
+      </button-->
+      &nbsp;
+      <button class="btn btn-sm btn-default" id="toggle-note-{|id|}" data-id={|id|} rel="tooltip" title="{{Show / Hide Detail}}" data-placement="left">
+        <i class="fa fa-angle-double-down"></i>
+      </button>
+    </div>
+    <strong class="txt-color-red font-md">{{SOAP}} {|source|}</strong> <br>
+    <span id="regis_info" class="text-success">{|tipe|}</span> <br />
+    <span class="text-muted">{{Added on}} <span class="text-primary">{|diag_date|}</span> at <span class="text-primary">{|diag_time|}</span>
+    <strong>{{by}}</strong> <span class="text-primary">{|doctor|}</span></span>
+
+    {|#BlockVerifPerawat|}
+      <!--{|#ctn_verif_true|}
+        <br />
+        <span class="text-muted" id="verifSoap">
+          {{verified on}} <span class="text-primary">{|verif_date|}</span> at <span class="text-primary">{|verif_time|}</span>
+          <strong>{{by}}</strong> <span class="text-primary">{|verif_by|}</span>
+        </span>
+      {|/ctn_verif_true|}
+
+      {|#ctn_verif_false|}
+        <br />
+        <a class="btn btn-primary btn-xs" id="VerifSOAP" data-id={|id|} data-source={|source|}>
+          <i class="fa fa-certificate"></i>
+          {{Verif SOAP}}
+        </a>
+      {|/ctn_verif_false|}-->
+    {|/BlockVerifPerawat|}
+
+    <div class="soap-wrapper" id="med-note-{|id|}">
+      <div class="row">
+
+        <div class="col-xs-12 col-sm-12 col-lg-3">
+          <h5 class="text-success no-margin font-md"><strong>{{SUBJECTIVE}}</strong></h5>
+          {|#DataSubjective|}
+            
+            {|data_subjective|}
+
+            {|#cc_hpi|}
+              <strong class="font-sm text-primary">CC + HPI :</strong>
+              <div class="more">{|data_cc_hpi|}</div>
+            {|/cc_hpi|}
+
+            {|#pmh|}
+              <strong class="font-sm text-primary">{{PAST MEDICAL HISTORY}} :</strong>
+              <div class="more">{|data_pmh|}</div>
+            {|/pmh|}
+
+            {|#psh|}
+              <strong class="font-sm text-primary">{{PAST SURGICAL HISTORY}} :</strong>
+              <div class="more">{|data_psh|}</div>
+            {|/psh|}
+
+            {|#alergi|}
+              <strong class="font-sm text-primary">{{ALLERGIES}} :</strong>
+              <div class="more">{|data_alergi|}</div>
+            {|/alergi|}
+
+            {|#other|}
+              <strong class="font-sm text-primary">{{OTHER}} :</strong>
+              <div class="more"> {|data_other|} </div>
+            {|/other|}
+          {|/DataSubjective|}
+        </div>
+
+        <div class="col-xs-12 col-sm-12 col-lg-3">
+          <h5 class="text-success no-margin font-md"><strong>{{OBJECTIVE}}</strong></h5>
+          {|#DataObjective|}
+
+            {|data_objective|}
+
+            {|#vital|}
+              <strong class="font-sm text-primary">{{VITALS}} :</strong>
+              <div class="more">{|data_vital|}</div>
+            {|/vital|}
+
+            {|#pexam|}
+              <strong class="font-sm text-primary">{{PHYSICAL EXAMINATION}} :</strong>
+              <div class="more">{|data_pexam|}</div>
+            {|/pexam|}
+
+            {|#data_gambar|}
+              <a style='text-decoration: italic;cursor: pointer;color:red' href="index.php?mod=patient_noheader&cmd=show_gambar&odid={|odids|}" onclick="NewWindow(this.href,'','width=500,height=400,menubar=yes,resizable=yes,scrollbars=no');return false;">{|img|}</a>
+            {|/data_gambar|}
+
+            {|#sexam|}            
+              <strong class="font-sm text-primary">{{SYSTEMIC EXAMINATION}} :</strong>
+              <div class="more">{|data_sexam|}</div>
+            {|/sexam|}
+
+            {|#obser|}
+              <strong class="font-sm text-primary">{{OBSERVATION}} :</strong>
+              <div class="more">{|data_obser|}</div>
+            {|/obser|}
+
+            {|#other|}
+              <strong class="font-sm text-primary">{{OTHER}} :</strong>
+              <div class="more"> {|data_other|} </div>
+            {|/other|}
+          {|/DataObjective|}
+        </div>
+
+        <div class="col-xs-12 col-sm-12 col-lg-3">
+          <h5 class="text-success no-margin font-md"><strong>{{ASSESMENT}}</strong></h5>
+          {|#DataAssesment|}
+
+            {|data_assesment|}
+
+            {|#diagnosis|}
+              <strong class="font-sm text-primary">{{DIAGNOSIS}} :</strong>
+              <div class="more">{|data_diagnosis|}</div>
+            {|/diagnosis|}
+
+            {|#problem|}
+              <strong class="font-sm text-primary">{{PROBLEMS}} :</strong>
+              <div class="more">{|data_problem|}</div>
+            {|/problem|}
+
+            {|#pnote|}
+              <strong class="font-sm text-primary">{{PROGRESS NOTE}} :</strong>
+              <div class="more">{|data_pnote|}</div>
+            {|/pnote|}
+
+            {|#other|}
+              <strong class="font-sm text-primary">{{OTHER}} :</strong>
+              <div class="more"> {|data_other|} </div>
+            {|/other|}
+          {|/DataAssesment|}
+        </div>
+
+        <div class="col-xs-12 col-sm-12 col-lg-3">
+          <h5 class="text-success no-margin font-md"><strong>{{PLANNING}}</strong></h5>
+          {|#DataPlanning|}
+
+            {|data_planning|}
+
+            {|#order|}
+              <strong class="font-sm text-primary">{{ORDER}} :</strong>
+              <div class="more">{|data_order|}</div>
+            {|/order|}
+
+            {|#advice|}
+              <strong class="font-sm text-primary">{{ADVICE}} :</strong>
+              <div class="more">{|data_advice|}</div>
+            {|/advice|}
+
+            {|#prescrip|}
+              <strong class="font-sm text-primary">{{PRESCRIPTION}} :</strong>
+              <div class="more"> {|data_prescrip|} </div>
+            {|/prescrip|}
+
+            {|#konsul|}
+              <strong class="font-sm text-primary">{{KONSUL INTERNAL}} :</strong>
+              <div class="more"> {|data_konsul|} </div>
+            {|/konsul|}
+
+            {|#orderokvk|}
+              <strong class="font-sm text-primary">{{ORDER OK VK}} :</strong>
+              <div class="more"> {|data_orderokvk|} </div>
+            {|/orderokvk|}
+
+            {|#other|}
+              <strong class="font-sm text-primary">{{OTHER}} :</strong>
+              <div class="more"> {|data_other|} </div>
+            {|/other|}
+
+            {|#prescrip_tmp|}
+              <strong class="font-sm text-primary">{{PRESCRIPTION}} :</strong>
+              <div>
+                <ul class="prescription-list">
+                  {|#data_prescrip|}
+                  <li>
+                    <div class="pull-right">{|jml|} {|satuan|}</div>
+                    <strong>{|nama_obat|}</strong>
+                    <div class="text-success">{|signa|}</div>
+                  </li>
+                  {|/data_prescrip|}
+                </ul>
+              </div>  
+            {|/prescrip_tmp|}
+          {|/DataPlanning|}
+        </div>
+
+        {|#BlockVerifPerawat|}
+          <!--div class="col-xs-12 col-sm-12 col-lg-2">
+            <h5 class="text-success no-margin font-md"><strong>{{INTRUKSI}}</strong></h5>
+            {|#DataIntruksi|}
+              {|data_intruksi|}
+            {|/DataIntruksi|}
+          </div-->
+        {|/BlockVerifPerawat|}
+      </div>
+    </div>
+  </li>
+  {|/DataSOAP|}
+</template>
+
+<template id="tplAllDataSoapFromDocument">
+  <div class="modal-body">
+    <button class="btn btn-default font-xs pull-right" data-dismiss="modal"> <i class="fa fa-times"></i> {{Tutup}} </button>
+    <br><br>
+    <div class="col-xs-14 col-sm-14 col-lg-14 no-padding">
+      <ul class="neutral-list font-xs" id="allDataNotesFromDocument"></ul>
+    </div>
+  </div>
+</template>
+
+<script>
+var _PATH = '{RELPATH}';
+var myrnd='{RND}';
+var is_read_only='{IS_FINAL}';
+
+var data_jason = '{MYJSON}';
+var myjson = data_jason.replace(/\r\n|\r|\n/g, '<br />');
+myjson = myjson.replace(/\t/g, '\\t');
+var arr_select = [];
+
+function printDoc(Url) {
+    var w = window.parent.screen.width;
+    var h = window.parent.screen.height;
+    var jendela = window.open("", "jendela", "menubar=no, resizable=yes, scrollbars=yes, width=" + (w - 15) + ", height=" + (h - 60));
+    jendela.location.replace(Url);
+    jendela.moveTo(0, 0);
+
+    if (parseInt(navigator.appVersion) >= 4) jendela.window.focus();
+
+}
+
+function showHistory(Url) {
+    var w = window.parent.screen.width;
+    var h = window.parent.screen.height;
+    var jendela = window.open("", "jendela", "menubar=no, resizable=yes, scrollbars=yes, width=" + (w - 115) + ", height=" + (h - 160));
+    jendela.location.replace(Url);
+    jendela.moveTo(0, 0);
+
+    if (parseInt(navigator.appVersion) >= 4) jendela.window.focus();
+
+}
+
+/* tampilkan semua data SOAP / all data soap */
+    $("#divBtnCI").off('click', '#myhistIntergrasi').on('click', '#myhistIntergrasi', function(){
+      var tpl  = tplAllDataSoapFromDocument.innerHTML.trim();
+      var data = undefined;
+
+      $.ajax({
+          url: _PATH + '/modules/patient/patient_notes',
+          data: {cmd: 'apiGetAllDataSoap', pid:$('[name="pid"]').val()},
+          dataType: 'JSON',
+          success: function(d) {
+            if ( d.success ) {
+              data = $.parseJSON(d.data);
+
+              /* ini cara sorting data json */
+              if ( data['DataSOAP'] )
+              {
+                data['DataSOAP'].sort(function (a, b)
+                {
+                  var _a = new Date(a['diag_date'] + ' ' + a['diag_time']).getTime();
+                  var _b = new Date(b['diag_date'] + ' ' + b['diag_time']).getTime();
+
+                  // return (a['diag_time'] > b['diag_time']);
+                  //return (_a < _b);
+                  return _b - _a;
+                });
+              }
+
+              var tplData = tplPatientNotesFromDocument.innerHTML.trim();
+              var html    = Mustache.render(tplData, data);
+
+              tpl = $.parseHTML(tpl);
+              var allDataNotes = $(tpl).find('#allDataNotesFromDocument');
+
+              //var nhtml = html.allReplace({'&amp;gt;': '>','&amp;lt;': '<', '&amp;':'&'});
+              var nhtml = html.allReplace({'&amp;gt;': '>', '&amp;amp;gt;': '>', '&amp;lt;': '<', '&amp;amp;lt;': '<', '&amp;':'&', '&amp;amp;':'&'});
+
+              $(allDataNotes).html(nhtml);
+              $(allDataNotes).find('.more').each(function ()
+              {
+                var v = $(this).html();
+
+                //var x = v.allReplace({"\n":'<br>', "\r":'<br>', '&amp;gt;': '>','&amp;lt;': '<', '&amp;':'&'});
+                var x = v.allReplace({"\n":'<br>', "\r":'<br>', '&amp;gt;': '>', '&amp;amp;gt;': '>', '&amp;lt;': '<', '&amp;amp;lt;': '<', '&amp;':'&', '&amp;amp;':'&'});
+
+                //var x = v.replace(/\r|\n/g, '<br />');
+
+                $(this).html(x);
+              });
+
+              openModal($(tpl).html(), null, true);
+              $('#myModal .modal-dialog').removeAttr('style');
+              $('#myModal .modal-dialog').addClass('modal-xl');
+              $('#allDataNotesFromDocument').find('button[id^="toggle-note"]').hide();
+              $('#allDataNotesFromDocument').find('#regis_info').removeClass('hidden');
+
+            } else {
+              $.bigBox({
+                title : "Tidak Ada Data SOAP",
+                content : "Tidak ada data SOAP yang tersimpan pada sistem.",
+                color : "#E43C3A",
+                icon : "fa fa-warning shake animated"
+              });
+              return false;
+            }
+          }
+      });
+
+    });
+
+</script>
+
+<script src="{RELPATH}/modules/patient/patient_medical_document/myaskep_form.js?rnd={RND}"></script>
+<!-- END: view_askep_form_builder -->

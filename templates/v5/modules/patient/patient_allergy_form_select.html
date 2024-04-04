@@ -1,0 +1,444 @@
+<div class="smart-form">
+	<header class="form-header mp3">{{Isian Alergi}}</header>
+	<div class="row padding-10" id="alergiForm">
+		<section class="col col-lg-12 col-xs-12">
+			<label class="font-xs txt-color-blueLight"><b>{{Tipe Alergi}}</b></label>
+			<div class="inline-group">
+				<label class="radio">
+					<input type="radio" name="alergi_type" id="alergi_type" value="za"> <i></i> {{Medication}}
+				</label>
+				<label class="radio">
+					<input type="radio" name="alergi_type" id="alergi_type" value="ma"> <i></i> {{Other}}
+				</label>
+			</div>
+		</section>
+
+		<section class="col col-lg-12 col-xs-12">
+			<section class="al-za hidden">
+				<label class="font-xs txt-color-blueLight"><strong>{{Zat Aktif}}</strong></label>
+				<label class="input">
+					<input type="text" id="paramZatAktifSearch">
+					<b class="tooltip tooltip-top-left">
+						<i class="fa fa-warning txt-color-teal"></i> &nbsp; {{Masukan nama zat aktif obat}}
+					</b>
+				</label>
+			</section>
+
+			<section class="al-ma hidden">
+				<label class="font-xs txt-color-blueLight"><strong>{{Other}}</strong></label>
+				<label class="input">
+					<input type="text" id="paramMakanan">
+					<b class="tooltip tooltip-top-left">
+						<i class="fa fa-warning txt-color-teal"></i> &nbsp; {{Tekan enter untuk memasukan, jika lebih dari 1 bisa dipisahkan dengan koma}}
+					</b>
+				</label>
+			</section>
+		</section>
+	</div>
+
+	<div class="row padding-10h" id="div-alergi-terdahulu">
+		<section class="col col-lg-12 col-xs-12">
+			<label class="font-xs txt-color-blueLight">
+				<strong>
+					{{List Alergi Terdahulu, klik pada baris data untuk menambahkan}}
+				</strong>
+			</label>
+			<label class="table">
+				<table width="100%" class="table" id="tblRecentAlergi">
+					<thead>
+						<tr>
+							<th width="3%"></th>
+							<th width="37%"> {{Alergi}} </th>
+							<th width="10%"> {{Severity}} </th>
+							<th> {{Nature Of Reaction}} </th>
+							<th> &nbsp; </th>
+						</tr>
+					</thead>
+					<tbody></tbody>
+				</table>
+			</label>
+		</section>
+	</div>
+
+	<div class="row padding-10h">
+		<section class="col col-lg-12 col-xs-12">
+			<label class="font-xs txt-color-blueLight"><b>{{List Alergi}}</b></label>
+			<label class="table">
+				<table width="100%" class="table" id="selectedAlergi">
+					<thead>
+						<tr>
+							<th width="50%" class="padding-5v">{{Nama}}</th>
+							<th width="35%">{{Nature Of Reaction}}</th>
+							<th width="10%">{{Severity}}</th>
+							<th>{{Action}}</th>
+						</tr>
+					</thead>
+					<tbody></tbody>
+				</table>
+			</label>
+		</section>
+	</div>
+
+	<footer>
+		<button class="btn btn-primary font-xs" id="inputAlergi"> {{Save}} </button>
+		<button class="btn btn-default font-xs" data-dismiss="modal" id="cancelAlergi"> {{Cancel}} </button>
+	</footer>
+</div>
+
+<script type="text/javascript">
+	/* PEMILIHAN TIPE ALERGI */
+	$(document).off('click','#alergi_type').on('click', '#alergi_type', function(){
+		if ( $(this).val() == 'za' ) {
+			$('.al-za').removeClass('hidden');
+			$('#paramZatAktifSearch').focus();
+			$('.al-ma').addClass('hidden');
+			/*$('.al-td').addClass('hidden');*/
+		} else if ( $(this).val() == 'ma' ) {
+			$('.al-ma').removeClass('hidden');
+			$('#paramMakanan').focus();
+			$('.al-za').addClass('hidden');
+			/*$('.al-td').addClass('hidden');*/
+		}
+	});
+
+	/* INSERT TO DOKUMEN */
+	$(document).off('click', '#selectAllergySaved').on('click', '#selectAllergySaved', function ()
+	{
+		var nama = $(this).attr('data-nama');
+		var tipe = $(this).attr('data-tipe');
+
+		if ( '{from}' == 'document' )
+			insertAllergytoDoc(nama);
+		else if ( '{from}' == 'document2' )
+			insertAllergytoDoc2(tipe, nama);
+	});
+	/* INSERT TO DOKUMEN */
+
+	/* CANCEL ALERGI */
+	$('#cancelAlergi').off('click').on('click', function(){
+		$('#paramZatAktifSearch').autocomplete('destroy');
+		// $('#myModal .modal-dialog').removeClass('modal-xl');
+	});
+
+	/* DELETE CERTAIN ALERGI */
+	$(document).off('click','i[id=deleteAlergi]').on('click', 'i[id=deleteAlergi]', function(){
+		var id = $(this).attr('row-id');
+		$('tr[row-id="'+id+'"]').remove();
+		return false;
+	});
+
+	/* klik alergi terdahulu */
+	/*	
+	$(document).off('click','.row-data-recent-alergi').on('click', '.row-data-recent-alergi', function(){
+		var data 			= $(this).attr('data-text');
+		var severity 	= $(this).attr('data-severity');
+
+    if ( severity == 'null' ) severity = 3;
+
+		var nor 			= $(this).attr('data-nor');
+		var palid 		= $(this).attr('data-palid');
+
+		var list = $('#selectedAlergi tbody');
+		// insert to selected zat aktif
+		var checkExist = $(list).find('tr[row-id="'+palid+'"]').length;
+		if ( checkExist > 0 ) {
+			$.bigBox({
+				title : "Data Alergi sudah dipilih",
+				content : data + " sudah ditambahkan",
+				color : "#E43C3A",
+				icon : "fa fa-warning shake animated"
+			});
+			return false;
+		} else {
+
+			var s1 = severity == 1 ? 'selected' : '',
+			 		s2 = severity == 2 ? 'selected' : '',
+					s3 = severity == 3 ? 'selected' : '';
+
+			var item  = '<tr row-id="'+palid+'">';
+					item += '<input type="hidden" id="tsdid" value=0 />';
+					item += '<td> '+data+'</td>';
+					item += '<td> \
+										<label class="input"> \
+											<input type="text" id="nature_of_reaction" value="'+nor+'" /> \
+										</label> \
+									</td>';
+					item += '<td> \
+											<label class="select" class="input-sm font-xs"> \
+												<select id="severity"> \
+													<option></option> \
+													<option value="1" '+s1+'>High</option> \
+													<option value="2" '+s2+'>Medium</option> \
+													<option value="3" '+s3+'>Low</option> \
+												</select> <i></i>\
+											</label> \
+									</td>';
+					item += '<td align="center"> <i class="fa fa-times fa-lg pointer text-danger" id="deleteAlergi" row-id="'+palid+'"></i> </td>';
+					item += '</tr>';
+			$(item).prependTo(list);
+		}
+	});
+	*/
+
+	$('#paramMakanan').on('keydown', function(e){
+		if ( e.keyCode == 13 ) {
+			var val = $(this).val();
+			if ( val ) {
+				var list = $('#selectedAlergi tbody');
+				var check = $(list).find('tr[row-id^=al-ma-]').length;
+				var item  = '<tr row-id="al-ma-'+(check+1)+'">';
+						item += '<td> Other : ' +val+ '</td>';
+						item += '<td> \
+												<label class="input"> \
+													<input type="text" id="nature_of_reaction" /> \
+												</label> \
+											</td>';
+						item += '<td> \
+													<label class="select"> \
+														<select id="severity" class="input-sm font-xs"> \
+															<option></option> \
+															<option value="1">High</option> \
+															<option value="2" selected>Medium</option> \
+															<option value="3">Low</option> \
+														</select> <i></i> \
+													</label> \
+											</td>';
+						item += '<td align="center"> <i class="fa fa-times fa-lg pointer text-danger" id="deleteAlergi" row-id="al-ma-'+(check+1)+'"></i> </td>';
+						item += '</tr>';
+				$(item).prependTo(list);
+				$(this).val('');
+			} else {
+				$.bigBox({
+					title : "Alergi belum diisi",
+					content : "Silahkan isi alergi sesuai dengan data pasien",
+					color : "#E43C3A",
+					icon : "fa fa-warning shake animated"
+				});
+				return false;
+			}
+		}
+	});
+
+	/* setup autocomplete zat aktif */
+	var list = $('#selectedAlergi tbody');
+	$('#paramZatAktifSearch').autocomplete({
+		autoFocus: true,
+		minLength: 2,
+		appendTo: '#alergiForm label[class=input]',
+		source: function(req, res) {
+			$.ajax({
+				url: '{RELPATH}/modules/patient/patient_notes',
+				data: {cmd: 'apiGetZatAktif', param: req.term, JWT: _JWT},
+				dataType: 'JSON',
+				success: function(data) {
+					res(data);
+				}
+			});
+		},
+		select: function(ev, ui) {
+			ev.preventDefault();
+
+			var lid = ui.item.id;
+			var lvl = ui.item.value;
+
+			/* insert to selected zat aktif */
+			var checkExist = $(list).find('tr[row-id="'+lid+'"]').length;
+			if ( checkExist > 0 ) {
+				$.bigBox({
+					title : "Zat Aktif sudah dipilih",
+					content : lvl + " sudah ditambahkan",
+					color : "#E43C3A",
+					icon : "fa fa-warning shake animated"
+				});
+				return false;
+			} else {
+				var item  = '<tr row-id="'+lid+'">';
+						item += '<input type="hidden" id="tsdid" value=0 />';
+						item += '<td> '+lvl+'</td>';
+						item += '<td> \
+											<label class="input"> \
+												<input type="text" id="nature_of_reaction" /> \
+											</label> \
+										</td>';
+						item += '<td> \
+												<label class="select" class="input-sm font-xs"> \
+													<select id="severity"> \
+														<option></option> \
+														<option value="1">High</option> \
+														<option value="2" selected>Medium</option> \
+														<option value="3">Low</option> \
+													</select> <i></i>\
+												</label> \
+										</td>';
+						item += '<td align="center"> <i class="fa fa-times fa-lg pointer text-danger" id="deleteAlergi" row-id="'+lid+'"></i> </td>';
+						item += '</tr>';
+				$(item).prependTo(list);
+			}
+
+			/* clear input */
+			$(this).val('');
+			/* clear loading */
+			$(this).removeClass("ui-autocomplete-loading");
+			return false;
+		}
+	});
+
+	function loadData(){
+		/* load data 5 terakhir */
+		$.ajax({
+			url: '{RELPATH}/modules/patient/',
+			data: {cmd: 'getDataAlergi', pid: {PID}},
+			dataType: 'JSON',
+			cache: false,
+			success: function(data) {
+				if ( data.success ) {
+					var list = $('#tblRecentAlergi tbody');
+					var rows = data.data;
+
+					$(list).html('');
+
+					$.each(rows, function(k, v){
+						v.nature_of_reaction = v.nature_of_reaction == 'NULL' ? '' : v.nature_of_reaction;
+						var trdata = '<tr \
+														class="pointer row-data-recent-alergi" \
+														data-text="'+v.data+'" \
+														data-nor="'+v.nature_of_reaction+'" \
+														data-severity="'+v.severity+'" \
+														data-tipe="'+v.tipe+'" \
+														data-palid="'+v.palid+'" \
+													>';
+
+						if ( v.tipe == 1 )
+							trdata += '<td><img src="{RELPATH}/img/icons/obat.png" width="18"/></td>';
+						else
+							trdata += '<td><img src="{RELPATH}/img/icons/radio-active.png" width="18"/></td>';
+
+						trdata += '<td>'+ v.data +'</td>';
+
+						/* severity */
+						if ( v.severity == 1 )
+							trdata += '<td align="left"> High </td>';
+						else if ( v.severity == 2 )
+							trdata += '<td align="left"> Medium </td>';
+						else if ( v.severity == 3 )
+							trdata += '<td align="left"> Low </td>';
+
+						/* nature of reaction */
+						if ( v.nature_of_reaction == 'NULL' )
+							trdata += '<td></td>';
+						else
+							trdata += '<td>'+ v.nature_of_reaction +'</td>';
+
+						trdata+= '<td>'+
+                		 			'<i class="fa fa-arrow-circle-right fa-lg pointer" id="selectAllergySaved" data-tipe="'+v.tipe+'" data-nama="'+v.data+'" title="Pilih Alergi"></i>'+
+                		 		'</td>';
+
+						trdata += '</tr>';
+
+						$(list).append(trdata);
+					});
+				} else { /* jika tidak ada data hidden tabel alergi terdahulu */
+					$('#div-alergi-terdahulu').addClass('hidden');
+				}
+			}
+		});
+	}
+
+	function insertToPatientAlergi(el, insert=false) {
+
+		if ( $(el).length == 0 ) {
+			alert('Element ' +el+ ' tidak ada, pastikan initialize element sudah benar');
+			return false;
+		}
+
+		var listAlergi 	= $('#selectedAlergi tbody tr');
+		var alergiTxt 	= '';
+
+		/* kalau ada data */
+		if ( listAlergi.length > 0 )
+		{
+			var alg_ids 			= [];
+			var alg_namas 		= {};
+			var alg_severitys = {};
+			var alg_nor 			= {};
+			var alg_tsdids 		= {};
+
+			var no = 1;
+
+			$(listAlergi).each(function(){
+				var name 			= $(this).find('td:first').html().trim();
+				var nor 			= $(this).find('input[id=nature_of_reaction]').val();
+				var severity 	= $(this).find('select[id=severity]').val();
+				
+				alg_ids.push(no);
+				alg_namas[no] = name;
+				alg_severitys[no] = severity;
+				alg_nor[no] = nor;
+
+				alergiTxt += name + '\n';
+
+				no++;
+			});
+
+			/* save ke temp table */
+			var data = {
+				cmd: 'apiSaveAlergi', 
+				regpid: REGPID, 
+				id: alg_ids,
+				severity: alg_severitys,
+				nor: alg_nor,
+				text: alg_namas
+			};
+
+			/* set value to el */
+			if ( '{from}' == 'document' )
+			{
+				insertAllergytoDoc(alergiTxt);
+			}
+			else if ( '{from}' == 'document2' )
+			{
+				$(listAlergi).each(function(){
+					var name = $(this).find('td:first').html().trim();
+					var type_allergy = name.match(/Other : /g);
+	  				var type = type_allergy == 'Other : ' ? 2 : 1;
+
+					insertAllergytoDoc2(type, name);
+				});
+			}
+			else
+			{
+				$(el).html(alergiTxt);
+				$(el).text(alergiTxt);
+				$(el).val(alergiTxt);
+			}
+
+			if ( insert ) {
+				$.get('{RELPATH}/modules/patient', data, function(d){
+					if ( d.success ) {
+						/* close modal & reset data */
+						closeModal();
+					} else {
+						console.log(d.msg);
+						return false;
+					}
+				}, 'json');
+			}
+
+			closeModal();
+
+		} 
+		else /* kalau kosong */
+		{ 
+			$.bigBox({
+				title : "Data alergi kosong",
+				content : "Data alergi pasien belum diisi, silahkan isi terlebih dahulu untuk melanjutkan proses",
+				color : "#E43C3A",
+				icon : "fa fa-warning shake animated"
+			});
+			return false;
+		}
+	}
+
+	loadData();
+
+</script>

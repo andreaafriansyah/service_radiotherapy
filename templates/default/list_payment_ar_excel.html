@@ -1,0 +1,29 @@
+<!-- start list_payment_ar_excel.html -->
+<h1>{TITLE}</h1>
+
+<div class="listing">
+
+  <table width="100%"  align="center" border="0" cellspacing="1" cellpadding="5">
+
+ <tr>
+    <th>{NO}</th>
+    <th>{DATE}</th>
+    <th>{TRANS}</th>
+    <th>PENJAMIN</th>
+    <th>AMOUNT</th>
+    </tr>
+
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+ <tr class="{LABEL}">
+    <td>{VNO}</td>
+    <td>{VDATE}</td>
+    <td><div align="center">{VTRANS}</div></td>
+    <td><div align="left">{VPENJ}</div></td>
+    <td align="right">{VAMOUNT}</td>
+    </tr>
+	{DETAIL}
+  <!-- END DYNAMIC BLOCK: row -->
+  
+</table>
+</div>
+<!-- end list_payment_ar_excel.html -->

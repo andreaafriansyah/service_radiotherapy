@@ -1,0 +1,74 @@
+<!-- start igd_view_room -->
+
+<script language="javascript">
+function dopilih_kamar(kelas,kamar,hrid,hbid,hcid)
+{
+	var f = window.opener.document.frm;
+	//kls_min.style.display='';
+	f.clname.value = kelas;
+	f.room_nr.value = kamar;
+	f.hrid.value = hrid;
+	f.hbid.value = hbid;
+	//f.bed_nr.value = bed;
+	f.hcid.value=hcid;
+	//for(i=0;i<f.req_hcid.length;i++)
+	//{
+	//	if(f.req_hcid.options[i].value==hcid)f.req_hcid.options[i].selected=true;
+	//}
+	return true;
+}
+</script>
+<!--body onLoad="window.moveTo((screen.width - 800)/2,100);"-->
+<form action="?mod={HREF}&act={VACT}" method="post" enctype="multipart/form-data" style="float: left; width:100%;{ROOMEHM}">
+<input name="pid" id="pid" type="hidden" value="{pid}">
+<input name="regpid" id="regpid" type="hidden" value="{regpid}">
+	<table>
+    	<tr>
+        	<td class="label">{KETERSEDIAAN_KAMAR_UNTUK_KELAS}</td>
+        	<td> : {ROOM_CLASS}</td>
+        </tr>
+    </table>
+</form>
+<div class="listing" style="clear: both;">
+    <table width="100%">
+    <thead>
+        <tr align="center"> 
+        <th width="16%" >{RUANG_/_KAMAR}</th>
+        <th width="18%" >{NO._TEMPAT_TIDUR}</th>
+        <th >{NAMA_PASIEN}</th>
+        <th >{No. Reg}</th>
+        <th width="7%" >{KET}</th>
+        <th >Status</th>
+    </tr>
+    </thead>
+    <tbody>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr {BGCOL}> 
+        <td align="center">{ROOMNO}</td>
+        <td align="center" bgcolor="{CBEDTYPE}">{BEDNO}{BEDTYPE}</td>
+        <td width="30%" align="left">{SEXIMG} {NAMA}</td>
+        <td width="14%" align="center">{NOREG}</td>
+        <td align="left">{VKET}</td>
+        <td width="15%" align="center">{STATUS}</td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+    </tbody>
+    <tfoot>
+    	<tr><td colspan="6"></td></tr>
+    </tfoot>
+    </table>
+    
+    <div class="tablefoot">
+    <ul class="colors" style="overflow: auto;">
+        <li><span class="yellow"></span>{Pasien_sudah_masuk_kamar}</li>
+        <li><span class="pink"></span>{Kamar_tidak_bisa_ditempati}</li>
+        <li><span class="green"></span>{Pasien_belum_masuk_kamar}</li>
+        <li><span class="blue"></span>{Pasien_titipan}</li>
+        <li><span style="background-color: #FCF2E2;"></span>{extra_bed}</li>
+    </ul>
+    </div>
+    
+    <input style="margin-top: 5px;" name="Button" type="button"  value="{Tutup}" onClick="window.close();">
+    
+</div>
+<!-- start igd_view_room -->

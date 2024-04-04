@@ -1,0 +1,46 @@
+<!-- start list_summary_timesheet.html -->
+<script language="JavaScript">
+function updateForm(frm){
+	var periode = frm.periode.value;
+	var periodetahun = frm.periodetahun.value;
+	var lid = frm.lid.value;
+	
+	NewWindow("?mod=payroll_report_summary_timesheet_popup&periode=" + periode + "&periodetahun=" + periodetahun + "&lid=" + lid, '', 950, 500, 'yes');
+	//popFullScreen("?mod=payroll_report_summary_timesheet_popup&periode=" + periode + "&periodetahun=" + periodetahun + "&lid=" + lid);
+}
+</script>
+<form style="width: 300px;" class="centered">
+<table width="100%">
+<tr>
+	<td width="40%" class="label">
+		Periode
+	</td>
+	<td>
+		<select name="periode" id="periode">
+			<option value="" selected>All</option>
+			 {BULAN_MENUITEM}
+		</select>
+	</td>
+</tr>
+<tr>
+	<td class="label">
+		Year
+	</td>
+	<td>
+		<select name="periodetahun" id="periodetahun">
+			 {TAHUN_MENUITEM}
+		</select>
+	</td>
+</tr>
+<tr>
+	<td class="label">
+		Location
+	</td>
+	<td>
+		 {LID_MENUITEM} 
+	</td>
+</tr>
+</table>
+<input type="submit" name="Submit" value="Submit" onclick="updateForm(this.form);return false;">
+</form>
+<!-- end list_summary_timesheet.html -->

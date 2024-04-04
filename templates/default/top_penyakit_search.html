@@ -1,0 +1,70 @@
+<!-- start top_penyakit_search.html -->
+<div class="popwrap">
+    <div class="general-container">
+
+    <form name="frm" method="post" action="?mod=top_penyakit_detail" class="forms">
+        <header>{Title}</header>
+        <div class="padding-10 form-bg">
+            <fieldset class="sxt">
+                <div>
+                    <label>{Pasien}</label>
+                    <select name="tipe">
+                        <option value="1" {ARTIPE1}>{Rawat Jalan}</option>
+                        <option value="2" {ARTIPE2}>{Rawat Inap}</option>
+                    </select>
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>{{Tipe Laporan}}</label>
+                    <span>
+                        <input type="radio" name='rep' value="yearly" id="rep" {CHK1}/> {Tahunan} 
+                        <input type='radio' name='rep' value="daily" id="rep" {CHK2} /> {Harian}
+                    </span>
+                </div>
+            </fieldset>
+            <fieldset class="egt" id="trtahun" style="display:{dis_trtahun}">
+                <div>
+                    <label>{Tahun}</label>
+                    {YY}
+                </div>
+            </fieldset>
+            <fieldset class="fth" id="trtgl" style="display:{dis_trtgl}">
+                <div>
+                    <label class="float-fix">{Periode}</label>
+                    <input type="text" name="tgl1" id="tgl1" size="20" maxlength="10" class="float" style="width: 25%;" readonly="readonly" value="{tgl1}" />
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span> 
+                    <span class="float text append" style="border-right: none;"> Sampai </span>
+                    <input type="text" name="tgl2" id="tgl2" size="20" maxlength="10" class="float" style="width: 25%;" readonly="readonly" value="{tgl2}" />
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl2', 'dd-mm-y')"></span> 
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>&nbsp;</label>
+                    <span><input type="checkbox" name="rekap" id="rekap" value="t" {CHKREK} /> {Rekap}</span>
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <input type="hidden" name="tinggi" value="yes">
+            <input name="doSearch" class="btn btn-primary" type="submit" value="{{Tampil}}" onclick="this.disabled=true;this.value='Please Wait';this.form.submit();">
+        </footer>
+    </form>
+<!-- end top_penyakit_search.html -->
+<script>
+$(function()
+{
+	$('input#rep').click(function()
+    {
+		var valnya = $(this).val();
+        if(valnya=='yearly'){
+			$('#trtgl').css("display", "none");
+			$('#trtahun').css("display", "");
+		}else{
+			$('#trtgl').css("display", "");
+			$('#trtahun').css("display", "none");
+		}
+    });   
+});
+</script>

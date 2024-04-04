@@ -1,0 +1,67 @@
+<!-- start rawatdarurat_paling_baru_xls.html-->
+<h1>RL. 3.2 KUNJUNGAN RAWAT DARURAT</h1>
+<div class="listing">
+  <table cellspacing="0" cellpadding="0" width="100%">
+
+<thead>
+    <tr>
+	  <th rowspan="2">Kode Propinsi</th>
+	  <th rowspan="2">Kab/Kota</th>
+	  <th rowspan="2">Kode RS</th>
+	  <th rowspan="2">Nama RS</th>
+	  <th rowspan="2">Tahun</th>
+      <th rowspan="2" width="33">NO</th>
+      <th rowspan="2" width="145">JENIS PELAYANAN</th>
+      <th colspan="2" width="124">TOTAL PASIEN</th>
+      <th colspan="3" width="172">TINDAK LANJUT PELAYANAN</th>
+      <th rowspan="2" width="52">MATI DI IGD</th>
+      <th rowspan="2" width="52">DOA</th>
+    </tr>
+    <tr>
+      <th width="124">RUJUKAN</th>
+      <th width="62">NON RUJUKAN</th>
+      <th width="172">DIRAWAT</th>
+      <th width="57">DIRUJUK</th>
+      <th width="54">PULANG</th>
+    </tr>
+    <tr>
+	  <th>1</th>
+	  <th>2</th>
+	  <th>3</th>
+	  <th>4</th>
+	  <th>5</th>
+      <th width="33">6</th>
+      <th>7</th>
+      <th width="124">8</th>
+      <th width="62">9</th>
+      <th width="172">10</th>
+      <th width="57">11</th>
+      <th width="54">12</th>
+      <th width="52">13</th>
+      <th width="52">14</th>
+    </tr>
+</thead>
+<tbody>
+<!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr>
+		<td>{VKODE_PROP}</td>
+		<td>{VCITY}</td>
+		<td align="center">{VKODE_RS2}</td>
+		<td>{VNAMA_RS}</td>
+		<td>{VTAHUN}</td>
+      <td width="33">{VNO}</td>
+      <td width="145">{VDESCRIPTION}</td>
+      <td width="124">{vrujukan}</td>
+      <td width="62">{vnonrujukan}</td>
+      <td width="172">{dirawat}</td>
+      <td width="57">{dirujuk}</td>
+      <td width="54">{pulang}</td>
+      <td width="52">{matidiigd}</td>
+      <td width="52">{doa}</td>
+    </tr>
+<!-- END DYNAMIC BLOCK: row --> 
+</tbody>    
+  </table>
+</div>
+
+<!-- end rawatdarurat_paling_baru_xls.html-->

@@ -1,0 +1,42 @@
+<!-- START: form_upload_setup_display_rop.html -->
+
+<div class="listing">
+	<table width="100%">
+		<thead>
+			<tr>
+				<th width="5%">No</th>
+				<th width="10%">Kode Barang</th>
+				<th width="10%">Nama Barang</th>
+				<th width="5%">Satuan</th>
+				<th width="5%">EOQ</th>
+				<th width="5%">EOQ Revisi</font></th>
+				<th width="20%">Total Permintaan Barang Dalam 1 Tahun</th>
+				<th width="15%">Jumlah Hari Kerja Dalam 1 Tahun</th>
+				<th width="5%">Lead Time</th>
+				<th width="20%">ROP<br /><font color="red"><i>(Dihitung Otomatis Oleh Sistem)</i></font></th>
+				<th width="20%">Safety Stock<br /><font color="red"><i>(Diisi Jika Ada)</i></th>
+				<th width="20%">ROP + SS<br /><font color="red"><i>(Dihitung Otomatis Oleh Sistem)</i></font></th>
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr>
+				<td align="center">{VNO}</td>
+				<td align="center">{VKODE_BRG}</td>
+				<td>{VNAMA_BRG}</td>
+				<td align="center">{VKODE_SAT}</td>
+				<td align="center">{VEOQ}</td>
+				<td align="center">{VEOQ_REV}</td>
+				<td align="center">{VTOT_REQ}</td>
+				<td align="center">{VJUM_DAY_WORK}</td>
+				<td align="center">{VLEAD_TIME}</td>
+				<td align="center">{VROP}</td>
+				<td align="center">{VSS}</td>
+				<td align="center">{VROP_SS}</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+	</table>
+</div>
+
+<!-- END: form_upload_setup_display_rop.html -->

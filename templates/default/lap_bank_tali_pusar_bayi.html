@@ -1,0 +1,118 @@
+<!-- start lap_bank_tali_pusar_bayi.html --> 
+<script language="javascript">
+
+function chkform_addform(frm)
+{
+    //alert($("#print").val());
+    if($("#did").val()==''){
+        alert('{Departemen belum di pilih} !'); 
+        $("#did").css("background-color","wheat");
+        $("#did").focus();
+        return false;   
+    }else{
+        $("#did").css("background-color","");
+    }
+    
+    link = '&tgl1='+$("#tgl1").val();
+    link += '&tgl2='+$("#tgl2").val();
+    link += '&type='+$("#type").val();
+    link += '&btpid='+$("#btpid").val();
+    link += '&aksi=1&{SID}';
+        
+    if($("#print").val()=='t'){
+        popFullScreen('{mod_excel}&prn=t'+link);
+    }else if($("#xls").val()=='t'){
+        window.location.replace('{mod_excel}&xls=t'+link);
+    }else{
+        window.location.replace('{mod_action}'+link);    
+    }
+    
+    $("#print").val('');
+    $("#xls").val('');
+    //$("#frm").submit();
+}
+
+</script>
+<!-- BEGIN DYNAMIC BLOCK: print -->
+<div class="print_function" id="divButtons">
+  <input type="button" value="Print"  onclick="window.print();" />
+  <input type="button" value="Close" onclick="JavaScript:window.close();" />
+</div>
+<!-- END DYNAMIC BLOCK: print -->
+
+<h1>{TITLE}</h1>
+<!-- BEGIN DYNAMIC BLOCK: search -->
+<form method="post" action="{mod_action}&{SID}" id="frm" name="frm" style="width:800px;" class="centered" >
+<input type="hidden" name="xls" id="xls" value="" />
+<input type="hidden" name="print" id="print" value="" />
+<table width="100%">
+    <tr>
+        <td width='15%' class="label">{{Periode}} </td>
+        <td width='45%'>
+            {CBTYPE}&nbsp;
+            <input type="text" name="tgl1" id="tgl1" maxlength="10" value="{tgl1}" readonly="readonly" /> 
+            <a href="#"><img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl1', 'dd-mm-y')" /></a>
+            &nbsp; - &nbsp;
+            <input type="text" name="tgl2" id="tgl2" maxlength="10" value="{tgl2}" readonly="readonly" /> 
+            <a href="#"><img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl2', 'dd-mm-y')" /></a>
+        </td>
+    </tr>
+    <tr>
+        <td class="label">{{Bank Tali Pusar}}</td>
+        <td>{CBBANK}</td>
+    </tr>
+    <!--tr>
+        <td class="label">{Tipe rawat}</td>
+        <td>{VTIPE}</td>
+    </tr-->
+</table>
+    <input type="button" value=" Search "onclick="chkform_addform(this);" /> &nbsp; 
+    <input type="button" value=" Print "onclick="javascript:document.getElementById('print').value='t';chkform_addform(this);" /> &nbsp; 
+    <input type="button" value=" Save to excel "onclick="javascript:document.getElementById('xls').value='t';chkform_addform(this);" /> &nbsp; 
+</form>
+<!-- END DYNAMIC BLOCK: search -->
+
+<div class="{listing}">
+<table width="100%">
+<thead>
+<tr>
+    <th width="2%">{{No}}</th>
+    <th width="10%">{{Tgl. Registrasi}}</th>
+    <th width="5%">{{No Registrasi}}</th>
+    <th width="5%">{{No RM Ibu}}</th>
+    <th width="15%">{{Nama Ibu}}</th>
+    <th width="5%">{{No RM Bayi}}</th>
+    <th width="15%">{{Nama Bayi}}</th>
+    <th width="3%">{{Jenis Kelamin}}</th>
+    <th width="12%">{{Tempat Tgl. Lahir Bayi}}</th>
+    <th width="10%">{{Tanggal / Jam Pengambilan Darah Tali Pusar}}</th>
+    <th width="10%">{{Dokter Kandungan / Perawat Pengambil Darah Tali Pusar}}</th>
+    <th width="10%">{{Nama Bank Tali Pusar}}</th>
+    <th width="10%">{{Keterangan}}</th>
+</tr>
+</thead>
+<tbody>
+<!-- BEGIN DYNAMIC BLOCK: row -->
+<tr>
+    <td>{VNO}</td>
+    <td>{VTGLREG}</td>
+    <td>{VNOREG}</td>
+    <td>{VRMIBU}</td>
+    <td>{VNAMAIBU}</td>
+    <td>{VRM}</td>
+    <td>{VNAMA}</td>
+    <td>{VSEX}</td>
+    <td>{VTTL}</td>
+    <td>{VTGL_TP}</td>
+    <td>{VDR_TP}</td>
+    <td>{VBANK_TP}</td>
+    <td>{VKET_TP}</td>
+</tr>
+<!-- END DYNAMIC BLOCK: row -->
+</tbody>
+<tfoot>
+    <tr><td colspan="13">{PREVNEXT}</td></tr>
+</tfoot>
+</table>
+
+<!-- end lap_bank_tali_pusar_bayi.html -->

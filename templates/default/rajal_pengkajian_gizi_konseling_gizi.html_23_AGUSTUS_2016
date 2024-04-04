@@ -1,0 +1,242 @@
+<script type="text/javascript">
+    function getDiag(){
+        var diag = document.getElementById('diag').value;
+    }
+    
+    function mantap(){
+        $( "#pemicu").unbind( "click" );
+        $("#pemicu").click(function(){
+            NewWindow("?mod=diagnosa_gizi&from=diag&val="+$("#diag").val()+"&ok=1,select_formula,800,400,yes");
+        });
+    }
+
+    $(document).ready(function(){
+        mantap();
+    });
+
+    function calcIMT(){
+        var bb = document.getElementById('bb1').value;
+        var tb = document.getElementById('tb1').value;
+
+        var total = bb / ((tb/100)*(tb/100));
+        var grand_total = Math.round(total).toFixed(2);
+
+        document.getElementById('imt').value = grand_total;
+    }
+</script>
+<style type="text/css">
+	td.group.tits.top     { background: #99BBE8; padding: 10px; }
+	td.label        { vertical-align: middle; }
+    a {text-decoration: none;}
+</style>
+<div class="subwrap">
+	<h1>Konseling Gizi</h1>
+	<form action="?mod=rajal_konseling_gizi_add&pid={VPID}&regpid={VREGPID}" method="post" name="frm" id="frm">
+		<table width="100%">
+			<tbody>
+				<tr>
+					<td colspan="4"><b>Yth. Dietisien / Ahli Gizi</b></td>
+					<td class="label">Tanggal</td>
+					<td>{TNOW}</td>
+					<td class="label">Dokter penanggung jawab</td>
+					<td>{DOKTER}</td>
+				</tr>
+				<tr>
+					<td class="label" colspan="2">Mohon dilakukan</td>
+					<td colspan="6">
+						<input type="checkbox" name="analisis" value="t" {MD1}> Analisis Asupan Makanan
+						<input type="checkbox" name="konseling_gizii" value="t" {MD2}> Konseling Gizi
+					</td>
+				</tr>
+				<tr>
+					<td colspan="2" class="label">Berat Badan</td>
+					<td colspan="2"><input type="text" name="bb_awal" id="bb" value="{BB1}" style="width: 30px"> kg</td>
+					<td colspan="2" class="label">Tinggi Badan</td>
+					<td colspan="2"><input type="text" name="tb_awal" id="tb" style="width: 30px" value="{TB1}"> cm</td>
+				</tr>
+				<tr>
+                	<td colspan="8" class="group tits top">Hasil Pemeriksaan Klinik / Pemeriksaan Laboratorium Penting</td>
+                </tr>
+                <tr>
+                	<td colspan="8">
+                		<textarea name="pemeriksaan_klinik" id="pemeriksaan_klinik" style="width: 100%; height: 100px;">{pemeriksaan_klinik}</textarea>
+                	</td>
+                </tr>
+                <tr>
+                	<td colspan="8" class="group tits top">Diagnosis Medis</td>
+                </tr>
+                <tr>
+                	<td colspan="8">
+                		<textarea name="diagnosis_medis" id="diagnosis_medis" style="width: 100%; height: 100px;">{diagnosis_medis}</textarea>
+                	</td>
+                </tr>
+                <tr>
+                	<td colspan="8" class="group tits top">Pengobatan Penting</td>
+                </tr>
+                <tr>
+                	<td colspan="8">
+                		<textarea name="pengobatan_penting" id="pengobatan_penting" style="width: 100%; height: 100px;">{pengobatan_penting}</textarea>
+                	</td>
+                </tr>
+                <tr>
+                	<td colspan="8" class="group tits top">Diet yang Dianjurkan</td>
+                </tr>
+                <tr>
+                	<td colspan="8">
+                		<textarea name="diet_yg_dianjurkan" id="diet_yg_dianjurkan" style="width: 100%; height: 100px;">{diet_yg_dianjurkan}</textarea>
+                	</td>
+                </tr>
+                <tr>
+                    <td colspan="7"></td>
+                    <td align="center" width="20%">
+                        Dokter yang Meminta, <br>
+                        <br><br><br>
+                        {doctor}<br>
+                        Tanda Tangan dan Nama Terang
+                    </td>
+                </tr>
+                <tr>
+                	<td colspan="8" class="group tits" align="center">Pengkajian Gizi oleh Dietisien</td>
+                </tr>
+                <tr>
+                	<td colspan="8" class="group tits top">a. Anthropometri</td>
+                </tr>
+                <tr>
+                	<td colspan="4" rowspan="2">
+                		<textarea name="anthropometri" id="anthropometri" style="width: 100%;">{ANTHROPOMETRI}</textarea>
+                		<span style="text-align:right; width:100%; float:right"><a href="#" style="text-decoration:none; font-weight:bold" onClick="return NewWindow('?mod=diagnosa_gizi&from=a','select_formula',800,400,'yes');">Anthropometri</a></span>
+                	</td>
+                    <td>BB: <input type="text" id="bb1" name="bb" value="{BB}" style="width: 30px;" onkeyup="calcIMT();">kg</td>
+                    <td>LILA: <input type="text" name="lila" value="{LILA}" style="width: 30px;"></td>
+                    <td>Perubahan BB: <input type="text" name="perubahan_bb" value="{PERUBAHAN_BB}" style="width: 30px;"></td>
+                    <td></td>
+                <tr>
+                    <td>TB: <input type="text" id="tb1" name="tb" value="{TB}" style="width: 30px;" onkeyup="calcIMT();">cm</td>
+                    <td>IMT: <input type="text" name="imt" id="imt" value="{IMT}" style="width: 30px;" readonly="readonly"></td>
+                    <td></td>
+                    <td></td>
+                </tr>
+                	<td colspan="8" class="group tits top">b. Biokimia</td>
+                </tr>
+                <tr>
+                	<td colspan="8">
+                		<textarea name="biokimia" id="biokimia" style="width: 100%;">{BIOKIMIA}</textarea>
+                		<span style="text-align:right; width:100%; float:right"><a href="#" style="text-decoration:none; font-weight:bold" onClick="return NewWindow('?mod=diagnosa_gizi&from=b','select_formula',800,400,'yes');">Biokimia</a></span>
+                	</td>
+                </tr>
+
+                <tr>
+                	<td colspan="8" class="group tits top">c. Klinis / Fisik</td>
+                </tr>
+                <tr>
+                	<td colspan="8">
+                		<textarea name="klinis_fisik" id="klinis_fisik" style="width: 100%;">{KLINIS_FISIK}</textarea>
+                		<span style="text-align:right; width:100%; float:right"><a href="#" style="text-decoration:none; font-weight:bold" onClick="return NewWindow('?mod=diagnosa_gizi&from=c','select_formula',800,400,'yes');">Klinis / Fisik</a></span>
+                	</td>
+                </tr>
+                <tr>
+                	<td colspan="8" class="group tits top">d. Riwayat Gizi</td>
+                </tr>
+                <tr>
+                	<td colspan="8">
+                		<textarea name="riwayat_gizi" id="riwayat_gizi" style="width: 100%;">{RIWAYAT_GIZI}</textarea>
+                		<span style="text-align:right; width:100%; float:right"><a href="#" style="text-decoration:none; font-weight:bold" onClick="return NewWindow('?mod=diagnosa_gizi&from=d','select_formula',800,400,'yes');">Riwayat Gizi</a></span>
+                	</td>
+                </tr>
+                <tr>
+                	<td colspan="8" class="group tits top">e. Riwayat Personal</td>
+                </tr>
+                <tr>
+                	<td colspan="8">
+                		<textarea name="riwayat_personal" id="riwayat_personal" style="width: 100%;">{RIWAYAT_PERSONAL}</textarea>
+                		<span style="text-align:right; width:100%; float:right"><a href="#" style="text-decoration:none; font-weight:bold" onClick="return NewWindow('?mod=diagnosa_gizi&from=e','select_formula',800,400,'yes');">Riwayat Personal</a></span>
+                	</td>
+                </tr>
+                <tr>
+                	<td colspan="8" class="group tits top">Diagnosis Gizi</td>
+                </tr>
+                <tr>
+                	<td colspan="8">
+                		<textarea name="diagnosis_gizi" id="diagnosis_gizi" style="width: 100%;">{DIAGNOSIS_GIZI}</textarea>
+                		<span style="text-align:right; width:100%; float:right"><a id="pemicu" href="#" style="text-decoration:none; font-weight:bold;">Diagnosis Gizi</a></span>
+                	</td>
+                </tr>
+                <tr>
+                	<td colspan="8" class="group tits" align="center">INTERVENSI GIZI</td>
+                </tr>
+                <tr>
+                	<td colspan="8" class="group tits top">a. Tujuan</td>
+                </tr>
+                <tr>
+                	<td colspan="8">
+                		<textarea name="tujuan" id="tujuan" style="width: 100%; height: 100px;">{TUJUAN}</textarea>
+                	</td>
+                </tr>
+                <tr>
+                	<td colspan="8" class="group tits top">b. Intervensi</td>
+                </tr>
+                <tr>
+                	<td class="label" colspan="2">Jenis diet</td>
+                	<td colspan="2"><input type="text" name="jenis_diet" id="jenis_diet" value="{JENIS_DIET}"></td>
+                	<td class="label" colspan="2">Kebutuhan gizi</td>
+                	<td colspan="2"><input type="text" name="kebutuhan_gizi" id="kebutuhan_gizi" value="{KEBUTUHAN_GIZI}"></td>
+                </tr>
+                <tr>
+                	<td class="label" colspan="2">Bentuk makanan</td>
+                	<td colspan="2"><input type="text" name="bentuk_makanan" id="bentuk_makanan" value="{BENTUK_MAKANAN}"></td>
+                	<td class="label" colspan="2">Energi</td>
+                	<td colspan="2"><input type="text" name="energi" id="energi" value="{ENERGI}"> Kal</td>
+                </tr>
+                <tr>
+                	<td class="label" colspan="2">Frekuensi</td>
+                	<td colspan="2"><input type="text" name="frekuensi" id="frekuensi" value="{FREKUENSI}"></td>
+                	<td class="label" colspan="2">Protein</td>
+                	<td colspan="2"><input type="text" name="protein" id="protein" value="{PROTEIN}"> g</td>
+                </tr>
+                <tr>
+                	<td class="label" colspan="2">Rute pemberian</td>
+                	<td colspan="2"><input type="text" name="rute_pemberian" id="rute_pemberian" value="{RUTE_PEMBERIAN}"></td>
+                	<td class="label" colspan="2">Lemak</td>
+                	<td colspan="2"><input type="text" name="lemak" id="lemak" value="{LEMAK}"> Kal</td>
+                </tr>
+                <tr>
+                	<td colspan="2"></td>
+                	<td colspan="2"></td>
+                	<td class="label" colspan="2">Karbohidrat</td>
+                	<td colspan="2"><input type="text" name="karbohidrat" id="karbohidrat" value="{KARBOHIDRAT}"> Kal</td>
+                </tr>
+                <tr>
+                	<td colspan="8" class="group tits top">c. Konseling Gizi / Intervensi</td>
+                </tr>
+                <tr>
+                	<td colspan="8">
+                		<textarea name="konseling_gizi" id="konseling_gizi" style="width: 100%; height: 100px;">{konseling_gizi}</textarea>
+                	</td>
+                </tr>
+                <tr>
+                	<td colspan="8" class="group tits top">Rencana Monitoring dan Evaluasi Gizi</td>
+                </tr>
+                <tr>
+                	<td colspan="8">
+                		<textarea name="rencana_monitoring" id="rencana_monitoring" style="width: 100%; height: 100px;">{rencana_monitoring}</textarea>
+                	</td>
+                </tr>
+                <tr>
+                	<td colspan="4" width="50%" align="center">
+                		Tanda Tangan Ahli Gizi<br>
+                		Dietesien / Ahli Gizi<br><br><br><br>
+                        {nurse}
+                	</td>
+                	<td colspan="4" width="50%" align="center">
+                		Tanggal {TNOW}
+                	</td>
+                </tr>
+			</tbody>
+		</table>
+        <input type="hidden" name="diag" id="diag" value="{VAL}">
+        <input type="hidden" name="mode" value="{vmode}">
+        <input type="submit" value="{VSUBMIT}" id="btn_simpan">
+        <input type="button" name="print" value="PRINT" onclick="popFullScreen('print.php?mod=print_konseling_gizi&cmd=konseling_gizi&is_print=t&regpid={VREGPID}&pid={VPID}');return false;" style="display: {display_print}" />
+        <a href="?mod=print_konseling_gizi&cmd=permintaan_konseling_gizi&is_excel=t&regpid={VREGPID}&pid={VPID}"><input type="button" name="is_excel" value="Export To Excel" style="display: {display_print}"/></a>
+	</form>
+</div>

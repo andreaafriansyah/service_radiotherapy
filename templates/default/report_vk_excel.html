@@ -1,0 +1,79 @@
+<!-- start report_vk_excel-->
+<table width="100%"  align="center"  >
+    <tr> 
+      <td width="65%" align="center">{RS NAME}<br />
+        {RS ADDRESS}, {RS CITY}<br />
+        {RS PHONE}<br />
+        <br />
+        VK PATIENT LIST  REPORT </td>
+    </tr>
+</table>
+<br>
+<table width="100%">
+      <tr>
+        <th width="5%" align="center">
+          NO
+        </th>
+        <th width="6%" align="center">
+          {MRN}
+        </th>
+        <th width="10%" align="center">
+          {NAME}
+        </th>
+        <th width="6%" align="center">
+          ADMIT DATE
+        </th>
+        <th width="15%" align="center">
+          DISCHARGE DATE
+        </th>
+        <th>Penjamin</th>
+        <th width="15%" align="center">
+          DEPARTMENT
+        </th>
+        <th width="10%" align="center">
+          TANGGAL BERSALIN
+        </th>
+        <th width="10%" align="center">
+          DOCTOR
+        </th>
+				<th>DIAGNOSA</th>
+        <th width="15%" align="center">
+          TREATMENT
+        </th>
+      </tr>
+      <!-- BEGIN DYNAMIC BLOCK: row -->
+      <tr>
+        <td align="center">
+          {VNO}
+        </td>
+        <td align="center">
+          {VMRN}
+        </td>
+        <td>
+          {VNAMA}
+        </td>
+        <td>
+          {VTANGGAL_DAFTAR}
+        </td>
+        <td align="left">
+          {VTANGGALKELUAR}
+        </td>
+        <td align='left'>{VPENJAMIN}</td>
+        <td align="left">
+          {VDEPARTMENT}
+        </td>
+        <td align="center">
+          {VTANGGAL_BERSALIN}
+        </td>
+        <td align="center">
+          {VDOCTOR}
+        </td>
+				<td>{VNAMA_DIAG}</td>
+        <td align="left">
+          {VTREATMENT}
+        </td>
+      </tr>
+      <!-- END DYNAMIC BLOCK: row -->
+      <tfoot><tr><td colspan="9"></td></tr></tfoot>
+    </table>
+<!-- end report_vk_excel -->

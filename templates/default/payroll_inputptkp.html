@@ -1,0 +1,48 @@
+<!-- start inputptkp.html -->
+<script language="JavaScript">
+function checkForm(frm){
+	if(frm.ptkp_code.value == ""){
+		window.alert("You Must Fill The PTKP Code");
+		frm.ptkp_code.focus();
+		return false;
+	}
+	if(frm.ptkp_desc.value == ""){
+		window.alert("You Must Fill The PTKP Description");
+		frm.ptkp_desc.focus();
+		return false;	
+	}
+	if(frm.jumlah.value == "" || isNaN(frm.jumlah.value)){
+		window.alert("You Must Fill The Amount For This PTKP With Number");
+		frm.jumlah.focus();
+		return false;	
+	}
+	return true;
+}
+</script>
+<h1>{TITLE}</h1>
+<form name="form1" method="post" action="?mod=payroll_setupdata&cmd=act_add_ptkp&keyname={KEYNAME}" onsubmit="return checkForm(this);">
+	<table width="100%">
+	<tr>
+	  <td width="30%" class="label">
+	    {DESC}
+	    </td>
+	  <td>
+	    <input name="ptkp_desc" type="text" class="textbox4" value="{VDESC}" {ptkp_desc_disabled} style="width: 300px" />
+	    </td>
+	  </tr>
+	<tr>
+		<td class="label">
+			{AMOUNT}
+		</td>
+		<td>
+			<input name="jumlah" type="text" value="{VAMOUNT}">
+		</td>
+	</tr>
+	</table>
+	<input type="submit" name="Submit" value="Save" class="buttons1">
+	<input type="button" name="Button" value="Cancel" class="buttons1" onclick="window.close();">
+</form>
+<script language="JavaScript">
+form1.ptkp_code.focus();
+</script>
+<!-- end inputptkp.html -->

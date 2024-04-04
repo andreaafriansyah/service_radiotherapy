@@ -1,0 +1,100 @@
+ <!-- start add_resep_template_ip.html -->
+<script language="javascript">
+function chkform_addform()
+{
+	
+	if ((!checkBlank(frm_pq.title)) || (!checkBlank(frm_pq.isi) ) || (!checkBlank(frm_pq.jmlline) )) 
+	{return false;}
+	else
+	{
+		frm_pq.action='?mod=formula_resep&cmd=formula_resep_ip_act&{SID}';
+		frm_pq.submit();
+	}
+}
+function showNama(nama)
+{	
+//	obj = document.getElementById('textarea_2');
+	var a ;//= new String(nama);
+	//obj.value += "\n" + a;
+	a=nama;
+	frm_pq.action='?mod=formula_resep&cmd=formula_resep_ip_act&act=adddetail&obat='+ a +'&doc_id={doc_id}&title={VTITLE}&desc={VDESC}&fobid={FOBID}&{SID}';
+	frm_pq.submit();
+	
+}
+function chkform_deleteform(namaobt,idx)
+{
+	
+	//onclick="if(window.confirm('Hapus obat {VNAMA}  ?')){window.location.replace('?mod=formula_resep&cmd=formula_resep_ip_act&act=hapusdetail&idx={VNO}&doc_id={doc_id}&title={VTITLE}&desc={VDESC}&fobid={FOBID}&{SID}');}else{return false;}"
+	
+	if (confirm('Hapus obat'+ namaobt) )
+	
+	{	frm_pq.action='?mod=formula_resep&cmd=formula_resep_ip_act&act=hapusdetail&idx='+ idx +'&doc_id={doc_id}&title={VTITLE}&desc={VDESC}&fobid={FOBID}&{SID}';
+		frm_pq.submit();
+	}
+	else
+	{
+	return false;
+	}
+}
+</script>
+<h1>{tambah_template}</h1>
+<form name="frm_pq" method="post" action="">
+<table width="100%"    >
+  
+  <tr style="display:{none}">
+    <td class="label">{Dokter}</td>
+
+    <td >{VDOK}      
+      <input type="hidden" name="jmlline" id="jmlline" value="{VJML}" /></td>
+  </tr>
+
+  <tr> 
+      <td width="19%" class="label">{Kode}</td>
+      <td width="81%" ><input name="fobid" type="hidden" id="fobid" value="{FOBID}" size="55" ><input name="title" type="text" id="title" value="{VTITLE}" size="55" ></td>
+  </tr>
+  <tr> 
+      <td class="label" valign="top">{Keterangan}</td>
+      <td >
+      <textarea name="description" cols="55" id="description" >{VDESC}</textarea>
+      </td>
+  </tr>
+
+  <tr>
+    <td colspan="2" ><table width="100%" border="0" cellspacing="0" cellpadding="0">
+      <tr>
+        <th >No</th>
+        <th >{Kode_Item}</th>
+        <th>{Nama_Item}</th>
+        <th>{Banyak}</th>
+        <th>{Satuan}</th>
+        <th>{Aturan_Pakai}</th>
+        <th>{fungsi}</th>
+      </tr>
+       <!-- BEGIN DYNAMIC BLOCK: row -->
+      <tr>
+        <td >{VNO}</td>
+        <td >{VKODE} <input type="hidden" name="kode[{VNO}]" id="kode[{VNO}]" value="{VKODE}" /></td>
+        <td>{VNAMA} <input type="hidden" name="nama[{VNO}]" id="nama[{VNO}]" value="{VNAMA}" /></td>
+        <td><input type="text" name="banyak[{VNO}]" id="banyak[{VNO}]" value="{VBANYAK}" /></td>
+        <td>{VSATUAN} <input type="hidden" name="satuan[{VNO}]" id="satuan[{VNO}]" value="{VSATUAN}" /></td>
+        <td><input type="text" name="aturan[{VNO}]" id="aturan[{VNO}]" value="{VATURAN}" /></td>
+        <td><input type="button" name="Button2" value="{Hapus}"  onclick="chkform_deleteform('{VNAMA}',{VNO});" /></td>
+      </tr>
+      <!-- END DYNAMIC BLOCK: row -->
+    </table></td>
+    </tr>
+  <tr>
+    <td ><input type="button" name="butt" value="{Tambah Obat}" onClick="NewWindow('?mod=formula_select_item&formularesep=1&{SID}','select_formula_item',700,500,'yes');" ></td>
+    <td >&nbsp;</td>
+  </tr>
+  <tr>
+    <td >&nbsp;</td>
+    <td >&nbsp;</td>
+  </tr>
+</table>
+<!--<input name="doc_id" type="hidden" value="{doc_id}" />-->
+<br />
+<input type="button" name="Submit" value="{Simpan}" onClick="chkform_addform();">
+<input type="button" name="Submit2" value="{Batal}"  onClick="window.location.replace('?mod=formula_resep&cmd=formula_list_resep_ip&{SID}');">
+</form>
+<!-- end add_resep_template_ip.html --> 

@@ -1,0 +1,97 @@
+<!-- START: ant_setting_tombol_ea.html  -->
+
+<div class="general-container">
+	<form method="POST" action="?mod=ant_awal&cmd=tombolact" class="forms">
+		<input type="hidden" name="atid" id="atid" value="{atid}" />
+        <input type="hidden" name="act" id="act" value="{act}" />
+		<input type="hidden" name="from" id="from" value="{VFROM}" />
+
+		<header>{{Tambah / Edit Tombol Antrian}}</header>
+
+		<div class="form-bg padding-10">
+            <fieldset>
+                <div>
+                    <label>{{Nama Kios}}</label>
+                    {CBKIOS}
+                </div>
+            </fieldset>
+
+            <fieldset class="thd">
+                <div>
+                    <label>{{Nama Tombol}}</label>
+                    <input type="text" name="atname" id="atname" value="{atname}" maxlength="24" />
+                </div>
+            </fieldset>
+
+            <fieldset class="thd">
+                <div>
+                    <label>{{Kode Tombol}}</label>
+                    <select name="kode" id="kode" required>
+                        <option value="">- {{Pilih Kode Tombol}} -</option>
+                        {optKode}
+                    </select>
+                </div>
+            </fieldset>
+
+            <!--<fieldset class="thd">
+                <div>
+                    <label>{{Warna}}</label>
+                    <input type="text" name="warna" id="warna" value="{warna}" />
+                </div>
+            </fieldset>
+
+            <fieldset class="fth">
+                <div>
+                    <label>Nama Panggil Loket</label>
+                    <input type="text" name="loket" id="loket" value="{loket}" placeholder="Contoh : 1/2/3/4/..." />
+                </div>
+            </fieldset> -->
+
+						<!-- B: buat_mobile_jkn -->
+						<fieldset class="thd" style="display:none;">
+								<div>
+										<label>{{Department}}</label>
+										<input type="button" value="Select Dept" onClick="show_dept();" />
+										<input type="hidden" name="dept_id" id="dept_id" value="{VDEPT_ID}" />
+										<br>
+										<b id="nama_dept" style="color:blue">{VNAMA_DEPT}</b>
+
+								</div>
+						</fieldset>
+						<!-- E: buat_mobile_jkn -->
+
+            <fieldset>
+                <div>
+                    <label>{{Deskripsi}}</label>
+                    <textarea name="sub_atname" id="sub_atname">{sub_atname}</textarea>
+                </div>
+            </fieldset>
+        </div>
+
+		<footer>
+			<input class="btn btn-primary" type="submit" name="btnSimpan" value="{{Simpan}}" />
+			<input class="btn btn-default" type="button" name="btnBatal" value="{{Batal}}" onclick="window.close();" />
+		</footer>
+	</form>
+</div>
+
+<script type="text/javascript">
+    $('#akid').on('mousedown', function(e){ e.preventDefault(); this.blur(); return false; })
+</script>
+
+<!-- B: buat_mobile_jkn -->
+<script type="text/javascript">
+function show_dept(){
+    var dept_id = $("#dept_id").val();
+    NewWindow('?mod=ant_awal&cmd=showDept&atid={atid}&dept_id='+dept_id,'pop',400,600,'yes');
+}
+
+function set_dept(id,nama,ket)
+{
+    $("#dept_id").val(id);
+    $("#nama_dept").html('['+nama+']');
+    $("#sub_atname").val(ket);
+}
+</script>
+<!-- E: buat_mobile_jkn -->
+<!-- END: ant_setting_tombol_ea.html  -->

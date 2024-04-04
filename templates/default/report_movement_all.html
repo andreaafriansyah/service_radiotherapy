@@ -1,0 +1,131 @@
+<!-- start report_movement_all.html -->
+<script type="text/javascript">
+ 
+function select_item(kode)
+{
+  frm_main.kode_brg.value = select_item.arguments[0];
+  return;
+}
+
+function list_cbsatuan(kode)
+{
+   frm_main.csitid.value=list_cbsatuan.arguments[0];
+  
+   
+}
+ 
+</script>
+<center>
+<table width="100%"    >
+  <tr>
+    <td align="center" >
+      <img src="images/icon/i07_1.gif" width="16" align="absmiddle">
+      <font size="3">{LIST}</font>
+    </td>
+  </tr>
+  <tr>
+    <td align="center">
+    <!-- {{{ cari form -->
+      <form name="frm_main" action="" method="post">
+        <table   >
+          <tr>
+           <tr> 
+      <td width="10%">&nbsp;{PERIODA} &nbsp; </td>
+      <td width="80%" colspan="2"> &nbsp;: <select name="d" >{D}
+        </select>
+        / 
+        <select name="m" >{M}
+        </select>
+        / 
+        <select name="y" >{Y}
+        </select> 
+          </tr>
+          <tr>
+          
+          
+          
+              <td colspan="4">
+              <input name="login_button" type="submit"  value=" {Tampil} " onClick="document.login_form.login_button.disabled=true;document.login_form.login_button.bgcolor='#ABB4CC';document.login_form.login_button.value='PLEASE WAIT ....';document.login_form.submit();">
+            </td>
+          </tr>
+        </table>
+      </form>
+    <!-- cari form }}} -->
+  </td>
+  </tr>
+  <tr>
+    <td>&nbsp;</td>
+  </tr>
+  <tr>
+    <td align="center">
+      <table width="100%" >
+        <tr>
+          <td >
+            <img src="images/icon/discharge.gif" width="16" align="absmiddle">
+           {Report_Pergerakan_Stok_IT} {VPERIODE}          </td>
+        </tr>
+      
+      </table>
+  </td>
+  </tr>
+  <tr>
+    <td align="center" >
+
+<!-- BEGIN DYNAMIC BLOCK: allrow -->
+
+      <!-- {{{ stock list -->
+        <table width="100%"    >
+          <tr align="center"> 
+            <td width="15%" rowspan="2" >Nama Item</td>
+            <td width="10%" rowspan="2" >Saldo Awal</td>
+            <td colspan="2" >{Stok_Masuk}</td>
+            <td colspan="2" >{Stok_Keluar}</td>
+            <td width="10%" rowspan="2" >Saldo Akhir</td>
+            </tr>
+          <tr align="center"> 
+            <td width="15%" >Masuk</td>
+            <td width="15%" >Note</td>
+            <td width="15%" >Keluar</td>
+            <td width="15%" >Note</td>
+             </tr>
+          <!-- BEGIN DYNAMIC BLOCK: row -->
+          <tr align="center"> 
+            <td align="center">{VITEM}</td>
+            <td align="center">{VSLD_AWAL}</td>
+            <td align="center">{VJML_MASUK}</td>
+            <td align="center">{VNOTEIN}</td>
+            <td align="center">{VJML_KELUAR}</td>
+            <td align="center">{VNOTEOUT}</td>
+            <td align="center">{VSLD_AKHIR}</td>
+          </tr>
+          <!-- END DYNAMIC BLOCK: row -->
+          <!-- BEGIN DYNAMIC BLOCK: row_total -->
+          <tr align="center"> 
+            <td align="center">Total:</td>
+            <td align="center">&nbsp;</td>
+            <td align="center">{VTOT_JML_MASUK}</td>
+            <td align="center">&nbsp; </td>
+            <td align="center">{VTOT_JML_KELUAR}</td>
+            <td align="center">&nbsp; </td>
+            <td align="center">&nbsp;</td>
+          </tr>
+          <!-- END DYNAMIC BLOCK: row_total -->
+          <tr align="center"> 
+            <td align="center">&nbsp;</td>
+            <td align="center">&nbsp;</td>
+            <td align="center">&nbsp;</td>
+            <td align="center">&nbsp;</td>
+            <td align="center">&nbsp;</td>
+            <td align="center">&nbsp;</td>
+            <td align="center">&nbsp;</td>
+                </tr>
+        </table>
+      <!-- stock list }}} -->
+      
+<!-- END DYNAMIC BLOCK: allrow -->
+
+    </td>
+  </tr>
+</table>
+</center>
+<!-- end report_movement_all.html -->

@@ -1,0 +1,52 @@
+<!-- start periode_accounting.html -->
+
+<div class="general-container">
+<table width="100%" class="typ1 strp" >
+    <div class="header">{TITLE}
+    </div>
+
+    <thead>
+    <tr>
+        <th colspan="6"> 
+            <div style="float: right">
+            <input class="btn btn-primary" type="button" onclick="window.location.replace('?mod=accounting&cmd=close_open_periode&{SID}')" value="{Tutup Periode Sekarang dan Mulai Periode Baru}" style="float: right">
+            </div>
+        </th>
+    </tr>
+
+    <tr>
+    	<th>{NO}</th>
+    	<th>{Begin}</th>
+    	<th>{End}</th>
+    	<th>{Status}</th>
+    	<th>{Description}</th>
+    	<th></th>
+    </tr>
+    </thead>
+    <tbody>
+    <!-- BEGIN DYNAMIC BLOCK: row -->      
+    <tr>
+    	<td>{VNO}</td>
+    	<td>{VBegin}</td>
+    	<td>{VEnd}</td>
+    	<td>{VStatus}</td>
+    	<td>{VDescription}</td>
+    	<td><a onclick="if (confirm('Delete this row ?')) {return true;} else { return false;}" href="?mod=accounting&cmd=del_periode&{SID}&gpid={VGPID}">
+			<img border="0" title="DELETE" src="images/delete.gif"></a></td>
+    </tr>        
+    <!-- END DYNAMIC BLOCK: row -->  
+    </tbody>
+    <tfoot>
+        <tr>
+            <td colspan="6"> 
+                <div style="float: right">
+                <input class="btn btn-primary" type="button" onclick="window.location.replace('?mod=accounting&cmd=close_open_periode&{SID}')" value="{Tutup Periode Sekarang dan Mulai Periode Baru}" style="float: right">
+                </div>
+            </td>
+        </tr>
+    </tfoot>
+</table>
+
+</div>
+
+<!-- end periode_accounting.html -->

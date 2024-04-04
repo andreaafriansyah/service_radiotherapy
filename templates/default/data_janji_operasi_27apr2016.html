@@ -1,0 +1,84 @@
+<!-- start data_janji_operasi -->
+<h1>Perjanjian Operasi<span>Daftar Pasien : {tgl1} s/d {tgl2}</span></h1>
+<form name="formcari" method="POST" action="?mod=janji_operasi&cmd=data_janji_operasi&{SID}" style="width:550px; margin: 0 auto 0 auto;">
+<input name="mod" id="mod" type="hidden" value="janji_operasi">
+<input name="cmd" id="cmd" type="hidden" value="data_janji_operasi">
+<table width="100%">
+<tbody>	
+<tr><td class="label" width="100px">Tanggal</td>
+	<td><input type="text" name="tgl1" id="tgl1" size="20" maxlength="10" readonly="readonly" value="{tgl1}"/> 
+        <img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl1', 'dd-mm-y')" style="cursor:pointer;"/>
+        &nbsp;&nbsp;&nbsp;
+        <b>S/D</b>
+        &nbsp;&nbsp;&nbsp;
+        <input type="text" name="tgl2" id="tgl2" size="20" maxlength="10" readonly="readonly" value="{tgl2}"/> 
+        <img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl2', 'dd-mm-y')" style="cursor:pointer;"/>
+	</td>
+</tr>
+<tr><td class="label">Dokter</td><td>{DOCTOR}</td></tr>
+<tr><td class="label">Nomer RM</td><td><input name="norm" type="text" value="{NORM}"></td></tr>
+<tr><td class="label">Nama Pasien</td><td><input name="nama" id="nama" type="text" value="{NAMA}" style="width: 100%"></td></tr>
+</tbody>
+</table>
+<input type="submit" name="btnCari" value="Cari">&nbsp;
+<input type="button" name="btnExcel" value="Print Preview" onclick="popFullScreen('{urlprint}');">
+<input type="button" style="float:right" name="btnTambah" value="Tambah Perjanjian" onclick="window.location.replace('?mod=janji_operasi&cmd=tambah_janji_ok&{SID}');">
+</form>
+<br />
+<div class="tableLegend">
+<table>
+<tr><td width="123"><strong>Keterangan : </strong>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td>
+	<td width="85"><img src="images/edit.gif" />&nbsp;Edit&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td>
+	<td width="79"><img src="images/mark1.gif" />&nbsp;Hapus&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td>
+    <!-- BEGIN DYNAMIC BLOCK: rowlegend -->
+    <td><div style="display:block; width:15px; background-color:{LWARNA};float:left">&nbsp;</div>
+    	<div style="float:left">&nbsp;{LROK}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</div></td>
+    <!-- END DYNAMIC BLOCK: rowlegend -->
+</tr>
+</table>
+</div>
+<div class="listing">
+<table width="100%">
+<thead>
+<tr><th width="25px">OK</th>
+	<th width="15px">No Urut</th>
+	<th width="75px">Tanggal OK</th>
+	<th width="25px">Jam OK</th>
+	<th>Pasien</th>
+    <th width="54px">No IPD</th>
+    <th width="24px">Umur</th>
+    <th width="24px">L/P</th>
+    <th>Diagnosa</th>
+	<th>Tindakan</th>
+     <th>Tindakan</br>Lainnya</th>
+    <th>Pembedah/Asisten</th>
+	<th>Anest</th>
+	<th>Jaminan</th>
+	<th width="54px">Fungsi</th>
+</tr>
+</thead>
+<tbody>
+<!-- BEGIN DYNAMIC BLOCK: row -->
+<tr style="background-color:{warna}"><td align="center">{VOR}</td>
+	<td align="center">{VNO}</td>
+	<td align="center">{VTGL_JANJI}</td>
+	<td align="center">{VJAM_JANJI}</td>
+	<td>{VPASIEN}</td>
+	<td align="center">{VRM}</td>
+    <td align="center">{VUMUR}</td>
+    <td align="center">{VSEX}</td>
+    <td>{VDIAGNOSA}</td>
+	<td>{VTDK}</td>
+    <td>{VCATATAN}</td>
+    <td>{VDR_OPR}</td>
+    <td align="center">{VANEST}</td>
+    <td align="center">{VJAMINAN}</td>
+    <td>{VFUNGSI}</td>
+</tr>
+<!-- END DYNAMIC BLOCK: row -->
+</tbody>
+<tfoot>
+<tr><td colspan="16">{PREVNEXT}</td></tr>
+</tfoot>
+</table>
+</div>

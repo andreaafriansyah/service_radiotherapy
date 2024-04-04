@@ -1,0 +1,70 @@
+<!-- START: persalinan_kamar.html -->
+
+<script type="text/javascript">
+    $( document ).ready(function ()
+    {
+        $( "#type" ).change(function ()
+        {
+            ReloadPage();
+        });
+    });
+
+    function ReloadPage ()
+    {
+        var type = $('#type').val();
+
+        window.location.replace('?mod=persalinan_kamar&type='+type+'&{SID}');
+    }
+</script>
+<div class="general-container">
+
+    <form name="frm" id="frm" method="POST" action="?mod=persalinan_kamar&{SID}" class="forms">
+        <header>
+            <div class="search-toggle"></div>
+
+            {TITLE_PERSALINAN_KAMAR}
+        </header>
+
+        <div class="form-bg padding-10">
+            <fieldset class="thd">
+                <div>
+                    <label></label>
+                    <select name="type" id="type" style="display: {VSHOW};">
+                        <option value="1" {SEL1}>{{Delivery Room}}</option>
+                        <option value="2" {SEL2}>{{Observation Room}}</option>
+                        <option value="3" {SEL3}>{{Recovery Room}}</option>
+                    </select>
+                </div>
+            </fieldset>
+        </div>
+
+        <footer>
+            <input class="btn btn-default" type="button" name="submit" value="{{Tambah}}" onclick="NewWindow('?mod=persalinan_kamar_add&cmd=persalinan_kamar_add&from_operasi={FROM_OPERASI}&aksi=tambah&type='+document.getElementById('type').value,'morbiditas', '400', '200', 'yes');return false;" />
+        </footer>
+    </form>
+
+    <table width="100%" class="typ1 strp">
+        <thead>
+            <tr>
+                <th style="text-align: center; width: 5%;">{{No}}</th>
+                <th style="text-align: center;">{{Nama}}</th>
+                <th style="text-align: center; width: 20%;">{{Tarif}}</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr>
+                <td align="center">{VNO}</td>
+                <td>{VNAMA}</td>
+                <td align="center" style="white-space: nowrap;">
+                    <input class="btn btn-default" type="button" name="tarif" value="{TARIF}" onClick="NewWindow('?mod=persalinan_kamar_add&cmd=persalinan_kamar_tarif&obrid={VOBRID}&nama={VNAMA}&{SID}', 'morbiditas', '800', '500', 'yes');return false;" />
+                    <input class="btn btn-default" type="button" name="edit" value="{EDIT}"  onClick="NewWindow('?mod=persalinan_kamar_add&cmd=persalinan_kamar_add&aksi=edit&obrid={VOBRID}&nama={VNAMA}&{SID}', 'morbiditas', '400', '200', 'yes');return false;" />
+                    <input class="btn btn-default" type="button" name="hapus" value="{HAPUS}" onClick="if (confirm('{hapus_kamar}')) { NewWindow('?mod=persalinan_kamar_add&cmd=persalinan_kamar_add&aksi=hapus&obrid={VOBRID}&nama={VNAMA}&{SID}', 'morbiditas', '400', '200', 'yes');return false; }" />
+                </td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+    </table>
+
+</div>
+<!-- END: persalinan_kamar.html -->

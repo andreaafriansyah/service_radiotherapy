@@ -1,0 +1,216 @@
+<!-- start pharmacy_depot_return -->
+<script language="javascript">
+function remove_item(kode)
+{
+  var s = '';
+  //s += '&keterangan=' + document.frm_main.keterangan.value;
+  s += '&d=' + document.frm_main.d.value;
+  s += '&m=' + document.frm_main.m.value;
+  s += '&y=' + document.frm_main.y.value;
+  s += '&kode_gk=' + document.frm_main.kode_gk.options[document.frm_main.kode_gk.selectedIndex].value;
+
+  window.location.replace('?mod=pharmacy_depot&cmd=return&inp=remove&num='+kode+s+'&{SID}');
+}
+
+function check_input(frm)
+{
+  if ((!checkBlankAndNumber(frm.banyak)) || (!checkBlank(frm.kode_brg))||(!checkBlank(frm.ket)))
+  {
+    return false;
+  }
+  frm.d.value=document.frm_main.d.value;
+  frm.m.value=document.frm_main.m.value;
+  frm.y.value=document.frm_main.y.value;
+  // frm.keterangan.value=document.frm_main.keterangan.value;
+  frm.kode_gk.value=document.frm_main.kode_gk.options[document.frm_main.kode_gk.selectedIndex].value;
+  //alert(frm.kode_gk.value);return false;
+
+  return true;
+}
+
+
+function check_pesan(frm)
+{
+  if (!checkBlank(frm.kode_gk))
+  {
+    msgFilterErr('Error: Please fill',frm.kode_gk);
+    return false;
+  }
+  if (frm.numitem.value == '0')
+  {
+    alert('Error: No Item.');
+    return false;
+  }
+  return (confirm('Return Item ?'));
+}
+
+/*
+function list_cbsatuan(kode)
+{
+  var i,j,f,k;
+  var o;
+  frm_input.kode_brg.value=list_cbsatuan.arguments[0];
+	frm_input.kode_supp.value=list_cbsatuan.arguments[1];
+	k = list_cbsatuan.arguments.length-1;
+	frm_input.kode_stokgk.value=list_cbsatuan.arguments[k];
+  frm_input.kode_satuan.length = 0;
+  j = 0;
+  if (list_cbsatuan.arguments.length > 0)
+  {
+		for (i=2; i<list_cbsatuan.arguments.length-2; i++)
+    {
+      frm_input.kode_satuan.length = i-1;
+      o = new Option(list_cbsatuan.arguments[i],list_cbsatuan.arguments[i]);
+			frm_input.kode_satuan.options[i-2]= o;
+      j++;
+    }
+  }
+}
+*/
+
+function list_cbsatuan(kode)
+{
+  var i,j,k,f,g;
+  var o;
+  frm_input.kode_brg.value=list_cbsatuan.arguments[0];
+	frm_input.kode_supp.value=list_cbsatuan.arguments[1];
+	g = list_cbsatuan.arguments.length-1;
+	frm_input.kode_stokgk.value=list_cbsatuan.arguments[g];
+  frm_input.kode_satuan.length = 0;
+  j = 0;
+  if (list_cbsatuan.arguments.length > 0)
+  {
+    k = 2;
+    for (i=2; k<list_cbsatuan.arguments.length-2; i++)
+    {
+      frm_input.kode_satuan.length = i-1;
+      o = new Option(list_cbsatuan.arguments[k+1],list_cbsatuan.arguments[k]);
+      frm_input.kode_satuan.options[i-2]= o;
+      j++;
+      k = k + 2;
+    }
+  }
+  frm_input.inp.disabled=false;
+}
+
+
+
+var errmsg='{ERR}';
+if (errmsg != '')
+{
+  alert(errmsg);
+}
+</script>
+
+<form name="frm_main" action="?mod=pharmacy_depot&cmd=act_return&{SID}" method="post" enctype="multipart/form-data">
+<input type="hidden" name="numitem" value="{NUMVAL}">
+
+<table width="100%"    >
+	<tr> 
+    <td align="left" colspan="2" ><img src="images/icon/i07_1.gif" width="16" align="absmiddle"> {LIST}</td>
+	</tr>
+  <tr> 
+    <td>&nbsp;{TGL} </td>
+    <td>&nbsp;:
+        <select name="d" >{D}</select>/
+        <select name="m" >{M}</select>/
+        <select name="y" >{Y}</select>
+    </td>
+  </tr>
+  <tr> 
+    <td>&nbsp;{RUANG} </td>
+    <td>&nbsp;: {VRUANG}</td>
+  </tr>
+    <tr>
+    <td  colspan="2"><img src="images/icon/discharge.gif" width="16" align="absmiddle"> 
+      {List_Barang_Return}</td>
+  </tr>
+</table>
+<div class="listing">
+<table width="100%"  >
+
+  <thead align="center"> 
+    <th width="9%">No.</th>
+    <th width="11%">{Kode_Item}</th>
+    <th>{Nama_Item}</th>
+    <th width="8%">{Jumlah}</th>
+    <th width="8%">{Satuan}</th>
+    <th width="8%">&nbsp;</th>
+  </thead>
+  
+<!-- BEGIN DYNAMIC BLOCK: row --> 
+  <tr align="center"> 
+    <td align="center">{VNORM}</td>
+    <td align="left">{VKODE}</td>
+    <td align="left">{VITEM}</td>
+    <td align="left">{VJUMLAH}</td>
+    <td align="center">{VSAT}</td>
+    <td align="center"><input type="button" class="butons" value="Remove" onClick="remove_item('{VNUM}');" ></td>
+  </tr>
+<!-- END DYNAMIC BLOCK: row --> 
+  <tr> 
+    <td align="center">&nbsp;</td>
+    <td align="left">&nbsp;</td>
+    <td align="left">&nbsp;</td>
+    <td align="left">&nbsp;</td>
+    <td align="center">&nbsp;</td>
+	<td align="center">&nbsp;</td>
+  </tr>
+</table>
+</div>
+
+    </td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center">
+    <br>
+    <input type=button name="pesan" value=" Return Item "  onClick="if (check_pesan(frm_main)) frm_main.submit();">
+    </td>
+  </tr>
+</form>
+  
+  <tr>
+    <td colspan="2" align="center">
+    <CENTER>
+      <br> 
+      <form name="frm_input" action="?mod=pharmacy_depot&cmd=return&{SID}" method="post" enctype="multipart/form-data" onSubmit="return check_input(this);">
+<input type="hidden" name="d">
+<input type="hidden" name="m">
+<input type="hidden" name="y">
+<input type="hidden" name="kode_gk">
+<input type="hidden" name="keterangan">
+      <table   width="350" >
+        <tr> 
+          <td  colspan="2" align=center >{Pilihan_Item}</td>
+        </tr>
+        <tr> 
+          <td>{Kode_Item}</td>
+          <td nowrap>: 
+            <input type=text name=kode_brg  onKeyUp="this.value = this.value.toUpperCase();" onBlur="if(frm_input.kode_brg.value!='')NewWindow('?mod=pharmacy_depot_item&cmd=popup_select_item_return&kode_gk='+document.frm_main.kode_gk.options[document.frm_main.kode_gk.selectedIndex].value+'&{SID}&auto=t&keyw='+kode_brg.value, 'select_item_return', 800, 500, 'yes');frm_input.inp.disabled=true;"> 
+			&nbsp; <input type=button value=" ... " class=buttons onClick="NewWindow('?mod=pharmacy_depot_item&cmd=popup_select_item_return&kode_gk='+document.frm_main.kode_gk.options[document.frm_main.kode_gk.selectedIndex].value+'&{SID}&keyw='+kode_brg.value, 'select_item_return', 800, 500, 'yes')"></td>
+        </tr>
+        <tr> 
+          <td>{Jumlah}</td>
+          <td>: 
+            <input type=text name=banyak ></td>
+        </tr>
+        <tr> 
+          <td>{Satuan}</td>
+          <td>: {CBSAT} </td>
+          <INPUT TYPE="hidden" name="kode_stokgk">
+          <INPUT TYPE="hidden" name="kode_supp">
+        </tr>
+        <tr> 
+          <td align=left>{Keterangan}</td>
+          <td align=left>:
+            <input type=text name=ket ></td>
+        </tr>
+        <tr> 
+          <td colspan=2 align=center><input type=submit name="inp"  value="{INSERT}" disabled></td>
+        </tr>
+      </table>
+</form>
+    </center></td>
+  </tr>
+</table>
+<!-- end pharmacy_depot_return -->

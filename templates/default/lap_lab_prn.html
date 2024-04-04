@@ -1,0 +1,60 @@
+<!-- START: lap_lab_prn.html -->
+
+<style type="text/css">
+	table tr th { vertical-align: middle; }
+	h2 span { text-transform: uppercase; font-weight: bold; }	
+</style>
+
+<div id="functions">
+    <ul>
+        <li><a href="#" onClick="window.print();">Print</a></li>
+        <li><a href="#" onClick="window.close();">Close</a></li>
+    </ul>
+</div>
+
+<div id="previews">
+    <div id="lhd">
+        <div class="lgo" style="margin-bottom: 40px;"><img src="{RSLOGO}" style="width: 110px; height: 110px;"></div>
+        <div class="ttl" style="margin-left: 40px;">
+            <span class="nme">{RSNAME}</span>
+            <span>{RSADDR}</span>
+            <span>Phone : {RSPHONE}, Fax : {RSFAX}</span>
+            <span>{RSCITY} - {RSPROV}</span>
+        </div>
+    </div>
+
+    <h2 class="bdr">
+        {TITLE}
+        <span>{PERIODE} : {TGL}-{TGL2}</span>
+    </h2>
+
+    <table width="100%" class="bdr1 pad">
+		<thead>
+			<tr>
+				<th width="5%">No</th>
+				<th width="7%">No. MR</th>
+				<th>Nama Pasien</th>
+				<th>Tgl. Order</th>
+				<th>Unit</th>
+				<th>Parameter</th>
+				<th>Hasil</th>
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr style="background-color: {bghead}">
+				<td>{no}</td>
+				<td>{norm}</td>
+				<td>{nama}</td>
+				<td>{tgl}</td>
+				<td>{dept}</td>
+				<td>{param}</td>
+				<td>{hasil}</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+	</table>
+</div>
+
+<!-- END: lap_lab_prn.html -->
+

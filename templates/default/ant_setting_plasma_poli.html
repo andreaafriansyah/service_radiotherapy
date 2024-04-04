@@ -1,0 +1,170 @@
+<!-- START: ant_setting_plasma_poli.html -->
+
+<script>
+	//nyari list jdwal dokter ================================================================
+	function jadwaldok(awal) {
+		$.post('?mod=ant_farmasi_user&cmd=jadwaldokter',{ lokplas:{lokplas}, kode_gk:{kode_gk}, },
+			function(data) {
+				var hasil = $.evalJSON(data);
+	            if(hasil[0].status=='1') {
+	                <!-- window.reload(); -->
+	            }
+			}
+		);
+		
+	}
+
+	function addItem(dept, doctor, kelas, jadwal, detail) {
+		var li = document.createElement("li");
+
+		var ul = document.getElementById("ljd2");
+		li.setAttribute("class", kelas);
+
+	  	var div = document.createElement("div"); // class = "wrap"
+	  	var span = document.createElement("span"); // class = "doc"
+	  	var div2 = document.createElement("div"); // class = "poli"
+	  	var span2 = document.createElement("span"); // span dalam poli
+
+	  	ul.appendChild(li);
+
+	  	div.setAttribute("class", "wrap");
+  		li.appendChild(div);
+
+  		span.setAttribute("class", "doc");
+	  	span.appendChild(document.createTextNode(doctor));
+	  	div.appendChild(span);
+
+	  	div2.setAttribute("class", "poli");
+	  	div.appendChild(div2);
+
+	  	span2.appendChild(document.createTextNode(jadwal));
+	  	div2.appendChild(span2);
+	  	div2.innerHTML += dept;
+
+	  	div.innerHTML += detail;
+	}
+
+	function show_list_pasien_poli (awal) {
+		var plid = $('#plid').val();
+
+		$.post('?mod=ant_awal&cmd=listpasienpoli', {plid:plid},
+			function (data) {
+				var hasil = $.evalJSON(data);
+
+				if (hasil[0].status=='1') {
+					$('.pasien1').remove();
+					$('.pasien2').remove();
+
+					for (i = 1; i < hasil[0].no; i++)
+						addItem(hasil[i].VDEPT, hasil[i].VDOC, hasil[i].VCLSS, hasil[i].VJAD, hasil[i].VDET);
+				}
+			}
+		);
+	}
+
+	function setAutoRefreshList(awal)
+	{
+		//per 8 detik ngerefresh data
+		show_list_pasien_poli(awal);
+	    //jadwaldok(awal);
+		setTimeout("setAutoRefreshList(1)", 15000);
+	}
+
+	$(document).ready(function () {
+		setAutoRefreshList(0);
+	});
+</script>
+
+<input type="hidden" name="plid" id="plid" value="{VPLID}" />
+<input type="hidden" name="nilai_nrac" id="nilai_nrac" value="{VCNR}" />
+<input type="hidden" name="nilai_rac" id="nilai_rac" value="{VCR}" />
+
+<div id="wrapper">
+	<div class="header">
+		<div class="left"><img src="{IMG_BANNER}"></div>
+		<!--div class="htitle"><span>SELAMAT DATANG</span></div-->
+		<!-- <div class="right"><img src="images/vf_plasma/images/teralogo.png"></div> -->
+		<div style="float: right;color: red;font-family: 'arial';font-size: 2rem;padding: 5px 0;text-shadow: 0 0 2px rgba(0,0,0,.8);margin-top: 17px;" class="right"><font color="#036ca3">tera</font><span>Medik</span></div>
+	</div>
+
+	<div class="sideleft">
+		<div class="dtitle"><span>JADWAL DOKTER</span></div>
+
+		<div class="dque">
+			<div id="doctor">
+				<ul id="ljd">
+                    <!-- BEGIN DYNAMIC BLOCK: row -->
+					<li class="{vclass}">
+						<div class="wrap">
+							<img src="{vimage}" />
+              <span class="doc">
+                {vname_real} <br />
+                <small style="font-size: .8em;">SIP : {vsip}</small>
+              </span>
+							<div class="poli"><span>{vjadwal}</span>{vname_formal}</div>
+						</div>
+					</li>
+                    <!-- END DYNAMIC BLOCK: row -->
+				</ul>
+			</div>
+		</div>
+	</div>
+
+	<div class="center">
+		<!--div class="ctitle"><img src="images/vf_banner.png"></div-->
+
+		<div class="cvideo">
+			<video autoplay loop muted width="100%">
+			    <!--source src="videos/video3.webm" type='video/webm;codecs="vp8, vorbis"'-->
+				<source src="videos/video.mp4" type='video/mp4;codecs="avc1.42E01E, mp4a.40.2"' />
+				<source src="videos/video2.mp4" type='video/mp4;codecs="avc1.42E01E, mp4a.40.2"' />
+			    Video not supported.
+			</video>
+		</div>
+
+		<!--div class="cfoot">
+			<div class="ftwest">
+				<div>TOTAL RACIKAN</div>
+				<span id="vtot_r">{VTOT_R}</span>
+			</div>
+
+			<div class="ftcetr">
+				<div>TOTAL NON RACIKAN</div>
+				<span id="vtot_nr">{VTOT_NR}</span>
+			</div>
+
+			<div class="ftfoot">
+				<strong>Instalasi Farmasi : Rumah Sakit Ibu & Anak Family</strong>
+			</div>
+		</div-->
+	</div>
+
+	<div class="sideright">
+		<div class="dtitle2"><span>DAFTAR PASIEN</span></div>
+
+		<div class="dque2">
+			<div id="doctor2">
+				<ul id="ljd2">
+                    <!-- BEGIN DYNAMIC BLOCK: row2 -->
+					<li class="{VCLSS}">
+						<div class="wrap">
+							<span class="doc">{VDOC}</span>
+							<div class="poli"><span>{VJAD}</span>{VDEPT}</div>
+
+							<!-- BEGIN DYNAMIC BLOCK: row3 -->
+							<div class="poli"><span>{VPASIEN}</span>{VSTAT} :</div>
+							<!-- END DYNAMIC BLOCK: row3 -->
+						</div>
+					</li>
+                    <!-- END DYNAMIC BLOCK: row2 -->
+				</ul>
+			</div>
+		</div>
+	</div>
+
+	<div class="footer">
+		<marquee direction="left">{RUNTEXT}</marquee>
+	</div>
+</div>
+
+<!-- END: ant_setting_plasma_poli.html -->

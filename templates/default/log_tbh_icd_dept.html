@@ -1,0 +1,35 @@
+<!-- start log_tbh_icd_dept -->
+<script language="JavaScript">
+
+function chkform_addform(frm)
+{
+	if (!checkBlank(frm.jml)) return false;
+	return true;
+}
+</script>
+<!-- body leftmargin="0" topmargin="10" -->
+<table width="400"  cellspacing="0" cellpadding="4">
+	<tr>
+		<td bgcolor="#677E88"><font color="#FFFFFF">{TITLE}</font></td>
+	</tr>
+</table>
+<br />
+<form action="?mod=aksi_icd_deptassign&act=add" method="post" onSubmit="return chkform_addform(this)">
+<table width="400"    >	
+		<tr> 
+			<td bgcolor="#EAF6EC">Departemen</td>
+			<td >: 
+				{DEPT}</td>
+		</tr>
+		<tr> 
+			<td bgcolor="#EAF6EC">Jumlah Data</td>
+			<td >: 
+				<input name="jml" type="text"  size="5" maxlength="5"></td>
+		</tr>
+</table>
+<p></p>
+<input type="Submit" name="submit" value="Simpan" >
+<input type="button" name="close" value="Batal"  onClick="window.close();">
+</form>
+<!-- /body -->
+<!-- end log_tbh_icd_dept -->

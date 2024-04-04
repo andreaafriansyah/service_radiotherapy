@@ -1,0 +1,27 @@
+<!--beg masuk_no_rm_perjanjian.html-->
+        <script>
+            function pilihtype(pilih){
+                if(pilih=='t'){
+                    document.getElementById('milihrm').style.display='';
+                }else{
+                    window.location.replace("?mod={HREF}");
+                }
+            }
+            function cari(){
+                window.open("?mod=caripasienotcper&nama="+document.getElementById('namanya').value+"&peid="+{peid}+"",'select_formula',925,600,'yes');
+            }
+        </script>
+        <form name="fgudang" id="fgudang" method="post" action="?mod=ubahrmperjanjian" style="width:50%;margin-left:30%;margin-top:5%;">
+            <table style="width:100%;">
+                <tbody>
+                    <tr><td class="Label" style="width:50px">Pilih Pilihan</td>
+                        <td><input type="radio" name="pilihrm" id="pilihrm" onclick="pilihtype('t');">Punya RM<br><input type="radio" name="pilihrm" id="pilihrm" onclick="pilihtype('f');">Tidak Punya RM</td>
+                    </tr>
+                    <tr id="milihrm" style="display:none;">
+                        <td class="label">Nama Pasien</td>
+                        <td><input type="text" name="namanya" id="namanya" value="{VNAMAP}" /><input type="hidden" name="peid" id="peid" value="{peid}" /><input type="button" value="Cari" name="btnpilih" id="btnpilih" onclick="cari()"/></td>
+                    </tr>
+                </tbody>
+            </table>
+        </form>
+        <!--en masuk_no_rm_perjanjian.html-->

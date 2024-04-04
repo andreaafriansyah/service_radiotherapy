@@ -1,0 +1,212 @@
+<!-- print_overiew_ledger_bs -->
+<style>
+{STYLE.CSS}
+</style>
+<script language="javascript">
+function printPage() { 
+	if(document.all) { 
+		document.all.divButtons.style.visibility = 'hidden'; 
+		window.print(); 
+		document.all.divButtons.style.visibility = 'visible';
+	} else { 
+		document.getElementById('divButtons').style.visibility = 'hidden'; 
+		window.print(); 
+		document.getElementById('divButtons').style.visibility = 'visible'; 
+	} 
+}
+
+function to_excel(frm)
+{
+    var url = '?mod=accounting_noheader&cmd=overview_bs_list&is_excel=1';
+    url += '&subledger='+frm.subledger.value;
+    url += '&startdate='+frm.startdate.value;
+    url += '&enddate='+frm.enddate.value;
+    url += '&coaid='+frm.coaid.value;
+    url += '&coaid2='+frm.coaid2.value;
+    url += '&rtype='+frm.rtype.value;
+    url += '&rtype2='+frm.rtype2.value;
+    url += '&is_posted='+frm.is_posted.value;
+    url += '&jurnal_tipe='+frm.jurnal_tipe.value;
+    if(frm.is_detail.checked) url += '&is_detail='+frm.is_detail.value;
+    // alert(url);
+    // return false;
+    window.location.replace(url);
+}
+</script>
+<div class="print_function" id="divButtons">
+<!-- <input type="button" onclick="javascript: window.close();" value="tutup" id="doClose" name="doClose">
+<input type="button" onclick="printPage();" value="Print" name="Button"> -->
+<form action="" method="get" name="frm" id="frm">
+<input type="hidden" name="mod" value="accounting_noheader" />
+<input type="hidden" name="cmd" value="overview_bs_list" />
+<input type="hidden" name="subledger" value="{subledger}" />
+<input type="hidden" name="startdate" value="{startdate}" />
+<input type="hidden" name="enddate" value="{enddate}" />
+<input type="hidden" name="coaid" value="{coaid}" />
+<input type="hidden" name="coaid2" value="{coaid2}" />
+<input type="hidden" name="rtype" value="{rtype}" />
+<input type="hidden" name="rtype2" value="{rtype2}" />
+<input type="hidden" name="is_posted" value="{is_posted}" />
+<input type="hidden" name="jurnal_tipe" value="{jurnal_tipe}" />
+<input type="button" onclick="javascript: window.close();" value="tutup" id="doClose" class="btn btn-default" name="doClose">
+<input type="button" onclick="printPage();" value="Print" name="Button" class="btn btn-default">
+<input type="hidden" name="is_excel" value="" />
+<input type="button" value="Excel" name="Button" onclick="to_excel(document.frm);" class="btn btn-default">
+<label><input type="checkbox" name="is_detail" id="is_detail" value="t" onclick="document.frm.submit();" {CHK_DETAIL} />Detail</label>
+</form>
+</div>
+
+<div class="general-container">
+    <div class="print">
+        <form class="forms">
+        	<header>
+        	 <h1>Overview Ledger</h1><span>Periode : {STARTDATE} Until {ENDDATE} <br> COA: {COA} UNTIL {COA2}</span>
+        	</header>
+            
+            <table width="100%" class="typ1 strp1">
+            	<tr>
+                	<td>
+                        <table width="100%" class="bordered">
+                        <thead>
+                        <tr>
+                            <th align="center">
+                                 Tgl. Trans
+                            </th>
+                            <th align="center">
+                                 GL Account
+                            </th>
+                            <th align="center">
+                                 Account Short Tex
+                            </th>
+                            <th align="center">
+                                 Doc Number
+                            </th>
+                            <!--th align="center">
+                                 Voucher#
+                            </th>
+                            <th align="center">
+                                 Reff Code
+                            </th-->
+                            <th align="center">
+                                 Cost Center
+                            </th>
+                            <th align="center">
+                                 Transaction Type
+                            </th>
+                            <!--th align="center">
+                                 Reg. Number
+                            </th-->
+                            <!--th align="center">
+                                 Links
+                            </th-->
+                            <th align="center">
+                                 Debet
+                            </th>
+                            <th align="center">
+                                 Credit
+                            </th>
+                            <th align="center">
+                                 Balance
+                            </th>
+                            <th align="center">
+                                 Description
+                            </th>
+        		    <th align="center">
+                                 Short Text
+                            </th>
+													  <th align="center">
+                                 No Registrasi
+                            </th>
+                            <th align="center">
+                                 No RM
+                            </th>
+                            <th align="center">
+                                 GRN
+                            </th>
+														<th align="center">
+                                 COMP
+                            </th>
+                            <th align="center">
+                                 User Entry
+                            </th>
+                             {tby} {Kode Barang} {Kode Satuan} {volume} {other_info}
+                            </thead>
+                            <tbody>
+                            <!-- BEGIN DYNAMIC BLOCK: row -->
+                            <tr>
+                                <td align="right">
+                                     {TGL}
+                                </td>
+                                <td align="right">
+                                     {GL}
+                                </td>
+                                <td align="left">
+                                     {ACC}
+                                </td>
+                                <td align="right">
+                                     {ID}
+                                </td>
+                                <!--td align="right">
+                                     {GCODE}
+                                </td>
+                                <td align="right">
+                                     {RCODE}
+                                </td-->
+                                {AJAXCOCE}
+                                <td align="left">
+                                     {COCE}
+                                </td>
+                                <td align="left">
+                                     {REF}
+                                </td>
+                                <!--td align="center">
+                                     {JO}
+                                </td>
+                                <td align="center">
+                                     {VRTYPE}
+                                </td-->
+                                <td align="right">
+                                     {DVAL}
+                                </td>
+                                <td align="right">
+                                     {CVAL}
+                                </td>
+                                <td align="right">
+                                     {VAL}
+                                </td>
+                                <td align="left">
+                                     {DESC}
+                                </td>
+								        			  <td align="left">
+                                     {vshort_text}
+                                </td>
+																<td align="left">
+                                     {VNOREG}
+                                </td>
+                                <td align="left">
+                                     {NORM}
+                                </td>
+                                 <td align="left">
+                                     {GRN}
+                                </td>
+																<td align="left">
+                                     {COMP}
+                                </td>
+                                <td align="left">
+                                     {VUE}
+                                </td>
+                                 {BY} {KDBRG} {KDSATUAN} {VOL} {INFO}
+                            </tr>
+                            {child}
+                            <!-- END DYNAMIC BLOCK: row -->
+                            </tbody>
+                        </table>
+                    </td>
+                </tr>
+            </table>
+        </form>            
+    </div>
+</div>
+
+<!-- print_overiew_ledger_bs -->
+

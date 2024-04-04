@@ -1,0 +1,46 @@
+<!-- start list_ikp_sub3 -->
+
+<h1>List IKP {masalah_head}</h1>
+<form method="post" id="myForm" action="?mod=mutu&cmd=list_ikp_sub3&jpid={jpid}" style="width:600px;" class="centered">
+  <span class="centered" style="width:600px;">
+  <input type="hidden" name="xls" value="" />
+  </span>
+  <table width="100%"   >
+    <tr> 
+    <td width="20%" class="label">Jenis Permasalahan</td>
+    <td>
+        <input type="text" size="80" name="key_name" value="{VKEY}" />
+    </td>
+  </tr>
+</table>
+<input  type="submit" style="text-transform:none;"  id="btn_search" name="btn_search" value="CARI" onclick="myForm.xls.value='';this.form.action='?mod=mutu&cmd=list_ikp_sub3&jpid={jpid}';myForm.submit();"/>
+<!-- <input type="button" value="Ekspor Ke Excel" style="text-transform:none;"  onclick="myForm.xls.value='yes';this.form.action='?mod=masterdata_ruprak&cmd=list_ikp_sub3';myForm.submit();" /> -->
+<input type="button" value="Tambah" onclick="NewWindow('?mod=mutu_nh&cmd=list_ikp_sub3_add&jpid={jpid}&act=1&{SID}','editkios',600,150,'yes');">
+<input type="button" value="Kembali" onclick="window.location.replace('?mod=mutu&cmd=list_ikp_sub2&jpid={jpid}&{SID}','editkios',600,150,'yes');">
+</form>
+<div class="tableTitle">Daftar Jenis Permasalahan {masalah_head}</div>
+<div class="listing">
+<table width="100%" id="mainTable">
+	<thead>
+   <tr>
+     <th width="3%">No</th>
+     <th width="70%">Jenis Permasalahan</th>
+     <th>Fungsi</th>
+   </tr> 
+  </thead>
+	<tbody>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr style="background-color: {del}">
+      <td>{VNO}</td>
+      <!-- <td><a href="?mod=mutu&cmd=list_ikp_sub3&jpid={jpsid}">{VNAMA}</a></td> -->
+      <td>{VNAMA}</td>
+      <td align="center">
+        <input type="button" value="Edit" onclick="NewWindow('?mod=mutu_nh&cmd=list_ikp_sub3_add&jpsid={jpsid}&jpid={jpid}&act=2&{SID}','editkios',600,150,'yes');">
+        <input type="button" value="Hapus" onclick="NewWindow('?mod=mutu_nh&cmd=list_ikp_sub3_add&aksi=yes&jpsid={jpsid}&jpid={jpid}&act=3&{SID}','editkios',600,150,'yes');">
+      </td>
+    </tr>  
+    <!-- END DYNAMIC BLOCK: row -->
+  </tbody>
+  </table>
+</div>
+<!-- end list_ikp_sub3 -->

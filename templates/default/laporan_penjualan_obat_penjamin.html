@@ -1,0 +1,77 @@
+<!-- start laporan_penjualan_obat.html --> 
+<style>
+.high { background-color:red;}
+.medium { background-color:yellow;}
+.low { background-color:green;}
+</style>
+<h1>{LIST}</h1>
+<!-- BEGIN DYNAMIC BLOCK: xlshide -->
+<form id="frm" name="frm" action="" method="GET" style="width: 700px;" class="centered">
+<input type="hidden" name="mod" value="report_info_expired_obat_alkes" />
+<input type="hidden" name="cmd" value="list_info_expire" />
+<input type="hidden" name="mode" value="{MODE}" />
+<input type="hidden" name="xls" value="" />
+<input type="hidden" name="ok" value="0" />
+<table width="100%">
+	<tr>
+    	<td width="20%" class="label">{VPERSH}</td>
+    	<td>{CPERSH}</td>
+    </tr>
+    <tr>
+    	<td width="20%" class="label">{VOBAT}</td>
+    	<td><input type="text" name="nama_brg" id="nama_brg" value="" /></td>
+    </tr>
+</table>
+<input type="submit" value="{LIHAT}" id="btnsubmit" onclick="frm.xls.value='';frm.ok.value=1;"/>
+<input type="button" value="XLS" onclick="frm.xls.value='yes';frm.ok.value=1;frm.submit();" />
+</form>
+
+<!-- END DYNAMIC BLOCK: xlshide -->
+<div class="tableLegend">
+<table width="100%">
+  <tr>
+    <td width="3%" style="background-color:red;" class="Expired">&nbsp;</td>
+    <td width="31%" nowrap>&nbsp;&nbsp;< Info Expired</td>
+    <td width="2%">&nbsp;</td>
+    <td width="3%" nowrap style="background: yellow;">&nbsp;</td>
+    <td width="31%">&nbsp;&nbsp;= Info Expired</td>
+    <td width="2%">&nbsp;</td>
+    <td width="3%" nowrap style="background: green;">&nbsp;</td>
+    <td width="31%">&nbsp;&nbsp;> Info Expired</td>
+  </tr>
+</table>
+</div>
+<div class="listing">
+<div class="listwrap">
+<table width="1000" id="mainTable">
+  <thead align="center">
+  <tr>
+    <th width="2%">{NO}</th>
+    <th width="10%">{NAMA}</th>
+    <th width="8%">{KODE_BRG}</th>
+    <th width="12%">{NAMA_BRG}</th>    
+    <th width="8%">{TGL}</th>    
+    <th width="8%">{INFO}</th>
+   </tr> 
+  </thead>
+<tbody>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr >
+    <td class="{vclass}">{1}</td>
+    <td class="{vclass}">{2}</td>
+	<td class="{vclass}">{3}</td>
+    <td class="{vclass}">{4}</td>
+    <td class="{vclass}">{5}</td>
+    <td class="{vclass}">{6}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+</tbody>
+</table>
+</div>
+<div class="tableFoot">{PREVNEXT}</div>
+</div>
+<script>
+if(typeof tableScroll == 'function'){tableScroll('mainTable');}
+</script>
+
+<!-- end laporan_penjualan_obat.html -->

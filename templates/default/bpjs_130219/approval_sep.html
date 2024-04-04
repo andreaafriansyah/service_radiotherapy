@@ -1,0 +1,51 @@
+<!-- BEGIN : approval_sep.html -->
+
+<div class="general-container">
+  <form name="login_form" method="POST" action="index.php?mod=verifikasi_bpjs_new&cmd=approval_sep" class="forms">
+    <header>{{Approval SEP}}</header>
+
+    <div class="form-bg padding-10">
+          <fieldset class="thd">
+              <div>
+                  <label class="float-fix">{{Periode}}</label>
+                  <input class="float" style="width: 32%; text-align: center;" type="text" name="tgl1" id="tgl1" value="{tgl1}" readonly="" />
+                  <span class="float append fas fa-calendar-alt" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+                  <span class="float" style="margin: 0 5px;">S/D</span>
+                  <input class="float" style="width: 32%; text-align: center;" type="text" name="tgl2" id="tgl2" value="{tgl2}" readonly="" />
+                  <span class="float append fas fa-calendar-alt" onclick="return showCalendar('tgl2', 'dd-mm-y')"></span>
+              </div>
+          </fieldset>
+      </div>
+
+    <footer>
+      <input class="btn btn-primary" type="submit" name="Cari" id="Cari" value="{{Cari}}" />
+    </footer>
+  </form>
+
+  <table width="100%" class="typ1 strp">
+    <thead>
+      <tr>
+        <th>No</th>
+        <th>{{No Kartu}}</th>
+        <th>{{Tanggal Pengajuan SEP}}</th>
+        <th>{{Jenis Pelayanan}}</th>
+        <th width="40%">{{Keterangan}}</th>
+        <th>{{Status}}</th>
+      </tr>
+    </thead>
+    <tbody>
+      <!-- BEGIN DYNAMIC BLOCK: row -->
+      <tr>
+        <td>{no}</td>
+        <td>{nokartu}</td>
+        <td>{tgl_sep}</td>
+        <td>{jenis_pelayanan}</td>
+        <td>{keterangan}</td>
+        <td align="center">{status}</td>
+      </tr>
+      <!-- END DYNAMIC BLOCK: row -->
+    </tbody>
+  </table>
+</div>
+
+<!-- END : approval_sep.html -->

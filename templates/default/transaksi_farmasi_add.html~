@@ -1,0 +1,5236 @@
+<!-- start transaksi_farmasi_add -->
+<head>
+<link rel="STYLESHEET" type="text/css" href="assets/dhtmlx/codebase/dhtmlxgrid.css">
+<link rel="stylesheet" type="text/css" href="assets/dhtmlx/codebase/skins/dhtmlxgrid_dhx_skyblue.css">
+<link rel="STYLESHEET" type="text/css" href="assets/dhtmlx/dhtmlxCombo/codebase/dhtmlxcombo.css">
+
+<script src="assets/dhtmlx/codebase/dhtmlxcommon.js"></script>
+<script src="assets/dhtmlx/dhtmlxCombo/codebase/dhtmlxcombo.js" type="text/javascript"></script>
+<script src="assets/dhtmlx/codebase/dhtmlxgrid.js"></script>
+<script src="assets/dhtmlx/codebase/dhtmlxgridcell.js"></script>
+<script src="assets/dhtmlx/codebase/excells/dhtmlxgrid_excell_combo.js" type="text/javascript"></script>
+<script src="assets/dhtmlx/codebase/ext/dhtmlxgrid_math.js" type="text/javascript"></script>
+<script src="assets/dhtmlx/dhtmlxDataProcessor/codebase/dhtmlxdataprocessor.js" type="text/javascript"></script>
+<script src="assets/dhtmlx/codebase/ext/dhtmlxgrid_validation.js"></script>
+<script src="assets/dhtmlx/codebase/ext/dhtmlxgrid_start.js"></script>
+<script src="assets/dhtmlx/codebase/ext/dhtmlxgrid_keymap_access.js"></script>
+<script src="assets/dhtmlx/codebase/ext/dhtmlxgrid_deprecated.js"></script>
+<script src="images/popup2.js"></script>
+<script>
+	dhtmlx.skin = "dhx_skyblue";
+	window.dhx_globalImgPath = "assets/dhtmlx/codebase/imgs/";
+</script>
+
+<script type="text/javascript" src="assets/scripts/tabs.js" language="javascript"></script>
+<!--link href="assets/treeTable/src/stylesheets/jquery.treeTable.css" rel="stylesheet" type="text/css" />
+<script type="text/javascript" src="assets/treeTable/src/javascripts/jquery.treeTable.js"></script-->
+<style type="text/css">
+#autoRefresh
+{
+	font-size:10px;
+	font-weight:bold;
+}
+</style>
+
+<script type="text/javascript">
+function blink(id, time, interval){
+    var timer = window.setInterval(function(){
+        $("#"+id).css("opacity", "0.1");
+        window.setTimeout(function(){
+            $("#"+id).css("opacity", "1");
+        }, 100);
+    }, interval);
+    window.setTimeout(function(){clearInterval(timer);}, time);
+}
+
+function trim12 (str) {
+	var	str = str.replace(/^\s\s*/, ''),
+		ws = /\s/,
+		i = str.length;
+	while (ws.test(str.charAt(--i)));
+	return str.slice(0, i + 1);
+}
+
+
+
+function whatOSthisMachine()
+{
+	var keyName="CTRL";
+	if (navigator.appVersion.indexOf("Win")!=-1) keyName="ALT";
+	if (navigator.appVersion.indexOf("Mac")!=-1) keyName="CTRL";
+	if (navigator.appVersion.indexOf("X11")!=-1) keyName="CTRL";
+	if (navigator.appVersion.indexOf("Linux")!=-1) keyName="CTRL";
+	return keyName;		
+}
+
+function getArgs() {
+	var args = new Object();
+	var query = location.search.substring(1);
+	var pairs = query.split("&");
+	for(var i = 0; i < pairs.length; i++) 
+	{
+		var pos = pairs[i].indexOf('=');
+		if (pos == -1) continue;
+		var argname = pairs[i].substring(0,pos);
+		var value = pairs[i].substring(pos+1);
+		args[argname] = unescape(value);
+	}
+	return args;
+} 
+
+function changeTipeRawat(val,trigger) 
+{
+	var args = getArgs();
+	if (args.mode) var md = (args.mode!='')?args.mode:document.getElementById('md').value;
+	if (args.asl) var asl = args.asl;
+	
+	if(val=='ipop') { // RAWAT
+		///alert(val+' kadieu');
+  		//MWJ_findObj('href_ipop').class='current';
+  		//MWJ_findObj('href_otc').class='';
+		if(md=='edit_resep' && asl=='otc')
+		{
+			//alert('kadieu');
+			document.getElementById('kode_trans').value = '';
+			document.getElementById('gltid').value = '';
+			document.getElementById('md').value = '';
+		}
+		
+		//alert("md"+document.getElementById('md').value);
+  		$("#href_ipop").attr("class",'current');
+  		$("#href_otc").attr("class",'');
+		$.post("?mod=resep_pasien&cmd=getSessionPatient&{SID}", { }, function(data){		  		  
+		  if(data.code==1)
+		  {			
+			getDataReg(data.norm,data.no_reg,data.nama_pasien,data.no_telp,data.asal_pasien,data.tipe_pasien,data.dept,data.penjamin,data.dr_luar,data.dr_id,data.resep);
+		  }
+		},"json");
+		document.getElementById('tipe_rawat').value = 'ipop';
+		document.getElementById('no_telp').setAttribute('readonly','readonly');
+//		document.getElementById('nama_pasien').value = '';
+//		document.getElementById('nama_pasien').readOnly = true;						
+  		document.getElementById('bListKaryawan').style.display = 'none';
+  		document.getElementById('bListKaryawan').disabled = true;
+//		document.getElementById('norm').focus();
+        document.getElementById('resep').style.display = '';
+		document.getElementById('drluar').style.display = '';
+		document.getElementById('nm_dokter').style.display = '';
+		$('.norm').attr("style", "display:''");
+		$('.norm2').attr("style", "display:''");
+		document.getElementById('norm').style.display = '';
+//		MWJ_findObj('innerAsal').innerHTML = '';
+//		document.getElementById('asal_pasien').value = '';
+		// yang ini check kolom2 di OTC 
+		var count=mygrid.getRowsNum();
+		//alert(count);
+		if(trigger)
+		{  
+			var newId = 'node-0';
+			mygrid.clearAll();
+			$.post("?mod=resep_pasien&cmd=removeSession&{SID}", { }, function(data){ });
+    		mygrid.addRow(newId,"");
+        	document.getElementById('embalase').value = 0;
+        	document.getElementById('total_dijamin').value = 0;
+        	document.getElementById('total_nett').value = 0;
+        	document.getElementById('totr').value = 0;
+        	document.getElementById('bCancel').style.display = 'none';
+		}
+	} 
+	else if(val=='otc') 
+	{ // OTC
+		//alert('kadieu '+val);
+		//MWJ_findObj('href_ipop').class='';
+		//MWJ_findObj('href_otc').class='current';
+		if(md=='edit_resep' && asl=='ipop')
+		{
+			//alert('kadieu ipop');
+			document.getElementById('kode_trans').value = '';
+			document.getElementById('gltid').value = '';
+			document.getElementById('md').value = '';
+		}
+		
+		$("#href_ipop").attr("class",'');
+  		$("#href_otc").attr("class",'current');
+		$.post("?mod=resep_pasien&cmd=getSessionEmployee&{SID}", { }, function(data){		  		  
+		  if(data.code==1)
+		  {
+			var nama_pasien = (data.nama_pasien==null)?'':data.nama_pasien;
+			var no_telp = (data.no_telp==null)?'':data.no_telp;
+			var dept = (data.dept==null)?'':data.dept;
+			var penjamin = (data.penjamin==null)?'':data.penjamin;
+			var dr_luar = (data.dr_luar==null)?'':data.dr_luar;
+			var dr_id = (data.dr_id==null)?'':data.dr_id;
+			var norm = (data.norm==null)?'':data.norm;
+			var no_reg = (data.no_reg==null)?'':data.no_reg;
+			
+			//alert(nama_pasien+"-"+no_telp+"-"+dept+"-"+penjamin+"-"+dr_luar+"-"+dr_id);
+			getDataEmp(norm,no_reg,nama_pasien,no_telp,'OTC','PASIEN UMUM',dept,penjamin,dr_luar,dr_id);
+		  }
+		},"json");
+		
+		document.getElementById('tipe_rawat').value = 'otc';
+		document.getElementById('nama_pasien').readOnly = false;				
+		document.getElementById('bListKaryawan').style.display = '';
+		document.getElementById('bListKaryawan').disabled = false;
+		document.getElementById('norm').style.display = 'none';
+		document.getElementById('nama_pasien').style.width = "200px";
+		document.getElementById('no_telp').removeAttribute('readonly');
+		//document.getElementById('drluar').style.display = 'none';
+		//document.getElementById('nm_dokter').style.display = 'none';
+		$('.norm').attr("style", "display:none");
+		$('.norm2').attr("style", "display:none");
+		MWJ_findObj('innerAsal').innerHTML = 'OTC';
+		document.getElementById('resep').style.display = 'none';
+		document.getElementById('asal_pasien').value = 'OTC';
+		if(trigger)
+		{  
+			var newId = 'node-0';
+			mygrid.clearAll();			
+			$.post("?mod=resep_pasien&cmd=removeSession&{SID}", { }, function(data){});
+    		mygrid.addRow(newId,"");
+        	//mygrid.deleteRow();
+        	document.getElementById('embalase').value = 0;
+        	document.getElementById('total_dijamin').value = 0;
+        	document.getElementById('total_nett').value = 0;
+        	document.getElementById('totr').value = 0;
+        	document.getElementById('bCancel').style.display = 'none';
+		}
+	}
+	else
+	{	
+		MWJ_findObj('innerNoReg').innerHTML = '';
+		//document.getElementById('no_reg').value = '';
+		document.getElementById('nama_pasien').value = '';
+		document.getElementById('no_telp').value = '';
+		document.getElementById('norm').value = '';
+		MWJ_findObj('innerTipe').innerHTML = 'PASIEN UMUM';
+		MWJ_findObj('innerDept').innerHTML = '';
+		MWJ_findObj('innerFirm').innerHTML = '';
+		MWJ_findObj('innerDoc').innerHTML = '';
+		document.getElementById('tipe_pasien').value = '';
+		document.getElementById('dept').value = '';
+		document.getElementById('penjamin').value = '';
+		document.getElementById('dr_luar').value = '';
+		document.getElementById('dr_id').value = '';
+	}
+}
+
+
+
+function clearListResep()
+{
+	var newId = 'node-0';
+	mygrid.clearAll();			
+	$.post("?mod=resep_pasien&cmd=removeSession&{SID}", { }, function(data){});
+	mygrid.addRow(newId,"");
+	mygrid.selectCell(mygrid.getRowsNum()-1,3,true,true);
+	mygrid.editCell();
+	//mygrid.deleteRow();	
+}
+
+
+
+function chooseRegPatient() {
+	NewWindow('?mod=resep_pasien_noheader&cmd=chooseRegPatient&{sid}', 'DaftarPasien', 800, 600, 'yes');
+	return false;
+}
+
+
+
+function getDataReg(rm,reg,nama,hp,asal,tipe,dept,penjamin,dr_luar,dr_id,resep) {
+	document.getElementById('innerNoReg').innerHTML = reg;
+	document.getElementById('no_reg').value = reg;
+	document.getElementById('nama_pasien').value = nama;
+	document.getElementById('no_telp').value = hp;
+	document.getElementById('norm').value = rm;
+	document.getElementById('innerAsal').innerHTML = asal;
+	document.getElementById('asal_pasien').value = asal;
+	document.getElementById('innerTipe').innerHTML = tipe;
+	document.getElementById('tipe_pasien').value = tipe;
+	document.getElementById('innerDept').innerHTML = dept;
+	document.getElementById('dept').value = dept;	
+	document.getElementById('innerFirm').innerHTML = penjamin;
+	document.getElementById('penjamin').value = penjamin;
+	document.getElementById('innerDoc').innerHTML = dr_luar;
+	document.getElementById('dr_id').value = dr_id;
+	document.getElementById('dr_luar').value = dr_luar;	
+/*	document.getElementById('regpid').value = regpid;
+	document.getElementById('resep').value = resep;
+	document.getElementById('firm_id').value = firmid;
+	document.getElementById('hcid').value = hcid;*/
+	//alert(+" RM \r\n"+rm+" reg\r\n"+reg+" nama\r\n"+nama+" hp\r\n"+hp+" asal\r\n"+asal+" tipe\r\n"+tipe+" dept\r\n"+dept+" penjamin\r\n"+penjamin+" dr_luar\r\n"+dr_luar+" dr_id\r\n"+dr_id+" resep\r\n"+resep);
+	//mygrid.selectRow(mygrid.getRowIndex(1),false,false,true);
+	//alert(mygrid.getRowsNum());
+
+	var args = getArgs();
+	if (args.kode_brg) var kode_brg = trim12(args.kode_brg);
+	rCount = mygrid.getRowsNum();
+	var rIndex = 0;
+	var dupl = false;
+	for(var i=0;i<rCount;i++)
+	{
+		var kd_brg = mygrid.cells2(i,13).getValue();
+		//alert(i+":"+kode_brg+"=="+kd_brg);
+		if(kode_brg==kd_brg)
+		{		
+			var rIndex = i;
+			var dupl = true;		
+		}		
+	}
+
+	if(!dupl)
+	{
+		rIndex = mygrid.getRowsNum()-1;
+	}
+
+	//alert(rIndex+"="+dupl+"->"+mygrid.getRowsNum());
+	var aksi = '';
+	var args = getArgs();
+	if (args.actInp) aksi = args.actInp;
+
+	if(aksi=='')
+	{
+		cIndex = 3;
+	}
+	else
+	{
+		cIndex = 4;
+	}
+
+	mygrid.selectCell(rIndex,cIndex,true,true);
+	mygrid.editCell();
+	//set session
+
+	$.get("?mod=resep_pasien&cmd=setSessionPatient&{SID}", { norm:rm,no_reg:reg,nama_pasien:nama,no_telp:hp,asal_pasien:asal,tipe_pasien:tipe,dept:dept,penjamin:penjamin,dr_id:dr_id,dr_luar:dr_luar,resep:resep }, function(data){
+		if(data.message=='ok')
+		{
+			//mygrid.clearAll();
+			//$.get("?mod=resep_pasien&cmd=removeSession&{SID}", { }, function(data){
+			//}, "html");
+		}
+	},"json");	
+	//MWJ_findObj('addnew').focus();
+	//location.replace.href = 'index.php?mod=resep_pasien&cmd=transaksi_apotek&{SID}';
+}
+
+function getDataEmp(rm,reg,nama,hp,asal,tipe,dept,penjamin,dr_luar,dr_id) {
+	document.getElementById('innerNoReg').innerHTML = reg;
+	document.getElementById('no_reg').value = reg;
+	document.getElementById('nama_pasien').value = nama;
+	document.getElementById('no_telp').value = hp;
+	document.getElementById('norm').value = rm;
+	document.getElementById('innerAsal').innerHTML = asal;
+	document.getElementById('asal_pasien').value = asal;
+	document.getElementById('innerTipe').innerHTML = tipe;
+	document.getElementById('tipe_pasien').value = tipe;
+	document.getElementById('innerDept').innerHTML = dept;
+	document.getElementById('dept').value = dept;	
+	document.getElementById('innerFirm').innerHTML = penjamin;
+	document.getElementById('penjamin').value = penjamin;
+	document.getElementById('innerDoc').innerHTML = dr_luar;
+	document.getElementById('dr_id').value = dr_id;
+	document.getElementById('dr_luar').value = dr_luar;	
+	//alert(" RM \rn"+rm+" reg\r\n"+reg+" nama\r\n"+nama+" hp\r\n"+hp+" asal\r\n"+asal+" tipe\r\n"+tipe+" dept\r\n"+dept+" penjamin\r\n"+penjamin+" dr_luar\r\n"+dr_luar+" dr_id\r\n"+dr_id+" resep\r\n"+resep);
+	//mygrid.selectRow(mygrid.getRowIndex(1),false,false,true);
+	//alert(mygrid.getRowsNum());
+	mygrid.selectCell(mygrid.getRowsNum()-1,3,true,true);
+	mygrid.editCell();
+	
+	//set session
+	$.post("?mod=resep_pasien&cmd=setSessionEmployee&{SID}", { norm:rm,no_reg:reg,nama_pasien:nama,no_telp:hp,asal_pasien:asal,tipe_pasien:tipe,dept:dept,penjamin:penjamin,dr_id:dr_id,dr_luar:dr_luar }, function(data){
+		//alert(data.message);
+		if(data.message=='ok')
+		{
+			//exit();
+		}
+  },"json");
+	//MWJ_findObj('addnew').focus();
+}
+
+
+
+function chooseKaryawan()
+{
+	NewWindow('?mod=resep_pasien_noheader&cmd=chooseEmployee&{sid}', 'DaftarKaryawan', 500, 600, 'yes');
+	return false;
+}
+
+function chooseDoctor()
+{
+	NewWindow('?mod=resep_pasien_noheader&cmd=chooseDoctor&{sid}', 'DaftarDoctor', 400, 600, 'yes');
+	return false;
+}
+
+function chooseDosis()
+{
+	var regpid = document.getElementById('regpid').value;
+	var asl_pasien = document.getElementById('asal_pasien').value;
+	var penjamin = document.getElementById('penjamin').value;
+	var dept = document.getElementById('kode_otoritas_d').value;	
+	NewWindow('?mod=resep_pasien_noheader&cmd=chooseDailyDose&racik=0&asal='+asl_pasien+'&jamin='+penjamin+'&dept='+dept+'&regpid='+regpid+'&{sid}', 'DaftarDosis', 1024, 800, 'yes');
+	return false;
+}
+
+
+
+function checkKey(e) {
+	var ank=e.charCode? e.charCode : e.keyCode;
+	if(ank==115)
+		if(frm_main.tipe_rawat.value == 'ipop') 
+			chooseRegPatient();
+}
+
+function cek_angka(e,id){
+    var ank=e.charCode? e.charCode : e.keyCode;
+    
+    if (ank!=8){
+        if (ank<48||ank>57){
+            (id == 'jml_lbr_resep') ? $("#errmsgJML").html("Harus berupa angka positif").show().fadeOut("slow") : $("#errmsg2").html("Harus berupa angka positif").show().fadeOut("slow"); 
+
+            return false;
+        }
+    }
+}
+
+
+
+function checkRacikan(id)
+{
+	if(id.checked) frm_input.bKodeBrg.disabled = true;
+	else frm_input.bKodeBrg.disabled = false;
+}
+
+function chooseObat(val,racik,parentid,asl,jamin,dept,nm_brg)
+{
+	var modes = '';
+	var firm_id = document.getElementById('firm_id').value;
+	var hcid = document.getElementById('hcid').value;	
+	var args = getArgs();
+	
+	//modes = (args.mode)?args.mode:args.md;
+	modes = document.getElementById('md').value;
+	//alert(modes);
+	var addurl = '&dolist=f';
+
+	
+	if(modes==undefined)
+	{
+		modes = '';
+	}
+
+	if(modes!='')
+	{
+		var kode_trans = document.getElementById('kode_trans').value;
+		var gltid = document.getElementById('gltid').value;
+		addurl += "&kode="+kode_trans+"&gltid="+gltid;
+	}
+	
+
+	if(firm_id!='' && tipe_rawat=='ipop')
+	{
+		addurl += "&firm_id="+firm_id;
+	}
+	
+	if(hcid!='' && tipe_rawat=='ipop')
+	{
+		addurl += "&hcid="+hcid;
+	}
+
+
+
+	if(nm_brg!='')
+	{
+		//addurl += "&nama_item="+nm_brg;
+	}
+
+	NewWindow('?mod=resep_pasien_noheader&cmd=chooseMedicine&kode_brg=&mode='+modes+'&asal='+asl+'&jamin='+jamin+'&rid='+val+'&racik='+racik+'&dept='+dept+'&parentid='+parentid+'&{sid}'+addurl, 'DaftarObat', 800, 600, 'yes');
+	return false;
+}
+
+
+
+function chooseResep()
+{
+	NewWindow('?mod=resep_pasien_noheader&cmd=chooseRecipe&{sid}', 'DaftarResep', 800, 600, 'yes');
+	return false;
+}
+
+function chooseItem()
+{
+	NewWindow('?mod=resep_pasien_noheader&cmd=chooseItem&{sid}', 'DaftarItem', 800, 600, 'yes');
+	return false;
+}
+
+function insertRacikanToKeranjang(racikan,rid,racik,tuslah,mode,kode,gltid,firm_id,parentId)
+{
+/*	var newId = (new Date()).valueOf();
+	mygrid.addRow(mygrid.getUID(),"<img src='images/mark1.gif' width='14' height='14' style='border:none;' onclick='deleteRow()' />,,"+racikan+"");
+*/
+	if(parentId!='')
+	{
+		var n = parentId.split('-');
+		var rid = n[0]+'-'+(parseFloat(n[1])+1);
+	}
+
+	//remove the session
+	$.post("?mod=resep_pasien&cmd=removeSession&{SID}", { rowid:rid }, function(data){
+	}, "html");
+	
+	f = MWJ_findObj('frm_main');
+	s = '';
+	s += '&nama='+racikan;
+	s += '&rid='+rid;
+	s += '&parentId=';
+	s += '&racik='+(parseFloat(racik)+1);
+	s += '&tuslah='+tuslah;
+	s += '&satuan=BKS';
+	s += '&harga='+tuslah;
+	s += '&qty=0';
+	s += '&md='+mode;
+	s += '&kode='+kode;
+	s += '&gltid='+gltid;
+	s += '&firm_id='+firm_id;
+	f.action += '&actInp=insert_racikan'+s;
+	f.submit();	
+}
+
+function deleteRow()
+{
+	var selId = mygrid.getSelectedId();
+	var selectedId=mygrid.getSelectedRowId();
+	mygrid.deleteRow(selectedId);
+}
+
+
+function getItemInsertToKeranjang(kode_brg,rid,racik,parentid,nama_brg,stok,satuan,harga,reff_date,tuslah,kode_gk,signa,signaplus,dosis,warning,mode,qty,kode,gltid,firm_id,jamin)
+{	
+	var act = 'insert';
+	var countAnak = 0;
+	var qty = 0;
+	if(racik!=0 && racik>0)
+	{
+		countAnak += parseFloat(racik);
+		act = 'insert_racikan';
+	}
+	
+	if(mode=='' || mode==undefined)
+	{
+		mode = '';
+	}
+	
+	f = MWJ_findObj('frm_main');
+	s = '';
+	s += '&kode_brg='+kode_brg;
+	s += '&rid='+rid;
+	s += '&racik='+racik;
+	s += '&parentid='+parentid;
+	s += '&nama_brg='+nama_brg;
+	s += '&stok='+stok;
+	s += '&satuan='+satuan;
+	s += '&harga='+harga;
+	s += '&reff_date='+reff_date;
+	s += '&tuslah='+tuslah;
+	s += '&kode_gk='+kode_gk;
+	s += '&child='+countAnak;
+	s += '&signa='+signa;
+	s += '&signaplus='+signaplus;
+	s += '&dosis='+dosis;
+	s += '&warning='+warning;
+	s += '&md='+mode;
+	s += '&qty='+qty;
+	s += '&kode='+kode;
+	s += '&gltid='+gltid;
+	s += '&firm_id='+firm_id;
+	s += '&jamin='+jamin;
+	f.action += '&actInp='+act+s;
+	f.submit();
+
+
+
+	// replace dot 
+
+/*	var new_harga = harga.ReplaceAll(".","");	
+
+	mygrid.addRow(mygrid.getUID(),"<img src='images/mark1.gif' width='14' height='14' style='border:none;' onclick='deleteRow()' />,,"+nama_brg+",0,"+satuan+","+parseFloat(new_harga));
+
+	mygrid.selectCell(mygrid.getRowsNum()-1,0);
+
+	mygrid.editCell();*/
+
+}
+
+
+
+function check()
+{
+	var result = true;
+	mygrid.forEachRow(function(id){
+		if (mygrid.cells(id,3).getValue()=="")
+		{
+			result = false;
+		}
+		else
+		{
+			result = true;
+		}
+	});
+	return result;	
+}
+
+
+
+function checkZero()
+{
+	var result = true;
+	mygrid.forEachRow(function(id){
+		if (mygrid.cells(id,4).getValue()==0 || mygrid.cells(id,6).getValue()==0)
+		{
+			result = false;
+		}
+		else
+		{
+			result = true;
+		}
+	});
+	return result;	
+}
+
+function chkFrom(f)
+{		
+	if(document.getElementById('tipe_rawat').value == 'ipop' && document.getElementById('norm').value == '')
+	{
+		alert('Pilih Pasien dahulu');
+		window.setTimeout(function(){
+			mygrid.selectCell(mygrid.getRowsNum()-1,3,true,true);
+			mygrid.editCell();
+		});
+		return true;
+	}
+	else if(!check())
+	{
+		alert("Tolong tambah dulu item");
+		window.setTimeout(function(){
+			mygrid.selectCell(mygrid.getRowsNum()-1,3,true,true);
+			mygrid.editCell();
+		});
+		return true;
+	}
+	else if(!checkZero())
+	{
+		alert("Jumlah atau Harga Satuan tidak boleh Nol");
+		window.setTimeout(function(){
+			mygrid.selectCell(mygrid.getRowsNum()-1,4,true,true);
+			mygrid.editCell();
+		});
+
+	return true;		
+	}
+	else
+	{
+		//if(!checkdulu())
+		//{
+		//	calc();
+		//	return false;
+		//}
+		//else
+		//{			
+			if(confirm('{save data}'))
+			{
+				hitung = calc2();
+				// jika masih ada barang yang false
+				if(hitung.exists(false))
+				{
+					//alert('do nothing');
+					return false;					
+				}
+				else
+				{
+					f.action += '&actInp=save';
+					//alert(document.getElementById('resep').innerHTML);
+					f.submit();
+				}				
+			}
+			else
+			{
+				return false;
+			}
+	//	}
+	}
+	return false;
+}
+
+
+
+Array.prototype.exists = function(search){
+
+  for (var i=0; i<this.length; i++)
+
+    if (this[i] == search) return true;
+
+	  return false;
+
+} 
+
+
+
+function cancelResep()
+{
+	if(confirm('{cancel resep}'))
+	{
+		var args = getArgs();		
+		mode = (args.mode)?args.mode:args.md;		
+		gltid = (args.gltid)?args.gltid:'';
+		kode = (args.kode)?args.kode:'';	
+		no_reg = document.getElementById('no_reg').value;
+		tipe_rawat = document.getElementById('tipe_rawat').value;
+		//alert(mode+"\r\n"+gltid+"\r\n"+kode+"\r\n"+no_reg+"\r\n"+tipe_rawat);
+		//return false;
+		var loader = dhtmlxAjax.postSync("?mod=resep_pasien&cmd=cancelResep&{SID}", "kode="+kode+"&gltid="+gltid+"&mode="+mode+"&no_reg="+no_reg+"&tipe_rawat="+tipe_rawat);
+		data = outputResponse(loader);
+		hasil = explode(';', data);
+		if(hasil[0]==1)
+		{
+			alert(hasil[1]);
+			return false;
+		}
+		else
+		{
+			window.location.replace(hasil[2]);
+			return true;
+		}
+	}
+	return false;
+}
+
+
+
+function checkdulu()
+
+{	
+
+	var subtotal = 0;
+
+	rCount = mygrid.getRowsNum();	
+
+	for(var i=0;i<rCount;i++)
+
+	{
+
+		jml = parseFloat(mygrid.cells2(i,4).getValue());
+
+		harga = parseFloat(mygrid.cells2(i,6).getValue());
+
+		tuslah = parseFloat(mygrid.cells2(i,7).getValue());		
+
+		subtotal += (jml*harga)+tuslah;
+
+	}
+
+	
+
+	//alert(subtotal+" "+restoreMoneyValueFloat(document.getElementById('total_nett')));
+
+	if(subtotal != restoreMoneyValueFloat(document.getElementById('total_nett')))
+
+	{
+
+		hasil = false;
+
+	}
+
+	else 
+
+	{
+
+		hasil = true;
+
+	}
+
+	return hasil;
+
+}
+
+
+
+/*function calc2()
+
+{
+
+	rCount = mygrid.getRowsNum();
+
+	var subtotal = 0;
+
+	for(var i=0;i<rCount;i++)
+
+	{
+
+		jml = parseFloat(mygrid.cells2(i,4).getValue());
+
+		harga = parseFloat(mygrid.cells2(i,6).getValue());
+
+		tuslah = parseFloat(mygrid.cells2(i,7).getValue());
+
+		kd_brg = parseFloat(mygrid.cells2(i,13).getValue());
+
+		subtotal += (harga*jml)+tuslah;
+
+	}
+
+	alert(subtotal);
+
+}*/
+
+
+
+function outputResponse(loader)
+
+{
+
+	return loader.xmlDoc.responseText;
+
+}
+
+
+
+// tanpa check stock
+
+function calc()
+{		
+		var state2=mygrid.getStateOfView();
+		var rowId=mygrid.getSelectedRowId();
+		var rInd = mygrid.getRowsNum()-1;
+		var cellInd=mygrid.getRowIndex(rowId);
+		var ind=mygrid.getSelectedCellIndex();		
+		var rowInd=mygrid.getRowIndex(rowId);		
+		var hasil = true;
+		var tipe_rawat = document.getElementById('tipe_rawat').value;			var firm_id = '';
+		if(document.getElementById('firm_id').value!=undefined  && tipe_rawat=='ipop')
+		{
+			firm_id = document.getElementById('firm_id').value
+		}
+
+		var hcid = '';
+		if(document.getElementById('hcid').value!=undefined  && tipe_rawat=='ipop')
+		{
+			hcid = document.getElementById('hcid').value
+		}
+
+
+		//alert(firm_id+""+hcid);	
+		//isi embalase
+		embalase = document.getElementById('embalase');
+		totr = document.getElementById('totr');
+		total_nett = document.getElementById('total_nett');
+		total_dijamin = document.getElementById('total_dijamin');
+
+		var args = getArgs();
+		if (args.kode_gk) kode_gk = parseFloat(args.kode_gk);
+		mode = (args.mode) ? args.mode : args.md;
+		kode_trans = (args.kode) ? args.kode : '';
+
+		// check stock
+		if(kode_brg=='')
+		{
+			satuan = '';
+			kode_gk = 0;
+		}
+
+		var selectedId=mygrid.getSelectedRowId();
+		var rowIndex=mygrid.getRowIndex(selectedId);
+
+			rCount = mygrid.getRowsNum();
+			subtotal = 0;
+			for(var i=0;i<rCount;i++)
+			{				
+				var satuan = mygrid.cells2(i,5).getValue();		
+				var kode_brg = mygrid.cells2(i,13).getValue();
+				// ada bugs apabila jquery ajax dgn dhtmlxgrid di satukan didalam looping
+				// maka gunakan dhtmlxAjax saja
+				var load3 = dhtmlxAjax.postSync("?mod=resep_pasien&cmd=calcSatuan&{SID}", "KdBarang="+kode_brg+"&NmSatuan="+satuan);
+				
+				//$.post("?mod=resep_pasien&cmd=calcSatuan&{SID}", { KdBarang:kode_brg,NmSatuan:satuan },function(data){
+					var args = getArgs();
+					if (args.racik) racik = parseFloat(args.racik);
+					data=outputResponse(load3);
+					if(data=='') data = 0;
+					var jml = parseFloat(mygrid.cells2(i,4).getValue());
+					var harga = parseFloat(mygrid.cells2(i,6).getValue());
+					var tuslah = parseFloat(mygrid.cells2(i,7).getValue());
+					var kd_brg = mygrid.cells2(i,13).getValue();
+					//alert(">>"+kd_brg+">>"+firm_id+">>"+hcid);
+					var loader2 = dhtmlxAjax.postSync("?mod=resep_pasien&cmd=getPrice&{SID}", "kode_brg="+kd_brg+"&firm_id="+firm_id+"&hcid="+hcid);			
+					var data2 = parseFloat(outputResponse(loader2));				
+					//alert("kode_brg="+kd_brg+"\r\nHarga="+data2);
+					conv2 = (parseFloat(data)*parseFloat(data2));
+					subtotal = (jml*conv2)+tuslah;
+
+					var rowID=mygrid.getRowId(i);					
+					if(kd_brg!='')
+					{
+						mygrid.cells(rowID, 8).setValue(subtotal);
+						mygrid.cells(rowID, 6).setValue(conv2);
+						mygrid.editCell();
+					}
+					// harga teu ka update euyyyy
+					var load = dhtmlxAjax.postSync("?mod=resep_pasien&cmd=updateSessOnce&{SID}", "rowId="+rowID+"&cellname=harga&newValue="+conv2);
+				//});
+			}
+
+
+
+			// B:hitung anak-anak racikan
+			var parTot = 0;
+			var parTotal = 0;
+			var tuslah = 0;
+			var pqty = 0;					
+			var total = 0;
+			var parentId;
+			rCount = mygrid.getRowsNum();
+			//alert(rCount);
+			for(var i=0;i<rCount;i++)
+			{						
+				var bnyk = i;
+				//parTot = 0;			
+				if(mygrid.cells2(i,13).getValue()=='')
+				{
+					var rID=mygrid.getRowId(i);
+					var idAttr = mygrid.getRowAttribute(rID,"id");
+					parentId = mygrid.getRowAttribute(rID,"title");					
+					pqty = parseFloat(mygrid.cells2(i,4).getValue());
+					tuslah = parseFloat(mygrid.cellById(parentId,7).getValue());
+				}
+	
+				var rid=mygrid.getRowId(i);
+				var childId = mygrid.getRowId(i).split('-');			
+			
+				if(childId.length==3 && parentId==rid.substring(0,6))
+				{
+					parTot += parseFloat(mygrid.cells2(i,8).getValue());
+					harga = parseFloat(mygrid.cells2(i,6).getValue());											
+				}
+				else
+				{
+					parTot=0;				
+				}
+				
+				
+				if(parentId==undefined && parentId==null && parTot==0)
+				{				
+					//return false;
+					//alert('kadieu');
+				}
+				else if(parentId==rid.substring(0,6))
+				{					
+					parTotal = (parTot+tuslah);				
+					mygrid.cellById(parentId,8).setValue(parTotal);
+					//pqty = (pqty!=undefined || pqty!=null || !isNaN(pqty))?pqty:0;
+					
+					//alert("parentId"+parentId+"\r\nQTY"+pqty);
+					if(!isNaN(pqty))
+					{							
+						//if(parTotal==0 || pqty==0) return false;
+						//pharga = Math.round((parTotal-tuslah)/pqty);
+						
+						pharga = (parTotal-tuslah)/pqty;
+						if(isNaN(pharga))pharga=0;
+						
+						
+						mygrid.cellById(parentId,6).setValue(pharga);
+						var load = dhtmlxAjax.postSync("?mod=resep_pasien&cmd=updateSessOnce&{SID}", "rowId="+parentId+"&cellname=harga&newValue="+pharga);
+					}
+				}					
+			}
+						
+			var nValue = mygrid.cells(rowId,ind).getValue();				
+			if(parentId!=undefined || parentId!=null)
+			{				
+				var load4 = dhtmlxAjax.postSync("?mod=resep_pasien&cmd=updateSession&{SID}", "rowId="+rowId+"&cellId="+ind+"&newValue="+nValue+"&subtot="+subtotal+"&idParent="+parentId+"&totpar="+parTotal);
+			}
+		
+			rCount = mygrid.getRowsNum();
+			idna = rowId.split('-');
+			//B:hitung footer
+			var djamin =0;
+			var tjamin =0;
+			var sub_total=0;
+			var vtuslah = 0;
+			var ctuslah = 0;
+			for(var i=0;i<rCount;i++)
+			{
+				if(mygrid.cells2(i,7).getValue()>0)
+				{
+					vtuslah += parseFloat(mygrid.cells2(i,7).getValue());
+					ctuslah++;
+				}
+			}
+			totr.value = ctuslah;
+			embalase.value = (vtuslah);							
+		
+		//alert(vtuslah+">>"+ctuslah);
+		$.get("?mod=resep_pasien&cmd=updateSession&{SID}", { rowId:rowId,cellId:ind,newValue:nValue,subtot:subtotal,idParent:parentId,totpar:parTotal }, function(data){			
+			//alert(data);
+		}, "html");
+		return hasil;
+}
+
+
+// dengan fungsi check stock
+
+function calc2()
+{		
+		var state2=mygrid.getStateOfView();
+		var rowId=mygrid.getSelectedRowId();
+		var rInd = mygrid.getRowsNum()-1;
+		var cellInd=mygrid.getRowIndex(rowId);
+		var ind=mygrid.getSelectedCellIndex();		
+		var rowInd=mygrid.getRowIndex(rowId);		
+		var hasil = new Array();
+
+                var tipe_rawat = document.getElementById('tipe_rawat').value;                   var firm_id = '';
+                if(document.getElementById('firm_id').value!=undefined  && tipe_rawat=='ipop')
+                {
+                        firm_id = document.getElementById('firm_id').value
+                }
+
+                var hcid = '';
+                if(document.getElementById('hcid').value!=undefined  && tipe_rawat=='ipop')
+                {
+                        hcid = document.getElementById('hcid').value
+                }
+
+
+		//isi embalase
+		embalase = document.getElementById('embalase');
+		totr = document.getElementById('totr');
+		total_nett = document.getElementById('total_nett');
+		total_dijamin = document.getElementById('total_dijamin');
+
+		var args = getArgs();
+		if (args.kode_gk) kode_gk = parseFloat(args.kode_gk);
+		mode = (args.mode) ? args.mode : args.md;
+		kode_trans = (args.kode) ? args.kode : '';
+
+		// check stock
+		if(kode_brg=='')
+		{
+			satuan = '';
+			kode_gk = 0;
+		}
+
+		var selectedId=mygrid.getSelectedRowId();
+		var rowIndex=mygrid.getRowIndex(selectedId);
+
+
+		//alert(kode_brg+" "+satuan+" "+kode_gk);
+		//$.post("?mod=resep_pasien&cmd=checkStock&{SID}", {kode_brg:kode_brg,kode_satuan:satuan,kode_gk:kode_gk  },function(data){
+			rCount = mygrid.getRowsNum();
+			var tmp_kdbrd = new Array();
+			var kdbrg = new Array();
+			var kuantiti = new Array();
+			for(var i=0;i<rCount;i++)
+			{
+				var satuan = mygrid.cells2(i,5).getValue();		
+				var kode_brg = mygrid.cells2(i,13).getValue();
+				kdbrg[i] = mygrid.cells2(i,13).getValue();
+				var qty = parseFloat(mygrid.cells2(i,4).getValue());								
+				
+				var rowID=mygrid.getRowId(i);
+				idNa = rowID.split('-');
+				var is_racikan = (idNa.length>2)?1:0;
+								
+				var loader = dhtmlxAjax.postSync("?mod=resep_pasien&cmd=checkStock2&{SID}", "kode_brg="+kode_brg+"&kode_satuan="+satuan+"&kode_gk="+kode_gk+"&mode="+mode+"&kode_trans="+kode_trans+"&racikan="+is_racikan);
+				data = outputResponse(loader);
+				
+				if(kuantiti[kdbrg[i]]==undefined)
+				{
+					kuantiti[kdbrg[i]] = 0;
+				}
+				
+				kuantiti[kdbrg[i]] += qty;
+				
+				//alert(data+" "+kode_brg+" "+qty);
+				if(data!='')
+				{						
+					if(mode=='edit_resep')
+					{
+						var loader = dhtmlxAjax.postSync("?mod=resep_pasien&cmd=checkStock2&{SID}", "kode_brg="+kode_brg+"&kode_satuan="+satuan+"&kode_gk="+kode_gk+"&mode="+mode+"&kode_trans="+kode_trans+"&racikan="+is_racikan);
+						data = parseFloat(outputResponse(loader));
+					}						
+					//alert(kuantiti[kdbrg[i]]+"="+data);
+					
+					if(kuantiti[kdbrg[i]]>parseFloat(data))
+					{
+						alert('Maaf, Stock '+kdbrg[i]+' hanya tersedia '+data);
+						
+						mygrid.selectCell(i,4,true,true);
+						mygrid.cellById(rowID, 4).setValue(1);
+						mygrid.editCell();
+						var load = dhtmlxAjax.postSync("?mod=resep_pasien&cmd=updateSessOnce&{SID}", "rowId="+rowId+"&cellname=qty&newValue="+data);
+						hasil[i] = false;						
+					}
+					else
+					{						
+						var nValue = mygrid.cells(rowId,ind).getValue(); // jumlah/qty
+						var jml = mygrid.cells(rowId,4).getValue(); // jumlah/qty
+						var harga = mygrid.cells(rowId,6).getValue(); // harga
+						var tuslah = mygrid.cells(rowId,7).getValue(); // tuslah					
+						subtotal = (jml*harga)+parseFloat(tuslah);
+						//alert(nValue);							
+						var load2 = dhtmlxAjax.postSync("?mod=resep_pasien&cmd=updateSession&{SID}", "rowId="+rowId+"&cellId="+ind+"&newValue="+nValue+"&subtot="+subtotal);
+						//$.post("?mod=resep_pasien&cmd=updateSession&{SID}", { rowId:rowId,cellId:ind,newValue:nValue,subtot:subtotal}, function(data){			
+							//alert(data);
+						//},"html");
+						hasil[i] = true;						
+					}
+				}
+			}
+			//},"json");
+
+			//alert(data);
+			//nValue = mygrid.cells(rowId,ind).getValue();
+			rCount = mygrid.getRowsNum();
+			subtotal = 0;
+/*			for(var i=0;i<rCount;i++)
+			{				
+				var satuan = mygrid.cells2(i,5).getValue();		
+				var kode_brg = mygrid.cells2(i,13).getValue();
+				// ada bugs apabila jquery ajax dgn dhtmlxgrid di satukan didalam looping
+				// maka gunakan dhtmlxAjax saja
+
+			var load3 = dhtmlxAjax.postSync("?mod=resep_pasien&cmd=calcSatuan&{SID}", "KdBarang="+kode_brg+"&NmSatuan="+satuan);
+				
+				//$.post("?mod=resep_pasien&cmd=calcSatuan&{SID}", { KdBarang:kode_brg,NmSatuan:satuan },function(data){
+					var args = getArgs();
+					if (args.racik) racik = parseFloat(args.racik);
+					data=outputResponse(load3);
+					if(data=='') data = 0;
+					var jml = mygrid.cells2(i,4).getValue();
+					var harga = mygrid.cells2(i,6).getValue();
+					var tuslah = mygrid.cells2(i,7).getValue();
+					var kd_brg = mygrid.cells2(i,13).getValue();
+					var loader2 = dhtmlxAjax.postSync("?mod=resep_pasien&cmd=getPrice&{SID}", "kode_brg="+kd_brg+"&firm_id="+firm_id+"&hcid="+hcid);			
+					var data2 = parseFloat(outputResponse(loader2));				
+					alert("kode_brg="+kd_brg+"\r\nHarga="+data2);
+					conv2 = (parseFloat(data)*parseFloat(data2));
+					subtotal = (jml*conv2)+tuslah;
+					
+					if(kd_brg!='')
+					{						
+						var rowID=mygrid.getRowId(i);						
+						mygrid.cells(rowID, 8).setValue(subtotal);
+						mygrid.cells(rowID, 6).setValue(conv2);
+						mygrid.editCell();
+					}
+			}*/
+			for(var i=0;i<rCount;i++)
+			{				
+				var satuan = mygrid.cells2(i,5).getValue();		
+				var kode_brg = mygrid.cells2(i,13).getValue();
+				// ada bugs apabila jquery ajax dgn dhtmlxgrid di satukan didalam looping
+
+			// maka gunakan dhtmlxAjax saja
+				var load3 = dhtmlxAjax.postSync("?mod=resep_pasien&cmd=calcSatuan&{SID}", "KdBarang="+kode_brg+"&NmSatuan="+satuan);
+				
+				//$.post("?mod=resep_pasien&cmd=calcSatuan&{SID}", { KdBarang:kode_brg,NmSatuan:satuan },function(data){
+					var args = getArgs();
+					if (args.racik) racik = parseFloat(args.racik);
+					data=outputResponse(load3);
+					if(data=='') data = 0;
+					var jml = parseFloat(mygrid.cells2(i,4).getValue());
+					var harga = parseFloat(mygrid.cells2(i,6).getValue());
+
+				var tuslah = parseFloat(mygrid.cells2(i,7).getValue());
+					var kd_brg = mygrid.cells2(i,13).getValue();
+					//alert(">>"+kd_brg+">>"+firm_id+">>"+hcid);
+					var loader2 = dhtmlxAjax.postSync("?mod=resep_pasien&cmd=getPrice&{SID}", "kode_brg="+kd_brg+"&firm_id="+firm_id+"&hcid="+hcid);			
+					var data2 = parseFloat(outputResponse(loader2));				
+					
+					conv2 = (parseFloat(data)*parseFloat(data2));
+					subtotal = (jml*conv2)+tuslah;
+					
+					var rowID=mygrid.getRowId(i);
+					if(kd_brg!='')
+					{																		
+						mygrid.cells(rowID, 8).setValue(subtotal);
+						mygrid.cells(rowID, 6).setValue(conv2);
+						mygrid.editCell();
+					}
+					
+					//alert("kode_brg="+kd_brg+"\r\nHarga="+data2+"\r\nHarga="+conv2);
+					// harga teu ka update euyyyy
+					var load = dhtmlxAjax.postSync("?mod=resep_pasien&cmd=updateSessOnce&{SID}", "rowId="+rowID+"&cellname=harga&newValue="+conv2);
+					//alert(outputResponse(load));
+				//});
+			}
+			
+
+			// B:hitung anak-anak racikan
+			var parTot = 0;
+			var parTotal = 0;
+			var tuslah = 0;
+			var pqty = 0;					
+			var total = 0;
+			var parentId;
+			for(var i=0;i<rCount;i++)
+			{						
+
+			var bnyk = i;
+				//parTot = 0;				
+				if(mygrid.cells2(i,13).getValue()=='')
+				{
+					var rID=mygrid.getRowId(i);
+					var idAttr = mygrid.getRowAttribute(rID,"id");
+					parentId = mygrid.getRowAttribute(rID,"title");					
+					pqty = parseFloat(mygrid.cells2(i,4).getValue());
+					tuslah = parseFloat(mygrid.cellById(parentId,7).getValue());
+				}
+				
+				var rid=mygrid.getRowId(i);
+				var childId = mygrid.getRowId(i).split('-');
+				if(childId.length==3 && parentId==rid.substring(0,6))
+				{											
+					parTot += parseFloat(mygrid.cells2(i,8).getValue());
+					harga = parseFloat(mygrid.cells2(i,6).getValue());											
+				}
+				else
+				{
+					parTot=0;				
+				}
+
+				if(parentId==undefined && parentId==null && parTot==0)
+				{				
+					//return false;
+				}
+				else if(parentId==rid.substring(0,6))
+				{
+					parTotal = (parTot+tuslah);				
+					mygrid.cellById(parentId,8).setValue(parTotal);
+					if(pqty!=undefined || pqty!=null)
+					{							
+						//if(parTotal==0 || pqty==0) return false;
+						pharga = (parTotal-tuslah)/pqty;
+						if(isNaN(pharga))pharga=0;
+						//pharga = Math.round((parTotal-tuslah)/pqty);
+						mygrid.cellById(parentId,6).setValue(pharga);
+						var load = dhtmlxAjax.postSync("?mod=resep_pasien&cmd=updateSessOnce&{SID}", "rowId="+parentId+"&cellname=harga&newValue="+pharga);
+					}
+				}					
+			}
+			
+			var nValue = mygrid.cells(rowId,ind).getValue();				
+			if(parentId!=undefined || parentId!=null)
+			{				
+				var load4 = dhtmlxAjax.postSync("?mod=resep_pasien&cmd=updateSession&{SID}", "rowId="+rowId+"&cellId="+ind+"&newValue="+nValue+"&subtot="+subtotal+"&idParent="+parentId+"&totpar="+parTotal);
+			}		
+			return hasil;
+}
+
+
+function footerCalc()
+{
+	var out1 = 0;
+	var out2 = 0;
+	var tuslah = 0;
+	rCount = mygrid.getRowsNum();	
+	
+	for(var i=0;i<rCount;i++)
+	{
+		var rId = mygrid.getRowId(i);
+		var idAttr = mygrid.getRowAttribute(rId,"id");
+		var parentId = mygrid.getRowAttribute(rId,"title");
+		var value = mygrid.cells2(i,8).getValue();
+		if(idAttr!=undefined && parentId!=undefined && idAttr==parentId)
+		{
+			tuslah += parseFloat(mygrid.cellById(parentId,7).getValue());
+		}
+
+		var brg = mygrid.cells2(i,13).getValue();
+		   
+		if(mygrid.cells2(i,2).getValue()==1)
+		{
+			out1+= parseFloat(value);
+		}
+
+	   if(mygrid.cells2(i,2).getValue()==0)
+	   {
+			idnya = rId.split('-');					
+			if(idnya.length<=2)
+			{
+				out2+= parseFloat(value);
+			}
+	   }
+	}
+
+	total_nett = document.getElementById('total_nett');
+	//alert(out1+"<dijamin&&&tidak dijamin>"+out2);
+	if(out2==0)
+	{	
+		total = out1 - out1;
+	}
+	else
+	{
+		total = out2;
+	}	
+	total_nett.value = float2FormatMoney(total);
+	total_dijamin.value = float2FormatMoney(out1+tuslah);
+}
+
+
+function sumColumn(ind){
+    var out = 0;
+    mygrid.forEachRow(function(id){   
+        //var cl = mygrid.getRowAttribute(id,"class");
+        //if(cl&&cl.indexOf("subtotal2")!=-1){
+            var value = mygrid.cells(id,ind).getValue();
+            if (!isNaN(value)&&!value=="")
+            {
+                out+= parseFloat(value);
+            }
+        //}
+     });
+    return out;
+}
+
+function setAutoRefreshResep()
+{
+	//$('#autoRefreshResep').load('?mod=resep_pasien_noheader&cmd=autoRefreshResep&{SID}');
+	$.post("?mod=resep_pasien_noheader&cmd=autoRefreshResep&{SID}", { }, 
+		function(data){		
+			document.getElementById('autoRefreshResep').innerHTML = data;	
+	},"html");
+	setTimeout("setAutoRefreshResep()",5000);	
+}
+
+function setAutoRefreshDose()
+{
+	//$('#autoRefreshDose').load('index.php?mod=resep_pasien_noheader&cmd=newDailyDose&{sid}');
+	$.post("?mod=resep_pasien_noheader&cmd=newDailyDose&{SID}", { }, 
+		function(data){		
+			document.getElementById('autoRefreshDose').innerHTML = data;	
+		},"html");
+	setTimeout("setAutoRefreshDose()",5000);
+}
+
+function updateSession(baris,kolom,val)
+{
+	//alert(baris + ' , ' + kolom + ' , ' + val);
+	$("#updateStatusSession").load("transaksi.php?mod=resep_pasien_noheader&cmd=transaksi_apotek&actInp=update&baris="+baris+"&kolom="+kolom+"&nilai="+val+"&{SID}");
+}
+
+$(document).ready(function() {
+  $("#container").tinytabs({
+     effect: "default",
+     speed: "fast",
+     selected: "#tab-1"
+  });
+	
+$(function() {
+	setAutoRefreshResep();
+	setAutoRefreshDose();
+	blink('img_resep',900000, 1000);
+	blink('img_dose',900000, 1000);
+	/*var keyStroke = whatOSthisMachine();
+	$('.1').html(keyStroke+"+1");
+	$('.2').html(keyStroke+"+2");
+	$('.3').html(keyStroke+"+3");
+	$('.4').html(keyStroke+"+4");
+	$('.5').html(keyStroke+"+5");
+	$('.6').html(keyStroke+"+6");
+	$('#bListKaryawan').val("Pegawai ["+keyStroke+"+7]");*/
+});
+	
+//$("#gridTransaksi").treeTable();
+});
+
+function addNew()
+{
+	if(frm_main.tipe_rawat.value == 'ipop' && frm_main.norm.value == '') alert('{Pilih pasien dahulu}');
+	else chooseObat();
+}
+
+function removeSession()
+{
+	var rowId=mygrid.getSelectedRowId();
+	var rowInd = mygrid.getRowsNum()-1;
+    var cmode = '';
+	var args = getArgs();
+	if (args.mode) cmode = args.mode;
+	
+	if(cmode=='edit_resep')
+	{
+		//$.post("?mod=resep_pasien&cmd=removeSession&{SID}", { rowid:rowId }, function(data){
+		//}, "html");
+	}
+}
+
+function lookup(inputString,kode_brg) {
+	var rowId=mygrid.getSelectedRowId();
+	var rowInd = mygrid.getRowsNum()-1;	
+	var ind=mygrid.getSelectedCellIndex();
+	var racik = '';
+	var args = getArgs();	
+	if (args.racik) racik = parseFloat(args.racik);
+	//alert(racik);
+	//if(inputString.length>0)
+	//{
+		var val = mygrid.cells(rowId,ind).getValue();		
+		if(ind==5) //satuan
+		{
+			NewWindow('?mod=resep_pasien_noheader&cmd=chooseSatuan&dolist=t&ind='+ind+'&kode='+val+'&kode_brg='+kode_brg+'&racik='+racik+'&{sid}', 'DaftarSatuan', 360, 600, 'yes');
+			return false;
+		}
+		else if(ind==9) // signa
+		{
+			NewWindow('?mod=resep_pasien_noheader&cmd=chooseSigna&dolist=t&ind='+ind+'&kode='+val+'&kode_brg='+kode_brg+'&{sid}', 'DaftarSigna', 360, 600, 'yes');
+			return false;
+		}
+		else if(ind==10) // signa+
+		{
+			NewWindow('?mod=resep_pasien_noheader&cmd=chooseSignaplus&dolist=t&ind='+ind+'&kode='+val+'&kode_brg='+kode_brg+'&{sid}', 'DaftarSignaplus', 360, 600, 'yes');
+			return false;
+		}
+		else if(ind==11) // dosis
+		{
+			NewWindow('?mod=resep_pasien_noheader&cmd=chooseDosis&dolist=t&ind='+ind+'&kode='+val+'&kode_brg='+kode_brg+'&{sid}', 'DaftarDosis', 360, 600, 'yes');
+			return false;
+		}
+		else if(ind==12) // warning
+		{
+			NewWindow('?mod=resep_pasien_noheader&cmd=chooseWarning&dolist=t&ind='+ind+'&kode='+val+'&kode_brg='+kode_brg+'&{sid}', 'DaftarWarning', 360, 600, 'yes');
+			return false;
+		}
+	//}
+} // lookup
+
+function fill(thisValue,ind) {
+	var rowId=mygrid.getSelectedRowId();
+	var rowInd = mygrid.getRowsNum()-1;
+	var firm_id = document.getElementById('firm_id').value;
+	var hcid = document.getElementById('hcid').value;
+
+	mygrid.cells(rowId,ind).setValue(thisValue);
+	mygrid.editCell();
+	//rubah jumlah
+	var satuan = mygrid.cells(rowId,5).getValue();
+	var kode_brg = mygrid.cells(rowId,13).getValue();
+	$.post("?mod=resep_pasien&cmd=calcSatuan&{SID}", { KdBarang:kode_brg,NmSatuan:satuan }, 
+		function(data){		
+			//alert(data);
+			if(data=='') data = 0;
+			var jml = mygrid.cells(rowId,4).getValue();
+			var harga = mygrid.cells(rowId,6).getValue();
+			var tuslah = mygrid.cells(rowId,7).getValue();
+
+			var loader2 = dhtmlxAjax.postSync("?mod=resep_pasien&cmd=getPrice&{SID}", "kode_brg="+kode_brg+"&firm_id="+firm_id+"&hcid="+hcid);			
+			var data2 = parseFloat(outputResponse(loader2));				
+			
+			conv2 = (parseFloat(data)*parseFloat(data2));			
+			var subtotal = (jml*conv2)+parseFloat(tuslah);
+			
+
+			mygrid.cellById(rowId, 8).setValue(subtotal);
+			mygrid.cellById(rowId, 6).setValue(conv2);
+			mygrid.editCell();			
+			
+			//alert(subtotal);
+				// edit session
+				var newValue = mygrid.cells(rowId,ind).getValue();	
+				var load = dhtmlxAjax.postSync("?mod=resep_pasien&cmd=updateSessOnce&{SID}", "rowId="+rowId+"&cellname=harga&newValue="+conv2);
+				
+				$.post("?mod=resep_pasien&cmd=updateSession&{SID}", { rowId:rowId,cellId:ind,newValue:newValue,subtot:subtotal }, function(data){			
+					//alert(data);
+				}, "html");
+				
+				footerCalc();				
+		}, "html");
+		
+
+}
+
+function cegat(a)
+{
+	if(a=='ipop')
+	{
+		if(document.getElementById('tipe_rawat').value=='otc')
+		{
+			changeTipeRawat('ipop',1);
+		}
+		else
+		{
+			return false;
+		}
+	}
+
+	if(a=='otc')
+	{
+		if(document.getElementById('tipe_rawat').value=='ipop')
+		{
+			changeTipeRawat('otc',1);
+		}
+		else
+		{
+			return false;
+		}
+	}
+	
+}
+</script>
+<style>
+#message {
+	font-family: "Courier New", Courier, mono;
+	font-size: 10px;
+	font-style: normal;	
+	text-decoration: underline;
+	color: #CC0000;
+}
+</style>
+</head>
+<body onLoad="{onLoad}">
+<div id="container">
+<ul class="tabs">
+    <li>
+    	<a href="#tab-1" id="href_ipop" onClick="cegat('ipop');">IP/OP [F8]</a>
+    </li>
+	<li>
+		<a href="#tab-2" id="href_otc" onClick="cegat('otc');">OTC [F9]</a>
+    </li>
+	<li>
+		<div id="autoRefresh"><span id="autoRefreshResep"></span>&nbsp;<span id="autoRefreshDose"></span></div>		
+    </li>
+</ul>
+<div id="tab-1"></div><!-- END TAB IPOP -->
+<div id="tab-2"></div><!-- END TAB OTC -->
+<form method="post" id="frm_main" action="?mod={mod}&cmd={cmd}&{sid}">
+<input type="hidden" name="act" id="act" value="{act}" />
+<input type="hidden" name="tipe_rawat" id="tipe_rawat" value="{vtipe_rawat}" />
+<input type="hidden" name="kode_trans" id="kode_trans" value="{vkode_trans}" />
+<input type="hidden" name="gltid" id="gltid" value="{vgltid}" />
+<input type="hidden" name="kode_gk" id="kode_gk" value="{vkode_gk}" />
+<input type="hidden" name="regpid" id="regpid" value="" />
+<input type="hidden" name="md" id="md" value="{vmd}" />
+<input type="hidden" name="firm_id" id="firm_id" value="{vfirmid}" />
+<input type="hidden" name="hcid" id="hcid" value="{vhcid}" />
+<input type="hidden" name="jamin" id="jamin" value="" />
+<input type="hidden" name="odid" id="odid" value="{vodid}" />
+<!-- h2>[<strong style="font-size:10px;"><span class="1"></span></strong>] <a style="color:#FF0033; font-size:10px;">{tambah obat racikan}</a> [<strong style="font-size:10px;"><span class="2"></span></strong>] <a style="color:#FF0033; font-size:10px;">{hapus item}</a> [<strong style="font-size:10px;"><span class="3"></span></strong>] <a style="color:#FF0033; font-size:10px;">{tambah dosis}</a> [<strong style="font-size:10px;"><span class="4"></span></strong>] <a style="color:#FF0033; font-size:10px;">{pilih pasien}</a> [<strong style="font-size:10px;"><span class="5"></span></strong>] <a style="color:#FF0033; font-size:10px;">{pilih obat}</a></h2-->
+<h2>[<strong style="font-size:10px;">F12</strong>] <a style="color:#FF0033; font-size:10px;">{tambah obat racikan}</a> [<strong style="font-size:10px;">ALT+R</strong>] <a style="color:#FF0033; font-size:10px;">{hapus item}</a> [<strong style="font-size:10px;">ALT+X</strong>] <a style="color:#FF0033; font-size:10px;">{tambah dosis}</a> [<strong style="font-size:10px;">F4</strong>] <a style="color:#FF0033; font-size:10px;">{pilih pasien}</a> [<strong style="font-size:10px;">ALT+O</strong>] <a style="color:#FF0033; font-size:10px;">{pilih obat}</a> [<strong style="font-size:10px;">ALT+N</strong>] <a style="color:#FF0033; font-size:10px;">{Resep Baru}</a></h2>
+<table width="100%">
+  <tr>
+	<td valign="top" class="label">{Departemen}</td>
+	<td valign="top">{CDEPT}</td>
+	</tr>
+</table>
+<table width="100%">
+  <tr>
+    <td valign="top" class="label">{Tgl Trans}</td>
+    <td valign="top"><input type=text name="tanggal" id="tanggal" size="10" maxlength="10" value="{vtanggal}" readonly="" tabindex="1" />
+      <!--img src="images/date_picker.gif" width="16"  align="top" onClick="return showCalendar('tanggal', 'dd-mm-y')" /--></td>
+    <td valign="top" class="label"><span class="label">{Tgl Resep}</span></td>
+    <td valign="top"><input type="text" name="tgl_resep" id="tgl_resep" size="10" maxlength="10" value="{vtgl_resep}" tabindex="2"/>
+      <img src="images/date_picker.gif" width="16"  align="top" onClick="return showCalendar('tgl_resep', 'dd-mm-y')" /></td>
+    <td valign="top" class="label">{Asal Pasien}</td>
+    <td valign="top"><div id="innerAsal">{vasal}</div><input type="hidden" name="asal_pasien" id="asal_pasien" value="{vasal}" /></td>
+  </tr>
+  <tr> 
+    <td valign="top" class="label">{Nomor Resep}</td>
+    <td valign="top">{vno_resep}</td>
+    <td valign="top" class="label">{Jml Lembar Resep}</td>
+    <td valign="top"><input name="jml_lbr_resep" type="text" id="jml_lbr_resep" value="{vjml_lbr_resep}" size="3" maxlength="3" onKeyPress="return cek_angka(event,this.id);" tabindex="3"/><!--input type="text" name="autos" id="autos" onkeyup="showKodeSatuan('autos');"/--></td>
+    <td valign="top" class="label">{Tipe Pasien}</td>
+    <td valign="top"><div id="innerTipe">{vtipepasien}</div><input type="hidden" name="tipe_pasien" id="tipe_pasien" value="{vtipepasien}"></td>
+  </tr> 
+  <tr> 
+    <td valign="top" class="label">{No. Reg}<span class="norm">/{No. RM}</span></td>
+    <td colspan="" valign="top"><span id="innerNoReg">{vno_reg}</span><input type="hidden" name="no_reg" id="no_reg" value="{vno_reg}" /><span class="norm2">&nbsp;/</span>&nbsp;&nbsp;<input  name="norm" type="text" id="norm" value="{vnorm}" size="8" maxlength="8" readonly="" onKeyPress="checkKey(event);" onDblClick="if(frm_main.tipe_rawat.value == 'ipop') chooseRegPatient();" tabindex="4"/></td>
+    <td colspan="2" rowspan="3" valign="top">
+	  <textarea name="resep" rows="4" id="resep" style="width:100%;" readonly="readonly" tabindex="5">{vresep}</textarea>
+	</td>
+    <td valign="top" class="label">{Departemen}</td>
+    <td valign="top"><div id="innerDept">{vdept}</div><input type="hidden" name="dept" id="dept" value="{vdept}"></td>
+  </tr> 
+  <tr> 
+    <td valign="top" class="label">{Nama Pasien}</td>
+    <td valign="top"><span id="errmsgJML" style="color: red;"></span><input type="text" name="nama_pasien" id="nama_pasien" value="{vnama_pasien}" class="variable" style="width:100%;" {readNamaPasien} tabindex="5"/></td>
+    <td valign="top" class="label">{Penjamin}</td>
+    <td valign="top"><div id="innerFirm">{vpenjamin}</div><input type="hidden" name="penjamin" id="penjamin" value="{vpenjamin}"></td>
+  </tr> 
+  <tr> 
+    <td valign="top" class="label">{No. Telp}</td>
+    <td valign="top"><input type="text" name="no_telp" id="no_telp" value="{vno_telp}" style="width:100px;" tabindex="6"/>
+      <input name="bListKaryawan" type="button" id="bListKaryawan" value="{Daftar Karyawan}" onClick="chooseKaryawan();" style="display:{noneKaryawan};" /></td>
+    <td valign="top" class="label" id="nm_dokter">{Nama Dokter} [ALT+K]</td>
+    <td valign="top" id="drluar"><div id="innerDoc">{vdr_luar}</div><input type="hidden" name="dr_luar" id="dr_luar" value="{vdr_luar}"><input type="hidden" id="dr_id" name="dr_id" value="{vdr_id}" /></td>
+  </tr>
+</table>
+<div id="updateStatusSession">
+<div id="message"></div>
+<table class="dhtmlxGrid" height="160px" id="gridTransaksi" imgpath="assets/dhtmlx/codebase/imgs/" style="width:100%;" lightnavigation="true">
+<thead>
+	<tr>		
+		<th>No</th>
+		<th>&nbsp;</th>
+		<th>{dijamin}</th>
+		<th width="300px">{Nama Obat}</th>
+		<th>{Jml}</th>
+		<th width="50px">{Satuan}</th>
+		<th width="100px">{Harga Jual}</th>
+		<th width="100px">{Tuslah}</th>
+		<th width="100px">{Sub Total}</th>	    
+		<th width="175px">{Signa}</th>
+		<th width="425px">{Signa Tambahan}</th>
+		<th width="175px">{Dosis}</th>
+		<th width="250px">{Peringatan}</th>
+		<th>&nbsp;</th>
+		<th>&nbsp;</th>
+		<th>&nbsp;</th>
+		<!--th width="125px">{Jaminan}</th>
+		<th width="100px">{Asal Items}</th>
+		<th>{Stok Available}</th-->
+	</tr>
+</thead>
+<tbody>
+<!-- BEGIN DYNAMIC BLOCK: row -->
+	{VROW}
+	<!-- BEGIN DYNAMIC BLOCK: racikan -->
+	{VRACIKAN}
+	<!-- END DYNAMIC BLOCK: racikan -->
+<!-- END DYNAMIC BLOCK: row -->
+</tbody>
+</table>
+<table width="100%">
+	<tr>
+	  <td width="10%" class="label">{Total Embalase}</td>
+	  <td width="30%"><input type="text" readonly name="embalase" id="embalase" value="{vembalase}" style="width:42%;text-align:right;" />
+    R/ :
+
+ <input type="text" name="totr" readonly id="totr" value='{vtotr}' style="width:42%;text-align:right;" /></td>
+	  <td width="15%" class="label">{Total Jaminan}</td>
+	  <td width="15%"><input type="text" name="total_dijamin" readonly id="total_dijamin" value="{vtotal_dijamin}" style="width:100%;text-align:right;" /></td>
+	  <td class="label"><b>{T O T A L B A Y A R}</b></td>
+	  <td><input type="text" name="total_nett" id="total_nett" readonly value="{vtotal_nett}" style="width:100%;text-align:right;" /></td>
+	  </tr>
+	<!--tr>
+	  <td class="label">{Biaya Lain}</td>
+	  <td><input type="text" name="biaya_lain" id="biaya_lain" value="{vbiaya_lain}" style="width:100%;text-align:right;" /></td>
+	  <td width="15%" class="label">{Total Disc} </td>
+	  <td><input type="text" name="total_potongan" id="total_potongan" value="{vtotal_potongan}" style="width:100%;text-align:right;" /></td>
+	  <td>&nbsp;</td>
+	  <td>&nbsp;</td>
+	  </tr-->
+	<!--tr>
+
+  <td class="label">{Total} </td>
+	  <td><input type="text" name="total" id="total" value='{vtotal}' style="width:100%;text-align:right;" /></td>
+	  <td class="label">{Total Setelah Disc} </td>
+	  <td><input type="text" name="total_setelah_potongan" id="total_setelah_potongan" value='{vtotal_setelah_potongan}' style="width:100%;text-align:right;" /></td>
+	  <td>&nbsp;</td>
+	  <td>&nbsp;</td>
+	  chkFrom(this.form);
+	  </tr-->
+</table>
+</div>
+<input name="bSave" type="button" id="bSave" value="{SIMPAN} [CTRL+Y]" onClick="chkFrom(this.form);">
+<input name="bBack" type="button" id="bBack" onClick="window.location.replace('?mod=resep_pasien&cmd=transaksi_farmasi&info=clear&{sid}');" value="{BATAL} [esc]">
+{VCANCEL}
+</form>
+
+</div>
+</body>
+<script>
+/*function doOnCellEdit(stage, rowId, cellInd) {	
+	var kol = mygrid.getSelectedCellIndex();		
+    return true;
+}*/
+
+mygrid = new dhtmlXGridFromTable('gridTransaksi');
+mygrid.imgURL = "assets/dhtmlx/codebase/imgs/icons_greenfolders/";
+mygrid.attachEvent("onEditCell",function(stage,rowId,cellId,newValue,oldValue){	
+	if ((stage==2)&&(cellId==3)) // nama barang
+	{		
+		if(document.getElementById('tipe_rawat').value == 'ipop' && document.getElementById('norm').value == '')
+		{
+			mygrid.setCellTextStyle(rowId, cellId, "font-weight:bold;color:red;");
+			document.getElementById('message').innerHTML = "Error: Pilih pasien dahulu Tekan tombol [F4]";			
+			//chooseRegPatient();
+		}
+		else if(newValue=='' && document.getElementById('tipe_rawat').value == 'ipop' && document.getElementById('norm').value != '')
+		{
+			mygrid.setCellTextStyle(rowId, cellId, "font-weight:bold;color:red;");
+			document.getElementById('message').innerHTML = "Error: Kolom nama barang tidak boleh kosong";
+			var rowInd=mygrid.getRowIndex(rowId);	
+			
+			var rowAttr = mygrid.getRowAttribute(rowId,"class");
+		var parentId = mygrid.getRowAttribute(rowId,"title");
+
+
+		if(rowAttr==undefined || rowAttr==null) rowAttr=0;
+			if(parentId==undefined || parentId==null) parentId='';
+			var n = rowId.split('-');
+			var nama_brg = mygrid.cells(rowId,3).getValue();
+			var newId;
+			if(nama_brg=="" && rowId != "node-0")
+			{
+				newId = n[0]+'-'+(parseFloat(n[1]));	
+			}
+			else
+			{
+				newId = n[0]+'-'+(parseFloat(n[1])+1);
+			}
+			asl_pasien = document.getElementById('asal_pasien').value;
+			penjamin = document.getElementById('penjamin').value;
+			dept = document.getElementById('kode_otoritas_d').value;
+			//chooseObat(newId,rowAttr,parentId,asl_pasien,penjamin,dept);
+		}
+		else
+		{
+			mygrid.setCellTextStyle(rowId, cellId, "");
+			document.getElementById('message').innerHTML = "";
+
+		}		
+		return true;
+	}
+	
+
+	if ((stage==2)&&(cellId==4)) // qty
+
+	{
+
+		if(newValue==0)
+
+		{
+
+			mygrid.setCellTextStyle(rowId, cellId, "font-weight:bold;color:red;");
+
+			document.getElementById('message').innerHTML = "Error: Kolom jml tidak boleh kosong";
+
+			var rowInd=mygrid.getRowIndex(rowId);	
+
+		}
+
+		else if(isNaN(parseInt(newValue)))
+
+		{
+
+			mygrid.setCellTextStyle(rowId, cellId, "font-weight:bold;color:red;");
+
+			document.getElementById('message').innerHTML = "Error: Kolom jml hanya boleh di isi angka";
+
+			var rowInd=mygrid.getRowIndex(rowId);
+
+			mygrid.cellById(rowId, 4).setValue(1);		
+
+		}
+
+		else
+
+		{
+
+			mygrid.setCellTextStyle(rowId, cellId, "");
+
+			document.getElementById('message').innerHTML = "";
+
+		}
+
+		// sekali aja
+
+		window.setTimeout(function(){			
+
+			mygrid.selectCell(rowId,cellId);
+
+					
+
+			mygrid.editCell();			
+
+		},1);
+
+		return true;
+
+	}
+
+	
+
+	if ((stage==2)&&(cellId==7)) // tuslah
+
+	{
+
+		if(newValue=='')
+
+		{
+
+			var rowInd=mygrid.getRowIndex(rowId);	
+
+			mygrid.cells(rowId,cellId).setValue(parseInt(100));
+
+		}
+
+		else if(isNaN(parseInt(newValue)))
+
+		{
+
+			mygrid.setCellTextStyle(rowId, cellId, "font-weight:bold;color:red;");
+
+			document.getElementById('message').innerHTML = "Error: Kolom tuslah hanya boleh di isi angka";
+
+			var rowInd=mygrid.getRowIndex(rowId);
+
+			mygrid.cellById(rowId, 7).setValue(100);
+
+		}
+
+		else
+
+		{
+
+			mygrid.setCellTextStyle(rowId, cellId, "");
+
+			document.getElementById('message').innerHTML = "";
+
+		}
+
+		window.setTimeout(function(){
+
+			mygrid.selectCell(rowId,cellId);						
+
+			
+
+			mygrid.editCell();			
+
+		},1);
+
+		return true;
+
+	}
+
+
+
+	 if(stage==1 && mygrid.editor && mygrid.editor.obj && (cellId==4 || cellId==7)) 
+
+		 mygrid.editor.obj.select(); /* grid.editor.obj is the input object*/
+
+	return true;
+
+});
+
+
+
+mygrid.setColTypes("ch,ro,ro,ed,ed,ed,ed,ro,ed[=c4*c6],ed,ed,ed,ed,ro,ro,ro,ro,ed");
+
+mygrid.setColSorting("str,int,str,str,int,str,int,int,int,str,str,str,str,str,str,int,str");
+
+mygrid.setMathRound(2);
+
+mygrid.enableValidation(true);
+
+mygrid.setColValidators(",,,NotEmpty,ValidInteger,,,ValidInteger,,,,,,,,,,");
+
+mygrid.enableEditEvents(1,1,1);
+
+mygrid.enableMultiselect(true);
+
+mygrid.enableEditEvents(false,true,true);
+
+//mygrid.enableKeyboardSupport(true);
+
+//mygrid.enableEditTabOnly(true);
+
+
+
+/*mygrid.attachEvent("onValidationError", function(id, ind, value) {
+
+    mygrid.setCellTextStyle(id, ind, "font-weight:bold;color:red;");
+
+
+
+	var kolom = '';
+
+	if(ind==3)//nama barang
+
+	{
+
+		kolom = 'Nama Barang';
+
+	}
+
+	else if(ind==4)//jml
+
+	{
+
+		kolom = 'Jml';
+
+	}
+
+	else if(ind==7)//tuslah
+
+	{
+
+		kolom = 'Tuslah';
+
+	}
+
+	document.getElementById('message').innerHTML = "Error: Kolom "+ kolom + (value == '' ? " tidak boleh kosong": " Harus Angka");
+
+		var rowInd=mygrid.getRowIndex(id);	
+
+		window.setTimeout(function(){
+
+			//mygrid.selectCell(rowInd,ind);
+
+			mygrid.selectCell(rowInd,ind);
+
+			mygrid.editCell();			
+
+		},1);
+
+	      
+
+    return false;
+
+});
+
+
+
+mygrid.attachEvent("onValidationCorrect", function(id, ind, value) {
+
+    mygrid.setCellTextStyle(id, ind, "");
+
+    document.getElementById('message').innerHTML = "";
+
+    return false;
+
+});*/
+
+
+
+
+
+function disableCheckbox()
+{
+	//var rowId=mygrid.getSelectedRowId();
+	firmid = document.getElementById('firm_id').value;
+	
+	
+	rCount = mygrid.getRowsNum();	
+	if(document.getElementById('tipe_rawat').value == 'ipop' && document.getElementById('norm').value == '') return false;
+	//alert(rowId);
+	for(var i=0;i<rCount;i++)
+	{
+		var rowId=mygrid.getRowId(i);
+		var idna = rowId.split('-');
+		var cell = mygrid.cells2(i,2); //checkbox cell
+		var jamin = mygrid.cells(rowId,15).getValue();	
+
+		var parentId = mygrid.getRowAttribute(rowId,"title");
+		
+		if(mygrid.cells(rowId,13).getValue()=='' && document.getElementById('penjamin').value!='' && document.getElementById('penjamin').value!='-' && firmid!=1)
+		{
+			mygrid.cells2(i,2).setValue(1);
+		}
+		
+		if(idna.length==3 || document.getElementById('penjamin').value=='' || document.getElementById('penjamin').value=='-' || firmid=='')
+		{
+			cell.setDisabled(true);
+		}
+		
+		if(jamin=='t')
+		{			
+			mygrid.cells2(i,2).setValue(1);
+			calcJaminan(i,rowId);
+			footerCalc();
+		}
+		
+		if(jamin=='f')
+		{
+			mygrid.cells2(i,2).setValue(0);
+			calcJaminan(i,rowId);
+			footerCalc();
+		}
+
+
+		if(parentId!=undefined && parentId!=null && mygrid.cells(parentId,2).getValue()==1)
+		{
+			var rid=mygrid.getRowId(i);
+			var childId = mygrid.getRowId(i).split('-');			
+			if(childId.length==3 && parentId==rid.substring(0,6))
+			{				
+				mygrid.cells2(i,2).setValue(1);
+			}
+		}		
+	}
+}
+
+
+
+function calcJaminan(cellInd,rowId)
+{
+	var satuan = mygrid.cells(rowId,5).getValue();		
+	var kode_brg = mygrid.cells(rowId,13).getValue();
+	var asal = document.getElementById('asal_pasien').value;
+	var nValue = mygrid.cells(rowId,cellInd).getValue();
+	//--
+	var embalase = document.getElementById('embalase');
+	var totr = document.getElementById('totr');		
+	var total_nett = document.getElementById('total_nett');
+	var biaya_lain = document.getElementById('biaya_lain');
+	var total_potongan = document.getElementById('total_potongan'); // discount
+	var total_dijamin = document.getElementById('total_dijamin');
+	var total = document.getElementById('total');
+	var total_setelah_potongan = document.getElementById('total_setelah_potongan');
+
+	var idAttr = mygrid.getRowAttribute(rowId,"id");
+	var parentId = mygrid.getRowAttribute(rowId,"title");
+	
+	if(mygrid.cells(rowId,2).getValue()==1 && mygrid.cells(rowId,13).getValue()!='') // checked true
+	{		
+		var hcid = document.getElementById('hcid').value;
+		var firm_id = document.getElementById('firm_id').value;		
+		
+		$.get("?mod=resep_pasien&cmd=getHargaPerusahaan&{SID}", { KdBarang:kode_brg,NmSatuan:satuan,asal:asal,checked:true,hcid:hcid,firm_id:firm_id },function(data){
+			// set harga dulu
+						
+			if(data.data=='ada')
+			{
+				//alert(hcid+";"+firm_id+";"+kode_brg+";"+data.selling);
+				mygrid.cellById(rowId, 6).setValue(data.selling); // harga
+				var jml = parseFloat(mygrid.cells(rowId,4).getValue()); // jumlah/qty
+				var harga = parseFloat(mygrid.cells(rowId,6).getValue()); // harga
+				var tuslah = parseFloat(mygrid.cells(rowId,7).getValue()); // tuslah
+				subtotal = (jml*harga)+tuslah;				
+				mygrid.cellById(rowId, 8).setValue(subtotal); // subtotal
+				mygrid.editCell();
+			}
+			else if(data.data=='tidak ada')
+			{
+				msg = "Obat "+kode_brg+" belum memiliki harga sesuai group dan kelasnya, apakah transaksi akan dilanjutkan dgn memakai harga standar ?";
+			
+				if(confirm(msg))
+				{
+					mygrid.cellById(rowId, 6).setValue(data.selling); // subtotal
+					mygrid.cellById(rowId, 15).setValue('t');
+					var jml = parseFloat(mygrid.cells(rowId,4).getValue()); // jumlah/qty
+					var harga = parseFloat(mygrid.cells(rowId,6).getValue()); // harga
+					var tuslah = parseFloat(mygrid.cells(rowId,7).getValue()); // tuslah
+					subtotal = (jml*harga)+tuslah;
+					mygrid.cellById(rowId, 8).setValue(subtotal); // subtotal
+					mygrid.editCell();
+				}
+				else
+				{
+					mygrid.cellById(rowId, 2).setValue(0);
+					rCount = mygrid.getRowsNum();
+					idna = rowId.split('-');
+					//alert(idna.length);
+					if(idna.length<=2)
+					{
+						//B:hitung footer
+						var sub_tot =0;
+						var vtuslah = 0;
+						var ctuslah = 0;
+						var totaldjamin = 0;
+						var totalnett = 0;
+						var tuslah = 0;
+						for(var i=0;i<rCount;i++)
+						{
+							kode_brg = mygrid.cells2(i,13).getValue();
+
+					        if(idAttr!=undefined && parentId!=undefined && idAttr==parentId)
+					        {
+					        	tuslah += parseFloat(mygrid.cellById(parentId,7).getValue());
+					        }
+							
+							if(mygrid.cells2(i,2).getValue()==1 && kode_brg!='') // jika checked
+							{
+								totaldjamin += parseFloat(mygrid.cells2(i,8).getValue());							
+							}
+
+							if(mygrid.cells2(i,2).getValue()==0 && kode_brg!='') // jika not checked
+							{
+								totalnett += parseFloat(mygrid.cells2(i,8).getValue());
+							}							
+														
+						}
+						total_dijamin.value = float2FormatMoney(totaldjamin+tuslah);
+						total_nett.value = float2FormatMoney(totalnett);
+						//E:hitung footer
+					}
+				}			
+			}
+			
+			rCount = mygrid.getRowsNum();
+			idna = rowId.split('-');
+				//B:hitung footer
+				var sub_tot =0;
+				var vtuslah = 0;
+				var ctuslah = 0;
+				var totaldjamin = 0;
+				for(var i=0;i<rCount;i++)
+				{
+					kode_brg = mygrid.cells2(i,13).getValue();
+					if(mygrid.cells2(i,2).getValue()==1 && kode_brg!='') // jika checked
+					{
+						//alert(i+""+mygrid.cells2(i,8).getValue());
+						totaldjamin += parseFloat(mygrid.cells2(i,8).getValue());
+					}							
+				}
+				total_dijamin.value = float2FormatMoney(totaldjamin);						
+				//E:hitung footer
+			
+			$.get("?mod=resep_pasien&cmd=updateSession&{SID}", { rowId:rowId,cellId:cellInd,newValue:nValue,subtot:subtotal}, function(data){			
+				//alert(data);
+			}, "html");	
+		}, "json");
+		
+		/* B:hitung anak-anak racikan */
+
+		rCount = mygrid.getRowsNum();			
+		idna = rowId.split('-');
+
+		var parTot = 0;
+		var tuslah = 0;
+		var pqty = 0;					
+			
+		if(idna.length<=2)
+		{
+			//B:hitung footer
+			var sub_tot =0;
+			var vtuslah = 0;
+			var ctuslah = 0;
+			var totaldjamin = 0;
+			var sub_total = 0;
+
+			for(var i=0;i<rCount;i++)
+			{
+				kode_brg = mygrid.cells2(i,13).getValue();				
+		        if(idAttr!=undefined && parentId!=undefined && idAttr==parentId)
+		        {
+		        	tuslah += parseFloat(mygrid.cellById(parentId,7).getValue());
+		        }
+				
+				if(mygrid.cells2(i,2).getValue()==1 && kode_brg!='') // jika checked
+				{
+					totaldjamin += parseFloat(mygrid.cells2(i,8).getValue());
+				}
+				
+				if(idna.length<=2)
+				{
+					//sub_tot += parseFloat(mygrid.cells2(i,8).getValue());
+					var jml = mygrid.cells2(i,4).getValue();
+					var harga = mygrid.cells2(i,6).getValue();
+					var tuslah = mygrid.cells2(i,7).getValue();
+					var kd_brg = mygrid.cells2(i,13).getValue();						
+					//alert("Total ="+harga+"*"+jml+"+"+tuslah);
+						
+					sub_total += (parseFloat(harga)*parseFloat(jml))+parseFloat(tuslah);
+				}
+				
+				//total += parseFloat(mygrid.cells2(i,8).getValue());
+			}
+			total_dijamin.value = float2FormatMoney(totaldjamin+tuslah);
+			total_nett.value = float2FormatMoney(sub_total);
+			//E:hitung footer
+		}
+		return true;
+	}
+
+	if(mygrid.cells(rowId,2).getValue()==0 && mygrid.cells(rowId,13).getValue()!='') // checked false
+	{
+		var hcid = document.getElementById('hcid').value;
+		var firm_id = document.getElementById('firm_id').value;
+			
+		//alert(hcid+" "+firm_id+" "+asal);
+		mygrid.cellById(rowId, 15).setValue('f');
+		$.get("?mod=resep_pasien&cmd=getHargaPerusahaan&{SID}", { KdBarang:kode_brg,NmSatuan:satuan,asal:asal,checked:true,hcid:hcid,firm_id:firm_id },function(data){
+				// set harga dulu
+				mygrid.cellById(rowId, 6).setValue(data.selling); // subtotal
+				//alert(data.selling);
+				var jml = parseFloat(mygrid.cells(rowId,4).getValue()); // jumlah/qty
+				var harga = parseFloat(mygrid.cells(rowId,6).getValue()); // harga
+				var tuslah = parseFloat(mygrid.cells(rowId,7).getValue()); // tuslah
+				subtotal = (jml*harga)+tuslah;				
+				mygrid.cellById(rowId, 8).setValue(subtotal); // subtotal
+				mygrid.editCell();
+			$.get("?mod=resep_pasien&cmd=updateSession&{SID}", { rowId:rowId,cellId:cellInd,newValue:nValue,subtot:subtotal}, function(data){			
+				//alert(data);
+			}, "html");
+		}, "json");
+		
+		rCount = mygrid.getRowsNum();			
+		idna = rowId.split('-');		
+		if(idna.length<=2)
+		{
+			//B:hitung footer
+			var sub_tot =0;
+			var vtuslah = 0;
+			var ctuslah = 0;
+			var totaldjamin = 0;
+			var totalnett=0;
+			for(var i=0;i<rCount;i++)
+			{				
+				kode_brg = mygrid.cells2(i,13).getValue();
+				if(mygrid.cells2(i,2).getValue()==1 && kode_brg!='') // jika checked
+				{
+					//alert(mygrid.cells2(i,2).getValue()+" "+mygrid.cells2(i,8).getValue());
+					totaldjamin += parseFloat(mygrid.cells2(i,8).getValue());
+				}
+				
+			}
+			//total_nett.value = float2FormatMoney(totalnett);
+			total_dijamin.value = float2FormatMoney(totaldjamin);
+			//E:hitung footer
+		}
+		return true;
+	}
+}
+
+
+mygrid.attachEvent("onCheck", function(rowId,cInd,state){
+
+	var satuan = mygrid.cells(rowId,5).getValue();		
+
+	var kode_brg = mygrid.cells(rowId,13).getValue();
+
+	var asal = document.getElementById('asal_pasien').value;
+
+	var nValue = mygrid.cells(rowId,cInd).getValue();
+
+	var cellInd=mygrid.getRowIndex(rowId);		
+
+	//--
+
+	var embalase = document.getElementById('embalase');
+
+	var totr = document.getElementById('totr');		
+
+	var total_nett = document.getElementById('total_nett');
+
+	var total_dijamin = document.getElementById('total_dijamin');
+
+
+
+	
+
+	if(mygrid.cells(rowId,3).getValue()=='')
+
+	{
+
+		alert('Tambah Barang Terlebih Dahulu');
+
+		mygrid.cells(rowId,2).setValue(0);
+
+		return false;
+
+	}
+
+
+
+	if(mygrid.cells(rowId,2).getValue()==1 && mygrid.cells(rowId,13).getValue()=='')
+
+	{
+
+		rowCount = mygrid.getRowsNum();
+
+		var idAttr = mygrid.getRowAttribute(rowId,"id");
+
+		var parentId = mygrid.getRowAttribute(rowId,"title");
+
+		var sub_tot =0;
+
+		var vtuslah = 0;
+
+		var ctuslah = 0;
+
+		var totaldjamin = 0;
+
+		var totalnett =0;
+
+		for(var i=0;i<rowCount;i++)
+
+		{
+
+			var rid=mygrid.getRowId(i);
+
+			var childId = mygrid.getRowId(i).split('-');
+
+			if(childId.length==3 && parentId==rid.substring(0,6))
+
+			{				
+
+				mygrid.cellById(rid, 2).setValue(1);
+
+				mygrid.cellById(rid, 15).setValue('t');
+
+				
+
+				var hcid = document.getElementById('hcid').value;
+
+				var firm_id = document.getElementById('firm_id').value;
+
+				var kode_brg2 = mygrid.cells(rid,13).getValue();
+
+				var satuan2 =  mygrid.cells(rid,5).getValue();
+
+				
+
+				if(rid!='')
+
+				{					
+
+					$.get("?mod=resep_pasien&cmd=getHargaPerusahaan&{SID}", { KdBarang:kode_brg2,NmSatuan:satuan2,asal:asal,checked:true,hcid:hcid,firm_id:firm_id },function(data){
+
+						// set harga dulu
+
+						if(data.data=='ada')
+
+						{
+
+							mygrid.cellById(rid, 6).setValue(data.selling); // subtotal
+
+							var jml = parseFloat(mygrid.cells(rid,4).getValue()); // jumlah/qty
+
+							var harga = parseFloat(mygrid.cells(rid,6).getValue()); // harga
+
+							var tuslah = parseFloat(mygrid.cells(rid,7).getValue()); // tuslah
+
+							subtotal = (jml*harga)+parseFloat(tuslah);
+
+							mygrid.cellById(rid, 8).setValue(subtotal); // subtotal
+
+							mygrid.editCell();
+
+						}
+
+						else if(data.data=='tidak ada')
+
+						{
+
+							msg = "Obat "+kode_brg2+" belum memiliki harga sesuai group dan kelasnya, apakah transaksi akan dilanjutkan dgn memakai harga standar ?";
+
+						
+
+							if(confirm(msg))
+
+							{
+
+								mygrid.cellById(rid, 6).setValue(data.selling); // subtotal
+
+								mygrid.cellById(rid, 15).setValue('t');
+
+								var jml = parseFloat(mygrid.cells(rid,4).getValue()); // jumlah/qty
+
+								var harga = parseFloat(mygrid.cells(rid,4).getValue()); // harga
+
+								var tuslah = parseFloat(mygrid.cells(rid,7).getValue()); // tuslah
+
+								subtotal = (jml*harga)+parseFloat(tuslah);
+
+								mygrid.cellById(rid, 8).setValue(subtotal); // subtotal
+
+								mygrid.editCell();										
+
+							}
+
+							else
+
+							{
+
+								mygrid.cellById(rid, 2).setValue(0);
+
+								rCount = mygrid.getRowsNum();			
+
+								idna = rid.split('-');
+
+								if(idna.length<=2)
+
+								{
+
+									//B:hitung footer
+
+									if(mygrid.cells2(i,2).getValue()==1) // jika checked
+
+									{
+
+										totaldjamin += parseFloat(mygrid.cells2(i,8).getValue());
+
+									}
+
+	
+
+									if(mygrid.cells2(i,2).getValue()==0) // jika checked
+
+									{
+
+										totalnett += parseFloat(mygrid.cells2(i,8).getValue());
+
+									}
+
+								}
+
+							}
+
+						}
+
+						$.get("?mod=resep_pasien&cmd=updateSession&{SID}", { rowId:rowId,cellId:cInd,newValue:nValue,subtot:subtotal}, function(data){			
+
+							//alert(data);
+
+						}, "html");	
+
+					}, "json");
+
+				}// jika rid tdk kosong
+
+			}
+
+		}
+
+
+
+		for(var j=0;j<rowCount;j++)
+
+		{
+
+			if(mygrid.cells2(j,2).getValue()==1 && mygrid.cells2(j,13).getValue()=='') // jika checked
+
+			{
+
+				totaldjamin += parseFloat(mygrid.cells2(j,8).getValue());
+
+			}
+
+			
+
+			if(mygrid.cells2(j,2).getValue()==0 && mygrid.cells2(j,13).getValue()=='')
+
+			{
+
+				total += parseFloat(mygrid.cells2(j,8).getValue());				
+
+			}
+
+
+
+			if(mygrid.cells2(j,2).getValue()==0)
+
+			{
+
+				tuslah2 += parseFloat(mygrid.cells2(j,7).getValue());
+
+			}
+
+		}
+
+		//alert(tuslah2);
+
+		total_dijamin.value = float2FormatMoney(totaldjamin);
+
+		total_nett.value = float2FormatMoney(total);
+
+		return true;
+
+	}
+
+
+
+	if(mygrid.cells(rowId,2).getValue()==0 && mygrid.cells(rowId,13).getValue()=='')
+
+	{		
+
+		var total = 0;
+
+		var totaldjamin = 0;
+
+		var tuslah2 = 0;
+
+		var idAttr = mygrid.getRowAttribute(rowId,"id");
+
+		var parentId = mygrid.getRowAttribute(rowId,"title");
+
+		rowCount = mygrid.getRowsNum();
+
+		for(var i=0;i<rowCount;i++)
+
+		{
+
+			var rid=mygrid.getRowId(i);
+
+			var childId = mygrid.getRowId(i).split('-');
+
+			if(childId.length==3 && parentId==rid.substring(0,6))
+
+			{
+
+				//alert(parentId+"=="+rid.substring(0,6));
+
+				mygrid.cellById(rid, 2).setValue(0);
+
+				mygrid.cellById(rid, 15).setValue('f');
+
+				
+
+				var hcid = document.getElementById('hcid').value;
+
+				var firm_id = document.getElementById('firm_id').value;
+
+				var kode_brg2 = mygrid.cells(rid,13).getValue();
+
+				var satuan2 =  mygrid.cells(rid,5).getValue();
+
+				
+
+				if(kode_brg2!='')
+
+				{
+
+					//alert(hcid+" "+firm_id+" "+asal);					
+
+					$.get("?mod=resep_pasien&cmd=getHargaPerusahaan&{SID}", { KdBarang:kode_brg2,NmSatuan:satuan2,asal:asal,checked:true,hcid:hcid,firm_id:firm_id },function(data){
+
+						// set harga dulu
+
+						mygrid.cellById(rid, 6).setValue(data.selling); // subtotal
+
+								
+
+						var jml = parseFloat(mygrid.cells(rid,4).getValue()); // jumlah/qty
+
+						var harga = parseFloat(mygrid.cells(rid,6).getValue()); // harga
+
+						var tuslah = parseFloat(mygrid.cells(rid,7).getValue()); // tuslah
+
+						subtotal = (jml*harga)+parseFloat(tuslah);
+
+						mygrid.cellById(rid, 8).setValue(subtotal); // subtotal
+
+						mygrid.editCell();
+
+						$.get("?mod=resep_pasien&cmd=updateSession&{SID}", { rowId:rowId,cellId:cInd,newValue:nValue,subtot:subtotal}, function(data){			
+
+							//alert(data);
+
+						}, "html");	
+
+					}, "json");						
+
+				} // rid tidak kosong
+
+
+
+				//alert(mygrid.cells(rid,2).getValue());
+
+			}
+
+		}
+
+
+
+		for(var j=0;j<rowCount;j++)
+
+		{
+
+			if(mygrid.cells2(j,2).getValue()==1 && mygrid.cells2(j,13).getValue()=='') // jika checked
+
+			{
+
+				totaldjamin += parseFloat(mygrid.cells2(j,8).getValue());
+
+			}
+
+			
+
+			if(mygrid.cells2(j,2).getValue()==0 && mygrid.cells2(j,13).getValue()=='')
+
+			{
+
+				total += parseFloat(mygrid.cells2(j,8).getValue());				
+
+			}
+
+
+
+			if(mygrid.cells2(j,2).getValue()==0)
+
+			{
+
+				tuslah2 += parseFloat(mygrid.cells2(j,7).getValue());
+
+			}
+
+		}
+
+
+
+		//alert(tuslah2);
+
+		total_dijamin.value = float2FormatMoney(totaldjamin);
+
+		total_nett.value = float2FormatMoney(total);
+
+		//footerCalc();
+
+		return true;
+
+	}
+
+	
+
+	if(mygrid.cells(rowId,2).getValue()==1 && mygrid.cells(rowId,13).getValue()!='') // checked true
+
+	{		
+
+		var hcid = document.getElementById('hcid').value;
+
+		var firm_id = document.getElementById('firm_id').value;
+
+		
+
+		$.post("?mod=resep_pasien&cmd=getHargaPerusahaan&{SID}", { KdBarang:kode_brg,NmSatuan:satuan,asal:asal,checked:true,hcid:hcid,firm_id:firm_id },function(data){
+
+			// set harga dulu
+
+			if(data.data=='ada')
+
+			{
+
+				mygrid.cellById(rowId, 6).setValue(data.selling); // subtotal
+
+				var jml = mygrid.cells(rowId,4).getValue(); // jumlah/qty
+
+				var harga = mygrid.cells(rowId,6).getValue(); // harga
+
+				var tuslah = mygrid.cells(rowId,7).getValue(); // tuslah
+
+				subtotal = (jml*harga)+parseFloat(tuslah);
+
+				mygrid.cellById(rowId, 8).setValue(subtotal); // subtotal
+
+				mygrid.editCell();
+
+			}
+
+			else if(data.data=='tidak ada')
+
+			{
+
+				msg = "Obat "+kode_brg+" belum memiliki harga sesuai group dan kelasnya, apakah transaksi akan dilanjutkan dgn memakai harga standar ?";
+
+			
+
+				if(confirm(msg))
+
+				{
+
+					mygrid.cellById(rowId, 6).setValue(data.selling); // subtotal
+
+					mygrid.cellById(rowId, 15).setValue('t');
+
+					var jml = mygrid.cells(rowId,4).getValue(); // jumlah/qty
+
+					var harga = mygrid.cells(rowId,6).getValue(); // harga
+
+					var tuslah = mygrid.cells(rowId,7).getValue(); // tuslah
+
+					subtotal = (jml*harga)+parseFloat(tuslah);
+
+					mygrid.cellById(rowId, 8).setValue(subtotal); // subtotal
+
+					mygrid.editCell();										
+
+				}
+
+				else
+
+				{
+
+					mygrid.cellById(rowId, 2).setValue(0);
+
+					rCount = mygrid.getRowsNum();			
+
+					idna = rowId.split('-');
+
+					if(idna.length<=2)
+
+					{
+
+						//B:hitung footer
+
+						var sub_tot =0;
+
+						var vtuslah = 0;
+
+						var ctuslah = 0;
+
+						var totaldjamin = 0;
+
+						var totalnett =0;
+
+						for(var i=0;i<rCount;i++)
+
+						{
+
+							if(mygrid.cells2(i,2).getValue()==1) // jika checked
+
+							{
+
+								totaldjamin += parseFloat(mygrid.cells2(i,8).getValue());
+
+							}
+
+
+
+							if(mygrid.cells2(i,2).getValue()==0) // jika checked
+
+							{
+
+								totalnett += parseFloat(mygrid.cells2(i,8).getValue());
+
+							}
+
+						}
+
+						total_dijamin.value = float2FormatMoney(totaldjamin);
+
+						total_nett.value = float2FormatMoney(totalnett);
+
+						//E:hitung footer
+
+					}
+
+				}
+
+			}
+
+			$.post("?mod=resep_pasien&cmd=updateSession&{SID}", { rowId:rowId,cellId:cInd,newValue:nValue,subtot:subtotal}, function(data){			
+
+				//alert(data);
+
+			}, "html");	
+
+		}, "json");
+
+			
+
+		rCount = mygrid.getRowsNum();			
+
+		idna = rowId.split('-');
+
+		if(idna.length<=2)
+
+		{
+
+			//B:hitung footer
+
+			var sub_tot =0;
+
+			var vtuslah = 0;
+
+			var ctuslah = 0;
+
+			var totaldjamin = 0;
+
+			var kdbrg = new Array();
+
+			var stotal = new Array();
+
+			for(var i=0;i<rCount;i++)
+
+			{
+
+				kdbrg[i] = mygrid.cells2(i,13).getValue();
+
+				
+
+				if(mygrid.cells2(i,2).getValue()==1) // jika checked
+
+				{
+
+					totaldjamin += parseFloat(mygrid.cells2(i,8).getValue());
+
+				}
+
+				total += parseFloat(mygrid.cells2(i,8).getValue());
+
+			}
+
+			total_dijamin.value = float2FormatMoney(totaldjamin);
+
+			total_nett.value = float2FormatMoney(total);
+
+			//E:hitung footer
+
+		}
+
+		footerCalc();			
+
+		return true;
+
+	}
+
+	
+
+	if(mygrid.cells(rowId,2).getValue()==0 && mygrid.cells(rowId,13).getValue()!='') // checked false
+
+	{
+
+		var hcid = document.getElementById('hcid').value;
+
+		var firm_id = document.getElementById('firm_id').value;
+
+			
+
+		//alert(hcid+" "+firm_id+" "+asal);
+
+		mygrid.cellById(rowId, 15).setValue('f');
+
+		$.post("?mod=resep_pasien&cmd=getHargaPerusahaan&{SID}", { KdBarang:kode_brg,NmSatuan:satuan,asal:asal,checked:true,hcid:hcid,firm_id:firm_id },function(data){
+
+			// set harga dulu
+
+				mygrid.cellById(rowId, 6).setValue(data.selling); // subtotal
+
+					
+
+					var jml = mygrid.cells(rowId,4).getValue(); // jumlah/qty
+
+					var harga = mygrid.cells(rowId,6).getValue(); // harga
+
+					var tuslah = mygrid.cells(rowId,7).getValue(); // tuslah
+
+					subtotal = (jml*harga)+parseFloat(tuslah);
+
+					mygrid.cellById(rowId, 8).setValue(subtotal); // subtotal
+
+					mygrid.editCell();
+
+			$.post("?mod=resep_pasien&cmd=updateSession&{SID}", { rowId:rowId,cellId:cInd,newValue:nValue,subtot:subtotal}, function(data){			
+
+				//alert(data);
+
+			}, "html");	
+
+		}, "json");
+
+			
+
+		rCount = mygrid.getRowsNum();			
+
+		idna = rowId.split('-');
+
+		if(idna.length<=2)
+
+		{
+
+			//B:hitung footer
+
+			var sub_tot =0;
+
+			var vtuslah = 0;
+
+			var ctuslah = 0;
+
+			var totaldjamin = 0;
+
+			for(var i=0;i<rCount;i++)
+
+			{
+
+				if(mygrid.cells2(i,2).getValue()==1) // jika checked
+
+				{
+
+					totaldjamin += parseFloat(mygrid.cells2(i,8).getValue());
+
+				}
+
+				total += parseFloat(mygrid.cells2(i,8).getValue());
+
+			}
+
+			total_dijamin.value = float2FormatMoney(totaldjamin);
+
+			total_nett.value = float2FormatMoney(total);
+
+			//E:hitung footer
+
+		}
+
+		footerCalc();
+
+		return true;
+
+	}
+
+	return false;
+
+});
+
+
+
+mygrid.attachEvent("onKeyPress", function(code,ctrl,shift,ev){
+
+		var state2=mygrid.getStateOfView();
+
+		var rowId=mygrid.getSelectedRowId();
+
+		var rInd = mygrid.getRowsNum()-1;
+
+		var cellInd=mygrid.getRowIndex(rowId);
+
+		var ind=mygrid.getSelectedCellIndex();
+
+		//alert("key:"+code)
+
+		///alert(code);
+
+		
+
+		if(code==112)
+
+		{
+
+			//chooseObat('','','','','','','');
+
+			alert('hei, f1');
+
+			//return true;
+
+		}
+
+		
+
+		if (code===13) { // enter	
+
+			if(ind==3) // kolom nama obat
+
+			{				
+
+				var rowAttr = mygrid.getRowAttribute(rowId,"class");
+
+				var parentId = mygrid.getRowAttribute(rowId,"title");
+
+
+
+				if(rowAttr==undefined || rowAttr==null) rowAttr=0;
+
+				if(parentId==undefined || parentId==null) parentId='';
+
+
+
+				var rlast_id=1;
+
+				for(var i=0;i<mygrid.getRowsNum();i++)
+
+				{
+
+					var rId = mygrid.getRowId(i);
+
+					var pId = mygrid.getRowAttribute(rId,"title");
+
+					var idnye = rowId.split('-');
+
+					if(idnye.length>2 && pId==rId.substring(0,6))
+
+					{						
+
+						rlast_id++;
+
+					}						
+
+				}
+
+				
+
+				var idna = rowId.split('-');
+
+				
+
+				if(idna.length>2) // jika rowId>2 atau row
+
+				{								
+
+					var h = "node-"+rlast_id;
+
+					var n = h.split('-');
+
+					rowAttr = rlast_id;
+
+				}
+
+				else
+
+				{
+
+					var last_id=mygrid.getRowId(mygrid.getRowsNum()-1);
+
+					var n = last_id.split('-');
+
+				}
+
+				
+
+				var nama_brg = mygrid.cells(rowId,3).getValue();
+
+				var kd_brg = mygrid.cells(rowId,13).getValue();
+
+				var newId;
+
+				if(nama_brg=="" && rowId != "node-0")
+
+				{
+
+					newId = n[0]+'-'+(parseFloat(n[1]));	
+
+				}
+
+				else
+
+				{
+
+					newId = n[0]+'-'+(parseFloat(n[1])+1);
+
+				}
+
+				
+
+				asl_pasien = document.getElementById('asal_pasien').value;
+
+				penjamin = document.getElementById('penjamin').value;
+
+				dept = document.getElementById('kode_otoritas_d').value;
+
+				//mode = document.getElementById('mode').value;
+
+				if(document.getElementById('tipe_rawat').value == 'ipop' && document.getElementById('norm').value == '')
+
+				{
+
+					alert('{Pilih pasien dahulu}');
+
+					if(document.getElementById('tipe_rawat').value == 'ipop') chooseRegPatient();
+
+					else alert('Tekan F8 untuk pilihan IP/OP');
+
+				}
+
+				else if(document.getElementById('tipe_rawat').value == 'otc' && (document.getElementById('nama_pasien').value == '' || document.getElementById('no_telp').value == ''))
+
+				{
+
+					alert('Masukan nama/telp pasien terlebih dahulu');					
+
+					mygrid.clearSelection();
+
+					document.getElementById('nama_pasien').focus();
+
+				}
+
+				else  
+
+				{
+
+					chooseObat(newId,rowAttr,parentId,asl_pasien,penjamin,dept,kd_brg);
+
+				}
+
+			}
+
+			
+
+			if(ind==5 || ind==9 || ind==10 || ind==11 || ind==12) // satuan, signa, signa+, dosis, warning
+
+			{
+
+				//alert(ind);
+
+				val = mygrid.cells(rowId,ind).getValue();
+
+				kode_brg = mygrid.cells(rowId,13).getValue();
+
+				lookup(val,kode_brg);
+
+			}
+
+			
+
+			return true;
+
+		}
+
+
+
+	if(code==39) // => panah kanan
+	{
+		//calcJaminan(cellInd,rowId);
+		var rowInd=mygrid.getRowIndex(rowId);
+		//var cell = mygrid.cells(rowId,8).cell;
+		//mygrid.cells(rowId,8).setValue(mygrid._calcSCL(cell));
+		nValue = mygrid.cells(rowId,ind).getValue();
+		nextCell = (ind+1);
+		mygrid.selectCell(rowInd,nextCell,true,true);
+		mygrid.editCell();
+
+
+		var tipe_rawat = document.getElementById('tipe_rawat').value;                   var firm_id = '';
+		if(document.getElementById('firm_id').value!=undefined  && tipe_rawat=='ipop')
+		{
+			firm_id = document.getElementById('firm_id').value
+		}
+
+		var hcid = '';
+		if(document.getElementById('hcid').value!=undefined  && tipe_rawat=='ipop')
+		{
+			hcid = document.getElementById('hcid').value
+		}
+		
+
+		//isi embalase
+		embalase = document.getElementById('embalase');
+		totr = document.getElementById('totr');		
+		total_nett = document.getElementById('total_nett');
+		//biaya_lain = document.getElementById('biaya_lain');
+		//total_potongan = document.getElementById('total_potongan'); // discount
+		total_dijamin = document.getElementById('total_dijamin');
+		//total = document.getElementById('total');
+		//total_setelah_potongan = document.getElementById('total_setelah_potongan');
+
+		var satuan = mygrid.cells(rowId,5).getValue();		
+		var kode_brg = mygrid.cells(rowId,13).getValue();
+		
+		var args = getArgs();
+		if (args.kode_gk) kode_gk = parseFloat(args.kode_gk);
+		mode = (args.mode) ? args.mode : args.md;
+		kode_trans = (args.kode) ? args.kode : '';
+
+		// check stock
+		if(kode_brg=='')		
+		{
+			satuan = '';
+			kode_gk = 0;
+		}
+		
+		var selectedId=mygrid.getSelectedRowId();
+		var rowIndex=mygrid.getRowIndex(selectedId);
+
+		idNa = rowId.split('-');
+		var is_racikan = (idNa.length>2)?1:0;
+		
+		var loader = dhtmlxAjax.postSync("?mod=resep_pasien&cmd=checkStock2&{SID}", "kode_brg="+kode_brg+"&kode_satuan="+satuan+"&kode_gk="+kode_gk+"&mode="+mode+"&kode_trans="+kode_trans+"&racikan="+is_racikan);
+
+		var data = parseFloat(outputResponse(loader));
+		var qty = mygrid.cells(rowId,4).getValue(); // jumlah/qty				
+		if(data)
+		{
+			sisa = data;
+			if(mode=='edit_resep')
+			{
+				var loader = dhtmlxAjax.postSync("?mod=resep_pasien&cmd=checkStock2&{SID}", "kode_brg="+kode_brg+"&kode_satuan="+satuan+"&kode_gk="+kode_gk+"&mode="+mode+"&kode_trans="+kode_trans+"&racikan="+is_racikan);
+				sisa = parseFloat(outputResponse(loader));
+			}						
+
+				
+
+			if(parseFloat(qty)>parseFloat(sisa))
+			{
+				alert('Maaf, Stock '+kode_brg+' hanya tersedia '+sisa);
+				mygrid.cells(rowId,4).setValue(1);
+				mygrid.selectCell(rowIndex,4,true,true);
+
+				var loader = dhtmlxAjax.postSync("?mod=resep_pasien&cmd=updateSessOnce&{SID}", "rowId="+rowId+"&cellname=qty&newValue="+data);
+				//$.post("?mod=resep_pasien&cmd=updateSessOnce&{SID}", { rowId:rowId,cellname:'qty',newValue:data.qty}, function(data){			
+					//alert(data);
+				//},"html");
+				mygrid.editCell();
+			}
+			else
+			{	
+				var nValue = mygrid.cells(rowId,ind).getValue(); // jumlah/qty				
+				var jml = mygrid.cells(rowId,4).getValue(); // jumlah/qty
+				var harga = mygrid.cells(rowId,6).getValue(); // harga
+				var tuslah = mygrid.cells(rowId,7).getValue(); // tuslah
+				//alert(jml+" "+harga+" "+tuslah);
+				subtotal = (jml*harga)+parseFloat(tuslah);
+					
+				//alert(" => "+nValue+","+rowId+","+ind+","+subtotal);
+				var loader = dhtmlxAjax.postSync("?mod=resep_pasien&cmd=updateSession&{SID}", "rowId="+rowId+"&cellId="+ind+"&newValue="+nValue+"&subtot="+subtotal);					
+				//$.post("?mod=resep_pasien&cmd=updateSession&{SID}", { rowId:rowId,cellId:ind,newValue:nValue,subtot:subtotal}, function(data){			
+				//alert(data);
+				//},"html");
+			}
+		}
+		else
+		{
+			//alert(data.message);
+			//return false;
+		}		   		
+		
+		footerCalc();
+		var loader = dhtmlxAjax.postSync("?mod=resep_pasien&cmd=calcSatuan&{SID}", "KdBarang="+kode_brg+"&NmSatuan="+satuan);			
+		var data = parseFloat(outputResponse(loader));
+		//$.post("?mod=resep_pasien&cmd=calcSatuan&{SID}", { KdBarang:kode_brg,NmSatuan:satuan },function(data){		
+			//alert(data);
+			//nValue = mygrid.cells(rowId,ind).getValue();
+		var args = getArgs();
+		if (args.racik) racik = parseFloat(args.racik);
+		if(data=='') data = 0;
+		var jml = mygrid.cells(rowId,4).getValue(); // jumlah/qty
+		var harga = mygrid.cells(rowId,6).getValue(); // harga
+		var tuslah = mygrid.cells(rowId,7).getValue(); // tuslah
+		var loader2 = dhtmlxAjax.postSync("?mod=resep_pasien&cmd=getPrice&{SID}", "kode_brg="+kode_brg+"&firm_id="+firm_id+"&hcid="+hcid);			
+		var data2 = parseFloat(outputResponse(loader2));				
+				
+		conv2 = (parseFloat(data)*parseFloat(data2));
+		/*if(kode_brg=='')
+		{
+			subtotal = (parseFloat(jml)*parseFloat(harga))+parseFloat(tuslah);
+			conv2 = Math.round(subtotal/parseFloat(jml));
+		}
+		else
+		{*/
+			subtotal = (jml*conv2)+parseFloat(tuslah);
+		//}
+			
+		if(kode_brg!='')
+		{					
+			mygrid.cellById(rowId, 8).setValue(subtotal); // subtotal
+			mygrid.cellById(rowId, 6).setValue(conv2); // subtotal
+			mygrid.editCell();
+		}
+
+		// harga teu ka update euyyyy
+		var load = dhtmlxAjax.postSync("?mod=resep_pasien&cmd=updateSessOnce&{SID}", "rowId="+rowId+"&cellname=harga&newValue="+conv2);
+
+
+		rCount = mygrid.getRowsNum();			
+		idna = rowId.split('-');
+		if(idna.length<=2)
+		{
+			/*B:hitung footer*/
+			var sub_tot =0;
+			var vtuslah = 0;
+			var ctuslah = 0;
+			for(var i=0;i<rCount;i++)
+			{
+				if(mygrid.cells2(i,7).getValue()>0)
+				{
+					vtuslah += parseFloat(mygrid.cells2(i,7).getValue());
+					ctuslah++;
+				}
+				var rId = mygrid.getRowId(i);
+				idnya = rId.split('-');
+				//alert(rId);
+				if(idnya.length<=2)
+				{
+					//alert(idnya.length);
+					sub_tot += parseFloat(mygrid.cells2(i,8).getValue());
+				}
+			}
+			totr.value = ctuslah;
+			embalase.value = (vtuslah);
+			/*E:hitung footer*/
+		}
+
+		//alert("newValue="+nValue+"\r\nRowId="+rowId+"\r\nIndex="+ind+"\r\nsubtotal="+subtotal+"\r\nParentId="+parentId+"\r\nPartotal="+parTotal);
+		var loader = dhtmlxAjax.postSync("?mod=resep_pasien&cmd=updateSession&{SID}", "rowId="+rowId+"&cellId="+ind+"&newValue="+nValue);
+
+		
+		// B:hitung anak-anak racikan
+		var parTot = 0;
+		var parTotal = 0;
+		var tuslah = 0;
+		var pqty = 0;					
+		var total = 0;
+		var parentId;
+		
+		for(var i=0;i<rCount;i++)
+		{						
+			var bnyk = i;
+			//parTot = 0;				
+			if(mygrid.cells2(i,13).getValue()=='')
+			{
+				var rID=mygrid.getRowId(i);
+				var idAttr = mygrid.getRowAttribute(rID,"id");
+				parentId = mygrid.getRowAttribute(rID,"title");					
+				pqty = parseFloat(mygrid.cells2(i,4).getValue());
+				tuslah = parseFloat(mygrid.cellById(parentId,7).getValue());
+			}
+			
+			var rid=mygrid.getRowId(i);
+			var childId = mygrid.getRowId(i).split('-');
+			if(childId.length==3 && parentId==rid.substring(0,6))
+			{
+				parTot += parseFloat(mygrid.cells2(i,8).getValue());
+				harga = parseFloat(mygrid.cells2(i,6).getValue());											
+			}
+			else
+			{
+				parTot=0;				
+			}
+
+			if(parentId==undefined && parentId==null && parTot==0)
+			{
+				//var loader = dhtmlxAjax.postSync("?mod=resep_pasien&cmd=updateSession&{SID}", "rowId="+rowId+"&cellId="+ind+"&newValue="+nValue+"&subtot="+subtotal+"&idParent="+parentId+"&totpar="+parTotal);
+				//alert(outputResponse(loader));									
+				//return false;
+			}
+			else if(parentId==rid.substring(0,6))
+			{
+				parTotal = (parTot+tuslah);
+				//alert(parTotal+"="+parTot+"+"+tuslah+"\r\n"+parentId);
+				
+				mygrid.cellById(parentId,8).setValue(parTotal);
+				/*if(pqty!=undefined || pqty!=null)
+				{							
+					//if(parTotal==0 || pqty==0) return false;
+					//pharga = Math.round((parTotal-tuslah)/pqty);
+					pharga = (parTotal-tuslah)/pqty;
+					if(isNaN(pharga))pharga=0;
+					mygrid.cellById(parentId,6).setValue(pharga);
+				}*/
+				//alert("parentId"+parentId+"\r\nQTY"+pqty);
+				if(!isNaN(pqty))
+				{							
+					//if(parTotal==0 || pqty==0) return false;
+					//pharga = Math.round((parTotal-tuslah)/pqty);					
+					pharga = (parTotal-tuslah)/pqty;
+					if(isNaN(pharga))pharga=0;									
+					mygrid.cellById(parentId,6).setValue(pharga);
+					var load = dhtmlxAjax.postSync("?mod=resep_pasien&cmd=updateSessOnce&{SID}", "rowId="+parentId+"&cellname=harga&newValue="+pharga);
+				}			}					
+		}
+		
+		//alert("newValue="+nValue+"\r\nRowId="+rowId+"\r\nIndex="+ind+"\r\nsubtotal="+subtotal+"\r\nParentId="+parentId+"\r\nPartotal="+parTotal);
+		var loader = dhtmlxAjax.postSync("?mod=resep_pasien&cmd=updateSession&{SID}", "rowId="+rowId+"&cellId="+ind+"&newValue="+nValue+"&subtot="+subtotal+"&idParent="+parentId+"&totpar="+parTotal);
+		//alert(outputResponse(loader));
+		/*var sub_tot = 0;
+		for(var i=0;i<rCount;i++)
+		{
+			var rId = mygrid.getRowId(i);
+			idnya = rId.split('-');
+			
+
+			if(idnya.length<=2)
+			{	
+				alert(i+"=="+mygrid.cells2(i,8).getValue());				
+				sub_tot += parseFloat(mygrid.cells2(i,8).getValue());
+			}
+		}*/
+
+		
+
+		//alert(parTotal);
+		//total_dijamin.value = 0;						
+		rCount = mygrid.getRowsNum();
+		idna = rowId.split('-');
+		if(idna.length<=2)
+		{
+			//B:hitung footer
+			var djamin =0;
+			var tjamin =0;
+			var sub_total=0;
+			var vtuslah = 0;
+			var ctuslah = 0;
+			for(var i=0;i<rCount;i++)
+			{
+				if(mygrid.cells2(i,7).getValue()>0)
+				{
+					vtuslah += parseFloat(mygrid.cells2(i,7).getValue());
+					ctuslah++;
+				}
+				
+				var rId = mygrid.getRowId(i);
+				idnya = rId.split('-');					
+				if(idnya.length<=2 && mygrid.cells2(i,2).getValue()==0)
+				{
+					//sub_tot += parseFloat(mygrid.cells2(i,8).getValue());
+					var jml = mygrid.cells2(i,4).getValue();
+					var harga = mygrid.cells2(i,6).getValue();
+					var tuslah = mygrid.cells2(i,7).getValue();
+					var kd_brg = mygrid.cells2(i,13).getValue();						
+					//alert("Total ="+harga+"*"+jml+"+"+tuslah);
+					//alert(mygrid.cells2(i,2).getValue());
+					sub_total += (parseFloat(harga)*parseFloat(jml))+parseFloat(tuslah);
+				}
+			}
+											
+			totr.value = ctuslah;
+			embalase.value = (vtuslah);
+			//total = parseFloat(sub_total)-parseFloat(total_dijamin.value);
+			
+			total_nett.value = float2FormatMoney(sub_total);
+			
+			//E:hitung footer
+		}	
+		
+		//alert("rowId="+rowId+"&cellId="+ind+"&newValue="+nValue+"&subtot="+subtotal);
+		var load2 = dhtmlxAjax.postSync("?mod=resep_pasien&cmd=updateSession&{SID}", "rowId="+rowId+"&cellId="+ind+"&newValue="+nValue+"&subtot="+subtotal);		
+		
+		//alert(outputResponse(loader));
+		//$.get("?mod=resep_pasien&cmd=updateSession&{SID}", { rowId:rowId,cellId:ind,newValue:nValue,subtot:subtotal,idParent:parentId,totpar:parTotal }, function(data){			
+		//	alert(data);
+		//}, "html");
+		return true;
+	}
+
+	if(code==37) // <= panah kiri
+	{
+		//calcJaminan(cellInd,rowId);
+		
+		var rowInd=mygrid.getRowIndex(rowId);
+		nValue = mygrid.cells(rowId,ind).getValue();
+		prevCell = (ind-1);
+		mygrid.selectCell(rowInd,prevCell,true,true);
+		mygrid.editCell();
+		
+                var tipe_rawat = document.getElementById('tipe_rawat').value;                   var firm_id = '';
+               if(document.getElementById('firm_id').value!=undefined  && tipe_rawat=='ipop')
+               {
+                       firm_id = document.getElementById('firm_id').value
+               }
+
+                var hcid = '';
+                if(document.getElementById('hcid').value!=undefined  && tipe_rawat=='ipop')
+                {
+                        hcid = document.getElementById('hcid').value
+                }
+
+			
+
+		//isi embalase
+		embalase = document.getElementById('embalase');
+		totr = document.getElementById('totr');		
+		total_nett = document.getElementById('total_nett');
+		//biaya_lain = document.getElementById('biaya_lain');
+		//total_potongan = document.getElementById('total_potongan'); // discount
+		total_dijamin = document.getElementById('total_dijamin');
+		//total = document.getElementById('total');
+		//total_setelah_potongan = document.getElementById('total_setelah_potongan');
+
+		var satuan = mygrid.cells(rowId,5).getValue();		
+		var kode_brg = mygrid.cells(rowId,13).getValue();
+		
+		var args = getArgs();
+		if (args.kode_gk) kode_gk = parseFloat(args.kode_gk);
+		mode = (args.mode) ? args.mode : args.md;
+		kode_trans = (args.kode) ? args.kode : '';
+
+		// check stock
+		if(kode_brg=='')		
+		{
+			satuan = '';
+			kode_gk = 0;
+		}
+		
+		var selectedId=mygrid.getSelectedRowId();
+		var rowIndex=mygrid.getRowIndex(selectedId);
+
+		idNa = rowId.split('-');
+		var is_racikan = (idNa.length>2)?1:0;
+		
+		var loader = dhtmlxAjax.postSync("?mod=resep_pasien&cmd=checkStock2&{SID}", "kode_brg="+kode_brg+"&kode_satuan="+satuan+"&kode_gk="+kode_gk+"&mode="+mode+"&kode_trans="+kode_trans+"&racikan="+is_racikan);
+		var data = parseFloat(outputResponse(loader));
+
+			var qty = mygrid.cells(rowId,4).getValue(); // jumlah/qty				
+			if(data)
+			{
+				sisa = data;
+				if(mode=='edit_resep')
+				{
+					var loader = dhtmlxAjax.postSync("?mod=resep_pasien&cmd=checkStock2&{SID}", "kode_brg="+kode_brg+"&kode_satuan="+satuan+"&kode_gk="+kode_gk+"&mode="+mode+"&kode_trans="+kode_trans+"&racikan="+is_racikan);
+					sisa = parseFloat(outputResponse(loader));
+				}						
+				
+				if(parseFloat(qty)>parseFloat(sisa))
+				{
+					alert('Maaf, Stock '+kode_brg+' hanya tersedia '+sisa);
+					mygrid.cells(rowId,4).setValue(1);
+					mygrid.selectCell(rowIndex,4,true,true);
+
+					var loader = dhtmlxAjax.postSync("?mod=resep_pasien&cmd=updateSessOnce&{SID}", "rowId="+rowId+"&cellname=qty&newValue="+data);
+					//$.post("?mod=resep_pasien&cmd=updateSessOnce&{SID}", { rowId:rowId,cellname:'qty',newValue:data.qty}, function(data){			
+						//alert(data);
+					//},"html");
+					mygrid.editCell();
+				}
+				else
+				{	
+					var nValue = mygrid.cells(rowId,ind).getValue(); // jumlah/qty				
+					var jml = mygrid.cells(rowId,4).getValue(); // jumlah/qty
+					var harga = mygrid.cells(rowId,6).getValue(); // harga
+					var tuslah = mygrid.cells(rowId,7).getValue(); // tuslah
+					//alert(jml+" "+harga+" "+tuslah);
+					subtotal = (jml*harga)+parseFloat(tuslah);
+					
+					//alert(" => "+nValue+","+rowId+","+ind+","+subtotal);
+					var loader = dhtmlxAjax.postSync("?mod=resep_pasien&cmd=updateSession&{SID}", "rowId="+rowId+"&cellId="+ind+"&newValue="+nValue+"&subtot="+subtotal);					
+					//$.post("?mod=resep_pasien&cmd=updateSession&{SID}", { rowId:rowId,cellId:ind,newValue:nValue,subtot:subtotal}, function(data){			
+					//alert(data);
+					//},"html");
+				}
+			}
+			else
+			{
+				//alert(data.message);
+				//return false;
+			}		   		
+
+
+        footerCalc();
+		var loader = dhtmlxAjax.postSync("?mod=resep_pasien&cmd=calcSatuan&{SID}", "KdBarang="+kode_brg+"&NmSatuan="+satuan);			
+		var data = parseFloat(outputResponse(loader));
+		//$.post("?mod=resep_pasien&cmd=calcSatuan&{SID}", { KdBarang:kode_brg,NmSatuan:satuan },function(data){		
+				//alert(data);
+				//nValue = mygrid.cells(rowId,ind).getValue();
+		var args = getArgs();
+		if (args.racik) racik = parseFloat(args.racik);
+		if(data=='') data = 0;
+		var jml = mygrid.cells(rowId,4).getValue(); // jumlah/qty
+		var harga = mygrid.cells(rowId,6).getValue(); // harga
+		var tuslah = mygrid.cells(rowId,7).getValue(); // tuslah
+		var loader2 = dhtmlxAjax.postSync("?mod=resep_pasien&cmd=getPrice&{SID}", "kode_brg="+kode_brg+"&firm_id="+firm_id+"&hcid="+hcid);			
+		var data2 = parseFloat(outputResponse(loader2));				
+				
+		conv2 = (parseFloat(data)*parseFloat(data2));
+		subtotal = (jml*conv2)+parseFloat(tuslah);
+		if(kode_brg!='')
+		{					
+			mygrid.cellById(rowId, 8).setValue(subtotal); // subtotal
+			mygrid.cellById(rowId, 6).setValue(conv2); // subtotal
+			mygrid.editCell();
+		}
+
+		// harga teu ka update euyyyy
+		var load = dhtmlxAjax.postSync("?mod=resep_pasien&cmd=updateSessOnce&{SID}", "rowId="+rowId+"&cellname=harga&newValue="+conv2);
+
+		var loader = dhtmlxAjax.postSync("?mod=resep_pasien&cmd=updateSession&{SID}", "rowId="+rowId+"&cellId="+ind+"&newValue="+nValue);
+		
+		// B:hitung anak-anak racikan
+	var parTot = 0;
+	var parTotal = 0;
+	var tuslah = 0;
+	var pqty = 0;					
+	var total = 0;
+	var parentId;
+	for(var i=0;i<rCount;i++)
+	{						
+		var bnyk = i;
+		//parTot = 0;				
+		if(mygrid.cells2(i,13).getValue()=='')
+		{
+			var rID=mygrid.getRowId(i);
+			var idAttr = mygrid.getRowAttribute(rID,"id");
+			parentId = mygrid.getRowAttribute(rID,"title");					
+			pqty = parseFloat(mygrid.cells2(i,4).getValue());
+			tuslah = parseFloat(mygrid.cellById(parentId,7).getValue());
+		}
+		
+		var rid=mygrid.getRowId(i);
+		var childId = mygrid.getRowId(i).split('-');
+		if(childId.length==3 && parentId==rid.substring(0,6))
+		{											
+			parTot += parseFloat(mygrid.cells2(i,8).getValue());
+				harga = parseFloat(mygrid.cells2(i,6).getValue());											
+		}
+		else
+		{
+			parTot=0;				
+		}
+
+		if(parentId==undefined || parentId==null)
+		{				
+			//return false;
+		}
+		else if(parentId==rid.substring(0,6))
+		{
+				parTotal = (parTot+tuslah);				
+				mygrid.cellById(parentId,8).setValue(parTotal);
+				//alert("parentId"+parentId+"\r\nQTY"+pqty);
+				if(!isNaN(pqty))
+				{							
+					//if(parTotal==0 || pqty==0) return false;
+					//pharga = Math.round((parTotal-tuslah)/pqty);					
+					pharga = (parTotal-tuslah)/pqty;
+					if(isNaN(pharga))pharga=0;									
+					mygrid.cellById(parentId,6).setValue(pharga);
+					var load = dhtmlxAjax.postSync("?mod=resep_pasien&cmd=updateSessOnce&{SID}", "rowId="+parentId+"&cellname=harga&newValue="+pharga);
+				}
+		}					
+	}
+
+
+		/* E:hitung anak-anak racikan */
+		//alert("newValue="+nValue+"\r\nRowId="+rowId+"\r\nIndex="+ind+"\r\nsubtotal="+subtotal+"\r\nParentId="+parentId+"\r\nPartotal="+parTotal);
+		var loader = dhtmlxAjax.postSync("?mod=resep_pasien&cmd=updateSession&{SID}", "rowId="+rowId+"&cellId="+ind+"&newValue="+nValue+"&subtot="+subtotal+"&idParent="+parentId+"&totpar="+parTotal);
+
+		/*var sub_tot = 0;
+		for(var i=0;i<rCount;i++)
+		{
+			var rId = mygrid.getRowId(i);
+			idnya = rId.split('-');
+			
+			if(idnya.length<=2)
+			{	
+				alert(i+"=="+mygrid.cells2(i,8).getValue());				
+				sub_tot += parseFloat(mygrid.cells2(i,8).getValue());
+			}
+
+	}*/
+		
+		//alert(parTotal);
+		//total_dijamin.value = 0;						
+		rCount = mygrid.getRowsNum();
+		idna = rowId.split('-');
+		if(idna.length<=2)
+		{
+			//B:hitung footer
+			var djamin =0;
+			var tjamin =0;
+			var sub_total=0;
+			var vtuslah = 0;
+
+		var ctuslah = 0;
+			for(var i=0;i<rCount;i++)
+			{
+				if(mygrid.cells2(i,7).getValue()>0)
+				{
+					vtuslah += parseFloat(mygrid.cells2(i,7).getValue());
+					ctuslah++;
+				}
+
+				var rId = mygrid.getRowId(i);
+				idnya = rId.split('-');					
+				if(idnya.length<=2 && mygrid.cells2(i,2).getValue()==0)
+				{
+					//sub_tot += parseFloat(mygrid.cells2(i,8).getValue());
+					var jml = mygrid.cells2(i,4).getValue();
+					var harga = mygrid.cells2(i,6).getValue();
+					var tuslah = mygrid.cells2(i,7).getValue();
+					var kd_brg = mygrid.cells2(i,13).getValue();						
+					//alert("Total ="+harga+"*"+jml+"+"+tuslah);
+					//alert(mygrid.cells2(i,2).getValue());
+					sub_total += (parseFloat(harga)*parseFloat(jml))+parseFloat(tuslah);
+				}								
+			}
+											
+			totr.value = ctuslah;
+			embalase.value = (vtuslah);
+			total_nett.value = float2FormatMoney(sub_total);
+			//E:hitung footer
+		}	
+		//var load2 = dhtmlxAjax.postSync("?mod=resep_pasien&cmd=updateSession&{SID}", "rowId="+rowId+"&cellId="+ind+"&newValue="+nValue+"&subtot="+subtotal);		
+		
+		//alert(outputResponse(loader));
+		$.get("?mod=resep_pasien&cmd=updateSession&{SID}", { rowId:rowId,cellId:ind,newValue:nValue,subtot:subtotal,idParent:parentId,totpar:parTotal }, function(data){			
+			//alert(data);
+		}, "html");
+	
+		return true;
+	}
+	
+	if(code==380) // up arrow
+{
+
+	//alert('you pressed up arrow');
+		//calcJaminan(cellInd,rowId);
+		var rowInd=mygrid.getRowIndex(rowId);	
+						
+		upCell = rowInd-1;
+		
+		mygrid.selectCell(upCell,ind,true,false);
+		//mygrid.editCell();
+		
+		var firm_id = (document.getElementById('firm_id').value == 0)?'':document.getElementById('firm_id').value;
+		var hcid = (document.getElementById('hcid').value==0)?'':document.getElementById('hcid').value;
+
+		
+		// validasi nya disini aja kali yah	    
+		/*var kolom = '';
+		if(ind==3 && nValue=='')//nama barang
+		{
+			mygrid.setCellTextStyle(rowInd, ind, "font-weight:bold;color:red;");
+			kolom = 'Nama Barang';
+			document.getElementById('message').innerHTML = "Error: Kolom "+ kolom +" tidak boleh kosong";
+			window.setTimeout(function(){
+				mygrid.selectCell(rowInd,ind);
+				mygrid.editCell();
+			},1);		
+		}
+	else if(ind==4)//jml
+		{
+			mygrid.setCellTextStyle(rowInd, ind, "font-weight:bold;color:red;");
+			kolom = 'Jml';
+			document.getElementById('message').innerHTML = "Error: Kolom "+ kolom + (nValue == '' ? " tidak boleh kosong": " Harus Angka");
+			window.setTimeout(function(){
+				mygrid.selectCell(rowInd,ind);
+			mygrid.editCell();
+			},1);	
+		}
+
+	else if(ind==7)//tuslah
+		{
+			mygrid.setCellTextStyle(rowInd, ind, "font-weight:bold;color:red;");
+			kolom = 'Tuslah';
+			document.getElementById('message').innerHTML = "Error: Kolom "+ kolom + (nValue == '' ? " tidak boleh kosong": " Harus Angka");
+			window.setTimeout(function(){
+			mygrid.selectCell(rowInd,ind);
+				mygrid.editCell();
+
+		},1);	
+		}*/		
+
+		
+		//isi embalase
+	embalase = document.getElementById('embalase');
+
+	totr = document.getElementById('totr');		
+		total_nett = document.getElementById('total_nett');
+		//biaya_lain = document.getElementById('biaya_lain');
+		//total_potongan = document.getElementById('total_potongan'); // discount
+		total_dijamin = document.getElementById('total_dijamin');
+		//total = document.getElementById('total');
+		//total_setelah_potongan = document.getElementById('total_setelah_potongan');
+
+		var satuan = mygrid.cells(rowId,5).getValue();		
+		var kode_brg = mygrid.cells(rowId,13).getValue();
+		
+		var args = getArgs();
+		if (args.kode_gk) kode_gk = parseFloat(args.kode_gk);
+		mode = (args.mode) ? args.mode : args.md;
+		kode_trans = (args.kode) ? args.kode : '';
+
+		// check stock
+		if(kode_brg=='')		
+		{
+			satuan = '';
+			kode_gk = 0;
+		}
+		
+		var selectedId=mygrid.getSelectedRowId();
+		var rowIndex=mygrid.getRowIndex(selectedId);
+
+		idNa = rowId.split('-');
+		var is_racikan = (idNa.length>2)?1:0;
+		
+		var loader = dhtmlxAjax.postSync("?mod=resep_pasien&cmd=checkStock2&{SID}", "kode_brg="+kode_brg+"&kode_satuan="+satuan+"&kode_gk="+kode_gk+"&mode="+mode+"&kode_trans="+kode_trans+"&racikan="+is_racikan);
+		var data = parseFloat(outputResponse(loader));
+		/*$.ajax({
+		   type: "GET",
+		   url: "?mod=resep_pasien&cmd=checkStock&{SID}",
+		   data: "kode_brg="+kode_brg+"&kode_satuan="+satuan+"&kode_gk="+kode_gk,		   
+		   dataType:"json",
+		   success: function(data){*/
+			var qty = mygrid.cells(rowId,4).getValue(); // jumlah/qty
+					
+			if(data)
+			{
+				sisa = data;
+				if(mode=='edit_resep')
+				{
+					var loader = dhtmlxAjax.postSync("?mod=resep_pasien&cmd=checkStock2&{SID}", "kode_brg="+kode_brg+"&kode_satuan="+satuan+"&kode_gk="+kode_gk+"&mode="+mode+"&kode_trans="+kode_trans+"&racikan="+is_racikan);
+					sisa = parseFloat(outputResponse(loader));
+				}						
+				
+				if(parseFloat(qty)>parseFloat(sisa))
+				{
+					alert('Maaf, Stock '+kode_brg+' hanya tersedia '+sisa);
+					mygrid.cells(rowId,4).setValue(1);
+					mygrid.selectCell(rowIndex,4,true,true);
+
+					var loader = dhtmlxAjax.postSync("?mod=resep_pasien&cmd=updateSessOnce&{SID}", "rowId="+rowId+"&cellname=qty&newValue="+data);
+					//$.post("?mod=resep_pasien&cmd=updateSessOnce&{SID}", { rowId:rowId,cellname:'qty',newValue:data.qty}, function(data){			
+						//alert(data);
+					//},"html");
+					mygrid.editCell();
+				}
+				else
+				{	
+					var nValue = mygrid.cells(rowId,ind).getValue(); // jumlah/qty				
+					var jml = mygrid.cells(rowId,4).getValue(); // jumlah/qty
+					var harga = mygrid.cells(rowId,6).getValue(); // harga
+					var tuslah = mygrid.cells(rowId,7).getValue(); // tuslah
+					//alert(jml+" "+harga+" "+tuslah);
+					subtotal = (jml*harga)+parseFloat(tuslah);
+					
+					//alert(" => "+nValue+","+rowId+","+ind+","+subtotal);
+					var loader = dhtmlxAjax.postSync("?mod=resep_pasien&cmd=updateSession&{SID}", "rowId="+rowId+"&cellId="+ind+"&newValue="+nValue+"&subtot="+subtotal);					
+					//$.post("?mod=resep_pasien&cmd=updateSession&{SID}", { rowId:rowId,cellId:ind,newValue:nValue,subtot:subtotal}, function(data){			
+					//alert(data);
+					//},"html");
+				}
+			}
+			else
+			{
+				//alert(data.message);
+				//return false;
+			}		   		
+		//});
+		 
+
+       footerCalc();
+		var loader = dhtmlxAjax.postSync("?mod=resep_pasien&cmd=calcSatuan&{SID}", "KdBarang="+kode_brg+"&NmSatuan="+satuan);			
+
+	var data = parseFloat(outputResponse(loader));
+		//$.post("?mod=resep_pasien&cmd=calcSatuan&{SID}", { KdBarang:kode_brg,NmSatuan:satuan },function(data){		
+				//alert(data);
+				//nValue = mygrid.cells(rowId,ind).getValue();
+				var args = getArgs();
+				if (args.racik) racik = parseFloat(args.racik);
+				if(data=='') data = 0;
+				var jml = mygrid.cells(rowId,4).getValue(); // jumlah/qty
+				var harga = mygrid.cells(rowId,6).getValue(); // harga
+				var tuslah = mygrid.cells(rowId,7).getValue(); // tuslah
+				var loader2 = dhtmlxAjax.postSync("?mod=resep_pasien&cmd=getPrice&{SID}", "kode_brg="+kode_brg+"&firm_id="+firm_id+"&hcid="+hcid);			
+				var data2 = parseFloat(outputResponse(loader2));				
+				
+				conv2 = (parseFloat(data)*parseFloat(data2));
+				subtotal = (jml*conv2)+parseFloat(tuslah);
+				if(kode_brg!='')
+				{					
+					mygrid.cellById(rowId, 8).setValue(subtotal); // subtotal
+					mygrid.cellById(rowId, 6).setValue(conv2); // subtotal
+					mygrid.editCell();
+				}
+				
+				//$.post("?mod=resep_pasien&cmd=updateSession&{SID}", { rowId:rowId,cellId:ind,newValue:nValue,subtot:subtotal}, function(data){			
+					//alert(data);
+				//},"html");
+
+				rCount = mygrid.getRowsNum();			
+				idna = rowId.split('-');
+				if(idna.length<=2)
+				{
+					/*B:hitung footer*/
+					var sub_tot =0;
+					var vtuslah = 0;
+					var ctuslah = 0;
+					for(var i=0;i<rCount;i++)
+					{
+						if(mygrid.cells2(i,7).getValue()>0)
+						{
+							vtuslah += parseFloat(mygrid.cells2(i,7).getValue());
+							ctuslah++;
+						}
+						var rId = mygrid.getRowId(i);
+						idnya = rId.split('-');
+						//alert(rId);
+						if(idnya.length<=2)
+						{
+							//alert(idnya.length);
+							sub_tot += parseFloat(mygrid.cells2(i,8).getValue());
+						}
+					}
+					totr.value = ctuslah;
+					embalase.value = (vtuslah);
+					/*E:hitung footer*/
+				}
+	
+				// B:hitung anak-anak racikan
+				var parTot = 0;
+				var parTotal = 0;
+				var tuslah = 0;
+				var pqty = 0;					
+				var total = 0;
+				var parentId;
+				for(var i=0;i<rCount;i++)
+				{						
+					var bnyk = i;
+					parTot = 0;				
+					if(mygrid.cells2(i,13).getValue()=='')
+					{
+						var rID=mygrid.getRowId(i);
+						var idAttr = mygrid.getRowAttribute(rID,"id");
+						parentId = mygrid.getRowAttribute(rID,"title");					
+						pqty = parseFloat(mygrid.cells2(i,4).getValue());
+						tuslah = parseFloat(mygrid.cellById(parentId,7).getValue());
+					}
+					
+					var rid=mygrid.getRowId(i);
+					var childId = mygrid.getRowId(i).split('-');
+					if(childId.length==3 && parentId==rid.substring(0,6))
+					{											
+						parTot += parseFloat(mygrid.cells2(i,8).getValue());
+						harga = parseFloat(mygrid.cells2(i,6).getValue());									
+					}
+					else
+					{
+						parTot=0;
+					}
+
+					if(parentId==undefined && parentId==null && parTot==0)
+					{				
+						//return false;
+					}
+					else if(parentId==rid.substring(0,6))
+					{
+						parTotal = (parTot+tuslah);					
+						mygrid.cellById(parentId,8).setValue(parTotal);
+						if(pqty!=undefined || pqty!=null)
+						{							
+							//if(parTotal==0 || pqty==0) return false;
+							pharga = Math.round((parTotal-tuslah)/pqty);					
+							mygrid.cellById(parentId,6).setValue(pharga);
+						}
+					}					
+				}
+					
+				/* E:hitung anak-anak racikan */
+				//alert(" => "+nValue+","+rowId+","+ind+","+subtotal+","+parentId+","+parTotal);
+				//alert(nValue);
+				nValue = mygrid.cells(rowId,ind).getValue();
+				alert("newValue="+nValue+"\r\nRowId="+rowId+"\r\nIndex="+ind+"\r\nsubtotal="+subtotal+"\r\nParentId="+parentId+"\r\nPartotal="+parTotal);
+				var loader = dhtmlxAjax.postSync("?mod=resep_pasien&cmd=updateSession&{SID}", "rowId="+rowId+"&cellId="+ind+"&newValue="+nValue+"&subtot="+subtotal+"&idParent="+parentId+"&totpar="+parTotal);
+				//$.post("?mod=resep_pasien&cmd=updateSession&{SID}", { rowId:rowId,cellId:ind,newValue:nValue,subtot:subtotal,idParent:parentId,totpar:parTotal }, function(data){			
+					//alert(data);
+				//}, "html");
+   		//}, "html");			
+		//
+				//alert(state2);
+		/*if(mygrid.editor && mygrid.editor.obj && (cellInd==4 || cellInd==7)) 
+			 mygrid.editor.obj.select(); /* grid.editor.obj is the input object*/
+				
+		return true;
+	}
+	
+
+	if(code==400) // down arrow
+	{
+		//alert('you pressed up arrow');
+		//calcJaminan(cellInd,rowId);
+		//alert(ind);
+		var rowInd=mygrid.getRowIndex(rowId);
+				
+		downCell = rowInd+1;
+		mygrid.selectCell(downCell,ind,true,false);
+		//mygrid.editCell();
+		
+		var firm_id = (document.getElementById('firm_id').value == 0)?'':document.getElementById('firm_id').value;
+		var hcid = (document.getElementById('hcid').value==0)?'':document.getElementById('hcid').value;
+			
+		// validasi nya disini aja kali yah	    
+		/*var kolom = '';
+		if(ind==3 && nValue=='')//nama barang
+		{
+			mygrid.setCellTextStyle(rowInd, ind, "font-weight:bold;color:red;");
+			kolom = 'Nama Barang';
+			document.getElementById('message').innerHTML = "Error: Kolom "+ kolom +" tidak boleh kosong";
+			window.setTimeout(function(){
+				mygrid.selectCell(rowInd,ind);
+				mygrid.editCell();
+			},1);		
+		}
+		else if(ind==4)//jml
+		{
+			mygrid.setCellTextStyle(rowInd, ind, "font-weight:bold;color:red;");
+			kolom = 'Jml';
+			document.getElementById('message').innerHTML = "Error: Kolom "+ kolom + (nValue == '' ? " tidak boleh kosong": " Harus Angka");
+			window.setTimeout(function(){
+				mygrid.selectCell(rowInd,ind);
+				mygrid.editCell();
+			},1);	
+		}
+		else if(ind==7)//tuslah
+		{
+			mygrid.setCellTextStyle(rowInd, ind, "font-weight:bold;color:red;");
+			kolom = 'Tuslah';
+			document.getElementById('message').innerHTML = "Error: Kolom "+ kolom + (nValue == '' ? " tidak boleh kosong": " Harus Angka");
+			window.setTimeout(function(){
+				mygrid.selectCell(rowInd,ind);
+				mygrid.editCell();
+			},1);	
+		}*/		
+
+		
+		//isi embalase
+		embalase = document.getElementById('embalase');
+		totr = document.getElementById('totr');		
+		total_nett = document.getElementById('total_nett');
+		//biaya_lain = document.getElementById('biaya_lain');
+		//total_potongan = document.getElementById('total_potongan'); // discount
+		total_dijamin = document.getElementById('total_dijamin');
+		//total = document.getElementById('total');
+		//total_setelah_potongan = document.getElementById('total_setelah_potongan');
+
+		var satuan = mygrid.cells(rowId,5).getValue();		
+		var kode_brg = mygrid.cells(rowId,13).getValue();
+		
+		var args = getArgs();
+		if (args.kode_gk) kode_gk = parseFloat(args.kode_gk);
+		mode = (args.mode) ? args.mode : args.md;
+		kode_trans = (args.kode) ? args.kode : '';
+
+		// check stock
+		if(kode_brg=='')		
+		{
+			satuan = '';
+			kode_gk = 0;
+		}
+		
+		var selectedId=mygrid.getSelectedRowId();
+		var rowIndex=mygrid.getRowIndex(selectedId);
+
+		idNa = rowId.split('-');
+		var is_racikan = (idNa.length>2)?1:0;
+		
+		var loader = dhtmlxAjax.postSync("?mod=resep_pasien&cmd=checkStock2&{SID}", "kode_brg="+kode_brg+"&kode_satuan="+satuan+"&kode_gk="+kode_gk+"&mode="+mode+"&kode_trans="+kode_trans+"&racikan="+is_racikan);
+		var data = parseFloat(outputResponse(loader));
+		/*$.ajax({
+		   type: "GET",
+		   url: "?mod=resep_pasien&cmd=checkStock&{SID}",
+		   data: "kode_brg="+kode_brg+"&kode_satuan="+satuan+"&kode_gk="+kode_gk,		   
+		   dataType:"json",
+		   success: function(data){*/
+			var qty = mygrid.cells(rowId,4).getValue(); // jumlah/qty				
+			if(data)
+			{
+				sisa = data;
+				if(mode=='edit_resep')
+				{
+					var loader = dhtmlxAjax.postSync("?mod=resep_pasien&cmd=checkStock2&{SID}", "kode_brg="+kode_brg+"&kode_satuan="+satuan+"&kode_gk="+kode_gk+"&mode="+mode+"&kode_trans="+kode_trans+"&racikan="+is_racikan);
+					sisa = parseFloat(outputResponse(loader));
+				}						
+				
+				if(parseFloat(qty)>parseFloat(sisa))
+				{
+					alert('Maaf, Stock '+kode_brg+' hanya tersedia '+sisa);
+					mygrid.cells(rowId,4).setValue(1);
+					mygrid.selectCell(rowIndex,4,true,true);
+
+					var loader = dhtmlxAjax.postSync("?mod=resep_pasien&cmd=updateSessOnce&{SID}", "rowId="+rowId+"&cellname=qty&newValue="+data);
+					//$.post("?mod=resep_pasien&cmd=updateSessOnce&{SID}", { rowId:rowId,cellname:'qty',newValue:data.qty}, function(data){			
+						//alert(data);
+					//},"html");
+					mygrid.editCell();
+				}
+				else
+				{	
+					var nValue = mygrid.cells(rowId,ind).getValue(); // jumlah/qty				
+					var jml = mygrid.cells(rowId,4).getValue(); // jumlah/qty
+					var harga = mygrid.cells(rowId,6).getValue(); // harga
+					var tuslah = mygrid.cells(rowId,7).getValue(); // tuslah
+					//alert(jml+" "+harga+" "+tuslah);
+					subtotal = (jml*harga)+parseFloat(tuslah);
+					
+					//alert(" => "+nValue+","+rowId+","+ind+","+subtotal);
+					var loader = dhtmlxAjax.postSync("?mod=resep_pasien&cmd=updateSession&{SID}", "rowId="+rowId+"&cellId="+ind+"&newValue="+nValue+"&subtot="+subtotal);					
+					//$.post("?mod=resep_pasien&cmd=updateSession&{SID}", { rowId:rowId,cellId:ind,newValue:nValue,subtot:subtotal}, function(data){			
+					//alert(data);
+					//},"html");
+				}
+			}
+			else
+			{
+				//alert(data.message);
+				//return false;
+			}		   		
+		//});
+		 
+
+        footerCalc();
+		var loader = dhtmlxAjax.postSync("?mod=resep_pasien&cmd=calcSatuan&{SID}", "KdBarang="+kode_brg+"&NmSatuan="+satuan);			
+		var data = parseFloat(outputResponse(loader));
+		//$.post("?mod=resep_pasien&cmd=calcSatuan&{SID}", { KdBarang:kode_brg,NmSatuan:satuan },function(data){		
+				//alert(data);
+				//nValue = mygrid.cells(rowId,ind).getValue();
+				var args = getArgs();
+				if (args.racik) racik = parseFloat(args.racik);
+				if(data=='') data = 0;
+				var jml = mygrid.cells(rowId,4).getValue(); // jumlah/qty
+				var harga = mygrid.cells(rowId,6).getValue(); // harga
+				var tuslah = mygrid.cells(rowId,7).getValue(); // tuslah
+
+				var loader2 = dhtmlxAjax.postSync("?mod=resep_pasien&cmd=getPrice&{SID}", "kode_brg="+kode_brg+"&firm_id="+firm_id+"&hcid="+hcid);			
+				var data2 = parseFloat(outputResponse(loader2));				
+				
+				conv2 = (parseFloat(data)*parseFloat(data2));
+				subtotal = (jml*conv2)+parseFloat(tuslah);
+				
+				if(kode_brg!='')
+				{					
+					mygrid.cellById(rowId, 8).setValue(subtotal); // subtotal
+					mygrid.cellById(rowId, 6).setValue(conv2); // subtotal
+					mygrid.editCell();
+				}
+				
+				//$.post("?mod=resep_pasien&cmd=updateSession&{SID}", { rowId:rowId,cellId:ind,newValue:nValue,subtot:subtotal}, function(data){			
+					//alert(data);
+				//},"html");
+
+				rCount = mygrid.getRowsNum();			
+				idna = rowId.split('-');
+				if(idna.length<=2)
+				{
+					/*B:hitung footer*/
+					var sub_tot =0;
+					var vtuslah = 0;
+					var ctuslah = 0;
+					for(var i=0;i<rCount;i++)
+					{
+						if(mygrid.cells2(i,7).getValue()>0)
+						{
+							vtuslah += parseFloat(mygrid.cells2(i,7).getValue());
+							ctuslah++;
+						}
+						var rId = mygrid.getRowId(i);
+						idnya = rId.split('-');
+
+						//alert(rId);
+						if(idnya.length<=2)
+						{
+							//alert(idnya.length);
+							sub_tot += parseFloat(mygrid.cells2(i,8).getValue());
+						}
+					}
+					totr.value = ctuslah;
+					embalase.value = (vtuslah);
+					/*E:hitung footer*/
+				}
+	
+				// B:hitung anak-anak racikan
+				var parTot = 0;
+				var parTotal = 0;
+				var tuslah = 0;
+				var pqty = 0;					
+				var total = 0;
+				var parentId;
+				for(var i=0;i<rCount;i++)
+				{						
+					var bnyk = i;
+					parTot = 0;				
+					if(mygrid.cells2(i,13).getValue()=='')
+					{
+						var rID=mygrid.getRowId(i);
+						var idAttr = mygrid.getRowAttribute(rID,"id");
+						parentId = mygrid.getRowAttribute(rID,"title");					
+						pqty = parseFloat(mygrid.cells2(i,4).getValue());
+						tuslah = parseFloat(mygrid.cellById(parentId,7).getValue());
+					}
+					
+					var rid=mygrid.getRowId(i);
+					var childId = mygrid.getRowId(i).split('-');
+					if(childId.length==3 && parentId==rid.substring(0,6))
+					{											
+						parTot += parseFloat(mygrid.cells2(i,8).getValue());
+						harga = parseFloat(mygrid.cells2(i,6).getValue());									
+					}
+					else
+					{
+						parTot=0;
+					}
+
+					if(parentId==undefined || parentId==null)
+					{				
+						//return false;
+					}
+					else if(parentId==rid.substring(0,6))
+					{
+						parTotal = (parTot+tuslah);					
+						mygrid.cellById(parentId,8).setValue(parTotal);
+						if(pqty!=undefined || pqty!=null)
+						{							
+							if(parTotal==0 || pqty==0) return false;
+							pharga = Math.round((parTotal-tuslah)/pqty);					
+							mygrid.cellById(parentId,6).setValue(pharga);
+						}
+					}					
+				}
+					
+				/* E:hitung anak-anak racikan */
+				//alert(" => "+nValue+","+rowId+","+ind+","+subtotal+","+parentId+","+parTotal);
+				nValue = mygrid.cells(rowId,ind).getValue();
+				alert("newValue="+nValue+"\r\nRowId="+rowId+"\r\nIndex="+ind+"\r\nsubtotal="+subtotal+"\r\nParentId="+parentId+"\r\nPartotal="+parTotal);				
+				var loader = dhtmlxAjax.postSync("?mod=resep_pasien&cmd=updateSession&{SID}", "rowId="+rowId+"&cellId="+ind+"&newValue="+nValue+"&subtot="+subtotal+"&idParent="+parentId+"&totpar="+parTotal);
+				//$.post("?mod=resep_pasien&cmd=updateSession&{SID}", { rowId:rowId,cellId:ind,newValue:nValue,subtot:subtotal,idParent:parentId,totpar:parTotal }, function(data){			
+					//alert(data);
+				//}, "html");
+   		//}, "html");			
+		//
+				//alert(state2);
+		/*if(mygrid.editor && mygrid.editor.obj && (cellInd==4 || cellInd==7)) 
+			 mygrid.editor.obj.select(); /* grid.editor.obj is the input object*/
+				
+		return true;
+	}
+
+	
+
+	if(code==9) // tab
+	{
+		rowInd = mygrid.getRowsNum();
+		nValue = mygrid.cells(rowId,ind).getValue();
+		//var jml = mygrid.cells(rowId,3).getValue();
+		//var hrg = mygrid.cells(rowId,5).getValue();
+		
+
+		var firm_id = (document.getElementById('firm_id').value == 0)?'':document.getElementById('firm_id').value;
+		var hcid = (document.getElementById('hcid').value==0)?'':document.getElementById('hcid').value;
+			
+		// validasi nya disini aja kali yah	    
+		/*var kolom = '';
+		if(ind==3 && nValue=='')//nama barang
+		{
+			mygrid.setCellTextStyle(rowInd, ind, "font-weight:bold;color:red;");
+			kolom = 'Nama Barang';
+			document.getElementById('message').innerHTML = "Error: Kolom "+ kolom +" tidak boleh kosong";
+			window.setTimeout(function(){
+				mygrid.selectCell(rowInd,ind);
+				mygrid.editCell();
+			},1);		
+		}
+		else if(ind==4)//jml
+		{
+			mygrid.setCellTextStyle(rowInd, ind, "font-weight:bold;color:red;");
+			kolom = 'Jml';
+			document.getElementById('message').innerHTML = "Error: Kolom "+ kolom + (nValue == '' ? " tidak boleh kosong": " Harus Angka");
+			window.setTimeout(function(){
+				mygrid.selectCell(rowInd,ind);
+				mygrid.editCell();
+			},1);	
+		}
+		else if(ind==7)//tuslah
+		{
+			mygrid.setCellTextStyle(rowInd, ind, "font-weight:bold;color:red;");
+			kolom = 'Tuslah';
+			document.getElementById('message').innerHTML = "Error: Kolom "+ kolom + (nValue == '' ? " tidak boleh kosong": " Harus Angka");
+			window.setTimeout(function(){
+				mygrid.selectCell(rowInd,ind);
+				mygrid.editCell();
+			},1);	
+		}*/		
+
+		
+		//isi embalase
+		embalase = document.getElementById('embalase');
+		totr = document.getElementById('totr');		
+		total_nett = document.getElementById('total_nett');
+		//biaya_lain = document.getElementById('biaya_lain');
+		//total_potongan = document.getElementById('total_potongan'); // discount
+		total_dijamin = document.getElementById('total_dijamin');
+		//total = document.getElementById('total');
+		//total_setelah_potongan = document.getElementById('total_setelah_potongan');
+
+		var satuan = mygrid.cells(rowId,5).getValue();		
+		var kode_brg = mygrid.cells(rowId,13).getValue();
+		
+		var args = getArgs();
+		if (args.kode_gk) kode_gk = parseFloat(args.kode_gk);
+		mode = (args.mode) ? args.mode : args.md;
+		kode_trans = (args.kode) ? args.kode : '';
+
+		// check stock
+		if(kode_brg=='')		
+		{
+			satuan = '';
+			kode_gk = 0;
+		}
+
+	
+		var selectedId=mygrid.getSelectedRowId();
+		var rowIndex=mygrid.getRowIndex(selectedId);
+
+		idNa = rowId.split('-');
+		var is_racikan = (idNa.length>2)?1:0;
+		
+		var loader = dhtmlxAjax.postSync("?mod=resep_pasien&cmd=checkStock2&{SID}", "kode_brg="+kode_brg+"&kode_satuan="+satuan+"&kode_gk="+kode_gk+"&mode="+mode+"&kode_trans="+kode_trans+"&racikan="+is_racikan);
+		var data = parseFloat(outputResponse(loader));
+		/*$.ajax({
+		   type: "GET",
+		   url: "?mod=resep_pasien&cmd=checkStock&{SID}",
+		   data: "kode_brg="+kode_brg+"&kode_satuan="+satuan+"&kode_gk="+kode_gk,		   
+		   dataType:"json",
+		   success: function(data){*/
+			var qty = mygrid.cells(rowId,4).getValue(); // jumlah/qty				
+			if(data)
+			{
+				sisa = data;
+				if(mode=='edit_resep')
+				{
+					var loader = dhtmlxAjax.postSync("?mod=resep_pasien&cmd=checkStock2&{SID}", "kode_brg="+kode_brg+"&kode_satuan="+satuan+"&kode_gk="+kode_gk+"&mode="+mode+"&kode_trans="+kode_trans+"&racikan="+is_racikan);
+					sisa = parseFloat(outputResponse(loader));
+				}						
+				
+				if(parseFloat(qty)>parseFloat(sisa))
+				{
+					alert('Maaf, Stock '+kode_brg+' hanya tersedia '+sisa);
+					mygrid.cells(rowId,4).setValue(1);
+					mygrid.selectCell(rowIndex,4,true,true);
+
+					var loader = dhtmlxAjax.postSync("?mod=resep_pasien&cmd=updateSessOnce&{SID}", "rowId="+rowId+"&cellname=qty&newValue="+data);
+					//$.post("?mod=resep_pasien&cmd=updateSessOnce&{SID}", { rowId:rowId,cellname:'qty',newValue:data.qty}, function(data){			
+						//alert(data);
+					//},"html");
+					mygrid.editCell();
+				}
+				else
+				{	
+					var nValue = mygrid.cells(rowId,ind).getValue(); // jumlah/qty				
+					var jml = mygrid.cells(rowId,4).getValue(); // jumlah/qty
+					var harga = mygrid.cells(rowId,6).getValue(); // harga
+					var tuslah = mygrid.cells(rowId,7).getValue(); // tuslah
+					//alert(jml+" "+harga+" "+tuslah);
+					subtotal = (jml*harga)+parseFloat(tuslah);
+					
+					//alert(" => "+nValue+","+rowId+","+ind+","+subtotal);
+					var loader = dhtmlxAjax.postSync("?mod=resep_pasien&cmd=updateSession&{SID}", "rowId="+rowId+"&cellId="+ind+"&newValue="+nValue+"&subtot="+subtotal);					
+					//$.post("?mod=resep_pasien&cmd=updateSession&{SID}", { rowId:rowId,cellId:ind,newValue:nValue,subtot:subtotal}, function(data){			
+					//alert(data);
+					//},"html");
+				}
+			}
+			else
+			{
+				//alert(data.message);
+				///return false;
+			}		   		
+		//});
+		 
+		/*$.post("?mod=resep_pasien&cmd=checkStock&{SID}", {kode_brg:kode_brg,kode_satuan:satuan,kode_gk:kode_gk}, function(data){		
+			var qty = mygrid.cells(rowId,4).getValue(); // jumlah/qty
+			if(data.ada==1)
+			{
+				//alert(qty+">"+data.qty);								
+				if(parseFloat(qty)>parseFloat(data.qty))
+				{
+					alert('Maaf, Stock '+kode_brg+' hanya tersedia '+data.qty);
+					mygrid.cells(rowId,4).setValue(data.qty);
+					
+					$.post("?mod=resep_pasien&cmd=updateSessOnce&{SID}", { rowId:rowId,cellname:'qty',newValue:data.qty}, function(data){			
+						//alert(data);
+					},"html");
+					mygrid.editCell();
+				}
+				else
+				{					
+					var jml = mygrid.cells(rowId,4).getValue(); // jumlah/qty
+					var harga = mygrid.cells(rowId,6).getValue(); // harga
+					var tuslah = mygrid.cells(rowId,7).getValue(); // tuslah
+					//alert(jml+" "+harga+" "+tuslah);
+					subtotal = (jml*harga)+parseFloat(tuslah);
+
+					$.post("?mod=resep_pasien&cmd=updateSession&{SID}", { rowId:rowId,cellId:ind,newValue:nValue,subtot:subtotal}, function(data){			
+					//alert(data);
+					},"html");
+				}
+			}else{
+				alert(data.message);
+				return false;
+			}
+		},"json");*/
+
+        footerCalc();
+		var loader = dhtmlxAjax.postSync("?mod=resep_pasien&cmd=calcSatuan&{SID}", "KdBarang="+kode_brg+"&NmSatuan="+satuan);			
+		var data = parseFloat(outputResponse(loader));
+		//$.post("?mod=resep_pasien&cmd=calcSatuan&{SID}", { KdBarang:kode_brg,NmSatuan:satuan },function(data){		
+				//alert(data);
+				//nValue = mygrid.cells(rowId,ind).getValue();
+				var args = getArgs();
+				if (args.racik) racik = parseFloat(args.racik);
+				if(data=='') data = 0;
+				var jml = mygrid.cells(rowId,4).getValue(); // jumlah/qty
+				var harga = mygrid.cells(rowId,6).getValue(); // harga
+				var tuslah = mygrid.cells(rowId,7).getValue(); // tuslah
+
+				var loader2 = dhtmlxAjax.postSync("?mod=resep_pasien&cmd=getPrice&{SID}", "kode_brg="+kode_brg+"&firm_id="+firm_id+"&hcid="+hcid);			
+				var data2 = parseFloat(outputResponse(loader2));				
+				
+				conv2 = (parseFloat(data)*parseFloat(data2));
+				subtotal = (jml*conv2)+parseFloat(tuslah);
+				if(kode_brg!='')
+				{					
+					mygrid.cellById(rowId, 8).setValue(subtotal); // subtotal
+					mygrid.cellById(rowId, 6).setValue(conv2); // subtotal
+					mygrid.editCell();
+				}
+				
+				//$.post("?mod=resep_pasien&cmd=updateSession&{SID}", { rowId:rowId,cellId:ind,newValue:nValue,subtot:subtotal}, function(data){			
+					//alert(data);
+				//},"html");
+
+				rCount = mygrid.getRowsNum();			
+				idna = rowId.split('-');
+				if(idna.length<=2)
+				{
+					/*B:hitung footer*/
+					var sub_tot =0;
+					var vtuslah = 0;
+					var ctuslah = 0;
+					for(var i=0;i<rCount;i++)
+					{
+						if(mygrid.cells2(i,7).getValue()>0)
+						{
+							vtuslah += parseFloat(mygrid.cells2(i,7).getValue());
+							ctuslah++;
+						}
+						var rId = mygrid.getRowId(i);
+						idnya = rId.split('-');
+						//alert(rId);
+						if(idnya.length<=2)
+						{
+							//alert(idnya.length);
+							sub_tot += parseFloat(mygrid.cells2(i,8).getValue());
+						}
+					}
+					totr.value = ctuslah;
+					embalase.value = (vtuslah);
+					/*E:hitung footer*/
+				}
+	
+		// B:hitung anak-anak racikan
+		var parTot = 0;
+		var parTotal = 0;
+		var tuslah = 0;
+		var pqty = 0;					
+		var total = 0;
+		var parentId;
+		for(var i=0;i<rCount;i++)
+		{						
+			var bnyk = i;
+			//parTot = 0;				
+			if(mygrid.cells2(i,13).getValue()=='')
+			{
+				var rID=mygrid.getRowId(i);
+				var idAttr = mygrid.getRowAttribute(rID,"id");
+				parentId = mygrid.getRowAttribute(rID,"title");					
+				pqty = parseFloat(mygrid.cells2(i,4).getValue());
+				tuslah = parseFloat(mygrid.cellById(parentId,7).getValue());
+			}
+			
+			var rid=mygrid.getRowId(i);
+			var childId = mygrid.getRowId(i).split('-');
+			if(childId.length==3 && parentId==rid.substring(0,6))
+			{											
+				parTot += parseFloat(mygrid.cells2(i,8).getValue());
+				harga = parseFloat(mygrid.cells2(i,6).getValue());											
+			}
+			else
+			{
+				parTot=0;				
+			}
+
+			if(parentId==undefined || parentId==null)
+			{				
+				//return false;
+			}
+			else if(parentId==rid.substring(0,6))
+			{
+				parTotal = (parTot+tuslah);				
+				mygrid.cellById(parentId,8).setValue(parTotal);
+				if(pqty!=undefined || pqty!=null)
+				{							
+					//if(parTotal==0 || pqty==0) return false;
+					//pharga = Math.round((parTotal-tuslah)/pqty);
+					pharga = (parTotal-tuslah)/pqty;
+					if(isNaN(pharga))pharga=0;					
+					mygrid.cellById(parentId,6).setValue(pharga);
+				}
+			}					
+		}
+					
+
+				/* E:hitung anak-anak racikan */
+
+				//alert(" => "+nValue+","+rowId+","+ind+","+subtotal+","+parentId+","+parTotal);
+
+				var loader = dhtmlxAjax.postSync("?mod=resep_pasien&cmd=updateSession&{SID}", "rowId="+rowId+"&cellId="+ind+"&newValue="+nValue+"&subtot="+subtotal+"&idParent="+parentId+"&totpar="+parTotal);
+
+				//$.post("?mod=resep_pasien&cmd=updateSession&{SID}", { rowId:rowId,cellId:ind,newValue:nValue,subtot:subtotal,idParent:parentId,totpar:parTotal }, function(data){			
+
+					//alert(data);
+
+				//}, "html");
+
+   		//}, "html");			
+
+		//
+
+				//alert(state2);
+
+		if(mygrid.editor && mygrid.editor.obj && (cellInd==4 || cellInd==7)) 
+
+			 mygrid.editor.obj.select(); /* grid.editor.obj is the input object*/
+
+				
+
+		return true;
+
+	}
+
+	
+
+	if(code==107) // + key
+
+	{
+
+		//mygrid.setCheckedRows(0,1); ieu mah buat checked ALL
+
+		var selectedId=mygrid.getSelectedRowId();
+
+		var rowIndex=mygrid.getRowIndex(selectedId);
+
+		mygrid.selectCell(rowIndex,2,true,true);
+
+		
+
+		mygrid.cells2(cellInd,2).setValue(1);
+
+				
+
+		var satuan = mygrid.cells(rowId,5).getValue();		
+
+		var kode_brg = mygrid.cells(rowId,13).getValue();
+
+		var asal = document.getElementById('asal_pasien').value;
+
+		var nValue = mygrid.cells(rowId,cellInd).getValue();
+
+		//--
+
+		var embalase = document.getElementById('embalase');
+
+		var totr = document.getElementById('totr');		
+
+		var total_nett = document.getElementById('total_nett');
+
+		var biaya_lain = document.getElementById('biaya_lain');
+
+		var total_potongan = document.getElementById('total_potongan'); // discount
+
+		var total_dijamin = document.getElementById('total_dijamin');
+
+		var total = document.getElementById('total');
+
+		var total_setelah_potongan = document.getElementById('total_setelah_potongan');	
+
+		
+
+		if(mygrid.cells(rowId,3).getValue()=='')
+
+		{
+
+			alert('Tambah Barang Terlebih Dahulu');
+
+			mygrid.cells(rowId,2).setValue(0);
+
+			return false;
+
+		}
+
+		
+
+		if(mygrid.cells(rowId,2).getValue()==1) // checked true
+
+		{
+
+			var hcid = document.getElementById('hcid').value;
+
+			var firm_id = document.getElementById('firm_id').value;
+
+			
+
+			//alert(hcid+" "+firm_id+" "+asal);
+
+			
+
+			$.post("?mod=resep_pasien&cmd=getHargaPerusahaan&{SID}", { KdBarang:kode_brg,NmSatuan:satuan,asal:asal,checked:true,hcid:hcid,firm_id:firm_id },function(data){
+
+					// set harga dulu
+
+					if(data.data=='ada')
+
+					{
+
+						mygrid.cellById(rowId, 6).setValue(data.selling); // subtotal
+
+						var jml = mygrid.cells(rowId,4).getValue(); // jumlah/qty
+
+						var harga = mygrid.cells(rowId,6).getValue(); // harga
+
+						var tuslah = mygrid.cells(rowId,7).getValue(); // tuslah
+
+						subtotal = (jml*harga)+parseFloat(tuslah);
+
+						mygrid.cellById(rowId, 8).setValue(subtotal); // subtotal
+
+						mygrid.editCell();
+
+					}
+
+					else if(data.data=='tidak ada')
+
+					{
+
+						msg = "Obat "+kode_brg+" tidak ada dalam formularium perusahaan, apakah akan dilanjutkan ?";
+
+						
+
+						if(confirm(msg))
+
+						{
+
+							mygrid.cellById(rowId, 6).setValue(data.selling); // subtotal
+
+							mygrid.cellById(rowId, 15).setValue('t');
+
+							var jml = mygrid.cells(rowId,4).getValue(); // jumlah/qty
+
+							var harga = mygrid.cells(rowId,6).getValue(); // harga
+
+							var tuslah = mygrid.cells(rowId,7).getValue(); // tuslah
+
+							subtotal = (jml*harga)+parseFloat(tuslah);
+
+							mygrid.cellById(rowId, 8).setValue(subtotal); // subtotal
+
+							mygrid.editCell();										
+
+						}
+
+						else
+
+						{
+
+							mygrid.cellById(rowId, 2).setValue(0);
+
+							rCount = mygrid.getRowsNum();			
+
+							idna = rowId.split('-');
+
+							if(idna.length<=2)
+
+							{
+
+								//B:hitung footer
+
+								var sub_tot =0;
+
+								var vtuslah = 0;
+
+								var ctuslah = 0;
+
+								var totaldjamin = 0;
+
+								for(var i=0;i<rCount;i++)
+
+								{
+
+									if(mygrid.cells2(i,2).getValue()==1) // jika checked
+
+									{
+
+										totaldjamin += parseFloat(mygrid.cells2(i,8).getValue());
+
+									}									
+
+								}
+
+								total_dijamin.value = float2FormatMoney(totaldjamin);								
+
+								//E:hitung footer
+
+							}
+
+						}
+
+					}
+
+					$.post("?mod=resep_pasien&cmd=updateSession&{SID}", { rowId:rowId,cellId:cellInd,newValue:nValue,subtot:subtotal}, function(data){			
+
+						//alert(data);
+
+					}, "html");
+
+	
+
+			}, "json");
+
+			
+
+			rCount = mygrid.getRowsNum();			
+
+			idna = rowId.split('-');
+
+			if(idna.length<=2)
+
+			{
+
+				//B:hitung footer
+
+				var sub_tot =0;
+
+				var vtuslah = 0;
+
+				var ctuslah = 0;
+
+				var totaldjamin = 0;
+
+				for(var i=0;i<rCount;i++)
+
+				{
+
+					if(mygrid.cells2(i,2).getValue()==1) // jika checked
+
+					{
+
+						totaldjamin += parseFloat(mygrid.cells2(i,8).getValue());
+
+					}
+
+					total += parseFloat(mygrid.cells2(i,8).getValue());
+
+				}
+
+				total_dijamin.value = float2FormatMoney(totaldjamin);
+
+				total_nett.value = float2FormatMoney(total);
+
+				//E:hitung footer
+
+			}
+
+			footerCalc();			
+
+			return true;
+
+		}
+
+		
+
+		return true;
+
+	}
+
+
+
+	if(code==109) // - key
+
+	{
+
+		//mygrid.setCheckedRows(0,0);
+
+		var selectedId=mygrid.getSelectedRowId();
+
+		var rowIndex=mygrid.getRowIndex(selectedId);
+
+		mygrid.selectCell(rowIndex,2,true,true);		
+
+		mygrid.cells2(cellInd,2).setValue(0);
+
+	
+
+		var satuan = mygrid.cells(rowId,5).getValue();		
+
+		var kode_brg = mygrid.cells(rowId,13).getValue();
+
+		var asal = document.getElementById('asal_pasien').value;
+
+		var nValue = mygrid.cells(rowId,cellInd).getValue();
+
+		//--
+
+		var embalase = document.getElementById('embalase');
+
+		var totr = document.getElementById('totr');		
+
+		var total_nett = document.getElementById('total_nett');
+
+		var biaya_lain = document.getElementById('biaya_lain');
+
+		var total_potongan = document.getElementById('total_potongan'); // discount
+
+		var total_dijamin = document.getElementById('total_dijamin');
+
+		var total = document.getElementById('total');
+
+		var total_setelah_potongan = document.getElementById('total_setelah_potongan');
+
+		
+
+		if(mygrid.cells(rowId,3).getValue()=='')
+
+		{
+
+			alert('Tambah Barang Terlebih Dahulu');
+
+			mygrid.cells(rowId,2).setValue(0);
+
+			return false;
+
+		}
+
+
+
+		mygrid.cellById(rowId, 15).setValue('f');
+
+		
+
+		if(mygrid.cells(rowId,2).getValue()==0) // checked true
+
+		{
+
+			var hcid = document.getElementById('hcid').value;
+
+			var firm_id = document.getElementById('firm_id').value;
+
+			
+
+			//alert(hcid+" "+firm_id+" "+asal);
+
+			
+
+			$.post("?mod=resep_pasien&cmd=getHargaPerusahaan&{SID}", { KdBarang:kode_brg,NmSatuan:satuan,asal:asal,checked:true,hcid:hcid,firm_id:firm_id },function(data){
+
+					// set harga dulu
+
+					mygrid.cellById(rowId, 6).setValue(data.selling); // subtotal					
+
+					var jml = mygrid.cells(rowId,4).getValue(); // jumlah/qty
+
+					var harga = mygrid.cells(rowId,6).getValue(); // harga
+
+					var tuslah = mygrid.cells(rowId,7).getValue(); // tuslah
+
+					subtotal = (jml*harga)+parseFloat(tuslah);
+
+					mygrid.cellById(rowId, 8).setValue(subtotal); // subtotal
+
+					mygrid.editCell();
+
+					
+
+					$.post("?mod=resep_pasien&cmd=updateSession&{SID}", { rowId:rowId,cellId:cellInd,newValue:nValue,subtot:subtotal}, function(data){			
+
+						//alert(data);
+
+					}, "html");
+
+	
+
+			},"json");
+
+			
+
+			rCount = mygrid.getRowsNum();			
+
+			idna = rowId.split('-');
+
+			if(idna.length<=2)
+
+			{
+
+				//B:hitung footer
+
+				var sub_tot =0;
+
+				var vtuslah = 0;
+
+				var ctuslah = 0;
+
+				var totaldjamin = 0;
+
+				for(var i=0;i<rCount;i++)
+
+				{
+
+					if(mygrid.cells2(i,2).getValue()==1) // jika checked
+
+					{
+
+						totaldjamin += parseFloat(mygrid.cells2(i,8).getValue());
+
+					}
+
+					total += parseFloat(mygrid.cells2(i,8).getValue());
+
+				}
+
+				total_dijamin.value = float2FormatMoney(totaldjamin);
+
+				total_nett.value = float2FormatMoney(total);
+
+				//E:hitung footer
+
+			}
+
+			footerCalc();
+
+			return true;
+
+		}		
+
+		return true;
+
+	}
+
+	
+
+	return true;	
+
+});
+
+ 
+
+// ingak ingak, ambil isi cell
+
+// var value = grid.cells(rowId,columnIndex).getValue();
+
+
+
+//mygrid.enableMultiselect(true);
+
+// ganti dengan shortcut.js
+
+function domo(){
+	var keyStroke = whatOSthisMachine();
+	//alert(keyStroke);
+	
+	jQuery(document).bind('keydown', 'Alt+k',function (evt){
+		chooseDoctor();
+	});
+	jQuery(document).bind('keyup', 'Alt+x',function (evt){
+		chooseDosis();
+	});
+	jQuery(document).bind('keyup', 'Ctrl+y',function (evt){
+		chkFrom(MWJ_findObj('frm_main'));
+	});
+	jQuery(document).bind('keydown', 'Alt+z',function (evt){
+		if(document.getElementById('tipe_rawat').value == 'ipop') chooseResep();
+		else alert('Tekan F8 untuk pilihan IP/OP');
+	});
+	jQuery(document).bind('keydown', 'f2',function (evt){
+		//if(frm_input.is_racikan.checked) return false;
+		//else chooseObat(frm_input.kode_brg.value);
+	});
+	jQuery(document).bind('keydown', 'f4',function (evt){
+       var nama = mygrid.cells2(0,3).getValue();
+       if(nama!='' && document.getElementById('tipe_rawat').value == 'ipop')
+       {
+    	   chooseRegPatient();
+    	   window.location.replace('index.php?mod=resep_pasien&cmd=transaksi_apotek&info=clear&{SID}'); 
+       }
+       else if(nama=='' && document.getElementById('tipe_rawat').value == 'ipop')
+       {
+		 chooseRegPatient();
+       }
+	   else 
+		{alert('Tekan F8 untuk pilihan IP/OP');}
+	});
+	jQuery(document).bind('keydown', 'f8',function (evt){
+		if(document.getElementById('tipe_rawat').value=='otc')
+		{
+			changeTipeRawat('ipop',1);
+		}
+		else
+		{
+			return false;
+		}
+	});
+	jQuery(document).bind('keydown', 'f9',function (evt){
+		if(document.getElementById('tipe_rawat').value=='ipop')
+		{
+			changeTipeRawat('otc',1);
+		}
+		else
+		{
+			return false;
+		}
+	});	
+	//jQuery(document).bind('keydown', 'esc',function (evt){
+		//window.location.replace('?mod=resep_pasien&cmd=transaksi_apotek&{sid}');
+	//});
+	jQuery(document).bind('keydown',"Alt+w",function (evt){
+		if(document.getElementById('tipe_rawat').value == 'otc') chooseKaryawan();
+		else alert('Tekan F9 untuk pilihan OTC');
+	});	
+	
+	// tambah row
+	jQuery(document).bind('keydown', 'F12',function (evt) {
+		var selectedId=mygrid.getSelectedRowId();
+		if(selectedId==undefined || selectedId==null) selectedId='node-0';		
+		var n = selectedId.split('-');
+		var newId = n[0]+'-'+(parseFloat(n[1])+1);
+		//alert(newId);
+		$.post("?mod=resep_pasien&cmd=addRow&tipe=obat&{SID}", { newId:newId }, function(data){
+				mygrid.clearSelection();
+				mygrid.addRow(newId,",,,,0,,0,");				
+				mygrid.selectCell(mygrid.getRowsNum()-1,3,true,true);
+				mygrid.editCell();
+   	}, "html");
+		
+		//alert(newId);
+	});
+
+	// delete row
+	jQuery(document).bind('keyup', 'Alt+r',function (evt) {
+		var selectedId=mygrid.getSelectedRowId();
+		var rowIndex=mygrid.getRowIndex(selectedId);
+		
+		if(selectedId==undefined || selectedId==null) 
+		{
+			alert('{pilih item delete}');
+			return false;
+		}
+		
+		var args = getArgs();
+		mode = (args.mode)?args.mode:args.md;
+		if(mode!='' && mode=='edit_resep')
+		{		
+			msg = 'yakin akan menghapus item ini';				
+			if(confirm(msg))
+			{
+					//alert(selectedId);
+					//return false;
+					$.post("?mod=resep_pasien&cmd=deleteRow&tipe=obat&{SID}", { rowId:selectedId }, function(data){
+							mygrid.deleteRow(selectedId);
+							//alert(data);
+							var args = getArgs();
+							mode = (args.mode)?args.mode:args.md;
+							gltid = (args.gltid)?args.gltid:'';
+							kode = (args.kode)?args.kode:'';
+							kode_gk = (args.kode_gk)?args.kode_gk:'';
+							tgl = (args.tgl)?args.tgl:'';
+							hcid = (args.hcid)?args.hcid:document.getElementById('hcid').value;
+							firm_id = (args.firm_id)?args.firm_id:document.getElementById('firm_id').value;
+							
+							var addurl = '';
+							
+							if(mode==undefined)
+							{
+								mode = '';
+							}
+							
+							if(mode!='' || mode!=undefined || mode!=null)
+							{
+								addurl += "&md="+mode;
+							}
+							
+							if(gltid!='')
+							{
+								addurl += "&gltid="+gltid;
+							}
+							
+							if(kode!='')
+							{
+								addurl += "&kode="+kode;
+							}
+							
+							if(kode_gk!='')
+							{
+								addurl += "&kode_gk="+kode_gk;
+							}
+							
+							if(tgl!='')
+							{
+								addurl += "&tgl="+tgl;
+							}
+							
+							if(hcid!='')
+							{
+								addurl += "&hcid="+hcid;
+							}
+							
+							if(firm_id!='')
+							{
+								addurl += "&firm_id="+firm_id;
+							}
+													
+							//alert(addurl);						
+							window.location.replace('index.php?mod=resep_pasien&cmd=transaksi_apotek&actInp=deleteSuccess&{SID}'+addurl);
+				});	
+			}
+			else
+			{
+				return false;
+			}
+		}
+		else
+		{
+			//alert(selectedId);
+			$.post("?mod=resep_pasien&cmd=deleteRow&tipe=obat&{SID}", { rowId:selectedId }, function(data){
+				mygrid.deleteRow(selectedId);
+				//alert(data);
+				var args = getArgs();
+				mode = (args.mode)?args.mode:args.md;
+				gltid = (args.gltid)?args.gltid:'';
+				kode = (args.kode)?args.kode:'';
+				kode_gk = (args.kode_gk)?args.kode_gk:'';
+				tgl = (args.tgl)?args.tgl:'';
+				hcid = (args.hcid)?args.hcid:document.getElementById('hcid').value;
+				firm_id = (args.firm_id)?args.firm_id:document.getElementById('firm_id').value;
+				jamin = (args.jamin)?args.jamin:'f';	
+				var addurl = '';
+					
+				if(mode==undefined)
+				{
+					mode = '';
+				}
+						
+				if(mode!='' || mode!=undefined || mode!=null)
+				{
+					addurl += "&mode="+mode;
+				}
+							
+				if(gltid!='')
+				{
+					addurl += "&gltid="+gltid;
+				}
+
+						
+				if(kode!='')
+				{
+					addurl += "&kode="+kode;
+				}
+							
+				if(kode_gk!='')
+				{
+					addurl += "&kode_gk="+kode_gk;
+				}
+							
+				if(tgl!='')
+				{
+					addurl += "&tgl="+tgl;
+				}
+							
+				if(hcid!='')
+				{
+					addurl += "&hcid="+hcid;
+				}
+							
+				if(firm_id!='')
+				{
+					addurl += "&firm_id="+firm_id;
+				}
+				
+				if(jamin!='')
+				{
+					addurl += "&jamin="+jamin;
+				}
+											
+				//alert(addurl);						
+				window.location.replace('index.php?mod=resep_pasien&cmd=transaksi_apotek&actInp=deleteSuccess&{SID}'+addurl);
+			});
+		}
+	});
+	// ALT+O
+	jQuery(document).bind('keyup', 'alt+o',function (evt){
+		var rowId=mygrid.getSelectedRowId();
+		var rowIndex=mygrid.getRowIndex(rowId);
+		var rowAttr = mygrid.getRowAttribute(rowId,"class");
+		var parentId = mygrid.getRowAttribute(rowId,"title");
+
+		if(rowAttr==undefined || rowAttr==null) rowAttr=0;
+		if(parentId==undefined || parentId==null) parentId='';
+		//var n = rowId.split('-');
+		var last_id=mygrid.getRowId(mygrid.getRowsNum()-1);
+		var n = last_id.split('-');
+		var nama_brg = mygrid.cells(rowId,3).getValue();
+		var newId;
+		if(nama_brg=="" && rowId != "node-0")
+		{
+			newId = n[0]+'-'+(parseFloat(n[1]));	
+		}
+		else
+		{
+			newId = n[0]+'-'+(parseFloat(n[1])+1);
+		}
+		asl_pasien = document.getElementById('asal_pasien').value;
+		penjamin = document.getElementById('penjamin').value;
+		dept = document.getElementById('kode_otoritas_d').value;
+		//mode = document.getElementById('mode').value;
+		if(document.getElementById('tipe_rawat').value == 'ipop' && document.getElementById('norm').value == '')
+		{
+			alert('{Pilih pasien dahulu}');
+			if(document.getElementById('tipe_rawat').value == 'ipop') chooseRegPatient();
+			else alert('Tekan F8 untuk pilihan IP/OP');
+		}
+		else if(document.getElementById('tipe_rawat').value == 'otc' && (document.getElementById('nama_pasien').value == '' || document.getElementById('no_telp').value == ''))
+		{
+			alert('Masukan nama/telp pasien terlebih dahulu');					
+			mygrid.clearSelection();
+			document.getElementById('nama_pasien').focus();
+		}
+		else 
+		{
+			chooseObat(newId,rowAttr,parentId,asl_pasien,penjamin,dept);
+		}				
+		return true;
+	});
+	
+		jQuery(document).bind('keyup', 'Alt+c',function (evt){		
+		var args = getArgs();
+		//mode = (args.mode)?args.mode:args.md;
+		mode = document.getElementById('md').value;
+		if(mode!='' && mode=='edit_resep')
+		{
+			cancelResep();
+			return true;
+		}		
+	});
+	
+		
+	jQuery(document).bind('keyup', 'Alt+n',function (evt){		
+		var args = getArgs();
+		mode = (args.mode)?args.mode:args.md;
+		if(mode!='' && mode=='edit_resep')
+		{
+			tipe = document.getElementById('tipe_rawat').value;
+			if(confirm('yakin akan membuat resep baru ?'))
+			{
+				document.location.replace('?mod=resep_pasien&cmd=transaksi_apotek&info=clear&aksi=new&tipe='+tipe+'&{SID}');
+			}
+			else
+			{				
+				return false;
+			}
+			return true;
+		}		
+	});
+
+	/*jQuery(document).bind('keydown', 'return',function (evt){
+		var ind=mygrid.getSelectedCellIndex();
+		if(ind==3) {
+			if(frm_main.tipe_rawat.value == 'ipop' && frm_main.norm.value == '') alert('{Pilih pasien dahulu}');
+			else {
+				mygrid.selectCell(0,3,true,true);
+				chooseObat();
+			}
+		}
+	});*/
+}
+
+//jQuery(document).ready(domo);
+
+$(document).ready(function(){
+	var args = getArgs();
+	if (args.mode) var md = (args.mode!='')?args.mode:document.getElementById('md').value;
+	if (args.asl) var asl = args.asl;
+	domo();
+		
+	$("#nama_pasien").blur(function(){
+		if($("#tipe_rawat").val()=='otc')
+		{
+			nama_pasien = $("#nama_pasien").val();
+			$.post("?mod=resep_pasien&cmd=setSession&{sid}", { sess_name:'sessEmployee',sess_key:'nama_pasien',sess_value:nama_pasien }, function(data){ });
+		}
+	});
+
+	$("#no_telp").blur(function(){
+		if($("#tipe_rawat").val()=='otc')
+		{
+			no_telp = $("#no_telp").val();
+			$.post("?mod=resep_pasien&cmd=setSession&{sid}", { sess_name:'sessEmployee',sess_key:'no_telp',sess_value:no_telp }, function(data){  });
+		}
+	});
+});
+
+/* alternatif keystrokes/hotkeys dengan meng-include shortcut.js
+shortcut.add("Ctrl+E",function() {
+		alert("Ctrl+E");
+},{
+	'type':'keyup',
+	'propagate':true,
+	'target':document
+});
+*/
+{getDataReg}
+{getDataEmp}
+</script>
+
+<!-- end transaksi_farmasi_add -->
+
+

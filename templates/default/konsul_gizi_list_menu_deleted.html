@@ -1,0 +1,64 @@
+<!-- start konsul_gizi_list_menu_deleted.html -->
+<script language="JavaScript">
+<!--
+function refresh()
+{
+  window.location.replace(window.location);
+  return true;
+}
+//-->
+</script>
+<div class="general-container">
+<!-- BEGIN DYNAMIC BLOCK: legend_entry -->
+<!-- {LEGEND_IMG} {LEGEND_DESC} -->
+<!-- END DYNAMIC BLOCK: legend_entry -->
+
+    <table width="100%" class="typ1 strp">
+        <div class="header">{MENU_TITLE_LIST}</div>
+
+      <thead> 
+        <!-- <td width="57" align="center" bgcolor="677E88">{NO}</td> -->
+        <th width="50" align="center">{MENU_NO}</th>
+         <th width="164" align="center">{KATEGORI}</th>
+        <th width="164" align="center">{MENU_NAMA}</th>
+        <th width="123" align="center">{MENU_HARGA}</th>
+        <!-- <td width="100" align="center" bgcolor="677E88">{NO_REGISTRASI}</td> -->
+        <th width="146" align="center">{MENU_HARGA_P}</th>
+        <th width="300" align="center">{MENU_KET}</th>
+        <th width="121" align="center">{MENU_STATUS}</th>
+        <th align="center">&nbsp;</th>
+      </thead>
+      <tbody>
+      <!-- BEGIN DYNAMIC BLOCK: row -->
+      <tr> 
+        <td align="center">{VMENU_NO}</td>
+        <td align="center">{VKATEGORI}</td>
+        <td align="center">{VMENU_NAMA}</td>
+        <td align="right">{VMENU_HARGA}</td>
+        <td align="right">{VMENU_HARGA_P}</td>
+        <td align="center">{VMENU_KET}&nbsp;</td>
+        <td align="center">{VMENU_STATUS}</td>
+        <td width="25" align="center"><input type="button" name="batal" value="{BATAL}" onclick="if(confirm('{Anda_yakin_akan_membatalkan_penghapusan_data_menu} \'{VMENU_NAMA}\'?')) window.location.replace('?mod=konsul_gizi_menu&cmd=manage_menu_act_cancel_delete&mid={VMENU_MID}&{SID}');return false;">
+    	<!--<a href="?mod=konsul_gizi_menu&cmd=manage_menu_act_cancel_delete&mid={VMENU_MID}&{SID}" onClick="if(confirm('{Anda_yakin_akan_membatalkan_penghapusan_data_menu} \'{VMENU_NAMA}\'?')) window.location.replace(this.href);return false;"> 
+          {BATAL}-->
+          </a>
+    	 </td>
+      </tr>
+      <!-- END DYNAMIC BLOCK: row -->
+      </tbody>
+      <tfoot>
+          <tr>
+            <td colspan="8" class="paging">{PREVNEXT}</td>
+          </tr>
+          <tr>
+            <td colspan="8">
+            {KETERANGAN} :<br /> 
+            <span class="cito" style="width: 20px; display: inline-block; border: 1px solid #99BBE8;"></span> 
+                : {Tidak_Tersedia}        
+             </td>
+          </tr>
+      </tfoot>
+    </table>
+
+</div>
+<!-- end konsul_gizi_list_menu_deleted.html -->

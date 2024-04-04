@@ -1,0 +1,114 @@
+<!-- start patient_transfer -->
+<div class="popwrap">
+
+    <div class="popheader clear">
+
+        <form action="?mod=pasien_transfer&first_enter={FIRST_ENTER}" method="post" enctype="multipart/form-data" class="forms clear">
+            <input type="hidden" name="regpid" value="{VREGPID}" />
+            <input type="hidden" name="hbid" value="{VHBID}" />
+            <input type="hidden" name="pid" value="{VPID}" />
+            <input type="hidden" name="nama" value="{VNAMA}" />
+	    <input type="hidden" name="first_enter" value="{FIRST_ENTER}" />
+            <header>{TITLE}</header>
+            <div class="padding-10 form-bg">
+                <fieldset>
+                    <div>
+                        <label>{INFO_RUANG}</label>
+                    </div>
+                </fieldset>
+                <fieldset class="sxt">
+                    <div>
+                        <label><!-- {NO_RM} -->No. RM</label>
+                        <span>{VNO_RM}</span>                    
+                    </div>
+                </fieldset>
+                <fieldset class="fth">
+                    <div>
+                        <label>{NM}</label>
+                        <span>{VNM}</span>                    
+                    </div>
+                </fieldset>
+                <fieldset class="sxt">
+                    <div>
+                        <label>{KELAS}</label>
+                        <span>{VKELAS}</span>                    
+                    </div>
+                </fieldset>
+                <fieldset class="fth">
+                    <div>
+                        <label>{RUANG}</label>
+                        <span>{VRUANG}</span>                    
+                    </div>
+                </fieldset>
+                <fieldset class="sxt">
+                    <div>
+                        <label><!-- {NO_BED} -->No. BED</label>
+                        <span>{VNO_BED}</span>                    
+                    </div>
+                </fieldset>
+
+                <fieldset class="hlf">
+                    <div>
+                        <label>{KETERSEDIAAN_KAMAR_UNTUK_KELAS}</label>
+                        {ROOM_CLASS}
+                    </div>
+                </fieldset>
+                <fieldset class="hlf">
+                    <div>
+                        <label>{KETERSEDIAAN_KAMAR_UNTUK_RUANG}</label>
+                        {CB_ROOM}
+                    </div>
+                </fieldset>
+
+            </div>
+            <footer>
+                <fieldset class="hlf" style="display:none">
+                    <div>
+                        <label style="float: left;">{{Pasien Titipan}}</label>
+                        {cbReqHCID}
+                        <span class="red" style="color: #f00;">({{kelas berbeda bila pasien titipan, kosongkan jika bukan pasien titipan}}.)</span>
+                    </div>
+                </fieldset>
+                <input type='submit' class="btn btn-default" name="pilih" value="{PILIH}" />
+            </footer>
+        </form>
+    
+    </div>
+    
+    <div class="popcontent">
+        <table width="100%" class="typ1">   
+            <thead>
+                <th>{RUANG_/_KAMAR}</th>
+                <th>{{KELAS}}</th>
+                <th><!-- {NO._TEMPAT_TIDUR} -->Bed No</th>
+                <th>{NAMA_PASIEN}</th>
+                <!-- <th>{NO_PASIEN}</th> -->
+                <th>{TANGGAL_REG}</th>
+                <th>{STATUS}</th>
+            </thead>
+            <tbody>
+                <!-- BEGIN DYNAMIC BLOCK: row -->
+                <tr>
+                <td align="left" bgcolor="{BGCOL}">{ROOMNO}</td>
+                <td align="left" bgcolor="{BGCOL}">{VKELAS}</td>
+                <td align="center" bgcolor="{CBEDTYPE}">{BEDNO}{BEDTYPE}</td>
+                <td align="left" bgcolor="{BGCOL}">
+                    <!--{SEXIMG}-->{NAMA}
+                    <span>{NOREG}</span>
+                </td>
+                <!-- <td align="center" bgcolor="{BGCOL}">{NOREG}</td> -->
+                <td align="center" bgcolor="{BGCOL}">{VTANGGAL_REG}</td>
+                <td align="left" bgcolor="{BGCOL}">{VSTATUS}</td>
+                </tr>
+                <!-- END DYNAMIC BLOCK: row -->
+            </tbody>
+        </table>
+    </div>
+
+    <div class="popfooter">
+        <input name="Button" type="button" class="btn btn-primary"  value="{TUTUP}" onclick="window.close();" />
+    </div>
+
+</div>
+<!-- end patient_transfer -->
+

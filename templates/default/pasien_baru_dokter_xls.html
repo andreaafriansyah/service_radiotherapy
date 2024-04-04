@@ -1,0 +1,39 @@
+  <h1>Laporan Rekap Pasien Baru Bulan {m} Tahun {y} 
+	<table width="100%" class="typ1 strp">
+    <thead>
+    <tr>
+      <th rowspan="2">{{No}}</th>
+      <th rowspan="2">{{Deskripsi}}</th>
+      <th colspan="{colspan}" align="center" style="text-align:center !important">{{Tanggal}}</th>
+      <th rowspan="2" style="text-align:center !important">Total</th>
+    </tr>
+    <tr>
+      <!-- BEGIN DYNAMIC BLOCK: head_d -->
+      <th style="text-align:center !important">{d}</th>
+      <!-- END DYNAMIC BLOCK: head_d -->
+
+   </tr>
+    </thead>
+    <tbody>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr>
+      <td>{vno}</td>
+      <td>{vpelayanan}</td>
+      <!-- BEGIN DYNAMIC BLOCK: row_d -->
+      <td style="text-align:center !important">{vd}</td>
+      <!-- END DYNAMIC BLOCK: row_d -->
+      <td style="text-align:center !important"><b>{vd_subtotal}</b></td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+    </tbody>
+    <tfoot>
+      <tr>
+        <td colspan="2">{{Jumlah Kunjungan}}</td>
+        <!-- BEGIN DYNAMIC BLOCK: foot_d -->
+        <td style="text-align:center !important"><b>{fd}</b></td>
+        <!-- END DYNAMIC BLOCK: foot_d -->
+        <td style="text-align:center !important"><b>{fd_total}</b></td>
+      </tr>
+    </tfoot>
+  </table>
+

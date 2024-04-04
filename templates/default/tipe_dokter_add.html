@@ -1,0 +1,35 @@
+<!-- START: tipe_dokter_add.html -->
+
+<script type="text/javascript">
+  function doAdmit ()
+  {
+    if (!checkBlank(frm.groupname)) return false;
+    if (!checkBlank(frm.urutan)) return false;
+
+    if (confirm('Proses Data ? ')) frm.submit();
+
+        return false;
+  }
+</script>
+
+<form name="frm" id="frm" method="POST" action="?mod=masterdata_ruprak_nh&cmd=tipe_dokter_add&act=yes&{SID}" class="forms">
+  <input type="hidden" name="ttid" id="ttid" value="{VTTID}" />
+
+  <header>{TITLE}</header>
+
+  <div class="padding-10 form-bg">
+    <fieldset>
+      <div>
+        <label>{{Tipe Dokter}}</label>
+        <input type="text" name="ttname" id="ttname" value="{VTTNAME}" placeholder="Contoh : Standard" />
+      </div>
+    </fieldset>
+  </div>
+
+  <footer>
+      <input class="btn btn-primary" type="button" name="save" id="save" value="{{Simpan}}" onclick="doAdmit();" />
+      <input class="btn btn-default" type="button" name="close" id="close" value="{{Tutup}}" onclick="window.close();" />
+  </footer>
+</form>
+
+<!-- END: tipe_dokter_add.html -->

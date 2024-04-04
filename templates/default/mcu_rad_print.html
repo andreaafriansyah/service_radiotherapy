@@ -1,0 +1,32 @@
+<!--start mcu_rad_print.html-->
+<div class="print_function">
+	<input type="button" value="PRINT" onclick="window.print();" />
+</div>
+<!-- B: Print Render -->
+<div class="print">
+
+<h1>
+    <div>
+        Medical Record Number
+        <span>{VNOREKMED}</span>
+    </div>
+    Pemeriksaan Radiologi
+    <span>X Ray Examination</span>
+</h1>
+
+<table width="100%">
+    <tbody>
+        <!-- BEGIN DYNAMIC BLOCK: rad -->
+        <tr> 
+            <td class="label">{VJNS}</td>
+        </tr>
+        <tr> 
+            <td>{VDIAG}</td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: rad -->
+    </tbody>
+</table>
+
+</div>
+<!-- E: Print Render -->
+<!--end mcu_rad_print.html-->

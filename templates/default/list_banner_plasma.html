@@ -1,0 +1,109 @@
+<!-- start lokasi_setup.html -->
+<script language="javascript">
+    $(document).ready(function(){
+        $("#legend-toggle").click(function(){
+            $("#legend").slideToggle();
+        });
+    });
+
+    function add_banner(){
+        window.open("?mod=plasma_socket_nh&cmd=add_banner&{SID}", "_blank", "scrollbars=yes,resizable=yes,top=150,left=250,width=900,height=320")
+    }
+
+
+    function edit_banner(pbid)
+    {
+        window.open("?mod=plasma_socket_nh&cmd=add_banner&pbid="+pbid+"&{SID}", "_blank", "scrollbars=yes,resizable=yes,top=150,left=250,width=900,height=320")
+    }
+
+    function hapus_banner(pbid)
+    {
+        if (confirm("Apakah anda yakin ingin menghapus banner plasma ini ? ") == true) {
+            window.open("?mod=plasma_socket_nh&cmd=add_banner_save&del=t&pbid="+pbid+"&{SID}", "_blank", "scrollbars=yes,resizable=yes,top=150,left=250,width=900,height=320")   
+        }else{
+            
+        }
+    }
+</script>
+<style>
+.btnx {
+  background-color: #d54848;
+  border: none;
+  color: white;
+  padding: 8px 8px;
+  font-size: 11px;
+  font-weight: bold;
+  cursor: pointer;
+  margin-right: 10px;
+  float: right;
+  margin-right: -10px;
+  margin-top: -6px;
+  border-top-left-radius: 10px;
+  border-bottom-left-radius: 10px;
+}
+
+/* Darker background on mouse-over */
+.btnx:hover {
+  background-color: #8e3535;
+  color: white;
+}
+</style>
+<div id="legend">
+    <div class="legend-container">
+        <table width="100%" class="typ2">
+            <tr>
+                <td colspan="4">Legenda</td>
+            </tr>
+            <tr>
+                <td width="25%"><i style="font-size: 14px;margin-right: 10px; color: #3276B1;" class="fa fa-edit" title="Edit"></i> : Edit</td>
+                <td width="25%"><i style="font-size: 14px;margin-right: 10px; color: #3276B1;" class="fa fa-trash" title="Hapus"></i> : Hapus</td>
+                <td width="25%"></td>
+                <td width="25%"></td>
+            </tr>
+        </table>  
+    </div>
+</div>
+<div class="general-container">
+    <form action="?mod=plasma_socket&cmd=banner" method="POST" id="frm1" name="frm1" class="forms">
+        <header>
+            <a class="btnx" id="legend-toggle"><i class="fas fa-info-circle"></i> Keterangan Icon</a>
+            Banner Plasma Antrian
+        </header>
+        <div class="padding-10 form-bg">
+            <fieldset>
+                <div>
+                    <label class="float-fix">Lokasi</label>
+                    {CBLOKASI}
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <input type="button" value="Tambah" class="btn btn-default"  onclick="add_banner();" /> &nbsp; 
+            <input type="submit" value="Cari" class="btn btn-primary"  name="search"/> &nbsp;
+        </footer>
+    </form>
+    <table width="100%" class="typ1 strp">
+        <thead>
+            <tr>
+                <th width="3%">No.</th>
+                <th>Banner</th>
+                <th>Lokasi</th>
+                <th width="15%">Fungsi</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr>
+                <td align="center">{vno}</td>
+                <td>{banner}</td>
+                <td>{vname}</td>
+                <td align="center">
+                    <i style="font-size: 18px;margin-right: 10px; color: #3276B1;" class="fa fa-edit" title="Edit" onclick="edit_banner('{vpbid}')"></i>
+                    <i style="font-size: 18px;margin-right: 10px; color: #3276B1;" class="fa fa-trash" title="Hapus" onclick="hapus_banner('{vpbid}')"></i>
+                </td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+    </table>
+</div>
+<!-- end lokasi_setup.html -->

@@ -1,0 +1,58 @@
+<!-- start search_by_date -->
+<script>
+function toogle_child(obj,id,m)
+{	
+	if (obj.checked==true)
+	{
+		for (i=1;i<=m;i++)		
+		{
+			child = MWJ_findObj('t['+i+']');
+			child.checked = true;
+		}
+	}else
+	{
+		for (i=1;i<=m;i++)		
+		{
+			child = MWJ_findObj('t['+i+']');
+			child.checked = false;
+		}
+	}
+	return true;
+}
+</script>
+
+	<form name="frm" id="frm" action="" method="GET" class="forms" style="margin-bottom: 0;">
+		<header>Cari Jurnal Transaksi - UMUM</header>
+		<input type="hidden" name="mod" value="{CTRL}">
+		<input type="hidden" name="cmd" value="{CMD}">
+		<input type='hidden' name="{SESSNAME}" value="{RSID}">
+		<!-- BEGIN DYNAMIC BLOCK: addh -->
+		 {ADDHIDDEN}
+		<!-- END DYNAMIC BLOCK: addh -->
+		<div class="padding-10 form-bg">
+			
+			<!-- BEGIN DYNAMIC BLOCK: addtgl -->
+			<fieldset class="fth">
+				<div>
+					<label class="float-fix">Periode</label>
+					<input class="float" style="width: 35%" type='text' class='textbox' name="startdate" value="{VSTGL}" size='11' maxlength='10'>
+					<span class="float fas fa-calendar-alt append" style="margin-right: 2px;" onclick="return showCalendar('startdate', 'dd-mm-y')"></span>
+					<input class="float" style="width: 35%" type='text' class='textbox' name="enddate" value="{VETGL}" size='11' maxlength='10'>
+					<span class="float fas fa-calendar-alt append" onclick="return showCalendar('enddate', 'dd-mm-y')"></span>
+				</div>
+			</fieldset>
+			<!-- END DYNAMIC BLOCK: addtgl -->
+			<!-- BEGIN DYNAMIC BLOCK: addtr -->
+			 {VADDTR} 
+			<!-- END DYNAMIC BLOCK: addtr -->
+
+		</div>
+		<footer>
+			<div class="left">	
+				<input class="btn btn-default" type='button' class='buttons' value="Buat Jurnal Manual" onclick="window.location.replace('?mod=accounting&cmd=manual_journal&{SID}&__submenu=1');">
+			</div>
+		    <input class="btn btn-primary" type="submit" value=" search ">
+	    </footer>
+	</form>
+<!-- end search_by_date -->
+

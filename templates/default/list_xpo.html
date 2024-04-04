@@ -1,0 +1,33 @@
+<!-- START: list_xpo.html -->
+<div class="popwrap">
+    <div class="popcontent">
+        <table width="100%" class="typ1 strp">
+            <div class="header">{TITTLE}</div>
+            <thead align="center">
+                <tr>
+                    <th width="5%">No.</th>
+                    <th width="15%">NO RGN</th>
+                    <th width="15%">NO XPO</th>
+                    <th width="20%">Tgl. Penerimaan</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- BEGIN DYNAMIC BLOCK: row -->
+                <tr>
+                    <td>{vno}</td>
+                    <td>{grn}</td>
+                    <td>{xpo}</td>
+                    <td>{trans_date}</td>
+                </tr>
+                <!-- END DYNAMIC BLOCK: row -->                    
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td colspan="4" align="right" class="paging">&nbsp;</td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+</div>
+
+<!-- END: list_xpo.html --> 

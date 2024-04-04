@@ -1,0 +1,110 @@
+<!-- start user_hakakses.html -->
+<script language='javascript'>
+function toogle_child(obj,id,m)
+{	
+	if (obj.checked==true)
+	{
+		for (i=1;i<=m;i++)		
+		{
+			child = MWJ_findObj('t['+id+']['+i+']');
+			child.checked = true;
+		}
+	}else
+	{
+		for (i=1;i<=m;i++)		
+		{
+			child = MWJ_findObj('t['+id+']['+i+']');
+			child.checked = false;
+		}
+	}
+	return true;
+}
+function toogle_parent(idparent,m)
+{
+	var toogle;
+	toogle=true;
+	for (i=1;i<=m;i++)		
+	{
+		child = MWJ_findObj('t['+idparent+']['+i+']');
+		if (child.checked == false)
+		{
+			toogle=false;
+		}
+	}
+	if (toogle==true)
+	{
+		child = MWJ_findObj('t['+idparent+']['+0+']');
+		child.checked = true;
+	}
+	else
+	{
+		child = MWJ_findObj('t['+idparent+']['+0+']');
+		child.checked = false;
+	}
+}
+
+function showHide(num,maxnum,selfa)
+{
+  var ob,i;
+
+  for (i=1; i<= maxnum; i++)
+  {
+    ob = MWJ_findObj('trc['+num+']['+i+']',0).style.display;
+    if (ob == '')
+    {
+       MWJ_findObj('trc['+num+']['+i+']',0).style.display = 'none';
+       selfa.innerHTML = '[+]';
+    }
+    else
+    {
+       MWJ_findObj('trc['+num+']['+i+']',0).style.display = '';
+       selfa.innerHTML = '[-]';
+    }
+  }
+}
+
+</script>
+<h1>{TITLE}</h1>
+<form name="frm" action="?mod=masterdata_user&cmd=akses_user_act&{SID}" method="post">
+	<input type="hidden" name="login_id" value="{VLOGIN_ID}">
+	<input type="hidden" name="act" value="{VACT}">
+	<table width="100%">
+	<tr>
+		<td width="20%" class="label">
+			{NAMALOG}
+		</td>
+		<td>
+			{VNAMALOG}
+		</td>
+	</tr>
+	<tr>
+		<td class="label">
+			{NAMAASLI}
+		</td>
+		<td>
+			{VNAMAASLI}
+		</td>
+	</tr>
+	<tr>
+		<td class="label" colspan="2">
+			Access permission
+		</td>
+    </tr>
+    <tr>
+		<td colspan="2">
+			<table width="100%">
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			 {VMOD}
+			<tr style="display:none;" id="trc[{VNO}][{VMO}]">
+				<td>
+					<input type="checkbox" name="asmid[{VAMID}][{VASMID}]" id="t[{VNO}][{VMO}]" value="{VASMID}" {check} onclick="toogle_parent({VNO},{VMAX});">{VDESC}
+				</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+			</table>
+		</td>
+	</tr>
+	</table>
+	<input type="submit" name="submit" value="Submit"> <input type="button" name="cancel" value="{Kembali}" onclick="window.history.back(-1);">
+</form>
+<!-- end user_hakakses.html -->

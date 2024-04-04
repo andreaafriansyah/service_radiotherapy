@@ -1,0 +1,62 @@
+<!-- start tambah_setup_bloodbank -->
+<script language="JavaScript">
+
+function chkform_addform(frm)
+{
+	if (!checkBlank(frm.nama)) return false;
+	if (!checkBlank(frm.satuan)) return false;
+	if (!checkBlank(frm.shortname)) return false;
+	if (!checkBlankAndNumber(frm.harga)) return false;
+	if (!checkBlankAndNumber(frm.harga_pr)) return false;
+	return true;
+}
+
+</script>
+  <form name="addform" action="?mod=tambah2_setup_bloodbank" method="post" onSubmit="return chkform_addform(this)">
+  <table width="100%"    >
+    <tr bgcolor="#000000"> 
+      <td colspan="2"></td>
+    </tr>
+    <tr> 
+      <td colspan="2" align="center" bgcolor="#677E88"><font color="#FFFFFF">{TITLE}</font></td>
+    </tr>
+    <tr bgcolor="#000000"> 
+      <td colspan="2"></td>
+    </tr>
+    <tr > 
+      <td width="42%" bgcolor="#f5f5f8">{NAMA}</td>
+      <td width="58%">:&nbsp; <input name="nama" type="text"  maxlength="64"></td>
+    </tr>
+    <tr > 
+      <td bgcolor="#f5f5f8">{GROUP}</td>
+      <td>:&nbsp;&nbsp;{VRAD_GROUP}</td>
+    </tr>
+    <tr > 
+      <td bgcolor="#f5f5f8">{SATUAN}</td>
+      <td>:&nbsp;
+      <input name="satuan" type="text"  maxlength="64" /></td>
+    </tr>
+    <tr >
+      <td bgcolor="#f5f5f8">{SHORTNAME}</td>
+      <td>:&nbsp;
+      <input name="shortname" type="text"  maxlength="64" /></td>
+    </tr>
+    <tr >
+      <td bgcolor="#f5f5f8">{HARGA}</td>
+      <td>:&nbsp;
+      <input type="text" name="harga"  maxlength="64" /></td>
+    </tr>
+    <tr >
+      <td bgcolor="#f5f5f8">{HARGA_Pr}</td>
+      <td>:&nbsp;
+      <input type="text" name="harga_pr"  maxlength="64" /></td>
+    </tr>
+    <tr >
+      <td bgcolor="#f5f5f8">{KODE_TRANS}</td>
+      <td>:&nbsp;&nbsp;{V_KODE_TRANS}</td>
+    </tr>
+  </table>
+<br><input type="Submit" name="submit" value="{SIMPAN}" > 
+        <input type="button" name="close" value="{BATAL}"  onClick="window.close();">
+  </form>
+<!-- end tambah_setup_bloodbank -->

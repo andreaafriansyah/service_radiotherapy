@@ -1,0 +1,65 @@
+<!-- start rehab_list_order.html -->
+<script language="javascript">
+
+function printx(){
+
+	document.getElementById('printnya').style.display='none';
+	window.print();
+	document.getElementById('printnya').style.display='';
+
+	}
+</script>
+<div class="print_function" id="printnya">
+
+<input type="button" value="Print" onclick="printx();" />
+<input type="button" value="Tutup" onclick="window.close();" />
+</div>
+<h1>{TITLE_LIST_ORDER}</h1>
+<div class="print">
+  <table width="100%" border="1" style="border: solid 1px">
+  	<thead> 
+	    <tr>
+            <th width="15" align="center" >{NO}</th>
+            <th width="75" align="center" >{TGL_ORDER}</th>
+            <th width="75" align="center" >NO.ORDER</th>
+            <th width="75" align="center" >NO.REG.</th>
+            <th width="75" align="center" >{NO_RM}</th>
+            <th align="center">{NM_PASIEN}</th>
+            <th width="200" align="center">{JNS_PASIEN}&nbsp;</th>
+				<th width="134" align="center">{{NOTES}}</th>
+        <th width="150" align="center">{TINDAKAN PESANAN}</th>
+				<th width="150" align="center">Catatan Klinis</th>
+				<th width="150" align="center">{{RESULT}}</th>
+				<th width="150" align="center">{{ID ALAT}}</th>
+				<th width="150" align="center">{{PEMERIKSA}}</th>
+				<th width="150" align="center">{{TGL UPDATE}}</th>
+				<th align="center" >{{STATUS PEMBAYARAN}}</th>
+            <th align="center" >{STATUS}</th>
+        </tr>
+	</thead>
+  {KOSONG} 
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+    <td align="center">{VNO}</td> 
+    <td align="center">&nbsp;{VTGL_ORDER}</td>
+    <td align="center">{VNO_ORDER}</td>
+    <td align="center">{VNOREG}</td>
+    <td align="center">&nbsp;{VNO_RM}</td>
+    <td > {VSEX}&nbsp;{VNM_PASIEN}</td>
+    <td align="left">&nbsp;{VJNS_PASIEN}</td>    
+				<td align="left" >{vtindak}&nbsp;</td>
+				<td align="left" >{VTREAT}&nbsp;</td>
+        <td align="left" >{CAT_KLINIS}&nbsp;</td>
+				<td align="left" >{VRESULT}&nbsp;</td>
+				<td align="left" >{VALAT}&nbsp;</td>
+				<td align="left" >{VPEMERIKSA}&nbsp;</td>
+				<td align="left" >{VLAST}&nbsp;</td>
+				<td align="center" >{VSTATUS_BAYAR}</td>
+				<td align="center" >{VSTATUS}</td>
+    </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+</table>
+  <p>&nbsp;</p>
+</div>
+<!--iframe name="printable" src="?mod=auto_refresh&cmd=rehab_medik_check_order&first=t&{SID}" height="1" width="1"-->
+<!-- end rehab_list_order.html -->

@@ -1,0 +1,11 @@
+<?xml version="1.0"?>
+<layout>
+<top>
+<part type="graphical" name="user" sub="auth" />
+<part type="graphical" name="purchasing" sub="view_module_name" />
+<part type="graphical" name="purchasing" sub="purchasing_menu" />
+<part type="graphical" name="purchasing" sub="purchasing_submenu" />
+</top>
+<mid><part type="graphical" name="farmasi_report" sub="report_po" /></mid>
+<low><part type="graphical" name="blank" sub="blank" /></low>
+</layout>

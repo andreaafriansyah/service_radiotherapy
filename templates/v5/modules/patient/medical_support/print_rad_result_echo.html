@@ -1,0 +1,356 @@
+<link rel="stylesheet" type="text/css" media="screen" href="{RELPATH}/css/invoice.min.css">
+
+<!-- widget grid -->
+<section id="widget-grid" class="">
+
+	<!-- row -->
+	<div class="row">
+
+		<!-- NEW WIDGET START -->
+		<article class="col-xs-12 col-sm-12 col-md-12 col-lg-12">
+
+			<!-- Widget ID (each widget will need unique ID)-->
+			<div class="jarviswidget well jarviswidget-color-darken" id="wid-id-0" data-widget-sortable="false" data-widget-deletebutton="false" data-widget-editbutton="false" data-widget-colorbutton="false">
+				<!-- widget options:
+				usage: <div class="jarviswidget" id="wid-id-0" data-widget-editbutton="false">
+
+				data-widget-colorbutton="false"
+				data-widget-editbutton="false"
+				data-widget-togglebutton="false"
+				data-widget-deletebutton="false"
+				data-widget-fullscreenbutton="false"
+				data-widget-custombutton="false"
+				data-widget-collapsed="true"
+				data-widget-sortable="false"
+
+				-->
+				<header>
+					<span class="widget-icon"> <i class="fa fa-barcode"></i> </span>
+					<h2>Item #44761 </h2>
+
+				</header>
+
+				<!-- widget div-->
+				<div>
+
+					<!-- widget edit box -->
+					<div class="jarviswidget-editbox">
+						<!-- This area used as dropdown edit box -->
+
+					</div>
+					<!-- end widget edit box -->
+
+					<!-- widget content -->
+					<div class="widget-body no-padding">
+
+						<div class="widget-body-toolbar">
+
+							<div class="row">								
+
+								<div class="col-sm-12 text-align-right">
+
+									<!-- BEGIN DYNAMIC BLOCK: rprint -->
+									<div class="btn-group" id="bprint">
+										<a href="javascript:void(0)" class="btn btn-sm btn-primary" data-btn="print"> <i class="fa fa-edit"></i> {{Cetak}} </a>
+									</div>
+									<!-- END DYNAMIC BLOCK: rprint -->
+
+									<div class="btn-group" id="bclose">
+										<a href="javascript:void(0)" class="btn btn-default" data-dismiss="modal"> <i class="fa fa-plus"></i> {{Tutup}} </a>
+									</div>
+
+								</div>
+
+							</div>
+
+						</div>
+
+						<div class="padding-10">
+							<br>
+							<div class="pull-left">
+								<img src="{vimg}" style="width: 120px;height: 110px;float: left;">
+
+								<address>
+									<br>
+									<strong>{company_name}</strong>
+									<br>
+									{company_address}
+									<br>
+									{city} - {provinsi}
+									<br>
+									<abbr title="Phone">P:</abbr> {company_phone}
+								</address>
+							</div>
+							<div class="pull-right">
+								<h1 class="font-300">Hasil Pemeriksaan Radiologi</h1>
+							</div>
+							<div class="clearfix"></div>
+							<br>
+							<div class="row">
+								<div class="col-sm-9">
+
+									<table style="width:100%;" class="hinfo2">
+										<tbody>
+											<tr>
+												<td width="10%" >Nama</td>
+												<!-- <td class="name" colspan="4">&nbsp;SEM KOBAK </td> -->
+												<td width="20%">: {name_real}</td>
+												<td width="15%">No.Order</td>
+												<td width="30%">: {no_order}</td>
+											</tr>
+											<tr>
+												<td>Umur</td>
+												<td >: {umur}</td>
+												<td>Tgl. Pemeriksaan</td>
+												<td>: {tgl_periksa}</td>
+											</tr>
+											<tr>
+												<td>No Photo</td>
+												<td>: {no_photo}</td>
+												<td>Poliklinik</td>
+												<td>: {name_formal}, {class_name}</td>
+											</tr>
+											<tr>
+												<td>Penjamin</td>
+												<td>: {ifirm_name}</td>
+												<td>Dokter Pengirim</td>
+												<td>: {rujukan_dari}</td>
+											</tr>
+											<tr>
+												<td>Jenis Kelamin</td>
+												<td>: {gender}</td>
+												<td>Alamat</td>
+												<td>: {address}</td>
+											</tr>
+										</tbody>
+									</table>									
+									<br>									
+								</div>								
+							</div>
+
+			        <!-- <table class="table table-hover"> -->
+								<!-- BEGIN DYNAMIC BLOCK: row -->
+								<!-- END DYNAMIC BLOCK: row -->
+<table width="100%">
+		<tr>
+			<td colspan="2">
+					<!-- BEGIN DYNAMIC BLOCK: row -->
+					<!-- END DYNAMIC BLOCK: row -->
+					<table width="100%" style="display: {disp_print}">
+				    <tr>
+				        <th></th>
+				        <th>pengukuran</th>
+				        <th>hasil</th>
+				        <th>normal</th>
+				        <th>pengukuran</th>
+				        <th>hasil</th>
+				        <th>normal</th>
+				    </tr>
+				    <tr>
+				        <td align="center">Aorta</td>
+				        <td align="center">Root Dimension</td>
+				        <td align="center">{hasil1}</td>
+				        <td align="center">20-37 mm</td>
+				        <td align="center">LV EDD</td>
+				        <td align="center">{hasil2}</td>
+				        <td align="center">35-52 mm</td>
+				    </tr>
+				    <tr>
+				        <td align="center">Atrium Kiri</td>
+				        <td align="center">Dimension</td>
+				        <td align="center">{hasil3}</td>
+				        <td align="center">15-40 mm</td>
+				        <td align="center">ESD</td>
+				        <td align="center">{hasil4}</td>
+				        <td align="center">26-36 mm</td>
+				    </tr>
+				    <tr>
+				        <td align="center"></td>
+				        <td align="center">LA/AO Ratio</td>
+				        <td align="center">{hasil5}</td>
+				        <td align="center">{hasil6}</td>
+				        <td align="center">IVSD</td>
+				        <td align="center">{hasil7}</td>
+				        <td align="center">7-11 mm</td>
+				    </tr>
+				    <tr>
+				        <td align="center">Vertikel Kanan</td>
+				        <td align="center">Dimension</td>
+				        <td align="center">{hasil8}</td>
+				        <td align="center">< 42 mm</td>
+				        <td align="center">IVSS</td>
+				        <td align="center">{hasil9}</td>
+				        <td align="center">{hasil10}</td>
+				    </tr>
+				    <tr>
+				        <td align="center">Fungsi Jantung</td>
+				        <td align="center">EF</td>
+				        <td align="center">{hasil11}</td>
+				        <td align="center">53-77 %</td>
+				        <td align="center">PW dtl</td>
+				        <td align="center">{hasil12}</td>
+				        <td align="center">7-11 mm</td>
+				    </tr>
+				    <tr>
+				        <td align="center">Katup Mitral</td>
+				        <td align="center">EPSS</td>
+				        <td align="center">{hasil13}</td>
+				        <td align="center">< 10 mm</td>
+				        <td align="center">PW stl</td>
+				        <td align="center">{hasil14}</td>
+				        <td align="center">{hasil15}</td>
+				    </tr>
+				    <tr>
+				        <td align="center"></td>
+				        <td align="center">MVA</td>
+				        <td align="center">{hasil16}</td>
+				        <td align="center">> 3cm2</td>
+				        <td align="center">PVaCT</td>
+				        <td align="center">{hasil17}</td>
+				        <td align="center">{hasil18}</td>
+				    </tr>
+				    <!-- <tr>
+				        <td colspan="7">
+				            <input type="radio" name="tipe_echo" value="1" {tipe_echo1}  onclick="show1();"> Anak
+				            <input type="radio" name="tipe_echo" value="2" {tipe_echo2}  onclick="show2();"> Dewasa
+				        </td>
+				    </tr> -->
+				</table>
+				<table width="100%" id="dewasa" style="display: {DISP_OLD}">
+    <tr>
+        <td class="label" width="30%">Katup Mitral</td>
+        <td width="70%">Katup Mitral : {hasil19}</td>
+    </tr>
+    <tr>
+        <td class="label" width="30%">Katup Trikuspid</td>
+        <td width="70%">Katup Trikuspid : {hasil20}</td>
+    </tr>
+     <tr>
+        <td class="label" width="30%">Katup Plumonal</td>
+        <td width="70%">Katup Plumonal : {hasil21}</td>
+    </tr>
+     <tr>
+        <td class="label" width="30%">Katup Aorta</td>
+        <td width="70%">Katup Aorta : {hasil22}</td>
+    </tr>
+     <!-- <tr>
+        <td class="label" width="30%">Penemuan Komentar</td>
+        <td width="70%">{hasil23}</td>
+    </tr> -->
+     <tr>
+        <!-- <td class="label" width="30%">Dim Ruang Jantung</td> -->
+        <td width="70%">Dim Ruang Jantung : {hasil24}</td>
+    </tr>
+     <tr>
+        <!-- <td class="label" width="30%">LVH</td> -->
+        <td width="70%">LVH : {hasil25}</td>
+    </tr>
+     <tr>
+        <!-- <td class="label" width="30%">Kontraktilitas LV</td> -->
+        <td width="70%">Kontraktilitas LV : {hasil26} LVEF {hasil27}  %</td>
+    </tr>
+     <tr>
+        <!-- <td class="label" width="30%">Analisa Segmental</td> -->
+        <td width="70%">Analisa Segmental : {hasil28}</td>
+    </tr>
+    <!--  <tr>
+        <td class="label" width="30%">Katup-katup</td>
+        <td width="70%">{hasil29}</td>
+    </tr> -->
+     <tr>
+        <!-- <td class="label" width="30%">Doppler E/A Ratio</td> -->
+        <td width="70%">Doppler E/A Ratio : {hasil30}</td>
+    </tr>
+    <tr>
+        <!-- <td class="label" width="30%">Fungsi Distolik</td> -->
+        <td width="70%">Fungsi Distolik : {hasil31}</td>
+    </tr>
+    <tr>
+        <!-- <td class="label" width="30%">Fungsi RV</td> -->
+        <td width="70%">Fungsi RV : {hasil32}</td>
+    </tr>
+    <tr>
+        <!-- <td class="label" width="30%">Lain-lain</td> -->
+        <td width="70%">Lain-lain : {hasil33}</td>
+    </tr>
+    <tr>
+        <!-- <td class="label" width="30%">Kesimpulan</td> -->
+        <td width="70%">Kesimpulan : {hasil34}</td>
+    </tr>
+</table>
+				<table width="100%" id="anak" style="display: {DISP_CHILD}">
+				    <tr>
+				        <!-- <td class="label" width="30%">Kesimpulan</td> -->
+				        <td>Kesimpulan : {hasil35} </td>
+				    </tr>
+				    <tr>
+				        <!-- <td class="label" width="30%">Kesan</td> -->
+				        <td>Kesan : {hasil36} </td>
+				    </tr>
+				</table>
+			</td>
+        </tr>
+	</table>
+
+							<div class="invoice-footer">
+								<div class="row">
+
+									<table class="table table-hover">
+										<tbody style="border: ;">
+											<tr>
+											<td width="60%" style="vertical-align:bottom;">&nbsp;</td>
+										  <td align="center">
+												<div style="height: 60px;">Dokter Ahli Radiologi</div>
+												<div>({VDOK_TESTER})</div>
+											</td>
+										</tr>
+										</tbody>
+									</table>
+
+							</div>
+						</div>
+
+					</div>
+					<!-- end widget content -->
+
+				</div>
+				<!-- end widget div -->
+
+			</div>
+			<!-- end widget -->
+
+		</article>
+		<!-- WIDGET END -->
+
+	</div>
+
+	<!-- end row -->
+
+</section>
+<!-- end widget grid -->
+
+<!-- MODAL TEMPLATE -->
+<div class="modal fade" id="myModal" tabindex="-1" role="dialog" aria-labelledby="myModal" aria-hidden="true">
+	<div class="modal-dialog"></div>
+</div>
+
+<template id="tplModalImages">
+	<div class="modal-content modal-lg">
+		<div class="modal-header">
+			<button type="button" class="close" data-dismiss="modal" aria-hidden="true">
+				&times;
+			</button>
+			<h4 class="modal-title">
+				Upload Image Radiology
+			</h4>
+		</div>
+
+		<div class="modal-body no-padding">
+			<div id="imgRad">OKOKOKOK</div>			
+		</div>
+	</div><!-- /.modal-content -->
+</template>
+
+<!-- LOAD JS FILE -->
+<script src="{RELPATH}/modules/patient/medical_support/medical_support.js"></script>
+

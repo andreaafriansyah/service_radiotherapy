@@ -1,0 +1,128 @@
+<!-- start laporan_dokter.html -->
+<script language="JavaScript">
+
+ function isi_formula(isi,id)
+{
+
+	
+	frm = MWJ_findObj('frm_soap');
+	obj = frm.textarea_2;
+	var a = new String(isi);
+	
+	obj.value = a;
+	
+	
+}
+function disable_formSOAP(frm)
+{
+    frm.tanggal.disabled = true;
+    frm.waktu.disabled = true;
+    frm.diagnosa_s.disabled = true;
+    frm.diagnosa_o.disabled = true;
+    frm.diagnosa_a.disabled = true;
+    frm.diagnosa_p.disabled = true;
+    //frm.submit.disabled = true;
+    alert('{Anda Tidak Bisa Input Data Untuk Registrasi Pasien yang Lalu} !');
+}
+
+
+function check_formAddSOAP(frm)
+{
+  if (!checkBlank(frm.diagnosa_s)) return false;
+  if (!checkBlank(frm.diagnosa_o)) return false;
+  if (!checkBlank(frm.diagnosa_a)) return false;
+  if (!checkBlank(frm.diagnosa_p)) return false;
+  frm.data.value = document.drew.getData();
+  return true;
+}
+
+function cek(a){			
+	var c = MWJ_findObj('obt_alergi');		
+	obt = document.getElementById('obt');
+	if(a=="t"){	
+		//c.disabled=false;
+		obt.style.display="";
+		c.focus();
+	}
+	else{	
+		c.disabled="true";
+		obt.style.display="none";
+	}
+}
+function fungsi_bmi()
+{
+
+	A=document.frm_soap.height_2.value;
+	B=document.frm_soap.weight.value;
+
+	if(A!='' && B!='')
+	{
+		A=A/100;
+	
+		C = B/(A*A);
+		
+		document.frm_soap.bmi.value=C;
+	}
+	
+	
+}
+
+
+var applet_visible = false;
+function swap_applet()
+{
+  if (!applet_visible) {
+    applet_visible = true;
+    document.getElementById('applet_div',0).style.display='';
+  } else {
+    applet_visible = false;
+    document.getElementById('applet_div',0).style.display='none';
+  }
+}
+
+function put_o_mata(isi)
+{
+	frm = MWJ_findObj('frm_soap');
+	obj = frm.diagnosa_o;
+	obj.value = isi;
+}
+// }}}
+-->
+</script>
+<table width="100%"  align="center"  >
+  <tr>
+    <td>
+      <form name="frm_soap" id="frm_soap" action="?mod=patient_diagnosa_add&is_done={IS_DONE}&vis_break={VIS_BREAK}&is_break={IS_BREAK}&bbreak={BBREAK}&dsid={DSID}&doctor_id={DOCTOR_ID}&regpid={REGPID}&pid={PID}" method="post" onSubmit="return check_formAddSOAP(this);">
+	  <table width="100%"  cellspacing="3" cellpadding="3">
+              <tr>
+                <td> {Tanggal} :
+                  <input name="tanggal" value="{DATENOW}" type="text"  size="15" />
+                  &nbsp;&nbsp;
+                  <input name="jam" value="{HOUR}" type="text"  size="15" />
+                  <br>
+                  <br>
+                  Height :
+                  <input type="text" name="height_2" size="5"  value="{height_2}">
+                  Cm &nbsp;&nbsp;&nbsp;Weight :
+                  <input name="weight" type="text" size="5"  value="{weight}" onKeyUp="fungsi_bmi();">
+                  Kg &nbsp;&nbsp;&nbsp;BMI :
+                  <input name="bmi" type="text" size="5"  value="{bmi}">
+                  &nbsp;&nbsp;&nbsp; B/P &nbsp;&nbsp;&nbsp;&nbsp;:
+                  <input name="bp" type="text" size="5"  value="{bp}">
+                  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;PR/Min :
+                  <input type="text" name="pr" size="5"  value="{pr}">
+                  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;RR :
+                  <input type="text" name="rr" size="5"  value="{rr}">
+                  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Temperature :
+                  <input type="text" name="temperature" size="5"  value="{temperature}">
+                  &nbsp;&nbsp;&nbsp;&nbsp;Alergi :
+                  <input type="radio" name="alergi" value="t" id="alergi1" onClick="cek(this.value);" {CHK1} > ya
+                  <input type="radio" name="alergi" value="f" id="alergi2" onClick="cek(this.value);" {CHK2} /> tidak <div style="display:none" id="obt" >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Obat Alergi :<input type="text" name="obt_alergi" size="20"  value="{obt_alergi}" /></div>
+                  <br>                </td>
+              </tr>
+            </table>
+      </form>
+    </td>
+  </tr>
+</table>
+<!-- end laporan_dokter.html -->

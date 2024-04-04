@@ -1,0 +1,42 @@
+<!-- start print_report_penerimaan.html-->
+<script type="text/javascript">
+function printPage() 
+{ 	
+	document.getElementById('divButtons').style.display='none'; 
+	window.print();
+    document.getElementById('divButtons').style.display='';
+	return false;
+} 
+
+</script>
+
+
+<div class="print">
+<div class="print_function" id="divButtons">        
+    <input type="button" value="Print" onclick="printPage();" />
+    <input type="button" value="Close" onclick="JavaScript:window.close();" /> 
+</div>
+<h1>{Rekap Cost Item Usage}
+    <span>{Periode} : {VTGL1} / {VTGL2}</span>
+</h1>
+<table width="100%">
+<thead>
+<tr>
+<th>Kode Transaksi</th><th>{Tanggal}</th><th>{Items}</th><th>JML REG</th><th>{Jumlah Kirim}</th><th>{Nominal}</th><th>{Gudang Pengirim}</th><th>{Gudang Tujuan}</th><th>{Petugas}</th>
+</tr>
+</thead>
+<tbody>
+<!-- BEGIN DYNAMIC BLOCK: row -->
+<tr>
+<td>{VKODE}</td><td>{VTGL}</td><td>{VITEM}</td><td>{VJML_REQ}</td><td align="right">{VJML}</td><td align="right">{VNOMINAL}</td><td>{VGD_KIRIM}</td><td>{VGD_TUJUAN}</td><td>{VPETUGAS}</td>
+</tr>
+<!-- END DYNAMIC BLOCK: row -->
+<tr>
+<td align="right" colspan="4">Total :</td>
+<td align="right">{VTOTAL_ITEM}</td>
+<td align="right">{VTOTAL}</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- end print_report_penerimaan.html -->

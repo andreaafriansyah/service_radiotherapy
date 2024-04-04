@@ -1,0 +1,73 @@
+<!-- start template_soap_add.html -->
+<script language="javascript">
+function chkform_addform(frm)
+{
+  if ((!checkBlank(frm.title)) || (!checkBlank(frm.isi))) return false;
+  return true;
+}
+</script>
+
+<div class="general-container">
+<h1>{Template_Soap}</h1>
+<form name="frm" method="post" action="?mod=doctor_soap_template&cmd=soap_add_act&{SID}" onSubmit="return chkform_addform(this)">
+<input type="hidden" name="id" value="{id}" />
+<input type='hidden' name='is_fisio' id='is_fisio' value='{VIS_FISIO}'/>
+<input type='hidden' name='doc_id' id='is_fisio' value='{doc_id}'/>
+<table width="100%"    >
+  <tr> 
+    <td colspan="5" ></td>
+  </tr>
+  <tr>
+    <td class="label">{Dokter}</td>
+    <td colspan="4" >{VDOKTER}</td>
+  </tr>
+  <tr> 
+    <td class="label">{Header}</td>
+    <td colspan="4" ><input name="title" type="text" id="title" value="{VTITLE}" style="width:100%;" ></td>
+  </tr>
+  <tr> 
+    <td class="label">{Deskripsi}</td>
+    <td colspan="4" > 
+    <textarea name="description" style="width:100%;" id="description" >{VDESC}</textarea></td>  
+  </tr>
+  <tr>
+    <td rowspan="2" valign="top" class="label">{Template}</td>
+    <td valign="top" bgcolor="gainsboro">
+      <div><b>Subjective</b></div>
+      <div><i>{{Keluhan Utama}} :</i> <textarea name="cchpi" cols="55" rows="2">{v_cchpi}</textarea></div>
+      <div><i>{{Riwayat Penyakit Dahulu}} :</i> <textarea name="pmh" cols="55" rows="2">{v_pmh}</textarea></div>
+      <div><i>{{Riwayat Operasi Sebelumnya}} :</i> <textarea name="psh" cols="55" rows="2">{v_psh}</textarea></div>
+      <div><i>{{Lainnya}}  :</i> <textarea name="sub_other" cols="55" rows="2">{v_sub_other}</textarea></div>
+    </td>
+    <td valign="top" bgcolor="white">
+      <div><b>Objective</b></div>
+      <div><i>{{Keadaan Umum}} :</i> <textarea name="pexam" cols="55" rows="2">{v_pexam}</textarea></div>
+      <div><i>{{Kesadaran}} :</i> <textarea name="sexam" cols="55" rows="2">{v_sexam}</textarea></div>
+      <div><i>{{Status Generalis}} :</i> <textarea name="obser" cols="55" rows="2">{v_obser}</textarea></div>
+      <div><i>{{Status Lokalis}} :</i> <textarea name="obj_other" cols="55" rows="2">{v_obj_other}</textarea></div>
+      <div><i>{{Lainnya}} :</i> <textarea name="o_lainnya" cols="55" rows="2">{v_o_lainnya}</textarea></div>
+    </td>
+  </tr>
+
+  <tr>
+    <td valign="top" bgcolor="white">
+      <div><b>Assesment</b></div>
+      <div><i>{{Diagnosis Freetext}} :</i> <textarea name="diagnosis_freetext" cols="55" rows="2">{v_diagnosis_freetext}</textarea></div>
+      <div><i>{{Diagnosis Banding}} :</i> <textarea name="ass_other" cols="55" rows="2">{v_ass_other}</textarea></div>
+      <div><i>{{Lainnya}} :</i> <textarea name="a_lainnya" cols="55" rows="2">{v_a_lainnya}</textarea></div>
+    </td>
+    <td valign="top" bgcolor="gainsboro">
+      <div><b>Planning</b></div>
+      <div><i>{{Rencana Terapi}} :</i> <textarea name="advice" cols="55" rows="2">{v_advice}</textarea></div>
+      <div><i>{{Lainnya}} :</i> <textarea name="pla_other" cols="55" rows="2">{v_pla_other}</textarea></div>
+    </td>
+  </tr>
+</table>
+<br />
+<footer>
+<input type="submit" class="btn btn-primary" name="Submit" value="{Simpan}" >
+<input type="button" class="btn btn-default" name="bCancel" value="{Batal}"  onClick="window.location.replace('?mod=doctor_soap_template&{SID}');">
+</footer>
+</form>
+</div>
+<!-- end template_soap_add.html -->

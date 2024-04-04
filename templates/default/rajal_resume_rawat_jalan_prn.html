@@ -1,0 +1,95 @@
+<!-- START: rajal_resume_rawat_jalan_prn.html -->
+
+<div id="functions">
+    <ul>
+        <li><a href="#" onClick="window.print();">{{Cetak}}</a></li>
+        <li><a href="#" onClick="window.close();">{{Tutup}}</a></li>
+        <li><a href="#" onClick="window.location.replace('{LINK_ALL}');">{VPRN_NAME}</a></li>
+    </ul>
+</div>
+
+<div id="previews">
+    <div id="lhd" class="noborder">
+        <div id="ftr" class="tp3">
+            <div class="wpr">
+                <div class="lgo">
+                    <img src="{RSLOGO}">
+                </div>
+            </div>
+            <div class="wpr">
+                &nbsp;
+            </div>
+            <div class="wpr">
+                <h3 class="rgt">
+                    PROFIL RINGKASAN MEDIS RAWAT JALAN
+                    <span>(SUMMARY LIST)</span>
+                </h3>
+            </div>
+        </div>
+    </div>
+
+    <div>
+        <table width="100%" class="pad">
+            <tr>
+                <td>
+                    <table width="25%" class="bdr5 pad">
+                        <thead>
+                            <tr>
+                                <th>{{Alergi}}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    <div style="height: 80px;">
+                                        {riwayat_alergi}
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </td>
+            </tr>
+            <tr>
+                <td width="12.5%">
+                    <table width="100%" class="bdr1 pad">
+                        <thead>
+                            <tr>
+                                <th>No</th>
+                                <th>{{Tanggal & Jam Berkunjung}}</th>
+                                <th>{{Diagnosa}}</th>
+                                <th>{{Obat - Obatan / Jenis Pemeriksaan}}</th>
+                                <th>{{Riwayat Rawat Inap Sejak Kunjungan Terakhir}}</th>
+                                <th>{{Prosedur Bedah / Operasi Sejak Kunjugan Terakhir}}</th>
+                                <th>{{Nama Jelas Dan Tanda Tangan Petugas Kesehatan (Dokter, Dietisien, Terapis)}}</th>
+                                <th>{{Keterangan}}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- BEGIN DYNAMIC BLOCK: row -->
+                            <tr>
+                                <td align="center">{VNO}</td>
+                                <td align="center">{tgl} {jam}</td>
+                                <td>{diagnosa}</td>
+                                <td>{medika_mentosa}</td>
+                                <td>{riwayat_ranap}</td>
+                                <td>{tindakan_operasi}</td>
+                                <td align="center">
+                                    <div style="height: 70px;">
+                                        &nbsp;
+                                    </div>
+
+                                    {VDOCTOR_NAME}
+                                </td>
+                                <td>{keterangan}</td>
+                            </tr>
+                            <!-- END DYNAMIC BLOCK: row -->
+                        </tbody>
+                    </table>
+                </td>
+            </tr>
+        </table>
+    </div>
+</div>
+
+<!-- END: rajal_resume_rawat_jalan_prn.html -->

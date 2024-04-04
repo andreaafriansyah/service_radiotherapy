@@ -1,0 +1,31 @@
+<script language="JavaScript">
+function fold(idtr)
+{
+	obj = document.getElementById(idtr);
+	obj2 = document.getElementById("img" + idtr);
+	if(obj.style.display=='none')
+	{
+		obj.style.display='';
+		obj2.src = "images/icon/folder-open.png";
+	}
+	else
+	{
+		obj.style.display='none';
+		obj2.src = "images/icon/folder.png";
+	}
+}
+function reload_frame(url)
+{
+	obj = GetObjectByName('patient_frame');
+	obj.location = url;
+}
+</script>
+<table width="100%" >
+  <tr> 
+    <td width="50%">&nbsp;</td>
+    <td width="50%" rowspan="2"></td>
+  </tr>
+  <tr> 
+    <td>{VTREE}</td>
+  </tr>
+</table>

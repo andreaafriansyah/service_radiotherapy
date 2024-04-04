@@ -1,0 +1,58 @@
+<h1>Laporan Penggunaan Vaksin</h1>
+<!-- BEGIN DYNAMIC BLOCK: search -->
+<form method="get" style="width: 650px; margin: 0 auto;" name="frm1">
+<input type="hidden" name="mod" value="report_keuangan3" />
+<input type="hidden" name="cmd" value="laporan_penggunaan_vaksin" />
+<input type="hidden" name="xls" id="xls" value="xls" />
+<table style="width: 100%;">
+<tr>
+	<td width='20%' class="label">Tanggal Awal </td>
+	<td>
+        <input type="text" name="tgl1" id="tgl1" maxlength="10" value="{tgl1}" /> 
+        <a href="#"><img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl1', 'dd-mm-y')" /></a>
+    </td>
+    <td class="label">Tanggal Akhir</td>
+    <td>    
+        <input type='text' name="tgl2" id="tgl2" maxlength="10" value="{tgl2}" /> 
+        <a href="#"><img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl2', 'dd-mm-y')" /></a>
+	</td>
+</tr>
+<tr>
+    <td class="label">Tipe Rawat</td>
+    <td>
+        <select name="tipe_rawat">
+        <option value="0" {sel_tipe0}></option>
+        <option value="1" {sel_tipe1}>Rawat Jalan</option>
+        <option value="2" {sel_tipe2}>Rawat Inap</option>
+        </select>
+    </td>
+    <td class="label">Status Tagihan</td>
+    <td>
+    <select name="status_bill">
+    <option value="0" {sel_status0}></option>
+    <option value="1" {sel_status1}>Sudah Dibuat Tagihan</option>
+    <option value="2" {sel_status2}>Belum Dibuat Tagihan</option>
+    </select>
+    </td>
+</tr>
+</table>
+<input type="submit" value="Search" onclick="frm1.xls.value='';" />
+<input type="button" value="XLS" onclick="frm1.xls.value='yes';frm1.submit();"/>
+</form>
+<!-- END DYNAMIC BLOCK: search -->
+<br />
+<div class="listing">
+<table style="width: 100%;">
+<thead>
+<tr><th>Tgl Input</th><th>No Registrasi</th><th>RM</th><th>Nama Pasien</th><th>Vaksin</th><th>Qty</th><th>Nominal</th></tr>
+</thead>
+<tbody>
+<!-- BEGIN DYNAMIC BLOCK: row -->
+<tr><td>{vtgl_input}</td><td>{vno_reg}</td><td>{vrm}</td><td>{vnama_pasien}</td><td>{vvaksin}</td><td style="text-align: right;">{vqty}</td><td style="text-align: right;">{vnominal}</td></tr>
+<!-- END DYNAMIC BLOCK: row -->
+</tbody>
+<tfoot>
+	<tr><td colspan="5">{PREVNEXT}</td><td>Total This Page :</td><td style="text-align: right;">{vtotal}</td></tr>
+</tfoot>
+</table>
+</div>

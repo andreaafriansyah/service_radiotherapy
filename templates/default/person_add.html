@@ -1,0 +1,1049 @@
+<!-- start person_add -->
+
+{ERRORMSG}
+<style>
+.block { border: 0px; height: 25px; width: 25px; cursor: pointer; display:block; background-repeat:no-repeat; background-position: center center; float:left; }
+.photo { background-image:url('assets/jwebcam/img/photo.png'); }
+.photoInvert { background-image:url('assets/jwebcam/img/photo-inv.png'); }
+.conf { background-image:url('assets/jwebcam/img/about.png'); }
+.confInvert { background-image:url('assets/jwebcam/img/about-inv.png'); }
+.reset { background-image:url('assets/jwebcam/img/media-repeat-alt.png'); }
+.resetInvert { background-image:url('assets/jwebcam/img/media-repeat-alt-inv.png'); }
+.hoverimg { background-color: #000000; }
+.hoverInv { background-color: #FFFFFF; } 
+</style>
+<script language="javascript" src="assets/jwebcam/jquery.webcam.js"></script>
+<script language="javascript" src="assets/jwebcam/jquery.tipsy.js"></script>
+<link type="text/css" href="assets/jwebcam/tipsy.css" rel="stylesheet" />
+<script src="assets/scripts/jquery.maskedinput.js" type="text/javascript"></script>
+<script language="JavaScript">
+jQuery(function($){
+   $("#time_birth").mask("99:99");
+});
+
+$(function() {
+			try {
+			$('#webcam').createWebCam();
+			$('#capture').click(function() {
+				 $('#webcam').getWebCam().capture(function(json){
+					if(json.type=="success") {
+						//console.log('URL: '+json.msg);
+            					$('#photo_capture').val(json.msg);
+					} else if(json.type == "error") {
+						//console.log('ERROR: '+json.msg);
+					}
+				});
+			}).hover(function() {
+				$(this).removeClass('hoverInv photo');
+				$(this).addClass('hoverimg photoInvert');
+			},function() {
+				$(this).removeClass('hoverimg photoInvert');
+				$(this).addClass('hoverInv photo');
+			}).tipsy({gravity: 'w'});
+			$('#reset').click(function() {
+				 $('#webcam').getWebCam().reset();
+			}).hover(function() {
+				$(this).removeClass('hoverInv reset');
+				$(this).addClass('hoverimg resetInvert');
+			},function() {
+				$(this).removeClass('hoverimg resetInvert');
+				$(this).addClass('hoverInv reset');
+			}).tipsy({gravity: 'w'});
+			$('#configure').click(function() {
+				 $('#webcam').getWebCam().configure();
+			}).hover(function() {
+				$(this).removeClass('hoverInv conf');
+				$(this).addClass('hoverimg confInvert');
+			},function() {
+				$(this).removeClass('hoverimg confInvert');
+				$(this).addClass('hoverInv conf');
+			}).tipsy({gravity: 'w'});
+
+			
+			} catch(e) {
+			}
+			
+		});
+function chkform_addform(addform)
+{
+	
+    if ((!addform.sex[0].checked) && (!addform.sex[1].checked) )
+    {
+        msgFilterErr('Harap memilih jenis kelamin',addform.sex[0]);
+        return false;
+    }
+			
+	if(document.getElementById('title0').checked==false && document.getElementById('title1').checked==false && document.getElementById('title2').checked ==false && document.getElementById('title3').checked==false && document.getElementById('title4').checked==false)
+	{
+		alert('Harap pilih title');
+		return false;
+	}
+			
+	if (!checkBlank(addform.name_real)) return false;
+	if (!checkBlank(addform.addr_str1)) return false;
+	if (!checkBlank(addform.birth_place)) return false;
+	if (!checkBlank(addform.bdate)) return false;
+	if (!checkBlank(addform.bmonth)) return false;
+	if (!checkBlank(addform.byear)) return false;
+		
+	if (parseFloat(MWJ_findObj('bdate').value)== 0)
+	{
+		alert('Tanggal lahir tidak boleh 0');
+		return false;
+	}	
+	if (parseFloat(MWJ_findObj('bmonth').value)== 0)
+	{
+		alert('Bulan lahir tidak boleh 0');
+		return false;
+	}	
+	if (parseFloat(MWJ_findObj('byear').value)== 0)
+	{
+		alert('Tahun lahir tidak boleh 0');
+		return false;
+	}	
+	
+	//if (!checkBlank(addform.kabupaten)) return false;
+	//if (!checkBlank(addform.sex)) return false;
+    
+    //coding icep
+    if ((document.getElementById('title0').checked==false) && (document.getElementById('title1').checked==false) && (document.getElementById('title2').checked==false) && (document.getElementById('title3').checked==false) && (document.getElementById('title4').checked==false) )
+	{
+		msgFilterErr('Harap Memilih Title.',document.getElementById('title0'));
+		return false;
+	}
+    
+	if (!checkBlank(MWJ_findObj('name_real'))) return false;
+	if (!checkBlank(MWJ_findObj('nat_idnr'))) return false;
+	if (!checkBlank(MWJ_findObj('birth_place'))) return false; 
+	if (!checkBlank(MWJ_findObj('bdate'))) return false; 
+	if (!checkBlank(MWJ_findObj('bmonth'))) return false;
+	if (!checkBlank(MWJ_findObj('byear'))) return false;
+    if ((!document.getElementById('sex1').checked)&&(!document.getElementById('sex2').checked)) {
+        alert('Harap memilih jenis kelamin');
+        return false;
+    }
+    
+    //end icep
+    //tambahan icep untuk ngecek tanggal lahir 10-4-2012
+    // mendapatkan tanggal sekarang
+    var date    = new Date();
+    var d       = date.getDate();
+    var day     = (d < 10)? '0' + d : d;
+    var m       = date.getMonth() + 1;
+    var month   = (m < 10) ? '0' + m : m;
+    var yy      = date.getYear();
+    var year    = (yy < 1000) ? yy + 1900 : yy;
+    var tanggal1 = new Date( );
+    tanggal1.setDate(d);
+    tanggal1.setMonth(m);
+    tanggal1.setYear(yy);
+     
+    //mendapatkan tanggal inputan
+    var d_cek = document.getElementById('bdate');
+    var m_cek = document.getElementById('bmonth');
+    var y_cek = document.getElementById('byear');
+    var d_bebas = document.getElementById('bdate').value;
+    var m_bebas = document.getElementById('bmonth').value;
+    var y_bebas = document.getElementById('byear').value;
+    var tanggal2 = new Date( );
+    tanggal2.setDate(d_bebas);
+    tanggal2.setMonth(m_bebas);
+    tanggal2.setYear(y_bebas);
+    
+    // pengecekan
+    if(d_bebas > 31){
+        d_cek.focus();
+        d_cek.style.backgroundColor = "wheat";
+        alert ('Tanggal tidak valid !');
+        return false;
+    }else{
+        d_cek.style.backgroundColor = "";
+    }
+    if(m_bebas > 12){
+        m_cek.focus();
+        m_cek.style.backgroundColor = "wheat";
+        alert ('Bulan tidak valid !');
+        return false;
+    }else{
+        m_cek.style.backgroundColor = "";
+    }
+    
+    //new tambah pengecekan tanggal dan bulan 10-4-12
+    if (m_bebas==2 && y_bebas%4 != 0 ){
+        if(d_bebas > 28){
+            d_cek.focus();
+            d_cek.style.backgroundColor = "wheat";
+            alert ('Tanggal tidak boleh lebih dari 28!');
+            return false;
+        }else{
+            d_cek.style.backgroundColor = "";
+        }
+    }
+    if(m_bebas == 2 && d_bebas >29){
+        d_cek.focus();
+        d_cek.style.backgroundColor = "wheat";
+        alert ('Tanggal tidak boleh lebih dari 29!');
+        return false;
+    }else{
+        d_cek.style.backgroundColor = "";
+    }
+    if((m_bebas == 4 || m_bebas == 6 || m_bebas == 9 || m_bebas == 11) && d_bebas > 30){
+        d_cek.focus();
+        d_cek.style.backgroundColor = "wheat";
+        alert ('Tanggal tidak boleh lebih dari 30!');
+        return false;
+    }else{
+        d_cek.style.backgroundColor = "";
+    }
+    if((m_bebas == 1 || m_bebas == 3 || m_bebas == 5 || m_bebas == 7 || m_bebas == 8 || m_bebas == 10 || m_bebas == 12) && d_bebas > 31){
+        d_cek.focus();
+        d_cek.style.backgroundColor = "wheat";
+        alert ('Tanggal tidak boleh lebih dari 31!');
+        return false;
+    }else{
+        d_cek.style.backgroundColor = "";
+    }
+    //end new
+    
+    if(tanggal2.getTime() > tanggal1.getTime()) {
+        if(y_bebas > year){ //jika tahun lebih besar maka alert
+            y_cek.focus();
+            y_cek.style.backgroundColor = "wheat";
+            alert ('Tahun tidak boleh lebih besar dari tahun sekarang ('+year+')');
+            return false;
+        }else{ //jika tahun lebih kecil atau sama maka cek bulan
+            y_cek.style.backgroundColor = "";
+        }
+        //jika tahun lebih kecil atau sama maka cek bulan
+        if(y_bebas == year && m_bebas > m){
+            m_cek.focus();
+            m_cek.style.backgroundColor = "wheat";
+            alert ('Bulan tidak boleh lebih besar dari bulan sekarang ('+month+'/'+year+')');
+            return false;
+        }else{
+             m_cek.style.backgroundColor = "";
+        }
+        //jika tahun sama dengan tahun sekarang dan bulan sama dengan bulan sekarang maka cek tanggal
+        if(y_bebas == year && m_bebas == m && d_bebas > d){
+            d_cek.focus();
+            d_cek.style.backgroundColor = "wheat";
+            alert ('Tanggal tidak boleh lebih besar dari tanggal sekarang ('+day+'/'+month+'/'+year+')');
+            return false;
+        }else{
+            d_cek.style.backgroundColor = "";
+        }
+    } 
+    //end tambahan icep
+    
+    //B : icep Aug, 21, 2014. Check age and KTP
+    // calculate age patient oke....
+    /*
+    var now = new Date();
+    var today = new Date(now.getYear(),now.getMonth(),now.getDate());
+
+    //var yearNow = now.getYear();
+    var yearNow = now.getFullYear();
+    var monthNow = now.getMonth() + 1; //January is 0!
+    var dateNow = now.getDate();
+    
+    var dPatient = document.getElementById('bdate').value;
+    var mPatient = document.getElementById('bmonth').value;
+    var yPatient = document.getElementById('byear').value;
+    //var dob = new Date(yPatient,mPatient,dPatient);
+    var dob = new Date ();
+    dob.setDate(d_bebas);
+    dob.setMonth(m_bebas);
+    dob.setYear(y_bebas);
+    
+    //var yearDob = dob.getYear();
+    var yearDob = dob.getFullYear();
+    var monthDob = dob.getMonth();
+    var dateDob = dob.getDate();
+    var age = {};
+    yearAge = yearNow - yearDob;
+
+    if (monthNow >= monthDob)
+        var monthAge = monthNow - monthDob;
+    else {
+        yearAge--;
+        var monthAge = 12 + monthNow -monthDob;
+    }
+
+    if (dateNow >= dateDob)
+        var dateAge = dateNow - dateDob;
+    else {
+        monthAge--;
+        var dateAge = 31 + dateNow - dateDob;
+
+        if (monthAge < 0) {
+            monthAge = 11;
+            yearAge--;
+        }
+    }
+
+    age = {
+      years: yearAge,
+      months: monthAge,
+      days: dateAge
+      };
+
+    if ( (age.years >= 17) && (age.months >= 0) && (age.days >= 0) ){// kalo udah 17 tahun atau lebih KTP wajib isi!
+        var nat_idnr = document.getElementById('nat_idnr');
+        if(nat_idnr.value.length < 5){
+            alert('Identity card number is invalid !');
+            nat_idnr.style.backgroundColor = "wheat";
+            nat_idnr.focus();
+            return false;
+        }else{
+            nat_idnr.style.backgroundColor = "";
+        }
+    }
+    */
+    //return false;
+    //E: icep Aug, 21, 2014. Check age and KTP
+    
+    
+    // B : cv 23-10-14 cek validasi untuk backups and updates data identitas 
+    if($('#is_backup').val()=='t' || $('#status_backup').val()=='0'){
+        if($('#backup_info').val()=='' && $('#is_backup').val()=='t'){
+            alert('Please fill with data first'); 
+            $("#backup_info").css("background-color","wheat");
+            $("#backup_info").focus();
+            return false;   
+        }else{
+            $("#backup_info").css("background-color","");
+        }
+        
+        var now = new Date();
+        var today = new Date(now.getYear(),now.getMonth(),now.getDate());
+    
+        //var yearNow = now.getYear();
+        var yearNow = now.getFullYear();
+        var monthNow = now.getMonth() + 1; //January is 0!
+        var dateNow = now.getDate();
+        
+        var dPatient = document.getElementById('bdate').value;
+        var mPatient = document.getElementById('bmonth').value;
+        var yPatient = document.getElementById('byear').value;
+        //var dob = new Date(yPatient,mPatient,dPatient);
+        var dob = new Date ();
+        dob.setDate(d_bebas);
+        dob.setMonth(m_bebas);
+        dob.setYear(y_bebas);
+        
+        //var yearDob = dob.getYear();
+        var yearDob = dob.getFullYear();
+        var monthDob = dob.getMonth();
+        var dateDob = dob.getDate();
+        var age = {};
+        yearAge = yearNow - yearDob;
+    
+        if (monthNow >= monthDob)
+            var monthAge = monthNow - monthDob;
+        else {
+            yearAge--;
+            var monthAge = 12 + monthNow -monthDob;
+        }
+    
+        if (dateNow >= dateDob)
+            var dateAge = dateNow - dateDob;
+        else {
+            monthAge--;
+            var dateAge = 31 + dateNow - dateDob;
+    
+            if (monthAge < 0) {
+                monthAge = 11;
+                yearAge--;
+            }
+        }
+    
+        age = {
+          years: yearAge,
+          months: monthAge,
+          days: dateAge
+        };
+        
+        if ( (age.years >= 17) && (age.months >= 0) && (age.days >= 0) ){// kalo udah 17 tahun atau lebih cek KTP !!
+            if($('#nat_idnr_old').val() == $('#nat_idnr').val()){
+                alert('No KTP masih sama, silahkan perbaiki data terlebih dahulu'); 
+                $("#nat_idnr").css("background-color","wheat");
+                $("#nat_idnr").focus();
+                return false;
+            }else{
+                 $("#nat_idnr").css("background-color","");
+            }
+        }
+        //var x = $('#addr_str').val().toUpperCase();
+        //alert('alamat='+x);
+        if(($('#name_real_new').val().toUpperCase() == $('#name_real').val().toUpperCase()) &&  ($('#birth_place').val().toUpperCase() == $('#birth_place_old').val().toUpperCase()) && ($('#bdate').val() == $('#bdate_old').val()) && ($('#bmonth').val() == $('#bmonth_old').val()) && ($('#byear').val() == $('#byear_old').val()) && ($('#addr_str').val().toUpperCase() == $('#addr_str_old').val().toUpperCase())  ){
+            alert('Data nama, tempat tanggal lahir, dan alamat masih sama, silahkan perbaiki data terlebih dahulu'); 
+            $("#name_real_new").css("background-color","wheat");
+            $("#birth_place").css("background-color","wheat");
+            $("#bdate").css("background-color","wheat");
+            $("#bmonth").css("background-color","wheat");
+            $("#byear").css("background-color","wheat");
+            $("#addr_str").css("background-color","wheat");
+            $("#name_real_new").focus();
+            return false;
+        }else{
+             $("#name_real_new").css("background-color","");
+             $("#birth_place").css("background-color","");
+             $("#bdate").css("background-color","");
+             $("#bmonth").css("background-color","");
+             $("#byear").css("background-color","");
+             $("#addr_str").css("background-color","");
+        }    
+    }
+    // E : cv cek validasi untuk backups and updates data identitas
+    
+       
+    //icep cek email dan no hp
+    var email = document.getElementById("email");
+    var mobile_nr = document.getElementById("mobile_nr");
+   // var mobile_nr1 = document.getElementById("mobile_nr1");
+    
+    // if(email.value==''){
+    //     email.focus();
+    //     email.style.backgroundColor = "wheat";
+    //     alert ('Alamat email belum di isi !');
+    //     return false;
+    // }else{
+    //     email.style.backgroundColor = "";
+    // }
+    
+    if(mobile_nr.value==''){
+        mobile_nr.focus();
+        mobile_nr.style.backgroundColor = "wheat";
+        alert ('Nomor HP belum di isi !');
+        return false;
+    }else{
+        mobile_nr.style.backgroundColor = "";
+    }
+    if (!checkBlank(MWJ_findObj('contact_person'))) return false;
+    if (!checkBlank(MWJ_findObj('contact_relation'))) return false;
+    if (!checkBlank(MWJ_findObj('contact_addr'))) return false;
+    if (!checkBlank(MWJ_findObj('contact_mobilenr'))) return false;
+    
+	return true;
+}
+
+function _reload()
+{
+	var s = '?mod=patient_act_detail&reload=yes';
+	s += '&name_real='+ MWJ_findObj('name_real').value;
+	s += '&name_nick='+ MWJ_findObj('name_nick').value;
+	s += '&birth_place='+ MWJ_findObj('birth_place').value;	
+	s += '&bdate='+ MWJ_findObj('bdate').value;
+	s += '&bmonth='+ MWJ_findObj('bmonth').value;
+	s += '&byear='+ MWJ_findObj('byear').value;
+	s += '&{SID}&#row_penjamin';
+		
+	addform.action = s;
+	addform.submit();
+}
+
+//coding icep
+// validasi untuk inputan hanya berupa angka saja
+function checkInput(obj){
+    var pola = "^[0-9]+$";
+    rx = new RegExp(pola);
+    if (!obj.value.match(rx))
+	    {
+	        if (obj.lastMatched)
+	        {
+	            //obj.value = obj.lastMatched;
+                obj.value = "";
+	        }
+	        else
+	        {
+	            obj.value = "";
+	        }
+	    }
+	    else
+	    {
+	        obj.lastMatched = obj.value;
+	    }
+}
+//coding icep 0-4-12 add kelurahan,kecamatan,kabupaten,provinsi 
+function popUp_kelurahan() {
+    //alert("tes kelurahan");
+    NewWindow('?mod=person_add_kecamatan&cmd=popup_select_kelurahan&tipe=1','select_kelurahan','700','600','yes');
+}
+
+function popUp_kecamatan() {
+    //alert("tes kecamatan");
+    NewWindow('?mod=person_add_kecamatan&cmd=popup_select_kelurahan&tipe=2','select_kecamatan','700','600','yes');
+}
+
+function popUp_kabupaten() {
+    //alert("tes kecamatan");
+    NewWindow('?mod=person_add_kecamatan&cmd=popup_select_kelurahan&tipe=3','select_kecamatan','700','600','yes');
+}
+
+function addKel(kelurahan,kecamatan,kabupaten,province,kelid,kecid,kabid,provid){
+    $('#kelurahan').val(kelurahan);
+    $('#kecamatan').val(kecamatan);
+    $('#kabupaten').val(kabupaten);
+    $('#province').val(province);
+}
+
+//tambahan untuk data keluarga 070513
+function popUp_contact_kelurahan() {
+    NewWindow('?mod=person_add_kecamatan&cmd=popup_select_kelurahan&tipe=1&keluarga=t','select_kelurahan','700','600','yes');
+}
+
+function popUp_contact_kecamatan() {
+    NewWindow('?mod=person_add_kecamatan&cmd=popup_select_kelurahan&tipe=2&keluarga=t','select_kecamatan','700','600','yes');
+}
+
+function popUp_contact_kabupaten() {
+    NewWindow('?mod=person_add_kecamatan&cmd=popup_select_kelurahan&tipe=3&keluarga=t','select_kecamatan','700','600','yes');
+}
+
+function addKel_keluarga(kelurahan,kecamatan,kabupaten,province,kelid,kecid,kabid,provid){
+    $('#contact_kelurahan').val(kelurahan);
+    $('#contact_kecamatan').val(kecamatan);
+    $('#contact_kabupaten').val(kabupaten);
+    $('#contact_prov').val(province);
+}
+
+
+// B : cv, 16-10-2014
+function set_val(id){
+    var datasplit = id.split("_");
+    var pid = datasplit[1];
+    var is_backup = datasplit[2];
+    //alert (datasplit[0]+' '+datasplit[1]+' '+datasplit[2]);
+    
+    $('#is_backup').val('t')
+    $('.chk_backup').attr('checked','checked');
+    $('#divNamereal').hide();
+    $('#divNamefam').hide();
+    $('#name_real_new').show();
+    $('#name_family_new').show();
+}
+
+function otorisasi(id){
+    var datasplit = id.split("_");
+    var pid = datasplit[1];
+    var is_backup = datasplit[2];
+    
+    if(is_backup == 'f'){
+        $.post("?mod=backup_rm&cmd=json_cek_rm&act=result&{sid}", { pid:document.getElementById('pid').value }, function(data){			
+    		if(data.err==1) {
+                alert(data.message);
+    		} else {
+                if(data.jml_kunj >0){
+                    alert('Sudah ada kunjungan pasien, data tidak bisa di backup !');
+                    $('.chk_backup').attr('checked','');
+                }else{
+                    if(confirm('Backups and Updates Patient Identity ?')) {
+                        $('.chk_backup').attr('checked','');
+                        set_val(id);
+                        //NewWindow("?mod=authentifikasi&mode=admin&autgid=8&id="+id+"&description=backuptblperson_pid"+pid+"&{SID}", "backuptblperson", 600, 500, "no");
+                        return false;
+                    }else{
+                        $('.chk_backup').attr('checked','');
+                    }
+                }
+            }   	
+    	}, "json");
+    }else{
+        $('.chk_backup').attr('checked','');
+        $('#is_backup').val('f');
+        $('#divNamereal').show();
+        $('#divNamefam').show();
+        $('#name_real_new').hide();
+        $('#name_family_new').hide();
+    }
+       
+    return false;
+}
+
+function cek_identitas_backup(){
+    var now = new Date();
+    var today = new Date(now.getYear(),now.getMonth(),now.getDate());
+
+    //var yearNow = now.getYear();
+    var yearNow = now.getFullYear();
+    var monthNow = now.getMonth() + 1; //January is 0!
+    var dateNow = now.getDate();
+    
+    var dPatient = document.getElementById('bdate').value;
+    var mPatient = document.getElementById('bmonth').value;
+    var yPatient = document.getElementById('byear').value;
+    //var dob = new Date(yPatient,mPatient,dPatient);
+    var dob = new Date ();
+    dob.setDate(d_bebas);
+    dob.setMonth(m_bebas);
+    dob.setYear(y_bebas);
+    
+    //var yearDob = dob.getYear();
+    var yearDob = dob.getFullYear();
+    var monthDob = dob.getMonth();
+    var dateDob = dob.getDate();
+    var age = {};
+    yearAge = yearNow - yearDob;
+
+    if (monthNow >= monthDob)
+        var monthAge = monthNow - monthDob;
+    else {
+        yearAge--;
+        var monthAge = 12 + monthNow -monthDob;
+    }
+
+    if (dateNow >= dateDob)
+        var dateAge = dateNow - dateDob;
+    else {
+        monthAge--;
+        var dateAge = 31 + dateNow - dateDob;
+
+        if (monthAge < 0) {
+            monthAge = 11;
+            yearAge--;
+        }
+    }
+
+    age = {
+      years: yearAge,
+      months: monthAge,
+      days: dateAge
+    };
+    
+    if ( (age.years >= 17) && (age.months >= 0) && (age.days >= 0) ){// kalo udah 17 tahun atau lebih cek KTP !!
+        if($('#nat_idnr_old').val() == $('#nat_idnr').val()){
+            alert('No KTP masih sama, silahkan perbaiki data terlebih dahulu'); 
+            $("#nat_idnr").css("background-color","wheat");
+            $("#nat_idnr").focus();
+            return false;
+        }else{
+             $("#nat_idnr").css("background-color","");
+        }
+    }
+    //var x = $('#addr_str').val().toUpperCase();
+    //alert('alamat='+x);
+    if(($('#name_real_new').val().toUpperCase() == $('#name_real').val().toUpperCase()) &&  ($('#birth_place').val().toUpperCase() == $('#birth_place_old').val().toUpperCase()) && ($('#bdate').val() == $('#bdate_old').val()) && ($('#bmonth').val() == $('#bmonth_old').val()) && ($('#byear').val() == $('#byear_old').val()) && ($('#addr_str').val().toUpperCase() == $('#addr_str_old').val().toUpperCase())  ){
+        alert('Data nama, tempat tanggal lahir, dan alamat masih sama, silahkan perbaiki data terlebih dahulu'); 
+        $("#name_real_new").css("background-color","wheat");
+        $("#birth_place").css("background-color","wheat");
+        $("#bdate").css("background-color","wheat");
+        $("#bmonth").css("background-color","wheat");
+        $("#byear").css("background-color","wheat");
+        $("#addr_str").css("background-color","wheat");
+        $("#name_real_new").focus();
+        return false;
+    }else{
+         $("#name_real_new").css("background-color","");
+         $("#birth_place").css("background-color","");
+         $("#bdate").css("background-color","");
+         $("#bmonth").css("background-color","");
+         $("#byear").css("background-color","");
+         $("#addr_str").css("background-color","");
+    }
+}
+// E : cv
+function cek_piutang()
+{
+    var c = document.getElementById('karyawan_rs').value;
+
+   //NewWindow('?mod=person_cmd&cmd=get_status_piutang&id='+c);
+
+   $.post('?mod=person_cmd&cmd=get_status_piutang',{id:c},
+
+        function(data)
+        {
+            var hasil = $.evalJSON(data);
+
+            if(hasil.hasil > 0)
+            {
+                alert('Pegawai tersebut masih mempunyai piutang ke rumah sakit sebesar Rp. '+hasil.sisa_hutang);
+            }
+            else
+            {
+
+            }
+        }
+    );
+
+}
+
+</script>
+<h1>{Person registration}<span>{REG_DATE}: {DATENOW} {TIMENOW}</span></h1>
+<form action="?mod=person_register&{SID}" name="addform" method="post" ENCTYPE="multipart/form-data" onSubmit="return chkform_addform(this)">
+<input type="hidden" name="from" id="from" value="{VFROM}" />
+<input type="hidden" name="is_backup" id="is_backup" value="{VIS_BACKUP}" />
+<input type="hidden" name="pbid" id="pbid" value="{VPBID}" />
+<input type="hidden" name="status_backup" id="status_backup" value="{VSTATUS_BACKUP}" />
+  <div class="tableInfo" style="margin:0;">{TITLE_P}</div>
+  
+  <div class="photoframe">
+        {PHOTO}
+        <!--<input type="file" name="photo" width="100">-->
+  </div>
+  <table width="100%">
+    <tr style="display: {DISP_BACKUP};">
+        <td colspan="1" class="red"><strong>{backups and updates}</strong></td>
+        <td colspan="3" width="82%">
+        <div style="display: {DISP_BACKUP_CHK};">
+        <input type="checkbox" name="is_backup_c" class="chk_backup" id="is_backup_c" onclick="otorisasi('backuptblperson_'+$('#vpid').val()+'_'+$('#is_backup').val());" /> {backups and updates patient identity}
+        <br/>
+        </div>
+        <strong style="color: red;">Note : <br />
+        {ket_backup}
+        {note_backup}
+        </strong>
+        </td>
+    </tr>
+    <tr style="display: {DISP_BACKUP};">
+        <td colspan="1" class="red"><strong>{backups and updates information}</strong></td>
+        <td colspan="3">
+        <div style="display: {DISP_BACKUP_CHK};">
+        <textarea name="backup_info" id="backup_info"  rows="2" cols="40" style="width:70%; display: {DISP_BACKUP_INFO};">{vbackup_info}</textarea>
+        </div>
+        <strong style="color: red;">{vbackup_info}</strong>
+        </td>
+    </tr>
+  	<tr> 
+      <td colspan="1" class="green"><strong>{TITLE} *</strong></td>
+      <td colspan="3" width="82%">
+       <!-- <input name="title2" type="text"  id="title2" value="{VTITLE}" size="5" maxlength="10" >-->
+       <label><input name="title2" id="title0" type="radio" value="Tn." {CHKTIT1}>Tn.</label>
+       <label><input name="title2" id="title1" type="radio" value="Ny." {CHKTIT2}>Ny.</label>
+       <label><input name="title2" id="title2" type="radio" value="Nn." {CHKTIT3}>Nn.</label>
+       <label><input name="title2" id="title3" type="radio" value="An." {CHKTIT4}>An.</label>
+       <label><input name="title2" id="title4" type="radio" value="By." {CHKTIT5}>By.</label>
+        </td>
+    </tr>
+    <td colspan="1" class="red">No.RM Lama</td>
+        <td colspan="3"><input name="old_rm" type="text"  id="old_rm" value="{VOLD_RM}" size="18" maxlength="16" >&nbsp; <font color="#FF0000"> <strong>* wajib diisi jika pasien lama</strong></font></td>
+    </tr>
+    <tr> 
+      <td colspan="1" width="18%" class="green">{NAME_REAL} * </td>
+      <td colspan="3"><div id="divNamereal" style="display: {DISP_DIVNAME};">{VNAME_REAL}</div>      
+      <input type="text" name="name_real_new" id="name_real_new" value="{VNAME_REAL}" style="text-transform:uppercase; display: {DISP_NAME};" />
+      <input type="hidden" name="name_real" id="name_real" value="{VNAME_REAL}" />
+      </td>
+    </tr>
+    <tr> 
+      <td colspan="1" class="green">{NAME_FAMILY} * </td>
+      <td colspan="3">
+      <div id="divNamefam" style="display: {DISP_DIVNAME};">{VNAME_FAMILY}   </div>    
+      <input type="text" name="name_family_new" id="name_family_new" value="{VNAME_FAMILY}" style="text-transform:uppercase;display:{DISP_NAME} ;" /> 
+      <input type="hidden" name="name_family" id="name_family" value="{VNAME_FAMILY}" /></td>
+    </tr>
+    <tr> 
+      <td colspan="1" class="green">{NAT_IDNR} *</td>
+      <td colspan="3">
+      <input name="nat_idnr_old" type="hidden"  id="nat_idnr_old" value="{VNAT_IDNR}">
+      <input name="nat_idnr" type="text"  id="nat_idnr" value="{VNAT_IDNR}" maxlength="63"> &nbsp;* <i style="color: red; font-weight: bold;">(only for 17 years old or more)</i>
+      </td>
+    </tr>
+    <tr> 
+      <td colspan="1" class="green">{BIRTH_PLACE}, {DATE_BIRTH} * </td>
+      <td colspan="3">
+      <input type="hidden" name="birth_place_old" id="birth_place_old" value="{VBIRTH_PLACE}" />
+      <input name="birth_place" type="text"  id="birth_place" value="{VBIRTH_PLACE}" maxlength="200">
+        *
+        {Tanggal} 
+        <input type="hidden" name="bdate_old" id="bdate_old" value="{BDATE}" />
+        <input name="bdate" type="text" id="bdate" value="{BDATE}" size="3" maxlength="2" onkeyup="return checkInput(this);" />
+        /{Bulan} 
+        <input type="hidden" name="bmonth_old" id="bmonth_old" value="{BMONTH}" />
+        <input name="bmonth" type="text" id="bmonth" value="{BMONTH}" size="3" maxlength="2" onkeyup="return checkInput(this);" />
+        /{Tahun} 
+        <input type="hidden" name="byear_old" id="byear_old" value="{BYEAR}" />
+        <input name="byear" id="byear" type="text"  value="{BYEAR}" size="6" maxlength="4" onkeyup="return checkInput(this);" />
+        &nbsp;&nbsp;&nbsp;Jam&nbsp;<input name="time_birth" type="text"  id="time_birth" value="{TIMEBIRTH}" size="5" maxlength="5"/>       </td>
+    </tr>
+    <tr> 
+      <td colspan="1" class="green">{SEX} * </td>
+      <td colspan="3">
+        <input type="hidden" name="sex_old" id="sex_old" value="{VSEXOLD}" />
+        <input name="sex" id="sex1" type="radio" value="m" {MALE_CHECKED}>
+        {MALE} 
+        <input type="radio" name="sex" id="sex2" value="f" {FEMALE_CHECKED}>
+        {FEMALE} * </td>
+    </tr>
+    <tr> 
+      <td colspan="1" class="label">{STATUS}</td>
+      <td colspan="3">{VSTATUS}</td>
+    </tr>
+    <tr> 
+      <td colspan="1" class="label">{ETHNIC_ORIG}</td>
+      <td colspan="3"><input name="ethnic_orig" type="text"  id="ethnic_orig" value="{VETHNIC_ORIG}" maxlength="30"></td>
+    </tr>
+    <tr> 
+      <td colspan="1" class="label">{CITIZENSHIP}</td>
+      <td colspan="3">
+        {VCITIZEN}</td>
+    </tr>
+    <tr> 
+      <td colspan="1" class="label">{RELIGION}</td>
+      <td colspan="3"> 
+        <input type="radio" name="religion" value="islam" {CHK_RELIGION_1}>
+        {Islam} 
+        <input type="radio" name="religion" value="kristen" {CHK_RELIGION_2}>
+        {Kristen} 
+        <input type="radio" name="religion" value="katholik" {CHK_RELIGION_3}>
+        {Katholik} 
+        <input type="radio" name="religion" value="budha" {CHK_RELIGION_4}>
+        Budha 
+        <input type="radio" name="religion" value="hindu" {CHK_RELIGION_5}>
+        {Hindu}
+        <input type="radio" name="religion" value="kepercayaan" {CHK_RELIGION_6}>
+        {Kepercayaan}
+        <input type="radio" name="religion" value="konghucu" {CHK_RELIGION_8}>
+        {Konghucu}
+        <input type="radio" name="religion" value="lain2" {CHK_RELIGION_7}>
+        {Lain-lain}</td>
+    </tr>
+    <tr> 
+      <td colspan="1" class="label">{LAST_EDU}</td>
+      <td colspan="3">{VLAST_EDU}</td>
+    </tr>
+    <tr> 
+      <td colspan="1" class="label">{JOB}</td>
+      <td colspan="3"> 
+        {VK} </td>
+    </tr>
+    
+	<tr>
+      <td colspan="1" class="label">{EMAIL}</td>
+      <td colspan="3"><input name="email" id="email" type="text"  value="{VEMAIL}" size="35" maxlength="63"></td>
+    </tr>
+    <tr> 
+      <td colspan="1" class="label">{Catatan_Penting} </td>
+      <td colspan="3"><input name="vip_position" type="text"  id="vip_position" value="{VVIP_POSITION}" size="35"></td>
+    </tr>
+    <tr> 
+      <td class="green" width="18%">{ADDR_DESC} *</td>
+      <td colspan="3">
+        <input type="hidden" name="addr_str_old" id="addr_str_old" value="{VADDR_STR1}" />
+        <input name="addr_str1" type="text"  id="addr_str" value="{VADDR_STR1}" size="50" maxlength="128">
+      </td>
+    </tr>
+    <!--tr style="display:none"> 
+      <td class="label">{Kampung}</td>
+      <td colspan="3"><input name="kampung" type="text"  id="kampung" value="{VKAMPUNG}"></td>
+    </tr>
+    <tr> 
+      <td class="label">
+        {Kecamatan}</td>
+      <td width="32%">{KEC} </td>
+      <td class="label">{ADDR_PROV}</td>
+      <td width="32%">{VPROV}</td>
+    </tr>
+    <tr> 
+      <td class="label">{ADDR_ZIP}</td>
+      <td>{VADDR_ZIPP}</td>
+      <td class="label">{PH_NR}</td>
+      <td><input name="ph_code" type="text"  id="ph_code" value="{VPH_CODE}" size="6" maxlength="4"> 
+        <input name="ph_nr" type="text"  id="ph_nr" value="{VPH_NR}" maxlength="10"></td>
+    </tr-->
+    <!-- edit 9jan2012 -->
+    <tr style="display:">
+      <td class="label">{KELURAHAN}</td>
+      <td width="32%">
+      <input type="text" name="kelurahan" size="35" id="kelurahan" value="{VKELURAHAN}" />
+      <input type="button" value="{Cari}" onclick="popUp_kelurahan();" /></td>
+      <td class="label">{KABUPATEN}</td>
+      <td><!--{KAB}-->
+      <input type="text" name="kabupaten" size="35" id="kabupaten" value="{VKABUPATEN}"/>
+      <input type="button" value="{Cari}" onclick="popUp_kabupaten();" /></td>
+      </td>
+    </tr>
+    <tr> 
+      <td class="label">{Kecamatan}</td>
+      <td width="32%">
+      <input type="text" name="kecamatan" size="35" id="kecamatan" value="{VKECAMATAN}"/>
+      <input type="button" value="{Cari}" onclick="popUp_kecamatan();" /></td>
+      <td  class="label">{ADDR_PROV}</td>
+      <td width="32%"> <!--{VPROV}-->  
+      <input type="text" name="province" size="35" id="province" value="{VPROVINSI}" readonly="readonly" />
+      </td>
+    </tr>
+
+    <tr> 
+      <td class="label">{ADDR_ZIP}</td>
+      <td>{VADDR_ZIPP}</td>
+      <td class="label">{PH_NR1} </td>
+      <td><input name="ph_code" type="text"  id="ph_code" value="{VPH_CODE}" size="6" maxlength="4">
+        <input name="ph_nr" type="text"  id="ph_nr" value="{VPH_NR}" maxlength="10"></td>
+    </tr>
+    <tr> 
+      <td class="green">{MOBILE_NR} *</td>
+      <td><input name="mobile_nr" type="text"  id="mobile_nr" value="{VMOBILE_NR}" maxlength="16"></td>
+      <td class="label">{PH_NR}</td>
+      <td><input name="ph_code2" type="text"  id="ph_code2" value="{VPH_CODE2}" size="6" maxlength="4">
+        <input name="ph_nr2" type="text"  id="ph_nr2" value="{VPH_NR2}" maxlength="10" /></td>
+    </tr>
+    <tr> 
+      <td colspan="1" class="label">{WORKPLACE}</td>
+      <td><input name="workplace" type="text"  id="workplace" value="{VWORKPLACE}" size="50" maxlength="64"></td>
+      <td class="label">{PH_NR}</td>
+      <td><input name="ph_code3" type="text"  id="ph_code3" value="{VPH_CODE3}" size="6" maxlength="4">
+        <input name="ph_nr3" type="text"  id="ph_nr3" value="{VPH_NR3}" maxlength="10" /></td>
+    </tr>
+    <tr> 
+      <td colspan="1" class="label">{OFF_ADDR}</td>
+      <td><input name="off_addr" type="text"  id="off_addr" value="{VOFF_ADDR}" size="50" maxlength="63"></td>
+      <td class="label" style="display:none">{PH_NR}</td>
+      <td style="display:none"><input name="ph_code4" type="text"  id="ph_code4" value="{VPH_CODE4}" size="6" maxlength="4">
+        <input name="ph_nr4" type="text"  id="ph_nr4" value="{VPH_NR4}" maxlength="10" /></td>
+    </tr>
+    <tr> 
+      <td colspan="1" class="label">{OPH_NR}</td>
+      <td><input name="oph_code" type="text"  id="oph_code" value="{VOPH_CODE}" size="5" maxlength="4"> 
+        <input name="oph_nr" type="text"  id="oph_nr" value="{VOPH_NR}" maxlength="10"></td>
+      <td class="label" style="display:none">{PH_NR}</td>
+      <td style="display:none"><input name="ph_code5" type="text"  id="ph_code5" value="{VPH_CODE5}" size="6" maxlength="4">
+        <input name="ph_nr5" type="text"  id="ph_nr5" value="{VPH_NR5}" maxlength="10" /></td>
+    </tr>
+	</table>
+    
+  <div class="tableInfo" style="margin:0;">{KETERANGAN KESEHATAN}</div>
+  <table width="100%">
+    <tr> 
+      <td width="18%" colspan="1" valign="top" class="label">{BLOOD_GROUP}</td>
+      <td colspan="3"><input name="blood_group" type="text"  id="blood_group" value="{VBLOOD_GROUP}" size="3"maxlength="5"></td>
+    </tr>
+    <tr> 
+      <td colspan="1" valign="top" class="label">{ALERGY}</td>
+      <td colspan="3"><textarea name="alergy" cols="40" rows="2"  id="alergy" style="width:100%">{VALERGY}</textarea></td>
+    </tr>
+  </table>
+    
+  <div class="tableInfo" style="margin:0;">{KETERANGAN KELUARGA}</div>
+  <table width="100%">
+    <tr> 
+      <td class="green" width="18%">{CONTACT_PERSON} *</td>
+      <td colspan="3"><input name="contact_person" type="text"  id="contact_person" value="{VCONTACT_PERSON}" maxlength="250"></td>
+    </tr>
+    <tr> 
+      <td class="green">{CONTACT_RELATION} *</td>
+      <td colspan="3">
+        {VCONTACTRELATION}</td>
+    </tr>
+     <tr>
+        <td class='label'>Karyawan Rumah Sakit</td>
+        <td>{VAN_DR}</td>
+    </tr> 
+    <tr> 
+      <td class="green">{CONTACT_ADDR} *</td>
+      <td colspan="3"><input name="contact_addr" type="text"  id="contact_addr" value="{VCONTACT_ADDR}" maxlength="249" style="width:100%"></td>
+    </tr>
+    <tr> 
+      <td class="label">{CONTACT_KELURAHAN}</td>
+      <td><!--input name="contact_kelurahan" type="text"  id="contact_kelurahan" value="{VCONTACT_KELURAHAN}" maxlength="63" style="width:100%"-->
+      <input type="text" name="contact_kelurahan" size="35" id="contact_kelurahan" value="{VCONTACT_KELURAHAN}" />
+      <input type="button" value="{Cari}" onClick="popUp_contact_kelurahan();" />
+      </td>
+      <td class="label">{CONTACT_KECAMATAN}</td>
+      <td><!--input name="contact_kecamatan" type="text"  id="contact_kecamatan" value="{VCONTACT_KECAMATAN}" maxlength="63" style="width:100%"-->
+      <input type="text" name="contact_kecamatan" size="35" id="contact_kecamatan" value="{VCONTACT_KECAMATAN}"/>
+      <input type="button" value="{Cari}" onclick="popUp_contact_kecamatan();" />
+      </td>
+    </tr>
+    <tr> 
+      <td class="label">{CONTACT_KABUPATEN}</td>
+      <td><!--input name="contact_kabupaten" type="text"  id="contact_kabupaten" value="{VCONTACT_KABUPATEN}" maxlength="63" style="width:100%"-->
+      <input type="text" name="contact_kabupaten" size="35" id="contact_kabupaten" value="{VCONTACT_KABUPATEN}"/>
+      <input type="button" value="{Cari}" onclick="popUp_contact_kabupaten();" />
+      </td>
+      <td class="label">{CONTACT_PROV}</td>
+      <td><!--input name="contact_prov" type="text"  id="contact_prov" value="{VCONTACT_PROV}" maxlength="63" style="width:100%"-->
+      <input type="text" name="contact_prov" size="35" id="contact_prov" value="{VCONTACT_PROV}" readonly="readonly" />
+      </td>
+    </tr>
+    <tr> 
+      <td class="label">{CONTACT_ZIP}</td>
+      <td><input name="contact_zip" type="text"  id="contact_zip" value="{VCONTACT_ZIP}" maxlength="7" style="width:100%"></td>
+      <td class="label">{CONTACT_PHNR}</td>
+      <td><input name="contact_phcode" type="text"  id="contact_phcode" value="{VCONTACT_PHCODE}" size="5"> 
+        <input name="contact_phnr" type="text"  id="contact_phnr" value="{VCONTACT_PHNR}"></td>
+    </tr>
+    <tr> 
+      <td class="green">{CONTACT_MOBILENR} *</td>
+      <td><input name="contact_mobilenr" type="text"  id="contact_mobilenr" value="{VCONTACT_MOBILENR}" maxlength="15"></td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+    <tr> 
+      <td class="label">{Nama_Ayah}</td>
+      <td><input name="ayah" type="text"  id="ayah" value="{VAYAH}" style="width:100%"></td>
+      <td class="label">{Pekerjaan_Ayah}</td>
+      <td><input name="kerja_ayah" type="text"  id="kerja_ayah" value="{VKERJA_AYAH}" style="width:100%"></td>
+    </tr>
+    <tr> 
+      <td class="label">{Nama_Ibu}</td>
+      <td><input name="ibu" type="text"  id="ibu" value="{VIBU}" style="width:100%"></td>
+      <td class="label">{Pekerjaan_Ibu}</td>
+      <td><input name="kerja_ibu" type="text"  id="kerja_ibu" value="{VKERJA_IBU}" style="width:100%"></td>
+    </tr>
+    <tr> 
+      <td class="label">{Nama_Sutri}</td>
+      <td><input name="sutri" type="text"  id="sutri" value="{VSUTRI}" style="width:100%"></td>
+      <td class="label">{Pekerjaan_Sutri}</td>
+      <td><input name="kerja_sutri" type="text"  id="kerja_sutri" value="{VKERJA_SUTRI}" style="width:100%"></td>
+    </tr>
+    <tr> 
+      <td class="label">{SUTRI_NAT_IDNR}  </td>
+      <td colspan="3"> <input name="sutri_nat_idnr" type="text"  id="sutri_nat_idnr" value="{VSUTRI_NAT_IDNR}" maxlength="100">      </td >
+    </tr>
+  </table>
+  
+    <div class="tableInfo" style="margin:0;">{REGISTRASI}</div>
+  <table width="100%">
+    <tr id="row_penjamin">
+      <td class="label" width="18%">{PENJAMIN} </td>
+      <td>{VPENJAMIN}</td>
+    </tr>
+    <tr id="jamin" style="display :{DISP}">
+      <td class="label">{PENJAMIN_A}</td>
+      <td>{VPENJAMIN_A}</td>
+    </tr>
+    <tr id="jamin1" style="display :{DISP}">
+      <td class="label">{NOPEG}</td>
+      <td><input name="nopeg" type="text"  id="nopeg2" value="{VNOPEG}"></td>
+    </tr>
+    <tr id="jamin2" style="display :{DISP}">
+      <td class="label">{NAMAPEG}</td>
+      <td><input name="nama_pegawai" type="text"  id="nama_pegawai2" value="{VNAMAPEG}"></td>
+    </tr>
+    <tr id="jamin3" style="display :{DISP}">
+      <td class="label">{BAGIAN}</td>
+      <td> <input name="bagian" type="text"  id="bagian" value="{VBAGIAN}"></td>
+    </tr>
+    <tr id="jamin4" style="display :{DISP}">
+      <td class="label">{GROUP}</td>
+      <td> <input name="subgroup" type="text"  id="subgroup2" value="{VGROUP}"></td>
+    </tr>
+    <tr id="jamin5" style="display :{DISP}">
+      <td class="label">{HUBPEG}</td>
+      <td><!-- input name="hub_pegawai" type="text"  id="hub_pegawai" value="{VHUBPEG}" !-->
+      {VHUBPEG}
+      </td>
+    </tr>
+    <tr id="jamin5" style="display :{DISP}">
+      <td class="label">Photo</td>
+      <td><!-- input name="hub_pegawai" type="text"  id="hub_pegawai" value="{VHUBPEG}" !-->
+     <div id="webcam" style="float: left;"></div>
+        
+        <div style="float: left;"><canvas id="canvas" height="240" width="320"></canvas></div>
+        <div style="clear: left;" ></div>
+        <div style="float: left;">
+          <div original-title="Take a picture" id="capture" class="block hoverInv photo"></div>
+          <div original-title="Back to Camera" id="reset" class="block hoverInv reset"></div>
+          <div original-title="Configure" id="configure" class="block hoverInv conf"></div>
+        </div>
+      </td>
+    </tr>
+  </table> 
+    <input name="kirim" type="submit" id="kirim2"  value="{SUBMIT}">
+    <input name="pid" type="hidden" id="pid"  value="{VPID}">
+	<input name="peid" type="hidden" id="peid"  value="{VPEID}">
+	<input name="edit" type="hidden" id="edit" value="yes">
+    <input name="photo_capture" type="hidden" id="photo_capture" />
+    <input name="batal" type="button" id="batal2"  value="{CANCEL}" onClick="history.go(-1);">
+</form>
+<!-- end person_add -->

@@ -1,0 +1,174 @@
+<html>
+	<head>
+		<title>Radiology Result</title>
+		<meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">
+	</head>
+<script language="JavaScript"> 
+function printPage() 
+{ 
+	jsPrint(window, true);
+	window.location.replace('?mod=radiologi_result&romid={VROMID}&{SID}');	
+} 
+</script>
+<!-- <body onLoad="printPage();">-->
+<body>
+	  <div id="headerprt" style="border: 1px solid #fff;">
+	  <table width="100%"  align="center"  cellspacing="2">
+		<tr>
+		  <td width="9%" align="center" valign="middle">
+			  <div class="logomed">
+				<img src="images/logo-brawijaya-med.jpg" width="64" height="66">
+			  </div>
+		  </td>
+		  <td width="91%"><div class="hdrhosptitle">
+			  	Brawijaya Women and Children Hospital
+			  </div>
+			  <div class="hdrhospaddress">
+			  	JL. Taman Brawijaya No. 1 Cipete Utara &nbsp;Phone/Fax : 021-7211337 021-7211364<br>
+			  	Kebayoran Baru - Jakarta Selatan
+			  </div>
+		  </td>
+		</tr>
+	  </table>
+	</div>
+	  <table width="100%"  align="center"  cellspacing="0">
+		<tr align="center"><br><br>
+			<td><h2>RADIOLOGY RESULT</h2></td>
+		</tr>
+		<tr>
+		  <td>
+				
+					<table width="100%"  style="border:thin #000000;"  cellspacing="0">
+						<thead align="center">
+							<tr>
+								<th width="18%">{No.Rekam_Medis}</th>
+								<th width="51%">{Nama}</th>
+								<th width="17%">{Tanggal}</th>
+								<th width="12%">{Jam}</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr>
+								<td align="center">&nbsp;{VNORM}</td>
+								<td>&nbsp;{NAMA_PASIEN}</td>
+								<td align="center">{TGL}&nbsp;</td>
+								<td align="center">{JAM}&nbsp;</td>
+							</tr>
+						</tbody>
+					</table>
+					<table>
+					<tr>
+						<td>&nbsp;</td>
+					</tr>
+					</table>
+					<table width="100%" height="107"  style="border:thin #000000;"  cellspacing="0">
+						<tr>
+							<th width="17%" rowspan="2" align="right">{Alamat} :&nbsp;&nbsp;</th>
+							<td width="37%" rowspan="2">&nbsp;&nbsp;{VALAMAT}</td>
+							<th width="19%" align="right">{No.Order} :&nbsp;&nbsp;</th>
+							<td width="27%">&nbsp;&nbsp;{V_ROMID}</td>
+						</tr>
+						<tr>
+							<th align="right">{Masuk} - {Keluar} :&nbsp;&nbsp;</th>
+							<td>&nbsp;&nbsp;{VTGL_IN} - {VTGL_OUT}</td>
+						</tr>
+						<tr>
+							<th align="right">{Usia} :&nbsp;&nbsp;</th>
+							<td align="left">&nbsp;&nbsp;{UMUR}</td>
+							<th align="right">{Poly / Ward} :&nbsp;&nbsp;</th>
+							<td>&nbsp;&nbsp;{VPOLY} {VWARD}</td>
+						</tr>
+						<tr>
+							<th align="right">{Penjamin} :&nbsp;&nbsp;</th>
+							<td>&nbsp;&nbsp;{VPENJAMIN}</td>
+							<th align="right">{Dokter_Perujuk} :&nbsp;&nbsp;</th>
+							<td>&nbsp;&nbsp;{DOKTER_PEMINTA}</td>
+						</tr>
+		    </table>
+				
+		  </td>
+		</tr>
+		<tr>
+		<td>&nbsp;</td>
+		</tr>
+		<tr align="center">
+		  <td>
+			
+				<table width="100%"  cellspacing="0" >
+				<!-- BEGIN DYNAMIC BLOCK: row -->
+					<tr>
+					  <td width="54%">{VNO} &nbsp;Jenis Pemeriksaan :&nbsp;{VTEST}</td>
+					  <td width="5%" align="center">&nbsp;</td>
+					  <td width="11%" align="center"></td>
+					  <td width="30%" align="center">&nbsp;</td>
+				  </tr>
+					<tr>
+					  <td width="54%">{VDIAGNOSE}&nbsp;</td>
+					  <td width="5%" align="center">&nbsp;</td>
+					  <td width="11%" align="center"></td>
+					  <td width="30%" align="center">&nbsp;</td>
+				  </tr>
+					<tr>
+						<td>{VPBREAK}&nbsp;</td>
+						<td align="center">&nbsp;</td>
+						<td align="center"></td>
+						<td align="center">&nbsp;</td>
+					</tr>
+					<!-- END DYNAMIC BLOCK: row --> 
+					
+					<tr>
+						<td>&nbsp;</td>
+						<td align="left">&nbsp;</td>
+						<td align="right">&nbsp;</td>
+						<td align="right">&nbsp;</td>
+					</tr>
+					<tr>
+						<td>&nbsp;</td>
+						<td align="left">&nbsp;</td>
+						<td align="right">&nbsp;</td>
+						<td align="right">&nbsp;</td>
+					</tr>
+					<tr>
+						<td>&nbsp;</td>
+						<td align="left">&nbsp;</td>
+						<td align="right">&nbsp;</td>
+						<td align="center">&nbsp;Jakarta,{VNOW}</td>
+					</tr>
+					<tr>
+						<td>&nbsp;</td>
+						<td align="left">&nbsp;</td>
+						<td align="right">&nbsp;</td>
+						<td align="center">&nbsp;Dokter Ahli Radiologi</td>
+					</tr>
+					<tr>
+						<td>&nbsp;</td>
+						<td align="left">&nbsp;</td>
+						<td align="right">&nbsp;</td>
+						<td align="right">&nbsp;</td>
+					</tr>
+					<tr>
+						<td>&nbsp;</td>
+						<td align="left">&nbsp;</td>
+						<td align="right">&nbsp;</td>
+						<td align="right">&nbsp;</td>
+					</tr>
+					<tr>
+						<td>{printed_3}</td>
+						<td align="left">&nbsp;</td>
+						<td align="right">&nbsp;</td>
+						<td align="center">&nbsp;({DOCTOR_RAD}) </td>
+					</tr>
+				  <tr>
+					<td class="borderdown">&nbsp;</td>
+						<td align="left" class="borderdown">&nbsp;</td>
+						<td align="right" class="borderdown">&nbsp;</td>
+						<td align="right" class="borderdown">&nbsp;</td>
+					</tr>
+				</table>
+		  </td>
+		</tr>
+	  </table>
+
+
+</body>
+</html>

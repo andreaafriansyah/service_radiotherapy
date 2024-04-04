@@ -1,0 +1,66 @@
+<!-- START: or_list.html -->
+
+<script type="text/javascript">
+    function editData (ooid)
+    {
+        popFullScreen('?mod=operasi_noheader&cmd=edit_orderan_operasi&ooid='+ooid+'&{SID}');
+    }
+
+    function deleteData (ooid)
+    {
+        window.location.replace('?mod=operasi_noheader&cmd=delete_orderan_operasi&ooid='+ooid+'&{SID}');
+    }
+</script>
+
+<table width="100%" class="typ1 strp">
+	<thead>
+        <tr>
+            <th width="13%">{TGL}</th>
+            <th width="15%">{{Dipesan Oleh}}</th>
+            <th width="15%">{TYPE}</th>
+            <th>{DIAGNOSA_AWAL}</th>
+            <th style="display: {VDISPLAY};">{{Tanggal Permintaan Bayi Lahir}}</th>
+            <th width="15%">{{Disetujui Oleh}}</th>
+            <th width="15%">{{Tgl. Disetujui}}</th>
+            <th width="20%">{FUNGSI}</th>
+        </tr>
+    </thead>
+    <tbody>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <tr>
+            <td align="center">{VTGL_ORDER}</td>
+            <td>{VUSER}</td>
+            <td align="center">{VTYPE}</td>
+            <td>{VDIAGNOSA_AWAL}</td>
+            <td style="display: {VDISPLAY};"><div>{VTGL_BL} : {VJAM_BL}</div></td>
+            <td>{VUSER_APPROVE}</td>
+            <td align="center">{VTGL_APPROVE}</td>
+            <td align="center">
+                {VFUNGSI}
+                <input class="btn btn-small btn-default" type="button" name="button" style="display: {VDISPLAY};" onclick="window.location.replace('?mod=patient_kelahiran&pid={PID}&regpid={REGPID}&backmod={backmod}&{SID}');" value="{Data Kelahiran Bayi}" />&nbsp;
+                {EDIT}&nbsp;
+                {DEL}
+            </td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+        <tr>
+            <td colspan="8" align="center"><span style="color: #C33;"><em>{KET}</em></span></td>
+        </tr>
+    </tbody>
+    <tfoot>
+        <tr> 
+            <td colspan="8" align="center">{PREVNEXT}</td>
+        </tr>
+    </tfoot>
+		<tr>
+			<td colspan="8">
+				<input class="btn btn-small btn-default" type="button" name="addnew" value="{ADDNEW}" style="display:; text-transform: none;" onClick="window.location.replace('?mod=order_or&cmd=real_order_add&pid={PID}&regpid={REGPID}&backmod={backmod}&{SID}');">&nbsp;&nbsp;
+                <!--input type="button"  name="addnewjanji" value="Tindakan Dari Perjanjian Operasi" style="display:;" onclick="NewWindow('?mod=order_or&cmd=order_or_perjanjian_add&pid={PID}&regpid={REGPID}&backmod={backmod}&title=Perjanjian Operasi&{SID}','morbiditas','650','600','yes');" /-->
+				<!-- B: buat_mobile_jkn -->
+				<input class="btn btn-small btn-default" type="button"  name="addnewjanji" value="Tindakan Dari Perjanjian Operasi (Auto Approve)" style="display:{VDISOP};" onclick="NewWindow('?mod=order_or&cmd=order_or_perjanjian_add&pid={PID}&regpid={REGPID}&backmod={backmod}&title=Perjanjian Operasi&{SID}','morbiditas','650','600','yes');" />
+				<!-- E: buat_mobile_jkn -->
+			</td>
+		</tr>
+</table>
+
+<!-- END: or_list.html -->

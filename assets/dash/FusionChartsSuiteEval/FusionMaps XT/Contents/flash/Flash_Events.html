@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="iso-8859-1"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1" />
+<title>FusionMaps XT and Flash Handling Additional Events</title>
+<link rel="stylesheet" type="text/css" href="../assets/ui/css/style.css" />
+<link rel="stylesheet" type="text/css" href="../assets/prettify/prettify.css" />
+<script type="text/javascript" src="../assets/ui/js/jquery.min.js"></script>
+<script type="text/javascript" src="../assets/prettify/prettify.js"></script>
+
+<style type="text/css">
+
+div.WebHelpPopupMenu { position:absolute;
+left:0px;
+top:0px;
+z-index:4;
+visibility:hidden; }
+
+a.whtbtnhide, a.whtbtnshow, a.whtbtnhidenav , a.whtbtnshownav { border-bottom:none !important; }
+
+</style>
+<script type="text/javascript" language="javascript1.2" src="../assets/ui/js/whmsg.js"></script>
+<script type="text/javascript" language="javascript" src="../assets/ui/js/whver.js"></script>
+<script type="text/javascript" language="javascript1.2" src="../assets/ui/js/whproxy.js"></script>
+<script type="text/javascript" language="javascript1.2" src="../assets/ui/js/whutils.js"></script>
+<script type="text/javascript" language="javascript1.2" src="../assets/ui/js/whlang.js"></script>
+<script type="text/javascript" language="javascript1.2" src="../assets/ui/js/whtopic.js"></script>
+<script type="text/javascript" src="../assets/ui/js/lib.js"></script>
+
+</head>
+
+<body>
+<!-- breadcrumb starts here -->
+<div id="breadcrumb"></div>
+<script type="text/javascript">
+	document.write( addFCBreadcrumb( [ "Home|../introduction/overview.html", "Guide for Flash developers|Flash_Overview.html", "Handling additional events"] ) );
+</script>
+<!-- breadcrumb ends here -->
+<table width="98%" border="0" cellspacing="0" cellpadding="3" align="center">
+  <tr> 
+    <td class="pageHeader">FusionMaps  XT and Flash Handling Additional Events </td>
+  </tr>
+  <tr> 
+    <td valign="top" class="text"><p>FusionMaps XT also allows you to handle the following event types in your parent movie:</p>
+      <ul>
+        <li>Loading &amp; Rendering of Map</li>
+        <li>Roll over and roll out event for each entity  </li>
+      </ul></td>
+  </tr>
+  <tr>
+    <td valign="top" class="text">&nbsp;</td>
+  </tr>
+  <tr>
+    <td valign="top" class="header">Handling rendering event of map </td>
+  </tr>
+  <tr>
+    <td valign="top" class="text"><p>All the maps in FusionMaps XT pack expose an event rendered once they've finished rendering. You can create your listener objects to listen to this event, using the following code:</p>    </td>
+  </tr>
+  <tr>
+    <td valign="top" class="codeBlock code_container"><p><span class="codeComment">//Create a listener object to listen to the rendered event of the map </span><br />
+        var objL:Object = new Object();<br />
+        objL.rendered = function(){<br />
+  &nbsp;&nbsp;&nbsp;trace(&quot;The map has finished rendering&quot;);<br />
+        }</p>
+      <p><span class="codeComment">//Register the object with the map </span><br />
+    myFirstMap.addEventListener(&quot;rendered&quot;, objL);</p></td>
+  </tr>
+  <tr>
+    <td valign="top" class="text"><p>When you run this code with your map, you'll get notified when the map rendering process is completed. </p></td>
+  </tr>
+  
+  <tr>
+    <td valign="top" class="header">Handling roll over/roll out event for entities </td>
+  </tr>
+  <tr>
+    <td valign="top" class="text"><p>FusionMaps XT allows you to capture roll over/out events in your  code whenever an entity in map has been hovered upon. This  feature can be particularly useful if you want to show additional  information for each entity on roll over.</p>
+      <p>To enable this, the first step is to add <span class="codeInline">exposeHoverEvent='1'</span> attribute to <span class="codeInline">&lt;map&gt;</span> element, as shown under:</p>
+      <p class="codeInline">&lt;map ... exposeHoverEvent='1' ...&gt; </p>
+      <p>After this, you can listen to the events using the code below: </p></td>
+  </tr>
+  <tr>
+    <td valign="top" class="codeBlock code_container"><p><span class="codeComment">//Create a listener object to listen to events <br />
+      </span>objL.rollOver = function(target){<br />
+&nbsp;&nbsp;&nbsp;trace(&quot;Mouse was rolled over entity with id &quot; + target.id + &quot; | Short Name: &quot; + target.sName + &quot; | Long Name: &quot; + target.lName + &quot; | Value: &quot; + target.value); <br />
+}<br />
+objL.rollOut = function(target){<br />
+&nbsp;&nbsp;&nbsp;trace(&quot;Mouse was rolled out&quot;); <br />
+}<br />
+<span class="codeComment">//Register the events</span> <br />
+map1.addEventListener(&quot;rollOver&quot;, objL);<br />
+map1.addEventListener(&quot;rollOut&quot;, objL);</p>
+      </td>
+  </tr>
+  <tr>
+    <td valign="top" class="text"><p>As you can see above, we've defined the <span class="codeInline">rollOver</span> and <span class="codeInline">rollOut</span> events for the map. Whenever the entities are now hovered upon, the listener object is called and the methods invoked. The <span class="codeInline">target</span> object passed to the method contains following parameters: <span class="codeInline">id</span>, <span class="codeInline">sName</span> (short name), <span class="codeInline">lName</span> (long name) and <span class="codeInline">value</span>.</p>
+      <p>In the above example, we've just traced out the entity name received as parameter. In your code, you could pass indexes of data and then deal with it the way you want to.</p>
+      </td>
+  </tr>
+  
+</table>
+<!-- footer links starts-->
+<div id="fcfooter"></div>
+<script type="text/javascript">
+	document.getElementById("fcfooter").innerHTML =  addFCFooter("Handling Click Events|Flash_Click.html","FAQs|Flash_FAQ.html");
+</script>
+<!-- footer links ends -->
+
+<script type="text/javascript" language="javascript1.2">//<![CDATA[
+<!--
+
+	highlightSearch();
+
+//-->
+</script>
+</body>
+</html>

@@ -1,0 +1,49 @@
+<!-- start temp_it_list --> 
+<table width="100%"   ><tr>
+    <td ><img src="images/icon/i07_1.gif" width="16" align="absmiddle"> 
+      {TITLE} </td>
+  </tr></table><br>
+<br>
+
+<table width="100%"   >
+  <tr align="center"> 
+    <td width="3%"  >No</td>
+    <td width="20%" >{User}</td>
+    <td width="20%" >{Lokasi}</td>
+    <td width="20%" >{Type}</td>
+    <!--td width="30%" >Complain</td-->
+    <td width="5%" >Cito</td>
+    <td width="10%" >Tanggal</td>
+    <td >{Fungsi}</td>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr align="center"> 
+    <td align="center"  >{VNO}</td>
+    <td align="left"  >{VNAMA}</td>
+    <td align="left">{VLOC}</td>
+    <td align="left">{VTYPE}</td>
+    <!--td align="left">{VCOMPLAIN}</td-->
+    <td align="left">{VCITO}</td>
+    <td align="left">{VDATE}</td>
+    <td>
+	<table width="100%"  cellspacing="0" >
+	  <tr>
+ 		<td width="18%" height="18" align="center"><div id="buttlink"><div class="buttlink_in">{UREAD}</div></div></td>
+        <td width="18%" height="18" align="center"><div id="buttlink"><div class="buttlink_in">{UCONFRM}</div></div></td>
+		<td width="18%" height="18" align="center"><div id="buttlink"><div class="buttlink_in">{UVER}</div></div></td>
+		<td width="18%" height="18" align="center"><div id="buttlink"><div class="buttlink_in">{UDISABLE}</div></div></td>
+	  </tr>
+	</table>	
+	</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  <tfoot>
+  <td colspan="7" align="right" valign="middle">&nbsp;{PREVNEXT}&nbsp;</td>
+  </tfoot>
+</table>
+
+<input name="refresh" type="button" value="REFRESH"  onClick="window.location.replace('?mod=masterdata_admin&cmd=list_temp_it&{MYSID}')"><BR>
+
+
+<iframe name="printable" src="?mod=auto_refresh&cmd=complain_it_check_order&first=t&{SID}" height="1" width="1">
+<!-- end temp_it_list -->

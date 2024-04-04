@@ -1,0 +1,51 @@
+<!-- start bank_darah/list_alergi_darah.html -->
+<div class="general-container">
+	<form action="index.php?mod=bank_darah&cmd=list_alergi_darah&" id="myform" name="myform" method="post" class="forms">
+		<header>Master Data Reaksi Alergi</header>
+		<div class="padding-10 form-bg">
+            <fieldset class="thd">
+                <div>
+                    <label>Reaksi Alergi</label>
+                    <input type="text" name="name" id="name" value="{VNAMA}"/>
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>Status</label>
+                    <span>
+                        <input type="radio" name="status" value="0" {VSTATUS0} /> Semua
+                        <input type="radio" name="status" value="t" {VSTATUS1} /> Aktif
+                        <input type="radio" name="status" value="f" {VSTATUS2} /> Non Aktif
+                    </span>
+                </div>
+            </fieldset>
+		</div>
+		<footer>
+            <input class="btn btn-default" onclick="window.location.replace('?mod=bank_darah&cmd=add_reaksi_alergi&');"  type="button" name="btn_add" value="Tambah" />
+            <input class="btn btn-primary" type="submit" id="btn_search" name="btn_search" value="Cari"/>
+        </footer>
+	</form>
+	<table width="100%" class="typ1 strp">
+        <thead>
+            <th width="2%" style="text-align: center;">No</th>
+	    <th width="15%" style="text-align: center;">Reaksi Alergi</th>
+	    <th width="5%" style="text-align: center;">Kategori</th>
+	    <th width="10%" style="text-align: center;">Petugas Input</th>
+	    <th width="10%" style="text-align: center;">Petugas Edit</th>
+	    <th width="1%" style="text-align: center;">Fungsi</th>
+	</thead>
+	<tbody>
+	        <!-- BEGIN DYNAMIC BLOCK: row -->
+		<tr style="background:{bg_aktif}">
+        	    <td align="center">{VNO}</td>
+		    <td align="center">{VREAKSI_ALERGI}</td>
+		    <td align="center">{VKATEGORI}</td>
+		    <td align="center">{VUSERINPUT}</td>
+		    <td align="center">{VUSERUPDATE}</td>
+		    <td align="center"><img border='0' src='images/icns/edit.gif' style='cursor: pointer;' onclick="window.location.replace('index.php?mod=bank_darah&cmd=add_reaksi_alergi&reaksi_alergi={VREAKSI_ALERGI}&kategori={VKATEGORI}&is_aktif={VIS_AKTIF}&madid={VMADID}&act=2')"></td>
+		</tr>
+		<!-- END DYNAMIC BLOCK: row -->
+	</tbody>
+	</table>
+</div>
+<!-- end bank_darah/list_alergi_darah.html -->

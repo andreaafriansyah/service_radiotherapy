@@ -1,0 +1,78 @@
+<!-- START: print_penjualan_resep_depo.html -->
+
+<style type="text/css">
+    table tr th { vertical-align: middle; }
+    h2 span { text-transform: uppercase; font-weight: bold; }
+    #hhr ul li span { width: 150px; }
+    .previews { width: 20cm; align-content: center;}
+</style>
+
+<!-- BEGIN DYNAMIC BLOCK: XLSHIDE -->
+<div id="functions">
+    <ul>
+        <li><a href="#" onClick="window.print();">Print</a></li>
+        <li><a href="#" onClick="window.close();">Close</a></li>
+    </ul>
+</div>
+<!-- END DYNAMIC BLOCK: XLSHIDE -->
+
+<div class="previews">
+    <h2 class="bdr ctr">
+        Penjualan Obat
+        <span>{POLYNAME}</span>
+    </h2>
+
+    <div class="hlf" id="hhr">
+        <ul>
+            <li><span>No. RM / Reg.</span>: {VNORM} / {VREG}</li>
+            <li><span>{{Umur}}</span>: {VUMUR}</li>
+            <li><span>{Alamat}</span>: {VALAMAT}</li>
+            <li><span>{Tanggal}</span>: {VTGL}</li>
+            <li><span>{Penjamin}</span>: {VPENJAMIN}</li>
+        </ul>
+    </div>
+
+    <div class="hlf" id="hhr">
+        <ul>
+            <li><span>{Nama Pasien}</span>: {VNAMA_PASIEN}</li>
+            <li><span>Ruangan</span>: {RUANG}</li>
+            <li><span>No Telp</span>: {VNO_TELP}</li>
+            <li><span>{Dokter} / {Nomor Resep}</span>: {VDOKTER} / {VNO_RESEP}</li>
+        </ul>
+    </div>
+
+    <table width="100%" class="bdr1 pad">
+        <thead>
+            <tr>
+                <th width="37%">{Items}</th>
+                <th width="30%">Cara Pakai</th>
+                <th width="13%">Qty</th>
+                <th width="20%">Subtotal</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr>
+                <td>{VNAMA_ITEM}</td>
+                <td align="center">{SIGNA}</td>
+                <td align="right" style="white-space: nowrap;">{VQTY}</td>
+                <td align="right">{VSUBTOTAL}</td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+            <tr>
+                <td colspan="3" align="right">Total Dijamin :</td>
+                <td align="right"><b style="">{VTOTAL_JAMIN}* </b></td>
+            </tr>
+            <tr>
+                <td colspan="3" align="right">Total Tunai:</td>
+                <td align="right"><b style="">{VTOTAL_TUNAI}* </b></td>
+            </tr>
+            <tr>
+                <td colspan="3" align="right"><b>Total :</b></td>
+                <td align="right"><b style="font-size: 1.5em;">{VTOTAL}* </b></td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<!-- END: print_penjualan_resep_depo.html -->

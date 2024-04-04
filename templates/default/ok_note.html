@@ -1,0 +1,47 @@
+<!-- start ok_note.html -->
+
+<!--<body {DISABLE}>-->
+<form name="frm_soap" id="frm_soap" action="" method="post" onSubmit="return check_formAddSOAP(this);">
+<table width="100%"  align="center"  >
+  <tr>
+    <td>	
+	 
+      
+        <input name="genid" type="hidden" value="{VGENID}">
+		<table width="100%"    >
+         
+          <tr> 
+            <td width="180" align="center" >{Visit}</td>
+            <td width="260" align="center" >{CATATAN}</td>
+          </tr>
+          <tr {VBGCOLOR}> 
+            <td align="center">
+            <table width="100%"    >
+                <!-- BEGIN DYNAMIC BLOCK: row -->
+                  <tr>
+                    <td>{VVISIT}</td>
+                  </tr>
+                <!-- END DYNAMIC BLOCK: row -->	
+            </table>
+          </td>
+            <!--bgcolor="#DEE0E0"-->
+            <td width="450" colspan="3" align="left"> {VOKNOTE}   </td>
+          </tr>
+          <tr> 
+            <td colspan="4" align="center">&nbsp;</td>
+          </tr>
+         
+            </table></td>
+          </tr>
+          <tr> 
+            <td colspan="4" align="center"></td>
+          </tr>
+          
+        
+       
+        </table>
+    </td>
+  </tr>
+</table>
+</form>
+<!-- end ok_note.html -->

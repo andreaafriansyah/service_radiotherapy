@@ -1,0 +1,70 @@
+<!-- start report_montly_complain_it.html -->
+<!-- body onload="window.resizeTo(500,240);window.moveTo((screen.width - 500)/2,(screen.height - 240)/2);" !-->
+<body>
+<br>
+<div style="display:{DISPLAY2}" >
+	<form action="?mod=masterdata_admin_report&cmd=report_montly_complain_it" type="submit" method="post" name="tampil">
+	<table width="100%"  align="center"    >
+	<tr><td colspan="3" ><img src="images/icon/tindakan.gif" width="27" height="17" align="absmiddle" />{LAPORAN HARIAN COMPLAIN ASSET IT}</td></tr>
+	<tr> 
+	      <td width="15%">&nbsp;{BULAN} : &nbsp; </td>
+	      <td width="60%">{BLN}&nbsp;&nbsp;&nbsp;&nbsp;</td>
+	      <td width="25%"><input type="submit" name="login_button"  value="{Tampil}" onClick="document.tampil.login_button.disabled=true;document.tampil.login_button.bgcolor='#ABB4CC';document.tampil.login_button.value='PLEASE WAIT ....';document.tampil.submit();" /></td>
+	</tr>
+	<tr>
+	      <td>&nbsp;</td>
+	      <td>&nbsp;</td>
+	      <td>&nbsp;</td>
+	</tr>
+	</table>	
+</div>
+<div style="display:{DISPLAY}" align="center">
+	<input type="button" name="button"  value="{CLOSE}" onClick="window.close();" />
+	&nbsp;&nbsp;  
+	<input type="button" name="Button" value="Save To Excel"  onClick="window.location.replace('?mod=masterdata_admin_report&cmd=report_montly_complain_it&m={m}&y={y}&is_excel=1&TMV2=059ad35324c679c6668229ec387e768c');">
+</div>
+<div class="listing">
+<table width="100%" cellspacing="0"  border>
+	<thead>
+	<tr>		
+		<th rowspan="2" width="20%" >{ASSET_IT}</th>
+        <th rowspan="2" width="20%" >{FIXEDASSETCODE}</th>
+		<th colspan="{COLS}">{TANGGAL}</th>		
+		<th rowspan="2">{TOTAL}</th>
+	</tr>
+	<tr>
+		<!-- BEGIN DYNAMIC BLOCK: tgl -->
+		<th align="left">{VTANGGAL}</th>
+		<!-- END DYNAMIC BLOCK: tgl -->	
+			
+	</tr>
+	</thead>
+		<!-- BEGIN DYNAMIC BLOCK: row -->
+		<tr>
+			<td>{VASSETIT}</td>	
+            <td>{VASSETCODE}</td>									
+			<!-- BEGIN DYNAMIC BLOCK: crow -->
+				<td  width="{WIDTH}">{VCOMPLAIN}</td>				
+			<!-- END DYNAMIC BLOCK: crow -->			
+			<td>{VTOTAL}</td>
+		</tr>
+		<!-- END DYNAMIC BLOCK: row -->					
+		
+	<tr>
+		<td colspan="2">{JUMLAH}</td>	
+		<!-- BEGIN DYNAMIC BLOCK: jrow -->
+			<td>{VJUMLAH}</td>
+		<!-- END DYNAMIC BLOCK: jrow -->
+		<td>{VTOTAL_P}</td>		
+	</tr>
+</table>
+</form>
+</div>
+
+<div style="display:{DISPLAY}" align="center">
+	<input type="button" name="button"  value="{CLOSE}" onClick="window.close();" />
+	&nbsp;&nbsp;  
+	<input type="button" name="Button" value="Save To Excel"  onClick="window.location.replace('?mod=masterdata_admin_popup&cmd=report_montly_complain_it&m={m}&y={y}&is_excel=1&TMV2=059ad35324c679c6668229ec387e768c');">
+</div>
+</body>
+<!-- end report_montly_complain_it.html -->

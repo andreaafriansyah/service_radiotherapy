@@ -1,0 +1,32 @@
+<!-- start crm.doctor_list.html -->
+<h1>{LIST}</h1>
+<div class="listing">
+<table width="100%">
+  <tr >
+	<th width="4%" >No</th>
+    <th >{Nama}</th>
+    <th >{Jabatan}</th>
+    <th >{Telepon}</th>
+    <th >{Mobile}</th>
+    <th >{Tanggal Masuk}</th>
+	<th >{Status}</th>
+  </tr>
+  {KOSONG} 
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+		<td>{VNO}</td> 
+    <td width="30%"><img src="images/icon/{VSEX}" alt="{SEX}" > 
+      {NAMA}</td>
+    <td width="20%">{JABATAN}</td>
+    <td width="12%">{TELEPON}</td>
+    <td width="12%">{MOBILE}</td>
+    <td width="12%">{JOIN}</td>
+    <td width="12%">{VSTATUS}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+	<tfoot>
+    	<tr><td colspan="7">{PREVNEXT}</td></tr>
+    </tfoot>
+</table>
+</div>
+<!-- end crm.doctor_list.html -->

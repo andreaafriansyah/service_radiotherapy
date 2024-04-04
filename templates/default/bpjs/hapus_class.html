@@ -1,0 +1,42 @@
+<!-- start hapus_class.html -->
+
+<script language="javascript">
+
+function update(hcid) {
+
+  popFullScreen('?mod=verifikasi_bpjs&cmd=hapus_room_applicare&hcid='+hcid);
+}
+
+</script>
+
+
+
+<div class="general-container">
+<h1>Hapus Class (Room) Dari Applicares</h1>
+<table width="100%" class='str typ1'>
+  <thead>
+  <tr>
+    <th width="50">No</th>
+    <th>Kelas RS</th>
+    <th>Kelas Applicares BPJS</th>
+    <th>Update</th>
+  </tr>
+</thead>
+<tbody>
+		<!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+    <td>{VNO}</td>
+    <td>{VRS}</td>
+    <td>{VMAPPING}</td>
+    <td align="center">
+    <input type="button" name="button" value="Update Room !" id="buttonsRed" onclick="update({HCID})" class='btn btn-primary' /></td>
+  </tr>
+		<!-- END DYNAMIC BLOCK: row -->
+  </tbody>
+</table>
+</div>
+<p>&nbsp;</p>
+<p>&nbsp;</p>
+
+<p>&nbsp;</p>
+<!-- end hapus_class.html -->

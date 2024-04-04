@@ -1,0 +1,46 @@
+<!-- start finance_aging_ar -->
+<h2>Aging A/R As Per {PERTGL}</h2>
+<div id="tableIn">
+<table width="1400">
+ <tr>
+  <td width=35 rowspan=3 align="center" valign="middle" class="title">No</td>
+  <td width=230 rowspan=3 align="center" valign="middle" class="title">Inv. Date</td>
+  <td width=200 rowspan=3 align="center" valign="middle" class="title">Inv. No.</td>
+  <td colspan=2 align="center" valign="middle" class="title">Due Date</td>
+  <td width=115 rowspan=3 align="center" valign="middle" class="title">PO No.</td>
+  <td rowspan=3 align="center" valign="middle" class="title">JO No.</td>
+  <td width=167 rowspan=2 align="center" valign="middle" class="title">Description</td>
+  <td width=113 rowspan=2 align="center" valign="middle" class="title">Invoice amount<br />(incl. PPN)</td>
+  <td colspan={COLSPAN} align="center" valign="middle" class="title">Due Date Period</td>
+ </tr>
+ <tr>
+  <td width=80 rowspan="2" align="center" valign="middle" class="title">Days</td>
+  <td width=230 rowspan="2" align="center" valign="middle" class="title">Date</td>
+  {WEEK} </tr>
+ <tr class=xl287618 height=21 style='mso-height-source:userset;height:15.75pt'>
+  <td width=167 height="21" class=xl317618 style='width:172pt'>&nbsp;</td>
+  <td class=xl297618 width=113 style='width:85pt'>&nbsp;</td>
+  {WDATE} </tr>
+ 
+<!-- BEGIN DYNAMIC BLOCK: row -->
+ {ROWCONAME}
+ <tr>
+  <td height=18 align="center" valign="middle">{NO}</td>
+  <td align=center valign="middle">{TGLINV}</td>
+  <td align="center" valign="middle">{INVNO}</td>
+  <td align="center" valign="middle">{DUEDAYS}</td>
+  <td align="center" valign="middle">{DUEDATE}</td>
+  <td>{POCODE}</td>
+  <td NOWRAP>{JOCODE}</td>
+  <td>{JODESC}</td>
+  <td align="right" valign="middle">{AMOUNT}</td>
+  {WAMOUNT} </tr>
+ {ROWTOT}
+<!-- END DYNAMIC BLOCK: row -->
+ <tr bgcolor="#878F7F">
+  <td colspan=8 >TOTAL A/R PER {TGL}</td>
+  <td align="right" valign="middle">{TOT}</td>
+  {TOTW} </tr>
+</table>
+</div>
+<!-- end finance_aging_ar -->

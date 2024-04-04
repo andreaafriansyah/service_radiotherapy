@@ -1,0 +1,240 @@
+<!-- start lap_tindakan_rehab_xls.html -->
+<script lang="javascript">
+function preview_print(is_excel)
+{
+	myaction = '?mod=rehab_medik_nomenu&cmd=lap_penggunaan_obat&show=1';
+	myaction +='&tgl1='+document.getElementById('tgl1').value;
+    myaction +='&tgl2='+document.getElementById('tgl2').value;
+    myaction +='&kodeUser='+document.getElementById('kodeUser').value;
+    myaction +='&asal_pasien='+document.getElementById('asal_pasien').value;
+    myaction +='&item='+document.getElementById('item').value;
+    myaction +='&no_rm='+document.getElementById('no_rm').value;
+    myaction +='&nama_pasien='+document.getElementById('nama_pasien').value;
+    myaction +='&is_rekap='+document.getElementById('is_rekap').value;
+    myaction +='&bill='+document.getElementById('bill').value;
+	
+	if(is_excel== 'excel')
+	{
+		myaction +='&is_excel=1';
+		window.location.replace(myaction);
+	}
+	else	
+	{
+		myaction +='&is_excel=0';		
+    	popFullScreen('print.php'+myaction,'Window1','menubar=no,,,toolbar=no');
+	}
+}
+</script>
+
+<h1>
+    {TITLE}
+</h1>
+
+
+
+<div class="listing" >
+<table width="100%" border="0">
+  <tr>
+    <th rowspan="2">{Tanggal}</th>
+    <th colspan="2">{Pasien}</th>
+    <th colspan="18">{TINDAKAN}</th>
+    <th colspan="8">{PAKET}</th>
+  </tr>
+  <tr>
+    <th>{No.RM}</th>
+    <th>{Nama}</th>
+    <th>MWD</th>
+    <th>US</th>
+    <th>ES</th>
+    <th>NA</th>
+    <th>ND</th>
+    <th>BE</th>
+    <th>C/H PACK</th>
+    <th>LT/CT</th>
+    <th>EP</th>
+    <th>EA</th>
+    <th>EG</th>
+    <th>MT</th>
+    <th>BM</th>
+    <th>KT</th>
+    <th>TUMBANG</th>
+    <th>OT</th>
+    <th>SI</th>
+    <th>TW</th>
+    <th>2M</th>
+    <th>3M</th>
+    <th>NA+MWD</th>
+    <th>ND+MWD</th>
+    <th>CT+LT</th>
+    <th>OT+SI</th>
+    <th>OT+TW</th>
+    <th>OT+TW+SI</th>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+    <td>{VTGL}</td>
+    <td>{VRM}</td>
+    <td>{VNAMA}</td>
+    <td>{VMWD}</td>
+    <td>{VUS}</td>
+    <td>{VES}</td>
+    <td>{VNA}</td>
+    <td>{VND}</td>
+    <td>{VBE}</td>
+    <td>{VCHPACK}</td>
+    <td>{VLTCT}</td>
+    <td>{VEP}</td>
+    <td>{VEA}</td>
+    <td>{VEG}</td>
+    <td>{VMT}</td>
+    <td>{VBM}</td>
+    <td>{VKT}</td>
+    <td>{VTUMBANG}</td>
+    <td>{VOT}</td>
+    <td>{VSI}</td>
+    <td>{VTW}</td>
+    <td>{V2M}</td>
+    <td>{V3M}</td>
+    <td>{VNA_MWD}</td>
+    <td>{VND_MWD}</td>
+    <td>{VCTLT}</td>
+    <td>{VOTSI}</td>
+    <td>{VOTTW}</td>
+    <td>{VOTTWSI}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  <tfoot>
+  <tr>
+    <td colspan="3" align="right"><b>TOTAL<b></td>
+    <td>{T_MWD}</td>
+    <td>{T_US}</td>
+    <td>{T_ES}</td>
+    <td>{T_NA}</td>
+    <td>{T_ND}</td>
+    <td>{T_BE}</td>
+    <td>{T_CHPACK}</td>
+    <td>{T_LTCT}</td>
+    <td>{T_EP}</td>
+    <td>{T_EA}</td>
+    <td>{T_EG}</td>
+    <td>{T_MT}</td>
+    <td>{T_BM}</td>
+    <td>{T_KT}</td>
+    <td>{T_TUMBANG}</td>
+    <td>{T_OT}</td>
+    <td>{T_SI}</td>
+    <td>{T_TW}</td>
+    <td>{T_2M}</td>
+    <td>{T_3M}</td>
+    <td>{T_NA_MWD}</td>
+    <td>{T_ND_MWD}</td>
+    <td>{T_CTLT}</td>
+    <td>{T_OTSI}</td>
+    <td>{T_OTTW}</td>
+    <td>{T_OTTWSI}</td>
+  </tr>
+  </tfoot>
+  <tfoot style="display:none;">
+  <tr>
+    <td colspan="29">{PREVNEXT}</td>
+  </tr>
+  </tfoot>
+</table>
+</div>
+
+<table width="70%" style="border:none;font-size:0.7em;">
+  <tr>
+    <td colspan="4"><b>Keterangan :</b></td>
+  </tr>
+  <tr>
+    <td width="5%">US</td>
+    <td width="30%">: ULTRASOUND    THERAPY</td>
+    <td width="5%">TUMBANG</td>
+    <td width="30%">: FISIOTERAPI    TUMBUH KEMBANG</td>
+  </tr>
+  <tr>
+    <td>ES</td>
+    <td>: ELECTRICAL STIMULATION ATAU FARADIC    CURRENT THERAPY</td>
+    <td>OT</td>
+    <td>: OKUPASI TERAPI 1 DAN OKUPASI TERAPI 2</td>
+  </tr>
+  <tr>
+    <td>NA</td>
+    <td>: NEBULIZER ANAK + BREATHING EXERCISE</td>
+    <td>SI</td>
+    <td>: SENSORY INTEGRASI 1 DAN SENSORY    INTEGRASI 2</td>
+  </tr>
+  <tr>
+    <td>ND</td>
+    <td>: NEBULIZER DEWASA + BREATHING EXERCISE</td>
+    <td>TW</td>
+    <td>: TERAPI WICARA 1 DAN TERAPI WICARA 2</td>
+  </tr>
+  <tr>
+    <td>C/H PACK</td>
+    <td>: HOT PACK ATAU COLD PACK</td>
+    <td></td>
+    <td>&nbsp;</td>
+  </tr>
+  <tr>
+    <td>LT/CT</td>
+    <td>: LUMBAL ATAU CERVICAL TRACTION</td>
+    <td>2M</td>
+    <td>: PAKET 2 MODALITAS (MWD + US)</td>
+  </tr>
+  <tr>
+    <td>EP</td>
+    <td>: EXERCISE PASIF</td>
+    <td>3M</td>
+    <td>: PAKET 3 MODALITAS (MWD + US + ES)</td>
+  </tr>
+  <tr>
+    <td>EA</td>
+    <td>: EXERCISE AKTIF</td>
+    <td>NA + MWD</td>
+    <td>: PAKET NEBULIZER ANAK + MWD</td>
+  </tr>
+  <tr>
+    <td>EG</td>
+    <td>: EXERCISE GENERAL</td>
+    <td>ND + MWD</td>
+    <td>: PAKET NEBULIZER DEWASA+ MWD</td>
+  </tr>
+  <tr>
+    <td>MT</td>
+    <td>: MASSAGE ATAU MANUAL THERAPY</td>
+    <td>CT + LT</td>
+    <td>: PAKET COMPLETE TRACTION (LUMBAL DAN    CERVICAL)</td>
+  </tr>
+  <tr>
+    <td>BE</td>
+    <td>: BREATHING EXERCISE</td>
+    <td>OT+SI</td>
+    <td>: PAKET OKUPASI TERAPI + SENSORY    INTEGRASI</td>
+  </tr>
+  <tr>
+    <td>BM</td>
+    <td>: BABY MASSAGE</td>
+    <td>OT+TW</td>
+    <td>: PAKET OKUPASI TERAPI + TERAPI WICARA</td>
+  </tr>
+  <tr>
+    <td>KT</td>
+    <td>: KINESIOTAPPING 1 DAN KINESIOTAPPING 2</td>
+    <td>OT+TW+SI</td>
+    <td>: PAKET OKUPASI TERAPI + TERAPI WICARA +    SENSORY INTEGRASI</td>
+  </tr>
+</table>
+<script type="text/javascript">
+$(document).ready(function() {
+	var kode_gk     = 86;//cek kode gk untuk fisioterapi di tabel mst_otoritas_d berapa kode_otoritas_d nya, kalau di ganti maka var kode_gk harus di ganti juga	
+		
+    $("#item").autocomplete("?mod=patient_obat&cmd=search_item&kode_gk="+kode_gk, {
+        minChars: 2,
+    	width: 350,
+    	mustMatch: true
+    });
+});
+  </script>
+
+<!-- end lap_tindakan_rehab_xls.html -->

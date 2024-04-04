@@ -1,0 +1,2228 @@
+<!-- start - person_add_simple2.html -->
+
+<style>
+.field-icon {
+    width: 20px;
+    text-align: center;
+    font-size: 18px!important;
+    padding: 8px;
+    position: relative;
+    z-index: 2;
+    border-radius: 5px;
+    font-weight: bold;
+}
+.field-curr-color {
+    color: white;
+    background-color: rgba(33, 98, 149, 0.98);
+}
+.field-other-color {
+    color: rgba(33, 98, 149, 0.98);
+    background-color: lightgrey;
+}
+</style>
+
+<script language="javascript" src="assets/webcam.js"></script>
+<script language="javascript" src="assets/js/moment.min.js"></script>
+
+<!-- start scanner ektp -->
+<script>
+    $( document ).ready(function() {
+        if (!window.console) window.console = {};
+        if (!window.console.log) { 
+                window.console.log = function () { };
+                window.console.error = function () { };
+        }
+
+        var path = "http://localhost:8081/";
+        var url = path + "ReaderServerManual";
+
+        var getDataButton = $("#getDataButton");
+        //getDataButton.onclick = getData;
+        $("#getDataButton").click(function() {
+            getData();
+        });
+
+        $("#getDataButton_dum").click(function() {
+            getData_dumy();
+        });
+        
+        var formControl = document.querySelectorAll('.form-control');
+        for(var i=0;i<formControl.length;++i) {
+            formControl[i].setAttribute("unselectable", "on");
+        }
+        
+        var header = "";
+        var http = new XMLHttpRequest();
+        http.onreadystatechange = function() { //Call a function when the state changes.
+            if(http.readyState == 4) {
+                //console.error(header + " STATUS : " + http.status);
+                if(http.status == 200) {
+                    if(header == "BEGIN_READ") {
+                        header = "READ";
+                        postReadKTP();
+                    } else if(header == "READ") {
+                        var obj = JSON.parse(http.responseText);
+                        var str = JSON.stringify(obj, null, 4);
+                        if(str.length > 0) { 
+                            $("#jsonArea").value = str;
+                        }
+                        if(obj!=null) {
+                            if(obj.biodata!=null) {
+                                //console.log(obj.biodata);
+                                $("#nat_idnr").val(obj.biodata.nik);
+                                $("#name_real").val(obj.biodata.name);
+                                $("#name_nick").val(obj.biodata.name);
+                                $("#addr_ktp").val(obj.biodata.address);
+                                $("#kelurahan_ktp").val(obj.biodata.kelurahan);
+                                $("#kecamatan_ktp").val(obj.biodata.kecamatan);
+                                $("#kabupaten_ktp").val(obj.biodata.kabupaten);
+                                $("#province_ktp").val(obj.biodata.province);
+                                $("#rt").val(obj.biodata.rt);
+                                $("#rw").val(obj.biodata.rw);
+
+                                $("#birth_place").val(obj.biodata.placeofbirth);
+                                //$("#dateofbirth").value = obj.biodata.dateofbirth;
+                                var datebirthektp = obj.biodata.dateofbirth.split("-");
+                                $("#bdate").val(datebirthektp[0]);
+                                $("#bmonth").val(datebirthektp[1]);
+                                $("#byear").val(datebirthektp[2]);
+                                
+                                if(obj.biodata.sex == 'LAKI-LAKI') {
+                                    $("#sex").val('m').change();
+                                } else {
+                                    $("#sex").val('f').change();
+                                }
+                                
+                                if(obj.biodata.bloodtype == 'A') {
+                                    $("#blood_group").val('A').change();
+                                } else if(obj.biodata.bloodtype == 'B') {
+                                    $("#blood_group").val('B').change();
+                                } else if(obj.biodata.bloodtype == 'AB') {
+                                    $("#blood_group").val('AB').change();
+                                } else if(obj.biodata.bloodtype == 'O') {
+                                    $("#blood_group").val('O').change();
+                                }
+     
+                                if(obj.biodata.maritalstatus == 'BELUM KAWIN') {
+                                    $("#status").val('Belum Nikah').change();
+                                } else if(obj.biodata.maritalstatus == 'KAWIN') {
+                                    $("#status").val('Menikah').change();
+                                } else {
+                                    $("#status").val('Cerai').change();
+                                }
+                                
+                                if(obj.biodata.religion == 'ISLAM') {
+                                    $("#agamas").val('islam').change();
+                                } else if(obj.biodata.religion == 'KRISTEN (PROTESTAN)') {
+                                    $("#agamas").val('kristen').change();
+                                } else if(obj.biodata.religion == 'KATOLIK') {
+                                    $("#agamas").val('katholik').change();
+                                } else if(obj.biodata.religion == 'BUDHA') {
+                                    $("#agamas").val('budha').change();
+                                } else if(obj.biodata.religion == 'HINDU') {
+                                    $("#agamas").val('hindu').change();
+                                } else if(obj.biodata.religion == 'KONGHUCU') {
+                                    $("#agamas").val('konghucu').change();
+                                } else {
+                                    $("#agamas").val('kepercayaan').change();
+                                }
+
+                                $("#citizenship").val('Indonesia').change();
+
+                                if(obj.biodata.occupation == 'BELUM/TIDAK BEKERJA') {
+                                    $("#addform input[name=kd_kerjaan]").val(2).change();
+                                } else if(obj.biodata.occupation == 'MENGURUS RUMAH TANGGA') {
+                                    $("#addform input[name=kd_kerjaan]").val(4).change();
+                                } else if(obj.biodata.occupation == 'PELAJAR/MAHASISWA') {
+                                    $("#addform input[name=kd_kerjaan]").val(7).change();
+                                } else if(obj.biodata.occupation == 'PNS') {
+                                    $("#addform input[name=kd_kerjaan]").val(10).change();
+                                } else if(obj.biodata.occupation == 'KARYAWAN SWASTA') {
+                                    $("#addform input[name=kd_kerjaan]").val(5).change();
+                                }
+                            }
+                        }
+                        $("#loaderText").attr("style", "display:none");
+                        getDataButton.disabled = false;
+                    }
+                } else if(http.status == 201 || http.status == 202 || http.status == 203 || http.status == 204 || http.status == 205) {
+                    if(http.status == 201)
+                        $("#loaderText").text('Read Card In Progress');
+                    else if(http.status == 202)
+                        $("#loaderText").text('Scan Finger In Progress');
+                    else if(http.status == 203)
+                        $("#loaderText").text('In Progress');
+                    else if(http.status == 204 || http.status == 205)
+                        $("#loaderText").text('Waiting For Card');
+                    postReadKTP();
+                } else {
+                    if(http.status==0)
+                        //alert("Request To URL : " + url + " Timeout");
+                        alert("Fitur Scan e-KTP tidak dapat digunakan, periksa konektifitas aplikasi dengan alat scan");
+                    else if(http.status==400)
+                        alert("Failed");
+                    else if(http.status==401)
+                        alert("Not Ready");
+                    else if(http.status==402)
+                        alert("Invalid Parameter");
+                    else if(http.status==500)
+                        alert("Malfunction");
+                    else if(http.status==501)
+                        alert("Not Ready");
+                    else if(http.status==503)
+                        alert("Reader Busy ["+http.statusText+"]");
+                    else
+                        alert("Unknown Response : " + http.status);
+                    //$("#loader").attr("style", "display:none");
+                    $("#loaderText").attr("style", "display:none");
+                    getDataButton.disabled = false;
+                }
+            }
+        };
+                
+        function postReadKTP() {
+            http.open("POST", url, true);
+            http.setRequestHeader("REQUEST_HEADER", header);
+            http.setRequestHeader("REQUEST_DATA", "BIODATA");
+            http.setRequestHeader("REQUEST_DATA", "PHOTO");
+            http.setRequestHeader("REQUEST_DATA", "SIGNATURE");
+            http.setRequestHeader("REQUEST_DATA", "FP-ISO");
+            http.setRequestHeader("REQUEST_DATA", "FP-IMAGE");
+            http.setRequestHeader("KTP-IMAGE", "950-610");
+            http.send(null);
+        }
+            
+        function clearForm() {
+            /*$("#nik").val"");
+            $("#name").val("";
+            $("#address").val("";
+            $("#kecamatan").val("";
+            $("#kelurahan").val("";
+            $("#kabupaten").val("";
+            $("#province").val("";
+            $("#rt").val("";
+            $("#rw").value = "";
+            $("#placeofbirth").value = "";
+            $("#dateofbirth").value = "";
+            $("#sex").value = "";
+            $("#bloodtype").value = "";
+            $("#maritalstatus").value = "";
+            $("#religion").value = "";
+            $("#occupation").value = "";
+            
+            $("#photo").src = "images/blank.gif";
+            $("#signature").src = "images/blank.gif";
+            $("#fingerprint").value = "";
+            $("#fingerprintimage").src = "images/blank.gif";
+            $("#jsonArea").value = "";
+            $("#generatedImg").src = "images/ektp-background.png";
+            $("#jsonArea").attr("style", "display:none");
+            $("#generatedImg").attr("style", "display:none");
+            $("#fingerprintimage").attr("style", "display:none");
+            
+            $("#fpImgSpan").attr("style", "display:none");
+            $("#fpImgButton").attr("style", "display:none");
+                
+            */
+        }
+        
+        function getData_dumy(){
+            $("#nat_idnr").val('3604176408940003');
+            $("#name_real").val('SHINTA NAOMI');
+            $("#name_nick").val('SHINTA NAOMI');
+            $("#addr_ktp").val('KP MANDAYA RT 012 RW 003 ');
+            $("#kelurahan_ktp").val('Carenang');
+            $("#kecamatan_ktp").val('Carenang');
+            $("#kabupaten_ktp").val('Kab. Serang');
+            $("#province_ktp").val('Banten');
+            // $("#rt").val();
+            // $("#rw").val();
+
+            $("#birth_place").val('Majalengka');
+            $("#bdate").val('24');
+            $("#bmonth").val('08');
+            $("#byear").val('1994');
+
+            $("#sex").val('f').change();
+            $("#blood_group").val('O').change();
+
+            $("#status").val('Belum Nikah').change();
+            
+            $("#agamas").val('islam').change();
+
+            $("#citizenship").val('Indonesia').change();
+
+            $("#addform input[name=kd_kerjaan]").val(5).change();
+        }
+
+        function getData() {
+
+            getDataButton.disabled = true;
+            //$("#loader").attr("style", "display:block");
+            $("#loaderText").attr("style", "display:block");
+            $("#loaderText").innerHTML = "Waiting For Card";
+                    
+            //clearForm();
+
+            header = "BEGIN_READ";
+            
+            http.open("POST", url, true);
+            http.setRequestHeader("REQUEST_HEADER", header);
+            http.setRequestHeader("REQUEST_TIMEOUT", "60");
+            http.setRequestHeader("REQUEST_FP_TIMEOUT", "20");
+            http.setRequestHeader("REQUEST_END_LABEL", "BERHASIL BACA");
+            http.setRequestHeader("REQUEST_DISPLAY_DATA_IN_READER", "1");
+            http.send(null); 
+        }
+        
+        //clearForm();
+        
+        $("#loader").attr("style", "display:none");
+        $("#loaderText").attr("style", "display:none");
+    });
+</script>   
+<!-- end scanner ektp -->
+
+<script type="text/javascript">
+
+    var legendDisp = '';
+
+    function gantigede(){
+        var nama = document.getElementById('name_real').value;
+        var ganti  = nama.toUpperCase();
+        document.getElementById('name_real').value = ganti;
+        }
+
+    function gantigedekel(){
+        var nama = document.getElementById('name_family').value;
+        var ganti  = nama.toUpperCase();
+        document.getElementById('name_family').value = ganti;
+    }
+
+    function cari_noka() {
+        var btn_bpjs = document.getElementById('btn_bpjs');
+        var vnoka = document.getElementById('nopeg').value;
+        vnoka = vnoka.trim();
+        
+        if(vnoka!='') {
+            btn_bpjs.value = 'please wait...';
+            $.post('?mod=vclaim_nm&cmd=get_data_kepesertan&{SID}',{no_kartu:vnoka},
+                function(data){
+                    console.log(data);
+                    if(data.code != 200){
+                        btn_bpjs.value = 'Cari';
+                        btn_bpjs.disabled = false;
+                        alert("Response BPJS : "+data.message);
+                        return false;
+                    } else {                    
+                        var peserta = data.response;
+                        
+                        $('#nama_pegawai').val(peserta.namaPeserta);
+                        $('#name_real').val(peserta.namaPeserta);
+                        $('#bdate').val(peserta.tgl_lahir);
+                        $('#bmonth').val(peserta.bln_lahir);
+                        $('#byear').val(peserta.thn_lahir);
+                        $('#nat_idnr').val(peserta.nik);
+                        $('#sex option[value='+peserta.sex+']').attr('selected','selected');
+
+                        btn_bpjs.value = 'Cari';
+                        btn_bpjs.disabled = false;
+                        alert('Data peserta ditemukan!');
+                    }
+                }, "json"
+            );
+        } else {
+            document.getElementById('nopeg').focus();
+            alert('No kartu peserta harus diisi!');
+            return false;
+        }
+    }
+
+    // ############ start update webcam 7
+    function take_snapshot() {
+        Webcam.snap( function(data_uri) {
+            // display results in page
+            //alert(data_uri);
+            document.getElementById('webcam').innerHTML = '<img src="'+data_uri+'"/><input type="hidden" name="photo_pasien" value="'+data_uri+'">';
+            Webcam.upload( data_uri, 'assets/jwebcam/upload.php', function(code, text) {   
+            console.log('URL: '+text);
+            $('#photo_capture').val(text);          
+        });
+        });
+    }
+
+    function ShowCam(){
+        // if (!Webcam.init()) {
+        //     alert('Fitur kamera tidak dapat digunakan, pastikan bahwa alamat aplikasi sudah di akses dengan protokol HTTPS dan sudah dilakukan konfigurasi koneksi menggunakan custom nama domain, bukan dengan alamat IP address.');
+        //     return false;
+        //     die();
+        // }else{
+            Webcam.set({
+                width: 320,
+                height: 240,
+            image_format: 'jpeg',
+            force_flash: false,
+                jpeg_quality: 90
+            });
+            Webcam.attach( '#webcam' );
+        // }
+    }
+    // ############ end update webcam 7
+
+    $( document ).ready(function() {
+        moveFormStage(1, 'back');
+
+        $("#alergy").autocomplete("?mod=patient_noheader&cmd=searchObat", {
+            minChars: 3,
+            width: 203,
+            mustMatch: false
+        });
+
+        $('#alergy').result(function(event, data, formatted){            
+            $('#tipe_alergy').val(1);
+        });
+
+        $("#suku").autocomplete("?mod=patient_noheader&cmd=searchSuku", {
+            minChars: 3,
+            width: 203,
+            mustMatch: false
+        });
+        
+        // ############ start update webcam 8
+        //dikomen karena kamera aktif bila di klik tombol kamera saja
+        // if('{ACTIVEWEBCAM}' =='t')
+        //   ShowCam();
+
+        $('#capture').click(function() {
+            if('{ACTIVEWEBCAM}' =='t'){
+                // if (!Webcam.init()) {
+                //     alert('Fitur kamera tidak dapat digunakan, pastikan bahwa alamat aplikasi sudah di akses dengan protokol HTTPS dan sudah dilakukan konfigurasi koneksi menggunakan custom nama domain, bukan dengan alamat IP address.');
+                //     return false;
+                //     die();
+                // }else{
+                    take_snapshot();
+                // }
+                }
+            else
+                alert('{{Untuk mengaktifkan fitur ini silahkan cek config "Aktifkan fitur webcam" di Control Panel}}');
+        });
+
+        $('#reset').click(function() {
+            if('{ACTIVEWEBCAM}' =='t')
+                ShowCam();
+            else
+                alert('{{Untuk mengaktifkan fitur ini silahkan cek config "Aktifkan fitur webcam" di Control Panel}}');
+        });
+        // ############ end update webcam 8
+
+        {PHOTOLAMA}
+
+        if($('input[name=pasien_tipe]:checked', '#addform').val()=='perusahaan') {
+            $('.cls-insurance').css('display', 'block');
+        } else {
+            $('.cls-insurance').css('display', 'none');
+        }
+
+        $("#addr_zip2").autocomplete("?mod=person_cmd&cmd=searchWilayah", {
+            minChars: 3,
+            width: 700,
+            mustMatch: false
+        });
+
+        $("#zip_code_ktp").autocomplete("?mod=person_cmd&cmd=searchWilayah", {
+            minChars: 3,
+            width: 700,
+            mustMatch: false
+        });
+
+        $("#contact_zip").autocomplete("?mod=person_cmd&cmd=searchWilayah", {
+            minChars: 3,
+            width: 700,
+            mustMatch: false
+        });
+
+        $('#btnCopyKTP').click(function() {
+
+            if(!$('#alamatLain').is(':visible'))
+            {
+                $('#alamatLain').show();
+                $('#btnCopyKTP').html(`<i class="ms-2 fas fa-arrow-down"></i> {{Copy Informasi Ke Alamat Domisili}}`);
+            }
+            else
+            {
+                $('#o_addr_str').val($('#addr_ktp').val());
+                $('#kelurahan').val($('#kelurahan_ktp').val());
+                $('#kecamatan').val($('#kecamatan_ktp').val());
+                $('#kabupaten').val($('#kabupaten_ktp').val());
+                $('#province').val($('#province_ktp').val());
+                $('#addr_zip2').val($('#zip_code_ktp').val());
+                $('#ph_code').val($('#ph_code_ktp').val());
+                $('#ph_nr').val($('#ph_nr_ktp').val());
+            }
+
+        });
+
+        // untuk funsi edit, kalau alamat tambahan domisi sudah keisi, maka default nya munculkan
+        if("{VADDR_STR1}" != '')
+        {
+            $('#btnCopyKTP').click();
+        }
+
+        $("#addr_zip2").result(function(event, data, formatted) {
+            if (data) 
+            { 
+                $("#addr_zip2").val(data[5]);
+                $("#kelurahan").val(data[4]);
+                $("#kecamatan").val(data[3]);
+                $("#kabupaten").val(data[2]);
+                $("#province").val(data[1]);
+            }
+        });
+
+        $("#zip_code_ktp").result(function(event, data, formatted) {
+            if (data) 
+            { 
+                $("#zip_code_ktp").val(data[5]);
+                $("#kelurahan_ktp").val(data[4]);
+                $("#kecamatan_ktp").val(data[3]);
+                $("#kabupaten_ktp").val(data[2]);
+                $("#province_ktp").val(data[1]);
+            }
+        });
+
+        $("#contact_zip").result(function(event, data, formatted) {
+            if (data)
+            {
+                $("#contact_zip").val(data[5]);
+                $("#contact_kelurahan").val(data[4]);
+                $("#contact_kecamatan").val(data[3]);
+                $("#contact_kabupaten").val(data[2]);
+                $("#contact_prov").val(data[1]);
+            }
+        });
+
+    });
+
+    //=============
+    var options = {
+        script: "?mod=person_cmd&cmd=json_list&",
+        varname: "akey",
+        json: true,
+        maxresults: 20
+    };
+
+    function show_combo(myid,lokname)
+    {
+        options.script = "?mod=person_cmd&cmd=json_list&key="+MWJ_findObj(myid).value+"&lokname="+lokname+"&";
+        options.addwidth = 0;
+        options.minchars = 1;
+        var as = new bsn.AutoSuggest(myid, options);
+    }
+
+    function set_pasien_tipe(valtipe) {
+        if(valtipe=='perusahaan') {
+            $('.cls-insurance').css('display', 'block');
+        } else {
+            $('.cls-insurance').css('display', 'none');
+        }
+    }
+
+    //B: mobile_jknv2_new
+    function cek_nik(val){
+			if(val.trim() != ''){
+				var pid = $("#pid").val();
+				$.ajax({
+					url : '?mod=person_cmd&cmd=cek_nik',
+					data    : {nik:val,pid:pid},
+					success : function(d){
+						var h = JSON.parse(d);
+						if(h.code != '200'){
+							alert("NIK "+val+" sudah digunakan oleh pasien :\n"+h.msg);
+							$("#nat_idnr").val('');
+
+							moveFormStage(1, 'back');
+
+							return false;
+						}else{
+							return true;
+						}
+					}
+				});
+			}
+    }
+    //E: mobile_jknv2_new
+
+    function show_legend(myType)
+    {
+        if(myType=='photo')
+        {
+            $('#legendTitle').html('{{Penjelasan Fitur Kamera}}');
+            $('#legendDetail').html(`- {{Untuk mengaktifkan fitur ini silahkan cek config "Aktifkan fitur webcam" di Control Panel}} <br> 
+                                     - {{Untuk penggunaan fitur webcam mensyaratkan penggunaan setup Domain dan HTTPS}}`);
+        }
+        if(myType=='title')
+        {
+            $('#legendTitle').html('{{Penjelasan Title Pasien}}');
+            $('#legendDetail').html(`By : <= 3 Tahun <br> 
+                                     An : >=3 Tahun and <19 Tahun and Male <br> 
+                                     Tn : >19 Tahun and Male <br> 
+                                     Nn : >=3 Tahun and <19 Tahun and Female <br> 
+                                     Ny : >19 Tahun and Female`);
+        }
+        if(myType=='alamat')
+        {
+            $('#legendTitle').html('{{Penjelasan Informasi Alamat}}');
+            $('#legendDetail').html(`- {{Silahkan hubungi IT apabila terdapat wilayah alamat domisili yang tidak ada di sistem}} <br> 
+                                     - {{List wilayah alamat domisili dapat di cek di Master Data - Setup - Master - Wilayah Alamat Domisili }}`);            
+        }
+        if(myType=='jaminan')
+        {
+            $('#legendTitle').html('{{Penjelasan Default Asuransi}}');
+            $('#legendDetail').html(`{{Status jaminan pasien akan berubah menjadi pasien UMUM apabila penjamin default tidak diaktifkan/diset pada cabang pendaftaran layanan yang dituju}}`);            
+        }
+        if(myType=='catatan')
+        {
+            $('#legendTitle').html('{{Penjelasan Catatan Penting}}');
+            $('#legendDetail').html(`{{Gunakan untuk memberikan informasi/catatan khusus pengingat terkait pasien pada unit lain, informasi ini akan tampil pada halaman data identitas pasien}}`);            
+        }
+
+        if(legendDisp=='') legendDisp = myType;
+
+        if(legendDisp == myType || $('#legend').is(':hidden')) // kalau udah show ngga perlu di slide
+            $('#legend').slideToggle();
+        else
+            legendDisp = myType;      
+    }
+
+    function moveFormStage(idx, act)
+    {
+        chkImg = ``;
+
+        if(act=='next')
+            if(!checkFormStage(idx)) return false;
+
+        for (i=1;i<=5;i++)
+        {
+            if(i == idx)
+            {
+                $('#formStage'+i).show();
+                chkImg = `<span id="showPassIcon_pass" class="field-icon field-curr-color">`+i+`</span>`;
+            }
+            else
+            {
+                if(i < idx)
+                    chkImg = `<span id="showPassIcon_pass" class="fa fa-check field-icon field-other-color"></span>`;
+                else
+                    chkImg = `<span id="showPassIcon_pass" class="field-icon field-other-color">`+i+`</span>`;                    
+
+                $('#formStage'+i).hide();
+            }
+
+            $('#chk_left_tab_'+i).html(chkImg);
+        }
+    }
+
+    function checkFormStage(idx)
+    {
+        if(idx == 2) // check stage 1
+        {
+            if (!checkBlank(MWJ_findObj('title2'))) return false; 
+            if (!checkBlank(MWJ_findObj('name_real'))) return false;
+            if (!checkBlank(MWJ_findObj('sex'))) return false; 
+            if (!checkBlank(MWJ_findObj('birth_place'))) return false;
+            if (!checkBlank(MWJ_findObj('bdate'))) return false;
+            if (!checkBlank(MWJ_findObj('bmonth'))) return false;
+            if (!checkBlank(MWJ_findObj('byear'))) return false;
+            if (!checkBlank(MWJ_findObj('nat_idnr'))) return false;
+        }
+
+        if(idx == 3) // check stage 2
+        {
+            if (!checkBlank(MWJ_findObj('addr_ktp'))) return false; 
+            if (!checkBlank(MWJ_findObj('kelurahan_ktp'))) return false;
+            if (!checkBlank(MWJ_findObj('kecamatan_ktp'))) return false; 
+            if (!checkBlank(MWJ_findObj('kabupaten_ktp'))) return false;
+            if (!checkBlank(MWJ_findObj('province_ktp'))) return false;
+        }
+
+        if(idx == 5) // untuk yg langsun selesaikan
+        {
+            if (!checkBlank(MWJ_findObj('addr_ktp'))) return false; 
+            if (!checkBlank(MWJ_findObj('kelurahan_ktp'))) return false;
+            if (!checkBlank(MWJ_findObj('kecamatan_ktp'))) return false; 
+            if (!checkBlank(MWJ_findObj('kabupaten_ktp'))) return false;
+            if (!checkBlank(MWJ_findObj('province_ktp'))) return false;
+        }
+
+        return true;
+    }
+
+    $(function() {
+        let dataTransfer = new DataTransfer();
+        let fileCounter = 0;
+        
+        try {
+            $('#capture').click(function() {
+                showWebcam();
+                setTimeout(() => {
+                    takeSnapshot();
+                }, 500);
+            }).hover(function() {
+                $(this).removeClass('hoverInv photo');
+                $(this).addClass('hoverimg photoInvert');
+            },function() {
+                $(this).removeClass('hoverimg photoInvert');
+                $(this).addClass('hoverInv photo');
+            }).tipsy({gravity: 'w'});
+            $('#reset').click(function() {
+                showWebcam();
+            }).hover(function() {
+                $(this).removeClass('hoverInv reset');
+                $(this).addClass('hoverimg resetInvert');
+            },function() {
+                $(this).removeClass('hoverimg resetInvert');
+                $(this).addClass('hoverInv reset');
+            }).tipsy({gravity: 'w'});
+            // $('#configure').click(function() {
+            //   $('#webcam').getWebCam().configure();
+            // }).hover(function() {
+            //  $(this).removeClass('hoverInv conf');
+            //  $(this).addClass('hoverimg confInvert');
+            // },function() {
+            //  $(this).removeClass('hoverimg confInvert');
+            //  $(this).addClass('hoverInv conf');
+            // }).tipsy({gravity: 'w'});
+
+        
+        } catch(e) {
+        }
+        
+        $('#reset-file-input').click(() => {
+            $('#file_photo').val('');
+            dataTransfer = new DataTransfer();
+            fileCounter = 0;
+        });
+        
+        function showWebcam()
+        {
+            Webcam.set({
+                width: 320,
+                height: 240,
+                image_format: 'jpeg',
+                force_flash: false,
+                jpeg_quality: 90
+            });
+            
+            Webcam.attach('#webcam');
+        }
+
+        function takeSnapshot() 
+        {
+            Webcam.snap( function(data_uri) {
+                document.getElementById('webcam').innerHTML = `<img src="${data_uri}"/><input type="hidden" name="photo_pasien" value="${data_uri}">`;
+                let text = $('#nat_idnr').val();
+                let image = dataUriToFile(data_uri, `${text}${fileCounter > 0 ? '_'+fileCounter : ''}.jpg`);
+
+                dataTransfer.items.add(image);
+                $('#file_photo')[0].files = dataTransfer.files;
+            });
+        }
+
+        function dataUriToFile(dataurl, filename) 
+        {
+            let arr = dataurl.split(',');
+            let mime = arr[0].match(/:(.*?);/)[1];
+            let bstr = atob(arr[1]);
+            let n = bstr.length;
+            let u8arr = new Uint8Array(n);
+                
+            while(n--){
+                u8arr[n] = bstr.charCodeAt(n);
+            }
+            
+            return new File([u8arr], filename, {type:mime});
+        }
+    });
+
+    function check_double(addform)
+    {
+        NewWindow('?mod=person_check_double&name_real='+addform.name_real.value+'&birth_place='+addform.birth_place.value+'&bdate='+addform.bdate.value+'&bmonth='+addform.bmonth.value+'&byear='+addform.byear.value,'cek_dobel',800,600,'yes');
+    }
+    // validasi untuk inputan hanya berupa angka saja
+    function checkInput(obj){
+        var pola = "^[0-9]+$";
+        rx = new RegExp(pola);
+        if (!obj.value.match(rx))
+            {
+                if (obj.lastMatched)
+                {
+                    //obj.value = obj.lastMatched;
+                    obj.value = "";
+                }
+                else
+                {
+                    obj.value = "";
+                }
+            }
+            else
+            {
+                obj.lastMatched = obj.value;
+            }
+    }
+
+    //function chkform_addform(addform)
+    // Edit By Zuly 
+    function chkform_addform(addform)
+    {
+        //MWJ_findObj('addform').submit();
+        //MWJ_findObj('addform').submit(); return false;
+
+        var a = document.querySelectorAll("#agamas");
+
+        if (!checkBlank(MWJ_findObj('title2'))) 
+        {
+            moveFormStage(1, 'back');
+            return false;
+        }
+        if (!checkBlank(MWJ_findObj('name_real'))) 
+        {
+            moveFormStage(1, 'back');
+            return false;
+        }
+        if (!checkBlank(MWJ_findObj('sex'))) 
+        {
+            moveFormStage(1, 'back');
+            return false;
+        }
+        if (!checkBlank(MWJ_findObj('birth_place'))) 
+        {
+            moveFormStage(1, 'back');
+            return false;
+        }
+        if (!checkBlank(MWJ_findObj('bdate')))
+        {
+            moveFormStage(1, 'back');
+            return false;
+        }
+        if (!checkBlank(MWJ_findObj('bmonth')))
+        {
+            moveFormStage(1, 'back');
+            return false;
+        }
+        if (!checkBlank(MWJ_findObj('byear')))
+        {
+            moveFormStage(1, 'back');
+            return false;
+        }
+        if (!checkBlank(MWJ_findObj('nat_idnr')))
+        {
+            moveFormStage(1, 'back');
+            return false;
+        } 
+
+        /* s: Pengecekan tanggal */
+        var date    = new Date();
+        var d       = date.getDate();
+        var day     = (d < 10)? '0' + d : d;
+        var m       = date.getMonth() + 1;
+        var month   = (m < 10) ? '0' + m : m;
+        var yy      = date.getYear();
+        var year    = (yy < 1000) ? yy + 1900 : yy;
+        var tanggal1 = new Date( );
+        tanggal1.setDate(d);
+        tanggal1.setMonth(m);
+        tanggal1.setYear(yy);
+        //mendapatkan tanggal inputan
+        var d_cek = document.getElementById('bdate');
+        var m_cek = document.getElementById('bmonth');
+        var y_cek = document.getElementById('byear');
+        var d_bebas = document.getElementById('bdate').value;
+        var m_bebas = document.getElementById('bmonth').value;
+        var y_bebas = document.getElementById('byear').value;
+        var tanggal2 = new Date( );
+        tanggal2.setDate(d_bebas);
+        tanggal2.setMonth(m_bebas);
+        tanggal2.setYear(y_bebas);
+
+        if (parseFloat(MWJ_findObj('bdate').value)== 0)
+        {
+            moveFormStage(1, 'back');
+            alert('Tanggal lahir tidak boleh 0');
+            return false;
+        }
+        if(d_bebas > 31) {
+            d_cek.focus();
+            d_cek.style.backgroundColor = "wheat";
+            moveFormStage(1, 'back');
+            alert ('Tanggal tidak valid !');
+            return false;
+        } else {
+            d_cek.style.backgroundColor = "";
+        }
+
+        if (parseFloat(MWJ_findObj('bmonth').value)== 0)
+        {
+            moveFormStage(1, 'back');
+            alert('Bulan lahir tidak boleh 0');
+            return false;
+        }
+        if(m_bebas > 12) {
+            m_cek.focus();
+            m_cek.style.backgroundColor = "wheat";
+            moveFormStage(1, 'back');
+            alert ('Bulan tidak valid !');
+            return false;
+        } else {
+            m_cek.style.backgroundColor = "";
+        }
+
+        if (parseFloat(MWJ_findObj('byear').value)== 0)
+        {
+            moveFormStage(1, 'back');
+            alert('Tahun lahir tidak boleh 0');
+            return false;
+        }
+
+        // pengecekan tambahan
+        if (m_bebas==2 && y_bebas%4 != 0 ){
+            if(d_bebas > 28){
+                d_cek.focus();
+                d_cek.style.backgroundColor = "wheat";
+                moveFormStage(1, 'back');
+                alert ('Tanggal tidak boleh lebih dari 28!');
+                return false;
+            }else{
+                d_cek.style.backgroundColor = "";
+            }
+        }
+
+        if(m_bebas == 2 && d_bebas >29){
+            d_cek.focus();
+            d_cek.style.backgroundColor = "wheat";
+            moveFormStage(1, 'back');
+            alert ('Tanggal tidak boleh lebih dari 29!');
+            return false;
+        }else{
+            d_cek.style.backgroundColor = "";
+        }
+
+        if((m_bebas == 4 || m_bebas == 6 || m_bebas == 9 || m_bebas == 11) && d_bebas > 30){
+            d_cek.focus();
+            d_cek.style.backgroundColor = "wheat";
+            moveFormStage(1, 'back');
+            alert ('Tanggal tidak boleh lebih dari 30!');
+            return false;
+        }else{
+            d_cek.style.backgroundColor = "";
+        }
+
+        if((m_bebas == 1 || m_bebas == 3 || m_bebas == 5 || m_bebas == 7 || m_bebas == 8 || m_bebas == 10 || m_bebas == 12) && d_bebas > 31){
+            d_cek.focus();
+            d_cek.style.backgroundColor = "wheat";
+            moveFormStage(1, 'back');
+            alert ('Tanggal tidak boleh lebih dari 31!');
+            return false;
+        }else{
+            d_cek.style.backgroundColor = "";
+        }
+
+        if(tanggal2.getTime() > tanggal1.getTime()) {
+            if(y_bebas > year){ //jika tahun lebih besar maka alert
+                y_cek.focus();
+                y_cek.style.backgroundColor = "wheat";
+                moveFormStage(1, 'back');
+                alert ('Tahun tidak boleh lebih besar dari tahun sekarang ('+year+')');
+                return false;
+            }else{ //jika tahun lebih kecil atau sama maka cek bulan
+                y_cek.style.backgroundColor = "";
+            }
+            //jika tahun lebih kecil atau sama maka cek bulan
+            if(y_bebas == year && m_bebas > m){
+                m_cek.focus();
+                m_cek.style.backgroundColor = "wheat";
+                moveFormStage(1, 'back');
+                alert ('Bulan tidak boleh lebih besar dari bulan sekarang ('+month+'/'+year+')');
+                return false;
+            }else{
+                 m_cek.style.backgroundColor = "";
+            }
+            //jika tahun sama dengan tahun sekarang dan bulan sama dengan bulan sekarang maka cek tanggal
+            if(y_bebas == year && m_bebas == m && d_bebas > d){
+                d_cek.focus();
+                d_cek.style.backgroundColor = "wheat";
+                alert ('Tanggal tidak boleh lebih besar dari tanggal sekarang ('+day+'/'+month+'/'+year+')');
+                return false;
+            }else{
+                d_cek.style.backgroundColor = "";
+            }
+        }
+        /* e: Pengecekan tanggal */
+        
+        if (!checkBlank(MWJ_findObj('addr_ktp'))) 
+        {
+            moveFormStage(2, 'back');
+            return false;
+        }
+        if (!checkBlank(MWJ_findObj('kelurahan_ktp')))
+        {
+            moveFormStage(2, 'back');
+            return false;
+        }
+        if (!checkBlank(MWJ_findObj('kecamatan_ktp')))
+        {
+            moveFormStage(2, 'back');
+            return false;
+        }
+        if (!checkBlank(MWJ_findObj('kabupaten_ktp')))
+        {
+            moveFormStage(2, 'back');
+            return false;
+        }
+        if (!checkBlank(MWJ_findObj('province_ktp')))
+        {
+            moveFormStage(2, 'back');
+            return false;
+        }
+
+        MWJ_findObj('kirim').value="Please Wait";
+        MWJ_findObj('kirim').disabled="disabled";
+        /*=================================== CEK DOUBLE RM =======================================*/
+        var addform = MWJ_findObj('addform');
+        var name_real = addform.name_real.value;
+        var birth_place = addform.birth_place.value;
+        var bdate = addform.bdate.value;
+        var bmonth = addform.bmonth.value;
+        var byear = addform.byear.value;  
+
+        if(MWJ_findObj('pid').value > 0)  {
+
+            addform.submit();
+
+        } else {
+
+            $.post('?mod=person_cmd&cmd=cek_double',{name_real:name_real, birth_place:birth_place, bdate:bdate,bmonth:bmonth,byear:byear},
+                function(data) {
+                    if(data > 0){           
+												alert('ayaan');
+                        check_double(addform);          
+										}
+                    else{
+                        addform.submit();           
+										}
+                } 
+            );  
+            /*=================================== END DOUBLE RM =======================================*/
+
+        }   
+        
+    }
+
+    function simpan_data()
+    {
+        MWJ_findObj('addform').submit();
+    }
+
+    function _reload()
+    {
+        //addform.action = "?mod=patient_act_detail&reload=yes&{SID}&#row_penjamin";
+        //addform.action = "?mod=person_add&reload=yes&{SID}&#row_penjamin";
+        //addform.submit();
+
+        var ifirm_id = $('[name=ifirm_id]').val();
+
+        $.post('?mod=person_cmd&cmd=get_perusahaan',{ifirm_id:ifirm_id}, function(data)
+        {
+            var hasil = $.evalJSON(data);
+
+            if(hasil.is_bpjs==true)
+                $('#dis_btn_bpjs').show();
+            else
+                $('#dis_btn_bpjs').hide();
+
+            $('#cmbPerusahaan').html(hasil.hasil);
+        });
+    }
+
+    function search_area(vid)
+    {   
+        addform.action = "?mod=person_add&aid=" + vid.value + "&ol=yes&{SID}";
+        addform.submit();
+    }
+
+    function is_umur(f,um)
+    {
+        var d = new Date();
+        var myDate = d.getYear();
+        var myMonth = d.getMonth();
+        var myDay = d.getDay();
+        //alert(d.getMonth(5));
+        if(f.bmonth.value== '') 
+            //f.bmonth.value = myMonth;
+            f.bmonth.value = 01;
+        if(f.bdate.value== '') 
+            //f.bdate.value = myDay;    
+            f.bdate.value = 01; 
+        f.byear.value = myDate - um.value;
+        document.all.age.innerHTML = um.value + ' Tahun';   
+    }
+
+    function is_age(f, id, opt)
+    {
+        var d = new Date();
+        var myYear = d.getYear();
+        var myMonth = d.getMonth();
+        var myDay = d.getDay();
+        
+        if(f.byear.value== '') f.byear.value = myYear;
+        if(f.bmonth.value== '') f.bmonth.value = myMonth;
+        if(f.bdate.value== '') f.bdate.value = myDay;
+        
+        document.all.age.innerHTML = myYear - f.byear.value + ' Tahun';
+        f.umur.value = myYear - f.byear.value;
+    }
+    function on_load(ol)
+    {   
+        //else MWJ_findObj('name_real').focus();
+        if(ol == 'yes') MWJ_findObj('ph_code').focus();
+        else MWJ_findObj('title2').focus(); 
+    }
+    //coding icep 0-4-12 add kelurahan,kecamatan,kabupaten,provinsi 
+    function popUp_kelurahan($ktp) {
+        //alert("tes kelurahan");
+        NewWindow('?mod=person_add_kecamatan&cmd=popup_select_kelurahan&tipe=1&ktp='+$ktp,'select_kelurahan','700','600','yes');
+    }
+
+    function popUp_kecamatan($ktp) {
+        //alert("tes kecamatan");
+        NewWindow('?mod=person_add_kecamatan&cmd=popup_select_kelurahan&tipe=2&ktp='+$ktp,'select_kecamatan','700','600','yes');
+    }
+
+    function popUp_kabupaten($ktp) {
+        //alert("tes kecamatan");
+        NewWindow('?mod=person_add_kecamatan&cmd=popup_select_kelurahan&tipe=3&ktp='+$ktp,'select_kecamatan','700','600','yes');
+    }
+
+    function addKel(kelurahan,kecamatan,kabupaten,province,kelid,kecid,kabid,provid,kode_pos,ktp){
+
+        if(ktp=='ktp') {
+
+            $('#kelurahan_ktp').val(kelurahan);
+            $('#kecamatan_ktp').val(kecamatan);
+            $('#kabupaten_ktp').val(kabupaten);
+            $('#province_ktp').val(province);
+            $('#zip_code_ktp').val(kode_pos);
+
+        } else {
+
+            $('#kelurahan').val(kelurahan);
+            $('#kecamatan').val(kecamatan);
+            $('#kabupaten').val(kabupaten);
+            $('#province').val(province);
+            $('#addr_zip2').val(kode_pos);
+
+        }
+        
+    }
+
+    //tambahan untuk data keluarga 070513
+    function popUp_contact_kelurahan() {
+        NewWindow('?mod=person_add_kecamatan&cmd=popup_select_kelurahan&tipe=1&keluarga=t','select_kelurahan','700','600','yes');
+    }
+
+    function popUp_contact_kecamatan() {
+        NewWindow('?mod=person_add_kecamatan&cmd=popup_select_kelurahan&tipe=2&keluarga=t','select_kecamatan','700','600','yes');
+    }
+
+    function popUp_contact_kabupaten() {
+        NewWindow('?mod=person_add_kecamatan&cmd=popup_select_kelurahan&tipe=3&keluarga=t','select_kecamatan','700','600','yes');
+    }
+
+    function addKel_keluarga(kelurahan,kecamatan,kabupaten,province,kelid,kecid,kabid,provid,ktp){
+        $('#contact_kelurahan').val(kelurahan);
+        $('#contact_kecamatan').val(kecamatan);
+        $('#contact_kabupaten').val(kabupaten);
+        $('#contact_prov').val(province);
+    }
+
+    function check_title(){
+        var title2 = $('#title2').val();
+        if (title2=='Tn.'){
+            $('#sex').val('m');
+        }else if (title2=='Ny.'){
+            $('#sex').val('f');
+        }else if (title2=='Nn.'){
+            $('#sex').val('f');
+        }else if (title2=='An.'){
+            $('#sex').val('m');
+        }else {
+            $('#sex').val('');
+        }
+    }
+
+    function auto_select_title()
+    {
+        var sex = $('#sex').val();
+        var bdate = $('#bdate').val();
+        var bmonth = $('#bmonth').val();
+        var byear = $('#byear').val();
+
+        if(sex!='' && bdate!='' && bmonth!='' && byear!='')
+        {
+            var yearDifferent = moment().diff(byear+'-'+bmonth+'-'+bdate, 'years',true);
+
+            if (yearDifferent <= 3) {
+                $('#title2').val('By.');
+            } else if (yearDifferent > 3 && yearDifferent < 19 && sex === 'm') {
+                $('#title2').val('An.');
+            } else if (yearDifferent > 19 && sex === 'm') {
+                $('#title2').val('Tn.');
+            } else if (yearDifferent > 3 && yearDifferent < 19 && sex === 'f') {
+                $('#title2').val('Nn.');
+            } else if (yearDifferent > 19 && sex === 'f') {
+                $('#title2').val('Ny.');
+            }
+        }
+    }
+
+
+    function disableCtrlKeyEnter(e)
+    {
+        var key
+
+            if(window.event)
+            {
+                    key = window.event.keyCode;     //IE
+                    if(key == 13)
+                    {
+                        alert('Klik Tombol Simpan untuk menyimpan!!');
+                        return false;//isCtrl = true;
+                }
+        }
+        else
+        {
+                key = e.which;     //firefox
+                if(key == 13)
+                {
+                        alert('Klik Tombol Simpan untuk menyimpan!!');
+                        return false;
+                }
+        }
+
+        return true;
+}
+
+function cek_piutang()
+{
+    var c = document.getElementById('karyawan_rs').value;
+
+   //NewWindow('?mod=person_cmd&cmd=get_status_piutang&id='+c);
+
+   $.post('?mod=person_cmd&cmd=get_status_piutang',{id:c},
+
+        function(data)
+        {
+            var hasil = $.evalJSON(data);
+
+            if(hasil.hasil > 0)
+            {
+                alert('Pegawai tersebut masih mempunyai piutang ke rumah sakit sebesar Rp. '+hasil.sisa_hutang);
+            }
+            else
+            {
+
+            }
+        }
+    );
+
+}
+
+function rmv(x){
+    if (x == 1) {
+        if (document.getElementById('rmv1').value == 'Batal Hapus') {
+            document.getElementById('rmv1').value = 'Hapus File';
+            document.getElementById('photo_capture').value = '{photo_capture}';
+            document.getElementById('xphoto').innerHTML = '{photo_capture}';
+            document.getElementById("webcam").innerHTML = '<img src="photo/{photo_capture}" width="320" height="240" />';
+        }else{
+            document.getElementById('rmv1').value = 'Batal Hapus';
+            document.getElementById('photo_capture').value = '';
+            document.getElementById('xphoto').innerHTML = '';
+            document.getElementById("webcam").innerHTML = "";
+        }
+        
+    }else{
+        if (document.getElementById('rmv2').value == 'Batal Hapus') {
+            document.getElementById('rmv2').value = 'Hapus File';
+            document.getElementById('ktp_capture').value = '{ktp_capture}';
+            document.getElementById('xphoto_ktp').innerHTML = '{ktp_capture}';
+        }else{
+            document.getElementById('rmv2').value = 'Batal Hapus';
+            document.getElementById('ktp_capture').value = '';
+            document.getElementById('xphoto_ktp').innerHTML = '';
+        }
+    }
+}
+</script>
+
+<!-- Validasi Input Frista -->
+<script type="text/javascript">
+    function validasiEkstensi(){
+        var inputFile = document.getElementById('file_photo');
+        if ($("#file_photo").get(0).files.length > 10) {
+            alert("Maaf, file yang anda upload lebih dari 10 file.");
+            document.getElementById('file_photo').value = '';
+            return false;
+        }
+        for (var i = 0; i < $("#file_photo").get(0).files.length; ++i) {
+            var file_photo=$("#file_photo").get(0).files[i].name;
+
+            if(file_photo){                        
+                var file_size=parseInt($("#file_photo").get(0).files[i].size) * 0.001;
+                if(file_size<500){
+                    var ext = file_photo.split('.').pop().toLowerCase();                            
+                    if($.inArray(ext,['jpg','jpeg'])===-1){
+                        alert("Hanya diperbolehkan upload file JPG / JPEG");
+                        document.getElementById('file_photo').value = '';
+                        return false;
+                    }
+
+                }else{
+                    alert("Ukuran file melebihi batas maksimal 500KB.");
+                    return false;
+                }                        
+            }else{
+                // alert("fill all fields..");         
+                return false;
+            }
+        }
+    }
+</script>
+<!-- End of Code : Validasi Input Frista -->
+
+<!-- script untuk integrasi frista -->
+<script language="javascript" src="assets/scripts/frista.js"></script>
+<script type="text/javascript">
+    $(() => {
+        const $buttonKirimKeBpjs = $('#kirim-ke-bpjs');
+        const $inputFile = $('#file_photo');
+        const $inputNik = $('#nat_idnr');
+
+        let frista = new FristaBPJS();
+        frista.init({
+            username: '1002R004',
+            password: 'fWF-iysY_ofFSQ'
+        });
+
+        $buttonKirimKeBpjs.click(async () => {
+            let result = await frista.uploadMasterWajah({
+                $file: $inputFile,
+                $nik: $inputNik
+            });
+  
+            let resultMessage = result.message;
+
+            if (result.responseData) {
+                resultMessage = result.responseData.message;
+            }
+
+            if (result.responseData && result.responseData.status) {
+                let $resultText = $('<span>')
+                $resultText.css({
+                    'color': '#00bf8a',
+                    'margin-top': '5px',
+                    'font-weight': 700
+                })
+                .html(resultMessage);
+
+                $buttonKirimKeBpjs.after($resultText);
+            }
+            
+            alert(result.message);
+        });
+    })    
+</script>
+<!-- script untuk integrasi frista -->
+
+<div id="loaderText"></div>
+
+<div class="general-container">
+    <table width="100%"> 
+        <tr>
+            <!-- kiri -->
+            <td style="width:300px">      
+                <table width="100%" class="typ1 strp" style="margin-top:10px"> 
+                    <tr>
+                        <td id="chk_left_tab_1" style="width:25">
+                            <span id="showPassIcon_pass" class="field-icon">1</span>
+                        </td>
+                        <td>
+                            <h3>Informasi Utama</h3>
+                            <span>Informasi Data Identitas Utama</span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td id="chk_left_tab_2" style="width:25">
+                            <span id="showPassIcon_pass" class="field-icon">2</span>
+                        </td>
+                        <td>
+                            <h3>Informasi Alamat</h3>
+                            <span>Informasi alamat KTP atau Domisili</span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td id="chk_left_tab_3" style="width:25">
+                            <span id="showPassIcon_pass" class="field-icon">3</span>
+                        </td>
+                        <td>
+                            <h3>Informasi Penunjang</h3>
+                            <span>Informasi tambahan/opsional</span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td id="chk_left_tab_4" style="width:25">
+                            <span id="showPassIcon_pass" class="field-icon">4</span>
+                        </td>
+                        <td>
+                            <h3>Kontak Darurat/Keluarga</h3>
+                            <span>Informasi kontak darurat/keluarga</span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td id="chk_left_tab_5" style="width:25">
+                            <span id="showPassIcon_pass" class="field-icon">5</span>
+                        </td>
+                        <td>
+                            <h3>Selesai</h3>
+                            <span>Konfirmasi akhir pembuatan data pasien </span>
+                        </td>
+                    </tr>
+                </table>
+                <table width="100%" class="typ1 strp" style="margin-top:10px;display: {disp_verif}">
+                    <tr>
+                        <td>
+                            <button type="button" class="btn btn-primary" style="width:100%;" onclick="NewWindow('?mod=verifikasi_pasien_baru_nh&cmd=view_data_verif&peid={data_peid}&vpid={data_vpid}&{SID}','assignuser','1200','800','yes');return false;">DATA VERIFIKASI</button>
+                        </td>
+                    </tr>
+                </table>
+            </td>
+            <!-- end - kiri -->
+            <!-- kanan -->
+            <td>                
+                <form class="forms" action="?mod=person_register&{SID}" name="addform" id="addform" method="post" enctype="multipart/form-data" onSubmit="check_double(this);">                    
+                    <input type="hidden" id='tipe_alergy' name='tipe_alergy' value='2'/>
+                    <input type="hidden" name="poid" value="{VOID}"/>  
+
+                    <input name="pid" type="hidden" id="pid"  value="{VPID}">
+                    <input name="peid" type="hidden" id="peid"  value="{VPEID}">
+                    <input name="data_vpid" type="hidden" id="data_vpid"  value="{data_vpid}">
+                    <input name="edit" type="hidden" id="edit" value="yes">
+                    <input name="photo_capture" type="hidden" id="photo_capture" value="{photo_capture}" />
+                    <input name="ktp_capture" type="hidden" id="ktp_capture" value="{ktp_capture}" />
+                    <input name="odc" type="hidden" id="odc" value="{ODC}">
+
+                    <!-- Form Stage 1 -->
+                    <div id="formStage1">
+              
+                        <header>
+                            <div style="width:50% !important; font-weight: bold!important;">
+                                {{Informasi Utama}}
+                                <span>{{Informasi Data Identitas Utama}}</span>
+                            </div>
+                            <div style="float:right; margin-top:-30px">
+                                <button type="button" id="next1" name="next1" class="btn btn-primary" onclick="moveFormStage(2, 'next');">
+                                    {{Selanjutnya }}
+                                    <i class="ms-2 fas fa-arrow-right"></i>
+                                </button>
+                            </div>
+                        </header>
+
+                        <div class="form-bg padding-10" style="padding-bottom: 10px;">
+
+                            <fieldset class="thd">
+                                <div>
+                                    <label>{{Scan KTP}}</label>
+                                    <fieldset>
+                                        <button style="display: {disp_real}" type="button" name="getDataButton" class="btn btn-primary" id="getDataButton">Scan E-KTP</button>
+                                        <button style="display: {disp_dum}" type="button" name="getDataButton_dum" class="btn btn-primary" id="getDataButton_dum">Scan E-KTP</button>
+                                    </fieldset>
+                                </div> 
+                            </fieldset>
+                            <fieldset class="thd">
+                                <div>
+                                    <label>{{No. RM Lama}} </label>
+                                    <input name="old_rm" type="text"  id="old_rm" value="{VOLD_RM}" size="18" maxlength="16" placeholder="{{No. RM lama}}" >
+                                    <small>* Abaikan jika pasien baru.</small>
+                                </div>
+                            </fieldset>
+                             <fieldset class="thd">
+                                <div>
+                                    <label class="required">
+                                        {{Title Pasien}} * 
+                                        <a style="font-size: 8pt;" class="fas fa-question-circle" onclick="show_legend('title')"></a>
+                                    </label>
+                                    <select name="title2" id="title2" onchange="check_title()">
+                                        <option></option>
+                                       <option value="Tn." {title_tn}>Tn.</option>
+                                       <option value="Ny." {title_ny}>Ny.</option>
+                                       <option value="Nn." {title_nn}>Nn.</option>
+                                       <option value="An." {title_an}>An.</option>
+                                       <option value="By." {title_by}>By.</option>
+                                    </select>
+
+                                </div>
+                            </fieldset>
+
+                            <div class="clear-fix"></div>
+
+                            <fieldset class="thd">
+                                <div>
+                                    <label class="required">{{Nama Lengkap Sesuai Identitas}} *</label>
+                                    <input name="name_real" type="text" id="name_real" value="{VNAME_REAL}" placeholder="{{Contoh}} : Adam Nugraha" onblur= "document.getElementById('name_nick').value=this.value;">
+                                    <small>* {{Isi sesuai dengan identitas pada kartu pengenal}}.</small>
+                                </div>
+                            </fieldset>
+                            <fieldset class="thd">
+                                <div>
+                                    <label class="required">{{Jenis Kelamin}} *</label>
+                                    <select name="sex" id="sex">
+                                        <option id="sex1" value="" {SEX_CHECKED}></option>
+                                        <option id="sex2" value="m" {MALE_CHECKED}>Laki Laki</option>
+                                        <option id="sex3" value="f" {FEMALE_CHECKED}>Perempuan</option>
+                                    </select>
+                                </div>
+                            </fieldset>
+                            <fieldset class="thd">
+                                <div>
+                                    <label class="required" style="margin-bottom: 0;">{{Tempat dan Tanggal Lahir}} *</label>
+                                    <input name="birth_place" type="text" id="birth_place" value="{VBIRTH_PLACE}" placeholder="Contoh : Jakarta" maxlength="200" style="float: left; width: 65%; border-right: none;" /> 
+                                    <!-- {Tanggal}  -->
+                                    <input name="bdate" type="text" id="bdate" value="{BDATE}" maxlength="2" onKeyUp="return checkInput(this);" placeholder="dd" style="float: left; width: 10%; border-right: none; text-align: center;" onchange="auto_select_title()" />
+                                    <!-- /{Bulan}  -->
+                                    <input name="bmonth" type="text" id="bmonth" value="{BMONTH}" maxlength="2" onKeyUp="return checkInput(this);" placeholder="mm" style="float: left; width: 10%; border-right: none; text-align: center;" onchange="auto_select_title()" />
+                                    <!-- /{Tahun}  -->
+                                    <input name="byear" type="text" id="byear"  value="{BYEAR}" maxlength="4" onKeyUp="return checkInput(this);" placeholder="yyyy" style="float: left; width: 15%; text-align: center;" onchange="auto_select_title()" /> 
+                                </div>
+                            </fieldset>
+
+                            <div class="clear-fix"></div>
+
+                            <fieldset class="thd">
+                                <div>
+                                    <label class="required">{{Nomor KTP / SIM / Passport}} *</label>
+                                    <input name="nat_idnr" type="text"  id="nat_idnr" value="{VNAT_IDNR}" maxlength="63" placeholder="{{No Kartu Pengenal}}" onChange="cek_nik(this.value);">  <!-- mobile_jknv2_new | validasi_bunda -->
+                                </div>
+                            </fieldset>
+                            <fieldset class="thd">
+                                <div>
+                                    <label for="">{{EMAIL}}</label>
+                                    <input name="email" type="text"  id="email" value="{VEMAIL}" size="35" maxlength="63" placeholder="{{Contoh}} : adam@Hussein.com">
+                                </div>
+                            </fieldset>
+                            <fieldset class="thd">
+                                <div>
+                                    <label>{{Nomor Hp}}<input type='checkbox' id='nomor_1' name='nomor_1' {VCHK_nomor_1} title='Centang Jika Nomor HP Tidak Ada' style="display:none;" /></label>
+                                        <!-- input name="mobile_nr" type="text"  id="mobile_nr" value="{VMOBILE_NR}" maxlength="16"  style="float: left; width: 20%; border-right: none;" placeholder="000" /> -->
+                                    <input name="mobile_nr1" type="text"  id="mobile_nr1" value="{VMOBILE_NR1}" maxlength="16" placeholder="{{Contoh}} : 081000000000" onkeyup="return checkInput(this);" />
+                                </div>
+                            </fieldset>
+
+                            <div class="clear-fix"></div>
+
+                            <fieldset>
+                                <div>
+                                    <label>{{Catatan Penting}}
+                                        <a style="font-size: 8pt;" class="fas fa-question-circle" onclick="show_legend('catatan')"></a>
+                                    </label>
+                                    <input name="vip_position" type="text"  id="vip_position" value="{VVIP_POSITION}" maxlength="64" />
+                                </div>
+                            </fieldset>
+
+                        </div>     
+
+                        <footer>
+                            <button type="button" id="nextB1" name="nextB1" class="btn btn-primary" onclick="moveFormStage(2, 'next');">
+                                {{Selanjutnya }}
+                                <i class="ms-2 fas fa-arrow-right"></i>
+                            </button>
+                        </footer>
+                    </div>
+                    <!-- end - Form Stage 1 -->
+
+                    <!-- Form Stage 2 -->
+                    <div id="formStage2" style="display:none;">
+          
+                        <header>
+                            <div style="width:50% !important; font-weight: bold!important;">
+                                {{Informasi Alamat}}
+                                <span>{{Informasi alamat KTP atau Domisili}}</span>
+                            </div>
+                            <div style="float:right; margin-top:-30px">
+                                <button type="button" id="next1" name="next1" class="btn btn-danger" onclick="moveFormStage(5, 'next');">
+                                    <i class="ms-2 fas fa-check"></i>
+                                    {{LANGSUNG SELESAIKAN }}
+                                </button>
+                                <button type="button" id="next1" name="next1" class="btn btn-primary" onclick="moveFormStage(3, 'next');">
+                                    {{Selanjutnya }}
+                                    <i class="ms-2 fas fa-arrow-right"></i>
+                                </button>
+                            </div>
+                        </header>
+
+                        <div class="form-bg padding-10" style="padding-bottom: 10px;">
+                            <fieldset>
+                                <div>
+                                    <label class="required">
+                                        {{Informasi Alamat Sesuai KTP}} *
+                                        <a style="font-size: 8pt;" class="fas fa-question-circle" onclick="show_legend('alamat')"></a>
+                                    </label>
+                                    <input name="addr_ktp" type="text"  id="addr_ktp" value="{addr_ktp}" placeholder="{{Alamat Lengkap (Sesuai KTP/ID Card)}}">
+                                </div>
+                            </fieldset>
+                             <fieldset class="hlf">
+                                <div>
+                                    <label for="">{{Kode Pos}}</label>
+                                    {inp_zip_code_ktp}
+                                </div>
+                            </fieldset>
+                            <fieldset class="hlf">
+                                <div>
+                                    <label for="" class="required">{{Kelurahan}} *</label>
+                                    <input type="text" name="kelurahan_ktp" size="35" id="kelurahan_ktp" value="{kelurahan_ktp}" placeholder="{{Klik atau ketik disini (Sesuai KTP/ID Card)}}" onClick="popUp_kelurahan('ktp');"/>
+                                </div>
+                            </fieldset>
+                            <fieldset class="hlf" class="required">
+                                <div>
+                                    <label for="" class="required">{{Kecamatan}} *</label>
+                                    <input type="text" name="kecamatan_ktp" size="35" id="kecamatan_ktp" value="{kecamatan_ktp}" placeholder="{{Klik atau ketik disini (Sesuai KTP/ID Card)}}" onClick="popUp_kecamatan('ktp');"/>
+                                </div>
+                            </fieldset>
+                            <fieldset class="hlf" class="required">
+                                <div>
+                                    <label for="" class="required">{{Kabupaten/Kota}} *</label>
+                                    <input type="text" name="kabupaten_ktp" size="35" id="kabupaten_ktp" value="{kabupaten_ktp}" placeholder="{{Klik atau ketik disini (Sesuai KTP/ID Card)}}" onClick="popUp_kabupaten('ktp');"/>
+                                </div>
+                            </fieldset>
+                            <fieldset class="hlf">
+                                <div>
+                                    <label for="" class="required">{{Provinsi}} *</label>
+                                    <input type="text" name="province_ktp" size="35" id="province_ktp" value="{province_ktp}" readonly="readonly" />
+                                </div>
+                            </fieldset>
+
+                            <div class="clear-fix"></div>
+
+                            <fieldset>
+                                <div>
+                                    <button type="button" class="btn btn-fsmall btn-primary" name="btnCopyKTP" id="btnCopyKTP" style="width: 100%;">
+                                        <i class="ms-2 fas fa-plus"></i>
+                                        {{Tambah Info Alamat Lain}}
+                                    </button>
+                                </div>
+                            </fieldset>
+                        </div>     
+
+                        <div id="alamatLain" class="form-bg padding-10" style="padding-bottom: 10px; display: none;">
+                            <fieldset>
+                                <div>
+                                    <label>
+                                        {{Informasi Alamat Domisili}} 
+                                        <a style="font-size: 8pt;" class="fas fa-question-circle" onclick="show_legend('alamat');"></a>
+                                    </label>
+                                    <input name="addr_str1" type="text"  id="o_addr_str" value="{VADDR_STR1}" placeholder="{{Alamat Lengkap}}">
+                                </div>
+                            </fieldset>
+
+                             <fieldset class="hlf">
+                                <div>
+                                    <label for="">{{Kode Pos}}</label>
+                                    {VADDR_ZIPP}
+                                </div>
+                            </fieldset>
+                            <fieldset class="hlf">
+                                <div>
+                                    <label for="">{{KELURAHAN}} </label>
+                                    <input type="text" name="kelurahan" size="35" id="kelurahan" value="{VKELURAHAN}" placeholder="{{Klik atau ketik disini}}" onClick="popUp_kelurahan();"/>
+                                </div>
+                            </fieldset>
+                            <fieldset class="hlf">
+                                <div>
+                                    <label for="">{{Kecamatan}} </label>
+                                    <input type="text" name="kecamatan" size="35" id="kecamatan" value="{VKECAMATAN}" placeholder="{{Klik atau ketik disini}}" onClick="popUp_kecamatan();"/>
+                                </div>
+                            </fieldset>
+                            <fieldset class="hlf">
+                                <div>
+                                    <label for="">{{KABUPATEN/KOTA}} </label>
+                                    <input type="text" name="kabupaten" size="35" id="kabupaten" value="{VKABUPATEN}" placeholder="{{Klik atau ketik disini}}" onClick="popUp_kabupaten();"/>
+                                </div>
+                            </fieldset>
+                            <fieldset class="hlf">
+                                <div>
+                                    <label for="">{{Provinsi}}</label>
+                                    <input type="text" name="province" size="35" id="province" value="{VPROVINSI}" placeholder="{{Klik atau ketik disini}}" readonly="readonly" />
+                                </div>
+                            </fieldset>
+                        </div>
+
+                        <footer style="padding:10px">
+                            <div class="left">
+                                <button type="button" id="backB2" name="backB2" class="btn btn-default" onclick="moveFormStage(1, 'back');">
+                                    <i class="ms-2 fas fa-arrow-left"></i>
+                                    {{Kembali}}
+                                </button>
+                            </div>
+                            <button type="button" id="nextB2" name="nextB2" class="btn btn-primary" onclick="moveFormStage(3, 'next');">
+                                {{Selanjutnya}}
+                                <i class="ms-2 fas fa-arrow-right"></i>
+                            </button>
+                        </footer>
+
+                    </div>
+                    <!-- end - Form Stage 2 -->
+
+                    <!-- Form Stage 3 -->
+                    <div id="formStage3" style="display:none;">
+          
+                        <header>
+                            <div style="width:50% !important; font-weight: bold!important;">
+                                {{Informasi Penunjang}}
+                                <span>{{Informasi Tambahan/Opsional}}</span>
+                            </div>
+                            <div style="float:right; margin-top:-30px">
+                                <button type="button" id="next1" name="next1" class="btn btn-primary" onclick="moveFormStage(4, 'next');">
+                                    {{Selanjutnya }}
+                                    <i class="ms-2 fas fa-arrow-right"></i>
+                                </button>
+                            </div>
+                        </header>
+
+                        <div class="form-bg padding-10" style="padding-bottom: 10px;">
+
+                            <fieldset class="hlf" style="display:none">
+                                <div>
+                                    <label>{{Darimanakah pasien mengetahui tentang rumah sakit ini ?}}</label>
+                                    <ul style="column-count: 4;column-gap: 1px;" class="list-compact column-3">
+                                        <li><span><input type="checkbox" name="get_information_this_hospital[]" id="get_information_this_hospital_0" value="Tv" {TV_CHECKED}> {{Tv}}</span></li>
+                                        <li><span><input type="checkbox" name="get_information_this_hospital[]" id="get_information_this_hospital_1" value="Majalah" {MAJALAH_CHECKED}> {{Majalah}}</span></li>
+                                        <li><span><input type="checkbox" name="get_information_this_hospital[]" id="get_information_this_hospital_2" value="Koran" {KORAN_CHECKED}> {{Koran}}</span></li>
+                                        <li><span><input type="checkbox" name="get_information_this_hospital[]" id="get_information_this_hospital_3" value="Internet" {INTERNET_CHECKED}> {{Internet}}</span></li>
+                                        <li><span><input type="checkbox" name="get_information_this_hospital[]" id="get_information_this_hospital_4" value="Radio" {RADIO_CHECKED}> {{Radio}}</span></li>
+                                        <li><span><input type="checkbox" name="get_information_this_hospital[]" id="get_information_this_hospital_5" value="Spanduk" {SPANDUK_CHECKED}> {{Spanduk}}</span></li>
+                                        <li><span><input type="checkbox" name="get_information_this_hospital[]" id="get_information_this_hospital_6" value="Seminar" {SEMINAR_CHECKED}> {{Seminar}}</span></li>
+                                        <li><span><input type="checkbox" name="get_information_this_hospital[]" id="get_information_this_hospital_7" value="Event" {EVENT_CHECKED}> {{Event}}</span></li>
+                                        <li><span><input type="checkbox" name="get_information_this_hospital[]" id="get_information_this_hospital_8" value="SMS / Email Blast" {SMS_CHECKED}> {{SMS / Email Blast}}</span></li>
+                                        <li><span><input type="checkbox" name="get_information_this_hospital[]" id="get_information_this_hospital_9" value="Referensi Teman / Kerabat" {REFERENSI_TEMAN_CHECKED}> {{Referensi Teman}}</span></li>
+                                        <li><span><input type="checkbox" name="get_information_this_hospital[]" id="get_information_this_hospital_10" value="Referensi Dokter" {REFERENSI_DOKTER_CHECKED}> {{Referensi Dokter}}</span></li>
+                                        <li><span><input type="checkbox" name="get_information_this_hospital[]" id="get_information_this_hospital_11" value="Lain-lain" {LAIN_CHECKED}> {{Lain-lain}}</span></li>
+                                    </ul>               
+                                </div>
+                            </fieldset>
+
+                            <fieldset class="fth">
+                                <div>
+                                    <label class="">{{Nama Marga}}</label>
+                                    <input name="name_family" type="text" id="name_family" value="{VNAME_FAMILY}" placeholder="{{Contoh}} : Ambarita">
+                                </div>
+                            </fieldset>
+
+                            <fieldset class="sxt">
+                                <div>
+                                    <label>{{Status}}</label>
+                                    <select name="status" id="status">
+                                        <option value="" {STATUS_CHECKED}></option>
+                                        <option value="Tidak Menikah" {TIDAK_MENIKAH_CHECKED}>{{Tidak Menikah}}</option>
+                                        <option value="Belum Nikah" {BELUM_NIKAH_CHECKED}>{{Belum Menikah}}</option>
+                                        <option value="Menikah" {NIKAH_CHECKED}>{{Menikah}}</option>
+                                        <option value="Janda" {JANDA_CHECKED}>{{Janda}}</option>
+                                        <option value="Duda" {DUDA_CHECKED}>{{Duda}}</option>
+                                    </select>
+                                </div>
+                            </fieldset>
+
+                            <fieldset class="sxt">
+                                <div>
+                                    <label>{{Agama}}</label>
+                                    <select name="religion" id="agamas">
+                                        <option value="" {RELIGION_CHECKED}></option>
+                                        <option value="islam" {ISLAM_CHECKED}>{Islam} </option>
+                                        <option value="kristen" {KRISTEN_CHECKED}>{Kristen} </option>
+                                        <option value="katholik" {KATHOLIK_CHECKED}>{Katholik} </option>
+                                        <option value="budha" {BUDHA_CHECKED}>Budha</option>
+                                        <option value="hindu" {HINDU_CHECKED}>{Hindu}</option>
+                                        <option value="kepercayaan" {KEPERCAYAAN_CHECKED}>{Kepercayaan}</option>
+                                        <option value="konghucu" {KONGHUCU_CHECKED}>{Konghucu}</option>
+                                        <option value="lain2" {LAIN_CHECKED}>{Lain_lain}</option>
+                                    </select>
+                                </div>
+                            </fieldset>
+
+                            <fieldset class="sxt">
+                                <div>
+                                    <label for="">{{Golongan Darah}}</label>
+                                     <select name="blood_group" id="blood_group">
+                                        <option value=""></option>
+                                        <option value="A" {bg_a} >A </option>
+                                        <option value="B" {bg_b} >B </option>
+                                        <option value="AB" {bg_ab} >AB </option>
+                                        <option value="O" {bg_o} >O </option>
+                                    </select>
+                                </div>
+                            </fieldset>
+
+                            <fieldset class="fth">
+                                <div>
+                                    <label for="">{{Alergi}}</label>
+                                    <input type="text" name="alergy" size="35" id="alergy" value="{VALERGY}" placeholder="{{Contoh}} : Produk Susu" />
+                                </div>
+                            </fieldset>
+
+                            <div class="clear-fix"></div>
+
+                            <fieldset class="fth">
+                                <div>
+                                    <label for="">{{Pendidikan Terakhir}}</label>
+                                    {VLAST_EDU}
+                                </div>
+                            </fieldset>
+                            <fieldset class="fth">
+                                <div>
+                                    <label for="">{{Kewarganegaraan}}</label>
+                                    {VCITIZEN}
+                                </div>
+                            </fieldset>
+
+                            <fieldset class="fth">
+                                <div>
+                                    <label for="">{{Suku}}</label>
+                                    <input type='text' id='suku' name='suku' value="{suku}" placeholder="{{Contoh}} : Jawa" />
+                                </div>
+                            </fieldset>
+                            <fieldset class="fth">
+                                <div>
+                                    <label>{{Nama Di Kartu Pasien}}</label>                                         
+                                    <input type="text" name="name_nick" id="name_nick" value="{name_nick}" placeholder="{{Contoh}} : Adam">                    
+                                </div>
+                            </fieldset>
+
+                            <div class="clear-fix"></div>
+
+                            <fieldset class="fth">
+                                <div>
+                                    <label style="margin-bottom: 0;">{{Nomor Telepon Rumah}}</label>
+                                    <input name="ph_code_ktp" type="text"  id="ph_code_ktp" value="{ph_code_ktp}" size="6" maxlength="4" style="float: left; width: 20%; border-right: none; text-align: center;" placeholder="000">
+                                    <input name="ph_nr_ktp" type="text"  id="ph_nr_ktp" value="{ph_nr_ktp}" maxlength="10" style="float: left; width: 80%;" placeholder="{{Contoh}} : 000-0000">
+                                </div>
+                            </fieldset>
+
+                            <fieldset class="sxt">
+                                <div>
+                                    <label for="">{{Status Pasien}}</label>
+                                     {VSTATUSBLACKLIST}
+                                </div>
+                            </fieldset>
+
+                            <fieldset class="sxt">
+                                <div>
+                                    <label>{{Blacklist}}</label>
+                                    <span>
+                                        <input type="radio" name="is_blacklist" id="is_blacklist" value="t" {VCHECK_BLACKLIST_T}>
+                                        {{Ya}} 
+                                        <input type="radio" name="is_blacklist" id="is_blacklist" value="f" {VCHECK_BLACKLIST_F}>
+                                        {{Tidak}}
+                                    </span>
+                                </div>
+                            </fieldset>
+
+			    <fieldset class="sxt">
+                                <div>
+                                    <label for="">{{Keterangan Blacklist}}</label>
+                                    <input type='text' id='ket_blacklist' name='ket_blacklist' value="{ket_blacklist}" />
+                                </div>
+                            </fieldset>
+			    
+                            <fieldset class="fth">
+                                <div>
+                                    <label>{{Pekerjaan}}</label>
+                                    {VK}
+                                </div>
+                            </fieldset>
+
+                            <div class="clear-fix"></div>
+
+                            <fieldset class="thd">
+                                <div>
+                                    <label>{{Nama Kantor}}</label>
+                                    <input name="workplace" type="text"  id="workplace" value="{VCOMPANY_NAME}" placeholder="{{Contoh}} : Nama Instansi" size="50" maxlength="63">
+                                </div>
+                            </fieldset>
+                            <fieldset class="thd">
+                                <div>
+                                    <label>{{Alamat Kantor}}</label>
+                                    <input name="off_addr" type="text"  id="off_addr" value="{VALMT_KANTOR}">
+                                </div>
+                            </fieldset>
+                            <fieldset class="thd">
+                                <div>
+                                    <label style="margin-bottom: 0;">{{Nomor Telepon Kantor}}</label>
+                                    <input name="oph_code" type="text"  id="oph_code" value="{VOPH_CODE}" size="5" maxlength="4" style="float: left; width: 20%; border-right: none; text-align: center;" placeholder="000">
+                                    <input name="oph_nr" type="text"  id="oph_nr" value="{VOPH_NR}" maxlength="10" style="float: left; width: 80%;" placeholder="{{Contoh}} : 000-0000">
+                                </div>
+                            </fieldset>
+
+                            <div class="clear-fix"></div>
+
+                            <div>
+                                <fieldset>
+                                    <div>
+                                        <label>
+                                            {{Photo}} 
+                                            <a style="font-size: 8pt;" class="fas fa-question-circle" onclick="show_legend('photo')"></a>
+                                        </label>
+                                    </div>
+                                </fieldset> 
+                               
+                                <div id="webcam"></div>
+
+                                <div>
+                                    <div>
+                                      <a class="btn btn-primary" original-title="Back to Camera" id="reset">Aktifkan Kamera</a>
+                                      <a class="btn btn-primary" original-title="Take a picture" id="capture">&nbsp;<i class="fas fa-camera"></i>&nbsp;</a>
+                                    </div>
+                                </div>
+                            </div>   
+
+                            <div class="clear-fix"></div>
+
+                            <fieldset class="hlf">
+                                <div>
+                                    <label>{{Upload Photo File ( Jika tidak mempunyai webcam )}}</label>
+                                    <label id="xphoto">{photo_capture}</label>
+                                    <!-- BEGIN :: Fitur upload foto untuk BPJS FRISTA -->
+                                    <span class="file-input">                        
+                                        <input type="file" name="file_photo[]" id="file_photo" style="position: static; width: 100%; opacity: 100;" onchange="return validasiEkstensi()" multiple="" data-max_length="10">
+                                    </span>
+                                    <input type="button" name="rmv1" id="rmv1" value="Hapus File" style="background:#d54848 !important; color: white;display: {disp_rmv1}" class="btn btn-danger" onclick="rmv(1);">
+                                    <button type="button" style="margin-top: 5px;" class="btn btn-danger" onclick="$('#file_photo').val('')">Hapus File</button>
+                                    <button type="button" style="margin-top: 5px;" class="btn btn-primary" id="kirim-ke-bpjs">Kirim Ke BPJS</button>
+                                    <!-- END :: Fitur upload foto untuk BPJS FRISTA -->
+                                </div>
+                            </fieldset>
+
+                            <fieldset class="hlf">
+                                <div>
+                                    <label>{{Upload Scan Identitas ( Jika tidak mempunyai webcam )}}</label>
+                                    <label id="xphoto_ktp">{ktp_capture}</label>
+                                    <span class="file-input">      
+                                        <input type="file" name="file_ktp" id="file_ktp" style="position: static; width: 100%; opacity: 100;">
+                                    </span>
+                                    <input type="button" name="rmv2" id="rmv2" value="Hapus File" style="background:#d54848 !important; color: white;display: {disp_rmv2}" class="btn btn-danger" onclick="rmv(2);">
+                                </div>
+                            </fieldset>
+
+                            <div class="clear-fix"></div>
+
+                            <h2>{{Gunakan Default Asuransi Ketika Daftar}} <a style="font-size: 8pt;" class="fas fa-question-circle" onclick="show_legend('jaminan');"></a></h2>
+
+                            <fieldset class="hlf">
+                                <div>
+                                    <label>{{Tipe Pasien}}</label>
+                                    <span>
+                                        <input type="radio" name="pasien_tipe" id="pasien_tipe" value="umum" onClick="set_pasien_tipe(this.value)" {VCHECK_PT_UMUM}>
+                                        {{Umum}} 
+                                        <input type="radio" name="pasien_tipe" id="pasien_tipe" value="perusahaan" onClick="set_pasien_tipe(this.value);" {VCHECK_PT_PERUSAHAAN}>
+                                        {{Perusahaan}}
+                                    </span>
+                                </div>
+                            </fieldset>
+
+                            <fieldset class="hlf">
+                                <div>
+                                    <label>{{Penjamin}}</label>
+                                    {VPENJAMIN}
+                                </div>
+                            </fieldset>
+
+                            <div class="clear-fix"></div>
+
+                            <div class="cls-insurance">
+                                <fieldset class="">
+                                    <fieldset class="thd" id="jamin"> 
+                                        <div>
+                                            <label>{PENJAMIN_A}</label>
+                                            <div id="cmbPerusahaan" style="padding: 0!important; margin-left: 0!important; margin-right: 0!important;">{VPENJAMIN_A}</div>
+                                        </div>
+                                    </fieldset>
+                                    <fieldset class="sxt" id="jamin3">
+                                        <div>
+                                            <label>{NOPEG}</label>
+                                            <input name="nopeg" type="text"  id="nopeg" value="{VNOPEG}">
+                                        </div>
+                                    </fieldset>
+                                                <fieldset class="sxt" id="jamin6">
+                                                    <div id="dis_btn_bpjs" style="{dis_btn_bpjs}">
+                                                        <label>&nbsp;</label>
+                                                        <input type="button" name="btn_bpjs" id="btn_bpjs" value="Cari" class="btn btn-primary" style="padding: 6px;" onClick="cari_noka();" >
+                                                    </div>
+                                                </fieldset>
+                                    <fieldset class="thd" id="jamin4"> 
+                                        <div>
+                                            <label>{NAMAPEG}</label>
+                                            <input name="nama_pegawai" type="text"  id="nama_pegawai" value="{VNAMAPEG}">
+                                        </div>
+                                    </fieldset>
+                                    <fieldset class="thd" id="jamin1"> 
+                                        <div>
+                                            <label>{BAGIAN}</label>
+                                            <input name="bagian" type="text"  id="bagian" value="{VBAGIAN}">
+                                        </div>
+                                    </fieldset>
+                                    <fieldset class="thd" id="jamin2"> 
+                                        <div>
+                                            <label>{GROUP}</label>
+                                            <input name="subgroup" type="text"  id="subgroup" value="{VGROUP}">
+                                        </div>
+                                    </fieldset>
+                                    <fieldset class="thd" id="jamin5"> 
+                                        <div>
+                                            <label>{HUBPEG}</label>
+                                            {VHUBPEG}
+                                        </div>
+                                    </fieldset>
+                                </fieldset>
+                            </div>
+                        </div>     
+
+                        <footer style="padding:10px">
+                            <div class="left">
+                                <button type="button" id="backB2" name="backB2" class="btn btn-default" onclick="moveFormStage(2, 'back');">
+                                    <i class="ms-2 fas fa-arrow-left"></i>
+                                    {{Kembali}}
+                                </button>
+                            </div>
+                            <button type="button" id="nextB2" name="nextB2" class="btn btn-primary" onclick="moveFormStage(4, 'next');">
+                                {{Selanjutnya}}
+                                <i class="ms-2 fas fa-arrow-right"></i>
+                            </button>
+                        </footer>
+
+                    </div>
+                    <!-- end - Form Stage 3 -->
+
+                    <!-- Form Stage 4 -->
+                    <div id="formStage4" style="display:none;">
+          
+                        <header>
+                            <div style="width:50% !important; font-weight: bold!important;">
+                                {{Kontak Darurat/Keluarga}}
+                                <span>{{Informasi kontak darurat/keluarga}}</span>
+                            </div>
+                            <div style="float:right; margin-top:-30px">
+                                <button type="button" id="next1" name="next1" class="btn btn-primary" onclick="moveFormStage(5, 'next');">
+                                    {{Selanjutnya }}
+                                    <i class="ms-2 fas fa-arrow-right"></i>
+                                </button>
+                            </div>
+                        </header>
+
+                        <div class="form-bg padding-10" style="padding-bottom: 10px;">
+
+                            <fieldset class="thd">
+                                <div>
+                                    <label>{{Nama}} </label>
+                                    <input name="contact_person" type="text"  id="contact_person" value="{VCONTACT_PERSON}" maxlength="250" placeholder="{{Contoh}} : Ibu Budi">
+                                    <small>* {CONTACT_PERSON}</small>
+                                </div>
+                            </fieldset>
+                            <fieldset class="sxt">
+                                <div>
+                                    <label>{{Hubungan Keluarga}} </label>
+                                    {VCONTACTRELATION}
+                                </div>
+                            </fieldset>
+                            <fieldset class="sxt">
+                                <div>
+                                    <label>{{Karyawan Rumah Sakit ?}}</label>
+                                    {VAN_DR}
+                                </div>
+                            </fieldset>
+                            <fieldset class="sxt">
+                                <div>
+                                    <label style="margin-bottom: 0;">{{Telepon Rumah}}</label>
+                                    <input name="contact_phcode" type="text"  id="contact_phcode" value="{VCONTACT_PHCODE}" size="5" style="float: left; width: 20%; border-right: none; text-align: center;" placeholder="000">
+                                    <input name="contact_phnr" type="text"  id="contact_phnr" value="{VCONTACT_PHNR}" style="float: left; width: 80%;" placeholder="{{Contoh}} : 000-00000">
+                                </div>
+                            </fieldset>
+                            <fieldset class="sxt">
+                                <div>
+                                    <label>{{Nomor Hp}} <input type='checkbox' id='nomor_2' name='nomor_2' {VCHK_nomor_2} title='Centang Jika Nomor HP Tidak Ada' style="display:none;" /></label>
+                                    <input name="contact_mobilenr" type="text"  id="contact_mobilenr" value="{VCONTACT_MOBILENR}" maxlength="15" placeholder="{{Contoh}} : 081000000000">
+                                </div>
+                            </fieldset>
+
+                            <div class="clear-fix"></div>
+
+                            <fieldset class="sxt">
+                                <div>
+                                    <label>{{Alamat}} </label>
+                                    <input name="contact_addr" type="text"  id="contact_addr" value="{VCONTACT_ADDR}" placeholder="{{Contoh}} : Jalan Karawitan No. 85">
+                                </div>
+                            </fieldset>
+                            <fieldset class="sxt">
+                                <div>
+                                    <label>{CONTACT_KELURAHAN}</label>
+                                    <input type="text" name="contact_kelurahan" size="35" id="contact_kelurahan" placeholder="{{Klik atau ketik disini}}" value="{VCONTACT_KELURAHAN}" onClick="popUp_contact_kelurahan();" />
+                                </div>
+                            </fieldset>
+                            <fieldset class="sxt">
+                                <div>
+                                    <label>{CONTACT_KECAMATAN}</label>
+                                    <input type="text" name="contact_kecamatan" size="35" id="contact_kecamatan" placeholder="{{Klik atau ketik disini}}" value="{VCONTACT_KECAMATAN}" onClick="popUp_contact_kecamatan();"/>
+                                </div>
+                            </fieldset>
+                            <fieldset class="sxt">
+                                <div>
+                                    <label>{{Kabupaten}}</label>
+                                    <input type="text" name="contact_kabupaten" size="35" id="contact_kabupaten" placeholder="{{Klik atau ketik disini}}" value="{VCONTACT_KABUPATEN}" onClick="popUp_contact_kabupaten();"/>
+                                </div>
+                            </fieldset>
+                            <fieldset class="sxt">
+                                <div>
+                                    <label>{{Propinsi}}</label>
+                                    <input type="text" name="contact_prov" size="35" id="contact_prov" value="{VCONTACT_PROV}" readonly="readonly" />
+                                </div>
+                            </fieldset>
+
+                            <fieldset class="sxt">
+                                <div>
+                                    <label>{{Kode Pos}}</label>
+                                    <input type="text" name="contact_zip" size="35" id="contact_zip" value="{VCONTACT_ZIP}" />
+                                </div>
+                            </fieldset>
+
+                            <div class="clear-fix"></div>
+
+                            <fieldset class="fth">
+                                <div>
+                                    <label>{{Nama Ayah}}</label>
+                                    <input name="ayah" type="text"  id="ayah" value="{VAYAH}" placeholder="{{Contoh}} : Ibu Budi">
+                                </div>
+                            </fieldset>
+                            <fieldset class="fth">
+                                <div>
+                                    <label>{{Pekerjaan Ayah}}</label>
+                                    <input name="kerja_ayah" type="text"  id="kerja_ayah" value="{VKERJA_AYAH}" placeholder="{{Contoh}} : Wiraswasta">
+                                </div>
+                            </fieldset>
+                            <fieldset class="fth">
+                                <div>
+                                    <label>{{Nama Ibu}}</label>
+                                    <input name="ibu" type="text"  id="ibu" value="{VIBU}" placeholder="{{Contoh}} : Winda Waty">
+                                </div>
+                            </fieldset>
+                            <fieldset class="fth">
+                                <div>
+                                    <label>{{Pekerjaan Ibu}}</label>
+                                    <input name="kerja_ibu" type="text"  id="kerja_ibu" value="{VKERJA_IBU}" placeholder="{{Contoh}} : Ibu Rumah Tangga">
+                                </div>
+                            </fieldset>
+
+                            <fieldset class="fth">
+                                <div>
+                                    <label>{{Nama Sutri}}</label>
+                                    <input name="sutri" type="text"  id="sutri" value="{VSUTRI}" placeholder="{{Contoh}} : Ibu Budi / Winda Waty">
+                                </div>
+                            </fieldset>
+                            <fieldset class="fth">
+                                <div>
+                                    <label>{{Pekerjaan Sutri}}</label>
+                                    <input name="kerja_sutri" type="text"  id="kerja_sutri" value="{VKERJA_SUTRI}" placeholder="{{Contoh}} : Pegawai Negeri">
+                                </div>
+                            </fieldset>
+                            <fieldset class="fth">
+                                <div>
+                                    <label>{{Nomor KTP / Passport Sutri}}</label>
+                                    <input name="sutri_nat_idnr" type="text"  id="sutri_nat_idnr" value="{VSUTRI_NAT_IDNR}" maxlength="100" placeholder="Nomor Kartu Tanda Penduduk / SIM / Paspor">
+                                </div>
+                            </fieldset>
+                            <fieldset class="fth">
+                                <div>
+                                    <label>{{EMAIL}}</label>
+                                    <input type="text" name="contact_email" id="contact_email" value="{VCONTACT_EMAIL}" placeholder="{{Contoh}} : adam@Hussein.com" />
+                                </div>
+                            </fieldset>
+
+                        </div>     
+
+                        <footer style="padding:10px">
+                            <div class="left">
+                                <button type="button" id="backB2" name="backB2" class="btn btn-default" onclick="moveFormStage(3, 'back');">
+                                    <i class="ms-2 fas fa-arrow-left"></i>
+                                    {{Kembali}}
+                                </button>
+                            </div>
+                            <button type="button" id="nextB2" name="nextB2" class="btn btn-primary" onclick="moveFormStage(5, 'next');">
+                                {{Selanjutnya}}
+                                <i class="ms-2 fas fa-arrow-right"></i>
+                            </button>
+                        </footer>
+
+                    </div>
+                    <!-- end - Form Stage 4 -->
+
+                    <!-- Form Stage 5 -->
+                    <div id="formStage5" style="display:none;">
+          
+                        <header>
+                            <div style="width:50% !important; font-weight: bold!important;">
+                                {{Selesai}}
+                                <span>{{Konfirmasi akhir pembuatan data pasien}}</span>
+                            </div>
+                        </header>
+
+                        <div class="form-bg padding-10" style="padding-bottom: 10px;">
+                            <fieldset>
+                                {{Untuk merubah data setelah halaman ini tertutup, anda dapat merubahnya melalui halaman identitas pasien.}}
+                            </fieldset>
+                        </div>     
+                        <div class="messages info">
+                            <span>{{Mohon perhatikan!!}}</span>
+                            {{Pastikan data yang telah anda inputkan telah sesuai}}
+                        </div>
+
+                        <footer style="padding:10px">
+                            <div class="left">
+                                <button type="button" id="backB2" name="backB2" class="btn btn-default" onclick="moveFormStage(4, 'back');">
+                                    <i class="ms-2 fas fa-arrow-left"></i>
+                                    {{Kembali}}
+                                </button>
+                            </div>
+                            <button type="button" id="kirim" name="kirim" class="btn btn-primary" onClick="chkform_addform(this);">
+                                {{Simpan}}
+                                <i class="ms-2 fas fa-check"></i>
+                            </button>
+                        </footer>
+
+                    </div>
+                    <!-- end - Form Stage 5 -->
+
+                </form>
+            </td>
+            <!-- end - kanan -->
+        </tr>
+    </table>
+
+    <div id="legend">
+        <div class="legend-container">
+            <table width="100%" class="typ2">
+                <tr>
+                    <td id="legendTitle" class="bg-color-blue"><strong>Legend Title</strong></td>
+                </tr>
+                <tr>
+                    <td id="legendDetail"> Legend Detail </td>
+                </tr>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- end - person_add_simple2.html

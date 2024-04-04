@@ -1,0 +1,15 @@
+<?xml version="1.0"?>
+<layout>
+<top>
+<part type="graphical" name="user" sub="auth" />
+</top>
+<mid>
+	<!--<part type="graphical" name="person.patient" sub="progress_notes_ip_menu" />-->
+	<part type="graphical" name="ranap_pengkajian" sub="pengkajian_rawat_inap_menu" />
+	<part type="graphical" name="ranap_pengkajian" sub="pengkajian_rawat_inap_menu_dokter" />	
+	<part type="graphical" name="person.patient" sub="patient_list_ops_edit_r2pp" />
+</mid>
+<low>
+<part type="graphical" name="blank" sub="" />
+</low>
+</layout>

@@ -1,0 +1,122 @@
+<!-- START: list_mst_grouping_incbgs_add.html -->
+
+<script type="text/javascript">
+	function doAdmit ()
+	{
+		restore_moneyval();
+
+		var mgbid = document.getElementById('mgbid').value;
+
+		if (!checkBlank(frm.kode_grouping, frm.desc_grouping)) return false;
+
+        for (var i = 1; i <= 3; i++)
+        {
+        	var tarif = document.getElementById('tarif[' + mgbid + '][' + i + ']');
+
+        	if (tarif.value == 0)
+        	{
+        		alert('Tarif Belum Diisi');
+        		tarif.focus();
+        		return false;
+        	}
+        }
+
+        if (document.getElementById('aktif').checked == false && document.getElementById('nonaktif').checked == false)
+        {
+        	alert('Status Belum Dipilih');
+    		return false;
+        }
+
+		if (confirm('Proses Data ? ')) frm.submit();
+
+        return false;
+
+        set_moneyval();
+	}
+</script>
+
+<div class="general-container">
+	<form name="frm" id="frm" method="POST" action="?mod=masterdata_ruprak_nh&cmd=list_mst_grouping_incbgs_add&act=yes&{SID}" class="forms clear">
+		<input type="hidden" name="mgbid" id="mgbid" value="{VMGBID}" />
+
+		<header>{TITLE}</header>
+
+		<div class="padding-10 form-bg">
+			<fieldset class="fth">
+				<div>
+					<label>{KODE}</label>
+					<input type="text" name="kode_grouping" id="kode_grouping" value="{VKODE}" />
+				</div>
+			</fieldset>
+
+			<fieldset class="hlf">
+				<div>
+					<label>{DESC}</label>
+					<input type="text" name="desc_grouping" id="desc_grouping" value="{VDESC}" />
+				</div>
+			</fieldset>
+
+			<fieldset class="fth">
+				<div>
+					<label>{STAT}</label>
+					<span>
+						<input type="radio" name="status" id="aktif" value="t" {CHKST} /> {AKTIF}
+						<input type="radio" name="status" id="nonaktif" value="f" {CHKSF} /> {NONAKTIF}
+					</span>
+				</div>
+			</fieldset>
+		</div>
+
+		<div class="header">{CLASS}</div>
+		<table width="100%" class="typ1">
+			<thead>
+				<tr>
+					<!-- BEGIN DYNAMIC BLOCK: header -->
+					<th>{VCLASS}</th>
+					<!-- END DYNAMIC BLOCK: header -->
+				</tr>
+			</thead>
+			<tbody>
+				<tr>
+					<!-- BEGIN DYNAMIC BLOCK: tarif -->
+					<td align="center">
+						<input class="tarif-kelas" type="text" name="tarif[{VMGBID}][{VHCID_IDX}][tarif]" id="tarif[{VMGBID}][{VHCID_IDX}]" value="{VTARIF}" onkeyup='entryFormatMoneyFloat(this);' style="text-align: right;" />
+						<input type="hidden" name="tarif[{VMGBID}][{VHCID_IDX}][mgbdid]" value="{VMGBDID}" />
+						<input type="hidden" name="tarif[{VMGBID}][{VHCID_IDX}][hcid]" value="{VHCID}" />
+					</td>
+					<!-- END DYNAMIC BLOCK: tarif -->
+				</tr>
+			</tbody>
+		</table>
+
+		<footer>
+			<div class="left">
+				<input class="btn btn-default" type="button" name="close" id="close" value="{CLOSE}" onclick="window.close();" />
+			</div>
+
+			<input class="btn btn-primary" type="button" name="save" id="save" value="{SAVE}" onclick="doAdmit();" />
+		</footer>
+	</form>
+</div>
+
+<script type="text/javascript">
+	function restore_moneyval ()
+	{
+        var mgbid = document.getElementById('mgbid').value;
+
+        for (var i = 1; i <= 3; i++)
+        	restoreMoneyValueFloat_Multi(document.getElementById('tarif[' + mgbid + '][' + i + ']'));
+    }
+
+    function set_moneyval ()
+    {
+    	var mgbid = document.getElementById('mgbid').value;
+
+    	for (var i = 1; i <= 3; i++)
+        	document.getElementById('tarif[' + mgbid + '][' + i + ']').value = float2FormatMoney(document.getElementById('tarif[' + mgbid + '][' + i + ']').value);
+    }
+
+    this.onload = set_moneyval();
+</script>
+
+<!-- END: list_mst_grouping_incbgs_add.html -->

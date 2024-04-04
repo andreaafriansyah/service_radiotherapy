@@ -1,0 +1,103 @@
+<!-- START: pengajuan_sep.html -->
+
+<div class="general-container">
+    <form name="frm" id="frm" method="POST" action="?mod=vclaim&cmd=pengajuan_sep_act&from={FROM}" class="forms" onsubmit="return cek()">
+        <input type="hidden" value="{EPID}" name="epid" />
+        <input type="hidden" value="{NAMAPESERTA}" name="namapeserta" />
+
+        <header>{{Pengajuan SEP}} {NAMA}</header>
+
+        <div class="form-bg padding-10">
+            <fieldset class="fth">
+                <div>
+                    <label>{{No Kartu}}</label>
+                    <input type="text" name="nokartu" id="nokartu" value="{NOKA}" />
+                </div>
+            </fieldset>
+
+            <fieldset class="fth">
+                <div>
+                    <label>{{Tanggal SEP}}</label>
+                    <input type="text" name="tglsep" id="tglsep" value="" readonly="" onclick="return showCalendar('tglsep', 'y-mm-dd')" />
+                </div>
+            </fieldset>
+
+            <fieldset class="fth">
+                <div>
+                    <label>{{Jenis Pelayanan}}</label>
+                    <select name="jp" id="jp">
+                        <option value="1" {SEL1}>Rawat Inap</option>
+                        <option value="2" {SEL2}>Rawat Jalan</option>
+                    </select>
+                </div>
+            </fieldset>
+
+            <fieldset class="fth">
+                <div>
+                    <label>{{Jenis Pengajuan}}</label>
+                    <select name="pengajuan" id="pengajuan">
+                        <option value="1" {PENGAJUAN1}>Pengajuan Backdate</option>
+                        <option value="2" {PENGAJUAN2}>Pengajuan Finger Print</option>
+                    </select>
+                </div>
+            </fieldset>
+
+            <fieldset>
+                <div>
+                    <label>{{Keterangan}}</label>
+                    <textarea name="keterangan" id="keterangan"></textarea>
+                </div>
+            </fieldset>
+        </div>
+
+        <footer>
+            <input class="btn btn-primary" type="submit" name="btn_simpan" id="btn_simpan" value="{{Simpan}}" />
+        </footer>
+    </form>
+</div>
+
+<script type="text/javascript">
+    function cek ()
+    {
+        nokartu       = document.getElementById('nokartu').value;
+        tglsep        = document.getElementById('tglsep').value;
+        jp            = document.getElementById('jp').value;
+        keterangan    = document.getElementById('keterangan').value;
+
+        if (nokartu == '')
+        {
+            alert("Nomor Kartu Belum di Isi");
+            document.getElementById('nokartu').focus();
+
+            return false;
+        }
+
+        if (tglsep == '')
+        {
+            alert("Tanggal Belum di Isi");
+            document.getElementById('tglsep').focus();
+
+            return false;
+        }
+
+        if (jp == '')
+        {
+            alert("Jenis Pelayanan Belum di Isi");
+            document.getElementById('jp').focus();
+
+            return false;
+        }
+
+        if (keterangan == '')
+        {
+            alert("Keterangan Belum di Isi");
+            document.getElementById('keterangan').focus();
+
+            return false;
+        }
+
+        return true;
+    }
+</Script>
+
+<!-- END: pengajuan_sep.html -->

@@ -1,0 +1,97 @@
+<!-- START: mutu_list_ikp_prn.html -->
+
+<style type="text/css">
+	table tr th { vertical-align: middle; }
+	h2 span { text-transform: uppercase; font-weight: bold; }	
+</style>
+
+<!-- BEGIN DYNAMIC BLOCK: XLSHIDE -->
+<div id="functions">
+    <ul>
+        <li><a href="#" onClick="window.print();">Print</a></li>
+        <li><a href="#" onClick="window.close();">Close</a></li>
+    </ul>
+</div>
+<!-- END DYNAMIC BLOCK: XLSHIDE -->
+
+<div id="previews">
+    <div id="lhd">
+        <div class="lgo" style="margin-bottom: 40px;"><img src="{RSLOGO}" style="width: 110px; height: 110px;"></div>
+        <div class="ttl" style="margin-left: 40px;">
+            <span class="nme">{RSNAME}</span>
+            <span>{RSADDR}</span>
+            <span>Phone : {RSPHONE}, Fax : {RSFAX}</span>
+            <span>{RSCITY} - {RSPROV}</span>
+        </div>
+    </div>
+
+    <h2 class="bdr">
+        {TITLE}
+        <span>{PERIODE} : {VBLN} {VTHN}</span>
+		<span>{ROOM} : {VROOM}</span>
+    </h2>
+
+    <table width="100%" class="bdr1 pad">
+		<thead>
+			<tr>
+				<th width="3%" rowspan="2">No</th>
+				<th width="10%" rowspan="2">{JENIS_INS}</th>
+				<th width="10%" rowspan="2">{ROOM}</th>
+				<th width="10%" rowspan="2">{TDK_SGR}</th>
+				<th width="5%" rowspan="2">{LAPO_DATE}</th>
+				<th width="5%" rowspan="2">{AKAR_MASA}</th>
+				<th width="5%" colspan="5">{DAMPAK}</th>
+				<th width="5%" colspan="5">{PROB}</th>
+				<th width="5%">{SKOR_RES}</th>
+				<th width="10%" rowspan="2">{PETA_RES}</th>
+				<th width="5%" rowspan="2">{JEN_IKP}</th>
+				<th width="10%" rowspan="2">{TDK_LAN}</th>
+				<th width="5%" rowspan="2">{TGL_SEL}</th>
+				<th width="5%" rowspan="2">{PEN_JAW}</th>
+			</tr>
+			<tr>
+				<th>1</th>
+				<th>2</th>
+				<th>3</th>
+				<th>4</th>
+				<th>5</th>
+				<th>1</th>
+				<th>2</th>
+				<th>3</th>
+				<th>4</th>
+				<th>5</th>
+				<th>DXP</th>
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr>
+				<td align="center">{VNO}</td>
+				<td>{VJENIS}</td>
+				<td align="center">{VROOM}</td>
+				<td>{VTDK_SGR}</td>
+				<td align="center">{VLAP_TGL}</td>
+				<td>{VAKMAR}</td>
+				<td align="center">{VD1}</td>
+				<td align="center">{VD2}</td>
+				<td align="center">{VD3}</td>
+				<td align="center">{VD4}</td>
+				<td align="center">{VD5}</td>
+				<td align="center">{VP1}</td>
+				<td align="center">{VP2}</td>
+				<td align="center">{VP3}</td>
+				<td align="center">{VP4}</td>
+				<td align="center">{VP5}</td>
+				<td align="center">{VDXP}</td>
+				<td>{VPET_RES}</td>
+				<td>{VIKP}</td>
+				<td>{VTDK_SGR}</td>
+				<td align="center">{VTGL_SEL}</td>
+				<td>{VNURSE}</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+	</table>
+</div>
+
+<!-- END: mutu_list_ikp_prn.html -->

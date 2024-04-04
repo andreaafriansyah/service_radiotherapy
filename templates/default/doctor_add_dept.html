@@ -1,0 +1,32 @@
+<!-- start doctor_add_dept.html -->
+<div class="popwrap">
+
+	<form name="addform" method="post" action="{HREF}&pid={VPID}" class="forms clear">
+		<header>{TITLE}</header>
+		<div class="padding-10 form-bg">
+			<fieldset>
+				<div>
+					<label>{NAMA_DOKTER}</label>
+					<span>{VNAMA_DOKTER}</span>
+				</div>
+			</fieldset>
+		</div>
+		<table class="typ1" width="100%">
+			<div class="header">{DEPT_TUJUAN}</div>
+			<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: dept -->
+				<tr>{VDEPT_TARGET}</tr>
+			<!-- END DYNAMIC BLOCK: dept -->
+			</tbody>
+		</table>
+		<footer>
+			<div class="left">
+				<input type="hidden" name="empid" value="{VEMPID}">
+				<input class="btn btn-default" type="button"  name="cancel" value="{Tutup} Window"  onClick="window.close();">
+			</div>
+			<input class="btn btn-primary" type="submit"  name="add" value="{SUBMIT}" >
+		</footer>
+	</form>
+
+</div>
+<!-- end doctor_add_dept.html -->

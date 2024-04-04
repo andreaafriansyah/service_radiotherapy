@@ -1,0 +1,95 @@
+<!-- start add_lokasi_setup.html -->
+<script type="text/javascript">
+</script>
+<style type="text/css">
+.alert-warning {
+    border-color: #dfb56c;
+    color: #826430;
+    background-color: #efe1b3;
+}
+.alert {
+    margin-bottom: 20px;
+    margin-top: 0;
+    color: #675100;
+    border-width: 0;
+    border-left-width: 5px;
+    padding: 10px;
+    border-radius: 0;
+    -webkit-border-radius: 0;
+    -moz-border-radius: 0;
+}
+</style>
+<script type="text/javascript">
+	function validation_check(){
+		var day = [1,2,3,4,5,6,0];
+		var hari = ['Senin','Selasa','Rabu','Kamis','Jumat','Sabtu','Minggu'];
+		var arrayLength = day.length;
+		for (var i = 0; i < arrayLength; i++) {
+		    // console.log(day[i]);
+			var jml = 0;
+			 $('.dsid_'+day[i]).each(function (index, obj) {
+		        if (this.checked === true) {
+		         	jml += parseInt(1);
+		        }
+		    });
+			if(jml > 4){
+				alert('Jadwal pada hari '+hari[i]+' melebihi batas maksimal tampilan plasma (4 jadwal)');
+				return false;
+			}
+			// console.log(day[i]+':'+jml);
+		}
+
+		$("#frm1").submit();
+	}
+</script>
+<div class="general-container">
+	<form action="?mod=plasma_socket_nh&cmd=add_jadwal_dokter_save&plid={plid}&{SID}" method="post" id="frm1" name="frm1" class="forms">
+		<header>
+	        List Jadwal Dokter
+	    </header>
+	    <div class="padding-10 form-bg">
+	    	<fieldset class="">
+	    		<div>
+	    			<div class="alert alert-warning">
+					  <strong><i class="fa fa-info-circle"></i>&nbsp;&nbsp;Perhatian  : </strong> 1 Plasma maksimal hanya dapat menampilkan 4 jadwal praktik
+					</div>
+                   <table width="100%" class="typ2 strp">
+                   		<thead>
+                   			<tr>
+                   				<th align="center">NAMA DOKTER</th>
+                   				<th align="center">LAYANAN</th>
+								<th align="center">SENIN</th>
+								<th align="center">SELASA</th>
+								<th align="center">RABU</th>
+								<th align="center">KAMIS</th>
+								<th align="center">JUMAT</th>
+								<th align="center">SABTU</th>
+								<th align="center">MINGGU</th>
+                   			</tr>
+                   		</thead>
+                   		<tbody>
+                   			<!-- BEGIN DYNAMIC BLOCK: row -->
+                   			<tr valign="middle">
+                   				<td>{NAMA}</td>
+                   				<td>{DEPT}</td>
+								<td width="11%" align="center">{SENIN}</td>
+								<td width="11%" align="center">{SELASA}</td>
+								<td width="11%" align="center">{RABU}</td>
+								<td width="11%" align="center">{KAMIS}</td>
+								<td width="11%" align="center">{JUMAT}</td>
+								<td width="11%" align="center">{SABTU}</td>
+								<td width="11%" align="center">{MINGGU}</td>
+                   			</tr>
+                   			<!-- END DYNAMIC BLOCK: row -->
+                   		</tbody>
+                   </table>
+                </div>
+	    	</fieldset>
+	    </div>
+	    <footer>
+	    	<input type="button" value="Batal" class="btn btn-danger"  name="" onclick="window.close();" /> &nbsp;
+	    	<input type="button" value="Simpan" class="btn btn-primary"  name="search" onclick="validation_check()" /> &nbsp;
+	    </footer>
+	</form>
+</div>
+<!-- end add_lokasi_setup.html -->

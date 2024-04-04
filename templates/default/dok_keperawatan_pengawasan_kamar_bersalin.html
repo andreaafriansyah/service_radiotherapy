@@ -1,0 +1,118 @@
+<script>
+	 function add_row_pengawasan_kamar(){
+        var tblList     = document.getElementById("pengawasan_kamar");
+        var tblBody     = tblList.tBodies[0];
+        var lastRow     = tblBody.rows.length;  
+        var row         = tblBody.insertRow(lastRow);
+
+       var newCell1 = row.insertCell(0);
+        newCell1.align ="center";
+        newCell1.innerHTML = '<input type="text" style="width:75px" name="tgl_pengawasan[]" id="tgl_pengawasan_'+lastRow+'" readonly onclick="return showCalendar(\'tgl_pengawasan_'+lastRow+'\', \'dd-mm-y\')"> <input type="hidden" name="add_pengawasan_kamar[]" value="add">';
+
+        var newCell0 = row.insertCell(1);
+        newCell0.align ="center";
+        newCell0.innerHTML = '<input type="text" style="width:50px;font-size:11px; border-color:#ccc; margin-top:5px" name="jam_bersalin[]" value="{jam}" id="jam_bersalin_'+lastRow+'">';
+
+        var newCell1 = row.insertCell(2);
+        newCell1.align ="center";
+        newCell1.innerHTML = '<input type="text" style="width:100%; border-color:#ccc; font-size:11px; margin-top:5px" name="ku[]" id="ku_'+lastRow+'">';    
+        
+        var newCell2 = row.insertCell(3);
+        newCell2.align ="center";
+        newCell2.innerHTML = '<input type="text" style="width:100%; border-color:#ccc; font-size:11px; margin-top:5px" name="tensi[]" id="tensi_'+lastRow+'">';
+		
+		var newCell3 = row.insertCell(4);
+        newCell3.align ="center";
+        newCell3.innerHTML = '<input type="text" style="width:100%; border-color:#ccc; font-size:11px; margin-top:5px" name="suhu[]" id="suhu_'+lastRow+'">';
+		
+		var newCell4 = row.insertCell(5);
+        newCell4.align ="center";
+        newCell4.innerHTML = '<input type="text" style="width:100%; border-color:#ccc; font-size:11px; margin-top:5px" name="nadi[]" id="nadi_'+lastRow+'">';
+		
+		var newCell5 = row.insertCell(6);
+        newCell5.align ="center";
+        newCell5.innerHTML = '<input type="text" style="width:100%; border-color:#ccc; font-size:11px; margin-top:5px" name="rr[]" id="rr_'+lastRow+'">';
+		
+		var newCell6 = row.insertCell(7);
+        newCell6.align ="center";
+        newCell6.innerHTML = '<input type="text" style="width:100%; border-color:#ccc; font-size:11px; margin-top:5px" name="djj[]" id="djj_'+lastRow+'">';
+		
+		var newCell7 = row.insertCell(8);
+        newCell7.align ="center";
+        newCell7.innerHTML = '<input type="text" style="width:100%; border-color:#ccc; font-size:11px; margin-top:5px" name="his[]" id="his_'+lastRow+'">';
+		
+		var newCell8 = row.insertCell(9);
+        newCell8.align ="center";
+        newCell8.innerHTML = '<input type="text" style="width:100%; border-color:#ccc; font-size:11px; margin-top:5px" name="ppv[]" id="ppv_'+lastRow+'">';
+		
+		var newCell9 = row.insertCell(10);
+        newCell9.align ="center";
+        newCell9.innerHTML = '<input type="text" style="width:100%; border-color:#ccc; font-size:11px; margin-top:5px" name="vt[]" id="vt_'+lastRow+'">';
+		
+		var newCell10 = row.insertCell(11);
+        newCell10.align ="center";
+        newCell10.innerHTML = '<input type="text" style="width:100%; border-color:#ccc; font-size:11px; margin-top:5px" name="ring_bandle[]" id="ring_bundle_'+lastRow+'">';
+		
+		var newCell11 = row.insertCell(12);
+        newCell11.align ="center";
+        newCell11.innerHTML = '<input type="text" style="width:100%; border-color:#ccc; font-size:11px; margin-top:5px" name="reflek_patela[]" id="reflek_patela_'+lastRow+'">';
+		
+		var newCell12 = row.insertCell(13);
+        newCell12.align ="center";
+        newCell12.innerHTML = '<input type="text" style="width:100%; border-color:#ccc; font-size:11px; margin-top:5px" name="ket[]" id="ket_'+lastRow+'">';
+		
+		var newCell13 = row.insertCell(14);
+        newCell13.align ="center";
+        newCell13.innerHTML = '<input type="text" style="width:100%; border-color:#ccc; font-size:11px; margin-top:5px" name="ttd[]" id="ttd_'+lastRow+'">';
+    
+    }
+</script>
+<form name="frm_soap" method="post" action="?mod=dok_keperawatan&cmd=pengawasan_kamar_bersalin_act&regpid={REGPID}&pid={PID}&page=pengawasan_kamar_bersalin&{SID}" onSubmit="return chkform_addform(this)" style="background:none; border:none; outline: none; padding: 0;">
+<input name="save_soap" type="hidden" id="save_soap" value="" />
+<div class="listing">
+    <div class="vwrap">
+	 <table width="100%" style="border: 2px solid #99BBE8; font-size:10px" id="pengawasan_kamar">
+		<thead>
+			<tr>
+				<th>Tgl</th>
+				<th>Jam</th>
+				<th >KU</th>
+				<th >Tensi</th>
+				<th >Suhu</th>
+				<th >Nadi</th>
+				<th >RR</th>
+				<th >DJJ</th>
+				<th >HIS</th>
+				<th >PPV</th>
+				<th width="20%">VT</th>
+				<th >Ring Bandle</th>
+				<th >Reflek Patela</th>
+				<th >Ket.</th>
+				<th >TTD & Nama</th>
+			</tr>
+		</thead>
+		<tbody>
+		 <!-- BEGIN DYNAMIC BLOCK: kamarbersalin -->
+			<tr>
+				 <td align="center" ><input type="text" name="tgl_pengawasan[]" id="tgl_pengawasan_{NO}" style="width:75px" value="{VTGL}" readonly="readonly" onclick="return showCalendar('tgl_pengawasan_{NO}', 'dd-mm-y')" /><input type="text" name="add_pengawasan_kamar[]" value="" hidden></td>
+				<td><input type="text" name="jam_bersalin[]" value="{VJAM}" style="width:50px"></td>
+				<td><input type="text" name="ku[]" value="{VKU}" style="width:100%; font-size:11px;border-color:#ccc;"></td>
+				<td><input type="text" name="tensi[]" value="{VTENSI}" style="width:100%; font-size:11px;border-color:#ccc;"></td>
+				<td><input type="text" name="suhu[]" value="{VSUHU}" style="width:100px; font-size:11px;border-color:#ccc;"></td>
+				<td><input type="text" name="nadi[]" value="{VNADI}" style="width:100%;font-size:11px; border-color:#ccc; "></td>
+				<td><input type="text" name="rr[]" value="{VRR}" style="width:100%;font-size:11px; border-color:#ccc; "></td>
+				<td><input type="text" name="djj[]" value="{VDJJ}" style="width:100%;font-size:11px; border-color:#ccc; "></td>
+				<td><input type="text" name="his[]" value="{VHIS}" style="width:100%;font-size:11px; border-color:#ccc; "></td>
+				<td><input type="text" name="ppv[]" value="{VPPV}" style="width:100%;font-size:11px; border-color:#ccc; "></td>
+				<td><input type="text" name="vt[]" value="{VVT}" style="width:100%;font-size:11px; border-color:#ccc; "></td>
+				<td><input type="text" name="ring_bandle[]" value="{VRING}" style="width:100%;font-size:11px; border-color:#ccc; "></td>
+				<td><input type="text" name="reflek_patela[]" value="{VREFLEK}" style="width:100%;font-size:11px; border-color:#ccc; "></td>
+				<td><input type="text" name="ket[]" value="{VKET}" style="width:100%;font-size:11px; border-color:#ccc; "></td>
+				<td><input type="text" name="ttd[]" value="{VTTD}" style="width:100%;font-size:11px; border-color:#ccc; "></td>
+			</tr>
+		  <!-- END DYNAMIC BLOCK: kamarbersalin -->
+		</table>
+		 <input type="button" value="Tambah Baris" onclick="add_row_pengawasan_kamar();"> <input type="submit"  id="btn_submit" name="btn_submit" value="Simpan" >
+		  <input type="button" name="print" value="Print" onclick="popFullScreen('?mod=dok_keperawatan_noheader&cmd=pengawasan_kamar_bersalin&regpid={REGPID}&pid={PID}&print=t');return false;" style="display: {diplay_print}" />
+	</div>
+</div>

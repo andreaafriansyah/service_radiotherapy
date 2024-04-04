@@ -1,0 +1,91 @@
+<!-- start report_rl_list.html -->
+<h1>{REPORT_RL}</h1>
+<form method="get" action="?{SID}t" name="fper" style="width: 600px;" class="centered">
+<input type="hidden" name="mod" value="report_rl2" />
+<input type="hidden" name="cmd" value="report_rl_list" />
+  <table width="100%">
+    <tr> 
+	  <td width="20%" class="label">
+      {Periode}
+      </td>
+      <td>
+            
+        <input type="text" name="tgl1" id="tgl1" size="20" maxlength="10" readonly="readonly" value="{tgl1}" /> 
+        <img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl1', 'dd-mm-y')" />
+        &nbsp; - &nbsp; 
+        <input type="text" name="tgl2" id="tgl2" size="20" maxlength="10" readonly="readonly" value="{tgl2}" /> 
+        <img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl2', 'dd-mm-y')" />
+
+		</td>
+    </tr>
+  </table>
+  <input name="submit" type="submit"  value=" {Tampil} " />
+  <input type="button" name="bExcel" id="bExcel" value="Export to Excel" onclick="window.location.replace('?mod=report_rl2&cmd=report_rl_list&tgl1='+fper.tgl1.value+'&tgl2='+fper.tgl2.value+'&exc=t&{SID}');" />  
+  <input type="button" name="bPrint" id="bPrint" value="Print" onclick="window.location.replace('?mod=report_rl2&cmd=report_rl_list&tgl1='+fper.tgl1.value+'&tgl2='+fper.tgl2.value+'&prn=t&{SID}');" />  
+</form>
+
+<div class="listing" style="width:1500px">
+  <table width="100%">
+  <thead>
+    <tr>
+      <th width="34" rowspan="2">No</th>
+      <th width="549" rowspan="2">{Jenis_Pelayanan} </th>
+      <th width="74" rowspan="2">{Pasien} {Awal}  {Triwulan} </th>
+      <th width="116" rowspan="2">{Pasien_Masuk} </th>
+      <th width="162" rowspan="2">{Pasien_Keluar_Hidup} </th>
+      <th colspan="3">{Pasien_Keluar_Mati} </th>
+      <th width="161" rowspan="2">{Jumlah_Lama_Rawat} </th>
+      <th width="74" rowspan="2">{Pasien} {Akhir} {Triwulan} </th>
+      <th width="127" rowspan="2">{Jumlah} {Hari} {Perawatan} </th>
+      <th colspan="{colspanKelas}">{Rincian_Hari_Perawatan_per_Kelas} </th>
+      <th width="44" rowspan="2">No</th>
+    </tr>
+    <tr>
+      <th width="45">&lt; 48 {Jam} </th>
+      <th width="45">&gt;= 48 {Jam} </th>
+      <th width="60">{Jumlah}</th>      
+			<!-- BEGIN DYNAMIC BLOCK: hclass -->
+			<th width="45">{header_kelas}</th>
+			<!-- END DYNAMIC BLOCK: hclass -->
+    </tr>
+    <tr>
+      <th>1</th>
+      <th>2</th>
+      <th>3</th>
+      <th>4</th>
+      <th>5</th>
+      <th>6</th>
+      <th>7</th>
+      <th>8</th>
+      <th>9</th>
+      <th>10</th>
+      <th>11</th>
+      <!-- BEGIN DYNAMIC BLOCK: noclass -->
+			<th>{nClass}</th>
+			<!-- END DYNAMIC BLOCK: noclass -->      	
+      <th>{lNo}</th>
+    </tr>
+  </thead>
+  <tbody>
+	<!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr>
+      <td>{vno}</td>
+      <td>{vjenis_pelayanan}</td>
+      <td align="right">{v3}&nbsp;</td>
+      <td align="right">{vpasien_masuk}</td>
+      <td align="right">{vpasien_keluar_hidup}&nbsp;</td>
+      <td align="right">{vpasien_mati_kecil}&nbsp;</td>
+      <td align="right">{vpasien_mati_besar}&nbsp;</td>
+      <td align="right">{vpasien_mati}&nbsp;</td>
+      <td align="right">{v9}&nbsp;</td>
+      <td align="right">{v10}&nbsp;</td>
+      <td align="right">{v11}&nbsp;</td>		
+			{valClass}		
+      <td align="right">{vno}&nbsp;</td>
+    </tr>
+	<!-- END DYNAMIC BLOCK: row -->
+  </tbody>	
+  </table>
+  <input type="button"   value="{Tutup}" onclick="window.close();" />
+</div>
+<!-- end report_rl_list.html -->

@@ -1,0 +1,41 @@
+<!-- start rekap_rajal_excel -->
+<table    >
+<tr >
+  <td height="18" colspan="9" align="center" ><span style="font-size: 20px;">{REKAPITULASI_PASIEN_RAWAT_JALAN}</span></td>
+</tr>
+<tr > 
+<td height="18" colspan="9" align="right" >&nbsp;</td>
+</tr>
+
+<tr> 
+<td rowspan="2" align="center"> No</td>
+<td width="80" rowspan="2" align="center" >{Tanggal}</font></td>
+<td width="70" rowspan="2" align="center" >{No RM} </td>
+<td width="180" rowspan="2" align="center" >{Nama_Pasien} </td>
+<td width="110" rowspan="2" align="center" >{Poliklinik_yg_dituju}</td>
+<td width="200" rowspan="2" align="center" >{Nama Dokter Poliklinik}</td>
+<td width="100" rowspan="2" align="center" >START DIAGNOSE</td>
+<td colspan="2" align="center" >END DIAGNOSE</td>
+<td width="90" rowspan="2" align="center" >&nbsp;{Keterangan Pulang} </td>
+</tr>
+<tr> 
+<th width="50" align="center" >CODE</th>
+<th width="50" align="center" >NAME</th>
+</tr>
+<!-- BEGIN DYNAMIC BLOCK: row -->
+<tr > 
+<td height="18" align="right" >{VNO}&nbsp;</td>
+<td align="center" >{VTGL_M}</td>
+<td align="center" >{VNORM}</td>
+<td >{VNAMA}</td>
+<td >{VPOLI}</td>
+<td >{VDOKTER}</td>
+<td >&nbsp;{VDIAG_A}</td>
+<td >&nbsp;{VCDIAG}&nbsp;</td>
+<td >&nbsp;{VNDIAG}&nbsp;</td>
+<td  align="center">{VPLG}</td>
+</tr>
+<!-- END DYNAMIC BLOCK: row -->
+</table>
+<!-- end rekap_rajal_excel -->
+  

@@ -1,0 +1,110 @@
+<!-- start report_hasil_imunisasi-->
+<script lang="javascript">
+//B: cv 19-11-14
+function popUp_kelurahan() {
+    NewWindow('?mod=person_add_kecamatan&cmd=popup_select_kelurahan&tipe=1','select_kelurahan','700','600','yes');
+}
+
+function addKel(kelurahan,kecamatan,kabupaten,province,kelid,kecid,kabid,provid){
+    $('#kelurahan').val(kelurahan);
+
+    $('#kecamatan').val(kecamatan);
+    $('#kabupaten').val(kabupaten);
+    $('#province').val(province);
+}
+//E:cv
+</script>
+<h1>{JUDUL}</h1>
+<form method="post" action="" name="login_form" style="width: 750px;" class="centered">
+  <table width="100%" align="center">
+    <tr>
+      <td class="label" width="15%">{PERIODA}</td>
+      <td>
+      
+        <input type="text" name="tgl1" id="tgl1" size="20" maxlength="10" readonly="readonly" value="{tgl1}" /> 
+        <img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl1', 'dd-mm-y')" />
+        &nbsp; 
+         <input type="text" name="tgl2" id="tgl2" size="20" maxlength="10" readonly="readonly" value="{tgl2}" /> 
+        <img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl2', 'dd-mm-y')" />
+        &nbsp;  
+      </td>
+      </tr>
+      <tr>
+        <td class="label">{{Kelurahan}}</td>
+        <td>
+            <input type="text" name="kelurahan" size="35" id="kelurahan" value="{VKELURAHAN}" />
+            <input type="button" value="{{Cari}}" onClick="popUp_kelurahan();" />
+        </td>
+      </tr>
+    </table>
+    <input name="login_button" type="submit" value=" {Tampil} " onclick="document.login_form.login_button.disabled=true;document.login_form.login_button.bgcolor='#ABB4CC';document.login_form.login_button.value='PLEASE WAIT ....';document.login_form.submit();" />
+</form>
+ <div class="listing">
+ <table width="100%">
+ 	<tr>
+ 		<th rowspan=3>NO</th>		
+ 		<th rowspan=3>NAMA BAYI</th>		
+ 		<th colspan=2>JENIS KELAMIN</th>		
+ 		<th rowspan=3>TGL LAHIR</th>		
+ 		<th colspan=2>NAMA ORANG TUA</th>		
+ 		<th rowspan=3>ALAMAT</th>		
+ 		<th colspan=10>TANGGAL VAKSINASI</th>		
+ 		<th colspan=4>ANAK SEKOLAH</th>		
+ 	</tr>
+ 	<tr>
+ 		<th rowspan=2> L </th>
+ 		<th rowspan=2> P </th>
+ 		<th rowspan=2> BAPAK </th>
+ 		<th rowspan=2> IBU </th>
+ 		<th colspan=5> POLIO </th>
+ 		<th rowspan=2> CAMPAK </th>
+ 		<th rowspan=2> HBO (0 < 7 HR) </th>
+ 		<th colspan=3> DPT-HB </th>
+ 		<th rowspan=2> DT </th>
+ 		<th rowspan=2> CAMPAK </th>
+ 		<th rowspan=2> TT. KELAS 2 </th>
+ 		<th rowspan=2> TT. KELAS 3 </th>
+ 	</tr>
+ 	<tr>
+ 		<th> BCG </th>
+ 		<th> 1 </th>
+ 		<th> 2 </th>
+ 		<th> 3 </th>
+ 		<th> 4 </th>
+ 		<th> 1 </th>
+ 		<th> 2 </th>
+ 		<th> 3 </th>
+ 	</tr>
+ 	<!-- BEGIN DYNAMIC BLOCK: row -->
+ 	<tr>
+ 		<td>{VNO}</td>
+ 		<td>{VNAMA_BAYI}</td>
+ 		<td>{VJK_L}</td>
+ 		<td>{VJK_P}</td>
+ 		<td>{VTGL_LAHIR}</td>
+ 		<td>{VBAPAK}</td>
+ 		<td>{VIBU}</td>
+ 		<td>{VALAMAT}</td>
+ 		<td align="center">{VBCG}</td>
+ 		<td align="center">{VPOLIO1}</td>
+ 		<td align="center">{VPOLIO2}</td>
+ 		<td align="center">{VPOLIO3}</td>
+ 		<td align="center">{VPOLIO4}</td>
+ 		<td align="center">{VCAMPAK}</td>
+ 		<td align="center">{VHBO}</td>
+ 		<td align="center">{VDPTHB_1}</td>
+ 		<td align="center">{VDPTHB_2}</td>
+ 		<td align="center">{VDPTHB_3}</td>
+ 		<td align="center">{VSEKOLAH_DT}</td>
+ 		<td align="center">{VSEKOLAH_CAMPAK}</td>
+    		<td align="center">{VSEKOLAH_TT_KLS2}</td>
+ 		<td align="center">{VSEKOLAH_TT_KLS3}</td>
+ 	</tr>
+ 	 <!-- END DYNAMIC BLOCK: row -->
+    <tfoot><tr><td colspan="22">{PREVNEXT}</td></tr></tfoot>
+ </table>	
+   <input type="button" value="{Tutup}" onclick="JavaScript:window.close();" />
+   {SAVE_TO_EXCEL}   
+</div>	
+
+<!-- start report_hasil_imunisasi-->

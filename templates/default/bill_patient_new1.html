@@ -1,0 +1,586 @@
+<!-- START: bill_patient_new1.html -->
+
+<script language="JavaScript">
+	function disableCtrlKeyCombination (e)
+	{
+        // list all CTRL + key combinations you want to disable
+       	var key;
+        var isCtrl;
+
+        if (window.event)
+        {
+            key = window.event.keyCode; // IE
+
+            if (window.event.ctrlKey)
+			{
+                alert('Gunakan tombol print di pojok kiri atas!!');
+				return false;
+				//isCtrl = true;
+            }
+        }
+        else
+        {
+            key = e.which; // firefox
+
+            if (e.ctrlKey)
+			{
+                alert('Gunakan tombol print di pojok kiri atas!!');
+				return false;
+            }
+        }
+
+        return true;
+	}
+
+	function printPageFirst ()
+	{
+		document.getElementById('print').value = 'yes';
+
+		var total = '{VTOTALLTAGIHAN}';
+		total = total.replace(',-', '');
+		total = total.replace('.', '');
+		total = total.replace('.', '');
+
+		var with_head_v = document.getElementById('with_head').value;
+
+		document.frm.action += '&total='+total+'&bill_no={VBILL_NO}&with_head='+with_head_v+'&all={PRINT_ALL}&tambahan={VTAMBAHAN}&ifirm_id_tambahan={VIFIRM_ID_TAMBAHAN}&ins_pay_type={INS_PAY_TYPE}';
+
+		document.frm.submit.click();
+
+    document.getElementById('print').value = '';
+	}
+
+	function show_setting ()
+	{
+		if (document.getElementById('id_show').value == 'n')
+		{
+			document.getElementById('id_show').value = 'y';
+			document.getElementById('dsetting').style.display = '';
+		}
+		else
+		{
+			document.getElementById('id_show').value = 'n';
+			document.getElementById('dsetting').style.display = 'none';
+		}
+	}
+
+	function makePDF ()
+	{
+	    var obj = $( "#frm" ).serialize();
+
+	    link  = 'makepdf.php?url='+encodeURIComponent(location.href+obj+"&{SID}");
+	    link += '&name_pdf=print_bill_{VBILL_NO}';
+
+	    window.location.replace(link);
+	}
+
+	function otorisasi (id)
+	{
+		NewWindow("index.php?mod=authentifikasi&mode=admin&autgid=15&id="+id+"&description=export_excel_print_bill_besar&{SID}", "ganti_status", 600, 500, "no");
+		return false;
+	}
+
+	function set_val (id)
+	{
+	    window.location.replace('{XLSLINK}');
+	}
+</script>
+<style media="all">
+	body {
+		margin: 0; 
+		padding: 0;
+	}
+	#details td { text-transform: capitalize; }
+	th { padding: 5px 0!important; }
+	td { padding: 0px!important; }
+	{css_ext}
+</style>
+<style media="print">
+	@page {
+		/*margin-top: 1.5cm; */
+		margin-top: 1cm;
+		padding: 0;
+	}
+	body {
+		margin: 0;
+		margin-top: -2cm; 
+		margin-left: -.2cm; 
+		margin-right: -.2cm; 
+	}
+
+	@media print {
+		#previews {
+			font-size: 85% !important;
+		}
+	}
+
+</style>
+
+<body onKeyPress="return disableCtrlKeyCombination(event);">
+
+ <!-- B: Functions -->
+	<div id="functions" style="display: {disp_ext}  {VDISP_MERGE};">
+		<form name="frmprint" id="frmprint" method="POST" action="?mod=kasir_preview_bill_printable_new&regpid={REGPID}&pid={PID}&bpid={BPID}&print=no&tipe={TIPE}&printable=notyet&{SID}">
+			<!--
+  			<input type="button" value="Print" onClick="printPageFirst();" />
+    		<input type="button" value="Close" onClick="JavaScript:window.close();" />
+    		<input type="hidden" name="id_show" id="id_show" value="n" />
+     		<input type="button" value="PDF" />
+    		<input type="button" name="bsetting" id="bsetting" value="Show/Hide Settings" />
+    		-->
+	    	<ul>
+	        	<li style="float: right;">
+					    <span style="float: left; display: none;">{DATA_PERPAGE}</span>
+          <select name="with_head" id="with_head" style="float: left; display: none;">
+            <option value="f">{NO}</option>
+            <option value="t">{YES}</option>
+          </select>
+					    <a href="#" onclick="otorisasi('excel_print_bill_kecil');">Save To Excel</a>
+	        	</li>
+	        	<!--li><a href="#" onClick="window.print();">Cetak</a></li-->
+            <li><a href="#" onClick="printPageFirst();">Cetak</a></li>
+	        	<!--li><a href="#" onclick="makePDF();">Export (PDF)</a></li-->
+	        	<li><a href="#" class="stg">Setting</a></li>
+	        	<li><a href="#" onClick="window.close();">Tutup</a></li>
+	        </ul>
+  		</form>
+        <script>
+			$(document).ready(function () {
+				$('.stg, .cls').click(function() {
+					$('.set').slideToggle(500);
+					return false;
+				});
+			});
+		</script>
+        <div class="set" id="dsetting" style="display: none;">
+        	<div class="swr">
+            	<form id="frm" name="frm" method="POST" action="?mod=kasir_preview_bill_printable_new&regpid={REGPID}&pid={PID}&bpid={BPID}&printable=notyet&tipe={TIPE}&reload=1&{SID}">
+					<input type="hidden" name="print" id="print" value="" />
+					<input type="hidden" name="dijamin" id="dijamin" value="{DIJAMIN}" />
+					<input type="hidden" name="tambahan" id="tambahan" value="{VTAMBAHAN}" />
+					<input type="hidden" name="ifirm_id_tambahan" id="ifirm_id_tambahan" value="{VIFIRM_ID_TAMBAHAN}" />
+
+		      		<div class="tableTitle frm">Print Settings</div>
+		      		<table width="100%" class="bdr1 pad sml">
+		      			<tbody>
+		      				<tr>
+		      					<td class="label" style="vertical-align: middle;">Payable</td>
+		      					<td>
+		      						<input type="radio" name="payable" value="all" {CHKPALL} /> ALL
+		      						<input type="radio" name="payable" value="not0" {CHKPNOT} /> <> 0
+		      					</td>
+					        </tr>
+					        <tr>
+					        	<td class="label" style="vertical-align: middle;">{Tampilkan obat hanya Resep}</td>
+					        	<td>
+					        		<input type="radio" name="vresep" value="yes" {CHKORALL} /> {Yes}
+					        		<input type="radio" name="vresep" value="no" {CHKORNOT} /> {No}
+					        	</td>
+					        </tr>
+					        <tr>
+					        	<td class="label" style="vertical-align: middle;">{Tampilkan Detail Racikan}</td>
+					        	<td>
+					        		<input type="radio" name="detailra" value="yes" {CHKDRALL} /> {Yes}
+					          		<input type="radio" name="detailra" value="no" {CHKDRNOT} /> {No}
+					          	</td>
+					        </tr>
+					        <tr>
+					        	<td class="label" style="vertical-align: middle;">{Group By Name}</td>
+					        	<td>
+					        		<input type="radio" name="grpname" value="yes" {CHKGALL} /> {Yes}
+					        		<input type="radio" name="grpname" value="no" {CHKGNOT} /> {No}
+					          	</td>
+					        </tr>
+					        <tr>
+					          	<td class="label" style="vertical-align: middle;">{View Rekap}</td>
+					          	<td>
+					          		<input type="radio" name="is_rekap" value="1" {CHKVRYES} /> {Yes}
+					          		<input type="radio" name="is_rekap" value="" {CHKVRNO} /> {No}
+					          	</td>
+					        </tr>
+							<tr>
+					          	<td class="label" style="vertical-align: middle;">{View Drug Date}</td>
+					          	<td>
+					          		<input type="radio" name="is_dispdrugdate" value="1" {CHKDRUGDATEYES} /> {Yes}
+					          		<input type="radio" name="is_dispdrugdate" value="" {CHKDRUGDATENO} /> {No}
+					          	</td>
+					        </tr>
+					        <tr>
+					          	<td class="label" style="vertical-align: middle;">{View Drug Price}</td>
+					          	<td>
+					          		<input type="radio" name="is_dispprice" value="1" {CHKDPYES} /> {Yes}
+					          		<input type="radio" name="is_dispprice" value="" {CHKDPNO} /> {No}
+					          	</td>
+					        </tr>
+					        <tr>
+					          	<td class="label" style="vertical-align: middle;">{View Item Price}</td>
+					          	<td>
+					          		<input type="radio" name="is_dispitemprice" value="1" {CHKITEMPYES} /> {Yes}
+					          		<input type="radio" name="is_dispitemprice" value="" {CHKITEMPNO} /> {No}
+					          	</td>
+					        </tr>
+					        <tr>
+					          	<td class="label" style="vertical-align: middle;">{Rekap Drug}</td>
+					          	<td>
+					          		<input type="radio" name="is_rekapdrug" value="1" {CHKREKAPDRUGYES} /> {Yes}
+					          		<input type="radio" name="is_rekapdrug" value="" {CHKREKAPDRUGNO} /> {No}
+					          	</td>
+					        </tr>
+					        <tr>
+					          	<td class="label" style="vertical-align: middle;">{PrintSebagaiLampiran}</td>
+					          	<td>
+					          		<input type="radio" name="is_lampiran" value="1" {CHKISLAMPIRANYES} /> {Yes}
+					          		<input type="radio" name="is_lampiran" value="" {CHKISLAMPIRANNO} /> {No}
+					          	</td>
+					        </tr>
+					        <tr>
+					          	<td class="label" style="vertical-align: middle;">{Tampilkan Tanggal Saja}</td>
+					          	<td>
+					          		<input type="radio" name="is_date" value="1" {CHKISDATEYES} /> {Yes}
+					          		<input type="radio" name="is_date" value="" {CHKISDATENO} /> {No}
+					          	</td>
+					        </tr>
+					        <tr>
+					          	<td class="label" style="vertical-align: middle;">{TampilPenjamin}</td>
+					          	<td>
+					          		<input type="radio" name="view_firm" value="1" {CHKVIEWFIRMYES} /> {Yes}
+					          		<input type="radio" name="view_firm" value="0" {CHKVIEWFIRMNO} /> {No}
+					          	</td>
+					        </tr>
+					        <tr>
+					          	<td class="label" style="vertical-align: middle;">{TampilkanKelasDijamin}</td>
+					          	<td>
+					          		<input type="radio" name="view_kelasdijamin" value="1" {CHKVIEWDIJAMINYES} /> {Yes}
+					          		<input type="radio" name="view_kelasdijamin" value="0" {CHKVIEWDIJAMINNO} /> {No}
+					          	</td>
+					        </tr>
+					        <tr>
+					        	<td class="label" style="vertical-align: middle;">{Tampilsubtotal}</td>
+					        	<td>
+					        		<input type="radio" name="view_subtotal" value="1" {CHKVIEWSUBTOTYES} /> {Yes}
+					        		<input type="radio" name="view_subtotal" value="0" {CHKVIEWSUBTOTNO} /> {No}
+					        	</td>
+					        </tr>
+                  <tr>
+                            <td class="label" style="vertical-align: middle;">{Tampilnoresep}</td>
+                            <td>
+                                <input type="radio" name="view_noresep" value="1" {CHKVIEWNORESEP} /> {Yes}
+                                <input type="radio" name="view_noresep" value="0" {CHKVIEWNORESEPNO} /> {No}
+                            </td>
+                        </tr>
+		                    <tr>
+		                        <td class="label" style="vertical-align: middle;">{{Format Baru}}</td>
+		                        <td>
+		                            <input type="radio" name="new_format" value="1" {CHKFORMATYES} /> {Yes}
+		                            <input type="radio" name="new_format" value="0" {CHKFORMATNO} /> {No}
+		                        </td>
+		                    </tr>
+					        <tr>
+		                        <td class="label" style="vertical-align: middle;">Bahasa</td>
+		                        <td>
+		                            <input type="radio" name="language" value="id" {CHKLANGIN} /> Indonesia
+		                            <input type="radio" name="language" value="en" {CHKLANGEN} /> English
+		                        </td>
+		                    </tr>
+					        <tr>
+					        	<td class="label" style="vertical-align: middle;">{{Sudah Terima Dari}}</td>
+					        	<td>
+					        		<input type="text" name="tdari" id="tdari" value="{VNAMATERIMA}" />
+					        	</td>
+					        </tr>
+						<tr>
+		                        <td class="label" style="vertical-align: middle;">Tampilkan Tanggal Dan Jam Input</td>
+		                        <td>
+		                            <input type="radio" name="input_time" value="t" {CHKINPTIME1} /> Ya
+		                            <input type="radio" name="input_time" value="f" {CHKINPTIME2} /> Tidak
+		                        </td>
+		                    </tr>
+					        <tr>
+					        	<td colspan="2">
+					        		<div class="setscroll">
+					        			<table width="100%">
+					        				<tbody>
+					        					<!-- BEGIN DYNAMIC BLOCK: row_setting -->
+					        					<tr>
+					        						<td align="center" width="5%" style="vertical-align: middle">
+					        							<input type="checkbox" name="toprint[{BPHID}]" id="toprint[{BPHID}]" value="t" {checked} />
+					        						</td>
+					        						<td style="vertical-align: middle">{HEADER}</td>
+					        					</tr>
+					        					<!-- END DYNAMIC BLOCK: row_setting -->
+					        				</tbody>
+					        			</table>
+					                </div>
+								</td>
+					        </tr>
+					        <tr style="display: {VDISPGUAR}">
+					        	<td colspan="2">
+					        		<div class="setscroll">
+					        			<table width="100%">
+					        				<tbody>
+					        					<tr style="display: {DISP_ASU}">
+					        						<td colspan="2">Piutang Asuransi</td>
+					        					</tr>
+					        					<!-- BEGIN DYNAMIC BLOCK: row_asuransi -->
+					        					<tr>
+					        						<td align="center" width="5%" style="vertical-align: middle">
+					        							<input type="checkbox" name="asstoprint[{assurance_id}]" id="asstoprint[{assurance_id}]" value="t" {checked} />
+					        						</td>
+					        						<td style="vertical-align: middle">{NAMA_ASS}</td>
+					        					</tr>
+					        					<!-- END DYNAMIC BLOCK: row_asuransi -->
+					        				</tbody>
+					        			</table>
+					                </div>
+								</td>
+					        </tr>
+						</tbody>
+				    </table>
+		      		<input type="submit" name="submit" value="{reload}" class="btn btn-primary" />
+		      	</form>
+            </div>
+        </div>
+    </div>
+    <!-- E: Functions -->
+	
+	<div id="previews">
+
+		<table width="100%">
+            <thead>
+                <tr>
+                    <td>
+                         <!-- <span style='float:left;'>
+                          </span> -->
+                           <img src="{RS_LOGO_PRINT}" style="height: 70px;" />
+                            <span style="margin-left: 20px; margin-top: -10px;">
+                              {RS ADDRESS}<br>
+                              Telp. {RS PHONE} Fax. {RS_FAX}
+                              {RS CITY} - {RS PROVINSI}
+                          </span>
+                    </td>
+                </tr>
+            </thead>
+        </table>
+
+		<table width="100%">
+
+			<thead>
+				<tr>
+					<th style="background: none; text-align: left;">
+						<h3 class="bdr ctr">
+							<span class="rgt"><span>{VPRINT}</span></span>
+				        	{VTITLE}
+				        	<span style="float:left"><br><br>{VPRINTKE}</span>
+				            <span>{VLAMPIRAN}</span>
+				        </h3>
+					</th>
+				</tr>
+				<tr>
+					<td style="padding: 0;">
+						<!-- Info Start -->
+						<table width="100%" class="pad sml">
+				          	<tr>
+					            <td width="35%">{{No. Kwitansi}}</td>
+					            <td>: {VBILL_NO}</td>
+				          	</tr>
+				          	<tr>
+				          		<td>{NO. REG}</td>
+				          		<td>: {VNO_REG}</td>
+				          	</tr>
+				          	<tr>
+				            	<td>{NO. MR}</td>
+				            	<td>: {VNOPID}</td>
+				          	</tr>
+				          	<tr>
+				            	<td>{{Nama Pasien}}</td>
+				            	<td>: {VNAMA}</td>
+				          	</tr>
+				          	<tr style="{DISP_PENJAMIN}">
+				            	<td>{PENJAMIN}</td>
+				            	<td>: {VPENJAMIN_BYR}</td>
+				          	</tr>
+				          	<tr style="{DISP_PENJAMIN}">
+				            	<td>{{Instansi}}</td>
+				            	<td>: {VPENJAMIN}</td>
+				          	</tr>
+				          	<tr>
+								<td>{{No Antrian Resep}}</td>
+								<td> : {VNOA}</td>
+							</tr>
+				        </table>
+						<!-- Info End -->
+					</td>
+				</tr>
+			</thead>
+			<tbody>
+				<tr>
+					<td style="padding: 0;">
+						<!-- Detail Start -->
+				        <table width="100%" class="pad sml" id="details" >
+					        <thead style="border-bottom: 3px double #000;border-top: 3px double #000;">
+								<tr>
+								    <th colspan="5" style="text-align: left;">{{Keterangan}}</th>
+									<th width="5%"><!-- {JML_HEAD} -->{{Qty}}</th>
+								    <th width="25%" align="right" style="display: {KWT}">{{Tot. Sblm Diskon}}</th>
+									<th width="10%" style="display: {KWT}">{{Disc}}(%)</th>
+								    <th width="25%" align="right">{{Total}} &nbsp;&nbsp;&nbsp;&nbsp;</th>
+								</tr>
+					        </thead>
+					        <tbody>
+								<!-- BEGIN DYNAMIC BLOCK: row -->
+								{VSUB_TOTAL}
+								{VHDR_NAME}
+
+								<tr style="{DISP_REKAP}">
+									<td colspan="5">
+										<span style="{INPUTTIME_STYLE}">{VTGL_HEAD}</span>
+										<span style="display: block;">{VKET_HEAD}</span>
+						      		</td>
+									<td align="center">{VJML_HEAD}</td>
+									<td align="right">{VNILAI_HEAD_SBLM}</td>
+									<td align="center">{VPERSEN_BIAYA}</td>
+									<td align="right">{VNILAI_HEAD}</td>
+								</tr>
+								<!-- END DYNAMIC BLOCK: row -->
+
+								{vtot_per_bphid}
+
+								<!-- BEGIN DYNAMIC BLOCK: row_total_tagihan -->
+								<tr style="display: none;">
+									<td colspan="5">SUB TOTAL {TAGIHAN}</td>
+									<td align="right">{TOTBAYAR}</td>
+								</tr>
+								<!-- END DYNAMIC BLOCK: row_total_tagihan -->
+
+								<tr style="display: {DISP1};">
+									<td colspan="{colspan_subtotal}" align="right" class="label">{{Tagihan}}</td>
+									<td align="right" class="label">{VTOTALLTAGIHAN}</td>
+								</tr>
+								<tr style="display: {DISP1};">
+									<td colspan="{colspan_subtotal}" align="right" class="label">{{Pembulatan}}</td>
+									<td align="right" class="label">{VPEMBULATAN}</td>
+								</tr>
+								<tr style="display: {DISP1};border-bottom: 3px double #000;border-top: 3px double #000;">
+									<td colspan="{colspan_subtotal}" align="right" class="label">{{Total Tagihan}}</td>
+									<td align="right" class="label">{VTOTALLTAGIHANAKHIR}</td>
+								</tr>
+							    <tr style="display: {DISP4};">
+							    	<td colspan="{colspan_subtotal}" align="right" class="label">{TOTAL_TAGIHAN_FIRM}</td>
+							    	<td align="right" class="label">{VTOTALLTAGIHANFIRM}</td>
+							    </tr>
+							    <tr style="display: {DISP4};">
+							      	<td colspan="{colspan_subtotal}" align="right" class="label">{TOTAL_TAGIHAN_PAS}</td>
+							      	<td align="right" class="label">{VTOTALLTAGIHANPAS}</td>
+							    </tr>
+								<tr style="display: {DISP2};">
+									<td colspan="4" class="label">{{Pembayaran}} :</td>
+									<td colspan="3" align="right" class="label">&nbsp;</td>
+								</tr>
+
+								<!-- BEGIN DYNAMIC BLOCK: row_bayar -->
+								<tr style="display: {DISP2};">
+									<!-- <td class="label">{VTGL_BAYAR}</td> -->
+									<td colspan="{colspan_subtotal}" class="label" align="right">{VCARA_BAYAR}</td>
+									<td colspan="1" align="right" class="label">{VNILAI_BAYAR}</td>
+								</tr>
+								<!-- END DYNAMIC BLOCK: row_bayar -->
+
+							    <!--tr style="display: {DISP3};">
+							    	<td colspan="{colspan_subtotal}" align="right" class="label">{DIJAMINOLEHASURANSI}</td>
+							    	<td align="right" class="label">{VTOTALASURANSI}</td>
+							    </tr-->
+								<tr style="display: {DISP2NEWWB};">
+									<td colspan="{colspan_subtotal}" align="right" class="label">{{Total Bayar}}</td>
+									<td align="right" class="label">{VTOTALBAYAR}</td>
+								</tr>
+								<tr>
+									<td colspan="{colspan_subtotal}" align="right" class="label">{{Sisa Tagihan}}</td>
+									<td align="right" class="label">{VSISABAYAR}</td>
+								</tr>
+
+                <tr style="display: {DISP_RJL_GRT};">
+                  <td colspan="{colspan_subtotal}" align="right" class="label">{{Piutang Instansi}}</td>
+                  <td align="right" class="label">{VTOTALLTAGIHANFIRM}</td>
+                </tr>
+
+						        <tr style="display: none;">
+									<td colspan="{colspan_subtotal}" align="right" class="label">{{Kembalian}}</td>
+									<td align="right" class="label">{VKEMBALIAN}</td>
+								</tr>
+								<tr style="display: none;">
+									<td colspan="{colspan_subtotal}" class="label">{VTOTALBAYARTEXT}</td>
+								</tr>
+							    <tr style="display: {DISP2};">
+							    	<td colspan="{colspan_subtotal}">{KET_ADM_KARTU}</td>
+							    </tr>
+
+							    <!-- BEGIN DYNAMIC BLOCK: row_penjamin -->
+							    <!-- END DYNAMIC BLOCK: row_penjamin -->
+							    <tr style="display: {DISP1};">
+							    	<td class="label" colspan="{colspan_subtotal}">
+										<textarea name="keterangan_cetak" id="keterangan_cetak" style="width: 235px;margin-top: -100PX; height: 46px; font-family: arial; font-size: 1em !important">{VKET_CETAK}</textarea>
+										<br>
+										<u>
+											<i>
+												{{Sudah Terima Dari}} : <font id="sudah_terima_dari_txt">{VNAMATERIMA}</font>
+											</i>
+										</u>
+									</td>
+								</tr>
+								<tr style="display: {DISP1};">
+									<td colspan="{colspan_subtotal}" class="label">{VTOTALLTAGIHANTEXT}</td>
+								</tr>
+					    		<tr>
+					    			<td colspan="{colspan_subtotal}">&nbsp;</td>
+					    		</tr>
+					    		<tr>
+									<td colspan="7">*** {{TERIMA KASIH}} ***</td>
+									<td colspan="2" align="center">{VCITY} /  {VDATE}</td>
+								</tr>
+					    		<tr>
+									<td colspan="7">&nbsp;</td>
+									<td colspan="2" align="center">{{Petugas}}</td>
+								</tr>
+								<tr>
+									<td colspan="{colspan_subtotal}" style="height: 25px;">&nbsp;</td>
+								</tr>
+								<tr>
+									<td colspan="7" style="vertical-align: bottom;">{{Dicetak}} : {VTGL_CETAK}</td>
+									<td colspan="2" align="center"><br><br>( {VPETUGAS} )</td>
+								</tr>
+					        </tbody>
+						</table>
+						<!-- Detail End -->
+					</td>
+				</tr>
+				<tr>
+					<td style="padding: 0;">
+						<p style="font-size: .6rem;">
+							- Pembayaran sah setelah kasir memberikan cap lunas<br />
+							- Barang yang sudah dibeli tidak dapat dikembalikan atau ditukar<br />
+							- Untuk barang kena pajak, harga sudah termasuk PPN<br />
+							<!--- Sesuai dengan ketentuan perpajakan, kwitansi ini berlaku sebagai Faktur Pajak-->
+						</p>
+					</td>
+				</tr>
+				<tr>
+					<td style="padding: 0;">
+						<p style="text-align: center; padding: 5px 0; font-size: 8px;">
+							<strong>{RS_PENYELENGGARA}, NPWP : {RS_NPWP}</strong><br />
+							{RS ADDRESS}
+						</p>
+					</td>
+				</tr>
+			</tbody>
+		</table>
+
+	</div>
+
+
+	<script language="javascript">
+  		{VONLOAD}
+	</script> 
+
+</body>
+
+<!-- END: bill_patient_new1.html

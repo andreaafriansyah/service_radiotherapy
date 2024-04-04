@@ -1,0 +1,33 @@
+<!-- start bloodbank_list_ambil_darah.html -->
+
+<h1>{List_Pengambilan_Darah}</h1>
+
+<div class="listing">
+<table width="100%">
+  <tr> 
+    <th>NO</th>
+    <th nowrap>{Tgl.Order} </th>
+	<th>No.RM </th>
+    <th>{Nama_Pasien} </th>
+    <th>{No.Registrasi}</th>
+    <th>NO Order </th>
+    <th>{Penjamin}</th>
+    <th>{Fungsi}</th>
+  </tr>
+ 
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr> 
+    <td>{VNO}</td>
+	<td>{VTGL_ORDER}</td>
+    <td>{VNO_RM}</td>
+    <td>{VNAMA}</td>
+    <td>{VNO_REGISTRASI}</td>
+    <td>{VNO_ORDER}</td>
+    <td>{VPEN}</td>
+    <td><a href="?mod=bloodbank_inv_popup&cmd=bloodbank_ambil&regpid={VREGPID}&bboid={VBBOID}&action=edit&{SID}" onClick="popFullScreen(this.href);return false;"><img src="images/icon/note.gif" alt="Input Hasil & No Kantong Darah" width="16"  align="absmiddle"></a>&nbsp;<!--{CONF} -->    </td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+</table>
+{PREVNEXT}
+</div>
+<!-- end bloodbank_list_ambil_darah.html -->

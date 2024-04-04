@@ -1,0 +1,511 @@
+
+<!-- start patient_form_admit_rehab_dev -->
+
+<!-- START : ICEP 121012 -->
+<link rel="stylesheet" href="assets/autocomplete_cp/css/jquery.ui.all_cp.css">
+<script src="assets/autocomplete_cp/js/jquery-1.8.0.js"></script>
+<script src="assets/autocomplete_cp/js/jquery.ui.core_cp.js"></script>
+<script src="assets/autocomplete_cp/js/jquery.ui.widget_cp.js"></script>
+<script src="assets/autocomplete_cp/js/jquery.ui.button_cp.js"></script>
+<script src="assets/autocomplete_cp/js/jquery.ui.position_cp.js"></script>
+<script src="assets/autocomplete_cp/js/jquery.ui.autocomplete_cp.js"></script>
+<style>
+.ui-combobox {
+	position: relative;
+	display: inline-block;
+}
+.ui-combobox-toggle {
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	margin-left: -1px;
+	padding: 0;
+	/* adjust styles for IE 6/7 */
+	*height: 1.7em;
+	*top: 0.1em;
+}
+.ui-combobox-input {
+	margin: 0;
+	padding: 0.3em;
+}
+</style>
+<script>
+(function( $ ) {
+	$.widget( "ui.combobox", {
+		_create: function() {
+			var input,
+				self = this,
+				select = this.element.hide(),
+				selected = select.children( ":selected" ),
+				value = selected.val() ? selected.text() : "",
+				wrapper = this.wrapper = $( "<span>" )
+					.addClass( "ui-combobox" )
+					.insertAfter( select );
+
+			input = $( "<input size='50'>" )
+                .attr( "title", "Silakan ketik nama penjamin yang dicari !" )
+				.appendTo( wrapper )
+				.val( value )
+				.addClass( "ui-state-default ui-combobox-input" )
+				.autocomplete({
+					delay: 0,
+					minLength: 0,
+					source: function( request, response ) {
+						var matcher = new RegExp( $.ui.autocomplete.escapeRegex(request.term), "i" );
+						response( select.children( "option" ).map(function() {
+							var text = $( this ).text();
+							if ( this.value && ( !request.term || matcher.test(text) ) )
+								return {
+									label: text.replace(
+										new RegExp(
+											"(?![^&;]+;)(?!<[^<>]*)(" +
+											$.ui.autocomplete.escapeRegex(request.term) +
+											")(?![^<>]*>)(?![^&;]+;)", "gi"
+										), "<font style='font-size: 1em; font-weight:bold;'>$1</font>" ),
+									value: text,
+									option: this
+								};
+						}) );
+					},
+					select: function( event, ui ) {
+						ui.item.option.selected = true;
+						self._trigger( "selected", event, {
+							item: ui.item.option
+						});
+                        //alert('cek');
+                        _reload(); // apabila pilihan sudah di pilih maka panggil fungsi _reload();
+					},
+					change: function( event, ui ) {
+						if ( !ui.item ) {
+							var matcher = new RegExp( "^" + $.ui.autocomplete.escapeRegex( $(this).val() ) + "$", "i" ),
+								valid = false;
+							select.children( "option" ).each(function() {
+								if ( $( this ).text().match( matcher ) ) {
+									this.selected = valid = true;
+                                    _reload();//ketika change, dia reload
+									return false;
+								}
+							});
+							if ( !valid ) {
+								// remove invalid value, as it didn't match anything
+								$( this ).val( "" );
+								select.val( "" );
+								input.data( "autocomplete" ).term = "";
+								return false;
+							}
+						}
+					}
+				})
+				.addClass( "ui-widget ui-widget-content ui-corner-left" );
+
+			input.data( "autocomplete" )._renderItem = function( ul, item ) {
+				return $( "<li></li>" )
+					.data( "item.autocomplete", item )
+					.append( "<a>" + item.label + "</a>" )
+					.appendTo( ul );
+			};
+
+			$( "<a>" )
+				.attr( "tabIndex", -1 )
+				.attr( "title", "Show All Items" )
+				.appendTo( wrapper )
+				.button({
+					icons: {
+						primary: "ui-icon-triangle-1-s"
+					},
+					text: false
+				})
+				.removeClass( "ui-corner-all" )
+				.addClass( "ui-corner-right ui-combobox-toggle" )
+				.click(function() {
+					// close if already visible
+					if ( input.autocomplete( "widget" ).is( ":visible" ) ) {
+						input.autocomplete( "close" );
+						return;
+					}
+
+					// work around a bug (likely same cause as #5265)
+					$( this ).blur();
+
+					// pass empty string as value to search for, displaying all results
+					input.autocomplete( "search", "" );
+					input.focus();
+				});
+		},
+
+		destroy: function() {
+			this.wrapper.remove();
+			this.element.show();
+			$.Widget.prototype.destroy.call( this );
+            _reload();//tes
+		}
+	});
+    
+})( jQuery );
+
+$(function() {
+	$( "#combobox" ).combobox();
+	$( "#toggle" ).click(function() {
+		$( "#combobox" ).toggle();
+        _reload();
+	});
+});
+
+function _reload(){
+    
+    var ifirm_id = document.getElementById('combobox');
+    {ON_CH}
+}
+</script>
+<!-- END : ICEP -->
+
+<script language='javascript'>
+	
+	var alm_lr;
+
+/*function tambah_param(nm,vl)
+{
+
+  var i,sel,f,o;
+  sel = document.frm.ltpid;
+
+  i = sel.length+1;
+  sel = sel.length;
+ 
+  document.frm.ltpid.length = i;
+  o = new Option(nm,vl);
+  document.frm.ltpid.options[sel]= o;
+  document.frm.ltpid.options[i-1].selected = true;
+  return true;
+}
+*/
+	
+	function cek_data(frm)
+	{	
+		
+		if(frm.doc_id.disabled == false && frm.rujukan[0].checked == true)
+		{
+			if (!checkBlank(frm.doc_id)) return false;
+		}
+
+		if(frm.id_luar.disabled == false && frm.rujukan[1].checked == true)
+		{	
+			if (!checkBlank(frm.nama_luar)) return false;
+			if (!checkBlank(frm.telp_luar)) return false;
+			if (!checkBlank(frm.alm_luar)) return false;
+		}	
+        //B : coding icep 15-3-12
+        if(frm.pid.value=="0")
+		{
+        	if (frm.sex_bbs.value == '') {alert('Silahkan pilih jenis kelamin'); return false;}
+        
+            var mobile_nr_bebas = document.getElementById('mobile_nr_bebas');
+            var ph_code_bebas = document.getElementById('ph_code_bebas');
+            var ph_nr_bebas = document.getElementById('ph_nr_bebas');
+            if(mobile_nr_bebas.value=='' && ph_code_bebas.value=='' && ph_nr_bebas.value==''){
+                if(mobile_nr_bebas.value==''){
+                    mobile_nr_bebas.focus();
+                    mobile_nr_bebas.style.backgroundColor = "wheat";
+                    alert('Please fill with data first');
+                    return false;
+                }else{
+                    mobile_nr_bebas.style.backgroundColor = "";
+                }
+                if(ph_code_bebas.value==''){
+                    ph_code_bebas.focus();
+                    ph_code_bebas.style.backgroundColor = "wheat";
+                    alert('Please fill with data first');
+                    return false;
+                }else{
+                    ph_code_bebas.style.backgroundColor = "";
+                }
+                if(ph_nr_bebas.value==''){
+                    ph_nr_bebas.focus();
+                    ph_nr_bebas.style.backgroundColor = "wheat";
+                    alert('Please fill with data first');
+                    return false;
+                }else{
+                    ph_nr_bebas.style.backgroundColor = "";
+                }
+            }else{
+                mobile_nr_bebas.style.backgroundColor = "";
+                ph_code_bebas.style.backgroundColor = "";
+                ph_nr_bebas.style.backgroundColor = "";
+            }
+        }    
+        if ((!document.getElementById('rujukan1').checked)&&(!document.getElementById('rujukan2').checked)&&(!document.getElementById('rujukan3').checked)) {
+            alert('Harap memilih jenis rujukan');
+            return false;
+        }
+        //E : coding icep 15-3-12
+//		if (!checkBlank(frm.ptiid)) return false;
+    frm.submit();
+	}
+//add by zuly
+function getTarif(obj)
+{
+	var ptiid=obj.value;
+	 $.post('?mod=patient_admit_rehab&cmd=cek_tarif_rehab',{ptiid:ptiid},
+        function(data) {
+            var hasil = $.evalJSON(data);
+            if((hasil==0) || (hasil=='0') || (hasil=='') || (hasil==null)){
+                alert('Pemeriksaan ini Belum mempunyai tarif standard!');
+                obj.value = '';
+            }
+        }
+    );
+}
+	
+function set_pasien_tipe(tipe_val)
+{
+	//window.alert("{VURL_PASIEN_TIPE}&pasien_tipe=" + tipe_val);
+	document.location="{VURL_PASIEN_TIPE}&pasien_tipe=" + tipe_val;
+}
+
+	function disable1()
+	{
+    var o;
+    o = document.frm;
+    if (!o) return;
+    o = document.frm.rujukan;
+    if (!o) return;
+	  	
+		document.getElementById('jamin').style.display='{VDISJAMIN}';
+		document.getElementById('jamin1').style.display='{VDISJAMIN}';
+		document.getElementById('jamin2').style.display='{VDISJAMIN}';
+		document.getElementById('jamin3').style.display='{VDISJAMIN}';
+		document.getElementById('jamin4').style.display='{VDISJAMIN}';
+		document.getElementById('jamin5').style.display='{VDISJAMIN}';
+	
+		if(document.frm.rujukan[0].checked == true)
+		{
+			document.frm.doc_id.disabled = false;
+			document.frm.id_luar.disabled =true;
+			alm_luar.innerHTML = "";
+			document.getElementById('perujuk_luar').innerHTML = "";
+		}
+		if(document.frm.rujukan[1].checked == true)
+		{
+			document.frm.doc_id.disabled = true;
+			document.frm.id_luar.disabled =false;
+			alm_luar.innerHTML = alm_lr;
+			
+			$.post('?mod=person_cmd&cmd=get_perujuk', {id_luar:document.frm.id_luar.value}, 
+				function(data) {
+					$('#perujuk_luar').html(data[0].combo);
+				}, 'json'
+			);
+		}
+		if(document.frm.rujukan[2].checked == true)
+		{
+			document.frm.doc_id.disabled = true;
+			document.frm.id_luar.disabled =true;
+			alm_luar.innerHTML = "";
+			document.getElementById('perujuk_luar').innerHTML = "";
+		}
+	}
+
+disable1();
+
+</script>
+<div style="float: left; width: 75%;">
+<form  method="POST" action="?mod=patient_admit_rehab&cmd=act_admit_rehab_dev&{SID}" name="frm" id="frm">
+			<div class="tableInfo" style="margin:0;">{REGISTRASI}</div>
+<table width="100%"    >
+<span class="redtext"><div align="center">{ERR_MSG}</div></span>
+		
+		<input type="hidden" name="tipe" value="8">
+		<input type="hidden" name="pid" value="{PID}">
+		<input type="hidden" name="regpid" value="{REGPID}">
+		<input type="hidden" name="is_perj" value="{IS_PERJ}">
+          <tr> 
+            <td class="label" width="20%">{NOREG}</td>
+            <td><span class="redtext">{NOTYET}</span></td>
+          </tr>
+	<tr style="display : {VDISP}">
+            	<td class="label">{PATIENT_TYPE}</td>
+            	<td  valign="middle" ><input type="radio" name="pasien_tipe" id="pasien_tipe" value="umum" onClick="set_pasien_tipe(this.value)" {VCHECK_PT_UMUM}>
+              	{Umum} 
+              	<!--&nbsp;&nbsp;
+              	<input type="radio" name="pasien_tipe" id="pasien_tipe" value="askes" onClick="set_pasien_tipe(this.value);" {VCHECK_PT_ASKES}>
+              	{Askes} -->
+              	&nbsp;&nbsp;
+              	<input type="radio" name="pasien_tipe" id="pasien_tipe" value="perusahaan" onClick="set_pasien_tipe(this.value);" {VCHECK_PT_PERUSAHAAN}>
+              	{Perusahaan}</td>
+	</tr>
+		<tr> 
+            <td class="label">{PENJAMIN}</td>
+            <td ><div class="ui-widget">{VPENJAMIN}</div></td>
+      </tr>
+		   <tr id="jamin" style="display : {VDISP}"> 
+            <td class="label">{PENJAMIN_A}</td>
+            <td >{VPENJAMIN_A}</td>
+      </tr>
+          <tr id="jamin1" style="display : {VDISP}"> 
+            <td class="label">{NOPEG} / No. Polis</td>
+            <td ><input name="nopeg" type="text"  id="nopeg2" value="{VNOPEG}"></td>
+          </tr>
+          <tr id="jamin2" style="display : {VDISP}"> 
+            <td class="label">{NAMAPEG}</td>
+            <td > 
+              <input name="nama_pegawai" type="text"  id="nama_pegawai2" value="{VNAMAPEG}"></td>
+          </tr>
+          <tr id="jamin3" style="display : {VDISP}">
+            <td class="label">{BAGIAN}</td>
+            <td > 
+              <input name="bagian" type="text"  id="bagian" value="{VBAGIAN}"></td>
+          </tr>
+          <tr id="jamin4" style="display : {VDISP}"> 
+            <td class="label">{GROUP}</td>
+            <td ><input name="subgroup" type="text"  id="subgroup2" value="{VGROUP}"></td>
+          </tr>
+          <tr id="jamin5" style="display : {VDISP}"> 
+            <td class="label">{HUBPEG}</td>
+            <td >{VHUBPEG}</td>
+          </tr>
+          <tr> 
+            <td class="label">{TGLREG}</td>
+            <td >{VTGLREG}</td>
+          </tr>
+          <tr style="display:none">
+            <td class="label">{Keterangan} </td>
+            <td ><p>
+{JUMLAH_ANTRI} <a name="antrian" id="antrian">{VANTRI}</a> &nbsp;&nbsp; {No. Panggil} &nbsp; <a name="nourut" id="nourut">{NOURUT}</a>
+<input type=hidden name="nomer_urut"  value="{NOURUT}" >
+              </p></td>
+          </tr>
+          <tr {DISPPAKET}>
+            <td class="label">{ADDPAKETHEMO}</td>
+            <td >{VADDPAKETHEMO} &nbsp;
+              <label> * {Jumlah} :
+              <input name="jmltdkpaket" type="text" id="jmltdkpaket" size="3" maxlength="3" />
+              </label> {Tindakan} <br>
+              <font color="red">{paketket}</font></td>
+          </tr>
+          <tr>
+            <td class="label">{DOK}</td>
+            <td >{VDOK}</td>
+          </tr>
+          <tr {DISPLANJUTPAKET}>
+            <td class="label">{PAKETHEMO}</td>
+            <td > <strong>{DAFTARPAKET}</strong>
+            	<table>
+                	<tr>
+                    	<td class="label">{NAMAPAKET}</td>
+                    	<td class="label">{AKSI}</td>
+                    </tr>
+                     <!-- BEGIN DYNAMIC BLOCK: row -->
+                	<tr>
+                    	<td>{VPAKETHEMO}</td>
+                    	<td><label><input name="lanjutpaket" type="checkbox" value="{PTID}" /> {LANJUT} : {VJML}</label></td>
+                    </tr>
+                    <!-- END DYNAMIC BLOCK: row -->
+                </table>            </td>
+          </tr>
+          <tr> 
+            <td class="label"> {DIRUJUK_OLEH} *</td>
+            <td >
+                <div style="float:left;width: 100%;">
+                    <div style="float: left;width: 110px;">
+
+                        <input type="radio" name="rujukan" id="rujukan1" value="1" {VRUJUK_DALAM} onClick="return disable1();">
+                        &nbsp;{Dalam RS}&nbsp;                    </div>
+                    <div style="float: left;">{DOC}</div>
+                </div>
+                <br>
+                <div style="float:left;width: 100%;margin-top: 5px;">
+                    <div style="float: left;width: 110px;">
+                        <input type="radio" name="rujukan" id="rujukan2" value="2" {VRUJUK_LUAR} onClick="return disable1();">
+                        &nbsp;{Luar RS}&nbsp;&nbsp;&nbsp;                    </div>
+                    <div style="float: left;">{VRJK_LUAR}</div>
+                    <div id="perujuk_luar">{CBPERUJUKLUAR}</div>
+                </div>
+                <br>
+                <div style="float: left;" id="alm_luar" name="alm_luar"> 
+                <input type="hidden" name="plid" id="plid" value="{VPLID}">
+                <table width="100%"  cellspacing="0" >
+                  <tr>
+                    <td width="70" class="label">{Nama}</td>
+                    <td ><input name="nama_luar" id="nama_luar" type="text"  size="40" value="{VNAMA_LUAR}"></td>
+                  </tr>
+                  <tr>
+                    <td width="70" class="label">{Telp}</td>
+                    <td ><input name="telp_luar" type="text" id="telp_luar" style="width: 300px;" value="{VTELP_LUAR}" size="40"></td>
+                  </tr>
+                  <tr>
+                    <td class="label">{Alamat}</td>
+                    <td ><textarea name="alm_luar" id="textarea" cols="40" rows="4" >{VALM_LUAR}</textarea></td>
+                  </tr>
+                </table>
+                </div>
+                <div style="float:left;width: 100%;margin-top: 5px;">
+                  <input type="radio" name="rujukan" id="rujukan3" value="3" {VRUJUK_SENDIRI} onClick="return disable1();">
+                  &nbsp;{Keinginan Sendiri}                </div>              </td>
+          </tr>
+          <tr> 
+            <td class="label">{CATATAN_RUJUKAN}</td>
+            <td ><textarea name="catatan" cols="40" rows="4" >{VNOTE}</textarea></td>
+          </tr>
+          <tr> 
+            <td class="label">{Kartu Pasien}</td>
+            <td colspan="3"><input type="checkbox" name="kartu_pasien" id="kartu_pasien" value="t" /> Ya</td>
+          </tr>
+          <tr> 
+            <td class="label">{Masker}</td>
+            <td colspan="3">
+            <label><input type="checkbox" name="masker_anak" id="masker_anak" value="t" /> {Anak}</label>&nbsp;&nbsp;&nbsp;
+            <label><input type="checkbox" name="masker_dewasa" id="masker_dewasa" value="t" /> {Dewasa}</label>
+            </td>
+          </tr>
+    </table>
+<input name="save" type="hidden"  value="{SAVE}"> 
+            <input name="btnsave" type="button"  value="{SAVE}" onClick="cek_data(frm);"> 
+            <input name="batal" type="button"  value="{BATAL}" onClick="history.go(-1)"> 
+  </form>
+</div>
+
+<div style="float: left; width: 25%;">
+    {ADMIT}</div>
+
+<SCRIPT LANGUAGE="JavaScript">
+
+	alm_lr = alm_luar.innerHTML;
+	alm_luar.innerHTML = "";
+	perujuk_luar = document.getElementById('perujuk_luar').innerHTML;
+	document.getElementById('perujuk_luar').innerHTML = "";
+
+  disable1();
+
+$(document).ready(function() {
+	$('#id_luar').change(function() {
+		$.post('?mod=person_cmd&cmd=get_perujuk', {id_luar:document.frm.id_luar.value}, 
+			function(data) {
+				$('#perujuk_luar').html(data[0].combo);
+				
+				$('#plid').val('');
+				$('#nama_luar').val('');
+				$('#telp_luar').val('');
+				$('#textarea').val('');
+			}, 'json'
+		);
+	});
+});
+
+function get_perujuk(id)
+{
+	$.post('?mod=person_cmd&cmd=get_info_perujuk', {id_perujuk_luar:id}, 
+		function(data) {
+			$('#plid').val(data[0].plid);
+			$('#nama_luar').val(data[0].nama_luar);
+			$('#telp_luar').val(data[0].telp_luar);
+			$('#textarea').val(data[0].alm_luar);
+			
+			return false;
+		}, 'json'
+	);
+	
+	return false;
+}
+</SCRIPT>
+
+<!-- end patient_form_admit_rehab_dev -->

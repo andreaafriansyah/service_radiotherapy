@@ -1,0 +1,136 @@
+<!-- start pharmacy_approval_main -->
+<script language="JavaScript">
+    function checkdo(do_it)	
+    {		
+    	document.frmmain.action=do_it;
+    	document.frmmain.submit;
+    }
+    $(document).ready(function(){
+        $(".search-toggle a").click(function(){
+            $("#legend").slideToggle();
+        });
+    });
+
+    var legendDisp = '';
+
+    function show_legend(myType)
+    {
+        if(myType=='belumApproveCEO')
+        {
+            $('#legendTitle').html('{{Penjelasan Pilihan Status}}');
+            $('#legendDetail').html(`{{Untuk Approval CEO hanya menampilkan PR yang total nilainya diatas 100 Juta Rupiah}}`);
+        }
+
+        if(legendDisp=='') legendDisp = myType;
+
+        if(legendDisp == myType || $('.legend2').is(':hidden')) // kalau udah show ngga perlu di slide
+            $('.legend2').slideToggle();
+        else
+            legendDisp = myType;      
+    }
+</script>
+
+<div class="general-container">
+
+    <form name="frmmain" method="get" action="{SID}" class="forms" style="{STYLE_XLS}">
+        <input type="hidden" name="mod" value="purchasing" />
+        <input type="hidden" name="cmd" value="list_outstandingpr" />
+        <input type="hidden" name="aptype" value="{VAPTYPE}" />
+        <input type="hidden" name="ordertype" value="{VORDERTYPE}" />
+				<input type="hidden" name="is_log" value="{IS_LOG}" />
+        <header>
+            <div class="search-toggle">
+                <a href="#"><img src="img/info-squared.png" alt="Legenda"></a>
+            </div>
+            {JUDUL_APPROVAL}
+        </header>
+
+        <div class="padding-10 form-bg">
+
+            <fieldset class="hlf">
+                <div>
+                    <label class="float-fix">Perioda</label>
+                    <input placeholder="Tanggal Awal" type='text' name="tgl1" id="tgl1" maxlength="10" value="{tgl1}" class="float" style="width: 30%;" /> 
+                    <span class="float fas fa-calendar append" onclick="return showCalendar('tgl1', 'dd-mm-y')" style="margin-right: 10px;"></span>
+                    <input placeholder="Tanggal Akhir" type='text' name="tgl2" id="tgl2" maxlength="10" value="{tgl2}" class="float" style="width: 30%;" /> 
+                    <span class="float fas fa-calendar append" onclick="return showCalendar('tgl2', 'dd-mm-y')"></span>
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label>No. PP / Keterangan</label>
+                    <input type='text' name='keysearch' size="23" value="{VNAMA}" />
+                </div>
+            </fieldset>
+						<div class="clear clear-fix"></div>
+            <fieldset class="hlf">
+                <div>
+                    <label>Status {TOOLTIPBELUMAPP}</label>
+                    <span>
+                        <input type="radio" name="status" value="0" {CHK_STATUS0}>Semua &nbsp;
+                        <input type="radio" name="status" value="1" {CHK_STATUS1}>Belum di Approve &nbsp;
+                        <input type="radio" name="status" value="2" {CHK_STATUS2}>Sudah di Approve
+                       <!--  <input type='checkbox' name='viewAll' value="yes" {CEKLIST} /> Semua 
+                        <font style="display:{nonelog};" hidden="hidden">
+                            <input name='is_log' type='checkbox' id="is_log" value="t" {CEKLISTLOG} hidden="hidden" />
+                        Logistik</font> -->
+                    </span>
+                </div>
+            </fieldset>
+            <fieldset class="hlf" {HIDE_LOG}>
+                <div>
+                    <label>Rajal/Ranap</label>
+                    <span>
+                        <input type="radio" name="is_inpatient" value="t" {VIS_INPATIENT_T}> Rawat Inap &nbsp;
+                        <input type="radio" name="is_inpatient" value="f" {VIS_INPATIENT_F}> Rawat Jalan &nbsp;
+                        <input type="radio" name="is_inpatient" value="" {VIS_INPATIENT_0}> Semua &nbsp;
+                    </span>
+                </div>
+            </fieldset>
+
+        </div>
+
+        <footer>
+		<input class="btn btn-default" name="xls" type="button" value="EXPORT TO EXCEL" onclick="window.location.replace('?xls=t&'+$('[name=frmmain]').serialize().replace('mod=purchasing', 'mod=purchasing_nh'));"/>
+		<input class="btn btn-primary" name="view" type="submit" value="View" onclick="checkdo('?mod=purchasing&cmd=list_outstandingpr&aptype={VAPTYPE}&ordertype={VORDERTYPE}&is_log={IS_LOG}&{SID}');" />
+        </footer>
+
+    </form>
+
+    {VLISTDOWNLINER}
+    {VDETAILBARANG}
+  
+</div>
+
+<div id="legend">
+    <div class="legend-container">
+        <table width="100%" class="typ2">
+            <tr>
+                <td width="12%"><b>Keterangan:</b></td> 
+            </tr>
+            <tr>
+                <td width="12.5%"><font color="red">PENTING</font></td>
+                <td width="12.5%"><img src="images/not_processed.gif" width="16" align="absmiddle" /> Belum Diproses</td>
+                <td width="12.5%"><img src="images/icon/processed.gif" width="16" align="absmiddle" /> Processed</td>
+                <td width="12.5%"><img src="images/icns/approved.gif" width="16" align="absmiddle" /> DONE</td>
+                <td width="12.5%"><img src="images/icon/approved.gif" width="16" align="absmiddle" /> {APPROVED}</td>
+                <td width="12.5%"><img src="images/icon/pending.gif" width="16" align="absmiddle" /> {PENDING}</td>
+                <td width="12.5%"><img src="images/icon/rejected.gif" width="16" align="absmiddle" /> {REJECTED}</td>
+                <td width="12.5%"><img src="images/icon/admit.gif" width="16" align="absmiddle" /> Bypass</td>
+            </tr>
+        </table>
+    </div>
+</div> 
+
+<div id="legend" class="legend2">
+    <div class="legend-container">
+        <table width="100%" class="typ2">
+            <tr>
+                <td id="legendTitle" class="bg-color-blue"><strong>Legend Title</strong></td>
+            </tr>
+            <tr>
+                <td id="legendDetail"> Legend Detail </td>
+            </tr>
+        </table>
+    </div>
+</div>

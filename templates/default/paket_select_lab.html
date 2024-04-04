@@ -1,0 +1,43 @@
+<!-- START: paket_select_lab.html -->
+
+<div class="general-container">
+    <form name="frm_src" method="POST" action="?mod=paket_rawat_add&cmd=paket_add_detail&fgid={FGID}&hcid={HCID}&bphid={BPHID}&prid={PRID}&umum={VUMUM}&{SID}" class="forms">
+        <table width="100%" class="typ1 strp">
+        	<tr>
+            	<td class="label" width="20%" {DISPSUB}>{SUB}</td>
+            	<td {DISPSUB}>{VCMBSUB}</td>
+            </tr>
+            <tr>
+                <td class="label" width="20%">{CARI}</td>
+                <td><input name="cari" type="text" value="{VCARI}" style="width:100%" /></td>
+            </tr>
+        </table>
+
+        <footer>
+            <input class="btn btn-default" type="submit" name="Submit_cari" value="{CARI}" />
+        </footer>
+    </form>
+
+    <form name="frm" method="POST" action="?mod=paket_rawat_add&cmd=paket_act_add_detail_toform&fgid={FGID}&hcid={HCID}&bphid={BPHID}&umum={VUMUM}&prid={PRID}" class="forms">
+        <table width="100%" class="typ1 strp">
+            <tr valign="top"> 
+                <td align="left" bgcolor="#F5F5F5"><table width="100%">{P1}</table></td>
+                <td align="left" bgcolor="#F5F5F5"><table width="100%">{P2}</table></td>
+                <td align="left" bgcolor="#F5F5F5"><table width="100%">{P3}</table></td>
+                <td align="left" bgcolor="#F5F5F5"><table width="100%">{P4}</table></td>
+            </tr>
+            <tr valign="top">
+                <td colspan="4" align="center">
+                    <p>&nbsp;</p>
+                    <input type="hidden" name="prid" value="{PRID}" />
+                    <input type="hidden" name="bphid" value="{BPHID}" />
+                    <input type="hidden" name="first_item" value="{FIRST_ITEM}" />
+                    <input class="btn btn-primary" type="submit" name="Submit" value="Tambahkan" />
+                    <input class="btn btn-default" type="button" name="submitBtn2" value=" Tutup " onClick="window.close();">
+                </td>
+            </tr>
+        </table>
+    </form>
+</div>
+
+<!-- END: paket_select_lab.html -->

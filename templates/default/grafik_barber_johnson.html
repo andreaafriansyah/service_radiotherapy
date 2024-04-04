@@ -1,0 +1,139 @@
+<!-- START: grafik_barber_johnson.html -->
+
+<script language="javascript" type="text/javascript" src="assets/scripts/jquery.flot.js"></script>
+<script type="text/javascript">
+    function do_printxls (type) {
+        $link = "?mod=graph_report&cmd=barberjohnson_new";
+        $link += "&m="+frm.m.value;
+        $link += "&y="+frm.y.value;
+        $link += "&room_id="+frm.room_id.value;
+        $link += "&hcid="+frm.hcid.value;
+
+        if (type == 1) {
+            $link += "&is_excel=yes";
+            window.location.replace($link);
+        } else {
+            $link += "&is_print=yes";
+            popFullScreen($link);
+        };
+    }
+
+    function changeClass () {
+        var room_id = frm.room_id.value;
+
+        $.post('?mod=report_per_day&cmd=get_combo_kelas', { room_id: room_id},
+            function(data) {
+                $('#td_kelas').html(data[0].combo);
+            }, 'json'
+        );
+    }
+</script>
+<div class="general-container">
+
+
+	<form name="frm" id="frm" method="POST" action="index.php?mod=graph_report&cmd=barberjohnson_new&{SID}" class="forms">
+		<header>{TITLE}</header>
+		<div class="padding-10 form-bg">
+			<style>#period select { float: left; width: 50%; }</style>
+			<fieldset class="sxt">
+				<div id="period">
+					<label class="float-fix">{PERIODA}</label>
+					{BLN}{THN}
+				</div>
+			</fieldset>
+			<fieldset class="sxt">
+				<div>
+					<label>{ROOM}</label>
+					{CBROOM}
+				</div>
+			</fieldset>
+			<fieldset class="sxt">
+				<div>
+					<label>{CLASS}</label>
+					<i id="td_kelas">{CBCLASS}</i>
+				</div>
+			</fieldset>
+		</div>
+		<footer>
+			<div class="left">
+			    <input type="button" class="btn btn-default" name="print" id="print" value="Cetak" onclick="do_printxls();" />
+			</div>
+			<input type="submit" class="btn btn-primary" name="submit" id="submit" value="Lihat">&nbsp;
+		</footer>
+	</form>
+
+		<div style="border: 1px solid #CCCCCC; box-shadow: 0 0 2px rgba(0,0,0,.2); width: 500px; margin: 0 auto; padding: 25px;">
+
+	    <div id="placeholder" style="width: 500px;height: 500px; float: left; margin: auto" align="center"></div>
+
+		<div style="clear: both;"></div>
+
+		<div style="float: left; height: 20px; width: 60px; background-color: #f8e7b3; margin-right: 10px;"></div>
+	    <span  style="float: left; font-size: .7em; margin-right: 10px; margin-top: 2px;">BOR</span>
+
+		<div style="float: left; height: 20px; width: 60px; background-color: #dfeffc; margin-right: 10px;"></div>
+	    <span  style="float: left; font-size: .7em; margin-right: 10px; margin-top: 2px;">BTO</span>
+
+		<div style="float: left; height: 20px; width: 60px; background-color: #d7aeb5; margin-right: 10px;"></div>
+	    <span  style="float: left; font-size: .7em; margin-right: 10px; margin-top: 2px;">AVLOS</span>
+
+		<div style="float: left; height: 20px; width: 60px; background-color: #4da74d; margin-right: 10px;"></div>
+	    <span  style="float: left; font-size: .7em; margin-right: 10px; margin-top: 2px;">TOI</span>
+
+		<div id="listing" style="margin-top: 30px;">
+			<table width="60%" border="1">
+			  	<tr>
+				    <th class="label">BOR</th>
+				    <td>{BOR}</td>
+				    <th class="label">LOS</th>
+				    <td>{LOS}</td>
+				    <th class="label">TOI</th>
+				    <td>{TOI}</td>
+				    <th class="label">BTO</th>
+				    <td>{BTO}</td>
+			  	</tr>
+			</table>
+		</div>
+
+	</div>
+
+</div>
+<script type="text/javascript">
+	$(function () {
+	    var d1 = [[0, 0], [{BOR}, {BOR}]]; // BOR
+	    var d2 = [[0, {BTO}], [{BTO}, 0]]; // BTO
+	    var d3 = [[{LOS}, {LOS}], [0, {LOS}]]; // AVLOS
+	    var d4 = [[{TOI}, {TOI}], [{TOI}, 0]]; // TOI
+	    var d5 = [[1, 16], [1, 1]]; // DAERAH EFFISIEN
+
+		// [X, Y][Y, X]
+	    $.plot($("#placeholder"), [
+	        {
+	            data: d1,
+	            lines: { show: true, fill: false }
+	        },
+
+	        {
+	            data: d2,
+	            lines: { show: true, fill: false }
+	        },
+
+	        {
+	            data: d3,
+	            lines: { show: true, fill: true }
+	        },
+
+	        {
+	            data: d4,
+	            lines: { show: true, fill: true }
+	        },
+
+	        {
+	            data: d5,
+	            lines: { show: true, fill: true }
+	        },
+	    ]);
+	});
+</script>
+
+<!-- END: grafik_barber_johnson.html -->

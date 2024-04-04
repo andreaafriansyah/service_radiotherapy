@@ -1,0 +1,143 @@
+<!-- START: mutu_rekapan_mutu_ranap.html -->
+
+<!-- <script type="text/javascript" language="Javascript" src="assets/dash/FusionChartsSuiteEval/FusionCharts XT/Charts/jquery.min.js"></script> -->
+<script type="text/javascript" language="Javascript" src="assets/dash/FusionChartsSuiteEval/FusionCharts XT/Charts/FusionCharts.js"></script>
+<script type="text/javascript" src="assets/scripts/jquery-ui-1.8.21.custom.min.js"></script>
+<script type="text/javascript" src="assets/scripts/ui.layout.js"></script>
+<script type="text/javascript" src="assets/scripts/jquery.json-2.2.js"></script>
+<script type="text/javascript" language="Javascript" src="assets/dash/FusionChartsSuiteEval/FusionCharts XT/Code/assets/ui/js/lib.js"></script>
+<script type="text/javascript" src="assets/scripts/droppy.js" language="javascript"></script>
+
+<script type="text/javascript">
+	function do_printxls (type) {
+		$link = "cetak.php?mod=mutu_nh&cmd=mutu_rekapan_mutu_ranap";
+		$link += "&m="+frm.m.value;
+		$link += "&y="+frm.y.value;
+
+		if (type == 1) {
+			$link += "&is_excel=yes";
+			window.location.replace($link);
+		} else {
+			$link += "&is_print=yes";
+			popFullScreen($link);
+		};
+	}
+
+	function change_r_id (v) {
+		var url = window.location.href;
+		var rmonth = frm.m.value;
+		var ryear = frm.y.value;
+
+		upgetChartData(rmonth, ryear, v, 'f');
+	}
+</script>
+
+<!-- <h1>{TITLE}</h1> -->
+
+
+
+<div class="general-container">
+	<form name="frm" id="frm" method="POST" action="?mod=mutu&cmd=mutu_rekapan_mutu_ranap&{SID}" class="forms" style="width: ;">
+		<header>{TITLE}</header>
+	<!-- <table width="100%">
+		<tr>
+			<td class="label" width="10%">{PERIODE}</td>
+			<td width="20%">{CBBLN}&nbsp;{CBTHN}</td>
+		</tr>
+	</table> -->
+		<div class="padding-10 form-bg">
+            <fieldset class="sxt">
+                <div>
+                    <label for="">{PERIODE}</label>
+                    <div style="display:flex">
+                    	{CBBLN}&nbsp;{CBTHN}
+                    </div>
+                    
+                </div>
+            </fieldset>
+        </div>
+	<footer>
+		<input type="submit" name="view" id="view" value="{{Lihat}}" />&nbsp;
+		<input type="button" name="xls" id="xls" value="{{Export ke Excel}}" onclick="do_printxls(1);" />&nbsp;
+		<input type="button" name="print" id="print" value="{{Cetak}}" onclick="do_printxls();" />
+	</footer>
+	
+</form>
+	<table width="100%" class="strp typ1">
+		<thead>
+			<tr>
+				<th rowspan="2">No</th>
+				<th rowspan="2">{VAR}</th>
+				<th colspan="{COLS}">{ROOM}</th>
+				<th colspan="2">% / %<font style='font-size:5pt'>0</font></th>
+			</tr>
+			<tr>
+				{TH_ROOM}
+				<th>{AVG}</th>
+				<th>{STD}</th>
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr>
+				<td align="center">{VNO}</td>
+				<td>{VVAR}</td>
+				{VROOM}
+				<td align="center">{VAVG}</td>
+				<td align="center">{VSTD}</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+	</table>
+</div>
+
+<div class="listing">
+	<h1><center>.: Grafik Bar :.</center></h1>
+
+	<table width="100%">
+		<tr>
+			<td class="label" width="15%">Ruangan</td>
+			<td>{CBROOM}</td>
+		</tr>
+	</table>
+
+	<center><div id="chart_data" class="chart_data">Chart Content Will Be Displayed Here!</div></center>
+</div>
+
+<script type="text/javascript">
+	FusionCharts.setCurrentRenderer('javascript');
+
+	function getChartData (m, y) {
+		var chart_ = new FusionCharts("assets/dash/FusionChartsSuiteEval/FusionCharts XT/Charts/Column3D.swf?ChartNoDataText=Chart Data", "chart_", "100%", "370", "0", "1");
+
+		$.post('?mod=mutu_nh&cmd=getChartDataRanap', { m: m, y: y, r: $('#room_id').val() },
+			function(data) {
+				var hasil = $.evalJSON(data);
+				chart_.setDataXML(hasil.chart_);
+				chart_.render("chart_data");
+			}
+		);
+
+		if (navigator.userAgent.search(/MSIE/) < 0 && !isJSRenderer(chart_))
+			FusionCharts.printManager.enabled(true);
+	}
+
+	function upgetChartData (m, y, room_id, kosong) {
+		var chart_ = FusionCharts("chart_");
+
+		if (kosong == 't')
+			chart_.setDataXML("<chart></chart>");
+		else {
+			$.post('?mod=mutu_nh&cmd=getChartDataRanap', { m: m, y: y, r: room_id },
+				function (data) {
+					var hasil = $.evalJSON(data);
+					chart_.setDataXML(hasil.chart_);
+				}
+			);
+		}
+	}
+
+	getChartData({m_chart}, {y_chart});
+</script>
+
+<!-- END: mutu_rekapan_mutu_ranap.html -->

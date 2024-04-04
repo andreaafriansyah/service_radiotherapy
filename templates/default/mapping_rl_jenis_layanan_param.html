@@ -1,0 +1,38 @@
+<!-- start mapping_rl_jenis_layanan_param.html -->
+<div class="general-container">
+<form name="search" method="POST" action="{HREF}&{SID}" class="forms">
+<header>{Mapping Layanan}</header>
+  <table width="100%" class="typ1 strp">
+    <tr>
+      <td class="label" width="40%">&nbsp;&nbsp;{Nama Poly}</td>
+      <td >{LND}       </td>
+    </tr>
+  </table>
+  <footer><input type="submit" name="Submit"  value="{CARI}" class="btn btn-primary"></footer>
+</form>
+<form name="search" method="POST" action="{HREF_ACT}&{SID}" style="width:100%;" class="forms">
+<input type="hidden" name="rl_id2" id="rl_id[{Vptiid}]" value="{rl_id}" />
+<table width="100%" class="typ1 strp">
+	<thead>
+		<tr>
+			<th width="4%">{No.}</th>
+			<th>{Nama Poly_Tindakan}</th>
+		    <th >&nbsp;</th>
+		</tr>
+	</thead>
+	<tbody>
+	 <!-- BEGIN DYNAMIC BLOCK: row -->
+		<tr>
+			<td align="center">{VNO}</td>
+			<td>{Vnama_poly} <input type="hidden" name="ptiid[]" id="ptiid[{Vptiid}]" value="{Vptiid}" /><input type="hidden" name="rl_id[]" id="rl_id[{Vptiid}]" value="{rl_id}" /></td>
+			<td align="center" class="label">{Value}</td>
+		</tr>
+	<!-- END DYNAMIC BLOCK: row -->
+	</tbody>
+</table>
+<footer>
+<input type="submit" name="Submit"  value="{{Simpan}}" style="float:right" class="btn btn-primary">
+</footer>
+</form>
+</div>
+<!-- end mapping_rl_jenis_layanan_param.html -->

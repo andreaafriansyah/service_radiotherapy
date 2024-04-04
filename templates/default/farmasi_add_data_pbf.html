@@ -1,0 +1,412 @@
+<!-- START: farmasi_add_data_pbf.html -->
+
+<script language="javascript">
+
+    $(document).ready(function(){
+
+
+    if((document.getElementById('is_fixed_1').checked==true))
+        {
+            cek_fixed(1);
+        }
+        else{
+            cek_fixed(0);
+        }
+
+    /* [05082020][JAPAR] Function Untuk API Ambil Kode PBF Terakhir */
+        $('.max-pbf-code').click(function() {
+            $.get('?mod={ADD_DATA_MOD}&cmd=get_max_pbf_code',
+                function(data) {
+                    // console.log(data);
+                    $('input[name="kode_supp"]').val(data['code']);
+                }, 'json'
+            );
+        });
+
+    });
+
+    function btn_back () {
+        //edit by zuly
+        if (MWJ_findObj('from_lab').value == 't')
+            document.location.replace('index.php?mod=laboratory_set_rujukan&cmd=farmasi_data_pbf&lab=t&is_medis={is_medis}&{MYSID}');
+        else
+            document.location.replace('index.php?mod={LIST_PBF_MOD}&is_medis={is_medis}&{MYSID}');
+    }
+
+    function add_data () {
+        var post = $('#myForm').serialize();
+        var dataString = post;
+
+        // if (!cek_coa('form')) return false;
+
+        if (MWJ_findObj('is_medis').value == ''){
+            alert('Harap mengisi Medis / Umum(Logistik)!');
+            return false;
+        }
+
+        $.ajax({
+            type: "POST",
+            url: "?mod=farmasi_add_data_pbf&cmd=farmasi_add_data_pbf&act={ACT}&main=t&{MYSID}",
+            data: dataString,
+            dataType: "json",
+
+            success: function (res) {
+                if (res.status == 'ok')
+                {
+                    alert(res.message);
+
+                    //edit by zuly
+                    if (MWJ_findObj('from_lab').value == 't')
+                        document.location.replace('index.php?mod=laboratory_set_rujukan&cmd=farmasi_data_pbf&lab=t&is_medis={is_medis}&{MYSID}');
+                    else
+			document.location.replace('index.php?mod={LIST_PBF_MOD}&is_medis={is_medis}&{MYSID}');
+                }
+                else
+                {
+                    alert(res.message);
+                    return false;
+                }
+            }
+        });
+
+        return false;
+    }
+
+    function cek_coa (tipe)
+    {
+        var coa = document.getElementById('coaid').options[document.getElementById('coaid').selectedIndex].text;
+        var coacode = coa.substring(0, 1);
+
+        if (tipe == 'form')
+        {
+            if (coacode == '1' && document.getElementById('is_tunai2').checked == true)
+            {
+                alert('COA ID kepala 1 hanya berlaku untuk pembayaran tunai !');
+                document.getElementById('is_tunai1').checked = 'checked';
+
+                return false;
+            }
+            else if (coacode == '2' && document.getElementById('is_tunai1').checked == true)
+            {
+                alert('Pembayaran tunai tidak berlaku bagi COA ID kepala 2 !');
+                document.getElementById('is_tunai2').checked = 'checked';
+
+                return false;
+            }
+        }
+        else
+        {
+            if (coacode == '2')
+            {
+                if (tipe == 'radio')
+                    alert('Pembayaran tunai tidak berlaku bagi COA ID kepala 2 !');
+
+                document.getElementById('is_tunai2').checked = 'checked';
+                return false;
+            }
+            else if (coacode == '1')
+            {
+                if (tipe == 'radio')
+                    alert('COA ID kepala 1 hanya berlaku untuk pembayaran tunai !');
+
+                document.getElementById('is_tunai1').checked = 'checked';
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    function cek_coa_old (tipe) {
+        var coa = document.getElementById('coaid').options[document.getElementById('coaid').selectedIndex].text;
+
+        if (coa.substring(0, 1) == '2') {
+            if (tipe == 'radio')
+                alert('Pembayaran tunai tidak berlaku bagi COA ID kepala 2 !');
+
+            document.getElementById('is_tunai2').checked = 'checked';
+        }
+    }
+
+    function cek_fixed(id)
+    {
+        if(id==1)
+            {
+                $('#kode_supp_asset').css('display','');
+                $('#text_asset').css('display','');
+
+            }
+            else{
+                $('#kode_supp_asset').val('');
+                $('#kode_supp_asset').css('display','none');
+                $('#text_asset').css('display','none');
+
+            }
+    }
+
+    function changeCoa(is_tunai){
+        var is_tunai = is_tunai;
+
+
+        $.post('?mod={ADD_DATA_MOD}&cmd=get_combo_coa', {is_tunai: is_tunai},
+            function(data) {
+                // console.log(data);
+                $('#td_coa').html(data[0].combo);
+            }, 'json'
+        );
+    }
+
+    function show_tooltip(tipe)
+    {
+        $("#legend1").slideToggle();
+        if (tipe == 1) {
+            document.getElementById('notif').innerHTML = 'Ceklist Medis/Umum ini berpengaruh pada list data PBF yang tampil pada halaman PBF di Approval PR, Pembuatan PO dan Penerimaan barang tanpa PO';
+        }else if(tipe == 2){
+            document.getElementById('notif').innerHTML = 'Opsi ini berpengaruh dalam proses pencatatan jurnal AP ketika penerimaan barang, akan langsung timbul ketika penerimaan dan bukan sebagai termin.';
+        }else if(tipe == 3){
+            document.getElementById('notif').innerHTML = 'List COAID ini dapat anda set/tambahkan pada menu <b>Gudang - Master Data - PBF - Setup COA Master Supplier</b>';
+        }
+    }
+
+
+</script>
+<style type="text/css">
+    .max-pbf-code {
+        position: absolute;
+        top: 23.4px;
+        right: 0;
+        width: 3px;
+    }
+</style>
+<style type="text/css">
+    .alert-warning {
+        border-color: #dfb56c;
+        color: #826430;
+        background-color: #efe1b3;
+    }
+
+    .alert {
+        margin-bottom: 20px;
+        margin-top: 0;
+        color: #675100;
+        border-width: 0;
+        border-left-width: 5px;
+        padding: 10px;
+        border-radius: 0;
+        -webkit-border-radius: 0;
+        -moz-border-radius: 0;
+    }
+
+    #legend1 {
+        display: none;
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        width: 100%;
+        z-index: 100000;
+    }
+</style>
+<div id="legend1" style="display: none;">
+    <div class="legend-container">
+        <table width="100%" class="typ2">
+            <tbody>
+                <tr>
+                    <td>
+                        <div class="alert alert-warning" style="text-align: justify;">
+                          <strong><i class="fa fa-info-circle"></i> Penjelasan Fitur : </strong>
+                          <br>
+                          <br>
+                          <p id="notif"></p>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+<div class="general-container">
+
+    <form method="post" id="myForm" action="" class="forms">
+        <input type="hidden" name="id" value="{ID}" />
+        <input type="hidden" name="from_lab" value="{FROM_LAB}" />
+        <input type="hidden" name="is_medis" value="{is_medis}" />
+        <header>{Data PBF}</header>
+        <div class="padding-10 form-bg">
+            <fieldset class="fth">
+                <div style="position: relative;"> 
+                    <label><!-- {Kode PBF} -->Kode</label>
+                    <input type="text" size="35" {PBFCODE_ATTR} maxlength="4" name="kode_supp" value="{VKODE}" />
+                    <button style="{MAXBTN_STYLE}" type="button" class="btn btn-sm max-pbf-code"><i class="fa fa-fast-forward"></i></button>
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{Nama PBF}</label>
+                    <input type="text" size="35" maxlength="100" name="nama" value="{VNAMA}">
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>NPWP</label>
+                    <input type="text" size="18" maxlength="35" name="npwp" value="{VNPWP}">
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{Alamat PBF}</label>
+                    <input type="text" size="75" name="alamat" value="{VADDRESS}">
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{Kota}</label>
+                    <input type="text" maxlength="20" name="kota" value="{VKOTA}">
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{Tlp PBF}</label>
+                    <input type="text" name="tlpn" value="{VTLPN}">
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{Kode Pos}</label>
+                    <input type="text" name="kode_pos" size="5" maxlength="5" value="{VKODE_POS}">
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{Fax}</label>
+                    <input type="text" name="fax" value="{VFAX}">
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{Kontak Person}</label>
+                    <input type="text" size="40" name="kontak" value="{VKONTAK}">
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{HandPhone}</label>
+                    <input type="text" name="hp" value="{VHP}">
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{Keterangan}</label>
+                    <input type="text" size="75" name="ket" value="{VKET}">
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>Bank Supplier</label>
+                    <input type='text' name='bank_pbf' value='{bank_pbf}'/>
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>COA ID <a style="font-size: 8pt;" class="fas fa-question-circle" onclick="show_tooltip(3);"></a></label>
+                    <span {DISP_ID}>{VCOAID}</span>
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>{Limit Amount}</label>
+                    <input type="text" name="limit" value="{VLIMIT}" />
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>Atas Nama</label>
+                    <input type='text' name='atas_nama' value='{atas_nama}'/>
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>No Rekening</label>
+                    <input type='text' name='rek_pbf' value='{rek_pbf}'/>
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label class="float-fix">Duedate</label>
+                    <input class="float" type="text" name="duedate" value="{duedate}" style="width: 50px;" />
+                    <span class="float append text">Hari</span>
+                </div>
+
+            </fieldset>
+            <fieldset class="fixed">&nbsp;</fieldset>
+						
+            <fieldset class="fth">
+                <div>
+                    <label>Izin PBF</label>
+                    <input type='text' name='izin_edar' id='izin_edar' value='{vizin_edar}' />
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>Email</label>
+                    <input type='text' name='email' id='email' value='{vemail}' />
+                </div>
+            </fieldset>
+
+            <fieldset class="sxt" style="display:none">
+                <div>
+                    <label>{Pembayaran Tunai} <a style="font-size: 8pt;" class="fas fa-question-circle" onclick="show_tooltip(2);"></a></label>
+                    <span {DISP_PEMBAYARAN}>
+                        <!-- <input type="radio" name="is_tunai" id="is_tunai1" value="t" onchange="cek_coa('radio');" {VCEK1} /> Yes -->
+                        <!-- <input type="radio" name="is_tunai" id="is_tunai2" value="f" onchange="cek_coa('radio');" {VCEK2} /> No -->
+                        <input type="radio" name="is_tunai" id="is_tunai1" value="t" onchange="changeCoa('t');" {VCEK1} /> Yes
+                        <input type="radio" name="is_tunai" id="is_tunai2" value="f" onchange="changeCoa('f');" {VCEK2} /> No
+                    </span>
+                    <span {DISP_PEMBAYARAN2}>
+                        {VPEMBAYARAN} <p1 style="color:red;font-weight:bold;"> [ Data PBF Sudah Ada Transaksi ]</p1>
+                    </span>
+                </div>
+            </fieldset>
+            <!-- <fieldset class="fth">
+                <div>
+                    <label style="color: red;">Medis / Umum (Logistik) <a style="font-size: 8pt;" class="fas fa-question-circle" onclick="show_tooltip(1);"></a></label>
+                    <span {DISP_PEMBAYARAN}>
+                        <input type="radio" name="is_medis" id="is_medis1" value="t" {VDISP_MED1} {VCEK_MEDIS1}/> Medis
+                        <input type="radio" name="is_medis" id="is_medis2" value="f" {VDISP_MED2} {VCEK_MEDIS2}/> Umum(Logistik)
+                    </span>
+                    <span {DISP_PEMBAYARAN2}>
+                        {VMEDIS} <p1 style="color:red;font-weight:bold;"> [ Data PBF Sudah Ada Transaksi ]</p1>
+                    </span>
+                </div>
+            </fieldset> -->
+            <fieldset class="fth">
+                <div>
+                    <label>Is Fixed Asset</label>
+                    <span>
+                        <input type="radio" name="is_fixed_asset" id="is_fixed_1" onclick="cek_fixed(this.value);" value="1" {FIX1}/> Ya
+                        <input type="radio" name="is_fixed_asset" id="is_fixed_2" onclick="cek_fixed(this.value);" value="0"  {FIX2}/> Tidak
+                    </span>
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label id='text_asset'>Kode Supplier Fixed Asset</label>
+                    <input type='text' name='kode_supp_asset' id='kode_supp_asset' value='{vkode_supp_asset}' />
+                </div>
+            </fieldset>
+            <fieldset class="sxt" style="display: none;">
+                <div>
+                    <label>{Type Supplier}</label>
+                    <input type="checkbox" name="tsupp" value="t" {VCHK}/> Pemeriksan Lab Luar
+                </div>
+            </fieldset>
+
+        </div>
+        <footer>
+            <input class="btn btn-default" onclick="btn_back();" type="button" name="btn_cancel" value="{Batal}" />
+            <input class="btn btn-primary" type="button" onclick="add_data();" name="submit" value="{Simpan}" />
+        </footer>
+    </form>
+</div>
+
+<!-- END: farmasi_add_data_pbf.html

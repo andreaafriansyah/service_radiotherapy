@@ -1,0 +1,75 @@
+<!-- start patient_list_rawat_ambulance_j.html -->
+<table width="100%"><tr>
+    <td bgcolor="677E88"><font color="#FFFFFF"><img src="images/icon/discharge.gif" width="16" align="absmiddle"> 
+      <font color="#FFFFFF">{TITLE}</font> </td>
+  </tr></table>
+
+{PREVNEXT}
+<!--<table width="100%"  cellspacing="2"  >
+  <tr> 
+    <td width="16%" align="center" style="border: outset #eeeeee 2px;" bgcolor="{TABCLR_RI}"><a href="?is_inp=t&mod=patient_inside&{SID}">Pasien 
+      Rawat Inap</a></td>
+    <td width="16%" align="center" style="border: outset #eeeeee 2px;" bgcolor="{TABCLR_RJ}"><a href="?is_inp=f&is_bebas=f&mod=patient_inside&{SID}">Pasien 
+      Rawat Jalan</a></td>
+    <td width="16%" align="center" style="border: outset #eeeeee 2px;" bgcolor="{TABCLR_MC}"><a href="?is_mcu=t&mod=patient_inside&{SID}">Medical 
+      Check Up</a></td>
+    <td width="16%" align="center" style="border: outset #eeeeee 2px;" bgcolor="{TABCLR_BE}"><a href="?is_bebas=t&mod=patient_inside&{SID}">Pasien Bebas</a></td>
+    <td width="17%" >&nbsp;</td>
+  </tr>
+</table>-->
+<table width="100%"  cellspacing="2"  >
+  <tr> 
+    <td width="16%" align="center" style="border: outset #eeeeee 2px;display:{VDISP_RI};" bgcolor="{TABCLR_RI}">{VMENU1}</td>
+    <td width="16%" align="center" style="border: outset #eeeeee 2px;" bgcolor="{TABCLR_RJ}">{VMENU2}</td>
+    <td width="16%" align="center" style="border: outset #eeeeee 2px;" bgcolor="{TABCLR_MC}">{VMENU3}</td>
+    <td width="16%" align="center" style="border: outset #eeeeee 2px;" bgcolor="{TABCLR_BE}">{VMENU4}</td>
+	<form action="?mod={VMOD}&{SID}" method="GET" name="search_pasien">
+    <td width="17%" align="center" nowrap style="display:{VDISP_SRC};">
+	
+	
+		<input type=hidden name=mod value='{VMOD}'> <input type="hidden" name="dest" value="{VDEST}">
+        <input type="text" name="keyword" > <input type=submit name="dosearch" value="Cari"  onClick="if(!checkBlank(search_pasien.keyword))return false;"> 
+    
+	
+	</td>
+	</form>
+  </tr>
+</table>
+<table width="100%"   >
+  <tr align="center" bgcolor="#ADC2B3"> 
+    <td width="7%" rowspan="2"><font color="#000000">No. RM</font></td>
+    <td width="15%"  rowspan="2" bgcolor="#ADC2B3"  onMouseOver="this.style.backgroundColor='#D2DFD6'" onMouseOut="this.style.backgroundColor='#ADC2B3'"> 
+      <font color="#000000"><a href="{ACT_BYNAMA}" onClick="document.locationClick=this.href;return false;">Nama</a></font>	
+    </td>
+    <td width="18%" rowspan="2" bgcolor="#ADC2B3"><font color="#000000">Alamat</font></td>
+    <td width="5%" rowspan="2" style="display : none"><font color="#000000">Tipe 
+      Kunjungan</font></td>
+    <td width="13%" rowspan="2"><font color="#000000">Keterangan</font></td>
+    <td width="10%" rowspan="2" bgcolor="#ADC2B3"  onMouseOver="this.style.backgroundColor='#D2DFD6'" onMouseOut="this.style.backgroundColor='#ADC2B3'"><font color="#000000"><a href="{ACT_BYTGL}" onClick="document.locationClick=this.href;return false;" >Tgl. 
+      Masuk</a></font></td>
+    <td colspan="2" bgcolor="#ADC2B3"  onMouseOver="this.style.backgroundColor='#D2DFD6'" onMouseOut="this.style.backgroundColor='#ADC2B3'"><font color="#000000">Perusahaan</font></td>
+    <!-- <td width="10%"><font color="#000000">Pilihan</font></td> -->
+  </tr>
+  <tr align="center" bgcolor="#ADC2B3"> 
+    <td bgcolor="#ADC2B3"  onMouseOver="this.style.backgroundColor='#D2DFD6'" onMouseOut="this.style.backgroundColor='#ADC2B3'">Nama</td>
+    <td bgcolor="#ADC2B3"  onMouseOver="this.style.backgroundColor='#D2DFD6'" onMouseOut="this.style.backgroundColor='#ADC2B3'">Surat 
+      Jaminan </td>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr align="center" onMouseOut="this.style.backgroundColor='#F5F5F5'" onMouseOver="this.style.backgroundColor='#E0E4E4'" style="BACKGROUND-COLOR:#F5F5F5"> 
+    <td align="center">{VNORM}</td>
+    <td align="left" style="BACKGROUND-COLOR:#F3F3F8"><a href="{HREF}" onClick="{VON}"><img src="images/icon/{VSEX}" alt="{VSEXX}"  > 
+      {VNAMA} </a></td>
+    <td align="left">{VALAMAT}</td>
+    <td align="left" style="display : none">{VTIPE}</td>
+    <td align="left">{VDEPT}</td>
+    <td align="center">{VTGL}</td>
+    <td width="21%" align="center">{VPRSHN}</td>
+    <td width="11%" align="center">{VSRT_JAMIN}</td>
+    <!-- <td>&nbsp;[{PILIH}]</td> -->
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  {KOSONG} 
+</table>
+{PREVNEXT} 
+<!-- end patient_list_rawat_ambulance_j.html -->

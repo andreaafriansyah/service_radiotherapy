@@ -1,0 +1,966 @@
+<!-- start list_stok_opname.html --> 
+<script src="templates/v5/js/plugin/select2/js/select2.min.js"></script>
+<link rel="stylesheet" type="text/css" media="screen, projection" href="{RELPATH}v5/js/plugin/select2/css/select2.min.css">
+<style type="text/css">
+    .select2-container { width: 100% !important; }
+
+    form fieldset div span { padding: 0px 0; margin:0px 0; }
+
+    .select2-container--default .select2-selection--single { padding-left: 5px !important; }
+
+    .select2-results { font-size: 80%; }
+</style>
+<script type="text/javascript">
+$(document).ready(function(){
+    $(".search-toggle a").click(function(){
+        $("#legend").slideToggle();
+    });
+
+    $('#kode_gk').select2();
+    $('#kel_brg').select2();
+});
+</script>
+<div class="general-container">
+
+    <div id="legend">
+        <div class="legend-container">
+            <table width="100%" class="typ2">
+                <tr>
+                    <td colspan="2">Legenda</td>
+                </tr>
+                <tr>
+                    <td width="50%"><span class="block-legend bg-color-pink"></span> Draft</td>
+                    <td width="50%"><span class="block-legend bg-color-green"></span> Final</td>
+                </tr>
+            </table>
+        </div>
+    </div>
+
+    <form name="frm" id="frm" method="post" action="?mod=farmasi_revaluation&cmd=stock_opname_summary&{SID}" class="forms" autocomplete="off">
+        <input name="tgl_freeze" id="tgl_freeze" type="hidden" value="{VTGL_FREEZE}" />
+        <input name="view_data" id="view_data" value="" type="hidden" />
+        <input id="no_alert_keterangan" type="hidden" />
+        <input type="hidden" name="isdraft" id="isdraft" value="{VISDRAFT}" />
+        <header>
+            <div class="search-toggle">
+                <a href="#"><img src="img/info-squared.png" alt="Legenda"></a>
+            </div>
+            {TITLES}
+        </header>
+
+        <div class="padding-10 form-bg">
+
+            <fieldset class="sxt">
+                <div>
+                    <label>Gudang</label>
+                    {SGUDANG}
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>Kategori Barang</label>
+                    {SKEL_BRG}
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>Status Opname</label>
+                    <select name="tampil" id="tampil">
+                        <option value="1" {SELECTED1}>All</option>
+                        <option value="2" {SELECTED2}>Tampilkan yang belum disave {vstat_btn}</option>
+                        <option value="3" {SELECTED3}>Tampilkan yang sudah disave {vstat_btn}</option>
+                    </select>
+                </div>
+            </fieldset>
+            <fieldset class="egt">
+                <div>
+                    <label>Kode Barang</label>
+                    <input type="text" name="mykode_brg" id="mykode_brg" value="{VMYKODE_BRG}" placeholder="CODE" />
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>Nama Barang</label>
+                    <input type="text" name="mynama_brg" id="mynama_brg" value="{VMYNAMA_BRG}" placeholder="Contoh : Paracetamol" />
+                </div>
+            </fieldset>
+            <fieldset class="egt">
+                <div>
+                    <label>Jenis Barang</label>
+                    <select name="jenis_brg" id="jenis_brg">
+                        <option value="f" {SEL1}>Farmasi</option>
+                        <option value="t" {SEL2}>Logistik</option>
+                    </select>                    
+                </div>
+            </fieldset>
+            <fieldset class="egt">
+                <div>
+                    <label>Rak</label>
+                    {VCB_RAK}<span id="loading" style="display: none;"><img src="images/busy.gif" /></span>
+                </div>
+            </fieldset>
+            <fieldset class="egt">
+                <div>
+                    <label>Halaman</label>
+                    <input type="text" name="halstok" id="halstok" value="{VHAL}"/>
+                </div>
+            </fieldset>
+
+        </div>
+
+        <footer>
+
+            <input type="button" class="btn btn-default" value="Print Stock Count" id="btn_print_count" onclick="print_count();" />
+            <input type="button" class="btn btn-default" value="Print Selisih Stock" id="btn_print_selisih" onclick="print_selisih_stock_so();" />
+            <input type="button" class="btn btn-primary" value="View" onclick="tampil_data();" id="btn_view" />
+
+        </footer>
+
+    </form>
+
+    <form id="frm_detail" name="frm_detail" action="?mod=farmasi_revaluation&cmd=act_stock_opname_summary&{SID}" method="post" class="forms" autocomplete="off">
+        <input type="text" name="q" id="q" value="" style="display: none;" /> <!--mencegah keypress enter langsung autosubmit karena hanya ada 1 textbox, sedih amat :( -->
+        <input type="hidden" name="kode_gk_d" id="kode_gk_d" value="" />
+        <input type="hidden" name="kel_brg_d" id="kel_brg_d" value="" />
+        <input type="hidden" name="mrpid_d" id="mrpid_d" value="" />
+        <input type="hidden" name="jenis_brg_d" id="jenis_brg_d" value="" />
+        <input type="hidden" name="tampil_d" id="tampil_d" value="" />
+        <input type="hidden" name="halstok_d" id="halstok_d" value="" />
+        <input type="hidden" name="mykode_brg_d" id="mykode_brg_d" value="" />
+        <input type="hidden" name="mynama_brg_d" id="mynama_brg_d" value="" />
+        <input type="hidden" name="isdraft_d" id="isdraft_d" value="{VISDRAFT}" />
+        <input name="stid" type="hidden" id="stid" value="{VSTID}" />
+        <input type="hidden" name="sisa_stok" id="sisa_stok" value="{VSISA}" />
+
+        <table width="100%" id="list_barang" class="typ1 strp noborder">
+          <thead align="center"> 
+            <tr style="border-bottom: 1px solid #ccc;">
+							<th colspan="13"><input type="text" id="skode_brg" name="skode_brg" placeholder="Scan item barcode disini untuk pencarian barang individual [F4]" width="100%" onkeypress="return cek_angka_positif(event);" style="width: 100%; padding: 5px;" /></th>
+            </tr>
+            <tr>
+							<th width="1%">Rak</th>
+							<th width="8%">Kode Barang</th>
+							<th>Nama Barang</th>
+							<th width="8%">Unit</th>
+							<th width="8%">HNA</th>
+							<th width="8%">Stok Sistem</th>
+							<th width="8%">Stok Fisik</th>
+							<th width="8%">Selisih</th>
+							<th width="8%">Pergerakan</th>
+							<th width="8%">Adjustment</th>
+							<th width="8%">Stok Akhir</th>
+							<th width="8%">Keterangan</th>
+							<th width="8%">Action</th>
+            </tr>
+            </thead>
+        	<tbody>
+          </tbody>
+          <tfoot style="border-bottom: 1px solid #ccc;">
+          <tr>
+                <td>{PREV}</td>
+                <td colspan="11">&nbsp;</td>
+                <td align="right">{NEXT}</td>
+          </tr>
+          </tfoot>
+        </table>
+
+        <footer>
+            <input class="btn btn-default" type="button" value="Samakan Stok" onclick="samakan_stok();" style="display: none;" />
+            <input class="btn btn-default" type="button" value="Nolkan Stok Fisik" onclick="nolkan_stok();" />
+            <input class="btn btn-primary" type="button" value="Save {vstat_btn} This Page" id="save_data" onclick="proses_all();" />
+        </footer>
+    </form>
+
+
+</div>
+
+<script type="text/javascript" src="assets/scripts/jquery.chainedSelects.js"></script>
+<script type="text/javascript">
+
+function tampil_data(){
+    
+    if(document.getElementById('kode_gk').value==''){
+        
+        alert('Gudang belum dipilih !');
+        return false;
+    }
+    
+    document.getElementById('view_data').value = 'yes';
+    document.getElementById('frm').submit();
+}
+
+function print_count(){
+    
+    var kode_gk   = document.getElementById('kode_gk').value;
+	var isdraft   = document.getElementById('isdraft').value;
+    var kel_brg   = document.getElementById('kel_brg').value;
+    var mrpid     = (document.getElementById('mrpid').value=='')?'0':document.getElementById('mrpid').value;
+    var jenis_brg = document.getElementById('jenis_brg').value;
+    var stid      = document.getElementById('stid').value;
+    var mynama_brg      = document.getElementById('mynama_brg').value;
+    var tampil    = document.getElementById('tampil').value;
+   
+    if(kode_gk=='')
+        alert('Gudang belum dipilih !');
+    else
+        window.open('print.php?mod=farmasi_revaluation_popup&cmd=print_stockcount_summary&kel_brg='+kel_brg+'&kode_gk='+kode_gk+'&isdraft='+isdraft+'&jenis_brg='+jenis_brg+'&mrpid='+mrpid+'&stid='+stid+'&mynama_brg='+mynama_brg+'&tampil='+tampil,'Window1','menubar=no,scrollbars=yes,,toolbar=no');
+}
+
+function print_selisih_stock_so(){
+    
+    var kode_gk   = document.getElementById('kode_gk').value;
+	var isdraft   = document.getElementById('isdraft').value;
+    var kel_brg   = document.getElementById('kel_brg').value;
+    var mrpid     = (document.getElementById('mrpid').value=='')?'0':document.getElementById('mrpid').value;
+    var jenis_brg = document.getElementById('jenis_brg').value;
+    var stid      = document.getElementById('stid').value;
+    var tampil    = document.getElementById('tampil').value;
+   
+    if(kode_gk=='')
+        alert('Gudang belum dipilih !');
+    else
+        window.open('print.php?mod=farmasi_revaluation_popup&cmd=print_selisih_stock_so&kel_brg='+kel_brg+'&kode_gk='+kode_gk+'&isdraft='+isdraft+'&jenis_brg='+jenis_brg+'&mrpid='+mrpid+'&stid='+stid+'&tampil='+tampil,'print_selisih_so','menubar=no,scrollbars=yes,,toolbar=no');
+}
+
+function cek_angka_positif(e){
+    var ank=e.charCode? e.charCode : e.keyCode;
+    if ((ank!=8) && (ank!=46) && (!(ank>=37)||!(ank<=40))){        
+        if ((ank<48||ank>57) && (ank!=9)){ 
+            return false;
+        }
+    }
+}
+
+function cek_angka(e){
+    var ank=e.charCode? e.charCode : e.keyCode;
+    
+    if ((ank!=8) && (ank!=46) && (ank!=45) && (!(ank>=37)||!(ank<=40))){        
+        if ((ank<48||ank>57) && (ank!=9)){ 
+            return false;
+        }
+    }
+}
+
+
+function get_stok_akhir(id){
+    
+    document.getElementsByName('stok_fisik[]')[id].value = (document.getElementsByName('stok_fisik[]')[id].value=='')?'0':document.getElementsByName('stok_fisik[]')[id].value;
+    var nama_brg    = document.getElementsByName('nama_brg[]')[id].value,
+        stok_sistem = document.getElementsByName('stok_sistem[]')[id].value,
+        stok_fisik  = document.getElementsByName('stok_fisik[]'),
+        pergerakan  = parseFloat(document.getElementsByName('pergerakan[]')[id].value);
+    
+    var selisih = parseFloat(stok_fisik[id].value) - parseFloat(stok_sistem);
+    
+    document.getElementsByName('selisih[]')[id].value = selisih;
+    
+    var stok_akhir = parseFloat(stok_fisik[id].value) + (pergerakan);
+    
+    document.getElementsByName('adjustment[]')[id].value = selisih;
+    
+    if(stok_akhir < 0 ){
+        
+        alert('Terjadi pergerakan menyebabkan stok akhir minus !');
+        
+        return false;
+    }
+    else{
+        
+        document.getElementsByName('stok_akhir[]')[id].value = stok_akhir;
+    }
+        
+}
+
+function recalculate_stok_akhir(id){
+    
+    var adjustment_ori = document.getElementsByName('adjustment[]')[id].value;
+    document.getElementsByName('adjustment[]')[id].value = (document.getElementsByName('adjustment[]')[id].value=='')?'0':document.getElementsByName('adjustment[]')[id].value;
+    var nama_brg    = document.getElementsByName('nama_brg[]')[id].value,
+        stok_sistem = document.getElementsByName('stok_sistem[]')[id].value,
+        adjustment  = parseFloat(document.getElementsByName('adjustment[]')[id].value),
+        pergerakan  = parseFloat(document.getElementsByName('pergerakan[]')[id].value);
+    
+    var stok_akhir = parseFloat(stok_sistem) + (pergerakan) + (adjustment);
+    
+    if(stok_akhir < 0 ){
+        
+        alert('Adjustment menyebabkan stok akhir minus !');
+        document.getElementsByName('adjustment[]')[id].value = adjustment_ori;
+        return false;
+    }
+    else{
+        document.getElementsByName('keterangan[]')[id].value = 'Koreksi Adjustment';
+        document.getElementsByName('stok_akhir[]')[id].value = stok_akhir;
+    }
+        
+}
+
+function addItem(kode_brg,nama_brg,kode_satuan,exp_date,stok_sistem,stok_fisik,pergerakan,selisih,adjustment, stok_akhir, keterangan, is_save_take, is_save_adj, stidd, mbid,hna, nama_rak, all_data)
+{
+	var tblList     = document.getElementById("list_barang");
+    var tblBody     = tblList.tBodies[0];
+	var lastRow     = tblBody.rows.length;
+	var row         = tblBody.insertRow(lastRow);
+	var kode_gk     = document.frm.kode_gk.options[document.frm.kode_gk.selectedIndex].value;
+    var tgl_freeze  = document.getElementById('tgl_freeze').value;
+
+		/* Apa yang ada di benak pembuat kode seperti ini?!?!?!
+		if(keterangan){ 
+			var combobox   = "{COMBO_"+keterangan+"}";
+		}else{
+			var combobox   = "{COMBO_KETERANGAN}";
+		}
+		*/
+   
+		var combobox   = $("{COMBO_KETERANGAN}");
+		combobox.attr('data-index', lastRow+1);
+		combobox.attr('data-kode_brg', kode_brg);
+
+    if(is_save_take=='t')
+    row.setAttribute("style", "background: #FFE4E4;");
+    
+    if(is_save_adj=='t')
+    row.setAttribute("style", "background: #92FFBE;");
+
+    row.setAttribute("row-index", lastRow);
+
+    var newCell        = row.insertCell(0);
+    newCell.innerHTML  = nama_rak;
+    
+    var newCell0        = row.insertCell(1);
+    newCell0.style      = 'white-space:nowrap;';
+    newCell0.innerHTML  = kode_brg;
+    newCell0.innerHTML += "<input type='hidden' name='kode_brg[]' id='kode_brg[]' value='"+kode_brg+"' />";
+    newCell0.innerHTML += "<input type='hidden' name='mbid[]' id='mbid[]' value='"+mbid+"' />";
+    newCell0.innerHTML += "<input type='hidden' name='stidd[]' id='stidd[]' value='"+stidd+"' />";
+	newCell0.innerHTML += "<input type='hidden' name='is_save_take[]' id='is_save_take[]' value='"+is_save_take+"' />";
+    newCell0.innerHTML += "<input type='hidden' name='is_save_adj[]' id='is_save_adj[]' value='"+is_save_adj+"' />";
+    
+	var newCell1 = row.insertCell(2);
+    newCell1.style      = 'white-space:nowrap;';
+	newCell1.innerHTML = nama_brg+"<input type='hidden' name='nama_brg[]' id='nama_brg[]' value='"+nama_brg+"' />";
+    
+    var newCell2 = row.insertCell(3);
+    newCell2.style      = 'white-space:nowrap;';
+	newCell2.innerHTML = kode_satuan+"<input type='hidden' name='kode_satuan[]' id='kode_satuan[]' value='"+kode_satuan+"' />";
+    
+	var newCell3 = row.insertCell(4);
+	newCell3.innerHTML = float2FormatMoney(Math.round(hna));
+	newCell3.align ="right";
+	
+	var newCell4 = row.insertCell(5);
+	newCell4.innerHTML = "<img src=\"images/loading16x16.gif\">";
+    newCell4.align ="center";
+        
+	var newCell5 = row.insertCell(6);
+    // newCell5.innerHTML = "<input type='text' id='stok_fisik[]' name='stok_fisik[]' class=\"need-tab\" onkeypress=\"return cek_angka_positif(event);\" onkeyup='get_stok_akhir("+lastRow+");' size='4' style='text-align:right;' value='"+stok_fisik+"' />";
+	newCell5.innerHTML = "<input type='text' id='stok_fisik[]' name='stok_fisik[]' class=\"need-tab\" onkeypress=\"return cek_angka_positif(event);\" onchange='get_stok_akhir("+lastRow+");' size='4' style='text-align:right;' value='"+stok_fisik+"' />";
+	newCell5.align ="center";
+    
+	var newCell6 = row.insertCell(7);
+	newCell6.innerHTML = "<input type='text' name='selisih[]' id='selisih[]' value='"+selisih+"' readonly='readonly' size='4' style='text-align:right;' />";
+    newCell6.align ="right";
+    
+    var newCell7 = row.insertCell(8);
+    newCell7.align ="center";
+	newCell7.innerHTML = "<img src=\"images/loading16x16.gif\">";
+    
+	var newCell8 = row.insertCell(9);
+    // newCell8.innerHTML = '<input type="text" name="adjustment[]" id="adjustment[]" class="need-tab" onkeypress=\"return cek_angka(event);\" size="4" value="'+adjustment+'" onkeyup="recalculate_stok_akhir('+lastRow+');" style="text-align:right;" readonly="readonly" />';
+	newCell8.innerHTML = '<input type="text" name="adjustment[]" id="adjustment[]" class="need-tab" onkeypress=\"return cek_angka(event);\" size="4" value="'+adjustment+'" onchange="recalculate_stok_akhir('+lastRow+');" style="text-align:right;" readonly="readonly" />';
+    newCell8.align ="center";
+    
+	var newCell9 = row.insertCell(10);
+	newCell9.innerHTML = '<input type="text" readonly="readonly" name="stok_akhir[]" id="stok_akhir[]" size="4" value="'+stok_akhir+'" style="text-align:right;" />';
+    newCell9.align ="center";
+    
+    var newCell10 = row.insertCell(11);
+	//newCell10.innerHTML = '<input type="text" name="keterangan[]" id="keterangan[]" value="'+keterangan+'" />';
+    // newCell10.innerHTML = combobox;
+    newCell10.innerHTML = combobox.prop('outerHTML');
+    
+    var newCell11 = row.insertCell(12);
+    newCell11.align ="center";
+    if(is_save_adj!='t')
+	newCell11.innerHTML = "<input type='button' class='btn btn-primary' value='save {vstat_btn}' name='btn_simpan_row[]' onclick='proses_one_row("+lastRow+",this);' />";
+    else
+    newCell11.innerHTML ="";
+    
+    if(all_data==''){
+        
+        $.ajax({
+            url : "index.php?mod=farmasi_revaluation&cmd=get_stok",
+            type: "POST",
+            data: { 'kode_brg':kode_brg,'kode_gk':kode_gk, 'tgl_freeze': tgl_freeze },
+            success: function(data){
+                
+                var hasil = $.evalJSON(data);
+                
+                newCell4.innerHTML  = "<input type='hidden' name='stok_sistem[]' id='stok_sistem[]' value='"+hasil[0]*1+"' />"+hasil[0]*1;
+                newCell4.innerHTML += "<input type='hidden' name='exp_date[]' id='exp_date[]' value='"+hasil[2]+"' />";
+                
+                newCell7.innerHTML = "<input type='hidden' name='pergerakan[]' id='pergerakan[]' value='"+hasil[1]*1+"' />"+hasil[1]*1;
+                
+                if(stok_fisik!=''){
+                    
+                    get_stok_akhir(lastRow);    
+                }
+            }
+        });
+    }
+    else{
+        
+        newCell4.innerHTML  = "<input type='hidden' name='stok_sistem[]' id='stok_sistem[]' value='"+stok_sistem*1+"' />"+stok_sistem*1;
+        newCell4.innerHTML += "<input type='hidden' name='exp_date[]' id='exp_date[]' value='"+exp_date+"' />";
+                
+        newCell7.innerHTML = "<input type='hidden' name='pergerakan[]' id='pergerakan[]' value='"+pergerakan*1+"' />"+pergerakan*1;
+    }
+
+		if (keterangan) {
+			let ket_target = $(`[name="keterangan[]"][data-index="${lastRow+1}"]`);
+			if (ket_target.find(`option[value="${keterangan}"]`).length > 0) {
+				ket_target.find(`option[value="${keterangan}"]`).attr('selected', true);
+			} else {
+				ket_target.find(`option[value="lain lain"]`).attr('selected', true);
+			}
+			ket_target.trigger('change');
+
+			// setelah trigger change cek lagi karna kalo "lain lain" jadi text
+			ket_target = $(`[name="keterangan[]"][data-index="${lastRow+1}"]`);
+			if (ket_target.attr('type') == 'text') {
+				ket_target.val(keterangan);
+			}
+		}
+    
+    document.getElementById('skode_brg').value = '';
+    document.getElementsByName('stok_fisik[]')[lastRow].focus();
+}
+
+
+function clear_list(){
+    
+    var tblList     = document.getElementById("list_barang");
+    tblList.tBodies[0].innerHTML = '';
+}
+
+function samakan_stok(){
+    
+    var tblList    = document.getElementById("list_barang");
+    var tblBody    = tblList.tBodies[0];
+    var kode_brg   = document.getElementsByName('kode_brg[]');
+    if(tblBody.rows.length<1) {
+                
+        return false;
+        
+    } else {
+        
+        if(confirm('Stok fisik akan disamakan dengan stok sistem ?')){
+            
+            for(var i=0;i<kode_brg.length;i++) {
+            
+                document.getElementsByName('stok_fisik[]')[i].value = document.getElementsByName('stok_sistem[]')[i].value;
+                
+                get_stok_akhir(i); 
+            }    
+        }
+        
+    }
+}
+
+function cek_nilai(id)
+{
+    if(id.value=='lain lain')
+    {
+			let cek = $('#no_alert_keterangan').val() == 't' ? true : confirm('Apakah anda yakin akan merubah dropdown ke free text ? ');
+        if(cek)
+        {
+						let index = $(id).data('index');
+						let kode_brg = $(id).data('kode_brg');
+						console.log({ index, kode_brg });
+						let options = {
+							'type': 'text',
+							'value': '',
+							'name': 'keterangan[]',
+							'id': 'keterangan[]',
+							'onKeyUp': 'cek_nila2(this)',
+							'data-index': index,
+							'data-kode_brg': kode_brg,
+						};
+            $(id).replaceWith($('<input/>', options));  
+        }
+    }
+}
+
+function cek_nila2(id)
+{
+    var a = "{COMBO_KETERANGAN}";
+
+    if(id.value == '0')
+        {
+            if(confirm('Apakah anda yakin akan merubah free text ke dropdown ?'))
+                {
+                    $(id).replaceWith(a);
+                }
+        }
+}
+
+function nolkan_stok(){
+    
+    var tblList    = document.getElementById("list_barang");
+    var tblBody    = tblList.tBodies[0];
+    var kode_brg   = document.getElementsByName('kode_brg[]');
+    if(tblBody.rows.length<1) {
+                
+        return false;
+        
+    } else {
+        
+        if(confirm('Stok fisik akan dinolkan ?')){
+            
+            for(var i=0;i<kode_brg.length;i++) {
+            
+                document.getElementsByName('stok_fisik[]')[i].value = '0';
+                
+                get_stok_akhir(i); 
+            }    
+        }
+        
+    }
+}
+
+function proses_all(){
+    
+    var tblList    = document.getElementById("list_barang");
+    var tblBody    = tblList.tBodies[0];
+    var kode_brg   = document.getElementsByName('kode_brg[]');
+    var nama_brg   = document.getElementsByName('nama_brg[]');
+    var stok_fisik = document.getElementsByName('stok_fisik[]');
+    var stok_akhir = document.getElementsByName('stok_akhir[]');
+    var selisih = document.getElementsByName('selisih[]');
+    var keterangan = document.getElementsByName('keterangan[]');
+
+    if(tblBody.rows.length<1) {
+        
+        alert('List barang yang akan di Stock Opname belum diinput !');
+        
+        return false;
+        
+    } else {
+        
+        for(var i=0;i<kode_brg.length;i++) {
+            for(var j=0;j<kode_brg.length;j++) {
+                if((kode_brg[i].value==kode_brg[j].value) && (j != i)) {
+                    alert('Warning : Item '+nama_brg[i].value+' diinput lebih dari satu kali !');
+                    return false;
+                }
+            }
+            
+            if(stok_fisik[i].value=='') {
+                alert('Stok fisik '+nama_brg[i].value+' belum diisi !');
+                stok_fisik[i].focus();
+                return false;
+            }
+            
+            if((stok_akhir[i].value=='') || (parseFloat(stok_akhir[i].value)<0)) {
+                alert('Stok akhir '+nama_brg[i].value+' minus !');
+                stok_akhir[i].focus();
+                return false;
+            }
+
+            if (parseFloat(selisih[i].value) && !keterangan[i].value) {
+                alert(nama_brg[i].value+' selisih,  keterangan harus diisi !');
+                return false;
+            }
+        }
+    }
+    
+    if(confirm('Pastikan data-data telah diinput dengan benar. Lanjutkan proses ?')){
+        document.getElementById('kode_gk_d').value = document.getElementById('kode_gk').value;
+        document.getElementById('kel_brg_d').value = document.getElementById('kel_brg').value;
+        document.getElementById('mrpid_d').value = document.getElementById('mrpid').value;
+        document.getElementById('jenis_brg_d').value = document.getElementById('jenis_brg').value;
+        document.getElementById('tampil_d').value = document.getElementById('tampil').value;
+        document.getElementById('halstok_d').value = document.getElementById('halstok').value;
+        document.getElementById('mykode_brg_d').value = document.getElementById('mykode_brg').value;
+        document.getElementById('mynama_brg_d').value = document.getElementById('mynama_brg').value;
+        document.getElementById('isdraft_d').value = document.getElementById('isdraft').value;         
+        document.getElementById('frm_detail').submit();
+    }
+}
+
+function proses_one_row(id,obj_btn_simpan_row){
+    var tblList     = document.getElementById("list_barang"),
+        tblBody     = tblList.tBodies[0],
+        kode_brg    = document.getElementsByName('kode_brg[]')[id].value,
+        nama_brg    = document.getElementsByName('nama_brg[]')[id].value,
+        kode_satuan = document.getElementsByName('kode_satuan[]')[id].value,
+        exp_date    = document.getElementsByName('exp_date[]')[id].value,
+        stok_sistem = document.getElementsByName('stok_sistem[]')[id].value,
+        stok_fisik  = document.getElementsByName('stok_fisik[]')[id].value,
+        selisih     = document.getElementsByName('selisih[]')[id].value,
+        pergerakan  = document.getElementsByName('pergerakan[]')[id].value,
+        adjustment  = document.getElementsByName('adjustment[]')[id].value,
+        stok_akhir  = document.getElementsByName('stok_akhir[]')[id].value,
+        keterangan  = document.getElementsByName('keterangan[]')[id].value,
+        stidd       = document.getElementsByName('stidd[]')[id].value,
+        kode_gk     = document.getElementById('kode_gk').value,
+        stid        = document.getElementById('stid').value,
+        isdraft     = document.getElementById('isdraft').value;
+        
+        if(stok_fisik==''){
+            
+            alert('Stok fisik '+nama_brg+' belum diisi !');
+            
+            return false;
+        }
+        
+        if (stok_akhir == '' || parseFloat(stok_akhir) < 0) {
+            
+            alert('Stok akhir '+nama_brg+' minus !');
+            
+            return false;
+        }
+
+        if (parseFloat(selisih) && !keterangan) {
+						alert(nama_brg+' selisih,  keterangan harus diisi !');
+						return false;
+        }
+
+        if (parseFloat(selisih)) {
+						// alert(nama_brg+' selisih,  proses dapat dilanjutkan ');
+						// return false;
+        }
+
+        if(confirm('Pastikan data '+nama_brg+' telah diinput dengan benar. Lanjutkan proses simpan ?')){
+            
+            //document.getElementsByName('btn_simpan_row[]')[id].value = 'Please Wait';
+            obj_btn_simpan_row.value = 'Please Wait';
+            
+            //document.getElementsByName('btn_simpan_row[]')[id].disabled = true;
+            obj_btn_simpan_row.disabled = true;
+            
+            $.post('?mod=farmasi_revaluation&cmd=act_stock_opname_summary',
+                    {   'kode_brg[]':kode_brg, 
+                        'kode_satuan[]':kode_satuan,
+                        'exp_date[]':exp_date,
+                        'stok_sistem[]':stok_sistem,
+                        'stok_fisik[]':stok_fisik,
+                        'selisih[]':selisih,
+                        'pergerakan[]':pergerakan,
+                        'adjustment[]':adjustment,
+                        'stok_akhir[]':stok_akhir,
+                        'keterangan[]':keterangan,
+                        'stidd[]':stidd,
+                        'from':'one_row',
+                        'stid':stid,
+                        'kode_gk_d':kode_gk,
+                        'isdraft_d':isdraft
+                    },
+                    function(data){
+                        //document.getElementsByName('btn_simpan_row[]')[id].value = 'Save {vstat_btn}';
+                        obj_btn_simpan_row.value = 'Save {vstat_btn}';
+            
+                        //document.getElementsByName('btn_simpan_row[]')[id].disabled = false;
+                        obj_btn_simpan_row.disabled = false;
+                        
+                        var hasil = $.evalJSON(data);
+                        if(hasil[0].status=='1'){
+                            
+                            if(isdraft=='t')
+                            tblBody.rows[id].setAttribute('style','background: #FFE4E4;');
+                            else
+                            tblBody.rows[id].setAttribute('style','background: #92FFBE;');
+                            
+                            document.getElementsByName('stidd[]')[id].value = hasil[1].stidd;
+                            
+                            alert('Data telah disimpan !');
+                        }
+                        else if(hasil[0].status=='2'){
+                         
+                            alert('WAC / Harga barang '+nama_brg+' beli tidak tersedia.\nSetting master harga beli terlebih dahulu !');
+                        }
+                        else if(hasil[0].status=='3'){
+                            
+                            alert('Terjadi pergerakan menyebabkan stok akhir minus !');
+                            
+                            var tgl_freeze = document.getElementById('tgl_freeze').value;
+                            //load ulang pergerakan
+                            $.ajax({
+                                url : "index.php?mod=farmasi_revaluation&cmd=get_stok",
+                                type: "POST",
+                                data: { 'kode_brg':kode_brg,'kode_gk':kode_gk, 'tgl_freeze': tgl_freeze },
+                                success: function(data){
+                                    
+                                    var hasil = $.evalJSON(data);
+                                    tblBody.rows[id].cells[6].innerHTML = "<input type='hidden' name='pergerakan[]' id='pergerakan[]' value='"+hasil[1]*1+"' />"+hasil[1]*1;
+                                    tblBody.rows[id].cells[10].innerHTML = "";
+                                    get_stok_akhir(id);
+                                }
+                            });
+                        }
+                        else{
+                            
+                            alert('Proses gagal !');
+                        }
+            });    
+        }
+        
+}
+
+$(document).ready(function(){
+    
+    $(document).bind('keydown', 'f4',function (){
+		$('#skode_brg').focus();
+	});
+    
+    $('#skode_brg').bind('keypress', function(e)
+    {
+         if(e.keyCode == 13)
+         {
+             if(this.value=='') return false;
+             
+             var tgl_freeze = document.getElementById('tgl_freeze').value,
+                 kode_gk = document.getElementById('kode_gk').value,
+                 jenis_brg = document.getElementById('jenis_brg').value,
+                 mbid = this.value,
+                 stid = document.getElementById('stid').value;
+             
+             var kodeBrgList = document.getElementsByName('mbid[]'),
+                 nama_brg = document.getElementsByName('nama_brg[]');
+             
+             if(kodeBrgList.length >= 30){
+                
+                this.value = '';
+                alert('Maksimum input 30 data !');
+                return false;
+             }
+             
+             for(var i=0;i<kodeBrgList.length;i++) {
+                if((mbid==kodeBrgList[i].value)) {
+                    //alert('Obat '+nama_brg[i].value+' telah berada dilist !');
+                    document.getElementsByName('stok_fisik[]')[i].focus();
+                    $('#skode_brg').val('');
+                    return false;
+                }        
+             }
+             document.getElementById('skode_brg').disabled= true;
+             $.post('?mod=farmasi_revaluation&cmd=get_item',{kode_gk:kode_gk,mbid:mbid,stid:stid},function(data){
+                
+                var hasil = $.evalJSON(data);
+                        
+                if(hasil[0].status=='1'){
+                
+                var stok_fisik = (hasil[1].stok_fisik==null)?'':hasil[1].stok_fisik,
+                    selisih     = (hasil[1].selisih==null)?'':hasil[1].selisih,
+                    adjustment = (hasil[1].adjustment==null)?'':hasil[1].adjustment;
+                
+                addItem(hasil[1].kode_brg,hasil[1].nama_brg,hasil[1].kode_satuan,hasil[1].exp_date,hasil[1].stok_sistem,stok_fisik,hasil[1].pergerakan,selisih,adjustment,'',hasil[1].keterangan,hasil[1].is_save_take,hasil[1].is_save_adj,hasil[1].stidd,hasil[1].mbid,hasil[1].harga_dasar, hasil[1].nama_rak, '');
+                
+                var sisa_stok = document.getElementById('sisa_stok').value;
+                
+                sisa_stok = sisa_stok - 1;
+                
+                document.getElementById('vsisa_stok').innerHTML = sisa_stok;
+                
+                document.getElementById('sisa_stok').value = sisa_stok;
+                
+                } else {
+                    $('#skode_brg').val('');
+                    alert('Barang tidak ditemukan di gudang '+$('select[name=kode_gk] option:selected').text());
+                }
+                
+                document.getElementById('skode_brg').disabled= false;
+             });
+         }
+    });
+    
+    jQuery.fn.chainSelect = function( target, settings ) 
+    {
+      return this.each( function()
+      {
+    	$(this).change( function( ) 
+    	{
+    		settings = jQuery.extend(
+    		{
+    			after : null,
+    			before : null,
+                //param : array(),
+    			usePost : false,
+                url : null,
+    			defaultValue : null,
+    			parameters : {'_id' : $(this).attr('id'), '_name' : $(this).attr('name')}
+            } , settings);
+    
+    		settings.parameters._value =  $(this).val();
+            
+    		if (settings.before != null) 
+    		{
+    			settings.before( target );
+    		}
+    
+    		ajaxCallback = function(data, textStatus) 
+    		{
+    			$(target).html("");//clear old options
+    			data = eval(data);//get json array
+    			for (i = 0; i < data.length; i++)//iterate over all options
+    			{
+    			  for ( key in data[i] )//get key => value
+    			  {	
+    					$(target).get(0).add(new Option(data[i][key],[key]), document.all ? i : null);
+                  }
+    			}
+    
+    			if (settings.defaultValue != null)
+    			{
+    				$(target).val(settings.defaultValue);//select default value
+    			} else
+    			{
+    				$("option:first", target).attr( "selected", "selected" );//select first option
+    			}
+    
+    			if (settings.after != null) 
+    			{
+    				settings.after(target);
+    			}
+    
+    			$(target).change();//call next chain
+    		};
+                
+    		if (settings.usePost == true)
+    		{
+    			$.post( settings.url, settings.parameters, ajaxCallback );
+			$('#skode_brg').focus();
+    		} else
+    		{
+    		    //$.get( url, settings.parameters, ajaxCallback );
+    			$.get( settings.url, settings.parameters, ajaxCallback );
+			$('#skode_brg').focus();
+    		}
+    	});
+      });
+    };
+
+    $(function(){
+        $('#kode_gk').chainSelect('#mrpid',
+        {
+        
+        	before:function (target) //before request hide the target combobox and display the loading message
+        	{ 
+        		$("#loading").css("display","inline");
+        		$(target).css("display","none");
+        	},
+        	after:function (target) //after request show the target combobox and hide the loading message
+        	{ 
+        		$("#loading").css("display","none");
+        		$(target).css("display","inline");
+        	},
+            url:'?mod=farmasi_revaluation&cmd=get_rak'
+        });
+    });
+    
+   $('#kode_gk').bind('change',function(){
+    
+        $('#vstok_all').html('<img src="images/9.gif" />');
+        $('#vsisa_stok').html('<img src="images/9.gif" />');
+        document.getElementById('skode_brg').setAttribute('readonly','readonly');
+        
+        clear_list();
+        document.getElementById('btn_view').setAttribute('disabled','disabled');
+        document.getElementById('btn_print_count').setAttribute('disabled','disabled');
+        if(this.value!=''){
+      
+          document.getElementById('skode_brg').value = 'Please wait . . .';
+          
+          $.post("?mod=farmasi_revaluation&cmd=get_total_barang_gudang",{'kode_gk':this.value,'jenis_brg':$('#jenis_brg').val()}, function(data) {
+                var hasil = $.evalJSON(data);
+                $('#vstok_all').html(hasil[0]);
+                $('#vsisa_stok').html(hasil[3]);
+                $('#tgl_freeze').val(hasil[1]);
+                $('#stid').val(hasil[2]);
+                $('#sisa_stok').val(hasil[3]);
+                document.getElementById('skode_brg').value = '';
+                document.getElementById('skode_brg').removeAttribute('readonly');
+                document.getElementById('btn_view').removeAttribute('disabled');
+                document.getElementById('btn_print_count').removeAttribute('disabled');
+          });
+       }
+       else{
+        
+           $('#vstok_all').html('0');
+           $('#vsisa_stok').html('0');
+           $('#sisa_stok').val('0');
+           $('#tgl_freeze').val('');
+           $('#stid').val('');
+           document.getElementById('btn_view').removeAttribute('disabled');
+           document.getElementById('btn_print_count').removeAttribute('disabled');
+           document.getElementById('skode_brg').value = 'Gudang Belum Dipilih !';
+       }
+       
+        
+   });
+   
+   $('#jenis_brg').bind('change',function(){
+        
+        var $kode_gk = $('#kode_gk').val();
+        
+        clear_list();
+        if($kode_gk != ''){
+        
+            $('#vstok_all').html('<img src="images/9.gif" />');
+            $('#vsisa_stok').html('<img src="images/9.gif" />');
+            
+            $.post("?mod=farmasi_revaluation&cmd=get_total_barang_gudang",{'jenis_brg':this.value,'kode_gk':$kode_gk}, function(data) {
+                var hasil = $.evalJSON(data);
+                $('#vstok_all').html(hasil[0]);
+                $('#vsisa_stok').html(hasil[3]);
+                $('#tgl_freeze').val(hasil[1]);
+                $('#stid').val(hasil[2]);
+                $('#sisa_stok').val(hasil[3]);
+            });
+        }
+        if(this.value==''){
+      
+          document.getElementById('skode_brg').setAttribute('readonly','readonly');
+          $('#sisa_stok').val('0');
+        }
+        else{
+        
+          document.getElementById('skode_brg').removeAttribute('readonly');
+        }
+   });
+   
+   if($('#kode_gk').val()==''){
+      
+      document.getElementById('skode_brg').setAttribute('readonly','readonly');
+   }
+   else{
+    
+      document.getElementById('skode_brg').removeAttribute('readonly');
+   }
+
+	$('.need-tab').off('keydown').on('keydown', function (event) {
+		console.log(event.which);
+		if (event.which == 9) {
+			let el = $(this);
+			let index = el.parent().parent().index();
+			let name = el.attr('name');
+			console.log({ index, name });
+			console.log($(`[name="${name}"]:eq(${index+1})`));
+			$(`[name="${name}"]:eq(${index+1})`).focus();
+			$(`[name="${name}"]:eq(${index+1})`).focus();
+			return false;
+		}
+	});
+   
+});
+
+$('#no_alert_keterangan').val('t');
+
+<!-- BEGIN DYNAMIC BLOCK: row -->
+addItem('{vkode_brg}','{vnama_brg}','{vkode_satuan}','{vexp_date}','{vstok_sistem}','{vstok_fisik}','{vpergerakan}','{vselisih}','{vadjustment}', '{vstok_akhir}','{vketerangan}','{vis_save_take}', '{vis_save_adj}', '{vstidd}','{vmbid}','{vhna}', '{vnama_rak}','yes')
+<!-- END DYNAMIC BLOCK: row -->
+
+$('#no_alert_keterangan').val('f');
+
+</script>
+<!-- end pharmacy_depot_stock_take.html -->

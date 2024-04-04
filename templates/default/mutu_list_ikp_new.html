@@ -1,0 +1,209 @@
+<!-- START: mutu_list_ikp_new.html -->
+
+<script type="text/javascript">
+
+	function open_new(){
+		window.location.replace("?mod=mutu&cmd=mutu_list_ikp_new_add");
+	}
+
+	function do_printxls (type) {
+		$link = "printnew.php?mod=mutu_nh&cmd=mutu_list_ikp_new";
+		$link += "&tgl1="+frm.tgl1.value;
+		$link += "&tgl2="+frm.tgl2.value;
+
+		if (type == 1) {
+			$link += "&is_excel=yes";
+			window.location.replace($link);
+		} else {
+			$link += "&is_print=yes";
+			popFullScreen($link);
+		};
+	}
+
+  function change_utama(x)
+  {
+    window.location.replace('?mod=mutu&cmd=mutu_list_ikp_new&tgl1={TGL}&tgl2={TGL2}&utama='+x);
+  }
+
+  function change_sub1(x)
+  {
+    window.location.replace('?mod=mutu&cmd=mutu_list_ikp_new&tgl1={TGL}&tgl2={TGL2}&utama={utama}&sub1='+x);
+  }
+
+  function change_sub2(x)
+  {
+    window.location.replace('?mod=mutu&cmd=mutu_list_ikp_new&tgl1={TGL}&tgl2={TGL2}&utama={utama}&sub1={sub1}&sub2='+x);
+  }
+
+  function change_sub3(x)
+  {
+    window.location.replace('?mod=mutu&cmd=mutu_list_ikp_new&tgl1={TGL}&tgl2={TGL2}&utama={utama}&sub1={sub1}&sub2={sub2}&sub3='+x);
+  }
+</script>
+
+
+<div class="general-container">
+	<form name="frm" id="frm" method="POST" action="?mod=mutu&cmd=mutu_list_ikp_new&{SID}" class="forms">
+		<header>{TITLE}</header>
+		<div class="padding-10 form-bg">
+			<fieldset class="fth">
+				<div id="datesel">
+					<label for="" class="float-fix">Periode</label>
+					<input type="text" class="float" style="width:30%" name="tgl1" id="tgl1" size="20" maxlength="10" readonly="readonly" value="{TGL}" /> 
+        				<span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+        				<span class="float text append">Sampai</span>
+					<input type="text" class="float" style="width:30%" name="tgl2" id="tgl2" size="20" maxlength="10" readonly="readonly" value="{TGL2}" /> 
+        				<span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl2', 'dd-mm-y')"></span>
+
+					<!--<input type="text" id="tgl1" name="tgl1" value="{TGL}" maxlength="10" size="10" />
+					<img width="16"  onclick="return showCalendar('tgl1', 'dd-mm-y')" src="images/date_picker.gif" />
+					S/D
+					<input type="text" id="tgl2" name="tgl2" value="{TGL2}" maxlength="10" size="10" />
+					<img width="16"  onclick="return showCalendar('tgl2', 'dd-mm-y')" src="images/date_picker.gif" />-->
+				</div>
+			</fieldset>
+			<fieldset class="fth">
+				<div>
+					<label for="" class="float-fix">Bidang</label>
+					{cb_utama}
+				</div>
+			</fieldset>
+			<fieldset class="fth">
+				<div>
+					<label for="" class="float-fix">Saksi/Instalasi</label>
+					{cb_sub1}
+				</div>
+			</fieldset>
+			<fieldset class="fth">
+				<div>
+					<label for="" class="float-fix">Unit Kerja</label>
+					{cb_sub2}
+				</div>
+			</fieldset>
+			<div class="clear-fix"></div>
+			<fieldset class="fth">
+				<div>
+					<label for="" class="float-fix">Sub Unit Kerja</label>
+					{cb_sub3}
+				</div>
+			</fieldset>
+			<fieldset class="fth">
+				<div>
+					<label for="" class="float-fix">Kelompok Indikator Mutu</label>
+					{cb_kelompok}
+				</div>
+			</fieldset>
+		</div>
+
+		<!-- <table width="100%">
+			<tr>
+				<td class="Label">Periode</td>
+				<td>
+					<input type="text" id="tgl1" name="tgl1" value="{TGL}" maxlength="10" size="10" />
+					<img width="16"  onclick="return showCalendar('tgl1', 'dd-mm-y')" src="images/date_picker.gif" />
+					sampai
+					<input type="text" id="tgl2" name="tgl2" value="{TGL2}" maxlength="10" size="10" />
+					<img width="16"  onclick="return showCalendar('tgl2', 'dd-mm-y')" src="images/date_picker.gif" />
+				</td>
+			  </tr>
+		<tr>
+		  <td class="label">Bidang</td>
+		  <td>{cb_utama}</td>
+		</tr>
+		<tr>
+		  <td class="label">Seksi / Instalasi</td>
+		  <td>{cb_sub1}</td>
+		</tr>
+		<tr>
+		  <td class="label">Unit Kerja</td>
+		  <td>{cb_sub2}</td>
+		</tr>
+		<tr>
+		  <td class="label">Sub Unit Kerja</td>
+		  <td>{cb_sub3}</td>
+		</tr>
+		<tr>
+		  <td class="label">Kelompok Indikator Mutu</td>
+		  <td>{cb_kelompok}</td>
+		</tr>
+		</table> -->
+
+		<footer>
+			<input class="btn btn-primary" type="submit" name="view" id="view" value="{{Lihat}}" />&nbsp;
+			<input class="btn btn-secondary" type="button" name="new" id="new" value="{{New}}" onclick="open_new();" />&nbsp;
+			<input class="btn btn-success" type="button" name="xls" id="xls" value="{{Export ke Excel}}" onclick="do_printxls(1);" />&nbsp;
+		</footer>
+	
+		<!-- <input type="button" name="print" id="print" value="{{Cetak}}" onclick="do_printxls();" /> -->
+	</form>
+
+	<table width="100%" class="typ1 strp">
+		<thead>
+			<tr>
+				<th>No</th>
+				<th>{TGL_KEJADIAN}</th>
+				<th>{TGL_PELAPORAN}</th>
+				<th>{TEMPAT}</th>
+				<th>{NAMA}</th>
+				<th>{JK}</th>
+				<th>{USIA}</th>
+				<th>{JENIS}</th>
+				<th>{TINGKAT}</th>
+				<th>{TIPE}</th>
+				<th>{SUB_TIPE}</th>
+				<th>{FAKTOR}</th>
+				<th>{KOMPONEN}</th>
+				<th>{SUB_KOMPO}</th>
+				<th>{GRADING}</th>
+				<th>{PENYEBAB}</th>
+				<th>{TINDAKAN}</th>
+				<th>{UNIT_PELAPOR}</th>
+				<th>{UNIT_PEYEBAB}</th>
+				<th>{SKP}</th>
+        <th>{{PELAPOR}}</th>
+				<th>Fungsi</th>
+			</tr>
+			
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr>
+				<td>{VNO}</td>
+				<td>{VTGL_KEJADIAN}</td>
+				<td>{VTGL_PELAPORAN}</td>
+				<td>{VTEMPAT}</td>
+				<td>{VNAMA}</td>
+				<td>{VJK}</td>
+				<td>{VUSIA}</td>
+				<td>{VJENIS}</td>
+				<td>{VTINGKAT}</td>
+				<td>{VTIPE}</td>
+				<td>{VSUB_TIPE}</td>
+				<td>{VFAKTOR}</td>
+				<td>{VKOMPONEN}</td>
+				<td>{VSUB_KOMPO}</td>
+				<td>{VGRADING}</td>
+				<td>{VPENYEBAB}</td>
+				<td>{VTINDAKAN}</td>
+				<td>{VUNIT_PELAPOR}</td>
+				<td>{VUNIT_PEYEBAB}</td>
+				<td>{VSKP}</td>
+        <td>{VPELAPOR}</td>
+				<td> 
+					<a onClick='location.replace("?mod=mutu&cmd=mutu_list_ikp_new_add&milid={VMILID}&action=edit&{MYSID}")'>
+						<img src='images/icon/note.gif' alt='Edit' border='0'>
+					</a>
+					<a onClick='location.replace("?mod=mutu&cmd=mutu_ikp_list_del&milid={VMILID}&{MYSID}")'>
+						<img src='images/cancel_admission.gif' alt='Hapus' border='0'>
+					</a>
+            <a onClick='popFullScreen("printnew.php?mod=mutu_nh&cmd=mutu_list_ikp_new_add&milid={VMILID}&is_print=yes&{MYSID}")'>
+            <img src='images/icon/print.gif' alt='Cetak' border='0'>
+          </a>
+				</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+	</table>
+</div>
+
+

@@ -1,0 +1,85 @@
+<!-- start kasir_tambah_setoran_new.html --> 
+<script>
+	function cek_form(obj)
+	{
+		var amount = obj.amount;
+		var coaid = obj.coaid;
+		var kasir_id = obj.kasir_id;
+		var description = obj.description;
+		
+		if(!checkBlank(coaid)) return false;
+		var max_i = parseInt(document.getElementById('max_i').value);
+		var jum_cek = 0;
+		for(var i = 1;i < max_i;i++){
+			if(document.getElementById('kasir_'+i).checked == true)
+			{
+				jum_cek++;
+			}
+		}
+		
+		if(jum_cek == 0) {
+			alert('Pilih Petugas Kasir!!');
+			return false;
+		}
+		if(document.getElementById('kasir_id')) return false;
+		if(!checkBlank(amount)) return false;
+		if(!checkBlank(description)) return false;
+		
+		amount.value = restoreMoneyValueFloat(amount);
+		
+		obj.submit();
+		
+	}
+</script>
+<div class="general-container">
+
+	<form name="frm" id="frm" action="?mod=kasir_billing_setoran&cmd=act_setoran_kasir&{SID}" method="post" class="forms">
+		<input type="hidden" name="gltid" value="{VGLTID}" id="gltid">
+		<input type="hidden" name="mode" value="{VMODE}" id="mode">
+		<input type="hidden" name="max_i" value="{I_Val}" id="max_i">
+		<header>Setoran Kasir {VGL} </header>
+		<div class="padding-10 form-bg">
+			<fieldset class="hlf">
+				<div>
+					<label>Kode Transaksi</label>
+					{VCOAID}
+				</div>
+				<div>
+					<label>Penanggung Jawab</label>
+					<input type="hidden" name="penanggungjawab" value="{VPenanggungjawab}" readonly>
+					<input type="text" name="name_penanggungjawab" value="{VNamePenanggungjawab}" readonly>
+				</div>
+				<div>
+					<label class="float-fix">Tanggal Setoran</label>
+					<input class="float" style="width: 85%" type="text" name="tgl" id="tgl" maxlength="10" value="{tgl}" readonly="readonly" />
+					<span class="float fas fa-calendar-alt append" onClick="return showCalendar('tgl', 'dd-mm-y')"></span>
+				</div>
+				<div style="display: ;">
+					<label>Jumlah</label>
+					<input type="text" name="amount" id="amount" onKeyUp="entryFormatMoneyFloat(this)" value="{VAmount}" {DISABLE}>
+				</div>
+			</fieldset>
+			<fieldset class="hlf">
+				<div>
+					<label>Kasir</label>
+					<span style="overflow: hidden; column-count: 2; line-height: 1.8em;">
+						{VKasir}
+					</span>
+				</div>
+			</fieldset>
+			<fieldset>
+				<div style="display: ;">
+					<label>Keterangan</label>
+					<textarea cols="50" rows="3" name="description" id="description" {DISABLE}>{DESC}</textarea>
+				</div>
+			</fieldset>
+		</div>
+		<footer>
+			<input class="btn btn-default" type="{TYPE_B}" name="cancel" value="Cancel" onclick="if(confirm('Cancel Transaksi??')){window.location.replace('?mod=kasir_billing_setoran&cmd=act_setoran_kasir&mode=cancel&gltid={VGLTID}');}" style="display:{VDIS2}"  />
+			<input class="btn btn-default" type="button" name="back"  value="back" onclick="window.location.replace('?mod=kasir_billing_setoran&{SID}');" />
+			<input class="btn btn-primary" type="button" name="savenow" style="display:{VDIS}" value=" {SAVE_TRANS} " onclick="cek_form(frm);" />
+		</footer>
+	</form>
+
+</div>
+<!-- end kasir_tambah_setoran_new.html -->

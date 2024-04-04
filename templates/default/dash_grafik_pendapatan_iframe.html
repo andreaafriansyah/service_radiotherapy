@@ -1,0 +1,63 @@
+<!-- START dash_grafik_pendapatan_iframe.html -->
+
+<style>
+	body { padding: 0; margin: 0; background:#F7F7F7 }
+</style>
+
+<div class="container" style="padding: 0px;">
+<div class="form_tampil">
+		<div id="div_chart0" >Retrieving Data please wait...</div>
+</div>
+</div>
+
+
+<script type="text/javascript" language="Javascript" src="assets/dash/FusionChartsSuiteEval/FusionWidgets XT/Charts/FusionCharts.js"></script>
+
+<script>
+
+FusionCharts.setCurrentRenderer('javascript');
+
+//first time render ===============
+function mygen_chart(tipe,chartid,w,h,mydataurl,m1,m2,y,poli,kosong){
+	var class_chart0 = new FusionCharts("assets/dash/FusionChartsSuiteEval/FusionCharts XT/Charts/"+tipe, "classid_"+chartid, w, h, "0", "1");
+	if(kosong=='t'){
+		class_chart0.setDataXML("<chart></chart>");
+		class_chart0.render("div_"+chartid);
+	}else{
+		$.post(mydataurl,{m1:m1,m2:m2,y:y,poli:poli },
+			function(data) {
+				var hasil = $.evalJSON(data);
+				if(hasil[0].status=='1'){
+        //alert(hasil[1].chart2);
+					class_chart0.setDataXML(hasil[1].chart0);
+					class_chart0.render("div_"+chartid);
+				}
+			}
+		);
+	}
+	if( navigator.userAgent.search(/MSIE/)<0 && !isJSRenderer(class_chart0) ) 
+	FusionCharts.printManager.enabled(true);
+}
+
+function myupgen_chart(chartid,mydataurl,m1,m2,y,poli,kosong){
+  var chartReference2 = FusionCharts("classid_"+chartid);
+  if(kosong=='t'){
+    chartReference2.setDataXML("<chart></chart>");
+  }else{
+    $.post(mydataurl,{m1:m1,m2:m2,y:y,poli:poli },
+      function(data) {
+        var hasil = $.evalJSON(data);
+        if(hasil[0].status=='1'){
+          chartReference2.setDataXML(hasil[1].chart0);
+        }
+      }
+    );
+  }
+}
+
+
+//inisialisasi chart 1
+mygen_chart('../../FusionWidgets XT/Charts/Thermometer.swf','chart0',170,250,'{URL}',{m1},{m2},{y},'{poli}','f');
+
+</script>
+<!-- END dash_grafik_pendapatan_iframe.html -->

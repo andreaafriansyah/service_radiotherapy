@@ -1,0 +1,25 @@
+<!-- start complain_search_form --> 
+<script language="JavaScript" type="text/javascript">
+<!--
+function submit_search_complain()
+{
+	pattern = document.frm_complain_search.search_complain_pattern.value;
+	window.opener.location.replace('?mod=masterdata_admin&cmd=search_complain&pattern='+ pattern +'&is_replace=1&{MYSID}');
+	return false;
+}
+-->
+</script>
+<form action="" method="post" name="frm_complain_search">
+  <table width="100%"    >
+    <tr> 
+      <td colspan="2" >{Cari} Complain</td>
+    </tr>
+    <tr> 
+      <td>{Nama_Barang}&nbsp;</td>
+      <td >&nbsp;<input name="search_complain_pattern" type="text" id="search_complain_pattern" size="25" onKeyPress="if(event.keyCode == 13){submit_search_complain(); return false;}"></td>
+    </tr>
+  </table>
+  <input name="submit" type="submit"  id="submit" value="&nbsp;{Cari}&nbsp;" onClick="submit_search_complain(); return false;" />
+  <input  type="button" name="Button2" value="{Tutup}" onClick="window.close();">
+</form>
+<!-- end complain_search_form -->

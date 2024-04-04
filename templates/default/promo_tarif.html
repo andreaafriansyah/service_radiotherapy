@@ -1,0 +1,87 @@
+<!-- start promo_tarif.html -->
+
+<div class="general-container">
+    <form name="myfrm" action="?mod=promo_tarif&{SID}" method="post" class="forms">
+        <header>{TITLE}</header>
+        <div class="padding-10 form-bg">
+            <fieldset>
+                <div>
+                    <label>{{Nama Promo}}</label>
+                    <input type="text" name="plname" id="plname" value="{CPLNAME}"  />
+                </div>
+            </fieldset>
+            <fieldset>
+				<fieldset class="hlf">
+                    <div>
+                        <label>{{Kategori Promo}}</label>
+                        {CMBGROUP}
+                    </div>
+                </fieldset>
+				<fieldset class="hlf">
+                    <div>
+                        <label>{{Tipe Promo}}</label>
+                        {CMBTIPE}
+                    </div>
+				</fieldset>
+            </fieldset>
+		</div>
+        <footer>
+        <div class="left">
+		<input type="button" name="add_new" value="{Tambah}" onClick="NewWindow('?mod=promo_tarif_popup&cmd=promo_tarif_add&{SID}','promo_tarif','1000','600','yes');return false;" class="btn btn-default">
+        </div>
+        <input type="submit" name="tampil" value="{{Tampil}}" class="btn btn-primary">
+        </footer>
+    </form>
+</div>
+
+<div class="general-container">
+<table width="100%" class="typ1 strp"> 
+	<thead> 
+      <tr>
+        <th width="10" rowspan="2">No</th>
+        <th rowspan="2">{{Judul Promo}}</th>
+        <th rowspan="2">{{Kategori}}</th>
+        <th rowspan="2">{{Tipe}}</th>
+        <th colspan="2">{{Periode}}</th>
+        <th rowspan="2">{{Discount Total (Rp.)}}</th>
+        <th rowspan="2">{{Gift}}</th>
+        <th colspan="2" rowspan="2">{{Jumlah Voucher/Card}}</th>
+        <th rowspan="2">{{Note}}</th>
+        <th rowspan="2">{{Tanggal Edit}}</th>
+        <th rowspan="2"></th>
+      </tr>
+      <tr>
+        <th>{{Mulai}}</th>
+        <th>{{Berakhir}}</th>
+      </tr>
+	</thead>
+      
+      <!-- BEGIN DYNAMIC BLOCK: row -->
+      <tr class="{CLASS}">
+        <td>{VNO}</td>
+        <td>{PLNAME}</td>
+        <td>{VKATEGORI}</td>
+        <td>{PLTYPE}</td>
+        <td>{PERIOD_FROM}</td>
+        <td>{PERIOD_TO}</td>
+        <td align="right">{DISCOUNT_AMOUNT}</td>
+        <td>{GIFT}</td>
+        <td align="right">{QTY}</td>
+        <td align="center">{BTNCARD}</td>
+        <td>{NOTES}</td>
+        <td>{MODIFY_TIME}</td>
+        <td align="center">
+        <input type="button" name="add_new" value="{Edit}" onClick="NewWindow('?mod=promo_tarif_popup&cmd=promo_tarif_add&plid={PLID}&{SID}','promo_tarif','1000','600','yes');return false;" class="btn btn-small btn-default">
+        {BTNDETAIL}
+        {BTNPENJAMIN}
+        </td>
+      </tr>
+      <!-- END DYNAMIC BLOCK: row --> 
+      <tfoot>
+			<tr>
+            	<td colspan="13" class="paging">{PREVNEXT}</td>
+            </tr>
+      </tfoot>    
+</table>
+</div>
+<!-- END promo_tarif.html -->

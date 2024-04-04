@@ -1,0 +1,75 @@
+<!-- start bill_tambah_komponen -->
+<script language="javascript">
+
+function refresh_tambahan(newk)
+{
+  if (document.bill.ifirm_id.value != '')
+  {
+  	//?mod=penata_rekening_frame&cmd=detail_bill_patient&pid=54&regpid=91&d=7&m=4&y=2006&dd=7&mm=4&yy=2006
+    myurl = '?mod=penata_rekening_frame&cmd=add_komponen&pid={VPID}'
+			+'&regpid={VREGPID}'
+			+'&newk='+newk
+			+'&jkid='+document.formnew.jkid.value
+			+'&{SID}'
+			;
+  }
+  else
+  {
+    //myurl = '?mod=kasir_lihat_bill&pid='+pid+'&regpid='+regpid+'&newk='+newk+'&jkid='+document.formnew.jkid.value+'&rnd='+rnd+'&referrer='+referrer+'&'+MYSID+'&ifirm_id='+document.bill.ifirm_id.value;
+  }
+
+  document.location.replace(myurl);
+}
+</script>
+
+<form name="formnew" action="" method="POST" enctype="multipart/form-data">
+<input type="hidden" name="jkid">
+<input type="hidden" name="referrer" value="{REFERRER}">
+<table   >
+  <tr align="center"> 
+    <td colspan="2"  align="center" bgcolor="#ADC2B3" class="linebuttom">{TAMBAHK}</td>
+  </tr>
+  <tr>
+    <td bgcolor="#EAF6EC">{JENISK} &nbsp;&nbsp;&nbsp; <input type="hidden" name="hdrname" value="{HDRNAME}"></td>
+    <td >{SELECTB} &nbsp;</td>
+  </tr>
+  <tr>
+    <td bgcolor="#EAF6EC">{UNITK} &nbsp;&nbsp;&nbsp; </td>
+    <td ><input type="text" name="newk_value" size="6" value="1" ></td>
+  </tr>
+
+<!-- BEGIN DYNAMIC BLOCK: row_det -->
+  <tr>
+    <td bgcolor="#EAF6EC">{NAMAK} </td>
+    <td >{AUTOSEL} </td>
+  </tr>
+<!-- END DYNAMIC BLOCK: row_det -->
+
+<!-- BEGIN DYNAMIC BLOCK: row_dept -->
+  <tr>
+    <td bgcolor="#EAF6EC">{DEPT} &nbsp;&nbsp;&nbsp; </td>
+    <td >{SDID}</td>
+  </tr>
+<!-- END DYNAMIC BLOCK: row_dept -->
+
+
+
+<!-- BEGIN DYNAMIC BLOCK: row_dokter -->
+  <tr>
+    <td bgcolor="#EAF6EC">{DOKTER} &nbsp;&nbsp;&nbsp; </td>
+    <td >{SELECTD}</td>
+  </tr>
+<!-- END DYNAMIC BLOCK: row_dokter -->
+
+<!-- BEGIN DYNAMIC BLOCK: row_kelas -->
+  <tr>
+    <td bgcolor="#EAF6EC">{KELAS} &nbsp;&nbsp;&nbsp; </td>
+    <td >{SELECTK}</td>
+  </tr>
+<!-- END DYNAMIC BLOCK: row_kelas -->
+  <tr >
+    <td colspan="2" align="center"> <input type="hidden" name="newk_desc"><input name="addnewc" type="button"  value=" {PILIHK} " onClick="addnewcost(document.formnew);">  </td>
+  </tr>
+</table>
+</form>
+<!-- end bill_tambah_komponen -->

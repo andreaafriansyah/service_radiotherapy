@@ -1,0 +1,62 @@
+<!-- start morbiditas_to_print_rekap.html -->
+<script type="text/javascript">
+function printPage() 
+{   
+  document.getElementById('divButtons').style.display='none'; 
+  window.print();
+    document.getElementById('divButtons').style.display='';
+  return false;
+} 
+
+</script>
+
+<div class="print_function" id="divButtons">        
+    <input type="button" value="Print" onclick="printPage();" />
+    <input type="button" value="Close" onclick="JavaScript:window.close();" /> 
+</div>  
+<body>
+<div class="print">
+<table width="1020"  align="center"  cellspacing="0">
+  <!--tr> 
+    <td width="532" valign="middle"><font size="1">{VCOMPANY}<br>
+      {VADDRESS} &nbsp;{PHONEFAX} : {VPHONE}<br>
+      {VCITY} - {VPROV}</font><br>
+      <br> 
+      <font size="2">MORBIDITAS {JNSPASIEN}</font> 
+      <br> <font size="1">Periode {VPERIODE}</font> 
+    </td>
+  </tr-->
+   <h1>{VCOMPANY}<br>
+     <span> {VADDRESS} &nbsp;{PHONEFAX} : {VPHONE}<br>
+      {VCITY} - {VPROV}</font><br>
+      <br> 
+      <font size="2">MORBIDITAS {JNSPASIEN}</font> 
+      <br> <font size="1">Periode {VPERIODE}</font> </span>
+   </h1>
+</table>
+
+<table width="100%" id="scrolled">
+  <thead>
+  <tr > 
+    <th >No</th>
+    <th>{Top_dis}</th>
+    <!-- BEGIN DYNAMIC BLOCK: bln -->
+	<th align="center">{VBULAN}</th>
+	<!-- END DYNAMIC BLOCK: bln -->	
+  </tr>
+  </thead>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr> 
+    <!-- BEGIN DYNAMIC BLOCK: crow -->
+    {TD}
+    <!-- END DYNAMIC BLOCK: crow -->
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  <tfoot>
+  <tr > 
+    <td colspan="14"></td>
+  </tr>
+  </tfoot>
+</table>
+</div>
+<!-- end morbiditas_to_print_rekap.html -->

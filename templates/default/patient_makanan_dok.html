@@ -1,0 +1,61 @@
+<!-- start patient_makanan_dok.html -->
+<div class="general-container">
+
+    <form action="?mod=konsul_gizi_menu2&cmd=manage_patient_order&{SID}" method="get" id="frm" name="frm" class="forms">
+        <header>{List Makanan Pasien}</header>
+        <input type="hidden" name="mod" value="konsul_gizi_menu2" />
+        <input type="hidden" name="cmd" value="manage_patient_order" />
+        <input type="hidden" name="aksi" id="aksi" value="" />
+        <div class="padding-10 form-bg">
+            <fieldset class="hlf">
+                <div>
+                    <label>Rekam Medis</label>
+                    <input type="text" name="rm" value="{RM}">
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label>{nm_pasien}</label>
+                    <input type="text" name="nma_pasien" value="{NM_PASIEN}" />
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <input type='submit' name="submit" value="Cari" onClick="frm.xls.value='';" class="btn btn-default"/>
+        </footer>
+    </form>
+
+    <table width="100%" class="typ1 strp">
+        <thead>
+            <tr>
+            <th width="54" align="center">{NO}</th>
+            <th width="228" align="center">{Info Ruang Inap}</th>
+            <th width="136" align="center">{No.Rekam_Medis}</th>
+            <th width="246" align="center">{Nama Pasien}</th>
+            <th width="123" align="center">{Umur}</th>
+            <th width="121" align="center">{DOKTER}</th>
+            <th width="25" align="center">&nbsp;</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr class="{BGCOLOR}">
+            <td align="center" class="{BGCOLOR}">{VNO}</td>
+            <td align="left" class="{BGCOLOR}">{VRUANG}</td>
+            <td align="center" class="{BGCOLOR}">{VNOREG}</td>
+            <td align="left" class="{BGCOLOR}">&nbsp;{VNAMA_PATIENT2}{FAMILY}</td>
+            <td align="left" class="{BGCOLOR}">{VUMUR}</td>
+            <td align="left" class="{BGCOLOR}">{VDOKTER}</td>
+            <td align="center" class="{BGCOLOR}">{SOAP}</td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+        <tfoot>
+            <tr>
+                <td colspan="7" class="paging">{PREVNEXT}</td>
+            </tr>
+        </tfoot>
+    </table>
+
+</div>
+<!-- end patient_makanan_dok.html-->

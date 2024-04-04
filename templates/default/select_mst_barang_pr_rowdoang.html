@@ -1,0 +1,106 @@
+<!-- START: select_mst_barang_pr_rowdoang.html -->
+
+<div class="popwrap">
+    <div class="popcontent">
+        <table width="100%" class="typ1 strp">
+            <thead align="center">
+                <tr>
+                    <th rowspan="2">No</th>
+                    <th rowspan="2">{{Status}}</th>
+                    <th rowspan="2">{Nama Item}</th>
+                    <th rowspan="2">{Satuan}</th>
+                    <!--
+                    <th>{Amprah}</th>
+                    -->
+                    <th rowspan="2">{{Min Stock}}</th>
+                    <th rowspan="2">{Maxstock}</th>
+                    <!--
+                    <th rowspan="2">{Pemakaian}</th>
+                    -->
+                    <th colspan="5">{{STOCK GUDANG}}</th>
+                    <th rowspan="2">{{Devecta (SOLD OUT)}}</th>
+                </tr>
+                <tr>
+                    <th>{{Phar}}</th>
+                    <th>{{OP}}</th>
+                    <th>{{IP}}</th>
+                    <th>{{DEPO}}</th>
+                    <th>{{CIU}}</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- BEGIN DYNAMIC BLOCK: row -->
+                <tr>
+                    <td align="left">{VNO}</td>
+                    <td>
+                        <select name="status_item[]" id="status_item[]">
+                            <option value="reguler">Reguler</option>
+                            <option value="urgent">Urgent</option>
+                        </select>
+                    </td>
+                    <td>{VKODE_BRG} - {VITEM}</td>
+                    <td>
+                        {VSAT}
+                        <input type="hidden" id="kode_brg[{VID}]" name="kode_brg[]" value="{VKODE_BRG}" />
+                        <input type="hidden" id="kode_brg1" name="kode_brg1" value="{VKODE_BRG}" />
+                        <input type="hidden" id="nama_brg[{VID}]" name="nama_brg[]" value="{VITEM}" />
+                        <input type="hidden" id="harga[{VID}]" name="harga[]" value="{VHARGA}" />
+                        <input type="hidden" id="kode_satuan[{VID}]" name="kode_satuan[]" value="{VKODE_SAT}" />
+                        <input type="hidden" name="vid" id="vid" value="{VID}" />
+                    </td>
+                    <!--
+                    <td align="right">{VAMPRAH}</td>
+                    -->
+                    <td align="right">{VMIN}</td>
+                    <td align="right">{VMAX}</td>
+                    <!--
+                    <td align="right">{VSTOK_PAKAI}</td>
+                    -->
+                    <td align="right">{VPHAR}</td>
+                    <td align="right">{VOP}</td>
+                    <td align="right">{VIP}</td>
+                    <td align="right">{VDEPO}</td>
+                    <td align="right">{VCIU}</td>
+                    <!--
+                    <td align="right" class="pink">{V1}</td>
+                    -->
+                    <td align="right">{DEVECTA}</td>
+                </tr>
+                <!-- END DYNAMIC BLOCK: row --> 
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td colspan="12" class="paging">{PREVNEXT}</td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+</div>
+
+<script type="text/javascript">
+    $(document).ready(function ()
+    {
+        $("select#kode_satuan1").change(function ()
+        {
+            var vid         = $(this).siblings("#vid").val();
+            var kode_brg    = $(this).siblings("#kode_brg1").val();
+            var kode_satuan = $(this).val();
+
+            document.getElementById('kode_satuan[' + vid + ']').value = kode_satuan;
+
+            $.post('?mod=farmasi_purchasing&cmd=get_harga', { kode_brg: kode_brg, kode_satuan: kode_satuan, curr_rate: 1 },
+                function (data)
+                {
+                    var hasil = $.evalJSON(data);
+
+                    if (hasil[0].status == '1')
+                        document.getElementById('harga[' + vid + ']').value = hasil[1].harga_beli;
+                    else
+                        alert('error');
+                }
+            );
+        });
+    });
+</script>
+
+<!-- END: select_mst_barang_pr_rowdoang.html -->

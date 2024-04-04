@@ -1,0 +1,84 @@
+<!-- start report_outstand_bill_new.html -->
+<FORM METHOD=POST action="?mod=report_company_bill&cmd=ar_admedika_lampiran&{SID}" name="login_form">
+  <table width="100%"  align="center"   >
+    <tr> 
+      <td colspan="2" ><img src="images/icon/tindakan.gif" width="27" height="17" align="absmiddle"> 
+        ADMEDIKA REPORT</td>
+    </tr>
+    
+  <input type=hidden name=show_now value="{SHOW}">
+    
+    
+  </table>
+</FORM>
+<br>
+<table width="100%"  align="center"   >
+    <tr> 
+      <td colspan ="16" width="65%" align="center">
+        <font size="3"> REKAPITULASI TAGIHAN PASIEN RAWAT INAP {RS NAME} 
+        <br /> ASURANSI ADMEDIKA
+        
+        </font> </td>
+    </tr>
+    
+</table>
+
+<br>
+<table width="100%"  align="center"   >
+  <tr>
+    <td width="7%" rowspan ="2" align="center" >NO</td>
+    <td  rowspan ="2" align="center" >TGL KUNJUNGAN</td>
+    <td  width="35%" rowspan ="2" align="center" >NAMA PASIEN</td>
+    <td  rowspan ="2" align="center" >NO KARTU PESERTA</td>
+    <td  rowspan ="2" align="center" >PATIENT BILL</td>
+    <td  colspan ="3" align="center" >UMUM</td>
+    <td  colspan ="4" align="center" >LAIN-LAIN</td>
+    <td  rowspan ="2" align="center" >TOTAL BIAYA</td>
+    <td  rowspan ="2" align="center" >SELISIH</td>
+    <td  rowspan ="2" align="center" >JUMLAH DITAGIHKAN</td>
+    <td  rowspan ="2" align="center" >UNKNOWN</td>
+  </tr>
+  <tr>
+    <!--<td width="7%" align="center" >NO</td>
+    <td  align="center" >TGL KUNJUNGAN</td>
+    <td  align="center" >NAMA PASIEN</td>
+    <td  align="center" >NO KARTU PESERTA</td>
+    <td  align="center" >PATIENT BILL</td> -->
+    <td  align="center" >UMUM</td>
+    <td  align="center" >GIGI</td>
+    <td  align="center" >SPES</td>
+    <td  align="center" >USG</td>
+    <td  align="center" >LAB</td>
+    <td  align="center" >RAD</td>
+    <td  align="center" >OBAT</td>
+    <!--<td  align="center" >TOTAL BIAYA</td>
+    <td  align="center" >SELISIH</td>
+    <td  align="center" >JUMLAH DITAGIHKAN</td>
+    <td  align="center" >UNCATAGORIZED</td>-->
+  </tr>
+ 
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+  	<td width="7%" align="center" >{VNO}</td>
+    <td  align="center" >{VDATE}</td>
+    <td  width="35%" align="left" >{VNAMA}</td>
+    <td  align="left" >{VKARTU}</td>
+    <td  align="left" >{VBILL}</td>
+    <td  align="right" >{VUMUM}</td>
+    <td  align="right" >{VGIGI}</td>
+    <td  align="right" >{VSPES}</td>
+    <td  align="right" >{VUSG}</td>
+    <td  align="right" >{VLAB}</td>
+    <td  align="right" >{VRAD}</td>
+    <td  align="right" >{VOBAT}</td>
+    <td  align="right" >{VTOTAL}</td>
+    <td  align="right" >{VPASIEN}</td>
+    <td  align="right" >{VJUMLAH}</td>
+    <td  align="right" >{VUC}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  
+  
+</table>
+<br><br>
+

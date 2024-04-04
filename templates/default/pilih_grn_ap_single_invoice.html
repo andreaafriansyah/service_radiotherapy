@@ -1,0 +1,174 @@
+<!-- START: pilih_grn_ap.html -->
+
+<div class="popwrap">
+	<div class="popheader clear">
+		<form name="form1" id="form1" method="GET" class="forms clear">
+			<input type="hidden" name="mod" id="mod" value="finance_ap_noheader" />
+			<input type="hidden" name="cmd" id="cmd" value="pilih_grn" />
+			<input type="hidden" name="coid" id="coid" value="{coid}" />
+
+			<header>{{Pilih GRN}}</header>
+
+			<div class="padding-10 form-bg">
+				<fieldset class="hlf">
+					<div>
+						<label>{{Nama Supplier}}</label>
+						<span>{nama_supplier}</span>
+					</div>
+				</fieldset>
+
+				<fieldset class="hlf">
+					<div>
+						<label>{{Nomor PO}}</label>
+						<input type="text" name="nomor_po" id="nomor_po" value="{nomor_po}" />
+					</div>
+				</fieldset>
+
+				<fieldset class="hlf">
+					<div>
+						<label>{{Nomor Surat Jalan}}</label>
+						<input type="text" name="nomor_sj" id="nomor_sj" value="{nomor_sj}" />
+					</div>
+				</fieldset>
+
+				<fieldset class="hlf">
+					<div>
+						<label>{{GRN}}</label>
+						<input type="text" name="grn" id="grn" value="{grn}" />
+					</div>
+				</fieldset>
+			</div>
+
+			<footer>
+				<div class="left">
+					<input class="btn btn-default" type="button" name="close" id="close" value="Tutup" onclick="window.close();" />
+				</div>
+
+				<input class="btn btn-primary" type="submit" name="cari" id="cari" value="Cari" />
+			</footer>
+		</form>
+	</div>
+
+	<div class="popcontent">
+		<table width="100%" class="typ1 strp">
+			<thead>
+				<tr>
+					<th>{{Tgl Terima}}</th>
+					<th>{{Nomor PO}}</th>
+					<th>{{GRN}}</th>
+					<th>{{Currency}}</th>
+					<th>{{Nominal}}</th>
+					<th width="1%">&nbsp;</th>
+				</tr>
+			</thead>
+			<tbody>
+				<!-- BEGIN DYNAMIC BLOCK: row -->
+				<tr>
+					<td align="center">{vtgl_terima}</td>
+					<td align="center">{vnomor_po}</td>
+					<td align="center">{vgrn}</td>
+					<td align="center">{vcurr}</td>
+					<td align="right">{vnominal}</td>
+					<td align="center">
+						<input class="btn btn-default" type="button" name="pilih[]" id="pilih{id}" value="{{Pilih}}" onclick="pilih_grn({id});" />
+						<input type="hidden" name="kode_po" id="kode_po{id}" value="{vnomor_po}" />
+						<input type="hidden" name="kode_grn" id="kode_grn{id}" value="{vgrn}" />
+						<input type="hidden" name="tgl_terima" id="tgl_terima{id}" value="{vtgl_terima}" />
+						<input type="hidden" name="kode_grn" id="kode_grn{id}" value="{vgrn}" />
+						<input type="hidden" name="keterangan" id="keterangan{id}" value="{keterangan}" />
+						<input type="hidden" name="id_grn" id="id_grn{id}" value="{id}" />
+						<input type="hidden" name="nominal" id="nominal{id}" value="{nominal}" />
+						<input type="hidden" name="nominal_ori" id="nominal_ori{id}" value="{nominal_ori}" />
+						<input type="hidden" name="vnominal" id="vnominal{id}" value="{vnominal}" />
+						<input type="hidden" name="gcid" id="gcid{id}" value="{vgcid}" />
+						<input type="hidden" name="curr_rate" id="curr_rate{id}" value="{vcurr_rate}" />
+						<input type="hidden" name="curr" id="curr{id}" value="{vcurr}" />
+						<input type="hidden" name="gltid_terima" id="gltid_terima{id}" value="{gltid_terima}" />
+						<input type="hidden" name="ppn_persen" id="ppn_persen{id}" value="{ppn_persen}" />
+						<input type="hidden" name="ppn_rp" id="ppn_rp{id}" value="{ppn_rp}" />
+						<input type="hidden" name="diskon" id="diskon{id}" value="{diskon}" />
+						<input type="hidden" name="materai" id="materai{id}" value="{materai}" />
+						<input type="hidden" name="other_cost" id="other_cost{id}" value="{other_cost}" />
+					</td>
+				</tr>
+				<!-- END DYNAMIC BLOCK: row -->
+			</tbody>
+			<tfoot>
+				<tr>
+					<td colspan="6" class="paging">{PREVNEXT}</td>
+				</tr>
+			</tfoot>
+		</table>
+	</div>
+</div>
+
+<script type="text/javascript">
+	function pilih_grn (id)
+	{
+		var list_ap = window.opener.document.getElementsByName('id_grn[]');
+		var nomnal_view = 0;
+
+		if (list_ap.length > 0)
+		{
+			var gcid_exist = window.opener.document.getElementById('gcid').value;
+			var curr_rate_exist = window.opener.document.getElementById('curr_rate').value;
+			var ppn_persen_exist = window.opener.document.getElementById('ppn_persen').value;
+			var diskon_exist = window.opener.document.getElementById('diskon').value;
+			var materai_exist = window.opener.document.getElementById('materai').value;
+			var other_cost_exist = window.opener.document.getElementById('other_cost').value;
+
+			if (gcid_exist != document.getElementById('gcid' + id).value || curr_rate_exist != document.getElementById('curr_rate' + id).value)
+			{
+				alert('Pengakuan hanya utk mata uang & rate yang sama !');
+				return false;
+			}
+		}
+
+        for (var j = 0; j < list_ap.length; j++)
+            if (document.getElementById('id_grn' + id).value == list_ap[j].value) return false;
+
+       	window.opener.document.getElementById('gcid').value = document.getElementById('gcid' + id).value;
+       	window.opener.document.getElementById('curr_rate').value = document.getElementById('curr_rate' + id).value;
+
+        // B: Tambah Diskon Final Dari GRN
+        diskon_exist = isNaN(parseFloat(diskon_exist)) ? 0 : parseFloat(diskon_exist);
+        var diskon_final = parseFloat(diskon_exist) + parseFloat(document.getElementById('diskon' + id).value);
+
+        window.opener.document.getElementById('diskon').value = diskon_final;
+        window.opener.hitungTotal();
+        // E: Tambah Diskon Final Dari GRN
+
+       	if (typeof(ppn_persen_exist) == 'undefined' || ppn_persen_exist == 0)
+       	{
+	       	window.opener.document.getElementById('ppn_persen').value = document.getElementById('ppn_persen' + id).value;
+	       	window.opener.document.getElementById('ppn_rp').value = document.getElementById('ppn_rp' + id).value;
+	       	window.opener.hitungTotal();
+       	}
+
+       	if (typeof(materai_exist) == 'undefined' || materai_exist >= 0)
+       	{
+	       	window.opener.document.getElementById('materai').value = parseFloat(window.opener.document.getElementById('materai').value) + parseFloat(document.getElementById('materai' + id).value);
+	       	window.opener.hitungTotal();
+       	}
+
+       	if (typeof(other_cost_exist) == 'undefined' || other_cost_exist >= 0)
+       	{
+	       	window.opener.document.getElementById('other_cost').value = parseFloat(window.opener.document.getElementById('other_cost').value) + parseFloat(document.getElementById('other_cost' + id).value);
+	       	window.opener.hitungTotal();
+       	}
+
+       	window.opener.add_grn(
+       							document.getElementById('id_grn' + id).value,
+       							document.getElementById('kode_po' + id).value,
+       							document.getElementById('kode_grn' + id).value,
+       							document.getElementById('tgl_terima' + id).value,
+       							document.getElementById('keterangan' + id).value,
+       							document.getElementById('nominal' + id).value,
+       							document.getElementById('nominal_ori' + id).value,
+       							document.getElementById('curr' + id).value,
+       							document.getElementById('gltid_terima' + id).value
+       						);
+	}
+</script>
+
+<!-- END: pilih_grn_ap.html -->

@@ -1,0 +1,76 @@
+<!-- start act_patient_icd_soap -->
+<h1>{TITLE}</h1>
+
+<form action="?mod=add_patient_icd" method="get">
+    <input type="hidden" name="mod" value="add_patient_icd">
+    <input type="hidden" name="regpid" value="{VREGPID}">
+    <input type="hidden" name="pid" value="{VPID}">
+    <input type="hidden" name="key" value="{VKEY}">
+    <input type="hidden" name="by" value="{VBY}">
+    <input type="hidden" name="min" value="{VMIN}">
+    <input type="hidden" name="max" value="{VMAX}">
+    <input type="hidden" name="did" value="{VDID}">
+    <input type="hidden" name="cari" value="TRUE">
+    
+    <input type="hidden" name="temp_now" value="{temp_now}"  />
+    
+    <input type="hidden" value="{diagnosa_s}" name="diagnosa_s" />
+    <input type="hidden" value="{diagnosa_o}" name="diagnosa_o" />
+    <input type="hidden" value="{diagnosa_a}" name="diagnosa_a"  />
+    <input type="hidden" value="{diagnosa_p}" name="diagnosa_p"  />
+    <input type="hidden" value="{height_2}" name="height_2"  />
+    <input type="hidden" value="{weight}" name="weight"  />
+    <input type="hidden" value="{bmi}" name="bmi"  />
+    <input type="hidden" value="{bp}" name="bp"  />
+    <input type="hidden" value="{pr}" name="pr"  />
+    <input type="hidden" value="{c_vr}" name="c_vr"  />
+    <input type="hidden" value="{textarea_2}" name="textarea_2"  />	
+
+
+<table width="100%" border="0" cellpadding="0" cellspacing="1">    
+	<tr>
+		<th width="3%" align="center">&nbsp;</th>
+		<th width="5%" align="center">{KODE_ICD}</th>
+        <th width="10%" align="center">{icd_singkatan}</th>
+		<th width="20%" align="center" nowrap="nowrap">{NM_ICD}</th>  	
+		<th align="center" width="5%">{No. Daftar Terperinci}</th>
+		<th align="center">{icd_name}</th>		
+		<th width="5%" align="center"> {ISUTAMA} </th>
+		<th width="5%" align="center">{ISB}</th>
+		<th width="10%" align="center">{KASUS}</th>
+		<!--<th width="10%" align="center">{STATUS}</th>		-->
+    </tr>
+<!-- BEGIN DYNAMIC BLOCK: row1 -->
+		<!-- {PARENT} -->
+    <tr bgcolor="{BGCOLOR}"> 
+        <td align="center"><input type="checkbox" name="icdid[]" value="{ICDID}"></td>
+        <td>{rinci}</td>
+        <td>{VICD_SINGKATAN}</td>
+        <td >{icd_name}</td>
+        <td>{VKODE_ICD}</td>
+        <td>{VNAMA_ICD}</td>        
+		<td align="center"><input type="checkbox" name="is_utama{ICDID}" value="t"></td>   
+        <td align="center"><input type="checkbox" name="is_bedah{ICDID}" value="t"></td>
+        <td align="center"><select name="kasus{ICDID}" class="buttons">					
+                                <option value="1">{Baru}</option>
+                                <option value="2">{Lama}</option>
+                            </select>
+        </td>
+        <!--<td align="center"><select name="status{ICDID}" class="buttons">					
+                                <option value="Associated">Associated</option>
+                                <option value="Most responsible">Most responsible</option>
+                                <option value="Nosocomial">Nosocomial</option>
+                                <option value="Iatrogenic">Iatrogenic</option>
+                                <option value="Other">Other</option>		
+                            </select>		  </td>-->
+    </tr><!-- {PARENT} -->
+<!-- END DYNAMIC BLOCK: row1 -->
+	<tr valign="middle" class="constant"> 
+			<td colspan="9" align="center">{KET}</td>
+	</tr>
+	<tr>
+		<td colspan="9" class="label">{PREVNEXT}</td>
+	</tr>
+</table>
+</form>		
+<!-- end act_patient_icd_soap -->

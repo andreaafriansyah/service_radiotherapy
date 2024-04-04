@@ -1,0 +1,345 @@
+<!-- start radiologi_list_order_search_result.html -->
+
+<link rel="stylesheet" href="assets/confirm.css">
+<script src="assets/confirm.js" type="text/javascript"></script>
+<script src="assets/jquery_select2/select2.full.min.js"></script>
+<script src="assets/jquery_select2/select2-dropdownPosition.js"></script>
+<link rel="stylesheet" href="assets/jquery_select2/select2.css">
+<style type="text/css">
+    .select2-container {
+        width: 100% !important;
+    }
+    form fieldset div span {
+        padding: 0px 0;
+        margin:0px 0;
+    }
+
+    .select2-container--default .select2-selection--single {
+        padding-left: 5px !important;
+    }
+    .select2-results {
+        font-size: 80%;
+    }
+
+    /*#confirm_send_document {
+        min-height: 325px;
+    }*/
+</style>
+
+<script type="text/javascript">
+  function printPengantar (romid, regpid) {
+    NewWindow('cetak.php?mod=kasir_controller_popup&cmd=print_pengantar&romid='+romid+'&regpid='+regpid+'&from=rad&{SID}', 'rincian_biaya', 800, 800, 'yes');
+  }
+
+  function peminjam (romid, regpid) {
+    NewWindow('index.php?mod=radiologi_no_header&cmd=pinjaman&romid='+romid+'&regpid='+regpid+'&from=rad&{SID}', 'Detail Peminjaman', 800, 800, 'yes');
+  } 
+
+  function otorisasi (id)
+  {
+    var datasplit = id.split("_");
+    var regpid = datasplit[0];
+    var romid = datasplit[1];
+
+    NewWindow("?mod=authentifikasi&mode=personincharge&autgid=5&id="+id+"&description=editorderrad_regpid"+regpid+"_romid"+romid+"&{SID}", "ganti_status", 600, 500, "no");
+    return false;
+  }
+
+  function set_val(id)
+  {
+    var datasplit = id.split("_");
+    var regpid = datasplit[0];
+    var romid = datasplit[1];
+
+    window.location.replace('?&mod=radiologi_list_order_edit&regpid='+regpid+'&romid='+romid+'&action=edit&{SID}');
+    return false;
+  }
+
+    function send_wa ()
+    {
+        var datas = '';
+        var first = 0;
+
+        $('.wa_kann').each(function (a, b)
+        {
+            if ($(this).is(':checked'))
+            {
+                var koma = first == 0 ? '' : ',';
+
+                datas += koma + $(this).val();
+
+                first = 1;
+            }
+        });
+
+        if (datas != '')
+        {
+            document.getElementsByClassName('luar')[0].style.display = '';
+
+            $.post('?mod=wablas_nh&cmd=send_wa_ajax', { id: datas, tipe: 3 }, function (data)
+            {
+                document.getElementsByClassName('luar')[0].style.display = 'none';
+
+                if (data == '1') alert('Pesan Whatsapp Sedang Diproses');
+                else alert('Send Wa Gagal');
+
+                window.location.reload();
+            });
+        }
+        else
+        {
+            alert('Data Send WA Belum Dipilih !!! ');
+            return false;
+        }
+    }
+
+    $(document).ready(function ()
+    {
+        document.getElementsByClassName('luar')[0].style.display = 'none';
+    });
+
+    function initReceiver() {
+        if ($(this).is(':checked')) {
+            let receiver_type = $(this).val();
+            $('.send-document-input').hide();
+            $(`.${receiver_type}-container`).show();
+            let minHeight = (receiver_type == 'perawat') ? '325px' : '100px';
+            $('#confirm_send_document').css({ minHeight });
+        } else {
+            return true;
+        }
+    }
+
+    function confirm_send_to_patient(romid, regpid, nama) {
+        let html = $('<form />' , {
+          action: '#',
+          id: 'confirm_send_document',
+        });
+        html.append($('#patient-info').clone());
+        html.append(`<div class="clear clear-fix" />`);
+        html.append($('#confirm-send-document').clone().show());
+        html.find('[name="receiver_type"]').click(initReceiver);
+        // html.find('#perawat_name').select2({ width: '100%' });
+
+        $.confirm({
+            boxWidth: '80%',
+            useBootstrap: false,
+            title: 'Konfirmasi Penyerahan Hasil',
+            content: html,
+            type: 'blue',
+            icon: 'fa fa-question',
+            minHeight: 500,
+            buttons: {
+                confirm: {
+                    text: 'OK',
+                    btnClass: 'btn-blue',
+                    action: function () {
+                        let self = this.$content.find('form');
+                        let receiver_type = self.find('[name="receiver_type"]:checked').val();
+                        let receiver_name = self.find('#receiver_name').val();
+                        let perawat_name = self.find('#perawat_name option:selected').val();
+
+                        if (!receiver_type) {
+                            talert('Penerima tidak boleh kosong!');
+                            return false;
+                        }
+                        if (receiver_type == 'pasien' && !receiver_name) {
+                            talert('Nama Penerima tidak boleh kosong!');
+                            return false;
+                        } else if (receiver_type == 'perawat') {
+                            if (!perawat_name) {
+                                talert('Perawat tidak boleh kosong!');
+                                return false;
+                            }
+                            receiver_name = perawat_name;
+                        }
+
+                        let record = { receiver_type, receiver_name };
+
+                        send_to_patient(romid, regpid, record);
+                        return true;
+                    },
+                },
+                close: {
+                    text: 'Batal',
+                    btnClass: 'btn-red',
+                    action: function () {
+                        talert('Proses perubahan status di batalkan');
+                        // return true;
+                    },
+                },
+            },
+            onContentReady: function() {
+                //Add this line after content is ready
+                let self = this.$content.find('form');
+                self.find('#receiver_name').val(nama);
+                self.find("#perawat_name").select2({
+                    dropdownParent: $(".jconfirm-content").parent(),
+                });
+            },
+            onClose: function () {
+                $('.send-document-input').hide();
+            },
+        });
+
+
+    }
+
+    function send_to_patient(romid,regpid, record){
+        $.post('?mod=radiologi_no_header&cmd=send_result_to_patient',{ romid:romid,regpid:regpid, ...record }, function(res){
+            // console.log(res.success);
+            if(res.success){
+
+                if(!alert('Perubahan Status Berhasil')){
+                        window.location.reload();
+                }
+                
+            }
+        },'json');
+        
+    }
+</script>
+
+<style type="text/css">
+    .loader {
+        border: 16px solid #F8F2F8; /* Light grey */
+        border-top: 16px solid #3276B1; /* Blue */
+        border-radius: 50%;
+        width: 120px;
+        height: 120px;
+        animation: spin 2s linear infinite;
+        display: ;
+        position: absolute;
+        margin-left: 660px;
+        margin-top: 270px;
+    }
+
+    @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+
+    .luar {
+        width: 100%;
+        height: 100%;
+        top : 0;
+        bottom: 0;
+        /*background: rgba(255, 255, 255, 0.8);*/
+        background: rgba(255, 255, 255, 0.8);
+        position: fixed;
+    }
+</style>
+
+<div class='luar'>
+    <div class="loader"></div>
+</div>
+
+<div id="legend">
+    <div class="legend-container">
+        <table width="100%" class="typ2">
+            <tbody>
+                <tr>
+                    <td colspan="5">Legenda</td>
+                </tr>
+                <tr>
+                    <td>{IMG1} {ALT1} </td>
+                    <td>{IMG2} {ALT2}</td>
+                    <td>{IMG3} {ALT3}</td>
+                    <td>{IMG4} {ALT4}</td>
+                    <td><img src="images/print.gif"> Print Label</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="general-container">
+
+    <table width="100%" class="typ1 strp">
+        <thead>
+             <tr>
+                <th colspan='5' style='background:#CCFFCC'>BERSEDIA KIRIM NOTIF VIA WA <input class="btn btn-default" type='button' value='Send WA' id='btn_wa' name='btn_wa' onclick='send_wa()' /></th>
+                <th colspan='100%'>&nbsp;</th>
+            </tr>
+            <tr>
+                <th align="center" width="20">{NO}</th>
+                <th align="center" width="10">Pilih WA</th>
+                <th align='center' width="15">Sudah Kirim WA</th>
+                <th align="center" width="100">{NO_RM}</th>
+                <th align="center" width="80">{NO_REGISTRASI}</th>
+                <th align="center" width="80">{RM}</th>
+                <th align="center" width="200">{NAMA_PASIEN}</th>
+								<th align="center" width="200">Pemeriksaan</th>
+                <th align="center" width="100">{TGL_ORDER}</th>
+                <th align="center" width="120">{ORDER}</th>
+                <th align="center" width="120">{CONF}</th>
+                <th align="center" width="120">{{Penjamin}}</th>
+                <th align="center" width="100">{STATUS}</th>
+                <th align="center" width="100">{STATUS_BILL}</th>
+                <th align="center" width="100">{{STATUS KIRIM}}</th>
+                <th align="right" width="110">&nbsp;</th>
+            </tr>
+        </thead>
+        <tbody>
+    {KOSONG} 
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr> 
+        <td align="center">{VNO}</td>
+        <td align="center" style='background: {VCOLORREAL};'>{VCHECKBOX}</td  >
+        <td align='center'>{SUDAHSENDWA}</td>
+        <td align="center">&nbsp;{VNO_RM}</td>
+        <td align="center">&nbsp;{VNO_REGISTRASI}</td>
+        <td align="center">{VRM}</td>
+        <td align="left"><a href='#' onclick="printPengantar('{V_ROMID}', '{REGPID}');" title="Print Pengantar">{VNAMA_PASIEN}</a></td>
+				<td align="left">{VPEMERIKSAAN}</td>
+        <td align="center">{VTGL_ORDER}</td>
+        <td align="center">{VORDER}</td>
+        <td align="center">{VCONF}</td>
+        <td align="center">{VPEN}</td>
+        <td align="center">{VSTATUS}</td>
+        <td align="center">{VSTATUS_BILL}</td>
+        <td align="center">
+            {VSTATUS_SENT}
+        </td>
+        <td align="center">
+            <a href="?mod=radiologi_result&romid={VNO_REGISTRASI}&{SID}" onClick="popFullScreen(this.href,'rad_list_order_detail','600','700','yes');return false;">{IMG_DETAIL}</a>
+            <a href="?mod=radiologi_list_order_edit&regpid={REGPID}&romid={VNO_REGISTRASI}&action=edit&{SID}" {ONCLICK}>{IMG_EDIT}</a>
+            <a href="cetak.php?mod=print_label_rad&cmd=print_label_rad&romid={VNO_REGISTRASI}&{SID}" onclick="NewWindow(this.href,'',800,700,'yes');return false;" title="Print Label"><img src='images/print.gif'/></a>
+            <a href="?mod=radiologi_rincian_biaya&romid={VNO_REGISTRASI}&{SID}" onClick="popFullScreen(this.href,'rad_rincian_biaya','600','700','yes');return false;" style="display:none;">{lap_usg_only}</a>
+            <a href="cetak.php?mod=wirstband2&pid={PID}&regpid={REGPID}&{SID}" onclick="NewWindow(this.href, '', 600, 400, 'yes'); return false;" title="Print Barcode"><img src="images/icon/tb_print.png"></a>
+	    &nbsp;<a href='#' onclick="peminjam('{V_ROMID}', '{VREGPID}');" title="Print Pengantar"><img src="images/icon/document-open.png" alt="{Tambah/Lihat Hasil Radiologi}" width="16" align="absmiddle" title="Pinjaman Hasil"></a>
+        <a {DISPSENTTO_PATIENT} href='#' onclick="confirm_send_to_patient('{V_ROMID}', '{VREGPID}', '{VNAMA_PASIEN}');" title="{{Berikan Hasil Ke Pasien}}"><img src="images/icon/paper-plane2.png" alt="Berikan Hasil Ke Pasien" width="16" align="absmiddle"></a>
+           <!-- <a onclick="NewWindow(this.href,'yes');return false;" href="?mod=print_label_rad&cmd=print_label_rad&regpid={REGPID}&romid={V_ROMID}&roid={V_ROID}&{SID}"><img src="images/print.gif"></a>-->
+        </td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+        <tfoot>
+            <td colspan="15" align="right" class="paging">&nbsp;{PREVNEXT}&nbsp;</td>
+        </tfoot>
+    </table>
+
+</div>
+
+<div id="confirm-send-document" hidden>
+    <fieldset>
+        <div>
+            <label>{{Penerima}}</label>
+            <input type="radio" name="receiver_type" value="pasien"> Pasien / Keluarga
+            <input type="radio" name="receiver_type" value="perawat"> Perawat
+        </div>
+    </fieldset>
+    <fieldset class="send-document-input pasien-container" hidden>
+        <div>
+            <label>{{Nama Pasien / Keluarga}}</label>
+            <input type="text" name="receiver_name" id="receiver_name">
+        </div>
+    </fieldset>
+    <fieldset class="send-document-input perawat-container" hidden>
+        <div>
+            <label>{{Nama Perawat}}</label>
+            {CB_PERAWAT}
+        </div>
+    </fieldset>
+</div>
+<!-- end radiologi_list_order_search_result.html -->

@@ -1,0 +1,163 @@
+<!-- start report_dashboard_bulan.html -->
+<link rel="stylesheet" type="text/css" href="assets/dataTables/datatables.min.css">
+<script language="javascript" type="text/javascript" src="assets/dataTables/datatables.min.js"></script>
+
+<style type="text/css">
+  table.dataTable thead th, table.dataTable tfoot th {
+    font-weight : normal;
+  }
+
+  #list_dokter_wrapper .dt-buttons {
+    float:right;
+  }
+
+  #list_dokter_wrapper .dataTables_filter {
+    color : #15428B;
+    float : left;
+    font : .9em Arial, Helvetica, sans-serif;
+    text-align : left;
+    text-shadow: 1px 1px 0 #ccc;
+    margin-right:10px;
+    padding-right : 15px;
+    border-right : 1px solid #aaa;
+  }
+
+  #list_dokter_wrapper .dataTables_filter input {
+    padding: 4px;
+    width : 300px;
+  }
+
+  #list_dokter_wrapper .dt-buttons button.dt-button{
+    font-weight : bold;
+    padding : .2em 2em;
+  }
+
+  #list_dokter_wrapper .dataTables_length{
+    color : #15428B;
+    font: .9em Arial, Helvetica, sans-serif;
+    text-shadow: 1px 1px 0 #ccc;
+  }
+  #list_dokter_wrapper .dataTables_length select {
+    font: .8em Arial, Helvetica, sans-serif;
+  }
+</style>
+
+<script type="text/javascript">
+  $(document).ready( function () {
+    /* dom option :
+      l - length changing input control
+      f - filtering input
+      t - The table!
+      i - Table information summary
+      p - pagination control
+      r - processing display element
+      B - Buttons
+      R - ColReorder
+      S - Scroller
+      P - SearchPanes
+      Q - SearchBuilder
+    */
+
+    $('#list_dokter').DataTable({
+      dom : 'Bflrtip',
+      buttons: [
+        'searchBuilder',
+        {
+          extend: 'excel',
+          title: 'List Referensi Poli BPJS [Data From WS Vclaim 2.0]',
+          exportOptions: {
+            columns: ':not(.td_fungsi)'
+          }
+        },
+        {
+          extend: 'print',
+          title: 'List Referensi Poli BPJS [Data From WS Vclaim 2.0]',
+          exportOptions: {
+            columns: ':not(.td_fungsi)'
+          }
+        }
+      ]
+    });
+  });
+</script>
+
+<div class="general-container">
+  <form name="frm" method="post" action="?mod=webservice_jkn_v2_head&cmd=report_dashboard_bulan" style="margin:auto;width:600px;" class="centered forms">
+        <header>{{Dashboard Per Bulan}}</header>
+        <table width="100%">
+                <tr>
+                        <td width="15%" class="label">Bulan</td>
+                        <td>
+                                <select name="m" id="m" style="width:150px;display:inline;">
+                                        {MONTHS}
+                                </select>
+                                <select name="y" id="y" style="width:100px;display:inline;" >
+                                        {YEARS}
+                                </select>
+                        </td>
+                        <td class="label" width="15%"> Waktu </td>
+                        <td>
+                                <select name="waktu" >
+                                        <option value="rs">RS</option>
+                                        <option value="server">SERVER</option>
+                                </select>
+                        </td>
+                </tr>
+        </table>
+        <footer>
+                <input name="doSearch" class="btn btn-primary" type="submit" value="Lihat" onclick="this.disabled=true;this.value='Please Wait';this.form.submit();">
+        </footer>
+</form>
+
+<br>
+  <div style="padding:8px; border : 1px solid #CCC;">
+    <table style="width: 100%!important" class="typ1 strp" id="list_dokter">
+<thead>
+  <tr>
+    <th>No</th>
+    <th>KODE PPK</th>
+    <th>NAMA PPK</th>
+    <th>WAKTU TASK 1</th>
+    <th>WAKTU TASK 2</th>
+    <th>WAKTU TASK 3</th>
+    <th>WAKTU TASK 4</th>
+    <th>WAKTU TASK 5</th>
+    <th>WAKTU TASK 6</th>
+    <th>AVERAGE WAKTU TASK 1</th>
+    <th>AVERAGE WAKTU TASK 2</th>
+    <th>AVERAGE WAKTU TASK 3</th>
+    <th>AVERAGE WAKTU TASK 4</th>
+    <th>AVERAGE WAKTU TASK 5</th>
+    <th>AVERAGE WAKTU TASK 6</th>
+    <th>NAMA POLI</th>
+    <th>JUMLAH ANTREAN</th>
+    <th>WAKTU PENGAMBILAN DATA</th>
+    <th>TANGGAL</th>
+ </tr>
+</thead>
+<tbody>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+    <td>{VNO}</td>
+    <td>{VKD_PPK}</td>
+    <td>{VNM_PPK}</td>
+    <td>{VWAKTU_T1}</td>
+    <td>{VWAKTU_T2}</td>
+    <td>{VWAKTU_T3}</td>
+    <td>{VWAKTU_T4}</td>
+    <td>{VWAKTU_T5}</td>
+    <td>{VWAKTU_T6}</td>
+    <td>{VAVG_WAKTUT1}</td>
+    <td>{VAVG_WAKTUT2}</td>
+    <td>{VAVG_WAKTUT3}</td>
+    <td>{VAVG_WAKTUT4}</td>
+    <td>{VAVG_WAKTUT5}</td>
+    <td>{VAVG_WAKTUT6}</td>
+    <td>{VNM_POLI}</td>
+    <td>{VJML_ANTREAN}</td>
+    <td>{VWAKTU_IN}</td>
+    <td>{VTGL}</td>
+      </tr>
+ <!-- END DYNAMIC BLOCK: row -->
+</tbody>
+<!-- end report_dashboard_bulan.html -->

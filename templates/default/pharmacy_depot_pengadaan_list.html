@@ -1,0 +1,38 @@
+<!-- start pharmacy_depot_pengadaan_list -->
+<script language="javascript">
+</script>
+<form name="frm_detail" action="?mod=pharmacy_depot&cmd=act_terima&{SID}" method="post" enctype="multipart/form-data" onSubmit="return check_terima(this);">
+<input type="hidden" name="kode_skbgk" value="{KODE_SKGBK}">
+
+<table width="100%" >
+  <tr>
+    <td colspan="2" ><img src="images/icon/discharge.gif" width="16" align="absmiddle">{List_Penerimaan_Barang}</td>
+  </tr>
+</table>
+<div class="listing">
+<table width="100%"  >
+
+  <thead align="center"> 
+    <th width="14%">{Tanggal}</th>
+    <th width="16%">No. STB </th>
+    <th>{Nama_Ruangan}</th>
+    <th>{Nama_Pemesan}</th>
+    <th width="11%">{Status}</th>
+  </thead>
+  
+<!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr align="center"> 
+    <td align="center">{VTGL}</td>
+    <td align="left"><div align="center"><a href="{VLIST}">{kode_stbgk}</a></div></td>
+    <td align="left">{VRUANG}</td>
+    <td align="left"><div align="center">{VPETUGAS}</div></td>
+    <td align="left"><div align="center">{VSTATUS}</div></td>
+  </tr>
+<!-- END DYNAMIC BLOCK: row -->
+  <tfoot align="center"> 
+    <td colspan="5" align="right">&nbsp;{PREVNEXT}&nbsp;</td>
+  </tfoot>
+</table></div>
+</form>
+
+<!-- end pharmacy_depot_pengadaan_list -->

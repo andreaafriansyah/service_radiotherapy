@@ -1,0 +1,130 @@
+<!-- laporan_bkbh_list -->
+<style>
+{STYLE.CSS}
+</style>
+<script language="javascript">
+function printPage() { 
+    if(document.all) { 
+        document.all.divButtons.style.visibility = 'hidden'; 
+        window.print(); 
+        document.all.divButtons.style.visibility = 'visible';
+    } else { 
+        document.getElementById('divButtons').style.visibility = 'hidden'; 
+        window.print(); 
+        document.getElementById('divButtons').style.visibility = 'visible'; 
+    } 
+}
+
+function to_excel(frm)
+{
+    var url = '?mod=accounting_noheader&cmd=laporan_bkbh_list&is_excel=1&is_detail=t';
+    url += '&subledger='+frm.subledger.value;
+    url += '&startdate='+frm.startdate.value;
+    url += '&enddate='+frm.enddate.value;
+    url += '&coaid='+frm.coaid.value;
+    url += '&coaid2='+frm.coaid2.value;
+    url += '&rtype='+frm.rtype.value;
+    url += '&rtype2='+frm.rtype2.value;
+    url += '&is_posted='+frm.is_posted.value;
+    url += '&jurnal_tipe='+frm.jurnal_tipe.value;
+    url += '&is_detail='+frm.is_detail.value;
+    // alert(url);
+    // return false;
+    window.location.replace(url);
+}
+</script>
+<div class="print_function" id="divButtons">
+<!-- <input type="button" onclick="javascript: window.close();" value="tutup" id="doClose" name="doClose">
+<input type="button" onclick="printPage();" value="Print" name="Button"> -->
+<form action="" method="get" name="frm" id="frm">
+<input type="hidden" name="mod" value="accounting_noheader" />
+<input type="hidden" name="cmd" value="laporan_bkbh_list" />
+<input type="hidden" name="subledger" value="{subledger}" />
+<input type="hidden" name="startdate" value="{startdate}" />
+<input type="hidden" name="enddate" value="{enddate}" />
+<input type="hidden" name="coaid" value="{coaid}" />
+<input type="hidden" name="coaid2" value="{coaid2}" />
+<input type="hidden" name="rtype" value="{rtype}" />
+<input type="hidden" name="rtype2" value="{rtype2}" />
+<input type="hidden" name="is_posted" value="{is_posted}" />
+<input type="hidden" name="jurnal_tipe" value="{jurnal_tipe}" />
+<input type="hidden" name="is_detail" value="t" />
+<input type="button" onclick="javascript: window.close();" value="tutup" id="doClose" class="btn btn-default" name="doClose">
+<input type="button" onclick="printPage();" value="Print" name="Button" class="btn btn-default">
+<!--input type="hidden" name="is_excel" value="" /-->
+<!--input type="button" value="Excel" name="Button" onclick="to_excel(document.frm);" class="btn btn-default"-->
+<input type="button" name="Button" value=" Save To Excel " class="btn btn-default" onclick="window.location.replace('?mod=accounting_noheader&cmd=laporan_bkbh_list&subledger={subledger}&startdate={startdate}&enddate={enddate}&coaid={coaid}&coaid2={coaid2}&rtype={rtype}&rtype2={rtype2}&is_posted={is_posted}&jurnal_tipe={jurnal_tipe}&is_detail=t&is_excel=1');" />
+</form>
+</div>
+
+<div class="general-container">
+    <div class="print">
+        <form class="forms">
+            <header>
+             <h1>Buku Kas Harian dan Buku Bank Harian ( BKHBBH )</h1><span>Periode : {STARTDATE} Until {ENDDATE} <br> COA: {COA} UNTIL {COA2}</span>
+            </header>
+            
+            <table width="100%" class="typ1 strp1">
+                <tr>
+                    <td>
+                        <table width="100%" class="bordered">
+                        <thead>
+                        <tr>
+                <!--th align="center">
+                                 No
+                            </th-->
+                            <th align="center" width="8%">
+                                 Tanggal
+                            </th>
+                            <th align="center" width="8%">
+                                 No Dokumen
+                            </th>
+                            <th align="center" width="6%">
+                                 Kode COA
+                            </th>
+                <th align="center" width="15%">
+                                 Nama COA
+                            </th>
+                            <th align="center">
+                                 Uraian Transaksi
+                            </th>                           
+                            <th align="center" width="8%">
+                                 Tipe Transaksi
+                            </th>
+                            <th align="center" width="10%">
+                                User Entry
+                            </th>
+                            <!--th align="center">
+                                 Links
+                            </th-->
+                            <th align="center">
+                                 Db
+                </th>
+                            <th align="center">
+                                 Cr
+                            </th>
+                            <th align="center">
+                                 Saldo
+                            </th>                           
+                            </thead>
+                            <tbody>
+                <!--tr>
+                <td colspan="4"></td>               
+                <td colspan="5">BEGINING BALANCE</td>
+                <td align="right">0</td-->
+                    {child_bal}
+                    {child_new}
+		    {child_tot}
+                            <!-- BEGIN DYNAMIC BLOCK: row -->
+                            <!-- {child} -->
+                            <!-- END DYNAMIC BLOCK: row -->
+                            </tbody>
+                        </table>
+                    </td>
+                </tr>
+            </table>
+        </form>            
+    </div>
+</div>
+
+<!-- laporan_bkbh_list -->

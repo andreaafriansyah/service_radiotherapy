@@ -1,0 +1,159 @@
+<!-- start report_all_department.html -->
+<!-- body onload="window.resizeTo(500,240);window.moveTo((screen.width - 500)/2,(screen.height - 240)/2);" !-->
+<body>
+<h1>{TITLE1}</h1>
+
+<form action="?mod=report_per_day" method="post" name="tampil" style="width:230px;" class="centered">
+<div style="display:{DISPLAY2}" >
+<table width="100%"  align="center"    >
+<tr> 
+      <td width="15%" class="label">{BULAN} : </td>
+      <td width="60%">{BLN}</td>
+</tr>
+</table>
+<input type="submit" name="login_button"  value="{Tampil}" onClick="document.tampil.login_button.disabled=true;document.tampil.login_button.bgcolor='#ABB4CC';document.tampil.login_button.value='PLEASE WAIT ....';document.tampil.submit();" />	
+</div>
+</form>
+
+<div class="listing">
+<table width="100%" cellspacing="0"   id="scrolled" >
+	<thead>
+	<tr>		
+		<th rowspan="2" width="20%" >{BAGIAN}</th>
+		<th colspan="{COLS}">{TANGGAL}</th>		
+	</tr>
+	<tr>
+		<!-- BEGIN DYNAMIC BLOCK: tgl -->
+		<th align="left">{VTANGGAL}</th>
+		<!-- END DYNAMIC BLOCK: tgl -->	
+		<th rowspan="2">T1</th>	
+	  <th rowspan="2">T2</th>
+	  <th rowspan="2">{TOTAL}</th>
+	  <th rowspan="2">R1</th>
+	  <th rowspan="2">R2</th>
+	</tr>
+	</thead>
+    <tbody>
+	<!-- POLYCLINIC ////////////////////////////////////////////////////////////-->
+	<tr>
+		<td colspan="{COLS2}">POLYCLINIC</td>	
+	</tr>
+		<!-- BEGIN DYNAMIC BLOCK: row -->
+		<tr>
+			<td>{BAGIAN}</td>									
+			<!-- BEGIN DYNAMIC BLOCK: crow -->
+				<td align="right" bgcolor="{VCOLOR}">{VCOUNT}</td>
+			<!-- END DYNAMIC BLOCK: crow -->			
+			<td align="right" bgcolor="#FFCCFF">{VTOTAL_LIBUR}</td>
+		  <td align="right" bgcolor="#FFCCFF">{VTOTAL_KERJA}</td>
+		  <td align="right" bgcolor="#FFCCFF">{VTOTAL}</td>
+		  <td align="right" bgcolor="#FFCCFF">{VRATE_LIBUR}</td>
+		  <td align="right" bgcolor="#FFCCFF">{VRATE_KERJA}</td>
+		</tr>
+		<!-- END DYNAMIC BLOCK: row -->					
+		
+	<tr>
+		<td>{JUMLAH}</td>	
+		<!-- BEGIN DYNAMIC BLOCK: jrow -->
+			<td align="right" bgcolor="{VJCOLOR}">{VJUMLAH}</td>
+		<!-- END DYNAMIC BLOCK: jrow -->
+		<td align="right" bgcolor="#FFCCFF">{VTOTAL_LIBUR_P}</td>		
+	  <td align="right" bgcolor="#FFCCFF">{VTOTAL_KERJA_P}</td>
+	  <td align="right" bgcolor="#FFCCFF">{VTOTAL_P}</td>
+	  <td align="right" bgcolor="#FFCCFF">{VTOT_RATE_LIBUR}</td>
+	  <td align="right" bgcolor="#FFCCFF">{VTOT_RATE_KERJA}</td>
+	</tr>
+	<!-- EMERGENCY ROOM ////////////////////////////////////////////////////////-->
+	<tr style="display:none">
+		<td>EMERGENCY ROOM</td>	
+		<!-- BEGIN DYNAMIC BLOCK: er -->
+			<td align="right">{VCOUNT}</td>
+		<!-- END DYNAMIC BLOCK: er -->		
+			<td align="right" bgcolor="#FFCCFF">&nbsp;</td>
+	    <td align="right" bgcolor="#FFCCFF">&nbsp;</td>
+	    <td align="right" bgcolor="#FFCCFF">{VJUMLAHER}</td>
+	    <td align="right" bgcolor="#FFCCFF">&nbsp;</td>
+	    <td align="right" bgcolor="#FFCCFF">&nbsp;</td>
+	</tr>
+
+	
+	<tr style="display:none">
+		<td colspan="{COLS2}">HARI PERAWATAN</td>	
+	</tr>
+		<!-- BEGIN DYNAMIC BLOCK: row_h -->
+		<tr style="display:none">
+			<td>{BAGIAN}</td>									
+			<!-- BEGIN DYNAMIC BLOCK: crow_h -->
+				<td align="right">{VCOUNT}</td>				
+			<!-- END DYNAMIC BLOCK: crow_h -->			
+			<td align="right" bgcolor="#FFCCFF">&nbsp;</td>
+		  <td align="right" bgcolor="#FFCCFF">&nbsp;</td>
+		  <td align="right" bgcolor="#FFCCFF">{VTOTAL}</td>
+		  <td align="right" bgcolor="#FFCCFF">&nbsp;</td>
+		  <td align="right" bgcolor="#FFCCFF">&nbsp;</td>
+		</tr>
+		<!-- END DYNAMIC BLOCK: row_h -->					
+		
+	<tr style="display:none">
+		<td>{JUMLAH}</td>	
+		<!-- BEGIN DYNAMIC BLOCK: jrow_h -->
+			<td align="right">{VJUMLAH}</td>
+		<!-- END DYNAMIC BLOCK: jrow_h -->		
+		<td align="right" bgcolor="#FFCCFF">&nbsp;</td>
+	  <td align="right" bgcolor="#FFCCFF">&nbsp;</td>
+	  <td align="right" bgcolor="#FFCCFF">{VTOTAL_H}</td>
+	  <td align="right" bgcolor="#FFCCFF">&nbsp;</td>
+	  <td align="right" bgcolor="#FFCCFF">&nbsp;</td>
+	</tr>
+	
+	
+	<!-- PATIENT MASUK ////////////////////////////////////////////////////////-->
+	<tr style="display:none">
+		<td>PASIEN MASUK</td>	
+		<!-- BEGIN DYNAMIC BLOCK: ms -->
+			<td align="right">{VCOUNT}</td>
+		<!-- END DYNAMIC BLOCK: ms -->		
+			<td align="right" bgcolor="#FFCCFF">&nbsp;</td>
+	    <td align="right" bgcolor="#FFCCFF">&nbsp;</td>
+	    <td align="right" bgcolor="#FFCCFF">{VJUMLAHMS}</td>
+	    <td align="right" bgcolor="#FFCCFF">&nbsp;</td>
+	    <td align="right" bgcolor="#FFCCFF">&nbsp;</td>
+	</tr>
+	<!-- PATIENT KELUAR ////////////////////////////////////////////////////////-->
+	<tr style="display:none">
+		<td>PASIEN KELUAR</td>	
+		<!-- BEGIN DYNAMIC BLOCK: ex -->
+			<td align="right">{VCOUNT}</td>
+		<!-- END DYNAMIC BLOCK: ex -->		
+			<td align="right" bgcolor="#FFCCFF">&nbsp;</td>
+	    <td align="right" bgcolor="#FFCCFF">&nbsp;</td>
+	    <td align="right" bgcolor="#FFCCFF">{VJUMLAHEX}</td>
+	    <td align="right" bgcolor="#FFCCFF">&nbsp;</td>
+	    <td align="right" bgcolor="#FFCCFF">&nbsp;</td>
+	</tr>
+    </tbody>
+</table>
+<table width="100%" cellspacing="0">
+<tfoot><tr><td>
+Keterangan :<br />
+T1 : Total kunjungan di hari libur(minggu)<br />
+T2 : Total kunjungan di hari kerja<br />
+R1 : Rata-rata kunjungan di hari libur(minggu)<br />
+R2 : Rata-rata kunjungan di hari kerja<br />
+</td></tr>
+</tfoot>
+</table>
+
+<div style="display:{DISPLAY}" align="center">
+	<input type="button" name="button"  value="{CLOSE}" onClick="window.close();" />
+	&nbsp;&nbsp;  
+	<input type="button" name="Button" value="Save To Excel"  onClick="window.location.replace('?mod=report_per_day&m={m}&y={y}&is_excel=1&TMV2=059ad35324c679c6668229ec387e768c');">
+</div>
+
+</div>
+
+</body>
+<script type="text/javascript">
+	if(typeof tableScroll == 'function'){tableScroll('scrolled');}
+</script>
+<!-- end report_all_department.html -->

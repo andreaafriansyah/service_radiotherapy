@@ -1,0 +1,52 @@
+<!-- start listovertime blablabla.html --> 
+
+<h1>Setup Overtime, Work Hour</h1>
+<div class="listing"> 
+<table width="100%">
+    <tr> 
+        <th width="40%">Title</th>
+        <th width="56%">Value</th>
+        <th width="4%">Action</th>
+  </tr>
+    <tr> 
+        <td>Jumlah pembagi overtime terhadap base salary</td>
+        <td>{BASESALARY}{VOVERTIME}</td>
+        <td> 
+        <input type="button" name="Button22" value="Edit" onClick="NewWindow('?mod=payroll_overtime_popup&cmd=add_overtime','','320','300')">
+        </td>
+    </tr>
+    <tr> 
+        <td>Prosentase Pesangon Accrued Saat Ini</td>
+        <td>{BASESALARY}{VPESANGON}</td>
+        <td> 
+        <input type="button" name="Button3" value="Edit" onClick="NewWindow('?mod=payroll_pesangon_popup&cmd=add_pesangon','','320','300')">
+        </td>
+    </tr>
+    <!-- 
+    <tr> 
+        <td>Current Workhours</td>
+        <td>WorkHours per Day is {VWORKHOURS} Hours</td>
+        <td> 
+        <input type="button" name="button2" value="Edit" onClick="NewWindow('?mod=payroll_workhours_popup&cmd=add_workhours','','320','300')">
+        </td>
+    </tr>
+     -->
+    
+<!-- BEGIN DYNAMIC BLOCK: row -->    
+    <tr> 
+        <td>{DESC}</td>
+        <td>{VAL} {SAT}</td>
+        <td> 
+        <input type="button" name="button2" value="Edit" onClick="NewWindow('?mod=payroll_overtime_popup&cmd=update_setup&keyname={keyname}','','420','300')">
+        </td>
+    </tr>
+<!-- END DYNAMIC BLOCK: row -->    
+        
+    <tfoot>
+    <tr>
+    	<td colspan="3"></td>
+    </tr>
+    </tfoot>
+</table>
+</div>
+<!-- end listovertime.html -->

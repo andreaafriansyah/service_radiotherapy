@@ -1,0 +1,309 @@
+<!-- start print_laboratory.html-->
+<style type="text/css">
+/*
+@media all {
+	.page-break	{ display: none; }
+}
+@media print {
+	.page-break	{ display: block; page-break-before: always; }
+}
+
+table .x { page-break-inside:auto }
+tr .x   { page-break-inside:avoid; page-break-after:auto }
+thead .x { display:table-header-group }
+tr .x{ display:table-header-group }
+tfoot { display:table-footer-group }
+
+*/
+</style>
+<script src="images/adm.js"></script>
+<script language="JavaScript"> 
+/* 
+window.onload = function(){
+	var jumlah=document.getElementById("tabellatihan").rows.length;
+	document.getElementById("hasil").innerHTML=jumlah;
+	if(jumlah > 30 ){
+//		alert('lebih dari 30');
+document.getElementById('break').style.margin = '1000px';
+document.getElementById('break').style.display = '';
+console.log('lebih dari 30');
+		}else{
+console.log('kurang dari 30');
+		}
+	
+}
+window.onload = myFunction;
+*/
+function printPage(row) 
+{ 	
+	window.reload();
+	{BILL_STATUS_ALERT}
+	alert(document.getElementById('NAMA').value);
+	document.getElementById('divButtons').style.visibility = 'hidden';
+	window.print(); 
+	window.location.replace('print_no_style.php?mod=laboratorium_list_order_search_detail&NAMA='+document.getElementById('NAMA').value+'&locid={LOCID}&{SID}');	
+
+	return false;
+}
+function new_print()
+{
+	document.getElementById('divButtons').style.visibility = 'hidden'; 
+	document.getElementById('dsetting').style.visibility = 'hidden';
+	window.print();
+	window.location.reload();
+	document.getElementById('divButtons').style.visibility = 'visible'; 
+	document.getElementById('dsetting').style.visibility = 'visible';
+	return false;
+}
+function printPageFirst()
+{ 	
+	{BILL_STATUS_ALERT}
+	document.getElementById('divButtons').style.visibility = 'hidden'; 
+	document.getElementById('dsetting').style.visibility = 'hidden'; 
+	//add by zuly untuk menginsert data print ke lab_print_history
+	NewWindow('?mod=print_lab_execute&locid={LOCID}&{SID}','print_lab_va',350,200,'yes');
+	window.print(); 
+	window.location.reload();
+	//window.location.replace('print_no_style.php?mod=laboratorium_list_order_search_detail&first=yes&locid={LOCID}&view={VIEW}&{SID}');	
+	document.getElementById('divButtons').style.visibility = 'visible'; 
+	document.getElementById('dsetting').style.visibility = 'visible';
+	return false;
+} 
+function konfirmasi() {
+
+	{BILL_STATUS_ALERT}
+	var s = '?mod=laboratorium_list_order_search_detail_print&locid={LOCID}&{SID}';
+	//var lieur = document.getElementById('lodid');		
+	NewWindow(s,'print_lab',400,300,'yes');
+	return false;
+}
+function show_setting() 
+{
+	if(document.getElementById('id_show').value == 'n')
+	{
+		document.getElementById('id_show').value = 'y';
+		document.getElementById('dsetting').style.display = '';
+	}
+	else
+	{
+		document.getElementById('id_show').value = 'n';
+		document.getElementById('dsetting').style.display = 'none';
+	}
+}
+</script> 
+<style type="text/css">
+/*
+<!--
+#rs_name .h1 {text-transform: capitalize; text-align: left; margin-left: 0.5cm; font: 2.9em bold Arial, Helvetica, sans-serif;}
+-->
+	.listed td 	{ border-right: 1px solid # FFF!important;}
+	.listed 	{border:1px solid #FFF;font-size:1.3em;}
+	.list_pemeriksaan tr:nth-child(10n+10) {page-break-after:always;}
+	
+*/	
+</style>
+<!-- B: Page Print -->
+<div class="print_function" id="divButtons" style="{VIEW_ONLY}">
+  <form method="post" action="?mod=laboratorium_list_order_search_detail&locid={LOCID}&{SID}"> 
+    {PRINTABLE}
+    <input type="button" id="reloadme" value="Reload" onclick="window.location.reload();" />
+    <input type="button" value="Close" onclick="JavaScript:window.close();" />
+    <input name="id_show" id="id_show" type="hidden" value="n" />
+    <!--{VGROUP} -->
+    <input id="bsetting" name="bsetting" type="button" value = "Show/Hide Settings" onclick="show_setting();" />
+    <div style="float: right; font-family: arial verdana; font-size: 9pt;">*Double-Click pada nama parameter yang akan disembunyikan (hide). Untuk balik ke tampilan awal klik Reload</div>
+  </form> 
+</div>
+<div class="setfloat" id="dsetting" style="display: none;">
+<form id="frm" name="frm" action="?mod=laboratory_list_order_search_detail&reload=1&locid={LOCID}&{SID}" method="post">
+<div class="tableTitle frm">Print Settings</div>
+<table width="100%">
+<tbody>
+<tr><td class="label" style="vertical-align: middle;" width="20%">Template</td>
+    <td><select id="cmbtmp" name="cmbtmp" style="width: 100%">
+        <option value="tmpnormal" {selecttmpnormal} >Template Normal</option>
+        <option value="tmptext" {selecttmptext} >Template Text</option>
+        </select>
+    </td></tr>
+<tr><td colspan="2">
+    <div class="setscroll">
+        <table width="100%">
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row_setting --> 
+            {GROUPSETTING}
+            <tr>
+            <td align="center" width="5%" style="vertical-align: middle"><input name="toprint[{LPID}]" id="toprint[{LPID}]" type="checkbox" value="t" {checked} /></td>
+            <td style="vertical-align: middle">{VSETPEMERIKSAAN}</td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row_setting -->
+        </tbody>
+        </table>
+    </div>
+    </td></tr>
+</tbody>
+</table>
+<input name="submit" type="submit" value="{reload}" />
+</form>
+</div>
+<div class="print" style="margin-top:0;padding-top:0;margin-bottom:0px;padding-bottom:0px;">
+<h1 style="margin-bottom:5px;padding-bottom:5px;">{HASIL_LABORATORIUM}<span>{VTGL_NOW}, {VJAM_NOW}</span></h1>
+<table width="100%" class="cleared" style="margin-top:0;padding-top:0;margin-bottom:5px;padding-bottom:5px;">
+<tr><td style="vertical-align: top;margin:0;padding:0;">
+    <!-- BEGIN DYNAMIC BLOCK: atas -->
+	<!-- This Content Supposed To Be Patient Info Table Below -->
+    <!-- END DYNAMIC BLOCK: atas -->
+	<table width="100%" style="margin:0;padding:0;">
+	<tr><td>Penanggung Jawab</td>
+		<td>: {VSPECIALIST}</td>
+	</tr>
+    <tfoot style="border:1px solid;">
+				<tr>
+				  <td>{No.Order} / No Lab</td>
+				  <td> : {VLOCID}{VNO_LAB}</td>
+				  <td>Nama Pasien</td>
+				  <td>: {VNAMA}</td>
+				  </tr>
+				<tr>
+				  <td>Tanggal Permintaan</td>
+				  <td>: {VTGL_IN}</td>
+				  <td>{Usia}</td>
+				  <td>: {VUSIA}</td>
+				  </tr>
+				<tr>
+				  <td>Tanggal Periksa</td>
+				  <td>: {VTGL_PERIKSA}</td>
+				  <td>Jenis Kelamin</td>
+				  <td>: {VSEX}</td>
+		        </tr>
+				<tr>
+				  <td>{NO_REGPID}/{NO_PID}</td>
+				  <td>: {VNO_REGPID}/{VNO_PID}</td>
+                    <td>{Dokter_Perujuk}</td>
+                    <td>:{VDOKTER}</td>
+                  </tr>
+                <tr>
+                <tr style="display: {SHOW_DR_LUAR};">
+				  <td>Alamat Dokter Perujuk</td>
+				  <td>: {VALMT_DR_RUJUKLUAR}</td>
+				  <td>Telp. Dokter Perujuk</td>
+				  <td>: {VTLP_DR_RUJUKLUAR}</td>
+		        </tr>
+                  <td>{Alamat}</td>
+                  <td>: {VALAMAT}</td>
+                    <td width="20%">Tanggal Sample</td>
+                    <td width="30%">: {VTGL_SAMPLE}</td>
+                </tr>
+                <tr>
+                  <td>Tanggal Validasi</td>
+                  <td>: {VTGL_VALID}</td>
+                  <td>{Penjamin}</td>
+                  <td>: {VPENJAMIN}</td>
+                  </tr>
+                <tr>
+                  <td>{Poly / Ward}</td>
+                  <td>: {VPOLY}, {VWARD}</td>
+                  <td>{Nomor HP}</td>
+                  <td>: {Vmobile_nr}</td>
+                </tr>
+                <tr>
+                  <td>{Kota}</td>
+                  <td>: {VKOTA}</td>
+                  <td></td>
+                  <td></td>
+                </tr>
+				</tfoot>
+			</table>
+        </td>
+    </tr>
+    <tr style="display:none">
+        <td style="display:none">
+			<table width="100%" style="margin:0;padding:0;">
+				<tr>
+					<td colspan="8" class="label">Specimen type Number</td>
+				</tr>
+				<tr>
+					<td width="10%" class="label">Blood</td><td width="15%">{VBLOODNO}</td>
+					<td width="10%" class="label">Urine</td><td width="15%">{VURINENO}</td>
+					<td width="10%" class="label">Stool</td><td width="15%">{VSTOOLNO}</td>
+					<td width="12%" class="label">Body Fluid</td><td width="13%">{VBODYFLUIDNO}</td>
+				</tr>    		
+			</table>
+        </td>
+    </tr>
+    <tr>
+    	<td style="margin-left: 0; margin-right: 0;padding-left: 0;padding-right: 0;">
+<!--
+        <div style="display:none" id="break">ssssssssss</div> -->
+        <div id="hasil" style="display:none"></div>
+			<table width="100%" class="cleared" id="tabellatihan" style="margin:0;padding:0;">
+				<thead class="listed">
+					<tr align="center" style="border-bottom: solid 1px;border-top: solid 1px;">
+						<td><strong>PEMERIKSAAN</strong></td>
+						<!--td width="9%" style="display:none">{FLAG}</td-->
+						<td width="15%"><strong>HASIL</strong></td>
+						<td width="15%"><strong>SATUAN</strong></td>
+						<td width="25%"><strong>NILAI RUJUKAN</strong></td>
+						<td width="5%"><strong>KET</strong></td>
+						<!--td width="17%" style="display:none">{METODE_PEMERIKSAAN}</td-->
+					</tr>
+				</thead>
+				<tbody class="list_pemeriksaan">
+					<!-- BEGIN DYNAMIC BLOCK: row_detail -->
+					{VGROUP}
+					<tr class="hideme">
+						<td style="white-space: normal;" nowrap>&nbsp;&nbsp;{VNAMA_PARAM}</td>
+						<!--td align="center" style="white-space: normal;display:none;">{VFLAG}</td-->
+						<td style="text-align: center;">{VRESULT}</td>
+						<td style="white-space: normal;text-align: center;">{VSATUAN}</td>
+						<td style="white-space: normal;text-align: left;">{VNORMAL}</td>
+						<td nowrap>{VKET}</td>
+						<!--td style="white-space: normal;display:none;">{VMETODE_PEMERIKSAAN}</td-->
+					</tr>
+					{VSUB_PARAM}
+					<!-- END DYNAMIC BLOCK: row_detail --> 
+  					<!-- BEGIN DYNAMIC BLOCK: bawah -->
+					<!-- On Old One This Supposed To Be A Row --->
+					<!-- END DYNAMIC BLOCK: bawah -->
+				</tbody>
+          </table>
+		</td>
+    </tr>
+</table>
+<table width="100%" class="cleared" style="margin:0;padding:0;">
+	<tbody>
+		<tr>
+			<td width="70%" style="vertical-align: top;">
+				<div class="pnote normal">
+					<span><strong>{CATATAN} :</strong></span>
+					<span>{VNOTE}</span><br>
+                    di cetak tanggal {MODIFY_TIME} oleh {VMODIFY_ID} 
+					<!--<span><strong>Verify, by :</strong> {VVERIFY}</span>
+					<span><strong>Verify, at :</strong> {VVERIFYDATE}</span>
+					<span><strong>{Printed} {by} :</strong> {VPRINTED}</span>-->
+				</div>
+			</td>
+			<td align="center">
+				<div style="height: 50px;">Dokter Penanggung Jawab</div>
+				<!--strong><u>{TESTER}</u></strong-->
+                <strong><u>{VSPECIALIST}</u></strong>
+			</td>
+		</tr>
+	</tbody>
+</table>        
+</div>
+<script type="text/javascript">
+
+$(document).ready(function(){
+    
+   $('.hideme').dblclick(function(){
+    
+    $(this).css('display','none');
+   }); 
+});
+</script>
+<!-- E: Page Print -->
+<!--
+<script language="javascript">
+{PRINT_2}
+</script>-->
+<!-- end print_laboratory.html-->

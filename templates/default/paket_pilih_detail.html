@@ -1,0 +1,53 @@
+<!-- start crm.reminder_registration.html -->
+
+<table width="70%"  align="center"   >
+    <tr> 
+        <td align="center">
+        <font size="4"> SEARCH {DETAIL}</font> 
+        </td> 
+    </tr>
+</table>
+
+<table width="70%" align="center"     >
+	
+	<form name="search_detail" method=post action="?" onSubmit="return check_input(this)">
+	<input type="hidden" name="mod" value="package_popup">
+	<input type="hidden" name="cmd" value="paket_pilih_detail">
+	<input type="hidden" name="jenis" value={jenis}>
+	<input type="hidden" name="detail" value={DETAIL}>
+	
+  <tr valign="center">
+		<td width="10%">&nbsp;  KEYWORD </td>
+		<td> : <input type="text" size="40" maxlength="40" name="keyword"  value=""> <INPUT TYPE="image" SRC="images/icon/pilih.png" WIDTH="24" ></td>
+	</tr>	
+  
+</form>
+	
+</table>
+
+<table width="70%"     >
+	
+
+	<thead>
+  		<tr>
+  			<th width="10%">KODE</td>
+  			<th width="80%">NAME</td>
+  			<th width="10%">FUNGSI</td>
+  		</tr>
+	</thead>  		
+  		
+  		<!-- BEGIN DYNAMIC BLOCK: row -->
+  		<tr class="{CLASS}">
+  			<td>{KODE}</td>
+  			<td>{NAMA}</td>
+  			<td align="center"><INPUT TYPE="image" SRC="images/icon/ok.png" WIDTH="24"  ALT="Save Package" onclick="window.opener.set_parameter_detail('{KODE}','{NAMA}');window.close();"></td>
+  		</tr>
+  		<!-- END DYNAMIC BLOCK: row -->  		  		
+	<tfoot>
+		<tr>
+			<td align="right" valign="middle" colspan="4" ></td>		
+		</tr>
+	</tfoot> 	
+</table>
+
+<!-- END crm.reminder_registration.html -->

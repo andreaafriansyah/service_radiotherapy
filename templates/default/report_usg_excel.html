@@ -1,0 +1,43 @@
+<!-- start report_usg_excel -->
+
+<table width="100%"  align="center"  >
+    <tr> 
+      <td width="65%" align="center">{RS NAME}<br />
+        {RS ADDRESS}, {RS CITY}<br />
+        {RS PHONE}<br />
+        <br />
+        USG PATIENT   REPORT </td>
+    </tr>
+</table>
+<br>
+<table width="100%"  align="center"   >
+  <tr>
+    <td width="5%" align="center" >NO</td>
+    <td width="6%" align="center" >{TREATMENT DATE}</td>
+    <td width="6%" align="center" >{MRN}</td>
+    <td width="15%" align="center" >{NAME}</td>
+    <td width="10%" align="center" >{REGISTRATION NO.}</td>
+	  <td width="10%" align="center" >{UNIT / DEPARTMENT}</td>
+    
+	<td width="10%" align="center" >DOCTOR</td>
+    <td width="11%" align="center" >{TREATMENT}</td>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+    <td align="center">{NO}</td>
+    <td align="center"><span >{TREATMENT DATE}</span></td>
+    <td align="center">{MRN}</td>
+    <td>{NAME}</td>
+    <td align="center"><span >{REGISTRATION NO.}</span></td>
+	  <td align="center">{UNIT / DEPARTMENT} {RUANGAN}</td>
+    
+	<td align="left">{DOCTOR}</td>
+    <td align="left">{TREATMENT}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+</table>
+{PREVNEXT}<br>
+<br>
+<input type="button" value = "{Tutup}" onClick="JavaScript:window.close();"  >
+&nbsp;{SAVE_TO_EXCEL}
+<!-- end report_usg_excel -->

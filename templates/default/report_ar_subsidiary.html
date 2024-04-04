@@ -1,0 +1,83 @@
+<!-- start report_ar_subsidiary.html -->
+<h1>Subsidiary AR Report</h1>
+<FORM METHOD=POST action="?mod=report_company_bill_noheader&cmd=ar_subsidiary&{SID}" name="login_form" style="width: 950px;" class="centered">
+  <table width="100%">
+    <tr> 
+      <td width="10%" class="label">{PERIODA}</td>
+     <td> 
+      <select name="d" >{D}
+        </select>
+        / 
+        <select name="m" >{M}
+        </select>
+        / 
+        <select name="y" >{Y}
+        </select>  -  
+        
+        <select name="d2" >{D2}
+        </select>
+        / 
+        <select name="m2" >{M2}
+        </select>
+        / 
+      <select name="y2" >{Y2}
+        </select>
+			<td width="10%" class="label">Guarantor</td>
+			<td>	{CBO_FIRM} </td>
+		</tr>
+  </table>
+  <input name="login_button" type="submit"  value="SHOW SUBSIDIARY REPORT" onClick="document.login_form.login_button.disabled=true;document.login_form.login_button.bgcolor='#ABB4CC';document.login_form.login_button.value='PLEASE WAIT ....';document.login_form.show_now.value='yes';document.login_form.submit();">
+  <input type=hidden name=show_now value="{SHOW}">
+</FORM>
+<form>
+<table width="100%"  align="center"   >
+  <tr>
+    <th width="7%" align="center" >NO</th>
+    <th  align="center" >DATE</th>
+    <th  align="center" >INVOICE NO.</th>
+    <th  align="center" >INVOICE AMOUNT</th>
+    <th  align="center" >PAYMENT AMOUNT</th>
+    <th  align="center" >BANK </th>
+  </tr>
+ 
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+  	<td align="center">{NO}</td>
+    <td align="center">{DATE}</td>
+    <td>{INVOICE_NO}</td>
+    <td align="right">{INVOICE_AMT} </td>
+    <td align="right">{PAYMENT_AMT}</td>
+    <td>{BANK}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  
+  <tr>
+    <td colspan="3" align="right" class="labtal">TOTAL</td>
+    <td align="right" class="labtal">{VTOTAL_INV}</td>
+    <td align="right" class="labtal">{VTOTAL_PAY}</td>
+    <td align="right" class="labtal"></td>
+  </tr>
+  <tr>
+    <td colspan="3" align="right" class="label">THIS PERIODE OUTSTANDING</td>
+    <td align="right" class="label"></td>
+    <td align="right" class="label">{VSELISIH}</td>
+    <td align="right" class="label"></td>
+  </tr>
+  
+  <tr>
+    <td colspan="3" align="right" class="label">PREVIOUS OUTSTANDING</td>
+    <td align="right" class="label"></td>
+    <td align="right" class="label">{VPREV_OUT}</td>
+    <td align="right" class="label"></td>
+  </tr>
+  
+  <tr>
+    <td colspan="3" align="right" class="label">TOTAL OUTSTANDING UNTIL {DATE_END}</td>
+    <td align="right" class="label"></td>
+    <td align="right" class="label">{VTOT_OUT}</td>
+    <td align="right" class="label"></td>
+  </tr>
+</table>
+{SAVE_TO_EXCEL}
+</form>
+<!-- end report_ar_subsidiary.html -->

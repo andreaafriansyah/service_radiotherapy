@@ -1,0 +1,68 @@
+<!-- start rl31_rawat_inap_excel.html -->
+<h1>RL 3.1 {RAWAT_INAP}</h1>
+<table>
+	<tr><td>Formulir RL 3.1</td></tr>
+	<tr><td>KEGIATAN PELAYANAN RAWAT INAP</td></tr>
+</table>
+
+  <table width="100%">
+  <thead>
+    </thead>
+  <thead>
+    <tr>
+      
+      <th  rowspan="2" align="center" >NO</th>
+      <th rowspan="2" align="center" >{JNS_PAYANAN}</th>
+      <th rowspan="2" align="center" >{AWAL}</th>
+      <th  rowspan="2" align="center" >{MASUK}</th>
+      <th  rowspan="2" align="center" >{KLR_HIDUP}</th>
+      <th colspan="2" align="center" >{MENINGGAL}</th>
+      <th w rowspan="2" align="center" >{JML_LAMA_RAWAT}</th>
+      <th  rowspan="2" align="center" >{AKHIR}</th>
+      <th  rowspan="2" align="center" >{JML_HARI_RAWAT}</th>
+      <th colspan="{colspanKelas}" align="center" >{RINCI_PER_KELAS}</th>
+      </tr>
+    <tr>
+      <th width="57" align="center" ><u>&lt;</u> 48 {JAM}</th>
+      <th width="59" align="center" >&gt; 48 {JAM}</th>
+      <!-- BEGIN DYNAMIC BLOCK: hclass -->
+	  <th width="45" align="center">{header_kelas}</th>
+	  <!-- END DYNAMIC BLOCK: hclass -->
+    </tr>
+	<tr>
+      <th>1</th>
+      <th>2</th>
+      <th>3</th>
+      <th>4</th>
+      <th>5</th>
+      <th>6</th>
+      <th>7</th>
+      <th>8</th>
+      <th>9</th>
+      <th>10</th>
+      <!-- BEGIN DYNAMIC BLOCK: noclass -->
+	  <th>{nClass}</th>
+	  <!-- END DYNAMIC BLOCK: noclass -->      	
+      <!--th>{lNo}</th-->
+    </tr>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr bgcolor="">
+      <td >{VNO}</td>
+      <td >{VJNS_LAYANAN}</td>
+      <td align="right">{VPAWAL}</td>
+      <td align="right">{VPMSK}</td>
+      <td align="right">{VKHDP}</td>
+      <td align="right">{VMATI1} </td>
+      <td align="right">{VMATI2}</td>
+      <td align="right">{VLMRWT}</td>
+      <td align="right">{VAKHIR}</td>
+      <td align="right">{VJML_HR_RWT}</td>
+      {valClass}
+    </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+  </thead>
+  <thead>
+  </thead>
+  </table>
+
+<!-- end rl31_rawat_inap_excel.html -->

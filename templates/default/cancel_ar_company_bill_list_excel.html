@@ -1,0 +1,51 @@
+<!-- start ar_company_bill_list.html -->
+<div >
+<h1>{LIST_OF_AR}</h1>
+<table>
+	<tr>
+		<td>Periode Tanggal</td>
+		<td> : {DATE_START} - {DATE_END}</td>
+	</tr>
+	<tr>
+		<td>{NAMA_PERUSAHAAN}</td>
+		<td> : {VNAMA_PERUSAHAAN}</td>
+	</tr>
+</table>
+<br/>
+<table width="100%"    id="table" >
+	<tr>
+      		<th align="center" />{NO}</td>
+      		<th align="center">{NAMA_PASIEN}</th>
+			<th align="center">{CANCEL_DATE}</th>
+      		<th align="center">{PAYMENT_DATE}</th>
+      		<th align="center">{DUE_DATE}</th>
+      		<th align="center">{TOTAL_HUTANG}</th>
+	</tr>
+     	<!-- BEGIN DYNAMIC BLOCK: grp -->
+     	<tr>
+			<td align="left" class="label"><b> {FNO} </b></td>
+     		<td colspan="5" class="label"><b>{FIRM} (<font size="0.5pt">Ref : {INV_NUM}</font>) (Total Invoice : {INV_AMT})</b></td>
+     	</tr>
+     	<!-- BEGIN DYNAMIC BLOCK: row -->
+    	<tr >
+      		<td align="center">{VNO}</td>
+      		<td align="center">{VPATIENT}</td>
+			<td align="center">{VCANCEL_DATE}
+      		<td align="center">{VPAYMENT_DATE}</td>
+      		<td align="center">{VDUE_DATE}</td>
+      		<td align="right">{VBILL}</td >
+      	</tr>
+    	<!-- END DYNAMIC BLOCK: row -->    	
+    	<tr >
+      		<td align="right" colspan="5" class="label">{Sub_Total} &nbsp; &nbsp; {FIRM} (<font size="0.5pt">Ref : {INV_NUM}</font>) (Total Invoice : {INV_AMT})</td>
+			<td height="25" align="right" nowrap class="label"><b>{VSUBTOTAL}</b></td>
+			
+    	<!-- END DYNAMIC BLOCK: grp -->
+    	<tr>
+    		<td colspan="5" align="right" class="label"><b>T O T A L</b></td>
+			<td align="right" nowrap class="label"><b>{totsum}</b></td>
+    	</tr>
+</table>
+
+</div>
+</form>

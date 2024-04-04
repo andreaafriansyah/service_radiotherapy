@@ -1,0 +1,470 @@
+<!-- start radiologi_list_order_edit.html -->
+<script language="JavaScript">
+
+function chkform_addform(frm)
+{	
+	k = {MAX_ROW}/5;
+	for(i=1;i<=k;i++){
+		j=i*5-2;
+		if (!checkBlank(frm.elements(j))) return false;		
+	}
+	return confirm('{Data sudah benar}?');	
+}
+
+function del_radiologi(roid,romid,regpid)
+{
+	window.location.replace('?mod=rad_order_edit&cmd=del_order_item&roid='+roid+'&regpid='+regpid+'&romid='+romid+'&{SID}');
+	return true;
+}
+
+function add_rad_param(rsid,regpid,romid)
+{
+	window.location.replace('?mod=rad_order_edit&cmd=add_order_item&rsid='+rsid+'&regpid='+regpid+'&romid='+romid+'&{SID}');
+	return true;
+}
+function status()
+{
+	//var jml ={JML};
+	if ((!document.addform.is_finished[0].checked) && (!addform.is_finished[1].checked)){
+    		msgFilterErr('{Harap memilih status pemeriksaan}.',addform.is_finished[0]);
+    		return false;
+  	}
+  	//var i=0;
+  	//alert(jml);
+  	//for(i==0;i<jml;i++){
+  	//while(i<jml){
+  	//	alert(jml);
+  	//	if(!document.addform.chk[].checked){
+  	//		msgFilterErr('{Harap_memilih_status_pemeriksaan}.',document.addform.chk[i]);
+    	//		return false;
+  	//	}
+  	//}
+  if(!checkBlank(addform.doctor_id)) return false;
+	return true;
+}
+function isi_formula(isi,id)
+{
+/*
+	frm = MWJ_findObj('addform');
+	obj = frm.resep;
+	var a = new String(isi);
+*/
+//	var b = a.replace('<','\n');
+	obj = MWJ_findObj('result_note['+id+']');
+	var a = new String(isi);
+	obj.value = a;
+}
+
+function check_input()
+{
+    if(window.confirm('{confirm}'))
+    {
+        var tipeconf = $("input#tipeconf").val();
+        if(tipeconf=='referrer_internal_dr'){
+            document.location='?mod=radiologi_act_confirm&regpid={VREGPID}&romid={VROMID}&doctor_id=' + document.addform.doctor_id.value + '&perujuk_id=' + document.addform.perujuk_id.options[document.addform.perujuk_id.selectedIndex].value + '&is_cito=' + document.addform.is_cito.options[document.addform.is_cito.selectedIndex].value + '&".MYSID."';
+        }else
+        if(tipeconf=='rdid'){
+            document.location='?mod=radiologi_act_confirm&regpid={VREGPID}&romid={VROMID}&doctor_id=' + document.addform.doctor_id.value + '&is_cito=' + document.addform.is_cito.options[document.addform.is_cito.selectedIndex].value + '&".MYSID."';
+		}else
+        if(tipeconf=='perujuk_id_notnul'){
+            document.location='?mod=radiologi_act_confirm&regpid={VREGPID}&romid={VROMID}&doctor_id=' + document.addform.doctor_id.value + '&is_cito=' + document.addform.is_cito.options[document.addform.is_cito.selectedIndex].value + '&".MYSID."';
+		}else
+        if(tipeconf=='perujuk_id'){
+            document.location='?mod=radiologi_act_confirm&regpid={VREGPID}&romid={VROMID}&doctor_id=' + document.addform.doctor_id.value + '&perujuk_id=' + document.addform.perujuk_id.options[document.addform.perujuk_id.selectedIndex].value + '&is_cito=' + document.addform.is_cito.options[document.addform.is_cito.selectedIndex].value + '&".MYSID."';
+        }                                                                                  
+    }       
+}
+
+$(document).ready(function()
+{
+    $("input#confirmation").click(function(event)
+    {
+        if(!checkBlank(this.form.doctor_id)) return false;
+        
+        var namanj="";
+        var i=0;
+        //periksa list apakah ada yg tidak dijamin 
+        $("tr#id_row").each(function() {
+            var nilainj = $(this).find("input#nj_radio").val();
+            if(nilainj==1){
+                if(i>0){ namanj += ",\n"; }
+                namanj += $(this).find("input#nm_radio").val();
+                i++;
+            }
+        });
+        
+        if(i==0){ //ga ada item yg tidak dijamin
+             check_input();
+        }else{ //ada item yg tidak dijamin
+            if(confirm(namanj+"{valid_nj}")){
+                NewWindow("?mod=cek_tidak_dijamin&cmd=auth_tidak_dijamin&stat=auth", "ganti_status", 300, 200, "no");
+            }else{
+                return false;   
+            }
+        }
+    });
+    /*$("input#confirmation").click(function(event)
+    {
+        if(!checkBlank(this.form.doctor_id)) return false;
+        check_input();
+    });*/      
+    
+    $("input#nilai_normal").click(function(event)
+    {
+        var vroid  = $(this).parent().find("#vroid").val();
+        var doc_id = $("#doctor_id").val();
+        if(doc_id=="") 
+            alert('{ALERT_AKOS}');
+        else
+            NewWindow('?mod=formula_select&doc_id='+doc_id+'&roid='+vroid+'&{SID}','select_formula',900,600,'yes'); 
+    });
+    
+    $("input#tambah_param").click(function(event)
+    {
+        if (confirm('{Tambah parameter baru} ?')){
+            //cek tarif
+            var romid    = $("#romid").val();
+            var regpid   = $("#regpid").val();
+            var new_rsid = $("#new_rsid").val();
+            var nama     = $('#new_rsid  :selected').text();
+            var ifirm    = $("#ifirm").val();
+            //cek ifirm
+            if(ifirm==""){
+                
+                //jika ga dijamin
+                $.post('?mod=cek_tarif_rad&cmd=cek_tarif_rad',{regpid:regpid,rsid:new_rsid,fgid:1},
+                    function(data) {
+                        if(data<1){ //data terdeteksi tdk ada harga digrup dan kelasnya
+                            alert(nama+" {NOSTANDAR}");
+                        }else{
+                            return add_rad_param(new_rsid,regpid,romid);
+                        }
+                    }
+                );
+                  
+            }else{
+                
+                //jika dijamin
+                $.post('?mod=cek_tarif_rad&cmd=cek_tarif_rad',{regpid:regpid,rsid:new_rsid},
+                    function(data) {
+                        if(data<1){ //data terdeteksi tdk ada harga digrup dan kelasnya
+                            
+                            //cek settingan config
+                            $.post('?mod=cek_tarif_rad&cmd=cek_config_rad',{regpid:regpid,rsid:new_rsid},
+                                function(config) {
+                                    if(config=="t"){ //data terdeteksi tdk ada harga digrup dan kelasnya
+                                        alert(nama+" {NOHARGA_ALERT}");                      
+                                    }else{
+                                        if(confirm(nama+" {NOHARGA}")){
+                                            
+                                            //cek harga standar
+                                            $.post('?mod=cek_tarif_rad&cmd=cek_tarif_rad',{regpid:regpid,rsid:new_rsid,fgid:1},
+                                                function(data) {
+                                                    if(data<1){ //data terdeteksi tdk ada harga digrup dan kelasnya
+                                                        alert(nama+" {NOSTANDAR}");
+                                                    }else{
+                                                        return add_rad_param(new_rsid,regpid,romid);
+                                                    }
+                                                }
+                                            );                    
+                                            
+                                            
+                                        }else{
+                                            return false;   
+                                        }
+                                    }
+                                }
+                            );
+                            
+                        }else{
+                            return add_rad_param(new_rsid,regpid,romid);
+                        }
+                    }
+                );
+            }  
+        }
+        return false;
+    });
+    
+});            
+
+</script>
+<h1>{PERMINTAAN PEMERIKSAAN RADIOLOGI}</h1>
+<form id="addform" name="addform" action="?mod=radiologi_list_order_act" method="post" onsubmit="return status();">
+<table width="100%">
+	<tr>
+    	<td colspan="2"><span style="font-weight: bold; text-transform: uppercase; color: #F00;">{ERRORMSG}</span></td>
+    </tr>
+	<tr>
+    	<td width="50%" style="padding: 0;">
+    	<!-- B: Kiri -->
+        <table width="100%">
+        <tbody>
+        <tr>
+            <td colspan="2" class="label" style="font-size: 1.1em;">
+              <strong>{DATA PASIEN}</strong></td>
+        </tr>
+        <tr>
+            <td class="label" width="30%">
+                {NO_PID}
+            </td>
+            <td>
+                {VNO_PID}
+            </td>
+        </tr>
+        <tr>
+            <td class="label">
+                {NAMA}
+            </td>
+            <td>
+                {VNAMA}
+            </td>
+        </tr>
+        <tr>
+            <td class="label">
+                {Jenis Kelamin}
+            </td>
+            <td>
+                {SEX}
+            </td>
+        </tr>
+        <tr>
+            <td class="label">
+                {Umur}
+            </td>
+            <td>
+                {UMUR}
+            </td>
+        </tr>
+        <tr>
+            <td class="label">
+                {NO_RADIO}
+            </td>
+            <td>
+                {V_ROMID}
+            </td>
+        </tr>
+        <tr>
+            <td class="label">
+                {TGL_REGISTRASI}
+            </td>
+            <td>
+                {VTGL_REGISTRASI}
+            </td>
+        </tr>
+        <tr>
+            <td class="label">
+                {Dokter Peminta}
+            </td>
+            <td>
+                {DOKTER_PEMINTA}
+            </td>
+        </tr>
+        <tr>
+            <td class="label">
+                {No.Reg}
+            </td>
+            <td>
+                {VREGPID2}
+            </td>
+        </tr>
+        <tr>
+            <td class="label">
+                {Ahli Radiologi Yang Memeriksa}
+            </td>
+            <td>
+               {DOC_LIST}
+            </td>
+        </tr>
+        <tr>
+            <td class="label">
+                {CITO}
+            </td>
+            <td>
+               {VCITO}
+            </td>
+        </tr>
+        <tr>
+            <td class="label">
+                {Ruangan}
+            </td>
+            <td>
+               {RUANGAN}
+            </td>
+        </tr>
+        <tr>
+            <td class="label">
+                {Diagnosa Klinik}
+            </td>
+            <td>
+                {REF_NOTES}
+            </td>
+        </tr>
+        </tbody>
+        </table>
+    	<!-- E: Kiri -->
+        </td>
+        <td width="50%" style="padding: 0;">
+    	<!-- B: Kanan -->
+        <table width="100%">
+		<tbody>
+        <tr>
+            <td colspan="2" class="label" style="text-transform: uppercase; font-size: 1.1em;">
+              <strong>{DATA PENJAMIN} </strong></td>
+        </tr>
+        <tr>
+            <td width="30%" class="label">
+                {NAMA_P}
+            </td>
+            <td>
+                {VNAMA_P}
+            </td>
+        </tr>
+        <tr>
+            <td class="label">
+                {PERUSAHAAN}
+            </td>
+            <td>
+                {VPERUSAHAAN}
+            </td>
+        </tr>
+        <tr>
+            <td class="label">
+                {PEGAWAI}
+            </td>
+            <td>
+                {VPEGAWAI}
+            </td>
+        </tr>
+        <tr>
+            <td class="label">
+                {NOPEG}
+            </td>
+            <td>
+                {VNOPEG}
+            </td>
+        </tr>
+        <tr>
+            <td class="label">
+                {BAGIAN}
+            </td>
+            <td>
+                {VBAGIAN}
+            </td>
+        </tr>
+        <tr>
+            <td class="label">
+                {GROUP}
+            </td>
+            <td>
+                {VGROUP}
+            </td>
+        </tr>
+        <tr>
+            <td class="label">
+                {HK}
+            </td>
+            <td>
+                {VHK}
+            </td>
+        </tr>
+        </tbody>
+        </table>
+    	<!-- E: Kanan -->
+        </td>
+    </tr>
+</table>     
+<input type="hidden" id="tipeconf" name="tipeconf" value="{tipeconf}"/>
+{CONF}
+<input type="button" name="Button" value="{Medicine Tools}"  onclick="NewWindow('?mod=patient_obat&cmd=resep_baru&regpid={VREGPID}&tambahan_kasir=yes&pid={VPID}&{SID}','select_formula',1024,900,'yes');"/>  
+
+<h3>{PENCATATAN HASIL PEMERIKSAAN RADIOLOGI}</h3>  
+<table width="100%">
+    <tr>
+      <th colspan="2" align="center" class="subhead_double_thin">{NAMA_RADIO}</th>
+      <th width="" align="center" class="subhead_double_thin">{TGL_SELESAI}</th>
+      <th width="" align="center" class="subhead_double_thin">RESULT</th>
+      <th width="" align="center" class="subhead_double_thin">{FUNGSI}</th>
+    </tr>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr id="id_row">
+      <td colspan="2" align="center" > <strong>
+      <input type="hidden" id="id_radio" name="id_radio[{VRSID}]" value="{VRSID}">
+      <input type="hidden" id="nm_radio" name="nm_radio[{VRSID}]" value="{VNM_RADIO}">
+      <input type="hidden" id="nj_radio" name="nj_radio[{VRSID}]" value="{VNJ_RADIO}">
+      {VNAMA_RADIO}</strong>
+        <br>
+        {PRICE} : {VPRICE}
+        <!--<input type="button" style="display : {VDISPLAY}"  value="Edit" oonClick="NewWindow('?mod=patient_radiologi_edit&pid={VPID}&regpid={VREGPID}&roid={VROID}&romid={VNO_ROMID}&tipe=4&{SID}','Set','550','550','yes');return false;" alt="Edit {Item Pemeriksaan Radiologi}!">-->
+        &nbsp;&nbsp;
+            </td>
+      <td align="center" >{VTGLREG}<input type="button" name="Button" value="{Nilai Normal}" id="nilai_normal"/>
+      <input type="hidden" name="vroid" value="{VROID}" id="vroid"/>
+      <br /><br />&nbsp;{Jumlah Film} : <input name="jml_film[]" type="text"  size="5" maxlength="5" value="{VJML}" style="text-align:right;"/></td>
+      <td align="left"><textarea  name="result_note[{VROID}]" rows="5" style="width: 100%;">{VRESULT}</textarea></td>
+      <td align="center">
+        <input name="lpid" type="hidden" id="rsid" value="{RSID}" />
+        <input name="roid[]" type="hidden" id="roid[]" value="{VROID}" />
+        <!-- div style="width:100%;height:100%;overflow:scroll; display:{none}" !-->
+        <!--table width="100%"    >
+          <tr>
+            <th></th>
+            <th>{NAME}</th>
+            <th>{QTY}</th>
+            <th>{UNIT}</th>
+          </tr>
+          <!-- BEGIN DYNAMIC BLOCK: row1 -->
+          <!--tr>
+            <td> {CHECKBOX} </td>
+            <td>{item}</td>
+            <td width="8%" align="center"> {INPUTBOX} </td>
+            <td>{unit}</td>
+          </tr>
+          <!-- END DYNAMIC BLOCK: row1 -->
+        <!--/table-->
+        <!-- /div !-->
+        <input type="button" style="display : {VDISPLAY}"  value="Delete" onclick="if (confirm('{Delete this item} ?')) return del_radiologi({VROID},{VNO_ROMID},{VREGPID});"/>
+        <br />{EMPT}            
+      </td>
+    </tr>
+    
+    <!-- END DYNAMIC BLOCK: row -->
+  </table>
+    
+  <table width="100%">
+    <tr>
+      <th width="10%" class="">Total</th>
+      <th colspan="2" align="left" class="">: {VTOTAL}</th>
+      <th ></th>
+    </tr>
+    <tr style="display : none">
+      <td align="right" class="linebuttom">{Tagihan Pasien}</td>
+      <td width="15%" class="linebuttom">: {VTAGPAS}</td>
+      <td class="linebuttom"></td>
+      <td class="linebuttom"></td>
+    </tr>
+    <tr>
+      <td colspan="3" >{Tambah Parameter Pemeriksaan} : {RPARAM}</td>
+      <td align="left" ><input type="button"  value="{Tambah}" id="tambah_param" />
+        <input type="button" name="Button" value="{Ubah Order / tes}"  onclick="popFullScreen('?mod=radiologi_detail_inap&regpid={VREGPID}&pid={VPID}&romid={VROMID}&{SID}');"/></td>
+    </tr>
+    <tr align="center">
+      <td colspan="4"><input type="radio" name="is_finished" value="t" onclick="NewWindow('?mod=popup_confirm_auth_rad&locid={VROMID}&{SID}','popup_auth_rad',350,200,'yes');return false;"/>
+        {Selesai}
+        <input type="radio" name="is_finished" value="f" checked="true" />
+        {Belum Selesai}</td>
+    </tr>
+  </table>
+  <br />
+  <input type="hidden" name="jml_row" value="{NM_ROW}"/>
+  <input type="hidden" name="romid" value="{VNO_ROMID}" id="romid" />
+  <input type="hidden" name="regpid" value="{VREGPID}" id="regpid" />
+  <input type="hidden" name="ifirm" value="{VIFIRM}" id="ifirm" />
+  <input type="hidden" name="var_temp" value="1"  />
+  <input type="submit"  name="submit" value="{SUBMIT}" {DIS_SUBMIT}>
+  
+  <input name="cancel" type="button" id="cancel" value="{CANCEL}"  onclick="history.go(-1);"/>
+  <label></label>
+</form>
+<br />
+<!-- end radiologi_list_order_edit.html -->

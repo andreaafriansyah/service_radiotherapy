@@ -1,0 +1,121 @@
+<!-- start pharmacy_depot_terima_detail -->
+<script language="javascript">
+function check_terima(frm)
+{
+  if (!confirm('Simpan ?'))
+  {
+    return false;
+  }
+
+  if (!check_AllPrefix('banyak',1,{MAXNUM}))
+  {
+    return false;
+  }
+  
+  //MWJ_findObj('frm_detail').action = '?mod=pharmacy_depot&cmd=act_terima&{SID}';  
+  //MWJ_findObj('frm_detail').submit();
+  return true;
+}
+
+function check_AllPrefix(y, start, end)
+{
+  var i;
+  var obj;
+  var z;
+  for (i=start ;i<=end;i++) 
+  {
+    z = y+'['+i+']';
+    obj = GetObjectByName(z) ;
+    if (obj!=null)
+    {
+      if (!checkNumber(document.all(z),0)) return false;
+      if (!checkBlankText(document.all(z),0)) return false;
+    }//end if
+  } // end for
+
+  return true;
+}
+
+</script>
+
+<form name="frm_detail" id="frm_detail" action="?mod=pharmacy_depot&cmd=act_terima&{SID}" method="post" enctype="multipart/form-data">
+  <input type="hidden" name="kode_skbgb" value="{KODE_SKGBK}" />
+  <input type="hidden" name="kode_gk" value="{KODE_GK}">
+<br />
+<table width="100%" >
+  <tr>
+    <td colspan=2> <img src="images/icon/discharge.gif" width="16" align="absmiddle"> {Data_Pengiriman_Barang}</td>
+  </tr>
+  <tr>
+    <td>No.SKB</td>
+    <td width="80%">: {NSKM}</td>
+  </tr>
+  <tr>
+    <td>{Tanggal_Kirim}</td>
+    <td>: {TGLK}</td>
+  </tr>
+  <tr>
+    <td>{Nama_Pengirim}</td>
+    <td>: {NP}</td>
+  </tr>
+  <tr>
+    <td>No. SPB</td>
+    <td>: {NSPB}</td>
+  </tr>
+  <tr>
+    <td>{Nama_Pemesan}</td>
+    <td>: {NT}</td>
+  </tr>
+  <tr>
+    <td>{Nama_Penerima}</td>
+    <td>: {NPE}</td>
+  </tr>
+  <tr>
+    <td>{Keterangan}</td>
+    <td>: <input type=text name=keterangan class=textbox size=80></td>
+  </tr>
+</table>
+
+<table width="100%"    >
+
+  <tr align="center"> 
+    <td width="6%" >No.</td>
+    <td >{Kode/Nama_Item}</font></td>
+    <td width="8%" >{Satuan}</font></td>
+    <td width="11%" >{Jumlah_Pesan}</font></td>
+    <td width="11%" >{Jumlah_Kirim}</font></td>
+    <td width="11%" >{Jumlah_Terima}</font></td>
+  </tr>
+  
+<!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr align="center" onmouseout="this.style.backgroundColor='#F5F5F5'" onmouseover="this.style.backgroundColor='#E0E4E4'" style="BACKGROUND-COLOR:#F5F5F5"> 
+    <td align="center">{VNO}</td>
+    <td align="left" style="BACKGROUND-COLOR:#F3F3F8">[ {VKS} ] &nbsp;{VN}
+    
+    <td align="left">{VSAT}</td>
+    <td align="left">{VJPESAN}</td>
+    <td align="left">{VJKIRIM} <input type="hidden" name="banyak_kirim[{NUM}]" value="{VJKIRIM}"></td>
+    <td align="center"><input type="text"  value="{VJKIRIM}" name="banyak[{NUM}]" size=8 readonly ></td>
+    <input type="hidden" name="id[{NUM}]" value="{VNUM}">
+    <input type="hidden" name="satuan[{NUM}]" value="{VSAT}">
+    <input type="hidden" name="dokter[{NUM}]" value="{VDOK}">
+    <input type="hidden" name="exp_date[{NUM}]" value="{VEXP}">
+  </tr>
+<!-- END DYNAMIC BLOCK: row -->
+
+  <tr align="center" onmouseout="this.style.backgroundColor='#F5F5F5'" onmouseover="this.style.backgroundColor='#E0E4E4'" style="BACKGROUND-COLOR:#F5F5F5"> 
+    <td align="center">&nbsp;</td>
+    <td align="left" style="BACKGROUND-COLOR:#F3F3F8">&nbsp;</td>
+    <td align="left">&nbsp;</td>
+    <td align="left">&nbsp;</td>
+    <td align="left">&nbsp;</td>
+    <td align="left">&nbsp;</td>
+  </tr>
+  <tr> 
+    <td align="center" colspan="6">
+    <input type="submit"  value="{Simpan}" name="dosimpan" onClick="return check_terima(this);">
+    </td>
+  </tr>
+</table>
+</form>
+<!-- end pharmacy_depot_terima_detail -->

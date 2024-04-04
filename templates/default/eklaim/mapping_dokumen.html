@@ -1,0 +1,81 @@
+<!-- start mapping_dokumen.html -->
+<div class="general-container">
+	<form class="forms" method="post" name='frm' id='frm' action='?mod=eklaim_nh&cmd=save_urutan_mapping'>
+		<header>
+			Mapping Kelengkapan Berkas BPJS
+			<!-- <button style="float: right;margin-top: -8px; display: {disp_admin};" class="btn btn-primary" onclick="window.open('?mod=verifikasi_bpjs_new_nh&cmd=test_pdf')">TEST PDF</button> -->
+		</header>
+		<table id="tbl-data" width="100%" class="typ1 strp">
+			<thead>
+				<tr>
+					<th width="10%">Kode</th>
+					<th width="75%">Nama File</th>
+					<th width="5%">Urutan</th>
+					<th width="10%">Fungsi</th>
+				</tr>
+			</thead>
+			<tbody>
+				<!-- <tr>
+					<td colspan="3" style="background-color: #e5e5e5; color: black; font-weight: bold; text-transform: uppercase;">Default</td>
+				</tr>
+				<tr>
+					<td>Print Antrian</td>
+					<td align="center"><input type="text" style="text-align: center;" name="alid[-1]" value="{urutan-1}"></td>
+					<td align="center"></td>
+				</tr>
+				<tr>
+					<td>Print SEP</td>
+					<td align="center"><input type="text" style="text-align: center;" name="alid[-2]" value="{urutan-2}"></td>
+					<td align="center"></td>
+				</tr>
+				<tr>
+					<td>Billing</td>
+					<td align="center"><input type="text" style="text-align: center;" name="alid[-3]" value="{urutan-3}"></td>
+					<td align="center"></td>
+				</tr>
+				<tr>
+					<td colspan="3" style="background-color: #e5e5e5; color: black; font-weight: bold; text-transform: uppercase;">Pemeriksaan Penunjang</td>
+				</tr>
+				<tr>
+					<td>Hasil Laboratorium</td>
+					<td align="center"><input type="text" style="text-align: center;" name="alid[-4]" value="{urutan-4}"></td>
+					<td align="center"></td>
+				</tr>
+				<tr>
+					<td>Hasil Radiologi</td>
+					<td align="center"><input type="text" style="text-align: center;" name="alid[-5]" value="{urutan-5}"></td>
+					<td align="center"></td>
+				</tr>
+				<tr>
+					<td style="background-color: #e5e5e5; color: black; font-weight: bold; text-transform: uppercase;">Lampiran Lainnya</td>
+					<td style="background-color: #e5e5e5; color: black; font-weight: bold; text-transform: uppercase;"></td>
+					<td style="background-color: #e5e5e5; color: black; font-weight: bold; text-transform: uppercase;" align="center">
+						<i class="fa fa-plus" style="font-size: 12pt;cursor: pointer;color:#3276B1" title="Tambah Data" onclick="addData()"></i>
+					</td>
+				</tr> -->
+				<!-- BEGIN DYNAMIC BLOCK: row -->
+				<tr>
+					<td>{listcode}</td>
+					<td>{listname}</td>
+					<td align="center"><input type="text" style="text-align: center;" name="alid[{alid}]" value="{urutan}"></td>
+					<td align="center">
+						<i class="fa fa-print" style="font-size: 12pt;cursor: pointer;display: {show}" title="Preview" onclick="NewWindow('templates/v5/modules/patient/patient_medical_document/?cmd=printAskepForm_NoData&pid=0&regpid=0&alid={alid}','',1800,1200,'auto')"></i>
+						<i class="fa fa-trash" style="font-size: 12pt;cursor: pointer; margin-left:5px;display: {show}" title="Hapus" onclick="if(confirm('Apakah anda yakin akan menghapus dokumen ini ?'))NewWindow('?mod=eklaim_nh&cmd=add_mapping_dokumen_act&del=t&alid={alid}','',500,200,'auto')"></i>
+					</td>
+				</tr>
+				<!-- END DYNAMIC BLOCK: row -->
+			</tbody>
+		</table>
+		<footer>
+			<button type="button" class="btn btn-success" onclick="addData()">Tambah Dokumen</button>
+			<button type="submit" class="btn btn-primary">Simpan Urutan</button>
+		</footer>
+	</form>
+</div>
+<script type="text/javascript">
+	function addData()
+	{
+		NewWindow('?mod=eklaim_nh&cmd=add_mapping_dokumen','',1200,300,'auto');return false;
+	}
+</script>
+<!-- end mapping_dokumen.html -->

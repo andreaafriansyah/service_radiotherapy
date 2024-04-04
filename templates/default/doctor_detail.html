@@ -1,0 +1,333 @@
+<!-- start doctor_detail.html --> 
+<script>
+function winconfirm(){
+    question = confirm("Hapus Data Dokter ?")
+    if (question != "0"){
+        window.location.replace('?mod=doctor_register&act=delete&pid={VPID}&empid={VEMPID}');
+    }
+}
+function check_input(){
+    window.location.replace('?mod=doctor_act_detail&pid={VPID}&empid={VEMPID}&edit=EDIT&{SID}');
+}
+</script>
+<div class="general-container">
+
+    <form id="fdoc_edit" name="fdoc_edit" action="?mod=doctor_act_detail&{SID}" method="post" enctype="multipart/form-data" class="forms">
+        <header>{TITLE_DETAIL}</header>
+        <div class="padding-10 form-bg">
+            <fieldset class="egt">
+                <div>
+                    <label>{TIPE_TARIF}</label>
+                    <span>{VTIPE_TARIF}&nbsp;</span>
+                </div>
+            </fieldset>
+            <fieldset class="egt">
+                <div>
+                    <label>{{TIPE VISITE}}</label>
+                    <span>{VTIPEVISITE}&nbsp;</span>
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>{SHORT_ID}</label>
+                    <span>{VSHORT_ID}&nbsp;</span>
+                </div>
+            </fieldset>
+            <fieldset class="thd">
+                <div>
+                    <label>{NAME}</label>
+                    <span>{VNAME_REAL}, {VNAME_FAMILY}&nbsp;</span>
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{NAME_MARGA}</label>
+                    <span>{VNAME_MARGA}&nbsp;</span>
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{NAT_IDNR}</label>
+                    <span>{VNAT_IDNR}&nbsp;</span>
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>{DATE_BIRTH}</label>
+                    <span>{VBIRTH_PLACE}, {VBIRTH_DATE}&nbsp;</span>
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>{SEX}</label>
+                    <span>{VSEX}&nbsp;</span>
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>{CITIZENSHIP}</label>
+                    <span>{VCITIZENSHIP}&nbsp;</span>
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>{RELIGION}</label>
+                    <span>{VRELIGION}&nbsp;</span>
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>{LAST_EDU}</label>
+                    <span>{VLAST_EDU}&nbsp;</span>
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>{JOB}</label>
+                    <span>{VJOB}&nbsp;</span>
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>Bank</label>
+                    <span>{VBANK}&nbsp;</span>
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>Bank Cabang</label>
+                    <span>{VBANKCABANG}&nbsp;</span>
+                </div>
+            </fieldset>
+            <fieldset class="thd">
+                <div>
+                    <label>Bank Atas Nama</label>
+                    <span>{VBANKAN}&nbsp;</span>
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>Bank No. Rekening</label>
+                    <span>{VBANKNOREK}&nbsp;</span>
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>NPWP</label>
+                    <span>{VNPWP}&nbsp;</span>
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>SIP</label>
+                    <span>{VSIP}&nbsp;</span>
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>{{Tanggal Kadaluarsa SIP}}</label>
+                    <span>{VEXPIRE_DATE}&nbsp;</span>
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>{{STR}}</label>
+                    <span>{VSTR}&nbsp;</span>
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>{{Tanggal Kadaluarsa STR}}</label>
+                    <span>{VEXPIRE_DATE_STR}&nbsp;</span>
+                </div>
+            </fieldset>
+        </div>
+        <header>{ADDR_DESC}</header>
+        <div class="padding-10 form-bg">
+            <fieldset class="hlf">
+                <div>
+                    <label>{OFF_ADDR}</label>
+                    <span>{VOFF_ADDR}&nbsp;</span>
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label>{ADDR_STR}</label>
+                    <span>{VADDR_STR}&nbsp;</span>
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{KELURAHAN}</label>
+                    <span>{VKELURAHAN}&nbsp;</span>
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{KECAMATAN}</label>
+                    <span>{VKECAMATAN}&nbsp;</span>
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{KABUPATEN}</label>
+                    <span>{VKABUPATEN}&nbsp;</span>
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{ADDR_PROV}</label>
+                    <span>{VADDR_PROV}&nbsp;</span>
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{ADDR_ZIP}</label>
+                    <span>{VADDR_ZIP}&nbsp;</span>
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{PH_NR}</label>
+                    <span>{VPH_CODE} - {VPH_NR}&nbsp;</span>
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{MOBILE_NR}</label>
+                    <span>{VMOBILE_NR}&nbsp;</span>
+                </div>
+            </fieldset>
+        </div>
+        <header>{OFF_ADDRESS}</header>
+        <div class="padding-10 form-bg">
+            <fieldset class="trd">
+                <div>
+                    <label>{OFF_ADDR}</label>
+                    <span>{VOFF_ADDR}&nbsp;</span>
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{OPH_NR}</label>
+                    <span>{VOPH_CODE} - {VOPH_NR}&nbsp;</span>
+                </div>
+            </fieldset>
+        </div>
+        <header>{JOB_DESC}</header>
+        <div class="padding-10 form-bg">
+            <fieldset class="sxt">
+                <div>
+                    <label>{DOCTOR_ID}</label>
+                    <span>{VDOCTOR_ID}&nbsp;</span>
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>{CONTRACT_CLASS}</label>
+                    <span>{VCONTRACT_CLASS}&nbsp;</span>
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>{JOB_FUNCTION_TITLE}</label>
+                    <span>{VJOB_FUNCTION_TITLE}&nbsp;</span>
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>{DATE_JOIN}</label>
+                    <span>{VDATE_JOIN}&nbsp;</span>
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>{DATE_EXIT}</label>
+                    <span>{VDATE_EXIT}&nbsp;</span>
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>{CONTRACT_START}</label>
+                    <span>{VCONTRACT_START}&nbsp;</span>
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>{CONTRACT_END}</label>
+                    <span>{VCONTRACT_END}&nbsp;</span>
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>{GUARANTEE_FEE}</label>
+                    <span>{VGUARANTEE_FEE}&nbsp;</span>
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>{DOC_TAMU}</label>
+                    <span>{VDOC_TAMU}&nbsp;</span>
+                </div>
+            </fieldset>
+            <fieldset class="thd">
+                <div>
+                    <label>{{Aturan pembagian antrian walk in dan perjanjian, ex. 4:2 yaitu 4 walk in dan 2 perjanjian}}</label>
+                    <span>{queuing_rules}&nbsp;</span>
+                </div>
+            </fieldset>
+        </div>
+        <header>{DOCTOR_TARIF_VISITE}</header>
+        <div class="padding-10 form-bg">
+            <fieldset>
+                <div>
+                    <input class="btn btn-small btn-default" name="askes" type="button"  value="Tariff Visite" onClick="NewWindow('?mod=popup_dokter&cmd=tarif_askes_dokter&doc_id={VPID}&{SID}','tarif Visite Askes','800','550','yes');return false;">
+                </div>
+            </fieldset>
+        </div>
+        <!-- BEGIN DYNAMIC BLOCK: doc_class -->
+        <!-- END DYNAMIC BLOCK: doc_class -->
+        <header>{DEPT_TUJUAN}</header>
+        <div class="padding-10 form-bg">
+            <fieldset>
+                <div>
+                    <label>{DEPT_TUJUAN}</label>
+                    <span>
+                        <!-- BEGIN DYNAMIC BLOCK: dept -->
+                        {VDEPT_TARGET}, 
+                        <!-- END DYNAMIC BLOCK: dept -->
+                    </span>
+                </div>
+            </fieldset>
+        </div>
+        <header>{PHOTONAME}</header>
+        <div class="padding-10 form-bg">
+            <fieldset>
+                <div>
+                    <label>{PHOTONAME}</label>
+                    <span>{VIMAGE}</span>
+                </div>
+            </fieldset>
+        </div>
+        <header>{{BPJS KESEHATAN}}</header>
+        <div class="padding-10 form-bg">
+            <fieldset>
+                <div>
+                    <label>{{KODE DPJP BPJS}}</label>
+                    <span>{CBDPJP}</span>
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <input name="pid" type="hidden" value="{VPID}">
+            <input name="empid" type="hidden" value="{VEMPID}">
+            <div class="left">
+                <input class="btn btn-default" name="back" type="button"  value="{BACK}" onclick="window.location.replace('?mod=doctor_list&{SID}');" />
+                <input class="btn btn-default" type="button" name="active"  value="{VACTIVE}" onclick="NewWindow('?mod=doctor_discharged&empid={VEMPID}&{SID}','doctor_activasi','450','170','auto');return false;" />
+            </div>
+            <input class="btn btn-default" name="edit" type="button"  value="{EDIT}" onclick="NewWindow('?mod=edit_kamar_reason&pid={VPID}&empid={VEMPID}&halo=editdokter&{SID}','dokter','800','278','yes');return false;">
+        </footer>
+    </form>
+
+</div>
+<!-- end doctor_detail.html -->

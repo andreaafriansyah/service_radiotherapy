@@ -1,0 +1,97 @@
+<!-- START: rekap_rain_prn.html -->
+
+<style type="text/css">
+    table tr th { vertical-align: middle; text-transform: uppercase; }
+    h2 { text-transform: uppercase; }
+</style>
+
+<style type="text/css" media="print">
+    @page {
+        margin-top: -1.5cm;
+        padding: 0;
+    }
+</style>
+
+<!-- BEGIN DYNAMIC BLOCK: XLSHIDE -->
+<div id="functions">
+    <ul>
+        <li><a href="#" onClick="window.print();">Print This Page</a></li>
+        <li><a href="#" onClick="window.close();">Close</a></li>
+    </ul>
+</div>
+<!-- END DYNAMIC BLOCK: XLSHIDE -->
+
+<div id="previews">
+    <div id="lhd" style="margin-top: -5px;">
+        <div class="lgo" style="margin-bottom: 25px;"><img src="{RSLOGO}" style="height: 95px;"></div>
+        <div class="ttl" style="margin-left: 10px ; margin-top: 10px">
+            <span class="nme">{RSNAME}</span>
+            <span>{RSADDR}</span>
+            <span>Phone : {RSPHONE}, Fax : {RSFAX}</span>
+            <span>{RSCITY} - {RSPROV}</span>
+        </div>
+    </div>
+
+    <h2 class="bdr">{JUDUL}</h2>
+
+    <table width="100%" class="bdr1 pad">
+        <thead>
+            <tr>
+                <th rowspan="2">No</th>
+                <th rowspan="2">No RM </th>
+                <th rowspan="2">Nama</th>
+                <th rowspan="2">Alamat</th>
+                <th rowspan="2">Email</th>
+                <th rowspan="2">No. Hp</th>
+                <th rowspan="2">Penjamin</th>
+                <th rowspan="2">Kelas-Ruang</th>
+                <th rowspan="2">Tanggal Masuk</th>
+                <th rowspan="2">Tanggal Keluar</th>
+                <th colspan="3">Masuk Melalui</th>
+                <th colspan="2">Kedatangan</th>
+                <th rowspan="2">Dokter Yang Merawat</th>
+                <th colspan="2">Diagnosa</th>
+                <th rowspan="2">Keterangan Pulang</th>
+            </tr>
+            <tr>
+                <th>IGD</th>
+                <th>Poli</th>
+                <th>Langsung</th>
+                <th>Datang<br />Sendiri</th>
+                <th>Rujukan</th>
+                <th>Awal</th>
+                <th>Akhir</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr>
+                <td height="18" align="right">{VNO}</td>
+                <td align="center" style="display: {DISPLAY0}">{VNORM}</td>
+                <td style="display: {DISPLAY1}">{VNAMA}</td>
+                <td style="display: {DISPLAY0}">{VALM}</td>
+                <td style="display: {DISPLAY0}">{VEMAIL}</td>
+                <td style="display: {DISPLAY0}">{VHP}</td>
+                <td style="display: {DISPLAY0}">{VFIRM}</td>
+                <td style="display: {DISPLAY0}">{VRK}</td>
+                <td align="center" style="display: {DISPLAY0}">{VTGL_M}</td>
+                <td align="center" style="display: {DISPLAY0}">{VTGL_K}</td>
+                <td align="center" style="display: {DISPLAY0}">{VIGD}</td>
+                <td align="center" style="display: {DISPLAY0}">{VPOLY}</td>
+                <td align="center" style="display: {DISPLAY0}">{VLSG}</td>
+                <td align="center" style="display: {DISPLAY0}">{VSENDIRI}</td>
+                <td style="display: {DISPLAY0}">{VRUJUK}</td>
+                <td style="display: {DISPLAY0}">{VDOKTER}</td>
+                <td valign="top" style="display: {DISPLAY0}">{VDIAG_A}</td>
+                <td valign="top" style="display: {DISPLAY0}">{VDIAG}</td>
+                <td align="center" style="display: {DISPLAY0}">{VPLG}</td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+            <tr>
+                <td colspan="19" style="font-size: 12pt; padding-right: 20px;"><b>Jumlah pasien : {VJML_PASIEN}</b></td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<!-- END: rekap_rain_prn.html -->

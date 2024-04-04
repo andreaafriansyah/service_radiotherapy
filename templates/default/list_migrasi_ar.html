@@ -1,0 +1,35 @@
+<div class="listing" style="background: none; border: none; box-shadow: none; padding: 0; margin: 0 10px; ">
+    <table width="100%" class="typ1 strp">
+        <thead>
+            <tr>
+                <th colspan="11">
+                    <h1>List Migrasi AR Penjamin</h1>
+                </th>
+            </tr>
+            <tr>
+                <th width="5%">Tgl. Invoice</th>   
+                <th width="10%">Penjamin</th>
+                <th width="10%">No. Invoice</th>   
+                <th width="10%">NO RM</th>   
+                <th width="15%">Nama Pasien</th>
+                <th width="10%">Nominal</th>
+                <th width="10%">Due Date</th>
+                <th width="10%">Keterangan</th>
+            </tr>
+        </thead>
+        <tbody>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr> 
+                <td align="center">{tgl_invoice}</td>
+                <td>{penjamin}</td>
+                <td>{no_invoice}</td>
+                <td align="center">{norm}</td>
+                <td>{nama_pasien}</td>
+                <td align="right">{nominal}</td>
+                <td align="center">{duedate}</td>
+                <td>{keterangan}</td>
+            </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+    </table>
+</div>

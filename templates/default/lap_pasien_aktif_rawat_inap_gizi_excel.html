@@ -1,0 +1,64 @@
+<!-- START: lap_pasien_aktif_rawat_inap_gizi_excel.html -->
+
+<h2>{Laporan_aktif_pasien_rawat}</h2>
+<h3>{date}</h3>
+<h3>{penjaminnya}</h3>
+<h3>{Kelasnya}</h3>
+
+<table width="100%" class="typ1 strp">
+    <thead>
+        <tr align="center">
+            <th width="5px">No.</th>
+            <th width="50px">{No.Rm}</th>
+            <th>{Nama_Pasien} </th>
+            <th>{Dokter}</th>
+            <th>{PENJAMIN}</th>
+            <th {VDISP_CRM}>{Diagnosa}</th>
+            <th>{Kelas}</th>
+            <th>Diet</th>
+            <th>Bentuk Makanan</th>
+            <th>Keterangan</th>
+            <th>Snack</th>
+            <th>Pagi</th>
+            <th>Snack</th>
+            <th>Siang</th>
+            <th>Snack</th>
+            <th>Malam</th>
+            <th>Snack</th>
+        </tr>
+    </thead>
+    <tbody>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <tr>
+            <td align="center">{VNO}</td>
+            <td align="center">{Vmrn}</td>
+            <td>
+                {Vnama_pasien} ({VSEX})
+                <!--span>{Vnoreg}</span>
+                <span>{VUMUR}</span-->
+            </td>
+            <td>{Vnama_dokter}</td>
+            <td>{VPenjamin}</td>
+            <td {VDISP_CRM}>{VDIAGNOSA}</td>
+            <td>
+                <!--span {VDISP_CRM}>{VWARD}</span>
+                <span>{Vkelas}</span>
+                <span>{Vroom} ({VBED})</span-->
+                <span>{Vkelas} - {Vroom} {Vroom_nr} - {VBED}</span>
+            </td>
+            <td>{VDIET}</td>
+            <td>{VBENTUK_MAKANAN}</td>
+            <td>{VKET}</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+    </tbody>
+</table>
+
+<!-- END: lap_pasien_aktif_rawat_inap_gizi_excel.html -->

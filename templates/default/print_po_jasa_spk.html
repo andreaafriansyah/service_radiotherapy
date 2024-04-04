@@ -1,0 +1,167 @@
+<!-- START print_po_jasa_spk.html -->
+<style>
+	.bdr1 thead tr th {
+		border: 2px solid black !important;
+	}
+
+	@media print {
+		#previews {
+			margin-top: 0px;
+		}
+		.kop {
+			margin-top: 20px;
+		}
+	}
+</style>
+
+<div id="functions" id="divButtons">
+    <input type="button" value="Print" onclick="JavaScript:window.print();" />
+    <input type="button" value="Close" onclick="JavaScript:window.close();" /> 
+</div>
+
+<div id="previews">
+<table width="100%">
+<thead>
+	<tr>
+		<td>
+			<table width="100%" class="kop">
+				<thead>
+					<tr>
+						<td align="left">
+							<!-- <span style='float:left;'></span> -->
+							<div style="display: flex; justify-content: left;">
+								<img src="{RS_LOGO_PRINT_NOTXT}" style="height: 70px;" />
+								<span style="margin-left: 20px;">
+								<h3 style="margin: 0px;">{RS_NAME_LONG}</h3>
+									{RS ADDRESS} {RS CITY}<br>
+									Telp. {RS PHONE} Fax. {RS_FAX}<br>
+									NPWP: {RS_NPWP}<br>
+								</span>
+							</div>
+						</td>
+					</tr>
+				</thead>
+			</table>
+
+		<h2 class="bdr" style="line-height: 1em; font-size: 1.75em;">
+			<span class="rgt">
+				<span style="background-color: white; color: black;">{VKODE_PO}</span>
+			</span>
+			{TITLE}
+			<span style="text-transform: uppercase;">
+				<strong>{{Tanggal}} :</strong> {VTGL_PO}
+			</span>
+		</h2>
+
+    <table width="100%" class="pad sml">
+        <tr>
+            <td width="20%">{NM_SUPP}</td>
+            <td width="30%">: {VNAMA_SUPP}</td>
+            <td width="20%">{ADD_SUPP}</td>
+            <td width="30%">: {VADD_SUPP}</td>
+        </tr>
+        <tr>
+            <td>{CONTACT}</td>
+            <td>: {VPERSON}</td>
+            <td>{TELP}</td>
+            <td>: {VNO_TELP}</td>
+        </tr>
+    </table>
+		</td>
+	</tr>
+</thead>
+
+<tbody>
+	<tr>
+		<td>
+    <table width="100%" class="bdr1 pad sml">
+        <thead>
+            <tr>
+                <th align="center" width="5%">{NO}</th>
+                <th align="center" width="15%">{NMITEM}</th>
+                <th align="center" width="5%">{QTY}</th>
+                <th align="center" width="5%">{SAT}</th>
+                <th align="center" width="10%">{HRG} ({CURR})</th>
+                <th align="center" width="10%">{DISC} (%)</th>
+                <th align="center" width="10%">{DISKON} ({CURR})</th>
+                <th align="center" width="10%">{SUBTOTAL} ({CURR})</th>
+                <th align="center" width="10%">{TAX_TYPE}</th>
+                <th align="center" width="10%">{TAX_RP} ({CURR})</th>
+            </tr>
+        </thead>
+        <tbody>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr>
+                <td align="center">{VNO}</td>
+                <td>{VNM_ITEM}</td>
+                <td align="center">{VQTY}</td>
+                <td align="center">{VSAT}</td>
+                <td align="right">{VHARGA}</td>
+                <td align="center">{VDISKON}</td>
+                <td align="right">{VDISC_RP}</td>
+                <td align="right">{VSUB_TOTAL}</td>
+                <td align="center">{VTAX_TYPE}</td>
+                <td align="right">{VTAX_RP}</td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+        <tfoot>
+            <tr align="right" style="border-top: 2px double #000;">
+                <td colspan="7"><b>{TOTAL}</b></td>
+                <td>{VTOTAL}</td>
+                <td colspan="2">&nbsp;</td>
+            </tr>
+            <tr align="right">
+                <td colspan="7"><b>{DISC_FINAL}</b></td>
+                <td>{VDISC_FINAL}</td>
+                <td colspan="2">&nbsp;</td>
+            </tr>
+            <tr align="right">
+                <td colspan="7"><b>{PPN}</b></td>
+                <td>{VPPN}</td>
+                <td colspan="2">&nbsp;</td>
+            </tr>
+            <tr align="right">
+                <td colspan="7"><b>{GRAND_TOTAL}</b></td>
+                <td>{VGRAND_TOTAL}</td>
+                <td colspan="2">&nbsp;</td>
+            </tr>
+            <tr style="border-top: 2px solid #000;">
+                <td colspan="10">{KET}</td>
+            </tr>
+            <tr>
+                <td colspan="10">{VKET}</td>
+            </tr>
+        </tfoot>
+    </table>
+
+    <table width="100%">
+				<tr>
+					<td colspan="3">&nbsp;</td>
+				</tr>
+        <tr>
+            <td width="25%" align="center">
+                <!-- Direktur<br /><br /><br /><br /><br />
+                (<u> {TTD_NAME3} </u>) -->
+            </td>
+            <td width="25%" align="center">
+                <!-- {JABATAN}<br /><br /><br /><br /><br />
+                (<u> {TTD_NAME2} </u>) -->
+            </td>
+            <td width="25%" align="center" style="display: none;">
+                <!-- Staff<br /><br /><br /><br /><br />
+                (<u> {TTD_NAME1} </u>)  -->
+            </td>
+						<td width="25%" align="center">
+								<br />Ka. Unit Purchasing<br /><br /><br /><br><br><br>
+								(<u> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; </u>) 
+						</td>
+        </tr>
+    </table>
+		</td>
+	</tr>
+</tbody>
+</table>
+</div>
+
+<!-- END print_po_jasa_spk.html -->

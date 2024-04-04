@@ -1,0 +1,50 @@
+<!-- start group_list --> 
+
+<div class="general-container">
+
+	<form action="?mod=masterdata_group&cmd=list_group&{SID}" method="post" name="frm_user_search" class="forms">
+		<header>{TITLE}</header>
+		<div class="padding-10 form-bg">
+			<fieldset>
+				<div>
+					<label>{Nama_Group}</label>
+					<input name="nama_group" type="text" id="nama_group" size="25" value="{VNAMA_GROUP}"
+	      onkeypress="if(event.keyCode == 13){submit_search_user(); return false;}">
+				</div>
+			</fieldset>
+		</div>
+		<footer>
+			<div class="left">
+				<input type="button" onclick="NewWindow('?mod=masterdata_group_add&cmd=add_group&{SID}','new','800','600','yes');return false;" 
+name="add_group" value="{Tambah} Group" class="btn btn-default" />
+			</div>
+			<input class="btn btn-primary" name="submit" type="button"  id="submit" value="&nbsp;{Cari}&nbsp;" onclick="window.location.replace('?mod=masterdata_group&cmd=list_group&nama_group='+document.getElementById('nama_group').value);" />
+	  	</footer>
+	</form>
+
+	<table width="100%" class="typ1">
+		<thead>
+			<tr>
+				<th width="30%">{Nama_Group}</th>
+				<th width="70%">Group permission</th>
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr align="center">
+				<td align="left">
+					<a href="?mod=masterdata_group_add&cmd=add_group&wgid={VWGID}&{SID}" onclick="NewWindow(this.href,'new','800','600','yes');return false;">{VGROUP}</a>
+				</td>
+				<td align="left">{VWGPERM}</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+	</tbody>
+	<tfoot>
+		<tr>
+			<td colspan="2" class="paging">{PREVNEXT}</td>
+		</tr>
+	</tfoot>
+	</table>
+
+</div>
+<!-- end group_list -->

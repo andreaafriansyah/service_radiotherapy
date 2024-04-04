@@ -1,0 +1,197 @@
+<!--  start keuangan_company_bill_list_rekap_jalan_sample --> 
+<style>
+.texthide {
+	border: 0px;
+	font-family: Verdana, Arial, Helvetica, sans-serif;
+	font-size: 9px;
+	font-weight: bold;
+	text-align: right;
+	
+}
+</style>
+<script language="JavaScript">
+function compDiscount()
+//function compDiscount(index)
+{
+	//alert(document.all.item('jumlah', 0).value);
+	//alert(document.all.item('disc_percent', 0).value);
+	//alert(document.all.item('disc_money', 0).value);
+	//return;
+	//disc_percent = document.all.item('disc_percent', 0).value
+	//disc_money = document.all.item('disc_money', 0).value;
+
+	adisc = 0;
+	if (document.formRekapJalan.disc_percent.value != '') {
+		adisc = document.formRekapJalan.subjumlah.value * (document.formRekapJalan.disc_percent.value / 100);
+	}
+	
+	document.formRekapJalan.disc_money.value = adisc;
+	document.formRekapJalan.total.value = document.formRekapJalan.subjumlah.value - adisc;	
+  /*
+	adisc = 0;
+	if (document.all.item('disc_percent[' + index + ']', 0).value != '') {
+		adisc = document.all.item('jumlah[' + index + ']', 0).value * (document.all.item('disc_percent[' + index + ']', 0).value / 100);
+	}
+
+	document.all.item('disc_money[' + index + ']', 0).value = adisc;
+	document.all.item('sub_jumlah[' + index + ']', 0).value = document.all.item('jumlah[' + index + ']', 0).value - adisc;
+	*/
+	//document.all.item('disc_money', 0).value = adisc;
+}
+/*
+function updateTotal(n)
+{
+	var total = 0;
+	var i;
+	
+	for (i = 0; i < n; i++) {
+		total += parseFloat(document.all.item('sub_jumlah[' + i + ']', 0).value);
+	}
+	document.all.item('total', 0).value = total;
+}
+*/
+</script>
+<form name="formRekapJalan" action="{URL2EXCEL}" method="post">
+  <table width="100%"   >
+    <tr> 
+      <td> <TABLE width="{TBLWIDTH}"  align="center"   bgcolor="#000000" >
+          <TR> 
+            <TH width="3%" bgcolor="#C0C0C0" class="prints">No</TH>
+            <TH width="8%" bgcolor="#C0C0C0" class="prints" style="display:{DISPKOL0};">0 <br />
+              {Tanggal}</TH>
+            <TH width="8%" bgcolor="#C0C0C0" class="prints" style="display:{DISPKOL1};">1 <br />
+              {No.RM}</TH>
+            <TH width="10%" bgcolor="#C0C0C0" class="prints" style="display:{DISPKOL2};">2 <br />
+              {Nama Pasien}</TH>
+            <TH width="3%" bgcolor="#C0C0C0" class="prints" style="display:{DISPKOL3};">3 <br />
+              {Hub}/ Status</TH>
+            <TH width="6%" bgcolor="#C0C0C0" class="prints" style="display:{DISPKOL4};">4 <br />
+              {Nama Pegawai/Penanggung Jawab}</TH>
+            <TH width="7%" bgcolor="#C0C0C0" class="prints" style="display:{DISPKOL5};">5 <br />
+              {Nama Perusahaan}</TH>
+            <TH width="5%" bgcolor="#C0C0C0" class="prints" style="display:{DISPKOL6};">6 <br />
+              {No.Polis/Pegawai}</TH>
+            <TH width="5%" bgcolor="#C0C0C0" class="prints" style="display:{DISPKOL7};">7 <br />
+              Group</TH>
+            <TH width="3%" bgcolor="#C0C0C0" class="prints" style="display:{DISPKOL8};">8 <br />
+              {Bagian}</TH>
+            <TH width="6%" bgcolor="#C0C0C0" class="prints" style="display:{DISPKOL9};">9 <br />
+              {Registrasi} (Rp.)</TH>
+            <TH width="6%" bgcolor="#C0C0C0" class="prints" style="display:{DISPKOL10};">10 <br />
+              {Jasa Dokter} (Rp.)</TH>
+            <TH width="6%" bgcolor="#C0C0C0" class="prints" style="display:{DISPKOL11};">11 <br />
+              {Jasa Dokter Lainnya} (Rp.)</TH>
+            <TH width="6%" bgcolor="#C0C0C0" class="prints" style="display:{DISPKOL12};">12 <br />
+              {Obat} <br>
+              (Rp.)</TH>
+            <TH width="6%" bgcolor="#C0C0C0" class="prints" style="display:{DISPKOL13};">13 <br />
+              {Fisiotherapy} </TH>
+            <TH width="6%" bgcolor="#C0C0C0" class="prints" style="display:{DISPKOL14};">14 <br />
+              LAB (Rp.)</TH>
+            <TH width="6%" bgcolor="#C0C0C0" class="prints" style="display:{DISPKOL15};">15 <br />
+              Rountgen (Rp.)</TH>
+            <TH width="6%" bgcolor="#C0C0C0" class="prints" style="display:{DISPKOL16};">16 <br />
+              {Lainnya}<br>
+              (Rp.) </TH>
+            <TH width="6%" bgcolor="#C0C0C0" class="prints" style="display:{DISPKOL17};">17 <br />
+              {Jumlah} (Rp.)</TH>
+            <TH width="4%" bgcolor="#C0C0C0" class="prints" style="display:{DISPKOL18};">18 <br />
+              {Dibayar Pasien}</TH>
+            <TH width="4%" bgcolor="#C0C0C0" class="prints" style="display:{DISPKOL19};">19 <br />
+              {Dijamin Asuransi}</TH>
+            <TH width="4%" bgcolor="#C0C0C0" class="prints" style="display:{DISPKOL20};">20 <br />
+              {Diagnosa}</TH>
+            <TH width="4%" bgcolor="#C0C0C0" class="prints" style="display:{DISPKOL21};">21 <br />
+              {Dokter}</TH>
+          </TR>
+          <!-- BEGIN DYNAMIC BLOCK: RowData -->
+          <TR  height="{VHEIGHT}"> 
+            <TD height="{VHEIGHT}" align="right" class="prints">-</TD>
+            <TD height="{VHEIGHT}" align="center" class="prints" style="display:{DISPKOL0};">-</TD>
+            <TD height="{VHEIGHT}" align="center" class="prints" style="display:{DISPKOL1};">-</TD>
+            <TD height="{VHEIGHT}" align="center" class="prints" style="display:{DISPKOL2};">-</TD>
+            <TD height="{VHEIGHT}" align="center" class="prints" style="display:{DISPKOL3};">-</TD>
+            <TD height="{VHEIGHT}" align="center" class="prints" style="display:{DISPKOL4};">-</TD>
+            <TD height="{VHEIGHT}" align="center" class="prints" style="display:{DISPKOL5};">-</TD>
+            <TD height="{VHEIGHT}" align="center" class="prints" style="display:{DISPKOL6};">-</TD>
+            <TD height="{VHEIGHT}" align="center" class="prints" style="display:{DISPKOL7};">-</TD>
+            <TD height="{VHEIGHT}" align="center" class="prints" style="display:{DISPKOL8};">-</TD>
+            <TD height="{VHEIGHT}" align="right" class="prints" style="display:{DISPKOL9};">-</TD>
+            <TD height="{VHEIGHT}" align="right" class="prints" style="display:{DISPKOL10};">-</TD>
+            <TD height="{VHEIGHT}" align="right" class="prints" style="display:{DISPKOL11};">-</TD>
+            <TD height="{VHEIGHT}" align="right" class="prints" style="display:{DISPKOL12};">-</TD>
+            <TD align="right" class="prints" style="display:{DISPKOL13};">&nbsp;</TD>
+            <TD height="{VHEIGHT}" align="right" class="prints" style="display:{DISPKOL14};">-</TD>
+            <TD height="{VHEIGHT}" align="right" class="prints" style="display:{DISPKOL15};">-</TD>
+            <TD height="{VHEIGHT}" align="right" class="prints" style="display:{DISPKOL16};">-</TD>
+            <TD height="{VHEIGHT}" align="right" class="prints" style="display:{DISPKOL17};">-</TD>
+            <TD class="prints" style="display:{DISPKOL18};">&nbsp;</TD>
+            <TD class="prints" style="display:{DISPKOL19};">&nbsp;</TD>
+            <TD height="{VHEIGHT}" class="prints" style="display:{DISPKOL20};">-</TD>
+            <TD height="{VHEIGHT}" align="right" class="prints" style="display:{DISPKOL21};">-</TD>
+          </TR>
+          <!-- Hide by Firman 2004/10/25
+				{_ROWJUMLAH_}
+				-->
+          <!-- END DYNAMIC BLOCK: RowData -->
+          <TR > 
+            <TD height="19" colspan="{JUMCOLSPAN}" align="right" class="prints">{JUMLAH}: 
+              </TD>
+            <TD align="right" class="prints" style="display:{DISPKOL9};">-</TD>
+            <TD align="right" class="prints" style="display:{DISPKOL10};">-</TD>
+            <TD align="right" class="prints" style="display:{DISPKOL11};">-</TD>
+            <TD align="right" class="prints" style="display:{DISPKOL12};">-</TD>
+            <TD align="right" class="prints" style="display:{DISPKOL13};">-</TD>
+            <TD align="right" class="prints" style="display:{DISPKOL14};">-</TD>
+            <TD align="right" class="prints" style="display:{DISPKOL15};">-</TD>
+            <TD align="right" class="prints" style="display:{DISPKOL16};">-</TD>
+            <TD align="right" class="prints" style="display:{DISPKOL17};"> 
+              <!-- {@VBJJML@} -->
+              &nbsp;</TD>
+            <TD class="prints" style="display:{DISPKOL18};">&nbsp;</TD>
+            <TD class="prints" style="display:{DISPKOL19};">&nbsp;</TD>
+            <TD class="prints" style="display:{DISPKOL20};">&nbsp;</TD>
+            <TD align="right" class="prints" style="display:{DISPKOL21};">&nbsp;</TD>
+          </TR>
+          <TR > 
+            <TD height="19" colspan="{JUMCOLSPAN2}" align="right" class="prints">SUB 
+              {JUMLAH}:</TD>
+            <TD align="right" class="prints" style="display:{DISPKOL17};">-
+<input name="subjumlah" type="hidden" id="subjumlah"  value="{VBJJML_U}" size="20" readonly />
+              </TD>
+            <TD class="prints" style="display:{DISPKOL18};">&nbsp;</TD>
+            <TD class="prints" style="display:{DISPKOL19};">&nbsp;</TD>
+            <TD class="prints" style="display:{DISPKOL20};">&nbsp;</TD>
+            <TD align="right" class="prints" style="display:{DISPKOL21};">&nbsp;</TD>
+          </TR>
+          <TR > 
+            <TD height="19" colspan="{JUMCOLSPAN2}" align="right" class="prints"> 
+              DISCOUNT&nbsp; 
+              <input name="disc_percent" type="text"  id="disc_percent" onChange="compDiscount();" value="0" size="5" />
+              %: </TD>
+            <TD align="right" class="prints" style="display:{DISPKOL17};"> 
+              <input type="hidden" name="jumlah" id="jumlah" value="{VBJJML_U}" />
+              <input name="disc_money" type="text" class="texthide" id="disc_money"  value="0" size="20" readonly />
+               </TD>
+            <TD class="prints" style="display:{DISPKOL18};">&nbsp;</TD>
+            <TD class="prints" style="display:{DISPKOL19};">&nbsp;</TD>
+            <TD class="prints" style="display:{DISPKOL20};">&nbsp;</TD>
+            <TD align="right" class="prints" style="display:{DISPKOL21};">&nbsp;</TD>
+          </TR>
+          <TR > 
+            <TD height="19" colspan="{JUMCOLSPAN2}" align="right" class="prints">{JUMLAH}: 
+              </TD>
+            <TD align="right" class="prints" style="display:{DISPKOL17};"><input name="total" type="text" class="texthide" id="total"  value="-" size="20" readonly /></TD>
+            <TD class="prints" style="display:{DISPKOL18};">&nbsp;</TD>
+            <TD class="prints" style="display:{DISPKOL19};">&nbsp;</TD>
+            <TD class="prints" style="display:{DISPKOL20};">&nbsp;</TD>
+            <TD align="right" class="prints" style="display:{DISPKOL21};">&nbsp;</TD>
+          </TR>
+        </TABLE></td>
+    </tr>
+    <tr align="center"> 
+      <td>&nbsp;</td>
+    </tr>
+  </table>
+</form>
+<!--  end keuangan_company_bill_list_rekap_jalan_sample -->

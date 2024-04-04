@@ -1,0 +1,128 @@
+<!-- start daftar_piutang_pegawai_settled -->
+<script src="assets/jquery_select2/select2.full.min.js"></script>
+<script src="assets/jquery_select2/select2-dropdownPosition.js"></script>
+<link rel="stylesheet" href="assets/jquery_select2/select2.css">
+<style type="text/css">
+	.select2-container {
+		width: 100% !important;
+	}
+	form fieldset div span {
+		padding: 0px 0;
+		margin:0px 0;
+	}
+
+	.select2-results__option:not([id]) {
+		min-height: 12.8px;
+	}
+	.select2-container--default .select2-selection--single {
+		padding-left: 5px !important;
+	}
+	.select2-results {
+		font-size: 80%;
+	}
+</style>
+<script type="text/javascript">
+	$(document).ready(function () {
+		$('[name="pegawai_id"]').select2({
+			dropdownPosition: 'below',
+		});
+	});
+</script>
+<script type="text/javascript">
+	function go_bukti(gltid)
+	{
+		NewWindow("print.php?mod=cc_process_nomenu&cmd=bukti_pembayaran_pegawai&gltid="+gltid+"&{SID}",'',1400,900,'yes');
+	}
+</script>
+
+<div class="general-container">
+
+    <form name="frm_main" id="frm_main" action="" method="get" enctype="multipart/form-data" class="forms">
+        <header>{TITLE}</header>
+        <input type="hidden" name="mod" value="cc_process" />
+        <input type="hidden" name="cmd" value="list_piutang_pegawai_settled" />
+        <input type="hidden" name="xls" value="" />
+        <input type="hidden" name="aksi" id="aksi" value="" />
+        <div class="padding-10 form-bg">
+            <fieldset class="fth">
+                <div>
+                    <label class="float-fix">{tgl_awal}</label>
+                    <input class="float" style="width: 30%;" type="text" name="tgl1" id="tgl1" maxlength="10" value="{tgl1}" readonly="readonly" />
+                    <span class="float fas fa-calendar-alt append" onClick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+                    <span class="float" style="margin: 5px 10px;">S/D</span>
+                    <input class="float" style="width: 30%;" type='text' name="tgl2" id="tgl2" maxlength="10" value="{tgl2}" readonly="readonly" />
+                    <span class="float fas fa-calendar-alt append" onClick="return showCalendar('tgl2', 'dd-mm-y')"></span>
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div id="cmb">
+                    <label>{TRANS}</label>
+                    <input type="text" name="trans" value="{trans}">
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>Nama Pegawai</label>
+                    {combo_pegawai}
+                </div>
+            </fieldset>
+        </div>
+          <footer>
+            <div class="left">
+                <input class="btn btn-default" type='button' value=" &nbsp; Ekspor Ke Excel &nbsp; " onClick="frm.xls.value='yes';frm.submit();" style="display:none" /> &nbsp;
+            </div>
+           <input class="btn btn-primary" type='submit' value=" Cari " onClick="frm.xls.value='';"/> &nbsp; 
+        </footer>
+    </form>
+
+    <form class="v3" name="flist" id="flist" action="" method="get">
+        <input type="hidden" name="mod" value="cc_process" />
+        <input type="hidden" name="cmd" value="list_piutang_pegawai_settled" />
+        <input type="hidden" name="tgl1" id="tgl1" maxlength="10" value="{tgl1}" />
+        <input type="hidden" name="tgl2" id="tgl2" maxlength="10" value="{tgl2}" />
+        <input type="hidden" name="pasien" id="pasien"  value="{nmpasien}" />
+        <input type="hidden" name="norm" id="norm1" maxlength="10" value="{rm}" />
+        <input type="hidden" name="per" id="per" value="{per}" maxlength="10"   />
+        <table width="100%" class="typ1 strp">
+            <thead>
+                <tr> 
+                    <th width="3%" align="center"> 	NO 	</th>
+                    <th width="11%" align="center"> TANGGAL</th>
+                    <th width="14%" align="center">NO. TRANSAKSI</th>
+                    <th>Nama Pegawai</th>
+                    <th width="13%" align="center">KAS / BANK</th>
+                    <th width="21%" align="center"> Jumlah Pembayaran 	</th>
+                    <!-- BEGIN DYNAMIC BLOCK: row_fungsi_atas -->
+                    <th align="center" colspan="2">	Status</th>
+                    <!-- END DYNAMIC BLOCK: row_fungsi_atas -->
+                </tr>
+            </thead>
+            <tbody>
+                <!-- BEGIN DYNAMIC BLOCK: row -->
+                <tr>
+                    <td align="center">{vno}</td>
+                    <td align="center">{vtransdate}</td>
+                    <td align="center">{vglcoa}</td>
+                    <td align='center'>{vnama_peg}</td>
+                    <td align="center">{vcoaname}</td>
+                    <td align="right">{vamount}</td>
+                    <td width="10%" align="center" title="Approved" >
+                        <a href="?mod=accounting&cmd=detail_jurnal&__submenu=1&gltid={VGLTID}&gltdid={VGLTDID}&bpayid={VBPAYID}&lihat_jurnal=yes&TMV3=5daaf2c43e84adc71e90ea91d95b1f2c"><img src="images/mark4.gif" width="16" height="16" align="absmiddle"></a>
+                        <a href='#' onclick="go_bukti({VGLTID});return false;"><img title="Bukti Pembayaran Piutang Instansi" src="images/icon/bubble-jet-printer-icon.png" align="absmiddle" width="16"></a>
+                    </td>
+                </tr>
+                <!-- END DYNAMIC BLOCK: row -->
+            </tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row_nextprev -->
+            <tfoot>
+                <tr>
+                    <td colspan="7" class="paging">{PREVNEXT}</td>
+                </tr>
+            </tfoot>
+            <!-- END DYNAMIC BLOCK: row_nextprev -->
+        </table>
+    </form>
+
+</div>
+
+<!-- end daftar_piutang_pegawai_settled -->

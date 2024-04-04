@@ -1,0 +1,127 @@
+<!-- start authentifikasi.html -->
+<script language="JavaScript">
+function check_valid()
+{   
+	var autid = {autid};
+    var autgid = {VAUTGID};
+    var keterangan = document.getElementById('keterangan').value;
+    var description = '{description}';
+    
+    if((autgid=='2' || autgid=='31' || description == 'cancelbillmcuperusahaan') && (keterangan=='')) {
+        alert('Keterangan wajib diisi !');
+        return false;
+    }
+        
+	if(autid==''){
+		alert('{autid_isi}');
+		$('#autid').focus();
+		return false;
+	}
+	
+	var pass = $('#pass').val();
+	if(pass==''){
+		alert('{pass_isi}');
+		$('#pass').focus();
+		return false;
+	}
+    var description = '{description}'+ ' '+ keterangan; 
+   
+	$.post('?mod=authentifikasi&cmd=cek_password',{ pass:pass,mode:'{mode}',pid:{pid},autid:autid, description:description },
+    	function(data){
+			if(data==1){
+				run_opener();
+			}else{
+				alert('{pass_salah}');
+			}
+		}
+	);
+}
+
+function run_opener(){
+	//window.close();
+	
+	var autgid = {VAUTGID};
+    var description = '{description}';
+	
+	if(autgid=='17' || autgid=='23'){
+		
+		window.opener.set_val2('{id}'); window.close();
+		
+	}
+	else if (autgid=='18'){
+		window.opener.set_val3('{id}'); window.close();
+	}
+    else if (autgid == '88'){
+            window.opener.open_add_komponen(); window.close();
+    }
+	else if (autgid == '20' || autgid == '22')
+	{
+		window.opener.set_val('{id}', document.getElementById('keterangan').value);
+		window.close();
+	}
+	else if(autgid == '24') {
+		window.opener.reload();
+	}
+	else if(autgid == '31') { // lock unlock COA
+		window.opener.frm1.keterangan.value = document.getElementById('keterangan').value;
+		window.opener.frm1.submit(); window.close();
+	}
+	else
+	{
+		if(description == 'selesai_all_lab')
+		{
+			window.opener.do_all_finish(); window.close();
+		}
+		else if(description == 'batal_selesai_all_lab')
+		{
+			window.opener.do_all_unfinish(); window.close();
+		}
+		else if(description == 'cancelbillmcuperusahaan')
+		{
+			window.opener.frmproses.keterangan_cancel.value = document.getElementById('keterangan').value;
+			window.opener.do_submit(); window.close();
+		}
+		else
+		{
+			window.opener.set_val('{id}'); window.close();
+		}	
+	}	
+}
+
+</script>
+
+<body onLoad="document.frm.pass.focus();">
+
+<div class="general-container">
+	<form name="frm" id="frm" class="forms">
+		<header>{TITLE} {SUBTITLE}</header>
+		<div class="padding-10 form-bg">
+			<fieldset class="hlf">
+				<div>
+					<label>{USER}</label>
+					{VUSER}
+				</div>
+			</fieldset>
+			<fieldset class="hlf">
+				<div>
+					<label>{PASSWD}</label>
+					<input type="password" name="pass" id="pass" placeholder="Masukkan password anda" onKeyPress="if(event.keyCode == 13){ check_valid();return false; }">
+				</div>
+			</fieldset>
+			<fieldset>
+				<div>
+					<label>Keterangan</label>
+					<textarea name="keterangan" id="keterangan" cols="45" placeholder="Isikan keterangan, untuk memudahkan saat pencarian riwayat."></textarea>
+				</div>
+			</fieldset>
+		</div>
+		<footer>
+			<input class="btn btn-default" type="button"  name="doclose" value="{CLOSE}" onClick="window.close();return false;"/>
+			<input class="btn btn-primary" name="doAuth" type="button"  id="doAuth" value="{SUBMIT}" onClick="check_valid();" />
+		</footer>
+	</form>
+</div>
+
+</body>
+
+<!-- end authentifikasi.html -->

@@ -1,0 +1,204 @@
+<!--start mcu_person_print.html-->
+
+<style type="text/css">
+	.left_side {
+		border:2px solid #ccc;
+		background: url("../../images/application/centerbg-black.png");
+    background-size: 20px 100%;
+    background-repeat: repeat-x;
+		padding:3px;
+		float:left;
+		height:25cm;
+		width:190px;
+		word-wrap: break-word;
+	}
+	
+	.right_side {
+		border:2px solid #ccc;
+		padding:3px;
+		float:left;
+		height:25cm;
+		width:11cm;
+	}
+	
+	.left_side .box_rs {	
+		border:1px solid #000;
+		padding:3px;
+		text-align:center;
+		font-size:.9em;
+		margin : 18px 3px;
+		box-shadow : 0 1.5px 1.5px #000;
+	}
+	
+	.left_side .box_rs .rs_name{
+		font-size : 1.3em;
+		font-weight:bold;
+		padding:2px;
+	}
+	
+	.right_side .head {
+	margin-top: 18px;
+	color: #909;
+	}
+	
+	.right_side .head img {
+		
+		margin: -7px 8px 0 0;
+		/*width:100px;*/
+		width:300px;
+	}
+	
+	.right_side .head .title {
+		display:block;
+		font-size : 30px;
+		font-weight:bold;		
+		text-shadow: 0 2px 2px #555;
+	}
+	
+	.right_side .body {
+		padding-top: 200px;
+    text-align: center;
+	}
+	
+	.right_side .body .title{
+		font-size:40px;
+		font-weight:bold;
+		display:block;
+		color: #06F;
+		text-shadow: 0 2px 2px #555;
+	}
+	
+	.right_side .body span.no_mcu{
+		font-size:15px;
+		font-weight:bold;
+		padding-top:10px;
+	}
+	
+	#previews .right_side .head .moto {
+		font-family: "Monotype Corsiva";
+		font-weight:bold;
+		color: #009;
+		font-size: 17px;
+	}
+	
+	.right_side .identitas {
+		padding-top: 200px;
+	}
+	
+	#previews .right_side .identitas table.pad.tbl_identitas {		
+		font-size:15px;
+		font-weight:bold;
+		margin-left: 8px;
+	}
+	
+	#previews .right_side .identitas table.pad.tbl_identitas td.isi {
+		text-align: justify;
+    text-indent: -8px;
+	}
+	
+	#previews .right_side .body input#no_mcu_txt {
+		font-size: 14px;
+    font-weight: bold;
+	}
+	
+	@media print {
+		#previews .right_side .body input#no_mcu_txt {
+			border:none;
+		}
+	
+		#functions {
+			display: none;
+		}
+		#previews {
+			margin: 2cm .5cm 2cm 2.5cm ;
+		}
+		
+	}
+</style>
+
+<script type="text/javascript">
+	function do_print() {
+		var mpaid = {MPAID};
+		var no_mcu = document.getElementById('no_mcu_txt');
+		var txt_no_mcu = document.getElementById('txt_no_mcu');
+		var request_by = document.getElementById('request_by');
+		
+		$.post('?mod=mcu3&cmd=update_no_mcu&{SID}',{mpaid:mpaid,no_mcu:no_mcu.value},
+			function(data) {
+				//alert(data);
+				res = data.split("|");
+				
+				no_mcu.style.display = 'none';
+				txt_no_mcu.innerHTML = no_mcu.value;
+				request_by.innerHTML = ': '+res[1];
+				window.print();
+				txt_no_mcu.innerHTML = '';
+				no_mcu.style.display = '';
+			}           
+		); 
+	
+	}
+</script>
+
+<div id="functions">
+	<ul>
+		<li><a href="#" onclick="do_print();">Print</a></li>
+		<li><a href="#" onclick="window.close();">Close</a></li>
+	</ul>
+</div>
+
+<div id="previews">
+<div class="left_side">
+		<div class="box_rs">
+			<span class="rs_name">{RS NAME}</span><br>
+			{RS ADDRESS} {RS_ZIP} {RS_CITY}<br>
+			Telp.: {RS PHONE}<br>
+			Fax.: {RS_FAX}<br>
+			Email: {RS_EMAIL}<br>
+		</div>
+	</div>
+	<div class="right_side">
+		<div class="head">
+			<center>
+				<img src="{RS_LOGO_PRINT}">
+			</center>
+			<!-- <span class="title">RUMAH SAKIT</span>
+			<span class="title" style="letter-spacing: 4px">DIAN HARAPAN</span>
+			<span class="moto">Keselamatan Pasien adalah Hukum Utama</span> -->
+		</div>
+		
+		<div class="body">
+			<span class="title">PEMERIKSAAN KESEHATAN</span>
+			<div style="padding-top:10px;">
+				<span class="no_mcu">No. MCU : </span>
+				<span class="no_mcu" id="txt_no_mcu"></span>
+				<input type="text" name="no_mcu_txt" id="no_mcu_txt" size="40px" value="{VNO_MCU}">
+			</div>
+		</div>
+		
+		<div class="identitas">
+			<div style="text-align:center;font-size:20px;padding-bottom: 13px;"><b><u>IDENTITAS</u></b></div>
+			<table width="96%" class="pad tbl_identitas">
+				<tr>
+					<td width="33%">Nama</td><td class="isi">: {VNAMA_PASIEN}</td>
+				</tr>
+				<tr>
+					<td>Umur</td><td class="isi">: {VAGE}</td>
+				</tr>
+				<tr>
+					<td>Alamat</td><td class="isi">: {VJLN_RUMAH}</td>
+				</tr>
+				<tr>
+					<td>Jenis Kelamin</td><td class="isi">: {VJK}</td>
+				</tr>
+				<tr>
+					<td>Tanggal Periksa</td><td class="isi">: {VREG_DATE}</td>
+				</tr>
+				<tr>
+					<td>Atas Permintaan</td><td class="isi" id="request_by">: {VREQUEST_FROM}</td>
+				</tr>
+			</table>
+		</div>
+	</div>
+</div>
+<!--end mcu_person_print.html-->

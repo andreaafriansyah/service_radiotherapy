@@ -1,0 +1,196 @@
+<!-- start rehab_medik_list_lama.html -->
+<script language="javascript">
+function istub(f,r,p)
+{
+	f.vis_tub.value = 't';
+	alert('[FOC] & NON [FOC] ?');
+	f.submit();
+}
+function disable_form(frm)
+{		
+		alert('{Anda_Tidak_Bisa_Input_Data_Untuk_Registrasi_Pasien_yang_Lalu} !');
+		frm.Submitt.disabled=true;
+}
+</script>
+<body {DISABLE1}>
+<form method="post" name="frm2" action="?mod=rehab_medik_order&cmd=del_tindakan&regpid={REGPID}&pid={PID}&{SID}" 
+enctype="multipart/form-data" onSubmit="if(confirm('{Apakah Anda Yakin?}'))return true;return false;">
+<input type="hidden" name="vis_tub" />
+<input type="hidden" value="{REGPID}" name="regpid" />
+<input type="hidden" value="{PID}" name="pid" />
+<input type="hidden" value="{diagnosa_s}" name="diagnosa_s" />
+<input type="hidden" value="{diagnosa_o}" name="diagnosa_o" />
+<input type="hidden" value="{diagnosa_a}" name="diagnosa_a"  />
+<input type="hidden" value="{diagnosa_p}" name="diagnosa_p"  />
+<input type="hidden" value="{height_2}" name="height_2"  />
+<input type="hidden" value="{weight}" name="weight"  />
+<input type="hidden" value="{bmi}" name="bmi"  />
+<input type="hidden" value="{bp}" name="bp"  />
+<input type="hidden" value="{pr}" name="pr"  />
+<input type="hidden" value="{c_vr}" name="c_vr"  />
+<input type="hidden" value="{textarea_2}" name="textarea_2"  />
+<input type="hidden" value="{patient_tindakan_list}" name="patient_tindakan_list"  />
+<table width="100%">
+    <tr>
+        <th width="7%" rowspan="2" align="center" >{TANGGAL}</th>
+        <th width="5%" rowspan="2" align="center" >{WAKTU}</th>
+        <th rowspan="2" align="center" >{TINDAKAN}</th>
+        <th rowspan="2" align="center" >{Tarif}</th>
+        <th colspan="2" align="center"  style="display:none;">{Jasa_Medik} </th>
+        <th rowspan="2" align="center" >{Dokter_/_Perawat}S</th>
+        <th rowspan="2" align="center" >{CLASS}</th>
+        <th rowspan="2" align="center" >{CATATAN}</th>
+        <th width="3%" rowspan="2" align="center" ></th>
+    </tr>
+    <tr>
+        <th align="center"  style="display:none;">{Dokter}</th>
+        <th align="center"  style="display:none;">{Rumah_Sakit} </th>
+    </tr>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr>
+        <td align="center" class="{class}">{DATE}</td>
+        <td align="center" class="{class}">{TIME}</td>
+        <td align="center" class="{class}">{ACT}</td>
+        <td align="center" class="{class}">{VT}</td>
+        <td align="center" class="{class}" style="display:none;">{JDK}</td>
+        <td align="center" class="{class}" style="display:none;">{JRS}</td>
+        <td align="center" class="{class}">{VDOKTER}</td>
+        <td align="center" class="{class}">{VKELAS}</td>
+        <td width="246" class="{class}">{NOTE}{TUB}</td>
+        <td align="center" class="{class}">{STATUS}</td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+    <tr>
+        <td colspan="11" align="right">
+  		
+        <table width="50%"  align="left"  cellspacing="0" style="display:none">
+        <tr>
+        <td width="10%">&nbsp;</td>
+        <td width="10%" class="spesialis">&nbsp;</td>
+        <td>&nbsp;&nbsp;{SPLC}</td>         
+        </tr>
+      	</table>
+			
+        </td>
+    </tr>
+</table>  
+</form>
+
+</body>
+<script type="text/javascript">
+function check_form(frm)
+{
+	//cek di check ato ngga nya
+    var count = 0;
+    $("input#ptiid").each(function() {
+        if (this.checked){
+            count++;    
+        }
+    })
+    if(count==0){
+        alert('{NOCHECK}');
+        return false;
+    }
+	return true;	
+}
+
+$("select#cb_class").change(function()
+{
+    $(this).parent().parent().find("#ptiid").attr("checked",false);
+});
+
+$("input#ptiid").click(function()
+{
+    if ($(this).attr("checked"))
+    {
+        var obj      = $(this);
+        var ptiid    = $(this).val();
+        var nama     = $(this).parent().parent().find("#nm_ptiid").val();
+        var hcid     = $(this).parent().parent().parent().find("#cb_class").val();
+        var doc_id   = $("#doctor_id").val();
+        var ifirm    = $("#ifirm").val();
+        var regpid   = $("#regpid").val();
+        var errorexp = "error";
+        var errormsg;
+
+        if(ifirm==""){
+        
+            //jika ga dijamin
+            $.post('?mod=cek_tarif_rad&cmd=cek_tarif_fisioterapi',{regpid:regpid,ptiid:ptiid,hcid:hcid,doc_id:doc_id,fgid:1},
+                function(data){
+                    if(data.match(errorexp)){
+                        obj.attr("checked", false);
+                        errormsg = data.split(".");
+                        alert(errormsg[1]);
+                    }else{
+                        if(data<1){ //data terdeteksi tdk ada harga digrup dan kelasnya
+                            obj.attr("checked", false);
+                            alert(nama+" {NOSTANDAR}");
+                        }
+                    }
+                }
+            );
+
+        }else{
+
+            //jika dijamin
+            $.post('?mod=cek_tarif_rad&cmd=cek_tarif_fisioterapi',{regpid:regpid,ptiid:ptiid,hcid:hcid,doc_id:doc_id},
+                function(data) {
+                    if(data.match(errorexp)){
+                        obj.attr("checked", false);
+                        errormsg = data.split(".");
+                        alert(errormsg[1]);
+                    }else{
+
+                        if(data<1){ //data terdeteksi tdk ada harga digrup dan kelasnya
+                            //cek settingan config
+                            $.post('?mod=cek_tarif_rad&cmd=cek_config_fisioterapi',{regpid:regpid,ptiid:ptiid},
+                                function(config) {
+                                    if(config.match(errorexp)){
+                                        obj.attr("checked", false);
+                                        errormsg = config.split(".");
+                                        alert(errormsg[1]);
+                                    }else{
+                                        
+                                        if(config=="t"){ //data terdeteksi tdk ada harga digrup dan kelasnya
+                                            obj.attr("checked", false);
+                                            alert(nama+" {NOHARGA_ALERT}");                      
+                                        }else{
+                                            if(confirm(nama+" {NOHARGA}")){
+                                                
+                                                //cek harga standar
+                                                $.post('?mod=cek_tarif_rad&cmd=cek_tarif_fisioterapi',{regpid:regpid,ptiid:ptiid,hcid:hcid,doc_id:doc_id,fgid:1},
+                                                    function(data) {
+                                                        if(data.match(errorexp)){
+                                                            obj.attr("checked", false);
+                                                            errormsg = data.split(".");
+                                                            alert(errormsg[1]);
+                                                        }else{
+                                                            if(data<1){ //data terdeteksi tdk ada harga digrup dan kelasnya
+                                                                obj.attr("checked", false);
+                                                                alert(nama+" {NOSTANDAR}");
+                                                            }
+                                                        }
+                                                    }
+                                                );                    
+                                                
+                                            }else{
+                                                obj.attr("checked", false);
+                                            }
+                                        }
+                                    
+                                    }
+                                }
+                            );
+                            
+                        }
+                        
+                    }
+                }
+            );
+            
+        }
+    }
+});
+</script>
+<!-- end rehab_medik_order.html -->

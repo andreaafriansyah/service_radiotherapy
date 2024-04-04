@@ -1,0 +1,268 @@
+<!-- START: bill_patient_new1_pdf.html -->
+
+<style>
+	body {
+		margin: 0;
+		padding: 0;
+	}
+
+	td {
+		padding: 2px!important;
+	}
+</style>
+
+<style media="print">
+	@page {
+		/*size: 11.5cm 21.5cm;*/
+		size: A5;
+		margin: 0;
+		margin-top: 0.2cm;
+		padding: 0;
+	}
+</style>
+
+<body leftmargin="0" topmargin="0" rightmargin="0" bottommargin="0" marginwidth="0" marginheight="0"> 
+    <!-- BEGIN DYNAMIC BLOCK: row_setting -->
+    <!-- END DYNAMIC BLOCK: row_setting -->
+
+    <div class="bill" style="margin: 0; padding: 0; width: 9.5cm;">
+        <table style="width: 100%; font-size: .7em;" align="left">
+<!--{THEAD_B}<thead>-->
+<thead>
+    <tr>
+      <td>
+        
+          <span style='float:left;'>
+            <img src="{RS_LOGO_PRINT}" style="height: 70px;float:left;" />
+              <span><h1 style='border-bottom:none;padding:0;'><b>{RS NAME}</b></h1></span>
+              <span>{RS ADDRESS}<br>
+              Telp. {RS PHONE} Fax. {RS_FAX}
+              {RS CITY} - {RS PROVINSI}</span>
+          </span>
+      </td>
+    </tr>
+</thead>
+<thead>
+    <tr>
+      <td>
+        <h1 align="center" style="margin:0;">
+        	{VTITLE} {VLAMPIRAN}
+        </h1>
+        <div style="float: right;">{VPRINT}</div>
+      </td>
+    </tr>
+  </thead>
+<tr>
+	<td>
+		<!-- B: Block Info -->
+		<table width="100%" class="cleared">
+          <tr>
+            <td width="30%"> {NO_TAGIHAN} </td>
+            <td>: {VBILL_NO} </td>
+          </tr>
+          <tr>
+            <td>{NAMA}</td>
+            <td>: {VNAMA}</td>
+          </tr>
+          <tr>
+            <td>{NO_RM}</td>
+            <td>: {VNOPID} </td>
+          </tr>
+	  <tr>
+            <td nowrap>{KELAS} / {KAMAR}</td>
+            <td>: {VKELAS} / {VKAMAR}</td>
+          </tr> 
+          <tr>
+            <td nowrap>Dokter Penanggung Jawab</td>
+            <td>: {VDPJP}</td>
+          </tr>
+          <tr>
+            <td>{REGISTRASI}</td>
+            <td>: {VREGDATE}</td>
+          </tr>          
+          <tr>
+            <td>{KELUAR}</td>
+            <td>: {VDISCDATE}</td>
+          </tr>
+          
+          <tr style="{DISP_PENJAMIN}">
+            <td>{PENJAMIN}</td>
+            <td>: {VPENJAMIN}</td>
+          </tr>
+		  
+		  <tr style="{DISP_KLSJAMIN}">
+            <td>{KELASJAMIN}</td>
+            <td>: {VKELASJAMIN}</td>
+          </tr>
+        </table>
+		<!-- E: Block Info -->
+	</td>
+</tr>
+
+<!--{THEAD_E}
+</thead>-->
+<tr>
+	<td>
+		<table width="100%" class="cleared">
+        <thead>
+		<tr>
+		    <th colspan="4">{KET_HEAD}</th>
+			<th width="5%">{JML_HEAD}</th>
+		    <th width="5%" align="right">{NILAI_HEAD} </th>
+		</tr>
+        </thead>
+        <tbody>
+		<!-- BEGIN DYNAMIC BLOCK: row -->
+		{VSUB_TOTAL}
+		{VHDR_NAME}
+		<tr style="{DISP_REKAP}">
+			<td colspan="4">
+          <span style="display: block;">{VTGL_HEAD}</span>
+          <span style="display: block;">{VKET_HEAD}</span>
+      </td>
+			<td align="right">{VJML_HEAD}</td>
+			<td align="right">{VNILAI_HEAD}</td>
+		</tr>
+		<!-- END DYNAMIC BLOCK: row -->
+		{vtot_per_bphid}
+		
+		<!-- BEGIN DYNAMIC BLOCK: row_total_tagihan -->
+		<tr style="display:none;">
+			<td colspan="3">
+				SUB TOTAL {TAGIHAN}			</td>
+			<td align="right">			</td>
+			<td align="right">
+				{TOTBAYAR}			</td>
+		</tr>
+		<!-- END DYNAMIC BLOCK: row_total_tagihan -->
+		<tr style="display:{DISP1}">
+			<td colspan="4" align="right" class="label">
+				{{Tagihan}}			</td>
+			<td align="right" class="label">&nbsp;</td>
+	    <td align="right" class="label">
+				{VTOTALLTAGIHAN}			</td>
+		</tr>
+		<tr style="display:{DISP1}">
+			<td colspan="4" align="right" class="label">
+				{{Pembulatan}}			</td>
+			<td align="right" class="label">&nbsp;</td>
+	    <td align="right" class="label">
+				{VPEMBULATAN}			</td>
+		</tr>
+		<tr style="display:{DISP1}">
+			<td colspan="4" align="right" class="label">
+				{TOTAL_TAGIHAN}			</td>
+			<td align="right" class="label">&nbsp;</td>
+	    <td align="right" class="label">
+				{VTOTALLTAGIHANAKHIR}			</td>
+		</tr>
+    <tr style="display:{DISP4}" >
+      <td colspan="5" align="right" class="label">
+        {TOTAL_TAGIHAN_FIRM}     </td>
+      <td align="right" class="label">
+        {VTOTALLTAGIHANFIRM}      </td>
+    </tr>
+    <tr style="display:{DISP4}" >
+      <td colspan="5" align="right" class="label">
+        {TOTAL_TAGIHAN_PAS}     </td>
+      <td align="right" class="label">
+        {VTOTALLTAGIHANPAS}      </td>
+    </tr>
+		<tr style="display:{DISP1}">
+			<td colspan="6" class="label">
+				{VTOTALLTAGIHANTEXT} 			</td>
+		</tr>
+		<tr style="display:{DISP2}">
+			<td colspan="3" align="left" class="label">
+				{PEMBAYARAN} :			
+			</td>
+			<td colspan="3" align="right" class="label">&nbsp;</td>
+		</tr>
+		<!-- BEGIN DYNAMIC BLOCK: row_bayar -->
+		<tr style="display:{DISP2}">
+			<td class="label">{VTGL_BAYAR}</td>
+			<td colspan="3" align="left" class="label">{VCARA_BAYAR}</td>
+			<td colspan="2" align="right" class="label">{VNILAI_BAYAR}</td>
+		</tr>
+		<!-- END DYNAMIC BLOCK: row_bayar -->
+        <!--tr style="display:{DISP3}">
+			<td colspan="4" align="right" class="label">
+				{DIJAMINOLEHASURANSI}			</td>
+			<td align="right" class="label">&nbsp;</td>
+	    <td align="right" class="label">
+				{VTOTALASURANSI}			</td>
+		</tr-->
+    <tr style="display:{DISP3}">
+      <td colspan="5" align="right" class="label">
+        {DIJAMINOLEHASURANSI}     </td>
+      <td align="right" class="label">
+        {VTOTALASURANSI}      </td>
+    </tr>
+		<tr style="display:{DISP2}">
+			<td colspan="4" align="right" class="label">
+				{TOTAL_BAYAR}			</td>
+			<td align="right" class="label">&nbsp;</td>
+	    <td align="right" class="label">
+				{VTOTALBAYAR}			</td>
+		</tr>
+		<tr style="display:{DISP2}">
+			<td colspan="4" align="right" class="label">
+				{SISA_BAYAR}			</td>
+			<td align="right" class="label">&nbsp;</td>
+			<td align="right" class="label">
+				{VSISABAYAR}			</td>
+		</tr>
+        <tr style="display:{DISP2}">
+			<td colspan="4" align="right" class="label">
+				{KEMBALIAN}			</td>
+			<td align="right" class="label">&nbsp;</td>
+			<td align="right" class="label">
+				{VKEMBALIAN}			</td>
+		</tr>
+		<tr style="display:{DISP2}">
+			<td colspan="6" class="label">
+				{VTOTALBAYARTEXT} 			</td>
+		</tr>
+		<!--
+		<tr>
+			<td colspan="6">{TIME} : <strong>{VNOW}</strong></td>
+		  </tr>
+		<tr>
+			<td colspan="6">{BY} : <strong>{VBY}</strong></td>
+		  </tr>
+		-->
+    		<tr><td colspan="6">&nbsp;</td></tr>
+    		<tr>
+			<td colspan="3" align="center">{VCITY}, {VNOW1}</td>
+			<td colspan="3">&nbsp;</td>
+		</tr>
+    		<tr>
+			<td colspan="3" align="center">{Petugas}</td>
+			<td colspan="3">&nbsp;</td>
+		</tr>
+		<tr><td colspan="6" style="height:25px;">&nbsp;</td></tr>
+    		<tr>
+			<td colspan="3" align="center">{VPETUGAS}</td>
+			<td colspan="3">&nbsp;</td>
+		</tr>
+
+        </tbody>
+		</table>
+	</td>
+</tr>
+</table>
+<!--table width="100%" class="cleared" style="margin-top: 0; width: 9cm;">
+<tr>
+	<td>
+		<div class="pnote" style="display:{DISP1}">
+			<b>Note :</b><br>
+			 {VNOTE}
+		</div>
+	</td>
+    
+</tr>
+</table-->
+</div>
+</body>
+
+<!-- END: bill_patient_new1_pdf.html -->

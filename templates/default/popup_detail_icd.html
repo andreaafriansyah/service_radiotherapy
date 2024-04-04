@@ -1,0 +1,40 @@
+<!-- start popup_detail_icd -->
+<table width="100%"  align="center"  >
+    <tr> 
+      <td width="65%" height="10" align="center">DETAIL PATIENT ICD </td>
+    </tr>
+</table>
+<br>
+<table width="100%"  align="center"   >
+  <tr>
+    <td width="5%" align="center"  >NO</td>
+    <td width="6%" align="center"  >MRN</td>
+    <td width="6%" align="center"  >NAME</td>
+    <td width="6%" align="center"  >REGISTER DATE </td>
+    <td width="15%" align="center"  >DOCTOR</td>
+    <td width="10%" align="center"  >DISCHARGE DATE</td>
+    <td width="15%" align="center"  >DEPARTMENT</td>
+    <td width="10%" align="center"  >ROOM</td>
+    <td width="10%" align="center"  >VISIT COUNTER</td>
+  </tr>
+ 
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+    <td align="center">{NO}</td>
+    <td align="center">{VMRN}</td>
+    <td align="center">{VNAME}</td>
+    <td  align="center">{VDATEREG}</td>
+    <td  align="center">{VDOC}</td>
+    <td align="center"><span >{VDATEDIS}</span></td>
+    <td align="center"><span >{VDEPT}</span></td>
+    <td align="center"><span >{VROOM}</span></td>
+    <td align="center"><span >{VCOUNTER}</span></td>
+   </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+</table>
+<br>
+
+<br>
+<input type="button" value = "{Tutup}" onClick="JavaScript:window.close();"  >
+
+<!-- end popup_detail_icd -->

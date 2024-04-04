@@ -1,0 +1,51 @@
+<!-- START: control_panel.html -->
+
+<div class="general-container">
+    <form name="form1" method="POST" action="?mod=wablas_nh&cmd=control_panel&{SID}" class="forms">
+        <header>{{Filter}}</header>
+
+        <div class="padding-10 form-bg">
+            <fieldset class="hlf">
+                <div>
+                    <label>{{Data}}</label>
+                    <input type="text" name="data" id="data" value="{vdata}" />
+                </div>
+            </fieldset>
+
+            <fieldset class="hlf">
+                <div>
+                    <label>{{Deskripsi}}</label>
+                    <input type="text" name="deskripsi" id="deskripsi" value="{VDESKRIPSI}" />
+                </div>
+            </fieldset>
+        </div>
+
+        <footer>
+            <input class="btn btn-primary" type="submit" name="Submit" value="{{Cari}}" />
+        </footer>
+    </form>
+
+    <div class="header">{{Control Panel}}</div>
+
+    <table width="100%" class="typ1 strp">
+        <thead>
+            <tr>
+                <th width="50%">{{Deskripsi}}</th>
+                <th>{{Data}}</th>
+                <th width="25%" >{{Tipe}}</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            {CONFIGSUB}
+            <tr>
+                <td>{VDESC}</td>
+                <td>{VDATA}</td>
+                <td>{VTYPE}</td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+    </table>
+</div>
+
+<!-- END: control_panel.html -->

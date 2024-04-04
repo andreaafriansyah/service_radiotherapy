@@ -1,0 +1,50 @@
+<!-- start print_stockcount.html-->
+<script type="text/javascript">
+function printPage() 
+{ 	
+	/*document.getElementById('divButtons').style.display='none'; 
+	document.getElementById('divButtons1').style.display='none'; */
+	window.print();
+   /* document.getElementById('divButtons').style.display='';
+    document.getElementById('divButtons1').style.display='';*/
+	return false;
+} 
+
+</script>
+<div class="print_function" id="divButtons">        
+    <input type="button" value="Print" onclick="printPage();" />
+    <input type="button" value="Close" onclick="JavaScript:window.close();" /> 
+</div>
+
+<div class="print">
+  <h1 style="font-size:12pt ;">
+    {STOCK COUNT REPORT} {GUDANG}
+    <span>{NAMAGOL} &nbsp;&nbsp; {Tanggal} : {VTGL} &nbsp;&nbsp; {PREVNEXT}</span>
+</h1>
+
+ 
+	<table width="100%" style="margin:0;padding:0;font-size:8pt;">
+    <thead>
+    <tr>
+        <th width="3cm">KODE BRG</th>
+        <th>{NAMA BARANG}</th>
+        <th width="1.5cm">{SATUAN}</th>
+        <th width="2cm">{EXPIRED}</th>
+        <th width="1cm">{REAL}</th>
+    </tr>
+    </thead>
+    <tbody>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr>
+      <td><NOBR>{VKODE_BRG}</td>
+      <td>{VNAMA_BRG}</td>
+      <td>{VSATUAN}</td>
+      <td>{VEXPIRED}</td>
+      <td align="right">{VREAL}</td>
+    </tr>
+   {VBREAK}
+    <!-- END DYNAMIC BLOCK: row -->
+   <!--</tbody>
+ </table>-->
+</div>
+<!-- end print_stockcount.html -->

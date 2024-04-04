@@ -1,0 +1,155 @@
+<!-- start kasir_allbillsdetail2.html -->
+
+<body {VONLOAD}>
+
+<div class="print_function" id="divButtons">
+  <form name="frmprint" id="frmprint" method="post" action="?mod=kasir_allbillsdetail&regpid={REGPID}&pid={PID}&bpid={BPID}&printable=notyet&detail=yes&tipe=b&one_bpid=yes&print=yes&total={PARAMTOTAL_BILL}&bill_no={BILL_NO}&{SID}">   
+    <input type="button" value="Print"  onClick="frmprint.submit();">
+    <input type="button" value="Close" onClick="JavaScript:window.close();"><input name="id_show" id="id_show" type="hidden" value="n" />
+  </form>   
+</div>
+
+<div class="print_bill" style="font-size: .7em;">
+
+<h1>
+    <div>
+    	Medical Record Number
+    	<span>{NOPID}</span>
+    </div>
+    Tagihan Pasien
+    <span>Patient Bill</span></h1>
+
+<table width="100%">
+    <tr>
+        <td>
+        <!-- B: Info -->
+        <table width="100%">
+          <tr>
+            <td colspan="3" class="label"> {No. Tagihan} </td>
+            <td class="label" align="right">Print No. {VPRINT} </td>
+          </tr>
+          <tr>
+            <td class="name" colspan="4"> {BILL_NO} </td>
+          </tr>
+          <tr>
+            <td width="20%" class="label"> {Nomor Registrasi} </td>
+            <td width="30%"> {vno_reg} </td>
+            <td width="20%" class="label">{Penjamin}</td>
+            <td width="30%">{P_FIRMNAME}</td>
+          </tr>
+          <tr>
+            <td class="label">{Tanggal Registrasi}</td>
+            <td>{REGDATE} </td>
+            <td class="label">{No Pegawai}</td>
+            <td>{NOPEG}</td>
+          </tr>
+          <tr>
+            <td class="label">{Nama}</td>
+            <td>{NAMA}</td>
+            <td class="label">{Nama Pegawai}</td>
+            <td>{NAMAPEG}</td>
+          </tr>
+          <tr>
+            <td class="label">{Umur}</td>
+            <td>{VUMUR} </td>
+            <td class="label">&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td class="label">{Alamat}</td>
+            <td>{ADDR} </td>
+            <td class="label">{KelasRawat}</td>
+            <td>{VCLASS}</td>
+          </tr>
+          <tr>
+            <td class="label">{DokKirim}</td>
+            <td>{DOKTERKIRIM}</td>
+            <td class="label">&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td class="label">{DokPerawat}</td>
+            <td> {DOKTER} </td>
+            <td class="label">&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td class="label">{Diagnosa}</td>
+            <td colspan="3">{VDIAGNOSA}</td>
+          </tr>
+        </table>
+        <!-- E: Info -->
+        </td>
+    </tr>
+    <tr>
+        <td>
+        <!-- B: Bill Items -->
+        <table width="100%">
+        	<thead>
+            	<tr>
+                	<th width="120">Order Date</th>
+                	<th>Description</th>
+                	<th width="10%">Quantity</th>
+                	<th width="15%">Price</th>
+                	<th width="15%">Amount</th>
+                </tr>
+            </thead>
+                <!-- BEGIN DYNAMIC BLOCK: row -->
+                <tr style="display:{HEADER_DISPLAY}">
+                    <td colspan="5" class="label">{VHEADER_DESCRIPTION}</td>
+                </tr>
+                <tr>
+                    <td>{VORDER_DATE}</td>
+                    <td>{VDESCRIPTION}</td>
+                    <td align="center">{VQTY}</td>
+                    <td align="right">{VPRICE}</td>
+                    <td align="right">{VAMOUNT}</td>
+                </tr>
+                <!-- END DYNAMIC BLOCK: row -->
+            <tr> 
+                <td class="label" colspan="4">TOTAL  BILL</td>
+                <td width="15%" align="right" class="label">{TOTAL_BILL}</td>
+            </tr>
+            <tr style="{DISPTOT}">
+                <td class="label" colspan="4">BILLED TO GUARANTOR </td>
+                <td align="right" class="label">{VAMOUNT2GUARANTOR}</td>
+            </tr>
+            <tr style="{DISPTOT}">
+                <td class="label" colspan="4">BILLED TO PATIENT </td>
+                <td align="right" class="label">{VAMOUNT2PATIENT}</td>
+            </tr>
+            <tr style="{DISPTOT}">
+                <td class="label" colspan="4">{TUNAI}</td>
+                <td align="right" class="label">{VTUNAI}</td>
+            </tr>
+            <tr style="{DISPTOT}">
+                <td class="label" colspan="4">{JAMINAN}</td>
+                <td align="right" class="label">{VJAMINAN}</td>
+            </tr>
+        </table>        
+        <!-- E: Bill Items -->
+        </td>
+    </tr>
+    <tr>
+    	<td>
+        <!-- E: Bill Items -->
+        <table width="100%" class="cleared">
+            <tr>
+                <td>
+                <div class="pnote normal">
+                    <span><strong>NOTES :</strong></span>
+                    <span>This is a computer generated document and does not require any signature<br />All prices are inclusive tax.</span>
+                </div>
+                </td>
+                <td align="right">&nbsp;</td>
+          </tr>
+        </table>  
+        <!-- E: Bill Items -->
+        </td>
+    </tr>
+</table>
+
+</div>
+
+</body>
+<!-- end kasir_allbillsdetail2.html -->

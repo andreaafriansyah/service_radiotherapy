@@ -1,0 +1,103 @@
+<!-- start daftar_makan_dokper.html -->
+<script type="text/javascript">
+    $(document).ready(function(){
+        $(".legend-toggle a").click(function(){
+            $("#legend").slideToggle();
+        });
+    });
+    function printPreview(){
+    var data ='';
+    
+    data = data+'&d='+document.getElementById('d').value;
+    data = data+'&m='+document.getElementById('m').value;
+    data = data+'&y='+document.getElementById('y').value;
+    data = data+'&is_excel=2';
+    //alert(data);
+    popFullScreen('print.php?mod=konsul_gizi_print&cmd=daftar_makan_dokper'+data,'Window1','menubar=no,,,toolbar=no');
+}
+</script>
+<div class="general-container">
+
+<div id="legend">
+    <div class="legend-container">
+        <table class="typ2" width="100%;">
+            <thead>
+                <tr>
+                    <th colspan="5">LEGENDA</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td width="20%"><img src="images/warn.gif" > Belum diantar</td>
+                    <td width="20%"><img src="images/icon/approved.gif" > Sudah diantar</td>
+                    <td width="20%"><img src="images/icon/warn2.gif" > Masih ada Tunggakan</td>
+                    <td width="20%"><img src="images/icon/rp.gif" > Belum dibayar</td>
+                    <td width="20%"><img src="images/icon/ceklist.gif" > Sudah dibayar</td>
+                </tr>
+            </tbody>    
+        </table>
+    </div>
+</div>
+
+<table width="100%" class="typ1 strp">
+    <div class="header">
+        <div style="float: right;" class="legend-toggle">
+            <a href="#" class="fas fa-question-circle"></a>
+        </div>
+        {Daftar Pesan Makanan Dokter / Perawat}
+    </div>
+
+  <thead>
+  <tr>
+    <th align="left" colspan="8">{Pilih_tanggal}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{VTGLREG}&nbsp;
+      <input class="btn btn-small btn-default" type="submit" name="Pilih" value="{Pilih}" onClick="window.location.replace('?mod=konsul_gizi_menu2&cmd=daftar_makan_dokper&d='+document.all('d').value+'&m='+document.all('m').value+'&y='+document.all('y').value+'&{SID}');" />
+      {EXCEL} 
+      <input class="btn btn-small btn-default" type="button" value=" &nbsp; Cetak &nbsp; " onclick="printPreview();;" />
+      <div style="float: right">
+      <input class="btn btn-small btn-default" type="button" name="Button" value=" {TAMBAH} " onClick="NewWindow('?mod=konsul_gizi_noheader&cmd=daftar_makan_dokper_edit&{SID}','edit_pesan',700,600,'yes');return false;" />
+        <!--a href="?mod=konsul_gizi_noheader&cmd=daftar_makan_dokper_edit&{SID}" rel="#overlay"> 
+            <input type="button" name="Button" value=" {TAMBAH} ">
+        </a-->
+
+      </div>
+      
+
+      </th>
+  </tr>
+    <tr><th width="5%">{NO}</th>
+    <th width="10%">{Tanggal}</th>
+    <th width="25%">{Dokter}</th>
+    <th>{Makanan}</th>
+    <th width="10%">{Jumlah}</th>
+    <th width="10%">{Harga Satuan}</th>
+    <th width="10%">{Sub Total}</th>
+    <th width="10%">{Fungsi}</th>
+  </thead>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+    <td align="center">{VNO}</td>
+    <td align="center">{VTANGGAL}</td>
+    <td>{VDOK}</td>
+    <td>{VITEMS}</td>
+    <td align="center">{VJUM}</td>
+    <td align="center">{VHRG}</td>
+    <td align="center">{VSUB}</td>
+    <td align="center">
+    	{SERVED}
+    	{BILLING}
+    	<img src="images/cancel_admission.gif" style="display: {SHOWDEL};" alt="{Delete_Pesan_Makanan}" onClick="if(confirm('{Hapus_data_ini} ?')) { window.location.replace('?mod=konsul_gizi&cmd=daftar_makan_dokper_delete&idmak={IDMAK}&{SID}');} else { return false;}" />    	
+    	</td>
+    	
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  <tfoot>
+      <tr>
+          <td colspan="8">&nbsp;{PREVNEXT}&nbsp;
+            
+            </td>
+        </tr>
+    </tfoot>
+</table>
+
+</div>
+<!-- end daftar_makan_dokper.html -->

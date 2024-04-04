@@ -1,0 +1,115 @@
+<!-- START: transfer_update_tarif.html -->
+
+<script type="text/javascript">
+    function check_all (myval)
+    {
+      var bphid_count = {bphid_count};
+
+      for (i = 1; i <= bphid_count; i++)
+      {
+        if (myval == true)
+          document.getElementById('bphid['+i+']').checked = true;
+        else
+          document.getElementById('bphid['+i+']').checked = false;
+      }
+    }
+
+    function proses_dengan_bayi (f)
+    {
+        if ('{noneanak}' == '')
+        {
+          if (document.getElementById('is_bayi1').checked == true)
+          {
+            if (confirm('{Yakin beserta tagihan bayinya} ?')) return true;
+            else return false;
+          }
+          else return true;
+        }
+        else return true;
+    }
+
+    $(document).ready( function()
+    {
+      var arr_bphid_ok = ['9', '10', '11', '12', '13', '14']; // BPHID operasi & vk aja yg ke ceklist
+
+      $(".bphid").each(function (index, ele)
+        {
+        if ($.inArray(ele.value, arr_bphid_ok) != -1) $(this).attr('checked', true);
+      });
+    });
+
+    function UbahTanpaUpdateTarif ()
+    {
+        window.location.replace('?mod=act_pasien_transfer&regpid={REGPID}&hbid={HBID}&pid=&nama=&new_hbid={NEW_HBID}&req_hcid={req_hcid}&skip_update=t');
+    }
+</script>
+
+<form name="frm" method="POST" action="?mod=hotelservice_popup&cmd=act_update_tarif&regpid={REGPID}&new_hbid={NEW_HBID}&hbid={HBID}&req_hcid={req_hcid}&{SID}" class="forms" onsubmit="return proses_dengan_bayi(this);">
+    <header>{TITLE}</header>
+
+    <div class="form-bg padding-10">
+        <fieldset class="hlf">
+            <div>
+                <label>{Kelas Baru}</label>
+                <span>{VKelas Baru}</span>
+            </div>
+        </fieldset>
+
+        <fieldset class="hlf">
+            <div>
+                <label>{Kelas Lama}</label>
+                <span>{VKelas Lama}</span>
+            </div>
+        </fieldset>
+    </div>
+
+    <table width="100%" class="typ2 strp">
+        <tr>
+            <th width="10">
+                <input type="checkbox" name="chkall" value="t" onchange="check_all(this.checked);" style="display: {SHOWKAMAR};" />
+            </th>
+            <th style="display: {SHOWKAMAR};">Komponen tarif yang akan di update</th>
+        </tr>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <tr>
+            <td>
+                <input type="checkbox" name="bphid[{VNO}]" id="bphid[{VNO}]" class="bphid" value="{VBPHID}" {VAUTO_CHECKED} />
+            </td>
+            <td>{VKOMP}</td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+
+        <!--tr>
+            <td style="font-size: 12px; text-align: center; font-weight: bold;">1. Biaya Operasi</td>
+        </tr-->
+    </table>
+
+    <table width="100%" class="typ2 strp">
+        <tr style="display: {noneanak};">
+            <td colspan="2">
+                <input type="radio" name="is_bayi" id="is_bayi1" value="t" checked="checked" /> ({Ya}) {Tagihan Bayi Ikut Ke Tarif Ibu Nya} &nbsp;
+                <input type="radio" name="is_bayi" id="is_bayi2" value="f" /> ({Tidak}) {Tagihan Bayi Ikut Ke Tarif Ibu Nya}
+            </td>
+        </tr>
+        <tr>
+            <td colspan="2">
+                Tarif kelas yang baru lebih tinggi dari taris kelas lama. <br>
+                Klik tombol YA jika tarif kelas yang lama diubah sesuai dengan tarif kelas yang baru. <br />
+                Klik tombol BATAL untuk membatalkan proses transfer. <br />
+            </td>
+        </tr>
+    </table>
+
+    <footer>
+        <input class="btn btn-primary" type="submit" name="ya" value="YA (Transfer dan Update Tarif)" />
+        <input class="btn btn-default" type="button" name="ya" value="TIDAK (Transfer Tanpa Merubah Tarif)" onclick="UbahTanpaUpdateTarif();" style="display: none"; />
+        <input class="btn btn-default" type="button" name="batal" value="BATAL" onclick="window.close()" />
+    </footer>
+</form>
+
+<script language="javascript">
+  // document.getElementsByName('chkall').item(0).checked = true;
+  check_all(document.getElementsByName('chkall').item(0).checked);
+</script>
+
+<!-- END: transfer_update_tarif.html -->

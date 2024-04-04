@@ -1,0 +1,146 @@
+<!-- START: report_rekap_resep_firm.html -->
+
+<script type="text/javascript">
+	function do_printxls (type) {
+		$link = "cetak.php?mod=farmasi_report_apotek_nh&cmd=report_rekap_resep_firm";
+		$link += "&type_report="+frm.type_report.value;
+		$link += "&ryear="+frm.ryear.value;
+		$link += "&kuartil="+frm.kuartil.value;
+
+		if (type == 1) {
+			$link += "&is_excel=yes";
+			window.location.replace($link);
+		} else {
+			$link += "&is_print=yes";
+			popFullScreen($link);
+		};
+	}
+
+	function changeType () {
+		var type_report = frm.type_report.value;
+
+		if (type_report == 1)
+			$('#tr_kuartil').hide();
+		else
+			$('#tr_kuartil').show();			
+	}
+
+	$( document ).ready(function() {
+    	changeType();
+	});
+</script>
+
+<div class="general-container">
+
+	<form name="frm" id="frm" method="POST" action="?mod=farmasi_report_apotek&cmd=report_rekap_resep_firm&{SID}" class="forms">
+		<header>{TITLE}</header>
+		<div class="padding-10 form-bg">
+			<fieldset class="sxt">
+				<div>
+					<label>{TYPE_REP}</label>
+					<span>
+						<input type="radio" name="type_report" id="tahun" value="1" onchange="changeType();" {CHK_TYPE_REP1} /> Per Tahun
+						<input type="radio" name="type_report" id="kuartal" value="2" onchange="changeType();" {CHK_TYPE_REP2} /> Per Kuartal
+					</span>
+				</div>
+			</fieldset>
+			<fieldset class="sxt">
+				<div>
+					<label>{THN}</label>
+					{CBTHN}
+				</div>
+			</fieldset>
+			<fieldset class="sxt" id="tr_kuartil">
+				<div>
+					<label>{KUARTIL}</label>
+					{CBKUARTIL}
+				</div>
+			</fieldset>
+		</div>
+		<footer>
+			<div class="left">
+				<input class="btn btn-default" type="button" name="xls" id="xls" value="{{Export ke Excel}}" onclick="do_printxls(1);" />
+				<input class="btn btn-default" type="button" name="print" id="print" value="{{Cetak}}" onclick="do_printxls();" />
+			</div>
+			<input class="btn btn-primary" type="submit" name="view" id="view" value="{{Lihat}}" />
+		</footer>
+	</form>
+
+	<!-- BEGIN DYNAMIC BLOCK: tahun -->
+	<table width="100%" class="typ1 strp">
+		<thead class="multi-header">
+			<tr>
+				<th rowspan="2" width="5%">No</th>
+				<th rowspan="2" width="10%">{NAMA_INST}</th>
+				<th rowspan="2" width="5%">Generik</th>
+				<th colspan="2">Non Generik</th>
+				<th rowspan="2" width="5%">{JUM_RES}</th>
+				<th rowspan="2" width="5%">R/</th>
+				<th rowspan="2" width="5%">{JUM}</th>
+			</tr>
+			<tr>
+				<th width="5%">Formularium</th>
+				<th width="5%">Non</th>
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row_tahun -->
+			<tr>
+				<td align="center">{VNO}</td>
+				<td>{VNAMA_INST}</td>
+				<td align="center">{VGENERIK}</td>
+				<td align="center">{VFORMULARIUM}</td>
+				<td align="center">{VNON_FORMULARIUM}</td>
+				<td align="center">{VJUM_RES}</td>
+				<td align="center">{VITEM}</td>
+				<td align="right">{VJUM}</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: row_tahun -->
+		</tbody>
+		<tfoot>
+			<tr>
+				<td align="right" colspan="2"><b>{TOTAL}</b></td>
+				<td align="center"><b>{VTOT_GENERIK}</b></td>
+				<td align="center"><b>{VTOT_FORMULARIUM}</b></td>
+				<td align="center"><b>{VTOT_NON_FORMULARIUM}</b></td>
+				<td align="center"><b>{VTOT_JUM_RES}</b></td>
+				<td align="center"><b>{VTOT_ITEM}</b></td>
+				<td align="right"><b>{VTOT_JUM}</b></td>
+			</tr>
+		</tfoot>
+	</table>
+	<!-- END DYNAMIC BLOCK: tahun -->
+
+	<!-- BEGIN DYNAMIC BLOCK: kuartil -->
+	<table width="100%" class="typ1 strp">
+		<thead>
+			<tr>
+				<th width="5%">No</th>
+				<th width="10%">{NAMA_INST}</th>
+				<th width="5%">{JUM_RES}</th>
+				<th width="5%">{NOMI}</th>
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row_kuartil -->
+			<tr>
+				<td align="center">{VNO}</td>
+				<td>{VNAMA_INST}</td>
+				<td align="center">{VJUM_RES}</td>
+				<td align="right">{VNOMI}</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: row_kuartil -->
+		</tbody>
+		<tfoot>
+			<tr>
+				<td align="right" colspan="2"><b>{TOTAL}</b></td>
+				<td align="center"><b>{VTOT_JUM_RES}</b></td>
+				<td align="right"><b>{VTOT_JUM}</b></td>
+			</tr>
+		</tfoot>
+	</table>
+	<!-- END DYNAMIC BLOCK: kuartil -->
+
+</div>
+
+<!-- END: report_rekap_resep_firm.html -->

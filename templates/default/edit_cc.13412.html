@@ -1,0 +1,92 @@
+<!-- BEGIN edit_cc.html -->
+<script>
+	function updateThis()
+	{
+		var cc_number = arguments[0];
+		var origin = arguments[1];
+		var cc_tipe = arguments[2];
+		var auth_num = arguments[3];
+		var batch_num = arguments[4];
+		var bpayid = arguments[5];
+		
+		document.getElementById('cc_number').value = cc_number;
+		for(i=0;i<document.getElementById('cc_id').length;i++)
+		{
+			if(document.getElementById('cc_id').options[i].value==origin)
+			{
+				document.getElementById('cc_id').selectedIndex=i
+			}
+		}
+		
+		for(i=0;i<document.all('cc_status').length;i++)
+		{						
+			if(document.all('cc_status')[i].value==cc_tipe)
+			{
+				document.all('cc_status')[i].checked=true;
+			}
+		}
+		document.getElementById('auth_num').value = auth_num;
+		document.getElementById('batch_num').value = batch_num;
+		document.getElementById('bpayid').value = bpayid;		
+		document.getElementById('btnSubmit').disabled = false;
+	}
+</script>
+<h2>Edit pembayaran dengan debet atau credit</h2>
+<div class="listing">
+	<table width="100%">
+		<thead>
+			<tr>
+				<th>{nocc}</th>
+				<th>{cocc}</th>
+				<th>{tipecc}</th>
+				<th>{noauth}</th>
+				<th>{nobatch}</th>
+				<th>{fungsi}</th>
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr>
+				<td>{vnocc}</td>
+				<td>{vcocc}</td>
+				<td>{vtipecc}</td>
+				<td>{vnoauth}</td>
+				<td>{vnobatch}</td>
+				<td>{vfungsi}</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+	</table>
+</div>
+
+<form method="POST" name="frm" id="frm" onSubmit="document.getElementById('aksi').value='yes';this.submit();">
+	<input type="hidden" name="regpid" id="regpid" value="{regpid}">
+	<input type="hidden" name="bpid" id="bpid" value="{bpid}">	
+	<input type="hidden" name="bpayid" id="bpayid" value="">
+	<input type="hidden" name="aksi" id="aksi" value="no">
+	<table width="100%">
+		<tr>
+			<td class="label">{NOMOR}</td>
+			<td><input type="text" name="cc_number" id="cc_number" value=""></td>
+		</tr>	
+		<tr>
+			<td class="label">{ORIGIN}</td>
+			<td>{VORIGIN}</td>
+		</tr>			
+		<tr>
+			<td class="label">{TYPE}</td>
+			<td><input name="cc_status" id="cc_status" type="radio" value="1" checked="checked" /> Credit  <input name="cc_status" id="cc_status" type="radio" value="2" /> Debet  <input name="cc_status" id="cc_status" type="radio" value="3" />        
+            BCA CARD </td></td>
+		</tr>
+		<tr>
+			<td class="label">{NAUTH}</td>
+			<td><input type="text" name="auth_num" id="auth_num" value=""></td>
+		</tr>
+		<tr>
+			<td class="label">{BATCH}</td>
+			<td><input type="text" name="batch_num" id="batch_num" value=""></td>
+		</tr>							
+	</table>
+	<input type="submit" name="btnSubmit" id="btnSubmit" value=" {SIMPAN} " disabled>
+</form>
+<!-- END edit_cc.html -->

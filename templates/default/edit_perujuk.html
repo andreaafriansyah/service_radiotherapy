@@ -1,0 +1,149 @@
+<!-- start edit_perujuk.html -->
+<script>
+	function disable1()
+	{		
+		if(document.frm.rujukan[0].checked == true)
+		{
+			document.frm.rujuk_id.disabled = false;
+			document.frm.id_luar.disabled =true;
+  		document.getElementById('alm_luar').style.display = "none";
+		document.getElementById('perujuk_luar').innerHTML = "";
+		}
+		if(document.frm.rujukan[1].checked == true)
+		{
+			document.frm.rujuk_id.disabled = true;
+			document.frm.id_luar.disabled =false;
+			document.getElementById('alm_luar').style.display = "";
+			
+			$.post('?mod=person_cmd&cmd=get_perujuk', {id_luar:document.frm.id_luar.value,id_perujuk_luar:{id_perujuk_luar}}, 
+				function(data) {
+					$('#perujuk_luar').html(data[0].combo);
+					
+					get_perujuk({id_perujuk_luar});
+				}, 'json'
+			);
+		}
+		if(document.frm.rujukan[2].checked == true)
+		{
+			document.frm.rujuk_id.disabled = true;
+			document.frm.id_luar.disabled =true;
+			document.getElementById('alm_luar').style.display = "none";
+			document.getElementById('perujuk_luar').innerHTML = "";
+		}
+	}
+	
+	function chkform_addform(frm)
+	{	
+		if(frm.rujuk_id.disabled == false && frm.rujukan[0].checked == true)
+		{
+			if (!checkBlank(frm.rujuk_id)) return false;
+		}
+
+		if(frm.id_luar.disabled == false && frm.rujukan[1].checked == true)
+		{	
+			if (!checkBlank(frm.nama_luar)) return false;
+			if (!checkBlank(frm.telp_luar)) return false;
+			if (!checkBlank(frm.alm_luar)) return false;
+		}
+        //add icep, mengecek apakah rujukan sudah di pilih atau belum
+        if ((!document.getElementById('rujukan1').checked)&&(!document.getElementById('rujukan2').checked)&&(!document.getElementById('rujukan3').checked)) {
+            alert('Harap memilih jenis rujukan');
+            return false;
+        }
+		return true;
+	}
+</script>
+
+<form name="frm" id="frm" method="POST" action="?mod=patient_edit_perujuk_act&regpid={REGPID}" class="forms" onsubmit="return chkform_addform(this);">
+	<header>{Edit_Perujuk}</header>
+
+  <table width="100%" class="typ2">
+    <tr> 
+      <td rowspan="3" align="left" class="label" width="30%"> {Dirujuk_Oleh}</td>
+      <td colspan="3" align="left" ><input type="radio" name="rujukan" id="rujukan1" value="1" {c_1}  onClick="return disable1();">
+        &nbsp;{Dalam_RS}&nbsp;{DLIST} </td>
+    </tr>
+    <tr> 
+      <td colspan="3" align="left" > <input type="radio" name="rujukan" id="rujukan2" value="2" {c_2} onClick="return disable1();">
+        &nbsp;{Luar_RS}&nbsp;&nbsp;&nbsp; 
+        <!-- <input name="rujuk" type="text"  size="35" value="">
+        <select name="id_luar" disabled="disabled">
+          <option value="1">RSU/RSK/RB</option>
+          <option value="2">Puskesmas</option>
+          <option value="3">Dr/Drg</option>
+          <option value="4">Paramedik</option>
+          <option value="5">Dukun_Terlatih</option>
+          <option value="6">Kasus_Polisi</option>
+          <option value="7">Keluarga</option>
+        </select> <br-->
+        <span>{VLUAR_RS}</span>
+        <span id="perujuk_luar">{CBPERUJUKLUAR}</span>
+        <br />
+        <div id="alm_luar" name="alm_luar" style="display:none"> 
+        <input type="hidden" name="plid" id="plid" value="{VPLID}">
+          <table class="listing">          
+                  <tr>
+                    <td width="70" class="label">{Nama}</td>
+                    <td ><input name="nama_luar" id="nama_luar" type="text" size="40" style="width: 300px;"></td>
+                  </tr>
+                  <tr>
+                    <td width="70" class="label">{Telp}</td>
+                    <td ><input name="telp_luar" type="text" id="telp_luar" style="width: 300px;" size="40"></td>
+                  </tr>
+                  <tr>
+                    <td class="label">{Alamat}</td>
+                    <td ><textarea name="alm_luar" id="textarea" cols="40" rows="4" style="width: 300px;"></textarea></td>
+                  </tr>
+                </table>
+        </div></td>
+    </tr>
+    <tr> 
+      <td colspan="3" align="left" ><div id="alm_luar" name="alm_luar"></div>
+        <input type="radio" name="rujukan" id="rujukan3" value="3" {c_3}  onClick="return disable1();"> 
+        &nbsp;{Keinginan_Sendiri} </td>
+    </tr>
+  </table>
+
+  	<footer>
+		<input class="btn btn-primary" type="submit" name="Submit" value="{Simpan}" />
+		<input class="btn btn-default" type="button" name="cancel" value="{Batal}" onclick="window.close();" />
+	</footer>
+</form>
+
+<script language="javascript">
+	perujuk_luar = document.getElementById('perujuk_luar').innerHTML;
+	document.getElementById('perujuk_luar').innerHTML = "";
+	disable1();
+	
+$(document).ready(function() {
+	$('#id_luar').change(function() {
+		$.post('?mod=person_cmd&cmd=get_perujuk', {id_luar:document.frm.id_luar.value}, 
+			function(data) {
+				$('#perujuk_luar').html(data[0].combo);
+				
+				$('#plid').val('');
+				$('#nama_luar').val('');
+				$('#telp_luar').val('');
+				$('#textarea').val('');
+			}, 'json'
+		);
+	});
+});
+
+function get_perujuk(id)
+{
+	$.post('?mod=person_cmd&cmd=get_info_perujuk', {id_perujuk_luar:id}, 
+		function(data) {
+			$('#plid').val(data[0].plid);
+			$('#nama_luar').val(data[0].nama_luar);
+			$('#telp_luar').val(data[0].telp_luar);
+			$('#textarea').val(data[0].alm_luar);
+			
+			return false;
+		}, 'json'
+	);
+	
+	return false;
+}
+</script>
+<!-- end edit_perujuk.html -->

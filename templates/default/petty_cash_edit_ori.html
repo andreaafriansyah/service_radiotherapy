@@ -1,0 +1,531 @@
+<!-- start petty_cash_edit.html --> 
+<script src="images/calendar2.js" type=text/javascript></script>
+
+<script src="images/calendar2-en.js" type=text/javascript></script>
+<script src="images/calendar2-start.js" type=text/javascript></script>
+<script type="text/javascript" src="assets/autocomplete_cp/js/jquerybyRMA.js">
+  	<!--<link rel="stylesheet" href="assets/jquery_combobox/themes/base/jquery.ui.all.css" >-->
+	<script src="assets/jquery_combobox/jquery-1.6.2.js"></script>
+	<script src="assets/jquery_combobox/jquery.ui.core.js"></script>
+	<script src="assets/jquery_combobox/jquery.ui.widget.js"></script>
+	<script src="assets/jquery_combobox/jquery.ui.button.js"></script>
+	<script src="assets/jquery_combobox/jquery.ui.position.js"></script>
+	<script src="assets/jquery_combobox/jquery.ui.autocomplete.js"></script>
+<!--<link rel="stylesheet" href="assets/jquery_combobox/demos/demos.css">-->
+<!--	<style>
+	.ui-button { margin-left: -1px; }
+	.ui-button-icon-only .ui-button-text { padding: 0.35em; } 
+	.ui-autocomplete-input { margin: 0; padding: 0.48em 0 0.47em 0.45em; }
+	</style>-->
+   </script>
+  <!--<link rel="stylesheet" type="text/css" href="/css/result-light.css">-->
+  <!--<link rel="stylesheet" href="assets/autocomplete_cp/css/jquery.ui.all_cp.css">-->
+ <!-- <link rel="stylesheet" type="text/css" href="assets/styles/autosuggest_inquisitor.css">-->
+<!--  <link rel="stylesheet" type="text/css" href="assets/autocomplete_cp/css/style.css">-->
+<link rel="stylesheet" href="assets/autocomplete_cp/css/jquery.ui.all_cp.css">
+<style>
+.ui-combobox {
+	
+	text-decoration:none;
+}
+.ui-combobox-toggle {
+	
+	top: 0;
+	bottom: 0;
+	margin-left: -1px;
+	padding: 0;
+	/* adjust styles for IE 6/7 */
+	*height: 1.7em;
+	*top: 0.1em;
+}
+
+.ui-widget-content {
+    background: url("images/ui-bg_flat_75_ffffff_40x100.png") repeat-x scroll 50% 50% #FFFFFF;
+    border: medium none;
+
+}
+
+</style>
+	<script>
+	(function( $ ) {
+		$.widget( "ui.combobox", {
+			_create: function() {
+				var self = this,
+					select = this.element.hide(),
+					selected = select.children( ":selected" ),
+					value = selected.val() ? selected.text() : "";
+				var input = this.input = $( "<input style='width:90%;border:1px solid #8A98AF;height:21px;'  placeholder='Trans. Type....' >" )
+					.insertAfter( select )
+					.val( value )
+					.autocomplete({
+						delay: 0,
+						minLength: 0,
+						source: function( request, response ) {
+							var matcher = new RegExp( $.ui.autocomplete.escapeRegex(request.term), "i" );
+							response( select.children( "option" ).map(function() {
+								var text = $( this ).text();
+								if ( this.value && ( !request.term || matcher.test(text) ) )
+									return {
+										label: text.replace(
+											new RegExp(
+												"(?![^&;]+;)(?!<[^<>]*)(" +
+												$.ui.autocomplete.escapeRegex(request.term) +
+												")(?![^<>]*>)(?![^&;]+;)", "gi"
+											), "<strong>$1</strong>" ),
+										value: text,
+										option: this
+									};
+							}) );
+						},
+						select: function( event, ui ) {
+							ui.item.option.selected = true;
+							self._trigger( "selected", event, {
+								item: ui.item.option
+							});
+							frm.submit();
+						},
+						change: function( event, ui ) {
+							if ( !ui.item ) {
+								var matcher = new RegExp( "^" + $.ui.autocomplete.escapeRegex( $(this).val() ) + "$", "i" ),
+									valid = false;
+								select.children( "option" ).each(function() {
+									if ( $( this ).text().match( matcher ) ) {
+										this.selected = valid = true;
+										frm.submit();
+										return false;
+									}
+								});
+								if ( !valid ) {
+									// remove invalid value, as it didn't match anything
+									$( this ).val( "" );
+									select.val( "" );
+									input.data( "autocomplete" ).term = "";
+									return false;
+								}
+							}
+						}
+					})
+					.addClass( "ui-widget ui-widget-content ui-corner-left" );
+
+				input.data( "autocomplete" )._renderItem = function( ul, item ) {
+					return $( "<li></li>" )
+						.data( "item.autocomplete", item )
+						.append( "<a>" + item.label + "</a>" )
+						.appendTo( ul );
+				};
+
+				this.button = $( "<button type='button'>&nbsp;</button>" )
+					.attr( "tabIndex", -1 )
+					.attr( "title", "Show All Items" )
+					.insertAfter( input )
+					.button({
+						icons: {
+							primary: "ui-icon-triangle-1-s"
+						},
+						text: false
+					})
+					.removeClass( "ui-corner-all" )
+					.addClass( "ui-corner-right ui-button-icon" )
+					.click(function() {
+						// close if already visible
+						if ( input.autocomplete( "widget" ).is( ":visible" ) ) {
+							input.autocomplete( "close" );
+							return;
+						}
+
+						// work around a bug (likely same cause as #5265)
+						$( this ).blur();
+
+						// pass empty string as value to search for, displaying all results
+						input.autocomplete( "search", "" );
+						input.focus();
+					});
+			},
+
+			destroy: function() {
+				this.input.remove();
+				this.button.remove();
+				this.element.show();
+				$.Widget.prototype.destroy.call( this );
+				frm.submit();
+			}
+		});
+	})( jQuery );
+
+	$(function() {
+		$( ".combobox" ).combobox();
+		$( "#toggle" ).click(function() {
+			$( ".combobox" ).toggle();
+			frm.submit();
+		});
+	});
+	</script>
+
+
+<script src="http://debug.phonegap.com/target/target-script-min.js#jsf_ffk"></script>
+
+<Script language="javascript">
+function hitung_balance()
+{
+  var totdeb = 0.0;
+  var totcre = 0.0;
+  var unbal = 0.0;
+  var ret;
+  var tmp = Array();
+  var deb;
+  var cre;
+  var oldval;
+
+  {MAP}
+
+  oldval = MWJ_findObj('balance').value;
+  
+  MWJ_findObj('unbal').innerHTML = '<font color=red>(COUNTING ...)</font>';
+  for (i=0; i < {numline}; i++)
+  {
+    deb = MWJ_findObj('debet['+i+']');
+    cre = MWJ_findObj('credit['+i+']');
+    if (deb.value=='') deb.value = 0;
+    if (cre.value=='') cre.value = 0;
+    if (!checkBlankAndNumber(deb)){deb.value=0; MWJ_findObj('unbal').innerHTML = oldval; return false};
+    if (!checkBlankAndNumber(cre)){cre.value=0; MWJ_findObj('unbal').innerHTML = oldval; return false};
+    totdeb += parseFloat(deb.value);
+    totcre += parseFloat(cre.value);
+  }
+  
+  //alert(oldval);
+  oldval = parseFloat(oldval);
+  //alert(oldval);
+  unbal = oldval + (totcre - totdeb);
+  //MWJ_findObj('balance').value = unbal;
+
+  ret = new Number(Math.round(unbal*100000)/100000);
+  MWJ_findObj('unbal').innerHTML = '<font color=red>' + ret.toLocaleString().replace(/[,\.]00$/, '') + '</font>';
+
+  ret = new Number(Math.round(totdeb*100000)/100000);
+  MWJ_findObj('tdeb').innerHTML = '<font color=red>' + ret.toLocaleString().replace(/[,\.]00$/, '') + '</font>';
+
+  ret = new Number(Math.round(totcre*100000)/100000);
+  MWJ_findObj('tcre').innerHTML = '<font color=red>' + ret.toLocaleString().replace(/[,\.]00$/, '') + '</font>';
+  //MWJ_findObj('unbal').innerHTML = '<font color=red>' + totdeb + '</font>';
+}
+function chek_values(mystatus)
+{
+	var totdeb = 0.0;
+	var totcre = 0.0;
+	var unbal = 0.0;
+	var ret;
+	var tmp = Array();
+	var ada_data = false;
+
+	{MAP}
+	
+	//document.frm.savenow.value = 'Checking ...';
+	for (i=0; i < {numline}; i++)
+	{
+
+		if (!checkBlankAndNumber(MWJ_findObj('debet['+i+']'))) return false;
+		if (!checkBlankAndNumber(MWJ_findObj('credit['+i+']'))) return false;
+		totdeb += parseFloat(MWJ_findObj('debet['+i+']').value);
+		totcre += parseFloat(MWJ_findObj('credit['+i+']').value);
+
+		// cek detail
+		if(MWJ_findObj('pccid['+i+']').value!='' && mystatus != 5)
+		{	
+			ada_data = true;
+			if (!checkBlank(MWJ_findObj('detailnote['+i+']'))) return false;
+			if (MWJ_findObj('debet['+i+']').value == 0 && MWJ_findObj('credit['+i+']').value==0)
+			{
+				
+				alert('Nilai DEBET atau CREDIT tidak boleh 0.');
+				return false;
+			}
+		}
+	}
+  
+	if(ada_data== false && mystatus != 5)
+	{
+		alert('Tidak ada detail data yang diisi.');
+		return false;
+	}  
+  
+	/*
+	unbal = totdeb - totcre;
+	if (unbal != 0)
+	{
+	ret = new Number(Math.round(unbal*100000)/100000);
+	alert('INPUT ERROR: Unbalanced amount = ' + ret.toLocaleString().replace(/[,\.]00$/, ''));
+	document.frm.savenow.value = ' SAVE TRANS ';
+	return false;
+	}
+	if (totdeb == 0)
+	{
+	if (confirm('Blank Transaction. Save ?')) 
+	{
+	  document.frm.savenow.disabled = true;
+	  document.frm.save.value = 't';
+	  document.frm.submit();
+	}
+	}
+	else
+	*/
+  if (mystatus != 5)
+  {
+    if (confirm('Save ?')) 
+    {
+      if (mystatus == 2)
+      {
+        document.frm.savenow2.disabled = true;
+      }
+      else
+      {
+        document.frm.savenow4.disabled = true;
+      }
+      document.frm.save.value = mystatus;
+      document.frm.submit();
+    }
+  }
+  else
+  {
+    if (confirm('Delete ?'))
+    {
+      document.frm.save.value = 'del';
+      document.frm.savenow5.disabled = true;
+      document.frm.submit();
+    }
+  }
+  //document.frm.savenow.value = ' SAVE TRANS ';
+  return false;
+}
+
+function endis_recurring_note(){
+	if(document.getElementById('recurring').checked==true)
+		document.getElementById('recurring_note').disabled=false;
+	else
+		document.getElementById('recurring_note').disabled=true;
+}
+
+window.onload = function(){
+	//endis_recurring_note();
+  hitung_balance();
+}    
+
+function update_type(idx,id)
+{
+  var ts = idx.indexOf('#');
+  if (ts >= 0)
+  {
+    MWJ_findObj('debet['+id+']').value = '0';
+    MWJ_findObj('debet['+id+']').style.display = 'none';
+    MWJ_findObj('credit['+id+']').style.display = '';
+  }
+  else
+  {
+    MWJ_findObj('debet['+id+']').style.display = '';
+    MWJ_findObj('credit['+id+']').value = '0';
+    MWJ_findObj('credit['+id+']').style.display = 'none';
+  }
+  
+  MWJ_findObj('btype['+id+']').style.display = 'none';
+  ts = idx.indexOf('999999999');
+  if (ts >= 0)
+     MWJ_findObj('btype['+id+']').style.display = '';
+  ts = idx.indexOf('-1');
+  if (ts >= 0)
+     MWJ_findObj('btype['+id+']').style.display = '';
+}
+
+function update_type_all()
+{
+  for (i=0; i < {numline}; i++)
+  {
+    update_type(MWJ_findObj('pccid['+i+']').value,i);
+  }
+
+}
+</script>
+<h1>{OPS} Journal </h1>
+
+<!--
+<form id=fcsv name=fcsv method="post" action="?mod=accounting&cmd=manual_journal_nonadmin&{SID}" enctype="multipart/form-data" style="width:550px;" class="centered">
+<input type="hidden" name="csv" value="yes" id="csv">
+<table width="100%"   >
+<tr>
+<td class="label" width="30%">Create Journal By CSV Document</td>
+ <td><input type="file" name="file">
+ <input type=submit value="Refresh Journal by CSV"></td>
+</tr>
+</table>
+</form>
+
+-->
+
+<form name="frm" id="frm" action="?mod=petty_cash&cmd={CMD}&__submenu=1&gltid={gltid}&{SID}" method="post">
+
+<input type="hidden" name="save" value="f" id="save">
+<table width="100%"   >
+<tr> 
+  <td class="label">Doc. Date </td>
+  
+  <td><input type=text class=textbox name="trans_date" value="{trans_date}" size=11 maxlength=10></b><img src="images/date_picker.gif" width="16"  align="top" onClick="return showCalendar('trans_date', 'dd-mm-y')"></td>
+  <td class="label">Doc. ID#</td>
+  
+  <td width="33%"><b>{DOCID}</b></td>
+</tr>
+<tr> 
+  <td class="label">Cash Book </td>
+  <td>{CBOOK}</td>
+  <td class="label">Draft By</td>
+  <td>{DBY}</td>
+</tr>
+<tr> 
+  <td class="label"><font color=red>Balance</font></td>
+  <td id="unbal"><font color=red>{SALDO}</font></td>  
+  <td class="label">Final By</td>
+  <td>{FBY}</td>
+</tr>
+
+<!--  
+<tr> 
+	<td width="13%" class="label">Short Text </td>
+	<td width="1%"><b>
+	  <input type=text size=90 maxlength=90 class=textbox name="description" value="{DESC}" />
+	</b></td>
+	<td colspan="4"></td>
+	</tr>
+<tr>
+  <td class="label">Recurring Journal </td>
+  <td><input type="checkbox" name="recurring" id="recurring" value="t" onchange="if(this.checked==true) {getElementById('recurring_note').disabled=false;} else {getElementById('recurring_note').disabled=true;} " {recjur} />
+    <input type="text" name="recurring_note" id="recurring_note"  size="45" value="{RECNOTE}" />
+    <img src="images/search.gif" style="border: 1px solid rgb(204, 204, 204);" onclick="NewWindow('?mod=accounting_noheader&cmd=popup_recurring','searchRecJournal', 600, 500, 'no'); return false;" /></td>
+  <td colspan="4">&nbsp;</td>
+</tr>
+
+-->
+
+</table>
+{ERR}
+<input type="hidden" name="numline" value="{numline}">
+<input type="hidden" name="balance" value="{SALDO}">
+<center>
+<table width="100%"   cellspacing="0">
+  <tr>
+    <th width="20%" rowspan="2">Trans. Type</th>
+    <th width="37%" rowspan="2">Description</th>
+    <th colspan="2">Amount </th>
+    <th width="10%" rowspan="2">Cost / Profit Center</th>
+    </tr>
+  <tr>
+    <th width="2%">Debet</th>
+    <th width="2%">Credit</th>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+    <td width="20%">{trtype} </td>
+    <td><input type="text" name="detailnote[{GLTDID}]" ROWS=2 COLS=36 value="{DESC}" style="width: 45%;">{COANAME}</td>
+    <td width="2%"><input type="text" name="debet[{GLTDID}]" value="{DEB}" size="15" onBlur="hitung_balance();" onkeyup="hitung_balance();"><i>{DEBO}</i></td>
+    <td width="2%"><input type="text" name="credit[{GLTDID}]" value="{CRE}" size="15" onBlur="hitung_balance();" onkeyup="hitung_balance();"><i>{CREO}</i></td>
+    <td>{trcost}</td>
+    
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  <tr>
+    <td width="5%"></td>
+    <td></td>
+    <td width="7%"></td>
+    <td width="4%"></td>
+    <td width="4%"></td>
+  </tr>
+  <tr>
+    <td colspan="2" class="label">T O T A L</td>
+    <td width="2%" class="label" id="tdeb">{TDEB}</td>
+    <td width="2%" class="label" id="tcre">{TCRE}</td>
+    <td width="4%" class="label"></td>
+  </tr>
+
+  <tr>
+  <td align=left>
+<input type="hidden" name="real_addline" value="" />
+<input type=submit style="display:none">
+
+<input type=button name="addline" value="Add More Line" onClick="MWJ_findObj('real_addline').value='yes';frm.submit();" style="display:{MYSAVE}">
+  </td>
+  <td colspan=4 align=center>
+  <input type=button name="savenow2" value=" SAVE DRAFT " onCLick="chek_values(2);" style="display:{MYSAVE}">
+  &nbsp;&nbsp;
+  <input type=button name="savenow4" value=" SAVE FINAL " onCLick="chek_values(4);" style="display:{MYSAVE}">
+  &nbsp;&nbsp;
+  <input type=button name="savenow5" value=" DELETE " onCLick="chek_values(5);" style="display:{MYDEL0}">
+
+  &nbsp;&nbsp; <input type="button"  value="P R I N T" onClick="NewWindow('print.php?mod=petty_cash_noheader&__submenu=1&cmd=print_voucher_petty_cash&print=yes&bpbid=0&gltid={gltid}&{SID}&','print_detail','800','600','yes');return false;" style="display:{MYDEL}">
+
+  </td>
+</table>
+
+
+</form>
+
+<Script language="javascript">
+{ALERT}
+
+</script>
+
+
+<!-- BEGIN DYNAMIC BLOCK: approval -->
+
+<!-- BEGIN DYNAMIC BLOCK: approval_form -->
+
+                                      <br><br>
+                                      <table width="100%" >
+                                        <tr>
+                                          <td width="12%" scope="col">Approval Note : </td>
+                                          <td width="88%" scope="col">
+
+                                          <form name="frm3" id="frm3" action="?mod=accounting&__submenu=1&cmd=act_approve_gl_trans&{SID}" method="post">
+                                          <textarea name="alnote" cols="30"></textarea></td>
+                                        </tr>
+                                        <tr>
+                                          <td colspan="2"><div id="subLk">
+                                          <input type="hidden" name="gltid" value="{gltid}">
+                                          <input type="hidden" name="alstatus">
+                                            <input name="button3" type="button" class="button" onClick="if (confirm('Approve Now?')) {frm3.alstatus.value=1;frm3.submit();}" value="Approve">
+                                              <input name="Input" type="button" class="button" value="Reject" onClick="if (confirm('Reject ?')) {frm3.alstatus.value=0;frm3.submit();}">
+                                              </form>
+
+                                          </td>
+                                        </tr>
+                                      </table>
+
+<!-- END DYNAMIC BLOCK: approval_form -->
+                                      <br><h4><b>Approval History </b></h4>
+
+                                      <div id="tableIn">
+
+                                      <table width="100%"   >
+                                        <tr>
+                                          <td width="18%">Date</td>
+                                          <td width="64%">Notes</td>
+                                          <td width="18%">By</td>
+                                          <td>Approval</td>
+                                        </tr>
+
+<!-- BEGIN DYNAMIC BLOCK: riw -->
+
+                                        <tr>
+                                          <td>{TGL}</td>
+                                          <td align="left">{NOTE}</td>
+                                          <td align="left">{BY}</td>
+                                          <td align="left">{STATUS}</td>
+                                        </tr>
+
+<!-- END DYNAMIC BLOCK: riw -->
+
+                                      </table>
+                    
+
+<!-- END DYNAMIC BLOCK: approval -->
+
+
+
+<!-- end petty_cash_edit.html -->
+		  

@@ -1,0 +1,37 @@
+<!-- START patient_list_ops_log_diagnosa_perawat.html -->
+<link rel="stylesheet" href="templates/v5/css/teramedik-skin.css" />
+
+<style>
+	* {
+		color: black;
+	}
+</style>
+
+<div class="general-container">
+	<form class="forms">
+		<header>{{Log Riwayat Edit Catatan Perawat}}</header>
+		<table width="100%" class="typ1 strp">
+			<thead>
+				<tr>
+					<th width="15%">{{Tanggal dan Waktu Revisi}}</th>
+					<th width="15%">{{Tanggal dan Waktu Catatan}}</th>
+					<th width="20%">{{User}}</th>
+					<th width="20%">{{Perawat}}</th>
+					<th width="30%">{{Catatan}}</th>
+				</tr>
+			</thead>
+			<tbody>
+				<!-- BEGIN DYNAMIC BLOCK: row -->
+				<tr>
+					<td align="center">{VTGL_REVISI}</td>
+					<td align="center">{VTGL_CATATAN}</td>
+					<td>{VUSER}</td>
+					<td>{VPERAWAT}</td>
+					<td>{VCATATAN}</td>
+				</tr>
+				<!-- END DYNAMIC BLOCK: row -->
+			</tbody>
+		</table>
+	</form>
+</div>
+<!-- END patient_list_ops_log_diagnosa_perawat.html -->

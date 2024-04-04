@@ -1,0 +1,60 @@
+<!-- start report_outstanding_cc_rekap.html -->
+<div class="general-container">
+    <!-- BEGIN DYNAMIC BLOCK: search -->
+    <form action="" method="post" id="frm" name="frm" style="width:500px;margin: auto" class="forms">
+    <header>{TITLES}</header>
+    <input type="hidden" name="xls" value="">
+    <input type="hidden" name="show" value="">
+    <div class="form-bg padding-10">
+        <table width="100%" class="typ1 strp">
+                <tr>
+                        <td width='100' class="label">{tgl_awal} </td>
+                        <td>
+                    <input type="text" name="tgl1" id="tgl1" maxlength="10" value="{vtgl1}" />
+                    <a href="#"><img src="images/date_picker.gif" width="16"  align="top" onClick="return showCalendar('tgl1', 'dd-mm-y')" style="border: 0;" /></a>
+                </td>
+
+                </tr>
+        	<tr>
+                        <td class="label">Tipe</td>
+                        <td>{cbtipe}</td>
+                </tr>
+            <tr><td colspan="4"></td></tr>
+        </table>
+        <input type='submit' value=" Search " onClick="frm.xls.value='';frm.show.value='yes';" class="btn btn-primary"/>
+        <input type='button' value=" XLS " onClick="window.location.replace('?mod=cc_process_nomenu&cmd=report_outstanding_cc&show=yes&xls=1&tgl1='+document.getElementById('tgl1').value+'&rekap='+document.getElementById('rekap').value);" class="btn btn-primary"/>
+    </div>
+    </form>
+
+
+    <!-- END DYNAMIC BLOCK: search -->
+    <div class="listing">
+    <table width="100%" class="typ1 strp">
+    <thead>
+<tr>
+   <th width="80%">BANK KARTU CC</th>
+   <th>SISA NOMINAL</th>
+</tr>
+</thead>
+<tbody>
+
+<!-- BEGIN DYNAMIC BLOCK: row -->
+<tr>
+    
+    <td>{VBANK}</td>
+    <td align="right">{VOUTSTANDING}</td>
+</tr>
+<!-- END DYNAMIC BLOCK: row -->
+<tr  class="label">
+    <th align="right">Total Seluruh Transaksi</th>
+    <th align="right">{VTOT_OUTSTANDING}</th>
+
+</tr>
+</tbody>
+
+    </table>
+    </div>
+</div>
+<!-- end report_outstanding_cc_rekap.html -->
+
+

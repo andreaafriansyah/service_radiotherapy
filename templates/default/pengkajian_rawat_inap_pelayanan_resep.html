@@ -1,0 +1,240 @@
+<script type="text/javascript">
+  function cek_cara()
+  {
+     $('#btn_simpan').css('display','');
+     $('#btn_edit').css('display','none');
+    var z = document.querySelectorAll('#check_cara');
+    
+      for(i=0;i<=z.length;i++)
+      {
+        z[i].disabled=false;
+      }
+  }
+</script>
+
+<div class="subwrap">
+
+  <form method="post" name="frm" id="frm" action="?mod=ranap_pengkajian_pelayanan_resep_add&regpid={REGPID}&pid={PID}&is_farmasi=t&{SID}">
+    
+    <table width="100%">
+      <tr style="background-color: #ccc; font-weight: bold; text-align: center;">
+        <td colspan="2">TELAAH RESEP</td>
+        <td>Ada</td>
+        <td>Tidak</td>
+        <td>Keterangan</td>
+      </tr>
+      <tr>
+        <td class="label" colspan="2">Kejelasan tulisan R/</td>
+        <td align="center"><input type='radio' name='kejelasan' value='t' {KEJELASAN_TULISAN1} {DISABLED} id="check_cara"></td>
+        <td align="center"><input type='radio' name='kejelasan' value='f' {KEJELASAN_TULISAN2} {DISABLED} id="check_cara"></td>
+        <td align="center"><input type='text' name='keterangan_kejelasan' style="width: 300px;" value="{KET_KEJELASAN_TULISAN}" {DISABLED} id="check_cara"></td>
+      </tr>
+      <tr>
+        <td class="label" colspan="2">Tepat Pasien</td>
+        <td align="center"><input type='radio' name='tepat_pasien' value="t" {TEPAT_PASIEN1} {DISABLED} id="check_cara"></td>
+        <td align="center"><input type='radio' name='tepat_pasien' value="f" {TEPAT_PASIEN2} {DISABLED} id="check_cara"></td>
+        <td align="center"><input type='text' name='keterangan_tepat_pasien' style="width: 300px;" value="{KET_TEPAT_PASIEN}" {DISABLED} id="check_cara"></td>
+      </tr>
+      <tr>
+        <td class="label" colspan="2">Tepat indikasi</td>
+        <td align="center"><input type='radio' name='tepat_indikasi' value="t" {TEPAT_INDIKASI1} {DISABLED} id="check_cara"></td>
+        <td align="center"><input type='radio' name='tepat_indikasi' value="f" {TEPAT_INDIKASI2} {DISABLED} id="check_cara"></td>
+        <td align="center"><input type='text' name='keterangan_tepat_indikasi' style="width: 300px;" value="{KET_TEPAT_INDIKASI}" {DISABLED} id="check_cara"></td>
+      </tr>
+      <tr>
+        <td class="label" colspan="2">Tepat obat</td>
+        <td align="center"><input type='radio' name='tepat_obat' value="t" {TEPAT_OBAT1} {DISABLED} id="check_cara"></td>
+        <td align="center"><input type='radio' name='tepat_obat' value="f" {TEPAT_OBAT2} {DISABLED} id="check_cara"></td>
+        <td align="center"><input type='text' name='keterangan_tepat_obat' style="width: 300px;" value="{KET_TEPAT_OBAT}" {DISABLED} id="check_cara"></td>
+      </tr>
+      <tr>
+        <td class="label" colspan="2">Tepat rute/sedian</td>
+        <td align="center"><input type='radio' name='tepat_rute' value="t" {TEPAT_RUTE1} {DISABLED} id="check_cara"></td>
+        <td align="center"><input type='radio' name='tepat_rute' value="f" {TEPAT_RUTE2} {DISABLED} id="check_cara"></td>
+        <td align="center"><input type='text' name='keterangan_tepat_rute' style="width: 300px;" value="{KET_TEPAT_RUTE}" {DISABLED} id="check_cara"></td>
+      </tr>
+      <tr>
+        <td class="label" colspan="2">Tepat waktu / frekuensi</td>
+        <td align="center"><input type='radio' name='tepat_waktu' value="t" {TEPAT_WAKTU1} {DISABLED} id="check_cara"></td>
+        <td align="center"><input type='radio' name='tepat_waktu' value="f" {TEPAT_WAKTU2} {DISABLED} id="check_cara"></td>
+        <td align="center"><input type='text' name='keterangan_tepat_waktu' style="width: 300px;" value="{KET_TEPAT_WAKTU}" {DISABLED} id="check_cara"></td>
+      </tr>
+      <tr>
+        <td class="label" colspan="2">Dupliksi</td>
+        <td align="center"><input type='radio' name='duplikasi' value="t" {DUPLIKASI1} {DISABLED} id="check_cara"></td>
+        <td align="center"><input type='radio' name='duplikasi' value="f" {DUPLIKASI2} {DISABLED} id="check_cara"></td>
+        <td align="center"><input type='text' name='keterangan_duplikasi' style="width: 300px;" value="{KET_DUPLIKASI}" {DISABLED} id="check_cara"></td>
+      </tr>
+      <tr>
+        <td class="label" colspan="2">Alergi</td>
+        <td align="center"><input type='radio' name='alergi' value="t" {ALERGI1} {DISABLED} id="check_cara"></td>
+        <td align="center"><input type='radio' name='alergi' value="f" {ALERGI2} {DISABLED} id="check_cara"></td>
+        <td align="center"><input type='text' name='keterangan_alergi' style="width: 300px;" value="{KET_ALERGI}" {DISABLED} id="check_cara"></td>
+      </tr>
+      <tr>
+        <td class="label" colspan="2">Interaksi</td>
+        <td align="center"><input type='radio' name='interaksi' value="t" {INTERAKSI1} {DISABLED} id="check_cara"></td>
+        <td align="center"><input type='radio' name='interaksi' value="f" {INTERAKSI2} {DISABLED} id="check_cara"></td>
+        <td align="center"><input type='text' name='keterangan_interaksi' style="width: 300px;" value="{KET_INTERAKSI}" {DISABLED} id="check_cara"></td>
+      </tr>
+      <tr>
+        <td class="label" colspan="2">Kontra indikasi</td>
+        <td align="center"><input type='radio' name='kontraindikasi' value="t" {KONTRAINDIKASI1} {DISABLED} id="check_cara"></td>
+        <td align="center"><input type='radio' name='kontraindikasi' value="f" {KONTRAINDIKASI2} {DISABLED} id="check_cara"></td>
+        <td align="center"><input type='text' name='keterangan_kontraindikasi' style="width: 300px;" value="{KET_KONTRAINDIKASI}" {DISABLED} id="check_cara"></td>
+      </tr>
+      <tr style="background-color: #ccc; font-weight: bold; text-align: center;">
+        <td colspan="2">ADMINISTRASI</td>
+        <td>Ada</td>
+        <td>Tidak</td>
+        <td>Keterangan</td>
+      </tr>
+      <tr>
+        <td class="label" colspan="2">Nama dokter</td>
+        <td align="center"><input type='radio' name='nama_dokter' value="t" {NAMA_DOKTER1} {DISABLED} id="check_cara"></td>
+        <td align="center"><input type='radio' name='nama_dokter' value="f" {NAMA_DOKTER2} {DISABLED} id="check_cara"></td>
+        <td align="center"><input type='text' name='keterangan_nama_dokter' style="width: 300px;" value="{KET_NAMA_DOKTER}" {DISABLED} id="check_cara"></td>
+      </tr>
+      <tr>
+        <td class="label" colspan="2">SIP</td>
+        <td align="center"><input type='radio' name='sip' value="t" {SIP1} {DISABLED} id="check_cara"></td>
+        <td align="center"><input type='radio' name='sip' value="f" {SIP2} {DISABLED} id="check_cara"></td>
+        <td align="center"><input type='text' name='keterangan_sip' style="width: 300px;" value="{KET_SIP}" {DISABLED} id="check_cara"></td>
+      </tr>
+      <tr>
+        <td class="label" colspan="2">Paraf dokter</td>
+        <td align="center"><input type='radio' name='paraf_dokter' value="t" {PARAF_DOKTER1} {DISABLED} id="check_cara"></td>
+        <td align="center"><input type='radio' name='paraf_dokter' value="f" {PARAF_DOKTER2} {DISABLED} id="check_cara"></td>
+        <td align="center"><input type='text' name='keterangan_paraf_dokter' style="width: 300px;" value="{KET_PARAF_DOKTER}" {DISABLED} id="check_cara"></td>
+      </tr>
+      <tr>
+        <td class="label" colspan="2">Tanggal resep</td>
+        <td align="center"><input type='radio' name='tgl_resep' value="t" {TGL_RESEP1} {DISABLED} id="check_cara"></td>
+        <td align="center"><input type='radio' name='tgl_resep' value="f" {TGL_RESEP2} {DISABLED} id="check_cara"></td>
+        <td align="center"><input type='text' name='keterangan_tgl_resep' style="width: 300px;" value="{KET_TGL_RESEP}" {DISABLED} id="check_cara"></td>
+      </tr>
+      <tr>
+        <td class="label" colspan="2">Kelengkapan identitas pasien</td>
+        <td align="center"><input type='radio' name='kelengkapan_identitas' value="t" {KELENGKAPAN_IDENTITAS1} {DISABLED} id="check_cara"></td>
+        <td align="center"><input type='radio' name='kelengkapan_identitas' value="f" {KELENGKAPAN_IDENTITAS2} {DISABLED} id="check_cara"></td>
+        <td align="center"><input type='text' name='keterangan_kelengkapan_identitas' style="width: 300px;" value="{KET_KELENGKAPAN_IDENTITAS}" {DISABLED} id="check_cara"></td>
+      </tr>
+      <tr style="background-color: #ccc; font-weight: bold; text-align: center;">
+        <td colspan="2">FARMASETIK</td>
+        <td>Ada</td>
+        <td>Tidak</td>
+        <td>Keterangan</td>
+      </tr>
+      <tr>
+        <td class="label" colspan="2">Obat sesuai R/</td>
+        <td align="center"><input type='radio' name='obat_sesuai' value="t" {OBAT_SESUAI1} {DISABLED} id="check_cara"></td>
+        <td align="center"><input type='radio' name='obat_sesuai' value="f" {OBAT_SESUAI2} {DISABLED} id="check_cara"></td>
+        <td align="center"><input type='text' name='keterangan_obat_sesuai' style="width: 300px;" value="{KET_OBAT_SESUAI}" {DISABLED} id="check_cara"></td>
+      </tr>
+      <tr>
+        <td class="label" colspan="2">Jumlah Sesaui R/</td>
+        <td align="center"><input type='radio' name='jumlah_sesuai' value="t" {JUMLAH_SESUAI1} {DISABLED} id="check_cara"></td>
+        <td align="center"><input type='radio' name='jumlah_sesuai' value="f" {JUMLAH_SESUAI2} {DISABLED} id="check_cara"></td>
+        <td align="center"><input type='text' name='keterangan_jumlah_sesuai' style="width: 300px;" value="{KET_JUMLAH_SESUAI}" {DISABLED} id="check_cara"></td>
+      </tr>
+      <tr>
+        <td class="label" colspan="2">Dosis sesuai R/</td>
+        <td align="center"><input type='radio' name='dosis_sesuai' value="t" {DOSIS_SESUAI1} {DISABLED} id="check_cara"></td>
+        <td align="center"><input type='radio' name='dosis_sesuai' value="f" {DOSIS_SESUAI2} {DISABLED} id="check_cara"></td>
+        <td align="center"><input type='text' name='keterangan_dosis_sesuai' style="width: 300px;" value="{KET_DOSIS_SESUAI}" {DISABLED} id="check_cara"></td>
+      </tr>
+      <tr>
+        <td class="label" colspan="2">Sediaan sesuai R/</td>
+        <td align="center"><input type='radio' name='sediaan_sesuai' value="t" {SEDIAAN_SESUAI1} {DISABLED} id="check_cara"></td>
+        <td align="center"><input type='radio' name='sediaan_sesuai' value="f" {SEDIAAN_SESUAI2} {DISABLED} id="check_cara"></td>
+        <td align="center"><input type='text' name='keterangan_sediaan_sesuai' style="width: 300px;" value="{KET_SEDIAAN_SESUAI}" {DISABLED} id="check_cara"></td>
+      </tr>
+      <tr>
+        <td class="label" colspan="2">Waktu & frekuensi pemberian sesuai R/</td>
+        <td align="center"><input type='radio' name='waktu_sesuai' value="t" {WAKTU_SESUAI1} {DISABLED} id="check_cara"></td>
+        <td align="center"><input type='radio' name='waktu_sesuai' value="f" {WAKTU_SESUAI2} {DISABLED} id="check_cara"></td>
+        <td align="center"><input type='text' name='keterangan_waktu_sesuai' style="width: 300px;" value="{KET_WAKTU_SESUAI}" {DISABLED} id="check_cara"></td>
+      </tr>
+      <tr>
+        <td colspan="3">Ket: kelengkapan identitas pasien diantaranya adalah: nama, no RM, gender, umur, jenis pasien, ruang/poli</td>
+        <td colspan="2" align="center">Paraf petugas telaah<br><br><br><br>{NAMA}</td>
+      </tr>
+      <tr style="background-color: #ccc; font-weight: bold; text-align: center;">
+        <td colspan="2">PELAYANAN FARMASI</td>
+        <td>Ada</td>
+        <td>Tidak</td>
+        <td>Keterangan</td>
+      </tr>
+      <tr>
+        <td class="label" colspan="2">Penelusuran riwayat pengunaan obat</td>
+        <td align="center"><input type='radio' name='penelusuran_riwayat' value="t" {PENELUSURAN_RIWAYAT1} {DISABLED} id="check_cara"></td>
+        <td align="center"><input type='radio' name='penelusuran_riwayat' value="f" {PENELUSURAN_RIWAYAT2} {DISABLED} id="check_cara"></td>
+        <td align="center"><input type='text' name='keterangan_penelusuran_riwayat' style="width: 300px;" value="{KET_PENELUSURAN_RIWAYAT}" {DISABLED} id="check_cara"></td>
+      </tr>
+      <tr>
+        <td class="label" colspan="2">Rekonsiliasi obat</td>
+        <td align="center"><input type='radio' name='rekonsiliasi_obat' value="t" {REKONSILIASI_OBAT1} {DISABLED} id="check_cara"></td>
+        <td align="center"><input type='radio' name='rekonsiliasi_obat' value="f" {REKONSILIASI_OBAT2} {DISABLED} id="check_cara"></td>
+        <td align="center"><input type='text' name='keterangan_rekonsiliasi_obat' style="width: 300px;" value="{KET_REKONSILIASI_OBAT}" {DISABLED} id="check_cara"></td>
+      </tr>
+      <tr>
+        <td class="label" colspan="2">Pelayanan Informasi Obat (PIO)</td>
+        <td align="center"><input type='radio' name='pio' value="t" {PIO1} {DISABLED} id="check_cara"></td>
+        <td align="center"><input type='radio' name='pio' value="f" {PIO2} {DISABLED} id="check_cara"></td>
+        <td align="center"><input type='text' name='keterangan_pio' style="width: 300px;" value="{KET_PIO}" {DISABLED} id="check_cara"></td>
+      </tr>
+      <tr>
+        <td class="label" colspan="2">Konseling</td>
+        <td align="center"><input type='radio' name='konseling' value="t" {KONSELING1} {DISABLED} id="check_cara"></td>
+        <td align="center"><input type='radio' name='konseling' value="f" {KONSELING2} {DISABLED} id="check_cara"></td>
+        <td align="center"><input type='text' name='keterangan_konseling' style="width: 300px;" value="{KET_KONSELING}" {DISABLED} id="check_cara"></td>
+      </tr>
+      <tr>
+        <td class="label" colspan="2">Visite</td>
+        <td align="center"><input type='radio' name='visite' value="t" {VISITE1} {DISABLED} id="check_cara"></td>
+        <td align="center"><input type='radio' name='visite' value="f" {VISITE2} {DISABLED} id="check_cara"></td>
+        <td align="center"><input type='text' name='keterangan_visite' style="width: 300px;" value="{KET_VISITE}" {DISABLED} id="check_cara"></td>
+      </tr>
+      <tr>
+        <td class="label" colspan="2">Pemantauan Terapi Obat (PTO)</td>
+        <td align="center"><input type='radio' name='pto' value="t" {PTO1} {DISABLED} id="check_cara"></td>
+        <td align="center"><input type='radio' name='pto' value="f" {PTO2} {DISABLED} id="check_cara"></td>
+        <td align="center"><input type='text' name='keterangan_pto' style="width: 300px;" value="{KET_PTO}" {DISABLED} id="check_cara"></td>
+      </tr>
+      <tr>
+        <td class="label" colspan="2">Monitoring Efek Samping Obat (MESO)</td>
+        <td align="center"><input type='radio' name='meso' value="t" {MESO1} {DISABLED} id="check_cara"></td>
+        <td align="center"><input type='radio' name='meso' value="t" {MESO2} {DISABLED} id="check_cara"></td>
+        <td align="center"><input type='text' name='keterangan_meso' style="width: 300px;" value="{KET_MESO}" {DISABLED} id="check_cara"></td>
+      </tr>
+      <tr>
+        <td class="label" colspan="2">Evaluasi Pengunaan Obat (EPO)</td>
+        <td align="center"><input type='radio' name='epo' value="t" {EPO1} {DISABLED} id="check_cara"></td>
+        <td align="center"><input type='radio' name='epo' value="f" {EPO2} {DISABLED} id="check_cara"></td>
+        <td align="center"><input type='text' name='keterangan_epo' style="width: 300px;" value="{KET_EPO}" {DISABLED} id="check_cara"></td>
+      </tr>
+      <tr>
+        <td class="label" colspan="2">Dispensing sediaan steril</td>
+        <td align="center"><input type='radio' name='dispensing_sediaan' value="t" {DISPENSING_SEDIAAN1} {DISABLED} id="check_cara"></td>
+        <td align="center"><input type='radio' name='dispensing_sediaan' value="f" {DISPENSING_SEDIAAN2} {DISABLED} id="check_cara"></td>
+        <td align="center"><input type='text' name='keterangan_dispensing_sediaan' style="width: 300px;" value="{KET_DISPENSING_SEDIAAN}" {DISABLED} id="check_cara"></td>
+      </tr>
+      <tr>
+        <td class="label" colspan="2">Pemantauan Kadar Obat dalam Darah (PKOD)</td>
+        <td align="center"><input type='radio' name='pkod' value="t" {PKOD1} {DISABLED} id="check_cara"></td>
+        <td align="center"><input type='radio' name='pkod' value="f" {PKOD2} {DISABLED} id="check_cara"></td>
+        <td align="center"><input type='text' name='keterangan_pkod' style="width: 300px;" value="{KET_PKOD}" {DISABLED} id="check_cara"></td>
+      </tr>
+      <tr>
+        <td class="label" colspan="2">Dokter</td>
+        <td colspan="3">{CBDOK}</td>
+      </tr>
+    </table>
+    <input type="submit" value="{VSUBMIT}" id="btn_simpan" style="display: {display}">
+    <input type="button" name="edit" value="Edit Data" onclick="cek_cara();" id="btn_edit" style="display: {display_edit}"/>
+    <input type="button" name="print" value="PRINT" onclick="popFullScreen('?mod=print_pengkajian_pelayanan_resep&cmd=pengkajian_pelayanan_resep&is_print=t&regpid={REGPID}&pid={PID}');return false;" style="display: {display_print}" />
+    <input type="hidden" name="mode" value="{vmode}">
+  </form>
+
+</div>
+

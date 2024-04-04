@@ -1,0 +1,121 @@
+<!-- start farmasi_data_principal -->
+<div class="general-container" id="content">
+<script language="javascript">
+	function search_d() {				
+			$('#content').fadeOut('5000');	
+			var post = $('#myForm').serialize();
+			$('#content').load('?mod=farmasi_add_data_principal&cmd=farmasi_data_principal&'+post);	
+			$('#content').fadeIn('5000');
+			return false;
+	}
+	
+	function add(url) {
+			$('#content').fadeOut('5000');
+			$('#content').load(url);
+			$('#content').fadeIn('5000');			
+			return false;
+	}
+function confirm_fungtion(url,type)
+{
+	if (type=='3')
+	{
+		if(confirm('Apakah Anda Yakin Akan menghapus data ini?'))
+		{ 
+			var post = $('#myForm').serialize();
+			var dataString = post;
+			$.ajax({
+				type: "POST",
+				url: 'index.php'+url,
+				data: dataString,
+				dataType: "json",
+				success: function(res) {
+					if(res.status=='ok'){
+						$('#content').fadeOut('5000');
+						alert(res.message);
+						window.location.replace('?mod=farmasi_data_principal');
+					}
+					else{ 
+						alert(res.message);
+						return false;
+					}
+				}
+			});
+			return false;
+		}
+	}
+	else{
+		//window.location.replace('index.php'+url);
+			$('#content').fadeOut('5000');
+			$('#content').load('?mod=farmasi_add_data_principal&'+url);	
+			$('#content').fadeIn('5000');
+			return false;
+		}
+}
+</script>
+
+
+	<form  id="myForm" method="post" class="forms">
+		<input type="hidden" name="xls" value="" />
+		<header>{Data Principal}</header>
+		<div class="padding-10 form-bg">
+			<fieldset class="hlf">
+				<div>
+					<label>{Nama}</label>
+					<input type="text"   name="name" value="{VKEY}">
+				</div>
+			</fieldset>
+			<fieldset class="hlf">
+				<div>
+					<label>{Alamat}</label>
+					<input type="text"   name="address" value="{VKEY2}">
+				</div>
+			</fieldset>
+		</div>
+		<footer>
+			<div class="left">
+				<input class="btn btn-default" type="button" value=" &nbsp; x l s &nbsp; " onclick="myForm.xls.value='yes';this.form.action='?mod=farmasi_add_data_principal&cmd=farmasi_data_principal';myForm.submit();"/>
+
+				<input class="btn btn-default" onclick="add('?mod=farmasi_add_data_principal&cmd=farmasi_add_data_principal&act=1');"  type="button" name="btn_add" value="{TAMBAH}">
+			</div>
+			<input class="btn btn-primary"  type="button" id="btn_search" name="btn_search" value="{CARI}" onclick="myForm.xls.value='';this.form.action='?mod=farmasi_data_principal&cmd=farmasi_data_principal';myForm.submit();" />
+		</footer>
+	</form>
+
+    <table width="100%" class="typ1 strp">
+    	<thead>
+        <tr>
+            <th width="5%">No</th>
+            <th>{Kode Principal}</th>
+            <th>{Nama Principal}</th>
+            <th>{Alamat}</th>
+            <th>{Kota}</th>
+            <th>{Kode Pos}</th>
+            <th>{Keterangan}</th>
+            <th>{Kontak Person}</th>
+            <th width="10%">Fungsi</th>
+      <tr> 
+      </thead>
+      <tbody>
+      <!-- BEGIN DYNAMIC BLOCK: row -->
+      <tr> 
+            <td align="center">{VNO}</td>
+            <td align="">{VKODE}</td>
+            <td align="">{VNAME}</td>
+            <td align="">{VADDRESS}</td>
+            <td align="">{VCITY}</td>
+            <td align="">{VCODEPOST}</td>
+            <td align="">{VKET}</td>
+            <td align="">{VKONTAK}</td>
+            <td align="center">{FUNGSI}</td>
+      </tr>
+      <!-- END DYNAMIC BLOCK: row -->
+      </tbody>
+      <tfoot>
+      	<tr>
+      		<td colspan="9" class="paging">{PREVNEXT}</td>
+      	</tr>
+      </tfoot>
+    </table>
+
+</div>
+<!-- end farmasi_data_principal -->

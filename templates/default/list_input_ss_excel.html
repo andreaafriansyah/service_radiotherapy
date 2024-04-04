@@ -1,0 +1,35 @@
+<!-- start list_input_ss_excel.html --> 
+<h1>{TITLE}</h1>
+Period : {VTGL1} - {VTGL2}
+
+    <table width="100%" border="1">
+    <thead>
+        <tr> 
+            <th>{No}</th>
+            <th>{Tanggal}</th>
+            <th>User</th>
+            <th>Complain Type</th>
+            <th>{Complain/Request}</th>
+    		<th>{Respon}</th>
+            <th>Cito</th> 
+            <th>Status</th>
+        </tr>
+    </thead>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr {BGCOLOR}> 
+        <td align="center" >{VNO}</td>
+        <td align="center">{VDATE}</td>
+        <td><strong><u><em>User : </em></u></strong>{VUSER}<br />
+            <strong><u><em>Floor : </em></u></strong>{VFLOOR}<br />
+            <strong><u><em>Location : </em></u></strong><br />
+            {VLOC}
+        </td>
+        <td>{VCOMPLAIN}</td>
+        <td>{VKETERANGAN} </td>
+    	<td>{VRESPON}</td>
+        <td align="center" {BGCITO}>{VCITO}</td>
+        <td align="center" {BGSTATUS}>{VSTATUS}</td>
+      </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+    </table>
+<!-- end list_input_ss_excel.html -->

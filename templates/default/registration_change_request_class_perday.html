@@ -1,0 +1,42 @@
+<!-- s: registration_change_request_class_perday.html -->
+<form class="forms clear" action="?mod=patient_noheader&cmd=patient_edit_harian_reqclass_act" method="post" name="frm" id="frm" onsubmit="return chkform_addform(this);">
+<input type="hidden" name="regpid" id="regpid" value="{regpid}">
+  <header>{{Data Edit History Pasien Titipan}}</header>
+
+    <table width="100%" class="typ1 noshadow">
+      <thead>
+        <tr valign="top">
+          <th width="1%" align="center">{{No}}</th>
+          <th width="15%" align="center">{{Tgl. Rawat}}</th>          
+          <th width="10%">{{User Input}}</th>
+          <th width="15%">{{Kelas Titipan}}</th>          
+        </tr>
+      </thead>
+      <tbody>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <tr valign="top">
+          <td>{vno}</td>
+          <td>{vtgl}</td>
+          <td>{vuser}</td>
+          <td>{cbReqClass}</td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+      </tbody>
+    </table>
+	
+  <footer>
+      <div class="left">
+          <input class="btn btn-default" name="kembali" type="button" class="buttons" onclick="window.close();" value="Tutup">
+      </div>
+      <input class="btn btn-primary" name="dosave" type="submit" class="buttons" value="Simpan">
+  </footer>
+</form>
+<script type="text/javascript">
+function chkform_addform(frm)
+{
+  if(confirm('Update data titipan kelas harian ?')) {
+    frm.submit();
+  } else return false;  
+}
+</script>
+<!-- e: registration_change_request_class_perday.html -->

@@ -1,0 +1,16 @@
+<!-- start alasan_po_submenu.html -->
+<script type="text/javascript">
+    $(function(){
+        $('#show_list').click(function(){
+            window.location.replace("?mod=alasan_po_list&type=list&{MYSID}");
+        });
+        $('#show_add').click(function(){
+            window.location.replace("?mod=alasan_po_form&type=add&{MYSID}");
+        });
+    });
+</script>
+<div id="wrapper_submenu_alasan_po" class="general-container">
+    <button class="btn btn-default" id="show_list" {SHOW_LIST}>lihat list alasan pr / po</button>
+    <button class="btn btn-default" id="show_add" {SHOW_ADD}>tambah data alasan pr / po</button>
+</div>
+<!-- end alasan_po_submenu.html -->

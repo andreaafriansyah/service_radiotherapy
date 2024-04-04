@@ -1,0 +1,37 @@
+<!-- start laporan_edit_dokter_xls.html -->
+
+<h1>{TITLE} {periode}</h1>
+
+<table width="100%" border="1">
+	<tr>
+    	<th style="text-align: center;">No</th>
+        <th style="text-align: center;">Tanggal Tindakan</th>
+        <th style="text-align: center;">Nama Tindakan</th>
+        <th style="text-align: center;">No RM</th>
+        <th style="text-align: center;">No Registrasi</th>
+        <th style="text-align: center;">Dokter</th>
+        <th style="text-align: center;">Share DR</th>
+        <th style="text-align: center;">Perubahan Dokter</th>
+        <th style="text-align: center;">Perubahan Share DR</th>
+        <th style="text-align: center;">Tanggal Edit</th>
+        <th style="text-align: center;">User Edit</th>
+   	</tr>
+    <!-- BEGIN DYNAMIC BLOCK: row -->   
+	<tr>
+    	<td align="center">{no}</td>
+        <td align="center">{vtgl_tindakan}</td>
+        <td align="center">{vtindakan}</td>
+        <td align="center">{vno_rm}</td>
+        <td align="center">{vno_reg}</td>
+        <td align="center">{Dokter}</td>
+        <td align="right">{vjasa_dokter}</td>
+        <td align="center">{vdokter_lama}</td>
+        <td align="right">{vjasa_dokter_lama}</td>
+        <td align="center">{vtgl_edit}</td>
+        <td align="center">{vuser_edit}</td>
+   	</tr>
+    <!-- END DYNAMIC BLOCK: row -->     
+</table>
+
+<!-- end laporan_edit_dokter_xls.html -->
+

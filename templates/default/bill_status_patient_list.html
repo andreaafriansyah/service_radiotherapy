@@ -1,0 +1,70 @@
+<!-- start bill_status_patient_list --> 
+<div class="general-container">
+
+    <form action="?mod=keuangan_patient&cmd=bill_status_patient_list&{SID}" method="post" class="forms">
+        <header>{Cari_Pasien}</header>
+        <div class="padding-10 form-bg">
+            <fieldset class="fth">
+                <div>
+                    <label>{Nomor_Rekam_Medis}</label>
+                    <input type="text" name="pid" value=""/>
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{Nomor_Registrasi}</label>
+                    <input type="text" name="regpid"  value=""/>
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label>{Nama_Pasien}</label>
+                    <input type="text" name="nama"  value="">
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <input class="btn btn-primary" name="doSearch" type="submit"  id="doSearch" value="{Cari}">
+        </footer>
+    </form>
+    <table width="100%" class="typ1 strp">
+        <div class="header">{TITLE}</div>
+    <thead>
+    <tr> 
+    <th width="7%"  align="center" >{No.RM}</th>
+    <th width="7%"  align="center" >{No.REG}</th>
+    <th width="7%"  align="center" >{Tgl.REG}</th>
+    <th align="center" >{Nama}</th>
+    <th align="center" >{Alamat}</th>
+    <th align="center" >{Penjamin}</th>
+    <th width="7%" align="center" >Validator</th>
+    <th width="7%" align="center" >{Fungsi}</th>
+    </tr>
+    </thead>
+    <tbody>
+    <!-- BEGIN DYNAMIC BLOCK: empty -->
+    <tr> 
+    <td colspan="8" align="center"> {Tidak_ada_data} </td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: empty -->
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr> 
+    <td align="center" nowrap>{VNORM}</td>
+    <td align="center" nowrap>{VNOREG}</td>
+    <td align="center" nowrap>{VTGLREG}</td>
+    <td align="left"> <img src="images/icon/{VSEX}" alt="{SEX}" title="{SEX}" align="absmiddle"> 
+    <a href="{HREF}" title="{Lihat_Data_Lengkap}">{VNAMA} {VNAMA2}</a> </td>
+    <td>{ALAMAT}</td>
+    <td align="left">{VFIRM}</td>
+    <td align="center">{VVALIDATOR}</td>
+    <td align="center">{VFUNGSI}</td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+    </tbody>
+    <tfoot>
+        <tr><td colspan="8" class="paging">&nbsp;{PREVNEXT}&nbsp;</td></tr>
+    </tfoot>
+    </table>
+
+</div>
+<!-- end bill_status_patient_list -->

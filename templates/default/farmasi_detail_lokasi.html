@@ -1,0 +1,107 @@
+<!--BEGIN farmasi_detail_lokasi.html -->
+<script type="text/javascript">
+
+function cekInput() {
+    
+    if($('#loc_name').val()==''){
+        alert('Please enter location name !');
+        $('#loc_name').focus();
+        return false;
+    }
+    
+    if($('#description').val()==''){
+        alert('Please enter description !');
+        $('#description').focus();
+        return false;
+    }
+    
+    if($('#floor').val()==''){
+        alert('Please enter floor !');
+        $('#floor').focus();
+        return false;
+    }
+    
+    if($('#asset_code').val()==''){
+        alert('Please enter asset code !');
+        $('#asset_code').focus();
+        return false;
+    }
+    
+    if($("#ccid option:selected").val()==''){
+        alert('Please select cost center !');
+        $('#ccid').focus();
+        return false;
+    }
+    
+    
+    if(confirm('{{Pastikan data-data telah diisi dengan benar. Lanjutkan Proses ?}}'))
+        document.getElementById('frm').submit();
+}
+
+function checkInput(obj){
+    var pola = "^[0-9]+$";
+    rx = new RegExp(pola);
+    if (!obj.value.match(rx))
+	    {
+	        if (obj.lastMatched)
+	        {
+	            //obj.value = obj.lastMatched;
+                obj.value = "";
+	        }
+	        else
+	        {
+	            obj.value = "";
+	        }
+	    }
+	    else
+	    {
+	        obj.lastMatched = obj.value;
+	    }
+}
+
+</script>
+<div class="general-container">
+    <form method="post" action="?mod=farmasi_lokasi_fa&cmd=act_add_lokasi" class="forms" name="frm" id="frm">
+        <header>{TITLE}</header>
+        <input type="hidden" name="lid" id="lid" value="{VLID}" />
+        <div class="padding-10 form-bg">
+            <fieldset class="fth">
+                <div>
+                    <label>{{Location Name}}</label>
+                    <input type="text" name="loc_name" id="loc_name" value="{VLOCNAME}" />
+                </div>
+            </fieldset>
+            <fieldset class="thd">
+                <div>
+                    <label>{{Description}}</label>
+                    <input type="text" name="description" id="description" value="{VDESC}"/>
+                </div>
+            </fieldset>
+            <fieldset class="egt">
+                <div>
+                    <label>{{Floor}}</label>
+                    <input type="text" name="floor" id="floor" value="{VFLOOR}" maxlength="20"  />
+                </div>
+            </fieldset>
+            <fieldset class="egt">
+                <div>
+                    <label>{{Asset Code}}</label>
+                    <input type="text" name="asset_code" id="asset_code" value="{VASCODE}" maxlength="3" onkeyup="return checkInput(this);" />
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{{Cost Center}}</label>
+                    {VCCID}
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <div class="left">
+                <input class="btn btn-default" type="button" value="Back" onclick="window.location.replace('?mod=farmasi_lokasi_fa&cmd=list_lokasi_fa');" />
+            </div>
+            <input class="btn btn-primary" type="button" value="Save" onclick="cekInput();" />
+        </footer>
+    </form>
+</div>
+<!--END farmasi_detail_lokasi.html -->

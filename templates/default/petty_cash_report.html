@@ -1,0 +1,220 @@
+<!-- start petty_cash_report -->
+<script type="text/javascript">
+	
+	function check_voucher(ref) {
+		var chkAll = document.getElementById('chk_all_vcr');
+		var checks = document.getElementsByName('chk_vcr');
+		var boxLength = checks.length;
+		var allChecked = false;
+		var totalChecked = 0;
+		
+		if ( ref == 1 ) { //all
+			if ( chkAll.checked == true ) {
+				for ( i=0; i < boxLength; i++ )
+					checks[i].checked = true;
+			} else {
+				for ( i=0; i < boxLength; i++ )
+					checks[i].checked = false;
+			}
+		} else { //partial
+			for ( i=0; i < boxLength; i++ ) {
+				if ( checks[i].checked == true ) {
+					allChecked = true;
+					continue;
+				} else {			
+					allChecked = false;
+					break;
+				}
+			}
+			if ( allChecked == true )
+				chkAll.checked = true;
+			else
+				chkAll.checked = false;
+		}
+		
+		for ( j=0; j < boxLength; j++ )
+		{
+			if ( checks[j].checked == true ) {
+				totalChecked++;
+				//gltid = gltid+','+checks[j].value;
+			}
+		}
+	}
+	
+	function print_voucher() {
+		var pcbid = frm.pcbid.value;
+		var tgl1 = frm.tgl1.value;
+		var tgl2 = frm.tgl2.value;
+		var glstatus = frm.glstatus.value;
+		var pccid = frm.pccid.value;
+		var checks = document.getElementsByName('chk_vcr');
+		var boxLength = checks.length;
+		var gltid = '0' ;
+		var totalChecked = 0;
+		for ( i=0; i < boxLength; i++ ) {
+			if (checks[i].checked) {
+				gltid = gltid+','+checks[i].value;
+				totalChecked++;
+			}
+		}
+		
+		if (totalChecked > 0) {
+			NewWindow("print.php?mod=petty_cash_noheader&__submenu=1&cmd=print_voucher_petty_cash_report&print=yes&from_ceklist=t&tgl1="+tgl1+"&tgl2="+tgl2+"&glstatus="+glstatus+"&pcbid="+pcbid+"&pccid="+pccid+"&gltid="+gltid+"&{SID}","print_voucher","800","600","yes");
+			return false;
+		} else {
+			alert('Belum ada voucher yang dipilih!');
+			return false;
+		}
+	}
+</script>
+<div class="general-container">
+
+<!-- BEGIN DYNAMIC BLOCK: frm -->
+
+<form action="" method="get" id="frm" name="frm" class="forms">
+	<header>Laporan Kas & Bank</header>
+	<input type="hidden" name="mod" value="petty_cash" />
+	<input type="hidden" name="cmd" value="report" />
+	<input type="hidden" name="xls" value="" />
+	<div class="padding-10 form-bg">
+		<fieldset class="sxt">
+			<div>
+				<label class="float-fix">Tanggal Awal </label>
+				<input class="float" style="width: 80%; text-align: center;" type='text' name="tgl1" id="tgl1" maxlength="10" value="{from}" /> 
+				<span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+			</div>
+		</fieldset>
+		<fieldset class="sxt">
+			<div>
+				<label class="float-fix">Tanggal Akhir</label>
+				<input class="float" style="width: 80%; text-align: center;" type='text' name="tgl2" id="tgl2" maxlength="10" value="{to}" /> 
+				<span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl2', 'dd-mm-y')"></span>
+			</div>
+		</fieldset>
+		<fieldset class="thd">
+			<div>
+				<label>Buku Kas</label>
+				{cb}
+			</div>
+		</fieldset>
+		<fieldset class="sxt">
+			<div>
+				<label>Status</label>
+				{st}
+			</div>
+		</fieldset>
+		<fieldset class="sxt">
+			<div>
+				<label>Jenis Report</label>
+				{CBJENIS}
+			</div>
+		</fieldset>
+		<fieldset class="thd">
+			<div>
+				<label>Tipe</label>
+				{CBTYPE}
+			</div>
+		</fieldset>
+
+		<fieldset class="thd">
+			<div>
+				<label>Tipe Transaksi</label>
+				{CBTIPET}
+			</div>
+		</fieldset>
+		<fieldset class="thd">
+			<div>
+				<label>User Input</label>
+				{CBUSERI}
+			</div>
+		</fieldset>
+	</div>
+	<footer>
+		<input class="btn btn-default" type='button' value="Simpan Ke Excel" onclick="print_list(1);" />
+		<input class="btn btn-default" type="button" value="Cetak" onclick="print_list(0);" />
+		<input class="btn btn-primary" type='submit' value="Cari" onclick="frm.xls.value='';"/>
+	</footer>
+</form> 
+
+<!-- END DYNAMIC BLOCK: frm -->
+
+<!-- BEGIN DYNAMIC BLOCK: lst -->
+
+	<TABLE width="100%" class="typ1 strp">
+		<div class="header">BUKU KAS: {cbname} :: Periode: {from} / {to}</div>
+		<thead>
+			<tr>
+				<TH>
+					FUNGSI
+					<input type="hidden" name="all_gltid" id="all_gltid" value="{VALL_GLTID}">
+					<input type="hidden" name="gltidnya" id="gltidnya" value="{VGLTIDNYA}">
+				</TH>
+				<TH align=left>DATE</TH>
+				<TH align=left {HIDEREKAP}> DOC. NO </TH>
+				<TH align=left {HIDEREKAP}>TIPE</TH>
+				<TH align=left>DESCRIPTION</TH>
+				<TH align=left> C.O.A </TH>
+				<TH align=left {HIDEREKAP}> DRAFTED BY </TH>
+				<TH align=left {HIDEREKAP}> FINAL BY </TH>
+				<!-- <TH align=left {HIDEREKAP}> APPROVE BY </TH> -->
+				<TH align=left>STATUS</TH>
+				<TH align=left> AMOUNT </TH>
+				<TH align=left> BALANCE </TH>
+			</tr>
+		</thead>
+
+<tbody>
+<!-- BEGIN DYNAMIC BLOCK: row -->
+
+<TR valign=top bgcolor=#ffffff>
+
+  <TD align="center">
+		{print_voucher}
+		{cek_voucher}
+  </TD>
+  <TD>{tgl}</TD>
+  <TD {HIDEREKAP}>{docno}</TD>
+  <TD {HIDEREKAP}>{tipe}</TD>
+  <TD>{descr}</TD>
+  <TD>{coa}</TD>
+  <TD {HIDEREKAP}>{draft}</TD>
+  <TD {HIDEREKAP}>{final}</TD>
+  <!-- <TD {HIDEREKAP}>{approve}</TD> -->
+  <TD>{status}</TD>
+  <TD>{amount}</TD>
+  <TD>{bal}</TD>
+</TR>
+
+<!-- END DYNAMIC BLOCK: row -->
+
+</tbody>
+
+</TABLE>
+
+</div> 
+<script type="text/javascript">
+	if(typeof tableScroll == 'function'){tableScroll('scrolled');}
+
+	function print_list (type) {
+		$link = "print.php?mod=petty_cash_noheader&cmd=report";
+		$link += "&tgl1="+document.getElementById('tgl1').value;
+		$link += "&tgl2="+document.getElementById('tgl2').value;
+		$link += "&pcbid="+document.getElementById('pcbid').value;
+		$link += "&glstatus="+document.getElementById('glstatus').value;
+		$link += "&pccid="+document.getElementById('pccid').value;
+		$link += "&jenis_report="+document.getElementById('jenis_report').value;
+		$link += "&gttid="+document.getElementById('gttid').value;
+		$link += "&pid="+document.getElementById('pid').value;
+
+		if (type == 1) {
+			$link += "&xls=yes";
+			window.location.replace($link);
+		} else {
+			$link += "&print=yes";
+			popFullScreen($link);
+		};
+	}
+</script>
+<!-- END DYNAMIC BLOCK: lst -->
+
+<!-- end petty_cash_report -->

@@ -1,0 +1,51 @@
+<!-- pharmacy_depot_detail_stock_edit.html -->
+<script language ="javascript">
+function check_input(frm)
+{
+  if (!checkBlank(frm.jml)) return false;
+  if (!checkBlank(frm.ket)) return false;
+}
+</script>
+{ERRMSG}
+<form name="frm" action="?mod=pharmacy_depot_detail_stok_edit&cmd=detail_stok_edit&id_stok={VKODE_STOKGK}&{SID}"
+method="post" enctype="multipart/form-data" onSubmit="return check_input(this)">
+<table width="100%"   >
+<tr >
+	<td colspan="3" align="left"  >&nbsp;&nbsp;{TITLE}</td>
+</tr>
+<tr>
+	<td width="35%" >&nbsp;{KDBRG}</td><td>:</td><td >{VKDBRG}</td>
+</tr>
+<tr>
+	<td width="35%">&nbsp;{NMBRG}</td><td>:</td><td >{VNMBRG}</td>
+</tr>
+<tr>
+	<td width="35%">&nbsp;{RGN}</td><td>:</td><td >{VRGN}</td>
+</tr>
+<tr>
+	<td width="35%">&nbsp;{EXPI}</td><td>:</td><td >{VEXPI}</td>
+</tr>
+<tr>
+	<td width="35%">&nbsp;{JMLA}</td><td>:</td><td >{VJMLA}</td>
+</tr>
+<tr>
+	<td width="35%">&nbsp;{STOCK}</td><td>:</td><td><input type="text"  name="jml" id="jml" value="{VJMLA}"></td>
+</tr>
+<tr>
+	<td>&nbsp;{KET}</td><td>:</td>
+	<td>
+		<TEXTAREA NAME="ket" ROWS="2" COLS="15" id="2"></TEXTAREA>
+	</td>
+</tr>
+<tr>
+	<td colspan="3">&nbsp;</td>
+</tr>
+<tr>
+	<td colspan="3" align="center">
+<input type="submit" name="dologin"  value="Edit"> &nbsp;&nbsp; 
+<input type="button"  value="{tutup}" onClick="window.close();return false;">
+	</td>
+</tr>
+</table>
+</form>
+<!-- pharmacy_depot_detail_stock_edit.html -->

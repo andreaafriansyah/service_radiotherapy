@@ -1,0 +1,66 @@
+<!-- start rekap_rain.html -->
+<form action="?mod=latest_rain&cmd=act" method="post" name="tampil" enctype="multipart/form-data">
+  <p align="center">DATA PASIEN RAWAT INAP<br>
+    <br>
+    </p>
+  <table width="75%" align="center">
+    <tr>
+      <td align="center">{VTODAY}</td>
+    </tr>
+    <tr style="visibility : hidden; display : none;"> 
+      <td align="center">{AWAL} s/d {AKHIR}&nbsp; <input type="submit" name="login_button"  value="Tampil" onClick="document.tampil.login_button.disabled=true;document.tampil.login_button.bgcolor='#ABB4CC';document.tampil.login_button.value='PLEASE WAIT ....';document.tampil.submit();"></td>
+    </tr>
+  </table>
+  <br><br>
+  <table width="1013"  cellspacing="0" >
+    <tr bgcolor="#E4E4E4"> 
+      <td width="20" rowspan="2" align="center" class="TDBorder"> <font color="#000000" size="1">No 
+        </font></td>
+      <td width="64" rowspan="2" align="center" class="TDBorder"><font color="#000000" size="1">No 
+        RM </font></td>
+      <td width="198" rowspan="2" align="center" class="TDBorder"><font color="#000000" size="1">Nama 
+        Pasien </font></td>
+      <td width="110" rowspan="2" align="center" class="TDBorder"><font color="#000000" size="1">Kelas-Ruang</font></td>
+      <td width="82" rowspan="2" align="center" class="TDBorder"><font color="#000000" size="1">Tanggal 
+        Masuk </font></td>
+      <td colspan="2" align="center" class="TDBorder"><font color="#000000" size="1">Masuk 
+        Melalui </font></td>
+      <td colspan="2" align="center" class="TDBorder"><font color="#000000" size="1">Kedatangan</font></td>
+      <td width="200" rowspan="2" align="center" class="TDBorder"><font color="#000000" size="1">Dokter 
+        yg Merawat</font></td>
+      <td colspan="2" align="center" class="TDBorder"><font color="#000000" size="1">Diagnosa</font></td>
+      <!-- <td width="53" rowspan="3" align="center" class="TDBorder"><font color="#000000" size="1">LAMA RAWAT<br>
+					(LOS)<br>(dlm. Jam)</font></td> -->
+    </tr>
+    <tr> 
+      <td width="37" align="center" bgcolor="#E4E4E4" class="TDBorder"><font color="#000000" size="1">IGD</font></td>
+      <td width="38" align="center" bgcolor="#E4E4E4" class="TDBorder"><font color="#000000" size="1">Poli</font></td>
+      <td width="50" align="center" bgcolor="#E4E4E4" class="TDBorder"><font color="#000000" size="1">Dtg 
+        <br>
+        Sendiri </font></td>
+      <td width="60" align="center" bgcolor="#E4E4E4" class="TDBorder"><font color="#000000" size="1">Rujukan</font></td>
+      <td width="50" align="center" bgcolor="#E4E4E4" class="TDBorder"><font color="#000000" size="1">Awal</font></td>
+      <td width="83" align="center" bgcolor="#E4E4E4" class="TDBorder"><font color="#000000" size="1">Akhir</font></td>
+    </tr>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr bgcolor="{VBG}"> 
+      <td height="18" align="right" class="TDBorder">{VNO}&nbsp;</td>
+      <td align="center" class="TDBorder">{VNORM}</td>
+      <td class="TDBorder">{VNAMA}</td>
+      <td class="TDBorder">&nbsp;{VRK}</td>
+      <td align="center" class="TDBorder">{VTGL_M}</td>
+      <td class="TDBorder" align="center">&nbsp;{VIGD}</td>
+      <td class="TDBorder" align="center">&nbsp;{VPOLY}</td>
+      <td class="TDBorder" align="center">&nbsp;{VSENDIRI}</td>
+      <td class="TDBorder" align="left">&nbsp;{VRUJUK}</td>
+      <td class="TDBorder">{VDOKTER}</td>
+      <td class="TDBorder">&nbsp;{VDIAG_A}</td>
+      <!-- <td class="TDBorder" align="right">&nbsp;{VLMRWT}</td> -->
+      <td class="TDBorder">&nbsp;{VDIAG}&nbsp;</td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+  </table>
+{PREVNEXT}
+  <!-- end rekap_rain.html -->
+
+</form>

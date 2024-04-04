@@ -1,0 +1,125 @@
+<!-- START: print_invoice_piutang_pegawai.html -->
+
+<style type="text/css">
+    table tr th { vertical-align: middle; text-transform: uppercase; }
+</style>
+
+<style type="text/css" media="print">
+    @page {
+        margin-top: -1.5cm;
+        padding: 0;
+    }
+</style>
+
+<script type="text/javascript">
+	function changeBank () {
+		var info_bank = document.getElementById('bank_id').value;
+		var info_bank = info_bank.split(";");
+
+		$('#nama_bank').html(info_bank[0]);
+		$('#cab_bank').html(info_bank[1]);
+		$('#norek_bank').html(info_bank[2]);
+		$('#an_bank').html(info_bank[3]);
+	}
+</script>
+
+<!-- BEGIN DYNAMIC BLOCK: XLSHIDE -->
+<div id="functions">
+	<ul>
+        <li><a href="#" onClick="window.print();">Print This Page</a></li>
+        <li><a href="#" onClick="window.close();">Close</a></li>
+        <li>{NOTE} : {CMBBANK}</li>
+    </ul>
+</div>
+<!-- END DYNAMIC BLOCK: XLSHIDE -->
+
+<div id="previews">
+    <div id="lhd" style="margin-top: -5px;">
+        <div class="lgo" style="margin-bottom: 25px;"><img src="{RSLOGO}" style="height: 95px;"></div>
+        <div class="ttl" style="margin-left: 10px ; margin-top: 10px">
+            <span class="nme">{RSNAME}</span>
+            <span>{RSADDR}</span>
+            <span>Phone : {RSPHONE}, Fax : {RSFAX}</span>
+            <span>{RSCITY} - {RSPROV}</span>
+        </div>
+    </div>
+
+    <h2 class="bdr">
+        <span class="rgt" ><span class="cas">{PEGAWAI}</span><span class="slp">{VPEGAWAI}</span></span>
+        {TITLE}
+        <span>{MYTGL}</span>
+    </h2>
+
+    <table width="100%" class="pad stp">
+    	<thead>
+    		<tr>
+    			<th>No</th>
+    			<th>{NO_REG}</th>
+    			<th>{NAMA_PASIEN}</th>
+    			<th>{POLI_RUANG}</th>
+    			<th>{NO_KWI}</th>
+    			<th>{TGL_PAY}</th>
+    			<th>{JML}</th>
+    		</tr>
+    	</thead>
+        <tbody class="clr">
+        	<!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr>
+            	<td align="center">{VNO}</td>
+    			<td align="center">{VNO_REG}</td>
+    			<td>{VNAMA_PASIEN}</td>
+    			<td align="center">{VPOLI_RUANG}</td>
+    			<td align="center">{VNO_KWI}</td>
+    			<td align="center">{VTGL_PAY}</td>
+    			<td align="right">Rp. {VJML}</td>
+            </tr>
+        	<!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+        <tfoot>
+        	<tr>
+        		<td colspan="6" align="right"><b>{TOTAL}</b></td>
+        		<td align="right"><b>Rp. {VTOTAL}</b></td>
+        	</tr>
+        </tfoot>
+    </table>
+
+    <div id="ftr" class="tp1">
+    	<div class="wpr">
+            <div class="npm">
+            	<p>
+                    Pembayaran dapat dilakukan langsung pada hari dan jam kerja di {RSNAME_SHORT} <br />
+                    Atau dapat dibayarkan melalui Rekening :
+                </p>
+
+                <div id="hhr" class="hlf">
+                    <ul>
+                        <li><span>{NAMA_BANK}</span>: <font id="nama_bank">{VNAMA_BANK}</font></li>
+                        <li><span>{CAB}</span>: <font id="cab_bank">{VCAB}</font></li>
+                        <li><span>{NO_REK}</span>: <font id="norek_bank">{VNO_REK}</font></li>
+                        <li><span>{AN_BANK}</span>: <font id="an_bank">{VAN_BANK}</font></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="ftr" class="tp4">
+    	<div class="wpr">
+            <div class="npm">
+            	<p align="center">
+					Dengan Hormat,
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <u>( {VNAMA} )</u>
+                    <br>
+                    {VJAB}
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- END: print_invoice_piutang_pegawai.html -->

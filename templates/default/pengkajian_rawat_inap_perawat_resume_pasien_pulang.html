@@ -1,0 +1,341 @@
+<!--Start pengkajian_rawat_inap_perawat_resume_pasien_pulang.html-->
+<script type="text/javascript">
+  function cek_cara()
+  {
+     $('#btn_simpan').css('display','');
+     $('#btn_edit').css('display','none');
+    var z = document.querySelectorAll('#check_cara');
+    var a = document.querySelectorAll('.kontrolnya');
+    var b = document.querySelectorAll('.kondisinya');
+    var c = document.querySelectorAll('.lainnya1');
+    var d = document.querySelectorAll('.lainnya2');
+    var e = document.querySelectorAll('.lainnya3');
+    
+    for(i=0;i<=z.length;i++)
+    {
+        z[i].disabled=false;
+
+        if (a[0].checked) {
+            a[1].disabled = false;
+        }else{
+            a[1].disabled = true;
+        }
+        if (b[0].checked) {
+            b[1].disabled = false;
+        }else{
+            b[1].disabled = true;
+        }
+        if (c[0].checked) {
+            c[1].disabled = false;
+        }else{
+            c[1].disabled = true;
+        }
+        if (d[0].checked) {
+            d[1].disabled = false;
+        }else{
+            d[1].disabled = true;
+        }
+        if (e[0].checked) {
+            e[1].disabled = false;
+        }else{
+            e[1].disabled = true;
+        }
+    }
+
+  }
+
+  function kontrolnya() {
+    var y = document.querySelectorAll('.kontrolnya');
+
+    if (y[0].checked) {
+        y[1].disabled = false;
+    }else{
+        y[1].disabled = true;
+    }
+  }
+
+  function kondisinya() {
+    var y = document.querySelectorAll('.kondisinya');
+
+    if (y[0].checked) {
+        y[1].disabled = false;
+    }else{
+        y[1].disabled = true;
+    }
+  }
+
+  function lainnya1() {
+    var y = document.querySelectorAll('.lainnya1');
+
+    if (y[0].checked) {
+        y[1].disabled = false;
+    }else{
+        y[1].disabled = true;
+    }
+  }
+
+  function lainnya2() {
+    var y = document.querySelectorAll('.lainnya2');
+
+    if (y[0].checked) {
+        y[1].disabled = false;
+    }else{
+        y[1].disabled = true;
+    }
+  }
+
+  function lainnya3() {
+    var y = document.querySelectorAll('.lainnya3');
+
+    if (y[0].checked) {
+        y[1].disabled = false;
+    }else{
+        y[1].disabled = true;
+    }
+  }
+</script>
+
+<script type="text/javascript" language="javascript">
+    function add_row_diagnosa_sekunder(){
+        var tblList     = document.getElementById("table_diagnosa_sekunder");
+        var tblBody     = tblList.tBodies[0];
+        var lastRow     = tblBody.rows.length;  
+        var row         = tblBody.insertRow(lastRow);
+
+        var newCell = row.insertCell(0);
+        newCell.align ="center";
+        newCell.innerHTML = lastRow+1;
+
+        var newCell0 = row.insertCell(1);
+        newCell0.align ="center";
+        newCell0.innerHTML = '<input type="hidden" name="add_diagnosa_sekunder[]" value="add"><input type="text" style="width:100%; border-color:#ccc; margin-top:5px" name="diagnosa_sekunder[]" id="diagnosa_sekunder_'+lastRow+'">';
+    }  
+</script>
+<script type="text/javascript" language="javascript">
+    function add_row_tindakan_dokter(){
+        var tblList     = document.getElementById("table_tindakan_dokter");
+        var tblBody     = tblList.tBodies[0];
+        var lastRow     = tblBody.rows.length;  
+        var row         = tblBody.insertRow(lastRow);
+
+        var newCell = row.insertCell(0);
+        newCell.align ="center";
+        newCell.innerHTML = lastRow+1;
+
+        var newCell0 = row.insertCell(1);
+        newCell0.align ="center";
+        newCell0.innerHTML = '<input type="hidden" name="add_tindakan_dokter[]" value="add"><input type="text" style="width:100%; border-color:#ccc; margin-top:5px" name="tindakan_dokter[]" id="tindakan_dokter_'+lastRow+'">';
+    
+    }  
+</script>
+<script type="text/javascript" language="javascript">
+    function add_row_obat_dipakai(){
+        var tblList     = document.getElementById("table_obat_dipakai");
+        var tblBody     = tblList.tBodies[0];
+        var lastRow     = tblBody.rows.length;  
+        var row         = tblBody.insertRow(lastRow);
+
+        var newCell = row.insertCell(0);
+        newCell.align ="center";
+        newCell.innerHTML = lastRow+1;
+
+        var newCell0 = row.insertCell(1);
+        newCell0.align ="center";
+        newCell0.innerHTML = '<input type="hidden" name="add_obat_dipakai[]" value="add"><input type="text" style="width:100%; border-color:#ccc; margin-top:5px" name="obat_dipakai[]" id="obat_dipakai_'+lastRow+'">';
+
+        var newCell1 = row.insertCell(2);
+        newCell1.align ="center";
+        newCell1.innerHTML = '<input type="text" style="width:100%; border-color:#ccc; margin-top:5px" name="aturan_pakai[]" id="aturan_pakai_'+lastRow+'">';
+    
+    }  
+</script>
+<div class="subwrap">
+	<h1>Resume Pasien Pulang</h1>
+    <form action="?mod=ranap_pengkajian_perawat_resume_pasien_pulang_add&regpid={REGPID}&pid={PID}&{SID}" method="post" name="frm" id="frm">
+        <table width="100%">
+            <tbody>
+                <tr>
+                    <td class="label">Jenis Kelamin</td>
+                    <td>{JK}</td>
+                    <td class="label">Tanggal Masuk</td>
+                    <td>{TGL_MASUK}</td>
+                </tr>
+                <tr>
+                    <td class="label">Agama</td>
+                    <td>{AGAMA}</td>
+                    <td class="label">Tanggal Keluar</td>
+                    <td>{TGL_KELUAR}</td>
+                </tr>
+                <tr>
+                    <td class="label">Pekerjaan</td>
+                    <td>{PEKERJAAN}</td>
+                    <td class="label">Dokter Merawat</td>
+                    <td>{DOKTER}</td>
+                </tr>
+                <tr>
+                    <td class="label" rowspan="2">Alamat</td>
+                    <td rowspan="2">{ALAMAT}</td>
+                    <td class="label">No. Telp / HP</td>
+                    <td>{CONTACT_TLP} / {CONTACT_HP}</td>
+                </tr>
+                <tr>
+                    <td class="label">Nama Jaminan</td>
+                    <td>{JAMINAN}</td>
+                </tr>
+            </tbody>
+        </table>
+        <table width="100%">
+            <tbody>
+                <tr>
+                    <td class="label">Alasan Masuk</td>
+                    <td colspan="5"><input type="text" name="alasan_masuk" style="width: 100%" value="{ALASAN_MASUK}" {DISABLED} id='check_cara'></td>
+                </tr>
+                <tr>
+                    <td class="label">Diagnosa Masuk</td>
+                    <td colspan="5"><input type="text" name="diagnosa_masuk" style="width: 100%" value="{DIAGNOSA_MASUK}" {DISABLED} id='check_cara'></td>
+                </tr>
+                <tr>
+                    <td class="label">Riwayat Penyakit</td>
+                    <td colspan="5"><input type="text" name="riwayat_penyakit" style="width: 100%" value="{RIWAYAT_PENYAKIT}" {DISABLED} id='check_cara'></td>
+                </tr>
+                <tr>
+                    <td class="label">Anamnesa</td>
+                    <td colspan="5"><input type="text" name="anamnesa" style="width: 100%" value="{ANAMNESA}" {DISABLED} id='check_cara'></td>
+                </tr>
+                <tr>
+                    <td class="label" rowspan="2">Pemeriksaan</td>
+                    <td><input type="radio" name="pemeriksaan" value="fisik" {PEMERIKSAAN1} {DISABLED} id='check_cara'>Fisik</td>
+                    <td><input type="radio" name="pemeriksaan" value="lab" {PEMERIKSAAN2} {DISABLED} id='check_cara'>Lab</td>
+                    <td><input type="radio" name="pemeriksaan" value="lainnya" {PEMERIKSAAN3} {DISABLED} id='check_cara'>Lainnya</td>
+                    <td colspan="2"></td>
+                </tr>
+                <tr>
+                    <td colspan="5"><textarea name="ket_pemeriksaan" style="width: 100%" {DISABLED} id='check_cara'>{KET_PEMERIKSAAN}</textarea></td>
+                </tr>
+                <tr>
+                    <td class="label">Diagnosa Utama</td>
+                    <td colspan="5"><input type="text" name="diagnosa_utama" style="width: 100%" value="{DIAGNOSA_UTAMA}" {DISABLED} id='check_cara'></td>
+                </tr>
+                <tr>
+                    <td colspan="6" class="group tits">Diagnosa Sekunder</td>
+                </tr>
+                <tr>
+                    <td colspan="6">
+                     <table width="100%" style="border: 2px solid #99BBE8; font-size:10px" id="table_diagnosa_sekunder">
+                        <thead>
+                            <tr>
+                                <th>No</th>
+                                <th>Diagnosa Sekunder</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                         <!-- BEGIN DYNAMIC BLOCK: diagnosa_sekunder -->
+                            <tr>
+                                <td align="center" id="no_diagnosa_sekunder">{NO}<input type="text" name="add_diagnosa_sekunder[]" value="" hidden></td>
+                                <td><input type="text" name="diagnosa_sekunder[]" value="{DIAGNOSA_SEKUNDER}" style="width: 100%"  {DISABLED} id='check_cara'></td>
+                            </tr>
+                          <!-- END DYNAMIC BLOCK: diagnosa_sekunder -->
+                        </table>
+                         <input type="button" value="Tambah Baris" onclick="add_row_diagnosa_sekunder();">
+                    </td>
+                </tr>
+                <tr>
+                    <td colspan="6" class="group tits">Tindakan Dokter / Operasi</td>
+                </tr>
+                <tr>
+                    <td colspan="6">
+                     <table width="100%" style="border: 2px solid #99BBE8; font-size:10px" id="table_tindakan_dokter">
+                        <thead>
+                            <tr>
+                                <th>No</th>
+                                <th>Tindakan Dokter / Operasi</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                         <!-- BEGIN DYNAMIC BLOCK: tindakan_dokter -->
+                            <tr>
+                                <td align="center" id="no_tindakan_dokter">{NO}<input type="text" name="add_tindakan_dokter[]" value="" hidden></td>
+                                <td><input type="text" name="tindakan_dokter[]" value="{TINDAKAN_DOKTER}" style="width: 100%"  {DISABLED} id='check_cara'></td>
+                            </tr>
+                          <!-- END DYNAMIC BLOCK: tindakan_dokter -->
+                        </table>
+                         <input type="button" value="Tambah Baris" onclick="add_row_tindakan_dokter();">
+                    </td>
+                </tr>
+                <tr>
+                    <td class="label">Keadaan Pulang</td>
+                    <td><input type="radio" name="keadaan_pulang" value="sembuh" {KEADAAN_PULANG1} {DISABLED} id='check_cara'>Sembuh</td>
+                    <td><input type="radio" name="keadaan_pulang" value="perbaikan" {KEADAAN_PULANG2} {DISABLED} id='check_cara'>Perbaikan</td>
+                    <td><input type="radio" name="keadaan_pulang" value="aps" {KEADAAN_PULANG3} {DISABLED} id='check_cara'>APS</td>
+                    <td><input type="radio" name="keadaan_pulang" value="dirujuk" {KEADAAN_PULANG4} {DISABLED} id='check_cara'>Dirujuk</td>
+                    <td><input type="radio" name="keadaan_pulang" value="meninggal" {KEADAAN_PULANG5} {DISABLED} id='check_cara'>Meninggal</td>
+                </tr>
+                <tr>
+                    <td colspan="6" class="group tits">Obat Yang Dibawa Pulang dan Aturan Pakai</td>
+                </tr>
+                <tr>
+                    <td colspan="6">
+                     <table width="100%" style="border: 2px solid #99BBE8; font-size:10px" id="table_obat_dipakai">
+                        <thead>
+                            <tr>
+                                <th>No</th>
+                                <th>Obat Yang Dipakai</th>
+                                <th>Aturan Pakai</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                         <!-- BEGIN DYNAMIC BLOCK: obat_dipakai -->
+                            <tr>
+                                <td align="center" id="no_obat_dipakai">{NO}<input type="text" name="add_obat_dipakai[]" value="" hidden></td>
+                                <td><input type="text" name="obat_dipakai[]" value="{OBAT_DIPAKAI}" style="width: 100%"  {DISABLED} id='check_cara'></td>
+                                <td><input type="text" name="aturan_pakai[]" value="{ATURAN_PAKAI}" style="width: 100%"  {DISABLED} id='check_cara'></td>
+                            </tr>
+                          <!-- END DYNAMIC BLOCK: obat_dipakai -->
+                        </table>
+                         <input type="button" value="Tambah Baris" onclick="add_row_obat_dipakai();">
+                    </td>
+                </tr>
+                <tr>
+                    <td class="label" rowspan="5">Intruksi Tindakan Lanjut</td>
+                    <td><input type="checkbox" name="kontrol" value="t" {KONTROL} {DISABLED} id='check_cara' class="kontrolnya" onclick="kontrolnya();">Kontrol</td>
+                    <td colspan="4"><input type="text" name="ket_kontrol" style="width: 100%" value="{KET_KONTROL}" {DISABLED} id='check_cara' class="kontrolnya"></td>
+                </tr>
+                <tr>
+                    <td><input type="checkbox" name="kondisi_gawat" value="t" {KONDISI_GAWAT} {DISABLED} id='check_cara' class="kondisinya" onclick="kondisinya();">Kondisi: Gawat</td>
+                    <td colspan="4"><input type="text" name="ket_kondisi_gawat" style="width: 100%" value="{KET_KONDISI_GAWAT}" {DISABLED} id='check_cara' class="kondisinya"></td>
+                </tr>
+                <tr>
+                    <td><input type="checkbox" name="lain_lain_1" value="t" {LAIN_LAIN_1} {DISABLED} id='check_cara' class="lainnya1" onclick="lainnya1();">Lain - Lain</td>
+                    <td colspan="4"><input type="text" name="ket_lain_lain_1" style="width: 100%" value="{KET_LAIN_LAIN_1}" {DISABLED} id='check_cara' class="lainnya1"></td>
+                </tr>
+                <tr>
+                    <td><input type="checkbox" name="lain_lain_2" value="t" {LAIN_LAIN_2} {DISABLED} id='check_cara' class="lainnya2" onclick="lainnya2();">Lain - Lain</td>
+                    <td colspan="4"><input type="text" name="ket_lain_lain_2" style="width: 100%" value="{KET_LAIN_LAIN_2}" {DISABLED} id='check_cara' class="lainnya2"></td>
+                </tr>
+                <tr>
+                    <td><input type="checkbox" name="lain_lain_3" value="t" {LAIN_LAIN_3} {DISABLED} id='check_cara' class="lainnya3" onclick="lainnya3();">Lain - Lain</td>
+                    <td colspan="4"><input type="text" name="ket_lain_lain_3" style="width: 100%" value="{KET_LAIN_LAIN_3}" {DISABLED} id='check_cara' class="lainnya3"></td>
+                </tr>
+                <tr>
+                    <td colspan="4"></td>
+                    <td colspan="2" align="center">Tanda Tangan Dokter dan Nama Terang</td>
+                </tr>
+                <tr>
+                    <td colspan="4"></td>
+                    <td colspan="2" align="center"><br><br><br></td>
+                </tr>
+                <tr>
+                    <td colspan="4"></td>
+                    <td colspan="2" align="center">{DOKTER}</td>
+                </tr>
+            </tbody>
+        </table>
+        <input type="hidden" name="doctor_id" value="{DOCTOR_ID}">
+        <input type="hidden" name="mode" value="{vmode}">
+        <input type="submit" value="{VSUBMIT}" id="btn_simpan" style="display: {display}">
+        <input type="button" name="edit" value="Edit Data" onclick="cek_cara();" id="btn_edit" style="display: {display_edit}"/>
+        <input type="button" name="print" value="PRINT" onclick="popFullScreen('print.php?mod=print_pengkajian_perawat_resume_pasien_pulang&cmd=pengkajian_rawat_inap_perawat_resume_pasien_pulang&is_print=t&regpid={REGPID}&pid={PID}');return false;" style="display: {display_print}" />
+        <a href="?mod=print_pengkajian_perawat_resume_pasien_pulang&cmd=pengkajian_rawat_inap_perawat_resume_pasien_pulang&is_excel=t&regpid={REGPID}&pid={PID}"><input type="button" name="excel" value="Export To Excel" style="display: {display_print}"></a>
+    </form>
+</div>
+<!--End pengkajian_rawat_inap_perawat_transfer_pasien.html 

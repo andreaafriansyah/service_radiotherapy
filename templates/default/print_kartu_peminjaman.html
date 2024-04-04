@@ -1,0 +1,44 @@
+<!-- start: print_kartu_peminjaman.html -->
+<div class="print_function">
+	<!-- <form name="frm" id="frm" action="?mod=expedisi&cmd=act_print_kartu_peminjaman&" method="post" style="width:300px;" class="centered" > -->
+	<form name="frm" id="frm" action="#" method="post" style="width:300px;" class="centered" >
+	<input name="Submit" type="submit" value="Print" onclick="javascript:window.print();">
+    <input type="button" value="Close" onClick="JavaScript:window.close();"><input name="id_show" id="id_show" type="hidden" value="n" />
+</div>
+<div class="print" style="width: 10cm;">
+  <h1 style="text-align: center;">{TITLE}</h1>
+	<table width="100%">
+		<tr>
+			<td>{TANGGAL}</td>
+			<td>:</td>
+			<td>{VTGL}</td>
+		</tr>
+		<tr>
+			<td>{NORM}</td>
+			<td>:</td>
+			<td>{VNORM}</td>
+		</tr>
+		<tr>
+			<td>{NAMA}</td>
+			<td>:</td>
+			<td>{VNAMA}</td>
+		</tr>
+		<tr>
+			<td>{ADDR}</td>
+			<td>:</td>
+			<td>{VADDR}</td>
+		</tr>
+		<tr>
+			<td>{PEMINJAM}</td>
+			<td>:</td>
+			<td><input type="text" name="peminjam" id="peminjam" value="{VPEMINJAM}"></td>
+		</tr>
+		<tr>
+			<td>{TGLKEMBALI}</td>
+			<td>:</td>
+			<td>{VTGLKEMBALI}</td>
+		</tr>
+	</table>
+	</form>
+</div>
+<!-- end: print_kartu_peminjaman.html

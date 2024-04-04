@@ -1,0 +1,76 @@
+<!-- start log_hotel_tarif.html --> 
+<script language="javascript">
+
+function set_val(id){
+    var datasplit = id.split("_");
+    var pid = datasplit[1];
+    var pbid    = datasplit[2];
+    //alert('pid='+pid+' pbid='+pbid+' ket='+datasplit[0]);
+    window.location.replace('{mod_restore_form}&pid='+pid+'&pbid='+pbid+'&{sid}');
+        
+}
+
+function otorisasi(id){
+    var datasplit = id.split("_");
+    var pid     = datasplit[1];
+    var pbid    = datasplit[2];
+    //alert(datasplit[0]+' '+datasplit[1]+' '+datasplit[2]);
+    set_val(id);
+    //NewWindow("?mod=authentifikasi&mode=admin&autgid=8&id="+id+"&description=restoretblperson_pid"+pid+"_pbid"+pbid+"&{sid}", "hapus_ap", 600, 500, "no");
+    return false;
+}
+
+</script>
+
+<div class="popwrap">
+    <div class="popcontent">
+    
+        <form class="forms clear">
+            <table width="100%" class="typ1 strp">
+                <div class="header">{TITLE}</div>
+                <thead>
+                <tr> 
+                    <th>No.</th>
+                    <th>{Tgl}</th>
+                    <th>{Kelas}</th>
+                    <th>{Group}</th>
+                    <th>{Tarif Kamar}</th>
+                    <th>{Tarif Bayi}</th>
+                    <th>{SKB}</th>
+                    <th>{Tarif Kamar} {New}</th>
+                    <th>{Tarif Bayi} {New}</th>
+                    <th>{SKB} {New}</th>
+                    <th>{User}</th>
+                </tr>
+                </thead>
+                <tbody>
+
+                <!-- BEGIN DYNAMIC BLOCK: row -->
+                <tr>
+                    <td>{vno}</td>
+                    <td>{vtgl}</td>
+                    <td>{vkelas}</td>
+                    <td>{vgroup}</td>
+                    <td style="text-align: right;">&nbsp;{vt_kamar}&nbsp;</td>
+                    <td style="text-align: right;">&nbsp;{vt_bayi}&nbsp;</td>
+                    <td style="text-align: right;">&nbsp;{vt_skb}&nbsp;</td>
+                    <td style="text-align: right;">&nbsp;{vt_kamar_n}&nbsp;</td>
+                    <td style="text-align: right;">&nbsp;{vt_bayi_n}&nbsp;</td>
+                    <td style="text-align: right;">&nbsp;{vt_skb_n}&nbsp;</td>
+                    <td>{vuser}</td>
+                </tr>
+                <!-- END DYNAMIC BLOCK: row -->
+
+                </tbody>
+                <tfoot>
+                    <tr><td colspan="11" class="paging">{PREVNEXT}</td></tr>
+                </tfoot>
+            </table>
+            <footer>
+                <input class="btn btn-default" type="button" name="Close" value="Close" onclick="window.close();" />
+            </footer>
+        </form>
+
+    </div>
+</div>
+<!-- end log_hotel_tarif.html -->

@@ -1,0 +1,593 @@
+<!-- start dok_keperawatan_kajian_pasien_bayi.html -->
+<script type="text/javascript">
+$(document).ready(function () {
+
+		var tabContainers = $('.tabbedcontent > div');
+		$('ul.tabbed a').click(function () {
+			tabContainers.hide().filter(this.hash).fadeIn(500);
+			
+			$('ul.tabbed a').removeClass('sel');
+			$(this).addClass('sel');
+			
+			return false;
+		}).filter(':first').click();
+
+});
+</script>
+<style>
+	td.group.tits			{ background: #99BBE8; }
+	ul.tabbed 				{ margin-left: -1px; }
+	ul.tabbed li			{ float: left; font-size: .7em; font-family: Arial; }
+	ul.tabbed li a			{ display: block; padding: 8px 10px; color: #1C3B76; background: #DFE8F6; border: 1px solid #DFE8F6; border-bottom: none; text-decoration: none; }
+	ul.tabbed li a.sel		{ background: #99BBE8; font-weight: bold; }
+</style>
+<form action="index.php?mod=patient_data_dasar&cmd=add_kajian_bayi" method="post">
+    <h1>Asuhan Keperawatan bayi baru lahir</h1>
+	<ul class="tabbed">
+    	<li><a href="#t1" class="sel">Anamnese</a></li>
+    	<li><a href="#t2">Pemeriksaan</a></li>
+    </ul>
+    <div class="tabbedcontent" style="clear: both;">
+    	<div id="t1">
+            <table width="100%">
+                <tbody>
+                    <tr>
+                        <td colspan="4" class="group tits">BIODATA BAYI</td>
+                    </tr>
+                    <tr>
+                        <td width="20%" class="label">Nama Bayi</td>
+                        <td width="30%"><input type="text" style="width:100%" name="babyname" value="{BABYNAME}" readonly="" /></td>
+						<td width="20%" class="label">No. RM Bayi</td>
+                        <td width="30%">
+							<input type="text" style="width:100%" name="childpid" value="{CHILDPID}" readonly="readonly"/>
+							<input type="hidden" style="width:100%" name="vchildpid" value="{VCHILDPID}"/>
+							<input type="hidden" style="width:100%" name="child_regpid" value="{CHILD_REGPID}"/>
+							<input type="hidden" style="width:100%" name="regpid" value="{REGPID}" readonly="readonly"/>
+							<input type="hidden" style="width:100%" name="pid" value="{PID}" readonly="readonly"/>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td width="20%" class="label">Tanggal / Jam Lahir</td>
+                        <td width="30%">
+							<input type="text" name="birthdate" id="birthdate" size="20" maxlength="10" readonly="readonly" value="{BIRTHDATE}" />
+							<img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('birthdate', 'dd-mm-y')" /> 
+                        </td>
+                        <td width="20%" class="label">No. RM Ibu</td>
+                        <td width="30%">
+							<input type="text" style="width:100%" name="mompid" value="{MOMPID}" readonly="readonly"/>
+							<input type="hidden" style="width:100%" name="vmompid" value="{VMOMPID}"/>
+							<input type="hidden" style="width:100%" name="mom_regpid" value="{MOM_REGPID}"/>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td width="20%" class="label">Jenis Kelamin</td>
+                        <td width="30%">
+							<input type="radio" name="sex" value="m"  {KELAMINM} /> Laki Laki 
+							<input type="radio" name="sex"  value="f" {KELAMINF}/> Perempuan
+						</td>
+                        <td width="20%" class="label">Ruang / Kelas</td>
+                        <td width="30%">
+							<input type="text" style="width:100%" name="ruangan" value="{RUANGAN}" readonly="readonly"/>
+							<input type="hidden" value="{RUANGANHRID}" name="ruanganhrid" />
+                        </td>
+                    </tr>
+                    <tr>
+                        <td width="50%" colspan="2"  class="group tits" align="center">IBU</td>
+                        <td width="50%" colspan="2"  class="group tits" align="center">AYAH</td>
+                    </tr>
+                    <tr>
+                        <td width="20%" class="label">Nama Ibu</td>
+                        <td width="30%"><input type="text" style="width:100%" name="namaibu" value="{NAMAIBU}" readonly="readonly"/></td>
+                        <td width="20%" class="label">Nama Ayah</td>
+                        <td width="30%"><input type="text" style="width:100%" name="namaayah" value="{NAMAAYAH}"/></td>
+                    </tr>
+                    <tr>
+                        <td width="20%" class="label">Umur</td>
+                        <td width="30%">
+							<input type="text" name="birthibu" id="birthibu" size="20" maxlength="10" readonly="readonly" value="{BIRTHIBU}" />
+                        </td>
+                        <td width="20%" class="label">Umur</td>
+                        <td width="30%">
+                        <input type="text" name="birthayah" id="birthayah" size="20" maxlength="10" readonly="readonly" value="{BIRTHAYAH}" />
+                          <img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('birthayah', 'dd-mm-y')" /> </td>
+                    </tr>
+                    <tr>
+                        <td width="20%" class="label">Agama</td>
+                        <td width="30%"><input type="text" style="width:100%" name="agamaibu" value="{AGAMAIBU}" readonly="readonly"/></td>
+                        <td width="20%" class="label">Agama</td>
+                        <td width="30%">
+                            <label><input type="radio" name="agamaayah" value="islam" {CHK_AGAMA_1}>
+                            {Islam}</label> 
+                            <label><input type="radio" name="agamaayah" value="kristen" {CHK_AGAMA_2}>
+                            {Kristen} </label> 
+                            <label><input type="radio" name="agamaayah" value="katholik" {CHK_AGAMA_3}>
+                            {Katholik} </label> 
+                            <label><input type="radio" name="agamaayah" value="budha" {CHK_AGAMA_4}>
+                            {Budha} </label> 
+                            <label><input type="radio" name="agamaayah" value="hindu" {CHK_AGAMA_5}>
+                            {Hindu} </label> 
+                            <label><input type="radio" name="agamaayah" value="kepercayaan" {CHK_AGAMA_6}>
+                            {Kepercayaan}</label>  
+                            <label><input type="radio" name="agamaayah" value="lain2" {CHK_AGAMA_7}>
+                            {Lain_lain}</label>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td width="20%" class="label">Suku / Bangsa</td>
+                        <td width="30%"><input type="text" style="width:100%" name="sukuibu" value="{SUKUIBU}" readonly="readonly"/></td>
+                        <td width="20%" class="label">Suku / Bangsa</td>
+                        <td width="30%"><input type="text" style="width:100%" name="sukuayah" value="{SUKUAYAH}"/></td>
+                    </tr>
+                    <tr>
+                        <td width="20%" class="label">Pendidikan</td>
+                        <td width="30%"><input type="text" style="width:100%" name="pendidikanibu" value="{PENDIDIKANIBU}" readonly="readonly"/></td>
+                        <td width="20%" class="label">Pendidikan</td>
+                        <td width="30%">{VEDUAYAH}</td>
+                    </tr>
+                    <tr>
+                        <td width="20%" class="label">Pekerjaan</td>
+                        <td width="30%"><input type="text" style="width:100%" name="pekerjaanibu" value="{PEKERJAANIBU}" readonly="readonly"/></td>
+                        <td width="20%" class="label">Pekerjaan</td>
+                        <td width="30%"><input type="text" style="width:100%" name="pekerjaanayah" value="{PEKERJAANAYAH}"/></td>
+                    </tr>
+                    <tr>
+                        <td colspan="4" class="label">Alamat</td>
+                    </tr>
+                    <tr>
+                        <td colspan="4"><textarea style="width:100%;" name="alamatibu" readonly="readonly"/>{ALAMATIBU}</textarea></td>
+                    </tr>
+                    <tr>
+                        <td colspan="4" class="group tits">RIWAYAT KEHAMILAN</td>
+                    </tr>
+                    <tr>
+                        <td width="20%" class="label">Pendarahan</td>
+                        <td width="30%"><input type="text" style="width:100%" name="pendarahan" value="{PENDARAHAAN}"/></td>
+                        <td width="20%" class="label">Pre Eklampsia</td>
+                        <td width="30%"><input type="text" style="width:100%" name="preeklamsia" value="{PREEKLAMSIA}"/></td>
+                    </tr>
+                    <tr>
+                        <td width="20%" class="label">Eklamsia</td>
+                        <td width="30%"><input type="text" style="width:100%" name="eklamsia" value="{EKLAMSIA}"/></td>
+                        <td width="20%" class="label">Penyakit Kelamin</td>
+                        <td width="30%"><input type="text" style="width:100%" name="penyakitkelaimn" value="{PENYAKITKELAMIN}"/></td>
+                    </tr>
+                    <tr>
+                        <td width="20%" class="label">Lain-lain</td>
+                        <td colspan="3"><input type="text" style="width:100%" name="lainlainkehamilan" value="{LAINKEHAMILAN}"/></td>
+                    </tr>
+                    <tr>
+                        <td colspan="4" class="group tits">KEBIASAAN WAKTU HAMIL</td>
+                    </tr>
+                    <tr>
+                        <td width="20%" class="label">Makanan</td>
+                        <td width="30%"><input type="text" style="width:100%" name="makanan" value="{MAKANAN}"/></td>
+                        <td width="20%" class="label">Obat Obatan</td>
+                        <td width="30%"><input type="text" style="width:100%" name="obatobatan" value="{OBATOBATAN}"/></td>
+                    </tr>
+                    <tr>
+                        <td width="20%" class="label">Merokok</td>
+                        <td width="30%"><input type="text" style="width:100%" name="merokok" value="{MEROKOK}"/></td>
+                        <td width="20%" class="label">Lain-lain</td>
+                        <td width="30%"><input type="text" style="width:100%" name="lainlainkebiasaanhamil" value="{LAINKEBIASAANHAMIL}"/></td>
+                    </tr>
+                    <tr>
+                        <td colspan="4" class="group tits">RIWAYAT PERSALINAN SEKARANG</td>
+                    </tr>
+                    <tr>
+                        <td width="20%" class="label">Jenis Persalinan</td>
+                        <td width="30%"><input type="text" style="width:100%" name="jenis_persalinan" value="{JENISPERSALINAN}"/></td>
+                        <td width="20%" class="label">Ditolong Oleh</td>
+                        <td width="30%"><input type="text" style="width:100%" name="ditolongoleh" value="{DITOLONGOLEH}"/></td>
+                    </tr>
+                    <tr>
+                        <td width="20%" class="label">Lama Persalinan</td>
+                        <td width="30%">
+                        Kalau I <input type="text" style="width:30%" name="satu" value="{LAMASATU}"/> 
+                        Kalau II <input type="text" style="width:30%" name="dua" value="{LAMADUA}"/>
+                        </td>
+                        <td width="20%" class="label">Ketuban Pecah</td>
+                        <td width="30%">
+                        <input type="radio" name="ketuban" {KETUBANA} value="a" /> Spontan
+                        <input type="radio" name="ketuban" {KETUBANB} value="b"/> Amniotomi
+                        </td>
+                    </tr>
+                    <tr>
+                        <td width="20%" class="label">Warna</td>
+                        <td colspan="3"><input type="text" style="width:50%" name="warna" value="{WARNA}"/> <BR>
+                        <input type="radio" name="warna2" {WARNA2A} value="a" /> Spontan
+                        <input type="radio" name="warna2" {WARNA2B} value="b"/> Amniotomi
+                        </td>
+                    </tr>
+                    <tr>
+                        <td colspan="4" class="label">Komplikasi Persalinan</td>
+                    </tr>
+                    <tr>
+                        <td width="20%" class="label">Ibu</td>
+                        <td width="30%"><input type="text" style="width:100%" name="komplikasiibu" value="{KOMPLIKASIIBU}"/></td>
+                        <td width="20%" class="label">Bayi</td>
+                        <td width="30%"><input type="text" style="width:100%" name="komplikasibayi" value="{KOMPLIKASIBAYI}" /></td>
+                    </tr>
+                    <tr>
+                        <td colspan="4" class="group tits">KEADAAN PERSALINAN SEKARANG</td>
+                    </tr>
+                    <tr>
+                        <td colspan="4" class="group tits">NILAI APGAR</td>
+                    </tr>
+                    <tr>
+                        <td colspan="4" style="padding: 0;">
+                        	<table width="100%">
+                            	<tr>
+                                	<th width="50">Kriteria</th>
+                                	<th width="25%">0 - 1 Menit</th>
+                                	<th width="25%">5 Menit</th>
+                                </tr>
+                            	<tr>
+                                	<td width="50">Aperance ( Warna Kulit )</td>
+                                	<td width="25%"><input type="text" style="width:100%" name="apereance1" value="{APEREANCE1}"/></td>
+                                	<td width="25%"><input type="text" style="width:100%" name="apereance2" value="{APEREANCE2}"/></td>
+                                </tr>
+                            	<tr>
+                                	<td width="50">POLS / Denyut Nadi</td>
+                                	<td width="25%"><input type="text" style="width:100%" name="nadi1" value="{NADI1}"/></td>
+                                	<td width="25%"><input type="text" style="width:100%" name="nadi2" value="{NADI2}"/></td>
+                                </tr>
+                            	<tr>
+                                	<td width="50">Grimace / Reaksi Terhadap Rangsangan</td>
+                                	<td width="25%"><input type="text" style="width:100%" name="grimace1" value="{GRIMACE1}"/></td>
+                                	<td width="25%"><input type="text" style="width:100%" name="grimace2" value="{GRIMACE2}"/></td>
+                                </tr>
+                            	<tr>
+                                	<td width="50">Activity Ionus Otot</td>
+                                	<td width="25%"><input type="text" style="width:100%" name="otot1" value="{OTOT1}"/></td>
+                                	<td width="25%"><input type="text" style="width:100%" name="otot2" value="{OTOT2}"/></td>
+                                </tr>
+                            	<tr>
+                                	<td width="50">Respiratory</td>
+                                	<td width="25%"><input type="text" style="width:100%" name="respiratory1" value="{RESPIRATORY1}"/></td>
+                                	<td width="25%"><input type="text" style="width:100%" name="respiratory2" value="{RESPIRATORY2}"/></td>
+                                </tr>
+                            	<tr>
+                                	<td width="50">Total</td>
+                                	<td width="25%"><input type="text" style="width:100%" name="total1" value="{TOTAL1}"/></td>
+                                	<td width="25%"><input type="text" style="width:100%" name="total2" value="{TOTAL2}" /></td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td colspan="4" class="group tits">RESUTITASI</td>
+                    </tr>
+                    <tr>
+                        <td width="20%" class="label">Pengisapan Lendir</td>
+                        <td width="30%">
+                        <input type="radio" value="1" {LENDIR1} name="lendir" /> Ya 
+                        <input type="radio" value="2" {LENDIR2} name="lendir"/> Tidak
+                        </td>
+                        <td width="20%" class="label">Rangsangan</td>
+                        <td width="30%">
+                        <input type="radio" value="1" {RANGSANG1} name="rangsang" /> Ya 
+                        <input type="radio" value="2" {RANGSANG2} name="rangsang"/> Tidak                        
+                        </td>
+                    </tr>
+                    <tr>
+                        <td width="20%" class="label">Ambu</td>
+                        <td width="30%">
+                        <input type="radio" value="1" {AMBU1} name="ambu"/> Ya 
+                        <input type="radio" value="2" {AMBU2} name="ambu"/> Tidak
+                        </td>
+                        <td width="20%" class="label">Lamanya</td>
+                        <td width="30%"><input type="text" style="width:80%" name="lamanyaambu" value="{LAMANYAAMBU}"/> Menit</td>
+                    </tr>
+                    <tr>
+                        <td width="20%" class="label">Massage Jantung</td>
+                        <td width="30%">
+                        <input type="radio" value="1" {MJANTUNG1} name="mjantung" /> Ya 
+                        <input type="radio" value="2" {MJANTUNG2} name="mjantung"/> Tidak
+                        </td>
+                        <td width="20%" class="label">Lamanya</td>
+                        <td width="30%"><input type="text" style="width:80%" name="lamanyamjantung" value="{LAMANYAMJANTUNG}"/> Menit</td>
+                    </tr>
+                    <tr>
+                        <td width="20%" class="label">Intubasi Endotracheal</td>
+                        <td width="30%">
+                        <input type="radio" value="1" {INTUBASI1} name="intubasi" /> Ya 
+                        <input type="radio" value="2" {INTUBASI2} name="intubasi"/> Tidak
+                        </td>
+                        <td width="20%" class="label">Lamanya</td>
+                        <td width="30%"><input type="text" style="width:80%" name="lamanyaintubasi" value="{LAMANYAINTUBASI}"/> Menit</td>
+                    </tr>
+                    <tr>
+                        <td width="20%" class="label">Pemakaian Oksigen</td>
+                        <td width="30%">
+                        <input type="radio" value="1" {OKSIGEN1} name="oksigen"/> Ya 
+                        <input type="radio" value="2" {OKSIGEN2} name="oksigen"/> Tidak
+                        
+                        </td>
+                        <td width="20%" class="label">Lamanya</td>
+                        <td width="30%"><input type="text" style="width:80%" name="lamanyaoksigen" value="{LAMANYAOKSIGEN}"/> Menit</td>
+                    </tr>
+                    <tr>
+                        <td width="20%" class="label">Therapi</td>
+                        <td colspan="3"><textarea type="text" style="width:100%" name="terapi"/>{TERAPI}</textarea></td>
+                    </tr>
+                    <tr>
+                        <td width="20%" class="label">Keterangan</td>
+                        <td colspan="3"><textarea type="text" style="width:100%" name="keterangan"/>{KETERANGAN}</textarea></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        
+        <div id="t2">
+            <table width="100%">
+            	<tbody>
+                    <tr>
+                        <td colspan="4" class="group tits">PEMERIKSAAN</td>
+                    </tr>
+                    <tr>
+                        <td colspan="4" class="group tits">PEMERIKSAAN UMUM</td>
+                    </tr>
+                    <tr>
+                        <td width="20%" class="label">Keadaan Umum</td>
+                        <td width="30%"><input type="text" style="width:100%" name="keadaanumum" value="{KEADAANUMUM}"/></td>
+                        <td width="20%" class="label">Suhu</td>
+                        <td width="30%"><input type="text" style="width:20%" name="suhu" value="{SUHU}"/> <sup>o</sup>C</td>
+                    </tr>
+                    <tr>
+                        <td width="20%" class="label">Berat Badan</td>
+                        <td width="30%"><input type="text" style="width:20%" name="beratbadan" value="{BERATBADAN}"/> Gram</td>
+                        <td width="20%" class="label">Panjang Badan</td>
+                        <td width="30%"><input type="text" style="width:20%" name="panjangbadan" value="{PANJANGBADAN}"/> Cm</td>
+                    </tr>
+                    <tr>
+                        <td width="20%" class="label">Pernapasan</td>
+                        <td width="30%"><input type="text" style="width:20%" name="pernapasan" value="{PERNAPASAN}"/> x/Menit 
+                        <input type="radio" name="pernapasan2" value="t" {PERNAPASANT}  /> Teratur 
+                        <input type="radio" name="pernapasan2" value="f" {PERNAPASANF} /> Tidak</td>
+                        <td width="20%" class="label">Denyut Nadi</td>
+                        <td width="30%">
+                        <input type="text" style="width:20%" name="denyutnadi" value="{DENYUTNADI}"/> x/Menit 
+                        <input type="radio" name="denyut" value="t" {DENYUTNADIT} /> Teratur 
+                        <input type="radio" name="denyut" value="f" {DENYUTNADIF} /> Tidak</td>
+                    </tr>
+                    <tr>
+                        <td colspan="4" class="group tits">PEMERIKSAAN FISIK</td>
+                    </tr>
+                    <tr>
+                        <td colspan="4" class="group tits">KEPALA</td>
+                    </tr>
+                    <tr>
+                        <td width="20%" class="label">Bentuk Kepala</td>
+                        <td width="30%">
+                        <input type="radio" name="bentukkepala" value="t" {BENTUKKEPALAT} /> Simitris 
+                        <input type="radio" name="bentukkepala" value="f" {BENTUKKEPALAF}/> Tidak Simitris
+                        
+                        </td>
+                        <td width="20%" class="label">Fontanel (Ubun-ubun)</td>
+                        <td width="30%">
+                        <input type="text" style="width:100%" name="fontanel" value="{FONTANEL}"/></td>
+                    </tr>
+                    <tr>
+                        <td width="20%" class="label">Molding</td>
+                        <td width="30%"><input type="text" style="width:100%" name="molding" value="{MOLDING}"/></td>
+                        <td width="20%" class="label">Muka</td>
+                        <td width="30%"><input type="text" style="width:100%" name="muka" value="{MUKA}"/></td>
+                    </tr>
+                    <tr>
+                        <td width="20%" class="label">Caput Succedaneum</td>
+                        <td width="30%">
+                        <input type="radio" name="caput_succedaneum" value="1" {CAPUT1} /> Ada 
+                        <input type="radio" name="caput_succedaneum" value="2" {CAPUT2}/> Tidak Ada</td>
+                        <td width="20%" class="label">Cephal Hematoorn</td>
+                        <td width="30%">
+                        <input type="radio" name="cephal_hematoorn" value="1" {CEPHAL1} /> Ada 
+                        <input type="radio" name="cephal_hematoorn" value="2" {CEPHAL2}  /> Tidak Ada</td>
+                    </tr>
+                    <tr>
+                        <td colspan="4" class="group tits">MATA</td>
+                    </tr>
+                    <tr>
+                        <td width="20%" class="label">Conjungtiva</td>
+                        <td width="30%">
+                        <input type="radio" name="conjungtiva" value="1" {CONJUNGTIVA1}  /> Iktrus 
+                        <input type="radio" name="conjungtiva" value="2" {CONJUNGTIVA2} /> Normal
+                        </td>
+                        <td width="20%" class="label">Sclera</td>
+                        <td width="30%">
+                        <input type="radio" name="sclera" value="1" {SCLERA1} /> Iktrus 
+                        <input type="radio" name="sclera" value="2" {SCLERA2} /> Normal</td>
+                    </tr>
+                    <tr>
+                        <td width="20%" class="label">Bola Mata</td>
+                        <td width="30%">
+                        <input type="radio" name="bolamata" value="1" {BOLAMATA1}  /> Normal 
+                        <input type="radio" name="bolamata" value="2" {BOLAMATA2}  /> Juling
+                        </td>
+                        <td width="20%" class="label">Gerakan Bola Mata</td>
+                        <td width="30%"><input type="text" style="width:100%" value="{GERAKANBOLAMATA}" name="gerakanbolamata"/></td>
+                    </tr>
+                    <tr>
+                        <td colspan="4" class="group tits">TELINGA</td>
+                    </tr>
+                    <tr>
+                        <td width="20%" class="label">Bentuk</td>
+                        <td width="30%"><input type="text" style="width:100%" value="{BENTUKTELINGA}" name="bentuktelinga"/></td>
+                        <td width="20%" class="label">Posisi</td>
+                        <td width="30%"><input type="text" style="width:100%" name="posisitelinga" value="{POSISITELINGA}"/></td>
+                    </tr>
+                    <tr>
+                        <td width="20%" class="label">Lobang</td>
+                        <td colspan="3"
+                        ><input type="radio" value="1" name="lobangtelinga" {LOBANGTELINGA1} /> Ada 
+                        <input type="radio"  value="2" name="lobangtelinga" {LOBANGTELINGA2} /> Tidak Ada
+                        </td>
+                    </tr>
+                    <tr>
+                        <td colspan="4" class="group tits">BIBIR</td>
+                    </tr>
+                    <tr>
+                        <td width="20%" class="label">Bibir</td>
+                        <td colspan="3">
+                        <input type="radio" value="1"  name="bibir" {BIBIR1} /> Normal 
+                        <input type="radio" value="2"  name="bibir" {BIBIR2} /> Hazelip (Sumbing) 
+                        <input type="radio" value="3"  name="bibir" {BIBIR3} /> Lain-lain</td>
+                    </tr>
+                    <tr>
+                        <td colspan="4" class="group tits">LEHER</td>
+                    </tr>
+                    <tr>
+                        <td width="20%" class="label">Leher</td>
+                        <td colspan="3"><input type="text" style="width:100%" name="leher" value="{LEHER}"/></td>
+                    </tr>
+                    <tr>
+                        <td colspan="4" class="group tits">DADA</td>
+                    </tr>
+                    <tr>
+                        <td width="20%" class="label">Dada</td>
+                        <td colspan="3">
+                        <input type="radio" value="t"  name="dada" {DADA1}  /> Simitris 
+                        <input type="radio" value="f"  name="dada" {DADA2}  /> Tidak Simitris
+                        </td>
+                    </tr>
+                    <tr>
+                        <td colspan="4" class="group tits">TALI PUSAT</td>
+                    </tr>
+                    <tr>
+                        <td width="20%" class="label">Tali Pusat</td>
+                        <td colspan="3">
+                        <input type="radio" value="1"  name="talipusat" {TALIPUSAT1}  /> Normal 
+                        <input type="radio" value="2"  name="talipusat" {TALIPUSAT2}  /> Besar dan Rapuh
+                        </td>
+                    </tr>
+                    <tr>
+                        <td colspan="4" class="group tits">PUNGGUNG</td>
+                    </tr>
+                    <tr>
+                        <td width="20%" class="label">Posisi</td>
+                        <td width="30%"><input type="text" style="width:100%" name="posisipunggung" value="{POSISIPUNGGUNG}"/></td>
+                        <td width="20%" class="label">Fleksibilitas Tulang Punggung</td>
+                        <td width="30%"><input type="text" style="width:100%" name="tulangpunggung" value="{TULANGPUNGGUNG}"/></td>
+                    </tr>
+                    <tr>
+                        <td width="20%" class="label">Kelainan Kelainan</td>
+                        <td colspan="3"><input type="text" style="width:100%" name="kelainanpunggung" value="{KELAINANPUNGGUNG}"/></td>
+                    </tr>
+                    <tr>
+                        <td colspan="4" class="group tits">EKSTERNITAS</td>
+                    </tr>
+                    <tr>
+                        <td width="20%" class="label">Atas</td>
+                        <td width="30%"><input type="text" style="width:100%" name="eksternitasatas" value="{EKSTERNITASATAS}"/></td>
+                        <td width="20%" class="label">Bawah</td>
+                        <td width="30%"><input type="text" style="width:100%" name="eksternitasbawah" value="{EKSTERNITASBAWAH}"/></td>
+                    </tr>
+                    <tr>
+                        <td colspan="4" class="group tits">ABDOMEN</td>
+                    </tr>
+                    <tr>
+                        <td width="20%" class="label">Bentuk</td>
+                        <td width="30%"><input type="text" style="width:100%" value="{ABDOMENBENTUK}" name="abdomenbentuk"/></td>
+                        <td width="20%" class="label">Palpasi</td>
+                        <td width="30%">
+                        <input type="text" style="width:100%" value="{ABDOMENPALPASI}" name="abdomenpalpasi"/>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td width="20%" class="label">Kelainan Kelainan</td>
+                        <td colspan="3"><input type="text" style="width:100%" value="{KELAINANABDOMEN}" name="kelainanabdomen" /></td>
+                    </tr>
+                    <tr>
+                        <td colspan="4" class="group tits">GENETALIA</td>
+                    </tr>
+                    <tr>
+                        <td width="20%" class="label">Jenis Kelamin</td>
+                        <td width="30%"><input type="text" style="width:100%" value="{GENETALIAJENISKELAMIN}" name="genetaliajeniskelamin" /></td>
+                        <td width="20%" class="label">Kelainan Kelainan</td>
+                        <td width="30%"><input type="text" style="width:100%" value="{KELAINANGENETALIA}" name="kelainangenetalia"/></td>
+                    </tr>
+                    <tr>
+                        <td colspan="4" class="group tits">ANUS</td>
+                    </tr>
+                    <tr>
+                        <td width="20%" class="label">Anus</td>
+                        <td colspan="3">
+                        <input type="radio" value="t" name="anus" {ANUST} /> Ada Lobang 
+                        <input type="radio" value="f" name="anus" {ANUSF} /> Atresia Ani
+                        </td>
+                    </tr>
+                    <tr>
+                        <td colspan="4" class="group tits">REFLEKS</td>
+                    </tr>
+                    <tr>
+                        <td width="20%" class="label">Sucking (Menghisap)</td>
+                        <td width="30%"><input type="text" style="width:100%" name="reflekssucking" value="{REFLEKSSUCKING}"/></td>
+                        <td width="20%" class="label">Rooling (Menoleh)</td>
+                        <td width="30%"><input type="text" style="width:100%" name="refleksrooling" value="{REFLEKSROOLING}"/></td>
+                    </tr>
+                    <tr>
+                        <td width="20%" class="label">Grasp (Menggenggam)</td>
+                        <td width="30%"><input type="text" style="width:100%" name="refleksgrasp" value="{REFLEKSGRASP}"/></td>
+                        <td width="20%" class="label">Babinski</td>
+                        <td width="30%"><input type="text" style="width:100%" name="refleksbabinski" value="{REFLEKSBABINSKI}"/></td>
+                    </tr>
+                    <tr>
+                        <td width="20%" class="label">Moro</td>
+                        <td width="30%"><input type="text" style="width:100%" name="refleksmoro" value="{REFLEKSMORO}"/></td>
+                        <td width="20%" class="label">Tonic Nack</td>
+                        <td width="30%"><input type="text" style="width:100%" name="reflekstonic" value="{REFLEKSTONIC}"/></td>
+                    </tr>
+                    <tr>
+                        <td colspan="4" class="group tits">ANTROPOMETRI</td>
+                    </tr>
+                    <tr>
+                        <td width="20%" class="label">Lingkar Kepala</td>
+                        <td width="30%"><input type="text" style="width:100%" name="antropometrikepala" value="{ANTROPOMETRIKEPALA}"/></td>
+                        <td width="20%" class="label">Lingkar Dada</td>
+                        <td width="30%"><input type="text" style="width:100%" name="antropometridada" value="{ANTROPOMETRIDADA}"/></td>
+                    </tr>
+                    <tr>
+                        <td width="20%" class="label">Lingkar Lengan Atas</td>
+                        <td width="30%" colspan="3">
+                        <input type="radio"  name="antropometrilenganatas" value="t" {ANTROPOMETRIT}/> Sudah 
+                        <input type="radio" name="antropometrilenganatas" value="f" {ANTROPOMETRIF}/> Belum
+                        </td>
+                    </tr>
+                    <tr>
+                        <td colspan="4" class="group tits">ELIMINASI</td>
+                    </tr>
+                    <tr>
+                        <td width="20%" class="label">Miksi</td>
+                        <td width="30%">
+                        <input type="radio" name="eliminasimiksi" value="t" {ELIMINASIMIKSIT} /> Sudah 
+                        <input type="radio" name="eliminasimiksi" value="f" {ELIMINASIMIKSIF} /> Belum
+                        </td>
+                        <td width="20%" class="label">Meconeum</td>
+                        <td width="30%">
+                        <input type="radio"  name="eliminasimeconeum" value="t" {ELIMINASIMECONEUMT} /> Sudah 
+                        <input type="radio" name="eliminasimeconeum" value="f" {ELIMINASIMECONEUMF} /> Belum
+                        </td>
+                    </tr>
+                    <tr>
+                        <td colspan="4" class="group tits">PEMERIKSAN LABORATORIUM</td>
+                    </tr>
+                    <tr>
+                        <td width="20%" class="label">Hb</td>
+                        <td width="30%"><input type="text" style="width:100%" name="labhb" value="{LABHB}"/></td>
+                        <td width="20%" class="label">Gol</td>
+                        <td width="30%"><input type="text" style="width:100%" name="labgol" value="{LABGOL}"/></td>
+                    </tr>
+                    <tr>
+                        <td width="20%" class="label">Bilirubin</td>
+                        <td width="30%"><input type="text" style="width:100%" value="{LABBILIRUBIN}" name="labbilirubin"/></td>
+                        <td width="20%" class="label">Ht</td>
+                        <td width="30%"><input type="text" style="width:100%" value="{LABHT}" name="labht"/></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+    <input type="submit" value="Simpan" />
+	<input type="button" value="Print" onClick="popFullScreen('?mod=print_data_kajian&cmd=data_dasar_bayi&is_print=t&regpid={REGPID}&pid={PID}&{SID}','kajian_bayi');return false;" />
+</form>
+<!--end dok_keperawatan_kajian_pasien_bayi.html-->

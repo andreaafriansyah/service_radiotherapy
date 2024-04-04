@@ -1,0 +1,23 @@
+<!-- start patient_radiologi_group_edit -->
+
+<!-- <body {DISABLE}> -->
+<table width="100%"  align="left"  cellspacing="0">
+  <tr> 
+    <td align="left" bgcolor="#E5E5F5" class="garis">&nbsp;{GROUP}</td>
+  </tr>
+  <tr>
+    <td height="5" align="left" ></td>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr> 
+    <td height="15" align="left" bgcolor="{BG}" class="linebuttom_grey" id="k{RSID}"> 
+      &nbsp; 
+					
+			<input type="radio" {CHECKED} name="rsid" value="{RSID}"  class="small_checkbox" onblur="Toggle(this,k{RSID},'#F5F5F5')" onClick="Toggle(this,k{RSID},'#B0B0E1')">
+      &nbsp;
+      
+      {RADIO}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+</table>
+<!-- end patient_radiologi_group_edit -->

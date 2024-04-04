@@ -1,0 +1,110 @@
+<!-- start fixed_asset_history_lokasi.html -->
+<script>
+function check_frm(myfrm)
+{
+	//if (!checkBlank(myfrm.new_lokasi)) return false;
+	
+	return true;
+}
+
+function cek_manual(id)
+{
+    /*if(id.value == '-- ISI MANUAL --')
+        {
+           document.getElementById('new_lokasi_1').style.display= '';
+        }
+        else{
+            document.getElementById('new_lokasi_1').style.display= 'none'; 
+        }*/
+}
+
+function changeLokasiHandler(e) {
+    let elem = $(e);
+    let val_html = $(e).find('option:selected').html();
+    let data = JSON.parse(atob(elem.data('list')));
+    $('#new_dccid').val(data[val_html]?.dccid);
+    $('#new_dccid_label').val(data[val_html]?.dccid);
+    console.log({ val_html, data: data[val_html]?.dccid });
+}
+</script>
+
+<div class="general-container">
+<form action="?mod=fixed_asset_noheader&cmd=change_location_fa&gfaid={GFAID}&act=change" method="post" name="frm" onsubmit="return check_frm(this);" class="forms">
+	<header>{HISTORI}</header>
+<table width="100%">
+	<tr>
+    	<td class="label">Kode</td>
+    	<td>{FACODE}</td>
+    </tr>
+	<tr>
+    	<td class="label">Nama</td>
+    	<td>{FANAME}</td>
+    </tr>
+	<tr>
+    	<td class="label">Cost Center</td>
+    	<td>
+            {CMBDCCID}
+            <input type="hidden" name="new_dccid" id="new_dccid" value="{DCCID}">
+        </td>
+    </tr>
+	<tr>
+    	<td class="label">Lokasi</td>
+    	<td>
+    		{VCOMBO_LOK}<input name='new_lokasi_1' type='text' id='new_lokasi_1' style='display:none;'/><!--input name="new_lokasi" type="text" id="new_lokasi" value="{FALOKASI}" /--></td>
+    </tr>
+    <tr>
+    	<td class="label">Gedung</td>
+    	<td>{VCOMBO_GED}</td>
+    </tr>
+    <tr>
+    	<td class="label">Lantai</td>
+    	<td>{VCOMBO_LAN}</td>
+    </tr>
+</table>
+<footer>
+<div style="float:left">
+	<input name="ubah" type="submit" value="Ubah lokasi" class="btn btn-primary"/>
+	<input name="tutup" type="button" value="Tutup" onclick="window.close();" class="btn btn-default"/>
+</div>
+</footer>
+</form>
+
+<table width="100%" class="str typ1">
+	<thead>
+	<tr>
+	  <th rowspan="2">No</th>
+	  <th rowspan="2">Tanggal Ubah</th>
+	  <th colspan="4">DARI</th>
+	  <th colspan="4">KE</th>
+    </tr>
+	<tr>
+    	<th>Cost Center</th>
+    	<th>Lokasi</th>
+    	<th>Gedung</th>
+    	<th>Lantai</th>
+    	<th>Cost Center</th>
+    	<th>Lokasi</th>
+    	<th>Gedung</th>
+    	<th>Lantai</th>
+    </tr>
+</thead>
+<tbody>
+    <!-- BEGIN DYNAMIC BLOCK: row --> 
+	<tr>
+    	<td>{VNo}</td>
+    	<td>{VTanggal}</td>
+    	<td>{VCostCenter}</td>
+    	<td>{VLokasi}</td>
+    	<td>{VLokGedung}</td>
+    	<td>{VLokLantai}</td>
+    	<td>{VtoCostCenter}</td>
+    	<td>{VtoLokasi}</td>
+    	<td>{VtoLokGedung}</td>
+    	<td>{VtoLokLantai}</td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: row --> 
+</tbody>
+</table>
+</div>
+
+<!-- end fixed_asset_history_lokasi.html -->

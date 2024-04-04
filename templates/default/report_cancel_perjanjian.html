@@ -1,0 +1,81 @@
+<div class="popwrap">
+	<div class="general-container">
+		<form name="frm" method="POST" action="?mod=report_perjanjian&cmd=report_cancel_perjanjian&{SID}" class="forms">
+			<header>Laporan Batal Perjanjian</header>
+			<div class="padding-10 form-bg">
+				<fieldset class="fth">
+                    <div>
+                        <label class="float-fix">Tanggal Batal</label>
+                        <input type="text" class="float" style="width: 37%; text-align: center;" name="tgl1" id="tgl1" maxlength="10" readonly="readonly" value="{tgl1}" /> 
+                        <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+                        <span class="float text append" style="border-right: none;">S/D</span> 
+                        <input type="text" class="float" style="width: 37%; text-align: center;" name="tgl2" id="tgl2" maxlength="10" readonly="readonly" value="{tgl2}" /> 
+                        <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl2', 'dd-mm-y')"></span>
+                    </div>
+                </fieldset>
+                <fieldset class="fth">
+                    <div>
+                        <label>Department</label>
+                        {CBDEPT}
+                    </div>
+                </fieldset>
+                <fieldset class="fth">
+                    <div>
+                        <label>Asal Perjanjian</label>
+                        <select name="asal_booking">
+                            <option></option>
+                            <option value="teramedik" {asal_booking1}>HIS</option>
+                            <option value="mobile" {asal_booking2}>Mobile</option>
+                            <option value="kiosk" {asal_booking3}>KiosK</option>
+                        </select>
+                    </div>
+                </fieldset>
+                <fieldset class="fth">
+                    <div>
+                        <label>Asal Batal</label>
+                        <select name="cancel_from">
+                            <option></option>
+                            <option value="teramedik" {cancel1}>HIS</option>
+                            <option value="mobile" {cancel2}>Mobile</option>
+                        </select>
+                    </div>
+                </fieldset>
+			</div>
+			<footer>
+                <input type="button" class="btn btn-default" value = "Tutup" onClick="JavaScript:window.close();"  >
+                <input name="btn_cari" class="btn btn-primary" type="submit" value="Cari"/>
+			</footer>
+
+			<table width="100%" class="typ1 strp">
+				<thead>
+					<tr>
+						<th width="5%" align="center">NO</th>
+	                    <th width="6%" align="center">NO. RM</th>
+	                    <th width="15%" align="center">NAMA</th>
+	                    <th width="10%" align="center">TGL. JANJI</th>
+	                    <th width="10%" align="center">TGL. BATAL</th>
+	                    <th width="13%" align="center">DEPARTMENT</th>
+	                    <th width="10%" align="center">DOKTER</th>
+	                    <th width="20%" align="center">ALASAN</th>
+	                    <th width="11%" align="center">USER</th>
+					</tr>
+				</thead>
+				<tbody>
+	                <!-- BEGIN DYNAMIC BLOCK: row -->
+	                <tr>
+	                    <td align="center">{VNO}</td>
+	                    <td align="center">{NORM}</td>
+	                    <td>{NAMA}</td>
+	                    <td align="center">{TGL_JANJI}</td>
+	                    <td align="center">{TGL_BATAL}</td>
+	                    <td>{DEPT}</td>
+	                    <td>{DOCTOR}</td>
+	                    <td>{ALASAN}</td>
+	                    <td>{USER}</td>
+	                </tr>
+	                <!-- END DYNAMIC BLOCK: row -->
+	            </tbody>
+			</table>
+		</form>
+	</div>
+</div>

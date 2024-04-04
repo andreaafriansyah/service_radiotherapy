@@ -1,0 +1,154 @@
+<!-- start lap_honor_dokter_rinci.html -->
+<script language="javascript">
+function pilari()
+{
+	if(document.getElementById('doc_id').value=='')
+	{
+		alert('{Pilih dokter dulu} !');
+		return false;
+	}
+	
+	return true;
+}
+
+function print_and_close(mode)
+{
+	if(mode=='search'){
+		if(document.getElementById('doc_id').value=='')
+		{
+			alert('{Pilih dokter dulu} !');
+			return false;
+		}
+	
+		form_id = document.getElementById('tabcar');
+		document.getElementById('to_excel').value='';
+		form_id.action = 'index	.php?mod=rekap_jasa_medis_popup&cmd=rinci';		
+		form_id.submit();		
+	}else if (mode=='view'){
+		if(document.getElementById('doc_id').value=='')
+		{
+			alert('{Pilih dokter dulu} !');
+			return false;
+		}
+		NewWindow('printnew.php?mod=rekap_jasa_medis_popup&cmd=rinci&prn=t&m={VM}&ryear={VYEAR}&doc_id='+document.getElementById('doc_id').value+'&{SID}', 'popHonorRinciDokter', 800, 600, 'yes');
+		return false;
+	}else if(mode=='xls'){
+		form_id = document.getElementById('tabcar');
+		document.getElementById('to_excel').value='1';
+		document.getElementById('mod').value='rekap_jasa_medis_popup';
+		document.getElementById('cmd').value='rinci';
+		
+		form_id.submit();		
+	}else {
+		return false;	
+	}
+	//window.close();	
+}
+</script>
+<div class="general-container">
+
+    <form name="search" method="GET" class="forms" id="tabcar" onsubmit="return print_and_close('search');">
+    <input type="hidden" name="to_excel" id="to_excel" value="">
+    <input type="hidden" name="mod" id="mod" value="rekap_jasa_medis">
+    <input type="hidden" name="cmd" id="cmd" value="rinci">
+    <table width="100%" >
+    <tr>
+    <td width="40%" class="label"> &nbsp;&nbsp;{BULAN}</td>
+    <td >&nbsp;
+    <select name="m" id="m">
+    {VCB_MONTH}
+    </select>
+    </td>
+    </tr>
+    <tr>
+    <td width="40%" class="label"> &nbsp;&nbsp;{TAHUN}</td>
+    <td >&nbsp;
+    {VCB_YEAR}
+    </td>
+    </tr>
+    <tr>
+    <td width="40%" class="label"> &nbsp;&nbsp;{DOKTER}</td>
+    <td >&nbsp;
+    {CBDOKTER}
+    </td>
+    </tr>
+    </table>
+    <input type="submit" name="Submit" value="{CARI}" style="margin:auto" align="center" /> 
+    <input name="tombol" type="button"  id="tombol2" onclick="print_and_close('view');" value="Print" />
+    <input type="button" value="XLS" onclick="print_and_close('xls');" />
+    </form>
+    <div class="print">
+    <table width="100%" border="0" style="border:none;">
+    <tr>
+    <thead>
+    <td class="hinfo" colspan="3">
+
+    <div class="hinfo">
+    <h1 style="font-family:Arial, Helvetica, sans-serif" align="center"> {JUDUL}<span style="font-style:normal;">Periode : {VBLN} {VYEAR}</span></h1>                
+
+    </div>
+    </td>
+    </tr>
+    </thead>
+    </table>
+    </div>
+    <br>
+
+    <table width="100%">
+    <thead>
+    <tr>
+    <th>No.</th>
+    <th>{No Registrasi}</th>
+    <th>{Nama Pasien}</th>
+    <th>{Pelayanan/Tindakan}</th>
+    <th>{Jasa Dokter}</th>
+    <th>{Jasa Kena Pajak}</th>
+    <th>{No. Bayar}</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr>
+    <td colspan="7" class="bdr"><pre>{HONOR DOKTER - BELUM DIBAYAR}</pre></td>
+    </tr>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    {SUBTOTAL_UNIT}
+    {SUBTOTAL_INSTANSI}
+    {INSTANSI}
+    {TANGGAL}
+    <tr>
+    <td>{vno}</td>
+    <td>{vnoreg}</td>
+    <td>{vnama}</td>
+    <td>{vtindakan}</td>
+    <td align="right">{vdr}</td>
+    <td align="right">{vjkp}</td>
+    <td>{vnobayar}</td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+    {SUBTOTAL_UNIT_LAST}
+    {SUBTOTAL_INSTANSI_LAST}
+    <tr>
+    <td colspan="7" class="bdr"><pre>{HONOR DOKTER - PELUNASAN}</pre></td>
+    </tr>
+    <!-- BEGIN DYNAMIC BLOCK: row2 -->
+    {SUBTOTAL_UNIT2}
+    {SUBTOTAL_INSTANSI2}
+    {INSTANSI2}
+    {TANGGAL2}
+    <tr>
+    <td>{vno2}</td>
+    <td>{vnoreg2}</td>
+    <td>{vnama2}</td>
+    <td>{vtindakan2}</td>
+    <td align="right">{vdr2}</td>
+    <td align="right">{vjkp2}</td>
+    <td>{vnobayar2}</td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: row2 -->
+    {SUBTOTAL_UNIT_LAST2}
+    {SUBTOTAL_INSTANSI_LAST2}
+    </tbody>
+    </table>
+
+</div>
+<!-- end lap_honor_dokter_rinci.html -->

@@ -1,0 +1,234 @@
+<!-- START: edit_diagnosa_diet.html -->
+
+<script type="text/javascript">
+	function doAdmit ()
+	{
+		// if (!checkBlank(frm.diagnosa, frm.diet, frm.keterangan, frm.status)) return false;
+        if (!checkBlank(frm.diagnosa, frm.keterangan, frm.status)) return false;
+
+        var table = document.getElementById("tblDiet");
+        var tbodyRowCount = table.tBodies[0].rows.length;
+
+        if (tbodyRowCount==0){
+            alert('Pilih Diet Terlebih Dahulu !');
+            return false;  
+        } 
+
+		if (confirm('Proses Data ?')) frm.submit();
+
+        return false;
+	}
+
+    $(document).ready(function() {
+    {add_diet}
+      
+    $("#diet").autocomplete("?mod=konsul_gizi_noheader&cmd=searchDiet", {
+        minChars: 2,
+        width: 350,
+        mustMatch: false
+    });
+
+    $("#diet").result(function(event, data, formatted) {
+        if (data) {
+            var id_diet = data[1];
+            $.post('?mod=konsul_gizi_noheader&cmd=getItem',{id_diet:id_diet,regpid:{VREGPID}},
+                    function(data) {
+                        var hasil = $.evalJSON(data);
+                        if(hasil[0].status=='1'){        
+                            var dietList = document.getElementsByName('id_diet[]');
+                            for(var i=0;i<dietList.length;i++) {
+                                if((hasil[1].id_diet==dietList[i].value)) {
+                                    alert('Diet '+hasil[1].nama_diet+' telah berada dilist !');
+                                    return false;
+                                }        
+                            }
+                                              
+                        addItem(hasil[1].id_diet,hasil[1].nama_diet);
+                    
+
+                        } else {
+                            alert('Diet yang dimaksud tidak tersedia di sistem !');
+                        }
+                    }
+            );   
+        }
+            
+    });
+    });
+    function addItem(id_diet,nama_diet)
+    {
+        var tblList     = document.getElementById("tblDiet");
+        var tblBody     = tblList.tBodies[0];
+        var lastRow     = tblBody.rows.length;
+        var row         = tblBody.insertRow(lastRow);
+        
+        var newCell0      = row.insertCell(0);
+        newCell0.align  = "center";
+        newCell0.innerHTML = id_diet;
+        //newCell0.style = flaging;
+        
+        var newCell1 = row.insertCell(1);
+        newCell1.innerHTML = nama_diet+"<input type='hidden' name='nama_diet[]' id='nama_diet[]' value='"+nama_diet+"' />";
+        newCell1.innerHTML+="<input type='hidden' name='id_diet[]' id='id_diet[]' value='"+id_diet+"' />";
+       
+        var newCell2 = row.insertCell(2);
+        newCell2.align ="center";
+        newCell2.innerHTML = "<img src='images/mark1.gif'  style='cursor:pointer;border:none;display:{HIDE2}' onclick='removeItem(" + lastRow + ",this);' title='Remove item' />";
+    }
+
+    function updateIndex() {
+        var tblList      = document.getElementById("tblDiet");
+        var tblBody      = tblList.tBodies[0];
+        var id_diet     = document.getElementsByName('id_diet[]');
+        
+        for (var i = 0; i < tblBody.rows.length; i++) {
+            tblBody.rows[i].cells[0].innerHTML = i+1;
+            tblBody.rows[i].cells[2].innerHTML = "<img src='images/mark1.gif'  style='cursor:pointer;border:none;display:{HIDE2}' onclick='removeItem(" + i + ",this);' title='Remove item' />";
+        }
+    }
+    /*<img src='images/icons/functions/data-delete.png' style='cursor:pointer;border:none;display:{HIDE3}' onclick='updateStatus(this);' title='Stop / Unstop Item' />*/
+    function removeItem(id,objek) {
+        var tblList = document.getElementById("tblDiet");
+        var tblBody = tblList.tBodies[0];
+        tblBody.deleteRow(id);
+        updateIndex();
+    }
+</script>
+
+<style type="text/css">
+    #datesel select { float: left; width: 25%; }
+</style>
+
+<form name="frm" id="frm" method="POST" action="?mod=konsul_gizi_noheader&cmd=edit_diagnosa_diet&regpid={VREGPID}&act=yes&{SID}" class="forms">
+  <input type="hidden" name="from" id="from" value="{VFROM}" />
+
+	<header>{TITLE}</header>
+
+	<div class="form-bg padding-10">
+        <fieldset class="hlf">
+            <div>
+                <label>{RM}</label>
+                <span>{VRM}</span>
+            </div>
+        </fieldset>
+
+		<fieldset class="hlf">
+            <div>
+                <label>{NAMA}</label>
+                <span>{VNAMA}</span>
+            </div>
+        </fieldset>
+
+        <fieldset class="{VCLASS}">
+            <div>
+                <label>{REG}</label>
+                <span>{VREG}</span>
+            </div>
+        </fieldset>
+
+        <fieldset class="{VCLASS}">
+            <div>
+                <label>{ROOM}</label>
+                <span>{VROOM}</span>
+            </div>
+        </fieldset>
+
+        <fieldset class="thd" style="display: {VDISP};">
+            <div id="datesel">
+                <label class="float-fix">{TGL}</label>
+                <input class="float" style="width: 20%; text-align: center;" type="text" name="tgl_diet" value="{VTGL}" readonly="" />
+                <span class="float append fas fa-calendar-alt" onclick="return showCalendar('tgl_diet', 'dd-mm-y')"></span>
+                <span id="periode_jam1" style="float: left; padding: 0; margin: 0 1px;">
+                    <span class="float fas fa-clock prepend"></span>
+                    {VHOUR}
+                    {VMINUTE}
+                    {VSECOND}
+                </span>
+            </div>
+        </fieldset>
+
+        <fieldset >
+            <div>
+                <label>{DIAG}</label>
+                <textarea name="diagnosa" id="diagnosa">{VDIAG}</textarea>
+            </div>
+        </fieldset>
+
+        <!-- <fieldset class="hlf">
+            <div>
+                <label>{DIET}</label>
+                <textarea name="diet" id="diet">{VDIET}</textarea>
+            </div>
+        </fieldset> -->
+        <fieldset >
+            <div>
+                <label>{DIET}</label>
+                <!-- <textarea name="diet" id="diet">{VDIET}</textarea> -->
+                <input type="text" id="diet" name="diet" size="53" />
+                <table width="100%" id="tblDiet">
+                <thead>
+                <tr><th width="5%">ID</th>
+                    <th width="30%">Nama Diet</th>
+                    <th width="1%">&nbsp;</th>
+                </tr>
+                </thead>
+                <tbody>
+                </tbody>
+                </table>
+            </div>
+        </fieldset>
+
+        <fieldset class="hlf">
+            <div>
+                <label>{{BENTUK MAKANAN}}</label>
+                 {CBBENTUKMAKANAN}
+            </div>
+        </fieldset>
+
+        <fieldset class="hlf">
+            <div>
+                <label>{STAT}</label>
+                {CBSTAT}
+            </div>
+        </fieldset>
+        <!-- <fieldset class="thd">
+            <div>
+                <label>Menu Pagi</label>
+                {VBREAKFAST}
+            </div>
+        </fieldset>
+         <fieldset class="thd">
+            <div>
+                <label>Menu Siang</label>
+                {VLUNCH}
+            </div>
+        </fieldset>
+         <fieldset class="thd">
+            <div>
+                <label>Menu Malam</label>
+                {VDINNER}
+            </div>
+        </fieldset> -->
+				 <fieldset >
+            <div>
+                <label>Alergi</label>
+                <!--<textarea name="alergi" id="alergi">{VALERGI}</textarea>-->
+								{CBALERGI}
+            </div>
+        </fieldset>
+         <fieldset >
+            <div>
+                <label>{KET}</label> 
+                <!--<label>Alergi</label>-->
+                <textarea name="keterangan" id="keterangan">{VKET}</textarea>
+            </div>
+        </fieldset>
+    </div>
+
+	<footer>
+		<input class="btn btn-primary" type="button" name="save" id="save" value="SIMPAN" onclick="doAdmit();" />
+		<input class="btn btn-default" type="button" name="close" id="close" value="TUTUP" onclick="window.close();" />
+	</footer>
+</form>
+
+<!-- END: edit_diagnosa_diet.html -->

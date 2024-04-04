@@ -1,0 +1,62 @@
+<!-- START: report_dp_prn.html -->
+
+<style type="text/css" media="print">
+    @page {
+        margin-top: -1.5cm;
+        padding: 0;
+    }
+</style>
+
+<!-- BEGIN DYNAMIC BLOCK: XLSHIDE -->
+<div id="functions">
+    <ul>
+        <li><a href="#" onClick="window.print();">Print This Page</a></li>
+        <li><a href="#" onClick="window.close();">Close</a></li>
+    </ul>
+</div>
+<!-- END DYNAMIC BLOCK: XLSHIDE -->
+
+<div id="previews">
+    <h2 class="bdr">{TITLE}</h2>
+
+    <table width="100%" class="bdr1 pad">
+        <thead>
+            <tr>
+                <th width="5%">{NO}</th>
+                <!--th width="10%">{TGL_PAY}</th-->
+                <th width="10%">{NO.RM}</th>
+                <!--th width="10%">{NO_REG}</th-->
+                <th width="25%">{NAMA}</th>
+                <th width="25%">{TGL_DP}</th>
+                <th width="15%">{JML_UANG}</th>
+                <th width="15%">{PEMAKAIAN_UANG_MUKA}</th>
+                <th width="15%">{SISA}</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr>
+                <td align="center">{VNO}</td>
+                <!--td align="center">{VTGL_PAY}</td-->
+                <td align="center">{VNO_RM}</td>
+                <!--td align="center">{VNO_REG}</td-->
+                <td>{VNAMA}</td>
+                <td align="center">{VTGL_DP}</td>
+                <td align="right">{VJML_UANG}</td>
+                <td align="right">{VPEMAKAIAN_UANG_MUKA}</td>
+                <td align="right">{VSISA}</td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+        <tfoot>
+            <tr>
+                <td colspan="4" align="right"><b>TOTAL</b></td>
+                <td align="right"><b>{VTOTDP}</b></td>
+                <td align="right"><b>{VTOTUSE}</b></td>
+                <td align="right"><b>{VTOTSISA}</b></td>
+            </tr>
+        </tfoot>
+    </table>
+</div>
+
+<!-- END: report_dp_prn.html -->

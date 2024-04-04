@@ -1,0 +1,66 @@
+<!-- start report_dp_subdetail.html -->
+<h1>{TITLE}</h1>
+<div class="listing">
+	<table width="100%">
+	<tr>
+		<td class="label">{NO_RM}</td><td>{VNO_RM}</td>
+	</tr>
+	<tr>
+		<td class="label">{NAMA}</td><td>{VNAMA}</td>
+	</tr>
+	</table>
+</div>
+	<br \>
+	<br \>
+<div class="listing">
+	<table width="100%">
+		  <thead> 
+		  <tr>
+			<th align="center" width="10%">{NO.KW}</th>
+			<th align="center" width="25%">{TGL_UM}</th>
+			<th align="center" width="15%">{JML_UANG}</th>
+			<!--<th align="center" width="15%">{TGL_BYR}</th>-->
+			<th align="center" width="15%">{JML_BACK}</th> 
+			<th align="center" width="15%">{JML_BYR}</th>
+		  </tr>
+		  </thead>
+		  <tbody>
+		  <!-- BEGIN DYNAMIC BLOCK: row -->
+		  <tr>
+				<td>{VNO_KW}</td>
+				<td>{VTGL_UM}</td>
+				<td align="right">{VJML_UANG}</td>
+				<!--<td>{VTGL_BYR}</td>-->
+				<td align="right">{VJML_BACK}</td> 
+				<td align="right">{VJML_BYR}</td>
+		  </tr>
+		  <!-- END DYNAMIC BLOCK: row -->
+		  </tbody>
+		  <tr>
+				<td colspan="2" align="center"  class="label"><strong>{TOTALUM}</strong></td>
+				<td align="right"  class="label"><strong>{VTOTAL_UM}</strong></td>
+				<td align="right" class="label">&nbsp;</td> 
+				<td align="right" class="label">&nbsp;</td> 
+			</tr>
+			<tr>
+				<td colspan="2" align="center" class="label"><strong>{TOTAL_BACK}</strong></td>
+				<td align="right" class="label">&nbsp;</td>
+				<td align="right"  class="label"><strong>{VTOTAL_BACK}</strong></td>
+				<td align="right"  class="label">&nbsp;</td>
+			</tr>
+			<tr>
+				<td colspan="2" align="center" class="label"><strong>{TOTALBYR}</strong></td>
+				<td align="right" class="label">&nbsp;</td>
+				<td align="right" class="label">&nbsp;</td>
+				<td align="right"  class="label"><strong>{VTOTAL_BYR}</strong></td>
+			</tr>
+			<tr>
+				<td colspan="2" align="center" class="label"><strong>{SISA}</strong></td>
+				<td align="right" colspan="3" class="label"><strong>{VTOTALSISA}</strong></td> 
+			</tr>
+			<tfoot>
+		  </tfoot>
+	</table>
+	<input type="button" name="close" value="{TUTUP}" onclick="window.close();">
+</div>
+<!-- report_dp_subdetail.html -->

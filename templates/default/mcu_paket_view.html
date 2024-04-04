@@ -1,0 +1,97 @@
+<!-- start mcu_paket_view.html-->
+<div class="general-container">
+
+    <form class="forms">
+        <header>{Nama_Paket} : {VNAMA}</header>
+        <div class="padding-10 form-bg">
+            <fieldset class="hlf">
+                <div>
+                    <label>COA</label>
+                    <span>{VCOA}</span>
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label>COA COST</label>
+                    <span>{VCOABEBAN}</span>
+                </div>
+            </fieldset>
+        </div>
+        <table width="100%" class="typ1">
+            <thead>
+                <tr> 
+                    <th width="4%">No</th>
+                    <th colspan="2" >{Nama}</th>
+                    <th width="10%">{Tarif_Dasar} (REF)</th>
+                    <th width="10%">{Harga}</th>
+                    <th width="7%">{Cost Dr}</th>
+                    <th width="7%">{Sales Rs}</th>
+                    <th width="6%">{{Cost JP}}</th>
+                    <th width="10%">{KSO}</th>
+                    <th width="15%">{Keterangan}</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- BEGIN DYNAMIC BLOCK: row -->
+                <tr> 
+                    <td align="center"><strong>{VNO}</strong></td>
+                    <td colspan="2"><strong>{VNM}</strong></td>
+                    <td align="right"><strong>{VTRF}</strong></td>
+                    <td align="right"><strong>{VHRG}</strong></td>
+                    <td align="right"><strong>{VHRG_DOC}</strong></td>
+                    <td align="right"><strong>{VHRG_RS}</strong></td>
+                    <td align="right"><strong>{VHRG_JP}</strong></td>
+                    <td align="right"><strong>{VHRG_KSO}</strong></td>
+                    <td align="center"><strong>{VKET}</strong></td>
+                </tr>
+                <!-- BEGIN DYNAMIC BLOCK: row1 -->
+                <tr> 
+                    <td align="center"></td>
+                    <td colspan="2">{VNM1}</td>
+                    <td align="right">{VTRF1}</td>
+                    <td align="right">{VHRG1}</td>
+                    <td align="right">{VHRG_DOC1}</td>
+                    <td align="right">{VHRG_RS1}</td>
+                    <td align="right">{VHRG_JP1}</td>
+                    <td align="right">{VHRG_KSO1}</td>
+                    <td align="center">{VKET1}</td>
+                </tr>
+                <!-- END DYNAMIC BLOCK: row1 -->
+                <!-- END DYNAMIC BLOCK: row -->
+            </tbody>
+            <tfoot>
+                <tr style="{VDIS}">
+                    <td colspan="3" align="center" class="label"><strong>TOTAL</strong></td>
+                    <td align="right" class="label"><strong>{VTARIF}</strong></td>
+                    <td align="right" class="label"><strong>{VTOTAL}</strong></td>
+                    <td class="label"></td>
+                    <td class="label"></td>
+                    <td class="label"></td>
+                    <td class="label"></td>
+                    <td class="label"></td>
+                </tr>
+            </tfoot>
+        </table>
+        <footer>
+            <div class="left"><input class="btn btn-default" type="button" value="Kembali" onClick="window.location.replace('?mod=mcu&cmd=list_paket_mcu&{SID}');" ></div>
+            <input class="btn btn-default" type="button" value="Export Ke Excel" onClick="doExcel(1);" >
+        </footer>
+    </form>
+
+</div>
+<script type="text/javascript">
+  function doExcel (type) {
+    $link = "?mod=mcu2&cmd=view_paket_mcu";
+    $link += "&mpid={VMPID}";
+
+    if (type == 1) {
+      $link += "&is_excel=yes";
+      window.location.replace($link);
+    } else {
+      $link += "&is_print=yes";
+      popFullScreen($link);
+    };
+  }
+</script>
+
+<!-- start mcu_paket_view.html-->

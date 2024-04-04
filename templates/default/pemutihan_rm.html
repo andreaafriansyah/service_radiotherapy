@@ -1,0 +1,123 @@
+<!-- start pemutihan_rm.html -->
+<script type="text/javascript">
+	function cek(pid)
+	{
+		if(confirm('Anda Yakin akan Putihkan RM ('+pid+')?'))
+		{
+			$.post('?mod=rekam_medis_pop&cmd=putihkan_rm',{pid:pid},function(data){
+
+			window.location.reload();
+
+			});
+		}
+	}
+
+	function checkall(id)
+	{
+		if(id.checked==true)
+			{
+				var c = document.querySelectorAll(".calon_all");
+
+				for(i=0;i<c.length;i++)
+					{
+						c[i].checked = true;
+					}
+			}
+			else{
+				var c = document.querySelectorAll(".calon_all");
+
+				for(i=0;i<c.length;i++)
+					{
+						c[i].checked = false;
+					}
+			}
+	}
+
+	function simpan_all()
+	{
+		var pidnya = [];
+
+		$('#idnya:checked').each(function() {
+		pidnya.push($(this).val());
+	});
+
+		if (pidnya == '') {
+			alert('Pilih Dulu RM nya');
+			return false;
+		}
+
+		if(confirm("Apakah anda yakin akan putihkan RM yang dipilih ?"))
+			{
+				$.post('?mod=rekam_medis_pop&cmd=putihkan_rm_all',{pid:pidnya},function(data){
+
+					window.location.reload();
+
+
+				});
+			}
+	}
+</script>
+<div class="general-container">
+
+	<form method='post' action='?mod=rekam_medis&cmd=pemutihan_rm'>
+		<header>Pemutihan RM</header>
+		<div class="padding-10 form-bg">
+			<fieldset class="fth">
+				<div>
+					<label>Periode</label>
+					{C_tahun}
+				</div>
+			</fieldset>
+			<fieldset class="fth">
+				<div>
+					<label>No RM</label>
+					<input type='text' name='norm' value='{norm}'/>
+				</div>
+			</fieldset>
+			<fieldset class="hlf">
+				<div>
+					<label>Nama Pasien</label>
+					<input type='text' name='nama' value='{nama}'/>
+				</div>
+			</fieldset>
+		</div>
+		<footer>
+			<div class="left"><input class="btn btn-default" type='button' value='Simpan ALL' onclick='simpan_all();'/></div>
+			<input class="btn btn-primary" type='submit' value='Cari'/>
+		</footer>
+	</form>
+
+	<table width='100%' class="typ1 strp">
+		<div class="header">Data Pasien</div>
+		<thead>
+		<tr>
+			<th width='5%'>No</th>
+			<th width='10%'>No RM</th>
+			<th>Nama Pasien</th>
+			<th width='20%'>Terakhir Registrasi</th>
+			<th width="15%"><input style="float: left;" type='checkbox' id='all' name='all' onclick='checkall(this)'/>Fungsi </th>
+		</tr>
+		</thead>
+		<tbody>
+		<!-- BEGIN DYNAMIC BLOCK: row -->
+		<tr>
+			<td align='center'>{VNO}</td>
+			<td align='center'>{VRM}</td>
+			<td align='center'>{VNAMA}</td>
+			<td align='center'>{VREGDATE}</td>
+			<td>
+				<input style="float: left;" type='checkbox' name='pidnya' id='idnya' value='{VPID}' class='calon_all'/>
+				<input class="btn btn-small btn-default" type='button' value='Putihkan RM' onclick='cek({VPID})'/>
+			</td>
+		</tr>
+		<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+		<tfoot>
+			<tr>
+				<td colspan="5">{PREVNEXT}</td>
+			</tr>
+		</tfoot>
+	</table>
+
+</div>
+<!-- end pemutihan_rm.html -->

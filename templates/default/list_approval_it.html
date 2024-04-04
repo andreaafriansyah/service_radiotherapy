@@ -1,0 +1,50 @@
+<!-- start list_approval_it.html --> 
+<table width="100%"   ><tr>
+    <td ><img src="images/icon/i07_1.gif" width="16" align="absmiddle"> 
+      {TITLE} </td>
+  </tr></table><br>
+<br>
+ 	
+		</td>
+    </tr>
+</table>
+<table width="100%"   >
+
+  <tr align="center"  > 
+    <td width="3%"  >No</td>
+    <td width="20%" >Complain</td>
+    <td width="5%" >User</td>
+    <td width="5%" >Type</td>
+    <td width="5%" >Cito</td>
+    <td width="8%" >Date</td>
+    <td width="20%" >Note</td>
+    <td width="5%" >Estimated Time</td>
+     <td width="5%" >Doc</td>
+      <td >Fungsi</td>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr align="center" style="background-color:{BGCOLOR};"> 
+    <td align="center"   >{VNO}</td>
+    <td align="left"  >{VCOMPLAIN}</td>
+    <td align="left"  >{VUSER}</td>
+    <td align="left"  >{VTYPE}</td>
+    <td align="left"  class="{VCLASS}">{VCITO}</td>
+    <td align="left"  class="{VCLASS}">{VDATE}</td>
+    <td align="left"  class="{VCLASS}">{VNOTE}</td>
+    <td align="left"  class="{VCLASS}">{VEST}</td>
+    <td align="left"  class="{VCLASS}">{UDOC}</td>
+     <td   >
+	<table width="100%"  cellspacing="0" >
+	  <tr>
+ 		<td width="18%" height="18" align="center"><div id="buttlink"><div class="buttlink_in">{UFOLLOWUP}</div></div></td> 
+	  </tr>
+	</table>	
+	</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  <tfoot>
+  <td colspan="11" align="right" valign="middle">&nbsp;{PREVNEXT}&nbsp;</td>
+  </tfoot>
+  
+</table>
+<!-- end list_approval_it.html -->

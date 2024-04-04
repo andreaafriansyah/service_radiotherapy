@@ -1,0 +1,38 @@
+<!-- START : report_opd_segment.html -->
+<script type="text/javascript">
+function popup(tipe){
+  if(tipe == 'xls'){
+    window.location.replace('?mod=report_per_day&cmd=report_opd_segment&type='+$("#type").val()+'&m='+$("#m").val()+'&y='+$("#y").val()+'&excel=1');
+  }
+}
+</script>
+<style>
+  #datesel select { float: left; width: 25%; }
+  #datesel select:nth-child(2) { width: 50%; }
+</style>
+<h1>OPD Segment</h1>
+<div class="general-container">
+<table width="100%" class="typ1 strp">
+  <thead>
+    <tr>
+      <th rowspan="2">{{SMF GROUP}}</th>
+      <th rowspan="2">{{SMF}}</th>
+      <th rowspan="2">{{UOM}}</th>
+      <th colspan="{VCOLS1}">{{DATE}}</th>
+      <th rowspan="2">{{Total This}} {TXT}</th>
+      <th rowspan="2" style="color:red;display:{VDISMON};">{{Total Last Mth}}</th>
+      <th colspan="{VCOLS2}" style="display:{VDISMON};">{DATE}</th>
+      <th rowspan="2" style="display:{VDISMON};">{{Total}}</th>
+    </tr>
+    <tr>
+      {VDATE1}
+      {VDATE2}
+    </tr>
+  </thead>
+  <tbody>
+    {VISI}
+  </tbody>
+  <tfoot></tfoot>
+</table>
+</div>
+<!-- END : report_opd_segment.html -->

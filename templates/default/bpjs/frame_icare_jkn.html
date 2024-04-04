@@ -1,0 +1,43 @@
+<!-- START : bpjs/frame_icare_jkn.html -->
+<body style="margin:0px;padding:0px;overflow:hidden" id="icare_jkn"></body>
+<div class="general-container">
+<form class="forms padding-10">
+  <body>
+    <table width="100%">
+    <tr>
+      <td align="center"><h1>Proses Pencarian Data Mohon tunggu..</h1></td>
+    </tr>
+    <tr>
+      <td align="center" class="loading"><img src="images/loading.gif" style="height:20%;width:20%;float:none !important;"></img></td>
+    </tr>
+    </table>
+  </body>
+</form>
+</div>
+<script type="text/javascript">
+$(document).ready(function(){
+  setTimeout(function(){
+      $.ajax({
+          url : '?mod=webservice_jkn_v2&cmd=icare_validate&pid={VPID}&kode_dokter={VKODE_DOKTER}&regpid={VREGPID}&act=yes',
+          success : function(d){
+              var h = JSON.parse(d);
+              setData(h.code, h.msg);
+          },
+      });
+  },500);
+});
+
+function setData(code,msg){
+  if(code == '200'){
+    setTimeout(function(){
+      //location.replace(msg);
+      $(".general-container").html('');
+      $("#icare_jkn").html('<iframe src="'+msg+'" style="overflow:hidden;height:100%;width:100%" height="100%" width="100%"></iframe>');
+    },500);
+  }else{
+    $(".loading").css("display","none");
+    $("h1").html("["+code+"] "+msg);
+  }
+}
+</script>
+<!-- END : bpjs/frame_icare_jkn.html -->

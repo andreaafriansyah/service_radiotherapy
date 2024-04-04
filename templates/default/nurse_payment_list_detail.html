@@ -1,0 +1,52 @@
+<!-- start doctor_payment_list_detail --> <br>
+<table width="100%"   >
+  <tr> 
+    <td width="24%">{Nama_Pasien} </td>
+    <td width="76%">: {VNAMA}</td>
+  </tr>
+  <tr> 
+    <td>{No.RM}</td>
+    <td>: {VRM}</td>
+  </tr>
+  <tr> 
+    <td>{No.REG}</td>
+    <td>: {VREG}</td>
+  </tr>
+  <tr> 
+    <td colspan="2">&nbsp;</td>
+  </tr>
+  <tr> 
+    <td colspan="2" > <table width="100%"   >
+        <tr bgcolor="#ADB496"> 
+          <td width="5%" align="center">No. </td>
+          <td width="40%" align="center">{Komponen_Biaya} </td>
+          <td width="17%" align="center">{Harga}</td>
+          <td width="8%" align="center">Unit</td>
+          <td width="12%" align="center">{Potongan}</td>
+          <td width="12%" align="center">{create}</td>
+          <td width="18%" align="center">{Jumlah}</td>
+        </tr>
+<!-- BEGIN DYNAMIC BLOCK: row -->        
+        <tr > 
+          <td align="right">{VNUM}.</td>
+          <td>&nbsp;{VDESC}</td>
+          <td align="right">{VHRG}</td>
+          <td align="center">{VUNIT}</td>
+          <td align="right">{VPOT}</td>
+          <td align="right">{VCREATE}</td>
+          <td align="right">{VSUBTOT}</td>
+        </tr>
+<!-- END DYNAMIC BLOCK: row -->
+        <tr > 
+          <td align="right" colspan="7">&nbsp;</td>
+        </tr>
+        <tr > 
+          <td colspan="6" align="right">TOTAL : </td>
+          <td align="right">{VTOTAL}</td>
+        </tr>
+    </table></td>
+  </tr>
+</table>
+<!-- end doctor_payment_list_detail -->
+<br>
+<input type="button" name="Button" value="{Tutup}" onClick="window.close();" >

@@ -1,0 +1,304 @@
+<!-- start farmasi.apotik_transaksi --> 
+<script type="text/javascript">
+Ext.onReady(function(){
+
+    Ext.QuickTips.init();
+
+    // turn on validation errors beside the field globally
+    Ext.form.Field.prototype.msgTarget = 'side';
+
+    var bd = Ext.getBody();
+
+		/*
+		 * ================  Date Range  =======================
+		 */
+		 
+	var tanggal = new Ext.form.DateField({
+				fieldLabel: 'Tgl Trans',
+				name: 'tanggal',
+				width:80,				
+				format: 'd/m/Y',
+				value: '19/11/1983',
+				allowBlank:false,
+			});
+
+    tanggal.render('tanggal');
+    
+    var tglresep = new Ext.form.DateField({
+				fieldLabel: 'Tgl Resep',
+				name: 'tgl_resep',
+				width:80,				
+				format: 'd/m/Y',
+				value: '19/11/1983',
+				allowBlank:false,
+			});
+
+    tglresep.render('tglresep');
+	
+	var store = new Ext.data.ArrayStore({
+		fields: ['abbr', 'state'],
+		data : Ext.exampledata.states
+	});
+	
+	var combo = new Ext.form.ComboBox({
+		store: store,
+		displayField:'state',
+		typeAhead: true,
+		mode: 'local',
+		triggerAction: 'all',
+		emptyText:'Select a state...',
+		selectOnFocus:true,
+		applyTo: 'jml_lbr_resep'
+	});
+	
+	var win;
+    var button = Ext.get('bnorm');
+	
+	button.on('click', function(){
+        // create the window on the first click and reuse on subsequent clicks
+        if(!win){
+            win = new Ext.Window({
+                autoLoad:'popup.php?mod=farmasi_transaksi_apotik&cmd=regpidSearch&{MYSID}',
+                layout:'fit',
+                width:500,
+                height:600,
+                closeAction:'hide',
+                plain: true,
+				frame: true
+            });
+        }
+        win.show(this);
+    });
+	
+	$(document).keypress(function(e){
+		if(e.keyCode==119){
+			// create the window on the first click and reuse on subsequent clicks
+			if(!win){
+				win = new Ext.Window({
+					autoLoad:'popup.php?mod=farmasi_transaksi_apotik&cmd=regpidSearch&{MYSID}',
+					layout:'fit',
+					width:500,
+					height:600,
+					closeAction:'hide',
+					plain: true,
+					frame: true
+				});
+			}
+			win.show(this);
+		}
+	});
+	
+	$(document).ready(function(){
+		$("#datepicker").datepicker();
+	});
+	
+});
+</script>
+<table width="100%"  cellspacing="0"  >
+<tr>
+    <td align="center"><input name="bIPOP" type="button" id="bIPOP" value="IP/OP [F9]"  /></td>
+	<td align="center"><input name="bOTC" type="button" id="bOTC" value="OTC [F10]"  /></td>
+  </tr>
+  <tr>
+    <td width="50%">
+	<table width="100%"   >
+      <tr>
+        <td width="25%">Tanggal Trans </td>
+        <td width="25%"><div id="tanggal"></div></td>
+        <td width="25%">Tgl. Resep </td>
+        <td><div id="tglresep"></div></td>
+      </tr>
+      <tr>
+        <td>Nomor Resep </td>
+        <td><span >
+          <input name="no_resep" type="text" id="no_resep" value="{no_resep}"  readonly="" />
+        </span></td>
+        <td>Jml. Lmb Resep </td>
+        <td>
+		<div><input name="jml_lbr_resep" type="text" id="jml_lbr_resep" value="{jml_lbr_resep}" size="20"/>
+		</div>
+		</td>
+      </tr>
+    </table>
+	<table width="100%"   >
+      <tr>
+        <td width="25%">No. Registrasi </td>
+        <td>
+          <input name="noreg_new" type="text" id="noreg_new" value="{noreg_new}"  />
+		  <input name="noreg" type="text" id="noreg" value="{noreg}"  />
+        </td>
+      </tr>
+      <tr>
+        <td>No. RM </td>
+        <td><span >
+          <input name="pid" type="text" id="pid" value="{pid}"  />
+          <input name="bnorm" type="button" id="bnorm" value="[F8]"  />
+        </span>
+		<input id="datepicker" type="text">
+		</td>
+      </tr>
+      <tr>
+        <td>Nama Pasien </td>
+        <td>
+          <input name="nama_pasien" type="text" id="nama_pasien" value="{nama_pasien}"  style="width:98%;" />        </td>
+      </tr>
+      <tr>
+        <td>Jenis Kelamin </td>
+        <td><span >
+          <input name="sex" type="text" id="sex" value="{sex}"  style="width:50px;" />
+        Umur
+        <input name="age_year" type="text" id="age_year" value="{age_year}"  style="width:50px;" />
+        </span>Thn<span >
+        <input name="age_month" type="text" id="age_month" value="{age_month}"  style="width:50px;" />
+        </span>Bln<span >
+        <input name="age_day" type="text" id="age_day" value="{age_day}"  style="width:50px;" />
+        </span>Hari</td>
+      </tr>
+      <tr>
+        <td>Nomor HP/Telp </td>
+        <td><span >
+          <input name="notlp" type="text" id="notlp" value="{notlp}"  style="width:80%;" />
+        </span></td>
+      </tr>
+      <tr>
+        <td>Alamat</td>
+        <td><span >
+          <input name="alamat" type="text" id="alamat" value="{alamat}"  style="width:80%;" />
+        </span></td>
+      </tr>
+    </table>	</td>
+    <td><table width="100%"   >
+      <tr>
+        <td width="25%">Asal Pasien </td>
+        <td>{asal_pasien}</td>
+      </tr>
+      <tr>
+        <td>Tipe Pasien </td>
+        <td>{status_pasien}</td>
+      </tr>
+      <tr>
+        <td>Department</td>
+        <td>
+          <input name="dept_name" type="text" id="dept_name" value="{deptname}"  style="width:98%;" />        </td>
+      </tr>
+      <tr>
+        <td>Penjamin</td>
+        <td>
+          <input name="penjamin" type="text" id="penjamin" value="{penjamin}"  style="width:98%;" />        </td>
+      </tr>
+      <tr>
+        <td>Perusahaan</td>
+        <td>
+          <input name="perusahaan" type="text" id="perusahaan" value="{perusahaan}"  style="width:98%;" />        </td>
+      </tr>
+      <tr>
+        <td>Nama Dokter </td>
+        <td><span >
+          <input name="kode_dr" type="text" id="kode_dr" value="{kode_dr}"  />
+          <input name="dr_luar" type="text" id="dr_luar" value="{dr_luar}"  style="width:80%;" />
+          <input name="bdok" type="button" id="bdok" value="..."  />
+        </span></td>
+      </tr>
+    </table>
+      <table width="100%"   >
+        <tr>
+          <td width="60%"><textarea name="textfield" style="width:100%;"></textarea></td>
+          <td>
+		  <input name="jr" type="radio" value="0" /> 
+            Resep Obat Operasi<br />
+			<input name="jr" type="radio" value="1" /> 
+            Resep Bayi<br />
+			<input name="jr" type="radio" value="2" /> 
+            Resep Perawatan<br />			</td>
+        </tr>
+      </table></td>
+  </tr>
+  <tr>
+    <td colspan="2"><table width="100%"   >
+      <tr>
+        <td colspan="2">No</td>
+        <td>Dijamin</td>
+        <td>Nama Obat </td>
+        <td>Jml</td>
+        <td>Sat</td>
+        <td>Hrg Jual </td>
+        <td>Tuslah</td>
+        <td>Sub Total </td>
+        <td>Signa</td>
+        <td>Signa Tambahan </td>
+        <td>Subtot Jaminan </td>
+        <td>Dosis</td>
+        <td>Peringatan</td>
+        <td>Asal Items </td>
+        <td>Ket Brg </td>
+      </tr>
+      <tr>
+        <td>&nbsp;</td>
+        <td>&nbsp;</td>
+        <td>&nbsp;</td>
+        <td>&nbsp;</td>
+        <td>&nbsp;</td>
+        <td>&nbsp;</td>
+        <td>&nbsp;</td>
+        <td>&nbsp;</td>
+        <td>&nbsp;</td>
+        <td>&nbsp;</td>
+        <td>&nbsp;</td>
+        <td>&nbsp;</td>
+        <td>&nbsp;</td>
+        <td>&nbsp;</td>
+        <td>&nbsp;</td>
+        <td>&nbsp;</td>
+      </tr>
+    </table></td>
+  </tr>
+  <tr>
+    <td colspan="2"><table width="100%"   >
+      <tr>
+        <td colspan="2">&nbsp;</td>
+        <td width="40%" rowspan="2"><table width="100%"   >
+          <tr>
+            <td width="25%">TOTAL</td>
+            <td width="1%">:</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td>Total Jaminan </td>
+            <td>:</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td>Total Disc </td>
+            <td>:</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td>Total Setelah Disc </td>
+            <td>:</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td>Total Bayar </td>
+            <td>:</td>
+            <td>&nbsp;</td>
+          </tr>
+        </table></td>
+      </tr>
+      <tr>
+        <td width="35%">&nbsp;</td>
+        <td><table width="100%"   >
+          <tr>
+            <td width="25%">Total Tuslah : </td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td>Biaya Lain : </td>
+            <td>&nbsp;</td>
+          </tr>
+        </table></td>
+        </tr>
+    </table></td>
+  </tr>
+</table>
+
+<!-- end farmasi.apotik_transaksi --> 

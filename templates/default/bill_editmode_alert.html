@@ -1,0 +1,35 @@
+<!-- start bill_editmode_alert.html -->
+<script language="JavaScript" type="text/javascript">
+function doSubmit()
+{
+  if (document.forms['frmConfirm'].elements['theAction'][0].checked) {
+    {ACTIONSAVE}
+  } else if (document.forms['frmConfirm'].elements['theAction'][1].checked) {
+    {REFRESHTAMBAHAN}
+  }
+  window.close();
+}
+</script>
+<form name="frmConfirm" action="" method="post" onsubmit="javascript: doSubmit();">
+  <table width="100%"    >
+    <tr> 
+      <td bgcolor="#677E88"><font color="#FFFFFF">Konfirmasi Aksi</font></td>
+    </tr>
+    <tr bgcolor="#EAF6EC"> 
+      <td>Tagihan sedang dalam mode edit, pilih aksi yang akan dilakukan:</td>
+    </tr>
+    <tr> 
+      <td align="center" ><input type="radio" name="theAction" value="save">
+        Simpan 
+        <input type="radio" name="theAction" value="discard">
+        Discard 
+        <input type="radio" name="theAction" value="cancel">
+        Batal</td>
+    </tr>
+    <tr align="center"> 
+      <td > <input name="doAction" type="submit"  id="doAction" value="OK">
+      </td>
+    </tr>
+  </table>
+</form>
+<!-- end bill_editmode_alert.html -->

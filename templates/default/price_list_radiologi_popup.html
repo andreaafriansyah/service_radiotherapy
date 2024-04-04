@@ -1,0 +1,45 @@
+ <!-- start price_list_radiologi_popup -->
+<table width="100%"   cellpadding="3" >
+  <tr>
+    <td >&nbsp;{TITLE}</td>
+  </tr>
+</table>
+<table width="100%"  cellpadding="3" >
+<tr>
+<td>&nbsp;</td>
+</tr>
+
+	<tr>
+		<td>{Nama_Tes} : {NM_TEST}</td>
+	</tr>
+</table>
+<br>
+<table width="100%"  cellpadding="3"  >
+  <tr>
+    <td width="5%" rowspan="2" align="center" valign="middle" >{Kelas}</td>
+    <td align="center" valign="middle" >{STANDAR}</td>
+  </tr>
+  <tr>
+    <td width="6%" align="center" valign="middle"  style="display:none;">{Doctor}</td>
+    <td width="6%" align="center" valign="middle"  style="display:none;">{RS}</td>
+    <td width="6%" align="center" valign="middle"  style="display:none;">{SERVICE}</td>
+    <td width="6%" align="center" valign="middle"  style="display:none;">{LAIN}</td>
+    <td width="6%" align="center" valign="middle" >{TOTAL}</td>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+    <td>{VKelas}</td>
+    <td align="right" style="display:none;">{VDOC}</td>
+    <td align="right" style="display:none;">{VRS}</td>
+    <td align="right" style="display:none;">{VSERV}</td>
+    <td align="right" style="display:none;">{VLAIN}</td>
+    <td align="right">{VTOT}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+</table>
+<table width="100%"  cellpadding="3" >
+<tr>
+	<td align="center">
+	<input type="button"  name="cancel" value="{Tutup} Window" onClick="window.close();" >	</td>
+</table>
+<!-- end price_list_radiologi_popup -->

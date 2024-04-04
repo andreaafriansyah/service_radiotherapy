@@ -1,0 +1,60 @@
+<!-- start report_outstand_bill_new_excel.html -->
+<br>
+<table width="100%"  align="center"  cellspacing="0"  >
+  <tr>
+    <td colspan="8" align="center" >{RS NAME}<br />
+        {RS ADDRESS}, {RS CITY}<br />
+        {RS PHONE}<br />
+<br />
+OUTSTANDING BILL  REPORT </td>
+  </tr>
+  <tr>
+    <td rowspan="2" width="7%" align="center" >{NO}</td>
+    <td rowspan="2" width="7%" align="center" >{MRN}</td>
+    <td rowspan="2" width="30%" align="center" >{NAME}</td>
+    <td rowspan="2" width="15%" align="center" >{NOREG}</td>
+    <td rowspan="2" width="15%" align="center" >{ADM DATE}</td>
+    <td rowspan="2" width="15%" align="center" >AGE</td>
+    <td rowspan="2" align="center" >{WARD}</td>
+    <th rowspan="2"  >{TOTAL_AMOUNT} </th>
+	<th rowspan="2"  >{TOTAL_PAYMENT} </th>
+    <th rowspan="2"  >{TOTAL}</th>
+	<th colspan="5">Aging Period (in days)</th>
+	<td rowspan="2" >Notes</td>
+  </tr>
+  <tr>
+	<th align="center" >&lt;=0</th>
+	<th align="center" >0-15</th>
+	<th align="center" >16-30</th>
+	<th align="center" >31-60</th>
+	<th align="center" >&gt;60</th>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr {style_red}>
+  	<td align="center">{VNO}</td>
+    <td align="center">{VPID}</td>
+    <td>{VNAME}</td>
+    <td align="center"><span >{VNOREG}</span></td>
+    <td align="center">{VADM DATE}</td>
+	<td align="center">{VAGE}</td>
+    <td>{VWARD}</td>
+    <td align="right">{VTOTAL_AMOUNT} </td>
+	<td align="right">{VTOTAL_PAYMENT} </td>
+    <td align="right">{TOTAL}</td>
+	<td align="right" nowrap>{up0}</td>
+	<td align="right" nowrap>{up1}</td>
+	<td align="right" nowrap>{up2}</td>
+	<td align="right" nowrap>{up3}</td>
+	<td align="right" nowrap>{up4}</td>
+	<td>{VNOTES}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  <tr>
+    <td colspan="7" align="right">{TOTAL} &nbsp;&nbsp;&nbsp;</td>
+    <td align="right">{VTOTAL}</td>
+  </tr>
+</table>
+<br><br>
+<!--<input type="button" value = "{Tutup}" onClick="JavaScript:window.close();"  >
+&nbsp;{SAVE_TO_EXCEL}-->
+<!-- end report_outstand_bill_new_excel.html -->

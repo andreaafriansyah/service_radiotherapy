@@ -1,0 +1,121 @@
+<!-- start rl2_detail.html -->
+
+	<!--div class="tableInfo" style="margin:0;">{PRINT} {EXCEL}</div>
+	<br-->
+	<table width="100%" class="typ1 strp">
+		<div class="header">{MORBIDITAS}{JNSPASIEN}</div>
+		<thead>
+			<tr>
+				<th widtd="42" rowspan="2" align="center">
+					ICD X
+				</th>
+				<th widtd="248" rowspan="2" align="center">
+					{GOLONGAN SEBAB-SEBAB SAKIT}
+				</th>
+				<th colspan="12" align="center">
+					{KASUS BARU MENURUT GOLONGAN&nbsp;&nbsp;U M U R}
+				</th>
+				<th colspan="2" align="center">
+					{KASUS BARU} 
+					 {MENURUT SEX}
+				</th>
+				<th widtd="114" align="center">
+					{JUMLAH} 
+					 {KASUS BARU}
+				</th>
+				<th widtd="114" align="center">
+					{PERCENTASE}
+				</th>
+			</tr>
+			<tr>
+
+				<th widtd="55" align="center">
+					0-7hr
+				</th>
+				<th widtd="55" align="center">
+					8-28hr
+				</th>
+				<th widtd="55" align="center">
+					&lt;1th
+				</th>
+				<th widtd="55" align="center">
+					1-4th
+				</th>
+				<th widtd="55" align="center">
+					5-9th
+				</th>
+				<th widtd="55" align="center">
+					10-14th
+				</th>
+				<th widtd="55" align="center">
+					15-19th
+				</th>
+				<th widtd="55" align="center">
+					20-44th
+				</th>
+				<th widtd="55" align="center">
+					45-54th
+				</th>
+				<th widtd="55" align="center">
+					55-59th
+				</th>
+				<th widtd="55" align="center">
+					60-69th
+				</th>
+				<th widtd="55" align="center">
+					&gt;70th
+				</th>
+				<th widtd="79" height="12" align="center">
+					{L}
+				</th>
+				<th widtd="56" align="center">
+					{P}
+				</th>
+				<th align="center">
+					{L}+{P}
+				</th>
+				<th align="center">
+					{L}+{P}
+				</th>
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<!--{PARENT}-->
+			<!-- {PARENT}{CHILD} -->
+			<!--{JUMLAH} -->
+			<tr>
+				<td height="12" align="center">{kode}</td>
+				<td>{nama}</td>
+				<td align="center">{3}</td>
+				<td align="center">{4}</td>
+				<td align="center">{5}</td>
+				<td align="center">{6}</td>
+				<td align="center">{7}</td>
+				<td align="center">{8}</td>
+				<td align="center">{9}</td>
+				<td align="center">{10}</td>
+				<td align="center">{15}</td>
+				<td align="center">{16}</td>
+				<td align="center">{17}</td>
+				<td align="center">{18}</td>
+				<td align="center">{11}</td>
+				<td align="center">{12}</td>
+				<td align="center">{13}</td>
+				<td align="center">{14} %</td>
+			</tr>
+	<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+		<tfoot>
+			<tr>
+				<td colspan="17" align="right"><b>Total Keseluruhan Pasien</b></td>
+				<td align="center"><b>{VTOTAL_AKHIR}</b></td>
+			</tr>
+				<!--tr><td colspan="18">{PRINT} {EXCEL}</td></tr-->
+			</tfoot>
+	</table>
+
+	</div>
+</div>
+<!-- end rl2_detail.html -->
+

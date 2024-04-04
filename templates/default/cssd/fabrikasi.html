@@ -1,0 +1,109 @@
+
+<!-- start doing_fabrikasi.html -->
+	<script>
+		function PopupCariItem() {
+        		NewWindow('?mod=cssd_noheader&cmd=pilih_stok','Pilih_Item', 800, 600,'yes');
+		}
+
+		function addItem(kode_terima_detail, kode_brg, nama_brg, satuan, harga, is_tambahan = '') {
+			if($('[data-kode="'+kode_terima_detail+'"]').length > 0) {
+				alert(`Stok ${kode_terima_detail} Barang ${nama_brg} Sudah Ada Dalam List`);
+				return false;
+			}
+			$('#list_barang tbody').append(`<tr data-kode="${kode_terima_detail}">
+					<td>${kode_brg}</td>
+					<td>${kode_terima_detail}</td>
+					<td>${nama_brg}</td>
+					<td><input type="text" name="description[]"></td>
+					<td>${satuan}</td>
+					<td>${harga}</td>
+				<td><input type="hidden" name="kode_terima_detail[]" value="${kode_terima_detail}"></td>
+				</tr>
+			`);	
+		}
+
+		$(document).ready(function() {
+			$(document).on('submit', '.forms', function() {
+				if(confirm('Stok Yang Dipilih Akan Diubah Menjadi 1 Barang Fabrikasi, Pastikan Stok Atau Kode Asset Yang Dipilih Sudah Sesuai. Lanjutkan Proses?')) {
+					return true;
+				}
+				return false;
+		});
+		});
+	</script>
+<div class="general-container">
+<form method="post" id="myForm" name="myForm" action="index.php?mod=cssd&cmd=act_fabrikasi" autocomplete="off" class="forms">
+    <input type='hidden' id='sum_aktif' value='0'/>
+    <input type="hidden" name="id" value="{ID}" />
+    <input type="hidden" name="act" id="act" value="{ACT}" />
+
+    <header>
+        <div class="search-toggle"></div>
+
+        {TITLE}
+    </header>
+
+<div class="padding-10 form-bg">
+    <fieldset class="sxt">
+                <div>
+                    <label>Kode Fabrikasi</label>
+                    <input type="text" name="kode_fabrikasi" id="kode_brg" value="{VKODE_BRG}" required>
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>Nama Item Fabrikasi</label>
+                    <input type="text" name="nama_brg" id="nama_brg" value="{VNAMA_BRG}" required>
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>Satuan</label>
+                    <input type="text" name="satuan" id="satuan" value="{VSATUAN}" required>
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>Estimasi Harga</label>
+                    <input type="text" name="estimasi_harga" value="{VESTIMASI_HARGA}">
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>Status</label>
+                    <input type="radio" name="is_aktif" value="t" {CHK_AKTIF1}> Aktif
+                    <input type="radio" name="is_aktif" value="f" {CHK_AKTIF2}> Non Aktif
+                </div>
+            </fieldset>
+        </div>
+    <div class="listing">
+	    <input style="margin: 10px;" type="button" class="btn btn-primary" name="btn_add_barang" value="{{Tambah Barang}}" onclick="PopupCariItem();" />
+<table width="100%" id="list_barang" class="typ1 strp">
+<thead>
+    <tr>
+	<th width="5%">{{Kode Barang}}</td>
+	<th width="5%">{{Kode Asset}}</td>
+	<th width="20%">{{Nama Barang}}</th>
+	<th width="5%">{{Keterangan}}</th>
+	<th width="5%">{{Satuan}}</th>        
+        <th width="5%">{{Estimasi Harga}}</th>        
+	<th width="5%">{{Action}}</th>        
+    </tr>   
+ </thead>
+ <tbody>
+ </tbody>
+</table>
+</div>
+    <footer>
+        <div {SHOWBTN_SAVE}>
+		<input class="btn btn-primary" type="submit" value="{{Proses}}" name="btn_submit" id="btn_submit" type="submit" {DISABLE} />
+	    <input class="btn btn-default" type="button" value="{{Kembali}}" name="btn_back" onclick="window.location.replace('?mod=cssd&cmd=list_penerimaan');" style="float:left"/>
+        </div>
+	</footer>
+
+</div>
+</div>
+<!-- end penerimaan_cssd.html -->
+
+
+

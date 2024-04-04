@@ -1,0 +1,540 @@
+<!-- START: accounting_manual_jurnal_ar.html --> 
+<script src="assets/jquery_select2/select2.full.min.js"></script>
+<link rel="stylesheet" href="assets/jquery_select2/select2.css">
+<style type="text/css">
+
+        form fieldset div span{
+                padding: 0px 0 ;
+                margin:0px 0 ;
+        }
+
+        .select2-container--default .select2-selection--single{
+                padding-left: 5px !important;
+        }
+
+        .select2-results{
+                font-size: 80%;
+        }
+</style>
+<script language="javascript">
+// ADDED by hardi - JOCODE harus diisi 08/05/2009
+function cek_form()
+{
+  var coa;
+  var jo;
+  var ref=MWJ_findObj('reference');
+  var pid=MWJ_findObj('pid');
+  var tmp = Array();
+  {MAP}
+  for (i=0; i < {NUMLINE}; i++)
+  {
+    coa = MWJ_findObj('coacode_detail['+tmp[i]+']');
+    jo = MWJ_findObj('jocode_detail['+tmp[i]+']');
+
+    if ((parseFloat(coa.value)>=115110) && (parseFloat(coa.value)<=115460))
+  	{
+  		if (jo.value=='') 
+  		{
+  		alert('JOCODE Harus DiIsi.');
+  		jo.focus();
+  		return false;
+  		}
+  	}else if (pid.value=='')
+  	{
+  		alert('Harap memilih Costumer');
+  		pid.focus();
+  		return false;
+  	}
+  	else if (ref.value=='')
+  	{
+  		alert('Harap masukkan Nomor Inv/Reference');
+  		ref.focus();
+  		return false;
+  	}
+  	else
+  	{
+      return true;
+    }
+  }
+}
+  //end added
+
+function hitung_balance()
+{
+  restore_moneyval();
+
+  var totdeb = 0.0;
+  var totcre = 0.0;
+  var unbal = 0.0;
+  var ret;
+  var tmp = Array();
+  var deb;
+  var cre;
+  var oldval;
+
+  {MAP}
+  oldval = MWJ_findObj('unbal').innerHTML;
+
+
+  MWJ_findObj('unbal').innerHTML = '<font color=red>(COUNTING ...)</font>';
+  for (i=0; i < {NUMLINE}; i++)
+  {
+    deb = MWJ_findObj('debet['+tmp[i]+']');
+    cre = MWJ_findObj('credit['+tmp[i]+']');
+    if (deb.value=='') deb.value = 0;
+    if (cre.value=='') cre.value = 0;
+    if (!checkBlankAndNumber(deb)){deb.value=0; MWJ_findObj('unbal').innerHTML = oldval; return false};
+    if (!checkBlankAndNumber(cre)){cre.value=0; MWJ_findObj('unbal').innerHTML = oldval; return false};
+    totdeb += parseFloat(deb.value);
+    totcre += parseFloat(cre.value);
+  }
+
+  unbal = totdeb - totcre;
+  MWJ_findObj('balance').value = unbal;
+
+  ret = new Number(Math.round(unbal*100000)/100000);
+  MWJ_findObj('unbal').innerHTML = '<font color=red>' + ret.toLocaleString().replace(/[,\.]00$/, '') + '</font>';
+
+  ret = new Number(Math.round(totdeb*100000)/100000);
+  MWJ_findObj('tdeb').innerHTML = '<font color=red>' + ret.toLocaleString().replace(/[,\.]00$/, '') + '</font>';
+
+  ret = new Number(Math.round(totcre*100000)/100000);
+  MWJ_findObj('tcre').innerHTML = '<font color=red>' + ret.toLocaleString().replace(/[,\.]00$/, '') + '</font>';
+
+  //MWJ_findObj('unbal').innerHTML = '<font color=red>' + totdeb + '</font>';
+  set_moneyval();
+}
+
+function chek_values(frm)
+{
+  restore_moneyval();
+
+	var totcre = 0.0;
+	var tmp = 0;
+  
+	if (!checkBlank(frm.reference)) return false;
+
+  document.frm.savenow.value = 'Checking ...';
+  
+  totcre = parseFloat(MWJ_findObj('credit['+tmp+']').value);
+  
+	  if (totcre == 0)
+	  {
+		if (confirm('Nilai transaksi kosong. Tetap Simpan ?')) 
+		{
+		  document.frm.savenow.disabled = true;
+		  document.frm.save.value = 't';
+		  document.frm.submit();
+		}
+	  }
+	  else
+	  {
+		if (confirm('Save Transaksi ?')) 
+		{
+		  document.frm.savenow.disabled = true;
+		  document.frm.save.value = 't';
+		  document.frm.submit();
+		}
+	  }
+  document.frm.savenow.value = ' SAVE TRANS ';
+  set_moneyval();
+  return false;
+}
+
+function getSuplier()
+{
+	var ids = document.getElementById("pid").value;
+	//alert("nilai ="+ids)
+	NewWindow('?mod=no_invoice&cmd=pop_up_inv&{SID}&reff=1&coid='+ids,'searchInvAP', 800, 500, 'yes'); return false();
+}
+
+function chek_values_old(frm)
+{
+  var totdeb = 0.0;
+  var totcre = 0.0;
+  var unbal = 0.0;
+  var ret;
+  var tmp = Array();
+
+  {MAP}
+	
+	if (!checkBlank(frm.reference)) return false;
+
+  document.frm.savenow.value = 'Checking ...';
+  for (i=0; i < {NUMLINE}; i++)
+  {
+    if (!checkBlankAndNumber(MWJ_findObj('debet['+tmp[i]+']'))) return false;
+    if (!checkBlankAndNumber(MWJ_findObj('credit['+tmp[i]+']'))) return false;
+    totdeb += parseFloat(MWJ_findObj('debet['+tmp[i]+']').value);
+    totcre += parseFloat(MWJ_findObj('credit['+tmp[i]+']').value);
+  }
+  
+  unbal = totdeb - totcre;
+  if (unbal != 0)
+  {
+    ret = new Number(Math.round(unbal*100000)/100000);
+    alert('INPUT ERROR: Nilai Belum balance = ' + ret.toLocaleString().replace(/[,\.]00$/, ''));
+    document.frm.savenow.value = ' SAVE TRANS ';
+    return false;
+  }
+  if (totdeb == 0)
+  {
+    if (confirm('Nilai transksi kosong. Tetap Simpan ?')) 
+    {
+      document.frm.savenow.disabled = true;
+      document.frm.save.value = 't';
+      document.frm.submit();
+    }
+  }
+  else
+  {
+    if (confirm('Save Transaksi ?')) 
+    {
+      document.frm.savenow.disabled = true;
+      document.frm.save.value = 't';
+      document.frm.submit();
+    }
+  }
+  document.frm.savenow.value = ' SAVE TRANS ';
+  return false;
+}
+
+function showNama(no_reference,vgaaid)
+{
+	
+	
+	MWJ_findObj('reference',0).value=no_reference;
+	MWJ_findObj('idgl',0).value=vgaaid;
+	//MWJ_findObj('banyak',0).focus();
+	
+}
+
+//automatisasi ppn pph ========
+function ceklist_ppn(){
+    if($('#cbx_ppn').attr('checked')) {
+        hitung_ppn();
+        $(".trppn").show();
+    }else{
+        $(".trppn").hide();
+    }
+}
+function ceklist_pph(){
+    if ($('#cbx_pph').attr('checked')) {
+        $("#persenpph").trigger("change");
+        $(".trpph").show();
+    } else {
+        $(".trpph").hide();
+    }
+}
+
+function calculate_total(){
+    restore_moneyval();
+
+    var total = 0;
+    $( ".moneyval" ).each(function() {
+      if(this.value!='')
+      total += parseFloat(this.value);
+    });
+
+    ret = new Number(Math.round(total * 100000) / 100000);
+    MWJ_findObj('tcre').innerHTML = '<font color=red>' + ret.toLocaleString().replace(/[,\.]00$/, '') + '</font>';
+
+    if($('#cbx_pph').attr('checked')) hitung_pph(frm.persenpph, 'calc');
+
+    if($('#cbx_ppn').attr('checked')) hitung_ppn('calc');
+
+    set_moneyval();
+}
+
+function hitung_pph(myelement, from = ''){
+    if (from == '') restore_moneyval();
+    
+    var total = 0;
+    $( ".moneyval" ).each(function() {
+      if(this.value!='')
+      total += parseFloat(this.value);
+    });
+    
+    if(myelement.id=='pphnominal'){
+        
+        if(myelement.value=='')
+        frm.persenpph.value='0';
+        else
+        frm.persenpph.value= myelement.value/total*100;
+    }
+    else{
+        
+        if(myelement.value=='')
+            frm.pphnominal.value='0';
+        else
+            frm.pphnominal.value=total*myelement.value/100;
+        
+    }
+ 
+    if (from == '') set_moneyval();   
+}
+
+function hitung_ppn(from = ''){
+    if (from == '') restore_moneyval();
+    
+    var total = 0;
+    $( ".moneyval" ).each(function() {
+      if(this.value!='')
+      total += parseFloat(this.value);
+    });
+
+    ppnpersen = parseFloat(frm.ppnpersen.value) / 100;
+
+    frm.ppnnominal.value=total* ppnpersen;
+
+    if (from == '') set_moneyval();
+}
+
+</script>
+
+<div class="general-container">
+
+    <form name="frm" id="frm" action="" method="post" class="forms">
+        <header><div class="search-toggle">{DOCID} - {DTYPE}</div> {OPS} Jurnal A/R</header>
+        <input type="hidden" name="save" value="f" id="save">
+        <div class="padding-10 form-bg">
+            <fieldset class="sxt">
+                <div>
+                    <label class="float-fix">Tgl. Dokumen</label>
+                    <input class="float" style="width: 80%; text-align: center;" type=text class=textbox name="trans_date" value="{TRANS_DATE}" size=11 maxlength=10>
+                    <span class="float fas fa-calendar-alt append" onClick="return showCalendar('trans_date', 'dd-mm-y')"></span>
+                </div>
+                <div>
+                    <label>Nomor Faktur/ Tagihan</label>
+                    <!-- <input type="text" name="reference" class="textbox" size="30" value="{REFERENCE}"  id="reference"> -->
+                    <input type="text" name="reference" class="textbox" size="30" value="Auto Generated by System"  id="reference" disabled> 
+                </div>
+            </fieldset>
+            <fieldset style="width: 58.34%">
+                <fieldset class="thd">
+                    <div>
+                        <label class="float-fix">Tanggal Jatuh Tempo</label>
+                        <input class="float" style="width: 80%; text-align: center;" type="text" name="duedate" id="duedate" value="{DUEDATE}" size=11 maxlength=10> 
+                        <span class="float fas fa-calendar-alt append" onClick="showCalendar('duedate', 'dd-mm-y')"></span>
+                    </div>
+                </fieldset>
+                <fieldset class="sxt">
+                    <div>
+                        <label>Tgl Input</label>
+                        <span>{EDATE}</span>
+                    </div>
+                </fieldset>
+                <fieldset class="fth">
+                    <div>
+                        <label>Mata Uang</label>
+                        {CURR}
+                    </div>
+                </fieldset>
+                <fieldset class="fth">
+                    <div>
+                        <label>Kurs Valuta Asing</label>
+                        {CRATE}
+                    </div>
+                </fieldset>
+                <fieldset>
+                    <div>
+                        <label>Pelanggan</label>
+                        {COSTUMER}
+                    </div>
+                </fieldset>
+  
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>Keterangan</label>
+                    <textarea name="description" >{DESCC}</textarea>
+                </div>
+            </fieldset>
+        </div>
+
+        {BHIDE}
+        <h3>Additional Info (Only If Applicable)</h3>
+        {EHIDE}
+        <table width="100%" border="0" cellpadding="1" cellspacing="1">
+        {BHIDE}
+        <tr>
+        <td width="16%" valign="middle" class="grayed">JO#</td>
+        <td width="1%" valign="middle">:</td>
+        <td width="83%" valign="middle">
+        <input type=text class=textbox id=jocode name=jocode size=45 maxlength=45 value="{JOCODE}">
+        <input type="hidden" name="joid" value="{JOID}">
+        <img src="images/search.gif" 
+        style="border: 1px solid rgb(204, 204, 204);" 
+        onclick="NewWindow('?mod=ppic_noheader&cmd=pop_all_jo&mode=accounting_add_journal&key=' + frm.jocode.value +'&{SID}','searchJoAcc', 600, 500, 'no'); return false();" align="absmiddle" height="16" width="16">
+        </td>
+        </tr>
+        <tr>
+        <td valign="middle" class="grayed">Cost Center </td>
+        <td valign="middle">:</td>
+        <td valign="middle">&nbsp;{ACC}</td>
+        </tr>
+        {EHIDE}
+        </table>
+        {ERR}
+
+        <input type="hidden" name="numline" value="{NUMLINE}">
+        <input type="hidden" name="balance" value="{BALANCE}">
+
+        <table width="100%" class="typ1">
+            <thead>
+                <tr>
+                    <td width="15%" align="center" valign="middle" ><strong>GL Account </strong></td>
+                    <td align="center" valign="middle" ><strong>Keterangan</strong></td>
+                    <td width="20%" align="center" valign="middle" ><strong>Cost Center</strong></td>
+                    <td width="15%" align="center" valign="middle" ><strong>Nominal</strong></td>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- BEGIN DYNAMIC BLOCK: row -->
+                <tr>
+                    <td valign="top" align="center">
+                        <input type="text" name="coacode_detail[{GLTDID}]" style="width: 80%;" value="{COA}">
+                        <i class="fas fa-search" onclick="NewWindow('?mod=accounting_noheader&cmd=pop_all_coa_nonAdmin&from=manual_ar&gltdid={GLTDID}&key=' + MWJ_findObj('coacode_detail[{GLTDID}]').value +'&{SID}','searchCOA', 600, 500, 'yes'); return false;"></i>
+                    </td>
+                    <td valign="top"><input type="text" name="detailnote[{GLTDID}]" value="{DESC}"><span>{COANAME}</span></td>
+                    <td valign="top" align="center" nowrap>{CC}</td>
+                    <td valign="top"><input type="text" name="credit[{GLTDID}]" onkeyup="entryFormatMoneyFloat(this);" class="moneyval" value="{CRE}" style="text-align:right" size="15" onchange="calculate_total();" ><i>{CREO}</i></td>
+                </tr>
+                <!-- END DYNAMIC BLOCK: row -->
+            </tbody>
+            <tfoot>
+                <tr class="rowSum">
+                    <td colspan="2" style="text-align:left"><strong><input type="checkbox" id="cbx_ppn" name="cbx_ppn" onclick="ceklist_ppn();" value="t" {CPPN} />Plus PPn&nbsp;&nbsp;&nbsp;<input type="checkbox" id="cbx_pph" name="cbx_pph" onclick="ceklist_pph();" value="t" {CPPH} />Plus A/P - TAX</strong></td>
+                    <td align="right"><strong>T O T A L</strong></td>
+                    <td width="2%" align="right" valign="middle"><div id="tcre" name="tcre">{TCRE}</div></td>
+                </tr>
+                <tr class="trppn" style="display: {DPPN};">
+                    <td colspan="3" style="text-align:right">
+                        <strong>PPn : </strong>
+                        <input type="text" onkeypress="return cek_angka(event);" name="ppnpersen" id="ppnpersen" value="11" style="text-align: right; width: 35px;" size="3" onchange="hitung_ppn()" />  
+                        % =
+                    </td>
+                    <td style="vertical-align: middle; text-align: right;">
+                       <!--  <div id="tppn" name="tppn">{PPN}</div> -->
+                        <input type="text" onkeypress="return cek_angka(event);" name="ppnnominal" id="ppnnominal" value="{PPN}" style="text-align: right;" size="15" onchange="hitung_ppn(this)" readonly="readonly" />
+                    </td>
+                </tr>
+                <tr class="trpph" style="display: {DPPH};">
+                    <td colspan="3" style="text-align:right"><span class="ppd" style="position: inherit;"><strong>A/P - TAX :</strong></span>
+                     {CBCAP} 
+                     <input type="text" onkeypress="return cek_angka(event);" name="persenpph" id="persenpph" size="1" maxlength="2" value="{VPERPPH}" style="text-align: right; width:10%" onchange="hitung_pph(this)" />
+                     <span class="apd">%</span></td>
+                    <td style="vertical-align: middle; text-align: right;">
+                        <!-- <div id="tpph" name="tpph">{PPH23}</div> -->
+                         <input type="text" onkeypress="return cek_angka(event);" name="pphnominal" id="pphnominal" onkeyup="entryFormatMoneyFloat(this);" value="{PPH23}" style="text-align: right;" size="15" onchange="hitung_pph(this)" />
+                    </td>
+                </tr>
+            </tfoot>
+        </table>
+        <footer>
+            <div class="left">
+                <input class="btn btn-default" type="submit" name="addline" value="Tambah Baris Detail Journal" align="left" onclick="restore_moneyval();" /> 
+                <!-- <input class="btn btn-default" type="button" name="btncall" value="Kalkulasi" onclick="frm.addline.value='';frm.save.value='f';restore_moneyval();this.form.submit();set_moneyval();" /> -->
+            </div>
+            <input class="btn btn-primary" type="button" name="savenow" value=" SIMPAN TRANSAKSI " onclick="var x=cek_form();if (x==true){chek_values(frm);}" /> 
+        </footer>
+    </form>
+
+    <script language="javascript">{ALERT}</script>
+
+    <!-- BEGIN DYNAMIC BLOCK: approval -->
+
+        <!-- BEGIN DYNAMIC BLOCK: approval_form -->
+        <form name="frm3" id="frm3" action="" method="post" class="forms">
+            <header>Approval Note</header>
+            <div class="padding-10 form-bg">
+                <fieldset>
+                    <div>
+                        <textarea name="alnote"></textarea>
+                    </div>
+                </fieldset>
+            </div>
+            <footer>
+                <input type="hidden" name="gltid" value="{GLTID}">
+                <input type="hidden" name="alstatus">
+                <div class="left">
+                    <input class="btn btn-default" name="Input" type="button" class="button" value="Reject" onClick="if (confirm('Reject ?')) {frm3.alstatus.value=0;frm3.submit();}">
+                </div>
+                <input class="btn btn-primary" name="button3" type="button" class="button" onClick="if (confirm('Approve Now?')) {frm3.alstatus.value=1;frm3.submit();}" value="Approve">
+            </footer>
+        </form>
+
+        <!-- END DYNAMIC BLOCK: approval_form -->
+
+        <table width="100%" class="typ1 strp">
+            <div class="header">Approval History</div>
+            <thead>
+                <tr>
+                    <td width="18%" align="center"><strong>Date</strong></td>
+                    <td width="64%" align="center"><strong>Notes</strong></td>
+                    <td width="18%" align="center"><strong>By</strong></td>
+                    <td align="center"><strong>Approval</strong></td>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- BEGIN DYNAMIC BLOCK: riw -->
+                <tr>
+                    <td align="center" valign="top">{TGL}</td>
+                    <td align="left" valign="top">{NOTE}</td>
+                    <td align="left" valign="top">{BY}</td>
+                    <td align="left" valign="top">{STATUS}</td>
+                </tr>
+                <!-- END DYNAMIC BLOCK: riw -->
+            </tbody>
+        </table>
+        
+    <!-- END DYNAMIC BLOCK: approval -->
+
+
+
+
+</div>
+
+<script type="text/javascript">
+  $( document ).ready(function() {
+		$('.dccnya').select2();
+    set_moneyval();
+
+    ret = new Number(Math.round({TCRE} * 100000) / 100000);
+    MWJ_findObj('tcre').innerHTML = ret.toLocaleString().replace(/[,\.]00$/, '');
+
+    /*ret = new Number(Math.round({PPN} * 100000) / 100000);
+    MWJ_findObj('tppn').innerHTML = ret.toLocaleString().replace(/[,\.]00$/, '');
+
+    ret = new Number(Math.round({PPH23} * 100000) / 100000);
+    MWJ_findObj('tpph').innerHTML = ret.toLocaleString().replace(/[,\.]00$/, '');*/
+  });
+
+  function restore_moneyval()
+  {
+    $('.moneyval').each(function() {
+      nilai = $(this).val();
+      $(this).val(restoreMoneyValueFloatFromStr(nilai));
+    });
+  }
+
+  function set_moneyval()
+  {
+    $('.moneyval').each(function() {
+      nilai = $(this).val();
+      $(this).val(float2FormatMoney(nilai));
+    });
+  }
+
+    function cek_angka(e,id){
+        var ank=e.charCode? e.charCode : e.keyCode;
+        
+        if (ank!=8){
+            if (ank<46||ank==47||ank>57){
+                return false;
+            }
+        }
+    }
+</script>
+
+<!-- end accounting_manual_jurnal_ar -->

@@ -1,0 +1,63 @@
+<!-- B:add_tenaga_medis.html -->
+<script>
+function submit_form(frm)
+{	
+	if(!checkBlank(frm.status)) return false;
+    frm.aksi.value = 'ok';
+    frm.aksi.submit();
+}
+
+</script>
+
+<div class="general-container">
+
+    <form name="frm" id="frm" method="POST" action="" onsubmit="return submit_form(this);" class="forms">
+        <input type="hidden" name="aksi" id="aksi" value="" />
+        <input type="hidden" name="tmid" id="tmid" value="{vtmid}" />
+        <header>{TAMBAH}</header>
+        <div class="padding-10 form-bg">
+            <fieldset class="thd">
+                <div>
+                    <label>{deskripsi}</label>
+                    <input type="text" name="desc" id="desc" value="{vdescription}" size="50"/>
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>{title}</label>
+                    <input type="text" name="etitle" id="etitle" value="{vtitle}">
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>{dipake_rl1}</label>
+                    <span>
+                        <input type="checkbox" name="rl1" id="rl1" {vrl1}> Pilih
+                    </span>
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>{dipake_rl2}</label>
+                    <span>
+                        <input type="checkbox" name="rl2" id="rl2" {vrl2}> Pilih
+                    </span>
+                </div>
+            </fieldset>            
+            <fieldset class="sxt">
+                <div>
+                    <label>{for_doctor}</label>
+                    {VSTATUS}
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <div class="left">
+                <input class="btn btn-default" type="button" name="batal"  value="{BATAL}" onclick="window.location.replace('?mod=masterdata_tenaga_medis&{SID}')" />
+            </div>
+            <input class="btn btn-primary" type="submit" name="Submit" value="{Tambah}"  />
+        </footer>
+    </form>
+
+</div>
+<!-- E:add_tenaga_medis.html -->

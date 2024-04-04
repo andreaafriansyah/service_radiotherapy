@@ -1,0 +1,68 @@
+<div class='popwrap'>
+	<form method="POST" class="forms clear">
+		<header>{{List Of Cicilan}}</header>
+	    <table width="100%" class="typ1 strp">
+			<thead>
+				<th>Tanggal Cicilan</th>
+				<th>{{No. PO}}</th>
+				<th>Invoice</th>
+				<th>Nominal</th>
+				<th>PPN</th>
+				<th>Nominal+PPN</th>
+				<th>Pilih</th>
+			</thead>
+			<tbody>
+				<!-- BEGIN DYNAMIC BLOCK: listItem -->
+				<tr> 
+					<td align="center">{tgl_cicilan}</td>
+					<td align="center">{no_po}</td>
+					<td align="center">{invoice}</td>
+					<td align="right">{vnominal}</td>
+					<td align="right">{ppn_rp}</td>
+					<td align="right">{total}</td>
+					<td align="center">
+						<input type="checkbox" id="pilih_cicilan{id}" name="pilih_cicilan[]" value="{nominal}">
+						<input type="hidden" name="id_cicilan[]" id="id_cicilan{id}" value="{id}" />
+					</td>
+				</tr>
+				<!-- END DYNAMIC BLOCK: listItem -->
+			</tbody>
+			<tfoot>
+				<tr>
+					<td colspan="7" align="right">
+						<input type="hidden" id="total" name="total"> 
+						<input class="btn btn-default" type="button" name="input" value="  O K  " onclick="input_cicilan()"> 
+					</td>
+				</tr>
+			</tfoot>
+		</table>
+	</form>
+</div>
+
+<script type="text/javascript">
+	function input_cicilan(){
+    
+      var pilih_cicilan     = document.getElementsByName('pilih_cicilan[]');
+      var id_cicilan     = document.getElementsByName('id_cicilan[]');
+      var total = 0;
+      var myid_cicilan = '';
+
+      for(var i=0; i<pilih_cicilan.length; i++) {
+      	  if(pilih_cicilan[i].checked)	
+          total = total + parseFloat(pilih_cicilan[i].value);
+      	  myid_cicilan += id_cicilan[i].value + ',';
+      }
+      myid_cicilan = myid_cicilan.replace("undefined", "")
+	  temp_retid_length = myid_cicilan.length;
+	  temp_retid_terakhir = myid_cicilan.substr((temp_retid_length-1),1);
+	  if(temp_retid_terakhir == ',') 
+		myid_cicilan = myid_cicilan.substr(0,(temp_retid_length-1));
+
+      window.opener.document.getElementById('mycicilan').innerHTML = entryFormatMoneyFloat_val(total);
+      window.opener.document.getElementById('cicilan').value = total;
+      window.opener.document.getElementById('id_cicilan').value = myid_cicilan;
+      window.opener.hitungTotal();
+      window.close();
+
+  }
+</script>

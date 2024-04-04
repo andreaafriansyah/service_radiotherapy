@@ -1,0 +1,49 @@
+<!-- START: ulang_tahun.html -->
+
+<script type="text/javascript">
+    function selectPasien (rm)
+    {
+        window.opener.top.location.replace('index5.php#m/patient/patient_profile/?pid='+rm);
+        window.close();
+    }
+</script>
+
+<div class="popwrap">
+    <div class="popcontent">
+        <table width="100%" class="typ1 strp">
+            <div class="header">{TITLE}</div>
+            <thead align="center">
+                <tr>
+                    <th width="5%">{NO}</th>
+                    <th width="10%">{NO_REG}</th>
+                    <th>{NAMA_PASIEN} / {NO_RM}</th>
+                    <th width="15%">{KELAS_DIMINTA}</th>
+                    <th width="15%">{KELAS_DITEMPATI}</th>
+                    <th width="10%">{STATUS}</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- BEGIN DYNAMIC BLOCK: row -->
+                <tr> 
+                    <td align="left">{VNO}</td>
+                    <td align="left">{VNOREG}</td>
+                    <td align="left">
+                        <a href='#' onclick="selectPasien({IDPASIEN});">{NAMA}</a>
+                        <span>{VNO_RM}</span>
+                    </td>
+                    <td align="left">{VKELAS_DIMINTA}</td>
+                    <td align="left">{VKELAS_DITEMPATI}</td>
+                    <td align="left">{VSTATUS}</td>
+                </tr>
+                <!-- END DYNAMIC BLOCK: row -->
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td colspan="7" align="right" class="paging">{PREVNEXT}&nbsp;</td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+</div>
+
+<!-- END: ulang_tahun.html -->

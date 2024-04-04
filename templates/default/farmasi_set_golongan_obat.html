@@ -1,0 +1,148 @@
+<!-- start farmasi_set_golongan_obat -->
+<div id="content" class="general-container">
+<script language="javascript">
+
+function tampilGolongan() {
+    var kode_obat = $("#kode_obat").val();
+    $.post('?mod=farmasi_get_gol_obat',{kode_obat:kode_obat},
+            function(data) {
+                var hasil = $.evalJSON(data);
+                
+                if(hasil[0].status=='1'){
+                    clearList();
+                    
+                    for(var i=1;i<hasil.length;i++) {                                
+                        addItem(hasil[i].gid,hasil[i].kode_golongan,hasil[i].golongan);
+                    }
+                } else {
+                    clearList();
+                }
+            }
+        );
+}
+
+function addItem(gid,kode_gol_list, golongan)
+{
+	var tblList     = document.getElementById("list_golongan");
+    var tblBody     = tblList.tBodies[0];
+	var lastRow     = tblBody.rows.length;
+	var row         = tblBody.insertRow(lastRow);
+    
+    row.setAttribute("class", "odd");
+    
+    var newCell = row.insertCell(0);
+    newCell.align ="center";
+	newCell.innerHTML = lastRow+1;
+    
+    var newCell = row.insertCell(1);
+	newCell.innerHTML = golongan+"<input type='hidden' name='gol[]' id='gol[]' value='"+golongan+"' />";
+    newCell.innerHTML+= "<input type='hidden' name='gid[]' id='gid[]' value='"+gid+"' />";
+    newCell.innerHTML+= "<input type='hidden' name='kode_gol_list[]' id='kode_gol_list[]' value='"+kode_gol_list+"' />";
+
+	var newCell = row.insertCell(2);
+    newCell.align ="center";
+	newCell.innerHTML = "<a href=\"#bottom\"><img src=\"images/mark1.gif\" onclick=\"removeGol('"+gid+"','"+lastRow+"')\" border=\"0\" title=\"Remove item\" /></a>";
+}
+
+function clearList() {
+	var tblList     = document.getElementById("list_golongan");
+    var tblBody     = tblList.tBodies[0];
+	var lastRow     = tblBody.rows.length;
+    
+    for(var i=lastRow-1;i>=0;i--) {
+		tblBody.deleteRow(i);
+	}
+}
+
+function removeGol(gid,id) {
+    
+    var vkodeObat = $("#kode_obat").val();
+    var gol       = document.getElementsByName('gol[]')[id].value;   
+    if(confirm('Golongan '+gol+' akan dihapus?'))
+    {
+        $.post("?mod=set_gol_exec",{gid:gid,act:'2'},
+            function (data) {
+                if(data=='sukses') {
+                   tampilGolongan();
+                   return false;
+                }   
+                else
+                   alert('Proses hapus golongan GAGAL !'); 
+            });    
+    }
+    
+}
+
+
+</script>
+
+    <div id="loading" style="display:none;">Loading ...</div>
+    <form  id="myForm" method="post" class="forms">
+        <header>{JUDUL}</header>
+        <div class="padding-10 form-bg">
+            <fieldset class="hlf">
+                <div>
+                    <label>{Nama Obat}</label>
+                    <input type="text" name="nama_obat" id="nama_obat" size="55" readonly="true" />
+                    <input type="hidden" name="kode_obat" id="kode_obat" /> 
+                    <input class="btn btn-small btn-default" type='button' value="{pilih}" class='buttons' onclick="NewWindow('?mod=farmasi_get_obat','List Obat', 600, 600, 'yes');" />
+                </div>
+            </fieldset>
+            <fieldset class="hlf" id="add" style="display:none">
+                <div>
+                    <label>{Label2}</label>
+                    {COMBO_GOL}
+                    <input class="btn btn-small btn-primary" type="button" name="add_gol" id="add_gol" value="{simpan}" />
+                </div>
+            </fieldset>
+        </div>
+    </form>
+
+    <table width="100%" align="center" id="list_golongan" class="typ1 strp">
+        <thead>
+            <tr>
+            	<th align="center" width="7%">NO</th>
+            	<th align="center">{GOL}</th>
+            	<th align="center" width="7%">{FUNGSI}</th>
+            </tr>
+        </thead>
+        <tbody>
+        </tbody>  
+    </table>
+
+</div>
+<script type="text/javascript">
+ 
+$("#add_gol").click(function() {
+    var vkodeGol      = $("#kode_gol").val();
+    var vkodeObat     = $("#kode_obat").val();
+    var tblList       = document.getElementById("list_golongan");
+    var tblBody       = tblList.tBodies[0];
+    var kode_gol_list = document.getElementsByName('kode_gol_list[]'); 
+    var kode_gol      = document.getElementById('kode_gol').value;
+      
+    if((vkodeGol=='') || (vkodeObat=='')) {
+        return false;
+    } 
+    else {
+        for(var i=0;i<tblBody.rows.length;i++) {
+            if(kode_gol==kode_gol_list[i].value) {
+                alert('Golongan yang sama telah berada dilist !');
+                return false;
+            }
+        }
+        
+   	    $.post("?mod=set_gol_exec",{kode_obat:vkodeObat,kode_gol:vkodeGol,act:'1'}, 
+           function (data) {
+               if(data=='sukses') {
+                  tampilGolongan();
+                  return false;
+               }
+               else
+                  alert('Proses tambah golongan GAGAL !');
+           });
+    }
+});
+</script>
+</div>
+<!-- end farmasi_set_golongan_obat -->

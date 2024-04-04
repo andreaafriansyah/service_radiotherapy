@@ -1,0 +1,43 @@
+<!-- start top_up_deposit_excel.html -->
+<table>
+<tr>
+<td colspan="9">TOP UP DEPOSIT</td>
+</tr>
+<tr>
+<td colspan="9"></td>
+</tr>
+</table>
+
+<table  width="99%">
+  <tr align="center"  > 
+  	<th width="12%" height="24" >No.</th>
+    <th width="12%" height="24" >{No. Mrn}</th>
+    <th width="14%">{Nama_Pasien}</th>
+    <!--<th width="14%">{Adm_Time} / {Jam}</th>-->
+    <th width="14%">{Adm_Time}</th>
+    <th width="8%">{Kode_Dokter}</th>
+    <th width="11%">{Ruangan}</th>
+    <th width="3%">{Lama Rawat}</th>
+    <th width="12%">{Korp}</th>
+    <th width="10%">{Total_Charges}</th>
+    <th width="11%">{Deposit}</th>
+    <th width="11%">{Selisih}</th>
+	</tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  {header}
+  <tr > 
+  	<td>{vno}&nbsp;</td>
+    <td>{vmrn}&nbsp;</td>
+    <td>{Vnama}&nbsp;</td>
+    <td>{Vtgl_jam}&nbsp;</td>
+    <td align="center">{vid_doc}&nbsp;</td>
+    <td>{vruang}&nbsp;</td>
+    <td>{vlama}</td>
+    <td>{vkorp}&nbsp;</td>
+    <td align="right">{vtotal_char}</td>
+    <td align="right">{vdeposit}</td>
+    <td align="right">{vselisih}</td>
+	</tr>
+  <!-- END DYNAMIC BLOCK: row -->
+</table>
+<!-- End top_up_deposit_excel.html -->

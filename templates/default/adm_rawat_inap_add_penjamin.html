@@ -1,0 +1,63 @@
+<!-- start adm_rawat_inap_add_penjamin.html -->
+
+<link rel="stylesheet" href="templates/v5/js/plugin/select2/css/select2.min.css">
+<script src="templates/v5/js/plugin/select2/js/select2.min.js"></script>
+<style>
+.select2-container{
+    width: 340px !important;
+}
+form fieldset div span{
+    padding: 0px 0 ;
+    margin:0px 0 ;
+}
+
+.select2-container--default .select2-selection--single{
+    padding-left: 5px !important;
+}
+.select2-results{
+    font-size: 80%;
+}
+</style>
+
+<form action="?mod=adm_rawat_inap_np&cmd=act_adm_rawat_inap_add_penjamin&fgid={VFGID}&periode_id={VPERIODE_ID}&{SID}" method="post" enctype="multipart/form-data" class="forms">
+<header>{{Tambah administrasi rawat inap per penjamin}}</header>
+    <table width="100%"  class="typ1 strp">
+    <tr> 
+      <td width="33%" align="left" class="label">{{Group Penjamin}}</td>
+      <td width="67%" > {VGROUP} </td>
+    <tr> 
+      <td align="left" class="label">{{Penjamin}}</td>
+      <td > {VPENJAMIN}</td>
+    </tr>
+    <tr> 
+      <td align="left" class="label">{{Persentase}}</td>
+      <td ><input type="text" name="persentasi" value="" size="3" maxlength="3" style="width:50"> % </td>
+    </tr>
+    <tr> 
+      <td align="left" class="label">{{Minimum}}</td>
+      <td  >
+            <input type="checkbox" name="is_min" id="is_min" value="t" onchange="if(this.checked){document.getElementById('harga_min').disabled=false;}else{document.getElementById('harga_min').value='';document.getElementById('harga_min').disabled=true;}" >
+            <input type="text" name="harga_min" id="harga_min" value="" size="12" disabled style="width:250" >
+      </td>
+    </tr>
+    <tr> 
+      <td align="left" class="label">{{Maksimum}}</td>
+      <td  >
+            <input type="checkbox" name="is_max" id="is_max" value="t" onchange="if(this.checked){document.getElementById('harga_max').disabled=false;}else{document.getElementById('harga_max').value='';document.getElementById('harga_max').disabled=true;}" >
+            <input type="text" name="harga_max" id="harga_max" value="" size="12" disabled style="width:250" >
+      </td>
+    </tr>
+  </table>
+  <input type="submit" name="submit"  value="{{Simpan}}" class="btn btn-primary" />
+  <input type="button" name="batal"  value="{{Batal}}" class="btn btn-default" onclick="window.close();" />
+</form>
+
+
+<script>
+  (function(){
+    $('#ifirm_id').select2();  // id combonya
+  }());
+</script>
+
+<!-- end adm_rawat_inap_add_penjamin.html-->
+

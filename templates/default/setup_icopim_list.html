@@ -1,0 +1,56 @@
+ <!-- start setup_icopim_list.html -->
+<form action="" method="post">
+<table width="100%"    >
+	<tr>
+	<td>{Cari}
+	  <input type="text" name="key"  value="{KEY}"> 
+	  {pada} 
+				<select name="by" >
+				<option value="0"{SEL0}>All</option>
+				<option value="1"{SEL1}>{KODE_ICOPIM}</option>
+				<option value="2"{SEL2}>{NAMA_ICOPIM}</option>
+				</select> 
+				<input type="submit" name="submit"  value="{Cari}"> 
+  </tr>
+</table>
+</form>
+<table width="100%"  >
+    <tr>       
+			<td><div align="center" class="pagetitle" style="text-align:center; padding: 5px;"><img src="images/icon/warn2.gif" width="16" align="absmiddle">{TITLE}</div></td>
+  </tr>
+</table>
+<div class="listing">
+<table width="100%"  >
+	<input type="hidden" name="mod" value="add_icdgroup_assign">
+	<input type="hidden" name="igid" value="{IGID}">
+	<input type="hidden" name="min" value="{MIN}">
+	<input type="hidden" name="max" value="{MAX}">
+	<thead> 
+    <th width="10%">{KODE_ICOPIM} </th>
+		<th>{NAMA_ICOPIM}</th>
+		<th width="20%">{FUNGSI}</th>
+	</thead>
+	<!-- BEGIN DYNAMIC BLOCK: row -->
+	<tr> 
+		<td align="center">&nbsp;{VKODE_ICD}&nbsp;</td>
+		<td>{VNAMA_ICD}</td>
+		<td align="center">
+      <a href="?mod=rekam_medis_pop&cmd=add_icopim&icoid={VICOID}&row={ROW}&{SID}" onClick="NewWindow(this.href,'assign_icd','700','250','no');return false;"><img src="images/icon/waiting.gif" width="16"  align="absmiddle"></a>&nbsp;
+      <a href="?mod=rekam_medis_pop&cmd=delete_icopim&row={ROW}&icoid={VICOID}&{SID}" onClick="return confirm('{Anda_Yakin_akan_menghapus_Data_ICOPIM} \'{VKODE_ICD}\'?');"><img src="images/icon/cancel_admission.gif" width="16"  align="absmiddle"></a>
+    </td>
+	</tr>
+	<!-- END DYNAMIC BLOCK: row -->
+	<tfoot> 
+    <td align="center" colspan="3">
+      <input type="button" name="submit"  value="Add ICOPIM" onClick="NewWindow('?mod=rekam_medis_pop&cmd=add_icopim&row={ROW}&','assign_icopim','500','250','no');return false;" />
+    </td>
+  </tfoot>
+	<tfoot> 
+  <td colspan="3" bgcolor="#eaeaea">&nbsp;{KET}&nbsp;</td>
+	</tfoot>
+	<tfoot>
+  <td colspan="3" align="right">&nbsp;{PREVNEXT}&nbsp;</td>
+	</tfoot>
+</table>
+</div>
+<!-- end setup_icopim_list.html -->

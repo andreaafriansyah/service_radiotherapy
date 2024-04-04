@@ -1,0 +1,37 @@
+<!-- start add_lokasi_setup.html -->
+<script type="text/javascript">
+	function pilih(x,did,name)
+	{
+		window.opener.sel_item(x.checked,did,name);
+	}
+</script>
+<style type="text/css">
+
+</style>
+<div class="general-container">
+	<form action="" method="POST" id="frm1" name="frm1" class="forms">
+		<header>
+	        Pilih Department
+	    </header>
+	    <div class="padding-10 form-bg">
+	    	<!-- BEGIN DYNAMIC BLOCK: row -->
+	    	<fieldset class="thd">
+	    		<div>
+	    			<table>
+	    				<tr>
+	    					<input type="hidden" name="dept_name" value="{vname}" id="dept_name" />
+                    		<input type="hidden" name="did" value="{vdid}" id="did" />
+	    					<td width="2%"><input type="checkbox" name="chk_{vdid}" id="chk_{vdid}" value="{vdid}" style="width: 18px;height: 18px;" onclick="pilih(this,'{vdid}','{vname}')" {vchecked}></td>
+	    					<td><label style="margin-left: -10px;margin-top: -2px;" class="float-fix">{vname}</label></td>
+	    				</tr>
+	    			</table>
+                </div>
+	    	</fieldset>
+	    	<!-- END DYNAMIC BLOCK: row -->
+	    </div>
+	    <footer>
+	    	<input type="button" value="Tutup" class="btn btn-danger"  name="" onclick="window.close();" /> &nbsp;
+	    </footer>
+	</form>
+</div>
+<!-- end add_lokasi_setup.html -->

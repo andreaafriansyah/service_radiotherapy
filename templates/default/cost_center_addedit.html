@@ -1,0 +1,61 @@
+<!-- START: cost_center_addedit.html -->
+
+<script language="javascript">
+	function do_submit_form (frm)
+	{
+		if (!checkBlankText(frm.dcccode)) return false;
+		if (!checkBlankText(frm.dccname)) return false;
+
+		if (confirm('Save Data ?')) frm.submit();
+	}
+</script>
+<div class="general-container">
+
+
+	<form method="post" action="?mod=keuangan_cmd&cmd=cost_center_setup_edit_act" name="auto_frm" class="forms">
+		<header>Add Cost Center</header>
+		<div class="padding-10 form-bg">
+			<fieldset class="fot">
+				<div>
+					<label>Code</label>
+					<input type='text' name='dcccode' value="{DCCODE}" size="40" />
+				</div>
+			</fieldset>
+			<fieldset class="fot">
+				<div>
+					<label>Cost Center</label>
+					<input type='text' name='dccname' value="{DCNAME}" size="40"/>
+				</div>
+			</fieldset>
+			<fieldset class="fot">
+				<div>
+					<label>Type</label>
+			        <select id="tipe" name="tipe">
+			        <option value="1" {sel1}>Profit Center</option>
+			        <option value="2" {sel2}>Cost Center</option>
+			        </select>
+			    </div>
+			</fieldset>
+			<fieldset class="fot">
+				<div>
+					<label>Group Cost Center</label>
+					{CBGCC}
+				</div>
+			</fieldset>
+			<fieldset class="fot">
+        <div>
+          <label>Kategori Cost Center</label>
+          {CBKCC}
+        </div>
+      </fieldset>
+		</div>
+		<footer>
+			<input type="hidden" name="dccid" value="{DCID}" />
+			<input type="hidden" name="mode" value="{MODE}" />
+			<input class="btn btn-default" type='button' value='Cancel' class='buttons' onclick="window.location.replace('?mod=keuangan_cmd&cmd=cost_center_setup');"/>
+			<input class="btn btn-primary" type='button' value='Save' class='buttons' onclick="do_submit_form(auto_frm);" style="width: 80px" />
+		</footer>
+	</form>
+
+</div>
+<!-- END: cost_center_addedit.html -->

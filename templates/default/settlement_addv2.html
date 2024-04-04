@@ -1,0 +1,552 @@
+<!-- start settlement_addv2 -->
+ <link rel="stylesheet" href="templates/v5/js/plugin/select2/css/select2.min.css">
+ <script src="templates/v5/js/plugin/select2/js/select2.min.js"></script>
+  <script type="text/javascript" src="assets/scripts/jquery.chainedSelects.js"></script>
+<!--<link rel="stylesheet" href="assets/jquery_combobox/demos/demos.css">-->
+<!--	<style>
+	.ui-button { margin-left: -1px; }
+	.ui-button-icon-only .ui-button-text { padding: 0.35em; } 
+	.ui-autocomplete-input { margin: 0; padding: 0.48em 0 0.47em 0.45em; }
+	</style>-->
+ 
+  <!--<link rel="stylesheet" type="text/css" href="/css/result-light.css">-->
+  <!--<link rel="stylesheet" href="assets/autocomplete_cp/css/jquery.ui.all_cp.css">-->
+ <!-- <link rel="stylesheet" type="text/css" href="assets/styles/autosuggest_inquisitor.css">-->
+<!--  <link rel="stylesheet" type="text/css" href="assets/autocomplete_cp/css/style.css">-->
+<link rel="stylesheet" href="assets/autocomplete_cp/css/jquery.ui.all_cp.css">
+<style>
+.ui-combobox {
+	
+	text-decoration:none;
+}
+.ui-combobox-toggle {
+	
+	top: 0;
+	bottom: 0;
+	margin-left: -1px;
+	padding: 0;
+	/* adjust styles for IE 6/7 */
+	*height: 1.7em;
+	*top: 0.1em;
+}
+
+.ui-widget-content {
+    background: url("images/ui-bg_flat_75_ffffff_40x100.png") repeat-x scroll 50% 50% #FFFFFF;
+    border: medium none;
+
+}
+
+</style>
+<style>
+    .select2-container{
+        width: 340px !important;
+    }
+    form fieldset div span{
+        padding: 0px 0 ;
+        margin:0px 0 ;
+    }
+    
+    .select2-container--default .select2-selection--single{
+        padding-left: 5px !important;
+    }
+    .select2-results{
+        font-size: 80%;
+    }
+    </style>
+
+
+<!-- <script src="http://debug.phonegap.com/target/target-script-min.js#jsf_ffk"></script> -->
+<script language="javascript">
+$(document).ready(function(){
+
+  
+
+});
+function cek_angka(e,id){
+    var ank=e.charCode? e.charCode : e.keyCode;
+    if (ank!=8){
+        if ((ank<48||ank>57)&&(ank!=46)&&(ank!=44)){
+            (id == 'jumlah') ? $("#errmsg").html("Harus berupa angka positif").show().fadeOut("slow") :
+			$("#errmsg2").html("Harus berupa angka positif").show().fadeOut("slow"); 
+            return false;
+        }
+    }
+}
+
+function money_format(number)
+{
+	if (isNaN(number)) return "";
+	var str = new String(number);
+	var result = "" ,len = str.length;           
+	for(var i=len-1;i>=0;i--)
+	{           
+		if ((i+1)%3 == 0 && i+1!= len) result += ".";
+		result += str.charAt(len-1-i);
+	}       
+	return result;
+}
+
+
+
+function addItem(pendid,penckode,pengaju,jmlcair,jmlsisa,keterangan,jmlsettle,xcoa,xcc,is_child='',did='')
+{
+	var tblList     = document.getElementById("tblTindakan");
+    var tblBody     = tblList.tBodies[0];
+	var lastRow     = tblBody.rows.length;
+	var row         = tblBody.insertRow(lastRow);
+
+	var def_coa = "{VCB_COA}";
+
+//	def_coa = def_coa.replace(/!!!/g, "\"");
+
+	if(xcoa==''){
+		var coa	= "{VCB_COA}";
+	}else{
+		var coa	= xcoa;
+		xcoa = '';
+	}
+	if(xcc==''){
+		var cc	= "{VCB_CC}";
+	}else{
+		var cc	= xcc;
+		xcc = '';
+	}
+
+  
+	var newCell0 = row.insertCell(0);
+    newCell0.align ="center";
+	newCell0.innerHTML = penckode;
+    
+	var newCell1 = row.insertCell(1);
+    newCell1.align ="left";
+	newCell1.innerHTML = pengaju+"<input type='hidden' name='pendid[]' id='pendid[]' value='"+pendid+"' />";
+
+	var newCell2 = row.insertCell(2);
+	newCell2.align ="right";
+	newCell2.innerHTML = did+"<input type='hidden' name='did[]' id='did[]' value='"+did+"' />";
+
+	var newCell3 = row.insertCell(3);
+	newCell3.align ="right";
+	newCell3.innerHTML = money_format(jmlcair)+"<input type='hidden' name='jmlcair[]' id='jmlcair[]' value='"+jmlcair+"' />";
+	
+	var newCell4 = row.insertCell(4);
+	newCell4.align ="right";
+	newCell4.innerHTML = money_format(jmlsisa)+"<input type='hidden' name='jmlsisa[]' id='jmlsisa[]' class='jmlsisanya' value='"+jmlsisa+"' />";
+	
+	var newCell5 = row.insertCell(5);
+	newCell5.align ="center";
+	newCell5.innerHTML = "<input type='text' id='keterangan[]' name='keterangan[]' size='30' value='"+keterangan+"' />";
+	
+	//alert(jmlsisa);
+
+	var newCell6 = row.insertCell(6);
+	newCell6.align ="center";
+	newCell6.innerHTML = "<input type='text' id='jmlset_"+lastRow+"' name='jmlset[]' class='jmlsetnya' size='13' value='"+jmlsettle+"' onKeyup=\"entryFormatMoneyFloat(this);\" onkeypress=\"return cek_angka(event);\" onchange=\"totalsettle('"+pendid+"','"+jmlcair+"','"+jmlsisa+"',this);\" />";
+
+	if(jmlsettle > 0){
+		totalsettle(pendid,jmlcair,jmlsisa,document.getElementById('jmlset_'+lastRow));
+	}
+	
+	// console.log(coa);
+	// $(coa).attr('data-index', lastRow);
+	coa = coa.replace("id='coaid[]'", "id='coaid["+lastRow+"]'");
+	coa = coa.replace("id=\"coaid[]\"", "id=\"coaid["+lastRow+"]\"");
+	var newCell7 = row.insertCell(7);
+	newCell7.innerHTML = "<img src=\"images/loading16x16.gif\">";
+    newCell7.innerHTML = coa;
+	
+	var newCell8 = row.insertCell(8);
+	newCell8.align ="<img src=\"images/loading16x16.gif\">";
+	newCell8.innerHTML = cc;
+	
+	var newCell9 = row.insertCell(9);
+	newCell9.align ="center";
+	newCell9.innerHTML = "<img src='images/mark1.gif'  style='cursor:pointer;border:none;' onclick='removeItem(" + lastRow + ");' title='Remove item' />"; 
+
+	var btn_add_coa = '';
+        if(is_child == ''){
+                btn_add_coa = '<input type="button" value="ADD COA" class="btn" onClick="addItem(\''+pendid+'\',\''+penckode+'\',\''+pengaju+'\',\''+jmlcair+'\',\''+jmlsisa+'\',\''+keterangan+'\',\''+jmlsettle+'\',\''+xcoa+'\',\''+xcc+'\',\'t\')" />';
+        }
+
+	var newCell10 = row.insertCell(10);
+        newCell10.align ="center";
+        newCell10.innerHTML = "<input type='hidden' id='is_child[]' name='is_child[]' value='"+is_child+"' />"+btn_add_coa;
+
+	tester(lastRow);
+	//test();
+
+}
+function tester(idx){
+	/*console.log($('#coaid[' + idx + ']'));
+	$('#coaid[' + idx + ']').select2();*/
+	$(".list_coa").select2();
+}
+
+function updateIndex() {
+    var tblList    = document.getElementById("tblTindakan");
+	var pendidList = document.getElementsByName('pendid[]');
+    var tblBody = tblList.tBodies[0];
+    for (var i = 0; i < tblBody.rows.length; i++) {
+		tblBody.rows[i].cells[9].innerHTML = "<img src='images/mark1.gif' style='cursor:pointer;border:none;' onclick='removeItem("+i+");' title='Remove item' />";
+    }
+}
+
+function removeItem(id) {
+	var tblList = document.getElementById("tblTindakan");
+	var tblBody = tblList.tBodies[0];
+	
+	var pendidList = document.getElementsByName('pendid[]');
+	if($(pendidList[id]).parent().parent().find('.jmlsetnya').val()){ //jika kaga NaN atau NUll
+		var pendid = pendidList[id].value;
+		var upsisa = parseInt($(pendidList[id]).parent().parent().find('.jmlsisanya').val()) + parseInt($(pendidList[id]).parent().parent().find('.jmlsetnya').val());
+		updatejmlSisa(pendid,upsisa);
+	}
+	tblBody.deleteRow(id);
+	updateIndex();
+}
+
+function prosesTambah(){
+	NewWindow('?mod=advanced_nh&cmd=popup_tambah_settlement', 'popup_tambah_settlement', 600, 500, 'yes');
+}
+
+function totalsettle(pendid,cair,sisa,objek){
+	set_restore_money_new('restore');
+	var pendidList = document.getElementsByName('pendid[]');
+	var total = 0;
+	//if(sisa=='' || sisa==0) 
+	sisa = cair;
+	for(var i=0;i<pendidList.length;i++) {
+		if((pendid==pendidList[i].value)) {
+			if($(pendidList[i]).parent().parent().find('.jmlsetnya').val()) //jika kaga NaN atau NUll
+				total = total + parseInt($(pendidList[i]).parent().parent().find('.jmlsetnya').val());
+		}
+	}
+	//alert(sisa); 
+	//alert(total); 
+	var jmlsisa = parseInt(sisa) - parseInt(total);
+	if(jmlsisa<0){
+		alert('Jumlah settlement '+total+', melebihi sisa '+sisa);
+		jmlsisa = parseInt(jmlsisa) + parseInt($(objek).val());
+		$(objek).val('');
+	}
+
+	set_restore_money_new('set');
+
+	updatejmlSisa(pendid,jmlsisa);
+}
+
+function updatejmlSisa(pendid,jmlsisa){
+	set_restore_money_new('restore');
+
+	//alert(jmlsisa);
+	var pendidList = document.getElementsByName('pendid[]');
+	var tblList = document.getElementById("tblTindakan");
+	var tblBody = tblList.tBodies[0];
+    for (var i = 0; i < tblBody.rows.length; i++) {
+		if((pendid==pendidList[i].value)) {
+			tblBody.rows[i].cells[3].innerHTML = money_format(jmlsisa)+"<input type='hidden' name='jmlsisa[]' class='jmlsisanya' id='jmlsisa[]' value='"+jmlsisa+"' />";
+		}
+    }
+
+	set_restore_money_new('set');
+}
+
+function prorsesSimpan() {
+	var tblList  = document.getElementById("tblTindakan");
+    var tblBody  = tblList.tBodies[0];
+    var pendid   = document.getElementsByName('pendid[]');
+    var jmlset   = document.getElementsByName('jmlset[]');
+	var coaid    = document.getElementsByName('coaid[]');
+	var costc    = document.getElementsByName('costc[]');
+	
+    if(tblBody.rows.length<1){
+        alert('Settlement pencairan masih kososng!');
+        return false;
+    }
+    
+    for(var i=0;i< tblBody.rows.length;i++) {
+
+        if(jmlset[i].value=='') {
+            alert('Jumlah settlement belum diisi !');
+            jmlset[i].focus();
+            return false;
+        }
+		if(jmlset[i].value==0) {
+            alert('Jumlah settlement tidak boleh nol !');
+            jmlset[i].focus();
+            return false;
+        }
+		if(coaid[i].value=='') {
+            alert('Combobox coa belum dipilih !');
+            coaid[i].focus();
+            return false;
+        }
+		if(costc[i].value=='') {
+            alert('Combobox cost center belum dipilih !');
+            costc[i].focus();
+            return false;
+        }
+    }
+
+	set_restore_money_new('restore');
+	if(confirm('Pastikan data-data telah diinput dengan benar. Lanjutkan proses ?'))
+		document.getElementById('frm').submit();
+}
+
+function set_restore_money_new(type){
+	var p = $(".jmlsetnya");
+	for (var key in p) {
+    		if (p.hasOwnProperty(key)) {
+			if(parseInt(key) >= 0){
+				//console.log(p[key].id);
+				inp_amount = document.getElementById(p[key].id);
+				if(type == 'restore'){
+					inp_amount.value = restoreMoneyValueFloat(inp_amount);
+				}else{
+					inp_amount.value = float2FormatMoney(inp_amount.value);
+				}
+			}
+    		}
+	}
+}
+
+</script>
+	<script>
+	function test()
+	{
+	(function( $ ) {
+		$.widget( "ui.combobox", {
+			_create: function() {
+				var self = this,
+					select = this.element.hide(),
+					selected = select.children( ":selected" ),
+					value = selected.val() ? selected.text() : "";
+				var input = this.input = $( "<input style='width:90%;border:1px solid #8A98AF;height:21px;'  placeholder='Trans. Type....' >" )
+					.insertAfter( select )
+					.val( value )
+					.autocomplete({
+						delay: 0,
+						minLength: 0,
+						source: function( request, response ) {
+							var matcher = new RegExp( $.ui.autocomplete.escapeRegex(request.term), "i" );
+							response( select.children( "option" ).map(function() {
+								var text = $( this ).text();
+								if ( this.value && ( !request.term || matcher.test(text) ) )
+									return {
+										label: text.replace(
+											new RegExp(
+												"(?![^&;]+;)(?!<[^<>]*)(" +
+												$.ui.autocomplete.escapeRegex(request.term) +
+												")(?![^<>]*>)(?![^&;]+;)", "gi"
+											), "<strong>$1</strong>" ),
+										value: text,
+										option: this
+									};
+							}) );
+						},
+						select: function( event, ui ) {
+							ui.item.option.selected = true;
+							self._trigger( "selected", event, {
+								item: ui.item.option
+							});
+							//frm.submit();
+						},
+						change: function( event, ui ) {
+							if ( !ui.item ) {
+								var matcher = new RegExp( "^" + $.ui.autocomplete.escapeRegex( $(this).val() ) + "$", "i" ),
+									valid = false;
+								select.children( "option" ).each(function() {
+									if ( $( this ).text().match( matcher ) ) {
+										this.selected = valid = true;
+										//frm.submit();
+										return false;
+									}
+								});
+								if ( !valid ) {
+									// remove invalid value, as it didn't match anything
+									$( this ).val( "" );
+									select.val( "" );
+									input.data( "autocomplete" ).term = "";
+									return false;
+								}
+							}
+						}
+					})
+					.addClass( "ui-widget ui-widget-content ui-corner-left" );
+
+				input.data( "autocomplete" )._renderItem = function( ul, item ) {
+					return $( "<li></li>" )
+						.data( "item.autocomplete", item )
+						.append( "<a>" + item.label + "</a>" )
+						.appendTo( ul );
+				};
+
+				this.button = $( "<button type='button'>&nbsp;</button>" )
+					.attr( "tabIndex", -1 )
+					.attr( "title", "Show All Items" )
+					.insertAfter( input )
+					.button({
+						icons: {
+							primary: "ui-icon-triangle-1-s"
+						},
+						text: false
+					})
+					.removeClass( "ui-corner-all" )
+					.addClass( "ui-corner-right ui-button-icon" )
+					.click(function() {
+						// close if already visible
+						if ( input.autocomplete( "widget" ).is( ":visible" ) ) {
+							input.autocomplete( "close" );
+							return;
+						}
+
+						// work around a bug (likely same cause as #5265)
+						$( this ).blur();
+
+						// pass empty string as value to search for, displaying all results
+						input.autocomplete( "search", "" );
+						input.focus();
+					});
+			},
+
+			destroy: function() {
+				this.input.remove();
+				this.button.remove();
+				this.element.show();
+				$.Widget.prototype.destroy.call( this );
+				//frm.submit();
+			}
+		});
+	})( jQuery );
+
+		$(function() {
+			$( ".combobox" ).combobox();
+			$( "#toggle" ).click(function() {
+				$( ".combobox" ).toggle();
+				//frm.submit();
+			});
+		});
+
+	}
+
+	</script>
+<div class="general-container">
+
+	<form name="frm" id="frm" action="?mod=advanced&cmd={CMD}&{SID}" method="post" class="forms">
+		<header>Tambah Settlement</header>
+		<div class="padding-10 form-bg">
+			<fieldset class="sxt">
+				<div>
+					<label class="float-fix">Tanggal Settlement</label>
+					<input type=text class="float" style="width: 80%;" name="date" value="{DATE}" size="20" maxlength="10" readonly="readonly" />
+					<span class="float fas fa-calendar-alt append" onclick="return showCalendar('date', 'dd-mm-y')"></span>
+				</div>
+			</fieldset>
+			<fieldset class="thd">
+				<div>
+					<label class="float-fix">Cari Kode Pencairan/ Nama Pengaju</label>
+					<input class="float" style="width: 90%;"  type="text" id="cari_tindakan" name="cari_tindakan" size="53" />
+					<span class="float fas fa-search append"  onclick="prosesTambah();"></span>
+				</div>
+			</fieldset>
+			<fieldset class="hlf">
+				<div>
+					<label>Keterangan</label>
+					<input type=text size=90 class=textbox name="ptj_desc" value="{vptj_desc}" />
+					<input type=hidden class=textbox name="ptjid" value="{vptjid}" />
+				</div>
+			</fieldset>
+		</div>
+
+		<table width="100%" class="typ1 strp" id="tblTindakan">
+			<thead>
+				<tr>
+					<th width="125px">Kode Pencairan</th>
+					<th>Nama Pengaju</th>
+					<th>Unit Department</th>
+					<th width="70px">Jumlah Pencairan</th>
+					<th width="70px">Sisa Settlement</th>
+					<th width="155px">Detail Keterangan</th>
+					<th width="90px">Jumlah Settlement</th>
+					<th width="155px">COA</th>
+					<th width="155px">Cost Center</th>
+					<th></th><th></th>
+				</tr>
+			</thead>
+			<tbody>
+			</tbody>
+		</table>
+		<footer>
+			<div class="left">
+				<input class="btn btn-default" type="button" onclick="window.location.replace('?mod=advanced&cmd=settlement_report&{SID}');" value="Batal" name="batal">
+			</div>
+				<input class="btn btn-small btn-default" type="hidden" name="btnClick" id="btnClick" value="" />  
+				<input class="btn btn-small btn-default" type="button" name="btndraft" value="Save Draft" onclick="getElementById('btnClick').value='draft'; return prorsesSimpan();" />
+				<input class="btn btn-primary" type="button" name="savenow" value="Save Final" onclick="getElementById('btnClick').value='final'; prorsesSimpan();" />
+		</footer>
+	</form>
+
+</div>	
+<script type="text/javascript">
+	<!-- BEGIN DYNAMIC BLOCK: row -->
+    	addItem('{vpendid}','{vpenc_code}','{vpengaju}','{vcair}','{vsisa}','{vptjd_desc}','{vptjd_amount}','{vcoaid}','{vdccid}','{vis_child}','{vdid}');
+    <!-- END DYNAMIC BLOCK: row -->
+
+$(document).ready(function() {
+    $("#cari_tindakan").autocomplete("?mod=advanced_nh&cmd=searchSettlement", {
+        minChars: 2,
+    	width: 350,
+    	mustMatch: true
+    });
+
+    
+
+});
+    
+
+$("#cari_tindakan").result(function(event, data, formatted) {
+	if (data) {
+		var pendid   = data[1];
+		var penckode = data[2];
+		var pengaju  = data[3];
+		var jmlcair  = data[4];
+		var jmlsisa  = data[5];
+		var ele_cari = $('#cari_tindakan');
+		/*var pendidList = document.getElementsByName('pendid[]');
+		for(var i=0;i<pendidList.length;i++) {
+			if((pendid==pendidList[i].value)) {
+				//alert(tdkname+' telah berada dilist !');
+				ele_cari.val('');
+				ele_cari.focus('');
+				return false;
+			}        
+		}*/
+		updateBeforeAdd();
+		addItem(pendid,penckode,pengaju,jmlcair,jmlsisa,'','','','');
+		updateAfterAdd();
+	}
+});
+
+function tambahItemnya(tdkname,ptiid,jumlah) {
+	var ptiidList = document.getElementsByName('ptiid[]');
+	for(var i=0;i<ptiidList.length;i++) {
+		if((ptiid==ptiidList[i].value)) {
+			return false;
+		}        
+	}
+	addItem(tdkname,ptiid,jumlah);
+}
+
+function updateBeforeAdd() {
+	$('#cari_tindakan').val('please wait...');
+	$('#cari_tindakan').attr('readonly', true);
+}
+	
+function updateAfterAdd() {
+	$('#cari_tindakan').attr('readonly', false);
+    $('#cari_tindakan').val('');
+	$('#cari_tindakan').focus('');
+}
+
+</script>
+<!-- end settlement_add -->

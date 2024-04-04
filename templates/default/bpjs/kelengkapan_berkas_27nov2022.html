@@ -1,0 +1,1247 @@
+<script>
+	function hapus_file(dir){
+	//aler('ada');
+                if(confirm('Apakah Anda Yakin Akan Menghapus File Ini ?')){
+                        $.post('?mod=verifikasi_bpjs&cmd=hapus_file',{folder:dir},function(data){
+                                        if(data==1){
+                                                alert('Berhasil Dihapus');
+                                                window.location.reload();
+                                        }else{
+                                                alert('Gagal Dihapus');
+                                                window.location.reload();
+                                        }
+                        });
+                }
+        }
+</script>
+<div class="general-container">
+    <form class="forms">
+        <table class="header-table" style="font-size: 14px!important;width: 100%;">
+            <tr>
+                <td colspan="3" align="center" style="background: #3276B1;color: #fff;"><b>IDENTITAS PASIEN</b></td>
+            </tr>
+                <td>
+                    <b>Nama</b><br>
+                    {nama_pasien}
+                </td>
+                <td>
+                    <b>No RM</b><br>
+                    {no_mrn}
+                </td>
+                <td>
+                    <b>No Registrasi</b><br>
+                    {noreg}
+                </td>
+            </tr>
+            <tr>
+                <td>
+                    <b>Departemen</b><br>
+                    {vdept}
+                </td>
+                <td>
+                    <b>No SEP</b><br>
+                    {no_sep}
+                </td>
+                <td>
+                    <b>Tanggal Registrasi</b><br>
+                    {reg_date}
+                </td>
+            </tr>
+        </table>
+	    <header>List File PDF <input type="button" class="btn btn-small btn-primary" name="" value="MERGE PDF" onclick="window.location.replace('index.php?mod=patient_no_auth&cmd=mergepdf&regpid={regpid}&')" style="float: right;margin-top: -5px;display:{disp_merge}">&nbsp;</header>
+        <table width="100%" class="typ1 strp">
+                        <thead>
+                        <Tr>
+                                <th width="1%">No</th>
+                                <!--th>Urutan</th-->
+                                <th>Nama File</th>
+
+                        </Tr>
+                </thead>
+                        <tbody>
+                                <!--<form action="index.php?mod=save_urutan_file_upload" method="post">-->
+                                        <!-- BEGIN DYNAMIC BLOCK: row_sebelum -->
+                                        <tr>
+                                                <td>{VNO_BEFORE}</td>
+                                                <!--td>                                                        
+                                                        <input type="hidden" name="nama_file[]" value="{vnama_file}" />
+                                                        <input type="hidden" name="nama_direktori[]" value="{vnama_direktori}" />
+                                                        <input type="hidden" name="regpid" value="{vregpid}" />
+                                                </td-->
+                                                <td>{VFILE_BEFORE}</td>
+                                        </tr>
+                                        <!-- END DYNAMIC BLOCK: row_sebelum -->
+                                <!--</form>-->
+                        </tbody>
+                </table>
+		<header>Kelengkapan Berkas <input type="button" class="btn btn-small btn-primary" name="cetak_claim" value="Print SEP " onclick="popFullScreen(this.href='cetak.php?mod=vclaim_nm&cmd=print_bpjs&regpid={regpid}','claim','600','700','yes');;return false;" style="float:right;margin-top: -5px;display:{disp_merge}">&nbsp;<input type="button" class="btn btn-small btn-primary" name="cetak_claim" value="Print Claim " onclick="popFullScreen(this.href='printnew.php?mod=webservice&cmd=eclaim_print&regpid={regpid}','claim','600','700','yes');;return false;" style="float:right;margin-top: -5px;display:{disp_merge}"></header>
+                <table width="100%" class="typ1 strp">
+                    <tr 6tyle="background-color: lightblue;">
+                    <th> <input type="checkbox" name=""></th>
+                    <th width="8%" colspan="2">     KODE</th>
+                    <th width="%">                  NAMA FORMULIR</th>
+		    <th width="5%">Status</th>
+                    <th width="30%">                FUNGSI</th>
+                </tr>
+                <tr>
+                    <td> <input type="checkbox" name=""></td>
+                    <td width="3%">RM</td>
+                    <td >01.A</td>
+                    <td>DATA UTAMA MASUK KELUAR</td>
+		    <td><img src="images/icon/ceklist.gif"></td>
+                    <td> <input type="button" class="btn btn-primary" name="" value="PRINT VIEW" onclick="NewWindow('cetak.php?mod=formulir_patient&cmd=patient_list_ops_add_r2mk&regpid={regpid}')">&nbsp; 
+                    </td>
+                </tr>
+                <tr>
+                    <td> <input type="checkbox" name=""></td>
+                    <td>RM</td>
+                    <td>01.B</td>
+                    <td>FORMULIR PERSETUJUAN UMUM (GENERAL CONSENT)</td>
+		    <td><img src="images/icon/rejected.gif"></td>
+                    <td> 
+                    </td>
+                </tr>
+                <tr>
+                    <td> <input type="checkbox" name=""></td>
+                    <td>RM</td>
+                    <td>01.C</td>
+                    <td>RESUME PASIEN PULANG</td>
+		    <td>{VSTAT_1C}</td>
+                    <td> <input type="button" class="btn btn-primary" name="" value="PRINT VIEW" onclick="NewWindow('index.php?mod=verifikasi_bpjs&cmd=resume_cppt&regpid={regpid}')">&nbsp; 
+                    </td>
+                </tr>
+                <tr>
+                    <td> <input type="checkbox" name=""></td>
+                    <td>RM</td>
+                    <td>01.D</td>
+                    <td>SURAT KETERANGAN KEMATIAN</td>
+		    <td><img src="images/icon/rejected.gif"></td>
+                    <td> 
+                    </td>
+                </tr>
+        <tr>
+            <th colspan="6" style="background: lightblue;">SKRINING PASIEN</th>
+        </tr>
+                <tr>
+                    <td> <input type="checkbox" name=""></td>
+                    <td>RM</td>
+                    <td>2</td>
+                    <td>FORMULIR TRIASE IGD </td>
+                    <td>2</td>
+                    <td> 
+                    </td>
+                </tr>
+        <tr>
+            <th colspan="6" style="background: lightblue;">PENGKAJIAN RAWAT JALAN & IGD</th>
+        </tr>
+                <tr>
+                    <td> <input type="checkbox" name=""></td>
+                    <td>RM</td>
+                    <td>03.A</td>
+                    <td>PENGKAJIAN AWAL RAWAT JALAN</td>
+                    <td>03.A</td>
+                    <td> 
+                    </td>
+                </tr>
+                <tr>
+                    <td> <input type="checkbox" name=""></td>
+                    <td>RM</td>
+                    <td>03.C</td>
+                    <td>PENGKAJIAN MEDIS DAN KEPERAWATAN INSTALASI GAWAT DARURAT</td>
+                    <td>03.C</td>
+                    <td> 
+                    </td>
+                </tr>
+                <tr>
+                    <td> <input type="checkbox" name=""></td>
+                    <td>RM</td>
+                    <td>4</td>
+                    <td>PERINTAH RAWAT </td>
+                    <td>4</td>
+                    <td> 
+                    </td>
+                </tr>
+        <tr>
+            <th colspan="6" style="background: lightblue;">PENGKAJIAN RAWAT INAP</th>
+        </tr>
+                <tr>
+                    <td> <input type="checkbox" name=""></td>
+                    <td>RM</td>
+                    <td>5</td>
+                    <td>PENGKAJIAN BAYI BARU LAHIR (2 JAM AWAL KEHIDUPAN)</td>
+                    <td>5</td>
+                    <td> 
+                    </td>
+                </tr>
+                <tr>
+                    <td> <input type="checkbox" name=""></td>
+                    <td>RM</td>
+                    <td>05.A</td>
+                    <td>PENGKAJIAN AWAL MEDIS PASIEN RAWAT INAP</td>
+                    <td>05.A</td>
+                    <td> 
+                    </td>
+                </tr>
+                <tr>
+                    <td> <input type="checkbox" name=""></td>
+                    <td>RM</td>
+                    <td>05.C</td>
+                    <td>PENGKAJIAN BALLARD SCORE</td>
+                    <td>05.C</td>
+                    <td> 
+                    </td>
+                </tr>
+                <tr>
+                    <td> <input type="checkbox" name=""></td>
+                    <td>RM</td>
+                    <td>05.D</td>
+                    <td>FORMULIR CASE MANAGER</td>
+                    <td>05.D</td>
+                    <td> 
+                    </td>
+                </tr>
+                <tr>
+                    <td> <input type="checkbox" name=""></td>
+                    <td>RM</td>
+                    <td>06.A</td>
+                    <td>PENGKAJIAN AWAL KEPERAWATAN RAWAT INAP (HAL1)</td>
+                    <td>06.A</td>
+                    <td> 
+                    </td>
+                </tr>
+                <tr>
+                    <td> <input type="checkbox" name=""></td>
+                    <td>RM</td>
+                    <td>06.a</td>
+                    <td>PENGKAJIAN AWAL KEPERAWATAN RAWAT INAP (HAL 2)</td>
+                    <td>06.a</td>
+                    <td> 
+                    </td>
+                </tr>
+                <tr>
+                    <td> <input type="checkbox" name=""></td>
+                    <td>RM</td>
+                    <td>06.A.1</td>
+                    <td>PENGKAJIAN OBSTETRI & GINEKOLOGI</td>
+                    <td>06.A.1</td>
+                    <td> 
+                    </td>
+                </tr>
+                <tr>
+                    <td> <input type="checkbox" name=""></td>
+                    <td>RM</td>
+                    <td>06.A.2</td>
+                    <td>PENGKAJIAN PEDIATRIK</td>
+                    <td>06.A.2</td>
+                    <td> 
+                    </td>
+                </tr>
+                <tr>
+                    <td> <input type="checkbox" name=""></td>
+                    <td>RM</td>
+                    <td>06.A.3</td>
+                    <td>PATOGRAF</td>
+                    <td>06.A.3</td>
+                    <td> 
+                    </td>
+                </tr>
+                <tr>
+                    <td> <input type="checkbox" name=""></td>
+                    <td>RM</td>
+                    <td>06.B</td>
+                    <td>PENGKAJIAN AWAL KEPERAWATAN RAWAT INAPNEONATUS (HAL 1)</td>
+                    <td>06.B</td>
+                    <td> 
+                    </td>
+                </tr>
+                <tr>
+                    <td> <input type="checkbox" name=""></td>
+                    <td>RM</td>
+                    <td>06.b</td>
+                    <td>PENGKAJIANAWAL KEPERAWATAN RAWAT INAP NEONATUS (HAL 2)</td>
+                    <td>06.b</td>
+                    <td> 
+                    </td>
+                </tr>
+                <tr>
+                    <td> <input type="checkbox" name=""></td>
+                    <td>RM</td>
+                    <td>06.C</td>
+                    <td>PENGKAJIAN PASIEN TERMINAL</td>
+                    <td>06.C</td>
+                    <td> 
+                    </td>
+                </tr>
+                <tr>
+                    <td> <input type="checkbox" name=""></td>
+                    <td>RM</td>
+                    <td>06.D</td>
+                    <td>PENGKAJIAN PASIEN THALASEMIA</td>
+                    <td>06.D</td>
+                    <td> 
+                    </td>
+                </tr>
+        <tr>
+            <th colspan="6" style="background: lightblue;">RENCANA KEPERAWATAN</th>
+        </tr>
+                <tr>
+                    <td> <input type="checkbox" name=""></td>
+                    <td>RM</td>
+                    <td>07.A.1</td>
+                    <td>RENCANA KEPERAWATAN UMUM</td>
+                    <td>07.A.1</td>
+                    <td> 
+                    </td>
+                </tr>
+                <tr>
+                    <td> <input type="checkbox" name=""></td>
+                    <td>RM</td>
+                    <td>07.A.2</td>
+                    <td>RENCANA KEPERAWATAN UMUM</td>
+                    <td>07.A.2</td>
+                    <td> 
+                    </td>
+                </tr>
+                <tr>
+                    <td> <input type="checkbox" name=""></td>
+                    <td>RM</td>
+                    <td>07.A.3</td>
+                    <td>RENCANA KEPERAWATAN UMUM</td>
+                    <td>07.A.3</td>
+                    <td> 
+                    </td>
+                </tr>
+                <tr>
+                    <td> <input type="checkbox" name=""></td>
+                    <td>RM</td>
+                    <td>07.B</td>
+                    <td>RENCANA KEPERAWATAN NEONATUS</td>
+                    <td>07.B</td>
+                    <td> 
+                    </td>
+                </tr>
+                <tr>
+                    <td> <input type="checkbox" name=""></td>
+                    <td>RM</td>
+                    <td>07.C</td>
+                    <td>RENCANA KEPERAWATAN POST ANASTHESI</td>
+                    <td>07.C</td>
+                    <td> 
+                    </td>
+                </tr>
+                <tr>
+                    <td> <input type="checkbox" name=""></td>
+                    <td>RM</td>
+                    <td>07.D</td>
+                    <td>RENCANA KEBIDANAN</td>
+                    <td>07.D</td>
+                    <td> 
+                    </td>
+                </tr>
+        <tr>
+            <th colspan="6" style="background: lightblue;">PENGKAJIAN LAIN-LAIN</th>
+        </tr>
+        <tr>
+            <th colspan="5" style="background: lightgrey;"> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; PENGKAJIAN GIZI</th>
+        </tr>        
+                <tr>
+                    <td> <input type="checkbox" name=""></td>
+                    <td>RM</td>
+                    <td>08.A.1</td>
+                    <td>PENGKAJIAN GIZI DEWASA</td>
+                    <td>08.A.1</td>
+                    <td> 
+                    </td>
+                </tr>
+                <tr>
+                    <td> <input type="checkbox" name=""></td>
+                    <td>RM</td>
+                    <td>08.A.2</td>
+                    <td>PENGKAJIAN GIZI KEBIDANAN</td>
+                    <td>08.A.2</td>
+                    <td> 
+                    </td>
+                </tr>
+                <tr>
+                    <td> <input type="checkbox" name=""></td>
+                    <td>RM</td>
+                    <td>08.A.3</td>
+                    <td>PENGKAJIAN GIZI ANAK</td>
+                    <td>08.A.3</td>
+                    <td> 
+                    </td>
+                </tr>
+                <tr>
+                    <td> <input type="checkbox" name=""></td>
+                    <td>RM</td>
+                    <td>08.A.4</td>
+                    <td>PENGKAJIAN GIZI GERIATRI</td>
+                    <td>08.A.4</td>
+                    <td> 
+                    </td>
+                </tr>
+                <tr>
+                    <td> <input type="checkbox" name=""></td>
+                    <td>RM</td>
+                    <td>08.A.5</td>
+                    <td>FORMULIR SGA</td>
+                    <td>08.A.5</td>
+                    <td> 
+                    </td>
+                </tr>
+        <tr>
+            <th colspan="5" style="background: lightgrey;"> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; PENGKAJIAN RESIKO JATUH</th>
+        </tr>                
+                <tr>
+                    <td> <input type="checkbox" name=""></td>
+                    <td>RM</td>
+                    <td>08.B.1</td>
+                    <td>PENGKAJIAN RISIKO JATUH ANAK</td>
+                    <td>08.B.1</td>
+                    <td> 
+                    </td>
+                </tr>
+                <tr>
+                    <td> <input type="checkbox" name=""></td>
+                    <td>RM</td>
+                    <td>08.B.2</td>
+                    <td>PENGKAJIAN RISIKO JATUH DEWASA</td>
+                    <td>08.B.2</td>
+                    <td> 
+                    </td>
+                </tr> 
+                <tr>
+                    <td> <input type="checkbox" name=""></td>
+                    <td>RM</td>
+                    <td>08.B.3</td>
+                    <td>PENGKAJIAN RISIKO JATUH GERIATRI</td>
+                    <td>08.B.3</td>
+                    <td> 
+                    </td>
+                </tr>
+        <tr>
+            <th colspan="5" style="background: lightgrey;"> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; PENGKAJIAN ANASTHESI</th>
+        </tr>                  
+                <tr>
+                    <td> <input type="checkbox" name=""></td>
+                    <td>RM</td>
+                    <td>08.C.1</td>
+                    <td>PENGKAJIAN PRA ANESTESI</td>
+                    <td>08.C.1</td>
+                    <td> 
+                    </td>
+                </tr>
+                <tr>
+                    <td> <input type="checkbox" name=""></td>
+                    <td>RM</td>
+                    <td>08.C.2</td>
+                    <td>LAPORAN INTRA ANESTESI</td>
+                    <td>08.C.2</td>
+                    <td> 
+                    </td>
+                </tr>
+                <tr>
+                    <td> <input type="checkbox" name=""></td>
+                    <td>RM</td>
+                    <td>08.D.1</td>
+                    <td>PENGKAJIAN DAN CATATAN PERIOPERATIF</td>
+                    <td>08.D.1</td>
+                    <td> 
+                    </td>
+                </tr>
+                <tr>
+                    <td> <input type="checkbox" name=""></td>
+                    <td>RM</td>
+                    <td>08.D.2</td>
+                    <td>MONITORING LOKAL ANASTHESI</td>
+                    <td>08.D.2</td>
+                    <td> 
+                    </td>
+                </tr>
+                <tr>
+                    <td> <input type="checkbox" name=""></td>
+                    <td>RM</td>
+                    <td>08.D.3</td>
+                    <td>ASSESMENT COVID-19 PRE OPERATIF</td>
+                    <td>08.D.3</td>
+                    <td> 
+                    </td>
+                <tr>
+                    <td> <input type="checkbox" name=""></td>
+                    <td>RM</td>
+                    <td>08.E</td>
+                    <td>PENGKAJIAN RESTRAIN</td>
+                    <td>08.E</td>
+                    <td> 
+                    </td>
+                </tr>
+                <tr>
+                    <td> <input type="checkbox" name=""></td>
+                    <td>RM</td>
+                    <td>08.F</td>
+                    <td>REKONSILIASI OBAT</td>
+                    <td>08.F</td>
+                    <td> 
+                    </td>
+                </tr>
+                <tr>
+                    <td> <input type="checkbox" name=""></td>
+                    <td>RM</td>
+                    <td>08.G</td>
+                    <td>FORMULIR SURVEILANS INFEKSI RS</td>
+                    <td>08.G</td>
+                    <td> 
+                    </td>
+                </tr>
+                <tr>
+                    <td> <input type="checkbox" name=""></td>
+                    <td>RM</td>
+                    <td>9</td>
+                    <td>CATATAN PERKEMBANGAN PASIEN TERINTEGRASI (CPPT)</td>
+                    <td>9</td>
+                    <td> 
+                    </td>
+                </tr>
+        <tr>
+            <th colspan="5" style="background: lightgrey;"> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; PENGKAJIAN LANJUTAN</th>
+        </tr>
+                <tr>
+                    <td> <input type="checkbox" name=""></td>
+                    <td>RM</td>
+                    <td>10.A</td>
+                    <td>PENGKAJIAN LANJUTAN/REASESMENT</td>
+                    <td>10.A</td>
+                    <td> 
+                    </td>
+                </tr>
+                <tr>
+                    <td> <input type="checkbox" name=""></td>
+                    <td>RM</td>
+                    <td>10.A.1</td>
+                    <td>PENGKAJIAN LANJUTAN NEONATUS/REASESMENT</td>
+                    <td>10.A.1</td>
+                    <td> 
+                    </td>
+                </tr>
+                <tr>
+                    <td> <input type="checkbox" name=""></td>
+                    <td>RM</td>
+                    <td>10.A.2</td>
+                    <td>LEMBAR OBSERVASI BAYI DALAM PERAWATAN METODE KANGGURU (PMK)</td>
+                    <td>10.A.2</td>
+                    <td> 
+                    </td>
+                </tr>
+                <tr>
+                    <td> <input type="checkbox" name=""></td>
+                    <td>RM</td>
+                    <td>10.B</td>
+                    <td>PENGKAJIAN ULANG NYERI </td>
+                    <td>10.B</td>
+                    <td> 
+                    </td>
+                </tr>
+        <tr>
+            <th colspan="6" style="background: lightblue;">TINDAKAN KEPERAWATAN</th>
+        </tr>
+                <tr>
+                    <td> <input type="checkbox" name=""></td>
+                    <td>RM</td>
+                    <td>11.A</td>
+                    <td>CATATAN TINDAKAN KEPERAWATAN</td>
+                    <td>11.A</td>
+                    <td> 
+                    </td>
+                </tr>
+                <tr>
+                    <td> <input type="checkbox" name=""></td>
+                    <td>RM</td>
+                    <td>11.B</td>
+                    <td>FORM. PERMINTAAN DAN PENYERAHAN OBAT/ALKES</td>
+                    <td>11.B</td>
+                    <td> 
+                    </td>
+                </tr>
+                <tr>
+                    <td> <input type="checkbox" name=""></td>
+                    <td>RM</td>
+                    <td>11.C</td>
+                    <td>CATATAN PEMBERIAN OBAT</td>
+                    <td>11.C</td>
+                    <td> 
+                    </td>
+                </tr>
+                <tr>
+                    <td> <input type="checkbox" name=""></td>
+                    <td>RM</td>
+                    <td>11.D.1</td>
+                    <td>LEMBAR KONTROL ISTIMEWA PASIEN DEWASA</td>
+                    <td>11.D.1</td>
+                    <td> 
+                    </td>
+                </tr>
+                <tr>
+                    <td> <input type="checkbox" name=""></td>
+                    <td>RM</td>
+                    <td>11.D.2</td>
+                    <td>LEMBAR KONTROL ISTIMEWA PASIEN ANAK</td>
+                    <td>11.D.2</td>
+                    <td> 
+                    </td>
+                </tr>
+                <tr>
+                    <td> <input type="checkbox" name=""></td>
+                    <td>RM</td>
+                    <td>11.E</td>
+                    <td>OBSERVASI PASIEN DENGAN RESTRAIN MEKANIS</td>
+                    <td>11.E</td>
+                    <td> 
+                    </td>
+                </tr>
+                <tr>
+                    <td> <input type="checkbox" name=""></td>
+                    <td>RM</td>
+                    <td>11.F</td>
+                    <td>MONITORING KESELAMATAN TRANSFUSI DARAH</td>
+                    <td>11.F</td>
+                    <td> 
+                    </td>
+                </tr>
+                <tr>
+                    <td> <input type="checkbox" name=""></td>
+                    <td>RM</td>
+                    <td>11.G</td>
+                    <td>FORM TRANSFER PASIEN DI DALAM RUMAH SAKIT</td>
+                    <td>11.G</td>
+                    <td> 
+                    </td>
+                </tr>
+                <tr>
+                    <td> <input type="checkbox" name=""></td>
+                    <td>RM</td>
+                    <td>11.H</td>
+                    <td>FORM TRANSFER PASIEN DI LUAR RUMAH SAKIT</td>
+                    <td>11.H</td>
+                    <td> 
+                    </td>
+                </tr>
+                <tr>
+                    <td> <input type="checkbox" name=""></td>
+                    <td>RM</td>
+                    <td>11.I</td>
+                    <td>FORM KRITERIA PASIEN MASUK NICU</td>
+                    <td>11.I</td>
+                    <td> 
+                    </td>
+                </tr>
+                <tr>
+                    <td> <input type="checkbox" name=""></td>
+                    <td>RM</td>
+                    <td>11.J</td>
+                    <td>FORM KRITERIA PASIEN MASUK INTENSIVE CARE</td>
+                    <td>11.J</td>
+                    <td> 
+                    </td>
+                </tr>
+                <tr>
+                    <td> <input type="checkbox" name=""></td>
+                    <td>RM</td>
+                    <td>11.J.1</td>
+                    <td>FORM KRITERIA PASIEN MASUK PERAWATAN INTENSIF ISOLASI PINERE</td>
+                    <td>11.J.1</td>
+                    <td> 
+                    </td>
+                </tr>
+        <tr>
+            <th colspan="6" style="background: lightblue;">LAPORAN BEDAH</th>
+        </tr>
+                <tr>
+                    <td> <input type="checkbox" name=""></td>
+                    <td>RM</td>
+                    <td>12.A</td>
+                    <td>CHECK LIST KESELAMATAN PASIEN OPERASI</td>
+                    <td>12.A</td>
+                    <td> 
+                    </td>
+                </tr>
+                <tr>
+                    <td> <input type="checkbox" name=""></td>
+                    <td>RM</td>
+                    <td>12.A.1</td>
+                    <td>CHECK LIST KESELAMATAN PASIEN DILUAR KAMAR OPERASI/LOKAL ANESTESI</td>
+                    <td>12.A.1</td>
+                    <td> 
+                    </td>
+                </tr>
+                <tr>
+                    <td> <input type="checkbox" name=""></td>
+                    <td>RM</td>
+                    <td>12.B</td>
+                    <td>LAPORAN OPERASI</td>
+                    <td>12.B</td>
+                    <td> 
+                    </td>
+                </tr>
+        <tr>
+            <th colspan="6" style="background: lightblue;">PERSETUJUAN/PENOLAKAN TINDAKAN</th>
+        </tr>
+                <tr>
+                    <td> <input type="checkbox" name=""></td>
+                    <td>RM</td>
+                    <td>13.A</td>
+                    <td>PERSETUJUAN/PENOLAKAN TINDAKAN KEDOKTERAN UMUM</td>
+                    <td>13.A</td>
+                    <td> 
+                    </td>
+                </tr>
+                <tr>
+                    <td> <input type="checkbox" name=""></td>
+                    <td>RM</td>
+                    <td>13.B</td>
+                    <td>PERSETUJUAN/PENOLAKAN TINDAKAN KEDOKTERAN ANASTESI SPINAL</td>
+                    <td>13.B</td>
+                    <td> 
+                    </td>
+                </tr>
+                <tr>
+                    <td> <input type="checkbox" name=""></td>
+                    <td>RM</td>
+                    <td>13.C</td>
+                    <td>PERSETUJUAN/PENOLAKAN TINDAKAN KEDOKTERAN ANASTESI UMUM</td>
+                    <td>13.C</td>
+                    <td> 
+                    </td>
+                </tr>
+                <tr>
+                    <td> <input type="checkbox" name=""></td>
+                    <td>RM</td>
+                    <td>13.D</td>
+                    <td>PERSETUJUAN/PENOLAKAN TINDAKAN KEDOKTERAN KATARAK</td>
+                    <td>13.D</td>
+                    <td> 
+                    </td>
+                </tr>
+                <tr>
+                    <td> <input type="checkbox" name=""></td>
+                    <td>RM</td>
+                    <td>13.E</td>
+                    <td>PERSETUJUAN/PENOLAKAN TINDAKAN KEDOKTERAN TRANSFUSI DARAH</td>
+                    <td>13.E</td>
+                    <td> 
+                    </td>
+                </tr>
+                <tr>
+                    <td> <input type="checkbox" name=""></td>
+                    <td>RM</td>
+                    <td>13.F</td>
+                    <td>FORM. PERNYATAAN PENOLAKAN PENGOBATAN/TINDAKAN MEDIS</td>
+                    <td>13.F</td>
+                    <td> 
+                    </td>
+                </tr>
+                <tr>
+                    <td> <input type="checkbox" name=""></td>
+                    <td>RM</td>
+                    <td>13.G</td>
+                    <td>PERSETUJUAN/PENOLAKAN TINDAKAN KEDOKTERAN INJEKSI INTRA ARTICULAR</td>
+                    <td>13.G</td>
+                    <td> 
+                    </td>
+                </tr>
+                <tr>
+                    <td> <input type="checkbox" name=""></td>
+                    <td>RM</td>
+                    <td>13.H</td>
+                    <td>PERSETUJUAN/PENOLAKAN TINDAKAN KEDOKTERAN ODONTECTOMY GIGI</td>
+                    <td>13.H</td>
+                    <td> 
+                    </td>
+                </tr>
+                <tr>
+                    <td> <input type="checkbox" name=""></td>
+                    <td>RM</td>
+                    <td>13.I</td>
+                    <td>PERSETUJUAN/PENOLAKAN TINDAKAN KEDOKTERAN SECTIO CESAREAN</td>
+                    <td>13.I</td>
+                    <td> 
+                    </td>
+                </tr>
+                <tr>
+                    <td> <input type="checkbox" name=""></td>
+                    <td>RM</td>
+                    <td>13.I.1</td>
+                    <td>PERSETUJUAN/PENOLAKAN TINDAKAN PERSALINAN PER VAGINAM</td>
+                    <td>13.I.1</td>
+                    <td> 
+                    </td>
+                </tr>
+                <tr>
+                    <td> <input type="checkbox" name=""></td>
+                    <td>RM</td>
+                    <td>13.I.2</td>
+                    <td>PERSETUJUAN/PENOLAKAN TINDAKAN KURETASE</td>
+                    <td>13.I.2</td>
+                    <td> 
+                    </td>
+                </tr>
+                <tr>
+                    <td> <input type="checkbox" name=""></td>
+                    <td>RM</td>
+                    <td>13.J</td>
+                    <td>PERSETUJUAN/PENOLAKAN TINDAKAN KEDOKTERAN HEMODIALISA</td>
+                    <td>13.J</td>
+                    <td> 
+                    </td>
+                </tr>
+                <tr>
+                    <td> <input type="checkbox" name=""></td>
+                    <td>RM</td>
+                    <td>13.K</td>
+                    <td>PERSETUJUAN/PENOLAKAN TINDAKAN KEDOKTERAN FUNGSI ASCITES</td>
+                    <td>13.K</td>
+                    <td> 
+                    </td>
+                </tr>
+                <tr>
+                    <td> <input type="checkbox" name=""></td>
+                    <td>RM</td>
+                    <td>13.L</td>
+                    <td>PERSETUJUAN/PENOLAKAN TINDAKAN KEDOKTERAN KONOSCOPI</td>
+                    <td>13.L</td>
+                    <td> 
+                    </td>
+                </tr>
+                <tr>
+                    <td> <input type="checkbox" name=""></td>
+                    <td>RM</td>
+                    <td>13.M</td>
+                    <td>PERSETUJUAN/PENOLAKAN TINDAKAN KEDOKTERAN ESOPHAGODUODENOSCOPY</td>
+                    <td>13.M</td>
+                    <td> 
+                    </td>
+                </tr>
+                <tr>
+                    <td> <input type="checkbox" name=""></td>
+                    <td>RM</td>
+                    <td>13.N</td>
+                    <td>PERSETUJUAN/PENOLAKAN TINDAKAN KEDOKTERAN FOLLY CATHETER</td>
+                    <td>13.N</td>
+                    <td> 
+                    </td>
+                </tr>
+                <tr>
+                    <td> <input type="checkbox" name=""></td>
+                    <td>RM</td>
+                    <td>13.N.1</td>
+                    <td>PERSETUJUAN/PENOLAKAN TINDAKAN KATHETER URINE</td>
+                    <td>13.N.1</td>
+                    <td> 
+                    </td>
+                </tr>
+                <tr>
+                    <td> <input type="checkbox" name=""></td>
+                    <td>RM</td>
+                    <td>13.O</td>
+                    <td>PERSETUJUAN/PENOLAKAN TINDAKAN KEDOKTERAN CLOSE FRACTURE (ORIF)</td>
+                    <td>13.O</td>
+                    <td> 
+                    </td>
+                </tr>
+                <tr>
+                    <td> <input type="checkbox" name=""></td>
+                    <td>RM</td>
+                    <td>13.P</td>
+                    <td>PERSETUJUAN/PENOLAKAN TINDAKAN KEDOKTERAN OPEN FRACTURE (PATAH TERBUKA)</td>
+                    <td>13.P</td>
+                    <td> 
+                    </td>
+                </tr>
+                <tr>
+                    <td> <input type="checkbox" name=""></td>
+                    <td>RM</td>
+                    <td>13.Q</td>
+                    <td>PERSETUJUAN/PENOLAKAN TINDAKAN KEDOKTERAN OSTEOMYELITIS</td>
+                    <td>13.Q</td>
+                    <td> 
+                    </td>
+                </tr>
+                <tr>
+                    <td> <input type="checkbox" name=""></td>
+                    <td>RM</td>
+                    <td>13.R</td>
+                    <td>FORM. INFORMASI DAN PERSETUJUAN TINDAKAN</td>
+                    <td>13.R</td>
+                    <td> 
+                    </td>
+                </tr>
+                <tr>
+                    <td> <input type="checkbox" name=""></td>
+                    <td>RM</td>
+                    <td>13.S</td>
+                    <td>PERSETUJUAN MENJALANI TES HIV</td>
+                    <td>13.S</td>
+                    <td> 
+                    </td>
+                </tr>
+                <tr>
+                    <td> <input type="checkbox" name=""></td>
+                    <td>RM</td>
+                    <td>13.T</td>
+                    <td>PERSETUJUAN/PENOLAKAN TINDAKAN PEMASANGAN ETT</td>
+                    <td>13.T</td>
+                    <td> 
+                    </td>
+                </tr>
+                <tr>
+                    <td> <input type="checkbox" name=""></td>
+                    <td>RM</td>
+                    <td>13.U</td>
+                    <td>PERSETUJUAN/PENOLAKAN TINDAKAN PEMASANGAN VENTILATOR</td>
+                    <td>13.U</td>
+                    <td> 
+                    </td>
+                </tr>
+                <tr>
+                    <td> <input type="checkbox" name=""></td>
+                    <td>RM</td>
+                    <td>13.U.1</td>
+                    <td>PERSETUJUAN/PENOLAKAN TINDAKAN PEMASANGAN VENTILATOR & CPAP NEONATUS</td>
+                    <td>13.U.1</td>
+                    <td> 
+                    </td>
+                </tr>
+                <tr>
+                    <td> <input type="checkbox" name=""></td>
+                    <td>RM</td>
+                    <td>13.V</td>
+                    <td>PERSETUJUAN/PENOLAKAN TINDAKAN PEMBERIAN ELEKTROLIT PEKAT</td>
+                    <td>13.V</td>
+                    <td> 
+                    </td>
+                </tr>
+                <tr>
+                    <td> <input type="checkbox" name=""></td>
+                    <td>RM</td>
+                    <td>13.W</td>
+                    <td>PERSETUJUAN PERAWATAN METODE KANGGURU</td>
+                    <td>13.W</td>
+                    <td> 
+                    </td>
+                </tr>
+                <tr>
+                    <td> <input type="checkbox" name=""></td>
+                    <td>RM</td>
+                    <td>13.X</td>
+                    <td>PERSETUJUAN APS BERSEDIA MENAGGUNG BIAYA DILUAR STANDAR BPJS KESEHATAN (OBAT DAN LAYANAN MEDIS)</td>
+                    <td>13.X</td>
+                    <td> 
+                    </td>
+                </tr>
+                <tr>
+                    <td> <input type="checkbox" name=""></td>
+                    <td>RM</td>
+                    <td>13.Y</td>
+                    <td>PERSETUJUAN/PENOLAKAN TINDAKAN KEDOKTERAN REMOVE IMPLAN</td>
+                    <td>13.Y</td>
+                    <td> 
+                    </td>
+                </tr>
+                <tr>
+                    <td> <input type="checkbox" name=""></td>
+                    <td>RM</td>
+                    <td>13.Z</td>
+                    <td>SURAT PERSETUJUAN DIRAWAT DI RUANG ISOLASI COVID-19</td>
+                    <td>13.Z</td>
+                    <td> 
+                    </td>
+                </tr>
+                <tr>
+                    <td> <input type="checkbox" name=""></td>
+                    <td>RM</td>
+                    <td>13.AA</td>
+                    <td>PERSETUJUAN/PENOLAKAN TINDAKAN SWAB NASOFARING DAN OROFARING SERIAL</td>
+                    <td>13.AA</td>
+                    <td> 
+                    </td>
+                </tr>
+                <tr>
+                    <td> <input type="checkbox" name=""></td>
+                    <td>RM</td>
+                    <td>13.AB</td>
+                    <td>PERSETUJUAN/PENOLAKAN TINDAKAN CDL</td>
+                    <td>13.AB</td>
+                    <td> 
+                    </td>
+                </tr>
+                <tr>
+                    <td> <input type="checkbox" name=""></td>
+                    <td>RM</td>
+                    <td>13.AC</td>
+                    <td>PERSETUJUAN/PENOLAKAN TINDAKAN LUMBAL PUNGSI</td>
+                    <td>13.AC</td>
+                    <td> 
+                    </td>
+                </tr>
+                <tr>
+                    <td> <input type="checkbox" name=""></td>
+                    <td>RM</td>
+                    <td>13.AD</td>
+                    <td>PERSETUJUAN/PENOLAKAN TINDAKAN PUNGSI PLEURA</td>
+                    <td>13.AD</td>
+                    <td> 
+                    </td>
+                </tr>
+        <tr>
+            <th colspan="6" style="background: lightblue;">PERMINTAAN/PERMOHONAN</th>
+        </tr>
+                <tr>
+                    <td> <input type="checkbox" name=""></td>
+                    <td>RM</td>
+                    <td>14.A</td>
+                    <td>FORM. PERNYATAAN PULANG ATAS PERMINTAAN SENDIRI</td>
+                    <td>14.A</td>
+                    <td> 
+                    </td>
+                </tr>
+                <tr>
+                    <td> <input type="checkbox" name=""></td>
+                    <td>RM</td>
+                    <td>14.B</td>
+                    <td>FORM. PERMOHONAN</td>
+                    <td>14.B</td>
+                    <td> 
+                    </td>
+                </tr>
+                <tr>
+                    <td> <input type="checkbox" name=""></td>
+                    <td>RM</td>
+                    <td>14.C</td>
+                    <td>FORM. PERMOHONAN DOKTER YANG MERAWAT</td>
+                    <td>14.C</td>
+                    <td> 
+                    </td>
+                </tr>
+                <tr>
+                    <td> <input type="checkbox" name=""></td>
+                    <td>RM</td>
+                    <td>14.D</td>
+                    <td>FORM PERMOHONAN SECOND OPINION</td>
+                    <td>14.D</td>
+                    <td> 
+                    </td>
+                </tr>
+                <tr>
+                    <td> <input type="checkbox" name=""></td>
+                    <td>RM</td>
+                    <td>14.E</td>
+                    <td>FORM. PENUNJUKAN KEWENANGAN PENERIMA INFORMASI KONDISI PASIEN</td>
+                    <td>14.E</td>
+                    <td> 
+                    </td>
+                </tr>
+                <tr>
+                    <td> <input type="checkbox" name=""></td>
+                    <td>RM</td>
+                    <td>14.F</td>
+                    <td>FORM. PERMOHONAN PRIVASI PASIEN</td>
+                    <td>14.F</td>
+                    <td> 
+                    </td>
+                </tr>
+                <tr>
+                    <td> <input type="checkbox" name=""></td>
+                    <td>RM</td>
+                    <td>14.G</td>
+                    <td>FORM. PERMOHONAN BIMBINGAN ROHANI</td>
+                    <td>14.G</td>
+                    <td> 
+                    </td>
+                </tr>
+                <tr>
+                    <td> <input type="checkbox" name=""></td>
+                    <td>RM</td>
+                    <td>14.H</td>
+                    <td>FORM IMD</td>
+                    <td>14.H</td>
+                    <td> 
+                    </td>
+                </tr>
+                <tr>
+                    <td> <input type="checkbox" name=""></td>
+                    <td>RM</td>
+                    <td>14.I</td>
+                    <td>PERMOHONAN TIDAK DILAKUKAN TINDAKAN RESUSITASI/DNR</td>
+                    <td>14.I</td>
+                    <td> 
+                    </td>
+                </tr>
+                <tr>
+                    <td> <input type="checkbox" name=""></td>
+                    <td>RM</td>
+                    <td>14.J</td>
+                    <td>FORM. PENUNDAAN PELAYANAN</td>
+                    <td>14.J</td>
+                    <td> 
+                    </td>
+                </tr>
+        <tr>
+            <th colspan="6" style="background: lightblue;">PEMBERIAN EDUKASI</th>
+        </tr>
+                <tr>
+                    <td> <input type="checkbox" name=""></td>
+                    <td>RM</td>
+                    <td>15.A</td>
+                    <td>FORM. PEMBERIAN INFORMASI DAN EDUKASI PASIEN DAN KELUARGA TERINTEGRASI</td>
+                    <td>15.A</td>
+                    <td> 
+                    </td>
+                </tr>
+                <tr>
+                    <td> <input type="checkbox" name=""></td>
+                    <td>RM</td>
+                    <td>15.B</td>
+                    <td>FORM. MATERI EDUKASI/INFORMASI LANJUTAN</td>
+                    <td>15.B</td>
+                    <td> 
+                    </td>
+                </tr>
+                <tr>
+                    <td> <input type="checkbox" name=""></td>
+                    <td>RM</td>
+                    <td>15.C</td>
+                    <td>FORM. EDUKASI TINDAKAN ANESTESI SPINAL/EPIDURAL</td>
+                    <td>15.C</td>
+                    <td> 
+                    </td>
+                </tr>
+                <tr>
+                    <td> <input type="checkbox" name=""></td>
+                    <td>RM</td>
+                    <td>15.D</td>
+                    <td>FORM. EDUKASI TINDAKAN ANESTESI UMUM</td>
+                    <td>15.D</td>
+                    <td> 
+                    </td>
+                </tr>
+        <tr>
+            <th colspan="6" style="background: lightblue;">PERSIAPAN PASIEN PULANG</th>
+        </tr>
+                <tr>
+                    <td> <input type="checkbox" name=""></td>
+                    <td>RM</td>
+                    <td>16.A</td>
+                    <td>PERENCANAAN PULANG</td>
+                    <td>16.A</td>
+                    <td> 
+                    </td>
+                </tr>
+                <tr>
+                    <td> <input type="checkbox" name=""></td>
+                    <td>RM</td>
+                    <td>16.B</td>
+                    <td>CATATAN PASIEN PULANG</td>
+                    <td>16.B</td>
+                    <td> 
+                    </td>
+                </tr>
+                <tr>
+                    <td> <input type="checkbox" name=""></td>
+                    <td>RM</td>
+                    <td>16.C</td>
+                    <td>CHECKLIST KRITERIA SKRINING ROP</td>
+                    <td>16.C</td>
+                    <td> 
+                    </td>
+                </tr>
+        <tr>
+            <th colspan="6" style="background: lightblue;">LAMPIRAN</th>
+        </tr>
+                <tr>
+                    <td> <input type="checkbox" name=""></td>
+                    <td>RM</td>
+                    <td>17.A</td>
+                    <td>FORM DAFTAR DPJP</td>
+                    <td>17.A</td>
+                    <td> 
+                    </td>
+                </tr>
+                <tr>
+                    <td> <input type="checkbox" name=""></td>
+                    <td>RM</td>
+                    <td>17.B</td>
+                    <td>FORM IDENTIFIKASI BAYI</td>
+                    <td>17.B</td>
+                    <td> 
+                    </td>
+                </tr>
+                <tr>
+                    <td> <input type="checkbox" name=""></td>
+                    <td>RM</td>
+                    <td>17.C</td>
+                    <td>HASIL PEMERIKSAAN PENUNJANG MEDIS</td>
+                    <td>17.C</td>
+                    <td> 
+                    </td>
+                </tr>
+                <tr>
+                    <td> <input type="checkbox" name=""></td>
+                    <td>RM</td>
+                    <td></td>
+                    <td>- LABORATORIUM</td>
+                    <td>{VSTAT_LAB}</td>
+                    <td> {print_lab}&nbsp; 
+                    </td>
+                </tr>
+                <tr>
+                    <td> <input type="checkbox" name=""></td>
+                    <td>RM</td>
+                    <td></td>
+                    <td>- RADIOLOGI</td>
+                    <td>{VSTAT_RAD}</td>
+                    <td> {print_rad}&nbsp; 
+                    </td>
+                </tr>
+                <tr>
+                    <td> <input type="checkbox" name=""></td>
+                    <td>RM</td>
+                    <td></td>
+                    <td>- EKG</td>
+                    <td></td>
+                    <td> 
+                    </td>
+                </tr>
+                <tr>
+                    <td> <input type="checkbox" name=""></td>
+                    <td>RM</td>
+                    <td></td>
+                    <td>- LAIN-LAIN</td>
+                    <td></td>
+                    <td> 
+                    </td>
+                </tr>
+                <tr>
+                    <td> <input type="checkbox" name=""></td>
+                    <td>RM</td>
+                    <td>17.D</td>
+                    <td>LEMBAR KORESPONDENSI</td>
+                    <td>17.D</td>
+                    <td> 
+                    </td>
+                </tr>
+                <tr>
+                    <td> <input type="checkbox" name=""></td>
+                    <td>RM</td>
+                    <td>17.E</td>
+                    <td>STATUS ICU</td>
+                    <td>17.E</td>
+                    <td> 
+                    </td>
+                </tr>
+            </table>
+        </td>
+    </tr>
+
+    </table>
+    </form>
+</div>
+

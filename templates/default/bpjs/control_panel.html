@@ -1,0 +1,47 @@
+<!-- start control_panel -->
+<div class="general-container">
+
+    <form name="form1" method="POST" action="?mod=verifikasi_bpjs_new&cmd=control_panel&{SID}" class="forms">
+        <header>Filter</header>
+        <div class="padding-10 form-bg">
+            <fieldset class="hlf">
+                <div>
+                    <label>{DATA}</label>
+                    <input type="text" name="data" id="data" value="{vdata}" size="50" />
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label>{DESC}</label>
+                    <input type="text" name="deskripsi" id="deskripsi" value="{VDESKRIPSI}" size="50" />
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <input class="btn btn-primary" type="submit" name="Submit" value="Cari" />
+        </footer>
+    </form>
+    
+    <table width="100%" class="typ1 strp">
+        <div class="header">{TITLE}</div>
+        <thead>
+            <tr> 
+                <th width="50%">{DESC}</th>
+                <th>{DATA}</th>
+                <!-- <th width="25%" >{TYPE}</th> -->
+            </tr>
+        </thead>
+        <tbody>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+            {CONFIGSUB}
+        <tr> 
+            <td>{VDESC}</td>
+            <td>{VDATA}</td>
+            <!-- <td>{VTYPE}</td> -->
+        </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+    </table>
+
+</div>
+<!-- end control_panel

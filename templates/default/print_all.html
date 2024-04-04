@@ -1,0 +1,38 @@
+<!--start mcu_print_all.html-->
+<style type="text/css">
+  body {
+    padding-top: 54px;
+  }
+	iframe {
+		width: 100%;
+	}
+	.pbreak {
+		page-break-after: always;
+	}
+  @media print {
+    body {
+      padding-top: 0px;
+    }
+  }
+</style>
+<script type="text/javascript">
+  function resizeIframe(obj) {
+    obj.style.height = obj.contentWindow.document.documentElement.scrollHeight + 'px';
+    let $iframe = $(obj).contents();
+    $iframe.find('#functions, #divButtons, .print_function').hide();
+  }
+</script>
+
+<div id="functions">
+    <ul>
+        <li><a href="#" onclick="window.print();">{{Print}}</a></li>
+        <li><a href="#" onclick="window.close();">{{Close}}</a></li>
+    </ul>
+</div>
+
+<!-- BEGIN DYNAMIC BLOCK: row -->
+<iframe src="{URL}" frameborder="0" scrolling="no" onload="resizeIframe(this)"></iframe>
+<br class="pbreak">
+<!-- END DYNAMIC BLOCK: row -->
+
+<!--end mcu_print_all.html-->

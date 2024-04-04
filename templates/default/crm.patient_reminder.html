@@ -1,0 +1,41 @@
+<!-- start crm.patient_reminder.html -->
+<div class="listing">
+	<table width="100%">
+	<thead>
+	<tr>
+		<th width="9%">
+			NO
+		</th>
+		<th width="29%">
+			{DATE}
+		</th>
+		<th width="62%">
+			{DESCRIPTION}
+		</th>
+	</tr>
+	</thead>
+	<!-- BEGIN DYNAMIC BLOCK: row -->
+	<tr>
+		<td>
+			{NO}
+		</td>
+		<td>
+			{DATE}
+		</td>
+		<td>
+			{DESCRIPTION}
+		</td>
+	</tr>
+	<!-- END DYNAMIC BLOCK: row -->
+	<tfoot>
+	<tr>
+		<td colspan="3">{PREVNEXT}
+		</td>
+	</tr>
+	</tfoot>
+	</table>
+    <!--input type="button" name="sendsms" id="sendsms" value="{send_sms}" />&nbsp;&nbsp;
+    <input type="button" name="sendmail" id="sendmail" value="{send_mail}" /-->
+    
+</div>
+<!-- END crm.patient_reminder.html -->

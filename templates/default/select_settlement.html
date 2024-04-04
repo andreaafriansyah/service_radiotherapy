@@ -1,0 +1,63 @@
+<!-- start select_settlement -->
+<div class="popwrap">
+    
+    <div class="popheader clear">
+        <form action="?mod=advanced_nh&cmd=popup_tambah_settlement&{SID}" method="post" name="frm_search" class="forms clear">
+            <header>Select Item</header>
+            <div class="padding-10 form-bg">
+                <fieldset>
+                    <div>
+                        <input name="keyw" type="text" id="keyw" size="25" value="{KEYW}" placeholder="Isikan keyword / nama pengaju" />
+                    </div>
+                </fieldset>
+            </div>
+            <footer>
+                <div class="left">
+                    <input class="btn btn-default btn-small" type="button" value=" Tutup "  onclick="window.close();" />
+                </div>
+                <input class="btn btn-primary btn-small" name="submit" type="submit"  id="submit" value="&nbsp;Cari&nbsp;" />
+            </footer>
+        </form>
+    </div>
+
+    <div class="popcontent">
+        <table width="100%" class="typ1">
+            <thead>
+        <tr align="center">
+        <th width="1%">No</th>
+        <th width="120px">Kode Pencairan</th>
+        <th>Nama Pengaju</th>
+        <th>Unit Department</th>
+        <th width="50px">Jumlah Pencairan</th>
+        <th width="50px">Sisa Settlement</th>
+        <th width="20px" >&nbsp;</th>
+        </tr>
+        </thead>
+        <tbody>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <tr align="center">
+        <td align="center">{VNO}</td>
+        <td align="center">{VKODE}</td>
+        <td align="left">{VPENGAJU}</td>
+        <td align="center">{VDEPT}</td>
+        <td align="right">{VCAIR}</td>
+        <td align="right">{VCS}</td>
+        <td align="center"><input type="button" class="btn btn-small btn-default"  value="Select" onClick="window.opener.addItem('{VPENDID}','{VKODE}','{VPENGAJU}','{VJML}','{VSISA}','','','','','','{VDEPT}');"></td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+        <tfoot>
+        <tr>
+        <td colspan="6" class="paging">{PREVNEXT}</td>
+        </tr>
+        </tfoot>
+        </table>
+        
+    </div>
+
+    <div class="popfooter">
+        <input type="button" value=" Tutup " class="btn btn-primary btn-small"  onClick="window.close();">
+    </div>
+
+</div>
+<!-- end select_settlement -->

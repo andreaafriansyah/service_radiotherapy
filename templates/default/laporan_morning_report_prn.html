@@ -1,0 +1,90 @@
+<!-- START: laporan_pasien_ranap_aktif.html -->
+<style media="print">
+	#previews {
+		margin-top: 12px;
+	}
+</style>
+
+<!-- BEGIN DYNAMIC BLOCK: XLSHIDE -->
+<div id="functions">
+    <ul>
+        <li><a href="#" onClick="window.print();">Cetak</a></li>
+        <li><a href="#" onClick="window.close();">Tutup</a></li>
+    </ul>
+</div>
+<!-- END DYNAMIC BLOCK: XLSHIDE -->
+
+<div id="previews">
+	<!-- BEGIN DYNAMIC BLOCK: XLSHIDE_2 -->
+	<table width="100%">
+		<thead>
+			<tr>
+				<td align="left">
+					<!-- <span style='float:left;'></span> -->
+					<div style="display: flex; justify-content: left; padding: 8px 0px;" id="lhd">
+						<img src="{RS_LOGO_PRINT_NOTXT}" style="height: 70px;" />
+						<span style="margin-left: 20px;">
+						<h3 style="margin: 0px;">{RS_NAME_LONG}</h3>
+							{RS ADDRESS} {RS CITY}<br>
+							Telp. {RS PHONE} Fax. {RS_FAX}<br>
+							NPWP: {RS_NPWP}<br>
+						</span>
+					</div>
+				</td>
+			</tr>
+		</thead>
+	</table>
+	<!-- END DYNAMIC BLOCK: XLSHIDE_2 -->
+
+	<h2 class="bdr">
+		{TITLE}
+	</h2>
+
+	<table width="100%" class="bdr1 pad">
+		<thead>
+			<tr align="center">
+				<th width="5px">No.</th>
+				<th width="50px">{{RM}}</th> 
+				<th>{{Nama Pasien}}</th>
+				<th>{{Penjamin}}</th>
+				<th>{{Initial Diagnose // diagnosa ICD DOKTER}}</th>
+				<th>{{Coding UPJ}}</th>
+				<th>{{DPJP}}</th>
+				<th>{{Umur}}</th>
+				<th>{{Tanggal Masuk}}</th>
+				<th>{{Lama}}</th>
+				<th>{{Kelas}}</th> <!-- Hak Kelas -->
+				<th>{{Charger Class}}</th> <!-- kelas titipan -->
+				<th>{{Cover Class}}</th> <!-- kelas ditempati -->
+				<th width="254">{{Ket}}</th>
+				<th>{{Total Billing}}</th>
+				<th>{{Sisa Plafon}}</th>
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			{VROOM}
+			<tr>
+				<td align="center">{VNO}</td>
+				<td align="center">{VMRN}</td> 
+				<td>{VNAMA_PASIEN}</td>
+				<td>{VPENJAMIN}</td>
+				<td>{VDIAGNOSA}</td>
+				<td>{VICD10}</td>
+				<td>{VNAMA_DOKTER}</td>
+				<td align="center">{VUMUR}</td>
+				<td align="center">{VTGL}</td>
+				<td>{VDAYS}</td>
+				<td>{VKELAS}</td>
+				<td>{VCHARGER_CLASS}</td>
+				<td>{VCOVER_CLASS}</td>
+				<td></td>
+				<td align="right">{VTOTAL_BILLING}</td>
+				<td align="right">{VSISA_PLAFON}</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+	</table>
+
+</div>
+<!-- END: laporan_pasien_ranap_aktif.html -->

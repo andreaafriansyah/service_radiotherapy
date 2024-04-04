@@ -1,0 +1,150 @@
+<!-- start hasil_konsul_gizi_print.html -->
+<script language="javascript">
+function printPage()
+{
+	document.getElementById('divButtons').style.visibility = 'hidden';
+	jsPrint(window, true);
+	window.close();
+}
+</script>
+<center>
+<table width="700"  align="center"  cellspacing="0">
+  
+	<!--
+  <tr align="center"> 
+    <td ><img src="images/logo_brawijaya.jpg" width="105" height="79"></td>
+    <td >&nbsp;</td>
+    <td align="left" ><span  class="font_color"><font size="3">BOGOR 
+      MEDICAL CENTER</font><br>
+      <font size="2">Jl. Padjajaran Indah V No. 97 Phone/Fax : 0251 - 346 002<br>
+      Bogor - Jawa Barat</font></td>
+  </tr>
+	-->
+  <tr align="center"> 
+    <td width="760" height="40" colspan="3"  valign="middle">
+      <table width="100%"   >
+        <tr>
+          <td width="17%" ><img src="images/logo-rshj.jpg" width="112" height="95"></td>
+          <td width="83%" align="center"><font size="3">RUMAH SAKIT BRAWIJAYA </font><br>
+
+            <font size="2">?</font><font size="2"> Jakarta ? <br>
+            Telp. (021) ? <br>
+            Fax. (021) ? </font><br>
+            <br>
+            <font size="4">HASIL PEMERIKSAAN KONSULTASI GIZI </font></td>
+        </tr>
+		<tr>
+
+          <td colspan="2"><hr></td>
+		</tr>
+      </table></td>
+  </tr>
+</table>
+<table width="700"  align="center"  cellspacing="0">
+  <tr> 
+    <td width="50%"><table width="100%" >
+        <tr> 
+          <td width="100" height="25">&nbsp;{No Registrasi} </td>
+
+          <td>: &nbsp;{NOREG} / {No.RM} : {NORM} </td>
+        </tr>
+        <tr> 
+          <td height="25">&nbsp;{Nama Pasien} </td>
+          <td>: &nbsp;{Bagus Rinaldi} </td>
+        </tr>
+        <tr> 
+          <td height="25">&nbsp;{Umur} </td>
+
+          <td>: &nbsp;{USIA}</td>
+        </tr>
+        <tr> 
+          <td height="25">&nbsp;{Jenis Kelamin} </td>
+          <td>: &nbsp;{SEX}</td>
+        </tr>
+        <tr> 
+          <td height="25">&nbsp;{Tanggal} </td>
+
+          <td>: &nbsp;{TGL}</td>
+        </tr>
+        <tr>
+          <td height="25">&nbsp;{Ruangan} </td>
+          <td>: &nbsp;{R}</td>
+        </tr>
+
+        <tr> 
+          <td height="25">&nbsp;{Penjamin}</td>
+          <td>:&nbsp; {P} </td>
+		  
+        </tr>
+      </table></td>
+    <td width="1%"></td>
+    <td width="49%">
+
+<table width="100%" >
+        <tr>
+          <td width="140" height="25">{Dokter Pengirim} </td>
+		  <td height="25">:&nbsp;{FROM}</td>
+        </tr>
+        <tr> 
+          <td height="25">&nbsp;</td>
+		  <td height="25">&nbsp;</td>
+        </tr>
+      </table></td>
+  </tr>
+  <tr> 
+    <td colspan="3"><hr></td>
+  </tr>
+</table>
+
+<table width="700"  align="center"  cellspacing="0">
+  <tr> 
+    <td  >
+
+     
+	  <div id="divPrintItem[1]" name="divPrintItem[1]">
+      <table width="100%"  cellpadding="4" cellspacing="0"> 
+        <tr> 
+          <td colspan="2"><br>
+          </td></tr>
+
+        <tr> 
+          <td width="3%"  class="complete_kiri">&nbsp; </td>
+          <td class="complete_kanan"> {DESC} <br />
+<br />
+</td>
+        </tr>
+		<tr> 
+          <td colspan="2">&nbsp; </td>          
+        </tr>
+      </table>
+
+	  </div>
+	  
+	  
+	       
+</td>
+  </tr>
+  <tr> 
+    <td  align="center" > 
+      <table width="100%"   >
+        <tr> 
+          <td width="63%" >&nbsp;</td>
+          <td width="37%" align="center">             Jakarta, {DATE}            <br>
+
+            Dokter Ahli Gizi          <br> 
+            <br> <br>            <br>
+          ( {TO}      ) </td>
+        </tr>
+      </table>
+      &nbsp;</td>
+  </tr>
+
+</table>
+<br>
+<div id="divButtons" name="divButtons"> 
+<input type="button" value = "Print" onClick="printPage()" >
+        &nbsp;&nbsp;&nbsp; 
+        <input type="button" value = "{Tutup}" onClick="JavaScript:window.close();"  >
+</div>
+</center>	  
+<!-- end hasil_konsul_gizi_print.html -->

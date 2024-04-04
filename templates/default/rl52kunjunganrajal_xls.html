@@ -1,0 +1,92 @@
+<!-- start rl51kunjunganrajal.html -->
+<script language="javascript">
+
+function print_and_close()
+{
+	/*document.getElementById('pengirim').style.border = 0;
+	document.getElementById('penerima').style.border = 0;
+	document.getElementById('d').style.border = 0;
+	document.getElementById('m').style.border = 0;
+	document.getElementById('y').style.border = 0;
+	document.getElementById('h').style.border = 0;
+	document.getElementById('i').style.border = 0;
+	document.getElementById('tgl').style.border = 0;
+	document.getElementById('jam').style.border = 0;
+	document.getElementById('lain').style.border = 0;
+	document.getElementById('lain').style.overflow = 'hidden';
+	document.getElementById('tombol').style.visibility='hidden';
+	document.getElementById('tombol2').style..visibility='hidden';*/
+	
+	window.print();
+		
+	window.close();
+	
+}
+</script>
+<table width="100%" border="0" style="border:none;">
+  <tr>
+  <tdead>
+  <td class="hinfo" colspan="3"><div class="hinfo">
+<h1 style="font-family:Arial, Helvetica, sans-serif">Formulir RL {TITLE}</h1>                
+                <h2 style="font-size:14px">{JUDUL}</h2>
+</div>
+	</td>
+	</thead>
+</tr>
+</table>
+<br>
+
+<table width="100%" border="1" cellspacing="2" cellpadding="5">
+  <tr>
+    <td>
+        <table width="50%" border="0" cellspacing="2" cellpadding="5" align="left">
+    <form action="print.php?mod=report_rl_list&cmd=rl52_kunjunganrajal" method="post" name="frm">
+          <tr>
+            <td class="label" width="40%">Kode RS</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td class="label">Nama RS</td>
+            <td>{VRS}</td>
+          </tr>
+          <tr>
+            <td class="label">Bulan</td>
+            <td>{VBULAN2}</td>
+          </tr>
+          <tr>
+            <td class="label">Tahun</td>
+            <td>{VTAHUN2}</td>
+          </tr>
+    </form>
+        </table>
+    </td>
+  </tr>
+  <tr>
+    <td><table width="100%" border="1" cellspacing="2" cellpadding="5">
+      <tr align="center">
+        <td class="label" width="5%">NO</td>
+        <td class="label">JENIS KEGIATAN</td>
+        <td class="label" width="10%">JUMLAH</td>
+      </tr>
+      <tr align="center">
+        <td class="label">1</td>
+        <td class="label">2</td>
+        <td class="label">3</td>
+      </tr>
+       <!-- BEGIN DYNAMIC BLOCK: row -->
+      <tr>
+      		<td align="center">{VNO}</td>
+        	<td>{VJENISKEGIATAN}</td>
+            <td align="right">{VJUMLAH}</td>
+      </tr>
+       <!-- END DYNAMIC BLOCK: row -->
+      <tr>
+        <td  align="center" class="label"><strong>99</strong></td>
+        <td  class="label"><strong>TOTAL</strong></td>
+        <td  align="right"  class="label">{TMLTOT}</td>
+      </tr>
+    </table></td>
+  </tr>
+</table>
+
+<!-- end sl4ranap.html -->

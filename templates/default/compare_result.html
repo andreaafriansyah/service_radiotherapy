@@ -1,0 +1,38 @@
+<!-- start compare_result.html -->
+
+<script language="javascript" type="text/javascript">
+
+function Update(val)
+{
+	document.getElementById('vlpid').value = val;
+}
+
+</script>
+
+<div class="general-container">
+<h1>{PERBANDINGAN HASIL LAB}</h1>
+<div class="listing"><input name="vlpid" id="vlpid" type="hidden" value="" />
+    <table width="100%"  class="typ1 strp" >
+      <thead>
+        <tr>
+          <th width="10">{PILIH}</th>
+          <th>{PARAMETER}</th> 
+          <th>{SATUAN}</th> 
+          <!-- BEGIN DYNAMIC BLOCK: tanggal --> 
+          <th>{TANGGAL}</th>
+          <!-- END DYNAMIC BLOCK: tanggal --> 
+        </tr>
+      </thead>
+      <!-- BEGIN DYNAMIC BLOCK: row --> 
+      <tr>
+        <td>{VPILIH}</td>
+        <td>{VPARAMETER}</td> 
+        <td align="center">{VSATUAN}</td> 
+        {VRESULT}    </tr>
+		{SUB_RESULT}
+      <!-- END DYNAMIC BLOCK: row --> 
+    </table>
+  <input type="button" id="btn" name="btn" class="btn btn-primary" style="display:none" value="{SUBMIT}" onClick="NewWindow('index.php?mod=laboratory_compare_result_graphic&lpid='+document.getElementById('vlpid').value+'&locid={VLOCID}&{SID}','popup_compare_result_lab_graph',1000,600,'yes');">
+</div>
+</div>
+<!-- end compare_result.html -->

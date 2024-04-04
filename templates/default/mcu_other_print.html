@@ -1,0 +1,41 @@
+<!--start mcu_other_print -->
+
+<style type="text/css" media="print">
+  @page { margin: .5cm; margin-top: 3.5cm; padding: 0; }
+  body { margin: 0; padding: 0;  }
+  body #previews { margin: 0; padding: 0; }
+</style>
+
+<div id="functions">
+  <ul>
+    <li><a href="#" onclick="window.print();">Print</a></li>
+    <li><a href="#" onclick="window.close();">Close</a></li>
+  </ul>
+</div>
+<!-- B: Print Render -->
+<div id="previews">
+
+<h2 class="bdr">
+                <span class="rgt"><span class="til">{{Nomor RM}}</span><span>{VNOREKMED}</span></span>
+                {{Pemeriksaan Lain-lain}}
+                  <span>{{Other Examination}}</span>
+</h2>
+
+<table width="100" class='pad'>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+    <td class="label">{JUDUL}</td>
+  </tr>
+  <tr>
+    <td>
+        <div style="height: 125px;">
+            {ISI}
+        </div>
+    </td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+</table>
+
+</div>
+<!-- E: Print Render -->
+<!--end mcu_other_print -->

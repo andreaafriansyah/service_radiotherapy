@@ -1,0 +1,251 @@
+<!-- START: patient_form_rrpp_window2.html -->
+
+<style>
+    td.group.tits { background: #99BBE8; padding: 10px; }
+    td.label { vertical-align: middle; }
+    input { border: none; border-bottom: 1px solid black; }
+</style>
+
+<script type="text/javascript">
+    $(document).ready(function()
+    {
+        var nilai = $('input[name=keadaan_pulang]').val();
+        showKetPulang(nilai);
+
+        var check = document.getElementById('check').value;
+        if (check == 'edit')
+        {
+            $("#frm input, textarea").each(function()
+            {
+                MWJ_findObj($(this).prop("disabled", "disabled"))
+            });
+
+            $("#btns").prop("disabled", "");
+            $("#btnf").prop("disabled", "");
+            $("#back").prop("disabled", "");
+        }
+
+        $('input[name=keadaan_pulang]').change(function()
+        {
+            var nilai = $(this).val();
+
+            showKetPulang(nilai);
+        });
+    });
+
+    function showKetPulang (nilai)
+    {
+        if (nilai == 'lainnya')
+            $("#keadaan_pulang_lain").show();
+        else
+            $("#keadaan_pulang_lain").hide();
+    }
+</script>
+
+<form name="frm" id="frm" method="POST" action="?mod=patient_ops_actadd_r2pp&regpid={VREGPID}&pid={VPID}" class="smart-form">
+    <input type="hidden" name="check" id="check" value="{check}" />
+    <input type="hidden" name="pid" id="pid" value="{VPID}" />
+    <input type="hidden" name="regpid" id="regpid" value="{VREGPID}" />
+    <input type="hidden" name="alid" id="alid" value="{VALID}" />
+
+    <table class="table table-striped table-hover font-xs" width="100%">
+        <tr>
+            <td colspan="6" class="group tits">RESUME PASIEN PULANG</td>
+        </tr>
+        <tr>
+            <td colspan="3" class="label">{{Tanggal Masuk}}</td>
+            <td colspan="3" class="label">{{Tanggal Pulang}}</td>
+        </tr>
+        <tr>
+            <td colspan="3">
+                <input type="text" name="tgl_masuk" id="tgl_masuk" value="{VTGL_MSK}" maxlength="10" readonly="" placeholder="{{Tanggal Masuk}}" style="width: 100%;" />
+            </td>
+            <td colspan="3">
+                <input type="text" name="tgl_pulang" id="tgl_pulang" value="{VTGL_PLG}" maxlength="10" placeholder="{{Tanggal Pulang}}" style="width: 100%;" />
+            </td>
+        </tr>
+        <tr>
+            <td colspan="3" class="label">Alasan masuk</td>
+            <td colspan="3" class="label">Diagnosa Masuk</td>
+        </tr>
+        <tr>
+            <td colspan="3">
+                <textarea name="alasan_masuk" id="alasan_masuk" style="width: 100%; height: 100px;" placeholder="Alasan Masuk">{alasan_masuk}</textarea>
+            </td>
+            <td colspan="3">
+                <textarea name="diagnosa_masuk" id="diagnosa_masuk" style="width: 100%; height: 100px;" placeholder="Diagnosa Masuk">{diagnosa_masuk}</textarea>
+            </td>
+        </tr>
+        <tr>
+            <td colspan="3" class="label">Riwayat Penyakit</td>
+            <td colspan="3" class="label">Pemeriksaan Fisik</td>
+        </tr>
+        <tr>
+            <td colspan="3">
+                <textarea name="riwayat_penyakit" id="riwayat_penyakit" style="width: 100%; height: 100px;" placeholder="Riwayat Penyakit">{riwayat_penyakit}</textarea>
+            </td>
+            <td colspan="3">
+                <textarea name="pemeriksaan" id="pemeriksaan" style="width: 100%; height: 100px;" placeholder="Pemeriksaan Fisik">{pemeriksaan}</textarea>
+            </td>
+        </tr>
+        <tr>
+            <td colspan="6" class="group tits">Pemeriksaan</td>
+        </tr>
+    	<tr>
+            <td colspan="3" class="label">Laboratorium</td>
+            <td colspan="3" class="label">Radiologi</td>
+        </tr>
+        <tr>
+            <td colspan="3">
+                <textarea name="laboratorium" id="laboratorium" style="width: 100%; height: 100px;" placeholder="laboratorium">{laboratorium}</textarea>
+            </td>
+            <td colspan="3">
+                <textarea name="radiologi" id="radiologi" style="width: 100%; height: 100px;" placeholder="radiologi">{radiologi}</textarea>
+            </td>
+        </tr>
+        <tr>
+            <td colspan="3" class="label">Terapi / Pengobatan Selama di RS</td>
+            <td colspan="3" class="label">Tindakan Operasi</td>
+        </tr>
+        <tr>
+            <td colspan="3">
+                <textarea name="terapi" id="terapi" style="width: 100%; height: 100px;" placeholder="Terapi">{terapi}</textarea>
+            </td>
+            <td colspan="3">
+                <textarea name="tdk_dokter" id="tdk_dokter" style="width: 100%; height: 100px;" placeholder="tdk_dokter">{tdk_dokter}</textarea>
+            </td>
+        </tr>
+        <tr>
+            <td colspan="3" class="label">Diagnosa Utama</td>
+            <td colspan="3" class="label">Diagnosa Sekunder</td>
+        </tr>
+        <tr>
+            <td colspan="3">
+                <textarea ROWS="4" COLS="40" name="diagnosa_utama" id="diagnosa_utama" style="width: 100%; height: 100px;" placeholder="diagnosa_utama">{diagnosa_utama}</textarea>
+            </td>
+            <td colspan="3">
+                <textarea name="diagnosa_sekunder" id="diagnosa_sekunder" style="width: 100%; height: 100px;" placeholder="diagnosa_sekunder">{diagnosa_sekunder}</textarea>
+            </td>
+        </tr>
+        <tr>
+            <td class="label" width="13.33%">Cara Pasien Keluar</td>
+            <td colspan="5">
+                <input type="radio" name="keadaan_pulang" id="sembuh" value="sembuh" {CHKSBH} /> {{Sembuh}}&nbsp;
+                <input type="radio" name="keadaan_pulang" id="berobat_jalan" value="berobat_jalan" {CHKBOP} /> {{Dapat Berobat Jalan}}&nbsp;
+                <input type="radio" name="keadaan_pulang" id="dead" value="dead" {CHKDEAD} /> {{Meninggal}}&nbsp;
+                <input type="radio" name="keadaan_pulang" id="pindah_rs" value="pindah_rs" {CHKPRS} /> {{Pindah Rumah Sakit Lain}}&nbsp;
+                <input type="radio" name="keadaan_pulang" id="aps" value="aps" {CHKAPS} /> {{Atas Permintaan Sendiri}}
+                <input type="radio" name="keadaan_pulang" id="lainnya" value="lainnya" {CHKOTHER} /> {{Lainnya}}
+                <input type="text" name="keadaan_pulang_lain" id="keadaan_pulang_lain" value="{keadaan_pulang_lain}" />
+            </td>
+        </tr>
+        <tr>
+            <td colspan="6" class="label">
+                Obat Yang Dibawa Pulang dan Aturan Pakai
+            </td>
+        </tr>
+        <tr>
+            <td colspan="6">
+                <textarea name="obat" id="obat" style="width: 100%; height: 100px;" placeholder="obat">{obat}</textarea>
+            </td>
+        </tr>
+        <tr>
+            <td colspan="6" class="group tits">Tindak Lanjut</td>
+        </tr>
+        <tr>
+            <td class="label" width="13.33%">Intruksi Tindak Lanjut</td>
+            <td colspan="5">
+                <textarea name="tindak_lanjut" id="tindak_lanjut" style="width: 100%; height: 100px;" placeholder="Intruksi Tindak Lanjut">{tindak_lanjut}</textarea>
+            </td>
+        </tr>
+    	<tr>
+            <td colspan="6" class="group tits">Kondisi Pasien </td>
+        </tr>
+    	<tr>
+            <td class="label" width="13.33%">Kondisi Pasien Pada Saat Pulang</td>
+            <td colspan="4">
+                Kondisi umum<br />
+                <textarea name="kondisi_umum" style="width: 40%;">{kondisi_umum}</textarea><br />
+                Kesadaran<br />
+                <textarea name="kesadaran" style="width: 40%;">{kesadaran}</textarea><br />
+    			TD: <input type="text" name="td" id="td" value="{td}" style="width: 30px; margin-top: 5px;" />mmHg&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+    			Nadi: <input type="text" name="nadi" id="nadi" value="{nadi}" style="width: 30px; margin-top: 5px;" />x/menit&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+    			Suhu: <input type="text" name="suhu" id="suhu" value="{suhu}" style="width: 30px; margin-top: 5px;" />&deg;C&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+    			RR: <input type="text" name="rr" id="rr" value="{rr}" style="width: 30px; margin-top: 5px;" />x/menit&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br />
+    			Catatan Penting :<br />
+                <textarea name="catatan_penting" placeholder="(Kondisi saat ini)" style="width: 40%;">{catatan_penting}</textarea>
+            </td>
+        </tr>
+    </table>
+
+    <input type="button" class="btn btn-primary font-xs" id="btns" value="Simpan" onclick="cek_form();" {DISP_BTNS} />&nbsp;
+    <input type="button" class="btn btn-primary font-xs" id="btnf" value="Edit" onclick="open_edit();" {DISP_BTNE} />&nbsp;
+    <input type="button" class="btn btn-warning font-xs" id="back" value="{{Kembali}}" />
+</form>
+
+<script type="text/javascript">
+    function cek_form()
+    {
+        var alid = $('#alid').val();
+
+        if (alid != '')
+        {
+            var formData = $("#frm").serializeArray();
+            var title, content, color, icon;
+
+            popConfirm('Dokumen Sudah Diisi Dengan Benar ? Lanjutkan Proses Simpan ?', function (c) {
+                if ( c == 'Yes' )
+                {
+                    $.get('index.php?mod=patient_ops_actadd_r2pp', formData, function (data)
+                    {
+                        title = data.title;
+                        content = data.msg;
+
+                        if (data.success)
+                        {
+                            loadURL('#' + _AURL[1], $('div[id=content]'));
+
+                            color = "#739E73";
+                            icon = "fa fa-check";
+                        }
+                        else
+                        {
+                            color = "#C46A69";
+                            icon = "fa fa-warning shake animated";
+                        }
+
+                        $.bigBox({
+                            title : title,
+                            content : content,
+                            color : color,
+                            icon : icon,
+                            timeout : 3000
+                        });
+                    }, 'json');
+                }
+            });
+        }
+        else
+            $("#frm").submit();
+    }
+
+    function open_edit ()
+    {
+        if (confirm('Yakin ingin merubah ?'))
+        {
+            var edit = $('#check').val();
+            if (edit == 'edit')
+            {
+                $("#frm input, textarea").each(function()
+                {
+                    MWJ_findObj($(this).prop("disabled", ""))
+                });
+
+                $("#btns").css('display', '');
+                $("#btnf").css('display', 'none');
+            }
+        }
+    }
+</script>
+
+<!-- END: patient_form_rrpp_window2.html -->

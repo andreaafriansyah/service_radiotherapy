@@ -1,0 +1,174 @@
+<!-- start submission_add -->
+<link rel="stylesheet" href="templates/v5/js/plugin/select2/css/select2.min.css">
+<script src="templates/v5/js/plugin/select2/js/select2.min.js"></script>
+<style type="text/css">
+    .select2-container { width: 100% !important; }
+
+    form fieldset div span { padding: 0px 0; margin:0px 0; }
+
+    .select2-container--default .select2-selection--single { padding-left: 5px !important; }
+
+    .select2-results { font-size: 80%; }
+</style>
+
+<script type="text/javascript">
+  $(document).ready(function ()
+  {
+        $( "#pengaju" ).select2();
+        $( '[name="did"]' ).select2();
+   });
+</script>
+<script language="javascript">
+
+function mycheck_input(frm)
+{
+  //if (!checkBlank(frm.kode_pengajuan)) return false;
+	if (!checkBlank(frm.pengaju)) return false;
+  if (!checkBlank(frm.date)) return false;
+  //if (!checkBlank(frm.gfacode)) return false;
+  if (!checkBlank(frm.description)) return false;
+  if (!checkBlank(frm.amount)) return false; 
+	
+  frm.action = "?mod={MOD}&cmd=submission_add_act&{SID}";
+	
+  if (confirm('Save ?')) 
+  {
+  	frm.amount.value = restoreMoneyValue(frm.amount);
+  	frm.submit();
+  }else{
+  return false; 
+  }
+}
+
+function approve(f, app)
+{
+	if (!checkBlank(f.plnote)) return false;
+	if (confirm('Save ?')) 
+  	{
+		f.amount.value = restoreMoneyValue(f.amount);
+		f.plstatus.value = app ? 4 : 1;
+		f.action = "?mod={MOD}&cmd=approval_submission&{SID}";
+		f.submit();
+	}
+}
+
+function isNumberKey(evt)
+{
+	 var charCode = (evt.which) ? evt.which : evt.keyCode
+	 if (charCode > 31 && (charCode < 48 || charCode > 57))
+			return false;
+
+	 return true;
+}
+
+function validateTanggal(el) {
+	let val1 = el.value.split('-');
+	let val2 = '{DATE}'.split('-');
+	let d1 = new Date(Number(val1[2]), Number(val1[1])-1, Number(val1[0]));
+	let d2 = new Date(Number(val2[2]), Number(val2[1])-1, Number(val2[0]));
+	if (d1 < d2) {
+		alert('Tanggal tidak boleh kurang dari hari ini!');
+		el.value = '{DATE}';
+	}
+}
+</script>
+<div class="general-container">
+
+	<form name="frm" id="frm" method="post" action="" onsubmit="return mycheck_input(frm);" class="forms">
+		<header>{TITLE}</header>
+		<input type="hidden" name="pengid" value="{PENGID}" />
+		<div class="padding-10 form-bg">
+			<fieldset class="thd">
+				<fieldset>
+					<div>
+						<label>Pengaju</label>
+						{VPENGAJU}
+					</div>
+				</fieldset>
+				<fieldset>
+					<div>
+						<label>Unit Department</label>
+						{VDEPT}
+					</div>
+				</fieldset>
+				<fieldset class="thd">
+					<div>
+						<label class="float-fix">Tanggal</label>
+						<input class="float" style="width: 70%;" name="date" type="text" value="{DATE}" onchange="validateTanggal(this);" readonly {dis_date}>
+						<span class="float fas fa-calendar alt append" onclick="return showCalendar('date', 'dd-mm-y')"></span>
+					</div>
+				</fieldset>
+				<fieldset class="thd">
+					<div>
+						<label>Jumlah</label>
+						<input type="text" name="amount" value="{AMOUNT}" style="text-align:right;" onkeypress="return isNumberKey(event)" onkeyup="entryFormatMoney(this)" {dis_amo} />
+					</div>
+				</fieldset>
+				<fieldset class="thd">
+					<div>
+						<label>Status</label>
+						<span>{PXSTATUS}</span>
+					</div>
+				</fieldset>
+			</fieldset>
+			<fieldset class="tsx">
+				<div>
+					<label>Keterangan</label>
+					<textarea cols="50" rows="3" name="description" {dis_desc}>{DESCRIPTION}</textarea>
+				</div>
+			</fieldset>
+		</div>
+		<footer>     
+			<!-- BEGIN DYNAMIC BLOCK: showhide_save -->
+			<input type="submit" name="submit" value="Simpan" class="btn btn-primary" />
+			<!-- END DYNAMIC BLOCK: showhide_save -->
+      	</footer>
+
+		<!-- BEGIN DYNAMIC BLOCK: approval -->
+		<input type="hidden" name="plstatus">
+		<div class="padding-10 form-bg" style="border-top: 1px solid #ccc;">
+			<fieldset>
+				<div>
+					<label>Approval Notes</label>
+					<textarea name="plnote"></textarea>
+				</div>
+			</fieldset>
+		</div>
+		<footer>
+			<div class="left">
+				<input type='button' class="btn btn-default" name='reject' value="Reject" onclick="return approve(frm, false)">
+			</div>
+			<input type='button' class="btn btn-primary" value="Approve" onclick="return approve(frm, true)">
+		</footer>		
+		<!-- END DYNAMIC BLOCK: approval -->
+
+		<div class="header">Riwayat Persetujuan</div>
+		<table width="100%" class="typ1 strp">
+			<thead>
+				<th width="19%" align="center">Tanggal</th>
+				<th width="50%" align="center">Keterangan</th>
+				<th width="14%" align="center">Disetujui Oleh</th>
+				<th width="17%" align="center">Persetujuan</th>
+			</thead>
+			<tbody>
+				<!-- BEGIN DYNAMIC BLOCK: log -->
+				<tr>
+					<td width="19%" align="center">{log_date}</td>
+					<td width="50%" align="left">{log_note}</td>
+					<td width="14%" align="center">{log_by}</td>
+					<td width="17%" align="center">{log_app}</td>
+				</tr>
+				<!-- END DYNAMIC BLOCK: log -->
+			</tbody>
+		</table>
+
+    </form>
+
+</div>
+<script language="JavaScript">
+	this.onload= function()
+	{
+		entryFormatMoney(GetObjectByName('amount'));
+	}
+</script>
+<!-- end submission_add -->

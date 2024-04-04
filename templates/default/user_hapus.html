@@ -1,0 +1,47 @@
+ <!-- start user_hapus.html -->
+<link href="images/print.css" rel="stylesheet" type="text/css">
+<script language="JavaScript">
+
+function chkform_addform(frm)
+{
+	if (!checkBlank(frm.pass_admin)) return false;	
+	return true;
+}
+</script>
+<div class="popwrap">
+
+	<div class="popheader clear">
+		<form class="forms clear" name="hapus_user" method="post" action="?mod=hapus_user_act&login_id={VLOGID}&{SID}" onsubmit="return chkform_addform(this)">
+			<header>{TITLE}</header>
+			<div class="padding-10 form-bg">
+				<div class="messages warning">{MSG}</div>
+				<fieldset class="hlf">
+					<div>
+						<label>{NAMA_ASLI}</label>
+						<span>{VNAMA_ASLI}</span>
+					</div>
+				</fieldset>
+				<fieldset class="hlf">
+					<div>
+						<label>{LOG_NAME}</label>
+						<span>{VLOGIN_NAME}</span>
+					</div>
+				</fieldset>
+				<fieldset>
+					<div>
+						<label>{PASS_ADMIN}</label>
+						<input name="pass_admin" type="password" id="pass_admin" maxlength="255">
+					</div>
+				</fieldset>
+			</div>
+			<footer>
+				<div class="left">
+					<input class="btn btn-default" type="button" name="cancel" value="{Batal}" onclick="window.close();">
+				</div>
+				<input class="btn btn-primary" type="submit" name="add" value="{SUBMIT}">
+			</footer>
+		</form>
+	</div>
+
+</div>
+<!-- end user_hapus.html -->

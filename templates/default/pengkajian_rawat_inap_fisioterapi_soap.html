@@ -1,0 +1,61 @@
+<!--Start pengkajian_rawat_inap_fisioterapi_soap.html-->
+<script type="text/javascript">
+function save_soap_session()
+{
+  var diagnosa_s = $("#cat_perawat_s").val();
+  var diagnosa_o = $("#cat_perawat_o").val();
+  var diagnosa_a = $("#cat_perawat_a").val();
+  var diagnosa_p = $("#cat_perawat_p").val();
+  var cat_tambahan = $("#cat_perawat_tambahan").val();
+  var url = "?mod=ranap_pengkajian&cmd=save_session_soap_fisioterapi";
+  var data = {regpid:{REGPID}, diagnosa_s:diagnosa_s, diagnosa_o:diagnosa_o, diagnosa_a:diagnosa_a, diagnosa_p:diagnosa_p, cat_tambahan:cat_tambahan};
+  
+	$.post(url, data, function(res){
+		//console(res);
+		console.log("masuk");
+	});
+}
+</script>
+<ul class="tab" style="">
+    <li style="width:50%"><a href="#" class="current" style="border-right: 1px solid #BDBDBD;">SOAP Fisioterapi</a></li>
+</ul>
+<div class="subwrap">
+
+	<form method="post" name="frm" id="frm" action="?mod=ranap_pengkajian_perawat_soap_add&regpid={REGPID}&pid={PID}&is_fisioterapi=t&{SID}">
+		
+		<table width="100%">
+			<tr>
+				<td width="50%" class="group tits">Subjective</td>
+				<td width="50%" class="group tits">Objective</td>
+			</tr>
+			<tr>
+				<td><textarea name="cat_perawat_s" id="cat_perawat_s" onblur="save_soap_session();" class="soap" style="width: 100%; height: 100px;" {dis}>{cat_perawat_s}</textarea></td>
+				<td><textarea name="cat_perawat_o" id="cat_perawat_o" onblur="save_soap_session();"  class="soap" style="width: 100%; height: 100px;" {dis}>{cat_perawat_o}</textarea></td>
+			</tr>
+			<tr>
+				<td class="group tits">Assesment</td>
+				<td class="group tits">Planning</td>
+			</tr>
+			<tr>
+				<td><textarea name="cat_perawat_a" id="cat_perawat_a" onblur="save_soap_session();" class="soap" style="width: 100%; height: 100px;" {dis}>{cat_perawat_a}</textarea></td>
+				<td><textarea name="cat_perawat_p" id="cat_perawat_p" onblur="save_soap_session();" class="soap" style="width: 100%; height: 100px;" {dis}>{cat_perawat_p}</textarea></td>
+			</tr>
+			<tr>
+				<td class="group tits" colspan="2">Catatan</td>
+			</tr>
+			<tr>
+				<td colspan="2"><textarea name="cat_perawat_tambahan" id="cat_perawat_tambahan" onblur="save_soap_session();" class="soap" style="width: 100%; height: 100px;" {dis}>{cat_perawat_tambahan}</textarea></td>
+			</tr>
+			<tr>
+				<td colspan="2" class="group tits" {DISPPERAWAT}>Perawat : </td>
+			</tr>
+			<tr>
+				<td>{VPERAWAT}</td>
+			</tr>
+		</table>
+		<input type="submit" value="SUBMIT">
+
+	</form>
+
+</div>
+<!--End pengkajian_rawat_inap_fisioterapi_soap.html-->

@@ -1,0 +1,29 @@
+<h1>Laporan Pasien Batal Keluar Periode {tgl1} - {tgl2}</h1>
+<table width="100%" id="mainTable" class="typ1">
+            <thead>
+            <tr>
+              <th>No</th>
+              <th>Tgl/Jam Registrasi</th>
+              <th>No RM</th>
+              <th>Nama Pasien</th>
+              <th>No. Registrasi</th>
+              <th>Department</th>
+              <th>Tgl/Jam Pembatalan</th>
+              <th>Petugas</th>
+            </tr>
+            </thead>
+            <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr>
+              <td>{VNO}</td>
+              <td>{VTGL}</td>
+              <td>{VNORM}</td>
+              <td>{VNAMAPASIEN}</td>
+              <td>{VNOREG}</td>
+              <td>{VDEPT}</td>
+              <td>{VCANCELON}</td>
+              <td>{VCANCELBY}</td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+            </tbody>
+        </table>

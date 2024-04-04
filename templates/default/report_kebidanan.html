@@ -1,0 +1,73 @@
+<!-- start report_kebidanan-->
+<h1>{JUDUL}</h1>
+<form method="post" action="" name="login_form" style="width: 500px;" class="centered">
+  <table width="100%" >
+    <tr> 
+      <td class="label" width="25%">{PERIODA}</td>
+      <td>
+      
+        <input type="text" name="tgl1" id="tgl1" size="20" maxlength="10" readonly="readonly" value="{tgl1}" /> 
+        <img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl1', 'dd-mm-y')" />
+        &nbsp; - &nbsp; 
+        <input type="text" name="tgl2" id="tgl2" size="20" maxlength="10" readonly="readonly" value="{tgl2}" /> 
+        <img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl2', 'dd-mm-y')" />
+
+      </td>
+    </tr>
+    <tr>
+      <td class="label" width="25%">{Lama/Baru}</td>
+      <td>
+        <!-- <select id="status" class="textbox" name="status">
+          <option value="0"></option>
+          <option value="1">Baru</option>
+          <option value="2">Lama</option>
+        </select> -->
+        {cek}
+      </td>
+    </tr>
+    <tr>
+      <td class="label">Kode Diagnosa</td>
+      <td><input type="text" name="kode_icd" id="kode_icd" value="{VKODE_ICD}"></td>
+    </tr>
+  </table>
+  <input name="login_button" type="submit"  value=" {Tampil} " onclick="document.login_form.login_button.disabled=true;document.login_form.login_button.bgcolor='#ABB4CC';document.login_form.login_button.value='PLEASE WAIT ....';document.login_form.submit();" />
+  <input type="button" value = "{Tutup}" onclick="JavaScript:window.close();"  />
+  {SAVE_TO_EXCEL}
+</form>
+
+<div class="listing">
+<table width="100%">
+  <tr>
+    <th width="5%" align="center" >NO</th>
+    <th width="6%" align="center" >{MRN}</th>
+    <th width="10%" align="center" >{NAME}</th>
+    <th width="10%" align="center" >{ADM DATE}</th>
+  	<th width="10%" align="center" >DOCTOR</th>
+    <th width="6%" align="center" >NO REGISTRASI</th>
+  	<th width="15%" align="center" >ADDRESS</th>
+    <th width="10%" align="center" >PHONE NUMBER</th>
+    <th width="5%" align="center" >ICD</th>
+    <th width="5%" align="center" >DIAGNOSA</th>
+    <th width="5%" align="center" >STATUS</th>
+    <th width="15%" align="center" >SOAP</th>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+    <td align="center">{NO}</td>
+    <td align="center">{MRNUMBER}</td>
+    <td>{NAME_REAL}</td>
+    <td align="center">{VADM DATE}</td>
+  	<td align="center">{DOCTOR}</td>
+    <td>{NO REGISTRASI}</td>
+  	<td align="left">{ADDRESS}</td>
+    <td align="center">{VPHONE}</td>
+    <td align="center">{ICD}</td>
+    <td align="center">{VDIAG}</td>
+  	<td align="left">{STATUS}</td>
+    <td align="left">{SOAP}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  <tfoot><tr><td colspan="11"></td></tr></tfoot>
+</table>
+</div>
+<!-- end report_kebidanan -->

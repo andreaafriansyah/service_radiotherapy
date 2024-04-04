@@ -1,0 +1,917 @@
+<!-- start order_oredit.html --> 
+<font color="red">{MSG}</font>
+<link href="images/print.css" rel="stylesheet" type="text/css">
+<style type="text/css">
+.curimg {
+	cursor: pointer;
+}
+</style>
+
+<script language="JavaScript">
+function cek_angka(e,id){
+    var ank=e.charCode? e.charCode : e.keyCode;
+    if (ank!=8){
+        if ((ank<48||ank>57)&&(ank!=46)&&(ank!=44)){
+            (id == 'jumlah') ? $("#errmsg").html("Harus berupa angka positif").show().fadeOut("slow") :
+			$("#errmsg2").html("Harus berupa angka positif").show().fadeOut("slow"); 
+            return false;
+        }
+    }
+}
+
+function cek_tdk(jenis){	
+	var or_type = document.getElementById('or_type').value;
+	var use_type = document.getElementById('use_type').value;
+	var jam_lebih = document.getElementById('jam_lebih').value;
+	var rp_lebih = document.getElementById('rp_lebih').value;
+	var roomrr = document.getElementById('roomrr').value;
+	var jam_rr = document.getElementById('jam_rr').value;
+	var oaid = document.getElementById('oaid').value;
+	var oasaid = document.getElementById('oasaid').value;
+	var det_tdk = document.getElementById('det_tdk').value;
+	var d =document.getElementById("d").value;
+	var m = document.getElementById("m").value;
+	var y = document.getElementById("y").value;
+	var jam2 = document.getElementById("jam2").value;
+	
+	var new_session = '&rp_lebih='+rp_lebih;
+	new_session += '&roomrr='+roomrr;
+	new_session += '&jam_rr='+jam_rr;
+	new_session += '&oaid='+oaid;
+	new_session += '&oasaid='+oasaid;
+	new_session += '&det_tdk='+det_tdk;
+	
+	//membuat session op
+	noop = 1;
+	stringop = '';
+	$('input#db_op').each(function() {
+		stringop = stringop+'&db_op'+noop+'='+parseInt($(this).val());
+		noop++;
+	});
+	
+	window.location.replace('?mod=ruang_operasiedit&aksi=select_orjid&ooid={OOID}&pid={PID}&regpid={REGPID}&{SID}&d='+d+'&m='+m+'&y='+y+'&jam2='+jam2+'&orjid='+jenis+'&or_type='+or_type+'&use_type='+use_type+'&jam_lebih='+jam_lebih+stringop+"&cek_tdk=t"+new_session);
+}
+function cek_dr_ref(){	
+	var doc_ref = document.getElementById('doc_ref').value;
+	//alert(doc_ref);
+	window.location.replace('?mod=ruang_operasiedit&aksi=select_orjid&ooid={OOID}&pid={PID}&regpid={REGPID}&doc_ref='+doc_ref+'&{SID}&orjid={ORJID}');	
+}
+function hitung_biaya(dokter,alkes,kamer,frm)
+{
+	var tot,mydokter,myalkes;
+  	var p__ana = {P__ANA};
+  	var pb_ops = {PB_OPS};
+  	var pb_ana = {PB_ANA};
+
+	tot = 0;
+	
+	with (Math)
+	{
+		mydokter = parseFloat(dokter);
+		myalkes  = parseFloat(alkes) + parseFloat(kamer);
+		if (frm.tipe_odc.value == 0) //semua
+		{
+			tot = myalkes + mydokter + (pb_ops*(mydokter)) + (p__ana*mydokter) + (pb_ana*(p__ana*mydokter));
+		}
+		else if (frm.tipe_odc.value == 1) //hanya operator
+		{
+			tot = myalkes + mydokter;
+		}
+		else if (frm.tipe_odc.value == 3) //operator+asisten_operator
+		{
+			tot = myalkes + mydokter + (pb_ops*(mydokter));
+		}
+		else if (frm.tipe_odc.value == 5) //operator+anastesi
+		{
+			tot = myalkes + mydokter + (p__ana*mydokter);
+		}
+		else if (frm.tipe_odc.value == 7) //operator+anastesi+asisten_operator
+		{
+			tot = myalkes + mydokter + (pb_ops*(mydokter)) + (p__ana*mydokter);
+		}
+		else if (frm.tipe_odc.value == 8) //operator+anastesi+asisten_anastesi
+		{
+			tot = myalkes + mydokter + (p__ana*mydokter) + (pb_ana*(p__ana*mydokter));
+		}
+		else if (frm.tipe_odc.value == 9) //operator+asisten_anastesi
+		{
+			tot = myalkes + mydokter + (pb_ana*(p__ana*mydokter));
+		}
+		else if (frm.tipe_odc.value == 10) //operator+asisten_operator+asisten_anastesi
+		{
+			tot = myalkes + mydokter + (pb_ops*(mydokter)) + (pb_ana*(p__ana*mydokter));
+		}
+
+		biaya_odc.innerHTML = tot;
+	}
+	return true;
+}
+
+function chkform_addform(frm)
+{
+	if (!frm.otdkid.selectedIndex)
+	{
+		msgFilterErr('Error: {harap memilih tindakan operasi}',frm.otdkid);
+		return false;
+	}
+    if (frm.hcid.options[frm.hcid.selectedIndex].value == '')
+    {
+    	msgFilterErr('Error: {harap memilih kelas operasi}',frm.hcid);
+    	return false;
+    }
+	return true;
+}
+
+function generate_func(data,iddoc)
+{
+	var row ={VROW};	
+	var seljns = document.getElementById("orjid").checked;		
+	var jnsval = document.getElementById("orjid").value;			
+	mode = 0;
+	
+	var tdkval;
+	if (seljns==true){
+		for(i=0;i<=row;i++){
+			if (document.getElementById("otdkid"+i).checked!=''){
+				//tdkval = document.getElementById("otdkid").value;	
+				//alert(tdkval);
+			}	
+		}	
+	}
+	else
+	{
+		tdkval=-1;
+	}	
+	
+	var d =document.getElementById("d").value;	
+	var m = document.getElementById("m").value;
+	var y = document.getElementById("y").value;
+	var jam2 = document.getElementById("jam2").value;
+		
+	var hcid = document.getElementById('hcid').value;
+	var orrid = 0;
+	var cat_or = '';
+	var ootid = document.addform.ootid.value;
+	var ispen;  	
+	var or_type = document.getElementById('or_type').value;
+	var use_type = document.getElementById('use_type').value;
+	var jam_lebih = document.getElementById('jam_lebih').value;
+	var rp_lebih = document.getElementById('rp_lebih').value;
+	var roomrr = document.getElementById('roomrr').value;
+	var jam_rr = document.getElementById('jam_rr').value;
+	var oaid = document.getElementById('oaid').value;
+	var oasaid = document.getElementById('oasaid').value;
+	var det_tdk = document.getElementById('det_tdk').value;
+	
+	var new_session = '&rp_lebih='+rp_lebih;
+	new_session += '&roomrr='+roomrr;
+	new_session += '&jam_rr='+jam_rr;
+	new_session += '&oaid='+oaid;
+	new_session += '&oasaid='+oasaid;
+	new_session += '&det_tdk='+det_tdk;
+	
+	//membuat session op
+	noop = 1;
+	stringop = '';
+	$('input#db_op').each(function() {
+		stringop = stringop+'&db_op'+noop+'='+parseInt($(this).val());
+		noop++;
+	});
+	
+	//membuat session anas
+	stringanas = '';
+	if($('.odcid_2').attr('checked')==true){
+		noanas = 1;
+		$('input#db_anas').each(function() {
+			stringanas = stringanas+'&db_anas'+noanas+'='+parseInt($(this).val());
+			noanas++;
+		});
+	}
+	
+	window.location.replace('?mod=ruang_operasiedit&aksi='+data+'&orjid='+jnsval+'&otdkid='+tdkval+'&doctorid='+iddoc+'&pid={PID}&regpid={REGPID}&ooid={OOID}&mode='+mode+'&d='+d+'&m='+m+'&y='+y+'&jam2='+jam2+'&hcid='+hcid+'&orrid='+orrid+'&cat_or='+cat_or+'&ootid='+ootid+'&{SID}&orjid={ORJID}&or_type='+or_type+'&use_type='+use_type+'&jam_lebih='+jam_lebih+stringop+stringanas+new_session);  	
+	return true;
+}
+
+function generate_func_other(data,iddoc, id)
+{
+	var row ={VROW};
+	var seljns = document.getElementById("orjid").checked;		
+	var jnsval = document.getElementById("orjid").value;	
+	
+	mode = 0;	
+	var tdkval;
+	if (seljns==true){
+	} else {
+		tdkval=-1;
+	}	
+		
+	var d =document.getElementById("d").value;	
+	var m = document.getElementById("m").value;
+	var y = document.getElementById("y").value;
+	var jam2 = document.getElementById("jam2").value;
+		
+	var hcid;
+	var orrid = 0;	
+	var cat_or = '';	
+	var ootid = document.addform.ootid.value;	
+  	var ispen;
+	var or_type = document.getElementById('or_type').value;
+	var use_type = document.getElementById('use_type').value;
+	var jam_lebih = document.getElementById('jam_lebih').value;
+	var rp_lebih = document.getElementById('rp_lebih').value;
+	var roomrr = document.getElementById('roomrr').value;
+	var jam_rr = document.getElementById('jam_rr').value;
+	var oaid = document.getElementById('oaid').value;
+	var oasaid = document.getElementById('oasaid').value;
+	var det_tdk = document.getElementById('det_tdk').value;
+	
+	var new_session = '&rp_lebih='+rp_lebih;
+	new_session += '&roomrr='+roomrr;
+	new_session += '&jam_rr='+jam_rr;
+	new_session += '&oaid='+oaid;
+	new_session += '&oasaid='+oasaid;
+	new_session += '&det_tdk='+det_tdk;
+	
+	//membuat session op can jalan ah lama
+	noop = 1;
+	stringop = '';
+	$('input#db_op').each(function() {
+		stringop = stringop+'&db_op'+noop+'='+parseInt($(this).val());
+		noop++;
+	});
+	//membuat session anas
+	stringanas = '';
+	if($('.odcid_2').attr('checked')==true){
+		noanas = 1;
+		$('input#db_anas').each(function() {
+			stringanas = stringanas+'&db_anas'+noanas+'='+parseInt($(this).val());
+			noanas++;
+		});
+	}
+	
+	window.location.replace('?mod=ruang_operasiedit&aksi='+data+'&odcid='+id+'&orjid='+jnsval+'&otdkid='+tdkval+'&doctorid='+iddoc+'&pid={PID}&regpid={REGPID}&ooid={OOID}&mode='+mode+'&d='+d+'&m='+m+'&y='+y+'&jam2='+jam2+'&hcid='+hcid+'&orrid='+orrid+'&cat_or='+cat_or+'&ootid='+ootid+'&{SID}&orjid={ORJID}&or_type='+or_type+'&use_type='+use_type+'&jam_lebih='+jam_lebih+stringop+stringanas+new_session);  	
+	return true;
+}
+
+function drop_anasthesi(iddoc)
+{
+  generate_func('drop_anasthesi',iddoc);
+	return true;
+}
+
+function drop_anasthesi2(iddoc)
+{
+  generate_func('drop_anasthesi2',iddoc);
+	return true;
+}
+
+
+function drop_dokter(iddoc)
+{
+  generate_func('drop_dokter',iddoc);
+	return true;
+}
+
+function drop_dokter2(iddoc)
+{
+  generate_func('drop_dokter2', iddoc);
+	return true;
+}
+
+function drop_resusitator(iddoc)
+{
+  generate_func('drop_resusitator', iddoc);
+	return true;
+}
+
+function drop_other_doctor(iddoc, id)
+{
+  generate_func_other('drop_other_doctor', iddoc, id);
+	return true;
+}
+
+function tambah_dokter(iddoc)
+{
+	if (addform.doc2.value == ""){
+		alert ('Please select the doctor operator');
+		addform.doc2.focus();
+		addform.doc2.style.backgroundColor = "wheat";
+		return false;
+	}
+  	generate_func('tambah_dokter',iddoc);
+	
+	return true;
+}
+
+function tambah_dokter2(iddoc)
+{
+	if (addform.doc2a.value == "")
+    {
+    alert ('Pilih Terlebih Dahulu Nama Asisten Operator');
+    addform.doc2a.focus();
+    addform.doc2a.style.backgroundColor = "wheat";
+    return false;
+    }
+  generate_func('tambah_dokter2',iddoc);
+	return true;
+}
+
+
+function tambah_anasthesi(iddoc)
+{	
+	if (addform.doca.value == "")
+    {
+    alert ('{Pilih Terlebih Dahulu Nama Dokter Anasthesi}');
+    addform.doca.focus();
+    addform.doca.style.backgroundColor = "wheat";
+    return false;
+    }
+	/*if (!addform.asa1.checked && !addform.asa2.checked && !addform.asa3.checked && !addform.asa4.checked)
+	{
+		alert ('{Pilih Terlebih Dahulu Persentasi} ASA');
+		return false;
+	}*/
+  generate_func('tambah_anasthesi',iddoc);
+	return true;
+}
+
+function tambah_anasthesi2(iddoc)
+{
+  if (addform.doc2b.value == "")
+    {
+    alert ('{Pilih Terlebih Dahulu Nama Penata} Anasthesi');
+    addform.doc2b.focus();
+    addform.doc2b.style.backgroundColor = "wheat";
+
+    return false;
+    }	
+  generate_func('tambah_anasthesi2',iddoc);
+	return true;
+}
+
+function tambah_resusitator(iddoc)
+{
+	if (addform.docres.value == "")
+    {
+    alert ('{Pilih Terlebih Dahulu Nama Penata} Resusitator');
+    addform.docres.focus();
+    addform.docres.style.backgroundColor = "wheat";
+    return false;
+    }	
+  generate_func('tambah_resusitator',iddoc);
+	return true;
+}
+
+function tambah_other_doctor(iddoc, id)
+{
+	var idDoc = document.getElementById('doc'+id);
+	if (idDoc.value == "")
+    {
+    alert ('{Pilih Terlebih Dahulu Nama Penata} Dokter');
+    idDoc.focus();
+    idDoc.style.backgroundColor = "wheat";
+    return false;
+    }	
+  generate_func_other('tambah_other_doctor', iddoc, id);
+	return true;
+}
+
+function ganti_kategori(iddoc)
+{	
+  generate_func('ganti_tindakan',iddoc);
+	return true;
+}
+
+function ganti_otdkid(iddoc)
+{
+  generate_func('ganti_tindakan',iddoc);
+	return true;
+}
+
+function ganti_detail()
+{		
+  generate_func('ganti_alat',0);
+	return true;
+}
+
+function tambah_alat()
+{
+		if (!checkBlankAndNumber(document.addform.jml_alat)) return false;
+		if (document.addform.jml_alat.value<1) return false;
+
+		var selkat = document.addform.orkid.selectedIndex;
+		var katval = document.addform.orkid.options[selkat].value;
+		var seljns = document.addform.orjid.selectedIndex;
+		var jnsval = document.addform.orjid.options[seljns].value;
+		var tdkval;
+		if (document.addform.otdkid.selectedIndex!=-1)
+		{
+			tdkval = document.addform.otdkid.options[document.addform.otdkid.selectedIndex].value;
+		}
+		else
+		{
+			tdkval=-1;
+		}
+		var selval = document.addform.doca.selectedIndex;
+		var docaval = document.addform.doca.options[selval].value;
+		//var eqid = document.addform.eqid.options[document.addform.eqid.selectedIndex].value;
+		var etid = document.addform.etid.options[document.addform.etid.selectedIndex].value;
+		var doct = document.addform.doct.options[document.addform.doct.selectedIndex].value;
+		var jml_alat = document.addform.jml_alat.value;
+			
+		var d = document.addform.d.options[document.addform.d.selectedIndex].value;	
+		var m = document.addform.m.options[document.addform.m.selectedIndex].value;
+		var y = document.addform.y.options[document.addform.y.selectedIndex].value;
+		var jam2 = document.addform.jam2.value;
+		var doc1 = document.addform.doc1.options[document.addform.doc1.selectedIndex].value;
+		var hcid;
+		if (document.addform.hcid.selectedIndex!=-1)
+		{
+			hcid = document.addform.hcid.options[document.addform.hcid.selectedIndex].value;
+		}
+		else
+		{
+			hcid=-1;
+		}
+		//var orrid = document.addform.orrid.options[document.addform.orrid.selectedIndex].value;
+		var orrid = 0;
+		var jam = document.addform.jam.value;
+		//var cat_or = document.addform.cat_or.value;
+		var cat_or = '';
+		
+		location.href='?mod=ruang_operasiedit&aksi=tambah_alat&orkid='+katval+'&orjid='+jnsval+'&otdkid='+tdkval+'&doctorid='+docaval+'&pid={PID}&regpid={REGPID}&ooid={OOID}&etid='+etid+'&jml_alat='+jml_alat+'&doct='+doct+'&d='+d+'&m='+m+'&y='+y+'&jam2='+jam2+'&doc1='+doc1+'&hcid='+hcid+'&orrid='+orrid+'&jam='+jam+'&cat_or='+cat_or+'&{SID}';
+	return true;
+	}
+
+	function drop_alat(idarr)
+	{
+		var selkat = document.addform.orkid.selectedIndex;
+		var katval = document.addform.orkid.options[selkat].value;
+		var seljns = document.addform.orjid.selectedIndex;
+		var jnsval = document.addform.orjid.options[seljns].value;
+		var tdkval;
+		if (document.addform.otdkid.selectedIndex!=-1)
+		{
+			tdkval = document.addform.otdkid.options[document.addform.otdkid.selectedIndex].value;
+		}
+		else
+		{
+			tdkval=-1;
+		}
+		//var eqid = document.addform.eqid.options[document.addform.eqid.selectedIndex].value;
+
+		var d = document.addform.d.options[document.addform.d.selectedIndex].value;	
+		var m = document.addform.m.options[document.addform.m.selectedIndex].value;
+		var y = document.addform.y.options[document.addform.y.selectedIndex].value;
+		var jam2 = document.addform.jam2.value;
+		var doc1 = document.addform.doc1.options[document.addform.doc1.selectedIndex].value;
+		var hcid;
+		if (document.addform.hcid.selectedIndex!=-1)
+		{
+			hcid = document.addform.hcid.options[document.addform.hcid.selectedIndex].value;
+		}
+		else
+		{
+			hcid=-1;
+		}
+		var orrid = 0;
+		//var orrid = document.addform.orrid.options[document.addform.orrid.selectedIndex].value;
+		var jam = document.addform.jam.value;
+		var cat_or = '';
+		//var cat_or = document.addform.cat_or.value;
+
+		location.href='?mod=ruang_operasiedit&aksi=drop_alat&orkid='+katval+'&orjid='+jnsval+'&otdkid='+tdkval+'&idarr_alat='+idarr+'&pid={PID}&regpid={REGPID}&ooid={OOID}&d='+d+'&m='+m+'&y='+y+'&jam2='+jam2+'&doc1='+doc1+'&hcid='+hcid+'&orrid='+orrid+'&jam='+jam+'&cat_or='+cat_or+'&{SID}';
+	return true;
+	}
+function enable_mode(frm)
+{
+	for(i=0; i<=5; i++)
+	{
+		//document.addform.mode[i].disabled = false;
+	}
+}
+
+/* dedi: tambah fungsi */
+function cek_penyulit_asa(f)
+{
+	if (f.penyu_1.checked)
+	{	// penyulit normal
+		f.asa1.disabled = false;
+		f.asa2.disabled = true;
+		f.asa3.disabled = true;
+		f.asa4.disabled = true;
+		
+		f.asa1.checked = true;
+	}
+	else if (f.penyu_2.checked)
+	{
+		// dengan penyulit
+		f.asa1.disabled = true;
+		f.asa2.disabled = false;
+		f.asa3.disabled = false;
+		f.asa4.disabled = false;
+
+		f.asa2.checked = true;
+	}
+}
+/* selese */
+</script>
+<h1>{TITLE_P}</h1>
+<div align="center">
+<form action="?mod=real_or_order_act&ooid={OOID}&aksi={AKSI}&pid={PID}&regpid={REGPID}&{SID}" id="addform" name="addform" method="post" onSubmit="return chkform_addform(this)">
+	<input type="hidden" name="ooid" value="{OOID}">
+	<input type="hidden" name="ootid" value="{OOTID}">
+    
+    <table width="100%">
+        <tr>
+            <td width="15%" class="label">{NORM}</td>
+            <td width="40%">{VNORM}</td>
+						
+            <td width="15%" class="label">{TGL_OR}</td>
+            <td>{VTGL} {JAM}
+            <input name="jam2" type="text"  id="jam2" value="{VJAM}" size="5" maxlength="5" /></td>
+        </tr>
+        <tr>
+            <td class="label">{NM}</td>
+            <td>{VNM}</td>
+            <td class="label">{OR_TYPE}</td>
+            <td>{VOR_TYPE}</td>
+        </tr>
+        <tr>
+            <td class="label">{NOREGPID}</td>
+            <td>{VREGPID}</td>
+            <td class="label">{OR_USE}</td>
+            <td>{VOR_USE}</td>
+        </tr>  		    
+        <tr>
+            <td class="label">{OR_ROOM}</td>
+            <td>{VOR_ROOM}</td>
+			<td class="label">{Jam Lebih Pemakaian Ruangan}</td>
+			<td><input name="jam_lebih" type="text"  id="jam_lebih" value="{JAM_LEBIH}" size="4" onkeypress="return cek_angka(event);"  /> {Jam}, Rp : 
+				<input name="rp_lebih" type="text"  id="rp_lebih" value="{RP_LEBIH}" onkeypress="return cek_angka(event);"  /> </td>
+        </tr>   
+		<tr>
+            <td class="label">{KELAS}</td>
+            <td><input type="hidden" id="hcid" name="hcid" value="{VHCID}" />{VKELAS}</td>        
+			<td class="label">Recovery Room</td>
+			<td>{COMBO_RUANGAN} &nbsp;&nbsp;<!--input name="jam_rr" type="text"  id="jam_rr" value="{VJAM_RR}" size="4" onkeypress="return cek_angka(event);"  /> {Jam}-->
+			<!--label><input type="radio" name="jam_rr" value="1" /> 1 {Jam}</label>&nbsp;
+			<label><input type="radio" name="jam_rr" value="2" /> 2 {Jam}</label>&nbsp;
+			<label><input type="radio" name="jam_rr" value="3" /> 3 {Jam}</label>&nbsp;
+			<label><input type="radio" name="jam_rr" value="4" /> 4 {Jam}</label>&nbsp;
+			<label><input type="radio" name="jam_rr" value="5" /> 5 {Jam}</label>&nbsp;
+			<label><input type="radio" name="jam_rr" value="6" /> 6 {Jam}</label>&nbsp;-->
+			{CMB_JAM_RR}
+			</td>     
+        </tr>
+        <tr>
+            <td rowspan="2" class="label">{OR_TIM}</td>
+            <td rowspan="2" >{VOR_TIM}</td>   
+			<td class="label">Jenis Anestesi</td>
+            <td>{CMBTPANS}</td>   
+        </tr>
+        <tr>
+            <td class="label">Tipe ASA</td>
+            <td>{CMBTPASA}</td>   
+        </tr>
+        <tr>
+            <td class="label">Detail Tindakan</td>
+			<td colspan="3">
+				<input type="text" name="det_tdk" id="det_tdk" value="{VDET_TDK}" size="80px">
+			</td>
+        </tr>  
+        <tr>
+            <td colspan="4">&nbsp;</td>
+        </tr>  
+        
+        <!-- BEGIN DYNAMIC BLOCK: odc --> 
+    	<tr style="display:none"> 
+        	<td  colspan=5 align=center bgcolor="#FFA4A4">
+                <img src="images/icon/warn2old.gif" width="16" align="absmiddle">&nbsp;&nbsp;&nbsp;&nbsp; 
+        	   <b>{DIISI HANYA BILA OPERASI ODC}</b> 
+               <input type="hidden" name="tipe_odc" value="{VTIPE_ODC}">        	</td>
+		</tr>
+    	<tr style="display:none"> 
+        	<td class="label">{Tarif Dokter Operator}</td>
+        	<td colspan="3"> 
+    		   <input type="text"  name="tarif_dokter" value="{VTARIF_DOKTER}" onKeyUp="if (!checkBlankAndNumber(this))return false;return hitung_biaya(tarif_dokter.value,biaya_alkes.value,biaya_kamar.value,addform);">            </td>
+		</tr>
+    	<tr style="display:none"> 
+        	<td class="label" >{Biaya Alkes}</td>
+        	<td colspan="3" > 
+          	   <input type="text"  name="biaya_alkes" value="{VBIAYA_ALKES}" onKeyUp="if (!checkBlankAndNumber(this))return false;return hitung_biaya(tarif_dokter.value,biaya_alkes.value,biaya_kamar.value,addform);">            </td>
+    	</tr>
+    	<tr style="display:none"> 
+	        <td class="label" >{Biaya Kamar Operasi}</td>
+        	<td colspan="3"> 
+                Rp. {VBIAYA_KAMAR} 
+    		   <input type="hidden" name="biaya_kamar" value="{VBIAYA_KAMAR}">			</td>	
+		</tr>
+    	<tr style="display:none"> 
+        	<td class="label"><b>Total {Biaya ODC}</b></td>
+        	<td colspan="3">
+                <font size="2"> Rp. <b> 
+		      <!--<a name="biaya_odc">{BIAYA_ODC}</a>-->
+        	   <div id="biaya_odc">{BIAYA_ODC}</div>
+        	   </b></font></td>
+		</tr>
+    	<!-- END DYNAMIC BLOCK: odc -->	
+			<!--tr>
+    	  <td class="green" colspan="4" align="center"><strong>{MSGBOX}</strong></td>
+   	  </tr>		
+      <tr>
+          <td rowspan="2" class="label"><strong>{MODE}</strong></td>
+            <td colspan="3">
+						<input type="radio" name="mode" value="0" {CHECK_MODE_0} onClick="generate_func('ubah_mode',0);" {DIS_MODE}> Normal						</td>
+        </tr>
+      <tr>
+        <td colspan="3">
+				<input type="radio" name="mode" value="1" {CHECK_MODE_1} onClick="generate_func('ubah_mode',0);" {DIS_MODE}> Operasi bersama (TIM) pada daerah yang sama				</td>
+      </tr-->
+    	<tr>
+    	  <td colspan="4" align="center" valign="top" class="green"><strong>{OR_TIM}</strong></td>
+   	  </tr>
+        
+        <tr>         
+          <td colspan="2" valign="top"><table width="100%">
+              <tr>
+                <td class="yellow"><strong>{TITLE1}</strong></td>
+                <td width="60px" class="yellow"><span class="TDBorder">Share (%)</span></td>
+              </tr>
+              <!-- BEGIN DYNAMIC BLOCK: row1 -->
+              <tr>
+                <td>{VNM_DOC2}</td>
+                <td><input type="text" name="db_op[{VPID_DOC2}]" id="db_op" value="{VSHARE_DOC2}"  maxlength="3" size="3" onkeypress="return cek_angka(event);" /></td>
+              </tr>
+              <!-- END DYNAMIC BLOCK: row1 -->
+							<tr>
+                <td colspan="2"><span class="label">{TAMBAH_DOK} : {VDOKTER2}
+                    <input  name="tambahdokter2" type="button" id="tambahdokter" value="{BUTTON1}" onclick="tambah_dokter(document.getElementById('doc2').value);" {dis_but_1} />
+</span></td>
+              </tr>
+          </table>
+            <table width="100%" id="idTable3" style="display:{none3};">
+              <tr>
+                <td class="yellow"><strong>{NM_DOKA}</strong></td>
+              </tr>
+              <!-- BEGIN DYNAMIC BLOCK: row3 -->
+              <tr>
+                <td>{VNM_DOC2A}</td>
+              </tr>
+							<!-- END DYNAMIC BLOCK: row3 -->
+              <tr>
+                <td><span class="label">{TAMBAH_DOK1A} : {VDOKTER2A} &nbsp;&nbsp;
+                    <input class="buttons" name="tambahdokter22" type="button" id="tambahdokter22" value="{BUTTON1A}" onclick="tambah_dokter2(doc2a.options[doc2a.selectedIndex].value);" {DIS_BUT_1A} />
+</span></td>
+              </tr>              
+            </table>
+            <table width="100%" id="idTable5" style="display:{none5};">
+              <tr>
+                <td class="yellow"><strong>{TITLE2B}</strong></td>
+              </tr>
+              <!-- BEGIN DYNAMIC BLOCK: row5 -->
+              <tr>
+                <td>{VNM_RESUTITATOR}</td>
+              </tr>
+							<!-- END DYNAMIC BLOCK: row5 -->
+              <tr>
+                <td><span class="label">{TAMBAH_DOKA2B}</span> : {VDOKTERES} &nbsp;&nbsp;
+                  <input class="buttons" type="button" name="tindakan2" value="{BUTTON2B}" onclick="tambah_resusitator(docres.options[docres.selectedIndex].value);" {DIS_BUT_2B} /></td>
+              </tr>              
+            </table>
+            <table width="100%" id="idTable7" style="display:{none7};">
+              <tr>
+                <td class="yellow"><strong>{TITLE7}</strong></td>
+              </tr>
+              <!-- BEGIN DYNAMIC BLOCK: row7 -->
+              <tr>
+                <td>{VNM_DOC7}</td>
+              </tr>
+              <!-- END DYNAMIC BLOCK: row7 -->
+              <tr>
+                <td><span class="label">{TAMBAH_DOK7} : {VDOKTER7}&nbsp;&nbsp;
+                      <input name="tindakan7" type="button" class="buttons" id="tindakan7" onclick="tambah_other_doctor(doc7.options[doc7.selectedIndex].value, 7);" value="{BUTTON7}" {dis_but_7} />
+                </span></td>
+              </tr>
+            </table>
+            <table width="100%" id="idTable9" style="display:{none9};">
+              <tr>
+                <td class="yellow"><strong>{TITLE9}</strong></td>
+              </tr>
+              <!-- BEGIN DYNAMIC BLOCK: row9 -->
+              <tr>
+                <td>{VNM_DOC9}</td>
+              </tr>
+              <!-- END DYNAMIC BLOCK: row9 -->
+              <tr>
+                <td><span class="label">{TAMBAH_DOK9} : {VDOKTER9}&nbsp;&nbsp;
+                      <input name="tindakan9" type="button" class="buttons" id="tindakan9" onclick="tambah_other_doctor(doc9.options[doc9.selectedIndex].value, 9);" value="{BUTTON9}" {dis_but_9} />
+                </span></td>
+              </tr>
+            </table>
+	    <table width="100%" id="idTable11" style="display:{none11};">
+              <tr>
+                <td class="yellow"><strong>{TITLE11}</strong></td>
+              </tr>
+              <!-- BEGIN DYNAMIC BLOCK: row11 -->
+              <tr>
+                <td>{VNM_DOC11}</td>
+              </tr>
+              <!-- END DYNAMIC BLOCK: row11 -->
+              <tr>
+                <td><span class="label">{TAMBAH_DOK11} : {VDOKTER11}&nbsp;&nbsp;
+                      <input name="tindakan11" type="button" class="buttons" id="tindakan11" onclick="tambah_other_doctor(doc11.options[doc11.selectedIndex].value, 11);" value="{BUTTON11}" {dis_but_11} />
+                </span></td>
+              </tr>
+            </table>
+	  </td>          
+          <td colspan="2" valign="top"><table width="100%" id="idTable2" style="display:{none2};">
+              <tr>
+                <td class="yellow"><strong>{TITLE2}</strong></td>
+                <td width="60px" class="yellow"><span class="TDBorder">Share (%)</span></td>
+              </tr>
+              <!-- BEGIN DYNAMIC BLOCK: row2 -->
+              <tr>
+                <td>{VNM_DOCA}</td>
+                <td><input type="text" name="db_anas[{VPID_ANAS}]" id="db_anas" value="{VSHARE_ANAS}"  maxlength="3" size="3" onkeypress="return cek_angka(event);" /></td>
+              </tr>
+							<!-- END DYNAMIC BLOCK: row2 -->
+              <tr>
+                <td colspan="2"><span class="label">{TAMBAH_DOKA} : {VDOKTERA}&nbsp;&nbsp;
+                    <input class="buttons" type="button" name="tindakan" value="{BUTTON2}" onclick="tambah_anasthesi(doca.options[doca.selectedIndex].value);" {dis_but_2} />
+                </span></td>
+              </tr>              
+          </table>
+            <table width="100%" id="idTable4" style="display:{none4};">
+              <tr>
+                <td class="yellow"><strong>{TITLE2C}</strong></td>
+              </tr>
+              <!-- BEGIN DYNAMIC BLOCK: row4 -->
+              <tr>
+                <td>{VNM_DOC2B}</td>
+              </tr>
+              <!-- END DYNAMIC BLOCK: row4 -->
+              <tr>
+                <td><span class="label">{TAMBAH_DOKASSANAS} : {VDOKTERA2B}&nbsp;&nbsp;
+                      <input name="tindakanassanas" type="button" class="buttons" id="tindakanassanas" onclick="tambah_anasthesi2(doc2b.options[doc2b.selectedIndex].value);" value="{BUTTONASSANAS}" {dis_but_assanas} />
+                </span></td>
+              </tr>
+            </table>
+            <table width="100%" id="idTable6" style="display:{none6};">
+              <tr>
+                <td class="yellow"><strong>{TITLE6}</strong></td>
+              </tr>
+              <!-- BEGIN DYNAMIC BLOCK: row6 -->
+              <tr>
+                <td>{VNM_DOC6}</td>
+              </tr>
+              <!-- END DYNAMIC BLOCK: row6 -->
+              <tr>
+                <td><span class="label">{TAMBAH_DOK6} : {VDOKTER6}&nbsp;&nbsp;
+                      <input name="tindakan6" type="button" class="buttons" id="tindakan6" onclick="tambah_other_doctor(doc6.options[doc6.selectedIndex].value, 6);" value="{BUTTON6}" {dis_but_6} />
+                </span></td>
+              </tr>
+            </table>
+            <table width="100%" id="idTable8" style="display:{none8};">
+              <tr>
+                <td class="yellow"><strong>{TITLE8}</strong></td>
+              </tr>
+              <!-- BEGIN DYNAMIC BLOCK: row8 -->
+              <tr>
+                <td>{VNM_DOC8}</td>
+              </tr>
+              <!-- END DYNAMIC BLOCK: row8 -->
+              <tr>
+                <td><span class="label">{TAMBAH_DOK8} : {VDOKTER8}&nbsp;&nbsp;
+                      <input name="tindakan8" type="button" class="buttons" id="tindakan8" onclick="tambah_other_doctor(doc8.options[doc8.selectedIndex].value, 8);" value="{BUTTON8}" {dis_but_8} />
+                </span></td>
+              </tr>
+            </table>
+            <table width="100%" id="idTable10" style="display:{none10};">
+              <tr>
+                <td class="yellow"><strong>{TITLE10}</strong></td>
+              </tr>
+              <!-- BEGIN DYNAMIC BLOCK: row10 -->
+              <tr>
+                <td>{VNM_DOC10}</td>
+              </tr>
+              <!-- END DYNAMIC BLOCK: row10 -->
+              <tr>
+                <td><span class="label">{TAMBAH_DOK10} : {VDOKTER10}&nbsp;&nbsp;
+                      <input name="tindakan10" type="button" class="buttons" id="tindakan10" onclick="tambah_other_doctor(doc10.options[doc10.selectedIndex].value, 10);" value="{BUTTON10}" {dis_but_10} />
+                </span></td>
+              </tr>
+            </table>
+	    <table width="100%" id="idTable12" style="display:{none12};">
+              <tr>
+                <td class="yellow"><strong>{TITLE12}</strong></td>
+              </tr>
+              <!-- BEGIN DYNAMIC BLOCK: row12 -->
+              <tr>
+                <td>{VNM_DOC12}</td>
+              </tr>
+              <!-- END DYNAMIC BLOCK: row12 -->
+              <tr>
+                <td><span class="label">{TAMBAH_DOK12} : {VDOKTER12}&nbsp;&nbsp;
+                      <input name="tindakan12" type="button" class="buttons" id="tindakan12" onclick="tambah_other_doctor(doc12.options[doc12.selectedIndex].value, 12);" value="{BUTTON12}" {dis_but_12} />
+                </span></td>
+              </tr>
+            </table>
+	</td>
+      </tr> 
+        <!--tr> 
+        	<td class="label">{VNM_DOCA}</td>
+    		<td> {VSHARE_ANAS}</td>                	
+  		</tr-->
+        <tr>
+            <td colspan="4">&nbsp;</td>
+        </tr>
+        
+        <tr>
+            <td class="green" colspan="4"><strong>{JENIS}</strong></td>
+        </tr>
+
+        <tr>
+            <td colspan="4" style="padding: 0;">
+                <div style="display:{DSP}">
+            		<table width="100%" style="margin: 0;" >
+            		<tr>
+                        <td width="215" style="padding: 0;">
+                			<table width="100%" style="margin: 0;" >                	    		
+        		               	<!-- BEGIN DYNAMIC BLOCK: jenis -->
+        	        	       	<tr style="border: 0;">
+                                   <td style="border: 0;"> {VJENIS}</td>
+                                </tr>
+        	        	       	<!-- END DYNAMIC BLOCK: jenis -->                                   	        	              		
+            	    		</table>        	    	    </td>
+                    
+            	    	<td style="padding: 0;">
+                            <div class="listing" style="display:{DISP};margin: 0;border:0">
+            	    		<table width="100%" >
+                	    		<tr>
+                	    			<th>{TAMBAH_TDK}</th>
+                	    			<th>{STATUS}</th>
+                	    		  <th>Harga. (%) </th>
+                	    		</tr>
+        		               	<!-- BEGIN DYNAMIC BLOCK: tdk -->
+        	        	       	<tr>
+                                   <td> {VTDK}</td>
+    							    <td>{KET}</td>
+    							    <td align="center">{POT}</td>
+     	        	       	</tr>
+        	        	       	<!-- END DYNAMIC BLOCK: tdk -->       	        	              		
+            	    		</table>
+                            </div>            	    	</td>
+                    </tr>
+        	    	</table>
+            	</div>            </td>
+        </tr>
+    </table>
+    <input  name="btnsubmit" type="button" id="btnsubmit" value="{BUTTON3}" onClick="submitform();">
+    <input  type="button" name="Button" value="{BUTTON4}" onClick="window.close();">      
+</form>
+	</div>
+ <script>
+ function submitform(){
+ 
+ 	//dokter op wajib ada ============================================
+ 	if($('input#db_op').val()){
+	}else{
+		alert('Dokter operator harus dipilh!');
+		return false;
+	}
+	
+ 	//cek openya cek share ============================================
+ 	var persen = 0;
+	$('input#db_op').each(function() {
+		persen = persen + parseInt($(this).val());
+	});
+	if(persen!=100){
+		alert('Total share dokter operator harus 100%, tidak boleh '+persen);
+		return false;
+	}
+	
+	//jika di ceklist openya cek share===============================
+	if($('.odcid_2').attr('checked')==true){
+		var persen_an = 0;
+		$('input#db_anas').each(function() {
+			persen_an = persen_an + parseInt($(this).val());
+		});
+		if(persen_an!=100){
+			alert('Total share dokter anastesi harus 100%, tidak boleh '+persen_an);
+			return false;
+		}
+	}
+	//jika di kelebihan jam > 0 dan rpnya gakboleh kosong==============
+	var jamlebih = $('input#jam_lebih').val();
+	var rplebih = $('input#rp_lebih').val();
+	if((jamlebih>0)&&(rplebih=='')){
+		alert('Rupiah kelebihan jam belum diisi');
+		$('input#rp_lebih').focus();
+		return false;
+	}
+	$('#addform').submit();
+ }
+ </script>
+<!-- end order_oredit.html -->
+

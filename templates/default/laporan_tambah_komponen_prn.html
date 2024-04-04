@@ -1,0 +1,94 @@
+<!-- START: laporan_tambah_komponen_prn.html -->
+
+<style type="text/css">
+    table tr th { vertical-align: middle; font-weight: bold; }
+    h2 span { text-transform: uppercase; font-weight: bold; }
+</style>
+
+<style type="text/css" media="print">
+    @page {
+        margin-top: -1.5cm;
+        padding: 0;
+    }
+</style>
+
+<!-- BEGIN DYNAMIC BLOCK: XLSHIDE -->
+<div id="functions">
+    <ul>
+        <li><a href="#" onClick="window.print();">Print</a></li>
+        <li><a href="#" onClick="window.close();">Close</a></li>
+    </ul>
+</div>
+<!-- END DYNAMIC BLOCK: XLSHIDE -->
+
+<div id="previews">
+    <div id="lhd" style="margin-top: -5px;">
+        <div class="lgo" style="margin-bottom: 25px;"><img src="{RSLOGO}" style="height: 95px;"></div>
+        <div class="ttl" style="margin-left: 10px ; margin-top: 10px">
+            <span class="nme">{RSNAME}</span>
+            <span>{RSADDR}</span>
+            <span>Phone : {RSPHONE}, Fax : {RSFAX}</span>
+            <span>{RSCITY} - {RSPROV}</span>
+        </div>
+    </div>
+
+    <h2 class="bdr">
+        {TITLE}
+        <span>{PERIODE} : {VTG1} S/D {VTG2}</span>
+        <span>{TYPE} : {VTYPE}</span>
+        <span>{FIRM} : {VFIRM}</span>
+    </h2>
+
+    <table width="100%" class="bdr1 pad">
+        <thead>
+            <tr>
+                <th width="5%">No</th>
+                <th width="5%">{NO_RM}</th>
+                <th width="15%">{NAMA_PASIEN}</th>
+                <th width="5%">{NO_REG}</th>
+                <th width="10%">{TGL_REG}</th>
+                <th width="10%">{TGL_INPUT}</th>
+                <th width="10%">{FIRM}</th>
+                <th width="10%">{JENIS_KOMPONEN}</th>
+                <th width="15%">{PENEMPATAN_KOMPONEN}</th>
+                <th width="5%">{QTY}</th>
+                <th width="10%">{KET}</th>
+                <th width="10%">{USER}</th>
+                <th width="5%">{AMOUNT}</th>
+                <th width="5%">{DIJAMIN}</th>
+                <th width="5%">{BAYAR}</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr>
+                <td align="center">{VNO}</td>
+                <td align="center">{VNO_RM}</td>
+                <td>{VNAMA_PASIEN}</td>
+                <td align="center">{VNO_REG}</td>
+                <td align="center">{VTGL_REG}</td>
+                <td align="center">{VTGL_INPUT}</td>
+                <td align="center">{VFIRML}</td>
+                <td align="center">{VJENIS_KOMPONEN}</td>
+                <td align="center">{VPENEMPATAN_KOMPONEN}</td>
+                <td align="center">{VQTY}</td>
+                <td>{VKET}</td>
+                <td>{VUSER}</td>
+                <td align="right">{VAMOUNT}</td>
+                <td align="right">{VDIJAMIN}</td>
+                <td align="right">{VBAYAR}</td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+            <tr>
+                <td class="label" colspan="9" align="right"><b>{TOTAL}</b></td>
+                <td class="label" align="right"><b>{VTOTQTY}</b></td>
+                <td class="label" align="right" colspan="2">&nbsp;</td>
+                <td class="label" align="right"><b>{VTOT_BYR}</b></td>
+                <td class="label" align="right"><b>{VTOT_WJB}</b></td>
+                <td class="label" align="right"><b>{VTOTAL}</b></td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<!-- END: laporan_tambah_komponen_prn.html -->

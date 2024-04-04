@@ -1,0 +1,39 @@
+<!-- START report_traffic_patient_excel.html -->
+<table width="100%"   cellspacing="0"  >
+  <tr>
+    <td colspan="8" >{DATE}</td>
+  </tr>
+  <tr>
+    <td >UNIT/DEPT</td>
+    <td align="center" ># TRAFFIC </td>
+    <td align="center" ># ADMIT </td>
+    <td align="center" ># UNADMIT </td>
+    <td align="center" ># CANCEL </td>
+    <td align="center" ># TREATED </td>
+    <td align="center" ># UNTREATED </td>
+    <td align="center" ># BILLED </td>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+    <td>&nbsp;{POLIKLINIK}</td>
+    <td align="right">{TRAFFIC}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td>
+    <td align="right">{ADMIT}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td>
+    <td align="right">{UNADMIT}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td>
+    <td align="right">{CANCEL}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td>
+    <td align="right">{TREATED}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td>
+    <td align="right">{UNTREATED}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td>
+    <td align="right">{BILLED}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  <tr>
+    <td align="right">&nbsp;SUM : </td>
+    <td align="right">{SUMTRAFFIC}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td>
+    <td align="right">{SUMADMIT}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td>
+    <td align="right">{SUMUNADMIT}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td>
+    <td align="right">{SUMCANCEL}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td>
+    <td align="right">{SUMTREATED}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td>
+    <td align="right">{SUMUNTREATED}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td>
+    <td align="right">{SUMBILLED}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td>
+  </tr>
+</table>
+<!-- END report_traffic_patient_excel.html -->

@@ -1,0 +1,193 @@
+<!-- START: mutu_list_ikp_new_add.html -->
+
+<script type="text/javascript">
+	function cek_angka (e) {
+	    var ank = e.charCode ? e.charCode : e.keyCode;
+
+	    if (ank != 8 && ank != 46 && (!ank >= 37 || !ank <= 40)) {        
+	        if (ank < 48 || ank > 57) 
+	            return false;
+	    }
+	}
+
+	function doAdmit () {
+		if (confirm('Proses Data ? '))
+            frm.submit();
+
+        return false;
+	}
+
+	function showOther () {
+		var parent_mmiid = $('#parent_mmiid').val();
+		parent_mmiid = (parent_mmiid) ? parent_mmiid : '-1';
+
+		if (parent_mmiid == '-1') {
+			$("#insiden_other").hide();
+			$("#mmiid").hide();
+		} else if (parent_mmiid == '126') {
+			$("#insiden_other").show();
+			$("#mmiid").hide();
+		} else {
+			$("#insiden_other").hide();
+			$("#mmiid").show();
+		}
+	}
+
+	function HitungResiko () {
+		var d = (frm.d.value) ? frm.d.value : 0;
+		var p = (frm.p.value) ? frm.p.value : 0;
+
+		frm.skor_res_dxp.value = (d * p);
+	}
+</script>
+
+<body onload="showOther();">
+	<h1>{TITLE}</h1>
+
+	<div class="tableLegend">
+		<strong>{LEGEND} : </strong>
+	    <img width="15" align="absmiddle" src="images/0000FF.png"> 1 / L&nbsp;&nbsp;&nbsp;
+	    <img width="15" align="absmiddle" src="images/008000.png"> 2 / M&nbsp;&nbsp;&nbsp;
+	    <img width="15" align="absmiddle" src="images/FFFF00.png"> 3 / H&nbsp;&nbsp;&nbsp;
+	    <img width="15" align="absmiddle" src="images/FF9900.png"> 4&nbsp;&nbsp;&nbsp;
+	    <img width="15" align="absmiddle" src="images/FF0000.png"> 5 / E&nbsp;&nbsp;&nbsp;
+	</div>
+
+	<form name="frm" id="frm" method="POST" action="?mod=mutu_nh&cmd=mutu_list_ikp_new_add&act=yes&{SID}" class="centered">
+		<input type="hidden" name="mliid" id="mliid" value="{VMLIID}" />
+		<input type="hidden" name="m" id="m" value="{BLN}" />
+		<input type="hidden" name="y" id="y" value="{VTHN}" />
+
+		<table width="100%">
+			<tr>
+				<td class="label" width="20%">{DID}</td>
+				<td width="30%" colspan="3">
+					{VDEPT}
+					<input type="hidden" name="did" id="did" value="{VDID}" />
+				</td>
+			</tr>
+			<tr>
+				<td class="label" width="20%">{ROOM}</td>
+				<td width="30%">
+					{VROOM}
+					<input type="hidden" name="room_id" id="room_id" value="{ROOMID}" />
+				</td>
+				<td class="label">{TGL}</td>
+				<td>
+					<input type="text" name="tgl" id="tgl" value="{VTGL}" class="textbox" readonly="" />
+					<img width="16" align="top" onclick="return showCalendar('tgl', 'dd-mm-y');" src="images/date_picker.gif" />
+				</td>
+			</tr>
+			<tr>
+				<td class="label" width="20%">{JENIS_INS}</td>
+				<td width="30%">
+					{CBJENINS}<br /><br />
+					{CBMMIID}
+					<input type="text" name="insiden_other" id="insiden_other" value="{VINS_OTHER}" style="width: 100%;" />
+				</td>
+				<td class="label">{JEN_IKP}</td>
+				<td>{CBIKP}</td>
+			</tr>
+			<tr>
+				<td class="label">{DAMPAK}</td>
+				<td>
+					<table width="100%">
+						<thead>
+							<tr>
+								<th>1</th>
+								<th>2</th>
+								<th>3</th>
+								<th>4</th>
+								<th>5</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr>
+								<td align="center"><input type="radio" name="d" id="d1" value="1" onchange="HitungResiko();" {CHKD1} /></td>
+								<td align="center"><input type="radio" name="d" id="d2" value="2" onchange="HitungResiko();" {CHKD2} /></td>
+								<td align="center"><input type="radio" name="d" id="d3" value="3" onchange="HitungResiko();" {CHKD3} /></td>
+								<td align="center"><input type="radio" name="d" id="d4" value="4" onchange="HitungResiko();" {CHKD4} /></td>
+								<td align="center"><input type="radio" name="d" id="d5" value="5" onchange="HitungResiko();" {CHKD5} /></td>
+							</tr>
+						</tbody>
+					</table>
+				</td>
+				<td class="label">{PROB}</td>
+				<td>
+					<table width="100%">
+						<thead>
+							<tr>
+								<th>1</th>
+								<th>2</th>
+								<th>3</th>
+								<th>4</th>
+								<th>5</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr>
+								<td align="center"><input type="radio" name="p" id="p1" value="1" onchange="HitungResiko();" {CHKP1} /></td>
+								<td align="center"><input type="radio" name="p" id="p2" value="2" onchange="HitungResiko();" {CHKP2} /></td>
+								<td align="center"><input type="radio" name="p" id="p3" value="3" onchange="HitungResiko();" {CHKP3} /></td>
+								<td align="center"><input type="radio" name="p" id="p4" value="4" onchange="HitungResiko();" {CHKP4} /></td>
+								<td align="center"><input type="radio" name="p" id="p5" value="5" onchange="HitungResiko();" {CHKP5} /></td>
+							</tr>
+						</tbody>
+					</table>
+				</td>
+			</tr>
+			<tr>
+				<td class="label">{SKOR_RES}</td>
+				<td>
+					<table width="100%">
+						<thead>
+							<tr>
+								<th>DXP</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr>
+								<td align="center"><input type="text" name="skor_res_dxp" id="skor_res_dxp" value="{VDXP}" style="width: 100%;" readonly="" /></td>
+							</tr>
+						</tbody>
+					</table>
+				</td>
+				<td class="label">{BANDS}</td>
+				<td>
+					<table width="100%">
+						<thead>
+							<tr>
+								<th>L</th>
+								<th>M</th>
+								<th>H</th>
+								<th>E</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr>
+								<td align="center"><input type="checkbox" name="bl" id="bl" value="1" {CHKBL} /></td>
+								<td align="center"><input type="checkbox" name="bm" id="bm" value="2" {CHKBM} /></td>
+								<td align="center"><input type="checkbox" name="bh" id="bh" value="3" {CHKBH} /></td>
+								<td align="center"><input type="checkbox" name="be" id="be" value="4" {CHKBE} /></td>
+							</tr>
+						</tbody>
+					</table>
+				</td>
+			</tr>
+			<tr>
+				<td class="label">{TDK}</td>
+				<td><input type="text" name="tindakan" id="tindakan" value="{VTDK}" style="width: 100%;" /></td>
+				<td class="label">{PEN_JAW}</td>
+				<td>{CBNURSE}</td>
+			</tr>
+		</table>
+
+		<input type="button" name="save" id="save" value="{SAVE}" onclick="doAdmit();" />&nbsp;
+		<input type="button" name="close" id="close" value="{CLOSE}" onclick="window.close();" />
+	</form>
+<img src='images/Dampak_Klinis.png'/ width='442'>
+<img src='images/Frekuensi.png' width='442'>
+<img src='images/Risk_Grading_Matrix.png' width='442'>
+</body>
+
+<!-- END: mutu_list_ikp_new_add.html -->

@@ -1,0 +1,36 @@
+<!-- start concern_history.crm.html -->
+<table width="100%">
+<thead>
+<tr>
+	<th width="10%" align="center" valign="middle" >Id</td>
+	<th width="20%" align="center" valign="middle" >Date Received</td>
+	<th width="70%" align="center" valign="middle" >Due Status</td>
+	<th width="70%" align="center" valign="middle" >Status</td>
+	<th width="70%" align="center" valign="middle" >Type</td>
+	<th width="70%" align="center" valign="middle" >Category</td>
+</tr>	
+</thead>	
+<!-- BEGIN DYNAMIC BLOCK: row -->
+<tr class="{CLASS}" /> 
+	<td>{ID}</td>
+	<td>{DATE}</td>
+	<td>{DUE_STATUS}</td>
+	<td>{STATUS}</td>
+	<td>{TYPE}</td>
+	<td>{CATEGORY}</td>
+</tr>
+<!-- END DYNAMIC BLOCK: row -->	
+</table>
+<table width="100%">
+<tfoot>
+<td colspan="6" align="right" valign="middle">
+<div id="buttlink" style="width: 100px;">
+	<div class="buttlink_in">
+		<a href="?mod=form_concern_history&sub=concern_history&TB_iframe=true&height=450&width=650" title="ADD NEW CONCERN" class="thickbox">New Concern</a>
+	</div>
+</div>
+</td>
+</tfoot>
+</table>
+
+<!-- concern_history.crm.html -->

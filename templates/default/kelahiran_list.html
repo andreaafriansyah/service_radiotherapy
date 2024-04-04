@@ -1,0 +1,60 @@
+<!-- START: kelahiran_list.html --> 
+
+<div class="general-container">
+    <div class="header">{LIST}</div>
+
+    <table width="100%" height="44" class="typ1 strp">
+        <thead>
+            <tr>
+                <th width="50">{NO}</th>
+                <th width="50">{NORM}</th>
+                <th>{NMBAYI}</th>
+        		<th>{Reg.Date}</th>
+        		<th>{TGL_LHR}</th>
+        		<th>{NO_PEN}</th>
+                <th width="13%">{FUNGSI}</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr>
+                <td align="center">{VNO}</td>
+                <td>
+                    <a href="{VHREF}" target="content">{VNORM}</a>
+                </td>
+                <td>
+                    <a href="?mod=detail_bayi&pid={PID}&regpid={REGPID}&pidbayi={PIDBAYI}&person_vkpop_none={vperson_vkpop_none}&{SID}">
+                        <img src="images/icon/{VSEX}" alt="{SEX}" />
+                        {VNM_BAYI}
+                    </a>
+                </td>
+                <td align="center">{VREG_DATE}</td>
+                <td align="center">{VTGL_LAHIR}</td>
+                <td align="center">{VNO_PENENG}</td>
+                <td align="center">
+                    <a href="cetak.php?mod=surat_keterangan_lahir&pid={PID}&regpid={REGPID}&pidbayi={PIDBAYI}&{SID}" onClick="popFullScreen(this.href,'rad_list_order_detail','600','700','yes');return false;">
+                        {IMG_DETAIL}
+                    </a>
+
+                    {VFUNGSI}
+                </td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+            <tr bgcolor="#F3F3F8">
+                <td colspan="8">
+                    <font color="#CC0000">
+                        <i>{KET}</i>
+                    </font>
+                </td>
+            </tr>
+        </tbody>
+    	<tfoot>
+        	<tr>
+                <td colspan="2">{ADDBUTTON}</td>
+                <td align="right" colspan="5" class="paging">{PREVNEXT}</td>
+            </tr>
+        </tfoot>
+    </table>
+</div>
+
+<!-- END: kelahiran_list.html -->

@@ -1,0 +1,52 @@
+<!-- START : icd_histori.html -->
+<div class="general-container">
+	<form class="forms" action="?mod=add_patient_icd&regpid={VREGPID}&pid={VPID}&from=histori" method="post">
+		<header>{{Diagnosa Histori Kunjungan}}</header>
+		<table class="typ1 strp" width="100%">
+			<thead>
+			<tr>
+				<th>{{Tgl. Input}}</th>
+				<th>{{No. Reg}}</th>
+				<th>{{Department}}</th>
+				<th>{{Diagnosa}}</th>
+				<th>{{Pilih}}</th>
+                                <th>{{Utama}}</th>
+                                <th>{{Bedah}}</th>
+                                <th>{{Kasus}}</th>
+                                <th>{{Meninggal}}</th>
+			</tr>
+			</thead>
+			<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr>
+				<td align="center">{VTGL_INPUT}</td>
+				<td>{VNOREG}</td>
+				<td>{VPOLI}</td>
+				<td>{VDIAG}</td>
+				<td align="center"><input type="checkbox" name="icdid[]" id="icdid{VICDID}" value="{VICDID}" onClick="useThis('{VICDID}');" ></td>
+				<td align="center"><input type="checkbox" name="is_utama{VICDID}" id="is_utama{VICDID}" value="t" style="display:none;" class="use{VICDID}"></td>
+				<td align="center"><input type="checkbox" name="is_bedah{VICDID}" value="t" style="display:none;" class="use{VICDID}"></td>
+                                <td align="center"><select name="kasus{VICDID}" style="display:none;" class="use{VICDID}"> <option value="1">Baru</option> <option value="2">Lama</option> </select></td>
+                                <td align="center"><input name="is_dead{VICDID}" type="checkbox" id="is_dead{VICDID}" value="t" style="display:none;" class="use{VICDID}"></td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+			</tbody>
+		</table>
+		<footer>
+			<div class="left">
+				<input type="button" name="tutup" class="btn btn-default" value="TUTUP" onclick="window.close()">
+			</div>
+			<input type="submit" name="submit" class="btn btn-primary" value="SIMPAN">
+		</footer>
+	</form>
+</div>
+<script type="text/javascript">
+function useThis(icdid){
+	if($("#icdid"+icdid).is(":checked")){
+		$(".use"+icdid).css("display","");
+	}else{
+		$(".use"+icdid).css("display","none");
+	}
+}
+</script>
+<!-- END : icd_histori.html -->

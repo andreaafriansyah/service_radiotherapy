@@ -1,0 +1,147 @@
+<!-- start view_brg_sedia_print.html -->
+<link title=win2k-1 media=all href="images/calendar2-blue.css" type=text/css rel=stylesheet>
+<script src="images/calendar2.js" type="text/javascript"></script>
+<script src="images/calendar2-en.js" type="text/javascript"></script>
+<script src="images/calendar2-start.js" type="text/javascript"></script>
+<script src="images/adm.js"></script>
+
+<style type="text/css">
+	#previews{font-size: 0.8em;}
+
+	#lhd {margin-top:0;border:none;}
+	
+	#ftr .wpr div#lhd {padding:0;margin:0;}
+	
+	#lhd .ttl {padding: 5px 0 4px;line-height: 1em;}
+	#lhd .ttl span.nme {font-family: Cambria;font-size:1.7em;}
+	#lhd .ttl span {font-size:.8em;}
+	#lhd .lgo {height: auto;width: auto;float:left !important;}
+	
+	#hhr ul {margin: 0;margin-left: 8px;}	
+	#hhr ul li {margin: 3px 0;}
+	
+	.tableTitle{font-weight:bold;text-transform:uppercase;padding-top: 5px;}
+	
+	table.pad th {padding:4px;}
+	table.pad td {padding-right:6px;}
+	table.bdr1.pad td {padding:1.5px 5px;border: 1px solid #000 !important;font-size: 0.85em;}
+	table.bdr1 th {border: 1px solid #000 !important;}
+	
+	#hhr ul li span {width: 50px;}
+	
+	@media print {
+		#previews {
+			margin: .5cm;
+		}
+	}
+</style>
+
+<script language="javascript">
+	function doExcel() {
+		window.location.replace('printnew.php?{VURL}');
+	}
+</script>
+
+<div id="functions">
+	<ul>
+		<li><a href="#" onClick="window.print();">Print</a></li>
+		<li><a href="#" onClick="doExcel();">Ekspor Ke Excel</a></li>
+		<li><a href="#" onClick="window.close();">Close</a></li>
+		<!-- <li>
+			<input id="tgl" type="text" value="{VTGL}" readonly="readonly" maxlength="10" size="10" name="tgl">
+			<img width="16" align="top" onclick="return showCalendar('tgl', 'dd-mm-y')" src="images/date_picker.gif">
+		</li> -->
+	</ul>
+</div>
+
+<div id="previews">
+	<div id="ftr" class="tp3" style="border-bottom: 3px double #cccccc;margin-top:0;">
+		<div class="wpr" style="width:35%;">
+			<div id="lhd">
+				<div class="lgo" style="padding-bottom:0"><img src="{RS_LOGO_PRINT}" height="45px"></div>
+				<div class="ttl" style="padding-bottom:0">
+					<span class="nme">{RS NAME}</span>
+					<span>{RS ADDRESS}</span>
+					<span>Phone : {RS PHONE}, Fax : {RS_FAX}</span>
+					<span>{RS CITY} - {RS PROVINSI}</span>
+				</div>
+			</div>
+		</div>
+		<div class="wpr" style="width:38%;vertica-align:bottom;">
+			<div class="dot" style="border:none;"><h3><b>{STATUS_HUNIAN_KAMAR}</b></h3></div>
+		</div>
+		<div class="wpr" style="width:27%;">
+				<div id="hhr" class="hlf" style="padding:18px 10px 0;font-weight:bold;width:90%;">
+					<ul>
+						<li>
+							<span>Hari</span>
+							: {VDAY}
+						</li>
+						<li>
+							<span>Tanggal</span>
+							: {VTGL}
+						</li>
+						<li>
+							<span>Petugas</span>
+							: {VPETUGAS}
+						</li>
+					</ul>
+				</div>
+		</div>
+	</div>
+	<!-- BEGIN DYNAMIC BLOCK: jumlah_pasien -->
+<!-- END DYNAMIC BLOCK: jumlah_pasien --> 
+	<table width="100%" class="bdr1 pad" border="1">
+		<thead align="center" style="margin-top:8px;"> 
+			<tr>
+				<th style="display:">{RUANG_/_KAMAR}</th>
+				<th>{NO._TEMPAT_TIDUR}</th>
+				<!-- <th>{KELAS_MIN}</th> -->
+				<th>{NAMA_PASIEN}</th>
+				<th>{DOKTER}</th>
+				<th>{DIAGNOSA_AWAL}</th>
+				<!-- <th>{TANGGAL_REG}</th> -->
+				<th>Hari Rawat</th>
+				<th>{PENJAMIN}</th>
+				<th>Keterangan</th>
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr> 
+				<td align="left" style="display:">{ROOMNO}&nbsp;</td>
+				<td align="center" bgcolor="{CBEDTYPE}">{BEDNO}{BEDTYPE}&nbsp;</td>
+				<!-- <td align="center" >{VKELAS_MIN}&nbsp;</td> -->
+				<!-- <td align="left">{NOREG} {SEXIMG}{NAMA} {VSTAR}&nbsp;</td> -->
+				<td align="left"><b></b> {NAMA} <span>{NOREG}</b></span></td>
+				<td>{VDOK}</td>
+				<td>{VDIAG}</td>
+				<!-- <td align="center">{VTANGGAL_REG}&nbsp;</td> -->
+				<td align="center">{VHARI_RAWAT}&nbsp;</td>
+				<td align="center">{VPENJAMIN}&nbsp;</td>
+				<td width="5%">&nbsp;</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+	</table>
+	<br>
+	<table width="60%" class="bdr1 pad">
+		<tr>
+			<th colspan="2">DP</th>
+			<th colspan="2">DS</th>
+			<th colspan="2">DM</th>
+		</tr>
+		<!-- BEGIN DYNAMIC BLOCK: row_rooms -->	
+		<tr>
+			<td width="10%">{ROOMS}</td><td>:&nbsp;</td>
+			<td width="10%">{ROOMS}</td><td>:&nbsp;</td>			
+			<td width="10%">{ROOMS}</td><td>:&nbsp;</td>
+		</tr>
+		<!-- END DYNAMIC BLOCK: row_rooms -->
+	</table>
+	  
+		
+	<!-- BEGIN DYNAMIC BLOCK: legend_entry -->
+	<!-- END DYNAMIC BLOCK: legend_entry -->
+</div>
+<!-- end view_brg_sedia_print.html -->

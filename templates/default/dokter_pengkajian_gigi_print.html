@@ -1,0 +1,282 @@
+<!-- START dokter_pengkajian_gigi.html -->
+<script type="text/javascript" src="assets/scripts/tabs.js" language="javascript"></script>
+<script type="text/javascript" src="assets/scripts/ui.layout.js"></script>
+<style>
+  .vwrap { overflow: hidden; margin: 20px; }
+  .vwrap .vittitle { font-family: 'Montserrat'; padding: 0 5px 10px 5px; text-transform: uppercase; }
+  .vwrap .vittitle .date { float: right; font-size: 12px; margin-top: 5px; letter-spacing: 2px; font-family: 'Open Sans'; }
+  .vwrap .vittitle i { color: #358226; }
+
+  .vwrap .halfb .blocks { margin: 3px; font-family: 'Open Sans'; font-size: 13px; line-height: 1.6em; text-shadow: 0 0 2px rgba(0,0,0,.2); }
+  .vwrap .halfb .blocks .soapblock { min-height: 80px; }
+  .vwrap .halfb .blocks label { border-bottom: 1px solid #DFE8F6; color: #EC102D; font-family: 'Montserrat'; display: block; font-size: 10px; font-weight: normal; text-transform: uppercase; letter-spacing: 2px; padding: 2px 0; margin-bottom: 2px; }
+  .vwrap .header { clear: both; color: #4A8D68; font-family: 'Montserrat'; display: block; font-size: 16px; font-weight: normal; text-transform: uppercase; letter-spacing: 2px; margin: 5px 3px; padding-top: 10px; }
+  .vwrap .header span { color: #358226; display: block; font-family: 'Open Sans'; font-size: 11px; text-transform: capitalize; }
+  .vwrap .vitals { float: left; width: 25%; }
+  .vwrap .vitals div { background: #DFE8F6; border: 1px solid #99BBE8; margin: 3px; font-family: 'Open Sans'; padding: 10px; box-shadow: 0 0 2px rgba(0,0,0,.2); }
+  .vwrap .vitals div .vtitle { font-family: 'Montserrat'; font-weight: normal; font-size: 12px; text-transform: uppercase; }
+  .vwrap .vitals div .vvalue { color: #078574; float: right; font-family: 'Open Sans'; font-weight: bold; font-size: 12px; }
+  .vwrap .vitals div .vvalue span { font-weight: normal; color: #EC102D; text-shadow: 0 0 2px rgba(0,0,0,.2); }
+  .vwrap .vitals div .vvalue sup { vertical-align: top; font-size: 7px; }
+
+   
+  
+   .bg-gigi{
+  }
+
+  .tf{
+    width: 21px;
+    text-align: center;
+    font-size: 15px !important;
+    font-weight: bold !important;
+  }
+</style>
+<div class="print_function" id="divButtons">
+  <input type="button" id="print" name="print" value="Print" onclick="printPage();" />
+ <!-- <input type="button" id="show" value="Reload" onclick="window.location.reload();" />-->
+  <input type="button" value="Close" onclick="window.close();" />  
+  <div style="float: right; font-family: arial verdana; font-size: 9pt; display:none">*Double-Click pada nama parameter yang akan disembunyikan (hide). Untuk balik ke tampilan awal klik Reload</div>
+</div>   
+<div class="print">
+<form name="frm_soap" method="post" action="?mod=poligigi_pengkajian&cmd=dokter_pengkajian_act&regpid={VREGPID}&pid={VPID}&page=perawat_pengkajian&{SID}" onSubmit="return chkform_addform(this)" style="background:none; border:none; outline: none; padding: 0;">
+<input type="hidden" name="regpid" value="{VREGPID}">
+<input type="hidden" name="mode" value="{vmode}" >
+<input type="hidden" name="genid" value="{VGENID}" >
+<input name="save_soap" type="hidden" id="save_soap" value="" />
+<input type="hidden" value="" name="ket_tubuh">
+    <div class="vwrap">
+		<table width="100%">
+        	<tbody>
+            	<tr>
+                	<td class="group tits">Asesmen Awal Pasien Rawat Jalan Poli Gigi</td>
+                	<td class="group tits"></td>
+                </tr>
+				<tr>
+                	<td style="margin-left:20px; padding-left:10px;" width="25%" class="label"> Informasi didapat dari :       </td>
+					<td>
+					<input type="radio" name ="info" value="t" {CHK_INFO_1} disabled> Pasien 
+					<input type="radio" name ="info" value="f" {CHK_INFO_2} disabled> Alloanamnesa, nama &nbsp;&nbsp;&nbsp; <input type="text" name="nama" readonly value = "{NAMA INFO}" style="width:150px; border:none; border-bottom:1px solid black;"> Hubungan dengan pasien <input type="text" name="hubungan" value = "{HUBUNGAN INFO}" readonly style="width:250px; border:none; border-bottom:1px solid black;">
+                  </td>
+                </tr>
+               <tr>
+				<td style="margin-left:20px; padding-left:10px;" width="25%" class="label">Keluhan Utama : </td>
+					<td>
+					<input type="text" name = "keluhan_utama" value="{KELUHAN UTAMA}" readonly style="width:728px; border:none; border-bottom:1px solid black;margin-top:5px">
+				 </td>
+			   </tr>
+			   <tr>
+				<td style="margin-left:20px; padding-left:10px;" width="25%" class="label">Riwayat Penyakit : </td>
+					<td>
+					<textarea name="riwayat_penyakit" cols="58" value="" wrap="physical" id="riwayat_penyakit" class="soap" style="width: 100%; height: 100px;" disabled>{RIWAYAT PENYAKIT} </textarea>
+				 </td>
+			   </tr>
+			   <tr>
+				<td style="margin-left:20px; padding-left:10px;" width="25%" class="label">Obat yang dikonsumsi saat ini / dibawa saat ini :</td>
+					<td>
+					<input type="text" name="obat_konsumsi" value="{OBAT_KONSUMSI}" readonly style="width:350px; border:none; border-bottom:1px solid black;margin-top:5px">
+				 </td>
+			   </tr>
+			   <tr>
+				<td style="margin-left:20px; padding-left:10px;" width="25%" class="label">Psikologi : </td>
+					<td>
+					<input type="checkbox" name="is_tenang" value="t" {CHK_PSIKOLOG_1} disabled>Tenang &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+					<input type="checkbox" name="is_cemas" value="t" {CHK_PSIKOLOG_2} disabled>Cemas &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+					<input type="checkbox" name="is_marah" value="t" {CHK_PSIKOLOG_3} disabled>Marah &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+					<input type="checkbox" name="is_takut" value="t" {CHK_PSIKOLOG_4} disabled>Takut &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+					<input type="checkbox" name="is_sedih" value="t" {CHK_PSIKOLOG_5} disabled>Sedih &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+					<input type="checkbox" name="is_kbd" value="t" {CHK_PSIKOLOG_6} disabled>Kecenderungan Bunuh Diri &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+				 </td>
+			   </tr>
+			   <tr>
+				<td style="margin-left:20px; padding-left:10px;" colspan="2" class="group tits">
+					Sosial Ekonomi
+				 </td>
+			   </tr>
+			    <tr>
+				<td style="margin-left:20px; padding-left:10px;" width="25%" class="label">Status Pernikahan :</td>
+				<td>
+					<input type="radio" name="status_pernikahan" value="m" {CHK_SP_1} disabled>Menikah &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+					<input type="radio" name="status_pernikahan" value="b" {CHK_SP_2} disabled>Belum Menikah &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+					<input type="radio" name="status_pernikahan" value="c" {CHK_SP_3} disabled>Cerai &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+				 </td>
+			   </tr>
+			    <tr>
+				<td style="margin-left:20px; padding-left:10px;" width="25%" class="label">Hubungan pasien dengan anggota keluarga  :</td>
+				<td>
+					<input type="radio" name="hubungan_keluarga" value="b" {CHK_HP_1} disabled>Baik &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+					<input type="radio" name="hubungan_keluarga" value="t"{CHK_HP_2} disabled>Tidak Baik &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+				 </td>
+			   </tr>
+			   <tr>
+				<td style="margin-left:20px; padding-left:10px;" width="25%" class="label">Tempat Tinggal :</td>
+				<td>
+					<input type="radio" name="tempat_tinggal" value="s" {CHK_TT_1} disabled>Rumah Sendiri &nbsp;&nbsp;
+					<input type="radio" name="tempat_tinggal" value="k" {CHK_TT_2} disabled>Rumah Keluarga &nbsp;&nbsp;&nbsp;&nbsp;
+					<input type="radio" name="tempat_tinggal" value="l" {CHK_TT_3} disabled>Lainnya, &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+					<input type="text" name="ket_tempattinggal" value = "{keterangan tinggal}" readonly style="width:420px; border:none; border-bottom:1px solid black;">
+				 </td>
+			   </tr>
+			  <tr>
+				<td style="margin-left:20px; padding-left:10px;" width="25%" class="label">Pekerjaan :</td>
+				<td>
+					<input type="text" name="pekerjaan" value = "{pekerjaan}" readonly style="width:280px; border:none; border-bottom:1px solid black;margin-top:5px">
+				</td>
+			  </tr>
+			   <tr>
+				<td style="margin-left:20px; padding-left:10px;" width="25%" class="label">Hasil Pemeriksaan Penunjang  yang sudah ada :</td>
+				<td>
+					<br> <textarea name="hasil_pemeriksaan" cols="58" wrap="physical" id="hasil_pemeriksaan" class="soap" disabled style="width: 100%; height: 100px;">{hasil pemeriksaan}
+                    </textarea>
+				 </td>
+			   </tr>
+			   <tr>
+                    <td colspan="2" class="group tits">Fasilitas Gambar</td>
+                </tr>
+                <tr>
+                    <td colspan="2">
+                        <div class="bg-gigi" style="float: left">
+                            <img src="images/odontogram_edited_edited.jpg" style="width: 600px; position: relative; float: left;">
+                            <table style="position: absolute; float: left; margin-top: 55px; margin-left: 143px; background-color: transparent;" border="1">
+                                <tr style="font-weight: bold; letter-spacing: -5px;" class="tf">
+                                    <td width="12px;">{G55}</td>
+                                    <td width="12px;">{G54}</td>
+                                    <td width="12px;">{G53}</td>
+                                    <td width="12px;">{G52}</td>
+                                    <td width="10px;">{G51}</td>
+                                    <td>&nbsp;</td>
+                                    <td width="12px;">{G61}</td>
+                                    <td width="12px;">{G62}</td>
+                                    <td width="12px;">{G63}</td>
+                                    <td width="12px;">{G64}</td>
+                                    <td width="12px;">{G65}</td>
+                                </tr>
+                            </table>
+                            <table style="position: absolute; float: left; margin-top: 113px; margin-left: 55px; background-color: transparent;" border="1">
+                                <tr style="font-weight: bold; letter-spacing: -5px;" class="tf">
+                                    <td width="12px;">{G18}</td>
+                                    <td width="12px;">{G17}</td>
+                                    <td width="12px;">{G16}</td>
+                                    <td width="12px;">{G15}</td>
+                                    <td width="12px;">{G14}</td>
+                                    <td width="12px;">{G13}</td>
+                                    <td width="12px;">{G12}</td>
+                                    <td width="12px;">{G11}</td>
+                                    <td>&nbsp;</td>
+                                    <td width="12px;">{G21}</td>
+                                    <td width="12px;">{G22}</td>
+                                    <td width="12px;">{G23}</td>
+                                    <td width="12px;">{G24}</td>
+                                    <td width="12px;">{G25}</td>
+                                    <td width="12px;">{G26}</td>
+                                    <td width="12px;">{G27}</td>
+                                    <td width="12px;">{G28}</td>
+                                </tr>
+                            </table>
+                            <table style="position: absolute; float: left; margin-top: 153px; margin-left: 55px; background-color: transparent;" border="1">
+                                <tr style="font-weight: bold; letter-spacing: -5px;">
+                                    <td width="12px;">{G48}</td>
+                                    <td width="12px;">{G47}</td>
+                                    <td width="12px;">{G46}</td>
+                                    <td width="12px;">{G45}</td>
+                                    <td width="12px;">{G44}</td>
+                                    <td width="12px;">{G43}</td>
+                                    <td width="12px;">{G42}</td>
+                                    <td width="12px;">{G41}</td>
+                                    <td>&nbsp;</td>
+                                    <td width="12px;">{G31}</td>
+                                    <td width="12px;">{G32}</td>
+                                    <td width="12px;">{G33}</td>
+                                    <td width="12px;">{G34}</td>
+                                    <td width="12px;">{G35}</td>
+                                    <td width="12px;">{G36}</td>
+                                    <td width="12px;">{G37}</td>
+                                    <td width="12px;">{G38}</td>
+                                </tr>
+                            </table>
+                            <table style="position: absolute; float: left; margin-top: 217px; margin-left: 145px; background-color: transparent;" border="1">
+                                <tr style="font-weight: bold; letter-spacing: -5px;">
+                                    <td width="12px;">{G85}</td>
+                                    <td width="12px;">{G84}</td>
+                                    <td width="12px;">{G83}</td>
+                                    <td width="12px;">{G82}</td>
+                                    <td width="12px;">{G81}</td>
+                                    <td>&nbsp;</td>
+                                    <td width="12px;">{G71}</td>
+                                    <td width="12px;">{G72}</td>
+                                    <td width="12px;">{G73}</td>
+                                    <td width="12px;">{G74}</td>
+                                    <td width="12px;">{G75}</td>
+                                </tr>
+                            </table>
+                        </div>
+                        <div style="float: left; margin-left: 40px;">
+                            <p style="font-weight: bold; font-size: 18px;">Tanda</p>
+                            <br>
+                            <table style="font-size: 12px;">
+                                <tr>
+                                    <td>O</td>
+                                    <td>Caries</a></td>
+                                </tr>
+                                <tr>
+                                    <td>&#9899;</td>
+                                    <td>Tambalan</a></td>
+                                </tr>
+                                <tr>
+                                    <td>X</td>
+                                    <td>Gigi Sudah Tidak Ada</a></td>
+                                </tr>
+                                <tr>
+                                    <td>H</td>
+                                    <td>Gigi Belum Tumbuh</a></td>
+                                </tr>
+                                <tr>
+                                    <td>&isin;</td>
+                                    <td>Gigi Goyang</a></td>
+                                </tr>
+                                <tr>
+                                    <td style="letter-spacing: -5px;">&and;&and;&and;&and;</td>
+                                    <td>Calculus</a></td>
+                                </tr>
+                                <tr>
+                                    <td>&radic;</td>
+                                    <td>Radic</a></td>
+                                </tr>
+                            </table>
+                        </div>
+                    </td>
+                </tr>
+				<td style="margin-left:20px; padding-left:10px;" width="25%" class="label">Informasi Tambahan :  </td>
+				<td>
+					<input type="text" name="informasi_tambahan" value="{info tambahan}" readonly style="width:340px; border:none; border-bottom:1px solid black;margin-top:5px">
+				</tr>
+				<tr>
+					<td style="margin-left:20px; padding-left:10px;" width="25%" readonly class="label">Diagnosa kerja / banding :  </td>
+				<td>
+					<input type="text" name="diagnosa_kerja" value="{diagnosa kerja}" style="width:340px; border:none; border-bottom:1px solid black;margin-top:5px">
+				</tr>
+				<tr>
+					<td style="margin-left:20px; padding-left:10px;" > Daftar Masalah Medis
+					<td style="margin-left:20px; padding-left:10px;" > Intervensi Awal / Terapi
+				</tr>
+				<tr>
+					<td style="margin-left:20px; padding-left:10px;" > <textarea name="masalah_medis" cols="58" wrap="physical" id="masalah_medis" class="soap" style="width: 100%; height: 100px;" disabled>{masalah medis}
+                    </textarea>
+					<td style="margin-left:20px; padding-left:10px;" > <textarea name="intervensi_awal" cols="58" wrap="physical" id="intervensi_awal" class="soap" style="width: 35%; height: 100px;" disabled>{intervensi awal}
+                    </textarea>
+				</tr>
+				<tr>
+					<td></td>
+					<td style="margin-left:20px; padding-left:10px;" > 
+					&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Semarang, {DATENOW} &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+					Jam {HOUR} WIB<br>
+					&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;DPJP &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Pewarat<br><br><br><br><br><br>
+					({LSTDOKTER})&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+					({LSTPERAWAT})
+					</td>
+				</tr>
+            </tbody>
+        </table>
+    </div>
+</form>
+</div>
+<!-- END dokter_pengkajian_gigi.html>>>>>>>>

@@ -1,0 +1,109 @@
+<!-- START: advance_settlement_report.html -->
+<script src="assets/jquery_select2/select2.full.min.js"></script>
+<link rel="stylesheet" href="assets/jquery_select2/select2.css">
+<style>
+.select2-results__option {
+font-size: 11px;
+}
+
+.select2-container--default .select2-selection--single .select2-selection__rendered {
+    color: #444;
+    line-height: 0px;
+}
+                    .select2-container--open .select2-dropdown--below {
+                        top: -29px;
+                    }
+
+		    .select2-container {
+			    padding: 0;
+		    }
+		    .selection {
+			    padding: 0;
+		    }
+		    .float-fix {
+			    padding-bottom: 11px;
+		    }
+</style>
+        <script>
+                $(document).ready(function() {
+                        $('[name="pengaju"]').select2();
+                });
+        </script>
+<script type="text/javascript">
+	function just_reload ()
+	{
+		frm.action = frm.action + '&reload=t';
+		frm.submit();
+	}
+</script>
+<div class="general-container">
+<form name="frm" id="frm" method="POST" action="?mod=advanced&cmd=advance_report_rekap" class="forms">
+	<header>
+		<div class="search-toggle"></div>
+
+		{{Aging Settlement Report (Rekap)}}
+		<!-- <span>Periode: {sdate} s/d {edate}</span> -->
+		<span>Periode s/d : {edate}</span>
+	</header>
+
+	<div class="form-bg padding-10">
+        <fieldset class="fth">
+            <div>
+                <label class="float-fix">{{Periode}}</label>
+                <input class="float" style="width: 32%; text-align: center;" type="hidden" name="sdate" id="sdate" value="{sdate}" readonly="" />
+                <!-- <span class="float append fas fa-calendar-alt" onclick="return showCalendar('sdate', 'dd-mm-y')"></span> -->
+                <!-- <span class="float" style="margin: 0 5px;">S/D</span> -->
+                <input class="float" style="width: 50%; text-align: center;" type="text" name="edate" id="edate" value="{edate}" readonly="" />
+                <span class="float append fas fa-calendar-alt" onclick="return showCalendar('edate', 'dd-mm-y')"></span>
+            </div>
+        </fieldset>
+
+        <fieldset class="thd">
+            <div>
+                <label>{{Pengaju}}</label>
+                {pengaju}
+            </div>
+        </fieldset>
+
+        <fieldset class="thd">
+            <div>
+                <label>{{Tampilkan Hanya Outstanding}}</label>
+                <span><input type="checkbox" name='os' value='checked' {OS} /></span>
+            </div>
+        </fieldset>
+    </div>
+
+  	<footer>
+  		<input class="btn btn-primary" type="submit" name="submit" value="{{Cari}}" />
+	  	<input class="btn btn-default" type="button" name="xls" value="{{Simpan Ke Excel}}" 
+		onclick="window.location.href = 'print_no_style.php?mod=advanced_noheader&xls=t&submit=Submit&print_plain=y&cmd=advance_report_rekap&sdate='+frm.sdate.value+'&edate='+frm.edate.value+'&pengaju='+frm.pengaju.value+'&{SID}'" />
+  	</footer>
+</form>
+
+<table width="100%" class="typ1 strp">
+	<thead>
+		<tr>
+			<th width="4%">NO</th>
+			<th width="22%">{{NAMA PENGAJU}}</th>
+			<th width="22%">{{SALDO AWAL}}</th>
+			<th width="22%">{{SETTLEMENT}}</th>
+			<th width="15%">{{SALDO AKHIR}}</th>
+	 	</tr>
+ 	</thead>
+ 	<tbody>
+ 		<!-- BEGIN DYNAMIC BLOCK: row -->
+
+		<tr class="">
+			<td align="center">{no}</td>
+			<td align="{align_pengaju}" nowrap="nowrap">{vpengaju}</td>
+			<td align="right" nowrap>{saldoawal}</td>
+			<td align="right" nowrap>{myamount}</td>
+			<td align="right" nowrap>{saldo}</td>
+	 	</tr>
+	
+		<!-- END DYNAMIC BLOCK: row -->
+	</tbody>
+</table>
+</div>
+<!-- END: advance_settlement_report.html -->
+

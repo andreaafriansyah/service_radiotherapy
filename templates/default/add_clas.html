@@ -1,0 +1,120 @@
+<!-- start add_clas-->
+{PESAN}
+<script language="JavaScript">
+
+function chkform_addform(frm)
+{
+	var hargaa = document.getElementById("harga");
+	
+	if ((!checkBlank(frm.nm_kelas))||(!checkBlank(frm.prefix))||(!checkBlank(frm.desc))/*||(!checkBlankAndNumber(frm.harga)) || (!checkBlankAndNumber(frm.drjaga_price)) || (!checkBlankAndNumber(frm.or_price)) || (!checkBlankAndNumber(frm.vk_price)) || (!checkBlankAndNumber(frm.harga_service))*/) {
+		return false;
+	}
+	
+	return true;
+}
+
+function cek_angka(e){
+    var ank=e.charCode? e.charCode : e.keyCode;
+    
+    if ((ank!=8) && (ank!=46) && (!(ank>=37)||!(ank<=40))){        
+        if (ank<48||ank>57){
+            return false;
+        }
+    }
+}
+</script>
+<h1>{RUBAH_KELAS}</h1>
+<div >
+<form action="?mod=hotelservice_act_add_kelas" method="post" enctype="multipart/form-data" onSubmit="return chkform_addform(this)" style="width: 650px;" class="centered">
+  <table width="100%"  >
+		<tr> 
+			<td width="28%" align="left" class="label">{KELAS}</td>
+			<td colspan="2"  >
+				<input type="text" name="nm_kelas"  value="{VNM_KELAS}"></td>
+		</tr>
+		<tr> 
+			<td align="left" class="label" >{LEVEL}</td>
+			<td colspan="2"  >
+				<select name="urutan" >
+				  {VCBO_LEVEL}
+				</select> </td>
+		</tr>
+		<tr> 
+			<td align="left"  class="label">{PREFIX}</td>
+			<td colspan="2"  >
+				<input type="text" name="prefix"  value="{VPREFIX}"></td>
+		</tr>
+		 <tr>
+      <td align="left"  class="label">{KAP}</td>
+      <td colspan="2"  >
+        <input name="kap" type="text"  id="kap" value="{VKAP}"></td>
+    </tr>
+		<tr> 
+			<td align="left"  class="label">{DESC}</td>
+			<td colspan="2" >
+				<!--input type="text" name="desc"  value="{VDESC}"-->
+				<textarea name="desc" cols="60" rows="1" >{VDESC}</textarea></td>
+		</tr>
+		<!--
+		<tr> 
+			<td align="left" class="label"></td>
+			<td width="36%" align="center" class="label">{UM}</td>
+			<td width="36%" align="center" class="label">{PER}</td>
+		</tr>
+		<tr> 
+			<td align="left" class="label">{RATE_HRG}</td>
+			<td > <input type="text" name="harga" id="harga"  value="{VHARGA}" onkeypress="return cek_angka(event);"></td>
+			<td > <input type="text" name="harga_p" id="harga_p" value="{VHARGA_P}" onkeypress="return cek_angka(event);"></td>
+		</tr>		
+		<tr> 
+			<td align="left" class="label" >{SERVICE_HRG}</td>
+			<td > <input type="text" name="harga_service"  value="{VHARGA_SERVICE}">			</td>
+			<td > <input type="text" name="harga_service_p"  value="{VHARGA_SERVICE_P}"></td>
+		</tr>
+		<tr> 
+			<td align="left"  class="label">{OR_HRG}</td>
+			<td  > <input type="text" name="or_price"  value="{VOR_PRICE}">			</td>
+			<td  > <input type="text" name="or_price_p"  value="{VOR_PRICE_P}"></td>
+		</tr>		
+		<tr> 
+			<td align="left" class="label" >{VK_HRG}</td>
+			<td  > <input type="text" name="vk_price"  value="{VVK_PRICE}">			</td>
+			<td  > <input type="text" name="vk_price_p"  value="{VVK_PRICE_P}"></td>
+		</tr>
+		<tr> 
+			<td align="left"  class="label">{VKE_HRG}</td>
+			<td > <input name="vke_price" type="text" id="vke_price" value="{VVKE_PRICE}" ></td>
+			<td > <input name="vke_price_p" type="text" id="vke_price_p" value="{VVKE_PRICE_P}" ></td>
+		</tr>
+		<tr> 
+			<td align="left"  class="label">{DRJAGA_HRG}</td>
+			<td  > <input type="text" name="drjaga_price"  value="{VDRJAGA_PRICE}">			</td>
+			<td  > <input type="text" name="drjaga_price_p"  value="{VDRJAGA_PRICE_P}"></td>
+		</tr>
+		<tr style="display:none"> 
+			<td  class="label"> {CURCOA}</td>
+			<td colspan="2" >{SCURCOA_OLD}</td>
+		</tr>
+		<tr style="display:none"> 
+			<td class="label">{JPCOA}</td>
+			<td colspan="2"  >{SJPCOA_OLD}</td>
+		</tr>
+		-->
+      	<tr> 
+	      <td class="label">{COSTC}</td>
+	      <td colspan="2" >{VCOSTC}</td>
+	    </tr>
+	    <tr> 
+	      <td class="label"> COA PENDAPATAN KAMAR</td>
+	      <td colspan="2" >{CMBCOA}</td>
+	    </tr>
+	  	<tr> 
+	      <td class="label">COA PENDAPATAN PAKET</td>
+	      <td colspan="2" >{VCOA_PAKET}</td>
+	    </tr>
+	</table>
+        <input type="submit" name="submit" value="{SIMPAN}">
+        <input type="button" name="batal" value="{BATAL}" onClick="window.location.replace('?mod=hotelservice_manage&{SID}')"></td>
+ </form>
+</div>
+<!-- end add class-->

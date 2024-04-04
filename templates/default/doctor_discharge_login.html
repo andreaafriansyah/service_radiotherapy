@@ -1,0 +1,33 @@
+<!-- start doctor_discharge_login.html -->
+<div class="popwrap">
+
+	<form action="?mod=doctor_discharged&empid={VEMPID}&{SID}" method="post" enctype="multipart/form-data" class="forms clear">
+		<center>{ERRMSG}</center>
+		<header>{TITLE}</header>
+		<div class="padding-10 form-bg">
+			<fieldset class="hlf">
+				<div>
+					<label>{ENTER}</label>
+					<input type="password"  name="pass" >
+				</div>
+			</fieldset>
+			<fieldset class="hlf">
+				<div>
+					<label>{STATUS}</label>
+					<span>
+						<input type="radio" name="active" value="f" {VCHECK_T}> {AKTIVE}
+						<input type="radio" name="active" value="t" {VCHECK_F}> {NONAKTIVE}
+					</span>
+				</div>
+			</fieldset>
+		</div>
+		<footer>
+			<div class="left">
+				<input class="btn btn-default" type="button"  name="doclose" value="{CLOSE}" onClick="window.close();return false;">
+			</div>
+			<input class="btn btn-primary" type="submit"  name="dologin" value="{LOGIN}">
+		</footer>
+	</form>
+
+</div>
+<!-- end doctor_discharge_login.html -->

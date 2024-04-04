@@ -1,0 +1,98 @@
+<!-- START: report_penulisan_resep_kuartal.html -->
+
+<script type="text/javascript">
+	function do_printxls (type) {
+		$link = "cetak.php?mod=farmasi_report_apotek_nh&cmd=report_penulisan_resep_kuartal";
+		$link += "&ryear="+frm.ryear.value;
+		$link += "&kuartil="+frm.kuartil.value;
+
+		if (type == 1) {
+			$link += "&is_excel=yes";
+			window.location.replace($link);
+		} else {
+			$link += "&is_print=yes";
+			popFullScreen($link);
+		};
+	}
+</script>
+
+<div class="general-container">
+
+	<form name="frm" id="frm" method="POST" action="?mod=farmasi_report_apotek&cmd=report_penulisan_resep_kuartal&{SID}" class="forms">
+		<header>{TITLE}</header>
+		<div class="padding-10 form-bg">
+			<fieldset class="sxt">
+				<div>
+					<label>{THN}</label>
+					{CBTHN}
+				</div>
+			</fieldset>
+			<fieldset class="sxt">
+				<div>
+					<label>{KUARTIL}</label>
+					{CBKUARTIL}
+				</div>
+			</fieldset>
+		</div>
+		<footer>
+			<div class="left">
+				<input class="btn btn-default" type="button" name="xls" id="xls" value="{{Export ke Excel}}" onclick="do_printxls(1);" />
+				<input class="btn btn-default" type="button" name="print" id="print" value="{{Cetak}}" onclick="do_printxls();" />
+			</div>
+			<input class="btn btn-primary" type="submit" name="view" id="view" value="{{Lihat}}" />
+		</footer>
+	</form>
+
+	<table width="100%" class="typ1">
+		<thead class="multi-header">
+			<tr>
+				<th rowspan="3" width="10%">{PERIODE}</th>
+				<th colspan="3">{JENIS_OBAT}</th>
+			</tr>
+			<tr>
+				<th rowspan="2" width="10%">Generik</th>
+				<th colspan="2">Non Generik</th>
+			</tr>
+			<tr>
+				<th width="10%">Formularium</th>
+				<th width="10%">Non Formularium</th>
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr>
+				<td>{VPERIODE}</td>
+				<td align="center">{VGENERIK}</td>
+				<td align="center">{VFORMULARIUM}</td>
+				<td align="center">{VNON_FORMULARIUM}</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+	</table>
+	<br>
+	<table class="typ1" width="40%">
+		<thead>
+			<tr>
+				<th width="10%">{JENIS_OBAT}</th>
+				<th width="10%">{TOT_OBAT}</th>
+			</tr>
+		</thead>
+		<tbody>
+			<tr>
+				<td>Generik</td>
+				<td align="center">{VTOT_GENERIK}</td>
+			</tr>
+			<tr>
+				<td>Non Generik Formularium</td>
+				<td align="center">{VTOT_FORMULARIUM}</td>
+			</tr>
+			<tr>
+				<td>Non Generik Non Formularium</td>
+				<td align="center">{VTOT_NON_FORMULARIUM}</td>
+			</tr>
+		</tbody>
+	</table>
+
+</div>
+
+<!-- END: report_penulisan_resep_kuartal.html -->

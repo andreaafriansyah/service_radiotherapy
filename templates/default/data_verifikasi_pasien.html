@@ -1,0 +1,136 @@
+<style type="text/css">
+	.label-primary {
+        color: #3276B1;
+        font-weight: bold;
+    }
+</style>
+<div class="general-container">
+	<form class="forms">
+		<header>Verifikasi Pasien Baru</header>
+    <input type="hidden" name="sync_data_mobile" id="sync_data_mobile">
+		<table width="100%" class="typ1 strp">
+			<tr>
+				<td width="50%">
+					<label class="label-primary">FOTO KTP PASIEN</label>
+					<br>
+					<img src="{ktp}" style="width: 40%;height: 40%; margin-top: 10px;">
+				</td>
+				<td width="50%">
+					<label class="label-primary">FOTO SELFIE PASIEN</label>
+					<br>
+					<img src="{selfie}" style="width: 40%;height: 40%; margin-top: 10px;">
+				</td>
+			</tr>
+		</table>
+		<footer>
+			<input type="button" class="btn btn-primary font-xs" style="width:100%" value="Cari Rekam Medis Pasien" id="btn_no_{VPID}" data-no="{VPID}" data-id="{PEID}" />
+		</footer>
+		<table width="100%" class="typ1 strp">
+      <div  class="messages info">
+        Data yang anda cari mendekati data terkait yang tersedia di sistem :
+      </div>
+			<thead>
+				<tr id="tr_no_{VPID}">
+					<th>Nama / RM</th>
+					<th>Tgl. Lahir</th>
+					<th>Alamat</th>
+					<th>NIK</th>
+					<th>Kemiripan Data</th>
+					<th>Fungsi</th>
+				</tr>
+			</thead>
+		</table>
+    <div id="diff_data" style="display:none"  class="messages warning">
+      Data pasien Teramedik dengan Mobile Berbeda, Silahkan Klik tombol "Update Data Pasien Mobile" untuk melanjutkan.
+      <input type="button" class="btn btn-default font-xs" value="Update Data Pasien Mobile" id="btn-sync" style="float: right;margin-top: -7px;" onclick="$('#sync_data_mobile').val('t'); document.getElementById('btn-sync').style.display = 'none';" />
+    </div>
+		<footer>
+			<button style="float: left;" class="btn btn-default" onclick="window.close();">Tutup</button>
+			<input type="button" class="btn btn-danger font-xs" value="Tolak Verifikasi Pasien" id="" onclick="batalVerifikasi({PEID});" />
+      <input type="button" class="btn btn-primary font-xs" value="Daftar Pasien Baru" style="display:" id="btn_regis_{VPID}"  onclick="window.close();window.open('{daftarmod}');"  />
+		</footer>
+	</form>
+</div>
+<script type="text/javascript">
+	function batalVerifikasi(x){
+      NewWindow('?mod=verifikasi_pasien_baru_nh&cmd=batal_verifikasi_pasien&peid='+x+'&{SID}','assignuser','630','470','yes');return false;
+    }
+
+    function openImg(src) {
+      popFullScreen(src);
+    }
+
+    $('input[id^=btn_pilih_pasien_]').live('click',  function(){
+      const pid = $(this).attr('data-pid')
+      const peid = $(this).attr('data-peid')
+      if ( confirm('Anda akan mengupdate data pasien ini dan proses ini tidak dapat dibatalkan, lanjutkan ?') ) {
+      $.post('?mod=verifikasi_pasien_nh&cmd=updatePid', {pid:pid, peid:peid, sync_data_mobile:$("#sync_data_mobile").val()}, function(ret){
+        if ( ret.message == 'success' ) { 
+           alert('Proses gagal! Data pasien tidak terupdate'); 
+           window.opener.location.reload();
+           window.close();
+          }
+          else { alert('Data pasien berhasil diupdate');
+          window.opener.location.reload(); 
+          window.close();
+      		}
+          }
+        )
+      }
+    })
+
+    $('input[id^=btn_no_]').unbind('click').bind('click', function(){
+      const no = $(this).attr('data-no')
+      const id = $(this).attr('data-id')
+      let ctnWaiting = `<tr id="tr_child_${no}"><td colspan="6"><b>Silakan tunggu.. Data sedang diproses</b></td></tr>`
+      $(ctnWaiting).insertAfter($('#tr_no_'+no))
+      $('#tr_no_'+no).remove();
+      $.ajax({
+        url : '?mod=verifikasi_pasien_nh&cmd=get_data',
+        data: {_dataid:no},
+        type: 'POST',
+        dataType: 'JSON',
+        success: function(ret){
+          if ( ret.message == 'success' ) {
+            if ( ret.data ) {
+              console.log(ret.data)
+              if ( ret.type == '1' )
+              {
+                if ('{VNAMA_PASIEN}' != ret.data.name_real) {
+                  $("#diff_data").show();
+                }
+                const dataPasien = `<td>${ret.data.name_real} / ${ret.data.pid}</td>
+                					<td>${ret.data.db}</td>
+                					<td>${ret.data.addr}</td>
+                					<td>${ret.data.nat_id_nr}</td>
+                					<td><b>Kecocokan berdasarkan</b> : NIK</b></td>
+                					<td align="center"><input type="button" class="btn btn-primary font-xs" value="Gunakan data pasien ini" data-pid="${ret.data.pid}" data-peid="${id}" id="btn_pilih_pasien_${ret.data.pid}" /></td>`
+                $('#tr_child_'+no).html(dataPasien)
+              }
+              else if ( ret.type == '2' )
+              {
+                let dataPasien = ``
+                $.each(ret.data, function(k, v){
+                  dataPasien += `<td>${v.name_real} / ${v.pid}</td>
+            					<td>${v.db}</td>
+            					<td>${v.addr}</td>
+            					<td>${v.nat_id_nr}</td>
+            					<td><b>Kecocokan berdasarkan</b> :  Nama / Tgl. Lahir / Alamat</b></td>
+            					<td><input type="button" class="btn btn-primary font-xs" value="Gunakan data pasien ini" data-pid="${v.pid}" data-peid="${id}" id="btn_pilih_pasien_${v.pid}" /></td>`
+                })
+                $('#tr_child_'+no).html(dataPasien)
+                $('#btn_regis_'+no).show()
+              }
+            } else {
+              const nodata = `<td colspan="6"><b>Data tidak ditemukan</b></td>`
+              $('#tr_child_'+no).html(nodata)
+              setTimeout(function(){ $('#tr_child_'+no).remove(); $('#btn_regis_'+no).show() }, 1000)
+            }
+          }
+        },
+        error: function(err){
+          console.log(err)
+        }
+      })
+    })
+</script>

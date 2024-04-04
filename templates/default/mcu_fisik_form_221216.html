@@ -1,0 +1,1283 @@
+<script language="javascript">
+
+var theText_f = new Array();
+var theText_t = new Array();
+	//kepala
+	theText_f[8] = "tidak teraba benjolan";
+	theText_t[8] = "teraba benjolan";
+	//mata
+	theText_f[10] = "tidak anemis";
+	theText_t[10] = "anemis";
+	theText_f[64] = "tidak sendri";
+	theText_t[64] = "sendiri";
+	theText_f[65] = "tidak sendri";
+	theText_t[65] = "sendiri";
+	theText_f[66] = "dengan kacamata";
+	theText_t[66] = "tanpa kacamata";
+	theText_f[67] = "dengan kacamata";
+	theText_t[67] = "tanpa kacamata";
+	theText_f[68] = "koreksi tanpa kacamata";
+	theText_t[68] = "koreksi dengan kacamata";
+	theText_f[69] = "koreksi tanpa kacamata";
+	theText_t[69] = "koreksi dengan kacamata";
+	theText_f[71] = "Anterior Segment abnormal";
+	theText_t[71] = "Anterior Segment normal";
+	theText_f[72] = "Posterior Segment abnormal";
+	theText_t[72] = "Posterior Segment normal";
+	theText_f[73] = "Tekanan Bola Mata abnormal";
+	theText_t[73] = "Tekanan Bola Mata normal";
+	theText_f[74] = "Daya Lihat Warna abnormal";
+	theText_t[74] = "Daya Lihat Warna normal";
+	
+	
+	theText_f[42] = "unisokor";
+	theText_t[42] = "isokor";
+	//kulit
+	theText_f[75] = "Kulit abnormal";
+	theText_t[75] = "Kulit normal";
+	
+	//hidung
+	theText_f[12] = "tidak normal";
+	theText_t[12] = "normal";
+	//lidah
+	theText_f[13] = "tidak normal";
+	theText_t[13] = "normal";
+	//mulut
+	theText_f[14] = "tidak normal";
+	theText_t[14] = "normal";
+	//telinga
+	theText_f[77] = "Telinga abnormal";
+	theText_t[77] = "Telinga normal";
+	theText_f[79] = "Tes Pendengaran abnormal";
+	theText_t[79] = "Tes Pendengaran normal";
+	//tenggorokan
+	theText_f[10] = "tenggorokan tidak normal";
+	theText_t[10] = "tenggorokan normal";
+	theText_f[18] = "tidak normal";
+	theText_t[18] = "normal";
+	theText_f[19] = "tidak normal";
+	theText_t[19] = "normal";
+	//leher
+	theText_f[20] = "tidak normal";
+	theText_t[20] = "normal";	
+	theText_f[21] = "kelenjar tiroid tidak teraba";
+	theText_t[21] = "kelenjar tiroid teraba";
+	//Kalenjar Getah Bening 
+	theText_f[11] = "kelenjar aksila membesar";
+	theText_t[11] = "kelenjar aksila tidak teraba";
+	theText_f[22] = "kelenjar leher membesar ";
+	theText_t[22] = "kelenjar leher tidak teraba ";
+	theText_f[42] = "kelenjar inguinal membesar";
+	theText_t[42] = "kelenjar inguinal tidak teraba";
+	//thorax/dada
+	theText_f[15] = "Paru-paru tidak normal";
+	theText_t[15] = "Paru-paru normal";
+	theText_f[16] = "Spirometri tidak normal";
+	theText_t[16] = "Spirometri normal";
+	theText_f[17] = "jantung tidak normal";
+	theText_t[17] = "jantung normal";
+	//perut/abdomen
+	//abdomen
+	theText_f[31] = "Hati membesar";
+	theText_t[31] = "Hati tidak teraba";
+	theText_f[32] = "Limpa membesar";
+	theText_t[32] = "Limpa tidak teraba";
+	//Ginjal
+	theText_f[34] = "Ginjal kanan membesar";
+	theText_t[34] = "Ginjal kanan tidak teraba";
+	theText_f[35] = "Ginjal kiri membesar";
+	theText_t[35] = "Ginjal kiri tidak teraba ";
+	//Lengan dan tangan
+	theText_f[23] = "Lengan dan tangan tidak normal";
+	theText_t[23] = "Lengan dan tangan normal";
+	//Tungkai dan kaki
+	theText_f[24] = "Tungkai dan kaki tidak normal";
+	theText_t[24] = "Tungkai dan kaki normal";
+	//susunan saraf
+	theText_f[25] = "susunan saraf tidak normal";
+	theText_t[25] = "susunan saraf normal";
+	//bunyi paru
+	
+	theText_f[26] = "tidak vesikuler";
+	theText_t[26] = "vesikuler";
+	theText_f[27] = "tidak ada ronchi";
+	theText_t[27] = "ada ronchi";
+	theText_f[28] = "tidak ada wheezing";
+	theText_t[28] = "ada wheesing";
+	//bunyi jantung
+	theText_f[52] = "tidak normal";
+	theText_t[52] = "normal";
+	theText_f[29] = "tidak ada murmur";
+	theText_t[29] = "ada murmur";
+	theText_f[30] = "tidak ada gallop";
+	theText_t[30] = "ada gallop";
+	
+	//ektremitas
+	
+
+	
+function setText2(objId)
+{		
+	txtTarget = document.getElementById('col['+ objId +']');		
+	if(radioFrom[objId][0].checked) 
+	{			
+		txtTarget.value = theText_t[objId];		
+	}
+	else
+	{			
+		txtTarget.value = theText_f[objId];		
+	}
+}
+var theText3_0 = new Array();
+var theText3_1 = new Array();
+var theText3_2 = new Array();
+	//mata(tes buta warna)
+	theText3_0[6] = "buta warna";
+	theText3_1[6] = "buta parsial";
+	theText3_2[6] = "tidak buta warna";
+	
+	
+	//ekremitas (Akral)
+	theText3_0[33] = "akral hangat";
+	theText3_1[33] = "akral panas";
+	theText3_2[33] = "akral dingin";
+function setText3(objId)
+{		
+	txtTarget = document.getElementById('col['+ objId +']');	
+	if(radioFrom[objId][0].checked) 
+	{
+		txtTarget.value = theText3_0[objId];
+	}
+	else if(radioFrom[objId][1].checked) 
+	{
+		txtTarget.value = theText3_1[objId];
+	}
+	else
+	{
+		txtTarget.value = theText3_2[objId];
+	}
+}
+
+
+function massa()
+{
+	tinggi = MWJ_findObj('col[4]');	
+	berat = MWJ_findObj('col[5]');
+	massa_index = MWJ_findObj('col[41]');	
+	//if(!checkNumber(tinggi,berat)) return false;
+	if((berat.value!='') && (tinggi.value!=''))
+	{		
+		tinggi = parseFloat(tinggi.value) / 100;
+		massa_index.value = (parseFloat(berat.value) / (parseFloat(tinggi) * parseFloat(tinggi)));			
+	}
+}
+</script>
+<!--Begin mcu_fisik_form.html-->
+<h1>{Pemeriksaan_Fisik}</h1>
+<form action="?mod=mcu&cmd=act_mcu_patient" method="post" enctype="multipart/form-data" name="frm" id="frm">
+    <input name="jenis" type="hidden" value="{VJNS}">
+    <input name="mpaid" type="hidden" value="{VMPAID}">
+    <input name="mpdid" type="hidden" value="{VMPDID}">
+
+<table width="100%">
+    <!--tr>
+        <td class="label" width="20%">{Nama_Pemeriksa}</td>
+        <td colspan="3">{VDOK}</td>
+        <td></td>
+        <td> </td>
+    <tr-->
+        <td class="label">{Tekanan_Darah} </td>
+        <td><input name="col[0]" type="text" id="col[0]" value="{VCOL[0]}" size="20"> mmHg</td>
+        <td class="label" width="20%">Lingkaran Dada </td>
+        <td></td>
+    </tr>
+    <tr>
+        <td class="label">{Denyut_Nadi} </td>
+        <td><input name="col[1]" type="text" id="col[1]" value="{VCOL[1]}" size="20"> x / {menit} </td>
+        <td class="label">Ekspirasi</td>
+        <td><input name="col[36]" type="text" id="col[36]" value="{VCOL[36]}" size="30"> cm </td>
+    </tr>
+    <tr>
+        <td class="label">{Suhu}<br /></td>
+        <td><input name="col[2]" type="text" id="col[2]" value="{VCOL[2]}" size="20"> &ordm; C</td>
+        <td class="label">Inspirasi</td>
+        <td><input name="col[37]" type="text" id="col[37]" value="{VCOL[37]}" size="30"> cm</td>
+    </tr>
+    <tr>
+        <td class="label">{Frekuensi_pernafasan}</td>
+        <td><input name="col[3]" type="text" id="col[3]" value="{VCOL[3]}" size="20"> x / {menit}</td>
+        <td class="label">Lingkaran Perut</td>
+        <td><input name="col[38]" type="text" id="col[38]" value="{VCOL[38]}" size="30"> cm</td>
+    </tr>
+    <tr>
+        <td class="label">{Tinggi_Badan}</td>
+        <td><input name="col[4]" type="text" id="col[4]" value="{VCOL[4]}" size="20" onchange="massa();">  cm </td>
+        <td class="label">Lingkar Pinggang</td>
+        <td><input name="col[39]" type="text" id="col[39]" value="{VCOL[39]}" size="30"> cm</td>
+    </tr>
+    <tr>
+        <td class="label">{Berat_Badan}</td>
+        <td><input name="col[5]" type="text" id="col[5]" value="{VCOL[5]}" size="20" onchange="massa();"> kg</td>
+        <td class="label">Lingkar Pinggul</td>
+        <td><input name="col[40]" type="text" id="col[40]" value="{VCOL[40]}" size="30"> cm</td>
+    </tr>
+    <tr>
+        <td class="label">{Massa_Indeks_Tubuh}</td>
+        <td><input name="col[41]" type="text" id="col[41]" value="{VCOL[41]}" size="20" readonly="" /> kg/m<sup>2</sup></td>
+        <td></td>
+        <td></td>
+    </tr>
+</table>
+    
+<div class="tableTitle" style="margin: 0;">{Uraian}</div>    
+<table width="100%" style="display:none">
+  <tr>
+    <td colspan="6">aa</td>
+  </tr>
+  <tr>
+    <td rowspan="3">{Kepala}</td>
+    <td colspan="2">{Bentuk}</td>
+    <td width="154"><input name="col[7]" type="text" id="col[7]" value="{VCOL[7]} " size="25" /></td>
+    <td></td>
+    <td rowspan="3"><textarea name="col[53]" cols="30" rows="6" style="text-transform:none;"  id="col[53]">{VCOL[53]} </textarea></td>
+  </tr>
+  <tr>
+    <td colspan="2">{Benjolan} </td>
+    <td><table width="134" >
+      <tr>
+        <td width="55" >{Ya}</td>
+        <td width="40" >{Tidak}</td>
+      </tr>
+      <tr>
+        <td ><input name="chk8" type="radio" id="chk8" value="t" onclick="setText2(8);" {vcheck_t_8} />
+        </td>
+        <td ><input name="chk8" type="radio" id="chk8" value="f" onclick="setText2(8);" {vcheck_f_8} /></td>
+      </tr>
+    </table></td>
+    <td><textarea name="col[8]" cols="20" rows="2" style="text-transform:none;"  id="col[8]">{VCOL[8]} </textarea></td>
+  </tr>
+  <tr>
+    <td height="27" colspan="2">{Warna_Rambut}</td>
+    <td><input name="col[9]" type="text" id="textarea23" value="{VCOL[9]} " size="25" /></td>
+    <td></td>
+  </tr>
+  <tr>
+    <td colspan="6">aa</td>
+  </tr>
+  <tr>
+    <td rowspan="4">{Mata}</td>
+    <td colspan="2">Anemis</td>
+    <td width="154">&nbsp;</td>
+    <td>&nbsp;</td>
+    <td rowspan="4"><textarea name="textarea" cols="30" rows="12" style="text-transform:none;"  id="textarea">{VCOL[54]} </textarea></td>
+  </tr>
+  <tr>
+    <td colspan="2">Ikterik</td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+  </tr>
+  <tr>
+    <td colspan="2">{Buta_Warna}</td>
+    <td><table width="70%" >
+      <tr>
+        <td width="55" >{Ya}</td>
+        <td width="40" >{Parsial}</td>
+        <td width="40" >{Tidak}</td>
+      </tr>
+      <tr>
+        <td ><input name="chk6" type="radio" id="chk6" onclick="setText3(6);" value="1" {vcheck_1_6} />
+        </td>
+        <td ><input name="chk6" type="radio" id="chk6" onclick="setText3(6);" value="2" {vcheck_2_6} />
+        </td>
+        <td ><input name="chk6" type="radio" id="chk6" onclick="setText3(6);" value="3" {vcheck_3_6} />
+        </td>
+      </tr>
+    </table></td>
+    <td><textarea name="col[6]" cols="20" rows="2" style="text-transform:none;"  id="col[6]">{VCOL[6]}</textarea></td>
+  </tr>
+  <tr>
+    <td colspan="2">{Refleks_Cahaya}</td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+  </tr>
+  <tr>
+    <td rowspan="2">{Hidung}</td>
+    <td colspan="2">{Bentuk}</td>
+    <td width="154">&nbsp;</td>
+    <td>&nbsp;</td>
+    <td rowspan="3">&nbsp;</td>
+  </tr>
+  <tr>
+    <td height="27" colspan="2">{Sekret}</td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+  </tr>
+  <tr>
+    <td rowspan="3">{Telinga}</td>
+    <td colspan="2">CAE</td>
+    <td width="154">&nbsp;</td>
+    <td>&nbsp;</td>
+    <td rowspan="3"><textarea name="col[56]" cols="30" rows="10" style="text-transform:none;"  id="col[56]">{VCOL[56]} </textarea></td>
+  </tr>
+  <tr>
+    <td colspan="2">MT</td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+  </tr>
+  <tr>
+    <td height="27" colspan="2">Sekret</td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+  </tr>
+  <tr>
+    <td rowspan="2">{Tenggorokan}</td>
+    <td colspan="2" rowspan="2">Faring</td>
+    <td>&nbsp;</td>
+    <td></td>
+    <td rowspan="3"><textarea name="textarea" cols="30" rows="10" style="text-transform:none;"  id="textarea2">{VCOL[57]} </textarea></td>
+  </tr>
+  <tr>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+  </tr>
+  <tr>
+    <td></td>
+    <td colspan="2">Tonsil </td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+  </tr>
+  <tr>
+    <td rowspan="2">{Leher}</td>
+    <td colspan="2">{Bentuk}</td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+    <td rowspan="2"><textarea name="textarea" cols="30" rows="8" style="text-transform:none;"  id="textarea3">{VCOL[58]} </textarea></td>
+  </tr>
+  <tr>
+    <td colspan="2">{Kelenjar_Limfe}</td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+  </tr>
+  <tr>
+    <td rowspan="2">Thorax</td>
+    <td colspan="2">{Dalam_diam_dan_pergerakan}</td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+    <td rowspan="2"><textarea name="textarea" cols="30" rows="8" style="text-transform:none;"  id="textarea4">{VCOL[59]} </textarea></td>
+  </tr>
+  <tr>
+    <td colspan="2">Stem Fremitus {kanan_dan_kiri}</td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+  </tr>
+  <tr>
+    <td rowspan="4">{Bunyi_paru} :</td>
+    <td width="97" rowspan="4"></td>
+    <td width="119">- Sonor</td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+    <td rowspan="4"><textarea name="textarea" cols="30" rows="12" style="text-transform:none;"  id="textarea6">{VCOL[60]} </textarea></td>
+  </tr>
+  <tr>
+    <td>- Vesikuler</td>
+    <td><table width="134" >
+      <tr>
+        <td width="55" >{Ya}</td>
+        <td width="40" >{Tidak}</td>
+      </tr>
+      <tr>
+        <td ><input name="chk26" type="radio" id="chk26" value="t" onclick="setText2(26);" {vcheck_t_26} />
+        </td>
+        <td ><input name="chk26" type="radio" id="chk26" value="f" onclick="setText2(26);" {vcheck_f_26} />
+        </td>
+      </tr>
+    </table></td>
+    <td><textarea name="col[26]" cols="20" rows="2"  style="text-transform:none;" id="col[26]">{VCOL[26]}</textarea></td>
+  </tr>
+  <tr>
+    <td>- Ronchi</td>
+    <td><table width="134" >
+      <tr>
+        <td width="55" >{Ya}</td>
+        <td width="40" >{Tidak}</td>
+      </tr>
+      <tr>
+        <td ><input name="chk27" type="radio" id="chk27" value="t" onclick="setText2(27);" {vcheck_t_27} />
+        </td>
+        <td ><input name="chk27" type="radio" id="chk27" value="f" onclick="setText2(27);" {vcheck_f_27} />
+        </td>
+      </tr>
+    </table></td>
+    <td><textarea name="col[27]" cols="20" rows="2"  style="text-transform:none;" id="col[27]">{VCOL[27]}</textarea></td>
+  </tr>
+  <tr>
+    <td>- Wheezing</td>
+    <td><table width="134" >
+      <tr>
+        <td width="55" >{Ya}</td>
+        <td width="40" >{Tidak}</td>
+      </tr>
+      <tr>
+        <td ><input name="chk28" type="radio" id="chk28" value="t" onclick="setText2(28);" {vcheck_t_28} />
+        </td>
+        <td ><input name="chk28" type="radio" id="chk28" value="f" onclick="setText2(28);" {vcheck_f_28} />
+        </td>
+      </tr>
+    </table></td>
+    <td><textarea name="col[28]" cols="20" rows="2"  style="text-transform:none;" id="col[28]">{VCOL[28]}</textarea></td>
+  </tr>
+  <tr>
+    <td rowspan="3">{Jantung}</td>
+    <td rowspan="3"></td>
+    <td>-{Bunyi_Jantung_I/II_murni}</td>
+    <td><table width="134" >
+      <tr>
+        <td width="55" >{Ya}</td>
+        <td width="40" >{Tidak}</td>
+      </tr>
+      <tr>
+        <td ><input name="chk52" type="radio" id="chk52" value="t" onclick="setText2(52);" {vcheck_t_52} />
+        </td>
+        <td ><input name="chk52" type="radio" id="chk52" value="f" onclick="setText2(52);" {vcheck_f_52} />
+        </td>
+      </tr>
+    </table></td>
+    <td><textarea name="col[52]" cols="20" rows="2"  style="text-transform:none;" id="col[52]">{VCOL[52]}</textarea></td>
+    <td rowspan="3"><textarea name="col[61]" cols="30" rows="10" style="text-transform:none;"  id="col[61]">{VCOL[61]} </textarea></td>
+  </tr>
+  <tr>
+    <td>- Murmur</td>
+    <td><table width="134" >
+      <tr>
+        <td width="55" >{Ya}</td>
+        <td width="40" >{Tidak}</td>
+      </tr>
+      <tr>
+        <td ><input name="chk29" type="radio" id="chk29" value="t" onclick="setText2(29);" {vcheck_t_29} />
+        </td>
+        <td ><input name="chk29" type="radio" id="chk29" value="f" onclick="setText2(29);" {vcheck_f_29} />
+        </td>
+      </tr>
+    </table></td>
+    <td><textarea name="col[29]" cols="20" rows="2"  style="text-transform:none;" id="col[29]">{VCOL[29]}</textarea></td>
+  </tr>
+  <tr>
+    <td>- Gallop</td>
+    <td><table width="134" >
+      <tr>
+        <td width="55" >{Ya}</td>
+        <td width="40" >{Tidak}</td>
+      </tr>
+      <tr>
+        <td ><input name="chk30" type="radio" id="chk30" value="t" onclick="setText2(30);" {vcheck_t_30} />
+        </td>
+        <td ><input name="chk30" type="radio" id="chk30" value="f" onclick="setText2(30);" {vcheck_f_30} />
+        </td>
+      </tr>
+    </table></td>
+    <td><textarea name="col[30]" cols="20" rows="2"  style="text-transform:none;" id="col[30]">{VCOL[30]}</textarea></td>
+  </tr>
+  <tr>
+    <td rowspan="2">Abdomen</td>
+    <td colspan="2">Supel</td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+    <td rowspan="2">&nbsp;</td>
+  </tr>
+  <tr>
+    <td colspan="2">{Hepar_dan_Limpa}</td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+  </tr>
+  <tr>
+    <td rowspan="3">Ektremitas</td>
+    <td colspan="2">Akral</td>
+    <td><table width="100%" >
+      <tr>
+        <td width="55" >{Hangat}</td>
+        <td width="40" >{Panas}</td>
+        <td width="40" >{Dingin}</td>
+      </tr>
+      <tr>
+        <td ><input name="chk33" type="radio" id="chk33" value="1" onclick="setText3(33);" {vcheck_1_33} />
+        </td>
+        <td ><input name="chk33" type="radio" id="chk33" value="2" onclick="setText3(33);" {vcheck_2_33} />
+        </td>
+        <td ><input name="chk33" type="radio" id="chk33" value="3" onclick="setText3(33);" {vcheck_3_33} />
+        </td>
+      </tr>
+    </table></td>
+    <td><textarea name="col[33]" cols="20" rows="2"  style="text-transform:none;" id="col[33]">{VCOL[33]}</textarea></td>
+    <td rowspan="3"><textarea name="col[63]" cols="30" rows="10" style="text-transform:none;"  id="col[63]">{VCOL[63]} </textarea></td>
+  </tr>
+  <tr>
+    <td colspan="2">Deformitas</td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+  </tr>
+  <tr>
+    <td colspan="2">Oedema</td>
+    <td>&nbsp;</td>
+    <td>&nbsp;</td>
+  </tr>
+</table>
+<div class="tableTitle" style="margin: 0;">
+         MATA
+  </div>
+    <table width="100%">
+    <tr>
+        <th width="50%">        </th>
+        <th width="25%">
+             Mata Kanan / Right Eye        </th>
+        <th width="25%">
+             Mata Kiri / Left Eye        </th>
+    </tr>
+    <tr>
+        <td class="group">Mata / Eyes</td>
+        <td colspan="2" align="center">   <textarea name="col[54]" cols="30" rows="12" style="text-transform:none;"  id="col[54]">{VCOL[54]} </textarea>     </td>
+      </tr>
+    <tr>
+        <td width="50%">
+             &nbsp;&bull;&nbsp; Kacamata Sendiri / Own glasses </td>
+         <td><table width="134" >
+                <tr> 
+                  <td width="55" >{Ya}</td>
+                  <td width="40" >{Tidak}</td>
+				  <td rowspan="2"><textarea name="col[64]" cols="20" rows="2" style="text-transform:none;"  id="col[64]">{VCOL[64]}</textarea></td>
+                </tr>
+                <tr> 
+                  <td >  
+                      <input name="chk64" type="radio" id="chk64" onClick="setText2(64);" value="t" {VCHECK_T_64}>                  </td>
+                  <td > 
+                      <input name="chk64" type="radio" id="chk64" onClick="setText2(64);" value="f" {VCHECK_F_64}>                  </td>
+                </tr>
+              </table></td>
+        <td><table width="134" >
+                <tr> 
+                  <td width="55" >{Ya}</td>
+                  <td width="40" >{Tidak}</td>
+				  <td rowspan="2"><textarea name="col[65]" cols="20" rows="2" style="text-transform:none;"  id="col[65]">{VCOL[65]}</textarea></td>
+                </tr>
+                <tr> 
+                  <td >  
+                      <input name="chk65" type="radio" id="chk65" onClick="setText2(65);" value="t" {VCHECK_T_65}>                  </td>
+                  <td > 
+                      <input name="chk65" type="radio" id="chk65" onClick="setText2(65);" value="f" {VCHECK_F_65}>                  </td>
+                </tr>
+              </table></td>
+    </tr>
+    <tr>
+        <td>
+             &nbsp;&bull;&nbsp; Tanpa Kacamata / Without glasses </td>
+        <td><table width="134" >
+                <tr> 
+                  <td width="55" >{Ya}</td>
+                  <td width="40" >{Tidak}</td>
+				  <td rowspan="2"><textarea name="col[66]" cols="20" rows="2" style="text-transform:none;"  id="col[66]">{VCOL[66]}</textarea></td>
+                </tr>
+                <tr> 
+                  <td >  
+                      <input name="chk66" type="radio" id="chk66" onClick="setText2(66);" value="t" {VCHECK_T_66}>                  </td>
+                  <td > 
+                      <input name="chk66" type="radio" id="chk66" onClick="setText2(66);" value="f" {VCHECK_F_66}>                  </td>
+                </tr>
+              </table></td>
+         <td><table width="134" >
+                <tr> 
+                  <td width="55" >{Ya}</td>
+                  <td width="40" >{Tidak}</td>
+				  <td rowspan="2"><textarea name="col[67]" cols="20" rows="2" style="text-transform:none;"  id="col[67]">{VCOL[67]}</textarea></td>
+                </tr>
+                <tr> 
+                  <td >  
+                      <input name="chk67" type="radio" id="chk67" onClick="setText2(67);" value="t" {VCHECK_T_67}>                  </td>
+                  <td > 
+                      <input name="chk67" type="radio" id="chk67" onClick="setText2(67);" value="f" {VCHECK_F_67}>                  </td>
+                </tr>
+              </table></td>
+    </tr>
+	<tr>
+        <td width="50%">
+             &nbsp;&bull;&nbsp; Koreksi Dengan Kacamata / Corrected with glasses </td>
+         <td><table width="134" >
+                <tr> 
+                  <td width="55" >{Ya}</td>
+                  <td width="40" >{Tidak}</td>
+				  <td rowspan="2"><textarea name="col[68]" cols="20" rows="2" style="text-transform:none;"  id="col[68]">{VCOL[68]}</textarea></td>
+                </tr>
+                <tr> 
+                  <td >  
+                      <input name="chk68" type="radio" id="chk68" onClick="setText2(68);" value="t" {VCHECK_T_68}>                  </td>
+                  <td > 
+                      <input name="chk68" type="radio" id="chk68" onClick="setText2(68);" value="f" {VCHECK_F_68}>                  </td>
+                </tr>
+              </table></td>
+        <td><table width="134" >
+                <tr> 
+                  <td width="55" >{Ya}</td>
+                  <td width="40" >{Tidak}</td>
+				  <td rowspan="2"><textarea name="col[69]" cols="20" rows="2" style="text-transform:none;"  id="col[69]">{VCOL[69]}</textarea></td>
+                </tr>
+                <tr> 
+                  <td >  
+                      <input name="chk69" type="radio" id="chk69" onClick="setText2(69);" value="t" {VCHECK_T_69}>                  </td>
+                  <td > 
+                      <input name="chk69" type="radio" id="chk69" onClick="setText2(69);" value="f" {VCHECK_F_69}>                  </td>
+                </tr>
+              </table></td>
+    </tr>
+	
+	<tr>
+        <td width="50%">
+             &nbsp;&bull;&nbsp; Presbiopia / presbyopia </td>
+         <td width="25%" align="center"><input name="col[70]" type="text" id="col[70]" value="{VCOL[70]} " size="25" /></td>
+      </tr>
+	<tr>
+        <td width="50%">
+             &nbsp;&bull;&nbsp; Anterior Segment </td>
+         <td colspan="2" align="center"><table width="134" >
+                <tr> 
+                  <td width="55" >Normal</td>
+                  <td width="40" >Abnormal</td>
+				  <td rowspan="2"><textarea name="col[71]" cols="20" rows="2" style="text-transform:none;"  id="col[71]">{VCOL[71]}</textarea></td>
+                </tr>
+                <tr> 
+                  <td ><input name="chk71" type="radio" id="chk71" onclick="setText2(71);" value="t" {VCHECK_T_71} /></td>
+                  <td > 
+                      <input name="chk71" type="radio" id="chk71" onClick="setText2(71);" value="f" {VCHECK_F_71}>                  </td>
+                </tr>
+              </table></td>
+      </tr>
+	<tr>
+        <td width="50%">
+             &nbsp;&bull;&nbsp; Posterior Segment </td>
+         <td colspan="2" align="center"><table width="134" >
+                <tr> 
+                  <td width="55" >Normal</td>
+                  <td width="40" >Abnormal</td>
+				  <td rowspan="2"><textarea name="col[72]" cols="20" rows="2" style="text-transform:none;"  id="col[72]">{VCOL[72]}</textarea></td>
+                </tr>
+                <tr> 
+                  <td >  
+                      <input name="chk72" type="radio" id="chk72" onClick="setText2(72);" value="t" {VCHECK_T_72}>                  </td>
+                  <td ><input name="chk72" type="radio" id="chk72" onclick="setText2(72);" value="f" {VCHECK_F_72} /></td>
+                </tr>
+              </table></td>
+      </tr>
+	   <tr>
+        <td width="50%">
+             &nbsp;&bull;&nbsp; Tekanan Bola Mata / Intraocular pressure</td>
+         <td colspan="2" align="center"><table width="134" >
+                <tr> 
+                  <td width="55" >Normal</td>
+                  <td width="40" >Abnormal</td>
+				  <td rowspan="2"><textarea name="col[73]" cols="20" rows="2" style="text-transform:none;"  id="col[73]">{VCOL[73]}</textarea></td>
+                </tr>
+                <tr> 
+                  <td >  
+                      <input name="chk73" type="radio" id="chk73" onClick="setText2(73);" value="t" {VCHECK_T_73}>                  </td>
+                  <td > 
+                      <input name="chk73" type="radio" id="chk73" onClick="setText2(73);" value="f" {VCHECK_F_73}>                  </td>
+                </tr>
+              </table></td>
+	   </tr>
+	   <tr>
+        <td width="50%">
+             &nbsp;&bull;&nbsp;Daya Lihat Warna / Colour Vision </td>
+         <td colspan="2" align="center"><table width="134" >
+                <tr> 
+                  <td width="55" >Normal</td>
+                  <td width="40" >Abnormal</td>
+				  <td rowspan="2"><textarea name="col[74]" cols="20" rows="2" style="text-transform:none;"  id="col[74]">{VCOL[74]}</textarea></td>
+                </tr>
+                <tr> 
+                  <td >  
+                      <input name="chk74" type="radio" id="chk74" onClick="setText2(74);" value="t" {VCHECK_T_74}>                  </td>
+                  <td > 
+                      <input name="chk74" type="radio" id="chk74" onClick="setText2(74);" value="f" {VCHECK_F_74}>                  </td>
+                </tr>
+              </table></td>
+       </tr>
+    </table>
+  
+  
+  <div class="tableTitle" style="margin: 0;">
+         KULIT / SKIN
+  </div>
+    <table width="100%">
+    <tr>
+        <th width="50%">        </th>
+        <th width="25%">&nbsp;</th>
+        <th width="25%">&nbsp;</th>
+    </tr>
+	<tr>
+        <td class="group">Kulit / Skin</td>
+         <td align="center"><table width="134" >
+           <tr>
+             <td width="55" >Normal</td>
+             <td width="40" >Abnormal</td>
+             <td rowspan="2"><textarea name="col[75]" cols="20" rows="2" style="text-transform:none;"  id="col[75]">{VCOL[75]}</textarea></td>
+           </tr>
+           <tr>
+             <td ><input name="chk75" type="radio" id="chk75" onclick="setText2(75);" value="t" {VCHECK_T_75}>             </td>
+             <td ><input name="chk75" type="radio" id="chk75" onclick="setText2(75);" value="f" {VCHECK_F_75}>             </td>
+           </tr>
+         </table></td>
+         <td align="center"><textarea name="col[76]" cols="30" rows="5" style="text-transform:none;"  id="col[76]">{VCOL[76]} </textarea> </td>
+	</tr>
+	</table>
+  
+  <div class="tableTitle" style="margin: 0;">
+         TELINGA / EARS
+  </div>
+    <table width="100%">
+    <tr>
+        <th width="50%">        </th>
+        <th width="25%">&nbsp;</th>
+        <th width="25%">&nbsp;</th>
+    </tr>
+	<tr>
+        <td class="group">Telinga / Ears</td>
+         <td align="center"><table width="134" >
+           <tr>
+             <td width="55" >Normal</td>
+             <td width="40" >Abnormal</td>
+             <td rowspan="2"><textarea name="col[77]" cols="20" rows="2" style="text-transform:none;"  id="col[77]">{VCOL[77]}</textarea></td>
+           </tr>
+           <tr>
+             <td ><input name="chk77" type="radio" id="chk77" onclick="setText2(77);" value="t" {VCHECK_T_77}>             </td>
+             <td ><input name="chk77" type="radio" id="chk77" onclick="setText2(77);" value="f" {VCHECK_F_77}>             </td>
+           </tr>
+         </table></td>
+      <td rowspan="2" align="center"><textarea name="col[78]" cols="30" rows="5" style="text-transform:none;"  id="col[78]">{VCOL[78]} </textarea></td>
+	</tr>
+	<tr>
+        <td class="group">Tes Pendengaran / Hearing test </td>
+         <td align="center"><table width="134" >
+           <tr>
+             <td width="55" >Normal</td>
+             <td width="40" >Abnormal</td>
+             <td rowspan="2"><textarea name="col[79]" cols="20" rows="2" style="text-transform:none;"  id="col[79]">{VCOL[79]}</textarea></td>
+           </tr>
+           <tr>
+             <td ><input name="chk79" type="radio" id="chk79" onclick="setText2(79);" value="t" {VCHECK_T_79}>             </td>
+             <td ><input name="chk79" type="radio" id="chk79" onclick="setText2(79);" value="f" {VCHECK_F_79}>             </td>
+           </tr>
+         </table></td>
+      </tr>
+	</table>
+  <div class="tableTitle" style="margin: 0;">
+         HIDUNG / NOSE
+  </div>
+    <table width="100%">
+    <tr>
+        <th width="50%">        </th>
+        <th width="25%">&nbsp;</th>
+        <th width="25%">&nbsp;</th>
+    </tr>  
+	<tr>
+        <td class="group">Hidung / Nose</td>
+         <td align="center"><table width="134" >
+           <tr>
+             <td width="55" >Normal</td>
+             <td width="40" >Abnormal</td>
+             <td rowspan="2"><textarea name="col[12]" cols="20" rows="2" style="text-transform:none;"  id="col[12]">{VCOL[12]}</textarea></td>
+           </tr>
+           <tr>
+             <td ><input name="chk12" type="radio" id="chk12" onclick="setText2(12);" value="t" {VCHECK_T_12}>             </td>
+             <td ><input name="chk12" type="radio" id="chk12" onclick="setText2(12);" value="f" {VCHECK_F_12}>             </td>
+           </tr>
+         </table></td>
+      <td align="center"><textarea name="col[55]" cols="30" rows="5" style="text-transform:none;"  id="col[55]">{VCOL[55]} </textarea></td>
+	</tr>
+	</table>
+  <div class="tableTitle" style="margin: 0;">
+         MULUT / MOUTH
+  </div>
+    <table width="100%">
+    <tr>
+        <th width="50%">        </th>
+        <th width="25%">&nbsp;</th>
+        <th width="25%">&nbsp;</th>
+    </tr>  
+	<tr>
+        <td class="group">Mulut / Mouth</td>
+         <td align="center"><table width="134" >
+           <tr>
+             <td width="55" >Normal</td>
+             <td width="40" >Abnormal</td>
+             <td rowspan="2"><textarea name="col[14]" cols="20" rows="2" style="text-transform:none;"  id="col[14]">{VCOL[14]}</textarea></td>
+           </tr>
+           <tr>
+             <td ><input name="chk14" type="radio" id="chk14" onclick="setText2(14);" value="t" {VCHECK_T_14}>             </td>
+             <td ><input name="chk14" type="radio" id="chk14" onclick="setText2(14);" value="f" {VCHECK_F_14}>             </td>
+           </tr>
+         </table></td>
+      <td align="center"><textarea name="col[80]" cols="30" rows="5" style="text-transform:none;"  id="col[80]">{VCOL[80]} </textarea></td>
+	</tr>
+	</table>  
+  <div class="tableTitle" style="margin: 0;">
+         LIDAH / TONGUE
+  </div>
+    <table width="100%">
+    <tr>
+        <th width="50%">        </th>
+        <th width="25%">&nbsp;</th>
+        <th width="25%">&nbsp;</th>
+    </tr>  
+	<tr>
+        <td class="group">Lidah / Tongue</td>
+         <td align="center"><table width="134" >
+           <tr>
+             <td width="55" >Normal</td>
+             <td width="40" >Abnormal</td>
+             <td rowspan="2"><textarea name="col[13]" cols="20" rows="2" style="text-transform:none;"  id="col[13]">{VCOL[13]}</textarea></td>
+           </tr>
+           <tr>
+             <td ><input name="chk13" type="radio" id="chk13" onclick="setText2(13);" value="t" {VCHECK_T_13}>             </td>
+             <td ><input name="chk13" type="radio" id="chk13" onclick="setText2(13);" value="f" {VCHECK_F_13}>             </td>
+           </tr>
+         </table></td>
+      <td rowspan="2" align="center"><textarea name="col[43]" cols="30" rows="5" style="text-transform:none;"  id="col[43]">{VCOL[43]} </textarea></td>
+	</tr>
+	</table>      
+  
+   <div class="tableTitle" style="margin: 0;">
+         TENGGOROKAN / THROAT
+  </div>
+    <table width="100%">
+    <tr>
+        <th width="50%">        </th>
+        <th width="25%">&nbsp;</th>
+        <th width="25%">&nbsp;</th>
+    </tr>  
+	<tr>
+        <td class="group">Tenggorokan</td>
+         <td align="center"><table width="134" >
+           <tr>
+             <td width="55" >Normal</td>
+             <td width="40" >Abnormal</td>
+             <td rowspan="2"><textarea name="col[10]" cols="20" rows="2" style="text-transform:none;"  id="col[10]">{VCOL[10]}</textarea></td>
+           </tr>
+           <tr>
+             <td ><input name="chk10" type="radio" id="chk10" onclick="setText2(10);" value="t" {VCHECK_T_10}>             </td>
+             <td ><input name="chk10" type="radio" id="chk10" onclick="setText2(10);" value="f" {VCHECK_F_10}>             </td>
+           </tr>
+         </table></td>
+      <td rowspan="3"  align="center"><textarea name="col[57]" cols="30" rows="7" style="text-transform:none;"  id="col[57]">{VCOL[57]} </textarea></td>
+	</tr>
+	<tr>
+        <td class="group">Pharynx</td>
+         <td align="center"><table width="134" >
+           <tr>
+             <td width="55" >Normal</td>
+             <td width="40" >Abnormal</td>
+             <td rowspan="2"><textarea name="col[18]" cols="20" rows="2"  style="text-transform:none;" id="col[18]">{VCOL[18]}</textarea></td>
+           </tr>
+           <tr>
+             <td ><input name="chk18" type="radio" id="chk18" onclick="setText2(18);" value="t" {VCHECK_T_18}>             </td>
+             <td ><input name="chk18" type="radio" id="chk18" onclick="setText2(18);" value="f" {VCHECK_F_18}>             </td>
+           </tr>
+         </table></td>
+      </tr>
+	<tr>
+        <td class="group">Tonsil</td>
+         <td align="center"><table width="134" >
+           <tr>
+             <td width="55" >Normal</td>
+             <td width="40" >Abnormal</td>
+				 <td rowspan="2"><textarea name="col[19]" cols="20" rows="2"  style="text-transform:none;" id="col[19]">{VCOL[19]}</textarea></td>
+           </tr>
+           <tr>
+             <td ><input name="chk19" type="radio" id="chk19" onclick="setText2(19);" value="t" {VCHECK_T_19}>             </td>
+             <td ><input name="chk19" type="radio" id="chk19" onclick="setText2(19);" value="f" {VCHECK_F_19}>             </td>
+           </tr>
+         </table></td>
+      </tr>
+	</table>  
+  <div class="tableTitle" style="margin: 0;">
+         LEHER / NECK
+  </div>
+    <table width="100%">
+    <tr>
+        <th width="50%">        </th>
+        <th width="25%">&nbsp;</th>
+        <th width="25%">&nbsp;</th>
+    </tr>  
+	<tr>
+        <td class="group">Leher / neck</td>
+         <td align="center"><table width="134" >
+           <tr>
+             <td width="55" >Normal</td>
+             <td width="40" >Abnormal</td>
+             <td rowspan="2"><textarea name="col[20]" cols="20" rows="2" style="text-transform:none;"  id="col[20]">{VCOL[20]}</textarea></td>
+           </tr>
+           <tr>
+             <td ><input name="chk20" type="radio" id="chk20" onclick="setText2(20);" value="t" {VCHECK_T_20}>             </td>
+             <td ><input name="chk20" type="radio" id="chk20" onclick="setText2(20);" value="f" {VCHECK_F_20}>             </td>
+           </tr>
+         </table></td>
+      <td rowspan="2" align="center"><textarea name="col[58]" cols="30" rows="7" style="text-transform:none;"  id="col[58]">{VCOL[58]} </textarea></td>
+	</tr>
+	<tr>
+        <td class="group">Kalenjar Tiroid /	Thyroid gland </td>
+         <td align="center"><table width="134" >
+           <tr>
+             <td width="55" >Teraba</td>
+             <td width="40" >Tak Teraba </td>
+             <td rowspan="2"><textarea name="col[21]" cols="20" rows="2" style="text-transform:none;"  id="col[21]">{VCOL[21]}</textarea></td>
+           </tr>
+           <tr>
+             <td ><input name="chk21" type="radio" id="chk21" onclick="setText2(21);" value="t" {VCHECK_T_21}>             </td>
+             <td ><input name="chk21" type="radio" id="chk21" onclick="setText2(21);" value="f" {VCHECK_F_21}>             </td>
+           </tr>
+         </table></td>
+      </tr>
+	</table>  
+  <div class="tableTitle" style="margin: 0;">
+         KALENJAR GETAH BENING
+  </div>
+    <table width="100%">
+    <tr>
+        <th width="50%">        </th>
+        <th width="25%">&nbsp;</th>
+        <th width="25%">&nbsp;</th>
+    </tr>  
+	<tr>
+        <td class="group">Kalenjar Getah Bening / 	Lymphatic system</td>
+         <td align="center">&nbsp;</td>
+         <td align="center"><textarea name="col[59]" cols="30" rows="5" style="text-transform:none;"  id="col[59]">{VCOL[59]} </textarea></td>
+	</tr>
+	<tr>
+        <td>&nbsp;&bull;&nbsp;Kalenjar Leher / Cervical nodes</td>
+         <td align="center"><table width="134" >
+           <tr>
+             <td width="55" >Tidak Teraba</td>
+             <td width="40" >Membesar</td>
+             <td rowspan="2"><textarea name="col[22]" cols="20" rows="2" style="text-transform:none;"  id="col[22]">{VCOL[22]}</textarea></td>
+           </tr>
+           <tr>
+             <td ><input name="chk22" type="radio" id="chk22" onclick="setText2(22);" value="t" {VCHECK_T_22}>             </td>
+             <td ><input name="chk22" type="radio" id="chk22" onclick="setText2(22);" value="f" {VCHECK_F_22}>             </td>
+           </tr>
+         </table></td>
+         <td align="center">&nbsp;</td>
+	</tr>
+	<tr>
+        <td>&nbsp;&bull;&nbsp;Kalenjar Aksila / Axillary nodes</td>
+         <td align="center"><table width="134" >
+           <tr>
+             <td width="55" >Tidak Teraba</td>
+             <td width="40" >Membesar</td>
+             <td rowspan="2"><textarea name="col[11]" cols="20" rows="2" style="text-transform:none;"  id="col[11]">{VCOL[11]}</textarea></td>
+           </tr>
+           <tr>
+             <td ><input name="chk11" type="radio" id="chk11" onclick="setText2(11);" value="t" {VCHECK_T_11}>             </td>
+             <td ><input name="chk11" type="radio" id="chk11" onclick="setText2(11);" value="f" {VCHECK_F_11}>             </td>
+           </tr>
+         </table></td>
+         <td align="center">&nbsp;</td>
+	</tr>
+	<tr>
+        <td>&nbsp;&bull;&nbsp;Kalenjar Inguinal / Inguinal  nodes</td>
+         <td align="center"><table width="134" >
+           <tr>
+             <td width="55" >Tidak Teraba</td>
+             <td width="40" >Membesar </td>
+             <td rowspan="2"><textarea name="col[42]" cols="20" rows="2" style="text-transform:none;"  id="col[42]">{VCOL[42]}</textarea></td>
+           </tr>
+           <tr>
+             <td ><input name="chk42" type="radio" id="chk42" onclick="setText2(42);" value="t" {VCHECK_T_42}>             </td>
+             <td ><input name="chk42" type="radio" id="chk42" onclick="setText2(42);" value="f" {VCHECK_F_42}>             </td>
+           </tr>
+         </table></td>
+         <td align="center">&nbsp;</td>
+	</tr>
+	</table>
+   <div class="tableTitle" style="margin: 0;">
+         DADA
+  / THORAX </div>
+    <table width="100%">
+    <tr>
+        <th width="50%">        </th>
+        <th width="25%">&nbsp;</th>
+        <th width="25%">&nbsp;</th>
+    </tr>  
+	<tr>
+        <td class="group">Dada / Thorax </td>
+         <td align="center">&nbsp;</td>
+         <td  align="center"><textarea name="col[60]" cols="30" rows="5" style="text-transform:none;"  id="col[60]">{VCOL[60]} </textarea></td>
+	</tr>
+	<tr>
+        <td class="group">Paru-paru / Lungs </td>
+         <td align="center"><table width="134" >
+           <tr>
+             <td width="55" >Normal</td>
+             <td width="40" >Abnormal</td>
+             <td rowspan="2"><textarea name="col[15]" cols="20" rows="2" style="text-transform:none;"  id="col[15]">{VCOL[15]}</textarea></td>
+           </tr>
+           <tr>
+             <td ><input name="chk15" type="radio" id="chk15" onclick="setText2(15);" value="t" {VCHECK_T_15}>             </td>
+             <td ><input name="chk15" type="radio" id="chk15" onclick="setText2(15);" value="f" {VCHECK_F_15}>             </td>
+           </tr>
+         </table></td>
+         <td align="center">&nbsp;</td>
+	</tr>
+	<tr>
+        <td class="group">Spirometri / Spirometry </td>
+         <td align="center"><table width="134" >
+           <tr>
+             <td width="55" >Normal</td>
+             <td width="40" >Abnormal</td>
+             <td rowspan="2"><textarea name="col[16]" cols="20" rows="2" style="text-transform:none;"  id="col[16]">{VCOL[16]}</textarea></td>
+           </tr>
+           <tr>
+             <td ><input name="chk16" type="radio" id="chk16" onclick="setText2(16);" value="t" {VCHECK_T_16}>             </td>
+             <td ><input name="chk16" type="radio" id="chk16" onclick="setText2(16);" value="f" {VCHECK_F_16}>             </td>
+           </tr>
+         </table></td>
+         <td align="center">&nbsp;</td>
+	</tr>
+	<tr>
+        <td class="group">Jantung / Heart </td>
+         <td align="center"><table width="134" >
+           <tr>
+             <td width="55" >Normal</td>
+             <td width="40" >Abnormal</td>
+             <td rowspan="2"><textarea name="col[17]" cols="20" rows="2" style="text-transform:none;"  id="col[17]">{VCOL[17]}</textarea></td>
+           </tr>
+           <tr>
+             <td ><input name="chk17" type="radio" id="chk17" onclick="setText2(17);" value="t" {VCHECK_T_17}>             </td>
+             <td ><input name="chk17" type="radio" id="chk17" onclick="setText2(17);" value="f" {VCHECK_F_17}>             </td>
+           </tr>
+         </table></td>
+         <td align="center">&nbsp;</td>
+	</tr>
+	</table> 
+  
+   <div class="tableTitle" style="margin: 0;">
+         PERUT / ABDOMEN
+  </div>
+    <table width="100%">
+    <tr>
+        <th width="50%">        </th>
+        <th width="25%">&nbsp;</th>
+        <th width="25%">&nbsp;</th>
+    </tr>  
+	<tr>
+        <td class="group">Perut / Abdomen </td>
+         <td align="center">&nbsp;</td>
+         <td  align="center"><textarea name="col[62]" cols="30" rows="5" style="text-transform:none;"  id="col[62]">{VCOL[62]} </textarea></td>
+	</tr>
+	<tr>
+        <td class="group">Hati / Liver </td>
+         <td align="center"><table width="134" >
+           <tr>
+             <td width="55" >Tidak Teraba </td>
+             <td width="40" >Membesar</td>
+             <td rowspan="2"><textarea name="col[31]" cols="20" rows="2" style="text-transform:none;"  id="col[31]">{VCOL[31]}</textarea></td>
+           </tr>
+           <tr>
+             <td ><input name="chk31" type="radio" id="chk31" onclick="setText2(31);" value="t" {VCHECK_T_31}>             </td>
+             <td ><input name="chk31" type="radio" id="chk31" onclick="setText2(31);" value="f" {VCHECK_F_31}>             </td>
+           </tr>
+         </table></td>
+         <td align="center">&nbsp;</td>
+	</tr>
+	<tr>
+        <td class="group">Limpa / Spleen </td>
+         <td align="center"><table width="134" >
+           <tr>
+             <td width="55" >Tidak Teraba </td>
+             <td width="40" >Membesar</td>
+             <td rowspan="2"><textarea name="col[32]" cols="20" rows="2" style="text-transform:none;"  id="col[32]">{VCOL[32]}</textarea></td>
+           </tr>
+           <tr>
+             <td ><input name="chk32" type="radio" id="chk32" onclick="setText2(32);" value="t" {VCHECK_T_32}>             </td>
+             <td ><input name="chk32" type="radio" id="chk32" onclick="setText2(32);" value="f" {VCHECK_F_32}>             </td>
+           </tr>
+         </table></td>
+         <td align="center">&nbsp;</td>
+	</tr>
+	<tr>
+        <th width="50%">        </th>
+        <th width="25%">Ginjal Kanan </th>
+        <th width="25%">Ginjal Kiri</th>
+    </tr>
+	<tr>
+        <td class="group">Ginjal / Kidneys</td>
+         <td align="center"><table width="134" >
+           <tr>
+             <td width="55" >Tidak Teraba </td>
+             <td width="40" >Membesar</td>
+             <td rowspan="2"><textarea name="col[34]" cols="20" rows="2" style="text-transform:none;"  id="col[34]">{VCOL[34]}</textarea></td>
+           </tr>
+           <tr>
+             <td ><input name="chk34" type="radio" id="chk34" onclick="setText2(34);" value="t" {VCHECK_T_34}>             </td>
+             <td ><input name="chk34" type="radio" id="chk34" onclick="setText2(34);" value="f" {VCHECK_F_34}>             </td>
+           </tr>
+         </table></td>
+         <td align="center"><table width="134" >
+           <tr>
+             <td width="55" >Tidak Teraba </td>
+             <td width="40" >Membesar</td>
+             <td rowspan="2"><textarea name="col[35]" cols="20" rows="2" style="text-transform:none;"  id="col[35]">{VCOL[35]}</textarea></td>
+           </tr>
+           <tr>
+             <td ><input name="chk35" type="radio" id="chk35" onclick="setText2(35);" value="t" {VCHECK_T_35}>             </td>
+             <td ><input name="chk35" type="radio" id="chk35" onclick="setText2(35);" value="f" {VCHECK_F_35}>             </td>
+           </tr>
+         </table>
+		 </td>
+	</tr>
+	</table>         
+  <div class="tableTitle" style="margin: 0;">
+         LENGAN DAN TANGAN / ARMS AND HANDS
+  </div>
+    <table width="100%">
+    <tr>
+        <th width="50%">        </th>
+        <th width="25%">&nbsp;</th>
+        <th width="25%">&nbsp;</th>
+    </tr>  
+	<tr>
+        <td class="group">Lengan dan tangan / Arms and hands </td>
+         <td align="center"><table width="134" >
+           <tr>
+             <td width="55" >Normal</td>
+             <td width="40" >Abnormal</td>
+             <td rowspan="2"><textarea name="col[23]" cols="20" rows="2" style="text-transform:none;"  id="col[23]">{VCOL[23]}</textarea></td>
+           </tr>
+           <tr>
+             <td ><input name="chk23" type="radio" id="chk23" onclick="setText2(23);" value="t" {VCHECK_T_23}>             </td>
+             <td ><input name="chk23" type="radio" id="chk23" onclick="setText2(23);" value="f" {VCHECK_F_23}>             </td>
+           </tr>
+         </table></td>
+         <td  align="center">&nbsp;</td>
+	</tr>
+	</table>      
+  <div class="tableTitle" style="margin: 0;">TUNGKAI DAN KAKI / LEGS AND FEET</div>
+    <table width="100%">
+    <tr>
+        <th width="50%">        </th>
+        <th width="25%">&nbsp;</th>
+        <th width="25%">&nbsp;</th>
+    </tr>  
+	<tr>
+        <td class="group">Tungkai dan kaki / Legs and feet   </td>
+         <td align="center"><table width="134" >
+           <tr>
+             <td width="55" >Normal</td>
+             <td width="40" >Abnormal</td>
+             <td rowspan="2"><textarea name="col[24]" cols="20" rows="2" style="text-transform:none;"  id="col[24]">{VCOL[24]}</textarea></td>
+           </tr>
+           <tr>
+             <td ><input name="chk24" type="radio" id="chk24" onclick="setText2(24);" value="t" {VCHECK_T_24}>             </td>
+             <td ><input name="chk24" type="radio" id="chk24" onclick="setText2(24);" value="f" {VCHECK_F_24}>             </td>
+           </tr>
+         </table></td>
+         <td  align="center">&nbsp;</td>
+	</tr>
+	</table>      
+  <div class="tableTitle" style="margin: 0;">
+         SUSUNAN SARAF
+  / 	NERVOUS SYSTEM </div>
+    <table width="100%">
+    <tr>
+        <th width="50%">        </th>
+        <th width="25%">&nbsp;</th>
+        <th width="25%">&nbsp;</th>
+    </tr>  
+	<tr>
+        <td class="group" >Susunan saraf / nervous system</td>
+         <td align="center"><table width="134" >
+           <tr>
+             <td width="55" >Normal</td>
+             <td width="40" >Abnormal</td>
+             <td rowspan="2"><textarea name="col[25]" cols="20" rows="2" style="text-transform:none;"  id="col[25]">{VCOL[25]}</textarea></td>
+           </tr>
+           <tr>
+             <td ><input name="chk25" type="radio" id="chk25" onclick="setText2(25);" value="t" {VCHECK_T_25}>             </td>
+             <td ><input name="chk25" type="radio" id="chk25" onclick="setText2(25);" value="f" {VCHECK_F_25}>             </td>
+           </tr>
+         </table></td>
+         <td  align="center">&nbsp;</td>
+	</tr>
+	</table>      
+  
+  
+  
+  
+      <div class="tableTitle" style="margin: 0;">
+        KELAINAN LAINNYA / OTHER ABNORMAL FINDINGS </div>
+      <table width="100%">
+    <tr>
+        <td colspan="4">
+          <textarea name="col[51]" cols="20" rows="2" id="col[51]" style="width: 100%">{VCOL[51]}</textarea>
+        </td>
+    </tr>
+    <tr>
+      <td colspan="2">
+            <input type="radio" name="finish" value="true" {VCHECKED1}>
+            {Selesai} <input type="radio" name="finish" value="false" {VCHECKED2}>
+            {Belum_Selesai}
+      </td>
+        <td>
+      </td>
+        <td>
+      </td>
+    </tr>
+  </table>
+    <input name="submit" type="submit"  value="{Simpan}" {VDISABLED}>
+    <input name="button3" type="button"  onClick="window.close();" value="{Tutup}">
+</form>
+<!--end mcu_fisik_form.html-->
+
+<script language="JavaScript">
+var radioFrom = new Array();
+radioFrom[6]=frm.chk6;
+//radioFrom[7]=frm.chk7;
+radioFrom[8]=frm.chk8;
+//radioFrom[9]=frm.chk9;
+radioFrom[10]=frm.chk10;
+radioFrom[11]=frm.chk11;
+radioFrom[12]=frm.chk12;
+radioFrom[13]=frm.chk13;
+radioFrom[14]=frm.chk14;
+radioFrom[15]=frm.chk15;
+radioFrom[16]=frm.chk16;
+radioFrom[17]=frm.chk17;
+radioFrom[18]=frm.chk18;
+radioFrom[19]=frm.chk19;
+radioFrom[20]=frm.chk20;
+radioFrom[21]=frm.chk21;
+radioFrom[22]=frm.chk22;
+radioFrom[23]=frm.chk23;
+radioFrom[24]=frm.chk24;
+radioFrom[25]=frm.chk25;
+radioFrom[26]=frm.chk26;
+radioFrom[27]=frm.chk27;
+radioFrom[28]=frm.chk28;
+radioFrom[29]=frm.chk29;
+radioFrom[30]=frm.chk30;
+radioFrom[31]=frm.chk31;
+radioFrom[32]=frm.chk32;
+radioFrom[33]=frm.chk33;
+radioFrom[34]=frm.chk34;
+radioFrom[35]=frm.chk35;
+radioFrom[42]=frm.chk42;
+radioFrom[52]=frm.chk52;
+radioFrom[64]=frm.chk64;
+radioFrom[65]=frm.chk65;
+radioFrom[66]=frm.chk66;
+radioFrom[67]=frm.chk67;
+radioFrom[68]=frm.chk68;
+radioFrom[69]=frm.chk69;
+radioFrom[71]=frm.chk71;
+radioFrom[72]=frm.chk72;
+radioFrom[73]=frm.chk73;
+radioFrom[74]=frm.chk74;
+radioFrom[75]=frm.chk75;
+radioFrom[77]=frm.chk77;
+radioFrom[79]=frm.chk79;
+</script>

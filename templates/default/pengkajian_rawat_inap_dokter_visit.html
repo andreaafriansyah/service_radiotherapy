@@ -1,0 +1,240 @@
+<!-- START: pengkajian_rawat_inap_dokter_visit.html-->
+
+<script language="JavaScript">
+	$(document).ready(function ()
+	{
+		var is_perawat = '{uid}';
+
+		if (is_perawat == 't')
+		{
+	        $("#frm").hide();
+	        $("#hapus").hide();
+	    }
+
+	    $('input[name="is_doc_pengganti"]').click(function ()
+	    {
+	    	if ($('input[name="is_doc_pengganti"]:checked').val())
+	    		$('#rep_doc_id').attr('disabled', false);
+	    	else
+	    		$('#rep_doc_id').attr('disabled', true);
+	    });
+
+	    cek_jml_visit(document.frm.doc_id);
+	});
+
+	function chkform_addform (frm)
+	{
+		if (!checkBlank(frm.doc_id)) return false;
+	}
+
+	function delete_row (rowid, obj)
+	{
+	    if (window.confirm('Are you sure?'))
+	    {
+	        var is_confirm = $(obj).parent().find("input#is_confirmed").val();
+	        var location = $(obj).parent().find("input#location_" + rowid).val();
+
+	        if (is_confirm == "yes")
+	        {    
+	            NewWindow("?mod=penata_rekening_frame&cmd=ganti_status&id=location_" + rowid, "ganti_status", 300, 200, "no");
+	            event.preventDefault();
+	            return false; 
+	        }
+	        else
+	            window.location.replace(location);
+	    }
+	}
+
+	function set_val (valuex)
+	{
+	    var obj = $("input#" + valuex).val();
+
+	    window.location.replace(obj);
+	}
+
+	function tesregtgl (tglinput)
+	{
+	    var element = document.getElementById('tgl1');
+
+	    $.ajax({
+	        url 		: "index.php?mod=cek_regdate",
+	        type 		: "POST",
+	        data 		: { regpid: {regpid}, tgl1: tglinput },
+
+	        success 	: function (hasil)
+	        			{
+	        				if (hasil == "minus")
+	        				{
+	        					alert('{alerttgl}({tglreg})');
+	        					element.value = '{tgl1}';
+	        				}
+	        			}
+	    });
+	}
+
+	function citouncito (rowid, obj)
+	{
+	    if (window.confirm('Are you sure?'))
+	    {
+	        var location = $(obj).parent().find("input#location2_" + rowid).val();
+	        window.location.replace(location);
+	    }
+	}
+
+	function cek_angka (e)
+	{
+	  	var ank = e.charCode ? e.charCode : e.keyCode;
+
+	  	if (ank != 8 && ank != 46 && (!ank >= 37 || !ank <= 40))
+	    	if (ank < 48 || ank > 57) return false;
+	}
+
+	function cekDiskon (obj)
+	{
+	  	if (obj.value > 100 || obj.value < 0)
+	  	{
+	    	alert('Diskon Tidak Boleh Melebihi 100 Dan Kurang Dari 0');
+	    	obj.value = 0;
+	    	return false;
+	  	}
+	}
+
+	function doAdmit ()
+	{
+	  	var disc = frm.discount_doc.value;
+	  	var msg = disc == 0 ? 'Lanjutkan Simpan SOAP Tanpa Diskon Visit ?' : 'Lanjutkan Simpan SOAP Dengan Diskon Visit '+disc+' %';
+
+	  	if (confirm(msg)) frm.submit();
+
+	  	return false;
+	}
+
+	function cek_jml_visit (id)
+	{
+		var doctor = id.value;
+		var tgl    = $('#tgl1').val();
+		var reg    = '{REGPID}';
+		var hcid   = document.frm.hcid.value;
+
+		$.post("?mod=ranap_pengkajian&cmd=cek_jml_visit", { doctor_id: doctor, tgl_visit: tgl, regpid: reg, hcid: hcid },
+			function (data)
+			{
+				var go = JSON.parse(data);
+
+				if (go['type'] == 1)
+					alert('Sudah ada visit "'+go['nama_doc']+'" pada tanggal kunjungan "'+tgl+'", biaya visit tidak akan ditagihkan ke pasien');
+				else
+				{
+
+				}
+		});
+	}
+</script>
+
+<table width="100%" id="tableVisit" class="typ1 strp">
+	<thead>
+		<tr>
+			<th style="text-align: center; width: 10%;">{TANGGAL}</th>
+			<th style="text-align: center; width: 20%;">{DOKTER}</th>
+			<th style="text-align: center; width: 20%;">{dokter_pengganti}</th>
+			<th style="text-align: center; width: 10%;">{{Kelas}}</th>
+			<th style="text-align: center; width: 20%;">{{User Input}}</th>
+			<th style="text-align: center; width: 10%;">{Fungsi}</th>
+		</tr>
+	</thead>
+	<tbody>
+		<!-- BEGIN DYNAMIC BLOCK: row -->
+		<tr>
+		    <td align="center">{DATE} {TIME}</td>
+		    <td>{VDOKTER}</td>
+		    <td>{VDOKTER_REP}</td>
+		    <td align="center">{VCLASS}</td>
+			<td align="center">{VINPUT}</td>
+		    <td align="center">
+		        {VFUNC}
+		        <input type="hidden" value="{ISCONFM}" name="is_confirmed" id="is_confirmed" />
+		        <input type="hidden" value="{LOCATION}" name="location_{ROWID}" id="location_{ROWID}" />
+		        <input type="hidden" value="{LOCATION2}" name="location2_{ROWID}" id="location2_{ROWID}" />
+		    </td>
+		</tr>
+		<!-- END DYNAMIC BLOCK: row -->
+	</tbody>
+</table>
+
+<form name="frm" id="frm" method="POST" action="?mod=pop_penata_rekening&cmd=patient_catper_add&{SID}" enctype="multipart/form-data" onSubmit="return chkform_addform(this);" {VDISPLAY1} class="forms">
+	<input type="hidden" name="pid" id="pid" value="{PID}" />
+	<input type="hidden" name="regpid" id="regpid" value="{REGPID}" />
+	<input type="hidden" name="page" id="page" value="{VPAGE}" />
+	
+	<header>
+		<div class="search-toggle"></div>
+
+		{{Visite Dokter}}
+	</header>
+
+	<div class="form-bg padding-10">
+		<fieldset class="fth">
+            <div>
+                <label class="float-fix">Tanggal</label>
+                <input class="float" style="width: 32%; text-align: center;" type="text" name="tgl1" id="tgl1" value="{tgl1}" readonly="" />
+                <span class="float append fas fa-calendar-alt" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+		<br><br><br>
+                <label class="float-fix">{{Visit Permintaan Keluarga}}</label>
+                <input type="checkbox" name="is_keluarga" id="is_keluarga" value="t" /> <i style="font-size:10pt;">{{(Ceklis Jika Ya)}}</i>
+            </div>
+        </fieldset>
+
+        <fieldset class="fth">
+        	<div>
+        		<span class="float-fix" style="margin: 0 5px;">{Jam}</span>
+                <select name="hhh" id="hhh" style="width: 20%;">{HH}</select> 
+				<select name="iii" id="iii" style="width: 20%;">{II}</select>
+        	</div>
+        </fieldset>
+
+        <fieldset class="fth">
+        	<div>
+        		{DOKTER}
+                {VDOC}
+        	</div>
+        </fieldset>
+
+        <fieldset class="fth" style="display: none;">
+        	<div>
+        		{{CITO}}
+                <input type="checkbox" name="is_cito" id="is_cito" value="t" /> {Ya}
+        	</div>
+        </fieldset>
+
+        <fieldset class="fth">
+        	<div>
+        		{{Diskon Dokter}}
+                <input type="text" name="discount_doc" id="discount_doc" value="0" onkeypress="return cek_angka(event);" onchange="cekDiskon(this);" maxlength="3" size="4" /> %
+        	</div>
+        </fieldset>
+
+        <fieldset class="fth">
+        	<div>
+        		{{CLASS}}
+                {VCLASS2}
+        	</div>
+        </fieldset>
+
+        <fieldset class="fth">
+        	<div>
+        		{dokter_pengganti}
+                <input type="checkbox" name="is_doc_pengganti" id="is_doc_pengganti" />
+                {VDOC_REP}
+        	</div>
+        </fieldset>
+    </div>
+
+    <footer>
+        <input class="btn btn-default" type="button" name="tutup" id="tutup" value="{{Tutup}}" onClick="window.close();" />
+        <input class="btn btn-primary" type="button" name="Submit" id="Submit" value="{Simpan}" onclick="doAdmit();" />
+    </footer>
+</form>
+
+{VMSG}
+
+<!-- END: pengkajian_rawat_inap_dokter_visit.html -->

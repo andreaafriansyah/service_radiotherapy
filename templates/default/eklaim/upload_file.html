@@ -1,0 +1,296 @@
+<!--start upload_file.html -->
+<script type="text/javascript">
+  function UploadServer(id,type,id_order=null){
+    var link = id.href;
+
+    // link = link.replace('192.168.5.1','115.124.66.153:7736');
+    link = link.replace('192.168.0.13:5600/bunda_medik','103.30.85.148:9812');
+    link = link.replace(/&amp;|&/g,'*');
+    //link = link.replace('http','https');
+//      alert(link);
+
+    document.getElementsByClassName('luar')[0].style.display = '';
+
+
+    $.post('?mod=eklaim_nh&cmd=upload_file_act&',{url:link,regpid:{VREGPID},type:type,orderan:id_order},function(data){ // eklaim_separation
+    document.getElementsByClassName('luar')[0].style.display = 'none';
+    alert('Upload Berhasil');
+    window.location.reload();
+    });
+  }
+
+  function merge_file(){
+
+    document.getElementsByClassName('luar')[0].style.display = '';
+
+    $.post('?mod=eklaim_nh&cmd=merge_pdf_act',{regpid:{VREGPID}},function(data){ // eklaim_separation
+        document.getElementsByClassName('luar')[0].style.display = 'none';
+        alert('Merge Berhasil');
+        window.opener.document.getElementById('btn_submit').click();
+        window.location.reload();
+    });
+  }
+
+  $(document).ready(function(){
+    document.getElementsByClassName('luar')[0].style.display = 'none';
+
+  });
+
+
+  function hapus_file(dir){
+    if(confirm('Apakah Anda Yakin Akan Menghapus File Ini ?')){
+      $.post('?mod=eklaim_nh&cmd=hapus_file',{folder:dir},function(data){ // eklaim_separation
+          if(data==1){
+            alert('Berhasil Dihapus');
+            window.location.reload();
+          }else{
+            alert('Gagal Dihapus');
+            window.location.reload();
+          }
+      });
+    }
+  }
+
+  function copy_file(dir,regpid,dir_file){
+       if(confirm('Apakan anda yakin akan meng-copy file merge pdf ini ke folder baru?')){
+       $.post('?mod=eklaim_nh&cmd=copy_file',{folder:dir,regpid:regpid,dir_file:dir_file},function(data){ // eklaim_separation
+                                        if(data==1){
+                                                alert('Berhasil DiCopy');
+                                                window.location.replace('?mod=eklaim_nh&cmd=upload_file&jml_file_sebelumnya=0&jml_file_seharusnya=1&regpid='+regpid); // eklaim_separation
+                                        }else{
+                                                alert('Gagal DiCopy');
+                                                window.location.reload();
+                                        }
+                        });
+    }
+  }
+</script>
+<style type="text/css">
+  .loader {
+    border: 16px solid #F8F2F8; /* Light grey */
+    border-top: 16px solid #A063A2; /* Blue */
+    border-radius: 50%;
+    width: 120px;
+    height: 120px;
+    animation: spin 2s linear infinite;
+    display: ;
+    position: absolute;
+    margin-left:660px;
+    margin-top:270px;
+
+  }
+
+  @keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+  }
+
+  .luar{
+    width: 100%;
+    height: 100%;
+    top : 0;
+    bottom: 0;
+
+    background: rgba(255, 255, 255, 0.8);
+    position: fixed;
+
+
+  }
+</style>
+<div class='luar'>
+  <div class="loader"></div>
+</div>
+
+
+
+<!-- <h3 style='display:{vkhusus}'>Sisa Cost Conversion : {VCONVERSION}</h3> -->
+
+
+<!--<div style='display:{DISPCUSTOM}'> Custom Dokumen BPJS, hanya terlihat oleh admin </div>-->
+
+<div class='general-container'>
+  <form class='forms'>
+  <header>
+  Dokumen BPJS
+  <span style='float:right;'>#{VRM} {VNAMA_PASIEN} - {VNOSEP}</span>
+
+  </header>
+  <table width="100%" style="{VSHOW_RAJAL}" class='str typ1'>
+        <thead>
+     <tr><Th colspan='4'>List Dokumen BPJS Rawat Jalan</th></tr>
+        </thead>
+        <tbody>
+     <tr>
+         <!--  <td class='label' width='20%'>SURAT RUJUKAN BALIK</td>
+          <td width='30%' style='font-weight:bold;background: {VCSURAT_RUJUKAN}'>{VSURAT_RUJUKAN}</td> -->
+          <td class='label' width='20%'>SEP</td>
+                      <td style='font-weight:bold;background: {VCCETAKSEP}'>{VCETAKSEP}</td>
+          <td class='label' width='20%'>BILLING RS</td>
+          <td width='30%' style='font-weight:bold;background: {VCBILLING_RS}'>{VBILLING_RS}</td>
+               </tr>
+     <!-- <tr>
+                      <td class='label' width='20%'>FORMULIR KONSULTASI</td>
+                      <td width='30%' style='font-weight:bold;background: {VCFORM_KONSUL}'>{VFORM_KONSUL}</td>
+                      <td class='label' width='20%'>FORMULIR KLAIM REHABILITAS</td>
+                      <td width='30%' style='font-weight:bold;background: {VCFORM_KLAIM}'>{VFORM_KLAIM}</td>
+                 </tr> -->
+     <!-- <tr>
+                      <td class='label' width='20%'>FORMULIR ASSESMEN FISIOTERAPI</td>
+                      <td width='30%' style='font-weight:bold;background: {VCFORM_ASSESMEN}'>{VFORM_ASSESMEN}</td>
+                      <td class='label' width='20%'>RESUME MEDIS</td>
+                      <td width='30%' style='font-weight:bold;background: {VCRESUMEJALAN}'>{VRESUMEJALAN}</td>
+                 </tr>
+ -->     <tr>
+
+                      <td class='label' width='20%'>EKLAIM</td>
+                      <td style='font-weight:bold;background: {VCCETAKEKLAIM}'>{VCETAKEKLAIM}</td>
+                      <td class='label' width='20%'>HASIL PENUNJANG</td>
+                      <td colspan='3' style='font-weight:bold;background: {VCPENUNJANG}'>{VPENUNJANG}</td>
+                 </tr>
+        </tbody>
+  </table>
+
+  <table width='100%' style='{VSHOW_RANAP}' class='str typ1'>
+     <thead>
+    <tr>
+        <th colspan='4'>List Dokumen BPJS Rawat Inap</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr style="display: none">
+        <td class='label' width='20%'>FORM PERMINTAAN RANAP</td>
+        <td width='30%' style='font-weight:bold;background: {VCMINTA_RANAP}'>{VMINTA_RANAP}</td>
+        <td class='label' width='20%'>BILLING RS</td>
+        <td width='30%'style='font-weight:bold;background: {VCBILLING_RS}'>{VBILLING_RS}</td>
+    </tr>
+    <tr>
+        <td class='label' width='20%'>LAPORAN OPERASI</td>
+        <td width='30%' style='font-weight:bold;background: {VCLAPOR}'>{VLAPOR}</td>
+        <td class='label' width='20%'>BILLING RS</td>
+        <td width='30%'style='font-weight:bold;background: {VCBILLING_RS}'>{VBILLING_RS}</td>
+    </tr>
+     <tr>
+                    <td class='label' width='20%'>FORMULIR KONSULTASI</td>
+                    <td style='font-weight:bold;background: {VCFORM_KONSUL}'>{VFORM_KONSUL}</td>
+                    <td class='label' width='20%'>CATATAN ANASTESI</td>
+                    <td style='font-weight:bold;background: {VCANAS}'>{VANAS}</td>
+                </tr>
+    <tr>
+                    <td class='label' width='20%'>SURAT KETERANGAN LAHIR</td>
+                    <td style='font-weight:bold;background: {VCSKL}'>{VSKL}</td>
+                    <td class='label' width='20%'>RESUME MEDIS RAWAT INAP</td>
+                    <td style='font-weight:bold;background: {VCRESUMEINAP}'>{VRESUMEINAP}</td>
+                </tr>
+    <tr>
+                    <td class='label' width='20%'>SEP</td>
+                     <td style='font-weight:bold;background: {VCCETAKSEP}'>{VCETAKSEP}</td>
+                    <td class='label' width='20%'>EKLAIM</td>
+                     <td style='font-weight:bold;background: {VCCETAKEKLAIM}'>{VCETAKEKLAIM}</td>
+                </tr>
+    <tr>
+                    <td class='label' width='20%'>PENUNJANG</td>
+                    <td style='font-weight:bold;background: {VCPENUNJANG}'>{VPENUNJANG}</td>
+                    <td class='label' width='20%'>LAPORAN TINDAKAN</td>
+                    <td style='font-weight:bold;background: {VCLAPTDK}'>{VLAPTDK}</td>
+                </tr>
+    <!--<tr>
+        <td class='label'> Lampiran Covid </td>
+        <td style='font-weight:bold;background: {VCCOVID}'>{VCOVID}</td>
+    </tr>-->
+    </tbody>
+  </table>
+</form>
+
+<div style="width:100%">
+
+<form style='width:50%;float:left;' name='frm' id='frm' action='?mod=eklaim_nh&cmd=act_upload_manual' method="post" enctype="multipart/form-data" class='forms'> <!-- eklaim_separation -->
+    <input type='hidden' name='regpid' id='regpid' value='{VREGPID}'/>
+    <header>Upload Manual (.PDF)</header>
+    <table width="100%" class='str typ1'>
+      <tbody>
+      <tr>
+        <td width="50%">Source File (.PDF)</td>
+        <td><input type='file' name='userfile' id='userfile'/></td>
+        <td><input type='submit' name='btn-upload' id='btn-upload' value='Upload' class='btn btn-primary'/></td>
+      </tr>
+      </tbody>
+    </table>
+
+</form>
+
+<form action="#" class='forms' method="post" enctype="multipart/form-data" style='width:49%;margin-left:5px;float:left;{VDISPMERGE}'>
+  <header>Merge Dokumen PDF</header>
+  <table width="100%" class='str typ1'>
+    <tr>
+      <td class='label' width="70%">Apakah anda ingin menggabungkan file PDF yang sudah ada ?</td>
+      <td>
+              <input type="button" value="Merge File PDF" class='btn btn-primary' onclick="merge_file();" {disable_merge}/>
+
+      <span style='float:right;{button_merge_copy}'>
+        <font style='color:red'>Sudah Pernah Melakukan Merge File. <br> Merge File Tidak Bisa Dilakukan, File Masih Berada Di Folder Lama</font><br>
+        <input type='button' value='Copy File Ke Folder Baru' name='copy_pdf' id='copy_pdf' onclick="copy_file('{linkmerge_sebelum}','{VREGPID}','{linkmerge_sebelum_file}')"/>
+      </span>
+      </td>
+    </tr>
+  </table>
+
+</form>
+
+</div>
+
+<br style="clear: both;">
+
+
+
+  <table width="50%" style='float: left' class='str typ1'>
+    <thead>
+    <tr>
+      <th colspan="2">List File Sebelum Final</th>
+    </tr>
+    <Tr>
+      <th width="1%">No</th>
+      <th>Nama File</th>
+    </Tr>
+    </thead>
+    <tbody>
+      <!-- BEGIN DYNAMIC BLOCK: row_sebelum -->
+      <tr>
+        <td>{VNO_BEFORE}</td>
+        <td>{VFILE_BEFORE}</td>
+      </tr>
+      <!-- END DYNAMIC BLOCK: row_sebelum -->
+
+    </tbody>
+  </table>
+  <table width="49.5%" style='float:left;margin-left:5px' class='str typ1'>
+    <thead><tr>
+      <th colspan="2">List File Setelah Final (Setelah Di Merge)</th>
+    </tr>
+  <Tr>
+      <th width="1%">No</th>
+      <th>Nama File</th>
+    </Tr></thead>
+      <tbody>
+      <!-- BEGIN DYNAMIC BLOCK: row_sesudah -->
+      <tr>
+        <td>{VNO_AFTER}</td>
+        <td>{VFILE_AFTER}</td>
+      </tr>
+      <!-- END DYNAMIC BLOCK: row_sesudah -->
+
+    </tbody>
+  </table>
+
+  <br style="clear: both;">
+  <br style="clear: both;">
+
+
+
+  <p><b>Catatan :</b> </p>
+  <p>1. Setting Link API untuk Merge dan Convert PDF pada Control Panel</p>
+  <p>2. Setting Secret Key yang didapat</p>
+  <p>3. Merge PDF bisa dilakukan jika claim sudah <b>Final</b></p>
+  <p>4. Jika file sudah ada di server dan anda melakukan upload ulang, maka akan di replace dengan file baru (<b>File Lama Dihapus</b>)</p>
+</div>
+
+<!-- end upload_file.html -->

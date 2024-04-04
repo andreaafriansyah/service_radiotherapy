@@ -1,0 +1,41 @@
+<!-- start general_setup_list -->
+<h1>{TITLE}</h1>
+<form name="form1" method="POST" action="?mod=masterdata_general_setup&{SID}" class="centered" style="width:750px;">
+  <table width="100%">
+    <tr>
+      <td width="20%" class="label">{DATA}</td>
+      <td>
+      <input type="text" name="data" id="data" value="{vdata}" size="50" />
+      </td>
+    </tr>
+    <tr>
+      <td width="20%" class="label">{DESC}</td>
+      <td>
+      <input type="text" name="deskripsi" id="deskripsi" value="{VDESKRIPSI}" size="50" />
+      </td>
+    </tr>
+  </table>
+  <input type="submit" name="Submit" value="Cari" />
+</form>
+
+<div class="listing">
+<table width="100%">
+  <tr> 
+    <th width="60%" >{DESC}</th>
+    <th width="15%" >{DATA}</th>
+    <th width="25%" >{TYPE}</th>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+  </tr>
+  <tr> 
+    <td width="60%"><a href="?mod=masterdata_edit_gs&confname={VCONFNAME}&{SID}" onClick="NewWindow(this.href,'',600,160,'auto');return false;"> 
+      {VDESC}</a> </td>
+    <td width="15%">{VDATA}</td>
+    <td width="25%">{VTYPE}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  <tfoot>
+  	<tr><td colspan="3"></td></tr>
+  </tfoot>
+</table>
+</div>
+<!-- end general_setup_list -->

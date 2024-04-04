@@ -1,0 +1,75 @@
+<!-- START PUBLIC FORM--> 
+<style type="text/css">
+<!--
+.border {
+	border: 1px solid #999999;
+}
+-->
+</style>
+<script language="javascript">
+function submitact() {
+	if ((form2.nrm.value.length) == '6') {
+			form2.submit();
+	} 
+
+}
+</script>
+<form name="form2" method="post" action="?mod=public_login">
+  <table width="61%"  align="center"  cellspacing="0">
+    <tr valign="bottom"> 
+      <td width="48%" align="left">&nbsp; </td>
+    </tr>
+    <tr align="center"> 
+      <td valign="bottom"><br> <TABLE width="55%" border=0 cellPadding=6 
+                        cellSpacing=6 bgColor=#B16565 class="border"  >
+          <TBODY>
+            <TR bgColor=#eeeeee> 
+              <TD align=middle bgcolor="#5B0000"><FONT face=arial 
+                              size=-1><NOBR><font color="red">{WARNING}</font><BR>
+                <BR>
+                {TITLE}</NOBR></FONT> <TABLE border=0 cellPadding=4 cellSpacing=0>
+                  <TBODY>
+                    <TR> 
+                      <TD align=right> <TABLE border=0 cellPadding=2 cellSpacing=0>
+                          <TBODY>
+                            <TR> 
+                              <TD align=right noWrap><FONT face=arial 
+                                size=-1>{NOMOR_MEDICAL_RECORD}</FONT></TD>
+                              <TD> <input name="nrm" type="text" onKeyUp="submitact()"> </TD>
+                            </TR>
+                            <!-- <TR> 
+                              <TD align=right noWrap><FONT face=arial 
+                                size=-1>{NOMOR_PIN}</FONT></TD>
+                              <TD> <input name="pin" type="password" size="4" maxlength="4"> 
+                              </TD>
+                            </TR> -->
+                            <TR> 
+                              <TD align=middle colSpan=2 noWrap><FONT 
+                                face=arial size=-1>&nbsp; </FONT></TD>
+                            </TR>
+                            <TR> 
+                              <TD>&nbsp;</TD>
+                              <TD> 
+															<!--
+															<input name="dologin" type="submit"  value="SUBMIT" > 
+															//-->
+							  <input type="hidden" name="login" value="1">
+                              </TD>
+                            </TR>
+                          </TBODY>
+                        </TABLE></TD>
+                    </TR>
+                  </TBODY>
+                </TABLE></TD>
+            </TR>
+          </TBODY>
+        </TABLE>
+        <br> </td>
+    </tr>
+  </table>
+    </form>
+<script language="JavaScript1.2">
+document.form2.nrm.focus();
+</script>
+	<!-- END PUBLIC FORM -->
+

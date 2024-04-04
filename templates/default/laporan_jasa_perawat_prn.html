@@ -1,0 +1,80 @@
+<!-- START: laporan_jasa_perawat_prn.html -->
+
+<!-- BEGIN DYNAMIC BLOCK: XLSHIDE -->
+<div id="functions">
+    <ul>
+        <li><a href="#" onClick="window.print();">Print</a></li>
+        <li><a href="#" onClick="window.close();">Close</a></li>
+    </ul>
+</div>
+<!-- END DYNAMIC BLOCK: XLSHIDE -->
+
+<div id="previews">
+    <div id="lhd">
+        <div class="lgo" style="margin-bottom: 40px;"><img src="{RSLOGO}" style="width: 110px; height: 110px;"></div>
+        <div class="ttl" style="margin-left: 40px;">
+            <span class="nme">{RSNAME}</span>
+            <span>{RSADDR}</span>
+            <span>Phone : {RSPHONE}, Fax : {RSFAX}</span>
+            <span>{RSCITY} - {RSPROV}</span>
+        </div>
+    </div>
+
+    <h2 class="bdr">
+        {TITLE}
+        <span>{PERIODE} : {TG1} S/D {TG2}</span>
+    </h2>
+
+    <table width="100%" class="bdr1 pad">
+        <thead>
+			<tr>
+		        <th width="3%">{NO}</th>
+	        	<th width="10%">{TGLBILL}</th>
+						<th width="10%">{TGLAR}</th>
+	        	<th width="3%">{NOREG}</th>
+	        	<th width="3%">{NORM}</th>
+	        	<th width="15%">{NAMAPAS}</th>
+			<th>{{Nama Perawat}}</th>
+	        	<th width="15%">{DESC}</th>
+	        	<th width="15%">Ruangan/Poli</th>
+						<th width="10%">Komponen</th>
+          <th width="10%">Tipe Penjamin</th>
+	        	<th width="4%">{TYPEREG}</th>
+	        	<th width="5%">{GROSS}</th>
+				<th width="5%">{DISC}</th>
+	        	<th width="5%">{JP}</th>
+	    	</tr>
+		</thead>
+		<tbody>
+    		<!-- BEGIN DYNAMIC BLOCK: row -->
+    		<tr {VLEGEND}>
+    			<td align="center">{VNO}</td>
+	        	<td align="center">{VTGLBILL}</td>
+						<td align="center">{VTGLAR}</td>
+	        	<td align="center">{VNOREG}</td>
+	        	<td align="center">{VNORM}</td>
+	        	<td>{VNAMAPAS}</td>
+			<td>{VNAMAPER}</td>
+	        	<td>{VDESC}</td>
+	        	<td>{VRUANGAN}</td>
+						<td>{VHEADER}</td>
+          <td align="center">{VTIPE}</td>
+	        	<td align="center">{VTYPEREG}</td>
+	        	<td align="right">{VGROSS}</td>
+				<td align="right">{VDISC}</td>
+	        	<td align="right">{VJP}</td>
+    		</tr>
+    		<!-- END DYNAMIC BLOCK: row -->
+    	</tbody>
+    	<tfoot>
+    		<tr>
+        		<td colspan="8" align="right"><b>{TOTAL}</b></td>
+        		<td align="right"><b>{VTOTGROSS}</b></td>
+				<td align="right"><b>{VTOTDISC}</b></td>
+        		<td align="right"><b>{VTOTJP}</b></td>
+    		</tr>
+    	</tfoot>
+    </table>
+</div>
+
+<!-- END: laporan_jasa_perawat_prn.html -->

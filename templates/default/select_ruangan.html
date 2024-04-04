@@ -1,0 +1,81 @@
+<!-- start select_ruangan.html  -->
+<script language="javascript" src="assets/base/scripts/system/jquery.layout.min.js"></script>
+<script language="javascript" src="assets/base/scripts/layout/simple.search.popup.layout.js"></script>
+<script type="text/javascript">
+
+function inputRuangan(kode_gk, nama_ruang) {
+    
+    if(document.getElementById('asal').value=='tujuan') {
+        var kode_tujuan = window.opener.document.getElementById('kode_gk_tujuan').value;
+        
+        if(kode_tujuan!=kode_gk) {
+            window.opener.document.getElementById('tujuan_kirim').value   = nama_ruang;
+            window.opener.document.getElementById('kode_gk_tujuan').value = kode_gk;
+            window.opener.document.getElementById('kode_spbgk').value     = '';
+            window.opener.clearList();    
+        }
+    
+    }else if(document.getElementById('asal').value=='asal') {
+        var kode_asal = window.opener.document.getElementById('kode_gk_asal').value;
+        
+        if(kode_asal!=kode_gk) {
+            window.opener.document.getElementById('asal_kirim').value   = nama_ruang;
+            window.opener.document.getElementById('kode_gk_asal').value = kode_gk;
+            window.opener.document.getElementById('kode_spbgk').value   = '';
+            window.opener.clearList();    
+        }
+    }
+    window.close();
+}
+</script>
+<div class="popwrap">
+    <div class="popheader">
+
+        <form method="get" action="">
+            <input type="hidden" name="mod" value="farmasi_list_transfer_gudang" />
+            <input type="hidden" name="cmd" value="popup_select_ruangan" />
+            <input type="hidden" name="asal" id="asal" value="{VASAL}" />
+            <input type="hidden" name="from" id="from" value="{VFROM}" />
+            <!-- <h1>{TITLE}</h1> -->
+            <fieldset>
+                <div>
+                    <label>{Cari}</label>
+                    <input type="text" name="key" id="key" value="{VKEY}" placeholder="Contoh : Gudang Farmasi" class="float" style="width: 86%" />
+                    <input type="submit" name="btn_cari" value="{Cari}" class="float btn btn-small" style="width: 10%; margin: 1px;" />
+                </div>
+            </fieldset>            
+            <div class="clear-fix"></div>
+
+        </form>        
+
+    </div>
+    <div class="popcontent">
+
+        <table width="100%" class="typ1 strp noborder">
+            <thead>
+            <tr>
+                <th width="10%">NO</th>
+                <th>{Nama Ruangan}</th>
+                <th width="10%">&nbsp;</th>
+            </tr>
+            </thead>
+            <tbody>
+                <!-- BEGIN DYNAMIC BLOCK: row -->
+                <tr>
+                    <td>{VNO}</td>
+                    <td>{VNAMA_RUANG}</td>
+                    <td align="center">
+                        <input class="btn btn-small btn-default" type="button" name="pilih" id="pilih" value="{Pilih}" onclick="inputRuangan('{VKODE_GK}','{VNAMA_RUANG}');" />
+                    </td>
+                </tr>
+                <!-- END DYNAMIC BLOCK: row -->
+            </tbody>
+        </table>
+
+    </div>
+    <div class="popfooter">
+        <div class="left">{PREVNEXT}</div>
+        <input class="btn btn-primary" type="button" name="tutup" value="{Tutup}" onclick="window.close();" />
+    </div>
+</div>
+<!-- end select_ruangan.html-->

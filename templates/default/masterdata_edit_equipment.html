@@ -1,0 +1,195 @@
+<!-- start masterdata_edit_equipment --> 
+  <script language="JavaScript">
+
+function chkform_addform(frm)
+{
+	if (!checkBlank(frm.shortname)) return false;
+	if (!checkBlankAndNumber(frm.tarif_alat,frm.tarif_alat_p)) return false;
+	return true;
+}
+function trf_khs()
+{
+	if(frm.is_ctg.checked)
+	{
+		ku1.style.display='';
+		ku2.style.display='';
+		ku3.style.display='none';
+		frm.faktor_pengurang.disabled=false;
+		frm.max_cost.disabled=false;
+		frm.tarif_alat_p.disabled=true;
+	}
+	else
+	{
+		ku1.style.display='none';
+		ku2.style.display='none';
+		ku3.style.display='';
+		frm.faktor_pengurang.disabled=true;
+		frm.max_cost.disabled=true;
+		frm.tarif_alat_p.disabled=false;
+	}
+}
+
+</script>
+<div class="popwrap">
+
+    <font color="red">{MSG}</font>
+    <form action="?mod=masterdata_equipment&cmd=act_add_equipment&{SID}" name="frm" method="post" enctype="multipart/form-data" onsubmit="return chkform_addform(this);" class="forms clear">
+        <input type="hidden" name="shortname_asli" value="{shortname_asli}" />
+        <input type="hidden" name="is_medical" value="{ISMEDICAL}" />
+        <header>{OPS} {ACCTYPE}</header>
+        <div class="padding-10 form-bg">
+            <fieldset class="fth">
+                <div>
+                    <label>{SNAME}</label>
+                    <input type="text" name="shortname" value="{VSNAME}" />
+                </div>
+            </fieldset>
+            <fieldset class="trd">
+                <div>
+                    <label>{LNAME}</label>
+                    <input type="text" name="longname"  value="{VLNAME}" size="50" />
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{REQDOC}</label>
+                    <span>
+                        <input type="radio" name="is_req_doctor" value="t" {VREQDOC_T}> {Ya}
+                        <input type="radio" name="is_req_doctor" value="f" {VREQDOC_F}> {Tidak}
+                    </span>
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{ISOKSI}</label>
+                    <span>
+                        <input type="radio" name="is_oksigen" value="t" {VIS_OKS_T}> {Ya} 
+                        <input type="radio" name="is_oksigen" value="f" {VIS_OKS_F}> {Tidak}
+                    </span>
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label>{OPUNIT}</label>
+                    <input type="text" name="opunit"  value="{VOPUNIT}" />
+                </div>
+            </fieldset>
+
+            <fieldset>
+                <div>
+                    <label>{COAIDIN}</label>
+                    {VCOAIDIN}
+                </div>
+            </fieldset>
+            <fieldset>
+                <div>
+                    <label>{COAIDOUT}</label>
+                    {VCOAIDOUT}
+                </div>
+            </fieldset>
+            <fieldset>
+                <div>
+                    <label>{COACOSTINP}</label>
+                    {VCOACOSTINP}
+                </div>
+            </fieldset>
+            <fieldset>
+                <div>
+                    <label>{COACOSTOUT}</label>
+                    {VCOACOST}
+                </div>
+            </fieldset>
+            <fieldset>
+                <div>
+                    <label>{COAJPIN}</label>
+                    {VCOAJPIN}
+                </div>
+            </fieldset>
+            <fieldset>
+                <div>
+                    <label>{COAJPOUT}</label>
+                    {VCOAJPOUT}
+                </div>
+            </fieldset>
+            <fieldset>
+                <div>
+                    <label>{COABAHPIN}</label>
+                    {VCOABAHPIN}
+                </div>
+            </fieldset>
+            <fieldset>
+                <div>
+                    <label>{COABAHPOUT}</label>
+                    {VCOABAHPOUT}
+                </div>
+            </fieldset>
+            <fieldset>
+                <div>
+                    <label>{COAOTHERIN}</label>
+                    {VCOAOTHERIN}
+                </div>
+            </fieldset>
+            <fieldset>
+                <div>
+                    <label>{COAOTHEROUT}</label>
+                    {VCOAOTHEROUT}
+                </div>
+            </fieldset>
+            <fieldset>
+                <div>
+                    <label>{COADOCTORIN}</label>
+                    {VCOADOCTORIN}
+                </div>
+            </fieldset>
+            <fieldset>
+                <div>
+                    <label>{COADOCTOROUT}</label>
+                    {VCOADOCTOROUT}
+                </div>
+            </fieldset>
+            <fieldset>
+                <div>
+                    <label>{COAMCU_SALES}</label>
+                    {VCOAMCU_SALES}
+                </div>
+            </fieldset>
+            <fieldset>
+                <div>
+                    <label>{COAMCU_COST}</label>
+                    {VCOAMCU_COST}
+                </div>
+            </fieldset>
+            <fieldset>
+                <div>
+                    <label>{COADOCTORMCU}</label>
+                    {VCOAMCU_DOCTOR}
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label>{COAPROV}</label>
+                    {VCOAPROV}
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label>Hitung Gross Jasa Dokter</label>
+                    <span>
+                        <input type="checkbox" name="is_gross_net" id="is_gross_net" value="true" {VCHKGROSSNET} /> Gross dihitung hanya dari jasa dokter
+                    </span>
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <input type="hidden" name="eqid" value="{VEQID}" />
+            <input type="hidden" name="act" value="{VACT}" />
+	    <!--            <div class="left"> -->
+	                <input class="btn btn-default" name="button" type="button"  onclick="window.close();" value="{BATAL}" />
+			<!--                {VDELETE}-->
+<!--	    </div>-->
+            <input class="btn btn-primary" name="submit" type="submit"  value="{SUBMIT}" />
+        </footer>
+    </form>
+
+</div>
+<!-- end masterdata_edit_equipment -->

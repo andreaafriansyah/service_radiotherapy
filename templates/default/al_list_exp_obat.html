@@ -1,0 +1,36 @@
+<!-- START al_list_exp_obat -->
+<div class="popwrap">
+    <div class="popcontent">
+        <table width="100%" class="typ1 strp">
+            <div class="header">List Obat</div>
+            <thead align="center">
+                <tr>
+					<th align="center" width="5%">No</th>
+					<th>Kode Obat</th>
+					<th>Nama Obat</th>
+					<th>Gudang</th>
+					<!-- <th>Tgl. Exp</th> -->
+					<th>Jumlah</th>
+				</tr>
+            </thead>
+            <tbody>
+                <!-- BEGIN DYNAMIC BLOCK: row -->
+                <tr>
+					<td align="center" width="5%">{No}</td>
+					<td>{Kode Obat}</td>
+					<td>{Nama Obat}</td>
+					<td>{otoritas_d}</td>
+					<!-- <td>{Tgl. Exp}</td> -->
+					<td>{Jumlah}</td>
+				</tr>
+                <!-- END DYNAMIC BLOCK: row -->                    
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td colspan="7" align="right" class="paging">&nbsp;</td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+</div>
+<!-- END al_list_exp_obat

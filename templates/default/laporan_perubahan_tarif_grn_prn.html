@@ -1,0 +1,95 @@
+<!-- START: laporan_perubahan_tarif_grn.html -->
+
+<div id="functions" id="divButtons">
+	<input name="submit" type="submit" value="{{Cetak}}" onclick="window.print();">
+	<input type="button" value="{{Tutup}}" onClick="window.close();">
+</div>
+
+<div id="previews">
+
+	<table width="100%">
+		<thead>
+			<tr>
+				<td align="center">
+					<!-- <span style='float:left;'></span> -->
+					<div style="display: flex; justify-content: center;">
+						<img src="{RS_LOGO_PRINT_NOTXT}" style="height: 70px;" />
+						<span style="margin-left: 20px;">
+						<h3 style="margin: 0px;">{RS_NAME_LONG}</h3>
+							{RS ADDRESS} {RS CITY}<br>
+							Telp. {RS PHONE} Fax. {RS_FAX}<br>
+							NPWP: {RS_NPWP}<br>
+						</span>
+					</div>
+				</td>
+			</tr>
+		</thead>
+	</table>
+
+	<h2 class="bdr">
+		{{LAPORAN KENAIKAN HNA OBAT}}
+		<span>
+			<strong>Catatan Penting : </strong> List yang ditampilkan hanya group tarif Standard dan kelas RAWAT JALAN
+		</span>
+	</h2>
+
+  <div class="listing">
+    <table width="100%" class="pad sml">
+    <thead>
+      <tr>
+        <th rowspan="2">No</th>
+        <th rowspan="2">Kode Obat</th>        
+        <th rowspan="2">Nama Obat</th>
+        <!-- <th rowspan="2">Periode Tarif</th> -->
+        <!-- <th rowspan="2">Group Tarif</th>
+        <th rowspan="2">Kelas</th>         -->
+        <th rowspan="2">HNA Satuan Lama (BLM PPN)</th>
+        <th rowspan="2">HNA Satuan Baru (BLM PPN)</th>
+        <th rowspan="2">Tgl Beli</th>        
+        <th rowspan="2">No. Faktur</th>        
+        <th rowspan="2">Supplier</th>        
+        <!-- <th rowspan="2">UNIT APOTEK</th>         -->
+        <!-- <th rowspan="2">User</th>
+        <th rowspan="2">Tanggal Edit</th>                 -->
+      </tr>
+      <!-- <tr>
+        <th>Harga Standar</th>
+        <th>Margin (%)</th>
+        <th>Margin (Rp)</th>
+        <th>Harga Jual</th>
+        <th>Harga Standar</th>
+        <th>Margin (%)</th>
+        <th>Margin (Rp)</th>
+        <th>harga Jual</th>
+      </tr> -->
+    </thead>
+    <tbody>
+      <!-- BEGIN DYNAMIC BLOCK: row -->
+      <tr>
+        <td>{no}</td>
+        <td>{kode_brg}</td>
+        <td>{nama_brg}</td>
+        <!-- <td>{periode_name}</td> -->
+        <!-- <td>{fgname}</td>
+        <td>{class_name}</td> -->
+        <td>{hna}</td>
+        <td>{hna_new}</td>
+        <td>{tgl_beli}</td>
+        <td>{no_faktur}</td>
+        <td>{supp}</td>
+        <!-- <td>{apotek}</td> -->
+        <!-- <td>{margin_persen}</td>
+        <td>{margin_rp}</td>
+        <td>{selling}</td>
+        <td>{margin_persen_new}</td>
+        <td>{margin_rp_new}</td>
+        <td>{selling_new}</td>
+        <td>{userby}</td>
+        <td>{createtime}</td> -->
+      </tr>
+      <!-- END DYNAMIC BLOCK: row -->
+    </tbody>    
+  </table>
+  </div>
+</div>
+<!-- END: laporan_perubahan_tarif_grn.html -->

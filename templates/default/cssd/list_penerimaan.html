@@ -1,0 +1,99 @@
+<!-- start list_penerimaan.html -->
+<div class="general-container">
+	<form method="post" name="myForm" id="myForm" action="index.php?mod=cssd&cmd=list_penerimaan&{SID}" class="forms">
+        <input type="hidden" name="xls" value="">
+		<header>List Penerimaan</header>
+
+		<div class="padding-10 form-bg">
+            <fieldset class="fot" id="showperiode" >
+                <div>
+                    <label class="float-fix">Periode</label>
+                    <input class="float" style="width: 30%;" type='text' class='textbox' name="startdate" value="{VSTART}" size='11' maxlength='10'>
+                    <span class="float fas fa-calendar append" style="margin-right: 10px;" onclick="return showCalendar('startdate', 'dd-mm-y')"></span>
+                    <input class="float" style="width: 30%;" type='text' class='textbox' name="enddate" value="{VEND}" size='11' maxlength='10'>
+                    <span class="float fas fa-calendar append" onclick="return showCalendar('enddate', 'dd-mm-y')"></span>
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>Kode GRN</label>
+                    <input type="text" size="67" name="kd_terima" value="{kd_terima}" />
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>Kode / Nama Barang</label>
+                    <input type="text" size="67" name="key_name" value="{key_name}" />
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>Versi</label>
+                    <input type="radio" size="67" name="versi" value="1" {CHK_VERSI1}/> Detail
+                    <input type="radio" size="67" name="versi" value="2" {CHK_VERSI2}/> Rekap
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <div class="left">
+		   <!-- <input class="btn btn-default" type="button" value="Simpan Ke Excel" style="text-transform:none;"  onclick="myForm.xls.value='yes';this.form.action='?mod=cssd_noheader&cmd=list_penerimaan&';myForm.submit();" /> -->
+            </div>
+            <div class="right">
+		    <input class="btn btn-default" type="button" value="SIMPAN KE EXCEL" style="text-transform:none;"  onclick="myForm.xls.value='yes';this.form.action='?mod=cssd_noheader&cmd=list_penerimaan&';myForm.submit();" />
+                <input class="btn btn-default" onclick="window.location.replace('?mod=cssd&cmd=penerimaan_cssd&UKM=2c7hs59vm0tpiqsfkup4v7qnu4','cssd_add','1000','500','yes');return false;" style="text-transform:none;"  type="button" name="btn_add" value="TERIMA BARANG" />
+                <input class="btn btn-primary"  type="submit" style="text-transform:none;"  id="btn_search" name="btn_search" value="CARI" onclick="myForm.xls.value='';this.form.action='?mod=cssd&cmd=list_penerimaan&';myForm.submit();"/>
+            </div>
+        </footer>
+
+	</form>
+
+    <table  style="width: 100%" class="typ1 strp">
+        
+        <thead>
+        <tr>
+            <th style="text-align: ;width: 10%">Kode Penerimaan</th>
+            <th style="text-align: ;width: 20%;display: {disp_laporan};">Kode Asset</th>
+            <th style="text-align: ;width: 25%">Nama Barang</th>
+            <th style="text-align: center;width: 5%;display:{disp_qty};">Qty</th>
+            <th style="text-align: ;width: 15%">Ruangan</th>
+            <th style="text-align: center;width: 15%">User / Tanggal Input</th>
+            <th style="text-align: center;">Fungsi</th>
+        </tr>
+        </thead>
+        <tbody>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <tr>
+            <td style="text-align: ;">{vkode_terima}</td>
+            <td style="text-align: ;display: {disp_laporan};">{vkode_terima_detail}</td>
+            <td style="text-align: ;">{vnama_item}</td>
+            <td style="text-align: center;display:{disp_qty};">{vqty}</td>
+            <td style="text-align: ;">{vnama_ruangan}</td>
+            <td style="text-align: center;">{vtgl_terima}</td>
+            <td style="text-align: center;display: "><input class="btn btn-small btn-default" type="button" value="PRINT" name="btn_print" onclick="popFullScreen('print.php?mod=cssd_noheader&cmd=print_penerimaan&kode_terima={vkode_terima}','print_penerimaan', 900, 800,'yes');" style="display: {disp_id};">&nbsp;<input class="btn btn-small btn-default" type="button" value="CANCEL" name="btn_print" onclick="konfirmasi('{vkode_terima}');" style="display: {disp_id};"></td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+    </tbody>
+    </table>
+    <table width="100%" class="typ1">
+        <tfoot>
+            <tr>
+                <td class="paging">{PREVNEXT}</td>
+            </tr>
+        </tfoot>
+    </table>
+</div>
+
+<script>
+function konfirmasi(kode_terima){
+	var r = confirm("Apakah anda yakin akan cancel ?");
+	if (r == true) {
+   	popFullScreen('print.php?mod=cssd_noheader&cmd=cancel_penerimaan&kode_terima='+kode_terima+'','print_penerimaan', 900, 800,'yes');
+  } else {
+    return false;
+  }
+}
+$(document).ready(function() {
+    if(typeof tableScroll == 'function'){tableScroll('scrolled');}
+});
+</script>
+<!-- end list_penerimaan.html -->

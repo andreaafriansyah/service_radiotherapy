@@ -1,0 +1,136 @@
+<!-- start report_bill_uncheck.html -->
+<div class="general-container">
+
+    <form method="GET" action="?mod=report_bill_uncheck&{SID}" name="login_form" class="forms">
+       <input type="hidden" name="mod" value="report_bill_uncheck" />
+       <header>{JUDUL}</header>
+       <div class="padding-10 form-bg">
+           <fieldset class="fth">
+               <div>
+                <label class="float-fix">{PERIODA}</label>
+                <input type="text" class="float" style="width: 30%;" name="tgl1" id="tgl1" size="20" maxlength="10" readonly="readonly" value="{tgl1}" /> 
+                <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+                <span class="float text append" style="border-right: none;">Sampai</span>
+                <input type="text" class="float" style="width: 30%;" name="tgl2" id="tgl2" size="20" maxlength="10" readonly="readonly" value="{tgl2}" /> 
+                <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl2', 'dd-mm-y')"></span>
+               </div>
+           </fieldset>
+           <fieldset class="fth">
+               <div>
+                <label>{norm}</label>
+                <input type="text" name="pid_pasien" id="pid_pasien" value="{vpid_pasien}" />
+               </div>
+           </fieldset>
+           <fieldset class="fth">
+               <div>
+                <label>{noreg}</label>
+                <input type="text" name="noreg_pasien" id="noreg_pasien" value="{vnoreg_pasien}" />
+               </div>
+           </fieldset>
+           <fieldset class="fth">
+               <div>
+                <label>{nama}</label>
+                <input type="text" name="nama_pasien" id="nama_pasien" value="{vnama_pasien}" />
+               </div>
+           </fieldset>
+       </div>
+       <footer>
+           <div class="left">
+                <input type="button" class="btn btn-default" value="{Tutup}" onclick="JavaScript:window.close();" />
+                <!--{SAVE_TO_EXCEL}-->
+           </div>
+           <input name="login_button" type="submit" class="btn btn-primary" value=" {Tampil} " onclick="document.login_form.login_button.disabled=true;document.login_form.login_button.bgcolor='#ABB4CC';document.login_form.login_button.value='PLEASE WAIT ....';document.login_form.submit();" />
+       </footer>
+    </form>
+    <table width="100%" class="typ1 strp">
+        <thead>
+       <tr>
+          <th width="5%" align="center">
+             {NO}
+          </th>
+          <th width="6%" align="center">
+             {MRN}
+          </th>
+          <th width="19%" align="center">
+             {NAME}
+          </th>
+          <th width="13%" align="center">
+             {ADM DATE} / {TIME}
+          </th>
+          <th width="13%" align="center">
+             {CANCEL DATE} / {TIME}
+          </th>
+          <th width="10%" align="center">
+             DEPARTMENT 
+          </th>
+          <th width="10%" align="center">
+             DOCTOR
+          </th>
+          <th width="15%" align="center">
+             ITEM
+          </th>
+          <th width="15%" align="center">
+             AMOUNT
+          </th>
+          <th width="10%" align="center">
+             QTY
+          </th>
+          <th width="20%" align="center">
+             {DESC}
+          </th>
+          <th width="8%" align="center">
+             {USER}
+          </th>
+       </tr>
+       </thead>
+       <tbody>
+       <!-- BEGIN DYNAMIC BLOCK: row -->
+       <tr>
+          <td align="center">
+             {VNO}
+          </td>
+          <td align="center">
+             {VMRN}
+          </td>
+          <td>
+             {VNAME}
+          </td>
+          <td align="center">
+             {VADMDATE}
+          </td>
+          <td align="center">
+             {VUNCHECKDATE}
+          </td>
+          <td>
+             {VWARD}
+          </td>
+          <td align="left">
+             {VDOCTOR}
+          </td>
+          <td align="left">
+             {VITEM}
+          </td>
+          <td align="left">
+             {VAMOUNT}
+          </td>
+          <td align="left">
+             {VQTY}
+          </td>
+          <td align="left">
+             {VDESC}
+          </td>
+          <td align="left">
+             {VUSER}
+          </td>
+       </tr>
+       <!-- END DYNAMIC BLOCK: row -->
+       </tbody>
+       <tfoot>
+          <tr>
+             <td colspan="12" class="paging">{PREVNEXT}</td>
+          </tr>
+       </tfoot>
+    </table>
+
+</div>
+<!-- end report_bill_uncheck.html -->

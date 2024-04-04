@@ -1,0 +1,11 @@
+<?xml version="1.0"?>
+<layout>
+<top>
+<part type="graphical" name="user" sub="auth" />
+<!--part type="graphical" name="poly" sub="view_module_name" /-->
+<!--part type="graphical" name="poly" sub="poly_menu" /-->
+<part type="graphical" name="person.patient" sub="menu_patient" />
+</top>
+<mid><part type="graphical" name="poly" sub="poly_view_wait" /></mid>
+<low><part type="graphical" name="blank" sub="blank" /></low>
+</layout>

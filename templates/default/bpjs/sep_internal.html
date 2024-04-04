@@ -1,0 +1,45 @@
+<div class="general-container">
+  <form class="forms" action="index.php?mod=vclaim&cmd=sep_internal" method="post" name="form">
+    <header>Sep Internal</header>
+    <div class="form-bg padding-10">
+      <fieldset>
+        <div>
+            <label class="float-fix">{{No. SEP}}</label>
+            <input type="text" name="no_sep" value="{VNO_SEP}" id="no_sep" />
+        </div>
+      </fieldset>
+    </div>
+    <footer>
+      <input class="btn btn-primary" name="login_button" type="submit"  value="Cari " onclick="document.form.submit();" /> &nbsp;&nbsp;   
+    </footer>
+  </form>
+  <table width="100%" class="typ1 strp">
+    <thead>
+      <tr>
+        <th>No</th>
+        <th>No Sep</th>
+        <th>No. Rujukan Internal</th>
+        <th>Tanggal Tujuan</th>
+        <th>Tujuan</th>
+        <th>Nama Dpjp</th>
+        <th>Diagnosa</th>
+        <th>Fungsi</th>
+      </tr>
+    </thead>
+    <tbody>
+      <!-- BEGIN DYNAMIC BLOCK: row -->
+      <tr>
+        <td>{VNO}</td>
+        <td>{VNOSEP}</td>
+        <td>{VNORUJUKANINTERNAL}</td>
+        <td>{VTANGGAL}</td>
+        <td>{VKODERUJUKANINTERNAL}</td>
+        <td>{VNAMADPJP}</td>
+        <td>{VDIAGNOSA}</td>
+        <td align="center"> 
+          <img src="images/icon/cancel_admission.gif" onclick="popFullScreen2('print.php?mod=vclaim_nm&cmd=hapus_sep_internal&no_sep={VNOSEP}&no_surat={VNORUJUKANINTERNAL}&politujuan={VKODERUJUKANINTERNAL}&tglrujukaninternal={VTANGGAL}');return false;" title="Hapus Rujukan" alt="Hapus Rujukan" height="17px" />
+        </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+    </tbody>
+  </table>
+</div>

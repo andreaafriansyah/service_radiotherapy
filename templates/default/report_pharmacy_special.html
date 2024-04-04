@@ -1,0 +1,90 @@
+<!-- start report_pharmacy_special.html -->
+<FORM METHOD=POST action="?mod=pharmacy_depot&cmd=special_report&{SID}" name="login_form">
+  <table width="100%"  align="center"    style="display :{DISP}">
+    <tr> 
+      <td colspan="2" ><img src="images/icon/tindakan.gif" width="27" height="17" align="absmiddle">PHARMACY   REPORT</td>
+    </tr>
+    <tr> 
+    	 <td width="10%">&nbsp;{GOLONGAN} : &nbsp; </td>
+         <td>
+		 	{VGOLONGAN}
+         </td>
+    </tr>
+    <tr>
+   	<td width="10%">&nbsp;{PERIODA} : &nbsp; </td>
+      <td width="65%"><select name="d1" >{D1}
+        </select>
+        / 
+        <select name="m1" >{M1}
+        </select>
+        / 
+        <select name="y1" >{Y1}
+        </select> &nbsp; - &nbsp; <select name="d2" >{D2}
+        </select>
+        / 
+        <select name="m2" >{M2}
+        </select>
+        / 
+      <select name="y2" >{Y2}
+        </select>&nbsp;&nbsp;&nbsp;
+        </td>
+    </tr>
+    <tr>
+    	<td colspan="2"> <input name="login_button" type="submit"  value=" {Tampil} " onClick="document.login_form.login_button.disabled=true;document.login_form.login_button.bgcolor='#ABB4CC';document.login_form.login_button.value='PLEASE WAIT ....';document.login_form.submit();">
+        </td>
+    </tr>
+    </table>
+    &nbsp;&nbsp;&nbsp;
+</FORM>
+<table width="100%"  align="center"  >
+    <tr> 
+      <td width="65%" align="center">{RS NAME}<br />
+        {RS ADDRESS}, {RS CITY}<br />
+        {RS PHONE}<br />
+        <br />
+        PHARMACY   REPORT </td>
+    </tr>
+</table>
+<br>
+<table width="100%"  align="center"   >
+  <tr>
+    <td width="5%" align="center"  rowspan="2">NO</td>
+    <td width="6%" align="center"  rowspan="2">{KODEOBAT}</td>
+    <td width="15%" align="center"  rowspan="2">{NAME}</td>
+    <td width="10%" align="center"  rowspan="2">{SATUAN}</td>
+	<td width="10%" align="center"  rowspan="2">{STOCKAWAL}</td>
+    <td width="13%" align="center"  rowspan="2">{STOCKMASUK} </td>
+	<td width="10%" align="center"  colspan="2">OP</td>
+    <td width="11%" align="center"  colspan="2">IP</td>
+    <td width="11%" align="center"  rowspan="2">TOTAL TRANSFER</td>
+    <td width="11%" align="center"  rowspan="2">TOTAL KELUAR</td>
+    <td width="11%" align="center"  rowspan="2">SALDO</td>
+  </tr>
+   <tr>
+ 	<td width="10%" align="center" >SINGEL</td>
+    <td width="11%" align="center" >RACIKAN</td>
+    <td width="10%" align="center" >SINGEL</td>
+    <td width="11%" align="center" >RACIKAN</td>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+    <td align="center">{VNO}</td>
+    <td align="center">{VKODEOBAT}</td>
+    <td>{VNAME}</td>
+    <td align="center">{VSATUAN}</td>
+	<td align="center">{VSTOCKAWAL}</td>
+    <td>{VSTOCKMASUK}</td>
+	<td align="left">{VOPSINGEL}</td>
+    <td align="left">{VOPRACIKAN}</td>
+    <td align="left">{VIPSINGEL}</td>
+    <td align="left">{VIPRACIKAN}</td>
+    <td align="left">{VTRANSFER}</td>
+    <td align="left">{VTOTALKELUAR}</td>
+    <td align="left">{VSALDO}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+</table>
+<br><br>
+<input type="button" value = "{Tutup}" onClick="JavaScript:window.close();"  >
+&nbsp;{SAVE_TO_EXCEL}
+<!-- end report_pharmacy_special.html -->

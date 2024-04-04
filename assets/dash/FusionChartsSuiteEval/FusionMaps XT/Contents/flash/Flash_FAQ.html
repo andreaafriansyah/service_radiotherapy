@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="iso-8859-1"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1" />
+<title>FusionMaps XT and Flash FAQs</title>
+<link rel="stylesheet" type="text/css" href="../assets/ui/css/style.css" />
+<link rel="stylesheet" type="text/css" href="../assets/prettify/prettify.css" />
+<script type="text/javascript" src="../assets/ui/js/jquery.min.js"></script>
+<script type="text/javascript" src="../assets/prettify/prettify.js"></script>
+
+<style type="text/css">
+
+div.WebHelpPopupMenu { position:absolute;
+left:0px;
+top:0px;
+z-index:4;
+visibility:hidden; }
+
+a.whtbtnhide, a.whtbtnshow, a.whtbtnhidenav , a.whtbtnshownav { border-bottom:none !important; }
+
+</style>
+<script type="text/javascript" language="javascript1.2" src="../assets/ui/js/whmsg.js"></script>
+<script type="text/javascript" language="javascript" src="../assets/ui/js/whver.js"></script>
+<script type="text/javascript" language="javascript1.2" src="../assets/ui/js/whproxy.js"></script>
+<script type="text/javascript" language="javascript1.2" src="../assets/ui/js/whutils.js"></script>
+<script type="text/javascript" language="javascript1.2" src="../assets/ui/js/whlang.js"></script>
+<script type="text/javascript" language="javascript1.2" src="../assets/ui/js/whtopic.js"></script>
+<script type="text/javascript" src="../assets/ui/js/lib.js"></script>
+
+</head>
+
+<body>
+<!-- breadcrumb starts here -->
+<div id="breadcrumb"></div>
+<script type="text/javascript">
+	document.write( addFCBreadcrumb( [ "Home|../introduction/overview.html", "Guide for Flash developers|Flash_Overview.html", "Flash FAQs"] ) );
+</script>
+<!-- breadcrumb ends here -->
+<table width="98%" border="0" cellspacing="0" cellpadding="3" align="center">
+  <tr> 
+    <td class="pageHeader">FusionMaps XT and Flash FAQs</td>
+  </tr>
+  <tr>
+    <td valign="top" class="text">&nbsp;</td>
+  </tr>
+  <tr>
+    <td valign="top" class="header">Can I use zip codes to plot data on map? </td>
+  </tr>
+  <tr>
+    <td valign="top" class="text">&nbsp;</td>
+  </tr>
+  <tr>
+    <td valign="top" class="text">No - FusionMaps XT doesn't support zip codes. It only supports the entity IDs given in Map Specification Sheet of each entity. </td>
+  </tr>
+  <tr>
+    <td valign="top" class="text">&nbsp;</td>
+  </tr>
+  <tr>
+    <td valign="top" class="header">I want to highlight a particular city and NOT color an entire region. Is that possible? </td>
+  </tr>
+  <tr>
+    <td valign="top" class="text">&nbsp;</td>
+  </tr>
+  <tr>
+    <td valign="top" class="text">No - FusionMaps XT is not meant for that purpose. FusionMaps XT lets you show data by entities (regions) by color coding them. </td>
+  </tr>
+  <tr>
+    <td valign="top" class="text">&nbsp;</td>
+  </tr>
+  <tr> 
+    <td valign="top" class="header">Can I have the maps pull data directly from an array or recordset or webservice?     </td>
+  </tr>
+  <tr>
+    <td valign="top" class="text">
+       <p>No. FusionMaps  XT necessarily needs its data in XML format. If you've your data in arrays, recordsets or as webservices, use your Flash code to retrieve the data from these sources and then convert it into XML at run-time (using string concatenation or XML Object methods). Finally, you can provide the XML to FusionMaps XT. </p>
+    <p>You do not need to physically write XML files on disk. You can just provide the XML object instance to FusionMaps XT and it will read the same. </p></td>
+  </tr>
+  
+  <tr>
+    <td valign="top" class="header">How do I update the data of a map that has already instantiated and is showing? </td>
+  </tr>
+  <tr>
+    <td valign="top" class="text"><p>To do so, </p>
+      <ol>
+        <li>First call the <span class="codeInline">remove()</span> method of the map object, so that all objects of the map are removed. </li>
+        <li>Call the <span class="codeInline">reInit()</span> method of the map object, to re-initialize map </li>
+        <li>Set the new XML Data using <span class="codeInline">setXMLData()</span> method</li>
+        <li>Call <span class="codeInline">render() </span>method finally to render the map   </li>
+    </ol></td>
+  </tr>
+  <tr>
+    <td valign="top" class="text">&nbsp;</td>
+  </tr>
+  <tr>
+    <td valign="top" class="header">Can I just update a specific data item on the map? </td>
+  </tr>
+  <tr>
+    <td valign="top" class="text">&nbsp;</td>
+  </tr>
+  <tr>
+    <td valign="top" class="text">No - you cannot update just a specific data. As of now, you'll need to update the entire map with new XML. </td>
+  </tr>
+  <tr>
+    <td valign="top" class="text">&nbsp;</td>
+  </tr>
+  <tr>
+    <td valign="top" class="header">I'm done working with the map object and would not use it again in the movie. How should I dispose it? </td>
+  </tr>
+  <tr>
+    <td valign="top" class="text">&nbsp;</td>
+  </tr>
+  <tr>
+    <td valign="top" class="text">Just call the <span class="codeInline">destroy() </span>method of the map object and our class will take care of the rest. </td>
+  </tr>
+  <tr>
+    <td valign="top" class="text">&nbsp;</td>
+  </tr>
+  <tr>
+    <td valign="top" class="header">Can I dynamically resize a map once it's loaded? </td>
+  </tr>
+  <tr>
+    <td valign="top" class="text">&nbsp;</td>
+  </tr>
+  <tr>
+    <td valign="top" class="text">No - you cannot re-set the size of the map once it has loaded. The size of the map can only be set in constructor function. </td>
+  </tr>
+  <tr>
+    <td valign="top" class="text">&nbsp;</td>
+  </tr>
+  <tr>
+    <td valign="top" class="header">Can I load FusionMaps XT maps in Accordion/ScrollPane component? </td>
+  </tr>
+  <tr>
+    <td valign="top" class="text">&nbsp;</td>
+  </tr>
+  <tr>
+     <td valign="top" class="text">At the time of this writing - no. Those components can show only objects that derive from UIObject class. FusionMaps XT derives from its own custom classes. </td>
+  </tr>
+  <tr>
+     <td valign="top" class="text">&nbsp;</td>
+  </tr>
+  <tr>
+     <td valign="top" class="header">Can I create a map, using  FusionMaps XT, in my Flex or Flash ActionScript 3 applications?</td>
+  </tr>
+  <tr>
+     <td valign="top" class="text">&nbsp;</td>
+  </tr>
+  <tr>
+    <td valign="top" class="text">No - you need to use specially compiled map SWF  files from <a href="http://www.fusioncharts.com/flex" target="_blank">FusionMaps for Flex</a> to create charts in your Flex applications. Moreover, you need to use <span class="codeInline">FusionMaps.swc</span> (separate builds are provide for Flex SDK 2/3/4), the Flex Builder component, to load the charts into Flex and ActionScript 3 applications. </td>
+  </tr>
+  <tr>
+    <td valign="top" class="text">&nbsp;</td>
+  </tr>
+</table>
+<!-- footer links starts-->
+<div id="fcfooter"></div>
+<script type="text/javascript">
+	document.getElementById("fcfooter").innerHTML =  addFCFooter("More Events|Flash_Events.html","Number Formatting - Basics|../advanced/number_format/Basics.html");
+</script>
+<!-- footer links ends -->
+<script type="text/javascript" language="javascript1.2">//<![CDATA[
+<!--
+
+	highlightSearch();
+
+//-->
+</script>
+</body>
+</html>

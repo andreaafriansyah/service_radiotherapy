@@ -1,0 +1,106 @@
+<!-- START: laporan_poliklinik_per_doc_prn.html -->
+
+<style type="text/css">
+    table tr th { vertical-align: middle; text-transform: uppercase; }
+
+    @media print {
+        @page {
+            margin-top: -1.5cm;
+            padding: 0;
+        }
+    }
+</style>
+
+<!-- BEGIN DYNAMIC BLOCK: XLSHIDE -->
+<div id="functions">
+    <ul>
+        <li><a href="#" onClick="window.print();">Print This Page</a></li>
+        <li><a href="#" onClick="window.location.replace('{XLSLINK}');">Export Excel</a></li>
+        <li><a href="#" onClick="window.close();">Close</a></li>
+    </ul>
+</div>
+<!-- END DYNAMIC BLOCK: XLSHIDE -->
+
+<div id="previews">
+    <div id="lhd">
+        <div class="lgo"><img src="{RSLOGO}" class="omni"></div>
+        <div class="ttl">
+            <span class="nme">{RSNAME}</span>
+            <span>{RSADDR}</span>
+            <span>Phone : {RSPHONE}, Fax : {RSFAX}</span>
+            <span>{RSCITY} - {RSPROV}</span>
+        </div>
+    </div>
+
+    <h2 class="bdr">
+        {TITLE}
+        <span>{PERIODE} : {VTGL1} S/D {VTGL2}</span>
+        <span>{DEPT} : {VDEPT}</span>
+        <span>{DOC} : {VDOCH}</span>
+        <span>{FIRM} : {VFIRM}</span>
+    </h2>
+
+    <table width="100%" class="bdr1 pad">
+        <thead>
+            <tr>
+                <th width="1%" rowspan="2">No</th>
+                <th width="10%" rowspan="2">SPESIALIS</th>
+                <th colspan="2">Pasien</th>
+                <th rowspan="2">Total</th>
+                <th colspan="5">Cara Bayar</th>
+                <th rowspan="2">Total</th>
+                <th colspan="2">Jenis Kelamin</th>
+                <th rowspan="2">Total</th>
+            </tr>
+            <tr>
+                <th>Pasien Baru</th>
+                <th>Pasien Lama</th>
+                <th>Tunai</th>
+                <th>BPJS</th>
+                <th>Asuransi</th>
+                <th>Perusahaan</th>
+                <th>Rekanan</th>
+                <th>Laki-laki</th>
+                <th>Perempuan</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            {TRDEPT}
+            <tr>
+                <td align="center">{VNO}</td>
+                <td>{VDOC}</td>
+                <td align="center">{VPAS_BARU}</td>
+                <td align="center">{VPAS_LAMA}</td>
+                <td align="center">{VJUM_PAS}</td>
+                <td align="center">{VPAS_UMUM}</td>
+                <td align="center">{VPAS_BPJS}</td>
+                <td align="center">{VPAS_ASU}</td>
+                <td align="center">{VPAS_PER}</td>
+                <td align="center">{VPAS_REK}</td>
+                <td align="center">{VJUM_PAS}</td>
+                <td align="center">{VPAS_LAKI}</td>
+                <td align="center">{VPAS_PEREMPUAN}</td>
+                <td align="center">{VJUM_PAS}</td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+            <tr>
+                <td align="right" colspan="2"><b>{TOTAL}</b></td>
+                <td align="center"><b>{VTOT_JUM_BARU}</b></td>
+                <td align="center"><b>{VTOT_JUM_LAMA}</b></td>
+                <td align="center"><b>{VTOT_JUM_PAS}</b></td>
+                <td align="center"><b>{VTOT_PAS_UMUM}</b></td>
+                <td align="center"><b>{VTOT_PAS_BPJS}</b></td>
+                <td align="center"><b>{VTOT_PAS_ASU}</b></td>
+                <td align="center"><b>{VTOT_PAS_PER}</b></td>
+                <td align="center"><b>{VTOT_PAS_REK}</b></td>
+                <td align="center"><b>{VTOT_JUM_PAS}</b></td>
+                <td align="center"><b>{VTOT_JUM_LAKI}</b></td>
+                <td align="center"><b>{VTOT_JUM_PEREMPUAN}</b></td>
+                <td align="center"><b>{VTOT_JUM_PAS}</b></td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<!-- END: laporan_poliklinik_per_doc_prn.html -->

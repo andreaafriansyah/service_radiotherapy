@@ -1,0 +1,37 @@
+<!-- begin:apotek_online_mapping_list.html -->
+<div class="general-container">
+	<form id="form" class="forms" action="?mod=apotek_online&cmd=mapping" method="POST" style="width:100%;">
+  		<header>List Mapping Obat Apotek Online</header>
+  		<div class="form-bg padding-10">
+  			<fieldset class="">
+                <div>
+                    <label class="float-fix">Nama Item</label>
+                    <input id="keyserach" name="keyserach" type="text" value="{keyserach}" />
+                </div>
+            </fieldset>
+  		</div>
+  		<footer>
+            <input id="btn-add" name="add" class="btn btn-success btn-small" type="button" value="Tambah Data" onclick="add_item()"/>
+            <input id="btn-lihat" name="tampil" class="btn btn-primary btn-small" type="submit" value="Cari"/>
+        </footer>
+  	</form>
+  	<table id="tbl-data" width="100%" class="typ1 strp">
+  		<thead>
+    		<tr>
+    			<th width="3%">No</th>
+    			<th width="10%">Kode Obat</th>
+    			<th>Nama Obat</th>
+    			<th width="10%">Kode Obat BPJS</th>
+    			<th>Nama Obat BPJS</th>
+    			<th width="7%">Fungsi</th>
+    		</tr>
+    	</thead>
+  	</table>
+</div>
+<script type="text/javascript">
+	function add_item()
+	{
+		NewWindow('?mod=apotek_online_nh&cmd=add_mapping_obat','',1200,300,'auto');return false;
+	}
+</script>
+<!-- end:apotek_online_mapping_list.html -->

@@ -1,0 +1,92 @@
+<!-- start transaksi_farmasi_doctor_list -->
+<link rel="STYLESHEET" type="text/css" href="assets/dhtmlx/codebase/dhtmlxgrid.css">
+<link rel="stylesheet" type="text/css" href="assets/dhtmlx/codebase/skins/dhtmlxgrid_dhx_skyblue.css">
+<script  src="assets/dhtmlx/codebase/dhtmlxcommon.js"></script>
+<script  src="assets/dhtmlx/codebase/dhtmlxgrid.js"></script>		
+<script  src="assets/dhtmlx/codebase/dhtmlxgridcell.js"></script>	
+<script  src="assets/dhtmlx/codebase/ext/dhtmlxgrid_start.js"></script>
+<script>
+	dhtmlx.skin = "dhx_skyblue";
+</script>
+<script type="text/javascript">
+function checkKey(e,val,f) {
+	var ank=e.charCode? e.charCode : e.keyCode;
+	if(ank==13) {
+		if(val.value.length<3) {
+			alert('{Karakter minimal 3 huruf} !');
+			return false;
+		}
+
+		f.submit();
+	}	
+}
+
+function domo(){
+	jQuery(document).bind('keydown', 'esc',function (evt){window.close();});
+}
+
+jQuery(document).ready(domo);
+</script>
+<body style="background: #F5F7FA;" onLoad="if(frm_main.ada.value=='') frm_main.name_real.focus();">
+	<div class="general-container" style="margin: 2px;">
+	<form method="get" id="frm_main" action="?{sid}" class="forms clear">
+		<header>{title}</header>
+		<input type="hidden" name="mod" value="{mod}" />
+		<input type="hidden" name="cmd" value="{cmd}" />
+		<input type="hidden" name="dolist" value="t" />
+		<input type="hidden" name="ada" value="{ada}" />
+		<div class="padding-10 form-bg">
+			<fieldset>
+				<div>
+					<label>{Nama Dokter} [F2]</label>
+					<input  name="name_real" type="text" id="name_real" value="{vname_real}" size="35" maxlength="5" onKeyPress="checkKey(event,this,this.form);" />
+				</div>
+			</fieldset>
+		</div>
+	</form>
+
+	<table class="dhtmlxGrid" gridHeight="auto" id="tblToGrid" imgpath="assets/dhtmlx/codebase/imgs/" style="width:100%;" lightnavigation="true">
+	<thead>
+	<tr>
+			<th type="ro">{Nama Dokter}</th>
+	</tr>
+	</thead>
+	<tbody>
+		<!-- BEGIN DYNAMIC BLOCK: row -->
+		<tr id="{vno}" {selected}>
+		  <td>
+		  {vnamapasien}&nbsp;
+		  <input type="hidden" name="dr_id[{vno}]" id="dr_id[{vno}]" value="{vdr_id}">
+			<input type="hidden" name="nama[{vno}]" id="nama[{vno}]" value="{vnamapasien}">	  </td>
+		  </tr>
+		<!-- END DYNAMIC BLOCK: row -->
+	</tbody>
+	</table>
+	<table width="100%" class="typ1">
+		<tr>
+			<td class="paging">{PREVNEXT}</td>
+		</tr>
+	</table>
+
+</div>
+<script>
+function domo(){
+	jQuery(document).bind('keydown', 'f2',function (evt){
+		document.getElementById('name_real').focus();
+	});
+}
+
+jQuery(document).ready(domo);
+
+function doOnEnter(rowId, cellInd) {
+	var dr_id = document.getElementById('dr_id['+rowId+']').value;
+	window.opener.document.getElementById('dr_id').value = document.getElementById('dr_id['+rowId+']').value;
+	window.opener.document.getElementById('innerDoc').innerHTML = document.getElementById('nama['+rowId+']').value;
+	$.get("?mod=resep_pasien&cmd=setSession&{sid}", { sess_name:'sessEmployee',sess_key:'dr_id',sess_value:dr_id }, function(data){});
+	window.close();
+}
+
+mygrid = new dhtmlXGridFromTable('tblToGrid');
+mygrid.attachEvent("onEnter", doOnEnter);
+</script>
+<!-- end transaksi_farmasi_doctor_list -->

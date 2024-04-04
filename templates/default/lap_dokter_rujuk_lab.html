@@ -1,0 +1,93 @@
+<!-- start lap_dokter_rujuk_Lab.html -->
+<script language="JavaScript">
+function test(locid)
+{
+	popFullScreen("?mod=laboratorium_list_order_search_detail&locid="+locid+"&{SID}");
+}
+</script>
+<body onLoad="{ONLOAD}">
+<div class="general-container">
+
+    <form method="GET" action="{VMOD}" name="frm" class="forms">
+        <header>{Laporan_Dokter_Rujukan}</header>
+        <input type="hidden" name="mod" value="{mod}">
+        <input type="hidden" name="dolist" value="yes">
+        <div class="padding-10 form-bg">
+            <fieldset class="hlf">
+                <div id="datesel">
+                    <label>{Perioda_Tanggal}</label>
+                    <select class="float" style="width: 10%;" name="d">{D}
+                    </select>
+                    <select class="float" style="width: 20%;" name="m" >{M}
+                    </select>
+                    <select class="float" style="width: 15%;" name="y" >{Y}
+                    </select>
+                    <span class="float" style="width: 10%; text-align: center;">{Sampai} </span>
+                    <select class="float" style="width: 10%;" name="d2" >{D2}
+                    </select>
+                    <select class="float" style="width: 20%;" name="m2" >{M2}
+                    </select>
+                    <select class="float" style="width: 15%;" name="y2" >{Y2}
+                    </select>
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>Asal Dokter Pengirim</label>
+                    <span>
+                        <input type="radio" name="rad_asal_dok" id="rad_asal_dok" value="all" onclick="this.form.submit();" {CHECK_LAB_ASAL_DOK_ALL}/> {ALL}
+                        <input type="radio" name="rad_asal_dok" id="rad_asal_dok" value="in" onclick="this.form.submit();" {CHECK_LAB_ASAL_DOK_IN}/> {IN}
+                        <input type="radio" name="rad_asal_dok" id="rad_asal_dok" value="out" onclick="this.form.submit();" {CHECK_LAB_ASAL_DOK_OUT}/> {OUT}
+                    </span>
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>Dokter Pengirim</label>
+                    {CB_VDOK}
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            {SAVE_TO_EXCEL}
+            <input class="btn btn-primary" type="submit" name="login_button"  value="{Lihat}" onClick="if(!checkBlank(frm.lpgid)) return false;document.frm.login_button.disabled=true;document.frm.login_button.bgcolor='#ABB4CC';document.frm.login_button.value='PLEASE WAIT ....';document.frm.submit();">
+        </footer>
+    </form>
+
+
+    <table width="100%" class="typ1 strp">
+    <thead> 
+    <tr>
+    <th width="5%">{NO}</th>
+    <th width="10%">NO ORDER</th>
+    <th>NAMA DOKTER PENGIRIM</th>
+    <th>NAMA PASIEN</th>
+    <th>Treatment</th>
+    <th width="10%">{JUMLAH_RP}</th>
+    </tr> 
+    </thead>
+    <tbody>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr> 
+    <td align="center">{VNO}</td>
+    <td>{VNO_ORDER}</td>
+    <td>{VNAMA_DOKTER}</td>
+    <td>{VPASIEN}</td>
+    <td>{vtretament}</td>
+    <td align="right">{VJUMLAH_RP}</td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+
+    <tr style="font-weight: bold;">
+    <td align="right" colspan="5">TOTAL </td>
+    <td align="right">{VTOTAL_ORDER}</td>
+    </tr>
+    </tbody>
+    <tfoot>
+    <tr><td colspan="6" class="paging">&nbsp;&nbsp;{PREVNEXT}</td></tr>
+    </tfoot> 
+    </table>
+
+</div>
+
+<!-- end lap_dokter_rujuk2.html -->

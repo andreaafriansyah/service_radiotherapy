@@ -1,0 +1,131 @@
+<!-- start print_report_penerimaan.html-->
+<script type="text/javascript">
+function printPage() 
+{ 	
+	document.getElementById('divButtons').style.display='none'; 
+	window.print();
+    document.getElementById('divButtons').style.display='';
+	return false;
+} 
+
+</script>
+
+
+<div class="print">
+<div class="print_function" id="divButtons">        
+    <input type="button" value="Print" onclick="printPage();" />
+    <input type="button" value="XLS" onclick="JavaScript:window.location.replace('{XLSLINK}');" /> 
+    <input type="button" value="Close" onclick="JavaScript:window.close();" /> 
+</div>
+<h1>
+    <div>{VPRINCIPAL}</div>
+	{JUDUL}
+    <span>{Tanggal Laporan} : {VTGL}</span>
+</h1>
+<table width="100%">
+<tr {BARANG}>
+    <td><b>[{VKODE_BRG}] {VNAMA_BRG}</b></td>
+</tr>
+<tr>
+	<td>
+            
+<table width="100%" class="bordered" {NONBARANG}>
+	<thead>
+    <tr>
+        <th>{NAMA ITEM}</th>
+        <th>JML</th>
+        <th>JML PO</th>
+        <th>{SATUAN}</th>
+        <th>{{No Batch}}</th>
+        <th>{{Expired}}</th>
+        <th>{HARGA} @</th>
+        <th>{DISKON} (RP)</th>
+        <th>{SUBTOTAL} (RP)</th>
+    </tr>
+    </thead>
+    <tbody>
+    <!-- BEGIN DYNAMIC BLOCK: group -->
+    <tr>
+        <td colspan="9">
+            <b>
+                {VSUPP} [{VGRN}] {VGUDANG}
+                <div style="float: right;">{Tanggal Terima} : {VTGL_TERIMA}</div>
+                {VKET}
+                <div style="float: right;">[{VFAKTUR}]</div>
+            </b>
+        </td>
+    </tr>
+    <!-- BEGIN DYNAMIC BLOCK: list -->
+    <tr>
+        <td>{VNAMA_ITEM}</td>
+        <td align="right">{VJML}</td>
+        <td align="right">{VJML_PO}</td>
+        <td>{VSATUAN}</td>
+        <td align="center">{VNO_BATCH}</td>
+        <td align="center">{VEXP_DATE}</td>
+        <td align="right">{VHARGA}</td>
+        <td align="right">{VAFTER_DISC}</td>
+        <td align="right">{VSUB_TOTAL}</td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: list -->
+    <tr style="display:none">
+        <td colspan="8" align="right"><b>SUBTOTAL</b></td>
+        <td align="right">{VSUBTOTAL}</td>
+    </tr>
+    <tr>
+        <td colspan="8" align="right"><b>PPN</b></td>
+        <td align="right"><b>{VPPN}</b></td>
+    </tr>
+    <tr>
+        <td colspan="8" align="right"><b>TOTAL</b></td>
+        <td align="right"><b>{VTOTAL}</b></td>
+    </tr>
+    <tr>
+        <td colspan="9">&nbsp;</td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: group -->
+    <tr style="display:none">
+        <td colspan="8" align="right"><b>{GRAND TOTAL} (RP)</b></td>
+        <td align="right">{VGRAND_TOT1}</td>
+    </tr>
+    </tbody>
+</table>
+
+<table width="100%" class="bordered" {BARANG}>
+	<thead>
+    <tr>
+        <th>GRN</th>
+        <th>{TANGGAL TERIMA}</th>
+        <th>{SUPPLIER}</th>
+        <th>JML</th>
+        <th>{SATUAN}</th>
+        <th>{HARGA} @</th>
+        <th>{DISKON} (RP)</th>
+        <th>{SUBTOTAL} (RP)</th>
+    </tr>
+    </thead>
+    <tbody>
+    <!-- BEGIN DYNAMIC BLOCK: listBarang -->
+    <tr>
+        <td align="center">{VGRN}</td>
+        <td align="center">{VTGL_TERIMA}</td>
+        <td>{VSUPP}</td>
+        <td align="right">{VJML}</td>
+        <td>{VSATUAN}</td>
+        <td align="right">{VHARGA}</td>
+        <td align="right">{VAFTER_DISC}</td>
+        <td align="right">{VSUB_TOTAL}</td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: listBarang -->
+    <tr>
+        <td colspan="7" align="right"><b>{GRAND TOTAL} (RP)</b></td>
+        <td align="right"><b>{VGRAND_TOT2}</b></td>
+    </tr>
+    </tbody>
+</table>
+
+</td>
+</tr>
+</table>
+</div>
+<!-- end print_report_penerimaan.html -->

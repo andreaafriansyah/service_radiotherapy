@@ -1,0 +1,345 @@
+<!-- start list_pasien_operasi2.html -->
+<link rel="stylesheet" href="assets/uikit/css/uikit.min.css" />
+<style type="text/css">
+.uk-modal-dialog {
+	padding : 8px !important;
+}
+</style>
+<script src="assets/uikit/jquery.js"></script>
+<script src="assets/uikit/js/uikit.min.js"></script>
+<script type="text/javascript"> 
+var j = $.noConflict(true);
+
+//add auto reload/refresh page , icep 180913 
+$(document).ready(function() {
+	var ruang='{VRUANG}';
+	
+	 if(ruang!='vk' && '{VFROM}' != 'kasir')
+	 {
+   setInterval('refreshPage()', 30000);//reload per 30 detik
+	 }
+    
+    $('#btn_cancel').click(function(){
+      j.UIkit.modal("#frm-modal").hide();
+      window.location.reload();
+	 
+    });
+
+    $('#btn_save').click(function(){
+      var allThic = [];
+      $('.thickmark').each(function(index,obj){
+          var chks = $('#'+obj.id).attr('checked')?true:false;
+          if(chks==true){
+            var str_ooid           = $('#'+obj.id).attr('data-ooid') ;
+            var str_data_usr ={};
+            str_data_usr['str_ooid']     = str_ooid ;
+            allThic.push(str_data_usr);
+            
+          } 
+      });
+      if(allThic.length>0){
+        //UIkit.modal.blockUI('<div class="uk-text-large uk-text-center"><i class="uk-icon-spinner uk-icon-spin"></i></div>', {center:true}).show();
+         $.ajax({
+              type : "POST",
+              url : "index.php?mod=list_pasien_operas_noheader&cmd=ajax_update_isknown",
+              async :false,
+              data: { 
+                raws: JSON.stringify(allThic),
+              },
+              dataType: 'json',
+              success: function(data){
+                  console.log(data);
+                  if(data.success==true){
+                      console.log(data);
+                      //alert(data.message);
+                      //UIkit.modal.blockUI('<div class="uk-text-large uk-text-center"><i class="uk-icon-spinner uk-icon-spin"></i></div>', {center:true}).hide();
+                      //window.location.reload();
+                       // $('#alarm-sound').pause();
+                       document.getElementById('alarm-sound').pause();
+                       j.UIkit.modal("#frm-modal").hide();
+                  }else{
+                     document.getElementById('alarm-sound').pause();
+                     j.UIkit.modal("#frm-modal").hide();
+                  }
+              },
+              error:function(data){
+									
+                  alert("Proses Gagal!");
+                  //UIkit.modal.blockUI('<div class="uk-text-large uk-text-center"><i class="uk-icon-spinner uk-icon-spin"></i></div>', {center:true}).hide();
+              }
+             
+          });
+        // END SEND AJAX
+      }else{
+        // $('#alarm-sound').pause();
+        document.getElementById('alarm-sound').pause();
+        j.UIkit.modal("#frm-modal").hide();
+      }
+      window.location.reload();
+    });
+
+});
+
+function refreshPage() { 
+    //location.reload();
+    //alert('test reload page'); 
+    var s_start = $('#tgl1').val(),
+        s_end = $('#tgl2').val();
+    list_is_known(s_start,s_end);
+}
+
+// 
+var list_is_known = function(s_start,s_end){
+  // BEGIN SEND AJAX
+    $.ajax({
+        type : "POST",
+        url : "?mod=list_pasien_operas_noheader&cmd=ajax_list_is_known_operasi",
+        async :false,
+        data: { 
+          start: s_start,
+          end: s_end,
+        },
+        dataType: 'json',
+        success: function(data){
+            console.log(data);
+            if(data.success==true){
+                console.log(data);
+                console.log(data.data);
+                //alert(data.message);
+                //window.location.reload();
+                j.UIkit.modal("#frm-modal").show();
+                 //j('#alarm-sound').play();
+                 document.getElementById('alarm-sound').play();
+                 $('#tknown > tbody').remove();
+                var trHTML = '';
+                $.each(data.data, function (key,value) {
+                  var canFlag = (value.is_already_order == 't') ? '<input class="thickmark" id="rows_'+key+'" type="checkbox" data-ooid="'+value.ooid+'"/>' : '<strong>Belum Order OK</strong>';
+                   trHTML += 
+                      '<tr><td>' + value.name_real + 
+                      '</td><td align="center">' + canFlag + 
+                      '</td></tr>';     
+                });
+
+                  $('#tknown').append(trHTML);//tbody
+            }else{
+                console.log('no order ok!');
+               //alert(data.message);
+            }
+        },
+        error:function(){
+            alert("fail connection: please contact your administrator\nlist is_known failed!");
+        }
+       
+    });
+  // END SEND AJAX
+
+}
+
+function do_printxls (type) {
+  $link = "cetak.php?mod=operasi_noheader&cmd=list_pasien_operasi";
+  $link += "&tgl1="+frm.tgl1.value;
+  $link += "&tgl2="+frm.tgl2.value;
+  $link += "&room="+frm.room.value;
+  $link += "&ruang="+frm.ruang.value;
+  $link += "&status_operasi="+frm.status_operasi.value;
+  $link += "&type_ok="+frm.type_ok.value;
+
+  if (frm.ruang.value == 'ok')
+    $link += "&orrid="+frm.orrid.value;
+
+  if (type == 1) {
+    $link += "&is_excel=yes";
+    window.location.replace($link);
+  } else {
+    $link += "&is_print=yes";
+    popFullScreen($link);
+  };
+}
+
+function to_pasien(regpid,pid,regnum,sid,tab) /* myTask : penunjang lainnya */
+{
+  // window.top.location.replace("index5.php#m/patient/ot_labor_record/?pid="+pid+"&regnum="+regnum+"&regpid="+regpid+"&mdl="+tab); /* myTask : penunjang lainnya */
+  window.top.location.replace("index5.php#m/patient/ot_labor_record/?pid="+pid+"&regnum="+regnum+"&regpid="+regpid+"&mdl="+tab+"&openeyes=yes");
+}
+</script>
+<!-- BEGIN FORM -->
+<div class="uk-modal" id="frm-modal" style="display: none;padding:8px;">
+    <div class="uk-modal-dialog" width="100%">
+      <a class="uk-modal-close uk-close" href=""></a>
+        <div class="uk-modal-header"><h1>New Order OK</h1>   </div>
+        <div class="general-containter">
+          <table id="tknown" width="100%" class='typ2 strp'>
+            <thead>
+            <tr>
+              <th>Nama Pasien</th>
+              <th width='5%'>Status</th>
+            </tr>
+            </thead>
+            <tbody>
+            </tbody> 
+          </table>
+        </div>
+        <div class="uk-modal-footer uk-text-right">
+          <button type="button" class="uk-button" id="btn_cancel">Cancel</button>
+          <button type="button" class="uk-button uk-button-primary" id="btn_save" data-pid="" data-flag="">Save</button>
+        </div>
+    </div>
+</div>
+<!-- END FORM -->
+<audio id="alarm-sound" loop>
+  <source src="assets/alert_re.mp3" type="audio/mpeg" />
+ <!--  <source src=alarm.ogg type=audio/ogg />
+  <source src=alarm.wav type=audio/wav /> -->
+</audio>
+<div class="general-container">
+
+    <form name="frm" id="frm" action="?{SID}" method="get" class="forms">
+        <header>
+          <!-- myTask : penunjang lainnya -->
+          <!-- BEGIN DYNAMIC BLOCK: header_list -->
+          {TITLE}
+          <!-- END DYNAMIC BLOCK: header_list -->
+        </header>
+        <input type="hidden" name="mod" value="{VMOD}" />
+        <input type="hidden" name="ruang" value="{VRUANG}" />
+        <input type="hidden" name="from" value="{VFROM}" />
+        <input type="hidden" name="osjid" value="{OSJID}" /><!-- myTask : penunjang lainnya -->
+        <div class="padding-10 form-bg">
+            <fieldset class="">
+                <div>
+                    <label class="float-fix">{periode}</label>
+                    <input class="float" style="width: 47%;" type="text" name="tgl1" id="tgl1" size="20" maxlength="10" readonly="readonly" value="{tgl1}" /> 
+                    <span class="float fas fa-calendar-alt append" style="margin-right: 5px;" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+                    <input class="float" style="width: 47%;" type="text" name="tgl2" id="tgl2" size="20" maxlength="10" readonly="readonly" value="{tgl2}" /> 
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl2', 'dd-mm-y')"></span>
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div style="display: {dkamarok};">
+                    <label>{kamarok}</label>
+                    {slc_kamarok}
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div style="display: {dkamarok};">
+                    <label>{TYPE_OK}</label>
+                    {CBTYPE_OK}
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label>{{Ruangan Rawat Pasien}}</label>
+                    {CB_ROOM}
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label>{{Status Operasi}}</label>
+                    {CB_STAT_OPERASI}
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <input class="btn btn-default" type="button" name="xls" id="xls" value="Simpan Ke Excel" onclick="do_printxls(1);" />
+            <input class="btn btn-default" type="button" name="print" id="print" value="Cetak" onclick="do_printxls();" />
+            <input class="btn btn-primary" name="submit2" type="submit" value=" {CARI} " />
+        </footer>
+    </form>
+
+    <table width="100%" class="typ1 strp">
+    <thead>
+    <tr>
+    <th width="2%" align="center">{NO}</th>
+    <th width="10%" align="center">{TGL}<br />{JAM}</th>
+    <th width="23%" align="center">{NM_PASIEN}</th>
+    <th width="13%" align="center">{NM_DOKTER}</th>
+    <th width="12%">{DOK_OPERATOR}</th>
+    <th align="center">DIAGNOSA</th>
+    <th width="13%">Rencana Tindakan</th>
+    <th width="5%" align="center"  style="display: {dkamarok};">{kamarok}</th>
+    <th width="15%" align="center">Ruang Rawat</th>
+    <th align="center">{ENTRY_BY}</th>
+    <th align="center">{IS_KNOWN}</th>
+    <th width="10%" align="center"  style="display: {dkamarok};">{USERV}</th>
+    <th width="17%" align="center" colspan="2" {VDISP_KASIR}>{Fungsi}</th>
+    </tr>
+    </thead>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr style="background-color: {BGCOLOR}">
+    <td align="center" valign="middle" height="28">{VNO}</td>
+    <td align="center" valign="middle"> {VTGL} : {VJAM}</td>
+    <td align="left" valign="middle" {VDISP_KASIR}>
+    <a href="{URL_ID}">
+    <img src="images/{VSEX}" alt="{SEX_NM}" width="25" height="15" border=0 align="absmiddle" />&nbsp;{VNM_PASIEN}
+    </a>
+    </td>
+    <td align="left" valign="middle" {VDISP_KASIR2}>
+    <img src="images/{VSEX}" alt="{SEX_NM}" width="25" height="15" border=0 align="absmiddle" />&nbsp;{VNM_PASIEN}
+    </td>
+    <td align="left" valign="middle">&nbsp;{VNM_DOKTER}</td>
+    <td align="left" valign="middle">&nbsp;{VNM_DOKTER_OP}</td>
+    <td valign="middle">{VDIAGNOSE}</td>
+    <td valign="middle">{VRENCANA_TINDAKAN}</td>
+    <td style="display: {dkamarok};">&nbsp;{vkamarok}</td>
+    <td>&nbsp;{VROOM}</td>
+    <td align="center" valign="middle">{VENTRY_BY}</td>
+    <td align="center" valign="middle">{VKNOWN}</td>
+    <td valign="middle">{VUSERV}</td>
+    <!-- BEGIN DYNAMIC BLOCK: rowbantu -->
+    <!-- &nbsp;{NODP}&nbsp{VNM_DOKTER_PEMBANTU} -->
+    <!-- END DYNAMIC BLOCK: rowbantu -->
+    <!-- BEGIN DYNAMIC BLOCK: rowbantu_anas -->
+    <!--
+    &nbsp;{NODP}&nbsp{VNM_DOKTER_PEMBANTU_ANAS} 
+    -->
+    <!-- END DYNAMIC BLOCK: rowbantu_anas -->
+    <td align="left" valign="middle" {VDISP_KASIR} style="background:{BG_STATUS};">
+    <div	 style="display:{VDIS};">  
+   <!-- <a href="?mod=patient_ops&cmd=select_diagnosa&page=detail_pasop&pid={PID}&regpid={REGPID}&ooid={OOID}&{SID}">-->
+    <a href="#" onclick="to_pasien({REGPID},{PID},{REGNUM},'{SID}','{OSJNAME}');"> <!-- myTask : penunjang lainnya -->
+    {IMG_ADD_OT}
+    </a>
+    <!--<a href="?mod=dok_keperawatan&cmd=list&pid={PID}&regpid={REGPID}&ooid={OOID}&{SID}" onclick="popFullScreen2(this.href);return false;">
+    {IMG_CAT_OT} 
+    </a>-->
+    {CHECK}
+    <!--a style="{HIDEN}" href="?mod=aksi_kelahiran&aksi=add&pid={PID}&regpid={REGPID}&{SID}" onclick="popFullScreen2(this.href);return false;"-->
+    <a style="{HIDEN}" href="?mod=patient_kelahiran&regpid={REGPID}&pid={PID}&{SID}" onclick="popFullScreen2(this.href);return false;">
+    {IMG_BD}
+    </a>
+    <a href="{HREF}" style="display: {disp_del}" onclick="if(confirm('{Apakah_data_Operasi_akan_dihapus?}')) window.location.replace(this.href);return false;">
+    {DEL}
+    </a> 
+    </div>
+    </td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+    <!-- BEGIN DYNAMIC BLOCK: ruw -->
+    <tr bgcolor="{BGCOLOR}">
+    <td align="center" height="28">{VNO}</td>
+    <td align="center"> {VTGL} : {VJAM}</td>
+    <td><a href="{URL_ID}"><img src="images/{VSEX}" alt="{SEX_NM}" width="25" height="15" border=0 align="absmiddle" />&nbsp;{VNM_PASIEN}</a></td>
+    <td>&nbsp;{VNM_DOKTER}</td>
+    <td style="display: {dkamarok};">&nbsp;{vkamarok}</td>
+    <td>{VDIAGNOSE}</td>      
+    <td align="center">
+    <input name="button" type="button" value=" ORDER VK " onclick="NewWindow('?mod=patient_persalinan&page=order_bersalin&regpid={regpid}&pid={pid}&{sid}','ob_insert','1024','768','yes');return false;" /></td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: ruw -->
+    {KOSONG}
+    <tfoot>
+    <tr>
+    <td colspan="13"> {KETERANGAN} :
+    <br />
+    <!--span style="background:#FF9966; width: 20px; border: 1px solid #99BBE8; display: inline-block;"></span> : Appointment Patient <br /-->
+    <span style="background:#FF9966; width: 20px; border: 5px solid #99BBE8; display: inline-block;"></span> : Appointment Patient &nbsp;<span style="background:#FF9966; width: 20px; border: 5px solid #f02c48c2; display: inline-block;"></span> : Selesai Operasi<br />
+    </td>
+    </tr>
+    <tr>
+    <td colspan="13" align="right" class="paging">{PREVNEXT}</td>
+    </tr>
+    </tfoot>
+    </table>
+
+</div>
+<!-- end list_pasien_operasi2.html -->

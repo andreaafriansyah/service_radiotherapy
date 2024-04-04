@@ -1,0 +1,68 @@
+<!-- START: mcu_paket_view_prn.html-->
+
+<h1>Medical Check Up</h1>
+
+<div class="listing">
+    <div style="margin: 0;" class="tableTitle">{Paket_ MCU}</div>
+
+    <table width="100%">
+        <tr>
+            <td class="label">{Nama_Paket}</td>
+            <td width="85%">{VNAMA}</td>
+        </tr>
+        <tr>
+            <td class="label">COA</td>
+            <td>{VCOA}</td>
+        </tr>
+        <tr>
+            <td class="label">COA COST</td>
+            <td>{VCOABEBAN}</td>
+        </tr>
+    </table>
+
+    <div style="margin: 0; margin-top: 20px;" class="tableTitle">{Modul_MedicalCheckUp}</div>
+    <table width="100%">
+        <tr>
+            <th width="4%">No</th>
+            <th colspan="2">{Nama}</th>
+            <th width="12%">{Tarif_Dasar} (REF)</th>
+            <th width="12%">{Harga}</th>
+            <th width="12%">{Cost Dr}</th>
+            <th width="12%">{Sales Rs}</th>
+            <th width="12%">{KSO}</th>
+            <th width="25%">{Keterangan}</th>
+        </tr>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <tr>
+            <td align="center"><strong>{VNO}</strong></td>
+            <td colspan="2"><strong>{VNM}</strong></td>
+            <td align="right"><strong>{VTRF}</strong></td>
+            <td align="right"><strong>{VHRG}</strong></td>
+            <td align="right"><strong>{VHRG_DOC}</strong></td>
+            <td align="right"><strong>{VHRG_RS}</strong></td>
+            <td align="right"><strong>{VHRG_KSO}</strong></td>
+            <td align="center"><strong>{VKET}</strong></td>
+        </tr>
+        <!-- BEGIN DYNAMIC BLOCK: row1 -->
+        <tr>
+            <td align="center"></td>
+            <td colspan="2">{VNM1}</td>
+            <td align="right">{VTRF1}</td>
+            <td align="right">{VHRG1}</td>
+            <td align="right">{VHRG_DOC1}</td>
+            <td align="right">{VHRG_RS1}</td>
+            <td align="right">{VHRG_KSO1}</td>
+            <td align="center">{VKET1}</td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: row1 -->
+        <!-- END DYNAMIC BLOCK: row -->
+        <tr style="{VDIS}">
+            <td colspan="3" align="right" class="label"><strong>TOTAL</strong></td>
+            <td align="right" class="label"><strong>{VTARIF}</strong></td>
+            <td align="right" class="label"><strong>{VTOTAL}</strong></td>
+            <td class="label" colspan="4">&nbsp;</td>
+        </tr>
+    </table>
+</div>
+
+<!-- END: mcu_paket_view_prn.html-->

@@ -1,0 +1,151 @@
+<!-- START: lap_rekap_jasa_medis_new.html -->
+
+<script type="text/javascript">
+    function doPrintXLS (jenis) {
+        $link = 'cetak.php?mod=rekap_jasa_medis_popup&cmd=lap_rekap_jasa_medis';
+        $link += '&tgl1='+frm.tgl1.value;
+        $link += '&tgl2='+frm.tgl2.value;
+        $link += '&jenis_report='+frm.jenis_report.value;
+        $link += '&tipe_report='+frm.tipe_report.value;
+        $link += '&cbistatus='+frm.cbistatus.value;
+
+        if (jenis == 0) {
+            $link += "&to_excel=t";
+            window.location.replace($link);
+        } else {
+            $link += "&prn=t";
+            $link += '&{SID}';
+            popFullScreen($link);
+        };
+    }
+
+    function printVoucher () {
+        $link = 'cetak.php?mod=rekap_jasa_medis_noheader&cmd=print_voucher_payment_ap_dokter';
+        $link += '&tgl1='+frm.tgl1.value;
+        $link += '&tgl2='+frm.tgl2.value;
+        $link += '&{SID}';
+
+        NewWindow($link, 'print voucher payment ap dokter', 1000, 800, 'yes');
+    }
+</script>
+
+<div class="general-container">
+
+    <form name="frm" id="frm" method="GET" class="forms">
+        <input type="hidden" name="mod" value="rekap_jasa_medis" id="mod" />
+        <input type="hidden" name="cmd" value="lap_rekap_jasa_medis" id="cmd" />
+        <div class="padding-10 form-bg">
+            <fieldset class="fth">
+                <div>
+                    <label class="float-fix">Periode Pembayaran</label>
+                    <input class="float" style="width: 30%;" type="text" name="tgl1" id="tgl1" value="{VTGL1}" readonly="" />
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+                    <span class="float" style="margin: 5px 10px;">{SAMPAI}</span>
+                    <input class="float" style="width: 30%;" type="text" name="tgl2" id="tgl2" value="{VTGL2}" readonly="" />
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl2', 'dd-mm-y')"></span>
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{JENISLAPORAN}</label>
+                    <select name="jenis_report" id="jenis_report">
+                        <option value="1" {sel_jr_1}>Detail</option>
+                        <option value="2" {sel_jr_2}>Rekap</option>
+                    </select>
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{TIPELAPORAN}</label>
+                    <select name="tipe_report" id="tipe_report">
+                        <option value="1" {sel1}>Simple</option>
+                        <option value="2" {sel2}>Full</option>
+                    </select>
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{STATUS_X}</label>
+                    <select name="cbistatus" id="cbistatus">
+                        <option value="0" {SELECT_0}>Semuanya</option>
+                        <option value="2" {SELECT_2}>Belum Diproses</option>
+                        <option value="4" {SELECT_4}>Disetujui</option>
+                    </select>
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <div class="left"><input class="btn btn-default" type="button" name="xls" id="xls" value="{{Ekspor Ke Excel}}" onclick="doPrintXLS(0)" /></div>
+            <input class="btn btn-default" type="button" name="print" id="print" value="Print" onclick="doPrintXLS(1)" />
+            <input class="btn btn-default" type="button" name="print_voucher" id="print_voucher" value="Print Voucher" onclick="printVoucher()" />
+            <input class="btn btn-primary" type="submit" name="cari" id="cari" value="{CARI}" />
+        </footer>
+    </form>
+
+    <table width="100%" class="typ1 strp">
+        <div class="header">{JUDUL} Periode : {VBLN} {VYEAR}</div>
+        <thead>
+            <tr>
+                <th rowspan="2">No.</th>
+                <th rowspan="2">{Nama Dokter}</th>
+		<th rowspan="2">{{NPWP}}</th>
+                <th colspan="2" {hidedetail}>Pembayaran</th>
+                <th rowspan="2" {hidedetail}>{{Guarantee Income}}</th>
+                <th rowspan="2" {hidedetail}>{Penambahan}</th>
+                <th rowspan="2" {hidedetail}>{Pengurangan}</th>
+                <th rowspan="2" {hiderekapsimple}>BRUTO</th>
+                <th rowspan="2" {hidedetail}>{Jasa Kena Pajak}</th>
+                <th rowspan="2" {hideme} {hidedetail}>JKP RI</th>
+                <th rowspan="2" {hideme} {hidedetail}>JKP RJ</th>
+                <th rowspan="2" {hideme} {hidedetail}>Jasa RS RI</th>
+                <th rowspan="2" {hideme} {hidedetail}>Jasa RS RJ</th>
+                <th rowspan="2" {hiderekapsimple}>{Pajak}</th>
+                <th rowspan="2" {hidedetail} style="display: none;">Credit Card</th>
+                <th rowspan="2" {hidedetail} style="display: none;">Keskar</th>
+                <th rowspan="2" {hidedetail}>Add/Less Setelah Pajak</th>
+                <th rowspan="2" {hidedetail}>Hutang Pengobatan</th>
+                <th rowspan="2">NETTO</th>
+                <th rowspan="2">No Rek</th>
+            </tr>
+            <tr {hidedetail}>
+                <th>RI</th>
+                <th>RJ</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr>
+                <td>{vno}</td>
+                <td>{vdokter}</td>
+		<td>{vnpwp}</td>
+                <td align="right" {hidedetail}>{vtunai_ri}</td>
+                <td align="right" {hidedetail}>{vtunai_rj}</td>
+                <td align="right" {hidedetail}>{vguarantee}</td>
+                <td align="right" {hidedetail}>{vpenambahan}</td>
+                <td align="right" {hidedetail}>{vpengurangan}</td>
+                <td align="right" {hiderekapsimple}>{vgross}</td>
+                <td align="right" {hidedetail}>{vjasa_kena_pajak}</td>
+                <td align="right" {hideme} {hidedetail}>{vjkp_ri}</td>
+                <td align="right" {hideme} {hidedetail}>{vjkp_rj}</td>
+                <td align="right" {hideme} {hidedetail}>{vjasars_ri}</td>
+                <td align="right" {hideme} {hidedetail}>{vjasars_rj}</td>
+                <td align="right" {hiderekapsimple}>{vpajak}</td>
+                <td align="right" {hidedetail} style="display: none;">{vcc}</td>
+                <td align="right" {hidedetail} style="display: none;">{vkeskar}</td>
+                <td align="right" {hidedetail}>{vaddlass_after}</td>
+                <td align="right" {hidedetail}>{vhutang_pengobatan}</td>
+                <td align="right">{vnetto}</td>
+                <td align="left">{vnorek}</td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+        <tfoot>
+            <tr>
+                <td colspan="20" class="paging">{PREVNEXT}</td>
+            </tr>
+        </tfoot>
+    </table>
+
+</div>
+
+<!-- END: lap_rekap_jasa_medis_new.html -->

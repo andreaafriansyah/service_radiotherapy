@@ -1,0 +1,66 @@
+<!-- START: report_order_detail_prn.html -->
+
+<style type="text/css">
+	table tr th { vertical-align: middle; }
+	h2 span { text-transform: uppercase; font-weight: bold; }	
+</style>
+
+<!-- BEGIN DYNAMIC BLOCK: XLSHIDE -->
+<div id="functions">
+    <ul>
+        <li><a href="#" onClick="window.print();">Print</a></li>
+        <li><a href="#" onClick="window.close();">Close</a></li>
+    </ul>
+</div>
+<!-- END DYNAMIC BLOCK: XLSHIDE -->
+
+<div id="previews">
+
+    <h2 class="bdr">
+        {TITLE}
+        <!--span>{PERIODE} : {AWAL} S/D {AKHIR}</span-->
+    </h2>
+
+    <table width="100%" class="bdr1 pad">
+		<thead>
+			<tr>
+				<th width="3%">NO</th>
+
+			    <th width="5%">MRN</th>
+			    <th width="10%">NAMA</th>
+				<th width="10%">DOKTER PEMERIKSA</th>
+				<th width="10%">NO ORDER</th>
+				<th width="10%">PEMERIKSAAN</th>
+			    <th width="5%">REG DATE</th>
+				<th width="5%">DISCHARGE DATE</th>
+			    <th width="5%">DEPARTMENT</th>
+			    <th width="10%">STATUS</th>
+			    <th width="10%">Diagnosa</th>
+			    <!--th width="10%">Share Dr</th>
+			    <th width="10%">Total tagihan</th-->
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr>
+				<td align="center">{NO}</td>
+
+			    <td>{VMRN}</td>
+			    <td align="center">{VNAMA}</td>
+			    <td>{VDOKTER}</td>
+			    <td>{VORDER}</td>
+				<td>{VPEMERIKSAAN}</td>
+			    <td align="center">{VREGDATE}</td>
+				<td align="center">{VDISCHARGEDATE}</td>
+			    <td align="center">{VDEPARTMENT}</td>
+			    <td>{VSTATUS}</td>
+			    <td>{VDIAG}</td>
+			    <!--td>{VDR}</td>
+			    <td>{VTAGIH}</td-->
+			</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+	</table>
+</div>
+
+<!-- END: report_order_detail_prn.html -->

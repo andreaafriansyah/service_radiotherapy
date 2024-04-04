@@ -1,0 +1,82 @@
+<!-- start ddose_select_obat -->
+<script language="javascript" type="text/javascript">
+
+$(document).ready(function() {
+   $('#keyw').focus(); 
+});
+
+function pushData(id) {
+    
+    var kode_brg    = document.getElementsByName('kode_brg[]')[id].value;
+    var nama_brg    = document.getElementsByName('nama_brg[]')[id].value;
+    var kode_satuan = document.getElementsByName('kode_satuan[]')[id].value;
+    var harga       = document.getElementsByName('harga[]')[id].value;
+    var kode_benbrg = document.getElementsByName('kode_benbrg[]')[id].value;
+    var kodeBrgList = window.opener.document.getElementsByName('kode_brg[]');
+   
+    for(var i=0;i<kodeBrgList.length;i++) {
+        if((kode_brg==kodeBrgList[i].value)) {
+            return false;
+        }        
+    }
+    window.opener.addItem(kode_brg,nama_brg,kode_satuan,'',1,0,'','','','',harga,kode_benbrg);
+}
+
+</script>
+<h1>{TITLE}</h1>
+<form name="frm" action="?mod=patient_outpatient_resep_noheader&cmd=popup_barang_all&{SID}" method="GET" id="frm">
+<input type="hidden" name="mod" value="patient_outpatient_resep_noheader" />
+<input type="hidden" name="cmd" value="popup_barang_all" />
+<input type="hidden" name="kode_gk" value="{kode_gk}" />
+<input type="hidden" name="regpid" value="{regpid}" />
+<table width="100%">
+<tr><td width="30%" class="label">{Nama Item} </td><td>
+    <input type="text" name="keyw" size="54" id="keyw" value="{VKEYW}" />
+    <input name="button" type="submit" value="{Search}" /> <input type="button" value="{Tutup}" onclick="window.close();" />
+    </td>
+  </tr>
+</table>
+</form>
+
+<div class="listing" style="display: {VDISPLAY_LIST};">
+<table width="100%">
+  <thead align="center">
+  <tr><th width="6%">No</th> 
+      <th>{Nama Item}</th>
+      <th>Qty</th>
+      <th>{Satuan}</th>
+      <th width="7%">{Action}</th>
+  </tr>
+  </thead>
+  <tbody>
+<!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+    <td align="left">{VNO}</td>
+    <td>{VITEM}</td>
+    <td>{VVOL}</td>
+    <td>
+        {VSAT}
+        <input type="hidden" id="kode_brg[{VID}]" name="kode_brg[]" value="{VKODE_BRG}" />
+        <input type="hidden" id="kode_brg1" name="kode_brg1" value="{VKODE_BRG}" />
+        <input type="hidden" id="nama_brg[{VID}]" name="nama_brg[]" value="{VITEM}" />
+        <input type="hidden" id="kode_satuan[{VID}]" name="kode_satuan[]" value="{VKODE_SAT}" />
+        <input type="hidden" id="harga[{VID}]" name="harga[]" value="{VHARGA}" />
+        <input type="hidden" id="harga[{VID}]" name="kode_benbrg[]" value="{VKODE_BENBRG}" />
+        <input type="hidden" name="vid" id="vid" value="{VID}" />
+    </td>
+    <td align="center">
+        <input type="button" name="pilih" id="pilih" value="{Pilih}" onclick="pushData({VID});" />
+    </td>
+  </tr>
+<!-- END DYNAMIC BLOCK: row --> 
+  </tbody>
+  <tfoot>
+  <tr>
+    <td colspan="10">
+        {PREVNEXT}
+    </td>
+  </tr>  
+  </tfoot>
+</table>
+</div>
+<!-- end select_mst_barang_pr -->

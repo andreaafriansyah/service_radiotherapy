@@ -1,0 +1,131 @@
+<!-- start report_resep_elektronik_dokter -->
+<script type="text/javascript">
+function printPage() 
+{ 	
+	document.getElementById('divButtons').style.display='none'; 
+	window.print();
+    document.getElementById('divButtons').style.display='';
+	return false;
+} 
+
+function printPage() 
+{ 	
+	document.getElementById('divButtons').style.display='none'; 
+	window.print();
+    document.getElementById('divButtons').style.display='';
+	return false;
+} 
+
+</script>
+
+
+<div class="print">
+<div class="print_function" id="divButtons">
+<!-- BEGIN DYNAMIC BLOCK: xls -->
+    <form method="get">        
+        <input type="hidden" name="mod" value="print_resep_dokter" />
+        <input type="hidden" name="cmd" value="print_resep_elektronik" />
+        <input type="hidden" name="tgl1" value="{VTGL1}" />
+        <input type="hidden" name="tgl2" value="{VTGL2}" />
+        <input type="hidden" name="pid" value="{VPID}" />
+        <input type="hidden" name="nama_dokter" value="{VNAMA}" />
+        <input type="hidden" name="item" value="{VDID}" />
+
+<input type="hidden" name="xls" value="yes" />
+        <input type="button" value="Print" onclick="printPage();" />
+        <input type="submit" value="XLS" />
+        <input type="button" value="Close" onclick="JavaScript:window.close();" />
+    </form>
+<!-- END DYNAMIC BLOCK: xls -->
+</div>
+<h1>
+    Laporan Resep Elektronik Dokter<br />
+    {TITLE}<br />
+    <span>Periode Tanggal : {VTGL1} s/d {VTGL2}</span>
+</h1>
+
+<table width="100%">
+    <thead>
+    <tr>
+		<th width="5%" rowspan="2" style="vertical-align: middle;">{No}</th>		
+        <th width="11%" rowspan="2" style="vertical-align: middle;">{tanggal}</th>
+        <th width="12%" rowspan="2" style="vertical-align: middle;">{noreg}</th>
+       
+        <th colspan="2">Pasien</th>
+        <th width="33%" colspan="2" rowspan="2">R/</th>
+       
+        
+    </tr>
+    <tr>
+        <th width="12%">No.RM</th>
+        <th width="27%">Nama</th> 
+      </tr>
+    </thead>
+    <tbody>
+   
+   <!-- BEGIN DYNAMIC BLOCK: list_h -->
+	<tr>
+		<td colspan="21">{VNAMADOK}</td>
+	</tr>
+
+     <!-- BEGIN DYNAMIC BLOCK: list -->
+    <tr {VBG}>
+		<td align="center">{VNO}</td>		
+        <td align="center">{VTGL_RESEP}</td>
+        <td>{VNOREG}</td>
+        
+        <td>{VNORM}</td>
+        <td>{VNAMA}</td>
+        <td>{VRESEP}</td>
+      
+       
+    </tr>
+    <!-- END DYNAMIC BLOCK: list -->
+    <!-- END DYNAMIC BLOCK: list_h -->
+    <tr>
+      <td colspan="5" align="right">&nbsp;</td>
+      <td align="right">&nbsp;</td>
+    
+    </tr>
+    <tr>
+      <td colspan="5" align="right"><b>Total Pasien :</b></td>
+      <td align="left"><strong>{VTOTAL}</strong></td>
+    </tr>
+    <tr>
+      <td colspan="5" align="right"><b>Total Resep Dokter :</b></td>
+      <td align="left"><strong>{VTOTRESEP}</strong></td>
+    
+    </tr>
+    <tr>
+      <td colspan="5" align="right"><b>Total Resep yang ditukar di Apotek:</b></td>
+      <td align="left"><strong>{VTUKAR}</strong></td>
+    </tr>
+    <tr>
+      <td colspan="5" align="right"><b>Total Resep yang TIDAK ditukar di Apotek:</b></td>
+      <td align="left"><strong>{VTDKTUKAR}</strong></td>
+    </tr>
+    <tr>
+      <td colspan="5" align="right"><b>Prosentase Penukaran Resep :</b></td>
+      <td align="left"><strong>{VPROSEN}</strong></td>
+    </tr>
+    </tbody>
+</table>
+
+<table width="100%" class="cleared">
+	<tr>
+		<td width="40%"></td>
+		<td width="30%" align="center" style="vertical-align: bottom;">
+             {KOTA}, {TANGGAL_LENGKAP}
+             <br /><br />
+             PENANGGUNG JAWAB
+             <br />
+             {JABATAN}
+             <br /><br /><br /><br /><br /><br /><br />
+            <u> {NAME} </u>
+            <br />
+            {NIP}
+        </td>
+    </tr>
+</table>
+</div>
+<!-- end report_resep_elektronik_dokter -->

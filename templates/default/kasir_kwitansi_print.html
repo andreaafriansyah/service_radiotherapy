@@ -1,0 +1,30 @@
+<!-- start kasir_kwitansi -->
+<table width="600"  align="center" cellpadding="8" cellspacing="2">
+  <tr>
+    <td width="159" align="left" >&nbsp;</td> 
+    <td width="82" align="left" >&nbsp;</td>
+    <td width="303" height="25" > {NAMA}</td>
+  </tr>
+  <tr>
+    <td align="left" >&nbsp;</td>
+    <td align="left" >&nbsp;</td>
+    <td height="25" > {VTERBILANG}</td>
+  </tr>
+  <tr>
+    <td align="left" >&nbsp;</td> 
+    <td align="left" >&nbsp;</td>
+    <td height="25" >&nbsp;Biaya Pengobatan {RAWAT}<br /></td>
+  </tr>
+  <tr>
+  			<td align="left" >&nbsp;</td> 
+          <td height="25" colspan="2" align="left" >{BAYAR}</td>
+  </tr>
+  <tr align="center"> 
+    <td colspan="3" >&nbsp;</td>
+  </tr>
+</table>
+<script language="JavaScript">
+	window.print();
+	window.location.replace('?mod=kasir_preview_kwitansi&regpid={REGPID}&pid={PID}&bpid={BPID}&pay_date={PAY_DATE}&print=no&{SID}');	
+</script>
+<!-- end kasir_kwitansi -->

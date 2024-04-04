@@ -1,0 +1,62 @@
+<!-- start rl_lab_new_excel.html -->
+<script language="javascript">
+function loadSearch(f)
+{
+	f.action = '?mod={mod}&cmd=lab_new';
+	f.submit();
+}
+
+function saveToExcel(f)
+{
+	f.action = 'print.php?exc=t&mod={mod}&cmd=lab_new';
+	f.submit();
+}
+</script>
+
+<div class="general-container">
+<h1>{LAPORAN_PEMERIKSAAN_LABORATORIUM}</h1>
+
+  <table width="100%" id="table_title">
+	<tr><td width="10%">{KODE_RS}</td><td>{VKODE_RS}</td></tr>
+	<tr><td width="10%">{NAMA_RS}</td><td>{VNAMA_RS}</td></tr>
+	<tr><td width="10%">{TAHUN}</td><td>{VTAHUN}</td></tr>
+</table>
+  <table width="100%">
+  <thead>
+    <tr align="center"> 
+      <th width="2%">No</th>
+      <th width="385" height="18" nowrap="nowrap" >{Jenis_Pemeriksaan}</th>
+      <th width="110" >{Total}</th>
+      <!--<th width="129" >{Total_uang}</th>-->
+      <!-- <td width="53" rowspan="3" align="center" class="TDBorder"><font color="#000000" size="1">LAMA RAWAT<br>
+					(LOS)<br>(dlm. Jam)</font></td> -->
+      </tr>
+      <tr>
+          <th width="50">1</th>
+          <th width="385">2</th>
+          <th width="110">3</th>
+        </tr>
+	</thead>
+
+	<!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr> 
+      <td>{VNO}</td>
+      <td height="18" align="left"{class}>&nbsp;{vjenis}</td>
+      <td  align="center"{class}>&nbsp;{vtotal}</td>
+      <!--<td width="88"  align="center"{class}>&nbsp;{vtotal_uang}</td>-->
+      <!-- <td class="TDBorder" align="right">&nbsp;{VLMRWT}</td> -->
+    </tr>
+	   <!-- END DYNAMIC BLOCK: row -->
+       
+    <!--<tr>
+      <td height="18" align="right" ><b>&nbsp;{Jumlah} {Tes}</b></td>
+      <td  align="center" ><b>&nbsp;{total_all}</b></td>
+      <td  align="center" ><b>&nbsp;{total_all_uang}</b></td>
+    </tr>-->
+    <tfoot>
+        <tr><td colspan="10">&nbsp;{PREVNEXT}&nbsp;</td></tr>
+    </tfoot> 
+  </table> 
+    <!--input type="button" value="{Tutup}" onClick="window.close();" /-->
+  </div> 
+<!-- end rl_lab_new_excel.html -->

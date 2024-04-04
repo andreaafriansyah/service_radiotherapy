@@ -1,0 +1,197 @@
+<!-- start surat_keterangan_lahir_new.html -->
+<script language="JavaScript">
+function printPage() { 
+    var vnomor = $('#vnomor').val();
+    var vdokter = $('#vdokter').val();
+    //var vjp = $('#vjp').val();
+    //var vkb = $('#vkb').val();
+    //var vkembar = $('#vkembar').val();
+    if(vnomor==''){ vnomor = '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'; }
+    if(vdokter==''){ vdokter = '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'; }
+    //if(vjp==''){ vjp = '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'; }
+    //if(vkb==''){ vkb = '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'; }
+    //if(vkembar==''){ vkembar = '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'; }
+      
+  //$('#vpj_text').html('('+vpj+')');
+  //$('#vpetugas_text').html('('+vpetugas+')');
+  
+    document.getElementById('divButtons').style.display='none'; 
+    $('#vnomor_text').html('{NOMOR} : '+vnomor);
+    $('#vdokter_text').html('('+vdokter+')');
+    //$('#vjp_text').html(''+vjp+'');
+    //$('#vkb_text').html(''+vkb+'');
+    //$('#vkembar_text').html(''+vkembar+'');
+    window.print();
+    document.getElementById('divButtons').style.display='';
+    $('#vnomor_text').html('{NOMOR} : <input type="text" name="nomor" id="vnomor" value="'+vnomor+'" />');
+    $('#vdokter_text').html('(<input type="text" id="vdokter" name="vdokter" value="'+vdokter+'" style="text-align: center;" />)');
+    //$('#vjp_text').html('<input type="text" name="vjp" id="vjp" value="'+vjp+'" />');
+    //$('#vkb_text').html('<input type="text" name="vkb" id="vkb" value="'+vkb+'" />');
+    //$('#vkembar_text').html('<input type="text" name="vkembar" id="vkembar" value="'+vkembar+'" />');
+    return false;
+
+} 
+</script>
+<div class="print_function" id="divButtons">
+  <input name="button2" type="button"  onClick="printPage();" value = "Print"  />
+  <input type="button" value = "Tutup" onClick="JavaScript:window.close();"  />
+</div>
+
+<div  class="print_spasi_1">
+<div style="margin-top: 3cm;"></div>
+<div style="width: 18.5cm; margin: 0 auto 5px auto; border-width:2px; border-style:solid;border-color:#000000;">
+<div style="border-width:4px; border-style:double;border-color:#000000; margin: 0px;">
+<div style="width: 17cm; margin: 0 auto 5px auto;">
+<table width="100%" style="vertical-align: top;" class="cleared">
+<tr>
+    <td colspan="3" align="center" height="60px">
+    <font style="font-size: 1.5em;font-weight: bold;"><u>{SURAT_KETERANGAN_LAHIR}</u></font>
+    <h4>({Birth_Certificate})</h4>
+    <div id="vnomor_text" style="float: none;font-size: 1.2em;font-weight: bold;">{NOMOR} : <input type="text" name="nomor" id="vnomor" value="{VNOMOR}" />
+    </td>
+</tr>
+<tr><td colspan="3"><br/></td></tr>
+<tr>
+    <td colspan="3" style="margin-top:15Spx;">
+    {TANDATANGAN} : {VDOKTER}
+    </td>
+</tr>
+<tr>
+    <td colspan="3">
+    <span style="display:block; font-style:normal;font-size:1em;">{MENERANGKAN}&nbsp;{VSEX}</span>
+    <span style="border-top:1px dotted #000; display:inline;">
+     <em> The undersigned obstetrician herewith certify the birth of {VSEX2} infant </em>
+    </span>
+    </td>
+</tr>
+<tr>
+    <td><span>{NAMA_BAYI} <em>Name</em> </span></td>
+    <td width="5px"> : </td>
+    <td><b>{VBAYI}</b></td>
+</tr>
+<tr>
+    <td>{NAMA_IBU}</td>
+    <td> : </td>
+    <td>{VIBU}</td>
+</tr>
+<tr>
+    <td>{ID}</td>
+    <td> : </td>
+    <td>{VID_IBU}</td>
+</tr>
+<tr>
+    <td>{JOB}</td>
+    <td> : </td>
+    <td>{VJOB_IBU}</td>
+</tr>
+<tr>
+    <td>{ADDR}</td>
+    <td> : </td>
+    <td>{VADDR_IBU}</td>
+</tr>
+<tr>
+    <td>{NAMA_AYAH}</td>
+    <td> : </td>
+    <td>{VAYAH}</td>
+</tr>
+<tr>
+    <td>{ID}</td>
+    <td> : </td>
+    <td>{VID_AYAH}</td>
+</tr>
+<tr>
+    <td>{JOB}</td>
+    <td> : </td>
+    <td>{VJOB_AYAH}</td>
+</tr>
+<tr>
+    <td>{ADDR}</td>
+    <td> : </td>
+    <td>{VADDR_AYAH}</td>
+</tr>
+<tr>
+    <td>{TGL}</td>
+    <td> : </td>
+    <td>{VTGL} &nbsp;&nbsp;{JAM} : {VJAM}</td>
+</tr>
+<tr>
+    <td colspan="3">
+    <table width="100%" style="margin-top: 10px;">
+      <tr>
+        <td rowspan="5">{BIODATA}</td>
+        <td>1. {WEIGHT}</td>
+        <td>:</td>
+        <td>{VWEIGHT}</td>
+        <td>{LENGTH}</td>
+        <td>:</td>
+        <td>{VLENGTH}</td>
+      </tr>
+      <tr>
+        <td>2. {KEL_TUNGGAL}</td>
+        <td>:</td>
+        <td>{VKEL_TUNGGAL}</td>
+        <td colspan="3" align="center">(Kode ICD)</td>
+      </tr>
+      <tr>
+        <td>3. {KEL_NORMAL}</td>
+        <td>:</td>
+        <td>{VKEL_NORMAL}</td>
+        <td colspan="3" align="center">
+          <div style="height: 30px; margin: 0 auto 5px auto; border-top-width:1px; border-bottom-width:1px; border-left-width:2px; border-right-width:2px; border-style:solid;border-color:#000000;">
+          <div style="height: 22px; border-top-width:4px; border-top-style:double; border-bottom-width:4px; border-bottom-style:double; border-color:#000000;">
+          
+          </div></div>
+        </td>
+      </tr>
+      <tr>
+        <td>4. {KEL_TDK}</td>
+        <td>:</td>
+        <td>{VKEL_TDK}</td>
+        <td colspan="3" align="center">
+          <div style="height: 30px; margin: 0 auto 5px auto; border-top-width:1px; border-bottom-width:1px; border-left-width:2px; border-right-width:2px; border-style:solid;border-color:#000000;">
+          <div style="height: 22px; border-top-width:4px; border-top-style:double; border-bottom-width:4px; border-bottom-style:double; border-color:#000000;">
+          
+          </div></div>
+        </td>
+      </tr>
+      <tr>
+        <td>5. {KELAINAN}</td>
+        <td>:</td>
+        <td>{VKELAINAN}</td>
+        <td colspan="3" align="center">
+          <div style="height: 30px; margin: 0 auto 5px auto; border-top-width:1px; border-bottom-width:1px; border-left-width:2px; border-right-width:2px; border-style:solid;border-color:#000000;">
+          <div style="height: 22px; border-top-width:4px; border-top-style:double; border-bottom-width:4px; border-bottom-style:double; border-color:#000000;">
+          
+          </div></div>
+        </td>
+      </tr>
+    </table>
+    </td>
+</tr>
+<tr>
+    <td colspan="3" align="right">
+    <table width="100%" style="margin-top: 20px;">
+        <tr>
+            <td width="60%"></td>
+            <td align="center">{VKOTA} {VTGLNOW}</td>
+        </tr>
+        <tr>
+            <td colspan="2" height="40px"></td>
+        </tr>
+        <tr>
+            <td></td>
+            <td align="center">
+            <div id="vdokter_text">(<input type="text" width="200px" name="vdokter" id="vdokter" value="{VDOKTER}" style="text-align: center;" />)</div>
+            </td>
+        </tr>
+    </table>
+    </td>
+</tr>
+</table>
+</div>
+
+</div><!-- end border 2 -->
+</div><!-- end border 1 -->
+</div>
+
+<!-- end surat_keterangan_lahir_new.html -->

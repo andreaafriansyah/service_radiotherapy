@@ -1,0 +1,170 @@
+<link rel="stylesheet" type="text/css" media="screen" href="{RELPATH}/js/plugin/datatables/keyTable.dataTables.min.css">
+
+
+<header class="form-header mp3">{{Pilih Obat}} </header>
+
+<div class="table table-striped table-hover font-sm">
+
+		<div class="col-xs-12 col-sm-12 col-md-12 col-lg-12">
+
+					<label>Cari [F2]</label>
+					<input type="text" name="nama_item" id="nama_item" tabindex="3" size="8" maxlength="8" onkeypress="checkKey(event,document.getElementById('nama_item'),'f');"> &nbsp;&nbsp;&nbsp;
+
+          <button class="btn btn-default font-xs" id="searchBtn" tabindex="7/" >search</button>
+
+		</div>
+
+</div>
+
+<br/><br/>
+
+<table id="myitem" class="table table-striped table-hover" cellspacing="1" width="100%" >
+	<thead>
+	<tr>
+		<th type="ro">{{Nama Barang}}</th>
+		<th type="ro">{{Tersedia}}</th>
+		<th type="ro">{{Satuan}}</th>
+		<th type="ro">{{Harga Std}}</th>
+		<th type="ro">{{Harga Perusahaan}}</th>
+	</tr>
+	</thead>
+</table>
+
+<button class="btn btn-default font-xs" data-dismiss="modal" id="cancelSelect"> Cancel </button>
+
+<script language="javascript">
+
+//===untuk auto select radio tipe rawat
+
+function checkKey(myevent,myid,mytest) {
+	//console.log('test: ' + myid.id);
+}
+
+//======setup datatable
+
+function initObat(){	
+	mytable = $('#mylist').dataTable({
+	  "keys": {
+	      columns: ':not(:first-child)'
+	  },
+	  "data": null,
+	  "searching": false, 
+	  "info": false,
+	  "pageLength": 6,
+	  "lengthChange": false,
+	});
+}
+
+
+	//=====search buttton clicked
+  
+	$('#searchBtn').off('click').on('click',function(evt){
+		alert('btn clicked');
+		refreshData();
+		$('#selectPatient').focus();
+		$('#mylist tbody tr:first td:nth-child(3)').focus().trigger('click');
+		//evt.preventDefault();
+	});
+
+
+//=====setup binding keyboard
+
+var itemLoaded = false;
+
+if (itemLoaded == false) {
+
+	itemLoaded = true;
+
+	$("#myitem").keydown(function (evt) {
+		if (evt.keyCode == 27) //esc 
+		{
+			$("#myModal").modal('toggle');
+		}
+		else if (evt.keyCode == 113) //f2
+		{
+			document.getElementById('nama_item').focus();
+		}
+		else if ((evt.keyCode == 13) && (
+			(evt.target.name == 'nama_item') ||
+			(evt.target.name == 'tgl_lahir')
+		)
+		) //enter
+		{			
+			evt.preventDefault();
+			$('#searchBtn').focus();
+			//===harus bind lagi ... ga tau kenapa kl ngga gini suka hilang event click nya
+			$('#searchBtn').off('click').on('click',function(evt){
+				refreshData();
+				$('#selectPatient').focus();
+				$('#mylist tbody tr:first td:nth-child(3)').focus().trigger('click');
+			});
+
+		}			
+		else if ((evt.keyCode == 13) && ($('#searchBtn').is(':focus')==false)) //enter select currentrow regpid
+		{			
+			if ($('#mylist tbody tr td[class=focus]').parent().find('td:nth-child(3)').text() != ''){
+				Apotek.setPatient($('#mylist tbody tr td[class=focus]').parent().find('td:nth-child(3)').text());
+				//$('#myModal').modal('hide');
+				closeModal('myModal');
+			}
+		}
+		else
+		{
+			//console.log('pressed:' + evt.keyCode);
+			//console.log(evt.target.name);
+		}
+	});
+
+
+	//init datatable
+	initDataTable();
+
+}
+
+
+
+
+
+//======setup datatable
+
+
+function refreshData() {
+
+		//console.log(mytable);
+
+
+		//reset datatable
+		$('#mylist').DataTable().destroy();
+		//init lagi
+		initDataTable();
+
+		//isi data
+		$.ajax({
+			url			: _PATH+"/modules/apotek/",
+			data 		: {cmd:'apiSearchPatient', tipe:_MDL, JWT:_JWT, name_real:$('#name_real').val(), norm:$('#norm').val(), no_reg:$('#no_reg').val(), tgl_lahir:$('#tgl_lahir').val()},
+			dataType	: 'JSON',
+			type 			: 'GET',
+			beforeSend: function() {
+				//Apotek.openModalLoading(tplModalLoading,'0');
+			},
+			complete: function() {
+				//Apotek.closeModalLoading();
+			},
+			success 	: function(data) {										
+										$('#mylist').DataTable().clear().draw();
+										$('#mylist').DataTable().rows.add(data);
+										$('#mylist').DataTable().draw();
+								},
+			error 		: function(xhr, ajaxOptions, thrownError) {
+										alert('Something wrong while updating data!');
+										return false;
+								},
+			async			: false,
+			cache			: false
+		});
+
+
+}
+
+
+</script>

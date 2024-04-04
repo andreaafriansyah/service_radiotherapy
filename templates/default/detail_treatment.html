@@ -1,0 +1,141 @@
+<!-- START: detail_treatment.html -->
+
+<form class="forms">
+    <header>{TREATMENT_DETAIL}</header>
+
+    <div class="header">{DATA_PASIEN}</div>
+    <div class="form-bg padding-10">
+        <fieldset class="fth">
+            <div>
+                <label>{No. Rekam Medis}</label>
+                <span>{VNORM}</span>
+            </div>
+        </fieldset>
+
+        <fieldset class="fth">
+            <div>
+                <label>{Nama Pasien}</label>
+                <span>{VNP}</span>
+            </div>
+        </fieldset>
+
+        <fieldset class="fth">
+            <div>
+                <label>{Dokter Perawat}</label>
+                <span>{VND}</span>
+            </div>
+        </fieldset>
+
+        <fieldset class="fth">
+            <div>
+                <label>{No. Registrasi}</label>
+                <span>{VNOREG}</span>
+            </div>
+        </fieldset>
+
+        <fieldset class="fth">
+            <div>
+                <label>{{Kelas Ditempati}}</label>
+                <span>{VKELAS}</span>
+            </div>
+        </fieldset>
+
+        <fieldset class="fth">
+            <div>
+                <label>{{Kelas Yang Diminta}}</label>
+                <span style="color: red;">{VKELAS2}</span>
+            </div>
+        </fieldset>
+
+        <fieldset class="fth">
+            <div>
+                <label>{Tanggal Operasi}</label>
+                <span">{VTGL_OR}</span>
+            </div>
+        </fieldset>
+
+        <fieldset class="fth">
+            <div>
+                <label>{{Surgery Room}}</label>
+                <span>{VRUANG}</span>
+            </div>
+        </fieldset>
+
+        <fieldset class="thd">
+            <div>
+                <label>{OR_TYPE}</label>
+                <span>{VOR_TYPE}&nbsp;</span>
+            </div>
+        </fieldset>
+
+        <fieldset class="thd">
+            <div>
+                <label>{USE_TYPE}</label>
+                <span style="color: red;">{VUSE_TYPE}&nbsp;</span>
+            </div>
+        </fieldset>
+
+        <fieldset class="thd">
+            <div>
+                <label>{Jam Lebih Pemakaian Ruangan}&nbsp;</label>
+                <span">{JAM_LEBIH}</span>
+            </div>
+        </fieldset>
+
+        <fieldset class="hlf">
+            <div>
+                <label>{Diagnosa Awal}</label>
+                <span">{VDIAGNOSA}&nbsp;</span>
+            </div>
+        </fieldset>
+    </div>
+
+    <div class="header">{TREATMENT_DETAIL}</div>
+    <div class="form-bg padding-10">
+        <fieldset class="fth">
+            <div>
+                <label>{Tindakan}</label>
+                <span>{VTDK}&nbsp;</span>
+            </div>
+        </fieldset>
+
+        <fieldset class="fth">
+            <div>
+                <label>{Waktu Pelaksanaan}</label>
+                <span>{VTDK_DATE}&nbsp;</span>
+            </div>
+        </fieldset>
+
+        <fieldset class="fth">
+            <div>
+                <label>{OR_JENIS}</label>
+                <span>{VORJIN}&nbsp;</span>
+            </div>
+        </fieldset>
+
+        <fieldset class="fth">
+            <div>
+                <label>{OR_KATEGORI}</label>
+                <span>{VORKID}&nbsp;</span>
+            </div>
+        </fieldset>
+    </div>
+
+    <div class="header">{TEAM_DOKTER}</div>
+    <div class="form-bg padding-10">
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <fieldset class="fth">
+            <div>
+                <label>{VDOKKET}</label>
+                <span>{VNAMA}&nbsp;</span>
+            </div>
+        </fieldset>
+        <!-- END DYNAMIC BLOCK: row -->
+    </div>
+
+    <footer>
+        <input class="btn btn-default" type="button" name="batal" id="batal" value="{CLOSE}" onClick="window.close();" />
+    </footer>
+</form>
+
+<!-- END: detail_treatment.html -->

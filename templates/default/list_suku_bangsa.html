@@ -1,0 +1,90 @@
+<!-- START list_suku_bangsa.html -->
+<script src="assets/jquery_select2/select2.full.min.js"></script>
+<script src="assets/jquery_select2/select2-dropdownPosition.js"></script>
+<link rel="stylesheet" href="assets/jquery_select2/select2.css">
+<style type="text/css">
+	.select2-container {
+		width: 100% !important;
+	}
+	form fieldset div span {
+		padding: 0px 0;
+		margin:0px 0;
+	}
+
+	.select2-container--default .select2-selection--single {
+		padding-left: 5px !important;
+	}
+	.select2-results {
+		font-size: 80%;
+	}
+</style>
+<script type="text/javascript">
+	function addEditHandler(sbid) {
+		window.open(`?mod=masterdata_suku_bangsa_nh&cmd=add_suku_bangsa&sbid=${sbid}`, 'add_suku_bangsa','height=400,width=1200');
+	}
+
+	function deleteHandler(sbid) {
+		if (confirm('Apakah anda yakin akan menghapus data ini?')) {
+			window.open(`?mod=masterdata_suku_bangsa_nh&cmd=act_suku_bangsa&act=delete&sbid=${sbid}`, 'act_suku_bangsa','height=400,width=1200');
+		}
+	}
+
+	$(document).ready(function () {
+		$('#prov_id').select2({
+			dropdownPosition: 'below',
+		});
+	});
+</script>
+<div class="general-container">
+	<form method="get" id="frm" name="frm" class="forms">
+		<input type="hidden" name="mod" value="{mod}">
+
+		<header>{{Masterdata Suku Bangsa}}</header>
+		<div class="padding-10 form-bg">
+			<fieldset class="hlf">
+				<div>
+					<label>{{Provinsi}}</label>
+					{CB_PROV}
+				</div>
+			</fieldset>
+			<fieldset class="hlf">
+				<div>
+					<label>{{Nama Suku}}</label>
+					<input type="text" name="nama_suku" id="nama_suku" value="{nama_suku}">
+				</div>
+			</fieldset>
+		</div>
+		<footer>
+			<input class="btn btn-default" type="button" name="Button"  value="{{Tambah}}" onClick="addEditHandler();" />
+			<input class="btn btn-primary" type="submit" name="Submit" value="{{Cari}}"  />
+		</footer>
+	</form>
+
+	<table width="100%" class="typ1">
+		<thead>
+			<tr>
+				<th>{{No}}</th>
+				<th width="33%">{{Nama Suku}}</th>
+				<th width="33%">{{Provinsi}}</th>
+				<th width="33%">{{Fungsi}}</th>
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr>
+				<td align="center">{no}</td>
+				<td>{nama_suku}</td>
+				<td>{provinsi}</td>
+				<td align="center">
+					<input class="btn btn-default" type="button" name="btne"  value="{{Edit}}" onClick="addEditHandler('{sbid}');" />
+					<input class="btn btn-danger" type="button" name="btnd"  value="{{Hapus}}" onClick="deleteHandler('{sbid}');" />
+				</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+		<tfoot>
+			<td class="paging" colspan="4">{PREVNEXT}</td>
+		</tfoot>
+	</table>
+</div>
+<!-- END list_suku_bangsa.html -->

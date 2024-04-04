@@ -1,0 +1,30 @@
+<!-- START report_vaksin_excel.html -->
+<table width="100%"  align="center"  cellspacing="0"  >
+  <tr>
+    <td align="center" colspan="9" >DOCTOR TREATMENT    REPORT</td>
+  </tr>
+</table>
+<table width="100%" align="center">
+<tr><th width="2%" align="center">{NO}</th>
+    <th align="center">{TREATMENT}</th>
+    <th align="center">{DOCTOR}</th>
+	<th align="center">Jumlah Tindakan</th>
+    <th align="center">{JASA DOKTER}</th>
+    <th align="center">{JASA SARANA}</th>
+</tr>
+<!-- BEGIN DYNAMIC BLOCK: row -->
+<tr><td align="center">{VNO}</td>
+    <td>{VTREATMENT}</td>
+    <td>{VTREATDR}</td>
+	<td>{VJML}</td>
+    <td align="right">{VJASA_DOKTER}</td>
+    <td align="right">{VSALES_RS}</td>
+</tr>
+<!-- END DYNAMIC BLOCK: row -->
+<tr><td colspan="4" align="right">TOTAL</td>
+	<td align="right">{VTOTAL_DOKTER}</td>
+	<td align="right">{VTOTAL_RS}</td>
+</tr>
+</table>
+<script>{PRINT}</script>
+<!-- END report_vaksin_excel.html -->

@@ -1,0 +1,305 @@
+<!-- START: mutu_list_ppi_sh_add.html -->
+
+<script type="text/javascript">
+	function cek_angka (e) {
+	    var ank = e.charCode ? e.charCode : e.keyCode;
+
+	    if (ank != 8 && ank != 46 && (!ank >= 37 || !ank <= 40)) {        
+	        if (ank < 48 || ank > 57) 
+	            return false;
+	    }
+	}
+
+	function doAdmit () {
+		var tblList		= document.getElementById("tbl_pasien");
+        var tblBody		= tblList.tBodies[0];
+        var pid			= document.getElementsByName('pid[]');
+        var diagnosa	= document.getElementsByName('diagnosa[]');
+
+        if(tblBody.rows.length<1) {
+            alert('Pasien Belum Dipilih !!!');
+            return false;
+        } else {
+        	for (var i = 0; i < pid.length; i++) {
+        		if (diagnosa[i].value == '') {
+                    alert('Diagnosa Belum Diisi!');
+                    diagnosa[i].focus();
+                    return false;
+                }
+        	}
+        }
+
+		if (confirm('Proses Data ? '))
+            frm.submit();
+
+        return false;
+	}
+
+	function doDelete () {
+		document.getElementById("status").value = "delete";
+
+		if (!confirm('Hapus Data Tanggal Ini ? ')) {
+			document.getElementById("status").value = "";
+	        return false;
+		}
+
+        frm.submit();
+	}
+
+	function addItem (mlpid, pid, no_rm, nama_pasien, jak_ivl, jak_cvl, jak_uc, jak_vent, ki_iadp, ki_isk, ki_vap, ki_pleb, ki_hap, ki_dekub, ket_ab, hasil_kultur, diagnosa, tibar)
+	{
+		var tblList     = document.getElementById("tbl_pasien");
+	    var tblBody     = tblList.tBodies[0];
+		var lastRow     = tblBody.rows.length;
+		var row         = tblBody.insertRow(lastRow);
+
+		var newCell 		= row.insertCell(0);
+		newCell.align  		= "center";
+		newCell.innerHTML 	= no_rm+'<input type="hidden" name="pid[]" id="pid[]" value="'+pid+'" /><input type="hidden" name="mlpid_old[]" id="mlpid_old[]" value="'+mlpid+'" /><input type="hidden" name="mlpid[]" id="mlpid[]" value="'+mlpid+'" />';
+	    
+	    var newCell			= row.insertCell(1);
+		newCell.innerHTML  	= nama_pasien+'<input type="hidden" name="nama_pasien[]" id="nama_pasien[]" value="'+nama_pasien+'" />';
+
+		if (jak_ivl == 4)
+			var chk_ivl = 'checked="checked"';
+		else
+			var chk_ivl = '';
+
+		var newCell			= row.insertCell(2);
+		newCell.align  		= "center";
+		newCell.innerHTML  	= '<input type="checkbox" name="jak_ivl['+pid+'][]" id="jak_ivl[]" value="4" '+chk_ivl+' />';
+
+		if (jak_cvl == 5)
+			var chk_cvl = 'checked="checked"';
+		else
+			var chk_cvl = '';
+
+		var newCell			= row.insertCell(3);
+		newCell.align  		= "center";
+		newCell.innerHTML  	= '<input type="checkbox" name="jak_cvl['+pid+'][]" id="jak_cvl[]" value="5" '+chk_cvl+' />';
+
+		if (jak_uc == 6)
+			var chk_uc = 'checked="checked"';
+		else
+			var chk_uc = '';
+
+		var newCell			= row.insertCell(4);
+		newCell.align  		= "center";
+		newCell.innerHTML  	= '<input type="checkbox" name="jak_uc['+pid+'][]" id="jak_uc[]" value="6" '+chk_uc+' />';
+
+		if (jak_vent == 7)
+			var chk_vent = 'checked="checked"';
+		else
+			var chk_vent = '';
+
+		var newCell			= row.insertCell(5);
+		newCell.align  		= "center";
+		newCell.innerHTML  	= '<input type="checkbox" name="jak_vent['+pid+'][]" id="jak_vent[]" value="7" '+chk_vent+' />';
+
+		if (ki_iadp == 8)
+			var chk_iadp = 'checked="checked"';
+		else
+			var chk_iadp = '';
+
+		var newCell			= row.insertCell(6);
+		newCell.align  		= "center";
+		newCell.innerHTML  	= '<input type="checkbox" name="ki_iadp['+pid+'][]" id="ki_iadp[]" value="8" '+chk_iadp+' />';
+
+		if (ki_isk == 9)
+			var chk_isk = 'checked="checked"';
+		else
+			var chk_isk = '';
+
+		var newCell			= row.insertCell(7);
+		newCell.align  		= "center";
+		newCell.innerHTML  	= '<input type="checkbox" name="ki_isk['+pid+'][]" id="ki_isk[]" value="9" '+chk_isk+' />';
+
+		if (ki_vap == 10)
+			var chk_vap = 'checked="checked"';
+		else
+			var chk_vap = '';
+
+		var newCell			= row.insertCell(8);
+		newCell.align  		= "center";
+		newCell.innerHTML  	= '<input type="checkbox" name="ki_vap['+pid+'][]" id="ki_vap[]" value="10" '+chk_vap+' />';
+
+		if (ki_pleb == 11)
+			var chk_pleb = 'checked="checked"';
+		else
+			var chk_pleb = '';
+
+		var newCell			= row.insertCell(9);
+		newCell.align  		= "center";
+		newCell.innerHTML  	= '<input type="checkbox" name="ki_pleb['+pid+'][]" id="ki_pleb[]" value="11" '+chk_pleb+' />';
+
+		if (ki_hap == 12)
+			var chk_hap = 'checked="checked"';
+		else
+			var chk_hap = '';
+
+		var newCell			= row.insertCell(10);
+		newCell.align  		= "center";
+		newCell.innerHTML  	= '<input type="checkbox" name="ki_hap['+pid+'][]" id="ki_hap[]" value="12" '+chk_hap+' />';
+
+		if (ki_dekub == 13)
+			var chk_dekub = 'checked="checked"';
+		else
+			var chk_dekub = '';
+
+		var newCell			= row.insertCell(11);
+		newCell.align  		= "center";
+		newCell.innerHTML  	= '<input type="checkbox" name="ki_dekub['+pid+'][]" id="ki_dekub[]" value="13" '+chk_dekub+' />';
+
+		var newCell			= row.insertCell(12);
+		newCell.innerHTML  	= '<input type="text" name="ket_ab[]" id="ket_ab[]" value="'+ket_ab+'" style="width: 100%;" />';
+
+		var newCell			= row.insertCell(13);
+		newCell.innerHTML  	= '<input type="text" name="hasil_kultur[]" id="hasil_kultur[]" value="'+hasil_kultur+'" style="width: 100%;" />';
+
+		var newCell			= row.insertCell(14);
+		//newCell.innerHTML  	= diagnosa+'<input type="hidden" name="diagnosa[]" id="diagnosa[]" value="'+diagnosa+'" style="width: 100%;" />';
+		newCell.innerHTML  	= '<input type="text" name="diagnosa[]" id="diagnosa[]" value="'+diagnosa+'" style="width: 100%;" />';
+
+		if (tibar == 3)
+			var chk_tibar = 'checked="checked"';
+		else
+			var chk_tibar = '';
+
+		var newCell			= row.insertCell(15);
+		newCell.align  		= "center";
+		newCell.innerHTML  	= '<input type="checkbox" name="tibar['+pid+'][]" id="tibar[]" value="3" '+chk_tibar+' />';
+
+	    var newCell 		= row.insertCell(16);
+	    newCell.align 		= "center";
+		newCell.innerHTML 	= '<img src="images/mark1.gif" onclick="removeItem('+lastRow+', this);" title="Remove item" style="cursor:pointer;" />';
+	}
+
+	function removeItem(id,objek) {
+		var tblList = document.getElementById("tbl_pasien");
+		var tblBody = tblList.tBodies[0];
+
+		update_mlpid_hapus(id);
+		tblBody.deleteRow(id);
+		updateIndex();
+	}
+
+	function updateIndex() {
+	    var tblList		= document.getElementById("tbl_pasien");
+	    var tblBody		= tblList.tBodies[0];
+	    var diagnosa	= document.getElementsByName('diagnosa[]');
+	    
+	    for (var i = 0; i < tblBody.rows.length; i++) {
+			tblBody.rows[i].cells[14].innerHTML	= '<input type="text" name="diagnosa[]" id="diagnosa[]" value="'+diagnosa[i].value+'" style="width: 100%;" />';
+	        tblBody.rows[i].cells[16].innerHTML	= '<img src="images/mark1.gif" onclick="removeItem('+i+', this);" title="Remove item" style="cursor:pointer;" />';
+	    }
+	}
+	
+	function update_mlpid_hapus(id) {
+		var mlpid = document.getElementsByName("mlpid[]");
+		var vmlpid = document.getElementById("mlpid_hapus").value;
+		
+		if (mlpid[id].value != '0' ) {
+			vmlpid += ","+mlpid[id].value;			
+			document.getElementById("mlpid_hapus").value = vmlpid;
+		}
+	}
+
+	function searchPasien () {
+		NewWindow("?mod=mutu_nh&cmd=searchPasien&room={VROOMID}&from=harian&{SID}", "searchPasien", 900, 600, "yes");
+	}
+</script>
+
+<div class="general-container">
+<form name="frm" id="frm" method="POST" action="?mod=mutu_nh&cmd=mutu_list_ppi_sh_add&act=yes&{SID}" class="forms">
+	<header>{TITLE}</header>
+	<input type="hidden" name="mlpid_hapus" id="mlpid_hapus" value="0">
+	<input type="hidden" name="status" id="status" value="" />
+
+	<table width="100%" class="typ1 strp">
+		<tr>
+			<td class="label" width="10%">{ROOM}</td>
+			<td width="20%">
+				{VROOM}
+				<input type="hidden" name="room_id" id="room_id" value="{VROOMID}" />
+			</td>
+			<td class="label" width="10%">{TGL}</td>
+			<td width="20%">
+				{VTGL}
+				<input type="hidden" name="tgl" id="tgl" value="{VTG}" />
+			</td>
+		</tr>
+		<!--tr>
+			<td class="label">{CARPAS}</td>
+			<td colspan="3"><input type="text" name="cari_pasien" id="cari_pasien" style="width: 50%;" /></td>
+		</tr-->
+		<tr>
+			<td colspan="4">
+				<div class="tableTitle" style="margin: 0;">{SUBTITLE}</div>
+
+				<!--<input type="hidden" name="mlpid" id="mlpid" value="{VMLPID}" />-->
+				<table width="100%" id="tbl_pasien">
+					<thead>
+						<tr>
+							<th rowspan="2">{RM}</th>
+							<th rowspan="2">{NAMA}</th>
+							{HEAD}
+							<th rowspan="2">&nbsp;</th>
+						</tr>
+						<tr>
+							{HEAD2}
+						</tr>
+					</thead>
+					<tbody></tbody>
+				</table>
+			</td>
+		</tr>
+	</table>
+
+	<input class="btn btn-secondary" type="button" name="save" id="save" value="{SAVE}" onclick="doAdmit();" />&nbsp;
+	<input class="btn btn-secondary" type="button" name="close" id="close" value="{CLOSE}" onclick="window.close();" />&nbsp;
+	<input class="btn btn-secondary" type="button" name="pasien_search" id="pasien_search" value="{CARPAS}" onclick="searchPasien();" />&nbsp;
+	<input class="btn btn-secondary" type="button" name="delete" id="delete" value="{DEL}" onclick="doDelete();" style="display: {VNONE};" />
+</form>
+</div>
+
+<script type="text/javascript">
+	<!-- BEGIN DYNAMIC BLOCK: row -->
+	addItem ('{VMLPID}', '{VPID}', '{VRM}', '{VNAMA}', '{VJAK_IVL}', '{VJAK_CVL}', '{VJAK_UC}', '{VJAK_VENT}', '{VKID_IADP}', '{VKID_ISK}', '{VKID_VAP}', '{VKID_PLEB}', '{VKID_HAP}', '{VKID_DEKUB}', '{VKET_AB}', '{VHAS_KULTUR}', '{VDIAG}', '{VTIBAR}');
+	<!-- END DYNAMIC BLOCK: row -->
+
+	$(document).ready(function() {
+    	$("#cari_pasien").autocomplete("?mod=mutu_nh&cmd=searchPasien&from=ppi", {
+	        minChars: 2,
+    		width: 350,
+    		mustMatch: true
+    	});
+	});
+
+	$("#cari_pasien").result(function(event, data, formatted) {
+		if (data) {
+		    var ooid = data[1];
+
+		    $.post('?mod=mutu_nh&cmd=getPasien&from=ppi', {ooid:ooid},
+				function (data) {
+                	var hasil = $.evalJSON(data);
+
+					if (hasil[0].status == '1') {
+						var pidList = document.getElementsByName('pid[]');
+						for(var i = 0; i < pidList.length; i++) {
+							if (hasil[1].pid == pidList[i].value) {
+								alert(hasil[1].nama_pasien+' Telah Berada Dilist !');
+								return false;
+							}
+						}
+
+                        addItem (0, hasil[1].pid, hasil[1].no_rm, hasil[1].nama_pasien, '', '', '', '', '', '', '', '', '', '', '', '', hasil[1].diagnosa, '');
+					} else
+                    	alert('Pasien Tidak Tersedia Di Sistem !');
+				}
+            );
+		}
+	});
+</script>
+
+
+<!-- END: mutu_list_ppi_sh_add.html -->

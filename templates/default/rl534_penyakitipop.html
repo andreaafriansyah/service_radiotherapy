@@ -1,0 +1,115 @@
+<!-- START: rl534_penyakitipop.html -->
+
+<script type="text/javascript">
+	function doXLS () {
+		$link = "cetak.php?mod=report_rl5_list&cmd=rl53_pennyakitranaprajal";
+		$link += "&tipe={VTIPE}";
+		$link += '&mydate='+frm.mydate.value;
+		$link += '&mydate2='+frm.mydate2.value;
+		$link += "&room_id="+frm.room_id.value;
+		$link += "&ifirm_id="+frm.ifirm_id.value;
+		$link += "&is_excel=yes";
+		$link += "&{SID}";
+
+		window.location.replace($link);
+	}
+
+</script>
+
+<!--
+<input type="button" name="print" id="print" value="Print" onClick="javascript:window.print();"/>
+-->
+
+<div class="general-container">
+
+	<form name="frm" id="frm" method="POST" action="index.php?mod=report_rl5_list&cmd=rl53_pennyakitranaprajal&tipe={VTIPE}" class="forms">
+		<header>{TITLE} - {SUBTITLE}</header>
+		<div class="padding-10 form-bg">
+			<fieldset class="fth">
+				<div>
+					<label class="float-fix">{PERIODE}</label>
+					<input type="text" class="float" style="width: 80px;" id="mydate" name="mydate" value="{TGL}" maxlength="10" size="10" />
+					<span class="float fas fa-calendar-alt append"  onclick="return showCalendar('mydate', 'dd-mm-y')"></span>
+					<span class="float text append" style="border-right: none;">Sampai</span>
+					<input type="text" class="float" style="width: 80px;" id="mydate2" name="mydate2" value="{TGL2}" maxlength="10" size="10" />
+					<span class="float fas fa-calendar-alt append"  onclick="return showCalendar('mydate2', 'dd-mm-y')"></span>
+				</div>
+			</fieldset>
+			<fieldset class="sxt">
+				<div>
+					<label>{ROOM}</label>
+					{CBROOM}
+				</div>
+			</fieldset>
+			<fieldset class="thd">
+				<div>
+					<label>{FIRM}</label>
+					{CBFIRM}
+				</div>
+			</fieldset>
+		</div>
+		<footer>
+			<div class="left">
+				<input type="button" class="btn btn-default" name="xls" id="xls" value="{{Ekspor Ke Excel}}" onclick="doXLS();" />
+			</div>
+			<input type="submit" class="btn btn-primary" name="view" id="view" value="{{Lihat}}" />
+		</footer>
+	</form>
+
+	<table width="100%" id="table_list" class="typ1 strp">
+		<thead>
+		<tr align="center">
+	        <th class="label" rowspan="2" width="5%">No</th>
+	        <th class="label" rowspan="2" width="9%">Kode ICD 10</th>
+	        <th class="label" rowspan="2" width="22%">Deskripsi</th>
+	        <th style="display:{DISP_RANAP}" class="label" colspan="2">{PKHMJK}</th>
+	        <th style="display:{DISP_RANAP}" class="label" colspan="2">{PKMMJK}</th>
+	        <!--th style="display:{DISP_RANAP}" class="label" rowspan="2">{JPKH}</th>
+	        <th style="display:{DISP_RANAP}" class="label" rowspan="2">{JPKM}</th-->
+					<th style="display:{DISP_RAJAL}" class="label" colspan="2">Pasien Baru Menurut Jenis Kelamin</td>
+					<th style="display:{DISP_RAJAL}" class="label" rowspan="2">Jumlah Kasus Baru</th>
+					<th style="display:{DISP_RAJAL}" class="label" rowspan="2">Jumlah Kunjungan</th>
+					<th style="display:{DISP_RANAP}" class="label" rowspan="2">Jumlah Pasien Keluar</th>
+			</tr>
+			<tr align="center">
+	        <th class="label" width="10%">LK</th>
+	        <th class="label" width="10%">PR</th>
+	        <th style="display:{DISP_RANAP}" class="label" width="10%">LK</th>
+	        <th style="display:{DISP_RANAP}" class="label" width="10%">PR</th>
+		</tr>
+			<tr align="center">
+	        <th>1</th>
+	        <th>2</th>
+	        <th>3</th>
+	        <th>4</th>
+	        <th>5</th>
+	        <th>6</th>
+					<th>7</th>
+					<th style="display:{DISP_RANAP}">8</th>
+							</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr>
+			<td align="center">{VNU}</td>
+			<td align="center">{VNDP}</td>
+			<td>{VGPP}</td>
+			<td style="display:{DISP_RANAP}" align="center">{VPKHMJKM}</td>
+			<td style="display:{DISP_RANAP}" align="center">{VPKHMJKF}</td>
+			<td style="display:{DISP_RANAP}" align="center">{VPKMMJKM}</td>
+			<td style="display:{DISP_RANAP}" align="center">{VPKMMJKF}</td>
+			<!--td style="display:{DISP_RANAP}" align="center">{JPKHL}</td>
+			<td style="display:{DISP_RANAP}" align="center">{JPKHD}</td-->
+			<td style="display:{DISP_RAJAL}" align="center">{VJML_L}</td>
+			<td style="display:{DISP_RAJAL}" align="center">{VJML_P}</td>
+			<td style="display:{DISP_RAJAL}" align="center">{VJML_LP}</td>
+			<td style="display:{DISP_RAJAL}" align="center">{VJML_LP}</td>
+			<td style="display:{DISP_RANAP}" align="center">{VJML_ALL}</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+	</table>
+
+</div>
+
+<!-- END: rl534_penyakitipop.html -->

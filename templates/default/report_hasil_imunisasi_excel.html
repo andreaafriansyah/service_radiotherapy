@@ -1,0 +1,78 @@
+<!-- start report_hasil_imunisasi_excel-->
+<table width="100%"  align="center"  >
+    <tr> 
+      <td width="65%" align="center">{RS NAME}<br />
+        {RS ADDRESS}, {RS CITY}<br />
+        {RS PHONE}<br />
+        <br />
+        REPORT HASIL IMUNISASI </td>
+    </tr>
+</table>
+<br>
+<table width="100%"  align="center"   >
+    <tr>
+        <th rowspan=3>NO</th>       
+        <th rowspan=3>NAMA BAYI</th>        
+        <th colspan=2>JENIS KELAMIN</th>        
+        <th rowspan=3>TGL LAHIR</th>        
+        <th colspan=2>NAMA ORANG TUA</th>       
+        <th rowspan=3>ALAMAT</th>       
+        <th colspan=10>TANGGAL VAKSINASI</th>       
+        <th colspan=4>ANAK SEKOLAH</th>     
+    </tr>
+    <tr>
+        <th rowspan=2> L </th>
+        <th rowspan=2> P </th>
+        <th rowspan=2> BAPAK </th>
+        <th rowspan=2> IBU </th>
+        <th colspan=5> POLIO </th>
+        <th rowspan=2> CAMPAK </th>
+        <th rowspan=2> HBO (0 < 7 HR) </th>
+        <th colspan=3> DPT-HB </th>
+        <th rowspan=2> DT </th>
+        <th rowspan=2> CAMPAK </th>
+        <th rowspan=2> TT. KELAS 2 </th>
+        <th rowspan=2> TT. KELAS 3 </th>
+    </tr>
+    <tr>
+        <th> BCG </th>
+        <th> 1 </th>
+        <th> 2 </th>
+        <th> 3 </th>
+        <th> 4 </th>
+        <th> 1 </th>
+        <th> 2 </th>
+        <th> 3 </th>
+    </tr>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr>
+        <td>{VNO}</td>
+        <td>{VNAMA_BAYI}</td>
+        <td>{VJK_L}</td>
+        <td>{VJK_P}</td>
+        <td>{VTGL_LAHIR}</td>
+        <td>{VBAPAK}</td>
+        <td>{VIBU}</td>
+        <td>{VALAMAT}</td>
+        <td>{VBCG}</td>
+        <td>{VPOLIO1}</td>
+        <td>{VPOLIO2}</td>
+        <td>{VPOLIO3}</td>
+        <td>{VPOLIO4}</td>
+        <td>{VCAMPAK}</td>
+        <td>{VHBO}</td>
+        <td>{VDPTHB_1}</td>
+        <td>{VDPTHB_2}</td>
+        <td>{VDPTHB_3}</td>
+        <td>{VSEKOLAH_DT}</td>
+        <td>{VSEKOLAH_CAMPAK}</td>
+    <td>{VSEKOLAH_TT_KLS2}</td>
+        <td>{VSEKOLAH_TT_KLS3}</td>
+    </tr>
+     <!-- END DYNAMIC BLOCK: row -->
+    <tfoot><tr><td colspan="22">{PREVNEXT}</td></tr></tfoot>
+ </table>   
+<br><br>
+<input type="button" value = "{Tutup}" onClick="JavaScript:window.close();"  >
+&nbsp;{SAVE_TO_EXCEL}
+<!-- end report_hasil_imunisasi_excel -->

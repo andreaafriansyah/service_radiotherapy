@@ -1,0 +1,73 @@
+<!-- START: persalinan_list.html -->
+
+<script language="javascript">
+    function disable_form (frm)
+    {
+    	alert('{ANDA_TIDAK_BISA_MENAMBAHKAN_RUANG_BERSALIN},\n {TAGIHAN_SUDAH_DIKONFIRMASI_OLEH_BAGIAN_KEUANGAN} \n {SILAHKAN_HUBUNGI_BAGIAN_KEUANGAN} !');
+    	frm.button.disabled = true;
+    	frm.button2.disabled = true;
+    }
+
+    function delete_row (rowid, obj, mode)
+    {
+        if (window.confirm('Are you sure?'))
+        {
+            var is_confirm = $(obj).parent().find("input#is_confirmed").val();
+            var location = $(obj).parent().find("input#location_" + mode + "_" + rowid).val();
+
+            if (is_confirm == "yes")
+                NewWindow("?mod=penata_rekening_frame&cmd=ganti_status&id=location_"  + mode + "_"  + rowid, "ganti_status", 300, 200, "no");
+            else
+                window.location.replace(location);
+        }
+    }
+
+    function set_val (valuex)
+    {
+        var obj = $("input#" + valuex).val();
+
+        window.location.replace(obj);
+    }
+</script>
+
+<div class="general-container" style="margin: 2px;">
+
+<form name="frm" id="frm" class="forms">
+    <table width="100%" class="typ1 strp">
+      <thead>
+        <tr>
+            <th width="9%">{NO}</th>
+            <th>{TGL}</th>
+            <th>{TDK}</th>
+            <th>{{User Input}}</th>
+            <th>{FUNGSI}</th>
+        </tr>
+      </thead>
+      <tbody>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <tr>
+            <td align="center">{VNO}</td>
+            <td align="center">{VTGL}</td>
+            <td>{VTDK}</td>
+            <td align="center">{VUSER}</td>
+            <td align="center">
+                {VFUNGSI}
+                <input type="hidden" value="{ISCONFM}" name="is_confirmed" id="is_confirmed" />
+                <input type="hidden" value="{LOCATIONEDIT}" name="location_edit_{ROWID}" id="location_edit_{ROWID}" />
+                <input type="hidden" value="{LOCATIONDEL}" name="location_del_{ROWID}" id="location_del_{ROWID}" />
+                {VFUNGSII}
+            </td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+      </tbody>
+    </table>
+
+    <footer>
+        {ADD}
+        {DLB}
+    </footer>
+</form>
+
+</div>
+
+<!-- END: persalinan_list.html -->

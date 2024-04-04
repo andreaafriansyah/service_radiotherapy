@@ -1,0 +1,94 @@
+<!-- start select_mst_lab_item -->
+<script type="text/javascript" src="assets/base/scripts/system/jquery.layout.min.js"></script>
+<script type="text/javascript">
+
+    $(document).ready(function () {
+
+        $('body').layout({ 
+            
+                applyDefaultStyles:     false
+            ,   center__paneSelector:   ".popwrap" 
+            ,   center__onresize:       "middleLayout.resizeAll" 
+
+        });
+
+        $('.popwrap').layout({ 
+            
+                applyDefaultStyles:     false
+            ,   center__paneSelector:   ".popcontent" 
+            ,   center__onresize:       "middleLayout.resizeAll" 
+            ,   north__paneSelector:    ".popheader" 
+            ,   north__size:            115
+            ,   north__resizable:       false
+            ,   north__closable:        false
+            ,   north__spacing_open:    0
+            ,   south__paneSelector:    ".popfooter" 
+            ,   south__size:            45
+            ,   south__resizable:       false
+            ,   south__closable:        false
+            ,   south__spacing_open:    0
+        });
+
+        $('.popcontent').perfectScrollbar();
+
+    });
+    function input_kode(kode)
+    {
+      window.close();
+    }
+
+</script>
+<div class="popwrap">
+
+    <div class="popheader clear">
+
+        <form class="forms clear" name="frm" action="?mod=laboratory_group_popup&cmd=popup_select_item&{SID}" method="post">
+            <header>Select Item</header>
+            <div class="padding-10 form-bg">
+                <fieldset>
+                    <div>
+                        <label>Search</label>
+                        <input class="float" style="width: 90%" type="text" name="keyw" id="keyw" />
+                        <input type="hidden" name="keyw_sta" id="keyw_sta" value="{VKEYSTA}" />
+                        <input class="float append button" name="button" type="submit"   value=" ... " />
+                    </div>
+                </fieldset>
+            </div>
+        </form>
+
+    </div>
+    <div class="popcontent">
+
+
+        <table width="100%" class="typ1 strp">
+
+        <thead align="center">
+
+        <th>Nama Item</th>
+        <th width="12%">Harga</th>
+        <th width="12%">Group</th>
+        <th width="10%">&nbsp;</th>
+        </thead>
+
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <tr align="center">
+        <td align="left">{VITEM}</td>
+        <td align="center">{VHARGA}</td>
+        <td align="center">{VGROUP}</td>
+        <td align="center">
+            <input type=button class="btn btn-small btn-default" value="Select" onClick="window.opener.list_cbsatuan({VKODES});input_kode();"></td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+        <tfoot>
+        <td colspan="4" align="center" class="paging">{PREVNEXT}</td>
+        </tfoot>
+        </table>
+    </div>
+
+    <div class="popfooter">
+      <footer><button class="btn btn-primary" onclick="window.close();">Tutup</button></footer>
+    </div>
+
+</div>
+
+<!-- end select_mst_lab_item -->

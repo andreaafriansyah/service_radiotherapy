@@ -1,0 +1,51 @@
+<!-- start tarif_visite_upload.html -->
+<div class="general-container">
+
+
+    <div style="float: left; width: 49%">
+        <form method="post" action="?mod=tarif_visite_upload&mode=download&{SID}" class="forms">
+            <header>{TITLE}</header>
+            <div class="padding-10 form-bg">
+                <fieldset>
+                    <div>
+                        <label>{Periode}</label>
+                        {CMBPERIODE}
+                    </div>
+                </fieldset>
+                <fieldset>
+                    <div>
+                        <label>{Company Type}</label>
+                        {CTIPE}
+                    </div>
+                </fieldset>
+            </div>
+            <footer>
+                <input class="btn btn-primary" type=submit value="Download CSV">
+            </footer>
+        </form>
+    </div>
+    <div style="float: right; width: 49%">
+        <form method="post" action="?mod=tarif_visite_upload&mode=upload&{SID}" enctype="multipart/form-data" class="forms">
+            <header>{TITLE2}</header>
+            <div class="padding-10 form-bg">
+                <fieldset>
+                    <div>
+                        <label>{Periode}</label>
+                        {CMBPERIODEUPLOAD}
+                    </div>
+                </fieldset>
+                <fieldset>
+                    <div>
+                        <label>CSV</label>
+                        <span style="padding: 2px 0px;"><input type="file" name="file"></span>
+                    </div>
+                </fieldset>
+            </div>
+            <footer>
+                <input class="btn btn-primary" type=submit value="Upload CSV">
+            </footer>
+        </form>
+    </div>
+
+</div>
+<!-- end tarif_visite_upload.html -->

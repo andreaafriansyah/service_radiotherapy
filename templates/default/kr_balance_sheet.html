@@ -1,0 +1,56 @@
+<!-- start kr_balance_sheet -->
+<div align="center">
+  <h3>Neraca (Balance Sheet)<br>
+    {RS NAME}</h3>
+    
+  Periode Tahun {VTHN}<br>&nbsp;<br>
+  
+</div>
+<table cellspacing="0"  width="1550" >
+  <tr > 
+    <td> <table cellspacing="0"  width="100%" >
+        <tr align="center" bgcolor="#C0C0C0"> 
+          <td  class="bgborder">No.</td>
+          <td class="bgborder1">COA</td>
+          <td class="bgborder">Description</td>
+          <td class="bgborder2">Beginning Balance</td>
+          <td class="bgborder2">Tahun {VTHN} (Rp.)</td>
+        </tr>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <tr > 
+          <td align="right" class="bgborder">{VNO}</td>
+          <td class="bgborder1">{VCOA}</td>
+          <td class="bgborder">{VDESC}</td>
+          <td align="right" class="bgborder2">{SBLN}</td>
+          <td align=right class="bgborder2">{STHN}</td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+        <tr > 
+          <td colspan="5" align="right" class="bgborder1">&nbsp;</td>
+        </tr>
+      </table></td>
+	  <td width="15">&nbsp;</td>
+    <td> <table cellspacing="0"  width="100%" >
+        <tr align="center" bgcolor="#C0C0C0"> 
+          <td  class="bgborder">No.</td>
+          <td class="bgborder1">COA</td>
+          <td class="bgborder">Description</td>
+          <td class="bgborder2">Beginning Balance</td>
+          <td class="bgborder2">Tahun {VTHN} (Rp.)</td>
+        </tr>
+        <!-- BEGIN DYNAMIC BLOCK: row2 -->
+        <tr > 
+          <td align="right" class="bgborder">{VNO}</td>
+          <td class="bgborder1">{VCOA}</td>
+          <td class="bgborder">{VDESC}</td>
+          <td align="right" class="bgborder2">{SBLN}</td>
+          <td align=right class="bgborder2">{STHN}</td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: row2 -->
+        <tr > 
+          <td colspan="5" align="right" class="bgborder1">&nbsp;</td>
+        </tr>
+      </table></td>
+  </tr>
+</table>
+<!-- end kr_balance_sheet -->

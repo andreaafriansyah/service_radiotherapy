@@ -1,0 +1,114 @@
+<!-- start lap_dokter_rujuk_rad.html-->
+<script language="JavaScript">
+function test(locid)
+{
+	popFullScreen("?mod=laboratorium_list_order_search_detail&locid="+locid+"&{SID}");
+}
+</script>
+<body onLoad="{ONLOAD}">
+<div class="general-container">
+
+    <form method="GET" name="frm"  class="forms">
+        <input type="hidden" name="mod" value="{VMOD}">
+        <input type="hidden" name="cmd" value="lap_dokter_rujukan">
+        <header>Laporan Dokter Pengirim Radiologi</header>
+        <input type="hidden" name="dolist" value="yes">
+        <div class="padding-10 form-bg">
+            <fieldset class="hlf">
+                <div>
+                    <label class="float-fix">{Perioda_Tanggal}</label>
+                    <select class="float" style="width: 10%;" name="d">{D}</select>
+                    <select class="float" style="width: 20%;" name="m">{M}</select>
+                    <select class="float" style="width: 12%;" name="y">{Y}</select>
+                    <span class="float" style="width: 15%; text-align: center;">{Sampai} </span>
+                    <select class="float" style="width: 10%;" name="d2">{D2}</select>
+                    <select class="float" style="width: 20%;" name="m2">{M2}</select>
+                    <select class="float" style="width: 12%;" name="y2">{Y2}</select>
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label>Asal Dokter Pengirim</label>
+                    <span>
+                        <input type="radio" name="rad_asal_dok" id="rad_asal_dok" value="all" onClick="this.form.submit();" {CHECK_RAD_ASAL_DOK_ALL}/> {ALL}
+                        <input type="radio" name="rad_asal_dok" id="rad_asal_dok" value="in" onClick="this.form.submit();" {CHECK_RAD_ASAL_DOK_IN}/> {IN}
+                        <input type="radio" name="rad_asal_dok" id="rad_asal_dok" value="out" onClick="this.form.submit();" {CHECK_RAD_ASAL_DOK_OUT}/> {OUT}
+                    </span>
+                </div>
+            </fieldset>
+            <div class="clear-fix"></div>
+            <fieldset class="hlf">
+                <div>
+                    <label>Dokter Pengirim</label>
+                    {CB_VDOK}
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label>Kategori</label>
+                    {CB_KAT}
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            {SAVE_TO_EXCEL}
+            <input class="btn btn-primary" type="submit" name="login_button"  value="{Lihat}" onClick="if(!checkBlank(frm.lpgid)) return false;document.frm.login_button.disabled=true;document.frm.login_button.bgcolor='#ABB4CC';document.frm.login_button.value='PLEASE WAIT ....';document.frm.submit();">
+        </footer>
+    </form>
+
+    <table width="100%" class="typ1 strp">
+      <thead> 
+      <tr>
+        <th width="5%">{NO}</th>
+        <th width="5%">Tgl. Transaksi</th>
+        <th width="10%">NO. ORDER / NO. FOTO</th>
+        <th>NAMA DOKTER PENGIRIM</th>
+        <th>No RM</th>
+        <th>NAMA PASIEN</th>
+        <th>LOKASI ORDER</th>
+        <th>DOKER YG MERAWAT (DPJP)</th>
+        <th>NAMA INSTANSI</th>
+        <th>RS DOKTER PENGIRIM</th>
+        <th>Kategori</th>
+    	<th>Treatment</th>
+        <th width="10%">{JUMLAH_RP}</th>
+        <!--th width="10%">Komisi Dokter</th>
+    	<th> Status </th-->
+      </tr> 
+      </thead>
+      <tbody>
+       <!--tr style="background: #eee;"><td colspan="3" style="text-align: center; color: #F00; border-bottom: 1px solid #99BBE8; padding: 10px;">{KOSONG}</td></tr0-->
+      	<!-- BEGIN DYNAMIC BLOCK: row -->
+      	<tr> 
+       	    <td align="center">{VNO}</td>
+            <td align="center">{VTGL_TRX}</td>
+            <td>{VNO_ORDER}</td>
+    		<td>{VNAMA_DOKTER}</td>
+            <td>{VNO_RM}</td>
+            <td>{VPASIEN}</td>
+            <td>{VRUANG}</td>
+            <td>{VDPJP}</td>
+            <td>{VINSTANSI}</td>
+            <td>{VRS_DOKTER_PENGIRIM}</td>
+            <td>{vkategori}</td>
+    		<td>{vtretament}</td>
+            <td align="right">{VJUMLAH_RP}</td>
+            <!--td align="right">{VKOMISI}</td>
+    		<td>{VSTATUS}</td-->
+        </tr>
+    	<!-- END DYNAMIC BLOCK: row -->
+      	
+      	<tr style="font-weight: bold;">
+      	  <td align="right" colspan="6">TOTAL </td>
+      	  <td align="right">{VTOTAL_ORDER}</td>
+          <!--td align="right">{VTOTAL_KOMISI}</td>
+    	  <td></td-->
+        </tr>
+    	</tbody>
+        <tfoot>
+            <tr><td colspan="13" class="paging">{PREVNEXT}</td></tr>
+        </tfoot> 
+    </table>
+
+</div>
+<!-- end lap_dokter_rujuk_rad.html-->

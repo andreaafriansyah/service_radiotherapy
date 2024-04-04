@@ -1,0 +1,155 @@
+<!-- start transaksi_farmasi_updateSession -->
+<table class="dhtmlxGrid" height="160px" id="gridTransaksi" imgpath="assets/dhtmlx/codebase/imgs/" style="width:100%;" lightnavigation="true">
+<thead>
+	<tr>
+		<th>No</th>
+		<th>&nbsp;</th>
+		<th width="300px">{Nama Obat}</th>
+		<th>{Jml}</th>
+	    <th width="50px">{Satuan}</th>
+	    <th width="100px">{Harga Jual}</th>
+	    <th width="100px">{Sub Total}</th>
+	    <th width="175px">{Signa}</th>
+	    <th width="425px">{Signa Tambahan}</th>
+	    <th width="175px">{Dosis}</th>
+	    <th width="250px">{Peringatan}</th>
+	    <th width="125px">{Jaminan}</th>
+	    <th width="100px">{Asal Items}</th>
+	    <th>{Stok Available}</th>
+	    <th>&nbsp;</th>
+	</tr>
+</thead>
+<tbody>
+<!-- BEGIN DYNAMIC BLOCK: row -->
+	<tr id="{vno}" {selected}>
+	  <td type="ro">{vno}</td>
+	  <td type="ro">{vnod}</td>
+	  <td>{vnamaobat}</td>
+	  <td type="ed">{vjml}</td>
+	  <td>{vsat}</td>
+	  <td style="text-align:right">{vhargajual}</td>
+	  <td style="text-align:right" type="ro">{vsubtotal}</td>
+	  <td type="coro">{vsigna}</td>
+	  <td>{vsigna+}</td>
+	  <td>{vdosis}</td>
+	  <td>{vperingatan}</td>
+	  <td>{vjaminan}</td>
+	  <td type="ro">{vasalitems}</td>
+	  <td type="ro">{vstok}</td>
+	  <td align="center">{del}</td>
+	</tr>
+	<!-- BEGIN DYNAMIC BLOCK: racikan -->
+	<tr id="{vno2}" {selected2}>
+	  <td type="ro">&nbsp;</td>
+	  <td type="ro">{vnod2}</td>
+	  <td>{vnamaobat2}</td>
+	  <td>{vjml2}</td>
+	  <td>{vsat2}</td>
+	  <td style="text-align:right">{vhargajual2}</td>
+	  <td style="text-align:right" type="ro">{vsubtotal2}</td>
+	  <td>&nbsp;</td>
+	  <td>&nbsp;</td>
+	  <td>&nbsp;</td>
+	  <td>&nbsp;</td>
+	  <td>{vjaminan}</td>
+	  <td type="ro">{vasalitems}</td>
+	  <td type="ro">{vstok}</td>
+	  <td align="center">{del2}</td>
+	</tr>
+	  <!-- END DYNAMIC BLOCK: racikan -->
+<!-- END DYNAMIC BLOCK: row -->
+</tbody>
+</table>
+<table width="100%">
+	<tr>
+	  <td width="10%" class="label">{Total Embalase}</td>
+	  <td width="30%"><input type="text" name="embalase" id="embalase" value='{vembalase}' style="width:42%;text-align:right;" />
+	    R/ :
+  <input type="text" name="totr" id="totr" value='{vtotr}' style="width:42%;text-align:right;" /></td>
+	  <td width="15%" class="label">{Total Jaminan}</td>
+	  <td width="15%"><input type="text" name="total_dijamin" id="total_dijamin" value='{vtotal_dijamin}' style="width:100%;text-align:right;" /></td>
+	  <td class="label"><b>{T O T A L B A Y A R}</b></td>
+	  <td><input type="text" name="total_nett" id="total_nett" value='{vtotal_nett}' style="width:100%;text-align:right;" /></td>
+	  </tr>
+	<tr>
+	  <td class="label">{Biaya Lain}</td>
+	  <td><input type="text" name="biaya_lain" id="biaya_lain" value='{vbiaya_lain}' style="width:100%;text-align:right;" /></td>
+	  <td width="15%" class="label">{Total Disc} </td>
+	  <td><input type="text" name="total_potongan" id="total_potongan" value='{vtotal_potongan}' style="width:100%;text-align:right;" /></td>
+	  <td>&nbsp;</td>
+	  <td>&nbsp;</td>
+	  </tr>
+	<tr>
+	  <td class="label">{Total} </td>
+	  <td><input type="text" name="total" id="total" value='{vtotal}' style="width:100%;text-align:right;" /></td>
+	  <td class="label">{Total Setelah Disc} </td>
+	  <td><input type="text" name="total_setelah_potongan" id="total_setelah_potongan" value='{vtotal_setelah_potongan}' style="width:100%;text-align:right;" /></td>
+	  <td>&nbsp;</td>
+	  <td>&nbsp;</td>
+	  </tr>
+</table>
+<script>
+function doOnCellEdit(stage, rowId, cellInd) {	
+	var kol = mygrid.getSelectedCellIndex();
+	if (stage == 1) {
+		$(window).keypress(function(event) {
+			if ((event.which == 13)){		
+				alert(cellInd);		
+				if(cellInd==4) { // Jumlah item
+					var val = mygrid.cells(rowId,3).getValue();
+					updateSession(rowId,3,val);
+				}else if(cellInd==5) { // satuan
+					var val = mygrid.cells(rowId,4).getValue();
+					updateSession(rowId,4,val);
+				}else if(cellInd==6) { // harga jual
+					var val = mygrid.cells(rowId,5).getValue();
+					updateSession(rowId,5,val);
+				}else if(cellInd==8) { // signa
+					var val = mygrid.cells(rowId,7).getValue();
+					updateSession(rowId,7,val);
+				}else if(cellInd==9) { // signa tambahan
+					var val = mygrid.cells(rowId,8).getValue();
+					updateSession(rowId,8,val);
+				}else if(cellInd==10) { // dosis
+					var val = mygrid.cells(rowId,9).getValue();
+					updateSession(rowId,9,val);
+				}else if(cellInd==11) { // warning
+					var val = mygrid.cells(rowId,10).getValue();
+					updateSession(rowId,10,val);
+				}				
+			}
+		});
+    } 
+    return true;
+}
+
+mygrid = new dhtmlXGridFromTable('gridTransaksi');
+mygrid.attachEvent("onEditCell", doOnCellEdit);
+mygrid.setColTypes("ro,ro,ed,ed,ed,ed,ro,co,co,co,co,ro,ro,ro,ro");
+mygrid.setColSorting("int,str,str,int,str,int,int,str,str,str,str,str,str,int,str");
+
+// SIGNA 
+<!-- BEGIN DYNAMIC BLOCK: dynSigna -->
+mygrid.getCombo(7).put('{signaName}', '{signaName}');
+<!-- END DYNAMIC BLOCK: dynSigna -->
+
+// SIGNA+
+<!-- BEGIN DYNAMIC BLOCK: dynSignaPlus -->
+mygrid.getCombo(8).put('{signaName+}', '{signaName+}');
+<!-- END DYNAMIC BLOCK: dynSignaPlus -->
+
+// DOSIS
+<!-- BEGIN DYNAMIC BLOCK: dynDosis -->
+mygrid.getCombo(9).put('{dosisName}', '{dosisName}');
+<!-- END DYNAMIC BLOCK: dynDosis -->
+
+// WARNING
+<!-- BEGIN DYNAMIC BLOCK: dynWarning -->
+mygrid.getCombo(10).put('{warningName}', '{warningName}');
+<!-- END DYNAMIC BLOCK: dynWarning -->
+
+mygrid.enableMultiselect(true);
+
+{selectedRow}
+</script>
+<!-- end transaksi_farmasi_updateSession -->

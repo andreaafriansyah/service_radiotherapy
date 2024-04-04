@@ -1,0 +1,108 @@
+<!-- START: rajal_odc_print.html -->
+
+<script type="text/javascript">
+	$(document).ready(function(){
+	  meh_alus();
+	});
+
+	function meh_alus(){
+	  $("input,textarea,select").each(function(){MWJ_findObj($(this).attr("readonly","readonly"))});
+	  $("input,textarea,select").each(function(){MWJ_findObj($(this).css("border","none"))});
+	  $("input,textarea,select").each(function(){MWJ_findObj($(this).css("background-color","white"))});
+	  $("input[type='radio'],input[type='checkbox']").each(function(){MWJ_findObj($(this).attr("disabled","disabled"))});
+	  $('input[type=radio]').each(function () {
+	      var sThisVal = (this.checked ? $(this).replaceWith("<img src='images/ceklist.gif'></img>") : "");
+	  });
+	  $('input[type=radio]').each(function () {
+	      var sThisVal = (this.checked ? $(this).replaceWith("<img src='images/ceklist.gif'></img>") : "");
+	  });
+	  $('input[type=checkbox]').each(function () {
+	      var sThisVal = (this.checked ? $(this).replaceWith("<img src='images/ceklist.gif'></img>") : "");
+	  });
+	  $('input[type=text]').each(function () {
+	      $(this).replaceWith("&nbsp;"+$(this).val()+"");
+	  });
+	  var nama_dok = [];
+	  var x = 1;
+	  var y = 1;
+	  x = parseInt(x);
+	  y = parseInt(y);
+	  $("select").each(function(){
+	    //alert(this.options[this.selectedIndex].text);
+	    var isiNama = this.options[this.selectedIndex].text;
+	    $(this).replaceWith(isiNama);
+	  });
+	  $("input[type='button'],button,input[src='images/mark1.gif']").each(function(){MWJ_findObj($(this).css("display",""))});
+	}
+
+</script>
+
+<style type="text/css">
+	table tr th { vertical-align: middle; }
+	h2 span { text-transform: uppercase; font-weight: bold; }	
+</style>
+
+<div class="print_function" id="divButtons" >  
+    <input name="Submit" type="submit" value="Print" onclick="window.print();">
+    <input type="button" value="Close" onClick="JavaScript:window.close();">
+</div>
+
+<div id="previews" class="print" style="font-size:12pt;">
+	<head>
+        <h1 style="text-transform: uppercase;">List K3</h1>
+    </head>
+    <table width="100%" style="border: 1px solid;">
+        <thead>
+            <tr>
+                <th style="border: 1px solid;">No</th>
+                <th style="border: 1px solid;" width="10%">Tanggal Kejadian</th>
+                <th style="border: 1px solid;" width="10$">Waktu Kejadian</th>
+                <!-- <th style="border: 1px solid;">Tempat Kejadian</th> -->
+                <!-- <th style="border: 1px solid;">Jenis Kejadian</th>
+                <th style="border: 1px solid;">Cedera </th>
+                <th style="border: 1px solid;">Nama</th>
+                <th style="border: 1px solid;">NIK</th>
+                <th style="border: 1px solid;">Jenis Kelamin</th>
+                <th style="border: 1px solid;">Usia</th>
+                <th style="border: 1px solid;">Jabatan</th>
+                <th style="border: 1px solid;">Unit Kerja</th>
+                <th style="border: 1px solid;">Jenis Cedera</th> -->
+                <th style="border: 1px solid;" width="30%">DETAIL KORBAN KECELAKAAN</th>
+                <th style="border: 1px solid;">Kronologis Kejadian</th>
+                <th style="border: 1px solid;">Pelapor</th>
+                <th style="border: 1px solid;" width="7%">Tanggal Di Laporkan</th>
+                <th style="border: 1px solid;">Penyebab</th>
+                <th style="border: 1px solid;">Tindakan</th>
+                <th style="border: 1px solid;">Catatan</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr>
+                <td style="border: 1px solid;" align="center">{VNO}</td>
+                <td style="border: 1px solid;">{VTANGGAL}</td>
+                <td style="border: 1px solid;">{VWAKTU}</td>
+                <!-- <td style="border: 1px solid;">{VTEMPAT}</td> -->
+                <td style="border: 1px solid;">{DETAIL_KEJADIAN}</td>
+                <!-- <td style="border: 1px solid;">{VJENIS}</td>
+                <td style="border: 1px solid;">{VCEDERA}</td>
+                <td style="border: 1px solid;">{VNAMA}</td>
+                <td style="border: 1px solid;">{VNIK}</td>
+                <td style="border: 1px solid;">{VJK}</td>
+                <td style="border: 1px solid;">{VUSIA}</td>
+                <td style="border: 1px solid;">{VJABATAN}</td>
+                <td style="border: 1px solid;">{VUNIT}</td>
+                <td style="border: 1px solid;">{VJCEDERA}</td> -->
+                <td style="border: 1px solid;">{VKRONOLOGIS}</td>
+                <td style="border: 1px solid;">{VPELAPOR}</td>
+                <td style="border: 1px solid;">{VTANGGALLAPOR}</td>
+                <td style="border: 1px solid;">{VPENYEBAB}</td>
+                <td style="border: 1px solid;">{VTINDAKAN}</td>
+                <td style="border: 1px solid;">{VCATATAN}</td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+    </table>
+</div>
+
+<!-- END: rajal_odc_print.html -->

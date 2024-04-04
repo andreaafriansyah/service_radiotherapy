@@ -1,0 +1,67 @@
+<!-- start transfer_update_tarif.html -->
+
+<script>
+function check_all(myval)
+{
+	var bphid_count = {bphid_count};
+		
+	for (i=1;i<=bphid_count;i++)
+	{
+		if(myval==true)
+		{
+			document.getElementById('bphid['+i+']').checked = true;
+		}
+		else
+		{
+			document.getElementById('bphid['+i+']').checked = false;
+		}
+	}
+}
+</script>
+
+<h1>{TITLE}</h1>
+
+<form name="frm" action="?mod=hotelservice_popup&cmd=act_update_tarif&regpid={REGPID}&new_hbid={NEW_HBID}&hbid={HBID}&{SID}" method="post">
+<table width="100%"    >
+  <tr> 
+    <td class="label">{Kelas Baru}</td>
+    <td>{VKelas Baru}</td>
+  </tr>
+  <tr> 
+    <td class="label">{Kelas Lama}</td>
+    <td>{VKelas Lama}</td>
+  </tr>
+</table>
+
+<table width="100%">
+    <tr>
+        <th width="10"><input name="chkall" type="checkbox" value="t" onchange="check_all(this.checked)" /></th>
+        <th>Komponen tarif yang akan di update</th>
+    </tr>
+    <!-- BEGIN DYNAMIC BLOCK: row -->    
+    <tr>
+        <td><input name="bphid[{VNO}]" id="bphid[{VNO}]" type="checkbox" value="{VBPHID}" /></td>
+        <td>{VKOMP}</td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: row -->    
+</table>	
+        
+<table width="100%">
+  <tr> 
+    <td colspan="2">
+    	Tarif kelas yang baru lebih tinggi dari taris kelas lama. <br>
+        Klik tombol YA jika tarif kelas yang lama diubah sesuai dengan tarif kelas yang baru. <br />
+        Klik tombol BATAL untuk membatalkan proses transfer. <br />
+    </td>
+  </tr>
+</table>
+
+<input name="ya" type="submit" value="YA (Transfer dan Update Tarif)" />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+<input name="ya" type="button" value="TIDAK (Transfer Tanpa Merubah Tarif)" onclick="window.location.replace('?mod=act_pasien_transfer&regpid={REGPID}&hbid={HBID}&pid=&nama=&new_hbid={NEW_HBID}&skip_update=t');" />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+<input name="batal" type="button" value="BATAL" onclick="window.close()" />
+
+</form>
+
+<!-- end transfer_update_tarif.html -->

@@ -1,0 +1,345 @@
+<!-- start form_recovery_room_events -->
+<script language="javascript">
+function _score_after(cat, id, score, nilai)
+{		
+	tiba_di_rr = GetObjectByName('tiba_di_rr');
+	score_15 = GetObjectByName('score_15');
+	keluar_dr_rr = GetObjectByName('keluar_dr_rr');
+	vnilai = GetObjectByName(nilai);
+	vvnilai = GetObjectByName('v'+nilai);
+	
+	if(cat==1)
+	{		
+		if(id.checked) tiba_di_rr.value = parseInt(tiba_di_rr.value) + parseInt(score);			
+		else tiba_di_rr.value = parseInt(tiba_di_rr.value) - parseInt(score);				
+	}
+	if(cat==2)
+	{
+		if(id.checked) score_15.value = parseInt(score_15.value) + parseInt(score);
+		else score_15.value = parseInt(score_15.value) - parseInt(score);
+	}
+	if(cat==3)
+	{
+		if(id.checked) keluar_dr_rr.value = parseInt(keluar_dr_rr.value) + parseInt(score);
+		else keluar_dr_rr.value = parseInt(keluar_dr_rr.value) - parseInt(score);
+	}
+	
+	if(id.checked) {
+		vnilai.value = id.value;
+		vvnilai.innerHTML = id.value;
+	} else {
+		vnilai.value = -1;
+		vvnilai.innerHTML = "";
+	}
+	
+}
+</script>
+
+<form name="frm" id="frm" action="?mod=dok_keperawatan_frame&cmd=form_recovery_room_events_act&cmd_to={v_cmd_to}" method="post">
+<input name="regpid" type="hidden" value="{vregpid}" />
+<input name="pid" type="hidden" value="{vpid}" />
+<div class="tableInfo" style="margin:0;">Post Anesthetic Score</div>
+<table width="100%"  align="center"   >
+  <tr>
+    <thead>
+		<th colspan="2" align="center" >SCORE</th>
+    <th align="center" >KRITERIA</th>
+    <th colspan="2" align="center" >TIBA DI RR </th>
+    <th colspan="2" align="center" >15'</th>
+    <th colspan="2" align="center" >KELUAR DARI RR </th>
+  	</thead>
+	</tr>
+  <tr>
+    <td width="15%" rowspan="3" valign="middle">Motorik</td>
+    <td width="3%" align="center">2</td>
+    <td>Dapat menggerakan 4 ekstermitas </td>
+    <td width="2%" align="center"><input type="checkbox" {text_mode}    name="motorik_1_tiba_di_rr" value="2" {motorik_1_tiba_di_rr} onclick="_score_after(1, this, 2, 'vmotorik_1_tiba_di_rr');" /></td>
+    <td width="2%" align="center">
+      <input name="vmotorik_1_tiba_di_rr" type="hidden" value="{vmotorik_1_tiba_di_rr}" size="2" />
+	  <a name="vvmotorik_1_tiba_di_rr" id="vvmotorik_1_tiba_di_rr">{vvmotorik_1_tiba_di_rr}</a> </td>
+    <td width="2%" align="center"><input type="checkbox" {text_mode}    name="motorik_1_15" value="2" {motorik_1_15} onclick="_score_after(2, this, 2, 'vmotorik_1_15');" /></td>
+    <td width="2%" align="center">
+      <input name="vmotorik_1_15" type="hidden" value="{vmotorik_1_15}" size="3" />
+      <a name="vvmotorik_1_15" id="vvmotorik_1_15">{vvmotorik_1_15}</a></td>
+    <td width="2%" align="center"><input type="checkbox" {text_mode}    name="motorik_1_keluar_dr_rr" value="2" {motorik_1_keluar_dr_rr} onclick="_score_after(3, this, 2, 'vmotorik_1_keluar_dr_rr');" /></td>
+    <td width="2%" align="center">
+      <input name="vmotorik_1_keluar_dr_rr" type="hidden" value="{vmotorik_1_keluar_dr_rr}" size="3" />        
+      <a name="vvmotorik_1_keluar_dr_rr" id="vvmotorik_1_keluar_dr_rr">{vvmotorik_1_keluar_dr_rr}</a></td>
+  </tr>
+  <tr>
+    <td align="center">1</td>
+    <td>Dapat menggerakan 2 ekstermitas </td>
+    <td align="center"><input type="checkbox" {text_mode}    name="motorik_2_tiba_di_rr" value="1" {motorik_2_tiba_di_rr} onclick="_score_after(1, this, 1, 'vmotorik_2_tiba_di_rr');" /></td>
+    <td align="center">
+      <input name="vmotorik_2_tiba_di_rr" type="hidden" value="{vmotorik_2_tiba_di_rr}" size="2" />
+      <a name="vvmotorik_2_tiba_di_rr" id="vvmotorik_2_tiba_di_rr">{vvmotorik_2_tiba_di_rr}</a></td>
+    <td align="center"><input type="checkbox" {text_mode}    name="motorik_2_15" value="1" {motorik_2_15} onclick="_score_after(2, this, 1, 'vmotorik_2_15');" /></td>
+    <td align="center">
+      <input name="vmotorik_2_15" type="hidden" value="{vmotorik_2_15}" size="3" />        
+      <a name="vvmotorik_2_15" id="vvmotorik_2_15">{vvmotorik_2_15}</a></td>
+    <td align="center"><input type="checkbox" {text_mode}    name="motorik_2_keluar_dr_rr" value="1" {motorik_2_keluar_dr_rr} onclick="_score_after(3, this, 1, 'vmotorik_2_keluar_dr_rr');" /></td>
+    <td align="center">
+      <input name="vmotorik_2_keluar_dr_rr" type="hidden" value="{vmotorik_2_keluar_dr_rr}" size="3" />        
+      <a name="vvmotorik_2_keluar_dr_rr" id="vvmotorik_2_keluar_dr_rr">{vvmotorik_2_keluar_dr_rr}</a></td>
+  </tr>
+  <tr>
+    <td align="center">0</td>
+    <td>Tidak dapat menggerakan ekstermitas</td>
+    <td align="center"><input type="checkbox" {text_mode}  name="motorik_3_tiba_di_rr" value="0" {motorik_3_tiba_di_rr} onclick="_score_after(1, this, 0, 'vmotorik_3_tiba_di_rr');" /></td>
+    <td align="center">
+      <input name="vmotorik_3_tiba_di_rr" type="hidden" value="{vmotorik_3_tiba_di_rr}" size="2" />
+      <a name="vvmotorik_3_tiba_di_rr" id="vvmotorik_3_tiba_di_rr">{vvmotorik_3_tiba_di_rr}</a></td>
+    <td align="center"><input type="checkbox" {text_mode}  name="motorik_3_15" value="0" {motorik_3_15} onclick="_score_after(2, this, 0, 'vmotorik_3_15');" /></td>
+    <td align="center">
+      <input name="vmotorik_3_15" type="hidden" value="{vmotorik_3_15}" size="3" />        
+      <a name="vvmotorik_3_15" id="vvmotorik_3_15">{vvmotorik_3_15}</a></td>
+    <td align="center"><input type="checkbox" {text_mode}  name="motorik_3_keluar_dr_rr" value="0" {motorik_3_keluar_dr_rr} onclick="_score_after(3, this, 0, 'vmotorik_3_keluar_dr_rr');" /></td>
+    <td align="center">
+      <input name="vmotorik_3_keluar_dr_rr" type="hidden" value="{vmotorik_3_keluar_dr_rr}" size="3" />        
+      <a name="vvmotorik_3_keluar_dr_rr" id="vvmotorik_3_keluar_dr_rr">{vvmotorik_3_keluar_dr_rr}</a></td>
+  </tr>
+  <tr>
+    <td width="15%" rowspan="3" valign="middle">Respirasi</td>
+    <td width="3%" align="center">2</td>
+    <td>Mampu nafas dalam dan batuk </td>
+    <td align="center"><input type="checkbox" {text_mode}  name="respirasi_1_tiba_di_rr" value="2" {respirasi_1_tiba_di_rr} onclick="_score_after(1, this, 2, 'vrespirasi_1_tiba_di_rr');" /></td>
+    <td align="center">
+      <input name="vrespirasi_1_tiba_di_rr" type="hidden" value="{vrespirasi_1_tiba_di_rr}" size="2" />
+      <a name="vvrespirasi_1_tiba_di_rr" id="vvrespirasi_1_tiba_di_rr">{vvrespirasi_1_tiba_di_rr}</a></td>
+    <td align="center"><input type="checkbox" {text_mode}  name="respirasi_1_15" value="2" {respirasi_1_15} onclick="_score_after(2, this, 2, 'vrespirasi_1_15');" /></td>
+    <td align="center">
+      <input name="vrespirasi_1_15" type="hidden" value="{vrespirasi_1_15}" size="3" />        
+      <a name="vvrespirasi_1_15" id="vvrespirasi_1_15">{vvrespirasi_1_15}</a></td>
+    <td align="center"><input type="checkbox" {text_mode}  name="respirasi_1_keluar_dr_rr" value="2" {respirasi_1_keluar_dr_rr} onclick="_score_after(3, this, 2, 'vrespirasi_1_keluar_dr_rr');" /></td>
+    <td align="center">
+      <input name="vrespirasi_1_keluar_dr_rr" type="hidden" value="{vrespirasi_1_keluar_dr_rr}" size="3" />        
+      <a name="vvrespirasi_1_keluar_dr_rr" id="vvrespirasi_1_keluar_dr_rr">{vvrespirasi_1_keluar_dr_rr}</a></td>
+  </tr>
+  <tr>
+    <td align="center">1</td>
+    <td>Sesak nafas / nafas terbatas </td>
+    <td align="center"><input type="checkbox" {text_mode}  name="respirasi_2_tiba_di_rr" value="1" {respirasi_2_tiba_di_rr} onclick="_score_after(1, this, 1, 'vrespirasi_2_tiba_di_rr');" /></td>
+    <td align="center">
+      <input name="vrespirasi_2_tiba_di_rr" type="hidden" value="{vrespirasi_2_tiba_di_rr}" size="2" />
+      <a name="vvrespirasi_2_tiba_di_rr" id="vvrespirasi_2_tiba_di_rr">{vvrespirasi_2_tiba_di_rr}</a></td>
+    <td align="center"><input type="checkbox" {text_mode}  name="respirasi_2_15" value="1" {respirasi_2_15} onclick="_score_after(2, this, 1, 'vrespirasi_2_15');" /></td>
+    <td align="center">
+      <input name="vrespirasi_2_15" type="hidden" value="{vrespirasi_2_15}" size="3" />        
+      <a name="vvrespirasi_2_15" id="vvrespirasi_2_15">{vvrespirasi_2_15}</a></td>
+    <td align="center"><input type="checkbox" {text_mode}  name="respirasi_2_keluar_dr_rr" value="1" {respirasi_2_keluar_dr_rr} onclick="_score_after(3, this, 1, 'vrespirasi_2_keluar_dr_rr');" /></td>
+    <td align="center">
+      <input name="vrespirasi_2_keluar_dr_rr" type="hidden" value="{vrespirasi_2_keluar_dr_rr}" size="3" />        
+      <a name="vvrespirasi_2_keluar_dr_rr" id="vvrespirasi_2_keluar_dr_rr">{vvrespirasi_2_keluar_dr_rr}</a></td>
+  </tr>
+  <tr>
+    <td align="center">0</td>
+    <td>Apnoe</td>
+    <td align="center"><input type="checkbox" {text_mode}  name="respirasi_3_tiba_di_rr" value="0" {respirasi_3_tiba_di_rr} onclick="_score_after(1, this, 0, 'vrespirasi_3_tiba_di_rr');" /></td>
+    <td align="center">
+      <input name="vrespirasi_3_tiba_di_rr" type="hidden" value="{vrespirasi_3_tiba_di_rr}" size="2" />
+      <a name="vvrespirasi_3_tiba_di_rr" id="vvrespirasi_3_tiba_di_rr">{vvrespirasi_3_tiba_di_rr}</a></td>
+    <td align="center"><input type="checkbox" {text_mode}  name="respirasi_3_15" value="0" {respirasi_3_15} onclick="_score_after(2, this, 0, 'vrespirasi_3_15');" /></td>
+    <td align="center">
+      <input name="vrespirasi_3_15" type="hidden" value="{vrespirasi_3_15}" size="3" />        
+      <a name="vvrespirasi_3_15" id="vvrespirasi_3_15">{vvrespirasi_3_15}</a></td>
+    <td align="center"><input type="checkbox" {text_mode}  name="respirasi_3_keluar_dr_rr" value="0" {respirasi_3_keluar_dr_rr} onclick="_score_after(3, this, 0, 'vrespirasi_3_keluar_dr_rr');" /></td>
+    <td align="center">
+      <input name="vrespirasi_3_keluar_dr_rr" type="hidden" value="{vrespirasi_3_keluar_dr_rr}" size="3" />        
+      <a name="vvrespirasi_3_keluar_dr_rr" id="vvrespirasi_3_keluar_dr_rr">{vvrespirasi_3_keluar_dr_rr}</a></td>
+  </tr>
+  <tr>
+    <td width="15%" rowspan="3" valign="middle">Sirkulasi</td>
+    <td width="3%" align="center">2</td>
+    <td>Perbedaan TD &lt; 20% dari TD Preanestesi </td>
+    <td align="center"><input type="checkbox" {text_mode}  name="sirkulasi_1_tiba_di_rr" value="2" {sirkulasi_1_tiba_di_rr} onclick="_score_after(1, this, 2, 'vsirkulasi_1_tiba_di_rr');" /></td>
+    <td align="center">
+      <input name="vsirkulasi_1_tiba_di_rr" type="hidden" value="{vsirkulasi_1_tiba_di_rr}" size="2" />
+      <a name="vvsirkulasi_1_tiba_di_rr" id="vvsirkulasi_1_tiba_di_rr">{vvsirkulasi_1_tiba_di_rr}</a></td>
+    <td align="center"><input type="checkbox" {text_mode}  name="sirkulasi_1_15" value="2" {sirkulasi_1_15} onclick="_score_after(2, this, 2, 'vsirkulasi_1_15');" /></td>
+    <td align="center">
+      <input name="vsirkulasi_1_15" type="hidden" value="{vsirkulasi_1_15}" size="3" />        
+      <a name="vvsirkulasi_1_15" id="vvsirkulasi_1_15">{vvsirkulasi_1_15}</a></td>
+    <td align="center"><input type="checkbox" {text_mode}  name="sirkulasi_1_keluar_dr_rr" value="2" {sirkulasi_1_keluar_dr_rr} onclick="_score_after(3, this, 2, 'vsirkulasi_1_keluar_dr_rr');" /></td>
+    <td align="center">
+      <input name="vsirkulasi_1_keluar_dr_rr" type="hidden" value="{vsirkulasi_1_keluar_dr_rr}" size="3" />        
+      <a name="vvsirkulasi_1_keluar_dr_rr" id="vvsirkulasi_1_keluar_dr_rr">{vvsirkulasi_1_keluar_dr_rr}</a></td>
+  </tr>
+  <tr>
+    <td align="center">1</td>
+    <td>Perbedaan TD  20% s/d 50% dari Preanestesi</td>
+    <td align="center"><input type="checkbox" {text_mode}  name="sirkulasi_2_tiba_di_rr" value="1" {sirkulasi_2_tiba_di_rr} onclick="_score_after(1, this, 1, 'vsirkulasi_2_tiba_di_rr');" /></td>
+    <td align="center">
+      <input name="vsirkulasi_2_tiba_di_rr" type="hidden" value="{vsirkulasi_2_tiba_di_rr}" size="2" />
+      <a name="vvsirkulasi_2_tiba_di_rr" id="vvsirkulasi_2_tiba_di_rr">{vvsirkulasi_2_tiba_di_rr}</a></td>
+    <td align="center"><input type="checkbox" {text_mode}  name="sirkulasi_2_15" value="1" {sirkulasi_2_15} onclick="_score_after(2, this, 1, 'vsirkulasi_2_15');" /></td>
+    <td align="center">
+      <input name="vsirkulasi_2_15" type="hidden" value="{vsirkulasi_2_15}" size="3" />        
+      <a name="vvsirkulasi_2_15" id="vvsirkulasi_2_15">{vvsirkulasi_2_15}</a></td>
+    <td align="center"><input type="checkbox" {text_mode}  name="sirkulasi_2_keluar_dr_rr" value="1" {sirkulasi_2_keluar_dr_rr} onclick="_score_after(3, this, 1, 'vsirkulasi_2_keluar_dr_rr');" /></td>
+    <td align="center">
+      <input name="vsirkulasi_2_keluar_dr_rr" type="hidden" value="{vsirkulasi_2_keluar_dr_rr}" size="3" />        
+      <a name="vvsirkulasi_2_keluar_dr_rr" id="vvsirkulasi_2_keluar_dr_rr">{vvsirkulasi_2_keluar_dr_rr}</a></td>
+  </tr>
+  <tr>
+    <td align="center">0</td>
+    <td>Perbedaan TD &gt; 50% dari TD Preanestesi </td>
+    <td align="center"><input type="checkbox" {text_mode}  name="sirkulasi_3_tiba_di_rr" value="0" {sirkulasi_3_tiba_di_rr} onclick="_score_after(1, this, 0, 'vsirkulasi_3_tiba_di_rr');" /></td>
+    <td align="center">
+      <input name="vsirkulasi_3_tiba_di_rr" type="hidden" value="{vsirkulasi_3_tiba_di_rr}" size="2" />
+      <a name="vvsirkulasi_3_tiba_di_rr" id="vvsirkulasi_3_tiba_di_rr">{vvsirkulasi_3_tiba_di_rr}</a></td>
+    <td align="center"><input type="checkbox" {text_mode}  name="sirkulasi_3_15" value="0" {sirkulasi_3_15} onclick="_score_after(2, this, 0, 'vsirkulasi_3_15');" /></td>
+    <td align="center">
+      <input name="vsirkulasi_3_15" type="hidden" value="{vsirkulasi_3_15}" size="3" />        
+      <a name="vvsirkulasi_3_15" id="vvsirkulasi_3_15">{vvsirkulasi_3_15}</a></td>
+    <td align="center"><input type="checkbox" {text_mode}  name="sirkulasi_3_keluar_dr_rr" value="0" {sirkulasi_3_keluar_dr_rr} onclick="_score_after(3, this, 0, 'vsirkulasi_3_keluar_dr_rr');" /></td>
+    <td align="center">
+      <input name="vsirkulasi_3_keluar_dr_rr" type="hidden" value="{vsirkulasi_3_keluar_dr_rr}" size="3" />        
+      <a name="vvsirkulasi_3_keluar_dr_rr" id="vvsirkulasi_3_keluar_dr_rr">{vvsirkulasi_3_keluar_dr_rr}</a></td>
+  </tr>
+  <tr>
+    <td width="15%" rowspan="3" valign="middle">Kesadaran</td>
+    <td width="3%" align="center">2</td>
+    <td>Sadar Penuh </td>
+    <td align="center"><input type="checkbox" {text_mode}  name="kesadaran_1_tiba_di_rr" value="2" {kesadaran_1_tiba_di_rr} onclick="_score_after(1, this, 2, 'vkesadaran_1_tiba_di_rr');" /></td>
+    <td align="center">
+      <input name="vkesadaran_1_tiba_di_rr" type="hidden" value="{vkesadaran_1_tiba_di_rr}" size="2" />
+      <a name="vvkesadaran_1_tiba_di_rr" id="vvkesadaran_1_tiba_di_rr">{vvkesadaran_1_tiba_di_rr}</a></td>
+    <td align="center"><input type="checkbox" {text_mode}  name="kesadaran_1_15" value="2" {kesadaran_1_15} onclick="_score_after(2, this, 2, 'vkesadaran_1_15');" /></td>
+    <td align="center">
+      <input name="vkesadaran_1_15" type="hidden" value="{vkesadaran_1_15}" size="3" />        
+      <a name="vvkesadaran_1_15" id="vvkesadaran_1_15">{vvkesadaran_1_15}</a></td>
+    <td align="center"><input type="checkbox" {text_mode}  name="kesadaran_1_keluar_dr_rr" value="2" {kesadaran_1_keluar_dr_rr} onclick="_score_after(3, this, 2, 'vkesadaran_1_keluar_dr_rr');" /></td>
+    <td align="center">
+      <input name="vkesadaran_1_keluar_dr_rr" type="hidden" value="{vkesadaran_1_keluar_dr_rr}" size="3" />        
+      <a name="vvkesadaran_1_keluar_dr_rr" id="vvkesadaran_1_keluar_dr_rr">{vvkesadaran_1_keluar_dr_rr}</a></td>
+  </tr>
+  <tr>
+    <td align="center">1</td>
+    <td>Bangun bila dipanggil </td>
+    <td align="center"><input type="checkbox" {text_mode}  name="kesadaran_2_tiba_di_rr" value="1" {kesadaran_2_tiba_di_rr} onclick="_score_after(1, this, 1, 'vkesadaran_2_tiba_di_rr');" /></td>
+    <td align="center">
+      <input name="vkesadaran_2_tiba_di_rr" type="hidden" value="{vkesadaran_2_tiba_di_rr}" size="2" />
+      <a name="vvkesadaran_2_tiba_di_rr" id="vvkesadaran_2_tiba_di_rr">{vvkesadaran_2_tiba_di_rr}</a></td>
+    <td align="center"><input type="checkbox" {text_mode}  name="kesadaran_2_15" value="1" {kesadaran_2_15} onclick="_score_after(2, this, 1, 'vkesadaran_2_15');" /></td>
+    <td align="center">
+      <input name="vkesadaran_2_15" type="hidden" value="{vkesadaran_2_15}" size="3" />        
+      <a name="vvkesadaran_2_15" id="vvkesadaran_2_15">{vvkesadaran_2_15}</a></td>
+    <td align="center"><input type="checkbox" {text_mode}  name="kesadaran_2_keluar_dr_rr" value="1" {kesadaran_2_keluar_dr_rr} onclick="_score_after(3, this, 1, 'vkesadaran_2_keluar_dr_rr');" /></td>
+    <td align="center">
+      <input name="vkesadaran_2_keluar_dr_rr" type="hidden" value="{vkesadaran_2_keluar_dr_rr}" size="3" />        
+      <a name="vvkesadaran_2_keluar_dr_rr" id="vvkesadaran_2_keluar_dr_rr">{vvkesadaran_2_keluar_dr_rr}</a></td>
+  </tr>
+  <tr>
+    <td align="center">0</td>
+    <td>Tidak ada respon bila dipanggil </td>
+    <td align="center"><input type="checkbox" {text_mode}  name="kesadaran_3_tiba_di_rr" value="0" {kesadaran_3_tiba_di_rr} onclick="_score_after(1, this, 0, 'vkesadaran_3_tiba_di_rr');" /></td>
+    <td align="center">
+      <input name="vkesadaran_3_tiba_di_rr" type="hidden" value="{vkesadaran_3_tiba_di_rr}" size="2" />
+      <a name="vvkesadaran_3_tiba_di_rr" id="vvkesadaran_3_tiba_di_rr">{vvkesadaran_3_tiba_di_rr}</a></td>
+    <td align="center"><input type="checkbox" {text_mode}  name="kesadaran_3_15" value="0" {kesadaran_3_15} onclick="_score_after(2, this, 0, 'vkesadaran_3_15');" /></td>
+    <td align="center">
+      <input name="vkesadaran_3_15" type="hidden" value="{vkesadaran_3_15}" size="3" />        
+      <a name="vvkesadaran_3_15" id="vvkesadaran_3_15">{vvkesadaran_3_15}</a></td>
+    <td align="center"><input type="checkbox" {text_mode}  name="kesadaran_3_keluar_dr_rr" value="0" {kesadaran_3_keluar_dr_rr} onclick="_score_after(3, this, 0, 'vkesadaran_3_keluar_dr_rr');" /></td>
+    <td align="center">
+      <input name="vkesadaran_3_keluar_dr_rr" type="hidden" value="{vkesadaran_3_keluar_dr_rr}" size="3" />        
+      <a name="vvkesadaran_3_keluar_dr_rr" id="vvkesadaran_3_keluar_dr_rr">{vvkesadaran_3_keluar_dr_rr}</a></td>
+  </tr>
+  <tr>
+    <td width="15%" rowspan="3" valign="middle">Perifer</td>
+    <td width="3%" align="center">2</td>
+    <td>Warna kulit kemerahan </td>
+    <td align="center"><input type="checkbox" {text_mode}  name="perifer_1_tiba_di_rr" value="2" {perifer_1_tiba_di_rr} onclick="_score_after(1, this, 2, 'vperifer_1_tiba_di_rr');" /></td>
+    <td align="center">
+      <input name="vperifer_1_tiba_di_rr" type="hidden" value="{vperifer_1_tiba_di_rr}" size="2" />
+      <a name="vvperifer_1_tiba_di_rr" id="vvperifer_1_tiba_di_rr">{vvperifer_1_tiba_di_rr}</a></td>
+    <td align="center"><input type="checkbox" {text_mode}  name="perifer_1_15" value="2" {perifer_1_15} onclick="_score_after(2, this, 2, 'vperifer_1_15');" /></td>
+    <td align="center">
+      <input name="vperifer_1_15" type="hidden" value="{vperifer_1_15}" size="3" />        
+      <a name="vvperifer_1_15" id="vvperifer_1_15">{vvperifer_1_15}</a></td>
+    <td align="center"><input type="checkbox" {text_mode}  name="perifer_1_keluar_dr_rr" value="2" {perifer_1_keluar_dr_rr} onclick="_score_after(3, this, 2, 'vperifer_1_keluar_dr_rr');" /></td>
+    <td align="center">
+      <input name="vperifer_1_keluar_dr_rr" type="hidden" value="{vperifer_1_keluar_dr_rr}" size="3" />        
+      <a name="vvperifer_1_keluar_dr_rr" id="vvperifer_1_keluar_dr_rr">{vvperifer_1_keluar_dr_rr}</a></td>
+  </tr>
+  <tr>
+    <td align="center">1</td>
+    <td>Pucat / Bercak-bercak </td>
+    <td align="center"><input type="checkbox" {text_mode}  name="perifer_2_tiba_di_rr" value="1" {perifer_2_tiba_di_rr} onclick="_score_after(1, this, 1, 'vperifer_2_tiba_di_rr');" /></td>
+    <td align="center">
+      <input name="vperifer_2_tiba_di_rr" type="hidden" value="{vperifer_2_tiba_di_rr}" size="2" />
+      <a name="vvperifer_2_tiba_di_rr" id="vvperifer_2_tiba_di_rr">{vvperifer_2_tiba_di_rr}</a></td>
+    <td align="center"><input type="checkbox" {text_mode}  name="perifer_2_15" value="1" {perifer_2_15} onclick="_score_after(2, this, 1, 'vperifer_2_15');" /></td>
+    <td align="center">
+      <input name="vperifer_2_15" type="hidden" value="{vperifer_2_15}" size="3" />        
+      <a name="vvperifer_2_15" id="vvperifer_2_15">{vvperifer_2_15}</a></td>
+    <td align="center"><input type="checkbox" {text_mode}  name="perifer_2_keluar_dr_rr" value="1" {perifer_2_keluar_dr_rr} onclick="_score_after(3, this, 1, 'vperifer_2_keluar_dr_rr');" /></td>
+    <td align="center">
+      <input name="vperifer_2_keluar_dr_rr" type="hidden" value="{vperifer_2_keluar_dr_rr}" size="3" />       
+      <a name="vvperifer_2_keluar_dr_rr" id="vvperifer_2_keluar_dr_rr">{vvperifer_2_keluar_dr_rr}</a></td>
+  </tr>
+  <tr>
+    <td align="center">0</td>
+    <td>Sianosis</td>
+    <td align="center"><input type="checkbox" {text_mode}  name="perifer_3_tiba_di_rr" value="0" {perifer_3_tiba_di_rr} onclick="_score_after(1, this, 0, 'vperifer_3_tiba_di_rr');" /></td>
+    <td align="center">
+      <input name="vperifer_3_tiba_di_rr" type="hidden" value="{vperifer_3_tiba_di_rr}" size="2" />
+      <a name="vvperifer_3_tiba_di_rr" id="vvperifer_3_tiba_di_rr">{vvperifer_3_tiba_di_rr}</a></td>
+    <td align="center"><input type="checkbox" {text_mode}  name="perifer_3_15" value="0" {perifer_3_15} onclick="_score_after(2, this, 0, 'vperifer_3_15');" /></td>
+    <td align="center">
+      <input name="vperifer_3_15" type="hidden" value="{vperifer_3_15}" size="3" />        
+      <a name="vvperifer_3_15" id="vvperifer_3_15">{vvperifer_3_15}</a></td>
+    <td align="center"><input type="checkbox" {text_mode}  name="perifer_3_keluar_dr_rr" value="0" {perifer_3_keluar_dr_rr} onclick="_score_after(3, this, 0, 'vperifer_3_keluar_dr_rr');" /></td>
+    <td align="center">
+      <input name="vperifer_3_keluar_dr_rr" type="hidden" value="{vperifer_3_keluar_dr_rr}" size="3" />       
+      <a name="vvperifer_3_keluar_dr_rr" id="vvperifer_3_keluar_dr_rr">{vvperifer_3_keluar_dr_rr}</a></td>
+  </tr>
+  <tr>
+    <td colspan="3">TOTAL SCORE : </td>
+    <td colspan="2" align="center"><input name="tiba_di_rr" type="text" id="tiba_di_rr" value="{tiba_di_rr}"  size="5" style="text-align:center; font-weight:bold;" readonly="readonly" /></td>
+    <td colspan="2" align="center"><input name="score_15" type="text" id="score_15" value="{score_15}"  size="5" style="text-align:center; font-weight:bold;" readonly="readonly" /></td>
+    <td colspan="2" align="center"><input name="keluar_dr_rr" type="text" id="keluar_dr_rr" value="{keluar_dr_rr}"  size="5" style="text-align:center; font-weight:bold;" readonly="readonly" /></td>
+    </tr>
+</table>
+<table width="100%"    >
+
+	  <tr> 
+			 
+			 <td width="26%"> {Memanggil perawat ruangan jam} </td>
+			 <td width="22%"><input name="d_panggil_jam"  type="text" value="{v_d_panggil_jam}" {text_mode} /></td>
+			 <td width="22%">{Perawat datang jam} </td>
+		  <td><input name="d_datang_jam"  type="text" value="{v_d_datang_jam}" {text_mode} /></td>
+    </tr>
+	
+	
+	  <tr> 
+			 
+			 <td> {Nama Perawat Ruangan} </td>
+			 <td colspan="3"><input name="d_nama_perawat"  type="text" value="{v_d_nama_perawat}" {text_mode} /></td>
+	  </tr>
+
+	
+	  <tr> 
+			 
+			 <td> {Barang yang diserahkan melalui perawat ruangan} </td>
+			 <td colspan="3"><input name="d_barang_diserahkan"  type="text" value="{v_d_barang_diserahkan}" {text_mode} /></td>
+	  </tr>
+
+	  <tr> 
+			 
+			 <td> {Jam Pemberitahuan kepada keluarga pasien} </td>
+			 <td colspan="3"><input name="d_pemberitahuan"  type="text" value="{v_d_pemberitahuan}" {text_mode} /></td>
+	  </tr>
+
+  </table>
+  <table width="100%"  cellspacing="0" >
+    <tr>
+      <td width="25%" class="label">Perawat Ruangan </td>
+      <td>{VPerawat_Ruangan}</td>
+      <td width="25%" class="label">Perawat Ruang Pemulihan </td>
+      <td>{VPerawat_Ruang_Pemulihan}</td>
+    </tr>
+  </table>
+{v_button}
+</form>
+<!-- end form_recovery_room_events -->

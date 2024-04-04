@@ -1,0 +1,50 @@
+<!-- start pharmacy_adjust-->
+<script language="JavaScript">
+
+function chkform_addform(frm)
+{
+	if (!checkBlank(frm.jml_baru)) return false;
+	return true;
+}
+</script>
+<table width="100%"  cellspacing="0" >
+  <tr>
+		
+    <td bgcolor="677E88"><img src="images/icon/warn2.gif" width="16" align="absmiddle"> 
+      <font color="#FFFFFF">{PHARMACY_ADJUST}</font></td>
+  </tr>
+</table>
+<br>
+<form action="?mod=pharmacy_act_adjust&itemid={ITEMID}&gpid={GPID}" method="post" enctype="multipart/form-data" onSubmit="return chkform_addform(this)">
+  <table width="100%"   >
+    <tr bgcolor="#ADC2B3"> 
+			<td colspan="2">&nbsp;</td>
+    </tr>
+    <tr> 
+			<td width="26%" bgcolor="EAF6EC">{KD_ITEM}</td>
+			<td width="73%" >: {VKD_ITEM}</td>
+    </tr>
+    <tr> 
+			<td bgcolor="EAF6EC">{NM_ITEM}</td>
+			<td >: {VNM_ITEM}</td>
+    </tr>
+    <tr> 
+			<td bgcolor="EAF6EC">{JML_SKR}</td>
+			<td >: {VJML_SKR}</td>
+    </tr>
+    <tr> 
+			<td bgcolor="EAF6EC">{GUDANG}</td>
+			<td >: {VGUDANG}</td>
+    </tr>
+    <tr> 
+			<td bgcolor="EAF6EC">{JML_BARU}</td>
+      <td >: 
+				<input type="text" name="jml_baru" value="{VJUMLAH_BARU}" ></td>
+    </tr>
+    <tr align="center" > 
+			<td colspan="2"><input type="submit" name="submit"  value="{ADJUST}">
+				<input type="button" name="batal"  value="{BATAL}" onClick="window.locationClick='?mod=pharmacy_list&itid={ITID}&gpid={GPID}&{SID}'"></td>
+    </tr>
+  </table>
+</form>
+<!-- end pharmacy_adjust-->

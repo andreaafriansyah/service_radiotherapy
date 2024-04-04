@@ -1,0 +1,158 @@
+<!-- start report_vk-->
+<script type="text/javascript">
+  function search(obj){
+  //alert('test');
+  $.ajax({
+    type: "POST",
+    url: "?mod=report_pop&cmd=searchLim2",
+    data:'q='+$(obj).val(),
+    //data:'start='tgl1.val(),
+    //data:'end='tgl2.val(),
+    success: function(data){
+      //var numrow = $(obj).attr('id').split("_");
+            //var id = numrow[1];
+            //alert(id);
+            $("#suggesstion-box").show();
+            $("#suggesstion-box").html(data);
+      $("#suggesstion-box li").hover(function() {
+                    //$( this ).append( $( "<span> ***</span>" ) );
+                    $(this).css( "background-color", "#1A237E" );
+                    $(this).css( "color", "white" );
+                    //$(this).css( "font-weight", "bold" );
+                }, function() {
+                    //$( this ).find( "span:last" ).remove();
+                    $(this).css( "background-color", "#eee" );
+                    $(this).css( "color", "#333" );
+                    //$(this).css( "font-weight", "normal" );
+            });
+      
+      $("#suggesstion-box li").click(function(){
+                //alert($(this).attr('data-ref'));
+                $(obj).val($(this).text());
+                $('#diagnosa').val($(this).attr('data-ref'));
+                //$('#firm_member_name').val($(this).attr('data-ref1'));
+                $("#suggesstion-box").hide();
+            })
+            
+            
+    }
+  
+  });
+}
+function print_data(frm)
+{
+  var tgl1 = document.login_form.tgl1.value;
+  var tgl2 = document.login_form.tgl2.value;
+  var tindakan = document.login_form.tindakan.value;
+  var nama_diagnosa = document.login_form.nama_diagnosa.value;
+  var ifirm_id = document.login_form.ifirm_id.value;
+
+  NewWindow("cetak.php?mod=report_vk&tgl1="+tgl1+"&tgl2="+tgl2+"&tindakan="+tindakan+"&nama_diagnosa="+nama_diagnosa+"&ifirm_id="+ifirm_id+"&is_print=1",'','1800','1800','yes');
+}
+</script>
+<h1>
+  {JUDUL}
+</h1>
+<form method="POST" action="" name="login_form" style="width: 500px;" class="centered">
+<input type='hidden' name='is_excel' id='is_excel'/>
+  <table width="100%" align="center">
+    <tr>
+      <td class="label" width="20%">{PERIODA}</td>
+      <td>
+        <input type="text" name="tgl1" id="tgl1" size="20" maxlength="10" readonly="readonly" value="{tgl1}" /> 
+        <img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl1', 'dd-mm-y')" />
+        &nbsp; - &nbsp; 
+        <input type="text" name="tgl2" id="tgl2" size="20" maxlength="10" readonly="readonly" value="{tgl2}" /> 
+        <img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl2', 'dd-mm-y')" />
+      </td>
+    </tr>
+    <tr>
+      <td class='label'>Nama Tindakan</td>
+      <td>{COMBO_TINDAKAN}</td>
+    </tr>
+    <tr>
+    <td class="label">Diagnosa</td>
+    <!--<td><input name="nama_diagnosa" type="text"  id="nama_diagnosa" value="{VDIAGNOSA}" placeholder="Masukan ICD..." style="width:400" onkeypress="handleKeyPress(event,this.form)"><input name="diagnosa" type="hidden"  id="diagnosa" value="" placeholder="Masukan ICD..." style="width:200" ></td>-->
+    <td><input type="text" id="nama_diagnosa" name="nama_diagnosa" value="{VDIAGNOSA}" class="textbox" onkeyup="search(this);" autocomplete="off" style="width:70%"><input type="hidden" id="diagnosa" name="diagnosa" value="{new_diag}"><div id="suggesstion-box" style="display: none; position: absolute; width:25%;z-index:99999999999;"></td>
+  </tr>
+  <tr>
+    <td class='label'>Penjamin</td>
+    <td>{COMBO_PENJAMIN}</td>
+  </tr>
+    </table>
+    <input name="login_button" type="submit" value=" {Tampil} " onclick="document.login_form.login_button.disabled=true;document.login_form.login_button.bgcolor='#ABB4CC';document.login_form.login_button.value='PLEASE WAIT ....';document.login_form.submit();" />
+      <input type="button" value="{Tutup}" onclick="window.close();" />
+      <input type='button' value='Cetak' onclick="print_data(this.form);"/>
+     <input type='button' value='Ekspor Ke Excel' name='excel' onclick="document.login_form.is_excel.value=1;document.login_form.submit();"/>
+</form>
+  <div class="listing">
+    <table width="100%">
+      <tr>
+        <th width="5%" align="center">
+          NO
+        </th>
+        <th width="6%" align="center">
+          {MRN}
+        </th>
+        <th width="10%" align="center">
+          {NAME}
+        </th>
+        <th width="6%" align="center">
+          ADMIT DATE
+        </th>
+        <th width="15%" align="center">
+          DISCHARGE DATE
+        </th>
+        <th> PENJAMIN</th>
+        <th width="15%" align="center">
+          DEPARTMENT
+        </th>
+        <th width="10%" align="center">
+          TANGGAL BERSALIN
+        </th>
+        <th width="10%" align="center">
+          DOCTOR
+        </th>
+        <th>DIAGNOSA</th>
+        <th width="15%" align="center">
+          TREATMENT
+        </th>
+      </tr>
+      <!-- BEGIN DYNAMIC BLOCK: row -->
+      <tr>
+        <td align="center">
+          {VNO}
+        </td>
+        <td align="center">
+          {VMRN}
+        </td>
+        <td>
+          {VNAMA}
+        </td>
+        <td nowrap="nowrap" align="center">
+          {VTANGGAL_DAFTAR}
+        </td>
+        <td nowrap="nowrap" align="center">
+          {VTANGGALKELUAR}
+        </td>
+        <td align='center'>{VPENJAMIN}</td>
+        <td>
+          {VDEPARTMENT}
+        </td>
+        <td nowrap="nowrap" align="center">
+          {VTANGGAL_BERSALIN}
+        </td>
+        <td>
+          {VDOCTOR}
+        </td>
+        <td>{VNAMA_DIAG}</td>
+        <td>
+          {VTREATMENT}
+        </td>
+      </tr>
+      <!-- END DYNAMIC BLOCK: row -->
+      <tfoot><tr><td colspan="9"></td></tr></tfoot>
+    </table>
+  
+</div>
+<!-- end report_vk -->

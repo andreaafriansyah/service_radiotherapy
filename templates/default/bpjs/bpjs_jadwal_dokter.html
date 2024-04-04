@@ -1,0 +1,85 @@
+<div class="general-container">
+<div id="div_add" name="div_add">
+    <form name="frm1" method="post" action="?mod=webservice_jkn_v2&cmd=act_update_jadwal_dokter" onsubmit="return chkform_addform(this);" class="forms">
+        <header>UPDATE JADWAL DOKTER JKN</header>
+        <table width="100%" class="typ1 strp">
+        <tr>
+            <td class="label">NAMA DEPARTEMEN</td>
+            <td>{VDEPT}</td>
+            <td class="label">NAMA SUB SPESIALIS              </td>
+            <td>{VSUBS} </td>
+        </tr>
+        <tr>
+    <td class="label">DOKTER</td>
+            <td>{VDOK} </td>
+
+          <td width="26%" class="label">HARI            </td>
+          <td width="25%">
+    <input type="checkbox" name="bday[]" id="bday" value="1"> Senin
+            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+          <input type="checkbox" name="bday[]" id="bday" value="2"> Selasa
+          &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+          <input type="checkbox" name="bday[]" id="bday" value="3"> Rabu
+          &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+          <input type="checkbox" name="bday[]" id="bday" value="4"> Kamis
+          &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br>
+          <input type="checkbox" name="bday[]" id="bday" value="5"> Jumat
+          &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+          <input type="checkbox" name="bday[]" id="bday" value="6"> Sabtu
+          &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+          <input type="checkbox" name="bday[]" id="bday" value="7"> Minggu
+          &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br>
+          <input type="checkbox" name="bday[]" id="bday" value="8"> Hari libur nasional
+   </td>
+  </tr>
+  <tr>
+          <td width="25%" class="label">JAM PRAKTEK</td>
+          <td width="25%"><select name="hour_start" style="width:100px;">
+
+
+                    {OPT_HOUR}
+
+
+          </select>
+&nbsp;:
+<select name="minute_start" id="minute_start" style="width:100px;">
+
+
+                    {OPT_MINUTE_S}
+
+
+</select>
+<br>To<br>
+<select name="hour_end" style="width:100px;">
+
+
+                    {OPT_HOUR_E}
+
+
+</select>
+&nbsp;:
+<select name="minute_end" id="minute_end" style="width:100px;">
+
+
+                     {OPT_MINUTE_E}
+
+</select>
+&nbsp;&nbsp; </td>
+        </tr>
+        </table>
+
+        <footer>
+        <input type="submit" name="simpan" value="Simpan" class="btn btn-primary">
+  <br>
+  <span style="float:left;width:55%;font-size:0.8em;line-height:1.2em;text-align:left;">
+    Data yang berhasil disimpan menunggu aproval dari BPJS.
+
+Penambahan logic otomatis approve jadwal dokter oleh sistem, misal pengajuan perubahan jadwal oleh RS diantara jam 00.00 - 20.00 , kemudian alokasi approve manual oleh BPJS/cabang di jam 20.01-00.00.
+
+Jika pukul 00.00 belum dilakukan aproval oleh kantor cabang, maka otomatis approve by sistem akan dilaksanakan setelah jam 00.00 dan yang berubahnya esoknya (H+1).
+  </span>
+        </footer>
+    </form>
+</div>
+</div>
+

@@ -1,0 +1,25 @@
+<!-- start manual_journal_list -->
+<h1>JURNAL TRANSAKSI</h1>
+<table width="100%">
+<tr>
+    <th width='54'>No.</th>
+    <th width='223'>Posting Date</th>
+    <th width='223'>Date Created</th>
+    <th width='229'>Doc. ID#</th>
+    <th width='229'>Cost Allocation WIP</th>
+    <th colspan='2'>Description</th>
+</tr>
+<!-- BEGIN DYNAMIC BLOCK: row -->
+<tr>
+    <td class="{VRC}">{VNO}</td>
+    <td class="{VRC}" align="center" width="223" nowrap valign='top'>{VDATE}</td>
+    <td class="{VRC}" align="center" width="223" nowrap valign='top'>{VIDATE}</td>
+    <td style="mso-number-format:'@';" class="{VRC}" nowrap>{VID}</td>
+    <td style="mso-number-format:'@';" class="{VRC}" nowrap>{VCAW}</td>
+    <td width="580" class="{VRC}" {vspan}>{VDET}</td>
+    <!--{VTDET}-->
+</tr>
+<!-- END DYNAMIC BLOCK: row -->
+</table>
+</div>
+<!-- end manual_journal_list -->

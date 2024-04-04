@@ -1,0 +1,178 @@
+<!-- start alasan_po_form.html --> 
+<script type="text/javascript">
+    $(function(){
+        $('#alasan_po').change(function(){
+            var value       = $(this).val();
+            var len_string  = value.length;
+            var max_string  = 100;
+
+            if(value !== '') {
+                if(len_string > max_string) {
+                    max_alasan_po(value, max_string);
+                } else {
+                    clear_field_po('alasan_po');
+                }
+            } else {
+                kosong_field_po('alasan_po', '* alasan PR / PO tidak boleh kosong');
+            }
+        });
+
+        $('#tipe_alasan_po').change(function(){
+            var value       = $(this).val();
+
+            if(value !== '') {
+                clear_field_po('tipe_alasan_po');
+            } else {
+                kosong_field_po('tipe_alasan_po', '* tipe alasan PR / PO tidak boleh kosong');
+            }
+        });
+
+        $('#save:not(disabled)').click(function(){
+            var alasan_po       = $('#alasan_po').val();
+            var tipe_alasan_po  = $('#tipe_alasan_po option:selected').val();
+            var submit          = false;
+
+            if(alasan_po !== '') {
+                if(tipe_alasan_po !== '') {
+                    submit = true;
+                } else {
+                    kosong_field_po('tipe_alasan_po', '* tipe alasan PR / PO tidak boleh kosong');
+                }
+            } else {
+                kosong_field_po('alasan_po', '* alasan PR / PO tidak boleh kosong');
+            }
+
+            if(submit === true) {
+                $('#form_alasan_po').submit();
+            }
+        });
+
+        $('#edit:not(disabled)').click(function(){
+            var alasan_po       = $('#alasan_po').val();
+            var tipe_alasan_po  = $('#tipe_alasan_po option:selected').val();
+            var submit          = false;
+
+            if(alasan_po !== '') {
+                if(tipe_alasan_po !== '') {
+                    submit = true;
+                } else {
+                    kosong_field_po('tipe_alasan_po', '* tipe alasan PR / PO tidak boleh kosong');
+                }
+            } else {
+                kosong_field_po('alasan_po', '* alasan PR / PO tidak boleh kosong');
+            }
+
+            if(submit === true) {
+                $('#form_alasan_po').submit();
+            }
+        });
+
+        $('#cancel').click(function(){
+            window.location.replace("?mod=alasan_po_list&type=list&{MYSID}");
+        });
+
+        function max_alasan_po(value, length){
+            $('.message_alasan_po').removeClass('hide');
+            $('.message_alasan_po').html('* alasan PO tidak boleh lebih dari '+length+' karakter');
+            $('#alasan_po').addClass('red');
+
+            var result = value.substring(0, length);
+            $('#alasan_po').val(result);
+
+            disable_form_submit(true);
+        }
+
+        function kosong_field_po(field, message){
+            $('.message_'+field).removeClass('hide');
+            $('.message_'+field).html(message);
+            $('#'+field).focus();
+            $('#'+field).addClass('red');
+
+            disable_form_submit(true);
+        }
+
+        function kosong_alasan_po(){
+            $('.message_alasan_po').removeClass('hide');
+            $('.message_alasan_po').html('* alasan PO tidak boleh kosong');
+            $('#alasan_po').focus();
+            $('#alasan_po').addClass('red');
+
+            disable_form_submit(true);
+        }
+
+        function kosong_tipe_alasan_po(){
+            $('.message_tipe_po').removeClass('hide');
+            $('.message_tipe_po').html('* tipe alasan PO tidak boleh kosong');
+            $s('#tipe_alasan_po').focus();
+            $('#tipe_alasan_po').addClass('red');
+
+            disable_form_submit(true);
+        }
+
+        function clear_field_po(field){
+            $('.message_'+field).addClass('hide');
+            $('.message_'+field).html('');
+            $('#'+field).removeClass('red');
+
+            disable_form_submit(false);
+        }
+
+        function clear_alasan_po(){
+            $('.message_alasan_po').addClass('hide');
+            $('.message_alasan_po').html('');
+            $('#alasan_po').removeClass('red');
+
+            disable_form_submit(false);
+        }
+
+        function disable_form_submit(condition) {
+            if('{TYPE}' == 'add') {
+                $('#save').attr('disabled', condition);
+            } else if('{TYPE}' == 'edit') {
+                $('#edit').attr('disabled', condition);
+            }
+        }
+    });
+</script>
+<div id="wrapper_submenu_alasan_po_form" class="general-container">
+
+    <form id="form_alasan_po" method="POST" class="forms">
+        <input type="hidden" name="mod" value="alasan_po_act">
+        <input type="hidden" name="type" value="{TYPE}">
+        <input type="hidden" name="sid" value="{MYSID}">
+        <input type="hidden" name="apodi" value="{VAPOID}">
+        <header>{TITLE_P}</header>
+        <div class="padding-10 form-bg" id="table_alasan_po">
+            <fieldset class="hlf">
+                <div>
+                    <label>Keterangan Alasan</label>
+                    <textarea id="alasan_po" name="alasan" value="{VALASAN}">{VALASAN}</textarea>
+                    <span class="message_alasan_po hide"></span>
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label>Active ?</label>
+                    <span>
+                        <input class="is_active_po" type="radio" name="is_active" value="t" {CHECKED_ACTIVE}> Active
+                        <input class="is_active_po" type="radio" name="is_active" value="f" {CHECKED_NONACTIVE}> Non Active
+                    </span>
+                </div>
+                <div>
+                    <label>Tipe Alasan</label>
+                    {CBALASAN}
+                    <span class="message_tipe_alasan_po hide"></span>
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <div class="left">
+                <button class="btn btn-default" id="cancel">batal</button>
+                <button class="btn btn-default" id="edit" {SHOW_EDIT}>ubah data</button>
+            </div>
+            <button class="btn btn-primary" id="save" {SHOW_ADD}>simpan data</button>
+        </footer>
+    </form>
+
+</div>
+<!-- end alasan_po_form.html -->

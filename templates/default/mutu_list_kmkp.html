@@ -1,0 +1,76 @@
+<!-- START: mutu_list_kmkp.html -->
+
+<script type="text/javascript">
+	function do_printxls (type) {
+		$link = "printnew.php?mod=mutu_nh&cmd=mutu_list_kmkp";
+		$link += "&m="+frm.m.value;
+		$link += "&y="+frm.y.value;
+		$link += "&room_id="+frm.room_id.value;
+
+		if (type == 1) {
+			$link += "&is_excel=yes";
+			window.location.replace($link);
+		} else {
+			$link += "&is_print=yes";
+			popFullScreen($link);
+		};
+	}
+
+	function viewData (mmkid, room_id, tgl) {
+		if (mmkid == 4)
+			NewWindow("?mod=mutu_nh&cmd=mutu_list_kmkp_add&mmkid="+mmkid+"&room_id="+room_id+"&tgl="+tgl+"&{SID}", "tambah_data", 850, 500, "yes");
+		else if (mmkid == 8)
+			NewWindow("?mod=mutu_nh&cmd=mutu_list_kmkp_add&mmkid="+mmkid+"&room_id="+room_id+"&tgl="+tgl+"&{SID}", "tambah_data", 850, 500, "yes");
+		else
+			NewWindow("?mod=mutu_nh&cmd=mutu_list_kmkp_add&mmkid="+mmkid+"&room_id="+room_id+"&tgl="+tgl+"&{SID}", "tambah_data", 600, 500, "yes");
+	}
+</script>
+
+<h1>{TITLE}</h1>
+
+<form name="frm" id="frm" method="POST" action="?mod=mutu_list_kmkp&{SID}" class="centered" style="width: 500px;">
+	<table width="100%">
+		<tr>
+			<td class="label" width="20%">{PERIODE}</td>
+			<td width="30%">
+				{CBBLN}&nbsp;{CBTHN}
+			</td>
+		</tr>
+		<tr>
+			<td class="label">{ROOM}</td>
+			<td>{CBROOM}</td>
+		</tr>
+	</table>
+
+	<input type="submit" name="view" id="view" value="{VIEW}" />&nbsp;
+	<input type="button" name="xls" id="xls" value="XLS" onclick="do_printxls(1);" />&nbsp;
+	<input type="button" name="print" id="print" value="Print" onclick="do_printxls();" />
+</form>
+
+<div class="listing">
+	<table width="100%">
+		<thead>
+			<tr>
+				<th width="3%" rowspan="2">{NO}</th>
+				<th width="10%" rowspan="2">{VAR}</th>
+				<th width="5%" colspan="{VCOLS}">{TGL}</th>
+			</tr>
+			<tr>
+				<!-- BEGIN DYNAMIC BLOCK: tgl -->
+				<th>{VTGL}</th>
+				<!-- END DYNAMIC BLOCK: tgl -->
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr>
+				<td align="center">{VNO}</td>
+				<td {VCOL}>{VVAR}</td>
+				{VJML}
+			</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+	</table>
+</div>
+
+<!-- END: mutu_list_kmkp.html -->

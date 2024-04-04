@@ -1,0 +1,83 @@
+<!-- start view_complain.html --> 
+<div align="center"> 
+  <table width="100%"    >    
+    <tr> 
+      <td align="left" ><img src="images/icon/nurse.gif" align="absmiddle"> {TITLE} 
+      </td>
+	</tr>
+  </table>
+  {ERRORMSG}
+<body onLoad="">
+  <form action="" name="addform" method="post" >
+    <br>
+    <table width="100%"    >
+     
+      <tr align="left"> 
+        <td width="3%" align="right">1.</td>
+        <td colspan="2">{DATETIMECOMPLAIN}</td>
+        <td width="54%" >{VDATETIMECOMPLAIN}</td>
+      </tr>
+      <tr align="left"> 
+        <td align="right" width="3%">2.</td>
+        <td colspan="2">{USERCOMPLAIN}</td>
+        <td  width="54%">{VUSERCOMPLAIN}</td>
+      </tr>
+      </tr>
+      <tr align="left"> 
+        <td align="right" width="3%">3.</td>
+        <td colspan="2">{ITEM}</td>
+        <td  width="54%">{VITEM}</td>
+      </td>
+      </tr>
+      <tr align="left"> 
+        <td align="right" width="3%">4.</td>
+        <td colspan="2">{LOCATION}</td>
+        <td  width="54%">{VLOCATION}</td>
+      </tr>
+      <tr align="left"> 
+        <td align="right" width="3%">5.</td>
+        <td colspan="2">{TYPE}</td>
+        <td  width="54%">{VTYPE}</td>
+      </tr>
+      <tr align="left"> 
+        <td align="right" width="3%">6.</td>
+        <td colspan="2">{COMPLAIN}</td>
+        <td  width="54%">{VCOMPLAIN}</td>
+     </tr>
+      <tr align="left" > 
+        <td align="right" width="3%">7.</td>
+        <td colspan="2">{CITO}</td>
+        <td  width="54%" >{VCITO} </td>
+      </tr>
+     <tr align="left" > 
+        <td width="3%" height="64" align="right">8.</td>
+        <td colspan="2">{FINISH_NOTE}</td>
+        <td  width="54%">
+       {VFINISHNOTE}</td>
+      </tr>
+      <tr align="left"> 
+        <td align="right" width="3%">9.</td>
+        <td colspan="2">{FINISH}</td>
+        <td  width="54%">{VFINISH}</td>
+      </tr>
+       <tr align="left"> 
+        <td align="right" width="3%">10.</td>
+        <td colspan="2">{ISPARTREPLACE}</td>
+        <td  width="54%">{VISPARTREPLACE}</td>
+      </tr>
+       <tr align="left"  style="display :{VDISPPART}"> 
+        <td align="right" width="3%">11.</td>
+        <td colspan="2">{PARTREPLACE}</td>
+        <td  width="54%">{VPARTREPLACE}</td>
+      </tr>
+    </td>
+      </tr>
+    </table>
+<div align="center"><br>
+     <input name="batal" type="button" id="batal" value="{CANCEL}"  onClick="window.close();">
+      <br>
+    </div>
+<p>&nbsp;</p>
+ </form>
+<!-- end view_complain.html -->
+</div>

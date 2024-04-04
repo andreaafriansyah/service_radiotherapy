@@ -1,0 +1,93 @@
+<!-- start lap_poli.html -->
+<script language="JavaScript">
+function stepdown(pid)
+{
+	window.opener.location = "?mod=patient_select&pid="+ pid +"&cmd=view_detail";
+	window.close();
+}
+</script>
+<h1>{REKAPITULASI_DATA_KUNJUNGAN_POLIKILNIK_PER_DOKTER}</h1>
+<FORM METHOD=POST action="?mod=report_poli&var_be=1&{SID}" name="login_form">
+  <table width="100%"  align="center">
+    <tr> 
+      <td class="label">{PERIODA</td>
+      <td width="80%"> <select name="d" >{D}
+        </select>
+        / 
+        <select name="m" >{M}
+        </select>
+        / 
+        <select name="y" >{Y}
+        </select> &nbsp; - &nbsp; <select name="d2" >{D2}
+        </select>
+        / 
+        <select name="m2" >{M2}
+        </select>
+        / 
+      <select name="y2" >{Y2}
+        </select>&nbsp;&nbsp; 
+	  <select name="is_malam" id="is_malam" >  
+	    <option value=""></option>      
+        <option value="f" {S_Pagi}>{Pagi}</option>
+		<option value="t" {S_Sore}>{Sore}</option>
+      </select>&nbsp;&nbsp; 
+	  <select name="tipe_pasien" id="tipe_pasien" > 
+	    <option value=""></option>       
+        <option value="b" {S_Baru}>{Baru}</option>
+		<option value="l" {S_Lama}>{Lama}</option>
+      </select>&nbsp;&nbsp; 
+	  </td>
+    </tr>
+  </table>
+	<input name="login_button" type="submit"  value=" {Tampil} " onClick="document.login_form.login_button.disabled=true;document.login_form.login_button.bgcolor='#ABB4CC';document.login_form.login_button.value='PLEASE WAIT ....';document.login_form.submit();">
+</FORM>
+<div class="listing">
+<table width="100%">
+  <tr> 
+    <td colspan="5" >{DATE}</td>
+  </tr>
+  <tr> 
+    <td >{Poliklinik}</td>
+    <td >{Dokter}</td>
+    <td align="center" >{Jumlah_Pasien}</td>
+    <td >{Persentase}</td>
+    <td >&nbsp;</td>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->  
+  <tr style="display:{VDIS}"> 
+    <td class="{VBG}">&nbsp;&nbsp;{Jumlah}</td>
+    <td class="{VBG}">&nbsp;&nbsp;</td>
+    <td align="center" class="{VBG}">{VJ}</td>
+    <td align="center" class="{VBG}"></td>
+    <td align="center" class="{VBG}"></td>
+  </tr>
+  <tr style="display:none">
+    <td>&nbsp;{Jumlah Pendapatan}</td>
+    <td>&nbsp;</td>
+    <td align="center">{VJP}</td>
+    <td align="center"></td>
+    <td align="center"></td>
+  </tr>
+  <tr style="display:{VDIS}"> 
+    <td class="{VBG}">&nbsp;</td>
+    <td class="{VBG}">&nbsp;</td>
+    <td class="{VBG}">&nbsp;</td>
+    <td class="{VBG}">&nbsp;</td>
+    <td class="{VBG}">&nbsp;</td>
+  </tr>
+  <tr bgcolor="{VBG}"> 
+    <td>{VPOLI}</td>
+    <td>{VDOK}</td>
+    <td align="center">{VJML}</td>
+    <td align="center">{VP}</td>
+    <td align="center">{VDE}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  <tr> 
+    <td colspan="5">&nbsp;</td>
+  </tr>
+</table>
+<input type="button" value = "{Tutup}" onClick="JavaScript:window.close();"  >
+{SAVE_TO_EXCEL}
+</div>
+<!-- end lap_poli.html -->

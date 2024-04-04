@@ -1,0 +1,35 @@
+<!-- start summary_keu_pemb_list.html -->
+
+<h1>{SUMMARY_PEMBAYARAN_PASIEN}</h1>
+  <form method="GET" action="?" name="frm">
+    <input type="hidden" name="mod" value="report_keuangan2">
+    <input type="hidden" name="cmd" value="summary_list">
+    <table width="100%">
+    <tr> 
+      <td width="15%" align="left" valign="middle" class="label"> {Perioda_Tanggal} </td>
+      <td align="left" valign="middle"> 
+     
+      <input type="text" name="tgl1" id="tgl1" size="20" maxlength="10" readonly="readonly" value="{tgl1}" /> 
+    <img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl1', 'dd-mm-y')" />
+    &nbsp; - &nbsp; 
+    <input type="text" name="tgl2" id="tgl2" size="20" maxlength="10" readonly="readonly" value="{tgl2}" /> 
+    <img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl2', 'dd-mm-y')" />
+     
+      </td>
+      <td width="15%" class="label">{Pembayaran}</td>
+      <td> <input name="is_apotik" type="radio" value="a" checked {CHECKED_IA_ALL}>
+        {Semua} 
+          <input type="radio" name="is_apotik" value="f" {CHECKED_IA_F}>
+        {Kasir_utama} 
+        <input type="radio" name="is_apotik" value="t" {CHECKED_IA_T}>
+      {Kasir_apotik}</td>
+    </tr>
+</table>
+<input type="submit"  value="{Lihat}"> 
+        &nbsp; <input name="Reset" type="reset"  value="Reset" onclick="window.location.replace('?mod=report_keuangan2&cmd=summary&{SID}');" /> 
+  </form>
+  
+<div align="center"><br />
+  <font color="maroon"><em>{ERRORMSG}</em></font><br />
+</div>
+  <!-- end summary_keu_pemb_list.html -->

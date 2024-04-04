@@ -1,0 +1,61 @@
+<!-- start patient_list.crm.html -->
+<table   cellspacing="0" />
+<tr><td>
+	<span class="subsectiontitle" /><center>LIST OF PATIENT</center></span>
+	<br>
+	<br>
+	<div style="padding: 2px; border: 1px solid #F0E1F0; background: #E8D0E7;">
+		<div style="background: #fff; padding: 2px;">
+				<div>
+					<table>
+					<tr>
+						<td align="right" align="right" >{PREVNEXT}</td>
+						<form name="myform" action="?mod=popup_patient&cmd=popup_patient&sid={SID}" method="POST" />
+						<td>Search Name</td><td align="right" align="right" ><input type="text" name="nm"></td>
+						<td>
+							<input type="submit" value="Filter" >
+							<input type="button" value="Close" onClick="window.close();">
+						</td>
+						</form>
+					</tr>
+					</table>
+				</div>		
+				<div class="listing">				
+					<table>						
+						<thead>												
+						<tr>
+							<th  width="10%">MRN</td>
+							<th  width="25%">NAME</td>
+							<th  width="5%">GENDER</td>
+							<th  width="30%">ADDRESS</td>
+							<th  width="10%">PHONE</td>
+							<th  width="10%">MOBILE</td>
+							<th  width="10%">ADD</td>
+						</tr>
+						</thead>
+						<!-- BEGIN DYNAMIC BLOCK: row -->
+						<tr class="{CLASS}">
+							<td>{MRN}</td>
+							<td>{NAME}</td>
+							<td>{GENDER}</td>
+							<td>{ADDRESS}</td>
+							<td>{PHONE}</td>
+							<td>{MOBILE}</td>
+							<td><input type="button" value="SELECT" onClick="javascript:selectPatient('{MRN}','{NAME}','{ADDRESS}','{PHONE}','{MOBILE}','{SEX}')" class="button" /></td>	
+							
+						</tr>
+						<!-- END DYNAMIC BLOCK: row -->
+					</table>								
+				</div>		
+				<div>
+					<table width="100%">
+					<tr>
+						<td align="right" align="right" >{PREVNEXT}<td><td align="right"><input type="button" value="Close" onClick="window.close();"></td>
+					</tr>
+					</table>
+				</div>															
+			</div>
+		</div>	
+</td></tr>
+</table>
+<!-- end patient_list.crm.html --> 

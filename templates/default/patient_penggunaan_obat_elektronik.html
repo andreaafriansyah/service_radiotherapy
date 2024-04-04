@@ -1,0 +1,247 @@
+<!-- start patient_penggunaan_obat_elektronik.html -->
+<script language=javascript>
+
+var mode_x = "";
+    
+function delete_row(rowid, obj, mode)
+{    
+    mode_x = mode;
+    if(window.confirm('Are you sure?')) 
+    {
+        var is_confirm = $(obj).parent().find("input#is_confirmed").val();
+        var location = $(obj).parent().find("input#location_" + mode + "_" + rowid).val();
+        
+        if ((is_confirm == "yes"))
+        {      
+            NewWindow("?mod=penata_rekening_frame&cmd=ganti_status&id=location_"  + mode + "_" + rowid, "ganti_status", 300, 200, "no");
+        }
+        else
+        {
+            if (mode_x=="edit")
+            {
+                popFullScreen2(location);
+            }
+            else if (mode_x=="del")
+            {
+                window.location.replace(location);
+            }
+        }
+        //window.location.replace(location);
+    }
+}
+
+function delete_row_d(rowid, obj, mode)
+{    
+    var kode_brg   = "";
+    var kode_trans = rowid;
+    //cek dulu jika ada transaksi ga bisa delet
+    $.post('?mod=patient_outpatient_resep_noheader&cmd=cek_exist_trans',{kode_trans:kode_trans,kode_brg:kode_brg},
+    function(data) {
+        if(data>0){ //data terdeteksi ada
+            alert("Resep tidak bisa dihapus, sudah diinput oleh Farmasi !!!");
+            return false;           
+        }else{ //data tidak terdeteksi
+            mode_x = mode;    
+            if(window.confirm('Resep akan dihapus ?')) 
+            {
+                var is_confirm = $(obj).parent().find("input#is_confirmed_d").val();
+                var location = $(obj).parent().find("input#location_" + mode + "_" + rowid).val();
+                /*
+                if ((is_confirm == "yes"))
+                {      
+                   NewWindow("?mod=penata_rekening_frame&cmd=ganti_status&id=location_"  + mode + "_" + rowid, "ganti_status", 300, 200, "no");
+                }
+                else
+                {*/
+					
+                    if (mode_x=="del")
+                    {
+                        window.location.replace(location);
+                    }
+                //}
+                //window.location.replace(location);
+            }
+        }
+    });
+}
+
+function edit_row(rowid, obj, mode)
+{    
+    mode_x = mode;
+    var is_confirm = $(obj).parent().find("input#is_confirmed").val();
+    var location   = $(obj).parent().find("input#location_" + mode + "_" + rowid).val();
+    if ((is_confirm == "yes"))
+    {      
+        NewWindow("?mod=penata_rekening_frame&cmd=ganti_status&id=location_"  + mode + "_" + rowid, "ganti_status", 300, 200, "no");
+    }
+    else
+    {
+        if (mode_x=="edit")
+        {
+            popFullScreen2(location);
+        }
+    }
+    
+}
+
+function edit_row_d(rowid, obj, mode)
+{    
+    var kode_brg   = "";
+    var kode_trans = rowid;
+	mode_x = mode;
+    var is_confirm = $(obj).parent().find("input#is_confirmed_d").val();
+    var location = $(obj).parent().find("input#location_" + mode + "_" + rowid).val();
+	 //cek dulu jika ada transaksi ga bisa delet
+	
+    $.post('?mod=patient_outpatient_resep_noheader&cmd=cek_exist_trans',{kode_trans:kode_trans,kode_brg:kode_brg},
+    function(data) {
+        if(data>0){ //data terdeteksi ada
+            alert("Resep tidak bisa diedit, sudah diinput oleh Farmasi !!!");
+            return false;           
+        }else{ //data tidak terdeteksi
+                /*
+             	if ((is_confirm == "yes"))
+				{      
+					NewWindow("?mod=penata_rekening_frame&cmd=ganti_status&stat=edit&id=location_"  + mode + "_" + rowid, "ganti_status", 300, 200, "no");
+				}
+				else
+				{*/
+					if (mode_x=="edit")
+					{
+						popFullScreen2(location);
+					}
+				//}
+        }
+    });
+	
+	
+    
+}
+
+function detail_row(rowid, obj, mode)
+{    
+    mode_x = mode;
+    var location = $(obj).parent().find("input#location_" + mode + "_" + rowid).val();
+    popFullScreen2(location);
+}
+
+function detail_row_d(rowid, obj, mode)
+{    
+    mode_x = mode;
+    var location = $(obj).parent().find("input#location_" + mode + "_" + rowid).val();
+    popFullScreen2(location);
+}
+
+function set_val(valuex)
+{   
+    //alert(valuex);
+    var obj = $("input#" + valuex).val();
+    //alert(obj);
+    if (mode_x=="edit")
+    {
+        popFullScreen2(obj);
+    }
+    else if (mode_x=="del")
+    {
+        window.location.replace(obj);
+    }
+}
+
+function list_cbsatuan(kode)
+{
+  var i,j,f;
+  var o;
+  var tot_arg = list_cbsatuan.arguments.length;
+  frm_input.kode_obat.value=list_cbsatuan.arguments[0];
+  frm_input.nama_obat.value=list_cbsatuan.arguments[tot_arg-1];
+
+ location.href='?mod=patient_obat&regpid={VREGPID}&pid={VPID}&kode_obat='+list_cbsatuan.arguments[0]+'&nama_obat='+list_cbsatuan.arguments[tot_arg-1]+'&satuan='+frm_input.kode_satuan.options[frm_input.kode_satuan.selectedIndex].value+'&doc_id='+frm_input.doc_id.value+'&ruang='+frm_input.ruangan.options[frm_input.ruangan.selectedIndex].value+'';
+  return true;
+}
+
+function remove_kode()
+{
+    frm_input.kode_obat.value='';
+    frm_input.nama_obat.value='';
+}
+
+function chkform_addform(frm)
+{
+	if (!checkBlank(frm.kode_obat)) return false;
+	if (!checkBlank(frm.nama_obat)) return false;
+	if (!checkBlank(frm.jml_obat)) return false;
+	if (!checkBlank(frm.kode_satuan)) return false;
+	if (!checkBlank(frm.doc_id)) return false;
+	return true
+}
+
+function error_alert(msg)
+{
+	alert(msg);
+
+}
+
+function reload_hal_awal(){
+	window.opener.location.reload();
+}
+</script>
+<body {ERRALERT}>
+<div id="daily_dose" >
+	<div class="listing">
+	<div class="tableTitle" style="margin: 0;">{Judul_Daily}</div>
+	<table width="100%">
+	<tr>
+		<th width="5%">{NO}</th>
+		<th width="10%">{TANGGAL}</th>
+		<th width="10%">{NORES}</th>
+		<th>{DOKTER}</th>
+		<th>{USER}</th>
+        <th width="10%">STATUS</th>
+		<th width="5%" align="center" style="display : {VALDADOS}">{ACTION}</th>
+	</tr>
+	<!-- BEGIN DYNAMIC BLOCK: rowd -->
+	<tr>
+		<td align="center">
+			{VNO_D}
+		</td>
+		<td align="center">
+			{DATE_D}
+		</td>
+		<td align="center">
+			<a href="#" onClick="detail_row_d({ROWID_D}, this, 'detail');">{VNORES_D}</a>
+			<input type="hidden" value="{LOCATIONDETAIL_D}" name="location_detail_{ROWID_D}" id="location_detail_{ROWID_D}" />
+		</td>
+		<td align="center">
+			{VDOKTER_D}
+		</td>
+		<td align="center">
+			{VUSER_D}
+		</td>
+        <td>{VSTATUS}</td>
+		<td align="center" style="display : {VALDADOS}">
+			{VFUNC_D}
+			<input type="hidden" value="{ISCONFM_D}" name="is_confirmed_d" id="is_confirmed_d" />
+			<input type="hidden" value="{LOCATIONEDIT_D}" name="location_edit_{ROWID_D}" id="location_edit_{ROWID_D}" />
+			<input type="hidden" value="{LOCATIONDEL_D}" name="location_del_{ROWID_D}" id="location_del_{ROWID_D}" />
+            
+		</td>
+	</tr>
+	<!-- END DYNAMIC BLOCK: rowd -->
+	<tfoot>
+		<tr>
+			<td colspan="9"></td>
+		</tr>
+	</tfoot>
+	</table>
+	<center>
+	<input type="button" value=" refresh " onClick="window.location.reload();" style="display : {VALDADOS2}" />
+    <input type="button" name="button"  value=" Tutup " onClick="window.close();" style="display:{POPUP}" />
+   <!-- 
+	&nbsp;
+	<input type='button' value="Add Resep" class='buttons' onclick="popFullScreen('index.php?mod=patient_outpatient_resep_noheader&cmd=resep_daily&regpid={VREGPID}&pid={VPID}&penrek={penrek}&type_data={VTYPE_DATA}&{SID}')" />
+	</center>-->
+  </div>
+</div>
+
+
+<!-- end patient_penggunaan_obat_elektronik-->

@@ -1,0 +1,307 @@
+<!-- START: lap_pneu_history_print.html -->
+<script type="text/javascript" src="assets/scripts/jquery.js" language="javascript"></script>
+<script type="text/javascript">
+	$(document).ready(function(){
+	  meh_alus();
+	});
+
+	function meh_alus(){
+	  $("input[type='radio'],input[type='checkbox']").each(function(){MWJ_findObj($(this).attr("disabled","disabled"))});
+	  $('input[type=radio]').each(function () {
+	      var sThisVal = (this.checked ? $(this).replaceWith("<img src='images/ceklist.gif'></img>") : "");
+	  });
+	  $('input[type=radio]').each(function () {
+	      var sThisVal = (this.checked ? $(this).replaceWith("<img src='images/ceklist.gif'></img>") : "");
+	  });
+	}
+</script>
+
+<style type="text/css">
+	table tr th { vertical-align: middle; }
+	h2 span { text-transform: uppercase; font-weight: bold; }	
+</style>
+<div id="functions">
+    <ul>
+        <li><a href="#" onClick="window.print();">Print</a></li>
+        <li><a href="#" onClick="window.close();">Close</a></li>
+    </ul>
+</div>
+<div id="previews" class="print" >
+	<table width="100%" style="border: 1px solid;">
+		<tr>
+			<td align="center" style="vertical-align: middle;"><img src="{RSLOGO}" style="width: 70px;"></td>
+			<td align="center" style="vertical-align: middle; font-weight: bold">KOMITER PPI <br>BUNDLES UPAYA PENCEGAHAN <br>INFEKSI DAERAH OPERASI <br>(IDO)</td>
+			<td align="center" style="vertical-align: middle;">
+				<table width="100%">
+				   <tr>
+			            <td class="label" style="font-weight: bold;" width="20%">Nama Pasien</td>
+			            <td width="30%">: {nama}</td>
+			        </tr>
+			        <tr>
+			            <td class="label" style="font-weight: bold;" width="20%">No RM</td>
+			            <td width="30%">: {norm}</td>
+			        </tr>
+			        <tr>
+			            <td class="label" style="font-weight: bold;" width="20%">Tgl Lahir</td>
+			            <td width="30%">: {tgl}</td>
+			        </tr>
+			        <tr>
+			            <td class="label" style="font-weight: bold;" width="20%">Ruang / No Registrasi</td>
+			            <td width="30%">: {ruang}</td>
+			        </tr>
+				</table>
+			</td>
+		</tr>
+	</table>
+	<br>
+	<table width="100%" style="border: 1px solid;">
+        <tr>
+            <td class="label" width="20%">Tanggal</td>
+            <td>
+                {tanggal}
+            </td>
+        </tr>
+    </table>
+    <table width="100%" style="border: 1px solid;">
+        <h3>Pre Operasi</h3>
+        <thead>
+            <tr>
+                <th width="5%" rowspan="2" style="vertical-align: middle; border: 1px solid;">NO</th>
+                <th width="75%" rowspan="2" style="vertical-align: middle; border: 1px solid;">KOMPONEN BUNDLES</th>
+                <th style="border: 1px solid;" colspan="2">Ceklis</th>
+            </tr>
+            <tr>
+                <th style="border: 1px solid;" width="10%">Ya</th>
+                <th style="border: 1px solid;" width="10%">Tidak</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td style="border: 1px solid;" class="label">1</td>
+                <td style="border: 1px solid;">Pencukuran rambut dilakukan jika mengganggu jalannya operasi dan dilakukan sesegera mungkin sebelum tindakan operasi. </td>
+                <td style="border: 1px solid;" align="center"><input type="radio" name="data1" value="1" {data1_1}></td>
+                <td style="border: 1px solid;" align="center"><input type="radio" name="data1" value="2" {data1_2}></td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid;" class="label">2</td>
+                <td style="border: 1px solid;">Mandi menggunakan sabun pagi dan sore</td>
+                <td style="border: 1px solid;" align="center"><input type="radio" name="data2" value="1" {data2_1}></td>
+                <td style="border: 1px solid;" align="center"><input type="radio" name="data2" value="2" {data2_2}></td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid;" class="label">3</td>
+                <td style="border: 1px solid;">Antibiotika profilaksis diberikan satu jam sebelum tindakan operasi </td>
+                <td style="border: 1px solid;" align="center"><input type="radio" name="data3" value="1" {data3_1}></td>
+                <td style="border: 1px solid;" align="center"><input type="radio" name="data3" value="2" {data3_2}></td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid;" class="label">4</td>
+                <td style="border: 1px solid;">Manajemen sekresi oropharingeal dan tracheal:Temperatur tubuh harus dalam kondisi normal, kecuali pada kasus tertentu</td>
+                <td style="border: 1px solid;" align="center"><input type="radio" name="data4" value="1" {data4_1}></td>
+                <td style="border: 1px solid;" align="center"><input type="radio" name="data4" value="2" {data4_2}></td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid;" class="label">5</td>
+                <td style="border: 1px solid;">Kadar gula darah pertahankan dalam batas normal</td>
+                <td style="border: 1px solid;" align="center"><input type="radio" name="data5" value="1" {data5_1}></td>
+                <td style="border: 1px solid;" align="center"><input type="radio" name="data5" value="2" {data5_2}></td>
+            </tr>
+        </tbody>
+        <tfoot>
+            <tr>
+                <td style="border: 1px solid;" colspan="4" align="right">
+                    <img width="200px" height="100px" id="image_ttd_2" src="{data6}" style="display:{DISTTD};"></img><br>
+                    {data7}
+                </td>
+            </tr>
+        </tfoot>
+    </table>
+    <table width="100%">
+        <h3>Intra Operasi (Tanggal Operasi : {data8})</h3>
+        <thead>
+            <tr>
+                <th width="5%" rowspan="2" style="vertical-align: middle; border: 1px solid;">NO</th>
+                <th width="75%" rowspan="2" style="vertical-align: middle; border: 1px solid;">KOMPONEN BUNDLES</th>
+                <th style="border: 1px solid;" colspan="2">Ceklis</th>
+            </tr>
+            <tr>
+                <th style="border: 1px solid;" width="10%">Ya</th>
+                <th style="border: 1px solid;" width="10%">Tidak</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td style="border: 1px solid;" class="label">1</td>
+                <td style="border: 1px solid;">Petugas yang sakit di larang masuk kamar bedah</td>
+                <td style="border: 1px solid;" align="center"><input type="radio" name="data9" value="1" {data9_1}></td>
+                <td style="border: 1px solid;" align="center"><input type="radio" name="data9" value="2" {data9_2}></td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid;" class="label">2</td>
+                <td style="border: 1px solid;">Petugas tidak memakai perhiasan tangan, kuku tidak panjang dan kuku tidak di cat.</td>
+                <td style="border: 1px solid;" align="center"><input type="radio" name="data10" value="1" {data10_1}></td>
+                <td style="border: 1px solid;" align="center"><input type="radio" name="data10" value="2" {data10_2}></td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid;" class="label">3</td>
+                <td style="border: 1px solid;">Petugas melakukan kebersihan tangan bedah sebelum tindakan</td>
+                <td style="border: 1px solid;" align="center"><input type="radio" name="data11" value="1" {data11_1}></td>
+                <td style="border: 1px solid;" align="center"><input type="radio" name="data11" value="2" {data11_2}></td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid;" class="label">4</td>
+                <td style="border: 1px solid;">Petugas menggunakan pakaian khusus dan sepatu/sandal khusus di area kamar bedah </td>
+                <td style="border: 1px solid;" align="center"><input type="radio" name="data12" value="1" {data12_1}></td>
+                <td style="border: 1px solid;" align="center"><input type="radio" name="data12" value="2" {data12_2}></td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid;" class="label">5</td>
+                <td style="border: 1px solid;">Bekerja dengan tehnik Aseptik,  Pastikan peralatan steril, tidak boleh melakukan sterilisasi cepat kecuali pada kasus emergensi, Gunakan antiseptik untuk skin preparation dan tunggu setidaknya 20 detik- 2 menit sebelum melakukan sayatan</td>
+                <td style="border: 1px solid;" align="center"><input type="radio" name="data13" value="1" {data13_1}></td>
+                <td style="border: 1px solid;" align="center"><input type="radio" name="data13" value="2" {data13_2}></td>
+            </tr>
+        </tbody>
+        <tfoot>
+            <tr>
+                <td style="border: 1px solid;" colspan="4" align="right">
+                    <img width="200px" height="100px" id="image_ttd_3" src="{data14}" style="display:{DISTTD};"></img><br>
+                    {data15}
+                </td>
+            </tr>
+        </tfoot>
+    </table>
+    <table width="100%" style="border: 1px solid;">
+        <h3>Post Operasi</h3>
+        <thead>
+            <tr>
+                <th width="5%" rowspan="2" style="vertical-align: middle; border: 1px solid;">NO</th>
+                <th width="75%" rowspan="2" style="vertical-align: middle; border: 1px solid;">KOMPONEN BUNDLES</th>
+                <th style="border: 1px solid;" colspan="2">Ceklis</th>
+            </tr>
+            <tr>
+                <th style="border: 1px solid;" width="10%">Ya</th>
+                <th style="border: 1px solid;" width="10%">Tidak</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td style="border: 1px solid;" class="label">1</td>
+                <td style="border: 1px solid;">Perawatan luka dilakukan setelah 48 jam post operasi atau sesuai instruksi dokter bedah</td>
+                <td style="border: 1px solid;" align="center"><input type="radio" name="data16" value="1" {data16_1}></td>
+                <td style="border: 1px solid;" align="center"><input type="radio" name="data16" value="2" {data16_2}></td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid;" class="label">2</td>
+                <td style="border: 1px solid;">Personal hygiene dilakukan pada pasien post operasi</td>
+                <td style="border: 1px solid;" align="center"><input type="radio" name="data17" value="1" {data17_1}></td>
+                <td style="border: 1px solid;" align="center"><input type="radio" name="data17" value="2" {data17_2}></td>
+            </tr>
+        </tbody>
+        <tfoot>
+            <tr>
+                <td style="border: 1px solid;" colspan="4" align="right">
+                    <img width="200px" height="100px" id="image_ttd_4" src="{data18}" style="display:{DISTTD};"></img><br>
+                    {data19}
+                </td>
+            </tr>
+        </tfoot>
+    </table>
+    <table width="100%" style="border: 1px solid;">
+        <thead>
+            <tr>
+                <th style="border: 1px solid;" colspan="17">Observasi tanda infeksi luka operasi (lingkari Y bila ada tanda infeksi, T bila tidak ada tanda infeksi)</th>
+            </tr>
+            <tr>
+                <th style="border: 1px solid;">Post OP</th>
+                <th style="border: 1px solid;" colspan="2">H0</th>
+                <th style="border: 1px solid;" colspan="2">H1</th>
+                <th style="border: 1px solid;" colspan="2">H2</th>
+                <th style="border: 1px solid;" colspan="2">H3</th>
+                <th style="border: 1px solid;" colspan="2">H4</th>
+                <th style="border: 1px solid;" colspan="2">H5</th>
+                <th style="border: 1px solid;" colspan="2">H6</th>
+                <th style="border: 1px solid;" colspan="2">H7</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <th style="border: 1px solid;" rowspan="2">Infeksi</th>
+                <th style="border: 1px solid;">Y</th>
+                <th style="border: 1px solid;">T</th>
+                <th style="border: 1px solid;">Y</th>
+                <th style="border: 1px solid;">T</th>
+                <th style="border: 1px solid;">Y</th>
+                <th style="border: 1px solid;">T</th>
+                <th style="border: 1px solid;">Y</th>
+                <th style="border: 1px solid;">T</th>
+                <th style="border: 1px solid;">Y</th>
+                <th style="border: 1px solid;">T</th>
+                <th style="border: 1px solid;">Y</th>
+                <th style="border: 1px solid;">T</th>
+                <th style="border: 1px solid;">Y</th>
+                <th style="border: 1px solid;">T</th>
+                <th style="border: 1px solid;">Y</th>
+                <th style="border: 1px solid;">T</th>
+            </tr>
+            <tr>
+                <td style="border: 1px solid;" align="center"><input type="radio" name="data20" value="1" {data20_1}></td>
+                <td style="border: 1px solid;" align="center"><input type="radio" name="data20" value="2" {data20_2}></td>
+                <td style="border: 1px solid;" align="center"><input type="radio" name="data21" value="1" {data21_1}></td>
+                <td style="border: 1px solid;" align="center"><input type="radio" name="data21" value="2" {data21_2}></td>
+                <td style="border: 1px solid;" align="center"><input type="radio" name="data22" value="1" {data22_1}></td>
+                <td style="border: 1px solid;" align="center"><input type="radio" name="data22" value="2" {data22_2}></td>
+                <td style="border: 1px solid;" align="center"><input type="radio" name="data23" value="1" {data23_1}></td>
+                <td style="border: 1px solid;" align="center"><input type="radio" name="data23" value="2" {data23_2}></td>
+                <td style="border: 1px solid;" align="center"><input type="radio" name="data24" value="1" {data24_1}></td>
+                <td style="border: 1px solid;" align="center"><input type="radio" name="data24" value="2" {data24_2}></td>
+                <td style="border: 1px solid;" align="center"><input type="radio" name="data25" value="1" {data25_1}></td>
+                <td style="border: 1px solid;" align="center"><input type="radio" name="data25" value="2" {data25_2}></td>
+                <td style="border: 1px solid;" align="center"><input type="radio" name="data26" value="1" {data26_1}></td>
+                <td style="border: 1px solid;" align="center"><input type="radio" name="data26" value="2" {data26_2}></td>
+                <td style="border: 1px solid;" align="center"><input type="radio" name="data27" value="1" {data27_1}></td>
+                <td style="border: 1px solid;" align="center"><input type="radio" name="data27" value="2" {data27_2}></td>
+            </tr>
+            <tr>
+                <th style="border: 1px solid;">Nama</th>
+                <th style="border: 1px solid;" colspan="2">
+                    <img width="100px" height="50px" id="image_ttd_5" src="{data28}" style="display:{DISTTD};"></img><br>
+                    {data29}
+                </th>
+                <th style="border: 1px solid;" colspan="2">
+                    <img width="100px" height="50px" id="image_ttd_6" src="{data30}" style="display:{DISTTD};"></img><br>
+                    {data31}
+                </th>
+                <th style="border: 1px solid;" colspan="2">
+                    <img width="100px" height="50px" id="image_ttd_7" src="{data32}" style="display:{DISTTD};"></img><br>
+                    {data33}
+                </th>
+                <th style="border: 1px solid;" colspan="2">
+                    <img width="100px" height="50px" id="image_ttd_8" src="{data34}" style="display:{DISTTD};"></img><br>
+                    {data35}
+                </th>
+                <th style="border: 1px solid;" colspan="2">
+                    <img width="100px" height="50px" id="image_ttd_9" src="{data36}" style="display:{DISTTD};"></img><br>
+                    {data37}
+                </th>
+                <th style="border: 1px solid;" colspan="2">
+                    <img width="100px" height="50px" id="image_ttd_10" src="{data38}" style="display:{DISTTD};"></img><br>
+                    {data39}
+                </th>
+                <th style="border: 1px solid;" colspan="2">
+                    <img width="100px" height="50px" id="image_ttd_11" src="{data40}" style="display:{DISTTD};"></img><br>
+                    {data41}
+                </th>
+                <th style="border: 1px solid;" colspan="2">
+                    <img width="100px" height="50px" id="image_ttd_12" src="{data42}" style="display:{DISTTD};"></img><br>
+                    {data43}
+                </th>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+                        <!-- END DYNAMIC BLOCK: row -->
+<!-- END: lap_pneu_history_print.html -->
+
+

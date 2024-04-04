@@ -1,0 +1,118 @@
+<!-- start sms_doctor_list.html -->
+<script language="javascript">
+function checkAllFields(ref)
+{
+var chkAll = document.getElementById('checkAll');
+var checks = document.getElementsByName('pilih[]');
+var removeButton = document.getElementById('removeChecked');
+var boxLength = checks.length;
+var allChecked = false;
+var totalChecked = 0;
+	if ( ref == 1 )
+	{
+		if ( chkAll.checked == true )
+		{
+			for ( i=0; i < boxLength; i++ )
+			<!-- if(checks[i].value < 10000)
+			checks[i].checked = true;
+			
+		}
+		else
+		{
+			for ( i=0; i < boxLength; i++ )
+			checks[i].checked = false;
+		}
+	}
+	else
+	{
+		for ( i=0; i < boxLength; i++ )
+		{
+			if ( checks[i].checked == true )
+			{
+			allChecked = true;
+			continue;
+			}
+			else
+			{
+			allChecked = false;
+			break;
+			}
+		}
+		if ( allChecked == true )
+		chkAll.checked = true;
+		else
+		chkAll.checked = false;
+	}
+	for ( j=0; j < boxLength; j++ )
+	{
+		if ( checks[j].checked == true )
+		totalChecked++;
+	}
+	removeButton.value = "Send SMS for ["+totalChecked+"] Selected";
+}
+
+function checkContacs(frm)
+{
+var removeButton = document.getElementById('removeChecked');
+if (removeButton.value == "Send SMS for [0] Selected")
+{
+alert('Error: Minimal harus memilih 1 tujuan.');
+return false;
+}
+  frm.submit();
+
+}
+</script>
+<h1>{Blast_For_Doctor}</h1>
+<form method="POST" action="?mod=crm&cmd=sms_all_patient" name="frm" id="frm" style="width:500px;" class="centered">
+<table width="100%">
+			<tr> 
+      			<td align="left" class="label" width="20%">{MESSAGE} </td>
+		  <td colspan="3" align="left" valign="middle" > <textarea name="message" cols="60" rows="5"  id="message" style="width:100%">{vmessage}</textarea></td>
+		</tr>
+		<tr> 
+      			<td align="left" class="label">{DOCTOR} </td>
+		  <td colspan="3" align="left" valign="middle" >{vdoctor}</td>
+		</tr>
+</table>
+<input type="submit"  value="{Tampil}" onClick="frm.dolist.value='yes';">	
+</form>
+<div class="listing">
+<table width="100%"/>
+	<thead>
+  		<tr>
+				<th width="5%"><input type="checkbox" onclick="checkAllFields(1);" id="checkAll" /></td>
+  			<th width="15%">{PATIENT_NAME}</td>
+            <th width="10%">{LAST_VISIT_DATE}</td>
+            <th width="5%">{LAST_VISIT_NUMBER}</td>
+            <th width="10%">{PHONE}</td>
+				<th width="10%">{MOBILE}</td>
+				<th width="10%">{STATUS}</td>
+  		</tr>
+</thead>
+		<tbody>
+		<form name="sendsms" method="post" action="?mod=sms&cmd=send_sms&type=6&{SID}" >	
+  		<!-- BEGIN DYNAMIC BLOCK: row2 -->
+  		<tr class="{CLASS}" />
+  			<td>{VOPT}</td>
+				{INPUT_HIDDEN}
+  			<td>{PATIENT_NAME}</td>
+            <td>{VLAST_VISIT_DATE}</td>
+            <td>{VLAST_VISIT}</td>
+          	<td>{VPHONE}</td>
+			<td>{VMOBILE}</td>
+  			<td align="center">{VSTATUS}</td>
+  		</tr>
+  		<!-- END DYNAMIC BLOCK: row2 --> 
+        </tbody>
+        <tfoot>
+  		<tr>
+			<td align="left" valign="middle"  colspan="8" >
+             <input name="message" type="hidden" id="message" value="{vlastmessage}">
+			<input type="button"  value="Send SMS for [0] Selected" name="send_sms" id="removeChecked" onClick="checkContacs(sendsms);"/></td>	
+  		</tr>
+        </tfoot>
+</form>
+</table>
+</form>
+<!-- end sms_doctor_list.html --> 

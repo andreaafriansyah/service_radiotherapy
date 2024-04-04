@@ -1,0 +1,141 @@
+<!-- start refrensi_dokter.html -->
+<link rel="stylesheet" type="text/css" href="assets/dataTables/datatables.min.css">
+<script language="javascript" type="text/javascript" src="assets/dataTables/datatables.min.js"></script>
+
+<style type="text/css">
+  table.dataTable thead th, table.dataTable tfoot th {
+    font-weight : normal;
+  }
+
+  #list_dokter_wrapper .dt-buttons {
+    float:right;
+  }
+
+  #list_dokter_wrapper .dataTables_filter {
+    color : #15428B;
+    float : left;
+    font : .9em Arial, Helvetica, sans-serif;
+    text-align : left;
+    text-shadow: 1px 1px 0 #ccc;
+    margin-right:10px;
+    padding-right : 15px;
+    border-right : 1px solid #aaa;
+  }
+
+  #list_dokter_wrapper .dataTables_filter input {
+    padding: 4px;
+    width : 300px;
+  }
+
+  #list_dokter_wrapper .dt-buttons button.dt-button{
+    font-weight : bold;
+    padding : .2em 2em;
+  }
+
+  #list_dokter_wrapper .dataTables_length{
+    color : #15428B;
+    font: .9em Arial, Helvetica, sans-serif;
+    text-shadow: 1px 1px 0 #ccc;
+  }
+  #list_dokter_wrapper .dataTables_length select {
+    font: .8em Arial, Helvetica, sans-serif;
+  }
+</style>
+
+<script type="text/javascript">
+  $(document).ready( function () {
+    /* dom option :
+      l - length changing input control
+      f - filtering input
+      t - The table!
+      i - Table information summary
+      p - pagination control
+      r - processing display element
+      B - Buttons
+      R - ColReorder
+      S - Scroller
+      P - SearchPanes
+      Q - SearchBuilder
+    */
+
+    $('#list_dokter').DataTable({
+      dom : 'Bflrtip',
+      buttons: [
+        'searchBuilder',
+        {
+          extend: 'excel',
+          title: 'List Referensi Dokter BPJS [Data From WS Vclaim 2.0]',
+          exportOptions: {
+            columns: ':not(.td_fungsi)'
+          }
+        },
+        {
+          extend: 'print',
+          title: 'List Referensi Dokter BPJS [Data From WS Vclaim 2.0]',
+          exportOptions: {
+            columns: ':not(.td_fungsi)'
+          }
+        }
+      ]
+    });
+  });
+</script>
+
+<div class="general-container">
+<form name="frm" method="post" action="?mod=webservice_jkn_v2_head&cmd=refrensi_dokter" style="width: 650px;margin:auto;" class="centered forms">
+        <header>{{Refrensi Jadwal Dokter BPJS}}</header>
+        <table width="100%" class="typ1 strp">
+                <tr>
+                        <td width="15%" class="label">Tanggal</td>
+                        <td>
+                                <input id="tanggal" class="tanggal float txt-center" name="tanggal" type="text" value="{tanggal}" style="width:70%!important;" readonly="">
+                                <span class="float append fas fa-calendar-alt" onclick="return showCalendar('tanggal', 'dd-mm-y')"></span>
+                        </td>
+                <td class="label"> Poli </td><td> {cb_dept}     </td>
+                </tr>
+        </table>
+        <footer>
+        <input name="doSearch" class="btn btn-primary" type="submit" value="Lihat" onclick="this.disabled=true;this.value='Please Wait';this.form.submit();">
+        </footer>
+</form>
+<br>
+<div style="padding:8px; border : 1px solid #CCC;">
+<table style="width: 100%!important" id="list_dokter" class="typ1 strp">
+<thead>
+  <tr>
+    <th>No</th>
+    <th>Kode Subspesialis</th>
+    <th>Hari</th>
+    <th>Kapsitas Pasien</th>
+    <th>Libur</th>
+    <th>Nama Hari</th>
+    <th>Jadwal</th>
+    <th>Nama Subspesialis</th>
+<th>Nama Dokter</th>
+<th>Kode Poli</th>
+<th>Nama Poli</th>
+<th>Kode Dokter</th>
+     </tr>
+</thead>
+<tbody>
+                <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+    <td>{VNO}</td>
+    <td>{VKD_SUBS}</td>
+    <td>{VHARI}</td>
+    <td>{VKAPASITAS}</td>
+    <td>{VLIBUR}</td>
+    <td>{VNAMA_HARI}</td>
+    <td>{VJADWAL}</td>
+    <td>{VNM_SUBS}</td>
+<td>{VNM_DOKTER}</td>
+<td>{VKD_POLI}</td>
+<td>{VNM_POLI}</td>
+<td>{VKD_DOKTER}</td>
+      </tr>
+ <!-- END DYNAMIC BLOCK: row -->
+</tbody>
+</table>
+</div>
+</div>
+<!-- end refrensi_dokter.html -->

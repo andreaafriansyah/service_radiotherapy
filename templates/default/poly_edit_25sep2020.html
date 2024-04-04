@@ -1,0 +1,194 @@
+<!-- start poly_edit --> 
+<div class="general-container">
+
+    <form method="post" action="?mod=poly_update&did={DID}" class="forms">
+        <header>{TITLE} </header>
+        <div class="padding-10 form-bg">
+            <fieldset class="sxt">
+                <div>
+                    <label>{KODE}</label>
+                    <input name="dept_code" type="text"  value="{DEPT_CODE}" size="40">
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>Kode BPJS</label>
+                    <input name="bpjs_dept_code" type="text"  value="{DEPT_CODE_BPJS}" size="40" />
+                </div>
+            </fieldset>
+            <fieldset class="thd">
+                <div>
+                    <label>{NAMA}</label>
+                    <input name="deptname" type="text"  value="{DEPTNAME}" size="40">
+                </div>
+            </fieldset>
+            <fieldset class="thd">
+                <div>
+                    <label>{NAMA_LONG}</label>
+                    <input name="deptname_long" type="text" value="{DEPTNAME_LONG}" size="40">
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>{TELEPON}</label>
+                    <input name="iphone" type="text"  value="{IPHONE}" size="40">
+                </div>
+            </fieldset>
+            <fieldset class="thd">
+                <div>
+                    <label>{DESKRIPSI}</label>
+                    <input name="description" type="text"  value="{DESCRIPTION}" size="40">
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label class="float-fix">{JAM_KERJA}</label>
+                    <input class="float" style="width: 40%; text-align: center;" placeholder="00:00" name="start_hour" type="text"  size="8" maxlength="8" value="{START}">
+                    <span class="float append text" style="width: 5%; text-align: center; border-right: none;">-</span>
+                    <input class="float" style="width: 40%; text-align: center;" placeholder="00:00" name="end_hour" type="text"  size="8" maxlength="8" value="{END}">
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>{LOKASI}</label>
+                    <input name="dept_location" type="text"  value="{DEPT_LOCATION}" size="40">
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>{LOKASI PLASMA}</label>
+                     {cbPlasma}
+                </div>
+            </fieldset>
+            <fieldset class="thd">
+                <div>
+                    <label>{MENU_LIST_D}</label>
+                    {CB_MENU_LIST_D}
+                </div>
+            </fieldset>
+            <fieldset class="thd">
+                <div>
+                    <label>{COSTC}</label>
+                    {VCOSTC}
+                </div>
+            </fieldset>
+            <fieldset class="thd">
+                <div>
+                    <label>{JDOC}</label>
+                    {VJDOC}
+                </div>
+            </fieldset>
+            <fieldset id="dkhusus" style="display:{KHUSUS_DISPLAY}">
+                <div>
+                    <label>{{Sub Module "UNIT PENUNJANG" ?}}</label>
+                    <span>
+                        <input type="checkbox" id="dept_type" name="dept_type" value="1" {KHUSUS_CHECKED}> note: akan muncul di menu pada module Unit Penunjang
+                    </span>
+		    <span>
+                        <input type="checkbox" id="need_anastesi" name="need_anastesi" value="t" {NEED_ANASTESI_CHECKED}> note: di module Unit Penunjang, akan muncul inputan pilihan dokter anastesi. 
+                    </span>
+                </div>
+            </fieldset>
+
+            <fieldset class="thd">
+                <div>
+                    <label>{{SMF Group}}</label>
+                    <span>
+                        {CBSMFG}
+                    </span>
+                </div>
+            </fieldset>
+        </div>
+        <table width="100%" class="typ1">
+            <thead>
+                <tr> 
+                    <th>{COA}</th>
+                    <th width="35%">SALES</th>
+                    <th width="35%">COST OF SALES</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- BEGIN DYNAMIC BLOCK: row -->
+                <tr> 
+                    <td class="label">{TCOA}</td>
+                    <td>{VCOA}</td>
+                    <td>{VCOACOGS}</td>
+                </tr>
+                <!-- END DYNAMIC BLOCK: row -->
+                <tr> 
+                  <td class="label">{COSTC}</td>
+                  <td colspan="2" >: {VCOSTC}</td>
+                </tr>
+                <tr> 
+                  <td class="label">{JDOC}</td>
+                  <td colspan="2" >: {VJDOC}</td>
+                </tr>
+                <tr>
+                  <td class="label">POS Rugi Laba Tindakan Medik</td>
+                  <td colspan="2" >: {cb_tindakan_medik}</td>
+                </tr>
+                <tr>
+                  <td class="label">POS Rugi Laba Tindakan Keperawatan</td>
+                  <td colspan="2" >: {cb_tindakan_perawat}</td>
+                </tr>
+                <tr>
+                  <td class="label">POS Rugi Laba BHP</td>
+                  <td colspan="2" >: {cb_bhp}</td>
+                </tr>
+                <tr>
+                  <td class="label">POS Rugi Laba Penggunaan Alat (Menu Equipment)</td>
+                  <td colspan="2" >: {cb_alat}</td>
+                </tr>
+                <tr>
+                  <td class="label">POS Rugi Laba Administrasi</td>
+                  <td colspan="2" >: {cb_adm}</td>
+                </tr>
+            </tbody>
+        </table>  
+        <footer>
+            <div class="left">
+                <input class="btn btn-default" type="button" name="Button"  value="{DOBACK}" onClick="window.location.replace('?mod=poly_view&did={DID}&{SID}')">  
+            </div>
+            <input class="btn btn-primary" type="submit" name="submitBtn"  value=" OK " onclick="return cekCoaDulu();">
+        </footer>
+    </form>
+
+</div>
+<!-- end poly_edit -->
+<script>
+    function cekCoaDulu() {
+      var mytypes       = $("select[name^='mytype[']");
+      var mytypes_cogs  = $("select[name^='mytypecogs[']");
+      var cek = true;
+
+      $.each(mytypes, function(){
+        if ( !this.value ) { 
+          cek = false;
+          alert('COA Sales belum terisi semua. Silahkan isi data COA untuk melanjutkan !'); 
+          return false;
+        }
+      });
+
+      $.each(mytypes_cogs, function(){
+        if ( !this.value ) { 
+          cek = false;
+          alert('COA COST OF SALES belum terisi semua. Silahkan isi data COA untuk melanjutkan !'); 
+          return false;
+        }
+      });
+
+      return cek;
+    }
+
+    function cek_khusus()
+    {
+      if ($('#is_dept_list').val() == 3) {
+        $('#dkhusus').css('display','');
+      }
+      else {
+        $('#dkhusus').css('display','none');
+        $('#dept_type').attr('checked',false);
+      }
+
+    }
+</script>

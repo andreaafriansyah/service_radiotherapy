@@ -1,0 +1,73 @@
+<!-- start inpatient_reconciliation -->
+<h1>{JUDUL_REPORT}</h1>
+<FORM METHOD="POST" action="?mod=inpatient_reconciliation&cmd=inpatient_reconciliation_list" name="login_form" style="width: 500px;" class="centered">
+  <table width="100%">
+    <tr> 
+      <td class="label" width="20%">
+      	{PERIODA}
+      </td>
+      <td>
+      <input type="text" name="tgl1" id="tgl1" size="20" maxlength="10" readonly="readonly" value="{tgl1}" /> 
+    <img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl1', 'dd-mm-y')" />
+    &nbsp; - &nbsp; 
+    <input type="text" name="tgl2" id="tgl2" size="20" maxlength="10" readonly="readonly" value="{tgl2}" /> 
+    <img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl2', 'dd-mm-y')" />
+   
+      </td>
+    </tr>
+  </table>
+  <input name="login_button" type="submit"  value=" {Tampil} " onClick="document.login_form.login_button.disabled=true;document.login_form.login_button.bgcolor='#ABB4CC';document.login_form.login_button.value='PLEASE WAIT ....';document.login_form.submit();">
+</FORM>
+<div class="listing">
+<div class="listwrap">
+<table width="100%">
+<thead>
+  <tr>
+    <th width="6%" align="center" >NO</th>
+    <th width="7%" align="center" >{MRN}</th>
+    <th width="13%" align="center" >{TGL_MASUK}</th>
+    <th width="17%" align="center" >{NAMA}</th>
+    <th width="5%" align="center" >{SEX}</th>
+	<th width="8%" align="center" >{UMUR}</th>
+	<th width="18%" align="center" >{ASAL_RUJUKAN}</th>
+    <th width="26%" align="center" >{DOKTER_PENGIRIM}</th>
+    <th width="26%" align="center" >{DOKTER_PEMERIKSA}</th>
+    <th width="26%" align="center" >{JENIS_TINDAKAN}</th>
+    <th width="26%" align="center" >{KETERANGAN}</th>
+    <th width="26%" align="center" >{DIAGNOSA_MASUK}</th>
+    <!--
+    <th width="26%" align="center" >SOAP</th>
+    -->
+  </tr>
+</thead>
+<tbody>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+    <td align="center">{NO}</td>
+    <td align="center" nowrap="nowrap"><span >{MRN}</span></td>
+    <td align="center" nowrap="nowrap">{TGL_MASUK}</td>
+    <td>{NAMA}</td>
+    <td align="center" nowrap="nowrap"><span >{SEX}</span></td>
+	  <td width="140" align="center">{UMUR}</td>
+    
+	  <td align="left">{ASAL_RUJUKAN}</td>
+    <td align="left">{DOKTER_PENGIRIM}</td>
+    <td align="left">{DOKTER_PEMERIKSA}</td>
+    <td align="left">{JENIS_TINDAKAN}</td>
+    <td align="left">{KETERANGAN}</td>
+    <td align="left">{DIAGNOSA_MASUK}</td>
+    <!--
+    <td align="left">{SOAP}</td>
+    -->
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+</tbody>  
+  <tfoot>
+  	<tr><td colspan="13">{PREVNEXT}</td></tr>
+  </tfoot>
+</table>
+</div>
+<input type="button" value = "{Tutup}" onClick="JavaScript:window.close();"  > 
+{SAVE_TO_EXCEL}
+</div>
+<!-- end inpatient_reconciliation -->

@@ -1,0 +1,291 @@
+<!-- START: doctor_payment_new_xls.html --> 
+
+<script language="javascript">
+	function chkfrm (myform)
+	{
+		if ((!checkBlank(myform.bpid))) return false;
+
+		return true;
+	}
+
+	function cek_all (o)
+	{
+		var ket = '';
+		var checkBpid = document.getElementById("bpidChecklist");
+		checkBpid.value = '';
+
+		if (o.checked) var new_cek = true;
+		else var new_cek = false;
+
+		for (i = 1; i <= '{JUM_BPID}'; i++)
+		{
+			obj = MWJ_findObj("bpid"+i);
+			var no = MWJ_findObj("cekBPID"+obj.value).value;
+			var regpid = MWJ_findObj("regpid["+no+"]");
+
+			if (obj.disabled == false) {
+				obj.checked = new_cek;
+
+				ket += obj.value + ',';
+
+				if (o.checked)
+					checkBpid.value = ket.substr(0, --ket.length);
+			}
+		}
+	}
+
+	function checkBpid ()
+	{
+		var ket = '';
+		var countData = document.getElementById("countData").value;
+		var checkBpid = document.getElementById("bpidChecklist");
+		checkBpid.value = '';
+		var ok = false;
+
+		for (var i = 1; i < countData; i++) {
+			var bpid = document.getElementById("bpid"+i);
+			var regpid = document.getElementById("regpiid["+i+"]");
+
+			if (bpid.checked) {
+				ket += bpid.value + ',';
+				ok = true;
+			}
+		}
+
+		if (ok == true)
+			checkBpid.value = ket.substr(0, --ket.length);
+		else
+			checkBpid.value = ket;
+	}
+
+	function popLinkCetakDetail ()
+	{
+		var checkBpid = document.getElementById("bpidChecklist");
+
+		if (checkBpid.value == '')
+			alert('Pilih pasien terlebih dahulu');
+		else
+			popFullScreen('?mod=keuangan_doctor_payment_print&st={ST}&doctor_id={DOC_ID}&d={D}&m={M}&y={Y}&d2={D2}&m2={M2}&y2={Y2}&st={ST}&checkBpid='+checkBpid.value+'&{SID}');
+
+		return false;
+	}
+
+	/* dokumen ready */
+	$(document).ready(function() {
+		// event combo click on jenis jaspel
+		$('.jenis_jaspel').each(function(index, value) {
+			$("#jenis_jaspel_"+(index)).change(function() {
+				var jenis_jaspel = $("#jenis_jaspel_"+(index)+" option:selected").val();
+
+				if (jenis_jaspel == 1) {
+					$("#tipe_diskon_"+(index)).show();
+					$("#tipe_diskon2_"+(index)).hide();
+					$("#tipe_diskon3_"+(index)).hide();
+					$("#tipe_diskon4_"+(index)).hide();
+				} else if (jenis_jaspel == 2) {
+					$("#tipe_diskon_"+(index)).hide();
+					$("#tipe_diskon2_"+(index)).show();
+					$("#tipe_diskon3_"+(index)).hide();
+					$("#tipe_diskon4_"+(index)).hide();
+				} else if (jenis_jaspel == 3) {
+					$("#tipe_diskon_"+(index)).hide();
+					$("#tipe_diskon2_"+(index)).hide();
+					$("#tipe_diskon3_"+(index)).show();
+					$("#tipe_diskon4_"+(index)).hide();
+				} else if (jenis_jaspel == 4) {
+					$("#tipe_diskon_"+(index)).hide();
+					$("#tipe_diskon2_"+(index)).hide();
+					$("#tipe_diskon3_"+(index)).hide();
+					$("#tipe_diskon4_"+(index)).show();
+				}
+
+				hitung_tipe_jaspel(index, jenis_jaspel);
+			});
+		});
+
+		$('.tipe_disc').each(function(index, value) {
+			// console.log(' loop index : '+index + ':' + $(value).text());
+
+			$("#tipe_diskon_"+(index)).change(function() {
+				// console.log(index + ':' + $(this).val());
+				hitung_tipe_jaspel(index, 1);
+			});
+		});
+
+		$('.tipe_disc2').each(function(index, value) {
+			$("#tipe_diskon2_"+(index)).change(function() {
+				hitung_tipe_jaspel(index, 2);
+			});
+		});
+	});
+
+	function hitung_tipe_jaspel (index, jenis_jaspel) {
+		if (jenis_jaspel == 1) {
+			var persen = $("#tipe_diskon_"+(index)+" option:selected").val();
+			var obj_comb = 'tipe_diskon_';
+		} else if (jenis_jaspel == 2) {
+			var persen = $("#tipe_diskon2_"+(index)+" option:selected").val();
+			var obj_comb = 'tipe_diskon2_';
+		} else if (jenis_jaspel == 3) {
+			hitung_tipe_jaspel2 (index, jenis_jaspel);
+			return false;
+		} else if (jenis_jaspel == 4) {
+			var persen = $("#tipe_diskon4_"+(index)).attr("data-persen");
+			var obj_comb = 'tipe_diskon4_';
+		}
+
+		var gross = $("#"+obj_comb+(index)).attr("data-gross");
+		var bpid = $("#"+obj_comb+(index)).attr("data-bpid");
+		var no = $("#"+obj_comb+(index)).attr("data-no");
+		var real_fee = (gross * persen) / 100;
+		var sisa = gross - real_fee;
+
+		$("#"+obj_comb+(index)).attr("data-real-fee", real_fee);
+		$("#"+obj_comb+(index)).attr("data-sisa", sisa);
+
+		$('#real_fee_doctor_'+(index)).html(real_fee);
+		$("#diskon_"+no).val(persen);
+		$("#real_fee_"+no).val(real_fee);
+		$("#sisa_"+no).val(sisa);
+	}
+
+	function hitung_tipe_jaspel2 (index, jenis_jaspel) {
+		var gross = $("#tipe_diskon3_"+(index)).attr("data-gross");
+		var persen = $("#tipe_diskon3_"+(index)).attr("data-persen");
+		var no = $("#tipe_diskon3_"+(index)).attr("data-no");
+
+		var real_fee = $("#tipe_diskon3_"+(index)).attr("data-real-fee", real_fee);
+		var sisa = gross - real_fee;
+
+		$("#tipe_diskon3_"+(index)).attr("data-real-fee", real_fee);
+		$("#tipe_diskon3_"+(index)).attr("data-sisa", sisa);
+
+		$('#real_fee_doctor_'+(index)).html(real_fee);
+		$("#diskon_"+no).val(persen);
+		$("#real_fee_"+no).val(real_fee);
+		$("#sisa_"+no).val(sisa);
+	}
+</script>
+
+<h1>{DATA_BIAYA_PEMERIKSAAN_DOKTER}<span>{TGL2}{VDOKTER}</span></h1>
+
+<div class="tableTitle">
+	<img src='images/icon/warn.gif' alt='{Belum dibuat AP}' /> : {BELUM_DIBUAT_AP} &nbsp;
+	<img src='images/ceklist.gif' alt='{Sudah dibuat AP}' /> : {SUDAH_DIBUAT_AP} &nbsp;
+	<img src='images/icon/tindakan.gif' title="Detail Tindakan" /> : Detail Tindakan &nbsp;
+	<img src='images/patient_report.gif' title="Edit Dokter" /> : Edit Dokter
+</div>
+
+<form name="myform" id="myform" action="?mod=create_ap_doctor_fee&doc_id={DOC_ID}&doctor_id={DOC_ID}&pid={PID}&regpid={REGPID}&d={D}&m={M}&y={Y}&d2={D2}&m2={M2}&y2={Y2}&{SID}" method="POST" onsubmit="return chkfrm(this);" style="border: none; outline: none; padding: 0; margin: 0; background: none;" />
+	<div class="listing">
+		<table width="100%">
+	    	<thead> 
+				<tr>
+		  			<td colspan="20" valign="middle">
+		  				<strong>{APDATE} : </strong>
+						<input name="apdate" type="text" id="apdate" value="{dnow1}" size="20" maxlength="10" /> 
+						<img src="images/date_picker.gif" width="16" align="top" onclick="return showCalendar('apdate', 'dd-mm-y')" />
+						&nbsp;&nbsp;&nbsp;&nbsp;
+						<strong>{DUEDATE} : </strong>
+						<input name="apdate_due" type="text" id="apdate_due" value="{dnow2}" size="20" maxlength="10" /> 
+						<img src="images/date_picker.gif" width="16" align="top" onclick="return showCalendar('apdate_due', 'dd-mm-y')" />
+					</td>
+		  		</tr>
+	    		<tr>
+	    	  		<th rowspan="2" align="center" valign="middle">No.</th>
+		      		<th rowspan="2" align="center" valign="middle"><input type="checkbox" name="checkbox" value="checkbox" onClick="cek_all(this);" /></th>
+			      	<th rowspan="2" align="center" valign="middle">{No. RM}</th>
+			      	<th rowspan="2" align="center" valign="middle">{Nama_Pasien}</th>
+			      	<th rowspan="2" align="center" valign="middle">Reg. Type</th>
+			      	<!--th rowspan="2" align="center" valign="middle">Pat. Type </th-->
+			      	<th rowspan="2" align="center" valign="middle">Dokter DPJP / Utama</th>
+			      	<th rowspan="2" align="center" valign="middle">{No.REG}</th>
+			      	<th rowspan="2" align="center" valign="middle">{No.Bill}</th>
+			      	<th rowspan="2" align="center" valign="middle">Kelas Tanggunagan</th>
+				<th rowspan="2" align="center" valign="middle">{Bill_Date}</th>
+		          	<th rowspan="2" align="center" valign="middle">{Penjamin}</th>
+			      	<th rowspan="2" align="center" valign="middle">{Total_Biaya_Dokter}</th>
+			      	<th rowspan="2" align="center" valign="middle">{Biaya_Dokter_Dan_Rs}</th>
+			      	<th rowspan="2" align="center" valign="middle">{TipeDiskon}</th>
+			      	<th rowspan="2" align="center" valign="middle">{JenisDiskon}</th>
+			      	<th rowspan="2" align="center" valign="middle">{RealFeeDoctor}</th>
+			      	<th align="center" valign="middle" colspan="4">{Status_Pembayaran}</th>
+			      	<th rowspan="2" align="center" valign="middle">{Fungsi}</th>
+				</tr>
+				<tr>
+					<th>{Bill_Total}</th>
+					<th>{Total_INACBG}</th>
+					<th>{Total_Payment}</th>
+					<th>%</th>
+				</tr>
+	    	</thead>
+	    	<tbody>
+		    	<!-- BEGIN DYNAMIC BLOCK: row -->
+		    	<tr>
+					<td align="center">{VNO}</td>
+					<td align="center">
+						<input name="bpid[{BPID}]" id="bpid{VNO}" type="checkbox" class="small_checkbox" value="{BPID}" onclick="checkBpid();" {DISABLE_TRANS} />
+						<input name="pid[{BPID}]" id="pid_{VNO}" type="hidden"  value="{DOC_ID}" />
+						<input name="amount[{BPID}]" id="amount_{VNO}" type="hidden"  value="{VSUB_DOC2}" />
+						<input name="amount_gross[{BPID}]" id="amount_gross_{VNO}" type="hidden"  value="{VDRRS2}" />
+						<input name="diskon[{BPID}]" id="diskon_{VNO}" type="hidden" value="{v_diskon}" />
+						<input name="real_fee[{BPID}]" id="real_fee_{VNO}" type="hidden" value="{VRealFeeDoctor}" />
+						<input name="sisa[{BPID}]" id="sisa_{VNO}" type="hidden" value="{VSisaFee}" />
+						<input name="regpid[{VNO}]" id="regpiid[{VNO}]" type="hidden"  value="{REGPID}" />
+						<input name="cekBPID[{BPID}]" id="cekBPID{BPID}" type="hidden"  value="{VNO}" />
+						<input name="noreg[{BPID}]" id="noreg{BPID}" type="hidden"  value="{VREG}" />
+					</td>
+					<td align="center">{VRM}</td>
+					<td>{VNAME}</td>
+					<td align="center">{VRT}</td>
+					<!--td align="center">{VPT}</td-->
+					<td>{VDPJP}</td>
+					<td align="center">{VREG}</td>
+					<td align="center">{VBILL}</td>
+					<td align='center'>{VKELAS_TANGGUNGAN}</td>
+					<td align="center">{VBILL_DATE}</td>
+					<td align="center">{VPENJAMIN}</td>
+					<td align="right">{VSUB_DOC}</td>
+					<td align="right">{VDRRS}</td>
+					<td align="right">{VJenisDiskon}</td>
+					<td align="right">{VTipeDiskon}</td>
+					<td align="right"><span id="real_fee_doctor_{IDX}">{VRealFeeDoctor}</span></td>
+					<td align="right">{VSUB}</td>
+					<td align="right">{VTOT_INACBG}</td>
+					<td align="right">{VPAYMENT}</td>
+					<td align="center">{VPERCENT}</td>
+					<td align="center">
+						{IMG}
+						<a href="?mod=keuangan_dpay_popup&cmd=list_payment_detail&doctor_id={DOC_ID}&pid={PID}&billid={BPID}&regpid={REGPID}&d={D}&m={M}&y={Y}&d2={D2}&m2={M2}&y2={Y2}&{SID}" onClick="NewWindow(this.href,'Detail',750,500,'yes');return false;"><img src="images/icon/tindakan.gif" alt="Lihat Detail Komponen Biaya" width="27" height="17"  align="absmiddle"></a>
+						<a href="{VLINK}" onClick="popFullScreen(this.href);return false;"><img src="images/documents.gif" alt="Lihat Semua Tagihan" align="absmiddle"></a>
+						{VEDIT_DOKTER}
+					</td>
+		    	</tr>
+		    	<!-- END DYNAMIC BLOCK: row -->
+		    	<tr style="border:1px;">
+					<td align="right" colspan="12">{VDOC_TOTAL}</td>
+					<td align="right">{VDOCRS_TOTAL}</td>
+					<td align="right" colspan="2">&nbsp;</td>
+					<td align="right"><span>{VSUBTOTAL}</span></td>
+					<td align="right">{VSUBTOTAL_INACBG}</td>
+					<td align="right">{VSUBPAYMENT}</td>
+					<td align="center" colspan="3">&nbsp;</td>
+		    	</tr>
+		    	<tr>
+					<td colspan="21">&nbsp;</td>
+		    	</tr>
+		    	<tr> 
+		      		<td align="center" colspan="21">{PREVNEXT}</td>
+		    	</tr>
+		    </tbody>
+		</table>
+
+		<input type="hidden" name="countData" id="countData" value="{VCOUNTDATA}" />
+		<input type="hidden" name="bpidChecklist" id="bpidChecklist" />
+		<input type="submit" value="{CREATE_AP}" name="btn_create_ap" id="btn_create_ap" />
+		<input type="button" value="{CANCEL_AP}" name="btn_cancel_ap" onclick="myform.action='?mod=cancel_ap_doctor_fee&doc_id={DOC_ID}&doctor_id={DOC_ID}&pid={PID}&regpid={REGPID}&d={D}&m={M}&y={Y}&d2={D2}&m2={M2}&y2={Y2}&{SID}'; myform.submit();" />
+		<input name="button" type="button" onClick="popLinkCetakDetail();" value="{Cetak_Detail}" />
+	</div>
+</form>
+
+<!-- END: doctor_payment_new_xls.html --> 

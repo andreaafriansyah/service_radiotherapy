@@ -1,0 +1,31 @@
+<!-- s: list_of_reference_from_registration.html -->
+<div class="general-container">
+  <div class="padding-10 form-bg">
+    <h1>{{List Of Reference From Registration}}</h1>     
+    <table class="typ1 strp" style="width: 100%;">
+      <thead>
+        <tr>
+            <th width="15%">{{Tgl. Reg.}}</th>
+            <th width="10%">{{No Reg.}}</th>
+            <th>{{Departemen}}</th>
+            <th>{{Dokter}}</th>
+            <th width="3%">&nbsp;</th>
+        </tr>
+      </thead>
+      <tbody>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <tr>
+            <td>{rujukan_reg_date}</td>
+            <td>{rujukan_no_reg}</td>
+            <td>{rujukan_departemen}</td>
+            <td>{rujukan_dokter}</td>
+            <td>
+                <input type="button" class="btn btn-default" name="bchoose" id="bchoose" value="{{Pilih}}" onclick="window.opener._choose('{rujukan_regpid}','{rujukan_reg_date}','{rujukan_no_reg}','{rujukan_departemen}','{rujukan_dokter}','{rujukan_doctor_id}'); window.close();">
+            </td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+      </tbody>
+    </table>
+  </div>
+</div>
+<!-- e: list_of_reference_from_registration.html -->

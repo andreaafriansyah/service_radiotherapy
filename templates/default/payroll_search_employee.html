@@ -1,0 +1,154 @@
+<!-- start payroll_search_employee.html --> 
+<script language="JavaScript">
+function asdf(pid){
+/*	var bulan = document.form1.bulan.value;
+	var tahun = document.form1.tahun.value;
+*/	
+	//document.location="?mod=payroll_transaksi&cmd=view_flow&pid=" + pid + "&tahun=" + tahun + "&bulan=" + bulan + "&halamanmana=trans"
+	document.location="?mod=payroll_transaksi&cmd=view_flow&pid=" + pid + "&tahun={VTAHUN}&bulan={VBULAN}&halamanmana=trans"
+	//window.alert("?mod=payroll_transaksi&cmd=view_flow&pid=" + pid + "&tahun=" + tahun + "&bulan=" + bulan);
+}
+function saveAll(frm){
+	frm.action="?mod=payroll_transaksi&cmd=save_to_person_salary_all&tahun={VTAHUN}&bulan={VBULAN}";
+	frm.submit();
+}
+function checkAll(frm){
+	//window.alert(frm.ok.length);
+	//window.alert(frm.ok.length);
+	if(frm.ok.length > 0){
+		for(var i = 0; i < frm.ok.length; i++){
+			if(frm.ok[i].disabled != true)
+				frm.ok[i].checked=frm.okall.checked;
+		}
+	}else{
+		if(frm.ok.disabled != true){
+			frm.ok.checked=frm.okall.checked;
+		}
+	}
+}
+function getSpecificEmp(frm,aksi){
+	if(aksi=="a"){
+		document.location="?mod=payroll_transaksi&cmd=list_employee&aksi=" + aksi + "&bulan=" + frm.bulan.value + "&tahun=" + frm.tahun.value + "&nik=" + frm.nik.value + "&nama=" + frm.nama.value + "&did=" + frm.did.value + "&lid=" + frm.lid.value + "&etid=" + frm.etid.value ;
+	}else{
+		document.location="?mod=payroll_transaksi&cmd=list_employee&aksi=" + aksi + "&bulan=" + frm.bulan1.value + "&tahun=" + frm.tahun1.value + "&nik=" + frm.nik.value + "&nama=" + frm.nama.value + "&did=" + frm.did.value + "&lid=" + frm.lid.value + "&etid=" + frm.etid.value ;		
+	}
+}
+function changingLah(path, w, h){
+	//document.location = path + "&bulan=" + document.all.form1.bulan.value + "&tahun=" + document.all.form1.tahun.value;
+	NewWindow(path,'time_sheet', w, h, 'yes');
+}
+</script>
+
+<h1>Search Transaction</h1>
+
+<form name="form1" method="post" action="?mod=payroll_transaksi&cmd=list_employee">
+<table width="100%">
+	<tr>
+    	<td width="50%">
+			<table width="100%">
+                <tr>
+                    <td colspan="2" class="label">
+                        Search By Name
+                    </td>
+                </tr>
+                <tr>
+                    <td width="30%" class="label">
+                        {NIK}
+                    </td>
+                    <td>
+                        <input name="nik" type="text" value="{VFINDNIK}">
+                    </td>
+                </tr>
+                <tr>
+                    <td class="label">
+                        {NAMA}
+                    </td>
+                    <td>
+                        <input name="nama" type="text" value="{VFINDNAMA}">
+                    </td>
+                </tr>
+                <tr>
+                    <td class="label">
+                        {BULAN}
+                    </td>
+                    <td>
+                        <select name="bulan">
+                             {MONTH_MENUITEM}
+                        </select>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="label">
+                        {TAHUN}
+                    </td>
+                    <td>
+                        <select name="tahun">
+                             {YEAR_MENUITEM}
+                        </select>
+                    </td>
+                </tr>
+			</table>
+            <div class="tableFoot">
+                <input type="button" name="Submit" class="buttons1" value="{FIND}" onclick="getSpecificEmp(this.form,'a');">
+            </div>
+        </td>
+    	<td>
+        	<table width="100%">
+                <tr>
+                    <td colspan="2" class="label">
+                        Sort By Department
+                    </td>
+                </tr>
+                <tr>
+                    <td width="30%" class="label">
+                        Departement
+                    </td>
+                    <td>
+                        {DEPARTMENT_MENUITEM}
+                    </td>
+                </tr>
+                <tr>
+                    <td class="label">
+                        Type
+                    </td>
+                    <td>
+                        {TYPE_MENUITEM}
+                    </td>
+                </tr>
+                <tr>
+                    <td class="label">
+                        Location
+                    </td>
+                    <td>
+                        {LOCATION_MENUITEM}
+                    </td>
+                </tr>
+                <tr>
+                    <td class="label">
+                        {BULAN}
+                    </td>
+                    <td>
+                        <select name="bulan1">
+                             {MONTH_MENUITEM}
+                        </select>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="label">
+                        {TAHUN}
+                    </td>
+                    <td>
+                        <select name="tahun1">
+                             {YEAR_MENUITEM}
+                        </select>
+                    </td>
+                </tr>
+			</table>
+            <div class="tableFoot">
+                <input type="button" name="Submit2" value="{FIND}" class="buttons1" onclick="getSpecificEmp(this.form,'b')">
+            </div>
+        </td>
+    </tr>
+</table>
+</form>
+<!-- end payroll_search_employee.html -->

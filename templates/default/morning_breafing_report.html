@@ -1,0 +1,145 @@
+<!-- B:morning_breafing_report.html -->
+<script type="text/javascript">
+	function do_preview() {
+		popFullScreen2('printnew.php?mod=report_per_day&cmd=morning_breafing_report&tgl1='+document.getElementById('tgl1').value+'&is_print=t&{SID}');
+	}
+</script>
+
+<h1>Laporan <i>Morning Briefing</i></h1>
+
+<form name="frm" method="post" action="?mod=report_per_day&cmd=morning_breafing_report&{SID}" class="centered" style="width:200px;">
+	<table width="100%">
+		<tr>
+			<td class="label">Tanggal</td>
+			<td>
+				<input id="tgl1" type="text" value="{VTGL1}" readonly="readonly" maxlength="10" size="8" name="tgl1">
+				<img width="16" align="top" onclick="return showCalendar('tgl1', 'dd-mm-y')" src="images/date_picker.gif">
+			</td>
+		</tr>
+	</table>
+	<input type="submit" name="btn_submit" id="btn_submit" value="Tampil">
+	<input type="button" name="btn_preview" id="btn_preview" value="Print Preview" onClick="do_preview();" >
+</form>
+
+<div style="margin: 10px; margin-bottom: 0; padding-top: 5px;">
+	<table width="100%">
+		<tr>
+            <td width="65%" valign="top">
+				<div class="tableTitle">Pasien Rawat Inap Masuk</div>
+				<div class="listing">
+					<table width="100%">
+						<thead>
+							<tr>
+								<th width="4%" rowspan="2">NO.</th>
+								<th width="42%" colspan="3">STATUS</th>
+								<th rowspan="2">KETERANGAN</th>
+							</tr>
+							<tr>
+								<th width="12%">UMUM</th>
+								<th width="12%">KONTRAKTOR</th>
+								<th width="12%">JKN</th>
+							</tr>
+						</thead>
+						<tbody>
+							<!-- BEGIN DYNAMIC BLOCK: row_ip_in -->
+							<tr>
+								<td>{VNO}</td>
+								<td align="center">{VUMUM}</td>
+								<td align="center">{VKONTRAKTOR}</td>
+								<td align="center">{VJKN}</td>
+								<td>{VKETERANGAN}</td>
+							</tr>
+							<!-- END DYNAMIC BLOCK: row_ip_in -->
+						</tbody>
+					</table>
+				</div>
+            </td>
+            <td width="35%" valign="top">
+				<div class="tableTitle">Pasien Rawat Inap Pulang</div>
+				<div class="listing">
+					<table width="100%">
+						<thead>
+							<tr>
+								<th rowspan="2" width="4%">NO.</th>
+								<th rowspan="2" height="65px">KETERANGAN</th>
+							</tr>
+						</thead>
+						<tbody>
+							<!-- BEGIN DYNAMIC BLOCK: row_ip_out -->
+							<tr>
+								<td>{VNO}</td>
+								<td>{VKETERANGAN}</td>
+							</tr>
+							<!-- END DYNAMIC BLOCK: row_ip_out -->
+						</tbody>
+					</table>
+				</div>
+            </td>
+		</tr>
+		<tr>
+			<td colspan="2" valign="top">
+				<div class="tableTitle">Pasien Rawat Jalan</div>
+				<div class="listing">
+					<table width="100%">
+						<thead>
+							<tr>
+								<th width="4%" rowspan="2">NO</th>
+								<th width="12%" rowspan="2">JADWAL</th>
+								<th width="24%" colspan="3">UMUM</th>
+								<th width="24%" colspan="3">KONTRAKTOR</th>
+								<th width="24%" colspan="3">JKN</th>
+								<th width="8%" rowspan="2">JUMLAH</th>								
+							</tr>
+							<tr>
+								<th width="8%">SPESIALIS</th>
+								<th width="8%">UGD</th>
+								<th width="8%">HD</th>
+								<th width="8%">SPESIALIS</th>
+								<th width="8%">UGD</th>
+								<th width="8%">HD</th>
+								<th width="8%">SPESIALIS</th>
+								<th width="8%">UGD</th>
+								<th width="8%">HD</th>
+							</tr>
+						</thead>
+						<tbody>
+							<!-- BEGIN DYNAMIC BLOCK: row_op -->
+							<tr>
+								<td>{VNO}</td>
+								<td style="text-transform:uppercase;" align="center">{VJADWAL}</td>
+								<td align="right">{VUMUM_SP}</td>
+								<td align="right">{VUMUM_UGD}</td>
+								<td align="right">{VUMUM_HD}</td>
+								<td align="right">{VKONTRAK_SP}</td>
+								<td align="right">{VKONTRAK_UGD}</td>
+								<td align="right">{VKONTRAK_HD}</td>
+								<td align="right">{VJKN_SP}</td>
+								<td align="right">{VJKN_UGD}</td>
+								<td align="right">{VJKN_HD}</td>
+								<td align="right">{VJUMLAH}</td>
+							</tr>
+							<!-- END DYNAMIC BLOCK: row_op -->
+						</tbody>
+						<tfoot>
+							<tr>
+								<td align="center" colspan="2"><b>TOTAL</b></td>
+								<td align="right">{VTOT_UMUM_SP}</td>
+								<td align="right">{VTOT_UMUM_UGD}</td>
+								<td align="right">{VTOT_UMUM_HD}</td>
+								<td align="right">{VTOT_KONTRAK_SP}</td>
+								<td align="right">{VTOT_KONTRAK_UGD}</td>
+								<td align="right">{VTOT_KONTRAK_HD}</td>
+								<td align="right">{VTOT_JKN_SP}</td>
+								<td align="right">{VTOT_JKN_UGD}</td>
+								<td align="right">{VTOT_JKN_HD}</td>
+								<td align="right">{VTOT_JUMLAH}</td>
+							</tr>
+						</tfoot>
+					</table>
+				</div>
+			</td>
+		</tr>
+	</table>
+</div>
+
+<!-- E:morning_breafing_report.html -->

@@ -1,0 +1,115 @@
+<!-- start credit_note_prev.html -->
+<script language="javascript">
+function printPageItem()
+{
+	if(document.all) 
+	{
+		document.all.css.style.visibility = 'hidden'; 
+		document.all.header.style.visibility = 'hidden';
+		document.all.text1.style.visibility = 'hidden'; 
+		document.all.text2.style.visibility = 'hidden';
+		document.all.text3.style.visibility = 'hidden'; 
+		document.all.text4.style.visibility = 'hidden';
+		document.all.button.style.visibility = 'hidden';
+		window.print();
+		document.all.css.style.visibility = 'visible'; 
+		document.all.header.style.visibility = 'visible';
+		document.all.text1.style.visibility = 'visible'; 
+		document.all.text2.style.visibility = 'visible';
+		document.all.text3.style.visibility = 'visible'; 
+		document.all.text4.style.visibility = 'visible';
+		document.all.button.style.visibility = 'visible';
+	}
+	else
+	{
+		document.all.css.style.visibility = 'hidden'; 
+		document.all.header.style.visibility = 'hidden';
+		document.all.text1.style.visibility = 'hidden'; 
+		document.all.text2.style.visibility = 'hidden';
+		document.all.text3.style.visibility = 'hidden'; 
+		document.all.text4.style.visibility = 'hidden';
+		document.all.button.style.visibility = 'hidden';
+		jsPrint(window, true);
+		document.all.css.style.visibility = 'visible'; 
+		document.all.header.style.visibility = 'visible';
+		document.all.text1.style.visibility = 'visible'; 
+		document.all.text2.style.visibility = 'visible';
+		document.all.text3.style.visibility = 'visible'; 
+		document.all.text4.style.visibility = 'visible';
+		document.all.button.style.visibility = 'visible';
+	}
+}
+
+function print_new() 
+{ 
+	document.getElementById('divButtons').style.visibility = 'hidden'; 
+	//document.getElementById('divGroup').style.visibility = 'hidden'; 
+	jsPrint(window, true);
+	//window.print(); 
+	
+	document.getElementById('divButtons').style.visibility = 'visible'; 
+	//document.getElementById('divGroup').style.visibility = 'visible'; 
+} 
+</script>
+<div class="print_function">
+	<input type="button" value=" {Cetak} "  onClick="window.print();">
+    &nbsp;
+	<input type="button" value=" {Tutup} "  onClick="window.close();">
+</div>
+<div class="print">
+	<table width="100%">
+    	<tr>
+        	<td class="hinfo">
+            <img src="{VLOGO}">
+            <div class="hinfo">
+                <h1>{VCOMPANY}</h1>
+                <span>{VADDRESS}</span>
+                <span>Phone/Fax : {VPHONE} / {VFAX}</span>
+                <span>{VCITY} - {VPROV}</span>
+                <span>CN# : {CN}</span>
+            </div>
+            </td>
+        </tr>
+    	<tr>
+        	<td class="group label" align="center">CREDIT NOTE</td>
+        </tr>
+    	<tr>
+        	<td style="padding: 2px;">
+            	<!-- B: Content -->
+                <table width="100%">
+                	<tr>
+                        <td width="20%" class="label">{Sudah terima dari}</td>
+                        <td>{VCOMPANY}</td>
+                    </tr>
+                	<tr>
+                        <td class="label">{Banyaknya uang}</td>
+                        <td>{VTERBILANG}</td>
+                    </tr>
+                    <tr>
+                        <td class="label">{Untuk pembayaran}</td>
+                        <td>{ITEM}</td>
+                    </tr>
+                	<tr>
+                        <td class="label">{Jumlah}</td>
+                        <td>Rp. {TOT}.00</td>
+                    </tr>
+                 <tr>
+                        <td class="label">Yang Menerima</td>
+                        <td>{NAME}</td>
+                    </tr>
+                </table>
+            	<!-- E: Content -->
+            </td>
+        </tr>
+    	<tr>
+        	<td>
+                <div style="text-align: center; padding-left: 80%;">
+                Jakarta, {DATE}
+                <span style="display: block; height: 40px;">Yang Menyerahkan,</span>
+                ({VLOGIN})
+                </div>
+            </td>
+        </tr>
+    </table>
+</div>
+<!-- end credit_note_prev -->

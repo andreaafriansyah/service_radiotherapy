@@ -1,0 +1,41 @@
+<!-- START: cashflow_group_edit_form.html -->
+
+<script type="text/javascript">
+	function my_post (frm)
+	{
+		if (!checkBlankText(frm.cf_group)) return false;
+		else frm.submit();
+	}
+</script>
+
+<font color="maroon">{MSG}</font><br>
+
+<form name="frm" method="POST" action="?mod=accounting_noheader&cmd=act_add_cashflow_group&{SID}" class="forms">
+	<input type="hidden" name="cf_group_id" value="{CF_GROUP_ID}" />
+
+	<header>{OPS} : {ACCTYPE}</header>
+
+	<table width="100%">
+		<!-- BEGIN DYNAMIC BLOCK: row -->
+		<tr>
+			<td class="label" width="30%">CashFlow Group Name</td>
+			<td><input type="text" class="textbox" name="cf_group" value="{VCF_GROUP}" style="width:80%;" /></td>
+		</tr>
+		<tr>
+			<td class="label">CashFlow Activity</td>
+			<td>{VCB_CFACTIVITY}</td>
+		</tr>
+		<tr>
+			<td class="label">CashFlow Type</td>
+			<td>{VCB_CFTYPE}</td>
+		</tr>
+		<tr>
+			<td colspan="2" align="center">
+				<INPUT type="button"  value="Save" onClick="my_post(frm)">&nbsp;&nbsp;
+				<INPUT type="button"  value="Cancel" onClick="window.close();"></td>
+		</tr>
+		<!-- END DYNAMIC BLOCK: row -->
+	</table>
+</form>
+
+<!-- END: cashflow_group_edit_form.html -->

@@ -1,0 +1,74 @@
+<!-- start select_supplier_lab -->
+
+<center>
+<form id="myform" method="post" style="width: 500px; display:{DISPLAY_SUPPLIER};" >
+    <input type="hidden" name="id_supp" id="id_supp" value="{VID_SUPP}" />
+    <div class="tableTitle" style="margin: 0pt;">{Cari Data Supplier}</div>
+    <table width="100%">
+      <tr> 
+        <td class="label">&nbsp;{Nama Supplier}</td>
+            <td><input type="text"   name="nama_supp"  size="60" value="{VNAMA_SUPPLIER}" /></td>
+      </tr>
+    </table>
+    <input  type="submit" id="btn_search" name="btn_search" value="{Cari}" />
+</form> 
+
+</center>
+<div class="listing"  id="table_supplier" style="display:{DISPLAY_SUPPLIER}">
+<div class="listwrap">
+<table width="1500" id="mainTable"  >
+<thead>
+	<tr>
+		<th width="5%">&nbsp;</th>
+		<th>NO</th>
+		<th>{Supplier}</th>
+		<th>{Alamat}</th>
+		<th>{Kota}</th>
+		<th>{Kode Pos}</th>
+		<th>{Kontak Person}</th>
+		<th>{Telepon}</th>
+		<th>{Hp}</th>
+		<th>{Keterangan}</th>
+    <tr> 
+</thead>
+<tbody>
+	<!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+		<td align="center">
+            {PILIH}
+            <input type="hidden" name="kode_supp" id="kode_supp" value="{VKODE_SUPP}"/>
+            <input type="hidden" name="nama_supp" id="nama_supp" value="{VNAMA_SUPPLIER}"/>
+        </td>
+		<td>{VNO}</td>
+		<td>{VNAMA_SUPPLIER}</td>
+		<td>{VALAMAT}</td>
+		<td>{VKOTA}</td>
+		<td>{VKODE_POS}</td>
+		<td>{VKONTAK_PERSON}</td>
+		<td>{VTELEPON}</td>
+		<td>{VHP}</td>
+		<td>{VKETERANGAN}</td>		
+  </tr>
+	<!-- END DYNAMIC BLOCK: row -->
+</tbody>
+</table>
+    <div class="tableFoot">{PREVNEXT}</div>
+</div>
+</div>
+<script type="text/javascript">
+	if(typeof tableScroll == 'function'){
+	   tableScroll('mainTable');
+    }
+    
+    $(document).ready(function() {
+        $("input#pilih").click(function() {
+            
+            window.opener.document.getElementsByName('kode_supp[]')[$("#id_supp").val()].value = $(this).siblings("#kode_supp").val();
+            window.opener.document.getElementsByName('nama_supp[]')[$("#id_supp").val()].value = $(this).siblings("#nama_supp").val();
+            window.close();
+        });
+    });
+    
+</script> 
+  
+<!-- end select_supplier_lab -->

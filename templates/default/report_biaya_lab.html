@@ -1,0 +1,59 @@
+<!-- BEGIN report_biaya_lab.html -->
+<div class="general-container">
+	<!-- BEGIN DYNAMIC BLOCK: xlshide -->
+	<form class="forms" method="POST" action="?mod=laboratory_report&cmd=report_biaya_lab&{SID}" name="frm" id="frm" onSubmit="document.getElementById('xls').value='no';document.getElementById('aksi').value='yes';this.submit();"/>
+		<header>{VTITLE}</header>
+		<input type="hidden" name="aksi" id="aksi" value="no">
+		<input type="hidden" name="xls" id="xls" value="no">
+		<div class="padding-10 form-bg">
+			<fieldset>
+				<div>
+					<label>{PERIODE}</label>
+					<input class="float" style="width: 10%; text-align: center;" type="text" name="tgl1" id="tgl1" size="20" maxlength="10" readonly="readonly" value="{tgl1}" />
+					<span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span> 
+					<span class="float" style="width: 5%; text-align: center;">S/D</span>
+					<input class="float" style="width: 10%; text-align: center;" type="text" name="tgl2" id="tgl2" size="20" maxlength="10" readonly="readonly" value="{tgl2}" />
+					<span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl2', 'dd-mm-y')"></span> 
+				</div>
+			</fieldset>
+		</div>	
+		<footer>
+			<input class="btn btn-default" type="button" name="btnXls" id="btnXls" value=" Simpan Ke Excel " onclick="document.getElementById('aksi').value='yes';document.getElementById('xls').value='yes';document.frm.submit();">
+			<input class="btn btn-primary" type="submit" name="btnSubmit" id="btnSubmit" value=" Cari ">
+		</footer>
+	</form>
+	<!-- END DYNAMIC BLOCK: xlshide -->
+	<table width="100%" class="typ1 strp">
+		<thead>
+		<tr>
+			<th>{TANGGAL}</th>
+			<th>IGD</th>
+			<th>{RAJAL}</th>
+      <th>{RANAP}</th>
+      <th>{SUBTOTAL}</th>
+		</tr>
+		</thead>
+		<tbody>
+		<!-- BEGIN DYNAMIC BLOCK: row -->
+		<tr>
+			<td align="center">{vtanggal}</td>
+			<td align="right">{vigd}</td>
+			<td align="right">{vrajal}</td>			
+      <td align="right">{vranap}</td>			
+      <td align="right">{vranaprajal}</td>			
+		</tr>
+		<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+        <tfoot>
+        <tr>
+        <td align="right">Total:</td>
+	<td align="right">{VTOTIGD}</td>
+        <td align="right">{VTOTRAJAL}</td>
+        <td align="right">{VTOTRANAP}</td>
+        <td align="right">{VTOTAL}</td>
+        </tr>
+        </tfoot>
+	</table>
+
+</div>
+<!-- END report_biaya_lab.html -->

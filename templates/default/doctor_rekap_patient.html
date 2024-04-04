@@ -1,0 +1,95 @@
+<!-- START: doctor_rekap_patient.html -->
+
+<div class="general-container">
+    <form name="frm" id="frm" method="POST" action="?mod=doctor_rekap_patient&dolist=yes" class="forms">
+        <header>
+            <div class="search-toggle">
+                <a href="#" class="far fa-question-circle"></a>
+            </div>
+
+            {LIHAT_TRANSAKSI_DOKTER}
+        </header>
+
+        <div class="padding-10 form-bg">
+            <fieldset class="thd">
+                <div>
+                    <label>{Perioda_Tanggal}</label>
+                    <select name="per_order" id="per_order">
+                        <option value="1" {CHKPER1}>{REGIS}</option>
+                        <option value="2" {CHKPER2}>{TINDAKAN}</option>
+                    </select>
+                </div>
+            </fieldset>
+
+            <fieldset class="thd">
+                <div>
+                    <label class="float-fix">&nbsp;</label>
+                    <input class="float" style="width: 30%; text-align: center;" type="text" name="stanggal" id="stanggal" maxlength="10" value="{VSCARI_TANGGAL}" readonly="" />
+                    <span class="float fas fa-calendar-alt append" onClick="return showCalendar('stanggal', 'dd-mm-y');"></span>
+                    <span class="float" style="margin: 5px 20px;">S/D</span>
+                    <input class="float" style="width: 30%; text-align: center;" type='text' name="etanggal" id="etanggal" maxlength="10" value="{VECARI_TANGGAL}" readonly="" />
+                    <span class="float fas fa-calendar-alt append" onClick="return showCalendar('etanggal', 'dd-mm-y');"></span>
+                </div>
+            </fieldset>
+
+            <fieldset class="thd">
+                <div>
+                    <label>{Nama_Dokter}</label>
+                    {LSTDOKTER}
+                </div>
+            </fieldset>
+        </div>
+
+        <footer>
+            <input class="btn btn-primary" type="submit" name="submit" value="{Lihat}" />
+            <input class="btn btn-default" type="button" name="excel" value="{{Simpan Ke Excel}}" onclick="ExportExcel();" />
+            <input class="btn btn-default" type="reset" name="Reset" value="{{Reset}}" />
+        </footer>
+    </form>
+</div>
+
+<div id="legend">
+    <div class="legend-container">
+        <table width="100%" class="typ2">
+            <tbody>
+                <tr>
+                    <td><strong>Legenda</strong></td>
+                </tr>
+                <tr>
+                    <td><span class="block-legend bg-color-red"></span> Tagihan pasien belum dibayar</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script type="text/javascript">
+    $(document).ready(function ()
+    {
+        $(".search-toggle").click(function ()
+        {
+            $("#legend").slideToggle();
+        });
+    });
+
+    function ExportExcel ()
+    {
+        $link = "print_no_style.php?mod=popup_doctor&cmd=doctor_rekap_patient_detail";
+        $link += "&per_order="+frm.per_order.value;
+        $link += "&stanggal="+frm.stanggal.value;
+        $link += "&etanggal="+frm.etanggal.value;
+        $link += "&doctor_id="+frm.doctor_id.value;
+        $link += "&is_excel=1";
+        $link += "&dolist=t";
+        $link += "&rnd={RND}";
+
+        window.location.replace($link);
+    }
+
+    function test ()
+    {
+      alert(frm.rad[0].value);
+    }
+</script>
+
+<!-- END: doctor_rekap_patient.html -->

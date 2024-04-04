@@ -1,0 +1,76 @@
+<!-- start report_adjustment.html -->
+<table width="100%"    >
+	<tr>
+    <td align="left" colspan='2' ><img src="images/icon/i07_1.gif" width="16" align="absmiddle"> ADJUSTMENT  </td>
+	</tr>
+</table>
+<BR>
+<table>	
+  <form method="GET" action="?" name="frm">
+  <input type="hidden" name="mod" value="pharmacy_depot">
+  <input type="hidden" name="cmd" value="report_adjustment">
+  <tr> 
+    <td align="left" valign="middle">
+      {Perioda_Tanggal} &nbsp;&nbsp;&nbsp;&nbsp; </td>
+    <td align="left" valign="middle"> : &nbsp;
+    <select name="d" >
+{DAYS}
+      </select>
+      - 
+      <select name="m"  >
+{MONTHS}
+      </select>
+      <!--  - 
+     <select name="y"  >
+{YEARS}
+      </select> -->
+      {Sampai} 
+      <select name="d2"  >
+{DAYS2}
+      </select>
+      - 
+      <select name="m2"  >
+{MONTHS2}
+      </select>
+      - 
+      <select name="y2"  >
+{YEARS2}
+      </select></td>
+	  <td>&nbsp;&nbsp;&nbsp;
+			<input type="submit" name="login_button"  value="{Lihat}" onClick="document.frm.login_button.disabled=true;document.frm.login_button.bgcolor='#ABB4CC';document.frm.login_button.value='PLEASE WAIT ....';document.frm.submit();">
+		</td>
+  </tr>
+</table>
+<BR>
+<div class="listing">
+<table width="100%"  >
+<THEAD>
+	<TH>{Kode}</TH>
+	<TH>{Nama_Barang}</TH>
+	<TH>{Satuan}</TH>
+	<TH>{Ruangan}</TH>
+	<TH>{Tgl_Stok}</TH>
+	<TH>{Tgl_Adjusment}</TH>
+	<TH>{Jumlah}</TH>
+	<TH>{Petugas}</TH>
+	<TH>{Keterangan}</TH>
+</THEAD>
+<!-- BEGIN DYNAMIC BLOCK: row -->
+	<TR> 
+		<TD>{VKB}&nbsp;</TD>
+		<TD>{VNB}&nbsp;</TD>
+		<TD>{VSA}&nbsp;</TD>
+		<TD>{VRG}&nbsp;</TD>
+		<TD align="center">{VST}&nbsp;</TD>
+		<TD align="center">&nbsp;{VAD}&nbsp;</TD>
+		<TD>{VJM}&nbsp;</TD>
+		<TD>{VPE}&nbsp;</TD>
+		<TD>{VKE}&nbsp;</TD>
+	</TR>
+<!-- END DYNAMIC BLOCK: row -->
+	<tfoot> 
+    	<td colspan="9" align="center">&nbsp;{PREVNEXT}&nbsp;</td>
+  	</tfoot>
+</TABLE>
+</div>
+<!-- end report_adjustment.html -->

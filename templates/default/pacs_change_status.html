@@ -1,0 +1,17 @@
+<!-- start pacs_change_status.html -->
+<h1>PACS : EDIT STATUS</h1>
+<form action="?mod=pacs_popup&cmd=act_change_status_by_roid&roid={ROID}&{SID}" name="frmchange" method="post">
+    <table width="100%">
+        <tr>
+            <td class="label">Pemeriksaan</td>
+            <td>: {JENISPERIKSA}</td>
+        </tr>
+        <tr>
+            <td class="label">PACS Status</td>
+            <td>: {CMBPACSSTATUS}</td>
+        </tr>
+    </table>
+    <input type="submit" name="simpan" value="Simpan" />
+    <input type="button" name="batal" value="Batal" onclick="window.close();" />
+</form>
+<!-- end pacs_change_status.html -->

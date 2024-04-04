@@ -1,0 +1,69 @@
+<!-- start upload_download_nilai_normal.html -->
+<script type="text/javascript">
+function cek_upload(obj){
+	var file = $('#file').val();
+	if(file==''){
+		document.fupload.file.focus();
+		document.fupload.file.style.backgroundColor = "#f5deb3";
+		alert('File belum dipilih!');
+		return false;
+	}else{
+		obj.value = 'Please wait...';
+		obj.disabled = true;
+		fupload.submit();
+	}
+}
+
+</script>
+
+<h1>Upload Download Nilai Normal Pemeriksaan Laboratory</h1>
+<table width="100%" style="margin: 0 auto;">
+<tr><td width="50%" valign="top">
+            
+    <div class="tableTitle" style="margin: 0 4px;">Download Nilai Normal Lab</div>
+    <form method="post" action="?mod=migrasi_panel&cmd=upload_nilai_normal_lab&mode=download&{SID}">
+	<table width="100%"><tr><td>Download Template</td></tr>
+	</table>
+    <input type=submit value="Download CSV">
+    </form>
+    
+</td><td valign="top">
+
+    <div class="tableTitle" style="margin: 0 4px;">Upload Nilai Normal Lab</div>
+    <form method="post" name="fupload" id="fupload" action="?mod=migrasi_panel&cmd=upload_nilai_normal_lab&mode=upload&{SID}" enctype="multipart/form-data">
+    <table width="100%">
+    <tr><td class="label" width="150px">CSV</td>
+        <td><input type="file" id="file" name="file"></td></tr>
+    </table>
+    <input type=button value="Upload CSV" onclick="cek_upload(this);">
+    </form>
+    
+</td></tr>
+</table>
+
+<div class="listing">
+<table width="30%">
+	<tr>
+		<th>Tipe Hasil</th>
+		<th>Keterangan</th>
+	</tr>
+	<tr>
+		<td>1</td>
+		<td>Angka</td>
+	</tr>
+	<tr>
+		<td>2</td>
+		<td>Text</td>
+	</tr>
+	<tr>
+		<td>3</td>
+		<td>Negatif / Positif</td>
+	</tr>
+	<tr>
+		<td>4</td>
+		<td>Reaktif / nonReaktif</td>
+	</tr>
+</table>
+</div>
+
+<!-- end upload_download_nilai_normal.html -->

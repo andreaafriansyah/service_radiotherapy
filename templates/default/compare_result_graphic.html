@@ -1,0 +1,40 @@
+<!-- start compare_result_graphic.html -->
+<h1>{PERBANDINGAN HASIL LAB}</h1>
+<div class="listing">	
+<table width="100%"  cellpadding="3" cellspacing="20" >
+	<tbody style="border: 3px solid #99BBE8;">
+	<tr>
+	  <td style="background: #fff;" align="center">			
+				  <!-- untuk FushionCharts v.3 --- GRAPH_BY_TYPE !-->
+		    <OBJECT classid="clsid:D27CDB6E-AE6D-11cf-96B8-444553540000" codebase="http://download.macromedia.com/pub/shockwave/cabs/flash/swflash.cab#versionClick=6,0,0,0" WIDTH="800" HEIGHT="275" ALIGN=""  >
+	 	      <PARAM NAME="movie" VALUE="charts/MSLine.swf">
+          <PARAM NAME="quality" VALUE="high">
+          <EMBED FlashVars="&debugMode=0&dataXML=
+					<graph  captionClick='{TITLE}' subcaptionClick='' xAxisName='{Date}' yAxisName='{QTY}' showValues='1' >
+                        <categories>
+                        <!-- BEGIN DYNAMIC BLOCK: data -->
+                            <category label='{name1}'/>
+                        <!-- END DYNAMIC BLOCK: data -->
+                        </categories>
+                        
+                        <dataset seriesname='{VSNAME}' COLOR='#FF0000'>
+                        <!-- BEGIN DYNAMIC BLOCK: data2 -->
+                           <set  value='{VVALUE}' /> 
+                        <!-- END DYNAMIC BLOCK: data2 -->
+                        </dataset>
+                        
+                       <Trendlines>
+                          {LINENILAINORMAL}
+                       </Trendlines>
+                                     
+          </graph >&chartWidth=800&chartHeight=275" src="charts/MSLine.swf" quality='high' WIDTH="800" HEIGHT="500" ALIGN="" TYPE="application/x-shockwave-flash" PLUGINSPAGE="http://www.macromedia.com/go/getflashplayer"></EMBED>
+	      </OBJECT>
+        
+ </td>
+
+  </tr>
+ 
+</table>
+</div>
+
+<!-- end compare_result_graphic.html -->

@@ -1,0 +1,51 @@
+ <!-- start assign_icd_list_group.html -->
+<form action="?mod=aksi_icdgroupassign" method="get">
+<input type="hidden" name="mod" value="aksi_icdgroupassign">
+<input type="hidden" name="igid" value="{IGID}"> 
+<table width="100%"    >
+	<tr><td>ICD-10 <input type="text" name="key"  value="{KEY}"> pada <select name="by" >
+				<option value="1"{SEL1}>Kode ICD</option>
+				<option value="2"{SEL2}>Nama ICD</option>
+				</select> <input type="submit" name="submit"  value="Cari"> 
+</tr></table></form>
+<div class="listing">
+<table width="100%"  >
+    <thead>       
+			<th><div align="center"><img src="images/icon/warn2.gif" width="16" align="absmiddle"> {TITLE}</div></th>
+		</thead>
+</table>
+<form action="?mod=add_icdgroup_assign" name="assignicd" enctype="multipart/form-data" method="post">
+  <table width="100%"  >
+    <input type="hidden" name="mod" value="add_icdgroup_assign">
+    <input type="hidden" name="igid" value="{IGID}">
+    <input type="hidden" name="min" value="{MIN}">
+    <input type="hidden" name="max" value="{MAX}">
+    <thead>
+      <th width="3%" height="23" align="center">&nbsp;</th>
+      <th width="13%" align="center">{KODE_ICD}&nbsp;		</th>
+      <th width="72%" align="center">{NM_ICD}</th>
+      <th width="12%" align="center">{FUNGSI}</th>
+    </thead>
+    <!-- BEGIN DYNAMIC BLOCK: row1 -->
+    <!--- {PARENT} ---> 
+    <tr>
+      <td align="center" valign="middle"><input type="checkbox" name="icdid{ICDID}" value="{ICDID}"></td>
+      <td align="center" valign="middle">&nbsp;&nbsp;{VKODE_ICD}</td>
+      <td width="72%" valign="middle">{VNAMA_ICD}</td>
+      <td width="12%" align="center" valign="middle">{VFUNGSI}&nbsp;
+        <!-- {VFUNGSI_DEL} -->      </td>
+    </tr>
+    <!--- {PARENT} ---> 
+    <!-- END DYNAMIC BLOCK: row1 -->
+	
+    <tfoot> 
+      <td colspan="6" align="center" valign="middle">{KET}&nbsp;&nbsp;
+        <input type="button" name="submit"  value="Add New ICD" onClick="NewWindow('?mod=aksi_icdassign&aksi=add&igid=&','assign_icd','500','180','no');return false;"></td>
+    </tfoot>
+	<tfoot>
+	  <td colspan="4" align="right">&nbsp;{PREVNEXT}&nbsp;</td>
+	</tfoot>
+  </table>
+</form>
+</div>
+<!-- end assign_icd_list_group.html -->

@@ -1,0 +1,70 @@
+<!-- start mcu_paket_edit.html --> 
+<h1><img src="images/data_medis.gif" width="16" align="absmiddle"> Medical Check Up</h1>
+<form name="frm" id="frm" method="post" action="?mod=mcu&cmd=act_paket_mcu&mpid={vmpid}&{SID}" onSubmit="if(!checkBlank(frm.nama)) return false;if(frm.total.value<=0){alert('Pilihlah Module');return false;}">
+<input name="mpid" type="hidden" value="{vmpid}">
+<input name="total" type="hidden" value="{vsubtot}">
+<input name="tipe" type="hidden" value="{vtipe}">
+  <table width="100%">
+    <tr> 
+      <td colspan="5" class="group label">{Paket_MCU}</td>
+    </tr>
+    <tr> 
+      <td colspan="2" class="label">&nbsp;{Nama_Paket}</td>
+      <td width="85%" colspan="3"><input name="nama" type="text"  value="{package_name}" size="120" width="150%"></td>
+    </tr>
+		<tr> 
+      <td colspan="2" class="label">&nbsp;{COA}</td>
+      <td width="85%" colspan="3">{cbcoa}</td>
+		</tr>
+		<tr> 
+      <td colspan="2" class="label">&nbsp;{COA_COST}</td>
+      <td width="85%" colspan="3">{cbcoa_cost}</td>
+		</tr>
+  </table>
+<table width="100%">
+    <tr> 
+      <td colspan="9" class="group label">{Modul_MedicalCheckUp}</td>
+    </tr>
+    <tr> 
+      <th width="3%" >&nbsp;</th>
+      <th colspan="2">{Nama}</th>
+      <th width="13%" >{Tarif_Dasar}</th>
+      <th width="13%" >{Harga}</th>
+      <th width="13%"  style="display:">{Doctor Fee}</th>
+      <th width="13%" >Hospital Share</th>
+      <th>{Keterangan}</th>
+		</tr>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+		<tr style="display:{noneheader};"> 
+			<td>{CHECK}</td>
+			<td colspan="2" style="white-space:nowrap"><b>{VNM}</b><br>
+			  <br></td>
+			<td align="right" style="white-space:nowrap"><div style="display:{kolheaderempty};">{VTRFDSR}</div></td>
+			<td><div style="display:{kolheaderempty};"><input name="tarif[{mmid}]" type="text" id="tarif[{mmid}]" value="{vtarif}" style="text-align:right;"></div></td>
+			<td style="display:;white-space:nowrap"><div style="display:{kolheaderempty};"><input name="cost_dr[{mmid}]" type="text" id="cost_dr[{mmid}]" value="{vcost_dr}" style="text-align:right;"></div></td>
+			<td><div style="display:{kolheaderempty};"><input name="sales_rs[{mmid}]" type="text" id="sales_rs[{mmid}]" value="{vsales_rs}" style="text-align:right;"></div></td>
+			<td><div style="display:{kolheaderempty};"><input name="ket[{mmid}]" type="text" id="ket[{mmid}]" style="width:100%;" value="{vket}"></div></td>
+		</tr>  
+		<tr style="display:{nonedetail};"> 
+			<td>&nbsp;</td>
+			<td style="white-space:nowrap">&nbsp;</td>
+			<td style="white-space:nowrap"><i>{VNMD}</i><br>
+			<br></td>
+			<td align="right" style="white-space:nowrap">{VTRFDSRD}</td>
+			<td><input name="tarif[{mmid}][{id}]" type="text" id="tarif[{mmid}][{id}]" value="{vtarifd}" style="text-align:right;"></td>
+			<td style="display:;white-space:nowrap"><input name="cost_dr[{mmid}][{id}]" type="text" id="cost_dr[{mmid}][{id}]" value="{vcost_drd}" style="text-align:right;"></td>
+			<td><input name="sales_rs[{mmid}][{id}]" type="text" id="sales_rs[{mmid}][{id}]" value="{vsales_rsd}" style="text-align:right;"></td>
+			<td><input name="ket[{mmid}][{id}]" type="text" id="ket[{mmid}][{id}]" style="width:100%;" value="{vketd}"></td>
+		</tr>  
+		<!-- END DYNAMIC BLOCK: row -->
+    <tr>
+      <td colspan="4" class="label"><strong>&nbsp;Total :&nbsp;&nbsp;&nbsp;        </strong></td>
+      <td align="right" class="label">
+      <td colspan="4" align="right" class="label">&nbsp;</td>
+    </tr>
+  </table>
+  <input type="submit" name="Submit" value="{Simpan}" >
+  <input name="button" type="button"  onClick="window.close();" value="{Tutup}">
+</form>
+</body>
+<!-- start mcu_paket_edit.html -->

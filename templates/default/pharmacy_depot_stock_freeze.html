@@ -1,0 +1,61 @@
+<!-- start pharmacy_depot_stock_freeze.html -->
+<style type="text/css">
+    .text-warning {
+        color: #ffc107;
+        font-size: 1.1em;
+    }
+    [hidden] {
+        display: none !important;
+    }
+</style>
+
+<div class="general-container">
+
+    <form name="vfrm" id="vfrm" action="?mod=farmasi_revaluation&cmd=act_stock_freeze&{SID}" class="forms" method="POST">
+
+        <header>{LIST}</header>
+
+        <div class="padding-10 form-bg">
+
+            <div class="messages info form-pos-fix">
+                <span>Informasi</span>
+                Untuk mengunci gudang, klik pada checkbox [ contoh : depo igd ]
+                <br>
+                <span style="display: inline-block;">
+                    <i class="fa fa-exclamation-circle text-warning"></i>
+                </span>
+                : Tidak ada stock barang pada Depo/Gudang
+            </div>
+
+            <ul class="list-compact floats">
+
+                <!-- BEGIN DYNAMIC BLOCK: row -->
+                <li>
+                    <div class="{VCLASS}" style="background: {VBG_FREEZE}">
+                        <span class="right">
+                            <span class="left" style="margin-top: -2px;" {IS_HAVE_STOCK}>
+                                <i class="fa fa-exclamation-circle text-warning"></i>
+                            </span>
+                            <input name="vpilih[{VKODE_GK}]" id="vpilih[{VKODE_GK}]" type="checkbox" value="t" {VCHKPILIH} />
+                            <input name="old_status[{VKODE_GK}]" id="old_status[{VKODE_GK}]" type="hidden" value="{OLDSTATUS}" />
+                        </span>
+                        <span class="left">{VNO}.</span>
+                        <span>{VGUDANG}</span>
+                    </div>
+                </li>
+                <!-- END DYNAMIC BLOCK: row -->
+
+            </ul>
+
+        </div>
+
+        <footer>
+            <span style="color: red;float: left;">* Note : Gudang Temporary dan Gudang Supplier tidak dapat dilakukan Stock Freeze <p1 style="color: #000">[ Total Gudang Freeze : {TOTAL_UNFREEZE} ]</p1></span>
+            <!-- <span style="color: black;float: left;margin-left: 400px;font-weight: bold;">[ Total Gudang Freeze : {TOTAL_UNFREEZE} ]</span> -->
+            <input class="btn btn-primary" type="submit"  value="{SIMPAN}" style="float: right;" />
+        </footer>
+
+    </form>
+
+</div>
+<!-- end pharmacy_depot_stock_freeze.html -->

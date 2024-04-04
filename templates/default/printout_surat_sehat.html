@@ -1,0 +1,168 @@
+<!-- B : printout_surat_sehat.html -->
+<style type="text/css">	
+	#lhd {
+    border-bottom: 3px double #000;
+	}
+	
+	#lhd .ttl { padding : 15px 0 5px; }
+	
+	#previews h2.ctr span.no_skk {display:inline-block;font-size:.7em;}
+	#previews h2.ctr input#txt_no_skk {font-size:.65em;text-align:center;}
+	
+	#previews p {
+		font-size:15px;
+		padding : 5px 0;
+		line-height: 2;
+	}
+	
+	#previews p#txt_ket_kesehatan {padding:4px 0; font-weight:bold;text-align:justify;}
+	
+	#previews p table.pad td {
+		padding : 5px 0;
+	}
+	
+	#previews p table td ul li {
+		padding : 5px 0;
+	}
+	
+	#previews p table td ul li span {
+		color: #000;
+    display: inline-block;
+    font-size: 1em;
+    width: 120px;
+	}
+	
+	@media print {
+		#previews {
+			margin-top: 20px;
+		}
+		@page  
+		{ 
+			margin: 1cm 2cm;
+		} 
+	}
+</style>
+
+<script type="text/javascript">
+	function nl2br (str, is_xhtml) {
+    var breakTag = (is_xhtml || typeof is_xhtml === 'undefined') ? '<br />' : '<br>';
+    return (str + '').replace(/([^>\r\n]?)(\r\n|\n\r|\r|\n)/g, '$1' + breakTag + '$2');
+	}
+	
+	function do_print(){
+		var regpid = {REGPID};
+		var no_skk = document.getElementById('no_skk');
+		var txt_no_skk = document.getElementById('txt_no_skk');
+		var ket_kesehatan = document.getElementById('ket_kesehatan');
+		var txt_ket_kesehatan = document.getElementById('txt_ket_kesehatan');
+		console.log(ket_kesehatan.value);
+		$.post('?mod=formulir_patient&cmd=print_surat_sehat&act=update&{SID}',{regpid:regpid,txt_no_skk:txt_no_skk.value,ket_kesehatan:ket_kesehatan.value},
+			function(data) {
+				txt_no_skk.style.display = 'none';
+				no_skk.innerHTML = txt_no_skk.value;
+				ket_kesehatan.style.display = 'none';
+				txt_ket_kesehatan.innerHTML = nl2br(ket_kesehatan.value);
+				window.print();
+				no_skk.innerHTML = '';
+				txt_no_skk.style.display = '';
+				ket_kesehatan.style.display = '';
+				txt_ket_kesehatan.innerHTML = '';
+			}           
+		); 
+	}
+</script>
+
+<div id="functions" style="">
+	<ul>
+		<li><a href="#" onclick="do_print();">Print</a></li>
+		<li><a href="#" onclick="window.close();">Close</a></li>
+	</ul>
+</div>
+
+<div id="previews">
+	<div id="lhd">
+		<div class="lgo"><img src="{RS_LOGO_PRINT}" width="75px"></div>
+		<div class="ttl">
+				<span class="nme">{RS NAME}</span>
+				<span>{RS ADDRESS} {RS_ZIP}</span>
+				<span>Phone : {RS PHONE}, Fax : {RS_FAX}</span>
+				<span>{RS CITY} - {RS PROVINSI}</span>
+			</div>
+	</div>
+
+	<h2 class="ctr">
+		<u style="display: block;">SURAT KETERANGAN KESEHATAN</u>
+		<span class="no_skk">No :</span>
+		<span class="no_skk" id="no_skk"></span>
+		<input type="tsxt" name="txt_no_skk" id="txt_no_skk" value="{vno_skk}" size="35px">
+	</h2>
+	
+	<p>Yang bertanda tangan di bawah ini, Dokter {RS_NAME_LONG}, dengan ini menerangkan bahwa : </p>
+	
+	<p>
+		<table width="100%" class="pad">
+			<tr>
+				<td width="25%">Nama</td>
+				<td class="isi">: {VNAMA}</td>
+			</tr>
+			<tr>
+				<td>Tempat, Tanggal Lahir</td>
+				<td class="isi">: {VTTL}</td>
+			</tr>
+			<tr>
+				<td>Jenis Kelamin</td>
+				<td class="isi">: {VJK}</td>
+			</tr>
+			<tr>
+				<td>Pekerjaan</td>
+				<td class="isi">: {VKERJA}</td>
+			</tr>
+			<tr>
+				<td>Alamat</td>
+				<td class="isi">: {VALAMAT}</td>
+			</tr>
+		</table>
+	</p>
+	
+	<p>Pada saat ini telah dilakukan pemeriksaan kesehatan dan dinyatakan : </p>
+	<p id="txt_ket_kesehatan"></p>
+	<textarea name="ket_kesehatan" id="ket_kesehatan" style="width: 680px; height: 160px;">{VKET_KESEHATAN}</textarea>
+	<p>Demikian surat keterangan kesehatan ini dibuat untuk dipergunakan sebagaimana mestinya.</p>
+	<br>
+	<p>
+		<table width="100%">
+			<tr>
+				<td>&nbsp;</td>
+				<td width="35%" align="center">
+					{RS_KELURAHAN}, {VDATE}
+				</td>
+			</tr>
+			<tr>
+				<td>
+					<u><i>Catatan</i></u>
+					<ul>
+						<li>
+							<span>Tekanan Darah</span> : {VTD} mmHg
+						</li>
+						<li>
+							<span>Nadi</span> : {VNADI} x/menit
+						</li>
+						<li>
+							<span>Berat Badan</span> : {VBB} kg
+						</li>
+						<li>
+							<span>Tinggi Badan</span> : {VTB} cm
+						</li>
+					</ul>
+				</td>
+				<td align="center">
+					<br>
+					<b>Dokter Pemeriksa</b>
+					<br><br><br><br><br>
+					<b>{VDOK}</b>
+				</td>
+			</tr>
+		</table>
+	</p>
+</div>
+<!-- E : printout_surat_sehat.html -->

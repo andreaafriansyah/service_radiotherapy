@@ -1,0 +1,73 @@
+<!-- start laboratory_inap.html -->
+<h1>{TITLE} {TIPE_RAWAT}<span>{TIPE_PAKET}</span></h1>
+<div class="photodetail" style="float: left; margin-left: 5px; display:none">{PHOTO}</div>
+<form style="padding-left: 132px; display:none">
+	<table width="100%" style="margin: 0;">
+	  <tr>
+		  <td colspan="2" class="label">NAME </td>
+	  </tr>
+		<tr>
+		  <td colspan="2"><div class="dname">{NAME_REAL} {NAME_FAMILY}</div></td>
+	  </tr>
+		<tr>
+		  <td width="18%" class="label"> {NO_REG} </td>
+		  <td> {NOREG} </td>
+	  </tr>
+		<tr>
+			<td class="label">
+				 MRN
+			</td>
+			<td>
+				 {VNO_RM}
+			</td>
+		</tr>
+		<tr>
+			<td class="label">
+				 DOCTOR
+			</td>
+			<td>
+				 {NAME_DOKTER}
+			</td>
+		</tr>
+			</table>
+		</form>
+		<form>
+            <table width="100%">
+			<tr>
+				<th colspan="2">
+					 {KODE_LAB}
+				</th>
+				<th>
+					 {ORDER_DATE}
+				</th>
+				<th>
+					 {PARAM}
+				</th>
+				<th colspan="2">
+					 {HASIL}
+				</th>
+			</tr>
+			<!-- BEGIN DYNAMIC BLOCK: row1 -->
+			<tr>
+				<td colspan="2">
+					 {VLAB_ID}
+				</td>
+				<td>
+					 {VORDER_DATE}
+				</td>
+				<td>
+					 {VPARAM}
+				</td>
+				<td colspan="2">
+					 {VNOTE}{VFUNGSI}
+				</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: row1 -->
+			<tr>
+				<td colspan="6">
+					 {KET}
+				</td>
+			</tr>
+            </table>
+		</form>
+<!-- end laboratory_inap.html -->

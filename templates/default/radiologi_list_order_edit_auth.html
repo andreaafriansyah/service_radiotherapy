@@ -1,0 +1,41 @@
+<!-- START: radiologi_list_order_edit_auth.html -->
+
+<div class="popwrap">
+    <form name="frmcancel" method="POST" action="?mod=popup_confirm_auth_rad&romid={romid}&print=yes&{SID}" class="forms">
+        <header>{HEADER}</header>
+
+        <div class="form-bg padding-10">
+            <fieldset class="hlf">
+                <div>
+                    <label>{TGL}</label>
+                    {VTGL}
+                </div>
+            </fieldset>
+
+            <fieldset class="hlf">
+                <div>
+                    <label>{PETUGAS}</label>
+                    {VPETUGAS}
+                    <input type="hidden" name="user" id="user" value="{user}" />
+                </div>
+            </fieldset>
+
+            <fieldset>
+                <div>
+                    <label>{PASSWORD}</label>
+                    <input type="password" name="pass" id="pass" />
+                </div>
+            </fieldset>
+        </div>
+
+        <div class="popfooter">
+            <div class="left">
+                <input class="btn btn-default" type="button" name="kembali" onClick="window.opener.document.addform.is_finished[1].checked='checked';window.close();" value="{TUTUP}" />
+            </div>
+
+            <input class="btn btn-primary" type="submit" name="submit" id="submit" value="{SUBMIT}" />
+        </div>
+    </form>
+</div>
+
+<!-- END: radiologi_list_order_edit_auth.html -->

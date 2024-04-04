@@ -1,0 +1,90 @@
+<style type="text/css">
+    table tr th { vertical-align: middle; font-weight: bold; }
+    h2 span { text-transform: uppercase; font-weight: bold; }
+</style>
+
+<style type="text/css" media="print">
+    @page {
+        margin-top: -1.5cm;
+        padding: 0;
+    }
+</style>
+
+<div id="functions">
+    <ul>
+        <li><a href="#" onClick="window.print();">Print</a></li>
+        <li><a href="#" onClick="window.close();">Close</a></li>
+    </ul>
+</div>
+<!-- END DYNAMIC BLOCK: XLSHIDE -->
+<div id="previews">
+    <div id="lhd" style="margin-top: -5px;">
+        <div class="lgo" style="margin-bottom: 25px;"><img src="{RSLOGO}" style="height: 95px;"></div>
+        <div class="ttl" style="margin-left: 10px ; margin-top: 10px">
+            <span class="nme">{RSNAME}</span>
+            <span>{RSADDR}</span>
+            <span>Phone : {RSPHONE}, Fax : {RSFAX}</span>
+            <span>{RSCITY} - {RSPROV}</span>
+        </div>
+    </div>
+
+    <h2 class="bdr">
+        {TITLE}
+        <span>Periode : {VTG1} S/D {VTG2}</span>
+   </h2>
+
+    <table width="100%" class="bdr1 pad">
+        <thead>
+            <tr>
+                <th width="1%">No</th>
+                <th>Keterangan</th>
+                <th>Saldo</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td colspan="3"><b><u>Pembayaran</u></b></td>
+            </tr>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr>
+              <td colspan="3"><b>{VBAYAR}</b></td>
+            </tr>
+                <!-- BEGIN DYNAMIC BLOCK: row_d -->
+            <tr>
+                <td align="center">{VNO}</td>
+                <td>{VNAMA_KASIR}</td>
+                <td>{VAMOUNT}</td>
+            </tr>
+                <!-- END DYNAMIC BLOCK: row_d -->
+            <tr class="purple">
+                <td colspan="2"><b> TOTAL {VBAYAR}</b></td>
+               <td ><b>{VTOT_AMOUNT}</b></td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+						<tr><td colspan="3">&nbsp;</td></tr>
+						<tr class="purple">
+                <td colspan="2"><b> TOTAL CASH</b></td>
+               <td ><b>{VTOT_CASH}</b></td>
+            </tr>
+            <tr class="purple">
+                <td colspan="2"><b> TOTAL CREDIT</b></td>
+               <td ><b>{VTOT_CREDIT}</b></td>
+            </tr>
+            <tr class="purple">
+                <td colspan="2"><b> TOTAL DEBET</b></td>
+               <td ><b>{VTOT_DEBET}</b></td>
+            </tr>
+            <tr class="purple">
+                <td colspan="2"><b> TOTAL TRANSFER</b></td>
+               <td ><b>{VTOT_TRANSFER}</b></td>
+            </tr>
+						<tr class="purple">
+                <td colspan="2"><b> TOTAL ALL</b></td>
+               <td ><b>{VTOT_AMOUNT_ALL}</b></td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<!-- END: laporan_penerimaan_kas.html -->
+

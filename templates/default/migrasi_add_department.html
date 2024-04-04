@@ -1,0 +1,107 @@
+<!-- start migrasi_add_department.html --> 
+<style type="text/css">
+<!--
+.box {
+	height: 17px;
+	width: auto;
+	border: 1px inset #666666;
+}
+-->
+</style>
+<script language="JavaScript">
+
+function chkform_addform(frm)
+{
+	if ((!checkBlank(frm.dept_code))||(!checkBlank(frm.deptname))||(!checkBlank(frm.deptname_long))||(!checkBlank(frm.iphone))||(!checkBlank(frm.description))||(!checkBlank(frm.work_hours))||(!checkBlank(frm.consult_hours))||(!checkBlank(frm.dept_location))||(!checkBlank(frm.sig_line))||(!checkBlank(frm.sig_stamp))) return false;
+	return true;
+}
+</script>
+<h1>{TITLE} </h1>
+<form method="post" action="?mod=migrasi_panel&cmd=add_department&edit=f&{SID}" onSubmit="return chkform_addform(this)">
+        
+  <table width="100%"    >
+    <tr> 
+      <td width="43%" class="label">{KODE}</td>
+      <td width="57%">: 
+        <input name="dept_code" type="text" class="box" size="40"></td>
+    </tr>
+    <tr> 
+      <td class="label" >{NAMA}</td>
+      <td >: 
+        <input name="deptname" type="text" class="box"  size="40"></td>
+    </tr>
+    <tr> 
+      <td  class="label">{NAMA_LONG}</td>
+      <td >: 
+        <input name="deptname_long" type="text" class="box" size="40"></td>
+    </tr>
+    <tr> 
+      <td  class="label">{TELEPON}</td>
+      <td >: 
+        <input name="iphone" type="text" class="box"  size="40"></td>
+    </tr>
+	<tr> 
+      <td class="label">{DESKRIPSI}</td>
+      <td >: 
+        <input name="description" type="text" class="box" size="40"></td>
+    </tr>
+    <tr> 
+      <td  class="label">{JAM_KERJA}</td>
+      <td >: 
+        <input name="start_hour" type="text" class="box" size="5" maxlength="5">  -  
+		<input name="end_hour" type="text" class="box" size="5" maxlength="5">
+        <font size="1">{SAMPLE} </font></td>
+    </tr>
+    <tr> 
+      <td  class="label">{LOKASI}</td>
+      <td >: 
+        <input name="dept_location" type="text" class="box" size="40"></td>
+		</tr>
+	<tr> 
+      <td class="label">{CONSULT_IN}</td>
+      <td >: {VCONSULT_IN}</td>
+	</tr>
+	<tr> 
+      <td class="label">{CONSULT_OUT}</td>
+      <td >: {VCONSULT_OUT}</td>
+	</tr>
+	<tr> 
+      <td class="label">{OT_IN}</td>
+      <td >: {VOT_IN}</td>
+	</tr>
+
+	<tr> 
+      <td class="label">{OT_OUT}</td>
+      <td >: {VOT_OUT}</td>
+	</tr>
+	<tr> 
+      <td class="label">{TREATMENT_IN}</td>
+      <td >: {VTREATMENT_IN}</td>
+	</tr>
+	<tr> 
+      <td class="label">{TREATMENT_OUT}</td>
+      <td >: {VTREATMENT_OUT}</td>
+	</tr>
+ <tr> 
+      <td class="label">{COSTC}</td>
+      <td colspan="2" >: {VCOSTC}</td>
+    </tr>
+ <tr> 
+      <td class="label">{JDOC}</td>
+      <td colspan="2" >: {VJDOC}</td>
+    </tr>
+		<!-- <tr> 
+      <td bgcolor="EAF6EC"></td>
+      <td >&nbsp;&nbsp;{TOMBOL}</td>
+    </tr> -->
+    <tr>
+        <td class="label">{MENU_LIST_D}</td>
+        <td>{CB_MENU_LIST_D}</td>
+    </tr>
+  </table>  
+  <br>
+  <input type="submit" name="submitBtn"  value=" OK ">
+  <input type="button" name="Button"  value="{DOBACK}" onClick="window.location.replace('?mod=migrasi_panel&cmd=list_department&{SID}')">
+</form>
+
+<!-- end migrasi_add_department.html -->

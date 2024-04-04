@@ -1,0 +1,175 @@
+<!-- start laboratory_list_order_search.html -->
+
+<script src="assets/jquery_select2/select2.full.min.js"></script>
+<link rel="stylesheet" href="assets/jquery_select2/select2.css">
+
+<style>
+.select2-container{
+    width: 400px !important;
+}
+form fieldset div span{
+    padding: 0px 0 ;
+    margin:0px 0 ;
+}
+
+.select2-container--default .select2-selection--single{
+    padding-left: 5px !important;
+}
+.select2-results{
+    font-size: 80%;
+}
+</style>
+
+<script>
+    function show_tooltip(tipe)
+    {
+        $("#legend1").slideToggle();
+        if (tipe==1) {
+            document.getElementById('notif').innerHTML = 'Fitur batal selesai masal hanya berlaku untuk registrasi MCU';
+        }
+    }
+
+
+</script>
+
+<style type="text/css">
+    .alert-warning {
+        border-color: #dfb56c;
+        color: #826430;
+        background-color: #efe1b3;
+    }
+
+    .alert {
+        margin-bottom: 20px;
+        margin-top: 0;
+        color: #675100;
+        border-width: 0;
+        border-left-width: 5px;
+        padding: 10px;
+        border-radius: 0;
+        -webkit-border-radius: 0;
+        -moz-border-radius: 0;
+    }
+    #legend1 {
+        display: none;
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        width: 100%;
+        z-index: 100000;
+    }
+</style>
+
+<div class="general-container">
+  
+  <form name="search" method="get" action="?" class="forms">  
+
+    <header>{TITLE}</header>
+
+    <div class="padding-10 form-bg">
+        
+        <fieldset class="fth">
+            <div>
+                <label class="float-fix">{DARI_TANGGAL}</label>
+                <input type="text" size="25" name="stanggal_order"  value="{VSCARI_TANGGAL}" readonly class="float" style="width: 30%;"> 
+                <span class="float append fas fa-calendar" onclick="return showCalendar('stanggal_order', 'dd-mm-y')"></span>
+                <span class="float" style="width: 10%; text-align: center;">{SAMPAI_TANGGAL}</span>
+                <input type="text" size="25" name="etanggal_order"  value="{VECARI_TANGGAL}" readonly class="float" style="width: 30%;"> 
+                <span class="float append fas fa-calendar" onclick="return showCalendar('etanggal_order', 'dd-mm-y')"></span>
+            </div>
+        </fieldset>
+        <fieldset class="sxt">
+            <div>
+                <label>{CARI_RM}</label>
+                <input type="text" size="25" name="nm_rm" value="{VCARI_RM}" placeholder="Contoh: 00-00-00-00">
+            </div>
+        </fieldset>
+        <fieldset class="sxt">
+            <div>
+                <label>{CARI_LOCID}</label>
+                <input type="text" size="25" name="locid" value="{VCARI_LOCID}" placeholder="Contoh: 123456789">
+            </div>
+        </fieldset>
+        <fieldset class="sxt">
+            <div>
+                <label>{NOREG}</label>
+                <input type="text" size="25" name="no_reg" value="{VNOREG}" placeholder="Contoh: 123456789">
+            </div>
+        </fieldset>
+        <fieldset class="fth">
+            <div>
+                <label>{CARI_NAMA}</label>
+                <input type="text" size="25" name="name_real" value="{VCARI_NAMA}" placeholder="Contoh : Adam Hussein">
+            </div>
+        </fieldset>
+
+        <div class="clear-fix"></div>
+
+        <fieldset class="fth">
+            <div>
+                <label>{CARI_PEMERIKSAAN}</label>
+                <input type="text" size="25" name="nama_pemeriksaan" value="{VCARI_PEMERIKSAAN}" placeholder="Contoh : Hematologi Lengkap">
+            </div>
+        </fieldset>
+        <fieldset class="sxt">
+            <div>
+                <label>{TYPE_REG}</label>
+                {CBTYPE_REG}
+            </div>
+        </fieldset>
+        <fieldset class="sxt">
+            <div>
+                <label>{{Status Tagihan}}</label>
+                {CBSTATBILL}
+            </div>
+        </fieldset>
+        <fieldset class="fth">
+            <div>
+                <label>Penjamin</label>
+                {CBFIRM}
+            </div>
+        </fieldset>
+
+    </div>
+
+    <footer>
+        {HIDDEN}
+        <div style="float: left; vertical-align: middle;">
+            <input type="button" name="bFinish" class="btn btn-primary" value="BATAL SELESAI" onclick="otorisasi2('all');" style="float: left;"> &nbsp;
+            <a style="font-size: 8pt;" class="fas fa-question-circle" onclick="show_tooltip(1);" ></a>
+        </div>
+        <input type="submit" name="Submit" value="{FIND}" class="btn btn-primary">
+    </footer>
+
+  </form>
+
+<div id="legend1" style="display: none;">
+    <div class="legend-container">
+        <table width="100%" class="typ2">
+            <tbody>
+                <tr>
+                    <td>
+                        <div class="alert alert-warning" style="text-align: justify;">
+                          <strong><i class="fa fa-info-circle"></i> Penjelasan Fitur : </strong>
+                          <br>
+                          <br>
+                          <p id="notif"></p>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+</div>
+
+<script type="text/javascript" language="javascript">
+
+$(function() {
+    $( "#ifirm_id" ).select2();
+});
+
+</script>
+<!-- laboratorium_list_order_search.html -->

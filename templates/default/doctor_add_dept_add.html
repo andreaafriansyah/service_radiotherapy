@@ -1,0 +1,37 @@
+<!-- start doctor_add_dept_add.html -->
+<div class="popwrap">
+
+	<form name="addform" method="post" action="?mod=doctor_add_dept_act" class="forms clear">
+		<header>{TITLE}</header>
+		<div class="padding-10 form-bg">
+			<fieldset>
+				<div>
+					<label>{NAMA_DOKTER}</label>
+					<span>{VNAMA_DOKTER}</span>
+				</div>
+			</fieldset>
+		</div>
+		<header>{DEPT_TUJUAN}</header>
+		<table width="100%" class="typ1 strp">
+		<!-- BEGIN DYNAMIC BLOCK: dept -->
+		{TR}
+		<td>
+		<input type="checkbox" name="num_row[{VNO}]" value="{VDID}" {CHECK}>{VNAME_DEPT}
+		<input type="hidden"	 name="ddid[{VNO}]" value="{VDDID}">
+		<input type="hidden"	 name="did[{VNO}]" value="{VDID}">
+		</td>
+		{TRE}
+		<!-- END DYNAMIC BLOCK: dept -->
+		</table>
+		<footer>
+			<div class="left">
+				<input type="hidden" name="empid" value="{VEMPID}">
+				<input type="hidden" name="pid" value="{VPID}">
+				<input class="btn btn-default" type="button"  name="cancel" value="{Tutup} Window" onClick="window.close();" >
+			</div>
+			<input class="btn btn-primary" type="submit"  name="add" value="{SUBMIT}" >
+		</footer>
+	</form>
+
+</div>
+<!-- end doctor_add_dept_add.html -->

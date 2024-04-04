@@ -1,0 +1,101 @@
+<div class="panel-function">
+
+    <div class="logo">
+        <img src="images/logo.png">
+    </div>
+
+    <div class="site">
+        <span class="site-title"><strong>SITE :</strong></span>
+        <span class="site-name">{RSNAME}</span>
+    </div>
+
+    <div class="function-menu">
+        <a href="index.php?mod=logout" onclick="return cekTempData();" target="content" title="Logout">
+            <span class="icon-power"></span>
+        </a>
+    </div>
+
+     <div class="function-menu">
+        <a href="#" target="content" onclick="NewWindow('index.php?mod=masterdata_userpass&login_id=','ganti_pass',650,420,'yes');return false;" title="Ganti Password">
+            <span class="icon-lock"></span>
+        </a>
+    </div>
+
+    <div class="function-menu" id="background_process">
+        <a href="#" class="noty-btn">
+            <i class="icon-bell"></i>
+            <span class="fas fa-circle noty-alert"></span>
+        </a>
+        <div class="notifications" data-inside="true">
+            <div class="triangle"></div>
+            <div class="noty-title">Task</div>
+            <div class="noty-list-wrapper">
+                <span class="noty-info"><i class="fas fa-info-circle"></i> &nbsp; hanya menampilkan 5 proses terakhir.</span>
+                <ul class="noty-list">
+                </ul>
+            </div>
+            <div class="noty-footer">
+                <div id="close" class="left">Close</div>
+                <div id="clear-history" class="right">Clear Notification</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="function-menu" style="display:none">
+        <a href="#" onclick="window.open('{URL}')">
+            <img src="img/system/icons/education.png"/ style="height: 20px;margin-top: -2px;" title="E-Learning / Pusat Bantuan">
+        </a>
+    </div>
+
+
+    <!--<div class="function-menu">
+        <a href="#" id="fs">
+            <span class="icon-size-fullscreen"></span>
+        </a>
+    </div>-->
+
+    <div class="search-box">
+        <form action="index.php?mod=patient_search&{SID}" method="GET" name="search_pasien" target="content" id="search_pasien">
+            <input type=hidden name=mod value='patient_search'>
+            <input type=hidden name='cmd' value='view_detail'>
+            <span style='border-right:1px solid #ccc;padding:5px;'>Old Rm <input type='checkbox' name='oldrm' id='oldrm' value='yes'></span>
+            <input name="keyword" id="search" placeholder="Enter patient name or record number" type="text"/>
+            <button name="dosearch" value="Search" onClick="if(!checkBlank(MWJ_findObj('keyword')))return false;">
+                <span class="fas fa-search fa-lg"></span>
+            </button>
+        </form>
+    </div>
+
+</div>
+
+<script src="assets/js/socket.io.min.js"></script>
+<script src="assets/js/api/notification.js"></script>
+<script type="text/javascript">
+    let loggedin_pid = "{LOGGEDIN_PID}";
+    let urlNodejs = "{URL_NODEJS}";
+        
+    if (loggedin_pid === '1') {
+        initNotification(urlNodejs);
+    } else {
+        $('#background_process').remove();
+    }
+
+    function cekTempData() {
+        $.ajax({
+            url: 'templates/v5/modules/patient/',
+            data: {cmd:'apiCekTempData'},
+            dataType: 'JSON',
+            success: function(d) {
+              if ( d ) {
+                if ( confirm("Anda memiliki data temporary ( SOAP ) yang belum diproses, proses logout akan menghapus data temporary tersebut, lanjutkan?") ) {
+                    window.location.replace("index.php?mod=logout");
+                }
+              } else {
+                window.location.replace("index.php?mod=logout");
+              }
+            }
+        });
+
+        return false;
+    }
+</script>

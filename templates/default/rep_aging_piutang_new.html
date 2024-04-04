@@ -1,0 +1,137 @@
+<!-- START: rep_aging_piutang_new.html -->
+<script src="assets/jquery_select2/select2.full.min.js"></script>
+<script src="assets/jquery_select2/select2-dropdownPosition.js"></script>
+<link rel="stylesheet" href="assets/jquery_select2/select2.css">
+<style type="text/css">
+  .select2-container {
+    width: 100% !important;
+  }
+  form fieldset div span {
+    padding: 0px 0;
+    margin:0px 0;
+  }
+
+  .select2-results__option:not([id]) {
+    min-height: 12.8px;
+  }
+  .select2-container--default .select2-selection--single {
+    padding-left: 5px !important;
+  }
+  .select2-results {
+    font-size: 80%;
+  }
+</style>
+<script type="text/javascript">
+$(document).ready(function(){
+$('#ifirm_id').select2({
+      dropdownPosition: 'below',
+    });
+
+
+    $(".search-toggle a").click(function(){
+        $("#legend").slideToggle();
+    });
+});
+</script>
+<style type="text/css">
+	#src-filter select{ float: left; width: 35%; }
+	#src-filter input { float: left; width: 20%; margin-left: 10px; text-align: center; }
+</style>
+
+<div class="general-container">
+	<form name="frm" method="GET" class="forms" >
+		<header><div class="search-toggle"><a class="fas fa-question-circle"></a></div>{TITLE}</header>
+		<input type="hidden" name="mod" value="report_ar" />
+	    <input type="hidden" name="cmd" value="rep_aging_piutang" />
+	    <input type="hidden" name="is_show" id="is_show" />
+
+		<div class="padding-10 form-bg">
+			<fieldset class="foh">
+				<div id="src-filter">
+					<label class="float-fix">Pencarian Berdasarkan</label>
+					{cbTanggal}
+					<input type="text" name="tgl1" id="tgl1" size="20" maxlength="10" readonly="readonly" value="{tgl1}" />
+					<span class="float fas fa-calendar-alt append" style="margin-right: 10px;" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+				</div>
+			</fieldset>
+
+			<fieldset class="fth">
+				<div>
+					<label>{SORT}</label>
+					{cbOrderByTanggal}
+				</div>
+			</fieldset>
+
+			<fieldset class="fth">
+				<div>
+					<label>Tipe Penjamin</label>
+					{TIPE}
+				</div>
+			</fieldset>
+
+			<fieldset class="fth">
+				<div>
+					<label>Penjamin</label>
+					{CBPR}
+				</div>
+			</fieldset>
+		</div>
+
+	    <footer>
+	    	<input class="btn btn-primary" type="submit" value="Tampil" onclick="$('#is_show').val('t');" />
+	    </footer>
+	</form>
+	<div id="legend">
+        <div class="legend-container">
+        <table width="100%" class="typ2">
+            <thead>
+                <tr>
+                    <th colspan="4">LEGENDA</th>
+                </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td width="50%"><span class="block-legend bg-color-red"></span>Melebihi Limit Plafon</td>
+              </tr>
+            </tbody>
+        </table>
+        </div>
+    </div>
+	{GRID}
+</div>
+
+<script language="javascript">
+	$(document).ready(function ()
+	{
+		$('#ifirm_id').change(function ()
+		{
+			$.ajax({
+				url 	: "print.php?mod=report_ar_nh&cmd=divcomboperusahaan&{SID}",
+				type 	: "POST",
+				data 	: { ifirm_id: $(this).val() },
+
+				success	: function (data)
+						{
+							var div = $.evalJSON(data);
+
+							$('#subifirm').html(div.isi);
+						}
+			});
+		});
+
+		$.ajax({
+			url 	: "print.php?mod=report_ar_nh&cmd=divcomboperusahaan&{SID}",
+			type 	: "POST",
+			data 	: { ifirm_id: $('#ifirm_id').val(), firm_member: {firm_member} },
+
+			success	: function (data)
+					{
+						var div = $.evalJSON(data);
+
+						$('#subifirm').html(div.isi);
+					}
+		});
+	});
+</script>
+
+<!-- END: rep_aging_piutang_new.html -->

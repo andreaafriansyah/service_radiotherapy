@@ -1,0 +1,77 @@
+<!-- start change_doctor_rawat_jalan -->
+
+<script>
+
+function opjamin()
+{
+	var str;
+	str='?mod=lihat_jadwal_dokter&pid={PID}&numday={numday}&currYear={currYear}&currMonth={currMonth}&currDay={currDay}&from=jalan&edit_doctor_rj=t&myregpid={REGPID}';
+	str+='&did='+document.frm.did.options[document.frm.did.selectedIndex].value;
+	
+	popFullScreen2(str);
+	//NewWindow(str,'jadwal','800','500','yes');
+	return false;
+}
+
+</script>
+<style type="text/css">
+.alert-warning {
+    border-color: #dfb56c;
+    color: #826430;
+    background-color: #efe1b3;
+}
+.alert {
+    margin-bottom: 20px;
+    margin-top: 0;
+    color: #675100;
+    border-width: 0;
+    border-left-width: 5px;
+    padding: 10px;
+    border-radius: 0;
+    -webkit-border-radius: 0;
+    -moz-border-radius: 0;
+}
+</style>
+
+<div class="general-container">
+  <form name="frm" action="?mod=change_doctor&cmd=act_edit_dokter_rawat_jalan&regpid={REGPID}&tipe={TIPE}&{SID}" method="post" class="forms">
+    <header>{Form Penggantian Dokter}</header>
+    <div class="alert alert-warning">
+      <strong><i class="fa fa-info-circle"></i>&nbsp;&nbsp;Perhatian  : </strong>  {Form ini akan mengganti dokter pemeriksa} {pada registrasi pasien bersangkutan}
+    </div>
+    <div class="padding-10 form-bg">
+      <fieldset class="">
+          <div>
+              <label class="float-fix">{Nama dokter pengganti}</label>
+              {VDOCTOR}   <input name="lihat_jdw_dok" type="button" class="btn btn-default"  value="Pilih Jadwal Dokter" onClick="opjamin();return false;">
+          </div>
+      </fieldset>
+      <fieldset class="thd">
+        <div>
+            <label class="float-fix">{Klinik/Unit Tujuan}</label>
+            {VTUJUAN}
+        </div>
+      </fieldset>
+      <fieldset class="thd">
+        <div>
+            <label class="float-fix">{Waktu Praktek}</label>
+            {VWAKTUPERIKSA}
+        </div>
+      </fieldset>
+      <fieldset class="thd">
+        <div>
+            <label class="float-fix">{No Urut}</label>
+            <input name="no_urut" type="text" value="{VNOURUT}" size="3" maxlength="3" readonly="true" />
+        </div>
+      </fieldset>
+    </div>
+    <footer>
+      <input type="hidden" name="doctor_id" value="{VDOKTOR_ID}">
+      <input type="hidden" name="before_doctor_id" value="{BFR_DOCTORID}">
+      <input type="hidden" name="before_dsid" value="{BFR_DSID}">
+      <input type="button" class="btn btn-primary"  value=" {Simpan} " onClick="if (confirm('{Anda yakin untuk mengganti dokter} ?')) {if(document.getElementById('dsid').value!=''){frm.submit();} else {alert ('pilih jadwal dokter terlebih dulu'); return false;}}">
+      <input type="button" class="btn btn-default"  value=" {Tutup} " onClick="window.close();">
+    </footer>
+  </form>  
+</div>
+<!-- end change_doctor_rawat_jalan -->

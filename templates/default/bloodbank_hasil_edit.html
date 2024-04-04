@@ -1,0 +1,239 @@
+<!-- start bb_hasil_kantong.html -->
+<script language="javascript">
+function chkform_addform(frm)
+{
+	<!-- BEGIN DYNAMIC BLOCK: rowjs -->
+	if (!checkBlank(GetObjectByName("pbbodid[{VBBODID}]"))) return false;
+	<!-- END DYNAMIC BLOCK: rowjs -->
+	<!-- BEGIN DYNAMIC BLOCK: rowjs1 -->
+	if(GetObjectByName("pbbodid[{V1}]").value==GetObjectByName("pbbodid[{V2}]").value) {msgFilterErr('Data tidak boleh sama.',GetObjectByName("pbbodid[{V2}]"));return false};
+	<!-- END DYNAMIC BLOCK: rowjs1 -->
+	return true;
+}
+</script>
+<form id="form1" name="form1" method="post" action="?mod=bloodbank&cmd=data_cross_act&{SID}" onsubmit="return chkform_addform(this);">
+<input type="hidden" name="regpid" value="{VREGPID}" />
+<input type="hidden" name="bboid" value="{VBBOID}" />
+<table width="100%"   >
+  <tr>
+    <td><img src="images/logo-rshj.jpg"></td>
+    <td colspan="2" align="center"><font size="+1" face="Times New Roman, Times, serif">UNIT TRANSFUSI DARAH DAERAH <br /> 
+      PALANG MERAH INDONESIA DKI JAKARTA</font><br>
+      <font size="2">Jl. Kramat Raya 47 JAKARTA 10450 Telp. 31927711 - 3909259 - 3906666 Fax.
+    3101107</font></td>
+    <td><img src="images/logo-rshj.jpg"></td>
+  </tr>
+  <tr>
+    <td colspan="4" class="garis"><table width="100%"    >
+      <tr>
+        <td colspan="8" bgcolor="#ADC2B3">I. ASAL PEMINTA </td>
+        </tr>
+      <tr>
+        <td bgcolor="EAF6EC">No. Registrasi </td>
+        <td bgcolor="EAF6EC"><div align="center">:</div></td>
+        <td colspan="2" bgcolor="EAF6EC">{V_REG}</td>
+        <td colspan="2" bgcolor="EAF6EC">Rumah Sakit </td>
+        <td bgcolor="EAF6EC"><div align="center">:</div></td>
+        <td width="20%" bgcolor="EAF6EC">{V_RM}</td>
+        </tr>
+      <tr>
+        <td bgcolor="EAF6EC">No. RM</td>
+        <td bgcolor="EAF6EC"><div align="center">:</div></td>
+        <td colspan="2" bgcolor="EAF6EC">{V_REK}</td>
+        <td colspan="2" bgcolor="EAF6EC">Bagian</td>
+        <td bgcolor="EAF6EC"><div align="center">:</div></td>
+        <td bgcolor="EAF6EC">{V_BG}</td>
+        </tr>
+      <tr>
+        <td width="21%" bgcolor="EAF6EC">Nama O.S</td>
+        <td width="1%" bgcolor="EAF6EC"><div align="center">:</div></td>
+        <td colspan="2" bgcolor="EAF6EC">{V_OS}</td>
+        <td colspan="2" bgcolor="EAF6EC">Dokter yang meminta </td>
+        <td width="1%" bgcolor="EAF6EC"><div align="center">:</div></td>
+        <td bgcolor="EAF6EC">{V_DOC}</td>
+        </tr>
+      <tr>
+        <td bgcolor="EAF6EC">Tgl lahir/umur</td>
+        <td bgcolor="EAF6EC"><div align="center">:</div></td>
+        <td colspan="2" bgcolor="EAF6EC">{V_TGL_LAHIR}</td>
+        <td colspan="2" bgcolor="EAF6EC">Tgl. permintaan</td>
+        <td bgcolor="EAF6EC"><div align="center">:</div></td>
+        <td bgcolor="EAF6EC">{V_TGLP}</td>
+        </tr>
+      <tr>
+        <td bgcolor="EAF6EC">Alamat rumah </td>
+        <td bgcolor="EAF6EC"><div align="center">:</div></td>
+        <td colspan="2" bgcolor="EAF6EC">{V_ALAMAT}</td>
+        <td colspan="2" bgcolor="EAF6EC">Tgl. diperlukan</td>
+        <td bgcolor="EAF6EC"><div align="center">:</div></td>
+        <td bgcolor="EAF6EC">{V_TGLD}</td>
+        </tr>
+      
+      <tr>
+        <td colspan="8" bgcolor="#ADC2B3">II. INFO PEMINTA </td>
+        </tr>
+      <tr>
+        <td bgcolor="EAF6EC">Diagnosa</td>
+        <td bgcolor="EAF6EC"><div align="center">:</div></td>
+        <td colspan="2" bgcolor="EAF6EC">{VDIAG1}</td>
+        <td colspan="2" bgcolor="EAF6EC">Apa pernah diperiksa serologi golongan darah (Combo test) ? </td>
+        <td bgcolor="EAF6EC"><div align="center">:</div></td>
+        <td bgcolor="EAF6EC">{VDIAG2}</td>
+        </tr>
+      <tr>
+        <td bgcolor="EAF6EC">Alasan transfusi </td>
+        <td bgcolor="EAF6EC"><div align="center">:</div></td>
+        <td colspan="2" bgcolor="EAF6EC">{VDIAG3}</td>
+        <td colspan="2" bgcolor="EAF6EC">Dimana</td>
+        <td bgcolor="EAF6EC"><div align="center">:</div></td>
+        <td bgcolor="EAF6EC">{VDIAG4}</td>
+        </tr>
+      <tr>
+        <td bgcolor="EAF6EC">Hb</td>
+        <td bgcolor="EAF6EC"><div align="center">:</div></td>
+        <td colspan="2" bgcolor="EAF6EC">{VDIAG5}</td>
+        <td colspan="2" bgcolor="EAF6EC">Kapan</td>
+        <td bgcolor="EAF6EC"><div align="center">:</div></td>
+        <td bgcolor="EAF6EC">{VDIAG6}</td>
+        </tr>
+      <tr>
+        <td bgcolor="EAF6EC">Tranfusi sebelumnya *) </td>
+        <td bgcolor="EAF6EC"><div align="center">:</div></td>
+        <td colspan="2" bgcolor="EAF6EC">{VDIAG7}</td>
+        <td colspan="2" bgcolor="EAF6EC">Hasil</td>
+        <td bgcolor="EAF6EC"><div align="center">:</div></td>
+        <td bgcolor="EAF6EC">{VDIAG8}</td>
+        </tr>
+      
+      <tr>
+        <td bgcolor="EAF6EC">Kapan</td>
+        <td bgcolor="EAF6EC"><div align="center">:</div></td>
+        <td colspan="2" bgcolor="EAF6EC">{VDIAG9}</td>
+        <td colspan="4" bgcolor="EAF6EC"><div align="center">Khusus untuk pasien wanita </div></td>
+        </tr>
+      <tr>
+        <td bgcolor="EAF6EC">Reaksi transfusi </td>
+        <td bgcolor="EAF6EC"><div align="center">:</div></td>
+        <td colspan="2" bgcolor="EAF6EC">{VDIAG10}</td>
+        <td width="2%" bgcolor="EAF6EC">1.</td>
+        <td width="26%" bgcolor="EAF6EC">Jumlah kehamilan sebelumnya </td>
+        <td bgcolor="EAF6EC"><div align="center">:</div></td>
+        <td bgcolor="EAF6EC">{VDIAG11}</td>
+        </tr>
+      <tr>
+        <td bgcolor="EAF6EC">Gejala 2 </td>
+        <td bgcolor="EAF6EC"><div align="center">:</div></td>
+        <td colspan="2" bgcolor="EAF6EC">{VDIAG12}</td>
+        <td bgcolor="EAF6EC">2.</td>
+        <td bgcolor="EAF6EC">Pernah abortus </td>
+        <td bgcolor="EAF6EC"><div align="center">:</div></td>
+        <td bgcolor="EAF6EC">{VDIAG13}</td>
+        </tr>
+      <tr>
+        <td colspan="4" bgcolor="EAF6EC">&nbsp;</td>
+        <td bgcolor="EAF6EC">3.</td>
+        <td bgcolor="EAF6EC">Adakah sebelumnya penyakit hemolotik pada bayi (HDN) </td>
+        <td bgcolor="EAF6EC"><div align="center">:</div></td>
+        <td bgcolor="EAF6EC">{VDIAG14}</td>
+        </tr>
+      <tr>
+        <td colspan="8" bgcolor="#ADC2B3">III. DAFTAR DARAH YANG DIMINTA </td>
+        </tr>
+      
+		 <!-- BEGIN DYNAMIC BLOCK: row -->
+		 <tr>
+        <td colspan="4" bgcolor="EAF6EC"><u>{VGROUP}</u> </td>
+        <td colspan="4" bgcolor="EAF6EC">&nbsp;</td>
+        </tr>
+      
+	  <!-- BEGIN DYNAMIC BLOCK: row1 -->
+      <tr>
+        <td bgcolor="EAF6EC">{VPARAM}</td>
+        <td bgcolor="EAF6EC"><div align="center">:</div></td>
+        <td width="14%" bgcolor="EAF6EC">{VCC} cc </td>
+        <td width="15%" bgcolor="EAF6EC">{VKTG} Kantong </td>
+        <td colspan="4" bgcolor="EAF6EC">&nbsp;</td>
+        </tr>
+		<!-- END DYNAMIC BLOCK: row1 -->
+	<!-- END DYNAMIC BLOCK: row -->          
+	<tr>
+       <td colspan="8" bgcolor="#ADC2B3">IV. HASIL CROSS </td>
+    </tr>
+	<tr>
+        <td bgcolor="EAF6EC">Contoh Darah </td>
+        <td bgcolor="EAF6EC"><div align="center">:</div></td>
+        <td colspan="2" bgcolor="EAF6EC"><input type="text" name="co[1]" id="co[1]"  value="{VCO1}"></td>
+        <td colspan="2" bgcolor="EAF6EC">Diterima Tanggal </td>
+        <td bgcolor="EAF6EC"><div align="center">:</div></td>
+        <td width="20%" bgcolor="EAF6EC"><select name="co[2]" >{VCO2}</select>/<select name="co[3]" >{VCO3}</select>/<select name="co[4]" >{VCO4}</select></td>
+        </tr>
+	<tr>
+	  <td bgcolor="EAF6EC">Petugas</td>
+	  <td bgcolor="EAF6EC">:</td>
+	  <td colspan="2" bgcolor="EAF6EC"><input type="text" name="co[5]" id="co[5]"  value="{VCO5}"></td>
+	  <td colspan="2" bgcolor="EAF6EC">JAM</td>
+	  <td bgcolor="EAF6EC">:</td>
+	  <td bgcolor="EAF6EC"><input type="text" name="co[6]" id="co[6]"  size="2" value="{VCO6}"> : <input type="text" name="co[7]" id="co[7]"  size="2" value="{VCO7}"> </td>
+	  </tr>
+	<tr>
+	  <td bgcolor="EAF6EC">ABO</td>
+	  <td bgcolor="EAF6EC">:</td>
+	  <td colspan="2" bgcolor="EAF6EC">
+	  {VCO8}<input type="hidden" name="co[8]" id="co[8]"  value="{VCO8}"></td>
+	  <td colspan="2" bgcolor="EAF6EC">RHESUS</td>
+	  <td bgcolor="EAF6EC">:</td>
+	  <td bgcolor="EAF6EC">{VCO9}<input type="hidden" name="co[9]" id="co[9]"  value="{VCO9}"></td>
+	  </tr>
+	<tr>
+	  <td bgcolor="EAF6EC">Lain - lain </td>
+	  <td bgcolor="EAF6EC">:</td>
+	  <td colspan="2" bgcolor="EAF6EC"><input type="text" name="co[10]" id="co[10]"  value="{VCO10}"></td>
+	  <td colspan="4" bgcolor="EAF6EC">&nbsp;</td>
+	  </tr>
+	  <tr>
+       <td colspan="8" bgcolor="#ADC2B3">V. INPUT NO KANTONG </td>
+    </tr>
+	 <tr>
+        <th bgcolor="EAF6EC">JENIS DARAH </th>
+        <th colspan="3" bgcolor="EAF6EC">NO KANTONG DARAH </th>
+        <th colspan="2" bgcolor="EAF6EC">TANGGAL AMBIL </th>
+        <th colspan="2" bgcolor="EAF6EC">TARIF</th>
+        </tr>
+	<!-- BEGIN DYNAMIC BLOCK: rowa -->
+		 <tr>
+        <td colspan="4" bgcolor="EAF6EC"><u>{VGROUP}</u> </td>
+        <td colspan="4" bgcolor="EAF6EC">&nbsp;</td>
+        </tr>
+      
+	  <!-- BEGIN DYNAMIC BLOCK: rowa1 -->
+      <tr>
+        <td bgcolor="EAF6EC">{VPARAM}</td>
+        <td colspan="3" align="center" bgcolor="EAF6EC">{VKTG}<input type="hidden" name="bbodid[{VBBODID}]" value="{VBBODID}" /></td>
+        <td colspan="2" align="center" bgcolor="EAF6EC">
+	<!-- select name="dd[{VBBODID}]" >{VDD}</select> - 
+	<select name="mm[{VBBODID}]" >{VMM}</select> -		    
+	<select name="yy[{VBBODID}]" >{VYY}</select -->
+	{TGL_AMBIL}
+	</td>
+        <td colspan="2" bgcolor="EAF6EC" align="center">{VT}</td>
+        </tr>
+		<!-- END DYNAMIC BLOCK: rowa1 -->
+	<!-- END DYNAMIC BLOCK: rowa -->
+    </table>
+      </td>
+  </tr>
+  <tr>
+    <td colspan="4">&nbsp;</td>
+    </tr>
+  
+  <tr>
+    <td colspan="4" align="center">
+	<input type="submit" name="Submit" value=" Simpan "  />
+	&nbsp;&nbsp;
+    <input name="Button" type="button" id="Submit" value=" Tutup "   onClick="window.close();"/>
+	</td>
+    </tr>
+</table>
+    <!-- end bb_hasil_kantong.html -->
+</form>
+ 

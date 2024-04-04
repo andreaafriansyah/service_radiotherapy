@@ -1,0 +1,57 @@
+<!-- B: bpjs/mapping_dokter_jkn.html -->
+<style type="text/css">
+  .penjamin_asuransi input.ui-state-default,
+  .penjamin_perusahaan input.ui-state-default {
+    width: 100%;
+  }
+</style>
+<style type="text/css">
+    .select2-container { width: 500px !important; }
+
+    form fieldset div span { padding: 0px 0; margin:0px 0; }
+
+    .select2-container--default .select2-selection--single { padding-left: 5px !important; }
+
+    .select2-results { font-size: 80%; }
+</style>
+<script type="text/javascript" src="assets/scripts/jquery.chainedSelects.js"></script>
+<link rel="stylesheet" type="text/css" media="screen, projection" href="{RELPATH}v5/js/plugin/select2/css/select2.min.css">
+<script src="{RELPATH}v5/js/plugin/select2/js/select2.min.js"></script>
+        <script>
+                $(document).ready(function() {
+                        $('[name="kd_dpjp"]').select2();
+                });
+        </script>
+<div class="general-container">
+<form action="?mod=verifikasi_bpjs_new&cmd=mapping_dokter_jkn_act" method="POST" class="forms">
+  <header>{{Mapping Dokter - JKN}}</header>
+  <!-- <footer>
+    <input type="submit" value="SIMPAN" style="float:right;" class="btn btn-primary" />  
+  </footer> -->
+  <table width="100%" class="typ1 strp">
+    
+    <thead>
+      <tr>
+        <th style="text-align: left;width: 40%;">Dokter Teramedik</th>
+        <th style="text-align: left;">Mapping Dokter JKN</th>
+        <th style="text-align: center;">Fungsi</th>
+      </tr>
+    </thead>
+    <tbody>
+      <!-- BEGIN DYNAMIC BLOCK: row -->
+      <tr>
+        <td>{VDOKTER}</td>
+        <td>
+          {CBDPJP}
+        </td>
+        <td style="text-align: center;"><input class="btn btn-primary" type="button" name="update" value="UPDATE" onclick="window.location.replace('?mod=verifikasi_bpjs_new&cmd=mapping_dokter_jkn_act&kd_dpjp='+document.getElementById('kd_dpjp_{VPID}').value+'&pid={VPID}&')"></td>
+      </tr>
+      <!-- END DYNAMIC BLOCK: row -->
+    </tbody>
+  </table>
+  <!-- <footer>
+    <input type="submit" value="SIMPAN" style="float:right;" class="btn btn-primary" />  
+  </footer> -->
+</form>
+</div>
+<!-- E: bpjs/mapping_dokter_jkn.html -->

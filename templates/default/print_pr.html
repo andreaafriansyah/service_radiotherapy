@@ -1,0 +1,193 @@
+<!-- start print_pr.html-->
+<script>
+	function makePDF ()
+	{
+		var obj = $( "#frm" ).serialize();
+
+		let url = location.href.replace('print_po_rev', 'farmasi_purchasing_noauth');
+		link  = 'makepdf.php?url='+encodeURIComponent(url+"&{SID}");
+		link += "&name_pdf=" + encodeURIComponent("{VKODE_PR}");
+
+		window.open(link);
+	}
+</script>
+
+<style media="print">
+	#previews {
+		margin-top: 10px;
+	}
+	.bdr1 thead tr th, .bdr1 tbody tr td {
+		border: 2px solid black !important;
+	}
+</style>
+
+<!-- BEGIN DYNAMIC BLOCK: PRINT_HIDE -->
+<div id="functions">
+    <ul>
+        <li><a href="#" onclick="JavaScript:window.print();">Print</a></li>
+        <li><a href="#" onclick="JavaScript:makePDF();">PDF</a></li>
+        <li><a href="#" onclick="JavaScript:window.close();">Close</a></li>
+    </ul>
+</div>
+<!-- END DYNAMIC BLOCK: PRINT_HIDE -->
+
+<div id="previews">
+
+    <div id="lhd" style="border:none !important">
+        <div class="lgo"><img src="{RS_LOGO_PRINT_NOTXT}" class="omni" style="width: auto;height: 90px;"></div><br>
+        <div class="ttl">
+            <span style="font-family: Arial;" class="nme">{RS NAME}</span>
+            <!-- <span><b>{VNAMA_PENYELENGGARA}</b></span> -->
+            <span>{RS ADDRESS}</span>
+            <span>Phone : (022) 860 23 000, Fax : (022) 860 23 000</span>
+            <span>{RS CITY} - {RS PROVINSI}</span>
+        </div>
+    </div>
+
+    <h2 class="bdr">
+    	<div style="margin-top:0px;margin-left:110px;text-align:right;">
+            PERMINTAAN PEMBELIAN (PR) - {VKET_PR} {CONS_TITLE}
+        </div>
+    </h2>
+
+    <table width="100%" class="pad">
+        <tr>
+            <td width="10%" class="label">To</td>
+            <td>: {VRUANGAN}</td>
+            <td rowspan="2" width="35%" style="text-align:left">
+                <table style="border:2px solid black" width="100%">
+                    <tr>
+                        <td align="center" style="border:2px solid black" width="60%"><b>Nomor</b></td>
+                        <td align="center" style="border:2px solid black"><b>Tanggal</b></td>
+                    </tr>
+                    <tr>
+                        <td align="center" style="border:2px solid black"><b>{VKODE_PR}</b></td>
+                        <td align="center" style="border:2px solid black"><b>{VTGL}</b></td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+        <tr>
+            <td width="10%" class="label">From</td>
+            <td>: </td>
+        </tr>
+    </table>
+
+
+    <table border="1" width="100%" class="bdr1 pad sml">
+        <thead>
+            <tr >
+                <th style="background-color: white !important" width="5%" >NO</th>
+                <th style="background-color: white !important" >Kd. Barang</th>
+                <th style="background-color: white !important" width="30%">{{NAMA BARANG}}</th>
+                <th style="background-color: white !important">{{Qty}}</th>
+                <th style="background-color: white !important; display: {DISPFARM};">{{Terbilang}}</th>
+                <th style="background-color: white !important">{{Satuan}}</th>
+                <th style="background-color: white !important">{{Min}}</th>
+                <th style="background-color: white !important">{{Max}}</th>
+                <th style="background-color: white !important">{{Keterangan}}</th>
+                <!-- <th style="background-color: white !important" rowspan="2" >{{Konversi Satuan}}</th> -->
+                <!-- <th style="background-color: white !important" colspan="{colspan}">{{Saldo}}</th> -->
+                 <!-- myTask : print PR -->
+                <!-- <th style="background-color: white !important" width="5%" rowspan="2">{{Fre}}</th>
+                <th style="background-color: white !important" width="5%" rowspan="2">{{Usage Weekly}}</th>
+                <th style="background-color: white !important" width="5%" rowspan="2">{{Usage Monthly}}</th>
+                <th style="background-color: white !important" width="5%" rowspan="2">{{Max Usage}}</th>
+                <th style="background-color: white !important" width="5%" rowspan="2">{{PO Outstanding}}</th>
+                <th style="background-color: white !important" width="5%" rowspan="2">{{PR Outstanding}}</th> -->
+                <!-- <th style="background-color: white !important" width="10%" rowspan="2">{{Alasan Pembelian}}</th> -->
+            </tr>   
+            <!-- <tr>
+                <th style="background-color: white !important">{{Saldo Gudang}}</th>
+                <th style="background-color: white !important">{{Saldo RS}}</th>
+                <th style="background-color: white !important" {disp_ins_farmasi}>{{Ins. Farmasi}}</th> 
+                --> <!-- myTask : print PR -->
+                <!-- <th style="background-color: white !important" {disp_ins_farmasi}>{{Exp. RS}}</th>  -->
+                <!-- myTask : print PR -->
+            <!-- </tr> -->
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: list -->
+            <tr>
+                <td>{VNO}</td>
+                <td>{VKODE_ITEM}</td>
+                <td>{VNAMA_ITEM} [{VKODE_ITEM}] {VASSET_TEXT}</td>
+                <td align="right">{VJML}</td>
+                <td align="left" style="display: {DISPFARM};">{VTERBILANG}</td>
+                <td align="center">{VSATUAN}</td>
+                <td align="center">{min}</td>
+                <td align="center">{max}</td>
+                <td>{alasan_pembelian}</td>
+                <!-- <td align='center'>{VKONVERS}</td>
+                <td align='center'>{VSALDO_GK}</td>
+                <td align='center'>{VSALDO_RS}</td>
+                <td align='center' {disp_ins_farmasi}>{saldo_ins_farmasi}</td> 
+                 --><!-- myTask : print PR -->
+                <!-- <td align='center'>{saldo_expired}</td> -->
+                 <!-- myTask : print PR -->
+                <!-- <td align="right">{fre}</td>
+                <td align="right">{usage}</td>
+                <td align="right">{usage_31}</td>
+                <td align="right">{max_usage}</td>
+                <td align="right">{po}</td>
+                <td align="right">{pr}</td>
+                <td>{alasan_pembelian}</td> -->
+            </tr>
+            <!-- END DYNAMIC BLOCK: list -->
+        </tbody>
+    </table>
+    <br>
+    Notes : {VKETERANGAN}
+    <br>
+    <br>
+    <table width="100%">
+        <tbody>
+            <tr>
+                <td align="center">Dibuat Oleh,</td>
+                <td>&nbsp;</td>
+                <td colspan="2" align="center">Mengetahui</td>
+            </tr>
+            <tr>
+                <td align="center" width="25%"><br><br><br><br><br></td>
+                <td align="center" width="25%"><br><br><br><br><br></td>
+                <td align="center" width="25%"><br><br><br><br><br></td>
+                <td align="center" width="25%"><br><br><br><br><br></td>
+            </tr>
+            <tr>
+                <td align="center">
+                    <u>(&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;)</u>
+										<br>
+										Staff Logum
+                </td>
+                <td></td>
+                <td align="center">
+                    <u>(&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;)</u><br>Kepala Departemen Umum
+                </td>
+                <td align="center">
+                    <u>(&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;)</u><br>Kepala Divisi SDM & Umum
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <table width="100%" class='pad' style="display:none">
+        <tr>
+            <!-- BEGIN DYNAMIC BLOCK: row_httd -->
+            <td align='center' width='{VCOUNT_HEAD_WIDTH}'>{HEAD_DESC_TTD}</td>
+            <!-- END DYNAMIC BLOCK: row_httd -->
+        </tr>
+        <tr>
+            <!-- BEGIN DYNAMIC BLOCK: row_ttd -->
+            <td align="center" style="vertical-align: bottom;" width='{VCOUNT_WIDTH}'>
+                <br /><br /><br /><br /><br />
+                {NAMA_TTD}
+            </td>
+            <!-- END DYNAMIC BLOCK: row_ttd -->
+        </tr>
+    </table>
+</div>
+
+<!-- END: print_pr.html -->
+

@@ -1,0 +1,381 @@
+<!-- start inputemployee1.html -->
+<script language="JavaScript" src="images/popUp.js"></script>
+<script language="JavaScript">
+function getOption(){
+	form1.action = "";
+	form1.submit();
+}
+
+function getOptionOLD(){
+	//var departmentCode = document.forms["form1"].elements["did"].value;
+	var departmentCode = $("select[name='did']").val();
+	//var employeeTypeCode = document.forms["form1"].elements["etid"].value;
+	var employeeTypeCode = $("select[name='etid']").val();
+	//var lid = document.forms["form1"].elements["lid"].value;
+	//var name = document.forms["form1"].elements["name"].value;
+	var name = $("input[name='etid']").val();
+	//var address = document.forms["form1"].elements["address"].value;
+	var address = $("input[name='address']").val();
+	//var sex = document.forms["form1"].elements["sex"].value;
+	var sex = $("select[name='sex']").val();
+	//var mobile = document.forms["form1"].elements["mobile"].value;
+	var mobile = $("input[name='mobile']").val();
+	//var telp = document.forms["form1"].elements["telp"].value;
+	var telp = $("input[name='telp']").val();
+	//var pob = document.forms["form1"].elements["pob"].value;
+	var pob = $("input[name='pob']").val();
+	//var ppid = document.forms["form1"].elements["ppid"].value;
+	var ppid = $("select[name='ppid']").val();
+	//var npwp = document.forms["form1"].elements["npwp"].value;
+	//var sd_tgl = document.forms["form1"].elements["sd_tanggal"].value;
+	var sd_tgl = $("select[name='sd_tanggal']").val();
+	//var sd_bln = document.forms["form1"].elements["sd_bulan"].value;
+	var sd_bln = $("select[name='sd_bulan']").val();
+	//var sd_thn = document.forms["form1"].elements["sd_tahun"].value;
+	var sd_thn = $("input[name='sd_tahun']").val();
+	/*var ed_tgl = document.forms["form1"].elements["ed_tanggal"].value;
+	var ed_bln = document.forms["form1"].elements["ed_bulan"].value;
+	var ed_thn = document.forms["form1"].elements["ed_tahun"].value;*/
+	//var dob_tgl = document.forms["form1"].elements["dob_tanggal"].value;
+	var dob_tgl = $("select[name='dob_tanggal']").val();
+	//var dob_bln = document.forms["form1"].elements["dob_bulan"].value;
+	var dob_bln = $("select[name='dob_bulan']").val();
+	//var dob_thn = document.forms["form1"].elements["dob_tahun"].value;
+	var dob_thn = $("input[name='dob_tahun']").val();
+	var	dtid = document.forms["form1"].elements["dtid"].value;
+	var	dtid = $("select[name='dtid']").val();
+	
+	//var nilai1 = document.forms["form1"].elements["Nilai[1]"].value;
+	//var nilai2 = document.forms["form1"].elements["Nilai[2]"].value;
+	//var nilai7 = document.forms["form1"].elements["Nilai[7]"].value;
+	//var nilai8 = document.forms["form1"].elements["Nilai[8]"].value;
+	//var nilai9 = document.forms["form1"].elements["Nilai[9]"].value;
+	
+	//var baccountid = document.forms["form1"].elements["baccountid"].value;	
+	var baccountid = $("select[name='baccountid']").val();
+	//window.alert(departmentCode);
+	//window.alert("?mod=payroll_person&cmd=add_person_to_department&status=addnew&did=" + departmentCode);
+	document.location=
+		"?mod=payroll_person&cmd=add_person&status={status}&pid={PID}&did=" + departmentCode +
+		"&etid=" + employeeTypeCode + 
+		//"&lid=" + lid +
+		 "&name=" + name + "&address=" + address +
+		"&sex=" + sex + "&mobile=" + mobile + "&telp=" + telp +
+		"&pob=" + pob + "&ppid=" + ppid + /*"&npwp=" + npwp +*/ "&dob_tgl=" + dob_tgl + "&dob_bln=" + dob_bln + "&dob_thn=" + dob_thn + 
+		"&sd_tgl=" + sd_tgl + "&sd_bln=" + sd_bln + "&sd_thn=" + sd_thn + /*"&ed_tgl=" + ed_tgl + 
+		"&ed_bln=" + ed_bln + "&ed_thn=" + ed_thn + */
+		/*"&nilai1=" + nilai1 + "&nilai2=" + nilai2 + "&nilai7=" + nilai7 + *//*"&nilai8=" + nilai8 + *//*"&nilai9=" + nilai9 + */
+		"&baccountid=" + baccountid +"&dtid="+dtid;
+}
+function getBankAccount(){
+	
+	var data = "";
+	$("input").each(function(){
+		//alert($(this).attr("name")+$(this).val());
+		data += "&" + $(this).attr("name") + "=" + $(this).val();
+	});
+	$("select").each(function(){
+		//alert($(this).attr("name")+$(this).val());
+		data += "&" + $(this).attr("name") + "=" + $(this).val();
+	});
+	
+	
+	/*var departmentCode = document.forms["form1"].elements["did"].value;
+	var employeeTypeCode = document.forms["form1"].elements["etid"].value;
+	//var lid = document.forms["form1"].elements["lid"].value;
+	var name = document.forms["form1"].elements["name"].value;
+	var address = document.forms["form1"].elements["address"].value;
+	var sex = document.forms["form1"].elements["sex"].value;
+	var mobile = document.forms["form1"].elements["mobile"].value;
+	var telp = document.forms["form1"].elements["telp"].value;
+	var pob = document.forms["form1"].elements["pob"].value;
+	var ppid = document.forms["form1"].elements["ppid"].value;
+	//var npwp = document.forms["form1"].elements["npwp"].value;
+	var sd_tgl = document.forms["form1"].elements["sd_tanggal"].value;
+	var sd_bln = document.forms["form1"].elements["sd_bulan"].value;
+	var sd_thn = document.forms["form1"].elements["sd_tahun"].value;
+	/*var ed_tgl = document.forms["form1"].elements["ed_tanggal"].value;
+	var ed_bln = document.forms["form1"].elements["ed_bulan"].value;
+	var ed_thn = document.forms["form1"].elements["ed_tahun"].value;
+	var dob_tgl = document.forms["form1"].elements["dob_tanggal"].value;
+	var dob_bln = document.forms["form1"].elements["dob_bulan"].value;
+	var dob_thn = document.forms["form1"].elements["dob_tahun"].value;
+	var dtid 	= document.forms["form1"].elements["dtid"].value;
+	
+	var nilai1 = document.forms["form1"].elements["Nilai[1]"].value;
+	var nilai2 = document.forms["form1"].elements["Nilai[2]"].value;
+	//var nilai7 = document.forms["form1"].elements["Nilai[7]"].value;
+	//var nilai8 = document.forms["form1"].elements["Nilai[8]"].value;
+	//var nilai9 = document.forms["form1"].elements["Nilai[9]"].value;
+	
+	var baccountid = document.forms["form1"].elements["baccountid"].value;
+
+	var href = "?mod=payroll_bank_account&status={status}&pid={PID}&did=" + departmentCode +
+		"&etid=" + employeeTypeCode + 
+		//"&lid=" + lid + 
+		"&name=" + name + "&address=" + address +
+		"&sex=" + sex + "&mobile=" + mobile + "&telp=" + telp +
+		"&pob=" + pob + "&ppid=" + ppid + /*"&npwp=" + npwp + "&dob_tgl=" + dob_tgl + "&dob_bln=" + dob_bln + "&dob_thn=" + dob_thn + 
+		"&sd_tgl=" + sd_tgl + "&sd_bln=" + sd_bln + "&sd_thn=" + sd_thn + /*"&ed_tgl=" + ed_tgl + 
+		"&ed_bln=" + ed_bln + "&ed_thn=" + ed_thn + 
+		"&nilai1=" + nilai1 + "&nilai2=" + nilai2 + "&dtid=" + dtid /*"&nilai7=" + nilai7 + *//*"&nilai8=" + nilai8 + *//*&nilai9=" + nilai9 + 
+		"&baccountid=" + baccountid;*/
+	var href = "?mod=payroll_bank_account&status={status}&pid={PID}" + data;
+	NewWindow(href, '', 600, 550, 'yes');
+}
+function setOvertime(){
+	//document.form1["Nilai[8]"].value = document.form1["Nilai[1]"].value / {DIVIDER_OVERTIME};
+}
+function checkinput(frm){
+	
+  return checkBlank(MWJ_findObj('nik'), 
+                    MWJ_findObj('name'), 
+                    MWJ_findObj('address'), 
+                    MWJ_findObj('telp'), 
+                    MWJ_findObj('mobile'), 
+                    MWJ_findObj('sd_tanggal'),
+                    MWJ_findObj('sd_bulan'),
+                    MWJ_findObj('sd_tahun'));
+  
+}
+
+$(document).ready(function(){
+  $('#nik').change(function(){ 
+    if($(this).val() == '') alert('NIK can\'t be empty');
+    if($(this).val().length < 5) {alert('NIK must be 5 digits'); $(this).val('')}
+    if($(this).val().length == 5)
+    {
+      url = '?mod=payroll_person&cmd=check_available_nik&';
+      data = {nik:$(this).val(), empid:'{VEMPID}' }
+      $.post(url, data, function(res){
+        if(res != '')
+        {
+          alert(res);
+          $('#nik').val('');
+        }
+      });
+    }
+  });
+});
+</script>
+
+<h1>Add / Edit Employee</h1>
+<form name="form1" method="post" action="?mod=payroll_person&cmd=act_add_person&status={status}&pid={PID}" enctype="multipart/form-data" >
+	<table width="100%">
+	<tr>
+		<th colspan="4" style="text-align: left;">
+			 Personal Related Information
+		</th>
+	</tr>
+	<tr>
+		<td class="label">NIK</td>
+    <td><input type="text" name="nik" id="nik" value="{VNIK}" maxlength="5" size="5" onkeypress="return isNumberKey(event);" /></td>
+    <td class="label">{ADDRESS}</td>
+		<td><input name="address" id="address" type="text" value="{VADDRESS}" /></td>
+	</tr>
+	<tr>
+		<td width="20%" class="label">
+			{NAME}
+		</td>
+		<td width="40%">
+		  <input name="name" id="name" type="text" value="{VNAME}">
+    </td>	  
+		<td class="label"> {POB} </td>
+		<td><input name="pob" type="text" value="{VPOB}" /></td>	  
+	</tr>
+	<tr>
+		<td class="label">
+			{SEX}
+		</td>
+		<td>
+		  <select name="sex">
+		    <option value=""></option>
+		    <option value="m" {vmale}>Male</option>
+		    <option value="f" {vfemale}>Female</option>
+		    </select>
+		  </td>
+		<td class="label"> {DOB} </td>
+		<td><select name="dob_tanggal">{DOB_TANGGAL_MENUITEM}</select>
+		  <select name="dob_bulan">{DOB_BULAN_MENUITEM}</select>
+		  <input name="dob_tahun" type="text" value="{VDOB_TAHUN}" width="70" /></td>
+		</tr>
+	<tr>
+		<td class="label">{TELP}</td>
+		<td>
+		  <input name="telp" id="telp" type="text" value="{VTELP}">
+		  </td>
+		<td class="label">{BLOOD_TYPE}</td>
+		<td>{VBLOOD_TYPE}</td>
+		</tr>
+	<tr>
+		<td class="label"> {MOBILE} </td>
+		<td><input name="mobile" id="mobile" type="text" value="{VMOBILE}" /></td>
+		<td class="label"> {STARTINGDATE} </td>
+		<td><select name="sd_tanggal" id="sd_tanggal">{SD_TANGGAL_MENUITEM}</select>
+		  <select name="sd_bulan" id="sd_bulan" >{SD_BULAN_MENUITEM}</select>
+		  <input name="sd_tahun" id="sd_tahun" type="text" value="{VSD_TAHUN}" width="70" /></td>
+	</tr>
+  <tr>
+    <td class="label">Upload Foto</td>
+    <td><input type="file" name="photo" id="photo" /></td>
+    <td class="label"></td>
+    <td></td>
+  </tr>
+  <tr>
+  	<th colspan="4" style="text-align: left;">Position/Location</th>
+  </tr>
+	<tr>
+	  <td class="label"> {DEPARTMENT} </td>
+	  <td> {DEPARTMENT_MENUITEM} </td>
+	  <td class="label"><!-- {LOCATION} -->
+	    {EMPTYPE} </td>
+	  <td><!-- {LOCATION_MENUITEM} -->
+	    {EMP_TYPE_MENUITEM} </td>
+	  </tr>
+	<tr>
+		<td class="label">
+			{JOBTITLE}
+		</td>
+		<td>
+			 {JOBTITLE_MENUITEM}
+		</td>
+		<td class="label">&nbsp;</td>
+		<td>&nbsp;</td>
+	</tr>
+  <tr>
+  	<th colspan="4" style="text-align: left;">Others</th>
+  </tr>
+  <tr>
+    <td class="label">NPWP</td>
+    <td><input type="text" name="npwp" id="npwp" value="{VNPWP}" /></td>
+    <td class="label"><span>PPH Yang Telah Dipotong Masa Sebelumnya</span></td>
+    <td><input type="text" name="prev_pph" value="{VPPH_SEBELUMNYA}" /></td>
+  </tr>
+  <tr>
+    <td class="label">Nomor Jamsostek</td>
+    <td><input type="text" name="nomor_jamsostek" value="{VNO_JAMSOSTEK}" /></td>
+    <td class="label">Penghasilan Sebelumnya</td>
+    <td><input type="text" name="prev_gaji" value="{VPENGHASILAN_SEBELUMNYA}" /></td>
+  </tr>
+	<tr>
+	  <td class="label">
+	    {BANKACCOUNT}
+	    </td>
+	  <td>
+	    <!--<select name="baccountid">
+				<option value="cash">Cash</option>
+				 
+			</select>-->
+	    {BANKACCOUNT_MENUITEM}
+	    <a href="" onclick="getBankAccount();return false;"><em>{SETUP_BANK_ACCOUNT}</em></a>
+	    </td>
+	  <td>
+	    </td>
+	  <td>
+	    </td>
+	  </tr>
+	</table>
+  <!--<table width="100%">
+	<tr>
+		<th colspan="4" style="text-align: left;">
+			 Salary Related Information
+		</th>
+	</tr>
+	<tr>
+		<td width="20%" class="label">
+			{NONFIXSALARY}
+		</td>
+		<td width="30%">
+		  <input name="checkbox[2]" type="hidden" value="checked" {k[2]}>
+			<input name="Nilai[2]" type="text" value="{VNONFIXSALARY}" width="90">
+		</td>
+		<td width="20%" class="label">
+			{GEOGRAPICALBONUS}
+		</td>
+		<td width="30%">
+		  <input type="checkbox" name="checkbox[6]" value="checked" {k[6]}>
+			Yes
+		</td>
+	</tr>
+	<tr>
+		<td class="label">
+			{FIXSALARY}
+		</td>
+		<td>
+			<input name="checkbox[1]" type="checkbox" value="checked" {k[1]}>
+			Yes ; Using
+			<select name="Nilai[1]" id="Nilai[1]">
+				<!--option value="1" {SELECTED_1_1}>1st function</option>
+                <option value="2" {SELECTED_1_2}>2nd function</option>
+				<option value="1" {selected_1_1}>Permanent</option>
+				<option value="2" {selected_1_2}>Temporary</option>
+				<!--option value="3" {SELECTED_1_3}>3rd function</option>
+			</select>
+		</td>
+		<td class="label">
+			{LEAVEPAYMENT}
+		</td>
+		<td>
+			<input type="checkbox" name="checkbox[9]" value="checked" {k[9]}>
+			Yes ; Using
+			<select name="Nilai[9]" id="Nilai[9]">
+				<!--option value="1" {SELECTED_9_1}>1st function</option>
+                <option value="2" {SELECTED_9_2}>2nd function</option>
+				<option value="1" {selected_9_1}>Temporary</option>
+				<option value="2" {selected_9_2}>Permanent</option>
+			</select>
+		</td>
+	</tr>
+	<tr>
+		<td class="label">
+			{THR}
+		</td>
+		<td>
+			<input name="checkbox[3]" type="checkbox" value="checked" {k[3]}>
+			Yes
+		</td>
+		<td class="label">
+			{OVERTIME}
+		</td>
+		<td>
+			<input name="checkbox[8]" type="checkbox" value="checked" {k[8]}>
+			Yes
+		</td>
+	</tr>
+	<tr>
+		<td class="label">
+			{JAMSOSTEKCOM}
+		</td>
+		<td>
+			<input name="checkbox[10]" type="checkbox" value="checked" {k[10]}>
+			Yes
+		</td>
+		<td class="label">
+			{PESANGON}
+		</td>
+		<td>
+			<input name="checkbox[5]" type="checkbox" value="checked" {k[5]}>
+			Yes
+		</td>
+	</tr>
+	<tr>
+		<td class="label">
+			{JAMSOSTEKINDIVIDU}
+		</td>
+		<td>
+			<input name="checkbox[4]" type="checkbox" value="checked" {k[4]}>
+			Yes
+		</td>
+		<td class="label">
+			{TUNJANGANJABATAN}
+		</td>
+		<td>
+			<input type="checkbox" name="checkbox[11]" value="checked" {k[11]}>
+			Yes
+		</td>
+	</tr>
+	</table>-->
+	<input type="submit" name="Submit" value="Simpan" onclick="return checkinput(this);" />
+	<input type="button" name="Submit" value="Batal" onclick="{HREF_BATAL}" />
+</form>
+<!-- end inputemployee1.html -->

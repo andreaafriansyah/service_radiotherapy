@@ -1,0 +1,118 @@
+<!-- start laporan_paket_pasien.html -->
+<script language="javascript">
+	function ganti_paket() {
+		var jenis_paket	=tampil.jenis_paket.value;
+		if(jenis_paket=='rawat')  {
+			//alert('Dar');
+			document.getElementById('detail_paket').innerHTML={VJENIS_PAKET};
+		}
+		else if(jenis_paket=='mcu') {
+			//alert('Dor');
+			document.getElementById('detail_paket').innerHTML={VJENIS_MCU};
+		}
+      	else {
+			//alert('Der');
+         	document.getElementById('detail_paket').innerHTML=''; 
+		}
+	}
+</script>
+<body>
+<h1>{JUDUL}</h1>
+<!-- BEGIN DYNAMIC BLOCK: search -->
+<form action="?mod=kasir_laporan&cmd=laporan_paket_pasien" method="get" name="tampil" enctype="multipart/form-data" class="centered" style="width: 600px;">
+<input type="hidden" name="mod" value="kasir_laporan" />
+<input type="hidden" name="cmd" value="laporan_paket_pasien" />
+<table width="100%">
+<tr> 
+	<td class="label">{PERIODE} </td>
+	<td>
+		<input type="text" name="tgl1" id="tgl1" size="20" maxlength="10" readonly="readonly" value="{TGL1}" /> 
+		<img src="images/date_picker.gif" width="16" align="top" 
+		onclick="return showCalendar('tgl1', 'dd-mm-y')" id="img_tgl1" style="cursor:pointer;"/>
+	</td>
+	<td>&nbsp;</td>
+	<td>
+		<input type="text" name="tgl2" id="tgl2" size="20" maxlength="10" readonly="readonly" value="{TGL2}" /> 
+		<img src="images/date_picker.gif" width="16" align="top" 
+		onclick="return showCalendar('tgl2', 'dd-mm-y')" id="img_tgl1" style="cursor:pointer;"/>    
+	</td>
+</tr>
+<tr>
+	<td class="label">{NAMA}</td>
+	<td><input type="text" name="vnama" id="vnama" value="{VNAMA}"/></td>
+	<td class="label">{RM}</td>
+	<td><input type="text" name="vrm" id="vrm" value="{VRM}" /></td>
+</tr>
+<tr>	
+	<td class="label">{JENIS_PAKET}</td>
+	<td>{vpar}</td>
+	<td class="label">{NO_REG}</td>
+	<td><input type="text" name="vreg" id="vreg" value="{VREG}" /></td>
+</tr>
+<tr>
+	<td class="label">{NAMA_PAKET}</td>
+	<td colspan="3">
+	<div id="detail_paket">{vjenis}</div>
+	</td>
+</tr>
+</table>
+  <input type="hidden" name="kirim"/>
+  <input type="submit" name="login_button"  value="{TAMPIL}" 
+  onClick="document.tampil.login_button.disabled=true;
+           document.tampil.login_button.bgcolor='#ABB4CC';
+		   document.tampil.login_button.value='PLEASE WAIT ....';
+		   document.tampil.kirim.value=1;
+		   document.tampil.submit();" />
+  {SAVE_TO_EXCEL}
+</form>
+<!-- END DYNAMIC BLOCK: search -->
+<div class="listing">	
+		<table width="100%">
+		<thead>
+		<tr>
+		  <!--
+		  <th align="center" width="5%">{NO}</th>	
+		  -->	  
+		  <th align="center" width="">{COUNT}</th>
+		  <th align="center" width="71">{RM}</th>
+		  <th align="center">{NO_REG}</th>
+		  <th align="center">{TGL_REG}</th>
+		  <th align="center" width="95">{NAMA}</th>
+		  <th align="center" width="153">{NAMA_PAKET}</th>
+		  <th align="center">{HARGA_PAKET}</th>
+		  <th align="center">{BILL}</th>
+		  <th align="center" width="155">{PENJAMIN}</th>
+		  <th align="center" width="">No</th>
+		  <th align="center" width="300">{DETAIL_PAKET}</th>
+		  <th align="center">{HARGA_DETAIL_PAKET}</th>
+		  <th align="center">{BEBAN}</th>
+		</tr>
+		</thead>
+		<!-- BEGIN DYNAMIC BLOCK: row -->
+		<tr>
+		  <!--
+		  <td align="center">{VDBNO}</td>
+		  --> 
+		  <td align="center">{VDBCOUNT}</td>
+		  <td align="center">{VDBRM}</td>
+		  <td align="center">{VDBNO_REG}</td>
+		  <td>{VDBTGL_REG}</td>
+		  <td>{VDBNAMA}</td>
+		  <td>{VDBNAMA_PAKET}</td>
+		  <td align="right">{VDBHARGA}</td>
+		  <td align="right">{VBILL}</td>
+		  <td>{VDBPENJAMIN}</td>
+		  <td>{VNO2}</td>
+		  <td>{VDBDETAIL_PAKET}</td>
+		  <td align="right">{VDBHARGA_DETAIL_PAKET}</td>
+		  <td align="right">{VBEBAN}</td>
+		</tr>
+        {TOTAL}
+		<!-- END DYNAMIC BLOCK: row -->
+		<!-- 
+		{BEDA} 
+		-->
+		</table>
+</div>
+</body>
+<!-- end laporan_paket_pasien.html -->

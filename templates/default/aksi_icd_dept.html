@@ -1,0 +1,32 @@
+<!-- start aksi_icd_dept -->
+<script language="JavaScript">
+function cekSubmit()
+{
+	return true;
+}
+</script>
+<table width="100%"  cellspacing="0" >
+  <tr>
+    <td><img src="images/icon/warn2.gif" width="16" align="absmiddle"> 
+      {TITLE}</td>
+  </tr>
+</table><br><br>
+<table width="100%" cellpadding="4"  bgcolor="#000000">
+  <form name="frm" action="?mod=act_icd_dept&did={DID}&jml={JML}" method="post" onSubmit="return cekSubmit();">
+    <tr bgcolor="677E88">
+      <td height="26" colspan="2" align="center"><font color="#FFFFFF">{NM_TDK}</font></td>
+    </tr>
+    
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr bgcolor="{BGCOLOR}">
+      <td  >&nbsp;Diagnosa</td> 
+      <td  > {ICD10} </td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+    <tr bgcolor="#DADDD0">
+      <td colspan="2" align="center"> <input type="Submit" name="submit" value="Submit" > 
+      <input type="button" name="close" value="Batal"  onClick="window.close();">      </td> 
+    </tr>
+  </form>
+</table>
+<!-- end aksi_icd_dept -->

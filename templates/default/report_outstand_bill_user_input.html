@@ -1,0 +1,79 @@
+<!-- START: report_outstand_bill_user_input.html -->
+
+{STYLE}
+
+<div class="general-container">
+    <form class="forms">
+        <header>{TITLE}</header>
+
+        <div class="form-bg padding-10">
+            <fieldset class="fot">
+                <div>
+                    <label>{{No. RM / Nama Paien}}</label>
+                    <span>{norm} / {nama}</span>
+                </div>
+            </fieldset>
+
+            <fieldset class="fot">
+                <div>
+                    <label>{No. Reg}</label>
+                    <span>{noreg}</span>
+                </div>
+            </fieldset>
+
+            <fieldset class="fot">
+                <div>
+                    <label>{Info Ruang Inap}</label>
+                    <span>{inforuang}</span>
+                </div>
+            </fieldset>
+
+            <fieldset class="fot">
+                <div>
+                    <label>{Tgl. Masuk / Jam Masuk}</label>
+                    <span>{tglreg}</span>
+                </div>
+            </fieldset>
+
+            <fieldset class="fot">
+                <div>
+                    <label>{User Reg. Input}</label>
+                    <span>{vuserreg}</span>
+                </div>
+            </fieldset>
+        </div>
+
+        <footer>
+            <input class="btn btn-default" type="button" value="{Tutup}" onClick="JavaScript:window.close();" style="display: {none};" />
+            <input class="btn btn-primary" type="button" value="{{Excel}}" onClick="window.location.replace('?mod=report_unbill_noheader&cmd=detail_user_input&regpid={vregpid}&act=exc&{sid}');" style="display: {none};" />
+        </footer>
+    </form>
+
+    <table width="100%" class="typ1 strp">
+        <thead>
+            <tr>
+                <th width="3%">{NO}</th>
+                <th width="15%">{TGL}</th>
+                <th>{DESC}</th>
+                <th width="25%">{USER}</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr>
+                <td align="center">{vno}</td>
+                <td align="center">{vtgl}</td>
+                <td>{vdesc}</td>
+                <td align="center">{vuser}</td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+        <tfoot>
+            <tr>
+                <td colspan="4" class="paging">{PREVNEXT}</td>
+            </tr>
+        </tfoot>
+    </table>
+</div>
+
+<!-- END: report_outstand_bill_user_input.html -->

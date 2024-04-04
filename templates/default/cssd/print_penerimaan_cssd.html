@@ -1,0 +1,124 @@
+<!-- start print_penerimaan_cssd.html-->
+<script type="text/javascript">
+function printPage() 
+{ 	
+	document.getElementById('divButtons').style.display='none'; 
+	window.print();
+    document.getElementById('divButtons').style.display='';
+	return false;
+} 
+
+function print_rekap(val){
+	window.location.replace("print.php?mod=cssd_noheader&cmd=print_penerimaan&kode_terima={VKODE_TERIMA}&is_rekap="+val+"");
+}
+
+</script>
+<style>
+	body { margin: -10px; }
+	.print { margin: 0 20px; }
+	.print h1 { margin: 2px 0; }
+	h1 { border-bottom: 3px double #5B5B5B!important; }
+	h1 span { font-size: .55em!important; }
+	h1 div { margin: 8px 0; }
+	h1 div span { font-size: 1.8em!important; }
+	.print td { border: none!important; }
+	#sinfo td { padding: 2px 0; vertical-align: text-top; border:none;}
+	/*#sinfo tr { border-bottom: 1px solid #DDDDDD!important; }*/
+	#sinfo tr { border: none; }
+	#list thead { border-top: 1px solid #5B5B5B; border-bottom: 3px double #5B5B5B; letter-spacing: 1px; }
+	#list tr { border-bottom: 1px solid #FFF!important; }
+    #list td { padding: 2.5px; vertical-align: text-top; border:1px solid #5B5B5B !important;}
+	#list tbody { border-bottom: 3px double #5B5B5B!important; }
+		
+	.print table th {padding: 5px 8px; border:1px solid #5B5B5B;}
+	
+	.print .kop { overflow: hidden; line-height: 1em; }
+	.print .kop .hif {font-family: Arial; padding: 0;}
+	.print .kop .lbr { float: right; font-family: Arial; font-size: .8em; margin: 5px 0; }
+	.print .kop img { max-width: 100px; float: left; margin-right: 10px;}
+	.print .kop span { display: block; }
+	.print .kop span.tit { font-size: .7em; letter-spacing: 1px; }
+	.print .kop span.hnm { font-family: Cambria;font-size: 1.3em; letter-spacing: 1.5px; margin-bottom: 2px;font-weight:bold;}
+	.print .kop span.addr { font-size: .6em; line-height: 1.3em; }
+</style>
+<style type="text/css" media="print">
+    @page {
+        margin: 20px 0;
+    }
+</style>
+<div class="print_function" id="divButtons">        
+    <input type="button" value="Print" onclick="printPage();" />
+    <input type="button" value="Close" onclick="JavaScript:window.close();" /> 
+    <input type="button" value="Rekap" onclick="print_rekap('t');" style="display: {DISP_REKAP};" />
+    <input type="button" value="Detail" onclick="print_rekap('f');" style="display: {DISP_DETAIL};" />
+    <!-- <input type="checkbox" name="rekap" value="t" {CHK_REKAP} onclick="window.location.replace('print.php?mod=cssd_noheader&cmd=print_penerimaan&kode_terima={VKODE_TERIMA}&')"> * Checklist jika ingin menggunakan print rekap -->
+</div>
+
+<div class="print" style="width: 90%;margin: auto;">
+
+
+	<div class="kop">
+      <img src="{RS_LOGO_PRINT}" style="height: 55px;" />
+      <div class="hif" style="float:left;margin-top:0px;">
+        <span class="hnm">{PT PENERIMAAN}</span>
+        <span class="addr">{RS ADDRESS}</span>
+        <span class="addr">Phone. {RS PHONE} , Fax. {RS_FAX} </span>
+        <span class="addr">{RS CITY} - {RS PROVINSI}.</span>
+      </div> 
+      
+    </div>
+
+<h1>
+    <div>
+    	{Kode Penerimaan}
+    	<span>{VKODE_TERIMA}</span>
+    </div>
+	{SURAT TERIMA BARANG}
+    <span>{Tanggal Terima} : {VTGL_TERIMA}</span>    
+</h1>
+
+<table width="100%" id="list">
+	<thead>
+    <tr>
+        <th style="text-align:center ;width: 3%">No</th>
+            <th style="text-align: ;width: 15%;display:{DISP_REKAP}">Kode Asset</th>
+            <th style="text-align: ;width: 25%">Nama Barang</th>
+            <th style="text-align: ;width: 5%">Qty</th>
+            <th style="text-align: ;width: 25%">Ruangan</th>
+            <th style="text-align: center;">User / Tanggal Input</th>
+    </tr>
+    </thead>
+    <tbody>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr>
+        <td style="text-align: center;">{vno}</td>
+            <td style="text-align: ;display:{DISP_REKAP}">{vkode_terima_detail}</td>
+            <td style="text-align: ;">{vnama_item}</td>
+            <td style="text-align:center ;">{vqty}</td>
+            <td style="text-align:center ;">{vnama_ruangan}</td>
+            <td style="text-align: center;">{vtgl_terima}</td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: row -->    
+
+    </tbody>
+</table>
+<!-- <table width="100%">
+	<tr>
+		<td width="30%" align="center" style="vertical-align: bottom;">
+			<NOBR>(<u> {NAME} </u>)<br />
+			<span style="letter-spacing: 5px; font-style: normal;">PENGIRIM</span>
+		</td>
+		<td width="40%" align="center" style="vertical-align: bottom;">
+			<span style="font-style: normal;"><NOBR>(<u> {NAME2} </u>)<br /></span>
+			<span style="letter-spacing: 3px; font-style: normal;">{TTD_NAME2}</span>
+		</td>
+		<td width="30%" align="center" style="vertical-align: bottom;">
+			{KOTA}, {TANGGAL_LENGKAP}
+			<br /><br /><br /><br />
+			<NOBR>(<u> {VNAME} </u>)<br />
+			<span style="letter-spacing: 5px; font-style: normal;">PEMBELIAN</span>
+		</td>
+	</tr>
+</table> -->
+</div>
+<!-- end print_penerimaan_cssd.html -->

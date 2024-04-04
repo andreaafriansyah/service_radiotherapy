@@ -1,0 +1,120 @@
+<!-- proses_margin_jual_barang_pc.html -->
+<div class="general-container">
+
+    <form method="post" name="myform" id="myform" action="?mod=tarif_perusahaan&cmd=save_margin_jual_barang" class="forms">
+        <input type="hidden" name="tipe_update" id="tipe_update" value="" />
+        <header>Setup Margin Harga Jual Barang</header>
+        <div class="padding-10 form-bg">
+            <fieldset class="sxt">
+                <div>
+                    <label>Kelas</label>
+                    {cb_hcid}
+                </div>
+            </fieldset>            
+            <fieldset class="sxt">
+                <div>
+                    <label>Group Tarif</label>
+                    {cb_fgid}
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>Tipe Tarif</label>
+                    {cb_tipe_tarif}
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>Range Harga</label>
+                    {cb_range}
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label class="float-fix">Margin Jual</label>
+                    <input class="float" type="text" name="margin" id="margin" value="" size="5" onkeypress="return cek_angka(event);" style="text-align: right; width: 80%;" /><span class="float append text">%</span>
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <div class="left">
+                <input class="btn btn-default" type="button" value="back" onclick="window.location.replace('?mod=tarif_perusahaan&cmd=list_margin_jual');" />
+            </div>
+            <input class="btn btn-primary" type="button" value="Update Per Kelas" onclick="proses_save('1');" />
+            <input class="btn btn-primary" type="button" value="Update Per Group Tarif" onclick="proses_save('3');" />
+            <input class="btn btn-primary" type="button" value="Update Per Sub Kategori" onclick="proses_save('4');" />
+        </footer>
+    </form>
+
+</div>
+<script type="text/javascript">
+function cek_angka(e){
+    
+    var ank=e.charCode? e.charCode : e.keyCode;
+    
+    if ((ank!=8) && (ank!=46) && (!(ank>=37)||!(ank<=40))){        
+        if (ank<48||ank>57){
+            return false;
+        }
+    }
+}
+
+function ganti_kategori (){
+    var rhid = document.getElementById('rhid').value,
+    hcid = document.getElementById('hcid').value,
+    fgid = document.getElementById('fgid').value;
+
+    if(hcid == '') {
+        alert('Pilih kelas dulu!');
+        return false;
+    }
+
+    if(fgid == '') {
+        alert('Pilih group dulu!');
+        return false;
+    }
+    
+    $.post('?mod=tarif_perusahaan&cmd=get_margin_jual_barang',{hcid:hcid,rhid:rhid,fgid:fgid},function(data){
+        
+        $('#margin').val(data);
+    });
+}
+
+function proses_save(tipe_update){
+    
+    var hcid = document.getElementById('hcid').value,
+        fgid = document.getElementById('fgid').value,
+        skid = document.getElementById('skid').value,
+        margin = document.getElementById('margin');
+    
+    if(tipe_update=='1' && hcid==''){
+        
+        alert('Kelas Belum Dipilih !');
+        return false;
+    }
+    
+    if(tipe_update=='3' && fgid==''){
+        
+        alert('Group Tarif Belum Dipilih !');
+        return false;
+    }
+
+    if(tipe_update=='4' && skid=='' && fgid==''){
+
+        alert('Harap Pilih Sub Kategori dan Group Tarif !');
+        return false;
+    }
+    
+    if(margin.value==''){
+        alert('Margin balum diisi !');
+        margin.focus();
+        return false; 
+    }
+    
+    if(confirm('Pastikan data-data telah diinput dengan benar. Lanjutkan proses ?')){
+        
+        document.getElementById('tipe_update').value = tipe_update;
+        document.getElementById('myform').submit();
+    }
+}
+</script>

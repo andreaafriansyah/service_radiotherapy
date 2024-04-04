@@ -1,0 +1,24 @@
+<html>
+  <head>
+      <title>Draw Test (1.1)</title>
+  </head>
+  <body>
+      <h1>Draw Test (1.1) hehe</h1>
+      <hr>
+      <applet code="DrawTest.class" width="500" height="500" name="drew" id="drew" border="1">
+      <param name=img value="image113.jpg">
+	alt="Your browser understands the &lt;APPLET&gt; tag but isn't running the applet, for some reason."
+	Your browser is completely ignoring the &lt;APPLET&gt; tag!
+      </applet>
+      <hr>
+      <form action="save.php" method="post" enctype="multipart/form-data" name="frm">
+      <input type="hidden" name="data">
+      <input type=hidden name=w value=500>
+      <input type=hidden name=h value=500>
+      <input type=hidden name=img value="image113.jpg">
+      <input type=button value="Simpan" onClick="data.value=document.drew.getData();frm.submit();">
+      </form>
+      <a href="DrawTest.java">The source</a>.
+  </body>
+</html>
+

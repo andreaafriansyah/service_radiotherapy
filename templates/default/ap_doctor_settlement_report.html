@@ -1,0 +1,68 @@
+<!-- start ap_doctor_settlement_report.html -->
+{PARAM}
+
+<div id="tableIn">
+	<div class="listing" style="background-color: #FFFFFF; border:none">
+  <form>
+	<table width="100%" >
+    <thead>
+		<tr> 
+			<th width="1%" align="center" valign="middle" class="label" >NO</td>
+			<th align="center" valign="middle" class="label" >NAMA DOCTOR</td>
+			<th align="center" valign="middle" class="label" >KODE AP</td>
+			<th align="center" valign="middle" class="label" >DESKRIPSI</td>
+			<th width="1%" align="center" valign="middle" class="label" >TGL</td>
+			<th width="1%" align="center" valign="middle" class="label" >DOC.NO</td>
+			<th align="center" valign="middle" class="label" >JUMLAH UANG</td>
+			<th align="center" valign="middle" class="label" >SALDO</td>
+	 	</tr>
+	</thead>
+<!-- BEGIN DYNAMIC BLOCK: row -->
+
+<!-- BEGIN DYNAMIC BLOCK: anak -->
+	</tbody>
+		<tr class=""> 
+			<td height="25" align="center" valign="middle">{no}</td>
+			<td height="25" align="left" valign="middle" nowrap="nowrap">{coname}</td>
+			<td height="25" align="left" valign="middle" nowrap="nowrap">{apcode}</td>
+			<td height="25" align="center" valign="middle" nowrap="nowrap">{ref_text}</td>
+			<td height="25" align="center" valign="middle" nowrap>{mydate}</td>
+			<td height="25" align="center" valign="middle" nowrap>{duedate}</td>
+			<td height="25" align="right" valign="middle" nowrap>{myamount}</td>
+			<td align="right" valign="middle" nowrap>{saldo}</td>
+	 	</tr>		
+	</tbody>
+<!-- END DYNAMIC BLOCK: anak -->
+
+		<tr class="rowB"> 
+			<td height="25" align="right" valign="middle" colspan="5">{total_coname}</td>
+			<td height="25" align="right" valign="middle" nowrap>{jml_myamount}</td>
+			<td align="right" valign="middle" nowrap>{jml_up0}</td>
+		</tr>
+
+<!-- END DYNAMIC BLOCK: row -->
+	
+		<tr> 
+			<td colspan="6" align="right" valign="middle" class="title" ></td>
+			<td colspan="2" align="right" valign="middle" class="title" ></td>
+	 	</tr>
+	<tfoot> 	
+	 	<tr> 
+			<th colspan="6" align="right" valign="middle" class="label" >AP Manual journal</td>
+			<th colspan="2" align="right" valign="middle" class="label" >{manual_journal}</td>
+	 	</tr>
+	 	
+	 	
+
+		<tr> 
+			<th colspan="6" align="right" valign="middle" class="label" >ENDING BALANCE</td>
+			<th colspan="2" align="right" valign="middle" class="label" >{ending_balance}</td>
+	 	</tr>
+
+	</tfoot>
+	</table>
+    </form>
+    </div>
+    	
+</div>
+<!-- end ap_doctor_settlement_report.html -->

@@ -1,0 +1,127 @@
+<!-- start pharmacy_search_item -->
+<script language="javascript">
+	function ganti_kategori()
+	{		
+		var arr_icid = new Array({ARR_ICID});
+		var selval = document.frm.itid.selectedIndex;
+		var maxlist = document.frm.icid.options.length;
+		var newE;
+		
+		for (i=0;i<maxlist;i++)
+		{
+			document.frm.icid.options.remove(0);
+		}
+		newE = document.createElement("OPTION");
+		newE.text = '';
+		newE.value = '';
+		document.frm.icid.options.add(newE);
+		for (i=0;i<arr_icid.length;i++)
+		{			
+			if (selval==0)
+			{
+				newE = document.createElement("OPTION");
+				newE.text = arr_icid[i][1];
+				newE.value = arr_icid[i][2];
+				document.frm.icid.options.add(newE);
+			}
+			else
+			{
+				if (document.frm.itid.options[selval].value==arr_icid[i][0]) 
+				{
+					newE = document.createElement("OPTION");
+					newE.text = arr_icid[i][1];
+					newE.value = arr_icid[i][2];
+					document.frm.icid.options.add(newE);
+				}
+			}
+		}		
+	}
+	function ganti_vendorprod()
+	{		
+		var arr_mfpid = new Array({ARR_MFPID});
+		var selval = document.frm.mfid.selectedIndex;
+		var maxlist = document.frm.mfpid.options.length;
+		var newE;
+		
+		for (i=0;i<maxlist;i++)
+		{
+			document.frm.mfpid.options.remove(0);
+		}
+		newE = document.createElement("OPTION");
+		newE.text = '';
+		newE.value = '';
+		document.frm.mfpid.options.add(newE);		
+		for (i=0;i<arr_mfpid.length;i++)
+		{			
+			if (selval==0)
+			{
+				newE = document.createElement("OPTION");
+				newE.text = arr_mfpid[i][1];
+				newE.value = arr_mfpid[i][2];
+				document.frm.mfpid.options.add(newE);
+			}
+			else
+			{
+				if (document.frm.mfid.options[selval].value==arr_mfpid[i][0]) 
+				{
+					newE = document.createElement("OPTION");
+					newE.text = arr_mfpid[i][1];
+					newE.value = arr_mfpid[i][2];
+					document.frm.mfpid.options.add(newE);
+				}
+			}
+		}		
+	}
+</script>
+<form action="?mod=pharmacy_act_searchitem" method="get" name="frm">
+<input type="hidden" name="mod" value="pharmacy_act_searchitem">
+<table width="100%"   >
+	<tr>		
+    <td bgcolor="#677E88"></td>
+	</tr>
+	<tr>
+    <td bgcolor="#677E88"><font color="#FFFFFF" size="2"><img src="images/icon/warn2.gif" width="16" align="absmiddle"> {TITLE} </font> 
+    </td>
+	</tr>
+	<tr>		
+    <td bgcolor="#677E88"></td>
+	</tr>
+	<tr>
+		<td bgcolor="#F3F3F8"></td>
+	</tr>	
+</table>	
+<table width="100%"   >
+    <tr> 
+      <td width="45%" bgcolor="EAF6EC">{KODE}:</td>
+			<td width="55%" ><input type="text" name="key_kd_item"  value="{VKEY_KD_ITEM}"></td>
+    </tr>
+    <tr> 
+      <td bgcolor="EAF6EC">{NM_ITEM}:</td>
+			<td ><input type="text" name="key_nm_item"  value="{VKEY_NM_ITEM}"></td>
+    </tr>
+    <tr> 
+      <td bgcolor="EAF6EC">{TIPE_ITEM}:</td>
+			<td >{TIPEITEM}</td>
+		</tr>
+		<tr bgcolor="#E1E2FB"> 
+			<td bgcolor="EAF6EC"><div align="left">{KATEGORI_ITEM}: </div></td>
+			<td >{VKATEGORI_ITEM}</td>
+		</tr>
+		<tr bgcolor="#E1E2FB"> 
+			<td bgcolor="EAF6EC"><div align="left">{VENDOR_ITEM}: </div></td>
+			<td >{VVENDOR}</td>
+		</tr>
+		<tr bgcolor="#E1E2FB"> 
+			<td bgcolor="EAF6EC"><div align="left">{VENDORPROD_ITEM}: </div></td>
+			<td >{VVENDOR_PROD}</td>
+		</tr>
+		<tr> 
+      <td bgcolor="EAF6EC">{LOKASI}:</td>
+			<td >{GUDANG}</td>
+    </tr>
+  </table>
+  <br>
+  <input type="submit" name="submit"  value="{CARI}">
+  <br>
+</form>
+<!-- end pharmacy_search_item -->

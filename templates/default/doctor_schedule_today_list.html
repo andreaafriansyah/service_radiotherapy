@@ -1,0 +1,114 @@
+<style type="text/css">
+<!--
+.TableBorder {
+	border-top-width: 1px;
+	border-right-width: 1px;
+	border-bottom-width: medium;
+	border-left-width: medium;
+	border-top-style: solid;
+	border-right-style: solid;
+	border-bottom-style: none;
+	border-left-style: none;
+	border-top-color: #333333;
+	border-right-color: #333333;
+	border-bottom-color: #333333;
+	border-left-color: #333333;
+}
+-->
+</style>
+<style type="text/css">
+<!--
+.TDBorder {
+	border-bottom-width: 1px;
+	border-left-width: 1px;
+	border-top-style: none;
+	border-right-style: none;
+	border-bottom-style: solid;
+	border-left-style: solid;
+	border-bottom-color: #333333;
+	border-left-color: #333333;
+}
+-->
+</style>
+</head>
+
+<body onLoad=show5()>
+<script language="JavaScript" src="images/clock.js"></script>
+
+<table width="100%"   >
+  <tr align="left"> 
+    <td width="30%">&nbsp;</td>
+    <td colspan="2" align="center"><font size="4">{TITLE}</font><font size="2"><br>
+      {DEPT_TITLE} : <font color="#FF0000">{VDEPT}</font> </font><br>
+      <br>
+      <br>
+      <span id="liveclock" style="position:relative;font-size:20"></span></td>
+  </tr>
+  <tr align="right"> 
+    <td colspan="3">{VDATE}</td>
+  </tr>
+  <tr> 
+    <td colspan="3" align="left" bgcolor="#666666"> <table width="100%"  align="left"  >
+          <tr align="center"> 
+            <td rowspan="2" valign="middle" bgcolor="677E88"><font color="#FFFFFF">{NAMA_DOKTER}</font></td>
+            <td colspan="24" bgcolor="677E88"><font color="#FFFFFF">{JAM}</font></td>
+          </tr>
+          <tr > 
+            <td width="18" align="center" >00</td>
+            <td width="18" align="center" >01</td>
+            <td width="18" align="center" >02</td>
+            <td width="18" align="center" >03</td>
+            <td width="18" align="center" >04</td>
+            <td width="18" align="center" >05</td>
+            <td width="18" align="center" >06</td>
+            <td width="18" align="center" >07</td>
+            <td width="18" align="center" >08</td>
+            <td width="18" align="center" >09</td>
+            <td width="18" align="center" >10</td>
+            <td width="18" align="center" >11</td>
+            <td width="18" align="center" >12</td>
+            <td width="18" align="center" >13</td>
+            <td width="18" align="center" >14</td>
+            <td width="18" align="center" >15</td>
+            <td width="18" align="center" >16</td>
+            <td width="18" align="center" >17</td>
+            <td width="18" align="center" >18</td>
+            <td width="18" align="center" >19</td>
+            <td width="18" align="center" >20</td>
+            <td width="18" align="center" >21</td>
+            <td width="18" align="center" >22</td>
+            <td width="18" align="center" >23</td>
+          </tr>
+			<!--BEGIN DYNAMIC BLOCK : row -->
+          <tr onmouseout="this.style.backgroundColor='#F7F7F7'" onmouseover="this.style.backgroundColor='#C1C1C1'" style="BACKGROUND-COLOR: #F7F7F7">
+            <td align="left">{VNAMA_DOKTER}</a></td>
+            <td bgcolor="{COLOR0}">&nbsp;</td>
+			<td bgcolor="{COLOR1}">&nbsp;</td>
+			<td bgcolor="{COLOR2}">&nbsp;</td>
+			<td bgcolor="{COLOR3}">&nbsp;</td>
+			<td bgcolor="{COLOR4}">&nbsp;</td>
+			<td bgcolor="{COLOR5}">&nbsp;</td>
+			<td bgcolor="{COLOR6}">&nbsp;</td>
+			<td bgcolor="{COLOR7}">&nbsp;</td>
+			<td bgcolor="{COLOR8}">&nbsp;</td>
+			<td bgcolor="{COLOR9}">&nbsp;</td>
+			<td bgcolor="{COLOR10}">&nbsp;</td>
+			<td bgcolor="{COLOR11}">&nbsp;</td>
+			<td bgcolor="{COLOR12}">&nbsp;</td>
+			<td bgcolor="{COLOR13}">&nbsp;</td>
+			<td bgcolor="{COLOR14}">&nbsp;</td>
+			<td bgcolor="{COLOR15}">&nbsp;</td>
+			<td bgcolor="{COLOR16}">&nbsp;</td>
+			<td bgcolor="{COLOR17}">&nbsp;</td>
+			<td bgcolor="{COLOR18}">&nbsp;</td>
+			<td bgcolor="{COLOR19}">&nbsp;</td>
+			<td bgcolor="{COLOR20}">&nbsp;</td>
+			<td bgcolor="{COLOR21}">&nbsp;</td>
+			<td bgcolor="{COLOR22}">&nbsp;</td>
+			<td bgcolor="{COLOR23}">&nbsp;</td>
+		</tr>
+		<!--BEGIN DYNAMIC BLOCK : row -->
+       </table></td>
+  </tr>
+</table>
+<p>&nbsp;</p>

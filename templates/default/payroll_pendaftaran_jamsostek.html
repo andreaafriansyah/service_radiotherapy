@@ -1,0 +1,71 @@
+<!-- B: payroll_pendaftaran_jamsostek --> 
+<div class="print_function">
+    <input type="button" name="Button" value="Close" onClick="window.close()">
+    <input name="button" type="button" onclick="window.print()" value = "Print">
+</div>
+
+<div class="print">
+
+<h1><img src="images/jamslogo.png" style="width: 169px; float: left; margin-right: 20px; margin-top: -10px;">Pendaftaran Tenaga Kerja( FORM 1A) & Data Upah </h1> 	
+<table width="100%" class="cleared" style="margin-top: 0;">
+	<tr>
+	<td width="25%">PERUSAHAAN</td>                                    	<td>: 	RS. Grha Kedoya </td>		
+	</tr>	
+	<td>NO PENDAFTARAN PERUSAHAAN</td>     	<td>: 			</td></tr><tr>
+	<td>TERHITUNG MULAI BULAN - TAHUN</td>    	<td>: {VBLN}	{VTHN}</td>
+    </tr>
+</table>    
+<table width="2000" class="bordered" style="margin-bottom: 10px;">
+<tr>
+        <th width="31">NO</th>
+      <th width="116">NO KPJ<br>
+        ( Kartu Peserta Jamsostek )</th>
+      <th width="116">NIK<br>
+        ( Nomor Induk Karyawan )</th>
+      <th width="216">NAMA</th>
+      <th width="116">TEMPAT LAHIR</th>
+      <th width="116">TGL LAHIR</th>
+      <th width="85">JENIS KELAMIN<br>
+        ( L/P )*</th>
+      <th width="76">STATUS KAWIN<br>
+        ( Y/ T)*</th>
+      <th width="121">NOMOR IDENTITAS<br>
+      ( KTP )</th>
+      <th width="86">MASA BERLAKU IDENTITAS</th>
+      <th width="216">NAMA IBU KANDUNG</th>
+      <th width="66">KODE PAKET*</th>
+      <th width="436">ALAMAT*</th>
+      <th width="143">UPAH (Rp)</th>
+    </tr>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr>
+      <td align="center">{VNO}</td>
+        <td align="center">{VKPJ}</td>
+      <td align="center">{VNIK}</td>
+      <td>{VNAMA}</td>
+      <td>{VTMP_LAHIR}</td>
+      <td align="center">{VTGL_LAHIR}</td>
+      <td align="center">{VJK}</td>
+      <td align="center">{VSTATUS}</td>
+      <td align="center">{VKTP}</td>
+      <td align="center">{VMASA_KTP}</td>
+      <td>{VNAMA_IBU}</td>
+      <td>{VKODE_PAKET}</td>
+        <td>{VALAMAT}</td>
+      <td align="right">{VUPAH}</td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+</table>
+
+ 	<h2>Wakil Direktur</h2>
+	<h2>KETERANGAN</h2>
+  <ol style="list-style: decimal; font: 11px Arial, Helvetica, sans-serif; margin-left: 20px;">
+    	<li>Di isi Dengan menggunakan HURUF BESAR SEMUA</li>
+        <li>Untuk Tgl Lahir dan masa berlaku identitas di isi dengan Format : DD-MM-YYYY , contoh : 01-05-1980</li>
+        <li>Untuk Kode Paket Jika mengikuti Paket JKK, JK, JHT di Isi dengan  : L , Jika mengikuti Paket JKK, JK, JHT dan JPK  di isi dengan  : M </li>
+        <li>Di bawah di isi nama dan tanda tangan pimpinan disertai stempel perusahaan </li>
+        <li>NO KPJ (kartu peserta Jamsostek) adalah apabila TK sudah mempunyai KPJ sebelumnya dan ingin meneruskan KPJ tsb cantumkan No KPJ nya </li>
+  </ol>					
+</div>
+
+<!-- E: payroll_pendaftaran_jamsostek -->

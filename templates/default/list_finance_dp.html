@@ -1,0 +1,102 @@
+<!-- start list_finance_dp.html -->
+
+<div class='general-container'>
+<form method="get" class="forms">
+
+<header>Down Payment</header>
+
+<input type="hidden" name="mod" value="finance_ap">
+<input type="hidden" name="cmd" value="list_finance_dp">
+
+<div class="padding-10 form-bg">
+    <fieldset class="fth">
+        <div>
+            <label class="float-fix">Periode</label>
+            <input type="text"  readonly="readonly" class="float" style="width: 30%;" name="tgl1" value="{tgl1}" size="11" maxlength="10" />
+            <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+            <span class="float" style="margin: 5px 10px;">S/D</span>
+            <input type="text"  readonly="readonly" class="float" style="width: 30%;" name="tgl2" value="{tgl2}" size="11" maxlength="10" />
+            <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl2', 'dd-mm-y')"></span>
+        </div>
+    </fieldset>
+
+    <fieldset class="sxt">
+        <div>
+            <label>PO</label>
+            <input type="text" name="kode_po" id="textfield2" value="{kode_po}" />
+        </div>
+    </fieldset>
+
+    <fieldset class="sxt">
+        <div>
+            <label>Supplier Invoice</label>
+            <input type="text" name="invoice" id="textfield3" value="{invoice}" />
+        </div>
+    </fieldset>
+
+    <fieldset class="sxt">
+        <div>
+            <label>{Faktur Pajak}</label>
+            <input type="text" name="faktur_pajak" value="{faktur_pajak}">
+        </div>
+    </fieldset>
+
+    <fieldset class="sxt">
+        <div>
+            <label>Supplier</label>
+            {cb_supp}
+        </div>
+    </fieldset>
+
+</div>
+
+  <footer>
+  <div class="left">
+    <input type="button" onclick="location.replace('?mod=finance_ap&cmd=proses_dp_purchasing')" value="Tambah DP"  class="btn btn-default" />
+  </div>
+  <input name="login_button" type="submit"  value="Tampil"  class="btn btn-primary" />
+  </footer>
+</form>
+
+
+<table class='typ1 strp' width="100%" border="0" cellspacing="1" cellpadding="5">
+<thead>
+  <tr>
+    <th>Tgl DP</th>
+    <th>Kode DP</th>
+    <th>Invoice</th>
+    <th>Faktur Pajak</th>
+    <th>Tgl Faktur</th>
+    <th>Supplier</th>
+    <th>Kode PO</th>
+    <th>Keterangan</th>
+    <th>Nominal</th>
+    <th>&nbsp;</th>
+  </tr>
+</thead>
+<tbody>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+    <td align="center">{vtgl_dp}</td>
+    <td align="center">{vkode_dp}</td>
+    <td>{vinvoice}</td>
+    <td>{vfaktur_pajak}</td>
+    <td align="center">{vtgl_faktur}</td>
+    <td>{vsupplier}</td>
+    <td align="center">{vkode_po}</td>
+    <td>{vketerangan}</td>
+    <td align="right">{vnominal}</td>
+    <td>
+        <img src="images/edit.gif" onclick="window.location.replace('?mod=finance_ap&cmd=proses_dp_purchasing&gltid={gltid}');" style="cursor: pointer;">
+        <img src="images/icon/tb_print.png" style="cursor: pointer;" onclick="NewWindow('cetak.php?mod=finance_ap_noheader&cmd=print_dp_supplier&gltid={gltid}','print dp payment ap',800,500,'yes');">
+    </td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+</tbody>
+<tfoot>
+<tr class="odd">
+<td colspan="10" class="paging">{PREVNEXT}</td>
+</tr>
+</tfoot>
+</table>
+</div>

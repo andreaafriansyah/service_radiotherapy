@@ -1,0 +1,159 @@
+<!-- start r2k_prev1.html -->
+<script language="JavaScript"> 
+//function printPage() { 
+//if(document.all) { 
+//document.all.divButtons.style.visibility = 'hidden'; 
+//window.print(); 
+//document.all.divButtons.style.visibility = 'visible'; 
+//} else { 
+//document.getElementById('divButtons').style.visibility = 'hidden'; 
+//window.print(); 
+//document.getElementById('divButtons').style.visibility = 'visible'; 
+//} 
+//} 
+</script> 
+<!-- <body onLoad="printPage();"> -->
+<link href="images/print.css" rel="stylesheet" type="text/css">
+<table width="760"  align="center"  cellspacing="0">
+  <tr> 
+    <td width="150"><img src="images/logo2.gif" width="150" height="59"></td>
+    <td width="21" class="bg">&nbsp;</td>
+    <td width="589" valign="middle" class="bg"><span  class="font_color"><font size="3">{VCOMPANY}</font><br>
+      <font size="2">{VADDRESS} &nbsp;{PHONEFAX} : {VPHONE}<br>
+      {VCITY} - {VPROV}</font></span></td>
+  </tr>
+  <tr> 
+    <td class="down">&nbsp;</td>
+    <td class="down">&nbsp;</td>
+    <td class="down">&nbsp;</td>
+  </tr>
+  <tr>
+    <td class="left">&nbsp;</td>
+    <td class="bgcolor">&nbsp;</td>
+    <td align="right" class="right"><h3><span class="font_color">{RINGKASAN_RIWAYAT_KLINIK}&nbsp;&nbsp;</span></h3></td>
+  </tr>
+</table>
+<table width="760"  align="center"  cellspacing="0">
+  <tr> 
+    <td width="710" colspan="6" class="leftrightdown"><font size="2" class="font_color">A. 
+      {IDENTIFIKASI_PASIEN}<br>
+    </font></td>
+  </tr>
+</table>
+<table width="760"  align="center"  cellspacing="0">
+  <tr> 
+    <td width="139" class="left">&nbsp;{No.RM} : </td>
+    <td width="126" class="left">&nbsp;{No.Registrasi} :</td>
+    <td width="166" class="left">&nbsp;{Tgl.Registrasi}:</td>
+    <td width="137" class="left">&nbsp;{Tgl_Cetak}:</td>
+    <td width="172" class="leftright">&nbsp;{Dokter} :</td>
+  </tr>
+  <tr> 
+    <td height="25" class="leftdown">&nbsp;<font size="2">{NORM}</font>&nbsp;</td>
+    <td class="leftdown">&nbsp;{NREG}&nbsp;</td>
+    <td class="leftdown">&nbsp;{TGL}&nbsp;: {JAM}&nbsp;&nbsp;</td>
+    <td class="leftdown">&nbsp;{TGL_PRINT}</td>
+    <td height="12" class="leftrightdown">&nbsp;{DOKTER}</td>
+  </tr>
+  <tr> 
+    <td colspan="2" rowspan="6" align="right" class="leftdown"><table width="100%"  cellspacing="0" >
+        <tr> 
+          <td><font size="1" class="font_color"><em>{Nama} &amp; {Alamat} </em></font><font size="2"><br>
+            {NM_LENGKAP}</font><br> <br>
+            {ALMT_TETAP}</td>
+        </tr>
+      </table></td>
+    <td class="left"><font class="font_color">{Tempat_Lahir} :</font></td>
+    <td class="left"><font class="font_color">{Tgl_Lahir} :</font></td>
+    <td class="leftright"><font class="font_color">{Jenis_Kelamin} :</font></td>
+  </tr>
+  <tr> 
+    <td height="25" class="leftdown">&nbsp;{TPT_TGLLHR}&nbsp;</td>
+    <td height="25" class="leftdown">&nbsp;{TGL_LAHIR}</td>
+    <td height="25" class="leftrightdown">&nbsp;{SEX}</td>
+  </tr>
+  <tr> 
+    <td class="left"><font class="font_color">{No_KTP} :</font></td>
+    <td class="left"><font class="font_color">{Kebangsaan} :</font></td>
+    <td class="leftright"><font class="font_color">{Suku} :</font></td>
+  </tr>
+  <tr> 
+    <td height="25" class="leftdown">&nbsp;{NOKTP}&nbsp;</td>
+    <td height="25" class="leftdown">&nbsp;{BGS}&nbsp;</td>
+    <td height="25" class="leftrightdown">&nbsp;{SUKU}&nbsp;</td>
+  </tr>
+  <tr> 
+    <td class="left"><font class="font_color">Status :</font></td>
+    <td class="left"><font class="font_color">{Agama} :</font></td>
+    <td class="leftright"><font class="font_color">{Umur} :</font></td>
+  </tr>
+  <tr> 
+    <td height="25" class="leftdown">&nbsp;{STATUS}</td>
+    <td height="25" class="leftdown">&nbsp;{AGAMA}</td>
+    <td class="leftrightdown">&nbsp;{UMUR}&nbsp;</td>
+  </tr>
+  <tr> 
+    <td class="left">{Pemberitahuan} :</td>
+    <td class="left">{Hubungan} :</td>
+    <td class="left">{Telp} :</td>
+    <td colspan="2" class="leftright">{Alamat} :</td>
+  </tr>
+  <tr> 
+    <td height="25" class="leftdown">&nbsp;{NMCONTACT}</td>
+    <td height="25" class="leftdown">&nbsp;{HUB}&nbsp;</td>
+    <td height="25" class="leftdown">&nbsp;{TELP}</td>
+    <td height="25" colspan="2" class="leftrightdown">&nbsp;{ALMT_CONTACT}&nbsp;</td>
+  </tr>
+  <tr> 
+    <td height="25" colspan="5" class="leftrightdown"><span class="font_color">{Pendidikan_Pasien} : </span>{PENDIDIKAN}&nbsp;</td>
+  </tr>
+  <tr> 
+    <td class="left">{Pekerjaan} : <br> </td>
+    <td colspan="2" class="left">{Alamat_Kantor} :</td>
+    <td colspan="2" class="leftright">{Dokter_Pengirim} : &nbsp;</td>
+  </tr>
+  <tr valign="middle"> 
+    <td class="leftdown">&nbsp;{PEKERJAAN} </td>
+    <td colspan="2" class="leftdown">&nbsp;{ALMT_KANTOR}<br> &nbsp;{TELP_KANTOR}</td>
+    <td height="70" colspan="2" class="leftrightdown">&nbsp;{NM_PENGIRIM}<br>
+      {ALMT_P}<br>
+      {ALMT_PENGIRIM} <br> {TELP_P}{TELP_PENGIRIM} </td>
+  </tr>
+  <tr valign="middle"> 
+    <td class="left"><font class="font_color">{Gol.Darah} :</font></td>
+    <td colspan="2" class="left"><font class="font_color">{Diet} :</font></td>
+    <td colspan="2" class="leftright"><font class="font_color">{Alergi} 
+      :</font></td>
+  </tr>
+  <tr> 
+    <td height="40" class="leftdown">&nbsp;{GOLDARAH}</td>
+    <td colspan="2" class="leftdown">&nbsp;{DIET}&nbsp;</td>
+    <td colspan="2" class="leftrightdown">&nbsp;{ALERGI}&nbsp;</td>
+  </tr>
+</table>
+<br>
+<table width="760"  align="center" cellpadding="5" cellspacing="0">
+  <tr> 
+    <td class="leftrighttop"><font size="2" class="font_color">B. {DATA_DASAR_MEDIS}<br>
+      <br>
+    </font></td>
+  </tr>
+  <tr> 
+    <td class="leftrighttop"><span class="font_color"><br>
+      {RP_SEKARANG}</span></td>
+  </tr>
+  <tr> 
+    <td height="10" class="leftrightdown">&nbsp;</td>
+  </tr>
+</table>
+<br>
+<div id="divButtons" name="divButtons"> 
+<input type="button" value = " Print "  onClick="do_print_frame('printable')">
+&nbsp;&nbsp;&nbsp;&nbsp;
+<input type="button" value = "{BACK}"  onClick="window.location.replace('?mod=patient_r2k&pid={PID}&{SID}');"> 
+</div>
+<br>
+<iframe name="printable" src="?mod=r2k_act&regpid={REGPID}&pid={PID}&printable=yes&cmd=print1&{SID}" height="1" width="1">
+
+<!-- </body> -->
+<!-- end r2k_prev1.html -->

@@ -1,0 +1,72 @@
+<!-- START: laporan_pemakaian_sterilisasi_mesin_geting.html -->
+
+<script type="text/javascript">
+    function do_printxls (type) {
+        $link = "cetak.php?mod=cssd_nh&cmd=laporan_pemakaian_sterilisasi_mesin_geting";
+        $link += "&tgl1="+frm.tgl1.value;
+        $link += "&tgl2="+frm.tgl2.value;
+
+        if (type == 1) {
+            $link += "&is_excel=yes";
+            window.location.replace($link);
+        } else {
+            $link += "&is_print=yes";
+            $link += "&{SID}";
+
+            popFullScreen($link);
+        };
+    }
+</script>
+
+<h1>{TITLE}</h1>
+
+<form name="frm" id="frm" method="POST" action="?mod=cssd&cmd=laporan_pemakaian_sterilisasi_mesin_geting&{SID}" class="centered" style="width: 600px;">
+    <table width="100%">
+        <tr>
+            <td class="label" width="10%">{PERIODE}</td>
+            <td width="20%">
+                <input type="text" name="tgl1" id="tgl1" value="{VTGL1}" class="textbox" readonly="" />
+                <img width="16" align="top" onclick="return showCalendar('tgl1', 'dd-mm-y');" src="images/date_picker.gif" />
+                &nbsp;S/D&nbsp;
+                <input type="text" name="tgl2" id="tgl2" value="{VTGL2}" class="textbox" readonly="" />
+                <img width="16" align="top" onclick="return showCalendar('tgl2', 'dd-mm-y');" src="images/date_picker.gif" />
+            </td>
+        </tr>
+    </table>
+
+    <input type="submit" name="lihat" id="lihat" value="Lihat" />&nbsp;
+    <input type="button" name="xls" id="xls" value="Export Ke excel" onclick="do_printxls(1);" />&nbsp;
+    <input type="button" name="print" id="print" value="Cetak" onclick="do_printxls();" />
+</form>
+
+<div class="listing">
+    <table width="100%">
+        <thead>
+            <tr>
+                <th width="5%">No</th>
+                <th width="10%">{DAY_TGL}</th>
+                <th width="10%">{JENIS}</th>
+                <th width="5%">{VOL}</th>
+                <th width="10%">{UNIT}</th>
+                <th width="5%">{WKT_TMP}</th>
+                <th width="10%">{KET}</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            {TR_TGL}
+            <tr>
+                <td align="center">{VNO}</td>
+                <td align="center">{VDAY_TGL}</td>
+                <td>{VJENIS}</td>
+                <td align="center">{VVOL}</td>
+                <td align="center">{VUNIT}</td>
+                <td align="center">{VWKT_TMP}</td>
+                <td>{VKET}</td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+    </table>
+</div>
+
+<!-- END: laporan_pemakaian_sterilisasi_mesin_geting.html -->

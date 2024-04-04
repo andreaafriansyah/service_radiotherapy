@@ -1,0 +1,146 @@
+<!-- start konsul_gizi_menu_edit -->
+<script language="JavaScript">
+<!--
+var row_id = {ROW_ID};
+function submitMenuData()
+{
+  if (!chkform_menu(document.frm_main)) return false;
+  document.frm_main.submit();
+  window.opener.refresh();
+  return true;
+}
+
+function chkform_menu(frm)
+{
+	if (!checkBlank(frm.menuNama)) return false;
+	if (!checkBlankAndNumber(frm.menuHarga)) return false;
+	if (!checkBlankAndNumber(frm.menuHarga_p)) return false;
+	//if (!checkBlank(frm.menuStatus)) return false;
+
+	return true;
+}
+function addItemLayer(position_id, template_id) {
+	row_id++;
+	var NewItem = document.createElement("DIV");
+	var Position = document.getElementById(position_id);
+	NewItem.innerHTML = document.getElementById(template_id).innerHTML;
+	NewItem.innerHTML = NewItem.innerHTML.replace(/_N_/g,row_id);
+	NewItem.innerHTML = NewItem.innerHTML.replace(/_F_/g,'');
+	NewItem.id = "data" + row_id;
+	Position.appendChild(NewItem);
+}
+
+function removeItemLayer(position_id, id) {
+	var Position = document.getElementById(position_id);
+	var DelItem = document.getElementById("data" + id);
+	Position.removeChild(DelItem);
+}
+//-->
+</script>
+
+<div class="general-container">
+
+	<div style="display: none">
+		<div id="template_input">
+			GOGOGO
+			<table class="default_input_form_layout">
+				<tr>
+					<td>Paket Item</td>
+					<td><input size="50" type="text" id="name_N_" name="name[_N_][0]" value="{VPAKET_ITEM}" class="inputbox" /></td>
+					<td><div id="removebtn" class='remove_btn_F_'>
+				<input type="button" value="Remove" class="button" onclick="removeItemLayer('form_input','_N_')"/>
+			</div></td>
+				</tr>	
+			</table>
+		</div>
+	</div>
+
+	<form class="forms" name="frm_main" action="?mod=act_konsul_gizi_winpopup&cmd=manage_menu_act_edit&{SID}" method="post">
+		<header>{EDIT_DATA_MENU}</header>
+	<div class="default_input_form">
+
+
+	<table width="100%"  cellspacing="0" >
+	  <tr>
+	    <td>     
+		   			<input type="hidden" name="menuMid" value="{VMENU_MID}">
+	                <table width="100%">
+	                    <tr> 
+	                        <td colspan="2" >{DATA_MENU}</td>
+	                    </tr>
+	                    <tr> 
+		            	<td>{MENU_CATEGORY}</td>
+		            	<td>{VMENU_CATEGORY}</td>	        
+				<tr> 
+	                    <tr> 
+	                        <td>{MENU_NAMA}</td>
+	                        <td > <input type="text" name="menuNama"  size="30" maxlength="100" value="{VMENU_NAMA}"> 
+	                        </td>
+	                    </tr>
+	                    <tr> 
+	                        <td>{MENU_HARGA}</td>
+	                        <td > <input type="text" name="menuHarga"  value="{VMENU_HARGA}"> 
+	                        </td>
+	                    </tr>
+						<tr> 
+						     <td>{MENU_HARGA_P}</td>
+							 <td ><input type="text" name="menuHarga_p"  value="{VMENU_HARGA_P}"></td>
+			            </tr>
+	                    <tr> 
+	                        <td>{MENU_KET}</td>
+	                        <td > <textarea name="menuKet" cols="40" rows="3" >{VMENU_KET}</textarea> 
+	                        </td>
+	                    </tr>
+	                    <tr> 
+	                        <td>{MENU_STATUS}</td>
+	                        <td > <input type="text" name="menuStatus"  size="30" maxlength="100" value="{VMENU_STATUS}"> 
+	                        </td>
+	                    </tr>
+	                    <tr> 
+	                        <td>{MENU_ISTERSEDIA}</td>
+	                        <td > 
+	                        <input type="radio" name="menuIsTersedia" value="t" {VMENU_TERSEDIA_YA}>
+	                            {Ya} 
+				<input type="radio" name="menuIsTersedia" value="f" {VMENU_TERSEDIA_TDK}>
+	                           {Tidak} 
+	                        </td>
+	                    </tr>
+	                    <tr> 
+		            	<td>&nbsp;</td>
+		            	<td > <input type="radio" name="time" value="t" {VMENU_TIME1} />
+		              	Lunch 
+		              	<input type="radio" name="time" value="f" {VMENU_TIME2}>
+		              	Dinner </td>
+			</tr> 
+			<tr><td>
+
+				<table width="100%" >
+			        <tr> 
+			            	<td colspan="2" >PAKET ITEM</td>
+				</tr>
+				</table>
+
+
+			</td></tr>	
+			  <tr><td>
+				Start
+			  	<div id="form_input"></div>
+			  	End
+			  	<input type="button" value="Add More Item" class="button" onclick="javascript:addItemLayer('form_input', 'template_input');"/>
+			  </td></tr>
+			  <tr><td>
+			  	
+			  </td></tr>	                               
+	  		<tr>
+	    		<td align="center">
+	    </td>
+	  </tr>
+	</table>
+		<footer>
+			<input class="btn btn-default" name="button" type="button"  onClick="window.close();" value="{Tutup}">
+			<input class="btn btn-primary" type="submit" name="submit" value=" {Simpan} "  onClick="submitMenuData();">
+		</footer>
+	</form>
+
+</div>
+<!-- end konsul_gizi_menu_edit -->

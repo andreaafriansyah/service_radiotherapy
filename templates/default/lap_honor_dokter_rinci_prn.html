@@ -1,0 +1,79 @@
+<!-- start lap_rekap_jasa_medis_prn.html -->
+<!-- B: Functions -->
+<div id="functions">
+    <ul>
+        <li><a href="#" onClick="window.print();">Print This Page</a></li>
+        <li><a href="#" onclick="window.close();">Close Page</a></li>
+    </ul>
+</div>
+<!-- E: Functions -->
+
+<!-- B: Print View -->
+<div id="previews">
+
+	<h1 class="ctr">{JUDUL}</h1>
+  <h2 class="ctr">
+    Periode : {VBLN} {VYEAR}<br>
+    {DOKTER} : {VDOKTER}
+    </h2>
+	<table width="100%">
+	  <thead>
+	    <tr>
+	      <th>No.</th>
+	      <th>{No Registrasi}</th>
+	      <th>{Nama Pasien}</th>
+	      <th>{Pelayanan/Tindakan}</th>
+	      <th>{Jasa Dokter}</th>
+	      <th>{Jasa Kena Pajak}</th>
+	      <th>{No. Bayar}</th>
+        </tr>
+      </thead>
+	  <tbody>
+	    <tr>
+	      <td colspan="7" class="bdr"><pre>{HONOR DOKTER - BELUM DIBAYAR}</pre></td>
+        </tr>
+	    <!-- BEGIN DYNAMIC BLOCK: row -->
+      </tbody>
+	  {SUBTOTAL_UNIT}
+	  {SUBTOTAL_INSTANSI}
+	  {INSTANSI}
+	  {TANGGAL}
+  <tr>
+    <td>{vno}</td>
+    <td>{vnoreg}</td>
+    <td>{vnama}</td>
+    <td>{vtindakan}</td>
+    <td align="right">{vdr}</td>
+    <td align="right">{vjkp}</td>
+    <td>{vnobayar}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+	  {SUBTOTAL_UNIT_LAST}
+	  {SUBTOTAL_INSTANSI_LAST}
+  <tr>
+    <td colspan="7" class="bdr"><pre>{HONOR DOKTER - PELUNASAN}</pre></td>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row2 -->
+	  {SUBTOTAL_UNIT2}
+	  {SUBTOTAL_INSTANSI2}
+	  {INSTANSI2}
+	  {TANGGAL2}
+  <tr>
+    <td>{vno2}</td>
+    <td>{vnoreg2}</td>
+    <td>{vnama2}</td>
+    <td>{vtindakan2}</td>
+    <td align="right">{vdr2}</td>
+    <td align="right">{vjkp2}</td>
+    <td>{vnobayar2}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row2 -->
+	  {SUBTOTAL_UNIT_LAST2}
+	  {SUBTOTAL_INSTANSI_LAST2}
+  <tr>
+    <td></tbody></td>
+  </tr>
+  </table>
+</div>
+<!-- E: Print View -->
+<!-- end lap_rekap_jasa_medis_prn.html -->

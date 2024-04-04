@@ -1,0 +1,204 @@
+<!-- start analysis_report_rev_treatment_ip.html -->
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html>
+<head>
+<title>Sistem Informasi Rumah Sakit</title>
+<meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">
+	<style type="text/css">
+      @import url("assets/styles/reset.css");
+      @import url("assets/styles/frame.css");
+    </style>
+	<style type="text/css" media="print">
+      @import url("assets/styles/print.css");
+    </style>
+    
+    <script language="JavaScript" src="images/popUp.js"></script>
+</head>
+<body>
+
+<div class="print_function">
+	<input type="button" value="Print" onClick="window.print();">
+	<input type="button" value="Export XLS" onClick="window.location.replace('?mod=finance_custom_report_print&cmd=show_report&reptype=revenue_treatment_inpatient&xls=yes&ryear={RYEAR}&rmonth={RMONTH}&{SID}');">
+</div>
+
+<div class="print">
+
+<h1>
+    Analysis By Treatment, Comparison, Doctor Report - Inpatient
+	<span>{PERIOD}</span>
+</h1>
+
+<table width="100%" class="bordered">
+	<tr>
+    	<td class="group label">Revenue Amount Based On Type of Treatment - Inpatient</td>
+    </tr>	
+	<tr>
+    	<td>
+        <!-- B: Table 1 -->
+        <table width="100%">
+          <tr>
+              <th>Description</th>
+              <th width="15%">Total bill amount</th>
+              <th width="15%">Total cost of sales</th>
+              <th width="15%">Total gross profit</th>
+              <th width="15%">Number of patient bill</th>
+              <th width="15%">Inpatient days</th>
+          </tr>
+          <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr>
+                <td>{GROUP}</td>
+                <td align=center>{BILL}</td>
+                <td align=center>{COGS}</td>
+                <td align=center>{GROSS}</td>
+                <td align="center">{NUMPAT}</td>
+                <td align="center">{DAYS}</td>
+            </tr>
+          <!-- END DYNAMIC BLOCK: row -->
+            <tr>
+              <td class="label">TOTAL</td>
+                <td align="center" class="label">{BILL}</td>
+                <td align="center" class="label">{COGS}</td>
+                <td align="center" class="label">{GROSS}</td>
+                <td align="center" class="label">{NUMPAT}</td>
+                <td align="center" class="label">{DAYS}</td>
+            </tr>
+        </table>
+        <!-- E: Table 1 -->
+        </td>
+    </tr>
+    <tr>
+    	<td>
+        <!-- B: Table 2 -->
+        <table width="100%" class="bordered">
+      <tr>
+                <th>Description</th>
+                <th colspan="5">Average</th>
+                </tr>
+            <tr>
+                <th>Inpatient days</th>
+                <th width="12%">Bill amount/ patient</th>
+              <th width="12%">Cost of sales</th>
+              <th width="12%">Gross profit</th>
+              <th width="12%">% of gross profit</th>
+              <th width="12%"></th>
+          </tr>
+            <!-- BEGIN DYNAMIC BLOCK: rew -->
+            <tr>
+                <td>{GROUP}</td>
+                <td>{BILL}</td>
+                <td align="center">{COGS}</td>
+                <td align="center">{GROSS}</td>
+                <td align="center">{NUMPAT}</td>
+                <td align="center">{DAYS}</td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: rew -->
+            <tr>
+                <td class="label">TOTAL</td>
+                <td class="label">{BILL2}</td>
+                <td align="center" class="label">{COGS2}</td>
+                <td align="center" class="label">{GROSS2}</td>
+                <td align="center" class="label">{NUMPAT2}</td>
+                <td align="center" class="label">{DAYS2}</td>
+            </tr>
+        </table>
+        <!-- E: Table 2 -->
+        </td>
+    </tr>
+	<tr>
+    	<td class="group label">Comparison between prior month - Inpatient</td>
+    </tr>
+    	<td>
+        <!-- E: Table 3 -->
+        <table width="100%" class="bordered">
+            <tr>
+                <th rowspan="2">Description</th>
+              <th colspan="2">Inpatient days</th>
+              <th colspan="2">Average bill <br>
+Amount/patient</th>
+              <th colspan="2">Gross profit/patient</th>
+                <th width="12%">{MONTH}'s % gross profit</th>
+          </tr>
+            <tr>
+                <th width="12%" align="center">{BL0}</th>
+                <th width="12%" align="center">{BL1}</th>
+                <th width="12%" align="center">{BL0}</th>
+                <th width="12%" align="center">{BL1}</th>
+                <th width="12%" align="center">{BL0}</th>
+                <th width="12%" align="center">{BL1}</th>
+                <th align="center" class="label"></th>
+            </tr>
+            <!-- BEGIN DYNAMIC BLOCK: riw -->
+            <tr>
+                <td>{GROUP}</td>
+                <td align="center">{INPAT0}</td>
+                <td align="center">{INPAT1}</td>
+                <td align="center">{BILL0}</td>
+                <td align="center">{BILL1}</td>
+                <td align="center">{GROSS0}</td>
+                <td align="center">{PGROS}</td>
+                <td align="center"></td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: riw -->
+            <tr>
+                <td class="label">TOTAL</td>
+                <td align="center" class="label">{TINPAT0}</td>
+                <td align="center" class="label">{TINPAT1}</td>
+                <td align="center" class="label">{TBILL0}</td>
+                <td align="center" class="label">{TBILL1}</td>
+                <td align="center" class="label">{TGROSS0}</td>
+                <td align="center" class="label">{TGROSS1}</td>
+                <td align="center" class="label">{TPGROS}</td>
+            </tr>
+        </table>
+        <!-- E: Table 3 -->
+        </td>
+    </tr>
+    <tr>
+    	<td class="group label">Operating doctor - Inpatient</td>
+    </tr>
+    	<td>
+        <!-- B: Table 4 -->
+        <table width="100%" class="bordered">
+          <tr>
+              <th rowspan=2>Description</th>
+            <th colspan=3>{LBL0}</th>
+            <th colspan=3>{LBL1}</th>
+          </tr>
+            <tr>
+                <th width="12%">type A</th>
+                <th width="12%">type B</th>
+                <th width="12%">type C</th>
+                <th width="12%">type A</th>
+                <th width="12%">type B</th>
+                <th width="12%">type C</th>
+            </tr>
+            <!-- BEGIN DYNAMIC BLOCK: raw -->
+            <tr>
+                <td>{FG}</td>
+                <td align="center">{ODA0}</td>
+                <td align="center">{ODB0}</td>
+                <td align="center">{ODC0}</td>
+                <td align="center">{ODA1}</td>
+                <td align="center">{ODB1}</td>
+                <td align="center">{ODC1}</td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: raw -->
+            <tr>
+                <td class="label">TOTAL</td>
+                <td align="center" class="label">{TODA0}</td>
+                <td align="center" class="label">{TODB0}</td>
+                <td align="center" class="label">{TODC0}</td>
+                <td align="center" class="label">{TODA1}</td>
+                <td align="center" class="label">{TODB1}</td>
+                <td align="center" class="label">{TODC1}</td>
+            </tr>
+        </table>
+        <!-- E: Table 4 -->
+        </td>
+    </tr>
+</table>
+</div>
+
+</body>
+</html>
+<!-- end analysis_report_rev_treatment_ip.html -->

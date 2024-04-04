@@ -1,0 +1,62 @@
+<!-- start med_menu -->
+<div class="listing">
+<table width="100%" style="margin-bottom: 0;">
+<tr>
+	<th align="left">
+		{Data_Medis}
+	</th>
+</tr>
+<tr>
+	<td >
+		<a href="?mod=patient_select&amp;pid={PID}"><img src="images/icons/misc/plus.png">{Data_Identitas_Pasien}</a>
+	</td>
+</tr>
+ {CATRPMATI}
+<tr>
+	<td >
+		<a href="?mod=rad_laporan&all=1&pid={PID}" onclick="popFullScreen(this.href);return false;"><img src="images/icons/misc/plus.png">{Lap.Radiologi}</a>
+	</td>
+</tr>
+<tr>
+	<td >
+		<a href="?mod=lab_laporan&amp;pid={PID}" onclick="popFullScreen(this.href);return false;"><img src="images/icons/misc/plus.png">{Lap.Laboratorium}</a>
+	</td>
+</tr>
+<tr>
+	<td >
+		<a href="?mod=pilih_dept_perkembangan&amp;regpid={VREGPID}&amp;pid={PID}" onclick="NewWindow(this.href,'new_pilih','400','180','yes');return false;"><img src="images/icons/misc/plus.png">{Lap.Perkembangan_Poli}</a>
+	</td>
+</tr>
+<tr>
+	<td >
+		<a href='?mod=patient_surgery_history&pid={PID}' onclick="popFullScreen(this.href);return false;"><img src="images/icons/misc/plus.png">{Data_Operasi_Pasien} OK</a>
+	</td>
+</tr>
+<tr style="display:{none_bayi}">
+	<td >
+		<a href='?mod=data_kelahiran_bayi&pid={PID}' onclick="popFullScreen(this.href);return false;"><img src="images/icons/misc/plus.png">{Data Kelahiran Bayi}</a>
+	</td>
+</tr>
+<tr>
+	<td >
+		<a href='?mod=patient_list_kunjungan&pid={PID}&{SID}'><img src="images/icons/misc/plus.png">{Data_Kunjungan_Pasien}</a>
+	</td>
+</tr>
+<tr>
+	<td >
+		<a href="?mod=uploaded_file&cmd=list_uploaded_file&pid={PID}&{SID}" title="upload" onclick="popFullScreen(this.href);return false;"><img src="images/icons/misc/plus.png">Patient's History (uploaded images) </a>
+	</td>
+</tr>
+<!--tr>
+	<td >
+		<a href="?mod=medical_history&pid={PID}&regpid={VREGPID}" title="upload" onclick="popFullScreen(this.href);return false;"><img src="images/icons/misc/plus.png">Patient's Medical History </a>
+	</td>
+</tr-->
+<tfoot>
+<tr>
+	<td></td>
+</tr>
+</tfoot>
+</table>
+</div>
+<!-- end med_menu -->

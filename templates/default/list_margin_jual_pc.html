@@ -1,0 +1,50 @@
+<!-- list_margin_jual_pc.html -->
+
+<div class="general-container">
+
+    <form method="post" name="form1" id="form1" action="?mod=tarif_perusahaan&cmd=list_margin_jual" class="forms">
+        <header>Setup Margin Jual</header>
+        <div class="padding-10 form-bg">
+            <fieldset class="fth">
+                <div>
+                    <label>Group Tarif</label>
+                    {cb_fgid}
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>Kelas</label>
+                    {cb_hcid}
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>Tipe Tarif</label>
+                    {cb_tipe_tarif}
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <div class="left">
+                <input class="btn btn-default" type="button" value="Update Margin" onclick="window.location.replace('?mod=tarif_perusahaan&cmd=proses_margin_jual_barang');" />
+            </div>
+            <input class="btn btn-primary" type="submit" value="Search" />
+        </footer>
+    </form>
+
+    <table width="100%" class="typ1 strp">
+        <thead>
+            <tr>
+                <th>No</th><th>Kelas</th><th>Group Tarif</th><th>Tipe Tarif</th><th>Ranges</th><th>Margin(%)</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr>
+                <td>{vno}</td><td>{vkelas}</td><td>{vgroup_tarif}</td><td>{vtipe_tarif}</td><td>{vrange}</td><td align="right">{vmargin}</td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+    </table>
+
+</div>

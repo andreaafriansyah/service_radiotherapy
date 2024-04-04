@@ -1,0 +1,84 @@
+<!-- start laboratory_list_order_excel.html -->
+<style type="text/css">
+table {
+	border:1px solid #000;
+}
+
+td {
+	border-right:1px solid #000;
+	border-bottom:1px solid #000;
+}
+
+.cito {
+	background-color:#FFDBE1;
+}
+</style>
+<h1>{TITLE_LIST_ORDER}</h1>
+<form name="search" method="get" action="?" style="width:500px;" class="centered">
+<input name="mod" type="hidden" value="laboratory_list_order">
+  <table width="100%">
+    <tr>
+      <td class="label" width="40%">&nbsp;&nbsp;{CARI_RM}</td>
+      <td >&nbsp;{VCARI_RM}
+      </td>
+    </tr>
+    <tr>
+      <td class="label">&nbsp;&nbsp;{CARI_LOCID}</td>
+      <td >&nbsp;{VCARI_LOCID}
+      </td>
+    </tr>
+    <tr>
+      <td class="label">&nbsp;&nbsp;{CARI_NAMA}</td>
+      <td >&nbsp;{VCARI_NAMA}
+      </td>
+    </tr>
+	<tr>
+      <td class="label">&nbsp;&nbsp;{SCARI_TANGGAL}</td>
+      <td >&nbsp;{VSCARI_TANGGAL}&nbsp;{ECARI_TANGGAL}&nbsp;{VECARI_TANGGAL}
+      </td>
+    </tr>
+	<tr>
+      <td class="label">&nbsp;&nbsp;{JENIS_PASIEN}</td>
+      <td >&nbsp;
+              {VALLISTPASIEN} </td>
+    </tr>
+  </table>
+</form>
+<br>
+<div class="listing">
+<table width="100%">
+  <thead> 
+  <tr>
+    <th align="center" width="50">{NO}</th>
+    <th align="center" width="119" nowrap>{TGL_ORDER}</th>
+    <th align="center" width="82">{TGL_SAMPLING}</th>
+	<th align="center" width="82">{NO_RM}</th>
+    <th align="center" width="200">{NAMA}</th>
+    <th align="center" width="100">{NO_REGISTRASI}</th>
+    <th align="center" width="80">{NO_ORDER}</th>
+    <th align="center" width="127">{TYPE_KUN}</th>
+    <th align="center" width="127">{Penjamin}</th>
+    <th align="center" width="108">Catatan Klinis</th>
+    <th align="center" width="108">Order</th>
+    </tr>
+  </thead>
+  {KOSONG} 
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr class="{cito}"> 
+    <td align="center">&nbsp;{VNO}</td>
+	<td align="center">&nbsp;{VTGL_ORDER}</td>
+	<td align="center">{VTGL_SAMPLING}</td>
+    <td align="center">&nbsp;{VNO_RM}</td>
+    <td>&nbsp;{VNAMA}</td>
+    <td align="center">&nbsp;{VNO_REGISTRASI}</td>
+    <td align="center">&nbsp;{VNO_ORDER}</td>
+    
+    <td align="left">&nbsp;{VTYPE_KUN} - {VKELAS} - {VRUANG}</td>
+    <td align="center">&nbsp;{VPEN}</td>
+    <td align="left">{ORDER_NOTE}</td>
+    <td align="center">{VORDER}</td>
+    </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+</table>
+</div>
+<!-- end laboratory_list_order_excel.html -->

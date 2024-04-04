@@ -1,0 +1,49 @@
+<!-- start eclaim_setup_add_cob.html -->
+<div class="general-container">
+  <form id="form" class="forms" action="index.php?mod=eklaim&cmd=add_edit_cob_act" method="POST">
+        <input type="hidden" value="{ECOBID}" name="ecobid" />
+        <header>Add Edit COB</header>
+        <div class="form-bg padding-10">
+            <fieldset class="hlf">
+                <div>
+                    <label class="float-fix">Kode</label>
+                    <input name="kode" type="text" value="{KODE}" />
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label class="float-fix">Nama</label>
+                    <input name="nama" type="text" value="{NAMA}" />
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label class="float-fix">Perusahaan</label>
+                    <input name="perusahaan" type="text" value="{PERUSAHAAN}" />
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label class="float-fix">Alamat</label>
+                    <input name="alamat" type="text" value="{ALAMAT}" />
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label class="float-fix">Uri EndPoint</label>
+                    <input name="uri" type="text" value="{URI}" />
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label class="float-fix">Status</label>
+                    <input name="status" type="checkbox" value="1" {CH}/>
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <input class="btn btn-primary" type="submit" value="Simpan" />
+        </footer>
+  </form>
+</div>
+<!-- end eclaim_setup_add_cob.html -->

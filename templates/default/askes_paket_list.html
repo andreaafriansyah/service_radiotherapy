@@ -1,0 +1,36 @@
+<!-- start askes_paket_list.html --> 
+<h1>{Daftar_Paket_ASKES}</h1>
+<div class="listing">
+<table width="100%"  >
+  <tr> 
+    <th width="3%" rowspan="2" align="center">No.</th>
+    <th width="18%" rowspan="2" align="center">{Nama_Paket}</th>
+    <th rowspan="2" align="center">{Item_Paket}&nbsp;</th>
+    <th colspan="3" align="center">{TARIF}</th>
+  </tr>
+  <tr> 
+    <th width="11%" align="center"> {Kesepakatan}</th>
+    <th width="11%" align="center">{SKB}</th>
+    <!--  <td align="center">{TARIF_DOKTER}</td>
+    <td align="center">{TARIF_BAHAN}</td> -->
+    <th width="11%" align="center">{IUR_Bayar}</th>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr> 
+    <td align="center">{VNO}</td>
+    <td width="12%"  align="center"><a href="?mod=askes_paket&cmd=edit_paket&pasid={VPASID}">{VNAMA_PAKET}</a></td>
+    <td>{VITEM_PAKET}</td>
+    <td align="center">{VTARIF_KSPKT}</td>
+    <td align="center">{VTARIF_SKB}</td>
+    <!-- <td align="left">{VTARIF_DOKTER}</td>
+    <td align="left">{VTARIF_BAHAN}</td> -->
+    <td align="center">{VIUR_BAYAR}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  <tfoot>
+  	<tr><td colspan="6"></td></tr>
+  </tfoot>
+</table>
+<input type="button"  name="addb" onClick="window.location.replace('?mod=askes_paket&cmd=add_paket&{SID}');" value="{Tambah} {Paket_Askes}">
+</div>
+<!-- end askes_paket_list.html -->

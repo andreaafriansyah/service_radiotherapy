@@ -1,0 +1,344 @@
+<!-- start farmasi_setup_minimal_stok -->
+<script src="assets/jquery_select2/select2.full.min.js"></script>
+<script src="assets/jquery_select2/select2-dropdownPosition.js"></script>
+<link rel="stylesheet" href="assets/jquery_select2/select2.css">
+<style type="text/css">
+	.select2-container {
+		width: 100% !important;
+	}
+	form fieldset div span {
+		padding: 0px 0;
+		margin:0px 0;
+	}
+
+	.select2-results__option:not([id]) {
+		min-height: 12.8px;
+	}
+	.select2-container--default .select2-selection--single {
+		padding-left: 5px !important;
+	}
+	.select2-results {
+		font-size: 80%;
+	}
+</style>
+<script type="text/javascript">
+	$(document).ready(function () {
+		$('#kate_brg, #pabrik, #otoritas, #mrpid').select2({
+			dropdownPosition: 'below',
+		});
+	});
+</script>
+<script language="javascript">
+function search_d() {
+	$('#content').fadeOut('50000');
+	var post = $('#myForm').serialize();
+	window.location.replace('?mod={VMOD}&'+post);
+	return false;
+}
+function edit_data(kode_brg){ 
+	var check=document.getElementById("cek["+kode_brg+"]").checked;
+	if (check) {
+		check=false;
+		document.getElementById("min"+kode_brg).type="text";
+		document.getElementById("max"+kode_brg).type="text";
+		document.getElementById("buffer"+kode_brg).type="text";
+		document.getElementById("dismin"+kode_brg).style.display ="none";
+		document.getElementById("dismax"+kode_brg).style.display ="none";
+		document.getElementById("disbuffer"+kode_brg).style.display ="none";
+	}
+	else{
+		check=false;
+		document.getElementById("min"+kode_brg).type="hidden";
+		document.getElementById("max"+kode_brg).type="hidden"; 
+		document.getElementById("buffer"+kode_brg).type="hidden"; 
+		document.getElementById("dismin"+kode_brg).style.display ="";
+		document.getElementById("dismax"+kode_brg).style.display ="";
+		document.getElementById("disbuffer"+kode_brg).style.display ="";
+	}
+}
+function add_data()
+{
+	var post = $('#myForm2').serialize();
+	var dataString = post;
+	$.ajax({
+		type: "POST",
+		url: '?mod=farmasi_list_obat_barang_exec&act={ACT}&main=t',
+		data: dataString,
+		dataType: "json",
+		success: function(res) {
+			if(res.status=='ok'){
+				$('#content').fadeOut('5000');
+				window.location.replace('?mod=farmasi_setup_minimal_stok');
+				$('#content').fadeIn('5000');
+				alert(res.message);
+			}
+			else{
+				alert(res.message);
+				return false;
+			}
+		}
+	});
+	return false;
+}
+
+function UploadDownload () {
+    	NewWindow("?mod=farmasi_setup_minimal_stok_nh&cmd=updol_minmax&{SID}", "Upload_Download_MinMax", 600, 300, "yes");
+}
+
+function cari() {
+    
+    if(document.getElementById('otoritas').value=='') {
+        alert('Gudang Belum dipilih !');
+        return false;
+    }
+    
+    document.getElementById('myForm').submit();
+}
+
+//add icep 250612
+function cek_form(myForm2){
+    var tblList = document.getElementById("mainTable");
+    var tblBody = tblList.tBodies[0];
+    //alert (tblBody.rows.length);
+    ceklis = false;
+    for (var i = 0; i < tblBody.rows.length; i++) {
+        var id = document.getElementById('mbid['+i+']').value; 
+        var cek_per_item = document.getElementById('cek['+id+']');
+        if(cek_per_item.checked){//mengecek apakah ada pilihan yang di cheklis
+            ceklis = true; // jika tidak ada yg di ceklis maka nilainya jadi true
+            break;
+        }
+    }
+    if(!ceklis){
+        alert('Select one or more items !');
+        return false;
+    }
+
+    myForm2.submit();
+    return true;
+}
+
+function check_semua(){
+	//alert(document.getElementById('check_all').checked)	;
+	var checklist_all = document.getElementById('check_all').checked;
+	var tblList = document.getElementById("mainTable");
+    var tblBody = tblList.tBodies[0];
+	if(checklist_all==true){
+		for (var i = 0; i < tblBody.rows.length; i++) {
+			var id = document.getElementById('mbid['+i+']').value; 
+			var cek_per_item = document.getElementById('cek['+id+']').checked=true;
+			document.getElementById("min"+id).type="text";
+			document.getElementById("max"+id).type="text";
+			document.getElementById("dismin"+id).style.display ="none";
+			document.getElementById("dismax"+id).style.display ="none";
+			document.getElementById("disbuffer"+id).style.display ="none";
+		}
+		
+	}else{
+		for (var i = 0; i < tblBody.rows.length; i++) {
+			var id = document.getElementById('mbid['+i+']').value; 
+			var cek_per_item = document.getElementById('cek['+id+']').checked=false;
+			document.getElementById("min"+id).type="hidden";
+			document.getElementById("max"+id).type="hidden"; 
+			document.getElementById("dismin"+id).style.display ="";
+			document.getElementById("dismax"+id).style.display ="";
+		}
+	}	
+	
+	
+}
+
+function cekUnik(idx) {
+	var rak 	= $('select[id=mrpid'+idx+']').val();
+	var trak 	= $('option[value='+rak+']:first').text();
+	var loc 	= $('input[id=locator'+idx+']').val();
+
+	if ( rak && loc ) {
+		$('input[id^="cek"]:checked').each(function(){
+			var _id = $(this).attr('data-id');
+
+			if ( _id == idx )
+				return true;
+
+			var _rak = $('select[id=mrpid'+_id+']').val();
+			var _loc = $('input[id=locator'+_id+']').val();
+
+			if ( rak == _rak && loc == _loc && _id != idx ) {
+				//$('input[id=locator'+idx+']').val('');
+				alert("Data locator tidak boleh sama!\nLocator "+loc+" sudah digunakan untuk rak "+trak);
+				return false;
+			}
+		});
+	}
+}
+
+$(document).ready(function () {
+
+
+   jQuery.fn.chainSelect = function( target, settings )
+    {
+      return this.each( function()
+      {
+    	$(this).change( function( )
+    	{
+    		settings = jQuery.extend(
+    		{
+    			after : null,
+    			before : null,
+                //param : array(),
+    			usePost : false,
+                url : null,
+    			defaultValue : null,
+    			parameters : {'_id' : $(this).attr('id'), '_name' : $(this).attr('name')}
+            } , settings);
+
+    		settings.parameters._value =  $(this).val();
+
+    		if (settings.before != null)
+    		{
+    			settings.before( target );
+    		}
+
+    		ajaxCallback = function(data, textStatus)
+    		{
+    			$(target).html("");//clear old options
+    			data = eval(data);//get json array
+    			for (i = 0; i < data.length; i++)//iterate over all options
+    			{
+    			  for ( key in data[i] )//get key => value
+    			  {
+    					$(target).get(0).add(new Option(data[i][key],[key]), document.all ? i : null);
+                  }
+    			}
+
+    			if (settings.defaultValue != null)
+    			{
+    				$(target).val(settings.defaultValue);//select default value
+    			} else
+    			{
+    				$("option:first", target).attr( "selected", "selected" );//select first option
+    			}
+
+    			if (settings.after != null)
+    			{
+    				settings.after(target);
+    			}
+
+    			$(target).change();//call next chain
+    		};
+
+    		if (settings.usePost == true)
+    		{
+    			$.post( settings.url, settings.parameters, ajaxCallback );
+			$('#skode_brg').focus();
+    		} else
+    		{
+    		    //$.get( url, settings.parameters, ajaxCallback );
+    			$.get( settings.url, settings.parameters, ajaxCallback );
+			$('#skode_brg').focus();
+    		}
+    	});
+      });
+    };
+
+    $(function(){
+        $('#otoritas').chainSelect('#mrpid',
+        {
+
+        	before:function (target) //before request hide the target combobox and display the loading message
+        	{
+        		$("#loading").show();
+        		$(target).hide();
+						$('#mrpid + .select2').hide();
+        	},
+        	after:function (target) //after request show the target combobox and hide the loading message
+        	{
+        		$("#loading").hide();
+        		$(target).show();
+						$('#mrpid + .select2').show();
+        	},
+            url:'?mod=farmasi_revaluation&cmd=get_rak'
+        });
+    });
+});
+
+</script>
+<div class="general-container">
+
+	<form  id="myForm" method="post" onsubmit="return search_d();" class="forms"> 
+		<header>{Minimal Stok}</header>
+		<div class="padding-10 form-bg">
+			<fieldset>
+				<div>
+					<label>{Nama Obat / Alkes}</label>
+					<input type="text" size="45" name="name" id="name" value="{VKEY_NAME}">
+				</div>
+			</fieldset>
+			<fieldset class="fth">
+				<div>
+					<label>{Kategori Item}</label>
+					{COMB_KAT}
+				</div>
+			</fieldset>
+			<fieldset class="fth">
+				<div>
+					<label>{Nama Pabrik}</label>
+					{COMB_PABRIK}
+				</div>
+			</fieldset>
+			<fieldset class="thd">
+				<div>
+					<label>Nama Gudang</label>
+					{COMB_RUANG}
+				</div>
+			</fieldset>
+			<fieldset class="egt">
+				<div>
+					<label>{{Rak}}</label>
+					{COMB_RAK}
+				</div>
+			</fieldset>
+		</div>
+		<footer>
+			<input class="btn btn-primary"  type="button"  name="caridt" value="{CARI}" onclick="cari();" />
+			<input class="btn btn-primary" type="button" name="upload_download" id="upload_download" value="Unggah / Unduh" onclick="UploadDownload();" />
+		</footer>
+	</form>
+
+	<form id="myForm2"  method="post" action="?mod={MOD_ACT}&cmd=farmasi_list_obat_barang_exec_rev&act={ACT}&main=t" class="forms">
+		<table width="100%" align="center" id="mainTable" class="typ1 strp">
+		<thead>
+		  <tr>
+				<th width="4%" align="center" >{Pilih}<input type="checkbox" style="display:none;" name="check_all" id="check_all" value="t" onclick="check_semua();"></th>
+				<th align="left" >{Nama Obat / Alkes}</th>
+				<th align="left" >Satuan</th>
+				<th align="left" >{Min Stok}</th>
+				<th align="left" >{Max Stok}</th>
+				<th align="left" >Buffer Stock</th>
+        <th align="left" >Rak Penyimpanan</th>
+        <th align="left" >Locator</th>
+		  <tr> 
+		  </thead>
+		  <tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+		  <tr>
+				<input type="hidden" id="mbid[{VID}]" name="mbid[{VID}]" value="{VMBID}" />
+        <td align="">{VCHECK}</td>
+				<td align="left">{VNAME}</td>
+				<td align="left">{VSAT}</td>
+				<td align="left">{VMIN}</td>
+				<td align="left">{VMAX}</td>
+				<td align="left">{VBUFFER}</td>
+        <td align="left">{VRAK}</td>
+        <td align="left">{locator}</td>
+		  </tr>
+			<!-- END DYNAMIC BLOCK: row -->
+			</tbody>
+		</table>
+		<footer>
+			<input type="button" class="btn btn-primary" name="submit2" value="{Simpan}" onclick="cek_form(myForm2);" />
+		</footer>
+	</form>
+
+</div>
+<!-- end farmasi_setup_minimal_stok -->

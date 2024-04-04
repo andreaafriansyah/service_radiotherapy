@@ -1,0 +1,249 @@
+<!-- start print_uangmuka2.html -->
+<style type="text/css">
+	.print table td.hinfo {padding:4px;}
+	.print table.cleared td { padding:0 8px;}
+	.print table td.group.label {padding:4px ;}
+
+  .print .kop { overflow: hidden; line-height: 1em;border-bottom: 1.5px solid #000;padding-bottom:5px;}
+  .print .kop .hif {font-family: Arial; padding: 0;}
+  .print .kop .lbr { float: right; font-family: Arial; font-size: .8em; margin: 5px 0; }
+  .print .kop img { max-width: 100px; float: left; margin-right: 10px;}
+  .print .kop span { display: block; }
+  .print .kop span.tit { font-size: .7em; letter-spacing: 1px; }
+  .print .kop span.hnm { font-family: Cambria;font-size: 1.3em; letter-spacing: 1.5px; margin-bottom: 2px;font-weight:bold;}
+  .print .kop span.addr { font-size: .6em; line-height: 1.3em; }
+  .print .kop .hif2 { float:right; border:1px solid #ccc;width:180px; padding:3px;margin-top: 20px;}
+  .print .kop .hif2 table.cleared td { padding:0; }
+  table td { vertical-align: top !important; }
+</style>
+
+<style type="text/css" media="print">
+    @page { margin-top: 1cm; }
+    #previews { margin-top: 0cm !important; }
+    textarea, input { border: none !important; }
+</style>
+
+<script language="javascript">
+function printPageItem()
+{
+	if(document.all) 
+	{
+		document.all.css.style.visibility = 'hidden'; 
+		document.all.header.style.visibility = 'hidden';
+		document.all.text1.style.visibility = 'hidden'; 
+		document.all.text2.style.visibility = 'hidden';
+		document.all.text3.style.visibility = 'hidden'; 
+		document.all.text4.style.visibility = 'hidden';
+		document.all.button.style.visibility = 'hidden';
+		window.print();
+		document.all.css.style.visibility = 'visible'; 
+		document.all.header.style.visibility = 'visible';
+		document.all.text1.style.visibility = 'visible'; 
+		document.all.text2.style.visibility = 'visible';
+		document.all.text3.style.visibility = 'visible'; 
+		document.all.text4.style.visibility = 'visible';
+		document.all.button.style.visibility = 'visible';
+	}
+	else
+	{
+		document.all.css.style.visibility = 'hidden'; 
+		document.all.header.style.visibility = 'hidden';
+		document.all.text1.style.visibility = 'hidden'; 
+		document.all.text2.style.visibility = 'hidden';
+		document.all.text3.style.visibility = 'hidden'; 
+		document.all.text4.style.visibility = 'hidden';
+		document.all.button.style.visibility = 'hidden';
+		jsPrint(window, true);
+		document.all.css.style.visibility = 'visible'; 
+		document.all.header.style.visibility = 'visible';
+		document.all.text1.style.visibility = 'visible'; 
+		document.all.text2.style.visibility = 'visible';
+		document.all.text3.style.visibility = 'visible'; 
+		document.all.text4.style.visibility = 'visible';
+		document.all.button.style.visibility = 'visible';
+	}
+}
+
+function print_new() 
+{ 
+	document.getElementById('divButtons').style.visibility = 'hidden'; 
+	//document.getElementById('divGroup').style.visibility = 'hidden'; 
+	jsPrint(window, true);
+	//window.print(); 
+	
+	document.getElementById('divButtons').style.visibility = 'visible'; 
+	//document.getElementById('divGroup').style.visibility = 'visible'; 
+} 
+
+function show_setting() 
+{
+    var id_show = document.getElementById('id_show').value;
+    if (id_show == 'n') {
+        document.getElementById('id_show').value = 'y';
+        document.getElementById('dsetting').style.display = '';
+    } else {
+        document.getElementById('id_show').value = 'n';
+        document.getElementById('dsetting').style.display = 'none';
+    }
+}
+
+function ChangeTitle () {
+    var jenis = myfrm.pay_obat.value;
+    var mytitle = 'KWITANSI PEMBAYARAN SEMENTARA';
+    var mypayfor = '{TEXT_BAYAR}';
+
+    if (jenis == 'yes') {
+        mytitle = 'PEMBELIAN OBAT';
+        mypayfor = 'Pembelian Obat';
+    }
+
+    var html = '<textarea name="ket" id="ket2" cols="45" rows="5" style="width:100%;" onchange="document.getElementById(`ket`).value = document.getElementById(`ket2`).value;">'+mypayfor+'</textarea>';
+    $('#mytitle').html(mytitle);
+    $('#mypayfor').html(html);
+    show_setting();
+}
+</script>
+<!--
+<div class="print_function">
+	<input type="button" value="  "   />&nbsp;
+    <input type="button" value=""  onClick="window.close();" />&nbsp;
+
+	<input type="button" value="Show / Hide " />
+</div>
+ 
+<-->
+<div id="functions">
+    <input name="id_show" id="id_show" type="hidden" value="n" />
+    <ul>
+        <li><a href="#" onClick="window.print();">{Cetak}</a></li>
+        <li><a href="#" onClick="window.close();">{Tutup}</a></li>
+        <li><a href="#" onClick="show_setting();">Setting</a></li>
+    </ul>
+</div>
+
+<div class="setfloat" id="dsetting" style="display: none;">
+    <form name="myfrm" id="myfrm">
+        <div class="tableTitle frm">Print Settings</div>
+        <table width="100%">
+            <tbody>
+                <tr>
+                    <td class="label" style="vertical-align: middle;">pembelian Obat</td>
+                    <td>
+                        <input type="radio" name="pay_obat" value="yes" /> Ya
+                        <input type="radio" name="pay_obat" value="no" checked="" /> Tidak
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+
+        <input type="button" name="reload" value="Simpan" onclick="ChangeTitle();" />
+    </form>
+</div> 
+
+<div id="previews">
+
+    <div id="lhd">
+        <div class="lgo" style="visibility: visible; font-size: .85em;"><img src="{RS_LOGO_PRINT}" class="omni" style="height: 50px;"></div>
+        <div class="ttl" style="visibility: visible; font-size: .85em;">
+            <span class="nme">{RS NAME}</span>
+            <span>{RS ADDRESS}</span>
+            <span>Phone : {RS PHONE}, Fax : {RS_FAX}</span>
+            <span>{RS CITY} {RS_ZIP} - {RS PROVINSI}</span>
+        </div>
+        <div class="hif" style="font-size: .85em;">
+            <ul>
+                <li><span>Receipt Number</span>: {COUNTER}</li>
+                <li><span>{TANGGAL_CETAK}</span>: {VNOW}</li>
+            </ul>
+        </div>
+    </div>
+
+    <h3 class="ctr">{TITLE}</h3>
+
+<!--    <div id="ftr" class="tp2">
+        <div class="wpr" style="width: 80% !important;">
+            <h3 class="ctr">{TITLE}</h3>
+        </div>
+
+        <div class="wpr" style="width: 20% !important; margin-left: -90px !important;">
+            <div id="lhd" style="margin: 0 !important; padding: 0 !important; border: none !important;">
+                <div class="hif" style="padding: 0 !important;">
+                    <ul>
+                        <li><span style="width: 100px !important;">Receipt Number</span>: {COUNTER}</li>
+                        <li><span style="width: 100px !important;">{TANGGAL_CETAK}</span>: {VNOW}</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>-->
+	
+	<table width="100%" class="bdr pad">
+
+    	<tr>
+        	<td>
+            	<!-- B: Content -->
+                <table width="100%">
+                	<tr>
+                        <td width="20%" class="label" valign="top">{Sudah terima dari}</td>
+                        <td><input type="text" name="pembayar" id="pembayar2" value="{NAMA}" style="width:100%" onchange="document.getElementById('pembayar').value = document.getElementById('pembayar2').value;" /></td>
+                    </tr>
+                    <tr>
+                        <td class="label" valign="top">Pasien</td>
+                        <td>{NAMA}</td>
+                    </tr>
+										<tr>
+												<td class="label" valign="top">No. Registrasi</td>
+                        <td>{NOREG}</td>
+										</tr>	
+                    <tr>
+                        <td class="label" valign="top">{Jumlah}</td>
+                        <td>Rp. {BAYAR}.00</td>
+                        <td>&nbsp;</td>
+                        <td>&nbsp;</td>
+                    </tr>
+                	<tr>
+                        <td class="label" valign="top">{Banyaknya uang}</td>
+                        <td><i>{VTERBILANG}</i></td>
+                    </tr>
+                    <tr>
+                        <td class="label" valign="top">{Untuk pembayaran}</td>
+                        <td id="mypayfor"><textarea name="ket" id="ket2" cols="45" rows="5" style="width:100%;" onchange="document.getElementById('ket').value = document.getElementById('ket2').value;">{TEXT_BAYAR}</textarea></td>
+                    </tr>
+                </table>
+            	<!-- E: Content -->
+            </td>
+        </tr>
+
+    </table>
+
+    <div style="font-family: Arial; white-space: nowrap!important; margin-top: 10px;">
+        <div style="text-align: center; margin: 0 50px; margin-bottom: 10px; float:left; width:200px; display: {dpnone};">
+            <span style="white-space: nowrap!important">
+                <br />Diterima
+            </span>
+            <span style="display: block; height: 40px;"></span>
+            <span style="white-space: nowrap!important">
+                <u>
+                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                </u>
+            </span>
+        </div>
+
+        <div style="text-align: center; margin: 0 50px; margin-bottom: 10px; float:right; width:200px;">
+            <span style="white-space: nowrap!important">
+                {RS CITY}, {VDATE} <br>
+                Petugas Kasir
+            </span>
+            <span style="display: block; height: 40px;"></span>
+            <span style="white-space: nowrap!important">({VLOGIN})</span>
+        </div>
+
+        <span style="display: block; clear: both;"></span>      
+    </div>
+</div>
+<!-- end print_uangmuka2.html -->

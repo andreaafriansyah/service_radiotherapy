@@ -1,0 +1,12 @@
+<!-- start barcode_obat.html -->
+	<div class="print_function">
+    	<input type="button" value="Print" onClick="window.print();">
+    </div>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <div class="drug" style="margin-top:4px">
+        <div class="labeln">{NAMA}</div>
+        <div class="labelb"><img src="?mod=gen_barcode_obat&RND={RND}&pid={MBID}&{SID}&png.png"></div>
+        <div class="labelc">{KODE} -- {VUSER}</div>
+    </div>
+    <!-- END DYNAMIC BLOCK: row -->
+<!-- end barcode_obat.html -->

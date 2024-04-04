@@ -1,0 +1,51 @@
+<!-- start rekap_rajal_rujuk.html -->
+<h1>{PASIEN  RAWAT JALAN}</h1>
+<form action="?mod=rekap_rajalnama&cmd=act" method="post" name="tampil" enctype="multipart/form-data" style="width:500px;" class="centered">
+  <table width="100%">
+    <tr> 
+      <td class="label" width="20%">{PERIODA}</td><td>
+      {BULAN}
+    &nbsp; - &nbsp;{TAHUN}
+      </td>
+    </tr>
+  </table>
+  <input type="submit" name="login_button"  value="{Tampil}" onClick="document.tampil.login_button.disabled=true;document.tampil.login_button.bgcolor='#ABB4CC';document.tampil.login_button.value='PLEASE WAIT ....';document.tampil.submit();" />&nbsp;&nbsp;{EXCEL}
+</form>
+<div class="listing">
+<div class="listwrap">
+  <table width="846" id="scrolled">
+  <thead>
+    <tr > 
+      <th width="99" align="center" > {No}       </th>
+      <th width="155" align="center">{No RM}</th>
+      <th width="182" align="center">{Nama Pasien}</th>
+      <th width="222" align="center">{Alamat}</th>
+      </tr>
+  	</thead>
+	<tbody>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr bgcolor="{VBG}"> 
+      <td height="18" >{VNO}&nbsp;</td>
+      <td >&nbsp;{VNORM}&nbsp;</td>
+      <td >{VNAMA}</td>
+      <td>{VALM}</td>
+      </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+    </tbody>
+	<tr style="border-top:solid 1px; margin-top:2px; background:#CCCCCC">
+	
+			<td>Total</td>
+			<td>{Total}&nbsp;Orang</td> 
+			<td>&nbsp;</td>
+		<td>&nbsp;</td>
+	
+	</tr>
+  </table>
+  <div class="tableFoot">{PREVNEXT}</div>
+</div>
+</div>
+	<script type="text/javascript">
+		if(typeof tableScroll == 'function'){tableScroll('scrolled');}
+    </script>
+    
+  <!-- end rekap_rajal_rujuk.html -->

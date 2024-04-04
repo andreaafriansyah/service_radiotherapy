@@ -1,0 +1,21 @@
+<!-- start edit_faktur.html -->
+<div class="general-container">
+<form method="post" action="?mod=farmasi_penerimaan_obat_alkes_nh&cmd=edit_faktur&act=yes&gltid={GLTID}&{SID}">
+<header>Edit Nomor Faktur</header>
+<table width="100%" class="typ1 strp1">
+	<tr>
+		<td class="label">Nomor Faktur</td>
+		<td>
+			<input type="hidden" name="no_faktur_lama" value="{NO_FAKTUR_LAMA}">
+			<input type="hidden" name="no_po" value="{NO_PO}">
+			<input type="hidden" name="no_grn" value="{NO_GRN}">
+			<input type="hidden" name="coid" value="{COID}">
+			<input type="text" name="no_faktur" value="{NO_FAKTUR}">
+		</td>
+	</tr>
+</table><br>
+<input type="submit" name="simpan" value="SIMPAN" class="btn btn-primary">
+<input type="button" name="tutup" value="BATAL" onclick="window.close();" class="btn btn-primary">
+</form>
+</div>
+<!-- end edit_faktur.html -->

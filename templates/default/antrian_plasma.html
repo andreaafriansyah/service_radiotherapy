@@ -1,0 +1,51 @@
+<!-- start antrian_plasma -->
+<form  action="?mod=input_extra_app&cmd=antrian_plasma&{SID}" method="post" name="frm">
+ 	<table width="100%"    >
+    <tr>
+      <td width="20%">Pilih_Dokter :</td>
+      <td>{DOK}</td>     
+    </tr>
+ 	<tr>
+      <td>&nbsp;</td>
+      <td width="40%"><input name="Submit" type="submit"  id="Submit" value="Search" /></td>      
+    </tr>
+  </table>
+</form>
+<br>
+
+<table width="100%"    >
+  <tr>
+    <td align="center"> 
+			
+      <table width="100%"    >
+         <tr> 
+          <td width="4%" align="center" >No</td>
+          <td width="5%" align="center" >MRN</td>
+          <td width="10%" align="center" >NAME</td>
+          <td width="30%" align="center" >Register_Date</td>
+          <td width="15%" align="center" >Register_Date_Ori</td>
+          </tr>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <tr> 
+          <td align="center" class="{plasma}">{VNO}&nbsp;</td>
+          <td align="center" class="{plasma}">{VMRN}&nbsp;</td>
+          <td align="center" class="{plasma_plus}">{VNAME}&nbsp;</td>
+          <td class="{plasma}">{VREGDATE}</a>&nbsp;</td>
+          <td class="{plasma}">{VREGDATEORIG}&nbsp;</td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+      	<tr style="display:{tr_none};"> 
+			<td colspan="4">
+			</td>
+          <td colspan="4" align="right">
+       
+
+		  </td>
+        </tr>
+      </table> 
+	 </td>
+  </tr>
+</table>
+<br>
+<input name="Button" type="button" id="Submit" value="Begin"  style="display:{none_begin}" onClick="window.location.replace('?mod=input_extra_app&cmd=proses_antrian&doctor_id=' + MWJ_findObj('doctor_id').value) + '&{SID}';" />
+<!-- end antrian_plasma -->

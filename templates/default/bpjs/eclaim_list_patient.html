@@ -1,0 +1,703 @@
+<!-- start eclaim_list_patient.html -->
+<link rel="stylesheet" href="templates/v5/js/plugin/select2/css/select2.min.css">
+<script src="templates/v5/js/plugin/select2/js/select2.min.js"></script>
+<script language="javascript">
+
+ $( document ).ready(function() {
+		$("select[name='did']").select2();
+		$("#doctor_id").select2();
+ });
+</script>
+<style type="text/css">
+        
+        form fieldset div span{
+                padding: 0px 0 ;
+                margin:0px 0 ;
+        }
+
+    .select2-container {
+        width: 100% !important;
+    }
+
+        .select2-container--default .select2-selection--single{
+                padding-left: 5px !important;
+        }
+        .select2-results{
+                font-size: 70%;
+        }
+
+</style>
+<script type="text/javascript">
+     function upload_file(regpid,harus,sebelum){
+                //var harus = '{VJML_FILE_MERGE_SEHARUSNYA}';
+                popFullScreen2('index.php?mod=verifikasi_bpjs_new_excel&cmd=upload_file&jml_file_sebelumnya='+sebelum+'&jml_file_seharusnya='+harus+'&regpid='+regpid);
+        }
+    $(document).ready(()=>{
+        const currIfirm = "{SELECTEDPENJ}"
+        const currSelectedOpt = $("#penjamin option:selected").val()
+        if(currSelectedOpt != currIfirm){
+            $("#penjamin option:selected").removeAttr('selected')
+            $("#penjamin option").each((index,item)=>{
+                            const cbOptVal = $(item).val()
+                            console.log(cbOptVal)
+                            if(cbOptVal == currIfirm){ $(item).attr('selected','selected') }
+                    })
+        }
+    })
+</script>
+<style type="text/css">
+    .fl {
+        float: left;
+    }
+    .txt-center {
+        text-align: center;
+    }
+    .txt-bold {
+        font-weight: bold;
+    }
+    .btn-info {
+        background: #f0ad4e;
+        border: 1px solid #eea236;
+        box-shadow: 0 -3px 1px #f0ad4e inset, 0 0 2px rgba(255, 255, 255, 0.08);
+        color: #FFFFFF;
+    }
+    .btn-info:hover {
+        background: #d58512;
+        border: 1px solid #ec971f;
+        box-shadow: 0 -3px 1px #d58512 inset, 0 0 2px rgba(255, 255, 255, 0.08);
+    }
+    #form {
+        width: 50%;
+        margin: auto;
+    }
+    #form .tanggal {
+        width: 20%;
+    }
+    #tbl-data {
+        margin-top: 20px;
+    }
+    img.eklaim {
+        cursor: pointer;
+        height: 17px;
+    }
+</style>
+<style type="text/css">
+    .dropdown {
+      display: inline-block;
+      position: relative;
+    }
+
+    .dd-button {
+      display: inline-block;
+      border: 1px solid gray;
+      border-radius: 4px;
+      padding: 5px 50px 5px 10px;
+      background-color: #2F70A8;
+      color: white;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .dd-button:after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      right: 15px;
+      transform: translateY(-50%);
+      width: 0; 
+      height: 0; 
+      border-left: 5px solid transparent;
+      border-right: 5px solid transparent;
+      border-top: 5px solid white;
+    }
+
+    .dd-button:hover {
+      background-color: #3276B1;
+    }
+
+
+    .dd-input {
+      display: none;
+    }
+
+    .dd-menu {
+      position: inherit;
+      top: 100%;
+      /*border: 1px solid #ccc;*/
+      border-radius: 4px;
+      padding: 0;
+      margin: 2px 0 0 0;
+      box-shadow: 0 0 6px 0 rgba(0,0,0,0.1);
+      background-color: #ffffff;
+      list-style-type: none;
+    }
+
+    .dd-input + .dd-menu {
+      display: none;
+    } 
+
+    .dd-input:checked + .dd-menu {
+      display: block;
+    } 
+
+    .dd-menu li {
+      padding: 10px 7px;
+      cursor: pointer;
+      white-space: nowrap;
+      text-align: left;
+    }
+
+    .dd-menu li:hover {
+      background-color: #f6f6f6;
+    }
+
+    .dd-menu li span {
+      display: block;
+      margin: -10px -20px;
+      padding: 10px 20px;
+    }
+
+    .dd-menu li.divider{
+      padding: 0;
+      border-bottom: 1px solid #cccccc;
+    }
+
+    .w-badge {
+            border-radius: 10%;
+        }
+
+        .w-badge-primary {
+            background-color: #1a75ff;
+            color: #fff;
+            display: inline-block;
+            padding: 2px;
+            padding-right: 10px;
+            padding-left: 10px;
+            text-align: center;
+        }
+
+        .w-badge-success {
+            background-color: #00cc66;
+            color: #fff;
+            display: inline-block;
+            padding: 2px;
+            padding-right: 10px;
+            padding-left: 10px;
+            text-align: center;
+        }
+
+        .w-badge-warning {
+            background-color: #ffcc00;
+            color: #fff;
+            display: inline-block;
+            padding: 2px;
+            padding-right: 10px;
+            padding-left: 10px;
+            text-align: center;
+        }
+
+        .w-badge-danger {
+            background-color: #ff4d4d;
+            color: #fff;
+            display: inline-block;
+            padding: 2px;
+            padding-right: 10px;
+            padding-left: 10px;
+            text-align: center;
+        }
+
+        .w-badge-info {
+            background-color: #cc0099;
+            color: #fff;
+            display: inline-block;
+            padding: 2px;
+            padding-right: 10px;
+            padding-left: 10px;
+            text-align: center;
+        }
+
+        .w-badge-pink {
+            background-color: #ff0080;
+            color: #fff;
+            display: inline-block;
+            padding: 2px;
+            padding-right: 10px;
+            padding-left: 10px;
+            text-align: center;
+        }
+        #doctor_id {
+        	width: 100%;
+        }
+</style>
+<div class="general-container">
+    <form id="form" class="forms" action="?mod=verifikasi_bpjs_new&cmd=eclaim_list_patient" method="POST" style="width:100%;">
+        <header>E-Klaim Data Pasien
+                <input id="btn-updol" style="float: right; margin-top: -5px; margin-left: 5px;" class="btn btn-default btn-small" type="button" value="Upload/Download" style="display:{VDISUPDOL};" onClick="updol();" />
+                <input id="btn-excel" style="float: right; margin-top: -5px;" class="btn btn-default btn-small" type="button" value="Excel"/>
+        </header>
+        <div class="form-bg padding-10">
+<!--             <fieldset class="hlf">
+                <div>
+                <label class="float-fix">Periode 
+                    <select name="tipe_periode" id="tipe_periode" style="all: unset;color:black;background-color:white;border:1px solid black;padding:3px;cursor:pointer; width: 30%;">
+                    <option value="tgl_masuk" {SELMASUK}>Tanggal Masuk</option>
+                    <option value="tgl_keluar" {SELKELUAR}>Tanggal Keluar</option>
+                    </select>
+                </label>
+                    <input id="tgl1" class="tanggal float txt-center" name="tgl1" type="text" value="{tgl1}" style="width:40%!important;" readonly>
+                    <span class="float append fas fa-calendar-alt" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+                    <span class="fl txt-bold">&nbsp;-&nbsp;</span>
+                    <input id="tgl2" class="tanggal float txt-center" name="tgl2" type="text" value="{tgl2}" style="width:40%!important;" readonly>
+                    <span class="float append fas fa-calendar-alt" onclick="return showCalendar('tgl2', 'dd-mm-y')"></span>
+                </div>
+            </fieldset> -->
+
+            <fieldset class="sxt">
+                <div>
+                    <label class="float-fix">Periode</label>
+                    <select name="tipe_periode" id="tipe_periode">
+                    <option value="tgl_masuk" {SELMASUK}>Tanggal Masuk</option>
+                    <option value="tgl_keluar" {SELKELUAR}>Tanggal Keluar</option>
+                    </select>
+                </div>
+            </fieldset>
+            <fieldset class="thd">
+                <div>
+                    <label class="float-fix">&nbsp;</label>                
+                    <input id="tgl1" class="tanggal float txt-center" name="tgl1" type="text" value="{tgl1}" style="width:40%!important;" readonly>
+                    <span class="float append fas fa-calendar-alt" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+                    <span class="fl txt-bold">&nbsp;-&nbsp;</span>
+                    <input id="tgl2" class="tanggal float txt-center" name="tgl2" type="text" value="{tgl2}" style="width:40%!important;" readonly>
+                    <span class="float append fas fa-calendar-alt" onclick="return showCalendar('tgl2', 'dd-mm-y')"></span>
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label class="float-fix">Penjamin</label>
+                    <!-- {CBPENJAMIN} -->
+                    <select name="penjamin" class="textbox" id="penjamin">
+                    <option value="-1">ALL</option>
+                    <option value="9440">KEMENKES (COVID.19)</option>
+                    <option selected="selected" value="9285">BPJS Kesehatan</option>
+                    <option value="9305">JASA RAHARJA,PT</option>
+                    </select>
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label class="float-fix">Status Grouping</label>
+                    {CBSTATGROUP}
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label class="float-fix">Status Klaim</label>
+                    {STATUSF}
+                </div>
+            </fieldset>
+<div style= "clear:both"> </div>
+            <fieldset class="sxt">
+                <div>
+                    <label class="float-fix">Tipe Registrasi</label>
+                    <select name="tipe" id="tipe">
+                        <option value=""></option>
+                        <option value="t" {CHTRI}>Rawat Inap</option>
+                        <option value="f" {CHTRJ}>Rawat Jalan</option>
+                    </select>
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label class="float-fix">Status Pasien</label>
+                    {STATUSPASIEN}
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label class="float-fix">Status Tagihan</label>
+                    {CBSTATTAG}
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label class="float-fix">Nama Pasien</label>
+                    <input id="nama_pasien" name="nama_pasien" type="text" value="{VNAMA_PASIEN}" />
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label class="float-fix">No. RM</label>
+                    <input id="rm" name="rm" type="text" value="{VRM}" />
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                     <label class="float-fix">NO. RM Lama</label>
+                    <input id="oldrm" name="oldrm" type="text" value="{VOLDRM}" />
+                </div>
+            </fieldset>
+            <div class="clear clear-fix"></div>
+            <fieldset class="hlf">
+                <div>
+                    <label class="float-fix">Departemen</label>
+                    {CB_DEPT}
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+            				<label class="float-fix">No. SEP</label>
+                    <input id="nosep" name="nosep" type="text" value="{VNOSEP}" />
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+            	<div>
+            		<label>Dokter</label>
+            		{CB_DOC}
+            	</div>
+            </fieldset>
+        </div>
+        <!-- <div class="form-bg padding-10">
+        </div> -->
+        <footer>
+        <span style="float:left;width:55%;font-size:0.8em;line-height:1.2em;text-align:left;">
+            <i>* Note :</i><br>
+            <span style="display:{VDISUPDOL};"><i>- Gunakan Upload/Download untuk merubah No. SEP atau No. Kartu di banyak pasien</i></span>
+        </span>
+            <input id="btn-lihat" name="tampil" class="btn btn-primary btn-small" type="submit" value="Lihat Data"/>
+            <input id="btn-lihat-eklaim" class="btn btn-info btn-small" type="button" value="Lihat Data dari E-Klaim"/>
+        </footer>
+    </form>
+
+    <table id="tbl-data" width="100%" class="typ1 strp">
+        <thead>
+            <tr>
+                <th style="text-align: center;" width="1%">No</th>
+                <th style="text-align: center;" width="1%">#</th>
+                <th style="text-align: center;" width="20%">Identitas</th>
+                <th style="text-align: center;" width="10%">Layanan - Tgl. Masuk s/d Keluar</th>
+                <th style="text-align: center;" width="5%">No SEP / Kelas Tanggungan</th>
+                <th style="text-align: center;" width="6%">Tarif Rs / Status</th>
+                <th style="text-align: center;" width="6%">Tarif Alt Kelas 1</th>
+                <th style="text-align: center;" width="6%">Tarif Alt Kelas 2</th>
+                <th style="text-align: center;" width="6%">Tarif Alt Kelas 3</th>
+                <th style="text-align: center;" width="6%">Selisih Tarif / Tipe</th>
+                <th style="text-align: center;" width="10%">Fungsi</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+	    <tr style="background:{BG_GROUP}">
+                <td>{VNO}</td>
+                <td align="center">
+                    <i class="fa fa-plus-circle" id="show_{REGPID}" onclick="show_detail('{REGPID}')" style="font-size: 14px; color: rgb(0, 204, 102); display: inline-block;"></i>
+                    <i class="fa fa-minus-circle" id="hide_{REGPID}" onclick="hide_detail('{REGPID}')" style="font-size: 14px; color: rgb(255, 26, 26); display: none;"></i>
+                </td>
+		        <td>
+                    {VIMG_SEX} 
+                    <a href="index5.php#m/patient/registration_detail/?pid={RM}&regpid={REGPID}" onclick="window.parent.location.replace(this.href)">{VPASIEN}</a>
+                    <span>{RMVIEW}</span>
+                </td>
+		        <td>
+                    {VDEPT}
+                    <span>{VTGL}</span>
+                </td>
+                <td>
+                    <a href="#" onclick="popFullScreen2('cetak.php?mod=vclaim_nm&cmd=print_bpjs&regpid={REGPID}');"> {VSEP}</a>
+                    {KELASKARTU}
+                    <span>{VNOKLAIM}</span>
+                </td> <!-- new_payor_covid | nambah VNOKLAIM -->
+                <td align="right">
+                    {TARIFRS}
+                    {STATUS}
+                </td>
+                <td align="right">{TAK1}</td>
+                <td align="right">{TAK2}</td>
+                <td align="right">{TAK3}</td>
+                <td align="right">
+                    {ST}
+                    {TS}
+                </td>
+        		<td style="display:{DISP_STATUS}" align="center"><span class="w-badge w-badge-success">OPEN BILLED</span></td>
+        		<td style="display:{DISP_STATUS2}" align="center">
+                    <label class="dropdown">
+                          <div class="dd-button">
+                            Fungsi
+                          </div>
+                          <input type="checkbox" class="dd-input" id="test">
+                          <ul class="dd-menu">
+                            <li>
+                                <span class="eklaim send-klaim" data-noka="{NOKA}" data-sep="{SEP}" data-rm="{RM_SEND}" data-nama="{NAMA}" data-lahir="{TGLLAHIR}" data-gender="{GENDER}" data-regpid="{REGPID}">
+                                    <i class="fa fa-paper-plane" style="font-size: 14px; color: #1a75ff; margin-right: 5px;"></i>
+                                    <b>Klaim Baru</b>
+                                </span>
+                            </li>
+                            <li>
+                                <span class="eklaim input-klaim" data-regpid="{REGPID}">
+                                    <i class="fa fa-edit" style="font-size: 14px; color: #1a75ff; margin-right: 5px;"></i>
+                                    <b>Input/Update Data Klaim</b>
+                                </span>
+                            </li>
+                            <li>
+                                <span class="eklaim detail-klaim" data-sep="{SEP}">
+                                    <i class="fa fa-copy" style="font-size: 14px; color: #1a75ff; margin-right: 5px;"></i>
+                                    <b>Detail Data Klaim</b>
+                                </span>
+                            </li>
+                            <li>
+                                <span class="eklaim detail-billing" data-regpid="{REGPID}" data-sep="{SEP}">
+                                    <i class="fa fa-credit-card" style="font-size: 14px; color: #1a75ff; margin-right: 5px;"></i>
+                                    <b>Detail Billing</b>
+                                </span>
+                            </li>
+                            <li>
+                                <span onclick="NewWindow('?mod=patient_noheader&cmd=verifikasi_bpjs&pid={RM}&regpid={REGPID}&MYSID','verifikasi_bpjs',1400,600,'yes');">
+                                    <i class="fa fa-check" style="font-size: 14px; color: #1a75ff; margin-right: 5px;"></i>
+                                    <b>Kelengkapan Berkas</b>
+                                </span>
+                            </li>
+                            <li>
+                                <span onclick="edit_sep('{REGPID}');">
+                                    <i class="fa fa-edit" style="font-size: 14px; color: #1a75ff; margin-right: 5px;"></i>
+                                    <b>Edit SEP</b>
+                                </span>
+                            </li>
+                            <li>
+                                <span onclick="edit_kartu('{REGPID}');">
+                                    <i class="fa fa-id-card" style="font-size: 14px; color: #1a75ff; margin-right: 5px;"></i>
+                                    <b>Edit No.Kartu</b>
+                                </span>
+                            </li>
+                            <li>
+                                <span onclick="NewWindow('index.php?mod=masterdata_ruprak_nh&cmd=show_kemenkes&regpid={REGPID}','pop',600,600,'yes');">
+                                    <i class="fa fa-indent" style="font-size: 14px; color: #1a75ff; margin-right: 5px;"></i>
+                                    <b>Tarif Kemenkes</b>
+                                </span>
+                            </li>
+                            <li>
+                                <span onclick="if(confirm('Anda yakin akan menghapus klaim dengan no sep {SEP} ini?')){if(confirm('Konfirmasi delete klaim')){delete_claim('{SEP}','{REGPID}');}else{return false;}}else{return false;}">
+                                    <i class="fa fa-times" style="font-size: 14px; color: #1a75ff; margin-right: 5px;"></i>
+                                    <b>Hapus Klaim</b>
+                                </span>
+                            </li>
+                            <li style="display:{VDISBAYI};">
+                                <span onclick="popFullScreen('?mod=detail_bayi&pid={MOMPID}&regpid={REGPID}&pidbayi={RM}');">
+                                    <i class="fa fa-file" style="font-size: 14px; color: #1a75ff; margin-right: 5px;"></i>
+                                    <b>Data Bayi</b>
+                                </span>
+                            </li>
+                          </ul>
+                        </label>
+                    </td>
+                </tr>
+                <tr id="detail_{REGPID}" style="display:none;background-color: #fbffde;">
+                    <td colspan="2"></td>
+                    <td>
+                        <b>Penjamin</b>
+                        <br>
+                        {VPENJ}
+                    </td>
+                    <td>
+                        <b>No. Kartu</b>
+                        <br>
+                        {VNOKA}
+                    </td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                </tr>
+                <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+    </table>
+</div>
+<script type="text/javascript">
+    function show_detail(id)
+    {
+        $("#show_"+id).hide();
+        $("#hide_"+id).show();
+        $("#detail_"+id).show();
+    }
+
+    function hide_detail(id)
+    {
+        $("#show_"+id).show();
+        $("#hide_"+id).hide();
+        $("#detail_"+id).hide();
+    }
+    $(function(){
+        $('#btn-excel').click(function(){
+        url = 'cetak.php?mod=verifikasi_bpjs&cmd=eclaim_list_patient';
+            url += '&tgl1='+$('#tgl1').val();
+        url += '&tgl2='+$('#tgl2').val();
+        url += '&tipe_periode='+$('#tipe_periode').val();
+                url += '&rm='+$('#rm').val();
+                url += '&oldrm='+$('#oldrm').val();
+                url += '&tipe='+$('#tipe').val();
+                url += '&statusf='+$('#statusf').val();
+                url += '&status_pasien='+$('#status_pasien').val();
+                url += '&penjamin='+$('#penjamin').val();
+                url += '&status_grp='+$('#status_grp').val();
+        url += '&nosep='+$('#nosep').val();
+        url += '&tagihan='+$('#tagihan').val();
+        url += '&is_excel=t';
+        location.replace(url);
+        });
+        $('#btn-lihat-eklaim').click(function(){
+            var tgl1 = $('#tgl1').val();
+            var tgl2 = $('#tgl2').val();
+            var tipe = $('#tipe').val();
+
+            popFullScreen2('index.php?mod=webservice&cmd=eclaim_pull_data&tgl1='+tgl1+'&tgl2='+tgl2+'&tipe='+tipe);
+            return false;
+        });
+        $('.send-klaim').click(function(){
+            var noka = $(this).attr('data-noka');
+            var sep = $(this).attr('data-sep');
+            var rm = $(this).attr('data-rm');
+            var nama = $(this).attr('data-nama');
+            var lahir = $(this).attr('data-lahir');
+            var gender = $(this).attr('data-gender');
+            var regpid = $(this).attr('data-regpid'); // new_payor_covid
+
+            $('#'+sep).css('display','');
+            $('#'+sep).val('.');
+            var dots = window.setInterval(function () {
+                var wait = $('#'+sep);
+                if (wait.innerHTML.length > 5) {
+                    wait.innerHTML = "";
+                    $('#'+sep).css('display','none');
+                } else {
+                    wait.innerHTML += ".";
+                }
+            }, 300
+            );
+
+            if(sep=='1003R001XXXXXXXXXXX'){
+                alert('Gagal Klaim Baru, Harap Edit No SEP terlebih dahulu');
+                return false;
+            }
+
+            $.ajax({
+                url: '?mod=webservice&cmd=send_new_claim_and_reg&nomor_kartu=' + noka + '&nomor_sep=' + sep + '&nomor_rm=' + rm + '&nama_pasien=' + nama + '&tgl_lahir=' + lahir + '&gender=' + gender + '&regpid='+regpid, // new_payor_covid (nambah regpid)
+                type: 'GET',
+                crossDomain: true,
+                dataType: 'json',
+                success: function (data) {
+                    if (data.response_code != 200) {
+                        alert('Response Code : \n [ ' + data.response_code + ' :: ' + data.response_msg + ' ]');
+                        return false;
+                    } else {
+                        alert(data.response_msg);
+                    }
+                },
+                error: function () { alert('gagal'); }
+            });   
+
+            return false;
+        });
+        $('.input-klaim').click(function(){
+            var regpid = $(this).attr('data-regpid');
+
+            popFullScreen2('index.php?mod=webservice&cmd=detail_eclaim_popup&regpid='+regpid);
+            return false;
+        });
+        $('.detail-klaim').click(function(){
+            var sep = $(this).attr('data-sep');
+
+            popFullScreen2('index.php?mod=webservice&cmd=eclaim_get_per_claim&nomor_sep=' + sep);
+            return false;
+        });
+
+        $('.detail-billing').click(function(){
+            var regpid = $(this).attr('data-regpid');
+
+            popFullScreen2('index.php?mod=verifikasi_bpjs&cmd=eclaim_detail_billing&regpid=' + regpid);
+            return false;
+        });
+
+        $('.resume-cppt').click(function(){
+            var regpid = $(this).attr('data-regpid');
+
+            popFullScreen2('index.php?mod=verifikasi_bpjs&cmd=resume_cppt&regpid=' + regpid);
+            return false;
+        });
+
+        $('.cppt').click(function(){
+            var regpid = $(this).attr('data-regpid');
+
+            popFullScreen2('index.php?mod=verifikasi_bpjs&cmd=catatan_terintegrasi&regpid=' + regpid);
+            return false;
+        });
+
+        $('.berkas').click(function(){
+            var regpid = $(this).attr('data-regpid');
+
+            popFullScreen2('index.php?mod=verifikasi_bpjs&cmd=kelengkapan_berkas&regpid=' + regpid);
+            return false;
+        });
+    });
+
+    function delete_claim (sep,regpid) {
+        popFullScreen2('index.php?mod=webservice&cmd=eclaim_delete_claim&nomor_sep='+sep+'&regpid='+regpid);
+        return false;
+    }
+
+    function edit_sep (regpid) {        
+        popFullScreen2('cetak.php?mod=vclaim_nm&cmd=print_bpjs&regpid='+regpid);
+        return false;
+    }
+
+    function edit_sep_22nov2022 (regpid) {        
+        var hasil = new Array();
+        var sep = prompt("Masukan SEP Baru : ", "");
+
+        if (sep != null) {
+            $.post('?mod=verifikasi_bpjs&cmd=edit_sep', { sepnya: sep, regpid: regpid },
+                function(data) {
+                    hasil = data.split("|");
+                    //singkron(sep,3);
+                    location.reload();
+                }
+            );
+        }
+    }
+
+     function edit_kartu (regpid) {
+                var hasil = new Array();
+                var sep = prompt("Masukan No. Kartu Baru : ", "");
+
+                if (sep != null) {
+                        $.post('?mod=verifikasi_bpjs&cmd=edit_kartu', { sepnya: sep, regpid: regpid },
+                                function(data) {
+                    if(data == '200'){
+                                                alert('Berhasil Edit Kartu BPJS !!');
+                                                location.reload();
+                                        }else{
+                                                alert('Gagal Edit Kartu BPJS !!');
+                                        }
+                                }
+                        );
+                }
+        }
+
+    function updol(){
+        var url = 'index.php?mod=webservice&cmd=updol_sep_kartu';
+        url += '&tgl1='+$('#tgl1').val();
+                url += '&tgl2='+$('#tgl2').val();
+        url += '&tipe_periode='+$('#tipe_periode').val();
+                url += '&rm='+$('#rm').val();
+                url += '&oldrm='+$('#oldrm').val();
+                url += '&tipe='+$('#tipe').val();
+                url += '&statusf='+$('#statusf').val();
+                url += '&status_pasien='+$('#status_pasien').val();
+                url += '&penjamin='+$('#penjamin').val();
+                url += '&status_grp='+$('#status_grp').val();
+                url += '&nosep='+$('#nosep').val();
+                url += '&tagihan='+$('#tagihan').val();
+        NewWindow(url,'updol','1200','550','yes');
+    }
+</script>
+<!-- end eclaim_list_patient.html -->

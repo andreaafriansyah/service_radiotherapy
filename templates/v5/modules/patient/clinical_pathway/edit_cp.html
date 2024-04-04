@@ -1,0 +1,188 @@
+<div class="row">
+
+  <section id="widget-grid">
+  
+    <div class="col-sm-12" style="margin: 10px 0;">
+
+      
+      <div class="col-xs-12 col-sm-12 no-padding">
+
+
+        <div class="row" id="cp_row">
+          
+          <article class="col-xs-12 col-sm-12 col-lg-12">
+
+            <div class="jarviswidget clear" id="wid-id-ip1"
+              data-widget-colorbutton="false"
+              data-widget-deletebutton="false"
+              data-widget-fullscreenbutton="false"
+              data-widget-editbutton="false"
+              data-widget-togglebutton="true"
+            >
+
+              <header>
+        <div class="row">
+          <div class="col-xs-12 col-sm-12 col-lg12">
+            <div class="well well-clr no-padding txt-color-red">
+              <img src="{RELPATH}/img/icons/timeline.png" alt="Setup" class="header-image">
+              <b class="font-lg">Setup Clinical Pathway</b>
+            </div>
+<a class="btn btn-default font-xs " onclick="location.replace('#m/patient/clinical_pathway/?cmd=list_cp')">Cancel</a>
+                        <!-- BEGIN DYNAMIC BLOCK: save -->
+<a class="btn btn-default font-xs " onclick="EditCP.submitForm();">Save</a>
+                        <!-- END DYNAMIC BLOCK: save -->
+          </div>
+        </div>        
+              </header>
+
+              <div>
+                <div id="mytext"></div>
+                
+                <!-- div class="widget-body" id="cp_content" style="height: 400px;" -->
+                <div id="cp_content">
+                <form id="cpform" method="POST" action="{RELPATH}/modules/patient/clinical_pathway/?cmd=update_cp">
+									<table id="tbl_header" class="table table-striped table-hover font-xs" width="100%">
+										<thead>
+											<tr>
+												<th>{{Name}}</th>
+												<th>{{Patient Type}}</th>
+												<th>{{Length Of Stay}}</th>
+												<th>{{LOS Type}}</th>
+												<th>ICD10</th>
+											</tr>
+										</thead>
+                    <tbody>
+											<tr>
+												<td><input type="text" id="cpmname" name="cpmname" value="{NAMA}" size="48">
+                        <input type="hidden" name="cpmid" id="cpmid" value="{CPMID}">
+                        <input type="hidden" name="JWT" value="{JWT}">
+                        </td>
+												<td>{IPOP}</td>
+												<td><input type="text" name="los" id="los" value="{LOS}" size="6"></td>
+												<td>{LOSTYPE}</td>
+												<td id="icd10">
+                          <div class="row col-xs-7"> test1 </div>
+                          <div class="row col-xs-5" > <input type="checkbox" name="icd[]" value="primary" > Primary</div>
+
+                          <div class="row col-xs-7"> test2 asdas dasdas asd asd asd asd as dasd asd asd asd asd asdsadas dasd </div>
+                          <div class="row col-xs-5" > <input type="checkbox" name="icd[]" value="primary" > Primary </div>
+
+                          <div class="row col-xs-12" id="icdAcRes">
+                            <input type="text" name="icd10txt" id="icd10txt" size="40" value="{ICD10}"><input type="button" value=" Add " id="addicd">
+                          </div>
+                          <input type="hidden" name="icdid" id="icdid" value="{ICDID}">
+                        </td>
+											</tr>
+                    </tbody>
+									</table>
+
+                  <br><br>
+
+									<table id="tblpast_visite" class="table table-striped table-hover font-xs" width="100%">
+										<thead>
+											<tr>
+												<th width="6%">Sort Order</th>
+												<th width="10%">Type</th>
+												<th>Content</th>
+												<th>Ranges</th>
+												<th width="30%">Description</th>
+												<th>Price</th>
+												<th> </th>
+											</tr>
+										</thead>
+                    <tbody>
+                    <!-- BEGIN DYNAMIC BLOCK: row -->
+											<tr id="tr_{cpdid}" class="row_a" cpctype="{type}" cpdid="{cpdid}" cpcid="{cpcid}">
+                        <input class="post_data" type="hidden" name="updated[{cpdid}]" id="updated_{cpdid}" />
+                        <input class="post_data" type="hidden" name="sort[{cpdid}]" id="xsort_{cpdid}" orig_txt="{sort}" orig_id="" value="{sort}" is_reff="false" /> 
+                        <input class="post_data" type="hidden" name="reff_id[{cpdid}]" id="xreff_id_{cpdid}" orig_txt="{content}" orig_id="{reff_id}" value="{reff_id}" is_reff="true  " /> 
+                        <input class="post_data" type="hidden" name="range[{cpdid}]" id="xrange_{cpdid}" orig_txt="{range}" orig_id="" value="{range}" is_reff="false" /> 
+                        <input class="post_data" type="hidden" name="description[{cpdid}]" id="xdescription_{cpdid}" orig_txt="{description}" orig_id="" value="{description}" is_reff="false" /> 
+                        <input class="post_data" type="hidden" name="price[{cpdid}]" id="xprice_{cpdid}" orig_txt="{price}" orig_id="" value="{price}" is_reff="false" />
+
+												<td id="sort_{cpdid}">{sort}</td>
+												<td>{type}</td>
+												<td id="reff_id_{cpdid}" style="{style}">{content}</td>
+												<td id="range_{cpdid}">{range}</td>
+												<td id="description_{cpdid}">{description}</td>
+												<td id="price_{cpdid}">{price}</td>
+												<td nowrap><i class="row_a row_undo fa fa-undo" cpdid="{cpdid}" id="rowundo_{cpdid}" style="display:none"> </i>  &nbsp;  
+                        <i class="row_a row_save fa fa-check" cpdid="{cpdid}" id="rowsave_{cpdid}" style="display:none"> </i><i class="row_a row_del fa fa-trash" cpdid="{cpdid}" id="rowdel_{cpdid}"> &nbsp; </i>
+                        </td>
+											</tr>
+                    <!-- END DYNAMIC BLOCK: row -->
+
+                      <tr class="addRow">
+                        <td><i class="fa fa-plus-square" id="rowadd"> </i></td>
+                        <td colspan="6">&nbsp;</td>
+                      </tr>
+
+                    </tbody>
+									</table>
+                </form>
+
+                </div>
+
+              </div>
+
+            </div>
+
+          </article>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </section>
+
+</div>
+
+<!-- MODAL TEMPLATE -->
+<div class="modal" tabindex="-1" role="dialog" id="myModal">
+  <div class="modal-dialog" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Modal title</h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p>Modal body text goes here.</p>
+      </div>
+      <div class="modal-footer">
+<!--
+        <button type="button" class="btn btn-primary">Save changes</button>
+-->
+        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<script type="text/javascript">
+
+//pageSetUp();
+
+//change this!!
+var token = "{JWT}";
+var _JWT = "{JWT}";
+var _PATH = "{RELPATH}";
+
+var icdList = {ICDLIST};
+
+var cpctypes = { {CPCTYPES}  };
+//drawBreadCrumb(["Records","{MRNUMBER}","Summary"]);
+
+{ALERT}
+
+</script>
+
+<!-- LOAD JS FILE -->
+<!--
+<script src="{RELPATH}/js/plugin/x-editable/x-editable.min.js"></script>
+-->
+<script src="{RELPATH}/modules/patient/clinical_pathway/edit_cp.js?rand={JWT}"></script>

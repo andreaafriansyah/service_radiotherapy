@@ -1,0 +1,158 @@
+<!-- start lap_penggunaan_obat_rehab.html -->
+<script lang="javascript">
+function preview_print(is_excel)
+{
+	myaction = '?mod=rehab_medik_nomenu&cmd=lap_penggunaan_obat&show=1';
+	myaction +='&tgl1='+document.getElementById('tgl1').value;
+    myaction +='&tgl2='+document.getElementById('tgl2').value;
+    myaction +='&kodeUser='+document.getElementById('kodeUser').value;
+    myaction +='&asal_pasien='+document.getElementById('asal_pasien').value;
+    myaction +='&item='+document.getElementById('item').value;
+    myaction +='&no_rm='+document.getElementById('no_rm').value;
+    myaction +='&nama_pasien='+document.getElementById('nama_pasien').value;
+    myaction +='&is_rekap='+document.getElementById('is_rekap').value;
+    myaction +='&bill='+document.getElementById('bill').value;
+	
+	if(is_excel== 'excel')
+	{
+		myaction +='&is_excel=1';
+		window.location.replace(myaction);
+	}
+	else	
+	{
+		myaction +='&is_excel=0';		
+    	popFullScreen('print.php'+myaction,'Window1','menubar=no,,,toolbar=no');
+	}
+}
+</script>
+<div class="general-container">
+
+    <form name="frmMain" id="frmMain" method="post" class="forms" action="?mod=rehab_medik_menuyes&cmd=lap_penggunaan_obat&{SID}">
+        <header>{TITLE}</header>
+        <div class="padding-10 form-bg">
+
+            <fieldset class="fth">
+                <div>
+                    <label class="float-fix">{Periode}</label>
+                    <input class="float" style="width: 30%;" type='text' name="tgl1" id="tgl1" size="12" maxlength="10" value="{tgl1}" /> 
+                    <span class="float fas fa-calendar-alt append" onClick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+                    <input class="float" style="width: 30%; margin-left: 5px;" type='text' name="tgl2" id="tgl2" size="12" maxlength="10" value="{tgl2}" /> 
+                    <span class="float fas fa-calendar-alt append" onClick="return showCalendar('tgl2', 'dd-mm-y')"></span>
+                </div>
+            </fieldset>
+            <fieldset class="thd">
+                <div id="tduser">
+                    <label>User</label>
+                    {CB_USER}
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div id="asalpasien">
+                    <label>{Asal Pasien}</label>
+                    {CB_ASALPAS}
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div id="namaobat">
+                    <label>{Nama Obat}</label>
+                    <input type='text' name='item' id="item" size="43" value="{VITEM}" />
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div id="rm">
+                    <label>{Nomor Rekam Medis}</label>
+                    <input type='text' name='no_rm' id="no_rm" size="43" value="{VRM}" />
+                </div>
+            </fieldset>
+            <fieldset class="thd">
+                <div id="pasien">
+                    <label>{Nama Pasien}</label>
+                    <input type='text' name='nama_pasien' id="nama_pasien" size="43" value="{VNAMA}" />
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{Detail/Rekap}</label>
+                    {CBREKAP}
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>Bill / Unbill</label>
+                    {CBUNBILL}
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <input name="show" id="show" value="" type="hidden" />
+            <input class="btn btn-default" type='button' value=" Cetak " name="btnView" onclick="preview_print('')" />
+            <input class="btn btn-default" type='button' value=" Simpan Ke Excel " name="btnExcel" onclick="preview_print('excel')" />
+            <input class="btn btn-primary" type='button' value=" Tampil " name="btnSetting" id="login_button" onClick="document.frmMain.show.value=1;document.frmMain.login_button.disabled=true;document.frmMain.login_button.bgcolor='#ABB4CC';document.frmMain.login_button.value='PLEASE WAIT ....';document.frmMain.submit();" />
+        </footer>
+    </form>
+
+    <div  style="display: {SHOW};">
+    <table width="100%" class="typ1 strp">
+        <thead class="multi-header">
+        <tr>
+            <th rowspan="2" >{Tanggal}</th>
+            <th colspan="2">{Pasien}</th>
+            <th colspan="2">{Dokter}</th>
+            <!--th rowspan="2">{DEPT}</th-->
+            <th rowspan="2" >{USER}</th>
+            <th rowspan="2">{Nama Item}</th>
+            <!--th rowspan="2" {VIEWSUPPLIER}>Supplier</th-->
+            <th rowspan="2">{Satuan}</th>
+            <th rowspan="2" >{JML}</th>
+            <th rowspan="2">{Subtotal}</th>
+        </tr>
+        <tr>
+            <th>{No.RM}</th>
+            <th>{Nama}</th>
+            <th>{Nama}</th>
+            <th>{No.Resep}</th>
+        </tr>
+        </thead>
+        <tbody>
+        <!-- BEGIN DYNAMIC BLOCK: list -->
+        <tr>
+            <td align="center">{VTGL}</td>
+            <td align="center">{VNORM}</td>
+            <td>{VNAMA_PASIEN}</td>
+            <td>{VNAMA_DOK}</td>
+            <td align="center">{VNO_RESEP}</td>
+            <!--td>{VDEPARTEMENT}</td-->
+            <td>{VUSER}</td>
+            <td>{VNAMA_ITEM}</td>
+            <!--td {VIEWSUPPLIER}>{VSUPPLIER}</td-->
+            <td>{VSATUAN}</td>
+            <td align="right">{VJML}</td>
+            <td align="right">{VSUBTOTAL}</td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: list -->
+        </tbody>
+        <tfoot>
+        <tr>
+            <td colspan="8" align="right"><b>Total :</b></td>
+            <td align="right">{VTOTAL}</td>
+            <td colspan="4">&nbsp;</td>
+        </tr>
+          <tr><td colspan="13" align="center" class="paging">{PREVNEXT}</td></tr>
+        </tfoot>    
+    </table>
+
+    </div>
+
+</div>
+<script type="text/javascript">
+$(document).ready(function() {
+	var kode_gk     = 86;//cek kode gk untuk fisioterapi di tabel mst_otoritas_d berapa kode_otoritas_d nya, kalau di ganti maka var kode_gk harus di ganti juga	
+		
+    $("#item").autocomplete("?mod=patient_obat&cmd=search_item&kode_gk="+kode_gk, {
+        minChars: 2,
+    	width: 350,
+    	mustMatch: true
+    });
+});
+</script>
+<!-- end lap_penggunaan_obat_rehab.html -->

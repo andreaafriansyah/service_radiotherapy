@@ -1,0 +1,58 @@
+<!-- start stopemployee_nopesangon.html -->
+<script language="JavaScript">
+function checkInput(frm){
+	if(frm.ed_year.value == ""){
+		window.alert("You must fill the Year of End Date");
+		frm.ed_year.focus();
+		return false;
+	}
+	
+	if(isNaN(frm.ed_year.value)){
+		window.alert("You have entered wrong value in the Year Field");
+		frm.ed_year.focus();
+		return false;
+	}
+	
+	if(isNaN(frm.pesangon.value) || frm.pesangon.value == ""){
+		window.alert("You must entered a valid numeric value for Pesangon Field");
+		frm.pesangon.focus();
+		return false;
+	}
+	
+	return true;
+}
+</script>
+<h1>Stop Employee</h1>
+
+<form action="?mod=payroll_person_popup&cmd=act_stopemployee_nopesangon&pid={PID}" method="post" onSubmit="return checkInput(this);">
+  
+  <table width="100%">
+    <tr> 
+      <td width="40%" class="label">NIK</td>
+      <td>{VNIK}</td>
+    </tr>
+    <tr> 
+      <td class="label">Name</td>
+      <td>{VNAME}</td>
+    </tr>
+    <tr>
+      <td class="label">Employee Type</td>
+      <td>{VEMP_TYPE}</td>
+    </tr>
+    <tr> 
+      <td class="label">Starting Date</td>
+      <td>{VSTARTING_DATE}</td>
+    </tr>
+    <tr> 
+      <td class="label">End Date</td>
+      <td> <select name="ed_day">
+			{DAY_MENUITEM}
+        </select> <select name="ed_month">
+			{MONTH_MENUITEM}
+        </select> <input name="ed_year" type="text" value="{VED_YEAR}" size="5" maxlength="4"></td>
+    </tr>
+  </table>
+  <input type="submit" name="Submit" value="OK">
+  <input type="button" name="Submit2" value="Cancel" onClick="window.close();">
+</form>
+<!-- end stopemployee_nopesangon.html -->

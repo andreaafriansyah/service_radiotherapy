@@ -1,0 +1,44 @@
+<!-- start: group_tarif.html -->
+<div class="general-container">
+
+    <form method="get" name="frm" action="" class="forms">
+        <header>{TITILE}</header>
+        <input type="hidden" name="mod" value="pricelist" />
+        <input type="hidden" name="cmd" value="list" />
+        <div class="padding-10 form-bg">
+            <fieldset>
+                <div><label>{Group Tarif}</label><input type="text" name="fgname" id="fgname" value="{fgname}" /></div>
+            </fieldset>
+        </div>
+        <footer>
+            <input class="btn btn-primary" type="submit" value="Search" />
+        </footer>
+    </form>
+
+    <table width="100%" class="typ1 strp">
+        <thead>
+        <tr>
+            <th>No</th>
+            <th><span class="label">{Name}</span></th>
+            <th><span class="label">{Member}</span></th>
+        </tr>
+        </thead>
+        <tbody>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <tr>
+            <td style="text-align: center;">{no}</td>
+            <td>{vname}</td>
+            <td>{vmember}</td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+        <tfoot>
+        	<tr>
+            	<td colspan="3" class="paging">{PREVNEXT}</td>
+        	</tr>
+        </tfoot>
+        </tr>
+    </table>
+
+</div>
+<!-- end: group_tarif.html -->

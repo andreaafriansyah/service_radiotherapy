@@ -1,0 +1,88 @@
+<!-- start kasir_list_transaksi_misc.html -->
+<script language="JavaScript">
+function printPage() { 
+	if(document.all) { 
+		document.all.divButtons.style.visibility = 'hidden'; 
+		/*document.all.prev_next.style.visibility = 'hidden'; */
+		window.print(); 
+		document.all.divButtons.style.visibility = 'visible'; 
+		/*document.all.prev_next.style.visibility = 'visible'; */
+	} else { 
+		document.getElementById('divButtons').style.visibility = 'hidden'; 
+		/*document.getElementById('prevnext').style.visibility = 'hidden'; */
+		window.print(); 
+		document.getElementById('divButtons').style.visibility = 'visible'; 
+		/*document.getElementById('prevnext').style.visibility = 'visible'; */
+	} 
+} 
+</script>
+<link href="images/print.css" rel="stylesheet" type="text/css">
+<table width="800"   >
+  <tr> 
+    <td colspan="2" align="center"> <u>{DAFTAR TRANSAKSI LAIN-LAIN MASUK DI KASIR}</u><br>
+    {TGL1} - {TGL2} </td>
+  </tr>
+  <tr> 
+    <td width="632">{V_COMP_CITY}, {V_NOW}</td>
+    <td width="237" align="right">&nbsp;</td>
+  </tr>
+  <tr> 
+    <td colspan="2">{VOP}</td>
+  </tr>
+  <tr> 
+    <td height="5" colspan="2"></td>
+  </tr>
+  <tr> 
+    <td colspan="2"><TABLE width="1255"    bgcolor="#000000" >
+        <TR >
+          <TH width="25" height="30" >No.</TH>
+          <TH width="70" >{Petugas}</TH>
+          <TH width="70" >{No.Reg}</TH>
+          <TH width="70" height="30" >{Bill No.}</TH>
+          <TH width="120" height="30" >{Tanggal}</TH>
+          <TH width="54" height="30" >{No.RM}</TH>
+          <TH width="190" height="30" >{Nama Pasien}</TH>
+          <TH width="150" >{Doc_Name}</TH>
+          <TH width="200" height="30" >{Keterangan}</TH>
+          <TH width="160" >{Note}</TH>
+          <TH width="90" height="30" >{Amount}</TH>
+        </TR>
+        
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        {PBREAK} 
+        <TR >
+          <TD align="center"><font size="1" face="Arial, Helvetica, sans-serif">{VURUT}</font></TD>
+          <TD align="center" nowrap="nowrap"><font size="1" face="Arial, Helvetica, sans-serif">{VPETUGAS}</font></TD>
+          <TD align="center" nowrap="nowrap"><font size="1" face="Arial, Helvetica, sans-serif">{VNO_VISIT}</font></TD>
+          <TD height="15" align="center" nowrap="nowrap"><font size="1" face="Arial, Helvetica, sans-serif">{VBILL_NO}</font></TD>
+          <TD align="center" nowrap><font size="1" face="Arial, Helvetica, sans-serif">{VTGL}</font></TD>
+          <TD align="center" nowrap="nowrap"><font size="1" face="Arial, Helvetica, sans-serif">{VPID}</font></TD>
+          <TD align="left"><font size="1" face="Arial, Helvetica, sans-serif">{VPASIEN}</font></TD>
+          <TD align="left"><font size="1" face="Arial, Helvetica, sans-serif">{VDOC_NAME}</font></TD>
+          <TD align="left"><font size="1" face="Arial, Helvetica, sans-serif">{VKET}</font></TD>
+          <TD><font size="1" face="Arial, Helvetica, sans-serif">{VNOTE}</font></TD>
+          <TD align="right" nowrap="nowrap"><font size="1" face="Arial, Helvetica, sans-serif">{V_AMOUNT2}</font></TD>
+        </TR>
+        <!-- END DYNAMIC BLOCK: row -->
+        <TR > 
+        <TD height="25" colspan="9" align="right" valign="bottom"><font size="1" face="Arial, Helvetica, sans-serif">{JUMLAH}({Halaman_ini})</font></TD>
+          <TD align="right" valign="bottom" nowrap="nowrap">&nbsp;</TD>
+          <TD height="25" align="right" valign="bottom" nowrap="nowrap"><font size="1" face="Arial, Helvetica, sans-serif">Rp. {V_TOT_AMOUNT}</font></TD>
+        </TR>
+        <TR > 
+          <TD height="15" colspan="9" align="right">&nbsp;</TD>
+          <TD align="right">&nbsp;</TD>
+          <TD height="15" align="right">&nbsp;</TD>
+        </TR>
+        <TR > 
+          <TD height="25" colspan="9" align="right" valign="bottom"><font size="1" face="Arial, Helvetica, sans-serif">{JUMLAH}({Semua})</font></TD>
+          <TD align="right" valign="bottom">&nbsp;</TD>
+          <TD height="25" align="right" valign="bottom"><font size="1" face="Arial, Helvetica, sans-serif">Rp. {V_TOT_ALL}</font></TD>
+        </TR>
+				<!-- BEGIN DYNAMIC BLOCK: modal -->
+				<!-- END DYNAMIC BLOCK: modal -->
+      </TABLE></td>
+  </tr>
+</table>
+<br>
+<!-- end kasir_list_transaksi_misc.html -->

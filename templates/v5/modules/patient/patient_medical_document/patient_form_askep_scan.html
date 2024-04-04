@@ -1,0 +1,116 @@
+<!-- START: patient_form_askep_scan.html -->
+
+<link href="{RELPATH}/js/plugin/file-upload/uploadfile.css" rel="stylesheet">
+
+<div class="row">
+	<section id="widget-grid">
+		<div class="col-sm-12" style="margin: 10px 0;">
+			<div class="col-xs-12 col-sm-2 no-padding">
+				<div class="side-nav no-padding">
+					{NAV}
+				</div>
+			</div>
+
+			<!-- NEW COL START -->
+			<div class="col-xs-12 col-sm-10">
+				{PROFILE_HEADER}
+
+				<div class="row">
+					<div class="col-xs-12 col-sm-12 col-lg12">
+						<!--div class="well well-clr no-padding txt-color-red">
+							<img src="{RELPATH}/img/icons/history.png" alt="Dokumen Pasien" class="header-image">
+							<b class="font-lg">{{Dokumen Pasien}}</b>
+						</div-->
+					</div>
+				</div>
+
+				<section id="widget-grid" class="">
+					<!-- row -->
+					<div class="row">
+						<div class="col-xs-12 col-sm-12 col-md-12 col-lg-12">
+							<ul id="myTab1" class="nav nav-tabs bordered">
+								<li id="tabUpl" class="active">
+									<a href="#Upl" data-toggle="tab" data-id='Upl'>{{Upload Dokumen}}</a>
+								</li>
+								<li id="tabScan" class="hidden">
+									<a href="#Scan" data-toggle="tab" data-id='Scan'>{{Scan Dokumen}}</a>
+								</li>
+							</ul>
+
+							<div id="myTabContent1" class="tab-content clear">
+								<!-- Upload Dokumen -->
+								<div class="tab-pane fade in active" id="Upl">
+									<ul class="reslist" id="idUpl">
+										<div class="jarviswidget clear" id="wid-id-0">
+											<header>
+												<span class="widget-icon"><i class="fa fa-user"></i></span>
+												<h2>{{Upload Dokumen}} <font color="red">*) Only Ext : jpg, png, bmp, tif, jpeg, pdf</font></h2>
+											</header>
+
+											<!-- widget div-->
+											<div style="overflow: hidden;">
+												<!-- widget content -->
+												<div class="widget-body no-padding">
+													<form action="" id="myfrm" enctype="multipart/form-data">
+														<fieldset class="margin-10">
+															<div class="row">
+																<section class="col col-lg-8">
+																	<label class="font-xs txt-color-blueLight"><strong>{{File Upload}}</strong></label>
+																	<label class="input">
+                                  <!--
+																		<input type="file" name="uploadFile" id="uploadFile" class="input-sm" />
+                                  -->
+                                  <div id="fileuploader">[Click to Upload]</div>
+																	</label>
+																</section>
+															</div>
+														</fieldset>
+<!--
+														<footer>
+															<button type="submit" class="btn btn-primary font-xs" id="btnUplDoc" onclick="$('#fileuploader').uploadFile();">{{Simpan}}</button>
+
+															<a class="btn btn-default font-xs" href="#m/patient/patient_medical_document/?pid={PID}&regnum={REGNUM}&regpid={REGPID}" id="btnBack">{{Batal}}</a>
+														</footer>
+-->                            
+													</form>
+												</div>
+												<!-- end widget content -->
+											</div>
+											<!-- end widget div -->
+										</div>
+									</ul>
+								</div>
+								<!-- Upload Dokumen -->
+
+								<!-- Scan Dokumen -->
+								<div class="tab-pane" id="Scan">
+									<ul class="reslist" id="idScan">
+									</ul>
+								</div>
+								<!-- Scan Dokumen -->
+							</div>
+						</div>
+					</div>
+				</section>
+			</div>
+		</div>
+	</section>
+</div>
+
+<!-- MODAL UNTUK MEMUNCULKAN LOADING STATUS -->
+<div id="loading"></div>
+
+<script src="{RELPATH}/js/plugin/file-upload/jquery.form.js"></script>
+<script src="{RELPATH}/js/plugin/file-upload/jquery.uploadfile.min.js"></script>
+<script>
+var myrnd='{RND}';
+</script>
+
+<!--
+<script src="{RELPATH}/js/plugin/file-upload/js/jquery.iframe-transport.js"></script>
+<script src="{RELPATH}/js/plugin/file-upload/js/jquery.fileupload.js"></script>
+-->
+<script src="{RELPATH}/modules/patient/patient_medical_document/upload.js?rnd="+myrnd></script>
+
+
+<!-- END: patient_form_askep_scan.html -->

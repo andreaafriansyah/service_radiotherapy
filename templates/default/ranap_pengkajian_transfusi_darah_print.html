@@ -1,0 +1,191 @@
+<!--start ranap_pengkajian_transfusi_darah_print.html-->
+<script type="text/javascript">
+
+   $(document).ready(function() {
+      {data}
+   });
+
+	function addRow(perawat,
+                  tanggal,
+                  jam,
+                  menit,
+                  sebelum_td,
+                  sebelum_suhu,
+                  sebelum_nadi,
+                  jenis_darah,
+                  limabelas_td,
+                  limabelas_suhu,
+                  limabelas_nadi,
+                  satujam_td,
+                  satujam_suhu,
+                  satujam_nadi,
+                  empatjam_td,
+                  empatjam_suhu,
+                  empatjam_nadi,
+                  reaksi_transfusi,
+                  tipe) {
+
+		var table = document.getElementById("table_data");
+      var rowCount = table.querySelectorAll('*[id^="row_data_'+tipe+'"]').length;
+		//var target = document.getElementById("btn_row_"+tipe);
+                var target = document.getElementById("content_table");
+      var row = document.createElement('tr'); row.setAttribute('id', 'row_data_'+tipe+'_'+rowCount);
+      
+      target.parentNode.appendChild(row, target);
+ 
+		var cell1 = row.insertCell(0);
+      cell1.setAttribute('align', 'center');
+		cell1.innerHTML = tanggal +' &nbsp; '+ jam +":"+ menit;
+
+		var cell2 = row.insertCell(1);
+      cell2.setAttribute('align', 'center');
+		cell2.innerHTML = sebelum_td;
+
+		var cell3 = row.insertCell(2);
+      cell3.setAttribute('align', 'center');
+		cell3.innerHTML = sebelum_suhu;
+
+		var cell4 = row.insertCell(3);
+      cell4.setAttribute('align', 'center');
+		cell4.innerHTML = sebelum_nadi;
+
+		var cell5 = row.insertCell(4);
+      cell5.setAttribute('align', 'center');
+		cell5.innerHTML = jenis_darah;
+
+		var cell6 = row.insertCell(5);
+      cell6.setAttribute('align', 'center');
+		cell6.innerHTML = limabelas_td; 
+
+		var cell7 = row.insertCell(6);
+      cell7.setAttribute('align', 'center');
+		cell7.innerHTML = limabelas_suhu;
+
+		var cell8 = row.insertCell(7);
+      cell8.setAttribute('align', 'center');
+		cell8.innerHTML = limabelas_nadi;
+
+		var cell9 = row.insertCell(8);
+      cell9.setAttribute('align', 'center');
+		cell9.innerHTML = satujam_td;
+
+		var cell10 = row.insertCell(9);
+      cell10.setAttribute('align', 'center');
+		cell10.innerHTML = satujam_suhu;
+
+		var cell11 = row.insertCell(10);
+      cell11.setAttribute('align', 'center');
+		cell11.innerHTML = satujam_nadi;
+
+      var cell12 = row.insertCell(11);
+      cell12.setAttribute('align', 'center');
+      cell12.innerHTML = empatjam_td;
+
+      var cell13 = row.insertCell(12);
+      cell13.setAttribute('align', 'center');
+      cell13.innerHTML = empatjam_suhu;
+
+      var cell14 = row.insertCell(13);
+      cell14.setAttribute('align', 'center');
+      cell14.innerHTML = empatjam_nadi;
+
+      var cell15 = row.insertCell(14);
+      cell15.setAttribute('align', 'center');
+      cell15.innerHTML = reaksi_transfusi;
+
+      var cell16 = row.insertCell(15);
+      cell16.setAttribute('align', 'center');
+      cell16.innerHTML = perawat;
+
+	}
+
+   function printpage(){
+    	document.getElementById('divButtons').style.display='none';
+   	window.print();
+    	window.location.replace('?mod=ranap_pengkajian_perawat_transfusi_darah&cmd=ranap_pengkajian_transfusi_darah&pid={vpid}&regpid={vregpid}');
+  	}
+
+  	function kembalipage(){
+    	window.location.replace('?mod=ranap_pengkajian_perawat_transfusi_darah&cmd=ranap_pengkajian_transfusi_darah&pid={vpid}&regpid={vregpid}');
+  	}
+
+</script>
+
+<div class="print_function" id="divButtons">
+  <input id="print" name="print" type="button" value = "&nbsp;&nbsp;&nbsp;Kembali&nbsp;&nbsp;&nbsp;" onclick="kembalipage();" />
+  <input id="print" name="print" type="button" value = "&nbsp;&nbsp;&nbsp;Print&nbsp;&nbsp;&nbsp;" onclick="printpage();" />
+</div>
+
+<div class="print" id="content">
+<div align="right" style="text-align:left; width:100%;">
+   <br />
+   <table width="100%" border="2" cellspacing="3" cellpadding="3">
+      <tr>
+         <td rowspan="3" align="center" width="15%">
+            <img src="{VLOGO_PRINT}" width="80" /> <br /><br />
+            <b>{VCOMPANY_NAME}</b> <br />
+         </td>
+         <td rowspan="3" align="center" valign="top" width="50%">
+            <br />
+            <br />
+            <br />
+            <b><h1>MONITORING PASIEN TRANSFUSI DARAH</h1></b>
+         </td>
+         <td align="left" width="30%">
+		<br />
+            Nama &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; : &nbsp;&nbsp;&nbsp; {nama}
+         </td>
+      </tr>
+      <tr>
+         <td align="left">
+		<br />
+            No. RM &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; : &nbsp;&nbsp;&nbsp; {no_rm}
+         </td>
+      </tr>
+      <tr>
+         <td align="left">
+		<br />
+            Tgl. Lahir &nbsp;&nbsp; : &nbsp;&nbsp;&nbsp; {tgl_lahir}
+         </td>
+      </tr>
+      <tr>
+         <td align="center" style="background:yellow;" colspan="3">
+            Tampilkan barcot bila tersedia
+         </td>
+      </tr>
+   </table>
+</div>
+
+<table id="table_data" width="100%" border="2" cellspacing="3" cellpadding="3">
+   <thead>
+      <tr>
+         <th rowspan="2" nowrap="nowrap">JAM / TANGGAL<BR /> DARAH DITERIMA</th>
+         <th colspan="3">SEBELUM TRANSFUSI</th>
+         <th rowspan="2">JENIS DARAH</th>
+         <th colspan="3">15 MENIT SETELAH<BR />DARAH MASUK</th>
+         <th colspan="3">1 JAM SETELAH<BR />DARAH MASUK</th>
+         <th colspan="3">4 JAM SETELAH<BR />DARAH MASUK</th>
+         <th rowspan="2">REAKSI TRANSFUSI</th>
+         <th rowspan="2">NAMA PERAWAT<BR />DOKTER JAGA</th>
+      </tr>
+      <tr>
+         <th>TD</th>
+         <th>SUHU</th>
+         <th>NADI</th>
+         <th>TD</th>
+         <th>SUHU</th>
+         <th>NADI</th>
+         <th>TD</th>
+         <th>SUHU</th>
+         <th>NADI</th>
+         <th>TD</th>
+         <th>SUHU</th>
+         <th>NADI</th>
+      </tr>
+   </thead>
+   <tbody id="content_table">
+   </tbody>
+</table>
+</div>
+<!--end ranap_pengkajian_transfusi_darah_print.html-->
+

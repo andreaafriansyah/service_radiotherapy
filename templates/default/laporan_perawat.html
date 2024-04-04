@@ -1,0 +1,270 @@
+<!-- START: laporan_perawat.html -->
+
+<script src="assets/scripts/jquery.maskedinput.js" type="text/javascript"></script>
+<!--script type="text/javascript" src="assets/tinymce/jscripts/tiny_mce/tiny_mce.js"></script>
+<script type="text/javascript">
+    tinyMCE.init({
+        // General options
+        mode : "textareas",
+        theme : "advanced",
+        plugins : "table",
+        width : "300",
+        height: "185",
+
+        // use <br> on enter
+        forced_root_block : false,
+        force_br_newlines : true,
+        force_p_newlines : false,
+            plugins : "pagebreak,style,layer,table,save,advhr,advimage,advlink,emotions,iespell,inlinepopups,insertdatetime,preview,media,searchreplace,print,contextmenu,paste,directionality,fullscreen,noneditable,visualchars,nonbreaking,xhtmlxtras,template,wordcount,advlist,autosave",
+
+        // Theme options
+        theme_advanced_buttons1 : "bold,italic,underline,strikethrough,|,justifyleft,justifycenter,justifyright,justifyfull,|,outdent,indent,blockquote,|,formatselect,fontselect,fontsizeselect,|",
+        theme_advanced_buttons2 : "undo,redo,|,insertdate,inserttime,|,forecolor,backcolor,|,tablecontrols,|,hr,removeformat,visualaid,|,sub,sup,|,cleanup,code,|,preview,fullscreen",
+        theme_advanced_buttons3 : "",
+        // theme_advanced_buttons4 : "",
+        theme_advanced_toolbar_location : "top",
+        theme_advanced_toolbar_align : "left",
+        theme_advanced_statusbar_location : "bottom",
+        theme_advanced_resizing : true,
+
+        // Example content CSS (should be your site CSS)
+        content_css : "css/content.css",
+
+        // Drop lists for link/image/media/template dialogs
+        template_external_list_url : "lists/template_list.js",
+        external_link_list_url : "lists/link_list.js",
+        external_image_list_url : "lists/image_list.js",
+        media_external_list_url : "lists/media_list.js",
+
+        // Style formats
+        style_formats : [
+            {title : 'Bold text', inline : 'b'},
+            {title : 'Red text', inline : 'span', styles : {color : '#ff0000'}},
+            {title : 'Red header', block : 'h1', styles : {color : '#ff0000'}},
+            {title : 'Table styles'},
+        ],
+
+        // Replace values for the template plugin
+        template_replace_values : {
+            username : "Some User",
+            staffid : "991234"
+        }
+    });
+</script-->
+
+<script language="JavaScript">
+    jQuery(function($)
+    {
+        $("#jam").mask("99:99");
+    });
+    // {{{ changeSubmited()
+
+    /**
+    * Change appearence of submit button on ed.
+    *
+    * @param object btn Button object.
+    *
+    * @todo fix this functions.
+    */
+    /*
+    function submit_form (frm)
+    {
+        frm.submit.bgcolor = '#ABB4CC';
+        frm.submit.value =  'PLEASE WAIT...';
+        frm.submit.disabled = true;
+        return true;
+    }
+    */
+
+    // }}}
+    // {{{ disable_formSOAP()
+
+    /**
+    * Disable SOAP form.
+    *
+    * @param object frm Form object.
+    *
+    * @throw alert
+    */
+    function disable_formSOAP (frm)
+    {
+        frm.tanggal.disabled = true;
+        frm.catatan.disabled = true;
+        // frm.submit.disabled = true;
+
+        alert('{Anda Tidak Bisa Input Data Untuk Registrasi Pasien yang Lalu} !');
+    }
+
+    // }}}
+    // {{{ check_form()
+
+    /**
+    * Validate form.
+    *
+    * @param object form From object
+    *
+    * @return bool TRUE if form fields are valid, otherwise FALSE.
+    */
+    function check_formAddSOAP (frm)
+    {
+        if (!checkBlank(frm.catatan, frm.kd_shift)) return false;
+
+        return true;
+    }
+
+    // }}}
+    // {{{ swap_applet()
+
+    /**
+    * Show/Hide applet object.
+    */
+
+    var applet_visible = false;
+
+    function swap_applet ()
+    {
+        if (!applet_visible)
+        {
+            applet_visible = true;
+            document.all('applet_div', 0).style.display = '';
+        }
+        else
+        {
+            applet_visible = false;
+            document.all('applet_div', 0).style.display = 'none';
+        }
+    }
+
+    function isi_formula (isi)
+    {
+        frm = MWJ_findObj('frm_soap');
+        var a = new String(isi);
+        obj = frm.resep;
+        // var b = a.replace('<', '\n');
+
+        obj.value = a;
+    }
+
+    function put_o_mata (isi)
+    {
+        frm = MWJ_findObj('frm_soap');
+        obj = frm.diagnosa_o;
+
+        obj.value = isi;
+    }
+
+    // }}}
+    function printPreview ()
+    {
+        var data = '';
+        data += '&pid={PID}';
+        data += '&regpid={REGPID}';
+        data += '&is_print=t';
+
+        popFullScreen('?mod=print_patient_ops_select_diagnosa_perawat'+data);
+    }
+</script>
+
+<!--
+<h1>{Data_Dasar_Medis}</h1>
+form name="frm_soap" id="frm_soap" action="?mod=patient_ops&cmd=add_diagnosa_perawat&regpid={REGPID}&pid={PID}" method="post" onSubmit="return check_formAddSOAP(this);">
+-->
+
+<form name="frm_soap" id="frm_soap" method="POST" action="?mod=patient_ops&cmd=add_diagnosa_perawat&regpid={REGPID}&pid={PID}" class="forms">
+    <input type="hidden" name="tipe_rawat" value="{VTIPERAWAT}" />
+    <input type="hidden" name="odid" value="{ODID}" />
+    <input type="hidden" name="from" id="from" />
+
+    <header>{{Catatan Perawat}}</header>
+
+    <table width="100%" class="typ1 strp" {hide_newsoap}>
+        <thead>
+            <tr>
+                <th align="center">{Tanggal}</th>
+                <th width="25%">{Catatan}</th>
+                <!-- <th width="25%" align="center">{Tindakan}</th> -->
+                <th align="100">{{Nurse}}</th>
+                <th align="center">{{Shift}}</th>
+                <th align="center">{{Create Time}}</th>
+                <th align="center">&nbsp;</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr>
+                <td align="center">
+                    {DATE}<br />
+                    {TIME}
+                </td>
+                <td>{C}</td>
+                <!-- <td>{VTINDAKAN}</td> -->
+                <td align="center">
+                    {vnurse}<br />
+                    Entry by : <em>{VENTRY}</em>
+                </td>
+                <td align="center">{vshift}</td>
+                <td align="center">{vctime}</td>
+                <td align="center">{HPS}</td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+    </table>
+
+    <div class="form-bg padding-10">
+        <fieldset class="fth">
+            <div>
+                <label class="float-fix">{{Tanggal Catatan}}</label>
+                <input class="float" style="width: 32%; text-align: center;" type="text" name="tanggal" value="{DATENOW}" readonly="" />
+                <span class="float append fas fa-calendar-alt" onclick="return showCalendar('tanggal', 'dd-mm-y')"></span>
+            </div>
+        </fieldset>
+
+        <fieldset class="fth">
+            <div>
+                <label class="float-fix">{{Jam Catatan}}</label>
+                <input type="text" style="width: 20%; text-align: center;" name="jam" id="jam" value="{TIMENOW}" />
+            </div>
+        </fieldset>
+
+        <fieldset class="fth">
+            <div>
+                <label>{{Nurse}}</label>
+                {nurse}
+            </div>
+        </fieldset>
+
+        <fieldset class="fth">
+            <div>
+                <label>{{Shift}}</label>
+                {shift}
+            </div>
+        </fieldset>
+
+        <fieldset>
+            <div>
+                <label>{{Catatan}}</label>
+                <textarea name="catatan" id="catatan" onKeyDown="if (event.keyCode == 9){getElementById('frm_soap').diagnosa_o.focus();return false;}">{CATATAN}</textarea>
+            </div>
+        </fieldset>
+
+        <!--fieldset>
+            <div>
+                <label>{{Tindakan}}</label>
+                <textarea name="tindakan" id="tindakan" onKeyDown="if (event.keyCode == 9){getElementById('frm_soap').diagnosa_o.focus();return false;}"></textarea>
+            </div>
+        </fieldset-->
+    </div>
+
+    <footer>
+        <input class="btn btn-primary" type="submit" name="submit" value="{Simpan}" />
+        <input class="btn btn-default" type="button" value="{{Print Preview}}" onclick="printPreview();" />
+        <input class="btn btn-default" type="button" name="button" value=" {TUTUP}" onClick="window.close();" style="display: {POPUP};" />
+    </footer>
+</form>
+
+<script type="text/javascript">
+    if ('{hide_newsoap}' != '')
+        document.getElementById('from').value = 'newsoap';
+</script>
+
+<!-- END: laporan_perawat.html -->

@@ -1,0 +1,44 @@
+<!-- start updol_satuan.html -->
+<script language="JavaScript">
+function plwait(tipe)
+{
+	//kalau upload maka cek file
+	if(tipe=='upload'){
+		var file = $('#file').val();
+		if(file==''){
+			$('#file').focus();
+			$('#file').css('backgroundColor', '#f5deb3');
+			alert('File belum dipilih!');
+			return false;
+		}else{
+			var lastFour = file.substr(file.length - 4);
+			var mustxls  = lastFour.toUpperCase()
+			if(mustxls!='.XLS'){
+				alert('File harus berextensi XLS');
+				return false;
+			}
+			$('#btnup').val('Please wait...');
+			$('#btnup').attr('disabled','true');
+		}		
+	}
+	$('#tipe').val(tipe); //isi tipe dengan tipe
+	$('#frm').submit();
+}
+</script>
+<form name="frm" id="frm" method="post" action="?mod=migrasi_panel&cmd=act_updol_satuan&{SID}" enctype="multipart/form-data" style="width:100%;" class="forms">
+<header>Upload Download Satuan Barang</header>
+<table width="100%" class="typ1 strp"> 
+<tr>
+	<td class="label" width="80px">File Upload</td>
+    <td><input name="file" id="file" type="file" size="40" />&nbsp;(*.XLS)</td>
+</tr>
+</table>
+<footer>
+	<input type="hidden" name="tipe"   id="tipe" />
+	<input type="button" name="btnup"  id="btnup"  value="Upload" onClick="plwait('upload');" class="btn btn-primary" />
+	<input type="reset"  name="btnres" id="btnres" value="Reset" class="btn btn-default" />
+	<input type="button" name="btndl"  id="btndl"  value="Download" style="float:left" onclick="plwait('download');" class="btn btn-primary" /> 
+</footer>
+</form>
+<div id="msg" style="display:none; visibility:hidden;">Please Wait</div>
+<!-- end updol_satuan.html -->

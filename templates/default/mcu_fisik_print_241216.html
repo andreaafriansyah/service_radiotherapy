@@ -1,0 +1,438 @@
+<!--start mcu_fisik_print.html-->
+<div class="print_function">
+	<input type="button" value="PRINT" onclick="window.print();" />
+</div>
+<!-- B: Print Render -->
+<div class="print">
+
+<h1>
+    <div>
+        Medical Record Number
+        <span>{VNOREKMED}</span>
+    </div>
+    Pemeriksaan Fisik
+    <span>Physical Examination</span>
+</h1>
+
+<table width="100%" class="twin">
+    <tbody>
+		<tr>
+            <td width="20%" class="label">
+                Berat Badan <span>Weight </span>
+            </td>
+            <td>
+                {VCOL[5]} kg            </td>
+            <td width="20%" class="label">
+                Tinggi Badan <span>Height </span>
+            </td>
+            <td>{VCOL[4]} cm </td>
+        </tr>
+		<tr>
+            <td width="20%" class="label">
+                Tekanan Darah <span>Blood Pressure </span>
+            </td>
+            <td>
+                {VCOL[0]} mmHg            </td>
+            <td width="20%" class="label">
+                Denyut Nadi <span>Pulse rate </span>
+            </td>
+            <td>{VCOL[1]} x / menit</td>
+        </tr>
+		
+		
+		
+       
+        <tr>
+            <td class="label">
+                Suhu <span>Tspanperature</span>
+            </td>
+            <td>
+                {VCOL[2]} &ordm; C
+            </td>
+            <td class="label">
+                Frekuensi Pernafasan <span>Respiratory rate</span>
+            </td>
+            <td>
+                {VCOL[3]} x / menit
+            </td>
+        </tr>
+        
+        <tr>
+            <td class="label">
+                Massa Indeks Tubuh <span>Body Mass Index</span>
+            </td>
+            <td>
+                {VCOL[41]} kg/m<sup>2</sup>
+            </td>
+            <td class="label">
+                Kepala <span>Head</span>
+            </td>
+            <td>
+                {VCOL[53]}
+            </td>
+        </tr>
+        <tr style="display: none">
+            <td class="label">
+                Mata <span>Eyes</span>
+            </td>
+            <td>
+                {VCOL[54]}
+            </td>
+            <td class="label">
+                Hidung <span> Nose</span>
+            </td>
+            <td>
+                {VCOL[55]}
+            </td>
+        </tr>
+        <tr style="display:none">
+            <td class="label">
+                Telinga <span>Ear</span>
+            </td>
+            <td>
+                {VCOL[56]}
+            </td>
+            <td class="label">
+                Leher <span>Neck</span>
+            </td>
+            <td>
+                {VCOL[57]}
+            </td>
+        </tr>
+        <tr style="display:none">
+            <td class="label">
+                Tenggorokan <span>Throat</span>
+            </td>
+            <td>
+                {VCOL[58]}
+            </td>
+            <td class="label">
+                Rongga Dada <span>Thorax</span>
+            </td>
+            <td>
+                {VCOL[59]}
+            </td>
+        </tr>
+        <tr style="display:none">
+            <td class="label">
+                Paru-paru <span>Lungs</span>
+            </td>
+            <td>
+                {VCOL[60]}
+            </td>
+            <td class="label">
+                Jantung <span>Heart </span>
+            </td>
+            <td>
+                {VCOL[61]}
+            </td>
+        </tr>
+        <tr style="display:none">
+            <td class="label">
+                Perut <span>Abdomen</span>
+            </td>
+            <td>
+                {VCOL[62]}
+            </td>
+            <td class="label">
+                Ekstrspanitas <span>Extrspanity</span>
+            </td>
+            <td>
+                {VCOL[63]}
+            </td>
+        </tr>
+        <tr>
+            <td colspan="4">
+				<table width="100%">
+                <tr>
+                    <td colspan="4" class="group">
+                        MATA / EYES                    </td>
+                </tr>
+				<tr>
+                    <td class="label">
+                        Mata / Eyes</td>
+					<td colspan="2">{VCOL[54]}   </td>	
+				  </tr>
+                <tr >
+                    <td class="label">                    </td>
+                    <td align="center" class="label" width="25%">
+                        Mata Kanan / Right Eye                    </td>
+                    <td align="center" class="label">
+                        Mata Kiri / Left Eye                    </td>
+                </tr>
+                <tr>
+                    <td width="40%">Kacamata Sendiri <SPAN> Own glasses</SPAN></td>
+                    <td align="center">
+                        ({ceklist[64]})  Kanan <SPAN>Right</SPAN></td>
+                    <td align="center">
+                        ({ceklist[65]})  Kiri    <SPAN>Left</SPAN>           </td>
+                </tr>
+				<tr>
+                    <td width="40%">Tanpa Kacamata<SPAN> Without glasses</SPAN></td>
+                    <td align="center">
+                        ({ceklist[66]})  Kanan <SPAN>Right</SPAN></td>
+                    <td align="center">
+                        ({ceklist[67]})  Kiri   <SPAN>Left</SPAN>            </td>
+                </tr>
+				<tr>
+                    <td width="40%">Koreksi Dengan Kacamata<SPAN> Corrected with glasses</SPAN></td>
+                    <td align="center">
+                        ({ceklist[68]})  Kanan <SPAN>Right</SPAN></td>
+                    <td align="center">
+                        ({ceklist[69]})  Kiri   <SPAN>Left</SPAN>            </td>
+                </tr>
+				<tr>
+                    <td width="40%">Presbiopia <SPAN> presbyopia</SPAN></td>
+                    <td colspan="2" >{VCOL[70]}</td>
+                  </tr>
+				<tr>
+                    <td width="40%">Anterior segment <SPAN></SPAN></td>
+                    <td colspan="2" > ({VCHECK_T_71}) Normal &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;({VCHECK_F_71}) Abnormal </td>
+				  </tr>
+				<tr>
+                    <td width="40%">Posterior segment <SPAN></SPAN></td>
+                    <td colspan="2" >({VCHECK_T_72}) Normal &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;({VCHECK_F_72}) Abnormal </td>
+                  </tr>
+				<tr>
+                    <td width="40%">Tekanan bola mata  <SPAN></SPAN></td>
+                    <td colspan="2" >({VCHECK_T_73}) Normal &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;({VCHECK_F_73}) Abnormal </td>
+                  </tr>
+				<tr>
+                    <td width="40%">Daya lihat warna <SPAN></SPAN></td>
+                    <td colspan="2" >({VCHECK_T_74}) Normal &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;({VCHECK_F_74}) Abnormal </td>
+                  </tr>
+                </table>
+							
+			
+				<table width="100%">
+                <tr>
+                    <td colspan="4" class="group">
+                        KULIT / SKIN                    </td>
+                </tr>
+                <tr>
+                    <td width="40%" class="label">Kulit  <SPAN> skin</SPAN>                  </td>
+                    <td width="25%">({VCHECK_T_75}) Normal &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;({VCHECK_F_75}) Abnormal </td>
+                    <td >{VCOL[76]}</td>
+                </tr>
+                </table>
+				
+				<table width="100%">
+                <tr>
+                    <td colspan="4" class="group">
+                        TELINGA / EARS </td>
+                </tr>
+                <tr>
+                    <td width="40%" class="label">Telinga <SPAN> ears </SPAN></td>
+                    <td width="25%">({VCHECK_T_77}) Normal &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;({VCHECK_F_77}) Abnormal </td>
+                    <td rowspan="2" >{VCOL[78]}</td>
+                </tr>
+				<tr>
+                    <td width="40%" class="label">Tes pendengaran <SPAN> hearing test </SPAN></td>
+                    <td width="25%">({VCHECK_T_79}) Normal &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;({VCHECK_F_79}) Abnormal </td>
+                  </tr>
+                </table>
+				<table width="100%">
+                <tr>
+                    <td colspan="4" class="group">
+                        HIDUNG / NOSE                    </td>
+                </tr>
+                <tr>
+                    <td width="40%" class="label">Hidung  <SPAN> nose</SPAN>                  </td>
+                    <td width="25%">({VCHECK_T_12}) Normal &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;({VCHECK_F_12}) Abnormal </td>
+                    <td >{VCOL[55]}</td>
+                </tr>
+                </table>
+				<table width="100%">
+                <tr>
+                    <td colspan="4" class="group">
+                        MULUT / MOUTH</td>
+                </tr>
+                <tr>
+                    <td width="40%" class="label">Mulut  <SPAN> mouth</SPAN>                  </td>
+                    <td width="25%">({VCHECK_T_14}) Normal &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;({VCHECK_F_14}) Abnormal </td>
+                    <td >{VCOL[80]}</td>
+                </tr>
+                </table>
+				<table width="100%">
+                <tr>
+                    <td colspan="4" class="group">
+                        LIDAH / TONGUE</td>
+                </tr>
+                <tr>
+                    <td width="40%" class="label">Lidah  <SPAN> tongue</SPAN>                  </td>
+                    <td width="25%">({VCHECK_T_13}) Normal &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;({VCHECK_F_13}) Abnormal </td>
+                    <td >{VCOL[43]}</td>
+                </tr>
+                </table>
+				<table width="100%">
+                <tr>
+                    <td colspan="4" class="group">
+                        TENGGOROKAN / TRHOAT </td>
+                </tr>
+                <tr>
+                    <td width="40%" class="label">Tenggorokan <SPAN> throat </SPAN></td>
+                    <td width="25%">({VCHECK_T_10}) Normal &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;({VCHECK_F_10}) Abnormal </td>
+                    <td rowspan="3" >{VCOL[57]}</td>
+                </tr>
+				<tr>
+                    <td width="40%" class="label">Pharynx </td>
+                    <td width="25%">({VCHECK_T_18}) Normal &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;({VCHECK_F_18}) Abnormal </td>
+                  </tr>
+				<tr>
+                    <td width="40%" class="label">Tonsil </td>
+                    <td width="25%">({VCHECK_T_19}) Normal &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;({VCHECK_F_19}) Abnormal </td>
+                  </tr>  
+                </table>
+				<table width="100%">
+                <tr>
+                    <td colspan="4" class="group">
+                        LEHER / NECK</td>
+                </tr>
+                <tr>
+                    <td width="40%" class="label">Leher <SPAN> neck</SPAN></td>
+                    <td width="25%">({VCHECK_T_20}) Normal &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;({VCHECK_F_20}) Abnormal </td>
+                    <td rowspan="2" >{VCOL[58]}</td>
+                </tr>
+				<tr>
+                    <td width="40%" class="label">Kalenjar tiroid <SPAN> tyroid gland</SPAN></td>
+                    <td width="25%">({VCHECK_T_21}) Normal &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;({VCHECK_F_21}) Abnormal </td>
+                  </tr>
+                </table>
+				<table width="100%">
+                <tr>
+                    <td colspan="4" class="group">
+                        KALENJAR GETAH BENING / LYMPHATIC SYSTEM</td>
+                </tr>
+                <tr>
+                    <td width="40%" class="label">Kalenjar getah bening <SPAN> lymphatic system</SPAN></td>
+                    <td width="25%"> </td>
+                    <td rowspan="4" >{VCOL[59]}</td>
+                </tr>
+				<tr>
+                    <td width="40%" >Kalenjar leher <SPAN> cervical nodes</SPAN></td>
+                    <td width="25%">({VCHECK_T_22}) Tidak Teraba &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;({VCHECK_F_22}) Membesar</td>
+                  </tr>
+				  
+				<tr>
+                    <td width="40%" >Kalenjar aksila <SPAN> axillary nodes</SPAN></td>
+                    <td width="25%">({VCHECK_T_11}) Tidak Teraba &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;({VCHECK_F_11}) Membesar</td>
+                  </tr>
+				<tr>
+                    <td width="40%" >Kalenjar inguinal <SPAN> inguinal nodes</SPAN></td>
+                    <td width="25%">({VCHECK_T_42}) Tidak Teraba &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;({VCHECK_F_42}) Membesar</td>
+                  </tr>
+                </table>
+				<table width="100%">
+                <tr>
+                    <td colspan="4" class="group">
+                        DADA / THORAX </td>
+                </tr>
+                <tr>
+                    <td width="40%" class="label">Dada <SPAN> thorax </SPAN></td>
+                    <td width="25%"></td>
+                    <td rowspan="4" >{VCOL[60]}</td>
+                </tr>
+				<tr>
+                    <td width="40%" class="label">Paru-paru <span> lungs  </span> </td>
+                    <td width="25%">({VCHECK_T_15}) Normal &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;({VCHECK_F_15}) Abnormal </td>
+                  </tr>
+				<tr>
+                    <td width="40%" class="label">Spirometri <span> spirometry </span> </td>
+                    <td width="25%">({VCHECK_T_16}) Normal &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;({VCHECK_F_16}) Abnormal </td>
+                  </tr>  
+				<tr>
+                    <td width="40%" class="label">Jantung <span> heart </span> </td>
+                    <td width="25%">({VCHECK_T_17}) Normal &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;({VCHECK_F_17}) Abnormal </td>
+                  </tr> 
+                </table>
+				<table width="100%">
+                <tr>
+                    <td colspan="4" class="group">
+                        PERUT / ABDOMEN</td>
+                </tr>
+                <tr>
+                    <td width="40%" class="label">Perut <SPAN> abdomen</SPAN></td>
+                    <td width="25%"></td>
+                    <td rowspan="3" >{VCOL[62]}</td>
+                </tr>
+				<tr>
+                    <td width="40%" class="label">Hati <span> liver</span> </td>
+                    <td width="25%">({VCHECK_T_31}) Tidak Teraba &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;({VCHECK_F_31}) Membesar </td>
+                  </tr>
+				<tr>
+                    <td width="40%" class="label">Limpa <span> spleen</span> </td>
+                    <td width="25%">({VCHECK_T_32}) Tidak Teraba &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;({VCHECK_F_32}) Membesar </td>
+                  </tr> 
+		<tr>
+                    <td colspan="4" class="group">
+                        GINJAL / KIDNEYS</td>
+                </tr>
+				<tr >
+                    <td class="label">                    </td>
+                    <td align="center" class="label" width="25%">
+                        Ginjal Kanan / Right Kidneys                    </td>
+                    <td align="center" class="label">
+                        Ginjal Kiri / Left Kidneys                    </td>
+                </tr>
+                <tr>
+                    <td width="40%">Ginjal <SPAN> kidneys</SPAN></td>
+                    <td align="center">
+                        ({VCHECK_T_34}) Tidak Teraba &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;({VCHECK_F_34}) Membesar</td>
+                    <td align="center">
+                        ({VCHECK_T_35}) Tidak Teraba &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;({VCHECK_F_35}) Membesar       </td>
+                </tr> 
+                </table>
+				<table width="100%">
+                <tr>
+                    <td colspan="4" class="group">
+                        LENGAN DAN TANGAN / ARMS AND HANDS</td>
+                </tr>
+                <tr>
+                    <td width="40%" class="label">Lenngan dan tangan  <SPAN> arms and hands</SPAN>                  </td>
+                    <td width="25%">({VCHECK_T_23}) Normal &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;({VCHECK_F_23}) Abnormal </td>
+                    <td ></td>
+                </tr>
+                </table>
+				<table width="100%">
+                <tr>
+                    <td colspan="4" class="group">
+                        TUNGKAI DAN KAKI / LEGS AND FEET</td>
+                </tr>
+                <tr>
+                    <td width="40%" class="label">Tungkai dan kaki  <SPAN> legs and feet</SPAN>                  </td>
+                    <td width="25%">({VCHECK_T_24}) Normal &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;({VCHECK_F_24}) Abnormal </td>
+                    <td ></td>
+                </tr>
+                </table>
+				<table width="100%">
+                <tr>
+                    <td colspan="4" class="group">
+                        SUSUNAN SARAF / NERVOUS SYSTEM</td>
+                </tr>
+                <tr>
+                    <td width="40%" class="label">Susunan saraf  <SPAN> nervous system</SPAN>                  </td>
+                    <td width="25%">({VCHECK_T_25}) Normal &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;({VCHECK_F_25}) Abnormal </td>
+                    <td ></td>
+                </tr>
+                </table>
+				
+				
+				
+				
+               
+          </td>
+        </tr>
+        <tr>
+            <td class="label">
+                KELAINAN LAIN YANG DITEMUKAN <span>OTHER ABNORMAL FINDINGS</span>
+            </td>
+            <td colspan="3">
+                {VCOL[51]}
+            </td>
+        </tr>
+    </tbody>
+</table>
+
+</div>
+<!-- E: Print Render -->
+<!--end mcu_fisik_print.html-->

@@ -1,0 +1,64 @@
+<!-- start eclaim_code_setup.html -->
+<style type="text/css">
+    #form, #tbl-data {
+        width: 50%;
+        margin: auto;
+    }
+    #tbl-data {
+        margin-top: 20px;
+    }
+    #note {
+        width: 51%;
+        margin: auto;
+        margin-top: 20px;
+        font-size: 0.8em; 
+        color:#F00; 
+        font-style:italic
+    }
+</style>
+<div class="general-container">
+    <form id="form" class="forms">
+        <header>Coder Setup</header>
+        <footer>
+            <input id="btn-add" class="btn btn-primary" type="button" value="Tambah Coder" />
+        </footer>
+    </form>
+    <table id="tbl-data" width="100%" class="typ1 strp">
+        <thead>
+            <tr>
+                <th>No</th>
+                <th>Nama Coder</th>
+                <th>E-Klaim NIK</th>
+                <th>Fungsi</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr>
+                <td>{VNO}</td>
+                <td>{CODER}</td>
+                <td>{NIK}</td>
+                <td>&nbsp;
+                    <a href="?mod=eklaim&cmd=add_edit_coder&eccid={ECCID}">
+                    <img src="images/edit.gif"  height="17px" style="cursor:pointer;" />
+                    </a>
+                </td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+    </table>
+    <div id="note">
+        <span>
+            <strong>Nb :</strong> 
+            Untuk Bridging dengan Eklaim, NIK Coder Harus sama dengan yang ada di E-Klaim <strong>( Personel->Registration )</strong></span>
+        </span>
+    </div>
+</div>
+<script type="text/javascript">
+    $(function(){
+        $('#btn-add').click(function(){
+            window.location.replace('index.php?mod=eklaim&cmd=add_edit_coder&eccid=');
+        });
+    });
+</script>
+<!-- end eclaim_code_setup.html -->

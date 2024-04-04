@@ -1,0 +1,50 @@
+<!-- start masterdata.dept_lokasi_plasma.html -->
+<div class="general-container">
+
+    <form action="?mod=masterdata_plasma&{MYSID}" name="addform" method="post" class="forms">
+        <input type="hidden" name="act" value="add" /> 
+        <input type="hidden" name="plid" value="{PLID}" /> 
+        <header>{Setup Lokasi Plasma}</header>
+        <div class="padding-10 form-bg">
+            <fieldset>
+                <div>
+                    <label>{Nama Lokasi Plasma}</label>
+                    <input name="plname" type="text" id="plname" value="{VPLNAME}" />
+                </div>
+            </fieldset>
+            <fieldset>
+                <div>
+                    <label>Username Lokasi Plasma</label>
+                    {CBPLASMA}
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <input class="btn btn-primary" name="popupPlasma" type="submit" id="popupPlasma"  value="{SUBMIT}" />
+        </footer>
+    </form>
+
+    <table width="100%" class="typ1 strp">
+        <div class="header">{Daftar Lokasi Plasma}</div>
+        <thead>
+        <tr>
+        <th width="1%" height="25">{No}</th>
+        <th>{Nama}</th>
+        <th colspan="2" width="5%">{Fungsi}</th>
+        </tr>
+        </thead>
+        <tbody>
+        <!-- BEGIN DYNAMIC BLOCK: row -->	
+        <tr>
+        <td>{VNO}</td>
+	<!-- <td ><a href="?mod=masterdata_dept_plasma_popup&cmd=daftar_dept_plasma&plid={PLID}&{MYSID}" onclick="NewWindow(this.href, 'SettingDeptPlasma', 600, 600, 'yes');return false;">{VPLNAME}</a></td> -->
+        <td >{VPLNAME}</td>
+	<td><input class="btn btn-small btn-default" name="bEdit" type="button" id="bEdit" value="Edit" onclick="window.location.replace('?mod=masterdata_plasma&plid={PLID}&{MYSID}');" /></td>
+        <td ><input class="btn btn-small btn-default" name="bDel" type="button" id="bDel" value="Delete" onclick="if(confirm('{Hapus data ini} ?')) window.location.replace('?mod=masterdata_plasma&act=del&plid={PLID}&{MYSID}');" /></td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: row -->	
+        </tbody>
+    </table>
+
+</div>
+<!-- end masterdata.dept_lokasi_plasma.html -->

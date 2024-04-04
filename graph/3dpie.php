@@ -1,0 +1,20 @@
+<?php
+
+$jdir = dirname(__FILE__) . "/../classes/jpgraph";
+require(dirname(__FILE__) . "/../config/config.inc.php");
+include ("$jdir/jpgraph.php");
+include ("$jdir/jpgraph_pie.php");
+include ("$jdir/jpgraph_pie3d.php");
+
+include ("$jdir/jpgraph.inc.php");
+
+session_start();
+session_register("rawdata");
+
+$img = new JPGraph;
+$img->loadData();
+
+// Display the graph
+$img->print_image();
+//@session_destroy();
+?>

@@ -1,0 +1,33 @@
+<!-- START: user_search_form.html -->
+
+<script type="text/javascript">
+    function submit_search_user ()
+    {
+        pattern = document.frm_user_search.search_user_pattern.value;
+        window.opener.location.replace('?mod=masterdata_user&cmd=search_user&pattern='+ pattern +'&is_replace=1&{SID}');
+
+        return false;
+    }
+</script>
+
+<div class="popwrap">
+    <form name="frm_user_search" method="POST" action="?mod=masterdata_usersearch&cmd=search_user&{SID}" class="forms">
+        <header>{Cari} {{User}}</header>
+
+        <div class="form-bg padding-10">
+            <fieldset>
+                <div>
+                    <label>Login ID / {Nama_Asli}</label>
+                    <input type="text" name="search_user_pattern" id="search_user_pattern" onKeyPress="if (event.keyCode == 13){submit_search_user();return false;}" />
+                </div>
+            </fieldset>
+        </div>
+
+        <footer>
+            <input class="btn btn-primary" type="submit" name="submit" id="submit" value="{Cari}" onClick="submit_search_user();return false;" />
+            <input class="btn btn-default" type="button" name="Button2" value="{Tutup}" onClick="window.close();" />
+        </footer>
+    </form>
+</div>
+
+<!-- END: user_search_form.html -->

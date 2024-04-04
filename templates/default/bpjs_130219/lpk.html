@@ -1,0 +1,74 @@
+<div class="general-container">
+
+    <form class="forms" action="index.php?mod=verifikasi_bpjs_new&cmd=lembar_pengajuan_klaim" method="post" name="form">
+        <header>Lembar Pengajuan Klaim</header>
+        <div class="padding-10 form-bg">
+            <fieldset class="fth">
+                <div>
+                    <label class="float-fix">Periode</label>
+                    <input class="float" style="width: 30%" type="text" name="tgl1" value="{tgl1}" id="tgl1" readonly="readonly" />
+                    <span class="float fas fa-calendar-alt append" onClick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+                    <span class="float" style="margin: 5px 10px;">S/D</span>
+                    <input class="float" style="width: 30%" type="text" name="tgl2" value="{tgl2}" id="tgl2" readonly="readonly"/>
+                    <span class="float fas fa-calendar-alt append" onClick="return showCalendar('tgl2', 'dd-mm-y')"></span>
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>Tipe Reg</label>
+                    <select name="tipe" id="tipe">
+                        <option value=""></option>
+                        <option value="t" {CHTRI}>Rawat Inap</option>
+                        <option value="f" {CHTRJ}>Rawat Jalan</option>
+                    </select>
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label>Status LPK</label>
+                    <select name="sudah" id="sudah">
+                        <option value=""></option>
+                        <option value="t" {CHS}>Sudah Dibuat LPK</option>
+                        <option value="f" {CHB}>Belum Dibuat LPK</option>
+                    </select>
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <input name="login_button" type="submit"  value="Cari " onclick="document.form.login_button.disabled=true;document.form.login_button.bgcolor='#ABB4CC';document.form.login_button.value='PLEASE WAIT ....';document.form.tampil.value='1';document.form.submit();" class="btn btn-primary" /> 
+        </footer>
+    </form>
+
+    <table width="100%" class="typ1 strp">
+    <thead>
+      <tr>
+        <th>No</th>
+        <th>Nama Pasien</th>
+        <th>No Kartu BPJS</th>
+        <th>No SEP</th>
+        <th>Tanggal Masuk</th>
+        <th>Tanggal Keluar</th>
+        <th>LPK</th>
+        <th style="width:10%">Fungsi</th>
+        </tr>
+    </thead>
+    <tbody>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+      <tr>
+        <td>{VNO}</td>
+        <td>{VNAMA}</td>
+        <td>{VNOKA}</td>
+        <td>{VSEP}</td>
+        <td>{TGLMASUK}</td>
+        <td>{TGLKELUAR}</td>
+        <td>{LPK}</td>
+        <td align="center">
+
+        <img src="bpjs/send.png" onclick="popFullScreen2('index.php?mod=webservice&cmd=detail_lpk&regpid={REGPID}');return false;" title="Klaim Baru" alt="Klaim Baru" height="17px" style="cursor:pointer" />
+        </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+    </tbody>
+    </table>
+
+
+</div>

@@ -1,0 +1,49 @@
+<script type="text/javascript">
+$(document).ready(function () {
+							
+	$(function() {
+			   
+		$('.bar1 a').click(function() {
+			var url = $(this).attr('href');
+			$('#content').load(url);
+			return false;
+		});
+		
+	});
+	
+});
+</script>
+<section>
+    <h1>
+        Message
+    </h1>
+    <div class="bar1">
+        <a href="#" onclick="window.alert('Are You Sure ?');"><span>Delete</span></a> <a href="templates/compose.html"><span>Reply</span></a>
+    </div>
+    <ul class="mdetail">
+        <li>
+            <div class="image">
+                <img src="images/users/usr3.jpg"/>
+            </div>
+            <div class="sender">
+                <span class="label">Sender Information :</span>
+                <span class="user">dr. Akim Sunarya</span>
+                <span class="date">7:44am May 20th, 2010</span>
+            </div>
+            <h1>
+                Subject
+            </h1>
+            <div class="message">
+                <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Praesent tincidunt, lectus sed consectetur tempus, tortor massa vulputate purus, in mollis risus augue vel urna. Duis congue quam eget sapien adipiscing aliquet. Nunc lacinia arcu et nisi faucibus faucibus. Suspendisse aliquet quam vitae libero ornare molestie. Sed bibendum convallis leo vel sollicitudin. Vestibulum eu urna libero, eget tempor nisi.</p>
+            </div>
+        </li>
+    </ul>
+    <div class="att-bar">
+    	<span>Attachment(s) :</span>
+        <ul class="attlist">
+        	<li><a href="#"><img src="images/icons/clip-small.png"/> patient_records.xls</a></li>
+            <li><a href="#"><img src="images/icons/clip-small.png"/> doctor_records.xls</a></li>
+            <li><a href="#"><img src="images/icons/clip-small.png"/> transaction_records.xls</a></li>
+        </ul>
+    </div>
+</section>

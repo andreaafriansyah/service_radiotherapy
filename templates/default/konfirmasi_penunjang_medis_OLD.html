@@ -1,0 +1,108 @@
+<!-- START: konfirmasi_penunjang_medis.html -->
+
+<script type='text/javascript'>
+	function manual_konfirm (regpid, id, tipe)
+	{
+		if (confirm('Apakah anda yakin akan mengkonfirmasi orderan penunjang ini ?'))
+			window.location.replace('?mod=kasir_controller&cmd=act_manual_konfirm&regpid='+regpid+'&order_id='+id+'&tipe='+tipe);
+
+		return false;
+	}
+
+	function viewDetail (regpid, id, tipe)
+	{
+		NewWindow('cetak.php?mod=kasir_nh&cmd=detail_order_penunjang&regpid='+regpid+'&order_id='+id+'&tipe='+tipe, 'detail_order_penunjang', 600, 300, "yes");
+		return false;
+	}
+</script>
+
+<div class='general-container'>
+	<form name="frm_search" method="POST" action="?mod={mod}&cmd=konfirmasi_penunjang_medis" class="forms">
+		<header>Konfirmasi Penunjang Medis</header>
+		<div class="padding-10 form-bg">
+			<fieldset class="thd">
+				<div>
+					<label class="float-fix">Tanggal Order</label>
+					<input class="float" style="width: 30%" type="text" size="12" name="tgl1" id="tgl1"  value="{Vtgl1}" readonly> 
+					<span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+					<span class="float" style="width: 10%; text-align: center;">s/d</span>
+					<input class="float" style="width: 30%" type="text" size="12" name="tgl2" id="tgl2"  value="{Vtgl2}" readonly> 
+					<span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl2', 'dd-mm-y')"></span>
+				</div>
+			</fieldset>
+			<fieldset class="thd">
+				<div>
+					<label>Tipe Penunjang</label>
+					{Vpenunjang}
+				</div>
+			</fieldset>
+			<fieldset class="thd">
+				<div>
+					<label>Penjamin</label>
+					{Vpenjamin}
+				</div>
+			</fieldset>
+		</div>
+		<div class="padding-10 form-bg">
+			<fieldset class="thd">
+				<div>
+					<label>No RM</label>
+					<input type='text' name='norm' placeholder='Contoh : 00-03-81-66' value='{vnorm}' class='form-control'/>
+				</div>
+			</fieldset>
+			<fieldset class="thd">
+				<div>
+					<label>No Reg</label>
+					<input type='text' name='noreg' value='{vnoreg}' placeholder='Contoh : 1704200107' class='form-control'/>
+				</div>
+			</fieldset>
+			<fieldset class="thd">
+				<div>
+					<label>Nama Pasien</label>
+					<input type='text' name='namapas' value='{vnamapas}' placeholder='Contoh : ANANG WAHYUDI'class='form-control'/>
+				</div>
+			</fieldset>
+		</div>
+		<footer>
+			<input class="btn btn-primary" type="submit" name="cari" id="cari" value="Cari">
+		</footer>
+	</form>
+
+	<table width="100%" class="typ1 strp">
+	  <thead align="center">
+	  	<tr> 
+	    <th width="1%"  align='center'>No</th>
+	    <th width='5%' align='center'>No Order</th>
+	    <th width="13%" align='center'>No RM</th>
+	    <th width='15%' align='center'>No Registrasi</th>
+	    <th width='20%' align='center'>Nama Pasien</th>
+	    <th width="15%" align='center'>Penjamin</td>
+	    <th width='10%' align='center'>Tanggal Order</th>
+	    <th width='5%' align='center'>&nbsp;</th>
+	    </tr>
+	  </thead>
+	  <tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			{VROW_PERTAMA}
+			<tr> 
+				<td align="left">{VNO}</td>
+				<td align='left'>{VID}</td>
+				<td align="left">{VRM}</td>
+				<td align="left">{VNOREG}</td>
+				<td align="left">{VNAMA_PASIEN}</td>
+				<td align='left'>{VPENJAMIN}</td>
+				<td align="left">{VORDER_DATE}</td>
+				<td align='center'>
+					<a href="#" onClick="manual_konfirm('{VREGPID}','{VID}','{VTIPE}');return false;">
+						<img src="images/icon/data_medis.gif" alt="Konfirmasi Order Penunjang" title="Konfirmasi Order Penunjang" align="absmiddle" width="16">
+					</a>
+					<a href="#" onClick="viewDetail('{VREGPID}','{VID}','{VTIPE}');return false;">
+						<img src="images/icon/print.gif" alt="Detail Order Penunjang" title="Detail Order Penunjang" align="absmiddle" width="16">
+					</a>
+				</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+	</table>
+</div>
+<!-- end konfirmasi_penunjang_medis.html -->

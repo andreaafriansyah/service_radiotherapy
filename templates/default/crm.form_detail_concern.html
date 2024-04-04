@@ -1,0 +1,133 @@
+<!-- start crm.form_detail_concern.html -->
+<script language="JavaScript">
+function printPage() {
+    var ffollowup = $('#ffollowup').val();
+    var suggestion = $('#suggestion').val();
+    var description = $('#description').val();
+    var actiontaken = $('#actiontaken').val();
+    
+    $('#ffollowup_text').html(ffollowup);
+    $('#suggestion_text').html(suggestion);
+    $('#description_text').html(description);
+    $('#actiontaken_text').html(actiontaken);
+    document.all.divButtons.style.visibility = 'hidden'; 
+    window.print(); 
+    document.all.divButtons.style.visibility = 'visible';
+    $('#ffollowup_text').html('<textarea name="ffollowup" id="ffollowup" readonly="readonly" style="width: 95%; height: 100px; font: 11px normal Arial, Helvetica, sans-serif; padding: 2px;">'+ffollowup+'</textarea>');
+    $('#suggestion_text').html('<textarea name="suggestion" id="suggestion" readonly="readonly" style="width: 95%; height: 100px; font: 11px normal Arial, Helvetica, sans-serif; padding: 2px;">'+suggestion+'</textarea>');
+    $('#description_text').html('<textarea name="description" id="description" readonly="readonly" style="width: 95%; height: 100px; font: 11px normal Arial, Helvetica, sans-serif; padding: 2px;">'+description+'</textarea>');
+    $('#actiontaken_text').html('<textarea name="actiontaken" id="actiontaken" readonly="readonly" style="width: 95%; height: 100px; font: 11px normal Arial, Helvetica, sans-serif; padding: 2px;">'+actiontaken+'</textarea>'); 
+    return true;
+}
+</script>
+
+<h1><center>{TITLE_TITLE}</center></h1>
+<div style="clear: both;"></div>
+
+<div class="print">
+<table width="100%"   cellpadding="4">
+    <tr>
+      <td width="19%" height="25" class="label">{MRN_T}</td>
+      <td width="31%" >{VMRN}</td>
+      <td width="19%" height="25" class="label">{NOREG_T}</td>
+      <td width="31%" >{VNOREG}</td>
+    </tr>
+    <tr>
+      <td height="25" class="label">{NAME_T}</td>
+      <td>{VNAME}</td>
+      <td class="label">{VISIT_T}</td>
+      <td>{VVISIT}</td>
+    </tr>
+    <tr>
+      <td height="25" class="label">{DOKTER_T}</td>
+      <td>{VDOKTER}</td>
+      <td class="label">{CNC_T}</td>
+      <td>{VCNC}</td>
+    </tr>
+</table>
+<table width="100%"   cellpadding="4">
+    <tr>
+        <td width="49%" >
+            <table width="100%"   cellpadding="4">
+              <tr>
+                <td width="44%" class="label"><span>{TYPE_T}</span></td>
+                <td width="56%"><span>{VCT_NAME}</span></td>
+              </tr>
+              <tr>
+                <td height="23" class="label"><span>{CATEGORY_T}</span></td>
+                <td><span>{VCTD_NAME}</span></td>
+              </tr>
+              <tr>
+                <td height="23" class="label"><span>{ORIGINATOR_T}</span></td>
+                <td><span>{VORIGINATOR}</span></td>
+              </tr>
+              <tr>
+                <td height="23" class="label"><span>{PRIORITY_T}</span></td>
+                <td><span>{VPRIORITY}</span></td>
+              </tr>
+              <tr>
+                <td width="51%" colspan="2"><span class="subsectiontitle2">{FURTHER_FOLLOW_UP_T} </span><span class="subsectiontitle2">
+                  <div id="ffollowup_text">
+                  <textarea name="ffollowup" id="ffollowup" readonly="readonly" style="width: 95%; height: 100px; font: 11px normal Arial, Helvetica, sans-serif; padding: 2px;">{VFOLLOWUP}</textarea>
+                  </div>
+                </span></td>
+              </tr>
+              <tr>
+                <td width="51%" colspan="2"><span class="subsectiontitle2">{SUGGESTION_T} </span><span class="subsectiontitle2">
+                  <div id="suggestion_text">
+                  <textarea name="suggestion" id="suggestion" readonly="readonly" style="width: 95%; height: 100px; font: 11px normal Arial, Helvetica, sans-serif; padding: 2px;">{VSUGGESTION}</textarea>
+                  </div>
+                </span></td>
+              </tr>
+            </table>                  
+        </td>
+        
+    <!--/tr>
+    <tr-->
+        <td >
+            <table width="100%"   cellpadding="4">
+              <tr>
+                <td width="44%" height="23" class="label"><span>{DATE_RECEIVED_T}</span></td>
+                <td width="56%">{VDATE_RECEIVED}</td>
+              </tr>
+              <tr>
+                <td height="23" class="label"><span>{TIME_RECEIVED_T}</span></td>
+                <td><span>
+                  {VTIME}
+                </span> </td>
+              </tr>
+              <tr>
+                <td class="label"><span>{CLOSED_DATE_T}</span></td>
+                <td>{VCLOSED_DATE}</td>
+              </tr>
+              <tr>
+                <td height="23" class="label"><span>{STATUS_T}</span></td>
+                <td><span>{VSTATUS}</span></td>
+              </tr>
+              <tr>
+                <td width="51%" colspan="2"><span class="subsectiontitle2">{DETAIL_DESCRIPTION_T} </span><span class="subsectiontitle2">
+                  <div id="description_text">
+                  <textarea name="description" id="description" readonly="readonly" style="width: 95%; height: 100px; font: 11px normal Arial, Helvetica, sans-serif; padding: 2px;">{VDETAIL_DESC}</textarea>
+                  </div>
+                </span>
+                </td>
+              </tr>
+              <tr>
+                <td width="51%" colspan="2"><span class="subsectiontitle2">{ACTION_TAKEN_T} </span><span class="subsectiontitle2">
+                  <div id="actiontaken_text">
+                  <textarea name="actiontaken" id="actiontaken" readonly="readonly" style="width: 95%; height: 100px; font: 11px normal Arial, Helvetica, sans-serif; padding: 2px;">{VACTION_TAKEN}</textarea>
+                  </div>
+                </span>
+                </td>
+              </tr>
+            </table>
+        </td>
+    </tr>
+</table>
+</div>
+
+<div id="divButtons" class="print_function">
+<input name="doClose" type="button" id="doClose" value="{Tutup}"  onclick="javascript: window.close();">
+<input type="button" name="Button" value="Print" onclick="printPage();" >
+</div>
+<!-- end crm.form_detail_concern.html -->

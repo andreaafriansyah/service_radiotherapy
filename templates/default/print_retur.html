@@ -1,0 +1,114 @@
+<!-- start print_retur.html-->
+<script type="text/javascript">
+function printPage() 
+{ 	
+	document.getElementById('divButtons').style.display='none'; 
+	window.print();
+    document.getElementById('divButtons').style.display='';
+	return false;
+} 
+
+</script>
+
+
+<div class="print">
+<div class="print_function" id="divButtons">        
+    <input type="button" value="Print" onclick="printPage();" />
+    <input type="button" value="Close" onclick="JavaScript:window.close();" /> 
+</div>
+<h1>
+	{RETUR SUPPLIER}
+    <span></span>
+</h1>
+<table width="100%">
+    <tr>
+		<td>
+        
+        <table width="100%">
+            <tr>
+                <td width="20%" class="label">{Nama Supplier}</td>
+                <td width="30%">{VNAMA_SUPP}</td>
+                <td class="label">{No Telp}</td>
+                <td>{VNO_TELP}</td>
+            </tr>
+            <tr>
+                <td class="label">{Alamat}</td>
+                <td>{VALAMAT}</td>
+                <td class="label">{Keterangan}</td>
+                <td>{VKETERANGAN}</td>
+            </tr>
+        </table>
+
+
+        </td>
+    </tr>
+    <tr>
+    	<td>
+        
+        
+<table width="100%" class="bordered">
+	<thead>
+    <tr>
+        <th>NO</th>
+        <th>{TANGGAL}</th>
+        <th colspan="2">{NAMA ITEM}</th>
+        <th>{JML}</th>
+        <th>{KODE}</th>
+        <th>{PETUGAS}</th>
+        <th>{SUBTOTAL}</th>
+    </tr>
+    </thead>
+    <tbody>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr>
+        <td>{VNO}</td>
+        <td>{VTGL}</td>
+        <td colspan="2">{VNAMA_ITEM}</td>
+        <td align="right">{VJUMLAH}</td>
+        <td>{VKODE}</td>
+        <td align="right">{VPETUGAS}</td>
+        <td align="right">{VSUBTOTAL}</td>        
+    </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+    
+    
+    <tr>
+        <td colspan="7" align="right"><b>TOTAL</b></td>
+        <td align="right">{VTOTAL}</td>
+    </tr>
+    <tr>
+        <td colspan="7" align="right"><b>PPn</b></td>
+        <td align="right">{VPPN}</td>
+    </tr>
+    <tr>
+        <td colspan="7" align="right"><b>GRAND TOTAL</b></td>
+        <td align="right">{VGRAND_TOTAL}</td>
+    </tr>
+    </tbody>
+</table>
+
+
+        </td>
+    </tr>
+    </table>
+        
+        
+<table width="100%" class="cleared">
+	<tr>
+		<td width="30%" align="center" style="vertical-align: bottom;">
+            
+            
+            
+            
+            (<u> {DOT} </u>)
+        </td>
+		<td width="40%"></td>
+		<td width="30%" align="center" style="vertical-align: bottom;">
+             {KOTA}, {TANGGAL_LENGKAP}
+             <br /><br /><br /><br /><br /><br /><br /><br />
+            (<u> {DOT} </u>)
+        </td>
+    </tr>
+</table>
+</div>
+<!-- end print_retur.html -->

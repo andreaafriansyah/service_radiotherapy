@@ -1,0 +1,457 @@
+<!-- s : verifikasi_pasien_list.html -->
+<style type="text/css">
+  .grid-containerx {
+    display: grid;
+    grid-template-columns: 33.3% 33.3% 33.3%;
+    padding: 10px;
+  }
+  .grid-itemx {
+/*    background-color: rgba(255, 255, 255, 0.8);*/
+/*    background-color: ECF2FF;*/
+    border: 1px solid #ECF2FF;
+    border-radius: 8px;
+    margin: 3px;
+    padding: 10px;
+    transition: all 0.2s linear;
+  }
+
+  .label-primary {
+        color: #1a75ff;
+    }
+
+    .label-success {
+        color: #00cc66;
+    }
+
+    .label-warning {
+        color: #ffcc00;
+        
+    }
+
+    .label-danger {
+        color: #ff4d4d;
+    }
+
+    .label-info {
+        color: #cc0099;
+    }
+
+    .label-pink {
+        color: #ff0080;
+    }
+
+  .grid-itemx:hover {
+      background: #EFEFEF;
+      transition: all 0.2s linear;
+  }
+
+  .w-badge {
+        border-radius: 10%;
+    }
+
+    .w-badge-primary {
+        background-color: #1a75ff;
+        color: #fff;
+        display: inline-block;
+        padding: 2px;
+        padding-right: 10px;
+        padding-left: 10px;
+        text-align: center;
+    }
+
+    .w-badge-success {
+        background-color: #00cc66;
+        color: #fff;
+        display: inline-block;
+        padding: 2px;
+        padding-right: 10px;
+        padding-left: 10px;
+        text-align: center;
+    }
+
+    .w-badge-warning {
+        background-color: #ffcc00;
+        color: #fff;
+        display: inline-block;
+        padding: 2px;
+        padding-right: 10px;
+        padding-left: 10px;
+        text-align: center;
+    }
+
+    .w-badge-danger {
+        background-color: #ff4d4d;
+        color: #fff;
+        display: inline-block;
+        padding: 2px;
+        padding-right: 10px;
+        padding-left: 10px;
+        text-align: center;
+    }
+
+    .w-badge-info {
+        background-color: #cc0099;
+        color: #fff;
+        display: inline-block;
+        padding: 2px;
+        padding-right: 10px;
+        padding-left: 10px;
+        text-align: center;
+    }
+
+    .w-badge-pink {
+        background-color: #ff0080;
+        color: #fff;
+        display: inline-block;
+        padding: 2px;
+        padding-right: 10px;
+        padding-left: 10px;
+        text-align: center;
+    }
+
+    .current {
+    color: green;
+    }
+
+    #pagin li {
+    display: inline-block;
+    }
+
+    .prev {
+    cursor: pointer;
+    }
+
+    .next {
+    cursor: pointer;
+    }
+
+    .last{
+    cursor:pointer;
+    margin-left:5px;
+    }
+
+    .first{
+    cursor:pointer;
+    margin-right:5px;
+    }
+</style>
+<div class="general-container">
+
+  <form name="formc" method="POST" action="?mod=verifikasi_pasien_baru&MYSID" class="forms">
+    <header>{{List Verifikasi Pasien Baru}}</header>
+    <div class="messages info" style="display: ;">
+      Halaman ini berisi list data pasien terdaftar dari Mobile Apps yg belum memiliki nomor Rekam Medis
+    </div>
+    <div class="grid-containerx">
+        <div style="background-color: FEFBE9;" class="rp grid-itemx">
+            <i class="fa fa-cog" style="color: #FBF1D3;float: right; font-size: 48pt; margin-top:1%"></i>
+            <h2 style="font-size: 14pt;margin-left: -0.5px;" class="label-warning">
+              Menunggu Verifikasi
+            </h2>
+            <br>
+            <label style="margin-top: 5px;font-size: 24pt; font-weight: bolder; font-family: arial;" id="jml_wait">{jml_wait}</label>
+            <label style="margin-top: 5px;font-size: 15pt;margin-left: 5px;">Pasien</label>
+        </div>
+        <div style="background-color: C0EEE4;" class="rp grid-itemx">
+            <i class="fa fa-check" style="color: #84D2C5;float: right; font-size: 48pt; margin-top:1%"></i>
+            <h2 style="font-size: 14pt;margin-left: -0.5px;" class="label-success">
+              Verifikasi Berhasil
+            </h2>
+            <br>
+            <label style="margin-top: 5px;font-size: 24pt; font-weight: bolder; font-family: arial;" id="jml_acc">{jml_acc}</label>
+            <label style="margin-top: 5px;font-size: 15pt;margin-left: 5px;">Pasien</label>
+        </div>
+        <div style="background-color: FF9F9F;" class="rp grid-itemx">
+            <i class="fa fa-times" style="color: #E97777;float: right; font-size: 48pt; margin-top:1%"></i>
+            <h2 style="font-size: 14pt;margin-left: -0.5px;" class="label-danger">
+              Verifikasi Dibatalkan
+            </h2>
+            <br>
+            <label style="margin-top: 5px;font-size: 24pt; font-weight: bolder; font-family: arial;" id="jml_not">{jml_not}</label>
+            <label style="margin-top: 5px;font-size: 15pt;margin-left: 5px;">Pasien</label>
+        </div>
+    </div>
+
+    <div class="padding-10 form-bg">
+      <fieldset class="fth">
+          <div>
+              <label class="">No RM/ Nama/ NIK</label>
+              <input type="text" name="src" id="src" value="{src}">
+          </div>
+      </fieldset>
+      <fieldset class="fth">
+          <div>
+              <label class="float-fix">Tgl Lahir</label>
+              <input type="text" name="tgl" id="tgl" maxlength="10" readonly="" value="{tgl}" class="float" style="width: 85%;">
+              <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl', 'dd-mm-y')"></span>
+          </div>
+      </fieldset>
+      <fieldset class="fth">
+          <div>
+              <label class="float-fix">Tgl Pengajuan</label>
+              <input type="text" name="tgl_pengajuan" id="tgl_pengajuan" maxlength="10" readonly="" value="{tgl_pengajuan}" class="float" style="width: 85%;">
+              <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl_pengajuan', 'dd-mm-y')"></span>
+          </div>
+      </fieldset>
+      <fieldset class="fth">
+          <div>
+              <label class="">Status</label>
+              <select name="status" id="status">
+                <option value="0" {status0}>Semua</option>
+                <option value="1" {status1}>Menunggu Verifikasi</option>
+                <option value="2" {status2}>Verifikasi Dibatalkan</option>
+                <option value="3" {status3}>Verifikasi Berhasil</option>
+              </select>
+          </div>
+      </fieldset>
+    </div>
+    <footer>
+      <button type="submit" class="btn btn-primary">Cari</button>
+    </footer>
+  </form>
+
+  <div class="listing">
+        <table width="100%" class="typ1 strp">
+                <thead>
+                  <tr>
+                    <th width="3%" style="text-align: center;">{{No}}</th>
+                    <th width="2%" style="text-align: center;">{{#}}</th>
+                    <th width="15%" style="text-align: center;">{{Nama Pasien}}</th>
+                    <th width="" style="text-align: center;">{{NIK}}</th>
+                    <th width="10%" style="text-align: center;">{{Tgl. Lahir}}</th>
+                    <th width="" style="text-align: center;">{{Alamat}}</th>
+                    <th width="10%" style="text-align: center;">{{Tgl. Perjanjian}}</th>
+                    <th width="10%" style="text-align: center;">{{Tgl. Pengajuan}}</th>
+                    <th width="10%" style="text-align: center;">{{Status}}</th>
+                    <th width="10%" style="text-align: center;">{{Fungsi}}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                       <!-- BEGIN DYNAMIC BLOCK: row -->
+                      <tr id="tr_no_{vpid}" class="line-content">
+                        <td align="center">{no}</td>
+                        <td align="center">
+                          <i class="fa fa-plus-circle" id="show_{vpid}" onclick="show_detail('{vpid}')" style="font-size: 14px; color: rgb(0, 204, 102);"></i>
+                          <i class="fa fa-minus-circle" id="hide_{vpid}" onclick="hide_detail('{vpid}')" style="font-size: 14px; color: rgb(255, 26, 26); display: none;"></i>
+                        </td>
+                        <td align="left">{nama} {norm}</td>
+                        <td align="center">{nik}</td>
+                        <td align="center">{tgl_lahir}</td>
+                        <td align="center">{alamat}</td>
+                        <td align="center">{tgl_janji}</td>
+                        <td align="center">{tgl_pengajuan}</td>
+                        <td align="center">
+                          <span class="w-badge w-badge-{cls_status}">{status}</span>
+                        </td>
+                        <td align="center">
+                          <input type="button" class="btn btn-primary font-xs" style="width:100%; {noact}" value="Verifikasi" onclick="verifikasi('{vpid}','{peid}')" {disable} />
+                          <!-- <input type="button" class="btn btn-danger font-xs" style="width:100%" value="Batal Verifikasi Pasien" id="" onclick="batalVerifikasi({peid});" />
+                          <input type="button" class="btn btn-primary font-xs" value="Daftar Pasien Baru" style="display:none;width:100%;" id="btn_regis_{no}"  onclick="location.href = '{daftarmod}';"  /> -->
+                        </td>
+                      </tr>
+                      <tr id="detail_{vpid}" style="display:none;">
+                        <td colspan="2"></td>
+                        <td colspan="7">
+                          <table width="100%" class="typ1 strp">
+                            <!-- <tr></tr> -->
+                            <tr>
+                              <td width="10%"><b>No. Telp : </b><br>{telp}</td>
+                              <td width="10%"><b>Gol. Darah : </b><br>{goldar}</td>
+                              <td width="10%"><b>Agama   : </b><br>{agama}</td>
+                              <td width="15%"><b>Pekerjaan : </b><br>{pekerjaan}</td>
+                              <td width="10%"><b>Keluarga : </b><br>{keluarga}</td>
+                              <td width="10%"><b>Hubungan : </b><br>{hubungankel}</td>
+                              <td><b>Alamat Keluarga : </b><br>{alamatkel}</td>
+                            </tr>
+                          </table>
+                        </td>
+                      </tr>
+                      <!-- END DYNAMIC BLOCK: row -->
+                </tbody>
+            <tfoot>
+                <tr>
+                        <td colspan="10" class="paging">
+                          <nav aria-label="Page navigation example">
+                              <ul class="pagination" id="pagin">
+                              </ul>
+                          </nav>
+                        </td>
+                </tr>
+            </tfoot>
+        </table>
+    
+  </div>
+</div>
+  <script type="text/javascript">
+    function show_detail(id)
+    {
+      $("#show_"+id).hide();
+      $("#hide_"+id).show();
+      $("#detail_"+id).show();
+    }
+
+    function hide_detail(id)
+    {
+      $("#show_"+id).show();
+      $("#hide_"+id).hide();
+      $("#detail_"+id).hide();
+    }
+
+    function verifikasi(id,peid)
+    {
+      NewWindow('?mod=verifikasi_pasien_baru_nh&cmd=view_data_verif&peid='+peid+'&vpid='+id+'&{SID}','assignuser','1200','800','yes');return false;
+    }
+
+    function batalVerifikasi(x){
+      NewWindow('?mod=verifikasi_pasien_baru_nh&cmd=batal_verifikasi_pasien&peid='+x+'&{SID}','assignuser','630','470','yes');return false;
+    }
+
+    function openImg(src) {
+      popFullScreen(src);
+    }
+
+    $('input[id^=btn_pilih_pasien_]').live('click',  function(){
+      const pid = $(this).attr('data-pid')
+      const peid = $(this).attr('data-peid')
+      if ( confirm('Anda akan mengupdate data pasien ini dan proses ini tidak dapat dibatalkan, lanjutkan ?') ) {
+      $.post('?mod=verifikasi_pasien_nh&cmd=updatePid', {pid:pid, peid:peid}, function(ret){
+        if ( ret.message == 'success' ) { 
+           alert('Proses gagal! Data pasien tidak terupdate'); 
+           window.location.reload();
+          }
+          else { alert('Data pasien berhasil diupdate');
+          window.location.reload(); }
+          }
+        )
+      }
+    })
+
+    $('input[id^=btn_no_]').unbind('click').bind('click', function(){
+      const no = $(this).attr('data-no')
+      const id = $(this).attr('data-id')
+      let ctnWaiting = `<tr id="tr_child_${no}"><td colspan="6"><b>Silakan tunggu.. Data sedang diproses</b></td></tr>`
+      $(ctnWaiting).insertAfter($('#tr_no_'+no))
+      $.ajax({
+        url : '?mod=verifikasi_pasien_nh&cmd=get_data',
+        data: {_dataid:id},
+        type: 'POST',
+        dataType: 'JSON',
+        success: function(ret){
+          if ( ret.message == 'success' ) {
+            if ( ret.data ) {
+              console.log(ret.data)
+              if ( ret.type == '1' )
+              {
+                const dataPasien = `<td colspan="4">
+                                     <b> <b>Nama</b> : ${ret.data.name_real}, <b>No. RM</b> : ${ret.data.pid}, <b>Tgl. Lahir</b> : ${ret.data.db}, <b>Alamat</b> : ${ret.data.addr}, <b>Kecocokan berdasarkan</b> : NIK</b>
+                                      &nbsp;&nbsp; <input type="button" class="btn btn-primary font-xs" style="width:20%" value="Gunakan data pasien ini" data-pid="${ret.data.pid}" data-peid="${id}" id="btn_pilih_pasien_${ret.data.pid}" />
+                                    </td>`
+                $('#tr_child_'+no).html(dataPasien)
+              }
+              else if ( ret.type == '2' )
+              {
+                let dataPasien = `<td colspan="4">`
+                $.each(ret.data, function(k, v){
+                  dataPasien += `<b>Nama</b> : ${v.name_real}, <b>No. RM</b> : ${v.pid}, <b>Tgl. Lahir</b> : ${v.db}, <b>Alamat</b> : ${v.addr}, <b>Kecocokan berdasarkan</b> : Nama / Tgl. Lahir / Alamat</b>
+                                &nbsp;&nbsp; <input type="button" class="btn btn-primary font-xs" style="width:20%" value="Gunakan data pasien ini" data-pid="${v.pid}" data-peid="${id}" id="btn_pilih_pasien_${v.pid}" /><br/>`
+                })
+                dataPasien += `</td>`
+                $('#tr_child_'+no).html(dataPasien)
+              }
+            } else {
+              const nodata = `<td colspan="4"><b>Data tidak ditemukan</b></td>`
+              $('#tr_child_'+no).html(nodata)
+              setTimeout(function(){ $('#tr_child_'+no).remove(); $('#btn_regis_'+no).show() }, 3000)
+            }
+          }
+        },
+        error: function(err){
+          console.log(err)
+        }
+      })
+    })
+  </script>
+  <script type="text/javascript">
+    $(document).ready(function(){
+          pgn()
+      })
+      function pgn()
+      {
+          $("#pagin").empty()
+          //Pagination
+          pageSize = 10;
+          incremSlide = 10;
+          startPage = 0;
+          numberPage = 0;
+
+          var pageCount =  $(".line-content").length / pageSize;
+          var totalSlidepPage = Math.floor(pageCount / incremSlide);
+
+          for(var i = 0 ; i<pageCount;i++){
+              $("#pagin").append('<li class="page-item"><a class="page-link" href="#">'+(i+1)+'</a></li> ');
+              if(i>pageSize){
+              $("#pagin li").eq(i).hide();
+              }
+          }
+
+          var prev = $("<li/>").addClass("prev").html("").click(function(){
+          startPage-=5;
+          incremSlide-=5;
+          numberPage--;
+          slide();
+          });
+
+          prev.hide();
+
+          var next = $("<li/>").addClass("next").html("").click(function(){
+          startPage+=5;
+          incremSlide+=5;
+          numberPage++;
+          slide();
+          });
+
+          $("#pagin").prepend(prev).append(next);
+
+          $("#pagin li").first().find("a").addClass("current");
+
+          slide = function(sens){
+          $("#pagin li").hide();
+
+          for(t=startPage;t<incremSlide;t++){
+              $("#pagin li").eq(t+1).show();
+          }
+          if(startPage == 0){
+              next.show();
+              prev.hide();
+          }else if(numberPage == totalSlidepPage ){
+              next.hide();
+              prev.show();
+          }else{
+              next.show();
+              prev.show();
+          }
+
+
+          }
+
+          showPage = function(page) {
+              $(".line-content").hide();
+              $(".line-content").each(function(n) {
+                  if (n >= pageSize * (page - 1) && n < pageSize * page)
+                      $(this).show();
+              });
+          }
+
+          showPage(1);
+          $("#pagin li a").eq(0).addClass("current");
+
+          $("#pagin li a").click(function() {
+              $("#pagin li a").removeClass("current");
+              $(this).addClass("current");
+              showPage(parseInt($(this).text()));
+          });
+      }
+  </script>
+
+
+<!-- e : verifikasi_pasien_list.html -->

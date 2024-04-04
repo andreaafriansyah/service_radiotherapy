@@ -1,0 +1,168 @@
+<!-- start report_kesehatan_jiwa-->
+<h1>RL. 3.7 KEGIATAN RADIOLOGI</h1>
+<br>
+<!--<div class="listing"> 
+<table width="100%" id="table_title" border="1">
+	<tr><td width="10%">{KODE_RS}</td><td>{VKODE_RS}</td></tr>
+	<tr><td width="10%">{NAMA_RS}</td><td>{VNAMA_RS}</td></tr>
+	<tr><td width="10%">{TAHUN}</td><td>{VTAHUN}</td></tr>
+</table>
+</div>
+<div class="listing"> 
+<table width="100%" id="table_title" border="1">
+  <tr align="center">
+    <td rowspan="2" width="26" class="label">NO</td>
+    <td colspan="2" rowspan="2" class="label">JENIS KEGIATAN</td>
+    <td rowspan="2" width="123" class="label">JUMLAH</td>
+  </tr>
+  <tr> </tr>
+  <tr align="center">
+    <td width="26">1</td>
+    <td colspan="2">2</td>
+    <td width="123">3</td>
+  </tr>
+  <tr>
+    <td colspan="4" align="center"><strong>RADIODIAGNOSTIK</strong></td>
+  </tr>
+  <tr>
+    <td width="26">1</td>
+    <td colspan="2">Foto    tanpa bahan kontras</td>
+    <td width="123">&nbsp;</td>
+  </tr>
+  <tr>
+    <td width="26">2</td>
+    <td colspan="2">Foto    dengan bahan kontras</td>
+    <td width="123">&nbsp;</td>
+  </tr>
+  <tr>
+    <td width="26">3</td>
+    <td colspan="2">Foto    dengan rol film</td>
+    <td width="123">&nbsp;</td>
+  </tr>
+  <tr>
+    <td width="26">4</td>
+    <td colspan="2">Flouroskopi</td>
+    <td width="123">&nbsp;</td>
+  </tr>
+  <tr>
+    <td width="26">5</td>
+    <td colspan="2">Foto    Gigi :</td>
+    <td width="123">&nbsp;</td>
+  </tr>
+  <tr>
+    <td width="26">6</td>
+    <td colspan="2">C.T.    Scan :</td>
+    <td width="123">&nbsp;</td>
+  </tr>
+  <tr>
+    <td width="26">7</td>
+    <td colspan="2">Lymphografi</td>
+    <td width="123">&nbsp;</td>
+  </tr>
+  <tr>
+    <td width="26">8</td>
+    <td colspan="2">Angiograpi</td>
+    <td width="123">&nbsp;</td>
+  </tr>
+  <tr>
+    <td width="26">9</td>
+    <td colspan="2">Lain-Lain</td>
+    <td width="123">&nbsp;</td>
+  </tr>
+  <tr>
+    <td colspan="4" align="center"><strong>RADIOTHERAPI</strong></td>
+  </tr>
+  <tr>
+    <td width="26">1</td>
+    <td colspan="2">Jumlah    Kegiatan Radiotherapi</td>
+    <td>&nbsp;</td>
+  </tr>
+  <tr>
+    <td width="26">2</td>
+    <td colspan="2">Lain-Lain</td>
+    <td>&nbsp;</td>
+  </tr>
+  <tr>
+    <td colspan="4" align="center"><strong>KEDOKTERAN NUKLIR</strong></td>
+  </tr>
+  <tr>
+    <td width="26">1</td>
+    <td colspan="2">Jumlah    Kegiatan Diagnostik</td>
+    <td>&nbsp;</td>
+  </tr>
+  <tr>
+    <td width="26">2</td>
+    <td colspan="2">Jumlah    Kegiatan Therapi</td>
+    <td>&nbsp;</td>
+  </tr>
+  <tr>
+    <td width="26">3</td>
+    <td colspan="2">Lain-Lain</td>
+    <td>&nbsp;</td>
+  </tr>
+  <tr>
+    <td colspan="4" align="center"><strong>IMAGING/PENCITRAAN</strong></td>
+  </tr>
+  <tr>
+    <td width="26">1</td>
+    <td colspan="2">USG</td>
+    <td>&nbsp;</td>
+  </tr>
+  <tr>
+    <td width="26">2</td>
+    <td colspan="2">MRI</td>
+    <td>&nbsp;</td>
+  </tr>
+  <tr>
+    <td width="26">3</td>
+    <td colspan="2">Lain-lain</td>
+    <td>&nbsp;</td>
+  </tr>
+  <tr>
+    <td width="26">99</td>
+    <td colspan="2"><strong>T O T    A L</strong></td>
+    <td>&nbsp;</td>
+  </tr>
+</table>
+
+</div>-->
+
+<div class="listing"> 
+<table width="100%" id="table_title">
+	<tr><td width="10%">{KODE_RS}</td><td>{VKODE_RS}</td></tr>
+	<tr><td width="10%">{NAMA_RS}</td><td>{VNAMA_RS}</td></tr>
+	<tr><td width="10%">{TAHUN}</td><td>{VTAHUN}</td></tr>
+</table>
+</div>
+<div class="listing"> 
+<table width="100%" id="table_title">
+  <tr align="center">
+    <td rowspan="2" width="26" class="label">NO</td>
+    <td colspan="2" rowspan="2" class="label">JENIS KEGIATAN</td>
+    <td rowspan="2" width="123" class="label">JUMLAH</td>
+  </tr>
+  <tr> </tr>
+  <tr align="center">
+    <td width="26">1</td>
+    <td colspan="2">2</td>
+    <td width="123">3</td>
+  </tr>
+  
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+    <td width="26" align="left">{VNO}</td>
+    <td colspan="2">{VDESC}</td>
+    <td width="123" align="right">{VJUM}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  
+  <tr>
+    <td width="26">99</td>
+    <td colspan="2"><strong>T O T  A L</strong></td>
+    <td align="right">{VJUMTOT}</td>
+  </tr>
+</table>
+
+</div>
+
+<!-- end report__kesehatan_jiwa -->

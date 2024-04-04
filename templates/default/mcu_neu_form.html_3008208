@@ -1,0 +1,89 @@
+<!--start mcu_neu_form.html-->
+<script language="JavaScript">
+function status()
+{
+	 if ((!frm.finish[0].checked) && (!frm.finish[1].checked))
+  	{
+    	msgFilterErr('Harap memilih status pemeriksaan.',frm.finish[0]);
+    	return false;
+  	}
+	return true;
+}
+</script>
+
+<div class="general-container">
+  <form class='forms' action="?{SID}" method="post" enctype="multipart/form-data" name="frm" onSubmit="return status();">
+    <input name="mod" type="hidden" value="mcu">
+<input name="cmd" type="hidden" value="act_mcu_patient">
+<input name="jenis" type="hidden" value="{VJNS}">
+<input name="mpaid" type="hidden" value="{VMPAID}">
+<input name="mpdid" type="hidden" value="{VMPDID}">
+    <header>
+        {{Pemerikasan Neurologi}}
+    </header>
+
+    <div class="padding-10 form-bg">
+      <fieldset>
+          <h2 class='txt-color-blue'>{{Pemeriksaan}}</h2>
+          <fieldset class='hlf'>
+              <div>
+                <label>
+                   {{Fungsi motorik}}
+                </label>
+                <textarea name="col[0]" cols="70" rows="5" id="col[0]" class="textmcu">{VCOL[0]}</textarea>
+              </div>
+          </fieldset>
+
+          <fieldset class='hlf'>
+              <div>
+                <label>
+                   {{Fungsi sensorik}}
+                </label>
+                <textarea name="col[1]" cols="70" rows="5" id="col[1]" class="textmcu">{VCOL[1]}</textarea>
+              </div>
+          </fieldset>
+
+          <fieldset class='hlf'>
+              <div>
+                <label>
+                   {{Koordinasi}}
+                </label>
+                <textarea name="col[2]" cols="70" rows="5" id="col[2]" class="textmcu">{VCOL[2]}</textarea>
+              </div>
+          </fieldset>
+
+          <fieldset class='hlf'>
+              <div>
+                <label>
+                   {{Reflek}}
+                </label>
+                <textarea name="col[3]" cols="70" rows="5" id="col[3]" class="textmcu">{VCOL[3]}</textarea>
+              </div>
+          </fieldset>
+      </fieldset>
+    </div>
+    <div class="padding-10 form-bg">
+      <fieldset class="trd">
+        <div>
+          <label>{{Kesan}}</label>
+          <textarea name="col[4]" cols="70" rows="5" id="col[4]" class="textmcu">{VCOL[4]}</textarea>
+        </div>
+      </fieldset>
+      <fieldset class="fth">
+        <div>
+          <label>{{Status}}</label>
+          <span>
+            <input type="radio" name="finish" value="true" {VCHECKED1}> Selesai &nbsp; 
+            <input type="radio" name="finish" value="false" {VCHECKED2}> Belum Selesai 
+          </span>
+        </div>
+      </fieldset>
+    </div>
+    <footer>
+        <input name="button3" type="button"  class="btn btn-default" onClick="window.close();" value="Tutup">
+        <input name="button" type="submit"   class="btn btn-primary" value="Simpan" {VDISABLED}>
+    </footer>
+  </form>
+</div>
+
+<!--end mcu_neu_form.html-->

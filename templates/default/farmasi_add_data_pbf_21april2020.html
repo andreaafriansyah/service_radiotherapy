@@ -1,0 +1,281 @@
+<!-- START: farmasi_add_data_pbf.html -->
+
+<script language="javascript">
+
+    $(document).ready(function(){
+
+
+    if((document.getElementById('is_fixed_1').checked==true))
+        {
+            cek_fixed(1);
+        }
+        else{
+            cek_fixed(0);
+        }
+
+    });
+
+    function btn_back () {
+        //edit by zuly
+        if (MWJ_findObj('from_lab').value == 't')
+            document.location.replace('index.php?mod=laboratory_set_rujukan&cmd=farmasi_data_pbf&lab=t&{MYSID}');
+        else
+            document.location.replace('index.php?mod=farmasi_data_pbf&{MYSID}');
+    }
+
+    function add_data () {
+        var post = $('#myForm').serialize();
+        var dataString = post;
+
+        if (!cek_coa('form')) return false;
+
+        $.ajax({
+            type: "POST",
+            url: "?mod=farmasi_add_data_pbf&cmd=farmasi_add_data_pbf&act={ACT}&main=t&{MYSID}",
+            data: dataString,
+            dataType: "json",
+
+            success: function (res) {
+                if (res.status == 'ok')
+                {
+                    alert(res.message);
+
+                    //edit by zuly
+                    if (MWJ_findObj('from_lab').value == 't')
+                        document.location.replace('index.php?mod=laboratory_set_rujukan&cmd=farmasi_data_pbf&lab=t&{MYSID}');
+                    else
+                        document.location.replace('index.php?mod=farmasi_data_pbf&{MYSID}');
+                }
+                else
+                {
+                    alert(res.message);
+                    return false;
+                }
+            }
+        });
+
+        return false;
+    }
+
+    function cek_coa (tipe)
+    {
+        var coa = document.getElementById('coaid').options[document.getElementById('coaid').selectedIndex].text;
+        var coacode = coa.substring(0, 1);
+
+        if (tipe == 'form')
+        {
+            if (coacode == '1' && document.getElementById('is_tunai2').checked == true)
+            {
+                alert('COA ID kepala 1 hanya berlaku untuk pembayaran tunai !');
+                document.getElementById('is_tunai1').checked = 'checked';
+
+                return false;
+            }
+            else if (coacode == '2' && document.getElementById('is_tunai1').checked == true)
+            {
+                alert('Pembayaran tunai tidak berlaku bagi COA ID kepala 2 !');
+                document.getElementById('is_tunai2').checked = 'checked';
+
+                return false;
+            }
+        }
+        else
+        {
+            if (coacode == '2')
+            {
+                if (tipe == 'radio')
+                    alert('Pembayaran tunai tidak berlaku bagi COA ID kepala 2 !');
+
+                document.getElementById('is_tunai2').checked = 'checked';
+                return false;
+            }
+            else if (coacode == '1')
+            {
+                if (tipe == 'radio')
+                    alert('COA ID kepala 1 hanya berlaku untuk pembayaran tunai !');
+
+                document.getElementById('is_tunai1').checked = 'checked';
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    function cek_coa_old (tipe) {
+        var coa = document.getElementById('coaid').options[document.getElementById('coaid').selectedIndex].text;
+
+        if (coa.substring(0, 1) == '2') {
+            if (tipe == 'radio')
+                alert('Pembayaran tunai tidak berlaku bagi COA ID kepala 2 !');
+
+            document.getElementById('is_tunai2').checked = 'checked';
+        }
+    }
+
+    function cek_fixed(id)
+    {
+        if(id==1)
+            {
+                $('#kode_supp_asset').css('display','');
+                $('#text_asset').css('display','');
+
+            }
+            else{
+                $('#kode_supp_asset').val('');
+                $('#kode_supp_asset').css('display','none');
+                $('#text_asset').css('display','none');
+
+            }
+    }
+</script>
+
+<div class="general-container">
+
+    <form method="post" id="myForm" action="" class="forms">
+        <input type="hidden" name="id" value="{ID}" />
+        <input type="hidden" name="from_lab" value="{FROM_LAB}" />
+        <header>{Data PBF}</header>
+        <div class="padding-10 form-bg">
+            <fieldset class="egt">
+                <div>
+                    <label><!-- {Kode PBF} -->Kode</label>
+                    <input type="text" readonly="readonly" size="35" maxlength="4" name="kode_supp" value="{VKODE}" />
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{Nama PBF}</label>
+                    <input type="text" size="35" maxlength="100" name="nama" value="{VNAMA}">
+                </div>
+            </fieldset>
+            <fieldset class="egt">
+                <div>
+                    <label>NPWP</label>
+                    <input type="text" size="18" maxlength="35" name="npwp" value="{VNPWP}">
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{Alamat PBF}</label>
+                    <input type="text" size="75" name="alamat" value="{VADDRESS}">
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>{Kota}</label>
+                    <input type="text" maxlength="20" name="kota" value="{VKOTA}">
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>{Tlp PBF}</label>
+                    <input type="text" name="tlpn" value="{VTLPN}">
+                </div>
+            </fieldset>
+            <fieldset class="egt">
+                <div>
+                    <label>{Kode Pos}</label>
+                    <input type="text" name="kode_pos" size="5" maxlength="5" value="{VKODE_POS}">
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>{Fax}</label>
+                    <input type="text" name="fax" value="{VFAX}">
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{Kontak Person}</label>
+                    <input type="text" size="40" name="kontak" value="{VKONTAK}">
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>{HandPhone}</label>
+                    <input type="text" name="hp" value="{VHP}">
+                </div>
+            </fieldset>
+            <fieldset class="thd">
+                <div>
+                    <label>{Keterangan}</label>
+                    <input type="text" size="75" name="ket" value="{VKET}">
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>COA ID</label>
+                    {VCOAID}
+                </div>
+            </fieldset>
+            <fieldset class="egt">
+                <div>
+                    <label>{Limit Amount}</label>
+                    <input type="text" name="limit" value="{VLIMIT}" />
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>Bank PBF</label>
+                    <input type='text' name='bank_pbf' value='{bank_pbf}'/>
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>Atas Nama</label>
+                    <input type='text' name='atas_nama' value='{atas_nama}'/>
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>No Rekening</label>
+                    <input type='text' name='rek_pbf' value='{rek_pbf}'/>
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label class="float-fix">Duedate</label>
+                    <input class="float" type="text" name="duedate" value="{duedate}" style="width: 50px;" />
+                    <span class="float append text">Hari</span>
+                </div>
+
+            </fieldset>
+            <fieldset class="sxt" style="display: none;">
+                <div>
+                    <label>{Type Supplier}</label>
+                    <input type="checkbox" name="tsupp" value="t" {VCHK}/> Pemeriksan Lab Luar
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>{Pembayaran Tunai}</label>
+                    <span>
+                        <input type="radio" name="is_tunai" id="is_tunai1" value="t" onchange="cek_coa('radio');" {VCEK1} /> Yes
+                        <input type="radio" name="is_tunai" id="is_tunai2" value="f" onchange="cek_coa('radio');" {VCEK2} /> No
+                    </span>
+                </div>
+            </fieldset>
+
+            <fieldset class="sxt">
+                <div>
+                    <label>Is Fixed Asset</label>
+                    <span>
+                        <input type="radio" name="is_fixed_asset" id="is_fixed_1" onclick="cek_fixed(this.value);" value="1" {FIX1}/> Ya
+                        <input type="radio" name="is_fixed_asset" id="is_fixed_2" onclick="cek_fixed(this.value);" value="0"  {FIX2}/> Tidak
+                    </span>
+
+                    <label id='text_asset'>Kode Supplier Fixed Asset</label>
+                    <input type='text' name='kode_supp_asset' id='kode_supp_asset' value='{vkode_supp_asset}' />
+                </div>
+            </fieldset>
+
+        </div>
+        <footer>
+            <input class="btn btn-default" onclick="btn_back();" type="button" name="btn_cancel" value="{Batal}" />
+            <input class="btn btn-primary" type="button" onclick="add_data();" name="submit" value="{Simpan}" />
+        </footer>
+    </form>
+</div>
+
+<!-- END: farmasi_add_data_pbf.html

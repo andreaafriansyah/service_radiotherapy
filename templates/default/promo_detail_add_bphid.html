@@ -1,0 +1,148 @@
+<!-- start promo_detail_add_bphid.html -->
+
+<script>
+
+function check_all(mycheck)
+{
+	$('input[class=bphid]').each(function (id) {
+		 this.checked = mycheck;
+	});
+}
+
+function set_value(mytipe)
+{
+	var setpersen 			= $('input[name=setpersen]');
+	var setamount 			= $('input[name=setamount]');
+	
+	if(mytipe=='setpersen')
+		setamount.val('');
+		
+	if(mytipe=='setamount')
+		setpersen.val('');
+}
+
+function set_value_detail(mytipe, mybphid)
+{	
+	var discount_percent 	= $("input[name='discount_percent["+mybphid+"]']");
+	var discount_amount 	= $("input[name='discount_amount["+mybphid+"]']");
+		
+	if(mytipe=='setpersen')
+	{
+		discount_amount.val('');
+	}
+	
+	if(mytipe=='setamount')
+	{
+		discount_percent.val('');
+	}
+}
+
+function set_all()
+{
+	var setpersen 			= $('input[name=setpersen]').val();
+	var setamount 			= $('input[name=setamount]').val();
+	var setdiscounttype 	= document.getElementById('setdiscounttype').value;
+		
+	var discount_type 		= $(".discount_type");
+	var discount_percent 	= $('input[class=discount_percent]');
+	var discount_amount 	= $('input[class=discount_amount]');
+						 
+	$('input[class=bphid]').each(function (id) {
+		 if(this.checked==true)
+		 {
+			 discount_type[id].value = setdiscounttype;
+			 discount_percent[id].value = setpersen;
+			 discount_amount[id].value = setamount;
+		 }
+		 else
+		 {
+			 discount_type[id].value = '';
+			 discount_percent[id].value = '';
+			 discount_amount[id].value = '';
+		 }
+	});
+		
+}
+
+function check_form()
+{
+	var hdrname = $('input[class=hdrname]');
+	
+	var discount_type		= $(".discount_type");
+	var discount_percent	= $('input[class=discount_percent]');
+	var discount_amount		= $('input[class=discount_amount]');
+	
+	var myreturn = true;
+	
+	$('input[class=bphid]').each(function (id) {
+		 if(this.checked==true)
+		 {
+			 if(discount_type[id].value=='')
+			 {
+				 alert('Harap memilih Tipe Diskon untuk Group Billing : '+hdrname[id].value);
+				 myreturn = false;
+				 return false;
+			 }
+			 
+			 if(discount_percent[id].value == '' && discount_amount[id].value == '')
+			 {
+				 alert('Harap mengisi nilai diskon (%) dan/atau (Rp.) untuk Group Billing : '+hdrname[id].value);
+				 myreturn = false;
+				 return false;
+			 }
+		 }
+	});
+	
+	if(myreturn==false)
+		return false;
+	
+	return true;
+}
+
+</script>
+
+
+<div class="general-container">
+<form action="?mod=promo_tarif_popup&cmd=promo_detail_add_bphid_act&plid={PLID}&{SID}" name="frm" method="post" class="forms" onSubmit="return check_form();">
+<header>{TITLE}</header>
+<table width="100%" class="typ1 strp">  
+	<thead>
+      <tr>
+        <th width="10" rowspan="2"><input type="checkbox" name="chkall" id="chkall" value="t" onclick="check_all(this.checked)" /></th>
+        <th width="200"  rowspan="2">{{Group Billing}}</th>
+        <th colspan="3">{{Diskon}}</th>
+        <th rowspan="2">{{Note}}</th>
+      </tr>
+      <tr>
+        <th width="40">Tipe</th>
+        <th width="40">(%)</th>
+        <th width="120">(Rp.)</th>
+      </tr>
+      <tr>
+        <th>&nbsp;</th>
+        <th>&nbsp;</th>
+        <th align="center">{CMBSETTIPE}</th>
+        <th align="center"><input type="text" name="setpersen" id="setpersen" value="" style="text-align:right; width:40;" onchange="set_value('setpersen');" /></th>
+        <th align="center"><input type="text" name="setamount" id="setamount" value="" style="text-align:right;" onchange="set_value('setamount');" /></th>
+        <th><input type="button" name="setall" value="{Set Checked}" onclick="set_all()" class="btn btn-small btn-primary"></th>
+      </tr>
+	</thead>
+      
+      <!-- BEGIN DYNAMIC BLOCK: row_header -->
+      <tr>
+        <td><input type="checkbox" name="bphid[]" id="bphid[]" class="bphid" value="{BPHID}" {CHKBPHID} /></td>
+        <td><input type="hidden" name="hdrname[{BPHID}]" id="hdrname[]" class="hdrname" value="{hdrname}" /> {hdrname}</td>
+        <td align="center">{CMBTIPE}</td>
+        <td align="center"><input type="text" name="discount_percent[{BPHID}]" id="discount_percent[]" class="discount_percent" value="{discount_percent}" style="text-align:right; width:40" onchange="set_value_detail('setpersen',{BPHID});" /></td>
+        <td align="center"><input type="text" name="discount_amount[{BPHID}]" id="discount_amount[]" class="discount_amount" value="{discount_amount}" style="text-align:right" onchange="set_value_detail('setamount',{BPHID});" /></td>
+        <td><input type="text" name="notes[{BPHID}]" id="notes[{BPHID}]" class="notes" value="{notes}" /></td>
+      </tr>
+      <!-- END DYNAMIC BLOCK: row_header -->     
+</table>
+<footer>
+<input type="button" name="batal" value="{{Batal}}" onClick="window.close();" class="btn btn-default">
+<input type="submit" name="add_bphid" value="{{Simpan}}" class="btn btn-primary" >
+</footer>
+</form>
+</div>
+<!-- END promo_detail_add_bphid.html -->

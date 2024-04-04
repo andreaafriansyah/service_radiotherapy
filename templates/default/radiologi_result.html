@@ -1,0 +1,211 @@
+<!-- start radiologi_result.html -->
+<script language="JavaScript"> 
+function printPage() 
+{ 
+	document.getElementById('divButtons').style.visibility = 'hidden'; 
+	document.getElementById('divGroup').style.visibility = 'hidden'; 
+	jsPrint(window, true);
+	//window.print(); 
+	
+	document.getElementById('divButtons').style.visibility = 'visible'; 
+	document.getElementById('divGroup').style.visibility = 'visible'; 
+} 
+
+function printPageItem(id)
+{
+	var i=1;
+	if(document.all) 
+	{
+		document.all.divButtons.style.visibility = 'hidden'; 
+		document.all.divGroup.style.visibility = 'hidden';
+		
+		while (i<={MAX})
+		{
+			if(i==id) {
+				GetObjectByName('divPrintItem[' + i + ']').style.display = '';
+				GetObjectByName('divButtonItem[' + i + ']').style.display = 'none';			
+			} 
+			if(i!=id) {
+				GetObjectByName('divPrintItem[' + i + ']').style.display = 'none';			
+			}
+			
+			i = i + 1;		
+		}
+		window.print(); 
+		document.all.divButtons.style.visibility = 'visible'; 
+		document.all.divGroup.style.visibility = 'visible';
+	}
+	else
+	{
+		document.all.divButtons.style.visibility = 'hidden'; 
+		document.all.divGroup.style.visibility = 'hidden';
+		jsPrint(window, true);
+		document.all.divButtons.style.visibility = 'visible'; 
+		document.all.divGroup.style.visibility = 'visible';
+		while (i<={MAX})
+		{
+			GetObjectByName('divPrintItem[' + i + ']').style.display = '';
+			GetObjectByName('divButtonItem[' + i + ']').style.display = '';
+		}
+	}
+	
+}
+</script> 
+
+<link href="images/printable_lab.css" rel="stylesheet" type="text/css">
+<link href="images/print_white.css" rel="stylesheet" type="text/css">
+
+<table width="700"  align="center"  cellspacing="0">
+  <tr> 
+    <td width="105">&nbsp;</td>
+    <td width="16">&nbsp;</td>
+    <td width="639" align="right" valign="bottom">
+	<form method="post" action="?mod=radiologi_result&romid={VROMID}&{SID}"> 
+		<div id="divGroup" name="divGroup"> {VGROUPSS}  
+        <input type="button" value = "View" onClick="document.locationClick=document.location+'&rgrid='+getElementById('rgrid').value;"  >
+     	</div>
+	</form>
+	  
+	  
+</td>
+  </tr>
+	<!--
+  <tr align="center"> 
+    <td ><img src="images/logo_brawijaya.jpg" width="105" height="79"></td>
+    <td >&nbsp;</td>
+    <td align="left" ><span  class="font_color"><font size="3">BOGOR 
+      MEDICAL CENTER</font><br>
+      <font size="2">Jl. Padjajaran Indah V No. 97 Phone/Fax : 0251 - 346 002<br>
+      Bogor - Jawa Barat</font></td>
+  </tr>
+	-->
+  <tr align="center"> 
+    <td colspan="3" height="40"  valign="middle">
+      <table width="100%"   >
+        <tr>
+          <td width="42%" ><img src="images/rad_report_logo.jpg" width="112" height="95"></td>
+          <td width="58%" align="center"><font size="3">{RS NAME}</font><br>
+            <font size="2">{RS ADDRESS}, {RS CITY}<br>
+Phone. {RS PHONE}</font><br>
+            <br>
+          <font size="3">HASIL PEMERIKSAAN RADIOLOGI</font></td>
+        </tr>
+		<tr>
+          <td colspan="2"><hr></td>
+		</tr>
+      </table></td>
+  </tr>
+</table>
+<table width="700"  align="center"  cellspacing="0">
+  <tr> 
+    <td width="50%"><table width="100%" >
+        <tr> 
+          <td width="100" height="25">&nbsp;No Registrasi </td>
+          <td>: &nbsp;{V_ROMID} / No.RM : {VNORM}</td>
+        </tr>
+        <tr> 
+          <td height="25">&nbsp;Nama Pasien </td>
+          <td>: &nbsp;{NAMA_PASIEN}</td>
+        </tr>
+        <tr> 
+          <td height="25">&nbsp;Umur </td>
+          <td>: &nbsp;{UMUR}</td>
+        </tr>
+        <tr> 
+          <td height="25">&nbsp;Jenis Kelamin </td>
+          <td>: &nbsp;{SEX}</td>
+        </tr>
+        <tr> 
+          <td height="25">&nbsp;Tanggal </td>
+          <td>: &nbsp;{TGL} ({PAY_STAT})</td>
+        </tr>
+        <tr>
+          <td height="25">&nbsp;Ruangan </td>
+          <td>: &nbsp;{RUANG}</td>
+        </tr>
+        <tr> 
+          <td height="25">&nbsp;Penjamin</td>
+          <td>:&nbsp; {VPENJAMIN}</td>
+		  
+        </tr>
+      </table></td>
+    <td>&nbsp;</td>
+    <td width="40%">
+<table width="100%" >
+        <tr>
+          <td height="25">Dokter Pengirim :</td>
+        </tr>
+        <tr> 
+          <td height="25">{DOKTER_PEMINTA}
+          </td>
+        </tr>
+        <tr> 
+          <td height="25"><font size="1">{JNS_PERIKSA}</font></td>
+        </tr>
+      </table></td>
+  </tr>
+  <tr> 
+    <td colspan="3"><hr></td>
+  </tr>
+</table>
+
+<table width="700"  align="center"  cellspacing="0">
+  <tr> 
+    <td  >
+      <!-- BEGIN DYNAMIC BLOCK: row -->
+	  <div id="divPrintItem[{ID}]" name="divPrintItem[{ID}]">
+      <table width="100%"  cellpadding="4" cellspacing="0"> 
+        <tr> 
+          <td colspan="2"> <table width="100%"  cellspacing="0" >
+              <tr>
+                <td><b>{VNO} &nbsp;Jenis Pemeriksaan :&nbsp;{VTEST}</b> </td>
+                <td align="right" >
+				<div id="divButtonItem[{ID}]" name="divButtonItem[{ID}]">
+				<input type="button" name="Button" value=" Print {VTEST}"  onClick="printPageItem({ID});">
+				</div>
+				</td>
+              </tr>
+            </table>            <br>
+            </td>
+        </tr>
+        <tr> 
+          <td width="3%"  class="complete_kiri">&nbsp; </td>
+          <td class="complete_kanan"> {VDIAGNOSE}</td>
+        </tr>
+		<tr> 
+          <td colspan="2">&nbsp; </td>          
+        </tr>
+      </table>
+	  </div>
+	  {VPBREAK}
+	  <!-- END DYNAMIC BLOCK: row --> 
+	       
+</td>
+  </tr>
+  <tr> 
+    <td  align="center" > 
+      <table width="100%"   >
+        <tr> 
+          <td width="63%" valign="bottom" >{printed_3} 
+		  </td>
+          <td width="37%" align="center">             Jakarta,            {VNOW}<br>
+            Dokter Ahli Radiologi          <br> 
+            <br> <br>            <br>
+          ({DOCTOR_RAD}) </td>
+        </tr>
+      </table>
+      &nbsp;</td>
+  </tr>
+</table>
+<br>
+<div id="divButtons" name="divButtons">&nbsp;&nbsp;&nbsp;
+  <input name="button2" type="button"  onClick="NewWindow('?mod=cek_radiologi_result&romid={VROMID}&{SID}','print_lab',350,200,'yes');return false;" value = "Print"  />
+  &nbsp;&nbsp;&nbsp;
+  <input type="button" value = "Tutup" onClick="JavaScript:window.close();"  >
+</div>
+<script language="javascript">
+{PRINT}
+</script>
+
+<!-- end radiologi_result.html -->
+

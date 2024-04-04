@@ -1,0 +1,41 @@
+<!-- start report_lama_entri_icd_excel.html -->
+<style type="text/css">
+{STYLE.CSS}
+</style>
+<h1>{TITLE}</h1>
+<table width="100%" border="1">
+  <thead>
+	      <th>{NO.RM}</th>
+		  <th>{NO REGISTRASI}</th>
+        <th>{NAMA}</th>
+		 <th>{KELAMIN}</th>
+    	<th>{UMUR}</th>
+		<th>{NAMA POLIKLINIK}</th>
+        <th>{TGL.KELUAR}</th>
+        <th>{TGL.ENTRYICD}</th>
+        <th>{LAMA_HARI_ENTRY}</th>
+        <th>{USER_ENTRY}</th>
+        </thead>
+   
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+		<td width="8%">{VRM}</td> 
+		<td width="8%">{VNOREG}</td> 
+    <td width="16%"> 
+      {VNAMA}</td>
+	 <td width="6%"> 
+      {SEX}</td>  
+	<td width="8%">{VUMUR}</td> 
+	<td width="9%">{VPOLI}</td> 
+    <td width="9%">{VTGL_KELUAR}</td>
+    <td width="9%">{VTGL_ENTRY}</td>
+    <td width="9%">{VLAMA}</td>
+    <td width="8%">{VUSER}</td>
+    </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  <tfoot>
+  	<td colspan="7">&nbsp;</td>
+  </tfoot>
+</table>
+
+<!-- end report_lama_entri_icd_excel.html -->

@@ -1,0 +1,53 @@
+<!-- start rl_rad_new-->
+<div class="general-container">
+
+    <form name="search" method="POST" action="" class="forms">
+        <header>RL. 3.7 KEGIATAN RADIOLOGI</header>
+        <div class="padding-10 form-bg">
+            <fieldset class="egt">
+                <div><label>{TAHUN}</label>{VCB_YEAR}</div>
+            </fieldset>
+        </div>
+      <footer>
+          <div class="left">
+             <input type="submit" class="btn btn-default" name="Submit"  value="xls">
+          </div>
+          <input type="submit" class="btn btn-primary" name="Submit"  value="{CARI}">
+      </footer>
+    </form>
+
+    <table width="100%" class="typ1 strp">
+        <thead>
+      <tr align="center">
+        <td rowspan="2" width="26" class="label">NO</td>
+        <td colspan="2" rowspan="2" class="label">JENIS KEGIATAN</td>
+        <td rowspan="2" width="123" class="label">JUMLAH</td>
+      </tr>
+      <tr> </tr>
+      <tr align="center">
+        <td width="26">1</td>
+        <td colspan="2">2</td>
+        <td width="123">3</td>
+      </tr>
+      </thead>
+      <tbody>
+      <!-- BEGIN DYNAMIC BLOCK: row -->
+      <tr>
+        <td width="26" align="left">{VNO}</td>
+        <td colspan="2">{VDESC}</td>
+        <td width="123" align="right">{VJUM}</td>
+      </tr>
+      <!-- END DYNAMIC BLOCK: row -->
+      </tbody>
+      <tfoot>
+      <tr>
+        <td width="26">99</td>
+        <td colspan="2"><strong>T O T  A L</strong></td>
+        <td align="right">{VJUMTOT}</td>
+      </tr>
+      </tfoot>
+    </table>
+
+</div>
+
+<!-- end rl_rad_new -->

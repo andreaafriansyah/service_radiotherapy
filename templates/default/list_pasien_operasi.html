@@ -1,0 +1,114 @@
+<!-- start list_pasien_operasi.html -->
+<h1>{TITLE}</h1>
+  <form name="frm" id="frm" action="?{SID}" method="get" style="width: 500px;" class="centered">
+  <input type="hidden" name="mod" value="{VMOD}" />
+  <input type="hidden" name="ruang" value="{VRUANG}" />
+    <table width="100%"  cellspacing="0" >
+      <tr>
+        <td align="center"><select name="d">
+          {D}
+        
+        </select>
+          /
+          <select name="m">
+            {M}
+        
+          </select>
+          /
+          <select name="y">
+            {Y}
+        
+          </select>
+          &nbsp; 
+          To  &nbsp;
+                <select name="d2">
+                  {D2}
+                </select>
+          /
+          <select name="m2">
+            {M2}
+          </select>
+          /
+          <select name="y2">
+            {Y2}
+          </select>
+        </td>
+      </tr>
+    </table>
+    <input name="submit2" type="submit" value=" {CARI} " />
+  </form>
+
+<div class="listing">
+<table width="100%"   >
+    <thead>
+      <tr>
+        <th width="5%" align="center">{NO}</th>
+        <th width="16%" align="center">{TGL}<br />
+        {JAM}</th>
+        <th width="23%" align="center">{NM_PASIEN}</th>
+        <th width="19%" align="center">{NM_DOKTER}</th>
+        <th width="20%" align="center">DIAGNOSE</th>
+        <th width="17%" align="center">{Fungsi}</th>
+      </tr>
+    </thead>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr style="background-color: {BGCOLOR}">
+      <td align="center" valign="middle" height="28">{VNO}</td>
+      <td align="center" valign="middle"> {VTGL} : {VJAM}</td>
+      <td align="left" valign="middle"><a href="{URL_ID}"><img src="images/{VSEX}" alt="{SEX_NM}" width="25" height="15" border=0 align="absmiddle" />&nbsp;{VNM_PASIEN}</a></td>
+      <td align="left" valign="middle">&nbsp;{VNM_DOKTER}</td>
+      <td align="center" valign="middle">{VDIAGNOSE}</td>
+      <!-- BEGIN DYNAMIC BLOCK: rowbantu -->
+      <!-- &nbsp;{NODP}&nbsp{VNM_DOKTER_PEMBANTU} -->
+      <!-- END DYNAMIC BLOCK: rowbantu -->
+      <!-- BEGIN DYNAMIC BLOCK: rowbantu_anas -->
+      <!--
+      &nbsp;{NODP}&nbsp{VNM_DOKTER_PEMBANTU_ANAS} 
+	  -->
+      <!-- END DYNAMIC BLOCK: rowbantu_anas -->
+      <td align="left" valign="middle">
+        <div align="center">  
+            <a style="{HIDEN}" href="?mod=aksi_kelahiran&aksi=add&pid={PID}&regpid={REGPID}&{SID}" onclick="NewWindow(this.href,'Data Kelahiran Bayi',1024,768,'yes');return false;">
+                {IMG_BD}
+            </a>&nbsp;&nbsp; 						
+            <a href="?mod=patient_ops&cmd=select_diagnosa&page=detail_pasop&pid={PID}&regpid={REGPID}&ooid={OOID}&{SID}">
+                {IMG_ADD_OT}
+            </a>&nbsp;&nbsp; 
+            <a href="?mod=dok_keperawatan&cmd=list&pid={PID}&regpid={REGPID}&ooid={OOID}&{SID}" onclick="NewWindow(this.href,'Notes','1000','800','yes');return false;">
+                {IMG_CAT_OT} 
+            </a>&nbsp;&nbsp;&nbsp;
+                {CHECK}&nbsp; 
+            <a href="{HREF}" onclick="if(confirm('{Apakah_data_Operasi_akan_dihapus?}')) window.location.replace(this.href);return false;">
+                {DEL}
+            </a> 
+         </div>
+        </td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+	<!-- BEGIN DYNAMIC BLOCK: ruw -->
+    <tr bgcolor="{BGCOLOR}">
+      <td align="center" height="28">{VNO}</td>
+      <td align="center"> {VTGL} : {VJAM}</td>
+      <td><a href="{URL_ID}"><img src="images/{VSEX}" alt="{SEX_NM}" width="25" height="15" border=0 align="absmiddle" />&nbsp;{VNM_PASIEN}</a></td>
+      <td>&nbsp;{VNM_DOKTER}</td>
+      <td>{VDIAGNOSE}</td>      
+      <td align="center">
+      <input name="button" type="button" value=" ORDER VK " onclick="NewWindow('?mod=patient_persalinan&regpid={regpid}&pid={pid}&{sid}','ob_insert','1024','768','yes');return false;" /></td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: ruw -->
+    {KOSONG}
+  <tfoot>
+  <tr>
+  <td colspan="8"> {KETERANGAN} :
+          <br />
+    <span style="background:#FF9966; width: 20px; border: 1px solid #99BBE8; display: inline-block;"></span> : Appointment Patient <br />
+    </td>
+      </tr>
+      <tr>
+  <td colspan="8" align="right">&nbsp;{PREVNEXT}&nbsp;</td>
+  </tr>
+  </tfoot>
+</table>
+<!--input type="button" style="display:{DISPLAY}" value="{SUBMIT}" name="submit" onclick="window.location.replace('?mod={URL1}');" /-->
+</div>
+<!-- end list_pasien_operasi.html -->

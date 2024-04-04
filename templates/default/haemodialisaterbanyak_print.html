@@ -1,0 +1,52 @@
+<!-- START haemdialisaterbayak.html -->
+<script language="javascript">
+window.print();
+window.close();
+</script>
+
+
+<h1>LAPORAN PEMERIKSAAN TERBANYAK
+<span>Perioda : {tgl1} - {tgl2}</span>
+</h1>
+<div class="print">
+  
+  <table width="100%" border="0">
+
+<thead>
+  <tr align="center">
+    <th rowspan="2" width="10">No</th>
+    <th rowspan="2" width="80">Kode</th>
+    <th rowspan="2">Pemeriksaan</th>
+    <th rowspan="2" width="50" align="center">Jumlah</th>
+    <th colspan="2" align="center">Seks</th>
+  </tr>
+  <tr align="center">
+    <th align="center">L</th>
+    <th align="center">P</th>
+  </tr>
+
+</thead>
+<tbody>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+<tr>
+    <td>{VNO}</td>
+    <td>{VKODE}</td>
+    <td>{VTDK}</td>
+    <td>{VJML}</td>
+    <td align="center">{VL}</td>
+    <td align="center">{VP}</td>
+</tr>
+  <!-- END DYNAMIC BLOCK: row -->
+<tr >
+  <td colspan="3" align="right"><strong>Jumlah Pemeriksaan</strong></td>
+  <td align="center"  style="border-top:#000 solid 2px"><strong>{VTJML}</strong></td>
+  <td align="center"  style="border-top:#000 solid 2px"><strong>{VTL}</strong></td>
+  <td align="center"  style="border-top:#000 solid 2px"><strong>{VTP}</strong></td>
+</tr>
+
+
+</tbody>
+</table>
+</div>
+
+<!-- END haemdialisaterbayak.html -->

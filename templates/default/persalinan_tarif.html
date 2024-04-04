@@ -1,0 +1,51 @@
+<!-- start persalinan_tarif.html -->
+<h1>{TITLE_PERSALINAN_TARIF}</h1>
+<table width="100%">
+<tr>
+  <tr>
+    <td align="center" valign="middle"> {Ditangani} : &nbsp; {DTGN} &nbsp; Keyword
+        : &nbsp;
+          <input name="key" type="text"  id="key" value="{key}" size="40">
+&nbsp;
+      <input type="submit" name="Submit"  value="Submit" onClick="window.location.replace('?mod=persalinan_tarif&&key=' + MWJ_findObj('key').value + '&is_doctor=' + MWJ_findObj('is_doctor').value + '&{SID}');">
+    </td>
+  </tr>
+</table>
+<br>
+<div class="listing">
+<table width="100%"   >
+  <thead> 
+    <th width="5%" align="center">{NO}</th>
+    <th width="14%" align="center">{NAMA_PERSALINAN}</th>
+    <th width="13%" align="center">{NAMA_CLASS}</th>
+    <th width="13%" align="center">{TARIF_KAMAR}</th>
+    <th width="15%" align="center">{TARIF_KAMAR_P}</th>
+    <th width="11%" align="center">{TARIF_JASA}</th>
+    <th width="13%" align="center">{TARIF_JASA_P}</th>
+    <th width="11%" align="center">{DITANGANI}</th>
+    <th colspan="2" align="center">&nbsp;</th>
+  <td width="1%"></thead>
+  <!-- BEGIN DYNAMIC BLOCK: persalinan -->
+  <tr> 
+    <td align="center">{VNO}</td>
+    <td align="left">{VNAMA_PERSALINAN}</td>
+    <td align="center">{VNAMA_CLASS}</td>
+    <td align="center">{VTARIF_KAMAR}</td>
+    <td align="center">{VTARIF_KAMAR_P}</td>
+    <td align="right">{VTARIF_JASA}</td>
+    <td align="right">{VTARIF_JASA_P}</td>
+    <td align="center">{VDITANGANI}</td>
+    <td width="2%" align="center"><a href="?mod=persalinan_tarif_add&prstid={VPRSTID}&pjid={VPJID}&hcid={VHCID}&action=edit&{SID}"><img src="images/icon/note.gif" alt="Edit {Tarif_Persalinan}" width="16"  align="absmiddle"></a></td>
+    <td width="2%" align="center"><a href="?mod=persalinan_tarif_act&prstid={VPRSTID}&action=delete&{SID}" onClick="return confirm('Hapus {VNAMA_PERSALINAN} ini ?');"><img src="images/icon/cancel_admission.gif" alt="{Hapus} {Tarif_Persalinan}" width="16"  align="absmiddle"></a></td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: persalinan -->
+  <tfoot> 
+    <td colspan="10" align="right">&nbsp;{PREVNEXT}&nbsp;</td>
+  </tfoot>
+</table>
+</div>
+	<form action="?mod=persalinan_tarif_add&{SID}" method="post">
+	<input type="hidden" name="action" value="add">
+<input name="submit" type="submit"   value="{TAMBAH}">
+  </form>
+<!-- end persalinan_tarif.html -->

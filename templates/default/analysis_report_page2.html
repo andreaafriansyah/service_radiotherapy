@@ -1,0 +1,329 @@
+<!-- start analysis_report_page2.html -->
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html>
+<head>
+<title>Sistem Informasi Rumah Sakit</title>
+<meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">
+	<style type="text/css">
+      @import url("assets/styles/reset.css");
+      @import url("assets/styles/frame.css");
+    </style>
+	<style type="text/css" media="print">
+      @import url("assets/styles/print.css");
+    </style>
+    
+    <script language="JavaScript" src="images/popUp.js"></script>
+</head>
+<body>
+<div class="print_function">
+  <input type="button" value="Print" onClick="window.print();">
+  <input type="button" value="Export XLS" onClick="window.location.replace('?mod=finance_custom_report_print&cmd=show_report&reptype=page2_inpatient&xls=yes&ryear={RYEAR}&rmonth={RMONTH}&{SID}');">
+  <input type="button" value="Close" onClick="window.close();">
+</div>
+<div class="print">
+
+<h1> 
+    Top Revenue, Comparison by Type, by Specialization - Inpatient 
+    <span>{PERIOD}</span>
+</h1>
+
+    <table width="100%" class="bordered">
+        <tr>
+            <td colspan="8" class="group label">Top Revenue Generator - Inpatient </td>
+        </tr>
+        <tr>
+            <td colspan="8">
+            <!-- Start -->
+            <table width="100%">
+                <tr>
+                    <th rowspan=2>Name of Doctor</th>
+                  <th width="8%" rowspan=2>Number of Patient</th>
+                  <th colspan=4> Contribution </th>
+                  <th width="8%" rowspan=2>% revenue to total revenue</th>
+                  <th width="8%" rowspan=2>% profit to total gross profit</th>
+              </tr>
+                <tr>
+                    <th width="8%">Revenue</th>
+                  <th width="8%">COS</th>
+                  <th width="8%">Profit</th>
+                  <th width="8%">% profit</th>
+              </tr>
+                <!-- BEGIN DYNAMIC BLOCK: row -->
+                <tr>
+                    <td>{DOCTOR}</td>
+                    <td>{NUMPAT}</td>
+                    <td>{REV}</td>
+                    <td>{COS}</td>
+                    <td>{PROFIT} </td>
+                    <td>{PERSEN}</td>
+                    <td>{PREV}</td>
+                    <td>{PGROS}</td>
+                </tr>
+                <!-- END DYNAMIC BLOCK: row -->
+                <tr>
+                	<td class="label"></td>
+                    <td class="label">{NUMPAT}</td>
+                    <td class="label">REV}</td>
+                    <td class="label">{COS}</td>
+                    <td class="label">{PROFIT}</td>
+                    <td class="label">{PERSEN}</td>
+                    <td class="label">{PREV}</td>
+                    <td class="label">{PGROS}</td>
+                </tr>
+            </table>
+            <!-- End -->            </td>
+        </tr>
+        <tr>
+            <td colspan=8 class="group label">Revenue amount based on specialization - Inpatient</td>
+        </tr>
+        <tr>
+            <td colspan=8>
+            <!-- Start -->
+            <table width="100%">
+                <tr>
+                    <th>Specialization</th>
+                    <th width="12%">Total bill amount</th>
+                    <th width="12%">Cost of sales</th>
+                    <th width="12%">Gross profit</th>
+                    <th width="12%">% profit</th>
+                </tr>
+                <!-- BEGIN DYNAMIC BLOCK: rew -->
+                <tr>
+                    <td>{DEPT}</td>
+                    <td>{BILL}</td>
+                    <td>{COS}</td>
+                    <td>{GROS}</td>
+                    <td>{PER}</td>
+                </tr>
+                <!-- END DYNAMIC BLOCK: rew -->
+                <tr>
+                    <td class="label">TOTAL</td>
+                    <td class="label">{BILL2}</td>
+                    <td class="label">{COS2}</td>
+                    <td class="label">{GROS}</td>
+                    <td class="label">{PER}</td>
+                </tr>
+            </table>
+            <!-- End -->            </td>
+        </tr>
+        <tr>
+            <td colspan="8" class="group label">Comparison on total bill amount</td>
+        </tr>
+        <tr>
+            <td colspan="8">
+            <!-- Start -->  
+            <table width="100%">
+                <tr>
+                    <th>Specialization</th>
+                    <th width="20%">{BLN0}</th>
+                    <th width="20%">{BLN1}</th>
+                    <th width="20%"> Difference (%) </th>
+                </tr>
+                <!-- BEGIN DYNAMIC BLOCK: riw -->
+                <tr>
+                    <td>{DEPT}</td>
+                    <td>{BILL3}</td>
+                    <td>{BILL4}</td>
+                    <td>{DIFF}</td>
+                </tr>
+                <!-- END DYNAMIC BLOCK: riw -->
+                <tr>
+                    <td class="label">TOTAL</td>
+                    <td class="label">{BILL5}</td>
+                    <td class="label">{BILL6}</td>
+                    <td class="label">{DIFF}</td>
+                </tr>
+            </table>
+            <!-- End -->            
+            </td>
+        </tr>
+        <tr>
+            <td colspan=8 class="group label">Revenue amount based on type of revenue</td>
+        </tr>
+        <tr>
+            <td colspan=8>
+        <!-- Start -->   
+        <table width="100%">         
+        <tr>
+            <th rowspan=2>Type of revenue</th>
+            <th width="10%" rowspan=2>Bill amount</th>
+            <th width="10%" rowspan=2>Cost of sales</th>
+            <th width="10%" rowspan=2>Gross profit</th>
+            <th width="10%" rowspan=2>Profit Margin</th>
+            <th colspan=2>Portion</th>
+          </tr>
+        <tr>
+            <th width="10%">Hospital</th>
+            <th width="10%">Doctor</th>
+          </tr>
+        <!-- BEGIN DYNAMIC BLOCK: raw -->
+        <tr>
+            <td>{TYPE}</td>
+            <td align="right">{BILL}</td>
+            <td align="right">{COS}</td>
+            <td align="right">{GROS}</td>
+            <td align="right">{PROF}</td>
+            <td align="right">{HOS}</td>
+            <td align="right">{DOC}</td>
+          </tr>
+        <!-- END DYNAMIC BLOCK: raw -->
+        <tr>
+            <td class="label">TOTAL</td>
+            <td align="right" class="label">{BILL7}</td>
+            <td align="right" class="label">{COS3}</td>
+            <td align="right" class="label">{GROS2}</td>
+            <td align="right" class="label">{PROF}</td>
+            <td align="right" class="label">{HOS}</td>
+            <td align="right" class="label">{DOC}</td>
+          </tr>
+</table>
+		<div class="pnote">
+        If we compare hospital portion and doctor portion for inpatient cases, we found that the percentage is still under control as shown below:
+        </div>
+        <!-- End -->            
+            </td>
+        </tr>
+        <tr>
+            <td colspan=8 class="group label">Comparison between hospital's portion and doctor's portion</td>
+        </tr>
+        <tr>
+            <td colspan=8>
+            <!-- Start -->   
+
+<table width="100%">
+        <tr>
+            <th rowspan="2"></th>
+            <th colspan=2>{BLN0}</th>
+            <th colspan=2>{BLN1}</th>
+            <th colspan=2> Up / (Down) </th>
+          </tr>
+        <tr>
+            <th width="12%">amount - IP</th>
+            <th width="12%">%</th>
+            <th width="12%">amount - IP</th>
+            <th width="12%">%</th>
+            <th width="12%">amount - IP</th>
+            <th width="12%">%</th>
+          </tr>
+        <tr>
+            <td>Hospital's portion</td>
+            <td>{HOS}</td>
+            <td>{PHOS}</td>
+            <td>{BHOS}</td>
+            <td>{PBHOS}</td>
+            <td>{HUD}</td>
+            <td>{PHUD}</td>
+          </tr>
+        <tr>
+            <td>Doctor's portion</td>
+            <td>{DOC}</td>
+            <td>{PDOC}</td>
+            <td>{DHOS}</td>
+            <td>{PDHOS}</td>
+            <td>{DUD}</td>
+            <td>{PDUD}</td>
+          </tr>
+        <tr>
+        <td></td>
+            <td>{B0}</td>
+            <td>{P0}</td>
+            <td>{B1}</td>
+            <td>{P1}</td>
+            <td>{UD}</td>
+            <td>{PUD}</td>
+          </tr>
+        </table>
+<div class="pnote">
+        	If we compare between private and corporate patient, we found that the percentage is as shown below:
+        </div>
+            <!-- End -->   
+            </td>
+        </tr>
+        
+        <tr>
+            <td colspan=8 class="group label">Comparison between private and corporate patient</td>
+        </tr>
+        <tr>
+            <td>
+            <!-- Start -->   
+            <table width="100%">
+        <tr>
+            <th></th>
+            <th width="12%">Number of patient - IP</th>
+            <th width="12%">Total bill amount</th>
+            <th width="12%">Cost of sales</th>
+            <th width="12%">Profit</th>
+            <th width="12%">% of patient</th>
+            <th width="12%">% of profit</th>
+            </tr>
+        <tr>
+            <td>Private Patient</td>
+            <td align="right">{PNUM}</td>
+            <td align="right">{PBIL}</td>
+            <td align="right">{PCOS}</td>
+            <td align="right">{PPRO}</td>
+            <td align="right">{PPER}</td>
+            <td align="right">{PP}</td>
+            </tr>
+        <tr>
+            <td>Corporate/Ins Patient</td>
+            <td align="right">{CNUM}</td>
+            <td align="right">{CBIL}</td>
+            <td align="right">{CCOS}</td>
+            <td align="right">{CPRO}</td>
+            <td align="right">{CPER}</td>
+            <td align="right">{CP}</td>
+            </tr>
+        <tr>
+            <td></td>
+            <td align="right">{TNUM}</td>
+            <td align="right">{BIL}</td>
+            <td align="right">{COS4}</td>
+            <td align="right">{PRO}</td>
+            <td align="right">{PER2}</td>
+            <td align="right">{P}</td>
+            </tr>
+        </table>
+        <table width="100%" style="margin-top: 10px;">
+        <tr>
+            <th rowspan="2"></th>
+            <th colspan=2>{BLN0}</th>
+            <th colspan=2>{BLN1}</th>
+          </tr>
+        <tr>
+            <th width="20%">Number of patient - IP </th>
+            <th width="20%">Total bill amount </th>
+            <th width="20%">Number of patient - IP </th>
+            <th width="20%">Total bill amount </th>
+          </tr>
+        <tr>
+            <td>Private Patient</td>
+            <td align="right">{PNUM}</td>
+            <td align="right"> {PBIL} </td>
+            <td align="right">{PNUM2}</td>
+            <td align="right"> {PBIL2} </td>
+          </tr>
+        <tr>
+            <td>Corporate/Insurance</td>
+            <td align="right">{CNUM}</td>
+            <td align="right"> {CBIL} </td>
+            <td align="right">{CNUM2}</td>
+            <td align="right"> {CBIL2} </td>
+          </tr>
+        <tr>
+            <td></td>
+            <td align="right">{TNUM}</td>
+            <td align="right"> {TBIL} </td>
+            <td align="right">{TNUM2}</td>
+            <td align="right"> {TBIL2} </td>
+          </tr>
+                    </table>
+            <!-- End -->   
+            </td>
+        </tr>
+
+    </table>
+</div>
+</body>
+</html>
+<!-- end analysis_report_page2.html -->

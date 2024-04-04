@@ -1,0 +1,38 @@
+<!-- B:rep_proses_inv_grid -->
+<form class="forms">
+    <table style="width: 100%;" class="typ1 strp">
+        <thead>
+        <tr><th>No</th>
+            <th>Tanggal</th>
+            <th>No. Bill</th>
+            <th>No. Reg</th>
+            <th>No. RM</th>
+            <th>{NAMA_PASIEN}</th>
+            <th>No. Invoice</th>
+            <th>{JUMLAH_TAGIHAN}</th>
+        </tr>
+        </thead>
+        <tbody>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        {VSBTOTAL_TGL}
+        {VSBTOTAL}
+        {VPERUSAHAAN}
+        <tr><td>{VNO}</td>
+        	<td>{VTGL_BILL}</td>
+        	<td>{VNOBILL}</td>
+            <td>{VNOREG}</td>
+        	<td>{VRM}</td>
+        	<td>{VNAMA_PASIEN}</td>
+            <td>{VNOINV}</td>
+        	<td style="text-align: right;">{VJUMLAH_TAGIHAN}</td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+        {VSBTOTAL_L}
+        </tbody>
+        <tfoot>
+            <tr><td colspan="8">{PREVNEXT}</td></tr>
+        </tfoot>
+    </table>
+    <footer><input class="btn btn-default" type="button" value="Print" onclick="NewWindow('{PRNLINK}', 'mt_detail', 800, 600, 'yes')" /></footer>
+</form>
+<!-- E:rep_proses_inv_grid -->

@@ -1,0 +1,267 @@
+<!--start igd_tindak_lanjut_pengkajian.html-->
+<link rel="stylesheet" media="all" type="text/css" href="assets/styles/timepicker.css" />
+<link rel="stylesheet" media="all" type="text/css" href="assets/styles/jquery-ui-timepicker-addon.css" />
+<style>
+	td.group.tits			{ background: #99BBE8; padding: 10px; }
+	td.label				{ vertical-align: middle; }
+	a span.fa 				{ color: #1A237E; text-decoration: none; font-size: 14px; }
+</style>
+
+<h1>Tindak Lanjut Pengkajian</h1>
+<form name="frm" action="?mod=igd_pengkajian&cmd=act_tindak_lanjut_pengkajian&regpid={VREGPID}&pid={VPID}&mode={VMODE}&{SID}" method="post">
+<input type="hidden" name="clname" value="" />
+<!--<input type="hidden" name="room_nr" value="" />-->
+<input type="hidden" name="hrid" value="" />
+<input type="hidden" name="hbid" value="{hbid}" />
+<input type="hidden" name="hcid" value="" />
+	<table width="100%">
+		<tbody>
+			<tr>
+				<td class="label" width="20%">Dirawat di ruang</td>
+				<td width="30%"><input type="text" placeholder="-- Ruangan --" style="text-align: center;" readonly="readonly" name="room_nr" value="{room_nr}"> <input type="button" value="Pilih Ruang" onclick="NewWindow('?mod=igd_hotelservice_view&pid={VPID}&{SID}','kamar','800','350','yes');return false;"></td>
+				<td class="label" width="20%">Dipindahkan pukul</td>
+				<td width="30%"><input type="text" placeholder="00:00" style="width: 40px; text-align: center;" name="jam_dipindahkan" value="{jam_dipindahkan}" id="upil" readonly="readonly" /> <a href="#"><span class="fa fa-calendar"></span></a></td>
+			</tr>
+			<tr>
+				<td class="label" width="20%">Tindakan Lanjutan</td>
+				<td width="30%">
+					<select name="tdk_lanjutan">
+						<option value="">-- Pilih Tindakan Lanjutan --</option>
+						<option value="1" {CHKTDK1}>Endoscopy</option>
+						<option value="2" {CHKTDK2}>Hemodialisa</option>
+						<option value="3" {CHKTDK3}>Kamar Bedah</option>
+						<option value="4" {CHKTDK4}>Kamar Bersalin</option>
+					</select>
+				</td>
+				<td class="label" width="20%">Status Pasien</td>
+				<td width="30%">
+					<select name="status">
+						<option value="">-- Pilih Status --</option>
+						<option value="1" {CHKSTATUS1}>Dipulangkan</option>
+						<option value="2" {CHKSTATUS2}>Meninggal</option>
+						<option value="3" {CHKSTATUS3}>D.O.A</option>
+					</select>
+					Pukul
+					<input type="text" placeholder="00:00" style="width: 40px; text-align: center;" readonly="readonly" id="upil_upil" value="{status_time}" name="status_time">  <a href="#"> <span class="fa fa-clock-o"></span></a>
+				</td>
+			</tr>
+			<tr>
+				<td colspan="4" style="padding: 1px; padding-top: 0;">
+					<table width="100%" style="margin: 0;">
+						<tbody>
+							<tr>
+								<td class="label" width="10%">Kontrol Ke</td>
+								<td width="20%"><input type="text" placeholder="Isi disini" style="width: 100%;" name="tujuan" value="{tujuan}"></td>
+								<td class="label" width="10%">Hari / Tanggal</td>
+								<td width="20%"><input type="text" placeholder="Minggu / 00-00-0000" style="text-align: center;" onclick="return showCalendar('tgl1', 'DD / dd-mm-y')" id="tgl1" value="{tanggal}" readonly="readonly" name="tanggal"> <a href="#"> <span class="fa fa-calendar"></span></a></td>
+								<td class="label" width="10%">Transportasi</td>
+								<td width="20%">
+									<select style="width: 100%;" name="transportasi">
+										<option value="">-- Pilih Transportasi --</option>
+										<option value="1" {CHKTRANSPORT1}>Kendaraan Umum</option>
+										<option value="2" {CHKTRANSPORT2}>Kendaraan Pribadi</option>
+										<option value="3" {CHKTRANSPORT3}>Ambulance</option>
+										<option value="4" {CHKTRANSPORT4}>Kendaraan Jenazah</option>
+									</select>
+								</td>
+							</tr>	
+						</tbody>
+					</table>		
+				</td>
+			</tr>
+			<tr>
+				<td class="label" colspan="4">Alasan jika menolak dirawat</td>
+			</tr>	
+			<tr>
+				<td colspan="4"><textarea style="width: 100%;" placeholder="Isi alasan disini" name="alasan_penolakan">{alasan_penolakan}</textarea></td>
+			</tr>	
+			<tr>
+				<td class="label" width="20%">Dirujuk Ke RS Lain</td>
+				<td><input type="text" placeholder="Nama Rumah Sakit" style="width: 100%;" name="rujukan" value="{rujukan}"></td>
+				<td class="label" width="20%">Alasan</td>
+				<td><input type="text" placeholder="Alasan" style="width: 100%;" name="rujukan_note" value="{rujukan_note}"></td>
+			</tr>	
+		</tbody>
+	</table>
+	<table width="100%">
+		<tbody>
+			<tr>
+				<td class="group tits" colspan="6">Kondisi Saat Dipindahkan / Dipulangkan</td>
+			</tr>
+			<tr>
+				<td class="label">Tingkat Kesadaran</td>
+				<td>
+					<select style="width: 100%;" name="tingkat_kesadaran">
+						<option value="">-- Pilih Tingkat Kesadaran --</option>
+						<option value="1" {CHKSADAR1}>Compos Mentis</option>
+						<option value="2" {CHKSADAR2}>Apatis</option>
+						<option value="3" {CHKSADAR3}>Somnolent</option>
+						<option value="4" {CHKSADAR4}>Sopor</option>
+						<option value="5" {CHKSADAR5}>Coma</option>
+					</select>
+				</td>
+				<td colspan="4"></td>
+			</tr>
+			<tr>
+				<td class="group tits" colspan="6">GCS</td>
+			</tr>
+			<tr>
+				<td class="label" width="13.33%">E</td>
+				<td width="20%"><input type="text" placeholder="xxx" style="width: 100%;" name="gcs_e" value="{gcs_e}"></td>
+				<td class="label" width="13.33%">M</td>
+				<td width="20%"><input type="text" placeholder="xxx" style="width: 100%;" name="gcs_m" value="{gcs_m}"></td>
+				<td class="label" width="13.33%">V</td>
+				<td width="20%"><input type="text" placeholder="xxx" style="width: 100%;" name="gcs_v" value="{gcs_v}"></td>
+			</tr>	
+			<tr>
+				<td class="label">Pupil</td>
+				<td><input type="text" placeholder="xxxx/xxxx" style="width: 100%;" nama="pupil" value="{pupil}"></td>
+				<td class="label">Reaksi</td>
+				<td><input type="text" placeholder="xxxx/xxxx" style="width: 100%;" name="reaksi" value="{reaksi}"></td>
+				<td colspan="2"></td>
+			</tr>	
+			<tr>
+				<td class="group tits" colspan="6">Tanda Vital</td>
+			</tr>
+			<tr>
+				<td class="label">TD</td>
+				<td><input type="text" placeholder="xxx" style="width: 100%;" name="vital_td" value="{vital_td}"></td>
+				<td class="label">N</td>
+				<td><input type="text" placeholder="xxx" style="width: 100%;" name="vital_n" value="{vital_n}"></td>
+				<td class="label">R</td>
+				<td><input type="text" placeholder="xxx" style="width: 100%;" name="vital_r" value="{vital_r}"></td>
+			</tr>	
+			<tr>
+				<td class="label">S</td>
+				<td><input type="text" placeholder="xxx" style="width: 100%;" name="vital_s" value="{vital_s}"></td>
+				<td class="label">SpO<sub>2</sub></td>
+				<td><input type="text" placeholder="xxx" style="width: 100%;" name="vital_spo" value="{vital_spo}"></td>
+				<td colspan="2"></td>
+			</tr>	
+		</tbody>
+	</table>
+	<table width="100%">
+		<tbody>
+			<tr>
+				<td class="group tits" colspan="4">Pemeriksaan Penunjang</td>
+			</tr>
+			<tr>
+				<td class="label" width="20%">Laboratorium</td>
+				<td>
+					<select name="is_lab">
+						<option value="">-- Pilih --</option>
+						<option value="f" {CHKLABF}>Tidak</option>
+						<option value="t" {CHKLABT}>Ya</option>
+					</select>
+					<span><input type="text" placeholder="0" style="width: 20px; text-align: center;" name="lab_qty" value="{lab_qty}"> Lembar</span>
+				</td>
+				<td class="label" width="20%">Rontgen</td>
+				<td>
+					<select name="is_rontgen">
+						<option value="">-- Pilih --</option>
+						<option value="f" {CHKRONTGENF}>Tidak</option>
+						<option value="t" {CHKRONTGENT}>Ya</option>
+					</select>
+					<span><input type="text" placeholder="0" style="width: 20px; text-align: center;"> Lembar</span>
+				</td>
+			</tr>
+			<tr>
+				<td class="label" width="20%">CT Scan</td>
+				<td>
+					<select name="is_ct_scan">
+						<option value="">-- Pilih --</option>
+						<option value="f" {CHKSCANF}>Tidak</option>
+						<option value="t" {CHKSCANT}>Ya</option>
+					</select>
+					<span><input type="text" placeholder="0" style="width: 20px; text-align: center;" name="ct_scan_qty" value="{ct_scan_qty}"> Lembar</span>
+				</td>
+				<td class="label" width="20%">USG</td>
+				<td>
+					<select name="is_usg">
+						<option value="">-- Pilih --</option>
+						<option value="f" {CHKUSGF}>Tidak</option>
+						<option value="t" {CHKUSGT}>Ya</option>
+					</select>
+					<span><input type="text" placeholder="0" style="width: 20px; text-align: center;" name="usg_qty" value="{usg_qty}"> Lembar</span>
+				</td>
+			</tr>
+			<tr>
+				<td class="label" width="20%">EKG</td>
+				<td>
+					<select name="is_ekg">
+						<option value="">-- Pilih --</option>
+						<option value="f" {CHKEKGF}>Tidak</option>
+						<option value="t" {CHKEKGT}>Ya</option>
+					</select>
+					<span><input type="text" placeholder="0" style="width: 20px; text-align: center;" name="ekg_qty" value="{ekg_qty}"> Lembar</span>
+				</td>
+				<td colspan="2"></td>
+			</tr>
+		</tbody>
+	</table>
+	<table width="100%">
+		<tbody>
+			<tr>
+				<td class="group tits" colspan="4">Perawat Pelaksana</td>
+			</tr>
+			<tr>
+				<td class="label" width="20%">Perawat IGD</td>
+				<td width="30%">
+					{CB_PERAWAT}
+				</td>
+				<td class="label" width="20%">Perawat Ruangan ( Jika Dipindahkan )</td>
+				<td width="30%">
+					{CB_PERAWAT_RUANGAN}
+				</td>
+			</tr>
+		</tbody>
+	</table>
+	<input type="hidden" id="edit_form" name="edit_form" value="0" />
+	<input type="submit" value="Simpan" style="display:{DISP_BTN}"> 
+	<input type="reset" value="Reset"> 
+	<input type="button" value="Edit" style="display:{DISP_BTN}" onclick="open_edit(); if(document.frm.edit_form.value==1) { document.frm.edit_form.value=0; $(this).val('Edit'); } else { document.frm.edit_form.value=1; $(this).val('Batal Edit'); }"> 
+	<input type="button" value="Cetak" onclick="popFullScreen2('cetak.php?mod=igd_pengkajian_noheader&cmd=tindak_lanjut_pengkajian_print&regpid={VREGPID}&pid={VPID}&tipe=3&{SID}');return false;">
+</form>
+<script type="text/javascript" src="assets/scripts/jquery-1.10.1.min.js"></script>
+<script type="text/javascript" src="assets/scripts/jquery-ui.min.js"></script>
+<script type="text/javascript" src="assets/scripts/jquery-ui-timepicker-addon.js"></script>
+<script type="text/javascript" src="assets/scripts/jquery-ui-sliderAccess.js"></script>
+<script>
+$(function()
+{
+	$(":input").each(function(){
+		var alt = $(this);
+		if(alt.attr("type")!= "button")
+			alt.attr("disabled","true");
+	});
+	
+	$('#upil').timepicker();
+	
+	$('#upil_upil').timepicker();
+});
+
+function open_edit()
+{
+	var edit = $('#edit_form').val();
+	if(edit == 1)
+	{
+		$(":input").each(function(){
+			var alt = $(this);
+			if(alt.attr("type")!= "button")
+				alt.attr("disabled","true");
+		});	
+	}
+	else
+	{
+		$(":input").each(function(){
+			var alt = $(this);
+			if(alt.attr("type")!= "button")
+				alt.removeAttr("disabled");
+		});
+	}
+}
+
+
+</script>
+<!--<script type="text/javascript" src="script.js"></script>-->
+<!--end igd_tindak_lanjut_pengkajian.html-->

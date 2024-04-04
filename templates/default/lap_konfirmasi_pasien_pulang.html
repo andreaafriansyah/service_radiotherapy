@@ -1,0 +1,188 @@
+<!-- start lap_konfirmasi_pasien_pulang.html -->
+<script type="text/javascript">
+$(document).ready(function(){
+    $(".search-toggle a").click(function(){
+        $("#legend").slideToggle();
+    });
+});
+
+$(function(){
+
+	// variabel declaration
+	var tampil 		= $('#btn_tampil') , 
+		reset 		= $('#btn_reset') , 
+		btn_tgl1 	= $('#btn_tgl1') , 
+		btn_tgl2 	= $('#btn_tgl2') ,
+		btn_print 	= $('#btn_print'),
+		tgl1 		= $('#tgl1'),
+		tgl2 		= $('#tgl2'),
+		url 		= $('#vlink');
+
+
+	// show calendar tgl 1
+	btn_tgl1.click(function(){
+		return showCalendar('tgl1', 'dd-mm-y');
+	});
+
+	// show calendar tgl 2
+	btn_tgl2.click(function(){
+		return showCalendar('tgl2', 'dd-mm-y');
+	});
+
+	// jika tombol tampil di klik, tampilkan data
+	tampil.click(function(){
+		//alert($('#is_show').val());
+		$('#is_show').val('t');
+		return true;
+	});
+
+	// jika tombol reset di klik, data tidak di tampilkan
+	reset.click(function(){
+		$('#is_show').val('');
+		$('#nama').val('');
+		$('#pid').val('');
+		$('#alamat').val('');
+		$('#penjamin').val('');
+		$('#kelas').val('');
+		$('#ruangan').val('');
+		return true;
+	});
+
+	// jika tombol print di klik tampilkan data yang akan di print
+	btn_print.click(function(){
+		if($('#is_show').val()!=''){
+			return NewWindow(url.val(),'mt_detail', 1024, 900, 'yes');
+		}else{
+			alert('Data Tidak Ditemukan !');
+			return false;
+		}
+	});
+
+});
+
+</script>
+<div class="general-container">
+
+	<form name="frm" method="get" action="?mod=lap_petugas_r&cmd=confirm_pasien_pulang&from=apotek&CIPDEV={app_id}" class="forms" >
+		<header><div class="search-toggle"><a class="fas fa-question-circle"></a></div>{Tittle}</header>
+		<input type="hidden" name="mod" id="mod" value="lap_petugas_r" />
+	    <input type="hidden" name="cmd" id="cmd" value="confirm_pasien_pulang" />
+	    <input type="hidden" name="vlink" id="vlink" value="{POPLINK}" />
+	    <div class="padding-10 form-bg">
+	    	<fieldset class="sxt">
+	    		<div>
+	    			<label>No. RM</label>
+	    			<input type="text" name="pid" id="pid"  value="{VPID}">
+	    		</div>
+	    	</fieldset>
+	    	<fieldset class="thd">
+	    		<div>
+	    			<label>{NAMA}</label>
+	    			<input type="text" name="nama" id="nama"  value="{VNAMA}"/>
+	    		</div>
+	    	</fieldset>
+	    	<fieldset class="thd">
+	    		<div>
+	    			<label>{PENJAMIN}</label>
+	    			{VPENJAMIN}
+	    		</div>
+	    	</fieldset>
+	    	<fieldset class="sxt">
+	    		<div>
+	    			<label>{KELAS}</label>
+	    			{VKELAS}
+	    		</div>
+	    	</fieldset>
+	    	<fieldset class="sxt">
+	    		<div>
+	    			<label>{RUANGAN}</label>
+	    			{COMBORUANGAN}
+	    		</div>
+	    	</fieldset>
+	    	<fieldset class="fth">
+	    		<div>
+	    			<label>{STATUS}</label>
+	    			{VSTATUS}
+	    		</div>
+	    	</fieldset>
+	    </div>
+	    <footer>
+			<input type="hidden" name="is_show" id="is_show" value="{show}"/>
+	    	<div class="left">
+			    <input class="btn btn-default" type="button" id="btn_reset" name="btn_reset" value="Reset"  />
+	    	</div>
+			<input class="btn btn-primary" type="submit" id="btn_tampil" name="btn_tampil" value="Tampil"  />
+	    </footer>
+	</form>
+	<!-- Begin Display Data -->
+
+	<div id="legend">
+		<div class="legend-container">
+			<table width="100%" class="typ2">
+				<thead>
+					<tr>
+						<th colspan="2">LEGENDA</th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr>
+						<td width="50%"><span class="block-legend" style='background-color:#FF7266;'></span> Pasien Sudah Terbilling</td>
+						<td width="50%"><span class="block-legend" style='background-color:#CCFFCC;'></span> Pasien Sudah Konfirmasi Farmasi</td>
+					</tr>
+				</tbody>
+			</table>
+		</div>
+	</div>
+
+	<table width="100%" class="typ1 strp">
+		<thead>
+		<tr>
+			<th width='5%'>{hNO}</th>
+			<th width='10%'>{hKELAS}</th>
+			<th width='10%'>{hRUANG}</th>
+			<th width='10%'>{hTGL_REGISTRASI}</th>
+			<th>NO REGISTRASI</th>
+			<th width='20%'>{hNAMA}</th>
+			<th width='15%'>{hDOKTER}</th>
+			<th>{hPENJAMIN}</th>
+			<th width='10%'>{{OBAT PULANG}}</th>
+			<th width='10%'>{{STATUS PULANG}}</th>
+			<th width='10%'>{PERAWAT_KONFIRM}</th>
+			<th width='10%'>{FARMASI_KONFIRM}</th>
+			<th>{hFUNGSI}</th>
+		</tr>
+		</thead>
+		<tbody>
+		<!-- BEGIN DYNAMIC BLOCK: row -->
+		<tr {WARNA}>
+			<td style="text-align: center;">{VNO}</td>
+			<td style="text-align: center;">{VKELAS}</td>
+			<td style="text-align: center;">{VRUANG} - {VNO_TEMPAT_TIDUR}</td>
+			<td style="text-align: center;">{VTGL_REGISTRASI}</td>
+			<Td>{VREG}</Td>
+			<td>{VNAMA}</td>
+			<td>{VDOKTER}</td>
+			<td style="text-align: center;">{VPENJAMIN}</td>
+			<td style="text-align: center;">{VRESEPPULANG}</td>
+			<td style="text-align: center;">{VREG_STATUS}</td>
+			<td>
+				{VPERAWAT}
+				<span style="color: red">[ {VPERAWAT_DATE} ]</span>
+			</td>
+			<td>
+				{VFARMASI}
+				<span style="color: red">[ {VFARMASI_DATE} ]</span>
+			</td>
+			<td style="text-align: center;">{VFUNGSI}</td>
+		</tr>
+		<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+		<tfoot>
+		<tr>
+			<td colspan="13" class="paging">{PREVNEXT}</td>
+		</tr>
+		</tfoot>
+	</table>
+
+</div>	
+<!-- end lap_konfirmasi_pasien_pulang.html 

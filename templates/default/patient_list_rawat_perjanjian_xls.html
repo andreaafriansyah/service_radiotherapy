@@ -1,0 +1,50 @@
+<div class="general-container">
+<header>{TITLE}</header>
+<table width="100%" class="typ1 strp">
+	<thead>
+		<tr align="center">
+			<th>Kode Booking</th>
+			<th>Asal Booking</th>
+			<th>Antrian</th>
+			<th>NIK</th>
+			<th>RM</th>
+			<th>Nama Pasien</th>
+			<th>Alamat</th>
+			<th>Tgl. Booking</th>
+			<th>Tgl. Janji</th>
+			<th>Layanan</th>
+			<th>Dokter</th>
+			<th>Penjamin</th>
+			<th>No.HP</th>
+			<th>Email</th>
+			<th>Verifikasi Checkin</th>
+			<th>Verifikasi Penjamin</th>
+			<th>User Input</th>
+			<th>Notes</th>
+		</tr>
+	</thead>
+	<tbody>
+		<!-- BEGIN DYNAMIC BLOCK: row -->
+		<tr>
+			<td>{kode_booking}</td>
+			<td>{data_asal_booking}</td>
+			<td>{VNOURUT}</td>
+			<td>{VNIK}</td>
+			<td>{VNORM}</td>
+			<td>{VNAMA_NEW}</td>
+			<td>{VALAMAT}</td>
+			<td>{VTGL_BOOK}</td>
+			<td>{VTGL_JANJI} {VJAM_JANJI}</td>
+			<td>{DEPT}</td>
+			<td>{VDOKTER}</td>
+			<td>{penjamin}</td>
+			<td>{VTELP}</td>
+			<td>{VMAIL}</td>
+			<td>{data_checkin}</td>
+			<td>{data_penj}</td>
+			<td>{VUSER}</td>
+			<td>{VNOTES}</td>
+		</tr>
+		<!-- END DYNAMIC BLOCK: row -->
+	</tbody>
+</div>

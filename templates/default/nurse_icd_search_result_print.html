@@ -1,0 +1,71 @@
+<!-- start nurse_search_result.html -->
+<!-- mulai dedy-->
+<script type="text/javascript" language="javascript">
+function printPageFirst() 
+{ 	
+	
+	document.getElementById('divButtons').style.display='none';
+	document.getElementById('headMenu').style.display='none';
+	window.print();
+	window.close();
+	return true;
+} 
+
+</script>
+<style type="text/css">
+.print_medrec {
+	border-style:solid;
+	border-width:1px;}
+.clear {
+	border-style:none;
+}
+</style>
+<div id="divButtons" class="print_function" >
+    <input type="button" name="button" value="Print" onclick="window.print();"> 
+    <input type="button" name="tutup" value="Tutup" onclick="window.close();" />
+</div>
+<!-- end dedy-->
+
+<h1>{LIST}</h1>
+<div class="print">
+<table width="100%">
+  <tr>
+    <th rowspan="2">{No.RM}</th>
+    <th rowspan="2">{Nama}</th>
+    <th rowspan="2">{Umur}</th>
+    <th rowspan="2">{No.Registrasi}</th>
+    <th rowspan="2">{Tgl.Registrasi}</th>
+    <th rowspan="2">{Departemen}</th>
+    <th rowspan="2">Kelas</th>
+    <th rowspan="2">{Penjamin}</th>
+    <th colspan="3">Monitoring</th>
+  </tr>
+  <tr>
+    <th>SOAP</th>
+    <th>ICD</th>
+    <th>KELUAR</th>
+  </tr>
+    
+  {KOSONG} 
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+		<td width="8%">{VRM}</td> 
+    <td width="27%">{NAMA}</td>
+	<td width="17%">{VUMUR}</td> 
+    <td width="10%">{VREGPID}</td>
+    <td width="10%">{VTGL_REG}</td>
+    <td width="10%">{VDEPT}</td>
+    <td width="8%">{VCLASS}</td>
+    <td width="8%">{VPEN}</td>
+    <td width="5%" align="center">{VMON_SOAP}</td>
+    <td width="5%" align="center">{VMON_ICD}</td>
+    <td width="5%" align="center">{VMON_KELUAR}</td>
+    
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  
+  	<!--<td colspan="8">&nbsp;{PREVNEXT}&nbsp;</td>-->
+  
+</table>
+</div>
+<!-- end nurse_search_result.html -->

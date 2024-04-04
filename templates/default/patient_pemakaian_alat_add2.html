@@ -1,0 +1,396 @@
+<!-- start patient_pemakaian_alat_add.html -->
+<script language="javascript">
+function tesregtgl(tglinput){
+    var element = document.getElementById('tgl1');
+    $.ajax({
+        url: "index.php?mod=cek_regdate",
+        type: "POST",
+        data: {
+        regpid: {regpid}, 
+        tgl1: tglinput,
+        },
+        success: function(hasil){
+            if(hasil=="minus"){
+                alert('{alerttgl}({tglreg})');
+                element.value = '{tgl1}';
+            }
+        }
+    });
+}    
+</script>
+
+<form method="post" name="frm" id="frm" action="?mod=patient_alat&cmd={CHECK}&regpid={REGPID}&pid={PID}" enctype="multipart/form-data" onSubmit="return check_form(this);">	
+    <table width="100%">
+        <input type="hidden" id="hcid_def" name="hcid_def" value="{hcid_def}" />
+        <input type="hidden" id="ifirm" name="ifirm" value="{ifirm}" />
+        <input type="hidden" id="regpid" name="regpid" value="{REGPID}" />
+
+        <tr {VDISPLAY}> 
+            <td valign="top" class="label" width="120">{TANGGAL}</td>
+            <td width="320"> 
+                <input type="text" name="tgl1" id="tgl1" size="20" maxlength="10" readonly="readonly" value="{tgl1}" onchange="tesregtgl(this.value)" /> 
+                <img src="images/date_picker.gif" width="16" align="top" onclick="return showCalendar('tgl1', 'dd-mm-y')" alt="Tanggal 1" />
+                <input type="text" name="jam" id="jam" value="{TIME}" size="4" />    
+            </td>
+            <td rowspan="2" valign="top" class="label" width="100">{CATATAN}</td>
+            <td rowspan="2"  valign="top"><textarea name="diagnosa"  cols="30" rows="2"></textarea></td>    
+        </tr>
+        <tr {VDISPLAY}>             
+            <td valign="top" class="label">{DOKTER}</td>
+            <td valign="top">{VCB_DOC}</td>                                           
+        </tr>
+    </table>
+
+    <table  align="left"  cellspacing="0" width="100%" {DISPACT} >
+        <tr>
+            <td class="label" width="130px"><strong>NAMA ALAT</strong></td>
+            <td><input type="text" id="cari_param" name="cari_param" size="53" class="ac_input" autocomplete="off" placeholder="Ketik nama alat disini" /></td>
+        </tr>
+        <tr>
+            <td class="subhead" colspan="2" align="center"><strong>List Pesanan Alat</strong></td>
+        </tr>
+        <tr>
+            <td colspan="2">
+                <table id="list_alat_pesan" width="100%">
+                    <thead>
+                        <th class="subhead" width="10%"><strong>No</strong></th>
+                        <th class="subhead" width="50%"><strong>Nama Alat</strong></th>
+                        <th class="subhead" width="15%"><strong>Kelas</strong></th>
+                        <th class="subhead" width="15%"><strong>Qty</strong></th>
+                        <th class="subhead" width="10%"><strong>Pilih</strong></th>
+                    </thead>
+                    <tbody></tbody>
+                    <tfoot>
+                        <th colspan="5" class="subhead" align="center">
+                            <span style="display:block; clear: both;"><input type="button" name="submitBtn" value=" {SAVE} " style="display:{VDISPLAY}" onclick="cek_form();" /></span>
+                        </th>
+                    </tfoot>
+                </table>
+            </td>
+        </tr>
+    </table>
+
+    <table width="100%" {DISPLIST}>                       
+        <thead>    
+            <tr>
+                <th colspan="2">{ALAT}</th>
+                <th>{KELAS}</th>
+                <th>{JUMLAH}</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+                <tr>
+                    <td width="5%">
+                        <input name="eqid[{EQID}]" type="checkbox" id="eqid" value="{EQID}" />
+                        <input name="val_eqid[{EQID}]" type="hidden" id="valeqid_{EQID}"  value="{EQID}"/>
+                    </td>
+                    <td width="41%">
+                        <input name="nm_eqid[{EQID}]" type="hidden" id="nm_eqid" value="{VNAMA}" />
+                        {VNAMA}
+                    </td>
+                    <td width="200">{VCLASS}</td>
+                    <td width="200" id="qty"></td>
+                </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+    </table>
+
+    {VMSG}
+    <input type="submit" name="Submit"   value="{SAVE}" {VDISPLAY}> 
+    <input type="button" name="Submit2" value="{TUTUP}" onclick="window.close();" style="display:none" />
+    <input name="eqid_sum" type="hidden" id="eqid_sum" value="0" />
+</form>
+
+
+<script language="javascript">
+// validasi untuk inputan hanya berupa angka saja by icep 2-5-12
+function checkInput(obj){
+    var pola = "^[0-9]+$";
+    rx = new RegExp(pola);
+    if (!obj.value.match(rx))
+	    {
+	        if (obj.lastMatched)
+	        {
+	            //obj.value = obj.lastMatched;
+                obj.value = "";
+	        }
+	        else
+	        {
+	            obj.value = "";
+	        }
+	    }
+	    else
+	    {
+	        obj.lastMatched = obj.value;
+	    }
+}
+
+function check_form(frm)
+{
+    //cek di check ato ngga nya
+    var count = 0;
+    $("input#eqid").each(function() {
+        if (this.checked){
+            count++;    
+        }
+    })
+    if(count==0){
+        alert('{NOCHECK}');
+        return false;
+    }
+    parent.topFrame.finish();
+    return true;
+}
+
+function cek_form()
+{
+	//cek di check ato ngga nya
+    var count = 0;
+    $("input#eqid").each(function() {
+        if (this.checked){
+            count++;    
+        }
+    })
+    if(count==0){
+        alert('{NOCHECK}');
+        return false;
+    }
+
+    document.getElementById('frm').action += '&Submit=yes';
+    document.getElementById('frm').submit();
+}
+
+$("select#cb_class").change(function()
+{
+    $(this).parent().parent().find("#eqid").attr("checked",false);
+    $(this).parent().parent().find("td#qty").empty();
+});
+
+$("input#eqid").click(function()
+{
+    var this_obj = $(this);
+    if ($(this).attr("checked"))
+    {
+        var obj      = $(this);
+        var eqid     = $(this).val();
+        var nama     = $(this).parent().parent().find("#nm_eqid").val();
+        var hcid     = $(this).parent().parent().find("#cb_class").val();
+        var doc_id   = $("#doctor_id").val();
+        var ifirm    = $("#ifirm").val();
+        var regpid   = $("#regpid").val();
+        var errorexp = "error";
+        var errormsg;
+		
+		var tgl1   = $("#tgl1").val();
+		var waktu  = $("#jam").val();
+
+        var imgload = "<img src=\"images/loading16x16.gif\">";
+        $(this).parent().parent().find("td#qty").empty().append(imgload);
+        //var qty = "<input type=\"text\" name=\"qty_" + $(this).val() + "\" value=\"1\" />";
+        var qty = "<input type=\"text\" name=\"qty_" + $(this).val() + "\" value=\"1\" onkeyup=\"return checkInput(this);\" />"; // new by icep 2-5-12
+        $(this).parent().parent().find("td#qty").empty().append(qty);
+
+        //cek tarifnya
+        if(ifirm==""){
+        
+            //jika ga dijamin
+            $.post('?mod=cek_tarif_rad&cmd=cek_tarif_equipment',{regpid:regpid,eqid:eqid,hcid:hcid,doc_id:doc_id,fgid:1,tgl_input:tgl1+' '+waktu+':00'},
+                function(data){
+                    if(data.match(errorexp)){
+                        obj.attr("checked", false);
+                        obj.parent().parent().find("td#qty").empty();
+                        errormsg = data.split(".");
+                        alert(errormsg[1]);
+                    }else{
+                        if(data<1){ //data terdeteksi tdk ada harga digrup dan kelasnya
+                            obj.attr("checked", false);
+                            obj.parent().parent().find("td#qty").empty();
+                            alert(nama+" {NOSTANDAR}");
+                        }
+                    }
+                }
+            );
+
+        }else{
+
+            //jika dijamin
+            $.post('?mod=cek_tarif_rad&cmd=cek_tarif_equipment',{regpid:regpid,eqid:eqid,hcid:hcid,doc_id:doc_id,tgl_input:tgl1+' '+waktu+':00'},
+                function(data) {
+                    if(data.match(errorexp)){
+                        obj.attr("checked", false);
+                        obj.parent().parent().find("td#qty").empty();
+                        errormsg = data.split(".");
+                        alert(errormsg[1]);
+                    }else{
+
+                        if(data<1){ //data terdeteksi tdk ada harga digrup dan kelasnya
+                            //cek settingan config
+                            $.post('?mod=cek_tarif_rad&cmd=cek_config_equipment',{regpid:regpid,eqid:eqid},
+                                function(config) {
+                                    if(config.match(errorexp)){
+                                        obj.attr("checked", false);
+                                        obj.parent().parent().find("td#qty").empty();
+                                        errormsg = config.split(".");
+                                        alert(errormsg[1]);
+                                    }else{
+                                        
+                                        if(config=="t"){ //data terdeteksi tdk ada harga digrup dan kelasnya
+                                            obj.attr("checked", false);
+                                            obj.parent().parent().find("td#qty").empty();
+                                            alert(nama+" {NOHARGA_ALERT}");                      
+                                        }else{
+                                            if(confirm(nama+" {NOHARGA}")){
+                                                
+                                                //cek harga standar
+                                                $.post('?mod=cek_tarif_rad&cmd=cek_tarif_equipment',{regpid:regpid,eqid:eqid,hcid:hcid,doc_id:doc_id,fgid:1,tgl_input:tgl1+' '+waktu+':00'},
+                                                    function(data) {
+                                                        if(data.match(errorexp)){
+                                                            obj.attr("checked", false);
+                                                            obj.parent().parent().find("td#qty").empty();
+                                                            errormsg = data.split(".");
+                                                            alert(errormsg[1]);
+                                                        }else{
+                                                            if(data<1){ //data terdeteksi tdk ada harga digrup dan kelasnya
+                                                                obj.attr("checked", false);
+                                                                obj.parent().parent().find("td#qty").empty();
+                                                                alert(nama+" {NOSTANDAR}");
+                                                            }
+                                                        }
+                                                    }
+                                                );                    
+                                                
+                                            }else{
+                                                obj.attr("checked", false);
+                                                obj.parent().parent().find("td#qty").empty();
+                                            }
+                                        }
+                                    
+                                    }
+                                }
+                            );
+                            
+                        }
+                        
+                    }
+                }
+            );
+            
+        }
+
+    }
+    else
+    {
+        $(this).parent().parent().find("td#qty").empty();
+    }
+});
+
+$("#cari_param").autocomplete("?mod=patient_alat_penrek&cmd=searchEquipment", {
+    minChars: 2,
+    width: 350,
+    mustMatch: true
+});
+    
+$("#cari_param").result(function(event, data, formatted) {
+    if (data) {
+        var zeqidList = document.getElementsByName('zeqid[]');
+
+        for(var i = 0; i < zeqidList.length; i++) {
+            if (data[1] == zeqidList[i].value) {
+                alert('Alat '+data[0]+' telah berada dilist !');
+                document.getElementById('cari_param').value = '';
+                return false;
+            }        
+        }
+
+        addItem(data[1], data[0]);
+    }
+});
+
+function addItem(eqid, nmequip)
+{
+    var doc_id  = $("#doctor_id").val();
+    var ifirm   = $("#ifirm").val();
+    var regpid  = $("#regpid").val();
+    var tgl1    = $("#tgl1").val();
+    var waktu   = $("#jam").val();
+    var hcid    = $('select[name="hcid'+eqid+'"]').val();
+
+    var tblList = document.getElementById("list_alat_pesan");
+    var tblBody = tblList.tBodies[0];
+    var lastRow = tblBody.rows.length;
+    var row     = tblBody.insertRow(lastRow);
+    
+    var newCell0        = row.insertCell(0);
+    newCell0.align      = "center";
+    newCell0.innerHTML  = lastRow+1;
+    
+    var newCell1        = row.insertCell(1);
+    newCell1.innerHTML  = "<input type='hidden' name='zeqid[]' id='zeqid[]' value='"+eqid+"' /><input type='hidden' name='nmequip[]' id='nmequip[]' value='"+nmequip+"' /><strong>"+nmequip+"</strong>";
+
+    var newCell2    = row.insertCell(2);
+    newCell2.align  = 'center';
+    newCell2.id     = 'class_equip_'+lastRow;
+
+    $.post('?mod=patient_alat_penrek&cmd=getClassEquipment', {hcid:hcid, eqid:eqid},
+        function(data) {
+            $('#class_equip_'+lastRow).html(data);
+        }
+    );
+
+    $.post('?mod=cek_tarif_rad&cmd=cek_tarif_equipment', {regpid:regpid, eqid:eqid, hcid:hcid, doc_id:doc_id, fgid:1, tgl_input:tgl1+' '+waktu+':00'},
+        function (data) {
+            var harga = parseInt(data);
+
+            if ((harga==0) || (harga==null) || isNaN(harga)) {
+                var newCell3        = row.insertCell(3);
+                newCell3.align      = "center";
+                newCell3.innerHTML  = "<i>Belum ada Tarif</i>";
+                            
+                var newCell4        = row.insertCell(4);
+                newCell4.align      = "center";
+                newCell4.innerHTML  = "&nbsp";
+            } else {
+                var newCell3        = row.insertCell(3);
+                newCell3.align      = 'center';
+                newCell3.innerHTML  = "<input type='text' name='q_eqid[]' id='q_eqid["+eqid+"]' value='1' onkeyup='return checkInput(this);' onchange='MWJ_findObj(\"qty_"+eqid+"\").value =this.value;' />";
+
+                $.post('?mod=patient_alat_penrek&cmd=getClassEquipment', {eqid:eqid, regpid:regpid},
+                    function(data) {
+                        $('#class_equip_'+lastRow).html(data[0].combo);
+                    }, 'json'
+                );
+
+                if (MWJ_findObj("eqid["+eqid+"]").checked)
+                    is_check = "checked";
+                else
+                    MWJ_findObj("eqid["+eqid+"]").click();
+                    is_check = "checked";
+
+                var newCell4        = row.insertCell(4);
+                newCell4.align      = "center";
+                newCell4.innerHTML  = "<input type='checkbox' name='c_eqid[]' id='c_eqid["+eqid+"]' value='"+eqid+"' "+is_check+" onchange='pilihItem(this,this.value)' />";
+            }
+        }
+    );
+
+    document.getElementById('cari_param').value = '';
+}
+
+function pilihItem (obj,val) {
+    if(obj.checked == true) 
+    { 
+        MWJ_findObj("eqid["+val+"]").click();
+    } 
+    else 
+    { 
+        MWJ_findObj("eqid["+val+"]").click();
+    }
+}
+
+function changeClass (eqid, hcid) {
+    $('select[name="hcid'+eqid+'"]').val(hcid);
+}
+</script>
+
+<!-- end patient_pemakaian_alat_add.html-->

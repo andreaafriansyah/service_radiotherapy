@@ -1,0 +1,75 @@
+<!-- start statistik_search.html -->
+<script language='javascript'>
+function cek(f)
+{	
+	window.alert('test');
+	if(!checkBlank(f.key)) return false;
+}
+</script>
+<div class="content">
+<h1>{Pemeriksaan}</h1>
+<form method="POST" action="?mod=hemodialisa_statistik_result&{SID}" name="frm" onSubmit="" style="width: 500px;" class="centered">
+<table width="100%">
+  <tr>
+    <td align="left" valign="middle" class="label" width="20%">{Perioda_Tanggal}</td>
+    <td>
+      <select name="dd" id="dd">
+        
+{DD}
+        
+      </select>
+      -
+      <select name="mm" id="mm" >
+        
+{MM}
+        
+      </select>
+      -
+      <select name="yy" id="yy" >
+        
+{YY}
+        
+      </select>
+      {Sampai}
+      <select name="dd2" id="dd2" >
+        
+{DD2}
+        
+      </select>
+      -
+      <select name="mm2" id="mm2" >
+        
+{MM2}
+        
+      </select>
+      -
+      <select name="yy2" id="yy2" >
+        
+{YY2}
+        
+      </select></td>
+  </tr>
+  <tr>
+    <td class="label">{Pilihan}</td>
+    <td>
+      <input name="ket" type="radio" value="patient" {checked_p} />
+      &nbsp;{Per Patient}&nbsp;&nbsp;&nbsp;
+      <input name="ket" type="radio" value="date_"  {checked_d} />
+      &nbsp;{Per Date}</td>
+  </tr>
+  <tr style="display:none">
+    <td>{Tindakan}
+      <!--
+	  	<input type="radio" name="jenis" value="tindakan" {CHECK1} onClick="this.form.action='?mod=rehab_medik_detail&cmd=statistik_search&jenis=tindakan';this.form.submit();">
+        	Tindakan &nbsp;&nbsp;&nbsp; 
+		<input type="radio" name="jenis" value="alat" {CHECK2}  onClick="this.form.action='?mod=rehab_medik_detail&cmd=statistik_search&jenis=alat';this.form.submit();">
+        	Alat
+		--></td>
+    <td colspan="3">{VCOMBO}</td>
+  </tr>
+</table>
+<input name="doSearch" type="submit"  value="{Lihat}" onClick=""> 
+         <input name="Reset" type="reset"  value="Reset" onClick="window.location.replace('?mod=hemodialisa_detail&cmd=statistik_search&{SID}');">
+ </form>
+</div>
+<!-- end statistik_search.html -->

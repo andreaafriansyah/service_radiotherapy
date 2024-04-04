@@ -1,0 +1,111 @@
+<!-- start rep_aging_piutang_prn.html -->
+<!-- BEGIN DYNAMIC BLOCK: header -->
+<script>
+function disableCtrlKeyCombination(e)
+{
+        //list all CTRL + key combinations you want to disable
+       var key;
+        var isCtrl;
+
+        if(window.event)
+        {
+                key = window.event.keyCode;     //IE
+                if(window.event.ctrlKey)
+				{
+                        alert('Gunakan tombol print di pojok kiri atas!!');
+						return false;//isCtrl = true;
+                }
+        }
+        else
+        {
+                key = e.which;     //firefox
+                if(e.ctrlKey)
+				{
+                        alert('Gunakan tombol print di pojok kiri atas!!');
+						return false;
+                }
+        }
+
+        return true;
+}
+</script>
+
+<body onKeyPress="return disableCtrlKeyCombination(event);">
+<div class="print_function" id="divButtons">
+  <form name="frmprint" id="frmprint" method="post" action="">
+    <input type="button" value="Print"  onclick="window.location.replace('{PRNLINK}');">
+    <input type="button" name="Button" value="Save To Excel"  onclick="window.location.replace('{XLSLINK}');" />  
+    <input type="button" value="Close" onclick="JavaScript:window.close();">
+  </form> 
+</div>
+<!-- END DYNAMIC BLOCK: header -->
+<div class="bill">
+<table style="width: 100%;border: none;">
+<tbody style="border: none;">
+    <tr style="border: none;"><td style="border: none;text-align: center;font-weight: bold;font-size: 14pt;" colspan="13">Laporan Umur Piutang Instansi</td></tr>
+    <tr style="border: none;"><td style="border: none;text-align: center;" colspan="8">Periode {tgl1} s/d {tgl2}</td></tr>
+    <tr style="border: none;"><td style="border: none;" colspan="13">&nbsp;</td></tr>
+</tbody>
+</table>
+
+
+<table style="width: 100%;">
+<thead>
+<tr style='font-family: Calibri;font-size:10pt;font-weight: bold;color: white;background: black;'><th style="width: 20px;" rowspan="2">NO</th>
+    <th style="width: 120px;" rowspan="2">Tgl. Invoice</th>
+    <th style="width: 150px;" rowspan="2">No. Faktur</th>
+    <th style="width: 120px;" rowspan="2">Tgl. Kirim</th>
+    <th style="width: 120px;" rowspan="2">Jatuh Tempo</th>
+    <th style="width: 80px;" rowspan="2">Total Tagihan</th>
+    <th style="width: 80px;" rowspan="2">Jumlah Bayar</th>
+    <th style="width: 120px;" rowspan="2">Tgl. Bayar</th>
+    <th style="width: 120px;" colspan="5">Sisa Tagihan</th>
+    </tr>
+<tr style='font-family: Calibri;font-size:10pt;font-weight: bold;color: white;background: black;'><th style="width: 80px;">s/d 30 hari</th>
+    <th style="width: 80px;">30 s/d 60 hari</th>
+    <th style="width: 80px;">60 s/d 90 hari</th>
+    <th style="width: 80px;">Diatas 90 hari</th>
+    <th style="width: 80px;">Total</th>
+</tr>
+</thead>
+<tbody>
+<!-- BEGIN DYNAMIC BLOCK: row -->
+{VSBTOTAL}
+{VPERUSAHAAN}
+<tr style="font-family: Tahoma;font-size:8pt;"><td>{VNO}</td>
+    <td>{VTGL_INV}</td>
+    <td>{VNOINV}</td>
+	<td>{VTGL_KIRIM}</td>
+    <td>{VTGL_JT}</td>
+    <td style="text-align: right;">{VTOT_TAG}</td>
+	<td style="text-align: right;">{VJML_BYR}</td>
+    <td>{VTGL_BYR}</td>
+    <td style="text-align: right;">{VJML1}</td>
+    <td style="text-align: right;">{VJML2}</td>
+    <td style="text-align: right;">{VJML3}</td>
+    <td style="text-align: right;">{VJML4}</td>
+    <td style="text-align: right;">{VTOT_ROW}</td>
+</tr>
+<!-- END DYNAMIC BLOCK: row -->
+{VSBTOTAL_L}
+</tbody>
+<tfoot>
+    <tr style="font-family: Calibri;font-size:10pt;text-align: right;font-weight: bold;color: blue;"><td colspan="5">Total :</td>
+        <td style="text-align: right;border-top: 1px solid;">{TTOT_TAG}</td>
+    	<td style="text-align: right;border-top: 1px solid;">{TJML_BYR}</td>
+        <td></td>
+        <td style="text-align: right;border-top: 1px solid;">{TJML1}</td>
+        <td style="text-align: right;border-top: 1px solid;">{TJML2}</td>
+        <td style="text-align: right;border-top: 1px solid;">{TJML3}</td>
+        <td style="text-align: right;border-top: 1px solid;">{TJML4}</td>
+        <td style="text-align: right;border-top: 1px solid;">{TTOT_ROW}</td>
+    <tr><td colspan="13">&nbsp;</td></tr>
+</tfoot>
+</table>
+</div>
+<!-- BEGIN DYNAMIC BLOCK: footer -->
+</body>
+<script language="javascript">{VONLOAD}</script> 
+<!-- END DYNAMIC BLOCK: footer -->
+
+<!-- End rep_aging_piutang_prn.html -->

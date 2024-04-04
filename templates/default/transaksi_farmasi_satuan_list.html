@@ -1,0 +1,87 @@
+<!-- start transaksi_farmasi_employee_list -->
+<link rel="STYLESHEET" type="text/css" href="assets/dhtmlx/codebase/dhtmlxgrid.css">
+<link rel="stylesheet" type="text/css" href="assets/dhtmlx/codebase/skins/dhtmlxgrid_dhx_skyblue.css">
+<script  src="assets/dhtmlx/codebase/dhtmlxcommon.js"></script>
+<script  src="assets/dhtmlx/codebase/dhtmlxgrid.js"></script>		
+<script  src="assets/dhtmlx/codebase/dhtmlxgridcell.js"></script>	
+<script  src="assets/dhtmlx/codebase/ext/dhtmlxgrid_start.js"></script>
+<script>
+	dhtmlx.skin = "dhx_skyblue";
+</script>
+
+<script type="text/javascript">
+function checkKey(e,val,f) {
+	var ank=e.charCode? e.charCode : e.keyCode;
+	if(ank==13) {
+		f.submit();
+	}	
+}
+
+function domo(){
+	jQuery(document).bind('keydown', 'esc',function (evt){window.close();});
+}
+
+jQuery(document).ready(domo);
+</script>
+<body>
+<h1>{title}</h1>
+<form method="get" id="frm_main" action="">
+<table width="100%">
+  <tr>
+    <td class="label">{Kode Satuan} [F2]</td>
+    <td><input  name="kode" type="text" id="kode" value="{vkode}" size="35" maxlength="5" onKeyPress="checkKey(event,this,this.form);" /></td>
+  </tr>
+</table>
+</form>
+<input type="hidden" name="mod" value="{mod}" />
+<input type="hidden" name="cmd" value="{cmd}" />
+<input type="hidden" name="dolist" value="t" />
+<input type="hidden" name="ada" value="{ada}" />
+<input type="hidden" name="ind" id="ind" value="{ind}" />
+<input type="hidden" name="rowid" id="rowid" value="{rowid}" />
+<input type="hidden" name="kode_brg" id="kode_brg" value="{vkode_brg}" />
+
+<table class="dhtmlxGrid" gridHeight="auto" id="tblToGrid" imgpath="assets/dhtmlx/codebase/imgs/" style="width:100%;" lightnavigation="true">
+<thead>
+	<tr>
+	<th type="ro">{no}</th>
+		<th type="ro">{Kode Satuan}</th>
+      </tr>
+</thead>
+<tbody>
+	<!-- BEGIN DYNAMIC BLOCK: row -->
+	<tr id="{vno}" {selected}>
+		<td>{vno}
+		<input type="hidden" name="stokkecil[{vno}]" id="stokkecil[{vno}]" value="{vstokkecil}"></td>
+	  <td>{vkodesatuan}</td>
+	  </tr>
+	<!-- END DYNAMIC BLOCK: row -->
+</tbody>
+</table>
+<div class="tableFoot">{PREVNEXT}</div>
+<div id="mygrid_container" style="width:100%;height:150px;"></div>
+<script>
+
+
+ 
+function domo(){
+	jQuery(document).bind('keydown', 'f2',function (evt){
+		document.getElementById('kode').focus();
+	});
+}
+
+jQuery(document).ready(domo);
+
+function doOnEnter(rowId, cellInd) {
+	var val = mygrid.cells(rowId,1).getValue();
+	var ind = document.getElementById('ind').value;
+	var id = document.getElementById('rowid').value;
+	var stok = document.getElementById('stokkecil['+rowId+']').value;
+	window.opener.fill(val,ind,id,stok);
+	window.close();
+}
+
+mygrid = new dhtmlXGridFromTable('tblToGrid');
+mygrid.attachEvent("onEnter", doOnEnter);
+</script>
+<!-- end transaksi_farmasi_employee_list -->

@@ -1,0 +1,63 @@
+<!-- start wirstband_in_out -->
+<script type="text/javascript">
+$(document).ready(function(){
+	
+	$(".toggle_container").show();
+
+	$(".trigger").click(function(){
+		$(this).toggleClass("active").next().fadeOut("fast");
+		$(this).fadeOut("fast");
+	});
+
+});
+</script>
+
+<style type="text/css">
+    body {margin: 0; padding: 0;}
+</style>
+<style type="text/css" media="print">
+
+.wristband3 {
+    clear: both;
+    font-family: Arial,Helvetica,sans-serif;
+    margin-left: 5px;
+    margin-top: 0;
+    width: 7cm;
+    height: 3cm;
+}
+
+    .wristband_container3 { font-family: Arial; page-break-after: always; width: 7cm; height: 3cm; margin-left: 0px; padding-left: 0px;}
+    .wristband_container3 span { font-size: 12px; display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; margin: 3px; }
+    .wristband_container3 span.patient { font-size: 16px; width: 7cm; font-weight: bold; }
+</style>
+<div class="print_function">
+    <input type="button" value ="Print"  onClick="window.print();">
+    <input type="button" value ="{Tutup}"  onClick="window.close();">
+    <input type="button" value ="Refresh"  onClick="window.location.reload();">
+</div>
+
+<div class="print">
+
+    <div class="wristband3">
+
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+       
+        <div class="trigger"><a href="#"><img src="images/icons/close.png" /></a></div>
+
+        <div class="wristband_container3">
+            <span class="patient" style="text-align: center;">{NAMA}</span>
+            <span style="text-align: center;">*{VNO_RM}* / {TGL_LAHIR} ({USIA} Th)</span>
+            <!-- <div class="barcode"><img src="?mod=gen_barcode&RND={RND}&pid={PID}&{SID}&png.png" /></div> -->
+            <!--<span>{VDEPT}</span>-->
+            <span>{KELAS}</span>
+            <span>{DOK}</span>
+            <span style="float: right;">Tgl Masuk : {REG}</span>
+            <span>*{ASURANSI}*</span>
+            
+        </div>
+        <!-- END DYNAMIC BLOCK: row -->
+
+    </div>
+      
+</div>
+<!-- end wirstband_in_out

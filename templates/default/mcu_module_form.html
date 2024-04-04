@@ -1,0 +1,225 @@
+<!--start mcu_module_form.html-->
+<script language="JavaScript">
+function chkform_addform(frm)
+{
+  if(frm.mmid.value!=-1 || frm.mmid.value!=-2) {
+    if((!checkBlank(frm.module_name))||(!checkBlankAndNumber(frm.tarif)))return false;  
+  }
+  return true;
+}
+
+function changeKategori(f,kategori_master,did,mmid,ttid,add)
+{
+  f.action = "?mod=mcu1&cmd=mcu_edit_module&kategori_master="+kategori_master+"&did="+did+"&mmid="+mmid+"&ttid="+ttid+"&add="+add+"&{SID}";
+  f.submit();
+}
+
+$(document).ready(function() {
+	  var ttid = '{ttid}';
+//	  $("#cari_komponen").autocomplete("?mod=mcu1&cmd=searchModuleKomponen&kategori_master="+$("#kategori_master").val()+"&did="+$("#did").val()+"&ttid="+$("#ttid").val()+"&{SID}", {
+        $("#cari_komponen").autocomplete("?mod=mcu1&cmd=searchModuleKomponen&kategori_master="+$("#kategori_master").val()+"&did="+$("#did").val()+"&ttid="+ttid+"&{SID}", {
+        minChars: 2,
+      width: 350,
+      mustMatch: true
+    });
+});
+</script>
+<div class="popwrap">
+  <div class="popcontent">
+
+    <form action="?mod=mcu1&cmd=mcu_act_module&{SID}" method="post" enctype="multipart/form-data" name="frm" onsubmit="return chkform_addform(this);" class="forms clear">
+      <header>{Form_Edit_Module_MCU}</header>
+      <input name="mmid" type="hidden" value="{VMMID}" />
+      <div class="padding-10 form-bg">
+        <fieldset>
+          <div>
+            <label>{Nama_Modul}</label>
+            <input name="module_name" type="text"  id="module_name" value="{VNM}" size="40" />
+          </div>
+        </fieldset>
+        <fieldset class="thd" style="display:{none};">
+          <div>
+            <label>{Kategori Komponen}</label>
+            {VKAT}
+          </div>
+        </fieldset>
+        <fieldset class="thd" id="departemen">
+          <div>
+            <label>{Departemen}</label>
+            {VDEPT}
+          </div>
+        </fieldset>
+        <fieldset class="thd" style="display:{none};">
+          <div>
+            <label>{Komponen}</label>
+            <input type="hidden" name="id_master" id="id_master" value="{VID_MASTER}" readonly="readonly">
+            <input type="text" id="cari_komponen" name="cari_komponen" size="53" value="{VKOMPONEN}" />
+          </div>
+        </fieldset>
+        <div class="clear-fix clear"></div>
+        <fieldset class="thd">
+          <div style="display:{none};">
+            <label>{DR}</label>
+            <input name="cost_dr" type="text"  id="cost_dr" value="{VDR}" size="40" readonly="readonly"  />
+          </div>
+          <div style="display:{none};">
+            <label>{RS}</label>
+            <input name="sales_rs" type="text"  id="sales_rs" value="{VRS}" size="40" readonly="readonly"  /> 
+          </div>
+          <div style="display:{none};">
+            <label>{Tarif}</label>
+            <input name="tarif" type="text"  id="tarif" value="{VTARIF}" size="40" readonly="readonly" />
+          </div>
+        </fieldset>
+        <fieldset class="thd">
+          <div style="display:{none};">
+            <label>{{Tipe Dokter}}</label>
+            {CMB_TD}
+          </div>
+          <div>
+            <label>{Urutan}</label>
+            <input name="urutan" type="text"  id="urutan" value="{VURUT}" size="3" /> 
+          </div>
+          <div style="display:{none};">
+            <label>{Template}</label>
+            {TEMPLATEHASIL}
+          </div>
+        </fieldset>
+        <fieldset class="thd">
+          <div style="display:{none};">
+            <label>{IsDoctor}</label>
+            <span>
+              <input name="is_need_doctor" type="radio" value="t" {ctdoc} /> {Ya}
+              <input name="is_need_doctor" type="radio" value="f" {cfdoc} /> {Tidak}
+            </span>
+          </div>
+          <div>
+            <label>{Keterangan}</label>
+            <textarea name="keterangan" cols="40" rows="3" id="keterangan" style="height: 80px;">{VKET}</textarea>
+          </div>
+        </fieldset>
+      </div>
+      <footer>
+        <div class="left">
+          <input class="btn btn-default" name="b" type="button" value="{Batal}"  onclick="window.close();">
+        </div>
+        <input class="btn btn-primary" type="submit" name="Submit" value="{submit}" /> 
+      </footer>
+    </form>
+
+  </div>
+</div>
+<script language="javascript">
+$(document).ready(function() {
+  if($("#kategori_master").val()==2)
+    $("#departemen").hide();
+    
+  $("#kategori_master").change(function() {     
+    /* do something here */ 
+    if($("#kategori_master").val()==2) {
+      $("#departemen").hide();
+      $("#id_master").val("");
+      $("#cari_komponen").val("");
+      $("#cost_dr").val("");
+      $("#sales_rs").val("");
+      $("#tarif").val("");
+    } else {
+      $("#departemen").show();
+      $("#id_master").val("");
+      $("#cari_komponen").val("");
+      $("#cost_dr").val("");
+      $("#tarif").val("");
+    }
+  });
+  
+//  var ttid = document.getElementById("ttid").value;
+  //alert(ttid);
+  
+//  $("#cari_komponen").autocomplete("?mod=mcu1&cmd=searchModuleKomponen&kategori_master="+$("#kategori_master").val()+"&did="+$("#did").val()+"&ttid="+$("#ttid").val()+"&{SID}", {
+/*	$("#cari_komponen").autocomplete("?mod=mcu1&cmd=searchModuleKomponen&kategori_master="+$("#kategori_master").val()+"&did="+$("#did").val()+"&ttid="+ttid+"&{SID}", {
+        minChars: 2,
+      width: 350,
+      mustMatch: true
+    });*/
+  
+  $("#cari_komponen").result(function(event, data, formatted)
+  {
+    if($("#kategori_master").val()==3 && $("#did").val()=="")
+    {
+      alert('Data Kosong. Pilih dulu departemen!');
+      return false;
+    }
+    
+    if (data) {   
+      $('#module_name').val(data[0]); 
+      $("#id_master").val(data[1]);
+      $("#cari_komponen").val(data[0]);
+      $("#cost_dr").val(data[3]);
+      $("#sales_rs").val(data[4]);
+      $("#tarif").val(data[2]);     
+    }
+    
+    return false;
+  });
+
+  function UpdateTarif ()
+  {
+    var id_master = $("#id_master").val();
+    var kategori_master = $("#kategori_master").val();
+    var did = $("#did").val();
+    var ttid = $("#ttid").val();
+
+    if (kategori_master == 3 && did == "" && id_master == "") return false
+    else
+    {
+      $.ajax({
+        url     : '?mod=mcu1&cmd=searchModuleKomponen&{SID}',
+        data    : { kategori_master: kategori_master, did: did, ttid: ttid, id: id_master },
+        type    : 'GET', // typena bisana GET uy ga bisa POST
+        dataType  : 'JSON',
+
+        error   : function (req, stat, err)
+              {
+              },
+
+        success   : function (data, text)
+              {
+                if (data[0].result == 1)
+                {
+                  $('#module_name').val(data[1].komponen);  
+                  $("#id_master").val(data[1].id_master);
+                  $("#cari_komponen").val(data[1].komponen);
+                  $("#cost_dr").val(data[1].cost_dr);
+                  $("#sales_rs").val(data[1].sales_rs);
+                  $("#tarif").val(data[1].tarif);
+                }
+              },
+
+            async   : false,
+            cache   : false
+      });
+    }
+  }
+
+  $("#ttid").change(function ()
+  {
+    UpdateTarif();
+  });
+  
+  $("#cost_dr").change(function() { 
+    /* do something here */ 
+    var tarif;
+    tarif = parseFloat($("#cost_dr").val()) + parseFloat($("#sales_rs").val());
+    $("#tarif").val(tarif);
+  });
+  
+  $("#sales_rs").change(function() { 
+    /* do something here */ 
+    var tarif;
+    tarif = parseFloat($("#cost_dr").val()) + parseFloat($("#sales_rs").val());
+    $("#tarif").val(tarif);
+  });
+  
+});
+</script>
+<!--end mcu_module_form.html-->

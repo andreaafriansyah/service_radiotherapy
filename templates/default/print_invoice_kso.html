@@ -1,0 +1,81 @@
+<!-- START: print_invoice_kso.html -->
+
+<style type="text/css">
+    .print table td { padding : 3px 6px }
+
+    .print table.head td { padding : 3px; }
+
+    .bordered td { border: 1px solid #000 !important; }
+
+    .outer  { border: 3px double #000 !important; padding: 3px 10px; margin-top: 5px; }
+
+    h1 { text-align: center; margin: 0; }
+</style>
+
+<script type="text/javascript">
+    function export_xls (frm)
+    {
+        $link = '?mod=report_top&cmd=print_invoice_kso&tgl1={TGL1}&tgl2={TGL2}';
+        $link += '&is_excel=t';
+        $link += '&{SID}';
+
+        popFullScreen($link);
+    }
+</script>
+
+<div class="print_function" id="divButtons">
+    <input type="button" value="Print" onclick="JavaScript:window.print();" />
+    <input type="button" value="Excel" onclick="export_xls(this.form);" />
+    <input type="button" value="Close" onclick="JavaScript:window.close();" />
+</div>
+
+<div class="print">
+    <form class="forms">
+        <h2 style="text-align: center;">
+            Rekapitulasi Kunjungan Pasien Rawat Inap, Rawat Jalan, OTC
+            <br>LAPORAN KSO {RS_NAME_LONG} - TERAMEDIK
+            <br>Periode {TGL1} - {TGL2}
+        </h2>
+
+        <table class="typ2" width="100%">
+            <tr>
+                <td width="3%">1.</td>
+                <td width="80%">Registrasi Rawat Jalan</td>
+                <td width="20%">{VJML_RAJAL}</td>
+            </tr>
+            <tr>
+                <td width="3%">2.</td>
+                <td>Registrasi Rawat Inap</td>
+                <td>{VJML_RANAP}</td>
+            </tr>
+            <tr>
+                <td width="3%">3.</td>
+                <td>Registrasi OTC</td>
+                <td>{VJML_OTC}</td>
+            </tr>
+            <tr>
+                <td colspan="2" style="padding-left: 35px;">Total</td>
+                <td>{VTOTAL}</td>
+            </tr>
+            <tr>
+                <td colspan="2" style="padding-left: 35px;">Rata - Rata / Hari</td>
+                <td>{VRATA2}</td>
+            </tr>
+        </table>
+
+        <table class="typ1" width="100%">
+            <tr>
+                <td style="padding: 10px;" colspan="5">
+                    Berdasarkan perhitungan diatas, maka masih berada di minimum payment sebesar
+                    <br><br><b style="padding-left: 25px;">Payout For Quota : Rp. {VPAYOUT}</b>
+                    <br><br><p1 style="float: right; padding-right: 0px;">{VTGL_NOW}</p1>
+                    <!--br><p1 style="float: right; padding-right: 10px;">A.n Project Manager</p1-->
+                    <br><p1 style="float: right; padding-right: 37px;">Finance</p1>
+                    <br><br><br><br><br><p1 style="float: right; padding-right: 25px;">Marisa Agina</p1>
+                </td>
+            </tr>
+        </table>
+    </form>
+</div>
+
+<!-- END: print_invoice_kso.html -->

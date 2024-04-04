@@ -1,0 +1,392 @@
+<!-- Bread crumb is created dynamically -->
+<style>
+	body { overflow: hidden; }
+	.prescription-contaner { background: #FFF; position: fixed; top: 105px; bottom: 50px; left: 22px; right: 15px; overflow: hidden; border: 1px solid #CCC; border-radius: 2px; box-shadow: 0 0 2px rgba(0,0,0,.08); }
+	
+	.container-header { background: #F5F7FA; box-shadow: 0 2px 2px rgba(0,0,0,.05); clear: both; height: 90px; border-bottom: 1px solid #dfdfdf; }
+	.container-header .container-header-wrapper { padding: 10px; line-height: 1em; }
+
+	.container-selector { float: left; width: 100%; overflow: hidden; padding: 0; }
+	.container-selector .container-selector-wrapper { position: absolute; top: 90px; bottom: 0; right: 300px; left: 0; overflow: auto; padding: 1px; }
+
+	/* Khusus buat Table */
+/*	.jexcel-header { background: red; position: absolute; left: 1px; right: 300px; top: 91px; }
+	.jexcel-content { background: red; position: absolute; left: 1px; right: 300px; top: 138px; bottom: 0;  }
+*/
+	/* Khusus buat Table */
+
+	.sidebar { background: #F5F7FA; margin: 0px; width: 300px; position: absolute; top: 2px; bottom: 0; right: 0; }
+	
+	.container-information { background: #FFF; border-left: 1px solid #CCC; position: absolute; width: 25%; right: 0; bottom: 54px; top: 0; overflow: hidden; }
+	
+	#detailPasien small { font-size: .7em }
+	
+	.smart-form .label { line-height: 3px; font-size: .8em;	}
+	.smart-form select.input-sm, .smart-form input.input-sm { height: 23px; line-height: 12px;	}
+	.smart-form .select i { top: 7px; box-shadow: unset; }
+
+	.span_info { border: 1px solid #CCC; border-radius: 3px; box-shadow: 0 0 2px rgba(0,0,0,.2); position: absolute; top: 10px; right: 330px; background: #FBFBF6; padding: 20px; width: 400px; z-index: 10000; display: none; }
+	.span_info span { display: block; margin-bottom: 10px; }
+
+	.span_info .keystroke { list-style: none; padding: 0; margin: 0; }
+	.span_info .keystroke li { float: left; width: 50%; }
+
+	.apt-sidebar-info { margin: 10px; background: #FFF; border: 1px solid #CCC; box-shadow: 0 0 2px rgba(0,0,0,.08); overflow: hidden; border-radius: 3px; } 
+	.apt-sidebar-info .top-acnt { background: #F5F7FA; height: 5px; border-bottom: 1px solid #CCC; }
+	.apt-sidebar-info .pres-type-wrap { overflow: hidden; padding: 10px; }
+	.apt-sidebar-info .pres-type-wrap a.b1 { float: left; width: 50%; border-radius: 0; font-size: 10px; text-transform: uppercase; text-align: center; } 
+	.apt-sidebar-info .pres-type-wrap a.b1 span.notf { background: #F20015; border-radius: 50%; float: right; margin: 10px; width: 5px; height: 5px; }
+	.apt-sidebar-info .pres-type-wrap a.b1 span.text { display: block; border: 1px solid #CCC; border-radius: 3px; padding: 10px; cursor: pointer; background: #F5F7FA; box-shadow: 0 0 2px rgba(0,0,0,.2); margin: 5px;}					
+	.apt-sidebar-info .pres-type-wrap a.b2 { float: left; width: 100%; font-size: 10px; text-transform: uppercase; text-align: center; } 
+	.apt-sidebar-info .pres-type-wrap a.b2 span { display: block; border: 1px solid #CCC; border-radius: 3px; padding: 10px; cursor: pointer; background: #F5F7FA; box-shadow: 0 0 2px rgba(0,0,0,.2); margin: 5px; }
+
+	.apt-panel { padding: 5px 15px; line-height: 2em; border-top: 1px solid #CCC; }
+				
+	.total-1 { padding: 10px 15px; font-size: 11px; font-weight: bold; line-height: 2em; border-top: 1px dotted #E5E5E5; }	
+	.total-1 div { overflow: hidden; }
+	.total-1 div span.val { float: right; }
+	.total-1 div span.ttl { text-transform: uppercase; }
+
+	.total-2 { background: #FBFBF6; overflow: hidden; border-top: 1px dotted #E5E5E5; font-size: 12px; padding: 15px; font-weight: bold; }
+	.total-2 span.val { float: right; }
+	.total-2 span.ttl { text-transform: uppercase; }
+
+	.total-3 { background: #F5F7FA; border-top: 1px solid #E5E5E5; font-size: 25px; padding:0; text-align: right; padding: 15px 15px 10px 15px; line-height: 1em; }
+	.total-3 span.val { font-weight: bold; }
+	.total-3 span.val sup { font-size: 14px; display: inline-block; margin-right: 10px; }
+	.total-3 span.ttl { display: block; text-transform: uppercase; font-size: 10px; }	
+
+	.apt-function { position: absolute; bottom: 0; width: 100%; padding: 10px; }
+	.apt-function button { width: 100%; text-transform: uppercase; padding: 10px; letter-spacing: 5px; font-size: 10px; font-weight: bold; border-radius: 3px; overflow: hidden; }
+
+	.infobox { margin-right: 300px; }
+	.infobox .photo-wrap { background: #FFF; box-shadow: 0 0 2px rgba(0,0,0,.08); border: 1px solid #EEE; padding: 2px; margin-right: 10px; float: left; border-radius: 3px; }
+	.infobox .photo-wrap img { width: 62px; height: 62px; border-radius: 2px; }
+	.infobox .patient-info { text-shadow: 0 0 2px rgba(0,0,0,.2); }
+	.infobox .patient-info .patient-name { display: block; font-size: 18px; font-weight: bold; padding: 4px 0; color: #242D97; }
+	.infobox .patient-info .patient-attr1 { display: block; font-size: 11px; margin: 1px 0; font-weight: bold; }
+	.infobox .patient-info .patient-attr1 span.c1 { display: inline-block; color: #A6283A; }
+	.infobox .patient-info .patient-attr1 span.c2 { display: inline-block; color: #499D25; }
+	.infobox .patient-info .patient-attr1 span.c3 { display: inline-block; color: #249773; }
+	.infobox .patient-attr2 { font-size: 11px; line-height: 1.5em; text-shadow: 0 0 2px rgba(0,0,0,.2); }
+	.infobox .patient-attr2 .attr-wrap { white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
+	.infobox .patient-attr2 .attr-wrap .spl1 { float: left; width: 20%;white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
+	.infobox .patient-attr2 .attr-wrap .spl1 span { display: inline-block; width: 80px; }
+	.infobox .patient-attr2 .attr-wrap .spl1 span .cl1 { color: #98268A; }
+	.infobox .patient-attr2 .attr-wrap .spl2 { float: left; width: 60%;white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
+	.infobox .patient-attr2 .attr-wrap .spl3 span.ttl { display: inline-block; width: 80px; }
+	.infobox .patient-attr2 .attr-wrap .spl2 span .cl1 { color: #98268A; }
+	.infobox .patient-attr2 .attr-wrap .spl3 { float: left; width: 100%;white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
+	.infobox .patient-attr2 .attr-wrap .spl3 span.ttl { display: inline-block; width: 80px; }
+	.infobox .patient-attr2 .attr-wrap .spl3 span .cl1 { color: #98268A; }
+	.infobox .patient-attr2 .attr-wrap .spl3 span strong { color: #A7283A; }	
+</style>
+<!-- Layout Start -->
+
+<input type="hidden" name="name_odc" id="name_odc" value="">
+<input type="hidden" name="no_telp_odc" id="no_telp_odc" value="">
+<input type="hidden" name="asal" id="asal" value="{V_ASAL}">
+<input type="hidden" name="firm_id" id="firm_id" value="{V_FIRM_ID}">
+<input type="hidden" name="hcid" id="hcid" value="{V_HCID}">
+<input type="hidden" name="rm_peg" id="rm_peg" value="{V_RM_PEG}">
+<!-- LAYOUT TEST -->
+<div class="prescription-contaner">
+
+	<div class="container-header">
+		
+		<div class="container-header-wrapper">
+
+			<div class="pull-right sidebar">
+
+				<style>
+
+				</style>
+				
+				<div class="row smart-form apt-sidebar-info">
+
+					<div class="top-acnt"></div>
+
+					<div class="pres-type-wrap">
+
+						<a onClick="window.open('templates/v5/modules/apotek/?cmd=chooseDailyDose&tipe=rawin','dailyDose','width=1000,height=600')" class="b1">
+							<span id="checkip" class=""></span><span class="text">Rawat Inap</span>
+						</a>
+						
+						<a onClick="window.open('templates/v5/modules/apotek/?cmd=chooseDailyDoseRJ&tipe=rajal','dailyDose','width=1000,height=600')" class="b1">
+							<span id="checkop" class=""></span><span class="text">Rawat Jalan</span>
+						</a>
+
+						<a id="ORDER" data-placement="top" data-original-title="Entry ???" data-toggle="modal" data-target="#entryModal" class="b2" style="display:none">
+							<span>Penjualan Bebas ( OTC )</span>
+						</a> 
+						
+					</div>
+					
+					<section class="apt-panel">
+						<span style="font-size: 10px;">Bagian</span>
+						<label class="select">{CBBAGIAN}<i></i></label>
+
+						<span style="font-size: 10px;">Dokter</span>
+						<label class="input">
+							<input type="hidden" name="dr_id" id="dr_id">
+							<input type="text" size="35" name="dokter" id="dokter" placeholder="Ketik nama dokter disini" class="input-sm">
+						</label>
+					</section>
+
+					<div class="total-1">
+						<div>
+							<span id="totalR" class="val">0</span>
+							<span class="ttl">Jumlah R/</span>
+						</div>
+						<div>
+							<span id="totalTuslah" class="val"><sup>Rp</sup> 0</span>
+							<span class="ttl">Embalase</span>
+						</div>
+					</div>
+					<div class="total-2">
+						<span id="totalJamin" class="val"><sup>Rp</sup> 0</span>
+						<span class="ttl">Total Jaminan</span>
+					</div>
+					<div class="total-3">
+						<span id="totalBayar" class="val"><sup>Rp</sup>0</span>
+						<span class="ttl">Total Bayar</span>
+					</div>
+
+				</div>
+
+				<div class="apt-function">
+					<button type="button" class="btn btn-sm btn-primary" name="btnSave" id="btnSave">{{Simpan Resep}}</button>
+				</div>
+
+			</div>
+
+			<div class="infobox">
+
+				<span class="pull-right">
+					<a href="javascript:void(0);" class="btn btn-warning btn-xs fa fa-info" title="Info" onclick="$('.span_info').fadeToggle('slow');"><i></i></a>
+				</span>		
+
+				<div class="photo-wrap">
+					<img id="pat_img" src="photo/female.jpg" >
+				</div>
+				<div class="patient-info">
+					<div class="patient-name" id="pat_name">-</div>
+					<div class="patient-attr1">
+						<span class="c1" id="pat_norm">-</span>&nbsp;&nbsp;::&nbsp;&nbsp;
+						<span class="c2" id="pat_sex">-</span>&nbsp;&nbsp;::&nbsp;&nbsp;
+						<span class="c3" id="pat_umur">-</span>
+						<!--
+						<button id="btn_slider" value="slide" onClick="Apotek.scrollTable();">test    </button>
+					-->
+					</div>
+				</div>
+				<div class="patient-attr2">
+					<div class="attr-wrap">
+						<div class="spl1">
+							<span><strong class="cl1">Tgl Penjualan</strong></span>: 
+							<strong id="lbl_tgljual">{TGLJUAL}</strong>						
+						</div>
+						<div class="spl1">
+							<span><strong class="cl1">Tgl Resep</strong></span>: 
+							<strong id="lbl_tglresep">{TGLRESEP}</strong>
+							<input name="tgl_resep" type="text" id="tgl_resep" value="{TGLRESEP}" style='display:none;'>	
+						</div>
+						<div class="spl2">
+							<span class="ttl"><strong class="cl1">Alergi</strong></span>: 
+							<span id="pat_alergi">N/A</span>	
+						</div>
+					</div>
+					<div class="attr-wrap">
+						<div class="spl3">
+							<span class="ttl"><strong class="cl1">Kode ICD</strong></span>: 
+							<span id="pat_icd">N/A</span>
+						</div>
+					</div>
+				</div>
+
+			</div>
+		</div>
+		<!--
+		<div id="detailPasien" class="margin-top-5"></div>
+	-->
+
+		<div class="span_info">
+			<span>Keystroke :</span>
+			<ul class="keystroke">
+				<li><span>Resep Baru : F2 </span></li>
+				<li><span>Tambah Item : CTRL+Enter</span></li>
+				<li><span>Tambah Item Racikan : CTRL+Insert</span></li>
+				<li><span>Hapus : CTRL+Backspace</span></li>
+				<li><span>Save Resep : F7</span></li>
+			</ul>
+		</div>
+
+	</div>
+	
+	<div class="container-selector">
+		
+		<!-- Left Side Start -->
+			
+			<!-- Detail Resep -->
+			<div id="divLuarGrid" class="container-selector-wrapper"  style="overflow-x: hidden">
+				<div id="detailResep"></div>
+			</div>
+			<!-- Detail Resep -->
+
+		<!-- Left Site End -->
+
+	</div>
+
+</div>
+<!-- LAYOUT TEST -->
+
+<!-- Layout End -->
+
+<!-- modal untuk cari pasien -->
+
+<div class="modal fade" id="myModal" tabindex="-1" role="dialog" aria-labelledby="myModal" aria-hidden="true">
+	<div class="modal-dialog modal-xl">
+		<div class="modal-content padding-15">
+			<div class="modal-body"></div>
+		</div>
+	</div>
+</div>
+
+<!-- modal untuk cari pasien -->
+
+
+
+<div class="modal fade" id="myModalLoading" tabindex="-1" role="dialog" aria-labelledby="myModalLoading" aria-hidden="true">
+	<div class="modal-dialog">
+		<div class="modal-content"></div>
+	</div>
+</div>
+
+<template id="tplDel">
+	<a class="btn btn-default btn-xs" class="btn btn-default btn-xs" id="callDel">
+		<i class="fa fa-times"></i>
+	</a>
+</template>
+
+<!-- MODAL TEMPLATE LOADING -->
+<template id="tplModalLoading">
+	<center>
+		<div class="ajax-loading-animation"><i class="fa fa-refresh fa-spin fa-5x fa-white-large-transparent80"></i></div>
+	</center>
+</template>
+
+<!-- LOAD JS FILE -->
+<script>
+
+var _PATH = '{_PATH}';
+var _JWT = '{_JWT}';
+var _PID = '{_PID}';
+var _MDL = '{_MDL}';
+var _REGPID = '{_REGPID}';
+var _REGNUM = '_REGNUM';
+var _ISBACK = '{_ISBACK}';
+var _MODE = '{_MODE}';
+var _KODE_TRANS = '{_KODE_TRANS}';
+var _KODE_TRANS_DAILY = '';
+
+</script>
+
+
+<script src='{RELPATH}/js/plugin/datatables/dataTables.keyTable.min.js'></script>
+
+<script src='{RELPATH}/js/plugin/jexcel/dist/js/jquery.jexcel.js?v={randomId}'></script>
+
+<script src='{RELPATH}/js/plugin/jexcel/dist/js/jquery.jdropdown.js?v={randomId}'></script>
+<link rel="stylesheet" href="{RELPATH}/js/plugin/jexcel/dist/css/jquery.jdropdown.css" type="text/css" />
+
+
+<link rel="stylesheet" href="{RELPATH}/js/plugin/jexcel/dist/css/jquery.jexcel.css" type="text/css" />
+
+<link rel="stylesheet" href="{RELPATH}/css/jquery-ui.min.css" type="text/css" />
+
+<script>
+
+	//=======INIT GRID=========
+	var list_satuan_racikan = [];
+
+	var signa = {VSIGNA};
+
+	var waktuberi = ['Pagi', 'Siang', 'Sore', 'Malam'];
+
+	var waktuberi_all = [{'id':'Pa','value':'Pa'},{'id':'Si','value':'Si'},{'id':'So','value':'So'},{'id':'Ma','value':'Ma'},{'id':'Pa,So','value':'Pa,So'},{'id':'Pa,Si,So','value':'Pa,Si,So'},{'id':'Pa,Ma','value':'Pa,Ma'},{'id':'Pa,Si,Ma','value':'Pa,Si,Ma'}];
+
+	var acdc = [{'id':'AC','value':'AC (SBLM MAKAN)'},{'id':'DC','value':'DC (SAAT MAKAN)'},{'id':'PC','value':'PC (STLH MAKAN)'}];
+
+	var instruksi = {VINSTRUKSI};
+
+  //=============ATURAN PERUBAHAN TABLE RESEP==============
+  //KOLOM pertama (No) adalah hidden untuk kode_brg
+  //bila merubah urutan kolom maka width kolom hrs disesuaikan juga di .js index_grid
+  //kolom A-E (satuan) jgn dirubah
+	//Header kolom Resep, simpen disini krn hrs bisa replace judul
+	var hdr = [
+        									'{{hidden data}}', //A
+                          '{{Dijamin}}', //B
+                          '{{Nama Obat}}', //C
+                          '{{Jml}}', //D
+                          '{{Satuan}}', //E
+                          '{{Harga Jual}}',
+                          '{{Tuslah}}',
+                          '{{Subtotal}}',
+                          '{{Signa}}',
+                          '<i>{{Satuan<br>Beri}}</i>',
+                          '{{Waktu<br>Pemberian}}',
+                          '{{AC/DC/PC}}',
+                          '{{Instruksi <br>Tambahan}}'
+        ];
+
+
+
+</script>
+
+<script src="{RELPATH}/modules/apotek/apotek.js?v={randomId}"></script>
+
+<style type="text/css">
+.custom-dialog {
+  position:absolute;
+  top:50% !important;
+  transform: translate(0, -50%) !important;
+  -ms-transform: translate(0, -50%) !important;
+  -webkit-transform: translate(0, -50%) !important;
+  margin:auto 5%;
+  width:90%;
+  height:80%;
+}
+.custom-content {
+  min-height:100%;
+  position:absolute;
+  top:0;
+  bottom:0;
+  left:0;
+  right:0; 
+}
+.custom-body {
+  position:absolute;
+  top:45px;
+  bottom:45px;
+  left:0;
+  right:0;
+  overflow-y:auto;
+}
+.custom-footer {
+  position:absolute;
+  bottom:0;
+  left:0;
+  right:0;
+}
+
+
+
+.jexcel > div > table > tbody > tr > td.readonly
+{
+    color:black
+}
+
+
+</style>
+<!-- end row -->

@@ -1,0 +1,36 @@
+<!-- start pharmacy_depot_terima -->
+<script language="javascript">
+</script>
+
+<form name="frm_main" action="?mod=pharmacy_depot&cmd=terima&{SID}" method="post" enctype="multipart/form-data" onSubmit="return check_pesan(this);">
+<input type="hidden" name="go" value="0">
+<table width="100%"    >
+	<tr> 
+    <td align="center" colspan="2" ><b><font size="3"><img src="images/icon/i07_1.gif" width="16" align="absmiddle"> {LIST}</font></b></td>
+	</tr>
+  <tr style="display:{VPSN};"> 
+    <td width="20%">&nbsp;{TGL} </td>
+    <td>&nbsp;:
+        <select name="d" >{D}</select>/
+        <select name="m" >{M}</select>/
+        <select name="y" >{Y}</select>    </td>
+  </tr>
+  <tr> 
+    <td>&nbsp;{RUANG} </td>
+    <td>&nbsp;: {VRUANG}</td>
+  </tr>
+  <tr style="display:NONE;" id="isf">
+    <td>&nbsp;{IS_FARMASI}</td>
+    <td>&nbsp;: <select name="is_farmasi" id="is_farmasi"  onchange="frm_main.go.value=1;frm_main.submit();">
+        <option value="t" {IT}>Farmasi</option>
+        <option value="f" {IF}>Pengadaan</option>
+      </select></td>
+  </tr>
+  <tr style="display:{VPSN}"> 
+    <td>&nbsp;{KET} </td>
+    <td>&nbsp;: {VPESAN}</td>
+  </tr>
+</table>
+</form>
+{DETAIL}
+<!-- end pharmacy_depot_terima -->

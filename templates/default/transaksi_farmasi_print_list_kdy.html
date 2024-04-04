@@ -1,0 +1,88 @@
+<!-- B: transaksi_farmasi_print_list.html -->
+<script>
+$(document).ready(function(){
+	var tgl = document.getElementById('tanggal').value;
+	var kode_trans = document.getElementById('kode_trans').value;
+	var gltid = document.getElementById('gltid').value;
+	var kode_gk = document.getElementById('kode_gk').value;
+	var asl = document.getElementById('asl').value;
+	var pid = document.getElementById('pid').value;
+	var regpid = document.getElementById('regpid').value;
+	
+	if(document.getElementById('mode').value == '')
+	{
+		document.getElementById('serah_terima').style.display = 'none';
+		document.getElementById('st').style.display = 'none';
+		document.getElementById('t_st').style.display = 'none';
+	}
+	else if(document.getElementById('mode').value == 'elektronik')	
+	{		
+		document.getElementById('resep').style.display = '';
+		document.getElementById('rs').style.display = '';
+		document.getElementById('t_rs').style.display = '';
+		document.getElementById('serah_terima').style.display = 'none';
+		document.getElementById('st').style.display = 'none';
+		document.getElementById('t_st').style.display = 'none';
+	}
+	else if(document.getElementById('mode').value == 'dailydose')
+	{
+		document.getElementById('copy_resep').style.display = 'none';
+		document.getElementById('cr').style.display = 'none';
+		document.getElementById('t_cr').style.display = 'none';
+	}	
+	
+	jQuery('#copy_resep').bind('click', function (evt){ //Alt+n
+		if ($(evt.target).is('img') ) 
+		{
+			popFullScreen("?mod=resep_pasien_noheader&cmd=printResep&tgl="+tgl+"&kode="+kode_trans+"&mode=printResep&gltid="+gltid+"&kode_gk="+kode_gk+"&asl="+asl+"&{SID}");
+		}
+	});
+	
+	jQuery('#serah_terima').bind('click', function (evt){ //Alt+n
+		if ($(evt.target).is('img') ) 
+		{
+			popFullScreen('?mod=resep_pasien_noheader&cmd=printSerahterima&tgl='+tgl+'&kode='+kode_trans+'&mode=printSerah&gltid='+gltid+'&kode_gk='+kode_gk+'&asl='+asl+'&{SID}');
+		}
+	});
+	
+	jQuery('#resep').bind('click', function (evt){ //Alt+n
+		if ($(evt.target).is('img') ) 
+		{
+			popFullScreen('?mod=resep_pasien_noheader&cmd=printResepElektronik&tgl='+tgl+'&kode='+kode_trans+'&mode=printElektronik&gltid='+gltid+'&kode_gk='+kode_gk+'&asl='+asl+'&{SID}');
+		}
+	});	
+	
+	jQuery('#etiket').bind('click', function (evt){ //Alt+n
+		if ($(evt.target).is('img') ) 
+		{
+			popFullScreen('?mod=resep_pasien_noheader&cmd=jmlPrint&tgl='+tgl+'&kode='+kode_trans+'&mode=printEtiket&gltid='+gltid+'&kode_gk='+kode_gk+'&asl='+asl+'&{SID}');
+		}
+	});
+});</script>
+<h1>Print</h1>
+<form name="frm" id="frm" method="POST">
+<input type="hidden" name="pid" id="pid" value="{vpid}">
+<input type="hidden" name="regpid" id="regpid" value="{vregpid}">
+<input type="hidden" name="gltid" id="gltid" value="{vgltid}">
+<input type="hidden" name="kode_trans" id="kode_trans" value="{vkode}">
+<input type="hidden" name="kode_gk" id="kode_gk" value="{vkode_gk}">
+<input type="hidden" name="tanggal" id="tanggal" value="{vtgl}">
+<input type="hidden" name="asl" id="asl" value="{vasl}">
+<input type="hidden" name="mode" id="mode" value="{vmode}">
+<table width="100%">
+	<tr>
+		<td id="cr"><img src="images/icon/copy_resep.jpeg" border="0" name="copy_resep" id="copy_resep" alt="Print Copy Resep" title="Print Copy Resep" style="cursor: pointer;" /></td>
+		<td id="st"><img src="images/icon/printer.png" border="0" name="serah_terima" id="serah_terima" alt="Print Lembar Serah Terima" title="Print Lembar Serah Terima" style="cursor: pointer;" /></td>
+		<td id="rs" style="display:none;"><img src="images/icon/printer.png" border="0" name="resep" id="resep" alt="Print Resep" title="Print Resep" style="display:none;" /></td>
+		<td><img src="images/icon/etiket.gif" border="0" name="etiket" id="etiket" alt="Print Etiket" title="Print Etiket" style="cursor: pointer;"/></td>
+	</tr>
+	<tr>
+		<td id="t_cr">Print Copy Resep</td>
+		<td id="t_st">Print Lembar Serah Terima</td>
+		<td id="t_rs" style="display:none;">Print Resep</td>
+		<td>Print Etiket</td>		
+	</tr>
+</table>
+</form>
+<!-- E: transaksi_farmasi_print_list.html -->
+

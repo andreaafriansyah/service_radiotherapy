@@ -1,0 +1,130 @@
+<!-- proses_piutang_dokter.html -->
+<div class="general-container">
+
+    <form method="post" name="form1" id="form1" method="post" action="?mod=piutang_dokter&cmd=save_piutang_dokter" class="forms" autocomplete="off">
+        <header>Proses Piutang Dokter</header>
+        <div class="padding-10 form-bg">
+            <fieldset>
+                <div><label>Kas</label>{cb_kas}</div>
+            </fieldset>
+        </div>
+        <table width="100%" class="typ1 strp">
+            <thead>
+                <tr>
+                <th width="10%">Tanggal</th>
+                <th>Nama Dokter</th>
+                <th width="15%">Nominal</th>
+                <th width="30%">Keterangan</th>
+                <th width="5%"></th>
+                </tr>
+            </thead>
+            <tbody id="list_data">
+                <tr>
+                    <td style=" text-align: center;"><input type="text" name="tanggal[]" id="tanggal0" value="{vtgl}" size="8" readonly="readonly" onclick="return showCalendar('tanggal0', 'dd-mm-y');" /></td>
+                    <td>{cb_dokter}</td><td><input type="text" name="nominal[]" id="nominal1" value="{vnominal}" class="inputan numeric" /></td>
+                    <td><input type="text" name="keterangan[]" id="keterangan" value="" style="width: 99%;" class="inputan" /></td>
+                    <td><img src="images/mark1.gif" /></td>
+                </tr>
+            </tbody>
+        </table>
+        <footer>
+            <div class="left">
+                <input class="btn btn-default" type="button" value="Back" onclick="window.location.replace('?mod=piutang_dokter&cmd=list_piutang_dokter')" />
+                <input class="btn btn-default" type="button" value="Tambah Baris" onclick="addItem();" />
+            </div>
+            <input class="btn btn-primary" type="button" value="Simpan" onclick="proses_simpan();" id="simpan" />
+        </footer>
+    </form>
+
+</div>
+
+<script type="text/javascript">
+
+function addItem()
+{
+    var tblBody     = document.getElementById("list_data");
+	var lastRow     = tblBody.rows.length;
+    var row         = tblBody.insertRow(lastRow);
+    
+    var newCell0      = row.insertCell(0);
+    newCell0.align  = "center";
+	newCell0.innerHTML = '<input type="text" name="tanggal[]" id="tanggal'+lastRow+'" value="{vtgl}" size="8" readonly="readonly" onclick="return showCalendar(\'tanggal'+lastRow+'\', \'dd-mm-y\');" />';
+    
+	var newCell1 = row.insertCell(1);
+	newCell1.innerHTML = '{cb_dokter}';
+    
+	var newCell2 = row.insertCell(2);
+	newCell2.innerHTML = '<input type="text" name="nominal[]" id="nominal"'+lastRow+' class="inputan numeric" />';
+    
+    var newCell3 = row.insertCell(3);
+	newCell3.innerHTML = '<input type="text" name="keterangan[]" id="keterangan"'+lastRow+' class="inputan" style="width: 98%" />';
+		
+    var newCell4 = row.insertCell(4);
+    newCell4.align ="center";
+	newCell4.innerHTML = "<img src='images/mark1.gif'  style='cursor:pointer;border:none;' onclick='removeItem(" + lastRow + ",this);' title='Remove item' />";
+
+    $('.numeric').keyup(function(){
+        this.value = this.value.replace(/\./g,'');
+        this.value = float2FormatMoney(this.value);    
+    });
+}
+
+function updateIndex() {
+    var tblBody      = document.getElementById("list_data");
+    var tanggal  = document.getElementsByName('tanggal[]');
+    for (var i = 0; i < tblBody.rows.length; i++) {
+        tblBody.rows[i].cells[0].innerHTML = '<input type="text" name="tanggal[]" id="tanggal'+i+'" value="'+tanggal[i].value+'" size="8" readonly="readonly" onclick="return showCalendar(\'tanggal'+i+'\', \'dd-mm-y\');" />';
+        tblBody.rows[i].cells[4].innerHTML = "<img src='images/mark1.gif'  style='cursor:pointer;border:none;' onclick='removeItem(" + i + ",this);' title='Remove item' />";
+    }
+}
+
+function removeItem(id) {
+	document.getElementById("list_data").deleteRow(id);
+    updateIndex();
+}
+
+function proses_simpan(){
+    
+    var tblBody      = document.getElementById("list_data");
+    var nominal   = document.getElementsByName('nominal[]');
+    var pid_dokter     = document.getElementsByName('pid_dokter[]');
+	
+    if(document.getElementById('coaid_kas').value=='') {
+        alert('Kas belum dipilih !');
+        return false;
+    }
+    
+    if(tblBody.rows.length<1){
+        alert('Data piutang belum diisi !');
+        return false;
+    }
+    
+    for(var i=0;i< tblBody.rows.length;i++) {
+        if(pid_dokter[i].value=='') {
+            alert('Nama dokter belum dipilih !');
+            pid_dokter[i].focus();
+            return false;
+        }
+        if(nominal[i].value=='' || nominal[i].value=='0') {
+            alert('Nominal belum diisi !');
+            nominal[i].focus();
+            return false;
+        }
+        nominal[i].value = 	nominal[i].value.replace(/\./g,'');
+    }
+    
+    if(confirm('Pastikan data-data telah diinput dengan benar. Lanjutkan proses ?')){
+        
+        $('#simpan').attr('disabled','disabled').val('Please Wait !');
+        $('#form1').submit();
+    }
+}
+(function(){
+    
+    $('.numeric').keyup(function(){
+        this.value = this.value.replace(/\./g,'');
+        this.value = float2FormatMoney(this.value);    
+    });
+    
+})();
+</script>

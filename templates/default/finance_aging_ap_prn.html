@@ -1,0 +1,66 @@
+<!-- start finance_aging_ap -->
+<!--h2>Aging A/P <font size=1>As Per {PERTGL}</h2-->
+<h2>Aging A/P <font size=1>APeriode : {PERTGL}</h2>
+
+<div id="tableIn">
+	<table width="100%" >
+		<tr> 
+			<td width="1%" align="center" valign="middle" class="title" rowspan="2">NO</td>
+			<td align="center" valign="middle" class="title" rowspan="2">NAMA SUPPLIER</td>
+			<td align="center" valign="middle" class="title" rowspan="2">NO PO </td>
+			<td align="center" valign="middle" class="title" rowspan="2">NO INVOICE</td>
+			<td width="1%" align="center" valign="middle" class="title" rowspan="2">TGL INVOICE</td>
+			<td width="1%" align="center" valign="middle" class="title" rowspan="2">TGL JATUH TEMPO</td>
+			<td align="center" valign="middle" class="title" rowspan="2">JUMLAH UANG</td>
+			<td align="center" valign="middle" class="title" colspan="5">UMUR PEMBAYARAN</td>
+	 	</tr>
+		<tr>
+		  <td align="center" valign="middle" class="title">&lt;=0</td>
+			<td align="center" valign="middle" class="title">0-30</td>
+			<td align="center" valign="middle" class="title">30-60</td>
+			<td align="center" valign="middle" class="title">60-30</td>
+			<td align="center" valign="middle" class="title">&gt;90</td>
+		</tr>
+<!-- BEGIN DYNAMIC BLOCK: row -->
+
+<!-- BEGIN DYNAMIC BLOCK: anak -->
+		<tr class=""> 
+			<td height="25" align="center" valign="middle">{no}</td>
+			<td height="25" align="left" valign="middle" nowrap="nowrap">{coname}</td>
+			<td align="center" valign="middle" nowrap="nowrap">{no_po}</td>
+			<td height="25" align="center" valign="middle" nowrap="nowrap">{ref_text}</td>
+			<td height="25" align="center" valign="middle" nowrap>{mydate}</td>
+			<td height="25" align="center" valign="middle" nowrap>{duedate}</td>
+			<td height="25" align="right" valign="middle" nowrap>{myamount}</td>
+			<td align="right" valign="middle" nowrap>{up0}</td>
+			<td height="25" align="right" valign="middle" nowrap>{up1}</td>
+			<td height="25" align="right" valign="middle" nowrap>{up2}</td>
+			<td height="25" align="right" valign="middle" nowrap>{up3}</td>
+			<td height="25" align="right" valign="middle" nowrap>{up4}</td>
+	 	</tr>		
+<!-- END DYNAMIC BLOCK: anak -->
+		<tr class="rowB"> 
+			<td height="25" align="right" valign="middle" colspan="2">{coname}</td>
+			<td height="25" align="right" valign="middle">Limit {jml_mylimit}</td>
+			<td height="25" align="right" valign="middle" nowrap> Sisa Limit {jml_sisa}</td>
+			<td height="25" align="right" valign="middle">Total</td>
+			<td height="25" align="right" valign="middle" nowrap>{jml_myamount}</td>
+			<td align="right" valign="middle" nowrap>{jml_up0}</td>
+			<td height="25" align="right" valign="middle" nowrap>{jml_up1}</td>
+			<td height="25" align="right" valign="middle" nowrap>{jml_up2}</td>
+			<td height="25" align="right" valign="middle" nowrap>{jml_up3}</td>
+			<td height="25" align="right" valign="middle" nowrap>{jml_up4}</td>
+		</tr>
+<!-- END DYNAMIC BLOCK: row -->
+		<tr class="rowSum"> 
+			<td height="25" align="right" valign="middle" colspan="5">TOTAL</td>
+			<td height="25" align="right" valign="middle" nowrap>{ttl_myamount}</td>
+			<td align="right" valign="middle" nowrap>{ttl_up0}</td>
+			<td height="25" align="right" valign="middle" nowrap>{ttl_up1}</td>
+			<td height="25" align="right" valign="middle" nowrap>{ttl_up2}</td>
+			<td height="25" align="right" valign="middle" nowrap>{ttl_up3}</td>
+			<td height="25" align="right" valign="middle" nowrap>{ttl_up4}</td>
+		</tr>
+	</table>	
+</div>
+<!-- end finance_aging_ap -->

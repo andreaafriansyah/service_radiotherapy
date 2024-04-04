@@ -1,0 +1,110 @@
+<!-- START: setting_wa.html -->
+
+<script type='text/javascript'>
+    $(document).ready(function ()
+    {
+        $('.is_kirim_all').each(function (k, v)
+        {
+            var data_tipe = this.id;
+            var tipe_all = data_tipe.split('_');
+            var tipe = tipe_all[2];
+
+            changeRead(tipe, $(this).val());
+        });
+    });
+
+    function changeRead (tipe, val)
+    {
+        tipe = tipe.replace('_','=');
+
+       var nilai = document.getElementById('is_kirim_' + tipe).value;
+        tipe = tipe.replace('=','_');
+        if (nilai == 't')
+        {
+            document.getElementById('is_pdf_' + tipe + '_t').disabled = false;
+            document.getElementById('is_pdf_' + tipe + '_f').disabled = false;
+        }
+        else
+        {
+            document.getElementById('is_pdf_' + tipe + '_f').checked= true;
+            document.getElementById('is_pdf_' + tipe + '_t').disabled = true;
+            document.getElementById('is_pdf_' + tipe + '_f').disabled = true;
+        }
+    }
+</script>
+
+<div class="general-container">
+    <form name="frm" id="frm" method="POST" action="?mod=patient_noheader&cmd=act_setting_wa&{SID}" class="forms">
+        <input type='hidden' name='pid' value='{vpid}'/>
+
+        <header>{{Peresetujuan Pengiriman Notif Via WA}}</header>
+
+        <div class="header">{{List Modul Notif WA}}</div>
+        <table width='100%' class="typ1 strp">
+            <tr>
+                <td colspan='4'><b>{{Laboratorium}}</b></td>
+            </tr>
+            <tr>
+                <td width='15%'>{{Kirim Notif}}</td>
+                <td width='27%'>{VCOMBOLAB}</td>
+                <td width='30%'>{{Kirim PDF Isi Hasil}}</td>
+                <td width='28%'>
+                    <input class='is_pdf[lab]' type='radio' name='is_pdf[lab]' id='is_pdf_lab_t' value='t' {VCHECKEDLABT} /> {{Ya}}&nbsp;
+                    <input class='is_pdf[lab]' type='radio' name='is_pdf[lab]' id='is_pdf_lab_f' value='f' {VCHECKEDLABF} /> {{Tidak}}
+                </td>
+            </tr>
+            <tr>
+                <td colspan='4'><b>{{Radiologi}}</b></td>
+            </tr>
+            <tr>
+                <td>{{Kirim Notif}}</td>
+                <td>{VCOMBORAD}</td>
+                <td>{{Kirim PDF Isi Hasil}}</td>
+                <td>
+                    <input class='is_pdf[rad]' type='radio' name='is_pdf[rad]' id='is_pdf_rad_t' value='t' {VCHECKEDRADT} /> {{Ya}}&nbsp;
+                    <input class='is_pdf[rad]' type='radio' name='is_pdf[rad]' id='is_pdf_rad_f' value='f' {VCHECKEDRADF} /> {{Tidak}}
+                </td>
+            </tr>
+            <tr>
+                <td colspan='4'><b>{{Kasir Billing}}</b></td>
+            </tr>
+            <tr>
+                <td>{{Kirim Notif}}</td>
+                <td>{VCOMBOKASIRTEMP}</td>
+                <td>{{Kirim PDF Billing}}</td>
+                <td>
+                    <input class='is_pdf[kasir_temp]' type='radio' name='is_pdf[kasir_temp]' id='is_pdf_kasir_temp_t' value='t' {VCHECKEDKASIRTEMPT} /> {{Ya}}&nbsp;
+                    <input class='is_pdf[kasir_temp]' type='radio' name='is_pdf[kasir_temp]' id='is_pdf_kasir_temp_f' value='f' {VCHECKEDKASIRTEMPF} /> {{Tidak}}
+                </td>
+            </tr>
+            <tr>
+                <td colspan='4'><b>{{Farmasi}}</b></td>
+            </tr>
+            <tr>
+                <td>{{Kirim Notif}}</td>
+                <td>{VCOMBOFAR}</td>
+            </tr>
+            <tr>
+                <td colspan='4'><b>{{Pasien Pulang (Setelah Proses Pembayaran)}}</b></td>
+            </tr>
+            <tr>
+                <td>{{Kirim Notif}}</td>
+                <td>{VCOMBOINAP}</td>
+            </tr>
+            <tr>
+                <td colspan='4'><b>{{Pasien Perjanjian (Setelah Proses Simpan Perjanjian)}}</b></td>
+            </tr>
+            <tr>
+                <td>{{Kirim Notif}}</td>
+                <td>{VCOMBOPERJANJIAN}</td>
+            </tr>
+        </table>
+
+        <footer>
+            <input class="btn btn-primary" type="submit" name="btn_simpan" id="btn_simpan" value="{{Simpan}}" />
+            <input class="btn btn-default" type="button" name="btn_close" id="btn_close" value="{{Tutup}}" onclick="window.close();" />
+        </footer>
+    </form>
+</div>
+
+<!-- END: setting_wa.html -->

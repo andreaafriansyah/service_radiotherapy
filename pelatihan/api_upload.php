@@ -1,0 +1,1 @@
+/var/www/teramedikv5/api_upload.php

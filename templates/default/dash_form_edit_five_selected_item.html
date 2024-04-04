@@ -1,0 +1,105 @@
+<!-- start: dash_obat.html -->
+<link rel="stylesheet" href="assets/styles/autocomplete_cx.css" type="text/css" />
+<script type="text/javascript" src="assets/scripts/autocomplete_custom_by_cx.js"></script>
+<form name="fSave" id="fSave" action="?mod=dash_obat&cmd=act_five_selected_item" method="post">
+<table width="100%">
+<thead>
+<tr>
+	<td>Item Asal</td>
+    <td>Item Baru</td>
+</tr>
+</thead>
+<tbody>
+<!-- BEGIN DYNAMIC BLOCK: row -->
+<tr>
+	<td>{value}<input type="hidden" name="dcid[]" id="dcid" value="{dcid}"></td>
+    <td><input type="text" name="temp_val[]" id="temp_val_{no}" style="width:100%;"><input type="hidden" name="val[]" id="val_{no}"></td>
+</tr>
+<!-- END DYNAMIC BLOCK: row -->
+</tbody>
+<tfoot>
+<tr>
+	<td colspan="2"><input type="button" name="bSave" id="bSave" value="Simpan" /></td>
+</tr>
+</tfoot>
+</table>
+</form>
+<script language="javascript">
+$(document).ready(function() {
+	$("#temp_val_0").autocomplete("?mod=dash_obat&cmd=searchLim", {
+        minChars: 3,
+    	width: 700,
+    	mustMatch: false
+    });
+	
+	$("#temp_val_0").result(function(event, data, formatted) {
+		if (data)
+			$("#val_0").val(data[1]);
+	});
+	
+	$("#temp_val_1").autocomplete("?mod=dash_obat&cmd=searchLim", {
+        minChars: 3,
+    	width: 700,
+    	mustMatch: false
+    });
+	
+	$("#temp_val_1").result(function(event, data, formatted) {
+		if (data)
+			$("#val_1").val(data[1]);
+	});
+	
+	$("#temp_val_2").autocomplete("?mod=dash_obat&cmd=searchLim", {
+        minChars: 3,
+    	width: 700,
+    	mustMatch: false
+    });
+	
+	$("#temp_val_2").result(function(event, data, formatted) {
+		if (data)
+			$("#val_2").val(data[1]);
+	});
+	
+	$("#temp_val_3").autocomplete("?mod=dash_obat&cmd=searchLim", {
+        minChars: 3,
+    	width: 700,
+    	mustMatch: false
+    });
+	
+	$("#temp_val_3").result(function(event, data, formatted) {
+		if (data)
+			$("#val_3").val(data[1]);
+	});
+	
+	$("#temp_val_4").autocomplete("?mod=dash_obat&cmd=searchLim", {
+        minChars: 3,
+    	width: 700,
+    	mustMatch: false
+    });
+	
+	$("#temp_val_4").result(function(event, data, formatted) {
+		if (data)
+			$("#val_4").val(data[1]);
+	});
+	
+	$('#bSave').click(function() {
+		$.post('?mod=dash_obat&cmd=act_five_selected_item', $("#fSave").serialize(), function(data) {
+			var m1 = parseInt($('#m1').val());
+			var m2 = parseInt($('#m2').val());
+			var y  = $('#y').val();
+			var hasil = $.evalJSON(data);
+			
+			if(hasil.status=='ok') {
+				alert('Data sudah disimpan.');
+			} else {
+				alert('Data gagal disimpan.');
+			}
+			
+			gen_top_five_selected_item_v2(m1,m2,y);			
+			
+			return false;
+		});
+	});
+	
+});
+</script>
+<!-- end: dash_obat.html -->

@@ -1,0 +1,63 @@
+<!-- start transaksi_farmasi_daftar_resep_pasien_detail.html -->
+<div class="tableTitle">{title}</div>
+<div class="listing red">
+	<table width="100%">
+	<thead>
+	<tr>
+	  <th>R/</th>
+	  <th>
+		{Nama Obat}	</th>
+	  <th>
+		{Jml}</th>
+	  <th>
+		 {Satuan}	</th>
+	  <th>
+		 {Harga Jual}	</th>
+	  <th>
+		 {Jaminan}	</th>
+	  <th>
+		 {Sub Total}	</th>
+	  <th>
+		 {Signa}	</th>
+	  <th>
+		 {Signa Tambahan}	</th>
+	  <th>
+		 {Dosis}</th>
+	  <th>
+		{Peringatan}	</th>
+	  </thead>
+	<tbody>
+	<!-- BEGIN DYNAMIC BLOCK: row -->
+	<tr id="detailTransaksi" onclick="detailClick({kode_trans});">
+	  <td align="center"><img src="images/icons/legends/{vr}" /></td>
+		<td>
+			{vobat}		</td>
+		<td>
+			{vjml}		</td>
+		<td>
+			{vsatuan}		</td>
+		<td align="center">
+			{vhargajual}		</td>
+		<td align="center">
+			{vjaminan}		</td>
+		<td>
+			{vsubtotal}		</td>
+		<td align="right">
+			{vsigna}		</td>
+		<td>
+			{vsignatambahan}		</td>
+		<td>
+			{vdosis}		</td>
+		<td>
+			{vperingatan}		</td>
+	  </tr>
+	<!-- END DYNAMIC BLOCK: row -->
+	</tbody>
+    <tfoot>
+    	<tr>
+        	<td colspan="11"></td>
+        </tr>
+    </tfoot>
+	</table>
+</div>
+<!-- end transaksi_farmasi_daftar_resep_pasien_detail.html -->

@@ -1,0 +1,155 @@
+<!-- start nutrient_order_fill.html -->
+<script language="JavaScript">
+<!--
+function chkform(frm)
+{
+  if (!checkBlank(frm.finished_day)) return false;
+  if (!checkBlank(frm.finished_time)) return false;
+  if (!checkBlank(frm.diag_akhir)) return false;
+  if (!checkBlank(frm.diag_awal)) return false;
+  if ((!frm.is_finished[0].checked) && (!frm.is_finished[1].checked) )
+  {
+    msgFilterErr('{Apakah konsultasi ini akan dinyatakan selesai} ?.',frm.is_finished[0]);
+    return false;
+  }
+  //refresh();
+  return true;
+}
+
+function refresh()
+{
+  window.location.replace(window.location);
+  return true;
+}
+
+function edit()
+{
+  window.location.replace('?mod=nutrient_order&cmd=fill_diagnosa&jmid={JMID}&mode=edit&{SID}');
+  return true;
+}
+
+function edit_cancel()
+{
+  window.location.replace('?mod=konsultasi&cmd=fill_diagnosa&okid={OKID}&{SID}');
+  return true;
+}
+function balas(f)
+{
+	var vis_show = MWJ_findObj('tabel_balas').value;
+	if (vis_show == "f")
+	{
+		MWJ_findObj('tabel_balas').style.display = "none";
+		f.value=" {Balas} ";
+		document.getElementById('tabel_balas').value = "t";
+	} else {
+		MWJ_findObj('tabel_balas').style.display = "";
+		f.value=" {batal} ";
+		document.getElementById('tabel_balas').value = "f";
+	}
+}
+
+function isi_formula(isi,id)
+{
+	obj = MWJ_findObj('diag_akhir');
+	var a = new String(isi);
+	obj.value = a;
+}
+//-->
+</script>
+<h1>{TITLE}</h1>
+<form>
+<table width="100%"   >
+  <tr> 
+    <td width="156" class="label" >{NO_REG}</td>
+    <td width="194"  >: {NOREG}</td>
+    <td width="370" rowspan="3" align="center" ><font size="3">{TITLE}</font></td>
+  </tr>
+  <tr> 
+    <td class="label" >{NAME_PATIENT}</td>
+    <td >: {NAME_REAL} {NAME_FAMILY}</td>
+  </tr>
+  <tr> 
+    <td class="label" >{NO_RM}</td>
+    <td >: {VNOREG}</td>
+  </tr>
+  
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <!-- END DYNAMIC BLOCK: row -->
+   
+</table>
+</form>
+
+<h1>{FORM KONSUL}</h1>
+	<form method="post" action="?mod=nutrient_order&cmd=fill_diagnosa&jmid={JMID}&{SID}"  name='isi_formula' onSubmit="return chkform(this)">
+	<input name="c_vr" type="hidden" value="{c_vr}" />
+	<input name="regpid" type="hidden" value="{regpid}" />
+    <input name="tester_id" type="hidden" value="{tester_id}" />
+    <input name="jmid" type="hidden" value="{JMID}" />
+	<input name="pid" type="hidden" value="{pid}" />
+	  <!--table width="95%"    id="tabel_balas" style="display : {VDISP}"-->
+	  <table width="100%"    id="tabel_balas">
+	   
+	    <tr> 
+	      <td width="22%" class="label" >{Tanggal Konsultasi}</td>
+	      <td width="78%" >{VFINISHED_DAY} {VFINISHED_TIME}</td>
+	    </tr>
+	    <tr> 
+	      <td class="label" >{Dirujuk Oleh}</td>
+	      <td>{VDOCTOR}</td>
+	    </tr>
+			<tr> 
+	      <td class="label">
+				{Diagnosa Awal}<br>
+			  </td>
+	      <td align="center">
+						<table width="100%"  cellspacing="0" >
+									<tr> 
+										<td background="images/garis.gif">{VDIAG_AWAL}										</td>
+									</tr>
+						</table>
+	        <br>
+	      </td>
+	    </tr>
+	    <tr> 
+	      <td class="label" >{Dokter Konsultan}</td>
+	      <td>{TO_DOCTOR}</td>
+	    </tr>
+			<tr> 
+	      <td class="label">{Diagnosa Hasil Konsultasi}<br><br>&nbsp;
+          <center>
+		  <input type="button" name="Button"  value="PRESCRIPTION TEMPLATE" onclick="NewWindow('?mod=formula_select&roid={ID}&doc_id={DOCID}&{SID}','normal_value',800,600,'yes');return false;" />
+		  </center>
+		  </td>
+	      <td align="center"><table width="100%"  cellspacing="0" >
+	          <tr> 
+	            <td background="images/garis.gif"><font size="2" face="Arial, Helvetica, sans-serif">{VDIAG_AKHIR}</font> 
+	            </td>
+	          </tr>
+	        </table>
+	        <br>
+	      </td>
+	    </tr>
+        <tr style="display : {VDISP3}">
+			<td class="label"> {TDK_LIST} </td>
+			<td colspan="3"> {VTDK_LIST} {STAT_BYR}</td>
+		</tr>
+	    <tr style="display : {VDISP3}">
+	      <td class="label">Status </td>
+	      <td><input type="radio" name="is_finished" value="t">
+	        {Selesai} 
+	          <input type="radio" name="is_finished" value="f">
+	        {Belum Selesai}</td>
+	    </tr>
+	   
+	  </table>
+      <div align="center">
+      <!-- BEGIN DYNAMIC BLOCK: row_submit -->
+	        <br> <input name="submit" type="submit"   id="submit2" value="{SAVE}"> 
+	        <!-- END DYNAMIC BLOCK: row_submit -->
+	        <input type="button" name="Submit2" value="{TUTUP}"   onClick="window.close();"> 
+	        &nbsp;  {EDIT}   &nbsp;  {PRINT} 
+            </div>
+</form>
+</div>
+<!-- end nutrient_order_fill.html -->
+<p class="textkonsul">&nbsp;</p>

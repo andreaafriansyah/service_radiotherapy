@@ -1,0 +1,94 @@
+<!-- start lap_blood_msk.html -->
+<h1>{Laporan_Bulanan_Pemasukan_Darah_PMI}</h1>
+  <form method="GET" action="?" name="frm">
+  <input type="hidden" name="mod" value="darah_masuk">
+  <input type="hidden" name="cmd" value="darah_masuk">
+  <input type="hidden" name="dolist" value="yes">
+<table width="100%">
+  <tr> 
+    <td width="20%" align="left" valign="middle" class="label">
+      {Perioda_Tanggal} </td>
+    <td colspan="3" align="left" valign="middle" > 
+    <select name="d" >
+{DAYS}
+      </select>
+      - 
+      <select name="m"  >
+{MONTHS}
+      </select>
+      - 
+      <select name="y"  >
+{YEARS}
+      </select>
+      {Sampai} 
+      <select name="d2"  >
+{DAYS2}
+      </select>
+      - 
+      <select name="m2"  >
+{MONTHS2}
+      </select>
+      - 
+      <select name="y2"  >
+{YEARS2}
+      </select></td>
+  </tr>
+</table>
+   	<input type="submit" name="login_button"  value="{Lihat}" onClick="if(!checkBlank(frm.lpgid)) return false;document.frm.login_button.disabled=true;document.frm.login_button.bgcolor='#ABB4CC';document.frm.login_button.value='PLEASE WAIT ....';document.frm.submit();">
+    <input name="Reset" type="reset"  value="Reset">
+  </form>
+  
+
+<div class="listing">
+<!-- BEGIN DYNAMIC BLOCK: list -->
+<table width="100%" >
+<tr>
+    <td height="21" > <b><font color="#FFFFFF"><img src="images/documents.gif" width="16" height="17" align="absmiddle"> 
+      </font>    <span class="style6">{TITLE_LIST_ORDER}  </span></b></td>
+  </tr>
+
+</table>
+<table width="200"    >
+    <tr bgcolor="#E4E4E4">
+     
+	  <td width="10%" rowspan="3" bgcolor="677E88"><div align="center" class="style8">TGL</div></td>
+      <!-- BEGIN DYNAMIC BLOCK: row -->
+      <td colspan="{num}" bgcolor="677E88"><div align="center" class="style8">{V_DARAH}</div></td>
+      <!-- END DYNAMIC BLOCK: row -->
+    </tr>
+    <tr>
+     
+	  <!-- BEGIN DYNAMIC BLOCK: row1 -->
+      <td  colspan="5" bgcolor="677E88"><div align="center" class="style8">{VSEGAR}</div></td>
+      <!-- END DYNAMIC BLOCK: row1 -->
+    </tr>
+    <tr>
+	
+	<!-- BEGIN DYNAMIC BLOCK: row2 -->
+      <td width="11%" bgcolor="677E88"><div align="center" class="style8">{VA}</div></td>
+    <!-- END DYNAMIC BLOCK: row2 -->
+	</tr>
+	
+	<!-- BEGIN DYNAMIC BLOCK: rowtgl -->
+    <tr>
+      <td ><div align="center" class="style6">{V_TGL}-{V_BLN}-{V_THN}</div></td>
+	
+	  <!-- BEGIN DYNAMIC BLOCK: row3 -->
+      <td width="0%" ><div align="center" class="style6">{V_GOL}</div></td>
+      <!-- END DYNAMIC BLOCK: row3 -->
+	</tr>
+	
+	<!-- END DYNAMIC BLOCK: rowtgl -->
+
+<!-- END DYNAMIC BLOCK: list -->
+
+</table>
+  <br>
+  <table width="100%"   >
+    <tr>
+      <td><div align="center"> <input name="Button" type="button" id="Submit" value=" {Tutup} "   onClick="window.close();"/>
+      </div></td>
+    </tr>
+</table>
+</div>
+  <!-- end lap_blood_msk.html -->

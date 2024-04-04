@@ -1,0 +1,248 @@
+ <!--start dok_keperawatan_laporan_persalinan_ibu.html-->
+<style type="text/css">
+	
+	pre {
+		font-family:Arial, Helvetica, sans-serif;
+		font-size: 11px;
+		font-weight:normal;	
+		}
+
+</style>
+<script>
+	 function add_row_kamar_bersalin(){
+        var tblList     = document.getElementById("kamar_bersalin");
+        var tblBody     = tblList.tBodies[0];
+        var lastRow     = tblBody.rows.length;  
+        var row         = tblBody.insertRow(lastRow);
+        var dt 			= new Date();
+		var time 		= dt.getHours() + ":" + dt.getMinutes() ;
+
+       var newCell1 = row.insertCell(0);
+        newCell1.align ="center";
+        newCell1.innerHTML = '<input type="hidden" name="add_kamar_bersalin[]" value="add"><input type="text" name="tgl_bersalin[]" id="tgl_bersalin_'+lastRow+'" readonly> <img width="16" src="images/date_picker.gif" onclick="return showCalendar(\'tgl_bersalin_'+lastRow+'\', \'dd-mm-y\')">&nbsp;&nbsp;&nbsp;<input type="text" name="jam_bersalin[]" id="jam_bersalin_'+lastRow+'" value="'+time+'" style="width:50px">';
+
+        var newCell0 = row.insertCell(1);
+        newCell0.align ="center";
+        newCell0.innerHTML = '<input type="text" style="width:100%; font-size:11px; border-color:#ccc; margin-top:5px" name="nts[]" id="nts_'+lastRow+'">';
+
+        var newCell1 = row.insertCell(2);
+        newCell1.align ="center";
+        newCell1.innerHTML = '<input type="text" style="width:100%; border-color:#ccc; font-size:11px; margin-top:5px" name="his[]" id="his_'+lastRow+'">';    
+        
+        var newCell2 = row.insertCell(3);
+        newCell2.align ="center";
+        newCell2.innerHTML = '<input type="text" style="width:100%; border-color:#ccc; font-size:11px; margin-top:5px" name="dja[]" id="dja_'+lastRow+'">';
+
+        var newCell3 = row.insertCell(4);
+        newCell3.align ="center";
+        newCell3.innerHTML = '<input type="text" style="width:100%; border-color:#ccc; font-size:11px; margin-top:5px" name="proses_persalinan[]" id="proses_persalinan_'+lastRow+'">';
+    
+    }
+</script>
+<body {ERRALERT}>
+<div id="daily_dose" >
+<form name="frm_soap" method="post" action="?mod=dok_keperawatan&cmd=laporan_persalinan_ibu_act&regpid={REGPID}&pid={PID}&page=pengawasan_kamar_bersalin&{SID}" onSubmit="return chkform_addform(this)" style="background:none; border:none; outline: none; padding: 0;">
+<input type="hidden" name="mode" value="{vmode}" >
+	<div class="listing">
+	<table width="100%">
+		<tbody>
+			<tr>
+			<td colspan="2">
+				<table width="100%" style="border:none">
+					<tr>
+						<td class="group tits" style="font-size:12px">MASUK KAMAR BERSALIN : <input type="text" name="kamar_bersalin" value="{VMASUKKB}"></td>
+						<td class="group tits" align="right" style="font-size:12px">Tgl :<input type="text" name="tgl" id="tgl" value="{VTGL}" size="20" maxlength="10" readonly="readonly" /> 
+                     <img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl', 'dd-mm-y')" />&nbsp;&nbsp;&nbsp;Jam : <input type="text" name="jam" value="{VJAM}" style="width:50px"></td>
+					</tr>
+				</table>
+			</td>
+			</tr>
+			<tr>
+				<td colspan="2">
+					<table width="100%" style="border: 2px solid #99BBE8; font-size:10px" id="kamar_bersalin">
+						<thead>
+							<tr>
+								<th width="20%">Tanggal Jam</th>
+								<th width="10%">Nadi Tensi Suhu</th>
+								<th width="10%"> His</th>
+								<th width="5%">D J A</th>
+								<th width="50%">Pengamatan Proses Persalinan</th>
+							</tr>
+						</thead>
+						<tbody>
+						 <!-- BEGIN DYNAMIC BLOCK: row -->
+							<tr>
+								 <td align="center" id="no_kamar_bersalin"><input type="text" name="add_kamar_bersalin[]" value="add" hidden><input type="text" name="tgl_bersalin[]" id="tgl_bersalin_{NO}" value="{VTGL KB}" size="20" maxlength="10" readonly="readonly" /> 
+								<img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl_bersalin_{NO}', 'dd-mm-y')" />&nbsp;&nbsp;&nbsp;<input type="text" name="jam_bersalin[]" value="{VJAM KB}" style="width:50px"></td>
+								<td ><input type="text" name="nts[]" value="{VNTS}" style="width:100%; font-size:11px;border-color:#ccc;"></td>
+								<td ><input type="text" name="his[]" value="{VHIS}" style="width:100%; font-size:11px;border-color:#ccc;"></td>
+								<td ><input type="text" name="dja[]" value="{VDJA}" style="width:100px; font-size:11px;border-color:#ccc;"></td>
+								<td ><input type="text" name="proses_persalinan[]" value="{VPENGAMATAN}" style="width:100%;font-size:11px; border-color:#ccc; "></td>
+							</tr>
+						  <!-- END DYNAMIC BLOCK: row -->
+						</table>
+						 <input type="button" value="Tambah Baris" onclick="add_row_kamar_bersalin();">
+				</td>
+			</tr>
+			<tr>
+				<td class="label" width="20%">Keadaan Ibu Pasca Persalinan </td>
+				<td><input type="text" name="keadaan_ibu" value="{VKEADAAN IBU}" style="width:40%"> </td>
+			</tr>
+			<tr>
+				<td class="label" width="20%">Keadaan Umum </td>
+				<td><input type="text" name="keadaan_umum" VALUE="{VKEADAAN UMUM}" style="width:40%"> </td>
+			</tr>
+			<tr>
+				<td colspan="2">
+					<table width="100%" style="margin-top:-5px;border:none;margin-left:-8px;margin-bottom:-5px;">
+						<tr>
+							<td class="label">Nadi</td>
+							<td ><input type="text" name="nadi" VALUE="{VNADI}">/menit</td>
+							<td class="label">Tensi</td>
+							<td ><input type="text" name="tensi" VALUE="{VTENSI}">mmhg</td>
+							<td class="label">Suhu</td>
+							<td ><input type="text" name="suhu" VALUE="{VSUHU}">C</td>
+							<td class="label">HB</td>
+							<td ><input type="text" name="hb" VALUE="{VHB}">gr%</td>
+						</tr>
+					</table>
+				</td>
+			</tr>
+			<tr>
+				<td class="label">Uterus</td>
+				<td ><input type="text" name="uterus" style="width:40%" VALUE="{VUTERUS}"></td>
+			</tr>
+			<tr>
+				<td colspan="2">
+					<table width="100%" style="margin-top:-5px;border:none;margin-left:-8px;margin-bottom:-5px;">
+						<tr>
+							<td class="label" width="20%">Pendarahan</td>
+							<td ><input type="text" name="pendarahan" VALUE="{VPENDARAHAN}"></td>
+							<td>Kala III</td>
+							<td ><input type="text" name="kala3" VALUE="{VKALA3}">CC</td>
+							<td>Kala IV</td>
+							<td ><input type="text" name="kala4" VALUE="{VKALA4}">CC</td>
+						</tr>
+					</table>
+				</td>
+			</tr>
+			<tr>
+				<td class="label">Placenta</td>
+				<td ><input type="text" name="placenta" style="width:40%" VALUE="{VPLACENTA}"></td>
+			</tr>
+			<tr>
+				<td colspan="2">
+					<table width="100%" style="margin-top:-5px;border:none;margin-left:-8px;margin-bottom:-5px;">
+						<tr>
+							<td class="label" width="20%">Ikhtiar Persalinan</td>
+							<td ><input type="text" name="ikhtiar_persalinan" VALUE="{VIKHTIAR}"></td>
+							<td >KK Pecah</td>
+							<!--td ><input type="text" name="kk_pecah" VALUE="{VKK PECAH}"></td>
+							<td >Tanggal</td>
+							<td ><input type="text" name="tgl_kk" id="tgl_kk" value="{VTGL KK}" size="20" maxlength="10" readonly="readonly" /> 
+								<img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl_kk', 'dd-mm-y')" /></td>
+							<td >Jam</td>
+							<td ><input type="text" name="jam_kk" value="{VJAM KK}" style="width:50px"></td-->
+							<td colspan="5">
+								<input type="text" name="tgl_kk" id="tgl_kk" value="{VTGL KK}" size="20" maxlength="10" readonly="readonly" /> 
+								<img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl_kk', 'dd-mm-y')" />
+								&nbsp;Jam : <input type="text" name="jam_kk" value="{VJAM KK}" style="width:50px">
+							</td>
+						</tr>
+						<tr>
+							<td width="20%"></td>
+							<td ></td>
+							<td >Lahir</td>
+							<!--td ><input type="text" name="lahir" VALUE="{VLAHIR}"></td>
+							<td >Tanggal</td>
+							<td ><input type="text" name="tgl_lahir" id="tgl_lahir" value="{VTGL LHR}" size="20" maxlength="10" readonly="readonly" /> 
+								<img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl_lahir', 'dd-mm-y')" /></td>
+							<td >Jam</td>
+							<td ><input type="text" name="jam_lahir" value="{VJAM LHR}" style="width:50px"></td-->
+							<td colspan="5">
+								<input type="text" name="tgl_lahir" id="tgl_lahir" value="{VTGL LHR}" size="20" maxlength="10" readonly="readonly" /> 
+								<img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar('tgl_lahir', 'dd-mm-y')" />
+								&nbsp;Jam : <input type="text" name="jam_lahir" value="{VJAM LHR}" style="width:50px">
+							</td>
+						</tr>
+						<tr>
+							<td width="20%"></td>
+							<td ></td>
+							<td >Macam Persalinan</td>
+							<td ><input type="text" name="macam_persalinan" VALUE="{VMACAM PERSALINAN}"></td>
+						</tr>
+						<tr>
+							<td width="20%"></td>
+							<td ></td>
+							<td>Indikasi</td>
+							<td ><input type="text" name="indikasi" VALUE="{VINDIKASI}"></td>
+						</tr>
+						<tr>
+							<td width="20%"></td>
+							<td ></td>
+							<td>Lama Persalinan</td>
+							<td ><input type="text" name="lama_persalinan" VALUE="{VLAMA PERSALINAN}"></td>
+						</tr>
+					</table>
+				</td>
+			</tr>
+			<tr>
+				<td class="label">Lain lain</td>
+				<td ><input type="text" name="lain_lain" style="width:40%" VALUE="{VLAIN LAIN}"></td>
+			</tr>
+			<tr>
+			<td colspan="2">
+				<table width="100%" style="border:none">
+					<tr>
+						<td class="group tits" width="20%" style="font-size:12px">Keadaan Sebelum Pulang</td>
+						<td ></td>
+					</tr>
+					<tr>
+						<td class="group tits" width="20%">Keadaan Umum</td>
+						<td ><input type="text" name="keadaan_umum_sp" VALUE="{VKEADAAN SP}"></td>
+					</tr>
+					<tr>
+						<td class="group tits" width="20%">Mamae/Laktasi</td>
+						<td ><input type="text" name="mamae" VALUE="{VMAMAE}"></td>
+					</tr>
+					<tr>
+						<td class="group tits" width="20%">Uterus</td>
+						<td ><input type="text" name="uterus_sp" VALUE="{VUTERUS SP}"></td>
+					</tr>
+					<tr>
+						<td class="group tits" width="20%">Vulva</td>
+						<td ><input type="text" name="vulva" VALUE="{VVULVA}"></td>
+					</tr>
+					<tr>
+						<td class="group tits" width="20%">Lochea</td>
+						<td ><input type="text" name="lochea" VALUE="{VLOCHEA}"></td>
+					</tr>
+					<tr>
+						<td class="group tits" width="20%">Diagnosa</td>
+						<td ><input type="text" name="diagnosa" VALUE="{VDIAGNOSA}"></td>
+					</tr>
+					<tr>
+						<td class="group tits" width="20%">Terapi</td>
+						<td ><input type="text" name="terapi" VALUE="{VTERAPI}"></td>
+					</tr>
+				</table>
+			</td>
+			</tr>
+			<tr>
+				<td colspan="2">
+					<table width="100%" style="border:none">
+						<td align="center">
+							Dokter / Bidan<br><br><br><br><br><br>
+							({LSTDOKTER})
+						</td>
+					</table>
+				</td>
+			</tr>
+		</tbody>
+	</table>
+    <input type="submit"  id="btn_submit" name="btn_submit" value="Simpan" style="margin-left:20px">
+	 <input type="button" name="print" value="Print" onclick="popFullScreen('?mod=dok_keperawatan_noheader&cmd=laporan_persalinan_ibu&page=laporan1&regpid={REGPID}&pid={PID}&print=t');return false;" style="display: {diplay_print}" />
+	</form>
+  </div>
+</div>
+<!-- end dok_keperawatan_laporan_persalinan_ibu.html>>

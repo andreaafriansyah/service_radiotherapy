@@ -1,0 +1,182 @@
+<!-- start proses_approval_amprah.html -->
+<style type="text/css">
+.w-badge {
+        border-radius: 10%;
+    }
+
+    .w-badge-primary {
+        background-color: #1a75ff;
+        color: #fff;
+        display: inline-block;
+        padding: 2px;
+        padding-right: 10px;
+        padding-left: 10px;
+        text-align: center;
+    }
+
+    .w-badge-success {
+        background-color: #00cc66;
+        color: #000;
+        display: inline-block;
+        padding: 2px;
+        padding-right: 10px;
+        padding-left: 10px;
+        text-align: center;
+    }
+
+    .w-badge-warning {
+        background-color: #ffcc00;
+        color: #000;
+        display: inline-block;
+        padding: 2px;
+        padding-right: 10px;
+        padding-left: 10px;
+        text-align: center;
+    }
+
+    .w-badge-danger {
+        background-color: #ff4d4d;
+        color: #000;
+        display: inline-block;
+        padding: 2px;
+        padding-right: 10px;
+        padding-left: 10px;
+        text-align: center;
+    }
+
+    .w-badge-info {
+        background-color: #cc0099;
+        color: #000;
+        display: inline-block;
+        padding: 2px;
+        padding-right: 10px;
+        padding-left: 10px;
+        text-align: center;
+    }
+
+    .w-badge-pink {
+        background-color: #ff0080;
+        color: #000;
+        display: inline-block;
+        padding: 2px;
+        padding-right: 10px;
+        padding-left: 10px;
+        text-align: center;
+    }
+</style>
+<script type="text/javascript">
+$(document).ready(function(){
+
+	$("input[name='btn-act']").click(function(){
+  		 var kode_po = '{vkode_po}';
+  		 var kode_po_d = '{vkode_po_d}';
+  		 var keterangan = $("textarea[name='keterangan']").val();
+  		 var kode_spbgk = '{vNoAmprah}';
+  		 var nama_brg = '{vNamaBrg}';
+  		 var status = $(this).attr('data-status');
+
+  		 if ( status == 1 ) {
+  		 	var stat = 'Apakah anda yakin akan menyetujui surat pemesanan barang\n'+kode_spbgk+' dari barang '+nama_brg+' ini ?';
+  		 } else if ( status == 2 ) {
+  		 	var stat = 'Apakah anda yakin akan menolak surat pemesanan barang\n'+kode_spbgk+' dari barang '+nama_brg+' ini ?';	
+  		 } else {
+  		 	var stat = 'Apakah anda yakin akan membatalkan persetujuan surat pemesanan barang\n'+kode_spbgk+' dari barang '+nama_brg+' ini ?';
+  		 }
+  
+ 		 executeApproval(kode_po,keterangan,kode_spbgk,status,stat,kode_po_d);
+	});
+});
+
+function executeApproval(kode_po,keterangan,kode_spbgk,status,stat,kode_po_d){
+
+	if ( keterangan == '' ) {
+		alert('Keterangan belum diisi');
+	} else {
+
+		if (confirm(stat)) {
+
+			$.post("?mod=pharmacy_depot_nh&cmd=act_proses_approval_amprah",{kode_po:kode_po,keterangan:keterangan,kode_spbgk:kode_spbgk,status:status,kode_po_d:kode_po_d},function(data){
+
+				if ( status != 3 ) {
+					 if ( data == '1' ) {
+					 	alert('Proses Approval Berhasil');
+					 }else{
+					 	alert('Proses Approval Gagal');
+					 }
+				}else{
+					if ( data == '1' ) {
+					 	alert('Proses Batal Approval Berhasil');
+					 }else{
+					 	alert('Proses Batal Approval Gagal');
+					 }
+				}
+				 
+				 window.opener.document.frm1.submit();
+				 window.close();
+		    });
+
+		}
+	}
+
+}
+</script>
+<div class='general-container'>
+	<table width="100%" class="str typ1">
+		<thead>
+			<tr>
+				<th colspan="5">History Approval Amprah</th>
+			</tr>
+			<tr>
+				<th>User</th>
+				<th>Waktu</th>
+				<th>Status Lama</th>
+				<th>Status Baru</th>
+				<th>Ket</th>
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr>
+				<td>{VUSER}</td>
+				<td>{VWAKTU}</td>
+				<td align='center'>{VSTATOLD}</td>
+				<td align='center'>{VSTATNEW}</td>
+				<td>{VKET}</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+	</table>
+
+	<form class="forms" method="post" name="frm" id="frm">
+		<header>Approval Amprah</header>
+		<div class="padding-10 form-bg">
+			<fieldset class="hlf">
+				<div>
+					<label>No Amprah</label>
+					{vNoAmprah}
+				</div>
+			</fieldset>
+			<fieldset class="hlf">
+				<div>
+					<label>Nama Barang</label>
+					{vNamaBrg}
+				</div>
+			</fieldset>
+			<fieldset style="display: {VDISP3}">
+				<div>
+					<label>Keterangan</label>
+					<textarea name="keterangan" id="keterangan"></textarea>
+				</div>
+			</fieldset>
+		</div>
+		<footer>
+			<div style="float:left">
+				<input type='button' name="btn_close" id="btn_close" class="btn btn-default" value="Tutup" onclick="window.close();">	
+			</div>
+			<input type='button' data-status='1' name="btn-act" id="btn-act" class="btn btn-primary" value="Approve" style="display:{VDISP2}">
+			<input type='button' data-status='2' name="btn-act" id="btn-act" class="btn btn-danger" value="Reject" style="display:{VDISP2}">
+			<input type='button' data-status='3' name="btn-act" id="btn-act" class="btn btn-primary" value="Batal Approve" style="display:{VDISP1}">
+		</footer>
+	</form>
+</div>
+<!-- end proses_approval_amprah.html -->

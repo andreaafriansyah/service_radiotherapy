@@ -1,0 +1,65 @@
+<!-- START: detail_pemeriksaan_laboratorium.html -->
+<script type="text/javascript" src="assets/base/scripts/system/jquery.layout.min.js"></script>
+<script type="text/javascript">
+    var barLayout; 
+    $(document).ready(function () {
+
+        $('body').layout({ 
+            
+                applyDefaultStyles:     false
+            ,   center__paneSelector:   ".popwrap" 
+            ,   center__onresize:       "middleLayout.resizeAll" 
+
+        });
+
+        $('.popwrap').layout({ 
+            
+                applyDefaultStyles:     false
+            ,   center__paneSelector:   ".popcontent" 
+            ,   center__onresize:       "middleLayout.resizeAll" 
+            ,   north__paneSelector:    ".popheader" 
+            ,   north__size:            40
+            ,   north__resizable:       false
+            ,   north__closable:        false
+            ,   north__spacing_open:    0
+            ,   south__paneSelector:    ".popfooter" 
+            ,   south__size:            45
+            ,   south__resizable:       false
+            ,   south__closable:        false
+            ,   south__spacing_open:    0
+        });
+
+        $('.popcontent').perfectScrollbar();
+
+    });
+</script>
+<div class="popwrap">
+	<div class="popheader">{JENIS_PEMERIKSAAN}</div>
+	<div class="popcontent">
+		<table width='100%' class="typ1 strp">
+			<thead>
+			<tr>
+				<th width="5%">No</th>
+				<th>Nama Pasien</th>
+				<th width="5%">Fungsi</th>
+			</tr>
+			</thead>
+			<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<TR>
+				<td align='center'>{VNO}</td>
+				<td>{VNAMA}</td>
+				<td align="center">
+					<a href="print.php?mod=laboratory_list_order_search_detail&locid={VLOCID}&RSDH=4jeaknkn9esmk8iomp09glfvf4" onclick="popFullScreen(this.href, 'lab_list_order_detail', '600', '700', 'yes'); return false;">{IMG_DETAIL}</a>
+				</td>
+			</TR>
+			<!-- END DYNAMIC BLOCK: row -->
+			</tbody>
+		</table>
+	</div>
+	<div class="popfooter">
+		<button class="btn btn-primary" onclick="window.close();">Close</button>
+	</div>
+</div>
+
+<!-- END: detail_pemeriksaan_laboratorium.html -->

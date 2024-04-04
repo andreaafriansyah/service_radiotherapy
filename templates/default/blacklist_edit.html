@@ -1,0 +1,30 @@
+<!-- B:backlist_edit.html -->
+<div class="general-container">
+
+    <form name="frm" id="frm" method="POST" action="?mod=blacklist_nh&cmd=act&{SID}" class="forms">
+        <input type="hidden" name="bsid" id="bsid" value="{bsid}" />
+        <header>{{Form Blacklist Patient}}</header>
+        <div class="padding-10 form-bg">
+            <fieldset class="thd">
+                <div>
+                    <label>{{Title}}</label>
+                    <input type="text" name="bsname" id="bsname" value="{bsname}"/>
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>{{Warna}}</label>
+                    <input type="text" name="bscolor" id="bscolor" value="{bscolor}">
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <div class="left">
+                <input class="btn btn-default" type="button" name="batal"  value="{{Batal}}" onclick="window.close();" />
+            </div>
+            <input class="btn btn-primary" type="submit" name="Submit" value="{{Simpan}}"  />
+        </footer>
+    </form>
+
+</div>
+<!-- E:backlist_edit.html -->

@@ -1,0 +1,362 @@
+<!-- start farmasi_list_penerimaan_obat_alkes -->
+<script src="images/calendar2.js" type="text/javascript"></script>
+<script src="images/calendar2-en.js" type="text/javascript"></script>
+<script src="images/calendar2-start.js" type="text/javascript"></script>
+<script src="assets/jquery_select2/select2.full.min.js"></script>
+<script src="assets/jquery_select2/select2-dropdownPosition.js"></script>
+<link rel="stylesheet" href="assets/jquery_select2/select2.css">
+<style type="text/css">
+    .select2-container {
+        width: 100% !important;
+    }
+    form fieldset div span {
+        padding: 0px 0;
+        margin:0px 0;
+    }
+
+    .select2-container--default .select2-selection--single {
+        padding-left: 5px !important;
+    }
+    .select2-results {
+        font-size: 80%;
+    }
+</style>
+
+<script language="javascript">        
+    $(document).ready(function(){
+        var is_log = '{VIS_LOG}';
+				
+				if (is_log != 't'){
+					$("#btn_info_obat_ed").show();
+				} else {
+					$("#btn_info_obat_ed").hide();
+				}
+				
+        if (is_log != 't' && false) {
+				
+					
+            $.post('?mod=farmasi_penerimaan_obat_alkes&cmd=get_expired_barang', { barang: 1 },
+                function (data) {
+                    if (data != '0') {
+                        if (confirm(data))
+                            NewWindow("?mod=farmasi_penerimaan_obat_alkes_nh&cmd=list_expired_barang", '', '700', '400', 'yes');
+                        else
+                            return false;
+                    }
+                }
+            );
+        }
+    });
+
+    function add(url) 
+    {
+	document.location.replace('?mod=farmasi_penerimaan_obat_alkes&cmd=farmasi_add_penerimaan_obat_alkes&act=1&is_log={VIS_LOG}&is_inpatient={VIS_INPATIENT}');
+    }
+    
+    function confirm_fungtion(url,type)
+    {
+	window.location.replace(url);
+    }
+		
+		function info_ed() {
+			NewWindow("?mod=farmasi_penerimaan_obat_alkes_nh&cmd=list_expired_barang", '', '700', '400', 'yes');
+		}
+
+
+    function detail_item(gltid)
+    {
+        document.getElementById('preload').style.display='';
+        document.getElementById('btnPop_ok').style.display='';
+
+        var divsToHide = document.getElementsByClassName("item_"+gltid); //divsToHide is an array
+        for(var i = 0; i < divsToHide.length; i++){
+            // divsToHide[i].style.visibility = "hidden"; // or
+            divsToHide[i].style.display = ""; // depending on what you're doing
+        }
+        
+        // var d = document.getElementById("btnPop_ok");  //   Javascript
+        // d.setAttribute('data-id' , gltid);       //
+        $('#btnPop_ok').data('id',gltid);
+    }
+    function btnforAction(x)
+    {
+        var id = $('#'+x).data("id");
+        document.getElementById('btnPop_ok').style.display='none';
+        document.getElementById('preload').style.display='none';
+        var divsToHide = document.getElementsByClassName("item_"+id); //divsToHide is an array
+        for(var i = 0; i < divsToHide.length; i++){
+            // divsToHide[i].style.visibility = "hidden"; // or
+            divsToHide[i].style.display = "none"; // depending on what you're doing
+        }
+        $('#'+x).data('id','');
+        return false;
+    }
+
+    $(document).ready(function () {
+        $('#nama_supp').select2();
+    });
+</script>
+
+<div class="general-container">
+
+    <!-- BEGIN DYNAMIC BLOCK: xlshide -->
+    <form id="myform" name="myform" method="post" action="?mod={VMOD}&{SID}" class="forms">
+        <input type="hidden" name="is_log" id="is_log" value="{VIS_LOG}" />
+        <input type="hidden" name="xls" value="" />
+        <input type="hidden" name="from" value="{VFROM}">
+        <input type="hidden" name="is_inpatient" id="is_inpatient" value="{VIS_INPATIENT}" />
+
+        <header>{TITLE1}</header>
+
+        <div class="padding-10 form-bg">
+
+            <fieldset class="fth">
+                <div>
+                    <label class="float-fix">Periode</label>
+                    <input type="text" name="tgl_terima1" id="tgl_terima1" value="{VTGL_TERIMA1}" readonly="readonly" class="float" style="width: 30%;" />
+                    <span onclick="return showCalendar('tgl_terima1', 'dd-mm-y')" class="float fas fa-calendar append" style="margin-right: 10px;"></span>
+                    <input type="text" name="tgl_terima2" id="tgl_terima2" value="{VTGL_TERIMA2}" readonly="readonly" class="float" style="width: 30%;" />
+                    <span onclick="return showCalendar('tgl_terima2', 'dd-mm-y')" class="float fas fa-calendar append"></span>
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label>{PBF}</label>
+                    {VPBF}
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{Nama Barang}</label>
+                    <input type="text" name="nama_barang" value="{VNAMABARANG}" placeholder="Contoh : Paracetamol" />
+                </div>
+            </fieldset>
+            <div class="clear clear-fix"></div>
+            <fieldset class="fth">
+                <div>
+                    <label>{Kode Penerimaan}</label>
+                    <input type="text" name="kode_penerimaan" value="{VKODE_PENERIMAAN}" placeholder="Contoh : 1234567890" />
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{No Faktur}</label>
+                    <input type="text" name="no_faktur" value="{VNOFAKTUR}" placeholder="Contoh : 1234567890" />
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>Nomor Batch</label>
+                    <input type="text" name="batch" id="batch" value="{VBATCH}" placeholder="Contoh : 1234567890" />
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>Kode PO</label>
+                    <input type="text" name="kode_po" id="kode_po" value="{VKODE_PO}" placeholder="Contoh : 1234567890" />
+                </div>
+            </fieldset>
+
+        </div>
+        <footer>
+            <!-- <input type="button"  class="btn btn-default"value="Ekspor Ke Excel " onclick="myform.xls.value='yes';myform.submit();" /> -->
+            <input type="button"  class="btn btn-default"value="Ekspor Ke Excel " onclick="window.location.replace('print.php?mod=farmasi_list_penerimaan_obat_alkes_nh&is_log={VIS_LOG}&is_inpatient={VIS_INPATIENT}&from={VFROM}&tgl_terima1={VTGL_TERIMA1}&tgl_terima2={VTGL_TERIMA2}&nama_supp={nama_supp}&nama_barang={VNAMABARANG}&kode_penerimaan={VKODE_PENERIMAAN}&no_faktur={VNOFAKTUR}&batch={VBATCH}&kode_po={VKODE_PO}&btn_search=Cari&xls=yes&{SID}');" />
+            <input onclick="add();"  class="btn btn-default" type="button" name="btn_add" value="{NEW}" style="display:{VSHOW}" />
+            <!-- <input type="button" class="btn btn-default" name="btn_info_obat_ed" id="btn_info_obat_ed" onClick="info_ed();" value="Info expired date barang"> -->
+            <input type="submit" class="btn btn-primary" id="btn_search" name="btn_search" value="{CARI}" onclick="myform.xls.value='';" />
+        </footer>
+
+    </form> 
+    <!-- END DYNAMIC BLOCK: xlshide -->
+
+    <style type="text/css">
+    #preload{
+      background: rgba(0,0,0,0.2);
+      height: 100%;
+      width: 95.5%;
+      position: fixed;
+      margin-top: -230px;
+      overflow: none !important;
+      z-index: 999999;
+      padding:10px;
+      font-family: 'Microsoft Sans Serif';
+    }
+
+    #wrapper_preload{
+      border-radius: 15px;
+      width: 90%;
+      margin:auto;
+
+    }
+    #box_preload{
+      border-radius: 15px;
+      width: 100%;
+      border:1px solid black;
+      background: white;
+    }
+    #title_preload{
+      border-top-left-radius: 15px;
+      border-top-right-radius:15px;
+      padding:3px;
+      border-bottom:1px solid black;
+      font-weight: bold;
+      background: #3276B1;
+    }
+    #fill_title_preload{
+      text-align: center;
+      color:white;
+      margin-top: 5px;
+    }
+    #content_preload{
+      padding:5px;
+    }
+
+    #fill_content_preload p{
+      margin-left:10px;
+      font-size:12pt;
+      margin-top:5px;
+    }
+
+    #footer_preload{
+      text-align: center;
+      margin-top:10px;
+      padding:10px;
+    }
+
+    #content_footer_preload{
+      width: 20%;
+      margin:auto;
+      
+    }
+    </style>
+    <div id='preload' style="display: none;">
+      <div id='wrapper_preload'>
+          <div id='box_preload'>
+            <div id='title_preload'>
+              <div id='fill_title_preload'>
+                List Detail Barang
+              </div>
+            </div>
+            <div id='content_preload'>
+               <div id='fill_content_preload'>
+                 <table width="100%" class="typ1 strp">
+                    <thead>
+                        <tr>
+                            <th>Kode Barang</th>
+                            <th>Nama Barang</th>
+                            <th>Batch Number</th>
+                            <th>QTY</th>
+                            <th>Satuan</th>
+                            <th>Harga Satuan</th>
+                            <th>Jumlah Harga</th>
+                            <th>Keterangan</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- BEGIN DYNAMIC BLOCK: row_d -->
+                        <tr id="item_{GLTID}" class="item_{GLTID}" style="display: none;">
+                            <td>{VKODE}</td>
+                            <td>{VITEM}</td>
+                            <td>{VBATCH}</td>
+                            <td>{VQTY}</td>
+                            <td>{VSAT}</td>
+                            <td>{VHARGASATUAN}</td>
+                            <td>{VJML_HARGA}</td>
+                            <td>{VKETERANGAN}</td>
+                        </tr>
+                        <!-- END DYNAMIC BLOCK: row_d -->   
+                    </tbody>
+                 </table>
+               </div>
+            </div>
+            <div id='footer_preload'>
+              <div id='content_footer_preload'>
+                    <input type='button' class="btn btn-primary" id='btnPop_ok' value='TUTUP' data-id="" onclick="btnforAction(this.id);"/>
+              </div>
+            </div>
+          </div>
+      </div>
+    </div>
+
+    <div class="listing" style="background: none; border: none; box-shadow: none; padding: 0; margin: 0;">
+        <table width="100%" class="typ1 strp">
+            <thead>
+                <tr>
+                    <th colspan="11">
+                        <i style="font-size: 12pt;" class="fa fa-info-circle" title="List Detail Barang"></i> <span>: List Detail Barang</span>
+                        &nbsp;&nbsp;&nbsp;
+                        <i style="font-size: 12pt;" class="fas fa-print fa-lg" title="Print GRN"></i> <span>: Print GRN</span>
+                    </th>
+                </tr>
+                <tr>
+                    <th>&nbsp;</th>
+                    <th width="5%">Fungsi</th>
+                    <th width="10%">{Tgl Terima}</th>	
+                    <th width="10%">Gudang</th>   
+                    <th width="15%">{Kode Terima}</th>
+                    <th width="10%">{Tgl Faktur}</th>
+                    <th width="10%">{No Faktur}</th>
+                    <!-- <th>{{Faktur Pajak}}</th> -->
+                    <th width="10%">{Nomor PO}</th>
+                    <th width="20%">{PBF}</th>
+                    <!-- <th>{Penerima}</th> -->
+                    <!-- <th>{Kode Barang}</th> -->
+                    <!-- <th>{Nama Barang}</th> -->
+                    <!-- <th>Batch Number</th> -->
+                    <!-- <th>{Qty}</th> -->
+                    <!-- <th>{Sat}</th> -->
+                    <!-- <th>{Harga Satuan}</th>           -->
+                    <!-- <th>Jumlah Harga</th>           -->
+                    <!-- <th>{{Alasan Pembelian}}</th>           -->
+                    <th>{Keterangan}</th>
+                    <th width="10%">Total Setelah PPN</th>
+                </tr>
+            </thead>
+            <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+                <tr> 
+                    <td align="center">{PILIH}</td>
+                    <td align="center">
+                        <i style="font-size: 12pt;" class="fa fa-info-circle" onclick="detail_item({GLTID});"></i>
+                        &nbsp;
+                        <i style="font-size: 12pt;" class="fas fa-print fa-lg" onclick="NewWindow('print.php?mod=print_penerimaan_rev&gltid={GLTID}&is_log={IS_LOG}&is_inpatient={VIS_INPATIENT}','view_ttb',800,900,'yes');"></i>
+                    </td>
+                    <td>
+                        {VTGL_TERIMA}
+                        <span class="red">
+                            User Input : {VPENERIMA}
+                        </span>
+                    </td>
+                    <td>{VGUDANG}</td>
+                    <td align="center">{VKODE_TERIMA}</td>
+                    <td>{VTGLFAKTUR}</td>
+                    <td>{VNOFAKTUR}</td>
+                    <!-- <td>{VFAKTUR_PAJAK}</td> -->
+                    <td>{VNO_PO}</td>
+                    <td>{VPBF}</td>
+                    <!-- <td>{VPENERIMA}</td> -->
+                    <!-- <td>{VKODE}</td> -->
+                    <!-- <td>{VITEM}</td> -->
+                    <!-- <td>{VBATCH}</td> -->
+                    <!-- <td>{VQTY}</td> -->
+                    <!-- <td>{VSAT}</td> -->
+                    <!-- <td align="right">{VHARGASATUAN}</td>              -->
+                    <!-- <td align="right">{VJML_HARGA}</td>              -->
+                    <!-- <td>{VASL_BUY}</td> -->
+                    <td align="">{VKETERANGAN}</td> 
+                    <td align="">{VTOTAL}</td> 
+                </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td colspan="11" class="paging">{PREVNEXT}</td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+</div>
+<script type="text/javascript">
+	if(typeof tableScroll == 'function'){tableScroll('mainTable');}
+</script>
+<!-- end farmasi_list_penerimaan_obat_alkes -->

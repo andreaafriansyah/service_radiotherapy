@@ -1,0 +1,90 @@
+<!-- start promo_detail_add_kategori.html -->
+
+<script src="assets/jquery_select2/select2.full.min.js"></script>
+<link rel="stylesheet" href="assets/jquery_select2/select2.css">
+
+<script>
+
+function check_form()
+{
+	var kel_brg 			= $("#kel_brg");
+	
+	var rule_type			= $('input[name=rule_type]');
+	
+	var discount_percent	= $('input[name=discount_percent]');
+	var discount_amount		= $('input[name=discount_amount]');
+		
+	if(kel_brg.val()=='')
+	{
+		alert('Harap memilih Kategori Barang.');
+		return false;
+	}
+		
+	if(discount_percent.val() == '' && discount_amount.val() == '')
+	{
+		alert('Harap mengisi nilai Diskon (%) atau Diskon (Rp.).');
+		return false;
+	}
+	 
+	return true;
+}
+
+function set_value(mytipe)
+{
+	var discount_percent 	= $('input[name=discount_percent]');
+	var discount_amount 	= $('input[name=discount_amount]');
+	
+	if(mytipe=='setpersen')
+		discount_amount.val('');
+		
+	if(mytipe=='setamount')
+		discount_percent.val('');
+}
+
+</script>
+
+
+<div class="general-container">
+<form action="?mod=promo_tarif_popup&cmd=promo_detail_kategori_act&prid={PRID}&plid={PLID}&{SID}" name="frm" method="post" class="forms" onSubmit="return check_form();">
+
+<header>{TITLE}</header>
+
+<input type="hidden" name="rule_type" id="rule_type" class="rule_type" value="{RULETYPE}" /> 
+
+<table width="100%" class="typ1 strp">
+    <tr>
+        <td class="label">{{Kategori Barang}}</td>
+        <td>{CMBKATEGORI}</td>
+    </tr>
+    <tr>
+        <td class="label">{{Tipe Diskon}}</td>
+        <td>{DISCTYPE}</td>
+    </tr>    
+    <tr>
+        <td class="label">{{Diskon}} (%)</td>
+        <td><input id="discount_percent" name="discount_percent" type="text" value="{discount_percent}" style="width:100%" onchange="set_value('setpersen');" /></td>
+    </tr>   
+    <tr>
+        <td class="label">{{Diskon}} (Rp.)</td>
+        <td><input id="discount_amount" name="discount_amount" type="text" value="{discount_amount}" style="width:100%" onchange="set_value('setamount');" /></td>
+    </tr>       
+    <tr>
+        <td class="label">{{Notes}}</td>
+        <td><textarea name="notes" rows="5">{NOTES}</textarea></td>
+    </tr>       
+</table>
+<footer>
+<input type="button" name="batal" value="{{Batal}}" onClick="window.close();" class="btn btn-default">
+<input type="submit" name="simpan" value="{{Simpan}}" class="btn btn-primary" >
+</footer>
+
+</form>
+</div>
+
+<script>
+	(function(){
+		$('#kel_brg').select2();  // id combonya
+	}());		
+</script>
+
+<!-- END promo_detail_add_kategori.html -->

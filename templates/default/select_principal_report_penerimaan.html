@@ -1,0 +1,59 @@
+<!-- start select_principal_report_penerimaan -->
+<body>
+<div class="general-container">
+<center>
+<form id="myform" method="post" style="width: 50%;" >
+<header>{TITLE}</header>
+<table width="100%">
+<tr> 
+    <td class="label">&nbsp;{Principal Name}</td>
+    <td>
+        <input type="text" name="nama_principal" size="60" value="{VNAMA_PRINCIPAL}" />
+    </td>
+</tr>
+</table>
+<input type="submit" id="btn_search" name="btn_search" value="  {Cari}  " class="btn btn-primary" style="float:left;margin-top:10px;"/>
+</form>  
+</center>
+<br>
+<div class="listing" id="table_supplier">
+<table width="100%" class="typ2">
+<thead>
+	<tr>
+		<th>NO</th>
+		<th>{Principal}</th>
+		<th>{Alamat}</th>
+		<th>{Kota}</th>
+        <th>{Action}</th>
+    </tr> 
+</thead>
+<tbody>
+	<!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+	  <td>{VNO}</td>
+	  <td>{VNM_PRINCIPAL}</td>
+	  <td>{VALAMAT}</td>
+	  <td>{VKOTA}</td>
+      <td align="center">
+        <input type="button" name="pilih_principal" id="pilih_principal" value="Select" class="btn btn-primary"/>
+        <input type="hidden" name="kode_principal" id="kode_principal" value="{VKD_PRINCIPAL}"/>
+        <input type="hidden" name="nama_principal" id="nama_principal" value="{VNM_PRINCIPAL}"/>
+      </td>		
+  </tr>
+	<!-- END DYNAMIC BLOCK: row -->
+</tbody>
+</table>
+    <div class="tableFoot">{PREVNEXT}</div>
+</div>
+</div>
+</body>
+<script type="text/javascript">
+$(document).ready(function() {
+    $("input#pilih_principal").click(function() {
+        window.opener.document.getElementById('nama_principal').value = $(this).siblings('#nama_principal').val();
+        window.opener.document.getElementById('kode_principal').value = $(this).siblings('#kode_principal').val();
+        window.close();
+    });
+});
+</script>
+<!-- end select_principal_report_penerimaan -->

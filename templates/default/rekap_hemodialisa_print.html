@@ -1,0 +1,69 @@
+<!-- start rekap_hemodialisa_print.html -->
+<div id="divButtons" class="print_function">
+	<input name="doClose" type="button" id="doClose" value="{Tutup}"  onClick="javascript: window.close();"/>
+	<input type="button" name="Button" value="Print" onClick="javascript: window.print();"/>
+	<input type="button" name="Button"  value="Export to Excel" onclick="window.location.replace('print_no_style.php{LINK_EXCEL}');" />
+</div>
+
+<h1>{LAPORAN_KUNJUNGAN_PASIEN_HEMODIALISA}</h1>
+<div class="print">
+<table width="100%" id="mainTable">
+	<tr>
+		<th width="3%" rowspan="2"><div align="center">No</div></th>
+		<th width="8%" rowspan="2"><div align="center">No.Reg</div></th>
+		<th width="10%" rowspan="2"><div align="center">No.Rm</div></th>
+		<th width="12%" rowspan="2"><div align="center">{Nama}</div></th>
+		<th width="8%" rowspan="2"><div align="center">{Dr.P.Jawab}</div></th>
+		<th width="8%" rowspan="2"><div align="center">{Dr.Konsul}</div></th>
+		<th width="8%" rowspan="2"><div align="center">Hemodialisa ke</div></th>
+		<th width="8%" rowspan="2"><div align="center">{Tindakan}</div></th>
+		<!--<th colspan="2">{Jasa_Medik} (Rp) </th>-->
+		<!-- <th width="8%" rowspan="2"><div align="center">{Penggunaan Obat/Alkes}</div></th>     -->
+		<th colspan="3">{Penggunaan Mesin}</th>
+		<th width="8%" rowspan="2"><div align="center">{Unit/Ruang}</div></th>
+		<th width="8%" rowspan="2"><div align="center">{Kelas}</div></th>
+		<th width="8%" rowspan="2"><div align="center">{ROOM}</div></th>
+		<th width="8%" rowspan="2"><div align="center">{Penjamin}</div></th>
+		<th width="11%" rowspan="2"><div align="center">{Catatan}</div></th>
+		</tr>
+		<tr> 
+		<!--<th width="8%"><div align="center">{Dokter}</div></th>
+		<th width="8%"><div align="center">{Rumah_Sakit} </div></th> -->
+		<th width="8%"><div align="center">{mesin}</div></th>
+		<th width="8%"><div align="center">{tgl}</div></th>
+		<th width="8%"><div align="center">{jam} </div></th>    
+	</tr>  
+	<!-- BEGIN DYNAMIC BLOCK: row -->
+	<tr> 
+		<td>{VNO}</td>
+		<td>{VREGPID}</td>
+		<td>{VPID}</td>
+		<td>{VNAMA}</td>
+		<td>{VDRPJ}</td>
+		<td>{VDRK}</td>
+		<td>{HEMO KE}</td>
+		<td>{VTINDAKAN}</td>
+		<!--<td align="right">{VTARIFD}</td>
+		<td align="right">{VTARIF}</td>-->
+		<!-- <td align="center">{VOBAT}</td> -->
+		<td align="right">{VMESIN}</td>
+		<td align="right">{VTGL}</td>
+		<td align="right">{VJAM}</td>
+		<td>{VRUANG}</td>
+		<td>{VKELAS}</td>
+		<td>{VROOM}</td>
+		<td>{VPENJAMIN}</td>
+		<td>{VCATATAN}</td>
+	</tr>
+	<!-- END DYNAMIC BLOCK: row --> 
+	<!-- <tfoot style="border-bottom:0;">
+		<tr><td colspan="14">{PREVNEXT}</td></tr>
+	</tfoot> -->
+</table>
+</div>
+<!--<script>
+if(typeof tableScroll == 'function'){tableScroll('mainTable');}
+</script>-->
+<!-- <br>
+<INPUT type="button" name="button" value="  {Tutup}  " onClick="window.close();" /> -->
+<!-- End rekap_hemodialisa_print.html -->

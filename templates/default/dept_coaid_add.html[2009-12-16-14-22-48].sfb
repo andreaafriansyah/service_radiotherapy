@@ -1,0 +1,43 @@
+<!-- start dept_coaid_add.html -->
+<script language="javascript">
+function chkform_addform(frm)
+{
+	
+	if (frm.did.value == '-1' ){
+			alert('departemen harus dipilih !');
+			frm.did.focus();
+			frm.did.style.background="wheat";
+			return false;
+	}
+	if (!checkBlank(frm.coaid)) return false;
+	
+	return true;
+}
+</script>
+<table width="100%"    >
+  <tr> 
+    <td align="center"><font color="maroon">{MSG}</b></td>
+  </tr>
+</table>
+<br>
+<form action="?" method="post" onSubmit="return chkform_addform(this)">
+<table width="600"   >
+  <tr> 
+      <td align="center" >{DEPT}</td>
+      <td align="center" >{NO_COAID}</td>
+  </tr>
+  <tr> 
+		<input type="hidden" name="mod" value="dept_coaid_act">
+    <td width="37%" align="center"valign="middle">{VDEPT}</td>
+    <td  align="left" valign="middle">{VCOAID}</td>
+  </tr>
+  <tr> 
+    <td colspan="2" align="center"><br>
+		{VDID}
+		<input type="hidden" name="act" value="{VACT}">
+	<INPUT type="submit"  value="{SUBMIT}">&nbsp;
+   <INPUT name="button" type="button"  onClick="window.locationClick='?mod=dept_coaid&{SID}'" value="{CLOSE}"></td>
+  </tr>
+</table>
+</form>
+<!-- end dept_coaid_add.html -->

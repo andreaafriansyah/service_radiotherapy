@@ -1,0 +1,60 @@
+<!-- start analysis_report_rev_by_dept.html -->
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html>
+<head>
+<title>Sistem Informasi Rumah Sakit</title>
+<meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">
+	<style type="text/css">
+      @import url("assets/styles/reset.css");
+      @import url("assets/styles/frame.css");
+    </style>
+	<style type="text/css" media="print">
+      @import url("assets/styles/print.css");
+    </style>
+    
+    <script language="JavaScript" src="images/popUp.js"></script>
+</head>
+<body>
+
+<div class="print_function">
+	<input type="button" value="Print" onClick="window.print();">
+	<input type="button" value="Export XLS" onClick="window.location.replace('?mod=finance_custom_report_print&cmd=show_report&reptype=revenue_by_class&xls=yes&ryear={RYEAR}&rmonth={RMONTH}&{SID}');">
+</div>
+
+<div class="print">
+
+<h1>
+    Analysis By Department
+	<span>{PERIOD}</span>
+</h1>
+
+<table width="100%" class="bordered">
+	<tr>
+    	<td class="group label">Revenue Amount Based On Class</td>
+    </tr>	
+	<tr>
+    	<td>
+        <!-- B: Table 1 -->
+        <table width="100%">
+          <tr>
+              <th>Description</th>
+              <th width="15%">Total bill amount</th>
+          </tr>
+          <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr>
+                <td>{CLASS}</td>
+                <td align=center>{BILL}</td>
+            </tr>
+          <!-- END DYNAMIC BLOCK: row -->
+            <tr>
+              <td class="label">TOTAL</td>
+                <td align="center" class="label">{BILL}</td>
+            </tr>
+        </table>
+        <!-- E: Table 1 -->
+</table>
+</div>
+
+</body>
+</html>
+<!-- end analysis_report_rev_by_dept.html -->

@@ -1,0 +1,49 @@
+<!-- start mst_suku.html -->
+	<h1> {{Master Data Suku}} </h1>
+	<form style="width: 40%; margin:auto;">
+		<input type="hidden" name="mod" value="mst_suku">
+		<table width="100%">
+			<tr>
+				<td class="label" width="20%"> {{Nama Suku}} </td>
+				<td>
+					<input type="text" name="cari_nama" value="{cari_nama}">
+					&nbsp;
+					<input type="submit" name="cari" value=" Cari ">
+				</td>
+			</tr>
+		</table>
+	</form>
+	<br />
+	<div class="listing">
+		<form>
+			<input type="hidden" name="mod" value="mst_suku_add">
+			<table width="100%">
+				<tr>
+					<td class="label" width="10%"> {{Nama Suku}} </td>
+					<td width="35%"> <input type="text" name="nama" /> </td>
+					<td class="label" width="10%"> {{Keterangan}} </td>
+					<td>
+						<input type="text" name="keterangan" />
+						<input type="submit" name="simpan" value=" Simpan ">
+					</td>
+				</tr>
+			</table>
+		</form>
+		<br />
+
+		<table width="100%">
+			<tr>
+				<th width="15%"> {{No}} </th>
+				<th width="30%"> {{Nama}} </th>
+				<th> {{Keterangan}} </th>
+			</tr>
+			<!-- BEGIN DYNAMIC BLOCK: data -->
+			<tr>
+				<td>{no}</td>
+				<td>{nama}</td>
+				<td>{keterangan}</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: data -->
+		</table>
+	</div>
+<!-- end mst_suku.html -->

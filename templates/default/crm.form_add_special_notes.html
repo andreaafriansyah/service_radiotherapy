@@ -1,0 +1,35 @@
+<!-- start crm.form_add_special_notes.html -->
+<!--h3>FORM ADD SPECIAL NOTES</h3-->
+<script language="javascript">
+function cek_form(frm){
+    var note = $('#notes').val();
+    if(note==''){
+        alert ('{isi_kolom_catatan}');
+        $('#notes').focus();
+        $('#notes').css("background-color","wheat");
+        return false;
+    }else{
+        $('#notes').css("background-color","wheat");
+    }
+    frm.submit();
+    
+}
+</script>	
+<form name="frm" method="post" action="?mod=crm&cmd=special_notes_add&pid={PID}&SID={SID}" style="margin: 10px;"/>
+<table width="100%"   cellspacing="0">	
+    <thead>
+        <tr>
+            <th class="label">{NOTES}</th>
+        </tr>
+    </thead>
+    <tr>
+        <td align="right">
+            <textarea name="notes" rows="8" id="notes" style="width: 100%;"></textarea>
+        </td>
+    </tr>
+</table>
+<input type="button" value="{CANCEL}" onclick="window.close()">
+<input type="button" value="{SUBMIT}" onclick="cek_form(frm);" />
+<input type="hidden" name="mrn" id="mrn" value={PID }/>
+</form>			
+<!-- end crm.form_add_special_notes.html --> 

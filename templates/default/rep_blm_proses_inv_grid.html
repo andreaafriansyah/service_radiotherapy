@@ -1,0 +1,39 @@
+<!-- B:rep_blm_proses_inv_grid -->
+<form class="forms">
+<table style="width: 100%;" class="typ1 strp">
+<thead>
+<tr><th>No</th>
+    <th>Tanggal</th>
+    <th>No. Bill</th>
+    <th>No. Reg</th>
+    <th>No. RM</th>
+    <th>{NAMA_PASIEN}</th>
+    <th>{JUMLAH_TAGIHAN}</th>
+</tr>
+</thead>
+<tbody>
+<!-- BEGIN DYNAMIC BLOCK: row -->
+{VSBTOTAL_TGL}
+{VSBTOTAL}
+{VPERUSAHAAN}
+<tr><td>{VNO}</td>
+	<td>{VTGL_BILL}</td>
+	<td>{VNOBILL}</td>
+    <td>{VNOREG}</td>
+	<td>{VRM}</td>
+	<td>{VNAMA_PASIEN}</td>
+	<td style="text-align: right;">{VJUMLAH_TAGIHAN}</td>
+</tr>
+<!-- END DYNAMIC BLOCK: row -->
+{VSBTOTAL_L}
+</tbody>
+<tfoot>
+    <tr><td colspan="7" class="paging">{PREVNEXT}</td></tr>
+</tfoot>
+</table>
+    <footer>
+        <div class="left"><input type="button" value="Print" class="btn btn-default" onclick="NewWindow('{PRNLINK}', 'mt_detail', 800, 600, 'yes')" /></div>
+        <input type="button" value="Excel" class="btn btn-default" onclick="NewWindow('{XLSLINK}', 'mt_detail', 800, 600, 'yes')" />
+    </footer>
+</form>
+<!-- E:rep_blm_proses_inv_grid -->

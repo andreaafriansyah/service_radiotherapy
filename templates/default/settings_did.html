@@ -1,0 +1,87 @@
+<link rel="stylesheet" type="text/css" href="assets/notiny/notiny.min.css">
+<style>
+	.notiny-theme-success {
+		background-color: #43e867;
+		color: white;
+	}
+	.notiny-theme-error {
+		background-color: #db3a16;
+		color: white;
+	}
+</style>
+<script type="text/javascript" src="assets/scripts/jquery-1.9.1.js"></script>
+<script src="assets/notiny/notiny.min.js"></script>
+<script>
+	/* Japar: Function Untuk Savenya (Otomatis Saat Save) */
+	$(document).ready(function() {
+		$.notiny.addTheme('success', {
+		  notification_class: 'notiny-theme-success notiny-default-vars'
+		});
+		$.notiny.addTheme('error', {
+		  notification_class: 'notiny-theme-error notiny-default-vars'
+		});
+		$('.showing_status').change(function() {
+			var dept_name = $(this).attr('data-dept_name');
+			var elem = $(this);
+			if($(this).is(':checked')) {
+				var status = 'show';
+			} else {
+				var status = 'unshow';
+			}
+
+			$.ajax({
+					url: '?mod=report_noheader&cmd=settings_department&act=doSave&settings_for={SETTINGS_FOR}',
+					data: 'did='+elem.val()+'&status='+status,
+					type: 'GET',
+					success: function(res) {
+						if(status == 'show') {
+							$.notiny({theme: 'success', text: dept_name+'<br>Akan Dimunculkan Di Filter', position: 'right-top' });
+						} else {
+							$.notiny({theme: 'error', text: dept_name+'<br>Tidak Akan Dimunculkan Di Filter', position: 'right-top' });
+						}
+					}
+				});
+		});
+
+		/* Japar: Function Untuk Searchnya */
+	var $rows = $('.ifirm_list tr');
+	$('#search').keyup(function() {
+
+    var val = '^(?=.*\\b' + $.trim($(this).val()).split(/\s+/).join('\\b)(?=.*\\b') + ').*$',
+        reg = RegExp(val, 'i'),
+        text;
+
+	    $rows.show().filter(function() {
+	        text = $(this).text().replace(/\s+/g, ' ');
+	        return !reg.test(text);
+	    }).hide();
+	});
+
+	/* Disable Enter */
+	$("form").bind("keypress", function (e) {
+		if (e.keyCode == 13) {
+			return false;
+		}
+	});
+
+	});
+</script>
+<form>
+	Pencarian <input type="text" id="search" placeholder="Type to search" style="width: 90%;" ><br>
+		<input type="button" value="Close" onclick="window.close();window.opener.location.reload();"><br>
+
+	<table class="ifirm_list" style="width: 100%;">
+		<tr>
+			<th width="5%">Show</th>
+			<th>Nama Department</th>
+			<th>Terakhir Dirubah</th>
+		</tr>
+		<!-- BEGIN DYNAMIC BLOCK: row -->
+		<tr>
+			<td><input type="checkbox" class="showing_status" data-dept_name="{DEPT_NAME}" name="did[]" value="{DID}" {IS_SHOW}></td>
+			<td>{DEPT_NAME}</td>
+			<td>{LAST_EDIT}</td>
+		</tr>
+		<!-- END DYNAMIC BLOCK: row -->
+	</table>
+</form> 

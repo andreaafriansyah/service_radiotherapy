@@ -1,0 +1,206 @@
+<!-- start pencairan_add --> 
+<Script language="javascript">
+function hitung_balance()
+{
+  var tmp = Array();
+  var amount;
+	var totamount = 0.0;
+	var sisa = Array();
+	
+  for (i=0; i < {NUMLINE}; i++)
+  {
+	set_restore_money_new('restore',i);
+
+		sisa = MWJ_findObj('sisa['+i+']');
+		amount = MWJ_findObj('amount['+i+']');
+    if (amount.value=='') amount.value = 0;
+		if (parseInt(amount.value) > parseInt(sisa.value))
+		{
+			alert("Input Error: \nJumlah pencairan tidak boleh melebihi "+sisa.value);
+			amount.value=0;
+		}
+    totamount += parseFloat(amount.value);
+
+	set_restore_money_new('set',i);
+  }
+
+  ret = new Number(Math.round(totamount*100000)/100000);
+  MWJ_findObj('tamount').innerHTML = '<font color=red>' + ret.toLocaleString().replace(/[,\.]00$/, '') + '</font>';
+
+}
+
+function checkMulti(curr)
+{
+	var curr = MWJ_findObj(curr);
+	
+	if(curr.value != '')
+	{
+		for (i=0; i < {NUMLINE}; i++)
+		{
+			obj = MWJ_findObj('pengid['+i+']');
+			if(obj != curr && obj.value == curr.value)
+			{
+				alert('Kode pengajuan tidak boleh sama');
+				curr.value = '';
+				break;
+			}
+		}
+	}
+}
+
+function chek_values()
+{
+   var totamount = 0.0;
+	var ret;
+
+  document.frm.savenow.value = 'Checking ...';
+	//if (!checkBlank(MWJ_findObj('penc_code'))) return false;
+  for (i=0; i < {NUMLINE}; i++)
+  {
+    set_restore_money_new('restore',i);
+
+    if (!checkBlankAndNumber(MWJ_findObj('amount['+i+']'))) return false;
+    totamount += parseFloat(MWJ_findObj('amount['+i+']').value);
+
+    if(parseFloat(MWJ_findObj('amount['+i+']').value) != parseFloat(MWJ_findObj('sisa['+i+']').value)){
+    	alert('nominal pencairan dan nominal pengjuan berbeda, nominal pengajuan = '+parseFloat(MWJ_findObj('sisa['+i+']').value));
+    	MWJ_findObj('amount['+i+']').value = 0;
+    	document.frm.savenow.value = ' SAVE TRANS ';
+	set_restore_money_new('set',i);
+    	return false;
+    }
+
+    set_restore_money_new('set',i);
+  }
+  
+  if (totamount == 0) return false
+
+  if (confirm('Save ?')) 
+	{
+		for (i=0; i < {NUMLINE}; i++)
+  		{
+    			set_restore_money_new('restore',i);
+		}
+
+		document.frm.savenow.disabled = true;
+		document.frm.action = "?mod=advanced&cmd=submission_proses_act&{SID}";
+		document.frm.submit();
+	}
+
+  document.frm.savenow.value = ' SAVE TRANS ';
+  return false;
+}
+
+function isNumberKey(evt)
+{
+	 var charCode = (evt.which) ? evt.which : evt.keyCode
+	 if (charCode > 31 && (charCode < 48 || charCode > 57))
+			return false;
+
+	 return true;
+}
+
+function endis_amount()
+{
+	for (i=0; i < {NUMLINE}; i++)
+	{
+		if(MWJ_findObj('pengid['+i+']').value == '')
+			MWJ_findObj('amount['+i+']').disabled = true;
+	}
+}
+
+function set_restore_money_new(tipe,i){
+	if(tipe == 'restore'){
+		inp_amount = MWJ_findObj('amount['+i+']');
+        	inp_amount.value = restoreMoneyValueFloat(inp_amount);
+	}else{
+		inp_amount = MWJ_findObj('amount['+i+']');
+     		inp_amount.value = float2FormatMoney(inp_amount.value);
+	}
+}
+
+window.onload = endis_amount;
+
+</script>
+<div class="general-container">
+
+	<form name="frm" id="frm" action="?mod=advanced&cmd={CMD}&{SID}" method="post" class="forms">
+		<header>{TITLE}</header>
+		<div class="padding-10 form-bg">
+			<fieldset class="sxt">
+				<div>
+					<label class="float-fix">{Date}</label>
+					<input type=text class="float" style="width: 80%;" name="date" value="{DATE}" size=11 maxlength=10 {DISDATE} />
+					<span class="float fas fa-calendar-alt append" onclick="return showCalendar('date', 'dd-mm-y')"></span>
+				</div>
+			</fieldset>
+			<fieldset class="egt">
+				<div>
+					<label>Entry. Date</label>
+					<span>{EDATE}</span>
+				</div>
+			</fieldset>
+			<fieldset class="sxt">
+				<div>
+					<label>Admin</label>
+					<span>{ADMIN}</span>
+				</div>
+			</fieldset>
+			<fieldset class="thd">
+				<div>
+					<label>Cash/Bank</label>
+					{COA}
+				</div>
+			</fieldset>
+			<fieldset class="fth">
+				<div>
+					<label>{Note}</label>
+					<input type="text" name="penc_note" value="{NOTE}" {DISNOTE}>
+				</div>
+			</fieldset>
+		</div>
+		<input type="hidden" name="numline" value="{NUMLINE}">
+
+		<table width="100%" class="typ2">
+			<tr>
+			<th width="25%" align="center">{Submission}</th>
+			<th width="47%" align="center">{Description}</th>
+			<th align="center">{Amount} </th>
+			</tr>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr>
+			<td width="25%" align="center">
+				<input type="hidden" name="pengaju_detail[{PENDID}]" value="{VPENGAJU}" style="width:80%" readonly />
+				<input type="text" name="pengid[{PENDID}]" value="{VPENGID}" style="float:left; width:10%; margin-right: 5px;" onChange="if(this.value!='') MWJ_findObj('amount[{PENDID}]').disabled=false; else MWJ_findObj('amount[{PENDID}]').disabled=true; checkMulti(this.name)" {DISPENGID} readonly="readonly" />
+
+				<input type="text" name="pengdesc" value="{VPENGDESC}" style="float:left; width:75%;" readonly="readonly" />
+				 
+				<img src="images/search.gif" onclick="NewWindow('?mod=advanced_noheader&cmd=pengaju_list&pendid={PENDID}&key=' + MWJ_findObj('pengaju_detail[{PENDID}]').value +'&{SID}','searchPengaju', 600, 600, 'no'); return false;" align="absmiddle" width="16" title="Search {Pengaju}" style="float: left; margin: 5px;">
+				<br /><i>{VPENGAJU}</i>
+				</td>
+				<td><input type="text" name="detailnote[{PENDID}]" value="{DESC}" {DISDESC}></td>
+				<td width="28%">
+				<input type="text" id="amount_{PENDID}" name="amount[{PENDID}]" value="{AMOUNT}" onKeyup="entryFormatMoneyFloat(this);" onkeypress="return isNumberKey(event)" onBlur="hitung_balance();"  {DISAMOUNT} value="0">
+				<input type="hidden" name="sisa[{PENDID}]" value="{SISA}" id="sisa_{PENDID}"/>
+			</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+			<tr>
+			<td colspan="2" align="center" class="label"><strong>T O T A L</strong></td>
+			<td width="28%" class="label"><strong>{TAMOUNT}</strong></td>
+			</tr>
+		</table>
+		<footer>
+			<!-- BEGIN DYNAMIC BLOCK: add -->
+			<input type="hidden" name="real_addline" value="">
+			<input type=submit style="display:none">
+			<!-- <div class="left">
+				<input class="btn btn-default" type=button name="addline" value="{{Tambah Baris}}" onClick="MWJ_findObj('real_addline').value='yes';frm.submit();">
+			</div> -->
+			<input class="btn btn-primary" type=button name="savenow" value="{{Simpan}}" onCLick="chek_values();">
+			<!-- END DYNAMIC BLOCK: add -->
+		</footer>
+	</form>
+
+</div>
+<!-- end pencairan_add -->

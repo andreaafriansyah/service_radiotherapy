@@ -1,0 +1,25 @@
+<!-- start top_menu -->
+<script type="text/javascript">
+$(function(){
+        // Check the initial Poistion of the Sticky Header
+        var stickyHeaderTop = $('.topfloat').offset().top;
+
+        $(window).scroll(function(){
+                if( $(window).scrollTop() > stickyHeaderTop ) {
+                        $('.topfloat').css({position: 'fixed', top: '1px', width: '100%'});
+                } else {
+                        $('.topfloat').css({position: 'static', top: '1px', width: '100%'});
+                }
+        });
+  });
+  </script>
+<div class="topfloat">
+    <ul class='submenu'>
+    <!-- BEGIN DYNAMIC BLOCK: lst -->
+        <li {CLS} ><a href="{TOP}" {CLS} ><img src="images/icons/topmenu/{IMG}" align="absmiddle" /> {TITLE}</a>
+            {ISI}            
+        </li>        
+    <!-- END DYNAMIC BLOCK: lst -->        
+    </ul>
+</div>
+<!-- end top_menu -->

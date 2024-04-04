@@ -1,0 +1,270 @@
+<!-- start form_edit_penjamin_IT.html --> 
+<!-- START : ICEP 121012 -->
+<link rel="stylesheet" href="assets/autocomplete_cp/css/jquery.ui.all_cp.css">
+<script src="assets/autocomplete_cp/js/jquery-1.8.0.js"></script>
+<script type="text/javascript" src="assets/scripts/jquery.json-2.2.js"></script>
+<script src="assets/autocomplete_cp/js/jquery.ui.core_cp.js"></script>
+<script src="assets/autocomplete_cp/js/jquery.ui.widget_cp.js"></script>
+<script src="assets/autocomplete_cp/js/jquery.ui.button_cp.js"></script>
+<script src="assets/autocomplete_cp/js/jquery.ui.position_cp.js"></script>
+<script src="assets/autocomplete_cp/js/jquery.ui.autocomplete_cp.js"></script>
+<style>
+.ui-combobox {
+	position: relative;
+	display: inline-block;	
+	width: 100%;
+}
+.ui-combobox-toggle {
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	margin-left: -1px;
+	padding: 0;
+	/* adjust styles for IE 6/7 */
+	*height: 1.7em;
+	*top: 0.1em;
+}
+.ui-combobox-input {
+	top: 0;
+	margin: 0;
+	padding: 0.4em;
+	width: 95%;
+}
+.ui-button-icon-only {
+    width: 1.8em;
+}
+</style>
+<script>
+(function( $ ) {
+	$.widget( "ui.combobox", {
+		_create: function() {
+			var input,
+				self = this,
+				select = this.element.hide(),
+				selected = select.children( ":selected" ),
+				value = selected.val() ? selected.text() : "",
+				wrapper = this.wrapper = $( "<span>" )
+					.addClass( "ui-combobox" )
+					.insertAfter( select );
+
+			input = $( "<input size='50'>" )
+                .attr( "title", "Silakan ketik nama penjamin yang dicari !" )
+				.appendTo( wrapper )
+				.val( value )
+				.addClass( "ui-state-default ui-combobox-input" )
+				.autocomplete({
+					delay: 0,
+					minLength: 0,
+					source: function( request, response ) {
+						var matcher = new RegExp( $.ui.autocomplete.escapeRegex(request.term), "i" );
+						response( select.children( "option" ).map(function() {
+							var text = $( this ).text();
+							if ( this.value && ( !request.term || matcher.test(text) ) )
+								return {
+									label: text.replace(
+										new RegExp(
+											"(?![^&;]+;)(?!<[^<>]*)(" +
+											$.ui.autocomplete.escapeRegex(request.term) +
+											")(?![^<>]*>)(?![^&;]+;)", "gi"
+										), "<font style='font-size: 1em; font-weight:bold;'>$1</font>" ),
+									value: text,
+									option: this
+								};
+						}) );
+					},
+					select: function( event, ui ) {
+						ui.item.option.selected = true;
+						self._trigger( "selected", event, {
+							item: ui.item.option
+						});
+                        //alert('cek');
+                        _reload(); // apabila pilihan sudah di pilih maka panggil fungsi _reload();
+					},
+					change: function( event, ui ) {
+						if ( !ui.item ) {
+							var matcher = new RegExp( "^" + $.ui.autocomplete.escapeRegex( $(this).val() ) + "$", "i" ),
+								valid = false;
+							select.children( "option" ).each(function() {
+								if ( $( this ).text().match( matcher ) ) {
+									this.selected = valid = true;
+                                    _reload();//ketika change, dia reload
+									return false;
+								}
+							});
+							if ( !valid ) {
+								// remove invalid value, as it didn't match anything
+								$( this ).val( "" );
+								select.val( "" );
+								input.data( "autocomplete" ).term = "";
+								return false;
+							}
+						}
+					}
+				})
+				.addClass( "ui-widget ui-widget-content ui-corner-left" );
+
+			input.data( "autocomplete" )._renderItem = function( ul, item ) {
+				return $( "<li></li>" )
+					.data( "item.autocomplete", item )
+					.append( "<a>" + item.label + "</a>" )
+					.appendTo( ul );
+			};
+
+			$( "<a>" )
+				.attr( "tabIndex", -1 )
+				.attr( "title", "Show All Items" )
+				.appendTo( wrapper )
+				.button({
+					icons: {
+						primary: "ui-icon-triangle-1-s"
+					},
+					text: false
+				})
+				.removeClass( "ui-corner-all" )
+				.addClass( "ui-corner-right ui-combobox-toggle" )
+				.click(function() {
+					// close if already visible
+					if ( input.autocomplete( "widget" ).is( ":visible" ) ) {
+						input.autocomplete( "close" );
+						return;
+					}
+
+					// work around a bug (likely same cause as #5265)
+
+					$( this ).blur();
+
+					// pass empty string as value to search for, displaying all results
+					input.autocomplete( "search", "" );
+					input.focus();
+				});
+		},
+
+		destroy: function() {
+			this.wrapper.remove();
+			this.element.show();
+			$.Widget.prototype.destroy.call( this );
+            _reload();//tes
+		}
+	});
+    
+})( jQuery );
+
+$(function() {
+	$( "#combobox" ).combobox();
+	$( "#toggle" ).click(function() {
+		$( "#combobox" ).toggle();
+       _reload()
+	});
+});
+
+function _reload(){
+    
+    var ifirm_id = document.getElementById('combobox');
+   
+}
+function chkform_addform(frm)
+{
+	if (!checkBlank(frm.mypass,frm.merge_note)) return false;
+}
+</script>
+<div style="background-color: #FFFFCC; padding: 10px; text-align: center;">
+	<font color="#FF0000">{ALERTMSG}<BR>
+	    MOHON DICEK LAGI APAKAH ANDA YAKIN INGIN MELAKUKAN {ALERTMSG} ?<BR>
+		HALAMAN EDIT PENJAMIN INI AKAN MEMPENGARUHI KE TAGIHAN PASIEN
+	</font>
+</div>
+<div class="general-container">
+	<form name="frm" id="frm" class="forms" action="{ACTION}" method="post" enctype="multipart/form-data" onsubmit="return chkform_addform(this);">
+		<header>{TITLE}</header>
+
+		<div class="padding-10 form-bg">
+			<fieldset class="hlf">
+				<div>
+					<label class="float-fix">{{Username}}</label>
+					<input type="text" name="username" id="username" value="{VUSERNAME}" readonly="" />
+				</div>
+			</fieldset>
+			<fieldset class="hlf">
+				<div>
+					<label class="float-fix">{{Password}}</label>
+					<input type="password" name="mypass" id="mypass" />
+				</div>
+			</fieldset>
+			<fieldset class="hlf">
+				<div>
+					<label class="float-fix">{{Penjamin Sebelum Diedit}}</label>
+					<input type="text" name="insurance_firm_name_before" id="insurance_firm_name_before" value="{VPENJAMIN_BEFORE}" readonly="" />
+				</div>
+			</fieldset>
+			<fieldset class="hlf">
+				<div>
+					<label class="float-fix">{{Penjamin Seharusnya}}</label>
+					<div class="ui-widget">{VPENJAMIN}</div>
+				</div>
+			</fieldset>
+			<fieldset class="hlf" id="jamin0">
+				<div>
+					<label class="float-fix">{{Perusahaan}}</label>
+					<div class="ui-widget">{VPENJAMIN_A}</div>
+				</div>
+			</fieldset>
+			<fieldset class="hlf" id="jamin1">
+				<div>
+					<label class="float-fix">{{Nomor Kartu}}</label>
+					<input name="nopeg" type="text" id="nopeg" value="{VNOPEG}">
+				</div>
+			</fieldset>
+			<fieldset class="hlf" id="jamin2">
+				<div>
+					<label class="float-fix">{{Nama Pegawai}}</label>
+					<input name="nama_pegawai" type="text" id="nama_pegawai" value="{VNAMAPEG}">
+				</div>
+			</fieldset>
+			<fieldset class="hlf" id="jamin3">
+				<div>
+					<label class="float-fix">{{NO SEP}} *</label>
+					<input name="no_sjp" type="text" id="no_sjp" value="{VNO_SJP}"  />
+				</div>
+			</fieldset>
+			<fieldset class="hlf" id="jamin4">
+				<div>
+					<label class="float-fix">{{Tanggal SEP}} *</label>
+					<input class="float" style="width: 96%" type="text" name="tgl_sep" id="tgl_sep" size="20" maxlength="10" readonly="readonly" value="{VTGLSEP}" />
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl_sep', 'dd-mm-y')"></span> 
+				</div>
+			</fieldset>
+			<fieldset class="hlf" id="jamin5">
+				<div>
+					<label class="float-fix">{{Bagian}}</label>
+					<input name="bagian" type="text" id="bagian" value="{VBAGIAN}">
+				</div>
+			</fieldset>
+			<fieldset class="hlf" id="jamin6">
+				<div>
+					<label class="float-fix">{{Group}}</label>
+					<input name="subgroup" type="text" id="subgroup" value="{VGROUP}">
+				</div>
+			</fieldset>
+			<fieldset class="hlf" id="jamin7">
+				<div>
+					<label class="float-fix">{{Hubungan}}</label>
+					{VHUBPEG}
+				</div>
+			</fieldset>
+			<fieldset>
+				<div>
+					<label class="float-fix">{{Alasan melakukan pengeditan}}</label>
+					<textarea name="merge_note" id="merge_note" cols="50;" rows="4"></textarea><br/><font color="#FF0000">*Harap memasukan alasan yang jelas</font>
+				</div>
+			</fieldset>
+		</div>
+
+		<footer>
+			<div class="left">
+				<input class="btn btn-default" name="doAuth" type="submit"  id="doAuth" value="{LOGIN}" onClick="if(!window.confirm('Simpan data ?')) return false; else return true;"  >&nbsp;
+				<input class="btn btn-default" type="button"  name="doclose" value="{CLOSE}" onClick="window.close();return false;">
+			</div>
+		</footer>
+	</form>
+</div>
+<!-- end form_edit_penjamin_IT.html -->

@@ -1,0 +1,37 @@
+<!-- start pemakaian_alat_print.html -->
+<script language="JavaScript">
+function go_print()
+{
+	obj = document.getElementById("divbutt");
+	obj.style.display = "none";
+	window.print()
+	obj.style.display = "";
+}
+</script>
+<div class="listing">
+<table width="100%">
+  <tr > 
+    <th align="center">{TANGGAL} </th>
+    <th align="center">{ALAT}</th>
+    <th align="center">{KELAS}</th>
+    <th align="center">{JUMLAH}</th>
+    <th width="202" align="center">{CATATAN}</th>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr > 
+    <td align="center">{DATE}</td>
+    <td align="center">{VALAT}</td>
+    <td align="center">{VCLASS}</td>
+    <td align="center">{VJUMLAH}</td>
+    <td width="202">{NOTE}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  <tfoot>
+  <tr > 
+    <td colspan="5"></td>
+    </tr>
+  </tfoot>
+</table>
+<input type="button" name="Button" value="{Cetak}"  onClick="go_print();">
+</div>
+<!-- end pemakaian_alat_print.html -->

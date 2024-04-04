@@ -1,0 +1,53 @@
+<!-- start payment_form.html -->
+<style type="text/css">
+    .fl {
+        float: left;
+    }
+    select {
+        width: 50% !important;
+        margin-right: 10px !important;
+        float: left;
+    }
+    .btn-danger {
+		background: #d9534f;
+		border: 1px solid #d43f3a;
+		box-shadow: 0 -3px 1px #d9534f inset, 0 0 2px rgba(255, 255, 255, 0.08);
+		color: #FFFFFF;
+	}
+	.btn-danger:hover {
+		background: #c9302c;
+		border: 1px solid #ac2925;
+		box-shadow: 0 -3px 1px #c9302c inset, 0 0 2px rgba(255, 255, 255, 0.08);
+	}
+</style>
+<div class="general-container">
+    <form id="frm" class="forms" name="form" method="POST" action="">
+        <header>Payment A/R BPJS {VGL}</header>
+    </form>
+    <table width="100%" class="typ1 strp">
+        <thead>
+            <tr>
+                <th>No</th>
+                <th>No Bill</th>
+                <th>Nama Pasien</th>
+                <th>No Reg</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr>
+                <td align="center">{VNO}</td>
+                <td>{NOBILL}</td>
+                <td>{VNAMA}</td>
+                <td>{VNOREG}</td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+            <tr>
+                <td colspan="4" align="center">
+                    <input type='button' value='Cancel / Delete' class='btn btn-danger' onClick="window.location.replace('?mod=report_company_bill&cmd=cancel_ar_receive_payment_bpjs&gaaid={GAAID}');">    
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+<!-- end payment_form.html -->

@@ -1,0 +1,22 @@
+<!-- start masterdata.dept_plasma.html -->
+<h1>{Daftar Departemen Plasma}
+<span>{VLOKASIPLASMA}</span>
+</h1>
+<form action="?mod=masterdata_dept_plasma_popup&cmd=act_daftar_dept_plasma&{MYSID}" name="addform" method="post">
+<input type="hidden" name="plid" value="{PLID}" /> 
+
+  <table width="100%"  cellspacing="0" >
+    <tr>
+      <th width="1%" height="25">{Pilih}</th>
+			<th>{Nama}</th>
+    </tr>
+		<!-- BEGIN DYNAMIC BLOCK: row -->	
+    <tr>
+      <td><input type="checkbox" name="pilih[{DID}]" id="pilih[{DID}]" value="pilih" {CHKPILIH} /></td>
+      <td >{DEPTNAME}</td>
+    </tr>
+		<!-- END DYNAMIC BLOCK: row -->	
+  </table>
+  <input name="submit" type="submit" value="{SIMPAN}" />
+</form>
+<!-- end masterdata.dept_plasma.html -->

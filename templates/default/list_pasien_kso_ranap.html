@@ -1,0 +1,73 @@
+<!-- START: list_pasien_kso_ranap.html -->
+
+<script language="javascript">
+    function export_xls (frm){
+        $link  = '?mod=keuangan_pendapatan2_noheader&cmd=list_pasien_kso';
+        $link += '&mydate='+frm.mydate.value;
+        $link += '&mydate2='+frm.mydate2.value;
+        $link += '&status='+frm.status.value;
+        $link += '&is_excel=t';
+        $link += '&{SID}';
+
+        popFullScreen($link);
+    }
+</script>
+
+<h1>Laporan Pasien Rawat Inap (KSO)</h1>
+
+<!-- BEGIN DYNAMIC BLOCK: XLSHIDE -->
+<form name="frm" id="frm" action="?mod=keuangan_pendapatan2&cmd=list_pasien_kso&{SID}" method="post" style="width:50%; margin:auto; margin-bottom:10px;">
+    <table width="100%">
+        <tr>
+            <td class="label">Perioda</td>
+            <td>
+                <input type="text" id="mydate" name="mydate" value="{TGL1}" maxlength="10" size="10" readonly="readonly" />
+                <img width="16" onclick="return showCalendar('mydate', 'dd-mm-y')" src="images/date_picker.gif" />
+                Sampai
+                <input type="text" id="mydate2" name="mydate2" value="{TGL2}" maxlength="10" size="10" readonly="readonly" />
+                <img width="16" onclick="return showCalendar('mydate2', 'dd-mm-y')" src="images/date_picker.gif" /> 
+            </td>
+        </tr>
+        <tr>
+            <td class="label">Status Pasien</td>
+            <td>{VSTATUS}</td>
+        </tr>
+    </table>
+
+    <input type="submit" name="submit" value="Tampil" />
+    <input type="button" name="xls" value="XLS" onclick="export_xls(this.form);" />
+</form>
+<!-- END DYNAMIC BLOCK: XLSHIDE -->
+
+<div class="listing">
+    <table width="100%">
+        <thead>
+            <tr>
+                <th>No</th>
+                <th>Rekam Medis</th>
+                <th>Nama Pasien</th>
+                <th>Tanggal Registrasi</th>
+                <th>Bed</th>
+                <th>Kelas</th>
+                <th>Ruangan</th>
+                <th>Penjamin</th>
+            </tr>
+        </thead>
+        <tbody>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr>
+          		<td>{VNO}</td>
+                <td align="center">{REKAMEDIS}</td>
+                <td>{VNAMAPASIEN}</td>
+                <td align="center">{VTANGGAL}</td>
+                <td>{VBED}</td>
+                <td>{VKELAS}</td>
+                <td>{VRUANGAN}</td>
+                <td>{VPENJAMIN}</td>
+            </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+    </table>
+</div>
+
+<!-- END: list_pasien_kso_ranap.html -->

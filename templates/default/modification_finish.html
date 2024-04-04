@@ -1,0 +1,52 @@
+<!-- start modification_finish.html --> 
+<div align="center"> 
+  <table width="100%"    >    
+    <tr> 
+      <td align="left" ><img src="images/icon/nurse.gif" align="absmiddle"> {TITLE} 
+      </td>
+    </tr>
+  </table>
+  <script language="JavaScript">
+
+function chkform_addform(frm)
+{
+	<!--	if (!checkBlank(frm.bdate)) return false; -->
+	return true;
+}
+
+</script>
+<body  >
+  <form action="?mod=masterdata_admin_modification_popup&cmd=finish_modification_act" name="addform" method="post" onSubmit="return chkform_addform(this)" ENCTYPE="multipart/form-data">
+    <br>
+    <table width="100%"    >
+       <tr align="left"   > 
+        <td align="right" width="3%">1.</td>
+        <td colspan="2">{FINISH}</td>
+        <td  width="54%"><input name="finish" type="radio" value="true"   {yes_checkedfinish} />
+{YA}
+  <input name="finish" type="radio" value="false"   {no_checkedfinish} />
+{TIDAK}</td>
+      </tr>
+            
+       <tr align="left"     > 
+        <td width="3%" height="64" align="right">2.</td>
+        <td colspan="2">{FINISH_NOTE}</td>
+        <td  width="54%">
+        <textarea name="FINISHNOTE" cols="60" rows="5"  id="FINISHNOTE">{VFINISHNOTE}</textarea></td>
+      </tr>
+     <tr> 
+        <td width="3%"   align="right">3.</td>
+        <td   colspan="2">Additional File </td>
+        <td><input type="file" name="upload_file"></td>
+      </tr>
+          </table>
+<div align="center"><br>
+	 <input name="kirim" type="submit" id="kirim"  value="{SUBMIT}">
+      <input name="batal" type="button" id="batal" value="{CANCEL}"  onClick="window.close();">
+      <input name="scid" type="hidden" id="scid" value="{VSCID}">
+      <br>
+    </div>
+<p>&nbsp;</p>
+ </form>
+<!-- end modification_finish.html -->
+</div>
